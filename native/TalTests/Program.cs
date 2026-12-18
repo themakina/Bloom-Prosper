@@ -1,132 +1,133 @@
-using Tal;
-if(args.Contains("--regen")){GardenAdviceTests.Run().GetAwaiter().GetResult();return;}
-if(args is ["--summer-garden",var sourceGarden,var targetGarden]){ShowGarden.Extend(sourceGarden,targetGarden);return;}
-if(args is ["--local-model",var modelName,var port]){ReasoningTests.External(modelName,int.Parse(port)).GetAwaiter().GetResult();return;}
-if(args is ["--real-model",var realName,var realPort,..var realRest]){RealModelTests.Run(realName,int.Parse(realPort),realRest.Length>0?int.Parse(realRest[0]):3,realRest is [_,"kurz"]).GetAwaiter().GetResult();return;}
-if(args.Contains("--mind")){IntelligenceTests.Run();WorldMindTests.Run();ReasoningTests.Run().GetAwaiter().GetResult();WorldDecisionTests.Run().GetAwaiter().GetResult();return;}
-if(args is ["--logik-bildrate",var paceSeed,var paceSeconds]){LogicAudit.Frames(uint.Parse(paceSeed),double.Parse(paceSeconds,System.Globalization.CultureInfo.InvariantCulture));return;}
-if(args is ["--logik-schichten",..var layerRest]){Console.WriteLine(LogicAudit.StressLayers(layerRest.Length>0?layerRest[0]:"tomato"));return;}
-if(args is ["--logik-ki",..var mindRest]){var (mindNotes,mindSummary)=LogicAudit.Minds(mindRest.Length>0?int.Parse(mindRest[0]):8);foreach(var n in mindNotes)Console.WriteLine("BEFUND "+n);Console.WriteLine(mindSummary);return;}
-if(args is ["--logik-engpass"]){var (shortNotes,shortSummary)=LogicAudit.Shortfall();foreach(var n in shortNotes)Console.WriteLine("BEFUND "+n);Console.WriteLine(shortSummary);return;}
-if(args is ["--logik-grosshof",..var farmRest]){var (farmNotes,farmSummary)=LogicAudit.BigFarm(farmRest.Length>0?int.Parse(farmRest[0]):6);foreach(var n in farmNotes)Console.WriteLine("BEFUND "+n);Console.WriteLine(farmSummary);return;}
-if(args is ["--logik-personal",..var crewRest]){LogicAudit.Run(crewRest.Length>0?int.Parse(crewRest[0]):4,crewRest.Length>1?int.Parse(crewRest[1]):1000,crewRest.Length>2?uint.Parse(crewRest[2]):1,true,3);return;}
-if(args is ["--logik-alt",..var oldRest]){var (oldNotes,oldSummary)=LogicAudit.Legacy(oldRest.Length>0?int.Parse(oldRest[0]):150);foreach(var n in oldNotes)Console.WriteLine("BEFUND "+n);Console.WriteLine(oldSummary);return;}
-if(args is ["--logik-versicherung"]){var n=LogicAudit.Insured();Console.WriteLine(n);return;}
-if(args is ["--logik-kurz"]){LogicAudit.Check();return;}
-if(args is ["--logik",..var logikRest]){LogicAudit.Run(logikRest.Length>0?int.Parse(logikRest[0]):6,logikRest.Length>1?int.Parse(logikRest[1]):600,logikRest.Length>2?uint.Parse(logikRest[2]):1);return;}
-if(args.Contains("--habitat")){HabitatTests.Run();return;}
-if(args is ["--habitat-years",var horizon]){HabitatTests.Years(int.Parse(horizon));return;}
-if(args is ["--save-bench"]){SaveTrial.Run();return;}
-if(args is ["--integrity"]){IntegrityTests.Run();return;}
-if(args.Length==4&&args[0]=="--sales-paths"){LogisticsTests.PathWindow(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]));return;}
-if(args.Length==3&&args[0]=="--balance"){BalanceTrials.Run(int.Parse(args[1]),int.Parse(args[2]));return;}
-if(args.Length==4&&args[0]=="--farm-years"){FarmSeasons.Run(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]));return;}
-if(args.Length==4&&args[0]=="--plan-years"){LogisticsTests.Matrix(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]),true);return;}
-if(args.Length==4&&args[0]=="--network-years"){LogisticsTests.Matrix(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]));return;}
-if(args.Contains("--morning")){MorningTests.Run();return;}
-if(args.Contains("--workforce")){WorkforceTests.Run();return;}
-if(args.Contains("--uebersicht")){OverviewTests.Run();return;}
-if(args.Contains("--regeln")){RuleTests.Run();return;}
-if(args.Contains("--preiswege")){PriceTests.Routes();return;}
-if(args.Contains("--ursachen")){CauseTests.Run();return;}
-if(args.Contains("--centre")){HallTests.Run();return;}
-if(args.Contains("--chronicle")){ChronicleTests.Run();return;}
-if(args.Contains("--show")){ShowTests.Run();return;}
-if(args.Contains("--market-run")){ProvisionTests.Run();return;}
-if(args.Contains("--quality")){PrecisionTests.Run();DecimalTests.Run();FinanceTests.Run();LogisticsTests.LotChecks();GuideTests.Run();WaterBookTests.Run();TrialTests.Run();ProvisionTests.Run();HallTests.Run();return;}
-if(args.Contains("--logistics")){LogisticsTests.Run();return;}
-if(args.Length==2&&args[0]=="--freight-years"){LogisticsTests.Years(int.Parse(args[1]));return;}
-if(args.Length>=2&&args[0]=="--catalog"){
-    if(args.Length==3)BloomContent.Candidate=Path.GetFullPath(args[2]);
-    var db=Valley.Library;
-    if(args.Length==3)ContentTests.Trial();
-    File.WriteAllText(args[1],System.Text.Json.JsonSerializer.Serialize(new{db.Groups,db.Sources,BloomContent.Stages},new System.Text.Json.JsonSerializerOptions(Bloom.Data.Json){IgnoreReadOnlyProperties=false,DefaultIgnoreCondition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull,WriteIndented=true }));
-    Console.WriteLine($"OK Bloom Content · {db.Groups.Count} Kataloge, {db.Cards.Count} Einträge");return;
-}
-if(args.Length==2&&args[0]=="--orchard-years"){ContentTests.Years(int.Parse(args[1]));return;}
-if(args.Contains("--content")){ContentTests.Run();return;}
-if(args.Length==2&&args[0]=="--flora-years"){GardenYears.Run(int.Parse(args[1]));return;}
-if(args.Contains("--flora")){BotanyTests.Run();return;}
-if(args.Contains("--breeding")){BreedingTests.Run();return;}
-if(args.Contains("--pond")){FishingTests.Run();return;}
-if(args.Contains("--brunnen")){WellSupplyTests.Run();return;}
-if(args.Contains("--verbund")){TradeLinkTests.Run();return;}
-if(args.Contains("--chain")){ChainTests.Run();return;}
-if(args.Length==2&&args[0]=="--chain-years"){ChainTests.Years(int.Parse(args[1]),[1,263,9331,182971],true);return;}
-if(args.Contains("--wet")){WetTests.Run();return;}
-if(args.Contains("--frost")){FrostTests.Run();return;}
-if(args.Contains("--heat")){HeatTests.Run();return;}
-if(args.Contains("--downpour")){DownpourTests.Run();return;}
-if(args.Contains("--start")){StartTests.Run();return;}
-if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}
-if(args.Contains("--sound")){SoundTests.Run();return;}
-if(args.Contains("--enterprise")){EnterpriseTests.Run();UpkeepTests.Run();DealTests.Run();return;}
-CounselTests.Run();
-PrecisionTests.Run();
-DecimalTests.Run();
-FinanceTests.Run();
-EnterpriseTests.Run();
-UpkeepTests.Run();
-DealTests.Run();
-GuideTests.Run();
-StartTests.Run();
-WaterBookTests.Run();
-TrialTests.Run();ProvisionTests.Run();HallTests.Run();
-GardenRunTests.Run();
-MorningTests.Run();
-WorkforceTests.Run();
-HabitatTests.Run();
-IntelligenceTests.Run();WorldMindTests.Run();
-ReasoningTests.Run().GetAwaiter().GetResult();
-WorldDecisionTests.Run().GetAwaiter().GetResult();
-LogisticsTests.Run();
-ContentTests.Run();
-BotanyTests.Run();
-BreedingTests.Run();
-ClockTests.Run();
-VillageTests.Run();
-PriceTests.Run();
-TradeLinkTests.Run();
-RequestTests.Run();
-ChainTests.Run();
-WetTests.Run();
-FrostTests.Run();
-HeatTests.Run();
-DownpourTests.Run();
-GardenTrials.Run();
-ContinuityTests.Run();
-WayTests.Run();
-Console.WriteLine("OK Wege, Kollisionen und schnellere Strecken");
-WaterTests.Run();
-WellSupplyTests.Run();
-Console.WriteLine("OK Boden, Vorrat und Automatik");
-StoreTests.Run();
-IntegrityTests.Run();
-Console.WriteLine("OK Speicherung und Sicherung");
-PlayTests.Run();
-ExpansionTests.Run();
-LinearBuildTests.Run();
-ShapeTests.Run();
-ContourTests.Run();
-BearingTests.Run();
-TerrainTests.Run();
-PaletteTests.Run();
-RainTests.Run();
-Console.WriteLine("OK vom ersten Radieschen zur nächsten Parzelle");
-OrchardTests.Run();
-ZoneTests.Run();
-MigrationTests.Run();
-FlockTests.Run();
-WorkshopTests.Run();
-HaulTests.Run();
-DispatchTests.Run();
-RouteTrials.Run();
-FishingTests.Run();
-ChronicleTests.Run();
-ShowTests.Run();
-WorldActionTests.Run();
-SoundTests.Run();
-OverviewTests.Run();
-RuleTests.Run();
-CauseTests.Run();
-LogicAudit.Check();
+using Tal;  // ↳ Importiert Tal
+if(args is ["--gartenform"]){ShapeTests.FreeBeds();HabitatTests.CutTests();return;}  // ↳ Führt den Zweig aus, wenn args is ["--gartenform"]
+if(args.Contains("--regen")){GardenAdviceTests.Run().GetAwaiter().GetResult();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--regen")
+if(args is ["--summer-garden",var sourceGarden,var targetGarden]){ShowGarden.Extend(sourceGarden,targetGarden);return;}  // ↳ Führt den Zweig aus, wenn args is ["--summer-garden",var…
+if(args is ["--local-model",var modelName,var port]){ReasoningTests.External(modelName,int.Parse(port)).GetAwaiter().GetResult();return;}  // ↳ Führt den Zweig aus, wenn args is ["--local-model",var modelName…
+if(args is ["--real-model",var realName,var realPort,..var realRest]){RealModelTests.Run(realName,int.Parse(realPort),realRest.Length>0?int.Parse(realRest[0]):3,realRest is [_,"kurz"]).GetAwaiter().GetResult();return;}  // ↳ Führt den Zweig aus, wenn args is ["--real-model",var realName,var…
+if(args.Contains("--mind")){IntelligenceTests.Run();WorldMindTests.Run();ReasoningTests.Run().GetAwaiter().GetResult();WorldDecisionTests.Run().GetAwaiter().GetResult();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--mind")
+if(args is ["--logik-bildrate",var paceSeed,var paceSeconds]){LogicAudit.Frames(uint.Parse(paceSeed),double.Parse(paceSeconds,System.Globalization.CultureInfo.InvariantCulture));return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-bildrate",var paceSeed…
+if(args is ["--logik-schichten",..var layerRest]){Console.WriteLine(LogicAudit.StressLayers(layerRest.Length>0?layerRest[0]:"tomato"));return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-schichten",..var…
+if(args is ["--logik-ki",..var mindRest]){var (mindNotes,mindSummary)=LogicAudit.Minds(mindRest.Length>0?int.Parse(mindRest[0]):8);foreach(var n in mindNotes)Console.WriteLine("BEFUND "+n);Console.WriteLine(mindSummary);return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-ki",..var mindRest]
+if(args is ["--logik-engpass"]){var (shortNotes,shortSummary)=LogicAudit.Shortfall();foreach(var n in shortNotes)Console.WriteLine("BEFUND "+n);Console.WriteLine(shortSummary);return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-engpass"]
+if(args is ["--logik-grosshof",..var farmRest]){var (farmNotes,farmSummary)=LogicAudit.BigFarm(farmRest.Length>0?int.Parse(farmRest[0]):6);foreach(var n in farmNotes)Console.WriteLine("BEFUND "+n);Console.WriteLine(farmSummary);return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-grosshof",..var…
+if(args is ["--logik-personal",..var crewRest]){LogicAudit.Run(crewRest.Length>0?int.Parse(crewRest[0]):4,crewRest.Length>1?int.Parse(crewRest[1]):1000,crewRest.Length>2?uint.Parse(crewRest[2]):1,true,3);return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-personal",..var…
+if(args is ["--logik-alt",..var oldRest]){var (oldNotes,oldSummary)=LogicAudit.Legacy(oldRest.Length>0?int.Parse(oldRest[0]):150);foreach(var n in oldNotes)Console.WriteLine("BEFUND "+n);Console.WriteLine(oldSummary);return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-alt",..var oldRest]
+if(args is ["--logik-versicherung"]){var n=LogicAudit.Insured();Console.WriteLine(n);return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-versicherung"]
+if(args is ["--logik-kurz"]){LogicAudit.Check();return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-kurz"]
+if(args is ["--logik",..var logikRest]){LogicAudit.Run(logikRest.Length>0?int.Parse(logikRest[0]):6,logikRest.Length>1?int.Parse(logikRest[1]):600,logikRest.Length>2?uint.Parse(logikRest[2]):1);return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik",..var logikRest]
+if(args.Contains("--habitat")){HabitatTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--habitat")
+if(args is ["--habitat-years",var horizon]){HabitatTests.Years(int.Parse(horizon));return;}  // ↳ Führt den Zweig aus, wenn args is ["--habitat-years",var horizon]
+if(args is ["--save-bench"]){SaveTrial.Run();return;}  // ↳ Führt den Zweig aus, wenn args is ["--save-bench"]
+if(args is ["--integrity"]){IntegrityTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args is ["--integrity"]
+if(args.Length==4&&args[0]=="--sales-paths"){LogisticsTests.PathWindow(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]));return;}  // ↳ Führt den Zweig aus, wenn args.Length==4&&args[0]=="--sales-paths"
+if(args.Length==3&&args[0]=="--balance"){BalanceTrials.Run(int.Parse(args[1]),int.Parse(args[2]));return;}  // ↳ Führt den Zweig aus, wenn args.Length==3&&args[0]=="--balance"
+if(args.Length==4&&args[0]=="--farm-years"){FarmSeasons.Run(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]));return;}  // ↳ Führt den Zweig aus, wenn args.Length==4&&args[0]=="--farm-years"
+if(args.Length==4&&args[0]=="--plan-years"){LogisticsTests.Matrix(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]),true);return;}  // ↳ Führt den Zweig aus, wenn args.Length==4&&args[0]=="--plan-years"
+if(args.Length==4&&args[0]=="--network-years"){LogisticsTests.Matrix(int.Parse(args[1]),int.Parse(args[2]),int.Parse(args[3]));return;}  // ↳ Führt den Zweig aus, wenn args.Length==4&&args[0]=…
+if(args.Contains("--morning")){MorningTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--morning")
+if(args.Contains("--workforce")){WorkforceTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--workforce")
+if(args.Contains("--uebersicht")){OverviewTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--uebersicht")
+if(args.Contains("--regeln")){RuleTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--regeln")
+if(args.Contains("--preiswege")){PriceTests.Routes();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--preiswege")
+if(args.Contains("--ursachen")){CauseTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--ursachen")
+if(args.Contains("--centre")){HallTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--centre")
+if(args.Contains("--chronicle")){ChronicleTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--chronicle")
+if(args.Contains("--show")){ShowTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--show")
+if(args.Contains("--market-run")){ProvisionTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--market-run")
+if(args.Contains("--quality")){PrecisionTests.Run();DecimalTests.Run();FinanceTests.Run();LogisticsTests.LotChecks();GuideTests.Run();WaterBookTests.Run();TrialTests.Run();ProvisionTests.Run();HallTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--quality")
+if(args.Contains("--logistics")){LogisticsTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--logistics")
+if(args.Length==2&&args[0]=="--freight-years"){LogisticsTests.Years(int.Parse(args[1]));return;}  // ↳ Führt den Zweig aus, wenn args.Length==2&&args[0]=…
+if(args.Length>=2&&args[0]=="--catalog"){  // ↳ Führt den Zweig aus, wenn args.Length>=2&&args[0]=="--catalog"
+    if(args.Length==3)BloomContent.Candidate=Path.GetFullPath(args[2]);  // ↳ Setzt BloomContent.Candidate auf Path.GetFullPath(args[2]), falls args.Length==3
+    var db=Valley.Library;  // ↳ Initialisiert db mit Valley.Library
+    if(args.Length==3)ContentTests.Trial();  // ↳ Ruft ContentTests.Trial auf, falls args.Length==3
+    File.WriteAllText(args[1],System.Text.Json.JsonSerializer.Serialize(new{db.Groups,db.Sources,BloomContent.Stages},new System.Text.Json.JsonSerializerOptions(Bloom.Data.Json){IgnoreReadOnlyProperties=false,DefaultIgnoreCondition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull,WriteIndented=true }));  // ↳ Ruft File.WriteAllText auf
+    Console.WriteLine($"OK Bloom Content · {db.Groups.Count} Kataloge, {db.Cards.Count} Einträge");return;  // ↳ Gibt $"OK Bloom Content · {db.Groups… aus
+}  // ↳ Ende von Bedingung args.Length>=2&&args[0]=…
+if(args.Length==2&&args[0]=="--orchard-years"){ContentTests.Years(int.Parse(args[1]));return;}  // ↳ Führt den Zweig aus, wenn args.Length==2&&args[0]=…
+if(args.Contains("--content")){ContentTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--content")
+if(args.Length==2&&args[0]=="--flora-years"){GardenYears.Run(int.Parse(args[1]));return;}  // ↳ Führt den Zweig aus, wenn args.Length==2&&args[0]=="--flora-years"
+if(args.Contains("--flora")){BotanyTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--flora")
+if(args.Contains("--breeding")){BreedingTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--breeding")
+if(args.Contains("--pond")){FishingTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--pond")
+if(args.Contains("--brunnen")){WellSupplyTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--brunnen")
+if(args.Contains("--verbund")){TradeLinkTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--verbund")
+if(args.Contains("--chain")){ChainTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--chain")
+if(args.Length==2&&args[0]=="--chain-years"){ChainTests.Years(int.Parse(args[1]),[1,263,9331,182971],true);return;}  // ↳ Führt den Zweig aus, wenn args.Length==2&&args[0]=="--chain-years"
+if(args.Contains("--wet")){WetTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--wet")
+if(args.Contains("--frost")){FrostTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--frost")
+if(args.Contains("--heat")){HeatTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--heat")
+if(args.Contains("--downpour")){DownpourTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--downpour")
+if(args.Contains("--start")){StartTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--start")
+if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--handgriffe")
+if(args.Contains("--sound")){SoundTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--sound")
+if(args.Contains("--enterprise")){EnterpriseTests.Run();UpkeepTests.Run();DealTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--enterprise")
+CounselTests.Run();  // ↳ Ruft CounselTests.Run auf
+PrecisionTests.Run();  // ↳ Ruft PrecisionTests.Run auf
+DecimalTests.Run();  // ↳ Ruft DecimalTests.Run auf
+FinanceTests.Run();  // ↳ Ruft FinanceTests.Run auf
+EnterpriseTests.Run();  // ↳ Ruft EnterpriseTests.Run auf
+UpkeepTests.Run();  // ↳ Ruft UpkeepTests.Run auf
+DealTests.Run();  // ↳ Ruft DealTests.Run auf
+GuideTests.Run();  // ↳ Ruft GuideTests.Run auf
+StartTests.Run();  // ↳ Ruft StartTests.Run auf
+WaterBookTests.Run();  // ↳ Ruft WaterBookTests.Run auf
+TrialTests.Run();ProvisionTests.Run();HallTests.Run();  // ↳ Ruft TrialTests.Run auf
+GardenRunTests.Run();  // ↳ Ruft GardenRunTests.Run auf
+MorningTests.Run();  // ↳ Ruft MorningTests.Run auf
+WorkforceTests.Run();  // ↳ Ruft WorkforceTests.Run auf
+HabitatTests.Run();  // ↳ Ruft HabitatTests.Run auf
+IntelligenceTests.Run();WorldMindTests.Run();  // ↳ Ruft IntelligenceTests.Run auf
+ReasoningTests.Run().GetAwaiter().GetResult();  // ↳ Ruft GetResult auf
+WorldDecisionTests.Run().GetAwaiter().GetResult();  // ↳ Ruft GetResult auf
+LogisticsTests.Run();  // ↳ Ruft LogisticsTests.Run auf
+ContentTests.Run();  // ↳ Ruft ContentTests.Run auf
+BotanyTests.Run();  // ↳ Ruft BotanyTests.Run auf
+BreedingTests.Run();  // ↳ Ruft BreedingTests.Run auf
+ClockTests.Run();  // ↳ Ruft ClockTests.Run auf
+VillageTests.Run();  // ↳ Ruft VillageTests.Run auf
+PriceTests.Run();  // ↳ Ruft PriceTests.Run auf
+TradeLinkTests.Run();  // ↳ Ruft TradeLinkTests.Run auf
+RequestTests.Run();  // ↳ Ruft RequestTests.Run auf
+ChainTests.Run();  // ↳ Ruft ChainTests.Run auf
+WetTests.Run();  // ↳ Ruft WetTests.Run auf
+FrostTests.Run();  // ↳ Ruft FrostTests.Run auf
+HeatTests.Run();  // ↳ Ruft HeatTests.Run auf
+DownpourTests.Run();  // ↳ Ruft DownpourTests.Run auf
+GardenTrials.Run();  // ↳ Ruft GardenTrials.Run auf
+ContinuityTests.Run();  // ↳ Ruft ContinuityTests.Run auf
+WayTests.Run();  // ↳ Ruft WayTests.Run auf
+Console.WriteLine("OK Wege, Kollisionen und schnellere Strecken");  // ↳ Gibt „OK Wege, Kollisionen und schnellere Strecken“ aus
+WaterTests.Run();  // ↳ Ruft WaterTests.Run auf
+WellSupplyTests.Run();  // ↳ Ruft WellSupplyTests.Run auf
+Console.WriteLine("OK Boden, Vorrat und Automatik");  // ↳ Gibt „OK Boden, Vorrat und Automatik“ aus
+StoreTests.Run();  // ↳ Ruft StoreTests.Run auf
+IntegrityTests.Run();  // ↳ Ruft IntegrityTests.Run auf
+Console.WriteLine("OK Speicherung und Sicherung");  // ↳ Gibt „OK Speicherung und Sicherung“ aus
+PlayTests.Run();  // ↳ Ruft PlayTests.Run auf
+ExpansionTests.Run();  // ↳ Ruft ExpansionTests.Run auf
+LinearBuildTests.Run();  // ↳ Ruft LinearBuildTests.Run auf
+ShapeTests.Run();  // ↳ Ruft ShapeTests.Run auf
+ContourTests.Run();  // ↳ Ruft ContourTests.Run auf
+BearingTests.Run();  // ↳ Ruft BearingTests.Run auf
+TerrainTests.Run();  // ↳ Ruft TerrainTests.Run auf
+PaletteTests.Run();  // ↳ Ruft PaletteTests.Run auf
+RainTests.Run();  // ↳ Ruft RainTests.Run auf
+Console.WriteLine("OK vom ersten Radieschen zur nächsten Parzelle");  // ↳ Gibt „OK vom ersten Radieschen zur nächsten Parzelle“ aus
+OrchardTests.Run();  // ↳ Ruft OrchardTests.Run auf
+ZoneTests.Run();  // ↳ Ruft ZoneTests.Run auf
+MigrationTests.Run();  // ↳ Ruft MigrationTests.Run auf
+FlockTests.Run();  // ↳ Ruft FlockTests.Run auf
+WorkshopTests.Run();  // ↳ Ruft WorkshopTests.Run auf
+HaulTests.Run();  // ↳ Ruft HaulTests.Run auf
+DispatchTests.Run();  // ↳ Ruft DispatchTests.Run auf
+RouteTrials.Run();  // ↳ Ruft RouteTrials.Run auf
+FishingTests.Run();  // ↳ Ruft FishingTests.Run auf
+ChronicleTests.Run();  // ↳ Ruft ChronicleTests.Run auf
+ShowTests.Run();  // ↳ Ruft ShowTests.Run auf
+WorldActionTests.Run();  // ↳ Ruft WorldActionTests.Run auf
+SoundTests.Run();  // ↳ Ruft SoundTests.Run auf
+OverviewTests.Run();  // ↳ Ruft OverviewTests.Run auf
+RuleTests.Run();  // ↳ Ruft RuleTests.Run auf
+CauseTests.Run();  // ↳ Ruft CauseTests.Run auf
+LogicAudit.Check();  // ↳ Prüft

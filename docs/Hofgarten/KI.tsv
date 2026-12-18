@@ -26,6 +26,7 @@ BP-024	Arbeitswarteschlange	priority	Arbeitsplanung	Teilauskunft	priority.inspec
 BP-025	Personalmanagement	workforce	Bloom Workforce	Kein Modellauftrag	–
 BP-030	Beete anlegen	botany	Bloom Botany	Kein Modellauftrag	–
 BP-030.01	Beetart wählen und bepflanzte Beete umbauen	botany	Bloom Botany	Kein Modellauftrag	–
+BP-030.02	Freie Beete und Gruppen zeichnen	botany	Bloom Botany	Kein Modellauftrag	–
 BP-031	Individuelle Pflanzabstände	botany	Bloom Botany	Indirekter Bezug	–
 BP-032	Gartenzyklus	botany	Bloom Botany	Aktion mit Modellwahl	botany.route
 BP-033	Bewirtschaftungszonen	botany	Bloom Botany	Indirekter Bezug	–
@@ -161,6 +162,7 @@ BP-025.11	Ausfälle mit Vorschlag zur Umplanung	workforce	Bloom Workforce	Kein M
 BP-031.01	Pflanzmuster auswählen	botany	Bloom Botany	Indirekter Bezug	–
 BP-031.02	Saatpackungen kalkulieren	botany	Bloom Botany	Indirekter Bezug	–
 BP-031.03	Wurzelraum und Nachbarkulturen	botany	Bloom Botany	Indirekter Bezug	–
+BP-031.04	Mischkulturen nach Fläche versorgen	botany	Bloom Botany	Indirekter Bezug	–
 BP-032.01	Saat und Ernte	lifecycle	Bloom Lifecycle	Teilauskunft	lifecycle.inspect
 BP-032.02	Ernte oder eigene Saat	botany	Bloom Botany	Kein Modellauftrag	–
 BP-032.03	Individuelle Entwicklung im Beet	botany	Bloom Botany	Kein Modellauftrag	–
@@ -435,6 +437,7 @@ BP-062.05	Gebündelte Wege und Fahrten	logistics	Bloom Logistics	Geplant	–
 BP-115.04	Schlanke automatische Prüfung auf GitHub	development	Bloom Development Center	Kein Modellauftrag	–
 BP-115.06	Abhängigkeitsregister mit Sperrdateien	development	Bloom Development Center	Kein Modellauftrag	–
 BP-034.06	Eigene Krone und Wuchsform je Obstart	lifecycle	Bloom Lifecycle	Geplant	–
+BP-034.07	Schnittkräuter nachwachsen lassen und Kulturen räumen	lifecycle	Bloom Lifecycle	Kein Modellauftrag	–
 BP-102.03	Modelle und Animationen für Hof- und Weidetiere	experience	Bloom Experience	Geplant	–
 BP-043.05	Wasserleitungen im zusammenhängenden Versorgungsnetz	networks	Bloom Networks	Geplant	–
 BP-065.25	Hofladen als Ausbau des Hofstands	market	Bloom Market	Geplant	–

@@ -1,588 +1,595 @@
-using Godot;
-using Bloom;
-using System.Security.Cryptography;
-namespace Tal;
+using Godot;  // ↳ Importiert Godot
+using Bloom;  // ↳ Importiert Bloom
+using System.Security.Cryptography;  // ↳ Importiert System.Security.Cryptography
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public partial class Main:Node3D
-{
-    internal int IrrigationGoal=100;
-    internal decimal? IrrigationLitres;
-    internal Valley V=null!;
-    internal WorldView World=null!;
-    internal readonly FarmAudio Audio=new();
-    internal bool Sound=true;
-    internal readonly VisualSettings Graphics = new();
-    internal ValleyStore Store=null!;
-    internal Hud Ui=null!;
-    internal string? Sapling;
-    internal string PotKey="FL-114";
-    internal string Panel="",Tool="look",Crop="radish",Plan="stand",Overlay="",Note="";
-    internal int Selected,PlanTurn,Moving,Speed=1,Slot=1,PendingSlot,OfferId,Amount=6;
-    internal bool Staff,Paused,Creating,Male,RemovePrompt,ReloadPrompt,QuickCamera;
-    internal float NoteTime,WakeTime;
-    internal Cell? Drag,Hover,PlotKey;
-    internal HashSet<int> GroupIds=[];
-    internal int GroupId;
-    internal string GroupCrop="radish";
-    internal void SelectGroup(Zone? z){
-        GroupId=z?.Id??0;GroupIds=z==null?[]:[..z.Beds];GroupCrop=z?.Crop??Crop;
-    }
-    internal LineEdit Field=null!,Seed=null!;
-    internal bool Testing;
-    internal string QaDir="";
-    bool pan,orbit,loaded,pressWorld,dirty;
-    internal ValleyStore.Overview? BackupPreview;
-    internal readonly string[] SlotNames = new string[4];
-    internal readonly bool[] UsedSlots = new bool[4], Copies = new bool[4];
+public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
+{  // ↳ Beginn von Main
+    internal int IrrigationGoal=100;  // ↳ Initialisiert IrrigationGoal mit 100
+    internal decimal? IrrigationLitres;  // ↳ Legt IrrigationLitres vom Typ decimal? an
+    internal Valley V=null!;  // ↳ Initialisiert V mit null!
+    internal WorldView World=null!;  // ↳ Initialisiert World mit null!
+    internal readonly FarmAudio Audio=new();  // ↳ Initialisiert Audio mit eine neue Instanz mit ()
+    internal bool Sound=true;  // ↳ Initialisiert Sound mit true
+    internal readonly VisualSettings Graphics = new();  // ↳ Initialisiert Graphics mit eine neue Instanz mit ()
+    internal ValleyStore Store=null!;  // ↳ Initialisiert Store mit null!
+    internal Hud Ui=null!;  // ↳ Initialisiert Ui mit null!
+    internal string? Sapling;  // ↳ Legt Sapling vom Typ string? an
+    internal string PotKey="FL-114";  // ↳ Initialisiert PotKey mit "FL-114"
+    internal string Panel="",Tool="look",Crop="radish",Plan="stand",Overlay="",Note="";  // ↳ Legt Panel, Tool, Crop, Plan, Overlay, Note vom Typ string an
+    internal int Selected,PlanTurn,Moving,Speed=1,Slot=1,PendingSlot,OfferId,Amount=6;  // ↳ Legt Selected, PlanTurn, Moving, Speed, Slot, PendingSlot, OfferId, Amount vom Typ int an
+    internal bool Staff,Paused,Creating,Male,RemovePrompt,ReloadPrompt,QuickCamera;  // ↳ Legt Staff, Paused, Creating, Male, RemovePrompt, ReloadPrompt, QuickCamera vom Typ bool an
+    internal float NoteTime,WakeTime;  // ↳ Legt NoteTime, WakeTime vom Typ float an
+    internal Cell? Drag,Hover,PlotKey;  // ↳ Legt Drag, Hover, PlotKey vom Typ Cell? an
+    internal HashSet<int> GroupIds=[];  // ↳ Initialisiert GroupIds mit []
+    internal int GroupId;  // ↳ Legt GroupId vom Typ int an
+    internal string GroupCrop="radish";  // ↳ Initialisiert GroupCrop mit "radish"
+    internal void SelectGroup(Zone? z){  // ↳ Definiert die Aktion SelectGroup
+        GroupId=z?.Id??0;GroupIds=z==null?[]:[..z.Beds];GroupCrop=z?.Crop??Crop;  // ↳ Setzt GroupId auf z?.Id oder ersatzweise 0
+    }  // ↳ Ende von SelectGroup
+    internal LineEdit Field=null!,Seed=null!;  // ↳ Legt Field, Seed vom Typ LineEdit an
+    internal bool Testing;  // ↳ Legt Testing vom Typ bool an
+    internal string QaDir="";  // ↳ Initialisiert QaDir mit ""
+    bool pan,orbit,loaded,pressWorld,dirty;  // ↳ Legt pan, orbit, loaded, pressWorld, dirty vom Typ bool an
+    internal ValleyStore.Overview? BackupPreview;  // ↳ Legt BackupPreview vom Typ ValleyStore.Overview? an
+    internal readonly string[] SlotNames = new string[4];  // ↳ Initialisiert SlotNames mit new string[4]
+    internal readonly bool[] UsedSlots = new bool[4], Copies = new bool[4];  // ↳ Legt UsedSlots, Copies vom Typ bool[] an
 
-    void RefreshSlots()
-    {
-        for (int i=1; i<=3; i++)
-        {
-            UsedSlots[i]=Store.Exists(i);
-            Copies[i]=Store.HasBackup(i);
-            SlotNames[i]="Freier Platz";
-            if (!UsedSlots[i]) continue;
-            try
-            {
-                var info=Store.Inspect(i, false);
-                SlotNames[i]=$"{info.Name}   ·   Tag {info.Day}   ·   {Euro.Show(info.Cash)}";
-            }
-            catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException)
-            {
-                SlotNames[i]=Copies[i]?"Hauptdatei nicht lesbar · Sicherung prüfen":"Nicht lesbar oder gerade belegt";
-            }
-        }
-    }
+    void RefreshSlots()  // ↳ Definiert die Aktion RefreshSlots
+    {  // ↳ Beginn von RefreshSlots
+        for (int i=1; i<=3; i++)  // ↳ Wiederholt den Schritt, solange i<=3
+        {  // ↳ Beginn von Zählschleife
+            UsedSlots[i]=Store.Exists(i);  // ↳ Setzt UsedSlots[i] auf Store.Exists(i)
+            Copies[i]=Store.HasBackup(i);  // ↳ Setzt Copies[i] auf Store.HasBackup(i)
+            SlotNames[i]="Freier Platz";  // ↳ Setzt SlotNames[i] auf "Freier Platz"
+            if (!UsedSlots[i]) continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !UsedSlots[i]
+            try  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
+            {  // ↳ Beginn von geschützter Abschnitt
+                var info=Store.Inspect(i, false);  // ↳ Initialisiert info mit Store.Inspect(i, false)
+                SlotNames[i]=$"{info.Name}   ·   Tag {info.Day}   ·   {Euro.Show(info.Cash)}";  // ↳ Setzt SlotNames[i] auf $"{info.Name} · Tag {info.Day} · {Euro…
+            }  // ↳ Ende von geschützter Abschnitt
+            catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException)  // ↳ Behandelt Exception
+            {  // ↳ Beginn von Fehlerbehandlung
+                SlotNames[i]=Copies[i]?"Hauptdatei nicht lesbar · Sicherung prüfen":"Nicht lesbar oder gerade belegt";  // ↳ Setzt SlotNames[i] auf je nach Copies[i] entweder "Hauptdatei nicht… oder "Nicht lesbar…
+            }  // ↳ Ende von Fehlerbehandlung
+        }  // ↳ Ende von Zählschleife
+    }  // ↳ Ende von RefreshSlots
 
-    internal void PreviewBackup(int source)
-    {
-        try { BackupPreview=Store.Inspect(source,true); }
-        catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException)
-        { Tell("Sicherung nicht lesbar. " + e.Message); }
-    }
+    internal void PreviewBackup(int source)  // ↳ Definiert die Aktion PreviewBackup
+    {  // ↳ Beginn von PreviewBackup
+        try { BackupPreview=Store.Inspect(source,true); }  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
+        catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException)  // ↳ Behandelt Exception
+        { Tell("Sicherung nicht lesbar. " + e.Message); }  // ↳ Beginn von Fehlerbehandlung
+    }  // ↳ Ende von PreviewBackup
 
-    internal void CopyTo(int target)
-    {
-        try
-        {
-            if (BackupPreview is {} backup)
-            {
-                Store.CopyBackup(backup,target);
-                Tell($"Sicherung in Platz {target} kopiert. Dein aktiver Hof ist unverändert.");
-            }
-            else
-            {
-                if (!loaded) return;
-                Store.Create(target,V);
-                Slot=target;
-                dirty=false;sinceSave=0;Preferences();
-                Tell($"Du spielst jetzt auf Platz {target} weiter.");
-            }
-            Open("profiles");
-        }
-        catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException)
-        {
-            Open("profiles");
-            Tell("Kopie fehlgeschlagen. " + e.Message);
-        }
-    }
-    float sinceSave;
-    Vector2 last;
-    int previousSignal;
-    internal bool Photo;
-    internal bool Frozen=>Photo||Ui?.Examining==true||Ui?.Explaining==true||Paused||Panel is "nature" or "retreat" or "morning" or "route" or "flock" or "fishery" or "preserves" or "flora" or "seedbank" or "catalog" or "freight" or "farm" or "staff" or "profiles" or "day" or "help" or "graphics" or "options" or "shop" or "village" or "ledger" or "desk";
-    internal Site? Target=>Selected>0?V.By(Selected):null;
-    internal int Density;
-    internal static string[] CropsList=>cropKeys;
-    static readonly string[] cropKeys=Valley.Content.Goods.Keys.Where(Valley.Content.Crop).ToArray();
-    internal static uint RandomSeed()=>BitConverter.ToUInt32(System.Security.Cryptography.RandomNumberGenerator.GetBytes(4));
-    public override void _Ready(){
-        var args=OS.GetCmdlineUserArgs();
-        profiling=args.Contains("--tal-bench");
-        Testing=profiling||Filming||args.Contains("--tal-check")||args.Contains("--tal-view");
-        QaDir=Testing?System.Environment.GetEnvironmentVariable("BLOOM_TAL_QA")??"":"";
-        if(Testing&&!System.IO.Path.IsPathFullyQualified(QaDir)){GetTree().Quit(2);return;}
-        var folder=Testing?System.IO.Path.Combine(QaDir,"isolated"):ProjectSettings.GlobalizePath("user://Welten");
-        string previous=System.IO.Path.Combine(OS.GetDataDir(),"BloomAndProsper_Weitental");
-        string migrated=Testing?"":ValleyStore.ImportFirstRun(System.IO.Path.Combine(previous,"Welten"),folder);
-        Store=new(folder);
-        if (!Testing) Graphics.Load(GraphicsPath);
-        else if (args.FirstOrDefault(x=>x.StartsWith("--darstellung=",StringComparison.Ordinal)) is {} token &&
-            int.TryParse(token.Split('=')[1],out int level) && (uint)level<VisualSettings.Names.Length) Graphics.Preset(level);
-        Graphics.Apply(GetViewport(),Testing);
-        AddChild(Audio);
-        if(Testing||DisplayServer.GetName()!="headless")Audio.Build();
-        var layer=new CanvasLayer();AddChild(layer);
-        Ui=new(){App=this,MouseFilter=Control.MouseFilterEnum.Ignore};layer.AddChild(Ui);
-        Ui.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);InitDesk();
-        Field=InputBox(628,350,343,22);Seed=InputBox(628,451,343,10);
-        if(Testing){
-            LoadWorld(Valley.Create(263));
-            return;
-        }
-        var config=new ConfigFile();
-        bool hasProfile=config.Load("user://Auswahl.cfg")==Error.Ok;
-        if(hasProfile||migrated!=""&&config.Load(System.IO.Path.Combine(previous,"Auswahl.cfg"))==Error.Ok){
-            Slot=Math.Clamp(config.GetValue("Hof","Slot",1).AsInt32(),1,3);
-            Sound=config.GetValue("Ton","aktiv",true).AsBool();
-            Audio.Mix.Load(config);Audio.ApplyMix();
-            CameraSpeed=Math.Clamp(config.GetValue("Sicht","tempo",100).AsInt32(),30,180);
-            QuickCamera=config.GetValue("Sicht","direkt",false).AsBool();
-        }
-        if(!Store.Exists(Slot))Slot=Enumerable.Range(1,3).FirstOrDefault(Store.Exists,Slot);
-        if(Store.Exists(Slot)){
-            try{LoadWorld(Store.Load(Slot));Tell(Store.Recovered?"Sicherung wiederhergestellt.":"Willkommen zurück, "+V.S.Name+"!");}
-            catch(Exception){LoadWorld(Valley.Create(RandomSeed()));loaded=false;Open("profiles");Tell("Spielstand beschädigt. Bitte einen anderen Platz wählen.");}
-        }else{
-            LoadWorld(Valley.Create(RandomSeed()));
-            try { Store.Create(Slot,V);Preferences(); }
-            catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException)
-            { loaded=false;Open("profiles");Tell("Startplatz gerade nicht verfügbar. "+e.Message); }
-        }
-        if(migrated!=""&&loaded){Tell(migrated);NoteTime=9;Preferences();}
-        GetTree().AutoAcceptQuit=false;
-    }
-    LineEdit InputBox(int x,int y,int width,int length){
-        var box=new LineEdit{Position=new(x,y),Size=new(width,48),MaxLength=length,Visible=false,Alignment=HorizontalAlignment.Center};
-        Ui.ProfileField(box);return box;
-    }
-    internal void LoadWorld(Valley v){
-        Meter.Clear();
-        if(World!=null){Ui.OnMenuChanged();Ui.ResetToday();RemoveChild(World);World.QueueFree();}
-        Ui.ResetGuide();Crop="radish";Ui.ResetBook();Selection=null;shownEarth=null;EarthQuote=null;EarthStep=2;EarthRadius=TargetLevel=0;EarthMode="raise";
-        Sapling=null;PhaseIndex=0;Trace=TraceMode.Straight;Layout=PlotStyle.Rectangle;Aligned=true;Density=0;PathWidth=Bays=DepthRows=1;Fine=0;turnStart=null;Across=Pavers=RaisedBeds=false;BedGap=RowGap=0;Plan="stand";PlanTurn=0;
-        IrrigationGoal=100;IrrigationLitres=null;ResumeDraft=null;Ui.ForgetAnnouncements();v.BeginObserving();Ui.InvalidateSearch();Station=null;Ui.Unfold();Ui.ResetPoultry();V=v;lastPreview=null;World=new(){IndividualSquare=Testing&&OS.GetCmdlineUserArgs().Contains("--tal-einzeln")};AddChild(World);World.Build(v);World.ApplyVisuals(Graphics);previousSignal=v.Signals;
-        padDrag=pan=orbit=pressWorld=false;ResetDrawing();Panel="";Tool="look";Selected=Moving=0;PlotKey=null;Drag=null;Staff=false;Paused=false;Overlay="";
-        GardenPreview=false;BackupPreview=null;Creating=RemovePrompt=ReloadPrompt=false;Field.Visible=Seed.Visible=false;
-        WakeMinute=420;Tomorrow=true;Speed=1;sinceSave=0;loaded=true;dirty=true;NoteTime=WakeTime=0;
-    }
-    internal void Personal(bool create,int slot){
-        PendingSlot=slot;Creating=create;RemovePrompt=false;Male=!create&&V.S.Male;
-        Field.Text=create?"Mila":V.S.Name;Seed.Text=(create?RandomSeed():V.S.Seed).ToString();
-        Field.Visible=true;Seed.Visible=create;Field.GrabFocus();Field.SelectAll();
-    }
-    internal void ConfirmPerson(){
-        string name=Valley.Clean(Field.Text);
-        if(Creating){
-            if(!uint.TryParse(Seed.Text,out uint number)){Tell("Seed als Zahl von 0 bis 4294967295 eingeben.");return;}
-            if(Store.Exists(PendingSlot)){Tell("Dieser Platz ist belegt.");return;}
-            if(loaded&&!Save(false))return;
-            var next=Valley.Create(number,name,Male);
-            try { Store.Create(PendingSlot,next); }
-            catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException)
-            { Tell("Neuer Hof konnte nicht gespeichert werden. "+e.Message);return; }
-            Slot=PendingSlot;LoadWorld(next);Preferences();
-        }else{
-            bool changed = Male != V.S.Male;
-            V.Personalise(name, Male);
-            if (changed) World.Redress(V);
-            Save(true);
-        }
-        Open("");
-    }
-    internal void Open(string which){
-        GardenPreview=false;BackupPreview=null;
-        if(which=="profiles") RefreshSlots();
-        if(which!="")WakeTime=0;
-        if(Panel=="camera"&&which!=Panel){Preferences();PersistDesk();}
-        if(Panel=="desk"){Listening=false;PersistDesk();}
-        if(Panel=="hall"&&which!=Panel)World.Centre.Mark(V.Hall,null,"");
-        if(which!=Panel){Stash();Ui.OnMenuChanged();}
-        EmptyPrompt=false;
-        if(which=="station"){Station=V.CurrentStation();Selected=Station?.Site??0;}else Station=null;
-        Selection=null;UpdateEarth(null);Ui.DismissEdit();Ui.Unfold();Ui.ResetPoultry();Ui.ResetFishing();Panel=which;RemovePrompt=ReloadPrompt=false;Creating=false;PendingSlot=0;Field.Visible=Seed.Visible=false;
-        ResetDrawing();padDrag=orbit=pan=false;
-        if(which!="build")Moving=0;
-        if(which is not ("seeds" or "build" or "land"))Tool="look";
-        if(which is not ("info" or "flock" or "fishery" or "preserves" or "context" or "station"))Selected=0;
-        if(which=="terrain")Tool="terrain";
-        if(which=="zones"){
-            Tool="zones";SelectGroup(V.S.Zones.FirstOrDefault());
-        }
-        if(which=="land"){Tool="land";Overlay="land";PlotKey=null;World.Focus(new(8,0,0),110);World.Pitch=1.5f;World.Yaw=0;}else if(Overlay=="land")Overlay="";
-        if(which=="day"&&Panel!="day")Tomorrow=true;
-        if(which=="seeds")Ui.SyncSeeds();
-        if(which=="village")Ui.BrowseMarket();
-        if(which is "shop" or "village"){Staff=V.Shift&&V.S.Trips<4&&Staff;Amount=V.LoadLimit;}
-        if(which!="shop")OfferId=0;
-    }
-    internal void SwitchTool(string t){
-        if(t=="shop"){Open("shop");return;}
-        if(t=="land"){Open(Panel=="land"?"":"land");return;}
-        Open(t=="sow"?"seeds":t=="build"?"build":t=="hoe"?"garden":t=="water"?"waterplan":"");
-        Tool=t;PlanTurn=Fine=0;Moving=0;
-    }
-    internal bool NoteFailed;
-    internal int NoteSerial;
-    internal void Tell(string value){NoteFailed=false;NoteSerial++;Note=value.Replace("Münzen","€");NoteTime=4.3f;}
-    internal bool Act(Result r,bool log=false){V.Say(r.Message,r.Ok&&log);Tell(V.Message);NoteFailed=!r.Ok;Report(V.Message,!r.Ok,Selected);previousSignal=V.Signals;if(r.Ok){V.FlushNotes();dirty=true;ObserveHof();}return r.Ok;}
-    internal void Focus(Site b){
-        if(b.Kind is "pond" or "lake"){
-            World.Focus(WorldView.Locate(b),Math.Max(10,b.Width*1.65f));World.Pitch=.87f;
-            World.Yaw=-Mathf.DegToRad(b.Degrees)+.35f;
-        }else if(b.Grows)World.FrameBed(b);
-        else if(b.Kind is "market" or "inn" or "house" or "hut")World.FrameSite(b);
-        else {World.Focus(WorldView.Locate(b),17);World.Pitch=Math.Min(World.Pitch,.84f);}
-        Selected=b.Id;
-    }
-    internal void GoHome(){World.Focus(WorldView.Locate(V.Home)+new Vector3(3,0,4),25);World.Pitch=.78f;}
-    internal void Overview(){World.Focus(Vector3.Zero,98);World.Pitch=1.42f;World.Yaw=0;}
-    internal void SpeedMode(int n){if(Panel is "retreat" or "route" or "morning")return;Paused=n==0;if(n>0)Speed=n;}
-    internal void EndDay(){
-        if(!Act(V.StartRest(V.F.Day+(Tomorrow?1:0),WakeMinute),true))return;
-        Open("");Paused=false;pressWorld=false;Drag=null;Save(false);
-    }
-    internal void Preferences(){
-        if(Testing)return;
-        var cfg=new ConfigFile();cfg.SetValue("Hof","Slot",Slot);cfg.SetValue("Sicht","direkt",QuickCamera);
-        cfg.SetValue("Ton","aktiv",Sound);cfg.SetValue("Sicht","tempo",CameraSpeed);
-        Audio.Mix.Store(cfg);
-        cfg.Save("user://Auswahl.cfg");
-    }
-    internal bool Save(bool announce=true){
-        if(!loaded)return false;
-        try{
-            V.FlushNotes();Store.Save(Slot,V);Preferences();
-            if(Panel=="profiles")RefreshSlots();
-            dirty=false;sinceSave=0;
-            if(announce)Tell("Spielstand gespeichert.");
-            return true;
-        }catch(Exception e){GD.Print("Save: ",e.Message);Tell("Speichern fehlgeschlagen. "+e.Message);return false;}
-    }
-    internal void RequestLoad(int slot){
-        if(!loaded||slot!=Slot){Load(slot,true);return;}
-        Open("profiles");ReloadPrompt=true;
-    }
-    internal void Load(int slot,bool switching=false){
-        try{
-            if(switching&&loaded&&Slot!=slot&&!Save(false))return;
-            var v=Store.Load(slot);Slot=slot;LoadWorld(v);Preferences();
-            Tell(Store.Recovered?"Sicherung wiederhergestellt.":"Spielstand geladen.");
-        }catch(Exception e){Tell("Laden fehlgeschlagen. "+e.Message);}
-    }
-    internal void DeleteSlot(){
-        int k=PendingSlot;
-        try{
-            Store.Delete(k);RemovePrompt=false;
-            if(k==Slot){
-                loaded=false;
-                int next=Enumerable.Range(1,3).FirstOrDefault(s=>Store.Exists(s));
-                if(next!=0)Load(next);else{Open("profiles");Personal(true,k);}
-            }
-            if(Panel=="profiles")RefreshSlots();
-            Tell($"Spielstand {k} und Sicherung gelöscht.");
-        }catch(Exception e){Tell("Löschen fehlgeschlagen. "+e.Message);}
-    }
-    internal bool MustChoose=>!loaded;
-    bool leaving;
-    ulong quitAt;
-    long firstEmptyFrame=-1;
-    int bufferedFrames;
-    long workerFence=-1;
-    int exitCode;
-    internal void Exit(){
-        if(leaving||loaded&&!Save(false))return;
-        CloseScene(0);
-    }
-    void CloseScene(int code){
-        if(leaving)return;
-        loaded=false;leaving=true;exitCode=code;
-        SetProcessInput(false);
-        Ui.Hide();
-        Ui.OnMenuChanged();
-        Audio.Shutdown();
+    internal void CopyTo(int target)  // ↳ Definiert die Aktion CopyTo
+    {  // ↳ Beginn von CopyTo
+        try  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
+        {  // ↳ Beginn von geschützter Abschnitt
+            if (BackupPreview is {} backup)  // ↳ Führt den Zweig aus, wenn BackupPreview is {} backup
+            {  // ↳ Beginn von Bedingung BackupPreview is {} backup
+                Store.CopyBackup(backup,target);  // ↳ Ruft Store.CopyBackup auf
+                Tell($"Sicherung in Platz {target} kopiert. Dein aktiver Hof ist unverändert.");  // ↳ Ruft Tell auf
+            }  // ↳ Ende von Bedingung BackupPreview is {} backup
+            else  // ↳ Führt den Alternativzweig aus
+            {  // ↳ Beginn von Alternativzweig
+                if (!loaded) return;  // ↳ Beendet den Aufruf, falls !loaded
+                Store.Create(target,V);  // ↳ Ruft Store.Create auf
+                Slot=target;  // ↳ Setzt Slot auf target
+                dirty=false;sinceSave=0;Preferences();  // ↳ Setzt dirty auf false
+                Tell($"Du spielst jetzt auf Platz {target} weiter.");  // ↳ Ruft Tell auf
+            }  // ↳ Ende von Alternativzweig
+            Open("profiles");  // ↳ Ruft Open mit "profiles" auf
+        }  // ↳ Ende von geschützter Abschnitt
+        catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException)  // ↳ Behandelt Exception
+        {  // ↳ Beginn von Fehlerbehandlung
+            Open("profiles");  // ↳ Ruft Open mit "profiles" auf
+            Tell("Kopie fehlgeschlagen. " + e.Message);  // ↳ Ruft Tell auf
+        }  // ↳ Ende von Fehlerbehandlung
+    }  // ↳ Ende von CopyTo
+    float sinceSave;  // ↳ Legt sinceSave vom Typ float an
+    Vector2 last;  // ↳ Legt last vom Typ Vector2 an
+    int previousSignal;  // ↳ Legt previousSignal vom Typ int an
+    internal bool Photo;  // ↳ Legt Photo vom Typ bool an
+    internal bool Frozen=>Photo||Ui?.Examining==true||Ui?.Explaining==true||Paused||Panel is "nature" or "retreat" or "morning" or "route" or "flock" or "fishery" or "preserves" or "flora" or "seedbank" or "catalog" or "freight" or "farm" or "staff" or "profiles" or "day" or "help" or "graphics" or "options" or "shop" or "village" or "ledger" or "desk";  // ↳ Frozen liefert Photo||Ui?.Examining==true||Ui?.Explaining…
+    internal Site? Target=>Selected>0?V.By(Selected):null;  // ↳ Target liefert je nach Selected>0 entweder V.By(Selected) oder null
+    internal int Density;  // ↳ Legt Density vom Typ int an
+    internal static string[] CropsList=>cropKeys;  // ↳ CropsList liefert cropKeys
+    static readonly string[] cropKeys=Valley.Content.Goods.Keys.Where(Valley.Content.Crop).ToArray();  // ↳ Initialisiert cropKeys mit ein Array aus Valley.Content.Goods.Keys.Where(Valley…
+    internal static uint RandomSeed()=>BitConverter.ToUInt32(System.Security.Cryptography.RandomNumberGenerator.GetBytes(4));  // ↳ RandomSeed liefert BitConverter.ToUInt32(System.Security…
+    public override void _Ready(){  // ↳ Definiert die Aktion _Ready
+        var args=OS.GetCmdlineUserArgs();  // ↳ Initialisiert args mit OS.GetCmdlineUserArgs()
+        profiling=args.Contains("--tal-bench");  // ↳ Setzt profiling auf args.Contains("--tal-bench")
+        Testing=profiling||Filming||args.Contains("--tal-check")||args.Contains("--tal-view");  // ↳ Setzt Testing auf profiling||Filming||args.Contains…
+        QaDir=Testing?System.Environment.GetEnvironmentVariable("BLOOM_TAL_QA")??"":"";  // ↳ Setzt QaDir auf je nach Testing entweder System.Environmen… oder ""
+        if(Testing&&!System.IO.Path.IsPathFullyQualified(QaDir)){GetTree().Quit(2);return;}  // ↳ Führt den Zweig aus, wenn Testing&&!System.IO.Path…
+        var folder=Testing?System.IO.Path.Combine(QaDir,"isolated"):ProjectSettings.GlobalizePath("user://Welten");  // ↳ Initialisiert folder mit je nach Testing entweder System.IO.Path… oder ProjectSettings…
+        string previous=System.IO.Path.Combine(OS.GetDataDir(),"BloomAndProsper_Weitental");  // ↳ Initialisiert previous mit System.IO.Path.Combine(OS.GetDataDir()…
+        string migrated=Testing?"":ValleyStore.ImportFirstRun(System.IO.Path.Combine(previous,"Welten"),folder);  // ↳ Initialisiert migrated mit je nach Testing entweder "" oder ValleyStore…
+        Store=new(folder);  // ↳ Setzt Store auf eine neue Instanz mit (folder)
+        if (!Testing) Graphics.Load(GraphicsPath);  // ↳ Ruft Graphics.Load mit GraphicsPath auf, falls !Testing
+        else if (args.FirstOrDefault(x=>x.StartsWith("--darstellung=",StringComparison.Ordinal)) is {} token &&  // ↳ Sonst gilt die Bedingung args.FirstOrDefault(x=>x.StartsWith…
+            int.TryParse(token.Split('=')[1],out int level) && (uint)level<VisualSettings.Names.Length) Graphics.Preset(level);  // ↳ Ruft int.TryParse auf
+        Graphics.Apply(GetViewport(),Testing);  // ↳ Ruft Graphics.Apply auf
+        AddChild(Audio);  // ↳ Hängt Audio in den Szenenbaum ein
+        if(Testing||DisplayServer.GetName()!="headless")Audio.Build();  // ↳ Ruft Audio.Build auf, falls Testing||DisplayServer.GetName()!…
+        var layer=new CanvasLayer();AddChild(layer);  // ↳ Initialisiert layer mit ein neues Objekt vom Typ CanvasLayer
+        Ui=new(){App=this,MouseFilter=Control.MouseFilterEnum.Ignore};layer.AddChild(Ui);  // ↳ Setzt Ui auf eine neue Instanz mit ()
+        Ui.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);InitDesk();  // ↳ Ruft Ui.SetAnchorsAndOffsetsPreset auf
+        Field=InputBox(628,350,343,22);Seed=InputBox(628,451,343,10);  // ↳ Setzt Field auf InputBox(628,350,343,22)
+        if(Testing){  // ↳ Führt den Zweig aus, wenn Testing
+            LoadWorld(Valley.Create(263));  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
+            return;  // ↳ Beendet den Aufruf
+        }  // ↳ Ende von Bedingung Testing
+        var config=new ConfigFile();  // ↳ Initialisiert config mit ein neues Objekt vom Typ ConfigFile
+        bool hasProfile=config.Load("user://Auswahl.cfg")==Error.Ok;  // ↳ Initialisiert hasProfile mit config.Load("user://Auswahl.cfg")==Error…
+        if(hasProfile||migrated!=""&&config.Load(System.IO.Path.Combine(previous,"Auswahl.cfg"))==Error.Ok){  // ↳ Führt den Zweig aus, wenn hasProfile||migrated!=""&&config.Load…
+            Slot=Math.Clamp(config.GetValue("Hof","Slot",1).AsInt32(),1,3);  // ↳ Setzt Slot auf den begrenzten Wert aus (config.GetValue("Hof","Slot",1).AsInt32()…
+            Sound=config.GetValue("Ton","aktiv",true).AsBool();  // ↳ Setzt Sound auf config.GetValue("Ton","aktiv",true).AsBool…
+            Audio.Mix.Load(config);Audio.ApplyMix();  // ↳ Ruft Audio.Mix.Load mit config auf
+            CameraSpeed=Math.Clamp(config.GetValue("Sicht","tempo",100).AsInt32(),30,180);  // ↳ Setzt CameraSpeed auf den begrenzten Wert aus (config.GetValue("Sicht","tempo",100)…
+            QuickCamera=config.GetValue("Sicht","direkt",false).AsBool();  // ↳ Setzt QuickCamera auf config.GetValue("Sicht","direkt",false)…
+        }  // ↳ Ende von Bedingung hasProfile||migrated!=""&&config…
+        if(!Store.Exists(Slot))Slot=Enumerable.Range(1,3).FirstOrDefault(Store.Exists,Slot);  // ↳ Setzt Slot auf den ersten Treffer oder den Standardwert aus Enumerable.Range(1,3), falls !Store.Exists(Slot)
+        if(Store.Exists(Slot)){  // ↳ Führt den Zweig aus, wenn Store.Exists(Slot)
+            try{LoadWorld(Store.Load(Slot));Tell(Store.Recovered?"Sicherung wiederhergestellt.":"Willkommen zurück, "+V.S.Name+"!");}  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
+            catch(Exception){LoadWorld(Valley.Create(RandomSeed()));loaded=false;Open("profiles");Tell("Spielstand beschädigt. Bitte einen anderen Platz wählen.");}  // ↳ Behandelt Exception
+        }else{  // ↳ Ende von Bedingung Store.Exists(Slot)
+            LoadWorld(Valley.Create(RandomSeed()));  // ↳ Ruft LoadWorld auf
+            try { Store.Create(Slot,V);Preferences(); }  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
+            catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException)  // ↳ Behandelt Exception
+            { loaded=false;Open("profiles");Tell("Startplatz gerade nicht verfügbar. "+e.Message); }  // ↳ Beginn von Fehlerbehandlung
+        }  // ↳ Ende von Alternativzweig
+        if(migrated!=""&&loaded){Tell(migrated);NoteTime=9;Preferences();}  // ↳ Führt den Zweig aus, wenn migrated!=""&&loaded
+        GetTree().AutoAcceptQuit=false;  // ↳ Setzt GetTree().AutoAcceptQuit auf false
+    }  // ↳ Ende von _Ready
+    LineEdit InputBox(int x,int y,int width,int length){  // ↳ Definiert InputBox mit Rückgabetyp LineEdit
+        var box=new LineEdit{Position=new(x,y),Size=new(width,48),MaxLength=length,Visible=false,Alignment=HorizontalAlignment.Center};  // ↳ Initialisiert box mit ein neues Objekt vom Typ LineEdit
+        Ui.ProfileField(box);return box;  // ↳ Ruft Ui.ProfileField mit box auf
+    }  // ↳ Ende von InputBox
+    internal void LoadWorld(Valley v){  // ↳ Definiert die Aktion LoadWorld
+        Meter.Clear();  // ↳ Leert Meter
+        if(World!=null){Ui.OnMenuChanged();Ui.ResetToday();RemoveChild(World);World.QueueFree();}  // ↳ Führt den Zweig aus, wenn World!=null
+        Ui.ResetGuide();Crop="radish";Ui.ResetBook();Selection=null;shownEarth=null;EarthQuote=null;EarthStep=2;EarthRadius=TargetLevel=0;EarthMode="raise";  // ↳ Ruft Ui.ResetGuide auf
+        Sapling=null;PhaseIndex=0;Trace=TraceMode.Straight;Layout=PlotStyle.Rectangle;Aligned=true;Density=0;PathWidth=Bays=DepthRows=1;Fine=0;turnStart=null;Across=Pavers=RaisedBeds=false;BedGap=RowGap=0;Plan="stand";PlanTurn=0;  // ↳ Setzt Sapling auf null
+        IrrigationGoal=100;IrrigationLitres=null;ResumeDraft=null;Ui.ForgetAnnouncements();v.BeginObserving();Ui.InvalidateSearch();Station=null;Ui.Unfold();Ui.ResetPoultry();V=v;lastPreview=null;World=new(){IndividualSquare=Testing&&OS.GetCmdlineUserArgs().Contains("--tal-einzeln")};AddChild(World);World.Build(v);World.ApplyVisuals(Graphics);previousSignal=v.Signals;  // ↳ Setzt IrrigationGoal auf 100
+        padDrag=pan=orbit=pressWorld=false;ResetDrawing();Panel="";Tool="look";Selected=Moving=UprootTarget=0;PlotKey=null;Drag=null;Staff=false;Paused=false;Overlay="";  // ↳ Setzt padDrag auf pan=orbit=pressWorld=false
+        GardenPreview=false;BackupPreview=null;Creating=RemovePrompt=ReloadPrompt=false;Field.Visible=Seed.Visible=false;  // ↳ Setzt GardenPreview auf false
+        WakeMinute=420;Tomorrow=true;Speed=1;sinceSave=0;loaded=true;dirty=true;NoteTime=WakeTime=0;  // ↳ Setzt WakeMinute auf 420
+    }  // ↳ Ende von LoadWorld
+    internal void Personal(bool create,int slot){  // ↳ Definiert die Aktion Personal
+        PendingSlot=slot;Creating=create;RemovePrompt=false;Male=!create&&V.S.Male;  // ↳ Setzt PendingSlot auf slot
+        Field.Text=create?"Mila":V.S.Name;Seed.Text=(create?RandomSeed():V.S.Seed).ToString();  // ↳ Setzt Field.Text auf je nach create entweder "Mila" oder V.S.Name
+        Field.Visible=true;Seed.Visible=create;Field.GrabFocus();Field.SelectAll();  // ↳ Setzt Field.Visible auf true
+    }  // ↳ Ende von Personal
+    internal void ConfirmPerson(){  // ↳ Definiert die Aktion ConfirmPerson
+        string name=Valley.Clean(Field.Text);  // ↳ Initialisiert name mit Valley.Clean(Field.Text)
+        if(Creating){  // ↳ Führt den Zweig aus, wenn Creating
+            if(!uint.TryParse(Seed.Text,out uint number)){Tell("Seed als Zahl von 0 bis 4294967295 eingeben.");return;}  // ↳ Führt den Zweig aus, wenn !uint.TryParse(Seed.Text,out uint number…
+            if(Store.Exists(PendingSlot)){Tell("Dieser Platz ist belegt.");return;}  // ↳ Führt den Zweig aus, wenn Store.Exists(PendingSlot)
+            if(loaded&&!Save(false))return;  // ↳ Beendet den Aufruf, falls loaded&&!Save(false)
+            var next=Valley.Create(number,name,Male);  // ↳ Initialisiert next mit Valley.Create(number,name,Male)
+            try { Store.Create(PendingSlot,next); }  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
+            catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException)  // ↳ Behandelt Exception
+            { Tell("Neuer Hof konnte nicht gespeichert werden. "+e.Message);return; }  // ↳ Beginn von Fehlerbehandlung
+            Slot=PendingSlot;LoadWorld(next);Preferences();  // ↳ Setzt Slot auf PendingSlot
+        }else{  // ↳ Ende von Bedingung Creating
+            bool changed = Male != V.S.Male;  // ↳ Initialisiert changed mit Male != V.S.Male
+            V.Personalise(name, Male);  // ↳ Ruft V.Personalise auf
+            if (changed) World.Redress(V);  // ↳ Ruft World.Redress mit V auf, falls changed
+            Save(true);  // ↳ Speichert über Save
+        }  // ↳ Ende von Alternativzweig
+        Open("");  // ↳ Ruft Open mit "" auf
+    }  // ↳ Ende von ConfirmPerson
+    internal void Open(string which){  // ↳ Definiert die Aktion Open
+        GardenPreview=false;BackupPreview=null;  // ↳ Setzt GardenPreview auf false
+        if(which=="profiles") RefreshSlots();  // ↳ Ruft RefreshSlots auf, falls which=="profiles"
+        if(which!="")WakeTime=0;  // ↳ Setzt WakeTime auf 0, falls which!=""
+        if(Panel=="camera"&&which!=Panel){Preferences();PersistDesk();}  // ↳ Führt den Zweig aus, wenn Panel=="camera"&&which!=Panel
+        if(Panel=="desk"){Listening=false;PersistDesk();}  // ↳ Führt den Zweig aus, wenn Panel=="desk"
+        if(Panel=="hall"&&which!=Panel)World.Centre.Mark(V.Hall,null,"");  // ↳ Ruft World.Centre.Mark auf, falls Panel=="hall"&&which!=Panel
+        if(which!=Panel){Stash();Ui.OnMenuChanged();}  // ↳ Führt den Zweig aus, wenn which!=Panel
+        EmptyPrompt=false;UprootTarget=0;  // ↳ Setzt EmptyPrompt auf false
+        if(which=="station"){Station=V.CurrentStation();Selected=Station?.Site??0;}else Station=null;  // ↳ Führt den Zweig aus, wenn which=="station"
+        Selection=null;UpdateEarth(null);Ui.DismissEdit();Ui.Unfold();Ui.ResetPoultry();Ui.ResetFishing();Panel=which;RemovePrompt=ReloadPrompt=false;Creating=false;PendingSlot=0;Field.Visible=Seed.Visible=false;  // ↳ Setzt Selection auf null
+        ResetDrawing();padDrag=orbit=pan=false;  // ↳ Ruft ResetDrawing auf
+        if(which!="build")Moving=0;  // ↳ Setzt Moving auf 0, falls which!="build"
+        if(which is not ("seeds" or "build" or "land"))Tool="look";  // ↳ Setzt Tool auf "look", falls which is not ("seeds" or "build" or…
+        if(which is not ("info" or "flock" or "fishery" or "preserves" or "context" or "station"))Selected=0;  // ↳ Setzt Selected auf 0, falls which is not ("info" or "flock" or…
+        if(which=="terrain")Tool="terrain";  // ↳ Setzt Tool auf "terrain", falls which=="terrain"
+        if(which=="zones"){  // ↳ Führt den Zweig aus, wenn which=="zones"
+            Tool="zones";SelectGroup(V.S.Zones.FirstOrDefault());  // ↳ Setzt Tool auf "zones"
+        }  // ↳ Ende von Bedingung which=="zones"
+        if(which=="land"){Tool="land";Overlay="land";PlotKey=null;World.Focus(new(8,0,0),110);World.Pitch=1.5f;World.Yaw=0;}else if(Overlay=="land")Overlay="";  // ↳ Führt den Zweig aus, wenn which=="land"
+        if(which=="day"&&Panel!="day")Tomorrow=true;  // ↳ Setzt Tomorrow auf true, falls which=="day"&&Panel!="day"
+        if(which=="seeds")Ui.SyncSeeds();  // ↳ Ruft Ui.SyncSeeds auf, falls which=="seeds"
+        if(which=="village")Ui.BrowseMarket();  // ↳ Ruft Ui.BrowseMarket auf, falls which=="village"
+        if(which is "shop" or "village"){Staff=V.Shift&&V.S.Trips<4&&Staff;Amount=V.LoadLimit;}  // ↳ Führt den Zweig aus, wenn which is "shop" or "village"
+        if(which!="shop")OfferId=0;  // ↳ Setzt OfferId auf 0, falls which!="shop"
+    }  // ↳ Ende von Open
+    internal void SwitchTool(string t){  // ↳ Definiert die Aktion SwitchTool
+        if(t=="shop"){Open("shop");return;}  // ↳ Führt den Zweig aus, wenn t=="shop"
+        if(t=="land"){Open(Panel=="land"?"":"land");return;}  // ↳ Führt den Zweig aus, wenn t=="land"
+        Open(t=="sow"?"seeds":t=="build"?"build":t=="hoe"?"garden":t=="water"?"waterplan":"");  // ↳ Ruft Open mit t=="sow"?"seeds":t=… auf
+        Tool=t;PlanTurn=Fine=0;Moving=0;  // ↳ Setzt Tool auf t
+    }  // ↳ Ende von SwitchTool
+    internal int UprootTarget;  // ↳ Legt UprootTarget vom Typ int an
+    internal bool NoteFailed;  // ↳ Legt NoteFailed vom Typ bool an
+    internal int NoteSerial;  // ↳ Legt NoteSerial vom Typ int an
+    internal void Tell(string value){NoteFailed=false;NoteSerial++;Note=value.Replace("Münzen","€");NoteTime=4.3f;}  // ↳ Definiert die Aktion Tell
+    internal bool Act(Result r,bool log=false){V.Say(r.Message,r.Ok&&log);Tell(V.Message);NoteFailed=!r.Ok;Report(V.Message,!r.Ok,Selected);previousSignal=V.Signals;if(r.Ok){V.FlushNotes();dirty=true;ObserveHof();}return r.Ok;}  // ↳ Definiert Act mit Rückgabetyp bool
+    internal void Focus(Site b){  // ↳ Definiert die Aktion Focus
+        if(b.Kind is "pond" or "lake"){  // ↳ Führt den Zweig aus, wenn b.Kind is "pond" or "lake"
+            World.Focus(WorldView.Locate(b),Math.Max(10,b.Width*1.65f));World.Pitch=.87f;  // ↳ Ruft World.Focus auf
+            World.Yaw=-Mathf.DegToRad(b.Degrees)+.35f;  // ↳ Setzt World.Yaw auf -Mathf.DegToRad(b.Degrees)+.35f
+        }else if(b.Grows)World.FrameBed(b);  // ↳ Ende von Bedingung b.Kind is "pond" or "lake"
+        else if(b.Kind is "market" or "inn" or "house" or "hut")World.FrameSite(b);  // ↳ Sonst gilt die Bedingung b.Kind is "market" or "inn" or "house" or…
+        else {World.Focus(WorldView.Locate(b),17);World.Pitch=Math.Min(World.Pitch,.84f);}  // ↳ Führt den Alternativzweig aus
+        Selected=b.Id;  // ↳ Setzt Selected auf b.Id
+    }  // ↳ Ende von Focus
+    internal void GoHome(){World.Focus(WorldView.Locate(V.Home)+new Vector3(3,0,4),25);World.Pitch=.78f;}  // ↳ Definiert die Aktion GoHome
+    internal void Overview(){World.Focus(Vector3.Zero,98);World.Pitch=1.42f;World.Yaw=0;}  // ↳ Definiert die Aktion Overview
+    internal void SpeedMode(int n){if(Panel is "retreat" or "route" or "morning")return;Paused=n==0;if(n>0)Speed=n;}  // ↳ Definiert die Aktion SpeedMode
+    internal void EndDay(){  // ↳ Definiert die Aktion EndDay
+        if(!Act(V.StartRest(V.F.Day+(Tomorrow?1:0),WakeMinute),true))return;  // ↳ Beendet den Aufruf, falls !Act(V.StartRest(V.F.Day+(Tomorrow?1:0)…
+        Open("");Paused=false;pressWorld=false;Drag=null;Save(false);  // ↳ Ruft Open mit "" auf
+    }  // ↳ Ende von EndDay
+    internal void Preferences(){  // ↳ Definiert die Aktion Preferences
+        if(Testing)return;  // ↳ Beendet den Aufruf, falls Testing
+        var cfg=new ConfigFile();cfg.SetValue("Hof","Slot",Slot);cfg.SetValue("Sicht","direkt",QuickCamera);  // ↳ Initialisiert cfg mit ein neues Objekt vom Typ ConfigFile
+        cfg.SetValue("Ton","aktiv",Sound);cfg.SetValue("Sicht","tempo",CameraSpeed);  // ↳ Ruft cfg.SetValue auf
+        Audio.Mix.Store(cfg);  // ↳ Ruft Audio.Mix.Store mit cfg auf
+        cfg.Save("user://Auswahl.cfg");  // ↳ Speichert über cfg.Save
+    }  // ↳ Ende von Preferences
+    internal bool Save(bool announce=true){  // ↳ Definiert Save mit Rückgabetyp bool
+        if(!loaded)return false;  // ↳ Liefert false, falls !loaded
+        try{  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
+            V.FlushNotes();Store.Save(Slot,V);Preferences();  // ↳ Ruft V.FlushNotes auf
+            if(Panel=="profiles")RefreshSlots();  // ↳ Ruft RefreshSlots auf, falls Panel=="profiles"
+            dirty=false;sinceSave=0;  // ↳ Setzt dirty auf false
+            if(announce)Tell("Spielstand gespeichert.");  // ↳ Ruft Tell auf, falls announce
+            return true;  // ↳ Liefert true
+        }catch(Exception e){GD.Print("Save: ",e.Message);Tell("Speichern fehlgeschlagen. "+e.Message);return false;}  // ↳ Ende von geschützter Abschnitt
+    }  // ↳ Ende von Save
+    internal void RequestLoad(int slot){  // ↳ Definiert die Aktion RequestLoad
+        if(!loaded||slot!=Slot){Load(slot,true);return;}  // ↳ Führt den Zweig aus, wenn !loaded||slot!=Slot
+        Open("profiles");ReloadPrompt=true;  // ↳ Ruft Open mit "profiles" auf
+    }  // ↳ Ende von RequestLoad
+    internal void Load(int slot,bool switching=false){  // ↳ Definiert die Aktion Load
+        try{  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
+            if(switching&&loaded&&Slot!=slot&&!Save(false))return;  // ↳ Beendet den Aufruf, falls switching&&loaded&&Slot!=slot&&!Save…
+            var v=Store.Load(slot);Slot=slot;LoadWorld(v);Preferences();  // ↳ Initialisiert v mit Store.Load(slot)
+            Tell(Store.Recovered?"Sicherung wiederhergestellt.":"Spielstand geladen.");  // ↳ Ruft Tell auf
+        }catch(Exception e){Tell("Laden fehlgeschlagen. "+e.Message);}  // ↳ Ende von geschützter Abschnitt
+    }  // ↳ Ende von Load
+    internal void DeleteSlot(){  // ↳ Definiert die Aktion DeleteSlot
+        int k=PendingSlot;  // ↳ Initialisiert k mit PendingSlot
+        try{  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
+            Store.Delete(k);RemovePrompt=false;  // ↳ Ruft Store.Delete mit k auf
+            if(k==Slot){  // ↳ Führt den Zweig aus, wenn k==Slot
+                loaded=false;  // ↳ Setzt loaded auf false
+                int next=Enumerable.Range(1,3).FirstOrDefault(s=>Store.Exists(s));  // ↳ Initialisiert next mit den ersten Treffer oder den Standardwert aus Enumerable.Range(1,3)
+                if(next!=0)Load(next);else{Open("profiles");Personal(true,k);}  // ↳ Ruft Load mit next auf, falls next!=0
+            }  // ↳ Ende von Bedingung k==Slot
+            if(Panel=="profiles")RefreshSlots();  // ↳ Ruft RefreshSlots auf, falls Panel=="profiles"
+            Tell($"Spielstand {k} und Sicherung gelöscht.");  // ↳ Ruft Tell auf
+        }catch(Exception e){Tell("Löschen fehlgeschlagen. "+e.Message);}  // ↳ Ende von geschützter Abschnitt
+    }  // ↳ Ende von DeleteSlot
+    internal bool MustChoose=>!loaded;  // ↳ MustChoose liefert !loaded
+    bool leaving;  // ↳ Legt leaving vom Typ bool an
+    ulong quitAt;  // ↳ Legt quitAt vom Typ ulong an
+    long firstEmptyFrame=-1;  // ↳ Initialisiert firstEmptyFrame mit -1
+    int bufferedFrames;  // ↳ Legt bufferedFrames vom Typ int an
+    long workerFence=-1;  // ↳ Initialisiert workerFence mit -1
+    int exitCode;  // ↳ Legt exitCode vom Typ int an
+    internal void Exit(){  // ↳ Definiert die Aktion Exit
+        if(leaving||loaded&&!Save(false))return;  // ↳ Beendet den Aufruf, falls leaving||loaded&&!Save(false)
+        CloseScene(0);  // ↳ Ruft CloseScene mit 0 auf
+    }  // ↳ Ende von Exit
+    void CloseScene(int code){  // ↳ Definiert die Aktion CloseScene
+        if(leaving)return;  // ↳ Beendet den Aufruf, falls leaving
+        loaded=false;leaving=true;exitCode=code;  // ↳ Setzt loaded auf false
+        SetProcessInput(false);  // ↳ Ruft SetProcessInput mit false auf
+        Ui.Hide();  // ↳ Ruft Ui.Hide auf
+        Ui.OnMenuChanged();  // ↳ Ruft Ui.OnMenuChanged auf
+        Audio.Shutdown();  // ↳ Ruft Audio.Shutdown auf
         // Drain the 3D scene while the rendering server is still processing frames.
         // On Mobile, disposing a full garden during SceneTree teardown can stall exit.
-        World.QueueFree();
+        World.QueueFree();  // ↳ Merkt World zum Freigeben vor
         // The mixer consumes buffers in wall time even when simulated frames are accelerated.
-        quitAt=Time.GetTicksMsec()+180;
-    }
-    void FinishExit()
-    {
+        quitAt=Time.GetTicksMsec()+180;  // ↳ Setzt quitAt auf Time.GetTicksMsec()+180
+    }  // ↳ Ende von CloseScene
+    void FinishExit()  // ↳ Definiert die Aktion FinishExit
+    {  // ↳ Beginn von FinishExit
         // A time interval alone cannot drain frames still referencing the garden
         // when the driver is compiling pipelines. Start counting after deletion.
-        if(IsInstanceValid(World))return;
-        long drawn=Engine.GetFramesDrawn();
-        if(firstEmptyFrame<0){
-            firstEmptyFrame=drawn;
-            if(RenderingServer.GetRenderingDevice() is {} device)
-                bufferedFrames=(int)device.GetFrameDelay();
-        }
-        ulong now=Time.GetTicksMsec();
-        if(now<quitAt)return;
-        if(bufferedFrames>0){
+        if(IsInstanceValid(World))return;  // ↳ Beendet den Aufruf, falls IsInstanceValid(World)
+        long drawn=Engine.GetFramesDrawn();  // ↳ Initialisiert drawn mit Engine.GetFramesDrawn()
+        if(firstEmptyFrame<0){  // ↳ Führt den Zweig aus, wenn firstEmptyFrame<0
+            firstEmptyFrame=drawn;  // ↳ Setzt firstEmptyFrame auf drawn
+            if(RenderingServer.GetRenderingDevice() is {} device)  // ↳ Setzt bufferedFrames auf (int)device.GetFrameDelay(), falls RenderingServer.GetRenderingDevice() is…
+                bufferedFrames=(int)device.GetFrameDelay();  // ↳ Setzt bufferedFrames auf (int)device.GetFrameDelay()
+        }  // ↳ Ende von Bedingung firstEmptyFrame<0
+        ulong now=Time.GetTicksMsec();  // ↳ Initialisiert now mit Time.GetTicksMsec()
+        if(now<quitAt)return;  // ↳ Beendet den Aufruf, falls now<quitAt
+        if(bufferedFrames>0){  // ↳ Führt den Zweig aus, wenn bufferedFrames>0
             // A minimized window can stop drawing. In either case flush once on
             // the main thread while the rendering server can still service work.
-            if(drawn-firstEmptyFrame<bufferedFrames&&now-quitAt<900)return;
-            if(workerFence<0){
-                RenderingServer.ForceSync();
+            if(drawn-firstEmptyFrame<bufferedFrames&&now-quitAt<900)return;  // ↳ Beendet den Aufruf, falls drawn-firstEmptyFrame<bufferedFrames&&no…
+            if(workerFence<0){  // ↳ Führt den Zweig aus, wenn workerFence<0
+                RenderingServer.ForceSync();  // ↳ Ruft RenderingServer.ForceSync auf
                 // ForceSync only drains the rendering server. A new light can
                 // still have low-priority pipeline jobs in Godot's worker pool.
                 // Queue behind them and keep processing frames in the meantime.
-                workerFence=WorkerThreadPool.AddTask(Callable.From(static ()=>{}),false,"Grafik abschließen");
-                return;
-            }
-            if(!WorkerThreadPool.IsTaskCompleted(workerFence))return;
-            WorkerThreadPool.WaitForTaskCompletion(workerFence);
-            if(Testing&&profiling)
-                GD.Print($"OK GRAFIKENDE · Szene entladen, {bufferedFrames} gepufferte Bilder, {drawn-firstEmptyFrame} weitere Bilder, Grafik und Arbeitswarteschlange synchronisiert");
-        }
-        GetTree().Quit(exitCode);
-    }
-    public override void _Notification(int what){
-        if(what==NotificationWMCloseRequest&&!Testing)Exit();
-        if(what==NotificationWMWindowFocusOut&&loaded&&!Testing){padDrag=pan=orbit=false;if(turnStart!=null)EndTurn(false);else if(Nodes)DropPoint(false);else ResetDrawing();Paused=true;}
-    }
+                workerFence=WorkerThreadPool.AddTask(Callable.From(static ()=>{}),false,"Grafik abschließen");  // ↳ Setzt workerFence auf WorkerThreadPool.AddTask(Callable.From…
+                return;  // ↳ Beendet den Aufruf
+            }  // ↳ Ende von Bedingung workerFence<0
+            if(!WorkerThreadPool.IsTaskCompleted(workerFence))return;  // ↳ Beendet den Aufruf, falls !WorkerThreadPool.IsTaskCompleted…
+            WorkerThreadPool.WaitForTaskCompletion(workerFence);  // ↳ Ruft WorkerThreadPool.WaitForTaskCompletion mit workerFence auf
+            if(Testing&&profiling)  // ↳ Gibt $"OK GRAFIKENDE · Szene entladen… aus, falls Testing&&profiling
+                GD.Print($"OK GRAFIKENDE · Szene entladen, {bufferedFrames} gepufferte Bilder, {drawn-firstEmptyFrame} weitere Bilder, Grafik und Arbeitswarteschlange synchronisiert");  // ↳ Gibt $"OK GRAFIKENDE · Szene entladen… aus
+        }  // ↳ Ende von Bedingung bufferedFrames>0
+        GetTree().Quit(exitCode);  // ↳ Ruft GetTree().Quit mit exitCode auf
+    }  // ↳ Ende von FinishExit
+    public override void _Notification(int what){  // ↳ Definiert die Aktion _Notification
+        if(what==NotificationWMCloseRequest&&!Testing)Exit();  // ↳ Ruft Exit auf, falls what==NotificationWMCloseRequest&&!Testi…
+        if(what==NotificationWMWindowFocusOut&&loaded&&!Testing){padDrag=pan=orbit=false;if(turnStart!=null)EndTurn(false);else if(Nodes)DropPoint(false);else ResetDrawing();Paused=true;}  // ↳ Führt den Zweig aus, wenn what==NotificationWMWindowFocusOut&&load…
+    }  // ↳ Ende von _Notification
     // Spielminuten je Sekunde beim Ausruhen: im Haus 300, auf dem Heimweg 8, wie vor den längeren Tagen.
-    const double SleepPace=300,RestPace=8;
-    void Simulate(float dt){
+    const double SleepPace=300,RestPace=8;  // ↳ Legt SleepPace, RestPace vom Typ double an
+    void Simulate(float dt){  // ↳ Definiert die Aktion Simulate
         // Nach der Betriebsaufgabe steht die Zeit still. Es bleiben Laden oder ein neues Spiel.
-        if(V.FarmClosed){
-            if(Panel!="profiles"&&!Photo){Open("profiles");Tell(V.CreditWarning(true)??"Der Hof ist aufgegeben.");}
-            return;
-        }
-        if(Frozen)return;
-        int day=V.F.Day;
-        bool resting=V.Resting;
+        if(V.FarmClosed){  // ↳ Führt den Zweig aus, wenn V.FarmClosed
+            if(Panel!="profiles"&&!Photo){Open("profiles");Tell(V.CreditWarning(true)??"Der Hof ist aufgegeben.");}  // ↳ Führt den Zweig aus, wenn Panel!="profiles"&&!Photo
+            return;  // ↳ Beendet den Aufruf
+        }  // ↳ Ende von Bedingung V.FarmClosed
+        if(Frozen)return;  // ↳ Beendet den Aufruf, falls Frozen
+        int day=V.F.Day;  // ↳ Initialisiert day mit V.F.Day
+        bool resting=V.Resting;  // ↳ Initialisiert resting mit V.Resting
         // Ausruhen läuft in festen Spielminuten je Sekunde, unabhängig von der Tageslänge.
-        V.Advance(dt*(V.Sleeping?SleepPace/Valley.ClockRate:resting?RestPace/Valley.ClockRate:Speed));dirty=true;
-        if(resting&&!V.Resting){
-            WakeTime=12;
-            if(Sound)Audio.Morning();
-        }
-        if(V.Signals!=previousSignal){previousSignal=V.Signals;Tell(V.Message);Report(V.Message,false,0);}
-        ObserveHof();
-        if(!Testing&&(V.F.Day!=day||resting&&!V.Resting))Save(false);
-    }
-    public override void _Process(double delta){
-        if(leaving){
-            FinishExit();
-            if(Testing)OS.DelayMsec(4);
-            return;
-        }
-        if(V==null)return;
-        if(V.S.Intelligence!=null&&V.Brain.Queued!=0)V.Brain.ProcessNotices();
-        Ui.PollTalk();
-        if(Testing){TestFrame();return;}
-        Meter.Frame();
-        float dt=Math.Min(.24f,(float)delta);Ui.TickUi(dt);
-        if(!V.Resting&&!Ui.Explaining&&!Ui.CameraCaptured&&!pressWorld&&turnStart==null&&grab==null&&!Ui.HasCursor&&!Ui.Editing&&!Field.Visible&&Panel is not ("nature" or "profiles" or "help" or "graphics" or "options" or "day" or "shop" or "village" or "ledger" or "flock" or "fishery" or "preserves" or "flora" or "seedbank" or "catalog" or "freight" or "farm" or "staff" or "desk")){
-            int Axis(Key a,Key b)=>(Input.IsKeyPressed(a)?1:0)-(Input.IsKeyPressed(b)?1:0);
-            if(!Input.IsKeyPressed(Key.Ctrl)&&!Input.IsKeyPressed(Key.Alt)&&!Input.IsKeyPressed(Key.Meta)){
-                var axis=new Vector2(Axis(Shortcut("right"),Shortcut("left")),Axis(Shortcut("down"),Shortcut("up")));
-                World.Move(axis.Normalized(),dt*Desk.Travel*.01f);
-                RotateInput(Axis(Shortcut("ccw"),Shortcut("cw"))*dt*92,Axis(Shortcut("rise"),Shortcut("lower"))*dt*57);
-                int zoom=Axis(Shortcut("in"),Shortcut("out"));
-                if(zoom!=0)World.Zoom(GetViewport().GetVisibleRect().Size*.5f,MathF.Exp(-dt*zoom*ZoomScale*1.65f));
-            }
-        }
-        Simulate(dt);
-        World.RapidEase=Desk.FastEase;World.Camera(V,dt,QuickCamera||Desk.Still);
-        World.Display(V,dt,Frozen);
-        Audio.UpdateSound(V,dt,Frozen,Sound,World.Look);
-        if(!orbit&&!padDrag&&!pan)Hover=ToCell(GetViewport().GetMousePosition());
-        ShowPlan();NoteTime-=dt;if(!Frozen)WakeTime=Math.Max(0,WakeTime-dt);
-        if(V.Signals!=previousSignal){previousSignal=V.Signals;Tell(V.Message);Report(V.Message,false,0);ObserveHof();}
-        sinceSave+=dt;
-        if(dirty&&Panel!="profiles"&&sinceSave>60){sinceSave=0;Save(false);}
-        Ui.QueueRedraw();
-    }
-    (int rev,Site site,int moving,decimal money,bool busy,int traffic)? lastPreview;
-    Result lastValidation;
-    internal Result SiteCheck(Site b){
-        int traffic=0;
-        foreach(var a in V.S.People)traffic=HashCode.Combine(traffic,a.At,a.Next,a.Jobs.Count);
-        var key=(V.Revision,b,Moving,V.F.Money,V.Busy,traffic);
-        if(lastPreview!=key){lastValidation=V.Survey(b,Moving,true,Site.Rotatable(b.Kind),out Approach);lastPreview=key;}
-        return lastValidation;
-    }
-    bool possible;
-    internal void RefreshSite(){lastPreview=null;ShowPlan();}
-    internal void ShowPlan(){
-        if(Tool=="terrain"){
-            EarthPlan? proposed=Selection;
-            if(Hover is Cell h&&!Ui.Covered(GetViewport().GetMousePosition())&&(Drag!=null||Selection==null))
-                proposed=MakePlan(Drag??h,h);
-            UpdateEarth(proposed);
-        }
-        if(Drawing){
-            PreviewStroke(Ui.Covered(GetViewport().GetMousePosition())?null:Hover);
-            World.Preview(null,false);lastPreview=null;return;
-        }
-        if(Tool!="build"||placement is not Cell c||Anchor==null&&Ui.Covered(GetViewport().GetMousePosition())){
-            World.Preview(null,false);lastPreview=null;return;
-        }
-        var b=Proposed(c);
-        possible=!V.Busy&&(V.F.Money>=V.BuildCost(b,Moving)||Moving==0&&Valley.HasAssembly(b.Kind))&&SiteCheck(b).Ok;
-        World.Preview(b,possible);
-    }
-    internal Cell? ToCell(Vector2 p){
-        if(Tool is "look" or "zones"&&World.Pick(V,p) is {} cellAtHeight)return cellAtHeight;
-        if(Tool is "sow" or "weed" or "water" or "feed" or "harvest"&&
-           World.Pick(V,p,out _,bedsOnly:true) is {} field)return field;
-        if(Tool=="look"&&World.MarketPick(p) is {} kiosk)return kiosk;
-        if(World.Ground(p) is not {} hit)return null;
-        Cell cell=new(Mathf.FloorToInt(hit.X),Mathf.FloorToInt(hit.Z));
-        return cell.Inside?cell:null;
-    }
-    internal Site Proposed(Cell cell){
-        var original=Moving>0?V.By(Moving):null;
-        int built=original?.BuiltDay??0;
-        if(Plan=="pot")return new(0,Plan,cell,PlanTurn,0){Display=PotKey,BuiltDay=built};
-        if(Plan=="apple")return new(0,Plan,cell,0,0){Cultivar=Sapling,BuiltDay=built};
-        return new Site(0,Plan,cell,PlanTurn,0){
-            Extension=Plan is "shed" or "pond"?Bays-1:0,ExtraRows=Plan=="shed"?DepthRows-1:0,
-            Skew=Site.Rotatable(Plan)?Fine:0,Pavers=original?.Pavers==true,BuiltDay=built
-        }.Centred(cell);
-    }
-    internal void Place(){
-        if(Anchor is not Cell c)return;
-        var b=Proposed(c);
-        if(!Act(V.BuildSite(b,Moving),true))return;
-        Anchor=null;
-        if(Plan is "pond" or "coop" or "kitchen" or "pump" or "shed"){Open("info");Selected=V.At(b.At)!.Id;}
-        else if(Moving!=0){Moving=0;Open("");}
-    }
-    internal void Use(Cell start,Cell end){
-        if(Tool=="terrain"){
-            Selection=MakePlan(start,end);
-            UpdateEarth(Selection);NoteTime=0;return;
-        }
-        if(Tool=="zones"){
-            if(interrupted){Tell("Auswahl außerhalb der Karte oder über einem Fenster abgebrochen.");return;}
-            var cells=ZoneFootprint(start,end);
-            var beds=V.S.Sites.Where(b=>b.Owner==0&&b.Grows&&b.Cells().Any(cells.Contains));
-            foreach(var bed in beds)if(!GroupIds.Add(bed.Id))GroupIds.Remove(bed.Id);
-            return;
-        }
-        if(Tool=="land"){PlotKey=Valley.Plot(end);return;}
-        if(Drawing){DrawWork(start,end);return;}
-        if(Tool=="build"){
-            Anchor=end;NoteTime=0;lastPreview=null;ShowPlan();return;
-        }
-        if(Tool=="look"){
-            if(V.Hall.Contains(end)){Ui.MarketObject(end);return;}
-            if(V.At(end) is {} site){Open("info");Selected=site.Id;return;}
-            Open("");Act(V.Order("walk",end));return;
-        }
-        if(Tool=="water"&&IrrigationLitres is decimal dose){
-            if(Ui.InvalidAmount("water.litres")){Act(Result.No("Bitte die Gießmenge korrigieren."));return;}
-            Act(V.Irrigate(start,end,dose));return;
-        }
-        Act(V.Area(Tool,start,end,Crop,Density,Tool=="water"?IrrigationGoal:100));
-    }
-    internal void SwitchPhoto(){
-        if(Photo){World.Photograph=false;Photo=false;Ui.Visible=true;padDrag=orbit=pan=false;Ui.QueueRedraw();return;}
-        Open("");pressWorld=false;Drag=null;Ui.ClearCursor();ShowPlan();
-        Ui.Visible=false;World.Photograph=true;Photo=true;
-    }
-    public override void _Input(InputEvent e){
-        if(leaving||V==null||Testing&&!QaInput)return;
-        if(V.Resting){RestInput(e);return;}
-        if(!Photo&&e is InputEventJoypadButton {Pressed:true} pad&&Ui.PadKey(pad) is Key key&&key!=Key.None){
-            using var command=new InputEventKey{Pressed=true,Keycode=key};
-            if(!Ui.InspectEvent(command)&&!Ui.NavigationEvent(command)&&!Ui.GuideInput(command))HandleKey(command);
-            GetViewport().SetInputAsHandled();return;
-        }
-        if(!Photo&&(Ui.InspectEvent(e)||Ui.NavigationEvent(e)||Ui.GuideInput(e)))return;
-        if(TurnInput(e)||PointInput(e)||CameraInput(e))return;
-        if(Photo){
-            if(e is InputEventKey {Pressed:true,Echo:false} k2&&k2.Keycode is Key.F10 or Key.Escape)SwitchPhoto();
-            if(e is InputEventMouseButton {ButtonIndex:MouseButton.Right} right){pan=right.Pressed;last=right.Position;}
-            return;
-        }
-        if(Ui.WindowEvent(e))return;
-        if(e is InputEventMouseButton{Pressed:true})Ui.ClearCursor();
-        if(e is InputEventMouseButton click&&click.Pressed&&Ui.Editing&&!Field.Visible&&!Ui.FieldAt(click.Position)){Ui.DismissEdit();if(!Ui.Covered(click.Position))return;}
-        if(e is InputEventMouseButton button&&button.Pressed&&Ui.FieldAt(button.Position))return;
-        if(e is InputEventKey {Pressed:true,Echo:false} k){HandleKey(k);return;}
-        if(e is InputEventMouseMotion move){
-            Hover=ToCell(move.Position);Sample(Hover,Ui.Covered(move.Position));
-        }
-        if(e is InputEventMouseButton m)HandlePointer(m);
-    }
+        V.Advance(dt*(V.Sleeping?SleepPace/Valley.ClockRate:resting?RestPace/Valley.ClockRate:Speed));dirty=true;  // ↳ Rückt die Simulation um dt*(V.Sleeping?SleepPace/Valley… vor
+        if(resting&&!V.Resting){  // ↳ Führt den Zweig aus, wenn resting&&!V.Resting
+            WakeTime=12;  // ↳ Setzt WakeTime auf 12
+            if(Sound)Audio.Morning();  // ↳ Ruft Audio.Morning auf, falls Sound
+        }  // ↳ Ende von Bedingung resting&&!V.Resting
+        if(V.Signals!=previousSignal){previousSignal=V.Signals;Tell(V.Message);Report(V.Message,false,0);}  // ↳ Führt den Zweig aus, wenn V.Signals!=previousSignal
+        ObserveHof();  // ↳ Ruft ObserveHof auf
+        if(!Testing&&(V.F.Day!=day||resting&&!V.Resting))Save(false);  // ↳ Speichert über Save, falls !Testing&&(V.F.Day!=day||resting&&!V…
+    }  // ↳ Ende von Simulate
+    public override void _Process(double delta){  // ↳ Definiert die Aktion _Process
+        if(leaving){  // ↳ Führt den Zweig aus, wenn leaving
+            FinishExit();  // ↳ Ruft FinishExit auf
+            if(Testing)OS.DelayMsec(4);  // ↳ Ruft OS.DelayMsec mit 4 auf, falls Testing
+            return;  // ↳ Beendet den Aufruf
+        }  // ↳ Ende von Bedingung leaving
+        if(V==null)return;  // ↳ Beendet den Aufruf, falls V==null
+        if(V.S.Intelligence!=null&&V.Brain.Queued!=0)V.Brain.ProcessNotices();  // ↳ Ruft V.Brain.ProcessNotices auf, falls V.S.Intelligence!=null&&V.Brain.Queued!…
+        Ui.PollTalk();  // ↳ Ruft Ui.PollTalk auf
+        if(Testing){TestFrame();return;}  // ↳ Führt den Zweig aus, wenn Testing
+        Meter.Frame();  // ↳ Ruft Meter.Frame auf
+        float dt=Math.Min(.24f,(float)delta);Ui.TickUi(dt);  // ↳ Initialisiert dt mit den kleineren Wert aus (.24f,(float)delta)
+        if(!V.Resting&&!Ui.Explaining&&!Ui.CameraCaptured&&!pressWorld&&turnStart==null&&grab==null&&!Ui.HasCursor&&!Ui.Editing&&!Field.Visible&&Panel is not ("nature" or "profiles" or "help" or "graphics" or "options" or "day" or "shop" or "village" or "ledger" or "flock" or "fishery" or "preserves" or "flora" or "seedbank" or "catalog" or "freight" or "farm" or "staff" or "desk")){  // ↳ Führt den Zweig aus, wenn !V.Resting&&!Ui.Explaining&&!Ui…
+            int Axis(Key a,Key b)=>(Input.IsKeyPressed(a)?1:0)-(Input.IsKeyPressed(b)?1:0);  // ↳ Definiert die lokale Funktion Axis
+            if(!Input.IsKeyPressed(Key.Ctrl)&&!Input.IsKeyPressed(Key.Alt)&&!Input.IsKeyPressed(Key.Meta)){  // ↳ Führt den Zweig aus, wenn !Input.IsKeyPressed(Key.Ctrl)&&!Input…
+                var axis=new Vector2(Axis(Shortcut("right"),Shortcut("left")),Axis(Shortcut("down"),Shortcut("up")));  // ↳ Initialisiert axis mit ein neues Objekt vom Typ Vector2
+                World.Move(axis.Normalized(),dt*Desk.Travel*.01f);  // ↳ Ruft World.Move auf
+                RotateInput(Axis(Shortcut("ccw"),Shortcut("cw"))*dt*92,Axis(Shortcut("rise"),Shortcut("lower"))*dt*57);  // ↳ Ruft RotateInput auf
+                int zoom=Axis(Shortcut("in"),Shortcut("out"));  // ↳ Initialisiert zoom mit Axis(Shortcut("in"),Shortcut("out"))
+                if(zoom!=0)World.Zoom(GetViewport().GetVisibleRect().Size*.5f,MathF.Exp(-dt*zoom*ZoomScale*1.65f));  // ↳ Ruft World.Zoom auf, falls zoom!=0
+            }  // ↳ Ende von Bedingung !Input.IsKeyPressed(Key.Ctrl…
+        }  // ↳ Ende von Bedingung !V.Resting&&!Ui.Explaining&&!Ui…
+        Simulate(dt);  // ↳ Ruft Simulate mit dt auf
+        World.RapidEase=Desk.FastEase;World.Camera(V,dt,QuickCamera||Desk.Still);  // ↳ Setzt World.RapidEase auf Desk.FastEase
+        World.Display(V,dt,Frozen);  // ↳ Ruft World.Display auf
+        Audio.UpdateSound(V,dt,Frozen,Sound,World.Look);  // ↳ Ruft Audio.UpdateSound auf
+        if(!orbit&&!padDrag&&!pan)Hover=ToCell(GetViewport().GetMousePosition());  // ↳ Setzt Hover auf ToCell(GetViewport().GetMousePosition()), falls !orbit&&!padDrag&&!pan
+        ShowPlan();NoteTime-=dt;if(!Frozen)WakeTime=Math.Max(0,WakeTime-dt);  // ↳ Ruft ShowPlan auf
+        if(V.Signals!=previousSignal){previousSignal=V.Signals;Tell(V.Message);Report(V.Message,false,0);ObserveHof();}  // ↳ Führt den Zweig aus, wenn V.Signals!=previousSignal
+        sinceSave+=dt;  // ↳ Ergänzt sinceSave um dt
+        if(dirty&&Panel!="profiles"&&sinceSave>60){sinceSave=0;Save(false);}  // ↳ Führt den Zweig aus, wenn dirty&&Panel!="profiles"&&sinceSave>60
+        Ui.QueueRedraw();  // ↳ Ruft Ui.QueueRedraw auf
+    }  // ↳ Ende von _Process
+    (int rev,Site site,int moving,decimal money,bool busy,int traffic)? lastPreview;  // ↳ Legt lastPreview vom Typ (int rev,Site site,int moving,decimal… an
+    Result lastValidation;  // ↳ Legt lastValidation vom Typ Result an
+    internal Result SiteCheck(Site b){  // ↳ Definiert SiteCheck mit Rückgabetyp Result
+        int traffic=0;  // ↳ Initialisiert traffic mit 0
+        foreach(var a in V.S.People)traffic=HashCode.Combine(traffic,a.At,a.Next,a.Jobs.Count);  // ↳ Verarbeitet jedes a aus V.S.People
+        var key=(V.Revision,b,Moving,V.F.Money,V.Busy,traffic);  // ↳ Initialisiert key mit (V.Revision,b,Moving,V.F.Money,V.Busy…
+        if(lastPreview!=key){lastValidation=V.Survey(b,Moving,true,Site.Rotatable(b.Kind),out Approach);lastPreview=key;}  // ↳ Führt den Zweig aus, wenn lastPreview!=key
+        return lastValidation;  // ↳ Liefert lastValidation
+    }  // ↳ Ende von SiteCheck
+    bool possible;  // ↳ Legt possible vom Typ bool an
+    internal void RefreshSite(){lastPreview=null;ShowPlan();}  // ↳ Definiert die Aktion RefreshSite
+    internal void ShowPlan(){  // ↳ Definiert die Aktion ShowPlan
+        if(Tool=="terrain"){  // ↳ Führt den Zweig aus, wenn Tool=="terrain"
+            EarthPlan? proposed=Selection;  // ↳ Initialisiert proposed mit Selection
+            if(Hover is Cell h&&!Ui.Covered(GetViewport().GetMousePosition())&&(Drag!=null||Selection==null))  // ↳ Setzt proposed auf MakePlan(Drag??h,h), falls Hover is Cell h&&!Ui.Covered(GetViewport…
+                proposed=MakePlan(Drag??h,h);  // ↳ Setzt proposed auf MakePlan(Drag??h,h)
+            UpdateEarth(proposed);  // ↳ Ruft UpdateEarth mit proposed auf
+        }  // ↳ Ende von Bedingung Tool=="terrain"
+        if(Drawing){  // ↳ Führt den Zweig aus, wenn Drawing
+            PreviewStroke(Ui.Covered(GetViewport().GetMousePosition())?null:Hover);  // ↳ Ruft PreviewStroke auf
+            World.Preview(null,false);lastPreview=null;return;  // ↳ Ruft World.Preview auf
+        }  // ↳ Ende von Bedingung Drawing
+        if(Tool!="build"||placement is not Cell c||Anchor==null&&Ui.Covered(GetViewport().GetMousePosition())){  // ↳ Führt den Zweig aus, wenn Tool!="build"||placement is not Cell…
+            World.Preview(null,false);lastPreview=null;return;  // ↳ Ruft World.Preview auf
+        }  // ↳ Ende von Bedingung Tool!="build"||placement is not…
+        var b=Proposed(c);  // ↳ Initialisiert b mit Proposed(c)
+        possible=!V.Busy&&(V.F.Money>=V.BuildCost(b,Moving)||Moving==0&&Valley.HasAssembly(b.Kind))&&SiteCheck(b).Ok;  // ↳ Setzt possible auf !V.Busy&&(V.F.Money>=V.BuildCost(b,Moving…
+        World.Preview(b,possible);  // ↳ Ruft World.Preview auf
+    }  // ↳ Ende von ShowPlan
+    internal Cell? ToCell(Vector2 p){  // ↳ Definiert ToCell mit Rückgabetyp Cell?
+        if(Tool is "look" or "zones"&&World.Pick(V,p) is {} cellAtHeight)return cellAtHeight;  // ↳ Liefert cellAtHeight, falls Tool is "look" or "zones"&&World.Pick(V…
+        if(Tool is "sow" or "weed" or "water" or "feed" or "harvest"&&  // ↳ Liefert field, falls Tool is "sow" or "weed" or "water" or…
+           World.Pick(V,p,out _,bedsOnly:true) is {} field)return field;  // ↳ Ruft World.Pick auf
+        if(Tool=="look"&&World.MarketPick(p) is {} kiosk)return kiosk;  // ↳ Liefert kiosk, falls Tool=="look"&&World.MarketPick(p) is {}…
+        if(World.Ground(p) is not {} hit)return null;  // ↳ Liefert null, falls World.Ground(p) is not {} hit
+        Cell cell=new(Mathf.FloorToInt(hit.X),Mathf.FloorToInt(hit.Z));  // ↳ Initialisiert cell mit eine neue Instanz mit (Mathf.FloorToInt(hit.X),Mathf.FloorToInt…
+        if(Tool is "look" or "sow" or "water" or "weed" or "feed" or "harvest" or "zones"&&  // ↳ Liefert null, falls Tool is "look" or "sow" or "water" or…
+            V.At(cell)?.Form is {} form&&!form.Contains(hit.X,hit.Z))return null;  // ↳ Ruft V.At mit cell auf
+        return cell.Inside?cell:null;  // ↳ Liefert je nach cell.Inside entweder cell oder null
+    }  // ↳ Ende von ToCell
+    internal Site Proposed(Cell cell){  // ↳ Definiert Proposed mit Rückgabetyp Site
+        var original=Moving>0?V.By(Moving):null;  // ↳ Initialisiert original mit je nach Moving>0 entweder V.By(Moving) oder null
+        int built=original?.BuiltDay??0;  // ↳ Initialisiert built mit original?.BuiltDay oder ersatzweise 0
+        if(Plan=="pot")return new(0,Plan,cell,PlanTurn,0){Display=PotKey,BuiltDay=built};  // ↳ Liefert eine neue Instanz mit (0,Plan,cell,PlanTurn,0), falls Plan=="pot"
+        if(Plan=="apple")return new(0,Plan,cell,0,0){Cultivar=Sapling,BuiltDay=built};  // ↳ Liefert eine neue Instanz mit (0,Plan,cell,0,0), falls Plan=="apple"
+        return new Site(0,Plan,cell,PlanTurn,0){  // ↳ Liefert new Site(0,Plan,cell,PlanTurn,0){…
+            Extension=Plan is "shed" or "pond"?Bays-1:0,ExtraRows=Plan=="shed"?DepthRows-1:0,  // ↳ Setzt Extension auf je nach Plan is "shed" or "pond" entweder Bays-1 oder 0
+            Skew=Site.Rotatable(Plan)?Fine:0,Pavers=original?.Pavers==true,BuiltDay=built  // ↳ Setzt Skew auf je nach Site.Rotatable(Plan) entweder Fine oder 0
+        }.Centred(cell);  // ↳ Ende von Anfangswerte
+    }  // ↳ Ende von Proposed
+    internal void Place(){  // ↳ Definiert die Aktion Place
+        if(Anchor is not Cell c)return;  // ↳ Beendet den Aufruf, falls Anchor is not Cell c
+        var b=Proposed(c);  // ↳ Initialisiert b mit Proposed(c)
+        if(!Act(V.BuildSite(b,Moving),true))return;  // ↳ Beendet den Aufruf, falls !Act(V.BuildSite(b,Moving),true)
+        Anchor=null;  // ↳ Setzt Anchor auf null
+        if(Plan is "pond" or "coop" or "kitchen" or "pump" or "shed"){Open("info");Selected=V.At(b.At)!.Id;}  // ↳ Führt den Zweig aus, wenn Plan is "pond" or "coop" or "kitchen" or…
+        else if(Moving!=0){Moving=0;Open("");}  // ↳ Sonst gilt die Bedingung Moving!=0
+    }  // ↳ Ende von Place
+    internal void Use(Cell start,Cell end){  // ↳ Definiert die Aktion Use
+        if(Tool=="terrain"){  // ↳ Führt den Zweig aus, wenn Tool=="terrain"
+            Selection=MakePlan(start,end);  // ↳ Setzt Selection auf MakePlan(start,end)
+            UpdateEarth(Selection);NoteTime=0;return;  // ↳ Ruft UpdateEarth mit Selection auf
+        }  // ↳ Ende von Bedingung Tool=="terrain"
+        if(Tool=="zones"){  // ↳ Führt den Zweig aus, wenn Tool=="zones"
+            if(interrupted){Tell("Auswahl außerhalb der Karte oder über einem Fenster abgebrochen.");return;}  // ↳ Führt den Zweig aus, wenn interrupted
+            var cells=ZoneFootprint(start,end);  // ↳ Initialisiert cells mit ZoneFootprint(start,end)
+            var beds=V.S.Sites.Where(b=>b.Owner==0&&b.Grows&&b.Cells().Any(cells.Contains));  // ↳ Initialisiert beds mit die Auswahl nach (b=>b.Owner==0&&b.Grows&&b.Cells().Any…
+            foreach(var bed in beds)if(!GroupIds.Add(bed.Id))GroupIds.Remove(bed.Id);  // ↳ Verarbeitet jedes bed aus beds
+            return;  // ↳ Beendet den Aufruf
+        }  // ↳ Ende von Bedingung Tool=="zones"
+        if(Tool=="land"){PlotKey=Valley.Plot(end);return;}  // ↳ Führt den Zweig aus, wenn Tool=="land"
+        if(Drawing){DrawWork(start,end);return;}  // ↳ Führt den Zweig aus, wenn Drawing
+        if(Tool=="build"){  // ↳ Führt den Zweig aus, wenn Tool=="build"
+            Anchor=end;NoteTime=0;lastPreview=null;ShowPlan();return;  // ↳ Setzt Anchor auf end
+        }  // ↳ Ende von Bedingung Tool=="build"
+        if(Tool=="look"){  // ↳ Führt den Zweig aus, wenn Tool=="look"
+            if(V.Hall.Contains(end)){Ui.MarketObject(end);return;}  // ↳ Führt den Zweig aus, wenn V.Hall.Contains(end)
+            if(V.At(end) is {} site){Open("info");Selected=site.Id;return;}  // ↳ Führt den Zweig aus, wenn V.At(end) is {} site
+            Open("");Act(V.Order("walk",end));return;  // ↳ Ruft Open mit "" auf
+        }  // ↳ Ende von Bedingung Tool=="look"
+        if(Tool=="water"&&IrrigationLitres is decimal dose){  // ↳ Führt den Zweig aus, wenn Tool=="water"&&IrrigationLitres is…
+            if(Ui.InvalidAmount("water.litres")){Act(Result.No("Bitte die Gießmenge korrigieren."));return;}  // ↳ Führt den Zweig aus, wenn Ui.InvalidAmount("water.litres")
+            Act(V.Irrigate(start,end,dose));return;  // ↳ Ruft Act auf
+        }  // ↳ Ende von Bedingung Tool=="water"&&IrrigationLitres…
+        Act(V.Area(Tool,start,end,Crop,Density,Tool=="water"?IrrigationGoal:100));  // ↳ Ruft Act auf
+    }  // ↳ Ende von Use
+    internal void SwitchPhoto(){  // ↳ Definiert die Aktion SwitchPhoto
+        if(Photo){World.Photograph=false;Photo=false;Ui.Visible=true;padDrag=orbit=pan=false;Ui.QueueRedraw();return;}  // ↳ Führt den Zweig aus, wenn Photo
+        Open("");pressWorld=false;Drag=null;Ui.ClearCursor();ShowPlan();  // ↳ Ruft Open mit "" auf
+        Ui.Visible=false;World.Photograph=true;Photo=true;  // ↳ Setzt Ui.Visible auf false
+    }  // ↳ Ende von SwitchPhoto
+    public override void _Input(InputEvent e){  // ↳ Definiert die Aktion _Input
+        if(leaving||V==null||Testing&&!QaInput)return;  // ↳ Beendet den Aufruf, falls leaving||V==null||Testing&&!QaInput
+        if(V.Resting){RestInput(e);return;}  // ↳ Führt den Zweig aus, wenn V.Resting
+        if(!Photo&&e is InputEventJoypadButton {Pressed:true} pad&&Ui.PadKey(pad) is Key key&&key!=Key.None){  // ↳ Führt den Zweig aus, wenn !Photo&&e is InputEventJoypadButton…
+            using var command=new InputEventKey{Pressed=true,Keycode=key};  // ↳ Initialisiert command mit ein neues Objekt vom Typ InputEventKey
+            if(!Ui.InspectEvent(command)&&!Ui.NavigationEvent(command)&&!Ui.GuideInput(command))HandleKey(command);  // ↳ Ruft HandleKey mit command auf, falls !Ui.InspectEvent(command)&&!Ui…
+            GetViewport().SetInputAsHandled();return;  // ↳ Ruft GetViewport().SetInputAsHandled auf
+        }  // ↳ Ende von Bedingung !Photo&&e is InputEventJoypadBut…
+        if(!Photo&&(Ui.InspectEvent(e)||Ui.NavigationEvent(e)||Ui.GuideInput(e)))return;  // ↳ Beendet den Aufruf, falls !Photo&&(Ui.InspectEvent(e)||Ui…
+        if(TurnInput(e)||PointInput(e)||CameraInput(e))return;  // ↳ Beendet den Aufruf, falls TurnInput(e)||PointInput(e)||CameraInput…
+        if(Photo){  // ↳ Führt den Zweig aus, wenn Photo
+            if(e is InputEventKey {Pressed:true,Echo:false} k2&&k2.Keycode is Key.F10 or Key.Escape)SwitchPhoto();  // ↳ Ruft SwitchPhoto auf, falls e is InputEventKey {Pressed:true…
+            if(e is InputEventMouseButton {ButtonIndex:MouseButton.Right} right){pan=right.Pressed;last=right.Position;}  // ↳ Führt den Zweig aus, wenn e is InputEventMouseButton…
+            return;  // ↳ Beendet den Aufruf
+        }  // ↳ Ende von Bedingung Photo
+        if(Ui.WindowEvent(e))return;  // ↳ Beendet den Aufruf, falls Ui.WindowEvent(e)
+        if(e is InputEventMouseButton{Pressed:true})Ui.ClearCursor();  // ↳ Ruft Ui.ClearCursor auf, falls e is InputEventMouseButton{Pressed:true}
+        if(e is InputEventMouseButton click&&click.Pressed&&Ui.Editing&&!Field.Visible&&!Ui.FieldAt(click.Position)){Ui.DismissEdit();if(!Ui.Covered(click.Position))return;}  // ↳ Führt den Zweig aus, wenn e is InputEventMouseButton click&&click…
+        if(e is InputEventMouseButton button&&button.Pressed&&Ui.FieldAt(button.Position))return;  // ↳ Beendet den Aufruf, falls e is InputEventMouseButton…
+        if(e is InputEventKey {Pressed:true,Echo:false} k){HandleKey(k);return;}  // ↳ Führt den Zweig aus, wenn e is InputEventKey {Pressed:true…
+        if(e is InputEventMouseMotion move){  // ↳ Führt den Zweig aus, wenn e is InputEventMouseMotion move
+            Hover=ToCell(move.Position);Sample(Hover,Ui.Covered(move.Position));  // ↳ Setzt Hover auf ToCell(move.Position)
+        }  // ↳ Ende von Bedingung e is InputEventMouseMotion move
+        if(e is InputEventMouseButton m)HandlePointer(m);  // ↳ Ruft HandlePointer mit m auf, falls e is InputEventMouseButton m
+    }  // ↳ Ende von _Input
 
-    void HandleKey(InputEventKey k){
-        if(k.Keycode==Key.F6&&!Listening&&Ui.KeyboardAction(k)){GetViewport().SetInputAsHandled();return;}
-        if(Ui.Editing&&!Field.Visible){if(k.Keycode==Key.Escape){Ui.DismissEdit();GetViewport().SetInputAsHandled();}return;}
-        if(Listening&&ShortcutEvent(k))return;
-        if((!Field.Visible||Ui.HasCursor)&&Ui.KeyboardAction(k)){GetViewport().SetInputAsHandled();return;}
-        if(Panel is "nature" or "retreat" or "morning" or "route"&&k.Keycode is Key.Space or Key.Key1 or Key.Key2 or Key.Key3)return;
-        if(k.Keycode==Key.Escape){
-            if(Ui.BackFromMind())return;
-            if(Field.Visible||RemovePrompt||ReloadPrompt||GardenPreview||BackupPreview!=null){Open("profiles");return;}
-            if(MustChoose||CancelDrawing())return;
-            if(Panel!=""||Tool!="look")Open("");else Open("options");
-            return;
-        }
-        if(Field.Visible||RemovePrompt||ReloadPrompt||GardenPreview||BackupPreview!=null||MustChoose)return;
-        if(Nodes&&k.Keycode==Key.Delete){RemovePoint();return;}
-        if(Nodes&&k.CtrlPressed&&k.Keycode==Key.Y&&HasRedo){StepPoint(true);return;}
-        if(k.CtrlPressed&&k.Keycode==Key.Z){if(Drawing)UndoDrawing();else CancelDrawing();return;}
-        if(k.CtrlPressed&&k.Keycode==Key.Y){if(redo!=null)RevisePlan();else ResumeDraft?.Invoke();return;}
-        if(k.Keycode==Key.Enter){
-            if(Selection!=null)StartEarth();else if(Draft!=null)ConfirmStroke();else if(Anchor!=null)Place();
-            return;
-        }
-        if(ShortcutEvent(k))return;
-        RunHotkey(k.Keycode);
-    }
+    void HandleKey(InputEventKey k){  // ↳ Definiert die Aktion HandleKey
+        if(k.Keycode==Key.F6&&!Listening&&Ui.KeyboardAction(k)){GetViewport().SetInputAsHandled();return;}  // ↳ Führt den Zweig aus, wenn k.Keycode==Key.F6&&!Listening&&Ui…
+        if(Ui.Editing&&!Field.Visible){if(k.Keycode==Key.Escape){Ui.DismissEdit();GetViewport().SetInputAsHandled();}return;}  // ↳ Führt den Zweig aus, wenn Ui.Editing&&!Field.Visible
+        if(Listening&&ShortcutEvent(k))return;  // ↳ Beendet den Aufruf, falls Listening&&ShortcutEvent(k)
+        if((!Field.Visible||Ui.HasCursor)&&Ui.KeyboardAction(k)){GetViewport().SetInputAsHandled();return;}  // ↳ Führt den Zweig aus, wenn (!Field.Visible||Ui.HasCursor)&&Ui…
+        if(Panel is "nature" or "retreat" or "morning" or "route"&&k.Keycode is Key.Space or Key.Key1 or Key.Key2 or Key.Key3)return;  // ↳ Beendet den Aufruf, falls Panel is "nature" or "retreat" or…
+        if(k.Keycode==Key.Escape){  // ↳ Führt den Zweig aus, wenn k.Keycode==Key.Escape
+            if(Ui.BackFromMind())return;  // ↳ Beendet den Aufruf, falls Ui.BackFromMind()
+            if(Field.Visible||RemovePrompt||ReloadPrompt||GardenPreview||BackupPreview!=null){Open("profiles");return;}  // ↳ Führt den Zweig aus, wenn Field.Visible||RemovePrompt||ReloadPromp…
+            if(MustChoose||CancelDrawing())return;  // ↳ Beendet den Aufruf, falls MustChoose||CancelDrawing()
+            if(Panel!=""||Tool!="look")Open("");else Open("options");  // ↳ Ruft Open mit "" auf, falls Panel!=""||Tool!="look"
+            return;  // ↳ Beendet den Aufruf
+        }  // ↳ Ende von Bedingung k.Keycode==Key.Escape
+        if(Field.Visible||RemovePrompt||ReloadPrompt||GardenPreview||BackupPreview!=null||MustChoose)return;  // ↳ Beendet den Aufruf, falls Field.Visible||RemovePrompt||ReloadPromp…
+        if(Nodes&&k.Keycode==Key.Delete){RemovePoint();return;}  // ↳ Führt den Zweig aus, wenn Nodes&&k.Keycode==Key.Delete
+        if((Nodes||Brush)&&k.CtrlPressed&&k.Keycode==Key.Y&&HasRedo){StepPoint(true);return;}  // ↳ Führt den Zweig aus, wenn (Nodes||Brush)&&k.CtrlPressed&&k.Keycode…
+        if(k.CtrlPressed&&k.Keycode==Key.Z){if(Drawing)UndoDrawing();else CancelDrawing();return;}  // ↳ Führt den Zweig aus, wenn k.CtrlPressed&&k.Keycode==Key.Z
+        if(k.CtrlPressed&&k.Keycode==Key.Y){if(redo!=null)RevisePlan();else ResumeDraft?.Invoke();return;}  // ↳ Führt den Zweig aus, wenn k.CtrlPressed&&k.Keycode==Key.Y
+        if(k.Keycode==Key.Enter){  // ↳ Führt den Zweig aus, wenn k.Keycode==Key.Enter
+            if(Selection!=null)StartEarth();else if(Draft!=null)ConfirmStroke();else if(Anchor!=null)Place();  // ↳ Ruft StartEarth auf, falls Selection!=null
+            return;  // ↳ Beendet den Aufruf
+        }  // ↳ Ende von Bedingung k.Keycode==Key.Enter
+        if(ShortcutEvent(k))return;  // ↳ Beendet den Aufruf, falls ShortcutEvent(k)
+        RunHotkey(k.Keycode);  // ↳ Ruft RunHotkey mit k.Keycode auf
+    }  // ↳ Ende von HandleKey
 
-    void RunHotkey(Key key){
-        switch(key){
-            case Key.F3:ShowMeter();break;
-            case Key.F7:ExportMeasurement();break;
-            case Key.F10:SwitchPhoto();break;
-            case Key.F2:Open("profiles");break;
-            case Key.F5:Save();break;
-            case Key.F9:RequestLoad(Slot);break;
-            case Key.F1:Ui.Explain();break;
-            case Key.Space:Paused=!Paused;break;
-            case Key.R:PlanTurn=(PlanTurn+1)%4;RefreshSite();break;
-            case Key.Key1:SpeedMode(1);break;
-            case Key.Key2:SpeedMode(2);break;
-            case Key.Key3:SpeedMode(4);break;
-            case Key.F11:DisplayServer.WindowSetMode(DisplayServer.WindowGetMode()==DisplayServer.WindowMode.Fullscreen?DisplayServer.WindowMode.Windowed:DisplayServer.WindowMode.Fullscreen);break;
-        }
-    }
+    void RunHotkey(Key key){  // ↳ Definiert die Aktion RunHotkey
+        switch(key){  // ↳ Wählt den Fall für key
+            case Key.F3:ShowMeter();break;  // ↳ Behandelt den Wert Key.F3
+            case Key.F7:ExportMeasurement();break;  // ↳ Behandelt den Wert Key.F7
+            case Key.F10:SwitchPhoto();break;  // ↳ Behandelt den Wert Key.F10
+            case Key.F2:Open("profiles");break;  // ↳ Behandelt den Wert Key.F2
+            case Key.F5:Save();break;  // ↳ Behandelt den Wert Key.F5
+            case Key.F9:RequestLoad(Slot);break;  // ↳ Behandelt den Wert Key.F9
+            case Key.F1:Ui.Explain();break;  // ↳ Behandelt den Wert Key.F1
+            case Key.Space:Paused=!Paused;break;  // ↳ Behandelt den Wert Key.Space
+            case Key.R:  // ↳ Behandelt den Wert Key.R
+                if(SingleBed&&Draft!=null)ShiftPlan(Draft[0],1);  // ↳ Ruft ShiftPlan auf, falls SingleBed&&Draft!=null
+                else{PlanTurn=(PlanTurn+1)%4;RefreshSite();}  // ↳ Führt den Alternativzweig aus
+                break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+            case Key.Key1:SpeedMode(1);break;  // ↳ Behandelt den Wert Key.Key1
+            case Key.Key2:SpeedMode(2);break;  // ↳ Behandelt den Wert Key.Key2
+            case Key.Key3:SpeedMode(4);break;  // ↳ Behandelt den Wert Key.Key3
+            case Key.F11:DisplayServer.WindowSetMode(DisplayServer.WindowGetMode()==DisplayServer.WindowMode.Fullscreen?DisplayServer.WindowMode.Windowed:DisplayServer.WindowMode.Fullscreen);break;  // ↳ Behandelt den Wert Key.F11
+        }  // ↳ Ende von Fallunterscheidung für key
+    }  // ↳ Ende von RunHotkey
 
-    void HandlePointer(InputEventMouseButton m){
-        if(m.ButtonIndex==MouseButton.Left&&!m.Pressed){
-            if(pressWorld&&Drag is Cell from&&ToCell(m.Position) is Cell to&&!Ui.Covered(m.Position)){if(!Greet(m.Position,to))Use(from,to);}
-            else if(pressWorld&&Drawing)ResetDrawing();
-            pressWorld=false;Drag=null;return;
-        }
-        if(m.Pressed&&m.ButtonIndex is MouseButton.Middle or MouseButton.Right&&Ui.Covered(m.Position))return;
-        if(m.ButtonIndex==MouseButton.Right){
-            if(!m.Pressed)pan=false;
-            else if(!MustChoose){
-                if(CancelDrawing())return;
-                if(Tool=="look"&&ToCell(m.Position) is {} picked&&V.Hall.Contains(picked))Ui.MarketObject(picked,true);
-                else if(ToCell(m.Position) is Cell under&&Greet(m.Position,under)){}
-                else if(Tool=="look"&&Panel is "" or "info" or "context"&&ToCell(m.Position) is Cell cell&&V.At(cell) is {} site)Context(site,m.Position);
-                else if(Tool!="look"||Panel!="")Open("");else{pan=true;last=m.Position;}
-                Drag=null;pressWorld=false;
-            }
-            return;
-        }
-        if(!m.Pressed)return;
-        if(m.ButtonIndex==MouseButton.Left&&Ui.Click(m.Position,m.DoubleClick)){if(Sound)Audio.Click();GetViewport().SetInputAsHandled();return;}
-        if(Ui.Covered(m.Position)||Panel is "nature" or "retreat" or "morning" or "route" or "day" or "profiles" or "options" or "help" or "village" or "ledger" or "shop" or "flock" or "fishery" or "preserves" or "flora" or "seedbank" or "catalog" or "freight" or "farm" or "staff" or "desk")return;
-        if(Panel=="context"){Open("");return;}
-        if(m.ButtonIndex==MouseButton.Left&&m.DoubleClick&&Tool=="look"&&ToCell(m.Position) is Cell p&&V.At(p) is {} focus){Inspect(focus.Id,true);return;}
-        if(m.ButtonIndex==MouseButton.Left){
-            if(ShiftPhase&&CanPlan){
-                if(ToCell(m.Position) is {} at)ShiftPlan(at,0);
-                return;
-            }
-            ErasePhase=false;
-            if(Nodes){BeginPoint(m.Position);return;}
-            Drag=ToCell(m.Position);pressWorld=Drag!=null;
-            if(pressWorld&&(Drawing||Tool=="zones")){
-                interrupted=false;Draft=null;redo=null;
-                NoteTime=0;lastStroke=null;samples.Clear();Sample(Drag,false);
-            }
-        }
-    }
-}
+    void HandlePointer(InputEventMouseButton m){  // ↳ Definiert die Aktion HandlePointer
+        if(m.ButtonIndex==MouseButton.Left&&!m.Pressed){  // ↳ Führt den Zweig aus, wenn m.ButtonIndex==MouseButton.Left&&!m…
+            if(pressWorld&&Drag is Cell from&&ToCell(m.Position) is Cell to&&!Ui.Covered(m.Position)){if(!Greet(m.Position,to))Use(from,to);}  // ↳ Führt den Zweig aus, wenn pressWorld&&Drag is Cell from&&ToCell(m…
+            else if(pressWorld&&Brush){Drag=null;interrupted=eraseStroke=false;samples.Clear();UpdateDraft();}  // ↳ Sonst gilt die Bedingung pressWorld&&Brush
+            else if(pressWorld&&Drawing)ResetDrawing();  // ↳ Sonst gilt die Bedingung pressWorld&&Drawing
+            pressWorld=false;Drag=null;return;  // ↳ Setzt pressWorld auf false
+        }  // ↳ Ende von Bedingung m.ButtonIndex==MouseButton…
+        if(m.Pressed&&m.ButtonIndex is MouseButton.Middle or MouseButton.Right&&Ui.Covered(m.Position))return;  // ↳ Beendet den Aufruf, falls m.Pressed&&m.ButtonIndex is MouseButton…
+        if(m.ButtonIndex==MouseButton.Right){  // ↳ Führt den Zweig aus, wenn m.ButtonIndex==MouseButton.Right
+            if(!m.Pressed)pan=false;  // ↳ Setzt pan auf false, falls !m.Pressed
+            else if(!MustChoose){  // ↳ Sonst gilt die Bedingung !MustChoose
+                if(CancelDrawing())return;  // ↳ Beendet den Aufruf, falls CancelDrawing()
+                if(Tool=="look"&&ToCell(m.Position) is {} picked&&V.Hall.Contains(picked))Ui.MarketObject(picked,true);  // ↳ Ruft Ui.MarketObject auf, falls Tool=="look"&&ToCell(m.Position) is {}…
+                else if(ToCell(m.Position) is Cell under&&Greet(m.Position,under)){}  // ↳ Sonst gilt die Bedingung ToCell(m.Position) is Cell under&&Greet(m…
+                else if(Tool=="look"&&Panel is "" or "info" or "context"&&ToCell(m.Position) is Cell cell&&V.At(cell) is {} site)Context(site,m.Position);  // ↳ Sonst gilt die Bedingung Tool=="look"&&Panel is "" or "info" or…
+                else if(Tool!="look"||Panel!="")Open("");else{pan=true;last=m.Position;}  // ↳ Sonst gilt die Bedingung Tool!="look"||Panel!=""
+                Drag=null;pressWorld=false;  // ↳ Setzt Drag auf null
+            }  // ↳ Ende von Bedingung !MustChoose
+            return;  // ↳ Beendet den Aufruf
+        }  // ↳ Ende von Bedingung m.ButtonIndex==MouseButton.Right
+        if(!m.Pressed)return;  // ↳ Beendet den Aufruf, falls !m.Pressed
+        if(m.ButtonIndex==MouseButton.Left&&Ui.Click(m.Position,m.DoubleClick)){if(Sound)Audio.Click();GetViewport().SetInputAsHandled();return;}  // ↳ Führt den Zweig aus, wenn m.ButtonIndex==MouseButton.Left&&Ui…
+        if(Ui.Covered(m.Position)||Panel is "nature" or "retreat" or "morning" or "route" or "day" or "profiles" or "options" or "help" or "village" or "ledger" or "shop" or "flock" or "fishery" or "preserves" or "flora" or "seedbank" or "catalog" or "freight" or "farm" or "staff" or "desk")return;  // ↳ Beendet den Aufruf, falls Ui.Covered(m.Position)||Panel is…
+        if(Panel=="context"){Open("");return;}  // ↳ Führt den Zweig aus, wenn Panel=="context"
+        if(m.ButtonIndex==MouseButton.Left&&m.DoubleClick&&Tool=="look"&&ToCell(m.Position) is Cell p&&V.At(p) is {} focus){Inspect(focus.Id,true);return;}  // ↳ Führt den Zweig aus, wenn m.ButtonIndex==MouseButton.Left&&m…
+        if(m.ButtonIndex==MouseButton.Left){  // ↳ Führt den Zweig aus, wenn m.ButtonIndex==MouseButton.Left
+            if(ShiftPhase&&CanPlan){  // ↳ Führt den Zweig aus, wenn ShiftPhase&&CanPlan
+                if(ToCell(m.Position) is {} at)ShiftPlan(at,0);  // ↳ Ruft ShiftPlan auf, falls ToCell(m.Position) is {} at
+                return;  // ↳ Beendet den Aufruf
+            }  // ↳ Ende von Bedingung ShiftPhase&&CanPlan
+            ErasePhase=false;  // ↳ Setzt ErasePhase auf false
+            if(Nodes){BeginPoint(m.Position);return;}  // ↳ Führt den Zweig aus, wenn Nodes
+            Drag=ToCell(m.Position);pressWorld=Drag!=null;  // ↳ Setzt Drag auf ToCell(m.Position)
+            if(pressWorld&&(Drawing||Tool=="zones")){  // ↳ Führt den Zweig aus, wenn pressWorld&&(Drawing||Tool=="zones")
+                interrupted=false;if(!Brush)Draft=null;eraseStroke=Brush&&m.ShiftPressed;redo=null;  // ↳ Setzt interrupted auf false
+                NoteTime=0;lastStroke=null;samples.Clear();Sample(Drag,false);  // ↳ Setzt NoteTime auf 0
+            }  // ↳ Ende von Bedingung pressWorld&&(Drawing||Tool=…
+        }  // ↳ Ende von Bedingung m.ButtonIndex==MouseButton.Left
+    }  // ↳ Ende von HandlePointer
+}  // ↳ Ende von Main

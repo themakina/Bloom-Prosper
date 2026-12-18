@@ -35,6 +35,7 @@ Playwright ist in `package-lock.json` festgelegt und lädt die dazu passende Chr
 
 ## Technik und Grenzen der Vorschau
 
+- Die Webschriften Fraunces und Nunito liegen in [web](web) neben dem Stylesheet. Ihre Lizenztexte kommen beim Erstellen aus [native/Licenses](../native/Licenses). Die ausgemusterte HTML-Fassung wird dafür nicht benötigt.
 - Der Build exportiert Geometrie, Materialfarben und Körperposen aus den Godot-Klassen ohne Bildaufnahmen. Three.js übernimmt Kamera und Darstellung. Ohne WebGL 2 gibt es einen Lageplan.
 - Alle Einkäufe, Wege, Aufträge und Geldbuchungen verwenden Tal.Core und Bloom.Core. Ein normaler Hof startet mit der Figur an der Wagenstation, nachdem die Simulation den Weg dorthin ausgeführt hat. Die Vorschau lässt die Zeit nur bei laufenden Aufträgen fortschreiten.
 - Nur die temporäre Browserkopie ersetzt die NFKC-Normalisierung durch die gleichnamige JavaScript-Operation und die Brotli-Hülle durch ein getrenntes Vorschauformat. Prüfungen von Länge, SHA-256, Welt und Wegen bleiben erhalten. Lokale Vorschaudaten und native Spielstände sind gegenseitig inkompatibel.

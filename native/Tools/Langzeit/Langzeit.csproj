@@ -1,4 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
-  <ItemGroup><ProjectReference Include="../../TalCore/Tal.Core.csproj"/></ItemGroup>
+  <PropertyGroup>
+    <Description>Simuliert die Entwicklung eines kleinen Betriebs über längere Zeit.</Description>
+  </PropertyGroup>
+  <Import Project="../Probe.props" />
 </Project>

@@ -1,709 +1,755 @@
-using Godot;
-namespace Tal;
+using Godot;  // ↳ Importiert Godot
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public partial class Main
-{
+public partial class Main  // ↳ Definiert die Klasse Main
+{  // ↳ Beginn von Main
     // Isolated renderer smoke test. Never read back a viewport or write media.
-    IEnumerable<int> DetailChecks()
-    {
-        Must(Testing&&profiling&&DisplayServer.GetName()!="headless","Aktive Grafik erforderlich");
-        LoadWorld(Valley.Create(263));
-        SpecimenChecks();
-        var tree=OrchardTree.Model(3,3,6,2,false,null,5);
-        tree.Position=new(1.93f,0,-1.6f);
-        World.AddChild(tree);
-        foreach(var (key,n) in new[]{("berry",-1),("tomato",1)}){
-            var model=Crops.Model(key,4,false,false,0);
-            model.Position=new(n*1.13f,0,.38f);
-            World.AddChild(model);
-            Crops.Dress(model.GetNode<MeshInstance3D>("Kultur"),n>0?LeafState.Individuals:LeafState.Healthy);
-        }
-        foreach(var (hour,weather) in new[]{(6.2f,"sun"),(14f,"rain"),(17f,"snow")}){
-            V.F.Weather=weather;V.F.Minutes=hour*60;
-            World.Focus(new(0,.98f,-.29f),6.8f);World.Yaw=.18f;World.Pitch=.32f;
-            World.Camera(V,0,true);
-            for(int i=0;i<4;i++){World.Display(V,.27f,false);yield return 0;}
-        }
-        Must(RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)>0,"Leerer Grafiklauf");
-        foreach(var step in GardenViews())yield return step;
-        GD.Print($"OK DETAILANSICHT · {RenderingServer.GetCurrentRenderingMethod()} · {RenderingServer.GetVideoAdapterName()} · Sonne, Regen, Schnee, Früchte und Laub");
-    }
+    IEnumerable<int> DetailChecks()  // ↳ Definiert DetailChecks mit Rückgabetyp IEnumerable<int>
+    {  // ↳ Beginn von DetailChecks
+        Must(Testing&&profiling&&DisplayServer.GetName()!="headless","Aktive Grafik erforderlich");  // ↳ Prüft „Aktive Grafik erforderlich“
+        LoadWorld(Valley.Create(263));  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
+        SpecimenChecks();  // ↳ Ruft SpecimenChecks auf
+        var tree=OrchardTree.Model(3,3,6,2,false,null,5);  // ↳ Initialisiert tree mit OrchardTree.Model(3,3,6,2,false,null,5)
+        tree.Position=new(1.93f,0,-1.6f);  // ↳ Setzt tree.Position auf eine neue Instanz mit (1.93f,0,-1.6f)
+        World.AddChild(tree);  // ↳ Hängt tree in den Szenenbaum ein
+        foreach(var (key,n) in new[]{("berry",-1),("tomato",1)}){  // ↳ Setzt DetailChecks fort
+            var model=Crops.Model(key,4,false,false,0);  // ↳ Initialisiert model mit Crops.Model(key,4,false,false,0)
+            model.Position=new(n*1.13f,0,.38f);  // ↳ Setzt model.Position auf eine neue Instanz mit (n*1.13f,0,.38f)
+            World.AddChild(model);  // ↳ Hängt model in den Szenenbaum ein
+            Crops.Dress(model.GetNode<MeshInstance3D>("Kultur"),n>0?LeafState.Individuals:LeafState.Healthy);  // ↳ Ruft Crops.Dress auf
+        }  // ↳ Ende von DetailChecks
+        foreach(var (hour,weather) in new[]{(6.2f,"sun"),(14f,"rain"),(17f,"snow")}){  // ↳ Setzt DetailChecks fort
+            V.F.Weather=weather;V.F.Minutes=hour*60;  // ↳ Setzt V.F.Weather auf weather
+            World.Focus(new(0,.98f,-.29f),6.8f);World.Yaw=.18f;World.Pitch=.32f;  // ↳ Ruft World.Focus auf
+            World.Camera(V,0,true);  // ↳ Ruft World.Camera auf
+            for(int i=0;i<4;i++){World.Display(V,.27f,false);yield return 0;}  // ↳ Wiederholt den Schritt, solange i<4
+        }  // ↳ Ende von DetailChecks
+        Must(RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)>0,"Leerer Grafiklauf");  // ↳ Prüft „Leerer Grafiklauf“
+        foreach(var step in GardenViews())yield return step;  // ↳ Verarbeitet jedes step aus GardenViews()
+        GD.Print($"OK DETAILANSICHT · {RenderingServer.GetCurrentRenderingMethod()} · {RenderingServer.GetVideoAdapterName()} · Sonne, Regen, Schnee, Früchte und Laub");  // ↳ Gibt $"OK DETAILANSICHT ·… aus
+    }  // ↳ Ende von DetailChecks
 
-    void SolarChecks()
-    {
-        float winter=SolarCycle.At(3,1,14,12).Height,summer=SolarCycle.At(1,1,14,12).Height;
-        Must(summer>winter+.5f&&winter>0,"Sonnenstand im Jahreslauf");
-        int count=0;
-        foreach(int length in new[]{1,7,14,28,365})
-        for(int q=0;q<4;q++){
-            for(int minute=0;minute<1440;minute+=3){
-                var sun=SolarCycle.At(q,1,length,minute/60f);
-                Must(sun.Direction.IsNormalized()&&sun.Direction.Y>0&&sun.Beam(0)>=sun.Beam(1)
-                    &&sun.Beam(1)>=0&&sun.Day is >=0 and <=1&&sun.Amber is >=0 and <=1,"Himmelslicht");
-                count++;
-            }
-            var dusk=SolarCycle.At(q,length,length,24);
-            var dawn=SolarCycle.At((q+1)%4,1,length,0);
-            Must(dusk.Direction.DistanceTo(dawn.Direction)<.001f&&Mathf.Abs(dusk.Day-dawn.Day)<.001f,"Kalenderübergang");
-        }
-        GD.Print($"OK SONNENBOGEN · {count} Zeiten, vier Jahreszeiten, fünf Kalenderlängen und Übergang am Jahresende");
-    }
-}
+    void SolarChecks()  // ↳ Definiert die Aktion SolarChecks
+    {  // ↳ Beginn von SolarChecks
+        float winter=SolarCycle.At(3,1,14,12).Height,summer=SolarCycle.At(1,1,14,12).Height;  // ↳ Legt winter, summer vom Typ float an
+        Must(summer>winter+.5f&&winter>0,"Sonnenstand im Jahreslauf");  // ↳ Prüft „Sonnenstand im Jahreslauf“
+        int count=0;  // ↳ Initialisiert count mit 0
+        foreach(int length in new[]{1,7,14,28,365})  // ↳ Verarbeitet jedes length aus new[]{1,7,14,28,365}
+        for(int q=0;q<4;q++){  // ↳ Wiederholt den Schritt, solange q<4
+            for(int minute=0;minute<1440;minute+=3){  // ↳ Wiederholt den Schritt, solange minute<1440
+                var sun=SolarCycle.At(q,1,length,minute/60f);  // ↳ Initialisiert sun mit SolarCycle.At(q,1,length,minute/60f)
+                Must(sun.Direction.IsNormalized()&&sun.Direction.Y>0&&sun.Beam(0)>=sun.Beam(1)  // ↳ Prüft „Himmelslicht“
+                    &&sun.Beam(1)>=0&&sun.Day is >=0 and <=1&&sun.Amber is >=0 and <=1,"Himmelslicht");  // ↳ Ergänzt die Argumente von Must
+                count++;  // ↳ Erhöht count um eins
+            }  // ↳ Ende von Zählschleife
+            var dusk=SolarCycle.At(q,length,length,24);  // ↳ Initialisiert dusk mit SolarCycle.At(q,length,length,24)
+            var dawn=SolarCycle.At((q+1)%4,1,length,0);  // ↳ Initialisiert dawn mit SolarCycle.At((q+1)%4,1,length,0)
+            Must(dusk.Direction.DistanceTo(dawn.Direction)<.001f&&Mathf.Abs(dusk.Day-dawn.Day)<.001f,"Kalenderübergang");  // ↳ Prüft „Kalenderübergang“
+        }  // ↳ Ende von Zählschleife
+        GD.Print($"OK SONNENBOGEN · {count} Zeiten, vier Jahreszeiten, fünf Kalenderlängen und Übergang am Jahresende");  // ↳ Gibt $"OK SONNENBOGEN · {count}… aus
+    }  // ↳ Ende von SolarChecks
+}  // ↳ Ende von Main
 
-public partial class Main
-{
-    static readonly string[] Skins=Haven.Library.Where(e=>e.Type=="Textur").Select(e=>e.Id).ToArray();
+public partial class Main  // ↳ Definiert die Klasse Main
+{  // ↳ Beginn von Main
+    static readonly string[] Skins=Haven.Library.Where(e=>e.Type=="Textur").Select(e=>e.Id).ToArray();  // ↳ Initialisiert Skins mit ein Array aus Haven.Library.Where(e=>e.Type=="Textur")…
 
     // Golden light belongs to bright mornings and late afternoons. The highest
     // sun of the day, dusk, a low winter arc, rain and snow stay neutral.
-    IEnumerable<int> GoldenLightChecks()
-    {
-        int count=0;
-        foreach(int length in new[]{1,7,14,28,365})
-        for(int q=0;q<4;q++){
-            float peak=SolarCycle.At(q,1,length,12.05f).Height,early=0,late=0;
-            for(int minute=0;minute<1440;minute+=3){
-                var sun=SolarCycle.At(q,1,length,minute/60f);
-                float share=sun.Golden(peak,.06f,0);
-                Must(share is >=0 and <=1&&(share==0||sun.Height>.2599f&&sun.Height<.901f*peak)
-                    &&sun.Golden(peak,.7f,0)==0&&sun.Golden(peak,.06f,1)==0,"Goldanteil im Tageslauf");
-                if(minute<723)early=Math.Max(early,share);else late=Math.Max(late,share);
-                count++;
-            }
-            Must(SolarCycle.At(q,1,length,12.05f).Golden(peak,.06f,0)==0,"Neutraler Tageshöchststand");
-            if(length>1)Must(q switch{1=>early>.99f&&late>.99f,3=>early==0&&late==0,
-                _=>early is >.5f and <.85f&&late is >.5f and <.85f},$"Goldanteil nach Jahreszeit {length} {q} {early} {late}");
-        }
+    IEnumerable<int> GoldenLightChecks()  // ↳ Definiert GoldenLightChecks mit Rückgabetyp IEnumerable<int>
+    {  // ↳ Beginn von GoldenLightChecks
+        int count=0;  // ↳ Initialisiert count mit 0
+        foreach(int length in new[]{1,7,14,28,365})  // ↳ Verarbeitet jedes length aus new[]{1,7,14,28,365}
+        for(int q=0;q<4;q++){  // ↳ Wiederholt den Schritt, solange q<4
+            float peak=SolarCycle.At(q,1,length,12.05f).Height,early=0,late=0;  // ↳ Legt peak, early, late vom Typ float an
+            for(int minute=0;minute<1440;minute+=3){  // ↳ Wiederholt den Schritt, solange minute<1440
+                var sun=SolarCycle.At(q,1,length,minute/60f);  // ↳ Initialisiert sun mit SolarCycle.At(q,1,length,minute/60f)
+                float share=sun.Golden(peak,.06f,0);  // ↳ Initialisiert share mit sun.Golden(peak,.06f,0)
+                Must(share is >=0 and <=1&&(share==0||sun.Height>.2599f&&sun.Height<.901f*peak)  // ↳ Prüft „Goldanteil im Tageslauf“
+                    &&sun.Golden(peak,.7f,0)==0&&sun.Golden(peak,.06f,1)==0,"Goldanteil im Tageslauf");  // ↳ Ergänzt die Argumente von Must
+                if(minute<723)early=Math.Max(early,share);else late=Math.Max(late,share);  // ↳ Setzt early auf den größeren Wert aus (early,share), falls minute<723
+                count++;  // ↳ Erhöht count um eins
+            }  // ↳ Ende von Zählschleife
+            Must(SolarCycle.At(q,1,length,12.05f).Golden(peak,.06f,0)==0,"Neutraler Tageshöchststand");  // ↳ Prüft „Neutraler Tageshöchststand“
+            if(length>1)Must(q switch{1=>early>.99f&&late>.99f,3=>early==0&&late==0,  // ↳ Prüft q switch{1=>early>.99f&&late>…, falls length>1
+                _=>early is >.5f and <.85f&&late is >.5f and <.85f},$"Goldanteil nach Jahreszeit {length} {q} {early} {late}");  // ↳ Für _ gilt early is >.5f and <.85f&&late is >.5f and…
+        }  // ↳ Ende von Zählschleife
         // The scene hands the same share to the lens as the weather changes.
-        LoadWorld(Example());World.MorningView(V);
-        var seen=new List<float>();
-        foreach(var (hour,sky) in new[]{(7.63f,"sun"),(12.05f,"sun"),(17.5f,"sun"),(20.5f,"sun"),(7.63f,"rain")}){
-            V.F.Minutes=hour*60;V.F.Weather=sky;
-            for(int i=0;i<4;i++){World.Display(V,.84f,false);yield return 0;}
-            seen.Add(World.GoldenLight);
-        }
-        Must(seen[0]>.99f&&seen[1]==0&&seen[2] is >.2f and <.7f&&seen[3]==0&&seen[4]==0,"Goldlicht im Schaugarten "+string.Join(" ",seen));
-        GD.Print($"OK GOLDLICHT · {count} Zeiten, vier Jahreszeiten, Schaugarten am Morgen und späten Nachmittag golden, Tageshöchststand, Dämmerung, Winter, Regen und Schnee neutral");
-    }
+        LoadWorld(Example());World.MorningView(V);  // ↳ Ruft LoadWorld mit Example() auf
+        var seen=new List<float>();  // ↳ Initialisiert seen mit ein neues Objekt vom Typ List<float>
+        foreach(var (hour,sky) in new[]{(7.63f,"sun"),(12.05f,"sun"),(17.5f,"sun"),(20.5f,"sun"),(7.63f,"rain")}){  // ↳ Setzt GoldenLightChecks fort
+            V.F.Minutes=hour*60;V.F.Weather=sky;  // ↳ Setzt V.F.Minutes auf hour*60
+            for(int i=0;i<4;i++){World.Display(V,.84f,false);yield return 0;}  // ↳ Wiederholt den Schritt, solange i<4
+            seen.Add(World.GoldenLight);  // ↳ Ergänzt World.GoldenLight in seen
+        }  // ↳ Ende von GoldenLightChecks
+        Must(seen[0]>.99f&&seen[1]==0&&seen[2] is >.2f and <.7f&&seen[3]==0&&seen[4]==0,"Goldlicht im Schaugarten "+string.Join(" ",seen));  // ↳ Prüft seen[0]>.99f&&seen[1]==0&&seen[2…
+        GD.Print($"OK GOLDLICHT · {count} Zeiten, vier Jahreszeiten, Schaugarten am Morgen und späten Nachmittag golden, Tageshöchststand, Dämmerung, Winter, Regen und Schnee neutral");  // ↳ Gibt $"OK GOLDLICHT · {count} Zeiten,… aus
+    }  // ↳ Ende von GoldenLightChecks
 
     // Godot 4.8 keeps the alpha-test coverage of every mip level on import.
     // Red still holds the plain chain of each photographed mask, alpha the
     // compensated chain that the meadow and fern shaders test.
-    void MaskCoverageChecks()
-    {
-        var de=System.Globalization.CultureInfo.GetCultureInfo("de-DE");
-        string Percent(float share)=>(share*100).ToString("0.0",de)+" %";
-        List<string> masks=[];
-        foreach(var (path,threshold,name) in new[]{("res://Surfaces/grass_bermuda_01_alpha_1k.jpg",.44f,"Gras"),
-            ("res://Haven/fern_02/textures/fern_02_alpha_1k.jpg",.47f,"Farn")}){
-            using var image=GD.Load<Texture2D>(path).GetImage();
-            Must(image.HasMipmaps()&&image.GetWidth()==1024&&image.DetectAlpha()!=Image.AlphaMode.None,"Maske ohne Alphakanal "+path);
-            image.Decompress();
-            image.Convert(Image.Format.Rgba8);
-            var data=image.GetData();
-            float full=TestCoverage(data,0,1024,3,threshold);
-            Must(full>.03f&&Math.Abs(full-TestCoverage(data,0,1024,0,threshold))<.005f,"Maske nicht im Alphakanal "+path);
-            float kept=0,plain=0;
-            for(int level=1;level<=6;level++){
-                int offset=(int)image.GetMipmapOffset(level),size=1024>>level;
-                kept=TestCoverage(data,offset,size,3,threshold);
-                plain=TestCoverage(data,offset,size,0,threshold);
-                Must(kept>full*.8f&&kept<full*1.2f,$"Deckung {name} in Stufe {level} · {Percent(kept)} statt {Percent(full)}");
-            }
-            masks.Add($"{name} {Percent(full)} → {Percent(kept)}, ohne Ausgleich {Percent(plain)}");
-        }
-        GD.Print("OK ALPHAABDECKUNG · Gras- und Farnmaske decken in Mip-Stufe 6 wie in voller Größe · "+string.Join(" · ",masks));
-    }
+    void MaskCoverageChecks()  // ↳ Definiert die Aktion MaskCoverageChecks
+    {  // ↳ Beginn von MaskCoverageChecks
+        var de=System.Globalization.CultureInfo.GetCultureInfo("de-DE");  // ↳ Initialisiert de mit System.Globalization.CultureInfo…
+        string Percent(float share)=>(share*100).ToString("0.0",de)+" %";  // ↳ Definiert die lokale Funktion Percent
+        List<string> masks=[];  // ↳ Initialisiert masks mit []
+        foreach(var (path,threshold,name) in new[]{("res://Surfaces/grass_bermuda_01_alpha_1k.jpg",.44f,"Gras"),  // ↳ Setzt MaskCoverageChecks fort
+            ("res://Haven/fern_02/textures/fern_02_alpha_1k.jpg",.47f,"Farn")}){  // ↳ Setzt MaskCoverageChecks fort
+            using var image=GD.Load<Texture2D>(path).GetImage();  // ↳ Initialisiert image mit GD.Load<Texture2D>(path).GetImage()
+            Must(image.HasMipmaps()&&image.GetWidth()==1024&&image.DetectAlpha()!=Image.AlphaMode.None,"Maske ohne Alphakanal "+path);  // ↳ Prüft image.HasMipmaps()&&image…
+            image.Decompress();  // ↳ Ruft image.Decompress auf
+            image.Convert(Image.Format.Rgba8);  // ↳ Ruft image.Convert mit Image.Format.Rgba8 auf
+            var data=image.GetData();  // ↳ Initialisiert data mit image.GetData()
+            float full=TestCoverage(data,0,1024,3,threshold);  // ↳ Initialisiert full mit TestCoverage(data,0,1024,3,threshold)
+            Must(full>.03f&&Math.Abs(full-TestCoverage(data,0,1024,0,threshold))<.005f,"Maske nicht im Alphakanal "+path);  // ↳ Prüft full>.03f&&Math.Abs…
+            float kept=0,plain=0;  // ↳ Legt kept, plain vom Typ float an
+            for(int level=1;level<=6;level++){  // ↳ Wiederholt den Schritt, solange level<=6
+                int offset=(int)image.GetMipmapOffset(level),size=1024>>level;  // ↳ Legt offset, size vom Typ int an
+                kept=TestCoverage(data,offset,size,3,threshold);  // ↳ Setzt kept auf TestCoverage(data,offset,size,3,threshold)
+                plain=TestCoverage(data,offset,size,0,threshold);  // ↳ Setzt plain auf TestCoverage(data,offset,size,0,threshold)
+                Must(kept>full*.8f&&kept<full*1.2f,$"Deckung {name} in Stufe {level} · {Percent(kept)} statt {Percent(full)}");  // ↳ Prüft kept>full*.8f&&kept<full*1.2f
+            }  // ↳ Ende von Zählschleife
+            masks.Add($"{name} {Percent(full)} → {Percent(kept)}, ohne Ausgleich {Percent(plain)}");  // ↳ Ergänzt $"{name} {Percent(full)} →… in masks
+        }  // ↳ Ende von MaskCoverageChecks
+        GD.Print("OK ALPHAABDECKUNG · Gras- und Farnmaske decken in Mip-Stufe 6 wie in voller Größe · "+string.Join(" · ",masks));  // ↳ Gibt "OK ALPHAABDECKUNG · Gras- und… aus
+    }  // ↳ Ende von MaskCoverageChecks
 
     // Share of a mask that passes the alpha test when sampled bilinearly like
     // the GPU: four by four points between each pair of texel rows and columns.
-    static float TestCoverage(byte[] rgba,int offset,int size,int channel,float threshold)
-    {
-        float limit=threshold*255;
-        long hits=0;
-        for(int y=0;y+1<size;y++)for(int x=0;x+1<size;x++){
-            int i=offset+4*(y*size+x)+channel,below=i+4*size;
-            float a00=rgba[i],a10=rgba[i+4],a01=rgba[below],a11=rgba[below+4];
-            for(int sy=0;sy<4;sy++){
-                float fy=(sy+.5f)/4,left=a00+(a01-a00)*fy,right=a10+(a11-a10)*fy;
-                for(int sx=0;sx<4;sx++)
-                    if(left+(right-left)*(sx+.5f)/4>limit)hits++;
-            }
-        }
-        return hits/(16f*(size-1)*(size-1));
-    }
+    static float TestCoverage(byte[] rgba,int offset,int size,int channel,float threshold)  // ↳ Definiert TestCoverage mit Rückgabetyp float
+    {  // ↳ Beginn von TestCoverage
+        float limit=threshold*255;  // ↳ Initialisiert limit mit threshold*255
+        long hits=0;  // ↳ Initialisiert hits mit 0
+        for(int y=0;y+1<size;y++)for(int x=0;x+1<size;x++){  // ↳ Wiederholt den Schritt, solange y+1<size
+            int i=offset+4*(y*size+x)+channel,below=i+4*size;  // ↳ Legt i, below vom Typ int an
+            float a00=rgba[i],a10=rgba[i+4],a01=rgba[below],a11=rgba[below+4];  // ↳ Legt a00, a10, a01, a11 vom Typ float an
+            for(int sy=0;sy<4;sy++){  // ↳ Wiederholt den Schritt, solange sy<4
+                float fy=(sy+.5f)/4,left=a00+(a01-a00)*fy,right=a10+(a11-a10)*fy;  // ↳ Legt fy, left, right vom Typ float an
+                for(int sx=0;sx<4;sx++)  // ↳ Wiederholt den Schritt, solange sx<4
+                    if(left+(right-left)*(sx+.5f)/4>limit)hits++;  // ↳ Erhöht hits um eins, falls left+(right-left)*(sx+.5f)/4>limit
+            }  // ↳ Ende von Zählschleife
+        }  // ↳ Ende von Zählschleife
+        return hits/(16f*(size-1)*(size-1));  // ↳ Liefert hits/(16f*(size-1)*(size-1))
+    }  // ↳ Ende von TestCoverage
 
-    void FlagstoneChecks()
-    {
-        var path=new Site(1,"path",new(0,0),0,0){Pavers=true};
-        var surfaces=new HashSet<Mesh>();
-        Material? shared=null;
-        int min=int.MaxValue,max=0;
-        for(int variant=0;variant<4;variant++){
-            var site=path with{At=new Cell(0,variant)};
+    void FlagstoneChecks()  // ↳ Definiert die Aktion FlagstoneChecks
+    {  // ↳ Beginn von FlagstoneChecks
+        var path=new Site(1,"path",new(0,0),0,0){Pavers=true};  // ↳ Initialisiert path mit ein neues Objekt vom Typ Site
+        var surfaces=new HashSet<Mesh>();  // ↳ Initialisiert surfaces mit ein neues Objekt vom Typ HashSet<Mesh>
+        Material? shared=null;  // ↳ Initialisiert shared mit null
+        int min=int.MaxValue,max=0;  // ↳ Legt min, max vom Typ int an
+        for(int variant=0;variant<4;variant++){  // ↳ Wiederholt den Schritt, solange variant<4
+            var site=path with{At=new Cell(0,variant)};  // ↳ Initialisiert site mit eine Kopie von path mit angepassten Werten
             // All neighbours, including an isolated end, T-junctions and
             // diagonal bridges. The base still owns the common boundary.
-            for(int mask=0;mask<256;mask++){
-                var lane=(MeshInstance3D)Lanes.Model(site,mask);
-                try{
-                    var mesh=lane.Mesh;
-                    shared??=lane.MaterialOverride;
-                    Must(shared==lane.MaterialOverride&&mesh.GetSurfaceCount()==1,"Geteilte Steinoberfläche");
-                    if(mask==15)surfaces.Add(mesh);
-                    using var data=mesh.SurfaceGetArrays(0);
-                    var p=data[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-                    var uv=data[(int)Mesh.ArrayType.TexUV].AsVector2Array();
-                    var ids=data[(int)Mesh.ArrayType.Index].AsInt32Array();
-                    int count=0;float low=1,high=0;
-                    for(int i=0;i<p.Length;i++){
-                        if(uv[i].Y<.99f)continue;
-                        var v=p[i];count++;
-                        Must(Math.Abs(v.X)<.5f&&Math.Abs(v.Z)<.5f&&v.Y is >=.079f and <=.0841f,
-                            "Platte überdeckt den nächsten Meter");
-                        low=Math.Min(low,v.Y);high=Math.Max(high,v.Y);
-                    }
-                    Must(count>=36&&count%9==0&&high>low,"Platten und Mulden");
-                    for(int i=0;i<ids.Length;i+=3){
-                        int a=ids[i],b=ids[i+1],c=ids[i+2];
-                        if(uv[a].Y<.99f||uv[b].Y<.99f||uv[c].Y<.99f)continue;
-                        Must((p[b]-p[a]).Cross(p[c]-p[a]).Y<0,"Oberseite der Platte");
-                    }
-                    min=Math.Min(min,ids.Length/3);max=Math.Max(max,ids.Length/3);
-                }finally{lane.Free();}
-            }
-        }
-        var again=(MeshInstance3D)Lanes.Model(path with{Id=9},15);
-        var publicLane=(MeshInstance3D)Lanes.Model(path with{Owner=1},15);
-        try{
-            Must(surfaces.Count==4&&surfaces.Contains(again.Mesh)&&!surfaces.Contains(publicLane.Mesh)&&
-                publicLane.MaterialOverride.ResourceName=="Dorfpflaster","Vier Muster, fester Ort und eigener Dorfbelag");
-            Must(shared is ShaderMaterial finish&&finish.GetShaderParameter("paving").AsBool()&&
-                finish.GetShaderParameter("flags_colour").As<Texture2D>()==SurfaceSet.Load("mixed_stone_tiles").Colour&&
-                finish.GetShaderParameter("microclimate").As<Texture2D>()!=null,"Stein und Mikroklima");
-        }finally{again.Free();publicLane.Free();}
-        GD.Print($"OK HOFPLATTEN · 4 Muster × 256 Anschlüsse, {min} bis {max} Dreiecke pro Meter, eine Oberfläche, getrenntes Dorfpflaster");
-    }
+            for(int mask=0;mask<256;mask++){  // ↳ Wiederholt den Schritt, solange mask<256
+                var lane=(MeshInstance3D)Lanes.Model(site,mask);  // ↳ Initialisiert lane mit (MeshInstance3D)Lanes.Model(site,mask)
+                try{  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
+                    var mesh=lane.Mesh;  // ↳ Initialisiert mesh mit lane.Mesh
+                    shared??=lane.MaterialOverride;  // ↳ Setzt shared nur dann auf lane.MaterialOverride, wenn der Wert fehlt
+                    Must(shared==lane.MaterialOverride&&mesh.GetSurfaceCount()==1,"Geteilte Steinoberfläche");  // ↳ Prüft „Geteilte Steinoberfläche“
+                    if(mask==15)surfaces.Add(mesh);  // ↳ Ergänzt mesh in surfaces, falls mask==15
+                    using var data=mesh.SurfaceGetArrays(0);  // ↳ Initialisiert data mit mesh.SurfaceGetArrays(0)
+                    var p=data[(int)Mesh.ArrayType.Vertex].AsVector3Array();  // ↳ Initialisiert p mit data[(int)Mesh.ArrayType.Vertex]…
+                    var uv=data[(int)Mesh.ArrayType.TexUV].AsVector2Array();  // ↳ Initialisiert uv mit data[(int)Mesh.ArrayType.TexUV]…
+                    var ids=data[(int)Mesh.ArrayType.Index].AsInt32Array();  // ↳ Initialisiert ids mit data[(int)Mesh.ArrayType.Index]…
+                    int count=0;float low=1,high=0;  // ↳ Initialisiert count mit 0
+                    for(int i=0;i<p.Length;i++){  // ↳ Wiederholt den Schritt, solange i<p.Length
+                        if(uv[i].Y<.99f)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls uv[i].Y<.99f
+                        var v=p[i];count++;  // ↳ Initialisiert v mit p[i]
+                        Must(Math.Abs(v.X)<.5f&&Math.Abs(v.Z)<.5f&&v.Y is >=.079f and <=.0841f,  // ↳ Prüft „Platte überdeckt den nächsten Meter“
+                            "Platte überdeckt den nächsten Meter");  // ↳ Übergibt "Platte überdeckt den nächsten Meter"
+                        low=Math.Min(low,v.Y);high=Math.Max(high,v.Y);  // ↳ Setzt low auf den kleineren Wert aus (low,v.Y)
+                    }  // ↳ Ende von Zählschleife
+                    Must(count>=36&&count%9==0&&high>low,"Platten und Mulden");  // ↳ Prüft „Platten und Mulden“
+                    for(int i=0;i<ids.Length;i+=3){  // ↳ Wiederholt den Schritt, solange i<ids.Length
+                        int a=ids[i],b=ids[i+1],c=ids[i+2];  // ↳ Legt a, b, c vom Typ int an
+                        if(uv[a].Y<.99f||uv[b].Y<.99f||uv[c].Y<.99f)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls uv[a].Y<.99f||uv[b].Y<.99f||uv[c].Y<.99f
+                        Must((p[b]-p[a]).Cross(p[c]-p[a]).Y<0,"Oberseite der Platte");  // ↳ Prüft „Oberseite der Platte“
+                    }  // ↳ Ende von Zählschleife
+                    min=Math.Min(min,ids.Length/3);max=Math.Max(max,ids.Length/3);  // ↳ Setzt min auf den kleineren Wert aus (min,ids.Length/3)
+                }finally{lane.Free();}  // ↳ Ende von geschützter Abschnitt
+            }  // ↳ Ende von Zählschleife
+        }  // ↳ Ende von Zählschleife
+        var again=(MeshInstance3D)Lanes.Model(path with{Id=9},15);  // ↳ Initialisiert again mit (MeshInstance3D)Lanes.Model(path with{Id…
+        var publicLane=(MeshInstance3D)Lanes.Model(path with{Owner=1},15);  // ↳ Initialisiert publicLane mit (MeshInstance3D)Lanes.Model(path…
+        try{  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
+            Must(surfaces.Count==4&&surfaces.Contains(again.Mesh)&&!surfaces.Contains(publicLane.Mesh)&&  // ↳ Prüft „Vier Muster, fester Ort und eigener Dorfbelag“
+                publicLane.MaterialOverride.ResourceName=="Dorfpflaster","Vier Muster, fester Ort und eigener Dorfbelag");  // ↳ Verknüpft die Teilausdrücke mit ==
+            Must(shared is ShaderMaterial finish&&finish.GetShaderParameter("paving").AsBool()&&  // ↳ Prüft „Stein und Mikroklima“
+                finish.GetShaderParameter("flags_colour").As<Texture2D>()==SurfaceSet.Load("mixed_stone_tiles").Colour&&  // ↳ Verknüpft die Teilausdrücke mit ==
+                finish.GetShaderParameter("microclimate").As<Texture2D>()!=null,"Stein und Mikroklima");  // ↳ Verknüpft die Teilausdrücke mit !=
+        }finally{again.Free();publicLane.Free();}  // ↳ Ende von geschützter Abschnitt
+        GD.Print($"OK HOFPLATTEN · 4 Muster × 256 Anschlüsse, {min} bis {max} Dreiecke pro Meter, eine Oberfläche, getrenntes Dorfpflaster");  // ↳ Gibt $"OK HOFPLATTEN · 4 Muster × 256… aus
+    }  // ↳ Ende von FlagstoneChecks
 
-    void SurfaceChecks()
-    {
-        FlagstoneChecks();
-        foreach(string kind in new[]{"hut","house","glass","inn","coop"}){
-            var building=(MeshInstance3D)Architecture.Model(kind);
-            try{
-                var mesh=building.Mesh;
-                int roof=0,panes=0,metal=0,runs=0;
-                for(int i=0;i<mesh.GetSurfaceCount();i++){
-                    var material=mesh.SurfaceGetMaterial(i);
-                    if(material.ResourceName=="mud_forest"&&material is ShaderMaterial loam&&
-                       loam.GetShaderParameter("poultry").AsBool()&&loam.GetShaderParameter("layer_relief").As<Texture2D>()!=null)runs++;
-                    if(material.ResourceName=="Beschläge und Zink"){metal++;continue;}
-                    bool clay=material.ResourceName==(kind is "hut" or "coop"?"roof_slates_02":"clay_roof_tiles_02");
-                    if(!clay&&material.ResourceName is not ("Klarglas" or "Fenster"))continue;
-                    using var arrays=mesh.SurfaceGetArrays(i);
-                    var vertices=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-                    var frames=arrays[(int)Mesh.ArrayType.Tangent].AsFloat32Array();
-                    Must(frames.Length==4*vertices.Length&&frames.All(float.IsFinite),"Tangenten "+kind);
-                    if(kind=="glass"&&material.ResourceName=="Klarglas"){
-                        Must(vertices.Length>=4*(32+20+30)+3*4&&material is ShaderMaterial sheet&&
-                            sheet.GetShaderParameter("neighbours").As<Texture2D>()!=null,"Einzelglas im Rahmen");
-                    }
-                    if(clay)roof=vertices.Length;
-                    else panes++;
-                }
-                Must(runs==(kind=="coop"?1:0)&&panes>0&&metal==1&&(kind is "house" or "glass"||roof>=3000),
-                    $"Bauteile {kind} · {panes} Glas · {metal} Metall · {roof} Dachpunkte");
-            }finally{building.Free();}
-        }
-        GD.Print("OK DACHHAUT · Hütte, Haus, Glas, Hühnerstall und Gasthaus mit Fenstern, Beschlägen und Dachdeckung");
-        int pieces=0;
-        foreach(var prop in Enum.GetValues<Haven.Prop>()){
-            var set=Haven.Model(prop);
-            Must(set==Haven.Model(prop)&&set.Bounds.Size.Y>.18f&&set.Bounds.Size.Y<1.12f,"Maßstab und Instanzen "+prop);
-            foreach(var part in set.Parts){
-                var mesh=part.Mesh;
-                Must(mesh.SurfaceGetMaterial(0) is ShaderMaterial finish&&finish.ResourceName==Haven.ModelName(prop)
-                    &&finish.GetShaderParameter("diff").As<Texture2D>().GetWidth()==1024
-                    &&finish.GetShaderParameter("nor_gl").As<Texture2D>().GetHeight()==1024
-                    &&finish.GetShaderParameter("arm").As<Texture2D>()!=null,"Drei Objektkarten "+prop);
-                pieces++;
-            }
-        }
-        Must(World.Ferns>0&&Haven.Model(Haven.Prop.Fern).Parts.Length==4,"Farnsaum im Tal");
-        GD.Print($"OK PH-MODELLE · sieben Modelle, {pieces} Teile, Maßstab, drei Karten pro Modell, {World.Ferns} Farne");
-        HashSet<string> files=[];
-        foreach(string name in Skins){
-            var set=SurfaceSet.Load(name);
-            Must(ReferenceEquals(set,SurfaceSet.Load(name)),"Doppelte Oberfläche "+name);
-            foreach(var texture in new[]{set.Colour,set.Roughness,set.Normal,set.Occlusion,set.Height}){
-                if(texture==null)continue;
-                int size=texture.ResourcePath.EndsWith("_2k.jpg")?2048:1024;
+    void SurfaceChecks()  // ↳ Definiert die Aktion SurfaceChecks
+    {  // ↳ Beginn von SurfaceChecks
+        FlagstoneChecks();  // ↳ Ruft FlagstoneChecks auf
+        foreach(string kind in new[]{"hut","house","glass","inn","coop"}){  // ↳ Verarbeitet jedes kind aus new[]{"hut","house","glass","inn","coop"}
+            var building=(MeshInstance3D)Architecture.Model(kind);  // ↳ Initialisiert building mit (MeshInstance3D)Architecture.Model(kind)
+            try{  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
+                var mesh=building.Mesh;  // ↳ Initialisiert mesh mit building.Mesh
+                int roof=0,panes=0,metal=0,runs=0;  // ↳ Legt roof, panes, metal, runs vom Typ int an
+                for(int i=0;i<mesh.GetSurfaceCount();i++){  // ↳ Wiederholt den Schritt, solange i<mesh.GetSurfaceCount()
+                    var material=mesh.SurfaceGetMaterial(i);  // ↳ Initialisiert material mit mesh.SurfaceGetMaterial(i)
+                    if(material.ResourceName=="mud_forest"&&material is ShaderMaterial loam&&  // ↳ Erhöht runs um eins, falls material.ResourceName=…
+                       loam.GetShaderParameter("poultry").AsBool()&&loam.GetShaderParameter("layer_relief").As<Texture2D>()!=null)runs++;  // ↳ Ruft AsBool auf
+                    if(material.ResourceName=="Beschläge und Zink"){metal++;continue;}  // ↳ Führt den Zweig aus, wenn material.ResourceName=="Beschläge und…
+                    bool clay=material.ResourceName==(kind is "hut" or "coop"?"roof_slates_02":"clay_roof_tiles_02");  // ↳ Initialisiert clay mit material.ResourceName==(kind is "hut" or…
+                    if(!clay&&material.ResourceName is not ("Klarglas" or "Fenster"))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !clay&&material.ResourceName is not…
+                    using var arrays=mesh.SurfaceGetArrays(i);  // ↳ Initialisiert arrays mit mesh.SurfaceGetArrays(i)
+                    var vertices=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();  // ↳ Initialisiert vertices mit arrays[(int)Mesh.ArrayType.Vertex]…
+                    var frames=arrays[(int)Mesh.ArrayType.Tangent].AsFloat32Array();  // ↳ Initialisiert frames mit arrays[(int)Mesh.ArrayType.Tangent]…
+                    Must(frames.Length==4*vertices.Length&&frames.All(float.IsFinite),"Tangenten "+kind);  // ↳ Prüft frames.Length==4*vertices…
+                    if(kind=="glass"&&material.ResourceName=="Klarglas"){  // ↳ Führt den Zweig aus, wenn kind=="glass"&&material.ResourceName=…
+                        Must(vertices.Length>=4*(32+20+30)+3*4&&material is ShaderMaterial sheet&&  // ↳ Prüft „Einzelglas im Rahmen“
+                            sheet.GetShaderParameter("neighbours").As<Texture2D>()!=null,"Einzelglas im Rahmen");  // ↳ Verknüpft die Teilausdrücke mit !=
+                    }  // ↳ Ende von Bedingung kind=="glass"&&material…
+                    if(clay)roof=vertices.Length;  // ↳ Setzt roof auf vertices.Length, falls clay
+                    else panes++;  // ↳ Führt den Alternativzweig aus
+                }  // ↳ Ende von Zählschleife
+                Must(runs==(kind=="coop"?1:0)&&panes>0&&metal==1&&(kind is "house" or "glass"||roof>=3000),  // ↳ Prüft runs==(kind=="coop"?1:0…
+                    $"Bauteile {kind} · {panes} Glas · {metal} Metall · {roof} Dachpunkte");  // ↳ Übergibt $"Bauteile {kind} · {panes} Glas · {metal}…
+            }finally{building.Free();}  // ↳ Ende von geschützter Abschnitt
+        }  // ↳ Ende von Schleife über new[]{"hut","house","glass"…
+        GD.Print("OK DACHHAUT · Hütte, Haus, Glas, Hühnerstall und Gasthaus mit Fenstern, Beschlägen und Dachdeckung");  // ↳ Gibt "OK DACHHAUT · Hütte, Haus, Glas… aus
+        int pieces=0;  // ↳ Initialisiert pieces mit 0
+        foreach(var prop in Enum.GetValues<Haven.Prop>()){  // ↳ Verarbeitet jedes prop aus Enum.GetValues<Haven.Prop>()
+            var set=Haven.Model(prop);  // ↳ Initialisiert set mit Haven.Model(prop)
+            Must(set==Haven.Model(prop)&&set.Bounds.Size.Y>.18f&&set.Bounds.Size.Y<1.12f,"Maßstab und Instanzen "+prop);  // ↳ Prüft set==Haven.Model(prop)&&set…
+            foreach(var part in set.Parts){  // ↳ Verarbeitet jedes part aus set.Parts
+                var mesh=part.Mesh;  // ↳ Initialisiert mesh mit part.Mesh
+                Must(mesh.SurfaceGetMaterial(0) is ShaderMaterial finish&&finish.ResourceName==Haven.ModelName(prop)  // ↳ Prüft mesh.SurfaceGetMaterial(0) is…
+                    &&finish.GetShaderParameter("diff").As<Texture2D>().GetWidth()==1024  // ↳ Ergänzt die Argumente von Must
+                    &&finish.GetShaderParameter("nor_gl").As<Texture2D>().GetHeight()==1024  // ↳ Ergänzt die Argumente von Must
+                    &&finish.GetShaderParameter("arm").As<Texture2D>()!=null,"Drei Objektkarten "+prop);  // ↳ Ergänzt die Argumente von Must
+                pieces++;  // ↳ Erhöht pieces um eins
+            }  // ↳ Ende von Schleife über set.Parts
+        }  // ↳ Ende von Schleife über Enum.GetValues<Haven.Prop>()
+        Must(World.Ferns>0&&Haven.Model(Haven.Prop.Fern).Parts.Length==4,"Farnsaum im Tal");  // ↳ Prüft „Farnsaum im Tal“
+        GD.Print($"OK PH-MODELLE · sieben Modelle, {pieces} Teile, Maßstab, drei Karten pro Modell, {World.Ferns} Farne");  // ↳ Gibt $"OK PH-MODELLE · sieben Modelle… aus
+        HashSet<string> files=[];  // ↳ Initialisiert files mit []
+        foreach(string name in Skins){  // ↳ Verarbeitet jedes name aus Skins
+            var set=SurfaceSet.Load(name);  // ↳ Initialisiert set mit SurfaceSet.Load(name)
+            Must(ReferenceEquals(set,SurfaceSet.Load(name)),"Doppelte Oberfläche "+name);  // ↳ Prüft ReferenceEquals(set,SurfaceSet…
+            foreach(var texture in new[]{set.Colour,set.Roughness,set.Normal,set.Occlusion,set.Height}){  // ↳ Verarbeitet jedes texture aus new[]{set.Colour,set.Roughness,set.Normal…
+                if(texture==null)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls texture==null
+                int size=texture.ResourcePath.EndsWith("_2k.jpg")?2048:1024;  // ↳ Initialisiert size mit je nach texture.ResourcePath… entweder 2048 oder 1024
                 // The uncropped Poly Haven jersey has a 1024 × 1025 repeat.
-                int height=name=="cotton_jersey"?1025:size;
-                Must(texture.GetWidth()==size&&texture.GetHeight()==height&&files.Add(texture.ResourcePath),
-                    $"Karte fehlt, doppelt oder falsches Maß {texture.ResourcePath} · {texture.GetWidth()} × {texture.GetHeight()}");
-            }
-        }
-        foreach(string path in Crops.NearSoil){
-            var texture=GD.Load<Texture2D>(path);
-            int size=path.EndsWith("_4k.jpg")?4096:2048;
-            Must(texture.GetWidth()==size&&texture.GetHeight()==size&&files.Add(path),"Feine Bodenkarte "+path);
-        }
-        var mask=GD.Load<Texture2D>("res://Surfaces/grass_bermuda_01_alpha_1k.jpg");
-        Must(mask.GetWidth()==1024&&mask.GetHeight()==1024&&files.Add(mask.ResourcePath),"Wiesenmaske");
-        MaskCoverageChecks();
-        foreach(var entry in Haven.Library){
-            Must(Haven.Select(entry.Type,entry.Medium,entry.Use,entry.Setting)==entry,"Materialregel "+entry.Id);
-            if(entry.Type!="Textur")continue;
-            foreach(var channel in entry.Maps){
-                string path=$"res://Surfaces/{entry.Id}_{channel}.jpg";
-                if(files.Contains(path))continue;
-                int size=int.Parse(channel[^2].ToString())*1024;
-                var image=GD.Load<Texture2D>(path);
-                Must(image.GetWidth()==size&&image.GetHeight()==size&&files.Add(path),"Zusatzkarte "+path);
-            }
-        }
-        Must(Haven.Get("Holz","Fenster","bewittert")!=Haven.Get("Holz","Fenster")
-            &&Haven.Get("Stein","Boden","Halle")!=Haven.Get("Stein","Boden","Dorf")
-            &&Haven.Get("Metall","Regal")==Haven.Get("Metall"),"Witterung, Standort und Rückfall");
-        GD.Print("OK MATERIALKATALOG · 30 Textursätze, sieben Modelle, drei Himmelskarten und kontextabhängige Auswahl");
-        Must(files.Count==124&&files.Count(x=>x.EndsWith("_2k.jpg"))==32&&
-            files.Count(x=>x.EndsWith("_4k.jpg"))==1,"Nahmaterialien und Fugen");
-        var plot=new Site(1,"bed",new(0,0),0,0);
-        var sidePlot=new Site(2,"bed",new(2,0),0,0);
-        var garden=sidePlot.Cells().ToDictionary(c=>c,c=>sidePlot);
-        int exposed=Architecture.BedEdges(plot,garden);
-        Must(exposed==243&&Architecture.BedEdges(plot with {Dir=1},garden)==207,
-            "Benachbarte Beete ohne Querbrett");
-        Must(Architecture.BedEdges(plot with{Raised=true},garden)==255,"Rahmen zwischen zwei Beetarten");
-        garden.Remove(new(2,1));
-        Must(Architecture.BedEdges(plot,garden)==247,"Versetzte Beete");
-        var clean=Crops.Model("",0,false,false,0);
-        Architecture.EdgeBoards(clean,255,1,false);
-        var dimensions=clean.GetNode<MeshInstance3D>("Beetrand").GetAabb();
-        Must(dimensions.Position.X>=-1.0001f&&dimensions.End.X<=1.0001f&&dimensions.Position.Z>=-1.0001f&&
-            dimensions.End.Z<=1.0001f&&dimensions.Size.Y is >.17f and <.26f,"Niedrige Einfassung unter Glas");
-        var rough=Crops.Model("",0,false,true,0);
-        Architecture.EdgeBoards(rough,0,1,true);
-        Must(!rough.HasNode("Beetrand"),"Innenbeet ohne Bretter");
-        foreach(int edgeMask in new[]{255,exposed,247,207}){
-            var frame=new Node3D();
-            try{
-                Architecture.EdgeBoards(frame,edgeMask,1,true);
-                var boards=frame.GetNode<MeshInstance3D>("Beetrand");
-                var bounds=boards.GetAabb();
-                Must(bounds.Position.X>=-1.0001f&&bounds.End.X<=1.0001f&&bounds.Position.Z>=-1.0001f&&
-                    bounds.End.Z<=1.0001f&&bounds.Position.Y+Architecture.FieldLift<0&&
-                    bounds.End.Y+Architecture.FieldLift is >.39f and <.47f,"Hochbeet vom Boden bis zum Pfosten "+edgeMask);
+                int height=name=="cotton_jersey"?1025:size;  // ↳ Initialisiert height mit je nach name=="cotton_jersey" entweder 1025 oder size
+                Must(texture.GetWidth()==size&&texture.GetHeight()==height&&files.Add(texture.ResourcePath),  // ↳ Prüft texture.GetWidth()=…
+                    $"Karte fehlt, doppelt oder falsches Maß {texture.ResourcePath} · {texture.GetWidth()} × {texture.GetHeight()}");  // ↳ Übergibt $"Karte fehlt, doppelt oder falsches Maß…
+            }  // ↳ Ende von Schleife über new[]{set.Colour,set…
+        }  // ↳ Ende von Schleife über Skins
+        foreach(string path in Crops.NearSoil){  // ↳ Verarbeitet jedes path aus Crops.NearSoil
+            var texture=GD.Load<Texture2D>(path);  // ↳ Initialisiert texture mit GD.Load<Texture2D>(path)
+            int size=path.EndsWith("_4k.jpg")?4096:2048;  // ↳ Initialisiert size mit je nach path.EndsWith("_4k.jpg") entweder 4096 oder 2048
+            Must(texture.GetWidth()==size&&texture.GetHeight()==size&&files.Add(path),"Feine Bodenkarte "+path);  // ↳ Prüft texture.GetWidth()=…
+        }  // ↳ Ende von Schleife über Crops.NearSoil
+        var mask=GD.Load<Texture2D>("res://Surfaces/grass_bermuda_01_alpha_1k.jpg");  // ↳ Initialisiert mask mit GD.Load<Texture2D>("res://Surfaces/grass_b…
+        Must(mask.GetWidth()==1024&&mask.GetHeight()==1024&&files.Add(mask.ResourcePath),"Wiesenmaske");  // ↳ Prüft „Wiesenmaske“
+        MaskCoverageChecks();  // ↳ Ruft MaskCoverageChecks auf
+        foreach(var entry in Haven.Library){  // ↳ Verarbeitet jedes entry aus Haven.Library
+            Must(Haven.Select(entry.Type,entry.Medium,entry.Use,entry.Setting)==entry,"Materialregel "+entry.Id);  // ↳ Prüft Haven.Select(entry.Type,entry…
+            if(entry.Type!="Textur")continue;  // ↳ Wechselt zum nächsten Durchlauf, falls entry.Type!="Textur"
+            foreach(var channel in entry.Maps){  // ↳ Verarbeitet jedes channel aus entry.Maps
+                string path=$"res://Surfaces/{entry.Id}_{channel}.jpg";  // ↳ Initialisiert path mit $"res://Surfaces/{entry.Id}_{channel}.jpg"
+                if(files.Contains(path))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls files.Contains(path)
+                int size=int.Parse(channel[^2].ToString())*1024;  // ↳ Initialisiert size mit int.Parse(channel[^2].ToString())*1024
+                var image=GD.Load<Texture2D>(path);  // ↳ Initialisiert image mit GD.Load<Texture2D>(path)
+                Must(image.GetWidth()==size&&image.GetHeight()==size&&files.Add(path),"Zusatzkarte "+path);  // ↳ Prüft image.GetWidth()==size&&image…
+            }  // ↳ Ende von Schleife über entry.Maps
+        }  // ↳ Ende von Schleife über Haven.Library
+        Must(Haven.Get("Holz","Fenster","bewittert")!=Haven.Get("Holz","Fenster")  // ↳ Prüft „Witterung, Standort und Rückfall“
+            &&Haven.Get("Stein","Boden","Halle")!=Haven.Get("Stein","Boden","Dorf")  // ↳ Ergänzt die Argumente von Must
+            &&Haven.Get("Metall","Regal")==Haven.Get("Metall"),"Witterung, Standort und Rückfall");  // ↳ Ergänzt die Argumente von Must
+        GD.Print("OK MATERIALKATALOG · 30 Textursätze, sieben Modelle, drei Himmelskarten und kontextabhängige Auswahl");  // ↳ Gibt "OK MATERIALKATALOG · 30… aus
+        Must(files.Count==124&&files.Count(x=>x.EndsWith("_2k.jpg"))==32&&  // ↳ Prüft „Nahmaterialien und Fugen“
+            files.Count(x=>x.EndsWith("_4k.jpg"))==1,"Nahmaterialien und Fugen");  // ↳ Verknüpft die Teilausdrücke mit ==
+        var plot=new Site(1,"bed",new(0,0),0,0);  // ↳ Initialisiert plot mit ein neues Objekt vom Typ Site
+        var sidePlot=new Site(2,"bed",new(2,0),0,0);  // ↳ Initialisiert sidePlot mit ein neues Objekt vom Typ Site
+        var garden=sidePlot.Cells().ToDictionary(c=>c,c=>sidePlot);  // ↳ Initialisiert garden mit sidePlot.Cells().ToDictionary(c=>c,c…
+        int exposed=Architecture.BedEdges(plot,garden);  // ↳ Initialisiert exposed mit Architecture.BedEdges(plot,garden)
+        Must(exposed==243&&Architecture.BedEdges(plot with {Dir=1},garden)==207,  // ↳ Prüft „Benachbarte Beete ohne Querbrett“
+            "Benachbarte Beete ohne Querbrett");  // ↳ Übergibt "Benachbarte Beete ohne Querbrett"
+        Must(Architecture.BedEdges(plot with{Raised=true},garden)==255,"Rahmen zwischen zwei Beetarten");  // ↳ Prüft „Rahmen zwischen zwei Beetarten“
+        garden.Remove(new(2,1));  // ↳ Entfernt new(2,1) aus garden
+        Must(Architecture.BedEdges(plot,garden)==247,"Versetzte Beete");  // ↳ Prüft „Versetzte Beete“
+        var clean=Crops.Model("",0,false,false,0);  // ↳ Initialisiert clean mit Crops.Model("",0,false,false,0)
+        Architecture.EdgeBoards(clean,255,1,false);  // ↳ Ruft Architecture.EdgeBoards auf
+        var dimensions=clean.GetNode<MeshInstance3D>("Beetrand").GetAabb();  // ↳ Initialisiert dimensions mit clean.GetNode<MeshInstance3D>("Beetrand")…
+        Must(dimensions.Position.X>=-1.0001f&&dimensions.End.X<=1.0001f&&dimensions.Position.Z>=-1.0001f&&  // ↳ Prüft „Niedrige Einfassung unter Glas“
+            dimensions.End.Z<=1.0001f&&dimensions.Size.Y is >.17f and <.26f,"Niedrige Einfassung unter Glas");  // ↳ Verknüpft die Teilausdrücke mit <=
+        var rough=Crops.Model("",0,false,true,0);  // ↳ Initialisiert rough mit Crops.Model("",0,false,true,0)
+        Architecture.EdgeBoards(rough,0,1,true);  // ↳ Ruft Architecture.EdgeBoards auf
+        Must(!rough.HasNode("Beetrand"),"Innenbeet ohne Bretter");  // ↳ Prüft „Innenbeet ohne Bretter“
+        foreach(int edgeMask in new[]{255,exposed,247,207}){  // ↳ Verarbeitet jedes edgeMask aus new[]{255,exposed,247,207}
+            var frame=new Node3D();  // ↳ Initialisiert frame mit ein neues Objekt vom Typ Node3D
+            try{  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
+                Architecture.EdgeBoards(frame,edgeMask,1,true);  // ↳ Ruft Architecture.EdgeBoards auf
+                var boards=frame.GetNode<MeshInstance3D>("Beetrand");  // ↳ Initialisiert boards mit frame.GetNode<MeshInstance3D>("Beetrand")
+                var bounds=boards.GetAabb();  // ↳ Initialisiert bounds mit boards.GetAabb()
+                Must(bounds.Position.X>=-1.0001f&&bounds.End.X<=1.0001f&&bounds.Position.Z>=-1.0001f&&  // ↳ Prüft bounds.Position.X>=-1…
+                    bounds.End.Z<=1.0001f&&bounds.Position.Y+Architecture.FieldLift<0&&  // ↳ Verknüpft die Teilausdrücke mit <=
+                    bounds.End.Y+Architecture.FieldLift is >.39f and <.47f,"Hochbeet vom Boden bis zum Pfosten "+edgeMask);  // ↳ Verknüpft die Teilausdrücke mit +
                 // Check the lower planks, not just the adjacency flags or the upper lip.
-                var faces=boards.Mesh.GetFaces();
-                for(int side=0;side<4;side++)for(int half=0;half<2;half++){
-                    var probe=new Vector3(half-.5f,-.16f,1.1f).Rotated(Vector3.Up,side*Mathf.Pi*.5f);
-                    var end=new Vector3(probe.X*.75f,probe.Y,probe.Z*.75f);
-                    bool found=false;
-                    for(int i=0;i<faces.Length&&!found;i+=3)
-                        found=Geometry3D.SegmentIntersectsTriangle(probe,end,faces[i],faces[i+1],faces[i+2]).VariantType!=Variant.Type.Nil;
-                    Must(found==((edgeMask&(1<<(side*2+half)))!=0),"Unteres Brett und Nachbar "+edgeMask);
-                }
-            }finally{frame.Free();}
-        }
-        GD.Print("OK BEETRAND · Hochbeet mit offenen Innenkanten, Versatz, Drehung und niedriger Einfassung unter Glas");
-        Must(clean.GetNode<MeshInstance3D>("Krume").Mesh==rough.GetNode<MeshInstance3D>("Krume").Mesh
-            &&rough.HasNode("Beikraut")&&!clean.HasNode("Beikraut"),"Jäten ohne Neuaufbau der Erde");
-        rough.Free();clean.Free();
-        var field=Crops.Topcoat(8);
-        Must(field.NormalEnabled&&field.NormalTexture!=null&&field.RoughnessTexture!=null,"Krume ohne Relief");
-        var top=Crops.Model("tomato",3,false,false,2);
-        using var soil=top.GetNode<MeshInstance3D>("Krume").Mesh.SurfaceGetArrays(0);
-        var colours=soil[(int)Mesh.ArrayType.Color].AsColorArray();
-        Must(colours.Count(c=>c.A<.32f)>200&&colours.Count(c=>c.A>=.32f&&c.A<.64f)>100,
-            "Minerale und Spreu im Beet");
-        top.Free();
-        for(int i=0;i<=100;i++){
-            var mat=Crops.FieldSkin(i);
-            var data=mat.GetShaderParameter("moisture").AsVector3();
-            Must(mat==Crops.FieldSkin(i)&&Math.Abs(data.X*100-i)<.0001f&&
-                data.Y==Crops.SoilMoisture(i).Roughness&&mat.GetShaderParameter("soil_colour").As<Texture2D>()==Crops.Loam.Colour,
-                "Feuchtestufe der Beeterde "+i);
-        }
-        var ground=Crops.FieldSkin(76);
-        Must(ground.GetShaderParameter("organic_normal").As<Texture2D>()==SurfaceSet.Load("brown_mud_leaves_01").Normal&&
-            ground.GetShaderParameter("soil_relief").As<Texture2D>()==Crops.Loam.Height&&
-            ground.GetShaderParameter("soil_occlusion").As<Texture2D>()==SurfaceSet.Load("farm_soil").Occlusion&&
-            ground.GetShaderParameter("living_soil").As<ImageTexture>()==WindField.Soil(),"Bodenrelief und Humus");
-        using(var veins=Venation.Atlas().GetImage()){
-            Must(veins.HasMipmaps()&&veins.GetSize()==new Vector2I(512,1024)&&ReferenceEquals(Venation.Atlas(),Venation.Atlas()),"Blattrelief");
-            for(int i=0;i<4;i++){
-                int x=(i%2)*256,y=(i/2)*512;
-                Must(Enumerable.Range(124,8).Max(u=>veins.GetPixel(x+u,y+126).R)>.71f,"Mittelrippe");
-                int network=0;
-                for(int u=24;u<106;u++)for(int v=96;v<425;v++)
-                    if(veins.GetPixel(x+u,y+v).R>.38f)network++;
-                Must(network>500,"Fehlende Seitenadern "+i);
-            }
-        }
-        var canopy=Crops.Model("lettuce",4,false,false,1,0);
-        try{
-            var mesh=canopy.GetNode<MeshInstance3D>("Kultur").Mesh;
-            using var parts=mesh.SurfaceGetArrays(0);
-            var optical=parts[(int)Mesh.ArrayType.Custom2].AsByteArray();
-            var leaves=Enumerable.Range(0,optical.Length/4).Where(i=>optical[i*4]>0).ToArray();
-            Must(leaves.Length>100&&leaves.All(i=>optical[i*4] is 1 or 2)&&
-                leaves.Any(i=>optical[i*4+1]>130)&&leaves.Any(i=>optical[i*4+1]<12),"Blattdruck und Himmelslicht");
-            var shader=(ShaderMaterial)mesh.SurfaceGetMaterial(0);
-            Must(shader.GetShaderParameter("broad_colour").As<Texture2D>()==SurfaceSet.Load("weed_plant_02").Colour&&
-                shader.GetShaderParameter("toothed_normal").As<Texture2D>()==SurfaceSet.Load("nettle_plant").Normal,
-                "Farb- und Reliefkarten am Blatt");
-        }finally{canopy.Free();}
-        GD.Print("OK BLATTLICHT · 2K Blattfotos auf gebogenen Flächen, freie und verdeckte Blattseiten");
-        GD.Print("OK BLATTADERN · vier verzweigte Blattreliefs mit Mittelrippe, Seitenadern und Mipmaps");
-        GD.Print("OK ACKERKRUME · 101 Feuchtestufen, Furchen, Steine und Spreu");
-        GD.Print($"OK OBERFLÄCHEN · {Skins.Length} Sätze · {files.Count} eindeutige 1K/2K/4K-Texturen mit Farbe, Normalen und Rauheit");
-    }
+                var faces=boards.Mesh.GetFaces();  // ↳ Initialisiert faces mit boards.Mesh.GetFaces()
+                for(int side=0;side<4;side++)for(int half=0;half<2;half++){  // ↳ Wiederholt den Schritt, solange side<4
+                    var probe=new Vector3(half-.5f,-.16f,1.1f).Rotated(Vector3.Up,side*Mathf.Pi*.5f);  // ↳ Initialisiert probe mit new Vector3(half-.5f,-.16f,1.1f).Rotated…
+                    var end=new Vector3(probe.X*.75f,probe.Y,probe.Z*.75f);  // ↳ Initialisiert end mit ein neues Objekt vom Typ Vector3
+                    bool found=false;  // ↳ Initialisiert found mit false
+                    for(int i=0;i<faces.Length&&!found;i+=3)  // ↳ Wiederholt den Schritt, solange i<faces.Length&&!found
+                        found=Geometry3D.SegmentIntersectsTriangle(probe,end,faces[i],faces[i+1],faces[i+2]).VariantType!=Variant.Type.Nil;  // ↳ Setzt found auf Geometry3D.SegmentIntersectsTriangle(probe…
+                    Must(found==((edgeMask&(1<<(side*2+half)))!=0),"Unteres Brett und Nachbar "+edgeMask);  // ↳ Prüft found==((edgeMask&(1<<(side*2…
+                }  // ↳ Ende von Zählschleife
+            }finally{frame.Free();}  // ↳ Ende von geschützter Abschnitt
+        }  // ↳ Ende von Schleife über new[]{255,exposed,247,207}
+        GD.Print("OK BEETRAND · Hochbeet mit offenen Innenkanten, Versatz, Drehung und niedriger Einfassung unter Glas");  // ↳ Gibt "OK BEETRAND · Hochbeet mit… aus
+        Must(clean.GetNode<MeshInstance3D>("Krume").Mesh==rough.GetNode<MeshInstance3D>("Krume").Mesh  // ↳ Prüft „Jäten ohne Neuaufbau der Erde“
+            &&rough.HasNode("Beikraut")&&!clean.HasNode("Beikraut"),"Jäten ohne Neuaufbau der Erde");  // ↳ Ergänzt die Argumente von Must
+        rough.Free();clean.Free();  // ↳ Ruft rough.Free auf
+        var field=Crops.Topcoat(8);  // ↳ Initialisiert field mit Crops.Topcoat(8)
+        Must(field.NormalEnabled&&field.NormalTexture!=null&&field.RoughnessTexture!=null,"Krume ohne Relief");  // ↳ Prüft „Krume ohne Relief“
+        var top=Crops.Model("tomato",3,false,false,2);  // ↳ Initialisiert top mit Crops.Model("tomato",3,false,false,2)
+        using var soil=top.GetNode<MeshInstance3D>("Krume").Mesh.SurfaceGetArrays(0);  // ↳ Initialisiert soil mit top.GetNode<MeshInstance3D>("Krume").Mesh…
+        var colours=soil[(int)Mesh.ArrayType.Color].AsColorArray();  // ↳ Initialisiert colours mit soil[(int)Mesh.ArrayType.Color]…
+        Must(colours.Count(c=>c.A<.32f)>200&&colours.Count(c=>c.A>=.32f&&c.A<.64f)>100,  // ↳ Prüft „Minerale und Spreu im Beet“
+            "Minerale und Spreu im Beet");  // ↳ Übergibt "Minerale und Spreu im Beet"
+        top.Free();  // ↳ Ruft top.Free auf
+        for(int i=0;i<=100;i++){  // ↳ Wiederholt den Schritt, solange i<=100
+            var mat=Crops.FieldSkin(i);  // ↳ Initialisiert mat mit Crops.FieldSkin(i)
+            var data=mat.GetShaderParameter("moisture").AsVector3();  // ↳ Initialisiert data mit mat.GetShaderParameter("moisture")…
+            Must(mat==Crops.FieldSkin(i)&&Math.Abs(data.X*100-i)<.0001f&&  // ↳ Prüft mat==Crops.FieldSkin(i)&&Math…
+                data.Y==Crops.SoilMoisture(i).Roughness&&mat.GetShaderParameter("soil_colour").As<Texture2D>()==Crops.Loam.Colour,  // ↳ Verknüpft die Teilausdrücke mit ==
+                "Feuchtestufe der Beeterde "+i);  // ↳ Übergibt "Feuchtestufe der Beeterde "+i
+        }  // ↳ Ende von Zählschleife
+        var ground=Crops.FieldSkin(76);  // ↳ Initialisiert ground mit Crops.FieldSkin(76)
+        Must(ground.GetShaderParameter("organic_normal").As<Texture2D>()==SurfaceSet.Load("brown_mud_leaves_01").Normal&&  // ↳ Prüft „Bodenrelief und Humus“
+            ground.GetShaderParameter("soil_relief").As<Texture2D>()==Crops.Loam.Height&&  // ↳ Verknüpft die Teilausdrücke mit ==
+            ground.GetShaderParameter("soil_occlusion").As<Texture2D>()==SurfaceSet.Load("farm_soil").Occlusion&&  // ↳ Verknüpft die Teilausdrücke mit ==
+            ground.GetShaderParameter("living_soil").As<ImageTexture>()==WindField.Soil(),"Bodenrelief und Humus");  // ↳ Verknüpft die Teilausdrücke mit ==
+        using(var veins=Venation.Atlas().GetImage()){  // ↳ Begrenzt die Lebensdauer von var veins=Venation.Atlas().GetImage()
+            Must(veins.HasMipmaps()&&veins.GetSize()==new Vector2I(512,1024)&&ReferenceEquals(Venation.Atlas(),Venation.Atlas()),"Blattrelief");  // ↳ Prüft „Blattrelief“
+            for(int i=0;i<4;i++){  // ↳ Wiederholt den Schritt, solange i<4
+                int x=(i%2)*256,y=(i/2)*512;  // ↳ Legt x, y vom Typ int an
+                Must(Enumerable.Range(124,8).Max(u=>veins.GetPixel(x+u,y+126).R)>.71f,"Mittelrippe");  // ↳ Prüft „Mittelrippe“
+                int network=0;  // ↳ Initialisiert network mit 0
+                for(int u=24;u<106;u++)for(int v=96;v<425;v++)  // ↳ Wiederholt den Schritt, solange u<106
+                    if(veins.GetPixel(x+u,y+v).R>.38f)network++;  // ↳ Erhöht network um eins, falls veins.GetPixel(x+u,y+v).R>.38f
+                Must(network>500,"Fehlende Seitenadern "+i);  // ↳ Prüft network>500
+            }  // ↳ Ende von Zählschleife
+        }  // ↳ Ende von Ressourcenblock
+        var canopy=Crops.Model("lettuce",4,false,false,1,0);  // ↳ Initialisiert canopy mit Crops.Model("lettuce",4,false,false,1,0)
+        try{  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
+            var mesh=canopy.GetNode<MeshInstance3D>("Kultur").Mesh;  // ↳ Initialisiert mesh mit canopy.GetNode<MeshInstance3D>("Kultur")…
+            using var parts=mesh.SurfaceGetArrays(0);  // ↳ Initialisiert parts mit mesh.SurfaceGetArrays(0)
+            var optical=parts[(int)Mesh.ArrayType.Custom2].AsByteArray();  // ↳ Initialisiert optical mit parts[(int)Mesh.ArrayType.Custom2]…
+            var leaves=Enumerable.Range(0,optical.Length/4).Where(i=>optical[i*4]>0).ToArray();  // ↳ Initialisiert leaves mit ein Array aus Enumerable.Range(0,optical.Length/4).Where…
+            Must(leaves.Length>100&&leaves.All(i=>optical[i*4] is 1 or 2)&&  // ↳ Prüft „Blattdruck und Himmelslicht“
+                leaves.Any(i=>optical[i*4+1]>130)&&leaves.Any(i=>optical[i*4+1]<12),"Blattdruck und Himmelslicht");  // ↳ Ruft leaves.Any mit i=>optical[i*4+1]>130 auf
+            var shader=(ShaderMaterial)mesh.SurfaceGetMaterial(0);  // ↳ Initialisiert shader mit (ShaderMaterial)mesh.SurfaceGetMaterial(0)
+            Must(shader.GetShaderParameter("broad_colour").As<Texture2D>()==SurfaceSet.Load("weed_plant_02").Colour&&  // ↳ Prüft „Farb- und Reliefkarten am Blatt“
+                shader.GetShaderParameter("toothed_normal").As<Texture2D>()==SurfaceSet.Load("nettle_plant").Normal,  // ↳ Verknüpft die Teilausdrücke mit ==
+                "Farb- und Reliefkarten am Blatt");  // ↳ Übergibt "Farb- und Reliefkarten am Blatt"
+        }finally{canopy.Free();}  // ↳ Ende von geschützter Abschnitt
+        GD.Print("OK BLATTLICHT · 2K Blattfotos auf gebogenen Flächen, freie und verdeckte Blattseiten");  // ↳ Gibt "OK BLATTLICHT · 2K Blattfotos… aus
+        GD.Print("OK BLATTADERN · vier verzweigte Blattreliefs mit Mittelrippe, Seitenadern und Mipmaps");  // ↳ Gibt "OK BLATTADERN · vier verzweigte… aus
+        GD.Print("OK ACKERKRUME · 101 Feuchtestufen, Furchen, Steine und Spreu");  // ↳ Gibt "OK ACKERKRUME · 101… aus
+        GD.Print($"OK OBERFLÄCHEN · {Skins.Length} Sätze · {files.Count} eindeutige 1K/2K/4K-Texturen mit Farbe, Normalen und Rauheit");  // ↳ Gibt $"OK OBERFLÄCHEN · {Skins… aus
+    }  // ↳ Ende von SurfaceChecks
 
-    void CropVariantChecks()
-    {
-        foreach(uint seed in new uint[]{0,263,uint.MaxValue})
-        for(int x=-5;x<=4;x++)for(int z=-5;z<=4;z++){
-            int forms=0;
-            for(int i=0;i<2;i++)for(int j=0;j<2;j++)
-                forms|=1<<Crops.Variant(seed,new(x+i*2,z+j*2));
-            Must(forms==15,"Wiederholung im Beetquadrat");
-        }
-        int samples=0;
-        foreach(string key in CropsList){
-            var shapes=new HashSet<Vector3>();
-            for(int v=0;v<4;v++){
-                var bed=Crops.Model(key,4,false,false,v,-2);
-                var copy=Crops.Model(key,4,true,true,v,-2);
-                try{
-                    var mesh=bed.GetNode<MeshInstance3D>("Kultur").Mesh;
-                    Must(shapes.Add(mesh.GetAabb().Size),"Doppelte Wuchsform "+key+" "+v);
-                    Must(mesh==copy.GetNode<MeshInstance3D>("Kultur").Mesh,
-                        "Feuchte oder Beikraut ändert die Modellvariante "+key+" "+v);
-                    if(key is "tomato" or "berry" or "pea" or "bean")FoliageChecks(key,v,mesh);
-                    if(key is "tomato" or "lettuce" or "pumpkin" or "pea" or "bean" or "carrot" or "radish" or "berry")PivotChecks(key,v);
-                    if(key=="tomato"){
-                        var trained=Crops.Model(key,4,false,false,v,-2,true);
-                        try{
-                            var shelter=trained.GetNode<MeshInstance3D>("Kultur").Mesh;
-                            Must(shelter!=mesh,"Getrennter Cache der Stabtomaten unter Glas");
-                            using var surface=shelter.SurfaceGetArrays(0);
-                            var points=surface[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-                            foreach(var pt in points){
-                                float top=Architecture.GlassEave+Architecture.GlassRise*(1-2*Math.Abs(pt.Z)/Architecture.GlassDepth);
-                                Must(pt.Y+.28f<top-.035f,"Abstand zum Glasdach");
-                            }
-                            Crops.CheckSockets(key,v,3,true);Crops.CheckSockets(key,v,4,true);
-                        }finally{trained.Free();}
-                    }
-                    if(key is "berry" or "tomato"){
-                        Crops.CheckSockets(key,v,3);
-                        Crops.CheckSockets(key,v,4);
-                    }
-                    samples++;
-                }finally{copy.Free();bed.Free();}
-            }
-        }
-        Crops.CheckOrgans();
-        GD.Print("OK BLATTFALTEN · Kopfsalat und Kürbis, Blattrelief beider Wuchsstufen und gerippte Frucht");
-        GD.Print("OK STABTOMATE · Dachabstand, Fruchtstiele unter Glas, unverrückte Stützen, Jutebindung und freie Rispen");
-        GD.Print("OK FRUCHTSTIELE · Kelch, Frucht und Stiel von Tomate und Erdbeere in 16 Nah- und Fernpaaren");
-        GD.Print("OK WURZELGEMÜSE · Möhrenfiedern, Radieschenrosetten und Bodenschluss in vier Varianten");
-        GD.Print("OK FRUCHTAUFLAGE · Kürbisse in vier Beetformen und je 13 Winkeln an der Furche");
-        GD.Print("OK WURZELPUNKTE · acht Kulturen, 32 Beetvarianten, feste Drehpunkte je Pflanze, bewegliche Blattstiele und Hülsen mit Kelchanschluss");
-        GD.Print($"OK BEETVARIANTEN · {samples} Einzelpflanzen, vier Formen je Kultur, 300 Beetquadrate, geteilte Modelle");
-        GD.Print("OK FRUCHTTRIEBE · Tomate und Erdbeere, gleiche Blattstellung vor der Blüte, im Fruchtansatz und bei Reife");
-    }
+    void CropVariantChecks()  // ↳ Definiert die Aktion CropVariantChecks
+    {  // ↳ Beginn von CropVariantChecks
+        foreach(uint seed in new uint[]{0,263,uint.MaxValue})  // ↳ Verarbeitet jedes seed aus new uint[]{0,263,uint.MaxValue}
+        for(int x=-5;x<=4;x++)for(int z=-5;z<=4;z++){  // ↳ Wiederholt den Schritt, solange x<=4
+            int forms=0;  // ↳ Initialisiert forms mit 0
+            for(int i=0;i<2;i++)for(int j=0;j<2;j++)  // ↳ Wiederholt den Schritt, solange i<2
+                forms|=1<<Crops.Variant(seed,new(x+i*2,z+j*2));  // ↳ Aktualisiert forms über |= mit 1<<Crops.Variant(seed,new(x…
+            Must(forms==15,"Wiederholung im Beetquadrat");  // ↳ Prüft „Wiederholung im Beetquadrat“
+        }  // ↳ Ende von Zählschleife
+        int samples=0;  // ↳ Initialisiert samples mit 0
+        foreach(string key in CropsList){  // ↳ Verarbeitet jedes key aus CropsList
+            var shapes=new HashSet<Vector3>();  // ↳ Initialisiert shapes mit ein neues Objekt vom Typ HashSet<Vector3>
+            for(int v=0;v<4;v++){  // ↳ Wiederholt den Schritt, solange v<4
+                var bed=Crops.Model(key,4,false,false,v,-2);  // ↳ Initialisiert bed mit Crops.Model(key,4,false,false,v,-2)
+                var copy=Crops.Model(key,4,true,true,v,-2);  // ↳ Initialisiert copy mit Crops.Model(key,4,true,true,v,-2)
+                try{  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
+                    var mesh=bed.GetNode<MeshInstance3D>("Kultur").Mesh;  // ↳ Initialisiert mesh mit bed.GetNode<MeshInstance3D>("Kultur").Mesh
+                    Must(shapes.Add(mesh.GetAabb().Size),"Doppelte Wuchsform "+key+" "+v);  // ↳ Prüft shapes.Add(mesh.GetAabb().Size)
+                    Must(mesh==copy.GetNode<MeshInstance3D>("Kultur").Mesh,  // ↳ Prüft mesh==copy.GetNode<MeshInstance3…
+                        "Feuchte oder Beikraut ändert die Modellvariante "+key+" "+v);  // ↳ Übergibt "Feuchte oder Beikraut ändert die…
+                    if(key is "tomato" or "berry" or "pea" or "bean")FoliageChecks(key,v,mesh);  // ↳ Ruft FoliageChecks auf, falls key is "tomato" or "berry" or "pea" or…
+                    if(key is "tomato" or "lettuce" or "pumpkin" or "pea" or "bean" or "carrot" or "radish" or "berry")PivotChecks(key,v);  // ↳ Ruft PivotChecks auf, falls key is "tomato" or "lettuce" or…
+                    if(key=="tomato"){  // ↳ Führt den Zweig aus, wenn key=="tomato"
+                        var trained=Crops.Model(key,4,false,false,v,-2,true);  // ↳ Initialisiert trained mit Crops.Model(key,4,false,false,v,-2,true)
+                        try{  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
+                            var shelter=trained.GetNode<MeshInstance3D>("Kultur").Mesh;  // ↳ Initialisiert shelter mit trained.GetNode<MeshInstance3D>("Kultur")…
+                            Must(shelter!=mesh,"Getrennter Cache der Stabtomaten unter Glas");  // ↳ Prüft „Getrennter Cache der Stabtomaten unter Glas“
+                            using var surface=shelter.SurfaceGetArrays(0);  // ↳ Initialisiert surface mit shelter.SurfaceGetArrays(0)
+                            var points=surface[(int)Mesh.ArrayType.Vertex].AsVector3Array();  // ↳ Initialisiert points mit surface[(int)Mesh.ArrayType.Vertex]…
+                            foreach(var pt in points){  // ↳ Verarbeitet jedes pt aus points
+                                float top=Architecture.GlassEave+Architecture.GlassRise*(1-2*Math.Abs(pt.Z)/Architecture.GlassDepth);  // ↳ Initialisiert top mit Architecture.GlassEave+Architecture…
+                                Must(pt.Y+.28f<top-.035f,"Abstand zum Glasdach");  // ↳ Prüft „Abstand zum Glasdach“
+                            }  // ↳ Ende von Schleife über points
+                            Crops.CheckSockets(key,v,3,true);Crops.CheckSockets(key,v,4,true);  // ↳ Ruft Crops.CheckSockets auf
+                        }finally{trained.Free();}  // ↳ Ende von geschützter Abschnitt
+                    }  // ↳ Ende von Bedingung key=="tomato"
+                    if(key is "berry" or "tomato"){  // ↳ Führt den Zweig aus, wenn key is "berry" or "tomato"
+                        Crops.CheckSockets(key,v,3);  // ↳ Ruft Crops.CheckSockets auf
+                        Crops.CheckSockets(key,v,4);  // ↳ Ruft Crops.CheckSockets auf
+                    }  // ↳ Ende von Bedingung key is "berry" or "tomato"
+                    samples++;  // ↳ Erhöht samples um eins
+                }finally{copy.Free();bed.Free();}  // ↳ Ende von geschützter Abschnitt
+            }  // ↳ Ende von Zählschleife
+        }  // ↳ Ende von Schleife über CropsList
+        Crops.CheckOrgans();  // ↳ Ruft Crops.CheckOrgans auf
+        Crops.CoverageChecks();  // ↳ Ruft Crops.CoverageChecks auf
+        GD.Print("OK BLATTFALTEN · Kopfsalat und Kürbis, Blattrelief beider Wuchsstufen und gerippte Frucht");  // ↳ Gibt "OK BLATTFALTEN · Kopfsalat und… aus
+        GD.Print("OK STABTOMATE · Dachabstand, Fruchtstiele unter Glas, unverrückte Stützen, Jutebindung und freie Rispen");  // ↳ Gibt "OK STABTOMATE · Dachabstand,… aus
+        GD.Print("OK FRUCHTSTIELE · Kelch, Frucht und Stiel von Tomate und Erdbeere in 16 Nah- und Fernpaaren");  // ↳ Gibt "OK FRUCHTSTIELE · Kelch, Frucht… aus
+        GD.Print("OK WURZELGEMÜSE · Möhrenfiedern, Radieschenrosetten und Bodenschluss in vier Varianten");  // ↳ Gibt "OK WURZELGEMÜSE · Möhrenfiedern… aus
+        GD.Print("OK FRUCHTAUFLAGE · Kürbisse in vier Beetformen und je 13 Winkeln an der Furche");  // ↳ Gibt "OK FRUCHTAUFLAGE · Kürbisse in… aus
+        GD.Print("OK WURZELPUNKTE · acht Kulturen, 32 Beetvarianten, feste Drehpunkte je Pflanze, bewegliche Blattstiele und Hülsen mit Kelchanschluss");  // ↳ Gibt "OK WURZELPUNKTE · acht Kulturen… aus
+        GD.Print($"OK BEETVARIANTEN · {samples} Einzelpflanzen, vier Formen je Kultur, 300 Beetquadrate, geteilte Modelle");  // ↳ Gibt $"OK BEETVARIANTEN · {samples}… aus
+        GD.Print("OK FRUCHTTRIEBE · Tomate und Erdbeere, gleiche Blattstellung vor der Blüte, im Fruchtansatz und bei Reife");  // ↳ Gibt "OK FRUCHTTRIEBE · Tomate und… aus
+    }  // ↳ Ende von CropVariantChecks
 
-    void PivotChecks(string key,int variant){
-        var points=new Dictionary<int,Vector2>();
-        Vector3[]? canes=null;
-        foreach(int stage in new[]{2,4}){
-            var field=Crops.Model(key,stage,false,false,variant,0);
-            try{
-                var mesh=field.GetNode<MeshInstance3D>("Kultur").Mesh;
-                using var a=mesh.SurfaceGetArrays(0);
-                var vertices=a[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-                var colours=a[(int)Mesh.ArrayType.Color].AsColorArray();
-                var tags=a[(int)Mesh.ArrayType.TexUV2].AsVector2Array();
-                var halves=System.Runtime.InteropServices.MemoryMarshal.Cast<byte,Half>(
-                    a[(int)Mesh.ArrayType.Custom0].AsByteArray().AsSpan());
-                Must(halves.Length==vertices.Length*2,"Drehpunkte "+key);
-                if(key is "tomato" or "lettuce" or "pumpkin" or "carrot" or "radish" or "berry"){
-                    var joints=a[(int)Mesh.ArrayType.Custom1].AsByteArray();
-                    Must(joints.Length==vertices.Length*4,"Blattgelenke "+key);
-                    int branches=0,anchored=0;
-                    var supported=new HashSet<int>();
-                    float drop=0;
-                    for(int i=0;i<vertices.Length;i++){
-                        if(joints[i*4+2]==0)continue;
-                        if(joints[i*4+2]>=240){
-                            Must(key=="pumpkin"&&joints[i*4+2]==240+variant,"Fruchtauflage im falschen Beet");
-                            if(tags[i].X!=2||!supported.Add(Mathf.RoundToInt(colours[i].A*255)))continue;
-                            Vector2 pivot=new((float)halves[i*2],(float)halves[i*2+1]);
-                            var actual=new Vector2(vertices[i].X,vertices[i].Z)-pivot;
-                            var approx=new Vector2(joints[4*i]-128,joints[4*i+1]-128)/160;
-                            for(int n=-6;n<=6;n++){
-                                var planted=pivot+actual.Rotated(n*.12f);
-                                var b=pivot+approx.Rotated(n*.12f);
-                                float bottom=vertices[i].Y-joints[4*i+3]*.001f+.062f;
-                                float y=bottom+Math.Max(0,Crops.Topsoil(b.X,b.Y,variant))-.008f;
-                                float gap=y-Math.Max(0,Crops.Topsoil(planted.X,planted.Y,variant));
-                                Must(gap is <.007f and >-.025f,"Kürbis über der Furche "+gap);
-                            }
-                            continue;
-                        }
-                        float length=(joints[4*i]-128)/160f;
-                        float rise=(joints[4*i+1]-128)/160f;
-                        float bend=joints[4*i+2]/510f;
-                        float movement=length*MathF.Sin(bend)+rise*(1-MathF.Cos(bend));
-                        Must(bend<.4f&&MathF.Abs(length)<.79f&&MathF.Abs(rise)<.79f&&
-                            MathF.Round(tags[i].X) is not (2 or 5),"Hebel und Fruchtstiel "+key);
-                        if(MathF.Abs(length)+MathF.Abs(rise)<.03f)anchored++;
-                        drop=Math.Max(movement,drop);
-                        branches++;
-                    }
-                    if(key=="pumpkin"&&stage==4)Must(supported.Count==points.Count,"Frucht ohne Auflage");
-                    Must(branches>30&&anchored>2&&drop>(key=="lettuce"?.013f:key is "carrot" or "radish" or "berry"?.019f:.041f),
-                        $"Bewegung der Blattstiele {key} {stage} {drop}");
-                }
-                if(key is "carrot" or "radish"){
-                    var normal=a[(int)Mesh.ArrayType.Normal].AsVector3Array();
-                    var shoots=new HashSet<int>();
-                    int crowns=0;
-                    for(int i=0;i<vertices.Length;i++){
-                        if(tags[i].X==6){
-                            if(i==0||tags[i-1].X!=6){
-                                var soil=Crops.Topsoil((float)halves[i*2],(float)halves[i*2+1],variant);
-                                float bottom=vertices[i].Y,top=bottom;
-                                for(int j=i;j<vertices.Length&&tags[j].X==6;j++){
-                                    bottom=Math.Min(bottom,vertices[j].Y);top=Math.Max(top,vertices[j].Y);
-                                }
-                                Must(bottom<soil-.032f&&top>soil+.008f,
-                                    $"Wurzelhals {key}/{variant}/{stage} · unten {bottom} oben {top} Grund {soil}");
-                                crowns++;
-                            }
-                            continue;
-                        }
-                        if(tags[i].X!=(key=="carrot"?7:1))continue;
-                        Must(normal[i].IsFinite()&&normal[i].LengthSquared()>.95f,"Blattnormale "+key);
-                        shoots.Add(Mathf.RoundToInt(colours[i].A*255));
-                    }
-                    int expected=Bloom.Planting.For(Valley.Content.Goods[key]).Plants;
-                    Must(shoots.Count==expected&&crowns==(stage==4?expected:0),"Rosette und Knolle "+key);
-                }
-                if(key is "lettuce" or "pumpkin"){
-                    var normals=a[(int)Mesh.ArrayType.Normal].AsVector3Array();
-                    var uv=a[(int)Mesh.ArrayType.TexUV].AsVector2Array();
-                    int folds=0;
-                    for(int i=0;i<vertices.Length;i++){
-                        if(tags[i].X!=1)continue;
-                        Must(normals[i].IsFinite()&&normals[i].LengthSquared()>.95f&&vertices[i].IsFinite(),"Blattwölbung "+key);
-                        if(Math.Abs(uv[i].X)>.28f&&Math.Abs(uv[i].X)<.39f)folds++;
-                    }
-                    Must(folds>50,"Innere Blattfaltung "+key);
-                    if(key=="pumpkin"&&stage==4)Must(tags.Count(tag=>tag.X==2)>=540,"Kürbisrippen");
-                }
-                if(key=="tomato"){
-                    var supports=vertices.Where((_,i)=>tags[i].X==8).ToArray();
-                    var uv=a[(int)Mesh.ArrayType.TexUV].AsVector2Array();
-                    var ties=uv.Where((_,i)=>tags[i].X==9).Select(p=>p.X).ToHashSet();
-                    Must(supports.Length>50&&supports.Min(p=>p.Y)<.052f&&supports.Max(p=>p.Y)>1&&
-                        ties.SetEquals(new[]{0f,.5f,1f}),"Stabeinlass und Bindung");
-                    if(stage==2)canes=supports;
-                    else{
-                        float lowest=vertices.Where((_,i)=>MathF.Round(tags[i].X)==2).Min(p=>p.Y);
-                        Must(canes!.SequenceEqual(supports)&&lowest>.15f,$"Feste Stäbe und freie Rispen {lowest}");
-                    }
-                }
-                int pods=0;
-                for(int i=0;i<vertices.Length;i++){
-                    int id=Mathf.RoundToInt(colours[i].A*255);
-                    Vector2 root=new((float)halves[i*2],(float)halves[i*2+1]);
-                    if(stage==2)points.TryAdd(id,root);
-                    Must(id>0&&root.IsFinite()&&points[id]==root,"Abgelöster Trieb "+key);
-                    if(tags[i].X!=3||i==0||tags[i-1].X==3)continue;
-                    Must(vertices[i].DistanceTo(vertices[i-1])<.009f,"Hülsenansatz "+key);
-                    pods++;
-                }
-                if(stage==4&&key is "pea" or "bean")Must(pods>0,"Hülsen fehlen");
-            }finally{field.Free();}
-        }
-        Must(points.Values.Distinct().Count()==points.Count,"Identische Wurzeln "+key);
-    }
+    void PivotChecks(string key,int variant){  // ↳ Definiert die Aktion PivotChecks
+        var points=new Dictionary<int,Vector2>();  // ↳ Initialisiert points mit ein neues Objekt vom Typ Dictionary<int,Vector2>
+        Vector3[]? canes=null;  // ↳ Initialisiert canes mit null
+        foreach(int stage in new[]{2,4}){  // ↳ Verarbeitet jedes stage aus new[]{2,4}
+            var field=Crops.Model(key,stage,false,false,variant,0);  // ↳ Initialisiert field mit Crops.Model(key,stage,false,false,variant…
+            try{  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
+                var mesh=field.GetNode<MeshInstance3D>("Kultur").Mesh;  // ↳ Initialisiert mesh mit field.GetNode<MeshInstance3D>("Kultur")…
+                using var a=mesh.SurfaceGetArrays(0);  // ↳ Initialisiert a mit mesh.SurfaceGetArrays(0)
+                var vertices=a[(int)Mesh.ArrayType.Vertex].AsVector3Array();  // ↳ Initialisiert vertices mit a[(int)Mesh.ArrayType.Vertex]…
+                var colours=a[(int)Mesh.ArrayType.Color].AsColorArray();  // ↳ Initialisiert colours mit a[(int)Mesh.ArrayType.Color].AsColorArray(…
+                var tags=a[(int)Mesh.ArrayType.TexUV2].AsVector2Array();  // ↳ Initialisiert tags mit a[(int)Mesh.ArrayType.TexUV2]…
+                var halves=System.Runtime.InteropServices.MemoryMarshal.Cast<byte,Half>(  // ↳ Initialisiert halves mit System.Runtime.InteropServices…
+                    a[(int)Mesh.ArrayType.Custom0].AsByteArray().AsSpan());  // ↳ Übergibt a[(int)Mesh.ArrayType.Custom0].AsByteArray…
+                Must(halves.Length==vertices.Length*2,"Drehpunkte "+key);  // ↳ Prüft halves.Length==vertices.Length*2
+                if(key is "tomato" or "lettuce" or "pumpkin" or "carrot" or "radish" or "berry"){  // ↳ Führt den Zweig aus, wenn key is "tomato" or "lettuce" or…
+                    var joints=a[(int)Mesh.ArrayType.Custom1].AsByteArray();  // ↳ Initialisiert joints mit a[(int)Mesh.ArrayType.Custom1].AsByteArray…
+                    Must(joints.Length==vertices.Length*4,"Blattgelenke "+key);  // ↳ Prüft joints.Length==vertices.Length*4
+                    int branches=0,anchored=0;  // ↳ Legt branches, anchored vom Typ int an
+                    var supported=new HashSet<int>();  // ↳ Initialisiert supported mit ein neues Objekt vom Typ HashSet<int>
+                    float drop=0;  // ↳ Initialisiert drop mit 0
+                    for(int i=0;i<vertices.Length;i++){  // ↳ Wiederholt den Schritt, solange i<vertices.Length
+                        if(joints[i*4+2]==0)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls joints[i*4+2]==0
+                        if(joints[i*4+2]>=240){  // ↳ Führt den Zweig aus, wenn joints[i*4+2]>=240
+                            Must(key=="pumpkin"&&joints[i*4+2]==240+variant,"Fruchtauflage im falschen Beet");  // ↳ Prüft „Fruchtauflage im falschen Beet“
+                            if(tags[i].X!=2||!supported.Add(Mathf.RoundToInt(colours[i].A*255)))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls tags[i].X!=2||!supported.Add(Mathf…
+                            Vector2 pivot=new((float)halves[i*2],(float)halves[i*2+1]);  // ↳ Initialisiert pivot mit eine neue Instanz mit ((float)halves[i*2],(float)halves[i*2+1])
+                            var actual=new Vector2(vertices[i].X,vertices[i].Z)-pivot;  // ↳ Initialisiert actual mit new Vector2(vertices[i].X,vertices[i].Z…
+                            var approx=new Vector2(joints[4*i]-128,joints[4*i+1]-128)/160;  // ↳ Initialisiert approx mit new Vector2(joints[4*i]-128,joints[4*i+1…
+                            for(int n=-6;n<=6;n++){  // ↳ Wiederholt den Schritt, solange n<=6
+                                var planted=pivot+actual.Rotated(n*.12f);  // ↳ Initialisiert planted mit pivot+actual.Rotated(n*.12f)
+                                var b=pivot+approx.Rotated(n*.12f);  // ↳ Initialisiert b mit pivot+approx.Rotated(n*.12f)
+                                float bottom=vertices[i].Y-joints[4*i+3]*.001f+.062f;  // ↳ Initialisiert bottom mit vertices[i].Y-joints[4*i+3]*.001f+.062f
+                                float y=bottom+Math.Max(0,Crops.Topsoil(b.X,b.Y,variant))-.008f;  // ↳ Initialisiert y mit bottom+Math.Max(0,Crops.Topsoil(b.X,b.Y…
+                                float gap=y-Math.Max(0,Crops.Topsoil(planted.X,planted.Y,variant));  // ↳ Initialisiert gap mit y-Math.Max(0,Crops.Topsoil(planted.X…
+                                Must(gap is <.007f and >-.025f,"Kürbis über der Furche "+gap);  // ↳ Prüft gap is <.007f and >-.025f
+                            }  // ↳ Ende von Zählschleife
+                            continue;  // ↳ Wechselt zum nächsten Durchlauf
+                        }  // ↳ Ende von Bedingung joints[i*4+2]>=240
+                        float length=(joints[4*i]-128)/160f;  // ↳ Initialisiert length mit (joints[4*i]-128)/160f
+                        float rise=(joints[4*i+1]-128)/160f;  // ↳ Initialisiert rise mit (joints[4*i+1]-128)/160f
+                        float bend=joints[4*i+2]/510f;  // ↳ Initialisiert bend mit joints[4*i+2]/510f
+                        float movement=length*MathF.Sin(bend)+rise*(1-MathF.Cos(bend));  // ↳ Initialisiert movement mit length*MathF.Sin(bend)+rise*(1-MathF.Cos…
+                        Must(bend<.4f&&MathF.Abs(length)<.79f&&MathF.Abs(rise)<.79f&&  // ↳ Prüft bend<.4f&&MathF.Abs(length)<…
+                            MathF.Round(tags[i].X) is not (2 or 5),"Hebel und Fruchtstiel "+key);  // ↳ Ruft MathF.Round mit tags[i].X auf
+                        if(MathF.Abs(length)+MathF.Abs(rise)<.03f)anchored++;  // ↳ Erhöht anchored um eins, falls MathF.Abs(length)+MathF.Abs(rise)<.03f
+                        drop=Math.Max(movement,drop);  // ↳ Setzt drop auf den größeren Wert aus (movement,drop)
+                        branches++;  // ↳ Erhöht branches um eins
+                    }  // ↳ Ende von Zählschleife
+                    if(key=="pumpkin"&&stage==4)Must(supported.Count==points.Count,"Frucht ohne Auflage");  // ↳ Prüft „Frucht ohne Auflage“, falls key=="pumpkin"&&stage==4
+                    Must(branches>30&&anchored>2&&drop>(key=="lettuce"?.013f:key is "carrot" or "radish" or "berry"?.019f:.041f),  // ↳ Prüft branches>30&&anchored>2&&drop>…
+                        $"Bewegung der Blattstiele {key} {stage} {drop}");  // ↳ Übergibt $"Bewegung der Blattstiele {key} {stage}…
+                }  // ↳ Ende von Bedingung key is "tomato" or "lettuce" or…
+                if(key is "carrot" or "radish"){  // ↳ Führt den Zweig aus, wenn key is "carrot" or "radish"
+                    var normal=a[(int)Mesh.ArrayType.Normal].AsVector3Array();  // ↳ Initialisiert normal mit a[(int)Mesh.ArrayType.Normal]…
+                    var shoots=new HashSet<int>();  // ↳ Initialisiert shoots mit ein neues Objekt vom Typ HashSet<int>
+                    int crowns=0;  // ↳ Initialisiert crowns mit 0
+                    for(int i=0;i<vertices.Length;i++){  // ↳ Wiederholt den Schritt, solange i<vertices.Length
+                        if(tags[i].X==6){  // ↳ Führt den Zweig aus, wenn tags[i].X==6
+                            if(i==0||tags[i-1].X!=6){  // ↳ Führt den Zweig aus, wenn i==0||tags[i-1].X!=6
+                                var soil=Crops.Topsoil((float)halves[i*2],(float)halves[i*2+1],variant);  // ↳ Initialisiert soil mit Crops.Topsoil((float)halves[i*2],(float…
+                                float bottom=vertices[i].Y,top=bottom;  // ↳ Legt bottom, top vom Typ float an
+                                for(int j=i;j<vertices.Length&&tags[j].X==6;j++){  // ↳ Wiederholt den Schritt, solange j<vertices.Length&&tags[j].X==6
+                                    bottom=Math.Min(bottom,vertices[j].Y);top=Math.Max(top,vertices[j].Y);  // ↳ Setzt bottom auf den kleineren Wert aus (bottom,vertices[j].Y)
+                                }  // ↳ Ende von Zählschleife
+                                Must(bottom<soil-.032f&&top>soil+.008f,  // ↳ Prüft bottom<soil-.032f&&top>soil+…
+                                    $"Wurzelhals {key}/{variant}/{stage} · unten {bottom} oben {top} Grund {soil}");  // ↳ Übergibt $"Wurzelhals {key}/{variant}/{stage} ·…
+                                crowns++;  // ↳ Erhöht crowns um eins
+                            }  // ↳ Ende von Bedingung i==0||tags[i-1].X!=6
+                            continue;  // ↳ Wechselt zum nächsten Durchlauf
+                        }  // ↳ Ende von Bedingung tags[i].X==6
+                        if(tags[i].X!=(key=="carrot"?7:1))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls tags[i].X!=(key=="carrot"?7:1)
+                        Must(normal[i].IsFinite()&&normal[i].LengthSquared()>.95f,"Blattnormale "+key);  // ↳ Prüft normal[i].IsFinite()&&normal[i]…
+                        shoots.Add(Mathf.RoundToInt(colours[i].A*255));  // ↳ Ergänzt Mathf.RoundToInt(colours[i]… in shoots
+                    }  // ↳ Ende von Zählschleife
+                    int expected=Bloom.Planting.For(Valley.Content.Goods[key]).Plants;  // ↳ Initialisiert expected mit Bloom.Planting.For(Valley.Content.Goods…
+                    Must(shoots.Count==expected&&crowns==(stage==4?expected:0),"Rosette und Knolle "+key);  // ↳ Prüft shoots.Count==expected&&crowns==…
+                }  // ↳ Ende von Bedingung key is "carrot" or "radish"
+                if(key is "lettuce" or "pumpkin"){  // ↳ Führt den Zweig aus, wenn key is "lettuce" or "pumpkin"
+                    var normals=a[(int)Mesh.ArrayType.Normal].AsVector3Array();  // ↳ Initialisiert normals mit a[(int)Mesh.ArrayType.Normal]…
+                    var uv=a[(int)Mesh.ArrayType.TexUV].AsVector2Array();  // ↳ Initialisiert uv mit a[(int)Mesh.ArrayType.TexUV]…
+                    int folds=0;  // ↳ Initialisiert folds mit 0
+                    for(int i=0;i<vertices.Length;i++){  // ↳ Wiederholt den Schritt, solange i<vertices.Length
+                        if(tags[i].X!=1)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls tags[i].X!=1
+                        Must(normals[i].IsFinite()&&normals[i].LengthSquared()>.95f&&vertices[i].IsFinite(),"Blattwölbung "+key);  // ↳ Prüft normals[i].IsFinite()&&normals[i…
+                        if(Math.Abs(uv[i].X)>.28f&&Math.Abs(uv[i].X)<.39f)folds++;  // ↳ Erhöht folds um eins, falls Math.Abs(uv[i].X)>.28f&&Math.Abs(uv[i].X…
+                    }  // ↳ Ende von Zählschleife
+                    Must(folds>50,"Innere Blattfaltung "+key);  // ↳ Prüft folds>50
+                    if(key=="pumpkin"&&stage==4)Must(tags.Count(tag=>tag.X==2)>=540,"Kürbisrippen");  // ↳ Prüft „Kürbisrippen“, falls key=="pumpkin"&&stage==4
+                }  // ↳ Ende von Bedingung key is "lettuce" or "pumpkin"
+                if(key=="tomato"){  // ↳ Führt den Zweig aus, wenn key=="tomato"
+                    var supports=vertices.Where((_,i)=>tags[i].X==8).ToArray();  // ↳ Initialisiert supports mit ein Array aus vertices.Where((_,i)=>tags[i].X==8)
+                    var uv=a[(int)Mesh.ArrayType.TexUV].AsVector2Array();  // ↳ Initialisiert uv mit a[(int)Mesh.ArrayType.TexUV]…
+                    var ties=uv.Where((_,i)=>tags[i].X==9).Select(p=>p.X).ToHashSet();  // ↳ Initialisiert ties mit uv.Where((_,i)=>tags[i].X==9).Select(p=>p…
+                    Must(supports.Length>50&&supports.Min(p=>p.Y)<.052f&&supports.Max(p=>p.Y)>1&&  // ↳ Prüft „Stabeinlass und Bindung“
+                        ties.SetEquals(new[]{0f,.5f,1f}),"Stabeinlass und Bindung");  // ↳ Ruft ties.SetEquals mit new[]{0f,.5f,1f} auf
+                    if(stage==2)canes=supports;  // ↳ Setzt canes auf supports, falls stage==2
+                    else{  // ↳ Führt den Alternativzweig aus
+                        float lowest=vertices.Where((_,i)=>MathF.Round(tags[i].X)==2).Min(p=>p.Y);  // ↳ Initialisiert lowest mit vertices.Where((_,i)=>MathF.Round(tags[i]…
+                        Must(canes!.SequenceEqual(supports)&&lowest>.15f,$"Feste Stäbe und freie Rispen {lowest}");  // ↳ Prüft canes!.SequenceEqual(supports…
+                    }  // ↳ Ende von Alternativzweig
+                }  // ↳ Ende von Bedingung key=="tomato"
+                int pods=0;  // ↳ Initialisiert pods mit 0
+                for(int i=0;i<vertices.Length;i++){  // ↳ Wiederholt den Schritt, solange i<vertices.Length
+                    int id=Mathf.RoundToInt(colours[i].A*255);  // ↳ Initialisiert id mit Mathf.RoundToInt(colours[i].A*255)
+                    Vector2 root=new((float)halves[i*2],(float)halves[i*2+1]);  // ↳ Initialisiert root mit eine neue Instanz mit ((float)halves[i*2],(float)halves[i*2+1])
+                    if(stage==2)points.TryAdd(id,root);  // ↳ Ruft points.TryAdd auf, falls stage==2
+                    Must(id>0&&root.IsFinite()&&points[id]==root,"Abgelöster Trieb "+key);  // ↳ Prüft id>0&&root.IsFinite()&&points[id…
+                    if(tags[i].X!=3||i==0||tags[i-1].X==3)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls tags[i].X!=3||i==0||tags[i-1].X==3
+                    Must(vertices[i].DistanceTo(vertices[i-1])<.009f,"Hülsenansatz "+key);  // ↳ Prüft vertices[i].DistanceTo(vertices…
+                    pods++;  // ↳ Erhöht pods um eins
+                }  // ↳ Ende von Zählschleife
+                if(stage==4&&key is "pea" or "bean")Must(pods>0,"Hülsen fehlen");  // ↳ Prüft „Hülsen fehlen“, falls stage==4&&key is "pea" or "bean"
+            }finally{field.Free();}  // ↳ Ende von geschützter Abschnitt
+        }  // ↳ Ende von Schleife über new[]{2,4}
+        Must(points.Values.Distinct().Count()==points.Count,"Identische Wurzeln "+key);  // ↳ Prüft points.Values.Distinct().Count()…
+    }  // ↳ Ende von PivotChecks
 
-    void FoliageChecks(string key,int variant,Mesh mature)
-    {
-        static Vector3[] Leaves(Mesh mesh)
-        {
-            using var arrays=mesh.SurfaceGetArrays(0);
-            var vertices=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-            var tags=arrays[(int)Mesh.ArrayType.TexUV2].AsVector2Array();
-            return vertices.Where((_,i)=>tags[i].X==1).ToArray();
-        }
-        var crown=Leaves(mature);
-        foreach(var (stage,scale) in new[]{(2,.655f),(3,.875f)}){
-            var bed=Crops.Model(key,stage,false,false,variant,-2);
-            try{
-                var shoots=Leaves(bed.GetNode<MeshInstance3D>("Kultur").Mesh);
-                Must(shoots.Length>0&&shoots.Length==crown.Length,"Blattverlust "+key);
+    void FoliageChecks(string key,int variant,Mesh mature)  // ↳ Definiert die Aktion FoliageChecks
+    {  // ↳ Beginn von FoliageChecks
+        static Vector3[] Leaves(Mesh mesh)  // ↳ Definiert die lokale Funktion Leaves
+        {  // ↳ Beginn von Leaves
+            using var arrays=mesh.SurfaceGetArrays(0);  // ↳ Initialisiert arrays mit mesh.SurfaceGetArrays(0)
+            var vertices=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();  // ↳ Initialisiert vertices mit arrays[(int)Mesh.ArrayType.Vertex]…
+            var tags=arrays[(int)Mesh.ArrayType.TexUV2].AsVector2Array();  // ↳ Initialisiert tags mit arrays[(int)Mesh.ArrayType.TexUV2]…
+            return vertices.Where((_,i)=>tags[i].X==1).ToArray();  // ↳ Liefert ein Array aus vertices.Where((_,i)=>tags[i].X==1)
+        }  // ↳ Ende von Leaves
+        var crown=Leaves(mature);  // ↳ Initialisiert crown mit Leaves(mature)
+        foreach(var (stage,scale) in new[]{(2,.655f),(3,.875f)}){  // ↳ Setzt FoliageChecks fort
+            var bed=Crops.Model(key,stage,false,false,variant,-2);  // ↳ Initialisiert bed mit Crops.Model(key,stage,false,false,variant…
+            try{  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
+                var shoots=Leaves(bed.GetNode<MeshInstance3D>("Kultur").Mesh);  // ↳ Initialisiert shoots mit Leaves(bed.GetNode<MeshInstance3D>…
+                Must(shoots.Length>0&&shoots.Length==crown.Length,"Blattverlust "+key);  // ↳ Prüft shoots.Length>0&&shoots.Length=…
                 // Compare positions relative to the first leaf, independent of soil height.
-                for(int i=1;i<shoots.Length;i++)
-                    Must((shoots[i]-shoots[0]).DistanceTo((crown[i]-crown[0])*scale)<.0001f,
-                        "Blattsprung "+key+" Stufe "+stage);
-            }finally{bed.Free();}
-        }
-    }
+                for(int i=1;i<shoots.Length;i++)  // ↳ Wiederholt den Schritt, solange i<shoots.Length
+                    Must((shoots[i]-shoots[0]).DistanceTo((crown[i]-crown[0])*scale)<.0001f,  // ↳ Prüft (shoots[i]-shoots[0]).DistanceTo…
+                        "Blattsprung "+key+" Stufe "+stage);  // ↳ Übergibt "Blattsprung "+key+" Stufe "+stage
+            }finally{bed.Free();}  // ↳ Ende von geschützter Abschnitt
+        }  // ↳ Ende von FoliageChecks
+    }  // ↳ Ende von FoliageChecks
 
-    void SpecimenChecks()
-    {
-        var before=ValleyStore.Encode(V);
-        var forms=new HashSet<(int,float)>();
-        int stages=0;
-        foreach(string key in CropsList){
-            for(int stage=0;stage<=4;stage++){
-                var bed=Crops.Model(key,stage,false,false,0,0);
-                var plant=bed.GetNodeOrNull<MeshInstance3D>("Kultur");
-                if(stage==0){
-                    Must(plant==null,"Keine vorzeitige Keimung");
-                    bed.Free();continue;
-                }
-                var mesh=(ArrayMesh)plant!.Mesh;
-                using var arrays=mesh.SurfaceGetArrays(0);
-                var positions=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-                var details=arrays[(int)Mesh.ArrayType.TexUV2].AsVector2Array();
-                Must(positions.Length==details.Length&&details.Length>2&&positions.All(p=>p.IsFinite())
-                    &&details.All(d=>d.IsFinite()&&d.Y>0),"Endliche Pflanzengeometrie "+key);
-                Must(mesh.SurfaceGetArrayIndexLen(0)%3==0&&mesh.GetAabb().Size.Y>.026f,"Wuchsform "+key);
-                if(stage==4&&key is "berry" or "tomato"){
-                    var rel=arrays[(int)Mesh.ArrayType.TexUV].AsVector2Array();
-                    var sockets=new HashSet<Vector3>();
-                    int skin=0,sepals=0;
-                    for(int j=0;j<positions.Length;j++){
-                        float part=MathF.Round(details[j].X);
-                        if(part is not (2 or 5)||Math.Abs(details[j].X-part)<.0001f)continue;
-                        var anchor=positions[j]-new Vector3(rel[j].X,details[j].X-part,rel[j].Y);
-                        if(part==5)sepals++;else skin++;
-                        sockets.Add(anchor.Snapped(Vector3.One*.002f));
-                    }
-                    Must(sepals>32&&skin>96&&sockets.Count>=4&&sockets.Count<=128,"Kelch und Fruchtanschluss "+key+" "+sockets.Count);
-                }
-                if(stage==4)forms.Add((positions.Length,mesh.GetAabb().Size.Y));
-                var copy=Crops.Model(key,stage,false,false,0,0);
-                Must(copy.GetNode<MeshInstance3D>("Kultur").Mesh==mesh,"Geteiltes Kulturmodell");
-                copy.Free();bed.Free();stages++;
-            }
-        }
-        Must(forms.Count==CropsList.Length,"Kulturen identisch");
-        var valley=Example();
-        var t=valley.F.Tiles.First();
-        t.Crop="bean";t.Age=1;t.Exposure=t.Ripening=0;
-        t.Water=t.Soil.Deficit=false;t.Soil.Moisture=0;
-        var a=Crops.Condition(valley,t,false);
-        Must((a&LeafState.Dry)!=0,"Trockenstress");
-        var site=valley.By(t.Id)!;
-        var field=new PlantSignals();
-        field.Start();field.Sample(valley,t,site);field.Finish();field.Animate(0);
-        Must(field.Wilt(site)==255,"Keine sichtbare Welke");
-        t.Water=true;
-        field.Start();field.Sample(valley,t,site);field.Finish();field.Animate(.35f);
-        Must(field.Wilt(site) is >0 and <255,"Blätter springen nach dem Gießen");
-        for(int i=1;i<36;i++)field.Animate(.35f+i*.1f);
-        Must(field.Wilt(site)==0,"Haltung bleibt trotz Wasser unverändert");
-        var summer=OrchardTree.Model(2,3,0,1,false,null,10);
-        var winter=OrchardTree.Model(2,3,0,3,false,null,10);
-        var cut=OrchardTree.Model(2,3,0,1,false,null,10,0);
-        var spring=OrchardTree.Model(2,2,0,0,false,null);
-        var autumn=OrchardTree.Model(2,3,4,2,false,null,10);
-        MeshInstance3D Wood(Node3D tree)=>tree.GetNode<MeshInstance3D>("Äste");
-        Must(!winter.HasNode("Laub")&&summer.HasNode("Laub")&&spring.HasNode("Blüte"),"Jahreszeit am Baum");
-        Must(cut.HasNode("Schnittstellen")&&Wood(cut).Scale.Y<Wood(summer).Scale.Y,"Schnittkrone");
-        using var foliage=summer.GetNode<MeshInstance3D>("Laub").Mesh.SurfaceGetArrays(0);
-        var blade=foliage[(int)Mesh.ArrayType.Color].AsColorArray();
-        var normals=foliage[(int)Mesh.ArrayType.Normal].AsVector3Array();
-        int anchors=blade.Count(c=>c.A<.001f);
-        Must(anchors>1500&&anchors==blade.Count(c=>c.A>.999f)&&
-            normals.All(n=>n.IsFinite()&&n.LengthSquared()>.95f),"Apfelblätter mit verankertem Ansatz");
-        GD.Print($"OK LAUBKRONE · {anchors} Blattansätze mit biegsamen Spitzen, Frühjahr bis Winter");
-        var apples=autumn.GetNode<MultiMeshInstance3D>("Äpfel").Multimesh;
-        Must(apples.InstanceCount==4&&apples.UseCustomData,"Fruchtbehang");
-        using var limbs=Wood(autumn).Mesh.SurfaceGetArrays(0);
-        var wood=limbs[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-        for(int i=0;i<apples.InstanceCount;i++){
-            var scale=Wood(autumn).Scale;
-            var anchor=OrchardTree.Socket(2,i,scale);
-            float distance=wood.Min(v=>(v*scale).DistanceTo(anchor.Origin));
-            Must(distance<.026f,$"Apfel {i} hat {distance:F4} m Abstand zum Zweig");
-            if(DisplayServer.GetName()!="headless")
-                Must(apples.GetInstanceTransform(i).IsEqualApprox(anchor),"Fruchtinstanz versetzt");
-        }
-        GD.Print("OK FRUCHTANSÄTZE · Erdbeere, Tomate, vier Apfelstiele an den Astspitzen");
-        Must(Wood(spring).Mesh==Wood(summer).Mesh&&Wood(spring).MaterialOverride!=Wood(summer).MaterialOverride,"Dickenwachstum");
-        foreach(var tree in new[]{summer,winter,cut,spring,autumn})tree.Free();
-        GD.Print("OK AUSTRIEB · Wassergabe, graduelle Aufrichtung, Rückschnitt, Dickenzuwachs, Laubfall, Blüte und Fruchtzahl");
-        t.Soil.Deficit=true;valley.F.Options.Nutrients=true;
-        var ledger=valley.S.Water.Quality??=new WaterLedger();
-        ledger.Root[t.Id]=WaterValues.CropLimit(t.Crop)!.Value*6.4m;
-        Must(Crops.Condition(valley,t,false)==LeafState.Hungry,"Grenzwert inklusive");
-        ledger.Root[t.Id]+=.0001m;
-        Must(Crops.Condition(valley,t,false)==(LeafState.Hungry|LeafState.Saline),"Salzrand oberhalb Grenzwert");
-        t.Age=Tal.Valley.Content.Goods[t.Crop].Days;t.Ripening=2;
-        Must(Crops.Condition(valley,t,true)==(LeafState.Seed|LeafState.Glass|LeafState.Hungry),"Reife unter Glas");
-        Must(ValleyStore.Encode(V).SequenceEqual(before),"Darstellung änderte den Hof");
-        GD.Print($"OK BLATTPROBE · {forms.Count} Kulturen · {stages} Wuchsformen · Modellteilung, Saat, Trockenheit, Nährstoffe, Glas und EC-Grenze");
-    }
-}
+    void SpecimenChecks()  // ↳ Definiert die Aktion SpecimenChecks
+    {  // ↳ Beginn von SpecimenChecks
+        var before=ValleyStore.Encode(V);  // ↳ Initialisiert before mit ValleyStore.Encode(V)
+        var forms=new HashSet<(int,float)>();  // ↳ Initialisiert forms mit ein neues Objekt vom Typ HashSet<(int,float)>
+        int stages=0;  // ↳ Initialisiert stages mit 0
+        foreach(string key in CropsList){  // ↳ Verarbeitet jedes key aus CropsList
+            for(int stage=0;stage<=4;stage++){  // ↳ Wiederholt den Schritt, solange stage<=4
+                var bed=Crops.Model(key,stage,false,false,0,0);  // ↳ Initialisiert bed mit Crops.Model(key,stage,false,false,0,0)
+                var plant=bed.GetNodeOrNull<MeshInstance3D>("Kultur");  // ↳ Initialisiert plant mit bed.GetNodeOrNull<MeshInstance3D>("Kultur"…
+                if(stage==0){  // ↳ Führt den Zweig aus, wenn stage==0
+                    Must(plant==null,"Keine vorzeitige Keimung");  // ↳ Prüft „Keine vorzeitige Keimung“
+                    bed.Free();continue;  // ↳ Ruft bed.Free auf
+                }  // ↳ Ende von Bedingung stage==0
+                var mesh=(ArrayMesh)plant!.Mesh;  // ↳ Initialisiert mesh mit (ArrayMesh)plant!.Mesh
+                using var arrays=mesh.SurfaceGetArrays(0);  // ↳ Initialisiert arrays mit mesh.SurfaceGetArrays(0)
+                var positions=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();  // ↳ Initialisiert positions mit arrays[(int)Mesh.ArrayType.Vertex]…
+                var details=arrays[(int)Mesh.ArrayType.TexUV2].AsVector2Array();  // ↳ Initialisiert details mit arrays[(int)Mesh.ArrayType.TexUV2]…
+                Must(positions.Length==details.Length&&details.Length>2&&positions.All(p=>p.IsFinite())  // ↳ Prüft positions.Length==details…
+                    &&details.All(d=>d.IsFinite()&&d.Y>0),"Endliche Pflanzengeometrie "+key);  // ↳ Ergänzt die Argumente von Must
+                Must(mesh.SurfaceGetArrayIndexLen(0)%3==0&&mesh.GetAabb().Size.Y>.026f,"Wuchsform "+key);  // ↳ Prüft mesh.SurfaceGetArrayIndexLen(0…
+                if(stage==4&&key is "berry" or "tomato"){  // ↳ Führt den Zweig aus, wenn stage==4&&key is "berry" or "tomato"
+                    var rel=arrays[(int)Mesh.ArrayType.TexUV].AsVector2Array();  // ↳ Initialisiert rel mit arrays[(int)Mesh.ArrayType.TexUV]…
+                    var sockets=new HashSet<Vector3>();  // ↳ Initialisiert sockets mit ein neues Objekt vom Typ HashSet<Vector3>
+                    int skin=0,sepals=0;  // ↳ Legt skin, sepals vom Typ int an
+                    for(int j=0;j<positions.Length;j++){  // ↳ Wiederholt den Schritt, solange j<positions.Length
+                        float part=MathF.Round(details[j].X);  // ↳ Initialisiert part mit den gerundeten Wert aus (details[j].X)
+                        if(part is not (2 or 5)||Math.Abs(details[j].X-part)<.0001f)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls part is not (2 or 5)||Math.Abs(details[j…
+                        var anchor=positions[j]-new Vector3(rel[j].X,details[j].X-part,rel[j].Y);  // ↳ Initialisiert anchor mit positions[j]-new Vector3(rel[j].X,details…
+                        if(part==5)sepals++;else skin++;  // ↳ Erhöht sepals um eins, falls part==5
+                        sockets.Add(anchor.Snapped(Vector3.One*.002f));  // ↳ Ergänzt anchor.Snapped(Vector3.One*.002f… in sockets
+                    }  // ↳ Ende von Zählschleife
+                    Must(sepals>32&&skin>96&&sockets.Count>=4&&sockets.Count<=128,"Kelch und Fruchtanschluss "+key+" "+sockets.Count);  // ↳ Prüft sepals>32&&skin>96&&sockets…
+                }  // ↳ Ende von Bedingung stage==4&&key is "berry" or…
+                if(stage==4)forms.Add((positions.Length,mesh.GetAabb().Size.Y));  // ↳ Ergänzt (positions.Length,mesh.GetAabb()… in forms, falls stage==4
+                var copy=Crops.Model(key,stage,false,false,0,0);  // ↳ Initialisiert copy mit Crops.Model(key,stage,false,false,0,0)
+                Must(copy.GetNode<MeshInstance3D>("Kultur").Mesh==mesh,"Geteiltes Kulturmodell");  // ↳ Prüft „Geteiltes Kulturmodell“
+                copy.Free();bed.Free();stages++;  // ↳ Ruft copy.Free auf
+            }  // ↳ Ende von Zählschleife
+        }  // ↳ Ende von Schleife über CropsList
+        Must(forms.Count==CropsList.Length,"Kulturen identisch");  // ↳ Prüft „Kulturen identisch“
+        var valley=Example();  // ↳ Initialisiert valley mit Example()
+        var t=valley.F.Tiles.First();  // ↳ Initialisiert t mit valley.F.Tiles.First()
+        t.Crop="bean";t.Age=1;t.Exposure=t.Ripening=0;  // ↳ Setzt t.Crop auf "bean"
+        t.Water=t.Soil.Deficit=false;t.Soil.Moisture=0;  // ↳ Setzt t.Water auf t.Soil.Deficit=false
+        var a=Crops.Condition(valley,t,false);  // ↳ Initialisiert a mit Crops.Condition(valley,t,false)
+        Must((a&LeafState.Dry)!=0,"Trockenstress");  // ↳ Prüft „Trockenstress“
+        var site=valley.By(t.Id)!;  // ↳ Initialisiert site mit valley.By(t.Id)!
+        var field=new PlantSignals();  // ↳ Initialisiert field mit ein neues Objekt vom Typ PlantSignals
+        field.Start();field.Sample(valley,t,site);field.Finish();field.Animate(0);  // ↳ Ruft field.Start auf
+        Must(field.Wilt(site)==255,"Keine sichtbare Welke");  // ↳ Prüft „Keine sichtbare Welke“
+        t.Water=true;  // ↳ Setzt t.Water auf true
+        field.Start();field.Sample(valley,t,site);field.Finish();field.Animate(.35f);  // ↳ Ruft field.Start auf
+        Must(field.Wilt(site) is >0 and <255,"Blätter springen nach dem Gießen");  // ↳ Prüft „Blätter springen nach dem Gießen“
+        for(int i=1;i<36;i++)field.Animate(.35f+i*.1f);  // ↳ Wiederholt den Schritt, solange i<36
+        Must(field.Wilt(site)==0,"Haltung bleibt trotz Wasser unverändert");  // ↳ Prüft „Haltung bleibt trotz Wasser unverändert“
+        var summer=OrchardTree.Model(2,3,0,1,false,null,10);  // ↳ Initialisiert summer mit OrchardTree.Model(2,3,0,1,false,null,10)
+        var winter=OrchardTree.Model(2,3,0,3,false,null,10);  // ↳ Initialisiert winter mit OrchardTree.Model(2,3,0,3,false,null,10)
+        var cut=OrchardTree.Model(2,3,0,1,false,null,10,0);  // ↳ Initialisiert cut mit OrchardTree.Model(2,3,0,1,false,null,10,0)
+        var spring=OrchardTree.Model(2,2,0,0,false,null);  // ↳ Initialisiert spring mit OrchardTree.Model(2,2,0,0,false,null)
+        var autumn=OrchardTree.Model(2,3,4,2,false,null,10);  // ↳ Initialisiert autumn mit OrchardTree.Model(2,3,4,2,false,null,10)
+        MeshInstance3D Wood(Node3D tree)=>tree.GetNode<MeshInstance3D>("Äste");  // ↳ Definiert die lokale Funktion Wood
+        Must(!winter.HasNode("Laub")&&summer.HasNode("Laub")&&spring.HasNode("Blüte"),"Jahreszeit am Baum");  // ↳ Prüft „Jahreszeit am Baum“
+        Must(cut.HasNode("Schnittstellen")&&Wood(cut).Scale.Y<Wood(summer).Scale.Y,"Schnittkrone");  // ↳ Prüft „Schnittkrone“
+        using var foliage=summer.GetNode<MeshInstance3D>("Laub").Mesh.SurfaceGetArrays(0);  // ↳ Initialisiert foliage mit summer.GetNode<MeshInstance3D>("Laub")…
+        var blade=foliage[(int)Mesh.ArrayType.Color].AsColorArray();  // ↳ Initialisiert blade mit foliage[(int)Mesh.ArrayType.Color]…
+        var normals=foliage[(int)Mesh.ArrayType.Normal].AsVector3Array();  // ↳ Initialisiert normals mit foliage[(int)Mesh.ArrayType.Normal]…
+        int anchors=blade.Count(c=>c.A<.001f);  // ↳ Initialisiert anchors mit blade.Count(c=>c.A<.001f)
+        Must(anchors>1500&&anchors==blade.Count(c=>c.A>.999f)&&  // ↳ Prüft „Apfelblätter mit verankertem Ansatz“
+            normals.All(n=>n.IsFinite()&&n.LengthSquared()>.95f),"Apfelblätter mit verankertem Ansatz");  // ↳ Ruft normals.All auf
+        GD.Print($"OK LAUBKRONE · {anchors} Blattansätze mit biegsamen Spitzen, Frühjahr bis Winter");  // ↳ Gibt $"OK LAUBKRONE · {anchors}… aus
+        var apples=autumn.GetNode<MultiMeshInstance3D>("Äpfel").Multimesh;  // ↳ Initialisiert apples mit autumn.GetNode<MultiMeshInstance3D>…
+        Must(apples.InstanceCount==4&&apples.UseCustomData,"Fruchtbehang");  // ↳ Prüft „Fruchtbehang“
+        using var limbs=Wood(autumn).Mesh.SurfaceGetArrays(0);  // ↳ Initialisiert limbs mit Wood(autumn).Mesh.SurfaceGetArrays(0)
+        var wood=limbs[(int)Mesh.ArrayType.Vertex].AsVector3Array();  // ↳ Initialisiert wood mit limbs[(int)Mesh.ArrayType.Vertex]…
+        for(int i=0;i<apples.InstanceCount;i++){  // ↳ Wiederholt den Schritt, solange i<apples.InstanceCount
+            var scale=Wood(autumn).Scale;  // ↳ Initialisiert scale mit Wood(autumn).Scale
+            var anchor=OrchardTree.Socket(2,i,scale);  // ↳ Initialisiert anchor mit OrchardTree.Socket(2,i,scale)
+            float distance=wood.Min(v=>(v*scale).DistanceTo(anchor.Origin));  // ↳ Initialisiert distance mit wood.Min(v=>(v*scale).DistanceTo(anchor…
+            Must(distance<.026f,$"Apfel {i} hat {distance:F4} m Abstand zum Zweig");  // ↳ Prüft distance<.026f
+            if(DisplayServer.GetName()!="headless")  // ↳ Prüft „Fruchtinstanz versetzt“, falls DisplayServer.GetName()!="headless"
+                Must(apples.GetInstanceTransform(i).IsEqualApprox(anchor),"Fruchtinstanz versetzt");  // ↳ Prüft „Fruchtinstanz versetzt“
+        }  // ↳ Ende von Zählschleife
+        GD.Print("OK FRUCHTANSÄTZE · Erdbeere, Tomate, vier Apfelstiele an den Astspitzen");  // ↳ Gibt "OK FRUCHTANSÄTZE · Erdbeere,… aus
+        Must(Wood(spring).Mesh==Wood(summer).Mesh&&Wood(spring).MaterialOverride!=Wood(summer).MaterialOverride,"Dickenwachstum");  // ↳ Prüft „Dickenwachstum“
+        foreach(var tree in new[]{summer,winter,cut,spring,autumn})tree.Free();  // ↳ Verarbeitet jedes tree aus new[]{summer,winter,cut,spring,autumn}
+        GD.Print("OK AUSTRIEB · Wassergabe, graduelle Aufrichtung, Rückschnitt, Dickenzuwachs, Laubfall, Blüte und Fruchtzahl");  // ↳ Gibt "OK AUSTRIEB · Wassergabe,… aus
+        t.Soil.Deficit=true;valley.F.Options.Nutrients=true;  // ↳ Setzt t.Soil.Deficit auf true
+        var ledger=valley.S.Water.Quality??=new WaterLedger();  // ↳ Initialisiert ledger mit valley.S.Water.Quality??=new WaterLedger()
+        ledger.Root[t.Id]=WaterValues.CropLimit(t.Crop)!.Value*6.4m;  // ↳ Setzt ledger.Root[t.Id] auf WaterValues.CropLimit(t.Crop)!.Value*6.4m
+        Must(Crops.Condition(valley,t,false)==LeafState.Hungry,"Grenzwert inklusive");  // ↳ Prüft „Grenzwert inklusive“
+        ledger.Root[t.Id]+=.0001m;  // ↳ Ergänzt ledger.Root[t.Id] um .0001m
+        Must(Crops.Condition(valley,t,false)==(LeafState.Hungry|LeafState.Saline),"Salzrand oberhalb Grenzwert");  // ↳ Prüft „Salzrand oberhalb Grenzwert“
+        t.Age=Tal.Valley.Content.Goods[t.Crop].Days;t.Ripening=2;  // ↳ Setzt t.Age auf Tal.Valley.Content.Goods[t.Crop].Days
+        Must(Crops.Condition(valley,t,true)==(LeafState.Seed|LeafState.Glass|LeafState.Hungry),"Reife unter Glas");  // ↳ Prüft „Reife unter Glas“
+        Must(ValleyStore.Encode(V).SequenceEqual(before),"Darstellung änderte den Hof");  // ↳ Prüft „Darstellung änderte den Hof“
+        GD.Print($"OK BLATTPROBE · {forms.Count} Kulturen · {stages} Wuchsformen · Modellteilung, Saat, Trockenheit, Nährstoffe, Glas und EC-Grenze");  // ↳ Gibt $"OK BLATTPROBE · {forms.Count}… aus
+    }  // ↳ Ende von SpecimenChecks
+}  // ↳ Ende von Main
 
-public static partial class Crops
-{
-    internal static void CheckOrgans()
-    {
-        var forms=Botany.Library;
-        for(int i=0;i<forms.Length;i++){
-            var form=forms[i];
-            var socket=i<4?Vector3.Zero:i<8?Vector3.Down:form.Points[form.Columns/2].Position;
-            if(form.Far.Length>=form.Near.Length||!form.Near.Any(v=>form.Points[v].Position.DistanceTo(socket)<.00001f)
-                ||!form.Far.Any(v=>form.Points[v].Position.DistanceTo(socket)<.00001f))
-                throw new InvalidOperationException("Blender-Anschluss "+i);
-            if(i>=8&&form.Points.Any(v=>MathF.Abs(v.U)>1||v.T<0||v.T>1))
-                throw new InvalidOperationException("Blattkoordinaten "+i);
-        }
-        GD.Print($"OK BOTANIK · {forms.Length} Blender-Formen · zwei Indexstufen mit Fruchtansatz, Auflage und Mittelrippe");
-    }
-    internal static int CheckSockets(string crop,int variant,int stage,bool trained=false)=>
-        new Geometry(variant).CheckSockets(crop,stage,trained);
+public static partial class Crops  // ↳ Definiert die Klasse Crops
+{  // ↳ Beginn von Crops
+    internal static void CoverageChecks()  // ↳ Definiert die Aktion CoverageChecks
+    {  // ↳ Beginn von CoverageChecks
+        foreach(string key in Main.CropsList){  // ↳ Verarbeitet jedes key aus Main.CropsList
+            int near=0,far=0,plants=0;  // ↳ Legt near, far, plants vom Typ int an
+            var spacing=Bloom.Planting.For(Valley.Content.Goods[key]);  // ↳ Initialisiert spacing mit Bloom.Planting.For(Valley.Content.Goods…
+            for(int v=0;v<4;v++){  // ↳ Wiederholt den Schritt, solange v<4
+                var shape=new Geometry(v);  // ↳ Initialisiert shape mit ein neues Objekt vom Typ Geometry
+                using var mesh=shape.Grow(key,4,spacing.Across,spacing.Rows);  // ↳ Initialisiert mesh mit shape.Grow(key,4,spacing.Across,spacing…
+                var sample=shape.Coverage();  // ↳ Initialisiert sample mit shape.Coverage()
+                plants+=sample.plants;  // ↳ Ergänzt plants um sample.plants
+                near+=sample.close;far+=sample.far;  // ↳ Ergänzt near um sample.close
+            }  // ↳ Ende von Zählschleife
+            // Minimum coverage over four mature beds. The previous meshes
+            // reached 35446/35204, 21999/20532 and 22080/20661 samples.
+            var (minNear,minFar)=key switch{  // ↳ Setzt var (minNear,minFar) auf den passenden Fall für key
+                "lettuce"=>(37500,37000),"tomato"=>(22600,21200),"pumpkin"=>(24600,23200),_=>(1,1)  // ↳ Für "lettuce" gilt (37500,37000)
+            };  // ↳ Ende von Schleife über Main.CropsList
+            if(plants!=4*spacing.Plants||near<minNear||far<minFar||far<near*.5)  // ↳ Bricht mit new InvalidOperationException… ab, falls plants!=4*spacing.Plants||near<minNear||…
+                throw new InvalidOperationException($"Beetdeckung {key} {plants}/{near}/{far}");  // ↳ Bricht mit new InvalidOperationException… ab
+            GD.Print($"OK BEETDECKUNG · {key} · {plants} Wurzeln · nah {near}/40000 · fern {far}/40000");  // ↳ Gibt $"OK BEETDECKUNG · {key} ·… aus
+        }  // ↳ Ende von Schleife über Main.CropsList
+    }  // ↳ Ende von CoverageChecks
 
-    sealed partial class Geometry
-    {
-        public int CheckSockets(string crop,int stage,bool trained){
-            using var mesh=Grow(crop,stage,2,2,trained);
+    internal static void CheckOrgans()  // ↳ Definiert die Aktion CheckOrgans
+    {  // ↳ Beginn von CheckOrgans
+        var forms=Botany.Library;  // ↳ Initialisiert forms mit Botany.Library
+        for(int i=0;i<forms.Length;i++){  // ↳ Wiederholt den Schritt, solange i<forms.Length
+            var form=forms[i];  // ↳ Initialisiert form mit forms[i]
+            var socket=i<4?Vector3.Zero:i<8?Vector3.Down:form.Points[form.Columns/2].Position;  // ↳ Initialisiert socket mit je nach i<4 entweder Vector3.Zero oder i<8?Vector3…
+            if(form.Far.Length>=form.Near.Length||!form.Near.Any(v=>form.Points[v].Position.DistanceTo(socket)<.00001f)  // ↳ Bricht mit new InvalidOperationException… ab, falls form.Far.Length>=form.Near.Length||!form…
+                ||!form.Far.Any(v=>form.Points[v].Position.DistanceTo(socket)<.00001f))  // ↳ Ergänzt die Bedingung form.Far.Length>=form.Near.Length||!form…
+                throw new InvalidOperationException("Blender-Anschluss "+i);  // ↳ Bricht mit new InvalidOperationException… ab
+            if(i>=8&&form.Points.Any(v=>MathF.Abs(v.U)>1||v.T<0||v.T>1))  // ↳ Bricht mit new InvalidOperationException… ab, falls i>=8&&form.Points.Any(v=>MathF.Abs(v.U…
+                throw new InvalidOperationException("Blattkoordinaten "+i);  // ↳ Bricht mit new InvalidOperationException… ab
+        }  // ↳ Ende von Zählschleife
+        GD.Print($"OK BOTANIK · {forms.Length} Blender-Formen · zwei Indexstufen mit Fruchtansatz, Auflage und Mittelrippe");  // ↳ Gibt $"OK BOTANIK · {forms.Length}… aus
+    }  // ↳ Ende von CheckOrgans
+    internal static int CheckSockets(string crop,int variant,int stage,bool trained=false)=>  // ↳ CheckSockets liefert new Geometry(variant).CheckSockets(crop…
+        new Geometry(variant).CheckSockets(crop,stage,trained);  // ↳ Ruft CheckSockets auf
+
+    sealed partial class Geometry  // ↳ Definiert die Klasse Geometry
+    {  // ↳ Beginn von Geometry
+        // Orthogonal leaf silhouette in four 2 × 2 m plots. Overlapping
+        // leaves cover a two-centimetre sample just once in either LOD.
+        public (int plants,int close,int far) Coverage(){  // ↳ Definiert Coverage mit Rückgabetyp (int plants,int close,int far)
+            // Chive tubes and lavender blades share the stem channel.
+            int tissue=habit switch{"carrot"=>7,"onion" or "garlic" or "chive" or "lavender"=>0,_=>1};  // ↳ Initialisiert tissue mit den passenden Fall für habit
+            int Covered(List<int> indices){  // ↳ Definiert die lokale Funktion Covered
+                var mask=new bool[10000];  // ↳ Initialisiert mask mit new bool[10000]
+                Vector2 Point(int index)=>new(positions[index].X*50+49.5f,positions[index].Z*50+49.5f);  // ↳ Definiert die lokale Funktion Point
+                for(int i=0;i<indices.Count;i+=3){  // ↳ Wiederholt den Schritt, solange i<indices.Count
+                    if(surfaceType[indices[i]].X!=tissue)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls surfaceType[indices[i]].X!=tissue
+                    var a=Point(indices[i]);var b=Point(indices[i+1]);var c=Point(indices[i+2]);  // ↳ Initialisiert a mit Point(indices[i])
+                    var low=a.Min(b).Min(c).Ceil().Max(Vector2.Zero);  // ↳ Initialisiert low mit a.Min(b).Min(c).Ceil().Max(Vector2.Zero)
+                    var high=a.Max(b).Max(c).Floor().Min(Vector2.One*99);  // ↳ Initialisiert high mit a.Max(b).Max(c).Floor().Min(Vector2.One*99…
+                    for(int z=(int)low.Y;z<=high.Y;z++)for(int x=(int)low.X;x<=high.X;x++){  // ↳ Wiederholt den Schritt, solange z<=high.Y
+                        if(!mask[z*100+x]&&Geometry2D.PointIsInsideTriangle(new(x,z),a,b,c))mask[z*100+x]=true;  // ↳ Setzt mask[z*100+x] auf true, falls !mask[z*100+x]&&Geometry2D…
+                    }  // ↳ Ende von Zählschleife
+                }  // ↳ Ende von Zählschleife
+                return mask.Count(on=>on);  // ↳ Liefert mask.Count(on=>on)
+            }  // ↳ Ende von Covered
+            return(roots.Count,Covered(near),Covered(distant));  // ↳ Liefert (roots.Count,Covered(near),Covered(distant…
+        }  // ↳ Ende von Coverage
+
+        public int CheckSockets(string crop,int stage,bool trained){  // ↳ Definiert CheckSockets mit Rückgabetyp int
+            using var mesh=Grow(crop,stage,2,2,trained);  // ↳ Initialisiert mesh mit Grow(crop,stage,2,2,trained)
             // Recover each attachment independently from the uploaded offsets.
             // Skin and sepals must both reach a retained stalk end in either LOD.
-            HashSet<Vector3> Count(List<int> indices){
-                var stems=new HashSet<Vector3>();
-                var skins=new HashSet<Vector3>();
-                var caps=new HashSet<Vector3>();
-                foreach(int i in indices){
-                    float kind=MathF.Round(surfaceType[i].X);
-                    if(kind==0){stems.Add(positions[i]);continue;}
-                    if(kind is not (2 or 5))continue;
-                    var uv=bladeCoordinates[i];
-                    var d=new Vector3(uv.X,surfaceType[i].X-kind,uv.Y);
-                    var centre=(positions[i]-d).Snapped(Vector3.One*.001f);
-                    if(d.LengthSquared()<.012f*.012f)(kind==2?skins:caps).Add(centre);
-                }
-                foreach(var centre in skins){
-                    if(!caps.Any(p=>p.DistanceSquaredTo(centre)<.003f*.003f)||
-                        !stems.Any(p=>p.DistanceSquaredTo(centre)<.007f*.007f))
-                        throw new InvalidOperationException($"Fruchtstiel {crop}/{variant}/{stage} {centre}");
-                }
-                return skins;
-            }
-            var close=Count(near);
-            var far=Count(distant);
-            if(close.Count<4||close.Any(c=>!far.Any(p=>p.DistanceSquaredTo(c)<.003f*.003f)))
-                throw new InvalidOperationException($"Fruchtwechsel {crop}/{variant}/{stage} {close.Count}/{far.Count}");
-            return far.Count;
-        }
-    }
-}
+            HashSet<Vector3> Count(List<int> indices){  // ↳ Definiert die lokale Funktion Count
+                var stems=new HashSet<Vector3>();  // ↳ Initialisiert stems mit ein neues Objekt vom Typ HashSet<Vector3>
+                var skins=new HashSet<Vector3>();  // ↳ Initialisiert skins mit ein neues Objekt vom Typ HashSet<Vector3>
+                var caps=new HashSet<Vector3>();  // ↳ Initialisiert caps mit ein neues Objekt vom Typ HashSet<Vector3>
+                foreach(int i in indices){  // ↳ Verarbeitet jedes i aus indices
+                    float kind=MathF.Round(surfaceType[i].X);  // ↳ Initialisiert kind mit den gerundeten Wert aus (surfaceType[i].X)
+                    if(kind==0){stems.Add(positions[i]);continue;}  // ↳ Führt den Zweig aus, wenn kind==0
+                    if(kind is not (2 or 5))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls kind is not (2 or 5)
+                    var uv=bladeCoordinates[i];  // ↳ Initialisiert uv mit bladeCoordinates[i]
+                    var d=new Vector3(uv.X,surfaceType[i].X-kind,uv.Y);  // ↳ Initialisiert d mit ein neues Objekt vom Typ Vector3
+                    var centre=(positions[i]-d).Snapped(Vector3.One*.001f);  // ↳ Initialisiert centre mit (positions[i]-d).Snapped(Vector3.One*.001f…
+                    if(d.LengthSquared()<.012f*.012f)(kind==2?skins:caps).Add(centre);  // ↳ Ergänzt centre in (kind==2?skins:caps), falls d.LengthSquared()<.012f*.012f
+                }  // ↳ Ende von Schleife über indices
+                foreach(var centre in skins){  // ↳ Verarbeitet jedes centre aus skins
+                    if(!caps.Any(p=>p.DistanceSquaredTo(centre)<.003f*.003f)||  // ↳ Bricht mit new InvalidOperationException… ab, falls !caps.Any(p=>p.DistanceSquaredTo(centre…
+                        !stems.Any(p=>p.DistanceSquaredTo(centre)<.007f*.007f))  // ↳ Ergänzt die Bedingung !caps.Any(p=>p.DistanceSquaredTo(centre)<…
+                        throw new InvalidOperationException($"Fruchtstiel {crop}/{variant}/{stage} {centre}");  // ↳ Bricht mit new InvalidOperationException… ab
+                }  // ↳ Ende von Schleife über skins
+                return skins;  // ↳ Liefert skins
+            }  // ↳ Ende von Count
+            var close=Count(near);  // ↳ Initialisiert close mit Count(near)
+            var far=Count(distant);  // ↳ Initialisiert far mit Count(distant)
+            if(close.Count<4||close.Any(c=>!far.Any(p=>p.DistanceSquaredTo(c)<.003f*.003f)))  // ↳ Bricht mit new InvalidOperationException… ab, falls close.Count<4||close.Any(c=>!far.Any(p…
+                throw new InvalidOperationException($"Fruchtwechsel {crop}/{variant}/{stage} {close.Count}/{far.Count}");  // ↳ Bricht mit new InvalidOperationException… ab
+            return far.Count;  // ↳ Liefert far.Count
+        }  // ↳ Ende von CheckSockets
+    }  // ↳ Ende von Geometry
+}  // ↳ Ende von Crops

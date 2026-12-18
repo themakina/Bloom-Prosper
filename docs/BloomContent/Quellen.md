@@ -1,6 +1,6 @@
 # Quellen und Nutzung
 
-[Kataloge](README.md) · [Daten- und Rechteregel](../../CONTENT_LIBRARY.md)
+[Kataloge](README.md) · [Status und Herkunft](../Entwicklung/Kataloge.md#status-und-herkunft)
 
 Externe Seiten belegen ausgewählte Merkmale oder liefern eine fachliche Orientierung. Geld, Wachstumstage und Kapazitäten sind abgestimmte Modellgrößen, keine Hersteller- oder Anbauempfehlungen. Verlinkung begründet keine Rechte an fremden Assets.
 

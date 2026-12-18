@@ -1,79 +1,79 @@
 ﻿# Isolated, uncapped real-time scene measurement. No personal save directory is used.
-[CmdletBinding()]
-param(
-    [ValidateSet('Niedrig','Mittel','Hoch','Ultra','Sehr hoch','Ultra+')][string[]]$Profile=@('Mittel','Hoch'),
-    [ValidateSet('gl_compatibility','forward_plus','mobile')][string]$Renderer='gl_compatibility',
-    [ValidateRange(30,3600)][int]$TimeoutSeconds=600
-)
-Set-StrictMode -Version 2.0
-$ErrorActionPreference='Stop'
-$exe=Join-Path $PSScriptRoot 'BloomAndProsper.exe'
-if (-not [IO.File]::Exists($exe)) {throw 'Bildvergleich.ps1 neben BloomAndProsper.exe ausführen.'}
-$root=Join-Path ([Environment]::GetFolderPath('MyDocuments')) ('Bloom-Messung-'+[guid]::NewGuid().ToString('N'))
-Write-Output "Lokale Messwerte  $root"
-$names=@('Niedrig','Mittel','Hoch','Ultra','Sehr hoch','Ultra+')
-$poses=@('Start','Garten','Ufer','Abend','Dorf','Region')
+[CmdletBinding()]  # ↳ Ergänzt den aktuellen Ausdruck um [CmdletBinding()]
+param(  # ↳ Legt Eingabeparameter für den Aufruf fest.
+    [ValidateSet('Niedrig','Mittel','Hoch','Ultra','Sehr hoch','Ultra+')][string[]]$Profile=@('Mittel','Hoch'),  # ↳ Beschreibt den Parameter Profile=@('Mittel','Hoch')
+    [ValidateSet('gl_compatibility','forward_plus','mobile')][string]$Renderer='gl_compatibility',  # ↳ Beschreibt den Parameter Renderer='gl_compatibility'
+    [ValidateRange(30,3600)][int]$TimeoutSeconds=600  # ↳ Beschreibt den Parameter TimeoutSeconds=600
+)  # ↳ Ende von Block oder Ausdruck
+Set-StrictMode -Version 2.0  # ↳ Ergänzt den aktuellen Ausdruck um Set-StrictMode -Version 2.0
+$ErrorActionPreference='Stop'  # ↳ Setzt $ErrorActionPreference auf 'Stop'
+$exe=Join-Path $PSScriptRoot 'BloomAndProsper.exe'  # ↳ Setzt $exe auf Join-Path $PSScriptRoot…
+if (-not [IO.File]::Exists($exe)) {throw 'Bildvergleich.ps1 neben BloomAndProsper.exe ausführen.'}  # ↳ Prüft die Bedingung (-not [IO.File]::Exists($exe)) {throw…
+$root=Join-Path ([Environment]::GetFolderPath('MyDocuments')) ('Bloom-Messung-'+[guid]::NewGuid().ToString('N'))  # ↳ Setzt $root auf Join-Path…
+Write-Output "Lokale Messwerte  $root"  # ↳ Ergänzt den aktuellen Ausdruck um Write-Output "Lokale Messwerte…
+$names=@('Niedrig','Mittel','Hoch','Ultra','Sehr hoch','Ultra+')  # ↳ Setzt $names auf @('Niedrig','Mittel','Hoch','Ultra…
+$poses=@('Start','Garten','Ufer','Abend','Dorf','Region')  # ↳ Setzt $poses auf @('Start','Garten','Ufer','Abend'…
 # Separate the timing proof from visual acceptance. No image readback.
-function Test-BloomMeasurement($Row) {
-    if ($Row.frames -ne 100 -or $Row.durations.Count -ne 100 -or $Row.round -ne 1 -or
-        $Row.end -cnotmatch '^[A-F0-9]{64}$' -or $Row.pos.Count -ne 6 -or
-        $Row.draws -le 0 -or $Row.objects -le 0 -or $Row.primitives -le 0 -or
-        $Row.rss -le 0 -or $Row.nodes -le 0 -or $Row.orphans -ne 0) {return $false}
-    $total=0.0
-    $worst=0.0
-    foreach ($t in $Row.durations) {
-        if ($t -le 0 -or [double]::IsInfinity($t) -or [double]::IsNaN($t)) {return $false}
-        $total+=[double]$t
-        $worst=[math]::Max($worst,[double]$t)
-    }
+function Test-BloomMeasurement($Row) {  # ↳ Definiert die Funktion Test-BloomMeasurement
+    if ($Row.frames -ne 100 -or $Row.durations.Count -ne 100 -or $Row.round -ne 1 -or  # ↳ Prüft die Bedingung ($Row.frames -ne 100 -or $Row.durations.Count…
+        $Row.end -cnotmatch '^[A-F0-9]{64}$' -or $Row.pos.Count -ne 6 -or  # ↳ Ergänzt Test-BloomMeasurement um $Row.end -cnotmatch…
+        $Row.draws -le 0 -or $Row.objects -le 0 -or $Row.primitives -le 0 -or  # ↳ Ergänzt Test-BloomMeasurement um $Row.draws -le 0 -or $Row.objects…
+        $Row.rss -le 0 -or $Row.nodes -le 0 -or $Row.orphans -ne 0) {return $false}  # ↳ Ergänzt Test-BloomMeasurement um $Row.rss -le 0 -or $Row.nodes -le 0…
+    $total=0.0  # ↳ Setzt $total auf 0.0
+    $worst=0.0  # ↳ Setzt $worst auf 0.0
+    foreach ($t in $Row.durations) {  # ↳ Steuert die Schleife mit $t in $Row.durations)
+        if ($t -le 0 -or [double]::IsInfinity($t) -or [double]::IsNaN($t)) {return $false}  # ↳ Prüft die Bedingung ($t -le 0 -or [double]::IsInfinity($t) -or…
+        $total+=[double]$t  # ↳ Aktualisiert $total über += mit [double]$t
+        $worst=[math]::Max($worst,[double]$t)  # ↳ Setzt $worst auf [math]::Max($worst,[double]$t)
+    }  # ↳ Ende von Test-BloomMeasurement
     # Exactly 100 samples here, so one percent is the single slowest frame.
-    return ([math]::Abs($Row.frameMs - $total/100) -lt 0.00001 -and
-            [math]::Abs($Row.fps - 100000/$total) -lt 0.00001 -and
-            [math]::Abs($Row.low - 1000/$worst) -lt 0.00001)
-}
-$reference=@{}
-$rows=@()
-foreach ($name in ($Profile | Select-Object -Unique)) {
-    $level=[array]::IndexOf($names,$name)
-    if ($level -lt 0) {throw 'Profil mit angegebener Schreibweise verwenden.'}
-    $dest=Join-Path $root $name
-    [void][IO.Directory]::CreateDirectory($dest)
-    $game=[Diagnostics.Process]::new()
-    $started=$false
-    try {
-        $info=$game.StartInfo
-        $info.FileName=$exe
-        $info.WorkingDirectory=$PSScriptRoot
-        $info.UseShellExecute=$false
-        $info.EnvironmentVariables['BLOOM_TAL_QA']=$dest
-        $log=Join-Path $dest 'Godot.log'
-        $info.Arguments='--log-file "'+$log+'" --windowed --resolution 1920x1080 --disable-vsync --rendering-method '+$Renderer+' -- --tal-bench --tal-licht --tal-1080p --darstellung='+$level
-        $started=$game.Start()
-        if (!$started -or !$game.WaitForExit(1000*$TimeoutSeconds)) {throw "Zeitlimit oder Startfehler. $dest"}
-        if ($game.ExitCode -ne 0) {throw "Spiel abgebrochen. $log"}
-    } finally {
-        try {
-            if ($started -and !$game.HasExited) {
-                if ($game.GetType().GetMethod('Kill',[type[]]@([bool]))) {$game.Kill($true)} else {$game.Kill()}
-                if (!$game.WaitForExit(5000)) {throw 'Spielprozess konnte nicht beendet werden.'}
-            }
-        } finally {$game.Dispose()}
-    }
-    if (Get-ChildItem -LiteralPath $dest -Recurse -File | Where-Object { $_.Extension -in @('.png','.jpg','.jpeg','.webp','.mp4','.webm','.mov','.avi','.gif') }) {
-        throw "Unerwartete Medien im technischen Messlauf. $dest"
-    }
-    foreach ($scene in $poses) {
-        $r=Get-Content -LiteralPath (Join-Path $dest ($scene+'.json')) -Raw -Encoding UTF8 | ConvertFrom-Json
-        $file=Join-Path $dest ($scene+'.bloomtal')
-        $sha=(Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
-        if ($r.method -ne $Renderer -or [string]::IsNullOrWhiteSpace($r.renderer) -or $r.name -ne $scene -or
-            $r.start -ne $sha -or $r.width -ne 1920 -or $r.height -ne 1080 -or $r.profile -ne $name -or
-            !(Test-BloomMeasurement $r)) { throw "Kein gültiger Vergleich. $dest / $scene / $($r.method)" }
-        $key=@($r.start,$r.end,$r.weather,$r.time,$r.distance,$r.pitch,$r.yaw,($r.pos -join ','),$r.renderer) -join '|'
-        if($reference.ContainsKey($scene) -and $reference[$scene] -ne $key) {throw "Ungleicher Spielstand, Gerät oder Perspektive. $scene"}
-        $reference[$scene]=$key
-        $rows += [pscustomobject]@{Szene=$scene;Profil=$name;FPS=$r.fps;Tiefwert=$r.low;Bildzeit_ms=$r.frameMs;Aufrufe=$r.draws;RAM_Bytes=$r.rss;Ladezeit_ms=$r.buildMs;Knoten=$r.nodes;Ressourcen=$r.resources;Renderer=$r.method;Gerät=$r.renderer}
-    }
-}
-$rows | Export-Csv -LiteralPath (Join-Path $root 'Vergleich.csv') -UseCulture -NoTypeInformation -Encoding UTF8
-$rows | Format-Table Szene,Profil,FPS,Tiefwert,Bildzeit_ms,Aufrufe
+    return ([math]::Abs($Row.frameMs - $total/100) -lt 0.00001 -and  # ↳ Liefert ([math]::Abs($Row.frameMs - $total/100) -lt…
+            [math]::Abs($Row.fps - 100000/$total) -lt 0.00001 -and  # ↳ Beschreibt den Parameter total) -lt 0.00001 -and
+            [math]::Abs($Row.low - 1000/$worst) -lt 0.00001)  # ↳ Beschreibt den Parameter worst) -lt 0.00001)
+}  # ↳ Ende von Test-BloomMeasurement
+$reference=@{}  # ↳ Setzt $reference auf @{}
+$rows=@()  # ↳ Setzt $rows auf @()
+foreach ($name in ($Profile | Select-Object -Unique)) {  # ↳ Steuert die Schleife mit $name in ($Profile | Select-Object -Unique))
+    $level=[array]::IndexOf($names,$name)  # ↳ Setzt $level auf [array]::IndexOf($names,$name)
+    if ($level -lt 0) {throw 'Profil mit angegebener Schreibweise verwenden.'}  # ↳ Prüft die Bedingung ($level -lt 0) {throw 'Profil mit angegebener…
+    $dest=Join-Path $root $name  # ↳ Setzt $dest auf Join-Path $root $name
+    [void][IO.Directory]::CreateDirectory($dest)  # ↳ Beschreibt den Parameter dest)
+    $game=[Diagnostics.Process]::new()  # ↳ Setzt $game auf [Diagnostics.Process]::new()
+    $started=$false  # ↳ Setzt $started auf $false
+    try {  # ↳ Beginnt einen Abschnitt mit Fehlerbehandlung.
+        $info=$game.StartInfo  # ↳ Setzt $info auf $game.StartInfo
+        $info.FileName=$exe  # ↳ Setzt $info.FileName auf $exe
+        $info.WorkingDirectory=$PSScriptRoot  # ↳ Setzt $info.WorkingDirectory auf $PSScriptRoot
+        $info.UseShellExecute=$false  # ↳ Setzt $info.UseShellExecute auf $false
+        $info.EnvironmentVariables['BLOOM_TAL_QA']=$dest  # ↳ Setzt $info.EnvironmentVariables['BLOOM_TAL_QA'] auf $dest
+        $log=Join-Path $dest 'Godot.log'  # ↳ Setzt $log auf Join-Path $dest 'Godot.log'
+        $info.Arguments='--log-file "'+$log+'" --windowed --resolution 1920x1080 --disable-vsync --rendering-method '+$Renderer+' -- --tal-bench --tal-licht --tal-1080p --darstellung='+$level  # ↳ Setzt $info.Arguments auf '--log-file "'+$log+'" --windowed…
+        $started=$game.Start()  # ↳ Setzt $started auf $game.Start()
+        if (!$started -or !$game.WaitForExit(1000*$TimeoutSeconds)) {throw "Zeitlimit oder Startfehler. $dest"}  # ↳ Prüft die Bedingung (!$started -or…
+        if ($game.ExitCode -ne 0) {throw "Spiel abgebrochen. $log"}  # ↳ Prüft die Bedingung ($game.ExitCode -ne 0) {throw "Spiel…
+    } finally {  # ↳ Ergänzt Test-BloomMeasurement um } finally {
+        try {  # ↳ Beginnt einen Abschnitt mit Fehlerbehandlung.
+            if ($started -and !$game.HasExited) {  # ↳ Prüft die Bedingung ($started -and !$game.HasExited)
+                if ($game.GetType().GetMethod('Kill',[type[]]@([bool]))) {$game.Kill($true)} else {$game.Kill()}  # ↳ Prüft die Bedingung ($game.GetType().GetMethod('Kill',[type[]]@([boo…
+                if (!$game.WaitForExit(5000)) {throw 'Spielprozess konnte nicht beendet werden.'}  # ↳ Prüft die Bedingung (!$game.WaitForExit(5000)) {throw 'Spielprozess…
+            }  # ↳ Ende von Test-BloomMeasurement
+        } finally {$game.Dispose()}  # ↳ Ergänzt Test-BloomMeasurement um } finally {$game.Dispose()}
+    }  # ↳ Ende von Test-BloomMeasurement
+    if (Get-ChildItem -LiteralPath $dest -Recurse -File | Where-Object { $_.Extension -in @('.png','.jpg','.jpeg','.webp','.mp4','.webm','.mov','.avi','.gif') }) {  # ↳ Prüft die Bedingung (Get-ChildItem -LiteralPath $dest -Recurse…
+        throw "Unerwartete Medien im technischen Messlauf. $dest"  # ↳ Bricht mit "Unerwartete Medien im technischen Messlauf.… ab.
+    }  # ↳ Ende von Test-BloomMeasurement
+    foreach ($scene in $poses) {  # ↳ Steuert die Schleife mit $scene in $poses)
+        $r=Get-Content -LiteralPath (Join-Path $dest ($scene+'.json')) -Raw -Encoding UTF8 | ConvertFrom-Json  # ↳ Setzt $r auf Get-Content -LiteralPath…
+        $file=Join-Path $dest ($scene+'.bloomtal')  # ↳ Setzt $file auf Join-Path $dest…
+        $sha=(Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash  # ↳ Setzt $sha auf (Get-FileHash -LiteralPath $file…
+        if ($r.method -ne $Renderer -or [string]::IsNullOrWhiteSpace($r.renderer) -or $r.name -ne $scene -or  # ↳ Prüft die Bedingung ($r.method -ne $Renderer -or…
+            $r.start -ne $sha -or $r.width -ne 1920 -or $r.height -ne 1080 -or $r.profile -ne $name -or  # ↳ Ergänzt Test-BloomMeasurement um $r.start -ne $sha -or $r.width -ne…
+            !(Test-BloomMeasurement $r)) { throw "Kein gültiger Vergleich. $dest / $scene / $($r.method)" }  # ↳ Ergänzt Test-BloomMeasurement um !(Test-BloomMeasurement $r)) {…
+        $key=@($r.start,$r.end,$r.weather,$r.time,$r.distance,$r.pitch,$r.yaw,($r.pos -join ','),$r.renderer) -join '|'  # ↳ Setzt $key auf @($r.start,$r.end,$r.weather,$r.ti…
+        if($reference.ContainsKey($scene) -and $reference[$scene] -ne $key) {throw "Ungleicher Spielstand, Gerät oder Perspektive. $scene"}  # ↳ Prüft die Bedingung ($reference.ContainsKey($scene) -and…
+        $reference[$scene]=$key  # ↳ Setzt $reference[$scene] auf $key
+        $rows += [pscustomobject]@{Szene=$scene;Profil=$name;FPS=$r.fps;Tiefwert=$r.low;Bildzeit_ms=$r.frameMs;Aufrufe=$r.draws;RAM_Bytes=$r.rss;Ladezeit_ms=$r.buildMs;Knoten=$r.nodes;Ressourcen=$r.resources;Renderer=$r.method;Gerät=$r.renderer}  # ↳ Aktualisiert $rows über += mit [pscustomobject]@{Szene=$scene;Profil=$name;FPS=…
+    }  # ↳ Ende von Test-BloomMeasurement
+}  # ↳ Ende von Test-BloomMeasurement
+$rows | Export-Csv -LiteralPath (Join-Path $root 'Vergleich.csv') -UseCulture -NoTypeInformation -Encoding UTF8  # ↳ Ergänzt Test-BloomMeasurement um $rows | Export-Csv -LiteralPath…
+$rows | Format-Table Szene,Profil,FPS,Tiefwert,Bildzeit_ms,Aufrufe  # ↳ Ergänzt Test-BloomMeasurement um $rows | Format-Table…

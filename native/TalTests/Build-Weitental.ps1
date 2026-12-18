@@ -1,82 +1,82 @@
-[CmdletBinding()]
-param(
-    [Parameter(Mandatory=$true)][string]$Godot,
-    [string]$Output,
-    [switch]$Gezielt
-)
-Set-StrictMode -Version Latest
-$ErrorActionPreference='Stop'
-$root=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
-$engine=(Resolve-Path -LiteralPath $Godot).Path
-if (-not $Output) { $Output=Join-Path $root 'dist' }
-$Output=[IO.Path]::GetFullPath($Output)
-$release='Bloom-Prosper-1.2.0.0-Windows-x64'
-$stage=Join-Path $Output ($release+'-'+[guid]::NewGuid().ToString('N').Substring(0,8))
-$folder=Join-Path $stage $release
-$zip=Join-Path $stage ($release+'.zip')
-New-Item -ItemType Directory -Path $folder -Force | Out-Null
-function Invoke-Verified {
-    param([string]$Program,[string[]]$Arguments)
-    & $Program @Arguments
-    if ($LASTEXITCODE -ne 0) { throw "$Program failed ($LASTEXITCODE)" }
-}
-Push-Location $root
-try {
-    if ((& $engine --version | Out-String) -notmatch '4\.8\.stable\.mono') { throw 'Godot 4.8 .NET required' }
-    Invoke-Verified 'dotnet' @('build','native/TalTests','-c','Release','-m:1','-p:UseSharedCompilation=false')
+[CmdletBinding()]  # ↳ Ergänzt den aktuellen Ausdruck um [CmdletBinding()]
+param(  # ↳ Legt Eingabeparameter für den Aufruf fest.
+    [Parameter(Mandatory=$true)][string]$Godot,  # ↳ Beschreibt den Parameter Godot
+    [string]$Output,  # ↳ Beschreibt den Parameter Output
+    [switch]$Gezielt  # ↳ Beschreibt den Parameter Gezielt
+)  # ↳ Ende von Block oder Ausdruck
+Set-StrictMode -Version Latest  # ↳ Ergänzt den aktuellen Ausdruck um Set-StrictMode -Version Latest
+$ErrorActionPreference='Stop'  # ↳ Setzt $ErrorActionPreference auf 'Stop'
+$root=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path  # ↳ Setzt $root auf (Resolve-Path (Join-Path…
+$engine=(Resolve-Path -LiteralPath $Godot).Path  # ↳ Setzt $engine auf (Resolve-Path -LiteralPath…
+if (-not $Output) { $Output=Join-Path $root 'dist' }  # ↳ Prüft die Bedingung (-not $Output) { $Output=Join-Path $root 'dist'…
+$Output=[IO.Path]::GetFullPath($Output)  # ↳ Setzt $Output auf [IO.Path]::GetFullPath($Output)
+$release='Bloom-Prosper-1.2.0.0-Windows-x64'  # ↳ Setzt $release auf 'Bloom-Prosper-1.2.0.0-Windows-x64…
+$stage=Join-Path $Output ($release+'-'+[guid]::NewGuid().ToString('N').Substring(0,8))  # ↳ Setzt $stage auf Join-Path $Output…
+$folder=Join-Path $stage $release  # ↳ Setzt $folder auf Join-Path $stage $release
+$zip=Join-Path $stage ($release+'.zip')  # ↳ Setzt $zip auf Join-Path $stage ($release+'.zip')
+New-Item -ItemType Directory -Path $folder -Force | Out-Null  # ↳ Ergänzt den aktuellen Ausdruck um New-Item -ItemType Directory -Path…
+function Invoke-Verified {  # ↳ Definiert die Funktion Invoke-Verified
+    param([string]$Program,[string[]]$Arguments)  # ↳ Legt Eingabeparameter für den Aufruf fest.
+    & $Program @Arguments  # ↳ Ergänzt Invoke-Verified um & $Program @Arguments
+    if ($LASTEXITCODE -ne 0) { throw "$Program failed ($LASTEXITCODE)" }  # ↳ Prüft die Bedingung ($LASTEXITCODE -ne 0) { throw "$Program failed…
+}  # ↳ Ende von Invoke-Verified
+Push-Location $root  # ↳ Ergänzt Invoke-Verified um Push-Location $root
+try {  # ↳ Beginnt einen Abschnitt mit Fehlerbehandlung.
+    if ((& $engine --version | Out-String) -notmatch '4\.8\.stable\.mono') { throw 'Godot 4.8 .NET required' }  # ↳ Prüft die Bedingung ((& $engine --version | Out-String) -notmatch…
+    Invoke-Verified 'dotnet' @('build','native/TalTests','-c','Release','-m:1','-p:UseSharedCompilation=false')  # ↳ Startet Invoke-Verified 'dotnet'…
     # The default test runner does not include the separate garden checks.
-    Invoke-Verified 'dotnet' @('native/TalTests/bin/Release/net11.0/Tal.Tests.dll','--regen')
-    if (!$Gezielt) {
-        Invoke-Verified 'dotnet' @('native/TalTests/bin/Release/net11.0/Tal.Tests.dll')
-        Invoke-Verified 'dotnet' @('native/TalTests/bin/Release/net11.0/Tal.Tests.dll','--habitat-years','20')
-    }
-    Invoke-Verified 'dotnet' @('build','native/Tal/BloomAndProsper.csproj','-m:1','-p:UseSharedCompilation=false')
-    $client=Join-Path $root 'native/Tal'
-    Invoke-Verified $engine @('--headless','--path',$client,'--import')
-    $old=$env:BLOOM_TAL_QA
-    $launch=@('--headless','--path',$client,'--fixed-fps','60','--','--tal-check')
-    try {
-        $env:BLOOM_TAL_QA=Join-Path $stage 'Sommermorgen'
-        Invoke-Verified $engine @('--headless','--path',$client,'--fixed-fps','60','--','--tal-bench','--tal-regen')
-        if (!$Gezielt) {
-            $env:BLOOM_TAL_QA=Join-Path $stage 'Probe'
-            Invoke-Verified $engine $launch
-            Invoke-Verified $engine ($launch + @('--resume'))
-            $env:BLOOM_TAL_QA=Join-Path $stage 'Hilfeziele'
-            Invoke-Verified $engine ($launch + @('--tal-hilfeziele'))
-            $env:BLOOM_TAL_QA=Join-Path $stage 'Vegetation'
-            Invoke-Verified $engine ($launch + @('--tal-grafik'))
-        }
-    } finally { $env:BLOOM_TAL_QA=$old }
-    $exe=Join-Path $folder 'BloomAndProsper.exe'
+    Invoke-Verified 'dotnet' @('native/TalTests/bin/Release/net11.0/Tal.Tests.dll','--regen')  # ↳ Startet Invoke-Verified 'dotnet'…
+    if (!$Gezielt) {  # ↳ Prüft die Bedingung (!$Gezielt)
+        Invoke-Verified 'dotnet' @('native/TalTests/bin/Release/net11.0/Tal.Tests.dll')  # ↳ Startet Invoke-Verified 'dotnet'…
+        Invoke-Verified 'dotnet' @('native/TalTests/bin/Release/net11.0/Tal.Tests.dll','--habitat-years','20')  # ↳ Startet Invoke-Verified 'dotnet'…
+    }  # ↳ Ende von Invoke-Verified
+    Invoke-Verified 'dotnet' @('build','native/Tal/BloomAndProsper.csproj','-m:1','-p:UseSharedCompilation=false')  # ↳ Startet Invoke-Verified 'dotnet'…
+    $client=Join-Path $root 'native/Tal'  # ↳ Setzt $client auf Join-Path $root 'native/Tal'
+    Invoke-Verified $engine @('--headless','--path',$client,'--import')  # ↳ Startet Invoke-Verified $engine…
+    $old=$env:BLOOM_TAL_QA  # ↳ Setzt $old auf $env:BLOOM_TAL_QA
+    $launch=@('--headless','--path',$client,'--fixed-fps','60','--','--tal-check')  # ↳ Setzt $launch auf @('--headless','--path',$client,'-…
+    try {  # ↳ Beginnt einen Abschnitt mit Fehlerbehandlung.
+        $env:BLOOM_TAL_QA=Join-Path $stage 'Sommermorgen'  # ↳ Ergänzt Invoke-Verified um $env:BLOOM_TAL_QA=Join-Path $stage…
+        Invoke-Verified $engine @('--headless','--path',$client,'--fixed-fps','60','--','--tal-bench','--tal-regen')  # ↳ Startet Invoke-Verified $engine…
+        if (!$Gezielt) {  # ↳ Prüft die Bedingung (!$Gezielt)
+            $env:BLOOM_TAL_QA=Join-Path $stage 'Probe'  # ↳ Ergänzt Invoke-Verified um $env:BLOOM_TAL_QA=Join-Path $stage…
+            Invoke-Verified $engine $launch  # ↳ Startet Invoke-Verified $engine $launch
+            Invoke-Verified $engine ($launch + @('--resume'))  # ↳ Startet Invoke-Verified $engine ($launch +…
+            $env:BLOOM_TAL_QA=Join-Path $stage 'Hilfeziele'  # ↳ Ergänzt Invoke-Verified um $env:BLOOM_TAL_QA=Join-Path $stage…
+            Invoke-Verified $engine ($launch + @('--tal-hilfeziele'))  # ↳ Startet Invoke-Verified $engine ($launch +…
+            $env:BLOOM_TAL_QA=Join-Path $stage 'Vegetation'  # ↳ Ergänzt Invoke-Verified um $env:BLOOM_TAL_QA=Join-Path $stage…
+            Invoke-Verified $engine ($launch + @('--tal-grafik'))  # ↳ Startet Invoke-Verified $engine ($launch +…
+        }  # ↳ Ende von Invoke-Verified
+    } finally { $env:BLOOM_TAL_QA=$old }  # ↳ Ergänzt Invoke-Verified um } finally { $env:BLOOM_TAL_QA=$old }
+    $exe=Join-Path $folder 'BloomAndProsper.exe'  # ↳ Setzt $exe auf Join-Path $folder…
     # Godot runs dotnet publish itself. Persistent build workers can inherit
     # the Windows console wrapper's pipes and keep the export waiting at exit.
-    $reuse=$env:MSBUILDDISABLENODEREUSE
-    $shared=$env:UseSharedCompilation
-    try {
-        $env:MSBUILDDISABLENODEREUSE='1'
-        $env:UseSharedCompilation='false'
-        Invoke-Verified $engine @('--headless','--path',$client,'--export-release','Windows Desktop',$exe)
-    } finally {
-        $env:MSBUILDDISABLENODEREUSE=$reuse
-        $env:UseSharedCompilation=$shared
-    }
-    $runtime=Join-Path $folder 'data_BloomAndProsper_windows_x86_64'
-    foreach ($path in @($exe,(Join-Path $folder 'BloomAndProsper.pck'),(Join-Path $runtime 'Bloom.Core.dll'),
-        (Join-Path $runtime 'Tal.Core.dll'),(Join-Path $runtime 'GodotSharp.dll'),(Join-Path $runtime 'BloomAndProsper.dll'),
-        (Join-Path $runtime 'coreclr.dll'),(Join-Path $runtime 'hostfxr.dll'))) {
-        if (-not (Test-Path -LiteralPath $path) -or (Get-Item -LiteralPath $path).Length -eq 0) {
-            throw "Export incomplete: $path"
-        }
-    }
-    Copy-Item -LiteralPath 'native/Licenses' -Destination $folder -Recurse
-    Copy-Item -LiteralPath 'native/TalTests/Start-Modell.ps1' -Destination $folder
-    Copy-Item -LiteralPath 'native/TalTests/Forward-Plus.cmd' -Destination $folder
-    Copy-Item -LiteralPath 'native/TalTests/SPIELSTART.txt' -Destination $folder
-    Copy-Item -LiteralPath 'native/TalTests/Test-Weitental.ps1' -Destination (Join-Path $folder 'Spieltest.ps1')
-    Copy-Item -LiteralPath 'native/TalTests/Bildvergleich.ps1' -Destination $folder
-    Add-Type -AssemblyName System.IO.Compression.FileSystem
-    [IO.Compression.ZipFile]::CreateFromDirectory($folder,$zip,[IO.Compression.CompressionLevel]::Optimal,$true)
-    Get-FileHash -LiteralPath $zip -Algorithm SHA256
-    Write-Output "ZIP=$zip"
-} finally { Pop-Location }
+    $reuse=$env:MSBUILDDISABLENODEREUSE  # ↳ Setzt $reuse auf $env:MSBUILDDISABLENODEREUSE
+    $shared=$env:UseSharedCompilation  # ↳ Setzt $shared auf $env:UseSharedCompilation
+    try {  # ↳ Beginnt einen Abschnitt mit Fehlerbehandlung.
+        $env:MSBUILDDISABLENODEREUSE='1'  # ↳ Ergänzt Invoke-Verified um $env:MSBUILDDISABLENODEREUSE='1'
+        $env:UseSharedCompilation='false'  # ↳ Ergänzt Invoke-Verified um $env:UseSharedCompilation='false'
+        Invoke-Verified $engine @('--headless','--path',$client,'--export-release','Windows Desktop',$exe)  # ↳ Startet Invoke-Verified $engine…
+    } finally {  # ↳ Ergänzt Invoke-Verified um } finally {
+        $env:MSBUILDDISABLENODEREUSE=$reuse  # ↳ Ergänzt Invoke-Verified um $env:MSBUILDDISABLENODEREUSE=$reuse
+        $env:UseSharedCompilation=$shared  # ↳ Ergänzt Invoke-Verified um $env:UseSharedCompilation=$shared
+    }  # ↳ Ende von Invoke-Verified
+    $runtime=Join-Path $folder 'data_BloomAndProsper_windows_x86_64'  # ↳ Setzt $runtime auf Join-Path $folder…
+    foreach ($path in @($exe,(Join-Path $folder 'BloomAndProsper.pck'),(Join-Path $runtime 'Bloom.Core.dll'),  # ↳ Steuert die Schleife mit $path in @($exe,(Join-Path $folder…
+        (Join-Path $runtime 'Tal.Core.dll'),(Join-Path $runtime 'GodotSharp.dll'),(Join-Path $runtime 'BloomAndProsper.dll'),  # ↳ Ergänzt Invoke-Verified um (Join-Path $runtime…
+        (Join-Path $runtime 'coreclr.dll'),(Join-Path $runtime 'hostfxr.dll'))) {  # ↳ Ergänzt Invoke-Verified um (Join-Path $runtime…
+        if (-not (Test-Path -LiteralPath $path) -or (Get-Item -LiteralPath $path).Length -eq 0) {  # ↳ Prüft die Bedingung (-not (Test-Path -LiteralPath $path) -or…
+            throw "Export incomplete: $path"  # ↳ Bricht mit "Export incomplete: $path" ab.
+        }  # ↳ Ende von Invoke-Verified
+    }  # ↳ Ende von Invoke-Verified
+    Copy-Item -LiteralPath 'native/Licenses' -Destination $folder -Recurse  # ↳ Ergänzt Invoke-Verified um Copy-Item -LiteralPath…
+    Copy-Item -LiteralPath 'native/TalTests/Start-Modell.ps1' -Destination $folder  # ↳ Ergänzt Invoke-Verified um Copy-Item -LiteralPath…
+    Copy-Item -LiteralPath 'native/TalTests/Forward-Plus.cmd' -Destination $folder  # ↳ Ergänzt Invoke-Verified um Copy-Item -LiteralPath…
+    Copy-Item -LiteralPath 'native/TalTests/SPIELSTART.txt' -Destination $folder  # ↳ Ergänzt Invoke-Verified um Copy-Item -LiteralPath…
+    Copy-Item -LiteralPath 'native/TalTests/Test-Weitental.ps1' -Destination (Join-Path $folder 'Spieltest.ps1')  # ↳ Ergänzt Invoke-Verified um Copy-Item -LiteralPath…
+    Copy-Item -LiteralPath 'native/TalTests/Bildvergleich.ps1' -Destination $folder  # ↳ Ergänzt Invoke-Verified um Copy-Item -LiteralPath…
+    Add-Type -AssemblyName System.IO.Compression.FileSystem  # ↳ Ergänzt Invoke-Verified um Add-Type -AssemblyName…
+    [IO.Compression.ZipFile]::CreateFromDirectory($folder,$zip,[IO.Compression.CompressionLevel]::Optimal,$true)  # ↳ Beschreibt den Parameter true)
+    Get-FileHash -LiteralPath $zip -Algorithm SHA256  # ↳ Ergänzt Invoke-Verified um Get-FileHash -LiteralPath $zip…
+    Write-Output "ZIP=$zip"  # ↳ Ergänzt Invoke-Verified um Write-Output "ZIP=$zip"
+} finally { Pop-Location }  # ↳ Ergänzt Invoke-Verified um } finally { Pop-Location }

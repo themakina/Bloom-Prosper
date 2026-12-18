@@ -1,5 +1,0 @@
-OK Profile · sechs Auswahlmöglichkeiten, 594 unterschiedliche Testgruppen im Gesamtlauf
-TEILSTAND einstieg · 0 wiedergeprüft · 2 neu · 2 offen
-OK einstieg · 2 wiedergeprüft · 2 neu · 0 offen
-OK einstieg · 4 wiedergeprüft · 0 neu · 0 offen
-OK Labor · bestehendes Ziel, Zwischenstand, Teilrest, anderer Kern, Daten, Profil und vier veränderte Messreihen

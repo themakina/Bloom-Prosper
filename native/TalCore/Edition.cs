@@ -1,41 +1,41 @@
-using Bloom;
-namespace Tal;
+using Bloom;  // ↳ Importiert Bloom
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public sealed partial class Valley
-{
+public sealed partial class Valley  // ↳ Definiert die Klasse Valley
+{  // ↳ Beginn von Valley
     // Use the Core's existing bulletin. Opening or filtering it cannot draw a new price.
-    public IEnumerable<string> Edition(){
-        string dry=ChainHeadline() is {Length:>0} chain?chain:StormHeadline() is {Length:>0} storm?storm:HeatWaveHeadline();
-        if(dry!="")yield return dry;
-        if(F.World.News.Count==0){
-            yield return "Die erste Marktausgabe erscheint nach deinem ersten Tagesabschluss.";
-            yield return $"Heute · {Valley.Content.Weather[F.Weather]}   /   Morgen · {Valley.Content.Weather[F.Forecast]}";
-        }else{
+    public IEnumerable<string> Edition(){  // ↳ Definiert Edition mit Rückgabetyp IEnumerable<string>
+        string dry=ChainHeadline() is {Length:>0} chain?chain:StormHeadline() is {Length:>0} storm?storm:HeatWaveHeadline();  // ↳ Initialisiert dry mit je nach ChainHeadline() is… entweder chain oder StormHeadline()…
+        if(dry!="")yield return dry;  // ↳ Gibt dry als nächsten Wert aus, falls dry!=""
+        if(F.World.News.Count==0){  // ↳ Führt den Zweig aus, wenn F.World.News.Count==0
+            yield return "Die erste Marktausgabe erscheint nach deinem ersten Tagesabschluss.";  // ↳ Gibt "Die erste Marktausgabe erscheint nach… als nächsten Wert aus
+            yield return $"Heute · {Valley.Content.Weather[F.Weather]}   /   Morgen · {Valley.Content.Weather[F.Forecast]}";  // ↳ Gibt $"Heute · {Valley.Content.Weather[F… als nächsten Wert aus
+        }else{  // ↳ Ende von Bedingung F.World.News.Count==0
             // Vier Zeilen passen auf die Seite. Preis und Wetter bleiben, die Erntezeile weicht der Wetterlage.
-            var news=F.World.News.Take(4).ToList();
-            if(dry!=""&&news.Count==4)news.RemoveAt(2);
-            foreach(string s in news) yield return s.Replace("Münzen","€");
-        }
-    }
-    public (string Text,int Site,string Menu) FarmAdvice(){
-        if(CreditWarning(true) is {} warning)return (warning+" Öffne die Hofkasse für deinen Ratenplan und Alternativen.",0,"finance");
-        if(PendingPurchase is {Carrier:-1} order)return ($"{order.Total()-order.Delivered} bezahlte Artikel warten im Fachmarkt. Du kannst sie selbst holen oder Mira beauftragen.",Market.Id,"info");
-        int due=S.Lots.Where(l=>l.Until==F.Day).Sum(l=>l.N);
-        if(due>0)return ($"{due} Stück sind heute zum letzten Mal haltbar. Prüfe deinen Vorrat vor Mitternacht.",0,"supply");
-        if(Stock>=Capacity)return ("Das Lager ist voll. Schaffe Platz, bevor du erntest.",0,"supply");
-        var dry=F.Tiles.Where(t=>S.Water.Need(t)>0).OrderBy(t=>t.Soil.Moisture).ThenBy(t=>t.Id).FirstOrDefault();
-        if(dry!=null){
-            string next=Player.Jobs.Any(j=>j.Tool=="water"&&j.Id==dry.Id)?"Gießen läuft bereits.":S.Water.Can+S.Water.Well==0?"Das Handwasser ist aufgebraucht.":"Du kannst von Hand gießen.";
-            return ($"{Valley.Content.Goods[dry.Crop].Name} braucht Wasser. {S.Water.Need(dry)} l füllen den Boden auf. {next}",dry.Id,"info");
-        }
-        if(Diary.SiteEffects&&SaltyBed() is {} saline)
-            return ($"{Content.Goods[saline.Crop].Name} · erhöhte Salzfracht. Gieße mit Regenwasser oder prüfe die Aufbereitung im Wasserbuch.",saline.Id,"info");
-        if(F.Tiles.FirstOrDefault(SeedReady) is {} pod)return ($"{Content.Goods[pod.Crop].Name} ist samenreif. Wähle zwischen Frischware und eigener Saat.",pod.Id,"info");
-        if(F.Tiles.FirstOrDefault(t=>t.Ready) is {} ripe)return ("Erntereif. Prüfe die Lagerplätze und den Weg zurück zum Haus.",ripe.Id,"info");
-        foreach(var (risk,location) in Locations())if(location.Stress)
-            return (Content.Goods[risk.Crop].Name+" · "+location.Message,risk.Id,"info");
-        if(F.Tiles.FirstOrDefault(t=>t.Crop=="") is {} empty)return ("Freies Beet. Ein Wechsel der Pflanzenfamilie kann die Güte erhöhen.",empty.Id,"info");
-        if(F.Tiles.Count>0)return ("Die Beete sind versorgt. Prüfe vor dem Tagesabschluss noch die Haltbarkeit deiner Vorräte.",0,"supply");
-        return ("Lege ein Beet in Brunnen- oder Hausnähe an. Kurze Wege sparen Zeit beim Gießen und Ernten.",0,"garden");
-    }
-}
+            var news=F.World.News.Take(4).ToList();  // ↳ Initialisiert news mit eine Liste aus F.World.News.Take(4)
+            if(dry!=""&&news.Count==4)news.RemoveAt(2);  // ↳ Ruft news.RemoveAt mit 2 auf, falls dry!=""&&news.Count==4
+            foreach(string s in news) yield return s.Replace("Münzen","€");  // ↳ Verarbeitet jedes s aus news
+        }  // ↳ Ende von Alternativzweig
+    }  // ↳ Ende von Edition
+    public (string Text,int Site,string Menu) FarmAdvice(){  // ↳ Definiert FarmAdvice mit Rückgabetyp (string Text,int Site,string Menu)
+        if(CreditWarning(true) is {} warning)return (warning+" Öffne die Hofkasse für deinen Ratenplan und Alternativen.",0,"finance");  // ↳ Liefert (warning+" Öffne die Hofkasse für deinen…, falls CreditWarning(true) is {} warning
+        if(PendingPurchase is {Carrier:-1} order)return ($"{order.Total()-order.Delivered} bezahlte Artikel warten im Fachmarkt. Du kannst sie selbst holen oder Mira beauftragen.",Market.Id,"info");  // ↳ Liefert ($"{order.Total()-order.Delivered}…, falls PendingPurchase is {Carrier:-1} order
+        int due=S.Lots.Where(l=>l.Until==F.Day).Sum(l=>l.N);  // ↳ Initialisiert due mit die Summe für S.Lots.Where(l=>l.Until==F.Day)
+        if(due>0)return ($"{due} Stück sind heute zum letzten Mal haltbar. Prüfe deinen Vorrat vor Mitternacht.",0,"supply");  // ↳ Liefert ($"{due} Stück sind heute zum letzten Mal…, falls due>0
+        if(Stock>=Capacity)return ("Das Lager ist voll. Schaffe Platz, bevor du erntest.",0,"supply");  // ↳ Liefert ("Das Lager ist voll. Schaffe Platz, bevor…, falls Stock>=Capacity
+        var dry=F.Tiles.Where(t=>S.Water.Need(t)>0).OrderBy(t=>t.Soil.Moisture).ThenBy(t=>t.Id).FirstOrDefault();  // ↳ Initialisiert dry mit den ersten Treffer oder den Standardwert aus F.Tiles.Where(t=>S.Water…
+        if(dry!=null){  // ↳ Führt den Zweig aus, wenn dry!=null
+            string next=Player.Jobs.Any(j=>j.Tool=="water"&&j.Id==dry.Id)?"Gießen läuft bereits.":S.Water.Can+S.Water.Well==0?"Das Handwasser ist aufgebraucht.":"Du kannst von Hand gießen.";  // ↳ Initialisiert next mit je nach Player.Jobs.Any(j=>j.Tool… entweder "Gießen läuft… oder S.Water.Can+S…
+            return ($"{Valley.Content.Goods[dry.Crop].Name} braucht Wasser. {S.Water.Need(dry)} l füllen den Boden auf. {next}",dry.Id,"info");  // ↳ Liefert ($"{Valley.Content.Goods[dry.Crop].Name}…
+        }  // ↳ Ende von Bedingung dry!=null
+        if(Diary.SiteEffects&&SaltyBed() is {} saline)  // ↳ Liefert ($"{Content.Goods[saline.Crop].Name} ·…, falls Diary.SiteEffects&&SaltyBed() is {}…
+            return ($"{Content.Goods[saline.Crop].Name} · erhöhte Salzfracht. Gieße mit Regenwasser oder prüfe die Aufbereitung im Wasserbuch.",saline.Id,"info");  // ↳ Liefert ($"{Content.Goods[saline.Crop].Name} ·…
+        if(F.Tiles.FirstOrDefault(SeedReady) is {} pod)return ($"{Content.Goods[pod.Crop].Name} ist samenreif. Wähle zwischen Frischware und eigener Saat.",pod.Id,"info");  // ↳ Liefert ($"{Content.Goods[pod.Crop].Name} ist…, falls F.Tiles.FirstOrDefault(SeedReady) is {}…
+        if(F.Tiles.FirstOrDefault(t=>t.Ready) is {} ripe)return ("Erntereif. Prüfe die Lagerplätze und den Weg zurück zum Haus.",ripe.Id,"info");  // ↳ Liefert ("Erntereif. Prüfe die Lagerplätze und den…, falls F.Tiles.FirstOrDefault(t=>t.Ready) is {}…
+        foreach(var (risk,location) in Locations())if(location.Stress)  // ↳ Setzt FarmAdvice fort
+            return (Content.Goods[risk.Crop].Name+" · "+location.Message,risk.Id,"info");  // ↳ Liefert (Content.Goods[risk.Crop].Name+" · "…
+        if(F.Tiles.FirstOrDefault(t=>t.Crop=="") is {} empty)return ("Freies Beet. Ein Wechsel der Pflanzenfamilie kann die Güte erhöhen.",empty.Id,"info");  // ↳ Liefert ("Freies Beet. Ein Wechsel der…, falls F.Tiles.FirstOrDefault(t=>t.Crop=="") is…
+        if(F.Tiles.Count>0)return ("Die Beete sind versorgt. Prüfe vor dem Tagesabschluss noch die Haltbarkeit deiner Vorräte.",0,"supply");  // ↳ Liefert ("Die Beete sind versorgt. Prüfe vor dem…, falls F.Tiles.Count>0
+        return ("Lege ein Beet in Brunnen- oder Hausnähe an. Kurze Wege sparen Zeit beim Gießen und Ernten.",0,"garden");  // ↳ Liefert ("Lege ein Beet in Brunnen- oder Hausnähe…
+    }  // ↳ Ende von FarmAdvice
+}  // ↳ Ende von Valley

@@ -1,72 +1,72 @@
-'use strict';
-(()=>{
- const get=id=>document.getElementById('farm-'+id);
- const make=(type,value='',className='')=>{
-   const el=document.createElement(type);
-   if(className)el.className=className;
-   if(value!=='')el.textContent=value;
-   return el;
- };
- const {runs,fields,seeds,labels,notes,years}=JSON.parse(get('sample').textContent);
- const keys=Object.keys(fields);
- const col=Object.fromEntries(keys.map((k,i)=>[k,i]));
- const euros=new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'});
- const num=new Intl.NumberFormat('de-DE',{maximumFractionDigits:2});
- function display(k,raw,signed=false){
-   const [,unit,scale]=fields[k],n=Math.abs(raw)/scale;
-   const sign=raw<0?'−':raw>0&&signed?'+':'';
-   return sign+(unit==='€'?euros.format(n):num.format(n)+(unit?' '+unit:''));
- }
- const at=(t,world,mode)=>runs[t][world*labels.length+mode];
- function pick(k,max,initial=0) {
-   const n=Number(get(k).value);
-   return Number.isInteger(n)&&n>=0&&n<max?n:initial;
- }
- const changes=(t,s,a,b,k)=>at(t,s,b)[col[k]]-at(t,s,a)[col[k]];
- function draw(){
-   const a=pick('a',labels.length),b=pick('b',labels.length,1);
-   const t=pick('years',years.length),s=pick('seed',seeds.length);
-   const base=at(t,s,a),alt=at(t,s,b);
-   get('notes').replaceChildren(make('span','A · '+notes[a]),make('span','B · '+notes[b]));
-   const kpis=[];
-   for(const [k,name] of [['end','Kassenstand'],['Lost','Verdorben'],['metres','Zu Fuß']]){
-     const card=make('div'),d=changes(t,s,a,b,k);
-     card.append(make('span',name+' · B gegenüber A'),make('strong',display(k,d,true)),
-       make('small','A  '+display(k,base[col[k]])),make('small','B  '+display(k,alt[col[k]])));
-     kpis.push(card);
-   }
-   get('result').replaceChildren(...kpis);
-   const positives=seeds.filter((_,w)=>changes(t,w,a,b,'end')>0).length;
-   const ties=seeds.filter((_,w)=>changes(t,w,a,b,'end')===0).length;
-   get('rank').textContent=a===b?'Gleiche Vorgehensweise auf beiden Höfen. Wähle einen anderen Vergleich, um Unterschiede zu sehen.':
-     'Am Ende von Jahr '+years[t]+' hat Hof B in '+positives+' von '+seeds.length+' Welten mehr Geld als Hof A. In '+ties+' ist der Kassenstand gleich.';
+'use strict';  // ↳ Ergänzt den aktuellen Ausdruck um 'use strict';
+(()=>{  // ↳ Ergänzt den aktuellen Ausdruck um (()=>{
+ const get=id=>document.getElementById('farm-'+id);  // ↳ Setzt get auf id=>document.getElementById('farm-…
+ const make=(type,value='',className='')=>{  // ↳ Setzt make auf (type,value='',className='')=>{
+   const el=document.createElement(type);  // ↳ Setzt el auf document.createElement(type);
+   if(className)el.className=className;  // ↳ Prüft die Bedingung (className)el.className=className;
+   if(value!=='')el.textContent=value;  // ↳ Prüft die Bedingung (value!=='')el.textContent=value;
+   return el;  // ↳ Liefert el
+ };  // ↳ Ende von Block oder Ausdruck
+ const {runs,fields,seeds,labels,notes,years}=JSON.parse(get('sample').textContent);  // ↳ Ergänzt den aktuellen Ausdruck um const…
+ const keys=Object.keys(fields);  // ↳ Setzt keys auf Object.keys(fields);
+ const col=Object.fromEntries(keys.map((k,i)=>[k,i]));  // ↳ Setzt col auf Object.fromEntries(keys.map((k,i)=…
+ const euros=new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'});  // ↳ Setzt euros auf new…
+ const num=new Intl.NumberFormat('de-DE',{maximumFractionDigits:2});  // ↳ Setzt num auf new…
+ function display(k,raw,signed=false){  // ↳ Definiert die Funktion display
+   const [,unit,scale]=fields[k],n=Math.abs(raw)/scale;  // ↳ Ergänzt display um const…
+   const sign=raw<0?'−':raw>0&&signed?'+':'';  // ↳ Setzt sign auf raw<0?'−':raw>0&&signed?'+':'';
+   return sign+(unit==='€'?euros.format(n):num.format(n)+(unit?' '+unit:''));  // ↳ Liefert sign+(unit==='€'?euros.format(n):num.format(n)+(…
+ }  // ↳ Ende von display
+ const at=(t,world,mode)=>runs[t][world*labels.length+mode];  // ↳ Setzt at auf (t,world,mode)=>runs[t][world*labe…
+ function pick(k,max,initial=0) {  // ↳ Definiert die Funktion pick
+   const n=Number(get(k).value);  // ↳ Setzt n auf Number(get(k).value);
+   return Number.isInteger(n)&&n>=0&&n<max?n:initial;  // ↳ Liefert Number.isInteger(n)&&n>=0&&n<max?n:initial
+ }  // ↳ Ende von pick
+ const changes=(t,s,a,b,k)=>at(t,s,b)[col[k]]-at(t,s,a)[col[k]];  // ↳ Setzt changes auf (t,s,a,b,k)=>at(t,s,b)[col[k]]-at(…
+ function draw(){  // ↳ Definiert die Funktion draw
+   const a=pick('a',labels.length),b=pick('b',labels.length,1);  // ↳ Setzt a auf pick('a',labels.length),b=pick('b'…
+   const t=pick('years',years.length),s=pick('seed',seeds.length);  // ↳ Setzt t auf pick('years',years.length),s=pick(…
+   const base=at(t,s,a),alt=at(t,s,b);  // ↳ Setzt base auf at(t,s,a),alt=at(t,s,b);
+   get('notes').replaceChildren(make('span','A · '+notes[a]),make('span','B · '+notes[b]));  // ↳ Ruft get auf.
+   const kpis=[];  // ↳ Setzt kpis auf [];
+   for(const [k,name] of [['end','Kassenstand'],['Lost','Verdorben'],['metres','Zu Fuß']]){  // ↳ Steuert die Schleife mit const [k,name] of…
+     const card=make('div'),d=changes(t,s,a,b,k);  // ↳ Setzt card auf make('div'),d=changes(t,s,a,b,k);
+     card.append(make('span',name+' · B gegenüber A'),make('strong',display(k,d,true)),  // ↳ Ruft card.append auf.
+       make('small','A  '+display(k,base[col[k]])),make('small','B  '+display(k,alt[col[k]])));  // ↳ Ruft make auf.
+     kpis.push(card);  // ↳ Ruft kpis.push auf.
+   }  // ↳ Ende von draw
+   get('result').replaceChildren(...kpis);  // ↳ Ruft get auf.
+   const positives=seeds.filter((_,w)=>changes(t,w,a,b,'end')>0).length;  // ↳ Setzt positives auf seeds.filter((_,w)=>changes(t,w,a…
+   const ties=seeds.filter((_,w)=>changes(t,w,a,b,'end')===0).length;  // ↳ Setzt ties auf seeds.filter((_,w)=>changes(t,w,a…
+   get('rank').textContent=a===b?'Gleiche Vorgehensweise auf beiden Höfen. Wähle einen anderen Vergleich, um Unterschiede zu sehen.':  // ↳ Ruft get auf.
+     'Am Ende von Jahr '+years[t]+' hat Hof B in '+positives+' von '+seeds.length+' Welten mehr Geld als Hof A. In '+ties+' ist der Kassenstand gleich.';  // ↳ Ergänzt draw um 'Am Ende von Jahr '+years[t]+' hat…
    // Absolute cumulative amounts are often orders of magnitude apart. Show
    // exact signed totals and a common linear scale inside the selected range.
-   const window=years.slice(0,t+1),diffs=window.map((_,i)=>changes(i,s,a,b,'end'));
-   const max=Math.max(1,...diffs.map(Math.abs));
-   const parts=[make('h3','Kassendifferenz seit Spielbeginn'),make('span','Links liegt Hof A vorn, rechts Hof B. Jede Zeile zeigt einen gemessenen Jahresabschluss.','series-caption')];
-   for(const [i,year] of window.entries()){
-     const d=diffs[i],row=make('div','','series-line');
-     const track=make('div','','series-track'),bar=make('i','',d<0?'minus':'plus');
-     bar.style.width=(Math.abs(d)/max*50)+'%';
-     track.setAttribute('aria-hidden','true');track.append(bar);
-     row.append(make('span','Jahr '+year),track,make('strong',display('end',d,true)));parts.push(row);
-   }
-   get('series').replaceChildren(...parts);
-   const head=make('thead'),body=make('tbody'),titles=make('tr');
-   for(const title of ['Seit Beginn','Hof A','Hof B','B gegenüber A']){
-     const cell=make('th',title);cell.scope='col';titles.append(cell);
-   }
-   head.append(titles);
-   for(const [i,k] of keys.entries()){
-     const row=make('tr'),caption=make('th',fields[k][0]);caption.scope='row';
-     row.append(caption,make('td',display(k,base[i])),make('td',display(k,alt[i])),
-       make('td',display(k,alt[i]-base[i],true)));body.append(row);
-   }
-   get('rows').replaceChildren(head,body);
- }
- get('select').addEventListener('submit',event=>event.preventDefault());
- get('select').addEventListener('change',draw);
- draw();
- get('widget').hidden=false;
-})();
+   const window=years.slice(0,t+1),diffs=window.map((_,i)=>changes(i,s,a,b,'end'));  // ↳ Setzt window auf years.slice(0,t+1),diffs=window.ma…
+   const max=Math.max(1,...diffs.map(Math.abs));  // ↳ Setzt max auf Math.max(1,...diffs.map(Math.abs))…
+   const parts=[make('h3','Kassendifferenz seit Spielbeginn'),make('span','Links liegt Hof A vorn, rechts Hof B. Jede Zeile zeigt einen gemessenen Jahresabschluss.','series-caption')];  // ↳ Setzt parts auf [make('h3','Kassendifferenz seit…
+   for(const [i,year] of window.entries()){  // ↳ Steuert die Schleife mit const [i,year] of window.entries())
+     const d=diffs[i],row=make('div','','series-line');  // ↳ Setzt d auf diffs[i],row=make('div','','series…
+     const track=make('div','','series-track'),bar=make('i','',d<0?'minus':'plus');  // ↳ Setzt track auf make('div','','series-track'),bar=…
+     bar.style.width=(Math.abs(d)/max*50)+'%';  // ↳ Setzt bar.style.width auf (Math.abs(d)/max*50)+'%';
+     track.setAttribute('aria-hidden','true');track.append(bar);  // ↳ Ruft track.setAttribute auf.
+     row.append(make('span','Jahr '+year),track,make('strong',display('end',d,true)));parts.push(row);  // ↳ Ruft row.append auf.
+   }  // ↳ Ende von draw
+   get('series').replaceChildren(...parts);  // ↳ Ruft get auf.
+   const head=make('thead'),body=make('tbody'),titles=make('tr');  // ↳ Setzt head auf make('thead'),body=make('tbody'),t…
+   for(const title of ['Seit Beginn','Hof A','Hof B','B gegenüber A']){  // ↳ Steuert die Schleife mit const title of ['Seit Beginn','Hof A','Hof…
+     const cell=make('th',title);cell.scope='col';titles.append(cell);  // ↳ Setzt cell auf make('th',title);cell.scope='col';…
+   }  // ↳ Ende von draw
+   head.append(titles);  // ↳ Ruft head.append auf.
+   for(const [i,k] of keys.entries()){  // ↳ Steuert die Schleife mit const [i,k] of keys.entries())
+     const row=make('tr'),caption=make('th',fields[k][0]);caption.scope='row';  // ↳ Setzt row auf make('tr'),caption=make('th',field…
+     row.append(caption,make('td',display(k,base[i])),make('td',display(k,alt[i])),  // ↳ Ruft row.append auf.
+       make('td',display(k,alt[i]-base[i],true)));body.append(row);  // ↳ Ruft make auf.
+   }  // ↳ Ende von draw
+   get('rows').replaceChildren(head,body);  // ↳ Ruft get auf.
+ }  // ↳ Ende von draw
+ get('select').addEventListener('submit',event=>event.preventDefault());  // ↳ Ruft get auf.
+ get('select').addEventListener('change',draw);  // ↳ Ruft get auf.
+ draw();  // ↳ Ruft draw auf.
+ get('widget').hidden=false;  // ↳ Ruft get auf.
+})();  // ↳ Ende von draw

@@ -1,148 +1,148 @@
-using Bloom;
-using static Bloom.Result;
-namespace Tal;
+using Bloom;  // ↳ Importiert Bloom
+using static Bloom.Result;  // ↳ Importiert Bloom.Result
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 // The farm owns each batch once. A workshop maps those IDs to a queue and keeps
 // the actual completion day even when a jar waits for room in the store.
-public sealed class Workshop
-{
-    public int Id;
-    public List<int> Batches=[];
-    public Dictionary<int,int> Ready=[];
-    public const int Slots=3;
-}
+public sealed class Workshop  // ↳ Definiert die Klasse Workshop
+{  // ↳ Beginn von Workshop
+    public int Id;  // ↳ Legt Id vom Typ int an
+    public List<int> Batches=[];  // ↳ Initialisiert Batches mit []
+    public Dictionary<int,int> Ready=[];  // ↳ Initialisiert Ready mit []
+    public const int Slots=3;  // ↳ Initialisiert Slots mit 3
+}  // ↳ Ende von Workshop
 
-public sealed partial class Valley
-{
-    public const int PotWater = 2;
-    public Workshop? Stove(int id) => S.Workshops.Find(k => k.Id==id);
-    public Batch? Pot(int id) => F.Kitchen.Find(k => k.Id==id);
+public sealed partial class Valley  // ↳ Definiert die Klasse Valley
+{  // ↳ Beginn von Valley
+    public const int PotWater = 2;  // ↳ Initialisiert PotWater mit 2
+    public Workshop? Stove(int id) => S.Workshops.Find(k => k.Id==id);  // ↳ Stove liefert S.Workshops.Find(k => k.Id==id)
+    public Batch? Pot(int id) => F.Kitchen.Find(k => k.Id==id);  // ↳ Pot liefert F.Kitchen.Find(k => k.Id==id)
 
-    public int FreeIngredient(string key,int grade) =>
-        AvailableStock(key,grade);
+    public int FreeIngredient(string key,int grade) =>  // ↳ FreeIngredient liefert AvailableStock(key,grade)
+        AvailableStock(key,grade);  // ↳ Ruft AvailableStock auf
 
-    public bool IngredientHeld(string key,int grade) =>
-        Player.Jobs.Any(j=>j.Q==grade&&(j.Tool=="cook"&&Valley.Content.Goods[j.K].Input==key||j.Tool=="snack"&&j.K==key));
+    public bool IngredientHeld(string key,int grade) =>  // ↳ IngredientHeld liefert ob es einen Treffer in Player.Jobs gibt
+        Player.Jobs.Any(j=>j.Q==grade&&(j.Tool=="cook"&&Valley.Content.Goods[j.K].Input==key||j.Tool=="snack"&&j.K==key));  // ↳ Ruft Player.Jobs.Any auf
 
-    public Result Prepare(int id,string recipe,int grade)
-    {
-        var check=CheckCooking(id,recipe,grade);
-        if(check.Block!="")return No(check.Block);
-        var site=By(id)!;
-        var g=Content.Goods[recipe];
-        if(S.Water.Can<PotWater)Player.Jobs.Add(new("fill",Well.Door,Well.Id));
-        Player.Jobs.Add(new("cook",site.Door,id,recipe,grade));
-        return Yes($"{g.Name} vorgemerkt. Zutaten und Kosten fallen am Herd an.");
-    }
+    public Result Prepare(int id,string recipe,int grade)  // ↳ Definiert Prepare mit Rückgabetyp Result
+    {  // ↳ Beginn von Prepare
+        var check=CheckCooking(id,recipe,grade);  // ↳ Initialisiert check mit CheckCooking(id,recipe,grade)
+        if(check.Block!="")return No(check.Block);  // ↳ Ruft No mit check.Block auf, falls check.Block!=""
+        var site=By(id)!;  // ↳ Initialisiert site mit By(id)!
+        var g=Content.Goods[recipe];  // ↳ Initialisiert g mit Content.Goods[recipe]
+        if(S.Water.Can<PotWater)Player.Jobs.Add(new("fill",Well.Door,Well.Id));  // ↳ Ergänzt new("fill",Well.Door,Well.Id) in Player.Jobs, falls S.Water.Can<PotWater
+        Player.Jobs.Add(new("cook",site.Door,id,recipe,grade));  // ↳ Ergänzt new("cook",site.Door,id,recipe… in Player.Jobs
+        return Yes($"{g.Name} vorgemerkt. Zutaten und Kosten fallen am Herd an.");  // ↳ Ruft Yes auf
+    }  // ↳ Ende von Prepare
 
-    public Result FetchJar(int id,int batchId)
-    {
-        if(Stove(id) is not {} w||By(id) is not {Kind:"kitchen",Owner:0} site||
-            !w.Ready.ContainsKey(batchId)||Pot(batchId) is not {Left:0} batch)
-            return No("Hier steht kein fertiges Glas bereit.");
-        if(Player.Jobs.Count>0)return No("Schließe zuerst deine Arbeit ab.");
-        if(Stock>=Capacity)return No("Im Lager muss ein Platz frei sein.");
-        Player.Jobs.Add(new("jar",site.Door,id,batch.K,batch.Q,batchId));
-        return Yes($"{Valley.Content.Goods[batch.K].Name} wird abgeholt.");
-    }
+    public Result FetchJar(int id,int batchId)  // ↳ Definiert FetchJar mit Rückgabetyp Result
+    {  // ↳ Beginn von FetchJar
+        if(Stove(id) is not {} w||By(id) is not {Kind:"kitchen",Owner:0} site||  // ↳ Meldet die Ablehnung „Hier steht kein fertiges Glas bereit.“, falls Stove(id) is not {} w||By(id) is not…
+            !w.Ready.ContainsKey(batchId)||Pot(batchId) is not {Left:0} batch)  // ↳ Ergänzt die Bedingung Stove(id) is not {} w||By(id) is not…
+            return No("Hier steht kein fertiges Glas bereit.");  // ↳ Meldet die Ablehnung „Hier steht kein fertiges Glas bereit.“
+        if(Player.Jobs.Count>0)return No("Schließe zuerst deine Arbeit ab.");  // ↳ Meldet die Ablehnung „Schließe zuerst deine Arbeit ab.“, falls Player.Jobs.Count>0
+        if(Stock>=Capacity)return No("Im Lager muss ein Platz frei sein.");  // ↳ Meldet die Ablehnung „Im Lager muss ein Platz frei sein.“, falls Stock>=Capacity
+        Player.Jobs.Add(new("jar",site.Door,id,batch.K,batch.Q,batchId));  // ↳ Ergänzt new("jar",site.Door,id,batch.K… in Player.Jobs
+        return Yes($"{Valley.Content.Goods[batch.K].Name} wird abgeholt.");  // ↳ Ruft Yes auf
+    }  // ↳ Ende von FetchJar
 
-    internal bool ValidKitchen(TaskOrder j)
-    {
-        if(Stove(j.Id) is not {} w||By(j.Id) is not {Kind:"kitchen",Owner:0} site||
-            site.Door!=j.Goal||j.Buyer!=0||!Valley.Content.Recipe(j.K)||j.Q is <0 or >2)return false;
-        if(j.Tool=="jar")return w.Ready.ContainsKey(j.Units)&&Pot(j.Units) is {Left:0} b&&b.K==j.K&&j.Q==b.Q;
-        var g=Valley.Content.Goods[j.K];
-        return j.Tool=="cook"&&MissingPackage(j.K)==null&&j.Units==0&&w.Batches.Count<Workshop.Slots&&FreeIngredient(g.Input,j.Q)>=g.Count;
-    }
+    internal bool ValidKitchen(TaskOrder j)  // ↳ Definiert ValidKitchen mit Rückgabetyp bool
+    {  // ↳ Beginn von ValidKitchen
+        if(Stove(j.Id) is not {} w||By(j.Id) is not {Kind:"kitchen",Owner:0} site||  // ↳ Liefert false, falls Stove(j.Id) is not {} w||By(j.Id) is not…
+            site.Door!=j.Goal||j.Buyer!=0||!Valley.Content.Recipe(j.K)||j.Q is <0 or >2)return false;  // ↳ Verknüpft die Teilausdrücke mit !=
+        if(j.Tool=="jar")return w.Ready.ContainsKey(j.Units)&&Pot(j.Units) is {Left:0} b&&b.K==j.K&&j.Q==b.Q;  // ↳ Liefert w.Ready.ContainsKey(j.Units)&&Pot(j.Units)…, falls j.Tool=="jar"
+        var g=Valley.Content.Goods[j.K];  // ↳ Initialisiert g mit Valley.Content.Goods[j.K]
+        return j.Tool=="cook"&&MissingPackage(j.K)==null&&j.Units==0&&w.Batches.Count<Workshop.Slots&&FreeIngredient(g.Input,j.Q)>=g.Count;  // ↳ Liefert j.Tool=="cook"&&MissingPackage(j.K)=…
+    }  // ↳ Ende von ValidKitchen
 
-    Result DoKitchen(TaskOrder j)
-    {
-        if(!ValidKitchen(j))return No("Das Rezept ist nicht mehr verfügbar. Es wurde nichts verbraucht.");
-        var w=Stove(j.Id)!;
-        if(j.Tool=="cook"){
-            var g=Valley.Content.Goods[j.K];
-            if(S.Water.Can<PotWater)return No("Es fehlt Wasser in der Kanne.");
-            var plan=g.RequiresContainer?ForecastBatch(j.K,j.Q):null;
-            var inputs=Ingredients(g.Input,j.Q,g.Count);
-            var result=Game.CookWithStock(j.K,j.Q,()=>UsePackage(j.K));
-            if(!result.Ok)return result;
-            var started=F.Kitchen[^1];
-            if(plan?.Origin is {} origin){
-                Packs.Origins.Add(started.Id,origin);
-                started.Q=plan.OutputGrade;
-            }
-            Ledger.Inputs.Add(started.Id,inputs);
-            w.Batches.Add(started.Id);
-            S.Water.Consume(PotWater);
-            UseLots(g.Input,j.Q,g.Count);
-            return Yes($"{g.Name} angesetzt   ·   −{Euro.Show(g.Cost)}   ·   {PotWater} l");
-        }
-        int made=w.Ready[j.Units];
-        var collect=Game.Collect(j.Units);
-        if(!collect.Ok)return collect;
-        w.Batches.Remove(j.Units);
-        w.Ready.Remove(j.Units);
-        Packs.Origins.Remove(j.Units,out var cultivar);
-        List<Ingredient>? used=null;S.Flow?.Inputs.Remove(j.Units,out used);
-        S.Lots.Add(new(F.Next++,j.K,j.Q,1,made,made+ShelfLife(j.K)-1){Cultivar=cultivar,Inputs=used,Source=j.Id});
-        return collect;
-    }
+    Result DoKitchen(TaskOrder j)  // ↳ Definiert DoKitchen mit Rückgabetyp Result
+    {  // ↳ Beginn von DoKitchen
+        if(!ValidKitchen(j))return No("Das Rezept ist nicht mehr verfügbar. Es wurde nichts verbraucht.");  // ↳ Ruft No auf, falls !ValidKitchen(j)
+        var w=Stove(j.Id)!;  // ↳ Initialisiert w mit Stove(j.Id)!
+        if(j.Tool=="cook"){  // ↳ Führt den Zweig aus, wenn j.Tool=="cook"
+            var g=Valley.Content.Goods[j.K];  // ↳ Initialisiert g mit Valley.Content.Goods[j.K]
+            if(S.Water.Can<PotWater)return No("Es fehlt Wasser in der Kanne.");  // ↳ Meldet die Ablehnung „Es fehlt Wasser in der Kanne.“, falls S.Water.Can<PotWater
+            var plan=g.RequiresContainer?ForecastBatch(j.K,j.Q):null;  // ↳ Initialisiert plan mit je nach g.RequiresContainer entweder ForecastBatch(j.K… oder null
+            var inputs=Ingredients(g.Input,j.Q,g.Count);  // ↳ Initialisiert inputs mit Ingredients(g.Input,j.Q,g.Count)
+            var result=Game.CookWithStock(j.K,j.Q,()=>UsePackage(j.K));  // ↳ Initialisiert result mit Game.CookWithStock(j.K,j.Q,()=>UsePackage…
+            if(!result.Ok)return result;  // ↳ Liefert result, falls !result.Ok
+            var started=F.Kitchen[^1];  // ↳ Initialisiert started mit F.Kitchen[^1]
+            if(plan?.Origin is {} origin){  // ↳ Führt den Zweig aus, wenn plan?.Origin is {} origin
+                Packs.Origins.Add(started.Id,origin);  // ↳ Ergänzt started.Id in Packs.Origins
+                started.Q=plan.OutputGrade;  // ↳ Setzt started.Q auf plan.OutputGrade
+            }  // ↳ Ende von Bedingung plan?.Origin is {} origin
+            Ledger.Inputs.Add(started.Id,inputs);  // ↳ Ergänzt started.Id in Ledger.Inputs
+            w.Batches.Add(started.Id);  // ↳ Ergänzt started.Id in w.Batches
+            S.Water.Consume(PotWater);  // ↳ Ruft S.Water.Consume mit PotWater auf
+            UseLots(g.Input,j.Q,g.Count);  // ↳ Ruft UseLots auf
+            return Yes($"{g.Name} angesetzt   ·   −{Euro.Show(g.Cost)}   ·   {PotWater} l");  // ↳ Ruft Yes auf
+        }  // ↳ Ende von Bedingung j.Tool=="cook"
+        int made=w.Ready[j.Units];  // ↳ Initialisiert made mit w.Ready[j.Units]
+        var collect=Game.Collect(j.Units);  // ↳ Initialisiert collect mit Game.Collect(j.Units)
+        if(!collect.Ok)return collect;  // ↳ Liefert collect, falls !collect.Ok
+        w.Batches.Remove(j.Units);  // ↳ Entfernt j.Units aus w.Batches
+        w.Ready.Remove(j.Units);  // ↳ Entfernt j.Units aus w.Ready
+        Packs.Origins.Remove(j.Units,out var cultivar);  // ↳ Entfernt j.Units aus Packs.Origins
+        List<Ingredient>? used=null;S.Flow?.Inputs.Remove(j.Units,out used);  // ↳ Initialisiert used mit null
+        S.Lots.Add(new(F.Next++,j.K,j.Q,1,made,made+ShelfLife(j.K)-1){Cultivar=cultivar,Inputs=used,Source=j.Id});  // ↳ Ergänzt new(F.Next++,j.K,j.Q,1,made,made… in S.Lots
+        return collect;  // ↳ Liefert collect
+    }  // ↳ Ende von DoKitchen
 
-    HashSet<int> ActiveBatches()
-    {
-        HashSet<int> result=[];
-        foreach(var w in S.Workshops)
-            foreach(int id in w.Batches)
-                if(!w.Ready.ContainsKey(id)){result.Add(id);break;}
-        return result;
-    }
+    HashSet<int> ActiveBatches()  // ↳ Definiert ActiveBatches mit Rückgabetyp HashSet<int>
+    {  // ↳ Beginn von ActiveBatches
+        HashSet<int> result=[];  // ↳ Initialisiert result mit []
+        foreach(var w in S.Workshops)  // ↳ Verarbeitet jedes w aus S.Workshops
+            foreach(int id in w.Batches)  // ↳ Verarbeitet jedes id aus w.Batches
+                if(!w.Ready.ContainsKey(id)){result.Add(id);break;}  // ↳ Führt den Zweig aus, wenn !w.Ready.ContainsKey(id)
+        return result;  // ↳ Liefert result
+    }  // ↳ Ende von ActiveBatches
 
-    int FinishKitchen(Report report)
-    {
-        int lost=0;
-        var jobs=F.Kitchen.ToDictionary(b=>b.Id);
-        foreach(var w in S.Workshops){
-            foreach(int id in w.Batches.ToArray()){
-                Batch b=jobs[id];
-                if(b.Left>0)continue;
-                if(w.Ready.TryAdd(id,F.Day))continue;
-                if(w.Ready[id]+ShelfLife(b.K)>F.Day)continue;
-                w.Batches.Remove(id);
-                w.Ready.Remove(id);
-                F.Kitchen.Remove(b);
-                Packs.Origins.Remove(id);S.Flow?.Inputs.Remove(id);
-                lost++;
-            }
-        }
-        if(lost>0)report.Log.Events.Add($"In den Küchen sind {lost} Gläser verdorben.");
-        return lost;
-    }
+    int FinishKitchen(Report report)  // ↳ Definiert FinishKitchen mit Rückgabetyp int
+    {  // ↳ Beginn von FinishKitchen
+        int lost=0;  // ↳ Initialisiert lost mit 0
+        var jobs=F.Kitchen.ToDictionary(b=>b.Id);  // ↳ Initialisiert jobs mit F.Kitchen.ToDictionary(b=>b.Id)
+        foreach(var w in S.Workshops){  // ↳ Verarbeitet jedes w aus S.Workshops
+            foreach(int id in w.Batches.ToArray()){  // ↳ Verarbeitet jedes id aus w.Batches.ToArray()
+                Batch b=jobs[id];  // ↳ Initialisiert b mit jobs[id]
+                if(b.Left>0)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls b.Left>0
+                if(w.Ready.TryAdd(id,F.Day))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls w.Ready.TryAdd(id,F.Day)
+                if(w.Ready[id]+ShelfLife(b.K)>F.Day)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls w.Ready[id]+ShelfLife(b.K)>F.Day
+                w.Batches.Remove(id);  // ↳ Entfernt id aus w.Batches
+                w.Ready.Remove(id);  // ↳ Entfernt id aus w.Ready
+                F.Kitchen.Remove(b);  // ↳ Entfernt b aus F.Kitchen
+                Packs.Origins.Remove(id);S.Flow?.Inputs.Remove(id);  // ↳ Entfernt id aus Packs.Origins
+                lost++;  // ↳ Erhöht lost um eins
+            }  // ↳ Ende von Schleife über w.Batches.ToArray()
+        }  // ↳ Ende von Schleife über S.Workshops
+        if(lost>0)report.Log.Events.Add($"In den Küchen sind {lost} Gläser verdorben.");  // ↳ Ergänzt $"In den Küchen sind {lost}… in report.Log.Events, falls lost>0
+        return lost;  // ↳ Liefert lost
+    }  // ↳ Ende von FinishKitchen
 
-    internal static void ValidateWorkshops(State s,HashSet<int> ids)
-    {
-        void Check(bool valid){
-            if(!valid)throw new InvalidDataException("Ungültige Küche oder Verarbeitung.");
-        }
-        var farm=s.Farm;
-        var kitchens=s.Sites.Where(b=>b.Kind=="kitchen").Select(b=>b.Id).ToHashSet();
-        var jobs=farm.Kitchen.ToDictionary(b=>b.Id);
-        foreach(var k in s.Workshops){
-            Check(kitchens.Remove(k.Id)&&k.Batches.Count<=Workshop.Slots&&k.Ready.Keys.All(k.Batches.Contains));
-            bool active=false;
-            foreach(int id in k.Batches){
-                Check(id>0&&id<farm.Next&&ids.Add(id)&&jobs.ContainsKey(id));
-                Batch b=jobs[id];jobs.Remove(id);
-                Check(Valley.Content.Recipe(b.K)&&b.Q is >=0 and <=2);
-                int nights=Valley.Content.Goods[b.K].Nights;
-                Check(b.Left>=0&&b.Left<=nights);
-                if(b.Left==0){
-                    Check(!active&&k.Ready.TryGetValue(id,out int day)&&day>nights&&day<=farm.Day&&day+ShelfLife(b.K)>farm.Day);
-                }else{
-                    Check(!k.Ready.ContainsKey(id)&&(!active||b.Left==nights));
-                    active=true;
-                }
-            }
-        }
-        Check(kitchens.Count==0&&jobs.Count==0&&farm.Up["kitchen"]==s.Workshops.Count);
-    }
-}
+    internal static void ValidateWorkshops(State s,HashSet<int> ids)  // ↳ Definiert die Aktion ValidateWorkshops
+    {  // ↳ Beginn von ValidateWorkshops
+        void Check(bool valid){  // ↳ Definiert die lokale Funktion Check
+            if(!valid)throw new InvalidDataException("Ungültige Küche oder Verarbeitung.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls !valid
+        }  // ↳ Ende von Check
+        var farm=s.Farm;  // ↳ Initialisiert farm mit s.Farm
+        var kitchens=s.Sites.Where(b=>b.Kind=="kitchen").Select(b=>b.Id).ToHashSet();  // ↳ Initialisiert kitchens mit s.Sites.Where(b=>b.Kind=="kitchen").Select…
+        var jobs=farm.Kitchen.ToDictionary(b=>b.Id);  // ↳ Initialisiert jobs mit farm.Kitchen.ToDictionary(b=>b.Id)
+        foreach(var k in s.Workshops){  // ↳ Verarbeitet jedes k aus s.Workshops
+            Check(kitchens.Remove(k.Id)&&k.Batches.Count<=Workshop.Slots&&k.Ready.Keys.All(k.Batches.Contains));  // ↳ Prüft kitchens.Remove(k.Id)&&k.Batches…
+            bool active=false;  // ↳ Initialisiert active mit false
+            foreach(int id in k.Batches){  // ↳ Verarbeitet jedes id aus k.Batches
+                Check(id>0&&id<farm.Next&&ids.Add(id)&&jobs.ContainsKey(id));  // ↳ Prüft id>0&&id<farm.Next&&ids.Add(id…
+                Batch b=jobs[id];jobs.Remove(id);  // ↳ Initialisiert b mit jobs[id]
+                Check(Valley.Content.Recipe(b.K)&&b.Q is >=0 and <=2);  // ↳ Prüft Valley.Content.Recipe(b.K)&&b.Q…
+                int nights=Valley.Content.Goods[b.K].Nights;  // ↳ Initialisiert nights mit Valley.Content.Goods[b.K].Nights
+                Check(b.Left>=0&&b.Left<=nights);  // ↳ Prüft b.Left>=0&&b.Left<=nights
+                if(b.Left==0){  // ↳ Führt den Zweig aus, wenn b.Left==0
+                    Check(!active&&k.Ready.TryGetValue(id,out int day)&&day>nights&&day<=farm.Day&&day+ShelfLife(b.K)>farm.Day);  // ↳ Prüft !active&&k.Ready.TryGetValue(id…
+                }else{  // ↳ Ende von Bedingung b.Left==0
+                    Check(!k.Ready.ContainsKey(id)&&(!active||b.Left==nights));  // ↳ Prüft !k.Ready.ContainsKey(id)&&…
+                    active=true;  // ↳ Setzt active auf true
+                }  // ↳ Ende von Alternativzweig
+            }  // ↳ Ende von Schleife über k.Batches
+        }  // ↳ Ende von Schleife über s.Workshops
+        Check(kitchens.Count==0&&jobs.Count==0&&farm.Up["kitchen"]==s.Workshops.Count);  // ↳ Prüft kitchens.Count==0&&jobs.Count=…
+    }  // ↳ Ende von ValidateWorkshops
+}  // ↳ Ende von Valley

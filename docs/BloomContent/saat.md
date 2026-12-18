@@ -13,7 +13,7 @@ saat.jungapfel · Baumschule · Katalogisiert · Datenstruktur vollständig · S
 
 Sortenecht aus der Baumschule. Die Pflanzung benötigt einen erreichbaren Standort und freien Kronenraum.
 
-**Siehe auch** [Apfel](ware.md#ware.apple) · [Blühkalender](labor.md#labor.pollen) · [Sortenschild](dekor.md#dekor.schild) · [Baumschule](firma.md#firma.schule) · [Pflanzpfahl](mittel.md#mittel.stab) · [Apfelunterlage](saat.md#saat.unterlage) · [Discovery](sort.md#sort.discovery) · [James Grieve](sort.md#sort.grieve) · [Cox’s Orange Pippin](sort.md#sort.cox) · [Bramley’s Seedling](sort.md#sort.bramley) · [Streuobstwiese](stil.md#stil.wiese) · [Baum pflanzen](szene.md#szene.baum)
+**Siehe auch** [Apfel](ware.md#ware.apple) · [Blühkalender](labor.md#labor.pollen) · [Sortenschild](dekor.md#dekor.schild) · [Baumschule](firma.md#firma.schule) · [Pflanzpfahl](mittel.md#mittel.stab) · [Apfelunterlage](saat.md#saat.unterlage) · [Discovery](sort.md#sort.discovery) · [James Grieve](sort.md#sort.grieve) · [Cox’s Orange Pippin](sort.md#sort.cox) · [Bramley’s Seedling](sort.md#sort.bramley) · [Konstantinopeler Apfelquitte](sort.md#sort.apfelquitte) · [Hauszwetschge](sort.md#sort.hauszwetschge) · [Ungarische Beste](sort.md#sort.ungarischebeste) · [Roter Weinbergpfirsich](sort.md#sort.weinbergpfirsich) · [Granatapfel Provence](sort.md#sort.granatapfel) · [Streuobstwiese](stil.md#stil.wiese) · [Baum pflanzen](szene.md#szene.baum)
 
 **Belege** [bluete](Quellen.md#bluete) · OrchardTree
 
@@ -187,7 +187,7 @@ saat.pumpkin · Saatportion · Katalogisiert · Datenstruktur vollständig · Si
 
 saat.lavender · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-17,00 € je Portion. Im Beet ist Echter Lavendel gemeint. Zum zweiten Schnitt weiter versorgen.
+17,00 € je Portion. Echten Lavendel bei Reife zurückschneiden. Die Wurzeln bleiben auch nach dem zweiten Schnitt und treiben bei guter Versorgung neu aus.
 
 **Siehe auch** [Lavendel](flora.md#fl-114) · [Lavendel](ware.md#ware.lavender)
 
@@ -308,8 +308,140 @@ saat.basil · Saatportion · Katalogisiert · Datenstruktur vollständig · Simu
 
 saat.chive · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-10,30 € je Portion. Röhrige Blätter wachsen nach. Hier ist ein Bestand auf vier Schnitte begrenzt, auch wenn die Art mehrjährig ist.
+10,30 € je Portion. Bei Reife zurückschneiden, damit die röhrigen Blätter immer wieder nachwachsen. Normales Ernten räumt den Bestand nach vier Ernten.
 
 **Siehe auch** [Schnittlauch](flora.md#fl-176) · [Schnittlauch](ware.md#ware.chive)
 
 **Belege** [spiel](Quellen.md#spiel) · PlantBook · chive
+
+<a id="saat.cucumber"></a>
+## Gurke · Saatgut
+
+saat.cucumber · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+13,85 € je Portion. Rankt am Boden wie die Zucchini und braucht viel Wasser. Zwei Gurken gleicher Güte ergeben ein Glas Gewürzgurken.
+
+**Siehe auch** [Gurke](flora.md#fl-071) · [Gurke](ware.md#ware.cucumber)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · cucumber
+
+<a id="saat.onion"></a>
+## Zwiebel · Saatgut
+
+saat.onion · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+6,95 € je Portion. Eine Ernte. Trocken gelagert hält die Zwiebel lange. Nach Lauchgewächsen wie Schnittlauch bleibt die Familie gleich.
+
+**Siehe auch** [Zwiebel](flora.md#fl-222) · [Zwiebel](ware.md#ware.onion)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · onion
+
+<a id="saat.garlic"></a>
+## Knoblauch · Saatgut
+
+saat.garlic · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+12,40 € je Portion. Im Herbst stecken, im Winter ruhen lassen. Wenig Wasser, lange Lagerzeit. Dieselbe Familie wie Zwiebel und Schnittlauch.
+
+**Siehe auch** [Knoblauch](flora.md#fl-102) · [Knoblauch](ware.md#ware.garlic)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · garlic
+
+<a id="saat.lambslettuce"></a>
+## Feldsalat · Saatgut
+
+saat.lambslettuce · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+5,60 € je Portion. Kleine Rosetten für Herbst und Winter. Verträgt Kälte und Halbschatten. Einmal geerntet, dann ist das Beet frei.
+
+**Siehe auch** [Feldsalat](flora.md#fl-053) · [Feldsalat](ware.md#ware.lambslettuce)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · lambslettuce
+
+<a id="saat.parsley"></a>
+## Petersilie · Saatgut
+
+saat.parsley · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+6,80 € je Portion. Langsamer Start, dann vier Schnitte. Nicht nach Möhre, Fenchel oder Sellerie setzen, alle sind Doldenblütler.
+
+**Siehe auch** [Petersilie](flora.md#fl-145) · [Petersilie](ware.md#ware.parsley)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · parsley
+
+<a id="saat.fennel"></a>
+## Fenchel · Saatgut
+
+saat.fennel · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+11,20 € je Portion. Geerntet wird die verdickte Blattbasis. Gleichmäßig feucht halten, sonst schießt er. Dieselbe Familie wie Möhre.
+
+**Siehe auch** [Fenchel](flora.md#fl-055) · [Fenchel](ware.md#ware.fennel)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · fennel
+
+<a id="saat.broccoli"></a>
+## Brokkoli · Saatgut
+
+saat.broccoli · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+12,85 € je Portion. Geerntet wird die grüne Blütenknospe. Danach treiben kleinere Seitenröschen nach. Viel Stickstoff, kühle Zeit bevorzugt.
+
+**Siehe auch** [Brokkoli](flora.md#fl-022) · [Brokkoli](ware.md#ware.broccoli)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · broccoli
+
+<a id="saat.watermelon"></a>
+## Wassermelone · Saatgut
+
+saat.watermelon · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+15,90 € je Portion. Braucht den ganzen Sommer, Wärme und tiefe Wurzeln. Eine große Frucht je Beet, gefragt im Wiesencafé.
+
+**Siehe auch** [Wassermelone](flora.md#fl-201) · [Wassermelone](ware.md#ware.watermelon)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · watermelon
+
+<a id="saat.broadbean"></a>
+## Ackerbohne · Saatgut
+
+saat.broadbean · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+9,60 € je Portion. Früh säen, verträgt Kühle. Zwei Pflückdurchgänge mit wenig Stickstoff. Nach Erbse und Buschbohne bleibt die Familie gleich.
+
+**Siehe auch** [Ackerbohne](flora.md#fl-001) · [Ackerbohne](ware.md#ware.broadbean)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · broadbean
+
+<a id="saat.potato"></a>
+## Kartoffel · Saatgut
+
+saat.potato · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+9,80 € je Portion. Knollen tief anhäufeln. Grüne Knollen und das Kraut nicht essen. Nicht nach Tomate, beide sind Nachtschattengewächse.
+
+**Siehe auch** [Kartoffel](flora.md#fl-096) · [Kartoffel](ware.md#ware.potato)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · potato
+
+<a id="saat.celery"></a>
+## Sellerie · Saatgut
+
+saat.celery · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+8,90 € je Portion. Lange Kultur mit hohem Kalibedarf. Die Knolle lagert gut. Dieselbe Familie wie Möhre, Petersilie und Fenchel.
+
+**Siehe auch** [Sellerie](flora.md#fl-180) · [Sellerie](ware.md#ware.celery)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · celery
+
+<a id="saat.mint"></a>
+## Pfefferminze · Saatgut
+
+saat.mint · Saatportion · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+8,40 € je Portion. Mag Halbschatten. Zurückschneiden lässt die Wurzeln stehen. Normales Ernten räumt nach vier Ernten. Frisch fürs Café oder als Sirup.
+
+**Siehe auch** [Pfefferminze](flora.md#fl-146) · [Pfefferminze](ware.md#ware.mint)
+
+**Belege** [spiel](Quellen.md#spiel) · PlantBook · mint

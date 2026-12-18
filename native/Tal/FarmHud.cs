@@ -1,379 +1,379 @@
-using Godot;
-using Bloom;
-namespace Tal;
+using Godot;  // ↳ Importiert Godot
+using Bloom;  // ↳ Importiert Bloom
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public partial class Hud
-{
+public partial class Hud  // ↳ Definiert die Klasse Hud
+{  // ↳ Beginn von Hud
     // Edge-anchored blocks share one transform for paint, pointer and keyboard focus.
-    void FarmHud(){
-        float z=HudZoom;
-        var size=ScreenSize;
-        BeginBlock(new((size.X-1600*z)*.5f,0),z);
-        Header();
-        EndBlock();
-        BeginBlock(new((size.X-1600*z)*.5f,size.Y-900*z),z);
-        Dock();
-        EndBlock();
-        BeginBlock(new(0,size.Y-900*z),z);
-        HelpCorner();
-        EndBlock();
-        BeginBlock(new(size.X-1600*z,size.Y-900*z),z);
-        atlas=default;
-        if(!InPanel||StylePrefs.Dock==-1||folded||ScreenSize.Y-260*z>Math.Max(StylePrefs.Y,116)+590*StylePrefs.Size*.01f)Mini();
-        EndBlock();
-        BeginBlock(new(InPanel&&StylePrefs.Dock==-1?35+388*StylePrefs.Size*.01f:0,0),z);
-        Navigation();
-        EndBlock();
-    }
+    void FarmHud(){  // ↳ Definiert die Aktion FarmHud
+        float z=HudZoom;  // ↳ Initialisiert z mit HudZoom
+        var size=ScreenSize;  // ↳ Initialisiert size mit ScreenSize
+        BeginBlock(new((size.X-1600*z)*.5f,0),z);  // ↳ Ruft BeginBlock auf
+        Header();  // ↳ Ruft Header auf
+        EndBlock();  // ↳ Ruft EndBlock auf
+        BeginBlock(new((size.X-1600*z)*.5f,size.Y-900*z),z);  // ↳ Ruft BeginBlock auf
+        Dock();  // ↳ Ruft Dock auf
+        EndBlock();  // ↳ Ruft EndBlock auf
+        BeginBlock(new(0,size.Y-900*z),z);  // ↳ Ruft BeginBlock auf
+        HelpCorner();  // ↳ Ruft HelpCorner auf
+        EndBlock();  // ↳ Ruft EndBlock auf
+        BeginBlock(new(size.X-1600*z,size.Y-900*z),z);  // ↳ Ruft BeginBlock auf
+        atlas=default;  // ↳ Setzt atlas auf default
+        if(!InPanel||StylePrefs.Dock==-1||folded||ScreenSize.Y-260*z>Math.Max(StylePrefs.Y,116)+590*StylePrefs.Size*.01f)Mini();  // ↳ Ruft Mini auf, falls !InPanel||StylePrefs.Dock=…
+        EndBlock();  // ↳ Ruft EndBlock auf
+        BeginBlock(new(InPanel&&StylePrefs.Dock==-1?35+388*StylePrefs.Size*.01f:0,0),z);  // ↳ Ruft BeginBlock auf
+        Navigation();  // ↳ Ruft Navigation auf
+        EndBlock();  // ↳ Ruft EndBlock auf
+    }  // ↳ Ende von FarmHud
 
     // Die Leisten stehen in jedem Bild. Ihre Befehle und Texte entstehen deshalb
     // einmal und werden nur bei geändertem Wert neu gebildet.
-    static readonly string[] InfoIds=["Info 0","Info 1","Info 2","Info 3"],SpeedIds=["II","1×","2×","4×"];
-    static readonly int[] ToolGroup=[0,1,1,2,2,2,2,3,3,3];
-    static readonly string?[] ToolKeys=[null,null,null,null,null,null,null,"build","land","shop"];
-    Action[]? toolRuns,speedRuns,infoRuns;
-    Action? flipNav,openFarm,openSaves,openStation,openDay,openHelp,openMenu;
-    Key farmKey=Key.None;
-    string farmId="";
-    static string Held<K>(ref (K key,string? text) slot,K key,Func<K,string> make) where K:IEquatable<K>{
-        if(slot.text==null||!slot.key.Equals(key))slot=(key,make(key));
-        return slot.text!;
-    }
-    (decimal,string?) moneyText,wellText;
-    ((decimal,int),string?) canText;
-    ((int,int),string?) stockText,stampText;
-    (int,string?) areaText,clockText;
-    void Header(){
-        Card(18,21,1564,78,Pine,Botanical.Sheet);
-        void Rule(float x)=>DrawLine(new(x,37),new(x,82),new Color(Edge,.55f),1);
-        flipNav??=()=>{StylePrefs.CompactNav=!StylePrefs.CompactNav;App.PersistDesk();};
-        Face(FaceRole.Flat,new(26,30,72,60),"Navigation",flipNav,
-            tip:StylePrefs.CompactNav?"Navigation mit Beschriftungen einblenden.":"Nur die Symbole der Navigation anzeigen.");
-        Sign("leaf",63,60,50,Mint);
-        var key=App.Shortcut("farm");
-        if(key!=farmKey||farmId==""){farmKey=key;farmId="Betrieb   "+key;}
-        openFarm??=()=>App.Open("farm");
-        Face(FaceRole.Flat,new(101,28,234,64),farmId,openFarm);
-        int owned=0;
-        foreach(var plot in S.Land)if(plot.Owner==0)owned++;
-        T(Held(ref areaText,ParcelArea*owned,static a=>"Mein Hof   ·   "+AreaText(a)),105,46,229,24,Milk,false,true);
-        if(stampText.Item2==null||stampText.Item1!=(F.Day,F.Year)){stampText=((F.Day,F.Year),$"{F.Stamp}   ·   Tag {F.Day}");}
-        T(stampText.Item2!,105,73,229,16,Sub,false,true);
-        openSaves??=()=>App.Open("profiles");
-        Face(FaceRole.Flat,new(339,32,55,56),"Spielstände",openSaves,tip:"Stand sichern, Hof laden oder neues Spiel beginnen.   F2");
-        Sign("save",367,60,30,Milk);
+    static readonly string[] InfoIds=["Info 0","Info 1","Info 2","Info 3"],SpeedIds=["II","1×","2×","4×"];  // ↳ Legt InfoIds, SpeedIds vom Typ string[] an
+    static readonly int[] ToolGroup=[0,1,1,2,2,2,2,3,3,3];  // ↳ Initialisiert ToolGroup mit [0,1,1,2,2,2,2,3,3,3]
+    static readonly string?[] ToolKeys=[null,null,null,null,null,null,null,"build","land","shop"];  // ↳ Initialisiert ToolKeys mit [null,null,null,null,null,null,null…
+    Action[]? toolRuns,speedRuns,infoRuns;  // ↳ Legt toolRuns, speedRuns, infoRuns vom Typ Action[]? an
+    Action? flipNav,openFarm,openSaves,openStation,openDay,openHelp,openMenu;  // ↳ Legt flipNav, openFarm, openSaves, openStation, openDay, openHelp, openMenu vom Typ Action? an
+    Key farmKey=Key.None;  // ↳ Initialisiert farmKey mit Key.None
+    string farmId="";  // ↳ Initialisiert farmId mit ""
+    static string Held<K>(ref (K key,string? text) slot,K key,Func<K,string> make) where K:IEquatable<K>{  // ↳ Definiert Held mit Rückgabetyp string
+        if(slot.text==null||!slot.key.Equals(key))slot=(key,make(key));  // ↳ Setzt slot auf (key,make(key)), falls slot.text==null||!slot.key.Equals(key)
+        return slot.text!;  // ↳ Liefert slot.text!
+    }  // ↳ Ende von Held
+    (decimal,string?) moneyText,wellText;  // ↳ Legt moneyText, wellText vom Typ (decimal,string?) an
+    ((decimal,int),string?) canText;  // ↳ Legt canText vom Typ ((decimal,int),string?) an
+    ((int,int),string?) stockText,stampText;  // ↳ Legt stockText, stampText vom Typ ((int,int),string?) an
+    (int,string?) areaText,clockText;  // ↳ Legt areaText, clockText vom Typ (int,string?) an
+    void Header(){  // ↳ Definiert die Aktion Header
+        Card(18,21,1564,78,Pine,Botanical.Sheet);  // ↳ Ruft Card auf
+        void Rule(float x)=>DrawLine(new(x,37),new(x,82),new Color(Edge,.55f),1);  // ↳ Definiert die lokale Funktion Rule
+        flipNav??=()=>{StylePrefs.CompactNav=!StylePrefs.CompactNav;App.PersistDesk();};  // ↳ Setzt flipNav nur dann auf ()=>{StylePrefs.CompactNav…, wenn der Wert fehlt
+        Face(FaceRole.Flat,new(26,30,72,60),"Navigation",flipNav,  // ↳ Ruft Face auf
+            tip:StylePrefs.CompactNav?"Navigation mit Beschriftungen einblenden.":"Nur die Symbole der Navigation anzeigen.");  // ↳ Übergibt StylePrefs.CompactNav?"Navigation mit…
+        Sign("leaf",63,60,50,Mint);  // ↳ Ruft Sign auf
+        var key=App.Shortcut("farm");  // ↳ Initialisiert key mit App.Shortcut("farm")
+        if(key!=farmKey||farmId==""){farmKey=key;farmId="Betrieb   "+key;}  // ↳ Führt den Zweig aus, wenn key!=farmKey||farmId==""
+        openFarm??=()=>App.Open("farm");  // ↳ Setzt openFarm nur dann auf ()=>App.Open("farm"), wenn der Wert fehlt
+        Face(FaceRole.Flat,new(101,28,234,64),farmId,openFarm);  // ↳ Ruft Face auf
+        int owned=0;  // ↳ Initialisiert owned mit 0
+        foreach(var plot in S.Land)if(plot.Owner==0)owned++;  // ↳ Verarbeitet jedes plot aus S.Land
+        T(Held(ref areaText,ParcelArea*owned,static a=>"Mein Hof   ·   "+AreaText(a)),105,46,229,24,Milk,false,true);  // ↳ Ruft T auf
+        if(stampText.Item2==null||stampText.Item1!=(F.Day,F.Year)){stampText=((F.Day,F.Year),$"{F.Stamp}   ·   Tag {F.Day}");}  // ↳ Führt den Zweig aus, wenn stampText.Item2==null||stampText.Item1!=…
+        T(stampText.Item2!,105,73,229,16,Sub,false,true);  // ↳ Ruft T auf
+        openSaves??=()=>App.Open("profiles");  // ↳ Setzt openSaves nur dann auf ()=>App.Open("profiles"), wenn der Wert fehlt
+        Face(FaceRole.Flat,new(339,32,55,56),"Spielstände",openSaves,tip:"Stand sichern, Hof laden oder neues Spiel beginnen.   F2");  // ↳ Ruft Face auf
+        Sign("save",367,60,30,Milk);  // ↳ Ruft Sign auf
 
-        var water=S.Water;
-        infoRuns??=[()=>App.Open("ledger"),()=>App.Open("supply"),()=>App.Inspect(V.Well.Id,false),()=>App.Inspect(V.Well.Id,false)];
-        void Value(int i,int start,int end,string icon,string title,string text){
-            Rule(start);
-            Face(FaceRole.Flat,new(start+5,28,end-start-10,63),InfoIds[i],infoRuns![i]);
-            Sign(icon,start+35,60,i==2?38:34,Mint);
-            T(title,start+63,44,end-start-70,15,Sub);
-            T(text,start+63,68,end-start-70,22,Milk,false,true);
-        }
-        Value(0,409,571,"cash","Kasse",Held(ref moneyText,F.Money,static m=>Euro.Show(m)));
-        Value(1,571,719,"box","Vorrat",Held(ref stockText,(V.Stock,V.Capacity),static k=>$"{k.Item1} / {k.Item2}"));
-        Value(2,719,885,"water","Gießkanne",Held(ref canText,(water.Can,water.LitresPerCan),static k=>$"{Measures.Number(k.Item1,Unit.Litre)} / {k.Item2} l"));
-        Box(782,81,82,5,new Color(Ink,.8f),2);
-        Box(782,81,82*Math.Clamp((float)water.Can/water.LitresPerCan,0,1),5,StylePrefs.ColourAssist?Ice:new("75d1ab"),2);
-        Value(3,885,1040,"well","Brunnen",Held(ref wellText,water.Well,static w=>Litres(w)));
-        Rule(1040);
-        openStation??=()=>App.StartMenu("station");
-        Face(FaceRole.Flat,new(1048,31,66,57),"Wetter",openStation);
-        SkyIcon(new(1085,60));
-        openDay??=()=>App.Open("day");
-        Face(FaceRole.Flat,new(1115,32,84,55),"Uhrzeit",openDay,tip:"Tagesablauf und Ruhezeit planen.");
-        T(Held(ref clockText,(int)F.Minutes,static m=>$"{m/60:00}:{m%60:00}"),1115,60,82,27,Milk,false,true);
-        speedRuns??=[()=>App.SpeedMode(0),()=>App.SpeedMode(1),()=>App.SpeedMode(2),()=>App.SpeedMode(4)];
-        var stop=App.Panel switch{"morning"=>"Schließe zuerst die Morgenrunde.","route"=>"Beende zuerst die Routenplanung.",_=>null};
-        for(int i=0;i<4;i++){
-            int speed=i==0?0:1<<(i-1);
-            int x=1207+49*i;
-            bool chosen=speed==0?App.Frozen:!App.Frozen&&App.Speed==speed;
+        var water=S.Water;  // ↳ Initialisiert water mit S.Water
+        infoRuns??=[()=>App.Open("ledger"),()=>App.Open("supply"),()=>App.Inspect(V.Well.Id,false),()=>App.Inspect(V.Well.Id,false)];  // ↳ Setzt infoRuns nur dann auf [()=>App.Open("ledger"),()…, wenn der Wert fehlt
+        void Value(int i,int start,int end,string icon,string title,string text){  // ↳ Definiert die lokale Funktion Value
+            Rule(start);  // ↳ Ruft Rule mit start auf
+            Face(FaceRole.Flat,new(start+5,28,end-start-10,63),InfoIds[i],infoRuns![i]);  // ↳ Ruft Face auf
+            Sign(icon,start+35,60,i==2?38:34,Mint);  // ↳ Ruft Sign auf
+            T(title,start+63,44,end-start-70,15,Sub);  // ↳ Ruft T auf
+            T(text,start+63,68,end-start-70,22,Milk,false,true);  // ↳ Ruft T auf
+        }  // ↳ Ende von Value
+        Value(0,409,571,"cash","Kasse",Held(ref moneyText,F.Money,static m=>Euro.Show(m)));  // ↳ Ruft Value auf
+        Value(1,571,719,"box","Vorrat",Held(ref stockText,(V.Stock,V.Capacity),static k=>$"{k.Item1} / {k.Item2}"));  // ↳ Ruft Value auf
+        Value(2,719,885,"water","Gießkanne",Held(ref canText,(water.Can,water.LitresPerCan),static k=>$"{Measures.Number(k.Item1,Unit.Litre)} / {k.Item2} l"));  // ↳ Ruft Value auf
+        Box(782,81,82,5,new Color(Ink,.8f),2);  // ↳ Ruft Box auf
+        Box(782,81,82*Math.Clamp((float)water.Can/water.LitresPerCan,0,1),5,StylePrefs.ColourAssist?Ice:new("75d1ab"),2);  // ↳ Ruft Box auf
+        Value(3,885,1040,"well","Brunnen",Held(ref wellText,water.Well,static w=>Litres(w)));  // ↳ Ruft Value auf
+        Rule(1040);  // ↳ Ruft Rule mit 1040 auf
+        openStation??=()=>App.StartMenu("station");  // ↳ Setzt openStation nur dann auf ()=>App.StartMenu("station"), wenn der Wert fehlt
+        Face(FaceRole.Flat,new(1048,31,66,57),"Wetter",openStation);  // ↳ Ruft Face auf
+        SkyIcon(new(1085,60));  // ↳ Ruft SkyIcon mit new(1085,60) auf
+        openDay??=()=>App.Open("day");  // ↳ Setzt openDay nur dann auf ()=>App.Open("day"), wenn der Wert fehlt
+        Face(FaceRole.Flat,new(1115,32,84,55),"Uhrzeit",openDay,tip:"Tagesablauf und Ruhezeit planen.");  // ↳ Ruft Face auf
+        T(Held(ref clockText,(int)F.Minutes,static m=>$"{m/60:00}:{m%60:00}"),1115,60,82,27,Milk,false,true);  // ↳ Ruft T auf
+        speedRuns??=[()=>App.SpeedMode(0),()=>App.SpeedMode(1),()=>App.SpeedMode(2),()=>App.SpeedMode(4)];  // ↳ Setzt speedRuns nur dann auf [()=>App.SpeedMode(0),()=>App…, wenn der Wert fehlt
+        var stop=App.Panel switch{"morning"=>"Schließe zuerst die Morgenrunde.","route"=>"Beende zuerst die Routenplanung.",_=>null};  // ↳ Initialisiert stop mit den passenden Fall für App.Panel
+        for(int i=0;i<4;i++){  // ↳ Wiederholt den Schritt, solange i<4
+            int speed=i==0?0:1<<(i-1);  // ↳ Initialisiert speed mit je nach i==0 entweder 0 oder 1<<(i-1)
+            int x=1207+49*i;  // ↳ Initialisiert x mit 1207+49*i
+            bool chosen=speed==0?App.Frozen:!App.Frozen&&App.Speed==speed;  // ↳ Initialisiert chosen mit je nach speed==0 entweder App.Frozen oder !App.Frozen&&App…
             // Tempo ist eine Wahl aus vier Stufen: Messingrahmen und Marke statt Hauptfarbe.
-            var fg=Face(FaceRole.Option,new(x,39,42,42),SpeedIds[i],speedRuns[i],chosen,stop==null,stop);
-            if(i==0)Sign("pause",x+21,59,19,fg);
-            else WriteSized(display,SpeedIds[i],x+3,59,36,20,fg,HorizontalAlignment.Center,true);
-        }
-        Rule(1410);
-        Face(FaceRole.Secondary,new(1421,37,147,46),"Ausruhen",openDay);
-        Sign("moon",1446,60,28,Milk);
-        T("Ausruhen",1466,60,94,19,Milk,true,true);
-    }
+            var fg=Face(FaceRole.Option,new(x,39,42,42),SpeedIds[i],speedRuns[i],chosen,stop==null,stop);  // ↳ Initialisiert fg mit Face(FaceRole.Option,new(x,39,42,42)…
+            if(i==0)Sign("pause",x+21,59,19,fg);  // ↳ Ruft Sign auf, falls i==0
+            else WriteSized(display,SpeedIds[i],x+3,59,36,20,fg,HorizontalAlignment.Center,true);  // ↳ Führt den Alternativzweig aus
+        }  // ↳ Ende von Zählschleife
+        Rule(1410);  // ↳ Ruft Rule mit 1410 auf
+        Face(FaceRole.Secondary,new(1421,37,147,46),"Ausruhen",openDay);  // ↳ Ruft Face auf
+        Sign("moon",1446,60,28,Milk);  // ↳ Ruft Sign auf
+        T("Ausruhen",1466,60,94,19,Milk,true,true);  // ↳ Zeichnet den Text „Ausruhen“
+    }  // ↳ Ende von Header
     // Werkzeugleiste: zehn Werkzeuge in vier Gruppen. Das gewählte Werkzeug trägt
     // die goldene Platte, hebt sich um vier Punkt und zeigt eine Marke. Es ist
     // eine dauerhafte Auswahl und keine Haupthandlung.
-    internal const float DockTop=782,DockHeight=100;
-    void Dock(){
-        Card(237,DockTop,1127,DockHeight,Pine,Botanical.Sheet);
-        toolRuns??=[..Tools.Select(tool=>(Action)(()=>App.SwitchTool(tool)))];
-        float x=252;
-        for(int i=0;i<Tools.Length;i++){
-            string tool=Tools[i];
-            if(i>0&&ToolGroup[i]!=ToolGroup[i-1]){
-                DrawLine(new(x+10,DockTop+20),new(x+10,DockTop+DockHeight-20),new Color(Edge,.5f),1);x+=20;
-            }
-            bool active=App.Panel=="shop"?tool=="shop":App.Tool==tool||tool=="build"&&App.Tool=="terrain";
-            float lift=active?4:0;
-            var fg=Face(FaceRole.Tool,new(x,DockTop+8-lift,100,DockHeight-16+lift),Captions[i],toolRuns[i],active);
-            float cx=x+50;
-            Sign(tool,cx,DockTop+39-lift,Botanical.ToolSize,fg);
-            T(Captions[i],x+3,DockTop+73-lift*.5f,94,18,fg,true,true);
-            if(ToolKeys[i] is {} id)Keycap(x+96,DockTop+22-lift,KeyName(App.Shortcut(id)),fg);
-            x+=104;
-        }
-    }
-    static string KeyName(Key key)=>key switch{
-        Key.Pageup=>"Bild↑",Key.Pagedown=>"Bild↓",Key.Up=>"↑",Key.Down=>"↓",Key.Left=>"←",Key.Right=>"→",
-        Key.KpAdd=>"Num +",Key.KpSubtract=>"Num −",_=>key.ToString()
-    };
-    void HelpCorner(){
-        Card(22,DockTop+3,169,DockHeight-6,Pine,Botanical.Sheet);
-        DrawLine(new(40,832),new(174,832),new Color(Edge,.5f),1);
-        openHelp??=()=>Explain();
-        openMenu??=()=>App.Open("options");
-        void Entry(int y,string icon,string label,Action run,string key,string tip){
-            var fg=Face(FaceRole.Flat,new(29,y-20,155,40),label,run,tip:tip);
-            Sign(icon,56,y,26,fg);
-            T(label,80,y,62,19,fg,false,true);
-            Keycap(178,y,key,fg);
-        }
-        Entry(809,"help","Hilfe",openHelp,"F1","Zum aktuellen Thema oder zur Funktionssuche.   F1   ·   Strg + K");
-        Entry(855,"settings","Menü",openMenu,"Esc","Spielmenü, Grafik und persönliche Einstellungen.   Esc");
-    }
+    internal const float DockTop=782,DockHeight=100;  // ↳ Legt DockTop, DockHeight vom Typ float an
+    void Dock(){  // ↳ Definiert die Aktion Dock
+        Card(237,DockTop,1127,DockHeight,Pine,Botanical.Sheet);  // ↳ Ruft Card auf
+        toolRuns??=[..Tools.Select(tool=>(Action)(()=>App.SwitchTool(tool)))];  // ↳ Setzt toolRuns nur dann auf [..Tools.Select(tool=>(Action)…, wenn der Wert fehlt
+        float x=252;  // ↳ Initialisiert x mit 252
+        for(int i=0;i<Tools.Length;i++){  // ↳ Wiederholt den Schritt, solange i<Tools.Length
+            string tool=Tools[i];  // ↳ Initialisiert tool mit Tools[i]
+            if(i>0&&ToolGroup[i]!=ToolGroup[i-1]){  // ↳ Führt den Zweig aus, wenn i>0&&ToolGroup[i]!=ToolGroup[i-1]
+                DrawLine(new(x+10,DockTop+20),new(x+10,DockTop+DockHeight-20),new Color(Edge,.5f),1);x+=20;  // ↳ Ruft DrawLine auf
+            }  // ↳ Ende von Bedingung i>0&&ToolGroup[i]!=ToolGroup[i-1…
+            bool active=App.Panel=="shop"?tool=="shop":App.Tool==tool||tool=="build"&&App.Tool=="terrain";  // ↳ Initialisiert active mit je nach App.Panel=="shop" entweder tool=="shop" oder App.Tool=…
+            float lift=active?4:0;  // ↳ Initialisiert lift mit je nach active entweder 4 oder 0
+            var fg=Face(FaceRole.Tool,new(x,DockTop+8-lift,100,DockHeight-16+lift),Captions[i],toolRuns[i],active);  // ↳ Initialisiert fg mit Face(FaceRole.Tool,new(x,DockTop+8-lift…
+            float cx=x+50;  // ↳ Initialisiert cx mit x+50
+            Sign(tool,cx,DockTop+39-lift,Botanical.ToolSize,fg);  // ↳ Ruft Sign auf
+            T(Captions[i],x+3,DockTop+73-lift*.5f,94,18,fg,true,true);  // ↳ Ruft T auf
+            if(ToolKeys[i] is {} id)Keycap(x+96,DockTop+22-lift,KeyName(App.Shortcut(id)),fg);  // ↳ Ruft Keycap auf, falls ToolKeys[i] is {} id
+            x+=104;  // ↳ Ergänzt x um 104
+        }  // ↳ Ende von Zählschleife
+    }  // ↳ Ende von Dock
+    static string KeyName(Key key)=>key switch{  // ↳ KeyName liefert den passenden Fall für key
+        Key.Pageup=>"Bild↑",Key.Pagedown=>"Bild↓",Key.Up=>"↑",Key.Down=>"↓",Key.Left=>"←",Key.Right=>"→",  // ↳ Für Key.Pageup gilt "Bild↑"
+        Key.KpAdd=>"Num +",Key.KpSubtract=>"Num −",_=>key.ToString()  // ↳ Für Key.KpAdd gilt "Num +"
+    };  // ↳ Ende von KeyName
+    void HelpCorner(){  // ↳ Definiert die Aktion HelpCorner
+        Card(22,DockTop+3,169,DockHeight-6,Pine,Botanical.Sheet);  // ↳ Ruft Card auf
+        DrawLine(new(40,832),new(174,832),new Color(Edge,.5f),1);  // ↳ Ruft DrawLine auf
+        openHelp??=()=>Explain();  // ↳ Setzt openHelp nur dann auf ()=>Explain(), wenn der Wert fehlt
+        openMenu??=()=>App.Open("options");  // ↳ Setzt openMenu nur dann auf ()=>App.Open("options"), wenn der Wert fehlt
+        void Entry(int y,string icon,string label,Action run,string key,string tip){  // ↳ Definiert die lokale Funktion Entry
+            var fg=Face(FaceRole.Flat,new(29,y-20,155,40),label,run,tip:tip);  // ↳ Initialisiert fg mit Face(FaceRole.Flat,new(29,y-20,155,40)…
+            Sign(icon,56,y,26,fg);  // ↳ Ruft Sign auf
+            T(label,80,y,62,19,fg,false,true);  // ↳ Ruft T auf
+            Keycap(178,y,key,fg);  // ↳ Ruft Keycap auf
+        }  // ↳ Ende von Entry
+        Entry(809,"help","Hilfe",openHelp,"F1","Zum aktuellen Thema oder zur Funktionssuche.   F1   ·   Strg + K");  // ↳ Ruft Entry auf
+        Entry(855,"settings","Menü",openMenu,"Esc","Spielmenü, Grafik und persönliche Einstellungen.   Esc");  // ↳ Ruft Entry auf
+    }  // ↳ Ende von HelpCorner
     // Hinweise mit laufenden Werten entstehen erst, wenn sie gezeigt werden.
-    string? HudTip(string id){
-        if(id==farmId)return "Hof verwalten, Fläche erweitern und Personal einteilen.   "+App.Shortcut("farm");
-        if(StylePrefs.CompactNav)switch(id){
-            case "Hof  H":return "Hof   "+App.Shortcut("home")+"   ·   Kamera zum Hof zurückholen.";
-            case "Karte":return "Karte   ·   Übersicht, Kartenebenen und Kameraführung.";
-            case "Markthalle":return "Markt   Umschalt + "+App.Shortcut("shop")+"   ·   Zu Fuß zum Fachmarkt. Korb und Wagen kosten vor Ort nichts.";
-            case "Schnell supply":return "Lager   "+App.Shortcut("supply")+"   ·   Freie und reservierte Ware samt Haltbarkeit.";
-            case "Schnell jobs":return "Arbeit   "+App.Shortcut("jobs")+"   ·   Arbeiten verfolgen und Gartenroute planen.";
-            case "Mehr":return "Mehr   ·   Suche, Nachrichten, Gelände, Rasen und weitere Werkzeuge.";
-        }
-        return id switch{
-            "Wetter"=>$"{Valley.Content.Weather[F.Weather]}   ·   Wiese {S.Water.OpenGround} % Feuchte. Regenstation und Bewässerung prüfen.   {App.Shortcut("station")}",
-            "Auswahl"=>"Hofobjekte anklicken und prüfen. Rechtsklick öffnet die Aktionen am Objekt.",
-            "Jäten"=>"Verunkrautete Beete markieren. Unkraut bremst das Wachstum.",
-            "Land"=>"Grundstücke ansehen und den Hof erweitern.   "+App.Shortcut("land"),
-            _=>null
-        };
-    }
+    string? HudTip(string id){  // ↳ Definiert HudTip mit Rückgabetyp string?
+        if(id==farmId)return "Hof verwalten, Fläche erweitern und Personal einteilen.   "+App.Shortcut("farm");  // ↳ Liefert "Hof verwalten, Fläche erweitern und…, falls id==farmId
+        if(StylePrefs.CompactNav)switch(id){  // ↳ Führt den Zweig aus, wenn StylePrefs.CompactNav
+            case "Hof  H":return "Hof   "+App.Shortcut("home")+"   ·   Kamera zum Hof zurückholen.";  // ↳ Behandelt den Wert "Hof H"
+            case "Karte":return "Karte   ·   Übersicht, Kartenebenen und Kameraführung.";  // ↳ Behandelt den Wert "Karte"
+            case "Markthalle":return "Markt   Umschalt + "+App.Shortcut("shop")+"   ·   Zu Fuß zum Fachmarkt. Korb und Wagen kosten vor Ort nichts.";  // ↳ Behandelt den Wert "Markthalle"
+            case "Schnell supply":return "Lager   "+App.Shortcut("supply")+"   ·   Freie und reservierte Ware samt Haltbarkeit.";  // ↳ Behandelt den Wert "Schnell supply"
+            case "Schnell jobs":return "Arbeit   "+App.Shortcut("jobs")+"   ·   Arbeiten verfolgen und Gartenroute planen.";  // ↳ Behandelt den Wert "Schnell jobs"
+            case "Mehr":return "Mehr   ·   Suche, Nachrichten, Gelände, Rasen und weitere Werkzeuge.";  // ↳ Behandelt den Wert "Mehr"
+        }  // ↳ Ende von Fallunterscheidung für id
+        return id switch{  // ↳ Liefert den passenden Fall für id
+            "Wetter"=>$"{Valley.Content.Weather[F.Weather]}   ·   Wiese {S.Water.OpenGround} % Feuchte. Regenstation und Bewässerung prüfen.   {App.Shortcut("station")}",  // ↳ Für "Wetter" gilt $"{Valley.Content.Weather[F.Weather]} ·…
+            "Auswahl"=>"Hofobjekte anklicken und prüfen. Rechtsklick öffnet die Aktionen am Objekt.",  // ↳ Für "Auswahl" gilt "Hofobjekte anklicken und prüfen.…
+            "Jäten"=>"Verunkrautete Beete markieren. Unkraut bremst das Wachstum.",  // ↳ Für "Jäten" gilt "Verunkrautete Beete markieren. Unkraut…
+            "Land"=>"Grundstücke ansehen und den Hof erweitern.   "+App.Shortcut("land"),  // ↳ Für "Land" gilt "Grundstücke ansehen und den Hof erweitern…
+            _=>null  // ↳ Für _ gilt null
+        };  // ↳ Ende von HudTip
+    }  // ↳ Ende von HudTip
 
     // Angaben an den Gartenwerkzeugen: wofür, Kosten, Wirkung, Bedarf, Sperre und Ausweg
     // mit den Werten des Spielstands, auch bei Teilgaben. Sie entstehen erst mit dem
     // sichtbaren Hinweis und gelten eine halbe Sekunde. Die Leiste weist dafür nichts zu.
-    (Valley? world,string id,int tick) gardenKey;
-    ActionBrief? gardenBrief;
-    ActionBrief? ToolBrief(string id,Vector2 point){
-        bool tool=false;
-        foreach(var f in faces)if(f.Role==FaceRole.Tool&&f.Id==id&&f.Bounds.HasPoint(point)){tool=true;break;}
-        if(!tool)return null;
-        var key=((Valley?)V,id,(int)(clock*2));
-        if(gardenKey!=key){gardenKey=key;gardenBrief=GardenBrief(id);}
-        return gardenBrief;
-    }
-    internal ActionBrief? GardenBrief(string id)=>id switch{
-        "Beete"=>BedBrief(),"Saatgut"=>SowBrief(),"Gießen"=>WaterBrief(),
-        "Jäten"=>WeedBrief(),"Düngen"=>FeedBrief(),"Ernten"=>HarvestBrief(),
-        "Bauen"=>BuildBrief(),"Land"=>LandBrief(),"Handel"=>TradeBrief(),_=>null
-    };
-    static string Many(int n,string one,string many)=>n==1?"1 "+one:n+" "+many;
+    (Valley? world,string id,int tick) gardenKey;  // ↳ Legt gardenKey vom Typ (Valley? world,string id,int tick) an
+    ActionBrief? gardenBrief;  // ↳ Legt gardenBrief vom Typ ActionBrief? an
+    ActionBrief? ToolBrief(string id,Vector2 point){  // ↳ Definiert ToolBrief mit Rückgabetyp ActionBrief?
+        bool tool=false;  // ↳ Initialisiert tool mit false
+        foreach(var f in faces)if(f.Role==FaceRole.Tool&&f.Id==id&&f.Bounds.HasPoint(point)){tool=true;break;}  // ↳ Verarbeitet jedes f aus faces
+        if(!tool)return null;  // ↳ Liefert null, falls !tool
+        var key=((Valley?)V,id,(int)(clock*2));  // ↳ Initialisiert key mit ((Valley?)V,id,(int)(clock*2))
+        if(gardenKey!=key){gardenKey=key;gardenBrief=GardenBrief(id);}  // ↳ Führt den Zweig aus, wenn gardenKey!=key
+        return gardenBrief;  // ↳ Liefert gardenBrief
+    }  // ↳ Ende von ToolBrief
+    internal ActionBrief? GardenBrief(string id)=>id switch{  // ↳ GardenBrief liefert den passenden Fall für id
+        "Beete"=>BedBrief(),"Saatgut"=>SowBrief(),"Gießen"=>WaterBrief(),  // ↳ Für "Beete" gilt BedBrief()
+        "Jäten"=>WeedBrief(),"Düngen"=>FeedBrief(),"Ernten"=>HarvestBrief(),  // ↳ Für "Jäten" gilt WeedBrief()
+        "Bauen"=>BuildBrief(),"Land"=>LandBrief(),"Handel"=>TradeBrief(),_=>null  // ↳ Für "Bauen" gilt BuildBrief()
+    };  // ↳ Ende von GardenBrief
+    static string Many(int n,string one,string many)=>n==1?"1 "+one:n+" "+many;  // ↳ Many liefert je nach n==1 entweder "1 "+one oder n+" "+many
     // Grundzeit eines Arbeitsgangs wie in der Hilfe: ohne Wege und ohne Werkzeugbonus.
-    static string Minutes(string tool)=>(Valley.Duration(tool)*Valley.ClockRate).ToString("0.#",System.Globalization.CultureInfo.GetCultureInfo("de-DE"))+" Spielminuten";
-    bool Queued(int id,string tool){
-        foreach(var j in V.Player.Jobs)if(j.Id==id&&j.Tool==tool)return true;
-        return false;
-    }
-    ActionBrief BedBrief(){
-        int empty=0;
-        foreach(var t in F.Tiles)if(t.Crop==""&&!Queued(t.Id,"sow"))empty++;
-        return new(
-            For:F.Tiles.Count==0?"Eigene Wiese · noch kein Beet":$"Eigene Wiese · {Many(F.Tiles.Count,"Beet","Beete")} angelegt, {empty} davon frei",
-            Cost:Minutes("hoe")+" Handarbeit je Beet · kein Geld",
-            Effect:"Lockert 2 × 2 m je Beet. Erst die Bestätigung erteilt den Auftrag.",
-            Needs:"Eigene, ebene und freie Fläche");
-    }
+    static string Minutes(string tool)=>(Valley.Duration(tool)*Valley.ClockRate).ToString("0.#",System.Globalization.CultureInfo.GetCultureInfo("de-DE"))+" Spielminuten";  // ↳ Minutes liefert (Valley.Duration(tool)*Valley.ClockRate)…
+    bool Queued(int id,string tool){  // ↳ Definiert Queued mit Rückgabetyp bool
+        foreach(var j in V.Player.Jobs)if(j.Id==id&&j.Tool==tool)return true;  // ↳ Verarbeitet jedes j aus V.Player.Jobs
+        return false;  // ↳ Liefert false
+    }  // ↳ Ende von Queued
+    ActionBrief BedBrief(){  // ↳ Definiert BedBrief mit Rückgabetyp ActionBrief
+        int empty=0;  // ↳ Initialisiert empty mit 0
+        foreach(var t in F.Tiles)if(t.Crop==""&&!Queued(t.Id,"sow"))empty++;  // ↳ Verarbeitet jedes t aus F.Tiles
+        return new(  // ↳ Liefert eine neue Instanz mit ( For:F.Tiles.Count==0?"Eigene Wiese ·…
+            For:F.Tiles.Count==0?"Eigene Wiese · noch kein Beet":$"Eigene Wiese · {Many(F.Tiles.Count,"Beet","Beete")} angelegt, {empty} davon frei",  // ↳ Übergibt F.Tiles.Count==0?"Eigene Wiese · noch kein…
+            Cost:Minutes("hoe")+" Handarbeit je Beet · kein Geld",  // ↳ Übergibt Minutes("hoe")+" Handarbeit je Beet · kein…
+            Effect:"Lockert 2 × 2 m je Beet. Erst die Bestätigung erteilt den Auftrag.",  // ↳ Übergibt "Lockert 2 × 2 m je Beet. Erst die…
+            Needs:"Eigene, ebene und freie Fläche");  // ↳ Übergibt "Eigene, ebene und freie Fläche"
+    }  // ↳ Ende von BedBrief
     // Der Saatbedarf rechnet wie das Fenster „Saatbedarf“: freie, bezahlte und eingepackte Portionen.
-    ActionBrief? SowBrief(){
-        if(!Valley.Content.Crop(App.Crop)||!Planting.Valid(App.Density))return null;
-        var crop=Valley.Content.Goods[App.Crop];
-        int open=0,ripe=0;
-        foreach(var t in F.Tiles){
-            if(t.Crop==""&&!Queued(t.Id,"sow"))open++;
-            else if(t.Ready)ripe++;
-        }
-        int each=Planting.For(crop,App.Density).Portions;
-        var d=V.PlanSeed(App.Crop,App.Density,Math.Clamp(open,1,Valley.SeedPlanBeds));
-        int fits=Math.Min(open,Math.Max(0,d.Free)/each);
-        string? way=null;
-        if(open==0)way="Mit „Beete“ ein Beet anlegen"+(ripe>0?" oder ein reifes Beet ernten.":".");
-        else if(fits<open){
+    ActionBrief? SowBrief(){  // ↳ Definiert SowBrief mit Rückgabetyp ActionBrief?
+        if(!Valley.Content.Crop(App.Crop)||!Planting.Valid(App.Density))return null;  // ↳ Liefert null, falls !Valley.Content.Crop(App.Crop…
+        var crop=Valley.Content.Goods[App.Crop];  // ↳ Initialisiert crop mit Valley.Content.Goods[App.Crop]
+        int open=0,ripe=0;  // ↳ Legt open, ripe vom Typ int an
+        foreach(var t in F.Tiles){  // ↳ Verarbeitet jedes t aus F.Tiles
+            if(t.Crop==""&&!Queued(t.Id,"sow"))open++;  // ↳ Erhöht open um eins, falls t.Crop==""&&!Queued(t.Id,"sow")
+            else if(t.Ready)ripe++;  // ↳ Sonst gilt die Bedingung t.Ready
+        }  // ↳ Ende von Schleife über F.Tiles
+        int each=Planting.For(crop,App.Density).Portions;  // ↳ Initialisiert each mit Planting.For(crop,App.Density).Portions
+        var d=V.PlanSeed(App.Crop,App.Density,Math.Clamp(open,1,Valley.SeedPlanBeds));  // ↳ Initialisiert d mit V.PlanSeed(App.Crop,App.Density,Math.Clamp…
+        int fits=Math.Min(open,Math.Max(0,d.Free)/each);  // ↳ Initialisiert fits mit den kleineren Wert aus (open,Math.Max(0,d.Free)/each)
+        string? way=null;  // ↳ Initialisiert way mit null
+        if(open==0)way="Mit „Beete“ ein Beet anlegen"+(ripe>0?" oder ein reifes Beet ernten.":".");  // ↳ Setzt way auf "Mit „Beete“ ein Beet anlegen"+(ripe>0?"…, falls open==0
+        else if(fits<open){  // ↳ Sonst gilt die Bedingung fits<open
             // Der Preis gilt für alles, was danach im Wagen liegt, auch schon Eingepacktes.
-            int buy=d.Missing-d.Uncovered;
-            way=App.Crop=="radish"&&!F.DailySeed&&d.Missing<=2?"Im „Handel“ heute 2 Radieschensamen gratis abholen.":
-                d.Missing==0?d.Ordered>0?"Die bezahlte Saat abholen. Erst am Hof ist sie nutzbar.":"Die Saat im Wagen am Fachmarkt bezahlen.":
-                buy>0?$"„Handel“ → Fachmarkt: {Many(d.Basket+buy,"Portion","Portionen")} für {Euro.Show(d.Price)}"+
-                    (F.Money<d.Price?$" · es fehlen {Euro.Show(d.Price-F.Money)}":d.Uncovered>0?$" · {d.Uncovered} nicht im Regal":"")+".":
-                "Diese Saat ist im Fachmarkt ausverkauft. Eine andere Kultur wählen.";
-        }
-        return new(
-            For:open==0?"Freie Beete · keins frei":$"Freie Beete · {open} frei",
-            Cost:$"{Many(each,"Portion","Portionen")} {crop.Name} und {Minutes("sow")} je Beet",
-            Effect:open==0||fits==0?null:fits<open?$"Teilgabe · Die Saat reicht für {fits} von {open} Beeten.":"Erst der Arbeitsgang verbraucht die Saat.",
-            Needs:$"{crop.Name} · {Many(d.Free,"Portion","Portionen")} frei"+(d.Ordered>0?$" · {d.Ordered} bezahlt":"")+(d.Basket>0?$" · {d.Basket} im Wagen":""),
-            Block:open==0?"Kein freies Beet.":fits==0?$"Zu wenig Saatgut für ein Beet: {Many(each,"Portion","Portionen")} nötig.":null,
-            Way:way);
-    }
+            int buy=d.Missing-d.Uncovered;  // ↳ Initialisiert buy mit d.Missing-d.Uncovered
+            way=App.Crop=="radish"&&!F.DailySeed&&d.Missing<=2?"Im „Handel“ heute 2 Radieschensamen gratis abholen.":  // ↳ Setzt way auf je nach App.Crop=="radish"&&!F… entweder "Im „Handel“… oder d.Missing==0?d…
+                d.Missing==0?d.Ordered>0?"Die bezahlte Saat abholen. Erst am Hof ist sie nutzbar.":"Die Saat im Wagen am Fachmarkt bezahlen.":  // ↳ Verknüpft die Teilausdrücke mit ==
+                buy>0?$"„Handel“ → Fachmarkt: {Many(d.Basket+buy,"Portion","Portionen")} für {Euro.Show(d.Price)}"+  // ↳ Verknüpft die Teilausdrücke mit >
+                    (F.Money<d.Price?$" · es fehlen {Euro.Show(d.Price-F.Money)}":d.Uncovered>0?$" · {d.Uncovered} nicht im Regal":"")+".":  // ↳ Vervollständigt die Zuweisung an way
+                "Diese Saat ist im Fachmarkt ausverkauft. Eine andere Kultur wählen.";  // ↳ Vervollständigt die Zuweisung an way
+        }  // ↳ Ende von Bedingung fits<open
+        return new(  // ↳ Liefert eine neue Instanz mit ( For:open==0?"Freie Beete · keins…
+            For:open==0?"Freie Beete · keins frei":$"Freie Beete · {open} frei",  // ↳ Übergibt open==0?"Freie Beete · keins frei":$"Freie…
+            Cost:$"{Many(each,"Portion","Portionen")} {crop.Name} und {Minutes("sow")} je Beet",  // ↳ Übergibt $"{Many(each,"Portion","Portionen")} {crop…
+            Effect:open==0||fits==0?null:fits<open?$"Teilgabe · Die Saat reicht für {fits} von {open} Beeten.":"Erst der Arbeitsgang verbraucht die Saat.",  // ↳ Übergibt open==0||fits==0?null:fits<open?$"Teilgabe…
+            Needs:$"{crop.Name} · {Many(d.Free,"Portion","Portionen")} frei"+(d.Ordered>0?$" · {d.Ordered} bezahlt":"")+(d.Basket>0?$" · {d.Basket} im Wagen":""),  // ↳ Übergibt $"{crop.Name} · {Many(d.Free,"Portion"…
+            Block:open==0?"Kein freies Beet.":fits==0?$"Zu wenig Saatgut für ein Beet: {Many(each,"Portion","Portionen")} nötig.":null,  // ↳ Übergibt open==0?"Kein freies Beet.":fits==0?$"Zu…
+            Way:way);  // ↳ Übergibt way
+    }  // ↳ Ende von SowBrief
     // Gießen nimmt die eingestellte Menge oder das Feuchteziel des Werkzeugs.
-    ActionBrief WaterBrief(){
-        var w=S.Water;
-        decimal? dose=App.IrrigationLitres;
-        int? goal=dose==null?App.IrrigationGoal:null;
-        int dry=0;decimal need=0;
-        foreach(var t in F.Tiles){
-            if(t.Crop==""||Queued(t.Id,"water")||V.Game.Wet(t)||w.Need(t)==0)continue;
-            dry++;need+=w.Required(t,goal,dose);
-        }
-        decimal stock=w.Can+w.Well;
+    ActionBrief WaterBrief(){  // ↳ Definiert WaterBrief mit Rückgabetyp ActionBrief
+        var w=S.Water;  // ↳ Initialisiert w mit S.Water
+        decimal? dose=App.IrrigationLitres;  // ↳ Initialisiert dose mit App.IrrigationLitres
+        int? goal=dose==null?App.IrrigationGoal:null;  // ↳ Initialisiert goal mit je nach dose==null entweder App.IrrigationGoa… oder null
+        int dry=0;decimal need=0;  // ↳ Initialisiert dry mit 0
+        foreach(var t in F.Tiles){  // ↳ Verarbeitet jedes t aus F.Tiles
+            if(t.Crop==""||Queued(t.Id,"water")||V.Game.Wet(t)||w.Need(t)==0)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls t.Crop==""||Queued(t.Id,"water")||V.Game…
+            dry++;need+=w.Required(t,goal,dose);  // ↳ Erhöht dry um eins
+        }  // ↳ Ende von Schleife über F.Tiles
+        decimal stock=w.Can+w.Well;  // ↳ Initialisiert stock mit w.Can+w.Well
         // In einer Trockenperiode füllt sich der Brunnen am Morgen nur bis zu seiner Ergiebigkeit.
-        var spell=S.Dry is {Rule:>0,Yield:<100} s?s:null;
-        string? way=dry==0||stock>=need?null:spell==null?$"„Ausruhen“ bringt dich zum Morgen. Dann stehen wieder {w.WellCapacity} l im Brunnen.":
-            $"„Ausruhen“ bringt am Morgen zurzeit {spell.Well} l."+(V.WaterOffer(1).Ok?" Sofort hilft „Brunnen → Wasserlieferung“.":"");
-        return new(
-            For:dry==0?"Beete mit Wasserbedarf · keins":$"Beete mit Wasserbedarf · {dry}, zusammen {Litres(need)}",
-            Cost:Minutes("water")+" je Beet · Wasser aus Kanne und Brunnen, kein Geld",
-            Effect:dry==0?F.Weather=="rain"?"Der Regen versorgt die Beete unter freiem Himmel.":"Alle Beete sind versorgt.":
-                stock>=need?"Deckt den Bedarf. Die Kanne wird am Brunnen nachgefüllt.":stock>0?$"Teilgabe · {Litres(stock)} von {Litres(need)}":null,
-            Needs:$"Kanne {Litres(w.Can)} · Brunnen {Litres(w.Well)}",
-            Block:dry>0&&stock==0?"Kanne und Brunnen sind leer.":null,
-            Way:way);
-    }
-    ActionBrief WeedBrief(){
-        int weedy=0;
-        foreach(var t in F.Tiles)if(t.Weed&&!Queued(t.Id,"weed"))weedy++;
-        return new(
-            For:weedy==0?"Beete mit Unkraut · keins":$"Beete mit Unkraut · {weedy}",
-            Cost:Minutes("weed")+" Handarbeit je Beet · kein Material",
-            Effect:F.Options.Weeds?"Unkraut bremst das Wachstum. Die Kultur bleibt stehen.":"Unkraut ist in diesem Spielstand ausgeschaltet.");
-    }
-    ActionBrief FeedBrief(){
-        int open=0,planned=0;
-        foreach(var j in V.Player.Jobs)if(j.Tool=="feed")planned++;
-        foreach(var t in F.Tiles)if(!t.Feed&&!t.Ready&&!Queued(t.Id,"feed"))open++;
-        int free=Math.Max(0,F.Items.GetValueOrDefault("compost")-planned),fits=Math.Min(open,free);
-        decimal price=V.Game.PurchasePrice("compost",1);
-        return new(
-            For:open==0?"Beete ohne Kompostgabe · keins":$"Beete ohne Kompostgabe · {open}",
-            Cost:"1 Portion Kompost und "+Minutes("feed")+" je Beet",
-            Effect:open==0||fits==0?null:fits<open?$"Teilgabe · Der Kompost reicht für {fits} von {open} Beeten.":"Gibt der Kultur Nährstoffe. Reife Beete brauchen keinen Kompost.",
-            Needs:$"Kompost am Hof · {Many(free,"Portion","Portionen")} frei",
-            Block:open>0&&free==0?"Kein Kompost am Hof.":null,
-            Way:fits<open?$"Im „Handel“ nachkaufen · {Euro.Show(price)} je Portion"+(F.Money<price?$" · es fehlen {Euro.Show(price-F.Money)}":"")+".":null);
-    }
+        var spell=S.Dry is {Rule:>0,Yield:<100} s?s:null;  // ↳ Initialisiert spell mit je nach S.Dry is {Rule:>0… entweder s oder null
+        string? way=dry==0||stock>=need?null:spell==null?$"„Ausruhen“ bringt dich zum Morgen. Dann stehen wieder {w.WellCapacity} l im Brunnen.":  // ↳ Initialisiert way mit je nach dry==0||stock>=need entweder null oder spell==null?$"„Au…
+            $"„Ausruhen“ bringt am Morgen zurzeit {spell.Well} l."+(V.WaterOffer(1).Ok?" Sofort hilft „Brunnen → Wasserlieferung“.":"");  // ↳ Verknüpft die Teilausdrücke mit +
+        return new(  // ↳ Liefert eine neue Instanz mit ( For:dry==0?"Beete mit Wasserbedarf ·…
+            For:dry==0?"Beete mit Wasserbedarf · keins":$"Beete mit Wasserbedarf · {dry}, zusammen {Litres(need)}",  // ↳ Übergibt dry==0?"Beete mit Wasserbedarf ·…
+            Cost:Minutes("water")+" je Beet · Wasser aus Kanne und Brunnen, kein Geld",  // ↳ Übergibt Minutes("water")+" je Beet · Wasser aus…
+            Effect:dry==0?F.Weather=="rain"?"Der Regen versorgt die Beete unter freiem Himmel.":"Alle Beete sind versorgt.":  // ↳ Übergibt dry==0?F.Weather=="rain"?"Der Regen…
+                stock>=need?"Deckt den Bedarf. Die Kanne wird am Brunnen nachgefüllt.":stock>0?$"Teilgabe · {Litres(stock)} von {Litres(need)}":null,  // ↳ Verknüpft die Teilausdrücke mit >=
+            Needs:$"Kanne {Litres(w.Can)} · Brunnen {Litres(w.Well)}",  // ↳ Übergibt $"Kanne {Litres(w.Can)} · Brunnen {Litres…
+            Block:dry>0&&stock==0?"Kanne und Brunnen sind leer.":null,  // ↳ Übergibt dry>0&&stock==0?"Kanne und Brunnen sind…
+            Way:way);  // ↳ Übergibt way
+    }  // ↳ Ende von WaterBrief
+    ActionBrief WeedBrief(){  // ↳ Definiert WeedBrief mit Rückgabetyp ActionBrief
+        int weedy=0;  // ↳ Initialisiert weedy mit 0
+        foreach(var t in F.Tiles)if(t.Weed&&!Queued(t.Id,"weed"))weedy++;  // ↳ Verarbeitet jedes t aus F.Tiles
+        return new(  // ↳ Liefert eine neue Instanz mit ( For:weedy==0?"Beete mit Unkraut ·…
+            For:weedy==0?"Beete mit Unkraut · keins":$"Beete mit Unkraut · {weedy}",  // ↳ Übergibt weedy==0?"Beete mit Unkraut ·…
+            Cost:Minutes("weed")+" Handarbeit je Beet · kein Material",  // ↳ Übergibt Minutes("weed")+" Handarbeit je Beet ·…
+            Effect:F.Options.Weeds?"Unkraut bremst das Wachstum. Die Kultur bleibt stehen.":"Unkraut ist in diesem Spielstand ausgeschaltet.");  // ↳ Übergibt F.Options.Weeds?"Unkraut bremst das…
+    }  // ↳ Ende von WeedBrief
+    ActionBrief FeedBrief(){  // ↳ Definiert FeedBrief mit Rückgabetyp ActionBrief
+        int open=0,planned=0;  // ↳ Legt open, planned vom Typ int an
+        foreach(var j in V.Player.Jobs)if(j.Tool=="feed")planned++;  // ↳ Verarbeitet jedes j aus V.Player.Jobs
+        foreach(var t in F.Tiles)if(!t.Feed&&!t.Ready&&!Queued(t.Id,"feed"))open++;  // ↳ Verarbeitet jedes t aus F.Tiles
+        int free=Math.Max(0,F.Items.GetValueOrDefault("compost")-planned),fits=Math.Min(open,free);  // ↳ Legt free, fits vom Typ int an
+        decimal price=V.Game.PurchasePrice("compost",1);  // ↳ Initialisiert price mit V.Game.PurchasePrice("compost",1)
+        return new(  // ↳ Liefert eine neue Instanz mit ( For:open==0?"Beete ohne Kompostgabe ·…
+            For:open==0?"Beete ohne Kompostgabe · keins":$"Beete ohne Kompostgabe · {open}",  // ↳ Übergibt open==0?"Beete ohne Kompostgabe ·…
+            Cost:"1 Portion Kompost und "+Minutes("feed")+" je Beet",  // ↳ Übergibt "1 Portion Kompost und "+Minutes("feed")+"…
+            Effect:open==0||fits==0?null:fits<open?$"Teilgabe · Der Kompost reicht für {fits} von {open} Beeten.":"Gibt der Kultur Nährstoffe. Reife Beete brauchen keinen Kompost.",  // ↳ Übergibt open==0||fits==0?null:fits<open?$"Teilgabe…
+            Needs:$"Kompost am Hof · {Many(free,"Portion","Portionen")} frei",  // ↳ Übergibt $"Kompost am Hof · {Many(free,"Portion"…
+            Block:open>0&&free==0?"Kein Kompost am Hof.":null,  // ↳ Übergibt open>0&&free==0?"Kein Kompost am Hof…
+            Way:fits<open?$"Im „Handel“ nachkaufen · {Euro.Show(price)} je Portion"+(F.Money<price?$" · es fehlen {Euro.Show(price-F.Money)}":"")+".":null);  // ↳ Übergibt fits<open?$"Im „Handel“ nachkaufen · {Euro…
+    }  // ↳ Ende von FeedBrief
     // Eine Ernte kommt ganz oder gar nicht ins Lager. Gezählt wird, wie viele Beete
     // nacheinander Platz finden, die kleinsten zuerst.
-    ActionBrief HarvestBrief(){
-        int ripe=0,units=0,room=Math.Max(0,V.Capacity-V.Stock),limit=V.LoadLimit,soon=int.MaxValue;
-        string next="";
-        var sizes=new List<int>();
-        foreach(var t in F.Tiles){
-            if(t.Crop=="")continue;
-            if(!t.Ready){
-                int left=t.Definition.Days-t.Age;
-                if(left<soon){soon=left;next=Valley.Content.Goods[t.Crop].Name;}
-                continue;
-            }
-            if(Queued(t.Id,"harvest")||Queued(t.Id,"save_seed"))continue;
-            int n=V.Game.HarvestUnits(t);
-            ripe++;units+=n;sizes.Add(n);
-        }
-        sizes.Sort();
-        int fits=0,used=0;
-        foreach(int n in sizes){if(n>limit||used+n>room)break;used+=n;fits++;}
-        bool basket=fits<ripe&&sizes[fits]>limit;
-        string? block=ripe==0||fits>0?null:basket?$"Die Ernte passt nicht in den Korb: {sizes[0]} Stück, der Korb fasst {limit}.":
-            room==0?"Das Lager ist voll.":$"Im Lager sind nur {room} von {sizes[0]} nötigen Plätzen frei.";
-        string? way=fits==ripe?null:basket?$"Im „Handel“: großer Korb {Euro.Show(Valley.BasketCost)}, Schubkarre {Euro.Show(Valley.BarrowPrice)}.":
-            "Im „Handel“ Ware verkaufen oder im Lager Platz schaffen.";
-        return new(
-            For:ripe>0?$"Reife Beete · {ripe}, zusammen {units} Stück":soon==int.MaxValue?"Reife Beete · keins, es wächst noch nichts":
-                $"Reife Beete · keins, als Nächstes {next} "+(soon<=1?"morgen":$"in etwa {soon} Tagen"),
-            Cost:Minutes("harvest")+" Handarbeit je Beet · kein Geld",
-            Effect:ripe==0||fits==0?null:fits<ripe?$"Teilgabe · Platz für {fits} von {ripe} Beeten.":"Die Ernte räumt das Beet und kommt ins Lager.",
-            Needs:(room==0?"Lager voll":$"Lager {Many(room,"Platz","Plätze")} frei")+$" · Korb {limit} Stück je Beet",
-            Block:block,Way:way);
-    }
+    ActionBrief HarvestBrief(){  // ↳ Definiert HarvestBrief mit Rückgabetyp ActionBrief
+        int ripe=0,units=0,room=Math.Max(0,V.Capacity-V.Stock),limit=V.LoadLimit,soon=int.MaxValue;  // ↳ Legt ripe, units, room, limit, soon vom Typ int an
+        string next="";  // ↳ Initialisiert next mit ""
+        var sizes=new List<int>();  // ↳ Initialisiert sizes mit ein neues Objekt vom Typ List<int>
+        foreach(var t in F.Tiles){  // ↳ Verarbeitet jedes t aus F.Tiles
+            if(t.Crop=="")continue;  // ↳ Wechselt zum nächsten Durchlauf, falls t.Crop==""
+            if(!t.Ready){  // ↳ Führt den Zweig aus, wenn !t.Ready
+                int left=t.Definition.Days-t.Age;  // ↳ Initialisiert left mit t.Definition.Days-t.Age
+                if(left<soon){soon=left;next=Valley.Content.Goods[t.Crop].Name;}  // ↳ Führt den Zweig aus, wenn left<soon
+                continue;  // ↳ Wechselt zum nächsten Durchlauf
+            }  // ↳ Ende von Bedingung !t.Ready
+            if(Queued(t.Id,"harvest")||Queued(t.Id,"save_seed"))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls Queued(t.Id,"harvest")||Queued(t.Id…
+            int n=V.Game.HarvestUnits(t);  // ↳ Initialisiert n mit V.Game.HarvestUnits(t)
+            ripe++;units+=n;sizes.Add(n);  // ↳ Erhöht ripe um eins
+        }  // ↳ Ende von Schleife über F.Tiles
+        sizes.Sort();  // ↳ Ruft sizes.Sort auf
+        int fits=0,used=0;  // ↳ Legt fits, used vom Typ int an
+        foreach(int n in sizes){if(n>limit||used+n>room)break;used+=n;fits++;}  // ↳ Verarbeitet jedes n aus sizes
+        bool basket=fits<ripe&&sizes[fits]>limit;  // ↳ Initialisiert basket mit fits<ripe&&sizes[fits]>limit
+        string? block=ripe==0||fits>0?null:basket?$"Die Ernte passt nicht in den Korb: {sizes[0]} Stück, der Korb fasst {limit}.":  // ↳ Initialisiert block mit je nach ripe==0||fits>0 entweder null oder basket?$"Die…
+            room==0?"Das Lager ist voll.":$"Im Lager sind nur {room} von {sizes[0]} nötigen Plätzen frei.";  // ↳ Verknüpft die Teilausdrücke mit ==
+        string? way=fits==ripe?null:basket?$"Im „Handel“: großer Korb {Euro.Show(Valley.BasketCost)}, Schubkarre {Euro.Show(Valley.BarrowPrice)}.":  // ↳ Initialisiert way mit je nach fits==ripe entweder null oder basket?$"Im…
+            "Im „Handel“ Ware verkaufen oder im Lager Platz schaffen.";  // ↳ Ergänzt den Wert für way
+        return new(  // ↳ Liefert eine neue Instanz mit ( For:ripe>0?$"Reife Beete · {ripe},…
+            For:ripe>0?$"Reife Beete · {ripe}, zusammen {units} Stück":soon==int.MaxValue?"Reife Beete · keins, es wächst noch nichts":  // ↳ Übergibt ripe>0?$"Reife Beete · {ripe}, zusammen…
+                $"Reife Beete · keins, als Nächstes {next} "+(soon<=1?"morgen":$"in etwa {soon} Tagen"),  // ↳ Verknüpft die Teilausdrücke mit +
+            Cost:Minutes("harvest")+" Handarbeit je Beet · kein Geld",  // ↳ Übergibt Minutes("harvest")+" Handarbeit je Beet ·…
+            Effect:ripe==0||fits==0?null:fits<ripe?$"Teilgabe · Platz für {fits} von {ripe} Beeten.":"Die Ernte räumt das Beet und kommt ins Lager.",  // ↳ Übergibt ripe==0||fits==0?null:fits<ripe?$"Teilgabe…
+            Needs:(room==0?"Lager voll":$"Lager {Many(room,"Platz","Plätze")} frei")+$" · Korb {limit} Stück je Beet",  // ↳ Übergibt (room==0?"Lager voll":$"Lager {Many(room…
+            Block:block,Way:way);  // ↳ Übergibt block
+    }  // ↳ Ende von HarvestBrief
     // Ohne Geld nennt der Weg nur, was der Spielstand erlaubt: Verkauf und, falls
     // die Kreditregeln es zulassen, die Hofkasse.
-    string Funding=>V.Bank.Rules.Risk==CreditRisk.Off?"Im „Handel“ Ware verkaufen.":
-        "Im „Handel“ Ware verkaufen oder unter „Hofbuch“ → „Hofkasse“ einen Kredit prüfen.";
+    string Funding=>V.Bank.Rules.Risk==CreditRisk.Off?"Im „Handel“ Ware verkaufen.":  // ↳ Funding liefert je nach V.Bank.Rules.Risk=… entweder "Im „Handel“ Ware… oder "Im „Handel“ Ware…
+        "Im „Handel“ Ware verkaufen oder unter „Hofbuch“ → „Hofkasse“ einen Kredit prüfen.";  // ↳ Ergänzt die Deklaration von Funding
     // Feste Zahlungen der nächsten Tage wie in der Prognose der Betriebsrechnung: Löhne,
     // Raten, Zinsen, Kühlstrom und Versicherung. Ein Kauf, der sie nicht mehr deckt, wird genannt.
-    (decimal pay,int until) Committed(){var f=V.Forecast();return (f.Fixed,f.Last);}
-    static string Planned(decimal pay,int until)=>pay>0?$", bis Tag {until} {Euro.Show(pay)} fest verplant":"";
-    string? Squeeze(decimal price,decimal pay,int until)=>pay>0&&price<=F.Money&&F.Money-price<pay?
-        $"Erst verkaufen: nach dem Kauf fehlen bis Tag {until} {Euro.Show(pay-(F.Money-price))} für feste Zahlungen.":null;
+    (decimal pay,int until) Committed(){var f=V.Forecast();return (f.Fixed,f.Last);}  // ↳ Definiert Committed mit Rückgabetyp (decimal pay,int until)
+    static string Planned(decimal pay,int until)=>pay>0?$", bis Tag {until} {Euro.Show(pay)} fest verplant":"";  // ↳ Planned liefert je nach pay>0 entweder $", bis Tag… oder ""
+    string? Squeeze(decimal price,decimal pay,int until)=>pay>0&&price<=F.Money&&F.Money-price<pay?  // ↳ Squeeze liefert je nach pay>0&&price<=F.Money&&F… entweder $"Erst verkaufen:… oder null
+        $"Erst verkaufen: nach dem Kauf fehlen bis Tag {until} {Euro.Show(pay-(F.Money-price))} für feste Zahlungen.":null;  // ↳ Ergänzt die Deklaration von Squeeze
     // Baupläne wie in der Bauliste: Grundpreis je Plan, gebucht erst mit „Platzieren“.
-    ActionBrief BuildBrief(){
-        int built=0,yards=0,plans=0,funded=0;decimal low=0,high=0;
-        foreach(var b in S.Sites){
-            if(b.Owner!=0)continue;
-            if(b.Kind=="yard")yards++;
-            else if(Array.IndexOf(Spec.Buildable,b.Kind)>=0)built++;
-        }
-        foreach(var kind in Spec.Buildable){
-            if(!Spec.All.TryGetValue(kind,out var spec)||spec.Price<=0)continue;
-            plans++;if(spec.Price<=F.Money)funded++;
-            if(plans==1||spec.Price<low)low=spec.Price;
-            if(spec.Price>high)high=spec.Price;
-        }
-        var (pay,until)=Committed();
-        return new(
-            For:$"Eigener Hof · {Many(built,"Bauwerk","Bauwerke")}"+(yards>0?$", {Many(yards,"Baustelle","Baustellen")} offen":""),
-            Cost:plans==0?null:$"Grundpreis {Euro.Show(low)} bis {Euro.Show(high)} je Plan · Kasse {Euro.Show(F.Money)}"+Planned(pay,until),
-            Effect:"Plan wählen, Lage und Preis in der Vorschau prüfen. Erst „Platzieren“ bucht.",
-            Needs:plans==0?"Eigene, freie Fläche":$"Eigene, freie Fläche · {funded} von {plans} Plänen bezahlbar",
-            Block:plans>0&&funded==0?$"Für den günstigsten Plan fehlen {Euro.Show(low-F.Money)}.":null,
-            Way:plans>0&&funded==0?Funding:plans>0?Squeeze(low,pay,until):null);
-    }
+    ActionBrief BuildBrief(){  // ↳ Definiert BuildBrief mit Rückgabetyp ActionBrief
+        int built=0,yards=0,plans=0,funded=0;decimal low=0,high=0;  // ↳ Legt built, yards, plans, funded vom Typ int an
+        foreach(var b in S.Sites){  // ↳ Verarbeitet jedes b aus S.Sites
+            if(b.Owner!=0)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls b.Owner!=0
+            if(b.Kind=="yard")yards++;  // ↳ Erhöht yards um eins, falls b.Kind=="yard"
+            else if(Array.IndexOf(Spec.Buildable,b.Kind)>=0)built++;  // ↳ Sonst gilt die Bedingung Array.IndexOf(Spec.Buildable,b.Kind)>=0
+        }  // ↳ Ende von Schleife über S.Sites
+        foreach(var kind in Spec.Buildable){  // ↳ Verarbeitet jedes kind aus Spec.Buildable
+            if(!Spec.All.TryGetValue(kind,out var spec)||spec.Price<=0)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !Spec.All.TryGetValue(kind,out var spec…
+            plans++;if(spec.Price<=F.Money)funded++;  // ↳ Erhöht plans um eins
+            if(plans==1||spec.Price<low)low=spec.Price;  // ↳ Setzt low auf spec.Price, falls plans==1||spec.Price<low
+            if(spec.Price>high)high=spec.Price;  // ↳ Setzt high auf spec.Price, falls spec.Price>high
+        }  // ↳ Ende von Schleife über Spec.Buildable
+        var (pay,until)=Committed();  // ↳ Setzt var (pay,until) auf Committed()
+        return new(  // ↳ Liefert eine neue Instanz mit ( For:$"Eigener Hof · {Many(built…
+            For:$"Eigener Hof · {Many(built,"Bauwerk","Bauwerke")}"+(yards>0?$", {Many(yards,"Baustelle","Baustellen")} offen":""),  // ↳ Übergibt $"Eigener Hof · {Many(built,"Bauwerk"…
+            Cost:plans==0?null:$"Grundpreis {Euro.Show(low)} bis {Euro.Show(high)} je Plan · Kasse {Euro.Show(F.Money)}"+Planned(pay,until),  // ↳ Übergibt plans==0?null:$"Grundpreis {Euro.Show(low…
+            Effect:"Plan wählen, Lage und Preis in der Vorschau prüfen. Erst „Platzieren“ bucht.",  // ↳ Übergibt "Plan wählen, Lage und Preis in der…
+            Needs:plans==0?"Eigene, freie Fläche":$"Eigene, freie Fläche · {funded} von {plans} Plänen bezahlbar",  // ↳ Übergibt plans==0?"Eigene, freie Fläche":$"Eigene,…
+            Block:plans>0&&funded==0?$"Für den günstigsten Plan fehlen {Euro.Show(low-F.Money)}.":null,  // ↳ Übergibt plans>0&&funded==0?$"Für den günstigsten…
+            Way:plans>0&&funded==0?Funding:plans>0?Squeeze(low,pay,until):null);  // ↳ Übergibt plans>0&&funded==0?Funding:plans>0?Squeeze…
+    }  // ↳ Ende von BuildBrief
     // Grundstücke wie im Fenster „Grundstück“: nur angrenzende Flächen stehen zum Kauf.
-    ActionBrief LandBrief(){
-        int own=0,offers=0,funded=0;decimal low=0,high=0;
-        foreach(var q in S.Land){
-            if(q.Owner==0){own++;continue;}
-            if(q.Owner!=-1||!V.Adjacent(q))continue;
-            offers++;if(q.Price<=F.Money)funded++;
-            if(offers==1||q.Price<low)low=q.Price;
-            if(q.Price>high)high=q.Price;
-        }
-        string where=$"Tal · {Many(own,"Grundstück","Grundstücke")} deins, {offers} angrenzend zu kaufen";
-        if(offers==0)return new(For:where,Effect:"Zeigt Grenzen und Eigentum im Tal.",
-            Block:"Alle verfügbaren Flächen gehören schon zu deinem Hof.");
-        var (pay,until)=Committed();
-        return new(
-            For:where,
-            Cost:(low==high?Euro.Show(low):$"{Euro.Show(low)} bis {Euro.Show(high)}")+$" je 576 m² · Kasse {Euro.Show(F.Money)}"+Planned(pay,until),
-            Effect:"Erweitert den Hof um 576 m². Erst „Grundstück kaufen“ bucht.",
-            Needs:$"Gemeinsame Kante mit deinem Hof · {funded} von {offers} bezahlbar",
-            Block:funded==0?$"Für das günstigste Grundstück fehlen {Euro.Show(low-F.Money)}.":null,
-            Way:funded==0?Funding:Squeeze(low,pay,until));
-    }
+    ActionBrief LandBrief(){  // ↳ Definiert LandBrief mit Rückgabetyp ActionBrief
+        int own=0,offers=0,funded=0;decimal low=0,high=0;  // ↳ Legt own, offers, funded vom Typ int an
+        foreach(var q in S.Land){  // ↳ Verarbeitet jedes q aus S.Land
+            if(q.Owner==0){own++;continue;}  // ↳ Führt den Zweig aus, wenn q.Owner==0
+            if(q.Owner!=-1||!V.Adjacent(q))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls q.Owner!=-1||!V.Adjacent(q)
+            offers++;if(q.Price<=F.Money)funded++;  // ↳ Erhöht offers um eins
+            if(offers==1||q.Price<low)low=q.Price;  // ↳ Setzt low auf q.Price, falls offers==1||q.Price<low
+            if(q.Price>high)high=q.Price;  // ↳ Setzt high auf q.Price, falls q.Price>high
+        }  // ↳ Ende von Schleife über S.Land
+        string where=$"Tal · {Many(own,"Grundstück","Grundstücke")} deins, {offers} angrenzend zu kaufen";  // ↳ Initialisiert where mit $"Tal · {Many(own,"Grundstück"…
+        if(offers==0)return new(For:where,Effect:"Zeigt Grenzen und Eigentum im Tal.",  // ↳ Liefert eine neue Instanz mit (For:where,Effect:"Zeigt Grenzen und…, falls offers==0
+            Block:"Alle verfügbaren Flächen gehören schon zu deinem Hof.");  // ↳ Übergibt "Alle verfügbaren Flächen gehören schon zu…
+        var (pay,until)=Committed();  // ↳ Setzt var (pay,until) auf Committed()
+        return new(  // ↳ Liefert eine neue Instanz mit ( For:where, Cost:(low==high?Euro.Show(low…
+            For:where,  // ↳ Übergibt where
+            Cost:(low==high?Euro.Show(low):$"{Euro.Show(low)} bis {Euro.Show(high)}")+$" je 576 m² · Kasse {Euro.Show(F.Money)}"+Planned(pay,until),  // ↳ Übergibt (low==high?Euro.Show(low):$"{Euro.Show(low…
+            Effect:"Erweitert den Hof um 576 m². Erst „Grundstück kaufen“ bucht.",  // ↳ Übergibt "Erweitert den Hof um 576 m². Erst…
+            Needs:$"Gemeinsame Kante mit deinem Hof · {funded} von {offers} bezahlbar",  // ↳ Übergibt $"Gemeinsame Kante mit deinem Hof ·…
+            Block:funded==0?$"Für das günstigste Grundstück fehlen {Euro.Show(low-F.Money)}.":null,  // ↳ Übergibt funded==0?$"Für das günstigste Grundstück…
+            Way:funded==0?Funding:Squeeze(low,pay,until));  // ↳ Übergibt funded==0?Funding:Squeeze(low,pay,until)
+    }  // ↳ Ende von LandBrief
     // Bezahlte Ware am Fachmarkt wartet auf die Abholung, wie im Lernweg.
-    ActionBrief TradeBrief(){
-        int waiting=0;string? carrier=null;
-        if(V.PendingPurchase is {FromShop:true} order){
-            waiting=order.Total()-order.Delivered;
-            if(order.Carrier>=0)carrier=S.People[order.Carrier].Name;
-        }
-        return new(
-            For:"Fachmarkt, Verkauf und Abholung",
-            Cost:$"Kasse {Euro.Show(F.Money)}",
-            Effect:"Erst „Direkt bestellen“ oder ein Verkauf bucht.",
-            Needs:waiting<=0?null:carrier!=null?$"{carrier} holt den Einkauf · {Many(waiting,"Stück","Stück")}":
-                $"Abholung · {Many(waiting,"Stück wartet","Stück warten")} bezahlt am Fachmarkt",
-            Way:waiting>0&&carrier==null?"„Handel“ → „Abholung“ starten. Erst am Haus ist die Ware nutzbar.":null);
-    }
-}
+    ActionBrief TradeBrief(){  // ↳ Definiert TradeBrief mit Rückgabetyp ActionBrief
+        int waiting=0;string? carrier=null;  // ↳ Initialisiert waiting mit 0
+        if(V.PendingPurchase is {FromShop:true} order){  // ↳ Führt den Zweig aus, wenn V.PendingPurchase is {FromShop:true}…
+            waiting=order.Total()-order.Delivered;  // ↳ Setzt waiting auf order.Total()-order.Delivered
+            if(order.Carrier>=0)carrier=S.People[order.Carrier].Name;  // ↳ Setzt carrier auf S.People[order.Carrier].Name, falls order.Carrier>=0
+        }  // ↳ Ende von Bedingung V.PendingPurchase is…
+        return new(  // ↳ Liefert eine neue Instanz mit ( For:"Fachmarkt, Verkauf und Abholung",…
+            For:"Fachmarkt, Verkauf und Abholung",  // ↳ Übergibt "Fachmarkt, Verkauf und Abholung"
+            Cost:$"Kasse {Euro.Show(F.Money)}",  // ↳ Übergibt $"Kasse {Euro.Show(F.Money)}"
+            Effect:"Erst „Direkt bestellen“ oder ein Verkauf bucht.",  // ↳ Übergibt "Erst „Direkt bestellen“ oder ein Verkauf…
+            Needs:waiting<=0?null:carrier!=null?$"{carrier} holt den Einkauf · {Many(waiting,"Stück","Stück")}":  // ↳ Übergibt waiting<=0?null:carrier!=null?$"{carrier}…
+                $"Abholung · {Many(waiting,"Stück wartet","Stück warten")} bezahlt am Fachmarkt",  // ↳ Vervollständigt den Rückgabewert von TradeBrief
+            Way:waiting>0&&carrier==null?"„Handel“ → „Abholung“ starten. Erst am Haus ist die Ware nutzbar.":null);  // ↳ Übergibt waiting>0&&carrier==null?"„Handel“ →…
+    }  // ↳ Ende von TradeBrief
+}  // ↳ Ende von Hud

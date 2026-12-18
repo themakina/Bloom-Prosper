@@ -1,0 +1,1613 @@
+Datei	Stand	Bereich	Rolle	Anforderungen	Formprüfung	Inhaltsgleich mit
+.gitattributes	Quelle	Projekt	–	–	UTF-8	–
+.github/workflows/pruefung.yml	Quelle	GitHub Actions	–	BP-115	UTF-8	–
+.github/workflows/windows-paket.yml	Quelle	GitHub Actions	–	BP-115	UTF-8	–
+.gitignore	Quelle	Projekt	–	–	UTF-8	–
+AGENTS.md	Quelle	Projekt	–	–	UTF-8	–
+ARCHITECTURE.md	Quelle	Projekt	–	–	UTF-8	–
+Anforderungsregister.html	Erzeugt	Projekt	–	–	UTF-8	–
+BESTANDSSCHUTZ.md	Quelle	Projekt	–	–	UTF-8	–
+BUILD_WINDOWS.md	Quelle	Projekt	–	–	UTF-8	–
+CHANGELOG.md	Quelle	Projekt	–	–	UTF-8	–
+CLAUDE.md	Quelle	Projekt	–	–	UTF-8	–
+CODE_QUALITY.md	Quelle	Projekt	–	–	UTF-8	–
+DEVELOPMENT_STANDARDS.md	Quelle	Projekt	–	–	UTF-8	–
+FEATURE_REGISTRY.md	Erzeugt	Projekt	–	–	UTF-8	–
+GAME_BALANCE.md	Quelle	Projekt	–	–	UTF-8	–
+Historie/Anschluss26.bundle	Referenz	Quellarchiv	–	–	Dateikennung	–
+Historie/Dokumentation/README.md	Referenz	Quellarchiv	–	–	UTF-8	–
+Historie/Quellstaende.tsv	Referenz	Quellarchiv	–	–	UTF-8	–
+Historie/README.md	Referenz	Quellarchiv	–	–	UTF-8	–
+MECHANIKEN.tsv	Erzeugt	Projekt	–	–	UTF-8	–
+MIGRATION_MATRIX.md	Erzeugt	Projekt	–	–	UTF-8	–
+PROJECT_STATUS.md	Quelle	Projekt	–	–	UTF-8	–
+README.md	Quelle	Projekt	–	–	UTF-8	–
+REGISTRY_AUDIT.md	Erzeugt	Projekt	–	–	UTF-8	–
+ROADMAP.md	Quelle	Projekt	–	–	UTF-8	–
+SECURITY.md	Quelle	Projekt	–	–	UTF-8	–
+TECHNICAL_DEBT.md	Quelle	Projekt	–	–	UTF-8	–
+TESTING.md	Quelle	Projekt	–	–	UTF-8	–
+WEITENTAL.md	Quelle	Projekt	–	–	UTF-8	–
+docs/BloomContent/Fachrahmen.psv	Quelle	Katalog	–	–	UTF-8	–
+docs/BloomContent/Katalog.json	Erzeugt	Katalog	–	–	JSON	–
+docs/BloomContent/Quellen.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/README.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/arbeit.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/bau.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/beruf.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/dekor.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/dienst.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/ereignis.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/firma.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/flechte.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/flora.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/geraet.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/innen.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/labor.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/mittel.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/modul.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/motor.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/netz.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/pack.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/person.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/pilz.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/rasse.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/region.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/rezept.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/saat.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/schaden.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/sort.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/stil.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/stoff.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/szene.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/tier.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/ware.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/werk.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/BloomContent/wild.md	Erzeugt	Katalog	–	–	UTF-8	–
+docs/ENTWICKLUNGSAUFTRAG.md	Quelle	Dokumentation	–	–	UTF-8	–
+docs/ERWEITERUNG_WINDOWS.md	Quelle	Dokumentation	–	–	UTF-8	–
+docs/Entwicklung/Dateien.tsv	Erzeugt	Entwicklungsanleitung	–	–	UTF-8	–
+docs/Entwicklung/Einstieg.md	Quelle	Entwicklungsanleitung	–	–	UTF-8	–
+docs/Entwicklung/Gestaltung.md	Quelle	Entwicklungsanleitung	–	–	UTF-8	–
+docs/Entwicklung/KI-Pruefungen.md	Quelle	Entwicklungsanleitung	–	–	UTF-8	–
+docs/Entwicklung/Kataloge.md	Quelle	Entwicklungsanleitung	–	–	UTF-8	–
+docs/Entwicklung/Spielstaende.md	Quelle	Entwicklungsanleitung	–	–	UTF-8	–
+docs/Entwicklung/Spielwelt.md	Quelle	Entwicklungsanleitung	–	–	UTF-8	–
+docs/Hofgarten/ABHAENGIGKEITEN.md	Erzeugt	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Abhaengigkeiten.psv	Quelle	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Anforderungen.psv	Quelle	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Archiv/Entscheidungen.tsv	Referenz	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Archiv/Funktionen.tsv	Referenz	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Archiv/README.md	Referenz	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Archiv/Referenz.json	Referenz	Funktionsregister	–	–	JSON	–
+docs/Hofgarten/Archiv/Themen.psv	Referenz	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Bedienproben.psv	Quelle	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Bereiche.psv	Quelle	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Funktionen.psv	Quelle	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/KI.psv	Quelle	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/KI.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Konflikte.psv	Quelle	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Methoden-1.2.0.0.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Migration.psv	Quelle	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Module.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Nachweise.psv	Quelle	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Prioritaeten.psv	Quelle	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Pruefbericht.md	Quelle	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Pruefstand.json	Quelle	Funktionsregister	–	–	JSON	–
+docs/Hofgarten/Qualitaet.psv	Quelle	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Quellen.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Register.html.in	Quelle	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Rueckverfolgung.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Signaturen.psv	Quelle	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Systemauftrag-45.txt	Quelle	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Systemauftrag.txt	Quelle	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Systembezug-45.psv	Quelle	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Systembezug.psv	Quelle	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Teilfunktionen.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Textgruppen.psv	Quelle	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/UI-Auftraege.psv	Quelle	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/register-test.cjs	Quelle	Funktionsregister	–	–	Quelltext	–
+docs/README.md	Quelle	Dokumentation	–	–	UTF-8	–
+docs/Sonnenhof-0.2.0.png	Ressource	Dokumentation	–	–	Dateikennung	–
+docs/Talbote-0.2.0.png	Ressource	Dokumentation	–	–	Dateikennung	–
+docs/Weitental2/ARCHITECTURE.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
+docs/Weitental2/BOTANIK.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
+docs/Weitental2/BOTANIK_AUFTRAG.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
+docs/Weitental2/Betriebsvergleich.html	Erzeugt	Spielhilfe und Fachtexte	–	–	UTF-8	–
+docs/Weitental2/FRISCHE.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
+docs/Weitental2/GRAFIK.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
+docs/Weitental2/Konzept-Sommermorgen.png	Ressource	Spielhilfe und Fachtexte	–	–	Dateikennung	–
+docs/Weitental2/MASTER_CONCEPT.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
+docs/Weitental2/MODERNISIERUNG.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
+docs/Weitental2/Pflanzenbestand.tsv	Erzeugt	Spielhilfe und Fachtexte	–	–	UTF-8	–
+docs/Weitental2/SPIELTIPPS.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
+docs/Weitental2/SZENENWECHSEL.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
+docs/Weitental2/TESTING.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
+docs/Weitental2/Tests18/Anbau.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Betriebsvergleich.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests18/Bloom-Content.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests18/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests18/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests18/Dorfrunden-Kontrolle.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Dorfrunden-Neubau.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Dorfrunden.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Filter.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests18/Frische.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Frischekontrolle.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests18/Garten.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Gartenhandel-Exportkern.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Gartenhandel-Kontrolle.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Gartenhandel.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Git-Probe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests18/Grafik-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests18/Kleingarten.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Labor.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests18/Laufzeiten/jahr-1.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Laufzeiten/jahr-10.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Laufzeiten/jahr-15.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Laufzeiten/jahr-2.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Laufzeiten/jahr-25.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Laufzeiten/jahr-3.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Laufzeiten/jahr-4.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Laufzeiten/jahr-5.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Laufzeiten/jahr-50.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Laufzeiten/jahr-6.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Laufzeiten/jahr-7.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Laufzeiten/jahr-8.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Laufzeiten/jahr-9.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Lieferplaene-Neubau-Proben.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Lieferplaene-Neubau.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Lieferplaene-Proben.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Lieferplaene.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Logistik.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests18/Messung/Abdeckung.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
+docs/Weitental2/Tests18/Messung/Abdeckung.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests18/Messung/Abdeckungsdelta.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests18/Messung/Bildkontrolle.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests18/Messung/Lieferprobe-Nachher-A.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Messung/Lieferprobe-Nachher-B.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Messung/Lieferprobe-Vorher-A.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Messung/Lieferprobe-Vorher-B.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Messung/Ort-13-Gegenblick.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
+docs/Weitental2/Tests18/Messung/Ort-13-Markt.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
+docs/Weitental2/Tests18/Messung/Ort-31-Gegenblick.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
+docs/Weitental2/Tests18/Messung/Ort-31-Markt.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
+docs/Weitental2/Tests18/Messung/Ort-53-Gegenblick.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
+docs/Weitental2/Tests18/Messung/Ort-53-Markt.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
+docs/Weitental2/Tests18/Messung/Parallel/Profil-0.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
+docs/Weitental2/Tests18/Messung/Parallel/Profil-1.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
+docs/Weitental2/Tests18/Messung/Profil-0.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
+docs/Weitental2/Tests18/Messung/Profil-1.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
+docs/Weitental2/Tests18/Messung/Skala.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Messung/Zielwahl-Nachher-A.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Messung/Zielwahl-Nachher-B.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Messung/Zielwahl-Vorher-A.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Messung/Zielwahl-Vorher-B.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Neubau.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests18/Obstwiese.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Planprobe-Messung.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Planprobe.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Referenz-Exportkern.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Register.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests18/Spielablauf-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests18/Spielstaende.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests18/Spieltest-Skript.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests18/Studio.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests18/Tagesgrenze.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
+docs/Weitental2/Tests18/Teiche.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Umland-Exportkern.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Umland-Kontrolle.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Umland.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Von0217/Dateien.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests18/Von0217/Daten.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests18/Von0217/Methoden.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests18/Von0217/Vergleich.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
+docs/Weitental2/Tests18/Wege-Jahrhundert.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Wege-Mit-Reserve.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Wege-Ohne-Reserve.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests18/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests19/Messung/Abdeckung.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
+docs/Weitental2/Tests19/Messung/Abdeckung.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests19/Messung/Abdeckungsdelta.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests19/Messung/Bildvergleich.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests19/Messung/Laden-018.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests19/Messung/Laden-019.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests19/Messung/Mittel100/Abend.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
+docs/Weitental2/Tests19/Messung/Mittel100/Dorf.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
+docs/Weitental2/Tests19/Messung/Mittel100/Garten.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
+docs/Weitental2/Tests19/Messung/Mittel100/Region.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
+docs/Weitental2/Tests19/Messung/Mittel100/Start.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
+docs/Weitental2/Tests19/Messung/Mittel100/Ufer.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
+docs/Weitental2/Tests19/Messung/Wechsel.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests23/Alt022/Eintritt22.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
+docs/Weitental2/Tests23/Alt022/Entladen22.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
+docs/Weitental2/Tests23/Alt022/Entnahme22.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
+docs/Weitental2/Tests23/Alt022/Fahrt22.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
+docs/Weitental2/Tests23/Alt022/Kasse22.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
+docs/Weitental2/Tests23/Alt022/Start22.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
+docs/Weitental2/Tests23/Alt022/Wagen22.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
+docs/Weitental2/Tests29/Referenz28/Schaugarten.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
+docs/Weitental2/Tests31/Alphaabdeckung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Altbestand-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Arbeitsvorrang-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Aufschlag-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Aufschluesselung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Auftragslage-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Auslese-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Balancevarianten-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Baumobst-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Bedienfeinschliff-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Beetformen-Forward-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Beetformen-Garten-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Beetformen-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Betrieb-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Betriebsaufgabe-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Betriebsende-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Betriebsprognose-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Betriebsregeln-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Betriebsuebersicht-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Bodenfeuchte-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Chronik-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Dezimalumrechnung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Dorfschau-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Ehrungen-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Einstieg-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Erntereife-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Fachmarkt-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Fensterordnung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Freigabe-1.1-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Freigabe-1.2-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Freigabe-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Gartenbluete-Garten-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Gartenbluete-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Gartenlicht-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Geschmacksnachfrage-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Gewitterwarnung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Grafik-Windows.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Grasfeuchte-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Hagel-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Hagelnetz-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Handgriffe-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Haushaltsbuch-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Haushaltsetat-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Haustuer-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Haustuerpreis-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Haustuerzuschlag-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Hitze-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Hitzewelle-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Hochbeete-Garten-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Hochbeete-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Hofalltag-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Hofansicht.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Hofaufbau-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Hofplatten-Forward-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Hofplatten-Garten-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Hofplatten-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Inspektor-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Inspektorordnung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Integritaet-Preiswege-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/KI-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Kaufmenge-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Klang-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Klangmessung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Kleinmodell-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Kuehlstrom-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Kuehlwartung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Kulturvielfalt-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Lagerregel-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Landpreis-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Langzeitprobe-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Lieferanten-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Lieferkette-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Liefervertrag-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Logik-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Logikszenarien-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Luftfracht-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Marken-Windows.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Menueordnung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Messung/Vergleich.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Miraprognose-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Mischkulturen-Forward-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Mischkulturen-Garten-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Mischkulturen-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Modellantwort-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Modernisierung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Natur/Kern.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Natur/Mobile.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Natur/Nachher.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests31/Natur/Paar.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Natur/Spiel.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Natur/Vorher.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
+docs/Weitental2/Tests31/Objektfenster-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Obstbaeume-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Personal-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Personalordnung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Personalplanung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Pflanzenwind-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Preisaufschluesselung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Pruefhelfer-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Quellzeilen-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Regelabbruch-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Regelausloeser-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Regelhandlung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Regelvertretung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Register.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Ressourcenregister-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Saatliste-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Schalter-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Schaugarten.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Schwerpunkte-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Senken-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Siegelzuschlag-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Sortengeschmack-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Sortenversuch-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Spaetfrost-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Spielablauf-Windows.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Sprachmodell-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Stall-Aussaat-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Starkregen-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Startskript-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Tageslaenge-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Teilschritt-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Ursachen-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Verbund-Windows.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Vertragslieferung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Vertragsregel-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Vertretung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Warenort-Personal-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Warnkette-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Wegvergleich-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Weltgriffe-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Werkzeughinweise-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Werkzeugkette-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Wetterketten-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Wetterpolice-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Wiesenfeuchte-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Wind-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Windows-Start.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Wirkungskette-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Zahlenformat-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Zucht-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Zwischenspeicher-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/UI_STANDARD.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
+docs/vision/Bloom-Prosper-Premium-UI-Target.png	Ressource	Dokumentation	–	–	Dateikennung	–
+global.json	Quelle	Projekt	–	–	JSON	–
+native/Checks/Bloom.Checks.csproj	Quelle	Kompatibilitätsprüfung	–	–	Projekt-XML	–
+native/Checks/Metrics.cs	Quelle	Kompatibilitätsprüfung	Altprüfung	BP-112	Quelltext	–
+native/Checks/Parity.cs	Quelle	Kompatibilitätsprüfung	Altprüfung	BP-112	Quelltext	–
+native/Checks/Program.cs	Quelle	Kompatibilitätsprüfung	Altprüfung	BP-112	Quelltext	–
+native/Core/Bloom.Core.csproj	Quelle	Gemeinsame Spielregeln	–	–	Projekt-XML	–
+native/Core/Cultivation.cs	Quelle	Gemeinsame Spielregeln	Kern	BP-032 BP-040 BP-030 BP-031 BP-034	Quelltext	–
+native/Core/Decimals.cs	Quelle	Gemeinsame Spielregeln	Kern	BP-069 BP-122	Quelltext	–
+native/Core/Director.cs	Quelle	Gemeinsame Spielregeln	Kern	BP-080 BP-083	Quelltext	–
+native/Core/Euro.cs	Quelle	Gemeinsame Spielregeln	Kern	BP-069 BP-122	Quelltext	–
+native/Core/Geometry.cs	Quelle	Gemeinsame Spielregeln	Kern	BP-013	Quelltext	–
+native/Core/Measures.cs	Quelle	Gemeinsame Spielregeln	Kern	BP-069 BP-122	Quelltext	–
+native/Core/Models.cs	Quelle	Gemeinsame Spielregeln	Kern	BP-113	Quelltext	–
+native/Core/Planting.cs	Quelle	Gemeinsame Spielregeln	Kern	BP-031	Quelltext	–
+native/Core/Profiles.cs	Quelle	Gemeinsame Spielregeln	Altkern	BP-112	Quelltext	–
+native/Core/Trading.cs	Quelle	Gemeinsame Spielregeln	Altkern	BP-065 BP-050	Quelltext	–
+native/Core/Work.cs	Quelle	Gemeinsame Spielregeln	Kern	BP-024	Quelltext	–
+native/Core/catalog.json	Quelle	Gemeinsame Spielregeln	Kern	BP-113	JSON	–
+native/Directory.Build.props	Quelle	Projekt und Start	–	–	Projekt-XML	–
+native/Licenses/Dotnet-LICENSE.txt	Ressource	Lizenznachweis	–	–	UTF-8	–
+native/Licenses/Dotnet-THIRD-PARTY-NOTICES.txt	Ressource	Lizenznachweis	–	–	UTF-8	–
+native/Licenses/Fraunces-Lizenz.txt	Ressource	Lizenznachweis	–	–	UTF-8	–
+native/Licenses/Godot-COPYRIGHT.txt	Ressource	Lizenznachweis	–	–	UTF-8	–
+native/Licenses/Godot-LICENSE.txt	Ressource	Lizenznachweis	–	–	UTF-8	–
+native/Licenses/Nunito-Lizenz.txt	Ressource	Lizenznachweis	–	–	UTF-8	–
+native/Licenses/Poly-Haven.txt	Ressource	Lizenznachweis	–	–	UTF-8	–
+native/SPIELSTART.txt	Quelle	Projekt und Start	–	–	UTF-8	–
+native/Tal/Access.cs	Quelle	Godot-Client	Client	BP-133 BP-134	Quelltext	–
+native/Tal/Access.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/AirCargoChecks.cs	Quelle	Godot-Client	Clienttest	BP-103 BP-046 BP-106	Quelltext	–
+native/Tal/AirCargoChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Architecture.cs	Quelle	Godot-Client	Client	BP-021	Quelltext	–
+native/Tal/Architecture.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Art/Fraunces.ttf	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/Fraunces.ttf.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/Gartenformen.bpm	Ressource	Spielgrafik	Asset	BP-101	Dateikennung	–
+native/Tal/Art/Nunito.ttf	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/Nunito.ttf.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/bag.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/bag.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/basket.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/basket.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/bench.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/bench.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/berry.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/berry.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/bloom.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/bloom.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/build.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/build.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/carrot.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/carrot.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/chick.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/chick.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/compost.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/compost.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/coop.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/coop.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/earth.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/earth.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/egg.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/egg.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/face.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/face.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/fence.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/fence.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/hand.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/hand.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/hen.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/hen.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/hoe.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/hoe.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/lamp.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/lamp.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/lavender.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/lavender.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/lettuce.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/lettuce.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/pumpkin.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/pumpkin.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/radish.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/radish.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/remove.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/remove.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/seed.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/seed.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/shop.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/shop.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/sign.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/sign.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/spring.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/spring.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/sprinkler.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/sprinkler.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/sprout.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/sprout.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/stone.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/stone.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/sun.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/sun.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/sunflower.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/sunflower.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/tasks.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/tasks.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/tomato.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/tomato.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/water.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/water.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/weed.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/weed.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/Art/wheat.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
+native/Tal/Art/wheat.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
+native/Tal/ArtChecks.cs	Quelle	Godot-Client	Clienttest	BP-101 BP-035 BP-032 BP-006 BP-030 BP-015 BP-034 BP-046 BP-031 BP-042	Quelltext	–
+native/Tal/ArtChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Atlas.cs	Quelle	Godot-Client	Client	BP-105 BP-106 BP-130 BP-134	Quelltext	–
+native/Tal/Atlas.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Barrow.cs	Quelle	Godot-Client	Client	BP-061	Quelltext	–
+native/Tal/Barrow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Bearings.cs	Quelle	Godot-Client	Client	BP-014	Quelltext	–
+native/Tal/Bearings.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/BinModel.cs	Quelle	Godot-Client	Client	BP-041	Quelltext	–
+native/Tal/BinModel.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/BirdView.cs	Quelle	Godot-Client	Client	BP-050 BP-051	Quelltext	–
+native/Tal/BirdView.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/BloomAndProsper.csproj	Quelle	Godot-Client	–	–	Projekt-XML	–
+native/Tal/BloomAndProsper.sln	Quelle	Godot-Client	–	–	UTF-8	–
+native/Tal/BloomAtmosphere.cs	Quelle	Godot-Client	Client	BP-103 BP-101	Quelltext	–
+native/Tal/BloomAtmosphere.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Botanical.cs	Quelle	Godot-Client	Client	BP-105 BP-106 BP-130 BP-134	Quelltext	–
+native/Tal/Botanical.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Botany.cs	Quelle	Godot-Client	Client	BP-101 BP-046 BP-103	Quelltext	–
+native/Tal/Botany.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/BotanyChecks.cs	Quelle	Godot-Client	Clienttest	BP-037	Quelltext	–
+native/Tal/BotanyChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/BreedingChecks.cs	Quelle	Godot-Client	Clienttest	BP-038 BP-032	Quelltext	–
+native/Tal/BreedingChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/BudgetBook.cs	Quelle	Godot-Client	Client	BP-066 BP-064	Quelltext	–
+native/Tal/BudgetBook.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/BuildingChecks.cs	Quelle	Godot-Client	Clienttest	BP-014	Quelltext	–
+native/Tal/BuildingChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/BuildingSurfaces.cs	Quelle	Godot-Client	Client	BP-021	Quelltext	–
+native/Tal/BuildingSurfaces.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/BulletinCard.cs	Quelle	Godot-Client	Client	BP-137 BP-105	Quelltext	–
+native/Tal/BulletinCard.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/CameraChecks.cs	Quelle	Godot-Client	Clienttest	BP-100	Quelltext	–
+native/Tal/CameraChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/CameraRig.cs	Quelle	Godot-Client	Client	BP-100	Quelltext	–
+native/Tal/CameraRig.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/CausesChecks.cs	Quelle	Godot-Client	Clienttest	BP-091	Quelltext	–
+native/Tal/CausesChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/CausesWindow.cs	Quelle	Godot-Client	Client	BP-091 BP-106	Quelltext	–
+native/Tal/CausesWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/CentreArchitecture.cs	Quelle	Godot-Client	Client	BP-065 BP-062 BP-018	Quelltext	–
+native/Tal/CentreArchitecture.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/CentrePanel.cs	Quelle	Godot-Client	Client	BP-065 BP-062 BP-018	Quelltext	–
+native/Tal/CentrePanel.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/CentreView.cs	Quelle	Godot-Client	Client	BP-065 BP-062 BP-018	Quelltext	–
+native/Tal/CentreView.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/ChainChecks.cs	Quelle	Godot-Client	Clienttest	BP-091 BP-103 BP-042 BP-066	Quelltext	–
+native/Tal/ChainChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/ChainWindow.cs	Quelle	Godot-Client	Client	BP-091 BP-103 BP-042 BP-066	Quelltext	–
+native/Tal/ChainWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/ChronicleChecks.cs	Quelle	Godot-Client	Clienttest	BP-090 BP-094	Quelltext	–
+native/Tal/ChronicleChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/ChronicleWindow.cs	Quelle	Godot-Client	Client	BP-090 BP-094	Quelltext	–
+native/Tal/ChronicleWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/ColdWindow.cs	Quelle	Godot-Client	Client	BP-068	Quelltext	–
+native/Tal/ColdWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/CompostWindow.cs	Quelle	Godot-Client	Client	BP-041	Quelltext	–
+native/Tal/CompostWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Conservatory.cs	Quelle	Godot-Client	Client	BP-021 BP-030	Quelltext	–
+native/Tal/Conservatory.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/ConstructionPanel.cs	Quelle	Godot-Client	Client	BP-017 BP-021	Quelltext	–
+native/Tal/ConstructionPanel.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/ContentChecks.cs	Quelle	Godot-Client	Clienttest	BP-139	Quelltext	–
+native/Tal/ContentChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/ContentWindow.cs	Quelle	Godot-Client	Client	BP-139 BP-114	Quelltext	–
+native/Tal/ContentWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Controls.cs	Quelle	Godot-Client	Client	BP-130 BP-105	Quelltext	–
+native/Tal/Controls.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/CoolingComparison.cs	Quelle	Godot-Client	Client	BP-068	Quelltext	–
+native/Tal/CoolingComparison.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Courtyard.cs	Quelle	Godot-Client	Client	BP-101 BP-046 BP-103	Quelltext	–
+native/Tal/Courtyard.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/CrewView.cs	Quelle	Godot-Client	Client	BP-025 BP-024 BP-057 BP-137	Quelltext	–
+native/Tal/CrewView.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Crops.cs	Quelle	Godot-Client	Client	BP-032 BP-031 BP-035 BP-101	Quelltext	–
+native/Tal/Crops.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/DayPlanner.cs	Quelle	Godot-Client	Client	BP-085 BP-065 BP-080	Quelltext	–
+native/Tal/DayPlanner.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Daylight.cs	Quelle	Godot-Client	Client	BP-103	Quelltext	–
+native/Tal/Daylight.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/DecisionGuide.cs	Quelle	Godot-Client	Client	BP-136 BP-138	Quelltext	–
+native/Tal/DecisionGuide.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/DetailReturn.cs	Quelle	Godot-Client	Client	BP-136 BP-138	Quelltext	–
+native/Tal/DetailReturn.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/DeviceWindow.cs	Quelle	Godot-Client	Client	BP-081 BP-132	Quelltext	–
+native/Tal/DeviceWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/EarthChecks.cs	Quelle	Godot-Client	Clienttest	BP-013	Quelltext	–
+native/Tal/EarthChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/EarthPanel.cs	Quelle	Godot-Client	Client	BP-013	Quelltext	–
+native/Tal/EarthPanel.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/EnterpriseChecks.cs	Quelle	Godot-Client	Clienttest	BP-071 BP-069 BP-066	Quelltext	–
+native/Tal/EnterpriseChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/EnterpriseWindow.cs	Quelle	Godot-Client	Client	BP-071 BP-069	Quelltext	–
+native/Tal/EnterpriseWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Facade.cs	Quelle	Godot-Client	Client	BP-021	Quelltext	–
+native/Tal/Facade.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/FaceChecks.cs	Quelle	Godot-Client	Clienttest	BP-105 BP-141 BP-142	Quelltext	–
+native/Tal/FaceChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Faces.cs	Quelle	Godot-Client	Client	BP-105 BP-130 BP-131 BP-133 BP-142	Quelltext	–
+native/Tal/Faces.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/FarmAmbience.cs	Quelle	Godot-Client	Client	BP-104	Quelltext	–
+native/Tal/FarmAmbience.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/FarmAudio.cs	Quelle	Godot-Client	Client	BP-104	Quelltext	–
+native/Tal/FarmAudio.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/FarmHud.cs	Quelle	Godot-Client	Client	BP-105 BP-106 BP-130 BP-134	Quelltext	–
+native/Tal/FarmHud.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/FarmMusic.cs	Quelle	Godot-Client	Client	BP-104	Quelltext	–
+native/Tal/FarmMusic.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/FarmPlaythrough.cs	Quelle	Godot-Client	Clienttest	BP-003 BP-010 BP-050 BP-065	Quelltext	–
+native/Tal/FarmPlaythrough.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/FarmReviewWindow.cs	Quelle	Godot-Client	Client	BP-071	Quelltext	–
+native/Tal/FarmReviewWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/FarmWindow.cs	Quelle	Godot-Client	Client	BP-056	Quelltext	–
+native/Tal/FarmWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/FieldGuide.cs	Quelle	Godot-Client	Client	BP-138	Quelltext	–
+native/Tal/FieldGuide.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/FieldMap.cs	Quelle	Godot-Client	Client	BP-106	Quelltext	–
+native/Tal/FieldMap.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/FieldMotion.cs	Quelle	Godot-Client	Client	BP-102	Quelltext	–
+native/Tal/FieldMotion.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/FinanceWindow.cs	Quelle	Godot-Client	Client	BP-072 BP-007	Quelltext	–
+native/Tal/FinanceWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/FishingChecks.cs	Quelle	Godot-Client	Clienttest	BP-047	Quelltext	–
+native/Tal/FishingChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/FishingWindow.cs	Quelle	Godot-Client	Client	BP-047	Quelltext	–
+native/Tal/FishingWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/FlockWindow.cs	Quelle	Godot-Client	Client	BP-050 BP-051	Quelltext	–
+native/Tal/FlockWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/ForecastPage.cs	Quelle	Godot-Client	Client	BP-071 BP-069	Quelltext	–
+native/Tal/ForecastPage.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/FreeBeds.cs	Quelle	Godot-Client	Client	BP-030 BP-031 BP-101 BP-035	Quelltext	–
+native/Tal/FreeBeds.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/FreightChecks.cs	Quelle	Godot-Client	Clienttest	BP-064 BP-068	Quelltext	–
+native/Tal/FreightChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/FreightWindow.cs	Quelle	Godot-Client	Client	BP-064	Quelltext	–
+native/Tal/FreightWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/FrostChecks.cs	Quelle	Godot-Client	Clienttest	BP-091 BP-103 BP-042 BP-066	Quelltext	–
+native/Tal/FrostChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/FruitFinish.cs	Quelle	Godot-Client	Client	BP-034	Quelltext	–
+native/Tal/FruitFinish.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/GardenChecks.cs	Quelle	Godot-Client	Clienttest	BP-101 BP-035 BP-032 BP-006 BP-030 BP-015 BP-034 BP-046 BP-031 BP-042	Quelltext	–
+native/Tal/GardenChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/GardenPanelRoute.cs	Quelle	Godot-Client	Client	BP-024 BP-042	Quelltext	–
+native/Tal/GardenPanelRoute.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/GeometryBudget.cs	Quelle	Godot-Client	Clienttest	BP-101 BP-103 BP-120	Quelltext	–
+native/Tal/GeometryBudget.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/GroundContact.cs	Quelle	Godot-Client	Client	BP-021 BP-101 BP-103	Quelltext	–
+native/Tal/GroundContact.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/GroundMoistureChecks.cs	Quelle	Godot-Client	Clienttest	BP-103 BP-106	Quelltext	–
+native/Tal/GroundMoistureChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/GuidanceChecks.cs	Quelle	Godot-Client	Clienttest	BP-136 BP-137	Quelltext	–
+native/Tal/GuidanceChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/GuideSheet.cs	Quelle	Godot-Client	Client	BP-136	Quelltext	–
+native/Tal/GuideSheet.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/HallChecks.cs	Quelle	Godot-Client	Clienttest	BP-065 BP-062 BP-136	Quelltext	–
+native/Tal/HallChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/HandContact.cs	Quelle	Godot-Client	Client	BP-102	Quelltext	–
+native/Tal/HandContact.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Handles.cs	Quelle	Godot-Client	Client	BP-140 BP-017 BP-030	Quelltext	–
+native/Tal/Handles.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/HarvestChecks.cs	Quelle	Godot-Client	Clienttest	BP-060	Quelltext	–
+native/Tal/HarvestChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/HarvestPanel.cs	Quelle	Godot-Client	Client	BP-060 BP-061	Quelltext	–
+native/Tal/HarvestPanel.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Haven.cs	Quelle	Godot-Client	Client	BP-101 BP-021 BP-065	Quelltext	–
+native/Tal/Haven.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Haven/Katalog.psv	Quelle	Modelle und Materialien	–	–	UTF-8	–
+native/Tal/Haven/Sky/kloofendal_48d_partly_cloudy_puresky_2k.hdr	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/Sky/kloofendal_48d_partly_cloudy_puresky_2k.hdr.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/Sky/kloofendal_overcast_puresky_2k.hdr	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/Sky/kloofendal_overcast_puresky_2k.hdr.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/Sky/syferfontein_6d_clear_puresky_1k.hdr	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/Sky/syferfontein_6d_clear_puresky_1k.hdr.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/barrel_03/barrel_03.bin	Ressource	Modelle und Materialien	–	–	Binärbestand	–
+native/Tal/Haven/barrel_03/barrel_03.gltf	Ressource	Modelle und Materialien	–	–	glTF und Puffer	–
+native/Tal/Haven/barrel_03/barrel_03.gltf.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/barrel_03/textures/barrel_03_arm_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/barrel_03/textures/barrel_03_arm_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/barrel_03/textures/barrel_03_diff_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/barrel_03/textures/barrel_03_diff_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/barrel_03/textures/barrel_03_nor_gl_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/barrel_03/textures/barrel_03_nor_gl_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/fern_02/fern_02.bin	Ressource	Modelle und Materialien	–	–	Binärbestand	–
+native/Tal/Haven/fern_02/fern_02.gltf	Ressource	Modelle und Materialien	–	–	glTF und Puffer	–
+native/Tal/Haven/fern_02/fern_02.gltf.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/fern_02/textures/fern_02_alpha_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/fern_02/textures/fern_02_alpha_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/fern_02/textures/fern_02_arm_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/fern_02/textures/fern_02_arm_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/fern_02/textures/fern_02_diff_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/fern_02/textures/fern_02_diff_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/fern_02/textures/fern_02_nor_gl_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/fern_02/textures/fern_02_nor_gl_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/garden_hose_wall_mounted_01/garden_hose_wall_mounted_01.bin	Ressource	Modelle und Materialien	–	–	Binärbestand	–
+native/Tal/Haven/garden_hose_wall_mounted_01/garden_hose_wall_mounted_01.gltf	Ressource	Modelle und Materialien	–	–	glTF und Puffer	–
+native/Tal/Haven/garden_hose_wall_mounted_01/garden_hose_wall_mounted_01.gltf.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/garden_hose_wall_mounted_01/textures/garden_hose_wall_mounted_01_arm_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/garden_hose_wall_mounted_01/textures/garden_hose_wall_mounted_01_arm_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/garden_hose_wall_mounted_01/textures/garden_hose_wall_mounted_01_diff_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/garden_hose_wall_mounted_01/textures/garden_hose_wall_mounted_01_diff_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/garden_hose_wall_mounted_01/textures/garden_hose_wall_mounted_01_nor_gl_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/garden_hose_wall_mounted_01/textures/garden_hose_wall_mounted_01_nor_gl_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/planter_pot_clay/planter_pot_clay.bin	Ressource	Modelle und Materialien	–	–	Binärbestand	–
+native/Tal/Haven/planter_pot_clay/planter_pot_clay.gltf	Ressource	Modelle und Materialien	–	–	glTF und Puffer	–
+native/Tal/Haven/planter_pot_clay/planter_pot_clay.gltf.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/planter_pot_clay/textures/planter_pot_clay_arm_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/planter_pot_clay/textures/planter_pot_clay_arm_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/planter_pot_clay/textures/planter_pot_clay_diff_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/planter_pot_clay/textures/planter_pot_clay_diff_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/planter_pot_clay/textures/planter_pot_clay_nor_gl_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/planter_pot_clay/textures/planter_pot_clay_nor_gl_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/rusted_spade_01/rusted_spade_01.bin	Ressource	Modelle und Materialien	–	–	Binärbestand	–
+native/Tal/Haven/rusted_spade_01/rusted_spade_01.gltf	Ressource	Modelle und Materialien	–	–	glTF und Puffer	–
+native/Tal/Haven/rusted_spade_01/rusted_spade_01.gltf.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/rusted_spade_01/textures/rusted_spade_01_arm_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/rusted_spade_01/textures/rusted_spade_01_arm_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/rusted_spade_01/textures/rusted_spade_01_diff_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/rusted_spade_01/textures/rusted_spade_01_diff_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/rusted_spade_01/textures/rusted_spade_01_nor_gl_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/rusted_spade_01/textures/rusted_spade_01_nor_gl_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/watering_can_metal_01/textures/watering_can_metal_01_arm_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/watering_can_metal_01/textures/watering_can_metal_01_arm_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/watering_can_metal_01/textures/watering_can_metal_01_diff_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/watering_can_metal_01/textures/watering_can_metal_01_diff_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/watering_can_metal_01/textures/watering_can_metal_01_nor_gl_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/watering_can_metal_01/textures/watering_can_metal_01_nor_gl_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/watering_can_metal_01/watering_can_metal_01.bin	Ressource	Modelle und Materialien	–	–	Binärbestand	–
+native/Tal/Haven/watering_can_metal_01/watering_can_metal_01.gltf	Ressource	Modelle und Materialien	–	–	glTF und Puffer	–
+native/Tal/Haven/watering_can_metal_01/watering_can_metal_01.gltf.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/wooden_crate_01/textures/wooden_crate_01_arm_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/wooden_crate_01/textures/wooden_crate_01_arm_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/wooden_crate_01/textures/wooden_crate_01_diff_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/wooden_crate_01/textures/wooden_crate_01_diff_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/wooden_crate_01/textures/wooden_crate_01_nor_gl_1k.jpg	Ressource	Modelle und Materialien	–	–	Dateikennung	–
+native/Tal/Haven/wooden_crate_01/textures/wooden_crate_01_nor_gl_1k.jpg.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/Haven/wooden_crate_01/wooden_crate_01.bin	Ressource	Modelle und Materialien	–	–	Binärbestand	–
+native/Tal/Haven/wooden_crate_01/wooden_crate_01.gltf	Ressource	Modelle und Materialien	–	–	glTF und Puffer	–
+native/Tal/Haven/wooden_crate_01/wooden_crate_01.gltf.import	Erzeugt	Modelle und Materialien	–	–	Godot-Original	–
+native/Tal/HavenModels.cs	Quelle	Godot-Client	Client	BP-101 BP-021 BP-065	Quelltext	–
+native/Tal/HavenModels.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Herbaceous.cs	Quelle	Godot-Client	Client	BP-021	Quelltext	–
+native/Tal/Herbaceous.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Hud.cs	Quelle	Godot-Client	Client	BP-105 BP-132	Quelltext	–
+native/Tal/Hud.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Infiltration.cs	Quelle	Godot-Client	Client	BP-032 BP-042 BP-101	Quelltext	–
+native/Tal/Infiltration.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/InspectionWindow.cs	Quelle	Godot-Client	Client	BP-063	Quelltext	–
+native/Tal/InspectionWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/IntelligenceWindow.cs	Quelle	Godot-Client	Client	BP-081 BP-132	Quelltext	–
+native/Tal/IntelligenceWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Interaction.cs	Quelle	Godot-Client	Client	BP-133 BP-134	Quelltext	–
+native/Tal/Interaction.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/InteractionChecks.cs	Quelle	Godot-Client	Clienttest	BP-105 BP-134	Quelltext	–
+native/Tal/InteractionChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Joinery.cs	Quelle	Godot-Client	Client	BP-021	Quelltext	–
+native/Tal/Joinery.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Journey.cs	Quelle	Godot-Client	Client	BP-137 BP-136	Quelltext	–
+native/Tal/Journey.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/KitchenWindow.cs	Quelle	Godot-Client	Client	BP-070	Quelltext	–
+native/Tal/KitchenWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Knowledge.cs	Quelle	Godot-Client	Client	BP-136 BP-138	Quelltext	–
+native/Tal/Knowledge.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Landscape.cs	Quelle	Godot-Client	Client	BP-101 BP-011	Quelltext	–
+native/Tal/Landscape.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Lanes.cs	Quelle	Godot-Client	Client	BP-015 BP-101 BP-103	Quelltext	–
+native/Tal/Lanes.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Layout.cs	Quelle	Godot-Client	Client	BP-105 BP-132	Quelltext	–
+native/Tal/Layout.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/LeafGeometry.cs	Quelle	Godot-Client	Client	BP-035 BP-032 BP-101	Quelltext	–
+native/Tal/LeafGeometry.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/LeafPrint.cs	Quelle	Godot-Client	Client	BP-035 BP-032 BP-101	Quelltext	–
+native/Tal/LeafPrint.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/LeafSurface.cs	Quelle	Godot-Client	Client	BP-035 BP-032 BP-101	Quelltext	–
+native/Tal/LeafSurface.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/LensPass.cs	Quelle	Godot-Client	Client	BP-103 BP-101	Quelltext	–
+native/Tal/LensPass.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/LineArt.cs	Quelle	Godot-Client	Client	BP-105 BP-106 BP-130 BP-134	Quelltext	–
+native/Tal/LineArt.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/LivingAir.cs	Quelle	Godot-Client	Client	BP-103	Quelltext	–
+native/Tal/LivingAir.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/LoadComparison.cs	Quelle	Godot-Client	Client	BP-064	Quelltext	–
+native/Tal/LoadComparison.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/LotWindow.cs	Quelle	Godot-Client	Client	BP-063	Quelltext	–
+native/Tal/LotWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Main.cs	Quelle	Godot-Client	Client	BP-003 BP-105	Quelltext	–
+native/Tal/Main.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Main.tscn	Quelle	Godot-Client	Client	BP-003 BP-105	UTF-8	–
+native/Tal/MarketMotion.cs	Quelle	Godot-Client	Client	BP-065 BP-062 BP-018	Quelltext	–
+native/Tal/MarketMotion.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/MarketProfile.cs	Quelle	Godot-Client	Messwerkzeug	BP-117	Quelltext	–
+native/Tal/MarketProfile.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/MaterialWindow.cs	Quelle	Godot-Client	Client	BP-065 BP-021	Quelltext	–
+native/Tal/MaterialWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/MeadowForms.cs	Quelle	Godot-Client	Client	BP-101 BP-011	Quelltext	–
+native/Tal/MeadowForms.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Merchandise.cs	Quelle	Godot-Client	Client	BP-065 BP-062 BP-018	Quelltext	–
+native/Tal/Merchandise.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/MindChecks.cs	Quelle	Godot-Client	Clienttest	BP-085 BP-132	Quelltext	–
+native/Tal/MindChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/MindDeskChecks.cs	Quelle	Godot-Client	Clienttest	BP-080 BP-083 BP-091	Quelltext	–
+native/Tal/MindDeskChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/MindLiveChecks.cs	Quelle	Godot-Client	Clienttest	BP-081 BP-080 BP-083 BP-091	Quelltext	–
+native/Tal/MindLiveChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/ModelPreview.cs	Quelle	Godot-Client	Client	BP-139 BP-138	Quelltext	–
+native/Tal/ModelPreview.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/MorningChecks.cs	Quelle	Godot-Client	Clienttest	BP-024	Quelltext	–
+native/Tal/MorningChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/MorningPanel.cs	Quelle	Godot-Client	Client	BP-024 BP-042	Quelltext	–
+native/Tal/MorningPanel.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/NatureInspector.cs	Quelle	Godot-Client	Client	BP-103 BP-106	Quelltext	–
+native/Tal/NatureInspector.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/NatureRules.cs	Quelle	Godot-Client	Client	BP-106	Quelltext	–
+native/Tal/NatureRules.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Navigation.cs	Quelle	Godot-Client	Client	BP-105 BP-106 BP-130 BP-134	Quelltext	–
+native/Tal/Navigation.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/ObjectCard.cs	Quelle	Godot-Client	Client	BP-105 BP-106 BP-130 BP-134	Quelltext	–
+native/Tal/ObjectCard.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Operations.cs	Quelle	Godot-Client	Client	BP-091 BP-087	Quelltext	–
+native/Tal/Operations.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/OrchardTree.cs	Quelle	Godot-Client	Client	BP-034	Quelltext	–
+native/Tal/OrchardTree.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/OverviewChecks.cs	Quelle	Godot-Client	Clienttest	BP-106 BP-071	Quelltext	–
+native/Tal/OverviewChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/OverviewWindow.cs	Quelle	Godot-Client	Client	BP-106 BP-071 BP-025 BP-091	Quelltext	–
+native/Tal/OverviewWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Panorama.cs	Quelle	Godot-Client	Client	BP-103 BP-101	Quelltext	–
+native/Tal/Panorama.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Pavilion.cs	Quelle	Godot-Client	Client	BP-065 BP-062 BP-018	Quelltext	–
+native/Tal/Pavilion.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Person.cs	Quelle	Godot-Client	Client	BP-102	Quelltext	–
+native/Tal/Person.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Planner.cs	Quelle	Godot-Client	Client	BP-031 BP-024 BP-030	Quelltext	–
+native/Tal/Planner.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/PlantBook.cs	Quelle	Godot-Client	Client	BP-037	Quelltext	–
+native/Tal/PlantBook.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/PlantCounsel.cs	Quelle	Godot-Client	Client	BP-032 BP-042 BP-080 BP-134	Quelltext	–
+native/Tal/PlantCounsel.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/PlantDisplay.cs	Quelle	Godot-Client	Client	BP-035 BP-032 BP-101	Quelltext	–
+native/Tal/PlantDisplay.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/PlantForms.cs	Quelle	Godot-Client	Client	BP-032 BP-031 BP-035 BP-101	Quelltext	–
+native/Tal/PlantForms.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/PlantSignals.cs	Quelle	Godot-Client	Client	BP-103	Quelltext	–
+native/Tal/PlantSignals.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Playthrough.cs	Quelle	Godot-Client	Clienttest	BP-003 BP-117	Quelltext	–
+native/Tal/Playthrough.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/PremiumChecks.cs	Quelle	Godot-Client	Clienttest	BP-103 BP-105 BP-106 BP-142	Quelltext	–
+native/Tal/PremiumChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/ProductSheet.cs	Quelle	Godot-Client	Client	BP-139 BP-138	Quelltext	–
+native/Tal/ProductSheet.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/QualityChecks.cs	Quelle	Godot-Client	Clienttest	BP-043 BP-072 BP-039 BP-007	Quelltext	–
+native/Tal/QualityChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/RecipeWindow.cs	Quelle	Godot-Client	Client	BP-070	Quelltext	–
+native/Tal/RecipeWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/ReferenceFarm.cs	Quelle	Godot-Client	Szenario	BP-006 BP-030	Quelltext	–
+native/Tal/ReferenceFarm.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Refrigeration.cs	Quelle	Godot-Client	Client	BP-068	Quelltext	–
+native/Tal/Refrigeration.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/RenderMonitor.cs	Quelle	Godot-Client	Messwerkzeug	BP-117	Quelltext	–
+native/Tal/RenderMonitor.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/ResponseChecks.cs	Quelle	Godot-Client	Clienttest	BP-117 BP-032 BP-081	Quelltext	–
+native/Tal/ResponseChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/RestWindow.cs	Quelle	Godot-Client	Client	BP-056	Quelltext	–
+native/Tal/RestWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/RidgeBirds.cs	Quelle	Godot-Client	Client	BP-103 BP-101	Quelltext	–
+native/Tal/RidgeBirds.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Roost.cs	Quelle	Godot-Client	Client	BP-050 BP-051	Quelltext	–
+native/Tal/Roost.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/RouteBookWindow.cs	Quelle	Godot-Client	Client	BP-024 BP-042	Quelltext	–
+native/Tal/RouteBookWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/RulesChecks.cs	Quelle	Godot-Client	Clienttest	BP-079	Quelltext	–
+native/Tal/RulesChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/RulesWindow.cs	Quelle	Godot-Client	Client	BP-079 BP-106	Quelltext	–
+native/Tal/RulesWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/SalesPathWindow.cs	Quelle	Godot-Client	Client	BP-065 BP-067	Quelltext	–
+native/Tal/SalesPathWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Schaugarten.bloomtal	Ressource	Godot-Client	Szenario	BP-006	Dateikennung	–
+native/Tal/SeatMotion.cs	Quelle	Godot-Client	Client	BP-021 BP-102	Quelltext	–
+native/Tal/SeatMotion.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/SeatPanel.cs	Quelle	Godot-Client	Client	BP-021 BP-080 BP-101	Quelltext	–
+native/Tal/SeatPanel.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/SeedBankWindow.cs	Quelle	Godot-Client	Client	BP-038 BP-032	Quelltext	–
+native/Tal/SeedBankWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/SeedShopping.cs	Quelle	Godot-Client	Client	BP-065 BP-139	Quelltext	–
+native/Tal/SeedShopping.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/ShopChecks.cs	Quelle	Godot-Client	Clienttest	BP-065 BP-062 BP-136	Quelltext	–
+native/Tal/ShopChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/ShoppingGuide.cs	Quelle	Godot-Client	Client	BP-065 BP-139	Quelltext	–
+native/Tal/ShoppingGuide.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/ShowChecks.cs	Quelle	Godot-Client	Clienttest	BP-090 BP-094	Quelltext	–
+native/Tal/ShowChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Sketch.cs	Quelle	Godot-Client	Client	BP-140 BP-017 BP-030 BP-031 BP-046	Quelltext	–
+native/Tal/Sketch.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/SketchChecks.cs	Quelle	Godot-Client	Clienttest	BP-017	Quelltext	–
+native/Tal/SketchChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/SketchPanel.cs	Quelle	Godot-Client	Client	BP-140 BP-017 BP-030 BP-031 BP-046	Quelltext	–
+native/Tal/SketchPanel.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/SkyLight.cs	Quelle	Godot-Client	Client	BP-103 BP-101	Quelltext	–
+native/Tal/SkyLight.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Sod.cs	Quelle	Godot-Client	Client	BP-101 BP-046 BP-103	Quelltext	–
+native/Tal/Sod.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/SolarCycle.cs	Quelle	Godot-Client	Client	BP-103 BP-101	Quelltext	–
+native/Tal/SolarCycle.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/SoundChecks.cs	Quelle	Godot-Client	Clienttest	BP-104	Quelltext	–
+native/Tal/SoundChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/SoundWindow.cs	Quelle	Godot-Client	Client	BP-104	Quelltext	–
+native/Tal/SoundWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/SpecimenPage.cs	Quelle	Godot-Client	Client	BP-106	Quelltext	–
+native/Tal/SpecimenPage.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/SquareBatch.cs	Quelle	Godot-Client	Client	BP-120	Quelltext	–
+native/Tal/SquareBatch.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/StaffChecks.cs	Quelle	Godot-Client	Clienttest	BP-025 BP-024 BP-136	Quelltext	–
+native/Tal/StaffChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/StaffWindow.cs	Quelle	Godot-Client	Client	BP-025 BP-024 BP-057 BP-137	Quelltext	–
+native/Tal/StaffWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/StandBids.cs	Quelle	Godot-Client	Client	BP-065 BP-067	Quelltext	–
+native/Tal/StandBids.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/StartChecks.cs	Quelle	Godot-Client	Clienttest	BP-136 BP-137	Quelltext	–
+native/Tal/StartChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/StartGuide.cs	Quelle	Godot-Client	Client	BP-136 BP-137	Quelltext	–
+native/Tal/StartGuide.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/StorageHall.cs	Quelle	Godot-Client	Client	BP-021	Quelltext	–
+native/Tal/StorageHall.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/StoreWindow.cs	Quelle	Godot-Client	Client	BP-065 BP-139	Quelltext	–
+native/Tal/StoreWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Storefront.cs	Quelle	Godot-Client	Client	BP-065 BP-062 BP-018	Quelltext	–
+native/Tal/Storefront.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/StudyWindow.cs	Quelle	Godot-Client	Client	BP-039	Quelltext	–
+native/Tal/StudyWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/SurfaceHistory.cs	Quelle	Godot-Client	Client	BP-101 BP-021 BP-065	Quelltext	–
+native/Tal/SurfaceHistory.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/SurfaceSet.cs	Quelle	Godot-Client	Client	BP-101 BP-011	Quelltext	–
+native/Tal/SurfaceSet.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Surfaces/aerial_grass_rock_diff_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/aerial_grass_rock_diff_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/aerial_grass_rock_nor_gl_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/aerial_grass_rock_nor_gl_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/aerial_grass_rock_rough_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/aerial_grass_rock_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/asphalt_02_diff_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/asphalt_02_diff_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/asphalt_02_nor_gl_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/asphalt_02_nor_gl_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/asphalt_02_rough_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/asphalt_02_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/bark_brown_02_diff_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/bark_brown_02_diff_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/bark_brown_02_diff_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/bark_brown_02_diff_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/bark_brown_02_nor_gl_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/bark_brown_02_nor_gl_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/bark_brown_02_nor_gl_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/bark_brown_02_nor_gl_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/bark_brown_02_rough_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/bark_brown_02_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/brown_mud_leaves_01_diff_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/brown_mud_leaves_01_diff_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/brown_mud_leaves_01_nor_gl_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/brown_mud_leaves_01_nor_gl_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/brown_mud_leaves_01_rough_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/brown_mud_leaves_01_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/clay_roof_tiles_02_diff_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/clay_roof_tiles_02_diff_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/clay_roof_tiles_02_nor_gl_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/clay_roof_tiles_02_nor_gl_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/clay_roof_tiles_02_rough_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/clay_roof_tiles_02_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/cobblestone_floor_05_ao_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/cobblestone_floor_05_ao_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/cobblestone_floor_05_diff_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/cobblestone_floor_05_diff_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/cobblestone_floor_05_disp_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/cobblestone_floor_05_disp_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/cobblestone_floor_05_nor_gl_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/cobblestone_floor_05_nor_gl_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/cobblestone_floor_05_rough_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/cobblestone_floor_05_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/cotton_jersey_diff_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/cotton_jersey_diff_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/cotton_jersey_nor_gl_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/cotton_jersey_nor_gl_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/cotton_jersey_rough_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/cotton_jersey_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/denim_fabric_diff_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/denim_fabric_diff_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/denim_fabric_nor_gl_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/denim_fabric_nor_gl_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/denim_fabric_rough_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/denim_fabric_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/farm_soil_ao_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/farm_soil_ao_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/farm_soil_diff_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/farm_soil_diff_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/farm_soil_diff_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/farm_soil_diff_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/farm_soil_disp_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/farm_soil_disp_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/farm_soil_disp_4k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/farm_soil_disp_4k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/farm_soil_nor_gl_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/farm_soil_nor_gl_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/farm_soil_nor_gl_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/farm_soil_nor_gl_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/farm_soil_rough_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/farm_soil_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/fine_grained_wood_col_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/fine_grained_wood_col_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/fine_grained_wood_nor_gl_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/fine_grained_wood_nor_gl_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/fine_grained_wood_rough_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/fine_grained_wood_rough_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/forest_floor_diff_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/forest_floor_diff_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/forest_floor_nor_gl_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/forest_floor_nor_gl_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/forest_floor_rough_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/forest_floor_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/grass_bermuda_01_alpha_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/grass_bermuda_01_alpha_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/grass_bermuda_01_diff_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/grass_bermuda_01_diff_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/grass_bermuda_01_nor_gl_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/grass_bermuda_01_nor_gl_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/grass_bermuda_01_rough_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/grass_bermuda_01_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/grass_ground_diff_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/grass_ground_diff_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/grass_ground_diff_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/grass_ground_diff_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/grass_ground_nor_gl_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/grass_ground_nor_gl_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/grass_ground_nor_gl_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/grass_ground_nor_gl_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/grass_ground_rough_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/grass_ground_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/gravel_road_ao_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/gravel_road_ao_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/gravel_road_diff_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/gravel_road_diff_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/gravel_road_diff_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/gravel_road_diff_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/gravel_road_disp_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/gravel_road_disp_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/gravel_road_nor_gl_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/gravel_road_nor_gl_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/gravel_road_nor_gl_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/gravel_road_nor_gl_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/gravel_road_rough_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/gravel_road_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/grey_plaster_diff_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/grey_plaster_diff_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/grey_plaster_nor_gl_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/grey_plaster_nor_gl_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/grey_plaster_rough_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/grey_plaster_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/hangar_concrete_floor_ao_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/hangar_concrete_floor_ao_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/hangar_concrete_floor_diff_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/hangar_concrete_floor_diff_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/hangar_concrete_floor_disp_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/hangar_concrete_floor_disp_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/hangar_concrete_floor_nor_gl_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/hangar_concrete_floor_nor_gl_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/hangar_concrete_floor_rough_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/hangar_concrete_floor_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/leafy_grass_diff_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/leafy_grass_diff_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/leafy_grass_diff_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/leafy_grass_diff_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/leafy_grass_nor_gl_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/leafy_grass_nor_gl_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/leafy_grass_nor_gl_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/leafy_grass_nor_gl_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/leafy_grass_rough_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/leafy_grass_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/metal_plate_diff_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/metal_plate_diff_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/metal_plate_nor_gl_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/metal_plate_nor_gl_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/metal_plate_rough_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/metal_plate_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/mixed_stone_tiles_ao_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/mixed_stone_tiles_ao_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/mixed_stone_tiles_diff_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/mixed_stone_tiles_diff_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/mixed_stone_tiles_disp_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/mixed_stone_tiles_disp_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/mixed_stone_tiles_nor_gl_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/mixed_stone_tiles_nor_gl_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/mixed_stone_tiles_rough_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/mixed_stone_tiles_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/mossy_rock_diff_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/mossy_rock_diff_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/mossy_rock_nor_gl_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/mossy_rock_nor_gl_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/mossy_rock_rough_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/mossy_rock_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/mud_forest_ao_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/mud_forest_ao_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/mud_forest_diff_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/mud_forest_diff_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/mud_forest_diff_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/mud_forest_diff_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/mud_forest_disp_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/mud_forest_disp_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/mud_forest_nor_gl_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/mud_forest_nor_gl_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/mud_forest_nor_gl_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/mud_forest_nor_gl_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/mud_forest_rough_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/mud_forest_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/nettle_plant_diff_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/nettle_plant_diff_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/nettle_plant_nor_gl_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/nettle_plant_nor_gl_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/nettle_plant_rough_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/nettle_plant_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/red_bricks_04_ao_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/red_bricks_04_ao_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/red_bricks_04_diff_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/red_bricks_04_diff_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/red_bricks_04_disp_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/red_bricks_04_disp_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/red_bricks_04_nor_gl_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/red_bricks_04_nor_gl_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/red_bricks_04_rough_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/red_bricks_04_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/roof_slates_02_ao_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/roof_slates_02_ao_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/roof_slates_02_diff_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/roof_slates_02_diff_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/roof_slates_02_disp_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/roof_slates_02_disp_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/roof_slates_02_nor_gl_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/roof_slates_02_nor_gl_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/roof_slates_02_rough_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/roof_slates_02_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/rough_wood_diff_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/rough_wood_diff_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/rough_wood_diff_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/rough_wood_diff_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/rough_wood_nor_gl_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/rough_wood_nor_gl_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/rough_wood_nor_gl_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/rough_wood_nor_gl_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/rough_wood_rough_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/rough_wood_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/rusty_metal_02_diff_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/rusty_metal_02_diff_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/rusty_metal_02_nor_gl_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/rusty_metal_02_nor_gl_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/rusty_metal_02_rough_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/rusty_metal_02_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/sand_01_diff_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/sand_01_diff_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/sand_01_nor_gl_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/sand_01_nor_gl_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/sand_01_rough_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/sand_01_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/weathered_brown_planks_diff_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/weathered_brown_planks_diff_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/weathered_brown_planks_nor_gl_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/weathered_brown_planks_nor_gl_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/weathered_brown_planks_rough_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/weathered_brown_planks_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/weathered_plank_siding_ao_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/weathered_plank_siding_ao_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/weathered_plank_siding_diff_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/weathered_plank_siding_diff_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/weathered_plank_siding_disp_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/weathered_plank_siding_disp_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/weathered_plank_siding_nor_gl_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/weathered_plank_siding_nor_gl_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/weathered_plank_siding_rough_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/weathered_plank_siding_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/weed_plant_02_diff_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/weed_plant_02_diff_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/weed_plant_02_nor_gl_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/weed_plant_02_nor_gl_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/weed_plant_02_rough_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/weed_plant_02_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/TalkWindow.cs	Quelle	Godot-Client	Client	BP-085 BP-065 BP-080	Quelltext	–
+native/Tal/TalkWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/TerrainSkin.cs	Quelle	Godot-Client	Client	BP-101 BP-011	Quelltext	–
+native/Tal/TerrainSkin.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Thicket.cs	Quelle	Godot-Client	Client	BP-101 BP-011	Quelltext	–
+native/Tal/Thicket.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/TodayPanel.cs	Quelle	Godot-Client	Client	BP-024 BP-080	Quelltext	–
+native/Tal/TodayPanel.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/TownDetail.cs	Quelle	Godot-Client	Client	BP-101 BP-021 BP-065	Quelltext	–
+native/Tal/TownDetail.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/TreeFinish.cs	Quelle	Godot-Client	Client	BP-034	Quelltext	–
+native/Tal/TreeFinish.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/TrialView.cs	Quelle	Godot-Client	Client	BP-039	Quelltext	–
+native/Tal/TrialView.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/ValleyPulse.cs	Quelle	Godot-Client	Client	BP-080 BP-083 BP-086	Quelltext	–
+native/Tal/ValleyPulse.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/ValleyScenery.cs	Quelle	Godot-Client	Client	BP-101 BP-011	Quelltext	–
+native/Tal/ValleyScenery.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Venation.cs	Quelle	Godot-Client	Client	BP-035 BP-032 BP-101	Quelltext	–
+native/Tal/Venation.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/VillageArchitecture.cs	Quelle	Godot-Client	Client	BP-101 BP-011	Quelltext	–
+native/Tal/VillageArchitecture.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/VillageChecks.cs	Quelle	Godot-Client	Clienttest	BP-058	Quelltext	–
+native/Tal/VillageChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/VillageMarket.cs	Quelle	Godot-Client	Client	BP-065 BP-067	Quelltext	–
+native/Tal/VillageMarket.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/VisualBenchmark.cs	Quelle	Godot-Client	Messwerkzeug	BP-117 BP-015 BP-101	Quelltext	–
+native/Tal/VisualBenchmark.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/VisualChecks.cs	Quelle	Godot-Client	Clienttest	BP-120	Quelltext	–
+native/Tal/VisualChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/VisualSettings.cs	Quelle	Godot-Client	Client	BP-120	Quelltext	–
+native/Tal/VisualSettings.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/VisualWindow.cs	Quelle	Godot-Client	Client	BP-120	Quelltext	–
+native/Tal/VisualWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Wardrobe.cs	Quelle	Godot-Client	Client	BP-102	Quelltext	–
+native/Tal/Wardrobe.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/WaterBook.cs	Quelle	Godot-Client	Client	BP-042 BP-043	Quelltext	–
+native/Tal/WaterBook.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/WaterLight.cs	Quelle	Godot-Client	Client	BP-047	Quelltext	–
+native/Tal/WaterLight.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/WaterMotion.cs	Quelle	Godot-Client	Client	BP-102	Quelltext	–
+native/Tal/WaterMotion.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/WaterRoute.cs	Quelle	Godot-Client	Client	BP-042 BP-043	Quelltext	–
+native/Tal/WaterRoute.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Waterfront.cs	Quelle	Godot-Client	Client	BP-047	Quelltext	–
+native/Tal/Waterfront.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/WeatherChecks.cs	Quelle	Godot-Client	Clienttest	BP-101 BP-103 BP-120	Quelltext	–
+native/Tal/WeatherChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/WeatherView.cs	Quelle	Godot-Client	Client	BP-103	Quelltext	–
+native/Tal/WeatherView.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/WellSupply.cs	Quelle	Godot-Client	Client	BP-042 BP-089	Quelltext	–
+native/Tal/WellSupply.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/WetChecks.cs	Quelle	Godot-Client	Clienttest	BP-091 BP-103 BP-042 BP-066	Quelltext	–
+native/Tal/WetChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/WildGrowth.cs	Quelle	Godot-Client	Client	BP-101 BP-011	Quelltext	–
+native/Tal/WildGrowth.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/WindField.cs	Quelle	Godot-Client	Client	BP-103	Quelltext	–
+native/Tal/WindField.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Windows.cs	Quelle	Godot-Client	Client	BP-139 BP-105	Quelltext	–
+native/Tal/Windows.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/WorkChecks.cs	Quelle	Godot-Client	Clienttest	BP-102	Quelltext	–
+native/Tal/WorkChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/WorkView.cs	Quelle	Godot-Client	Client	BP-102 BP-035 BP-030	Quelltext	–
+native/Tal/WorkView.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/WorldChecks.cs	Quelle	Godot-Client	Clienttest	BP-134 BP-021	Quelltext	–
+native/Tal/WorldChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/WorldMenu.cs	Quelle	Godot-Client	Client	BP-134 BP-133	Quelltext	–
+native/Tal/WorldMenu.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/WorldView.cs	Quelle	Godot-Client	Client	BP-101 BP-011 BP-030	Quelltext	–
+native/Tal/WorldView.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/export_presets.cfg	Quelle	Godot-Client	Konfiguration	BP-118	UTF-8	–
+native/Tal/packages.export.lock.json	Erzeugt	Godot-Client	–	–	JSON	–
+native/Tal/packages.lock.json	Erzeugt	Godot-Client	–	–	JSON	–
+native/Tal/project.godot	Quelle	Godot-Client	Konfiguration	BP-118	UTF-8	–
+native/TalCore/Activity.cs	Quelle	Hofsimulation	Kern	BP-024 BP-032 BP-065 BP-030	Quelltext	–
+native/TalCore/AirCargo.cs	Quelle	Hofsimulation	Kern	BP-103 BP-046 BP-106	Quelltext	–
+native/TalCore/Airflow.cs	Quelle	Hofsimulation	Kern	BP-032 BP-103 BP-106	Quelltext	–
+native/TalCore/Assembly.cs	Quelle	Hofsimulation	Kern	BP-021 BP-017	Quelltext	–
+native/TalCore/Ausschluss.regex	Quelle	Hofsimulation	Katalog	BP-114 BP-123	UTF-8	–
+native/TalCore/Bargains.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
+native/TalCore/Bauphasen.json	Quelle	Hofsimulation	Kern	BP-021 BP-017	JSON	–
+native/TalCore/BedCauses.cs	Quelle	Hofsimulation	Kern	BP-091	Quelltext	–
+native/TalCore/BedOutline.cs	Quelle	Hofsimulation	Kern	BP-030 BP-031	Quelltext	–
+native/TalCore/BedSections.cs	Quelle	Hofsimulation	Kern	BP-030 BP-031	Quelltext	–
+native/TalCore/Begriffe.psv	Quelle	Hofsimulation	Kern	BP-136 BP-138	UTF-8	–
+native/TalCore/BloomContent.cs	Quelle	Hofsimulation	Katalog	BP-114 BP-123	Quelltext	–
+native/TalCore/BloomFramework.cs	Quelle	Hofsimulation	Kern	BP-082 BP-080 BP-084	Quelltext	–
+native/TalCore/BloomMemory.cs	Quelle	Hofsimulation	Kern	BP-083 BP-080	Quelltext	–
+native/TalCore/BloomModules.psv	Quelle	Hofsimulation	–	–	UTF-8	–
+native/TalCore/Blueprints.cs	Quelle	Hofsimulation	Kern	BP-017 BP-030	Quelltext	–
+native/TalCore/Breeding.cs	Quelle	Hofsimulation	Kern	BP-038 BP-032 BP-060	Quelltext	–
+native/TalCore/BuildingSupply.cs	Quelle	Hofsimulation	Kern	BP-021 BP-017	Quelltext	–
+native/TalCore/Buyback.cs	Quelle	Hofsimulation	Kern	BP-072 BP-007	Quelltext	–
+native/TalCore/BuyerChoice.cs	Quelle	Hofsimulation	Kern	BP-065 BP-066	Quelltext	–
+native/TalCore/CarePlanner.cs	Quelle	Hofsimulation	Kern	BP-080 BP-032 BP-022	Quelltext	–
+native/TalCore/CashForecast.cs	Quelle	Hofsimulation	Kern	BP-071 BP-069 BP-122 BP-072	Quelltext	–
+native/TalCore/Chronicle.cs	Quelle	Hofsimulation	Kern	BP-090 BP-094	Quelltext	–
+native/TalCore/ColdChain.cs	Quelle	Hofsimulation	Kern	BP-068 BP-044	Quelltext	–
+native/TalCore/Counsel.cs	Quelle	Hofsimulation	Kern	BP-137 BP-136	Quelltext	–
+native/TalCore/CrewWork.cs	Quelle	Hofsimulation	Kern	BP-025 BP-024 BP-057 BP-064	Quelltext	–
+native/TalCore/CropCover.cs	Quelle	Hofsimulation	Kern	BP-072 BP-007	Quelltext	–
+native/TalCore/Deals.cs	Quelle	Hofsimulation	Kern	BP-066 BP-071	Quelltext	–
+native/TalCore/DecisionMemory.cs	Quelle	Hofsimulation	Kern	BP-083 BP-085 BP-058	Quelltext	–
+native/TalCore/DemandPulse.cs	Quelle	Hofsimulation	Kern	BP-080 BP-086 BP-065	Quelltext	–
+native/TalCore/DiscoverySearch.cs	Quelle	Hofsimulation	Kern	BP-138	Quelltext	–
+native/TalCore/DispatchAdvice.cs	Quelle	Hofsimulation	Kern	BP-064	Quelltext	–
+native/TalCore/DispatchPlanner.cs	Quelle	Hofsimulation	Kern	BP-064 BP-080	Quelltext	–
+native/TalCore/Doorway.cs	Quelle	Hofsimulation	Kern	BP-014	Quelltext	–
+native/TalCore/DownpourSpell.cs	Quelle	Hofsimulation	Kern	BP-103 BP-032 BP-091	Quelltext	–
+native/TalCore/DrySpell.cs	Quelle	Hofsimulation	Kern	BP-103 BP-042 BP-032 BP-066 BP-091	Quelltext	–
+native/TalCore/Edition.cs	Quelle	Hofsimulation	Kern	BP-087 BP-091	Quelltext	–
+native/TalCore/Ehrungen.psv	Quelle	Hofsimulation	Kern	BP-090 BP-094	UTF-8	–
+native/TalCore/Enterprise.cs	Quelle	Hofsimulation	Kern	BP-071 BP-069 BP-122 BP-072	Quelltext	–
+native/TalCore/FarmDay.cs	Quelle	Hofsimulation	Kern	BP-136 BP-137	Quelltext	–
+native/TalCore/FarmFocus.cs	Quelle	Hofsimulation	Kern	BP-090 BP-094	Quelltext	–
+native/TalCore/FarmGrowth.cs	Quelle	Hofsimulation	Kern	BP-136 BP-137	Quelltext	–
+native/TalCore/FarmOverview.cs	Quelle	Hofsimulation	Kern	BP-106 BP-071 BP-025 BP-091 BP-103	Quelltext	–
+native/TalCore/FarmReview.cs	Quelle	Hofsimulation	Kern	BP-071 BP-005	Quelltext	–
+native/TalCore/FarmRules.cs	Quelle	Hofsimulation	Kern	BP-079 BP-024 BP-042 BP-065	Quelltext	–
+native/TalCore/FieldAdvisor.cs	Quelle	Hofsimulation	Kern	BP-080 BP-032 BP-022	Quelltext	–
+native/TalCore/Financing.cs	Quelle	Hofsimulation	Kern	BP-072 BP-007	Quelltext	–
+native/TalCore/FirstSale.cs	Quelle	Hofsimulation	Kern	BP-136 BP-137	Quelltext	–
+native/TalCore/Fishing.cs	Quelle	Hofsimulation	Kern	BP-047	Quelltext	–
+native/TalCore/Fixtures.cs	Quelle	Hofsimulation	Kern	BP-044 BP-134	Quelltext	–
+native/TalCore/Flock.cs	Quelle	Hofsimulation	Kern	BP-050 BP-051	Quelltext	–
+native/TalCore/Flora/Belege.psv	Quelle	Pflanzenbuch	Katalog	BP-036 BP-035	UTF-8	–
+native/TalCore/Flora/Kulturen.json	Quelle	Pflanzenbuch	Katalog	BP-036 BP-035	JSON	–
+native/TalCore/Flora/Mechanik.psv	Quelle	Pflanzenbuch	Katalog	BP-036 BP-035	UTF-8	–
+native/TalCore/Flora/Namen.psv	Quelle	Pflanzenbuch	Katalog	BP-036 BP-035	UTF-8	–
+native/TalCore/Flora/Taxa.psv	Quelle	Pflanzenbuch	Katalog	BP-036 BP-035	UTF-8	–
+native/TalCore/Footprint.cs	Quelle	Hofsimulation	Kern	BP-014	Quelltext	–
+native/TalCore/Freight.cs	Quelle	Hofsimulation	Kern	BP-064	Quelltext	–
+native/TalCore/FrostSpell.cs	Quelle	Hofsimulation	Kern	BP-103 BP-032 BP-042 BP-066 BP-091	Quelltext	–
+native/TalCore/GardenDiary.cs	Quelle	Hofsimulation	Kern	BP-032	Quelltext	–
+native/TalCore/GardenRun.cs	Quelle	Hofsimulation	Kern	BP-024 BP-042	Quelltext	–
+native/TalCore/Gartencenter.json	Quelle	Hofsimulation	Kern	BP-018 BP-065	JSON	–
+native/TalCore/Glossary.cs	Quelle	Hofsimulation	Kern	BP-136 BP-138	Quelltext	–
+native/TalCore/GroundCare.cs	Quelle	Hofsimulation	Kern	BP-032 BP-034 BP-046	Quelltext	–
+native/TalCore/GroundMoisture.cs	Quelle	Hofsimulation	Kern	BP-103 BP-032 BP-106	Quelltext	–
+native/TalCore/Guidance.cs	Quelle	Hofsimulation	Kern	BP-137	Quelltext	–
+native/TalCore/Habitat.cs	Quelle	Hofsimulation	Kern	BP-032	Quelltext	–
+native/TalCore/Hauling.cs	Quelle	Hofsimulation	Kern	BP-060 BP-061	Quelltext	–
+native/TalCore/HeatSpell.cs	Quelle	Hofsimulation	Kern	BP-103 BP-032 BP-091	Quelltext	–
+native/TalCore/HouseholdBook.cs	Quelle	Hofsimulation	Kern	BP-066	Quelltext	–
+native/TalCore/Households.cs	Quelle	Hofsimulation	Kern	BP-066	Quelltext	–
+native/TalCore/Individuals.cs	Quelle	Hofsimulation	Kern	BP-032	Quelltext	–
+native/TalCore/Inhalte/Quellen.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/arbeit.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/bau.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/beruf.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/dekor.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/dienst.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/ereignis.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/firma.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/flechte.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/flora.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/geraet.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/innen.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/labor.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/mittel.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/modul.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/motor.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/netz.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/pack.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/person.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/pilz.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/rasse.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/region.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/rezept.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/saat.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/schaden.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/sort.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/stil.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/stoff.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/szene.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/tier.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/ware.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/werk.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Inhalte/wild.json	Quelle	Katalogquelle	Katalog	BP-114 BP-123	JSON	–
+native/TalCore/Irrigation.cs	Quelle	Hofsimulation	Kern	BP-042	Quelltext	–
+native/TalCore/Klang/Foley.cs	Quelle	Hofsimulation	Kern	BP-104	Quelltext	–
+native/TalCore/Klang/Songbook.cs	Quelle	Hofsimulation	Kern	BP-104	Quelltext	–
+native/TalCore/Klang/Synth.cs	Quelle	Hofsimulation	Kern	BP-104	Quelltext	–
+native/TalCore/LinearBuild.cs	Quelle	Hofsimulation	Kern	BP-015 BP-016	Quelltext	–
+native/TalCore/LivingWorld.cs	Quelle	Hofsimulation	Kern	BP-080 BP-032 BP-022	Quelltext	–
+native/TalCore/LocalReasoning.cs	Quelle	Hofsimulation	Kern	BP-081 BP-084	Quelltext	–
+native/TalCore/LotReview.cs	Quelle	Hofsimulation	Kern	BP-063	Quelltext	–
+native/TalCore/MarketHall.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
+native/TalCore/Microclimate.cs	Quelle	Hofsimulation	Kern	BP-032 BP-103 BP-106	Quelltext	–
+native/TalCore/Midnight.cs	Quelle	Hofsimulation	Kern	BP-004 BP-069	Quelltext	–
+native/TalCore/ModelAdvice.cs	Quelle	Hofsimulation	Kern	BP-081 BP-084	Quelltext	–
+native/TalCore/MorningIdeas.cs	Quelle	Hofsimulation	Kern	BP-024 BP-032 BP-080	Quelltext	–
+native/TalCore/MorningRound.cs	Quelle	Hofsimulation	Kern	BP-024 BP-042	Quelltext	–
+native/TalCore/NeighbourBid.cs	Quelle	Hofsimulation	Kern	BP-085 BP-065	Quelltext	–
+native/TalCore/NeighbourFarms.cs	Quelle	Hofsimulation	Kern	BP-080 BP-086 BP-065	Quelltext	–
+native/TalCore/Neighbourhood.cs	Quelle	Hofsimulation	Kern	BP-058 BP-080	Quelltext	–
+native/TalCore/Nursery.cs	Quelle	Hofsimulation	Kern	BP-018 BP-065	Quelltext	–
+native/TalCore/Opportunities.cs	Quelle	Hofsimulation	Kern	BP-137	Quelltext	–
+native/TalCore/Orchard.cs	Quelle	Hofsimulation	Kern	BP-034	Quelltext	–
+native/TalCore/Packaging.cs	Quelle	Hofsimulation	Kern	BP-073	Quelltext	–
+native/TalCore/Personal.psv	Quelle	Hofsimulation	Kern	BP-025 BP-024 BP-057 BP-064	UTF-8	–
+native/TalCore/PlantAtlas.cs	Quelle	Hofsimulation	Katalog	BP-036 BP-035	Quelltext	–
+native/TalCore/PlantConsult.cs	Quelle	Hofsimulation	Kern	BP-032 BP-042 BP-080 BP-134	Quelltext	–
+native/TalCore/PlantGuidance.cs	Quelle	Hofsimulation	Kern	BP-032	Quelltext	–
+native/TalCore/PlantMechanics.cs	Quelle	Hofsimulation	Kern	BP-032 BP-046 BP-103	Quelltext	–
+native/TalCore/PlantResponse.cs	Quelle	Hofsimulation	Kern	BP-032	Quelltext	–
+native/TalCore/PlantTriage.cs	Quelle	Hofsimulation	Kern	BP-091 BP-032	Quelltext	–
+native/TalCore/PlotContour.cs	Quelle	Hofsimulation	Kern	BP-030	Quelltext	–
+native/TalCore/Preorders.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
+native/TalCore/PriceRoutes.cs	Quelle	Hofsimulation	Kern	BP-066	Quelltext	–
+native/TalCore/Provision.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
+native/TalCore/Readiness.cs	Quelle	Hofsimulation	Kern	BP-137 BP-136	Quelltext	–
+native/TalCore/Reconciliation.cs	Quelle	Hofsimulation	Kern	BP-083 BP-085 BP-058	Quelltext	–
+native/TalCore/Recycling.cs	Quelle	Hofsimulation	Kern	BP-041	Quelltext	–
+native/TalCore/Regalplan.psv	Quelle	Hofsimulation	Kern	BP-065 BP-062	UTF-8	–
+native/TalCore/RepeatedRoutes.cs	Quelle	Hofsimulation	Kern	BP-024 BP-042	Quelltext	–
+native/TalCore/Requests.cs	Quelle	Hofsimulation	Kern	BP-067 BP-088	Quelltext	–
+native/TalCore/ResourceRegister.cs	Quelle	Hofsimulation	Kern	BP-115 BP-037	Quelltext	–
+native/TalCore/Rest.cs	Quelle	Hofsimulation	Kern	BP-004 BP-056	Quelltext	–
+native/TalCore/Roster.cs	Quelle	Hofsimulation	Kern	BP-025 BP-024 BP-057 BP-064	Quelltext	–
+native/TalCore/SalesRoutes.cs	Quelle	Hofsimulation	Kern	BP-065 BP-066	Quelltext	–
+native/TalCore/SeatDesign.cs	Quelle	Hofsimulation	Kern	BP-021 BP-080	Quelltext	–
+native/TalCore/SeedDemand.cs	Quelle	Hofsimulation	Kern	BP-031 BP-065	Quelltext	–
+native/TalCore/Shapes.cs	Quelle	Hofsimulation	Kern	BP-030	Quelltext	–
+native/TalCore/ShopFloor.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
+native/TalCore/ShoppingRoute.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
+native/TalCore/SiteOutlook.cs	Quelle	Hofsimulation	Kern	BP-103 BP-032 BP-030	Quelltext	–
+native/TalCore/SituationAdvice.cs	Quelle	Hofsimulation	Kern	BP-091 BP-032	Quelltext	–
+native/TalCore/SnapshotRules.cs	Quelle	Hofsimulation	Kern	BP-111 BP-110	Quelltext	–
+native/TalCore/Soundscape.cs	Quelle	Hofsimulation	Kern	BP-104	Quelltext	–
+native/TalCore/Statements.cs	Quelle	Hofsimulation	Kern	BP-071 BP-069 BP-122 BP-072	Quelltext	–
+native/TalCore/Succession.cs	Quelle	Hofsimulation	Kern	BP-032	Quelltext	–
+native/TalCore/SupplyChain.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
+native/TalCore/Tal.Core.csproj	Quelle	Hofsimulation	–	–	Projekt-XML	–
+native/TalCore/Terrain.cs	Quelle	Hofsimulation	Kern	BP-013	Quelltext	–
+native/TalCore/TillQueue.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
+native/TalCore/Trials.cs	Quelle	Hofsimulation	Kern	BP-039	Quelltext	–
+native/TalCore/Upkeep.cs	Quelle	Hofsimulation	Kern	BP-071 BP-068	Quelltext	–
+native/TalCore/Valley.cs	Quelle	Hofsimulation	Kern	BP-003 BP-010 BP-014	Quelltext	–
+native/TalCore/ValleyStore.cs	Quelle	Hofsimulation	Kern	BP-111 BP-110	Quelltext	–
+native/TalCore/VillageShoppers.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
+native/TalCore/VillageShow.cs	Quelle	Hofsimulation	Kern	BP-090 BP-094	Quelltext	–
+native/TalCore/Walkthrough.cs	Quelle	Hofsimulation	Kern	BP-136 BP-138	Quelltext	–
+native/TalCore/WaterQuality.cs	Quelle	Hofsimulation	Kern	BP-043 BP-042	Quelltext	–
+native/TalCore/WaterWorks.cs	Quelle	Hofsimulation	Kern	BP-043 BP-042	Quelltext	–
+native/TalCore/WayMap.cs	Quelle	Hofsimulation	Kern	BP-022	Quelltext	–
+native/TalCore/Wegweiser.psv	Quelle	Hofsimulation	Kern	BP-136 BP-138	UTF-8	–
+native/TalCore/WetSpell.cs	Quelle	Hofsimulation	Kern	BP-103 BP-042 BP-032 BP-066 BP-091	Quelltext	–
+native/TalCore/Workforce.cs	Quelle	Hofsimulation	Kern	BP-025 BP-024 BP-057 BP-064	Quelltext	–
+native/TalCore/Workshop.cs	Quelle	Hofsimulation	Kern	BP-070	Quelltext	–
+native/TalCore/WorldActions.cs	Quelle	Hofsimulation	Kern	BP-134 BP-024 BP-021	Quelltext	–
+native/TalCore/Zone.cs	Quelle	Hofsimulation	Kern	BP-033	Quelltext	–
+native/TalTests/BalanceTrials.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-117	Quelltext	–
+native/TalTests/BearingTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-014	Quelltext	–
+native/TalTests/Bildvergleich.ps1	Quelle	Kernproben und Windows-Paket	Messwerkzeug	BP-117 BP-119 BP-120	Quelltext	–
+native/TalTests/BotanyTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-035 BP-036	Quelltext	–
+native/TalTests/BreedingTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-038 BP-032 BP-089	Quelltext	–
+native/TalTests/Build-Weitental.ps1	Quelle	Kernproben und Windows-Paket	Paketprüfung	BP-118	Quelltext	–
+native/TalTests/CauseTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-091	Quelltext	–
+native/TalTests/ChainTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-103 BP-042 BP-032 BP-066 BP-091	Quelltext	–
+native/TalTests/ChronicleTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-090 BP-094 BP-111	Quelltext	–
+native/TalTests/ClockTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-004	Quelltext	–
+native/TalTests/ContentTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-114	Quelltext	–
+native/TalTests/ContinuityTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-111	Quelltext	–
+native/TalTests/ContourTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-030 BP-031 BP-042	Quelltext	–
+native/TalTests/CoolingTrials.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-068	Quelltext	–
+native/TalTests/CounselTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-137	Quelltext	–
+native/TalTests/DealTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-066	Quelltext	–
+native/TalTests/DecimalTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-069 BP-122 BP-118	Quelltext	–
+native/TalTests/DispatchTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-064	Quelltext	–
+native/TalTests/DownpourTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-103 BP-032 BP-091	Quelltext	–
+native/TalTests/EnterpriseTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-071 BP-069 BP-122 BP-025 BP-066	Quelltext	–
+native/TalTests/ExpansionTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-010	Quelltext	–
+native/TalTests/FarmFixtures.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-115 BP-080 BP-082 BP-070 BP-103 BP-134	Quelltext	–
+native/TalTests/FarmSeasons.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-117	Quelltext	–
+native/TalTests/FinanceTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-072 BP-007	Quelltext	–
+native/TalTests/FishingTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-047	Quelltext	–
+native/TalTests/Fixtures/Aussaat0206.bloomtal	Ressource	Kernproben und Windows-Paket	–	–	Dateikennung	–
+native/TalTests/Fixtures/Ernte0207.bloomtal	Ressource	Kernproben und Windows-Paket	–	–	Dateikennung	–
+native/TalTests/Fixtures/Hof0214.bloomtal	Ressource	Kernproben und Windows-Paket	–	–	Dateikennung	–
+native/TalTests/Fixtures/Hof0215.bloomtal	Ressource	Kernproben und Windows-Paket	–	–	Dateikennung	–
+native/TalTests/Fixtures/Markt0208.bloomtal	Ressource	Kernproben und Windows-Paket	–	–	Dateikennung	–
+native/TalTests/Fixtures/Markt0209.bloomtal	Ressource	Kernproben und Windows-Paket	–	–	Dateikennung	–
+native/TalTests/Fixtures/Markt029.bloomtal	Ressource	Kernproben und Windows-Paket	Kerntest	BP-111 BP-118	Dateikennung	–
+native/TalTests/Fixtures/Schaugarten029.bloomtal	Ressource	Kernproben und Windows-Paket	Kerntest	BP-111 BP-118	Dateikennung	–
+native/TalTests/Fixtures/Weitental-1-Markt.bloomtal	Ressource	Kernproben und Windows-Paket	–	–	Dateikennung	–
+native/TalTests/Fixtures/Weitental-1-Obst.bloomtal	Ressource	Kernproben und Windows-Paket	–	–	Dateikennung	–
+native/TalTests/FlockTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-050	Quelltext	–
+native/TalTests/Forward-Plus.cmd	Quelle	Kernproben und Windows-Paket	Paketprüfung	BP-118	Quelltext	–
+native/TalTests/FrostTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-103 BP-032 BP-042 BP-066 BP-091	Quelltext	–
+native/TalTests/GardenAdviceTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-032 BP-021 BP-024 BP-080 BP-030	Quelltext	–
+native/TalTests/GardenLoopback.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-081 BP-032 BP-021 BP-024	Quelltext	–
+native/TalTests/GardenRunTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-024	Quelltext	–
+native/TalTests/GardenTrials.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-040	Quelltext	–
+native/TalTests/GardenYears.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-117	Quelltext	–
+native/TalTests/GuideTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-137	Quelltext	–
+native/TalTests/HabitatTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-034 BP-103 BP-106 BP-046	Quelltext	–
+native/TalTests/HallTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-065 BP-062 BP-111	Quelltext	–
+native/TalTests/HaulTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-060 BP-061	Quelltext	–
+native/TalTests/HeatTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-103 BP-032 BP-091	Quelltext	–
+native/TalTests/IntegrityTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-110	Quelltext	–
+native/TalTests/IntelligenceTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Quelltext	–
+native/TalTests/LinearBuildTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-015	Quelltext	–
+native/TalTests/LogicAudit.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-121 BP-110 BP-025 BP-065	Quelltext	–
+native/TalTests/LogisticsMatrix.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-117	Quelltext	–
+native/TalTests/LogisticsTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-068 BP-064	Quelltext	–
+native/TalTests/LotChecks.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-063	Quelltext	–
+native/TalTests/MigrationTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-111	Quelltext	–
+native/TalTests/MorningTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-024	Quelltext	–
+native/TalTests/OrchardTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-034	Quelltext	–
+native/TalTests/OverviewTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-106 BP-071 BP-025	Quelltext	–
+native/TalTests/PaletteTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-130	Quelltext	–
+native/TalTests/PlayTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-032	Quelltext	–
+native/TalTests/PrecisionTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-130	Quelltext	–
+native/TalTests/PriceTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-069	Quelltext	–
+native/TalTests/Program.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-121	Quelltext	–
+native/TalTests/ProvisionTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-065 BP-062	Quelltext	–
+native/TalTests/RainTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-043	Quelltext	–
+native/TalTests/RealModelTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-080 BP-081 BP-083 BP-086 BP-091	Quelltext	–
+native/TalTests/ReasoningTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Quelltext	–
+native/TalTests/RequestTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-067	Quelltext	–
+native/TalTests/RouteTrials.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-060 BP-061	Quelltext	–
+native/TalTests/RuleTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-079	Quelltext	–
+native/TalTests/SPIELSTART.txt	Quelle	Kernproben und Windows-Paket	Paketprüfung	BP-118	UTF-8	–
+native/TalTests/SalesPathsTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-065 BP-062	Quelltext	–
+native/TalTests/SaveTrial.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-110	Quelltext	–
+native/TalTests/ShapeTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-030 BP-031 BP-042	Quelltext	–
+native/TalTests/ShowGarden.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-101	Quelltext	–
+native/TalTests/ShowTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-090 BP-094 BP-111	Quelltext	–
+native/TalTests/SoundTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-104	Quelltext	–
+native/TalTests/Start-Modell.ps1	Quelle	Kernproben und Windows-Paket	–	–	Quelltext	–
+native/TalTests/StartTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-136 BP-137	Quelltext	–
+native/TalTests/Startprofil-Test.ps1	Quelle	Kernproben und Windows-Paket	–	–	Quelltext	–
+native/TalTests/StoreTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-110	Quelltext	–
+native/TalTests/Tal.Tests.csproj	Quelle	Kernproben und Windows-Paket	–	–	Projekt-XML	–
+native/TalTests/TerrainTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-013	Quelltext	–
+native/TalTests/Test-Weitental.ps1	Quelle	Kernproben und Windows-Paket	Paketprüfung	BP-118	Quelltext	–
+native/TalTests/TradeLinkTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-065 BP-066 BP-064 BP-094	Quelltext	–
+native/TalTests/TrialTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-039	Quelltext	–
+native/TalTests/UpkeepTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-071 BP-068	Quelltext	–
+native/TalTests/VillageTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-058	Quelltext	–
+native/TalTests/WaterBookTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-043	Quelltext	–
+native/TalTests/WaterTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-042	Quelltext	–
+native/TalTests/WayTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-022	Quelltext	–
+native/TalTests/WellSupplyTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-089 BP-042 BP-066	Quelltext	–
+native/TalTests/WetTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-103 BP-042 BP-032 BP-066 BP-091	Quelltext	–
+native/TalTests/WorkforceTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-025 BP-024 BP-064	Quelltext	–
+native/TalTests/WorkshopTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-070	Quelltext	–
+native/TalTests/WorldActionTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-134 BP-024 BP-021	Quelltext	–
+native/TalTests/WorldDecisionTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-080 BP-081 BP-083 BP-086 BP-091	Quelltext	–
+native/TalTests/WorldMindTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Quelltext	–
+native/TalTests/ZoneTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-033	Quelltext	–
+native/TalTests/check_package.py	Quelle	Kernproben und Windows-Paket	Paketprüfung	BP-118	Python-Syntax	–
+native/Tools/Anbauprobe/Anbauprobe.csproj	Quelle	Entwicklungswerkzeug	–	BP-115	Projekt-XML	–
+native/Tools/Anbauprobe/Program.cs	Quelle	Entwicklungswerkzeug	Labor	BP-117	Quelltext	–
+native/Tools/Betriebsvergleich/bericht.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/Betriebsvergleich/compare-test.cjs	Quelle	Entwicklungswerkzeug	–	BP-115	Quelltext	–
+native/Tools/Betriebsvergleich/farmcompare.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/Betriebsvergleich/stil.css	Quelle	Entwicklungswerkzeug	–	BP-115	UTF-8	–
+native/Tools/Betriebsvergleich/vergleich.js	Quelle	Entwicklungswerkzeug	–	BP-115	Quelltext	–
+native/Tools/Blender/Gartenformen.blend	Ressource	Entwicklungswerkzeug	Asset	BP-101 BP-114	Binärbestand	–
+native/Tools/Blender/pflanzen.py	Quelle	Entwicklungswerkzeug	Asset	BP-101 BP-114	Python-Syntax	–
+native/Tools/Dezimalwechsel-0209.tsv	Referenz	Entwicklungswerkzeug	–	BP-115	UTF-8	–
+native/Tools/Klangprobe/Klangprobe.csproj	Quelle	Entwicklungswerkzeug	–	BP-115	Projekt-XML	–
+native/Tools/Klangprobe/Program.cs	Quelle	Entwicklungswerkzeug	Labor	BP-104	Quelltext	–
+native/Tools/Langzeit/Langzeit.csproj	Quelle	Entwicklungswerkzeug	–	BP-115	Projekt-XML	–
+native/Tools/Langzeit/Program.cs	Quelle	Entwicklungswerkzeug	Labor	BP-117	Quelltext	–
+native/Tools/Lieferprobe/Lieferprobe.csproj	Quelle	Entwicklungswerkzeug	–	BP-115	Projekt-XML	–
+native/Tools/Lieferprobe/Program.cs	Quelle	Entwicklungswerkzeug	Labor	BP-117	Quelltext	–
+native/Tools/Methoden/GuideAudit.cs	Quelle	Entwicklungswerkzeug	Prüfwerkzeug	BP-115	Quelltext	–
+native/Tools/Methoden/Methoden.csproj	Quelle	Entwicklungswerkzeug	–	BP-115	Projekt-XML	–
+native/Tools/Methoden/Program.cs	Quelle	Entwicklungswerkzeug	Prüfwerkzeug	BP-115	Quelltext	–
+native/Tools/Methoden/Structure.cs	Quelle	Entwicklungswerkzeug	Prüfwerkzeug	BP-115	Quelltext	–
+native/Tools/Methoden/Zeilen.cs	Quelle	Entwicklungswerkzeug	Prüfwerkzeug	BP-115	Quelltext	–
+native/Tools/Ortswechsel-0210.tsv	Referenz	Entwicklungswerkzeug	–	BP-115	UTF-8	–
+native/Tools/Probe.props	Quelle	Entwicklungswerkzeug	Prüfwerkzeug	BP-115	Projekt-XML	–
+native/Tools/Pruefwechsel-0219.tsv	Referenz	Entwicklungswerkzeug	–	BP-115	UTF-8	–
+native/Tools/Pruefwechsel-0221.tsv	Referenz	Entwicklungswerkzeug	–	BP-115	UTF-8	–
+native/Tools/Pruefwechsel-0222.tsv	Referenz	Entwicklungswerkzeug	–	BP-115	UTF-8	–
+native/Tools/Teichlabor/Program.cs	Quelle	Entwicklungswerkzeug	Labor	BP-117	Quelltext	–
+native/Tools/Teichlabor/Teichlabor.csproj	Quelle	Entwicklungswerkzeug	–	BP-115	Projekt-XML	–
+native/Tools/Wegprobe/Program.cs	Quelle	Entwicklungswerkzeug	Wegprobe	BP-137 BP-117	Quelltext	–
+native/Tools/Wegprobe/Referenz.tsv	Quelle	Entwicklungswerkzeug	–	BP-115	UTF-8	–
+native/Tools/Wegprobe/Referenz26.tsv	Quelle	Entwicklungswerkzeug	–	BP-115	UTF-8	–
+native/Tools/Wegprobe/Wegprobe.csproj	Quelle	Entwicklungswerkzeug	–	BP-115	Projekt-XML	–
+native/Tools/abdeckung.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/abdeckungsprobe.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/abhaengigkeiten.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/alpha_import.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/arbeitsplan.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/archivschutz.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/bestand.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/bildmessung.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/bildvergleich.py	Quelle	Entwicklungswerkzeug	Prüfwerkzeug	BP-117 BP-119 BP-120	Python-Syntax	–
+native/Tools/buyers.json	Quelle	Entwicklungswerkzeug	–	BP-115	JSON	–
+native/Tools/check_bestand.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/check_registry.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/dokulinks.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/dotnet_aus_image.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/einzelnachweis.sh	Quelle	Entwicklungswerkzeug	–	BP-115	Quelltext	–
+native/Tools/frische.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/funktionsaudit.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/godot_holen.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/inhalte.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/ki_register.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/labor.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/labor_test.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/laufzeitvergleich.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/messprobe.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/mutanten.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/pflanzen.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/projektstand.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/pruefstand_eintragen.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/qualitaet.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/quellblick.html.in	Quelle	Entwicklungswerkzeug	Prüfwerkzeug	BP-115	UTF-8	–
+native/Tools/quellblick.py	Quelle	Entwicklungswerkzeug	Prüfwerkzeug	BP-115	Python-Syntax	–
+native/Tools/register3d.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/registry.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/spieltest_probe.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/wiederaufnahme.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+native/Tools/zeilenhilfe.py	Quelle	Entwicklungswerkzeug	Prüfwerkzeug	BP-115	Python-Syntax	–
+native/Tools/zuordnung.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
+tests/fixtures/0.1.0.json	Referenz	Alte Spielstände für den Kompatibilitätstest	–	–	JSON	–
+tests/fixtures/0.1.1.json	Referenz	Alte Spielstände für den Kompatibilitätstest	–	–	JSON	–
+tests/fixtures/0.2.0.bloom	Referenz	Alte Spielstände für den Kompatibilitätstest	–	–	Binärbestand	–
+vorschau/README.md	Quelle	Fachmarktvorschau	–	–	UTF-8	–
+vorschau/app/Live.csproj	Quelle	Fachmarktvorschau	–	–	Projekt-XML	–
+vorschau/app/Program.cs	Quelle	Fachmarktvorschau	Vorschau	BP-065	Quelltext	–
+vorschau/browser/package-lock.json	Erzeugt	Fachmarktvorschau	–	–	JSON	–
+vorschau/browser/package.json	Quelle	Fachmarktvorschau	–	–	JSON	–
+vorschau/browser/pruefung.mjs	Quelle	Fachmarktvorschau	–	–	Quelltext	–
+vorschau/browser/quellblick.mjs	Quelle	Fachmarktvorschau	Prüfwerkzeug	BP-115	Quelltext	–
+vorschau/build.py	Quelle	Fachmarktvorschau	–	–	Python-Syntax	–
+vorschau/export/PreviewModel.cs	Quelle	Fachmarktvorschau	Vorschau	BP-065	Quelltext	–
+vorschau/export/WebText.cs	Quelle	Fachmarktvorschau	Vorschau	BP-065	Quelltext	–
+vorschau/tests/flow.mjs	Quelle	Fachmarktvorschau	–	–	Quelltext	–
+vorschau/tests/integration.mjs	Quelle	Fachmarktvorschau	–	–	Quelltext	–
+vorschau/web/Fraunces.woff	Ressource	Fachmarktvorschau	–	–	Dateikennung	–
+vorschau/web/Nunito.woff	Ressource	Fachmarktvorschau	–	–	Dateikennung	–
+vorschau/web/icons.js	Quelle	Fachmarktvorschau	–	–	Quelltext	–
+vorschau/web/index.html	Quelle	Fachmarktvorschau	–	–	UTF-8	–
+vorschau/web/leaf.svg	Ressource	Fachmarktvorschau	–	–	SVG-XML	–
+vorschau/web/live.js	Quelle	Fachmarktvorschau	–	–	Quelltext	–
+vorschau/web/scene.js	Quelle	Fachmarktvorschau	–	–	Quelltext	–
+vorschau/web/style.css	Quelle	Fachmarktvorschau	–	–	UTF-8	–

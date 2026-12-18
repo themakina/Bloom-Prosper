@@ -1,3 +1,0 @@
-1 Status 0 Bildproben 6 Abschluss True Spieltest True
-2 Status 0 Bildproben 6 Abschluss True Spieltest True
-3 Status 0 Bildproben 6 Abschluss True Spieltest True

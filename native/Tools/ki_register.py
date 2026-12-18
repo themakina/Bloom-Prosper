@@ -1,43 +1,43 @@
-"""KI-Prüfung direkt am Modulverzeichnis, je Thema und Teilfunktion."""
-from pathlib import Path
-import re
-from zuordnung import records,check,tsv
+"""KI-Prüfung direkt am Modulverzeichnis, je Thema und Teilfunktion."""  # ↳ Ergänzt den aktuellen Ausdruck um """KI-Prüfung direkt am…
+from pathlib import Path  # ↳ Bindet pathlib import Path ein.
+import re  # ↳ Bindet re ein.
+from zuordnung import records,check,tsv  # ↳ Bindet zuordnung import records,check,tsv ein.
 
-ROOT=Path(__file__).resolve().parents[2]
-CORE=ROOT/'native/TalCore'
-MAP=ROOT/'docs/Hofgarten/KI.psv'
-KINDS={'Aktion mit Modellwahl','Native Aktion','Teilauskunft','Technische Anbindung',
-       'Kein Modellauftrag','Geplant','Historisch','Indirekter Bezug'}
+ROOT=Path(__file__).resolve().parents[2]  # ↳ Setzt ROOT auf Path(__file__).resolve().parents[2…
+CORE=ROOT/'native/TalCore'  # ↳ Setzt CORE auf ROOT/'native/TalCore'
+MAP=ROOT/'docs/Hofgarten/KI.psv'  # ↳ Setzt MAP auf ROOT/'docs/Hofgarten/KI.psv'
+KINDS={'Aktion mit Modellwahl','Native Aktion','Teilauskunft','Technische Anbindung',  # ↳ Setzt KINDS auf {'Aktion mit Modellwahl','Native…
+       'Kein Modellauftrag','Geplant','Historisch','Indirekter Bezug'}  # ↳ Ergänzt den aktuellen Ausdruck um 'Kein…
 
-def actions():
-    result={k+'.inspect':k for k in re.findall(r'^\s+Add\("([a-z_]+)",Pulse\.',(CORE/'FieldAdvisor.cs').read_text(encoding='utf-8'),re.M)}
-    for file in CORE.glob('*.cs'):
-        text=file.read_text(encoding='utf-8')
-        names=dict(re.findall(r'const string (\w+)="([a-z._]+)"',text))
-        for name,module in re.findall(r'public ActionSpec Spec\s*\{get;\}\s*=new\(("?[a-zA-Z._]+"?),"([a-z_]+)"',text):
-            key=names.get(name,name.strip('"'))
-            check(key not in result and key.startswith(module+'.'),'Aktions-ID '+key)
-            result[key]=module
-    return result
+def actions():  # ↳ Definiert die Funktion actions
+    result={k+'.inspect':k for k in re.findall(r'^\s+Add\("([a-z_]+)",Pulse\.',(CORE/'FieldAdvisor.cs').read_text(encoding='utf-8'),re.M)}  # ↳ Setzt result auf {k+'.inspect':k for k in…
+    for file in CORE.glob('*.cs'):  # ↳ Steuert die Schleife mit file in CORE.glob('*.cs')
+        text=file.read_text(encoding='utf-8')  # ↳ Setzt text auf file.read_text(encoding='utf-8')
+        names=dict(re.findall(r'const string (\w+)="([a-z._]+)"',text))  # ↳ Setzt names auf dict(re.findall(r'const string…
+        for name,module in re.findall(r'public ActionSpec Spec\s*\{get;\}\s*=new\(("?[a-zA-Z._]+"?),"([a-z_]+)"',text):  # ↳ Steuert die Schleife mit name,module in re.findall(r'public ActionSpec…
+            key=names.get(name,name.strip('"'))  # ↳ Setzt key auf names.get(name,name.strip('"'))
+            check(key not in result and key.startswith(module+'.'),'Aktions-ID '+key)  # ↳ Prüft die Voraussetzung key not in result and…
+            result[key]=module  # ↳ Setzt result[key] auf module
+    return result  # ↳ Liefert result
 
-def connect(main,write,source=None):
-    modules={k:(sys,name) for k,sys,name,*_ in records(CORE/'BloomModules.psv')}
-    functions=actions()
-    targets={x['id'][3:]:x for t in main for x in [t,*t['children']]}
-    seen=set()
-    output=[['BP','Funktion','Modul','Bezug','KI-Prüfung','Aktions-ID']]
-    for key,module,kind,action in records(MAP) if source is None else source:
-        check(key in targets and key not in seen and module in modules and kind in KINDS,'KI-Zuordnung '+key)
-        seen.add(key)
-        x=targets[key]
-        live=kind in ('Teilauskunft','Native Aktion','Aktion mit Modellwahl')
-        check((action!='–')==live and (not live or functions.get(action)==module),'Unbekannte KI-Funktion '+key)
-        check(not live or (action.endswith('.inspect')==(kind=='Teilauskunft') and x['state'] not in ('Geplant','Ersetzt','Archiviert')),'KI-Rechte '+key)
-        check((x['state']=='Geplant')==(kind=='Geplant'),'KI-Planstatus '+key)
-        system,title=modules[module]
-        x['mind']=' · '.join([kind,title]+([action] if live else []))
-        output.append([x['id'],x['title'],module,title,kind,action])
-    check(set(targets)==seen,'KI-Abdeckung fehlt '+str(sorted(set(targets)-seen)))
-    check(set(functions)=={r[-1] for r in output[1:] if r[-1]!='–'},'Aktionsverzeichnis und KI-Abdeckung weichen ab')
-    if write:write('docs/Hofgarten/KI.tsv',tsv(output))
-    return len(output)-1
+def connect(main,write,source=None):  # ↳ Definiert die Funktion connect
+    modules={k:(sys,name) for k,sys,name,*_ in records(CORE/'BloomModules.psv')}  # ↳ Setzt modules auf {k:(sys,name) for k,sys,name,*_…
+    functions=actions()  # ↳ Setzt functions auf actions()
+    targets={x['id'][3:]:x for t in main for x in [t,*t['children']]}  # ↳ Setzt targets auf {x['id'][3:]:x for t in main for…
+    seen=set()  # ↳ Setzt seen auf set()
+    output=[['BP','Funktion','Modul','Bezug','KI-Prüfung','Aktions-ID']]  # ↳ Setzt output auf [['BP','Funktion','Modul','Bezug'…
+    for key,module,kind,action in records(MAP) if source is None else source:  # ↳ Steuert die Schleife mit key,module,kind,action in records(MAP) if…
+        check(key in targets and key not in seen and module in modules and kind in KINDS,'KI-Zuordnung '+key)  # ↳ Prüft die Voraussetzung key in targets and key not in seen and module…
+        seen.add(key)  # ↳ Ruft seen.add auf.
+        x=targets[key]  # ↳ Setzt x auf targets[key]
+        live=kind in ('Teilauskunft','Native Aktion','Aktion mit Modellwahl')  # ↳ Setzt live auf kind in ('Teilauskunft','Native…
+        check((action!='–')==live and (not live or functions.get(action)==module),'Unbekannte KI-Funktion '+key)  # ↳ Prüft die Voraussetzung (action!='–')==live and (not live or…
+        check(not live or (action.endswith('.inspect')==(kind=='Teilauskunft') and x['state'] not in ('Geplant','Ersetzt','Archiviert')),'KI-Rechte '+key)  # ↳ Prüft die Voraussetzung not live or…
+        check((x['state']=='Geplant')==(kind=='Geplant'),'KI-Planstatus '+key)  # ↳ Prüft die Voraussetzung (x['state']=='Geplant')==(kind=='Geplant'),'KI-P…
+        system,title=modules[module]  # ↳ Ergänzt connect um system,title=modules[module]
+        x['mind']=' · '.join([kind,title]+([action] if live else []))  # ↳ Setzt x['mind'] auf ' · '.join([kind,title]+([action]…
+        output.append([x['id'],x['title'],module,title,kind,action])  # ↳ Ruft output.append auf.
+    check(set(targets)==seen,'KI-Abdeckung fehlt '+str(sorted(set(targets)-seen)))  # ↳ Prüft die Voraussetzung set(targets)==seen,'KI-Abdeckung fehlt…
+    check(set(functions)=={r[-1] for r in output[1:] if r[-1]!='–'},'Aktionsverzeichnis und KI-Abdeckung weichen ab')  # ↳ Prüft die Voraussetzung set(functions)=={r[-1] for r in output[1:] if…
+    if write:write('docs/Hofgarten/KI.tsv',tsv(output))  # ↳ Prüft die Bedingung write:write('docs/Hofgarten/KI.tsv',tsv(output))
+    return len(output)-1  # ↳ Liefert len(output)-1

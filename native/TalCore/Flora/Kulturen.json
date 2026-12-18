@@ -70,7 +70,7 @@
       "shade": false,
       "height": 60,
       "root": 2,
-      "guidance": "Im Beet ist Echter Lavendel gemeint. Zum zweiten Schnitt weiter versorgen."
+      "guidance": "Echten Lavendel bei Reife zurückschneiden. Die Wurzeln bleiben auch nach dem zweiten Schnitt und treiben bei guter Versorgung neu aus."
     },
     {
       "ref": "FL-183",
@@ -444,7 +444,7 @@
       "shade": true,
       "height": 34,
       "root": 1,
-      "guidance": "Röhrige Blätter wachsen nach. Hier ist ein Bestand auf vier Schnitte begrenzt, auch wenn die Art mehrjährig ist.",
+      "guidance": "Bei Reife zurückschneiden, damit die röhrigen Blätter immer wieder nachwachsen. Normales Ernten räumt den Bestand nach vier Ernten.",
       "model": "chive",
       "keep": 3,
       "buyer": "cafe",
@@ -881,7 +881,7 @@
       "shade": true,
       "height": 50,
       "root": 1,
-      "guidance": "Wächst kräftig nach und mag Halbschatten. Vier Schnitte je Bestand. Frisch für das Café oder als Sirup eingekocht.",
+      "guidance": "Mag Halbschatten. Zurückschneiden lässt die Wurzeln stehen. Normales Ernten räumt nach vier Ernten. Frisch fürs Café oder als Sirup.",
       "model": "basil",
       "keep": 3,
       "buyer": "cafe",

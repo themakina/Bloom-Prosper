@@ -1,782 +1,782 @@
-using Bloom;
-using static Bloom.Result;
-namespace Tal;
+using Bloom;  // ↳ Importiert Bloom
+using static Bloom.Result;  // ↳ Importiert Bloom.Result
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 // An open piece of farm work and who holds it. Holder is empty while it is free.
-public sealed record StaffTask(string Tool,int Site,string Title,int Units,string Holder){
+public sealed record StaffTask(string Tool,int Site,string Title,int Units,string Holder){  // ↳ Definiert den Datensatz StaffTask
     // Why employees leave this work to the player, in a few words for the task list. Empty while they take it on their own.
-    public string Kept {get;init;}="";
-    public bool Wanted=>Kept=="";
+    public string Kept {get;init;}="";  // ↳ Definiert die Eigenschaft Kept vom Typ string
+    public bool Wanted=>Kept=="";  // ↳ Wanted liefert Kept==""
     // Level 1 (Sofort) to 6 (Freie Kapazität) and why it differs from Normal: pinned, waiting or the level of its area.
-    public int Rank {get;init;}=Valley.NormalRank;
-    public string Why {get;init;}="";
-}
+    public int Rank {get;init;}=Valley.NormalRank;  // ↳ Definiert die Eigenschaft Rank vom Typ int
+    public string Why {get;init;}="";  // ↳ Definiert die Eigenschaft Why vom Typ string
+}  // ↳ Ende von StaffTask
 // The answer to "who can do this, when, and at what cost". Minutes are minutes of the day.
-public sealed record StaffQuote(string Who,bool Ok,string Reason,double Start,double End,decimal Cost,string Kit){
+public sealed record StaffQuote(string Who,bool Ok,string Reason,double Start,double End,decimal Cost,string Kit){  // ↳ Definiert den Datensatz StaffQuote
     // Why not, in one word for a table: task, skill, duty, taken, can, compost, load, store, path or time.
-    public string Code {get;init;}="";
-}
+    public string Code {get;init;}="";  // ↳ Definiert die Eigenschaft Code vom Typ string
+}  // ↳ Ende von StaffQuote
 
 // Employees finish ordinary farm jobs through the same Complete as the player.
 // Reservations are read from their job lists, so a stopped job can never keep a tool.
-public sealed partial class Valley
-{
+public sealed partial class Valley  // ↳ Definiert die Klasse Valley
+{  // ↳ Beginn von Valley
     // Animals first: without water and feed the hens lay nothing tomorrow. The stable round is done in one visit.
     // Eggs come last of it, so that a harvest may fill the same crate before it goes home.
-    static readonly string[] StaffOrder=["hen_water","hen_feed","hen_care","hen_collect","harvest","pick","water","roots","weed","feed"];
-    static bool CanJob(string tool)=>tool is "water" or "roots" or "fill" or "hen_water";
-    static bool CropJob(string tool)=>tool is "harvest" or "pick";
+    static readonly string[] StaffOrder=["hen_water","hen_feed","hen_care","hen_collect","harvest","pick","water","roots","weed","feed"];  // ↳ Initialisiert StaffOrder mit ["hen_water","hen_feed","hen_care"…
+    static bool CanJob(string tool)=>tool is "water" or "roots" or "fill" or "hen_water";  // ↳ CanJob liefert tool is "water" or "roots" or "fill" or…
+    static bool CropJob(string tool)=>tool is "harvest" or "pick";  // ↳ CropJob liefert tool is "harvest" or "pick"
     // Work that fills the crate. Whatever is in it goes home before any other work.
-    static bool LoadJob(string tool)=>CropJob(tool)||tool=="hen_collect";
-    Flock? Coop(int site)=>S.Flocks.Find(f=>f.Id==site);
-    decimal StaffWater(TaskOrder j)=>j.Tool=="hen_water"?Coop(j.Id) is {} f?f.Need-f.Water:0:WaterRequired(j);
+    static bool LoadJob(string tool)=>CropJob(tool)||tool=="hen_collect";  // ↳ LoadJob liefert CropJob(tool)||tool=="hen_collect"
+    Flock? Coop(int site)=>S.Flocks.Find(f=>f.Id==site);  // ↳ Coop liefert S.Flocks.Find(f=>f.Id==site)
+    decimal StaffWater(TaskOrder j)=>j.Tool=="hen_water"?Coop(j.Id) is {} f?f.Need-f.Water:0:WaterRequired(j);  // ↳ StaffWater liefert je nach j.Tool=="hen_water" entweder Coop(j.Id) is {}… oder WaterRequired(j)
     // What this job adds to a crate that already holds some units. A bed or a tree is harvested whole, eggs as far as they fit.
-    int StaffLoad(TaskOrder j,int carried,int limit)=>j.Tool=="hen_collect"?
-        Coop(j.Id) is {} f?Math.Clamp(limit-carried,0,Math.Max(0,StaffEggs(f))):0:ReadyLoad(j).units;
+    int StaffLoad(TaskOrder j,int carried,int limit)=>j.Tool=="hen_collect"?  // ↳ StaffLoad liefert je nach j.Tool=="hen_collect" entweder Coop(j.Id) is {}… oder ReadyLoad(j)…
+        Coop(j.Id) is {} f?Math.Clamp(limit-carried,0,Math.Max(0,StaffEggs(f))):0:ReadyLoad(j).units;  // ↳ Ruft Coop mit j.Id auf
     // Portions of feed already promised to other stables, by the owner's own order or by an employee's.
-    int FodderPromised(int site)=>Player.Jobs.Concat(S.Staff?.Crew.SelectMany(w=>w.Body.Jobs)??[])
-        .Where(j=>j.Tool=="hen_feed"&&j.Id!=site).Sum(j=>Coop(j.Id) is {} f?Math.Max(0,f.Need-f.Feed):0);
-    TaskOrder HomeRun()=>new("deliver",Home.Door,Home.Id);
+    int FodderPromised(int site)=>Player.Jobs.Concat(S.Staff?.Crew.SelectMany(w=>w.Body.Jobs)??[])  // ↳ FodderPromised liefert die Summe für Player.Jobs.Concat(S.Staff?.Crew…
+        .Where(j=>j.Tool=="hen_feed"&&j.Id!=site).Sum(j=>Coop(j.Id) is {} f?Math.Max(0,f.Need-f.Feed):0);  // ↳ Ergänzt die Argumente von Player.Jobs.Concat(S.Staff?…
+    TaskOrder HomeRun()=>new("deliver",Home.Door,Home.Id);  // ↳ HomeRun liefert eine neue Instanz mit ("deliver",Home.Door,Home.Id)
     // Sowing follows the owner's plan: crop, spacing and seed lot are fixed when the order is placed.
     // Employees take it on only when the owner hands it over. Its seed stays reserved while they hold it.
-    IEnumerable<TaskOrder> StaffSowing=>S.Staff?.Crew.SelectMany(w=>w.Body.Jobs).Where(j=>j.Tool=="sow")??[];
-    TaskOrder? PlannedSowing(int site)=>Player.Jobs.Find(j=>j.Tool=="sow"&&j.Id==site)??StaffSowing.FirstOrDefault(j=>j.Id==site);
-    bool SowOpen(TaskOrder j)=>By(j.Id) is {Owner:0,Grows:true} site&&site.Door==j.Goal&&F.Find(j.Id) is {Crop:""}&&SeedAtHand(j);
-    static string Beds(IReadOnlyList<int> ids)=>ids.Count==1?$"Beet {ids[0]}":$"den Beeten {string.Join(", ",ids)}";
-    public Worker? CanHolder=>S.Staff?.Crew.Find(w=>w.Body.Jobs.Any(j=>CanJob(j.Tool)));
-    public Worker? WheelHolder=>S.Staff?.Crew.Find(w=>w.Wheel);
-    bool PlayerUsesCan=>Player.Jobs.Any(j=>j.Tool is "water" or "roots" or "fill" or "store" or "hen_water"||WaterWork(j.Tool));
+    IEnumerable<TaskOrder> StaffSowing=>S.Staff?.Crew.SelectMany(w=>w.Body.Jobs).Where(j=>j.Tool=="sow")??[];  // ↳ StaffSowing liefert S.Staff?.Crew… oder ersatzweise []
+    TaskOrder? PlannedSowing(int site)=>Player.Jobs.Find(j=>j.Tool=="sow"&&j.Id==site)??StaffSowing.FirstOrDefault(j=>j.Id==site);  // ↳ PlannedSowing liefert Player.Jobs.Find(j… oder ersatzweise StaffSowing…
+    bool SowOpen(TaskOrder j)=>By(j.Id) is {Owner:0,Grows:true} site&&site.Door==j.Goal&&F.Find(j.Id) is {Crop:""}&&SeedAtHand(j);  // ↳ SowOpen liefert By(j.Id) is {Owner:0,Grows:true}…
+    static string Beds(IReadOnlyList<int> ids)=>ids.Count==1?$"Beet {ids[0]}":$"den Beeten {string.Join(", ",ids)}";  // ↳ Beds liefert je nach ids.Count==1 entweder $"Beet {ids[0]}" oder $"den Beeten…
+    public Worker? CanHolder=>S.Staff?.Crew.Find(w=>w.Body.Jobs.Any(j=>CanJob(j.Tool)));  // ↳ CanHolder liefert S.Staff?.Crew.Find(w=>w.Body.Jobs.Any(j…
+    public Worker? WheelHolder=>S.Staff?.Crew.Find(w=>w.Wheel);  // ↳ WheelHolder liefert S.Staff?.Crew.Find(w=>w.Wheel)
+    bool PlayerUsesCan=>Player.Jobs.Any(j=>j.Tool is "water" or "roots" or "fill" or "store" or "hen_water"||WaterWork(j.Tool));  // ↳ PlayerUsesCan liefert ob es einen Treffer in Player.Jobs gibt
     // Who has the one watering can and the one barrow right now, in words for the owner.
-    public string CanUse=>CanHolder is {} w?"bei "+w.Name.Split(' ')[0]:PlayerUsesCan?"bei dir":"frei";
-    public string WheelUse=>!HasBarrow?"nicht vorhanden":WheelHolder is {} w?"bei "+w.Name.Split(' ')[0]:WheelFree?"frei":"bei dir";
-    public static int PracticeGoal(int level)=>level switch{1=>12,2=>30,_=>0};
+    public string CanUse=>CanHolder is {} w?"bei "+w.Name.Split(' ')[0]:PlayerUsesCan?"bei dir":"frei";  // ↳ CanUse liefert je nach CanHolder is {} w entweder "bei "+w.Name… oder PlayerUsesCan?"be…
+    public string WheelUse=>!HasBarrow?"nicht vorhanden":WheelHolder is {} w?"bei "+w.Name.Split(' ')[0]:WheelFree?"frei":"bei dir";  // ↳ WheelUse liefert je nach !HasBarrow entweder "nicht vorhanden" oder WheelHolder is {}…
+    public static int PracticeGoal(int level)=>level switch{1=>12,2=>30,_=>0};  // ↳ PracticeGoal liefert den passenden Fall für level
     // Every limit the player's own loads were planned with still holds while the barrow is away.
-    bool WheelFree=>HasBarrow&&WheelHolder==null&&Player.Jobs.Count==0&&Player.Next==null&&S.Payload==null&&
-        Player.Dispatch==null&&Trip?.Actor!=0;
-    internal bool CrewCarries(int lot)=>S.Staff?.Crew.Any(w=>w.Load?.Contains(lot)==true)==true;
-    public static int StaffHand(Worker w)=>w.Card.Trait=="kraeftig"?8:HandLimit;
+    bool WheelFree=>HasBarrow&&WheelHolder==null&&Player.Jobs.Count==0&&Player.Next==null&&S.Payload==null&&  // ↳ WheelFree liefert HasBarrow&&WheelHolder==null&&Player.Jobs…
+        Player.Dispatch==null&&Trip?.Actor!=0;  // ↳ Verknüpft die Teilausdrücke mit ==
+    internal bool CrewCarries(int lot)=>S.Staff?.Crew.Any(w=>w.Load?.Contains(lot)==true)==true;  // ↳ CrewCarries liefert S.Staff?.Crew.Any(w=>w.Load?.Contains(lot)…
+    public static int StaffHand(Worker w)=>w.Card.Trait=="kraeftig"?8:HandLimit;  // ↳ StaffHand liefert je nach w.Card.Trait=="kraeftig" entweder 8 oder HandLimit
     // The barrow is the farm's vehicle. It takes a first level in trade and transport.
-    public static bool MayWheel(Worker w)=>Level(w,"trade")>=1;
-    public int StaffLimit(Worker w)=>w.Wheel?BarrowLimit:StaffHand(w);
-    public int LoadUnits(Worker w)=>w.Load==null?0:S.Lots.Where(l=>w.Load.Contains(l.Id)).Sum(l=>l.N);
-    IEnumerable<Cell> CrewCells()=>S.Staff==null?[]:S.Staff.Crew.Where(w=>w.OnDuty)
-        .SelectMany(w=>w.Body.Jobs.Select(j=>j.Goal).Append(w.Body.At));
-    bool CrewStands(Site proposed)=>S.Staff?.Crew.Any(w=>w.OnDuty&&(proposed.Has(w.Body.At)||
-        w.Body.Next is Cell next&&proposed.Has(next)))==true;
+    public static bool MayWheel(Worker w)=>Level(w,"trade")>=1;  // ↳ MayWheel liefert Level(w,"trade")>=1
+    public int StaffLimit(Worker w)=>w.Wheel?BarrowLimit:StaffHand(w);  // ↳ StaffLimit liefert je nach w.Wheel entweder BarrowLimit oder StaffHand(w)
+    public int LoadUnits(Worker w)=>w.Load==null?0:S.Lots.Where(l=>w.Load.Contains(l.Id)).Sum(l=>l.N);  // ↳ LoadUnits liefert je nach w.Load==null entweder 0 oder S.Lots.Where(l=>w…
+    IEnumerable<Cell> CrewCells()=>S.Staff==null?[]:S.Staff.Crew.Where(w=>w.OnDuty)  // ↳ CrewCells liefert je nach S.Staff==null entweder [] oder S.Staff.Crew…
+        .SelectMany(w=>w.Body.Jobs.Select(j=>j.Goal).Append(w.Body.At));  // ↳ Ergänzt die Argumente von S.Staff.Crew.Where(w=>w…
+    bool CrewStands(Site proposed)=>S.Staff?.Crew.Any(w=>w.OnDuty&&(proposed.Has(w.Body.At)||  // ↳ CrewStands liefert S.Staff?.Crew.Any(w=>w.OnDuty&&(proposed…
+        w.Body.Next is Cell next&&proposed.Has(next)))==true;  // ↳ Verknüpft die Teilausdrücke mit &&
 
-    public string StaffJobTitle(TaskOrder j)=>j.Tool switch{
-        "deliver"=>"Ernte einlagern","fill"=>"Wasser holen",
-        "pick" or "roots"=>$"{Label(j.Tool)} · {FruitName(By(j.Id)?.Cultivar)}",
-        "sow"=>$"{Label(j.Tool)} · {(Content.Goods.TryGetValue(j.K,out var seed)?seed.Name:j.K)} · Beet {j.Id}",
-        _ when CoopJob(j.Tool)=>$"{Label(j.Tool)} · Hühnerstall{(S.Flocks.Count>1?" "+j.Id:"")}",
-        _=>$"{Label(j.Tool)} · {(F.Find(j.Id) is {Crop.Length:>0} bed?Content.Goods[bed.Crop].Name+" · ":"")}Beet {j.Id}"};
-    public IEnumerable<string> StaffKit(Worker w){
-        if(w.Body.Jobs.Any(j=>CanJob(j.Tool)))yield return "Gießkanne";
-        if(w.Wheel)yield return "Schubkarre";
-        if(w.Body.Jobs.FirstOrDefault() is {} head&&StaffImplement(w,head) is {} card)yield return card.Name;
-    }
+    public string StaffJobTitle(TaskOrder j)=>j.Tool switch{  // ↳ StaffJobTitle liefert den passenden Fall für j.Tool
+        "deliver"=>"Ernte einlagern","fill"=>"Wasser holen",  // ↳ Für "deliver" gilt "Ernte einlagern"
+        "pick" or "roots"=>$"{Label(j.Tool)} · {FruitName(By(j.Id)?.Cultivar)}",  // ↳ Für "pick" or "roots" gilt $"{Label(j.Tool)} · {FruitName(By(j.Id)?…
+        "sow"=>$"{Label(j.Tool)} · {(Content.Goods.TryGetValue(j.K,out var seed)?seed.Name:j.K)} · Beet {j.Id}",  // ↳ Für "sow" gilt $"{Label(j.Tool)} · {(Content.Goods…
+        _ when CoopJob(j.Tool)=>$"{Label(j.Tool)} · Hühnerstall{(S.Flocks.Count>1?" "+j.Id:"")}",  // ↳ Für _ gilt $"{Label(j.Tool)} · Hühnerstall{(S.Flocks…
+        _=>$"{Label(j.Tool)} · {(F.Find(j.Id) is {Crop.Length:>0} bed?Content.Goods[bed.Crop].Name+" · ":"")}Beet {j.Id}"};  // ↳ Für _ gilt $"{Label(j.Tool)} · {(F.Find(j.Id) is…
+    public IEnumerable<string> StaffKit(Worker w){  // ↳ Definiert StaffKit mit Rückgabetyp IEnumerable<string>
+        if(w.Body.Jobs.Any(j=>CanJob(j.Tool)))yield return "Gießkanne";  // ↳ Gibt "Gießkanne" als nächsten Wert aus, falls w.Body.Jobs.Any(j=>CanJob(j.Tool))
+        if(w.Wheel)yield return "Schubkarre";  // ↳ Gibt "Schubkarre" als nächsten Wert aus, falls w.Wheel
+        if(w.Body.Jobs.FirstOrDefault() is {} head&&StaffImplement(w,head) is {} card)yield return card.Name;  // ↳ Gibt card.Name als nächsten Wert aus, falls w.Body.Jobs.FirstOrDefault() is {}…
+    }  // ↳ Ende von StaffKit
 
     // The player always keeps an owned implement. The first employee who needs a free one uses it.
-    ContentCard? StaffImplement(Worker w,TaskOrder job){
-        if(!StaffTools.Contains(job.Tool)||WorkTool(job) is not {} card||Player.Jobs.Any(j=>j.Tool==job.Tool&&j!=job))return null;
-        foreach(var other in S.Staff!.Crew){
-            if(other==w)return card;
-            if(other.OnDuty&&other.Body.Jobs.FirstOrDefault()?.Tool==job.Tool)return null;
-        }
-        return card;
-    }
-    internal double StaffRate(Worker w,TaskOrder j){
-        if(j.Tool=="deliver")return 1+.1*Level(w,"trade")+(w.Focus=="trade"?.2:0);
-        if(!StaffTools.Contains(j.Tool))return 1;
-        string field=Demand(j.Tool).Field;
-        double skill=Level(w,field) switch{<=1=>.8,2=>.95,3=>1.1,4=>1.25,_=>1.4};
-        return (skill+(w.Focus==field?.2:0))*(.9+.002*w.Mood)*(1+(StaffImplement(w,j)?.Implement?.Percent??0)*.01);
-    }
+    ContentCard? StaffImplement(Worker w,TaskOrder job){  // ↳ Definiert StaffImplement mit Rückgabetyp ContentCard?
+        if(!StaffTools.Contains(job.Tool)||WorkTool(job) is not {} card||Player.Jobs.Any(j=>j.Tool==job.Tool&&j!=job))return null;  // ↳ Liefert null, falls !StaffTools.Contains(job.Tool)||WorkTool…
+        foreach(var other in S.Staff!.Crew){  // ↳ Verarbeitet jedes other aus S.Staff!.Crew
+            if(other==w)return card;  // ↳ Liefert card, falls other==w
+            if(other.OnDuty&&other.Body.Jobs.FirstOrDefault()?.Tool==job.Tool)return null;  // ↳ Liefert null, falls other.OnDuty&&other.Body.Jobs…
+        }  // ↳ Ende von Schleife über S.Staff!.Crew
+        return card;  // ↳ Liefert card
+    }  // ↳ Ende von StaffImplement
+    internal double StaffRate(Worker w,TaskOrder j){  // ↳ Definiert StaffRate mit Rückgabetyp double
+        if(j.Tool=="deliver")return 1+.1*Level(w,"trade")+(w.Focus=="trade"?.2:0);  // ↳ Liefert 1+.1*Level(w,"trade")+(w.Focus=="trade"?…, falls j.Tool=="deliver"
+        if(!StaffTools.Contains(j.Tool))return 1;  // ↳ Liefert 1, falls !StaffTools.Contains(j.Tool)
+        string field=Demand(j.Tool).Field;  // ↳ Initialisiert field mit Demand(j.Tool).Field
+        double skill=Level(w,field) switch{<=1=>.8,2=>.95,3=>1.1,4=>1.25,_=>1.4};  // ↳ Initialisiert skill mit den passenden Fall für Level(w,field)
+        return (skill+(w.Focus==field?.2:0))*(.9+.002*w.Mood)*(1+(StaffImplement(w,j)?.Implement?.Percent??0)*.01);  // ↳ Liefert (skill+(w.Focus==field?.2:0))*(.9+.002*w…
+    }  // ↳ Ende von StaffRate
 
-    bool InTrial(int bed)=>Diary.Trials?.Runs.Any(t=>t.Running&&(t.A.Id==bed&&t.A.Harvest==null||t.B.Id==bed&&t.B.Harvest==null))==true;
+    bool InTrial(int bed)=>Diary.Trials?.Runs.Any(t=>t.Running&&(t.A.Id==bed&&t.A.Harvest==null||t.B.Id==bed&&t.B.Harvest==null))==true;  // ↳ InTrial liefert Diary.Trials?.Runs.Any(t=>t.Running&&(t.A…
     // The same conditions the player's own orders are held to. A running bed comparison stays with the player.
-    bool TaskOpen(string tool,Site site){
-        if(site.Owner!=0)return false;
-        if(site.Kind=="coop"||CoopJob(tool))return site.Kind=="coop"&&CoopJob(tool)&&Coop(site.Id) is {} flock&&CoopOpen(tool,site,flock);
-        if(site.Kind=="apple"&&Fruit(site.Id) is {} tree)
-            return tool=="pick"?tree.Fruit>0:tool=="roots"&&tree.Moisture<4&&F.Weather!="rain"&&S.Water.Can+S.Water.Well>0;
-        if(!site.Grows||F.Find(site.Id) is not {Crop.Length:>0} bed||InTrial(bed.Id))return false;
-        return tool switch{
-            "harvest"=>bed.Ready,
-            "water"=>!bed.Ready&&!Game.Wet(bed)&&S.Water.Need(bed)>0&&S.Water.Can+S.Water.Well>0,
-            "weed"=>bed.Weed&&!bed.Ready,
-            "feed"=>!bed.Feed&&!bed.Ready&&F.Items["compost"]>0,
-            _=>false};
-    }
+    bool TaskOpen(string tool,Site site){  // ↳ Definiert TaskOpen mit Rückgabetyp bool
+        if(site.Owner!=0)return false;  // ↳ Liefert false, falls site.Owner!=0
+        if(site.Kind=="coop"||CoopJob(tool))return site.Kind=="coop"&&CoopJob(tool)&&Coop(site.Id) is {} flock&&CoopOpen(tool,site,flock);  // ↳ Liefert site.Kind=="coop"&&CoopJob(tool)&&Coop…, falls site.Kind=="coop"||CoopJob(tool)
+        if(site.Kind=="apple"&&Fruit(site.Id) is {} tree)  // ↳ Liefert je nach tool=="pick" entweder tree.Fruit>0 oder tool=="roots"&&tr…, falls site.Kind=="apple"&&Fruit(site.Id) is {}…
+            return tool=="pick"?tree.Fruit>0:tool=="roots"&&tree.Moisture<4&&F.Weather!="rain"&&S.Water.Can+S.Water.Well>0;  // ↳ Liefert je nach tool=="pick" entweder tree.Fruit>0 oder tool=="roots"&&tr…
+        if(!site.Grows||F.Find(site.Id) is not {Crop.Length:>0} bed||InTrial(bed.Id))return false;  // ↳ Liefert false, falls !site.Grows||F.Find(site.Id) is not…
+        return tool switch{  // ↳ Liefert den passenden Fall für tool
+            "harvest"=>bed.Ready,  // ↳ Für "harvest" gilt bed.Ready
+            "water"=>!bed.Ready&&!Game.Wet(bed)&&S.Water.Need(bed)>0&&S.Water.Can+S.Water.Well>0,  // ↳ Für "water" gilt !bed.Ready&&!Game.Wet(bed)&&S.Water.Need…
+            "weed"=>bed.Weed&&!bed.Ready,  // ↳ Für "weed" gilt bed.Weed&&!bed.Ready
+            "feed"=>!bed.Feed&&!bed.Ready&&F.Items["compost"]>0,  // ↳ Für "feed" gilt !bed.Feed&&!bed.Ready&&F.Items["compost"…
+            _=>false};  // ↳ Für _ gilt false
+    }  // ↳ Ende von TaskOpen
     // Trough, feed and grooming follow the owner's own rules. Eggs are open while one may be taken.
     // A full store is no reason to hide them: the task list names it.
-    bool CoopOpen(string tool,Site site,Flock f)=>tool=="hen_collect"?StaffEggs(f)>0:
-        CheckPoultry(new(tool,site.Door,site.Id),f,true,false).Ok;
+    bool CoopOpen(string tool,Site site,Flock f)=>tool=="hen_collect"?StaffEggs(f)>0:  // ↳ CoopOpen liefert je nach tool=="hen_collect" entweder StaffEggs(f)>0 oder CheckPoultry(new…
+        CheckPoultry(new(tool,site.Door,site.Id),f,true,false).Ok;  // ↳ Ruft CheckPoultry auf
     // What employees leave alone until the player assigns it. Watering, compost and seed pods follow the care
     // settings of the morning round. A pollinated bed keeps its pods, because a fresh harvest discards the cross.
-    public const string CrossKept="Kreuzung reift";
-    string Kept(string tool,Site site){
-        var care=MorningSettings;
-        if(site.Kind=="coop")return "";
-        if(site.Kind=="apple")return tool=="pick"||Fruit(site.Id)!.Moisture<=1?"":"Baum feucht genug";
-        var bed=F.Find(site.Id)!;
-        return tool switch{
-            "harvest"=>PollenOf(bed)!=null?CrossKept:care.Harvest==CareHarvest.HülsenSchonen&&SeedCrop(bed.Crop)?"Saat reift":"",
-            "water"=>care.Water==CareWater.Aus?"Pflegeplan ohne Gießen":
-                S.Water.Can+S.Water.Well-S.Water.Required(bed,null,care.Water==CareWater.Bedarf?0:null)>=care.Keep?"":"Wasserrücklage",
-            "feed"=>care.Compost==CareCompost.Alle||care.Compost==CareCompost.Mangel&&ShortOfNutrients(bed)?"":
-                care.Compost==CareCompost.Aus?"Pflegeplan ohne Kompost":"kein Nährstoffmangel",
-            _=>""};
-    }
-    bool Wanted(string tool,Site site)=>Kept(tool,site)=="";
+    public const string CrossKept="Kreuzung reift";  // ↳ Initialisiert CrossKept mit "Kreuzung reift"
+    string Kept(string tool,Site site){  // ↳ Definiert Kept mit Rückgabetyp string
+        var care=MorningSettings;  // ↳ Initialisiert care mit MorningSettings
+        if(site.Kind=="coop")return "";  // ↳ Liefert "", falls site.Kind=="coop"
+        if(site.Kind=="apple")return tool=="pick"||Fruit(site.Id)!.Moisture<=1?"":"Baum feucht genug";  // ↳ Liefert je nach tool=="pick"||Fruit(site… entweder "" oder "Baum feucht…, falls site.Kind=="apple"
+        var bed=F.Find(site.Id)!;  // ↳ Initialisiert bed mit F.Find(site.Id)!
+        return tool switch{  // ↳ Liefert den passenden Fall für tool
+            "harvest"=>PollenOf(bed)!=null?CrossKept:care.Harvest==CareHarvest.HülsenSchonen&&SeedCrop(bed.Crop)?"Saat reift":"",  // ↳ Für "harvest" gilt je nach PollenOf(bed)!=null entweder CrossKept oder care.Harvest=…
+            "water"=>care.Water==CareWater.Aus?"Pflegeplan ohne Gießen":  // ↳ Für "water" gilt je nach care.Water==CareWater.Aus entweder "Pflegeplan ohne… oder S.Water.Can+S…
+                S.Water.Can+S.Water.Well-S.Water.Required(bed,null,care.Water==CareWater.Bedarf?0:null)>=care.Keep?"":"Wasserrücklage",  // ↳ Verknüpft die Teilausdrücke mit >=
+            "feed"=>care.Compost==CareCompost.Alle||care.Compost==CareCompost.Mangel&&ShortOfNutrients(bed)?"":  // ↳ Für "feed" gilt je nach care.Compost==CareCompost… entweder "" oder care.Compost=…
+                care.Compost==CareCompost.Aus?"Pflegeplan ohne Kompost":"kein Nährstoffmangel",  // ↳ Verknüpft die Teilausdrücke mit ==
+            _=>""};  // ↳ Für _ gilt ""
+    }  // ↳ Ende von Kept
+    bool Wanted(string tool,Site site)=>Kept(tool,site)=="";  // ↳ Wanted liefert Kept(tool,site)==""
 
     // Six levels decide which open work the staff take first. A work area carries a level, a single task may be taken
     // first. Normal everywhere keeps the order of before: animals, crops, water, care, each time the nearest place first.
-    public const int NormalRank=4,RankRise=180,PinLimit=24;
-    public static readonly string[] RankNames=["","Sofort","Sehr hoch","Hoch","Normal","Niedrig","Freie Kapazität"];
-    public static readonly string[] WorkAreas=["animals","harvest","water","care"];
-    public static string AreaOf(string tool)=>CoopJob(tool)?"animals":tool switch{"harvest" or "pick"=>"harvest","water" or "roots"=>"water",_=>"care"};
-    public static string AreaName(string area)=>area switch{"animals"=>"Tiere","harvest"=>"Ernte","water"=>"Gießen","care"=>"Jäten und Kompost",_=>area};
-    static string TaskKey(string tool,int site)=>tool+" "+site;
-    static bool ValidTaskKey(string key)=>key.Split(' ') is [var tool,var id]&&StaffTools.Contains(tool)&&int.TryParse(id,out _);
-    public int AreaRank(string area)=>S.Staff?.Ranks is {} ranks&&ranks.TryGetValue(area,out int rank)?rank:NormalRank;
-    public int PinOf(string tool,int site)=>S.Staff?.Pins is {} pins&&pins.TryGetValue(TaskKey(tool,site),out int pin)?pin:0;
+    public const int NormalRank=4,RankRise=180,PinLimit=24;  // ↳ Legt NormalRank, RankRise, PinLimit vom Typ int an
+    public static readonly string[] RankNames=["","Sofort","Sehr hoch","Hoch","Normal","Niedrig","Freie Kapazität"];  // ↳ Initialisiert RankNames mit ["","Sofort","Sehr hoch","Hoch","Normal"…
+    public static readonly string[] WorkAreas=["animals","harvest","water","care"];  // ↳ Initialisiert WorkAreas mit ["animals","harvest","water","care"]
+    public static string AreaOf(string tool)=>CoopJob(tool)?"animals":tool switch{"harvest" or "pick"=>"harvest","water" or "roots"=>"water",_=>"care"};  // ↳ AreaOf liefert je nach CoopJob(tool) entweder "animals" oder tool switch{"harv…
+    public static string AreaName(string area)=>area switch{"animals"=>"Tiere","harvest"=>"Ernte","water"=>"Gießen","care"=>"Jäten und Kompost",_=>area};  // ↳ AreaName liefert den passenden Fall für area
+    static string TaskKey(string tool,int site)=>tool+" "+site;  // ↳ TaskKey liefert tool+" "+site
+    static bool ValidTaskKey(string key)=>key.Split(' ') is [var tool,var id]&&StaffTools.Contains(tool)&&int.TryParse(id,out _);  // ↳ ValidTaskKey liefert key.Split(' ') is [var tool,var id…
+    public int AreaRank(string area)=>S.Staff?.Ranks is {} ranks&&ranks.TryGetValue(area,out int rank)?rank:NormalRank;  // ↳ AreaRank liefert je nach S.Staff?.Ranks is {}… entweder rank oder NormalRank
+    public int PinOf(string tool,int site)=>S.Staff?.Pins is {} pins&&pins.TryGetValue(TaskKey(tool,site),out int pin)?pin:0;  // ↳ PinOf liefert je nach S.Staff?.Pins is {}… entweder pin oder 0
     // A person's own level of an area, else the level of the farm.
-    public static int OwnRank(Worker w,string area)=>w.Ranks is {} own&&own.TryGetValue(area,out int rank)?rank:0;
-    public int AreaRank(Worker w,string area)=>OwnRank(w,area) is >0 and var own?own:AreaRank(area);
-    int Waited(string tool,int site)=>S.Staff?.Waits is {} waits&&waits.TryGetValue(TaskKey(tool,site),out int w)?w:0;
+    public static int OwnRank(Worker w,string area)=>w.Ranks is {} own&&own.TryGetValue(area,out int rank)?rank:0;  // ↳ OwnRank liefert je nach w.Ranks is {} own&&own… entweder rank oder 0
+    public int AreaRank(Worker w,string area)=>OwnRank(w,area) is >0 and var own?own:AreaRank(area);  // ↳ AreaRank liefert je nach OwnRank(w,area) is >0 and… entweder own oder AreaRank(area)
+    int Waited(string tool,int site)=>S.Staff?.Waits is {} waits&&waits.TryGetValue(TaskKey(tool,site),out int w)?w:0;  // ↳ Waited liefert je nach S.Staff?.Waits is {}… entweder w oder 0
     // Work below Normal rises one level for every three hours it waits while staff are on duty, never above Normal,
     // so that nothing is left lying for good.
-    static int Lifted(int rank,int waited)=>rank>NormalRank&&waited>=RankRise?Math.Max(NormalRank,rank-waited/RankRise):rank;
+    static int Lifted(int rank,int waited)=>rank>NormalRank&&waited>=RankRise?Math.Max(NormalRank,rank-waited/RankRise):rank;  // ↳ Lifted liefert je nach rank>NormalRank&&waited>… entweder Math.Max… oder rank
     // The level of a task now and why.
-    public (int Rank,string Why) TaskRank(string tool,int site){
-        if(PinOf(tool,site) is >0 and var pin)return (pin,"vorgezogen");
-        string area=AreaOf(tool);
-        int rank=AreaRank(area),waited=Waited(tool,site),lifted=Lifted(rank,waited);
-        if(lifted<rank)return (lifted,$"wartet seit {waited/60} h");
-        return (rank,rank==NormalRank?"":AreaName(area));
-    }
+    public (int Rank,string Why) TaskRank(string tool,int site){  // ↳ Definiert TaskRank mit Rückgabetyp (int Rank,string Why)
+        if(PinOf(tool,site) is >0 and var pin)return (pin,"vorgezogen");  // ↳ Liefert (pin,"vorgezogen"), falls PinOf(tool,site) is >0 and var pin
+        string area=AreaOf(tool);  // ↳ Initialisiert area mit AreaOf(tool)
+        int rank=AreaRank(area),waited=Waited(tool,site),lifted=Lifted(rank,waited);  // ↳ Legt rank, waited, lifted vom Typ int an
+        if(lifted<rank)return (lifted,$"wartet seit {waited/60} h");  // ↳ Liefert (lifted,$"wartet seit {waited/60} h"), falls lifted<rank
+        return (rank,rank==NormalRank?"":AreaName(area));  // ↳ Liefert (rank,rank==NormalRank?"":AreaName(area))
+    }  // ↳ Ende von TaskRank
     // The level of a task for one person: pinned work first for everyone, else the person's own level, lifted by waiting too.
-    public int RankFor(Worker w,StaffTask t)=>w.Ranks==null||t.Why=="vorgezogen"?t.Rank:Lifted(AreaRank(w,AreaOf(t.Tool)),Waited(t.Tool,t.Site));
+    public int RankFor(Worker w,StaffTask t)=>w.Ranks==null||t.Why=="vorgezogen"?t.Rank:Lifted(AreaRank(w,AreaOf(t.Tool)),Waited(t.Tool,t.Site));  // ↳ RankFor liefert je nach w.Ranks==null||t.Why=… entweder t.Rank oder Lifted(AreaRank(w…
     // Low work waits and rises when the farm or anyone of the staff keeps its area below Normal.
-    bool LowArea(string area)=>AreaRank(area)>NormalRank||Crew.Any(w=>OwnRank(w,area)>NormalRank);
-    public Result SetAreaRank(string area,int rank){
-        if(!WorkAreas.Contains(area)||rank is <1 or >6)return No("Bitte einen Arbeitsbereich und eine Stufe von 1 bis 6 wählen.");
-        if(AreaRank(area)==rank)return No($"{AreaName(area)} hat bereits die Stufe {RankNames[rank]}.");
-        var book=S.Staff??=new(){Rules=StaffRules};
-        var ranks=book.Ranks??=[];
-        if(rank==NormalRank)ranks.Remove(area);else ranks[area]=rank;
-        if(ranks.Count==0)book.Ranks=null;
-        Revision++;
-        return Yes($"{AreaName(area)}   ·   Stufe {RankNames[rank]}. Das Personal nimmt die Arbeit mit der höchsten Stufe zuerst, begonnene Arbeit läuft zu Ende.");
-    }
+    bool LowArea(string area)=>AreaRank(area)>NormalRank||Crew.Any(w=>OwnRank(w,area)>NormalRank);  // ↳ LowArea liefert AreaRank(area)>NormalRank||Crew.Any(w…
+    public Result SetAreaRank(string area,int rank){  // ↳ Definiert SetAreaRank mit Rückgabetyp Result
+        if(!WorkAreas.Contains(area)||rank is <1 or >6)return No("Bitte einen Arbeitsbereich und eine Stufe von 1 bis 6 wählen.");  // ↳ Ruft No auf, falls !WorkAreas.Contains(area)||rank is <1 or…
+        if(AreaRank(area)==rank)return No($"{AreaName(area)} hat bereits die Stufe {RankNames[rank]}.");  // ↳ Ruft No auf, falls AreaRank(area)==rank
+        var book=S.Staff??=new(){Rules=StaffRules};  // ↳ Initialisiert book mit S.Staff??=new(){Rules=StaffRules}
+        var ranks=book.Ranks??=[];  // ↳ Initialisiert ranks mit book.Ranks??=[]
+        if(rank==NormalRank)ranks.Remove(area);else ranks[area]=rank;  // ↳ Entfernt area aus ranks, falls rank==NormalRank
+        if(ranks.Count==0)book.Ranks=null;  // ↳ Setzt book.Ranks auf null, falls ranks.Count==0
+        Revision++;  // ↳ Erhöht Revision um eins
+        return Yes($"{AreaName(area)}   ·   Stufe {RankNames[rank]}. Das Personal nimmt die Arbeit mit der höchsten Stufe zuerst, begonnene Arbeit läuft zu Ende.");  // ↳ Ruft Yes auf
+    }  // ↳ Ende von SetAreaRank
     // A person's own level of an area. Level 0 follows the farm again.
-    public Result SetPersonRank(string key,string area,int rank){
-        if(Employee(key) is not {} w)return No("Diese Person arbeitet nicht auf dem Hof.");
-        if(!WorkAreas.Contains(area)||rank is <0 or >6)return No("Bitte einen Arbeitsbereich und eine Stufe von 1 bis 6 wählen.");
-        if(OwnRank(w,area)==rank)return No(rank==0?$"{w.Name} folgt im Bereich {AreaName(area)} bereits dem Hof.":$"{w.Name} hat im Bereich {AreaName(area)} bereits die Stufe {RankNames[rank]}.");
-        if(rank==0){
-            w.Ranks!.Remove(area);
-            if(w.Ranks.Count==0)w.Ranks=null;
-        }else (w.Ranks??=[])[area]=rank;
-        Revision++;
-        return Yes(rank==0?$"{w.Name}   ·   {AreaName(area)} wieder wie der Hof, Stufe {RankNames[AreaRank(area)]}.":
-            $"{w.Name}   ·   {AreaName(area)} auf Stufe {RankNames[rank]}. Für alle anderen gilt weiter die Stufe des Hofs.");
-    }
+    public Result SetPersonRank(string key,string area,int rank){  // ↳ Definiert SetPersonRank mit Rückgabetyp Result
+        if(Employee(key) is not {} w)return No("Diese Person arbeitet nicht auf dem Hof.");  // ↳ Meldet die Ablehnung „Diese Person arbeitet nicht auf dem Hof.“, falls Employee(key) is not {} w
+        if(!WorkAreas.Contains(area)||rank is <0 or >6)return No("Bitte einen Arbeitsbereich und eine Stufe von 1 bis 6 wählen.");  // ↳ Ruft No auf, falls !WorkAreas.Contains(area)||rank is <0 or…
+        if(OwnRank(w,area)==rank)return No(rank==0?$"{w.Name} folgt im Bereich {AreaName(area)} bereits dem Hof.":$"{w.Name} hat im Bereich {AreaName(area)} bereits die Stufe {RankNames[rank]}.");  // ↳ Ruft No auf, falls OwnRank(w,area)==rank
+        if(rank==0){  // ↳ Führt den Zweig aus, wenn rank==0
+            w.Ranks!.Remove(area);  // ↳ Entfernt area aus w.Ranks!
+            if(w.Ranks.Count==0)w.Ranks=null;  // ↳ Setzt w.Ranks auf null, falls w.Ranks.Count==0
+        }else (w.Ranks??=[])[area]=rank;  // ↳ Ende von Bedingung rank==0
+        Revision++;  // ↳ Erhöht Revision um eins
+        return Yes(rank==0?$"{w.Name}   ·   {AreaName(area)} wieder wie der Hof, Stufe {RankNames[AreaRank(area)]}.":  // ↳ Ruft Yes auf
+            $"{w.Name}   ·   {AreaName(area)} auf Stufe {RankNames[rank]}. Für alle anderen gilt weiter die Stufe des Hofs.");  // ↳ Ergänzt die Argumente von Yes
+    }  // ↳ Ende von SetPersonRank
     // One open task taken first, or back to the level of its area.
-    public Result PinTask(string tool,int site,bool on){
-        var task=OpenStaffTasks().FirstOrDefault(t=>t.Tool==tool&&t.Site==site);
-        if(task==null||tool=="sow")return No("Diese Aufgabe ist erledigt oder nicht mehr offen.");
-        var book=S.Staff;
-        if(on){
-            if(book==null||!Crew.Any())return No("Ohne Personal gibt es nichts vorzuziehen.");
-            if(PinOf(tool,site)==1)return No("Diese Aufgabe ist bereits vorgezogen.");
-            if(task.Holder!="")return No(task.Holder=="Du"?"Diese Aufgabe hast du selbst eingeplant.":$"{task.Holder} hat diese Aufgabe bereits übernommen.");
-            if(!task.Wanted)return No($"{task.Kept}. Teile die Aufgabe direkt zu, wenn sie trotzdem erledigt werden soll.");
-            if((book.Pins?.Count??0)>=PinLimit)return No($"Höchstens {PinLimit} Aufgaben lassen sich vorziehen.");
-            (book.Pins??=[])[TaskKey(tool,site)]=1;
-        }else{
-            if(book?.Pins is not {} pins||!pins.Remove(TaskKey(tool,site)))return No("Diese Aufgabe ist nicht vorgezogen.");
-            if(pins.Count==0)book.Pins=null;
-        }
-        Revision++;
-        return Yes(on?$"{task.Title}   ·   Sofort. Wer im Dienst ist und die Arbeit kann, nimmt sie als Nächstes.":
-            $"{task.Title}   ·   wieder Stufe {RankNames[AreaRank(AreaOf(tool))]} wie ihr Bereich.");
-    }
+    public Result PinTask(string tool,int site,bool on){  // ↳ Definiert PinTask mit Rückgabetyp Result
+        var task=OpenStaffTasks().FirstOrDefault(t=>t.Tool==tool&&t.Site==site);  // ↳ Initialisiert task mit den ersten Treffer oder den Standardwert aus OpenStaffTasks()
+        if(task==null||tool=="sow")return No("Diese Aufgabe ist erledigt oder nicht mehr offen.");  // ↳ Meldet die Ablehnung „Diese Aufgabe ist erledigt oder nicht mehr offen.“, falls task==null||tool=="sow"
+        var book=S.Staff;  // ↳ Initialisiert book mit S.Staff
+        if(on){  // ↳ Führt den Zweig aus, wenn on
+            if(book==null||!Crew.Any())return No("Ohne Personal gibt es nichts vorzuziehen.");  // ↳ Meldet die Ablehnung „Ohne Personal gibt es nichts vorzuziehen.“, falls book==null||!Crew.Any()
+            if(PinOf(tool,site)==1)return No("Diese Aufgabe ist bereits vorgezogen.");  // ↳ Meldet die Ablehnung „Diese Aufgabe ist bereits vorgezogen.“, falls PinOf(tool,site)==1
+            if(task.Holder!="")return No(task.Holder=="Du"?"Diese Aufgabe hast du selbst eingeplant.":$"{task.Holder} hat diese Aufgabe bereits übernommen.");  // ↳ Ruft No auf, falls task.Holder!=""
+            if(!task.Wanted)return No($"{task.Kept}. Teile die Aufgabe direkt zu, wenn sie trotzdem erledigt werden soll.");  // ↳ Ruft No auf, falls !task.Wanted
+            if((book.Pins?.Count??0)>=PinLimit)return No($"Höchstens {PinLimit} Aufgaben lassen sich vorziehen.");  // ↳ Ruft No auf, falls (book.Pins?.Count??0)>=PinLimit
+            (book.Pins??=[])[TaskKey(tool,site)]=1;  // ↳ Setzt (book.Pins??=[])[TaskKey(tool… auf 1
+        }else{  // ↳ Ende von Bedingung on
+            if(book?.Pins is not {} pins||!pins.Remove(TaskKey(tool,site)))return No("Diese Aufgabe ist nicht vorgezogen.");  // ↳ Meldet die Ablehnung „Diese Aufgabe ist nicht vorgezogen.“, falls book?.Pins is not {} pins||!pins.Remove…
+            if(pins.Count==0)book.Pins=null;  // ↳ Setzt book.Pins auf null, falls pins.Count==0
+        }  // ↳ Ende von Alternativzweig
+        Revision++;  // ↳ Erhöht Revision um eins
+        return Yes(on?$"{task.Title}   ·   Sofort. Wer im Dienst ist und die Arbeit kann, nimmt sie als Nächstes.":  // ↳ Ruft Yes auf
+            $"{task.Title}   ·   wieder Stufe {RankNames[AreaRank(AreaOf(tool))]} wie ihr Bereich.");  // ↳ Ergänzt die Argumente von Yes
+    }  // ↳ Ende von PinTask
     // Every five minutes: waiting work below Normal ages while staff are on duty. A pin ends when its task is no longer open.
-    void AgeTasks(){
-        if(S.Staff is not {} book||book.Ranks==null&&book.Pins==null&&book.Waits==null&&!book.Crew.Any(w=>w.Ranks!=null))return;
-        bool duty=Crew.Any(w=>w.OnDuty&&F.Minutes<w.Until);
-        var open=OpenStaffTasks();
-        if(book.Pins is {} pins){
-            foreach(var key in pins.Keys.Where(k=>!open.Any(t=>TaskKey(t.Tool,t.Site)==k)).ToList())pins.Remove(key);
-            if(pins.Count==0)book.Pins=null;
-        }
-        Dictionary<string,int> waits=[];
-        foreach(var t in open){
-            if(t.Holder!=""||!t.Wanted||t.Tool=="sow"||PinOf(t.Tool,t.Site)>0||!LowArea(AreaOf(t.Tool)))continue;
-            string key=TaskKey(t.Tool,t.Site);
-            int value=(book.Waits is {} old&&old.TryGetValue(key,out int w)?w:0)+(duty?5:0);
-            if(value>0)waits[key]=value;
-        }
-        book.Waits=waits.Count>0?waits:null;
-    }
-    TaskOrder StaffJob(string tool,Site site)=>new(tool,site.Door,site.Id){
-        DoseLitres=tool=="water"&&MorningSettings.Water!=CareWater.Auffüllen?0:null};
-    bool StaffJobOpen(TaskOrder j)=>j.Tool=="sow"?SowOpen(j):By(j.Id) is {} site&&site.Door==j.Goal&&TaskOpen(j.Tool,site);
-    Worker? AssignedWorker(int site)=>S.Staff?.Crew.Find(w=>w.Body.Jobs.Any(j=>j.Id==site&&StaffTools.Contains(j.Tool)));
+    void AgeTasks(){  // ↳ Definiert die Aktion AgeTasks
+        if(S.Staff is not {} book||book.Ranks==null&&book.Pins==null&&book.Waits==null&&!book.Crew.Any(w=>w.Ranks!=null))return;  // ↳ Beendet den Aufruf, falls S.Staff is not {} book||book.Ranks=…
+        bool duty=Crew.Any(w=>w.OnDuty&&F.Minutes<w.Until);  // ↳ Initialisiert duty mit ob es einen Treffer in Crew gibt
+        var open=OpenStaffTasks();  // ↳ Initialisiert open mit OpenStaffTasks()
+        if(book.Pins is {} pins){  // ↳ Führt den Zweig aus, wenn book.Pins is {} pins
+            foreach(var key in pins.Keys.Where(k=>!open.Any(t=>TaskKey(t.Tool,t.Site)==k)).ToList())pins.Remove(key);  // ↳ Verarbeitet jedes key aus pins.Keys.Where(k=>!open.Any(t=>TaskKey(t…
+            if(pins.Count==0)book.Pins=null;  // ↳ Setzt book.Pins auf null, falls pins.Count==0
+        }  // ↳ Ende von Bedingung book.Pins is {} pins
+        Dictionary<string,int> waits=[];  // ↳ Initialisiert waits mit []
+        foreach(var t in open){  // ↳ Verarbeitet jedes t aus open
+            if(t.Holder!=""||!t.Wanted||t.Tool=="sow"||PinOf(t.Tool,t.Site)>0||!LowArea(AreaOf(t.Tool)))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls t.Holder!=""||!t.Wanted||t.Tool=…
+            string key=TaskKey(t.Tool,t.Site);  // ↳ Initialisiert key mit TaskKey(t.Tool,t.Site)
+            int value=(book.Waits is {} old&&old.TryGetValue(key,out int w)?w:0)+(duty?5:0);  // ↳ Initialisiert value mit (book.Waits is {} old&&old.TryGetValue(key…
+            if(value>0)waits[key]=value;  // ↳ Setzt waits[key] auf value, falls value>0
+        }  // ↳ Ende von Schleife über open
+        book.Waits=waits.Count>0?waits:null;  // ↳ Setzt book.Waits auf je nach waits.Count>0 entweder waits oder null
+    }  // ↳ Ende von AgeTasks
+    TaskOrder StaffJob(string tool,Site site)=>new(tool,site.Door,site.Id){  // ↳ StaffJob liefert eine neue Instanz mit (tool,site.Door,site.Id)
+        DoseLitres=tool=="water"&&MorningSettings.Water!=CareWater.Auffüllen?0:null};  // ↳ Setzt DoseLitres auf je nach tool=="water"&&MorningSet… entweder 0 oder null
+    bool StaffJobOpen(TaskOrder j)=>j.Tool=="sow"?SowOpen(j):By(j.Id) is {} site&&site.Door==j.Goal&&TaskOpen(j.Tool,site);  // ↳ StaffJobOpen liefert je nach j.Tool=="sow" entweder SowOpen(j) oder By(j.Id) is {}…
+    Worker? AssignedWorker(int site)=>S.Staff?.Crew.Find(w=>w.Body.Jobs.Any(j=>j.Id==site&&StaffTools.Contains(j.Tool)));  // ↳ AssignedWorker liefert S.Staff?.Crew.Find(w=>w.Body.Jobs.Any(j=>j…
     // The same piece of work: any job at a bed or tree, the same task at a stable.
-    static bool SameWork(TaskOrder j,string tool,int site)=>j.Id==site&&(CoopJob(tool)||CoopJob(j.Tool)?j.Tool==tool:j.Tool!="walk");
-    string Claimant(string tool,int site){
-        if(Player.Jobs.Any(j=>SameWork(j,tool,site)))return "Du";
-        return StaffHolder(tool,site)?.Name??"";
-    }
-    public IReadOnlyList<StaffTask> OpenStaffTasks(){
-        List<StaffTask> list=[];
-        foreach(string tool in StaffOrder)
-            foreach(var site in S.Sites.Where(s=>s.Owner==0&&(s.Grows||s.Kind is "apple" or "coop")).OrderBy(s=>s.Id)){
-                if(!TaskOpen(tool,site))continue;
-                var job=StaffJob(tool,site);
-                int units=tool=="hen_collect"?StaffEggs(Coop(site.Id)!):CropJob(tool)?ReadyLoad(job).units:0;
-                var (rank,why)=TaskRank(tool,site.Id);
-                list.Add(new(tool,site.Id,StaffJobTitle(job),units,Claimant(tool,site.Id)){Kept=Kept(tool,site),Rank=rank,Why=why});
-            }
+    static bool SameWork(TaskOrder j,string tool,int site)=>j.Id==site&&(CoopJob(tool)||CoopJob(j.Tool)?j.Tool==tool:j.Tool!="walk");  // ↳ SameWork liefert j.Id==site&&(CoopJob(tool)||CoopJob(j.Tool…
+    string Claimant(string tool,int site){  // ↳ Definiert Claimant mit Rückgabetyp string
+        if(Player.Jobs.Any(j=>SameWork(j,tool,site)))return "Du";  // ↳ Liefert "Du", falls Player.Jobs.Any(j=>SameWork(j,tool,site)…
+        return StaffHolder(tool,site)?.Name??"";  // ↳ Liefert StaffHolder(tool… oder ersatzweise ""
+    }  // ↳ Ende von Claimant
+    public IReadOnlyList<StaffTask> OpenStaffTasks(){  // ↳ Definiert OpenStaffTasks mit Rückgabetyp IReadOnlyList<StaffTask>
+        List<StaffTask> list=[];  // ↳ Initialisiert list mit []
+        foreach(string tool in StaffOrder)  // ↳ Verarbeitet jedes tool aus StaffOrder
+            foreach(var site in S.Sites.Where(s=>s.Owner==0&&(s.Grows||s.Kind is "apple" or "coop")).OrderBy(s=>s.Id)){  // ↳ Verarbeitet jedes site aus S.Sites.Where(s=>s.Owner==0&&(s.Grows||s…
+                if(!TaskOpen(tool,site))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !TaskOpen(tool,site)
+                var job=StaffJob(tool,site);  // ↳ Initialisiert job mit StaffJob(tool,site)
+                int units=tool=="hen_collect"?StaffEggs(Coop(site.Id)!):CropJob(tool)?ReadyLoad(job).units:0;  // ↳ Initialisiert units mit je nach tool=="hen_collect" entweder StaffEggs(Coop… oder CropJob(tool…
+                var (rank,why)=TaskRank(tool,site.Id);  // ↳ Setzt var (rank,why) auf TaskRank(tool,site.Id)
+                list.Add(new(tool,site.Id,StaffJobTitle(job),units,Claimant(tool,site.Id)){Kept=Kept(tool,site),Rank=rank,Why=why});  // ↳ Ergänzt new(tool,site.Id,StaffJobTitle… in list
+            }  // ↳ Ende von Schleife über S.Sites.Where(s=>s.Owner=…
         // Planned sowings, the owner's own and those already handed over. Only the owner places them.
-        foreach(var j in Player.Jobs.Concat(StaffSowing).Where(j=>j.Tool=="sow"&&By(j.Id) is {Owner:0}).OrderBy(j=>j.Id))
-            list.Add(new("sow",j.Id,StaffJobTitle(j),0,Claimant("sow",j.Id)));
+        foreach(var j in Player.Jobs.Concat(StaffSowing).Where(j=>j.Tool=="sow"&&By(j.Id) is {Owner:0}).OrderBy(j=>j.Id))  // ↳ Verarbeitet jedes j aus Player.Jobs.Concat(StaffSowing).Where(j=>j…
+            list.Add(new("sow",j.Id,StaffJobTitle(j),0,Claimant("sow",j.Id)));  // ↳ Ergänzt new("sow",j.Id,StaffJobTitle(j)… in list
         // The most urgent first. The sort is stable, so the order of before holds within a level.
-        return S.Staff is null or {Ranks:null,Pins:null,Waits:null}?list:list.OrderBy(t=>t.Rank).ToList();
-    }
+        return S.Staff is null or {Ranks:null,Pins:null,Waits:null}?list:list.OrderBy(t=>t.Rank).ToList();  // ↳ Liefert je nach S.Staff is null or… entweder list oder list.OrderBy(t=>t…
+    }  // ↳ Ende von OpenStaffTasks
 
     // Why the owner cannot take this work at this place right now because of the staff. Null while nothing stands in the way.
-    public string? StaffBlock(string tool,int site)=>StaffClaim(tool,By(site),Player.Jobs);
+    public string? StaffBlock(string tool,int site)=>StaffClaim(tool,By(site),Player.Jobs);  // ↳ StaffBlock liefert StaffClaim(tool,By(site),Player.Jobs)
     // Who of the staff holds this piece of work.
-    public Worker? StaffHolder(string tool,int site)=>
-        S.Staff?.Crew.Find(w=>w.Body.Jobs.Any(j=>StaffTools.Contains(j.Tool)&&SameWork(j,tool,site)));
+    public Worker? StaffHolder(string tool,int site)=>  // ↳ StaffHolder liefert S.Staff?.Crew.Find(w=>w.Body.Jobs.Any(j…
+        S.Staff?.Crew.Find(w=>w.Body.Jobs.Any(j=>StaffTools.Contains(j.Tool)&&SameWork(j,tool,site)));  // ↳ Ergänzt die Deklaration von StaffHolder
     // One actor per bed or tree, one user of the watering can, and no bag of compost promised twice.
-    string? StaffClaim(string tool,Site? obj,List<TaskOrder> jobs){
-        if(S.Staff is not {} book||tool=="walk")return null;
-        foreach(var w in book.Crew){
-            var list=w.Body.Jobs;
-            if(list.Count==0)continue;
-            if(obj!=null&&list.Find(j=>StaffTools.Contains(j.Tool)&&SameWork(j,tool,obj.Id)) is {} claim)
-                return CoopJob(tool)?$"{w.Name} ist für diese Stallarbeit bereits eingeteilt ({Label(claim.Tool)}). Stoppe den Auftrag im Fenster Personal, wenn du sie selbst erledigen willst.":
-                    $"{w.Name} ist hier bereits eingeteilt ({Label(claim.Tool)}). Stoppe den Auftrag im Fenster Personal oder wähle ein anderes Ziel.";
-            if(tool is "water" or "roots" or "fill" or "store" or "hen_water"&&list.Find(j=>CanJob(j.Tool)) is {} watering)
-                return $"Die Gießkanne ist für {w.Name} reserviert ({StaffJobTitle(watering)}). Stoppe den Auftrag im Fenster Personal oder warte, bis er erledigt ist.";
-        }
-        if(tool=="feed"){
-            int held=book.Crew.Sum(w=>w.Body.Jobs.Count(j=>j.Tool=="feed")),mine=jobs.Count(j=>j.Tool=="feed");
-            if(held>0&&F.Items["compost"]>mine&&F.Items["compost"]-held<=mine)
-                return "Der letzte Kompost ist für das Personal vorgemerkt. Kaufe nach oder stoppe den Auftrag im Fenster Personal.";
-        }
-        if(tool=="hen_feed"&&obj!=null&&Coop(obj.Id) is {} flock){
-            int held=book.Crew.SelectMany(w=>w.Body.Jobs).Where(j=>j.Tool=="hen_feed"&&j.Id!=obj.Id)
-                .Sum(j=>Coop(j.Id) is {} f?Math.Max(0,f.Need-f.Feed):0),need=flock.Need-flock.Feed;
-            if(held>0&&F.Items["wheat"]>=need&&F.Items["wheat"]-held<need)
-                return "Das letzte Hühnerfutter ist für das Personal vorgemerkt. Kaufe nach oder stoppe den Auftrag im Fenster Personal.";
-        }
-        return null;
-    }
+    string? StaffClaim(string tool,Site? obj,List<TaskOrder> jobs){  // ↳ Definiert StaffClaim mit Rückgabetyp string?
+        if(S.Staff is not {} book||tool=="walk")return null;  // ↳ Liefert null, falls S.Staff is not {} book||tool=="walk"
+        foreach(var w in book.Crew){  // ↳ Verarbeitet jedes w aus book.Crew
+            var list=w.Body.Jobs;  // ↳ Initialisiert list mit w.Body.Jobs
+            if(list.Count==0)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls list.Count==0
+            if(obj!=null&&list.Find(j=>StaffTools.Contains(j.Tool)&&SameWork(j,tool,obj.Id)) is {} claim)  // ↳ Liefert je nach CoopJob(tool) entweder $"{w.Name} ist… oder $"{w.Name} ist…, falls obj!=null&&list.Find(j=>StaffTools…
+                return CoopJob(tool)?$"{w.Name} ist für diese Stallarbeit bereits eingeteilt ({Label(claim.Tool)}). Stoppe den Auftrag im Fenster Personal, wenn du sie selbst erledigen willst.":  // ↳ Liefert je nach CoopJob(tool) entweder $"{w.Name} ist… oder $"{w.Name} ist…
+                    $"{w.Name} ist hier bereits eingeteilt ({Label(claim.Tool)}). Stoppe den Auftrag im Fenster Personal oder wähle ein anderes Ziel.";  // ↳ Vervollständigt den Rückgabewert von StaffClaim
+            if(tool is "water" or "roots" or "fill" or "store" or "hen_water"&&list.Find(j=>CanJob(j.Tool)) is {} watering)  // ↳ Liefert $"Die Gießkanne ist für {w.Name}…, falls tool is "water" or "roots" or "fill" or…
+                return $"Die Gießkanne ist für {w.Name} reserviert ({StaffJobTitle(watering)}). Stoppe den Auftrag im Fenster Personal oder warte, bis er erledigt ist.";  // ↳ Liefert $"Die Gießkanne ist für {w.Name}…
+        }  // ↳ Ende von Schleife über book.Crew
+        if(tool=="feed"){  // ↳ Führt den Zweig aus, wenn tool=="feed"
+            int held=book.Crew.Sum(w=>w.Body.Jobs.Count(j=>j.Tool=="feed")),mine=jobs.Count(j=>j.Tool=="feed");  // ↳ Legt held, mine vom Typ int an
+            if(held>0&&F.Items["compost"]>mine&&F.Items["compost"]-held<=mine)  // ↳ Liefert "Der letzte Kompost ist für das Personal…, falls held>0&&F.Items["compost"]>mine&&F.Items…
+                return "Der letzte Kompost ist für das Personal vorgemerkt. Kaufe nach oder stoppe den Auftrag im Fenster Personal.";  // ↳ Liefert "Der letzte Kompost ist für das Personal…
+        }  // ↳ Ende von Bedingung tool=="feed"
+        if(tool=="hen_feed"&&obj!=null&&Coop(obj.Id) is {} flock){  // ↳ Führt den Zweig aus, wenn tool=="hen_feed"&&obj!=null&&Coop(obj.Id…
+            int held=book.Crew.SelectMany(w=>w.Body.Jobs).Where(j=>j.Tool=="hen_feed"&&j.Id!=obj.Id)  // ↳ Legt held, need vom Typ int an
+                .Sum(j=>Coop(j.Id) is {} f?Math.Max(0,f.Need-f.Feed):0),need=flock.Need-flock.Feed;  // ↳ Ergänzt die Argumente von book.Crew.SelectMany(w=>w…
+            if(held>0&&F.Items["wheat"]>=need&&F.Items["wheat"]-held<need)  // ↳ Liefert "Das letzte Hühnerfutter ist für das…, falls held>0&&F.Items["wheat"]>=need&&F.Items…
+                return "Das letzte Hühnerfutter ist für das Personal vorgemerkt. Kaufe nach oder stoppe den Auftrag im Fenster Personal.";  // ↳ Liefert "Das letzte Hühnerfutter ist für das…
+        }  // ↳ Ende von Bedingung tool=="hen_feed"&&obj!…
+        return null;  // ↳ Liefert null
+    }  // ↳ Ende von StaffClaim
 
-    double StoreSeconds(Worker w)=>Duration("deliver")/StaffRate(w,HomeRun());
-    double PathSeconds(Cell from,List<Cell> path){
-        double t=0;
-        foreach(var p in path){t+=Map.Cost(from,p);from=p;}
-        return t;
-    }
+    double StoreSeconds(Worker w)=>Duration("deliver")/StaffRate(w,HomeRun());  // ↳ StoreSeconds liefert Duration("deliver")/StaffRate(w,HomeRun())
+    double PathSeconds(Cell from,List<Cell> path){  // ↳ Definiert PathSeconds mit Rückgabetyp double
+        double t=0;  // ↳ Initialisiert t mit 0
+        foreach(var p in path){t+=Map.Cost(from,p);from=p;}  // ↳ Verarbeitet jedes p aus path
+        return t;  // ↳ Liefert t
+    }  // ↳ Ende von PathSeconds
     // Where and when the present list of jobs ends. Goods always go home before other work.
-    (Cell At,double Minute,int Carried) Projection(Worker w){
-        var a=w.Body;var at=a.Next??a.At;
-        double t=F.Minutes+(a.Next is Cell step?(1-a.Alpha)*Map.Cost(a.At,step)*ClockRate:0);
-        int carried=LoadUnits(w),limit=StaffLimit(w);
-        void Walk(Cell goal){
-            if(Map.Find(at,goal) is {} path){t+=PathSeconds(at,path)*ClockRate;at=goal;}
-        }
-        for(int i=0;i<a.Jobs.Count;i++){
-            var j=a.Jobs[i];
-            if(carried>0&&!LoadJob(j.Tool)&&j.Tool!="deliver"){Walk(Home.Door);t+=StoreSeconds(w)*ClockRate;carried=0;}
-            Walk(j.Goal);
-            t+=Math.Max(0,Length(j)-(i==0?a.Work:0))/StaffRate(w,j)*ClockRate;
-            if(LoadJob(j.Tool))carried+=StaffLoad(j,carried,limit);
-            if(j.Tool=="deliver")carried=0;
-        }
-        return (at,t,carried);
-    }
+    (Cell At,double Minute,int Carried) Projection(Worker w){  // ↳ Definiert Projection mit Rückgabetyp (Cell At,double Minute,int Carried)
+        var a=w.Body;var at=a.Next??a.At;  // ↳ Initialisiert a mit w.Body
+        double t=F.Minutes+(a.Next is Cell step?(1-a.Alpha)*Map.Cost(a.At,step)*ClockRate:0);  // ↳ Initialisiert t mit F.Minutes+(a.Next is Cell step?(1-a.Alpha…
+        int carried=LoadUnits(w),limit=StaffLimit(w);  // ↳ Legt carried, limit vom Typ int an
+        void Walk(Cell goal){  // ↳ Definiert die lokale Funktion Walk
+            if(Map.Find(at,goal) is {} path){t+=PathSeconds(at,path)*ClockRate;at=goal;}  // ↳ Führt den Zweig aus, wenn Map.Find(at,goal) is {} path
+        }  // ↳ Ende von Walk
+        for(int i=0;i<a.Jobs.Count;i++){  // ↳ Wiederholt den Schritt, solange i<a.Jobs.Count
+            var j=a.Jobs[i];  // ↳ Initialisiert j mit a.Jobs[i]
+            if(carried>0&&!LoadJob(j.Tool)&&j.Tool!="deliver"){Walk(Home.Door);t+=StoreSeconds(w)*ClockRate;carried=0;}  // ↳ Führt den Zweig aus, wenn carried>0&&!LoadJob(j.Tool)&&j.Tool!…
+            Walk(j.Goal);  // ↳ Ruft Walk mit j.Goal auf
+            t+=Math.Max(0,Length(j)-(i==0?a.Work:0))/StaffRate(w,j)*ClockRate;  // ↳ Ergänzt t um Math.Max(0,Length(j)-(i==0?a…
+            if(LoadJob(j.Tool))carried+=StaffLoad(j,carried,limit);  // ↳ Ergänzt carried um StaffLoad(j,carried,limit), falls LoadJob(j.Tool)
+            if(j.Tool=="deliver")carried=0;  // ↳ Setzt carried auf 0, falls j.Tool=="deliver"
+        }  // ↳ Ende von Zählschleife
+        return (at,t,carried);  // ↳ Liefert (at,t,carried)
+    }  // ↳ Ende von Projection
 
     // Qualification, availability, double assignment, equipment, vehicle, path and time, in this order.
-    public StaffQuote QuoteStaff(string key,string tool,int siteId)=>Employee(key) is not {} w?
-        new("",false,"Diese Person arbeitet nicht auf deinem Hof.",0,0,0,""){Code="duty"}:
-        !StaffTools.Contains(tool)||By(siteId) is not {} site||(tool=="sow"?PlannedSowing(siteId):StaffJob(tool,site)) is not {} job?
-            new(w.Name,false,"Diese Aufgabe ist erledigt oder nicht mehr offen.",0,0,0,""){Code="task"}:
-        QuoteStaff(w,job);
-    StaffQuote QuoteStaff(Worker w,TaskOrder job){
-        string first=w.Name.Split(' ')[0],tool=job.Tool;
-        int siteId=job.Id;
-        StaffQuote Refuse(string why,string code)=>new(w.Name,false,why,0,0,0,""){Code=code};
-        if(!StaffJobOpen(job))return Refuse("Diese Aufgabe ist erledigt oder nicht mehr offen.","task");
-        var need=Demand(tool);
-        int level=Level(w,need.Field);
-        if(level<need.Level)
-            return Refuse($"{Label(tool)} verlangt {FieldName(need.Field)} Stufe {need.Level} ({LevelNames[need.Level]}). {first} hat Stufe {level} ({LevelNames[level]}). Eine Fortbildung hilft.","skill");
-        if(!w.OnDuty)return Refuse($"{first} ist nicht im Dienst · {StaffStatus(w)}.","duty");
-        if(F.Minutes>=w.Until)return Refuse($"Die Schicht von {first} endet gerade.","time");
+    public StaffQuote QuoteStaff(string key,string tool,int siteId)=>Employee(key) is not {} w?  // ↳ QuoteStaff liefert je nach Employee(key) is not {} w entweder new("",false… oder !StaffTools…
+        new("",false,"Diese Person arbeitet nicht auf deinem Hof.",0,0,0,""){Code="duty"}:  // ↳ Ergänzt die Deklaration von QuoteStaff
+        !StaffTools.Contains(tool)||By(siteId) is not {} site||(tool=="sow"?PlannedSowing(siteId):StaffJob(tool,site)) is not {} job?  // ↳ Verknüpft die Teilausdrücke mit ||
+            new(w.Name,false,"Diese Aufgabe ist erledigt oder nicht mehr offen.",0,0,0,""){Code="task"}:  // ↳ Ergänzt die Deklaration von QuoteStaff
+        QuoteStaff(w,job);  // ↳ Ruft QuoteStaff auf
+    StaffQuote QuoteStaff(Worker w,TaskOrder job){  // ↳ Definiert QuoteStaff mit Rückgabetyp StaffQuote
+        string first=w.Name.Split(' ')[0],tool=job.Tool;  // ↳ Legt first, tool vom Typ string an
+        int siteId=job.Id;  // ↳ Initialisiert siteId mit job.Id
+        StaffQuote Refuse(string why,string code)=>new(w.Name,false,why,0,0,0,""){Code=code};  // ↳ Definiert die lokale Funktion Refuse
+        if(!StaffJobOpen(job))return Refuse("Diese Aufgabe ist erledigt oder nicht mehr offen.","task");  // ↳ Liefert Refuse("Diese Aufgabe ist erledigt oder…, falls !StaffJobOpen(job)
+        var need=Demand(tool);  // ↳ Initialisiert need mit Demand(tool)
+        int level=Level(w,need.Field);  // ↳ Initialisiert level mit Level(w,need.Field)
+        if(level<need.Level)  // ↳ Liefert Refuse($"{Label(tool)} verlangt {FieldName…, falls level<need.Level
+            return Refuse($"{Label(tool)} verlangt {FieldName(need.Field)} Stufe {need.Level} ({LevelNames[need.Level]}). {first} hat Stufe {level} ({LevelNames[level]}). Eine Fortbildung hilft.","skill");  // ↳ Liefert Refuse($"{Label(tool)} verlangt {FieldName…
+        if(!w.OnDuty)return Refuse($"{first} ist nicht im Dienst · {StaffStatus(w)}.","duty");  // ↳ Liefert Refuse($"{first} ist nicht im Dienst ·…, falls !w.OnDuty
+        if(F.Minutes>=w.Until)return Refuse($"Die Schicht von {first} endet gerade.","time");  // ↳ Liefert Refuse($"Die Schicht von {first} endet…, falls F.Minutes>=w.Until
         // A planned sowing changes hands exactly as it was placed, as long as the owner has not begun it.
-        if(tool=="sow"&&Player.Jobs.Contains(job)){
-            if(Player.Jobs[0]==job&&Player.Work>0)return Refuse("Mit dieser Aussaat hast du schon begonnen.","taken");
-            if(Player.Jobs.Count(j=>SameWork(j,tool,siteId))>1)return Refuse("An diesem Beet stehen weitere Aufträge von dir. Ein Beet bleibt in einer Hand.","taken");
-        }else if(Player.Jobs.Any(j=>SameWork(j,tool,siteId)))return Refuse(CoopJob(tool)?"Diese Stallarbeit hast du selbst eingeplant.":"Dieses Ziel hast du selbst eingeplant.","taken");
-        foreach(var other in Crew)
-            if(other.Body.Jobs.Any(j=>StaffTools.Contains(j.Tool)&&SameWork(j,tool,siteId)))
-                return Refuse(other==w?"Bereits vorgemerkt.":$"{other.Name} ist hier bereits eingeteilt.","taken");
-        var (at,start,carried)=Projection(w);
-        string kit="von Hand";
-        if(CanJob(tool)){
-            if(PlayerUsesCan)return Refuse("Die Gießkanne ist bei dir im Einsatz. Schließe deine Wasseraufträge ab oder brich sie ab.","can");
-            if(CanHolder is {} holder&&holder!=w)
-                return Refuse($"Die Gießkanne ist für {holder.Name} reserviert, voraussichtlich bis {Clock((int)Math.Ceiling(Projection(holder).Minute))} Uhr.","can");
-            kit="Gießkanne";
-        }
-        if(tool=="feed"){
-            int free=F.Items["compost"]-Player.Jobs.Count(j=>j.Tool=="feed")-Crew.Sum(c=>c.Body.Jobs.Count(j=>j.Tool=="feed"));
-            if(free<1)return Refuse("Kein freier Kompost. Deine eigenen Aufträge haben Vorrang.","compost");
-            kit="Kompost";
-        }
-        if(tool=="hen_feed"){
-            var trough=Coop(siteId)!;
-            if(F.Items["wheat"]-FodderPromised(siteId)<trough.Need-trough.Feed)
-                return Refuse("Das Hühnerfutter ist schon für einen anderen Stall vorgemerkt. Deine eigenen Aufträge haben Vorrang.","fodder");
-            kit="Hühnerfutter";
-        }
-        if(tool=="sow")kit=$"{StrainName(job.Line)} · {Portions(job.SeedCost)}";
-        if(tool=="hen_collect"){
+        if(tool=="sow"&&Player.Jobs.Contains(job)){  // ↳ Führt den Zweig aus, wenn tool=="sow"&&Player.Jobs.Contains(job)
+            if(Player.Jobs[0]==job&&Player.Work>0)return Refuse("Mit dieser Aussaat hast du schon begonnen.","taken");  // ↳ Liefert Refuse("Mit dieser Aussaat hast du schon…, falls Player.Jobs[0]==job&&Player.Work>0
+            if(Player.Jobs.Count(j=>SameWork(j,tool,siteId))>1)return Refuse("An diesem Beet stehen weitere Aufträge von dir. Ein Beet bleibt in einer Hand.","taken");  // ↳ Liefert Refuse("An diesem Beet stehen weitere…, falls Player.Jobs.Count(j=>SameWork(j,tool…
+        }else if(Player.Jobs.Any(j=>SameWork(j,tool,siteId)))return Refuse(CoopJob(tool)?"Diese Stallarbeit hast du selbst eingeplant.":"Dieses Ziel hast du selbst eingeplant.","taken");  // ↳ Ende von Bedingung tool=="sow"&&Player.Jobs…
+        foreach(var other in Crew)  // ↳ Verarbeitet jedes other aus Crew
+            if(other.Body.Jobs.Any(j=>StaffTools.Contains(j.Tool)&&SameWork(j,tool,siteId)))  // ↳ Liefert Refuse(other==w?"Bereits vorgemerkt…, falls other.Body.Jobs.Any(j=>StaffTools…
+                return Refuse(other==w?"Bereits vorgemerkt.":$"{other.Name} ist hier bereits eingeteilt.","taken");  // ↳ Liefert Refuse(other==w?"Bereits vorgemerkt…
+        var (at,start,carried)=Projection(w);  // ↳ Setzt var (at,start,carried) auf Projection(w)
+        string kit="von Hand";  // ↳ Initialisiert kit mit "von Hand"
+        if(CanJob(tool)){  // ↳ Führt den Zweig aus, wenn CanJob(tool)
+            if(PlayerUsesCan)return Refuse("Die Gießkanne ist bei dir im Einsatz. Schließe deine Wasseraufträge ab oder brich sie ab.","can");  // ↳ Liefert Refuse("Die Gießkanne ist bei dir im…, falls PlayerUsesCan
+            if(CanHolder is {} holder&&holder!=w)  // ↳ Liefert Refuse($"Die Gießkanne ist für {holder…, falls CanHolder is {} holder&&holder!=w
+                return Refuse($"Die Gießkanne ist für {holder.Name} reserviert, voraussichtlich bis {Clock((int)Math.Ceiling(Projection(holder).Minute))} Uhr.","can");  // ↳ Liefert Refuse($"Die Gießkanne ist für {holder…
+            kit="Gießkanne";  // ↳ Setzt kit auf "Gießkanne"
+        }  // ↳ Ende von Bedingung CanJob(tool)
+        if(tool=="feed"){  // ↳ Führt den Zweig aus, wenn tool=="feed"
+            int free=F.Items["compost"]-Player.Jobs.Count(j=>j.Tool=="feed")-Crew.Sum(c=>c.Body.Jobs.Count(j=>j.Tool=="feed"));  // ↳ Initialisiert free mit F.Items["compost"]-Player.Jobs.Count(j=>j…
+            if(free<1)return Refuse("Kein freier Kompost. Deine eigenen Aufträge haben Vorrang.","compost");  // ↳ Liefert Refuse("Kein freier Kompost. Deine eigenen…, falls free<1
+            kit="Kompost";  // ↳ Setzt kit auf "Kompost"
+        }  // ↳ Ende von Bedingung tool=="feed"
+        if(tool=="hen_feed"){  // ↳ Führt den Zweig aus, wenn tool=="hen_feed"
+            var trough=Coop(siteId)!;  // ↳ Initialisiert trough mit Coop(siteId)!
+            if(F.Items["wheat"]-FodderPromised(siteId)<trough.Need-trough.Feed)  // ↳ Liefert Refuse("Das Hühnerfutter ist schon für…, falls F.Items["wheat"]-FodderPromised(siteId…
+                return Refuse("Das Hühnerfutter ist schon für einen anderen Stall vorgemerkt. Deine eigenen Aufträge haben Vorrang.","fodder");  // ↳ Liefert Refuse("Das Hühnerfutter ist schon für…
+            kit="Hühnerfutter";  // ↳ Setzt kit auf "Hühnerfutter"
+        }  // ↳ Ende von Bedingung tool=="hen_feed"
+        if(tool=="sow")kit=$"{StrainName(job.Line)} · {Portions(job.SeedCost)}";  // ↳ Setzt kit auf $"{StrainName(job.Line)} · {Portions(job…, falls tool=="sow"
+        if(tool=="hen_collect"){  // ↳ Führt den Zweig aus, wenn tool=="hen_collect"
             // Eggs are taken as far as the crate has room. The store must hold the whole nest, as for the owner.
-            bool wheel=w.Wheel||WheelFree&&MayWheel(w);
-            var nest=Coop(siteId)!;
-            int limit=wheel?BarrowLimit:StaffHand(w),eggs=StaffEggs(nest);
-            if(nest.Eggs.Count-(Capacity-Stock) is >0 and var lacking)return Refuse(lacking==1?"Im Lager fehlt 1 Platz.":$"Im Lager fehlen {lacking} Plätze.","store");
-            if(carried>=limit)return Refuse($"Die Erntekiste von {first} ist dann voll. Erst wird eingelagert.","load");
-            kit=(wheel?"Schubkarre":"Erntekiste")+(limit-carried<eggs?$" · {limit-carried} von {eggs} Eiern":"");
-        }else if(CropJob(tool)){
-            int units=ReadyLoad(job).units;
-            bool wheel=w.Wheel||WheelFree&&MayWheel(w);
-            int limit=wheel?BarrowLimit:StaffHand(w);
-            if(units>limit)
-                return Refuse($"{units} Stück passen nicht in die Erntekiste ({limit} Stück). "+
-                    (!HasBarrow?$"Eine Schubkarre fasst {BarrowLimit}.":!MayWheel(w)?$"Die Schubkarre verlangt {FieldName("trade")} Stufe 1. Eine Fortbildung hilft.":
-                        WheelHolder is {} user?$"Die Schubkarre ist bei {user.Name}.":"Die Schubkarre ist bei dir im Einsatz."),"load");
-            if(units-(Capacity-Stock) is >0 and var missing)return Refuse(missing==1?"Im Lager fehlt 1 Platz.":$"Im Lager fehlen {missing} Plätze.","store");
-            if(carried+units>limit)return Refuse($"Die Erntekiste von {first} ist dann voll. Erst wird eingelagert.","load");
-            kit=wheel?"Schubkarre":"Erntekiste";
-        }else if(carried>0){
-            if(Map.Find(at,Home.Door) is not {} drop)return Refuse("Kein Zugang zum Haus.","path");
-            start+=(PathSeconds(at,drop)+StoreSeconds(w))*ClockRate;at=Home.Door;
-        }
-        if(Map.Find(at,job.Goal) is not {} path)return Refuse("Kein Zugang zu diesem Ziel.","path");
-        double seconds=PathSeconds(at,path);
-        if(CanJob(tool)&&S.Water.Can<StaffWater(job)&&S.Water.Well>0){
-            if(Map.Find(at,Well.Door) is not {} there||Map.Find(Well.Door,job.Goal) is not {} back)return Refuse("Kein Zugang zum Brunnen.","path");
-            seconds=PathSeconds(at,there)+1+PathSeconds(Well.Door,back);
-        }
-        double end=start+(seconds+Length(job)/StaffRate(w,job))*ClockRate,home=0;
-        if(LoadJob(tool)){
-            if(Map.Find(job.Goal,Home.Door) is not {} way)return Refuse("Kein Zugang vom Ziel zum Haus.","path");
-            home=(PathSeconds(job.Goal,way)+StoreSeconds(w))*ClockRate;
-        }
-        if(end+home>w.Until)
-            return Refuse($"Das dauert bis etwa {Clock((int)Math.Ceiling(end+home))} Uhr. Die Schicht von {first} endet um {Clock(w.Until)} Uhr.","time");
-        if(StaffImplement(w,job) is {} card)kit+=$" · {card.Name} +{card.Implement!.Percent} %";
-        return new(w.Name,true,"",start,end,Euro.Round(w.Rate*Decimals.From((end-start)/60)),kit);
-    }
-    public Result AssignStaff(string key,string tool,int siteId){
-        var q=QuoteStaff(key,tool,siteId);
-        if(!q.Ok)return No(q.Reason);
-        var w=Employee(key)!;
-        var job=tool=="sow"?PlannedSowing(siteId)!:StaffJob(tool,By(siteId)!);
-        if(tool=="sow"){
+            bool wheel=w.Wheel||WheelFree&&MayWheel(w);  // ↳ Initialisiert wheel mit w.Wheel||WheelFree&&MayWheel(w)
+            var nest=Coop(siteId)!;  // ↳ Initialisiert nest mit Coop(siteId)!
+            int limit=wheel?BarrowLimit:StaffHand(w),eggs=StaffEggs(nest);  // ↳ Legt limit, eggs vom Typ int an
+            if(nest.Eggs.Count-(Capacity-Stock) is >0 and var lacking)return Refuse(lacking==1?"Im Lager fehlt 1 Platz.":$"Im Lager fehlen {lacking} Plätze.","store");  // ↳ Liefert Refuse(lacking==1?"Im Lager fehlt 1 Platz…, falls nest.Eggs.Count-(Capacity-Stock) is >0…
+            if(carried>=limit)return Refuse($"Die Erntekiste von {first} ist dann voll. Erst wird eingelagert.","load");  // ↳ Liefert Refuse($"Die Erntekiste von {first} ist…, falls carried>=limit
+            kit=(wheel?"Schubkarre":"Erntekiste")+(limit-carried<eggs?$" · {limit-carried} von {eggs} Eiern":"");  // ↳ Setzt kit auf (wheel?"Schubkarre":"Erntekiste")+…
+        }else if(CropJob(tool)){  // ↳ Ende von Bedingung tool=="hen_collect"
+            int units=ReadyLoad(job).units;  // ↳ Initialisiert units mit ReadyLoad(job).units
+            bool wheel=w.Wheel||WheelFree&&MayWheel(w);  // ↳ Initialisiert wheel mit w.Wheel||WheelFree&&MayWheel(w)
+            int limit=wheel?BarrowLimit:StaffHand(w);  // ↳ Initialisiert limit mit je nach wheel entweder BarrowLimit oder StaffHand(w)
+            if(units>limit)  // ↳ Liefert Refuse($"{units} Stück passen nicht in die…, falls units>limit
+                return Refuse($"{units} Stück passen nicht in die Erntekiste ({limit} Stück). "+  // ↳ Liefert Refuse($"{units} Stück passen nicht in die…
+                    (!HasBarrow?$"Eine Schubkarre fasst {BarrowLimit}.":!MayWheel(w)?$"Die Schubkarre verlangt {FieldName("trade")} Stufe 1. Eine Fortbildung hilft.":  // ↳ Ergänzt die Argumente von Refuse
+                        WheelHolder is {} user?$"Die Schubkarre ist bei {user.Name}.":"Die Schubkarre ist bei dir im Einsatz."),"load");  // ↳ Ergänzt die Argumente von Refuse
+            if(units-(Capacity-Stock) is >0 and var missing)return Refuse(missing==1?"Im Lager fehlt 1 Platz.":$"Im Lager fehlen {missing} Plätze.","store");  // ↳ Liefert Refuse(missing==1?"Im Lager fehlt 1 Platz…, falls units-(Capacity-Stock) is >0 and var…
+            if(carried+units>limit)return Refuse($"Die Erntekiste von {first} ist dann voll. Erst wird eingelagert.","load");  // ↳ Liefert Refuse($"Die Erntekiste von {first} ist…, falls carried+units>limit
+            kit=wheel?"Schubkarre":"Erntekiste";  // ↳ Setzt kit auf je nach wheel entweder "Schubkarre" oder "Erntekiste"
+        }else if(carried>0){  // ↳ Ende von Bedingung CropJob(tool)
+            if(Map.Find(at,Home.Door) is not {} drop)return Refuse("Kein Zugang zum Haus.","path");  // ↳ Liefert Refuse("Kein Zugang zum Haus.","path"), falls Map.Find(at,Home.Door) is not {} drop
+            start+=(PathSeconds(at,drop)+StoreSeconds(w))*ClockRate;at=Home.Door;  // ↳ Ergänzt start um (PathSeconds(at,drop)…
+        }  // ↳ Ende von Bedingung carried>0
+        if(Map.Find(at,job.Goal) is not {} path)return Refuse("Kein Zugang zu diesem Ziel.","path");  // ↳ Liefert Refuse("Kein Zugang zu diesem Ziel."…, falls Map.Find(at,job.Goal) is not {} path
+        double seconds=PathSeconds(at,path);  // ↳ Initialisiert seconds mit PathSeconds(at,path)
+        if(CanJob(tool)&&S.Water.Can<StaffWater(job)&&S.Water.Well>0){  // ↳ Führt den Zweig aus, wenn CanJob(tool)&&S.Water.Can<StaffWater(job…
+            if(Map.Find(at,Well.Door) is not {} there||Map.Find(Well.Door,job.Goal) is not {} back)return Refuse("Kein Zugang zum Brunnen.","path");  // ↳ Liefert Refuse("Kein Zugang zum Brunnen.","path"), falls Map.Find(at,Well.Door) is not {}…
+            seconds=PathSeconds(at,there)+1+PathSeconds(Well.Door,back);  // ↳ Setzt seconds auf PathSeconds(at,there)+1+PathSeconds(Well…
+        }  // ↳ Ende von Bedingung CanJob(tool)&&S.Water…
+        double end=start+(seconds+Length(job)/StaffRate(w,job))*ClockRate,home=0;  // ↳ Legt end, home vom Typ double an
+        if(LoadJob(tool)){  // ↳ Führt den Zweig aus, wenn LoadJob(tool)
+            if(Map.Find(job.Goal,Home.Door) is not {} way)return Refuse("Kein Zugang vom Ziel zum Haus.","path");  // ↳ Liefert Refuse("Kein Zugang vom Ziel zum Haus."…, falls Map.Find(job.Goal,Home.Door) is not {}…
+            home=(PathSeconds(job.Goal,way)+StoreSeconds(w))*ClockRate;  // ↳ Setzt home auf (PathSeconds(job.Goal,way)+StoreSeconds(w)…
+        }  // ↳ Ende von Bedingung LoadJob(tool)
+        if(end+home>w.Until)  // ↳ Liefert Refuse($"Das dauert bis etwa {Clock((int…, falls end+home>w.Until
+            return Refuse($"Das dauert bis etwa {Clock((int)Math.Ceiling(end+home))} Uhr. Die Schicht von {first} endet um {Clock(w.Until)} Uhr.","time");  // ↳ Liefert Refuse($"Das dauert bis etwa {Clock((int…
+        if(StaffImplement(w,job) is {} card)kit+=$" · {card.Name} +{card.Implement!.Percent} %";  // ↳ Ergänzt kit um $" · {card.Name} +{card…, falls StaffImplement(w,job) is {} card
+        return new(w.Name,true,"",start,end,Euro.Round(w.Rate*Decimals.From((end-start)/60)),kit);  // ↳ Liefert eine neue Instanz mit (w.Name,true,"",start,end,Euro.Round(w…
+    }  // ↳ Ende von QuoteStaff
+    public Result AssignStaff(string key,string tool,int siteId){  // ↳ Definiert AssignStaff mit Rückgabetyp Result
+        var q=QuoteStaff(key,tool,siteId);  // ↳ Initialisiert q mit QuoteStaff(key,tool,siteId)
+        if(!q.Ok)return No(q.Reason);  // ↳ Ruft No mit q.Reason auf, falls !q.Ok
+        var w=Employee(key)!;  // ↳ Initialisiert w mit Employee(key)!
+        var job=tool=="sow"?PlannedSowing(siteId)!:StaffJob(tool,By(siteId)!);  // ↳ Initialisiert job mit je nach tool=="sow" entweder PlannedSowing… oder StaffJob(tool,By…
+        if(tool=="sow"){  // ↳ Führt den Zweig aus, wenn tool=="sow"
             // The owner's own order leaves the owner's list unchanged. Its seed stays reserved with the employee.
-            var head=Player.Jobs.FirstOrDefault();
-            Player.Jobs.Remove(job);
-            if(head!=Player.Jobs.FirstOrDefault()){Player.Road.Clear();Player.Work=0;}
-            SecureLoad();
-        }
-        Enlist(w,job);
-        return Yes($"{w.Name}   ·   {StaffJobTitle(job)}   ·   etwa {Clock((int)q.Start)} bis {Clock((int)Math.Ceiling(q.End))} Uhr   ·   Lohnanteil {Euro.Show(q.Cost)}   ·   {q.Kit}");
-    }
+            var head=Player.Jobs.FirstOrDefault();  // ↳ Initialisiert head mit den ersten Treffer oder den Standardwert aus Player.Jobs
+            Player.Jobs.Remove(job);  // ↳ Entfernt job aus Player.Jobs
+            if(head!=Player.Jobs.FirstOrDefault()){Player.Road.Clear();Player.Work=0;}  // ↳ Führt den Zweig aus, wenn head!=Player.Jobs.FirstOrDefault()
+            SecureLoad();  // ↳ Ruft SecureLoad auf
+        }  // ↳ Ende von Bedingung tool=="sow"
+        Enlist(w,job);  // ↳ Ruft Enlist auf
+        return Yes($"{w.Name}   ·   {StaffJobTitle(job)}   ·   etwa {Clock((int)q.Start)} bis {Clock((int)Math.Ceiling(q.End))} Uhr   ·   Lohnanteil {Euro.Show(q.Cost)}   ·   {q.Kit}");  // ↳ Ruft Yes auf
+    }  // ↳ Ende von AssignStaff
     // The player's own list is the farm's order book. Suitable open orders change hands exactly as they were placed.
-    public Result HandOver(string key){
-        if(Employee(key) is not {} w)return No("Diese Person arbeitet nicht auf deinem Hof.");
-        if(!w.OnDuty||F.Minutes>=w.Until)return No($"{w.Name} ist nicht im Dienst · {StaffStatus(w)}.");
-        var mine=Player.Jobs;
-        var original=mine.ToList();
-        var head=original.FirstOrDefault();
-        bool begun=Player.Work>0;
-        var offered=original.Skip(begun?1:0).Where(j=>StaffTools.Contains(j.Tool)).ToList();
-        if(offered.Count==0)return No("In deiner Auftragsliste steht keine Arbeit, die Personal übernehmen kann.");
-        bool Spare(TaskOrder j)=>j.Tool=="fill"&&!(begun&&j==head);
+    public Result HandOver(string key){  // ↳ Definiert HandOver mit Rückgabetyp Result
+        if(Employee(key) is not {} w)return No("Diese Person arbeitet nicht auf deinem Hof.");  // ↳ Meldet die Ablehnung „Diese Person arbeitet nicht auf deinem Hof.“, falls Employee(key) is not {} w
+        if(!w.OnDuty||F.Minutes>=w.Until)return No($"{w.Name} ist nicht im Dienst · {StaffStatus(w)}.");  // ↳ Ruft No auf, falls !w.OnDuty||F.Minutes>=w.Until
+        var mine=Player.Jobs;  // ↳ Initialisiert mine mit Player.Jobs
+        var original=mine.ToList();  // ↳ Initialisiert original mit eine Liste aus mine
+        var head=original.FirstOrDefault();  // ↳ Initialisiert head mit den ersten Treffer oder den Standardwert aus original
+        bool begun=Player.Work>0;  // ↳ Initialisiert begun mit Player.Work>0
+        var offered=original.Skip(begun?1:0).Where(j=>StaffTools.Contains(j.Tool)).ToList();  // ↳ Initialisiert offered mit eine Liste aus original.Skip(begun?1:0).Where(j…
+        if(offered.Count==0)return No("In deiner Auftragsliste steht keine Arbeit, die Personal übernehmen kann.");  // ↳ Ruft No auf, falls offered.Count==0
+        bool Spare(TaskOrder j)=>j.Tool=="fill"&&!(begun&&j==head);  // ↳ Definiert die lokale Funktion Spare
         // Take them out first, so that the watering can and the claim on each bed can change hands.
-        mine.RemoveAll(offered.Contains);
-        if(!mine.Any(j=>j.Tool is "water" or "roots" or "hen_water"))mine.RemoveAll(Spare);
-        List<TaskOrder> taken=[];
-        string why="";
-        void Refuse(string reason){if(why=="")why=reason;}
+        mine.RemoveAll(offered.Contains);  // ↳ Ruft mine.RemoveAll mit offered.Contains auf
+        if(!mine.Any(j=>j.Tool is "water" or "roots" or "hen_water"))mine.RemoveAll(Spare);  // ↳ Ruft mine.RemoveAll mit Spare auf, falls !mine.Any(j=>j.Tool is "water" or…
+        List<TaskOrder> taken=[];  // ↳ Initialisiert taken mit []
+        string why="";  // ↳ Initialisiert why mit ""
+        void Refuse(string reason){if(why=="")why=reason;}  // ↳ Definiert die lokale Funktion Refuse
         // A bed or tree with several orders stays in one hand.
-        var single=offered.GroupBy(j=>j.Id).Where(g=>g.Count()==1).Select(g=>g.First()).ToList();
-        if(single.Count<offered.Count)Refuse("Mehrere Aufträge am selben Ziel bleiben bei dir.");
+        var single=offered.GroupBy(j=>j.Id).Where(g=>g.Count()==1).Select(g=>g.First()).ToList();  // ↳ Initialisiert single mit eine Liste aus offered.GroupBy(j=>j.Id).Where(g=>g.Count(…
+        if(single.Count<offered.Count)Refuse("Mehrere Aufträge am selben Ziel bleiben bei dir.");  // ↳ Ruft Refuse auf, falls single.Count<offered.Count
         // The watering can changes hands for all watering or not at all.
-        var watering=single.Where(j=>CanJob(j.Tool)).ToList();
-        if(watering.Count<offered.Count(j=>CanJob(j.Tool)))watering.Clear();
-        foreach(var job in watering){
-            var q=QuoteStaff(w,job);
-            if(q.Ok){Enlist(w,job);taken.Add(job);continue;}
-            Refuse(q.Reason);
-            w.Body.Jobs.RemoveAll(taken.Contains);taken.Clear();
-            break;
-        }
-        foreach(var job in single.Where(j=>!CanJob(j.Tool))){
-            var q=QuoteStaff(w,job);
-            if(q.Ok){Enlist(w,job);taken.Add(job);}else Refuse(q.Reason);
-        }
-        var rest=original.Where(j=>!taken.Contains(j)).ToList();
-        if(taken.Any(j=>CanJob(j.Tool)))rest.RemoveAll(Spare);
-        mine.Clear();mine.AddRange(rest);
-        if(head!=mine.FirstOrDefault()){Player.Road.Clear();Player.Work=0;}
-        SecureLoad();Settle(w);Revision++;
-        if(taken.Count==0)return No(why);
-        int left=offered.Count-taken.Count;
-        return Yes($"{taken.Count} {(taken.Count==1?"Auftrag":"Aufträge")} an {w.Name} übergeben"+
-            (left>0?$"   ·   {left} {(left==1?"bleibt":"bleiben")} bei dir: {why}":""));
-    }
-    void Enlist(Worker w,TaskOrder job){
-        if(w.Body.Jobs.Count==0)w.Began=F.Minutes;
-        if(LoadJob(job.Tool)&&!w.Wheel&&WheelFree&&MayWheel(w))w.Wheel=true;
-        w.Body.Jobs.Add(job);Revision++;
-    }
-    static bool Duty(Worker w,string tool)=>(w.Duties>>Array.IndexOf(StaffTools,tool)&1)!=0&&Level(w,Demand(tool).Field)>=Demand(tool).Level;
+        var watering=single.Where(j=>CanJob(j.Tool)).ToList();  // ↳ Initialisiert watering mit eine Liste aus single.Where(j=>CanJob(j.Tool))
+        if(watering.Count<offered.Count(j=>CanJob(j.Tool)))watering.Clear();  // ↳ Leert watering, falls watering.Count<offered.Count(j=>CanJob(j…
+        foreach(var job in watering){  // ↳ Verarbeitet jedes job aus watering
+            var q=QuoteStaff(w,job);  // ↳ Initialisiert q mit QuoteStaff(w,job)
+            if(q.Ok){Enlist(w,job);taken.Add(job);continue;}  // ↳ Führt den Zweig aus, wenn q.Ok
+            Refuse(q.Reason);  // ↳ Ruft Refuse mit q.Reason auf
+            w.Body.Jobs.RemoveAll(taken.Contains);taken.Clear();  // ↳ Ruft w.Body.Jobs.RemoveAll mit taken.Contains auf
+            break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+        }  // ↳ Ende von Schleife über watering
+        foreach(var job in single.Where(j=>!CanJob(j.Tool))){  // ↳ Verarbeitet jedes job aus single.Where(j=>!CanJob(j.Tool))
+            var q=QuoteStaff(w,job);  // ↳ Initialisiert q mit QuoteStaff(w,job)
+            if(q.Ok){Enlist(w,job);taken.Add(job);}else Refuse(q.Reason);  // ↳ Führt den Zweig aus, wenn q.Ok
+        }  // ↳ Ende von Schleife über single.Where(j=>!CanJob(j…
+        var rest=original.Where(j=>!taken.Contains(j)).ToList();  // ↳ Initialisiert rest mit eine Liste aus original.Where(j=>!taken.Contains(j))
+        if(taken.Any(j=>CanJob(j.Tool)))rest.RemoveAll(Spare);  // ↳ Ruft rest.RemoveAll mit Spare auf, falls taken.Any(j=>CanJob(j.Tool))
+        mine.Clear();mine.AddRange(rest);  // ↳ Leert mine
+        if(head!=mine.FirstOrDefault()){Player.Road.Clear();Player.Work=0;}  // ↳ Führt den Zweig aus, wenn head!=mine.FirstOrDefault()
+        SecureLoad();Settle(w);Revision++;  // ↳ Ruft SecureLoad auf
+        if(taken.Count==0)return No(why);  // ↳ Ruft No mit why auf, falls taken.Count==0
+        int left=offered.Count-taken.Count;  // ↳ Initialisiert left mit offered.Count-taken.Count
+        return Yes($"{taken.Count} {(taken.Count==1?"Auftrag":"Aufträge")} an {w.Name} übergeben"+  // ↳ Ruft Yes auf
+            (left>0?$"   ·   {left} {(left==1?"bleibt":"bleiben")} bei dir: {why}":""));  // ↳ Ergänzt die Argumente von Yes
+    }  // ↳ Ende von HandOver
+    void Enlist(Worker w,TaskOrder job){  // ↳ Definiert die Aktion Enlist
+        if(w.Body.Jobs.Count==0)w.Began=F.Minutes;  // ↳ Setzt w.Began auf F.Minutes, falls w.Body.Jobs.Count==0
+        if(LoadJob(job.Tool)&&!w.Wheel&&WheelFree&&MayWheel(w))w.Wheel=true;  // ↳ Setzt w.Wheel auf true, falls LoadJob(job.Tool)&&!w…
+        w.Body.Jobs.Add(job);Revision++;  // ↳ Ergänzt job in w.Body.Jobs
+    }  // ↳ Ende von Enlist
+    static bool Duty(Worker w,string tool)=>(w.Duties>>Array.IndexOf(StaffTools,tool)&1)!=0&&Level(w,Demand(tool).Field)>=Demand(tool).Level;  // ↳ Duty liefert (w.Duties>>Array.IndexOf(StaffTools,tool…
     // Said once a day for each stable: an employee stands ready, but feed or water has run out.
-    void StableShort(Worker w){
-        foreach(var f in S.Flocks){
-            if(f.Birds.Count==0||By(f.Id) is not {Owner:0})continue;
-            string text=Duty(w,"hen_feed")&&f.Feed<f.Need&&F.Items["wheat"]<f.Need-f.Feed?
-                "Für den Hühnerstall fehlt Hühnerfutter. Das Personal kann erst füttern, wenn du nachgekauft hast.":
-                Duty(w,"hen_water")&&f.Water<f.Need&&S.Water.Can+S.Water.Well<f.Need-f.Water?
-                "Für die Tränke im Hühnerstall fehlt Wasser. Kanne und Brunnen reichen nicht.":"";
-            if(text!=""&&!Notices.Any(n=>n.Day==F.Day&&n.Site==f.Id&&n.Text==text))AddNotice(text,BulletinKind.Warning,f.Id,"crew");
-        }
-    }
-    void Dispatch(Worker w){
-        var a=w.Body;
-        if(!w.Auto||!w.OnDuty||F.Minutes>=w.Until||a.Jobs.Count>0)return;
-        StableShort(w);
-        var at=a.Next??a.At;
+    void StableShort(Worker w){  // ↳ Definiert die Aktion StableShort
+        foreach(var f in S.Flocks){  // ↳ Verarbeitet jedes f aus S.Flocks
+            if(f.Birds.Count==0||By(f.Id) is not {Owner:0})continue;  // ↳ Wechselt zum nächsten Durchlauf, falls f.Birds.Count==0||By(f.Id) is not…
+            string text=Duty(w,"hen_feed")&&f.Feed<f.Need&&F.Items["wheat"]<f.Need-f.Feed?  // ↳ Initialisiert text mit je nach Duty(w,"hen_feed")&&f… entweder "Für den… oder Duty(w,"hen_water…
+                "Für den Hühnerstall fehlt Hühnerfutter. Das Personal kann erst füttern, wenn du nachgekauft hast.":  // ↳ Ergänzt den Wert für text
+                Duty(w,"hen_water")&&f.Water<f.Need&&S.Water.Can+S.Water.Well<f.Need-f.Water?  // ↳ Verknüpft die Teilausdrücke mit &&
+                "Für die Tränke im Hühnerstall fehlt Wasser. Kanne und Brunnen reichen nicht.":"";  // ↳ Ergänzt den Wert für text
+            if(text!=""&&!Notices.Any(n=>n.Day==F.Day&&n.Site==f.Id&&n.Text==text))AddNotice(text,BulletinKind.Warning,f.Id,"crew");  // ↳ Ruft AddNotice auf, falls text!=""&&!Notices.Any(n=>n.Day==F…
+        }  // ↳ Ende von Schleife über S.Flocks
+    }  // ↳ Ende von StableShort
+    void Dispatch(Worker w){  // ↳ Definiert die Aktion Dispatch
+        var a=w.Body;  // ↳ Initialisiert a mit w.Body
+        if(!w.Auto||!w.OnDuty||F.Minutes>=w.Until||a.Jobs.Count>0)return;  // ↳ Beendet den Aufruf, falls !w.Auto||!w.OnDuty||F.Minutes>=w…
+        StableShort(w);  // ↳ Ruft StableShort mit w auf
+        var at=a.Next??a.At;  // ↳ Initialisiert at mit a.Next oder ersatzweise a.At
         // The highest level first, by the person's own level where one is set. Within a level animals come before crops,
         // water and care, then the nearest place.
-        foreach(var task in OpenStaffTasks().Where(t=>t.Holder==""&&t.Wanted&&Array.IndexOf(StaffOrder,t.Tool)>=0&&
-                (w.Load==null||LoadJob(t.Tool))&&Duty(w,t.Tool))
-            .OrderBy(t=>RankFor(w,t)).ThenBy(t=>Array.IndexOf(StaffOrder,t.Tool))
-            .ThenBy(t=>By(t.Site)!.Door is var d?Math.Max(Math.Abs(d.X-at.X),Math.Abs(d.Z-at.Z)):0).ThenBy(t=>t.Site)){
-            var job=StaffJob(task.Tool,By(task.Site)!);
-            if(!QuoteStaff(w,job).Ok)continue;
-            Enlist(w,job);
-            return;
-        }
-    }
+        foreach(var task in OpenStaffTasks().Where(t=>t.Holder==""&&t.Wanted&&Array.IndexOf(StaffOrder,t.Tool)>=0&&  // ↳ Verarbeitet jedes task aus OpenStaffTasks().Where(t=>t.Holder==""&&t…
+                (w.Load==null||LoadJob(t.Tool))&&Duty(w,t.Tool))  // ↳ Ergänzt die Argumente von OpenStaffTasks().Where
+            .OrderBy(t=>RankFor(w,t)).ThenBy(t=>Array.IndexOf(StaffOrder,t.Tool))  // ↳ Ergänzt die Argumente von OpenStaffTasks().Where(t=>t…
+            .ThenBy(t=>By(t.Site)!.Door is var d?Math.Max(Math.Abs(d.X-at.X),Math.Abs(d.Z-at.Z)):0).ThenBy(t=>t.Site)){  // ↳ Ergänzt die Argumente von OpenStaffTasks().Where(t=>t…
+            var job=StaffJob(task.Tool,By(task.Site)!);  // ↳ Initialisiert job mit StaffJob(task.Tool,By(task.Site)!)
+            if(!QuoteStaff(w,job).Ok)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !QuoteStaff(w,job).Ok
+            Enlist(w,job);  // ↳ Ruft Enlist auf
+            return;  // ↳ Beendet den Aufruf
+        }  // ↳ Ende von Schleife über OpenStaffTasks().Where(t=>t…
+    }  // ↳ Ende von Dispatch
     // All jobs end here. The harvest already in the crate still goes home.
-    void StandDown(Worker w){
-        var a=w.Body;
-        a.Jobs.Clear();a.Work=0;w.Way.Clear();
-        if(w.Load!=null)a.Jobs.Add(HomeRun());
-        w.Began=F.Minutes;
-        Settle(w);Revision++;
-    }
-    void Settle(Worker w){
-        if(w.Wheel&&w.Load==null&&!w.Body.Jobs.Any(j=>LoadJob(j.Tool)||j.Tool=="deliver"))w.Wheel=false;
-    }
+    void StandDown(Worker w){  // ↳ Definiert die Aktion StandDown
+        var a=w.Body;  // ↳ Initialisiert a mit w.Body
+        a.Jobs.Clear();a.Work=0;w.Way.Clear();  // ↳ Leert a.Jobs
+        if(w.Load!=null)a.Jobs.Add(HomeRun());  // ↳ Ergänzt HomeRun() in a.Jobs, falls w.Load!=null
+        w.Began=F.Minutes;  // ↳ Setzt w.Began auf F.Minutes
+        Settle(w);Revision++;  // ↳ Ruft Settle mit w auf
+    }  // ↳ Ende von StandDown
+    void Settle(Worker w){  // ↳ Definiert die Aktion Settle
+        if(w.Wheel&&w.Load==null&&!w.Body.Jobs.Any(j=>LoadJob(j.Tool)||j.Tool=="deliver"))w.Wheel=false;  // ↳ Setzt w.Wheel auf false, falls w.Wheel&&w.Load==null&&!w.Body.Jobs.Any…
+    }  // ↳ Ende von Settle
     // A sowing an employee leaves behind is done by nobody else. Its seed is free again, and the owner hears it once.
-    void Unsown(Worker w,IEnumerable<TaskOrder> left){
-        var beds=left.Where(j=>j.Tool=="sow").Select(j=>j.Id).ToList();
-        if(beds.Count>0)AddNotice($"{w.Name} schafft die Aussaat an {Beds(beds)} nicht mehr. Die Saat ist wieder frei. Plane die Aussaat neu, wenn sie noch kommen soll.",
-            BulletinKind.Warning,beds[0],"crew");
-    }
-    public Result StopStaff(string key){
-        if(Employee(key) is not {} w||!w.Body.Jobs.Any(j=>StaffTools.Contains(j.Tool)))return No("Keine offenen Aufträge.");
-        int n=w.Body.Jobs.Count(j=>StaffTools.Contains(j.Tool));
-        bool sowing=w.Body.Jobs.Any(j=>j.Tool=="sow");
-        StandDown(w);w.Auto=false;
-        w.Mood=Math.Max(0,w.Mood-(w.Card.Trait=="gelassen"?1:3));
-        return Yes($"{n} {(n==1?"Auftrag":"Aufträge")} von {w.Name} gestoppt. Gießkanne und Geräte sind wieder frei."+
-            (w.Load!=null?" Die Ernte wird noch eingelagert.":"")+(sowing?" Die geplante Aussaat ist verworfen, die Saat ist wieder frei.":"")+
-            " Schalte die selbstständige Arbeit wieder ein, wenn es weitergehen soll.");
-    }
+    void Unsown(Worker w,IEnumerable<TaskOrder> left){  // ↳ Definiert die Aktion Unsown
+        var beds=left.Where(j=>j.Tool=="sow").Select(j=>j.Id).ToList();  // ↳ Initialisiert beds mit eine Liste aus left.Where(j=>j.Tool=="sow").Select(j=>j…
+        if(beds.Count>0)AddNotice($"{w.Name} schafft die Aussaat an {Beds(beds)} nicht mehr. Die Saat ist wieder frei. Plane die Aussaat neu, wenn sie noch kommen soll.",  // ↳ Ruft AddNotice auf, falls beds.Count>0
+            BulletinKind.Warning,beds[0],"crew");  // ↳ Übergibt BulletinKind.Warning
+    }  // ↳ Ende von Unsown
+    public Result StopStaff(string key){  // ↳ Definiert StopStaff mit Rückgabetyp Result
+        if(Employee(key) is not {} w||!w.Body.Jobs.Any(j=>StaffTools.Contains(j.Tool)))return No("Keine offenen Aufträge.");  // ↳ Meldet die Ablehnung „Keine offenen Aufträge.“, falls Employee(key) is not {} w||!w.Body.Jobs…
+        int n=w.Body.Jobs.Count(j=>StaffTools.Contains(j.Tool));  // ↳ Initialisiert n mit w.Body.Jobs.Count(j=>StaffTools.Contains(j…
+        bool sowing=w.Body.Jobs.Any(j=>j.Tool=="sow");  // ↳ Initialisiert sowing mit ob es einen Treffer in w.Body.Jobs gibt
+        StandDown(w);w.Auto=false;  // ↳ Ruft StandDown mit w auf
+        w.Mood=Math.Max(0,w.Mood-(w.Card.Trait=="gelassen"?1:3));  // ↳ Setzt w.Mood auf den größeren Wert aus (0,w.Mood-(w.Card.Trait=="gelassen"?1:3))
+        return Yes($"{n} {(n==1?"Auftrag":"Aufträge")} von {w.Name} gestoppt. Gießkanne und Geräte sind wieder frei."+  // ↳ Ruft Yes auf
+            (w.Load!=null?" Die Ernte wird noch eingelagert.":"")+(sowing?" Die geplante Aussaat ist verworfen, die Saat ist wieder frei.":"")+  // ↳ Ergänzt die Argumente von Yes
+            " Schalte die selbstständige Arbeit wieder ein, wenn es weitergehen soll.");  // ↳ Ergänzt die Argumente von Yes
+    }  // ↳ Ende von StopStaff
 
     // A newly reached qualification is switched on at once. The owner may switch it off again.
-    static void Qualify(Worker w,string field,int before){
-        for(int i=0;i<StaffTools.Length;i++){
-            var need=Demand(StaffTools[i]);
-            if(need.Field==field&&before<need.Level&&Level(w,field)>=need.Level)w.Duties|=1<<i;
-        }
-    }
-    void Train(Worker w,string field){
-        int level=Level(w,field);
-        int points=w.Practice[field]=w.Practice.GetValueOrDefault(field)+(w.Card.Trait=="lernfreudig"?2:1);
+    static void Qualify(Worker w,string field,int before){  // ↳ Definiert die Aktion Qualify
+        for(int i=0;i<StaffTools.Length;i++){  // ↳ Wiederholt den Schritt, solange i<StaffTools.Length
+            var need=Demand(StaffTools[i]);  // ↳ Initialisiert need mit Demand(StaffTools[i])
+            if(need.Field==field&&before<need.Level&&Level(w,field)>=need.Level)w.Duties|=1<<i;  // ↳ Aktualisiert w.Duties über |= mit 1<<i, falls need.Field==field&&before<need…
+        }  // ↳ Ende von Zählschleife
+    }  // ↳ Ende von Qualify
+    void Train(Worker w,string field){  // ↳ Definiert die Aktion Train
+        int level=Level(w,field);  // ↳ Initialisiert level mit Level(w,field)
+        int points=w.Practice[field]=w.Practice.GetValueOrDefault(field)+(w.Card.Trait=="lernfreudig"?2:1);  // ↳ Initialisiert points mit w.Practice[field]=w.Practice…
         // Practice leads to "erfahren". Beyond that a course is needed.
-        if(PracticeGoal(level)==0||points<PracticeGoal(level))return;
-        w.Skill[field]=level+1;w.Practice[field]=0;Qualify(w,field,level);
-        AddNotice($"{w.Name} ist jetzt {LevelNames[level+1]} in {FieldName(field)}.",BulletinKind.Farm,0,"crew");
-    }
+        if(PracticeGoal(level)==0||points<PracticeGoal(level))return;  // ↳ Beendet den Aufruf, falls PracticeGoal(level)=…
+        w.Skill[field]=level+1;w.Practice[field]=0;Qualify(w,field,level);  // ↳ Setzt w.Skill[field] auf level+1
+        AddNotice($"{w.Name} ist jetzt {LevelNames[level+1]} in {FieldName(field)}.",BulletinKind.Farm,0,"crew");  // ↳ Ruft AddNotice auf
+    }  // ↳ Ende von Train
 
-    void StepCrew(double dt){
-        StepMira();
-        if(S.Staff is not {} book||book.Crew.Count==0)return;
-        AdoptStaff();
-        bool look=(int)(F.Minutes/5)!=(int)((F.Minutes+dt*ClockRate)/5);
-        if(look)AgeTasks();
-        List<Worker>? started=null;
-        foreach(var w in book.Crew){
-            if(w.Left)continue;
-            if(!w.OnDuty&&w.Seen<F.Day&&PlannedShift(w,F.Day) is {} plan&&F.Minutes>=plan.Start){
-                BeginShift(w,plan);
-                if(w.OnDuty)(started??=[]).Add(w);
-            }
-            if(!w.OnDuty)continue;
-            bool closing=F.Minutes>=w.Until;
-            if(closing)CloseShift(w);
-            if(!w.OnDuty)continue;
-            if(!closing&&look&&w.Body.Jobs.Count==0&&w.Body.Next==null)Dispatch(w);
-            StepWorker(w,dt);
-            Settle(w);
-        }
-        if(started!=null)Delegate(started);
-    }
+    void StepCrew(double dt){  // ↳ Definiert die Aktion StepCrew
+        StepMira();  // ↳ Ruft StepMira auf
+        if(S.Staff is not {} book||book.Crew.Count==0)return;  // ↳ Beendet den Aufruf, falls S.Staff is not {} book||book.Crew.Count=…
+        AdoptStaff();  // ↳ Ruft AdoptStaff auf
+        bool look=(int)(F.Minutes/5)!=(int)((F.Minutes+dt*ClockRate)/5);  // ↳ Initialisiert look mit (int)(F.Minutes/5)!=(int)((F.Minutes…
+        if(look)AgeTasks();  // ↳ Ruft AgeTasks auf, falls look
+        List<Worker>? started=null;  // ↳ Initialisiert started mit null
+        foreach(var w in book.Crew){  // ↳ Verarbeitet jedes w aus book.Crew
+            if(w.Left)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls w.Left
+            if(!w.OnDuty&&w.Seen<F.Day&&PlannedShift(w,F.Day) is {} plan&&F.Minutes>=plan.Start){  // ↳ Führt den Zweig aus, wenn !w.OnDuty&&w.Seen<F.Day&&PlannedShift(w…
+                BeginShift(w,plan);  // ↳ Ruft BeginShift auf
+                if(w.OnDuty)(started??=[]).Add(w);  // ↳ Ergänzt w in (started??=[]), falls w.OnDuty
+            }  // ↳ Ende von Bedingung !w.OnDuty&&w.Seen<F…
+            if(!w.OnDuty)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !w.OnDuty
+            bool closing=F.Minutes>=w.Until;  // ↳ Initialisiert closing mit F.Minutes>=w.Until
+            if(closing)CloseShift(w);  // ↳ Ruft CloseShift mit w auf, falls closing
+            if(!w.OnDuty)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !w.OnDuty
+            if(!closing&&look&&w.Body.Jobs.Count==0&&w.Body.Next==null)Dispatch(w);  // ↳ Ruft Dispatch mit w auf, falls !closing&&look&&w.Body.Jobs.Count==0&&w…
+            StepWorker(w,dt);  // ↳ Ruft StepWorker auf
+            Settle(w);  // ↳ Ruft Settle mit w auf
+        }  // ↳ Ende von Schleife über book.Crew
+        if(started!=null)Delegate(started);  // ↳ Ruft Delegate mit started auf, falls started!=null
+    }  // ↳ Ende von StepCrew
     // A foreman on duty hands the owner's planned work to the staff whose shift began, at the foreman's own start to
     // everyone on duty. The colleagues' shifts are filled first, the foreman takes the rest. Each shift begins once,
     // so a reload never hands the same plan out twice.
-    void Delegate(List<Worker> started){
-        if(Foreman is not {OnDuty:true} lead||F.Minutes>=lead.Until)return;
-        bool Open(TaskOrder j)=>StaffTools.Contains(j.Tool);
-        if(!Player.Jobs.Any(Open))return;
-        var crew=(started.Contains(lead)?Crew.ToList():started).Where(w=>w.OnDuty&&F.Minutes<w.Until)
-            .OrderBy(w=>w==lead).ThenByDescending(w=>w.Until).ThenBy(w=>w.Key).ToList();
-        List<string> parts=[];
-        int total=0;
-        foreach(var w in crew){
-            int had=w.Body.Jobs.Count;
-            HandOver(w.Key);
-            int got=w.Body.Jobs.Count-had;
-            if(got>0){parts.Add($"{w.Name.Split(' ')[0]} {got}");total+=got;}
-            if(!Player.Jobs.Any(Open))break;
-        }
-        if(total==0)return;
-        int left=Player.Jobs.Count(Open);
-        AddNotice($"{lead.Name} verteilt {total} {(total==1?"Auftrag":"Aufträge")} aus deinem Arbeitsplan · {string.Join(", ",parts)}"+
-            (left>0?$" · {left} {(left==1?"bleibt":"bleiben")} bei dir":"")+".",BulletinKind.Farm,0,"crew");
-    }
-    void Drop(Worker w){
-        w.Body.Jobs.RemoveAt(0);w.Body.Work=0;w.Way.Clear();w.Began=F.Minutes;Revision++;
-    }
-    void StepWorker(Worker w,double dt){
-        var a=w.Body;
-        if(a.Next is Cell next){
-            double t=Map.Cost(a.At,next),used=Math.Min(dt,(1-a.Alpha)*t);
-            a.Alpha+=used/t;a.Metres+=used/t*Map.Distance(a.At,next);
-            if(a.Alpha<1-1e-8)return;
-            a.At=next;a.Next=null;a.Alpha=0;
-            Traffic(a,next);
-            dt-=used;
-        }
-        if(a.Jobs.Count==0)return;
-        var j=a.Jobs[0];
-        if(w.Load!=null&&!LoadJob(j.Tool)&&j.Tool!="deliver"){
-            a.Jobs.Insert(0,HomeRun());w.Way.Clear();a.Work=0;return;
-        }
-        if(StaffTools.Contains(j.Tool)&&a.Work==0){
+    void Delegate(List<Worker> started){  // ↳ Definiert die Aktion Delegate
+        if(Foreman is not {OnDuty:true} lead||F.Minutes>=lead.Until)return;  // ↳ Beendet den Aufruf, falls Foreman is not {OnDuty:true} lead||F…
+        bool Open(TaskOrder j)=>StaffTools.Contains(j.Tool);  // ↳ Definiert die lokale Funktion Open
+        if(!Player.Jobs.Any(Open))return;  // ↳ Beendet den Aufruf, falls !Player.Jobs.Any(Open)
+        var crew=(started.Contains(lead)?Crew.ToList():started).Where(w=>w.OnDuty&&F.Minutes<w.Until)  // ↳ Initialisiert crew mit eine Liste aus (started.Contains(lead)?Crew.ToList(…
+            .OrderBy(w=>w==lead).ThenByDescending(w=>w.Until).ThenBy(w=>w.Key).ToList();  // ↳ Ergänzt die Argumente von (started.Contains(lead)?Crew…
+        List<string> parts=[];  // ↳ Initialisiert parts mit []
+        int total=0;  // ↳ Initialisiert total mit 0
+        foreach(var w in crew){  // ↳ Verarbeitet jedes w aus crew
+            int had=w.Body.Jobs.Count;  // ↳ Initialisiert had mit w.Body.Jobs.Count
+            HandOver(w.Key);  // ↳ Ruft HandOver mit w.Key auf
+            int got=w.Body.Jobs.Count-had;  // ↳ Initialisiert got mit w.Body.Jobs.Count-had
+            if(got>0){parts.Add($"{w.Name.Split(' ')[0]} {got}");total+=got;}  // ↳ Führt den Zweig aus, wenn got>0
+            if(!Player.Jobs.Any(Open))break;  // ↳ Verlässt den aktuellen Fall oder die Schleife, falls !Player.Jobs.Any(Open)
+        }  // ↳ Ende von Schleife über crew
+        if(total==0)return;  // ↳ Beendet den Aufruf, falls total==0
+        int left=Player.Jobs.Count(Open);  // ↳ Initialisiert left mit Player.Jobs.Count(Open)
+        AddNotice($"{lead.Name} verteilt {total} {(total==1?"Auftrag":"Aufträge")} aus deinem Arbeitsplan · {string.Join(", ",parts)}"+  // ↳ Ruft AddNotice auf
+            (left>0?$" · {left} {(left==1?"bleibt":"bleiben")} bei dir":"")+".",BulletinKind.Farm,0,"crew");  // ↳ Ergänzt die Argumente von AddNotice
+    }  // ↳ Ende von Delegate
+    void Drop(Worker w){  // ↳ Definiert die Aktion Drop
+        w.Body.Jobs.RemoveAt(0);w.Body.Work=0;w.Way.Clear();w.Began=F.Minutes;Revision++;  // ↳ Ruft w.Body.Jobs.RemoveAt mit 0 auf
+    }  // ↳ Ende von Drop
+    void StepWorker(Worker w,double dt){  // ↳ Definiert die Aktion StepWorker
+        var a=w.Body;  // ↳ Initialisiert a mit w.Body
+        if(a.Next is Cell next){  // ↳ Führt den Zweig aus, wenn a.Next is Cell next
+            double t=Map.Cost(a.At,next),used=Math.Min(dt,(1-a.Alpha)*t);  // ↳ Legt t, used vom Typ double an
+            a.Alpha+=used/t;a.Metres+=used/t*Map.Distance(a.At,next);  // ↳ Ergänzt a.Alpha um used/t
+            if(a.Alpha<1-1e-8)return;  // ↳ Beendet den Aufruf, falls a.Alpha<1-1e-8
+            a.At=next;a.Next=null;a.Alpha=0;  // ↳ Setzt a.At auf next
+            Traffic(a,next);  // ↳ Ruft Traffic auf
+            dt-=used;  // ↳ Zieht used von dt ab
+        }  // ↳ Ende von Bedingung a.Next is Cell next
+        if(a.Jobs.Count==0)return;  // ↳ Beendet den Aufruf, falls a.Jobs.Count==0
+        var j=a.Jobs[0];  // ↳ Initialisiert j mit a.Jobs[0]
+        if(w.Load!=null&&!LoadJob(j.Tool)&&j.Tool!="deliver"){  // ↳ Führt den Zweig aus, wenn w.Load!=null&&!LoadJob(j.Tool)&&j.Tool!…
+            a.Jobs.Insert(0,HomeRun());w.Way.Clear();a.Work=0;return;  // ↳ Ruft a.Jobs.Insert auf
+        }  // ↳ Ende von Bedingung w.Load!=null&&!LoadJob(j.Tool…
+        if(StaffTools.Contains(j.Tool)&&a.Work==0){  // ↳ Führt den Zweig aus, wenn StaffTools.Contains(j.Tool)&&a.Work==0
             // Checked on the way and once more before the first move of the hand.
-            bool open=StaffJobOpen(j)&&(j.Tool!="feed"||F.Items["compost"]>Player.Jobs.Count(p=>p.Tool=="feed"));
-            if(open&&CropJob(j.Tool)&&ReadyLoad(j).units is var units&&(units>Capacity-Stock||LoadUnits(w)+units>StaffLimit(w)))open=false;
-            if(open&&j.Tool=="hen_collect"&&(Coop(j.Id)!.Eggs.Count>Capacity-Stock||LoadUnits(w)>=StaffLimit(w)))open=false;
-            if(!open&&j.Tool=="sow")AddNotice($"{w.Name} lässt die Aussaat an Beet {j.Id} aus. "+(F.Find(j.Id) is {Crop:""}?
-                "Die Saat aus diesem Posten ist nicht mehr vorrätig.":"Das Beet ist nicht mehr frei."),BulletinKind.Warning,j.Id,"crew");
-            if(!open){Drop(w);return;}
-        }
-        if(j.Tool is "water" or "roots" or "hen_water"&&S.Water.Well>0&&S.Water.Can<StaffWater(j)){
-            a.Jobs.Insert(0,new("fill",Well.Door,Well.Id));w.Way.Clear();a.Work=0;return;
-        }
-        if(a.At!=j.Goal){
-            if(w.Way.Count==0){
-                if(Map.Find(a.At,j.Goal) is not {} route){
-                    Unsown(w,a.Jobs);
-                    StandDown(w);
-                    AddNotice($"{w.Name} findet keinen Zugang. Die Aufträge sind wieder offen.",BulletinKind.Warning,j.Id,"crew");
-                    return;
-                }
-                w.Way=route;
-            }
-            a.Next=w.Way[0];w.Way.RemoveAt(0);
-            if(dt>1e-8)StepWorker(w,dt);
-            return;
-        }
-        a.Work+=dt*StaffRate(w,j);
-        if(a.Work+1e-8<Length(j))return;
-        int previous=S.Lots.Count,health=F.Health;
-        var sources=j.Tool=="deliver"&&w.Load!=null?w.Load.Select(id=>FindLot(id)?.Source??0).ToArray():[];
-        bool crossed=j.Tool=="harvest"&&F.Find(j.Id) is {} pods&&PollenOf(pods)!=null;
-        Result result;
-        if(j.Tool=="deliver"){
-            int n=LoadUnits(w);w.Load=null;
-            result=Yes($"{w.Name} hat {n} Stück am Haus eingelagert.");
-        }else result=CostedStep(a,j);
-        if(result.Ok&&crossed)AddNotice($"{w.Name} hat das bestäubte Beet {j.Id} frisch geerntet. Die Kreuzung ist verworfen.",BulletinKind.Farm,j.Id,"crew");
+            bool open=StaffJobOpen(j)&&(j.Tool!="feed"||F.Items["compost"]>Player.Jobs.Count(p=>p.Tool=="feed"));  // ↳ Initialisiert open mit StaffJobOpen(j)&&(j.Tool!="feed"||F.Items…
+            if(open&&CropJob(j.Tool)&&ReadyLoad(j).units is var units&&(units>Capacity-Stock||LoadUnits(w)+units>StaffLimit(w)))open=false;  // ↳ Setzt open auf false, falls open&&CropJob(j.Tool)&&ReadyLoad(j)…
+            if(open&&j.Tool=="hen_collect"&&(Coop(j.Id)!.Eggs.Count>Capacity-Stock||LoadUnits(w)>=StaffLimit(w)))open=false;  // ↳ Setzt open auf false, falls open&&j.Tool=="hen_collect"&&(Coop(j.Id…
+            if(!open&&j.Tool=="sow")AddNotice($"{w.Name} lässt die Aussaat an Beet {j.Id} aus. "+(F.Find(j.Id) is {Crop:""}?  // ↳ Ruft AddNotice auf, falls !open&&j.Tool=="sow"
+                "Die Saat aus diesem Posten ist nicht mehr vorrätig.":"Das Beet ist nicht mehr frei."),BulletinKind.Warning,j.Id,"crew");  // ↳ Ergänzt die Argumente von AddNotice
+            if(!open){Drop(w);return;}  // ↳ Führt den Zweig aus, wenn !open
+        }  // ↳ Ende von Bedingung StaffTools.Contains(j.Tool)&&a…
+        if(j.Tool is "water" or "roots" or "hen_water"&&S.Water.Well>0&&S.Water.Can<Math.Min(S.Water.LitresPerCan,StaffWater(j))){  // ↳ Führt den Zweig aus, wenn j.Tool is "water" or "roots" or…
+            a.Jobs.Insert(0,new("fill",Well.Door,Well.Id));w.Way.Clear();a.Work=0;return;  // ↳ Ruft a.Jobs.Insert auf
+        }  // ↳ Ende von Bedingung j.Tool is "water" or "roots" or…
+        if(a.At!=j.Goal){  // ↳ Führt den Zweig aus, wenn a.At!=j.Goal
+            if(w.Way.Count==0){  // ↳ Führt den Zweig aus, wenn w.Way.Count==0
+                if(Map.Find(a.At,j.Goal) is not {} route){  // ↳ Führt den Zweig aus, wenn Map.Find(a.At,j.Goal) is not {} route
+                    Unsown(w,a.Jobs);  // ↳ Ruft Unsown auf
+                    StandDown(w);  // ↳ Ruft StandDown mit w auf
+                    AddNotice($"{w.Name} findet keinen Zugang. Die Aufträge sind wieder offen.",BulletinKind.Warning,j.Id,"crew");  // ↳ Ruft AddNotice auf
+                    return;  // ↳ Beendet den Aufruf
+                }  // ↳ Ende von Bedingung Map.Find(a.At,j.Goal) is not {}…
+                w.Way=route;  // ↳ Setzt w.Way auf route
+            }  // ↳ Ende von Bedingung w.Way.Count==0
+            a.Next=w.Way[0];w.Way.RemoveAt(0);  // ↳ Setzt a.Next auf w.Way[0]
+            if(dt>1e-8)StepWorker(w,dt);  // ↳ Ruft StepWorker auf, falls dt>1e-8
+            return;  // ↳ Beendet den Aufruf
+        }  // ↳ Ende von Bedingung a.At!=j.Goal
+        a.Work+=dt*StaffRate(w,j);  // ↳ Ergänzt a.Work um dt*StaffRate(w,j)
+        if(a.Work+1e-8<Length(j))return;  // ↳ Beendet den Aufruf, falls a.Work+1e-8<Length(j)
+        int previous=S.Lots.Count,health=F.Health;  // ↳ Legt previous, health vom Typ int an
+        var sources=j.Tool=="deliver"&&w.Load!=null?w.Load.Select(id=>FindLot(id)?.Source??0).ToArray():[];  // ↳ Initialisiert sources mit je nach j.Tool=="deliver"&&w… entweder w.Load.Select(id… oder []
+        bool crossed=j.Tool=="harvest"&&F.Find(j.Id) is {} pods&&PollenOf(pods)!=null;  // ↳ Initialisiert crossed mit j.Tool=="harvest"&&F.Find(j.Id) is {}…
+        Result result;  // ↳ Legt result vom Typ Result an
+        if(j.Tool=="deliver"){  // ↳ Führt den Zweig aus, wenn j.Tool=="deliver"
+            int n=LoadUnits(w);w.Load=null;  // ↳ Initialisiert n mit LoadUnits(w)
+            result=Yes($"{w.Name} hat {n} Stück am Haus eingelagert.");  // ↳ Setzt result auf Yes($"{w.Name} hat {n} Stück am Haus…
+        }else result=CostedStep(a,j);  // ↳ Ende von Bedingung j.Tool=="deliver"
+        if(result.Ok&&crossed)AddNotice($"{w.Name} hat das bestäubte Beet {j.Id} frisch geerntet. Die Kreuzung ist verworfen.",BulletinKind.Farm,j.Id,"crew");  // ↳ Ruft AddNotice auf, falls result.Ok&&crossed
         // The farm keeps the experience. The owner's own strength is not spent by employees.
-        F.Health=health;
-        a.Jobs.RemoveAt(0);a.Work=0;w.Way.Clear();Revision++;
-        if(result.Ok&&StaffTools.Contains(j.Tool)){
-            a.Stain(j,F.Find(j.Id)?.Soil.Moisture??S.Water.OpenGround);
-            if(LoadJob(j.Tool)&&S.Lots.Count>previous){
-                w.Load??=[];
-                for(int i=previous;i<S.Lots.Count;i++)w.Load.Add(S.Lots[i].Id);
-            }
-            S.Staff!.Tasks++;
-            Train(w,Demand(j.Tool).Field);
-        }else if(j.Tool=="deliver"&&MayWheel(w))Train(w,"trade");
-        if(j.Tool!="fill"){
+        F.Health=health;  // ↳ Setzt F.Health auf health
+        a.Jobs.RemoveAt(0);a.Work=0;w.Way.Clear();Revision++;  // ↳ Ruft a.Jobs.RemoveAt mit 0 auf
+        if(result.Ok&&StaffTools.Contains(j.Tool)){  // ↳ Führt den Zweig aus, wenn result.Ok&&StaffTools.Contains(j.Tool)
+            a.Stain(j,F.Find(j.Id)?.Soil.Moisture??S.Water.OpenGround);  // ↳ Ruft a.Stain auf
+            if(LoadJob(j.Tool)&&S.Lots.Count>previous){  // ↳ Führt den Zweig aus, wenn LoadJob(j.Tool)&&S.Lots.Count>previous
+                w.Load??=[];  // ↳ Setzt w.Load nur dann auf [], wenn der Wert fehlt
+                for(int i=previous;i<S.Lots.Count;i++)w.Load.Add(S.Lots[i].Id);  // ↳ Wiederholt den Schritt, solange i<S.Lots.Count
+            }  // ↳ Ende von Bedingung LoadJob(j.Tool)&&S.Lots…
+            S.Staff!.Tasks++;  // ↳ Erhöht S.Staff!.Tasks um eins
+            Train(w,Demand(j.Tool).Field);  // ↳ Ruft Train auf
+        }else if(j.Tool=="deliver"&&MayWheel(w))Train(w,"trade");  // ↳ Ende von Bedingung result.Ok&&StaffTools.Contains(j…
+        if(j.Tool!="fill"){  // ↳ Führt den Zweig aus, wenn j.Tool!="fill"
             // Fetching water belongs to the watering that follows.
-            double minutes=Math.Max(0,F.Minutes-w.Began);
-            w.Busy+=minutes;w.Began=F.Minutes;
-            decimal amount=Euro.Round(w.Rate*Decimals.From(minutes)/60m);
-            if(amount>0&&j.Tool!="deliver")LabourDone(j.Id,amount);
-            else if(amount>0&&sources.Length>0)
-                foreach(var part in sources.GroupBy(x=>x))LabourDone(part.Key,Euro.Round(amount*part.Count()/sources.Length));
-        }
-        if(!result.Ok&&CanJob(j.Tool))a.Jobs.RemoveAll(x=>CanJob(x.Tool));
-        if(a.Jobs.Count>0)return;
-        if(F.Minutes<w.Until)Dispatch(w);
-        if(a.Jobs.Count==0&&w.Load!=null)a.Jobs.Add(HomeRun());
-    }
+            double minutes=Math.Max(0,F.Minutes-w.Began);  // ↳ Initialisiert minutes mit den größeren Wert aus (0,F.Minutes-w.Began)
+            w.Busy+=minutes;w.Began=F.Minutes;  // ↳ Ergänzt w.Busy um minutes
+            decimal amount=Euro.Round(w.Rate*Decimals.From(minutes)/60m);  // ↳ Initialisiert amount mit den gerundeten Wert aus (w.Rate*Decimals.From(minutes)/60m)
+            if(amount>0&&j.Tool!="deliver")LabourDone(j.Id,amount);  // ↳ Ruft LabourDone auf, falls amount>0&&j.Tool!="deliver"
+            else if(amount>0&&sources.Length>0)  // ↳ Sonst gilt die Bedingung amount>0&&sources.Length>0
+                foreach(var part in sources.GroupBy(x=>x))LabourDone(part.Key,Euro.Round(amount*part.Count()/sources.Length));  // ↳ Verarbeitet jedes part aus sources.GroupBy(x=>x)
+        }  // ↳ Ende von Bedingung j.Tool!="fill"
+        if(!result.Ok&&CanJob(j.Tool))a.Jobs.RemoveAll(x=>CanJob(x.Tool));  // ↳ Ruft a.Jobs.RemoveAll mit x=>CanJob(x.Tool) auf, falls !result.Ok&&CanJob(j.Tool)
+        if(a.Jobs.Count>0)return;  // ↳ Beendet den Aufruf, falls a.Jobs.Count>0
+        if(F.Minutes<w.Until)Dispatch(w);  // ↳ Ruft Dispatch mit w auf, falls F.Minutes<w.Until
+        if(a.Jobs.Count==0&&w.Load!=null)a.Jobs.Add(HomeRun());  // ↳ Ergänzt HomeRun() in a.Jobs, falls a.Jobs.Count==0&&w.Load!=null
+    }  // ↳ Ende von StepWorker
     // After the end of the shift a step that has begun may end and goods still go home.
-    void CloseShift(Worker w){
-        var a=w.Body;
-        int keep=a.Jobs.Count>0&&(a.Work>0||a.Jobs[0].Tool=="deliver")?1:0;
-        if(a.Jobs.Count>keep){
-            Unsown(w,a.Jobs.Skip(keep));
-            a.Jobs.RemoveRange(keep,a.Jobs.Count-keep);
-            if(keep==0){a.Work=0;w.Way.Clear();}
-            Revision++;
-        }
-        if(a.Jobs.Count==0){
-            if(w.Load!=null)a.Jobs.Add(HomeRun());
-            else if(a.Next==null){
-                w.Until=w.From=0;w.Began=0;a.At=Home.Door;Settle(w);Revision++;
-                AddNotice($"{w.Name} hat die Schicht beendet.",BulletinKind.Farm,0,"crew");
-            }
-        }
-    }
+    void CloseShift(Worker w){  // ↳ Definiert die Aktion CloseShift
+        var a=w.Body;  // ↳ Initialisiert a mit w.Body
+        int keep=a.Jobs.Count>0&&(a.Work>0||a.Jobs[0].Tool=="deliver")?1:0;  // ↳ Initialisiert keep mit je nach a.Jobs.Count>0&&(a… entweder 1 oder 0
+        if(a.Jobs.Count>keep){  // ↳ Führt den Zweig aus, wenn a.Jobs.Count>keep
+            Unsown(w,a.Jobs.Skip(keep));  // ↳ Ruft Unsown auf
+            a.Jobs.RemoveRange(keep,a.Jobs.Count-keep);  // ↳ Ruft a.Jobs.RemoveRange auf
+            if(keep==0){a.Work=0;w.Way.Clear();}  // ↳ Führt den Zweig aus, wenn keep==0
+            Revision++;  // ↳ Erhöht Revision um eins
+        }  // ↳ Ende von Bedingung a.Jobs.Count>keep
+        if(a.Jobs.Count==0){  // ↳ Führt den Zweig aus, wenn a.Jobs.Count==0
+            if(w.Load!=null)a.Jobs.Add(HomeRun());  // ↳ Ergänzt HomeRun() in a.Jobs, falls w.Load!=null
+            else if(a.Next==null){  // ↳ Sonst gilt die Bedingung a.Next==null
+                w.Until=w.From=0;w.Began=0;a.At=Home.Door;Settle(w);Revision++;  // ↳ Setzt w.Until auf w.From=0
+                AddNotice($"{w.Name} hat die Schicht beendet.",BulletinKind.Farm,0,"crew");  // ↳ Ruft AddNotice auf
+            }  // ↳ Ende von Bedingung a.Next==null
+        }  // ↳ Ende von Bedingung a.Jobs.Count==0
+    }  // ↳ Ende von CloseShift
     // Night, dismissal and resignation end everything at once. Goods in the crate already count in the store.
-    void Recall(Worker w){
-        var a=w.Body;
-        if(!w.OnDuty&&a.Jobs.Count==0&&w.Load==null&&!w.Wheel)return;
-        Unsown(w,a.Jobs);
-        a.Jobs.Clear();a.Work=0;a.At=Home.Door;a.Next=null;a.Alpha=0;w.Way.Clear();w.Load=null;w.Wheel=false;
-        w.Until=w.From=0;w.Began=0;Revision++;
-    }
+    void Recall(Worker w){  // ↳ Definiert die Aktion Recall
+        var a=w.Body;  // ↳ Initialisiert a mit w.Body
+        if(!w.OnDuty&&a.Jobs.Count==0&&w.Load==null&&!w.Wheel)return;  // ↳ Beendet den Aufruf, falls !w.OnDuty&&a.Jobs.Count==0&&w.Load=…
+        Unsown(w,a.Jobs);  // ↳ Ruft Unsown auf
+        a.Jobs.Clear();a.Work=0;a.At=Home.Door;a.Next=null;a.Alpha=0;w.Way.Clear();w.Load=null;w.Wheel=false;  // ↳ Leert a.Jobs
+        w.Until=w.From=0;w.Began=0;Revision++;  // ↳ Setzt w.Until auf w.From=0
+    }  // ↳ Ende von Recall
 
     // A changed map never leaves an employee inside a wall or with a job at a site that is gone.
-    void StaffRerouted(){
-        if(S.Staff is not {} book)return;
-        foreach(var w in book.Crew){
-            var a=w.Body;var head=a.Jobs.FirstOrDefault();
-            w.Way.Clear();
-            a.Jobs.RemoveAll(j=>StaffTools.Contains(j.Tool)&&(By(j.Id) is not {} site||site.Door!=j.Goal));
-            if(head!=a.Jobs.FirstOrDefault())a.Work=0;
-            if(a.Next is Cell step&&!Map.Edge(a.At,step)){a.Next=null;a.Alpha=0;}
-            if(!Map.Free(a.At)){a.At=Home.Door;a.Next=null;a.Alpha=0;a.Work=0;}
-            Settle(w);
-        }
-    }
+    void StaffRerouted(){  // ↳ Definiert die Aktion StaffRerouted
+        if(S.Staff is not {} book)return;  // ↳ Beendet den Aufruf, falls S.Staff is not {} book
+        foreach(var w in book.Crew){  // ↳ Verarbeitet jedes w aus book.Crew
+            var a=w.Body;var head=a.Jobs.FirstOrDefault();  // ↳ Initialisiert a mit w.Body
+            w.Way.Clear();  // ↳ Leert w.Way
+            a.Jobs.RemoveAll(j=>StaffTools.Contains(j.Tool)&&(By(j.Id) is not {} site||site.Door!=j.Goal));  // ↳ Ruft a.Jobs.RemoveAll auf
+            if(head!=a.Jobs.FirstOrDefault())a.Work=0;  // ↳ Setzt a.Work auf 0, falls head!=a.Jobs.FirstOrDefault()
+            if(a.Next is Cell step&&!Map.Edge(a.At,step)){a.Next=null;a.Alpha=0;}  // ↳ Führt den Zweig aus, wenn a.Next is Cell step&&!Map.Edge(a.At,step…
+            if(!Map.Free(a.At)){a.At=Home.Door;a.Next=null;a.Alpha=0;a.Work=0;}  // ↳ Führt den Zweig aus, wenn !Map.Free(a.At)
+            Settle(w);  // ↳ Ruft Settle mit w auf
+        }  // ↳ Ende von Schleife über book.Crew
+    }  // ↳ Ende von StaffRerouted
 
     // Structure only. A condition that the day may change is checked when the work begins, never here.
-    internal bool ValidStaff(){
-        if(S.Staff is not {} book)return true;
-        if(book.Crew==null||book.Payroll==null||book.Crew.Count>Applicant.All.Count||book.Payroll.Count>PayrollLimit||
-           book.Hires<book.Crew.Count||book.Shifts<0||book.Tasks<0||book.Courses<0||Crew.Count()>CrewLimit||
-           book.Rules is <0 or >StaffRules||book.Mira is <0 or >127||book.MiraDay<0||book.MiraDay>F.Day)return false;
-        int last=0;
-        foreach(var p in book.Payroll){
-            if(p==null||p.Day<Math.Max(1,last)||p.Day>F.Day||Applicant.Find(p.Who)==null||p.Minutes is <0 or >480||
-               !Euro.Valid(p.Amount)||p.Amount<=0||p.Amount>1000||
-               p.Kind is not ("Schicht" or "Krank" or "Urlaub" or "Abfindung" or "Prämie" or "Fortbildung" or "Überstunden"))return false;
-            last=p.Day;
-        }
-        if(book.Crew.Count(w=>w?.Lead==true)>1)return false;
-        if(book.Ranks is {} ranks&&ranks.Any(r=>!WorkAreas.Contains(r.Key)||r.Value is <1 or >6))return false;
-        if(book.Crew.Any(w=>w?.Ranks is {} own&&own.Any(r=>!WorkAreas.Contains(r.Key)||r.Value is <1 or >6)))return false;
-        if(book.Pins is {} pinned&&(pinned.Count>PinLimit||pinned.Any(p=>!ValidTaskKey(p.Key)||p.Value is <1 or >6)))return false;
-        if(book.Waits is {} waiting&&(waiting.Count>512||waiting.Any(p=>!ValidTaskKey(p.Key)||p.Value is <=0 or >100000)))return false;
-        HashSet<string> keys=[];HashSet<int> sites=[],carried=[];HashSet<(int,string)> stalls=[];
-        int wheels=0,cans=0;
-        foreach(var w in book.Crew){
-            if(w==null||w.Key==null||Applicant.Find(w.Key) is not {} card||!keys.Add(w.Key)||w.Body is not {} a||w.Way==null||
-               w.Skill==null||w.Practice==null||a.Jobs==null)return false;
-            if(a.Id!=10+card.Number||a.Name!=card.Name||a.Wallet!=0||a.Visits!=0||a.Shopping!=null||a.LastPay!=null||
-               a.Dispatch!=null||a.Rest!=0||a.SoilMarks is <0 or >100||!double.IsFinite(a.Metres)||a.Metres<0||
-               !double.IsFinite(a.Work)||a.Work<0||!double.IsFinite(a.Alpha)||!a.At.Inside||!Map.Free(a.At))return false;
-            if(!Enum.IsDefined(w.Kind)||!Euro.Valid(w.Rate)||w.Rate<1||w.Rate>RateCeiling||w.Since<1||w.Since>F.Day||
-               w.Raises is <0 or >40||w.Duties<0||w.Duties>=1<<StaffTools.Length||w.Mood is <0 or >100||
-               w.Content is <0 or >100||w.Sour is <0 or >3||w.Paid<0||w.Paid>F.Day||w.Seen<0||w.Seen>F.Day||
-               w.Holidays is <0 or >6||w.Sick<0||w.Sick>F.Day+3||!double.IsFinite(w.Busy)||w.Busy is <0 or >1440||
-               !double.IsFinite(w.Began)||w.Began is <0 or >1440)return false;
-            if(w.Skill.Count!=StaffFields.Length||!StaffFields.All(f=>w.Skill.TryGetValue(f,out int n)&&n is >=0 and <=5)||
-               !w.Practice.All(e=>StaffFields.Contains(e.Key)&&e.Value is >=0 and <=1000)||
-               w.Focus!=null&&(!StaffFields.Contains(w.Focus)||Level(w,w.Focus)<3))return false;
-            if(w.Lead&&(w.Left||LeadBlock(w)!=""))return false;
-            if(w.Left){
-                if(w.Gone<1||w.Gone>F.Day||w.Days!=0||w.Start!=0||w.Booked!=null||w.Off!=null||w.Wish!=0||w.Study!=null||
-                   w.OnDuty||a.Jobs.Count!=0||w.Load!=null||w.Wheel)return false;
-            }else if(w.Gone!=0||!ValidPlan(w.Kind,w.Days,w.Start))return false;
-            if(w.Booked is {} b&&(w.Kind!=Contract.Aushilfe||b.Day<F.Day||b.Day>F.Day+1||b.Start is <300 or >1200||b.Start%5!=0&&b.Day!=F.Day||
-               b.Minutes is <120 or >360||b.Minutes%30!=0||b.Start+b.Minutes>1320))return false;
-            if(w.Study is {} c&&(!StaffFields.Contains(c.Field)||c.Until<F.Day||c.Until>F.Day+3||Level(w,c.Field)>=5))return false;
-            if(w.Wish!=0&&(w.Wish<=F.Day||w.Wish>F.Day+10||w.Kind==Contract.Aushilfe))return false;
-            if(w.Off is {} off&&(off.Count is <1 or >6||off.Distinct().Count()!=off.Count||off.Any(d=>d<F.Day||d>F.Day+14)||w.Kind==Contract.Aushilfe))return false;
-            if(w.Until is <0 or >1320||w.From<0||w.From>w.Until)return false;
-            if(!w.OnDuty){
-                if(w.From!=0||a.Jobs.Count!=0||w.Load!=null||w.Wheel||w.Way.Count!=0||a.Next!=null||a.Alpha!=0||a.Work!=0)return false;
-                continue;
-            }
-            if(w.Paid!=F.Day||w.Seen!=F.Day||a.Jobs.Count>WorkLimit)return false;
-            if(a.Next is Cell p?!Map.Edge(a.At,p)||a.Alpha is <0 or >=1:a.Alpha!=0)return false;
-            if(a.Work!=0&&(a.Next!=null||a.Jobs.Count==0||a.Jobs[0].Goal!=a.At||a.Work>=Length(a.Jobs[0])))return false;
-            foreach(var j in a.Jobs){
-                if(j.Tool=="fill"){if(j!=new TaskOrder("fill",Well.Door,Well.Id))return false;continue;}
-                if(j.Tool=="deliver"){if(j!=HomeRun())return false;continue;}
-                if(!StaffTools.Contains(j.Tool)||By(j.Id) is not {Owner:0} site||
-                   (j.Tool=="sow"?!Content.Crop(j.K)||!Planting.Valid(j.Density)||j.Line<0||
-                       j!=new TaskOrder("sow",site.Door,site.Id,j.K){Density=j.Density,Line=j.Line}:
-                       j with{WaterTarget=null,DoseLitres=null}!=new TaskOrder(j.Tool,site.Door,site.Id))||
-                   j.Tool!="water"&&(j.WaterTarget!=null||j.DoseLitres!=null)||j.WaterTarget is <0 or >=100||
-                   j.DoseLitres!=null&&(j.WaterTarget!=null||!Irrigation.ValidDose(j.DoseLitres)))return false;
+    internal bool ValidStaff(){  // ↳ Definiert ValidStaff mit Rückgabetyp bool
+        if(S.Staff is not {} book)return true;  // ↳ Liefert true, falls S.Staff is not {} book
+        if(book.Crew==null||book.Payroll==null||book.Crew.Count>Applicant.All.Count||book.Payroll.Count>PayrollLimit||  // ↳ Liefert false, falls book.Crew==null||book.Payroll=…
+           book.Hires<book.Crew.Count||book.Shifts<0||book.Tasks<0||book.Courses<0||Crew.Count()>CrewLimit||  // ↳ Verknüpft die Teilausdrücke mit <
+           book.Rules is <0 or >StaffRules||book.Mira is <0 or >127||book.MiraDay<0||book.MiraDay>F.Day)return false;  // ↳ Ergänzt die Bedingung book.Crew==null||book.Payroll==null||book…
+        int last=0;  // ↳ Initialisiert last mit 0
+        foreach(var p in book.Payroll){  // ↳ Verarbeitet jedes p aus book.Payroll
+            if(p==null||p.Day<Math.Max(1,last)||p.Day>F.Day||Applicant.Find(p.Who)==null||p.Minutes is <0 or >480||  // ↳ Liefert false, falls p==null||p.Day<Math.Max(1,last)||p.Day>F…
+               !Euro.Valid(p.Amount)||p.Amount<=0||p.Amount>1000||  // ↳ Ergänzt die Bedingung p==null||p.Day<Math.Max(1,last)||p.Day>F…
+               p.Kind is not ("Schicht" or "Krank" or "Urlaub" or "Abfindung" or "Prämie" or "Fortbildung" or "Überstunden"))return false;  // ↳ Ergänzt die Bedingung p==null||p.Day<Math.Max(1,last)||p.Day>F…
+            last=p.Day;  // ↳ Setzt last auf p.Day
+        }  // ↳ Ende von Schleife über book.Payroll
+        if(book.Crew.Count(w=>w?.Lead==true)>1)return false;  // ↳ Liefert false, falls book.Crew.Count(w=>w?.Lead==true)>1
+        if(book.Ranks is {} ranks&&ranks.Any(r=>!WorkAreas.Contains(r.Key)||r.Value is <1 or >6))return false;  // ↳ Liefert false, falls book.Ranks is {} ranks&&ranks.Any(r…
+        if(book.Crew.Any(w=>w?.Ranks is {} own&&own.Any(r=>!WorkAreas.Contains(r.Key)||r.Value is <1 or >6)))return false;  // ↳ Liefert false, falls book.Crew.Any(w=>w?.Ranks is {} own&&own…
+        if(book.Pins is {} pinned&&(pinned.Count>PinLimit||pinned.Any(p=>!ValidTaskKey(p.Key)||p.Value is <1 or >6)))return false;  // ↳ Liefert false, falls book.Pins is {} pinned&&(pinned…
+        if(book.Waits is {} waiting&&(waiting.Count>512||waiting.Any(p=>!ValidTaskKey(p.Key)||p.Value is <=0 or >100000)))return false;  // ↳ Liefert false, falls book.Waits is {} waiting&&(waiting…
+        HashSet<string> keys=[];HashSet<int> sites=[],carried=[];HashSet<(int,string)> stalls=[];  // ↳ Initialisiert keys mit []
+        int wheels=0,cans=0;  // ↳ Legt wheels, cans vom Typ int an
+        foreach(var w in book.Crew){  // ↳ Verarbeitet jedes w aus book.Crew
+            if(w==null||w.Key==null||Applicant.Find(w.Key) is not {} card||!keys.Add(w.Key)||w.Body is not {} a||w.Way==null||  // ↳ Liefert false, falls w==null||w.Key==null||Applicant.Find(w…
+               w.Skill==null||w.Practice==null||a.Jobs==null)return false;  // ↳ Verknüpft die Teilausdrücke mit ==
+            if(a.Id!=10+card.Number||a.Name!=card.Name||a.Wallet!=0||a.Visits!=0||a.Shopping!=null||a.LastPay!=null||  // ↳ Liefert false, falls a.Id!=10+card.Number||a.Name!=card…
+               a.Dispatch!=null||a.Rest!=0||a.SoilMarks is <0 or >100||!double.IsFinite(a.Metres)||a.Metres<0||  // ↳ Verknüpft die Teilausdrücke mit !=
+               !double.IsFinite(a.Work)||a.Work<0||!double.IsFinite(a.Alpha)||!a.At.Inside||!Map.Free(a.At))return false;  // ↳ Ergänzt die Bedingung a.Id!=10+card.Number||a.Name!=card.Name||a…
+            if(!Enum.IsDefined(w.Kind)||!Euro.Valid(w.Rate)||w.Rate<1||w.Rate>RateCeiling||w.Since<1||w.Since>F.Day||  // ↳ Liefert false, falls !Enum.IsDefined(w.Kind)||!Euro.Valid(w…
+               w.Raises is <0 or >40||w.Duties<0||w.Duties>=1<<StaffTools.Length||w.Mood is <0 or >100||  // ↳ Ergänzt die Bedingung !Enum.IsDefined(w.Kind)||!Euro.Valid(w…
+               w.Content is <0 or >100||w.Sour is <0 or >3||w.Paid<0||w.Paid>F.Day||w.Seen<0||w.Seen>F.Day||  // ↳ Ergänzt die Bedingung !Enum.IsDefined(w.Kind)||!Euro.Valid(w…
+               w.Holidays is <0 or >6||w.Sick<0||w.Sick>F.Day+3||!double.IsFinite(w.Busy)||w.Busy is <0 or >1440||  // ↳ Ergänzt die Bedingung !Enum.IsDefined(w.Kind)||!Euro.Valid(w…
+               !double.IsFinite(w.Began)||w.Began is <0 or >1440)return false;  // ↳ Ergänzt die Bedingung !Enum.IsDefined(w.Kind)||!Euro.Valid(w…
+            if(w.Skill.Count!=StaffFields.Length||!StaffFields.All(f=>w.Skill.TryGetValue(f,out int n)&&n is >=0 and <=5)||  // ↳ Liefert false, falls w.Skill.Count!=StaffFields…
+               !w.Practice.All(e=>StaffFields.Contains(e.Key)&&e.Value is >=0 and <=1000)||  // ↳ Ergänzt die Bedingung w.Skill.Count!=StaffFields…
+               w.Focus!=null&&(!StaffFields.Contains(w.Focus)||Level(w,w.Focus)<3))return false;  // ↳ Verknüpft die Teilausdrücke mit &&
+            if(w.Lead&&(w.Left||LeadBlock(w)!=""))return false;  // ↳ Liefert false, falls w.Lead&&(w.Left||LeadBlock(w)!="")
+            if(w.Left){  // ↳ Führt den Zweig aus, wenn w.Left
+                if(w.Gone<1||w.Gone>F.Day||w.Days!=0||w.Start!=0||w.Booked!=null||w.Off!=null||w.Wish!=0||w.Study!=null||  // ↳ Liefert false, falls w.Gone<1||w.Gone>F.Day||w.Days!=0||w…
+                   w.OnDuty||a.Jobs.Count!=0||w.Load!=null||w.Wheel)return false;  // ↳ Ergänzt die Bedingung w.Gone<1||w.Gone>F.Day||w.Days!=0||w…
+            }else if(w.Gone!=0||!ValidPlan(w.Kind,w.Days,w.Start))return false;  // ↳ Ende von Bedingung w.Left
+            if(w.Booked is {} b&&(w.Kind!=Contract.Aushilfe||b.Day<F.Day||b.Day>F.Day+1||b.Start is <300 or >1200||b.Start%5!=0&&b.Day!=F.Day||  // ↳ Liefert false, falls w.Booked is {} b&&(w.Kind!=Contract…
+               b.Minutes is <120 or >360||b.Minutes%30!=0||b.Start+b.Minutes>1320))return false;  // ↳ Ergänzt die Bedingung w.Booked is {} b&&(w.Kind!=Contract…
+            if(w.Study is {} c&&(!StaffFields.Contains(c.Field)||c.Until<F.Day||c.Until>F.Day+3||Level(w,c.Field)>=5))return false;  // ↳ Liefert false, falls w.Study is {} c&&(!StaffFields.Contains…
+            if(w.Wish!=0&&(w.Wish<=F.Day||w.Wish>F.Day+10||w.Kind==Contract.Aushilfe))return false;  // ↳ Liefert false, falls w.Wish!=0&&(w.Wish<=F.Day||w.Wish>F.Day…
+            if(w.Off is {} off&&(off.Count is <1 or >6||off.Distinct().Count()!=off.Count||off.Any(d=>d<F.Day||d>F.Day+14)||w.Kind==Contract.Aushilfe))return false;  // ↳ Liefert false, falls w.Off is {} off&&(off.Count is <1 or…
+            if(w.Until is <0 or >1320||w.From<0||w.From>w.Until)return false;  // ↳ Liefert false, falls w.Until is <0 or >1320||w.From<0||w…
+            if(!w.OnDuty){  // ↳ Führt den Zweig aus, wenn !w.OnDuty
+                if(w.From!=0||a.Jobs.Count!=0||w.Load!=null||w.Wheel||w.Way.Count!=0||a.Next!=null||a.Alpha!=0||a.Work!=0)return false;  // ↳ Liefert false, falls w.From!=0||a.Jobs.Count!=0||w.Load!…
+                continue;  // ↳ Wechselt zum nächsten Durchlauf
+            }  // ↳ Ende von Bedingung !w.OnDuty
+            if(w.Paid!=F.Day||w.Seen!=F.Day||a.Jobs.Count>WorkLimit)return false;  // ↳ Liefert false, falls w.Paid!=F.Day||w.Seen!=F.Day||a.Jobs…
+            if(a.Next is Cell p?!Map.Edge(a.At,p)||a.Alpha is <0 or >=1:a.Alpha!=0)return false;  // ↳ Liefert false, falls a.Next is Cell p?!Map.Edge(a.At,p)||a…
+            if(a.Work!=0&&(a.Next!=null||a.Jobs.Count==0||a.Jobs[0].Goal!=a.At||a.Work>=Length(a.Jobs[0])))return false;  // ↳ Liefert false, falls a.Work!=0&&(a.Next!=null||a.Jobs.Count=…
+            foreach(var j in a.Jobs){  // ↳ Verarbeitet jedes j aus a.Jobs
+                if(j.Tool=="fill"){if(j!=new TaskOrder("fill",Well.Door,Well.Id))return false;continue;}  // ↳ Führt den Zweig aus, wenn j.Tool=="fill"
+                if(j.Tool=="deliver"){if(j!=HomeRun())return false;continue;}  // ↳ Führt den Zweig aus, wenn j.Tool=="deliver"
+                if(!StaffTools.Contains(j.Tool)||By(j.Id) is not {Owner:0} site||  // ↳ Liefert false, falls !StaffTools.Contains(j.Tool)||By(j.Id)…
+                   (j.Tool=="sow"?!Content.Crop(j.K)||!Planting.Valid(j.Density)||j.Line<0||  // ↳ Ergänzt die Bedingung !StaffTools.Contains(j.Tool)||By(j.Id) is…
+                       j!=new TaskOrder("sow",site.Door,site.Id,j.K){Density=j.Density,Line=j.Line,SeedUnits=j.SeedUnits}:  // ↳ Verknüpft die Teilausdrücke mit !=
+                       j with{WaterTarget=null,DoseLitres=null}!=new TaskOrder(j.Tool,site.Door,site.Id))||  // ↳ Verknüpft die Teilausdrücke mit !=
+                   j.Tool!="water"&&(j.WaterTarget!=null||j.DoseLitres!=null)||j.WaterTarget is <0 or >=100||  // ↳ Verknüpft die Teilausdrücke mit &&
+                   j.DoseLitres!=null&&(j.WaterTarget!=null||!Irrigation.ValidDose(j.DoseLitres)))return false;  // ↳ Verknüpft die Teilausdrücke mit &&
                 // One actor per bed or tree. At a stable each task has one actor.
-                if(site.Kind=="coop"||CoopJob(j.Tool)){
-                    if(site.Kind!="coop"||!CoopJob(j.Tool)||Coop(j.Id)==null||!stalls.Add((j.Id,j.Tool)))return false;
-                }else if(!sites.Add(j.Id)||(site.Kind=="apple"?j.Tool is not ("pick" or "roots")||Fruit(j.Id)==null:
-                    !site.Grows||j.Tool is "pick" or "roots"||F.Find(j.Id)==null))return false;
-            }
-            if(a.Jobs.Any(j=>CanJob(j.Tool))&&++cans>1)return false;
-            if(w.Way.Count>0){
-                if(a.Jobs.Count==0||w.Way.Count>Cell.Count)return false;
-                Cell at=a.Next??a.At;HashSet<Cell> seen=[at];
-                foreach(var step in w.Way){
-                    if(!seen.Add(step)||!Map.Edge(at,step))return false;
-                    at=step;
-                }
-                if(at!=a.Jobs[0].Goal)return false;
-            }
-            if(w.Load is {} load){
-                if(load.Count is <1 or >BarrowLimit||LoadUnits(w)>BarrowLimit)return false;
-                foreach(int id in load)
-                    if(!carried.Add(id)||FindLot(id) is not {Store:0,HeldSince:0}||Carried(id))return false;
-            }
-            if(w.Wheel&&(!HasBarrow||!MayWheel(w)||++wheels>1||w.Load==null&&!a.Jobs.Any(j=>LoadJob(j.Tool)||j.Tool=="deliver")))return false;
-        }
-        return true;
-    }
-}
+                if(site.Kind=="coop"||CoopJob(j.Tool)){  // ↳ Führt den Zweig aus, wenn site.Kind=="coop"||CoopJob(j.Tool)
+                    if(site.Kind!="coop"||!CoopJob(j.Tool)||Coop(j.Id)==null||!stalls.Add((j.Id,j.Tool)))return false;  // ↳ Liefert false, falls site.Kind!="coop"||!CoopJob(j.Tool…
+                }else if(!sites.Add(j.Id)||(site.Kind=="apple"?j.Tool is not ("pick" or "roots")||Fruit(j.Id)==null:  // ↳ Ende von Bedingung site.Kind=="coop"||CoopJob(j…
+                    !site.Grows||j.Tool is "pick" or "roots"||F.Find(j.Id)==null))return false;  // ↳ Verknüpft die Teilausdrücke mit ||
+            }  // ↳ Ende von Schleife über a.Jobs
+            if(a.Jobs.Any(j=>CanJob(j.Tool))&&++cans>1)return false;  // ↳ Liefert false, falls a.Jobs.Any(j=>CanJob(j.Tool))&&++cans>1
+            if(w.Way.Count>0){  // ↳ Führt den Zweig aus, wenn w.Way.Count>0
+                if(a.Jobs.Count==0||w.Way.Count>Cell.Count)return false;  // ↳ Liefert false, falls a.Jobs.Count==0||w.Way.Count>Cell.Count
+                Cell at=a.Next??a.At;HashSet<Cell> seen=[at];  // ↳ Initialisiert at mit a.Next oder ersatzweise a.At
+                foreach(var step in w.Way){  // ↳ Verarbeitet jedes step aus w.Way
+                    if(!seen.Add(step)||!Map.Edge(at,step))return false;  // ↳ Liefert false, falls !seen.Add(step)||!Map.Edge(at,step)
+                    at=step;  // ↳ Setzt at auf step
+                }  // ↳ Ende von Schleife über w.Way
+                if(at!=a.Jobs[0].Goal)return false;  // ↳ Liefert false, falls at!=a.Jobs[0].Goal
+            }  // ↳ Ende von Bedingung w.Way.Count>0
+            if(w.Load is {} load){  // ↳ Führt den Zweig aus, wenn w.Load is {} load
+                if(load.Count is <1 or >BarrowLimit||LoadUnits(w)>BarrowLimit)return false;  // ↳ Liefert false, falls load.Count is <1 or >BarrowLimit||LoadUn…
+                foreach(int id in load)  // ↳ Verarbeitet jedes id aus load
+                    if(!carried.Add(id)||FindLot(id) is not {Store:0,HeldSince:0}||Carried(id))return false;  // ↳ Liefert false, falls !carried.Add(id)||FindLot(id) is not…
+            }  // ↳ Ende von Bedingung w.Load is {} load
+            if(w.Wheel&&(!HasBarrow||!MayWheel(w)||++wheels>1||w.Load==null&&!a.Jobs.Any(j=>LoadJob(j.Tool)||j.Tool=="deliver")))return false;  // ↳ Liefert false, falls w.Wheel&&(!HasBarrow||!MayWheel(w)||+…
+        }  // ↳ Ende von Schleife über book.Crew
+        return true;  // ↳ Liefert true
+    }  // ↳ Ende von ValidStaff
+}  // ↳ Ende von Valley

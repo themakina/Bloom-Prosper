@@ -1,9 +1,9 @@
-using Godot;
-namespace Tal;
+using Godot;  // ↳ Importiert Godot
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-internal static class TreeFinish
-{
-    public static void Bind(ShaderMaterial finish)=>Haven.Bark(finish);
+internal static class TreeFinish  // ↳ Definiert die Klasse TreeFinish
+{  // ↳ Beginn von TreeFinish
+    public static void Bind(ShaderMaterial finish)=>Haven.Bark(finish);  // ↳ Bind liefert Haven.Bark(finish)
     // Shared between orchard, forest and volunteer trees. A delayed spring
     // or a cold autumn shifts the bud window, evergreens bypass this curve.
     public const string Code=SurfaceSet.Detail+"""
@@ -50,5 +50,5 @@ internal static class TreeFinish
             float flower=smoothstep(.04,.27,day)*(1.-smoothstep(.5,.79,day));
             return vec3(leaves,rust,flower);
         }
-        """;
-}
+        """;  // ↳ Ergänzt das Feld Code
+}  // ↳ Ende von TreeFinish

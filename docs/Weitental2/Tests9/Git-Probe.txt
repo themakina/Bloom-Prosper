@@ -1,5 +1,0 @@
-OK Wiederaufnahme · 0.2.0.8 · c25454e1c42fb3c633a76845d03fb1c254882a43 · 677 Dateien · 14 Refs · cf670681659e3d6a0f79ccdd9cb404e363f9612a8775875e81fe205d650a15d8
-OK Symbole · Überladungen, Verschieben, Änderung, Zugang, Verlust, Top-Level und Dubletten
-OK Dezimalwechsel · nur geprüfte Signaturpaare, Inhalte und Dateien, kein fehlendes oder doppeltes Ziel
-OK Archiv · lokales Testbundle, falscher Abstand, Vorprüfung, Tags, Zweige, Wiederholung, Kollision, HEAD und Arbeitsbaum. Kein Alpha-Import.
-OK Wiederaufnahme · falsche Version, abweichender Zweig, Fremddatei und veränderter Inhalt abgelehnt

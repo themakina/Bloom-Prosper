@@ -1,100 +1,100 @@
-using Godot;
-using Bloom;
-namespace Tal;
+using Godot;  // ↳ Importiert Godot
+using Bloom;  // ↳ Importiert Bloom
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public partial class Main
-{
+public partial class Main  // ↳ Definiert die Klasse Main
+{  // ↳ Beginn von Main
     // Betriebsübersicht im Hofbuch (BP-106.02). Geprüft werden der Weg aus dem Hofbuch, eine Zeile mit
     // Zeigen je Bereich, die Regeln für Bedienelemente, dass Lesen den Hof nicht verändert, und dass jedes
     // Zeigen an seinem Ziel ankommt. Die Werte selbst prüft die Kernprobe OK BETRIEBSÜBERSICHT.
-    IEnumerable<int> OverviewChecks(){
-        phase="Betriebsübersicht";
-        LoadWorld(Valley.Create(263));V.F.Money=400;Open("");yield return 0;
-        var quiet=ValleyStore.Encode(V);
+    IEnumerable<int> OverviewChecks(){  // ↳ Definiert OverviewChecks mit Rückgabetyp IEnumerable<int>
+        phase="Betriebsübersicht";  // ↳ Setzt phase auf "Betriebsübersicht"
+        LoadWorld(Valley.Create(263));V.F.Money=400;Open("");yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
+        var quiet=ValleyStore.Encode(V);  // ↳ Initialisiert quiet mit ValleyStore.Encode(V)
         // Über die Übersicht zurück aufs Tagesbuch, gleich welche Seite eine frühere Probe offen ließ.
-        Ui.OpenOverview();yield return 0;yield return 0;
-        Hit("Übersicht Tagesbuch");yield return 0;yield return 0;
-        Must(Panel=="ledger"&&Ui.ReviewTab==0,"Zurück zum Tagesbuch");
+        Ui.OpenOverview();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenOverview auf
+        Hit("Übersicht Tagesbuch");yield return 0;yield return 0;  // ↳ Löst „Übersicht Tagesbuch“ im Test aus
+        Must(Panel=="ledger"&&Ui.ReviewTab==0,"Zurück zum Tagesbuch");  // ↳ Prüft „Zurück zum Tagesbuch“
         // Die Hofbuchseite mit der neuen Schaltfläche in der unteren Reihe hält dieselben Regeln ein.
-        int regions=Ui.AuditPremium();
-        Hit("Betriebsübersicht");yield return 0;yield return 0;
-        var lines=V.Overview();
-        Must(Panel=="ledger"&&Ui.ReviewTab==Hud.OverviewTab&&lines.Count==9&&lines.All(l=>Ui.HasAction("Übersicht "+l.Title)),"Eine Zeile je Bereich");
-        regions+=Ui.AuditPremium();
-        Open("");yield return 0;
-        Must(ValleyStore.Encode(V).SequenceEqual(quiet),"Lesen änderte den Hof");
+        int regions=Ui.AuditPremium();  // ↳ Initialisiert regions mit Ui.AuditPremium()
+        Hit("Betriebsübersicht");yield return 0;yield return 0;  // ↳ Löst „Betriebsübersicht“ im Test aus
+        var lines=V.Overview();  // ↳ Initialisiert lines mit V.Overview()
+        Must(Panel=="ledger"&&Ui.ReviewTab==Hud.OverviewTab&&lines.Count==9&&lines.All(l=>Ui.HasAction("Übersicht "+l.Title)),"Eine Zeile je Bereich");  // ↳ Prüft „Eine Zeile je Bereich“
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        Must(ValleyStore.Encode(V).SequenceEqual(quiet),"Lesen änderte den Hof");  // ↳ Prüft „Lesen änderte den Hof“
 
-        int reached=0;
-        foreach(var line in lines){
-            Open("ledger");yield return 0;
-            Ui.OpenOverview();yield return 0;yield return 0;
-            Hit("Übersicht "+line.Title);yield return 0;yield return 0;
-            bool ok=line.Target switch{
-                "finance"=>Panel=="ledger"&&Ui.ReviewTab==3,
-                "staff"=>Panel=="staff",
-                "tasks"=>Panel=="staff"&&Ui.StaffPage==1,
-                "freight"=>Panel=="shop"&&Ui.SupplyBoardOpen,
-                "deal"=>Panel=="village"&&Ui.DealView,
-                "store"=>Panel=="shop",
-                "harvest"=>Tool=="harvest",
-                "plants"=>Tool=="water"&&Panel=="waterplan",
-                "causes"=>Panel=="ledger"&&Ui.ReviewTab==Hud.CausesTab,
-                var t=>Panel=="ledger"&&Ui.ReviewTab==Hud.ChainTab&&"chain:"+Ui.ChainName==t
-            };
-            Must(ok,$"Ziel {line.Target} für {line.Title}");
-            reached++;
-            if(Tool!="look")SwitchTool("look");
-            Open("");yield return 0;
-        }
+        int reached=0;  // ↳ Initialisiert reached mit 0
+        foreach(var line in lines){  // ↳ Verarbeitet jedes line aus lines
+            Open("ledger");yield return 0;  // ↳ Ruft Open mit "ledger" auf
+            Ui.OpenOverview();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenOverview auf
+            Hit("Übersicht "+line.Title);yield return 0;yield return 0;  // ↳ Ruft Hit auf
+            bool ok=line.Target switch{  // ↳ Initialisiert ok mit den passenden Fall für line.Target
+                "finance"=>Panel=="ledger"&&Ui.ReviewTab==3,  // ↳ Für "finance" gilt Panel=="ledger"&&Ui.ReviewTab==3
+                "staff"=>Panel=="staff",  // ↳ Für "staff" gilt Panel=="staff"
+                "tasks"=>Panel=="staff"&&Ui.StaffPage==1,  // ↳ Für "tasks" gilt Panel=="staff"&&Ui.StaffPage==1
+                "freight"=>Panel=="shop"&&Ui.SupplyBoardOpen,  // ↳ Für "freight" gilt Panel=="shop"&&Ui.SupplyBoardOpen
+                "deal"=>Panel=="village"&&Ui.DealView,  // ↳ Für "deal" gilt Panel=="village"&&Ui.DealView
+                "store"=>Panel=="shop",  // ↳ Für "store" gilt Panel=="shop"
+                "harvest"=>Tool=="harvest",  // ↳ Für "harvest" gilt Tool=="harvest"
+                "plants"=>Tool=="water"&&Panel=="waterplan",  // ↳ Für "plants" gilt Tool=="water"&&Panel=="waterplan"
+                "causes"=>Panel=="ledger"&&Ui.ReviewTab==Hud.CausesTab,  // ↳ Für "causes" gilt Panel=="ledger"&&Ui.ReviewTab==Hud…
+                var t=>Panel=="ledger"&&Ui.ReviewTab==Hud.ChainTab&&"chain:"+Ui.ChainName==t  // ↳ Für var t gilt Panel=="ledger"&&Ui.ReviewTab==Hud…
+            };  // ↳ Ende von Schleife über lines
+            Must(ok,$"Ziel {line.Target} für {line.Title}");  // ↳ Prüft ok
+            reached++;  // ↳ Erhöht reached um eins
+            if(Tool!="look")SwitchTool("look");  // ↳ Ruft SwitchTool mit "look" auf, falls Tool!="look"
+            Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        }  // ↳ Ende von Schleife über lines
         // Zwei Beete, eines trocken: Kritische Pflanzen nennt das Beet, und "Zum Beet" führt in der Hofansicht dorthin.
-        var beds=new List<int>();
-        for(int z=0;z<=12&&beds.Count<2;z+=2)for(int x=-2;x<=12&&beds.Count<2;x+=2){
-            var c=new Cell(x,z);
-            if(!V.Order("hoe",c).Ok)continue;
-            for(int i=0;V.Busy&&i<4000;i++)V.Advance(.4);
-            Must(V.Order("sow",c,"radish").Ok,"Aussaat");
-            for(int i=0;V.Busy&&i<4000;i++)V.Advance(.4);
-            beds.Add(V.At(c)!.Id);
-        }
-        Must(beds.Count==2,"Zwei Beete");
-        foreach(int id in beds)V.F.Find(id)!.Soil.Moisture=5;
-        Open("ledger");yield return 0;
-        Ui.OpenOverview();yield return 0;yield return 0;
-        var placed=V.Overview().Where(l=>l.Site>0).ToList();
-        Must(placed.Any(l=>l.Key=="plants"&&beds.Contains(l.Site))&&placed.All(l=>Ui.HasAction("Übersicht Ort "+l.Title)),"Kritisches Beet mit Ort");
-        regions+=Ui.AuditPremium();
-        int jumps=0;
-        foreach(var line in placed){
-            Open("ledger");yield return 0;
-            Ui.OpenOverview();yield return 0;yield return 0;
-            Hit("Übersicht Ort "+line.Title);yield return 0;yield return 0;
-            Must(Panel=="info"&&Selected==line.Site,$"Ort {line.Site} für {line.Title}");
-            jumps++;
-            Open("");yield return 0;
-        }
+        var beds=new List<int>();  // ↳ Initialisiert beds mit ein neues Objekt vom Typ List<int>
+        for(int z=0;z<=12&&beds.Count<2;z+=2)for(int x=-2;x<=12&&beds.Count<2;x+=2){  // ↳ Wiederholt den Schritt, solange z<=12&&beds.Count<2
+            var c=new Cell(x,z);  // ↳ Initialisiert c mit ein neues Objekt vom Typ Cell
+            if(!V.Order("hoe",c).Ok)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !V.Order("hoe",c).Ok
+            for(int i=0;V.Busy&&i<4000;i++)V.Advance(.4);  // ↳ Wiederholt den Schritt, solange V.Busy&&i<4000
+            Must(V.Order("sow",c,"radish").Ok,"Aussaat");  // ↳ Prüft „Aussaat“
+            for(int i=0;V.Busy&&i<4000;i++)V.Advance(.4);  // ↳ Wiederholt den Schritt, solange V.Busy&&i<4000
+            beds.Add(V.At(c)!.Id);  // ↳ Ergänzt V.At(c)!.Id in beds
+        }  // ↳ Ende von Zählschleife
+        Must(beds.Count==2,"Zwei Beete");  // ↳ Prüft „Zwei Beete“
+        foreach(int id in beds)V.F.Find(id)!.Soil.Moisture=5;  // ↳ Verarbeitet jedes id aus beds
+        Open("ledger");yield return 0;  // ↳ Ruft Open mit "ledger" auf
+        Ui.OpenOverview();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenOverview auf
+        var placed=V.Overview().Where(l=>l.Site>0).ToList();  // ↳ Initialisiert placed mit eine Liste aus V.Overview().Where(l=>l.Site>0)
+        Must(placed.Any(l=>l.Key=="plants"&&beds.Contains(l.Site))&&placed.All(l=>Ui.HasAction("Übersicht Ort "+l.Title)),"Kritisches Beet mit Ort");  // ↳ Prüft „Kritisches Beet mit Ort“
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        int jumps=0;  // ↳ Initialisiert jumps mit 0
+        foreach(var line in placed){  // ↳ Verarbeitet jedes line aus placed
+            Open("ledger");yield return 0;  // ↳ Ruft Open mit "ledger" auf
+            Ui.OpenOverview();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenOverview auf
+            Hit("Übersicht Ort "+line.Title);yield return 0;yield return 0;  // ↳ Ruft Hit auf
+            Must(Panel=="info"&&Selected==line.Site,$"Ort {line.Site} für {line.Title}");  // ↳ Prüft Panel=="info"&&Selected==line…
+            jumps++;  // ↳ Erhöht jumps um eins
+            Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        }  // ↳ Ende von Schleife über placed
         // Tomke fehlt heute: Personal nennt sie, und "Zur Person" öffnet sie im Fenster Personal.
-        Must(V.Engage("tomke",Contract.Vollzeit).Ok,"Tomke eingestellt");
-        V.S.Staff!.Crew.First(w=>w.Key=="tomke").Sick=V.F.Day;
-        Open("ledger");yield return 0;
-        Ui.OpenOverview();yield return 0;yield return 0;
-        Must(V.Overview().Single(l=>l.Key=="staff").Person=="tomke"&&Ui.HasAction("Übersicht Person Personal"),"Fehlende Person mit Verweis");
-        regions+=Ui.AuditPremium();
-        Hit("Übersicht Person Personal");yield return 0;yield return 0;
-        Must(Panel=="staff"&&Ui.StaffView.Person=="tomke","Zur Person");
-        Open("");yield return 0;
+        Must(V.Engage("tomke",Contract.Vollzeit).Ok,"Tomke eingestellt");  // ↳ Prüft „Tomke eingestellt“
+        V.S.Staff!.Crew.First(w=>w.Key=="tomke").Sick=V.F.Day;  // ↳ Setzt V.S.Staff!.Crew.First(w=>w.Key… auf V.F.Day
+        Open("ledger");yield return 0;  // ↳ Ruft Open mit "ledger" auf
+        Ui.OpenOverview();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenOverview auf
+        Must(V.Overview().Single(l=>l.Key=="staff").Person=="tomke"&&Ui.HasAction("Übersicht Person Personal"),"Fehlende Person mit Verweis");  // ↳ Prüft „Fehlende Person mit Verweis“
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Hit("Übersicht Person Personal");yield return 0;yield return 0;  // ↳ Löst „Übersicht Person Personal“ im Test aus
+        Must(Panel=="staff"&&Ui.StaffView.Person=="tomke","Zur Person");  // ↳ Prüft „Zur Person“
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
         // Liefervertrag über Tomaten ohne Ware im Haus: Lieferungen ist wichtig, und Zeigen öffnet den Vertrag im Dorfhandel.
-        Must(V.SignDeal(V.DealQuote("tomato")).Ok,"Liefervertrag geschlossen");
-        Open("ledger");yield return 0;
-        Ui.OpenOverview();yield return 0;yield return 0;
-        var freight=V.Overview().Single(l=>l.Key=="freight");
-        Must(freight.Level==2&&freight.Target=="deal"&&freight.Cause.StartsWith("Für die Vertragslieferung in ",StringComparison.Ordinal)&&
-            Ui.HasAction("Übersicht Lieferungen"),"Gefährdete Vertragslieferung: "+freight.Cause);
-        regions+=Ui.AuditPremium();
-        Hit("Übersicht Lieferungen");yield return 0;yield return 0;
-        Must(Panel=="village"&&Ui.DealView,"Zum Liefervertrag");
-        Hit("Kaufanfragen");yield return 0;yield return 0;
-        Must(!Ui.DealView,"Zurück zu den Anfragen");
-        Open("");yield return 0;
-        GD.Print($"OK BETRIEBSÜBERSICHT IM HOFBUCH · {lines.Count} Zeilen · {reached} Ziele erreicht · {jumps} Sprünge zum Beet · Sprung zur fehlenden Person · Lieferungen zum Lieferplan im Fachmarkt · Sprung zum gefährdeten Liefervertrag · Lesen ohne Wirkung · {regions} Bedienflächen geprüft");
-    }
-}
+        Must(V.SignDeal(V.DealQuote("tomato")).Ok,"Liefervertrag geschlossen");  // ↳ Prüft „Liefervertrag geschlossen“
+        Open("ledger");yield return 0;  // ↳ Ruft Open mit "ledger" auf
+        Ui.OpenOverview();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenOverview auf
+        var freight=V.Overview().Single(l=>l.Key=="freight");  // ↳ Initialisiert freight mit den eindeutigen Treffer aus V.Overview()
+        Must(freight.Level==2&&freight.Target=="deal"&&freight.Cause.StartsWith("Für die Vertragslieferung in ",StringComparison.Ordinal)&&  // ↳ Prüft freight.Level==2&&freight.Target…
+            Ui.HasAction("Übersicht Lieferungen"),"Gefährdete Vertragslieferung: "+freight.Cause);  // ↳ Ruft Ui.HasAction auf
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Hit("Übersicht Lieferungen");yield return 0;yield return 0;  // ↳ Löst „Übersicht Lieferungen“ im Test aus
+        Must(Panel=="village"&&Ui.DealView,"Zum Liefervertrag");  // ↳ Prüft „Zum Liefervertrag“
+        Hit("Kaufanfragen");yield return 0;yield return 0;  // ↳ Löst „Kaufanfragen“ im Test aus
+        Must(!Ui.DealView,"Zurück zu den Anfragen");  // ↳ Prüft „Zurück zu den Anfragen“
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        GD.Print($"OK BETRIEBSÜBERSICHT IM HOFBUCH · {lines.Count} Zeilen · {reached} Ziele erreicht · {jumps} Sprünge zum Beet · Sprung zur fehlenden Person · Lieferungen zum Lieferplan im Fachmarkt · Sprung zum gefährdeten Liefervertrag · Lesen ohne Wirkung · {regions} Bedienflächen geprüft");  // ↳ Gibt $"OK BETRIEBSÜBERSICHT IM… aus
+    }  // ↳ Ende von OverviewChecks
+}  // ↳ Ende von Main

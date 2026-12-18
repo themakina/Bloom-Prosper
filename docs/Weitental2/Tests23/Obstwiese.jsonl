@@ -1,9 +1,0 @@
-{"variant":"discovery","partner":"grieve","market":"frisch","years":25,"fruit":789,"raw":789,"used":0,"jars":0,"revenue":4951.83,"cost":0,"packaging":0,"opening":330.55,"closing":5282.38,"bytes":17600,"elapsedMs":9354}
-{"variant":"discovery","partner":"grieve","market":"k\u00FCche","years":25,"fruit":789,"raw":335,"used":454,"jars":152,"revenue":7453.07,"cost":439.50,"packaging":147.42,"opening":330.55,"closing":7196.70,"bytes":18497,"elapsedMs":6527}
-{"variant":"cox","partner":"grieve","market":"frisch","years":25,"fruit":667,"raw":667,"used":0,"jars":0,"revenue":4056.70,"cost":0,"packaging":0,"opening":321.75,"closing":4378.45,"bytes":17570,"elapsedMs":4358}
-{"variant":"cox","partner":"grieve","market":"k\u00FCche","years":25,"fruit":667,"raw":255,"used":412,"jars":103,"revenue":6251.27,"cost":365.65,"packaging":111.78,"opening":321.75,"closing":6095.59,"bytes":18112,"elapsedMs":3011}
-{"variant":"grieve","partner":"grieve","market":"frisch","years":25,"fruit":400,"raw":400,"used":0,"jars":0,"revenue":2583.75,"cost":0,"packaging":0,"opening":325.0,"closing":2908.75,"bytes":17216,"elapsedMs":2382}
-{"variant":"grieve","partner":"grieve","market":"k\u00FCche","years":25,"fruit":400,"raw":0,"used":400,"jars":100,"revenue":4514.88,"cost":355.00,"packaging":105.57,"opening":325.0,"closing":4379.31,"bytes":18165,"elapsedMs":2321}
-{"variant":"bramley","partner":"grieve","market":"frisch","years":25,"fruit":500,"raw":500,"used":0,"jars":0,"revenue":3129.07,"cost":0,"packaging":0,"opening":320.0,"closing":3449.07,"bytes":17625,"elapsedMs":2333}
-{"variant":"bramley","partner":"grieve","market":"k\u00FCche","years":25,"fruit":512,"raw":129,"used":383,"jars":128,"revenue":4645.46,"cost":409.30,"packaging":115.29,"opening":320.0,"closing":4440.87,"bytes":18558,"elapsedMs":2652}
-{"queries":10000,"entries":522,"hits":213330,"elapsedMs":324,"allocatedBytes":1600048}

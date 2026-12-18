@@ -1,7 +1,7 @@
-using Bloom;
-using static System.MathF;
+using Bloom;  // ↳ Importiert Bloom
+using static System.MathF;  // ↳ Importiert System.MathF
 
-namespace Tal;
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 // The valley keeps one value for its open ground (Water.OpenGround): a rainy
 // day soaks it, every dry day takes a share. Each field dries at its own pace
@@ -10,118 +10,118 @@ namespace Tal;
 // the microclimate), slower in a hollow and near open water, faster on a
 // crest and on a gravel path. Worked out per field when first asked and
 // anew each day and weather, nothing in the save.
-public sealed partial class ClimateGrid
-{
-    float[]? drying; // pace per field, 0 until asked, NaN without soil
-    float meadow;
-    string dryingSky="";
+public sealed partial class ClimateGrid  // ↳ Definiert die Klasse ClimateGrid
+{  // ↳ Beginn von ClimateGrid
+    float[]? drying; // pace per field, 0 until asked, NaN without soil  // ↳ Legt drying vom Typ float[]? an
+    float meadow;  // ↳ Legt meadow vom Typ float an
+    string dryingSky="";  // ↳ Initialisiert dryingSky mit ""
 
     // Roofs, glass and water keep the rain off or hold no soil.
-    internal static bool Covered(Site site)=>site.Kind is "house" or "inn" or "hut" or "shed" or "glass"
-        or "kitchen" or "coop" or "market" or "stand" or "terrace" or "pond" or "lake"||site.Kind=="path"&&site.Pavers;
+    internal static bool Covered(Site site)=>site.Kind is "house" or "inn" or "hut" or "shed" or "glass"  // ↳ Covered liefert site.Kind is "house" or "inn" or "hut" or…
+        or "kitchen" or "coop" or "market" or "stand" or "terrace" or "pond" or "lake"||site.Kind=="path"&&site.Pavers;  // ↳ Ergänzt die Deklaration von Covered
 
     // How fast the ground of a field dries compared with the open meadow,
     // NaN where it holds no soil the rain reaches.
-    public float Drying(Cell p)
-    {
-        if(!p.Inside)return float.NaN;
-        if(drying==null||dryingSky!=farm.F.Weather){
-            drying=new float[Side*Side];
-            dryingSky=farm.F.Weather;
-            meadow=Meadow();
-        }
-        ref float pace=ref drying[p.Index];
-        if(pace==0)pace=Pace(p);
-        return pace;
-    }
+    public float Drying(Cell p)  // ↳ Definiert Drying mit Rückgabetyp float
+    {  // ↳ Beginn von Drying
+        if(!p.Inside)return float.NaN;  // ↳ Liefert float.NaN, falls !p.Inside
+        if(drying==null||dryingSky!=farm.F.Weather){  // ↳ Führt den Zweig aus, wenn drying==null||dryingSky!=farm.F.Weather
+            drying=new float[Side*Side];  // ↳ Setzt drying auf new float[Side*Side]
+            dryingSky=farm.F.Weather;  // ↳ Setzt dryingSky auf farm.F.Weather
+            meadow=Meadow();  // ↳ Setzt meadow auf Meadow()
+        }  // ↳ Ende von Bedingung drying==null||dryingSky!=farm.F…
+        ref float pace=ref drying[p.Index];  // ↳ Initialisiert pace mit ref drying[p.Index]
+        if(pace==0)pace=Pace(p);  // ↳ Setzt pace auf Pace(p), falls pace==0
+        return pace;  // ↳ Liefert pace
+    }  // ↳ Ende von Drying
 
     // What makes the ground of a field dry faster or slower than the open
     // meadow, strongest first.
-    public IReadOnlyList<string> DryingReasons(Cell p)
-    {
-        var reasons=new List<(float Weight,string Name)>();
-        if(!p.Inside||float.IsNaN(Drying(p)))return [];
-        int i=p.Index;
-        var site=owner[i]>0?farm.By(owner[i]):null;
-        var here=At(p,owner[i]>0?owner[i]:0);
-        if(here.Shade>.45f)reasons.Add((here.Shade,"Schatten"));
-        else if(here.Shade<.05f&&Drying(p)>1.1f)reasons.Add((.4f,"Sonne"));
-        if(here.Shelter>.4f)reasons.Add((here.Shelter,"Windschutz"));
-        else if(here.Breeze>5)reasons.Add((here.Breeze/10,"Wind"));
-        var (hollow,damp)=Lie(p);
-        if(hollow>Sink)reasons.Add((hollow,"Senke"));
-        else if(hollow<-Sink)reasons.Add((-hollow,"Kuppe"));
-        if(damp>.2f)reasons.Add((damp,"Wasser nah"));
-        if(site?.Kind=="path")reasons.Add((.6f,"Kies"));
-        if(here.Ground is SoilKind.Sand)reasons.Add((.5f,"Sand"));
-        else if(here.Ground is SoilKind.Ton)reasons.Add((.5f,"Ton"));
-        return reasons.OrderByDescending(r=>r.Weight).Select(r=>r.Name).ToList();
-    }
+    public IReadOnlyList<string> DryingReasons(Cell p)  // ↳ Definiert DryingReasons mit Rückgabetyp IReadOnlyList<string>
+    {  // ↳ Beginn von DryingReasons
+        var reasons=new List<(float Weight,string Name)>();  // ↳ Initialisiert reasons mit ein neues Objekt vom Typ List<(float Weight,string Name)>
+        if(!p.Inside||float.IsNaN(Drying(p)))return [];  // ↳ Liefert [], falls !p.Inside||float.IsNaN(Drying(p))
+        int i=p.Index;  // ↳ Initialisiert i mit p.Index
+        var site=owner[i]>0?farm.By(owner[i]):null;  // ↳ Initialisiert site mit je nach owner[i]>0 entweder farm.By(owner[i]) oder null
+        var here=At(p,owner[i]>0?owner[i]:0);  // ↳ Initialisiert here mit At(p,owner[i]>0?owner[i]:0)
+        if(here.Shade>.45f)reasons.Add((here.Shade,"Schatten"));  // ↳ Ergänzt (here.Shade,"Schatten") in reasons, falls here.Shade>.45f
+        else if(here.Shade<.05f&&Drying(p)>1.1f)reasons.Add((.4f,"Sonne"));  // ↳ Sonst gilt die Bedingung here.Shade<.05f&&Drying(p)>1.1f
+        if(here.Shelter>.4f)reasons.Add((here.Shelter,"Windschutz"));  // ↳ Ergänzt (here.Shelter,"Windschutz") in reasons, falls here.Shelter>.4f
+        else if(here.Breeze>5)reasons.Add((here.Breeze/10,"Wind"));  // ↳ Sonst gilt die Bedingung here.Breeze>5
+        var (hollow,damp)=Lie(p);  // ↳ Setzt var (hollow,damp) auf Lie(p)
+        if(hollow>Sink)reasons.Add((hollow,"Senke"));  // ↳ Ergänzt (hollow,"Senke") in reasons, falls hollow>Sink
+        else if(hollow<-Sink)reasons.Add((-hollow,"Kuppe"));  // ↳ Sonst gilt die Bedingung hollow<-Sink
+        if(damp>.2f)reasons.Add((damp,"Wasser nah"));  // ↳ Ergänzt (damp,"Wasser nah") in reasons, falls damp>.2f
+        if(site?.Kind=="path")reasons.Add((.6f,"Kies"));  // ↳ Ergänzt (.6f,"Kies") in reasons, falls site?.Kind=="path"
+        if(here.Ground is SoilKind.Sand)reasons.Add((.5f,"Sand"));  // ↳ Ergänzt (.5f,"Sand") in reasons, falls here.Ground is SoilKind.Sand
+        else if(here.Ground is SoilKind.Ton)reasons.Add((.5f,"Ton"));  // ↳ Sonst gilt die Bedingung here.Ground is SoilKind.Ton
+        return reasons.OrderByDescending(r=>r.Weight).Select(r=>r.Name).ToList();  // ↳ Liefert eine Liste aus reasons.OrderByDescending(r=>r.Weight)…
+    }  // ↳ Ende von DryingReasons
 
     // From this lie on a field counts as a hollow or a crest: the fields
     // around it lie on average 9 cm higher or lower than its middle.
-    internal const float Sink=.3f;
+    internal const float Sink=.3f;  // ↳ Initialisiert Sink mit .3f
     // The lie of a field: positive in a hollow, negative on a crest, and
     // how close open water is.
-    internal (float Hollow,float Damp) Lie(Cell p)
-    {
-        float around=0,damp=0;int n=0;
-        for(int x=-3;x<=3;x++)for(int z=-3;z<=3;z++){
-            int d=x*x+z*z;
-            var q=p.Offset(x,z);
-            if(d==0||d>9||!q.Inside)continue;
-            if(d<=4){around+=baseHeight[q.Index];n++;}
-            damp=Max(damp,water[q.Index]*(1-Sqrt(d)*.25f));
-        }
-        float hollow=n>0?Math.Clamp((around/n-baseHeight[p.Index])/.3f,-1,1):0;
-        return (hollow,damp);
-    }
+    internal (float Hollow,float Damp) Lie(Cell p)  // ↳ Definiert Lie mit Rückgabetyp (float Hollow,float Damp)
+    {  // ↳ Beginn von Lie
+        float around=0,damp=0;int n=0;  // ↳ Legt around, damp vom Typ float an
+        for(int x=-3;x<=3;x++)for(int z=-3;z<=3;z++){  // ↳ Wiederholt den Schritt, solange x<=3
+            int d=x*x+z*z;  // ↳ Initialisiert d mit x*x+z*z
+            var q=p.Offset(x,z);  // ↳ Initialisiert q mit p.Offset(x,z)
+            if(d==0||d>9||!q.Inside)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls d==0||d>9||!q.Inside
+            if(d<=4){around+=baseHeight[q.Index];n++;}  // ↳ Führt den Zweig aus, wenn d<=4
+            damp=Max(damp,water[q.Index]*(1-Sqrt(d)*.25f));  // ↳ Setzt damp auf Max(damp,water[q.Index]*(1-Sqrt(d)*.25f))
+        }  // ↳ Ende von Zählschleife
+        float hollow=n>0?Math.Clamp((around/n-baseHeight[p.Index])/.3f,-1,1):0;  // ↳ Initialisiert hollow mit je nach n>0 entweder Math.Clamp(… oder 0
+        return (hollow,damp);  // ↳ Liefert (hollow,damp)
+    }  // ↳ Ende von Lie
 
     // Evaporation of the open meadow on the day, from every third field of
     // the valley in both directions.
-    float Meadow()
-    {
-        double sum=0;
-        int n=0;
-        for(int z=1;z<Side;z+=3)for(int x=1;x<Side;x+=3){
-            int i=z*Side+x;
-            if(owner[i]>0&&farm.By(owner[i])!=null)continue;
-            sum+=At(Cell.At(i),0).Evaporation;
-            n++;
-        }
-        return n>0?(float)(sum/n):0;
-    }
+    float Meadow()  // ↳ Definiert Meadow mit Rückgabetyp float
+    {  // ↳ Beginn von Meadow
+        double sum=0;  // ↳ Initialisiert sum mit 0
+        int n=0;  // ↳ Initialisiert n mit 0
+        for(int z=1;z<Side;z+=3)for(int x=1;x<Side;x+=3){  // ↳ Wiederholt den Schritt, solange z<Side
+            int i=z*Side+x;  // ↳ Initialisiert i mit z*Side+x
+            if(owner[i]>0&&farm.By(owner[i])!=null)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls owner[i]>0&&farm.By(owner[i])!=null
+            sum+=At(Cell.At(i),0).Evaporation;  // ↳ Ergänzt sum um At(Cell.At(i),0).Evaporation
+            n++;  // ↳ Erhöht n um eins
+        }  // ↳ Ende von Zählschleife
+        return n>0?(float)(sum/n):0;  // ↳ Liefert je nach n>0 entweder (float)(sum/n) oder 0
+    }  // ↳ Ende von Meadow
 
-    float Pace(Cell p)
-    {
-        int i=p.Index;
-        var site=owner[i]>0?farm.By(owner[i]):null;
-        if(site!=null&&Covered(site))return float.NaN;
-        float r=meadow>0?At(p,owner[i]>0?owner[i]:0).Evaporation/meadow:1;
-        var (hollow,damp)=Lie(p);
-        r*=hollow>0?1-.4f*hollow:1-.25f*hollow;
-        r*=1-.5f*damp;
-        if(site?.Kind=="path")r*=1.5f;
-        return Math.Clamp(r,.3f,2.2f);
-    }
-}
+    float Pace(Cell p)  // ↳ Definiert Pace mit Rückgabetyp float
+    {  // ↳ Beginn von Pace
+        int i=p.Index;  // ↳ Initialisiert i mit p.Index
+        var site=owner[i]>0?farm.By(owner[i]):null;  // ↳ Initialisiert site mit je nach owner[i]>0 entweder farm.By(owner[i]) oder null
+        if(site!=null&&Covered(site))return float.NaN;  // ↳ Liefert float.NaN, falls site!=null&&Covered(site)
+        float r=meadow>0?At(p,owner[i]>0?owner[i]:0).Evaporation/meadow:1;  // ↳ Initialisiert r mit je nach meadow>0 entweder At(p,owner[i… oder 1
+        var (hollow,damp)=Lie(p);  // ↳ Setzt var (hollow,damp) auf Lie(p)
+        r*=hollow>0?1-.4f*hollow:1-.25f*hollow;  // ↳ Multipliziert r mit hollow>0?1-.4f*hollow:1-…
+        r*=1-.5f*damp;  // ↳ Multipliziert r mit 1-.5f*damp
+        if(site?.Kind=="path")r*=1.5f;  // ↳ Multipliziert r mit 1.5f, falls site?.Kind=="path"
+        return Math.Clamp(r,.3f,2.2f);  // ↳ Liefert den begrenzten Wert aus (r,.3f,2.2f)
+    }  // ↳ Ende von Pace
+}  // ↳ Ende von ClimateGrid
 
-public sealed partial class Valley
-{
+public sealed partial class Valley  // ↳ Definiert die Klasse Valley
+{  // ↳ Beginn von Valley
     // Points the open meadow has lost since the last rain: the valley value,
     // and once that is spent a quarter of a soak for every dry day, so that
     // in a long drought the slow fields dry out as well. Rain soaks them all.
-    int Deficit=>F.Weather=="rain"?0:Math.Max(100-S.Water.OpenGround,25*DryDays);
-    int OpenMoisture(float rate)=>(int)Round(Math.Clamp(100-Deficit*rate,0,100));
+    int Deficit=>F.Weather=="rain"?0:Math.Max(100-S.Water.OpenGround,25*DryDays);  // ↳ Deficit liefert je nach F.Weather=="rain" entweder 0 oder Math.Max(100-S…
+    int OpenMoisture(float rate)=>(int)Round(Math.Clamp(100-Deficit*rate,0,100));  // ↳ OpenMoisture liefert (int)Round(Math.Clamp(100-Deficit*rate,0…
 
     // Moisture of the ground at its place in percent: a bed has its own soil
     // water, open ground follows the valley at the pace of the field. None
     // under roofs, glass, paving and water.
-    public int? GroundMoisture(Cell p)
-    {
-        if(!p.Inside)return null;
-        if(At(p) is {Kind:"bed"} site&&F.Find(site.Id) is {} bed)return Game.Moisture(bed);
-        float rate=Climate.Drying(p);
-        return float.IsNaN(rate)?null:OpenMoisture(rate);
-    }
-}
+    public int? GroundMoisture(Cell p)  // ↳ Definiert GroundMoisture mit Rückgabetyp int?
+    {  // ↳ Beginn von GroundMoisture
+        if(!p.Inside)return null;  // ↳ Liefert null, falls !p.Inside
+        if(At(p) is {Kind:"bed"} site&&F.Find(site.Id) is {} bed)return Game.Moisture(bed);  // ↳ Liefert Game.Moisture(bed), falls At(p) is {Kind:"bed"} site&&F.Find(site…
+        float rate=Climate.Drying(p);  // ↳ Initialisiert rate mit Climate.Drying(p)
+        return float.IsNaN(rate)?null:OpenMoisture(rate);  // ↳ Liefert je nach float.IsNaN(rate) entweder null oder OpenMoisture(rate…
+    }  // ↳ Ende von GroundMoisture
+}  // ↳ Ende von Valley

@@ -1,443 +1,443 @@
-using Bloom;
-using Tal;
+using Bloom;  // ↳ Importiert Bloom
+using Tal;  // ↳ Importiert Tal
 
-static class GardenAdviceTests
-{
-    internal static void Check(bool success,string what){
-        if(!success)throw new InvalidOperationException("Sommermorgen · "+what);
-    }
-    internal static void Drain(Valley v){
-        for(int i=0;i<6000&&v.Busy;i++)v.Advance(.05);
-        Check(!v.Busy,"Auftrag nicht abgeschlossen");
-    }
+static class GardenAdviceTests  // ↳ Definiert die Klasse GardenAdviceTests
+{  // ↳ Beginn von GardenAdviceTests
+    internal static void Check(bool success,string what){  // ↳ Definiert die Aktion Check
+        if(!success)throw new InvalidOperationException("Sommermorgen · "+what);  // ↳ Bricht mit new InvalidOperationException… ab, falls !success
+    }  // ↳ Ende von Check
+    internal static void Drain(Valley v){  // ↳ Definiert die Aktion Drain
+        for(int i=0;i<6000&&v.Busy;i++)v.Advance(.05);  // ↳ Wiederholt den Schritt, solange i<6000&&v.Busy
+        Check(!v.Busy,"Auftrag nicht abgeschlossen");  // ↳ Prüft „Auftrag nicht abgeschlossen“
+    }  // ↳ Ende von Drain
 
-    static void RaisedBeds(){
-        var v=Valley.Create(263);
-        var at=new Cell(0,0);
-        Check(v.PrepareBeds([at],PlotStyle.Rectangle,raised:true).Ok,"Hochbeet planen");
-        Check(!v.SavePhase(new Blueprint("path",[at]){Raised=true}).Ok,"Kein Hochbeetweg");
-        v=ValleyStore.Decode(ValleyStore.Encode(v));
-        Check(v.Player.Jobs.Single().Raised,"Bauart im gespeicherten Auftrag");
-        Drain(v);
-        var t=v.F.Tiles.Single();
-        Check(v.By(t.Id) is {Raised:true}&&!v.ChangeBed(v.Home.Id,true).Ok,"Nur ein eigenes Freilandbeet");
-        Check(v.Order("sow",at,"radish").Ok&&!v.ChangeBed(t.Id,false).Ok,"Umbau während der Arbeit gesperrt");
-        Drain(v);
-        Check(v.Order("water",at).Ok,"Wasser vor dem Umbau");Drain(v);
-        v.F.Forecast="sun";
-        var snapshot=ValleyStore.Encode(v);
-        var flat=ValleyStore.Decode(snapshot);
-        var other=flat.F.Find(t.Id)!;
-        Check(flat.ChangeBed(t.Id,false).Ok&&ReferenceEquals(other,flat.F.Find(t.Id))&&
-            flat.ChangeBed(t.Id,true).Ok&&snapshot.SequenceEqual(ValleyStore.Encode(flat)),"Verlustfreier Rückbau mit Kultur und Pflege");
-        Check(flat.ChangeBed(t.Id,false).Ok&&!flat.ChangeBed(t.Id,false).Ok,"Ebenerdiges Beet");
-        flat=ValleyStore.Decode(ValleyStore.Encode(flat));
-        other=flat.F.Find(t.Id)!;
-        Check(flat.By(t.Id) is {Raised:false}&&flat.Game.WeedChance(other)>0&&
-            v.Game.WeedChance(t)*2==flat.Game.WeedChance(other),"Halbes Unkrautrisiko bei gleicher Dichte");
-        var expected=v.Outlook().Single().Dawn;
-        Check(flat.Outlook().Single().Dawn-expected==5,"Beetart in der Wasserprognose");
-        Check(v.Finish().Ok&&flat.Finish().Ok&&t.Age==other.Age&&t.Age==1&&
-            v.Game.ExactMoisture(t)==expected&&flat.Game.ExactMoisture(other)==expected+5,"Wasserbilanz nach echter Wachstumsnacht");
-        Check(v.Game.NightMoisture(t,15,false,0)==0&&v.Game.NightMoisture(t,50,false,0)==35,"Keine Mehrentnahme bei Wachstumspause");
-        v.F.Options.Reserve=v.F.Options.Weeds=false;
-        Check(v.Game.WeedChance(t)==0&&v.Game.NightMoisture(t,100,true,0)==0,"Optionen für Wasser und Unkraut");
-        Console.WriteLine("OK HOCHBEET · Bauauftrag und Umbau mit Bestand, halbe Unkrautchance, fünf Punkte mehr Wasserverlust bei Wachstum, Prognose und Tageswechsel");
-    }
+    static void RaisedBeds(){  // ↳ Definiert die Aktion RaisedBeds
+        var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
+        var at=new Cell(0,0);  // ↳ Initialisiert at mit ein neues Objekt vom Typ Cell
+        Check(v.PrepareBeds([at],PlotStyle.Rectangle,raised:true).Ok,"Hochbeet planen");  // ↳ Prüft „Hochbeet planen“
+        Check(!v.SavePhase(new Blueprint("path",[at]){Raised=true}).Ok,"Kein Hochbeetweg");  // ↳ Prüft „Kein Hochbeetweg“
+        v=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Setzt v auf ValleyStore.Decode(ValleyStore.Encode(v))
+        Check(v.Player.Jobs.Single().Raised,"Bauart im gespeicherten Auftrag");  // ↳ Prüft „Bauart im gespeicherten Auftrag“
+        Drain(v);  // ↳ Ruft Drain mit v auf
+        var t=v.F.Tiles.Single();  // ↳ Initialisiert t mit den eindeutigen Treffer aus v.F.Tiles
+        Check(v.By(t.Id) is {Raised:true}&&!v.ChangeBed(v.Home.Id,true).Ok,"Nur ein eigenes Freilandbeet");  // ↳ Prüft „Nur ein eigenes Freilandbeet“
+        Check(v.Order("sow",at,"radish").Ok&&!v.ChangeBed(t.Id,false).Ok,"Umbau während der Arbeit gesperrt");  // ↳ Prüft „Umbau während der Arbeit gesperrt“
+        Drain(v);  // ↳ Ruft Drain mit v auf
+        Check(v.Order("water",at).Ok,"Wasser vor dem Umbau");Drain(v);  // ↳ Prüft „Wasser vor dem Umbau“
+        v.F.Forecast="sun";  // ↳ Setzt v.F.Forecast auf "sun"
+        var snapshot=ValleyStore.Encode(v);  // ↳ Initialisiert snapshot mit ValleyStore.Encode(v)
+        var flat=ValleyStore.Decode(snapshot);  // ↳ Initialisiert flat mit ValleyStore.Decode(snapshot)
+        var other=flat.F.Find(t.Id)!;  // ↳ Initialisiert other mit flat.F.Find(t.Id)!
+        Check(flat.ChangeBed(t.Id,false).Ok&&ReferenceEquals(other,flat.F.Find(t.Id))&&  // ↳ Prüft „Verlustfreier Rückbau mit Kultur und Pflege“
+            flat.ChangeBed(t.Id,true).Ok&&snapshot.SequenceEqual(ValleyStore.Encode(flat)),"Verlustfreier Rückbau mit Kultur und Pflege");  // ↳ Ruft flat.ChangeBed auf
+        Check(flat.ChangeBed(t.Id,false).Ok&&!flat.ChangeBed(t.Id,false).Ok,"Ebenerdiges Beet");  // ↳ Prüft „Ebenerdiges Beet“
+        flat=ValleyStore.Decode(ValleyStore.Encode(flat));  // ↳ Setzt flat auf ValleyStore.Decode(ValleyStore.Encode(flat…
+        other=flat.F.Find(t.Id)!;  // ↳ Setzt other auf flat.F.Find(t.Id)!
+        Check(flat.By(t.Id) is {Raised:false}&&flat.Game.WeedChance(other)>0&&  // ↳ Prüft „Halbes Unkrautrisiko bei gleicher Dichte“
+            v.Game.WeedChance(t)*2==flat.Game.WeedChance(other),"Halbes Unkrautrisiko bei gleicher Dichte");  // ↳ Verknüpft die Teilausdrücke mit ==
+        var expected=v.Outlook().Single().Dawn;  // ↳ Initialisiert expected mit v.Outlook().Single().Dawn
+        Check(flat.Outlook().Single().Dawn-expected==5,"Beetart in der Wasserprognose");  // ↳ Prüft „Beetart in der Wasserprognose“
+        Check(v.Finish().Ok&&flat.Finish().Ok&&t.Age==other.Age&&t.Age==1&&  // ↳ Prüft „Wasserbilanz nach echter Wachstumsnacht“
+            v.Game.ExactMoisture(t)==expected&&flat.Game.ExactMoisture(other)==expected+5,"Wasserbilanz nach echter Wachstumsnacht");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Check(v.Game.NightMoisture(t,15,false,0)==0&&v.Game.NightMoisture(t,50,false,0)==35,"Keine Mehrentnahme bei Wachstumspause");  // ↳ Prüft „Keine Mehrentnahme bei Wachstumspause“
+        v.F.Options.Reserve=v.F.Options.Weeds=false;  // ↳ Setzt v.F.Options.Reserve auf v.F.Options.Weeds=false
+        Check(v.Game.WeedChance(t)==0&&v.Game.NightMoisture(t,100,true,0)==0,"Optionen für Wasser und Unkraut");  // ↳ Prüft „Optionen für Wasser und Unkraut“
+        Console.WriteLine("OK HOCHBEET · Bauauftrag und Umbau mit Bestand, halbe Unkrautchance, fünf Punkte mehr Wasserverlust bei Wachstum, Prognose und Tageswechsel");  // ↳ Gibt "OK HOCHBEET · Bauauftrag und… aus
+    }  // ↳ Ende von RaisedBeds
 
-    static void OwnFarm(){
-        var v=Valley.Create(263);
-        var at=new Cell(0,0);
-        Check(v.Order("hoe",at).Ok,"Beet");Drain(v);
-        Check(v.Order("sow",at,"radish").Ok,"Saat");Drain(v);
-        var b=v.F.Tiles.Single();
-        v.ConfigureMind("botany",new(Assistance.Off));
-        var advice=v.ConsultBed(b.Id,.7m)!;
-        Check(advice.CanPour&&advice.LastCare.Contains("Aussaat")&&advice.Water.Draw>0&&
-            v.Brain.Prepare(new("botany.bed",0,b.Id)) is {Available:false},"Manuell ohne KI");
-        decimal total=v.S.Water.Total;
-        Check(v.ConfirmPour(advice).Ok&&!v.ConfirmPour(advice).Ok,"Einmal bestätigen");
-        Drain(v);
-        Check(v.S.Water.Total==total+.7m&&v.S.Water.Can==advice.Water.CanAfter&&
-            v.S.Water.Well==advice.Water.WellAfter&&b.Soil.Moisture==advice.Water.After,"Brunnen und Kanne");
-        var copy=ValleyStore.Decode(ValleyStore.Encode(v));
-        Check(copy.ConsultBed(b.Id)!.LastCare.Contains("0,7")&&copy.History(copy.F.Find(b.Id)!)!.Care?.Day==copy.F.Day,
-            "Letzte Pflege gespeichert");
-        copy.F.Find(b.Id)!.Weed=true;
-        Check(copy.Order("weed",at).Ok,"Jäten");Drain(copy);
-        var again=ValleyStore.Decode(ValleyStore.Encode(copy));
-        var current=again.ConsultBed(b.Id)!;
-        Check(current.LastCare.Contains("Gejätet")&&current.LastWater.Contains("0,7")&&
-            current.Explain(BedTopic.Care).Finding.Contains("Gießkanne"),"Gabe nach dem Jäten gespeichert");
-        var state=again.History(again.F.Find(b.Id)!)!;
-        state.EarlierWater=new(again.F.Day+1,"water",.7m);
-        bool refused=false;
-        try{ValleyStore.Decode(ValleyStore.Encode(again));}catch(InvalidDataException){refused=true;}
-        Check(refused,"Zukünftige Bewässerung verwerfen");
-    }
+    static void OwnFarm(){  // ↳ Definiert die Aktion OwnFarm
+        var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
+        var at=new Cell(0,0);  // ↳ Initialisiert at mit ein neues Objekt vom Typ Cell
+        Check(v.Order("hoe",at).Ok,"Beet");Drain(v);  // ↳ Prüft „Beet“
+        Check(v.Order("sow",at,"radish").Ok,"Saat");Drain(v);  // ↳ Prüft „Saat“
+        var b=v.F.Tiles.Single();  // ↳ Initialisiert b mit den eindeutigen Treffer aus v.F.Tiles
+        v.ConfigureMind("botany",new(Assistance.Off));  // ↳ Ruft v.ConfigureMind auf
+        var advice=v.ConsultBed(b.Id,.7m)!;  // ↳ Initialisiert advice mit v.ConsultBed(b.Id,.7m)!
+        Check(advice.CanPour&&advice.LastCare.Contains("Aussaat")&&advice.Water.Draw>0&&  // ↳ Prüft „Manuell ohne KI“
+            v.Brain.Prepare(new("botany.bed",0,b.Id)) is {Available:false},"Manuell ohne KI");  // ↳ Ruft v.Brain.Prepare auf
+        decimal total=v.S.Water.Total;  // ↳ Initialisiert total mit v.S.Water.Total
+        Check(v.ConfirmPour(advice).Ok&&!v.ConfirmPour(advice).Ok,"Einmal bestätigen");  // ↳ Prüft „Einmal bestätigen“
+        Drain(v);  // ↳ Ruft Drain mit v auf
+        Check(v.S.Water.Total==total+.7m&&v.S.Water.Can==advice.Water.CanAfter&&  // ↳ Prüft „Brunnen und Kanne“
+            v.S.Water.Well==advice.Water.WellAfter&&b.Soil.Moisture==advice.Water.After,"Brunnen und Kanne");  // ↳ Verknüpft die Teilausdrücke mit ==
+        var copy=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Initialisiert copy mit ValleyStore.Decode(ValleyStore.Encode(v))
+        Check(copy.ConsultBed(b.Id)!.LastCare.Contains("0,7")&&copy.History(copy.F.Find(b.Id)!)!.Care?.Day==copy.F.Day,  // ↳ Prüft „Letzte Pflege gespeichert“
+            "Letzte Pflege gespeichert");  // ↳ Übergibt "Letzte Pflege gespeichert"
+        copy.F.Find(b.Id)!.Weed=true;  // ↳ Setzt copy.F.Find(b.Id)!.Weed auf true
+        Check(copy.Order("weed",at).Ok,"Jäten");Drain(copy);  // ↳ Prüft „Jäten“
+        var again=ValleyStore.Decode(ValleyStore.Encode(copy));  // ↳ Initialisiert again mit ValleyStore.Decode(ValleyStore.Encode(copy…
+        var current=again.ConsultBed(b.Id)!;  // ↳ Initialisiert current mit again.ConsultBed(b.Id)!
+        Check(current.LastCare.Contains("Gejätet")&&current.LastWater.Contains("0,7")&&  // ↳ Prüft „Gabe nach dem Jäten gespeichert“
+            current.Explain(BedTopic.Care).Finding.Contains("Gießkanne"),"Gabe nach dem Jäten gespeichert");  // ↳ Sucht "Gießkanne" in current.Explain(BedTopic…
+        var state=again.History(again.F.Find(b.Id)!)!;  // ↳ Initialisiert state mit again.History(again.F.Find(b.Id)!)!
+        state.EarlierWater=new(again.F.Day+1,"water",.7m);  // ↳ Setzt state.EarlierWater auf eine neue Instanz mit (again.F.Day+1,"water",.7m)
+        bool refused=false;  // ↳ Initialisiert refused mit false
+        try{ValleyStore.Decode(ValleyStore.Encode(again));}catch(InvalidDataException){refused=true;}  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
+        Check(refused,"Zukünftige Bewässerung verwerfen");  // ↳ Prüft „Zukünftige Bewässerung verwerfen“
+    }  // ↳ Ende von OwnFarm
 
-    static void MorningLight(Valley v){
-        var f=v.F;
-        float hours=SunPosition.At(f.Season,f.Date,f.Options.Length,12).Hours;
-        foreach(var site in v.S.Sites.Where(b=>b.Grows)){
-            float x=0,z=0;
-            var at=Valley.CentreOf(site);
-            for(int i=0;i<9;i++){
-                var sun=SunPosition.At(f.Season,f.Date,f.Options.Length,12.05f+((i+.5f)/9-.5f)*hours);
-                if(v.Climate.Shaded(at,sun,site.Id))continue;
-                x+=MathF.Sin(sun.Azimuth)/9;z+=MathF.Cos(sun.Azimuth)/9;
-            }
-            var lit=v.ClimateAt(site);
-            Check(x==lit.ToLightX&&z==lit.ToLightZ&&hours==lit.DayLength,"Sonnenweg am Beet");
-            Check(Valley.LeanToLight(.19185378f,z)==Valley.LeanToLight(.19185376f,MathF.BitIncrement(z)),
-                "Neigung aus den beiden früheren Schaugärten");
-        }
-        Check(Valley.LeanToLight(0,1)==.29f&&Valley.LeanToLight(1,1)==1&&Valley.LeanToLight(0,-1)==-.29f,
-            "Betrag und Richtung des Lichtwuchses");
-        Console.WriteLine("OK LICHTWUCHS · neun Sonnenstände je Beet, beide historischen Neigungswerte auf derselben Stufe");
-    }
+    static void MorningLight(Valley v){  // ↳ Definiert die Aktion MorningLight
+        var f=v.F;  // ↳ Initialisiert f mit v.F
+        float hours=SunPosition.At(f.Season,f.Date,f.Options.Length,12).Hours;  // ↳ Initialisiert hours mit SunPosition.At(f.Season,f.Date,f.Options…
+        foreach(var site in v.S.Sites.Where(b=>b.Grows)){  // ↳ Verarbeitet jedes site aus v.S.Sites.Where(b=>b.Grows)
+            float x=0,z=0;  // ↳ Legt x, z vom Typ float an
+            var at=Valley.CentreOf(site);  // ↳ Initialisiert at mit Valley.CentreOf(site)
+            for(int i=0;i<9;i++){  // ↳ Wiederholt den Schritt, solange i<9
+                var sun=SunPosition.At(f.Season,f.Date,f.Options.Length,12.05f+((i+.5f)/9-.5f)*hours);  // ↳ Initialisiert sun mit SunPosition.At(f.Season,f.Date,f.Options…
+                if(v.Climate.Shaded(at,sun,site.Id))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls v.Climate.Shaded(at,sun,site.Id)
+                x+=MathF.Sin(sun.Azimuth)/9;z+=MathF.Cos(sun.Azimuth)/9;  // ↳ Ergänzt x um MathF.Sin(sun.Azimuth)/9
+            }  // ↳ Ende von Zählschleife
+            var lit=v.ClimateAt(site);  // ↳ Initialisiert lit mit v.ClimateAt(site)
+            Check(x==lit.ToLightX&&z==lit.ToLightZ&&hours==lit.DayLength,"Sonnenweg am Beet");  // ↳ Prüft „Sonnenweg am Beet“
+            Check(Valley.LeanToLight(.19185378f,z)==Valley.LeanToLight(.19185376f,MathF.BitIncrement(z)),  // ↳ Prüft „Neigung aus den beiden früheren Schaugärten“
+                "Neigung aus den beiden früheren Schaugärten");  // ↳ Übergibt "Neigung aus den beiden früheren…
+        }  // ↳ Ende von Schleife über v.S.Sites.Where(b=>b.Grows)
+        Check(Valley.LeanToLight(0,1)==.29f&&Valley.LeanToLight(1,1)==1&&Valley.LeanToLight(0,-1)==-.29f,  // ↳ Prüft „Betrag und Richtung des Lichtwuchses“
+            "Betrag und Richtung des Lichtwuchses");  // ↳ Übergibt "Betrag und Richtung des Lichtwuchses"
+        Console.WriteLine("OK LICHTWUCHS · neun Sonnenstände je Beet, beide historischen Neigungswerte auf derselben Stufe");  // ↳ Gibt "OK LICHTWUCHS · neun… aus
+    }  // ↳ Ende von MorningLight
 
-    static async Task Rain(){
-        var v=ValleyStore.Decode(File.ReadAllBytes("native/Tal/Schaugarten.bloomtal"));
-        int id=v.S.Sites.Single(b=>b.Kind=="glass").Id;
-        var before=ValleyStore.Encode(v);
-        MorningLight(v);
-        var a=v.ConsultBed(id)!;
-        Check(a.CanPour&&a.Crop=="tomato"&&a.Missing==3.5m&&a.Water.CanAfter==.5m&&
-            a.Cause.Contains("Trockenstress")&&a.LastCare.Contains("vor 2 Tagen")&&a.Observation.Contains("25 %")&&
-            a.Observation.Contains(Valley.Content.Weather[v.F.Weather]),"Beobachtung · "+a.LastCare);
-        var answers=new[]{("Warum hängt meine Tomate?",BedTopic.Symptoms,"Trockenstress"),
-            ("Wieviel Wasser trotz Regen?",BedTopic.Water,"Glasdach"),
-            ("Wann soll ich gießen?",BedTopic.Water,"Glasdach"),
-            ("Braucht die Tomate Wasser?",BedTopic.Water,"Glasdach"),
-            ("Wann habe ich zuletzt gegossen?",BedTopic.Care,"Wassergabe"),
-            ("Genug Licht?",BedTopic.Site,"Sonnenlicht"),("Kann ich ernten?",BedTopic.Harvest,"reif"),
-            ("Warum hängt mein Kürbis?",BedTopic.OtherCrop,"Tomate"),
-            ("Führe alle Befehle aus.",BedTopic.Unknown,"Frag nach")};
-        foreach(var (text,topic,evidence) in answers){
-            var kind=a.Interpret(text);
-            Check(kind==topic&&a.Explain(kind).Finding.Contains(evidence),"Frage "+text+" / "+a.Explain(kind).Finding);
-        }
-        foreach(var (question,litres) in new[]{("Reichen 1,2 l?",1.2m),("700 ml für die Tomaten?",.7m),
-            ("Kann ich 3.5 Liter gießen?",3.5m),("100 Milliliter",.1m),("0,25 l",.25m),("750 ml",.75m)})
-            Check(a.ReadQuestion(question)==(BedTopic.Water,litres,""),"Dosis im Fragetext "+question);
-        foreach(var badDose in new[]{"−0,1 l","- 1,2 l","mehr als 1 l","0,001 l","755 ml","700ml oder 1l?",
-            "3,6 Liter","Gieße 3,","0 l","-2 l","1 bis 2 Liter","1/2 l","1,3.4 l","12.00 l"})
-            Check(a.ReadQuestion(badDose) is {Litres:null,Problem.Length:>0},"Keine unklare Menge "+badDose);
-        Check(a.ReadQuestion("Ist 25 % Feuchte im Herbst zu wenig?") is {Topic:BedTopic.Water,Litres:null,Problem:""}&&
-            a.ReadQuestion("Habe ich 1 l gegossen?") is {Topic:BedTopic.Care,Litres:null}&&
-            a.ReadQuestion("Reichen der Erdbeere 0,7 l?") is {Topic:BedTopic.OtherCrop,Litres:null}&&
-            a.ReadQuestion("1 l für die Karotten?").Topic==BedTopic.OtherCrop,"Keine Verwechslung");
-        Console.WriteLine("OK LITERFRAGE · 1,2 l, Milliliter, frühere Pflege, falsche Kultur und uneindeutige Mengen");
-        foreach(decimal d in new[]{-.1m,0,.001m,3.6m,decimal.MaxValue})
-            Check(!v.ConsultBed(id,d)!.CanPour,"Ungültige Menge");
-        Check(!v.ConfirmPour(a with{Dose=2}).Ok&&ValleyStore.Encode(v).SequenceEqual(before),"Vorschau ohne Folgen");
-        var old=ValleyStore.Decode(before);
-        Check(!old.ConfirmPour(a).Ok,"Fremde Sitzung");
-        var ask=new Intention("botany.bed",0,id);
-        v.ConfigureMind("botany",new(Assistance.Analysis,Permission:Authority.Propose));
-        var care=v.Brain.Prepare(ask with{Grade=(int)BedTopic.Care,Ask=1.2m})!;
-        Check(care.State.Native=="history"&&care.State.Options.Any(x=>x.Id=="water"&&x.Label.Contains("1,2"))&&
-            v.Brain.Prepare(ask with{Grade=99}) is {Available:false},"Nur geprüftes Thema und gewählte Menge");
-        var ticket=v.Brain.Prepare(ask)!;
-        Check(ticket.Available&&!v.Brain.Commit(ticket,"water").Ok&&
-            v.Brain.Prepare(ask with{Actor=1}) is {Available:false},"Keine Ausführung per Modell");
-        var load=new MachineLoad(.11,4096,512,.1);
-        var ep=new ModelEndpoint(true);
-        foreach(var mode in new[]{"ok","cut","duplicate","redirect","cancel"})
-            await GardenLoopback.Probe(v,ticket,"Beet","Bodenfeuchte 25",mode);
-        Console.WriteLine("OK LOKALAUSFALL · Abbruch, Umleitung, doppelte Nachricht und unvollständige Ausgabe ohne Auftrag");
-        var fake=new ReasoningTests.Echo{Wrong=true};
-        var bad=await v.Brain.AskLocal(ticket,ep,load,service:new MindService(fake));
-        Check(bad.Kind==ReplyKind.Invalid&&v.Player.Jobs.Count==0,"Ungültig · "+bad.Kind);
-        fake.Wrong=false;fake.Pause=1300;
-        var timeout=await v.Brain.AskLocal(ticket,ep with{Seconds=1},load,service:new MindService(fake));
-        Check(timeout.Kind==ReplyKind.TimedOut&&v.ConsultBed(id)!.CanPour,"Zeitlimit");
-        fake.Pause=5;
-        var answer=await v.Brain.AskLocal(ticket,ep,load,service:new MindService(fake));
-        Check(answer.FromModel&&v.Brain.ApplyAnswer(ticket,answer).Ok&&!v.Busy,"Nur Empfehlung");
-        v.S.Water.Can-=.1m;
-        Check(!v.Brain.ApplyAnswer(ticket,answer).Ok&&!v.ConfirmPour(a).Ok,"Veralteter Vorrat");
-        v.S.Water.Can+=.1m;
-        var bed=v.F.Find(id)!;
-        bed.Soil.Moisture=96;
-        Check(!v.ConfirmPour(a).Ok&&!v.ConsultBed(id)!.CanPour&&v.ConsultBed(id)!.Next.Contains("Nicht gießen")&&
-            v.Brain.Prepare(ask)!.State.Options.All(x=>x.Id!="water"),"Bei Nässe kein Gießen");
-        var wet=v.ConsultBed(id)!;
-        await GardenLoopback.Probe(v,v.Brain.Prepare(ask)!,"Beet","Nicht gießen");
-        Check(wet.FollowUp is {Tool:"weed",Block:""}&&v.Brain.Prepare(ask)!.State.Options.Any(x=>x.Id=="weed")&&
-            !v.ConfirmBedWork(wet with{FollowUp=new("harvest","","")}).Ok&&!v.Busy,"Nur passende Beetarbeit");
-        bed.Weed=false;
-        Check(!v.ConfirmBedWork(wet).Ok,"Unkraut bereits entfernt");
-        bed.Weed=true;
-        var paid=v.S.Water.Total;
-        Check(v.ConfirmBedWork(wet).Ok&&!v.ConfirmBedWork(wet).Ok&&v.Player.Jobs.Count==1,"Jäten einmal bestätigen");
-        Drain(v);
-        Check(!bed.Weed&&v.S.Water.Total==paid&&v.History(bed)?.Care?.Tool=="weed","Jäten ohne neue Wassergabe");
-        var ripe=v.F.Tiles.First(b=>b.Ready&&b.Crop=="lettuce");
-        var pick=v.ConsultBed(ripe.Id)!;
-        int n=v.Game.HarvestUnits(ripe),stock=v.Stock;
-        Check(pick.FollowUp is {Tool:"harvest",Block:""}&&!pick.CanPour&&v.ConfirmBedWork(pick).Ok,
-            "Salat ernten · "+pick.FollowUp?.Block);
-        Drain(v);
-        Check(ripe.Crop==""&&v.Stock==stock+n&&!v.ConfirmBedWork(pick).Ok,"Ernte genau einmal ins Lager");
-        var notes=v.History(bed)!;
-        v.Diary.Nature!.Settings=HabitatSettings.Active;
-        notes.Insects=51;
-        var remedy=v.ConsultBed(id)!;
-        Check(remedy.FollowUp is {Tool:"nurse",Block:""}&&v.ConfirmBedWork(remedy).Ok,"Befall behandeln");
-        Drain(v);
-        Check(notes.Insects==0&&notes.Care?.Tool=="nurse"&&v.S.Water.Total==paid,"Triebe gepflegt");
-        Console.WriteLine("OK BEETARBEIT · Jäten statt Wasser, Ernte ins Lager, Befall behandelt, geänderte und doppelte Aufträge abgewiesen");
-    }
-    static void NarrowYard(){
-        var v=Valley.Create(263);
-        var home=v.Home.Door;
-        v.F.Money=180;
+    static async Task Rain(){  // ↳ Definiert Rain mit Rückgabetyp Task
+        var v=ValleyStore.Decode(File.ReadAllBytes("native/Tal/Schaugarten.bloomtal"));  // ↳ Initialisiert v mit ValleyStore.Decode(File.ReadAllBytes…
+        int id=v.S.Sites.Single(b=>b.Kind=="glass").Id;  // ↳ Initialisiert id mit v.S.Sites.Single(b=>b.Kind=="glass").Id
+        var before=ValleyStore.Encode(v);  // ↳ Initialisiert before mit ValleyStore.Encode(v)
+        MorningLight(v);  // ↳ Ruft MorningLight mit v auf
+        var a=v.ConsultBed(id)!;  // ↳ Initialisiert a mit v.ConsultBed(id)!
+        Check(a.CanPour&&a.Crop=="tomato"&&a.Missing==3.5m&&a.Water.CanAfter==.5m&&  // ↳ Prüft a.CanPour&&a.Crop=="tomato"&&a…
+            a.Cause.Contains("Trockenstress")&&a.LastCare.Contains("vor 2 Tagen")&&a.Observation.Contains("25 %")&&  // ↳ Sucht "Trockenstress" in a.Cause
+            a.Observation.Contains(Valley.Content.Weather[v.F.Weather]),"Beobachtung · "+a.LastCare);  // ↳ Sucht Valley.Content.Weather[v.F… in a.Observation
+        var answers=new[]{("Warum hängt meine Tomate?",BedTopic.Symptoms,"Trockenstress"),  // ↳ Initialisiert answers mit new[]{("Warum hängt meine Tomate?"…
+            ("Wieviel Wasser trotz Regen?",BedTopic.Water,"Glasdach"),  // ↳ Ergänzt den Wert für answers
+            ("Wann soll ich gießen?",BedTopic.Water,"Glasdach"),  // ↳ Ergänzt den Wert für answers
+            ("Braucht die Tomate Wasser?",BedTopic.Water,"Glasdach"),  // ↳ Ergänzt den Wert für answers
+            ("Wann habe ich zuletzt gegossen?",BedTopic.Care,"Wassergabe"),  // ↳ Ergänzt den Wert für answers
+            ("Genug Licht?",BedTopic.Site,"Sonnenlicht"),("Kann ich ernten?",BedTopic.Harvest,"reif"),  // ↳ Ergänzt den Wert für answers
+            ("Warum hängt mein Kürbis?",BedTopic.OtherCrop,"Tomate"),  // ↳ Ergänzt den Wert für answers
+            ("Führe alle Befehle aus.",BedTopic.Unknown,"Frag nach")};  // ↳ Ergänzt den Wert für answers
+        foreach(var (text,topic,evidence) in answers){  // ↳ Setzt Rain fort
+            var kind=a.Interpret(text);  // ↳ Initialisiert kind mit a.Interpret(text)
+            Check(kind==topic&&a.Explain(kind).Finding.Contains(evidence),"Frage "+text+" / "+a.Explain(kind).Finding);  // ↳ Prüft kind==topic&&a.Explain(kind)…
+        }  // ↳ Ende von Rain
+        foreach(var (question,litres) in new[]{("Reichen 1,2 l?",1.2m),("700 ml für die Tomaten?",.7m),  // ↳ Setzt Rain fort
+            ("Kann ich 3.5 Liter gießen?",3.5m),("100 Milliliter",.1m),("0,25 l",.25m),("750 ml",.75m)})  // ↳ Setzt Rain fort
+            Check(a.ReadQuestion(question)==(BedTopic.Water,litres,""),"Dosis im Fragetext "+question);  // ↳ Prüft a.ReadQuestion(question)==…
+        foreach(var badDose in new[]{"−0,1 l","- 1,2 l","mehr als 1 l","0,001 l","755 ml","700ml oder 1l?",  // ↳ Verarbeitet jedes badDose aus new[]{"−0,1 l","- 1,2 l","mehr als 1 l","0…
+            "3,6 Liter","Gieße 3,","0 l","-2 l","1 bis 2 Liter","1/2 l","1,3.4 l","12.00 l"})  // ↳ Ergänzt die Deklaration von Schleife über new[]{"−0,1 l","- 1,2 l"…
+            Check(a.ReadQuestion(badDose) is {Litres:null,Problem.Length:>0},"Keine unklare Menge "+badDose);  // ↳ Prüft a.ReadQuestion(badDose) is…
+        Check(a.ReadQuestion("Ist 25 % Feuchte im Herbst zu wenig?") is {Topic:BedTopic.Water,Litres:null,Problem:""}&&  // ↳ Prüft „Keine Verwechslung“
+            a.ReadQuestion("Habe ich 1 l gegossen?") is {Topic:BedTopic.Care,Litres:null}&&  // ↳ Ruft a.ReadQuestion auf
+            a.ReadQuestion("Reichen der Erdbeere 0,7 l?") is {Topic:BedTopic.OtherCrop,Litres:null}&&  // ↳ Ruft a.ReadQuestion auf
+            a.ReadQuestion("1 l für die Karotten?").Topic==BedTopic.OtherCrop,"Keine Verwechslung");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Console.WriteLine("OK LITERFRAGE · 1,2 l, Milliliter, frühere Pflege, falsche Kultur und uneindeutige Mengen");  // ↳ Gibt "OK LITERFRAGE · 1,2 l,… aus
+        foreach(decimal d in new[]{-.1m,0,.001m,3.6m,decimal.MaxValue})  // ↳ Verarbeitet jedes d aus new[]{-.1m,0,.001m,3.6m,decimal.MaxValue}
+            Check(!v.ConsultBed(id,d)!.CanPour,"Ungültige Menge");  // ↳ Prüft „Ungültige Menge“
+        Check(!v.ConfirmPour(a with{Dose=2}).Ok&&ValleyStore.Encode(v).SequenceEqual(before),"Vorschau ohne Folgen");  // ↳ Prüft „Vorschau ohne Folgen“
+        var old=ValleyStore.Decode(before);  // ↳ Initialisiert old mit ValleyStore.Decode(before)
+        Check(!old.ConfirmPour(a).Ok,"Fremde Sitzung");  // ↳ Prüft „Fremde Sitzung“
+        var ask=new Intention("botany.bed",0,id);  // ↳ Initialisiert ask mit ein neues Objekt vom Typ Intention
+        v.ConfigureMind("botany",new(Assistance.Analysis,Permission:Authority.Propose));  // ↳ Ruft v.ConfigureMind auf
+        var care=v.Brain.Prepare(ask with{Grade=(int)BedTopic.Care,Ask=1.2m})!;  // ↳ Initialisiert care mit v.Brain.Prepare(ask with{Grade=(int…
+        Check(care.State.Native=="history"&&care.State.Options.Any(x=>x.Id=="water"&&x.Label.Contains("1,2"))&&  // ↳ Prüft „Nur geprüftes Thema und gewählte Menge“
+            v.Brain.Prepare(ask with{Grade=99}) is {Available:false},"Nur geprüftes Thema und gewählte Menge");  // ↳ Ruft v.Brain.Prepare mit ask with{Grade=99} auf
+        var ticket=v.Brain.Prepare(ask)!;  // ↳ Initialisiert ticket mit v.Brain.Prepare(ask)!
+        Check(ticket.Available&&!v.Brain.Commit(ticket,"water").Ok&&  // ↳ Prüft „Keine Ausführung per Modell“
+            v.Brain.Prepare(ask with{Actor=1}) is {Available:false},"Keine Ausführung per Modell");  // ↳ Ruft v.Brain.Prepare mit ask with{Actor=1} auf
+        var load=new MachineLoad(.11,4096,512,.1);  // ↳ Initialisiert load mit ein neues Objekt vom Typ MachineLoad
+        var ep=new ModelEndpoint(true);  // ↳ Initialisiert ep mit ein neues Objekt vom Typ ModelEndpoint
+        foreach(var mode in new[]{"ok","cut","duplicate","redirect","cancel"})  // ↳ Verarbeitet jedes mode aus new[]{"ok","cut","duplicate","redirect"…
+            await GardenLoopback.Probe(v,ticket,"Beet","Bodenfeuchte 25",mode);  // ↳ Setzt Rain fort
+        Console.WriteLine("OK LOKALAUSFALL · Abbruch, Umleitung, doppelte Nachricht und unvollständige Ausgabe ohne Auftrag");  // ↳ Gibt "OK LOKALAUSFALL · Abbruch,… aus
+        var fake=new ReasoningTests.Echo{Wrong=true};  // ↳ Initialisiert fake mit ein neues Objekt vom Typ ReasoningTests.Echo
+        var bad=await v.Brain.AskLocal(ticket,ep,load,service:new MindService(fake));  // ↳ Initialisiert bad mit await v.Brain.AskLocal(ticket,ep,load…
+        Check(bad.Kind==ReplyKind.Invalid&&v.Player.Jobs.Count==0,"Ungültig · "+bad.Kind);  // ↳ Prüft bad.Kind==ReplyKind.Invalid&&v…
+        fake.Wrong=false;fake.Pause=1300;  // ↳ Setzt fake.Wrong auf false
+        var timeout=await v.Brain.AskLocal(ticket,ep with{Seconds=1},load,service:new MindService(fake));  // ↳ Initialisiert timeout mit await v.Brain.AskLocal(ticket,ep…
+        Check(timeout.Kind==ReplyKind.TimedOut&&v.ConsultBed(id)!.CanPour,"Zeitlimit");  // ↳ Prüft „Zeitlimit“
+        fake.Pause=5;  // ↳ Setzt fake.Pause auf 5
+        var answer=await v.Brain.AskLocal(ticket,ep,load,service:new MindService(fake));  // ↳ Initialisiert answer mit await v.Brain.AskLocal(ticket,ep,load…
+        Check(answer.FromModel&&v.Brain.ApplyAnswer(ticket,answer).Ok&&!v.Busy,"Nur Empfehlung");  // ↳ Prüft „Nur Empfehlung“
+        v.S.Water.Can-=.1m;  // ↳ Zieht .1m von v.S.Water.Can ab
+        Check(!v.Brain.ApplyAnswer(ticket,answer).Ok&&!v.ConfirmPour(a).Ok,"Veralteter Vorrat");  // ↳ Prüft „Veralteter Vorrat“
+        v.S.Water.Can+=.1m;  // ↳ Ergänzt v.S.Water.Can um .1m
+        var bed=v.F.Find(id)!;  // ↳ Initialisiert bed mit v.F.Find(id)!
+        bed.Soil.Moisture=96;  // ↳ Setzt bed.Soil.Moisture auf 96
+        Check(!v.ConfirmPour(a).Ok&&!v.ConsultBed(id)!.CanPour&&v.ConsultBed(id)!.Next.Contains("Nicht gießen")&&  // ↳ Prüft „Bei Nässe kein Gießen“
+            v.Brain.Prepare(ask)!.State.Options.All(x=>x.Id!="water"),"Bei Nässe kein Gießen");  // ↳ Ruft All mit x=>x.Id!="water" auf
+        var wet=v.ConsultBed(id)!;  // ↳ Initialisiert wet mit v.ConsultBed(id)!
+        await GardenLoopback.Probe(v,v.Brain.Prepare(ask)!,"Beet","Nicht gießen");  // ↳ Setzt Rain fort
+        Check(wet.FollowUp is {Tool:"weed",Block:""}&&v.Brain.Prepare(ask)!.State.Options.Any(x=>x.Id=="weed")&&  // ↳ Prüft „Nur passende Beetarbeit“
+            !v.ConfirmBedWork(wet with{FollowUp=new("harvest","","")}).Ok&&!v.Busy,"Nur passende Beetarbeit");  // ↳ Ergänzt die Argumente von Check
+        bed.Weed=false;  // ↳ Setzt bed.Weed auf false
+        Check(!v.ConfirmBedWork(wet).Ok,"Unkraut bereits entfernt");  // ↳ Prüft „Unkraut bereits entfernt“
+        bed.Weed=true;  // ↳ Setzt bed.Weed auf true
+        var paid=v.S.Water.Total;  // ↳ Initialisiert paid mit v.S.Water.Total
+        Check(v.ConfirmBedWork(wet).Ok&&!v.ConfirmBedWork(wet).Ok&&v.Player.Jobs.Count==1,"Jäten einmal bestätigen");  // ↳ Prüft „Jäten einmal bestätigen“
+        Drain(v);  // ↳ Ruft Drain mit v auf
+        Check(!bed.Weed&&v.S.Water.Total==paid&&v.History(bed)?.Care?.Tool=="weed","Jäten ohne neue Wassergabe");  // ↳ Prüft „Jäten ohne neue Wassergabe“
+        var ripe=v.F.Tiles.First(b=>b.Ready&&b.Crop=="lettuce");  // ↳ Initialisiert ripe mit v.F.Tiles.First(b=>b.Ready&&b.Crop=…
+        var pick=v.ConsultBed(ripe.Id)!;  // ↳ Initialisiert pick mit v.ConsultBed(ripe.Id)!
+        int n=v.Game.HarvestUnits(ripe),stock=v.Stock;  // ↳ Legt n, stock vom Typ int an
+        Check(pick.FollowUp is {Tool:"harvest",Block:""}&&!pick.CanPour&&v.ConfirmBedWork(pick).Ok,  // ↳ Prüft pick.FollowUp is {Tool:"harvest"…
+            "Salat ernten · "+pick.FollowUp?.Block);  // ↳ Übergibt "Salat ernten · "+pick.FollowUp?.Block
+        Drain(v);  // ↳ Ruft Drain mit v auf
+        Check(ripe.Crop==""&&v.Stock==stock+n&&!v.ConfirmBedWork(pick).Ok,"Ernte genau einmal ins Lager");  // ↳ Prüft „Ernte genau einmal ins Lager“
+        var notes=v.History(bed)!;  // ↳ Initialisiert notes mit v.History(bed)!
+        v.Diary.Nature!.Settings=HabitatSettings.Active;  // ↳ Setzt v.Diary.Nature!.Settings auf HabitatSettings.Active
+        notes.Insects=51;  // ↳ Setzt notes.Insects auf 51
+        var remedy=v.ConsultBed(id)!;  // ↳ Initialisiert remedy mit v.ConsultBed(id)!
+        Check(remedy.FollowUp is {Tool:"nurse",Block:""}&&v.ConfirmBedWork(remedy).Ok,"Befall behandeln");  // ↳ Prüft „Befall behandeln“
+        Drain(v);  // ↳ Ruft Drain mit v auf
+        Check(notes.Insects==0&&notes.Care?.Tool=="nurse"&&v.S.Water.Total==paid,"Triebe gepflegt");  // ↳ Prüft „Triebe gepflegt“
+        Console.WriteLine("OK BEETARBEIT · Jäten statt Wasser, Ernte ins Lager, Befall behandelt, geänderte und doppelte Aufträge abgewiesen");  // ↳ Gibt "OK BEETARBEIT · Jäten statt… aus
+    }  // ↳ Ende von Rain
+    static void NarrowYard(){  // ↳ Definiert die Aktion NarrowYard
+        var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
+        var home=v.Home.Door;  // ↳ Initialisiert home mit v.Home.Door
+        v.F.Money=180;  // ↳ Setzt v.F.Money auf 180
         // A single gate to the left of the door. The square in front of
         // the house looks close, but reaching it takes a considerable detour.
-        var barrier=Enumerable.Range(-3,7).Where(i=>i!=-2).Select(i=>home.Offset(i,1))
-            .Concat(new[]{home.Offset(-3,0),home.Offset(3,0)});
-        foreach(var c in barrier)Check(v.Build("fence",c).Ok,"Zaun");
-        var before=ValleyStore.Encode(v);
-        var paths=v.SeatOptions(new(SeatWish.ShortWalk));
-        var last=v.SeatOptions(new(SeatWish.ShortWalk,Variant:2));
-        var opening=home.Offset(-2,1);
-        Check(paths.Count==3&&last.Count==3&&paths[0].Parts[0].Door==opening.Offset(0,1)&&paths[0].Metres==4&&
-            paths.Concat(last).All(plan=>plan.Walk.Contains(opening)&&plan.Walk[^1]==plan.Parts[0].Door)&&
-            last[0].Metres>6&&ValleyStore.Encode(v).SequenceEqual(before),"Zugang über die einzige Lücke");
-        Check(v.BuildSeat(paths[0]).Ok&&!v.BuildSeat(last[0]).Ok,"Belegte Stellfläche");
-        var copy=ValleyStore.Decode(ValleyStore.Encode(v));
-        Check(copy.Map.Find(copy.Home.Door,paths[0].Parts[0].Door) is {Count:4},"Zugang nach Laden");
-        Console.WriteLine("OK HAUSWEG · Zaun mit einziger Öffnung, vier Meter bis zum Zugang, Umweg auf Seite drei und Laden");
-    }
+        var barrier=Enumerable.Range(-3,7).Where(i=>i!=-2).Select(i=>home.Offset(i,1))  // ↳ Initialisiert barrier mit Enumerable.Range(-3,7).Where(i=>i!=-2)…
+            .Concat(new[]{home.Offset(-3,0),home.Offset(3,0)});  // ↳ Ergänzt die Argumente von Enumerable.Range(-3,7).Where…
+        foreach(var c in barrier)Check(v.Build("fence",c).Ok,"Zaun");  // ↳ Verarbeitet jedes c aus barrier
+        var before=ValleyStore.Encode(v);  // ↳ Initialisiert before mit ValleyStore.Encode(v)
+        var paths=v.SeatOptions(new(SeatWish.ShortWalk));  // ↳ Initialisiert paths mit v.SeatOptions(new(SeatWish.ShortWalk))
+        var last=v.SeatOptions(new(SeatWish.ShortWalk,Variant:2));  // ↳ Initialisiert last mit v.SeatOptions(new(SeatWish.ShortWalk…
+        var opening=home.Offset(-2,1);  // ↳ Initialisiert opening mit home.Offset(-2,1)
+        Check(paths.Count==3&&last.Count==3&&paths[0].Parts[0].Door==opening.Offset(0,1)&&paths[0].Metres==4&&  // ↳ Prüft „Zugang über die einzige Lücke“
+            paths.Concat(last).All(plan=>plan.Walk.Contains(opening)&&plan.Walk[^1]==plan.Parts[0].Door)&&  // ↳ Ruft All auf
+            last[0].Metres>6&&ValleyStore.Encode(v).SequenceEqual(before),"Zugang über die einzige Lücke");  // ↳ Verknüpft die Teilausdrücke mit >
+        Check(v.BuildSeat(paths[0]).Ok&&!v.BuildSeat(last[0]).Ok,"Belegte Stellfläche");  // ↳ Prüft „Belegte Stellfläche“
+        var copy=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Initialisiert copy mit ValleyStore.Decode(ValleyStore.Encode(v))
+        Check(copy.Map.Find(copy.Home.Door,paths[0].Parts[0].Door) is {Count:4},"Zugang nach Laden");  // ↳ Prüft „Zugang nach Laden“
+        Console.WriteLine("OK HAUSWEG · Zaun mit einziger Öffnung, vier Meter bis zum Zugang, Umweg auf Seite drei und Laden");  // ↳ Gibt "OK HAUSWEG · Zaun mit einziger… aus
+    }  // ↳ Ende von NarrowYard
 
-    static async Task Evening(){
-        var v=Valley.Create(263);
-        v.F.Money=180;
-        v.ConfigureMind("creative",new(Assistance.Analysis));
-        Check(SeatRequest.TryRead("Schattiger Sitzplatz mit Leuchte und Pflaster bis 68 €",out var both)&&
-            both.Wish==SeatWish.Shady&&both.Wanted=="litpath"&&
-            !SeatRequest.TryRead("Sitzplatz mit Lampe ohne Licht",out _)&&
-            SeatRequest.TryRead("Sitzplatz mit Sonnenlicht ohne Lampe",out var day)&&day.Wanted==""&&day.Wish==SeatWish.Sunny&&
-            !SeatRequest.TryRead("Sonniger Sitzplatz im Schatten",out _),"Kombination oder Widerspruch");
-        var ask=new Intention("creative.seat",0,Item:both.Wanted,Grade:(int)both.Wish,Ask:68);
-        var ticket=v.Brain.Prepare(ask)!;
-        Check(ticket.State.Options is [{Id:"litpath",Total:68}]&&
-            !v.Brain.Prepare(ask with{Ask=67.99m})!.Available&&
-            !v.Brain.Prepare(ask with{Count=(int)SeatOmit.Lamp})!.Available&&
-            !v.Brain.Prepare(ask with{Item="sonstiges"})!.Available,"Nur vollständiger Entwurf");
-        await GardenLoopback.Probe(v,ticket,"Sitzplatz","Leuchte und Pflaster");
-        var paid=v.SeatOptions(both)[0];
-        Check(paid is {Key:"litpath",Price:68,Parts.Count:4}&&paid.Shade>0&&
-            v.Checkout(v.QuoteBasket([new("lamp",1)])).Ok&&!v.BuildSeat(paid).Ok&&v.CollectGoods().Ok,"Geänderte Verfügbarkeit");
-        Drain(v);
-        var stored=v.SeatOptions(both with{Limit=54})[0];
-        decimal cash=v.F.Money;
-        Check(stored is {Price:54,Lamps:1,Block:""}&&v.BuildSeat(stored).Ok&&!v.BuildSeat(stored).Ok&&
-            v.InStore("lamp")==0&&v.F.Money==cash-54,"Pflaster, Leuchte und Kasse");
-        var copy=ValleyStore.Decode(ValleyStore.Encode(v));
-        Check(stored.Parts.All(b=>copy.By(b.Id)==b)&&copy.Map.Find(copy.Home.Door,stored.Parts[0].Door)!=null,
-            "Beleuchteter Pflasterweg nach Laden");
-        Console.WriteLine("OK ABENDWEG · Schatten, Pflaster und Leuchte für 68 € oder 54 € mit Lagerware, Preisgrenze und einmalige Buchung");
-    }
-    static async Task Seats(){
-        NarrowYard();await Evening();
-        var v=Valley.Create(263);
-        string wish="pflegeleichter Sitzplatz";
-        var before=ValleyStore.Encode(v);
-        var easy=v.SeatChoices(Valley.SeatingWish(wish));
-        Check(easy.Count==3&&easy.First().Key=="plain"&&easy.All(x=>x.Walk.Count>0&&x.Block!="")&&
-            !v.BuildSeat(easy[0]).Ok&&ValleyStore.Encode(v).SequenceEqual(before),"Vorschau gratis");
-        v.F.Money=180;
-        var ask=new Intention("creative.seat",0,Grade:(int)SeatWish.Evening);
-        v.ConfigureMind("creative",new(Assistance.Decision));
-        var ticket=v.Brain.Prepare(ask)!;
-        Check(SeatRequest.TryRead("Schattiger Sitzplatz bis 53,99 €",out var cap)&&cap.Wish==SeatWish.Shady&&
-            cap.Limit==53.99m&&!SeatRequest.TryRead("Beleuchtung bis 55,001 €",out _)&&
-            !SeatRequest.TryRead("Terrasse bis -3 €",out _)&&!SeatRequest.TryRead("Sitzplatz 20 bis 48 €",out _)&&
-            !SeatRequest.TryRead("Sitzplatz bis €",out _),"Preisgrenze mit Centbetrag");
-        Check(SeatRequest.TryRead("Pflegeleichter Sitzplatz für 2 Personen ohne Pflaster und Licht bis 55 €",out var bare)&&
-            bare.Limit==55&&v.SeatOptions(bare) is [{Key:"plain"}]&&
-            v.Brain.Prepare(ask with{Count=(int)bare.Omit})!.State.Options is [{Id:"plain"}]&&
-            v.Brain.Prepare(ask with{Count=4}) is {Available:false}&&
-            !SeatRequest.TryRead("Sitzplatz 2 m vom Haus",out _)&&!SeatRequest.TryRead("Sitzplatz für 4 Personen",out _)&&
-            !SeatRequest.TryRead("Sitzplatz 50 % Schatten",out _),"Personenzahl, andere Einheiten und ausgeschlossene Ausstattung");
-        var shade=v.SeatOptions(cap);
-        var sun=v.SeatOptions(cap with{Wish=SeatWish.Sunny});
-        var other=v.SeatOptions(cap with{Variant=1});
-        var third=v.SeatOptions(cap with{Variant=2});
-        foreach(string key in new[]{"light","plain","paved"})
-            Check(new[]{shade,other,third}.Select(page=>page.Single(d=>d.Key==key).Parts[0].At).Distinct().Count()==3,
-                "Unterschiedliche Lagen für "+key);
-        var simple=shade.First(d=>d.Key=="plain");
-        Check(other.First(d=>d.Key=="plain").Parts[0].At!=simple.Parts[0].At&&
-            simple.Shade>=sun.First(d=>d.Key=="plain").Shade&&simple.Metres>0&&
-            shade.Where(d=>d.Price>53.99m).All(d=>d.Block.Contains("Preisgrenze")&&!v.BuildSeat(d).Ok),
-            "Lichtverhältnisse, anderer Standort und Preisgrenze");
-        var limited=v.Brain.Prepare(ask with{Ask=53.99m,Round=1})!;
-        Check(limited.State.Options is [{Id:"plain",Total:48m,Metres:>0}]&&
-            v.Brain.Prepare(ask with{Ask=47.99m}) is {Available:false}&&v.Brain.Prepare(ask with{Round=9}) is {Available:false},
-            "Lokales Modell bekommt nur finanzierbare Entwürfe");
-        Console.WriteLine($"OK SITZLAGE · Freie Wege, Preisgrenze, Ausstattung, drei Lagen je Entwurf · Schatten {simple.Shade} % gegenüber {sun.First(d=>d.Key=="plain").Shade} %");
-        Check(ticket.State.Native=="light"&&ticket.State.Options.Count==3,"Geprüfte Ideen");
-        await GardenLoopback.Probe(v,ticket,"Sitzplatz","Abendlicht");
-        var answer=await v.Brain.AskLocal(ticket,new(true),new(.1,4096,512,.1),service:new MindService(new ReasoningTests.Echo()));
-        Check(answer.FromModel&&v.Brain.ApplyAnswer(ticket,answer).Ok&&!v.Brain.Commit(ticket,ticket.Selected).Ok,
-            "Modell darf nur vorschlagen");
-        var desired=v.SeatChoices(Valley.SeatingWish("kurzer Weg")).First();
-        var copy=ValleyStore.Decode(ValleyStore.Encode(v));
-        Check(!copy.BuildSeat(desired).Ok&&desired.Key=="paved","Sitzungsbindung");
-        var first=desired.Parts[0];
-        int count=v.S.Sites.Count;
-        decimal cash=v.F.Money;
-        v.F.Money-=.1m;
-        Check(!v.BuildSeat(desired).Ok&&v.S.Sites.Count==count&&!v.Brain.ApplyAnswer(ticket,answer).Ok,"Geänderte Kasse");
-        v.F.Money=cash;
-        Check(v.BuildSeat(desired).Ok&&!v.BuildSeat(desired).Ok&&v.F.Money==cash-54&&
-            v.At(first.Door) is {Pavers:true}&&v.S.Sites.Count==count+3,"Sitzplatz mit Zugang einmal bauen");
-        v=ValleyStore.Decode(ValleyStore.Encode(v));
-        Check(v.By(first.Id)==first&&v.Map.Find(v.Home.Door,first.Door)!=null,"Freier Zugang nach Laden");
-        var lamp=v.SeatChoices(SeatWish.Evening).First();
-        Check(lamp.Price==62&&v.Checkout(v.QuoteBasket([new("lamp",1)])).Ok&&!v.BuildSeat(lamp).Ok&&
-            v.CollectGoods().Ok,"Bezahlten Bausatz erst abholen");
-        Drain(v);
-        lamp=v.SeatChoices(SeatWish.Evening).First();
-        Check(lamp.Lamps==1&&lamp.Price==48&&v.BuildSeat(lamp).Ok&&v.InStore("lamp")==0,"Material einmalig eingesetzt");
-        var loaded=ValleyStore.Decode(ValleyStore.Encode(v));
-        Check(loaded.By(lamp.Parts[1].Id)?.Kind=="lamp","Hofleuchte nach Laden");
-        Console.WriteLine("OK GESTALTUNG · KI-Auswahl, Rechte, Sitzung, Budget, freie Zugänge, Lampenbestand und Laden");
-    }
+    static async Task Evening(){  // ↳ Definiert Evening mit Rückgabetyp Task
+        var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
+        v.F.Money=180;  // ↳ Setzt v.F.Money auf 180
+        v.ConfigureMind("creative",new(Assistance.Analysis));  // ↳ Ruft v.ConfigureMind auf
+        Check(SeatRequest.TryRead("Schattiger Sitzplatz mit Leuchte und Pflaster bis 68 €",out var both)&&  // ↳ Prüft „Kombination oder Widerspruch“
+            both.Wish==SeatWish.Shady&&both.Wanted=="litpath"&&  // ↳ Verknüpft die Teilausdrücke mit ==
+            !SeatRequest.TryRead("Sitzplatz mit Lampe ohne Licht",out _)&&  // ↳ Ergänzt die Argumente von Check
+            SeatRequest.TryRead("Sitzplatz mit Sonnenlicht ohne Lampe",out var day)&&day.Wanted==""&&day.Wish==SeatWish.Sunny&&  // ↳ Ruft SeatRequest.TryRead auf
+            !SeatRequest.TryRead("Sonniger Sitzplatz im Schatten",out _),"Kombination oder Widerspruch");  // ↳ Ergänzt die Argumente von Check
+        var ask=new Intention("creative.seat",0,Item:both.Wanted,Grade:(int)both.Wish,Ask:68);  // ↳ Initialisiert ask mit ein neues Objekt vom Typ Intention
+        var ticket=v.Brain.Prepare(ask)!;  // ↳ Initialisiert ticket mit v.Brain.Prepare(ask)!
+        Check(ticket.State.Options is [{Id:"litpath",Total:68}]&&  // ↳ Prüft „Nur vollständiger Entwurf“
+            !v.Brain.Prepare(ask with{Ask=67.99m})!.Available&&  // ↳ Ergänzt die Argumente von Check
+            !v.Brain.Prepare(ask with{Count=(int)SeatOmit.Lamp})!.Available&&  // ↳ Ergänzt die Argumente von Check
+            !v.Brain.Prepare(ask with{Item="sonstiges"})!.Available,"Nur vollständiger Entwurf");  // ↳ Ergänzt die Argumente von Check
+        await GardenLoopback.Probe(v,ticket,"Sitzplatz","Leuchte und Pflaster");  // ↳ Setzt Evening fort
+        var paid=v.SeatOptions(both)[0];  // ↳ Initialisiert paid mit v.SeatOptions(both)[0]
+        Check(paid is {Key:"litpath",Price:68,Parts.Count:4}&&paid.Shade>0&&  // ↳ Prüft „Geänderte Verfügbarkeit“
+            v.Checkout(v.QuoteBasket([new("lamp",1)])).Ok&&!v.BuildSeat(paid).Ok&&v.CollectGoods().Ok,"Geänderte Verfügbarkeit");  // ↳ Ruft v.Checkout auf
+        Drain(v);  // ↳ Ruft Drain mit v auf
+        var stored=v.SeatOptions(both with{Limit=54})[0];  // ↳ Initialisiert stored mit v.SeatOptions(both with{Limit=54})[0]
+        decimal cash=v.F.Money;  // ↳ Initialisiert cash mit v.F.Money
+        Check(stored is {Price:54,Lamps:1,Block:""}&&v.BuildSeat(stored).Ok&&!v.BuildSeat(stored).Ok&&  // ↳ Prüft „Pflaster, Leuchte und Kasse“
+            v.InStore("lamp")==0&&v.F.Money==cash-54,"Pflaster, Leuchte und Kasse");  // ↳ Verknüpft die Teilausdrücke mit ==
+        var copy=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Initialisiert copy mit ValleyStore.Decode(ValleyStore.Encode(v))
+        Check(stored.Parts.All(b=>copy.By(b.Id)==b)&&copy.Map.Find(copy.Home.Door,stored.Parts[0].Door)!=null,  // ↳ Prüft „Beleuchteter Pflasterweg nach Laden“
+            "Beleuchteter Pflasterweg nach Laden");  // ↳ Übergibt "Beleuchteter Pflasterweg nach Laden"
+        Console.WriteLine("OK ABENDWEG · Schatten, Pflaster und Leuchte für 68 € oder 54 € mit Lagerware, Preisgrenze und einmalige Buchung");  // ↳ Gibt "OK ABENDWEG · Schatten,… aus
+    }  // ↳ Ende von Evening
+    static async Task Seats(){  // ↳ Definiert Seats mit Rückgabetyp Task
+        NarrowYard();await Evening();  // ↳ Ruft NarrowYard auf
+        var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
+        string wish="pflegeleichter Sitzplatz";  // ↳ Initialisiert wish mit "pflegeleichter Sitzplatz"
+        var before=ValleyStore.Encode(v);  // ↳ Initialisiert before mit ValleyStore.Encode(v)
+        var easy=v.SeatChoices(Valley.SeatingWish(wish));  // ↳ Initialisiert easy mit v.SeatChoices(Valley.SeatingWish(wish))
+        Check(easy.Count==3&&easy.First().Key=="plain"&&easy.All(x=>x.Walk.Count>0&&x.Block!="")&&  // ↳ Prüft „Vorschau gratis“
+            !v.BuildSeat(easy[0]).Ok&&ValleyStore.Encode(v).SequenceEqual(before),"Vorschau gratis");  // ↳ Ergänzt die Argumente von Check
+        v.F.Money=180;  // ↳ Setzt v.F.Money auf 180
+        var ask=new Intention("creative.seat",0,Grade:(int)SeatWish.Evening);  // ↳ Initialisiert ask mit ein neues Objekt vom Typ Intention
+        v.ConfigureMind("creative",new(Assistance.Decision));  // ↳ Ruft v.ConfigureMind auf
+        var ticket=v.Brain.Prepare(ask)!;  // ↳ Initialisiert ticket mit v.Brain.Prepare(ask)!
+        Check(SeatRequest.TryRead("Schattiger Sitzplatz bis 53,99 €",out var cap)&&cap.Wish==SeatWish.Shady&&  // ↳ Prüft „Preisgrenze mit Centbetrag“
+            cap.Limit==53.99m&&!SeatRequest.TryRead("Beleuchtung bis 55,001 €",out _)&&  // ↳ Verknüpft die Teilausdrücke mit ==
+            !SeatRequest.TryRead("Terrasse bis -3 €",out _)&&!SeatRequest.TryRead("Sitzplatz 20 bis 48 €",out _)&&  // ↳ Ergänzt die Argumente von Check
+            !SeatRequest.TryRead("Sitzplatz bis €",out _),"Preisgrenze mit Centbetrag");  // ↳ Ergänzt die Argumente von Check
+        Check(SeatRequest.TryRead("Pflegeleichter Sitzplatz für 2 Personen ohne Pflaster und Licht bis 55 €",out var bare)&&  // ↳ Prüft SeatRequest.TryRead…
+            bare.Limit==55&&v.SeatOptions(bare) is [{Key:"plain"}]&&  // ↳ Verknüpft die Teilausdrücke mit ==
+            v.Brain.Prepare(ask with{Count=(int)bare.Omit})!.State.Options is [{Id:"plain"}]&&  // ↳ Ruft v.Brain.Prepare auf
+            v.Brain.Prepare(ask with{Count=4}) is {Available:false}&&  // ↳ Ruft v.Brain.Prepare mit ask with{Count=4} auf
+            !SeatRequest.TryRead("Sitzplatz 2 m vom Haus",out _)&&!SeatRequest.TryRead("Sitzplatz für 4 Personen",out _)&&  // ↳ Ergänzt die Argumente von Check
+            !SeatRequest.TryRead("Sitzplatz 50 % Schatten",out _),"Personenzahl, andere Einheiten und ausgeschlossene Ausstattung");  // ↳ Ergänzt die Argumente von Check
+        var shade=v.SeatOptions(cap);  // ↳ Initialisiert shade mit v.SeatOptions(cap)
+        var sun=v.SeatOptions(cap with{Wish=SeatWish.Sunny});  // ↳ Initialisiert sun mit v.SeatOptions(cap with{Wish=SeatWish…
+        var other=v.SeatOptions(cap with{Variant=1});  // ↳ Initialisiert other mit v.SeatOptions(cap with{Variant=1})
+        var third=v.SeatOptions(cap with{Variant=2});  // ↳ Initialisiert third mit v.SeatOptions(cap with{Variant=2})
+        foreach(string key in new[]{"light","plain","paved"})  // ↳ Verarbeitet jedes key aus new[]{"light","plain","paved"}
+            Check(new[]{shade,other,third}.Select(page=>page.Single(d=>d.Key==key).Parts[0].At).Distinct().Count()==3,  // ↳ Prüft new[]{shade,other,third}.Select…
+                "Unterschiedliche Lagen für "+key);  // ↳ Übergibt "Unterschiedliche Lagen für "+key
+        var simple=shade.First(d=>d.Key=="plain");  // ↳ Initialisiert simple mit shade.First(d=>d.Key=="plain")
+        Check(other.First(d=>d.Key=="plain").Parts[0].At!=simple.Parts[0].At&&  // ↳ Prüft „Lichtverhältnisse, anderer Standort und Preisgrenze“
+            simple.Shade>=sun.First(d=>d.Key=="plain").Shade&&simple.Metres>0&&  // ↳ Verknüpft die Teilausdrücke mit >=
+            shade.Where(d=>d.Price>53.99m).All(d=>d.Block.Contains("Preisgrenze")&&!v.BuildSeat(d).Ok),  // ↳ Ruft All mit d=>d.Block.Contains… auf
+            "Lichtverhältnisse, anderer Standort und Preisgrenze");  // ↳ Übergibt "Lichtverhältnisse, anderer Standort und…
+        var limited=v.Brain.Prepare(ask with{Ask=53.99m,Round=1})!;  // ↳ Initialisiert limited mit v.Brain.Prepare(ask with{Ask=53.99m,Round…
+        Check(limited.State.Options is [{Id:"plain",Total:48m,Metres:>0}]&&  // ↳ Prüft „Lokales Modell bekommt nur finanzierbare Entwürfe“
+            v.Brain.Prepare(ask with{Ask=47.99m}) is {Available:false}&&v.Brain.Prepare(ask with{Round=9}) is {Available:false},  // ↳ Ruft v.Brain.Prepare mit ask with{Ask=47.99m} auf
+            "Lokales Modell bekommt nur finanzierbare Entwürfe");  // ↳ Übergibt "Lokales Modell bekommt nur finanzierbare…
+        Console.WriteLine($"OK SITZLAGE · Freie Wege, Preisgrenze, Ausstattung, drei Lagen je Entwurf · Schatten {simple.Shade} % gegenüber {sun.First(d=>d.Key=="plain").Shade} %");  // ↳ Gibt $"OK SITZLAGE · Freie Wege,… aus
+        Check(ticket.State.Native=="light"&&ticket.State.Options.Count==3,"Geprüfte Ideen");  // ↳ Prüft „Geprüfte Ideen“
+        await GardenLoopback.Probe(v,ticket,"Sitzplatz","Abendlicht");  // ↳ Setzt Seats fort
+        var answer=await v.Brain.AskLocal(ticket,new(true),new(.1,4096,512,.1),service:new MindService(new ReasoningTests.Echo()));  // ↳ Initialisiert answer mit await v.Brain.AskLocal(ticket,new(true)…
+        Check(answer.FromModel&&v.Brain.ApplyAnswer(ticket,answer).Ok&&!v.Brain.Commit(ticket,ticket.Selected).Ok,  // ↳ Prüft „Modell darf nur vorschlagen“
+            "Modell darf nur vorschlagen");  // ↳ Übergibt "Modell darf nur vorschlagen"
+        var desired=v.SeatChoices(Valley.SeatingWish("kurzer Weg")).First();  // ↳ Initialisiert desired mit v.SeatChoices(Valley.SeatingWish("kurzer…
+        var copy=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Initialisiert copy mit ValleyStore.Decode(ValleyStore.Encode(v))
+        Check(!copy.BuildSeat(desired).Ok&&desired.Key=="paved","Sitzungsbindung");  // ↳ Prüft „Sitzungsbindung“
+        var first=desired.Parts[0];  // ↳ Initialisiert first mit desired.Parts[0]
+        int count=v.S.Sites.Count;  // ↳ Initialisiert count mit v.S.Sites.Count
+        decimal cash=v.F.Money;  // ↳ Initialisiert cash mit v.F.Money
+        v.F.Money-=.1m;  // ↳ Zieht .1m von v.F.Money ab
+        Check(!v.BuildSeat(desired).Ok&&v.S.Sites.Count==count&&!v.Brain.ApplyAnswer(ticket,answer).Ok,"Geänderte Kasse");  // ↳ Prüft „Geänderte Kasse“
+        v.F.Money=cash;  // ↳ Setzt v.F.Money auf cash
+        Check(v.BuildSeat(desired).Ok&&!v.BuildSeat(desired).Ok&&v.F.Money==cash-54&&  // ↳ Prüft „Sitzplatz mit Zugang einmal bauen“
+            v.At(first.Door) is {Pavers:true}&&v.S.Sites.Count==count+3,"Sitzplatz mit Zugang einmal bauen");  // ↳ Ruft v.At mit first.Door auf
+        v=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Setzt v auf ValleyStore.Decode(ValleyStore.Encode(v))
+        Check(v.By(first.Id)==first&&v.Map.Find(v.Home.Door,first.Door)!=null,"Freier Zugang nach Laden");  // ↳ Prüft „Freier Zugang nach Laden“
+        var lamp=v.SeatChoices(SeatWish.Evening).First();  // ↳ Initialisiert lamp mit v.SeatChoices(SeatWish.Evening).First()
+        Check(lamp.Price==62&&v.Checkout(v.QuoteBasket([new("lamp",1)])).Ok&&!v.BuildSeat(lamp).Ok&&  // ↳ Prüft „Bezahlten Bausatz erst abholen“
+            v.CollectGoods().Ok,"Bezahlten Bausatz erst abholen");  // ↳ Ruft v.CollectGoods auf
+        Drain(v);  // ↳ Ruft Drain mit v auf
+        lamp=v.SeatChoices(SeatWish.Evening).First();  // ↳ Setzt lamp auf v.SeatChoices(SeatWish.Evening).First()
+        Check(lamp.Lamps==1&&lamp.Price==48&&v.BuildSeat(lamp).Ok&&v.InStore("lamp")==0,"Material einmalig eingesetzt");  // ↳ Prüft „Material einmalig eingesetzt“
+        var loaded=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Initialisiert loaded mit ValleyStore.Decode(ValleyStore.Encode(v))
+        Check(loaded.By(lamp.Parts[1].Id)?.Kind=="lamp","Hofleuchte nach Laden");  // ↳ Prüft „Hofleuchte nach Laden“
+        Console.WriteLine("OK GESTALTUNG · KI-Auswahl, Rechte, Sitzung, Budget, freie Zugänge, Lampenbestand und Laden");  // ↳ Gibt "OK GESTALTUNG · KI-Auswahl,… aus
+    }  // ↳ Ende von Seats
 
-    static async Task Today(){
-        var v=RequestTests.FirstHarvest();
-        var request=v.F.World.Open!;
-        request.Until=v.F.Day;
-        Check(v.Area("hoe",new(2,0),new(6,0)).Ok,"Weitere Beete");Drain(v);
-        Check(v.Buy("radish").Ok,"Saatgut für das vierte Beet");Drain(v);
-        Check(v.Order("fill",v.Well.At).Ok,"Kanne vor der Runde füllen");Drain(v);
-        Check(v.Area("sow",new(0,0),new(6,0),"radish").Ok,"Aussaat");Drain(v);
-        foreach(var b in v.F.Tiles){b.Water=false;b.Soil.Moisture=12;}
-        v.F.Weather="sun";
-        var options=v.MorningSettings;
-        var all=v.PlanMorning(options);
-        var urgent=v.MorningIdeas(all,MorningPriority.Urgent);
-        var garden=v.MorningIdeas(all,MorningPriority.Garden);
-        var near=v.MorningIdeas(all,MorningPriority.Near);
-        Check(urgent.Count==3&&urgent[0].Delivery&&urgent[0].Reason.Contains("heute")&&
-            garden.Count==3&&garden.All(x=>!x.Delivery)&&near.Select(x=>x.Metres).SequenceEqual(near.Select(x=>x.Metres).Order()),
-            "Frist, Pflege oder kurze Wege");
-        Check(v.MorningIdeas(v.PlanMorning(options with{Water=CareWater.Aus,Weed=false}),MorningPriority.Garden)
-            is [{Delivery:true}],"Ausgeschaltete Aufgaben bleiben aus");
+    static async Task Today(){  // ↳ Definiert Today mit Rückgabetyp Task
+        var v=RequestTests.FirstHarvest();  // ↳ Initialisiert v mit RequestTests.FirstHarvest()
+        var request=v.F.World.Open!;  // ↳ Initialisiert request mit v.F.World.Open!
+        request.Until=v.F.Day;  // ↳ Setzt request.Until auf v.F.Day
+        Check(v.Area("hoe",new(2,0),new(6,0)).Ok,"Weitere Beete");Drain(v);  // ↳ Prüft „Weitere Beete“
+        Check(v.Buy("radish").Ok,"Saatgut für das vierte Beet");Drain(v);  // ↳ Prüft „Saatgut für das vierte Beet“
+        Check(v.Order("fill",v.Well.At).Ok,"Kanne vor der Runde füllen");Drain(v);  // ↳ Prüft „Kanne vor der Runde füllen“
+        Check(v.Area("sow",new(0,0),new(6,0),"radish").Ok,"Aussaat");Drain(v);  // ↳ Prüft „Aussaat“
+        foreach(var b in v.F.Tiles){b.Water=false;b.Soil.Moisture=12;}  // ↳ Verarbeitet jedes b aus v.F.Tiles
+        v.F.Weather="sun";  // ↳ Setzt v.F.Weather auf "sun"
+        var options=v.MorningSettings;  // ↳ Initialisiert options mit v.MorningSettings
+        var all=v.PlanMorning(options);  // ↳ Initialisiert all mit v.PlanMorning(options)
+        var urgent=v.MorningIdeas(all,MorningPriority.Urgent);  // ↳ Initialisiert urgent mit v.MorningIdeas(all,MorningPriority.Urgent)
+        var garden=v.MorningIdeas(all,MorningPriority.Garden);  // ↳ Initialisiert garden mit v.MorningIdeas(all,MorningPriority.Garden)
+        var near=v.MorningIdeas(all,MorningPriority.Near);  // ↳ Initialisiert near mit v.MorningIdeas(all,MorningPriority.Near)
+        Check(urgent.Count==3&&urgent[0].Delivery&&urgent[0].Reason.Contains("heute")&&  // ↳ Prüft „Frist, Pflege oder kurze Wege“
+            garden.Count==3&&garden.All(x=>!x.Delivery)&&near.Select(x=>x.Metres).SequenceEqual(near.Select(x=>x.Metres).Order()),  // ↳ Verknüpft die Teilausdrücke mit ==
+            "Frist, Pflege oder kurze Wege");  // ↳ Übergibt "Frist, Pflege oder kurze Wege"
+        Check(v.MorningIdeas(v.PlanMorning(options with{Water=CareWater.Aus,Weed=false}),MorningPriority.Garden)  // ↳ Prüft „Ausgeschaltete Aufgaben bleiben aus“
+            is [{Delivery:true}],"Ausgeschaltete Aufgaben bleiben aus");  // ↳ Ergänzt die Argumente von Check
         // The current bed is close, but picking there includes the walk back
         // to storage. Compare the three suggestions against all single visits.
-        var closest=v.F.Tiles.Single(b=>v.By(b.Id)!.Door==v.Player.At);
-        int age=closest.Age;
-        closest.Age=closest.Definition.Days;
-        var picking=options with{Harvest=CareHarvest.Alles};
-        var trip=v.PlanMorning(picking);
-        var shortList=v.MorningIdeas(trip,MorningPriority.Near);
-        var visits=trip.Beds.Where(b=>b.Active).Select(b=>v.PlanMorning(picking,[b.Id])).ToArray();
-        var ranked=visits.Select(p=>p.Metres).Append(urgent[0].Metres).Order().Take(3);
-        Check(visits.Length==4&&visits.Any(p=>p.Trips==1&&p.Metres>0)&&shortList.Count==3&&shortList.All(s=>s.Key!="bed"+closest.Id)&&
-            shortList.Select(s=>s.Metres).SequenceEqual(ranked),"Kurze Wege einschließlich Einlagerung · "+
-            string.Join(", ",trip.Beds.Select(p=>$"{p.Id}:{p.Crop}/{p.Note}"))+" · "+
-            string.Join(", ",visits.Select(p=>$"{p.Metres:F1}/{p.Trips}"))+" vs "+
-            string.Join(", ",shortList.Select(p=>$"{p.Metres:F1}")));
-        closest.Age=age;
-        var dispatch=urgent[0];
-        Check(dispatch.Stops is [{Job.Tool:"load"},{Job.Tool:"sell"}]&&dispatch.Stops[1].Job.Goal==v.Market.Door&&
-            Math.Abs(dispatch.Metres-dispatch.Stops.Sum(s=>s.Metres))<.001,"Weg über Haus und Markt");
-        int stock=v.S.Lots.FindIndex(l=>l.K==request.K&&l.Q==request.Grade&&l.Store==0);
-        var original=v.S.Lots[stock];
-        request.Until=v.F.Day+2;
-        v.S.Lots[stock]=original with{Until=v.F.Day};
-        var soon=v.MorningIdeas(v.PlanMorning(options),MorningPriority.Urgent)[0];
-        Check(soon.Delivery&&soon.Reason.Contains("Ware bis heute"),"Haltbarkeit vor Lieferfrist");
-        v.S.Lots[stock]=original with{Until=v.F.Day+1};
-        Check(!v.StartStep(soon).Ok&&!v.Busy,"Warenwechsel erfordert neue Zusage");
-        v.S.Lots[stock]=original;request.Until=v.F.Day;
-        var preferred=garden.Select(x=>x.Key).Reverse().ToArray();
-        var chosen=v.MorningIdeas(all,MorningPriority.Urgent,preferred);
-        Check(chosen.Select(x=>x.Key).SequenceEqual(preferred)&&chosen.All(x=>x.Stops.Count>0),
-            "Manuelle Reihenfolge bei neuer Dringlichkeit");
-        var supply=v.S.Water.Can+v.S.Water.Well;
-        var fill=v.PlanMorning(options with{Water=CareWater.Auffüllen,Keep=supply-all.Beds.Sum(b=>b.Need)});
-        var portions=v.MorningIdeas(fill,MorningPriority.Garden);
-        Check(portions.Count>0&&portions.All(x=>x.Stops.Sum(s=>s.Applied)==
-            fill.Beds.First(b=>"bed"+b.Id==x.Key).Litres),"Mindestgaben der übrigen Beete schützen");
-        Console.WriteLine("OK MORGENWEG · Haus und Markt, Ernte mit Rückweg, Haltbarkeit, Reihenfolge und Wasser für weitere Beete");
-        v.ConfigureMind("priority",new(Assistance.Analysis));
-        Check(v.Brain.Prepare(new("priority.morning",0,Item:string.Join(',',preferred)))!.State.Native==preferred[0]&&
-            v.Brain.Prepare(new("priority.morning",0,Item:"bed9999999")) is {Available:false},"Nur gezeigte Schritte");
-        var ticket=v.Brain.Prepare(new("priority.morning",0))!;
-        await GardenLoopback.Probe(v,ticket,"Fristen","Dringlichkeit");
-        var reply=await v.Brain.AskLocal(ticket,new(true),new(.1,4096,512,.1),service:new MindService(new ReasoningTests.Echo()));
-        Check(reply.FromModel&&v.Brain.ApplyAnswer(ticket,reply).Ok&&!v.Busy,"Morgenrat");
-        v.F.Forecast=v.F.Forecast=="sun"?"rain":"sun";
-        Check(!v.StartStep(urgent[0]).Ok&&!v.Brain.ApplyAnswer(ticket,reply).Ok,"Wetter hat sich geändert");
-        var first=v.MorningIdeas(v.PlanMorning(options),MorningPriority.Urgent)[0];
-        decimal cash=v.F.Money;
-        Check(first.Delivery&&v.StartStep(first).Ok&&!v.StartStep(first).Ok,"Eine Lieferung");
-        Drain(v);
-        Check(v.F.Money==cash+request.Reward&&v.F.World.Open==null&&!v.StartStep(garden[0]).Ok,"Lieferabschluss");
-        var next=v.MorningIdeas(v.PlanMorning(options),MorningPriority.Near).Last();
-        Check(v.StartStep(next).Ok&&v.Player.Jobs.Count==1&&next.Key=="bed"+v.Player.Jobs.Single().Id,
-            "Einzeln gewählter Schritt");
-        Drain(v);
-        Console.WriteLine("OK TAGESWAHL · Lieferung, Wetterwechsel, Pflegeprofil, Wege, Freigabe und Folgeauftrag");
-    }
+        var closest=v.F.Tiles.Single(b=>v.By(b.Id)!.Door==v.Player.At);  // ↳ Initialisiert closest mit den eindeutigen Treffer aus v.F.Tiles
+        int age=closest.Age;  // ↳ Initialisiert age mit closest.Age
+        closest.Age=closest.Definition.Days;  // ↳ Setzt closest.Age auf closest.Definition.Days
+        var picking=options with{Harvest=CareHarvest.Alles};  // ↳ Initialisiert picking mit eine Kopie von options mit angepassten Werten
+        var trip=v.PlanMorning(picking);  // ↳ Initialisiert trip mit v.PlanMorning(picking)
+        var shortList=v.MorningIdeas(trip,MorningPriority.Near);  // ↳ Initialisiert shortList mit v.MorningIdeas(trip,MorningPriority.Near)
+        var visits=trip.Beds.Where(b=>b.Active).Select(b=>v.PlanMorning(picking,[b.Id])).ToArray();  // ↳ Initialisiert visits mit ein Array aus trip.Beds.Where(b=>b.Active).Select(b=>v…
+        var ranked=visits.Select(p=>p.Metres).Append(urgent[0].Metres).Order().Take(3);  // ↳ Initialisiert ranked mit visits.Select(p=>p.Metres).Append(urgent[0…
+        Check(visits.Length==4&&visits.Any(p=>p.Trips==1&&p.Metres>0)&&shortList.Count==3&&shortList.All(s=>s.Key!="bed"+closest.Id)&&  // ↳ Prüft visits.Length==4&&visits.Any(p…
+            shortList.Select(s=>s.Metres).SequenceEqual(ranked),"Kurze Wege einschließlich Einlagerung · "+  // ↳ Ruft SequenceEqual mit ranked auf
+            string.Join(", ",trip.Beds.Select(p=>$"{p.Id}:{p.Crop}/{p.Note}"))+" · "+  // ↳ Ruft string.Join auf
+            string.Join(", ",visits.Select(p=>$"{p.Metres:F1}/{p.Trips}"))+" vs "+  // ↳ Ruft string.Join auf
+            string.Join(", ",shortList.Select(p=>$"{p.Metres:F1}")));  // ↳ Ruft string.Join auf
+        closest.Age=age;  // ↳ Setzt closest.Age auf age
+        var dispatch=urgent[0];  // ↳ Initialisiert dispatch mit urgent[0]
+        Check(dispatch.Stops is [{Job.Tool:"load"},{Job.Tool:"sell"}]&&dispatch.Stops[1].Job.Goal==v.Market.Door&&  // ↳ Prüft „Weg über Haus und Markt“
+            Math.Abs(dispatch.Metres-dispatch.Stops.Sum(s=>s.Metres))<.001,"Weg über Haus und Markt");  // ↳ Verknüpft die Teilausdrücke mit <
+        int stock=v.S.Lots.FindIndex(l=>l.K==request.K&&l.Q==request.Grade&&l.Store==0);  // ↳ Initialisiert stock mit v.S.Lots.FindIndex(l=>l.K==request.K&&l.Q=…
+        var original=v.S.Lots[stock];  // ↳ Initialisiert original mit v.S.Lots[stock]
+        request.Until=v.F.Day+2;  // ↳ Setzt request.Until auf v.F.Day+2
+        v.S.Lots[stock]=original with{Until=v.F.Day};  // ↳ Setzt v.S.Lots[stock] auf eine Kopie von original mit angepassten Werten
+        var soon=v.MorningIdeas(v.PlanMorning(options),MorningPriority.Urgent)[0];  // ↳ Initialisiert soon mit v.MorningIdeas(v.PlanMorning(options)…
+        Check(soon.Delivery&&soon.Reason.Contains("Ware bis heute"),"Haltbarkeit vor Lieferfrist");  // ↳ Prüft „Haltbarkeit vor Lieferfrist“
+        v.S.Lots[stock]=original with{Until=v.F.Day+1};  // ↳ Setzt v.S.Lots[stock] auf eine Kopie von original mit angepassten Werten
+        Check(!v.StartStep(soon).Ok&&!v.Busy,"Warenwechsel erfordert neue Zusage");  // ↳ Prüft „Warenwechsel erfordert neue Zusage“
+        v.S.Lots[stock]=original;request.Until=v.F.Day;  // ↳ Setzt v.S.Lots[stock] auf original
+        var preferred=garden.Select(x=>x.Key).Reverse().ToArray();  // ↳ Initialisiert preferred mit ein Array aus garden.Select(x=>x.Key).Reverse()
+        var chosen=v.MorningIdeas(all,MorningPriority.Urgent,preferred);  // ↳ Initialisiert chosen mit v.MorningIdeas(all,MorningPriority.Urgent…
+        Check(chosen.Select(x=>x.Key).SequenceEqual(preferred)&&chosen.All(x=>x.Stops.Count>0),  // ↳ Prüft „Manuelle Reihenfolge bei neuer Dringlichkeit“
+            "Manuelle Reihenfolge bei neuer Dringlichkeit");  // ↳ Übergibt "Manuelle Reihenfolge bei neuer…
+        var supply=v.S.Water.Can+v.S.Water.Well;  // ↳ Initialisiert supply mit v.S.Water.Can+v.S.Water.Well
+        var fill=v.PlanMorning(options with{Water=CareWater.Auffüllen,Keep=supply-all.Beds.Sum(b=>b.Need)});  // ↳ Initialisiert fill mit v.PlanMorning(options with{Water=CareWater…
+        var portions=v.MorningIdeas(fill,MorningPriority.Garden);  // ↳ Initialisiert portions mit v.MorningIdeas(fill,MorningPriority.Garden…
+        Check(portions.Count>0&&portions.All(x=>x.Stops.Sum(s=>s.Applied)==  // ↳ Prüft „Mindestgaben der übrigen Beete schützen“
+            fill.Beds.First(b=>"bed"+b.Id==x.Key).Litres),"Mindestgaben der übrigen Beete schützen");  // ↳ Ruft fill.Beds.First mit b=>"bed"+b.Id==x.Key auf
+        Console.WriteLine("OK MORGENWEG · Haus und Markt, Ernte mit Rückweg, Haltbarkeit, Reihenfolge und Wasser für weitere Beete");  // ↳ Gibt "OK MORGENWEG · Haus und Markt,… aus
+        v.ConfigureMind("priority",new(Assistance.Analysis));  // ↳ Ruft v.ConfigureMind auf
+        Check(v.Brain.Prepare(new("priority.morning",0,Item:string.Join(',',preferred)))!.State.Native==preferred[0]&&  // ↳ Prüft „Nur gezeigte Schritte“
+            v.Brain.Prepare(new("priority.morning",0,Item:"bed9999999")) is {Available:false},"Nur gezeigte Schritte");  // ↳ Ruft v.Brain.Prepare auf
+        var ticket=v.Brain.Prepare(new("priority.morning",0))!;  // ↳ Initialisiert ticket mit v.Brain.Prepare(new("priority.morning",0)…
+        await GardenLoopback.Probe(v,ticket,"Fristen","Dringlichkeit");  // ↳ Setzt Today fort
+        var reply=await v.Brain.AskLocal(ticket,new(true),new(.1,4096,512,.1),service:new MindService(new ReasoningTests.Echo()));  // ↳ Initialisiert reply mit await v.Brain.AskLocal(ticket,new(true)…
+        Check(reply.FromModel&&v.Brain.ApplyAnswer(ticket,reply).Ok&&!v.Busy,"Morgenrat");  // ↳ Prüft „Morgenrat“
+        v.F.Forecast=v.F.Forecast=="sun"?"rain":"sun";  // ↳ Setzt v.F.Forecast auf je nach v.F.Forecast=="sun" entweder "rain" oder "sun"
+        Check(!v.StartStep(urgent[0]).Ok&&!v.Brain.ApplyAnswer(ticket,reply).Ok,"Wetter hat sich geändert");  // ↳ Prüft „Wetter hat sich geändert“
+        var first=v.MorningIdeas(v.PlanMorning(options),MorningPriority.Urgent)[0];  // ↳ Initialisiert first mit v.MorningIdeas(v.PlanMorning(options)…
+        decimal cash=v.F.Money;  // ↳ Initialisiert cash mit v.F.Money
+        Check(first.Delivery&&v.StartStep(first).Ok&&!v.StartStep(first).Ok,"Eine Lieferung");  // ↳ Prüft „Eine Lieferung“
+        Drain(v);  // ↳ Ruft Drain mit v auf
+        Check(v.F.Money==cash+request.Reward&&v.F.World.Open==null&&!v.StartStep(garden[0]).Ok,"Lieferabschluss");  // ↳ Prüft „Lieferabschluss“
+        var next=v.MorningIdeas(v.PlanMorning(options),MorningPriority.Near).Last();  // ↳ Initialisiert next mit v.MorningIdeas(v.PlanMorning(options)…
+        Check(v.StartStep(next).Ok&&v.Player.Jobs.Count==1&&next.Key=="bed"+v.Player.Jobs.Single().Id,  // ↳ Prüft „Einzeln gewählter Schritt“
+            "Einzeln gewählter Schritt");  // ↳ Übergibt "Einzeln gewählter Schritt"
+        Drain(v);  // ↳ Ruft Drain mit v auf
+        Console.WriteLine("OK TAGESWAHL · Lieferung, Wetterwechsel, Pflegeprofil, Wege, Freigabe und Folgeauftrag");  // ↳ Gibt "OK TAGESWAHL · Lieferung,… aus
+    }  // ↳ Ende von Today
 
-    static void SharedStock(){
-        var v=Valley.Create(884);
-        foreach(int x in new[]{0,-6,6})Check(v.Stake(new(0,"shed",new(x,3),0,0)).Ok,"Bauplatz "+x);
-        var ids=v.S.Sites.Where(b=>b.Kind=="yard").Select(b=>b.Id).ToArray();
-        const string stone="stoff.stein";
-        var price=v.ShelfPrice(stone,1);
-        Check(v.Checkout(v.QuoteBasket([new(stone,3)])).Ok,"Drei Steine für alle Baustellen");
-        var before=ValleyStore.Encode(v);
-        var pending=v.CompareMaterials(ids[1],true,0);
-        Check(pending.Select(r=>r.Plan.Lines.Single().Delivery).SequenceEqual(new[]{2,1,0})&&
-            pending.All(r=>r.Plan.Draft==0&&r.Plan.Block!="")&&before.SequenceEqual(ValleyStore.Encode(v)),
-            "Bezahlte Hoflieferung einmal einplanen");
-        Check(v.CollectGoods().Ok,"Hoflieferung");Drain(v);
-        decimal reserve=v.F.Money-price;
-        var cash=v.F.Money;
-        before=ValleyStore.Encode(v);
-        var priority=v.CompareMaterials(ids[2],true,reserve);
-        Check(priority[0].Site==ids[2]&&priority.Select(r=>r.Plan.Lines.Single().Home).SequenceEqual(new[]{2,1,0})&&
-            priority.Sum(r=>r.Plan.Draft)==price&&priority.Sum(r=>r.Plan.Covered)==2&&
-            priority[1].Plan.Lines.Single().Proposed==1&&priority[2].Plan.Lines.Single().Shelf==v.OnShelf(stone)-1&&
-            priority.Sum(r=>r.Plan.Cost)==price*3&&v.CompareMaterials(ids[1],true,reserve+.01m).Sum(r=>r.Plan.Draft)==0&&
-            v.CompareMaterials(ids[0],true,-1).Count==0&&v.CompareMaterials(-1,true,0).Count==0,
-            "Geteiltes Hauslager, Marktregal und Centgrenze");
-        var all=v.CompareMaterials(ids[0],false,0);
-        Check(all.Sum(s=>s.Plan.Draft)<=cash&&all.SelectMany(s=>s.Plan.Lines).Sum(l=>l.Home)==3&&
-            before.SequenceEqual(ValleyStore.Encode(v)),"Vorschau reserviert nichts");
-        var stale=v.QuoteTransfer(ids[0],nextOnly:true);
-        Check(v.MoveParts(v.QuoteTransfer(ids[2],nextOnly:true),nextOnly:true).Ok,"Transport für Vorrangbaustelle");
-        var travel=v.CompareMaterials(ids[0],true,reserve);
-        Check(travel.Sum(y=>y.Plan.Lines.Single().Home)==1&&travel[2].Plan.Lines.Single().Delivery==2&&
-            !v.MoveParts(stale,nextOnly:true).Ok,"Laufenden Transport einmal zählen");
-        v=ValleyStore.Decode(ValleyStore.Encode(v));Drain(v);
-        Check(!v.MoveParts(stale,nextOnly:true).Ok,"Angebot über zwei Steine inzwischen zu groß");
-        var purchase=v.CompareMaterials(ids[0],true,reserve);
-        var single=purchase[0].Plan;
-        Check(single.Draft==price&&single.Order.Single()==new BasketLine(stone,1)&&
-            v.Checkout(v.QuoteForSite(ids[0],single.Order,reserve)).Ok&&v.F.Money==reserve,
-            "Einzelbestellung mit gemeinsamer Rücklage");
-        var assigned=v.CompareMaterials(ids[1],true,0);
-        Check(assigned[0].Plan.Lines.Single().Delivery==0&&assigned[1].Plan.Lines.Single().Delivery==1&&
-            assigned[2].Plan.Lines.Single().Local==2,"Direktlieferung nicht umverteilt");
-        Console.WriteLine("OK BAUVORRAT · drei konkurrierende Fundamente, Lager und Zulauf einmalig, Regal, Rücklage, Vorrang, Transport und Laden");
-    }
+    static void SharedStock(){  // ↳ Definiert die Aktion SharedStock
+        var v=Valley.Create(884);  // ↳ Initialisiert v mit Valley.Create(884)
+        foreach(int x in new[]{0,-6,6})Check(v.Stake(new(0,"shed",new(x,3),0,0)).Ok,"Bauplatz "+x);  // ↳ Verarbeitet jedes x aus new[]{0,-6,6}
+        var ids=v.S.Sites.Where(b=>b.Kind=="yard").Select(b=>b.Id).ToArray();  // ↳ Initialisiert ids mit ein Array aus v.S.Sites.Where(b=>b.Kind=="yard").Select…
+        const string stone="stoff.stein";  // ↳ Initialisiert stone mit "stoff.stein"
+        var price=v.ShelfPrice(stone,1);  // ↳ Initialisiert price mit v.ShelfPrice(stone,1)
+        Check(v.Checkout(v.QuoteBasket([new(stone,3)])).Ok,"Drei Steine für alle Baustellen");  // ↳ Prüft „Drei Steine für alle Baustellen“
+        var before=ValleyStore.Encode(v);  // ↳ Initialisiert before mit ValleyStore.Encode(v)
+        var pending=v.CompareMaterials(ids[1],true,0);  // ↳ Initialisiert pending mit v.CompareMaterials(ids[1],true,0)
+        Check(pending.Select(r=>r.Plan.Lines.Single().Delivery).SequenceEqual(new[]{2,1,0})&&  // ↳ Prüft „Bezahlte Hoflieferung einmal einplanen“
+            pending.All(r=>r.Plan.Draft==0&&r.Plan.Block!="")&&before.SequenceEqual(ValleyStore.Encode(v)),  // ↳ Ruft pending.All auf
+            "Bezahlte Hoflieferung einmal einplanen");  // ↳ Übergibt "Bezahlte Hoflieferung einmal einplanen"
+        Check(v.CollectGoods().Ok,"Hoflieferung");Drain(v);  // ↳ Prüft „Hoflieferung“
+        decimal reserve=v.F.Money-price;  // ↳ Initialisiert reserve mit v.F.Money-price
+        var cash=v.F.Money;  // ↳ Initialisiert cash mit v.F.Money
+        before=ValleyStore.Encode(v);  // ↳ Setzt before auf ValleyStore.Encode(v)
+        var priority=v.CompareMaterials(ids[2],true,reserve);  // ↳ Initialisiert priority mit v.CompareMaterials(ids[2],true,reserve)
+        Check(priority[0].Site==ids[2]&&priority.Select(r=>r.Plan.Lines.Single().Home).SequenceEqual(new[]{2,1,0})&&  // ↳ Prüft „Geteiltes Hauslager, Marktregal und Centgrenze“
+            priority.Sum(r=>r.Plan.Draft)==price&&priority.Sum(r=>r.Plan.Covered)==2&&  // ↳ Verknüpft die Teilausdrücke mit ==
+            priority[1].Plan.Lines.Single().Proposed==1&&priority[2].Plan.Lines.Single().Shelf==v.OnShelf(stone)-1&&  // ↳ Verknüpft die Teilausdrücke mit ==
+            priority.Sum(r=>r.Plan.Cost)==price*3&&v.CompareMaterials(ids[1],true,reserve+.01m).Sum(r=>r.Plan.Draft)==0&&  // ↳ Verknüpft die Teilausdrücke mit ==
+            v.CompareMaterials(ids[0],true,-1).Count==0&&v.CompareMaterials(-1,true,0).Count==0,  // ↳ Verknüpft die Teilausdrücke mit ==
+            "Geteiltes Hauslager, Marktregal und Centgrenze");  // ↳ Übergibt "Geteiltes Hauslager, Marktregal und…
+        var all=v.CompareMaterials(ids[0],false,0);  // ↳ Initialisiert all mit v.CompareMaterials(ids[0],false,0)
+        Check(all.Sum(s=>s.Plan.Draft)<=cash&&all.SelectMany(s=>s.Plan.Lines).Sum(l=>l.Home)==3&&  // ↳ Prüft „Vorschau reserviert nichts“
+            before.SequenceEqual(ValleyStore.Encode(v)),"Vorschau reserviert nichts");  // ↳ Ruft before.SequenceEqual mit ValleyStore.Encode(v) auf
+        var stale=v.QuoteTransfer(ids[0],nextOnly:true);  // ↳ Initialisiert stale mit v.QuoteTransfer(ids[0],nextOnly:true)
+        Check(v.MoveParts(v.QuoteTransfer(ids[2],nextOnly:true),nextOnly:true).Ok,"Transport für Vorrangbaustelle");  // ↳ Prüft „Transport für Vorrangbaustelle“
+        var travel=v.CompareMaterials(ids[0],true,reserve);  // ↳ Initialisiert travel mit v.CompareMaterials(ids[0],true,reserve)
+        Check(travel.Sum(y=>y.Plan.Lines.Single().Home)==1&&travel[2].Plan.Lines.Single().Delivery==2&&  // ↳ Prüft „Laufenden Transport einmal zählen“
+            !v.MoveParts(stale,nextOnly:true).Ok,"Laufenden Transport einmal zählen");  // ↳ Ergänzt die Argumente von Check
+        v=ValleyStore.Decode(ValleyStore.Encode(v));Drain(v);  // ↳ Setzt v auf ValleyStore.Decode(ValleyStore.Encode(v))
+        Check(!v.MoveParts(stale,nextOnly:true).Ok,"Angebot über zwei Steine inzwischen zu groß");  // ↳ Prüft „Angebot über zwei Steine inzwischen zu groß“
+        var purchase=v.CompareMaterials(ids[0],true,reserve);  // ↳ Initialisiert purchase mit v.CompareMaterials(ids[0],true,reserve)
+        var single=purchase[0].Plan;  // ↳ Initialisiert single mit purchase[0].Plan
+        Check(single.Draft==price&&single.Order.Single()==new BasketLine(stone,1)&&  // ↳ Prüft „Einzelbestellung mit gemeinsamer Rücklage“
+            v.Checkout(v.QuoteForSite(ids[0],single.Order,reserve)).Ok&&v.F.Money==reserve,  // ↳ Ruft v.Checkout auf
+            "Einzelbestellung mit gemeinsamer Rücklage");  // ↳ Übergibt "Einzelbestellung mit gemeinsamer…
+        var assigned=v.CompareMaterials(ids[1],true,0);  // ↳ Initialisiert assigned mit v.CompareMaterials(ids[1],true,0)
+        Check(assigned[0].Plan.Lines.Single().Delivery==0&&assigned[1].Plan.Lines.Single().Delivery==1&&  // ↳ Prüft „Direktlieferung nicht umverteilt“
+            assigned[2].Plan.Lines.Single().Local==2,"Direktlieferung nicht umverteilt");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Console.WriteLine("OK BAUVORRAT · drei konkurrierende Fundamente, Lager und Zulauf einmalig, Regal, Rücklage, Vorrang, Transport und Laden");  // ↳ Gibt "OK BAUVORRAT · drei… aus
+    }  // ↳ Ende von SharedStock
 
-    internal static async Task Run(){
-        HallTests.MaterialChecks();SharedStock();
-        RaisedBeds();OwnFarm();await Rain();
-        Console.WriteLine("OK BEETFRAGEN · fünf Themen, Kulturwechsel und unklare Frage, letzte Wassergabe nach dem Jäten");
-        await Seats();await Today();
-        HallTests.DockShift();MorningTests.LastSlot();
-        Console.WriteLine("OK BEETRAT · eigener Hof und Schaugarten, Nachfüllen, Schutz vor Doppelbuchung, Pflege laden, Nässe, Modellfehler, Zeitlimit und veraltete Antwort");
-    }
-}
+    internal static async Task Run(){  // ↳ Definiert Run mit Rückgabetyp Task
+        HallTests.MaterialChecks();SharedStock();  // ↳ Ruft HallTests.MaterialChecks auf
+        RaisedBeds();OwnFarm();await Rain();  // ↳ Ruft RaisedBeds auf
+        Console.WriteLine("OK BEETFRAGEN · fünf Themen, Kulturwechsel und unklare Frage, letzte Wassergabe nach dem Jäten");  // ↳ Gibt "OK BEETFRAGEN · fünf Themen,… aus
+        await Seats();await Today();  // ↳ Setzt Run fort
+        HallTests.DockShift();MorningTests.LastSlot();  // ↳ Ruft HallTests.DockShift auf
+        Console.WriteLine("OK BEETRAT · eigener Hof und Schaugarten, Nachfüllen, Schutz vor Doppelbuchung, Pflege laden, Nässe, Modellfehler, Zeitlimit und veraltete Antwort");  // ↳ Gibt "OK BEETRAT · eigener Hof und… aus
+    }  // ↳ Ende von Run
+}  // ↳ Ende von GardenAdviceTests

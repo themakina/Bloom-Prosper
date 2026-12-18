@@ -1,16 +1,16 @@
-using Godot;
-namespace Tal;
+using Godot;  // ↳ Importiert Godot
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 // Coordinates in the original, uncropped botanical sheets. Each half-width
 // follows the blade from its petiole to the tip. Mapping the surface in leaf
 // coordinates lets the creases and pores follow every bend and wilt.
-internal static class LeafPrint
-{
-    internal static void Bind(ShaderMaterial material)
-    {
-        Haven.Get("Blatt").Bind(material,"broad");
-        Haven.Get("Blatt","gezähnt").Bind(material,"toothed");
-    }
+internal static class LeafPrint  // ↳ Definiert die Klasse LeafPrint
+{  // ↳ Beginn von LeafPrint
+    internal static void Bind(ShaderMaterial material)  // ↳ Definiert die Aktion Bind
+    {  // ↳ Beginn von Bind
+        Haven.Get("Blatt").Bind(material,"broad");  // ↳ Ruft Bind auf
+        Haven.Get("Blatt","gezähnt").Bind(material,"toothed");  // ↳ Ruft Bind auf
+    }  // ↳ Ende von Bind
 
     internal const string Code="""
         uniform sampler2D broad_colour : filter_linear_mipmap_anisotropic, repeat_disable;
@@ -68,5 +68,5 @@ internal static class LeafPrint
             thickness=visible*(1.-fibre);
         }
 
-        """;
-}
+        """;  // ↳ Ergänzt das Feld Code
+}  // ↳ Ende von LeafPrint

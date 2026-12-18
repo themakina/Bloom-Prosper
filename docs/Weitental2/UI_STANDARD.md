@@ -79,7 +79,7 @@ Eine gesperrte Kochaktion öffnet die Prüfung für genau diese Güte. Erst ein 
 
 Bei Gegenständen müssen Zustand und Wirkung sichtbar zusammenpassen. „Bezahlt“, „unterwegs“ und „nutzbar“ sind verschiedene Zustände. Schalter zeigen die Stellung am Objekt. Einschalten eines Anschlusses bedeutet noch keinen Verbrauch. Eingabe und Regler verwenden denselben Einheitenbereich. Bei einer Teilmenge werden Komma und Punkt unterstützt. Geschlossene Packungen bleiben ganz.
 
-Zur Prüfung gehören ein neuer manueller Hof, eine fehlende Voraussetzung, die erste Sammelaktion, ein Abbruch, erneutes Laden während der Arbeit und die tatsächliche Weiterverwendung. Die [konkreten Prüfungen](TESTING-0.2.0.21.md) trennen automatisierte Abläufe von der persönlichen Abnahme.
+Zur Prüfung gehören ein neuer manueller Hof, eine fehlende Voraussetzung, die erste Sammelaktion, ein Abbruch, erneutes Laden während der Arbeit und die tatsächliche Weiterverwendung. Die [konkreten Prüfungen](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/TESTING-0.2.0.21.md) trennen automatisierte Abläufe von der persönlichen Abnahme.
 
 ## 0.2.0.19 · Grafik und Sicherungsvorschau
 
@@ -87,7 +87,7 @@ Grafikprofile beschreiben die effektiven Einstellungen. Abweichungen markieren, 
 
 Bei Sicherungen Vorschau und Aktion trennen. Name, Ort, Tag, Kasse und Aufträge prüfen, bevor die Kopie auf einem freien Platz entsteht. Die Quelle bleibt bestehen. Das Angebot für den Schaugarten vom normalen Neustart absetzen. Fehlermeldungen müssen den nächsten sicheren Schritt nennen. [Bedienung und Nachweise](GRAFIK.md)
 
-Grundregeln aus 0.2.0.18 · 14. Dezember 2026 · [Master und Roadmap](MASTER_CONCEPT.md) · [Architektur](ARCHITECTURE.md) · [Register](../../FEATURE_REGISTRY.md) · [Prüfprotokolle](TESTING-0.2.0.18.md)
+Grundregeln aus 0.2.0.18 · 14. Dezember 2026 · [Master und Roadmap](MASTER_CONCEPT.md) · [Architektur](ARCHITECTURE.md) · [Register](../../FEATURE_REGISTRY.md) · [Prüfprotokolle](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/TESTING-0.2.0.18.md)
 
 ## Absatzwege und Rückmeldung bei Grenzen
 
@@ -113,7 +113,7 @@ Ein Vergleich muss zur gewählten Dichte passen. Preisverlauf und Ersternte verw
 
 ## Aktuelle Prüfstellen
 
-Die [30 Auftragsabschnitte](../Hofgarten/UI-Auftraege.psv) und das [Prüfregister](../../MECHANIKEN.tsv) gehören zur selben Datenbasis. Das Testprogramm protokolliert mehrere Teilabläufe zusammen. Der konkrete Prüfpunkt in InteractionChecks ist maßgeblich. Eine bestandene Sammelmeldung erteilt keine pauschale Abnahme für alle acht Menüs. Für den Fuhrpark fehlt der fahrzeugspezifische Ablauf. Die historischen Bildnamen bleiben erhalten. Aktuelle Laufproben sind im [Grafikprotokoll](Tests9/Grafik-Linux.txt) einzeln aufgeführt.
+Die [30 Auftragsabschnitte](../Hofgarten/UI-Auftraege.psv) und das [Prüfregister](../../MECHANIKEN.tsv) gehören zur selben Datenbasis. Das Testprogramm protokolliert mehrere Teilabläufe zusammen. Der konkrete Prüfpunkt in InteractionChecks ist maßgeblich. Eine bestandene Sammelmeldung erteilt keine pauschale Abnahme für alle acht Menüs. Für den Fuhrpark fehlt der fahrzeugspezifische Ablauf. Die historischen Bildnamen bleiben erhalten. Aktuelle Laufproben sind im [Grafikprotokoll](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/Tests9/Grafik-Linux.txt) einzeln aufgeführt.
 
 Die Saatpalette bindet Auswahl, Vorschau, Bodenbedarf und echten Verbrauch an dasselbe Modell. Bei Saatmangel muss der Auftrag ohne Buchung abgewiesen werden. J führt zum Hofbuch und zur Tagesausgabe. Im Fotomodus muss die Kamera bedienbar bleiben, während Weltklicks, Arbeitsaufträge und Zeitsteuerung gesperrt sind. Ein Klick auf eine Empfehlung darf nur navigieren. Freie Abstandsmaße, drehbare Gebäudegrundrisse und kombinierbare Netzebenen sind noch nicht abgenommen.
 

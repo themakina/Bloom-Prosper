@@ -1,0 +1,294 @@
+<!doctype html>
+<!-- Bloom-Quellblick -->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Quellblick · Bloom &amp; Prosper</title>
+<style>
+:root{--ink:#19392e;--muted:#547061;--line:#d6dfd5;--paper:#fcfdf9;--soft:#eef3ec;--pine:#133e32;--fern:#306c4a;--gold:#ffdf91;--light:#fff1cc;--cols:4.2rem minmax(0,1.56fr) minmax(0,1fr);font:15px/1.48 system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+body{height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+header,.tools,.lockup,.search,.actions,.meta{display:flex;align-items:center;gap:.65rem}
+header{min-width:0;flex-wrap:wrap;background:var(--pine);color:white;justify-content:space-between;padding:.9rem 1.35rem}
+.lockup{font:600 1.43rem Georgia,serif;letter-spacing:-.03em}
+.lockup small{font:500 .84rem system-ui;letter-spacing:.02em;color:#d0e7d8;border-left:1px solid #76968a;margin-left:.45rem;padding-left:1rem}
+#rev{color:#e4eedf;font: .84rem ui-monospace,monospace;text-align:right}
+main{min-width:0;display:grid;grid-template-columns:clamp(17rem,24vw,22rem) minmax(0,1fr);min-height:0}
+aside,article{display:flex;flex-direction:column;min-height:0;min-width:0}
+aside{background:var(--soft);border-right:1px solid var(--line)}
+nav,#source{overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-color:#97ae9e transparent;scrollbar-width:thin}
+nav{flex:1;padding:0 .62rem 1.2rem}
+input,select,button{font:inherit;font-size:.92rem;color:inherit;min-width:0;border:1px solid #b5c7b9;background:white;border-radius:.52rem;padding:.53rem .7rem}
+button,select{cursor:pointer}
+button:hover,select:hover{background:#e2ecdf}
+:focus-visible{outline:3px solid #ad6824;outline-offset:1px}
+.filters{display:grid;grid-template-columns:minmax(0,1fr);gap:.62rem;padding:1.23rem 1rem .75rem}
+.filters label,.caption,.headings,.eyebrow{font-size:.76rem;font-weight:700;letter-spacing:.085em;text-transform:uppercase;color:var(--muted)}
+.filters>input,.filters>select{width:100%}
+.caption{padding:.1rem .25rem .22rem;font-size:.72rem}
+.file{display:block;width:100%;text-align:left;background:transparent;border:0;padding:.58rem .75rem;line-height:1.35;overflow-wrap:anywhere}
+.file strong,.file small{display:block}
+.file strong{font-weight:620}
+.file small{color:var(--muted);font-size:.78rem;margin-top:.18rem}
+.file[aria-current]{background:var(--pine);color:white}
+.file[aria-current] small{color:#c8dfcd}
+#more{margin:.5rem auto;display:block}
+[hidden]{display:none!important}
+.intro{padding:1.22rem 1.55rem 1rem;overflow-wrap:anywhere}
+.eyebrow{font-size:.73rem;margin-bottom:.3rem}
+h1{font:600 clamp(1.55rem,2.4vw,2.15rem)/1.2 Georgia,serif;letter-spacing:-.02em}
+#purpose{margin-top:.43rem;color:#39594a;max-width:84ch}
+.meta{margin-top:.76rem;flex-wrap:wrap;font-size:.82rem;gap:.45rem .72rem;color:var(--muted)}
+.tag{background:#e4f0e2;color:#25583b;font-weight:630;border-radius:.35rem;padding:.15rem .49rem}
+.meta button{background:#fff8e4;color:#795219;font-size:inherit;padding:.17rem .45rem;border-color:#ecd296;overflow-wrap:anywhere}
+.tools{flex-wrap:wrap;padding:.72rem 1.5rem;background:#f4f7f2;border-block:1px solid var(--line);justify-content:space-between}
+.search{min-width:0;flex:1 1 17rem;gap:.34rem}
+.actions{min-width:0;flex-wrap:wrap;gap:.4rem;font-size:.86rem}
+#find{width:0;min-width:0;flex:1 1 0%}
+#jump{width:5.2rem}
+#hits{font-size:.79rem;min-width:3.64rem;text-align:center;font-variant-numeric:tabular-nums}
+.headings,.line{display:grid;grid-template-columns:var(--cols)}
+.headings{padding:.7rem 0;border-bottom:1px solid var(--line)}
+.headings span,.note,code{padding:0 1.05rem}
+.headings span:first-child{text-align:right}
+.line{border-left:3px solid transparent;min-height:1.86rem}
+.line:hover{background:#f0f5ee}
+.line.selected{background:var(--light);border-left-color:#c2821d}
+.line.match:not(.selected){background:#e8f4e3}
+.number{color:#687c6b;text-align:right;align-self:start;line-height:1.6;border:0;background:transparent;border-radius:0;font: .86rem/1.6 ui-monospace,monospace;padding:.29rem 1rem .3rem .1rem}
+.selected .number{font-weight:750;color:#774207}
+code,.note{white-space:pre-wrap;overflow-wrap:anywhere;padding-block:.32rem;tab-size:4;min-width:0}
+code{font: .878rem/1.58 ui-monospace,"Cascadia Code",Consolas,monospace;color:#1b303a}
+.note{font-size:.91rem;color:#3b5f4e;border-left:1px solid var(--line);background:#73a77d0b}
+.keyword{color:#724090;font-weight:600}
+.string{color:#88442f}
+.comment{color:#577d62}
+mark{background:var(--gold);color:var(--ink)}
+#source{flex:1;padding-bottom:5rem}
+.detail{margin:1.35rem 1.6rem;max-width:66ch;overflow-wrap:anywhere}
+.detail strong{display:block;margin:1.2rem 0 .25rem}
+#toggle{display:none}
+@media(max-width:850px){
+ main{display:block;position:relative}
+ #toggle{display:inline-block;background:transparent;color:white;border-color:#709786;font-size:.86rem}
+ aside{display:none;position:absolute;inset:0 auto 0 0;width:min(91%,23rem);box-shadow:0 8px 26px #17372835;z-index:2}
+ aside.open{display:flex}
+ article{height:100%}
+ header{padding:.78rem 1rem}
+ .intro{padding:.9rem 1.1rem}
+ .tools{padding:.62rem 1rem}
+ .lockup small{display:none}
+}
+@media(max-width:590px){
+ :root{--cols:3.3rem minmax(0,1fr)}
+ #rev{font-size:.72rem;max-width:9rem}
+ .lockup{font-size:1.15rem;gap:.3rem}
+ header{gap:.45rem;padding:.68rem}
+ .headings{display:none}
+ .note{grid-column:2;padding:.05rem .74rem .54rem 0;border-left:0;background:none;color:#256442}
+ .note:empty{display:none}
+ code{padding:.43rem .62rem .1rem 0}
+ .line{border-bottom:1px solid #e8eee6}
+ #purpose{font-size:.87rem}
+ .tools{gap:.38rem}
+ .tools input,.tools button{padding:.47rem .5rem}
+ .search{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;flex-basis:100%}
+ #find{width:100%}
+ .meta{margin-top:.4rem}
+ .intro{max-height:30dvh;overflow:auto}
+}
+@media(max-width:360px){
+ header{display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:.1rem}
+ #toggle{grid-column:2;grid-row:1}
+ #rev{grid-column:1/-1;max-width:none;text-align:left;overflow-wrap:anywhere}
+ .intro,.tools{padding-inline:.72rem}
+}
+@media(max-height:520px){.intro{max-height:22dvh;overflow:auto}.tools{padding-block:.32rem}.headings{display:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="lockup"><svg width="29" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 28V15M16 22C15 15 9 10 3 10c0 8 4 12 13 12ZM16 16C17 8 21 4 29 4c0 8-4 12-13 12Z" stroke="#f1d886" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/></svg>Quellblick<small>Bloom &amp; Prosper</small></div>
+ <span id="rev"></span>
+ <button id="toggle" aria-expanded="false" aria-controls="sidebar">Dateien</button>
+</header>
+<main>
+ <aside id="sidebar" aria-label="Projektübersicht">
+  <div class="filters">
+   <label for="path">Im Projekt suchen</label>
+   <input type="search" id="path" placeholder="Pfad, Aufgabe oder BP-Nummer" autocomplete="off">
+   <select id="scope" aria-label="Dateien filtern"><option value="">Alle Dateien</option><option value="code">Mit Zeilenansicht</option><option value="Quelle">Quellen</option><option value="Erzeugt">Erzeugte Dateien</option><option value="Ressource">Ressourcen</option><option value="Referenz">Referenz und Archiv</option><option value="same">Gleicher Inhalt</option></select>
+   <div class="caption" id="count" aria-live="polite"></div>
+  </div>
+  <nav aria-label="Dateien"><div id="list"></div><button id="more" hidden>Weitere anzeigen</button></nav>
+ </aside>
+ <article aria-labelledby="file">
+  <div class="intro">
+   <div id="folder" class="eyebrow"></div>
+   <h1 id="file"></h1>
+   <p id="purpose"></p>
+   <div class="meta" id="meta"></div>
+  </div>
+  <div id="tools" class="tools">
+   <div class="search">
+    <input id="find" type="search" placeholder="Code und Erklärungen durchsuchen" aria-label="In dieser Datei suchen" autocomplete="off">
+    <span id="hits" role="status"></span>
+    <button id="prev" aria-label="Vorheriger Treffer" title="Umschalt und Enter">↑</button>
+    <button id="next" aria-label="Nächster Treffer" title="Enter">↓</button>
+   </div>
+   <div class="actions">
+    <label for="jump">Zeile</label><input id="jump" type="number" min="1" step="1">
+    <button id="go">Gehe zu</button>
+   </div>
+  </div>
+  <div id="labels" class="headings"><span>Nr.</span><span>Quelltext</span><span>Erklärung</span></div>
+  <div id="source" tabindex="0" aria-label="Zeilen und Hinweise"></div>
+ </article>
+</main>
+<script type="application/json" id="data">@@DATEN@@</script>
+<script>
+'use strict';  // ↳ Strenge Prüfung schützt vor unbeabsichtigten globalen Namen.
+const byId=id=>document.getElementById(id);  // ↳ Liest ein Bedienelement aus der Vorlage.
+const model=JSON.parse(byId('data').textContent);  // ↳ Liest die eingebettete Momentaufnahme ohne externe Anfrage.
+const number=n=>n.toLocaleString('de-DE');  // ↳ Schreibt Mengen mit deutschen Tausenderpunkten.
+const files=new Map(model.rows.map(row=>[row.path,row]));  // ↳ Verwendet vollständige Pfade als eindeutige Schlüssel.
+const lower=value=>value.toLocaleLowerCase('de-DE');  // ↳ Vergleicht Groß- und Kleinschreibung einheitlich.
+const searchText=row=>lower([row.path,row.bp,row.type,row.group,row.task].join(' '));  // ↳ Nimmt die fachliche Zuordnung in die Dateisuche auf.
+const paths=model.rows.map(searchText);  // ↳ Bereitet die Liste einmal für spätere Eingaben vor.
+const input=byId('path'),scope=byId('scope'),find=byId('find'),jump=byId('jump');  // ↳ Merkt sich die bedienbaren Suchfelder.
+const list=byId('list'),source=byId('source'),sidebar=byId('sidebar');  // ↳ Trennt Projektnavigation und Lesebereich.
+let current,selected,matches=[],position=-1,limit=120;  // ↳ Verfolgt offene Datei, Zeile und aktuelle Suchtreffer.
+function make(tag,content,style=''){  // ↳ Erzeugt ein Element für Daten aus dem Repository.
+    const element=document.createElement(tag);  // ↳ Legt ausschließlich das vorgegebene HTML-Element an.
+    element.textContent=content;  // ↳ Zeigt fremde Inhalte ausschließlich als Text an.
+    if(style)element.className=style;  // ↳ Unterscheidet Hinweise, Quelltext und Dateiangaben.
+    return element;  // ↳ Überlässt das Einfügen der aufrufenden Funktion.
+}  // ↳ Ende der sicheren Textausgabe.
+function menu(open){  // ↳ Steuert die Dateiauswahl auf schmalen Bildschirmen.
+    sidebar.classList.toggle('open',open);  // ↳ Blendet die Liste passend zum Modus aus oder ein.
+    byId('toggle').setAttribute('aria-expanded',String(open));  // ↳ Meldet denselben Zustand an Vorlesesoftware.
+    if(open)input.focus();  // ↳ Beginnt die Eingabe direkt in der Dateisuche.
+}  // ↳ Ende der mobilen Auswahl.
+function filter(reset=true){  // ↳ Wendet alle Suchwörter und den gewählten Dateityp gemeinsam an.
+    if(reset){limit=120;list.parentElement.scrollTop=0;}  // ↳ Startet eine neue Suche am Anfang der Ergebnisliste.
+    const query=lower(input.value).trim().split(/\s+/),mode=scope.value;  // ↳ Behandelt Leerzeichen als Wortgrenzen.
+    const found=model.rows.filter((row,i)=>query.every(word=>paths[i].includes(word))&&  // ↳ Verlangt jedes Wort im Pfad oder in der Beschreibung.
+        (!mode||row.role===mode||(mode==='code'&&row.lines.length)||(mode==='same'&&row.same)));  // ↳ Wählt Quellen, Referenzen, lesbaren Code oder identische Inhalte.
+    byId('count').textContent=number(found.length)+' von '+number(files.size)+' Dateien';  // ↳ Zählt auch die noch nicht eingeblendeten Treffer.
+    const page=document.createDocumentFragment();  // ↳ Sammelt den sichtbaren Ausschnitt vor dem Einfügen.
+    for(const row of found.slice(0,limit)){  // ↳ Hält selbst die ungefilterte Liste kurz.
+        const button=make('button','','file'),split=row.path.lastIndexOf('/');  // ↳ Trennt Dateiname und Ordner am letzten Schrägstrich.
+        button.append(make('strong',row.path.slice(split+1)),make('small',row.path.slice(0,split+1)||'Projektordner'));  // ↳ Macht gleichnamige Dateien unterscheidbar.
+        if(row===current)button.setAttribute('aria-current','page');  // ↳ Markiert die zurzeit gelesene Datei.
+        button.onclick=()=>openFile(row);  // ↳ Öffnet den gewählten Treffer.
+        page.append(button);  // ↳ Bewahrt die alphabetische Reihenfolge.
+    }  // ↳ Ende der Trefferliste.
+    if(!found.length)page.append(make('p','Keine Datei gefunden. Kürze den Suchbegriff oder wähle alle Dateien.','detail'));  // ↳ Erklärt eine leere Auswahl.
+    list.replaceChildren(page);  // ↳ Tauscht den alten Ausschnitt in einem Schritt aus.
+    byId('more').hidden=found.length<=limit;  // ↳ Bietet weitere Treffer nur bei Bedarf an.
+}  // ↳ Ende der Dateisuche.
+function paint(node,content,code){  // ↳ Hebt Suchtext und einige häufige Schlüsselwörter hervor.
+    const term=lower(find.value.trim()),text=lower(content);  // ↳ Sucht wörtlich, auch bei Sonderzeichen.
+    if(term){  // ↳ Bei einer Suche hat die Treffermarkierung Vorrang.
+        let start=0,at=text.indexOf(term);  // ↳ Beginnt beim ersten Treffer der Zeile.
+        while(at!==-1){  // ↳ Kennzeichnet auch weitere Vorkommen derselben Zeile.
+            node.append(content.slice(start,at),make('mark',content.slice(at,at+term.length)));  // ↳ Bewahrt die originale Großschreibung.
+            start=at+term.length;at=text.indexOf(term,start);  // ↳ Setzt hinter dem Treffer fort.
+        }  // ↳ Ende der Hervorhebung.
+        node.append(content.slice(start));  // ↳ Ergänzt den verbleibenden Zeilentext.
+    }else if(code&&content.length<1500){  // ↳ Spart bei langen Datenzeilen die Farbauszeichnung.
+        const pattern=/(\/\/.*|#.*|"(?:\\.|[^"\\])*"|\b(?:async|await|bool|break|case|catch|class|const|continue|decimal|def|double|else|enum|false|float|for|foreach|function|if|import|in|int|internal|let|namespace|new|null|private|public|readonly|record|return|static|string|struct|switch|this|throw|true|try|using|var|void|while|yield)\b)/g;  // ↳ Erkennt einfache Kommentare, Zeichenketten und Sprachwörter.
+        content.split(pattern).forEach((part,i)=>{  // ↳ Erhält alle Zwischenräume im Quelltext.
+            if(i%2===0)node.append(part);  // ↳ Lässt Bezeichner und Satzzeichen im Grundton.
+            else node.append(make('span',part,part.startsWith('"')?'string':/^[#/]/.test(part)?'comment':'keyword'));  // ↳ Färbt die erkannte Gruppe ein.
+        });  // ↳ Beendet die farbliche Lesehilfe.
+    }else node.textContent=content;  // ↳ Erklärungen erscheinen im normalen Lesetext.
+}  // ↳ Ende der Auszeichnung.
+function selectLine(line,save=true){  // ↳ Stellt den angesprungenen Abschnitt in die Mitte.
+    if(!current.lines.length)return;  // ↳ Für reine Dateiangaben gibt es keine Zeilennummern.
+    const value=Math.min(current.lines.length,Math.max(1,Math.trunc(Number(line))||1));  // ↳ Beschränkt den Sprung auf vorhandene Zeilen.
+    selected?.classList.remove('selected');  // ↳ Entfernt die vorige Markierung.
+    selected=source.children[value-1];  // ↳ Übersetzt die Zeilennummer in einen Listenindex.
+    selected.classList.add('selected');jump.value=value;  // ↳ Zeigt dieselbe Nummer im Sprungfeld.
+    selected.scrollIntoView({block:'center',inline:'nearest'});  // ↳ Hält den Kontext ober- und unterhalb sichtbar.
+    if(save)history.replaceState(null,'','#'+encodeURIComponent(current.path)+':'+value);  // ↳ Macht die Position als lokale Adresse wiederauffindbar.
+}  // ↳ Ende des Zeilensprungs.
+function advance(step){  // ↳ Wechselt zwischen den gefundenen Zeilen.
+    if(!matches.length)return;  // ↳ Vermeidet Sprünge bei leerer Suche.
+    position=(position+step+matches.length)%matches.length;  // ↳ Beginnt nach dem letzten Treffer wieder vorne.
+    byId('hits').textContent=(position+1)+' / '+matches.length;  // ↳ Nennt Trefferposition und Gesamtzahl.
+    selectLine(matches[position]);  // ↳ Springt zum Treffer.
+}  // ↳ Ende der Treffernavigation.
+function draw(start=1){  // ↳ Zeigt alle Zeilen der offenen Datei samt Erklärung.
+    const fragment=document.createDocumentFragment(),term=lower(find.value.trim());  // ↳ Bereitet die neue Ansicht vor.
+    matches=[];position=-1;  // ↳ Entfernt Treffer der vorherigen Suche.
+    current.lines.forEach(([code,note],i)=>{  // ↳ Zählt Leerzeilen wie im Original mit.
+        const row=make('div','','line'),num=make('button',i+1,'number');  // ↳ Vergibt die im Editor verwendete Zeilennummer.
+        num.setAttribute('aria-label','Zeile '+(i+1));  // ↳ Benennt die Schaltfläche für Vorlesesoftware.
+        num.onclick=()=>selectLine(i+1);  // ↳ Aktualisiert beim Klick die Sprungadresse.
+        const left=make('code',''),right=make('div','','note');  // ↳ Trennt den Quelltext von der Erklärung.
+        paint(left,code,true);paint(right,note,false);  // ↳ Hebt Treffer in beiden Spalten hervor.
+        if(term&&(lower(code).includes(term)||lower(note).includes(term))){  // ↳ Zählt eine Zeile höchstens einmal.
+            row.classList.add('match');matches.push(i+1);  // ↳ Merkt sich die Nummer für die nächsten Sprünge.
+        }  // ↳ Ende der Trefferprüfung.
+        row.append(num,left,right);fragment.append(row);  // ↳ Behält die Reihenfolge der Quelldatei bei.
+    });  // ↳ Ende der Zeilenliste.
+    source.replaceChildren(fragment);  // ↳ Verwirft den Inhalt der vorherigen Datei.
+    byId('hits').textContent=term?'0 Treffer':'';  // ↳ Meldet eine erfolglose Suche.
+    byId('next').disabled=byId('prev').disabled=!matches.length;  // ↳ Schaltet die Navigation nur für Treffer frei.
+    if(matches.length)advance(1);else selectLine(start);  // ↳ Zeigt den ersten Treffer oder die angeforderte Zeile.
+}  // ↳ Ende des Lesebereichs.
+function openFile(row,line=1){  // ↳ Öffnet eine neue Datei oder ein gespeichertes Sprungziel.
+    current=row;menu(false);filter(false);  // ↳ Aktualisiert die Markierung in der Projektnavigation.
+    const parts=row.path.split('/'),readable=Boolean(row.lines.length);  // ↳ Prüft, ob die Datei einzeln erläuterte Zeilen enthält.
+    byId('file').textContent=parts.pop();  // ↳ Zeigt den eigentlichen Dateinamen.
+    byId('folder').textContent=parts.join(' / ')||'Projektordner';  // ↳ Zeigt die vollständige Ordnerfolge.
+    byId('purpose').textContent=row.task||row.group;  // ↳ Erklärt Fachaufgabe oder Zuständigkeitsbereich.
+    const meta=byId('meta');  // ↳ Sammelt überprüfbare Hinweise zur Datei.
+    meta.replaceChildren(make('span',row.role,'tag'),make('span',row.type||row.group),make('span',row.test),make('span','Zuletzt '+row.change));  // ↳ Kennzeichnet Herkunft und Prüftiefe.
+    if(row.bp)meta.append(make('span',row.bp));  // ↳ Nennt die zugeordneten Anforderungen aus dem Register.
+    if(readable)meta.append(make('span',number(row.lines.length)+' Zeilen'));  // ↳ Nennt die gültige Obergrenze für Sprünge.
+    if(row.same){  // ↳ Verbindet zwei getrennte Pfade mit demselben Git-Inhalt.
+        const twin=make('button','Inhaltsgleich mit '+row.same);  // ↳ Zeigt auch bei gleichen Dateinamen den vollständigen Zielpfad.
+        twin.onclick=()=>openFile(files.get(row.same));meta.append(twin);  // ↳ Öffnet den Vergleichspfad im gleichen Fenster.
+    }  // ↳ Ende des Inhaltsvergleichs.
+    byId('labels').hidden=byId('tools').hidden=!readable;  // ↳ Blendet die Zeilensuche für Ressourcen aus.
+    find.value='';jump.max=row.lines.length;  // ↳ Setzt die Suche für die neue Datei zurück.
+    if(readable){draw(line);return;}  // ↳ Erzeugt die erklärte Zeilenansicht.
+    const details=make('div','','detail');  // ↳ Zeigt für Daten, Dokumente und Grafiken die Herkunft.
+    for(const [label,value] of [['Pfad',row.path],['Größe',number(row.bytes)+' Byte'],['Git-Objekt im Index',row.git],['Formprüfung',row.test]]){  // ↳ Unterscheidet Arbeitsdatei und Git-Index.
+        details.append(make('strong',label),make('p',value));  // ↳ Hält lange Objektkennungen lesbar.
+    }  // ↳ Ende der Dateidetails.
+    source.replaceChildren(details);source.scrollTop=0;  // ↳ Stellt den Inhalt an den Anfang.
+    history.replaceState(null,'','#'+encodeURIComponent(row.path));  // ↳ Merkt sich den gewählten Pfad ohne Zeilennummer.
+}  // ↳ Ende des Dateiwechsels.
+function restore(){  // ↳ Liest den lokalen Sprungverweis aus der Adresse.
+    const [name,line]=location.hash.slice(1).split(':');  // ↳ Trennt den kodierten Pfad und die Zeile.
+    let row;  // ↳ Beginnt ohne Vorauswahl.
+    try{row=files.get(decodeURIComponent(name));}catch{row=null;}  // ↳ Verwirft beschädigte Zeichenfolgen aus der Adresse.
+    openFile(row||files.get(model.start)||model.rows[0],row?line:1);  // ↳ Beginnt ohne Verweis bei den Regeln für die Bepflanzung.
+}  // ↳ Ende der Wiederherstellung.
+byId('rev').textContent=model.rev+(model.modified?' · Arbeitskopie':' · lokal');  // ↳ Nennt den Ausgangscommit und kennzeichnet lokale Abweichungen.
+input.oninput=scope.onchange=()=>filter();  // ↳ Filtert bei geänderter Eingabe oder Dateiauswahl.
+byId('more').onclick=()=>{limit+=120;filter(false);};  // ↳ Fügt weitere Treffer hinzu, ohne die Listenposition zurückzusetzen.
+byId('prev').onclick=()=>advance(-1);  // ↳ Geht zum vorigen Treffer.
+byId('next').onclick=()=>advance(1);  // ↳ Geht zum nächsten Treffer.
+byId('go').onclick=()=>selectLine(jump.value);  // ↳ Springt zur eingetragenen Zeile.
+jump.onkeydown=e=>{if(e.key==='Enter')selectLine(jump.value);};  // ↳ Unterstützt die Tastatur im Zeilenfeld.
+find.oninput=()=>draw(jump.value);  // ↳ Durchsucht den Text und alle zugehörigen Erläuterungen.
+find.onkeydown=e=>{if(e.key==='Enter')advance(e.shiftKey?-1:1);};  // ↳ Sucht wahlweise vorwärts oder rückwärts.
+byId('toggle').onclick=()=>menu(!sidebar.classList.contains('open'));  // ↳ Öffnet die schmale Projektansicht.
+document.onkeydown=e=>{  // ↳ Unterstützt die Navigation ohne Maus.
+    if(e.key==='Escape')menu(false);  // ↳ Schließt ein überlagertes Menü.
+    if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&e.key==='/'&&!e.target.matches('input,select')){  // ↳ Reserviert den Schrägstrich nur außerhalb der Eingabefelder.
+        e.preventDefault();menu(true);  // ↳ Setzt den Fokus in die Dateisuche.
+    }  // ↳ Ende der Schnellsuche.
+};  // ↳ Ende der Tastatursteuerung.
+window.onhashchange=restore;  // ↳ Reagiert auf geänderte Sprungverweise.
+restore();  // ↳ Öffnet die gewünschte Startseite.
+</script>
+</body>
+</html>

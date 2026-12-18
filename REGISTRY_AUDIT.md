@@ -1,17 +1,17 @@
 # Registerprüfung · 1.2.0.0 · 2026-12-18
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...b06b5c2367fa41792d623641bd31d1a3947d3a61274a238197314b21d3d00f40) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/244f308fa6f324d4bf0f92759b751286cbdf8a38b587d68c6a38e8258d299163) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.2.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...b8dc41bc2f417f6638196e791ae33e1a7f1d1ceb05dcc831aa26ef3f67e6eaa5) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/2ed71eead53874b14115f4bd145ce8357cc93d5b558c20a8e35ab3aad1c60c46) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.2.0.0.tsv)
 
-Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 456 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
+Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 455 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 1.1.0.0 | 1.2.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 7350 |
-| Eigene Unterfunktions-IDs | 168 | 318 |
+| Roslyn-Einträge | 4231 | 7376 |
+| Eigene Unterfunktions-IDs | 168 | 321 |
 | Themen mit eigener Untergliederung | 59 | 73 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · Verschiebung 11, geändert 514, neu 3125, nicht zugeordnet 6, verschoben und geändert 11, Überarbeitet 38. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 590, neu 3252, verschoben und geändert 11, Überarbeitet 46. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,9 +19,9 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 746 | 88 | 123 / 147 | [Tal.Hud.PoultryWindow(Site)](native/Tal/FlockWindow.cs) |
-| Valley | 551 / 1271 | 104 | 95 / 218 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
-| Main | 113 / 119 | 17 | 45 / 48 | [Tal.Main.HandleKey(InputEventKey)](native/Tal/Main.cs) |
+| Hud | 396 / 749 | 88 | 123 / 168 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
+| Valley | 551 / 1282 | 105 | 95 / 218 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Main | 113 / 122 | 17 | 45 / 52 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
 
@@ -39,6 +39,12 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 10. **BP-121 · Dauerhafter Mechanik-Audit** · Die weiteren Themen fachlich teilen, ältere Belege neu bewerten und die noch offenen Bedienwege einzeln durchspielen.
 
 ## Befunde und Grenzen
+
+- BP-115.04, BP-117 und BP-137 · Der [Linux-Lauf zum Wegvergleich](https://github.com/themakina/Bloom-Prosper/blob/2ed71eead53874b14115f4bd145ce8357cc93d5b558c20a8e35ab3aad1c60c46/docs/Weitental2/Tests31/Wegvergleich-Linux.txt) prüft den vollständigen Spielkern und Godot ohne Bildausgabe. Die gesonderte Wegprobe prüft 1.633 Hilfseinträge in 23 Fällen. Sie vergleicht 20 davon mit den beiden ursprünglichen Prüfsummenreihen. Weitere elf Testgruppen prüfen ältere Spielstände.
+
+- BP-008 und BP-115 · Der [vollständige Linux-Lauf nach der Auslagerung](https://github.com/themakina/Bloom-Prosper/blob/1538cbba681469c9c2b6de8cdf93832f4f9275034fce775b177b46ba9ff3515e/docs/Weitental2/Tests31/Altbestand-Linux.txt) prüft den Spielkern und Godot ohne die beiden alten Anwendungen. Der [Archivweg](https://github.com/themakina/Bloom-Prosper/tree/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432) erhält die Herkunft der 2D-Methoden. Ältere Prüfstände und aktive Eingabedaten sind getrennt.
+
+- BP-115.01 · Die vollständigen Linux-Läufe nach der [Kommentierung](https://github.com/themakina/Bloom-Prosper/blob/8ddd86ff5a7bbdd588bbe971b2ee9ea0d9e2aa6f0eee32e3c26bd506c08da72d/docs/Weitental2/Tests31/Quellzeilen-Linux.txt) und nach den [gemeinsamen Hofproben](https://github.com/themakina/Bloom-Prosper/blob/f072c650c046dec8e0863223d496f17e6e362a14f8d2736e6b68d5083a2dd954/docs/Weitental2/Tests31/Pruefhelfer-Linux.txt) enthalten je 513 OK-Zeilen. Die zweite Probe baut Kernproben und Godot-Projekt ohne Warnung. Keine persönliche Spielabnahme. Die Zeilenansicht wird getrennt im Browser geprüft.
 
 - Der [Windows-Verbundtest](https://github.com/themakina/Bloom-Prosper/blob/2c1fd5c5cb55baf13c00cfd0411752ce69d9c8e5efe0d6ebf8815ba9588874d7/docs/Weitental2/Tests31/Verbund-Windows.txt) verbindet BP-025, BP-038, BP-042, BP-065, BP-066, BP-081 und BP-094. Geprüft sind Gebotsgrenzen, Wasserlieferung, Kassenwechsel, Schichten, Saatgutlinien, der Paketstart und die Wiederaufnahme. Für Personal belegt dieser Lauf nur den Kern. Das Fenster Personal ist seither unter Linux geprüft. Die lokalen Modellwege verwenden vorgegebene Antworten. Die früheren Nachweise bleiben ihrem jeweiligen Code zugeordnet.
 
@@ -134,6 +140,9 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 - BP-101.09 ist für [Gras und Farn in der Ferne unter Linux](https://github.com/themakina/Bloom-Prosper/blob/769c27931ba55a13d4db0baea260925f8b47cc2a8f23f5028ae5beb62d1d1f7a/docs/Weitental2/Tests31/Alphaabdeckung-Linux.txt) im Client ohne Bildausgabe geprüft. Das Protokoll enthält den vollständigen Kern- und Clientlauf und alle Hilfeziele auf dem Spielcode dfec2b0 mit der neuen Clientprobe `OK ALPHAABDECKUNG` und sonst denselben Erfolgsmeldungen wie der Lauf davor. Die Probe liest die importierten Gras- und Farnmasken und vergleicht ihre Deckung beim Alphatest je Mip-Stufe. Das Bild ist nur unter Compatibility mit Softwaredarstellung verglichen. Grafikkarte und Forward+ fehlen, unter Windows startet nur die Prüfpipeline das Paket ohne Grafikkarte.
 - BP-030.01 verbindet den [Linux-Lauf mit Kern, Client und Hilfezielen](https://github.com/themakina/Bloom-Prosper/blob/3ae901dc29c60845ad51a258d8477321fbed81e77a993e24775736a50eccd17d/docs/Weitental2/Tests31/Hochbeete-Linux.txt) mit den [Gartenproben](https://github.com/themakina/Bloom-Prosper/blob/3ae901dc29c60845ad51a258d8477321fbed81e77a993e24775736a50eccd17d/docs/Weitental2/Tests31/Hochbeete-Garten-Linux.txt) auf 597fb9d. Geprüft sind Anlage, gespeicherte Planung, kostenloser Umbau in beide Richtungen, Erhalt der Kultur, Unkrautchance, Wasserprognose und Tageswechsel. BP-006.01 und BP-035.01 verwenden den neuen Nachweis zu Standhöhe und Auswahl. Sichtprüfung auf einer Grafikkarte und Windows sind offen.
 - BP-015.01 ist durch den [Plattenvergleich mit 1.024 Kombinationen](https://github.com/themakina/Bloom-Prosper/blob/244f308fa6f324d4bf0f92759b751286cbdf8a38b587d68c6a38e8258d299163/docs/Weitental2/Tests31/Hofplatten-Linux.txt), die [Probe zu Dorfpflaster und Kies](https://github.com/themakina/Bloom-Prosper/blob/244f308fa6f324d4bf0f92759b751286cbdf8a38b587d68c6a38e8258d299163/docs/Weitental2/Tests31/Hofplatten-Garten-Linux.txt) und die [Gartenprobe mit Forward+-Shadern](https://github.com/themakina/Bloom-Prosper/blob/244f308fa6f324d4bf0f92759b751286cbdf8a38b587d68c6a38e8258d299163/docs/Weitental2/Tests31/Hofplatten-Forward-Linux.txt) auf Spielcode c26ea85 belegt. Alle Läufe erfolgten unter Linux ohne Bildausgabe.
+- BP-031.04 und BP-042.01 · Spielcode [a560d6c](https://github.com/themakina/Bloom-Prosper/commit/4528eb920268bfd285051c03fac9a552bb5ebcabacb1d7363d767b790f2d427a) unter Linux ohne Bildausgabe · [Volltest](https://github.com/themakina/Bloom-Prosper/blob/0650a9cd53ebf7b77645f41a1b0d869885a6821a85826441de84a5ebc08c85a4/docs/Weitental2/Tests31/Mischkulturen-Linux.txt) · [Gartenprobe](https://github.com/themakina/Bloom-Prosper/blob/0650a9cd53ebf7b77645f41a1b0d869885a6821a85826441de84a5ebc08c85a4/docs/Weitental2/Tests31/Mischkulturen-Garten-Linux.txt) · [Shaderwahl Forward+](https://github.com/themakina/Bloom-Prosper/blob/0650a9cd53ebf7b77645f41a1b0d869885a6821a85826441de84a5ebc08c85a4/docs/Weitental2/Tests31/Mischkulturen-Forward-Linux.txt)
+- BP-030.02, BP-034.07 und BP-046.03 · Spielcode [eaff78d](https://github.com/themakina/Bloom-Prosper/commit/e9e0387b421bdda417f368413b546a52cda4fdcbd678c492479593e33e0f685a) unter Linux ohne Bildausgabe · [Volltest](https://github.com/themakina/Bloom-Prosper/blob/0aea967d01f0d7ad6582f02f354c75bdb2bdd4b3632ab7690cbb61a6381d579e/docs/Weitental2/Tests31/Beetformen-Linux.txt) · [Gartenprobe](https://github.com/themakina/Bloom-Prosper/blob/0aea967d01f0d7ad6582f02f354c75bdb2bdd4b3632ab7690cbb61a6381d579e/docs/Weitental2/Tests31/Beetformen-Garten-Linux.txt) · [Shaderwahl Forward+](https://github.com/themakina/Bloom-Prosper/blob/0aea967d01f0d7ad6582f02f354c75bdb2bdd4b3632ab7690cbb61a6381d579e/docs/Weitental2/Tests31/Beetformen-Forward-Linux.txt)
+- BP-035.01 und BP-101.02 · Spielcode [819b1cd](https://github.com/themakina/Bloom-Prosper/commit/19a6825dd501b0726db6ee1b86d2ec346113e52b6af5f3df0dc33c9f59dd4b3e) unter Linux ohne Bildausgabe · [Volltest](https://github.com/themakina/Bloom-Prosper/blob/16686ce56524d2f037856303c7079c2db732942e3381a3f6791c1be1fdc50c4a/docs/Weitental2/Tests31/Gartenbluete-Linux.txt) · [Gartenprobe](https://github.com/themakina/Bloom-Prosper/blob/16686ce56524d2f037856303c7079c2db732942e3381a3f6791c1be1fdc50c4a/docs/Weitental2/Tests31/Gartenbluete-Garten-Linux.txt)
 - BP-035.01 und BP-006.01 enthalten technische Grafikproben. BP-117.06 führt Bildzeiten und Ortswechsel auf dem Legion 5, BP-118.01 den Neustart der Windows-EXE. Die Teilproben ersetzen keine Sichtprüfung oder persönliche Bedienung. Die historischen Qualitätsnotizen bleiben beim damaligen Stand.
 
 - Fünf doppelte Verweise in BP-031, 091, 102, 104 und 117 entfernt. Drei verschobene Validierungsverweise unter BP-083 und 111 führen zu SnapshotRules. Sieben wiederverwendete Protokollzeilen werden über Schlüssel referenziert. Die Landhausprobe liegt in CameraChecks.

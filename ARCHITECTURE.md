@@ -28,6 +28,6 @@ Fachbefehle validieren und buchen Änderungen am gemeinsamen Spielzustand. Oberf
 
 [Betriebsregeln](native/TalCore/FarmRules.cs) buchen nichts selbst. Gießen und Ernten laufen als Aufträge, die Wasserlieferung über die Bestätigung am Brunnen und eine Vertretung über dieselbe Buchung wie im Fenster Personal, Saat für die Einkaufsliste über dasselbe Speichern der Liste wie im Fachmarkt, das Einkochen über `Prepare` wie in der Einkochküche und der Verkauf über `Offer` und `Ship` wie von Hand. Ein abgelehnter Befehl ändert nichts. Die [Betriebsübersicht](native/TalCore/FarmOverview.cs) und die [Ursachen je Beet](native/TalCore/BedCauses.cs) lesen nur und rechnen mit denselben Werten wie Wachstum, Ernte, Kasse und Liefervertrag.
 
-Der ältere [2D-Client](native/Client) und die [frühere 3D-Grundlage](docs/Weitental/MASTER_CONCEPT.md) bleiben für historische Vergleiche erhalten. Für Windows gilt der [3D-Export](BUILD_WINDOWS.md).
+Der ältere [2D-Client](https://github.com/themakina/Bloom-Prosper/tree/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/native/Client) und die [frühere 3D-Grundlage](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental/MASTER_CONCEPT.md) liegen für historische Vergleiche im Git-Verlauf. Für Windows gilt der [3D-Export](BUILD_WINDOWS.md).
 
-[Frühere Fassung im Archiv](Historie/Dokumentation/ARCHITECTURE.md)
+[Frühere Fassung im Archiv](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/Historie/Dokumentation/ARCHITECTURE.md)

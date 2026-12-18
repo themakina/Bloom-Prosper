@@ -118,3 +118,12 @@ dekor.lamp · Planbar · Katalogisiert · Datenstruktur vollständig · Simulati
 Bei Dämmerung aktiv. Über Licht steuerbar. Grundpreis 14,00 €
 
 **Belege** [spiel](Quellen.md#spiel) · WorldView · lamp
+
+<a id="dekor.terrace"></a>
+## Gartenterrasse
+
+dekor.terrace · Planbar · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Pflaster, Sitzgruppe, Schirm und Staudenbeet als Einheit. Der Platz bleibt für Möbel reserviert. Frei drehbar und versetzbar. Grundpreis 48,00 €
+
+**Belege** [spiel](Quellen.md#spiel) · WorldView · terrace

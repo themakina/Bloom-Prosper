@@ -1,59 +1,59 @@
-using Godot;
-using Bloom;
-namespace Tal;
+using Godot;  // ↳ Importiert Godot
+using Bloom;  // ↳ Importiert Bloom
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public partial class Main
-{
+public partial class Main  // ↳ Definiert die Klasse Main
+{  // ↳ Beginn von Main
     // Ursachen für Güte und Ertrag im Hofbuch (BP-091.07, erste Stufe). Geprüft werden der Weg über die Übersicht,
     // die leere Seite, die Liste der bepflanzten Beete, die Wahl eines Beets, die Werte aus derselben Rechnung wie im
     // Kern, der Sprung in den Pflanzenverlauf des Beets, der Rückweg, die Zeile der erwarteten Ernten in der Übersicht
     // und die Regeln für Bedienelemente.
-    IEnumerable<int> CausesChecks(){
-        phase="Ursachen";
-        LoadWorld(Valley.Create(263));V.F.Money=400;Open("");yield return 0;
-        Ui.OpenOverview();yield return 0;yield return 0;
-        Hit("Übersicht Ursachen");yield return 0;yield return 0;
-        Must(Panel=="ledger"&&Ui.ReviewTab==Hud.CausesTab&&V.CropCauses().Count==0,"Leere Ursachenseite");
-        int regions=Ui.AuditPremium();
+    IEnumerable<int> CausesChecks(){  // ↳ Definiert CausesChecks mit Rückgabetyp IEnumerable<int>
+        phase="Ursachen";  // ↳ Setzt phase auf "Ursachen"
+        LoadWorld(Valley.Create(263));V.F.Money=400;Open("");yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
+        Ui.OpenOverview();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenOverview auf
+        Hit("Übersicht Ursachen");yield return 0;yield return 0;  // ↳ Löst „Übersicht Ursachen“ im Test aus
+        Must(Panel=="ledger"&&Ui.ReviewTab==Hud.CausesTab&&V.CropCauses().Count==0,"Leere Ursachenseite");  // ↳ Prüft „Leere Ursachenseite“
+        int regions=Ui.AuditPremium();  // ↳ Initialisiert regions mit Ui.AuditPremium()
 
         // Zwei Beete aus dem Startsaatgut, das zweite dicht gesät.
-        Open("");yield return 0;
-        var beds=new List<int>();
-        for(int z=0;z<=12&&beds.Count<2;z+=2)for(int x=-2;x<=12&&beds.Count<2;x+=2){
-            var c=new Cell(x,z);
-            if(!V.Order("hoe",c).Ok)continue;
-            for(int i=0;V.Busy&&i<4000;i++)V.Advance(.4);
-            var sow=V.Order("sow",c,"radish",beds.Count==1?1:0);
-            if(!sow.Ok)sow=V.Order("sow",c,"radish");
-            Must(sow.Ok,"Aussaat: "+sow.Message);
-            for(int i=0;V.Busy&&i<4000;i++)V.Advance(.4);
-            beds.Add(V.At(c)!.Id);
-        }
-        Must(beds.Count==2,"Zwei Beete");
-        Ui.OpenCauses();yield return 0;yield return 0;
-        var list=V.CropCauses();
-        Must(list.Count==2&&Ui.HasAction($"Ursachen Beet {beds[0]}")&&Ui.HasAction($"Ursachen Beet {beds[1]}"),"Beide Beete in der Liste");
-        foreach(var c in list){
-            var t=V.F.Find(c.Bed)!;
-            Must(c.Grade==V.Game.Grade(t)&&c.Units==V.Game.HarvestUnits(t)&&c.GradeSum==c.Grade&&c.UnitSum==c.Units,$"Beet {c.Bed} wie im Kern");
-        }
-        regions+=Ui.AuditPremium();
-        Hit($"Ursachen Beet {list[^1].Bed}");yield return 0;
-        regions+=Ui.AuditPremium();
-        Hit("Ursachen Pflanzenverlauf");yield return 0;
-        Must(Panel=="nature"&&Ui.MeasuredSite==list[^1].Bed,"Pflanzenverlauf des gewählten Beets");
-        Ui.OpenCauses();yield return 0;
-        Hit("Ursachen Übersicht");yield return 0;
-        Must(Panel=="ledger"&&Ui.ReviewTab==Hud.OverviewTab,"Zurück zur Übersicht");
-        var harvest=V.Overview().Single(l=>l.Key=="harvest");
-        var first=V.FirstRipening();
-        int nights=first==null?0:Valley.NightsToRipe(first);
-        Must(harvest.Target=="causes"&&first!=null&&harvest.Cause.StartsWith($"Zuerst reif: {first.Definition.Name}.",StringComparison.Ordinal)&&
-            harvest.Value==$"{list.Sum(c=>c.Units)} Stück aus 2 Beeten, reif frühestens in {(nights==1?"einer Nacht":$"{nights} Nächten")}",
-            "Erwartete Ernten in der Übersicht · "+harvest.Value+" · "+harvest.Cause);
-        Hit("Übersicht Erwartete Ernten");yield return 0;
-        Must(Panel=="ledger"&&Ui.ReviewTab==Hud.CausesTab,"Übersicht führt zu den Ursachen");
-        Open("");yield return 0;
-        GD.Print($"OK URSACHEN IM HOFBUCH · leere Seite · {list.Count} Beete mit Güte und erwarteter Ernte wie im Kern · Beet gewählt · Pflanzenverlauf des Beets · Rückweg zur Übersicht · erwartete Ernten der Übersicht führen hierher · {regions} Bedienflächen geprüft");
-    }
-}
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        var beds=new List<int>();  // ↳ Initialisiert beds mit ein neues Objekt vom Typ List<int>
+        for(int z=0;z<=12&&beds.Count<2;z+=2)for(int x=-2;x<=12&&beds.Count<2;x+=2){  // ↳ Wiederholt den Schritt, solange z<=12&&beds.Count<2
+            var c=new Cell(x,z);  // ↳ Initialisiert c mit ein neues Objekt vom Typ Cell
+            if(!V.Order("hoe",c).Ok)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !V.Order("hoe",c).Ok
+            for(int i=0;V.Busy&&i<4000;i++)V.Advance(.4);  // ↳ Wiederholt den Schritt, solange V.Busy&&i<4000
+            var sow=V.Order("sow",c,"radish",beds.Count==1?1:0);  // ↳ Initialisiert sow mit V.Order("sow",c,"radish",beds.Count==1?1:0…
+            if(!sow.Ok)sow=V.Order("sow",c,"radish");  // ↳ Setzt sow auf V.Order("sow",c,"radish"), falls !sow.Ok
+            Must(sow.Ok,"Aussaat: "+sow.Message);  // ↳ Prüft sow.Ok
+            for(int i=0;V.Busy&&i<4000;i++)V.Advance(.4);  // ↳ Wiederholt den Schritt, solange V.Busy&&i<4000
+            beds.Add(V.At(c)!.Id);  // ↳ Ergänzt V.At(c)!.Id in beds
+        }  // ↳ Ende von Zählschleife
+        Must(beds.Count==2,"Zwei Beete");  // ↳ Prüft „Zwei Beete“
+        Ui.OpenCauses();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenCauses auf
+        var list=V.CropCauses();  // ↳ Initialisiert list mit V.CropCauses()
+        Must(list.Count==2&&Ui.HasAction($"Ursachen Beet {beds[0]}")&&Ui.HasAction($"Ursachen Beet {beds[1]}"),"Beide Beete in der Liste");  // ↳ Prüft „Beide Beete in der Liste“
+        foreach(var c in list){  // ↳ Verarbeitet jedes c aus list
+            var t=V.F.Find(c.Bed)!;  // ↳ Initialisiert t mit V.F.Find(c.Bed)!
+            Must(c.Grade==V.Game.Grade(t)&&c.Units==V.Game.HarvestUnits(t)&&c.GradeSum==c.Grade&&c.UnitSum==c.Units,$"Beet {c.Bed} wie im Kern");  // ↳ Prüft c.Grade==V.Game.Grade(t)&&c…
+        }  // ↳ Ende von Schleife über list
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Hit($"Ursachen Beet {list[^1].Bed}");yield return 0;  // ↳ Ruft Hit auf
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Hit("Ursachen Pflanzenverlauf");yield return 0;  // ↳ Löst „Ursachen Pflanzenverlauf“ im Test aus
+        Must(Panel=="nature"&&Ui.MeasuredSite==list[^1].Bed,"Pflanzenverlauf des gewählten Beets");  // ↳ Prüft „Pflanzenverlauf des gewählten Beets“
+        Ui.OpenCauses();yield return 0;  // ↳ Ruft Ui.OpenCauses auf
+        Hit("Ursachen Übersicht");yield return 0;  // ↳ Löst „Ursachen Übersicht“ im Test aus
+        Must(Panel=="ledger"&&Ui.ReviewTab==Hud.OverviewTab,"Zurück zur Übersicht");  // ↳ Prüft „Zurück zur Übersicht“
+        var harvest=V.Overview().Single(l=>l.Key=="harvest");  // ↳ Initialisiert harvest mit den eindeutigen Treffer aus V.Overview()
+        var first=V.FirstRipening();  // ↳ Initialisiert first mit V.FirstRipening()
+        int nights=first==null?0:Valley.NightsToRipe(first);  // ↳ Initialisiert nights mit je nach first==null entweder 0 oder Valley.NightsToRi…
+        Must(harvest.Target=="causes"&&first!=null&&harvest.Cause.StartsWith($"Zuerst reif: {first.Definition.Name}.",StringComparison.Ordinal)&&  // ↳ Prüft harvest.Target=="causes"&&first!…
+            harvest.Value==$"{list.Sum(c=>c.Units)} Stück aus 2 Beeten, reif frühestens in {(nights==1?"einer Nacht":$"{nights} Nächten")}",  // ↳ Verknüpft die Teilausdrücke mit ==
+            "Erwartete Ernten in der Übersicht · "+harvest.Value+" · "+harvest.Cause);  // ↳ Übergibt "Erwartete Ernten in der Übersicht · "…
+        Hit("Übersicht Erwartete Ernten");yield return 0;  // ↳ Löst „Übersicht Erwartete Ernten“ im Test aus
+        Must(Panel=="ledger"&&Ui.ReviewTab==Hud.CausesTab,"Übersicht führt zu den Ursachen");  // ↳ Prüft „Übersicht führt zu den Ursachen“
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        GD.Print($"OK URSACHEN IM HOFBUCH · leere Seite · {list.Count} Beete mit Güte und erwarteter Ernte wie im Kern · Beet gewählt · Pflanzenverlauf des Beets · Rückweg zur Übersicht · erwartete Ernten der Übersicht führen hierher · {regions} Bedienflächen geprüft");  // ↳ Gibt $"OK URSACHEN IM HOFBUCH · leere… aus
+    }  // ↳ Ende von CausesChecks
+}  // ↳ Ende von Main

@@ -1,138 +1,138 @@
-using Bloom;
-using static Bloom.Result;
+using Bloom;  // ↳ Importiert Bloom
+using static Bloom.Result;  // ↳ Importiert Bloom.Result
 
-namespace Tal;
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public sealed partial class Valley
-{
+public sealed partial class Valley  // ↳ Definiert die Klasse Valley
+{  // ↳ Beginn von Valley
     // A receipt belongs to one running world. It cannot be replayed after loading a save.
-    const string ConstructionAccount = "Hofausbau";
-    sealed record LineReceipt(Site[] Added, WayMap BuiltMap, Daybook Book, int Day, int NextId,
-        decimal Money, decimal TotalCost, decimal Income, decimal PreviousExpense, decimal Price);
-    LineReceipt? lastLine;
+    const string ConstructionAccount = "Hofausbau";  // ↳ Initialisiert ConstructionAccount mit "Hofausbau"
+    sealed record LineReceipt(Site[] Added, WayMap BuiltMap, Daybook Book, int Day, int NextId,  // ↳ Definiert den Datensatz LineReceipt
+        decimal Money, decimal TotalCost, decimal Income, decimal PreviousExpense, decimal Price);  // ↳ Übernimmt Money vom Typ decimal
+    LineReceipt? lastLine;  // ↳ Legt lastLine vom Typ LineReceipt? an
 
-    static string LineSize(string kind, int count) =>
-        kind == "path" ? $"{count} m²" : count == 1 ? "1 Segment" : $"{count} Segmente";
+    static string LineSize(string kind, int count) =>  // ↳ LineSize liefert je nach kind == "path" entweder $"{count} m²" oder count == 1 ? "1…
+        kind == "path" ? $"{count} m²" : count == 1 ? "1 Segment" : $"{count} Segmente";  // ↳ Verknüpft die Teilausdrücke mit ==
 
-    public Result CheckLine(string kind, IEnumerable<Cell> cells, int dir = 0,bool pavers=false)
-        => PlanLine(kind, cells, dir, pavers, out _, out _, out _);
+    public Result CheckLine(string kind, IEnumerable<Cell> cells, int dir = 0,bool pavers=false)  // ↳ CheckLine liefert PlanLine(kind, cells, dir, pavers, out _,…
+        => PlanLine(kind, cells, dir, pavers, out _, out _, out _);  // ↳ Bestimmt das Ergebnis aus PlanLine(kind, cells, dir, pavers, out _,…
 
-    public Result BuildLine(string kind, IEnumerable<Cell> cells, int dir = 0,bool pavers=false)
-    {
+    public Result BuildLine(string kind, IEnumerable<Cell> cells, int dir = 0,bool pavers=false)  // ↳ Definiert BuildLine mit Rückgabetyp Result
+    {  // ↳ Beginn von BuildLine
         // Recompute the entire proposal on release. The preview may have been drawn
         // before a purchase, movement, or a change to the surrounding buildings.
-        var result = PlanLine(kind, cells, dir, pavers, out var added, out decimal price, out var checkedMap);
-        if (!result.Ok) return result;
-        decimal previous = F.Log.Expense.GetValueOrDefault(ConstructionAccount);
-        Pay(ConstructionAccount, price, kind, added.Length);
-        S.Sites.AddRange(added);
-        F.Next += added.Length;
-        Rebuild(checkedMap);
-        lastLine = new(added, Map, F.Log, F.Day, F.Next, F.Money, F.Log.Cost, F.Log.Gain, previous, price);
-        return Yes($"{(pavers?"Pflasterweg":added[0].Spec.Name)}   ·   {LineSize(kind, added.Length)} neu   ·   −{Euro.Show(price)}");
-    }
+        var result = PlanLine(kind, cells, dir, pavers, out var added, out decimal price, out var checkedMap);  // ↳ Initialisiert result mit PlanLine(kind, cells, dir, pavers, out var…
+        if (!result.Ok) return result;  // ↳ Liefert result, falls !result.Ok
+        decimal previous = F.Log.Expense.GetValueOrDefault(ConstructionAccount);  // ↳ Initialisiert previous mit F.Log.Expense.GetValueOrDefault…
+        Pay(ConstructionAccount, price, kind, added.Length);  // ↳ Ruft Pay auf
+        S.Sites.AddRange(added);  // ↳ Ruft S.Sites.AddRange mit added auf
+        F.Next += added.Length;  // ↳ Ergänzt F.Next um added.Length
+        Rebuild(checkedMap);  // ↳ Ruft Rebuild mit checkedMap auf
+        lastLine = new(added, Map, F.Log, F.Day, F.Next, F.Money, F.Log.Cost, F.Log.Gain, previous, price);  // ↳ Setzt lastLine auf eine neue Instanz mit (added, Map, F.Log, F.Day, F.Next, F.Money…
+        return Yes($"{(pavers?"Pflasterweg":added[0].Spec.Name)}   ·   {LineSize(kind, added.Length)} neu   ·   −{Euro.Show(price)}");  // ↳ Ruft Yes auf
+    }  // ↳ Ende von BuildLine
 
-    Result PlanLine(string kind, IEnumerable<Cell> cells, int dir,bool pavers,
-        out Site[] added, out decimal price, out WayMap? checkedMap)
-    {
-        added = [];
-        price = 0;
-        checkedMap = null;
-        if(pavers&&kind!="path")return No("Pflaster nur auf Wegen.");
-        if (kind is not ("path" or "fence") || dir is < 0 or > 3) return No("Wähle einen Kiesweg oder Holzzaun.");
-        if (Busy) return No("Schließe zuerst die laufenden Arbeiten ab.");
-        if (cells == null) return No("Wähle eine Strecke.");
+    Result PlanLine(string kind, IEnumerable<Cell> cells, int dir,bool pavers,  // ↳ Definiert PlanLine mit Rückgabetyp Result
+        out Site[] added, out decimal price, out WayMap? checkedMap)  // ↳ Übernimmt added vom Typ Site[]
+    {  // ↳ Beginn von PlanLine
+        added = [];  // ↳ Setzt added auf []
+        price = 0;  // ↳ Setzt price auf 0
+        checkedMap = null;  // ↳ Setzt checkedMap auf null
+        if(pavers&&kind!="path")return No("Pflaster nur auf Wegen.");  // ↳ Meldet die Ablehnung „Pflaster nur auf Wegen.“, falls pavers&&kind!="path"
+        if (kind is not ("path" or "fence") || dir is < 0 or > 3) return No("Wähle einen Kiesweg oder Holzzaun.");  // ↳ Meldet die Ablehnung „Wähle einen Kiesweg oder Holzzaun.“, falls kind is not ("path" or "fence") || dir…
+        if (Busy) return No("Schließe zuerst die laufenden Arbeiten ab.");  // ↳ Meldet die Ablehnung „Schließe zuerst die laufenden Arbeiten ab.“, falls Busy
+        if (cells == null) return No("Wähle eine Strecke.");  // ↳ Meldet die Ablehnung „Wähle eine Strecke.“, falls cells == null
 
         // Preserve first-seen order for stable object IDs. Crossings and retraced
         // sections participate in connectivity but are charged only once.
-        List<Cell> stroke = [];
-        HashSet<Cell> fresh = [];
-        foreach (var c in cells)
-        {
-            if (!c.Inside) return No("Die Strecke verlässt die Karte.");
-            if (!fresh.Add(c)) continue;
-            if (Land(c)?.Owner != 0) return No("Die ganze Strecke muss auf deinem Hof liegen.");
-            if(kind=="fence"&&!Level(new(0,kind,c,dir,0)))return No("Für den Zaun zuerst die Fläche einebnen.");
-            stroke.Add(c);
-        }
-        if (stroke.Count == 0) return No("Wähle eine Strecke.");
-        bool fence = kind == "fence";
-        foreach (var b in S.Sites)
-        {
-            if (b.Kind == kind && b.Owner == 0) { fresh.Remove(b.At); continue; }
-            if (b.Cells().Any(fresh.Contains)) return No($"Im Weg steht ein Objekt   ·   {b.Spec.Name}");
-            if (fence && b.Entrance && fresh.Contains(b.Door)) return No($"Zugang freihalten   ·   {b.Spec.Name}");
-        }
-        if (fresh.Count == 0) return No("Diese Strecke ist bereits vorhanden.");
-        if (!JoinedStroke(stroke, fence)) return No("Zeichne eine zusammenhängende Strecke ohne Lücken.");
-        if (F.Next < 1 || (long)F.Next + fresh.Count >= 1_000_000_000) return No("Keine weiteren Objekt-IDs verfügbar.");
-        price = fresh.Count * (pavers?3:Spec.All[kind].Price);
+        List<Cell> stroke = [];  // ↳ Initialisiert stroke mit []
+        HashSet<Cell> fresh = [];  // ↳ Initialisiert fresh mit []
+        foreach (var c in cells)  // ↳ Verarbeitet jedes c aus cells
+        {  // ↳ Beginn von Schleife über cells
+            if (!c.Inside) return No("Die Strecke verlässt die Karte.");  // ↳ Meldet die Ablehnung „Die Strecke verlässt die Karte.“, falls !c.Inside
+            if (!fresh.Add(c)) continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !fresh.Add(c)
+            if (Land(c)?.Owner != 0) return No("Die ganze Strecke muss auf deinem Hof liegen.");  // ↳ Meldet die Ablehnung „Die ganze Strecke muss auf deinem Hof liegen.“, falls Land(c)?.Owner != 0
+            if(kind=="fence"&&!Level(new(0,kind,c,dir,0)))return No("Für den Zaun zuerst die Fläche einebnen.");  // ↳ Meldet die Ablehnung „Für den Zaun zuerst die Fläche einebnen.“, falls kind=="fence"&&!Level(new(0,kind,c,dir,0…
+            stroke.Add(c);  // ↳ Ergänzt c in stroke
+        }  // ↳ Ende von Schleife über cells
+        if (stroke.Count == 0) return No("Wähle eine Strecke.");  // ↳ Meldet die Ablehnung „Wähle eine Strecke.“, falls stroke.Count == 0
+        bool fence = kind == "fence";  // ↳ Initialisiert fence mit kind == "fence"
+        foreach (var b in S.Sites)  // ↳ Verarbeitet jedes b aus S.Sites
+        {  // ↳ Beginn von Schleife über S.Sites
+            if (b.Kind == kind && b.Owner == 0) { fresh.Remove(b.At); continue; }  // ↳ Führt den Zweig aus, wenn b.Kind == kind && b.Owner == 0
+            if (b.Cells().Any(fresh.Contains)) return No($"Im Weg steht ein Objekt   ·   {b.Spec.Name}");  // ↳ Ruft No auf, falls b.Cells().Any(fresh.Contains)
+            if (fence && b.Entrance && fresh.Contains(b.Door)) return No($"Zugang freihalten   ·   {b.Spec.Name}");  // ↳ Ruft No auf, falls fence && b.Entrance && fresh.Contains(b…
+        }  // ↳ Ende von Schleife über S.Sites
+        if (fresh.Count == 0) return No("Diese Strecke ist bereits vorhanden.");  // ↳ Meldet die Ablehnung „Diese Strecke ist bereits vorhanden.“, falls fresh.Count == 0
+        if (!JoinedStroke(stroke, fence)) return No("Zeichne eine zusammenhängende Strecke ohne Lücken.");  // ↳ Meldet die Ablehnung „Zeichne eine zusammenhängende Strecke ohne Lücken.“, falls !JoinedStroke(stroke, fence)
+        if (F.Next < 1 || (long)F.Next + fresh.Count >= 1_000_000_000) return No("Keine weiteren Objekt-IDs verfügbar.");  // ↳ Meldet die Ablehnung „Keine weiteren Objekt-IDs verfügbar.“, falls F.Next < 1 || (long)F.Next + fresh.Count…
+        price = fresh.Count * (pavers?3:Spec.All[kind].Price);  // ↳ Setzt price auf fresh.Count * (pavers?3:Spec.All[kind]…
 
-        if (!Euro.Valid(F.Log.Cost + price)) return No("Der heutige Buchungsrahmen ist ausgeschöpft.");
+        if (!Euro.Valid(F.Log.Cost + price)) return No("Der heutige Buchungsrahmen ist ausgeschöpft.");  // ↳ Meldet die Ablehnung „Der heutige Buchungsrahmen ist ausgeschöpft.“, falls !Euro.Valid(F.Log.Cost + price)
 
-        added = stroke.Where(fresh.Contains)
-            .Select((c, i) => new Site(F.Next + i, kind, c, dir, 0){Pavers=pavers,BuiltDay=ConstructionDay}).ToArray();
-        if (fence)
-        {
+        added = stroke.Where(fresh.Contains)  // ↳ Setzt added auf ein Array aus stroke.Where(fresh.Contains) .Select((c, i…
+            .Select((c, i) => new Site(F.Next + i, kind, c, dir, 0){Pavers=pavers,BuiltDay=ConstructionDay}).ToArray();  // ↳ Ergänzt die Argumente von stroke.Where(fresh.Contains)…
+        if (fence)  // ↳ Führt den Zweig aus, wenn fence
+        {  // ↳ Beginn von Bedingung fence
             // Validate a single prospective map. Several individually legal pieces
             // could jointly close the only exit from a garden or an orchard.
-            var all = S.Sites.Concat(added);
-            checkedMap = MapFor(all);
-            if (!Accessible(checkedMap, all))
-                return No("Der Zaun blockiert einen Zugang, eine Person oder einen laufenden Weg.");
-        }
-        else if (!Map.Connected(Home.Door, stroke)) return No("Ein Teil des Kieswegs ist nicht erreichbar.");
-        if (F.Money < price) return No($"{LineSize(kind,fresh.Count)}   ·   {Euro.Show(price)}   ·   fehlen {Euro.Show(price-F.Money)}");
-        return Yes($"{LineSize(kind, fresh.Count)} neu   ·   {Euro.Show(price)}");
-    }
+            var all = S.Sites.Concat(added);  // ↳ Initialisiert all mit S.Sites.Concat(added)
+            checkedMap = MapFor(all);  // ↳ Setzt checkedMap auf MapFor(all)
+            if (!Accessible(checkedMap, all))  // ↳ Ruft No auf, falls !Accessible(checkedMap, all)
+                return No("Der Zaun blockiert einen Zugang, eine Person oder einen laufenden Weg.");  // ↳ Ruft No auf
+        }  // ↳ Ende von Bedingung fence
+        else if (!Map.Connected(Home.Door, stroke)) return No("Ein Teil des Kieswegs ist nicht erreichbar.");  // ↳ Sonst gilt die Bedingung !Map.Connected(Home.Door, stroke)
+        if (F.Money < price) return No($"{LineSize(kind,fresh.Count)}   ·   {Euro.Show(price)}   ·   fehlen {Euro.Show(price-F.Money)}");  // ↳ Ruft No auf, falls F.Money < price
+        return Yes($"{LineSize(kind, fresh.Count)} neu   ·   {Euro.Show(price)}");  // ↳ Ruft Yes auf
+    }  // ↳ Ende von PlanLine
 
-    bool JoinedStroke(List<Cell> stroke, bool fence)
-    {
-        if (stroke.Count == 1) return true;
-        var pending = stroke.ToHashSet();
-        Queue<Cell> queue = new();
-        queue.Enqueue(stroke[0]);
-        pending.Remove(stroke[0]);
-        while (pending.Count != 0 && queue.TryDequeue(out var a))
-        {
-            for (int x = -1; x <= 1; x++)
-                for (int z = -1; z <= 1; z++)
-                {
-                    var b = a.Offset(x, z);
-                    if (pending.Contains(b) && (fence || Map.Edge(a, b)) && pending.Remove(b)) queue.Enqueue(b);
-                }
-        }
-        return pending.Count == 0;
-    }
+    bool JoinedStroke(List<Cell> stroke, bool fence)  // ↳ Definiert JoinedStroke mit Rückgabetyp bool
+    {  // ↳ Beginn von JoinedStroke
+        if (stroke.Count == 1) return true;  // ↳ Liefert true, falls stroke.Count == 1
+        var pending = stroke.ToHashSet();  // ↳ Initialisiert pending mit stroke.ToHashSet()
+        Queue<Cell> queue = new();  // ↳ Initialisiert queue mit eine neue Instanz mit ()
+        queue.Enqueue(stroke[0]);  // ↳ Ruft queue.Enqueue mit stroke[0] auf
+        pending.Remove(stroke[0]);  // ↳ Entfernt stroke[0] aus pending
+        while (pending.Count != 0 && queue.TryDequeue(out var a))  // ↳ Wiederholt den Block, solange pending.Count != 0 && queue.TryDequeue(out…
+        {  // ↳ Beginn von while-Schleife
+            for (int x = -1; x <= 1; x++)  // ↳ Wiederholt den Schritt, solange x <= 1
+                for (int z = -1; z <= 1; z++)  // ↳ Wiederholt den Schritt, solange z <= 1
+                {  // ↳ Beginn von Zählschleife
+                    var b = a.Offset(x, z);  // ↳ Initialisiert b mit a.Offset(x, z)
+                    if (pending.Contains(b) && (fence || Map.Edge(a, b)) && pending.Remove(b)) queue.Enqueue(b);  // ↳ Ruft queue.Enqueue mit b auf, falls pending.Contains(b) && (fence || Map…
+                }  // ↳ Ende von Zählschleife
+        }  // ↳ Ende von while-Schleife
+        return pending.Count == 0;  // ↳ Liefert pending.Count == 0
+    }  // ↳ Ende von JoinedStroke
 
-    public bool CanUndoLine
-    {
-        get
-        {
-            if (lastLine is not {} r || Busy || r.Day != F.Day || r.NextId != F.Next ||
-                r.BuiltMap != Map || r.Book != F.Log || F.Money != r.Money ||
-                F.Log.Cost != r.TotalCost || F.Log.Gain != r.Income ||
-                F.Log.Expense.GetValueOrDefault(ConstructionAccount) != r.PreviousExpense + r.Price)
-                return false;
-            int first = S.Sites.Count - r.Added.Length;
-            if (first < 0) return false;
-            for (int i = 0; i < r.Added.Length; i++)
-                if (S.Sites[first + i] != r.Added[i]) return false;
-            return true;
-        }
-    }
+    public bool CanUndoLine  // ↳ Definiert die Eigenschaft CanUndoLine vom Typ bool
+    {  // ↳ Beginn von CanUndoLine
+        get  // ↳ Ergänzt die Deklaration von CanUndoLine
+        {  // ↳ Beginn von get
+            if (lastLine is not {} r || Busy || r.Day != F.Day || r.NextId != F.Next ||  // ↳ Liefert false, falls lastLine is not {} r || Busy || r.Day !=…
+                r.BuiltMap != Map || r.Book != F.Log || F.Money != r.Money ||  // ↳ Verknüpft die Teilausdrücke mit !=
+                F.Log.Cost != r.TotalCost || F.Log.Gain != r.Income ||  // ↳ Verknüpft die Teilausdrücke mit !=
+                F.Log.Expense.GetValueOrDefault(ConstructionAccount) != r.PreviousExpense + r.Price)  // ↳ Verknüpft die Teilausdrücke mit !=
+                return false;  // ↳ Liefert false
+            int first = S.Sites.Count - r.Added.Length;  // ↳ Initialisiert first mit S.Sites.Count - r.Added.Length
+            if (first < 0) return false;  // ↳ Liefert false, falls first < 0
+            for (int i = 0; i < r.Added.Length; i++)  // ↳ Wiederholt den Schritt, solange i < r.Added.Length
+                if (S.Sites[first + i] != r.Added[i]) return false;  // ↳ Liefert false, falls S.Sites[first + i] != r.Added[i]
+            return true;  // ↳ Liefert true
+        }  // ↳ Ende von get
+    }  // ↳ Ende von CanUndoLine
 
-    public Result UndoLine()
-    {
-        if (!CanUndoLine || lastLine is not {} r) return No("Keine unveränderte Strecke zum Zurücknehmen.");
-        lastLine = null;
-        S.Sites.RemoveRange(S.Sites.Count - r.Added.Length, r.Added.Length);
+    public Result UndoLine()  // ↳ Definiert UndoLine mit Rückgabetyp Result
+    {  // ↳ Beginn von UndoLine
+        if (!CanUndoLine || lastLine is not {} r) return No("Keine unveränderte Strecke zum Zurücknehmen.");  // ↳ Meldet die Ablehnung „Keine unveränderte Strecke zum Zurücknehmen.“, falls !CanUndoLine || lastLine is not {} r
+        lastLine = null;  // ↳ Setzt lastLine auf null
+        S.Sites.RemoveRange(S.Sites.Count - r.Added.Length, r.Added.Length);  // ↳ Ruft S.Sites.RemoveRange auf
         // Reverse the exact expense. Reused crossings remain, IDs are never recycled.
-        if (r.PreviousExpense == 0) F.Log.Expense.Remove(ConstructionAccount);
-        else F.Log.Expense[ConstructionAccount] = r.PreviousExpense;
-        F.Money += r.Price;
-        UnbuildLine(r.Price);
-        Rebuild();
-        return Yes($"Strecke zurückgenommen   ·   {Euro.Show(r.Price)} erstattet");
-    }
-}
+        if (r.PreviousExpense == 0) F.Log.Expense.Remove(ConstructionAccount);  // ↳ Entfernt ConstructionAccount aus F.Log.Expense, falls r.PreviousExpense == 0
+        else F.Log.Expense[ConstructionAccount] = r.PreviousExpense;  // ↳ Führt den Alternativzweig aus
+        F.Money += r.Price;  // ↳ Ergänzt F.Money um r.Price
+        UnbuildLine(r.Price);  // ↳ Ruft UnbuildLine mit r.Price auf
+        Rebuild();  // ↳ Ruft Rebuild auf
+        return Yes($"Strecke zurückgenommen   ·   {Euro.Show(r.Price)} erstattet");  // ↳ Ruft Yes auf
+    }  // ↳ Ende von UndoLine
+}  // ↳ Ende von Valley

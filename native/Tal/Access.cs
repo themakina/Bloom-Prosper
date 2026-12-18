@@ -1,202 +1,202 @@
-using Godot;
-using Bloom;
-namespace Tal;
+using Godot;  // ↳ Importiert Godot
+using Bloom;  // ↳ Importiert Bloom
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public partial class Main
-{
-    internal static readonly (string Id,string Title,Key Default)[] Actions=[
-        ("find","Hof durchsuchen",Key.L),("supply","Lager",Key.I),("jobs","Arbeitsplan",Key.U),
-        ("inbox","Meldungen",Key.N),("station","Regenstation",Key.V),("desk","Bedienung",Key.F4),
-        ("terrain","Gelände",Key.T),("build","Bauplanung",Key.B),("shop","Handel",Key.M),
-        ("zones","Zonen",Key.Z),("ledger","Hofbuch",Key.J),("farm","Betrieb",Key.K),("land","Grundstück",Key.G),("camera","Kamera",Key.C),("staff","Personal",Key.X)
-    ];
-    internal static readonly (string Id,string Title,Key Default)[] Bindings=[..Actions,
-        ("up","Kamera vor",Key.W),("down","Kamera zurück",Key.S),("left","Kamera links",Key.A),("right","Kamera rechts",Key.D),
-        ("ccw","Ansicht drehen +",Key.Q),("cw","Ansicht drehen −",Key.E),("rise","Steiler blicken",Key.Up),
-        ("lower","Flacher blicken",Key.Down),("in","Heranzoomen",Key.Pageup),("out","Herauszoomen",Key.Pagedown),
-        ("home","Zum eigenen Hof",Key.H),("track","Figur verfolgen",Key.F),("overview","Übersicht",Key.Tab)];
-    static readonly Dictionary<string,Key> Defaults=Bindings.ToDictionary(b=>b.Id,b=>b.Default);
-    internal Key Shortcut(string id){
-        var key=Defaults[id];
-        return (Key)Desk.Keys.GetValueOrDefault(id,(long)key);
-    }
-    internal int Mapping;
-    internal bool Listening;
-    internal string BindingHelp="";
-    internal bool ShortcutEvent(InputEventKey k){
-        if(Listening){
-            if(k.Keycode==Key.Escape){Listening=false;BindingHelp="Abgebrochen";return true;}
-            string id=Bindings[Mapping].Id;
-            bool allowed=k.Keycode is >=Key.A and <=Key.Z or Key.Up or Key.Down or Key.Left or Key.Right
-                or Key.Pageup or Key.Pagedown or Key.Home or Key.End or Key.Tab or Key.F4 or Key.KpAdd or Key.KpSubtract;
-            if(!allowed||k.CtrlPressed||k.AltPressed||k.MetaPressed||k.ShiftPressed||
-                k.Keycode==Key.R||
-                Bindings.Any(a=>a.Id!=id&&Shortcut(a.Id)==k.Keycode)){
-                BindingHelp="Taste belegt oder ungültig. Wähle eine andere.";return true;
-            }
-            Desk.Keys[id]=(long)k.Keycode;Listening=false;BindingHelp="Gespeichert";PersistDesk();return true;
-        }
-        if(k.CtrlPressed&&k.Keycode==Key.F){Open("find");return true;}
-        if(k.CtrlPressed||k.AltPressed||k.MetaPressed)return false;
-        if(k.Keycode==Shortcut("shop")&&k.ShiftPressed){Ui.VisitMarket();return true;}
-        if(k.Keycode==Shortcut("home")){GoHome();return true;}
-        if(k.Keycode==Shortcut("track")){World.ToggleFollow();return true;}
-        if(k.Keycode==Shortcut("overview")){Overview();return true;}
-        foreach(var a in Actions)if(Shortcut(a.Id)==k.Keycode){StartMenu(a.Id);return true;}
-        return false;
-    }
-}
+public partial class Main  // ↳ Definiert die Klasse Main
+{  // ↳ Beginn von Main
+    internal static readonly (string Id,string Title,Key Default)[] Actions=[  // ↳ Initialisiert Actions mit [ ("find","Hof durchsuchen",Key.L),…
+        ("find","Hof durchsuchen",Key.L),("supply","Lager",Key.I),("jobs","Arbeitsplan",Key.U),  // ↳ Ergänzt das Feld Actions
+        ("inbox","Meldungen",Key.N),("station","Regenstation",Key.V),("desk","Bedienung",Key.F4),  // ↳ Ergänzt das Feld Actions
+        ("terrain","Gelände",Key.T),("build","Bauplanung",Key.B),("shop","Handel",Key.M),  // ↳ Ergänzt das Feld Actions
+        ("zones","Zonen",Key.Z),("ledger","Hofbuch",Key.J),("farm","Betrieb",Key.K),("land","Grundstück",Key.G),("camera","Kamera",Key.C),("staff","Personal",Key.X)  // ↳ Ergänzt das Feld Actions
+    ];  // ↳ Ergänzt das Feld Actions
+    internal static readonly (string Id,string Title,Key Default)[] Bindings=[..Actions,  // ↳ Initialisiert Bindings mit [..Actions, ("up","Kamera vor",Key.W),…
+        ("up","Kamera vor",Key.W),("down","Kamera zurück",Key.S),("left","Kamera links",Key.A),("right","Kamera rechts",Key.D),  // ↳ Ergänzt das Feld Bindings
+        ("ccw","Ansicht drehen +",Key.Q),("cw","Ansicht drehen −",Key.E),("rise","Steiler blicken",Key.Up),  // ↳ Ergänzt das Feld Bindings
+        ("lower","Flacher blicken",Key.Down),("in","Heranzoomen",Key.Pageup),("out","Herauszoomen",Key.Pagedown),  // ↳ Ergänzt das Feld Bindings
+        ("home","Zum eigenen Hof",Key.H),("track","Figur verfolgen",Key.F),("overview","Übersicht",Key.Tab)];  // ↳ Ergänzt das Feld Bindings
+    static readonly Dictionary<string,Key> Defaults=Bindings.ToDictionary(b=>b.Id,b=>b.Default);  // ↳ Initialisiert Defaults mit Bindings.ToDictionary(b=>b.Id,b=>b.Default…
+    internal Key Shortcut(string id){  // ↳ Definiert Shortcut mit Rückgabetyp Key
+        var key=Defaults[id];  // ↳ Initialisiert key mit Defaults[id]
+        return (Key)Desk.Keys.GetValueOrDefault(id,(long)key);  // ↳ Liefert (Key)Desk.Keys.GetValueOrDefault(id,(long…
+    }  // ↳ Ende von Shortcut
+    internal int Mapping;  // ↳ Legt Mapping vom Typ int an
+    internal bool Listening;  // ↳ Legt Listening vom Typ bool an
+    internal string BindingHelp="";  // ↳ Initialisiert BindingHelp mit ""
+    internal bool ShortcutEvent(InputEventKey k){  // ↳ Definiert ShortcutEvent mit Rückgabetyp bool
+        if(Listening){  // ↳ Führt den Zweig aus, wenn Listening
+            if(k.Keycode==Key.Escape){Listening=false;BindingHelp="Abgebrochen";return true;}  // ↳ Führt den Zweig aus, wenn k.Keycode==Key.Escape
+            string id=Bindings[Mapping].Id;  // ↳ Initialisiert id mit Bindings[Mapping].Id
+            bool allowed=k.Keycode is >=Key.A and <=Key.Z or Key.Up or Key.Down or Key.Left or Key.Right  // ↳ Initialisiert allowed mit k.Keycode is >=Key.A and <=Key.Z or Key.Up…
+                or Key.Pageup or Key.Pagedown or Key.Home or Key.End or Key.Tab or Key.F4 or Key.KpAdd or Key.KpSubtract;  // ↳ Ergänzt den Wert für allowed
+            if(!allowed||k.CtrlPressed||k.AltPressed||k.MetaPressed||k.ShiftPressed||  // ↳ Führt den Zweig aus, wenn !allowed||k.CtrlPressed||k.AltPressed||k…
+                k.Keycode==Key.R||  // ↳ Verknüpft die Teilausdrücke mit ==
+                Bindings.Any(a=>a.Id!=id&&Shortcut(a.Id)==k.Keycode)){  // ↳ Ruft Bindings.Any auf
+                BindingHelp="Taste belegt oder ungültig. Wähle eine andere.";return true;  // ↳ Setzt BindingHelp auf "Taste belegt oder ungültig. Wähle eine…
+            }  // ↳ Ende von Bedingung !allowed||k.CtrlPressed||k…
+            Desk.Keys[id]=(long)k.Keycode;Listening=false;BindingHelp="Gespeichert";PersistDesk();return true;  // ↳ Setzt Desk.Keys[id] auf (long)k.Keycode
+        }  // ↳ Ende von Bedingung Listening
+        if(k.CtrlPressed&&k.Keycode==Key.F){Open("find");return true;}  // ↳ Führt den Zweig aus, wenn k.CtrlPressed&&k.Keycode==Key.F
+        if(k.CtrlPressed||k.AltPressed||k.MetaPressed)return false;  // ↳ Liefert false, falls k.CtrlPressed||k.AltPressed||k…
+        if(k.Keycode==Shortcut("shop")&&k.ShiftPressed){Ui.VisitMarket();return true;}  // ↳ Führt den Zweig aus, wenn k.Keycode==Shortcut("shop")&&k…
+        if(k.Keycode==Shortcut("home")){GoHome();return true;}  // ↳ Führt den Zweig aus, wenn k.Keycode==Shortcut("home")
+        if(k.Keycode==Shortcut("track")){World.ToggleFollow();return true;}  // ↳ Führt den Zweig aus, wenn k.Keycode==Shortcut("track")
+        if(k.Keycode==Shortcut("overview")){Overview();return true;}  // ↳ Führt den Zweig aus, wenn k.Keycode==Shortcut("overview")
+        foreach(var a in Actions)if(Shortcut(a.Id)==k.Keycode){StartMenu(a.Id);return true;}  // ↳ Verarbeitet jedes a aus Actions
+        return false;  // ↳ Liefert false
+    }  // ↳ Ende von ShortcutEvent
+}  // ↳ Ende von Main
 
-public partial class Hud
-{
-    void DeskWindow(){
-        Modal(276,82,1048,714,"Persönliche Einstellungen","Bedienung und Darstellung");
-        var p=StylePrefs;
-        T("Fensterprofil",313,220,281,22,Ink,false,true);
-        for(int i=0;i<2;i++){
-            int profile=i;
-            ChoiceButton(550+103*i,199,94,39,"Profil "+(i+1),()=>{App.PersistDesk();App.GetDesk(profile);App.PersistDesk();App.Listening=false;},App.DeskSlot==i);
-        }
-        RangeField("scale","Seitenfenster",312,263,448,p.Size,80,113,x=>p.Size=x,"%");
-        RangeField("fontsize","Schrift",312,315,448,p.Text,90,120,x=>p.Text=x,"%",5);
-        RangeField("opacity","Deckkraft",312,367,448,p.Opacity,75,100,x=>p.Opacity=x,"%");
-        RangeField("mapalpha","Kartenebenen",312,419,448,p.Overlay,20,100,x=>p.Overlay=x,"%");
-        Choice("dock",312,478,448,["Links andocken","Frei verschieben","Rechts andocken"],p.Dock+1,x=>p.Dock=x-1,"Ziehe die Titelleiste bis an den Bildschirmrand.");
-        Toggle("contrast",312,535,448,"Hoher Kontrast und deckende Fenster",p.Contrast,x=>p.Contrast=x,"Verstärkt Sekundärtexte und verdeckt den Hintergrund.");
-        Toggle("motion",312,581,448,"Weniger Bewegung",p.Still,x=>p.Still=x,"Verkürzt Fenster- und Kamerafahrten.");
-        Toggle("quiet",312,627,448,"Hinweistöne stumm",p.Quiet,x=>p.Quiet=x,"Lässt Natur- und Arbeitsgeräusche eingeschaltet.");
-        DrawLine(new(790,206),new(790,675),Line,2);
-        T("Schnellzugriff",823,219,440,22,Ink,false,true);
-        var actions=Main.Actions;
-        Choice("favourite",823,252,455,actions.Select(a=>a.Title).ToArray(),Math.Max(0,Array.FindIndex(actions,a=>a.Id==p.Favourite)),x=>p.Favourite=actions[x].Id,"Mit dem Stern unter „Mehr“ aufrufen.");
-        T("Tastenbelegung",823,339,448,22,Ink,false,true);
-        Choice("binding",823,373,455,Main.Bindings.Select(a=>a.Title+"    ·    "+App.Shortcut(a.Id)).ToArray(),App.Mapping,x=>{App.Mapping=x;App.Listening=false;App.BindingHelp="";},"Buchstaben, Pfeile, Bild auf/ab, Pos1, Ende, Tab, F4 oder Nummernblock +/−.");
-        SwitchButton(823,426,455,42,App.Listening?"Taste drücken   ·   Esc bricht ab":"Taste ändern",()=>{App.Listening=!App.Listening;App.BindingHelp="";},App.Listening);
-        T(App.BindingHelp,823,492,455,17,Rust);
-        RangeField("hud-size","HUD-Größe",823,521,455,p.HudSize,80,100,x=>p.HudSize=x,"%",5);
-        Toggle("color-assist",823,574,455,"Blau und Bernstein statt Rot und Grün",p.ColourAssist,x=>p.ColourAssist=x,"Statussymbole und Kontrast für Farbsehschwächen.");
-        Toggle("compact-nav",823,624,455,"Navigation einklappen",p.CompactNav,x=>p.CompactNav=x,"Nur Symbole. Mit dem Zweig links oben wieder öffnen.");
-        Button(312,702,448,54,"Profil zurücksetzen",()=>{App.Desk=new();App.BindingHelp="";App.Listening=false;App.PersistDesk();});
-        Button(823,702,455,54,"Speichern und schließen",()=>App.Open(""),true);
-    }
+public partial class Hud  // ↳ Definiert die Klasse Hud
+{  // ↳ Beginn von Hud
+    void DeskWindow(){  // ↳ Definiert die Aktion DeskWindow
+        Modal(276,82,1048,714,"Persönliche Einstellungen","Bedienung und Darstellung");  // ↳ Ruft Modal auf
+        var p=StylePrefs;  // ↳ Initialisiert p mit StylePrefs
+        T("Fensterprofil",313,220,281,22,Ink,false,true);  // ↳ Zeichnet den Text „Fensterprofil“
+        for(int i=0;i<2;i++){  // ↳ Wiederholt den Schritt, solange i<2
+            int profile=i;  // ↳ Initialisiert profile mit i
+            ChoiceButton(550+103*i,199,94,39,"Profil "+(i+1),()=>{App.PersistDesk();App.GetDesk(profile);App.PersistDesk();App.Listening=false;},App.DeskSlot==i);  // ↳ Ruft ChoiceButton auf
+        }  // ↳ Ende von Zählschleife
+        RangeField("scale","Seitenfenster",312,263,448,p.Size,80,113,x=>p.Size=x,"%");  // ↳ Ruft RangeField auf
+        RangeField("fontsize","Schrift",312,315,448,p.Text,90,120,x=>p.Text=x,"%",5);  // ↳ Ruft RangeField auf
+        RangeField("opacity","Deckkraft",312,367,448,p.Opacity,75,100,x=>p.Opacity=x,"%");  // ↳ Ruft RangeField auf
+        RangeField("mapalpha","Kartenebenen",312,419,448,p.Overlay,20,100,x=>p.Overlay=x,"%");  // ↳ Ruft RangeField auf
+        Choice("dock",312,478,448,["Links andocken","Frei verschieben","Rechts andocken"],p.Dock+1,x=>p.Dock=x-1,"Ziehe die Titelleiste bis an den Bildschirmrand.");  // ↳ Ruft Choice auf
+        Toggle("contrast",312,535,448,"Hoher Kontrast und deckende Fenster",p.Contrast,x=>p.Contrast=x,"Verstärkt Sekundärtexte und verdeckt den Hintergrund.");  // ↳ Ruft Toggle auf
+        Toggle("motion",312,581,448,"Weniger Bewegung",p.Still,x=>p.Still=x,"Verkürzt Fenster- und Kamerafahrten.");  // ↳ Ruft Toggle auf
+        Toggle("quiet",312,627,448,"Hinweistöne stumm",p.Quiet,x=>p.Quiet=x,"Lässt Natur- und Arbeitsgeräusche eingeschaltet.");  // ↳ Ruft Toggle auf
+        DrawLine(new(790,206),new(790,675),Line,2);  // ↳ Ruft DrawLine auf
+        T("Schnellzugriff",823,219,440,22,Ink,false,true);  // ↳ Zeichnet den Text „Schnellzugriff“
+        var actions=Main.Actions;  // ↳ Initialisiert actions mit Main.Actions
+        Choice("favourite",823,252,455,actions.Select(a=>a.Title).ToArray(),Math.Max(0,Array.FindIndex(actions,a=>a.Id==p.Favourite)),x=>p.Favourite=actions[x].Id,"Mit dem Stern unter „Mehr“ aufrufen.");  // ↳ Ruft Choice auf
+        T("Tastenbelegung",823,339,448,22,Ink,false,true);  // ↳ Zeichnet den Text „Tastenbelegung“
+        Choice("binding",823,373,455,Main.Bindings.Select(a=>a.Title+"    ·    "+App.Shortcut(a.Id)).ToArray(),App.Mapping,x=>{App.Mapping=x;App.Listening=false;App.BindingHelp="";},"Buchstaben, Pfeile, Bild auf/ab, Pos1, Ende, Tab, F4 oder Nummernblock +/−.");  // ↳ Ruft Choice auf
+        SwitchButton(823,426,455,42,App.Listening?"Taste drücken   ·   Esc bricht ab":"Taste ändern",()=>{App.Listening=!App.Listening;App.BindingHelp="";},App.Listening);  // ↳ Ruft SwitchButton auf
+        T(App.BindingHelp,823,492,455,17,Rust);  // ↳ Ruft T auf
+        RangeField("hud-size","HUD-Größe",823,521,455,p.HudSize,80,100,x=>p.HudSize=x,"%",5);  // ↳ Ruft RangeField auf
+        Toggle("color-assist",823,574,455,"Blau und Bernstein statt Rot und Grün",p.ColourAssist,x=>p.ColourAssist=x,"Statussymbole und Kontrast für Farbsehschwächen.");  // ↳ Ruft Toggle auf
+        Toggle("compact-nav",823,624,455,"Navigation einklappen",p.CompactNav,x=>p.CompactNav=x,"Nur Symbole. Mit dem Zweig links oben wieder öffnen.");  // ↳ Ruft Toggle auf
+        Button(312,702,448,54,"Profil zurücksetzen",()=>{App.Desk=new();App.BindingHelp="";App.Listening=false;App.PersistDesk();});  // ↳ Bietet „Profil zurücksetzen“ als Aktion an
+        Button(823,702,455,54,"Speichern und schließen",()=>App.Open(""),true);  // ↳ Bietet „Speichern und schließen“ als Aktion an
+    }  // ↳ Ende von DeskWindow
 
-    sealed record Entry(string Head,string Sub,string Terms,int Category,Action Go){
-        public string TitleKey {get;}=DiscoverySearch.Normalize(Head);
-        public string AllKeys {get;}=DiscoverySearch.Normalize(Head+" "+Sub+" "+Terms);
-    }
-    List<Entry> index=[],matches=[];
-    string query="";
-    int category,findPage;
-    (Valley? v,int revision,int day,string name,int sites,bool hired,int lots) stamp;
-    internal void InvalidateSearch(){pinText=pinKey="";lessonDistance=lessonYaw=null;ResetFilters(1);activeEntry="FL-157";compareKey="";shopSeedPage=seedPage=0;stamp=default;newsPage=stockPage=lotPage=findPage=0;stockFilter=query=chosen="";category=0;}
-    void FilterIndex(){
-        var terms=DiscoverySearch.Prepare(query);
-        matches=index.Where(e=>category==0||e.Category==category)
-            .Select(e=>(e,score:DiscoverySearch.Rank(e.TitleKey,e.AllKeys,terms))).Where(t=>t.score>=0)
-            .OrderBy(t=>t.score).Select(t=>t.e).ToList();
-        findPage=0;
-    }
-    void Finder(){
-        var key=(V,V.Revision,F.Day,S.Name,S.Sites.Count,V.Shift,S.Lots.Count);
-        if(stamp!=key){
-            stamp=key;index.Clear();
-            foreach(var a in Main.Actions){
-                string terms=a.Id switch{
-                    "terrain"=>"Pinsel Erde glätten anheben", "build"=>"Wege Kies Straße Gebäude Zaun",
-                    "desk"=>"Kontrast Hilfe Schrift Fenster Barrierefreiheit","station"=>"Maschine Pumpe Beregnung",
-                    "jobs"=>"Arbeit Aufgaben Mitarbeiter", "supply"=>"Inventar Ware Ernte",
-                    "staff"=>"Mitarbeiter Angestellte Aushilfe Teilzeit Vollzeit Bewerbung Vertrag Lohn Gehalt Schicht Dienstplan Fortbildung Urlaub Krankheit", _=>a.Id
-                };
-                index.Add(new(a.Title,"Werkzeug",terms,1,()=>App.StartMenu(a.Id)));
-            }
-            index.Add(new("Ausruhen","Aufstehzeit und Verpflegung","Schlaf Essen Trinken Hunger Durst Müdigkeit Uhr Wecker",1,()=>App.Open("day")));
-            index.Add(new("Wasserbuch","Mischung, Analyse und Herkunft","Wasserqualität Regenwasser Labor Wasserprobe EC Salz pH Umkehrosmose Leitfähigkeit Brunnen",1,()=>OpenWater()));
-            index.Add(new("Versicherungspolice","Ernteversicherung gegen Trockenheit und Staunässe im Freiland","Versicherung Police Beitrag Erstattung Trockenschaden Fäulnis Staunässe Nässe Dauerregen Schaden Dürre Absicherung Hofkasse",1,()=>OpenCover()));
-            index.Add(new("Hofkasse","Kredit, Rückzahlung und Bauteilverkauf","Kasse Geld Liquidität Finanzierung Zinsen Tilgung Raten Stundung Insolvenz Sanierung Rückbau Bauteile",1,()=>OpenFinance()));
-            index.Add(new("Rasen mähen","Wiese markieren und bahnweise kürzen","Schnittgut Mulch Gras Mahd Rasenmäher",1,()=>App.SwitchTool("mow")));
-            index.Add(new("Möglichkeiten","Nächste Schritte und Voraussetzungen","Fortschritt Freischaltungen Ratgeber Tutorial Anleitung Hilfe Einstieg",1,()=>OpenJourney()));
-            index.Add(new("Ton und Musik","Lautstärke für Musik, Umgebung, Arbeit und Hinweise","Sound Audio Klang Geräusche Lautstärke leiser lauter stumm Regler Vogelstimmen Hinweiston",1,()=>OpenSound()));
-            foreach(var term in Glossary.Terms)
-                index.Add(new(term.Name,"Begriffe  /  Im Spiel erklärt",term.Aliases,1,()=>OpenTerm(term)));
-            foreach(var tip in V.Possibilities()){
-                string tags=tip.Go switch{
-                    Destination.Water or Destination.Map=>"Giessen wässern Bewässerung Dosierung Kanne Trockenheit",
-                    Destination.Seeds or Destination.Bed=>"Pflanzen Saatgut säen anbauen",
-                    Destination.Hall=>"Baumarkt Gartencenter Markthalle Einkauf Regale Einkaufswagen Kasse Warenausgabe Beladen",
-                    Destination.Store=>"Fachmarkt Warenkorb Transport Verladen Gläser Futter Kompost Lampen Samen Bestellung Einkauf",
-                    Destination.Quality=>"Qualitaet Haltbarkeit Sperre",_=>tip.Area.ToString()
-                };
-                index.Add(new(tip.Title,tip.Planned?"Geplant · Studie":"Möglichkeiten  /  "+tip.Area,tip.Reason+" "+tags+" "+Explanation.All[tip.Key].Index,1,()=>OpenJourney(tip.Key)));
-            }
-            index.Add(new("Feldversuche","Ernten im Hofbuch vergleichen","Versuche Forschung Versuchsbeet Kontrollgruppe Standort Sortenvergleich Ertrag Bewässerung",1,()=>OpenStudies()));
-            index.Add(new("Zeitvergleich","Abgeschlossene Tage im Hofbuch","Betrieb Kasse Finanzen Analyse Einnahmen Ausgaben Umsatz Kosten",1,()=>OpenReview(1)));
-            index.Add(new("Heute Nacht","Haltbarkeit und Kühlstrom","Kosten Prognose Kühltechnik Sammelbox Verderb Frische Nachtvorschau",1,()=>OpenReview(2)));
-            index.Add(new("Hofchronik","Auszeichnungen, Jahresseiten und Rekorde","Ansehen Rang Erfolge Meilensteine Chronik Jahresrückblick Rekord Prestige Titel Urkunde Langzeitziele",1,()=>OpenChronicle()));
-            index.Add(new("Haushaltsbuch","Lohn, Ausgaben und Etat je Haushalt","Etat Kaufkraft Geldbörse Lohn Einkommen Ausgaben Budget Haushalte Nachfrage Dorf Grenzpreis Einkauf",1,()=>OpenBudget()));
-            index.Add(new("Stammkunden","Vertrauen und Treueaufschlag je Haushalt","Stammkundschaft Treue Kundenbindung Ruf Haushalte Kundenbuch Aufschlag Absage",1,()=>OpenChronicle(3)));
-            index.Add(new("Schwerpunkte","Schauklassen mit Aufschlag am Hofstand","Spezialisierung Schwerpunkt Ausrichtung Betriebszweig Profil Gemüsebau Obstbau Tierhaltung Kräuteranbau Feinkost Eingemachtes Aufschlag Rang Platz",1,()=>OpenChronicle(5)));
-            index.Add(new("Dorfschau","Schauklassen, Medaillen und Schausiegel","Wettbewerb Jury Medaille Gold Silber Bronze Siegel Zertifikat prämiert Schau Erntedank Wertung Punkte Einreichen",1,()=>OpenChronicle(4)));
-            index.Add(new("Deckungsbeitrag","Gewinn oder Verlust je Produkt im Hofbuch","Betrieb Betriebsrechnung Herstellkosten Stückkosten Kalkulation Marge Rentabilität Wareneinsatz Verkaufslohn Warum",1,()=>OpenEnterprise()));
-            index.Add(new("Ergebnisrechnung","Erlöse, Kosten und Ergebnis eines Zeitraums","Betrieb Gewinn Verlust Aufwand Ertrag Laufende Kosten Kassenbrücke Überschuss",1,()=>OpenEnterprise(1)));
-            index.Add(new("Bilanz","Vermögen, Schulden und Eigenkapital","Betrieb Vermögen Vorräte Kredit Eigenkapital Reinvermögen Vermögensübersicht",1,()=>OpenEnterprise(2)));
-            index.Add(new("Anlagen und Abschreibung","Anschaffungswert, Abschreibung und Zeitwert","Betrieb Anlagevermögen Verschleiß Wertverlust Nutzungsdauer Restwert Gebäude Geräte",1,()=>OpenEnterprise(3)));
-            index.Add(new("Kassenprognose","Feste Zahlungen, Ernte und Kasse der nächsten sieben Tage","Betrieb Prognose Vorhersage Ausblick Liquidität Zahlungsfähigkeit Engpass Löhne Raten Kühlstrom Vorschau",1,()=>OpenEnterprise(4)));
-            index.Add(new("Chargen prüfen","Prüfplan, Sperren und Freigaben","Qualität Chargen Prüflos Lager Herkunft Frische Resttage Qualitätssicherung Freigabe Sperre",1,()=>OpenFreight(8)));
-            index.Add(new("Lieferungen","Tour mit realem Warenbestand planen","Frische Wege Fracht Kühlung Lieferplan Vorlage Tour Lager Ware Charge Logistik",1,()=>OpenFreight()));
-            index.Add(new("Komposter","Pflanzliche Reste am Haus sammeln","Kompost Dünger Recycling Kreislauf Sammelbox",1,()=>OpenFreight(5)));
-            index.Add(new("Dorfhandel","Anfragen und Preisverlauf","Lieferung Auftrag Kunde Marktpreis Geschichte",1,()=>App.Open("village")));
-            index.Add(new("Pflanzenbuch","Arten, Kulturen und eigene Notizen","Enzyklopädie Lexikon Botanik Herbarium Flora",1,()=>OpenPlant(Flora.Profiles[App.Crop].Ref)));
-            index.Add(new("Hofatlas","Inhalte und Gebinde","Kataloge Leergut Sorten Obstbau Maschinen Rezepte Zubehör Flaschen Gläser",1,()=>OpenCatalog("sort.discovery")));
-            foreach(var entry in Valley.Library.Varieties.Values)
-                index.Add(new(entry.Name,Valley.FruitOf(entry.Id).Tree[..^4]+"sorte",$"{Valley.FruitOf(entry.Id).Name} Obstbaum Baumschule",2,()=>OpenCatalog(entry.Id)));
-            index.Add(new("Der Talbote","Marktbericht und Wetter","Zeitung Dorfpreis Tagespreis",1,()=>App.Open("paper")));
-            index.Add(new("Hofrat","Handgriffe für heute","Berater Wasser Pflege",1,()=>Explain("",5)));
-            index.Add(new("Fotomodus","Ohne Bedienleiste · F10","Kamera Ansicht",1,()=>App.SwitchPhoto()));
-            index.Add(new("Spielhilfe","Bedienung   ·   F1","Anleitung Tutorial",1,()=>App.Open("help")));
-            foreach(var (id,g) in Valley.Content.Goods){
-                if(!Main.CropsList.Contains(id)&&!S.Lots.Any(l=>l.K==id))continue;
-                bool sow=Main.CropsList.Contains(id);
-                index.Add(new(g.Name,g.Latin!=""?g.Latin:"Handel",g.Family+" "+id+" "+(sow?Flora.Names[Flora.Profiles[id].Ref].Terms:""),2,()=>{
-                    if(sow){App.Crop=id;App.SwitchTool("sow");}
-                    else {stockFilter=g.Name;App.Open("supply");stockPage=0;}
-                }));
-            }
-            foreach(var e in orderedPlants.Where(x=>!Flora.ByName.ContainsKey(x.Id)))
-                index.Add(new(e.Name,"Pflanzenbuch   ·   "+e.Taxon.Group,e.Terms,2,()=>OpenPlant(e.Id)));
-            foreach(var b in S.Sites){
-                var tile=b.Grows?F.Find(b.Id):null;
-                var crop=tile!=null&&tile.Crop!=""?Valley.Content.Goods[tile.Crop]:null;
-                string name=b.Pavers?"Pflasterweg":b.Spec.Name;
-                if(b.Kind is "house" or "hut" or "inn"){
-                    var home=V.AddressOf(b);
-                    index.Add(new(home.Street+"   ·   "+home.Name,V.Owner(b.Owner)+"   /   Baujahr "+home.Year,
-                       name+" "+home.Detail+" "+S.Village+" "+b.Kind+" "+b.Id,3,()=>App.Inspect(b.Id,true)));
-                }else index.Add(new((crop?.Name??name)+"   ·   "+b.Id,$"{V.Owner(b.Owner)}   /   {b.At.X}, {b.At.Z} m",name+" "+crop?.Latin+" "+b.Kind,3,()=>App.Inspect(b.Id,true)));
-            }
-            foreach(var a in S.People){
-                if(a==V.Helper&&!V.Shift)continue;
-                index.Add(new(a.Name,a==V.Player?"Hofleitung":a==V.Helper?"Aushilfe":"Im Dorf","Person Bewohner",4,()=>{App.Open("");View.Track(a);}));
-            }
-            foreach(var w in V.Crew){
-                string who=w.Key;
-                index.Add(new(w.Name,"Personal   ·   "+w.Card.Trade,"Person Mitarbeiter Angestellte "+Valley.ContractName(w.Kind),4,()=>OpenStaff(0,who)));
-            }
-            FilterIndex();
-        }
-        Side("Alle Bereiche","Hof durchsuchen",581);
-        SearchField("global",Left,225,Span,query,s=>{query=s;FilterIndex();},"Name, lateinischer Name, Funktion");
-        Choice("section",Left,272,Span,["Alle Bereiche","Werkzeuge und Hilfe","Kulturen und Vorräte","Weltobjekte","Personen"],category,n=>{category=n;FilterIndex();},"Begriffe mit Leerzeichen kombinieren.");
-        T($"{matches.Count} Treffer",Left,332,Span,16,Green);
-        int y=352;
-        foreach(var e in matches.Skip(findPage*5).Take(5)){
-            var r=new Rect2(Left,y,Span,50);
-            RowCard(r,"Treffer "+e.Head,e.Go);
-            T(e.Head,Left+12,y+15,Span-45,17,Ink);
-            T(e.Sub,Left+12,y+36,Span-45,15,Fade);
-            T("›",Left+310,y+24,27,24,Green,true);
-            y+=55;
-        }
-        if(matches.Count==0)Hint("Kein Treffer. Probiere einen kürzeren Namen oder eine andere Kategorie.",Left,385,Span,Fade);
-        Pager(matches.Count,findPage,5,i=>findPage=i);
-    }
-}
+    sealed record Entry(string Head,string Sub,string Terms,int Category,Action Go){  // ↳ Definiert den Datensatz Entry
+        public string TitleKey {get;}=DiscoverySearch.Normalize(Head);  // ↳ Definiert die Eigenschaft TitleKey vom Typ string
+        public string AllKeys {get;}=DiscoverySearch.Normalize(Head+" "+Sub+" "+Terms);  // ↳ Definiert die Eigenschaft AllKeys vom Typ string
+    }  // ↳ Ende von Entry
+    List<Entry> index=[],matches=[];  // ↳ Legt index, matches vom Typ List<Entry> an
+    string query="";  // ↳ Initialisiert query mit ""
+    int category,findPage;  // ↳ Legt category, findPage vom Typ int an
+    (Valley? v,int revision,int day,string name,int sites,bool hired,int lots) stamp;  // ↳ Legt stamp vom Typ (Valley? v,int revision,int day,string… an
+    internal void InvalidateSearch(){pinText=pinKey="";lessonDistance=lessonYaw=null;ResetFilters(1);activeEntry="FL-157";compareKey="";shopSeedPage=seedPage=0;stamp=default;newsPage=stockPage=lotPage=findPage=0;stockFilter=query=chosen="";category=0;}  // ↳ Definiert die Aktion InvalidateSearch
+    void FilterIndex(){  // ↳ Definiert die Aktion FilterIndex
+        var terms=DiscoverySearch.Prepare(query);  // ↳ Initialisiert terms mit DiscoverySearch.Prepare(query)
+        matches=index.Where(e=>category==0||e.Category==category)  // ↳ Setzt matches auf eine Liste aus index.Where(e=>category==0||e.Category=…
+            .Select(e=>(e,score:DiscoverySearch.Rank(e.TitleKey,e.AllKeys,terms))).Where(t=>t.score>=0)  // ↳ Ergänzt die Argumente von index.Where(e=>category=…
+            .OrderBy(t=>t.score).Select(t=>t.e).ToList();  // ↳ Ergänzt die Argumente von index.Where(e=>category=…
+        findPage=0;  // ↳ Setzt findPage auf 0
+    }  // ↳ Ende von FilterIndex
+    void Finder(){  // ↳ Definiert die Aktion Finder
+        var key=(V,V.Revision,F.Day,S.Name,S.Sites.Count,V.Shift,S.Lots.Count);  // ↳ Initialisiert key mit (V,V.Revision,F.Day,S.Name,S.Sites.Count,V…
+        if(stamp!=key){  // ↳ Führt den Zweig aus, wenn stamp!=key
+            stamp=key;index.Clear();  // ↳ Setzt stamp auf key
+            foreach(var a in Main.Actions){  // ↳ Verarbeitet jedes a aus Main.Actions
+                string terms=a.Id switch{  // ↳ Initialisiert terms mit den passenden Fall für a.Id
+                    "terrain"=>"Pinsel Erde glätten anheben", "build"=>"Wege Kies Straße Gebäude Zaun",  // ↳ Für "terrain" gilt "Pinsel Erde glätten anheben"
+                    "desk"=>"Kontrast Hilfe Schrift Fenster Barrierefreiheit","station"=>"Maschine Pumpe Beregnung",  // ↳ Für "desk" gilt "Kontrast Hilfe Schrift Fenster…
+                    "jobs"=>"Arbeit Aufgaben Mitarbeiter", "supply"=>"Inventar Ware Ernte",  // ↳ Für "jobs" gilt "Arbeit Aufgaben Mitarbeiter"
+                    "staff"=>"Mitarbeiter Angestellte Aushilfe Teilzeit Vollzeit Bewerbung Vertrag Lohn Gehalt Schicht Dienstplan Fortbildung Urlaub Krankheit", _=>a.Id  // ↳ Für "staff" gilt "Mitarbeiter Angestellte Aushilfe Teilzeit…
+                };  // ↳ Ende von Schleife über Main.Actions
+                index.Add(new(a.Title,"Werkzeug",terms,1,()=>App.StartMenu(a.Id)));  // ↳ Ergänzt new(a.Title,"Werkzeug",terms,1,(… in index
+            }  // ↳ Ende von Schleife über Main.Actions
+            index.Add(new("Ausruhen","Aufstehzeit und Verpflegung","Schlaf Essen Trinken Hunger Durst Müdigkeit Uhr Wecker",1,()=>App.Open("day")));  // ↳ Ergänzt new("Ausruhen","Aufstehzeit und… in index
+            index.Add(new("Wasserbuch","Mischung, Analyse und Herkunft","Wasserqualität Regenwasser Labor Wasserprobe EC Salz pH Umkehrosmose Leitfähigkeit Brunnen",1,()=>OpenWater()));  // ↳ Ergänzt new("Wasserbuch","Mischung,… in index
+            index.Add(new("Versicherungspolice","Ernteversicherung gegen Trockenheit und Staunässe im Freiland","Versicherung Police Beitrag Erstattung Trockenschaden Fäulnis Staunässe Nässe Dauerregen Schaden Dürre Absicherung Hofkasse",1,()=>OpenCover()));  // ↳ Ergänzt new("Versicherungspolice"… in index
+            index.Add(new("Hofkasse","Kredit, Rückzahlung und Bauteilverkauf","Kasse Geld Liquidität Finanzierung Zinsen Tilgung Raten Stundung Insolvenz Sanierung Rückbau Bauteile",1,()=>OpenFinance()));  // ↳ Ergänzt new("Hofkasse","Kredit,… in index
+            index.Add(new("Rasen mähen","Wiese markieren und bahnweise kürzen","Pinsel Freihand Schnittgut Mulch Gras Mahd Rasenmäher",1,()=>App.SwitchTool("mow")));  // ↳ Ergänzt new("Rasen mähen","Wiese… in index
+            index.Add(new("Möglichkeiten","Nächste Schritte und Voraussetzungen","Fortschritt Freischaltungen Ratgeber Tutorial Anleitung Hilfe Einstieg",1,()=>OpenJourney()));  // ↳ Ergänzt new("Möglichkeiten","Nächste… in index
+            index.Add(new("Ton und Musik","Lautstärke für Musik, Umgebung, Arbeit und Hinweise","Sound Audio Klang Geräusche Lautstärke leiser lauter stumm Regler Vogelstimmen Hinweiston",1,()=>OpenSound()));  // ↳ Ergänzt new("Ton und Musik","Lautstärke… in index
+            foreach(var term in Glossary.Terms)  // ↳ Verarbeitet jedes term aus Glossary.Terms
+                index.Add(new(term.Name,"Begriffe  /  Im Spiel erklärt",term.Aliases,1,()=>OpenTerm(term)));  // ↳ Ergänzt new(term.Name,"Begriffe / Im… in index
+            foreach(var tip in V.Possibilities()){  // ↳ Verarbeitet jedes tip aus V.Possibilities()
+                string tags=tip.Go switch{  // ↳ Initialisiert tags mit den passenden Fall für tip.Go
+                    Destination.Water or Destination.Map=>"Giessen wässern Bewässerung Dosierung Kanne Trockenheit",  // ↳ Für Destination.Water or… gilt "Giessen wässern Bewässerung Dosierung…
+                    Destination.Seeds or Destination.Bed=>"Pflanzen Saatgut säen anbauen",  // ↳ Für Destination.Seeds or… gilt "Pflanzen Saatgut säen anbauen"
+                    Destination.Hall=>"Baumarkt Gartencenter Markthalle Einkauf Regale Einkaufswagen Kasse Warenausgabe Beladen",  // ↳ Für Destination.Hall gilt "Baumarkt Gartencenter Markthalle Einkauf…
+                    Destination.Store=>"Fachmarkt Warenkorb Transport Verladen Gläser Futter Kompost Lampen Samen Bestellung Einkauf",  // ↳ Für Destination.Store gilt "Fachmarkt Warenkorb Transport Verladen…
+                    Destination.Quality=>"Qualitaet Haltbarkeit Sperre",_=>tip.Area.ToString()  // ↳ Für Destination.Quality gilt "Qualitaet Haltbarkeit Sperre"
+                };  // ↳ Ende von Schleife über V.Possibilities()
+                index.Add(new(tip.Title,tip.Planned?"Geplant · Studie":"Möglichkeiten  /  "+tip.Area,tip.Reason+" "+tags+" "+Explanation.All[tip.Key].Index,1,()=>OpenJourney(tip.Key)));  // ↳ Ergänzt new(tip.Title,tip… in index
+            }  // ↳ Ende von Schleife über V.Possibilities()
+            index.Add(new("Feldversuche","Ernten im Hofbuch vergleichen","Versuche Forschung Versuchsbeet Kontrollgruppe Standort Sortenvergleich Ertrag Bewässerung",1,()=>OpenStudies()));  // ↳ Ergänzt new("Feldversuche","Ernten im… in index
+            index.Add(new("Zeitvergleich","Abgeschlossene Tage im Hofbuch","Betrieb Kasse Finanzen Analyse Einnahmen Ausgaben Umsatz Kosten",1,()=>OpenReview(1)));  // ↳ Ergänzt new("Zeitvergleich"… in index
+            index.Add(new("Heute Nacht","Haltbarkeit und Kühlstrom","Kosten Prognose Kühltechnik Sammelbox Verderb Frische Nachtvorschau",1,()=>OpenReview(2)));  // ↳ Ergänzt new("Heute Nacht","Haltbarkeit… in index
+            index.Add(new("Hofchronik","Auszeichnungen, Jahresseiten und Rekorde","Ansehen Rang Erfolge Meilensteine Chronik Jahresrückblick Rekord Prestige Titel Urkunde Langzeitziele",1,()=>OpenChronicle()));  // ↳ Ergänzt new("Hofchronik","Auszeichnungen… in index
+            index.Add(new("Haushaltsbuch","Lohn, Ausgaben und Etat je Haushalt","Etat Kaufkraft Geldbörse Lohn Einkommen Ausgaben Budget Haushalte Nachfrage Dorf Grenzpreis Einkauf",1,()=>OpenBudget()));  // ↳ Ergänzt new("Haushaltsbuch","Lohn,… in index
+            index.Add(new("Stammkunden","Vertrauen und Treueaufschlag je Haushalt","Stammkundschaft Treue Kundenbindung Ruf Haushalte Kundenbuch Aufschlag Absage",1,()=>OpenChronicle(3)));  // ↳ Ergänzt new("Stammkunden","Vertrauen und… in index
+            index.Add(new("Schwerpunkte","Schauklassen mit Aufschlag am Hofstand","Spezialisierung Schwerpunkt Ausrichtung Betriebszweig Profil Gemüsebau Obstbau Tierhaltung Kräuteranbau Feinkost Eingemachtes Aufschlag Rang Platz",1,()=>OpenChronicle(5)));  // ↳ Ergänzt new("Schwerpunkte","Schauklassen… in index
+            index.Add(new("Dorfschau","Schauklassen, Medaillen und Schausiegel","Wettbewerb Jury Medaille Gold Silber Bronze Siegel Zertifikat prämiert Schau Erntedank Wertung Punkte Einreichen",1,()=>OpenChronicle(4)));  // ↳ Ergänzt new("Dorfschau","Schauklassen,… in index
+            index.Add(new("Deckungsbeitrag","Gewinn oder Verlust je Produkt im Hofbuch","Betrieb Betriebsrechnung Herstellkosten Stückkosten Kalkulation Marge Rentabilität Wareneinsatz Verkaufslohn Warum",1,()=>OpenEnterprise()));  // ↳ Ergänzt new("Deckungsbeitrag","Gewinn… in index
+            index.Add(new("Ergebnisrechnung","Erlöse, Kosten und Ergebnis eines Zeitraums","Betrieb Gewinn Verlust Aufwand Ertrag Laufende Kosten Kassenbrücke Überschuss",1,()=>OpenEnterprise(1)));  // ↳ Ergänzt new("Ergebnisrechnung","Erlöse,… in index
+            index.Add(new("Bilanz","Vermögen, Schulden und Eigenkapital","Betrieb Vermögen Vorräte Kredit Eigenkapital Reinvermögen Vermögensübersicht",1,()=>OpenEnterprise(2)));  // ↳ Ergänzt new("Bilanz","Vermögen, Schulden… in index
+            index.Add(new("Anlagen und Abschreibung","Anschaffungswert, Abschreibung und Zeitwert","Betrieb Anlagevermögen Verschleiß Wertverlust Nutzungsdauer Restwert Gebäude Geräte",1,()=>OpenEnterprise(3)));  // ↳ Ergänzt new("Anlagen und Abschreibung"… in index
+            index.Add(new("Kassenprognose","Feste Zahlungen, Ernte und Kasse der nächsten sieben Tage","Betrieb Prognose Vorhersage Ausblick Liquidität Zahlungsfähigkeit Engpass Löhne Raten Kühlstrom Vorschau",1,()=>OpenEnterprise(4)));  // ↳ Ergänzt new("Kassenprognose","Feste… in index
+            index.Add(new("Chargen prüfen","Prüfplan, Sperren und Freigaben","Qualität Chargen Prüflos Lager Herkunft Frische Resttage Qualitätssicherung Freigabe Sperre",1,()=>OpenFreight(8)));  // ↳ Ergänzt new("Chargen prüfen","Prüfplan,… in index
+            index.Add(new("Lieferungen","Tour mit realem Warenbestand planen","Frische Wege Fracht Kühlung Lieferplan Vorlage Tour Lager Ware Charge Logistik",1,()=>OpenFreight()));  // ↳ Ergänzt new("Lieferungen","Tour mit… in index
+            index.Add(new("Komposter","Pflanzliche Reste am Haus sammeln","Kompost Dünger Recycling Kreislauf Sammelbox",1,()=>OpenFreight(5)));  // ↳ Ergänzt new("Komposter","Pflanzliche… in index
+            index.Add(new("Dorfhandel","Anfragen und Preisverlauf","Lieferung Auftrag Kunde Marktpreis Geschichte",1,()=>App.Open("village")));  // ↳ Ergänzt new("Dorfhandel","Anfragen und… in index
+            index.Add(new("Pflanzenbuch","Arten, Kulturen und eigene Notizen","Enzyklopädie Lexikon Botanik Herbarium Flora",1,()=>OpenPlant(Flora.Profiles[App.Crop].Ref)));  // ↳ Ergänzt new("Pflanzenbuch","Arten,… in index
+            index.Add(new("Hofatlas","Inhalte und Gebinde","Kataloge Leergut Sorten Obstbau Maschinen Rezepte Zubehör Flaschen Gläser",1,()=>OpenCatalog("sort.discovery")));  // ↳ Ergänzt new("Hofatlas","Inhalte und… in index
+            foreach(var entry in Valley.Library.Varieties.Values)  // ↳ Verarbeitet jedes entry aus Valley.Library.Varieties.Values
+                index.Add(new(entry.Name,Valley.FruitOf(entry.Id).Tree[..^4]+"sorte",$"{Valley.FruitOf(entry.Id).Name} Obstbaum Baumschule",2,()=>OpenCatalog(entry.Id)));  // ↳ Ergänzt new(entry.Name,Valley.FruitOf… in index
+            index.Add(new("Der Talbote","Marktbericht und Wetter","Zeitung Dorfpreis Tagespreis",1,()=>App.Open("paper")));  // ↳ Ergänzt new("Der Talbote","Marktbericht… in index
+            index.Add(new("Hofrat","Handgriffe für heute","Berater Wasser Pflege",1,()=>Explain("",5)));  // ↳ Ergänzt new("Hofrat","Handgriffe für… in index
+            index.Add(new("Fotomodus","Ohne Bedienleiste · F10","Kamera Ansicht",1,()=>App.SwitchPhoto()));  // ↳ Ergänzt new("Fotomodus","Ohne… in index
+            index.Add(new("Spielhilfe","Bedienung   ·   F1","Anleitung Tutorial",1,()=>App.Open("help")));  // ↳ Ergänzt new("Spielhilfe","Bedienung ·… in index
+            foreach(var (id,g) in Valley.Content.Goods){  // ↳ Setzt Finder fort
+                if(!Main.CropsList.Contains(id)&&!S.Lots.Any(l=>l.K==id))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !Main.CropsList.Contains(id)&&!S.Lots…
+                bool sow=Main.CropsList.Contains(id);  // ↳ Initialisiert sow mit Main.CropsList.Contains(id)
+                index.Add(new(g.Name,g.Latin!=""?g.Latin:"Handel",g.Family+" "+id+" "+(sow?Flora.Names[Flora.Profiles[id].Ref].Terms:""),2,()=>{  // ↳ Ergänzt new(g.Name,g.Latin!=""?g… in index
+                    if(sow){App.Crop=id;App.SwitchTool("sow");}  // ↳ Führt den Zweig aus, wenn sow
+                    else {stockFilter=g.Name;App.Open("supply");stockPage=0;}  // ↳ Führt den Alternativzweig aus
+                }));  // ↳ Ende von anonyme Funktion
+            }  // ↳ Ende von Bedingung stamp!=key
+            foreach(var e in orderedPlants.Where(x=>!Flora.ByName.ContainsKey(x.Id)))  // ↳ Verarbeitet jedes e aus orderedPlants.Where(x=>!Flora.ByName…
+                index.Add(new(e.Name,"Pflanzenbuch   ·   "+e.Taxon.Group,e.Terms,2,()=>OpenPlant(e.Id)));  // ↳ Ergänzt new(e.Name,"Pflanzenbuch · "+e… in index
+            foreach(var b in S.Sites){  // ↳ Verarbeitet jedes b aus S.Sites
+                var tile=b.Grows?F.Find(b.Id):null;  // ↳ Initialisiert tile mit je nach b.Grows entweder F.Find(b.Id) oder null
+                var crop=tile!=null&&tile.Crop!=""?Valley.Content.Goods[tile.Crop]:null;  // ↳ Initialisiert crop mit je nach tile!=null&&tile.Crop!="" entweder Valley.Content… oder null
+                string name=b.Pavers?"Pflasterweg":b.Spec.Name;  // ↳ Initialisiert name mit je nach b.Pavers entweder "Pflasterweg" oder b.Spec.Name
+                if(b.Kind is "house" or "hut" or "inn"){  // ↳ Führt den Zweig aus, wenn b.Kind is "house" or "hut" or "inn"
+                    var home=V.AddressOf(b);  // ↳ Initialisiert home mit V.AddressOf(b)
+                    index.Add(new(home.Street+"   ·   "+home.Name,V.Owner(b.Owner)+"   /   Baujahr "+home.Year,  // ↳ Ergänzt new(home.Street+" · "+home.Name… in index
+                       name+" "+home.Detail+" "+S.Village+" "+b.Kind+" "+b.Id,3,()=>App.Inspect(b.Id,true)));  // ↳ Übergibt name+" "+home.Detail+" "+S.Village+" "+b…
+                }else index.Add(new((crop?.Name??name)+"   ·   "+b.Id,$"{V.Owner(b.Owner)}   /   {b.At.X}, {b.At.Z} m",name+" "+crop?.Latin+" "+b.Kind,3,()=>App.Inspect(b.Id,true)));  // ↳ Ende von Bedingung b.Kind is "house" or "hut" or…
+            }  // ↳ Ende von Schleife über S.Sites
+            foreach(var a in S.People){  // ↳ Verarbeitet jedes a aus S.People
+                if(a==V.Helper&&!V.Shift)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls a==V.Helper&&!V.Shift
+                index.Add(new(a.Name,a==V.Player?"Hofleitung":a==V.Helper?"Aushilfe":"Im Dorf","Person Bewohner",4,()=>{App.Open("");View.Track(a);}));  // ↳ Ergänzt new(a.Name,a==V.Player?"Hofleitu… in index
+            }  // ↳ Ende von Schleife über S.People
+            foreach(var w in V.Crew){  // ↳ Verarbeitet jedes w aus V.Crew
+                string who=w.Key;  // ↳ Initialisiert who mit w.Key
+                index.Add(new(w.Name,"Personal   ·   "+w.Card.Trade,"Person Mitarbeiter Angestellte "+Valley.ContractName(w.Kind),4,()=>OpenStaff(0,who)));  // ↳ Ergänzt new(w.Name,"Personal · "+w.Card… in index
+            }  // ↳ Ende von Schleife über V.Crew
+            FilterIndex();  // ↳ Ruft FilterIndex auf
+        }  // ↳ Ende von Bedingung stamp!=key
+        Side("Alle Bereiche","Hof durchsuchen",581);  // ↳ Ruft Side auf
+        SearchField("global",Left,225,Span,query,s=>{query=s;FilterIndex();},"Name, lateinischer Name, Funktion");  // ↳ Ruft SearchField auf
+        Choice("section",Left,272,Span,["Alle Bereiche","Werkzeuge und Hilfe","Kulturen und Vorräte","Weltobjekte","Personen"],category,n=>{category=n;FilterIndex();},"Begriffe mit Leerzeichen kombinieren.");  // ↳ Ruft Choice auf
+        T($"{matches.Count} Treffer",Left,332,Span,16,Green);  // ↳ Ruft T auf
+        int y=352;  // ↳ Initialisiert y mit 352
+        foreach(var e in matches.Skip(findPage*5).Take(5)){  // ↳ Verarbeitet jedes e aus matches.Skip(findPage*5).Take(5)
+            var r=new Rect2(Left,y,Span,50);  // ↳ Initialisiert r mit ein neues Objekt vom Typ Rect2
+            RowCard(r,"Treffer "+e.Head,e.Go);  // ↳ Ruft RowCard auf
+            T(e.Head,Left+12,y+15,Span-45,17,Ink);  // ↳ Ruft T auf
+            T(e.Sub,Left+12,y+36,Span-45,15,Fade);  // ↳ Ruft T auf
+            T("›",Left+310,y+24,27,24,Green,true);  // ↳ Zeichnet den Text „›“
+            y+=55;  // ↳ Ergänzt y um 55
+        }  // ↳ Ende von Schleife über matches.Skip(findPage*5)…
+        if(matches.Count==0)Hint("Kein Treffer. Probiere einen kürzeren Namen oder eine andere Kategorie.",Left,385,Span,Fade);  // ↳ Ruft Hint auf, falls matches.Count==0
+        Pager(matches.Count,findPage,5,i=>findPage=i);  // ↳ Ruft Pager auf
+    }  // ↳ Ende von Finder
+}  // ↳ Ende von Hud

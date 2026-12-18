@@ -1,172 +1,172 @@
 ﻿# Optionaler Funktionstest für das entpackte Windows-Spiel. Keine Leistungsmessung.
-[CmdletBinding()]
-param([ValidateRange(1,3600)][int]$TimeoutSeconds = 120, [string]$Referenz29, [switch]$Grafik)
+[CmdletBinding()]  # ↳ Ergänzt den aktuellen Ausdruck um [CmdletBinding()]
+param([ValidateRange(1,3600)][int]$TimeoutSeconds = 120, [string]$Referenz29, [switch]$Grafik)  # ↳ Legt Eingabeparameter für den Aufruf fest.
 
-Set-StrictMode -Version 2.0
-$ErrorActionPreference = 'Stop'
-$exe = Join-Path $PSScriptRoot 'BloomAndProsper.exe'
-if (-not [IO.File]::Exists($exe)) {
-    throw 'Spieltest.ps1 muss im Spielordner neben BloomAndProsper.exe liegen.'
-}
-$root = Join-Path ([IO.Path]::GetTempPath()) ('Weitental-' + [guid]::NewGuid().ToString('N'))
-[void][IO.Directory]::CreateDirectory($root)
-Write-Output "Isolierter Testordner und Protokolle  $root"
+Set-StrictMode -Version 2.0  # ↳ Ergänzt den aktuellen Ausdruck um Set-StrictMode -Version 2.0
+$ErrorActionPreference = 'Stop'  # ↳ Setzt $ErrorActionPreference auf 'Stop'
+$exe = Join-Path $PSScriptRoot 'BloomAndProsper.exe'  # ↳ Setzt $exe auf Join-Path $PSScriptRoot…
+if (-not [IO.File]::Exists($exe)) {  # ↳ Prüft die Bedingung (-not [IO.File]::Exists($exe))
+    throw 'Spieltest.ps1 muss im Spielordner neben BloomAndProsper.exe liegen.'  # ↳ Bricht mit 'Spieltest.ps1 muss im Spielordner neben… ab.
+}  # ↳ Ende von Block oder Ausdruck
+$root = Join-Path ([IO.Path]::GetTempPath()) ('Weitental-' + [guid]::NewGuid().ToString('N'))  # ↳ Setzt $root auf Join-Path…
+[void][IO.Directory]::CreateDirectory($root)  # ↳ Beschreibt den Parameter root)
+Write-Output "Isolierter Testordner und Protokolle  $root"  # ↳ Ergänzt den aktuellen Ausdruck um Write-Output "Isolierter Testordner…
 
-function Stop-TestGame([Diagnostics.Process]$Game) {
-    if ($Game.HasExited) { return }
+function Stop-TestGame([Diagnostics.Process]$Game) {  # ↳ Definiert die Funktion Stop-TestGame
+    if ($Game.HasExited) { return }  # ↳ Prüft die Bedingung ($Game.HasExited) { return }
     # PowerShell 7 ermöglicht das Beenden des Prozessbaums. Unter Windows
     # PowerShell 5.1 steht nur die parameterlose Methode zur Verfügung.
-    try {
-        if ($Game.GetType().GetMethod('Kill', [type[]]@([bool]))) { $Game.Kill($true) }
-        else { $Game.Kill() }
-    } catch {
-        if (-not $Game.HasExited) { $Game.Kill() }
-    }
-    if (-not $Game.WaitForExit(5000)) { throw "Spielprozess $($Game.Id) konnte nicht beendet werden." }
-}
+    try {  # ↳ Beginnt einen Abschnitt mit Fehlerbehandlung.
+        if ($Game.GetType().GetMethod('Kill', [type[]]@([bool]))) { $Game.Kill($true) }  # ↳ Prüft die Bedingung ($Game.GetType().GetMethod('Kill'…
+        else { $Game.Kill() }  # ↳ Verarbeitet den übrigen Fall.
+    } catch {  # ↳ Behandelt einen Fehler im vorhergehenden Abschnitt.
+        if (-not $Game.HasExited) { $Game.Kill() }  # ↳ Prüft die Bedingung (-not $Game.HasExited) { $Game.Kill() }
+    }  # ↳ Ende von Stop-TestGame
+    if (-not $Game.WaitForExit(5000)) { throw "Spielprozess $($Game.Id) konnte nicht beendet werden." }  # ↳ Prüft die Bedingung (-not $Game.WaitForExit(5000)) { throw…
+}  # ↳ Ende von Stop-TestGame
 
-function Invoke-ValleyCheck([string]$Stage, [string[]]$Expected, [switch]$Resume, [switch]$Altstand, [switch]$Render) {
-    $log = Join-Path $root ($Stage + '.log')
-    $outPath = Join-Path $root ($Stage + '.stdout.txt')
-    $errPath = Join-Path $root ($Stage + '.stderr.txt')
-    $game = [Diagnostics.Process]::new()
-    $started = $false
-    $outFile = $null
-    $errFile = $null
-    try {
-        $info = $game.StartInfo
-        $info.FileName = $exe
-        $info.WorkingDirectory = $PSScriptRoot
-        $info.UseShellExecute = $false
-        $info.CreateNoWindow = $true
-        $info.RedirectStandardOutput = $true
-        $info.RedirectStandardError = $true
+function Invoke-ValleyCheck([string]$Stage, [string[]]$Expected, [switch]$Resume, [switch]$Altstand, [switch]$Render) {  # ↳ Definiert die Funktion Invoke-ValleyCheck
+    $log = Join-Path $root ($Stage + '.log')  # ↳ Setzt $log auf Join-Path $root ($Stage + '.log')
+    $outPath = Join-Path $root ($Stage + '.stdout.txt')  # ↳ Setzt $outPath auf Join-Path $root ($Stage +…
+    $errPath = Join-Path $root ($Stage + '.stderr.txt')  # ↳ Setzt $errPath auf Join-Path $root ($Stage +…
+    $game = [Diagnostics.Process]::new()  # ↳ Setzt $game auf [Diagnostics.Process]::new()
+    $started = $false  # ↳ Setzt $started auf $false
+    $outFile = $null  # ↳ Setzt $outFile auf $null
+    $errFile = $null  # ↳ Setzt $errFile auf $null
+    try {  # ↳ Beginnt einen Abschnitt mit Fehlerbehandlung.
+        $info = $game.StartInfo  # ↳ Setzt $info auf $game.StartInfo
+        $info.FileName = $exe  # ↳ Setzt $info.FileName auf $exe
+        $info.WorkingDirectory = $PSScriptRoot  # ↳ Setzt $info.WorkingDirectory auf $PSScriptRoot
+        $info.UseShellExecute = $false  # ↳ Setzt $info.UseShellExecute auf $false
+        $info.CreateNoWindow = $true  # ↳ Setzt $info.CreateNoWindow auf $true
+        $info.RedirectStandardOutput = $true  # ↳ Setzt $info.RedirectStandardOutput auf $true
+        $info.RedirectStandardError = $true  # ↳ Setzt $info.RedirectStandardError auf $true
         # Only the test child sees this environment. No SDK, package cache or
         # model preferences are needed to run the extracted game.
-        foreach ($key in @($info.EnvironmentVariables.Keys)) {
-            if ($key -match '^(DOTNET|MSBUILD|NUGET|CORECLR|COMPlus|GODOT|BLOOM_)') {
-                $info.EnvironmentVariables.Remove($key)
-            }
-        }
-        $info.EnvironmentVariables['PATH'] = "$env:SystemRoot\System32;$env:SystemRoot"
-        $info.EnvironmentVariables['DOTNET_ROOT'] = Join-Path $root 'KeinSDK'
-        $info.EnvironmentVariables['DOTNET_MULTILEVEL_LOOKUP'] = '0'
-        $info.EnvironmentVariables['APPDATA'] = Join-Path $root 'AppData'
-        $info.EnvironmentVariables['LOCALAPPDATA'] = Join-Path $root 'LocalAppData'
-        $info.EnvironmentVariables['BLOOM_TAL_QA'] = $root
-        $info.Arguments = '--log-file "' + $log + '" --headless --fixed-fps 60 -- --tal-check --paketlaufzeit'
-        if ($Render) {
-            $info.EnvironmentVariables['BLOOM_TAL_QA'] = Join-Path $root 'Grafikdaten'
-            [void][IO.Directory]::CreateDirectory($info.EnvironmentVariables['BLOOM_TAL_QA'])
-            $info.WindowStyle = [Diagnostics.ProcessWindowStyle]::Hidden
-            $info.Arguments = '--log-file "' + $log + '" --windowed --resolution 1280x720 --position 4096,4096 --disable-vsync --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 60 -- --tal-check --paketlaufzeit --tal-grafik'
-        }
-        if ($Altstand) { $info.Arguments += ' --alt29' }
-        if ($Resume) { $info.Arguments += ' --resume' }
-        $outFile = [IO.File]::Create($outPath)
-        $errFile = [IO.File]::Create($errPath)
-        $started = $game.Start()
-        if (-not $started) { throw "Start fehlgeschlagen. $log" }
+        foreach ($key in @($info.EnvironmentVariables.Keys)) {  # ↳ Steuert die Schleife mit $key in @($info.EnvironmentVariables.Keys))
+            if ($key -match '^(DOTNET|MSBUILD|NUGET|CORECLR|COMPlus|GODOT|BLOOM_)') {  # ↳ Prüft die Bedingung ($key -match…
+                $info.EnvironmentVariables.Remove($key)  # ↳ Ruft $info.EnvironmentVariables.Remove auf.
+            }  # ↳ Ende von Invoke-ValleyCheck
+        }  # ↳ Ende von Invoke-ValleyCheck
+        $info.EnvironmentVariables['PATH'] = "$env:SystemRoot\System32;$env:SystemRoot"  # ↳ Setzt $info.EnvironmentVariables['PATH'] auf "$env:SystemRoot\System32;$env:Sys…
+        $info.EnvironmentVariables['DOTNET_ROOT'] = Join-Path $root 'KeinSDK'  # ↳ Setzt $info.EnvironmentVariables['DOTNET_ROOT'] auf Join-Path $root 'KeinSDK'
+        $info.EnvironmentVariables['DOTNET_MULTILEVEL_LOOKUP'] = '0'  # ↳ Setzt $info.EnvironmentVariables['DOTNET_MULTILEVEL_LOOKUP'] auf '0'
+        $info.EnvironmentVariables['APPDATA'] = Join-Path $root 'AppData'  # ↳ Setzt $info.EnvironmentVariables['APPDATA'] auf Join-Path $root 'AppData'
+        $info.EnvironmentVariables['LOCALAPPDATA'] = Join-Path $root 'LocalAppData'  # ↳ Setzt $info.EnvironmentVariables['LOCALAPPDATA'] auf Join-Path $root 'LocalAppData'
+        $info.EnvironmentVariables['BLOOM_TAL_QA'] = $root  # ↳ Setzt $info.EnvironmentVariables['BLOOM_TAL_QA'] auf $root
+        $info.Arguments = '--log-file "' + $log + '" --headless --fixed-fps 60 -- --tal-check --paketlaufzeit'  # ↳ Setzt $info.Arguments auf '--log-file "' + $log + '"…
+        if ($Render) {  # ↳ Prüft die Bedingung ($Render)
+            $info.EnvironmentVariables['BLOOM_TAL_QA'] = Join-Path $root 'Grafikdaten'  # ↳ Setzt $info.EnvironmentVariables['BLOOM_TAL_QA'] auf Join-Path $root 'Grafikdaten'
+            [void][IO.Directory]::CreateDirectory($info.EnvironmentVariables['BLOOM_TAL_QA'])  # ↳ Beschreibt den Parameter info.EnvironmentVariables['BLOOM_TAL_QA'])
+            $info.WindowStyle = [Diagnostics.ProcessWindowStyle]::Hidden  # ↳ Setzt $info.WindowStyle auf [Diagnostics.ProcessWindowStyle]::…
+            $info.Arguments = '--log-file "' + $log + '" --windowed --resolution 1280x720 --position 4096,4096 --disable-vsync --audio-driver Dummy --rendering-method gl_compatibility --fixed-fps 60 -- --tal-check --paketlaufzeit --tal-grafik'  # ↳ Setzt $info.Arguments auf '--log-file "' + $log + '"…
+        }  # ↳ Ende von Invoke-ValleyCheck
+        if ($Altstand) { $info.Arguments += ' --alt29' }  # ↳ Prüft die Bedingung ($Altstand) { $info.Arguments += ' --alt29' }
+        if ($Resume) { $info.Arguments += ' --resume' }  # ↳ Prüft die Bedingung ($Resume) { $info.Arguments += ' --resume' }
+        $outFile = [IO.File]::Create($outPath)  # ↳ Setzt $outFile auf [IO.File]::Create($outPath)
+        $errFile = [IO.File]::Create($errPath)  # ↳ Setzt $errFile auf [IO.File]::Create($errPath)
+        $started = $game.Start()  # ↳ Setzt $started auf $game.Start()
+        if (-not $started) { throw "Start fehlgeschlagen. $log" }  # ↳ Prüft die Bedingung (-not $started) { throw "Start fehlgeschlagen.…
 
         # Beide Ausgabeströme parallel ableiten. Kein unbeschränktes Warten auf ein Rohrende.
-        $stdout = $game.StandardOutput.BaseStream.CopyToAsync($outFile)
-        $stderr = $game.StandardError.BaseStream.CopyToAsync($errFile)
-        $timeout = -not $game.WaitForExit($TimeoutSeconds * 1000)
-        if ($timeout) { Stop-TestGame $game }
-        if (-not $stdout.Wait(5000) -or -not $stderr.Wait(5000)) {
-            throw "Ausgabeströme nicht abgeschlossen. $log"
-        }
-        if ($timeout) { throw "$Stage nach $TimeoutSeconds s abgebrochen. $log" }
-        if ($game.ExitCode -ne 0) { throw "$Stage endete mit Code $($game.ExitCode). $log" }
-    } finally {
-        try {
-            if ($started -and -not $game.HasExited) { Stop-TestGame $game }
-        } finally {
-            $game.Dispose()
-            if ($null -ne $outFile) { $outFile.Dispose() }
-            if ($null -ne $errFile) { $errFile.Dispose() }
-        }
-    }
+        $stdout = $game.StandardOutput.BaseStream.CopyToAsync($outFile)  # ↳ Setzt $stdout auf $game.StandardOutput.BaseStream.Co…
+        $stderr = $game.StandardError.BaseStream.CopyToAsync($errFile)  # ↳ Setzt $stderr auf $game.StandardError.BaseStream.Cop…
+        $timeout = -not $game.WaitForExit($TimeoutSeconds * 1000)  # ↳ Setzt $timeout auf -not…
+        if ($timeout) { Stop-TestGame $game }  # ↳ Prüft die Bedingung ($timeout) { Stop-TestGame $game }
+        if (-not $stdout.Wait(5000) -or -not $stderr.Wait(5000)) {  # ↳ Prüft die Bedingung (-not $stdout.Wait(5000) -or -not…
+            throw "Ausgabeströme nicht abgeschlossen. $log"  # ↳ Bricht mit "Ausgabeströme nicht abgeschlossen. $log" ab.
+        }  # ↳ Ende von Invoke-ValleyCheck
+        if ($timeout) { throw "$Stage nach $TimeoutSeconds s abgebrochen. $log" }  # ↳ Prüft die Bedingung ($timeout) { throw "$Stage nach $TimeoutSeconds…
+        if ($game.ExitCode -ne 0) { throw "$Stage endete mit Code $($game.ExitCode). $log" }  # ↳ Prüft die Bedingung ($game.ExitCode -ne 0) { throw "$Stage endete…
+    } finally {  # ↳ Ergänzt Invoke-ValleyCheck um } finally {
+        try {  # ↳ Beginnt einen Abschnitt mit Fehlerbehandlung.
+            if ($started -and -not $game.HasExited) { Stop-TestGame $game }  # ↳ Prüft die Bedingung ($started -and -not $game.HasExited) {…
+        } finally {  # ↳ Ergänzt Invoke-ValleyCheck um } finally {
+            $game.Dispose()  # ↳ Ruft $game.Dispose auf.
+            if ($null -ne $outFile) { $outFile.Dispose() }  # ↳ Prüft die Bedingung ($null -ne $outFile) { $outFile.Dispose() }
+            if ($null -ne $errFile) { $errFile.Dispose() }  # ↳ Prüft die Bedingung ($null -ne $errFile) { $errFile.Dispose() }
+        }  # ↳ Ende von Invoke-ValleyCheck
+    }  # ↳ Ende von Invoke-ValleyCheck
 
-    if (-not [IO.File]::Exists($log)) { throw "Godot-Protokoll fehlt. $log" }
-    $prefix = if ($Render) { 'OK GRAFIK · ' } else { 'OK WEITENTAL' }
-    $markers = 0
-    $observed = $null
-    foreach ($path in @($log, $outPath, $errPath)) {
-        foreach ($line in [IO.File]::ReadLines($path, [Text.Encoding]::UTF8)) {
-            if ($line -match '^\s*(?:FEHLER\b|(?:(?:SCRIPT|SHADER) )?ERROR:|Unhandled exception)') {
-                throw "Fehler im Protokoll. $path"
-            }
-            if ($path -eq $log -and $line.StartsWith($prefix, [StringComparison]::Ordinal)) {
+    if (-not [IO.File]::Exists($log)) { throw "Godot-Protokoll fehlt. $log" }  # ↳ Prüft die Bedingung (-not [IO.File]::Exists($log)) { throw…
+    $prefix = if ($Render) { 'OK GRAFIK · ' } else { 'OK WEITENTAL' }  # ↳ Setzt $prefix auf if ($Render) { 'OK GRAFIK · ' }…
+    $markers = 0  # ↳ Setzt $markers auf 0
+    $observed = $null  # ↳ Setzt $observed auf $null
+    foreach ($path in @($log, $outPath, $errPath)) {  # ↳ Steuert die Schleife mit $path in @($log, $outPath, $errPath))
+        foreach ($line in [IO.File]::ReadLines($path, [Text.Encoding]::UTF8)) {  # ↳ Steuert die Schleife mit $line in [IO.File]::ReadLines($path…
+            if ($line -match '^\s*(?:FEHLER\b|(?:(?:SCRIPT|SHADER) )?ERROR:|Unhandled exception)') {  # ↳ Prüft die Bedingung ($line -match…
+                throw "Fehler im Protokoll. $path"  # ↳ Bricht mit "Fehler im Protokoll. $path" ab.
+            }  # ↳ Ende von Invoke-ValleyCheck
+            if ($path -eq $log -and $line.StartsWith($prefix, [StringComparison]::Ordinal)) {  # ↳ Prüft die Bedingung ($path -eq $log -and $line.StartsWith($prefix…
                 # Godot uses the local decimal separator when printing the amount.
-                if ([Array]::IndexOf($Expected, $line) -lt 0) {
-                    throw "Unerwartete Abschlussmeldung. $log"
-                }
-                $markers++
-                $observed = $line
-            }
-        }
-    }
-    if ($markers -ne 1) { throw "Genau eine passende Abschlussmeldung erwartet. $log" }
-    $runtime = @([IO.File]::ReadAllLines($log, [Text.Encoding]::UTF8) | Where-Object { $_ -like 'OK PAKETLAUFZEIT · *' })
-    if ($runtime.Count -ne 1) { throw "Paketlaufzeit nicht bestätigt. $log" }
-    Write-Output $runtime[0]
-    if ($Render) {
-        $records = [IO.File]::ReadAllLines($log, [Text.Encoding]::UTF8)
-        foreach ($name in @('BLOOM ATMOSPHERE','TIEFENPUFFER','BODENKARTEN')) {
-            if (@($records | Where-Object { $_ -like "OK $name · *" }).Count -ne 1) {
-                throw "Grafiknachweis $name fehlt oder ist doppelt. $log"
-            }
-        }
-        if (-not ($records -match 'OpenGL .*Compatibility')) { throw "Compatibility fehlt. $log" }
-    }
-    elseif (-not $Resume -and -not $Altstand) {
-        $required = @('ABSATZWEGE', 'ÜBERBLICK', 'GEBOTE', 'KOMPOST', 'PLANBUCH', 'FRISCHE')
-        $lines = [IO.File]::ReadAllLines($log, [Text.Encoding]::UTF8)
-        foreach ($name in $required) {
-            $prefix = "OK $name · "
-            $hits = 0
-            foreach ($line in $lines) {
-                if ($line.StartsWith($prefix, [StringComparison]::Ordinal)) { $hits++ }
-            }
-            if ($hits -ne 1) { throw "Spielprobe $name fehlt oder ist doppelt. $log" }
-        }
-        Write-Output 'Sechs Liefer- und Lagertests erfolgreich.'
-    }
-    Write-Output $observed
-}
+                if ([Array]::IndexOf($Expected, $line) -lt 0) {  # ↳ Prüft die Bedingung ([Array]::IndexOf($Expected, $line) -lt 0)
+                    throw "Unerwartete Abschlussmeldung. $log"  # ↳ Bricht mit "Unerwartete Abschlussmeldung. $log" ab.
+                }  # ↳ Ende von Invoke-ValleyCheck
+                $markers++  # ↳ Ergänzt Invoke-ValleyCheck um $markers++
+                $observed = $line  # ↳ Setzt $observed auf $line
+            }  # ↳ Ende von Invoke-ValleyCheck
+        }  # ↳ Ende von Invoke-ValleyCheck
+    }  # ↳ Ende von Invoke-ValleyCheck
+    if ($markers -ne 1) { throw "Genau eine passende Abschlussmeldung erwartet. $log" }  # ↳ Prüft die Bedingung ($markers -ne 1) { throw "Genau eine passende…
+    $runtime = @([IO.File]::ReadAllLines($log, [Text.Encoding]::UTF8) | Where-Object { $_ -like 'OK PAKETLAUFZEIT · *' })  # ↳ Setzt $runtime auf @([IO.File]::ReadAllLines($log…
+    if ($runtime.Count -ne 1) { throw "Paketlaufzeit nicht bestätigt. $log" }  # ↳ Prüft die Bedingung ($runtime.Count -ne 1) { throw "Paketlaufzeit…
+    Write-Output $runtime[0]  # ↳ Ergänzt Invoke-ValleyCheck um Write-Output $runtime[0]
+    if ($Render) {  # ↳ Prüft die Bedingung ($Render)
+        $records = [IO.File]::ReadAllLines($log, [Text.Encoding]::UTF8)  # ↳ Setzt $records auf [IO.File]::ReadAllLines($log…
+        foreach ($name in @('BLOOM ATMOSPHERE','TIEFENPUFFER','BODENKARTEN')) {  # ↳ Steuert die Schleife mit $name in @('BLOOM…
+            if (@($records | Where-Object { $_ -like "OK $name · *" }).Count -ne 1) {  # ↳ Prüft die Bedingung (@($records | Where-Object { $_ -like "OK $name…
+                throw "Grafiknachweis $name fehlt oder ist doppelt. $log"  # ↳ Bricht mit "Grafiknachweis $name fehlt oder ist doppelt.… ab.
+            }  # ↳ Ende von Invoke-ValleyCheck
+        }  # ↳ Ende von Invoke-ValleyCheck
+        if (-not ($records -match 'OpenGL .*Compatibility')) { throw "Compatibility fehlt. $log" }  # ↳ Prüft die Bedingung (-not ($records -match 'OpenGL…
+    }  # ↳ Ende von Invoke-ValleyCheck
+    elseif (-not $Resume -and -not $Altstand) {  # ↳ Prüft die Bedingung (-not $Resume -and -not $Altstand)
+        $required = @('ABSATZWEGE', 'ÜBERBLICK', 'GEBOTE', 'KOMPOST', 'PLANBUCH', 'FRISCHE')  # ↳ Setzt $required auf @('ABSATZWEGE', 'ÜBERBLICK'…
+        $lines = [IO.File]::ReadAllLines($log, [Text.Encoding]::UTF8)  # ↳ Setzt $lines auf [IO.File]::ReadAllLines($log…
+        foreach ($name in $required) {  # ↳ Steuert die Schleife mit $name in $required)
+            $prefix = "OK $name · "  # ↳ Setzt $prefix auf "OK $name · "
+            $hits = 0  # ↳ Setzt $hits auf 0
+            foreach ($line in $lines) {  # ↳ Steuert die Schleife mit $line in $lines)
+                if ($line.StartsWith($prefix, [StringComparison]::Ordinal)) { $hits++ }  # ↳ Prüft die Bedingung ($line.StartsWith($prefix…
+            }  # ↳ Ende von Invoke-ValleyCheck
+            if ($hits -ne 1) { throw "Spielprobe $name fehlt oder ist doppelt. $log" }  # ↳ Prüft die Bedingung ($hits -ne 1) { throw "Spielprobe $name fehlt…
+        }  # ↳ Ende von Invoke-ValleyCheck
+        Write-Output 'Sechs Liefer- und Lagertests erfolgreich.'  # ↳ Ergänzt Invoke-ValleyCheck um Write-Output 'Sechs Liefer- und…
+    }  # ↳ Ende von Invoke-ValleyCheck
+    Write-Output $observed  # ↳ Ergänzt Invoke-ValleyCheck um Write-Output $observed
+}  # ↳ Ende von Invoke-ValleyCheck
 
-Invoke-ValleyCheck 'Spielbeginn' 'OK WEITENTAL · Klickfolge · Handstart · Brunnen · Garten · Markt · Speicherung auf dem Weg'
-$save = Join-Path (Join-Path $root 'isolated') 'Tal-3.bloomtal'
-if (-not [IO.File]::Exists($save) -or [IO.FileInfo]::new($save).Length -eq 0) {
-    throw "Der Spielstand unterwegs fehlt. $save"
-}
+Invoke-ValleyCheck 'Spielbeginn' 'OK WEITENTAL · Klickfolge · Handstart · Brunnen · Garten · Markt · Speicherung auf dem Weg'  # ↳ Ergänzt Invoke-ValleyCheck um Invoke-ValleyCheck 'Spielbeginn'…
+$save = Join-Path (Join-Path $root 'isolated') 'Tal-3.bloomtal'  # ↳ Setzt $save auf Join-Path (Join-Path $root…
+if (-not [IO.File]::Exists($save) -or [IO.FileInfo]::new($save).Length -eq 0) {  # ↳ Prüft die Bedingung (-not [IO.File]::Exists($save) -or…
+    throw "Der Spielstand unterwegs fehlt. $save"  # ↳ Bricht mit "Der Spielstand unterwegs fehlt. $save" ab.
+}  # ↳ Ende von Invoke-ValleyCheck
 # Seed 263 aus Playthrough.cs. Verkauf einer Radieschenernte erhöht die Kasse von 32,00 auf 43,26 Euro.
-Invoke-ValleyCheck 'Neustart' @(
-    'OK WEITENTAL NEUSTART · Übergabe einmal · 43.26 €'
-    'OK WEITENTAL NEUSTART · Übergabe einmal · 43,26 €'
-) -Resume
-Write-Output 'Beide Funktionstests erfolgreich.'
+Invoke-ValleyCheck 'Neustart' @(  # ↳ Ergänzt Invoke-ValleyCheck um Invoke-ValleyCheck 'Neustart' @(
+    'OK WEITENTAL NEUSTART · Übergabe einmal · 43.26 €'  # ↳ Ergänzt Invoke-ValleyCheck um 'OK WEITENTAL NEUSTART · Übergabe…
+    'OK WEITENTAL NEUSTART · Übergabe einmal · 43,26 €'  # ↳ Ergänzt Invoke-ValleyCheck um 'OK WEITENTAL NEUSTART · Übergabe…
+) -Resume  # ↳ Ergänzt Invoke-ValleyCheck um ) -Resume
+Write-Output 'Beide Funktionstests erfolgreich.'  # ↳ Ergänzt Invoke-ValleyCheck um Write-Output 'Beide Funktionstests…
 
-if ($Grafik) {
-    Invoke-ValleyCheck 'Grafik' 'OK GRAFIK · 6 Profile · 30 Einzelwerte · Datei und Rücknahme · Hof unverändert · 600er Fenster · JSON' -Render
-}
-if ($Referenz29) {
-    $old = Join-Path $root 'Altstand'
-    $slots = Join-Path $old 'isolated'
-    [void][IO.Directory]::CreateDirectory($slots)
-    $known = @(
-        @('Schaugarten029.bloomtal', 'Tal-1.bloomtal', '3ed5f84a6df2b8b7bfc433eae59a4ddf8838826f40f6931f4ce2d38e3603ae9c'),
-        @('Markt029.bloomtal', 'Tal-2.bloomtal', '32bf57a54f89853680ea6f0a1ed6088959438f9703df4ead90abf40399b7adf3')
-    )
-    foreach ($row in $known) {
-        $source = Join-Path $Referenz29 $row[0]
-        $destination = Join-Path $slots $row[1]
-        Copy-Item -LiteralPath $source -Destination $destination -ErrorAction Stop
-        if ((Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash -ne $row[2]) {
-            throw "Die Kopie der Referenzdatei ist unbekannt. $destination"
-        }
-    }
-    $root = $old
-    Invoke-ValleyCheck 'Altstand' 'OK WEITENTAL ALTSTAND · 0.2.0.29 · Garten gepflegt und Marktauftrag einmal abgerechnet' -Altstand
-}
+if ($Grafik) {  # ↳ Prüft die Bedingung ($Grafik)
+    Invoke-ValleyCheck 'Grafik' 'OK GRAFIK · 6 Profile · 30 Einzelwerte · Datei und Rücknahme · Hof unverändert · 600er Fenster · JSON' -Render  # ↳ Ergänzt Invoke-ValleyCheck um Invoke-ValleyCheck 'Grafik' 'OK…
+}  # ↳ Ende von Invoke-ValleyCheck
+if ($Referenz29) {  # ↳ Prüft die Bedingung ($Referenz29)
+    $old = Join-Path $root 'Altstand'  # ↳ Setzt $old auf Join-Path $root 'Altstand'
+    $slots = Join-Path $old 'isolated'  # ↳ Setzt $slots auf Join-Path $old 'isolated'
+    [void][IO.Directory]::CreateDirectory($slots)  # ↳ Beschreibt den Parameter slots)
+    $known = @(  # ↳ Setzt $known auf @(
+        @('Schaugarten029.bloomtal', 'Tal-1.bloomtal', '3ed5f84a6df2b8b7bfc433eae59a4ddf8838826f40f6931f4ce2d38e3603ae9c'),  # ↳ Konfiguriert die folgende Deklaration mit @('Schaugarten029.bloomtal', 'Tal-1.bloomtal'…
+        @('Markt029.bloomtal', 'Tal-2.bloomtal', '32bf57a54f89853680ea6f0a1ed6088959438f9703df4ead90abf40399b7adf3')  # ↳ Konfiguriert die folgende Deklaration mit @('Markt029.bloomtal', 'Tal-2.bloomtal'…
+    )  # ↳ Ende von Invoke-ValleyCheck
+    foreach ($row in $known) {  # ↳ Steuert die Schleife mit $row in $known)
+        $source = Join-Path $Referenz29 $row[0]  # ↳ Setzt $source auf Join-Path $Referenz29 $row[0]
+        $destination = Join-Path $slots $row[1]  # ↳ Setzt $destination auf Join-Path $slots $row[1]
+        Copy-Item -LiteralPath $source -Destination $destination -ErrorAction Stop  # ↳ Ergänzt Invoke-ValleyCheck um Copy-Item -LiteralPath $source…
+        if ((Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash -ne $row[2]) {  # ↳ Prüft die Bedingung ((Get-FileHash -LiteralPath $destination…
+            throw "Die Kopie der Referenzdatei ist unbekannt. $destination"  # ↳ Bricht mit "Die Kopie der Referenzdatei ist unbekannt.… ab.
+        }  # ↳ Ende von Invoke-ValleyCheck
+    }  # ↳ Ende von Invoke-ValleyCheck
+    $root = $old  # ↳ Setzt $root auf $old
+    Invoke-ValleyCheck 'Altstand' 'OK WEITENTAL ALTSTAND · 0.2.0.29 · Garten gepflegt und Marktauftrag einmal abgerechnet' -Altstand  # ↳ Ergänzt Invoke-ValleyCheck um Invoke-ValleyCheck 'Altstand' 'OK…
+}  # ↳ Ende von Invoke-ValleyCheck

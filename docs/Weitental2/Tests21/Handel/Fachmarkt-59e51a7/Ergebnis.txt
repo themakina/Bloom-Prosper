@@ -1,5 +1,0 @@
-OK 8 Ausgangslagen mit je 6 Bewirtschaftungsweisen, 48 Läufe über je 100 Jahre, 4800 Wiederaufnahmen
-OK Bestand und Absatz, Energie, Liquidität, Euro-Cent und Abschluss je Lauf
-OK Gartenhandel.jsonl 48 von 192 Referenzreihen mit identischen Fachergebnissen. Laufzeit nicht verglichen.
-OK Gartenhandel-Exportkern.jsonl 48 von 192 Referenzreihen mit identischen Fachergebnissen. Laufzeit nicht verglichen.
-Weitere Läufe ohne historische Vergleichsreihe 0
