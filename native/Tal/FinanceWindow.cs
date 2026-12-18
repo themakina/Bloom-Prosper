@@ -72,6 +72,19 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Fallunterscheidung für financeView
     }  // ↳ Ende von FinanceWindow
 
+    internal (string Rate,string Result) RepaymentExample(Financing bank){  // ↳ Erklärt die erste Rate und die Folgen der gewählten Regeln ohne einen Vertrag anzulegen.
+        var loan=bank.Loan??new FarmLoan(F.Day,F.Day+7,terms.BaseLimit,terms.BaseLimit,2,terms.Rate);  // ↳ Verwendet für das Beispiel dieselbe Ratenrechnung wie für den aktiven Kredit.
+        string first=bank.Loan==null?$"Beispiel für 2 Wochen · {Euro.Show(loan.Original)} leihen · erste Rate {Euro.Show(loan.Next.Total)} an Tag {loan.Due}":  // ↳ Ergänzt Row um string…
+            loan.Crisis>0?$"Noch offen {Euro.Show(loan.Balance)} · seit Tag {loan.Crisis} keine neuen Zinsen":  // ↳ Ergänzt Row um loan.Crisis>0?$"Noch offen…
+            $"Rate {Euro.Show(loan.Next.Total)} an Tag {loan.Due} · noch offen {Euro.Show(loan.Balance)}";  // ↳ Ergänzt Row um $"Rate {Euro.Show(loan.Next.Total)}…
+        string aid=terms.Aid?"Pro Vertrag sind eine Zahlpause und eine längere Laufzeit möglich. ":"Du kannst weder aufschieben noch verlängern. ";  // ↳ Ergänzt Row um string aid=terms.Aid?"Pro Vertrag…
+        string crisis=terms.Insolvency?$"Bleibt die Rate offen, beginnt an Tag {loan.Due+7} die Sanierung. ":"";  // ↳ Ergänzt Row um string…
+        string effects=terms.Insolvency?  // ↳ Ergänzt Row um string effects=terms.Insolvency?
+            "Zinsen stoppen. Ab dem Folgeabend geht die Hälfte des Geldes über 8 € an den Fonds. Neue Anträge nach 28 Tagen ab Tilgung."+  // ↳ Ergänzt Row um "Zinsen stoppen. Ab dem Folgeabend…
+            (terms.Closure?" Ab vier Wochen Sanierung endet der Hof nach einer Woche ohne Rate.":" Der Hof bleibt dir."):  // ↳ Ergänzt Row um (terms.Closure?" Ab vier Wochen…
+            "Eine offene Rate wird jeden Abend erneut geprüft. Es gibt keine Strafzinsen. Du behältst den Hof.";  // ↳ Ergänzt Row um "Eine offene Rate wird jeden Abend…
+        return (first,(loan.Crisis>0?"":aid+crisis)+effects);  // ↳ Liefert (first,(loan.Crisis>0?"":aid+crisis)+effects)
+    }  // ↳ Ende von Row
     void CreditRules(Financing bank){  // ↳ Definiert die Aktion CreditRules
         T("Dein wirtschaftliches Risiko",546,210,805,27,Ink,false,true);  // ↳ Zeichnet den Text „Dein wirtschaftliches Risiko“
         Hint("Der manuelle Start bleibt schuldenfrei. Ein Vertrag entsteht erst mit deiner Bestätigung. Sein Zinssatz und seine Regeln gelten bis zur letzten Zahlung.",546,257,850,Fade,18,24);  // ↳ Ruft Hint auf
@@ -101,10 +114,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Button(870,702,300,47,"Zum Ratenplan",()=>FinanceSection(FinanceView.Plan));  // ↳ Bietet „Zum Ratenplan“ als Aktion an
         }  // ↳ Ende von Alternativzweig
         if(terms.Risk!=CreditRisk.Off){  // ↳ Führt den Zweig aus, wenn terms.Risk!=CreditRisk.Off
-            Hint(terms.Insolvency?"Nach sieben Tagen mit offener Rate beginnt die Sanierung. Zinsen stoppen. Der Fonds erhält ab dem Folgeabend die Hälfte der Kasse über 8,00 €. Nach der letzten Zahlung ruhen Anträge 28 Tage."+  // ↳ Ruft Hint auf
-                (terms.Closure?" Mit Betriebsaufgabe endet der Hof nach vier Wochen Sanierung, sobald eine Woche ohne Rate vergeht.":""):  // ↳ Ergänzt die Argumente von Hint
-                "Bei knapper Kasse bleibt die Rate offen. Sie wird jeden Abend erneut geprüft. Es gibt keine Strafzinsen und keine automatische Auflösung.",546,556,840,Ink,19,27);  // ↳ Ergänzt die Argumente von Hint
-        }  // ↳ Ende von Bedingung terms.Risk!=CreditRisk.Off
+            var preview=RepaymentExample(bank);  // ↳ Aktualisiert das Zahlenbeispiel unmittelbar nach einem Regelwechsel.
+            T(preview.Rate,546,558,844,18,Green,true);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
+            Hint(preview.Result,546,589,845,Ink,17,21);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
+        }  // ↳ Ende von CreditRules
     }  // ↳ Ende von CreditRules
     void RatePreview(Financing bank){  // ↳ Definiert die Aktion RatePreview
         var loan=bank.Loan;  // ↳ Initialisiert loan mit bank.Loan
