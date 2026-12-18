@@ -252,6 +252,10 @@ LOG.update(Zuchtkern='Saatwahl-Linux',Zuchtspiel='Saatwahl-Linux')  # ↳ Verkn�
 
 LOG.update(Kettenkern='Frosthinweis-Linux',Kettenspiel='Frosthinweis-Linux',Einstiegkern='Frosthinweis-Linux',Einstiegspiel='Frosthinweis-Linux')  # ↳ Verknüpft die Proben für Frostwarnung in „Heute am Hof“ mit dem zugehörigen Linux-Lauf.
 
+LOG.update(Rueckgabekern='Marktrueckgabe-Linux',Rueckgabespiel='Marktrueckgabe-Linux')  # ↳ Verknüpft die Proben für Unbenutzte Ware zurückbringen mit dem zugehörigen Linux-Lauf.
+PROBE_TYPES.update(Rueckgabekern='Kern',Rueckgabespiel='Spiel')  # ↳ Trennt die Belegprüfung von der Bedienung am Schalter.
+EVIDENCE.update(Rueckgabekern='Erstattung und Bestand im Linux-Kernlauf',Rueckgabespiel='Rückgabe im Linux-Client ohne Bildausgabe')  # ↳ Beschreibt die beiden automatisierten Rückgabeproben.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

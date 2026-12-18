@@ -38,6 +38,8 @@ Fehlt Saatgut? Öffne **Saatgut → Bedarf & Einkauf**. Prüfe den Packungsvorsc
 
 **Seit 1.0.0.0** kaufen auch die Haushalte aus dem Dorf im Fachmarkt ein. Ist die Kasse besetzt, stellt sich deine Figur hinten an und rückt von selbst auf. Nachschub kommt je nach Lieferant nach einem bis drei Tagen. Der **Lieferplan** im Katalog zeigt Lieferzeiten, Engpässe und Ware unterwegs. **Seit 1.1.0.0** zeigt er auch die Angebotstage der Lieferanten, und reduzierte Artikel tragen ein Schild mit dem Nachlass. Mehr als im Regal steht, bestellst du am Artikel vor und bezahlst erst bei der Abholung. [Wer kauft noch im Fachmarkt, wann kommt Nachschub und wann lohnt sich der Einkauf?](docs/Weitental2/SPIELTIPPS.md#einkauf-und-lieferung)
 
+**Zu viel gekauft?** Unter **Ausgabe → Ware zurückgeben** kannst du unbenutzte Ware gegen Beleg zum Markt zurückbringen. [Frist, Rückweg und Erstattung](docs/Weitental2/SPIELTIPPS.md#einkauf-und-lieferung)
+
 ## Hängende Blätter untersuchen
 
 **Seit 1.0.0.0** kannst du [den Windschutz an zwei Standorten vergleichen](docs/Weitental2/SPIELTIPPS.md#wo-steht-ein-beet-windgeschützt). **Seit 1.1.0.0** zeigt die Karte unter **Feuchte**, [wo der Boden zuerst trocknet](docs/Weitental2/SPIELTIPPS.md#wo-trocknet-der-boden-zuerst).

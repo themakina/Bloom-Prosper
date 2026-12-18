@@ -514,6 +514,12 @@ Erst **Auftrag** schickt deine Figur los. Bis zum Abschluss ist **Stopp** kosten
 
 **Alternativen** · Über **Handel → Fachmarkt** kannst du weiterhin direkt bestellen. Die Ware wartet dann am Dorfplatz. Für einen Kübel oder Apfeljungbaum wählst du nach der Lieferung **Am Hof → Aus Lager im Garten platzieren**. Für Baumaterialien findest du die Bedarfsliste unter **Bauen → Eigenbau**.
 
+**Wie gebe ich Ware zurück?** · Gehe im Fachmarkt zur **Ausgabe**. Unter dem letzten Beleg öffnet **Ware zurückgeben** die Liste der freien Artikel. Die Frist endet drei Tage nach dem Kauf. Am letzten Tag erinnert dich das Marktpostfach. Für Saatgut, Großpackungen, Gläser, Kompost und Futterweizen kannst du mit **+** und **−** die Menge wählen. Ein Klick auf die Zahl wählt alles. Pflanzen, Werkzeuge, Bauteile, eigene Saat und bereits verplante Vorräte bleiben auf dem Hof.
+
+Prüfe Weg und Erstattung, dann wähle **Selbst zurückbringen** oder beauftrage Mira im Dienst. Die Ware geht beim Laden aus dem Hauslager ab. Geld bekommst du bei der Übergabe im Fachmarkt. Es gilt dein bezahlter Angebotspreis. Bei einer Teilrückgabe berechnet der Markt den Mengenrabatt für die behaltene Menge neu und erstattet die Differenz.
+
+Mit **Rückgabe freigeben** oder **Weitere Fahrten stoppen** pausierst du den Transport. **Rückgabe beenden** lässt die übrige Ware im Hauslager. Geladene Ware wird noch abgegeben. Hole bezahlte Bestellungen vor der Rückgabe ab und schließe die Rückgabe vor dem nächsten Kauf ab.
+
 **Welche Pflanzen gibt es gerade?** · Der Fachmarkt richtet sein Pflanzensortiment nach der Pflanzzeit. Kräuter, Blütenstauden und Kübelpflanzen gibt es von Frühling bis Herbst. Gehölze und Sträucher bekommst du im Frühling, Herbst und Winter. Obstbäume, Saat, Gartenbedarf, Werkzeuge und Bauteile stehen das ganze Jahr im Regal. Bei einem Artikel außerhalb der Saison nennt dir der Katalog die nächste Saison. Was du schon bezahlt hast oder im Wagen liegt, behältst du auch nach dem Wechsel. *(Seit 1.0.0.0.)*
 
 **Wer kauft noch im Fachmarkt?** · Auch die Haushalte im Dorf kaufen Saat, Gartenbedarf und Pflanzen. Gegen 10:30 und 16:00 Uhr macht sich jemand auf den Weg. Du siehst die Person durch die Halle gehen, am Regal zugreifen und die Packung im Korb zur Kasse tragen. Ein Klick auf den Dorfmarkt zeigt bei jedem Haushalt, wo er gerade ist, zum Beispiel „Zum Regal im Fachmarkt“ oder „An der Kasse“. Mit **Folgen** geht die Kamera mit.
