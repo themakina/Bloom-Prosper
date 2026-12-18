@@ -856,13 +856,23 @@
       "supplement": [
         "Alphaabdeckung-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "61309af341677174d1cf41e7d95853bc9222888743ecff0607b0d63ed7fcf2de",
+      "results": "3ae901dc29c60845ad51a258d8477321fbed81e77a993e24775736a50eccd17d",
+      "supplement": [
+        "Hochbeete-Linux.txt",
+        "Hochbeete-Garten-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "61309af341677174d1cf41e7d95853bc9222888743ecff0607b0d63ed7fcf2de",
-  "results": "3ae901dc29c60845ad51a258d8477321fbed81e77a993e24775736a50eccd17d",
+  "code": "b06b5c2367fa41792d623641bd31d1a3947d3a61274a238197314b21d3d00f40",
+  "results": "244f308fa6f324d4bf0f92759b751286cbdf8a38b587d68c6a38e8258d299163",
   "supplement": [
-    "Hochbeete-Linux.txt",
-    "Hochbeete-Garten-Linux.txt"
+    "Hofplatten-Linux.txt",
+    "Hofplatten-Garten-Linux.txt",
+    "Hofplatten-Forward-Linux.txt"
   ]
 }

@@ -360,6 +360,10 @@ public partial class Main
 {
     bool profiling;
     IEnumerable<int> ProfileGame(){
+        if(OS.GetCmdlineUserArgs().Contains("--tal-weglicht")){
+            foreach(var frame in GardenLightChecks())yield return frame;
+            yield break;
+        }
         if(OS.GetCmdlineUserArgs().Contains("--tal-reaktion")){
             foreach(var frame in ResponseChecks())yield return frame;
             yield break;

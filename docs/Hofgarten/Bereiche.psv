@@ -53,9 +53,10 @@
 070|Client|native/Tal|KitchenWindow
 101 011|Client|native/Tal|Landscape Thicket ValleyScenery WildGrowth MeadowForms TerrainSkin SurfaceSet VillageArchitecture
 101 011 030|Client|native/Tal|WorldView
-015|Client|native/Tal|Lanes
+015 101 103|Client|native/Tal|Lanes
 003 105|Client|native/Tal|Main Main.tscn
-117|Messwerkzeug|native/Tal|MarketProfile RenderMonitor VisualBenchmark
+117|Messwerkzeug|native/Tal|MarketProfile RenderMonitor
+117 015 101|Messwerkzeug|native/Tal|VisualBenchmark
 091 087|Client|native/Tal|Operations
 034|Client|native/Tal|OrchardTree TreeFinish FruitFinish
 102|Client|native/Tal|Person Wardrobe FieldMotion HandContact WaterMotion
@@ -215,7 +216,7 @@
 137|Kerntest|native/TalTests|CounselTests
 103 101|Client|native/Tal|SolarCycle SkyLight LensPass
 101 103 120|Clienttest|native/Tal|WeatherChecks GeometryBudget
-101 035 032 006 030|Clienttest|native/Tal|ArtChecks GardenChecks
+101 035 032 006 030 015|Clienttest|native/Tal|ArtChecks GardenChecks
 118|Paketprüfung|native/TalTests|Build-Weitental.ps1 Test-Weitental.ps1 SPIELSTART.txt check_package.py Forward-Plus.cmd
 117 119 120|Messwerkzeug|native/TalTests|Bildvergleich.ps1
 117 119 120|Prüfwerkzeug|native/Tools|bildvergleich.py
