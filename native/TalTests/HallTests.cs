@@ -1,3 +1,4 @@
+using static Tal.FarmFixtures;  // ↳ Verwendet die gemeinsamen Hofproben für Spielstände.
 using Tal;  // ↳ Importiert Tal
 using Bloom;  // ↳ Importiert Bloom
 static class HallTests  // ↳ Definiert die Klasse HallTests
@@ -13,7 +14,6 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Accept(v.Order("walk",goal));Drain(v);  // ↳ Prüft den Erfolg von v.Order("walk",goal)
         Check(v.Player.At==goal,"Ziel verfehlt");  // ↳ Prüft „Ziel verfehlt“
     }  // ↳ Ende von Walk
-    static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Reload liefert ValleyStore.Decode(ValleyStore.Encode(v))
     static void Invalid(Valley v,Action<Valley> corrupt){  // ↳ Definiert die Aktion Invalid
         var copy=Reload(v);corrupt(copy);  // ↳ Initialisiert copy mit Reload(v)
         try{ValleyStore.Encode(copy);}catch(InvalidDataException){return;}  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung

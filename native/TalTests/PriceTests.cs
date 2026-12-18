@@ -1,3 +1,4 @@
+using static Tal.FarmFixtures;  // ↳ Verwendet die gemeinsamen Hofproben für Spielstände.
 using Bloom;  // ↳ Importiert Bloom
 using Tal;  // ↳ Importiert Tal
 
@@ -6,7 +7,6 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
     static void Check(bool condition,string message){  // ↳ Definiert die Aktion Check
         if(!condition)throw new Exception("Cent · "+message);  // ↳ Lehnt die Eingabe mit Exception ab, falls !condition
     }  // ↳ Ende von Check
-    static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Reload liefert ValleyStore.Decode(ValleyStore.Encode(v))
     static void Archive(){  // ↳ Definiert die Aktion Archive
         var v=ValleyStore.Decode(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Fixtures","Markt0208.bloomtal")));  // ↳ Initialisiert v mit ValleyStore.Decode(File.ReadAllBytes(Path…
         Check(v.F.Money==32m&&v.Selling,"Originalspielstand 0.2.0.8");  // ↳ Prüft „Originalspielstand 0.2.0.8“

@@ -1,3 +1,4 @@
+using static Tal.FarmFixtures;  // ↳ Verwendet die gemeinsamen Hofproben für Spielstände.
 using Tal;  // ↳ Importiert Tal
 using Bloom;  // ↳ Importiert Bloom
 static class ProvisionTests  // ↳ Definiert die Klasse ProvisionTests
@@ -9,7 +10,6 @@ static class ProvisionTests  // ↳ Definiert die Klasse ProvisionTests
         Check(until(),"Transport hängt");  // ↳ Prüft „Transport hängt“
     }  // ↳ Ende von Advance
     static void Drain(Valley v)=>Advance(v,()=>!v.Busy);  // ↳ Drain liefert Advance(v,()=>!v.Busy)
-    static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Reload liefert ValleyStore.Decode(ValleyStore.Encode(v))
     static void Invalid(Valley v,Action<Valley> corrupt){  // ↳ Definiert die Aktion Invalid
         var copy=Reload(v);corrupt(copy);  // ↳ Initialisiert copy mit Reload(v)
         try{ValleyStore.Encode(copy);}catch(InvalidDataException){return;}  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung

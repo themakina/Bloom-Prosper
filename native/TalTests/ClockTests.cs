@@ -1,3 +1,4 @@
+using static Tal.FarmFixtures;  // ↳ Verwendet die gemeinsamen Hofproben für Spielstände.
 using Tal;  // ↳ Importiert Tal
 using Bloom;  // ↳ Importiert Bloom
 
@@ -5,7 +6,6 @@ static class ClockTests  // ↳ Definiert die Klasse ClockTests
 {  // ↳ Beginn von ClockTests
     static void Check(bool ok,string detail){if(!ok)throw new InvalidOperationException("Zeit · "+detail);}  // ↳ Definiert die Aktion Check
     static void Do(Result r)=>Check(r.Ok,r.Message);  // ↳ Do liefert Check(r.Ok,r.Message)
-    static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Reload liefert ValleyStore.Decode(ValleyStore.Encode(v))
     // Simulated seconds for a span of game minutes. The probes count in game time, independent of the day length.
     static double Sec(double minutes)=>minutes/Valley.ClockRate;  // ↳ Sec liefert minutes/Valley.ClockRate
     static void Work(Valley v,Result r){  // ↳ Definiert die Aktion Work

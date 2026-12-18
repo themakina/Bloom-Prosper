@@ -1,3 +1,4 @@
+using static Tal.FarmFixtures;  // ↳ Verwendet die gemeinsamen Hofproben für Spielstände.
 using Bloom;  // ↳ Importiert Bloom
 using Tal;  // ↳ Importiert Tal
 
@@ -12,7 +13,6 @@ internal static class IntelligenceTests  // ↳ Definiert die Klasse Intelligenc
         int id=v.S.Sites.Single(x=>x.Kind=="stand").Id;  // ↳ Initialisiert id mit v.S.Sites.Single(x=>x.Kind=="stand").Id
         return (v,new(NeighbourBid.Key,v.Bids(id,"apple",1,1,0).First(x=>x.Accepts).Person,id,"apple",1,1,199m));  // ↳ Liefert (v,new(NeighbourBid.Key,v.Bids(id,"apple"…
     }  // ↳ Ende von Context
-    static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Reload liefert ValleyStore.Decode(ValleyStore.Encode(v))
     static void Drain(Valley v){  // ↳ Definiert die Aktion Drain
         for(int i=0;i<7000&&v.Busy;i++)v.Advance(.05);  // ↳ Wiederholt den Schritt, solange i<7000&&v.Busy
         Require(!v.Busy,"Weg beendet");  // ↳ Prüft „Weg beendet“

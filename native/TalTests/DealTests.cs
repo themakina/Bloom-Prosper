@@ -1,3 +1,4 @@
+using static Tal.FarmFixtures;  // ↳ Verwendet die gemeinsamen Hofproben für Spielstände.
 using Bloom;  // ↳ Importiert Bloom
 using Tal;  // ↳ Importiert Tal
 
@@ -6,7 +7,6 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
 {  // ↳ Beginn von DealTests
     static void Check(bool ok,string text){if(!ok)throw new Exception("Liefervertrag · "+text);}  // ↳ Definiert die Aktion Check
     static void Good(Result r)=>Check(r.Ok,r.Message);  // ↳ Good liefert Check(r.Ok,r.Message)
-    static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Reload liefert ValleyStore.Decode(ValleyStore.Encode(v))
     static void Reject(Valley v){  // ↳ Definiert die Aktion Reject
         try{ValleyStore.Encode(v);Check(false,"Manipulierter Vertrag angenommen");}  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
         catch(InvalidDataException){}  // ↳ Behandelt InvalidDataException

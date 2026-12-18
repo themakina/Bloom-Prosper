@@ -1,3 +1,4 @@
+using static Tal.FarmFixtures;  // ↳ Verwendet die gemeinsamen Hofproben für Spielstände und Lagerchargen.
 using Tal;  // ↳ Importiert Tal
 using Bloom;  // ↳ Importiert Bloom
 
@@ -13,18 +14,11 @@ public static class WorkshopTests  // ↳ Definiert die Klasse WorkshopTests
         for(int i=0;i<2000&&(v.Busy||v.Player.Next!=null||v.Helper.Next!=null);i++)v.Advance(.1);  // ↳ Wiederholt den Schritt, solange i<2000&&(v.Busy||v.Player.Next!=null||v…
         Check(!v.Busy,"Arbeit hängt");  // ↳ Prüft „Arbeit hängt“
     }  // ↳ Ende von Wait
-    static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Reload liefert ValleyStore.Decode(ValleyStore.Encode(v))
     static void Bad(Valley v,Action<Valley> edit){  // ↳ Definiert die Aktion Bad
         var copy=Reload(v);edit(copy);  // ↳ Initialisiert copy mit Reload(v)
         try{ValleyStore.Encode(copy);}catch(InvalidDataException){return;}  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
         throw new Exception("Ungültige Küche akzeptiert.");  // ↳ Lehnt die Eingabe mit Exception ab
     }  // ↳ Ende von Bad
-    static void Stock(Valley v,string k,int n,int quality=1){  // ↳ Definiert die Aktion Stock
-        for(int i=0;i<n;i++){  // ↳ Wiederholt den Schritt, solange i<n
-            (v.F.Free(true)>0?v.F.Bag:v.F.House)[k][quality]++;  // ↳ Erhöht (v.F.Free(true)>0?v.F.Bag:v.F.House)[k]… um eins
-            v.S.Lots.Add(new(v.F.Next++,k,quality,1,v.F.Day,v.F.Day+Valley.ShelfLife(k)-1));  // ↳ Ergänzt new(v.F.Next++,k,quality,1,v.F… in v.S.Lots
-        }  // ↳ Ende von Zählschleife
-    }  // ↳ Ende von Stock
     static Valley Kitchen(){  // ↳ Definiert Kitchen mit Rückgabetyp Valley
         var v=Valley.Create(263);v.F.Money=500;  // ↳ Initialisiert v mit Valley.Create(263)
         Do(v.Build("kitchen",new(4,1)));return v;  // ↳ Ruft Do auf

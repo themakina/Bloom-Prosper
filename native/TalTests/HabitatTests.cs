@@ -1,3 +1,4 @@
+using static Tal.FarmFixtures;  // ↳ Verwendet die gemeinsamen Hofproben für Spielstände.
 using Bloom;  // ↳ Importiert Bloom
 using Tal;  // ↳ Importiert Tal
 using System.Diagnostics;  // ↳ Importiert System.Diagnostics
@@ -12,7 +13,6 @@ internal static class HabitatTests  // ↳ Definiert die Klasse HabitatTests
         for(int i=0;i<1000&&v.Busy;i++)v.Advance(.2);  // ↳ Wiederholt den Schritt, solange i<1000&&v.Busy
         Check(!v.Busy,"Auftrag hängt");  // ↳ Prüft „Auftrag hängt“
     }  // ↳ Ende von Work
-    static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Reload liefert ValleyStore.Decode(ValleyStore.Encode(v))
     static Valley Seed(string crop="tomato")  // ↳ Definiert Seed mit Rückgabetyp Valley
     {  // ↳ Beginn von Seed
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)

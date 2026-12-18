@@ -1,8 +1,8 @@
+using static Tal.FarmFixtures;  // ↳ Verwendet die gemeinsamen Hofproben für Spielstände.
 using Tal;  // ↳ Importiert Tal
 public static class TerrainTests  // ↳ Definiert die Klasse TerrainTests
 {  // ↳ Beginn von TerrainTests
     static void Check(bool ok,string detail){if(!ok)throw new Exception("Gelände · "+detail);}  // ↳ Definiert die Aktion Check
-    static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Reload liefert ValleyStore.Decode(ValleyStore.Encode(v))
     static void Corrupt(Valley v,Action<Valley> edit)  // ↳ Definiert die Aktion Corrupt
     {  // ↳ Beginn von Corrupt
         var copy=Reload(v);edit(copy);  // ↳ Initialisiert copy mit Reload(v)

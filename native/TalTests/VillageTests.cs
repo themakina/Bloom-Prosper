@@ -1,10 +1,10 @@
+using static Tal.FarmFixtures;  // ↳ Verwendet die gemeinsamen Hofproben für Spielstände.
 using Tal;  // ↳ Importiert Tal
 static class VillageTests  // ↳ Definiert die Klasse VillageTests
 {  // ↳ Beginn von VillageTests
     static void Check(bool ok,string detail){  // ↳ Definiert die Aktion Check
         if(!ok)throw new InvalidOperationException("Ortsprobe · "+detail);  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !ok
     }  // ↳ Ende von Check
-    static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Reload liefert ValleyStore.Decode(ValleyStore.Encode(v))
     public static void Run(){  // ↳ Definiert die Aktion Run
         byte[] previous=File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Fixtures","Markt0209.bloomtal"));  // ↳ Initialisiert previous mit File.ReadAllBytes(Path.Combine(AppContext…
         var old=ValleyStore.Decode(previous);  // ↳ Initialisiert old mit ValleyStore.Decode(previous)

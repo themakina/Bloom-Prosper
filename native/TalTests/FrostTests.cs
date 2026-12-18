@@ -12,13 +12,7 @@ public static class FrostTests  // ↳ Definiert die Klasse FrostTests
         Check(r.Ok,r.Message);  // ↳ Prüft r.Ok
         for(int i=0;v.Busy;i++){Check(i<4000,"Auftrag endet nicht");v.Advance(.4);}  // ↳ Wiederholt den Schritt, solange v.Busy
     }  // ↳ Ende von Work
-    static Valley Reload(Valley v)  // ↳ Definiert Reload mit Rückgabetyp Valley
-    {  // ↳ Beginn von Reload
-        var data=ValleyStore.Encode(v);  // ↳ Initialisiert data mit ValleyStore.Encode(v)
-        var copy=ValleyStore.Decode(data);  // ↳ Initialisiert copy mit ValleyStore.Decode(data)
-        Check(data.SequenceEqual(ValleyStore.Encode(copy)),$"Tag {v.F.Day} · Spielstand nach dem Laden verändert");  // ↳ Prüft data.SequenceEqual(ValleyStore…
-        return copy;  // ↳ Liefert copy
-    }  // ↳ Ende von Reload
+    static Valley Reload(Valley v)=>FarmFixtures.CheckedReload(v,Check);  // ↳ Vergleicht die Speicherbytes mit der Fehlermeldung dieser Wetterprobe.
     // Unabhängig nachgerechnet: Nacht nach dem Tag, Stufe nach der tiefsten Temperatur, Folge je Regel.
     static int Night(float day,string weather)=>(int)Math.Floor(day-(weather=="sun"?9f:weather=="cloud"?5f:3f));  // ↳ Night liefert (int)Math.Floor(day-(weather=…
     static int Stage(int low)=>low>=0?0:low<=-5?3:low<=-2?2:1;  // ↳ Stage liefert je nach low>=0 entweder 0 oder low<=-5?3:low<…
@@ -260,7 +254,8 @@ public static class FrostTests  // ↳ Definiert die Klasse FrostTests
                 $"Tag {day} · Lücke {v.S.Frost.Shortage}/{gap}, Tomate +{v.Scarcity("tomato")} %");  // ↳ Übergibt $"Tag {day} · Lücke {v.S.Frost…
             if(day==60){v=Reload(v);v.BeginObserving();}  // ↳ Führt den Zweig aus, wenn day==60
         }  // ↳ Ende von Zählschleife
-        Check(frosts>0&&noted>0&&gap<v.S.Frost!.Most,$"Spätfrost, Warnung und Erholung ({frosts}, {noted}, {gap}/{v.S.Frost.Most})");  // ↳ Prüft frosts>0&&noted>0&&gap<v.S…
+        var frost=v.S.Frost??throw new InvalidOperationException("Frostdaten nach dem Laden nicht vorhanden");  // ↳ Die Erholungsdauer braucht den gespeicherten Frostverlauf.
+        Check(frosts>0&&noted>0&&gap<frost.Most,$"Spätfrost, Warnung und Erholung ({frosts}, {noted}, {gap}/{frost.Most})");  // ↳ Prüft die Erholung gegen den stärksten beobachteten Frost.
         var chain=v.FrostChain();  // ↳ Initialisiert chain mit v.FrostChain()
         Check(chain.Links.Select(l=>l.Key).SequenceEqual(["weather","risk","fleece","bitten","grade","yield","blossom","supply","price","mood","profit","relations"])&&  // ↳ Prüft „Zwölf Glieder“
             v.Chains().Select(c=>c.Key).SequenceEqual(["drought","wet","frost","heat","downpour"])&&chain.Links.Single(l=>l.Key=="supply").Value.Contains($"{100-gap} %"),"Zwölf Glieder");  // ↳ Ruft SequenceEqual auf

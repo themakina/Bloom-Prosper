@@ -94,8 +94,8 @@ static class OverviewTests  // ↳ Definiert die Klasse OverviewTests
         Check(!none.Value.Contains("Vertrag",StringComparison.Ordinal)&&none.Target=="freight","Ohne Vertrag: "+none.Value);  // ↳ Prüft !none.Value.Contains("Vertrag"…
         var q=v.DealQuote(k);  // ↳ Initialisiert q mit v.DealQuote(k)
         Check(v.SignDeal(q).Ok&&v.Deal!.Next-v.F.Day==Valley.DealLead&&v.DealStock(k,q.Grade)==0,"Vertrag ohne Ware im Haus");  // ↳ Prüft „Vertrag ohne Ware im Haus“
-        var d=v.Deal;  // ↳ Initialisiert d mit v.Deal
-        string good=Valley.Content.Goods[k].Name;  // ↳ Initialisiert good mit Valley.Content.Goods[k].Name
+        var d=v.Deal??throw new InvalidOperationException("Liefervertrag nach Abschluss nicht vorhanden");  // ↳ Verlangt den eben abgeschlossenen Vertrag für die Lieferprobe.
+        string good=Valley.Content.Goods[k].Name;  // ↳ Liest den im Lieferhinweis erwarteten Warennamen.
         var bare=v.Overview().Single(l=>l.Key=="freight");  // ↳ Initialisiert bare mit den eindeutigen Treffer aus v.Overview()
         Check(v.DealGrowing(k,d.Grade,d.Next)<d.Units&&bare.Level==2&&bare.Target=="deal"&&  // ↳ Prüft v.DealGrowing(k,d.Grade,d.Next…
             bare.Cause==$"Für die Vertragslieferung in {Valley.DealLead} Tagen fehlen {d.Units} {good}, sonst kostet sie {Euro.Show(d.Penalty)} Strafe."&&  // ↳ Verknüpft die Teilausdrücke mit ==

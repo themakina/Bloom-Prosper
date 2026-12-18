@@ -1,3 +1,4 @@
+using static Tal.FarmFixtures;  // ↳ Verwendet die gemeinsamen Hofproben für Spielstände.
 using Bloom;  // ↳ Importiert Bloom
 using Tal;  // ↳ Importiert Tal
 using System.Diagnostics;  // ↳ Importiert System.Diagnostics
@@ -12,7 +13,6 @@ static class MorningTests  // ↳ Definiert die Klasse MorningTests
         for(int i=0;i<30000&&v.Busy;i++)v.Advance(.05);  // ↳ Wiederholt den Schritt, solange i<30000&&v.Busy
         Check(!v.Busy,"Auftrag nicht abgeschlossen");  // ↳ Prüft „Auftrag nicht abgeschlossen“
     }  // ↳ Ende von Drain
-    static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Reload liefert ValleyStore.Decode(ValleyStore.Encode(v))
     static Valley Sow(int count=3){  // ↳ Definiert Sow mit Rückgabetyp Valley
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         for(int i=0;i<count;i++)Accept(v.Order("hoe",new(2*i,0)));  // ↳ Wiederholt den Schritt, solange i<count

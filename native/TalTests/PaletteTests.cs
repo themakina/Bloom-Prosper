@@ -1,3 +1,4 @@
+using static Tal.FarmFixtures;  // ↳ Verwendet die gemeinsamen Hofproben für Spielstände.
 using Tal;  // ↳ Importiert Tal
 using Bloom;  // ↳ Importiert Bloom
 
@@ -6,7 +7,6 @@ public static class PaletteTests  // ↳ Definiert die Klasse PaletteTests
     static void Check(bool success,string item){  // ↳ Definiert die Aktion Check
         if(!success)throw new InvalidOperationException("Werkzeuge · "+item);  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !success
     }  // ↳ Ende von Check
-    static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Reload liefert ValleyStore.Decode(ValleyStore.Encode(v))
     public static void Run(){  // ↳ Definiert die Aktion Run
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         var plan=new EarthPlan("target",new(0,0),new(0,0)){Radius=2,Target=2};  // ↳ Initialisiert plan mit ein neues Objekt vom Typ EarthPlan
