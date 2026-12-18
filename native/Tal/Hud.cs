@@ -195,9 +195,14 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
                 T($"Ø {2*App.BrushRadius+1} m · {App.RoadPreview.Count} m²",815,710,179,16,Milk,true);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
                 T(App.Eraser?"Ziehen entfernt":"Strg + Z zurück",815,734,179,15,Sub,true);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
                 Card(416,625,753,56,Pine,14);  // ↳ Ruft Card auf.
-                SwitchButton(426,634,146,38,"Blühsaum",App.ToggleMargin,App.LeaveMargin,dark:true,size:16,advice:"Lässt direkt um deine Beete einen Meter Wiese für Blüten und Insekten stehen. Gold zeigt, was bleibt.");  // ↳ Zeigt „Blühsaum“ mit der zugehörigen Bedienaktion.
+                SwitchButton(426,634,146,38,"Blühsaum",App.ToggleMargin,App.LeaveMargin,dark:true,size:16,advice:"Ein Meter Wiese um Beete bleibt stehen. Gold zeigt, wo Wildbienen weiter Futter und Nistplätze finden.");  // ↳ Zeigt „Blühsaum“ mit der zugehörigen Bedienaktion.
                 string guide=App.Draft==null?"Linke Taste halten und malen. Umschalt radiert.":App.RoadHint;  // ↳ Zeigt Einstieg oder berechneten Mähweg vor der Bestätigung.
-                if(App.RoadOK&&App.Spared.Count>0)guide+=$" · {App.Spared.Count} m² Blühsaum bleiben";  // ↳ Prüft die Bedingung (App.RoadOK&&App.Spared.Count>0)guide+=$" ·…
+                if(App.Draft!=null&&App.RoadOK){  // ↳ Prüft die Bedingung (App.Draft!=null&&App.RoadOK)
+                    int left=V.NestCount(App.Spared),hit=V.NestCount(App.RoadPreview);  // ↳ Unterscheidet betroffene und durch den Blühsaum erhaltene Nistplätze.
+                    if(App.Spared.Count>0)guide+=$" · {App.Spared.Count} m² Saum";  // ↳ Prüft die Bedingung (App.Spared.Count>0)guide+=$" ·…
+                    if(hit>0)guide+=$" · Nistplätze im Schnitt {hit}";  // ↳ Prüft die Bedingung (hit>0)guide+=$" · Nistplätze im Schnitt {hit}";
+                    else if(left>0)guide+=$" · Nistplätze geschützt {left}";  // ↳ Prüft die Bedingung (left>0)guide+=$" · Nistplätze geschützt…
+                }  // ↳ Ende von Status
                 if(App.NoteTime>0&&App.Note!="")guide=App.Note;  // ↳ Prüft die Bedingung (App.NoteTime>0&&App.Note!="")guide=App.Note;
                 Hint(guide,585,635,450,Milk,15,18);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
                 Button(1041,634,53,38,"↶",()=>App.StepPoint(false),blocked:App.HasUndo?null:"Zeichne den ersten Strich.",dark:true,size:20,control:"Mähstrich zurück",advice:"Letzten Strich zurücknehmen · Strg + Z");  // ↳ Zeigt „↶“ mit der zugehörigen Bedienaktion.

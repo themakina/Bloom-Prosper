@@ -1,5 +1,7 @@
 ## Befunde und Grenzen
 
+- BP-007.02 und BP-046.02 · [Gartenleben](https://github.com/themakina/Bloom-Prosper/blob/17d4bd7e4d4cdce6bd1d56de239cc93fcf9601120b1c535b894e41cd3981f7b1/docs/Weitental2/Tests31/Gartenleben-Linux.txt) mit 41d9c262. Nistplätze, Bestäubung, Nachwuchs, Schnitt und Winter sowie zwei gleiche Kredite bis zum nächsten möglichen Antrag geprüft. Persönliche Spielabnahme offen.
+
 - BP-015.01, BP-017.01, BP-021.02 · [Bauplanung](https://github.com/themakina/Bloom-Prosper/blob/60a0b83798ad75534c0b21bd4a244a43d16103ca70a9b7b49f49f536b57a353c/docs/Weitental2/Tests31/Bauplanung-Linux.txt) mit 8616ec77. Mauseingabe, Radius und Kosten, genaue Mitte, Drehung, Wiedervorlage und Kontexthilfe im Spiel geprüft. Sichtprüfung offen.
 
 - BP-030.02, BP-046.03, BP-136.09 · [Freies Malen auf dem Hof](https://github.com/themakina/Bloom-Prosper/blob/465effe77149a2968b4c188772873a1d92dfd1b8f070f3cd0144b58803c2986a/docs/Weitental2/Tests31/GartenpinselOval-Linux.txt) mit ae4e8a27. Aufträge, Flächen, Laden und geführter Verkauf im Spiel geprüft. Persönliche Sichtprüfung und Bedienbeurteilung offen.
