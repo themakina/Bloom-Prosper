@@ -28,7 +28,10 @@ function wait() {
   }
   throw Error('loop');
 }
-assert.equal(q.goods.length, 158);
+// The whole range of the garden centre (Valley.RangeGoods, "OK FACHMARKT · 187 Artikel" in the core run).
+// Adapt the number together with the range.
+assert.equal(q.goods.length, 187, 'Warenzahl im Fachmarkt geändert');
+assert.equal(new Set(q.goods.map((g) => g.key)).size, q.goods.length);
 assert.equal(state().money, 32);
 for (let g of q.goods) {
   assert(JSON.parse(P.Info(g.key, 1)).cost > 0);

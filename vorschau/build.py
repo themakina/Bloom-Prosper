@@ -3,7 +3,9 @@
 import argparse
 import hashlib
 import io
+import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -13,8 +15,8 @@ import urllib.request
 
 SOURCE = Path(__file__).resolve().parent
 PROJECT = SOURCE.parent
-THREE_URL = 'https://registry.npmjs.org/three/-/three-0.177.0.tgz'
-THREE_SHA = '65b5eaf9cc4c07a038a61d31b59b303b666e94a5b8e36831773b52d880d38aa9'
+THREE_URL = 'https://registry.npmjs.org/three/-/three-0.187.0.tgz'
+THREE_SHA = 'ff540832ded0cfe919764d24a3d88f3e2a05f23303f876423e4f893841e90728'
 
 
 def tracked(path, target):
@@ -37,7 +39,7 @@ def three(dist, archive):
     if hashlib.sha256(data).hexdigest() != THREE_SHA:
         raise ValueError('Three.js · Die Prüfsumme stimmt nicht.')
     with tarfile.open(fileobj=io.BytesIO(data), mode='r:gz') as package:
-        for name in ['build/three.module.min.js', 'build/three.core.min.js', 'LICENSE']:
+        for name in ['build/three.module.js', 'build/three.core.js', 'LICENSE']:
             dest = 'Three-LICENSE.txt' if name == 'LICENSE' else Path(name).name
             with package.extractfile('package/' + name) as f:
                 (dist / dest).write_bytes(f.read())
@@ -57,7 +59,7 @@ def browser_platform(core):
               '<PropertyGroup><AllowUnsafeBlocks>true</AllowUnsafeBlocks>')
     edit_once(core/'BloomContent.cs', 's.Normalize(NormalizationForm.FormKC)', 'WebText.Nfkc(s)')
     store = core/'ValleyStore.cs'
-    # Brotli is unavailable on .NET 8 browser-wasm. Leave checksum, bounds,
+    # Brotli is unavailable on browser-wasm (still so in .NET 11). Leave checksum, bounds,
     # world validation and active routes intact. Never accept native slots.
     edit_once(store, 'Magic => "BPTAL02', 'Magic => "BPLIV23')
     edit_once(store, 'BrotliEncoder.GetMaxCompressedLength(MaxRaw)', 'MaxRaw')
@@ -79,6 +81,10 @@ def build(root, args):
     for name in ['Directory.Build.props', 'Core', 'TalCore', 'Tal']:
         tracked('native/' + name, engine)
     shutil.copytree(SOURCE/'web', dist)
+    # The page shows the game version of the same source state.
+    version = re.search(r'^config/version="([^"]+)"$', (tal/'project.godot').read_text(encoding='utf-8'), re.M)[1]
+    page = dist/'index.html'
+    page.write_text(page.read_text(encoding='utf-8').replace('@VERSION@', version), encoding='utf-8')
     shutil.copytree(SOURCE/'app', root/'app', ignore=shutil.ignore_patterns('obj','bin'))
     for filename in ['Fraunces.woff','Fraunces-Lizenz.txt','Nunito.woff','Nunito-Lizenz.txt']:
         shutil.copyfile(PROJECT/'assets'/filename, dist/filename)
@@ -103,11 +109,17 @@ def build(root, args):
     packages = Path(subprocess.check_output(
         ['dotnet','nuget','locals','global-packages','--list'],cwd=root,env=env
     ).decode().strip().split(': ',1)[1])
-    versions=list((dist/'_framework').glob('dotnet.runtime.8.0.*.js'))
-    if len(versions)!=1:
+    # Since .NET 9 the framework file names carry a fingerprint instead of the
+    # version, so take the runtime pack version from the restore result.
+    if len(list((dist/'_framework').glob('dotnet.runtime.*.js')))!=1:
         raise ValueError('Unerwartete .NET-Laufzeit')
-    version='.'.join(versions[0].name.split('.')[2:5])
-    mono=packages/'microsoft.netcore.app.runtime.mono.browser-wasm'/version
+    assets=json.loads((root/'app/obj/project.assets.json').read_text(encoding='utf-8'))
+    packs=[d['version'].strip('[]').split(',')[0].strip()
+           for f in assets['project']['frameworks'].values() for d in f.get('downloadDependencies',[])
+           if d['name'].lower()=='microsoft.netcore.app.runtime.mono.browser-wasm']
+    if len(packs)!=1:
+        raise ValueError('Unerwartete .NET-Laufzeit')
+    mono=packages/'microsoft.netcore.app.runtime.mono.browser-wasm'/packs[0]
     shutil.copyfile(mono/'LICENSE.TXT', dist/'dotnet-LICENSE.txt')
     shutil.copyfile(mono/'THIRD-PARTY-NOTICES.TXT', dist/'dotnet-NOTICES.txt')
     (root/'package.json').write_text('{"type":"module"}')
@@ -120,7 +132,7 @@ def build(root, args):
 if __name__ == '__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--godot', type=Path, required=True)
-    parser.add_argument('--three', type=Path, help='Lokales three-0.177.0.tgz')
+    parser.add_argument('--three', type=Path, help='Lokales npm-Archiv three-<Version>.tgz zu THREE_URL')
     parser.add_argument('--output', type=Path, required=True)
     args=parser.parse_args()
     args.godot=args.godot.resolve(strict=True)

@@ -1,4 +1,4 @@
-import * as T from './three.module.min.js';
+import * as T from './three.module.js';
 const $ = (s) => document.querySelector(s),
   clamp = (n, a, b) => Math.max(a, Math.min(n, b)),
   v3 = (x, y, z) => new T.Vector3(x, y, z);
@@ -37,7 +37,7 @@ export async function makeView(data, select, clickGround) {
   const render = new T.WebGLRenderer({ canvas, context: gl, antialias: true });
   render.setPixelRatio(Math.min(window.devicePixelRatio, touch ? 1.3 : 1.55));
   render.shadowMap.enabled = true;
-  render.shadowMap.type = T.PCFSoftShadowMap;
+  render.shadowMap.type = T.PCFShadowMap;
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(42, 1, 0.09, 168);
   scene.background = new T.Color('#c7dded');
