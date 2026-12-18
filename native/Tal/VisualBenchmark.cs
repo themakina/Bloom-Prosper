@@ -6,6 +6,72 @@ namespace Tal;
 
 public partial class Main
 {
+    // Measure the real viewport in memory. Keep only numbers, never a recording
+    // or a player save. The reference composition precedes the close-up.
+    IEnumerable<int> GardenLightChecks()
+    {
+        Must(DisplayServer.GetName()!="headless"&&Graphics.Profile==5,"Bildausgabe mit Ultra+ erforderlich");
+        LoadWorld(Example());
+        World.MorningView(V);
+        Must(V.F.Day==74&&(int)V.F.Minutes==458&&V.S.Water.OpenGround==75,"Sommermorgen");
+        for(int i=0;i<16;i++)yield return 0;
+        using(var view=GetViewport().GetTexture().GetImage()){
+            int w=view.GetWidth(),h=view.GetHeight();
+            Must(w==836&&h==470,"Messfenster 836 × 470 erforderlich");
+            var middle=new List<Color>(w*h/4);
+            double light=0;
+            for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+                var colour=view.GetPixel(x,y);
+                light+=colour.Luminance;
+                if(x>=w/4&&x<w/4+w/2&&y>=h/4&&y<h/4+h/2)middle.Add(colour);
+            }
+            middle.Sort((a,b)=>a.Luminance.CompareTo(b.Luminance));
+            int quarter=middle.Count/4;
+            string Band(int start,int count){
+                var sum=Vector3.Zero;
+                for(int n=start;n<start+count;n++)sum+=new Vector3(middle[n].R,middle[n].G,middle[n].B);
+                sum/=count;
+                return $"{sum.X:F3}/{sum.Y:F3}/{sum.Z:F3}";
+            }
+            Must(middle[^quarter].Luminance>middle[quarter].Luminance,"Leeres oder einfarbiges Bild");
+            GD.Print($"OK GARTENLICHT · {RenderingServer.GetCurrentRenderingMethod()} · {w} × {h} · Luminanz {light*255/(w*h):F2} · RGB {Band(0,quarter)} · {Band(quarter,middle.Count-2*quarter)} · {Band(middle.Count-quarter,quarter)}");
+        }
+
+        var lane=V.At(new(-5,-3))!;
+        Must(lane is {Kind:"path",Owner:0,Pavers:true},"Pflaster zwischen Terrasse und Gemüse");
+        var centre=WorldView.Locate(lane);
+        World.Focus(centre,4.6f);World.Yaw=.34f;World.Pitch=1.03f;World.Camera(V,0,true);
+        Color[] Sample(){
+            using var image=GetViewport().GetTexture().GetImage();
+            var scale=new Vector2(image.GetWidth(),image.GetHeight())/GetViewport().GetVisibleRect().Size;
+            var points=new List<Color>();
+            for(int z=-20;z<=20;z++)for(int x=-5;x<=5;x++){
+                var at=World.OnGround(centre+new Vector3(x*.05f,0,z*.05f))+Vector3.Up*.08f;
+                var p=World.Eye.UnprojectPosition(at)*scale;
+                Must(p.X>=0&&p.X<image.GetWidth()&&p.Y>=0&&p.Y<image.GetHeight(),"Pflaster im Bild");
+                points.Add(image.GetPixel((int)p.X,(int)p.Y));
+            }
+            return points.ToArray();
+        }
+        for(int i=0;i<5;i++)yield return 0;
+        var wet=Sample();
+        V.S.Water.OpenGround=0;
+        for(int i=0;i<5;i++)yield return 0;
+        var dry=Sample();
+        int changed=wet.Zip(dry,(a,b)=>Math.Max(Math.Abs(a.R-b.R),Math.Max(Math.Abs(a.G-b.G),Math.Abs(a.B-b.B))))
+            .Count(d=>d>8f/255);
+        Must(changed>0,"Kein Unterschied zwischen feuchtem und trockenem Weg");
+        GD.Print($"OK WEGLICHT · {changed}/{wet.Length} Messpunkte über 8/255 · 75 und 0 % Freilandfeuchte");
+        V.S.Water.OpenGround=75;
+        foreach(int profile in VisualSettings.DisplayOrder){
+            Graphics.Preset(profile);Graphics.Apply(GetViewport(),true);World.ApplyVisuals(Graphics);
+            for(int i=0;i<4;i++)yield return 0;
+            var draws=RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame);
+            var triangles=RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame);
+            GD.Print($"OK WEGPROFIL · {Graphics.Title} · {draws} Zeichenaufrufe · {triangles} Primitive im Bild");
+        }
+    }
+
     // One reproducible garden purchased in the normal rules. No change to the player's slots.
     byte[] ReferenceGarden()
     {
