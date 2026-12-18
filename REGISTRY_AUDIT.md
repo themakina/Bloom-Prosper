@@ -1,17 +1,17 @@
 # Registerprüfung · 1.2.0.0 · 2026-12-18
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...b8dc41bc2f417f6638196e791ae33e1a7f1d1ceb05dcc831aa26ef3f67e6eaa5) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/2ed71eead53874b14115f4bd145ce8357cc93d5b558c20a8e35ab3aad1c60c46) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.2.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...b39068b803f0f562e49207d9ee2d71fe505558d2b578130588ffee7984e079b1) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/a473616bd265ad7665763cfefb789cd5020a26cb4b8b0b5afc2c4871420439b8) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.2.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 455 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 1.1.0.0 | 1.2.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 7376 |
+| Roslyn-Einträge | 4231 | 7380 |
 | Eigene Unterfunktions-IDs | 168 | 321 |
 | Themen mit eigener Untergliederung | 59 | 73 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 590, neu 3252, verschoben und geändert 11, Überarbeitet 46. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 590, neu 3256, verschoben und geändert 11, Überarbeitet 46. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -20,7 +20,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
 | Hud | 396 / 749 | 88 | 123 / 168 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 1282 | 105 | 95 / 218 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Valley | 551 / 1284 | 105 | 95 / 221 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 122 | 17 | 45 / 52 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -39,6 +39,8 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 10. **BP-121 · Dauerhafter Mechanik-Audit** · Die weiteren Themen fachlich teilen, ältere Belege neu bewerten und die noch offenen Bedienwege einzeln durchspielen.
 
 ## Befunde und Grenzen
+
+- BP-025.11 · [Überstunden vor Dienstschluss](https://github.com/themakina/Bloom-Prosper/blob/a473616bd265ad7665763cfefb789cd5020a26cb4b8b0b5afc2c4871420439b8/docs/Weitental2/Tests31/Schichtende-Linux.txt) auf b39068b8. Der Linux-Lauf umfasst 514 Erfolgsmeldungen. Die Prüfung am Windows-Rechner und die persönliche Spielabnahme sind getrennt zu bewerten.
 
 - BP-115.04, BP-117 und BP-137 · Der [Linux-Lauf zum Wegvergleich](https://github.com/themakina/Bloom-Prosper/blob/2ed71eead53874b14115f4bd145ce8357cc93d5b558c20a8e35ab3aad1c60c46/docs/Weitental2/Tests31/Wegvergleich-Linux.txt) prüft den vollständigen Spielkern und Godot ohne Bildausgabe. Die gesonderte Wegprobe prüft 1.633 Hilfseinträge in 23 Fällen. Sie vergleicht 20 davon mit den beiden ursprünglichen Prüfsummenreihen. Weitere elf Testgruppen prüfen ältere Spielstände.
 

@@ -244,6 +244,8 @@ for stage, log, kind in (  # ↳ Steuert die Schleife mit stage, log, kind in
     PROBE_TYPES[stage] = kind  # ↳ Setzt PROBE_TYPES[stage] auf kind
     EVIDENCE[stage] = 'Linux-Kern' if kind == 'Kern' else 'Linux-Client ohne Bildausgabe'  # ↳ Setzt EVIDENCE[stage] auf 'Linux-Kern' if kind == 'Kern'…
 
+LOG.update(Personalkern='Schichtende-Linux',Personalspiel='Schichtende-Linux')  # ↳ Verknüpft die Proben für Überstunden vor Dienstschluss mit dem zugehörigen Linux-Lauf.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

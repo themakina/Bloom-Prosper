@@ -1,5 +1,7 @@
 ## Befunde und Grenzen
 
+- BP-025.11 · [Überstunden vor Dienstschluss](https://github.com/themakina/Bloom-Prosper/blob/a473616bd265ad7665763cfefb789cd5020a26cb4b8b0b5afc2c4871420439b8/docs/Weitental2/Tests31/Schichtende-Linux.txt) auf b39068b8. Der Linux-Lauf umfasst 514 Erfolgsmeldungen. Die Prüfung am Windows-Rechner und die persönliche Spielabnahme sind getrennt zu bewerten.
+
 - BP-115.04, BP-117 und BP-137 · Der [Linux-Lauf zum Wegvergleich](https://github.com/themakina/Bloom-Prosper/blob/2ed71eead53874b14115f4bd145ce8357cc93d5b558c20a8e35ab3aad1c60c46/docs/Weitental2/Tests31/Wegvergleich-Linux.txt) prüft den vollständigen Spielkern und Godot ohne Bildausgabe. Die gesonderte Wegprobe prüft 1.633 Hilfseinträge in 23 Fällen. Sie vergleicht 20 davon mit den beiden ursprünglichen Prüfsummenreihen. Weitere elf Testgruppen prüfen ältere Spielstände.
 
 - BP-008 und BP-115 · Der [vollständige Linux-Lauf nach der Auslagerung](https://github.com/themakina/Bloom-Prosper/blob/1538cbba681469c9c2b6de8cdf93832f4f9275034fce775b177b46ba9ff3515e/docs/Weitental2/Tests31/Altbestand-Linux.txt) prüft den Spielkern und Godot ohne die beiden alten Anwendungen. Der [Archivweg](https://github.com/themakina/Bloom-Prosper/tree/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432) erhält die Herkunft der 2D-Methoden. Ältere Prüfstände und aktive Eingabedaten sind getrennt.

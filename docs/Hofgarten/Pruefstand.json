@@ -928,12 +928,20 @@
       "supplement": [
         "Altbestand-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "b8dc41bc2f417f6638196e791ae33e1a7f1d1ceb05dcc831aa26ef3f67e6eaa5",
+      "results": "2ed71eead53874b14115f4bd145ce8357cc93d5b558c20a8e35ab3aad1c60c46",
+      "supplement": [
+        "Wegvergleich-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "b8dc41bc2f417f6638196e791ae33e1a7f1d1ceb05dcc831aa26ef3f67e6eaa5",
-  "results": "2ed71eead53874b14115f4bd145ce8357cc93d5b558c20a8e35ab3aad1c60c46",
+  "code": "b39068b803f0f562e49207d9ee2d71fe505558d2b578130588ffee7984e079b1",
+  "results": "a473616bd265ad7665763cfefb789cd5020a26cb4b8b0b5afc2c4871420439b8",
   "supplement": [
-    "Wegvergleich-Linux.txt"
+    "Schichtende-Linux.txt"
   ]
 }

@@ -8,6 +8,8 @@
 
 **In Entwicklung** · Diese Teile sind seit 1.2.0.0 hinzugekommen. [Prüfstand und offene Abnahmen](PROJECT_STATUS.md) gelten für die jeweilige Änderung. Die Versionsnummer folgt mit dem nächsten geprüften Windows-Paket.
 
+- **Überstunden vor Dienstschluss.** Ist in der letzten halben Stunde noch dringende Arbeit offen, meldet sich die Hofpost einmal pro Person und Tag. Sie zeigt den Preis an. Du entscheidest im Fenster **Personal**, ob du die Stunde buchen möchtest.
+
 - **Frühere Fassungen im Git-Verlauf.** Die [Archivübersicht](Historie/Dokumentation/README.md) führt zur ausgemusterten HTML- und 2D-Fassung sowie zu älteren Berichten. Die aktuelle Vorschau, die Ladeproben und die Prüfungen des 3D-Spiels bleiben im Projekt.
 - **Im Quellcode zurechtfinden.** Die [Einstiegsseite](docs/Entwicklung/Einstieg.md) erklärt eine Änderung am Beet. Die lokale Suche verbindet Dateien, Anforderungen und deutsche Zeilenhinweise. Sechs Prüfprogramme teilen ihre Einstellungen. Wiederkehrende Hofproben haben gemeinsame Hilfen.
 - **Der Fachmarkt im Browser lässt sich wieder erstellen.** Die [Browser-Vorschau](vorschau/README.md) nutzt jetzt ebenfalls .NET 11 und Three.js 0.187.0 und zeigt die Spielversion. Seit den neuen Kulturen erwarteten ihre Proben noch 158 statt 187 Waren, seit dem Wechsel auf .NET 11 passte sie nicht mehr zum Spielkern. Die automatische Prüfung auf GitHub erstellt sie jetzt bei jeder Änderung und spielt den Weg vom Handkorb bis zum gedüngten Beet in Chromium nach, auch das Weiterspielen nach dem Neuladen.
