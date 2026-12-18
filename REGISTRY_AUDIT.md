@@ -1,17 +1,17 @@
 # Registerprüfung · 1.3.0.0 · 2026-12-18
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...a4cd21eb2763ea3962c5e4ef9569c75dbd9b51a032ab971bc3d575edee9a8a6a) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/20928b0dd1484302917eb38850d46b9a68c4e703fa293f9550119bdd476f45c3) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.3.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...476c5ef2ae836e7599c5c83e15c193b2d9820d3181e8280a6aa36ccfc345e3d0) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/08d6b5e717665eafda10096138f2cd58bf9163557c200031f069c5090c7dcd3e) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.3.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 456 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 1.2.0.0 | 1.3.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 7430 |
+| Roslyn-Einträge | 4231 | 7431 |
 | Eigene Unterfunktions-IDs | 168 | 323 |
 | Themen mit eigener Untergliederung | 59 | 73 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 605, neu 3306, verschoben und geändert 11, Überarbeitet 46. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 606, neu 3307, verschoben und geändert 11, Überarbeitet 46. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -39,6 +39,8 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 10. **BP-121 · Dauerhafter Mechanik-Audit** · Die weiteren Themen fachlich teilen, ältere Belege neu bewerten und die noch offenen Bedienwege einzeln durchspielen.
 
 ## Befunde und Grenzen
+
+- BP-103.05 und BP-103.10 · [Wiese ohne goldene Pollendreiecke](https://github.com/themakina/Bloom-Prosper/blob/08d6b5e717665eafda10096138f2cd58bf9163557c200031f069c5090c7dcd3e/docs/Weitental2/Tests31/WieseOhnePollendreiecke-Linux.txt) auf 476c5ef2. Auf der höchsten Grafikstufe enthält die Prüfszene 83 statt 683 Luftdetails. Wildbienen und Falter bleiben erhalten. Die Prüfung umfasst vier Stufen, die Windkarte und den unveränderten Speicherstand. Eine persönliche Sichtprüfung steht aus.
 
 - 1.3.0.0 · [Garten, Saatgutbank und Fachmarkt](https://github.com/themakina/Bloom-Prosper/blob/20928b0dd1484302917eb38850d46b9a68c4e703fa293f9550119bdd476f45c3/docs/Weitental2/Tests31/Freigabe-1.3-Linux.txt) auf 858897d3. Der Linux-Lauf umfasst 520 Erfolgsmeldungen. Die [Windows-Prüfung](https://github.com/themakina/Bloom-Prosper/blob/release-1.3.0.0/docs/Weitental2/Freigaben/Windows-1.3.0.0.txt) bestätigt Archiv und Spielstart mit älterem Spielstand. Die persönliche Spielabnahme steht aus.
 

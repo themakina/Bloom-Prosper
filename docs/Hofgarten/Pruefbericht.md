@@ -1,5 +1,7 @@
 ## Befunde und Grenzen
 
+- BP-103.05 und BP-103.10 · [Wiese ohne goldene Pollendreiecke](https://github.com/themakina/Bloom-Prosper/blob/08d6b5e717665eafda10096138f2cd58bf9163557c200031f069c5090c7dcd3e/docs/Weitental2/Tests31/WieseOhnePollendreiecke-Linux.txt) auf 476c5ef2. Auf der höchsten Grafikstufe enthält die Prüfszene 83 statt 683 Luftdetails. Wildbienen und Falter bleiben erhalten. Die Prüfung umfasst vier Stufen, die Windkarte und den unveränderten Speicherstand. Eine persönliche Sichtprüfung steht aus.
+
 - 1.3.0.0 · [Garten, Saatgutbank und Fachmarkt](https://github.com/themakina/Bloom-Prosper/blob/20928b0dd1484302917eb38850d46b9a68c4e703fa293f9550119bdd476f45c3/docs/Weitental2/Tests31/Freigabe-1.3-Linux.txt) auf 858897d3. Der Linux-Lauf umfasst 520 Erfolgsmeldungen. Die [Windows-Prüfung](https://github.com/themakina/Bloom-Prosper/blob/release-1.3.0.0/docs/Weitental2/Freigaben/Windows-1.3.0.0.txt) bestätigt Archiv und Spielstart mit älterem Spielstand. Die persönliche Spielabnahme steht aus.
 
 - BP-065.23 · [Unbenutzte Ware zurückbringen](https://github.com/themakina/Bloom-Prosper/blob/d84c882782432ac33dfc9da14bdfd27d1b5649bfb8fb240afbb515c4b33c1139/docs/Weitental2/Tests31/Marktrueckgabe-Linux.txt) auf 25aa97d3. Der Linux-Lauf umfasst 520 Erfolgsmeldungen. Die Prüfung am Windows-Rechner und die persönliche Spielabnahme sind getrennt zu bewerten.
