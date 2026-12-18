@@ -246,7 +246,7 @@ internal static class SnapshotRules
             Require(a.Jobs.Count <= (i == 0 ? 129 : i == 1 ? 2 : 1) &&
                     (i != 1 || v.Shift || !v.HelperPresent || v.PendingPurchase is {Courier:true,Carrier:1} || v.S.Shifts>0&&v.S.Shifts==v.F.Day-1), "Arbeitsliste");
             Require(a.Jobs.All(j=>j.PourLeft==0&&j.PourGoal==0||i==0&&j.Tool=="water"&&j.PourGoal is >0 and <=100&&j.PourGoal%.1m==0&&j.DoseLitres==null&&j.PourLeft>0&&j.PourLeft%.01m==0&&
-                v.F.Find(j.Id) is {SquareMetres:>4,Crop.Length:>0,Ready:false} t&&j.PourLeft<=decimal.Ceiling((decimal)t.SquareMetres*250m)/100m&&
+                v.F.Find(j.Id) is {SquareMetres:>4,Crop.Length:>0,Ready:false} t&&j.PourLeft<=decimal.Ceiling(Decimals.From(t.SquareMetres)*250m)/100m&&
                 j.PourGoal<=Irrigation.After(t,j.PourLeft)+.7m),"Gießrest");
             Require(a.Jobs.All(j=>j.SeedUnits==0||j.Tool=="sow"&&j.SeedUnits>0),"Saatmenge");
             Require(a.Jobs.All(j=>!j.CutBack||i==0&&j.Tool=="harvest"&&Bloom.Game.PerennialHerb(j.K)&&v.F.Find(j.Id)?.Crop==j.K),"Rückschnitt");

@@ -94,7 +94,7 @@ public sealed partial class Valley
             foreach(var b in beds){
                 if(available==0)break;
                 if(!doses.TryGetValue(b.Id,out var planned))continue;
-                decimal extra=Math.Min(Math.Max(0,decimal.Ceiling((100-b.Moisture)*(decimal)F.Find(b.Id)!.SquareMetres*2.5m)/100m-planned),available);
+                decimal extra=Math.Min(Math.Max(0,decimal.Ceiling((100-b.Moisture)*Decimals.From(F.Find(b.Id)!.SquareMetres)*2.5m)/100m-planned),available);
                 doses[b.Id]+=extra;available-=extra;
             }
         }

@@ -121,7 +121,7 @@ public sealed partial class Valley
         other.Soil.SetMoisture(d.ExactMoisture);
         t.Pos=new(first.At.X,first.At.Z);t.SquareMetres=first.Area;
         if(S.Water.Quality is {} q&&q.Root.TryGetValue(id,out var salt)){
-            var share=decimal.Round(salt*(decimal)(second.Area/site.Area),12);
+            var share=decimal.Round(salt*Decimals.From((second.Area/site.Area)),12);
             if(share>0)q.Root[second.Id]=share;
             if(share<salt)q.Root[id]=salt-share;else q.Root.Remove(id);
         }
@@ -137,7 +137,7 @@ public sealed partial class Valley
         if(Busy||group.Any(b=>SectionBusy(b.Id)))return No("Erst alle Bereiche leeren und Arbeiten abschließen.");
         var main=By(part.BedNumber)!;
         var t=F.Find(main.Id)!;
-        decimal Mean(Func<Tile,decimal> read)=>group.Sum(b=>read(F.Find(b.Id)!)*(decimal)b.Area)/(decimal)outer.Area;
+        decimal Mean(Func<Tile,decimal> read)=>group.Sum(b=>read(F.Find(b.Id)!)*Decimals.From(b.Area))/Decimals.From(outer.Area);
         var soil=new Dirt{N=(int)Math.Round(Mean(x=>x.Soil.N)),P=(int)Math.Round(Mean(x=>x.Soil.P)),K=(int)Math.Round(Mean(x=>x.Soil.K))};
         soil.SetMoisture(Math.Round(Mean(x=>x.Soil.ExactMoisture),1));
         var site=main with{At=outer.Style==PlotStyle.Rectangle?outer.Points[0]:outer.Anchor,Form=outer.Style==PlotStyle.Rectangle?null:outer};
