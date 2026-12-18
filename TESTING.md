@@ -43,6 +43,13 @@ BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -
 
 Die Regeln für Bedienflächen (`OK SCHALTFLÄCHEN REGELN`) meldet nur der vollständige Clientlauf.
 
+Für die Wahl der Beetart und den Umbau (BP-030.01) zusätzlich mit denselben Builds die beiden Gartenproben starten. Sie prüfen den gespeicherten Auftrag, den Umbau einer Kultur, die Wasserprognose, die Bedienung und die Auswahl im Schaugarten. Die Holzgeometrie prüft auch der vollständige Clientlauf.
+
+```sh
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --regen
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-bench --tal-regen
+```
+
 1. **Spielcode.** Den aktuellen Stand von `main` einarbeiten und den Spielcode committen. Dieser Commit ist der `code` des Laufs.
 2. **Protokoll.** Im sauberen Arbeitsbaum `bash native/Tools/einzelnachweis.sh . <Name>-Linux.txt "<Beschreibung>"` ausführen. Das Skript prüft zuerst das [Abhängigkeitsregister](docs/Hofgarten/ABHAENGIGKEITEN.md), übersetzt frisch und schreibt den vollständigen Kernlauf, den vollständigen Clientlauf und alle Hilfeziele nach `docs/Weitental2/Tests31`. Einen vorhandenen Namen lehnt es ab. Das Protokoll allein committen, dieser Commit ist `results`.
 3. **Prüfstand und Belege.** `python3 -B native/Tools/pruefstand_eintragen.py . <code> <results> <Name>-Linux.txt` verschiebt den bisherigen Lauf ins Archiv und trägt den neuen ein. In [register3d.py](native/Tools/register3d.py) unter `LOG` die Belegarten des Pakets auf das neue Protokoll stellen. Neue Belegarten kommen in `PROBE_TYPES` und `EVIDENCE`, neue Belege mit eindeutigem Schlüssel in die [Nachweise](docs/Hofgarten/Nachweise.psv).

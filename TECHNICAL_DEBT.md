@@ -4,6 +4,8 @@
 
 ## Welche Übergaben sind noch offen?
 
+- Die Veröffentlichung 1.2.0.0 enthält das Windows-Archiv und `SHA256SUMS.txt` unter **Assets**. Die Links fehlen im Veröffentlichungstext. Deshalb bricht `dokulinks.py --download` vor dem Dateivergleich ab. Beim separaten Abruf am 18.12.2026 stimmte der SHA-256-Wert des Archivs sowohl mit der Summendatei als auch mit dem GitHub-Wert überein. Vor der nächsten Freigabe die beiden Links im Veröffentlichungstext mitprüfen.
+
 Der [Windows-Verbundtest](docs/Weitental2/Tests31/Verbund-Windows.txt) prüft Preisgrenzen, Abbruch, Schichtlohn und Wiederaufnahme. Der Schichtwechsel mit Ladung ist seit der [Linux-Probe des Personals](docs/Weitental2/Tests31/Personal-Linux.txt) im Kern belegt. Offen sind die persönliche Bedienung des Trockenmenüs, ein Hoftag mit Personal unter Windows und der Vergleich eines eigenen Saatpostens unter gleichzeitigem Nährstoff- und Wassermangel. Die neuen lokalen Fachaufträge sind unter Linux mit drei echten Modellen gemessen, unter Windows und mit Grafikkarte noch nicht.
 
 ## Wechsel auf Godot 4.8 und .NET 11
@@ -48,6 +50,10 @@ Der [Windows-Verbundtest](docs/Weitental2/Tests31/Verbund-Windows.txt) prüft Pr
 ## Neue Kulturen aus dem Pflanzenkatalog
 
 - **BP-035.02.** Die [Linux-Probe der neuen Kulturen](docs/Weitental2/Tests31/Kulturvielfalt-Linux.txt) deckt Anbau, Kostenvorschau, Küche, Dorfschau, eigene Formen im Beet und das Laden älterer Spielstände ab. Die neuen Kulturen leihen sich die Wuchsform einer verwandten Kultur und zeigen nur Höhe und Ernteorgan als eigene Merkmale. Unter Windows und im laufenden Bild sind sie nicht angesehen. Die Zufallsläufe der Markthalle haben mit den neuen Waren neue Startwerte (Dorfalltag 301, Vorbestellungen 169).
+
+## Wie wirken Hochbeete im Spiel?
+
+Die Linux-Proben prüfen die Modellgeometrie, die Höhe beim Gehen und die Zeigerauswahl ohne Bildausgabe. Offen bleiben der Vergleich der Holzrahmen im Schaugarten mit dem Zielbild, sichtbare Fußkontakte an den Ecken, Lesbarkeit der Beetauswahl bei verschiedenen Fenstergrößen und der Aufwand auf der Grafikkarte. Bei einem Vergleich über mehrere Anbauzyklen die eingesparten Jätgänge und den zusätzlichen Wasserbedarf je Kultur festhalten. Der kostenlose Umbau ist eine erste Balanceentscheidung.
 
 ## Vor der nächsten Grafikfreigabe
 

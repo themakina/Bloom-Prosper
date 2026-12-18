@@ -222,6 +222,12 @@ EVIDENCE.update(Dezimalkern='Dezimalumrechnung im vollständigen Linux-Kernlauf'
 LOG.update(Maskenspiel='Alphaabdeckung-Linux')
 PROBE_TYPES.update(Maskenspiel='Spiel')
 EVIDENCE.update(Maskenspiel='Vollständiger Linux-Client ohne Bildausgabe')
+# BP-030.01: the geometry check runs in the full client, the saved layout,
+# conversion and overnight comparison in the two dedicated garden runs.
+LOG.update(Beetrahmen='Hochbeete-Linux',Beetkern='Hochbeete-Garten-Linux',Beetspiel='Hochbeete-Garten-Linux')
+PROBE_TYPES.update(Beetrahmen='Spiel',Beetkern='Kern',Beetspiel='Spiel')
+EVIDENCE.update(Beetrahmen='Vollständiger Linux-Client ohne Bildausgabe',
+                Beetkern='Gartenprobe im Linux-Kern',Beetspiel='Gartenprobe im Linux-Client ohne Bildausgabe')
 
 def proof_map(root, text, strict=False):
     result={}
