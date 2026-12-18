@@ -158,12 +158,22 @@ def paired_changes(before,now,pairs):  # ↳ Definiert die Funktion paired_chang
     keys=lambda row:(row['file'],row['symbol'],row['hash'])  # ↳ Setzt keys auf lambda…
     missing={keys(a):a for kind,a,b in found if kind=='nicht zugeordnet'}  # ↳ Setzt missing auf {keys(a):a for kind,a,b in found…
     added={keys(b):b for kind,a,b in found if kind=='neu'}  # ↳ Setzt added auf {keys(b):b for kind,a,b in found…
-    reviewed=[]  # ↳ Setzt reviewed auf []
-    for *old,new_path,new_name,new_hash,reason in pairs:  # ↳ Steuert die Schleife mit *old,new_path,new_name,new_hash,reason in pairs
-        left=missing.pop(tuple(old),None)  # ↳ Setzt left auf missing.pop(tuple(old),None)
-        right=added.pop((new_path,new_name,new_hash),None)  # ↳ Setzt right auf added.pop((new_path,new_name,new_h…
-        check(left and right and reason,'Signaturprüfung ungültig '+new_name)  # ↳ Prüft die Voraussetzung left and right and reason,'Signaturprüfung…
-        reviewed.append(('Verschiebung' if left['hash']==right['hash'] else 'Überarbeitet',left,right,reason))  # ↳ Ruft reviewed.append auf.
+    reviewed=[]  # ↳ Sammelt die mit Pfad, Symbol, Tokenhash und Begründung bestätigten Änderungen.
+    groups=defaultdict(list)  # ↳ Gruppiert bewusst zusammengeführte Kopien unter ihrem neuen Ziel.
+    for *old,new_path,new_name,new_hash,reason in pairs:  # ↳ Liest jede einzelne Entscheidung aus Signaturen.psv.
+        groups[new_path,new_name,new_hash].append((tuple(old),reason))  # ↳ Bewahrt jeden früheren Pfad mit seiner Begründung auf.
+    for target,origins in groups.items():  # ↳ Ordnet jedes neue Ziel nur einmal zu.
+        right=added.pop(target,None)  # ↳ Verlangt ein bisher unzugeordnetes neues Symbol mit genau diesem Tokenhash.
+        check(right,'Unbekanntes Signaturziel '+target[1])  # ↳ Erkennt spätere Änderungen am neuen Ziel.
+        for origin,reason in origins:  # ↳ Prüft jede Herkunft einzeln, auch bei vielen gleichen Hilfsmethoden.
+            left=missing.pop(origin,None)  # ↳ Verhindert die mehrfache Verwendung desselben alten Symbols.
+            check(left and reason.strip(),'Signaturprüfung ungültig '+origin[1])  # ↳ Lehnt veraltete Hashes und fehlende Begründungen ab.
+            if len(origins)>1:  # ↳ Mehrere Vorgänger dürfen nur bei unverändertem Methodenrumpf zusammenlaufen.
+                check(left['body'] and left['body']==right['body'],'Abweichender Methodenrumpf '+origin[1])  # ↳ Vergleicht die Roslyn-Token des Rumpfs einschließlich aller Literale.
+                change='Zusammengeführt'  # ↳ Hält den früheren Pfad im Bericht sichtbar.
+            else:  # ↳ Normale Signaturwechsel bleiben einzeln nachvollziehbar.
+                change='Verschiebung' if left['hash']==right['hash'] else 'Überarbeitet'  # ↳ Unterscheidet reine Ortswechsel und geänderte Deklarationen.
+            reviewed.append((change,left,right,reason))  # ↳ Schreibt eine nachvollziehbare Beziehung je Vorgänger.
     for kind,a,b in found:  # ↳ Steuert die Schleife mit kind,a,b in found
         if kind=='neu' and keys(b) not in added:continue  # ↳ Prüft die Bedingung kind=='neu' and keys(b) not in added:continue
         if kind=='nicht zugeordnet' and keys(a) not in missing:continue  # ↳ Prüft die Bedingung kind=='nicht zugeordnet' and keys(a) not in…

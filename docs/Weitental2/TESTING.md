@@ -22,6 +22,12 @@ Der [Spielcode der Freigabe](https://github.com/themakina/Bloom-Prosper/commit/0
 
 Die folgenden Abschnitte beschreiben die einzelnen Läufe mit ihrem jeweiligen Spielcode.
 
+## Quelltext und gemeinsame Hofproben unter Linux
+
+Die [deutschen Zeilenhinweise](../Entwicklung/Einstieg.md) und die gemeinsamen Projektverweise wurden auf [dbe0f6c6](https://github.com/themakina/Bloom-Prosper/commit/dbe0f6c6471e870bb323c66c55488be0423e0c084c4c9b45f502efd5bd279efa) geprüft. Im [ersten Lauf](Tests31/Quellzeilen-Linux.txt) blieben sechs Warnungen im Testprojekt. Für die reine C#-Kommentierung wurden außerdem Syntaxbaum und Tokenfolge unter zwei Symbolkonfigurationen verglichen.
+
+Der [zweite Lauf](Tests31/Pruefhelfer-Linux.txt) auf [80922cf1](https://github.com/themakina/Bloom-Prosper/commit/80922cf18c45fb4c14e324b24de4e4e572f2b40b1c5f52e78c8d719dcbe5efce) prüft den gemeinsamen Pflegetag, den Radieschenhof, Lagerchargen und das erneute Laden. Beide Builds sind ohne Warnungen und Fehler abgeschlossen. Beide Läufe enthalten jeweils 513 OK-Zeilen mit den Kernproben, dem Godot-Client ohne Bildausgabe und 142 Hilfeeinstiegen in zwei Größen. Grafikleistung, Windows-Paket, Browserbedienung und persönliche Sichtprüfung sind getrennte Prüfungen.
+
 ## Blätter, Beetformen und Mischkulturen unter Linux
 
 Die Zahlen verlinken auf die Erfolgsmeldungen in den Läufen vom 18. Dezember 2026. Die Proben überschneiden sich. Alle liefen ohne Bildausgabe, auch bei der Wahl der Forward+-Shader.

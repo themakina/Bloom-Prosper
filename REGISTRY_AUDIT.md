@@ -1,17 +1,17 @@
 # Registerprüfung · 1.2.0.0 · 2026-12-18
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...a560d6c163c7410dd1657e1201d0f3def93e1d9df76b699f5e5333685598e2e8) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/064100ed3f1bc71e4e3a3d519eb4dac2ac90d132928f0d4a5af46c45fa3545b8) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.2.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...80922cf18c45fb4c14e324b24de4e4e572f2b40b1c5f52e78c8d719dcbe5efce) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/266273603b0d64033544bd18cf1e714eb85d426b862363fc9e829cfb75bc263d) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.2.0.0.tsv)
 
-Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 459 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
+Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 461 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 1.1.0.0 | 1.2.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 7472 |
+| Roslyn-Einträge | 4231 | 7468 |
 | Eigene Unterfunktions-IDs | 168 | 321 |
 | Themen mit eigener Untergliederung | 59 | 73 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · Verschiebung 11, geändert 585, neu 3247, nicht zugeordnet 6, verschoben und geändert 11, Überarbeitet 39. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · Verschiebung 11, Zusammengeführt 16, geändert 588, neu 3252, verschoben und geändert 11, Überarbeitet 46. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -39,6 +39,8 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 10. **BP-121 · Dauerhafter Mechanik-Audit** · Die weiteren Themen fachlich teilen, ältere Belege neu bewerten und die noch offenen Bedienwege einzeln durchspielen.
 
 ## Befunde und Grenzen
+
+- BP-115.01 · Die vollständigen Linux-Läufe nach der [Kommentierung](https://github.com/themakina/Bloom-Prosper/blob/191a5f0d53bb4cb69c7fabd92bbfc99b9e62735fb0c57e7468296c6eeb49c284/docs/Weitental2/Tests31/Quellzeilen-Linux.txt) und nach den [gemeinsamen Hofproben](https://github.com/themakina/Bloom-Prosper/blob/266273603b0d64033544bd18cf1e714eb85d426b862363fc9e829cfb75bc263d/docs/Weitental2/Tests31/Pruefhelfer-Linux.txt) enthalten je 513 OK-Zeilen. Die zweite Probe baut Kernproben und Godot-Projekt ohne Warnung. Keine persönliche Spielabnahme. Die Zeilenansicht wird getrennt im Browser geprüft.
 
 - Der [Windows-Verbundtest](https://github.com/themakina/Bloom-Prosper/blob/2c1fd5c5cb55baf13c00cfd0411752ce69d9c8e5efe0d6ebf8815ba9588874d7/docs/Weitental2/Tests31/Verbund-Windows.txt) verbindet BP-025, BP-038, BP-042, BP-065, BP-066, BP-081 und BP-094. Geprüft sind Gebotsgrenzen, Wasserlieferung, Kassenwechsel, Schichten, Saatgutlinien, der Paketstart und die Wiederaufnahme. Für Personal belegt dieser Lauf nur den Kern. Das Fenster Personal ist seither unter Linux geprüft. Die lokalen Modellwege verwenden vorgegebene Antworten. Die früheren Nachweise bleiben ihrem jeweiligen Code zugeordnet.
 

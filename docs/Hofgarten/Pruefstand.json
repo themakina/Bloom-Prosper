@@ -894,14 +894,30 @@
         "Beetformen-Garten-Linux.txt",
         "Beetformen-Forward-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "a560d6c163c7410dd1657e1201d0f3def93e1d9df76b699f5e5333685598e2e8",
+      "results": "064100ed3f1bc71e4e3a3d519eb4dac2ac90d132928f0d4a5af46c45fa3545b8",
+      "supplement": [
+        "Mischkulturen-Linux.txt",
+        "Mischkulturen-Garten-Linux.txt",
+        "Mischkulturen-Forward-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "dbe0f6c6471e870bb323c66c55488be0423e0c084c4c9b45f502efd5bd279efa",
+      "results": "191a5f0d53bb4cb69c7fabd92bbfc99b9e62735fb0c57e7468296c6eeb49c284",
+      "supplement": [
+        "Quellzeilen-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "a560d6c163c7410dd1657e1201d0f3def93e1d9df76b699f5e5333685598e2e8",
-  "results": "064100ed3f1bc71e4e3a3d519eb4dac2ac90d132928f0d4a5af46c45fa3545b8",
+  "code": "80922cf18c45fb4c14e324b24de4e4e572f2b40b1c5f52e78c8d719dcbe5efce",
+  "results": "266273603b0d64033544bd18cf1e714eb85d426b862363fc9e829cfb75bc263d",
   "supplement": [
-    "Mischkulturen-Linux.txt",
-    "Mischkulturen-Garten-Linux.txt",
-    "Mischkulturen-Forward-Linux.txt"
+    "Pruefhelfer-Linux.txt"
   ]
 }
