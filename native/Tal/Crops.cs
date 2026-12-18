@@ -274,6 +274,11 @@ public static partial class Crops
                     format|=Mesh.ArrayFormat.FormatCustom1|
                         (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.Rgba8Unorm<<(int)Mesh.ArrayFormat.FormatCustom1Shift);
                 }
+                if(Field!=null){
+                    arrays[(int)Mesh.ArrayType.Custom3]=FieldBuffer(Field);
+                    format|=Mesh.ArrayFormat.FormatCustom3|
+                        (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.Rgba8Unorm<<(int)Mesh.ArrayFormat.FormatCustom3Shift);
+                }
                 arrays[(int)Mesh.ArrayType.Custom2]=Tissue();
                 format|=Mesh.ArrayFormat.FormatCustom2|
                     (Mesh.ArrayFormat)((long)Mesh.ArrayCustomFormat.Rgba8Unorm<<(int)Mesh.ArrayFormat.FormatCustom2Shift);
@@ -570,7 +575,9 @@ public static partial class Crops
             flexibility=sway.Give;
             swing=sway.Swing;
             temper=sway.Temper;
-            for(int j=0;j<deep;j++)for(int i=0;i<across;i++){
+            int plantCount=Stations?.Length??across*deep;
+            for(int index=0;index<plantCount;index++){
+                int i=index%across,j=index/across;
                 // Changing the previous plant's geometry must never move its neighbours.
                 random=new Random(1451+variant*751+i*67+j*13);
                 var station=Stations?[j*across+i]??Station(i,j,across,deep);
@@ -608,7 +615,7 @@ public static partial class Crops
                 }
                 for(int n=first;n<positions.Count;n++){
                     // Alpha carries a local index. The opaque shader reads four bytes per root.
-                    colors[n]=new(colors[n],(1+j*across+i)/255f);
+                    colors[n]=new(colors[n],(Field==null?1+index:129+index%PlantSignals.Block)/255f);
                     var q=positions[n]-p;
                     positions[n]=p+q*shape+lean*q.Y;
                     var norm=normals[n];

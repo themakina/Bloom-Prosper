@@ -101,13 +101,15 @@ public sealed partial class Valley
                 decimal drawn=Math.Min(well,S.Water.LitresPerCan-can);can+=drawn;well-=drawn;
                 continue;
             }
+            do{
             if(well>0&&can<need&&job.Tool is "water" or "roots"){
                 Walk(Well.Door);seconds+=Duration("fill");
                 decimal drawn=Math.Min(well,S.Water.LitresPerCan-can);can+=drawn;well-=drawn;
             }
             Walk(job.Goal);
             seconds+=Length(job)/Rate(Player,job);
-            decimal poured=Math.Min(can,need);can-=poured;used+=poured;
+            decimal poured=Math.Min(can,need);can-=poured;used+=poured;need-=poured;
+            }while(job.Tool=="water"&&need>0&&well>0);
         }
         return (seconds*ClockRate,metres,used);
     }
@@ -175,8 +177,8 @@ public sealed partial class Valley
     {
         if(bed.Crop==""){
             if(Content.Crop(seed)&&Planting.Valid(density)){
-                var good=Content.Goods[seed];var pattern=Planting.For(good,density);
-                var source=SeedPlan(seed,density);
+                var good=Content.Goods[seed];var pattern=Planting.For(good,density).On(bed.SquareMetres);
+                var source=Source(seed,pattern.Portions,Player.Jobs);
                 yield return new("sow",good.Name+" säen",()=>Order("sow",b.At,seed,density),
                     ()=>(pattern.Plants==1?"1 Platz":$"{pattern.Plants} Plätze")+$" · reif nach {good.Days} Tagen"){
                     Needs=source.Line>0?$"{pattern.Portions} × {source.Name}":$"{pattern.Portions} × Saat",Lead=true};
@@ -187,11 +189,11 @@ public sealed partial class Valley
         yield return new("harvest",Label("harvest"),()=>Order("harvest",b.At),
             ()=>$"{Game.HarvestUnits(bed)} × {name} · Güte {Content.Quality[Game.Grade(bed)]}"+
                 (Bloom.Game.PerennialHerb(bed.Crop)&&bed.Round+1>=bed.Definition.Cycles?" · Letzte Ernte räumt das Beet. Rückschnitt erhält die Wurzeln.":"")){
-            Guard=()=>bed.Ready?Room(Game.HarvestUnits(bed)):null,Lead=true};
+            Guard=()=>bed.Ready?Room(Picking(bed)):null,Lead=true};
         if(Bloom.Game.PerennialHerb(bed.Crop))
             yield return new("cutback","Zurückschneiden",()=>Order("cutback",b.At),
                 ()=>$"{Game.HarvestUnits(bed)} × {name}. Wurzeln bleiben, neue Ernte nach {bed.Definition.Regrow} Wachstumsnächten."){
-                Guard=()=>bed.Ready?Room(Game.HarvestUnits(bed)):null};
+                Guard=()=>bed.Ready?Room(Picking(bed)):null};
         yield return new("weed",Label("weed"),()=>Order("weed",b.At),()=>"Unkraut entfernen. Die Güte bleibt erhalten."){Lead=true};
         yield return new("water",Label("water"),()=>Order("water",b.At),()=>{
             var p=S.Water.Preview(bed,null,null);

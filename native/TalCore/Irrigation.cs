@@ -77,9 +77,13 @@ public sealed class Irrigation
         return bed.Ready ? 0 : Math.Max(0, Planting.For(bed).Water - bed.Soil.Moisture);
     }
 
+    // A reference bed holds 10 l at saturation. Scale the volume per
+    // moisture point and draw whole centilitres from the same water ledger.
+    static decimal ToLitres(Tile bed,decimal points)=>decimal.Ceiling(Math.Max(0,points)*(decimal)bed.SquareMetres*2.5m)/100m;
+    public static decimal After(Tile bed,decimal litres)=>Math.Min(100m,decimal.Floor((bed.Soil.ExactMoisture+litres*40m/(decimal)bed.SquareMetres)*10m+.00000001m)/10m);
     internal static decimal Missing(Tile bed){
         int points=Deficit(bed);
-        return points==0?0:points/10m-bed.Soil.Centilitres*.01m;
+        return points==0?0:ToLitres(bed,points-bed.Soil.Centilitres*.1m);
     }
 
     // Resolve demand at the bed. Rain, growth and nightfall can invalidate a forecast.
@@ -88,30 +92,44 @@ public sealed class Irrigation
     {
         if(target is <0 or >100)throw new ArgumentOutOfRangeException(nameof(target));
         int gap=Deficit(bed);
-        return gap==0?0:Litres(Math.Max(gap,(target??100)-bed.Soil.Moisture));
+        if(gap==0)return 0;
+        if(bed.SquareMetres!=4)return (int)decimal.Ceiling(ToLitres(bed,Math.Max(gap,(target??100)-bed.Soil.Moisture)-bed.Soil.Centilitres*.1m));
+        return Litres(Math.Max(gap,(target??100)-bed.Soil.Moisture));
     }
 
     // A null dose retains the pre-0.2.0.21 whole-litre moisture target.
     // Zero adapts exactly to the current deficit. A fixed amount is capped at saturation.
     internal static bool ValidDose(decimal? dose) => dose==null||Measures.Fits(dose.Value,Unit.Litre,0,10);
 
+    internal static bool ValidPour(decimal? dose,Tile? bed)=>ValidDose(dose)||
+        bed is {SquareMetres:>4}&&dose is >10 and <=84&&dose%.01m==0;
     public decimal Required(Tile bed,int? target,decimal? dose)
     {
-        if(dose==null)return Need(bed,target);
-        if(!ValidDose(dose)||target!=null)throw new ArgumentOutOfRangeException(nameof(dose));
+        if(dose==null){
+            int need=Need(bed,target);
+            if(need==0||bed.SquareMetres==4)return need;
+            return ToLitres(bed,Math.Max(target??100,Planting.For(bed).Water)-bed.Soil.ExactMoisture);
+        }
+        if(!ValidPour(dose,bed)||target!=null)throw new ArgumentOutOfRangeException(nameof(dose));
         decimal gap=Missing(bed);
         if(gap==0||dose==0)return gap;
-        return Math.Min(dose.Value,(100-bed.Soil.ExactMoisture)/10m);
+        return Math.Min(dose.Value,ToLitres(bed,100-bed.Soil.ExactMoisture));
     }
 
     public WaterPreview Preview(Tile bed,int? target,decimal? dose)
     {
         decimal need=Required(bed,target,dose);
-        decimal draw=Can<need?Math.Min(Well,LitresPerCan-Can):0;
-        decimal apply=Math.Min(need,Can+draw);
+        decimal draw=0,can=Can,apply=0;
+        while(apply<need){
+            if(can<need-apply&&draw<Well){
+                decimal refill=Math.Min(Well-draw,LitresPerCan-can);can+=refill;draw+=refill;
+            }
+            if(can==0)break;
+            decimal give=Math.Min(can,need-apply);apply+=give;can-=give;
+        }
         decimal start=bed.Soil.ExactMoisture;
         int goal=bed.Soil.Moisture+Deficit(bed);
-        return new(start,Math.Min(100,start+apply*10),goal,need,apply,draw,Can+draw-apply,Well-draw);
+        return new(start,After(bed,apply),goal,need,apply,draw,Can+draw-apply,Well-draw){SquareMetres=(decimal)bed.SquareMetres};
     }
 
     public decimal Water(Tile bed) => Water(bed,null);
@@ -125,6 +143,12 @@ public sealed class Irrigation
         return litres;
     }
 
+    internal decimal ContinuePour(Tile bed,decimal remainder,TrialBook? studies){
+        Validate();
+        decimal amount=Math.Min(Can,Math.Min(remainder,ToLitres(bed,100-bed.Soil.ExactMoisture)));
+        if(amount>0)Apply(bed,amount,WaterOrigin.Can,studies);
+        return amount;
+    }
     public decimal Sprinkle(IEnumerable<Tile> covered)
     {
         Validate();
@@ -144,7 +168,7 @@ public sealed class Irrigation
         // An overlapping nozzle must not create another demand. The driest beds go first,
         // stable across reloads. A short dose that cannot enable growth stays in the barrel.
         var plan = covered.DistinctBy(b => b.Id)
-            .Select(b => (Bed: b, Dose: program.Fine?Missing(b):Litres(Deficit(b))))
+            .Select(b => (Bed: b, Dose: program.Fine||b.SquareMetres!=4?Missing(b):Litres(Deficit(b))))
             .Where(item => item.Dose > 0 && item.Bed.Soil.Moisture < limit)
             .OrderBy(item => item.Bed.Soil.ExactMoisture).ThenBy(item => item.Bed.Id).ToArray();
         foreach (var (bed, litres) in plan)
@@ -176,13 +200,13 @@ public sealed class Irrigation
     }
     void Apply(Tile bed,decimal litres,WaterOrigin source,TrialBook? studies)
     {
-        decimal runoff=Math.Max(0,bed.Soil.ExactMoisture+litres*PointsPerLitre-100)/PointsPerLitre;
+        decimal runoff=Math.Max(0,litres-(100-bed.Soil.ExactMoisture)*(decimal)bed.SquareMetres/40);
         decimal before=Quality?.AppliedCost??0;
         var mix=Consume(litres,source,bed.Id,runoff);
         studies?.Watered(bed.Id,litres,source==WaterOrigin.Tank,Quality==null?null:mix,Quality?.Seed??0,
             (Quality?.AppliedCost??0)-before);
         // The normal growth step consumes this reservoir. The binary Water flag would refill it.
-        bed.Soil.SetMoisture(Math.Min(100,bed.Soil.ExactMoisture+litres*PointsPerLitre));
+        bed.Soil.SetMoisture(After(bed,litres));
     }
 
     public void Validate()
@@ -204,8 +228,9 @@ public sealed class Irrigation
 public readonly record struct WaterPreview(decimal Before,decimal After,int Goal,decimal Need,
     decimal Given,decimal Draw,decimal CanAfter,decimal WellAfter)
 {
-    public decimal Short=>Math.Max(0,Goal-After)/10m;
-    public decimal Runoff=>Math.Max(0,Before+Given*10-100)/10m;
+    public decimal SquareMetres {get;init;}=4;
+    public decimal Short=>decimal.Ceiling(Math.Max(0,Goal-After)*SquareMetres*2.5m)/100m;
+    public decimal Runoff=>Math.Max(0,Given-(100-Before)*SquareMetres/40m);
 }
 
 public sealed record StationProgram(int Radius=6,int Quota=60,decimal ServicedAt=0)

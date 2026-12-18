@@ -55,8 +55,8 @@ public sealed class MorningRound
         Supply=v.S.Water.Can+v.S.Water.Well;
         Bags=v.F.Items["compost"];Space=v.Capacity-v.Stock;
         Water=stops.Sum(s=>s.Applied);Compost=beds.Count(b=>b.Feed);
-        Harvest=stops.Sum(s=>s.Unloaded);Trips=stops.Count(s=>s.Unloaded>0);
-        Refill=stops.Count(s=>s.Draw>0);
+        Harvest=stops.Sum(s=>s.Unloaded);Trips=stops.Sum(s=>s.Drops);
+        Refill=stops.Sum(s=>s.Refills);
         Minutes=stops.Sum(s=>s.Minutes);Metres=stops.Sum(s=>s.Metres);
     }
 }
@@ -83,7 +83,7 @@ public sealed partial class Valley
 
     // Cover as many full minima as possible. Optional reserve watering only
     // shares what remains AFTER the minimum for all selected beds is set aside.
-    static Dictionary<int,decimal> Distribute(List<BedCare> beds,CareWater mode,decimal available){
+    Dictionary<int,decimal> Distribute(List<BedCare> beds,CareWater mode,decimal available){
         Dictionary<int,decimal> doses=[];
         if(mode==CareWater.Aus)return doses;
         foreach(var b in beds.Where(b=>b.Need>0&&!b.Omitted).OrderBy(b=>b.Need)){
@@ -94,7 +94,7 @@ public sealed partial class Valley
             foreach(var b in beds){
                 if(available==0)break;
                 if(!doses.TryGetValue(b.Id,out var planned))continue;
-                decimal extra=Math.Min((100-b.Moisture)/10m-planned,available);
+                decimal extra=Math.Min(Math.Max(0,decimal.Ceiling((100-b.Moisture)*(decimal)F.Find(b.Id)!.SquareMetres*2.5m)/100m-planned),available);
                 doses[b.Id]+=extra;available-=extra;
             }
         }
@@ -151,7 +151,7 @@ public sealed partial class Valley
                 if(settings.Harvest==CareHarvest.Stehenlassen)notes.Add("Ernte ausgeschaltet");
                 else if(settings.Harvest==CareHarvest.HülsenSchonen&&SeedCrop(b.Crop))
                     notes.Add(SeedReady(tile)?"Für eigene Saat bereit":"Bleibt für eigene Saat stehen");
-                else if(yield>LoadLimit)notes.Add($"Korb zu klein für {yield} Stück");
+                else if(Picking(tile)>LoadLimit)notes.Add($"Korb zu klein für {yield} Stück");
                 else if(yield>space)notes.Add($"Lager braucht {yield} freie Plätze");
                 else if(Add("harvest")){space-=yield;b=b with{Picked=yield};}
             }else{

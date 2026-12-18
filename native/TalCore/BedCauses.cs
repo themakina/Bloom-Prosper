@@ -46,7 +46,7 @@ public sealed partial class Valley
         if(shown!=grade)causes.Add(new(shown<grade?"Höchste Güte":"Niedrigste Güte",shown-grade,0,shown<grade?"Besser als A geht es nicht.":"Schlechter als C geht es nicht."));
 
         var goods=Content.Goods[t.Crop];
-        var pattern=Planting.For(goods,t.Density);
+        var pattern=Planting.For(t);
         int units=pattern.Yield;
         void Units(string label,int effect,string advice){if(effect==0)return;causes.Add(new(label,0,effect,advice));units+=effect;}
         if(r!=null){
@@ -66,6 +66,7 @@ public sealed partial class Valley
             int left=Math.Max(0,goods.Days-t.Age);
             Units("Nährstoffe bis zur Ernte",s.Deficit||s.N<pattern.N*left||s.P<pattern.P*left||s.K<pattern.K*left?-1:0,"Vor der Ernte düngen.");
         }
+        if(t.RemainingCrop>0)Units("Teilernte",t.RemainingCrop-units,"Der restliche Bestand kann noch geerntet werden.");
         int harvest=Math.Max(1,units);
         if(harvest!=units)causes.Add(new("Mindesternte",0,harvest-units,"Ein Stück bleibt immer."));
         return new(t.Id,t.Crop,shown,pattern.Yield,harvest,causes);

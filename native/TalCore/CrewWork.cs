@@ -598,7 +598,7 @@ public sealed partial class Valley
                 "Die Saat aus diesem Posten ist nicht mehr vorrätig.":"Das Beet ist nicht mehr frei."),BulletinKind.Warning,j.Id,"crew");
             if(!open){Drop(w);return;}
         }
-        if(j.Tool is "water" or "roots" or "hen_water"&&S.Water.Well>0&&S.Water.Can<StaffWater(j)){
+        if(j.Tool is "water" or "roots" or "hen_water"&&S.Water.Well>0&&S.Water.Can<Math.Min(S.Water.LitresPerCan,StaffWater(j))){
             a.Jobs.Insert(0,new("fill",Well.Door,Well.Id));w.Way.Clear();a.Work=0;return;
         }
         if(a.At!=j.Goal){
@@ -750,7 +750,7 @@ public sealed partial class Valley
                 if(j.Tool=="deliver"){if(j!=HomeRun())return false;continue;}
                 if(!StaffTools.Contains(j.Tool)||By(j.Id) is not {Owner:0} site||
                    (j.Tool=="sow"?!Content.Crop(j.K)||!Planting.Valid(j.Density)||j.Line<0||
-                       j!=new TaskOrder("sow",site.Door,site.Id,j.K){Density=j.Density,Line=j.Line}:
+                       j!=new TaskOrder("sow",site.Door,site.Id,j.K){Density=j.Density,Line=j.Line,SeedUnits=j.SeedUnits}:
                        j with{WaterTarget=null,DoseLitres=null}!=new TaskOrder(j.Tool,site.Door,site.Id))||
                    j.Tool!="water"&&(j.WaterTarget!=null||j.DoseLitres!=null)||j.WaterTarget is <0 or >=100||
                    j.DoseLitres!=null&&(j.WaterTarget!=null||!Irrigation.ValidDose(j.DoseLitres)))return false;

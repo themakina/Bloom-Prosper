@@ -5,6 +5,8 @@ public sealed record GardenStop(TaskOrder Job,IReadOnlyList<Cell> Steps,int Deto
     double Metres,double Minutes,decimal Draw,decimal Applied,decimal Missing)
 {
     public string Goods {get;init;}="";
+    public int Refills {get;init;}
+    public int Drops {get;init;}
     public int Picked {get;init;}
     public int LeftStanding {get;init;}
     public int Carrying {get;init;}
@@ -15,7 +17,7 @@ public sealed record GardenStop(TaskOrder Job,IReadOnlyList<Cell> Steps,int Deto
 
 public sealed record HarvestEstimate(int Limit,decimal Price,int Storage,IReadOnlyList<GardenStop> Stops)
 {
-    public int Trips {get;}=Stops.Count(x=>x.Unloaded>0);
+    public int Trips {get;}=Stops.Sum(x=>x.Drops);
     public int Quantity {get;}=Stops.Sum(x=>x.Unloaded);
     public int Standing {get;}=Stops.Sum(x=>x.LeftStanding);
     public double Metres {get;}=Stops.Sum(x=>x.Metres);
@@ -100,7 +102,7 @@ public sealed class GardenRun
             foreach(var cell in back){
                 m+=map.Distance(here,cell);t+=map.Cost(here,cell);here=cell;
             }
-            legs[^1]=leg with {Homeward=back.AsReadOnly(),Unloaded=load,
+            legs[^1]=leg with {Homeward=back.AsReadOnly(),Unloaded=leg.Unloaded+load,Drops=leg.Drops+1,
                 Metres=leg.Metres+m,Minutes=leg.Minutes+t*Valley.ClockRate};
             minutes+=t*Valley.ClockRate;load=0;tour++;
             return true;
@@ -149,9 +151,10 @@ public sealed class GardenRun
                 continue;
             }
             decimal need=farm.WaterRequired(job),draw=0;
-            int detour=0;
+            int detour=0,refills=0;
             if(job.Tool=="fill"||well>0&&can<need){
                 draw=Math.Min(well,farm.S.Water.LitresPerCan-can);well-=draw;can+=draw;
+                if(draw>0)refills++;
                 if(job.Tool!="fill"){
                     if(!Visit(farm.Well.Door))return null;
                     detour=path.Count;
@@ -176,12 +179,36 @@ public sealed class GardenRun
             var body=farm.S.Body.After(minutes+elapsed*Valley.ClockRate,false);
             double half=work*.5*Valley.ClockRate/farm.PersonalRate(job,body);
             elapsed+=work/farm.PersonalRate(job,body.After(half,false));
+            // Extra journeys stay attached to the same editable order.
+            while(job.Tool=="water"&&need>give&&well>0){
+                if(!Visit(farm.Well.Door)||!Visit(job.Goal))return null;
+                decimal refill=Math.Min(well,farm.S.Water.LitresPerCan);
+                refills++;draw+=refill;well-=refill;
+                decimal more=Math.Min(refill,need-give);
+                can=refill-more;give+=more;
+                elapsed+=Valley.Duration("fill")+Valley.Length(job)/farm.PersonalRate(job,body);
+            }
+            int unloaded=delivery?load:0,drops=delivery?1:0,carrying=load+units;
+            free-=units;
+            int remaining=job.Tool=="harvest"&&farm.F.Find(job.Id) is {SquareMetres:>4,Ready:true} t?
+                farm.Game.HarvestUnits(t)-units:0;
+            int grip=units;
+            while(remaining>0&&grip>0){
+                int more=Math.Min(remaining,grip);
+                if(more>free)break;
+                if(carrying+more>limit){
+                    if(!Visit(farm.Home.Door)||!Visit(job.Goal))return null;
+                    unloaded+=carrying;carrying=0;tour++;drops++;elapsed+=Valley.Duration("deliver");
+                }
+                carrying+=more;units+=more;free-=more;remaining-=more;
+                elapsed+=Valley.Length(job)/farm.PersonalRate(job,body);
+            }
             minutes+=elapsed*Valley.ClockRate;
             legs.Add(new(job,path.AsReadOnly(),detour,metres,elapsed*Valley.ClockRate,draw,give,need-give){
-                Goods=delivery?job.K:key,Picked=units,Carrying=load+units,Tour=delivery||units>0?tour:0,
-                Unloaded=delivery?load:0
+                Goods=delivery?job.K:key,Picked=units,Carrying=carrying,Tour=delivery||units>0?tour:0,
+                Unloaded=unloaded,Refills=refills,Drops=drops,LeftStanding=remaining
             });
-            load+=units;free-=units;
+            load=carrying;
             if(delivery){load=0;tour++;}
         }
         if(load>0&&!Drop())return null;
@@ -199,7 +226,7 @@ public sealed class GardenRun
         if(faster&&(preview.Any(x=>x.Missing!=0||x.LeftStanding>0)||preview.Sum(x=>x.Picked)!=Stops.Sum(x=>x.Picked)||preview.Sum(x=>x.Minutes)>=Minutes-.005))return false;
         plan.Clear();plan.AddRange(trial);Stops=preview.AsReadOnly();CompareLoads();return true;
     }
-    public bool CanDose(int index)=>CanChange(index)&&plan[index].Tool=="water";
+    public bool CanDose(int index)=>CanChange(index)&&plan[index].Tool=="water"&&plan[index].PourLeft==0;
     public bool HasWatering=>Enumerable.Range(0,plan.Count).Any(CanDose);
     public bool SetWaterTarget(int target,int? index=null){
         if(target is <0 or >100||!HasWatering||index is int at&&!CanDose(at))return false;

@@ -17,13 +17,21 @@ public partial class Hud
         int gone=0;
         T(Valley.Content.Goods[t.Crop].Name+"   /   Einzelpflanzen",671,192,770,24,Ink,false,true);
         T("Nummer und Wuchs in % des Normalwerts   ·   ! belastet    × abgestorben",671,228,783,17,Fade);
-        int width=Math.Min(168,788/layout.Across);
+        int across=n>42?7:layout.Across;
+        int width=Math.Min(168,788/across);
+        int start=selectedShoot/42*42;
+        if(n>42){
+            Button(1270,173,48,35,"‹",()=>selectedShoot=Math.Max(0,start-42),blocked:start==0?"Erste Seite":null,control:"Pflanzen zurück");
+            T($"{start+1}–{Math.Min(n,start+42)}",1320,191,82,15,Green,true);
+            Button(1406,173,48,35,"›",()=>selectedShoot=Math.Min(n-1,start+42),blocked:start+42>=n?"Letzte Seite":null,control:"Pflanzen weiter");
+        }
         for(int i=0;i<n;i++){
             var data=V.Specimen(t,i);
             if(data.Dead)gone++;
+            if(i<start||i>=start+42)continue;
             int slot=i;
             string label=(data.Dead?"×":data.Stress>=48?"!":"")+(i+1)+(data.Dead?"  tot":" · "+data.Height+"%");
-            ChoiceButton(669+i%layout.Across*width,251+i/layout.Across*43,width-5,38,label,
+            ChoiceButton(669+(i-start)%across*width,251+(i-start)/across*43,width-5,38,label,
                 ()=>selectedShoot=slot,i==selectedShoot,size:15,control:"Pflanzplatz "+(i+1),
                 advice:$"Stress {data.Stress} / 100 · Gewebeschaden {data.Necrosis} / 100. Anklicken für Standort und Hilfe.");
         }

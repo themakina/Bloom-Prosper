@@ -79,14 +79,21 @@ public sealed partial class Valley
         if(S.Payload==null)return;
         if(finished.Tool=="hen_collect"&&S.Flocks.Single(f=>f.Id==finished.Id).Eggs.Count>0)
             Player.Jobs.Insert(0,finished);
+        if(success&&finished.Tool=="harvest"&&F.Find(finished.Id) is {RemainingCrop:>0}&&Capacity>Stock)
+            Player.Jobs.Insert(0,finished);
         if(ContinueRow())return;
         Player.Jobs.Insert(0,ReturnToStore());
     }
-    // A harvest is indivisible. A full store and a full basket are different
-    // constraints. Returning to the house releases the basket, never storage space.
+    // Each picking keeps the existing lot and carrier limits. A large bed
+    // stays ripe until the final picking, even across a cancelled delivery.
+    internal int Picking(Tile t){
+        int n=Game.HarvestUnits(t);
+        if(t.SquareMetres<=4||n==0)return n;
+        return Math.Min(n,Math.Min(HandLimit,Planting.For(Content.Goods[t.Crop],1).Yield+YieldRoom(t.Crop)));
+    }
     internal (string goods,int units) ReadyLoad(TaskOrder j){
         if(j.Tool=="harvest"&&F.Find(j.Id) is {Ready:true} bed)
-            return (bed.Crop,Game.HarvestUnits(bed));
+            return (bed.Crop,Picking(bed));
         if(j.Tool=="pick"&&Fruit(j.Id) is {Fruit:>0} tree)return (FruitOf(By(j.Id)?.Cultivar).Key,tree.Fruit);
         return ("",0);
     }

@@ -94,6 +94,9 @@ public sealed class Tile : Target
     public string Kind="bed", Crop="", Last="", Plan="";
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Density;
     public int Age, Round, Care;
+    // The spatial game rebuilds this value from the saved outline before validation.
+    [JsonIgnore] public double SquareMetres=4;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int RemainingCrop,PickedCrop;
     public bool Diag, Water, Feed, Weed;
     public Dirt Soil=new();
     public bool Bed => Kind=="bed";

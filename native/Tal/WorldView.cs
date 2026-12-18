@@ -290,6 +290,7 @@ public partial class WorldView : Node3D
             if(cut>=6)cut=-1;
             int mask=b.Form!=null?0:b.Grows?Architecture.BedEdges(b,bedSurface):LinkMask(b,lanes);
             string key=$"{(b.Kind=="hut"?v.Bin==null?0:v.Bin.Ready?3:v.Bin.Running?2:1:0)}:{(b.Kind=="pond"&&v.PoolAt(b.Id)?.Reeds==true)}:{b.Extension}:{b.ExtraRows}:{b.Skew}:{b.Pavers}:{b.Raised}:{mask}:{(b.Kind is "wood" or "apple" or "pot"?v.F.Season:0)}:{b.Cultivar}:{orchard?.Stage}:{orchard?.Fruit}:{b.At}:{b.Dir}:{bed?.Crop}:{bed?.Density}:{stage}:{bed?.Weed}:{stock}:{(b.Id==sale?.Id?sale.K:"")}";
+            if(b.Form!=null)key+=$":{b.Form.Slice}:{b.Form.Area}";
             if(orchard!=null)key+=$":{rings}:{cut}";
             if(b.Kind=="yard"){
                 var plan=v.ConstructionPlan(b);

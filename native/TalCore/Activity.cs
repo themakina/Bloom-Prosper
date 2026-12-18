@@ -25,7 +25,10 @@ public sealed record TaskOrder(string Tool,Cell Goal,int Id=0,string K="",int Q=
     // and the bed of the pollen donor of a cross.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Line {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Mate {get;init;}
-    [JsonIgnore] public int SeedCost=>Tool=="sow"?Planting.For(Valley.Content.Goods[K],Density).Portions:0;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal PourLeft {get;init;}
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal PourGoal {get;init;}
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int SeedUnits {get;init;}
+    [JsonIgnore] public int SeedCost=>Tool!="sow"?0:SeedUnits>0?SeedUnits:Planting.For(Valley.Content.Goods[K],Density).Portions;
 }
 // Visual receipt of the latest handover. Never a second, saleable stock of goods.
 public sealed record Purchase(string K,int Units);
@@ -184,8 +187,8 @@ public sealed partial class Valley
                         if(!Valley.Content.Crop(key))return No("Wähle zuerst eine Saat.");
                         if(bed.Crop!="")return No($"Hier wächst schon {bed.Definition.Name}. Wähle ein freies Beet.");
                         if(!Planting.Valid(density))return No("Ungültiger Pflanzabstand.");
-                        int free=FreeSeed(key,jobs),portions=Planting.For(Valley.Content.Goods[key],density).Portions;
-                        if(free<portions)return No("Zu wenig Saatgut. Im Handel nachkaufen.");
+                        int free=FreeSeed(key,jobs),portions=Planting.For(Valley.Content.Goods[key],density).On(bed.SquareMetres).Portions;
+                        if(free<portions)return No($"Zu wenig Saatgut. Für {bed.SquareMetres:0.##} m² brauchst du {portions} Portionen, {free} frei.");
                         var seed=Source(key,portions,jobs);
                         if(!seed.Ok)return No(seed.Reason);
                         source=seed.Line;
@@ -205,6 +208,7 @@ public sealed partial class Valley
                 }
                 job=new(tool,obj.Door,obj.Id,key){
                     CutBack=cutBack,Density=tool=="sow"?density:0,
+                    SeedUnits=tool=="sow"&&bed.SquareMetres!=4?Planting.For(Content.Goods[key],density).On(bed.SquareMetres).Portions:0,
                     WaterTarget=tool=="water"&&target<100?target:null,
                     DoseLitres=tool=="water"?dose:null,
                     Line=source,Mate=tool=="cross"?mate:0
@@ -439,7 +443,7 @@ public sealed partial class Valley
         if(j.Tool=="hoe"){
             var site=j.BedSite(F.Next);
             var ok=CheckSite(site);if(!ok.Ok)return ok;
-            S.Sites.Add(site);F.Next++;F.Tiles.Add(new(){Id=site.Id,Pos=new(j.Goal.X,j.Goal.Z),Soil=new(){Moisture=S.Water.OpenGround}});
+            S.Sites.Add(site);F.Next++;F.Tiles.Add(new(){Id=site.Id,SquareMetres=site.Area,Pos=new(j.Goal.X,j.Goal.Z),Soil=new(){Moisture=S.Water.OpenGround}});
             // The bed is no longer open meadow: the grid of the ground reads it anew.
             climate=null;
             F.Stats["dug"]++;
@@ -456,7 +460,13 @@ public sealed partial class Valley
         if(j.Tool=="save_seed")return TakeSeed(b);
         if(j.Tool=="cross")return Pollinate(b,j.Mate);
         if(j.Tool=="water"){
-            decimal litres=S.Water.Give(b,j.WaterTarget,j.DoseLitres,Diary.Trials);
+            decimal demand=WaterRequired(j);
+            // Round moisture once for the complete dose, not once per can.
+            decimal goal=j.PourLeft>0?j.PourGoal:Irrigation.After(b,demand);
+            decimal litres=j.PourLeft>0?S.Water.ContinuePour(b,j.PourLeft,Diary.Trials):S.Water.Give(b,j.WaterTarget,j.DoseLitres,Diary.Trials);
+            if(actor==Player&&litres>0&&litres<demand&&S.Water.Well>0&&b.Soil.Moisture<100)
+                actor.Jobs.Insert(1,j with{PourLeft=demand-litres,PourGoal=goal,DoseLitres=null});
+            else if(j.PourLeft>0&&litres==demand&&goal>b.Soil.ExactMoisture)b.Soil.SetMoisture(goal);
             if(litres>0)PlantState(b).Record(new(F.Day,"water",litres){Minute=Math.Min(1439,(int)F.Minutes)});
             return litres>0?Yes($"{Measures.Show(litres,Unit.Litre)} gegossen"+(Game.Wet(b)?"":$" · noch {Measures.Show(Irrigation.Missing(b),Unit.Litre)} bis zum Bedarf")):No("Kein Wasser verfügbar oder Boden feucht.");
         }
@@ -465,7 +475,8 @@ public sealed partial class Valley
         if(j.Tool=="sow"&&!SeedAtHand(j))return No("Dieser Saatposten ist nicht mehr vorrätig.");
         var crop=b.Crop;
         int exposure=b.Exposure;bool fed=b.Feed;
-        int harvested=j.Tool=="harvest"?Game.HarvestUnits(b):0;
+        int harvested=j.Tool=="harvest"?Picking(b):0;
+        int previousPicks=b.PickedCrop;
         int parched=j.Tool=="harvest"?DryLoss(b):0;
         // Fäulnis zählt nur, soweit sie über den Trockenstress derselben Ernte hinausgeht.
         int rotted=j.Tool=="harvest"?WetLoss(b):0;
@@ -480,23 +491,24 @@ public sealed partial class Valley
             if(j.Tool!="harvest"||b.Crop!=j.K)return No("Die Kultur hat sich geändert.");
             action="cutback";
         }
-        var result=Game.Apply(new(action,b.Pos,b.Id,j.K){Density=j.Density});
+        var result=Game.Apply(new(action,b.Pos,b.Id,j.K){Density=j.Density,Carry=harvested});
         if(!result.Ok)return result;
         if(j.Tool=="sow")StartCrop(b,j.Line);
         if(b.Crop!=""&&j.Tool is "sow" or "weed" or "feed")PlantState(b).Record(new(F.Day,j.Tool));
         if(j.Tool=="sow"&&By(j.Id)!.Kind=="glass")b.Age=1;
         if(j.Tool=="sow")Quicken(b,false);
         if(j.Tool=="harvest"){
+            int days=ShelfLife(crop);
+            S.Lots.Add(new(F.Next++,crop,quality,harvested,F.Day,F.Day+days-1){Source=j.Id,Line=strain?.Id??0});
+            if(strain!=null)strain.Picked+=harvested;
+            RecordHarvest(crop,quality,harvested,previousPicks==0);
+            if(b.RemainingCrop>0)return result;
             if(parched>0&&S.Dry is {} dry)dry.Lost=Math.Min(DryLedger.Counter,dry.Lost+parched);
             if(rotted>0&&S.Wet is {} wet)wet.Lost=Math.Min(DryLedger.Counter,wet.Lost+rotted);
             if(frozen>0&&S.Frost is {} frost)frost.Lost=Math.Min(DryLedger.Counter,frost.Lost+frozen);
             Quicken(b,true);
             Stubble(b);
-            RecordHarvest(crop,quality,harvested);
-            int days=ShelfLife(crop);
-            S.Lots.Add(new(F.Next++,crop,quality,harvested,F.Day,F.Day+days-1){Source=j.Id,Line=strain?.Id??0});
-            if(strain!=null)strain.Picked+=harvested;
-            TrialPicking(S.Lots[^1],exposure,fed);
+            TrialPicking(S.Lots[^1] with{N=previousPicks+harvested},exposure,fed);
             string refund=claim!=null?SettleClaim(claim):"";
             if(refund!="")result=Yes(result.Message+"  ·  "+refund);
             if(j.CutBack)return Yes(result.Message+$" · treibt in {b.Definition.Regrow} Wachstumsnächten nach");
@@ -553,7 +565,7 @@ public sealed partial class Valley
     internal static double WorkSpeed(TaskOrder job,Condition body)=>job.Tool is
         "hoe" or "sow" or "weed" or "feed" or "water" or "save_seed" or "cross" or "harvest" or "pick" or "fish_catch" or "fish_clean"?body.WorkRate:1;
     public decimal WaterRequired(TaskOrder job)=>job.Tool switch{
-        "water" when F.Find(job.Id) is {} bed=>S.Water.Required(bed,job.WaterTarget,job.DoseLitres),
+        "water" when F.Find(job.Id) is {} bed=>job.PourLeft>0?job.PourLeft:S.Water.Required(bed,job.WaterTarget,job.DoseLitres),
         "roots" when Fruit(job.Id) is {} tree=>Math.Max(0,4-tree.Moisture),
         _=>0
     };
@@ -589,7 +601,7 @@ public sealed partial class Valley
                 return;
             }
         }
-        if(S.Water.Well>0&&S.Water.Can<WaterRequired(j)){
+        if(S.Water.Well>0&&S.Water.Can<Math.Min(S.Water.LitresPerCan,WaterRequired(j))){
             a.Jobs.Insert(0,new("fill",Well.Door,Well.Id));a.Road.Clear();a.Work=0;return;
         }
         // At a busy till the walk ends at the free place of the line.

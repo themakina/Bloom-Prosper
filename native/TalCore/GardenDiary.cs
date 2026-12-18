@@ -99,9 +99,10 @@ public sealed partial class Valley
         if(line.Length==0)Diary.Notes.Remove(id);
         else Diary.Notes[id]=line;
     }
-    void RecordHarvest(string key,int q,int units){
+    void RecordHarvest(string key,int q,int units)=>RecordHarvest(key,q,units,true);
+    void RecordHarvest(string key,int q,int units,bool first){
         var prior=Diary.Picks.GetValueOrDefault(key)??new(0,0,0,0);
-        Diary.Picks[key]=new(F.Day,prior.Units+units,prior.Rounds+1,Math.Max(q,prior.Best));
+        Diary.Picks[key]=new(F.Day,prior.Units+units,prior.Rounds+(first?1:0),Math.Max(q,prior.Best));
     }
     // Fields are indexed by their 2 m origin. Evaluate the preceding day's
     // canopy before any growth, so membership order cannot change exposure.
@@ -155,11 +156,11 @@ public sealed partial class Valley
     }
 
     public static bool SeedCrop(string key)=>key is "pea" or "bean";
-    internal bool SeedReady(Tile t)=>SeedCrop(t.Crop)&&t.Ready&&t.Ripening==2&&F.Seeds[t.Crop]<100_000_000;
+    internal bool SeedReady(Tile t)=>t.RemainingCrop==0&&SeedCrop(t.Crop)&&t.Ready&&t.Ripening==2&&F.Seeds[t.Crop]<100_000_000;
     // The seed carrier gives as many portions as it would have borne units.
     // Each run is one family: a new line, or more seed of a line that breeds true.
     static void ClearPlant(Tile t){
-        t.Last=t.Crop;t.Crop="";t.Round=t.Age=t.Density=t.Ripening=t.Exposure=t.Care=0;
+        t.Last=t.Crop;t.Crop="";t.RemainingCrop=t.PickedCrop=0;t.Round=t.Age=t.Density=t.Ripening=t.Exposure=t.Care=0;
         t.Water=t.Feed=t.Weed=t.Soil.Deficit=false;
     }
 

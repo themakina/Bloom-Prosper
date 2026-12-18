@@ -59,11 +59,14 @@ public partial class Hud
 
     void SeedMarkers(){
         if(App.Tool=="sow" && App.Hover is Cell plantCell && V.At(plantCell) is {Grows:true,Owner:0} target && F.Find(target.Id) is {Crop:""}){
-            var pattern=Planting.For(Valley.Content.Goods[App.Crop],App.Density);
+            var pattern=Planting.For(Valley.Content.Goods[App.Crop],App.Density).On(target.Form?.Area??4);
             bool enough=V.FreeSeed(App.Crop)>=pattern.Portions;
             Outline(target,enough?Mint:Coral,.22f,3.8f);
-            for(int i=0;i<pattern.Across;i++)for(int j=0;j<pattern.Rows;j++){
-                var offset=new Vector3((i+.5f-pattern.Across*.5f)*1.77f/pattern.Across,0,(j+.5f-pattern.Rows*.5f)*1.76f/pattern.Rows);
+            var roots=target.Form?.Roots(pattern.Plants);
+            for(int k=0;k<pattern.Plants;k++){
+                int i=k%pattern.Across,j=k/pattern.Across;
+                var offset=roots!=null?new Vector3(roots[k].X-(float)target.X,0,roots[k].Y-(float)target.Z):
+                    new Vector3((i+.5f-pattern.Across*.5f)*1.77f/pattern.Across,0,(j+.5f-pattern.Rows*.5f)*1.76f/pattern.Rows);
                 var point=View.OnGround(WorldView.Locate(target)+offset.Rotated(Vector3.Up,-Mathf.DegToRad(target.Degrees)))+Vector3.Up*(target.Kind=="glass"?.50f:Architecture.BedLift(target)+.24f);
                 if(View.Eye.IsPositionBehind(point))continue;
                 var screen=View.Eye.UnprojectPosition(point);
@@ -309,12 +312,14 @@ public partial class Hud
             T($"{good.Days} {(good.Days==1?"Tag":"Tage")} · {moist} %",Left+177,y+16,101,15,selected?Sub:Fade);
             T("× "+stock,Left+277,y+16,60,17,selected?Ochre:Ink,false,false,true);
         }
-        var p=Planting.For(Valley.Content.Goods[App.Crop],App.Density);
+        var chosen=App.Hover is {} cell?V.At(cell):null;
+        var area=chosen is {Grows:true,Owner:0,Form:{} field}?field.Area:4;
+        var p=Planting.For(Valley.Content.Goods[App.Crop],App.Density).On(area);
         DensityChoice(Left,503,Span);
-        T(Valley.Content.Goods[App.Crop].Name+(p.Plants==1?"   ·   Einzelpflanze":$"   ·   {p.Across} × {p.Rows}   ·   {p.PitchCm} × {p.RowCm} cm"),Left,559,Span,17,Green);
-        T($"{p.Portions} × Saat   ·   max. {p.Yield}   ·   Wasser {p.Water} %",Left,584,Span,17,Ink);
+        T(area!=4?$"{area:0.##} m²   ·   {p.Plants} Pflanzplätze":Valley.Content.Goods[App.Crop].Name+(p.Plants==1?"   ·   Einzelpflanze":$"   ·   {p.Across} × {p.Rows}   ·   {p.PitchCm} × {p.RowCm} cm"),Left,559,Span,17,Green);
+        T(area!=4?$"{p.Portions} × Saat  ·  max. {p.Yield}  ·  voll {Math.Ceiling(area*250)/100:0.##} l":$"{p.Portions} × Saat   ·   max. {p.Yield}   ·   Wasser {p.Water} %",Left,584,Span,17,Ink);
         // One bed takes its seed from one lot. Trade seed comes first unless a line was chosen in the seed bank.
-        var lot=Valley.SeedCrop(App.Crop)?V.SeedPlan(App.Crop,App.Density):null;
+        var lot=Valley.SeedCrop(App.Crop)?V.SeedPlan(App.Crop,App.Density,area):null;
         bool short_=V.FreeSeed(App.Crop)<p.Portions;
         T(short_?"Zu wenig Saatgut für dieses Muster":lot is {Ok:false}?"Saatposten reicht nicht   ·   Saatgutbank öffnen":
             p.GradePenalty>0?"Weniger Licht. Mehrertrag braucht N, P, K.":"Bodenbedarf pro Tag   ·   N "+p.N+"   P "+p.P+"   K "+p.K,Left,609,Span,16,Fade);
@@ -448,7 +453,8 @@ public partial class Hud
         var tile=F.Find(b.Id);
         bool bredBed=b.Owner==0&&b.Grows&&tile is {Crop.Length:>0}&&Valley.SeedCrop(tile.Crop);
         bool outdoor=b.Kind=="bed"&&b.Owner==0;
-        string heading=outdoor?(b.Raised?"Hochbeet":"Ebenerdig"):V.Owner(b.Owner);
+        bool divide=outdoor&&tile is {Crop:""};
+        string heading=divide&&b.Form?.Slice!=null?$"Teil · Beet {b.BedNumber}":outdoor?(b.Raised?"Hochbeet":"Ebenerdig"):V.Owner(b.Owner);
         Side($"{heading}   /   {b.Area:0.##} m²   ·   {b.Id}",tile is {Crop.Length:>0}?Valley.Content.Goods[tile.Crop].Name:b.Pavers?"Pflasterweg":b.Kind=="apple"?Valley.FruitName(b.Cultivar):b.Spec.Name,(bredBed?593:543)+(outdoor||tile!=null&&Bloom.Game.PerennialHerb(tile.Crop)?50:0));
         if(tile is {Crop.Length:>0}){
             var p=Planting.For(tile);
@@ -456,7 +462,7 @@ public partial class Hud
             int units=V.Game.HarvestUnits(tile),bred=V.LineYield(tile);
             // A line with a low yield level is no care problem: name the cause instead of asking for compost.
             bool lean=units<p.Yield&&bred<0&&units-bred>=p.Yield;
-            T(lean?$"Ertragsschwache Linie   ·   {units} statt {p.Yield}":units<p.Yield
+            T(tile.RemainingCrop>0?$"Teilernte · {units} noch auf dem Beet":lean?$"Ertragsschwache Linie   ·   {units} statt {p.Yield}":units<p.Yield
                 ?V.Nature.Damage>0&&V.History(tile)?.Missing>0?$"Umweltfolgen · {units} statt {p.Yield} · Standort prüfen":
                 tile.Ready||tile.Feed?$"Nährstoffmangel · Ertrag {units} statt {p.Yield}":$"Ertrag {units} von {p.Yield} · Kompost prüfen"
                 :(tile.Ready?$"Ertrag {units}   ·   Erntereife erreicht":$"Mindestfeuchte {p.Water} %   ·   Ertrag {units}")+(bred>0?"   ·   ertragreiche Linie":""),
@@ -641,7 +647,8 @@ public partial class Hud
                     App.UprootTarget=0;
                     if(App.Act(V.Order("uproot",b.At)))App.Open("");
                 },armed,size:16,control:armed?"Entfernen bestätigen":"Kultur entfernen",advice:"Auch vor der Reife möglich. Das Beet bleibt erhalten.");
-            }else RiskButton(Left+177,602,170,40,App.RemovePrompt?"Bestätigen":b.Kind=="pot"?"Einlagern":"Abbauen",()=>{
+            }else if(b.Form?.Slice!=null)Button(Left+177,602,170,40,"Bereiche zeigen",()=>OpenMixedBed(b),size:16);
+            else RiskButton(Left+177,602,170,40,App.RemovePrompt?"Bestätigen":b.Kind=="pot"?"Einlagern":"Abbauen",()=>{
                 if(!App.RemovePrompt){App.RemovePrompt=true;return;}
                 if(App.Act(V.Dismantle(b.Id),true))App.Open("");
             },App.RemovePrompt);
@@ -652,7 +659,9 @@ public partial class Hud
             if(!outdoor)T("Wurzeln bleiben",Left+181,672,166,15,Green);
         }
         if(outdoor){
-            Button(Left+(perennial?177:0),bredBed?702:652,perennial?170:Span,40,perennial?(b.Raised?"Ebenerdig":"Zum Hochbeet"):b.Raised?"Wieder ebenerdig anlegen":"Zum Hochbeet umbauen",()=>{
+            if(divide)Button(Left,652,170,40,"Mischkultur",()=>OpenMixedBed(b),size:16,control:"Mischkultur",
+                advice:"Dieses Beet in getrennt bepflanzbare Bereiche unterteilen oder wieder vereinen.");
+            Button(Left+(perennial||divide?177:0),bredBed?702:652,perennial||divide?170:Span,40,perennial||divide?(b.Raised?"Ebenerdig":"Zum Hochbeet"):b.Raised?"Wieder ebenerdig anlegen":"Zum Hochbeet umbauen",()=>{
                 if(!App.Act(V.ChangeBed(b.Id,!b.Raised),true))return;
                 App.RemovePrompt=false;
                 View.UpdateBedFocus(V.By(b.Id)!);

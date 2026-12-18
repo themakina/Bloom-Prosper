@@ -79,6 +79,8 @@ internal static class SnapshotRules
         Require(s.Sites.Count(x => x.Outline == "pump") <= 1 &&
                 (s.Water.Reserve == 0 && s.Water.Program==null || s.Sites.Any(x => x.Kind == "pump")), "Regenstation");
         Require(s.Plans==null||s.Plans.Count is >0 and <=Blueprint.Limit&&s.Plans.All(item=>item is {Valid:true}),"Bauphasen");
+        Require(Valley.ValidSections(s),"Vollständige Mischbeete");
+        foreach(var t in f.Tiles)t.SquareMetres=sites[t.Id].Form?.Area??4;
         ValidateFarm(f, s, sites);
 
         var valley = new Valley(s, applyWeather: loading);
@@ -151,6 +153,8 @@ internal static class SnapshotRules
                     (t.Last == "" || book.Crop(t.Last)) && t.Care >= 0 && t.Soil.N is >= 0 and <= 100 &&
                     t.Soil.P is >= 0 and <= 100 && t.Soil.K is >= 0 and <= 100 &&
                     t.Soil.ValidMoisture, "Beet und Boden");
+            Require(t.RemainingCrop==0&&t.PickedCrop==0||t.SquareMetres>4&&book.Crop(t.Crop)&&t.Age>=book.Goods[t.Crop].Days&&
+                t.RemainingCrop>0&&t.PickedCrop>0&&(long)t.RemainingCrop+t.PickedCrop<=Planting.For(book.Goods[t.Crop],1).On(t.SquareMetres).Yield+Valley.YieldRoom(t.Crop),"Teilernten");
             Require(t.Exposure is >=0 and <=2&&(t.Crop!=""||t.Exposure==0),"Standortbelastung");
             Require(Planting.Valid(t.Density) && (t.Crop!=""||t.Density==0),"Pflanzabstand");
             Require(t.Crop == "" ? t.Age == 0 && t.Round == 0 : book.Crop(t.Crop) &&
@@ -241,10 +245,14 @@ internal static class SnapshotRules
                     a.Work < Valley.Length(a.Jobs[0]), "Arbeitszeit");
             Require(a.Jobs.Count <= (i == 0 ? 129 : i == 1 ? 2 : 1) &&
                     (i != 1 || v.Shift || !v.HelperPresent || v.PendingPurchase is {Courier:true,Carrier:1} || v.S.Shifts>0&&v.S.Shifts==v.F.Day-1), "Arbeitsliste");
+            Require(a.Jobs.All(j=>j.PourLeft==0&&j.PourGoal==0||i==0&&j.Tool=="water"&&j.PourGoal is >0 and <=100&&j.PourGoal%.1m==0&&j.DoseLitres==null&&j.PourLeft>0&&j.PourLeft%.01m==0&&
+                v.F.Find(j.Id) is {SquareMetres:>4,Crop.Length:>0,Ready:false} t&&j.PourLeft<=decimal.Ceiling((decimal)t.SquareMetres*250m)/100m&&
+                j.PourGoal<=Irrigation.After(t,j.PourLeft)+.7m),"Gießrest");
+            Require(a.Jobs.All(j=>j.SeedUnits==0||j.Tool=="sow"&&j.SeedUnits>0),"Saatmenge");
             Require(a.Jobs.All(j=>!j.CutBack||i==0&&j.Tool=="harvest"&&Bloom.Game.PerennialHerb(j.K)&&v.F.Find(j.Id)?.Crop==j.K),"Rückschnitt");
-            Require(a.Jobs.All(j=>j.Form==null||i==0&&j.Tool=="hoe"&&j.BedSite(0).ValidBays),"Beetkontur");
+            Require(a.Jobs.All(j=>j.Form==null||i==0&&j.Tool=="hoe"&&j.Form.Slice==null&&BedOutline.Individual(j.Form.Style)&&j.BedSite(0).ValidBays),"Beetkontur");
             Require(a.Jobs.All(j=>j.Cut==0||i==0&&j.Tool=="mow"),"Mähbereich");
-            Require(a.Jobs.All(j=>j.DoseLitres==null||i==0&&j.Tool=="water"&&j.WaterTarget==null&&Irrigation.ValidDose(j.DoseLitres)),"Wassermenge");
+            Require(a.Jobs.All(j=>j.DoseLitres==null||i==0&&j.Tool=="water"&&j.WaterTarget==null&&Irrigation.ValidPour(j.DoseLitres,v.F.Find(j.Id))),"Wassermenge");
             Require(a.Jobs.All(j=>j.WaterTarget==null||i==0&&j.Tool=="water"&&j.WaterTarget is >=0 and <100),"Gießziel");
             Require(a.Jobs.All(j=>(j.Line==0||i==0&&j.Tool=="sow"&&j.Line>0)&&(j.Mate==0||i==0&&j.Tool=="cross"&&j.Mate>0)),"Zuchtauftrag");
             Cell at = a.Next ?? a.At;
@@ -386,7 +394,7 @@ internal static class SnapshotRules
                         {
                             "sow" => Valley.Content.Crop(job.K) && tile.Crop == "",
                             "harvest" => tile.Ready,
-                            "water" => !v.Game.Wet(tile) && v.S.Water.Need(tile) > 0,
+                            "water" => job.PourLeft>0||!v.Game.Wet(tile) && v.S.Water.Need(tile) > 0,
                             "feed" => !tile.Feed && !tile.Ready,
                             "weed" => tile.Weed,
                             _ => false

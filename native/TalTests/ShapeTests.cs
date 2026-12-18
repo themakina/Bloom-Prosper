@@ -24,10 +24,36 @@ public static class ShapeTests
             v=ValleyStore.Decode(ValleyStore.Encode(v));
             Check(v.By(site.Id) is {Raised:false,Form:not null} plot&&plot.Area==shape.Area&&
                 plot.Cells().All(c=>v.At(c)==plot),"Freies Beet nach Neustart");
-            Check(v.Order("sow",site.At,"radish").Ok,"Aussaat auf Kontur");
+            int use=(int)Math.Ceiling(area/4);
+            Check(!v.Order("sow",site.At,"radish").Ok&&!v.Busy,"Zu wenig Saat "+style);
+            Check(v.Buy("radish",use-v.F.Seeds["radish"]).Ok,"Saat nachkaufen");
+            Check(v.Order("sow",site.At,"radish").Ok&&v.FreeSeed("radish")==0,"Aussaat auf Kontur");
+            v=ValleyStore.Decode(ValleyStore.Encode(v));
+            Check(v.Player.Jobs.Single().SeedCost==use,"Reservierte Saatmenge");
             for(int n=0;n<2000&&v.Busy;n++)v.Advance(.1);
-            Check(ValleyStore.Decode(ValleyStore.Encode(v)).F.Find(site.Id)!.Crop=="radish","Saat erhalten");
+            Check(ValleyStore.Decode(ValleyStore.Encode(v)).F.Find(site.Id)!.Crop=="radish"&&v.F.Seeds["radish"]==0,"Saat erhalten");
+            var tile=v.F.Find(site.Id)!;
+            int plants=Bloom.Planting.For(tile).Plants;
+            Check(plants==(int)Math.Round(16*area/4,MidpointRounding.AwayFromZero)&&
+                shape.Roots(plants).All(p=>shape.Contains(p.X,p.Y)),"Anzahl und tatsächliche Kontur der Pflanzen");
+            Check(v.Order("water",site.At).Ok,"Wasser holen");
+            for(int n=0;n<10000&&v.Busy;n++)v.Advance(.1);
+            Check(!v.Busy&&v.Game.Moisture(tile)==100&&v.S.Water.Total==decimal.Ceiling((decimal)area*250)/100,"Wasser je Fläche "+v.S.Water.Total);
+            Check(v.Finish().Ok,"Wachstumsnacht");v=ValleyStore.Decode(ValleyStore.Encode(v));
+            Check(v.History(v.F.Find(site.Id)!)?.Shoots?.Length==plants*4,"Individuelle Pflanzengesundheit");
+            if(style==PlotStyle.Oval){
+                tile=v.F.Find(site.Id)!;
+                tile.Age=tile.Definition.Days;
+                var ready=v.PlanMorning(new(CareWater.Aus,Harvest:CareHarvest.Alles));
+                Check(ready.Harvest==7&&ready.Trips==2&&v.StartMorning(ready).Ok,"7 Einheiten auf zwei Wegen");
+                for(int n=0;n<8000&&v.Busy&&v.InHand<6;n++)v.Advance(.1);
+                Check(v.InHand==6&&tile.RemainingCrop==1,"Voller Handkorb");
+                v=ValleyStore.Decode(ValleyStore.Encode(v));
+                for(int n=0;n<8000&&v.Busy;n++)v.Advance(.1);
+                Check(!v.Busy&&v.InHand==0&&v.Stock==7&&v.F.Find(site.Id)!.Crop=="","Zweite Lieferung");
+            }
         }
+        MixedPlanting();
         var g=Valley.Create(263);
         var rotated=new Blueprint("bed",[new(0,0),new(2,4)],(int)PlotStyle.Triangle).MoveTo(new(4,0),1)!;
         Check(g.PrepareBeds(rotated.Points,PlotStyle.Triangle,turn:rotated.Direction).Ok,"Quer gedrehtes Dreieck");
@@ -38,7 +64,54 @@ public static class ShapeTests
             !g.PrepareBeds([g.Home.At,g.Home.At],PlotStyle.Oval).Ok&&
             !g.PrepareBeds([new(10,10),new(22,22)],PlotStyle.Triangle).Ok&&!g.Busy,"Ungültige Konturen");
         Check(g.PrepareBeds([new(0,0),new(0,2),new(6,4)],PlotStyle.Marks).Ok&&g.Player.Jobs.Count==3,"Pinsel ohne Verbindung");
-        Console.WriteLine("OK FREIBEETE · Kreis, Dreieck und konkaves L, je ein Beet, Saat, Weg in der Aussparung, Umbau, Bauphase, Speichern, fremdes Land und Kreuzung");
+        Console.WriteLine("OK FREIBEETE · Kreis, Dreieck und konkaves L, je ein Beet, Saat, zwei Erntewege am Kreis, Weg in der Aussparung, Umbau, Bauphase, Speichern, fremdes Land und Kreuzung");
+    }
+    static void MixedPlanting(){
+        var v=Valley.Create(263);
+        void Do(Bloom.Result r){
+            Check(r.Ok,r.Message);
+            for(int i=0;i<8000&&v.Busy;i++)v.Advance(.1);
+            Check(!v.Busy,"Auftrag abgeschlossen");
+        }
+        Do(v.PrepareBeds([new(0,0),new(4,0),new(4,4),new(0,4)],PlotStyle.Polygon,raised:true));
+        var b=v.S.Sites.Single(x=>x.Kind=="bed");
+        Do(v.SplitBed(b.Id,false,3));
+        var right=v.At(new(3,0))!;
+        var left=v.At(new(0,0))!;
+        Check(left.Area==12&&right.Area==4&&right.BedNumber==left.Id&&right.Id!=left.Id,"Zwei Teile");
+        Check(v.PlanSeed("radish",0,2).Required==4&&v.PlanSeed("radish",1,2).Required==8,"Saatbedarf über beide Bereiche");
+        Do(v.Order("sow",left.At,"radish"));Do(v.Buy("chive"));Do(v.Order("sow",right.At,"chive"));
+        Check(!v.JoinBed(right.Id).Ok&&!v.SplitBed(left.Id,false,1).Ok&&!v.Dismantle(right.Id).Ok,"Schutz vor Verlust");
+        Do(v.ChangeBed(right.Id,false));
+        v=ValleyStore.Decode(ValleyStore.Encode(v));
+        var t=v.F.Find(left.Id)!;
+        Check(v.By(left.Id)?.Raised==false&&v.By(right.Id)?.Raised==false&&v.F.Find(right.Id)?.Crop=="chive","Rahmen und Kulturen");
+        var morning=v.PlanMorning(new(CareWater.Auffüllen),[left.Id]);
+        Check(morning.Block==""&&morning.Water==30&&morning.Refill==3,"Drei Kannen in Morgenrunde "+morning.Block);
+        Check(v.StartMorning(morning).Ok,"Runde starten");
+        for(int i=0;i<8000&&v.Busy&&v.S.Water.Total==0;i++)v.Advance(.1);
+        Check(v.S.Water.Total==12&&v.Busy,"Erste Kanne");
+        v=ValleyStore.Decode(ValleyStore.Encode(v));t=v.F.Find(left.Id)!;
+        Do(Bloom.Result.Yes(""));
+        Check(v.S.Water.Total==30&&v.Game.Moisture(t)==100&&v.Game.Moisture(v.F.Find(right.Id)!)==0,"Wasser getrennt");
+        t.Age=t.Definition.Days;int units=v.Game.HarvestUnits(t);
+        Check(units==3*t.Definition.Yield,"Dreifacher Ertrag");
+        var harvest=v.PlanMorning(new(CareWater.Aus,Harvest:CareHarvest.Alles),[left.Id]);
+        Check(harvest.Harvest==units&&harvest.Trips==1&&harvest.Block=="","Erntevorschau und Wege "+harvest.Block);
+        Check(v.Order("harvest",left.At).Ok,"Ernte");
+        for(int i=0;i<8000&&v.Busy&&v.Stock==0;i++)v.Advance(.1);
+        Check(v.Stock>0&&v.Stock<units&&t.RemainingCrop+v.Stock==units,"Erste Ladung");
+        v=ValleyStore.Decode(ValleyStore.Encode(v));
+        Do(Bloom.Result.Yes(""));
+        Check(v.Stock==units&&v.F.Find(left.Id)!.Crop==""&&v.F.Find(right.Id)!.Crop=="chive","Kein Verlust, keine Doppelernte");
+        Do(v.Order("uproot",right.At));Do(v.JoinBed(right.Id));
+        v=ValleyStore.Decode(ValleyStore.Encode(v));
+        Check(v.F.Tiles.Count==1&&v.By(b.Id)!.Area==16&&v.F.Find(b.Id)!.Soil.ExactMoisture==75,"Wieder vereint");
+        var c=Valley.Create(263);
+        Check(c.PrepareBeds([new(0,0),new(1,1)],PlotStyle.Rectangle).Ok,"Altes Raster");
+        while(c.Busy)c.Advance(.1);
+        Check(c.SplitBed(c.At(new(0,0))!.Id,true,1).Ok&&c.F.Tiles.All(p=>p.SquareMetres==2),"Standardbeet halbieren");
+        Console.WriteLine("OK MISCHKULTUR · 12 und 4 m², zwei Kulturen, 30 l nur links, drei Kannen, Teilladung geladen, Umbau, Zusammenführen und Standardbeet");
     }
     public static void Run()
     {
