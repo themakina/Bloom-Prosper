@@ -47,9 +47,12 @@ def three(dist, archive):  # ↳ Definiert die Funktion three
 
 def edit_once(file, old, new):  # ↳ Definiert die Funktion edit_once
     text = file.read_text(encoding='utf-8')  # ↳ Setzt text auf file.read_text(encoding='utf-8')
-    if text.count(old) != 1:  # ↳ Prüft die Bedingung text.count(old) != 1
-        raise ValueError(f'Abgleich mit dem Hauptprojekt erforderlich · {file.name} · {old}')  # ↳ Bricht mit ValueError(f'Abgleich mit dem Hauptprojekt… ab.
-    file.write_text(text.replace(old, new), encoding='utf-8')  # ↳ Ruft file.write_text auf.
+    between = r'(?:  // \u21b3 [^\r\n]*)?\n'  # ↳ Erlaubt an einem Zeilenwechsel nur einen optionalen deutschen Randkommentar.
+    pattern = between.join(re.escape(line) for line in old.split('\n'))  # ↳ Verlangt den ursprünglichen Code samt Reihenfolge und Einrückung.
+    changed, hits = re.subn(pattern, lambda _: new, text)  # ↳ Ersetzt den vollständigen Abschnitt in der privaten Vorschaukopie.
+    if hits != 1:  # ↳ Bricht bei fehlender oder mehrfach vorhandener Vorlage vor dem Schreiben ab.
+        raise ValueError(f'Abgleich mit dem Hauptprojekt erforderlich · {file.name} · {old}')  # ↳ Nennt die zu prüfende Textstelle.
+    file.write_text(changed, encoding='utf-8')  # ↳ Schreibt ausschließlich die geprüfte Fassung.
 
 
 def browser_platform(core):  # ↳ Definiert die Funktion browser_platform
@@ -86,8 +89,11 @@ def build(root, args):  # ↳ Definiert die Funktion build
     page = dist/'index.html'  # ↳ Setzt page auf dist/'index.html'
     page.write_text(page.read_text(encoding='utf-8').replace('@VERSION@', version), encoding='utf-8')  # ↳ Ruft page.write_text auf.
     shutil.copytree(SOURCE/'app', root/'app', ignore=shutil.ignore_patterns('obj','bin'))  # ↳ Ruft shutil.copytree auf.
-    for filename in ['Fraunces.woff','Fraunces-Lizenz.txt','Nunito.woff','Nunito-Lizenz.txt']:  # ↳ Steuert die Schleife mit filename in…
-        shutil.copyfile(PROJECT/'assets'/filename, dist/filename)  # ↳ Ruft shutil.copyfile auf.
+    for font in ['Fraunces', 'Nunito']:  # ↳ Die WOFF-Dateien liegen direkt neben dem Stylesheet der aktiven Vorschau.
+        if not (dist/f'{font}.woff').read_bytes().startswith(b'wOFF'):  # ↳ Verlangt für jede verwendete Schrift eine gültige WOFF-Kennung.
+            raise ValueError(f'Ungültige Webschrift · {font}')  # ↳ Zeigt die betroffene Schrift beim Erstellen an.
+        license_name = f'{font}-Lizenz.txt'  # ↳ Behält die bereits verlinkten Namen der Lizenztexte bei.
+        shutil.copyfile(PROJECT/'native'/'Licenses'/license_name, dist/license_name)  # ↳ Verwendet dieselbe Lizenzquelle wie der Windows-Export.
     three(dist, args.three)  # ↳ Ruft three auf.
     shutil.copyfile(SOURCE/'export/PreviewModel.cs', tal/'PreviewModel.cs')  # ↳ Ruft shutil.copyfile auf.
     shutil.copyfile(tal/'Main.tscn', tal/'Preview.tscn')  # ↳ Ruft shutil.copyfile auf.
