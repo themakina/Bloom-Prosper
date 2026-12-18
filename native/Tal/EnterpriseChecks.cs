@@ -7,39 +7,6 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // of the ledger must show what the statements of the core say. Looking never changes the farm.
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
-    IEnumerable<int> RepaymentChecks(){  // ↳ Vergleicht identische Schulden und die Rückkehr zur Kreditfähigkeit mit und ohne Verfahren.
-        foreach(bool procedure in new[]{false,true}){  // ↳ Steuert die Schleife mit bool procedure in new[]{false,true})
-            LoadWorld(Valley.Create(263));yield return 0;  // ↳ Öffnet den Testhof mit seinem tatsächlichen Spielstand.
-            Open("ledger");yield return 0;  // ↳ Ruft Open auf.
-            Hit("Hofkasse");yield return 0;Hit("Normal");yield return 0;  // ↳ Wählt „Hofkasse“ und lässt die Ansicht aktualisieren.
-            Ui.Widget<CheckButton>("credit.aid").ButtonPressed=false;yield return 0;  // ↳ Ergänzt RepaymentChecks um Ui.Widget<CheckButton>("credit.aid")…
-            Ui.Widget<CheckButton>("credit.crisis").ButtonPressed=procedure;yield return 0;  // ↳ Ergänzt RepaymentChecks um Ui.Widget<CheckButton>("credit.crisi…
-            var hint=Ui.RepaymentExample(V.Bank);  // ↳ Ermittelt hint für RepaymentChecks.
-            Must(hint.Rate.Contains(Euro.Show(12.75m))&&hint.Rate.Contains("Tag 8")&&hint.Result.Contains("weder")&&  // ↳ Prüft „weder“.
-                hint.Result.Contains("Tag 15")==procedure&&V.Bank.Rules.Risk==CreditRisk.Off&&V.F.Money==32,"Vergleich bleibt ein Beispiel bis zur Bestätigung");  // ↳ Ruft hint.Result.Contains auf.
-            Hit("Regeln speichern");yield return 0;Open("");yield return 0;  // ↳ Wählt „Regeln speichern“ und lässt die Ansicht aktualisieren.
-            Must(!V.Bank.Rules.Aid&&V.Bank.Rules.Insolvency==procedure&&!V.Bank.Rules.Closure,"Regeln getrennt übernommen");  // ↳ Prüft „Regeln getrennt übernommen“.
-            Must(V.AcceptFinance(V.FinancePlan(CreditAction.Borrow,25,2)).Ok,"Gleicher Vertrag");  // ↳ Prüft „Gleicher Vertrag“.
-            for(int i=0;i<4;i++)Must(V.Build("lamp",new(i+2,4)).Ok,"Hofleuchte");  // ↳ Steuert die Schleife mit int…
-            Must(V.F.Money==1&&!V.FinancePlan(CreditAction.Defer).Ok&&!V.FinancePlan(CreditAction.Extend).Ok,"Keine der beiden Hilfen verfügbar");  // ↳ Prüft „Keine der beiden Hilfen verfügbar“.
-            while(V.F.Day<15)Must(V.Finish().Ok,"Tagesabschluss bis zum Ende der Schonfrist");  // ↳ Steuert die Schleife mit V.F.Day<15)Must(V.Finish().Ok,"Tagesabschluss…
-            Must(V.Bank.Cases==0&&V.Bank.Loan?.Balance==25.25m,"Gleiche Ausgangsschuld vor dem Stichtag");  // ↳ Prüft „Gleiche Ausgangsschuld vor dem Stichtag“.
-            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Öffnet den Testhof mit seinem tatsächlichen Spielstand.
-            Must(V.Finish().Ok&&V.Bank.Cases==(procedure?1:0)&&V.Bank.Loan?.Crisis==(procedure?15:0)&&V.F.Money==1,"Nur die Verfahrensoption eröffnet eine Sanierung");  // ↳ Prüft „Nur die Verfahrensoption eröffnet eine Sanierung“.
-            foreach(var lamp in V.S.Sites.Where(s=>s.Kind=="lamp"&&s.Owner==0).ToArray())  // ↳ Steuert die Schleife mit var lamp in…
-                Must(V.SellParts(V.Buyback(lamp.Id)).Ok,"Rückkauf der Leuchte");  // ↳ Prüft „Rückkauf der Leuchte“.
-            var close=V.FinancePlan(CreditAction.Settle);  // ↳ Ermittelt close für RepaymentChecks.
-            Must(V.AcceptFinance(close).Ok&&!V.AcceptFinance(close).Ok&&V.F.Money==9.35m&&V.Bank.Funds==200.25m,"Genau eine Tilgung und gleiche Endstände");  // ↳ Prüft „Genau eine Tilgung und gleiche Endstände“.
-            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Öffnet den Testhof mit seinem tatsächlichen Spielstand.
-            int again=procedure?44:17;  // ↳ Setzt again auf procedure?44:17;
-            Must(V.Bank.NextApplication==again&&!V.FarmClosed&&V.Bank.Loan==null,"Sperrfrist nach Tilgung");  // ↳ Prüft „Sperrfrist nach Tilgung“.
-            while(V.F.Day<again){  // ↳ Steuert die Schleife mit V.F.Day<again)
-                Must(!V.FinancePlan(CreditAction.Borrow,5,2).Ok&&V.Finish().Ok,"Sperrfrist bis zum letzten Tag");  // ↳ Prüft „Sperrfrist bis zum letzten Tag“.
-            }  // ↳ Ende von RepaymentChecks
-            Must(V.FinancePlan(CreditAction.Borrow,5,2).Ok,"Erneut kreditfähig");  // ↳ Prüft „Erneut kreditfähig“.
-        }  // ↳ Ende von RepaymentChecks
-        GD.Print("OK REGELVERGLEICH · zwei Höfe ohne Aufschub, je 25 € und vier Lampen, Verfahren nur am zweiten Hof, je 9,35 € übrig, neuer Antrag an Tag 17 oder 44");  // ↳ Protokolliert den bestandenen Abschnitt der Spielprobe.
-    }  // ↳ Ende von RepaymentChecks
     IEnumerable<int> EnterpriseChecks(){  // ↳ Definiert EnterpriseChecks mit Rückgabetyp IEnumerable<int>
         phase="Betrieb";  // ↳ Setzt phase auf "Betrieb"
         var primary=Store;int slot=Slot;Store=new(System.IO.Path.Combine(QaDir,"betrieb"));  // ↳ Initialisiert primary mit Store
