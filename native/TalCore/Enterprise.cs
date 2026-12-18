@@ -88,10 +88,12 @@ public sealed class CostDay  // ↳ Definiert die Klasse CostDay
 {  // ↳ Beginn von CostDay
     public int Day;  // ↳ Legt Day vom Typ int an
     public decimal Labour,Written,Depreciation,Disposal;  // ↳ Legt Labour, Written, Depreciation, Disposal vom Typ decimal an
+    // BP-065.23 · Buchwert der zurückgegebenen Vorräte. Die Gutschrift ist eine eigene Einnahme.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal Returned;  // ↳ Legt Returned vom Typ decimal an
     [JsonConverter(typeof(SortedMap<decimal>))]public Dictionary<string,decimal> Stocked=[],Invested=[];  // ↳ Legt Stocked, Invested vom Typ Dictionary<string,decimal> an
     [JsonConverter(typeof(SortedMap<ProductLine>))]public Dictionary<string,ProductLine> Products=[];  // ↳ Initialisiert Products mit []
     public decimal Kept=>Labour+Stocked.Values.Sum()+Invested.Values.Sum();  // ↳ Kept liefert Labour+Stocked.Values.Sum()+Invested…
-    public decimal Out=>Written+Products.Values.Sum(p=>p.Out);  // ↳ Out liefert Written+Products.Values.Sum(p=>p.Out)
+    public decimal Out=>Written+Returned+Products.Values.Sum(p=>p.Out);  // ↳ Out liefert Written+Returned+Products.Values.Sum(p=>p…
 }  // ↳ Ende von CostDay
 // Straight-line wear from the day after Day. Life zero never wears (land).
 public sealed record Asset(int Day,string Kind,string Name,decimal Cost,int Life,int Site=0)  // ↳ Definiert den Datensatz Asset
@@ -290,14 +292,24 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(take>=value)inputs.Remove(key);else inputs[key]=value-take;  // ↳ Entfernt key aus inputs, falls take>=value
         if(take>0)Tally(to().Parts,part,take);  // ↳ Ruft Tally auf, falls take>0
     }  // ↳ Ende von UseInput
-    // Verworfene eigene Saat verlässt den Bestand mit ihrem anteiligen Wert als Verlust.
+    // Freie eigene Saat zum anteiligen Buchwert abschreiben. Reservierte Portionen behalten ihren Wert.
     void DropInput(string key,int before){  // ↳ Definiert die Aktion DropInput
+        decimal value=RemoveStockValue(key,before,null);  // ↳ Initialisiert value mit RemoveStockValue(key,before,null)
+        if(value>0)CostToday().Written+=value;  // ↳ Ergänzt CostToday().Written um value, falls value>0
+    }  // ↳ Ende von DropInput
+    // BP-065.23 · Eine Rückgabe wird erst bei Übergabe bezahlt. Ein verlorener Mengenrabatt
+    // bleibt Teil des Buchwerts der übrigen Packungen und erhöht deren spätere Verbrauchskosten.
+    void ReturnInput(string key,int before,decimal refund){  // ↳ Definiert die Aktion ReturnInput
+        decimal value=RemoveStockValue(key,before,refund);  // ↳ Initialisiert value mit RemoveStockValue(key,before,refund)
+        if(value>0)CostToday().Returned+=value;  // ↳ Ergänzt CostToday().Returned um value, falls value>0
+    }  // ↳ Ende von ReturnInput
+    decimal RemoveStockValue(string key,int before,decimal? refund){  // ↳ Definiert RemoveStockValue mit Rückgabetyp decimal
         var inputs=Books.Inputs;  // ↳ Initialisiert inputs mit Books.Inputs
         int gone=before-Supply(key);  // ↳ Initialisiert gone mit before-Supply(key)
-        if(gone<=0||!inputs.TryGetValue(key,out decimal value))return;  // ↳ Beendet den Aufruf, falls gone<=0||!inputs.TryGetValue(key,out…
-        decimal take=gone>=before?value:Euro.Round(value*gone/before);  // ↳ Initialisiert take mit je nach gone>=before entweder value oder Euro.Round…
+        if(gone<=0||!inputs.TryGetValue(key,out decimal value))return 0;  // ↳ Liefert 0, falls gone<=0||!inputs.TryGetValue(key,out…
+        decimal take=gone>=before?value:refund.HasValue?Math.Min(value,refund.Value):Euro.Round(value*gone/before);  // ↳ Initialisiert take mit je nach gone>=before entweder value oder refund.HasValue?M…
         if(take>=value)inputs.Remove(key);else inputs[key]=value-take;  // ↳ Entfernt key aus inputs, falls take>=value
-        if(take>0)CostToday().Written+=take;  // ↳ Ergänzt CostToday().Written um take, falls take>0
+        return take;  // ↳ Liefert take
     }  // ↳ Ende von UseInput
     void KeepInput(string account,string key,decimal cost){  // ↳ Definiert die Aktion KeepInput
         Tally(Books.Inputs,key,cost);  // ↳ Ruft Tally auf

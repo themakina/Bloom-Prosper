@@ -130,6 +130,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von LessonTick
     (string key,string title) Advice(){  // ↳ Definiert Advice mit Rückgabetyp (string key,string title)
         if(V.PendingPurchase is {} p){  // ↳ Führt den Zweig aus, wenn V.PendingPurchase is {} p
+            if(p.Leg==CargoLeg.Back)return ("pickup",p.OnBoard>0?$"{p.OnBoard} Stück unterwegs zum Markt · Geld bei Abgabe":$"{p.Total()-p.Delivered} Stück für die Rückgabe · Fahrt prüfen");  // ↳ Liefert ("pickup",p.OnBoard>0?$"{p.OnBoard} Stück…, falls p.Leg==CargoLeg.Back
             if(p.OnBoard>0)return ("pickup",$"{p.OnBoard} Stück unterwegs · Verfügbarkeit nach dem Entladen");  // ↳ Liefert ("pickup",$"{p.OnBoard} Stück unterwegs ·…, falls p.OnBoard>0
             return ("pickup",$"{p.Total()-p.Delivered} Stück bezahlt · Abholung prüfen");  // ↳ Liefert ("pickup",$"{p.Total()-p.Delivered} Stück…
         }  // ↳ Ende von Bedingung V.PendingPurchase is {} p

@@ -2,7 +2,8 @@ using Bloom;  // ↳ Importiert Bloom
 using static Bloom.Result;  // ↳ Importiert Bloom.Result
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public enum CargoLeg { Shopping, Direct, FromHome, ToHome }  // ↳ Definiert die Aufzählung CargoLeg
+// Back kennzeichnet den Rückweg unbenutzter Ware vom Hauslager zum Fachmarkt (Returns.cs).
+public enum CargoLeg { Shopping, Direct, FromHome, ToHome, Back }  // ↳ Definiert die Aufzählung CargoLeg
 
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
@@ -18,10 +19,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von PartInventory
 
     Site Pickup(CollectOrder o)=>o.Leg switch{  // ↳ Pickup liefert den passenden Fall für o.Leg
-        CargoLeg.FromHome=>Home,CargoLeg.ToHome=>By(o.Yard)!,_=>Market  // ↳ Für CargoLeg.FromHome gilt Home
+        CargoLeg.FromHome or CargoLeg.Back=>Home,CargoLeg.ToHome=>By(o.Yard)!,_=>Market  // ↳ Für CargoLeg.FromHome or… gilt Home
     };  // ↳ Ende von Pickup
-    Site DestinationOf(CollectOrder o)=>o.Leg is CargoLeg.Direct or CargoLeg.FromHome?By(o.Yard)!:Home;  // ↳ DestinationOf liefert je nach o.Leg is CargoLeg.Direct… entweder By(o.Yard)! oder Home
+    Site DestinationOf(CollectOrder o)=>o.Leg is CargoLeg.Direct or CargoLeg.FromHome?By(o.Yard)!:o.Leg==CargoLeg.Back?Market:Home;  // ↳ DestinationOf liefert je nach o.Leg is CargoLeg.Direct… entweder By(o.Yard)! oder o.Leg==CargoLeg…
     public string JourneyName(CargoLeg leg,int yard){  // ↳ Definiert JourneyName mit Rückgabetyp string
+        if(leg==CargoLeg.Back)return "Hauslager → Fachmarkt";  // ↳ Liefert "Hauslager → Fachmarkt", falls leg==CargoLeg.Back
         string name=By(yard)?.BuildAs is {} kind?Spec.All[kind].Name+" № "+yard:"Baustelle";  // ↳ Initialisiert name mit je nach By(yard)?.BuildAs is {}… entweder Spec.All[kind]… oder "Baustelle"
         return leg switch{  // ↳ Liefert den passenden Fall für leg
             CargoLeg.Direct=>"Fachmarkt → "+name,  // ↳ Für CargoLeg.Direct gilt "Fachmarkt → "+name
@@ -34,6 +36,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     string FitsProject(CollectOrder o){  // ↳ Definiert FitsProject mit Rückgabetyp string
         if(!Enum.IsDefined(o.Leg))return "Transportart prüfen.";  // ↳ Liefert "Transportart prüfen.", falls !Enum.IsDefined(o.Leg)
         if(o.Leg==CargoLeg.Shopping)return o.Yard==0?"":"Ziel der Bestellung prüfen.";  // ↳ Liefert je nach o.Yard==0 entweder "" oder "Ziel der…, falls o.Leg==CargoLeg.Shopping
+        if(o.Leg==CargoLeg.Back)return FitsReturn(o);  // ↳ Liefert FitsReturn(o), falls o.Leg==CargoLeg.Back
         if(By(o.Yard) is not {Kind:"yard"} yard||WorkAt(o.Yard) is not {} state)return "Baustelle nicht verfügbar.";  // ↳ Liefert "Baustelle nicht verfügbar.", falls By(o.Yard) is not {Kind:"yard"}…
         if(Player.Jobs.Any(j=>j.Id==yard.Id&&AssemblyJob(j.Tool)))return "Die Montage läuft noch.";  // ↳ Liefert "Die Montage läuft noch.", falls Player.Jobs.Any(j=>j.Id==yard…
         var recipe=Buildings[yard.BuildAs!];  // ↳ Initialisiert recipe mit Buildings[yard.BuildAs!]
@@ -107,8 +110,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     public Result EndTransfer(){  // ↳ Definiert EndTransfer mit Rückgabetyp Result
         if(PendingPurchase is not {Carrier:-1,FromShop:false})return No("Nur pausierte Hoftransporte können beendet werden.");  // ↳ Meldet die Ablehnung „Nur pausierte Hoftransporte können beendet werden.“, falls PendingPurchase is not {Carrier:-1…
+        bool back=Returning;  // ↳ Initialisiert back mit Returning
         S.Retail!.Order=null;Revision++;  // ↳ Setzt S.Retail!.Order auf null
-        return Yes("Restliche Wege entfallen. Bereits entladene Ware bleibt vor Ort.");  // ↳ Ruft Yes auf
+        return Yes(back?"Rückgabe beendet. Was noch im Hauslager liegt, bleibt dort.":"Restliche Wege entfallen. Bereits entladene Ware bleibt vor Ort.");  // ↳ Ruft Yes auf
     }  // ↳ Ende von EndTransfer
 
     // All uninstalled material belongs to exactly one of three places: depot, site or carrier.

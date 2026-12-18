@@ -35,7 +35,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T($"Saatgut   {shopSeedPage+1} / {(Main.CropsList.Length+SeedRows-1)/SeedRows}",294,232,140,19,Ink,true,true);  // ↳ Ruft T auf
         Button(440,214,76,36,"›",()=>shopSeedPage++,  // ↳ Bietet „›“ als Aktion an
             blocked:((shopSeedPage+1)*SeedRows<Main.CropsList.Length)?null:"Es gibt keine weiteren Einträge.",size:21,control:"Sortiment weiter");  // ↳ Übergibt ((shopSeedPage+1)*SeedRows<Main.CropsList…
-        LinkButton(560,141,140,41,V.PendingPurchase==null?"Fachmarkt":"Abholung",()=>OpenStore(),false,control:"Fachmarkt");  // ↳ Ruft LinkButton auf
+        LinkButton(560,141,140,41,V.PendingPurchase==null?"Fachmarkt":V.Returning?"Rückgabe":"Abholung",()=>OpenStore(),false,control:"Fachmarkt");  // ↳ Ruft LinkButton auf
         LinkButton(712,141,160,41,"Pflanzenbuch",()=>OpenPlant(Flora.Profiles[App.Crop].Ref));  // ↳ Ruft LinkButton auf
         LinkButton(884,141,120,41,"Hofatlas",()=>OpenCatalog("sort.discovery"),false);  // ↳ Ruft LinkButton auf
         int i=0;  // ↳ Initialisiert i mit 0

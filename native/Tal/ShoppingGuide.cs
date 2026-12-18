@@ -119,7 +119,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Bedingung ShoppingNow
         if(markStop!=null){markStop=null;View.Centre.Mark(V.Hall,null,"");}  // ↳ Führt den Zweig aus, wenn markStop!=null
         if(Walking){Hint("Die Person ist noch unterwegs. Die Route wird am Ziel neu berechnet.",Left,302,Span,Ink);return;}  // ↳ Führt den Zweig aus, wenn Walking
-        if(V.PendingPurchase!=null){Button(Left,304,Span,47,"Zur bezahlten Bestellung",()=>SelectHall(3),true);return;}  // ↳ Führt den Zweig aus, wenn V.PendingPurchase!=null
+        if(V.PendingPurchase!=null){Button(Left,304,Span,47,V.Returning?"Zur Rückgabe":"Zur bezahlten Bestellung",()=>SelectHall(3),true);return;}  // ↳ Führt den Zweig aus, wenn V.PendingPurchase!=null
         if(V.ShoppingTarget(cartTarget,tourPhase).Count==0){  // ↳ Führt den Zweig aus, wenn V.ShoppingTarget(cartTarget,tourPhase)…
             Hint("Wähle im Katalog Artikel und Mengen. Mit „Liste speichern & Route ansehen“ planst du den Weg durch die Regale.",Left,293,Span,Ink,17,23);  // ↳ Ruft Hint auf
             Button(Left,426,Span,46,"Einkaufsliste anlegen",()=>OpenStore(),true);return;  // ↳ Bietet „Einkaufsliste anlegen“ als Aktion an

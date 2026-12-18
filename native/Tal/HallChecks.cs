@@ -417,6 +417,45 @@ public partial class Main  // ↳ Definiert die Klasse Main
                 !Ui.HasAction("Vorbestellung bezahlen"),"gestrichen ohne Kosten");  // ↳ Ergänzt die Argumente von Must
             GD.Print($"OK VORBESTELLUNG 3D · 30 × {peaName} über die Regalmenge hinaus im Katalog bestellt, Lieferplan über Mitternacht, Lieferwagen und Meldung am Morgen, {Euro.Show(price)} an der Ausgabe bezahlt und abgeholt · 8 × {shrubName} vorbestellt und kostenlos gestrichen");  // ↳ Gibt $"OK VORBESTELLUNG 3D · 30 ×… aus
         }  // ↳ Ende von HallChecks
+        phase="Rückgabe an der Ausgabe";  // ↳ Setzt phase auf "Rückgabe an der Ausgabe"
+        {  // ↳ Beginn von HallChecks
+            // Zehn Portionen Erbsensaat abholen und am selben Tag vier an der Ausgabe zurückgeben.
+            var farm=Valley.Create(263);farm.F.Money=500;farm.S.Barrow=true;  // ↳ Initialisiert farm mit Valley.Create(263)
+            LoadWorld(farm);Open("");ObserveHof();yield return 0;  // ↳ Ruft LoadWorld mit farm auf
+            string peaName=Valley.RangeGoods["pea"].Name;  // ↳ Initialisiert peaName mit Valley.RangeGoods["pea"].Name
+            int day=V.F.Day,seeds=V.F.Seeds["pea"];  // ↳ Legt day, seeds vom Typ int an
+            decimal tenPacks=V.ShelfPrice("pea",10),sixPacks=V.ListPrice("pea",6);  // ↳ Legt tenPacks, sixPacks vom Typ decimal an
+            Must(V.Checkout(V.QuoteBasket([new("pea",10)])).Ok&&V.CollectGoods().Ok,"Einkauf für die Rückgabe");  // ↳ Prüft „Einkauf für die Rückgabe“
+            Drain();yield return 0;  // ↳ Ruft Drain auf
+            Must(V.PendingPurchase==null&&V.F.Seeds["pea"]==seeds+10&&V.F.Money==500-tenPacks,"zehn Portionen am Hof");  // ↳ Prüft „zehn Portionen am Hof“
+            Hit("Markthalle");yield return 0;Drain();yield return 0;  // ↳ Löst „Markthalle“ im Test aus
+            Hit("Gang 3");yield return 0;  // ↳ Löst „Gang 3“ im Test aus
+            Must(Ui.HasAction("Rückgabe")&&Ui.HasAction("Nachbestellen")&&!Ui.ReturnDeskOpen,"Rückgabe am letzten Beleg");  // ↳ Prüft „Rückgabe am letzten Beleg“
+            Hit("Rückgabe");yield return 0;  // ↳ Löst „Rückgabe“ im Test aus
+            Must(Ui.ReturnDeskOpen&&Ui.ReturnLines().Single()==$"{peaName} · 0 von 10 · bis Tag {day+Valley.ReturnDays}"&&!Ui.HasAction("Rückgabe starten")&&  // ↳ Prüft „Schalter ohne Auswahl“
+                Ui.HasAction("Rückgabe mehr pea")&&!Ui.HasAction("Rückgabe weniger pea")&&Ui.HasAction("Rückgabe schließen"),"Schalter ohne Auswahl");  // ↳ Ruft Ui.HasAction mit "Rückgabe mehr pea" auf
+            Hit("Rückgabe alle pea");yield return 0;  // ↳ Löst „Rückgabe alle pea“ im Test aus
+            Must(Ui.ReturnLines().Single()==$"{peaName} · 10 von 10 · bis Tag {day+Valley.ReturnDays}"&&!Ui.HasAction("Rückgabe mehr pea")&&Ui.HasAction("Rückgabe starten"),"alles gewählt");  // ↳ Prüft „alles gewählt“
+            Hit("Rückgabe alle pea");yield return 0;  // ↳ Löst „Rückgabe alle pea“ im Test aus
+            for(int i=0;i<4;i++){Hit("Rückgabe mehr pea");yield return 0;}  // ↳ Wiederholt den Schritt, solange i<4
+            Must(Ui.ReturnLines().Single()==$"{peaName} · 4 von 10 · bis Tag {day+Valley.ReturnDays}"&&Ui.HasAction("Rückgabe starten")&&Ui.HasAction("Rückgabe weniger pea"),"vier Portionen gewählt");  // ↳ Prüft „vier Portionen gewählt“
+            decimal money=V.F.Money;  // ↳ Initialisiert money mit V.F.Money
+            // Vor dem Beladen freigeben und beenden. Ohne Buchung stehen dieselben Packungen erneut bereit.
+            Hit("Rückgabe starten");yield return 0;  // ↳ Löst „Rückgabe starten“ im Test aus
+            Must(V.Returning&&V.PendingPurchase is {Leg:CargoLeg.Back,Carrier:0,OnBoard:0} planned&&planned.Total()==4&&V.F.Money==money&&!Ui.ReturnDeskOpen&&  // ↳ Prüft „Rückgabe gestartet“
+                Ui.HasAction("Fahrten pausieren"),"Rückgabe gestartet");  // ↳ Ruft Ui.HasAction mit "Fahrten pausieren" auf
+            Hit("Fahrten pausieren");yield return 0;  // ↳ Löst „Fahrten pausieren“ im Test aus
+            Must(V.PendingPurchase is {Carrier:-1}&&Ui.HasAction("Rückgabe beenden")&&Ui.HasAction("Ab Rampe"),"Rückgabe pausiert");  // ↳ Prüft „Rückgabe pausiert“
+            Hit("Rückgabe beenden");yield return 0;  // ↳ Löst „Rückgabe beenden“ im Test aus
+            Must(V.PendingPurchase==null&&V.F.Money==money&&V.F.Seeds["pea"]==seeds+10&&Ui.HasAction("Rückgabe"),"Rückgabe beendet, nichts gebucht");  // ↳ Prüft „Rückgabe beendet, nichts gebucht“
+            Hit("Rückgabe");yield return 0;  // ↳ Löst „Rückgabe“ im Test aus
+            for(int i=0;i<4;i++){Hit("Rückgabe mehr pea");yield return 0;}  // ↳ Wiederholt den Schritt, solange i<4
+            Hit("Rückgabe starten");Drain();yield return 0;  // ↳ Löst „Rückgabe starten“ im Test aus
+            Must(V.PendingPurchase==null&&V.F.Money==money+tenPacks-sixPacks&&V.F.Seeds["pea"]==seeds+6&&V.S.Retail!.LastSlip is {Returned:true}&&  // ↳ Prüft „vier Portionen zurück, Mengenrabatt für sechs“
+                V.S.Retail.Shelves["pea"] is {Sold:6,Received:6}&&V.F.Log.Income[Valley.ReturnAccount]==tenPacks-sixPacks&&  // ↳ Ergänzt die Argumente von Must
+                Ui.HasAction("Rückgabe"),"vier Portionen zurück, Mengenrabatt für sechs");  // ↳ Ruft Ui.HasAction mit "Rückgabe" auf
+            GD.Print($"OK RÜCKGABE 3D · 10 × {peaName} gekauft, Schalter am letzten Beleg der Ausgabe, Auswahl mit + und allem, Rückgabe gestartet, pausiert und beendet ohne Buchung, 4 Portionen vom Hauslager zum Markt gebracht · +{Euro.Show(tenPacks-sixPacks)} bei Abgabe");  // ↳ Gibt $"OK RÜCKGABE 3D · 10 ×… aus
+        }  // ↳ Ende von HallChecks
         phase="Begehbarer Fachmarkt";  // ↳ Setzt phase auf "Begehbarer Fachmarkt"
         LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
         var h=V.Hall;  // ↳ Initialisiert h mit V.Hall
