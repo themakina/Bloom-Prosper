@@ -216,7 +216,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
                 StartStage.Stock or StartStage.SeedShop or StartStage.Pickup or StartStage.Fodder=>Panel=="shop",  // ↳ Für StartStage.Stock or… gilt Panel=="shop"
                 StartStage.Grow or StartStage.Tomorrow or StartStage.DryWell=>Panel=="day",  // ↳ Für StartStage.Grow or… gilt Panel=="day"
                 StartStage.Coop or StartStage.Eggs=>Panel=="flock"&&Target?.Id==step.Site,  // ↳ Für StartStage.Coop or… gilt Panel=="flock"&&Target?.Id==step.Site
-                StartStage.Bank=>Panel=="ledger",  // ↳ Für StartStage.Bank gilt Panel=="ledger"
+                StartStage.Bank or StartStage.Frost=>Panel=="ledger",  // ↳ Für StartStage.Bank or… gilt Panel=="ledger"
                 _=>false},"Ziel der Zeile · "+step.Stage+" · "+Panel+" "+Tool);  // ↳ Für _ gilt false
             if(step.Stage is StartStage.Fodder or StartStage.SeedShop&&step.Item!="")  // ↳ Prüft Ui.HasAction("Fachmarkt…, falls step.Stage is StartStage.Fodder or…
                 Must(Ui.HasAction("Fachmarkt bezahlen")&&Ui.HasAction("Position "+step.Item),"Entwurf im Fachmarkt · "+step.Item);  // ↳ Prüft Ui.HasAction("Fachmarkt…
