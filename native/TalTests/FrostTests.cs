@@ -120,6 +120,9 @@ public static class FrostTests  // ↳ Definiert die Klasse FrostTests
         }  // ↳ Ende von Beds
         Year(a,b);  // ↳ Ruft Year auf
         a.F.Money=b.F.Money=400;  // ↳ Setzt a.F.Money auf b.F.Money=400
+        // Ein laufender Hof: „Heute am Hof“ nennt die Frostnacht vor jeder anderen Arbeit.
+        a.F.Stats["sold"]=b.F.Stats["sold"]=Valley.SeasonedSales;  // ↳ Setzt a.F.Stats["sold"] auf b.F.Stats["sold"]=Valley.SeasonedSales
+        Check(a.Established&&b.Established,"Laufender Hof");  // ↳ Prüft „Laufender Hof“
         List<Cell> cells=[];  // ↳ Initialisiert cells mit []
         for(int z=-12;z<=12&&cells.Count<crops.Length;z+=2)for(int x=-12;x<=12&&cells.Count<crops.Length;x+=2){  // ↳ Wiederholt den Schritt, solange z<=12&&cells.Count<crops.Length
             var c=new Cell(x,z);  // ↳ Initialisiert c mit ein neues Objekt vom Typ Cell
@@ -140,7 +143,7 @@ public static class FrostTests  // ↳ Definiert die Klasse FrostTests
         Check(a.ConfirmFleece(offer).Ok&&!a.ConfirmFleece(offer).Ok&&a.F.Money==money-FrostLedger.Fee&&a.F.Log.Expense["Vlies"]==FrostLedger.Fee&&  // ↳ Prüft „Vlies gebucht“
             a.FleecePaid==FrostLedger.Fee&&a.Fleeced(offer.Sites[0])&&a.FleeceOffer(1).Room==crops.Length-1,"Vlies gebucht");  // ↳ Verknüpft die Teilausdrücke mit ==
         int[] expected=new int[cells.Count];  // ↳ Initialisiert expected mit new int[cells.Count]
-        int counted=0,warned=0;  // ↳ Legt counted, warned vom Typ int an
+        int counted=0,warned=0,stepped=0;  // ↳ Legt counted, warned, stepped vom Typ int an
         for(int day=a.F.Day;day<=63;day++){  // ↳ Wiederholt den Schritt, solange day<=63
             a.F.Forecast=b.F.Forecast="sun";  // ↳ Setzt a.F.Forecast auf b.F.Forecast="sun"
             var beds=Beds(a);  // ↳ Initialisiert beds mit Beds(a)
@@ -151,6 +154,21 @@ public static class FrostTests  // ↳ Definiert die Klasse FrostTests
             int threat=beds.Count(a.FrostThreat);  // ↳ Initialisiert threat mit beds.Count(a.FrostThreat)
             Check(threat==Enumerable.Range(0,beds.Length).Count(i=>frost&&open[i]&&nights[i]<Limit(crops[i])),$"Tag {day} · Warnung je Beet");  // ↳ Prüft threat==Enumerable.Range(0,beds…
             if(threat>0)warned++;  // ↳ Erhöht warned um eins, falls threat>0
+            // „Heute am Hof“ führt genau dann zum Vlies, wenn ein Beet ohne Vlies heute Nacht erfriert und Vlies es davor
+            // bewahrt. Das Angebot über so viele Beete deckt genau diese ab.
+            var bare=Enumerable.Range(0,beds.Length).Where(i=>frost&&open[i]&&!a.Fleeced(beds[i].Id)&&nights[i]<Limit(crops[i])&&  // ↳ Initialisiert bare mit eine Liste aus Enumerable.Range(0,beds.Length).Where(i…
+                nights[i]+FrostLedger.Cover>=Limit(crops[i])).Select(i=>beds[i]).ToList();  // ↳ Verknüpft die Teilausdrücke mit >=
+            var step=a.FrostStep();  // ↳ Initialisiert step mit a.FrostStep()
+            Check(b.FrostStep()==null&&b.NextStep().Stage!=StartStage.Frost&&(bare.Count==0||!a.FleeceOffer(bare.Count).Ok?step==null&&a.NextStep().Stage!=StartStage.Frost:  // ↳ Prüft b.FrostStep()==null&&b.NextStep(…
+                step is {Stage:StartStage.Frost,Tool:"chain"} s&&s.Units==bare.Count&&s.Site==bare.OrderByDescending(t=>Limit(t.Crop)).ThenBy(t=>t.Id).First().Id&&  // ↳ Verknüpft die Teilausdrücke mit &&
+                a.NextStep()==s&&s.Title.Contains("heute Nacht")&&s.Detail.Contains("Vlies")&&a.FleeceOffer(s.Units) is {Ok:true} cover&&  // ↳ Verknüpft die Teilausdrücke mit ==
+                cover.Sites.Order().SequenceEqual(bare.Select(t=>t.Id).Order())),$"Tag {day} · Heute am Hof");  // ↳ Ruft SequenceEqual auf
+            if(step!=null){  // ↳ Führt den Zweig aus, wenn step!=null
+                // Reicht die Kasse nicht, nennt die Zeile die nächste Arbeit. Die Warnung bleibt in Hofpost und Talbote.
+                decimal kept=a.F.Money;a.F.Money=0;  // ↳ Initialisiert kept mit a.F.Money
+                Check(a.FrostStep()==null&&a.NextStep().Stage!=StartStage.Frost,$"Tag {day} · ohne Geld kein Vlies in Heute am Hof");  // ↳ Prüft a.FrostStep()==null&&a.NextStep(…
+                a.F.Money=kept;stepped++;  // ↳ Setzt a.F.Money auf kept
+            }  // ↳ Ende von Bedingung step!=null
             Check(a.Finish().Ok&&b.Finish().Ok,"Tagesabschluss");  // ↳ Prüft „Tagesabschluss“
             beds=Beds(a);  // ↳ Setzt beds auf Beds(a)
             var twins=Beds(b);  // ↳ Initialisiert twins mit Beds(b)
@@ -176,9 +194,9 @@ public static class FrostTests  // ↳ Definiert die Klasse FrostTests
         var old=Reload(b);  // ↳ Initialisiert old mit Reload(b)
         Check(old.S.Frost==null&&old.FrostRule==FrostLedger.DefaultRule,"Alter Stand");  // ↳ Prüft „Alter Stand“
         Check(old.Finish().Ok&&old.S.Frost!=null&&old.S.Frost.Valid(old.F.Day,old.F.Next),"Alter Stand nach dem Abend");  // ↳ Prüft „Alter Stand nach dem Abend“
-        Check(counted>0&&warned>0&&expected.Any(n=>n>=2)&&under>=0,$"Frost, Warnung und Vlies wirken nicht wie erwartet ({string.Join("/",expected)}, Vlies auf {under})");  // ↳ Prüft counted>0&&warned>0&&expected…
+        Check(counted>0&&warned>0&&stepped>0&&expected.Any(n=>n>=2)&&under>=0,$"Frost, Warnung und Vlies wirken nicht wie erwartet ({string.Join("/",expected)}, Vlies auf {under})");  // ↳ Prüft counted>0&&warned>0&&stepped>0&&…
         Console.WriteLine($"OK SPÄTFROST BEETE · erster Frühling ohne Folgen und ohne Vlies · zweiter Frühling {crops.Length} Kulturen mit Grenzen {string.Join("/",crops.Select(Limit))} °C · "+  // ↳ Gibt $"OK SPÄTFROST BEETE · erster… aus
-            $"{counted} Beetnächte mit Frost ({string.Join("/",expected)}), {warned} Tage mit Warnung je Beet · Vlies für {Euro.Show(FrostLedger.Fee)} auf {crops[under]} hält {FrostLedger.Cover} Grad · Güte eine Stufe tiefer, ein Stück weniger ab zwei Nächten, {fewer} davon über Dauerschaden und Mindesternte hinaus · Vorschau gleich Vergleichshof abzüglich Frostverlust · Vlies am Frühlingsende abgenommen · alter Stand lädt");  // ↳ Ergänzt die Argumente von Console.WriteLine
+            $"{counted} Beetnächte mit Frost ({string.Join("/",expected)}), {warned} Tage mit Warnung je Beet, an {stepped} davon nennt „Heute am Hof“ die Frostnacht · Vlies für {Euro.Show(FrostLedger.Fee)} auf {crops[under]} hält {FrostLedger.Cover} Grad · Güte eine Stufe tiefer, ein Stück weniger ab zwei Nächten, {fewer} davon über Dauerschaden und Mindesternte hinaus · Vorschau gleich Vergleichshof abzüglich Frostverlust · Vlies am Frühlingsende abgenommen · alter Stand lädt");  // ↳ Ergänzt die Argumente von Console.WriteLine
     }  // ↳ Ende von Beds
 
     // Ein Apfelbaum blüht im zweiten Frühling, Spätfrost trifft die Blüten. Der erste Fruchtansatz im Sommer trägt

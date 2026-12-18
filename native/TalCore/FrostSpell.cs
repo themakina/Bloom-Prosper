@@ -129,6 +129,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Fällt die heutige Nacht an diesem Beet unter die Grenze seiner Kultur?
     public bool FrostThreat(Tile t)=>FrostCounts&&F.Season==0&&t.Crop!=""&&!t.Ready&&Outdoors(t)&&  // ↳ FrostThreat liefert FrostCounts&&F.Season==0&&t.Crop!=""&&!t…
         FrostTonight.Stage>0&&BedNight(t)<FrostLimit(t.Crop);  // ↳ Verknüpft die Teilausdrücke mit >
+    // Bewahrt Vlies dieses Beet heute Nacht vor dem Erfrieren? Strenger Spätfrost dringt bei Wärmeliebendem durch.
+    public bool FleeceSaves(Tile t)=>FrostThreat(t)&&!Fleeced(t.Id)&&BedNight(t)+FrostLedger.Cover>=FrostLimit(t.Crop);  // ↳ Prüft am einzelnen Beet, ob das Vlies die vorhergesagte Nacht tatsächlich abfangen kann.
     public bool FrostAftermath=>S.Frost is {} f&&f.Gap>0&&f.StageOn(F.Day)==0&&FrostTonight.Stage==0;  // ↳ FrostAftermath liefert S.Frost is {} f&&f.Gap>0&&f.StageOn(F.Day)…
 
     // Wie bei den anderen Wetterregeln: Eine laufende Zusage muss nach dem Laden denselben Preis ergeben.
@@ -231,9 +233,23 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         f.Covered.RemoveAll(id=>By(id)?.Kind!="bed");  // ↳ Ruft f.Covered.RemoveAll auf
     }  // ↳ Ende von FrostDawn
 
-    // Freilandbeete ohne Vlies, das gefährdetste zuerst: wärmeliebend vor üblich vor abgehärtet, bepflanzt vor leer.
+    // Für „Heute am Hof“: Freilandbeete, die heute Nacht erfrieren und die Vlies davor bewahrt, das gefährdetste zuerst.
+    // Liest nur den Spielstand wie jede Auskunft zum nächsten Schritt. Hält auch Vlies die Nacht nicht ab oder reicht
+    // die Kasse nicht für alle diese Beete, bleibt es bei der Warnung in Hofpost und Talbote, und die Zeile nennt die
+    // nächste Arbeit. So steht dort nie ein Schritt, der sich nicht ausführen lässt.
+    public StartStep? FrostStep()  // ↳ Bietet nur Frostschutz an, den der Hof auch bezahlen und wirksam einsetzen kann.
+    {  // ↳ Beginn von FrostStep
+        var open=F.Tiles.Where(FleeceSaves).OrderByDescending(t=>FrostLimit(t.Crop)).ThenBy(t=>t.Id).ToList();  // ↳ Initialisiert open mit eine Liste aus F.Tiles.Where(FleeceSaves)…
+        if(open.Count==0||FleeceOffer(open.Count) is not {Ok:true} offer)return null;  // ↳ Liefert null, falls open.Count==0||FleeceOffer(open.Count)…
+        var (low,stage)=FrostTonight;  // ↳ Setzt var (low,stage) auf FrostTonight
+        return new(StartStage.Frost,"chain",open.Count==1?$"{Content.Goods[open[0].Crop].Name} erfriert heute Nacht":$"{open.Count} Beete erfrieren heute Nacht",  // ↳ Liefert eine neue Instanz mit (StartStage.Frost,"chain",open.Count=…
+            $"{FrostStageName(stage)} mit {low} °C am Hof. Vlies hält die Nacht am Beet {FrostLedger.Cover} Grad wärmer und kostet "+  // ↳ Übergibt $"{FrostStageName(stage)} mit {low} °C am…
+            $"{Euro.Show(offer.Cost)}. Öffne die Wirkungskette und lege es über {(open.Count==1?"das Beet":"die Beete")}.",open[0].Id,"",open.Count);  // ↳ Vervollständigt den Rückgabewert von FrostStep
+    }  // ↳ Ende von FrostStep
+    // Freilandbeete ohne Vlies, das gefährdetste zuerst: Beete, die Vlies heute Nacht vor dem Erfrieren bewahrt, dann
+    // wärmeliebend vor üblich vor abgehärtet, bepflanzt vor leer. So deckt das Angebot aus „Heute am Hof“ genau diese ab.
     List<Tile> FleeceCandidates()=>F.Tiles.Where(t=>Outdoors(t)&&!Fleeced(t.Id))  // ↳ FleeceCandidates liefert eine Liste aus F.Tiles.Where(t=>Outdoors(t)&&!Fleeced(t…
-        .OrderBy(t=>t.Crop==""||t.Ready?1:0).ThenByDescending(t=>t.Crop==""?int.MinValue:FrostLimit(t.Crop)).ThenBy(t=>t.Id).ToList();  // ↳ Ergänzt die Argumente von F.Tiles.Where(t=>Outdoors(t…
+        .OrderBy(t=>FleeceSaves(t)?0:1).ThenBy(t=>t.Crop==""||t.Ready?1:0).ThenByDescending(t=>t.Crop==""?int.MinValue:FrostLimit(t.Crop)).ThenBy(t=>t.Id).ToList();  // ↳ Ergänzt die Argumente von F.Tiles.Where(t=>Outdoors(t…
     // Vorschau und Buchung rechnen mit derselben Funktion.
     public FleeceOffer FleeceOffer(int beds)  // ↳ Definiert FleeceOffer mit Rückgabetyp FleeceOffer
     {  // ↳ Beginn von FleeceOffer
