@@ -685,7 +685,7 @@ public static partial class Crops
                 float age=i/(float)(shoots-1);
                 var d=Dir(angle+Step*i+Rand(-.19f,.19f));
                 float h=(carrot?Rand(.326f,.501f):Rand(.21f,.339f))*s*erect;
-                float reach=s*spread*(carrot?Rand(.161f,.241f):Rand(.132f,.196f))*(1-.74f*age);
+                float reach=s*spread*(carrot?Rand(.174f,.263f):Rand(.146f,.218f))*(1-.74f*age);
                 var stem=d*reach+Up*(h*(.69f+.47f*age));
                 var c=Tint(carrot?new("709337"):new("478230"),Rand(.88f,1.09f));
                 c=c.Lerp(new Color("a4be54"),age*.29f);
@@ -697,7 +697,7 @@ public static partial class Crops
                     var blush=new Color("a9af54").Lerp(new("a04c51"),petiole*(1-age*.66f));
                     Stalk(p,middle,.0058f*s,.0046f*s,blush);
                     Stalk(middle,tip,.0046f*s,.0033f*s,blush.Lerp(c,.68f));
-                    Leaf(tip,d,s*(.18f-.087f*age),s*Rand(.071f,.098f),h*(.314f+.393f*age),
+                    Leaf(tip,d,s*(.201f-.099f*age),s*Rand(.081f,.111f),h*(.314f+.393f*age),
                          (.051f-.023f*age)*s,Rand(-.25f,.21f),c,.129f,24);
                 }
                 Hinge(first,p,d,(carrot?.322f:.371f)-.151f*age);
@@ -744,6 +744,16 @@ public static partial class Crops
                         s*(.067f-.031f*u),1.01f-.163f*u,Tint(new("bfd957"),.96f+.12f*u),.155f,10);
                     Hinge(first,from,d,.067f);
                 }
+                // Older leaves spread under the upright wrappers. Append them
+                // after the heart so all existing leaf shapes keep their seed.
+                for(int i=0;i<4;i++){
+                    var d=Dir(angle+(i+.41f)*Tau/4+Rand(-.19f,.19f));
+                    var basePoint=p+Up*.042f*s;
+                    int first=positions.Count;
+                    Leaf(basePoint,d,Rand(.365f,.418f)*s,Rand(.153f,.196f)*s,
+                        .061f*s,.083f*s,.21f,Tint(shade,Rand(.83f,1.04f)),.184f,14);
+                    Hinge(first,basePoint,d,.103f);
+                }
             }
         }
         void Strawberry(V p,float s,float angle,int stage)
@@ -756,7 +766,7 @@ public static partial class Crops
                 float age=j/(leafCount-1f),a=angle+j*Step+Rand(-.19f,.19f);
                 var d=Dir(a);
                 float rise=(.129f+.113f*age)*Rand(.93f,1.19f)*arch;
-                var centre=p+(d*((.178f-.109f*age)*Rand(.81f,1.09f))+Up*rise)*s;
+                var centre=p+(d*((.197f-.118f*age)*Rand(.81f,1.09f))+Up*rise)*s;
                 var bend=p.Lerp(centre,.51f)+Up*(.018f*s);
                 int start=positions.Count;
                 Stalk(p,bend,.0051f*s,.0041f*s,petiole);
@@ -764,8 +774,8 @@ public static partial class Crops
                 float spread=Rand(.97f,1.35f),fan=Rand(.89f,1.1f)*(1.08f-.22f*age);
                 for(int k=-1;k<=1;k++){
                     var green=Tint(leafInk,Rand(.83f,1.08f)+age*.1f);
-                    float length=(k==0?.131f:.101f)*fan*Rand(.96f,1.08f);
-                    Leaf(centre,Dir(a+k*spread+Rand(-.08f,.08f)),length*s,.055f*fan*s,
+                    float length=(k==0?.151f:.119f)*fan*Rand(.96f,1.08f);
+                    Leaf(centre,Dir(a+k*spread+Rand(-.08f,.08f)),length*s,.062f*fan*s,
                         (.004f+.042f*age)*s,Rand(.022f,.038f)*s,-.31f,green,.12f,12);
                 }
                 Hinge(start,p,d,.327f-.157f*age);
@@ -841,11 +851,20 @@ public static partial class Crops
                     for(int sign=-1;sign<=1;sign+=2){
                         var e=(side*sign+d*(.22f+.26f*k)).Normalized();
                         float size=s*(.84f+.12f*k)*Rand(.87f,1.135f);
-                        Leaf(bud,e,.174f*size,.078f*size,-.039f*size,.065f*size,-.33f,
+                        float breadth=j<=5?.089f:.078f;
+                        Leaf(bud,e,.174f*size,breadth*size,-.039f*size,.065f*size,-.33f,
                             Tint(green,Rand(.83f,1.26f)),.19f,10);
                     }
                 }
-                Leaf(branch,d,.209f*s,.081f*s,-.082f*s,.061f*s,-.31f,new("618e36"),.22f,10);
+                Leaf(branch,d,(j<=5?.243f:.209f)*s,.081f*s,-.082f*s,.061f*s,-.31f,new("618e36"),.22f,10);
+                // Intercalary leaflets on the lower rachis share its hinge.
+                // Use the branch angle for variation without rerolling trusses.
+                if(j<=5)for(int sign=-1;sign<=1;sign+=2){
+                    var ray=(side*sign-d*.37f).Normalized();
+                    float twist=Sin(angle+j+sign);
+                    Lamina(0,main.Lerp(bend,.63f),ray,.123f*s,.055f*s,-.031f*s,.038f*s,-.27f,
+                        Tint(green,1.18f),.14f*sign,twist,twist*.18f,.04f*sign,1);
+                }
                 Hinge(first,main,d,.376f-.015f*j);
             }
             Cane(p,joints[0],joints[2],angle,internode);
@@ -921,6 +940,17 @@ public static partial class Crops
                 Stalk(flower,tip2,.009f*s,.007f*s,stem);
                 Flower(tip2,(Up+axis*.88f).Normalized(),.082f*s,5,new("ffce2c"),new("ed7c10"));
             }
+            // Low crown leaves fill the gaps between the two runners, away
+            // from the fruit. The stem and lamina wilt around the same base.
+            for(int sign=-1;sign<=1;sign+=2){
+                var ray=Dir(angle+sign*1.52f+bend*.23f);
+                var tipLeaf=p+(ray*.193f+Up*Rand(.239f,.317f))*s;
+                int first=positions.Count;
+                Stalk(p,tipLeaf,.015f*s,.009f*s,stem);
+                Leaf(tipLeaf,ray,.393f*s,.276f*s,-.077f*s,.096f*s,-.34f,
+                    Tint(new("497637"),Rand(.88f,1.06f)),.17f,14);
+                Hinge(first,p,ray,.212f);
+            }
         }
         void Lavender(V p,float s,float angle,int stage)
         {
@@ -936,7 +966,7 @@ public static partial class Crops
                 for(int j=0;j<4;j++){
                     var bud=p+shaft*(.12f+.128f*j);
                     for(int k=-1;k<=1;k+=2)
-                        Blade(bud,(Up*.111f+(d+side*k)*.047f)*s,.017f*s,color,j%2==1);
+                        Blade(bud,(Up*.115f+(d+side*k)*(.071f-.004f*j))*s,.022f*s,color,j==3);
                 }
                 if(stage<3)continue;
                 var violet=Tint(stage==4?new("8861bb"):new("776197"),Rand(.84f,1.22f));
@@ -958,7 +988,7 @@ public static partial class Crops
                 var bud=p.Lerp(top,.164f+.079f*j);
                 var start=bud+(side*.116f+Up*.067f)*s;
                 Stalk(bud,start,.008f*s,.005f*s,green);
-                Leaf(start,side,(.256f-j*.008f)*s,.125f*s,-.085f*s,.089f*s,-.49f,
+                Leaf(start,side,(.306f-j*.012f)*s,.146f*s,-.085f*s,.089f*s,-.49f,
                     Tint(green,Rand(.82f,1.17f)),.1f,8);
             }
             if(stage<3){

@@ -405,6 +405,7 @@ public partial class Main
             }
         }
         Crops.CheckOrgans();
+        Crops.CoverageChecks();
         GD.Print("OK BLATTFALTEN · Kopfsalat und Kürbis, Blattrelief beider Wuchsstufen und gerippte Frucht");
         GD.Print("OK STABTOMATE · Dachabstand, Fruchtstiele unter Glas, unverrückte Stützen, Jutebindung und freie Rispen");
         GD.Print("OK FRUCHTSTIELE · Kelch, Frucht und Stiel von Tomate und Erdbeere in 16 Nah- und Fernpaaren");
@@ -656,6 +657,29 @@ public partial class Main
 
 public static partial class Crops
 {
+    internal static void CoverageChecks()
+    {
+        foreach(string key in Main.CropsList){
+            int near=0,far=0,plants=0;
+            var spacing=Bloom.Planting.For(Valley.Content.Goods[key]);
+            for(int v=0;v<4;v++){
+                var shape=new Geometry(v);
+                using var mesh=shape.Grow(key,4,spacing.Across,spacing.Rows);
+                var sample=shape.Coverage();
+                plants+=sample.plants;
+                near+=sample.close;far+=sample.far;
+            }
+            // Minimum coverage over four mature beds. The previous meshes
+            // reached 35446/35204, 21999/20532 and 22080/20661 samples.
+            var (minNear,minFar)=key switch{
+                "lettuce"=>(37500,37000),"tomato"=>(22600,21200),"pumpkin"=>(24600,23200),_=>(1,1)
+            };
+            if(plants!=4*spacing.Plants||near<minNear||far<minFar||far<near*.5)
+                throw new InvalidOperationException($"Beetdeckung {key} {plants}/{near}/{far}");
+            GD.Print($"OK BEETDECKUNG · {key} · {plants} Wurzeln · nah {near}/40000 · fern {far}/40000");
+        }
+    }
+
     internal static void CheckOrgans()
     {
         var forms=Botany.Library;
@@ -675,6 +699,28 @@ public static partial class Crops
 
     sealed partial class Geometry
     {
+        // Orthogonal leaf silhouette in four 2 × 2 m plots. Overlapping
+        // leaves cover a two-centimetre sample just once in either LOD.
+        public (int plants,int close,int far) Coverage(){
+            // Chive tubes and lavender blades share the stem channel.
+            int tissue=habit switch{"carrot"=>7,"onion" or "garlic" or "chive" or "lavender"=>0,_=>1};
+            int Covered(List<int> indices){
+                var mask=new bool[10000];
+                Vector2 Point(int index)=>new(positions[index].X*50+49.5f,positions[index].Z*50+49.5f);
+                for(int i=0;i<indices.Count;i+=3){
+                    if(surfaceType[indices[i]].X!=tissue)continue;
+                    var a=Point(indices[i]);var b=Point(indices[i+1]);var c=Point(indices[i+2]);
+                    var low=a.Min(b).Min(c).Ceil().Max(Vector2.Zero);
+                    var high=a.Max(b).Max(c).Floor().Min(Vector2.One*99);
+                    for(int z=(int)low.Y;z<=high.Y;z++)for(int x=(int)low.X;x<=high.X;x++){
+                        if(!mask[z*100+x]&&Geometry2D.PointIsInsideTriangle(new(x,z),a,b,c))mask[z*100+x]=true;
+                    }
+                }
+                return mask.Count(on=>on);
+            }
+            return(roots.Count,Covered(near),Covered(distant));
+        }
+
         public int CheckSockets(string crop,int stage,bool trained){
             using var mesh=Grow(crop,stage,2,2,trained);
             // Recover each attachment independently from the uploaded offsets.

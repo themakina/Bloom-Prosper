@@ -1,6 +1,59 @@
 using Godot;
 namespace Tal;
 
+public partial class Landscape
+{
+    sealed partial class Geometry
+    {
+        internal bool FlowerLods(){
+            bool Valid(List<int> indices)=>indices.Count>0&&indices.Count%3==0&&
+                indices.All(i=>i>=0&&i<Vertices.Count)&&indices.Any(i=>Colors[i].A>.5f)&&
+                indices.Any(i=>Vertices[i].Y<=0);
+            return Vertices.All(p=>p.IsFinite())&&Normals.All(n=>n.IsFinite())&&
+                Triangles.Count>distant.Count&&distant.Count>skyline.Count&&
+                Valid(Triangles)&&Valid(distant)&&Valid(skyline);
+        }
+    }
+
+    internal void FlowerChecks(Valley garden,Camera3D eye)
+    {
+        int original=density;
+        var saved=ValleyStore.Encode(garden);
+        HashSet<(int Kind,Transform3D Pose)> Roots()=>wildflowers
+            .SelectMany((c,i)=>c.Poses.Select(p=>(i,p))).ToHashSet();
+        var initial=Roots();
+        var previous=new HashSet<(int Kind,Transform3D Pose)>();
+        for(int i=0;i<wildflowers.Length;i++){
+            if(!GrassClump(new Random(unchecked((int)borderSeed+i*179)),true,i,true).FlowerLods())
+                throw new InvalidOperationException($"Entfernungsstufen am Blütensaum {i}");
+        }
+        for(int level=0;level<4;level++){
+            Density(level);
+            var roots=Roots();
+            if(!RootedFringe||roots.Count!=WaysideBlooms||
+                (level==0?roots.Count!=0:!previous.IsProperSubsetOf(roots)||wildflowers.Any(c=>c.Count==0)))
+                throw new InvalidOperationException($"Versetzte oder fehlende Blütengruppen {level}");
+            int framed=roots.Count(r=>eye.IsPositionInFrustum(r.Pose.Origin));
+            GD.Print($"OK BLÜTENSAUM · Stufe {level} · {framed}/{roots.Count} Wurzeln im Kamerabereich · Mohn {wildflowers[0].Count} · Margeriten {wildflowers[1].Count} · Salbei {wildflowers[2].Count} · Kerbel {wildflowers[3].Count} · Lavendel {wildflowers[Lavender].Count}");
+            previous=roots;
+        }
+        // Buy a real path on a copy. Both the replacement and restoring
+        // the example must rebuild the edge without touching the live farm.
+        var trial=ValleyStore.Decode(saved);
+        static Cell At(Transform3D pose)=>new(Mathf.FloorToInt(pose.Origin.X),Mathf.FloorToInt(pose.Origin.Z));
+        var cell=wildflowers[Lavender].Poses.Select(At).Distinct().First(c=>trial.BuildLine("path",[c]).Ok);
+        Sync(trial);
+        if(!RootedFringe||Roots().Any(r=>At(r.Pose)==cell))
+            throw new InvalidOperationException("Blüten auf dem neuen Weg");
+        Sync(garden);
+        if(!previous.SetEquals(Roots()))throw new InvalidOperationException("Veränderter Saum nach Laden");
+        Density(original);
+        if(!initial.SetEquals(Roots())||!ValleyStore.Encode(garden).SequenceEqual(saved))
+            throw new InvalidOperationException("Blütensaum änderte den Garten");
+        GD.Print("OK BLÜTENWECHSEL · fünf Arten in drei Entfernungsstufen, vier Dichten, Wegbau und Rückkehr zum unveränderten Schaugarten");
+    }
+}
+
 public partial class Main
 {
     void VolumeChecks()
@@ -170,7 +223,8 @@ public partial class Main
         Must(forms>=4&&land.VergeCount>100&&land.RootedFringe&&updates==land.FringeUpdates,
             $"Wiesensaum {forms} · {land.VergeCount} · {land.RootedFringe} · {updates}/{land.FringeUpdates}");
         Must(flowers>0&&land.WaysideBlooms==flowers,"Blütensaum bleibt verwurzelt");
-        GD.Print($"OK WIESENSAUM · {flowers} Gruppen aus Mohn, Margeriten und Salbei, {forms} Grasformen, {land.VergeCount} verwurzelte Büschel, stabil beim Gießen");
+        GD.Print($"OK WIESENSAUM · {flowers} Gruppen aus Mohn, Margeriten, Salbei, Kerbel und Lavendel, {forms} Grasformen, {land.VergeCount} verwurzelte Büschel, stabil beim Gießen");
+        land.FlowerChecks(V,World.Eye);
         var front=glass.Shape.World(0,Architecture.GlassDepth*.5+.32);
         Must(scene.At(new((float)front.Item1,0,(float)front.Item2))>100,"Kontakt an der Eingangsstufe");
 
