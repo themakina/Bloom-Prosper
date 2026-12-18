@@ -1,0 +1,61 @@
+# Nur für die Prüfung der sechs dokumentierten Stände von 1.3.0.0.
+# Kein Merge und kein Schreibzugriff auf Branches, Tags oder Veröffentlichungen aus diesem Ablauf.
+name: Register für 1.3 reproduzieren
+on:
+  push:
+    branches: [codex/register-13]
+permissions:
+  contents: write
+jobs:
+  register:
+    if: github.repository == 'themakina/Bloom-Prosper'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: bash
+    env:
+      STAND: 'a473616bd265ad7665763cfefb789cd5020a26cb4b8b0b5afc2c4871420439b8'
+      SOLL: '687fcf4e7e23f727c1fd243dcf3e4f308c3a3f849e4c78b0e5c8361cb046655b'
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+    steps:
+      - name: Geprüften Spielstand mit vollständiger Historie holen
+        run: |
+          git clone --branch codex/register-13 "https://github.com/$GITHUB_REPOSITORY.git" src
+          cd src
+          git show "$GITHUB_SHA:register.diff" > ../register.diff
+          git merge-base --is-ancestor "$STAND" "$GITHUB_SHA"
+          git checkout --detach "$STAND"
+          git apply --index ../register.diff
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: 11.0.x
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.15.3'
+      - name: Register, Dateiverzeichnis und Spielhilfe unabhängig prüfen
+        working-directory: src
+        run: |
+          python3 -B native/Tools/registry.py
+          git add -u
+          git add docs/Hofgarten/Methoden-*.tsv
+          python3 -B native/Tools/quellblick.py --index
+          git add docs/Entwicklung/Dateien.tsv
+          python3 -B native/Tools/check_registry.py
+          python3 -B native/Tools/dokulinks.py
+          git diff --cached --check
+          git diff --cached --stat
+          echo "Dateibaum $(git write-tree)"
+          test "$(git write-tree)" = "$SOLL"
+      - name: Geprüfte Dokumente im Git-Objektspeicher der Quelle bereitstellen
+        working-directory: src
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git write-tree)" = "$SOLL"
+          git diff --cached --name-only --diff-filter=AM -z | while IFS= read -r -d '' name; do
+            git show ":$name" | jq -Rs '{content:., encoding:"utf-8"}' > "$RUNNER_TEMP/inhalt.json"
+            id=$(gh api --method POST "repos/$GITHUB_REPOSITORY/git/blobs" --input "$RUNNER_TEMP/inhalt.json" --jq .sha)
+            test "$id" = "$(git rev-parse ":$name")"
+            echo "OK $name $id"
+          done
