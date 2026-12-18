@@ -3,8 +3,9 @@ using Godot;
 namespace Tal;
 
 // Betriebsregeln im Hofbuch (BP-079.01). Links die eigenen Regeln mit Arbeitsweise, An und Ruht, rechts in drei Reitern
-// eine neue Regel mit acht Auslösern, die offenen Vorschläge und der Verlauf. Anlegen, Schalten, Entfernen, Bestätigen
+// eine neue Regel mit neun Auslösern, die offenen Vorschläge und der Verlauf. Anlegen, Schalten, Entfernen, Bestätigen
 // und Verwerfen laufen über die Befehle des Kerns. Das volle Lager schlägt Einkochen oder Verkauf nur vor, Selbst ist dort gesperrt.
+// Bei angesagtem Frost legt eine Regel Vlies über die gefährdetsten Beete, selbst bis zum Kostenlimit.
 public partial class Hud
 {
     internal const int RulesTab=9;
@@ -28,8 +29,8 @@ public partial class Hud
 
     static int RuleStep(string trigger)=>trigger is "dry" or "well" or "store" or "cash"?5:trigger=="absent"?2:1;
     static int RuleDefault(string trigger)=>trigger switch{"dry"=>35,"seeds"=>10,"well"=>20,"store"=>90,"cash"=>50,"absent"=>24,"deal"=>2,_=>1};
-    // Eine Vertretung kostet eine Schicht auf Abruf, eine Wasserlieferung nur wenige Euro.
-    static int BudgetDefault(string trigger)=>trigger=="absent"?80:10;
+    // Eine Vertretung kostet eine Schicht auf Abruf, eine Wasserlieferung nur wenige Euro, Vlies 3 € je Beet.
+    static int BudgetDefault(string trigger)=>trigger=="absent"?80:trigger=="frost"?15:10;
     static string RuleValue(string trigger,int limit)=>trigger switch{
         "dry"=>$"{limit} %",
         "seeds"=>$"{limit} Samen",
@@ -48,6 +49,7 @@ public partial class Hud
         "cash"=>"Meldet, wenn in der Kasse weniger Geld liegt als die Grenze.",
         "absent"=>"Meldet, wenn jemand mit Vertrag heute oder morgen fehlt, die Schicht so bald beginnt und noch niemand einspringt.",
         "deal"=>"Meldet, wenn die nächste Lieferung aus dem Liefervertrag so bald fällig ist und der freie Vorrat in der Vertragsgüte nicht reicht.",
+        "frost"=>"Meldet, wenn für heute Nacht Frost angesagt ist und mindestens so viele Beete im Freiland unter ihre Frostgrenze fallen, und legt auf Wunsch Vlies, die wärmeliebenden Kulturen zuerst.",
         _=>"Meldet, sobald mindestens so viele Beete erntereif sind."
     };
 
@@ -93,46 +95,47 @@ public partial class Hud
 
     void NewRulePane(IReadOnlyList<FarmRule> rules)
     {
-        // Acht Auslöser in zwei Reihen zu vier.
+        // Neun Auslöser in drei Reihen zu vier, die dritte bisher nur mit Frost.
         void Trigger(float x,float y,string key,string title){
             ChoiceButton(x,y,110,44,title,()=>{ruleTrigger=key;ruleLimit=RuleDefault(key);ruleBudget=BudgetDefault(key);},ruleTrigger==key,size:16,control:"Regel "+title);
         }
         Trigger(870,244,"dry","Feuchte");Trigger(989,244,"seeds","Saatvorrat");Trigger(1108,244,"ripe","Ernte");Trigger(1227,244,"well","Brunnen");
         Trigger(870,294,"store","Lager");Trigger(989,294,"cash","Kasse");Trigger(1108,294,"absent","Ausfall");Trigger(1227,294,"deal","Vertrag");
-        Hint(RuleNote(ruleTrigger),870,362,467,Fade,15,21);
+        Trigger(870,344,"frost","Frost");
+        Hint(RuleNote(ruleTrigger),870,412,467,Fade,15,21);
         var (min,max)=RuleBook.Range(ruleTrigger);
         ruleLimit=Math.Clamp(ruleLimit,min,max);
-        T("Grenze",870,422,150,17,Ink);
-        Button(1030,400,44,44,"−",()=>ruleLimit=Math.Max(min,ruleLimit-RuleStep(ruleTrigger)),
+        T("Grenze",870,472,150,17,Ink);
+        Button(1030,450,44,44,"−",()=>ruleLimit=Math.Max(min,ruleLimit-RuleStep(ruleTrigger)),
             blocked:ruleLimit>min?null:"Kleiner geht die Grenze nicht.",size:20,control:"Regel Grenze kleiner");
-        T(RuleValue(ruleTrigger,ruleLimit),1080,422,180,19,Ink,true);
-        Button(1266,400,44,44,"+",()=>ruleLimit=Math.Min(max,ruleLimit+RuleStep(ruleTrigger)),
+        T(RuleValue(ruleTrigger,ruleLimit),1080,472,180,19,Ink,true);
+        Button(1266,450,44,44,"+",()=>ruleLimit=Math.Min(max,ruleLimit+RuleStep(ruleTrigger)),
             blocked:ruleLimit<max?null:"Größer geht die Grenze nicht.",size:20,control:"Regel Grenze größer");
-        T("Je Tag höchstens",870,474,150,17,Ink);
-        Button(1030,452,44,44,"−",()=>ruleDaily=Math.Max(1,ruleDaily-1),blocked:ruleDaily>1?null:"Mindestens eine Meldung am Tag.",size:20,control:"Regel Tag weniger");
-        T(ruleDaily==1?"1 Meldung":$"{ruleDaily} Meldungen",1080,474,180,19,Ink,true);
-        Button(1266,452,44,44,"+",()=>ruleDaily=Math.Min(3,ruleDaily+1),blocked:ruleDaily<3?null:"Höchstens drei Meldungen am Tag.",size:20,control:"Regel Tag mehr");
+        T("Je Tag höchstens",870,524,150,17,Ink);
+        Button(1030,502,44,44,"−",()=>ruleDaily=Math.Max(1,ruleDaily-1),blocked:ruleDaily>1?null:"Mindestens eine Meldung am Tag.",size:20,control:"Regel Tag weniger");
+        T(ruleDaily==1?"1 Meldung":$"{ruleDaily} Meldungen",1080,524,180,19,Ink,true);
+        Button(1266,502,44,44,"+",()=>ruleDaily=Math.Min(3,ruleDaily+1),blocked:ruleDaily<3?null:"Höchstens drei Meldungen am Tag.",size:20,control:"Regel Tag mehr");
 
         // Arbeitsweise. Kasse und Vertrag melden nur, das Lager schlägt nur vor.
         string? none=RuleBook.ActionOf(ruleTrigger)==null?"Für diesen Auslöser gibt es noch keine Handlung. Die Regel meldet sich nur.":null;
         string? self=none??(RuleBook.AskOnly(ruleTrigger)?AskOnlyNote:null);
         if(none!=null)ruleMode=null;
         else if(self!=null&&ruleMode=="auto")ruleMode="ask";
-        ChoiceButton(870,506,150,44,"Melden",()=>ruleMode=null,ruleMode==null,size:17,control:"Regel Melden");
-        ChoiceButton(1028,506,150,44,"Vorschlagen",()=>ruleMode="ask",none,ruleMode=="ask",size:17,control:"Regel Vorschlagen");
-        ChoiceButton(1186,506,150,44,"Selbst",()=>ruleMode="auto",self,ruleMode=="auto",size:17,control:"Regel Selbst");
+        ChoiceButton(870,556,150,44,"Melden",()=>ruleMode=null,ruleMode==null,size:17,control:"Regel Melden");
+        ChoiceButton(1028,556,150,44,"Vorschlagen",()=>ruleMode="ask",none,ruleMode=="ask",size:17,control:"Regel Vorschlagen");
+        ChoiceButton(1186,556,150,44,"Selbst",()=>ruleMode="auto",self,ruleMode=="auto",size:17,control:"Regel Selbst");
         bool paid=ruleMode=="auto"&&RuleBook.Paid(ruleTrigger);
         if(paid){
-            T("Kosten je Tag",870,582,150,17,Ink);
-            Button(1030,560,44,44,"−",()=>ruleBudget=Math.Max(0,ruleBudget-5),blocked:ruleBudget>0?null:"Kleiner geht das Kostenlimit nicht.",size:20,control:"Regel Kosten kleiner");
-            T($"bis {ruleBudget} €",1080,582,180,19,Ink,true);
-            Button(1266,560,44,44,"+",()=>ruleBudget=Math.Min(RuleBook.MaxBudget,ruleBudget+5),
+            T("Kosten je Tag",870,632,150,17,Ink);
+            Button(1030,610,44,44,"−",()=>ruleBudget=Math.Max(0,ruleBudget-5),blocked:ruleBudget>0?null:"Kleiner geht das Kostenlimit nicht.",size:20,control:"Regel Kosten kleiner");
+            T($"bis {ruleBudget} €",1080,632,180,19,Ink,true);
+            Button(1266,610,44,44,"+",()=>ruleBudget=Math.Min(RuleBook.MaxBudget,ruleBudget+5),
                 blocked:ruleBudget<RuleBook.MaxBudget?null:"Höher geht das Kostenlimit nicht.",size:20,control:"Regel Kosten größer");
         }
-        else Hint(ModeNote(ruleTrigger,ruleMode),870,574,467,Fade,15,21);
+        else Hint(ModeNote(ruleTrigger,ruleMode),870,624,467,Fade,15,21);
         string? why=rules.Count>=RuleBook.MaxRules?$"Der Hof führt höchstens {RuleBook.MaxRules} Regeln.":
             rules.Any(r=>r.Trigger==ruleTrigger&&r.Limit==ruleLimit)?"Diese Regel gibt es schon.":null;
-        Button(870,620,440,46,"Regel anlegen",()=>App.Act(V.AddRule(ruleTrigger,ruleLimit,ruleDaily,ruleMode,paid?ruleBudget:0),true),why,true,size:18,control:"Regel anlegen",
+        Button(870,670,440,46,"Regel anlegen",()=>App.Act(V.AddRule(ruleTrigger,ruleLimit,ruleDaily,ruleMode,paid?ruleBudget:0),true),why,true,size:18,control:"Regel anlegen",
             advice:ruleMode==null?"Die Regel prüft zu jeder vollen Stunde und meldet sich in der Hofpost.":
                 "Die Regel prüft zu jeder vollen Stunde. Was sie tut, steht im Verlauf.");
     }
@@ -159,6 +162,7 @@ public partial class Hud
                     action=="list"?"Setzt die Saat auf die Einkaufsliste im Fachmarkt. Gekauft wird erst dort.":
                     action=="cook"?"Merkt das Einkochen in der Küche vor wie im Fenster Einkochküche. Zutaten und Kosten fallen am Herd an.":
                     action=="sell"?"Bringt die Ware zum Markt wie beim Verkauf von Hand, zum genannten Preis. Zahlt der Markt inzwischen anderes, wird nichts verkauft.":
+                    action=="fleece"?"Legt Vlies wie in der Wirkungskette Spätfrost, die wärmeliebenden Kulturen zuerst. Es bleibt bis zum Ende des Frühlings liegen.":
                     "Führt den Vorschlag mit demselben Befehl aus wie von Hand.");
             RiskButton(1294,y+4,40,44,"×",()=>App.Act(V.DropRuleOffer(action,site,person),true),size:20,control:$"Vorschlag {action} {tag} verwerfen",
                 advice:"Verwirft den Vorschlag. Er bleibt im Verlauf.");
