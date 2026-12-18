@@ -217,6 +217,9 @@
 064|Client|native/Tal|LoadComparison
 065 021|Client|native/Tal|MaterialWindow
 070|Client|native/Tal|RecipeWindow
+070|Client|native/Tal|KitchenPlanWindow
+070|Kern|native/TalCore|KitchenPlan
+070 034|Clienttest|native/Tal|KitchenPlanChecks
 137 136|Kern|native/TalCore|Counsel Readiness
 064|Kern|native/TalCore|DispatchAdvice
 068|Kerntest|native/TalTests|CoolingTrials
