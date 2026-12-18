@@ -6,7 +6,7 @@
 #
 # Aufruf: GODOT=/pfad/zu/Godot_v4.8-stable_mono_linux.x86_64 \
 #         bash native/Tools/einzelnachweis.sh . <Name-Linux.txt> "<eine Zeile: was der Lauf zeigt und was offen ist>"
-#         (sauberer Arbeitsbaum, .NET 10 SDK, Godot 4.8 .NET mit importiertem Projekt native/Tal)
+#         (sauberer Arbeitsbaum, .NET 11 SDK, Godot 4.8 .NET mit importiertem Projekt native/Tal)
 #
 # Danach in dieser Reihenfolge:
 #   1. Nur das neue Protokoll committen. Dieser Commit ist "results", der geprüfte Commit ist "code".
@@ -29,14 +29,14 @@ W=$(mktemp -d)
 fail(){ echo "ABBRUCH: $*" >&2; exit 1; }
 clean(){ ! grep -E '^(ERROR|FEHLER|Unhandled exception|SCRIPT ERROR)' "$1" >/dev/null || fail "Fehlerzeile in $1"; }
 build(){ dotnet build "$@" > "$W/build.txt" 2>&1 || { cat "$W/build.txt"; fail "Build $*"; }; grep -E '^\s+[0-9]+ (Warning|Error)\(s\)' "$W/build.txt"; }
-kern(){ dotnet native/TalTests/bin/Release/net10.0/Tal.Tests.dll "$@" > "$W/kern.txt" 2>&1 || { tail -20 "$W/kern.txt"; fail "Kern $*"; }; clean "$W/kern.txt"; grep '^OK ' "$W/kern.txt"; }
+kern(){ dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll "$@" > "$W/kern.txt" 2>&1 || { tail -20 "$W/kern.txt"; fail "Kern $*"; }; clean "$W/kern.txt"; grep '^OK ' "$W/kern.txt"; }
 spiel(){ BLOOM_TAL_QA=$(mktemp -d) timeout 900 "$GODOT" --headless --path native/Tal --fixed-fps 60 -- "$@" > "$W/spiel.txt" 2>&1 || { tail -20 "$W/spiel.txt"; fail "Spiel $*"; }; clean "$W/spiel.txt"; grep -E '^(Godot Engine|OK )' "$W/spiel.txt"; }
 # Fresh compile of both projects so that the log belongs to this commit.
 rm -rf native/TalTests/bin native/TalTests/obj native/TalCore/bin native/TalCore/obj native/Tal/.godot/mono/temp
 {
   echo "$HEAD1"; echo "Spielcode $CODE"
   echo 'dotnet build native/TalTests -m:1 -c Release -v:q'
-  echo 'dotnet native/TalTests/bin/Release/net10.0/Tal.Tests.dll'
+  echo 'dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll'
   echo 'dotnet build native/Tal -m:1 -v:q'
   echo 'BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check'
   echo 'BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-hilfeziele'

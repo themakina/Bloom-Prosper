@@ -13,7 +13,7 @@ from frische import HORIZONS, check, equal, extract
 from register3d import VERSION
 
 ROOT = Path(__file__).resolve().parents[2]
-LAB = ROOT/'native/TalTests/bin/Release/net10.0'
+LAB = ROOT/'native/TalTests/bin/Release/net11.0'
 # Die vollständigen Vergleichsreihen stammen aus 0.2.0.18, unabhängig von der getesteten Version.
 TRIALS = ROOT/'docs/Weitental2/Tests18'
 PROFILES = ('einstieg','nacht','garten','absatz','umlauf','gesamt')

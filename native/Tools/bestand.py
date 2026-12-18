@@ -26,7 +26,7 @@ def sources(files):
     return result
 def methods(src):
     code={k:v for k,v in src.items() if k.endswith('.cs')}
-    return json.loads(sp.check_output(['dotnet',str(ROOT/'native/Tools/Methoden/bin/Release/net10.0/Methoden.dll')],input=json.dumps(code).encode()))
+    return json.loads(sp.check_output(['dotnet',str(ROOT/'native/Tools/Methoden/bin/Release/net11.0/Methoden.dll')],input=json.dumps(code).encode()))
 def decimal_renames():
     # Reviewed 0.2.0.8 → 0.2.0.9 signatures. No fuzzy mapping or wildcard matches.
     with (ROOT/'native/Tools/Dezimalwechsel-0209.tsv').open(encoding='utf-8') as f:
