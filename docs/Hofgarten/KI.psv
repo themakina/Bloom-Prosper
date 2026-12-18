@@ -25,6 +25,7 @@
 024|priority|Teilauskunft|priority.inspect
 025|workforce|Kein Modellauftrag|–
 030|botany|Kein Modellauftrag|–
+030.01|botany|Kein Modellauftrag|–
 031|botany|Indirekter Bezug|–
 032|botany|Aktion mit Modellwahl|botany.route
 033|botany|Indirekter Bezug|–

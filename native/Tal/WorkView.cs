@@ -6,7 +6,7 @@ public partial class WorldView
     readonly Dictionary<Cell,Site> bedSurface=[];
     // The topsoil ridges are the same function as in the actual mesh. Sample the skirts
     // of adjacent path tiles continuously, including the corner of a diagonal crossing.
-    internal float Contact(float x,float z){
+    internal float Contact(float x,float z,bool boards=true){
         int i=Mathf.FloorToInt(x),j=Mathf.FloorToInt(z);
         if(valley.Hall.Contains(new(i,j)))return .014f;
         float terrain=Rise(x,z),dx=x-i-.5f,dz=z-j-.5f;
@@ -19,17 +19,17 @@ public partial class WorldView
                     if(Math.Abs(local.X)<.53f&&local.Z is >1.88f and <2.23f)return baseY+.139f;
                     return Math.Abs(local.X)<2.39f&&Math.Abs(local.Z)<=1.88f?baseY+.278f:terrain;
                 }
-                baseY+=.28f;
             }
+            baseY+=Architecture.BedLift(bed);
             // At an outer board the boot rests on the board, not in the gap
             // between the last soil sample and the meadow.
             var plot=local.Rotated(Vector3.Up,bed.Kind=="glass"?0:Mathf.DegToRad(bed.Degrees));
             float rim=Math.Max(Math.Abs(plot.X),Math.Abs(plot.Z));
-            if(rim>=.908f){
+            if(boards&&rim>=.908f){
                 int side=Math.Abs(plot.X)>Math.Abs(plot.Z)?plot.X>0?1:3:plot.Z>0?0:2;
                 float along=side switch{0=>plot.X,1=>-plot.Z,2=>-plot.X,_=>plot.Z};
                 if((Architecture.BedEdges(bed,bedSurface)&(1<<(side*2+(along>0?1:0))))!=0)
-                    terrain=Math.Max(terrain,baseY+.118f*Mathf.SmoothStep(.908f,.961f,rim));
+                    terrain=Math.Max(terrain,baseY+Architecture.BoardTop*Mathf.SmoothStep(.908f,.961f,rim));
             }
             return Math.Max(terrain,baseY+Crops.Topsoil(plot.X,plot.Z,Crops.Variant(valley.S.Seed,bed.At)));
         }
@@ -40,6 +40,19 @@ public partial class WorldView
         if(u==0&&v==0)return terrain+here;
         int ix=i+Math.Sign(dx),jz=j+Math.Sign(dz);
         return terrain+Mathf.Lerp(Mathf.Lerp(here,P(ix,j),u),Mathf.Lerp(P(i,jz),P(ix,jz),u),v);
+    }
+    // The body shifts its weight over a stride, including at a diagonal corner.
+    // Boots, tools and water still sample the actual surface under each point.
+    internal float WalkingHeight(float x,float z){
+        int i=Mathf.FloorToInt(x-.5f),j=Mathf.FloorToInt(z-.5f);
+        bool Field(int a,int b)=>bedSurface.GetValueOrDefault(new(a,b))?.Raised==true;
+        if(!Field(i,j)&&!Field(i+1,j)&&!Field(i,j+1)&&!Field(i+1,j+1))return Contact(x,z);
+        float u=Mathf.SmoothStep(.14f,.86f,x-i-.5f);
+        float v=Mathf.SmoothStep(.14f,.86f,z-j-.5f);
+        float Step(int a,int b)=>Contact(Math.Clamp(x,a+.0001f,a+.9999f),
+            Math.Clamp(z,b+.0001f,b+.9999f),boards:false);
+        float Row(int b)=>u==0?Step(i,b):u==1?Step(i+1,b):Mathf.Lerp(Step(i,b),Step(i+1,b),u);
+        return v==0?Row(j):v==1?Row(j+1):Mathf.Lerp(Row(j),Row(j+1),v);
     }
     internal Person Actor(Agent a)=>people[a.Id];
     (Vector3 point,float distance,float pitch,float yaw)? beforeWork;
@@ -105,7 +118,7 @@ public partial class Person
     bool waterDetail;
     internal void Place(WorldView world,Vector3 position){
         floor=world;
-        position.Y=world.Contact(position.X,position.Z);
+        position.Y=world.WalkingHeight(position.X,position.Z);
         Position=position;
         float squared=world.Eye.Position.DistanceSquaredTo(position);
         details=squared<22*22;

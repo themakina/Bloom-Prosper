@@ -11,6 +11,40 @@ static class GardenAdviceTests
         Check(!v.Busy,"Auftrag nicht abgeschlossen");
     }
 
+    static void RaisedBeds(){
+        var v=Valley.Create(263);
+        var at=new Cell(0,0);
+        Check(v.PrepareBeds([at],PlotStyle.Rectangle,raised:true).Ok,"Hochbeet planen");
+        Check(!v.SavePhase(new Blueprint("path",[at]){Raised=true}).Ok,"Kein Hochbeetweg");
+        v=ValleyStore.Decode(ValleyStore.Encode(v));
+        Check(v.Player.Jobs.Single().Raised,"Bauart im gespeicherten Auftrag");
+        Drain(v);
+        var t=v.F.Tiles.Single();
+        Check(v.By(t.Id) is {Raised:true}&&!v.ChangeBed(v.Home.Id,true).Ok,"Nur ein eigenes Freilandbeet");
+        Check(v.Order("sow",at,"radish").Ok&&!v.ChangeBed(t.Id,false).Ok,"Umbau während der Arbeit gesperrt");
+        Drain(v);
+        Check(v.Order("water",at).Ok,"Wasser vor dem Umbau");Drain(v);
+        v.F.Forecast="sun";
+        var snapshot=ValleyStore.Encode(v);
+        var flat=ValleyStore.Decode(snapshot);
+        var other=flat.F.Find(t.Id)!;
+        Check(flat.ChangeBed(t.Id,false).Ok&&ReferenceEquals(other,flat.F.Find(t.Id))&&
+            flat.ChangeBed(t.Id,true).Ok&&snapshot.SequenceEqual(ValleyStore.Encode(flat)),"Verlustfreier Rückbau mit Kultur und Pflege");
+        Check(flat.ChangeBed(t.Id,false).Ok&&!flat.ChangeBed(t.Id,false).Ok,"Ebenerdiges Beet");
+        flat=ValleyStore.Decode(ValleyStore.Encode(flat));
+        other=flat.F.Find(t.Id)!;
+        Check(flat.By(t.Id) is {Raised:false}&&flat.Game.WeedChance(other)>0&&
+            v.Game.WeedChance(t)*2==flat.Game.WeedChance(other),"Halbes Unkrautrisiko bei gleicher Dichte");
+        var expected=v.Outlook().Single().Dawn;
+        Check(flat.Outlook().Single().Dawn-expected==5,"Beetart in der Wasserprognose");
+        Check(v.Finish().Ok&&flat.Finish().Ok&&t.Age==other.Age&&t.Age==1&&
+            v.Game.ExactMoisture(t)==expected&&flat.Game.ExactMoisture(other)==expected+5,"Wasserbilanz nach echter Wachstumsnacht");
+        Check(v.Game.NightMoisture(t,15,false,0)==0&&v.Game.NightMoisture(t,50,false,0)==35,"Keine Mehrentnahme bei Wachstumspause");
+        v.F.Options.Reserve=v.F.Options.Weeds=false;
+        Check(v.Game.WeedChance(t)==0&&v.Game.NightMoisture(t,100,true,0)==0,"Optionen für Wasser und Unkraut");
+        Console.WriteLine("OK HOCHBEET · Bauauftrag und Umbau mit Bestand, halbe Unkrautchance, fünf Punkte mehr Wasserverlust bei Wachstum, Prognose und Tageswechsel");
+    }
+
     static void OwnFarm(){
         var v=Valley.Create(263);
         var at=new Cell(0,0);
@@ -400,7 +434,7 @@ static class GardenAdviceTests
 
     internal static async Task Run(){
         HallTests.MaterialChecks();SharedStock();
-        OwnFarm();await Rain();
+        RaisedBeds();OwnFarm();await Rain();
         Console.WriteLine("OK BEETFRAGEN · fünf Themen, Kulturwechsel und unklare Frage, letzte Wassergabe nach dem Jäten");
         await Seats();await Today();
         HallTests.DockShift();MorningTests.LastSlot();

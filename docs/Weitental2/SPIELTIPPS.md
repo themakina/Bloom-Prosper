@@ -5,7 +5,7 @@
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
 | Erst einmal umsehen | [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
-| Den Garten pflegen | [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Obst und Küche](#obstwiese-und-einkochküche) |
+| Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Obst und Küche](#obstwiese-und-einkochküche) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
 | Ware bewegen | [Fachmarkt](#einkauf-und-lieferung) · [Routen](#gartenarbeit-planen) · [Lager und Kühlung](#ernte-lagern-und-kühlen) |
@@ -90,6 +90,21 @@ Im **Hofbuch → Wirkungskette** siehst du, wie fehlender Niederschlag über Gru
 Für eine genaue Literzahl öffne den Brunnen und wähle **Wasserlieferung**. Die Differenz zwischen 72 Litern und der tatsächlichen Morgenfüllung bestimmt das Tageskontingent. Zeigt die Anzeige morgens 64 Liter, kannst du insgesamt acht Liter bestellen. Auch wenn du danach die Gießkanne füllst, bleiben es acht.
 
 Wähle ganze Liter und drücke **Lieferung prüfen**. Du siehst Preis, Füllstand nach der Lieferung und Restkasse. **Abbrechen** ist kostenlos. Erst die Bestellung füllt den Brunnen auf. Bei aktivierter Wasserbilanz erfasst die nächste Entnahme das Wasser wie gewohnt. Eine Änderung der Trockenstufe beeinflusst die Brunnenfüllung ab dem nächsten Morgen.
+
+### Welches Beet passt zu meinem Hof?
+
+**In Entwicklung** · Wähle unter **Beete** die Bauart **Ebenerdig** oder **Hochbeet**. Zeichne die Fläche ein und klicke auf **Beete anlegen**. Beide Varianten brauchen 2 × 2 m. Auch **Vormerken** speichert deine Wahl.
+
+| Wenn du … | Wähle | Was sich ändert |
+| --- | --- | --- |
+| Wasser sparen möchtest | **Ebenerdig** | Die Erde behält mehr Feuchte. Neues Unkraut wächst mit der üblichen Wahrscheinlichkeit. |
+| Seltener jäten möchtest | **Hochbeet** | Die Chance auf neues Unkraut halbiert sich. In jeder Nacht, in der die Pflanze wächst, verliert das Beet bis zu 5 zusätzliche Prozentpunkte Feuchte. |
+
+Angenommen, nach einer Wachstumsnacht ohne Regen bleiben im ebenerdigen Beet 40 % Feuchte. Unter gleichen Bedingungen sind es im Hochbeet 35 %. Zum Ausgleich reichen 0,5 l Wasser. Bei einer Wachstumspause, auf einem leeren Beet und nach Erreichen der Erntereife entfällt der zusätzliche Verlust. Ohne Wasserreserve entfällt der Wasserunterschied. Bei ausgeschaltetem Unkraut brauchst du in beiden Beeten nicht zu jäten.
+
+**Umbauen** · Wähle ein eigenes Freilandbeet aus und klicke auf **Zum Hochbeet umbauen** oder **Wieder ebenerdig anlegen**. Warte dafür das Ende laufender Arbeiten ab. Der Wechsel ist kostenlos. Pflanzen, Alter, Bodenfeuchte, bereits vorhandenes Unkraut und die Zuordnung zu einem Beetvergleich bleiben erhalten. Für einen fairen Vergleich behalte die Bauart bis zur Ernte bei.
+
+Ältere Spielstände behalten ihre ebenerdigen Freilandbeete. In einem neu gestarteten **Schaugarten** kannst du beide Bauarten nebeneinander ansehen. Unter Glas bleibt die bisherige Einfassung.
 
 ### Welche Pflanzdichte passt zum Beet?
 
@@ -382,6 +397,8 @@ Für Nachwuchs brauchst du einen Hahn und ein befruchtetes Ei. Versorge den Stal
 ## Beete und Wege gestalten
 
 Du spielst auf **einem zusammenhängenden Hof**. Mit **G** oder **K → Hof erweitern** kaufst du direkt angrenzende Flächen. Der Hof wächst von 576 m² auf bis zu 4.608 m². **Seit 1.1.0.0:** Die erste Zukauffläche kostet ihren angezeigten Grundpreis. Jede weitere wird je bereits zugekaufter Fläche um die Hälfte ihres Grundpreises teurer, die zweite also um 50 %, die dritte um 100 %. Karte und Kaufknopf zeigen immer den geltenden Preis, darunter steht der Grund. So bleibt die volle Hoffläche ein Ziel für das zweite Jahr. Unterkunft, Brunnen, Figur, Lager, Arbeitsaufträge und Kasse bleiben dieselben. Jede Erweiterung verschiebt die gemeinsame Außengrenze. Das Dorf liegt in derselben Welt und bleibt Eigentum der Gemeinde. Die drei Speicherplätze dienen getrennten Spielverläufen.
+
+**In Entwicklung** · Wähle vor dem Anlegen die [Beetart](#welches-beet-passt-zu-meinem-hof). Mit **Vormerken** speicherst du sie zusammen mit dem Grundriss.
 
 **Beete → Punkte** · Setze Ecken auf der Wiese. Ziehe einen Punkt zum Versetzen oder klicke auf ein Plus, um eine Kante zu teilen. Mit Entf entfernst du den markierten Punkt. Strg + Z und Strg + Y gehen jeweils einen Schritt zurück oder vor. Unter **Bauen** findest du denselben Modus für Wege und Zäune.
 

@@ -222,15 +222,39 @@ public partial class Main
         int exposed=Architecture.BedEdges(plot,garden);
         Must(exposed==243&&Architecture.BedEdges(plot with {Dir=1},garden)==207,
             "Benachbarte Beete ohne Querbrett");
+        Must(Architecture.BedEdges(plot with{Raised=true},garden)==255,"Rahmen zwischen zwei Beetarten");
         garden.Remove(new(2,1));
         Must(Architecture.BedEdges(plot,garden)==247,"Versetzte Beete");
         var clean=Crops.Model("",0,false,false,0);
-        Architecture.EdgeBoards(clean,exposed,1);
+        Architecture.EdgeBoards(clean,255,1,false);
         var dimensions=clean.GetNode<MeshInstance3D>("Beetrand").GetAabb();
         Must(dimensions.Position.X>=-1.0001f&&dimensions.End.X<=1.0001f&&dimensions.Position.Z>=-1.0001f&&
-            dimensions.End.Z<=1.0001f&&dimensions.Size.Y is >.17f and <.26f,"Einfassung im Beet");
-        GD.Print("OK BEETRAND · offene Innenkanten, Versatz und Drehung innerhalb der Beetfläche");
+            dimensions.End.Z<=1.0001f&&dimensions.Size.Y is >.17f and <.26f,"Niedrige Einfassung unter Glas");
         var rough=Crops.Model("",0,false,true,0);
+        Architecture.EdgeBoards(rough,0,1,true);
+        Must(!rough.HasNode("Beetrand"),"Innenbeet ohne Bretter");
+        foreach(int edgeMask in new[]{255,exposed,247,207}){
+            var frame=new Node3D();
+            try{
+                Architecture.EdgeBoards(frame,edgeMask,1,true);
+                var boards=frame.GetNode<MeshInstance3D>("Beetrand");
+                var bounds=boards.GetAabb();
+                Must(bounds.Position.X>=-1.0001f&&bounds.End.X<=1.0001f&&bounds.Position.Z>=-1.0001f&&
+                    bounds.End.Z<=1.0001f&&bounds.Position.Y+Architecture.FieldLift<0&&
+                    bounds.End.Y+Architecture.FieldLift is >.39f and <.47f,"Hochbeet vom Boden bis zum Pfosten "+edgeMask);
+                // Check the lower planks, not just the adjacency flags or the upper lip.
+                var faces=boards.Mesh.GetFaces();
+                for(int side=0;side<4;side++)for(int half=0;half<2;half++){
+                    var probe=new Vector3(half-.5f,-.16f,1.1f).Rotated(Vector3.Up,side*Mathf.Pi*.5f);
+                    var end=new Vector3(probe.X*.75f,probe.Y,probe.Z*.75f);
+                    bool found=false;
+                    for(int i=0;i<faces.Length&&!found;i+=3)
+                        found=Geometry3D.SegmentIntersectsTriangle(probe,end,faces[i],faces[i+1],faces[i+2]).VariantType!=Variant.Type.Nil;
+                    Must(found==((edgeMask&(1<<(side*2+half)))!=0),"Unteres Brett und Nachbar "+edgeMask);
+                }
+            }finally{frame.Free();}
+        }
+        GD.Print("OK BEETRAND · Hochbeet mit offenen Innenkanten, Versatz, Drehung und niedriger Einfassung unter Glas");
         Must(clean.GetNode<MeshInstance3D>("Krume").Mesh==rough.GetNode<MeshInstance3D>("Krume").Mesh
             &&rough.HasNode("Beikraut")&&!clean.HasNode("Beikraut"),"Jäten ohne Neuaufbau der Erde");
         rough.Free();clean.Free();

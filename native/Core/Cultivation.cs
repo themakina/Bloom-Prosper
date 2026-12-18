@@ -10,6 +10,8 @@ public sealed partial class Game
     // Spatial farms apply rainfall to exposed soil at dawn. The original flat farm
     // retains its weather shortcut and sprinkler rules.
     public bool RainStoredInSoil {get;init;}
+    public Func<Tile,bool>? RaisedBed {get;init;}
+    public const int RaisedDrain=5;
     public Func<Tile,GrowthImpact>? Conditions {get;init;}
     // Optional regional chain for spatial clients. Daybreak runs once per closed day, after the
     // weather has changed and before the price change is recorded. Scarcity is a surcharge in
@@ -45,8 +47,15 @@ public sealed partial class Game
         // More exposed soil between rows leaves more space for weeds. Keep
         // the same random draw and original probability at normal spacing.
         var g=Book.Goods[t.Crop];
-        if(t.Density==-2)return .20;
-        return .115*((double)g.Across/(g.Across+t.Density));
+        double chance=t.Density==-2?.20:.115*((double)g.Across/(g.Across+t.Density));
+        return RaisedBed?.Invoke(t)==true?chance*.5:chance;
+    }
+    // Both the forecast and the actual growth step use this water balance.
+    public decimal NightMoisture(Tile t,decimal stored,bool grows,int evaporation){
+        if(!S.Options.Reserve)return 0;
+        int use=grows?Planting.For(t).Water:t.Crop==""?25:15;
+        if(grows&&RaisedBed?.Invoke(t)==true)use+=RaisedDrain;
+        return Math.Max(0,stored-use-evaporation);
     }
     public int Grade(Tile t)=>GradeWith(t,Impact(t).Grade);
     // Dieselbe Güte bei einem anderen Standorteinfluss, etwa ohne einen belegten Schaden. Keine Bestandsänderung.
@@ -151,7 +160,7 @@ public sealed partial class Game
             var site=g!=null&&!t.Ready?Impact(t):default;
             bool grows=g!=null&&!t.Ready&&water>=use.Water&&!site.Paused;
             decimal stored=water==100?100:d.ExactMoisture;
-            d.SetMoisture(S.Options.Reserve?Math.Max(0,stored-(grows?use.Water:g==null?25:15)-site.Evaporation):0);
+            d.SetMoisture(NightMoisture(t,stored,grows,site.Evaporation));
             t.Water=false;
             if(g==null){
                 int Rest(int n)=>n<70?Math.Min(n+6,70):n;

@@ -64,14 +64,14 @@ public partial class Hud
             Outline(target,enough?Mint:Coral,.22f,3.8f);
             for(int i=0;i<pattern.Across;i++)for(int j=0;j<pattern.Rows;j++){
                 var offset=new Vector3((i+.5f-pattern.Across*.5f)*1.77f/pattern.Across,0,(j+.5f-pattern.Rows*.5f)*1.76f/pattern.Rows);
-                var point=View.OnGround(WorldView.Locate(target)+offset.Rotated(Vector3.Up,-Mathf.DegToRad(target.Degrees)))+Vector3.Up*(target.Kind=="glass"?.50f:.24f);
+                var point=View.OnGround(WorldView.Locate(target)+offset.Rotated(Vector3.Up,-Mathf.DegToRad(target.Degrees)))+Vector3.Up*(target.Kind=="glass"?.50f:Architecture.BedLift(target)+.24f);
                 if(View.Eye.IsPositionBehind(point))continue;
                 var screen=View.Eye.UnprojectPosition(point);
                 DrawCircle(screen,5,Pine);
                 if(enough)DrawCircle(screen,3,Ochre);
                 else DrawLine(screen-new Vector2(3,0),screen+new Vector2(3,0),Coral,2);
             }
-            Mark(WorldView.Locate(target)+Vector3.Up*1.1f,enough?$"{pattern.Plants} Plätze · {pattern.Portions} × Saat":"Saatgut fehlt",Pine,enough?Ochre:Coral,178);
+            Mark(WorldView.Locate(target)+Vector3.Up*(target.Raised?Architecture.FieldLift+1.1f:1.1f),enough?$"{pattern.Plants} Plätze · {pattern.Portions} × Saat":"Saatgut fehlt",Pine,enough?Ochre:Coral,178);
         }
     }
 
@@ -135,7 +135,7 @@ public partial class Hud
                         ?S.Water.Preview(bed,App.IrrigationLitres==null?App.IrrigationGoal:null,App.IrrigationLitres).Given:0;
                     string caption=wet?V.Game.Moisture(bed)+" %":bed.Ready?"Reif":$"{ratio*100:0} %";
                     if(dose>0)caption+="  +"+Litres(dose);
-                    Mark(WorldView.Locate(b)+Vector3.Up*.75f,caption,Pine,color,dose>0?101:59);
+                    Mark(WorldView.Locate(b)+Vector3.Up*(b.Raised?Architecture.FieldLift+.75f:.75f),caption,Pine,color,dose>0?101:59);
                 }
             }
         }
@@ -202,7 +202,7 @@ public partial class Hud
             foreach(var p in Valley.MowingSquares(next))Boundary(p.X,p.Z,1,1,Ochre,.07f,1.4f,.12f);
         if((App.Tool=="hoe"||App.Tool=="look"&&!View.InCloseUp)&&App.Panel is not ("retreat" or "morning" or "route"))
             foreach(var pending in V.Player.Jobs.Where(j=>j.Tool=="hoe"))
-                Boundary(pending.Goal.X,pending.Goal.Z,2,2,Ochre,.18f,1.7f);
+                Boundary(pending.Goal.X,pending.Goal.Z,2,2,Ochre,.18f,1.7f,pending.Raised?Architecture.FieldLift+.13f:.13f);
     }
 
     void PersonMarkers(){
@@ -445,7 +445,9 @@ public partial class Hud
         if(b.Kind=="yard"){ConstructionPanel(b);return;}
         var tile=F.Find(b.Id);
         bool bredBed=b.Owner==0&&b.Grows&&tile is {Crop.Length:>0}&&Valley.SeedCrop(tile.Crop);
-        Side($"{V.Owner(b.Owner)}   /   {b.W*b.D} m²   ·   {b.Id}",tile is {Crop.Length:>0}?Valley.Content.Goods[tile.Crop].Name:b.Pavers?"Pflasterweg":b.Kind=="apple"?Valley.FruitName(b.Cultivar):b.Spec.Name,bredBed?593:543);
+        bool outdoor=b.Kind=="bed"&&b.Owner==0;
+        string heading=outdoor?(b.Raised?"Hochbeet":"Ebenerdig"):V.Owner(b.Owner);
+        Side($"{heading}   /   {b.W*b.D} m²   ·   {b.Id}",tile is {Crop.Length:>0}?Valley.Content.Goods[tile.Crop].Name:b.Pavers?"Pflasterweg":b.Kind=="apple"?Valley.FruitName(b.Cultivar):b.Spec.Name,(bredBed?593:543)+(outdoor?50:0));
         if(tile is {Crop.Length:>0}){
             var p=Planting.For(tile);
             T(p.Plants==1?"Einzelpflanze":$"{p.Plants} Plätze   ·   {p.PitchCm} × {p.RowCm} cm",Left,235,tile.Crop==""?Span:186,17,Green);
@@ -630,6 +632,14 @@ public partial class Hud
                 if(!App.RemovePrompt){App.RemovePrompt=true;return;}
                 if(App.Act(V.Dismantle(b.Id),true))App.Open("");
             },App.RemovePrompt);
+        }
+        if(outdoor){
+            Button(Left,bredBed?702:652,Span,40,b.Raised?"Wieder ebenerdig anlegen":"Zum Hochbeet umbauen",()=>{
+                if(!App.Act(V.ChangeBed(b.Id,!b.Raised),true))return;
+                App.RemovePrompt=false;
+                View.UpdateBedFocus(V.By(b.Id)!);
+            },blocked:V.Busy?"Schließe zuerst die laufenden Arbeiten ab.":null,size:16,control:"Beet umbauen",
+                advice:BedAdvice(!b.Raised)+" Kostenlos. Kultur, Erde und Feldversuch bleiben erhalten.");
         }
         if(bredBed){
             var strain=V.StrainOf(tile!);

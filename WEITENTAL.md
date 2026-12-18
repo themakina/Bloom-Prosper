@@ -17,6 +17,8 @@ Du startest mit 32 €, einem Haus, einem Brunnen und Saatgut. Für die erste Er
 2. Öffne **Saatgut**, wähle eine verfügbare Sorte und prüfe, ob die Menge für deine Pflanzdichte reicht. Bei knapper Saat kannst du die Abstände vergrößern.
 3. Prüfe unter **Wasser** die Bodenfeuchte. Gieße bei Bedarf. Mit **K** siehst du später, welche Beete trocken oder erntereif sind.
 
+**In Entwicklung** · Wenn Wasser knapp ist, lohnt sich ein ebenerdiges Beet. Wenn du weniger jäten möchtest, probiere ein [Hochbeet](docs/Weitental2/SPIELTIPPS.md#welches-beet-passt-zu-meinem-hof). Du kannst später kostenlos wechseln.
+
 Öffne **Hilfe → Lernwege → Vom Beet zur Ernte**. Klicke auf den aktuellen Schritt, um die Anleitung zu lesen. Du kannst einen Kurs pausieren oder überspringen und später wiederholen. **F1 → Unterstützung** passt die Hilfe an deinen Hof an. Preise, Zeit und Schwierigkeit bleiben gleich.
 
 ## Im Fachmarkt einkaufen

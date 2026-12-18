@@ -21,11 +21,11 @@ public partial class Main
     internal void ConfirmStroke(){
         if(Draft==null)return;
         if(ShapeError!=""){Tell(ShapeError);return;}
-        bool ok=Tool=="hoe"?Act(V.PrepareBeds(Draft,Layout,Aligned,RowGap,BedGap,Across)):
+        bool ok=Tool=="hoe"?Act(V.PrepareBeds(Draft,Layout,Aligned,RowGap,BedGap,Across,RaisedBeds)):
             Act(V.BuildLine(Plan,Shapes.Trail(Draft,Plan=="path"?PathWidth:1),PlanTurn,Plan=="path"&&Pavers),true);
         if(ok)ResetDrawing();
     }
-    internal bool Aligned=true;
+    internal bool Aligned=true,RaisedBeds;
     internal bool LaneTool=>Tool=="build"&&Moving==0&&Plan is "fence" or "path";
     internal bool Drawing=>LaneTool||Tool=="hoe";
     internal (Cell a,Cell b)? Chord;
@@ -129,7 +129,7 @@ public partial class Main
     internal bool CanPlan=>Moving==0&&Plan!="pot"&&(Panel=="garden"||Panel=="build");
     internal Blueprint? ActivePhase(){
         if(!CanPlan||ShapeError!="")return null;
-        if(Tool=="hoe"&&Draft!=null)return new("bed",Draft.ToArray(),(int)Layout,Align:Aligned,RowGap:RowGap,BedGap:BedGap,Across:Across);
+        if(Tool=="hoe"&&Draft!=null)return new("bed",Draft.ToArray(),(int)Layout,Align:Aligned,RowGap:RowGap,BedGap:BedGap,Across:Across){Raised=RaisedBeds};
         if(LaneTool&&Draft!=null)return new(Plan,Draft.ToArray(),(int)Trace,PlanTurn,Plan=="path"?PathWidth:1,Plan=="path"&&Pavers);
         if(!Drawing&&Anchor is Cell at)return new(Plan,[at],Direction:PlanTurn,Modules:Plan is "shed" or "pond"?Bays:1){Cultivar=Plan=="apple"?Sapling:null,Skew=Site.Rotatable(Plan)?Fine:0,ExtraRows=Plan=="shed"?DepthRows-1:0};
         return null;
@@ -143,7 +143,7 @@ public partial class Main
         if(!b.Valid)return;
         SwitchTool(b.Beds?"hoe":"build");
         ResetDrawing();PlanTurn=b.Direction;
-        if(b.Beds){Layout=(PlotStyle)b.Style;Aligned=b.Align;RowGap=b.RowGap;BedGap=b.BedGap;Across=b.Across;}
+        if(b.Beds){Layout=(PlotStyle)b.Style;Aligned=b.Align;RowGap=b.RowGap;BedGap=b.BedGap;Across=b.Across;RaisedBeds=b.Raised;}
         else{Plan=b.Kind;Sapling=b.Cultivar;Trace=(TraceMode)b.Style;Pavers=b.Paved;PathWidth=b.Width;Bays=b.Modules;Fine=b.Skew;DepthRows=1+b.ExtraRows;}
         if(b.Beds||b.Lane){Draft=b.Points.ToList();UpdateDraft();}
         else Anchor=b.Points[0];

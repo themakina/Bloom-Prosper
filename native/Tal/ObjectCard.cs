@@ -20,7 +20,7 @@ public partial class Hud
         return false;
     }
     bool BeginReading(Site place,float height){
-        var point=View.OnGround(WorldView.Locate(place))+Vector3.Up*height;
+        var point=View.OnGround(WorldView.Locate(place))+Vector3.Up*(height+(place.Raised?Architecture.FieldLift:0));
         if(!View.Eye.IsPositionInFrustum(point))return false;
         Vector2 p=View.Eye.UnprojectPosition(point);
         if(!new Rect2(Vector2.Zero,ScreenSize).Grow(-10).HasPoint(p))return false;

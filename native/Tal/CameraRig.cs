@@ -33,7 +33,13 @@ public partial class WorldView
         closeBed=site.Id;
         Yaw=-Mathf.DegToRad(site.Degrees)+.35f;
         Pitch=.66f-.21f*tall;
-        facadeHeight=(glass?.28f:0)+Math.Clamp(crown*.45f,.13f,.82f);
+        UpdateBedFocus(site);
+    }
+
+    internal void UpdateBedFocus(Site site){
+        if(closeBed!=site.Id)return;
+        float crown=specimens.TryGetValue(site.Id,out var crop)?crop.Mesh.GetAabb().End.Y:0;
+        facadeHeight=Architecture.BedLift(site)+Math.Clamp(crown*.45f,.13f,.82f);
     }
 
     // Search from the street side. Check three sight lines against actual neighbouring

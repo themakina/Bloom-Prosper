@@ -8,6 +8,7 @@ public sealed record Blueprint(string Kind,Cell[] Points,int Style=0,int Directi
     int Modules=1,bool Align=true,int RowGap=0,int BedGap=0,bool Across=false)
 {
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Skew {get;init;}
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Raised {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int ExtraRows {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Cultivar {get;init;}
     public const int Limit=24;
@@ -18,7 +19,7 @@ public sealed record Blueprint(string Kind,Cell[] Points,int Style=0,int Directi
         &&Style is >=0 and <=3&&(Style!=3||(Beds||Lane)&&PlotContour.Problem(Points,Beds)=="")
         &&Direction is >=0 and <4&&Width is >=1 and <=5
         &&(Kind=="path"||Width==1&&!Paved)&&Modules is >=1 and <=3&&(Kind is "shed" or "pond"||Modules==1)
-        &&RowGap is >=0 and <=4&&BedGap is >=0 and <=4;
+        &&RowGap is >=0 and <=4&&BedGap is >=0 and <=4&&(!Raised||Beds);
     public Blueprint? MoveTo(Cell anchor,int turns){
         if(!Valid||!anchor.Inside)return null;
         int n=(turns%4+4)%4;

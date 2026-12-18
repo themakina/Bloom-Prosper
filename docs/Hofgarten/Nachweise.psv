@@ -10,6 +10,8 @@ lane|TalCore/LinearBuild.cs|TalTests/LinearBuildTests.cs|Kern|OK Streckenbau|Run
 sketch|TalCore/Blueprints.cs|Tal/SketchChecks.cs|Spiel|OK Blaupausen|SketchChecks
 route|TalCore/WayMap.cs|TalTests/WayTests.cs|Kern|OK Wege|Run
 beds|TalCore/Shapes.cs|TalTests/ShapeTests.cs|Kern|OK Beetplanung|Run
+hochbeet31|TalCore/Shapes.cs|TalTests/GardenAdviceTests.cs|Beetkern|OK HOCHBEET ·|RaisedBeds
+beetart31|Tal/SketchPanel.cs|Tal/GardenChecks.cs|Beetspiel|OK BEETART ·|BedStyleChecks
 grow|TalCore/Activity.cs|TalTests/PlayTests.cs|Kern|OK Reihenbeete|Run
 zone|TalCore/Zone.cs|TalTests/ZoneTests.cs|Kern|OK Beetgruppen|Run
 apple|TalCore/Orchard.cs|TalTests/OrchardTests.cs|Kern|OK Apfelbaum|Run
@@ -128,7 +130,7 @@ pbr27|Tal/SurfaceSet.cs|Tal/ArtChecks.cs|Spiel|OK OBERFLÄCHEN ·|SurfaceChecks
 leaf27|Tal/LeafGeometry.cs|Tal/ArtChecks.cs|Spiel|OK BLATTPROBE ·|SpecimenChecks
 forms30|Tal/Crops.cs|Tal/ArtChecks.cs|Spiel|OK BEETVARIANTEN ·|CropVariantChecks
 shoots30|Tal/PlantForms.cs|Tal/ArtChecks.cs|Spiel|OK FRUCHTTRIEBE ·|FoliageChecks
-bed30|Tal/WorldView.cs|Tal/GardenChecks.cs|Szenario|OK BEETSTAND ·|BedPlacementChecks
+bed30|Tal/WorldView.cs|Tal/GardenChecks.cs|Beetspiel|OK BEETSTAND ·|BedPlacementChecks
 summer30|Tal/ReferenceFarm.cs|Tal/GardenChecks.cs|Bild|OK SOMMERLICHT ·|GardenViews
 detail30|Tal/LeafGeometry.cs|Tal/ArtChecks.cs|Bild|OK DETAILANSICHT ·|DetailChecks
 restart30|TalCore/Provision.cs|TalTests/HallTests.cs|Kern|OK MARKTNEUSTART ·|ResumePurchase
@@ -237,7 +239,7 @@ hausweg6|TalCore/SeatDesign.cs|TalTests/GardenAdviceTests.cs|Morgenkern|OK HAUSW
 dienst6|TalCore/LocalReasoning.cs|TalTests/GardenLoopback.cs|Morgenkern|OK LOKALDIENST · botany.bed · 507/|Probe
 alt6|Tal/Playthrough.cs|TalTests/Test-Weitental.ps1|EXE|OK WEITENTAL ALTSTAND ·|
 paket6|Tal/Playthrough.cs|TalTests/Test-Weitental.ps1|EXE|OK PAKETLAUFZEIT ·|
-beetrand7|Tal/Conservatory.cs|Tal/ArtChecks.cs|Spiel|OK BEETRAND ·|SurfaceChecks
+beetrand7|Tal/Conservatory.cs|Tal/ArtChecks.cs|Beetrahmen|OK BEETRAND ·|SurfaceChecks
 adern7|Tal/Venation.cs|Tal/ArtChecks.cs|Spiel|OK BLATTADERN ·|SurfaceChecks
 blatt7|Tal/LeafPrint.cs|Tal/ArtChecks.cs|Spiel|OK BLATTLICHT ·|SurfaceChecks
 katalog7|Tal/Haven.cs|Tal/ArtChecks.cs|Spiel|OK MATERIALKATALOG ·|SurfaceChecks

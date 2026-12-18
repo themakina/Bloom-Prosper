@@ -134,12 +134,24 @@ public sealed partial class Valley
         return new(ready,skipped,why);
     }
 
-    public Bloom.Result PrepareBeds(IReadOnlyList<Cell> points,PlotStyle style,bool align=true,int rowGap=0,int bedGap=0,bool across=false)
+    public Bloom.Result PrepareBeds(IReadOnlyList<Cell> points,PlotStyle style,bool align=true,int rowGap=0,int bedGap=0,bool across=false,bool raised=false)
     {
         if(style==PlotStyle.Corners&&PlotContour.Problem(points,true) is {Length:>0} error)return Bloom.Result.No(error);
         var plan=InspectBeds(Shapes.Beds(points,style,align,rowGap,bedGap,across));
         if(plan.Ready.Count==0)return Bloom.Result.No(plan.Hint==""?"Zeichne auf der Wiese.":plan.Hint);
-        foreach(var p in plan.Ready)Player.Jobs.Add(new("hoe",p));
+        foreach(var p in plan.Ready)Player.Jobs.Add(new("hoe",p){Raised=raised});
         return Bloom.Result.Yes($"{plan.Area} m² Garten geplant"+(plan.Skipped.Count>0?$"   ·   {plan.Skipped.Count} ausgelassen":""));
+    }
+
+    public Bloom.Result ChangeBed(int id,bool raised){
+        int index=S.Sites.FindIndex(b=>b.Id==id&&b.Owner==0&&b.Kind=="bed");
+        if(index<0||F.Find(id)==null)return Bloom.Result.No("Wähle ein eigenes Freilandbeet.");
+        if(Busy)return Bloom.Result.No("Schließe zuerst die laufenden Arbeiten ab.");
+        var bed=S.Sites[index];
+        if(bed.Raised==raised)return Bloom.Result.No("Das Beet hat diese Bauart bereits.");
+        // The footprint, route, crop, trial and water history all retain their IDs.
+        S.Sites[index]=bed with{Raised=raised};
+        Revision++;
+        return Bloom.Result.Yes(raised?"Zum Hochbeet umgebaut.":"Das Beet ist wieder ebenerdig.");
     }
 }

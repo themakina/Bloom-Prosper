@@ -1,0 +1,85 @@
+Bloom & Prosper 1.2.0.0 · 18.12.2026 · Linux x64 · .NET SDK 11.0.101
+Spielcode 61309af341677174d1cf41e7d95853bc9222888743ecff0607b0d63ed7fcf2de
+Ergänzung zu Hochbeete-Linux.txt · gleiche Builds, eigener Testhof, Linux ohne Bildausgabe
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --regen
+OK MATERIALPLAN · 3.201 Budgets, Centgrenze, Teilkauf, Hauslager, offene Fahrt, Laden und Montage
+OK BAUVORRAT · drei konkurrierende Fundamente, Lager und Zulauf einmalig, Regal, Rücklage, Vorrang, Transport und Laden
+OK HOCHBEET · Bauauftrag und Umbau mit Bestand, halbe Unkrautchance, fünf Punkte mehr Wasserverlust bei Wachstum, Prognose und Tageswechsel
+OK LICHTWUCHS · neun Sonnenstände je Beet, beide historischen Neigungswerte auf derselben Stufe
+OK LITERFRAGE · 1,2 l, Milliliter, frühere Pflege, falsche Kultur und uneindeutige Mengen
+OK LOKALDIENST · botany.bed · 507/640 Byte, 3 Wahlmöglichkeiten, lokaler HTTP-Prüfdienst ohne Modell
+OK LOKALAUSFALL · Abbruch, Umleitung, doppelte Nachricht und unvollständige Ausgabe ohne Auftrag
+OK LOKALDIENST · botany.bed · 442/640 Byte, 3 Wahlmöglichkeiten, lokaler HTTP-Prüfdienst ohne Modell
+OK BEETARBEIT · Jäten statt Wasser, Ernte ins Lager, Befall behandelt, geänderte und doppelte Aufträge abgewiesen
+OK BEETFRAGEN · fünf Themen, Kulturwechsel und unklare Frage, letzte Wassergabe nach dem Jäten
+OK HAUSWEG · Zaun mit einziger Öffnung, vier Meter bis zum Zugang, Umweg auf Seite drei und Laden
+OK LOKALDIENST · creative.seat · 257/640 Byte, 1 Wahlmöglichkeiten, lokaler HTTP-Prüfdienst ohne Modell
+OK ABENDWEG · Schatten, Pflaster und Leuchte für 68 € oder 54 € mit Lagerware, Preisgrenze und einmalige Buchung
+OK SITZLAGE · Freie Wege, Preisgrenze, Ausstattung, drei Lagen je Entwurf · Schatten 56 % gegenüber 0 %
+OK LOKALDIENST · creative.seat · 472/640 Byte, 3 Wahlmöglichkeiten, lokaler HTTP-Prüfdienst ohne Modell
+OK GESTALTUNG · KI-Auswahl, Rechte, Sitzung, Budget, freie Zugänge, Lampenbestand und Laden
+OK MORGENWEG · Haus und Markt, Ernte mit Rückweg, Haltbarkeit, Reihenfolge und Wasser für weitere Beete
+OK LOKALDIENST · priority.morning · 344/640 Byte, 3 Wahlmöglichkeiten, lokaler HTTP-Prüfdienst ohne Modell
+OK TAGESWAHL · Lieferung, Wetterwechsel, Pflegeprofil, Wege, Freigabe und Folgeauftrag
+OK RAMPENWECHSEL · vor Verladung an Mira, Nachlauf gesichert, Rest selbst entladen und Beleg nur einmal bezahlt
+OK LAGERFACH · letzter Ernteplatz neben Miras Lieferung, Rückweg geladen, zweites Beet bleibt stehen
+OK BEETRAT · eigener Hof und Schaugarten, Nachfüllen, Schutz vor Doppelbuchung, Pflege laden, Nässe, Modellfehler, Zeitlimit und veraltete Antwort
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-bench --tal-regen
+Godot Engine v4.8.stable.mono.official.6b1d9928d - https://godotengine.org
+OK BEETART · Auswahl, Bauphase, Laden, Anlegen und Umbau in beide Richtungen
+OK GIESSSTRAHL · 0,25 / 5,75 l · 40 / 119 Tropfen · Radius 0.15 / 0.57 m · beide abgebrochen
+OK GIESSBRAUSE · 17 Bohrungen am bewegten Brausekopf, Emaille, Stahl und Messing
+OK KANNENVOLUMEN · 80 Füllstände mit Neigung und Seitwärtsbewegung, Abweichung unter 0,1 Prozentpunkten
+OK REGENRINNE · zwei Ausläufe in 24 Drehungen, Pause, Nachlauf und Versiegen
+OK DACHFLÜGEL · Standorttemperatur, Sonnenhöhe, Niederschlag und zwölf Scherenstellungen
+OK REGENDACH · 24 Drehungen, First und beide Traufen, freier Vorplatz
+OK GLASBLICK · Beetbreite 144.6 px, freie Strahlen zum Boden 61/81 und zum Laub 72/81 durch den Baukörper
+OK PFLASTERRELIEF · versetzte Steinreihen, sechs bündige Randpunkte und Kies am Wegrand
+OK WIESENSAUM · 407 Gruppen aus Mohn, Margeriten und Salbei, 6 Grasformen, 835 verwurzelte Büschel, stabil beim Gießen
+OK SOCKEL · Stufe und Fundament am gedrehten Gewächshaus, Auslauf, Versetzen und Entfernen
+OK NAHSICHT · Tomate unter Glas, drei Freilandkulturen, freie Sicht und wiederhergestellte Tür
+OK MESSPUNKT · Direkte Untersuchung aus der Startkamera ohne Auftrag
+OK REIFE · Kopfsalat, Tomaten und Kürbis erntereif im Sichtfeld der Startkamera
+OK GARTENTERRASSE · 12 Varianten, Fußabdruck, Zugang, Materialteilung, Abbau, Bauen, Preis und Ladeprobe
+OK BEETSTAND · 7 geladene Kulturen, 5 Treffer am hinteren Rand, 5 Übergänge zur Wiese, maximal 18.3 mm Höhenänderung je cm Weg
+OK FRUCHTLAST · Ansatz und tatsächliche Ertragsminderung am Tomatenbeet
+OK GLASHAUS · Tür am Arbeitsziel, Pause und Rücklauf, halbvolle und leere Pegelsäule
+OK MENGENVORSCHAU · 700 ml im Fragetext, Doppeldeutigkeit gesperrt, manuell auf 1,2 l geändert
+OK BEETGESPRÄCH · Texteingabe, Themenwechsel, Dezimalkomma und ungültige Dosis
+OK TRITTSPUREN · 14 Bodenkontakte auf dem Weg zum Gewächshaus, unverändert in Pause
+OK RÜCKWEG · Spritzhöhe, trockene Türschwelle und nasse Erde auch nach Laden ohne sichtbaren Strahl
+OK ARBEITSSPUREN · Abbruch, Bodenkontakt, Laden und Kleiderwechsel am Morgen
+OK GIESSFLECK · unter Glas nach Laden, mit der Hofzeit abgetrocknet, Vorrat und Feuchte erhalten
+OK VERSICKERN · Strahlkontakt, Teilmenge, Pause, Abbruch, Laden und Einziehen am selben Boden
+OK PFLANZENRAT · Standort, Offline-Auswahl, Menge, Abbruch, Bestätigung und Nässe
+OK REGENMORGEN · Wiese 75 %, Glas 25 → 60 %, 3,5 l einmalig, Zoom, Tür, Auftreffpunkt, Abbruch, Laden und Aufrichtung
+OK PFLEGEWAHL · bei feuchter Tomate Jäten statt Gießen, einzeln bestätigt und abgebrochen
+OK DACHHAUT · Hütte, Haus, Glas, Hühnerstall und Gasthaus mit Fenstern, Beschlägen und Dachdeckung
+OK PH-MODELLE · sieben Modelle, 13 Teile, Maßstab, drei Karten pro Modell, 363 Farne
+OK ALPHAABDECKUNG · Gras- und Farnmaske decken in Mip-Stufe 6 wie in voller Größe · Gras 6,8 % → 7,7 %, ohne Ausgleich 0,0 % · Farn 15,5 % → 16,0 %, ohne Ausgleich 11,6 %
+OK MATERIALKATALOG · 30 Textursätze, sieben Modelle, drei Himmelskarten und kontextabhängige Auswahl
+OK BEETRAND · Hochbeet mit offenen Innenkanten, Versatz, Drehung und niedriger Einfassung unter Glas
+OK BLATTLICHT · 2K Blattfotos auf gebogenen Flächen, freie und verdeckte Blattseiten
+OK BLATTADERN · vier verzweigte Blattreliefs mit Mittelrippe, Seitenadern und Mipmaps
+OK ACKERKRUME · 101 Feuchtestufen, Furchen, Steine und Spreu
+OK OBERFLÄCHEN · 30 Sätze · 124 eindeutige 1K/2K/4K-Texturen mit Farbe, Normalen und Rauheit
+OK BOTANIK · 20 Blender-Formen · zwei Indexstufen mit Fruchtansatz, Auflage und Mittelrippe
+OK BLATTFALTEN · Kopfsalat und Kürbis, Blattrelief beider Wuchsstufen und gerippte Frucht
+OK STABTOMATE · Dachabstand, Fruchtstiele unter Glas, unverrückte Stützen, Jutebindung und freie Rispen
+OK FRUCHTSTIELE · Kelch, Frucht und Stiel von Tomate und Erdbeere in 16 Nah- und Fernpaaren
+OK WURZELGEMÜSE · Möhrenfiedern, Radieschenrosetten und Bodenschluss in vier Varianten
+OK FRUCHTAUFLAGE · Kürbisse in vier Beetformen und je 13 Winkeln an der Furche
+OK WURZELPUNKTE · acht Kulturen, 32 Beetvarianten, feste Drehpunkte je Pflanze, bewegliche Blattstiele und Hülsen mit Kelchanschluss
+OK BEETVARIANTEN · 120 Einzelpflanzen, vier Formen je Kultur, 300 Beetquadrate, geteilte Modelle
+OK FRUCHTTRIEBE · Tomate und Erdbeere, gleiche Blattstellung vor der Blüte, im Fruchtansatz und bei Reife
+OK HOFWECHSEL · altes Bodenmaterial freigegeben, neue Bodenmaske aktiv
+OK ABENDPLATZ · vier Vorschauobjekte unter gemeinsamer Preisgrenze mit freiem Zugang
+OK BAUALTER · Bestand, Neubau, Tageswechsel, Versetzen und Prüfung des Bautages
+OK SITZPLATZ · drei geprüfte 3D-Entwürfe, Preisgrenze, Lagewechsel, Abbruch, Bau und Laden
+OK FREILAND · Gießstrahl und nasse Erde auf dem eigenen Hof
+OK FOLGEWEG · nach jedem Schritt neu geprüft, selbst umsortiert, abgebrochen, fortgesetzt und geladen
+OK UMFÜLLEN · Tragen, Auslauf, beide Griffe, Rücklauf, Pegel, Abbruch, Aufbereitung und Laden · Versatz 2.0 mm
+OK ABHOLUNG · Schicht an der Rampe, Ware verschwindet beim Verladen, Spielstand und Hoflager
+OK LIEFERMORGEN · Ernte und Dorfanfrage, Wegvergleich, Verkauf, vom Hof zur nächsten Pflege und Ausblenden
+OK BAUVERGLEICH · sechs Baustellen, Vorrang auf Seite zwei, gemeinsame Rücklage, Entwurf verworfen
+OK HEUTE · maximal drei Schritte, Wegpriorität, umsortiert und einzeln gestartet
