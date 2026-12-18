@@ -83,9 +83,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.Established&&saves>0&&today.Stage==StartStage.Frost&&today.Units==saves&&Ui.StartLine==today.Title&&Ui.StartHead=="HEUTE AM HOF"&&  // ↳ Prüft V.Established&&saves>0&&today…
             Ui.HasAction("Nächster Schritt")&&Ui.TipFor("Nächster Schritt")==today.Detail,$"Heute am Hof nennt die Frostnacht · {Ui.StartLine}");  // ↳ Ruft Ui.HasAction mit "Nächster Schritt" auf
         regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
-        decimal cash=V.F.Money;  // ↳ Initialisiert cash mit V.F.Money
+        decimal beforeFleece=V.F.Money;  // ↳ Initialisiert beforeFleece mit V.F.Money
         Hit("Nächster Schritt");yield return 0;yield return 0;  // ↳ Löst „Nächster Schritt“ im Test aus
-        Must(Panel=="ledger"&&Ui.ChainName=="frost"&&Ui.ChainFocus=="fleece"&&V.F.Money==cash&&V.FleecePaid==0,"Vlies legen öffnet die Kette beim Vlies");  // ↳ Prüft „Vlies legen öffnet die Kette beim Vlies“
+        Must(Panel=="ledger"&&Ui.ChainName=="frost"&&Ui.ChainFocus=="fleece"&&V.F.Money==beforeFleece&&V.FleecePaid==0,"Vlies legen öffnet die Kette beim Vlies");  // ↳ Prüft „Vlies legen öffnet die Kette beim Vlies“
         Open("paper");yield return 0;  // ↳ Ruft Open mit "paper" auf
         Must(V.LeadingChain=="frost"&&V.Edition().First()==V.ChainHeadline()&&V.ChainHeadline().Contains($"{threat} Beete gefährdet",StringComparison.Ordinal),  // ↳ Prüft V.LeadingChain=="frost"&&V…
             $"Talbote nennt den Spätfrost zuerst · {V.LeadingChain} · {V.Edition().First()} · {V.ChainHeadline()}");  // ↳ Übergibt $"Talbote nennt den Spätfrost zuerst · {V…
