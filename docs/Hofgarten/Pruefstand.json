@@ -792,12 +792,20 @@
       "supplement": [
         "Aufschluesselung-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "abeee896cdd1d2e341afdd5c2db1af170b188aa5f636f77f56a9e39c2b710f5c",
+      "results": "17e0a5e0522928fb0b6749eef5165df415e7caad29ea4471afbbd4d24dbd385c",
+      "supplement": [
+        "Modernisierung-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "abeee896cdd1d2e341afdd5c2db1af170b188aa5f636f77f56a9e39c2b710f5c",
-  "results": "17e0a5e0522928fb0b6749eef5165df415e7caad29ea4471afbbd4d24dbd385c",
+  "code": "7447491e2a354ed0577c054bb2263fc4a83c14aa5214aee2cb94c23aaea25f1b",
+  "results": "67a6c3e66e362d4c57a4af3c1b28c147fc6bac521f3d04415f2dbe58885381fc",
   "supplement": [
-    "Modernisierung-Linux.txt"
+    "Werkzeugkette-Linux.txt"
   ]
 }

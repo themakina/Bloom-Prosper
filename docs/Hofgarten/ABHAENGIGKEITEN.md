@@ -13,7 +13,7 @@ Diese Seite entsteht aus [Abhaengigkeiten.psv](Abhaengigkeiten.psv) mit `python3
 | [Godot Engine .NET mit Exportvorlagen](#godot-engine-net-mit-exportvorlagen) | 4.5.1 | 4.8 | 4.8 (18.12.2026) | 4.8 | umgesetzt |
 | [Godot.NET.Sdk mit GodotSharp und Godot.SourceGenerators](#godotnetsdk-mit-godotsharp-und-godotsourcegenerators) | 4.5.1 | 4.8.0 | 4.8.0 (18.12.2026) | 4.8.0 | umgesetzt |
 | [.NET SDK](#net-sdk) | 8.0 (Cloud 8.0.134) | 11.0.100 | 11.0.101 (18.12.2026) | 11.0.101 oder neuer | umgesetzt |
-| [.NET-Laufzeit im Windows-Paket](#net-laufzeit-im-windows-paket) | 8.0 | 11.0.1 | 11.0.1 (18.12.2026) | 11.0.1 oder neuer | teilweise |
+| [.NET-Laufzeit im Windows-Paket](#net-laufzeit-im-windows-paket) | 8.0 | 11.0.1 | 11.0.1 (18.12.2026) | 11.0.1 oder neuer | umgesetzt |
 | [Zielframework der C#-Projekte](#zielframework-der-c-projekte) | net8.0 | net11.0 | net11.0 (18.12.2026) | net11.0 | umgesetzt |
 | [C#-Sprachversion](#c-sprachversion) | 12 | 15 | 15 (18.12.2026) | 15 | umgesetzt |
 | [.NET WebAssembly der Browser-Vorschau](#net-webassembly-der-browser-vorschau) | net8.0 | net8.0 | net11.0 (18.12.2026) | net11.0 | offen |
@@ -89,7 +89,7 @@ Diese Seite entsteht aus [Abhaengigkeiten.psv](Abhaengigkeiten.psv) mit `python3
 
 - **Zweck und Einsatz:** Laufzeit des exportierten Spiels, im Paket mitgeliefert
 - **Versionen:** bisher 8.0, festgelegt 11.0.1, neueste stabile 11.0.1 (geprüft am 18.12.2026), Ziel 11.0.1 oder neuer
-- **Stand:** teilweise
+- **Stand:** umgesetzt
 - **Quelle:** [dotnet.microsoft.com/en-us/download/dotnet/11.0](https://dotnet.microsoft.com/en-us/download/dotnet/11.0), Abfrage `dotnet runtime`
 - **Lizenz:** MIT
 - **Support:** .NET 11 (Standardsupport) bis 14.11.2028
@@ -97,8 +97,8 @@ Diese Seite entsteht aus [Abhaengigkeiten.psv](Abhaengigkeiten.psv) mit `python3
 - **Abhängigkeiten:** Microsoft.NETCore.App aus dem SDK, keine weiteren Laufzeitpakete
 - **Kompatibilität:** Der Export nimmt die Laufzeit des verwendeten SDK, das SDK legt also die Patchversion fest
 - **Nutzen:** Unterstützte Laufzeit im ausgelieferten Spiel
-- **Prüfung:** check_package.py: runtimeconfig net11.0, Microsoft.NETCore.App 11.0.1, 215 Einträge
-- **Grenzen:** Start unter Windows offen
+- **Prüfung:** check_package.py: runtimeconfig net11.0, Microsoft.NETCore.App 11.0.1, 215 Einträge. Spielstart in der Prüfpipeline auf dem Windows-Runner am 18.12.2026: Laufzeitprobe meldet .NET 11.0.1 aus dem Paketordner, Verkauf und Altstand grün
+- **Grenzen:** Start auf einem Rechner mit Grafikkarte und auf einem frischen Windows ohne SDK offen
 - **Festgelegt in:** –
 
 ### Zielframework der C#-Projekte
@@ -257,8 +257,8 @@ Diese Seite entsteht aus [Abhaengigkeiten.psv](Abhaengigkeiten.psv) mit `python3
 - **Abhängigkeiten:** .NET-Laufzeit von PowerShell
 - **Kompatibilität:** Windows-Export in der Cloud mit 7.7.1
 - **Nutzen:** aktuelle Fassung für die Bauskripte
-- **Prüfung:** Windows-Export in der Cloud mit 7.7.1; die Version auf dem Windows-Runner steht im Protokoll der Prüfpipeline
-- **Grenzen:** Der Windows-Runner bringt seine eigene Version mit
+- **Prüfung:** Windows-Export in der Cloud mit 7.7.1. Bau, Export und Spielstart der Prüfpipeline am 18.12.2026 mit 7.6.11 des Windows-Runners
+- **Grenzen:** Die Pipeline nutzt die Version des Runners. Spieltest.ps1 und das Startskript laufen bei Spielenden auch unter Windows PowerShell 5.1 oder einer älteren 7er-Version, deshalb erzwingt das Repository keine Version
 - **Festgelegt in:** –
 
 ### Blender
@@ -321,7 +321,7 @@ Diese Seite entsteht aus [Abhaengigkeiten.psv](Abhaengigkeiten.psv) mit `python3
 - **Abhängigkeiten:** –
 - **Kompatibilität:** actions/checkout kann SHA-256-Repositorys nicht klonen, deshalb git clone in allen Workflows
 - **Nutzen:** aktuelle Fehlerkorrekturen
-- **Prüfung:** projektstand.py; die Version steht im Protokoll jedes Workflows
+- **Prüfung:** projektstand.py; Prüfpipeline am 18.12.2026 mit 2.56.1 (Linux-Runner) und 2.56.1.windows.2 (Windows-Runner)
 - **Grenzen:** Lokale Version und Runner-Version sind nicht erzwungen
 - **Festgelegt in:** –
 
@@ -353,7 +353,7 @@ Diese Seite entsteht aus [Abhaengigkeiten.psv](Abhaengigkeiten.psv) mit `python3
 - **Abhängigkeiten:** –
 - **Kompatibilität:** Windows-Image für Export und Spielstart, Linux-Image für Kern-, Client- und Registerprüfungen
 - **Nutzen:** gleiche Ausgangslage in jedem Lauf
-- **Prüfung:** Workflow-Läufe
+- **Prüfung:** Workflow-Läufe; am 18.12.2026 Images ubuntu-26.04 (20261214.36.1) und windows-2025-vs2026 (20261213.340.1)
 - **Grenzen:** Die Runner haben keine Grafikkarte, Leistung ist dort nicht messbar
 - **Festgelegt in:** `.github/workflows/pruefung.yml`, `.github/workflows/windows-paket.yml`
 

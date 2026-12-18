@@ -10,12 +10,13 @@ Der [Windows-Verbundtest](docs/Weitental2/Tests31/Verbund-Windows.txt) prüft Pr
 
 **In Entwicklung auf main.** Plan und Stand stehen in der [Modernisierung](docs/Weitental2/MODERNISIERUNG.md).
 
-- Der volle Linux-Lauf unter Godot 4.8 und .NET 11 ist grün, das Windows-Paket mit der .NET-Laufzeit 11.0.1 besteht die Archivprüfung. Offen sind der Windows-Lauf des Workflows mit den 4.8-Vorlagen, der Start der entpackten EXE mit Altstand, Forward+ und alle Messungen auf einer echten Grafikkarte. Der Workflow läuft bisher nur beim Veröffentlichen eines Releases. Eine Prüfpipeline für Pull Requests mit Windows-Bau und Spielstart fehlt.
+- Der volle Linux-Lauf unter Godot 4.8 und .NET 11 ist grün. Die [Prüfung auf GitHub](TESTING.md#prüfung-auf-github) baut das Windows-Paket mit den 4.8-Vorlagen bei jedem Pull Request und startet die entpackte EXE mit Altstand auf einem Windows-Runner ohne Grafikkarte. Offen sind Forward+, ein Start mit Grafikkarte und alle Messungen auf einer echten Grafikkarte. Der Workflow Windows-Paket für Releases ist mit 4.8 noch nicht gelaufen, er nutzt aber denselben Bau- und Startweg.
 - Godot 4.8 nebelt auch die Lichtkarte des Himmels (GH-107958). Unter Compatibility gleicht der Himmelsshader das aus (SkyLight.cs, Daylight.cs, globale Shaderwerte `bp_sky_fog` und `bp_sky_sun`). Belegt ist das nur durch einen einmaligen Bildvergleich, eine automatische Bildprobe fehlt. Ändert sich der Nebel in Daylight.cs, muss die Übergabe an den Himmel mitgehen. Forward+ behält den Nebel der Engine und kann heller wirken als in 1.1.0.0. Glow und volumetrischer Nebel unter Forward+ sind ebenfalls ungemessen.
 - .NET 11 ist eine STS-Version mit Support bis 14. November 2028, wie .NET 10 LTS. Die nächste Hauptversion von .NET muss vor diesem Datum folgen.
 - Die Registerwerkzeuge bauen native/Tools/Methoden mit dem SDK aus global.json. Ohne .NET 11 im Pfad bricht `registry.py` mit Exit 155 ab.
 - `SpinBox.Suffix` ist veraltet und bleibt vorerst, weil `SpinBox.Format` Nachkommastellen anders anzeigt (Controls.cs).
-- Der Zielrahmen `net11.0` steht in zwölf Werkzeugen fest im Pfad. Ein späterer Wechsel muss alle Stellen ändern, bis der Rahmen an einer Stelle abgelesen wird.
+- Der Zielrahmen `net11.0` steht in 27 Pfadangaben aktiver Skripte und Anleitungen. Ein späterer Wechsel muss alle Stellen ändern, `abhaengigkeiten.py` findet jede vergessene. Die Laufzeitprobe des Windows-Pakets liest die Hauptversion seit dem zehnten Lauf nach 1.1.0.0 aus dem Zielframework.
+- Release-Prüfsummen prüft die Pipeline noch nicht. Zuerst muss die Ursache abweichender Prüfsummen zwischen Archivprotokoll und veröffentlichtem Windows-Paket geklärt sein. Die Pipeline braucht je Auftrag rund sieben Minuten und läuft bei Pull Request und Merge doppelt.
 - Die Browser-Vorschau (vorschau/app/Live.csproj) baut weiter mit .NET 8, dessen Support am 10. November 2026 endete, und hat NuGetAudit ausgeschaltet.
 - Szenen und Ressourcen sind noch im Format von 4.5 gespeichert. Godot 4.8 liest sie, schreibt beim nächsten Speichern im Editor aber größere Änderungen.
 
