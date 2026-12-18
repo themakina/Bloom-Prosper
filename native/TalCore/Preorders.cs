@@ -80,7 +80,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(lines.Count==0)return Refuse("Keine Vorbestellung liegt zur Abholung bereit.");  // ↳ Liefert Refuse("Keine Vorbestellung liegt zur…, falls lines.Count==0
         decimal cost=lines.Sum(l=>l.Price),jarCost=0;  // ↳ Legt cost, jarCost vom Typ decimal an
         int jars=0;  // ↳ Initialisiert jars mit 0
-        string? reason=PendingPurchase!=null?"Erst die bezahlte Bestellung abholen.":null;  // ↳ Initialisiert reason mit je nach PendingPurchase!=null entweder "Erst die… oder null
+        string? reason=PendingPurchase!=null?OpenOrderBlock:null;  // ↳ Initialisiert reason mit je nach PendingPurchase!=null entweder OpenOrderBlock oder null
         foreach(var l in lines){  // ↳ Verarbeitet jedes l aus lines
             var product=RangeGoods[l.Key];  // ↳ Initialisiert product mit RangeGoods[l.Key]
             var room=ReceivingSpace(product,jars);  // ↳ Initialisiert room mit ReceivingSpace(product,jars)
@@ -118,6 +118,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Schleife über q.Lines
         shop.Order=Manifest(q);shop.Order.Day=F.Day;  // ↳ Setzt shop.Order auf Manifest(q)
         shop.LastSlip=new(F.Day,[..q.Lines],0);  // ↳ Setzt shop.LastSlip auf eine neue Instanz mit (F.Day,[..q.Lines],0)
+        KeepReceipt(shop,q.Lines);  // ↳ Ruft KeepReceipt auf
         shop.Preorders!.RemoveAll(p=>q.Lines.Any(l=>l.Key==p.Key));  // ↳ Ruft shop.Preorders!.RemoveAll auf
         if(shop.Preorders.Count==0)shop.Preorders=null;  // ↳ Setzt shop.Preorders auf null, falls shop.Preorders.Count==0
         if(shop.List.Count>0){  // ↳ Führt den Zweig aus, wenn shop.List.Count>0

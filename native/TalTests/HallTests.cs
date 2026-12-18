@@ -48,6 +48,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Deliveries();  // ↳ Ruft Deliveries auf
         Offers();  // ↳ Ruft Offers auf
         Preorders();  // ↳ Ruft Preorders auf
+        Returns();  // ↳ Ruft Returns auf
         MixedBasket();  // ↳ Ruft MixedBasket auf
         FullAssortment();  // ↳ Ruft FullAssortment auf
         var reference=Valley.Create(83);  // ↳ Initialisiert reference mit Valley.Create(83)
@@ -1005,6 +1006,230 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Check(asked>=20&&settled>=8&&lapsed>=1&&struck>=2,$"Zufallslauf zu dünn · {asked} bestellt, {settled} bezahlt, {lapsed} verfallen, {struck} gestrichen");  // ↳ Prüft asked>=20&&settled>=8&&lapsed>…
         Console.WriteLine($"OK VORBESTELLUNG · 30 Saatportionen, 8 Sträucher und 6 Kräuter über den Regalbestand hinaus bestellt, nach {string.Join(", ",new[]{"pea",herb,shrub}.Select(k=>Valley.SupplierOf(k).Days))} Tagen an der Ausgabe und bei Abholung bezahlt · Regal und Händlerkasse unberührt · Erinnerung und Verfall nach {Valley.HoldDays} Tagen · Schnee und Engpass ({gap.Supplier.Name}, Tag {gap.From} bis {gap.Until}) verschieben die Lieferung · 40 Tage Zufallslauf mit {asked} Vorbestellungen, {settled} bezahlt ({pieces} Stück abgeholt), {lapsed} verfallen, {struck} gestrichen · Spielstand in jedem Zwischenstand");  // ↳ Gibt $"OK VORBESTELLUNG · 30… aus
     }  // ↳ Ende von Preorders
+    // BP-065.23 · Ganze und teilweise Rückgaben zu Fuß und mit Schubkarre mit den Büchern abgleichen.
+    static void Returns(){  // ↳ Definiert die Aktion Returns
+        static string Name(string key)=>Valley.RangeGoods[key].Name;  // ↳ Definiert die lokale Funktion Name
+        string tool=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Werkzeuge).Key;  // ↳ Initialisiert tool mit Valley.RangeGoods.Values.First(p=>p.Kind=…
+        string bulk=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Großpackungen).Key,grain=Valley.SeedOf(bulk);  // ↳ Legt bulk, grain vom Typ string an
+        string jar=Valley.Library.Recipes["apfelmus"].Pack;  // ↳ Initialisiert jar mit Valley.Library.Recipes["apfelmus"].Pack
+        var v=Valley.Create(271);v.F.Money=3000;v.S.Barrow=true;  // ↳ Initialisiert v mit Valley.Create(271)
+        decimal paidIn=v.Balance().Unexplained;  // ↳ Initialisiert paidIn mit v.Balance().Unexplained
+        int day=v.F.Day;  // ↳ Initialisiert day mit v.F.Day
+        Check(v.Returnables().Count==0&&!v.Returning&&v.RefundFor("pea",1)==0&&v.OpenReturn("pea")==0&&!v.ReturnNews().Any()&&  // ↳ Prüft „ohne Beleg keine Rückgabe“
+              v.QuoteReturn([new("pea",1)]).Block==$"{Name("pea")} · kein Beleg aus den letzten 3 Tagen."&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.QuoteReturn([]).Block=="Wähle Ware und Menge für die Rückgabe."&&v.QuoteReturn([new("pea",0)]).Block=="Wähle Ware und Menge für die Rückgabe."&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.QuoteReturn([new(tool,1)]).Block==$"{Name(tool)} ist vom Umtausch ausgeschlossen."&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              !v.StartReturn(v.QuoteReturn([new("pea",1)])).Ok&&!v.StartReturn(null!).Ok&&v.S.Retail==null,"ohne Beleg keine Rückgabe");  // ↳ Ergänzt die Argumente von Check
+        int seeds=v.F.Seeds["pea"],compost=v.F.Items["compost"];  // ↳ Legt seeds, compost vom Typ int an
+        decimal money=v.F.Money,peaPrice=v.ShelfPrice("pea",10),compostPrice=v.ShelfPrice("compost",4),toolPrice=v.ShelfPrice(tool,1);  // ↳ Legt money, peaPrice, compostPrice, toolPrice vom Typ decimal an
+        var basket=v.QuoteBasket([new("pea",10),new("compost",4),new(tool,1)]);  // ↳ Initialisiert basket mit v.QuoteBasket([new("pea",10),new("compost"…
+        Accept(v.Checkout(basket));  // ↳ Prüft den Erfolg von v.Checkout(basket)
+        Check(basket.Cost==peaPrice+compostPrice+toolPrice&&peaPrice==v.ListPrice("pea",10)&&peaPrice<10*v.ListPrice("pea",1)&&  // ↳ Prüft „Beleg merkt, was zurückgehen kann“
+              v.S.Retail!.Recent!.SequenceEqual([new Bought(day,"pea",10,peaPrice),new Bought(day,"compost",4,compostPrice)])&&  // ↳ Ruft SequenceEqual auf
+              v.QuoteReturn([new("pea",1)]).Block=="Erst die offene Lieferung abschließen.","Beleg merkt, was zurückgehen kann");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Accept(v.CollectGoods());Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.CollectGoods()
+        EnterpriseTests.Audit(v,paidIn);  // ↳ Ruft EnterpriseTests.Audit auf
+        var rows=v.Returnables().ToDictionary(r=>r.Key);  // ↳ Initialisiert rows mit v.Returnables().ToDictionary(r=>r.Key)
+        decimal peaBack=peaPrice-v.ListPrice("pea",7);  // ↳ Initialisiert peaBack mit peaPrice-v.ListPrice("pea",7)
+        Check(v.F.Day==day&&v.PendingPurchase==null&&v.F.Seeds["pea"]==seeds+10&&v.F.Items["compost"]==compost+4&&rows.Count==2&&  // ↳ Prüft „Rückgabeliste und Erstattung nach Mengenrabatt“
+              rows["pea"]==new ReturnRow("pea",10,10,day+3,peaPrice)&&rows["compost"]==new ReturnRow("compost",4,4,day+3,compostPrice)&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.RefundFor("pea",3)==peaBack&&peaBack>0&&peaBack<3*v.ListPrice("pea",1)&&v.RefundFor("pea",10)==peaPrice&&v.RefundFor("pea",11)==0&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.QuoteReturn([new("pea",11)]).Block==$"{Name("pea")} · nur 10 Stück stehen auf Belegen der letzten 3 Tage.","Rückgabeliste und Erstattung nach Mengenrabatt");  // ↳ Verknüpft die Teilausdrücke mit ==
+        var slip=v.QuoteReturn([new("pea",3),new("compost",4)]);  // ↳ Initialisiert slip mit v.QuoteReturn([new("pea",3),new("compost"…
+        Check(slip is {Block:"",Leg:CargoLeg.Back,Yard:0,InHall:false}&&slip.Cost==peaBack+compostPrice&&  // ↳ Prüft „Rückgabeschein“
+              slip.Lines.SequenceEqual([new ReceiptLine("pea",3,0),new ReceiptLine("compost",4,0)])&&v.EstimateHaul(slip,false) is {Block:"",Loads.Length:1}&&  // ↳ Ruft slip.Lines.SequenceEqual auf
+              v.JourneyName(CargoLeg.Back,0)=="Hauslager → Fachmarkt","Rückgabeschein");  // ↳ Verknüpft die Teilausdrücke mit ==
+        var untouched=ValleyStore.Encode(v);  // ↳ Initialisiert untouched mit ValleyStore.Encode(v)
+        Check(!v.StartReturn(slip with{Cost=slip.Cost+.01m}).Ok&&!v.MoveParts(slip).Ok&&!v.Checkout(slip).Ok&&!v.PayPreorders(slip).Ok&&  // ↳ Prüft „veränderter Schein bucht nichts“
+              !v.StartReturn(slip with{Leg=CargoLeg.Shopping}).Ok&&ValleyStore.Encode(v).SequenceEqual(untouched),"veränderter Schein bucht nichts");  // ↳ Ergänzt die Argumente von Check
+        Invalid(v,x=>x.S.Retail!.Recent=[]);  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Recent!.Add(new(x.F.Day,tool,1,toolPrice)));  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Recent![0]=x.S.Retail.Recent[0] with{Units=11});  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Recent![0]=x.S.Retail.Recent[0] with{Price=0});  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Recent![0]=x.S.Retail.Recent[0] with{Price=10*x.ListPrice("pea",1)+.01m});  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Recent![0]=x.S.Retail.Recent[0] with{Day=x.F.Day+1});  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Recent![0]=x.S.Retail.Recent[0] with{Key="keine Ware"});  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Carried=[new("pea",1,1)]);  // ↳ Ruft Invalid auf
+        var started=v.StartReturn(slip);  // ↳ Initialisiert started mit v.StartReturn(slip)
+        Check(started.Ok&&started.Message==$"Rückgabe begonnen · 7 Stück gehen zum Fachmarkt, {Euro.Show(slip.Cost)} kommen bei der Abgabe zurück."&&  // ↳ Prüft „geplant ist noch nichts gebucht“
+              v.Returning&&v.PendingPurchase is {Leg:CargoLeg.Back,FromShop:false,Carrier:0,OnBoard:0} back&&back.Total()==7&&back.Day==day&&  // ↳ Ergänzt die Argumente von Check
+              v.F.Money==money-basket.Cost&&v.F.Seeds["pea"]==seeds+10&&v.S.Retail!.Carried==null&&v.RefundOnBoard==0&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.QuoteBasket([new("pea",1)]).Block=="Erst die Rückgabe abschließen oder beenden."&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.QuoteReturn([new("pea",1)]).Block=="Die laufende Rückgabe zuerst abschließen oder beenden."&&!v.StartReturn(slip).Ok,"geplant ist noch nichts gebucht");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Check(v.Counsel().Any(r=>r is {Topic:"pickup",Title:"Rückgabe unterwegs"}&&r.Cause.StartsWith("Für 7 Stück steht die Abgabe am Markt aus.",StringComparison.Ordinal))&&  // ↳ Prüft „Rat und Wegweiser nennen die Rückgabe“
+              v.Possibilities().First(p=>p.Key=="supplies") is {Detail:"7 Stück gehen zurück an den Fachmarkt. Das Geld kommt bei der Abgabe.",Link:"Rückgabe ansehen"}&&  // ↳ Ruft v.Possibilities().First mit p=>p.Key=="supplies" auf
+              v.Possibilities().First(p=>p.Key=="shopping_route") is {Block:"Schließe zuerst die Rückgabe ab oder beende sie.",Link:"Zur Rückgabe"}&&  // ↳ Ruft v.Possibilities().First auf
+              v.Possibilities().First(p=>p.Key=="receipt").Block=="Erst die Rückgabe abschließen oder beenden."&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.BuyPacks(jar,1).Message=="Erst die Rückgabe abschließen oder beenden.","Rat und Wegweiser nennen die Rückgabe");  // ↳ Verknüpft die Teilausdrücke mit ==
+        v=Reload(v);  // ↳ Setzt v auf Reload(v)
+        Invalid(v,x=>x.S.Retail!.Order!.Lines[0]=new(tool,1,0));  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Order!.Yard=1);  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Order!.InHall=true);  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Order!.Lines[0]=x.S.Retail.Order.Lines[0] with{Price=1});  // ↳ Ruft Invalid auf
+        Wait(v,()=>v.PendingPurchase is {OnBoard:>0});v=Reload(v);  // ↳ Ruft Wait auf
+        EnterpriseTests.Audit(v,paidIn);  // ↳ Ruft EnterpriseTests.Audit auf
+        Check(v.Player.At==v.Home.Door&&v.F.Seeds["pea"]==seeds+7&&v.F.Items["compost"]==compost&&v.S.Retail!.Carried is {Count:2} cargo&&  // ↳ Prüft „verladen · aus Lager und Büchern, Geld erst am Markt“
+              cargo[0]==new ReceiptLine("pea",3,peaBack)&&cargo[1]==new ReceiptLine("compost",4,compostPrice)&&v.RefundOnBoard==slip.Cost&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.F.Money==money-basket.Cost&&v.S.Retail.Shelves["pea"] is {Sold:10,Received:10}&&v.OnShelf("pea")==14&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.S.Retail.Recent!.Single()==new Bought(day,"pea",7,v.ListPrice("pea",7))&&v.S.Retail.LastSlip is {Returned:false},"verladen · aus Lager und Büchern, Geld erst am Markt");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Invalid(v,x=>x.S.Retail!.Carried=null);  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Carried![0]=x.S.Retail.Carried[0] with{Units=2});  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Carried![0]=x.S.Retail.Carried[0] with{Price=-1});  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Carried![1]=x.S.Retail.Carried[1] with{Price=compostPrice-.01m});  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Carried!.Reverse());  // ↳ Ruft Invalid auf
+        Check(!v.EndTransfer().Ok,"geladene Ware kommt immer an");  // ↳ Prüft „geladene Ware kommt immer an“
+        Drain(v);string said=v.Message;v=Reload(v);  // ↳ Ruft Drain mit v auf
+        EnterpriseTests.Audit(v,paidIn);  // ↳ Ruft EnterpriseTests.Audit auf
+        var kept=v.S.Retail!.Shelves["pea"];  // ↳ Initialisiert kept mit v.S.Retail!.Shelves["pea"]
+        Check(v.Player.At==v.Market.Door&&v.PendingPurchase==null&&!v.Returning&&v.F.Money==money-basket.Cost+slip.Cost&&  // ↳ Prüft „abgegeben und erstattet“
+              v.F.Log.Income[Valley.ReturnAccount]==slip.Cost&&kept is {Sold:7,Received:7}&&kept.Income==v.ListPrice("pea",7)&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.S.Retail.Shelves.GetValueOrDefault("compost") is null or {Sold:0,Received:0,Income:0}&&v.OnShelf("pea")==17-kept.Village&&  // ↳ Ruft GetValueOrDefault mit "compost" auf
+              v.S.Retail.LastSlip is {Returned:true,Lines.Length:3}&&v.S.Retail.Carried==null&&v.F.Seeds["pea"]==seeds+7&&v.F.Items["compost"]==compost&&  // ↳ Ergänzt die Argumente von Check
+              said==$"Rückgabe abgeschlossen · 7 Stück abgegeben · +{Euro.Show(slip.Cost)}."&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.Books.Days[^1] is {} bookDay&&bookDay.Day==day&&bookDay.Returned==slip.Cost&&v.Earnings(1).Other==0,"abgegeben und erstattet");  // ↳ Ergänzt die Argumente von Check
+        Invalid(v,x=>x.F.Log.Income[Valley.ReturnAccount]+=.01m);  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Shelves["pea"].Sold=6);  // ↳ Ruft Invalid auf
+        // Sieben verbliebene Packungen behalten ihre Frist. Die Werkzeuge bleiben auf dem Hof.
+        Check(v.Returnables().Single()==new ReturnRow("pea",7,7,day+3,v.ListPrice("pea",7))&&v.QuoteReturn([new(tool,1)]).Block==$"{Name(tool)} ist vom Umtausch ausgeschlossen.","Rest bleibt rückgabefähig");  // ↳ Prüft „Rest bleibt rückgabefähig“
+        // Eigene Saat und für die Aussaat reservierte Portionen bleiben. Nur freie Handelssaat geht zurück.
+        int free=v.FreeOf("pea",0);  // ↳ Initialisiert free mit v.FreeOf("pea",0)
+        v.F.Seeds["pea"]-=free-2;  // ↳ Zieht free-2 von v.F.Seeds["pea"] ab
+        Check(v.Returnables().Single() is {Units:2,Open:7}&&  // ↳ Prüft „nur freie Saat“
+              v.QuoteReturn([new("pea",3)]).Block==$"{Name("pea")} · nur 2 gekaufte Portionen sind frei. Eigene Saat und vorgemerkte Aussaat bleiben am Hof.","nur freie Saat");  // ↳ Verknüpft die Teilausdrücke mit ==
+        v.F.Seeds["pea"]+=free-2;  // ↳ Ergänzt v.F.Seeds["pea"] um free-2
+        // Am dritten und letzten Tag erinnert die Post. Am Morgen danach verfällt der Beleg.
+        Accept(v.Finish());Accept(v.Finish());v.Observe();Accept(v.Finish());v.Observe();v=Reload(v);  // ↳ Prüft den Erfolg von v.Finish()
+        string last=$"Letzter Tag für die Rückgabe · 7 × {Name("pea")}. Unbenutzte Ware nimmt der Fachmarkt nur noch heute zum bezahlten Preis zurück.";  // ↳ Initialisiert last mit $"Letzter Tag für die Rückgabe · 7 × {Name…
+        Check(v.F.Day==day+3&&v.ReturnNews().Single()==last&&v.Notices.Count(n=>n.Text==last&&n.Day==day+3&&n.Path=="receipt"&&n.Kind==BulletinKind.Market)==1&&  // ↳ Prüft „letzter Tag mit Hinweis im Postfach“
+              v.Returnables().Single().Until==day+3&&v.QuoteReturn([new("pea",7)]).Block=="","letzter Tag mit Hinweis im Postfach");  // ↳ Verknüpft die Teilausdrücke mit ==
+        // Bei einer über Nacht wartenden Rückgabe ist die Frist beim Laden bereits vorbei.
+        Accept(v.StartReturn(v.QuoteReturn([new("pea",7)])));  // ↳ Prüft den Erfolg von v.StartReturn(v.QuoteReturn([new…
+        var waiting=v.PendingPurchase!;  // ↳ Initialisiert waiting mit v.PendingPurchase!
+        Accept(v.PausePickup(waiting,0,0,0));  // ↳ Prüft den Erfolg von v.PausePickup(waiting,0,0,0)
+        Check(v.Returning&&v.PendingPurchase is {Carrier:-1}&&!v.Busy,"Rückgabe pausiert");  // ↳ Prüft „Rückgabe pausiert“
+        Accept(v.Finish());v=Reload(v);  // ↳ Prüft den Erfolg von v.Finish()
+        Check(v.F.Day==day+4&&v.Returning&&v.S.Retail!.Recent==null&&v.Returnables().Count==0&&!v.ReturnNews().Any(),"Beleg abgelegt");  // ↳ Prüft „Beleg abgelegt“
+        decimal cash=v.F.Money;  // ↳ Initialisiert cash mit v.F.Money
+        Accept(v.CollectGoods());Drain(v);said=v.Message;v=Reload(v);  // ↳ Prüft den Erfolg von v.CollectGoods()
+        EnterpriseTests.Audit(v,paidIn);  // ↳ Ruft EnterpriseTests.Audit auf
+        Check(v.PendingPurchase==null&&!v.Busy&&v.F.Money==cash&&v.F.Seeds["pea"]==seeds+7&&v.S.Retail!.Shelves["pea"].Sold==7&&  // ↳ Prüft „Frist abgelaufen“
+              said==$"Rückgabe beendet · {Name("pea")} · die Frist von 3 Tagen ist abgelaufen."&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.QuoteReturn([new("pea",1)]).Block==$"{Name("pea")} · kein Beleg aus den letzten 3 Tagen.","Frist abgelaufen");  // ↳ Verknüpft die Teilausdrücke mit ==
+
+        // Mehrere Handwege nach dem ersten Schritt beenden und neu beginnen. Eine Großpackung zählt sechs Portionen.
+        v=Valley.Create(271);v.F.Money=600;  // ↳ Setzt v auf Valley.Create(271)
+        paidIn=v.Balance().Unexplained;day=v.F.Day;money=v.F.Money;  // ↳ Setzt paidIn auf v.Balance().Unexplained
+        seeds=v.F.Seeds["pea"];int grains=v.F.Seeds[grain];  // ↳ Setzt seeds auf v.F.Seeds["pea"]
+        decimal fourteen=v.ShelfPrice("pea",14),bulkPrice=v.ShelfPrice(bulk,1);  // ↳ Legt fourteen, bulkPrice vom Typ decimal an
+        Accept(v.Checkout(v.QuoteBasket([new("pea",14),new(bulk,1)])));  // ↳ Prüft den Erfolg von v.Checkout(v.QuoteBasket([new…
+        Accept(v.CollectGoods());Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.CollectGoods()
+        Check(v.F.Seeds["pea"]==seeds+14+(grain=="pea"?6:0)&&v.F.Seeds[grain]==grains+6+(grain=="pea"?14:0)&&  // ↳ Prüft „Großpackung im Saatlager“
+              v.Returnables().Single(r=>r.Key==bulk) is {Units:1,Open:1} pack&&pack.Refund==bulkPrice,"Großpackung im Saatlager");  // ↳ Ruft v.Returnables().Single mit r=>r.Key==bulk auf
+        var whole=v.QuoteReturn([new("pea",14),new(bulk,1)]);  // ↳ Initialisiert whole mit v.QuoteReturn([new("pea",14),new(bulk,1)])
+        Check(whole.Block==""&&whole.Cost==fourteen+bulkPrice&&v.EstimateHaul(whole,false).Loads.Length==3,"drei Wege von Hand");  // ↳ Prüft „drei Wege von Hand“
+        Accept(v.StartReturn(whole));  // ↳ Prüft den Erfolg von v.StartReturn(whole)
+        Wait(v,()=>v.PendingPurchase is {Delivered:6,Carrier:0,OnBoard:0});said=v.Message;v=Reload(v);  // ↳ Ruft Wait auf
+        EnterpriseTests.Audit(v,paidIn);  // ↳ Ruft EnterpriseTests.Audit auf
+        decimal first=fourteen-v.ListPrice("pea",8);  // ↳ Initialisiert first mit fourteen-v.ListPrice("pea",8)
+        Check(v.F.Money==money-fourteen-bulkPrice+first&&v.S.Retail!.Recent![0]==new Bought(day,"pea",8,v.ListPrice("pea",8))&&  // ↳ Prüft „erste Ladung erstattet“
+              v.S.Retail.Shelves["pea"] is {Sold:8,Received:8}&&said==$"6 Stück zurückgegeben · +{Euro.Show(first)} · 9 warten im Hauslager.","erste Ladung erstattet");  // ↳ Ergänzt die Argumente von Check
+        var open=v.PendingPurchase!;  // ↳ Initialisiert open mit v.PendingPurchase!
+        Accept(v.PausePickup(open,6,0,0));  // ↳ Prüft den Erfolg von v.PausePickup(open,6,0,0)
+        var ended=v.EndTransfer();  // ↳ Initialisiert ended mit v.EndTransfer()
+        Check(ended.Ok&&ended.Message=="Rückgabe beendet. Was noch im Hauslager liegt, bleibt dort."&&v.PendingPurchase==null&&  // ↳ Prüft „Rest bleibt am Hof und rückgabefähig“
+              v.F.Seeds["pea"]==seeds+8+(grain=="pea"?6:0)&&v.Returnables().Count==2,"Rest bleibt am Hof und rückgabefähig");  // ↳ Verknüpft die Teilausdrücke mit ==
+        v=Reload(v);  // ↳ Setzt v auf Reload(v)
+        Accept(v.StartReturn(v.QuoteReturn([new(bulk,1),new("pea",8)])));Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.StartReturn(v.QuoteReturn([new…
+        EnterpriseTests.Audit(v,paidIn);  // ↳ Ruft EnterpriseTests.Audit auf
+        Check(v.PendingPurchase==null&&v.F.Money==money&&v.F.Seeds["pea"]==seeds&&v.F.Seeds[grain]==grains&&v.S.Retail!.Recent==null&&  // ↳ Prüft „alles zurück, Kasse wie vor dem Einkauf“
+              v.S.Retail.Shelves.Values.All(x=>x.Sold==0)&&v.HasBought&&v.F.Log.Income[Valley.ReturnAccount]==fourteen+bulkPrice&&  // ↳ Ruft All mit x=>x.Sold==0 auf
+              v.S.Retail.Capital==RetailLedger.InitialCash+v.S.Retail.Shelves.Values.Sum(x=>x.VillageIncome-x.Cost),"alles zurück, Kasse wie vor dem Einkauf");  // ↳ Verknüpft die Teilausdrücke mit ==
+
+        // Fehlt Ware beim Laden, endet der Weg vor der Buchung.
+        Accept(v.Checkout(v.QuoteBasket([new("compost",3)])));Accept(v.CollectGoods());Drain(v);  // ↳ Prüft den Erfolg von v.Checkout(v.QuoteBasket([new…
+        Accept(v.StartReturn(v.QuoteReturn([new("compost",3)])));  // ↳ Prüft den Erfolg von v.StartReturn(v.QuoteReturn([new…
+        // Von zwei tragbaren Säcken Kompost fehlt einer, als die erste Ladung ansteht.
+        cash=v.F.Money;v.F.Items["compost"]=1;  // ↳ Setzt cash auf v.F.Money
+        Drain(v);said=v.Message;v=Reload(v);  // ↳ Ruft Drain mit v auf
+        Check(v.PendingPurchase==null&&!v.Busy&&v.F.Money==cash&&v.S.Retail!.Carried==null&&v.OpenReturn("compost")==3&&  // ↳ Prüft „fehlende Ware beendet die Rückgabe“
+              said==$"Rückgabe beendet · {Name("compost")} · nur {v.F.Items["compost"]} Stück liegen unverbraucht und frei im Hauslager."&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.Returnables().Single() is {Units:var spare,Open:3}&&spare==v.F.Items["compost"],"fehlende Ware beendet die Rückgabe");  // ↳ Ruft v.Returnables().Single auf
+        // Ein für ein vorgemerktes Beet benötigter Sack bleibt auf dem Hof.
+        int bags=v.F.Items["compost"];  // ↳ Initialisiert bags mit v.F.Items["compost"]
+        v.Player.Jobs.Add(new("feed",v.Home.Door,v.Home.Id));  // ↳ Ergänzt new("feed",v.Home.Door,v.Home.Id… in v.Player.Jobs
+        Check(bags>0&&v.Returnables().Single() is {Units:var held,Open:3}&&held==bags-1&&  // ↳ Prüft „vorgemerkter Kompost bleibt“
+              v.QuoteReturn([new("compost",bags)]).Block==$"{Name("compost")} · nur {bags-1} Stück liegen unverbraucht und frei im Hauslager.","vorgemerkter Kompost bleibt");  // ↳ Verknüpft die Teilausdrücke mit ==
+        v.Player.Jobs.Clear();  // ↳ Leert v.Player.Jobs
+
+        // Gläser im Küchenregal und die dafür gezahlte Summe mit der Rückgabe abgleichen.
+        v=Valley.Create(263);v.F.Money=900;v.S.Barrow=true;  // ↳ Setzt v auf Valley.Create(263)
+        Accept(v.Build("kitchen",new(0,4)));  // ↳ Prüft den Erfolg von v.Build("kitchen",new(0,4))
+        paidIn=v.Balance().Unexplained;money=v.F.Money;  // ↳ Setzt paidIn auf v.Balance().Unexplained
+        decimal six=v.ShelfPrice(jar,6);  // ↳ Initialisiert six mit v.ShelfPrice(jar,6)
+        Check(v.QuoteReturn([new(jar,1)]).Block==$"{Name(jar)} · kein Beleg aus den letzten 3 Tagen.","Gläser ohne Beleg");  // ↳ Prüft „Gläser ohne Beleg“
+        Accept(v.Checkout(v.QuoteBasket([new(jar,6)])));Accept(v.CollectGoods());Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.Checkout(v.QuoteBasket([new…
+        Check(v.Packs.Bought[jar]==6&&v.Packs.Paid==six&&six<6*v.ListPrice(jar,1),"sechs Gläser mit Mengenrabatt");  // ↳ Prüft „sechs Gläser mit Mengenrabatt“
+        Accept(v.StartReturn(v.QuoteReturn([new(jar,2)])));Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.StartReturn(v.QuoteReturn([new…
+        EnterpriseTests.Audit(v,paidIn);  // ↳ Ruft EnterpriseTests.Audit auf
+        Check(v.Packs.Bought[jar]==4&&v.Packs.Paid==v.ListPrice(jar,4)&&v.F.Money==money-v.ListPrice(jar,4)&&v.Packs.Stored==4,"zwei Gläser zurück, Rabatt entfällt");  // ↳ Prüft „zwei Gläser zurück, Rabatt entfällt“
+        Accept(v.StartReturn(v.QuoteReturn([new(jar,4)])));Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.StartReturn(v.QuoteReturn([new…
+        EnterpriseTests.Audit(v,paidIn);  // ↳ Ruft EnterpriseTests.Audit auf
+        Check(!v.Packs.Bought.ContainsKey(jar)&&v.Packs.Paid==0&&v.F.Money==money&&v.Packs.Stored==0,"alle Gläser zurück");  // ↳ Prüft „alle Gläser zurück“
+
+        // Bei Vorbestellungen kann die nächste Lieferung nach einer Rückgabe kleiner ausfallen.
+        v=Valley.Create(263);v.F.Money=900;v.S.Barrow=true;  // ↳ Setzt v auf Valley.Create(263)
+        paidIn=v.Balance().Unexplained;money=v.F.Money;seeds=v.F.Seeds["pea"];  // ↳ Setzt paidIn auf v.Balance().Unexplained
+        Accept(v.PlacePreorder(v.QuotePreorder("pea",30)));Accept(v.Finish());  // ↳ Prüft den Erfolg von v.PlacePreorder(v.QuotePreorder…
+        Accept(v.PayPreorders(v.QuoteReady()));Accept(v.CollectGoods());Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.PayPreorders(v.QuoteReady())
+        Check(v.F.Seeds["pea"]==seeds+30&&v.Returnables().Single() is {Key:"pea",Units:30,Open:30},"Vorbestellung im Saatlager");  // ↳ Prüft „Vorbestellung im Saatlager“
+        Accept(v.StartReturn(v.QuoteReturn([new("pea",30)])));Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.StartReturn(v.QuoteReturn([new…
+        EnterpriseTests.Audit(v,paidIn);  // ↳ Ruft EnterpriseTests.Audit auf
+        Check(v.F.Money==money&&v.F.Seeds["pea"]==seeds&&v.S.Retail!.Shelves.GetValueOrDefault("pea") is null or {Sold:0,Received:0,Income:0} &&  // ↳ Prüft „Vorbestellung zurück“
+              v.S.Retail.Shelves.Values.All(x=>x.Restocked<=x.Sold+x.Village)&&v.OnShelf("pea")==24-(v.S.Retail.Shelves.GetValueOrDefault("pea")?.Village??0)+(v.S.Retail.Shelves.GetValueOrDefault("pea")?.Restocked??0),"Vorbestellung zurück");  // ↳ Ruft All auf
+
+        // Am Angebotstag gilt für die Erstattung der tatsächlich gezahlte Preis.
+        v=Valley.Create(263);v.F.Money=900;v.S.Barrow=true;  // ↳ Setzt v auf Valley.Create(263)
+        paidIn=v.Balance().Unexplained;  // ↳ Setzt paidIn auf v.Balance().Unexplained
+        for(int night=0;night<80&&v.Off("pea")==0;night++)Accept(v.Finish());  // ↳ Wiederholt den Schritt, solange night<80&&v.Off("pea")==0
+        int off=v.Off("pea");  // ↳ Initialisiert off mit v.Off("pea")
+        Check(off>0,"kein Angebotstag des Saatguthauses gefunden");  // ↳ Prüft „kein Angebotstag des Saatguthauses gefunden“
+        money=v.F.Money;  // ↳ Setzt money auf v.F.Money
+        decimal reduced=v.ShelfPrice("pea",10);  // ↳ Initialisiert reduced mit v.ShelfPrice("pea",10)
+        Accept(v.Checkout(v.QuoteBasket([new("pea",10)])));Accept(v.CollectGoods());Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.Checkout(v.QuoteBasket([new…
+        decimal rest=Euro.Round(v.ListPrice("pea",6)*(100-off)/100);  // ↳ Initialisiert rest mit den gerundeten Wert aus (v.ListPrice("pea",6)*(100-off)/100)
+        Check(reduced==Euro.Round(v.ListPrice("pea",10)*(100-off)/100)&&v.RefundFor("pea",4)==reduced-rest,"Erstattung zum Angebotspreis");  // ↳ Prüft „Erstattung zum Angebotspreis“
+        Accept(v.StartReturn(v.QuoteReturn([new("pea",4)])));Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.StartReturn(v.QuoteReturn([new…
+        EnterpriseTests.Audit(v,paidIn);  // ↳ Ruft EnterpriseTests.Audit auf
+        Check(v.F.Money==money-rest&&v.S.Retail!.Recent!.Single().Price==rest&&v.S.Retail.Shelves["pea"].Income==rest,"Angebotsstufe bleibt am Rest");  // ↳ Prüft „Angebotsstufe bleibt am Rest“
+
+        // Vierzig Tage kaufen und zurückgeben. Nach jedem Schritt speichern und laden.
+        v=Valley.Create(298);v.F.Money=2500;v.S.Barrow=true;  // ↳ Setzt v auf Valley.Create(298)
+        paidIn=v.Balance().Unexplained;  // ↳ Setzt paidIn auf v.Balance().Unexplained
+        var random=new Random(23);  // ↳ Initialisiert random mit ein neues Objekt vom Typ Random
+        string[] goods=["pea","compost","wheat",bulk,"radish"];  // ↳ Initialisiert goods mit ["pea","compost","wheat",bulk,"radish"]
+        int trips=0,packs=0;  // ↳ Legt trips, packs vom Typ int an
+        for(int round=0;round<40;round++){  // ↳ Wiederholt den Schritt, solange round<40
+            if(v.PendingPurchase==null&&random.Next(3)>0){  // ↳ Führt den Zweig aus, wenn v.PendingPurchase==null&&random.Next(3…
+                var wish=goods.OrderBy(_=>random.Next()).Take(1+random.Next(3)).Select(k=>new BasketLine(k,1+random.Next(Math.Min(8,Math.Max(1,v.OnShelf(k)))))).ToList();  // ↳ Initialisiert wish mit eine Liste aus goods.OrderBy(_=>random.Next()).Take(1…
+                var offer=v.QuoteBasket(wish);  // ↳ Initialisiert offer mit v.QuoteBasket(wish)
+                if(offer.Block==""){Accept(v.Checkout(offer));Accept(v.CollectGoods());Drain(v);v=Reload(v);EnterpriseTests.Audit(v,paidIn);}  // ↳ Führt den Zweig aus, wenn offer.Block==""
+            }  // ↳ Ende von Bedingung v.PendingPurchase==null&&random…
+            var choice=v.Returnables().Where(r=>r.Units>0&&random.Next(2)==0).Select(r=>new BasketLine(r.Key,1+random.Next(r.Units))).ToList();  // ↳ Initialisiert choice mit eine Liste aus v.Returnables().Where(r=>r.Units>0&&random…
+            if(choice.Count>0&&v.PendingPurchase==null&&v.QuoteReturn(choice) is {Block:""} note){  // ↳ Führt den Zweig aus, wenn choice.Count>0&&v.PendingPurchase=…
+                decimal before=v.F.Money;  // ↳ Initialisiert before mit v.F.Money
+                Accept(v.StartReturn(note));  // ↳ Prüft den Erfolg von v.StartReturn(note)
+                if(random.Next(4)==0){Wait(v,()=>v.PendingPurchase is {OnBoard:>0});v=Reload(v);EnterpriseTests.Audit(v,paidIn);}  // ↳ Führt den Zweig aus, wenn random.Next(4)==0
+                Drain(v);v=Reload(v);  // ↳ Ruft Drain mit v auf
+                EnterpriseTests.Audit(v,paidIn);  // ↳ Ruft EnterpriseTests.Audit auf
+                Check(v.PendingPurchase==null&&v.F.Money==before+note.Cost,"Erstattung im Zufallslauf "+round);  // ↳ Prüft v.PendingPurchase==null&&v.F…
+                trips++;packs+=note.Lines.Sum(l=>l.Units);  // ↳ Erhöht trips um eins
+            }  // ↳ Ende von Bedingung choice.Count>0&&v…
+            Accept(v.Finish());v=Reload(v);  // ↳ Prüft den Erfolg von v.Finish()
+            EnterpriseTests.Audit(v,paidIn);  // ↳ Ruft EnterpriseTests.Audit auf
+        }  // ↳ Ende von Zählschleife
+        Check(trips>=8&&packs>=20,"zu wenige Rückgaben im Zufallslauf");  // ↳ Prüft „zu wenige Rückgaben im Zufallslauf“
+        Console.WriteLine($"OK RÜCKGABE · Erstattung nach Mengenrabatt und Angebotsstufe, drei Tage Frist mit Hinweis, Teilwege von Hand, Gläser, Großpackung und Vorbestellung, {trips} Rückgaben mit {packs} Stück in 40 Tagen, Betriebsrechnung ohne Differenz");  // ↳ Gibt $"OK RÜCKGABE · Erstattung nach… aus
+    }  // ↳ Ende von Returns
     static void MixedBasket(){  // ↳ Definiert die Aktion MixedBasket
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         string[] jars=Valley.RangeGoods.Values.Where(p=>p.Kind==SupplyKind.Küche).Select(p=>p.Key).Take(2).ToArray();  // ↳ Initialisiert jars mit ein Array aus Valley.RangeGoods.Values.Where(p=>p.Kind=…

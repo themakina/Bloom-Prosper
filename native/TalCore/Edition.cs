@@ -19,6 +19,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von Edition
     public (string Text,int Site,string Menu) FarmAdvice(){  // ↳ Definiert FarmAdvice mit Rückgabetyp (string Text,int Site,string Menu)
         if(CreditWarning(true) is {} warning)return (warning+" Öffne die Hofkasse für deinen Ratenplan und Alternativen.",0,"finance");  // ↳ Liefert (warning+" Öffne die Hofkasse für deinen…, falls CreditWarning(true) is {} warning
+        if(PendingPurchase is {Carrier:-1,Leg:CargoLeg.Back} back)return ($"{back.Total()-back.Delivered} Stück warten im Hauslager auf den Weg zurück zum Fachmarkt. Starte die Fahrt an der Ausgabe oder beende die Rückgabe.",Market.Id,"info");  // ↳ Liefert ($"{back.Total()-back.Delivered} Stück…, falls PendingPurchase is {Carrier:-1…
         if(PendingPurchase is {Carrier:-1} order)return ($"{order.Total()-order.Delivered} bezahlte Artikel warten im Fachmarkt. Du kannst sie selbst holen oder Mira beauftragen.",Market.Id,"info");  // ↳ Liefert ($"{order.Total()-order.Delivered}…, falls PendingPurchase is {Carrier:-1} order
         int due=S.Lots.Where(l=>l.Until==F.Day).Sum(l=>l.N);  // ↳ Initialisiert due mit die Summe für S.Lots.Where(l=>l.Until==F.Day)
         if(due>0)return ($"{due} Stück sind heute zum letzten Mal haltbar. Prüfe deinen Vorrat vor Mitternacht.",0,"supply");  // ↳ Liefert ($"{due} Stück sind heute zum letzten Mal…, falls due>0

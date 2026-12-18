@@ -48,7 +48,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return Euro.Round(quantity*p.Container!.Price*(quantity>=6?.90m:1m));  // ↳ Liefert den gerundeten Wert aus (quantity*p.Container!.Price*(quantity>=6?…
     }  // ↳ Ende von PackQuote
     public Result BuyPacks(string id,int quantity){  // ↳ Definiert BuyPacks mit Rückgabetyp Result
-        if(PendingPurchase!=null)return No("Ausstehende Lieferung zuerst einlagern.");  // ↳ Meldet die Ablehnung „Ausstehende Lieferung zuerst einlagern.“, falls PendingPurchase!=null
+        if(PendingPurchase!=null)return No(Returning?"Erst die Rückgabe abschließen oder beenden.":"Ausstehende Lieferung zuerst einlagern.");  // ↳ Ruft No auf, falls PendingPurchase!=null
         decimal due=PackQuote(id,quantity);  // ↳ Initialisiert due mit PackQuote(id,quantity)
         if(due==0)return No("Bitte ein Gebinde und eine gültige Menge wählen.");  // ↳ Meldet die Ablehnung „Bitte ein Gebinde und eine gültige Menge wählen.“, falls due==0
         if(S.Workshops.Count==0)return No("Das Gebinderegal gehört zur eigenen Einkochküche.");  // ↳ Meldet die Ablehnung „Das Gebinderegal gehört zur eigenen Einkochküche.“, falls S.Workshops.Count==0
