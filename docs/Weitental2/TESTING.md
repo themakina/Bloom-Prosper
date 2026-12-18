@@ -14,6 +14,10 @@ Der [Spielcode der Freigabe 1.1.0.0](https://github.com/themakina/Bloom-Prosper/
 
 Ist in der letzten halben Stunde noch dringende Arbeit offen, meldet sich die Hofpost einmal pro Person und Tag. Sie zeigt den Preis an. Du entscheidest im Fenster **Personal**, ob du die Stunde buchen möchtest.
 
+**BP-032.13 und BP-134.03** · [Gießen und Saatgewinnung am Beet](Tests31/Beetgriff-Linux.txt) · [Spielcode 1a227886](https://github.com/themakina/Bloom-Prosper/commit/1a2278869653a94d194b1ce10721b73224ef70a79a05ff19a87ca29357aa3d8f) · 514 Erfolgsmeldungen. Der vollständige Lauf umfasst den Kern, den Godot-Client ohne Bildausgabe und alle Hilfeziele.
+
+Die Beetkarte und das Rechtsklickmenü zeigen für **Gießen** und **Saat gewinnen** denselben Weg, dieselbe Vorschau und denselben Sperrgrund. Im Pflanzenrat kannst du die Wassermenge selbst einstellen.
+
 ## Was ist für 1.0.0.0 geprüft?
 
 Der [Spielcode der Freigabe](https://github.com/themakina/Bloom-Prosper/commit/057ed1408dbe568fd14b2a5439ac661bc55f19f0b1fd4eb58606904d780dff1d) lief unter Linux frisch übersetzt durch den vollständigen Kernlauf, den vollständigen Clientlauf ohne Bildausgabe und alle Hilfeziele. Das Windows-Paket wurde aus diesem Spielcode unter Linux mit Godot 4.5.1 .NET exportiert. Das Buildskript lief dabei vollständig durch, die Archivprüfung fand 202 Einträge, die Versionsressource 1.0.0.0 und ein mit dem Export bytegleiches Archiv.

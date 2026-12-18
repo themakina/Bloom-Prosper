@@ -331,7 +331,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var f in Sow(1,0))yield return f;  // ↳ Verarbeitet jedes f aus Sow(1,0)
         foreach(var f in SeedMenu())yield return f;  // ↳ Verarbeitet jedes f aus SeedMenu()
         Hit("Saatgutbank");yield return 0;  // ↳ Löst „Saatgutbank“ im Test aus
-        Must(Ui.SeedBankCaption=="ERBANLAGEN   ·   WERDEN VERERBT"&&Ui.ControlTip("Auslese Ertrag").Contains("eine Saatportion weniger"),"Auslese wählbar · "+Ui.ControlTip("Auslese Ertrag"));  // ↳ Prüft Ui.SeedBankCaption=="ERBANLAGEN…
+        Must(Ui.SeedBankCaption=="ERBANLAGEN   ·   WERDEN VERERBT"&&Ui.ControlTip("Auslese Ertrag").Contains("der beste von 3 Nachkommen, dafür eine Saatportion weniger. Ab dem Rang Geschätzter Hof von 4.")&&  // ↳ Prüft Ui.SeedBankCaption=="ERBANLAGEN…
+            Ui.SeedBankTipFits(Ui.SelectionTip("bean",Trait.Hardiness)),"Auslese wählbar · "+Ui.ControlTip("Auslese Ertrag"));  // ↳ Ruft Ui.SeedBankTipFits auf
         Hit("Auslese Widerstandskraft");yield return 0;  // ↳ Löst „Auslese Widerstandskraft“ im Test aus
         Must(V.Selection("pea")==Trait.Hardiness&&Ui.SeedBankCaption=="ERBANLAGEN   ·   AUSLESE WIDERSTAND"&&Ui.SeedBankCaptionFits,"Auslese auf Widerstandskraft · "+Ui.SeedBankCaption);  // ↳ Prüft V.Selection("pea")==Trait…
         Hit("Auslese Ertrag");yield return 0;  // ↳ Löst „Auslese Ertrag“ im Test aus
@@ -395,6 +396,48 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.Trip==null&&V.F.Money==cash+due&&V.FindLot(own)==null&&V.FindLot(trade)==null,"Verkauf zum Preis des Ladescheins");  // ↳ Prüft „Verkauf zum Preis des Ladescheins“
         GD.Print("OK GESCHMACK 3D · Ladeschein nennt „Geschmack +10 %“ für die eigene Linie, Handelssaat daneben mit Nummer und Haltbarkeit, ",  // ↳ Gibt "OK GESCHMACK 3D · Ladeschein… aus
             "Dorfrunde gestartet, Speichern und Laden unterwegs, Kasse +",Euro.Show(due)," wie geplant · ",regions," Bedienflächen ohne Überlagerung");  // ↳ Übergibt "Dorfrunde gestartet, Speichern und Laden…
+
+        phase="Verwerfen";  // ↳ Setzt phase auf "Verwerfen"
+        // Erst der zweite Klick entfernt freie Saat. Die Linie bleibt im Zuchtbuch.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
+        var store=V.Diary.Bank??=new();  // ↳ Initialisiert store mit V.Diary.Bank??=new()
+        var spare=new Strain{Id=store.Next+1,Crop="pea",Genes=sweet,Dam=store.Next,Generation=1,Filial=2,Born=V.F.Day,Last=V.F.Day,Seeds=3,Grade=3,Saved=3};  // ↳ Initialisiert spare mit ein neues Objekt vom Typ Strain
+        store.Next+=2;store.Lines.Add(spare);store.Bred++;store.Top=Math.Max(store.Top,1);V.F.Seeds["pea"]+=3;  // ↳ Ergänzt store.Next um 2
+        foreach(var f in SeedMenu())yield return f;  // ↳ Verarbeitet jedes f aus SeedMenu()
+        Hit("Saatgutbank");yield return 0;  // ↳ Löst „Saatgutbank“ im Test aus
+        Hit("Saatposten "+spare.Id);yield return 0;  // ↳ Ruft Hit mit "Saatposten "+spare.Id auf
+        string ask=Ui.ControlTip("Saat verwerfen");  // ↳ Initialisiert ask mit Ui.ControlTip("Saat verwerfen")
+        Must(Ui.HasAction("Saat verwerfen")&&ask.Contains("3 Saatportionen")&&ask.Contains("bleibt im Zuchtbuch")&&ask.Contains("Verlust"),"Verwerfen nennt die Folgen · "+ask);  // ↳ Prüft Ui.HasAction("Saat verwerfen"…
+        Hit("Saat verwerfen");yield return 0;  // ↳ Löst „Saat verwerfen“ im Test aus
+        Must(spare.Seeds==3&&V.F.Seeds["pea"]>=3,"Erster Klick fragt nur nach");  // ↳ Prüft „Erster Klick fragt nur nach“
+        regions=Ui.AuditPremium();  // ↳ Setzt regions auf Ui.AuditPremium()
+        Hit("Saat verwerfen");yield return 0;  // ↳ Löst „Saat verwerfen“ im Test aus
+        Must(spare.Seeds==0&&V.Line(spare.Id)!=null&&V.BreedingLog(spare.Id).Any(n=>n.Text=="3 Saatportionen verworfen")&&  // ↳ Prüft spare.Seeds==0&&V.Line(spare.Id…
+            !Ui.HasAction("Saat verwerfen")&&Ui.BlockReason("Saat verwerfen").Contains("keine Saat"),"Saat verworfen · "+V.Message);  // ↳ Ergänzt die Argumente von Must
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ruft LoadWorld auf
+        Must(V.Line(spare.Id) is {Seeds:0,Saved:3}&&V.BreedingRecord().Lines==1,"Zuchtbuch nach dem Laden");  // ↳ Prüft „Zuchtbuch nach dem Laden“
+        GD.Print("OK VERWERFEN 3D · Saatgutbank nennt Portionen, Zuchtbuch und Verlust, erster Klick fragt nach, zweiter verwirft 3 Saatportionen, ",  // ↳ Gibt "OK VERWERFEN 3D · Saatgutbank… aus
+            "Linie und Zuchthistorie bleiben, Schaltfläche danach mit Sperrgrund, Speichern und Laden · ",regions," Bedienflächen ohne Überlagerung");  // ↳ Übergibt "Linie und Zuchthistorie bleiben,…
+
+        phase="Ansehen";  // ↳ Setzt phase auf "Ansehen"
+        // Nach mehreren Zuchtjahren steigen Ansehen und Auswahl auf vier Nachkommen ab dem Rang Geschätzter Hof.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
+        var lineage=V.Diary.Bank??=new();  // ↳ Initialisiert lineage mit V.Diary.Bank??=new()
+        lineage.Bred=60;lineage.Crossed=50;lineage.Named=8;lineage.Stable=10;lineage.Top=10;lineage.Rare=8;lineage.Mutations=3;  // ↳ Setzt lineage.Bred auf 60
+        GrowDay();yield return 0;  // ↳ Ruft GrowDay auf
+        int rank=V.Standing().Rank,pool=V.SelectionPool;  // ↳ Legt rank, pool vom Typ int an
+        Must(rank>=2&&pool==Genome.PoolAt(rank)&&pool>=4,"Rang nach Jahren der Zucht · "+V.Standing().Title);  // ↳ Prüft rank>=2&&pool==Genome.PoolAt…
+        foreach(var f in SeedMenu())yield return f;  // ↳ Verarbeitet jedes f aus SeedMenu()
+        Hit("Saatgutbank");yield return 0;  // ↳ Löst „Saatgutbank“ im Test aus
+        string wide=Ui.ControlTip("Auslese Ertrag");  // ↳ Initialisiert wide mit Ui.ControlTip("Auslese Ertrag")
+        Must(wide.Contains($"der beste von {pool} Nachkommen")&&(pool==5||wide.EndsWith("Ab dem Rang Musterhof von 5."))&&Ui.SeedBankTipFits(wide),"Saatgutbank nennt die größere Auslese · "+wide);  // ↳ Prüft wide.Contains($"der beste von…
+        Hit("Auslese Ertrag");yield return 0;  // ↳ Löst „Auslese Ertrag“ im Test aus
+        Must(V.Selection("pea")==Trait.Yield&&Ui.SeedBankCaption=="ERBANLAGEN   ·   AUSLESE ERTRAG","Auslese gewählt");  // ↳ Prüft „Auslese gewählt“
+        regions=Ui.AuditPremium();  // ↳ Setzt regions auf Ui.AuditPremium()
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ruft LoadWorld auf
+        Must(V.SelectionPool==pool&&V.Selection("pea")==Trait.Yield,"Nach dem Laden gleich");  // ↳ Prüft „Nach dem Laden gleich“
+        GD.Print("OK ANSEHEN 3D · Rang ",V.Standing().Title," nach Jahren der Zucht, Saatgutbank nennt die Auslese aus ",pool," Nachkommen",  // ↳ Gibt „OK ANSEHEN 3D · Rang “ aus
+            pool<5?" und den Rang für 5":"",", Hinweis passt in eine Zeile, Speichern und Laden · ",regions," Bedienflächen ohne Überlagerung");  // ↳ Übergibt pool<5?" und den Rang für 5":""
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
     }  // ↳ Ende von BreedingChecks
 }  // ↳ Ende von Main

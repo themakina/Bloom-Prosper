@@ -1,5 +1,7 @@
 ## Befunde und Grenzen
 
+- BP-032.13 und BP-134.03 · [Gießen und Saatgewinnung am Beet](https://github.com/themakina/Bloom-Prosper/blob/4bfc05cbdee5f68b370de13405556c069c4e60d18fb10db2b0f0c9674a86678a/docs/Weitental2/Tests31/Beetgriff-Linux.txt) auf 1a227886. Der Linux-Lauf umfasst 514 Erfolgsmeldungen. Die Prüfung am Windows-Rechner und die persönliche Spielabnahme sind getrennt zu bewerten.
+
 - BP-025.11 · [Überstunden vor Dienstschluss](https://github.com/themakina/Bloom-Prosper/blob/a473616bd265ad7665763cfefb789cd5020a26cb4b8b0b5afc2c4871420439b8/docs/Weitental2/Tests31/Schichtende-Linux.txt) auf b39068b8. Der Linux-Lauf umfasst 514 Erfolgsmeldungen. Die Prüfung am Windows-Rechner und die persönliche Spielabnahme sind getrennt zu bewerten.
 
 - BP-115.04, BP-117 und BP-137 · Der [Linux-Lauf zum Wegvergleich](https://github.com/themakina/Bloom-Prosper/blob/2ed71eead53874b14115f4bd145ce8357cc93d5b558c20a8e35ab3aad1c60c46/docs/Weitental2/Tests31/Wegvergleich-Linux.txt) prüft den vollständigen Spielkern und Godot ohne Bildausgabe. Die gesonderte Wegprobe prüft 1.633 Hilfseinträge in 23 Fällen. Sie vergleicht 20 davon mit den beiden ursprünglichen Prüfsummenreihen. Weitere elf Testgruppen prüfen ältere Spielstände.

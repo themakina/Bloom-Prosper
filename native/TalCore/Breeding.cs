@@ -117,13 +117,16 @@ public static class Genome  // ↳ Definiert die Klasse Genome
         int locus=(int)((chance>>8)%Loci),old=At(child,locus);  // ↳ Legt locus, old vom Typ int an
         return (With(child,locus,old!=1?1:(chance>>20&1)==0?0:2),true);  // ↳ Liefert (With(child,locus,old!=1?1:(chance>>20&1)=…
     }  // ↳ Ende von Offspring
-    // Selection keeps the best of three children for one trait. The first one is the child an
-    // unselected harvest gives, so selection never does worse on its trait. Ties keep the earlier.
-    // The other two use brood numbers far above any real brood and stay just as reproducible.
+    // Zur Auslese stehen drei Nachkommen zur Wahl, ab dem Rang Geschätzter Hof vier
+    // und ab Musterhof fünf (BP-038.10). Der erste entspricht dem Ergebnis ohne Auslese.
+    // Zusätzliche Kandidaten können das Ergebnis nur verbessern. Bei Gleichstand zählt
+    // der frühere Nachkomme. Eigene, weit entfernte Folgenummern halten die Auswahl reproduzierbar.
     public const int Choice=3;  // ↳ Initialisiert Choice mit 3
-    public static (int Genes,bool Mutant) Selected(uint seed,string crop,int dam,int sire,int brood,Trait trait){  // ↳ Definiert Selected mit Rückgabetyp (int Genes,bool Mutant)
+    public static readonly int[] Pools=[3,3,4,4,5,5,5];  // ↳ Initialisiert Pools mit [3,3,4,4,5,5,5]
+    public static int PoolAt(int rank)=>Pools[Math.Clamp(rank,0,Pools.Length-1)];  // ↳ PoolAt liefert Pools[Math.Clamp(rank,0,Pools.Length-1)]
+    public static (int Genes,bool Mutant) Selected(uint seed,string crop,int dam,int sire,int brood,Trait trait,int choice=Choice){  // ↳ Definiert Selected mit Rückgabetyp (int Genes,bool Mutant)
         var best=Offspring(seed,crop,dam,sire,brood);  // ↳ Initialisiert best mit Offspring(seed,crop,dam,sire,brood)
-        for(int k=1;k<Choice;k++){  // ↳ Wiederholt den Schritt, solange k<Choice
+        for(int k=1;k<choice;k++){  // ↳ Wiederholt den Schritt, solange k<choice
             var other=Offspring(seed,crop,dam,sire,brood|k<<24);  // ↳ Initialisiert other mit Offspring(seed,crop,dam,sire,brood|k<<24)
             if(Score(other.Genes,trait)>Score(best.Genes,trait))best=other;  // ↳ Setzt best auf other, falls Score(other.Genes,trait)>Score(best…
         }  // ↳ Ende von Zählschleife
@@ -154,7 +157,7 @@ public sealed class Strain  // ↳ Definiert die Klasse Strain
     [JsonIgnore] public int SeedGrade=>Seeds==0?1:Math.Clamp((Grade+Seeds/2)/Seeds,0,2);  // ↳ SeedGrade liefert je nach Seeds==0 entweder 1 oder Math.Clamp((Grade…
 }  // ↳ Ende von Strain
 
-public enum BreedingEvent { Line=1, Seed, Cross, Name, Mutation, Trial }  // ↳ Definiert die Aufzählung BreedingEvent
+public enum BreedingEvent { Line=1, Seed, Cross, Name, Mutation, Trial, Discard }  // ↳ Definiert die Aufzählung BreedingEvent
 public sealed record BreedingEntry(int Day,BreedingEvent Kind,int Line,int Other=0,int Count=0);  // ↳ Definiert den Datensatz BreedingEntry
 // What a variety trial measured, packed into the count of its log entry: pieces, grade
 // and nights to ripeness, the line's own values first, then those of the other bed.
@@ -324,6 +327,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 BreedingEvent.Cross=>$"Blüten mit Pollen von {StrainName(e.Other)} bestäubt · Beet {e.Count}",  // ↳ Für BreedingEvent.Cross gilt $"Blüten mit Pollen von {StrainName(e…
                 BreedingEvent.Name=>"Als Hofsorte benannt",  // ↳ Für BreedingEvent.Name gilt "Als Hofsorte benannt"
                 BreedingEvent.Trial=>TrialText(StrainName(e.Other),TrialMark.Of(e.Count)),  // ↳ Für BreedingEvent.Trial gilt TrialText(StrainName(e.Other),TrialMark.Of…
+                BreedingEvent.Discard=>$"{Portions(e.Count)} verworfen",  // ↳ Für BreedingEvent.Discard gilt $"{Portions(e.Count)} verworfen"
                 _=>"Spontane Mutation entdeckt"  // ↳ Für _ gilt "Spontane Mutation entdeckt"
             };  // ↳ Ende von Schleife über Diary.Bank?.Log??[]
             notes.Add(new(e.Day,e.Kind,e.Line,strain?.Crop??"",StrainName(e.Line),text));  // ↳ Ergänzt new(e.Day,e.Kind,e.Line,strain?… in notes
@@ -396,6 +400,31 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(strain.Seeds==0)return No($"Von {StrainName(strain)} liegt keine Saat in der Saatgutbank.");  // ↳ Ruft No auf, falls strain.Seeds==0
         Seedbook().Sow[crop]=line;Revision++;  // ↳ Setzt Seedbook().Sow[crop] auf line
         return Yes($"{name} · nächste Aussaat mit {StrainName(strain)} ({Portions(strain.Seeds)}).");  // ↳ Ruft Yes auf
+    }  // ↳ Ende von ChooseSeed
+    // Nur ungebundene Saatportionen dürfen verfallen. Die Linie bleibt mit ihren Zählern
+    // und der ganzen Geschichte im Zuchtbuch. Der Saatwert geht als Verlust in die Betriebsrechnung ein.
+    public Result CanDiscardSeed(int line){  // ↳ Definiert CanDiscardSeed mit Rückgabetyp Result
+        if(Line(line) is not {Founder:false} strain)return No("Verwerfen lassen sich nur eigene Saatposten, keine Handelssaat.");  // ↳ Ruft No auf, falls Line(line) is not {Founder:false} strain
+        if(strain.Seeds==0)return No($"Von {StrainName(strain)} liegt keine Saat in der Saatgutbank.");  // ↳ Ruft No auf, falls strain.Seeds==0
+        int free=FreeOf(strain.Crop,line),held=strain.Seeds-free;  // ↳ Legt free, held vom Typ int an
+        if(free<=0)return No($"{StrainName(strain)}: Alle {Portions(strain.Seeds)} sind für geplante Aussaaten vorgemerkt. Erst die Aussaat streichen.");  // ↳ Ruft No auf, falls free<=0
+        return Yes($"{Portions(free)} von {StrainName(strain)} verwerfen. "+  // ↳ Ruft Yes auf
+            (held>0?$"{Portions(held)} {(held==1?"bleibt":"bleiben")} für geplante Aussaaten. ":"")+"Die Linie bleibt im Zuchtbuch.");  // ↳ Ergänzt die Argumente von Yes
+    }  // ↳ Ende von CanDiscardSeed
+    public Result DiscardSeed(int line){  // ↳ Verwirft nur ungebundene Saat und erhält die Zuchtlinie im Stammbaum.
+        var check=CanDiscardSeed(line);  // ↳ Initialisiert check mit CanDiscardSeed(line)
+        if(!check.Ok)return check;  // ↳ Liefert check, falls !check.Ok
+        var strain=Line(line)!;  // ↳ Initialisiert strain mit Line(line)!
+        string crop=strain.Crop;  // ↳ Initialisiert crop mit strain.Crop
+        _=Books; // Vor dem Abgang den bisherigen Bestand bewerten.  // ↳ Setzt _ auf Books
+        int free=FreeOf(crop,line),before=Supply(crop),grade=strain.SeedGrade;  // ↳ Legt free, before, grade vom Typ int an
+        strain.Seeds-=free;F.Seeds[crop]-=free;  // ↳ Zieht free von strain.Seeds ab
+        strain.Grade=strain.Seeds==0?0:Math.Clamp(strain.Grade-free*grade,0,2*strain.Seeds);  // ↳ Setzt strain.Grade auf je nach strain.Seeds==0 entweder 0 oder Math.Clamp(strain…
+        if(strain.Seeds==0&&ChosenSeed(crop)==line)Diary.Bank!.Sow.Remove(crop);  // ↳ Entfernt crop aus Diary.Bank!.Sow, falls strain.Seeds==0&&ChosenSeed(crop)==line
+        DropInput(crop,before);  // ↳ Ruft DropInput auf
+        Note(BreedingEvent.Discard,line,0,free);  // ↳ Ruft Note auf
+        Revision++;  // ↳ Erhöht Revision um eins
+        return Yes($"{Portions(free)} von {StrainName(strain)} verworfen.");  // ↳ Ruft Yes auf
     }  // ↳ Ende von ChooseSeed
     internal bool ValidSeedOrders(){  // ↳ Definiert ValidSeedOrders mit Rückgabetyp bool
         foreach(var j in Player.Jobs.Concat(StaffSowing).Where(j=>j.Tool=="sow")){  // ↳ Verarbeitet jedes j aus Player.Jobs.Concat(StaffSowing).Where(j=>j…
@@ -484,9 +513,19 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(trait is {} chosen)(bank.Select??=[])[crop]=(int)chosen+1;  // ↳ Setzt (bank.Select??=[])[crop] auf (int)chosen+1, falls trait is {} chosen
         else if(bank.Select!=null&&bank.Select.Remove(crop)&&bank.Select.Count==0)bank.Select=null;  // ↳ Sonst gilt die Bedingung bank.Select!=null&&bank.Select.Remove(crop…
         Revision++;  // ↳ Erhöht Revision um eins
-        return Yes(trait is {} on?$"Auslese für {name} auf {Genome.Traits[(int)on]}. Beim Saatgewinnen bleibt von {Genome.Choice} Nachkommen der beste, dafür eine Saatportion weniger.":  // ↳ Ruft Yes auf
+        return Yes(trait is {} on?$"Auslese für {name} auf {Genome.Traits[(int)on]}. Beim Saatgewinnen bleibt der beste von {SelectionPool} Nachkommen, dafür eine Saatportion weniger."+  // ↳ Ruft Yes auf
+            (SelectionOutlook() is {Length:>0} later?" "+later:""):  // ↳ Ergänzt die Argumente von Yes
             $"Auslese für {name} aufgehoben. Jede Saatgewinnung bringt wieder die volle Saat.");  // ↳ Ergänzt die Argumente von Yes
     }  // ↳ Ende von SetSelection
+    // Bleibende Auszeichnungen in der Chronik sorgen dafür, dass die Auswahl nicht kleiner wird.
+    public int SelectionPool=>Genome.PoolAt(Standing().Rank);  // ↳ Bestimmt aus dem erreichten Rang, wie viele Nachkommen zur Auslese stehen.
+    // Gibt den nächsten Rang mit größerer Auswahl zurück, am höchsten Rang −1.
+    public int SelectionRank(){  // ↳ Definiert SelectionRank mit Rückgabetyp int
+        int rank=Standing().Rank;  // ↳ Initialisiert rank mit Standing().Rank
+        for(int r=rank+1;r<HonourBook.Ranks.Length;r++)if(Genome.PoolAt(r)>Genome.PoolAt(rank))return r;  // ↳ Wiederholt den Schritt, solange r<HonourBook.Ranks.Length
+        return -1;  // ↳ Liefert -1
+    }  // ↳ Ende von SelectionRank
+    public string SelectionOutlook()=>SelectionRank() is var next&&next>=0?$"Ab dem Rang {HonourBook.Ranks[next].Title} von {Genome.PoolAt(next)}.":"";  // ↳ SelectionOutlook liefert je nach SelectionRank() is var… entweder $"Ab dem Rang… oder ""
     // Selection on this stand: chosen for its crop and something to choose from. A selfed line that
     // breeds true gives the same child three times, so it keeps its full seed. A stand with a single
     // seed portion has nothing to spare and gives it without selection.
@@ -503,7 +542,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(!BookRoom())return No(BookFull);  // ↳ Ruft No mit BookFull auf, falls !BookRoom()
         return Yes($"{Portions(SeedPortions(t))} statt Frischernte"+(Selecting(t) is {} chosen?$" · Auslese {TraitShort(chosen)}":""));  // ↳ Ruft Yes auf
     }  // ↳ Ende von CanSaveSeed
-    Strain Progeny(Tile t,out bool fresh){  // ↳ Definiert Progeny mit Rückgabetyp Strain
+    Strain Progeny(Tile t,int pool,out bool fresh){  // ↳ Definiert Progeny mit Rückgabetyp Strain
         var record=History(t);  // ↳ Initialisiert record mit History(t)
         var dam=Bred(t)??Founder(t.Crop);  // ↳ Initialisiert dam mit Bred(t) oder ersatzweise Founder(t.Crop)
         var sire=record is {Sire:>0}?Line(record.Sire):null;  // ↳ Initialisiert sire mit je nach record is {Sire:>0} entweder Line(record.Sire) oder null
@@ -512,7 +551,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int brood=bank.Broods.GetValueOrDefault(pair);  // ↳ Initialisiert brood mit bank.Broods.GetValueOrDefault(pair)
         bank.Broods[pair]=brood+1;  // ↳ Setzt bank.Broods[pair] auf brood+1
         var choice=Selecting(t);  // ↳ Initialisiert choice mit Selecting(t)
-        var (genes,mutant)=choice is {} trait?Genome.Selected(S.Seed,t.Crop,dam.Genes,(sire??dam).Genes,brood,trait):  // ↳ Setzt var (genes,mutant) auf je nach choice is {} trait entweder Genome.Selected(S… oder Genome.Offspring…
+        var (genes,mutant)=choice is {} trait?Genome.Selected(S.Seed,t.Crop,dam.Genes,(sire??dam).Genes,brood,trait,pool):  // ↳ Setzt var (genes,mutant) auf je nach choice is {} trait entweder Genome.Selected(S… oder Genome.Offspring…
             Genome.Offspring(S.Seed,t.Crop,dam.Genes,(sire??dam).Genes,brood);  // ↳ Ruft Genome.Offspring auf
         fresh=false;  // ↳ Setzt fresh auf false
         if(bank.Lines.Count>SeedBank.Tidy)TidyBook(SeedBank.Tidy);  // ↳ Ruft TidyBook mit SeedBank.Tidy auf, falls bank.Lines.Count>SeedBank.Tidy

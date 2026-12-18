@@ -170,12 +170,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         string key=t.Crop;  // ↳ Initialisiert key mit t.Crop
         int portions=Math.Min(SeedPortions(t),100_000_000-F.Seeds[key]);  // ↳ Initialisiert portions mit den kleineren Wert aus (SeedPortions(t),100_000_000-F.Seeds[key])
         var choice=Selecting(t);  // ↳ Initialisiert choice mit Selecting(t)
+        int pool=SelectionPool;  // ↳ Initialisiert pool mit SelectionPool
         if(Diary.Trials?.OpenAt(t.Id) is {} trial){  // ↳ Führt den Zweig aus, wenn Diary.Trials?.OpenAt(t.Id) is {} trial
             EndTrial(trial.Number);  // ↳ Ruft EndTrial mit trial.Number auf
             AddNotice("Saatgut statt Ernte · Vergleich ohne Frischergebnis archiviert.",BulletinKind.Harvest,t.Id,"trial");  // ↳ Ruft AddNotice auf
         }  // ↳ Ende von Bedingung Diary.Trials?.OpenAt(t.Id) is {}…
         int mother=History(t)?.Line??0;  // ↳ Initialisiert mother mit History(t)?.Line oder ersatzweise 0
-        var line=Progeny(t,out bool fresh);  // ↳ Initialisiert line mit Progeny(t,out bool fresh)
+        var line=Progeny(t,pool,out bool fresh);  // ↳ Initialisiert line mit Progeny(t,pool,out bool fresh)
         int grade=RememberSeed(t);  // ↳ Initialisiert grade mit RememberSeed(t)
         F.Seeds[key]+=portions;  // ↳ Ergänzt F.Seeds[key] um portions
         SeedIn(line,portions,grade,t);  // ↳ Ruft SeedIn auf
@@ -188,7 +189,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         ClearPlant(t);  // ↳ Ruft ClearPlant mit t auf
         Revision++;  // ↳ Erhöht Revision um eins
         string family=fresh?$"Neue {StrainName(line)} aus {(line.Crossbred?"Kreuzung":"Selbstung")}"+  // ↳ Initialisiert family mit je nach fresh entweder $"Neue {StrainNam… oder line.Id=…
-            (choice is {} chosen?$", Auslese {TraitShort(chosen)} unter {Genome.Choice} Nachkommen":"")+$" · {Brief(line)}":  // ↳ Ergänzt den Wert für family
+            (choice is {} chosen?$", Auslese {TraitShort(chosen)} unter {pool} Nachkommen":"")+$" · {Brief(line)}":  // ↳ Ergänzt den Wert für family
             line.Id==mother?$"Sortenecht nachgezogen · {StrainName(line)}":$"Weitere Saat für {StrainName(line)}";  // ↳ Verknüpft die Teilausdrücke mit ==
         return Yes($"{Content.Goods[key].Name} · {Portions(portions)} gewonnen, Beet geräumt. {family}.");  // ↳ Ruft Yes auf
     }  // ↳ Ende von TakeSeed
