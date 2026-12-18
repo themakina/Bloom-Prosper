@@ -816,12 +816,20 @@
       "supplement": [
         "Freigabe-1.2-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "4864703873647d7f9d542ecf386f5c11ef6e9256378a7c98fffde89c25813ef3",
+      "results": "c6a2d55a67bda64d4390f3654fa5ad0cfc1dab1f00968ff67ac291736c521a53",
+      "supplement": [
+        "Zahlenformat-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "4864703873647d7f9d542ecf386f5c11ef6e9256378a7c98fffde89c25813ef3",
-  "results": "c6a2d55a67bda64d4390f3654fa5ad0cfc1dab1f00968ff67ac291736c521a53",
+  "code": "6f7513b66cd00946c11b7b3b510a96848166561e64edf4a013cdf39dfccfc625",
+  "results": "c78c5600ff5e4d5bdbb72543f9a66cca44444e2b014fe4a0237319491ca0a24c",
   "supplement": [
-    "Zahlenformat-Linux.txt"
+    "Dezimalumrechnung-Linux.txt"
   ]
 }

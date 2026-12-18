@@ -214,6 +214,10 @@ EVIDENCE.update(Kleinspiel='Linux-Client mit Gemma 4 E2B aus dem Gerätefenster'
 LOG.update(Werkzeugkette='Werkzeugkette-Linux')
 PROBE_TYPES.update(Werkzeugkette='Register')
 EVIDENCE.update(Werkzeugkette='Abhängigkeitsregister und NuGet-Sperrdateien im Linux-Lauf')
+# Floating values become euros the way .NET 8 to 10 did (Decimals.From, BP-069.01): the complete core run has its own log.
+LOG.update(Dezimalkern='Dezimalumrechnung-Linux')
+PROBE_TYPES.update(Dezimalkern='Kern')
+EVIDENCE.update(Dezimalkern='Dezimalumrechnung im vollständigen Linux-Kernlauf')
 
 def proof_map(root, text, strict=False):
     result={}
