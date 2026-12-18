@@ -16,6 +16,11 @@ public sealed partial class Valley
         site.Kind is "stand" or "shed" or "pump" or "coop" or "kitchen" or "glass" or "lamp";
     internal static decimal RecoveryPrice(string kind,decimal price)=>
         Euro.Round(price*(kind switch{"pump" or "lamp"=>.60m,"glass" or "kitchen"=>.40m,_=>.50m}));
+    // BP-115.03 · The least the farm can pay for building parts: on an offer day with the largest reduction for them,
+    // every piece on a receipt of its own and each line rounded down by almost half a cent.
+    internal static decimal CheapestParts(decimal list,int pieces)=>list*(100-MaxReductionFor(SupplyKind.Bauteile))/100-pieces*.005m;
+    // Buying the parts, even on the best offer day, and selling the finished structure to the village never pays.
+    internal static bool SalvageGain(string kind,decimal parts,int pieces)=>CheapestParts(parts,pieces)<=RecoveryPrice(kind,Spec.All[kind].Price);
     public SalvageOffer Buyback(int id){
         var b=By(id);
         SalvageOffer Closed(string reason)=>new(id,F.Day,0,0,0,F.Money,b,reason);

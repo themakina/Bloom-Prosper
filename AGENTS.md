@@ -16,6 +16,7 @@ Verbindlich für das ganze Repository und jede Folgesitzung ist [DEVELOPMENT_STA
 - `python3 -B native/Tools/arbeitsplan.py 065 --json` liefert die betroffenen Dateien und offenen Arbeiten. `--diff origin/main` prüft Änderungen. Einstieg über [Registerquellen](docs/Hofgarten/Anforderungen.psv) und [Teilfunktionen](docs/Hofgarten/Funktionen.psv). Für ein Thema gezielt die benannten Dateien öffnen.
 - Jede Änderung am Spielcode bekommt einen eigenen Prüflauf mit neuem Protokoll, siehe [Prüflauf nach einer Änderung am Spiel](TESTING.md#prüflauf-nach-einer-änderung-am-spiel) mit `native/Tools/einzelnachweis.sh` und `native/Tools/pruefstand_eintragen.py`. Immer nur eine Änderung zur Zeit nach `main` zusammenführen.
 - Zeitsprünge in Proben in Spielminuten angeben, etwa `v.Advance(120/Valley.ClockRate)` statt fester Sekunden. Eine Sekunde bei 1× ist eine Spielminute (BP-004.01), so gelten Proben bei jeder Tageslänge.
+- Neue Wege, auf denen Geld oder Ware den Hof verlässt oder erreicht, in die Probe gegen Preismanipulation aufnehmen ([Schutz vor Preismanipulation](ARCHITECTURE.md#wie-bleiben-preis-und-bestand-konsistent), Kurzlauf `Tal.Tests --preisschutz`).
 - Änderungen an Hud, Main und Valley nach Verantwortung trennen. Keine zweite Buchungslogik, unabhängige Simulationskerne oder Entfernung zugunsten besserer Statistiken. Anforderungen an Nachweise, Tests und Messungen stehen im Entwicklungsstandard.
 
 ## Öffentliche GitHub-Seiten pflegen
