@@ -22,7 +22,7 @@ Der [Prüflauf mit echtem Modell](native/TalTests/RealModelTests.cs) braucht ein
 
 ```sh
 llama-server --host 127.0.0.1 --port 8091 --alias gemma-4-12b-it --model <Datei.gguf> --ctx-size 4096 --parallel 1 --no-repack --poll 0 --n-gpu-layers 0 --no-webui --jinja --reasoning off --cache-ram 0
-dotnet native/TalTests/bin/Release/net8.0/Tal.Tests.dll --real-model gemma-4-12b-it 8091 5
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --real-model gemma-4-12b-it 8091 5
 BLOOM_TAL_QA=$(mktemp -d) godot --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-modell=8091:gemma-4-12b-it
 ```
 

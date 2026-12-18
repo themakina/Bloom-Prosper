@@ -8,7 +8,7 @@ Auf der Release-Seite den Windows-Download wählen. Prüfsumme mit der beim Pake
 
 ## Aus dem Quellstand bauen
 
-Einen sauberen Checkout des gewünschten Quellstands mit vollständiger Historie verwenden. Voraussetzungen laut [Buildskript](native/TalTests/Build-Weitental.ps1) und [Standard](DEVELOPMENT_STANDARDS.md) sind Godot 4.5.1 .NET mit passenden Exportvorlagen, .NET 8 SDK und PowerShell. Für die Paketprüfung wird Python 3 benötigt.
+Einen sauberen Checkout des gewünschten Quellstands mit vollständiger Historie verwenden. Voraussetzungen laut [Buildskript](native/TalTests/Build-Weitental.ps1) und [Standard](DEVELOPMENT_STANDARDS.md) sind Godot 4.8 .NET mit passenden Exportvorlagen, das .NET 11 SDK (festgelegt in [global.json](global.json)) und PowerShell 7. Für die Paketprüfung wird Python 3 benötigt. Wer unter Windows mit Visual Studio arbeitet, braucht dafür Visual Studio 2026. **In Entwicklung auf main, noch nicht veröffentlicht:** Der Wechsel auf Godot 4.8 und .NET 11 ist noch nicht in einer Windows-Version enthalten. Das Paket bringt die .NET-Laufzeit selbst mit, Spielende brauchen kein .NET. Quellstände bis 1.1.0.0 bauen weiter mit Godot 4.5.1 .NET und dem .NET 8 SDK, der [Windows-Workflow](.github/workflows/windows-paket.yml) wählt die passende Engine selbst.
 
 Im Projektverzeichnis in PowerShell mit dem Pfad zur Godot-.NET-Anwendung in `$env:GODOT` starten. Ein eigenes Ausgabeziel außerhalb des Projekts verwenden.
 

@@ -6,6 +6,19 @@
 
 Der [Windows-Verbundtest](docs/Weitental2/Tests31/Verbund-Windows.txt) prüft Preisgrenzen, Abbruch, Schichtlohn und Wiederaufnahme. Der Schichtwechsel mit Ladung ist seit der [Linux-Probe des Personals](docs/Weitental2/Tests31/Personal-Linux.txt) im Kern belegt. Offen sind die persönliche Bedienung des Trockenmenüs, ein Hoftag mit Personal unter Windows und der Vergleich eines eigenen Saatpostens unter gleichzeitigem Nährstoff- und Wassermangel. Die neuen lokalen Fachaufträge sind unter Linux mit drei echten Modellen gemessen, unter Windows und mit Grafikkarte noch nicht.
 
+## Wechsel auf Godot 4.8 und .NET 11
+
+**In Entwicklung auf main.** Plan und Stand stehen in der [Modernisierung](docs/Weitental2/MODERNISIERUNG.md).
+
+- Der volle Linux-Lauf unter Godot 4.8 und .NET 11 ist grün, das Windows-Paket mit der .NET-Laufzeit 11.0.1 besteht die Archivprüfung. Offen sind der Windows-Lauf des Workflows mit den 4.8-Vorlagen, der Start der entpackten EXE mit Altstand, Forward+ und alle Messungen auf einer echten Grafikkarte. Der Workflow läuft bisher nur beim Veröffentlichen eines Releases. Eine Prüfpipeline für Pull Requests mit Windows-Bau und Spielstart fehlt.
+- Godot 4.8 nebelt auch die Lichtkarte des Himmels (GH-107958). Unter Compatibility gleicht der Himmelsshader das aus (SkyLight.cs, Daylight.cs, globale Shaderwerte `bp_sky_fog` und `bp_sky_sun`). Belegt ist das nur durch einen einmaligen Bildvergleich, eine automatische Bildprobe fehlt. Ändert sich der Nebel in Daylight.cs, muss die Übergabe an den Himmel mitgehen. Forward+ behält den Nebel der Engine und kann heller wirken als in 1.1.0.0. Glow und volumetrischer Nebel unter Forward+ sind ebenfalls ungemessen.
+- .NET 11 ist eine STS-Version mit Support bis 14. November 2028, wie .NET 10 LTS. Die nächste Hauptversion von .NET muss vor diesem Datum folgen.
+- Die Registerwerkzeuge bauen native/Tools/Methoden mit dem SDK aus global.json. Ohne .NET 11 im Pfad bricht `registry.py` mit Exit 155 ab.
+- `SpinBox.Suffix` ist veraltet und bleibt vorerst, weil `SpinBox.Format` Nachkommastellen anders anzeigt (Controls.cs).
+- Der Zielrahmen `net11.0` steht in zwölf Werkzeugen fest im Pfad. Ein späterer Wechsel muss alle Stellen ändern, bis der Rahmen an einer Stelle abgelesen wird.
+- Die Browser-Vorschau (vorschau/app/Live.csproj) baut weiter mit .NET 8, dessen Support am 10. November 2026 endete, und hat NuGetAudit ausgeschaltet.
+- Szenen und Ressourcen sind noch im Format von 4.5 gespeichert. Godot 4.8 liest sie, schreibt beim nächsten Speichern im Editor aber größere Änderungen.
+
 ## Balance-Messung
 
 - Die Messung `--balance` (native/TalTests/BalanceTrials.cs) spielt nur einen einfachen Hof mit höchstens acht Beeten und Marktverkauf. Hitze, Gewitterguss und Hagel werden nicht als verlorene Stück ausgewertet, die Variante Nachlässig zeigt nur den Unterschied der Ernte, die Varianten Talgeschehen verkaufen nur am Markt und erfassen die Tagesnachfrage am Hofstand nicht, das Gegenmodell ist eine feste Regel statt eines echten Sprachmodells, die Variante Wachstum baut Hofstand, Stall, Küche und Teich, nutzt aber ihren Ertrag nicht, Schuppen, Kühlung, Land, Personal, Dorfrunde und Verträge fehlen. Sie gehört noch zu keinem Prüflauf im Prüfstand: Der nächste Nachweislauf nach `main` nimmt sie mit. Stufe 2 ändert nur den Preis jeder weiteren Zukauffläche. Ob 50 % je Zukauf mit genutzten Flächen und mehr Beeten noch genügt, ist nicht gemessen; unter Windows und im Bild ist der Grund unter dem Kaufknopf nicht angesehen.

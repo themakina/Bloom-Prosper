@@ -25,7 +25,7 @@ def run_probes():
         def check(expected):
             build=invoke('build','TalTests','-m:1','-c','Release','-p:UseSharedCompilation=false','-v:q')
             if build.returncode:raise ValueError('Kein Testnachweis bei Buildfehler. '+build.stdout[-1200:])
-            result=invoke('TalTests/bin/Release/net8.0/Tal.Tests.dll','--integrity')
+            result=invoke('TalTests/bin/Release/net11.0/Tal.Tests.dll','--integrity')
             if expected:
                 if result.returncode==0 or expected not in result.stdout or 'IntegrityTests' not in result.stdout:
                     raise ValueError('Mutation nicht gezielt erkannt. '+expected+' '+result.stdout[:600])

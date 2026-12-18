@@ -784,12 +784,20 @@
       "supplement": [
         "Regelabbruch-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "72e669049125f34ce1ab9cbc070d1f2af46b1781db85db3df46dc566203a6e6f",
+      "results": "1340a285531a5b39301e7f29744c32ed50509966fe6f7c3be3e1c20a5bfa3183",
+      "supplement": [
+        "Aufschluesselung-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "72e669049125f34ce1ab9cbc070d1f2af46b1781db85db3df46dc566203a6e6f",
-  "results": "1340a285531a5b39301e7f29744c32ed50509966fe6f7c3be3e1c20a5bfa3183",
+  "code": "2f3099b56532117f5e79591cec93a4128d7d7281c3822e947d003dfe12f2f39b",
+  "results": "8bdaa5a120d350b74af39300b82e53defa550427cff87ac0c499d9c3ddc93bfe",
   "supplement": [
-    "Aufschluesselung-Linux.txt"
+    "Modernisierung-Linux.txt"
   ]
 }
