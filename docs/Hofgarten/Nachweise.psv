@@ -242,6 +242,10 @@ baufrage31|Tal/GuideSheet.cs|Tal/SketchChecks.cs|Bauspiel|OK WERKZEUGHILFE ·|Lo
 
 bienen31|TalCore/WildBees.cs|Tal/AirCargoChecks.cs|Hoflebenspiel|OK WILDBIENEN ·|WildBeeChecks
 vergleich31|Tal/FinanceWindow.cs|Tal/EnterpriseChecks.cs|Hoflebenspiel|OK REGELVERGLEICH ·|RepaymentChecks
+
+kochplan31|TalCore/KitchenPlan.cs|Tal/KitchenPlanChecks.cs|Kochspiel|OK KOCHPLAN ·|KitchenPlanChecks
+obsternte31|Tal/KitchenWindow.cs|Tal/KitchenPlanChecks.cs|Kochspiel|OK OBSTERNTE ·|PlumKitchenChecks
+kochen31|Tal/RecipeWindow.cs|Tal/ContentChecks.cs|Kochspiel|OK REZEPT 3D ·|ContentChecks
 mischkultur31|TalCore/BedSections.cs|TalTests/ShapeTests.cs|Mischkern|OK MISCHKULTUR ·|MixedPlanting
 flaeche31|Core/Planting.cs|Tal/GardenChecks.cs|Mischspiel|OK BEETFLÄCHE ·|FormChecks
 mischbeet31|TalCore/BedSections.cs|Tal/GardenChecks.cs|Mischspiel|OK MISCHBEET ·|FormChecks
