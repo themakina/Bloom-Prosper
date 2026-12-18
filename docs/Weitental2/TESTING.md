@@ -1,5 +1,13 @@
 # 1.3.0.0 · Freie Beete, Mischkultur und Rückgaben
 
+## Kreiswege und freie Platzierung auf main
+
+**In Entwicklung** · [Spielcode 8616ec77](https://github.com/themakina/Bloom-Prosper/commit/8616ec77036ad87b90e777263c6d8e3ee3d027dafda23b7fe70f0f1cde6038fb) · [Linux-Protokoll](Tests31/Bauplanung-Linux.txt). Mit `--tal-check --tal-gestalten` die Bauproben auf Hof 263 wiederholen. Die erste Gegenprobe belastete einen 8,76 m langen Kiesweg mit 22 € für alle berührten Felder. Das Spiel verteilt jetzt den Preis der Bogenfläche centgenau. Die Probe vergleicht den Preis mit den einzelnen Teilstücken und der Rücknahme.
+
+Bei der freien Platzierung überquert der Test die Nullachse, dreht den Stand durch acht Winkel, prüft die Tür, lädt und verschiebt ihn bei unveränderter Identität. F1 und Esc erhalten den Entwurf. Mit `--tal-check --tal-schalter` auch Radius und freie Lage bei drei Größen und drei Skalierungen prüfen.
+
+Die [OpenGL-Probe](https://github.com/themakina/Bloom-Prosper/actions/runs/50409850002) lief unter Mesa llvmpipe bei 1280 × 720 Bildpunkten. Spielgefühl und optische Nahtstellen zwischen älteren Wegen und Bogenstücken müssen noch direkt im Spiel beurteilt werden.
+
 ## Rundpinsel und Blühsaum auf main
 
 **In Entwicklung** · [Spielcode ae4e8a27](https://github.com/themakina/Bloom-Prosper/commit/ae4e8a27e0a252f258180e5e1ce32e4d5ec57f47f9980e82c78e243348daec48) · [Linux-Protokoll](Tests31/GartenpinselOval-Linux.txt) · [Vergleich der Bauwerkzeuge](GESTALTUNG.md). Die neue Eingabeprobe scheiterte auf dem bisherigen Stand schon am L über acht Wiesenmeter. Das alte Muster wählte zunächst ausdrücklich den Gruppenstempel. Diese Bedienart bleibt unter **Gruppen**.

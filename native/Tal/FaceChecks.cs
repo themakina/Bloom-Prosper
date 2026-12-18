@@ -374,7 +374,13 @@ public partial class Main  // ↳ Definiert die Klasse Main
                 Hit("Karte");foreach(int frame in Look(1))yield return frame;Hit("Karte");yield return 0;  // ↳ Löst „Karte“ im Test aus
                 Hit("Mehr");foreach(int frame in Look(1))yield return frame;Hit("Mehr");yield return 0;  // ↳ Löst „Mehr“ im Test aus
                 foreach(var tool in new[]{"Gießen","Saatgut","Beete","Bauen","Land"}){  // ↳ Verarbeitet jedes tool aus new[]{"Gießen","Saatgut","Beete","Bauen"…
-                    Hit(tool);foreach(int frame in Look())yield return frame;Open("");yield return 0;  // ↳ Ruft Hit mit tool auf
+                    Hit(tool);foreach(int frame in Look())yield return frame;  // ↳ Ruft Hit auf.
+                    if(tool=="Bauen"){  // ↳ Prüft die Bedingung (tool=="Bauen")
+                        Hit("Kiesweg");yield return 0;Hit("Radius");foreach(int frame in Look())yield return frame;  // ↳ Wählt „Kiesweg“ und lässt die Ansicht aktualisieren.
+                        Hit("Hofstand");yield return 0;Hit("Frei");yield return 0;  // ↳ Wählt „Hofstand“ und lässt die Ansicht aktualisieren.
+                        Use(new(0,1),new(0,1));foreach(int frame in Look())yield return frame;  // ↳ Ruft Use auf.
+                    }  // ↳ Ende von Pages
+                    Open("");yield return 0;  // ↳ Ruft Open auf.
                 }  // ↳ Ende von Schleife über new[]{"Gießen","Saatgut"…
                 foreach(var menu in new[]{"supply","jobs","inbox","station","find","camera","zones","terrain","waterplan"}){  // ↳ Verarbeitet jedes menu aus new[]{"supply","jobs","inbox","station"…
                     StartMenu(menu);foreach(int frame in Look())yield return frame;  // ↳ Ruft StartMenu mit menu auf

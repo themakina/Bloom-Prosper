@@ -334,7 +334,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von Seeds
     void BuildPanel(){  // ↳ Definiert die Aktion BuildPanel
         string Label(string k)=>k switch{"apple"=>"apple","pump"=>"sprinkler","glass"=>"sprout","stand"=>"shop","terrace"=>"build","shed"=>"build","path"=>"stone",_=>k};  // ↳ Definiert die lokale Funktion Label
-        Side("Hof   /   Bauplanung",App.Moving==0?"Bauplätze":App.Plan=="shed"?"Umbau":"Versetzen",578);  // ↳ Ruft Side auf
+        Side("Hof   /   Bauplanung",App.Moving==0?"Bauplätze":App.Plan=="shed"?"Umbau":"Versetzen",App.Radial||Site.Rotatable(App.Plan)?630:578);  // ↳ Ruft Side auf.
         Button(Left+186,161,152,38,"Gelände   "+App.Shortcut("terrain"),()=>App.Open("terrain"),size:17,control:"Gelände");  // ↳ Bietet „Gelände“ als Aktion an
         int i=0;  // ↳ Initialisiert i mit 0
         var b=App.Proposed(App.Anchor??App.Hover??new(0,0));  // ↳ Initialisiert b mit App.Proposed(App.Anchor??App.Hover??new(0…
@@ -343,7 +343,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             int x=Left+(i%2)*177,y=213+(i/2)*37;i++;  // ↳ Legt x, y vom Typ int an
             var spec=Spec.All[k];var rect=new Rect2(x,y,170,34);  // ↳ Initialisiert spec mit Spec.All[k]
             bool active=k==App.Plan;  // ↳ Initialisiert active mit k==App.Plan
-            RowCard(rect,spec.Name,()=>{App.ResetDrawing();App.Plan=k;App.Bays=App.DepthRows=1;App.Moving=0;App.PlanTurn=App.Fine=0;App.NoteTime=0;App.RefreshSite();},active);  // ↳ Ruft RowCard auf
+            RowCard(rect,spec.Name,()=>{App.ResetDrawing();if(k!="path"&&App.Trace==Main.TraceMode.Radius)App.Trace=Main.TraceMode.Straight;App.Plan=k;App.Pivot=null;App.Bays=App.DepthRows=1;App.Moving=0;App.PlanTurn=App.Fine=0;App.NoteTime=0;App.RefreshSite();},active);  // ↳ Ruft RowCard auf.
             Icon(Label(k),x+21,y+17,28);  // ↳ Ruft Icon auf
             T(k=="path"&&App.Pavers?"Pflasterweg":spec.Name,x+42,y+17,120,16,active?Milk:Ink);  // ↳ Ruft T auf
         }  // ↳ Ende von Schleife über Spec.Buildable
@@ -377,6 +377,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 ()=>OpenStore("lamp",1),size:17,control:"Bausatz planen");  // ↳ Übergibt ()=>OpenStore("lamp",1)
         }else Hint(b.Kind=="path"&&App.Moving>0?"Beim Versetzen bleibt der Belag erhalten.":b.Spec.Benefit,Left,460,Span,Fade,16,19);  // ↳ Ende von Bedingung b.Kind=="lamp"&&App.Moving==0
         if(Site.Rotatable(b.Kind)){  // ↳ Führt den Zweig aus, wenn Site.Rotatable(b.Kind)
+            ChoiceButton(Left,682,85,36,"Raster",()=>App.Precision(false),!App.FreeLocation,size:16,advice:"Setzt die Mitte auf das Bauraster zurück.");  // ↳ Zeigt „Raster“ mit der zugehörigen Bedienaktion.
+            ChoiceButton(Left+92,682,72,36,"Frei",()=>App.Precision(true),App.FreeLocation,size:16,advice:"Genauen Punkt der Wiese anklicken. Strg + Pfeil bewegt die Mitte um 1 cm, mit Umschalt um 10 cm.");  // ↳ Zeigt „Frei“ mit der zugehörigen Bedienaktion.
+            T(App.FreeLocation?"Strg + Pfeil · 1 cm":"Strg + Klick · frei",Left+173,700,174,16,Green);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
             RangeField("bearing","Winkel",Left,522,Span,App.Bearing,0,359,App.TurnTo,"°",hint:"Winkel eintippen, Regler oder goldenen Griff ziehen. R dreht um 90°. Esc verwirft den Drehzug.");  // ↳ Ruft RangeField auf
         }else if(App.Plan!="apple"){  // ↳ Ende von Bedingung Site.Rotatable(b.Kind)
             for(int n=0;n<4;n++){  // ↳ Wiederholt den Schritt, solange n<4
@@ -392,7 +395,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string why=V.Busy?"Laufende Arbeiten zuerst abschließen.":placed&&!status.Ok?status.Message:  // ↳ Initialisiert why mit je nach V.Busy entweder "Laufende… oder placed&&!status…
             F.Money<cost?$"Es fehlen {Euro.Show(cost-F.Money)}. Planen ist kostenlos.":  // ↳ Verknüpft die Teilausdrücke mit <
             !placed?b.Kind=="apple"?"Standort anklicken. Baum bleibt am Pflanzort.":"Standort anklicken. R dreht die Vorschau.":b.Kind=="shed"&&App.Moving>0&&cost>0?$"+{40*(b.Modules-V.By(App.Moving)!.Modules)} Plätze. Bestand angerechnet.":  // ↳ Ergänzt den Wert für why
-            Site.Rotatable(b.Kind)?"Goldener Griff zum Drehen · Linie zum Eingang":"Standort frei. Erneut klicken zum Verschieben.";  // ↳ Ruft Site.Rotatable mit b.Kind auf
+            Site.Rotatable(b.Kind)?App.FreeLocation?"Mitte in cm anpassen. Der Griff dreht um diese Mitte.":"Goldener Griff zum Drehen · Linie zum Eingang":"Standort frei. Erneut klicken zum Verschieben.";  // ↳ Ruft Site.Rotatable auf.
         Hint(why,Left,604,Span,placed&&!status.Ok||F.Money<cost?Rust:Fade,15,17);  // ↳ Ruft Hint auf
         if(App.Moving==0&&Valley.HasAssembly(b.Kind)){  // ↳ Führt den Zweig aus, wenn App.Moving==0&&Valley.HasAssembly(b.Kind…
             bool valid=placed&&status.Ok&&!V.Busy;  // ↳ Initialisiert valid mit placed&&status.Ok&&!V.Busy
@@ -636,7 +639,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Button(Left,602,169,40,"Salz · "+Fixed(analysis.SoilEc(b.Id))+" dS/m",()=>OpenWater(2,b.Id),size:15,control:"Bodenbilanz");  // ↳ Bietet „Bodenbilanz“ als Aktion an
         if(b.Owner==0&&b.Kind is not ("hut" or "well")){  // ↳ Führt den Zweig aus, wenn b.Owner==0&&b.Kind is not ("hut" or…
             if(b.Kind is not ("bed" or "wood" or "apple"))Button(Left,602,169,40,b.Kind=="pond"?"Umbauen":"Versetzen",()=>App.BeginMove(b),  // ↳ Ruft Button auf, falls b.Kind is not ("bed" or "wood" or…
-                blocked:(b.Kind!="pond"||V.PoolAt(b.Id)!.Total==0)?null:"Gib vor dem Umbau die Fische ab.");  // ↳ Übergibt (b.Kind!="pond"||V.PoolAt(b.Id)!.Total==0…
+                blocked:b.Arc!=null?"Für einen neuen Bogen das Wegstück entfernen.":(b.Kind!="pond"||V.PoolAt(b.Id)!.Total==0)?null:"Gib vor dem Umbau die Fische ab.");  // ↳ Legt den Eintrag blocked fest.
             if(tile is {Crop.Length:>0}&&b.Grows){  // ↳ Führt den Zweig aus, wenn tile is {Crop.Length:>0}&&b.Grows
                 bool armed=App.UprootTarget==b.Id;  // ↳ Initialisiert armed mit App.UprootTarget==b.Id
                 RiskButton(Left+177,602,170,40,armed?"Ja, entfernen":"Kultur entfernen",()=>{  // ↳ Ruft RiskButton auf

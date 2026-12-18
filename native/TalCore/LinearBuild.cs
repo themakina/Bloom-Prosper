@@ -11,17 +11,18 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         decimal Money, decimal TotalCost, decimal Income, decimal PreviousExpense, decimal Price);  // ↳ Übernimmt Money vom Typ decimal
     LineReceipt? lastLine;  // ↳ Legt lastLine vom Typ LineReceipt? an
 
-    static string LineSize(string kind, int count) =>  // ↳ LineSize liefert je nach kind == "path" entweder $"{count} m²" oder count == 1 ? "1…
+    static string LineSize(string kind, int count,decimal? area=null) =>  // ↳ Definiert die Aktion LineSize.
+        area.HasValue?$"{area:0.##} m²":  // ↳ Ergänzt LinearBuild um area.HasValue?$"{area:0.##} m²":
         kind == "path" ? $"{count} m²" : count == 1 ? "1 Segment" : $"{count} Segmente";  // ↳ Verknüpft die Teilausdrücke mit ==
 
-    public Result CheckLine(string kind, IEnumerable<Cell> cells, int dir = 0,bool pavers=false)  // ↳ CheckLine liefert PlanLine(kind, cells, dir, pavers, out _,…
-        => PlanLine(kind, cells, dir, pavers, out _, out _, out _);  // ↳ Bestimmt das Ergebnis aus PlanLine(kind, cells, dir, pavers, out _,…
+    public Result CheckLine(string kind, IEnumerable<Cell> cells, int dir = 0,bool pavers=false,CircularWalk? arc=null)  // ↳ Definiert die Aktion CheckLine.
+        => PlanLine(kind, cells, dir, pavers, out _, out _, out _,arc);  // ↳ Ergänzt CheckLine um => PlanLine(kind, cells, dir…
 
-    public Result BuildLine(string kind, IEnumerable<Cell> cells, int dir = 0,bool pavers=false)  // ↳ Definiert BuildLine mit Rückgabetyp Result
+    public Result BuildLine(string kind, IEnumerable<Cell> cells, int dir = 0,bool pavers=false,CircularWalk? arc=null)  // ↳ Definiert die Aktion BuildLine.
     {  // ↳ Beginn von BuildLine
         // Recompute the entire proposal on release. The preview may have been drawn
         // before a purchase, movement, or a change to the surrounding buildings.
-        var result = PlanLine(kind, cells, dir, pavers, out var added, out decimal price, out var checkedMap);  // ↳ Initialisiert result mit PlanLine(kind, cells, dir, pavers, out var…
+        var result = PlanLine(kind, cells, dir, pavers, out var added, out decimal price, out var checkedMap,arc);  // ↳ Ermittelt result für BuildLine.
         if (!result.Ok) return result;  // ↳ Liefert result, falls !result.Ok
         decimal previous = F.Log.Expense.GetValueOrDefault(ConstructionAccount);  // ↳ Initialisiert previous mit F.Log.Expense.GetValueOrDefault…
         Pay(ConstructionAccount, price, kind, added.Length);  // ↳ Ruft Pay auf
@@ -29,15 +30,20 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         F.Next += added.Length;  // ↳ Ergänzt F.Next um added.Length
         Rebuild(checkedMap);  // ↳ Ruft Rebuild mit checkedMap auf
         lastLine = new(added, Map, F.Log, F.Day, F.Next, F.Money, F.Log.Cost, F.Log.Gain, previous, price);  // ↳ Setzt lastLine auf eine neue Instanz mit (added, Map, F.Log, F.Day, F.Next, F.Money…
-        return Yes($"{(pavers?"Pflasterweg":added[0].Spec.Name)}   ·   {LineSize(kind, added.Length)} neu   ·   −{Euro.Show(price)}");  // ↳ Ruft Yes auf
+        return Yes($"{(pavers?"Pflasterweg":added[0].Spec.Name)}   ·   {LineSize(kind, added.Length,arc==null?null:added.Sum(p=>arc.Layout().Area(p.At)))} neu   ·   −{Euro.Show(price)}");  // ↳ Liefert Yes($"{(pavers?"Pflasterweg":added[0].Spec.Name)…
     }  // ↳ Ende von BuildLine
 
     Result PlanLine(string kind, IEnumerable<Cell> cells, int dir,bool pavers,  // ↳ Definiert PlanLine mit Rückgabetyp Result
-        out Site[] added, out decimal price, out WayMap? checkedMap)  // ↳ Übernimmt added vom Typ Site[]
+        out Site[] added, out decimal price, out WayMap? checkedMap,CircularWalk? arc)  // ↳ Ergänzt PlanLine um out Site[] added, out decimal…
     {  // ↳ Beginn von PlanLine
         added = [];  // ↳ Setzt added auf []
         price = 0;  // ↳ Setzt price auf 0
         checkedMap = null;  // ↳ Setzt checkedMap auf null
+        if(arc!=null){  // ↳ Prüft die Bedingung (arc!=null)
+            if(kind!="path")return No("Kreisbögen sind nur für Wege verfügbar.");  // ↳ Prüft die Bedingung (kind!="path")return No("Kreisbögen sind nur…
+            if(arc.Problem!="")return No(arc.Problem);  // ↳ Prüft die Bedingung (arc.Problem!="")return No(arc.Problem);
+            cells=arc.Layout().Tiles.Keys;  // ↳ Setzt cells auf arc.Layout().Tiles.Keys;
+        }  // ↳ Ende von PlanLine
         if(pavers&&kind!="path")return No("Pflaster nur auf Wegen.");  // ↳ Meldet die Ablehnung „Pflaster nur auf Wegen.“, falls pavers&&kind!="path"
         if (kind is not ("path" or "fence") || dir is < 0 or > 3) return No("Wähle einen Kiesweg oder Holzzaun.");  // ↳ Meldet die Ablehnung „Wähle einen Kiesweg oder Holzzaun.“, falls kind is not ("path" or "fence") || dir…
         if (Busy) return No("Schließe zuerst die laufenden Arbeiten ab.");  // ↳ Meldet die Ablehnung „Schließe zuerst die laufenden Arbeiten ab.“, falls Busy
@@ -66,12 +72,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if (fresh.Count == 0) return No("Diese Strecke ist bereits vorhanden.");  // ↳ Meldet die Ablehnung „Diese Strecke ist bereits vorhanden.“, falls fresh.Count == 0
         if (!JoinedStroke(stroke, fence)) return No("Zeichne eine zusammenhängende Strecke ohne Lücken.");  // ↳ Meldet die Ablehnung „Zeichne eine zusammenhängende Strecke ohne Lücken.“, falls !JoinedStroke(stroke, fence)
         if (F.Next < 1 || (long)F.Next + fresh.Count >= 1_000_000_000) return No("Keine weiteren Objekt-IDs verfügbar.");  // ↳ Meldet die Ablehnung „Keine weiteren Objekt-IDs verfügbar.“, falls F.Next < 1 || (long)F.Next + fresh.Count…
-        price = fresh.Count * (pavers?3:Spec.All[kind].Price);  // ↳ Setzt price auf fresh.Count * (pavers?3:Spec.All[kind]…
+        decimal? area=arc==null?null:fresh.Sum(p=>arc.Layout().Area(p));  // ↳ Ergänzt PlanLine um decimal?…
+        price = arc==null?fresh.Count*(pavers?3:Spec.All[kind].Price):fresh.Sum(p=>arc.Layout().Price(p,pavers));  // ↳ Setzt price auf arc==null?fresh.Count*(pavers?3:Sp…
 
         if (!Euro.Valid(F.Log.Cost + price)) return No("Der heutige Buchungsrahmen ist ausgeschöpft.");  // ↳ Meldet die Ablehnung „Der heutige Buchungsrahmen ist ausgeschöpft.“, falls !Euro.Valid(F.Log.Cost + price)
 
         added = stroke.Where(fresh.Contains)  // ↳ Setzt added auf ein Array aus stroke.Where(fresh.Contains) .Select((c, i…
-            .Select((c, i) => new Site(F.Next + i, kind, c, dir, 0){Pavers=pavers,BuiltDay=ConstructionDay}).ToArray();  // ↳ Ergänzt die Argumente von stroke.Where(fresh.Contains)…
+            .Select((c, i) => new Site(F.Next + i, kind, c, dir, 0){Pavers=pavers,Arc=arc,BuiltDay=ConstructionDay}).ToArray();  // ↳ Ruft .Select auf.
         if (fence)  // ↳ Führt den Zweig aus, wenn fence
         {  // ↳ Beginn von Bedingung fence
             // Validate a single prospective map. Several individually legal pieces
@@ -82,8 +89,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 return No("Der Zaun blockiert einen Zugang, eine Person oder einen laufenden Weg.");  // ↳ Ruft No auf
         }  // ↳ Ende von Bedingung fence
         else if (!Map.Connected(Home.Door, stroke)) return No("Ein Teil des Kieswegs ist nicht erreichbar.");  // ↳ Sonst gilt die Bedingung !Map.Connected(Home.Door, stroke)
-        if (F.Money < price) return No($"{LineSize(kind,fresh.Count)}   ·   {Euro.Show(price)}   ·   fehlen {Euro.Show(price-F.Money)}");  // ↳ Ruft No auf, falls F.Money < price
-        return Yes($"{LineSize(kind, fresh.Count)} neu   ·   {Euro.Show(price)}");  // ↳ Ruft Yes auf
+        if (F.Money < price) return No($"{LineSize(kind,fresh.Count,area)}   ·   {Euro.Show(price)}   ·   fehlen {Euro.Show(price-F.Money)}");  // ↳ Prüft die Bedingung (F.Money < price) return…
+        return Yes($"{LineSize(kind, fresh.Count,area)} neu   ·   {Euro.Show(price)}");  // ↳ Liefert Yes($"{LineSize(kind, fresh.Count,area)} neu ·…
     }  // ↳ Ende von PlanLine
 
     bool JoinedStroke(List<Cell> stroke, bool fence)  // ↳ Definiert JoinedStroke mit Rückgabetyp bool
