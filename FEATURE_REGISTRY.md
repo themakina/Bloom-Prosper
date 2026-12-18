@@ -4,7 +4,7 @@
 
 **124 Themen** mit 114 aktiven Umsetzungsthemen. Alle 2226 verfügbaren G/E-Originale haben eine Zuordnung. Von 342 früheren Verknüpfungen bleiben 328 unverändert, vierzehn haben einen begründeten Themenwechsel. 1.884 weitere Texte sind erstmals einem BP-Thema zugeordnet. Zuordnung ist keine fachliche Abnahme.
 
-**321 Teilfunktionen unter 73 Themen** · [13 Prüfdimensionen](docs/Hofgarten/Teilfunktionen.tsv) · [Komponenten und Tests](docs/Hofgarten/Module.tsv) · [Codebasis](https://github.com/themakina/Bloom-Prosper/commit/80922cf18c45fb4c14e324b24de4e4e572f2b40b1c5f52e78c8d719dcbe5efce). Für die übrigen Themen ist die Untergliederung offen. Die Bewertung bezieht sich auf den jeweiligen Teilumfang. Plan und Nachweis getrennt lesen.
+**321 Teilfunktionen unter 73 Themen** · [13 Prüfdimensionen](docs/Hofgarten/Teilfunktionen.tsv) · [Komponenten und Tests](docs/Hofgarten/Module.tsv) · [Codebasis](https://github.com/themakina/Bloom-Prosper/commit/252b0b04eefb530b0f814d1890c37eee21904440abe18a9178ec74e2dfd373a4). Für die übrigen Themen ist die Untergliederung offen. Die Bewertung bezieht sich auf den jeweiligen Teilumfang. Plan und Nachweis getrennt lesen.
 
 **Technik und Grafik** · [71 verbindliche Prüfabschnitte](docs/Hofgarten/Qualitaet.psv) sind den bestehenden BP-Themen zugeordnet. Sie erhöhen weder Themenzahl noch Fortschritt. [Interne Prüfung](CODE_QUALITY.md) · [Grafik und Leistungsmessung](docs/Weitental2/GRAFIK.md)
 
@@ -14,7 +14,7 @@
 
 Im gesonderten Archiv liegen 3.124 Texte, einschließlich der 2.226 zeichenidentischen G/E-Texte und 898 weiteren Quellen, sowie 364 historische Hauptdefinitionen. Ein BP-Bezug bezeichnet die fachliche Prüfstelle. Keine automatische Übernahme von Inhalt, Abnahmestatus oder Aufwand. Gültig ist ausschließlich die heutige Entscheidung im Hauptzweig. Neuere ausdrückliche Aufträge haben Vorrang. Ungeklärte Fälle bleiben aus. M01 bis M42 sind Kapitel des aktuellen Master-Auftrags. Historische Gesamtpunkte und heutige Restpunkte haben verschiedene Bezugswerte.
 
-[Unveränderte Originale](FEATURE_REGISTRY-0.2.0.md) · [Einzelzuordnung](docs/Hofgarten/Rueckverfolgung.tsv) · [Mechanikprüfung](MECHANIKEN.tsv) · [Migration](MIGRATION_MATRIX.md) · [30 UI-Abschnitte](docs/Hofgarten/UI-Auftraege.psv) · [Git-Bestand](BESTANDSSCHUTZ.md)
+[Grundauftrag](docs/ENTWICKLUNGSAUFTRAG.md) · [Windows-Erweiterung](docs/ERWEITERUNG_WINDOWS.md) · [Einzelzuordnung](docs/Hofgarten/Rueckverfolgung.tsv) · [Mechanikprüfung](MECHANIKEN.tsv) · [Migration](MIGRATION_MATRIX.md) · [30 UI-Abschnitte](docs/Hofgarten/UI-Auftraege.psv) · [Git-Bestand](BESTANDSSCHUTZ.md)
 
 | Einordnung | Themen | Aussage |
 | --- | ---: | --- |

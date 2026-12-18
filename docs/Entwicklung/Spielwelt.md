@@ -46,4 +46,4 @@ Seit 1.0.0.0. Jeder der acht Bereiche hat eine eigene Entscheidung, die das Spie
 
 Die [Bedienung](../../native/Tal/DayPlanner.cs) liegt unter **Esc → Bloom Intelligence** in den Reitern Tagesplanung, Gespräche und [Talgeschehen](../../native/Tal/ValleyPulse.cs). Neue Entscheidungen übernehmen diese Schnittstelle: einen Adapter mit `IBloomAdapter` anlegen, im [Rahmen](../../native/TalCore/BloomFramework.cs) registrieren, das Modul in [BloomModules.psv](../../native/TalCore/BloomModules.psv) prüfen und die Zuordnung in `docs/Hofgarten/KI.psv` eintragen.
 
-[Zur Dokumentation](../README.md) · [Frühere Dorfanfragen und ihre Tests](../../Historie/Dokumentation/Dorfleben.md)
+[Zur Dokumentation](../README.md) · [Frühere Dorfanfragen und ihre Tests](https://github.com/themakina/Bloom-Prosper/blob/81df079e4bafbd10081b274b15d4dea78f5a8ecaf7a24e96615f4ea3b5ee4586/Historie/Dokumentation/Dorfleben.md)

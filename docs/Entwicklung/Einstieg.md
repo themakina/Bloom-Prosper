@@ -39,6 +39,8 @@ Mit `/` gelangst du zur Dateisuche. Kombiniere dort etwa `BP-115 quellblick`. F�
 
 Für eine zusammengeführte C#-Methode jeden früheren Pfad mit altem und neuem Tokenhash sowie Begründung in [Signaturen.psv](../Hofgarten/Signaturen.psv) nachweisen. Nur identische Methodenrümpfe dürfen unter einem neuen Ziel zusammenlaufen. So zeigt der [Registeraudit](../../REGISTRY_AUDIT.md) die frühere Herkunft weiterhin an.
 
+Die ursprünglichen Aufträge stehen in [ENTWICKLUNGSAUFTRAG.md](../ENTWICKLUNGSAUFTRAG.md) und [ERWEITERUNG_WINDOWS.md](../ERWEITERUNG_WINDOWS.md). Das Werkzeug bildet im Speicher die früheren 2.226 Einträge und prüft sie gegen den unveränderten SHA-256-Wert. Nur die heutige Übersicht wird als Register im Projektordner ausgegeben.
+
 ## Hinweise am Code pflegen
 
 Das Zeichen `↳` kennzeichnet eine Zeilenerklärung. Die Ansicht zeigt die Erklärung separat und lässt gewöhnliche Fachkommentare am Quelltext. Für Änderungen an Formeln und Spielregeln in eigenen Worten erklären, welche Einheit, Grenze oder Folge wichtig ist. Kommentare bei jeder Änderung an der zugehörigen Zeile mitpflegen. Besonders nützlich sind Hinweise auf Rundung, alte Speicherstände und den Grund für Abbrüche.
@@ -53,7 +55,7 @@ Bei mehrzeiligen Zeichenketten, eingebetteten Shadern, Zeilenfortsetzungen und h
 
 - **Quelle** umfasst aktive Eingaben, Dokumente, Skripte und Tests. **Erzeugt** bezeichnet unter anderem Listen, Sperrdateien und Godot-Metadaten. **Ressource** umfasst etwa Modelle, Schriften und Lizenzen. **Referenz** kennzeichnet historische Pfade, Protokolle und frühere Fassungen.
 - **Formprüfung** nennt die Prüfung je Datei. JSON, JSON-Zeilen, Python und Projekt-XML werden eingelesen. Für glTF werden die externen Puffergrößen abgeglichen. Godot-Importe müssen auf vorhandene Quellen zeigen. „Dateikennung“ prüft den Dateikopf. „Binärbestand“ bedeutet, dass die Datei lesbar und gefüllt ist. Darstellung und Spielbalance erfordern gesonderte Proben.
-- **Inhaltsgleich mit** bezieht sich auf dasselbe Git-Objekt im Index. Git speichert denselben Inhalt einmal. Verschiedene Godot-Projekte benötigen eigene `res://`-Pfade. Lizenztexte und frühere Nachweise bleiben bei den Fassungen, zu denen sie gehören. Bei mehr als zwei Pfaden ist ein Vergleichspfad angegeben.
+- **Inhaltsgleich mit** bezieht sich auf dasselbe Git-Objekt im Index. Git speichert denselben Inhalt einmal. Bei künftigen Treffern zuerst Verwendung, Lizenz und Verweise prüfen. Die historische HTML-Ausgabe, der 2D-Client und alte Berichte sind im [Git-Verlauf](../../Historie/Dokumentation/README.md) erreichbar. Bei mehr als zwei Pfaden ist ein Vergleichspfad angegeben.
 
 Nach dem Hinzufügen oder Verschieben von Dateien, nach einer Änderung der Zuordnung oder nach dem Auflösen einer Inhaltsgleichheit zuerst die betroffenen Pfade gezielt mit `git add` vormerken. Dann im Projektordner ausführen.
 

@@ -44,12 +44,21 @@ try {  // ↳ Schließt den Browser bei jedem Ausgang der Probe.
         await search('BP-115 quellblick.py','code');  // ↳ Verbindet Anforderung und Dateiname.
         assert.equal(await page.innerText('#file'),'quellblick.py');  // ↳ Trifft den Generator.
         await fits();  // ↳ Prüft die Werkzeugansicht.
-        await search('.webp','same');  // ↳ Findet gemeinsam genutzte Grafikdaten.
-        assert(await page.locator('#tools').isHidden());  // ↳ Blendet die Zeilensuche bei reinen Dateidetails aus.
-        await fits();  // ↳ Prüft auch lange Dateinamen und Prüfsummen.
-        const asset=page.url();  // ↳ Merkt sich den ersten Ressourcenpfad.
-        await page.click('#meta button');  // ↳ Öffnet die inhaltsgleiche Datei.
-        assert.notEqual(page.url(),asset);  // ↳ Der Verweis muss zu einem anderen Pfad führen.
+        await search('.webp','Ressource');  // ↳ Öffnet eine Grafik aus dem aktuellen Projekt.
+        assert(await page.locator('#tools').isHidden());  // ↳ Die Dateiinformation besitzt keine Quellzeilen.
+        await fits();  // ↳ Prüft lange Pfade und Prüfsummen.
+        if(width<850)await page.click('#toggle');  // ↳ Öffnet die Projektauswahl erneut.
+        await page.fill('#path','');  // ↳ Prüft alle Dateigruppen.
+        await page.selectOption('#scope','same');  // ↳ Sucht mehrfach abgelegte Inhalte.
+        if(await page.locator('#list .file').count()){  // ↳ Prüft den Vergleichspfad, wenn es identische Inhalte gibt.
+            await page.locator('#list .file').first().click();  // ↳ Öffnet einen Treffer.
+            const asset=page.url();  // ↳ Merkt sich den ersten Pfad.
+            await page.click('#meta button');  // ↳ Wechselt zum identischen Inhalt.
+            assert.notEqual(page.url(),asset);  // ↳ Erwartet einen anderen Git-Pfad.
+        }else{  // ↳ Prüft auch einen Bestand ohne identische Dateien.
+            assert.match(await page.innerText('#count'),/^0 von /);  // ↳ Erwartet eine leere Trefferliste.
+            assert.match(await page.innerText('#list'),/Keine Datei gefunden/);  // ↳ Erwartet eine verständliche Rückmeldung.
+        }  // ↳ Ende der Dublettenprüfung.
         await page.goto(address);  // ↳ Kehrt zum gespeicherten Zeilensprung zurück.
         await page.reload();  // ↳ Prüft die Wiederherstellung beim Öffnen.
         assert.equal(await page.inputValue('#jump'),'14');  // ↳ Bestätigt die in der Adresse bewahrte Zeile.

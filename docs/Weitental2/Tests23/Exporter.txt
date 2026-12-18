@@ -1,9 +1,0 @@
-Beim ersten internen Testexport 970dc69 trat nach dem Packen eine Meldung des Godot-Editors auf. Dieser Stand wurde nicht ausgeliefert.
-ERROR: Condition "!EditorSettings::get_singleton() || !EditorSettings::get_singleton()->has_setting(p_setting)" is true. Returning: Variant()
-   at: _EDITOR_GET (editor/settings/editor_settings.cpp:1514)
-Der zweite interne Export, der spätere Paketbau und der Export aus der frischen Git-Kopie liefen ohne diese Meldung. Ursache nicht gesichert.
-
-Eigenständige Paketbauten vor und nach der Suchkorrektur. Geprüfte Dateien 199. Abweichende Hashes
-data_BloomAndProsper_windows_x86_64/Bloom.Core.dll
-data_BloomAndProsper_windows_x86_64/Tal.Core.dll
-data_BloomAndProsper_windows_x86_64/BloomAndProsper.dll

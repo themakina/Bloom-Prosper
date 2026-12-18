@@ -8,29 +8,14 @@ ARCHITECTURE.md	Quelle	Projekt	–	–	UTF-8	–
 Anforderungsregister.html	Erzeugt	Projekt	–	–	UTF-8	–
 BESTANDSSCHUTZ.md	Quelle	Projekt	–	–	UTF-8	–
 BUILD_WINDOWS.md	Quelle	Projekt	–	–	UTF-8	–
-Bloom-Prosper-Masterauftrag.md	Quelle	Projekt	–	–	UTF-8	–
-Bloom-Prosper-Spielanleitung.pdf	Quelle	Projekt	–	–	Dateikennung	–
-Bloom-Prosper.html	Erzeugt	Projekt	–	–	UTF-8	–
 CHANGELOG.md	Quelle	Projekt	–	–	UTF-8	–
 CLAUDE.md	Quelle	Projekt	–	–	UTF-8	–
 CODE_QUALITY.md	Quelle	Projekt	–	–	UTF-8	–
 DEVELOPMENT_STANDARDS.md	Quelle	Projekt	–	–	UTF-8	–
-FEATURE_REGISTRY-0.2.0.md	Referenz	Projekt	–	–	UTF-8	–
 FEATURE_REGISTRY.md	Erzeugt	Projekt	–	–	UTF-8	–
 GAME_BALANCE.md	Quelle	Projekt	–	–	UTF-8	–
 Historie/Anschluss26.bundle	Referenz	Quellarchiv	–	–	Dateikennung	–
-Historie/Dokumentation/ARCHITECTURE.md	Referenz	Quellarchiv	–	–	UTF-8	–
-Historie/Dokumentation/BESTANDSSCHUTZ.md	Referenz	Quellarchiv	–	–	UTF-8	–
-Historie/Dokumentation/BUILD_WINDOWS.md	Referenz	Quellarchiv	–	–	UTF-8	–
-Historie/Dokumentation/Dorfleben.md	Referenz	Quellarchiv	–	–	UTF-8	–
-Historie/Dokumentation/Leistung.md	Referenz	Quellarchiv	–	–	UTF-8	–
-Historie/Dokumentation/PROJECT_STATUS.md	Referenz	Quellarchiv	–	–	UTF-8	–
 Historie/Dokumentation/README.md	Referenz	Quellarchiv	–	–	UTF-8	–
-Historie/Dokumentation/ROADMAP.md	Referenz	Quellarchiv	–	–	UTF-8	–
-Historie/Dokumentation/Sonnenhof.md	Referenz	Quellarchiv	–	–	UTF-8	–
-Historie/Dokumentation/Spielidee.md	Referenz	Quellarchiv	–	–	UTF-8	–
-Historie/Dokumentation/TESTING.md	Referenz	Quellarchiv	–	–	UTF-8	–
-Historie/Dokumentation/Uebernahme.md	Referenz	Quellarchiv	–	–	UTF-8	–
 Historie/Quellstaende.tsv	Referenz	Quellarchiv	–	–	UTF-8	–
 Historie/README.md	Referenz	Quellarchiv	–	–	UTF-8	–
 MECHANIKEN.tsv	Erzeugt	Projekt	–	–	UTF-8	–
@@ -43,69 +28,6 @@ SECURITY.md	Quelle	Projekt	–	–	UTF-8	–
 TECHNICAL_DEBT.md	Quelle	Projekt	–	–	UTF-8	–
 TESTING.md	Quelle	Projekt	–	–	UTF-8	–
 WEITENTAL.md	Quelle	Projekt	–	–	UTF-8	–
-assets/Fraunces-Lizenz.txt	Referenz	Grafiken und Lizenzen	–	–	UTF-8	native/Licenses/Fraunces-Lizenz.txt
-assets/Fraunces.woff	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	–
-assets/Nunito-Lizenz.txt	Referenz	Grafiken und Lizenzen	–	–	UTF-8	native/Licenses/Nunito-Lizenz.txt
-assets/Nunito.woff	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	–
-assets/bag.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/bag.webp
-assets/basket.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/basket.webp
-assets/bench.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/bench.webp
-assets/berry.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/berry.webp
-assets/bloom.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/bloom.webp
-assets/book.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/book.webp
-assets/brown.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/brown.webp
-assets/build.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/build.webp
-assets/bush.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/bush.webp
-assets/carrot.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/carrot.webp
-assets/cat.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/cat.webp
-assets/chick.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/chick.webp
-assets/coin.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/coin.webp
-assets/compost.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/compost.webp
-assets/coop.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/coop.webp
-assets/earth.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/earth.webp
-assets/egg.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/egg.webp
-assets/f0.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/f0.webp
-assets/f1.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/f1.webp
-assets/f10.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/f10.webp
-assets/f11.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/f11.webp
-assets/f2.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/f2.webp
-assets/f3.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/f3.webp
-assets/f4.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/f4.webp
-assets/f5.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/f5.webp
-assets/f6.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/f6.webp
-assets/f7.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/f7.webp
-assets/f8.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/f8.webp
-assets/f9.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/f9.webp
-assets/face.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/face.webp
-assets/fence.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/fence.webp
-assets/flowers.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/flowers.webp
-assets/green.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/green.webp
-assets/hand.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/hand.webp
-assets/hen.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/hen.webp
-assets/hoe.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/hoe.webp
-assets/hof.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/hof.webp
-assets/lamp.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/lamp.webp
-assets/lavender.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/lavender.webp
-assets/lettuce.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/lettuce.webp
-assets/peck.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/peck.webp
-assets/pumpkin.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/pumpkin.webp
-assets/radish.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/radish.webp
-assets/remove.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/remove.webp
-assets/seed.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/seed.webp
-assets/shop.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/shop.webp
-assets/sign.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/sign.webp
-assets/spring.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/spring.webp
-assets/sprinkler.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/sprinkler.webp
-assets/sprout.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/sprout.webp
-assets/stone.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/stone.webp
-assets/sun.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/sun.webp
-assets/sunflower.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/sunflower.webp
-assets/tasks.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/tasks.webp
-assets/tomato.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/tomato.webp
-assets/water.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/water.webp
-assets/weed.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/weed.webp
-assets/wheat.webp	Referenz	Grafiken und Lizenzen	–	–	Dateikennung	native/Client/Art/wheat.webp
-build.mjs	Referenz	Projekt	–	–	Quelltext	–
 docs/BloomContent/Fachrahmen.psv	Quelle	Katalog	–	–	UTF-8	–
 docs/BloomContent/Katalog.json	Erzeugt	Katalog	–	–	JSON	–
 docs/BloomContent/Quellen.md	Erzeugt	Katalog	–	–	UTF-8	–
@@ -165,30 +87,6 @@ docs/Hofgarten/Funktionen.psv	Quelle	Funktionsregister	–	–	UTF-8	–
 docs/Hofgarten/KI.psv	Quelle	Funktionsregister	–	–	UTF-8	–
 docs/Hofgarten/KI.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	–
 docs/Hofgarten/Konflikte.psv	Quelle	Funktionsregister	–	–	UTF-8	–
-docs/Hofgarten/Methoden-0.2.0.10.tsv	Referenz	Funktionsregister	–	–	UTF-8	–
-docs/Hofgarten/Methoden-0.2.0.11.tsv	Referenz	Funktionsregister	–	–	UTF-8	–
-docs/Hofgarten/Methoden-0.2.0.12.tsv	Referenz	Funktionsregister	–	–	UTF-8	–
-docs/Hofgarten/Methoden-0.2.0.13.tsv	Referenz	Funktionsregister	–	–	UTF-8	–
-docs/Hofgarten/Methoden-0.2.0.14.tsv	Referenz	Funktionsregister	–	–	UTF-8	–
-docs/Hofgarten/Methoden-0.2.0.15.tsv	Referenz	Funktionsregister	–	–	UTF-8	–
-docs/Hofgarten/Methoden-0.2.0.16.tsv	Referenz	Funktionsregister	–	–	UTF-8	–
-docs/Hofgarten/Methoden-0.2.0.17.tsv	Referenz	Funktionsregister	–	–	UTF-8	–
-docs/Hofgarten/Methoden-0.2.0.18.tsv	Referenz	Funktionsregister	–	–	UTF-8	–
-docs/Hofgarten/Methoden-0.2.0.19.tsv	Referenz	Funktionsregister	–	–	UTF-8	–
-docs/Hofgarten/Methoden-0.2.0.20.tsv	Referenz	Funktionsregister	–	–	UTF-8	–
-docs/Hofgarten/Methoden-0.2.0.21.tsv	Referenz	Funktionsregister	–	–	UTF-8	–
-docs/Hofgarten/Methoden-0.2.0.22.tsv	Referenz	Funktionsregister	–	–	UTF-8	–
-docs/Hofgarten/Methoden-0.2.0.23.tsv	Referenz	Funktionsregister	–	–	UTF-8	–
-docs/Hofgarten/Methoden-0.2.0.24.tsv	Referenz	Funktionsregister	–	–	UTF-8	–
-docs/Hofgarten/Methoden-0.2.0.25.tsv	Referenz	Funktionsregister	–	–	UTF-8	–
-docs/Hofgarten/Methoden-0.2.0.26.tsv	Referenz	Funktionsregister	–	–	UTF-8	–
-docs/Hofgarten/Methoden-0.2.0.27.tsv	Referenz	Funktionsregister	–	–	UTF-8	–
-docs/Hofgarten/Methoden-0.2.0.28.tsv	Referenz	Funktionsregister	–	–	UTF-8	–
-docs/Hofgarten/Methoden-0.2.0.29.tsv	Referenz	Funktionsregister	–	–	UTF-8	–
-docs/Hofgarten/Methoden-0.2.0.30.tsv	Referenz	Funktionsregister	–	–	UTF-8	–
-docs/Hofgarten/Methoden-0.2.0.7.tsv	Referenz	Funktionsregister	–	–	UTF-8	–
-docs/Hofgarten/Methoden-0.2.0.8.tsv	Referenz	Funktionsregister	–	–	UTF-8	–
-docs/Hofgarten/Methoden-0.2.0.9.tsv	Referenz	Funktionsregister	–	–	UTF-8	–
 docs/Hofgarten/Methoden-1.2.0.0.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	–
 docs/Hofgarten/Migration.psv	Quelle	Funktionsregister	–	–	UTF-8	–
 docs/Hofgarten/Module.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	–
@@ -212,25 +110,10 @@ docs/Hofgarten/register-test.cjs	Quelle	Funktionsregister	–	–	Quelltext	–
 docs/README.md	Quelle	Dokumentation	–	–	UTF-8	–
 docs/Sonnenhof-0.2.0.png	Ressource	Dokumentation	–	–	Dateikennung	–
 docs/Talbote-0.2.0.png	Ressource	Dokumentation	–	–	Dateikennung	–
-docs/Weitental/ARCHITECTURE.md	Referenz	Frühe 3D-Fassung	–	–	UTF-8	–
-docs/Weitental/FEATURE_REGISTRY.md	Referenz	Frühe 3D-Fassung	–	–	UTF-8	–
-docs/Weitental/MASTER_CONCEPT.md	Referenz	Frühe 3D-Fassung	–	–	UTF-8	–
-docs/Weitental/TESTING.md	Referenz	Frühe 3D-Fassung	–	–	UTF-8	–
-docs/Weitental/Tests/Bloom.Core.txt	Referenz	Frühe 3D-Fassung	–	–	UTF-8	–
-docs/Weitental/Tests/Erststart-Linux.txt	Referenz	Frühe 3D-Fassung	–	–	UTF-8	–
-docs/Weitental/Tests/Grafik-Editor-Linux.txt	Referenz	Frühe 3D-Fassung	–	–	UTF-8	docs/Weitental/Tests/Grafik-Spiel-Linux.txt
-docs/Weitental/Tests/Grafik-Spiel-Linux.txt	Referenz	Frühe 3D-Fassung	–	–	UTF-8	docs/Weitental/Tests/Grafik-Editor-Linux.txt
-docs/Weitental/Tests/Grafik-Wiederholungen.txt	Referenz	Frühe 3D-Fassung	–	–	UTF-8	–
-docs/Weitental/Tests/Linux-Spiel.txt	Referenz	Frühe 3D-Fassung	–	–	UTF-8	–
-docs/Weitental/Tests/Pruefskript-Linux.txt	Referenz	Frühe 3D-Fassung	–	–	UTF-8	docs/Weitental2/Tests/Pruefskript-Linux.txt
-docs/Weitental/Tests/Pruefskript-Testfaelle.txt	Referenz	Frühe 3D-Fassung	–	–	UTF-8	–
-docs/Weitental/Tests/Weitental.txt	Referenz	Frühe 3D-Fassung	–	–	UTF-8	–
-docs/Weitental/Tests/Windows-Archiv.txt	Referenz	Frühe 3D-Fassung	–	–	UTF-8	–
 docs/Weitental2/ARCHITECTURE.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/BOTANIK.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/BOTANIK_AUFTRAG.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/Betriebsvergleich.html	Erzeugt	Spielhilfe und Fachtexte	–	–	UTF-8	–
-docs/Weitental2/FEATURE_REGISTRY.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/FRISCHE.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/GRAFIK.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/Konzept-Sommermorgen.png	Ressource	Spielhilfe und Fachtexte	–	–	Dateikennung	–
@@ -239,238 +122,7 @@ docs/Weitental2/MODERNISIERUNG.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	
 docs/Weitental2/Pflanzenbestand.tsv	Erzeugt	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/SPIELTIPPS.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/SZENENWECHSEL.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
-docs/Weitental2/TESTING-0.2.0.10.md	Referenz	Spielhilfe und Fachtexte	–	–	UTF-8	–
-docs/Weitental2/TESTING-0.2.0.11.md	Referenz	Spielhilfe und Fachtexte	–	–	UTF-8	–
-docs/Weitental2/TESTING-0.2.0.12.md	Referenz	Spielhilfe und Fachtexte	–	–	UTF-8	–
-docs/Weitental2/TESTING-0.2.0.13.md	Referenz	Spielhilfe und Fachtexte	–	–	UTF-8	–
-docs/Weitental2/TESTING-0.2.0.14.md	Referenz	Spielhilfe und Fachtexte	–	–	UTF-8	–
-docs/Weitental2/TESTING-0.2.0.15.md	Referenz	Spielhilfe und Fachtexte	–	–	UTF-8	–
-docs/Weitental2/TESTING-0.2.0.16.md	Referenz	Spielhilfe und Fachtexte	–	–	UTF-8	–
-docs/Weitental2/TESTING-0.2.0.17.md	Referenz	Spielhilfe und Fachtexte	–	–	UTF-8	–
-docs/Weitental2/TESTING-0.2.0.18.md	Referenz	Spielhilfe und Fachtexte	–	–	UTF-8	–
-docs/Weitental2/TESTING-0.2.0.19.md	Referenz	Spielhilfe und Fachtexte	–	–	UTF-8	–
-docs/Weitental2/TESTING-0.2.0.2.md	Referenz	Spielhilfe und Fachtexte	–	–	UTF-8	–
-docs/Weitental2/TESTING-0.2.0.20.md	Referenz	Spielhilfe und Fachtexte	–	–	UTF-8	–
-docs/Weitental2/TESTING-0.2.0.21.md	Referenz	Spielhilfe und Fachtexte	–	–	UTF-8	–
-docs/Weitental2/TESTING-0.2.0.22.md	Referenz	Spielhilfe und Fachtexte	–	–	UTF-8	–
-docs/Weitental2/TESTING-0.2.0.23.md	Referenz	Spielhilfe und Fachtexte	–	–	UTF-8	–
-docs/Weitental2/TESTING-0.2.0.24.md	Referenz	Spielhilfe und Fachtexte	–	–	UTF-8	–
-docs/Weitental2/TESTING-0.2.0.25.md	Referenz	Spielhilfe und Fachtexte	–	–	UTF-8	–
-docs/Weitental2/TESTING-0.2.0.3.md	Referenz	Spielhilfe und Fachtexte	–	–	UTF-8	–
-docs/Weitental2/TESTING-0.2.0.30.md	Referenz	Spielhilfe und Fachtexte	–	–	UTF-8	–
-docs/Weitental2/TESTING-0.2.0.4.md	Referenz	Spielhilfe und Fachtexte	–	–	UTF-8	–
-docs/Weitental2/TESTING-0.2.0.5.md	Referenz	Spielhilfe und Fachtexte	–	–	UTF-8	–
-docs/Weitental2/TESTING-0.2.0.6.md	Referenz	Spielhilfe und Fachtexte	–	–	UTF-8	–
-docs/Weitental2/TESTING-0.2.0.7.md	Referenz	Spielhilfe und Fachtexte	–	–	UTF-8	–
-docs/Weitental2/TESTING-0.2.0.8.md	Referenz	Spielhilfe und Fachtexte	–	–	UTF-8	–
-docs/Weitental2/TESTING-0.2.0.9.md	Referenz	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/TESTING.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
-docs/Weitental2/Tests/Bildpruefung-Export.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests/Bildpruefung.txt
-docs/Weitental2/Tests/Bildpruefung.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests/Bildpruefung-Export.txt
-docs/Weitental2/Tests/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests/Pruefskript-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental/Tests/Pruefskript-Linux.txt
-docs/Weitental2/Tests/Spielablauf-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests/Startprobe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests3/Startprobe.txt
-docs/Weitental2/Tests/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests10/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests10/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests10/Filter.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests11/Filter.txt
-docs/Weitental2/Tests10/Garten.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests10/Git-Probe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests11/Git-Probe.txt
-docs/Weitental2/Tests10/Grafik-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests10/Messung/Abdeckung.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests10/Messung/Abdeckung.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests10/Messung/Abdeckungsdelta.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests10/Messung/Lauf.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests10/Messung/Profil-0.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests10/Messung/Profil-1.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests10/Ortsprobe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests10/Register.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests11/Register.txt
-docs/Weitental2/Tests10/Spielablauf-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests10/Von0209/Dateien.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests10/Von0209/Daten.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests11/Von0210/Daten.tsv
-docs/Weitental2/Tests10/Von0209/Methoden.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests10/Von0209/Vergleich.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests10/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests11/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests11/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests11/Filter.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests10/Filter.txt
-docs/Weitental2/Tests11/Garten.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests11/Git-Probe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests10/Git-Probe.txt
-docs/Weitental2/Tests11/Grafik-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests11/Messung/Abdeckung.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests11/Messung/Abdeckung.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests11/Messung/Abdeckungsdelta.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests11/Messung/Lauf.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests11/Messung/Profil-0.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests11/Messung/Profil-1.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests11/Register.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests10/Register.txt
-docs/Weitental2/Tests11/Spielablauf-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests11/Von0210/Dateien.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests11/Von0210/Daten.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests10/Von0209/Daten.tsv
-docs/Weitental2/Tests11/Von0210/Methoden.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests11/Von0210/Vergleich.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests11/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests12/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests12/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests12/Filter.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests10/Filter.txt
-docs/Weitental2/Tests12/Garten.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests12/Git-Probe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests10/Git-Probe.txt
-docs/Weitental2/Tests12/Grafik-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests12/Messung/Abdeckung.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests12/Messung/Abdeckung.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests12/Messung/Abdeckungsdelta.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests12/Messung/Lauf.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests12/Messung/Profil-0.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests12/Messung/Profil-1.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests12/Register.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests10/Register.txt
-docs/Weitental2/Tests12/Spielablauf-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests12/Von0211/Dateien.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests12/Von0211/Daten.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests10/Von0209/Daten.tsv
-docs/Weitental2/Tests12/Von0211/Methoden.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests12/Von0211/Vergleich.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests12/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests13/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests13/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests13/Filter.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests10/Filter.txt
-docs/Weitental2/Tests13/Garten.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests13/Git-Probe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests10/Git-Probe.txt
-docs/Weitental2/Tests13/Grafik-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests13/Messung/Abdeckung.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests13/Messung/Abdeckung.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests13/Messung/Abdeckungsdelta.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests13/Messung/Lauf.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests13/Messung/Profil-0.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests13/Messung/Profil-1.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests13/Register.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests10/Register.txt
-docs/Weitental2/Tests13/Spielablauf-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests13/Spielstaende-0212.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests13/Von0212/Dateien.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests13/Von0212/Daten.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests10/Von0209/Daten.tsv
-docs/Weitental2/Tests13/Von0212/Methoden.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests13/Von0212/Vergleich.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests13/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests14/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests14/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests14/Filter.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests10/Filter.txt
-docs/Weitental2/Tests14/Garten.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests14/Git-Probe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests14/Grafik-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests14/Messung/Abdeckung.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests14/Messung/Abdeckung.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests14/Messung/Abdeckungsdelta.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests14/Messung/Lauf.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests14/Messung/Ort-13-Gegenblick.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests14/Messung/Ort-13-Markt.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests14/Messung/Ort-31-Gegenblick.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests14/Messung/Ort-31-Markt.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests14/Messung/Ort-53-Gegenblick.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests14/Messung/Ort-53-Markt.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests14/Messung/Ortskern.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests14/Messung/Profil-0.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests14/Messung/Profil-1.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests14/Register.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests10/Register.txt
-docs/Weitental2/Tests14/Spielablauf-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests14/Spielstaende-0213.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests14/Von0213/Dateien.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests14/Von0213/Daten.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests10/Von0209/Daten.tsv
-docs/Weitental2/Tests14/Von0213/Methoden.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests14/Von0213/Vergleich.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests14/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests15/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests15/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests15/Filter.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests10/Filter.txt
-docs/Weitental2/Tests15/Garten.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests15/Git-Probe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests16/Git-Probe.txt
-docs/Weitental2/Tests15/Grafik-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests15/Messung/Abdeckung.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests15/Messung/Abdeckung.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests15/Messung/Abdeckungsdelta.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests15/Messung/Einzeln/Ort-13-Gegenblick.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests15/Messung/Einzeln/Ort-13-Markt.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests15/Messung/Einzeln/Ort-31-Gegenblick.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests15/Messung/Einzeln/Ort-31-Markt.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests15/Messung/Einzeln/Ort-53-Gegenblick.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests15/Messung/Einzeln/Ort-53-Markt.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests15/Messung/Einzeln/Ortskern.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests15/Messung/Lauf.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests15/Messung/Ort-13-Gegenblick.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests15/Messung/Ort-13-Markt.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests15/Messung/Ort-31-Gegenblick.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests15/Messung/Ort-31-Markt.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests15/Messung/Ort-53-Gegenblick.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests15/Messung/Ort-53-Markt.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests15/Messung/Ortskern.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests15/Messung/Profil-0.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests15/Messung/Profil-1.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests15/Register.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests10/Register.txt
-docs/Weitental2/Tests15/Spielablauf-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests15/Spielstaende-0214.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests15/Teiche.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests15/Von0214/Dateien.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests15/Von0214/Daten.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests10/Von0209/Daten.tsv
-docs/Weitental2/Tests15/Von0214/Methoden.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests15/Von0214/Vergleich.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests15/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests16/Abschlussgrafik-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests16/Anbau.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests16/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests16/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests16/Filter.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests10/Filter.txt
-docs/Weitental2/Tests16/Garten.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests16/Git-Probe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests15/Git-Probe.txt
-docs/Weitental2/Tests16/Grafik-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests16/Messung/Abdeckung.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests16/Messung/Abdeckung.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests16/Messung/Abdeckungsdelta.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests16/Messung/Lauf.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests16/Messung/Nachher.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests16/Messung/Ort-13-Gegenblick.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests16/Messung/Ort-13-Markt.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests16/Messung/Ort-31-Gegenblick.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests16/Messung/Ort-31-Markt.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests16/Messung/Ort-53-Gegenblick.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests16/Messung/Ort-53-Markt.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests16/Messung/Ortskern.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests16/Messung/Profil-0.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests16/Messung/Profil-1.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests16/Messung/Vorher.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests16/Register.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests10/Register.txt
-docs/Weitental2/Tests16/Spielablauf-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests16/Spielstaende.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests16/Studio.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests16/Teiche.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests16/Von0215/Dateien.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests16/Von0215/Daten.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests16/Von0215/Methoden.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests16/Von0215/Vergleich.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests16/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests17/Anbau.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests17/Bloom-Content.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests17/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests17/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests17/Filter.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests10/Filter.txt
-docs/Weitental2/Tests17/Garten.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests17/Git-Probe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests15/Git-Probe.txt
-docs/Weitental2/Tests17/Grafik-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests17/Messung/Abdeckung.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests17/Messung/Abdeckung.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests17/Messung/Abdeckungsdelta.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests17/Messung/Profil-0.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests17/Messung/Profil-1.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests17/Messung/Skala.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests17/Obstwiese.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests17/Register.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests10/Register.txt
-docs/Weitental2/Tests17/Spielablauf-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests17/Spielstaende.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests17/Studio.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests17/Teiche.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests17/Von0216/Dateien.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests17/Von0216/Daten.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests17/Von0216/Methoden.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests17/Von0216/Vergleich.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests17/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests18/Anbau.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
 docs/Weitental2/Tests18/Betriebsvergleich.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests18/Bloom-Content.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -486,10 +138,10 @@ docs/Weitental2/Tests18/Garten.jsonl	Referenz	Prüfprotokoll und Messdaten	–	�
 docs/Weitental2/Tests18/Gartenhandel-Exportkern.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
 docs/Weitental2/Tests18/Gartenhandel-Kontrolle.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
 docs/Weitental2/Tests18/Gartenhandel.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests18/Git-Probe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests15/Git-Probe.txt
+docs/Weitental2/Tests18/Git-Probe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests18/Grafik-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests18/Kleingarten.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests18/Labor.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests23/Labor.txt
+docs/Weitental2/Tests18/Labor.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests18/Laufzeiten/jahr-1.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
 docs/Weitental2/Tests18/Laufzeiten/jahr-10.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
 docs/Weitental2/Tests18/Laufzeiten/jahr-15.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
@@ -536,10 +188,10 @@ docs/Weitental2/Tests18/Obstwiese.jsonl	Referenz	Prüfprotokoll und Messdaten	�
 docs/Weitental2/Tests18/Planprobe-Messung.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
 docs/Weitental2/Tests18/Planprobe.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
 docs/Weitental2/Tests18/Referenz-Exportkern.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests18/Register.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests10/Register.txt
+docs/Weitental2/Tests18/Register.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests18/Spielablauf-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests18/Spielstaende.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests18/Spieltest-Skript.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests19/PowerShell.txt
+docs/Weitental2/Tests18/Spieltest-Skript.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests18/Studio.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests18/Tagesgrenze.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
 docs/Weitental2/Tests18/Teiche.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
@@ -554,25 +206,6 @@ docs/Weitental2/Tests18/Wege-Jahrhundert.jsonl	Referenz	Prüfprotokoll und Messd
 docs/Weitental2/Tests18/Wege-Mit-Reserve.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
 docs/Weitental2/Tests18/Wege-Ohne-Reserve.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
 docs/Weitental2/Tests18/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests19/Analyse.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests19/Analyse/after/Diagnosen.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests19/Analyse/after/Kennzahlen.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests19/Analyse/after/Methoden.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests19/Analyse/after/Typen.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests19/Analyse/before/Diagnosen.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests19/Analyse/before/Kennzahlen.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests19/Analyse/before/Methoden.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests19/Analyse/before/Typen.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests19/Anbau.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests19/Bildvergleich.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests19/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests19/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests19/Endkontrolle.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests19/Frische.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests19/Garten.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests19/Grafik-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests19/Kleingarten.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests19/Labor.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests19/Messung/Abdeckung.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
 docs/Weitental2/Tests19/Messung/Abdeckung.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests19/Messung/Abdeckungsdelta.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -586,150 +219,6 @@ docs/Weitental2/Tests19/Messung/Mittel100/Region.json	Referenz	Prüfprotokoll un
 docs/Weitental2/Tests19/Messung/Mittel100/Start.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
 docs/Weitental2/Tests19/Messung/Mittel100/Ufer.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
 docs/Weitental2/Tests19/Messung/Wechsel.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests19/Mutationen.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests20/Mutationen.txt
-docs/Weitental2/Tests19/Obstwiese.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests19/Planprobe.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests19/PowerShell.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests18/Spieltest-Skript.txt
-docs/Weitental2/Tests19/Register.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests20/Register.txt
-docs/Weitental2/Tests19/Schaugarten.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests20/Schaugarten.txt
-docs/Weitental2/Tests19/Skala.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests19/Spielablauf-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests19/Teiche.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests19/Vergleich.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests19/Wege-Mit-Reserve.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests19/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests20/Alt019.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
-docs/Weitental2/Tests20/Analyse/Diagnosen.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests20/Analyse/Kennzahlen.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests20/Analyse/Methoden.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests20/Analyse/Typen.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests20/Analyse/Vergleich.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests20/Bildvergleich.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests20/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests20/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests20/Endkontrolle.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests20/Gegenprobe.py	Referenz	Prüfprotokoll und Messdaten	–	–	Python-Syntax	–
-docs/Weitental2/Tests20/Gegenprobe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests20/Grafik-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests20/Messung/Abdeckung.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests20/Messung/Abdeckung.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests20/Messung/Abdeckungsdelta.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests20/Messung/Bildvergleich.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests20/Messung/Skala.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests20/Messung/Wechsel.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests20/Mutationen.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests19/Mutationen.txt
-docs/Weitental2/Tests20/Register.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests19/Register.txt
-docs/Weitental2/Tests20/Schaugarten.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests19/Schaugarten.txt
-docs/Weitental2/Tests20/Spielablauf-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests20/Wasser.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	docs/Weitental2/Tests21/Wasser.jsonl
-docs/Weitental2/Tests20/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests21/Analyse/Diagnosen.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests21/Analyse/Kennzahlen.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests21/Analyse/Methoden.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests21/Analyse/Typen.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests21/Anbau.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests21/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests21/Dateien.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests21/Daten.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests21/Endkontrolle.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests21/Exportprobe/Ausführen.md	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests21/Exportprobe/Korb.cs.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests21/Exportprobe/Probe.csproj.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests21/Exportprobe/Program.cs.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests22/Ladeprobe.cs.txt
-docs/Weitental2/Tests21/Exportprobe/Referenz20/isolated/Tal-2.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	docs/Weitental2/Tests21/Exportprobe/Referenz20/isolated/Tal-3.bloomtal
-docs/Weitental2/Tests21/Exportprobe/Referenz20/isolated/Tal-3.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	docs/Weitental2/Tests21/Exportprobe/Referenz20/isolated/Tal-2.bloomtal
-docs/Weitental2/Tests21/Exportprobe/Referenz20/isolated/Tal-3.bloomtal.bak	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
-docs/Weitental2/Tests21/Exportprobe/Referenz20/tool-playthrough/Tal-2.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
-docs/Weitental2/Tests21/Exportprobe/Referenz20/tool-playthrough/Tal-2.bloomtal.bak	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
-docs/Weitental2/Tests21/Exportprobe/Referenz20/tool-playthrough/Tal-3.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
-docs/Weitental2/Tests21/Exportprobe/Referenz20/tool-playthrough/Tal-3.bloomtal.bak	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
-docs/Weitental2/Tests21/Garten.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Fachmarkt-59e51a7/0.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Fachmarkt-59e51a7/1.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Fachmarkt-59e51a7/2.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Fachmarkt-59e51a7/3.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Fachmarkt-59e51a7/4.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Fachmarkt-59e51a7/5.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Fachmarkt-59e51a7/6.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Fachmarkt-59e51a7/7.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Fachmarkt-59e51a7/Ergebnis.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/0.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/1.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/10.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/11.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/12.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/13.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/14.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/15.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/16.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/17.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/18.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/19.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/2.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/20.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/21.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/22.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/23.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/24.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/25.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/26.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/27.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/28.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/29.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/3.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/30.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/31.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/4.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/5.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/6.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/7.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/8.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/9.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Handel/Zwischenstand-4773359/Ergebnis.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests21/Korbprobe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests21/Ladevergleich.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests21/Langzeitvergleich.py	Referenz	Prüfprotokoll und Messdaten	–	–	Python-Syntax	–
-docs/Weitental2/Tests21/Messung/Abdeckung.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests21/Messung/Abdeckung.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests21/Messung/Abdeckungsdelta.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests21/Mutationen.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests19/Mutationen.txt
-docs/Weitental2/Tests21/Register.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests19/Register.txt
-docs/Weitental2/Tests21/Schaugarten.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests19/Schaugarten.txt
-docs/Weitental2/Tests21/Skala.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Spielablauf-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests21/Teiche.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests21/Vergleich.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests21/Wasser.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	docs/Weitental2/Tests20/Wasser.jsonl
-docs/Weitental2/Tests21/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests21/Zweitexport.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests22/Analyse/Diagnosen.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests22/Analyse/Kennzahlen.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests22/Analyse/Methoden.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests22/Analyse/Typen.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests22/Anbau.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests22/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests22/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests22/Frische.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests22/Garten.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests22/Journalvergleich.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests22/Kleingarten.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests22/Ladeprobe.cs.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests21/Exportprobe/Program.cs.txt
-docs/Weitental2/Tests22/Ladevergleich.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests22/Marktspielstaende.cs.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests22/Messung/Abdeckung.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests22/Messung/Abdeckung.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests22/Messung/Abdeckungsdelta.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests22/Obstwiese.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests22/Planprobe.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests22/Register.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests19/Register.txt
-docs/Weitental2/Tests22/Schaugarten.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests19/Schaugarten.txt
-docs/Weitental2/Tests22/Skala.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests22/Spielablauf-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests22/Teiche.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests22/Wasser.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	docs/Weitental2/Tests20/Wasser.jsonl
-docs/Weitental2/Tests22/Wege-Mit-Reserve.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests22/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests23/Alt022/Eintritt22.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
 docs/Weitental2/Tests23/Alt022/Entladen22.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
 docs/Weitental2/Tests23/Alt022/Entnahme22.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
@@ -737,257 +226,9 @@ docs/Weitental2/Tests23/Alt022/Fahrt22.bloomtal	Referenz	Prüfprotokoll und Mess
 docs/Weitental2/Tests23/Alt022/Kasse22.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
 docs/Weitental2/Tests23/Alt022/Start22.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
 docs/Weitental2/Tests23/Alt022/Wagen22.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
-docs/Weitental2/Tests23/Analyse/Diagnosen.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests23/Analyse/Git-Vergleich.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests23/Analyse/Kennzahlen.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests23/Analyse/Methoden.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests23/Analyse/Typen.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests23/Anbau.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests23/Archivtest.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests23/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests23/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests23/Exporter.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests23/Fehlereinbau.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests19/Mutationen.txt
-docs/Weitental2/Tests23/Freigabe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests23/Frische.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests23/Garten.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests23/Kleingarten.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests23/Labor.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests18/Labor.txt
-docs/Weitental2/Tests23/Ladeprobe.cs.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests21/Exportprobe/Program.cs.txt
-docs/Weitental2/Tests23/Ladevergleich.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests23/Marktprobe-Last.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests23/Marktprobe.cs.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests23/Marktprobe.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests23/Marktspielstaende.cs.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests23/Messung/Abdeckung.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests23/Messung/Abdeckung.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests23/Messung/Abdeckungsdelta.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests23/Obstwiese.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests23/OhneKueche.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests23/Planprobe.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests23/PowerShell.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests18/Spieltest-Skript.txt
-docs/Weitental2/Tests23/Register.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests19/Register.txt
-docs/Weitental2/Tests23/Schaugarten.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests19/Schaugarten.txt
-docs/Weitental2/Tests23/Skala.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests23/Spielablauf-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests23/Suchwege.cs.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests23/Suchwege.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests23/Teiche.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests23/Wasser.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	docs/Weitental2/Tests20/Wasser.jsonl
-docs/Weitental2/Tests23/Wege-Mit-Reserve.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests23/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests23/Zufallskorb.cs.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests23/Zufallskorb.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests24/Alt021/Bezahlt.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
-docs/Weitental2/Tests24/Alt021/Getrennt.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
-docs/Weitental2/Tests24/Alt021/Heimweg.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
-docs/Weitental2/Tests24/Alt021/Liste.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
-docs/Weitental2/Tests24/Alt021/Schaltauftrag.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
-docs/Weitental2/Tests24/Alt021/Teilentladung.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
-docs/Weitental2/Tests24/Analyse/Diagnosen.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests24/Analyse/Kennzahlen.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests24/Analyse/Methoden.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests24/Analyse/Pruefung.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests24/Analyse/Typen.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests24/Anbau.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests24/Archivtest.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests25/Archivtest.txt
-docs/Weitental2/Tests24/Bestand.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests24/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests27/Bloom-Core.txt
-docs/Weitental2/Tests24/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests24/Fehlereinbau.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests19/Mutationen.txt
-docs/Weitental2/Tests24/Freigabe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests24/Frische.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests24/Garten.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests24/Kleingarten.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests24/Labor.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests18/Labor.txt
-docs/Weitental2/Tests24/Ladevergleich.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests24/Materialprobe.cs.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests24/Materialprobe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests24/Messung/Abdeckung.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests24/Messung/Abdeckung.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests24/Messung/Abdeckungsdelta.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests24/Obstwiese.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests24/Planprobe.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests24/PowerShell.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests18/Spieltest-Skript.txt
-docs/Weitental2/Tests24/Register.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests24/Schaugarten.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests24/Skala.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests24/Spielablauf-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests24/Teiche.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests24/Wasser.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	docs/Weitental2/Tests20/Wasser.jsonl
-docs/Weitental2/Tests24/Wege-Mit-Reserve.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests24/Wegprobe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests24/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests25/Analyse/Diagnosen.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests25/Analyse/Kennzahlen.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests25/Analyse/Methoden.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests25/Analyse/Typen.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests25/Anbau.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests25/Archivtest.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests24/Archivtest.txt
-docs/Weitental2/Tests25/Bestand.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests25/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests25/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests25/Fehlereinbau.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests19/Mutationen.txt
-docs/Weitental2/Tests25/Freigabe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests25/Frische.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests25/Garten.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests25/Gegenprobe.py.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests25/Gegenprobe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests25/Kleingarten.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests25/Kuehlprobe.cs.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests25/Kuehlprobe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests25/Labor.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests18/Labor.txt
-docs/Weitental2/Tests25/Ladeprobe.cs.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests21/Exportprobe/Program.cs.txt
-docs/Weitental2/Tests25/Ladevergleich.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests25/Liesmich.md	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests25/Messung/Abdeckung.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests25/Messung/Abdeckung.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests25/Messung/Abdeckungsdelta.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests25/Obstwiese.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests25/Planprobe.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests25/PowerShell.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests18/Spieltest-Skript.txt
-docs/Weitental2/Tests25/Register.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests19/Register.txt
-docs/Weitental2/Tests25/Schaugarten.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests19/Schaugarten.txt
-docs/Weitental2/Tests25/Skala.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests25/Spielablauf-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests25/Spielwege.cs.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests25/Spielwege.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests25/Teiche.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests25/Vergleichszeit.cs.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests25/Vergleichszeit.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests25/Wasser.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	docs/Weitental2/Tests20/Wasser.jsonl
-docs/Weitental2/Tests25/Wege-Mit-Reserve.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests25/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests26/Analyse/Diagnosen.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests26/Analyse/Kennzahlen.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests26/Analyse/Methoden.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests26/Analyse/Typen.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests26/Anbau.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests26/Bedienung.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests26/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests26/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests26/Fehlereinbau.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests19/Mutationen.txt
-docs/Weitental2/Tests26/Freigabe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests26/Frische.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests26/Garten.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests26/Hilfsprofile.cs.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests26/Kleingarten.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests26/Labor.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests18/Labor.txt
-docs/Weitental2/Tests26/Ladeprobe.cs.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests21/Exportprobe/Program.cs.txt
-docs/Weitental2/Tests26/Ladevergleich.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests26/Messung/Abdeckung.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests26/Messung/Abdeckung.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests26/Messung/Abdeckungsdelta.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests26/Obstwiese.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests26/Planprobe.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests26/PowerShell.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests18/Spieltest-Skript.txt
-docs/Weitental2/Tests26/Register.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests19/Register.txt
-docs/Weitental2/Tests26/Schaugarten.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests19/Schaugarten.txt
-docs/Weitental2/Tests26/Skala.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests26/Spielablauf-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests26/Teiche.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests26/Wasser.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	docs/Weitental2/Tests20/Wasser.jsonl
-docs/Weitental2/Tests26/Wege-Mit-Reserve.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests26/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests27/Bedienung.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests27/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests24/Bloom-Core.txt
-docs/Weitental2/Tests27/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests27/Messung/Endprobe26.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests27/Messung/Endprobe27.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests27/Messung/Lesen26.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests27/Messung/Lesen27.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests27/Messung/Szenen26.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests27/Messung/Szenen27.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests27/Messung/Wechsel26.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests27/Messung/Wechsel27.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests27/Register.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests27/Schaugarten.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests28/Schaugarten.txt
-docs/Weitental2/Tests27/Spielablauf-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests27/Wegprobe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests28/Wegprobe.txt
-docs/Weitental2/Tests27/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests28/Bedienung.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests29/Bedienung.txt
-docs/Weitental2/Tests28/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests24/Bloom-Core.txt
-docs/Weitental2/Tests28/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests28/Lokalmodell.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests28/Register.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests28/Schaugarten.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests27/Schaugarten.txt
-docs/Weitental2/Tests28/Spielablauf-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests28/Wegprobe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests27/Wegprobe.txt
-docs/Weitental2/Tests28/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests29/Bedienung.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests28/Bedienung.txt
-docs/Weitental2/Tests29/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests24/Bloom-Core.txt
-docs/Weitental2/Tests29/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests29/Messung/Base29-Wechsel.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests29/Messung/Base29.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests29/Messung/Renderpfade.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests29/Messung/Test29-Wechsel.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests29/Messung/Test29.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
 docs/Weitental2/Tests29/Referenz28/Schaugarten.bloomtal	Referenz	Prüfprotokoll und Messdaten	–	–	Dateikennung	–
-docs/Weitental2/Tests29/Register.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests29/Schaugarten.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests29/Spielablauf-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests29/Vorschau.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests29/Wegprobe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests30/Wegprobe.txt
-docs/Weitental2/Tests29/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests3/Bildpruefung-Export.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests3/Bildpruefung.txt
-docs/Weitental2/Tests3/Bildpruefung.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests3/Bildpruefung-Export.txt
-docs/Weitental2/Tests3/Bildvergleich.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests3/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests3/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests3/Pruefskript-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests4/Pruefskript-Linux.txt
-docs/Weitental2/Tests3/Spielablauf-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests3/Startprobe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests/Startprobe.txt
-docs/Weitental2/Tests3/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests30/Bedienung.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests28/Bedienung.txt
-docs/Weitental2/Tests30/Blick/Dorf-Alt.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests30/Blick/Dorf-Neu.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests30/Blick/Kern.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests30/Blick/Mobile.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests30/Blick/Nachher.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests30/Blick/Paar.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests30/Blick/Spiel.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests30/Blick/Vorher.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests30/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests24/Bloom-Core.txt
-docs/Weitental2/Tests30/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests30/Gegenprobe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests30/Grafik-Windows.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests30/Messung/Base30.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests30/Messung/Profile.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests30/Messung/Renderpfade.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests30/Messung/Skript.csv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests30/Messung/Test30.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests30/Messung/Vergleich.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests30/Messung/Wechsel.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests30/Morgen/Kern.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests30/Morgen/Nachher.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests30/Morgen/Paar.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests30/Morgen/Spiel.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests30/Morgen/Vorher.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests30/Natur/Dorf-Nachher.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests30/Natur/Dorf-Vorher.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests30/Natur/Forward.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests30/Natur/Kern.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests30/Natur/Mobile.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests30/Natur/Nachher.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	docs/Weitental2/Tests31/Natur/Vorher.jsonl
-docs/Weitental2/Tests30/Natur/Paar.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests30/Natur/Sommerlicht.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests30/Natur/Spiel.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests30/Natur/Vorher.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests30/Pflege/Dorf-Alt.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests30/Pflege/Dorf-Neu.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests30/Pflege/Kern.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests30/Pflege/Mobile.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests30/Pflege/Nachher.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests30/Pflege/Paar.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests30/Pflege/Spiel.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests30/Pflege/Vorher.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests30/Register.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests30/Schaugarten.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests30/Spielablauf-Windows.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests30/Wegprobe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests29/Wegprobe.txt
-docs/Weitental2/Tests30/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests30/Windows-Start.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Alphaabdeckung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Altbestand-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Arbeitsvorrang-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Aufschlag-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Aufschluesselung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -1078,7 +319,7 @@ docs/Weitental2/Tests31/Natur/Mobile.txt	Referenz	Prüfprotokoll und Messdaten	�
 docs/Weitental2/Tests31/Natur/Nachher.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
 docs/Weitental2/Tests31/Natur/Paar.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Natur/Spiel.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests31/Natur/Vorher.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	docs/Weitental2/Tests30/Natur/Nachher.jsonl
+docs/Weitental2/Tests31/Natur/Vorher.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
 docs/Weitental2/Tests31/Objektfenster-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Obstbaeume-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Personal-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -1130,282 +371,13 @@ docs/Weitental2/Tests31/Wirkungskette-Linux.txt	Referenz	Prüfprotokoll und Mess
 docs/Weitental2/Tests31/Zahlenformat-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Zucht-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Zwischenspeicher-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests4/Bildpruefung-Export.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests4/Bildpruefung.txt
-docs/Weitental2/Tests4/Bildpruefung.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests4/Bildpruefung-Export.txt
-docs/Weitental2/Tests4/Bildvergleich.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests4/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests4/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests4/Pruefskript-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests3/Pruefskript-Linux.txt
-docs/Weitental2/Tests4/Register.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests4/Spielablauf-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests4/Startprobe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests/Startprobe.txt
-docs/Weitental2/Tests4/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests4/hof-view-timeout.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests4/hof-view.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests5/Anzeigestart.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests5/Aufnahme.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests5/Bildpruefung-Export.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests5/Bildpruefung.txt
-docs/Weitental2/Tests5/Bildpruefung.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests5/Bildpruefung-Export.txt
-docs/Weitental2/Tests5/Bildvergleich.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests5/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests5/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests5/Pruefskript-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests3/Pruefskript-Linux.txt
-docs/Weitental2/Tests5/Register.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests6/Register.txt
-docs/Weitental2/Tests5/Spielablauf-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests5/Spielbilder.sha256	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests5/Startprobe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests/Startprobe.txt
-docs/Weitental2/Tests5/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests6/Aufnahme.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests6/Bildpruefung-Export.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests6/Bildpruefung.txt
-docs/Weitental2/Tests6/Bildpruefung.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests6/Bildpruefung-Export.txt
-docs/Weitental2/Tests6/Bildvergleich.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests6/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests6/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests6/Pflanzenbedarf.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests6/Pruefskript-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests3/Pruefskript-Linux.txt
-docs/Weitental2/Tests6/Register.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests5/Register.txt
-docs/Weitental2/Tests6/Spielablauf-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests6/Spielbilder.sha256	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests6/Startprobe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests/Startprobe.txt
-docs/Weitental2/Tests6/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests7/Basis/Abdeckung.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests7/Basis/Abdeckung.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests7/Basis/Dateien.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests7/Basis/Daten.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests7/Basis/Methoden.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests7/Basis/Vergleich.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests7/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests7/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests7/Filter.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests8/Filter.txt
-docs/Weitental2/Tests7/Git-Probe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests7/Messung/Abdeckung.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests7/Messung/Abdeckung.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests7/Messung/Abdeckungsdelta.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests7/Register.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests8/Register.txt
-docs/Weitental2/Tests7/Spielablauf-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests7/Von0206/Dateien.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests7/Von0206/Daten.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests7/Von0206/Methoden.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests7/Von0206/Vergleich.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests7/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests8/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests8/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests8/Filter.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests7/Filter.txt
-docs/Weitental2/Tests8/Git-Probe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests8/Grafik-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests8/Messung/Abdeckung.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests8/Messung/Abdeckung.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests8/Messung/Abdeckungsdelta.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests8/Register.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests7/Register.txt
-docs/Weitental2/Tests8/Spielablauf-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests8/Von0207/Dateien.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests8/Von0207/Daten.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests8/Von0207/Methoden.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests8/Von0207/Vergleich.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests8/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests9/Bloom-Core.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests9/Build-und-Spieltests.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests9/Filter.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests7/Filter.txt
-docs/Weitental2/Tests9/Garten.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests9/Git-Probe.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests9/Grafik-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests9/Messung/Abdeckung.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests9/Messung/Abdeckung.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests9/Messung/Abdeckungsdelta.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests9/Messung/Lauf.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests9/Messung/Profil-0.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests9/Messung/Profil-1.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests9/Register.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests7/Register.txt
-docs/Weitental2/Tests9/Spielablauf-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests9/Von0208/Dateien.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests9/Von0208/Daten.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	docs/Weitental2/Tests10/Von0209/Daten.tsv
-docs/Weitental2/Tests9/Von0208/Methoden.tsv	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
-docs/Weitental2/Tests9/Von0208/Vergleich.json	Referenz	Prüfprotokoll und Messdaten	–	–	JSON	–
-docs/Weitental2/Tests9/VorKonkurrenz.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
-docs/Weitental2/Tests9/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/UI_STANDARD.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/vision/Bloom-Prosper-Premium-UI-Target.png	Ressource	Dokumentation	–	–	Dateikennung	–
 global.json	Quelle	Projekt	–	–	JSON	–
-native/BloomAndProsper.sln	Quelle	Projekt und Start	–	–	UTF-8	–
 native/Checks/Bloom.Checks.csproj	Quelle	Kompatibilitätsprüfung	–	–	Projekt-XML	–
 native/Checks/Metrics.cs	Quelle	Kompatibilitätsprüfung	Altprüfung	BP-112	Quelltext	–
 native/Checks/Parity.cs	Quelle	Kompatibilitätsprüfung	Altprüfung	BP-112	Quelltext	–
 native/Checks/Program.cs	Quelle	Kompatibilitätsprüfung	Altprüfung	BP-112	Quelltext	–
-native/Client/Almanac.cs	Referenz	Sonnenhof in 2D	Altclient	BP-008	Quelltext	–
-native/Client/Almanac.cs.uid	Referenz	Sonnenhof in 2D	–	–	Godot-ID	–
-native/Client/Art/Fraunces.ttf	Referenz	Sonnenhof in 2D	–	–	Dateikennung	–
-native/Client/Art/Fraunces.ttf.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/Nunito.ttf	Referenz	Sonnenhof in 2D	–	–	Dateikennung	–
-native/Client/Art/Nunito.ttf.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/bag.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/bag.webp
-native/Client/Art/bag.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/basket.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/basket.webp
-native/Client/Art/basket.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/bench.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/bench.webp
-native/Client/Art/bench.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/berry.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/berry.webp
-native/Client/Art/berry.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/berry_1.png	Referenz	Sonnenhof in 2D	–	–	Dateikennung	–
-native/Client/Art/berry_1.png.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/berry_2.png	Referenz	Sonnenhof in 2D	–	–	Dateikennung	–
-native/Client/Art/berry_2.png.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/bloom.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/bloom.webp
-native/Client/Art/bloom.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/book.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/book.webp
-native/Client/Art/book.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/brown.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/brown.webp
-native/Client/Art/brown.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/build.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/build.webp
-native/Client/Art/build.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/bush.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/bush.webp
-native/Client/Art/bush.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/carrot.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/carrot.webp
-native/Client/Art/carrot.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/carrot_1.png	Referenz	Sonnenhof in 2D	–	–	Dateikennung	–
-native/Client/Art/carrot_1.png.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/carrot_2.png	Referenz	Sonnenhof in 2D	–	–	Dateikennung	–
-native/Client/Art/carrot_2.png.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/cat.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/cat.webp
-native/Client/Art/cat.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/chick.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/chick.webp
-native/Client/Art/chick.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/coin.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/coin.webp
-native/Client/Art/coin.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/compost.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/compost.webp
-native/Client/Art/compost.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/coop.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/coop.webp
-native/Client/Art/coop.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/earth.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/earth.webp
-native/Client/Art/earth.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/egg.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/egg.webp
-native/Client/Art/egg.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/f0.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/f0.webp
-native/Client/Art/f0.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/f1.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/f1.webp
-native/Client/Art/f1.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/f10.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/f10.webp
-native/Client/Art/f10.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/f11.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/f11.webp
-native/Client/Art/f11.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/f2.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/f2.webp
-native/Client/Art/f2.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/f3.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/f3.webp
-native/Client/Art/f3.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/f4.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/f4.webp
-native/Client/Art/f4.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/f5.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/f5.webp
-native/Client/Art/f5.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/f6.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/f6.webp
-native/Client/Art/f6.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/f7.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/f7.webp
-native/Client/Art/f7.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/f8.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/f8.webp
-native/Client/Art/f8.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/f9.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/f9.webp
-native/Client/Art/f9.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/face.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/face.webp
-native/Client/Art/face.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/fence.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/fence.webp
-native/Client/Art/fence.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/flowers.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/flowers.webp
-native/Client/Art/flowers.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/green.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/green.webp
-native/Client/Art/green.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/hand.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/hand.webp
-native/Client/Art/hand.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/hen.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/hen.webp
-native/Client/Art/hen.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/hoe.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/hoe.webp
-native/Client/Art/hoe.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/hof.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/hof.webp
-native/Client/Art/hof.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/lamp.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/lamp.webp
-native/Client/Art/lamp.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/lavender.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/lavender.webp
-native/Client/Art/lavender.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/lavender_1.png	Referenz	Sonnenhof in 2D	–	–	Dateikennung	native/Client/Art/lavender_2.png
-native/Client/Art/lavender_1.png.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/lavender_2.png	Referenz	Sonnenhof in 2D	–	–	Dateikennung	native/Client/Art/lavender_1.png
-native/Client/Art/lavender_2.png.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/lavender_3.png	Referenz	Sonnenhof in 2D	–	–	Dateikennung	–
-native/Client/Art/lavender_3.png.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/lettuce.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/lettuce.webp
-native/Client/Art/lettuce.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/lettuce_1.png	Referenz	Sonnenhof in 2D	–	–	Dateikennung	–
-native/Client/Art/lettuce_1.png.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/peck.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/peck.webp
-native/Client/Art/peck.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/pumpkin.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/pumpkin.webp
-native/Client/Art/pumpkin.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/pumpkin_1.png	Referenz	Sonnenhof in 2D	–	–	Dateikennung	–
-native/Client/Art/pumpkin_1.png.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/pumpkin_2.png	Referenz	Sonnenhof in 2D	–	–	Dateikennung	–
-native/Client/Art/pumpkin_2.png.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/pumpkin_3.png	Referenz	Sonnenhof in 2D	–	–	Dateikennung	–
-native/Client/Art/pumpkin_3.png.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/pumpkin_4.png	Referenz	Sonnenhof in 2D	–	–	Dateikennung	–
-native/Client/Art/pumpkin_4.png.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/radish.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/radish.webp
-native/Client/Art/radish.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/radish_1.png	Referenz	Sonnenhof in 2D	–	–	Dateikennung	–
-native/Client/Art/radish_1.png.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/remove.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/remove.webp
-native/Client/Art/remove.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/seed.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/seed.webp
-native/Client/Art/seed.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/shop.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/shop.webp
-native/Client/Art/shop.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/sign.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/sign.webp
-native/Client/Art/sign.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/spring.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/spring.webp
-native/Client/Art/spring.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/sprinkler.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/sprinkler.webp
-native/Client/Art/sprinkler.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/sprout.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/sprout.webp
-native/Client/Art/sprout.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/stone.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/stone.webp
-native/Client/Art/stone.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/sun.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/sun.webp
-native/Client/Art/sun.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/sunflower.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/sunflower.webp
-native/Client/Art/sunflower.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/sunflower_1.png	Referenz	Sonnenhof in 2D	–	–	Dateikennung	native/Client/Art/sunflower_2.png
-native/Client/Art/sunflower_1.png.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/sunflower_2.png	Referenz	Sonnenhof in 2D	–	–	Dateikennung	native/Client/Art/sunflower_1.png
-native/Client/Art/sunflower_2.png.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/sunflower_3.png	Referenz	Sonnenhof in 2D	–	–	Dateikennung	–
-native/Client/Art/sunflower_3.png.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/tasks.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/tasks.webp
-native/Client/Art/tasks.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/tomato.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/tomato.webp
-native/Client/Art/tomato.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/tomato_1.png	Referenz	Sonnenhof in 2D	–	–	Dateikennung	–
-native/Client/Art/tomato_1.png.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/tomato_2.png	Referenz	Sonnenhof in 2D	–	–	Dateikennung	–
-native/Client/Art/tomato_2.png.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/tomato_3.png	Referenz	Sonnenhof in 2D	–	–	Dateikennung	–
-native/Client/Art/tomato_3.png.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/water.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/water.webp
-native/Client/Art/water.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/weed.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/weed.webp
-native/Client/Art/weed.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/Art/wheat.webp	Referenz	Sonnenhof in 2D	–	–	Dateikennung	assets/wheat.webp
-native/Client/Art/wheat.webp.import	Referenz	Sonnenhof in 2D	–	–	Godot-Original	–
-native/Client/BloomAndProsper.csproj	Referenz	Sonnenhof in 2D	–	–	Projekt-XML	–
-native/Client/BloomAndProsper.sln	Referenz	Sonnenhof in 2D	–	–	UTF-8	–
-native/Client/Garden.cs	Referenz	Sonnenhof in 2D	Altclient	BP-008	Quelltext	–
-native/Client/Garden.cs.uid	Referenz	Sonnenhof in 2D	–	–	Godot-ID	–
-native/Client/Garden.tscn	Referenz	Sonnenhof in 2D	–	–	UTF-8	–
-native/Client/Menus.cs	Referenz	Sonnenhof in 2D	Altclient	BP-008	Quelltext	–
-native/Client/Menus.cs.uid	Referenz	Sonnenhof in 2D	–	–	Godot-ID	–
-native/Client/Music.cs	Referenz	Sonnenhof in 2D	Altclient	BP-008	Quelltext	–
-native/Client/Music.cs.uid	Referenz	Sonnenhof in 2D	–	–	Godot-ID	–
-native/Client/Smoke.cs	Referenz	Sonnenhof in 2D	Altclient	BP-008	Quelltext	–
-native/Client/Smoke.cs.uid	Referenz	Sonnenhof in 2D	–	–	Godot-ID	–
-native/Client/View.cs	Referenz	Sonnenhof in 2D	Altclient	BP-008	Quelltext	–
-native/Client/View.cs.uid	Referenz	Sonnenhof in 2D	–	–	Godot-ID	–
-native/Client/export_presets.cfg	Referenz	Sonnenhof in 2D	–	–	UTF-8	–
-native/Client/project.godot	Referenz	Sonnenhof in 2D	–	–	UTF-8	–
 native/Core/Bloom.Core.csproj	Quelle	Gemeinsame Spielregeln	–	–	Projekt-XML	–
 native/Core/Cultivation.cs	Quelle	Gemeinsame Spielregeln	Kern	BP-032 BP-040 BP-030 BP-031 BP-034	Quelltext	–
 native/Core/Decimals.cs	Quelle	Gemeinsame Spielregeln	Kern	BP-069 BP-122	Quelltext	–
@@ -1422,10 +394,10 @@ native/Core/catalog.json	Quelle	Gemeinsame Spielregeln	Kern	BP-113	JSON	–
 native/Directory.Build.props	Quelle	Projekt und Start	–	–	Projekt-XML	–
 native/Licenses/Dotnet-LICENSE.txt	Ressource	Lizenznachweis	–	–	UTF-8	–
 native/Licenses/Dotnet-THIRD-PARTY-NOTICES.txt	Ressource	Lizenznachweis	–	–	UTF-8	–
-native/Licenses/Fraunces-Lizenz.txt	Ressource	Lizenznachweis	–	–	UTF-8	assets/Fraunces-Lizenz.txt
+native/Licenses/Fraunces-Lizenz.txt	Ressource	Lizenznachweis	–	–	UTF-8	–
 native/Licenses/Godot-COPYRIGHT.txt	Ressource	Lizenznachweis	–	–	UTF-8	–
 native/Licenses/Godot-LICENSE.txt	Ressource	Lizenznachweis	–	–	UTF-8	–
-native/Licenses/Nunito-Lizenz.txt	Ressource	Lizenznachweis	–	–	UTF-8	assets/Nunito-Lizenz.txt
+native/Licenses/Nunito-Lizenz.txt	Ressource	Lizenznachweis	–	–	UTF-8	–
 native/Licenses/Poly-Haven.txt	Ressource	Lizenznachweis	–	–	UTF-8	–
 native/SPIELSTART.txt	Quelle	Projekt und Start	–	–	UTF-8	–
 native/Tal/Access.cs	Quelle	Godot-Client	Client	BP-133 BP-134	Quelltext	–
@@ -1439,79 +411,79 @@ native/Tal/Art/Fraunces.ttf.import	Erzeugt	Spielgrafik	–	–	Godot-Original	�
 native/Tal/Art/Gartenformen.bpm	Ressource	Spielgrafik	Asset	BP-101	Dateikennung	–
 native/Tal/Art/Nunito.ttf	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/Nunito.ttf.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/bag.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/bag.webp
+native/Tal/Art/bag.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/bag.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/basket.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/basket.webp
+native/Tal/Art/basket.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/basket.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/bench.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/bench.webp
+native/Tal/Art/bench.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/bench.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/berry.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/berry.webp
+native/Tal/Art/berry.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/berry.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/bloom.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/bloom.webp
+native/Tal/Art/bloom.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/bloom.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/build.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/build.webp
+native/Tal/Art/build.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/build.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/carrot.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/carrot.webp
+native/Tal/Art/carrot.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/carrot.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/chick.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/chick.webp
+native/Tal/Art/chick.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/chick.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/compost.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/compost.webp
+native/Tal/Art/compost.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/compost.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/coop.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/coop.webp
+native/Tal/Art/coop.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/coop.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/earth.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/earth.webp
+native/Tal/Art/earth.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/earth.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/egg.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/egg.webp
+native/Tal/Art/egg.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/egg.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/face.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/face.webp
+native/Tal/Art/face.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/face.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/fence.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/fence.webp
+native/Tal/Art/fence.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/fence.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/hand.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/hand.webp
+native/Tal/Art/hand.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/hand.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/hen.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/hen.webp
+native/Tal/Art/hen.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/hen.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/hoe.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/hoe.webp
+native/Tal/Art/hoe.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/hoe.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/lamp.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/lamp.webp
+native/Tal/Art/lamp.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/lamp.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/lavender.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/lavender.webp
+native/Tal/Art/lavender.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/lavender.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/lettuce.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/lettuce.webp
+native/Tal/Art/lettuce.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/lettuce.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/pumpkin.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/pumpkin.webp
+native/Tal/Art/pumpkin.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/pumpkin.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/radish.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/radish.webp
+native/Tal/Art/radish.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/radish.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/remove.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/remove.webp
+native/Tal/Art/remove.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/remove.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/seed.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/seed.webp
+native/Tal/Art/seed.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/seed.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/shop.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/shop.webp
+native/Tal/Art/shop.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/shop.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/sign.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/sign.webp
+native/Tal/Art/sign.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/sign.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/spring.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/spring.webp
+native/Tal/Art/spring.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/spring.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/sprinkler.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/sprinkler.webp
+native/Tal/Art/sprinkler.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/sprinkler.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/sprout.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/sprout.webp
+native/Tal/Art/sprout.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/sprout.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/stone.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/stone.webp
+native/Tal/Art/stone.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/stone.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/sun.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/sun.webp
+native/Tal/Art/sun.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/sun.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/sunflower.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/sunflower.webp
+native/Tal/Art/sunflower.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/sunflower.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/tasks.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/tasks.webp
+native/Tal/Art/tasks.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/tasks.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/tomato.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/tomato.webp
+native/Tal/Art/tomato.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/tomato.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/water.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/water.webp
+native/Tal/Art/water.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/water.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/weed.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/weed.webp
+native/Tal/Art/weed.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/weed.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
-native/Tal/Art/wheat.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	assets/wheat.webp
+native/Tal/Art/wheat.webp	Ressource	Spielgrafik	Asset	BP-105	Dateikennung	–
 native/Tal/Art/wheat.webp.import	Erzeugt	Spielgrafik	–	–	Godot-Original	–
 native/Tal/ArtChecks.cs	Quelle	Godot-Client	Clienttest	BP-101 BP-035 BP-032 BP-006 BP-030 BP-015 BP-034 BP-046 BP-031 BP-042	Quelltext	–
 native/Tal/ArtChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
@@ -2555,7 +1527,6 @@ native/Tools/Betriebsvergleich/stil.css	Quelle	Entwicklungswerkzeug	–	BP-115	U
 native/Tools/Betriebsvergleich/vergleich.js	Quelle	Entwicklungswerkzeug	–	BP-115	Quelltext	–
 native/Tools/Blender/Gartenformen.blend	Ressource	Entwicklungswerkzeug	Asset	BP-101 BP-114	Binärbestand	–
 native/Tools/Blender/pflanzen.py	Quelle	Entwicklungswerkzeug	Asset	BP-101 BP-114	Python-Syntax	–
-native/Tools/Build-Windows.ps1	Quelle	Entwicklungswerkzeug	–	BP-115	Quelltext	–
 native/Tools/Dezimalwechsel-0209.tsv	Referenz	Entwicklungswerkzeug	–	BP-115	UTF-8	–
 native/Tools/Klangprobe/Klangprobe.csproj	Quelle	Entwicklungswerkzeug	–	BP-115	Projekt-XML	–
 native/Tools/Klangprobe/Program.cs	Quelle	Entwicklungswerkzeug	Labor	BP-104	Quelltext	–
@@ -2579,7 +1550,6 @@ native/Tools/Wegprobe/Program.cs	Quelle	Entwicklungswerkzeug	Wegprobe	BP-137 BP-
 native/Tools/Wegprobe/Referenz.tsv	Quelle	Entwicklungswerkzeug	–	BP-115	UTF-8	–
 native/Tools/Wegprobe/Referenz26.tsv	Quelle	Entwicklungswerkzeug	–	BP-115	UTF-8	–
 native/Tools/Wegprobe/Wegprobe.csproj	Quelle	Entwicklungswerkzeug	–	BP-115	Projekt-XML	–
-native/Tools/Windows-Test.ps1	Quelle	Entwicklungswerkzeug	–	BP-115	Quelltext	–
 native/Tools/abdeckung.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
 native/Tools/abdeckungsprobe.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
 native/Tools/abhaengigkeiten.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
@@ -2592,11 +1562,9 @@ native/Tools/bildvergleich.py	Quelle	Entwicklungswerkzeug	Prüfwerkzeug	BP-117 B
 native/Tools/buyers.json	Quelle	Entwicklungswerkzeug	–	BP-115	JSON	–
 native/Tools/check_bestand.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
 native/Tools/check_registry.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
-native/Tools/compare.mjs	Referenz	Entwicklungswerkzeug	–	BP-115	Quelltext	–
 native/Tools/dokulinks.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
 native/Tools/dotnet_aus_image.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
 native/Tools/einzelnachweis.sh	Quelle	Entwicklungswerkzeug	–	BP-115	Quelltext	–
-native/Tools/freigabe.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
 native/Tools/frische.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
 native/Tools/funktionsaudit.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
 native/Tools/godot_holen.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
@@ -2616,39 +1584,12 @@ native/Tools/quellblick.py	Quelle	Entwicklungswerkzeug	Prüfwerkzeug	BP-115	Pyth
 native/Tools/register3d.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
 native/Tools/registry.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
 native/Tools/spieltest_probe.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
-native/Tools/transfer.cjs	Quelle	Entwicklungswerkzeug	–	BP-115	Quelltext	–
 native/Tools/wiederaufnahme.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
 native/Tools/zeilenhilfe.py	Quelle	Entwicklungswerkzeug	Prüfwerkzeug	BP-115	Python-Syntax	–
 native/Tools/zuordnung.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	–
-src/audio.mjs	Referenz	Browserfassung	–	–	Quelltext	–
-src/data.mjs	Referenz	Browserfassung	–	–	Quelltext	–
-src/growth.mjs	Referenz	Browserfassung	–	–	Quelltext	–
-src/hud.mjs	Referenz	Browserfassung	–	–	Quelltext	–
-src/icons.mjs	Referenz	Browserfassung	–	–	Quelltext	–
-src/input.mjs	Referenz	Browserfassung	–	–	Quelltext	–
-src/layout.mjs	Referenz	Browserfassung	–	–	Quelltext	–
-src/main.mjs	Referenz	Browserfassung	–	–	Quelltext	–
-src/paint.mjs	Referenz	Browserfassung	–	–	Quelltext	–
-src/saves.mjs	Referenz	Browserfassung	–	–	Quelltext	–
-src/shell.html	Referenz	Browserfassung	–	–	UTF-8	–
-src/sim.mjs	Referenz	Browserfassung	–	–	Quelltext	–
-src/soil.mjs	Referenz	Browserfassung	–	–	Quelltext	–
-src/style.css	Referenz	Browserfassung	–	–	UTF-8	–
-src/views.mjs	Referenz	Browserfassung	–	–	Quelltext	–
-src/walk.mjs	Referenz	Browserfassung	–	–	Quelltext	–
-src/world.mjs	Referenz	Browserfassung	–	–	Quelltext	–
-tests/Regenprobe.sh	Referenz	Ältere Testfälle	–	–	Quelltext	–
-tests/browser.cjs	Referenz	Ältere Testfälle	–	–	Quelltext	–
-tests/compatibility.mjs	Referenz	Ältere Testfälle	–	–	Quelltext	–
-tests/expansion.test.mjs	Referenz	Ältere Testfälle	–	–	Quelltext	–
-tests/fixtures/0.1.0.json	Referenz	Ältere Testfälle	–	–	JSON	–
-tests/fixtures/0.1.1.json	Referenz	Ältere Testfälle	–	–	JSON	–
-tests/fixtures/0.2.0.bloom	Referenz	Ältere Testfälle	–	–	Binärbestand	–
-tests/garden.test.mjs	Referenz	Ältere Testfälle	–	–	Quelltext	–
-tests/offline.test.mjs	Referenz	Ältere Testfälle	–	–	Quelltext	–
-tests/webkitgtk/display.py	Referenz	Ältere Testfälle	–	–	Python-Syntax	–
-tests/webkitgtk/run.py	Referenz	Ältere Testfälle	–	–	Python-Syntax	–
-tests/webkitgtk/scenario.py	Referenz	Ältere Testfälle	–	–	Python-Syntax	–
+tests/fixtures/0.1.0.json	Referenz	Alte Spielstände für den Kompatibilitätstest	–	–	JSON	–
+tests/fixtures/0.1.1.json	Referenz	Alte Spielstände für den Kompatibilitätstest	–	–	JSON	–
+tests/fixtures/0.2.0.bloom	Referenz	Alte Spielstände für den Kompatibilitätstest	–	–	Binärbestand	–
 vorschau/README.md	Quelle	Fachmarktvorschau	–	–	UTF-8	–
 vorschau/app/Live.csproj	Quelle	Fachmarktvorschau	–	–	Projekt-XML	–
 vorschau/app/Program.cs	Quelle	Fachmarktvorschau	Vorschau	BP-065	Quelltext	–

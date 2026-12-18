@@ -1,17 +1,17 @@
 # Registerprüfung · 1.2.0.0 · 2026-12-18
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...80922cf18c45fb4c14e324b24de4e4e572f2b40b1c5f52e78c8d719dcbe5efce) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/266273603b0d64033544bd18cf1e714eb85d426b862363fc9e829cfb75bc263d) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.2.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...252b0b04eefb530b0f814d1890c37eee21904440abe18a9178ec74e2dfd373a4) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/86d2d4de3c945f4d70848675341823ed5623fcfbf744efadda3fc7ddfaa3a2e8) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.2.0.0.tsv)
 
-Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 461 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
+Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 455 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 1.1.0.0 | 1.2.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 7468 |
+| Roslyn-Einträge | 4231 | 7376 |
 | Eigene Unterfunktions-IDs | 168 | 321 |
 | Themen mit eigener Untergliederung | 59 | 73 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · Verschiebung 11, Zusammengeführt 16, geändert 588, neu 3252, verschoben und geändert 11, Überarbeitet 46. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 588, neu 3252, verschoben und geändert 11, Überarbeitet 46. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -39,6 +39,8 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 10. **BP-121 · Dauerhafter Mechanik-Audit** · Die weiteren Themen fachlich teilen, ältere Belege neu bewerten und die noch offenen Bedienwege einzeln durchspielen.
 
 ## Befunde und Grenzen
+
+- BP-008 und BP-115 · Der [vollständige Linux-Lauf nach der Auslagerung](https://github.com/themakina/Bloom-Prosper/blob/86d2d4de3c945f4d70848675341823ed5623fcfbf744efadda3fc7ddfaa3a2e8/docs/Weitental2/Tests31/Altbestand-Linux.txt) prüft den Spielkern und Godot ohne die beiden alten Anwendungen. Der [Archivweg](https://github.com/themakina/Bloom-Prosper/tree/81df079e4bafbd10081b274b15d4dea78f5a8ecaf7a24e96615f4ea3b5ee4586) erhält die Herkunft der 2D-Methoden. Ältere Prüfstände und aktive Eingabedaten sind getrennt.
 
 - BP-115.01 · Die vollständigen Linux-Läufe nach der [Kommentierung](https://github.com/themakina/Bloom-Prosper/blob/191a5f0d53bb4cb69c7fabd92bbfc99b9e62735fb0c57e7468296c6eeb49c284/docs/Weitental2/Tests31/Quellzeilen-Linux.txt) und nach den [gemeinsamen Hofproben](https://github.com/themakina/Bloom-Prosper/blob/266273603b0d64033544bd18cf1e714eb85d426b862363fc9e829cfb75bc263d/docs/Weitental2/Tests31/Pruefhelfer-Linux.txt) enthalten je 513 OK-Zeilen. Die zweite Probe baut Kernproben und Godot-Projekt ohne Warnung. Keine persönliche Spielabnahme. Die Zeilenansicht wird getrennt im Browser geprüft.
 

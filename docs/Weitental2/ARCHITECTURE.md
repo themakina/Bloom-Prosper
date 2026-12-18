@@ -75,9 +75,9 @@ Das [Werkzeug](../../native/Tal/WaterRoute.cs) übergibt ein Ziel an die Fläche
 - [ValleyStore](../../native/TalCore/ValleyStore.cs) verwaltet die Version je Platz, Dateisperren und Sicherungen. [SnapshotRules](../../native/TalCore/SnapshotRules.cs) führt die ausgelagerten fachlichen Prüfungen aus. Bei einem überholten Stand ist ein erneutes Laden oder eine freie Kopie erforderlich. [Vertrauensgrenzen](../../SECURITY.md).
 - [VisualSettings](../../native/Tal/VisualSettings.cs) hält zulässige Optionen und Profile. [VisualWindow](../../native/Tal/VisualWindow.cs) wendet sie an, speichert sie und startet das Messfenster neu. [Daylight](../../native/Tal/Daylight.cs), [Landscape](../../native/Tal/Landscape.cs) und [Waterfront](../../native/Tal/Waterfront.cs) verändern die Darstellung. Ein Profilwechsel darf niemals das Pflanzenmodell, Lichtangebot der Simulation, Wetterereignisse oder Fischbestände ändern.
 - [RenderMonitor](../../native/Tal/RenderMonitor.cs) begrenzt das Fenster auf 600 Bilder. [VisualBenchmark](../../native/Tal/VisualBenchmark.cs) hält Eingabedaten und Maschinenmessung getrennt. Keine Hochrechnung von Gerätewerten aus Renderzählern. [Prüfung und Rohdaten](GRAFIK.md).
-- [Roslyn-Vergleich und Warnungsinventar](../../CODE_QUALITY.md) ergänzen die [Prüfkette](../../native/Tools/freigabe.py). Archivquellen werden nicht als neues Spiel ausgeführt.
+- [Roslyn-Vergleich und Warnungsinventar](../../CODE_QUALITY.md) ergänzen die [Prüfkette](../../TESTING.md). Archivquellen werden nicht als neues Spiel ausgeführt.
 
-[Master](MASTER_CONCEPT.md) · [Prüfregister](../../FEATURE_REGISTRY.md) · [Tests](TESTING-0.2.0.19.md)
+[Master](MASTER_CONCEPT.md) · [Prüfregister](../../FEATURE_REGISTRY.md) · [Tests](https://github.com/themakina/Bloom-Prosper/blob/81df079e4bafbd10081b274b15d4dea78f5a8ecaf7a24e96615f4ea3b5ee4586/docs/Weitental2/TESTING-0.2.0.19.md)
 
 ## 0.2.0.18 · Ein Los vom Ursprung bis zum Verbrauch
 
@@ -174,7 +174,7 @@ VillageEdition 0 rekonstruiert das bisherige Wegenetz einschließlich der urspr�
 
 ## Historische Referenzen
 
-Die Archivtabellen gehören ausschließlich zur Entwicklung. Kein Projektverweis führt zu einem ausgelagerten Client. [Freigabe](../../native/Tools/freigabe.py) verbindet den Versionsvergleich mit der [Archivkontrolle](../../native/Tools/archivschutz.py). Der historische Modelladapter, die getrennten Standorte und die alte Fahrzeugbuchhaltung bleiben außerhalb der laufenden Simulation.
+Die Archivtabellen gehören ausschließlich zur Entwicklung. Kein Projektverweis führt zu einem ausgelagerten Client. Die [Registerprüfung](../../native/Tools/check_registry.py) verbindet den Abgleich der Anforderungen mit der [Archivkontrolle](../../native/Tools/archivschutz.py). Der historische Modelladapter, die getrennten Standorte und die alte Fahrzeugbuchhaltung bleiben außerhalb der laufenden Simulation.
 
 ## Bauphasen ohne Vorabbuchung
 
@@ -240,7 +240,7 @@ Der 3D-Hof aktiviert `RainStoredInSoil`. Der bestehende 2D-Kern behält sein Wet
 
 ## Vom Bauplatz bis zur Zahlung
 
-[Valley](../../native/TalCore/Valley.cs) verantwortet die gemeinsame Welt. Die [Geometrie und Grundregeln aus Weitental 1](../Weitental/ARCHITECTURE.md) für Gelände, Wege, acht Kulturarten, Zonen und Apfelbäume gelten weiter. Ein Grundstück misst 24 × 24 m. Die Karte hat neun Parzellen, davon eine für die Gemeinde. Erweiterungen sind endlich. Geländemodellierung, frei gedrehte Grundrisse und Fernsimulation bleiben offen.
+[Valley](../../native/TalCore/Valley.cs) verantwortet die gemeinsame Welt. Die [Geometrie und Grundregeln aus Weitental 1](https://github.com/themakina/Bloom-Prosper/blob/81df079e4bafbd10081b274b15d4dea78f5a8ecaf7a24e96615f4ea3b5ee4586/docs/Weitental/ARCHITECTURE.md) für Gelände, Wege, acht Kulturarten, Zonen und Apfelbäume gelten weiter. Ein Grundstück misst 24 × 24 m. Die Karte hat neun Parzellen, davon eine für die Gemeinde. Erweiterungen sind endlich. Geländemodellierung, frei gedrehte Grundrisse und Fernsimulation bleiben offen.
 
 Beim Grundstückskauf wechselt der Eigentümer der Fläche samt dortigem Gehölz. Der bestehende Hof behält seine IDs, Kasse und Waren. Feldgruppen können Grenzen früherer Käufe überspannen. Ein Kauf setzt eine gemeinsame Kante voraus. In der 3D-Ansicht verbergen sich gemeinsame Innenkanten der eigenen Flächen. Die Flächenanzeige berechnet sich aus der Eigentümerzuordnung, eine einzige Markierung benennt den gesamten Hof. Es gibt keinen Sektorwechsel.
 

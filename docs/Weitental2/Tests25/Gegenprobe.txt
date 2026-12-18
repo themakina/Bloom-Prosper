@@ -1,6 +1,0 @@
-OK Referenzstand a6525685d56ef31f2cb308a30538e2844ad22227
-OK Erkannt · Heutiger Bedarf genau am Limit abgewiesen · Gemeinsame Kasse in Standortfolge
-OK Erkannt · Kasse nach erstem Raum unverändert · Gemeinsame Kasse in Standortfolge
-OK Erkannt · Stille Aufhebung der Chargenbindung · Genau die freie Teilcharge
-OK Erkannt · Vorschau bucht einen Cent · Genau die freie Teilcharge
-OK Alle vier Änderungen entfernt und Referenzstand erneut bestanden

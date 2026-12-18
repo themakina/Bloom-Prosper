@@ -9,6 +9,8 @@ import subprocess  # ↳ Bindet subprocess ein.
 from urllib.parse import unquote, urlsplit  # ↳ Bindet urllib.parse import unquote, urlsplit ein.
 from urllib.request import Request, urlopen  # ↳ Bindet urllib.request import Request, urlopen ein.
 
+from zuordnung import ARCHIVE_2D  # ↳ Verwendet denselben Git-Stand wie die Migrationsprüfung.
+
 ROOT = Path(__file__).resolve().parents[2]  # ↳ Setzt ROOT auf Path(__file__).resolve().parents[2…
 REPO = "themakina/Bloom-Prosper"  # ↳ Setzt REPO auf "themakina/Bloom-Prosper"
 PUBLIC = f"https://github.com/{REPO}"  # ↳ Setzt PUBLIC auf f"https://github.com/{REPO}"
@@ -24,9 +26,7 @@ PAGES = ("README.md", "WEITENTAL.md", "docs/Weitental2/SPIELTIPPS.md",  # ↳ Se
          "docs/Entwicklung/Einstieg.md",  # ↳ Prüft die Anleitung zu Dateisuche und Zeilenansicht.
          "docs/Entwicklung/Spielwelt.md", "docs/Entwicklung/KI-Pruefungen.md",  # ↳ Ergänzt den aktuellen Ausdruck um "docs/Entwicklung/Spielwelt.md"…
          "docs/Entwicklung/Kataloge.md", "docs/Entwicklung/Spielstaende.md",  # ↳ Ergänzt den aktuellen Ausdruck um "docs/Entwicklung/Kataloge.md"…
-         "docs/Entwicklung/Gestaltung.md", "Historie/Dokumentation/Dorfleben.md",  # ↳ Ergänzt den aktuellen Ausdruck um "docs/Entwicklung/Gestaltung.md"…
-         "Historie/Dokumentation/Leistung.md", "Historie/Dokumentation/Spielidee.md",  # ↳ Ergänzt den aktuellen Ausdruck um "Historie/Dokumentation/Leistung.md"…
-         "Historie/Dokumentation/Sonnenhof.md", "Historie/Dokumentation/Uebernahme.md")  # ↳ Ergänzt den aktuellen Ausdruck um "Historie/Dokumentation/Sonnenhof.md…
+         "docs/Entwicklung/Gestaltung.md")  # ↳ Beendet die Liste bei den aktuellen Fachseiten.
 LINK = re.compile(r'\]\(([^)\s]+)\)|<img\b[^>]*\bsrc="([^"]+)"')  # ↳ Setzt LINK auf re.compile(r'\]\(([^)\s]+)\)|<img\…
 HEADING = re.compile(r"^(#{1,6})\s+(.+)$")  # ↳ Setzt HEADING auf re.compile(r"^(#{1,6})\s+(.+)$")
 
@@ -71,6 +71,12 @@ def markdown_files():  # ↳ Definiert die Funktion markdown_files
     return set(PAGES).union(filter(None, paths.decode().split("\0")))  # ↳ Liefert set(PAGES).union(filter(None…
 
 
+@lru_cache(maxsize=1)  # ↳ Liest den Archivbaum für alle Seiten zusammen nur einmal.
+def archive_paths():  # ↳ Stellt vorhandene Dateien und Verzeichnisse der früheren Projektstruktur bereit.
+    listing=subprocess.check_output(['git','ls-tree','-rtz','--name-only',ARCHIVE_2D],cwd=ROOT)  # ↳ Liest nur die Namen aus dem festgelegten Commit.
+    return set(listing.decode().split('\0'))  # ↳ Behält Leerzeichen und Umlaute in den Pfaden bei.
+
+
 def check_page(path, *, public=True):  # ↳ Definiert die Funktion check_page
     if not path.is_file():  # ↳ Prüft die Bedingung not path.is_file()
         yield 0, "Seite fehlt"  # ↳ Gibt den nächsten Wert zurück und hält den Durchlauf offen.
@@ -102,6 +108,11 @@ def check_page(path, *, public=True):  # ↳ Definiert die Funktion check_page
             report = re.search(r"(?:TESTING-|/release-)(\d+(?:\.\d+){2,3})(?:\.md|/|$)", url.path)  # ↳ Setzt report auf re.search(r"(?:TESTING-|/release-)…
             if version and report and version != report[1]:  # ↳ Prüft die Bedingung version and report and version != report[1]
                 yield number, "Falsche Version im Nachweis " + link  # ↳ Gibt den nächsten Wert zurück und hält den Durchlauf offen.
+            if (ROOT/'.git').exists() and url.netloc=='github.com':  # ↳ Überprüft feste Archivlinks ohne Netz in jedem vollständigen Klon.
+                for kind in ('blob','tree'):  # ↳ Erfasst einzelne Dokumente ebenso wie frühere Unterordner.
+                    prefix=f'/{REPO}/{kind}/{ARCHIVE_2D}/'  # ↳ Begrenzt die Prüfung auf das dokumentierte Archiv.
+                    if url.path.startswith(prefix) and unquote(url.path[len(prefix):]) not in archive_paths():  # ↳ Prüft den Pfad ohne Abschnittsmarke.
+                        yield number,'Archivziel fehlt '+link  # ↳ Meldet die fehlerhafte Quellseite mit Zeilennummer.
             if url.scheme or url.netloc:  # ↳ Prüft die Bedingung url.scheme or url.netloc
                 continue  # ↳ Springt zum nächsten Durchlauf.
             target = (path.parent / unquote(url.path)).resolve() if url.path else path  # ↳ Setzt target auf (path.parent /…

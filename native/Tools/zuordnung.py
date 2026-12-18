@@ -2,6 +2,10 @@
 import csv, hashlib, io, re  # ↳ Bindet csv, hashlib, io, re ein.
 from collections import Counter, defaultdict  # ↳ Bindet collections import Counter, defaultdict ein.
 from pathlib import Path  # ↳ Bindet pathlib import Path ein.
+from bestand import git  # ↳ Liest historische Quelltexte als Daten aus der lokalen Git-Historie.
+
+ARCHIVE_2D = "81df079e4bafbd10081b274b15d4dea78f5a8ecaf7a24e96615f4ea3b5ee4586"  # ↳ Verweist auf den letzten vollständigen Stand vor der Auslagerung.
+
 def check(ok,why):  # ↳ Definiert die Funktion check
     if not ok: raise ValueError(why)  # ↳ Prüft die Bedingung not ok: raise ValueError(why)
 def bind(old,items,source):  # ↳ Definiert die Funktion bind
@@ -68,7 +72,12 @@ def enrich(root,main):  # ↳ Definiert die Funktion enrich
             inventory=read('Funktionen.tsv')  # ↳ Setzt inventory auf read('Funktionen.tsv')
             for archive_path in re.findall(r'A3/([\w/]+\.cs)',old):  # ↳ Steuert die Schleife mit archive_path in…
                 check('native/'+archive_path+'\t' in inventory,'Archivpfad fehlt '+archive_path)  # ↳ Prüft die Voraussetzung 'native/'+archive_path+'\t' in…
-        for file in re.findall(r'[\w/]+\.cs\b',('' if old.startswith('A3/') else old)+' '+now+' '+tests):  # ↳ Steuert die Schleife mit file in re.findall(r'[\w/]+\.cs\b',('' if…
+        if old.startswith('2D/'):  # ↳ Prüft die frühere Herkunft im festen Git-Stand des Sonnenhofs.
+            ref=re.fullmatch(r'2D/(Client/\w+\.cs) (\w+)',old)  # ↳ Erwartet eine konkrete C#-Datei und einen Methodennamen.
+            check(ref,'Ungültige Herkunft im 2D-Archiv '+old)  # ↳ Verhindert unvollständige oder abweichende Pfade.
+            original=git('show',ARCHIVE_2D+':native/'+ref[1],repo=root).decode('utf-8-sig')  # ↳ Liest die alte Datei ohne Ausführung und ohne Wechsel des Arbeitsbaums.
+            check(re.search(r'\bvoid\s+'+re.escape(ref[2])+r'\s*\(',original),'Historische Methode fehlt '+old)  # ↳ Belegt die frühere Methode für den Vergleich der Hofchronik.
+        for file in re.findall(r'[\w/]+\.cs\b',('' if old.startswith(('A3/','2D/')) else old)+' '+now+' '+tests):  # ↳ Steuert die Schleife mit file in re.findall(r'[\w/]+\.cs\b',('' if…
             check((root/'native'/file).is_file(),'Migrationspfad fehlt '+file)  # ↳ Prüft die Voraussetzung (root/'native'/file).is_file(),'Migrationspfad…
         migrations[k]=dict(earlier=old,prior=prior,current=now,migration=state,issue=todo,case=tests)  # ↳ Setzt migrations[k] auf dict(earlier=old,prior=prior,curre…
     check(set('031 050 071 072 075 076 077 078 081 086 087 091 092 107 117'.split())<=migrations.keys(),'Schwerpunkte fehlen')  # ↳ Prüft die Voraussetzung set('031 050 071 072 075 076 077 078 081 086…
@@ -105,7 +114,7 @@ def export(root,main,old,write,version):  # ↳ Definiert die Funktion export
 
 [Master](docs/Weitental2/MASTER_CONCEPT.md) · [Einzelbezüge](docs/Hofgarten/Rueckverfolgung.tsv) · [Audit](MECHANIKEN.tsv) · [Git-Prüfung](BESTANDSSCHUTZ.md)
 
-Der Vergleich erfasst die Hauptlinie und die separat archivierte Alpha 3. A3/ bezeichnet den Pfad unter native/ in der originalen Alpha-3-Historie im Archivzweig archiv/git-0.2.0.23. [Symbole](docs/Hofgarten/Archiv/Funktionen.tsv) und [Entscheidungen](docs/Hofgarten/Archiv/Entscheidungen.tsv) sind über den fachlichen BP-Bezug mit dieser Tabelle verbunden. Eine thematische Nähe belegt keine Methodengleichheit. Die Einzelabnahme bleibt offen. Originaltexte, gegenwärtige Umsetzung und Messergebnisse haben getrennte Status.
+Der Vergleich erfasst die Hauptlinie, den [Sonnenhof in 2D](https://github.com/themakina/Bloom-Prosper/tree/{ARCHIVE_2D}/native/Client) und die separat archivierte Alpha 3. Das Präfix 2D/ verweist auf den archivierten Sonnenhof. A3/ bezeichnet den Pfad unter native/ in der originalen Alpha-3-Historie im Archivzweig archiv/git-0.2.0.23. [Symbole](docs/Hofgarten/Archiv/Funktionen.tsv) und [Entscheidungen](docs/Hofgarten/Archiv/Entscheidungen.tsv) sind über den fachlichen BP-Bezug mit dieser Tabelle verbunden. Eine thematische Nähe belegt keine Methodengleichheit. Die Einzelabnahme bleibt offen. Originaltexte, gegenwärtige Umsetzung und Messergebnisse haben getrennte Status.
 
 ## Geprüfte Übergänge und gezielte offene Vergleiche
 

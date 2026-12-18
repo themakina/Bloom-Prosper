@@ -226,4 +226,4 @@ Berat wünscht einen Balance-Durchgang nach dem Vorbild anderer Hofsimulationen 
 
 Den Stand je Funktion findest du im [Anforderungsregister](FEATURE_REGISTRY.md). Weitere Pläne stehen im [Master-Konzept](docs/Weitental2/MASTER_CONCEPT.md).
 
-[Frühere Fassung im Archiv](Historie/Dokumentation/ROADMAP.md)
+[Frühere Fassung im Archiv](https://github.com/themakina/Bloom-Prosper/blob/81df079e4bafbd10081b274b15d4dea78f5a8ecaf7a24e96615f4ea3b5ee4586/Historie/Dokumentation/ROADMAP.md)

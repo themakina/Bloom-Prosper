@@ -1,4 +1,0 @@
-Linux · .NET 8.0.22 · zwei Schuppen, 24 Einzelchargen, erste Zelle voll, zweite leer. Kern ohne Anzeige oder Zwischenspeicher.
-Drei Kühlstufen · 7 × 2000 Aufrufe · ms je Aufruf min 0.0140, Median 0.0148, max 0.0214 · ca. 3904 verwaltete Byte pro Aufruf · Prüfwert 27244
-Drei Tourvarianten · 7 × 60 Aufrufe · ms je Aufruf min 0.6045, Median 0.7043, max 3.2908 · ca. 163504 verwaltete Byte pro Aufruf · Prüfwert 1380
-OK Ausgangshof nach beiden Messungen unverändert

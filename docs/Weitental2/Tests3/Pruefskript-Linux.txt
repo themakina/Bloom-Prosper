@@ -1,4 +1,0 @@
-OK WEITENTAL · Klickfolge · Handstart · Brunnen · Garten · Markt · Speicherung auf dem Weg
-OK WEITENTAL NEUSTART · Übergabe einmal · 43 €
-Beide Funktionstests erfolgreich.
-OK Zeitlimit · PowerShell 7 auf Linux · isolierter Testprozess mit 40 s Wartezeit · Abbruch nach 1 s gemeldet · Fehlercode 1 · Testprozess nicht mehr aktiv

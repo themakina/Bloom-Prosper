@@ -1,7 +1,0 @@
-Pfad	Symbol	Checks alt	TalTests alt	Vereinigung alt	Checks neu	TalTests neu	Vereinigung neu
-native/TalCore/ColdChain.cs	Tal.Valley.CompareCooling(int,int)	–	–	–	0	1	1
-native/TalCore/ColdChain.cs	Tal.Valley.ProjectCooling(int,int,int)	–	–	–	0	1	1
-native/TalCore/DispatchAdvice.cs	Tal.Valley.LoadingIssue(Shipment,int)	–	–	–	0	1	1
-native/TalCore/DispatchAdvice.cs	Tal.Valley.OtherLoads(Shipment)	–	–	–	0	1	1
-native/TalCore/DispatchAdvice.cs	Tal.Valley.OtherLoads(Shipment).Offer(string,Shipment)	–	–	–	0	1	1
-native/TalCore/Freight.cs	Tal.Valley.QuoteFreight(Shipment,QuoteRoutes ?).Blocked(string,FreightBlock)	–	–	–	0	1	1
