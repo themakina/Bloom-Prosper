@@ -8,7 +8,7 @@
 
 Deine Tomaten lassen die Blätter hängen. Brauchen sie Wasser oder stehen sie schon zu nass? In Bloom & Prosper lernst du deinen Garten mit jeder Ernte besser kennen. Du legst Beete an, kaufst im Fachmarkt ein und entscheidest, was du frisch verkaufst oder für später einkochst.
 
-**[Für Windows herunterladen](https://github.com/themakina/Bloom-Prosper/releases/latest)** · [Spielanleitung](WEITENTAL.md) · [Was ist neu?](CHANGELOG.md)
+**[Für Windows herunterladen](https://github.com/themakina/Bloom-Prosper/releases/latest)** · [Spielanleitung](WEITENTAL.md) · [Was ist neu?](CHANGELOG.md) · [Dokumentation](docs/README.md)
 
 ## Wie möchtest du anfangen?
 
@@ -44,12 +44,9 @@ Die [nächsten Ziele](ROADMAP.md) zeigen, wie sich Garten und Spielwelt weiteren
 <details>
 <summary><strong>Quellcode, Entwicklung und Tests</strong></summary>
 
-**[Projektstand für die Weiterentwicklung](PROJECT_STATUS.md)** · Der Entwicklungszweig `main` kann bereits neuere Änderungen enthalten als die veröffentlichte Version.
+[Projektstand](PROJECT_STATUS.md) · [Dokumentation nach Thema](docs/README.md) · [Godot-Projekt](native/Tal/project.godot)
 
-- [Projektregeln](AGENTS.md) · [Architektur](ARCHITECTURE.md)
-- [Godot-Projekt](native/Tal/project.godot) · [Windows-Build](BUILD_WINDOWS.md) · [Fachmarktvorschau](vorschau/README.md)
-- [Funktionsregister](FEATURE_REGISTRY.md) · [HTML-Register zum lokalen Öffnen](Anforderungsregister.html) · [KI-Zuordnung](docs/Hofgarten/KI.tsv)
-- [Bedienung](docs/Weitental2/UI_STANDARD.md) · [Grafik](docs/Weitental2/GRAFIK.md) · [Kataloge](docs/BloomContent/README.md) · [Bloom Studio](BLOOM_STUDIO.md)
-- [Prüfablauf](TESTING.md) · [Sicherung](BESTANDSSCHUTZ.md) · [Historie](Historie/Dokumentation/README.md)
+- [Windows-Build](BUILD_WINDOWS.md) · [Prüfablauf](TESTING.md)
+- [Funktionsregister](FEATURE_REGISTRY.md) · [HTML-Register zum lokalen Öffnen](Anforderungsregister.html)
 
 </details>

@@ -292,6 +292,61 @@ ware.apple · Frischware · Katalogisiert · Datenstruktur vollständig · Simul
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · apple
 
+<a id="ware.quince"></a>
+## Quitte
+
+ware.quince · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+7,00 € Grundpreis. Duftende Herbstfrucht. Roh hart, gekocht für Gelee und Brot.
+
+**Siehe auch** [Quitte](flora.md#fl-156) · [Quittengelee](rezept.md#rezept.quittengelee)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · quince
+
+<a id="ware.plum"></a>
+## Zwetschge
+
+ware.plum · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+5,00 € Grundpreis. Spätsommerfrucht für Kuchen und Mus.
+
+**Siehe auch** [Pflaume](flora.md#fl-148) · [Pflaumenmus](rezept.md#rezept.pflaumenmus)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · plum
+
+<a id="ware.apricot"></a>
+## Aprikose
+
+ware.apricot · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+8,00 € Grundpreis. Frühe Sommerfrucht, druckempfindlich.
+
+**Siehe auch** [Aprikose](flora.md#fl-005)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · apricot
+
+<a id="ware.peach"></a>
+## Pfirsich
+
+ware.peach · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+8,00 € Grundpreis. Saftige Sommerfrucht, kurz haltbar.
+
+**Siehe auch** [Pfirsich](flora.md#fl-147)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · peach
+
+<a id="ware.pomegranate"></a>
+## Granatapfel
+
+ware.pomegranate · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+12,00 € Grundpreis. Wärmeliebend. Braucht einen geschützten, sonnigen Platz.
+
+**Siehe auch** [Granatapfel](flora.md#fl-232)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · pomegranate
+
 <a id="ware.chard"></a>
 ## Mangold
 
@@ -440,11 +495,187 @@ ware.basil · Frischware · Katalogisiert · Datenstruktur vollständig · Simul
 
 ware.chive · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-8,50 € Grundpreis. Röhrige Blätter wachsen nach. Hier ist ein Bestand auf vier Schnitte begrenzt, auch wenn die Art mehrjährig ist.
+8,50 € Grundpreis. Bei Reife zurückschneiden, damit die röhrigen Blätter immer wieder nachwachsen. Normales Ernten räumt den Bestand nach vier Ernten.
 
 **Siehe auch** [Schnittlauch](flora.md#fl-176) · [Mila](firma.md#firma.cafe) · [Schnittlauch · Saatgut](saat.md#saat.chive)
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · chive
+
+<a id="ware.cucumber"></a>
+## Gurke
+
+ware.cucumber · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+8,75 € Grundpreis. Rankt am Boden wie die Zucchini und braucht viel Wasser. Zwei Gurken gleicher Güte ergeben ein Glas Gewürzgurken.
+
+**Siehe auch** [Gurke](flora.md#fl-071) · [Emil](firma.md#firma.inn) · [Gewürzgurken](rezept.md#rezept.cucjar) · [Gurke · Saatgut](saat.md#saat.cucumber)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · cucumber
+
+<a id="ware.cucjar"></a>
+## Gewürzgurken
+
+ware.cucjar · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+27,90 € Grundpreis.
+
+**Siehe auch** [Gewürzgurken](rezept.md#rezept.cucjar) · [Lotte](firma.md#firma.market)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · cucjar
+
+<a id="ware.onion"></a>
+## Zwiebel
+
+ware.onion · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+11,80 € Grundpreis. Eine Ernte. Trocken gelagert hält die Zwiebel lange. Nach Lauchgewächsen wie Schnittlauch bleibt die Familie gleich.
+
+**Siehe auch** [Zwiebel](flora.md#fl-222) · [Johann](firma.md#firma.mill) · [Zwiebelconfit](rezept.md#rezept.onionjar) · [Zwiebel · Saatgut](saat.md#saat.onion)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · onion
+
+<a id="ware.onionjar"></a>
+## Zwiebelconfit
+
+ware.onionjar · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+34,50 € Grundpreis.
+
+**Siehe auch** [Zwiebelconfit](rezept.md#rezept.onionjar) · [Emil](firma.md#firma.inn)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · onionjar
+
+<a id="ware.garlic"></a>
+## Knoblauch
+
+ware.garlic · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+15,60 € Grundpreis. Im Herbst stecken, im Winter ruhen lassen. Wenig Wasser, lange Lagerzeit. Dieselbe Familie wie Zwiebel und Schnittlauch.
+
+**Siehe auch** [Knoblauch](flora.md#fl-102) · [Emil](firma.md#firma.inn) · [Knoblauch · Saatgut](saat.md#saat.garlic)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · garlic
+
+<a id="ware.lambslettuce"></a>
+## Feldsalat
+
+ware.lambslettuce · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+7,90 € Grundpreis. Kleine Rosetten für Herbst und Winter. Verträgt Kälte und Halbschatten. Einmal geerntet, dann ist das Beet frei.
+
+**Siehe auch** [Feldsalat](flora.md#fl-053) · [Mila](firma.md#firma.cafe) · [Feldsalat · Saatgut](saat.md#saat.lambslettuce)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · lambslettuce
+
+<a id="ware.parsley"></a>
+## Petersilie
+
+ware.parsley · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+6,95 € Grundpreis. Langsamer Start, dann vier Schnitte. Nicht nach Möhre, Fenchel oder Sellerie setzen, alle sind Doldenblütler.
+
+**Siehe auch** [Petersilie](flora.md#fl-145) · [Mila](firma.md#firma.cafe) · [Petersilie · Saatgut](saat.md#saat.parsley)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · parsley
+
+<a id="ware.fennel"></a>
+## Fenchel
+
+ware.fennel · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+12,60 € Grundpreis. Geerntet wird die verdickte Blattbasis. Gleichmäßig feucht halten, sonst schießt er. Dieselbe Familie wie Möhre.
+
+**Siehe auch** [Fenchel](flora.md#fl-055) · [Emil](firma.md#firma.inn) · [Fenchel · Saatgut](saat.md#saat.fennel)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · fennel
+
+<a id="ware.broccoli"></a>
+## Brokkoli
+
+ware.broccoli · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+14,40 € Grundpreis. Geerntet wird die grüne Blütenknospe. Danach treiben kleinere Seitenröschen nach. Viel Stickstoff, kühle Zeit bevorzugt.
+
+**Siehe auch** [Brokkoli](flora.md#fl-022) · [Johann](firma.md#firma.mill) · [Brokkoli · Saatgut](saat.md#saat.broccoli)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · broccoli
+
+<a id="ware.watermelon"></a>
+## Wassermelone
+
+ware.watermelon · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+38,50 € Grundpreis. Braucht den ganzen Sommer, Wärme und tiefe Wurzeln. Eine große Frucht je Beet, gefragt im Wiesencafé.
+
+**Siehe auch** [Wassermelone](flora.md#fl-201) · [Mila](firma.md#firma.cafe) · [Wassermelone · Saatgut](saat.md#saat.watermelon)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · watermelon
+
+<a id="ware.broadbean"></a>
+## Ackerbohne
+
+ware.broadbean · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+8,90 € Grundpreis. Früh säen, verträgt Kühle. Zwei Pflückdurchgänge mit wenig Stickstoff. Nach Erbse und Buschbohne bleibt die Familie gleich.
+
+**Siehe auch** [Ackerbohne](flora.md#fl-001) · [Johann](firma.md#firma.mill) · [Ackerbohne · Saatgut](saat.md#saat.broadbean)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · broadbean
+
+<a id="ware.potato"></a>
+## Kartoffel
+
+ware.potato · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+13,20 € Grundpreis. Knollen tief anhäufeln. Grüne Knollen und das Kraut nicht essen. Nicht nach Tomate, beide sind Nachtschattengewächse.
+
+**Siehe auch** [Kartoffel](flora.md#fl-096) · [Johann](firma.md#firma.mill) · [Kartoffelsalat](rezept.md#rezept.potsalad) · [Kartoffel · Saatgut](saat.md#saat.potato)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · potato
+
+<a id="ware.potsalad"></a>
+## Kartoffelsalat
+
+ware.potsalad · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+49,50 € Grundpreis.
+
+**Siehe auch** [Kartoffelsalat](rezept.md#rezept.potsalad) · [Mila](firma.md#firma.cafe)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · potsalad
+
+<a id="ware.celery"></a>
+## Sellerie
+
+ware.celery · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+11,40 € Grundpreis. Lange Kultur mit hohem Kalibedarf. Die Knolle lagert gut. Dieselbe Familie wie Möhre, Petersilie und Fenchel.
+
+**Siehe auch** [Sellerie](flora.md#fl-180) · [Emil](firma.md#firma.inn) · [Sellerie · Saatgut](saat.md#saat.celery)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · celery
+
+<a id="ware.mint"></a>
+## Pfefferminze
+
+ware.mint · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+7,60 € Grundpreis. Mag Halbschatten. Zurückschneiden lässt die Wurzeln stehen. Normales Ernten räumt nach vier Ernten. Frisch fürs Café oder als Sirup.
+
+**Siehe auch** [Pfefferminze](flora.md#fl-146) · [Mila](firma.md#firma.cafe) · [Minzsirup](rezept.md#rezept.mintsyrup) · [Pfefferminze · Saatgut](saat.md#saat.mint)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · mint
+
+<a id="ware.mintsyrup"></a>
+## Minzsirup
+
+ware.mintsyrup · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+16,90 € Grundpreis.
+
+**Siehe auch** [Minzsirup](rezept.md#rezept.mintsyrup) · [Mila](firma.md#firma.cafe)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · mintsyrup
 
 <a id="ware.apfelmus"></a>
 ## Apfelmus
@@ -489,3 +720,25 @@ ware.apfelkraut · Küchenware · Katalogisiert · Datenstruktur vollständig ·
 **Siehe auch** [Apfelkraut](rezept.md#rezept.apfelkraut)
 
 **Belege** [spiel](Quellen.md#spiel) · JarIcon · 75351e
+
+<a id="ware.pflaumenmus"></a>
+## Pflaumenmus
+
+ware.pflaumenmus · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+24,90 € Grundpreis. 30 Tage ab Fertigstellung.
+
+**Siehe auch** [Pflaumenmus](rezept.md#rezept.pflaumenmus)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · 5b2a4a
+
+<a id="ware.quittengelee"></a>
+## Quittengelee
+
+ware.quittengelee · Küchenware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+28,90 € Grundpreis. 45 Tage ab Fertigstellung.
+
+**Siehe auch** [Quittengelee](rezept.md#rezept.quittengelee)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · d9902f

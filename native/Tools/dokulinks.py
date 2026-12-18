@@ -18,8 +18,14 @@ PAGES = ("README.md", "WEITENTAL.md", "docs/Weitental2/SPIELTIPPS.md",
          "AGENTS.md", "DEVELOPMENT_STANDARDS.md", "docs/Weitental2/GRAFIK.md",
          "docs/Weitental2/TESTING.md", "docs/Weitental2/FRISCHE.md",
          "docs/Weitental2/MASTER_CONCEPT.md", "docs/Weitental2/ARCHITECTURE.md",
-         "docs/Weitental2/UI_STANDARD.md", "AI_ARCHITECTURE.md", "AI_TESTING.md",
-         "AI_BALANCING.md", "TECHNICAL_DEBT.md", "SAVE_FORMAT.md", "ASSET_GUIDE.md")
+         "docs/Weitental2/UI_STANDARD.md", "TECHNICAL_DEBT.md", "SECURITY.md",
+         "docs/README.md", "docs/BloomContent/README.md", "docs/BloomContent/Quellen.md",
+         "Historie/Dokumentation/README.md",
+         "docs/Entwicklung/Spielwelt.md", "docs/Entwicklung/KI-Pruefungen.md",
+         "docs/Entwicklung/Kataloge.md", "docs/Entwicklung/Spielstaende.md",
+         "docs/Entwicklung/Gestaltung.md", "Historie/Dokumentation/Dorfleben.md",
+         "Historie/Dokumentation/Leistung.md", "Historie/Dokumentation/Spielidee.md",
+         "Historie/Dokumentation/Sonnenhof.md", "Historie/Dokumentation/Uebernahme.md")
 LINK = re.compile(r'\]\(([^)\s]+)\)|<img\b[^>]*\bsrc="([^"]+)"')
 HEADING = re.compile(r"^(#{1,6})\s+(.+)$")
 
@@ -45,7 +51,26 @@ def anchor(title):
     return re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-")
 
 
-def check_page(path):
+@lru_cache(maxsize=None)
+def section_ids(path):
+    """Include explicit catalogue anchors as well as Markdown headings."""
+    ids = set()
+    for _, row in lines(path):
+        if heading := HEADING.match(row):
+            ids.add(anchor(heading[2]))
+        ids.update(re.findall(r'<a (?:id|name)="([^"]+)"', row))
+    return ids
+
+
+def markdown_files():
+    """Only inspect tracked Markdown. A source ZIP still has the public pages."""
+    if not (ROOT / ".git").exists():
+        return set(PAGES)
+    paths = subprocess.check_output(["git", "ls-files", "-z", "--", "*.md"], cwd=ROOT)
+    return set(PAGES).union(filter(None, paths.decode().split("\0")))
+
+
+def check_page(path, *, public=True):
     if not path.is_file():
         yield 0, "Seite fehlt"
         return
@@ -55,7 +80,7 @@ def check_page(path):
     version = None
     for number, line in lines(path):
         match = HEADING.match(line)
-        if match:
+        if public and match:
             depth, title = len(match[1]), match[2].strip()
             if depth > level + 1:
                 yield number, "Überschriftenebene übersprungen"
@@ -67,7 +92,7 @@ def check_page(path):
             if path.name == "CHANGELOG.md" and depth == 2:
                 version = title.split(" ")[0]
         for image in re.findall(r"<img\b[^>]+>", line, re.I):
-            if not re.search(r'\balt="[^"]*"', image):
+            if public and not re.search(r'\balt="[^"]*"', image):
                 yield number, "Alternativtext der Grafik fehlt"
         for md, img in LINK.findall(line):
             link = md or img
@@ -84,12 +109,11 @@ def check_page(path):
             if not target.is_relative_to(ROOT) or not target.exists():
                 yield number, "Ziel fehlt " + link
             elif url.fragment and target.suffix == ".md":
-                ids = {anchor(h[2]) for _, row in lines(target) if (h := HEADING.match(row))}
-                if unquote(url.fragment) not in ids:
+                if unquote(url.fragment) not in section_ids(target):
                     yield number, "Abschnitt fehlt " + link
     if path == ROOT / "README.md" and PUBLIC + "/releases/latest" not in links:
         yield 0, "Auf der Startseite fehlt der Link zur aktuellen Windows-Version"
-    if titles != 1:
+    if public and titles != 1:
         yield 0, "Genau ein Seitentitel erwartet"
 
 
@@ -98,7 +122,8 @@ def open_public(address):
     if url.scheme != "https" or url.hostname not in {
         "github.com", "api.github.com", "raw.githubusercontent.com",
         "docs.godotengine.org", "store.steampowered.com", "huggingface.co",
-        "www.usgs.gov", "www.fao.org", "www.hvv-neukirchen.de",
+        "www.bibb.de", "www.bundessortenamt.de", "www.landwirtschaftskammer.de",
+        "www.verbraucherzentrale.de", "www.usgs.gov", "www.fao.org", "www.hvv-neukirchen.de",
         "www.dorsten.de", "www.rockstargames.com"
     }:
         raise ValueError("Externes Ziel vor Abruf prüfen")
@@ -260,12 +285,14 @@ def main():
     parser.add_argument("--extern", action="store_true", help="Erreichbarkeit externer Seiten prüfen")
     parser.add_argument("--download", action="store_true", help="Aktuelle Windows-ZIP abrufen und SHA-256 prüfen")
     args = parser.parse_args()
-    errors = [(name, n, msg) for name in PAGES for n, msg in check_page(ROOT / name)]
+    files = markdown_files()
+    errors = [(name, n, msg) for name in sorted(files)
+              for n, msg in check_page(ROOT / name, public=name in PAGES)]
     for name, n, msg in errors:
         print(f"{name}:{n} {msg}")
     if errors:
         return 1
-    print(f"OK · {len(PAGES)} Seiten · Überschriften, interne Links, Bilder und Versionsverweise")
+    print(f"OK · Interne Links auf {len(files)} Seiten · Überschriften, Bilder und Versionsverweise auf {len(PAGES)} Einstiegsseiten")
     failed = False
     if args.extern:
         try:

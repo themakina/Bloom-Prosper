@@ -1,6 +1,6 @@
-# Bloom & Prosper – Deine Welt, dein Hof
+# Sonnenhof spielen · Version 0.2.0
 
-> Historischer Stand 0.2.0. Für die laufende 3D-Entwicklung gelten die [aktuellen Unterlagen](docs/Weitental2/MASTER_CONCEPT.md) und das [Prüfregister](FEATURE_REGISTRY.md).
+[Archiv](README.md) · [Heutiges Spiel](../../WEITENTAL.md) · [Regeln der damaligen Spielwelt](Dorfleben.md)
 
 **Version 0.2.0 · Erste native Windows-Vorabfassung · 13. Dezember 2026**
 
@@ -8,9 +8,9 @@ In deinem Sonnenhof reifen acht Kulturen. Gestalte die Lichtung, versorge die He
 
 ## Spielen
 
-Das Windows-Paket vollständig entpacken und **BloomAndProsper.exe** öffnen. Die PCK-Datei, die Laufzeit im Unterordner und die EXE bleiben zusammen. Du brauchst weder Server noch Konto, Browser oder Godot-Editor. Die [Kurzanleitung](native/SPIELSTART.txt) gehört zum Paket. Die Windows-Ausgabe wurde unter Linux exportiert. Der Start auf einem Windows-PC steht noch aus.
+Das Windows-Paket vollständig entpacken und **BloomAndProsper.exe** öffnen. Die PCK-Datei, die Laufzeit im Unterordner und die EXE bleiben zusammen. Du brauchst weder Server noch Konto, Browser oder Godot-Editor. Die [Kurzanleitung](../../native/SPIELSTART.txt) gehört zum Paket. Die Windows-Ausgabe wurde unter Linux exportiert. Der Start auf einem Windows-PC steht noch aus.
 
-Die vorliegende Quellfassung enthält die vollständige Godot-Lösung. So [baust du das Windows-Paket](BUILD_WINDOWS.md). Die frühere Einzeldatei und die [bebilderte Spielanleitung für 0.1.1](Bloom-Prosper-Spielanleitung.pdf) bleiben als spielbare Referenz erhalten. Die weitere Entwicklung gilt der Desktopfassung.
+Die vorliegende Quellfassung enthält die vollständige Godot-Lösung. So [baust du das Windows-Paket](../../BUILD_WINDOWS.md). Die frühere Einzeldatei und die [bebilderte Spielanleitung für 0.1.1](../../Bloom-Prosper-Spielanleitung.pdf) bleiben als spielbare Referenz erhalten. Die weitere Entwicklung gilt der Desktopfassung.
 
 ## Ein erster Tag
 
@@ -47,13 +47,13 @@ Die drei Plätze liegen unter `%LOCALAPPDATA%\BloomAndProsper`. Unter F2 findest
 
 | Thema | Dokumente |
 | --- | --- |
-| Vorgaben | [Gemeinsamer Masterauftrag](Bloom-Prosper-Masterauftrag.md) · [Anforderungsregister](FEATURE_REGISTRY-0.2.0.md) |
-| Meilensteine | [Projektstand](PROJECT_STATUS.md) · [Roadmap](ROADMAP.md) · [Änderungen](CHANGELOG.md) |
-| Spielgestaltung | [Design](GAME_DESIGN.md) · [Balance](GAME_BALANCE.md) · [Grafik](ASSET_GUIDE.md) |
-| Technik | [Architektur](ARCHITECTURE.md) · [Übertragung](MIGRATION.md) · [Speicherformat](SAVE_FORMAT.md) · [Erweiterungen](MODDING.md) |
-| Bau und Nachweise | [Windows](BUILD_WINDOWS.md) · [Tests](TESTING.md) · [Leistung](PERFORMANCE.md) · [Messwerte](BENCHMARKS.md) |
-| Bloom Intelligence | [Architektur](AI_ARCHITECTURE.md) · [Ereignisse](EVENT_SYSTEM.md) · [Verhalten](NPC_BEHAVIOR.md) · [Welt](WORLD_SIMULATION.md) |
-| Generierung und Prüfung | [Zufall](PROCEDURAL_GENERATION.md) · [Balance](AI_BALANCING.md) · [KI-Tests](AI_TESTING.md) |
+| Vorgaben | [Gemeinsamer Masterauftrag](../../Bloom-Prosper-Masterauftrag.md) · [Anforderungsregister](../../FEATURE_REGISTRY-0.2.0.md) |
+| Meilensteine | [Projektstand](../../PROJECT_STATUS.md) · [Roadmap](../../ROADMAP.md) · [Änderungen](../../CHANGELOG.md) |
+| Spielgestaltung | [Design](Spielidee.md#spielidee-im-sonnenhof) · [Balance](../../GAME_BALANCE.md) · [Grafik](../../docs/Entwicklung/Gestaltung.md) |
+| Technik | [Architektur](../../ARCHITECTURE.md) · [Übertragung](Uebernahme.md) · [Speicherformat](../../docs/Entwicklung/Spielstaende.md) · [Erweiterungen](Uebernahme.md#inhaltsdaten-und-geplante-erweiterungen) |
+| Bau und Nachweise | [Windows](../../BUILD_WINDOWS.md) · [Tests](../../TESTING.md) · [Leistung](Leistung.md#laufzeit-und-skalierung) · [Messwerte](Leistung.md#messprotokoll) |
+| Bloom Intelligence | [Architektur](../../docs/Entwicklung/Spielwelt.md) · [Ereignisse](Dorfleben.md#ereignisse-und-ihre-folgen) · [Verhalten](Dorfleben.md#käufer-und-figuren) · [Welt](Dorfleben.md#welt-und-zeittakte) |
+| Generierung und Prüfung | [Zufall](Dorfleben.md#kontrollierter-zufall-und-meldungen) · [Balance](Dorfleben.md#gewichtung-regionaler-kaufanfragen) · [KI-Tests](../../docs/Entwicklung/KI-Pruefungen.md) |
 
 Der von Godot unabhängige Kern lässt sich im Projektordner mit `dotnet run --project native/Checks -c Release` testen. Die Referenz bleibt mit `node build.mjs` und `node --test tests/*.test.mjs` reproduzierbar.
 

@@ -4,7 +4,7 @@
 
 ## Die Obstwiese
 
-Die [vier Varianten des Kulturapfels](../../CONTENT_LIBRARY.md) erweitern den früheren allgemeinen Baum. Diese Sorten erscheinen im Hofatlas und ändern die 231 historischen Namensbegriffe des Pflanzenbuchs nicht. Gleiche Sorten teilen sich keinen Fremdpollenbonus. Bramley kann ihn erhalten. Der Abstand allein entscheidet den Bonus nicht. Bei der Wahl zählen auch Alter, Lagerdauer, mögliche Frischverkäufe und die freie Küche. Die Daten bilden spielerische Zeiträume ab. Weitere Unterlagen, Krankheitsdruck, Insektenflug, individuelle Veredelung und regionale Bewährung bleiben Forschungs- und Ausbauaufgaben.
+Die [vier Varianten des Kulturapfels](../Entwicklung/Kataloge.md) erweitern den früheren allgemeinen Baum. Diese Sorten erscheinen im Hofatlas und ändern die 231 historischen Namensbegriffe des Pflanzenbuchs nicht. Gleiche Sorten teilen sich keinen Fremdpollenbonus. Bramley kann ihn erhalten. Der Abstand allein entscheidet den Bonus nicht. Bei der Wahl zählen auch Alter, Lagerdauer, mögliche Frischverkäufe und die freie Küche. Die Daten bilden spielerische Zeiträume ab. Weitere Unterlagen, Krankheitsdruck, Insektenflug, individuelle Veredelung und regionale Bewährung bleiben Forschungs- und Ausbauaufgaben.
 
 ## Die erste Entscheidung am Beet
 

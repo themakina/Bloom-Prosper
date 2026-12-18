@@ -1,6 +1,6 @@
 # Lokale Daten und Fehlergrenzen
 
-[Master](docs/Weitental2/MASTER_CONCEPT.md) · [Spielstände](SAVE_FORMAT.md) · [Prüfbericht](CODE_QUALITY.md)
+[Master](docs/Weitental2/MASTER_CONCEPT.md) · [Spielstände](docs/Entwicklung/Spielstaende.md) · [Prüfbericht](CODE_QUALITY.md)
 
 **BPTAL02** prüft Dateikennung, begrenzte Größen, SHA-256, vollständig konsumierte Brotli-Daten und eine erneut serialisierte Feldstruktur. Die Prüfsumme deckt zufällige Beschädigungen auf. Wer die Daten ändern und die Prüfsumme neu berechnen kann, ist damit nicht authentifiziert. Deshalb prüfen [SnapshotRules](native/TalCore/SnapshotRules.cs) und der Kern nach dem Lesen fachliche Invarianten. Eine ungültige Hauptdatei darf nur über eine gültige Sicherung wiederhergestellt werden. Alte Dateivarianten nur mit tatsächlich verfügbaren Referenzen freigeben.
 

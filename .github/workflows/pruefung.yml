@@ -84,6 +84,8 @@ jobs:
         working-directory: src
         run: |
           dotnet build native/TalTests -m:1 -c Release -v:q
+          python3 -B native/Tools/inhalte.py check
+          python3 -B native/Tools/inhalte.py audit
           dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll | tee "$RUNNER_TEMP/kern.txt"
           if grep -E '^(ERROR|FEHLER|Unhandled exception|SCRIPT ERROR)' "$RUNNER_TEMP/kern.txt"; then exit 1; fi
           echo "$(grep -c '^OK ' "$RUNNER_TEMP/kern.txt") OK-Zeilen im Kern"

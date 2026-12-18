@@ -1,6 +1,6 @@
 # Bloom & Prosper
 
-Einstieg über [Projektstand](PROJECT_STATUS.md). GitHub `themakina/Bloom-Prosper` auf `main` ist die Quelle für neue Arbeiten. Lokale ZIP-Dateien, die Browser-Vorschau, Paket-Tags und [historische Anleitungen](Historie/Dokumentation/README.md) dienen anderen Zwecken. Nach dem Abruf mit `python3 -B native/Tools/projektstand.py` den Abstand zur letzten Prüfung feststellen. Bei parallelen Änderungen vor der Integration erneut abrufen und auf dem neuen Stand abgleichen.
+Einstieg über [Projektstand](PROJECT_STATUS.md) und [Dokumentation nach Thema](docs/README.md). GitHub `themakina/Bloom-Prosper` auf `main` ist die Quelle für neue Arbeiten. Lokale ZIP-Dateien, die Browser-Vorschau, Paket-Tags und [historische Anleitungen](Historie/Dokumentation/README.md) dienen anderen Zwecken. Nach dem Abruf mit `python3 -B native/Tools/projektstand.py` den Abstand zur letzten Prüfung feststellen. Bei parallelen Änderungen vor der Integration erneut abrufen und auf dem neuen Stand abgleichen.
 
 Verbindlich für das ganze Repository und jede Folgesitzung ist [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md), einschließlich der dortigen Register- und Sicherungsregeln. Vor jeder Änderung und vor jeder Übergabe gilt dort der [Abgleich bei jeder Änderung](DEVELOPMENT_STANDARDS.md#abgleich-bei-jeder-änderung), auch für kleine Korrekturen, Zahlenwerte, Texte und Tests.
 

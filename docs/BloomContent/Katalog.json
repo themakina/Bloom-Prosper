@@ -960,6 +960,28 @@
           "evidence": "",
           "playable": true,
           "key": "lamp"
+        },
+        {
+          "id": "dekor.terrace",
+          "name": "Gartenterrasse",
+          "section": "Planbar",
+          "links": [],
+          "source": "spiel",
+          "description": "Pflaster, Sitzgruppe, Schirm und Staudenbeet als Einheit. Der Platz bleibt für Möbel reserviert. Frei drehbar und versetzbar. Grundpreis 48,00 €",
+          "category": "dekor",
+          "visual": "WorldView · terrace",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "terrace"
         }
       ]
     },
@@ -1370,7 +1392,13 @@
             "ware.jam",
             "ware.egg",
             "ware.basil",
-            "ware.chive"
+            "ware.chive",
+            "ware.lambslettuce",
+            "ware.parsley",
+            "ware.watermelon",
+            "ware.potsalad",
+            "ware.mint",
+            "ware.mintsyrup"
           ],
           "source": "spiel",
           "description": "Das Wiesencafé sucht Zutaten für den nächsten Kuchen.",
@@ -1400,7 +1428,11 @@
             "ware.chard",
             "ware.beet",
             "ware.kohlrabi",
-            "ware.bean"
+            "ware.bean",
+            "ware.onion",
+            "ware.broccoli",
+            "ware.broadbean",
+            "ware.potato"
           ],
           "source": "spiel",
           "description": "Die Mühle packt Gemüsekörbe für die Gäste.",
@@ -1433,7 +1465,12 @@
             "ware.kale",
             "ware.pea",
             "ware.beanjar",
-            "ware.zucchini"
+            "ware.zucchini",
+            "ware.cucumber",
+            "ware.onionjar",
+            "ware.garlic",
+            "ware.fennel",
+            "ware.celery"
           ],
           "source": "spiel",
           "description": "Die Küche im Gasthaus plant ein Abendessen.",
@@ -1461,7 +1498,8 @@
             "ware.broth",
             "ware.aspic",
             "ware.peasoup",
-            "ware.zucjar"
+            "ware.zucjar",
+            "ware.cucjar"
           ],
           "source": "spiel",
           "description": "Am Markt fehlen noch Blumen für einen Strauß.",
@@ -1521,18 +1559,24 @@
           "id": "FL-001",
           "name": "Ackerbohne",
           "section": "Art",
-          "links": [],
+          "links": [
+            "ware.broadbean"
+          ],
           "source": "flora:vegDE",
-          "description": "Vicia faba · Fabaceae · Puffbohne,Dicke Bohne",
+          "description": "Vicia faba · Fabaceae · Puffbohne,Dicke Bohne · Früh säen, verträgt Kühle. Zwei Pflückdurchgänge mit wenig Stickstoff. Nach Erbse und Buschbohne bleibt die Familie gleich.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · broadbean",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-001"
         },
         {
@@ -1599,18 +1643,24 @@
           "id": "FL-005",
           "name": "Aprikose",
           "section": "Art",
-          "links": [],
+          "links": [
+            "ware.apricot"
+          ],
           "source": "flora:vegDE",
-          "description": "Prunus armeniaca · Rosaceae · Marille",
+          "description": "Prunus armeniaca · Rosaceae · Marille · Im Baumenü pflanzen. Blüht früh und leidet unter Spätfrost. Sonnigen, geschützten Platz wählen.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · apricot",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-005"
         },
         {
@@ -1911,18 +1961,24 @@
           "id": "FL-022",
           "name": "Brokkoli",
           "section": "Kulturform",
-          "links": [],
+          "links": [
+            "ware.broccoli"
+          ],
           "source": "flora:kol2,flora:vegDE",
-          "description": "Brassica oleracea · Brassicaceae · Spargelkohl · Eine weitere Kulturform derselben Art wie Grünkohl und Kohlrabi.",
+          "description": "Brassica oleracea · Brassicaceae · Spargelkohl · Eine weitere Kulturform derselben Art wie Grünkohl und Kohlrabi. · Geerntet wird die grüne Blütenknospe. Danach treiben kleinere Seitenröschen nach. Viel Stickstoff, kühle Zeit bevorzugt.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · broccoli",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-022"
         },
         {
@@ -2487,18 +2543,24 @@
           "id": "FL-053",
           "name": "Feldsalat",
           "section": "Art",
-          "links": [],
+          "links": [
+            "ware.lambslettuce"
+          ],
           "source": "flora:vegDE",
-          "description": "Valerianella locusta · Caprifoliaceae · Vogerlsalat,Rapunzel",
+          "description": "Valerianella locusta · Caprifoliaceae · Vogerlsalat,Rapunzel · Kleine Rosetten für Herbst und Winter. Verträgt Kälte und Halbschatten. Einmal geerntet, dann ist das Beet frei.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · lambslettuce",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-053"
         },
         {
@@ -2523,18 +2585,24 @@
           "id": "FL-055",
           "name": "Fenchel",
           "section": "Art",
-          "links": [],
+          "links": [
+            "ware.fennel"
+          ],
           "source": "flora:vegDE",
-          "description": "Foeniculum vulgare · Apiaceae",
+          "description": "Foeniculum vulgare · Apiaceae · Geerntet wird die verdickte Blattbasis. Gleichmäßig feucht halten, sonst schießt er. Dieselbe Familie wie Möhre.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · fennel",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-055"
         },
         {
@@ -2817,18 +2885,24 @@
           "id": "FL-071",
           "name": "Gurke",
           "section": "Art",
-          "links": [],
+          "links": [
+            "ware.cucumber"
+          ],
           "source": "flora:vegDE",
-          "description": "Cucumis sativus · Cucurbitaceae",
+          "description": "Cucumis sativus · Cucurbitaceae · Rankt am Boden wie die Zucchini und braucht viel Wasser. Zwei Gurken gleicher Güte ergeben ein Glas Gewürzgurken.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · cucumber",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-071"
         },
         {
@@ -3273,18 +3347,24 @@
           "id": "FL-096",
           "name": "Kartoffel",
           "section": "Art",
-          "links": [],
+          "links": [
+            "ware.potato"
+          ],
           "source": "flora:vegDE",
-          "description": "Solanum tuberosum · Solanaceae · Erdapfel · Vorsicht",
+          "description": "Solanum tuberosum · Solanaceae · Erdapfel · Vorsicht · Knollen tief anhäufeln. Grüne Knollen und das Kraut nicht essen. Nicht nach Tomate, beide sind Nachtschattengewächse.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · potato",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-096"
         },
         {
@@ -3381,18 +3461,24 @@
           "id": "FL-102",
           "name": "Knoblauch",
           "section": "Art",
-          "links": [],
+          "links": [
+            "ware.garlic"
+          ],
           "source": "flora:vegDE",
-          "description": "Allium sativum · Amaryllidaceae",
+          "description": "Allium sativum · Amaryllidaceae · Im Herbst stecken, im Winter ruhen lassen. Wenig Wasser, lange Lagerzeit. Dieselbe Familie wie Zwiebel und Schnittlauch.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · garlic",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-102"
         },
         {
@@ -3613,7 +3699,7 @@
             "ware.lavender"
           ],
           "source": "flora:lav",
-          "description": "Lavandula angustifolia · Lamiaceae · Echter Lavendel · Im Beet ist Echter Lavendel gemeint. Zum zweiten Schnitt weiter versorgen.",
+          "description": "Lavandula angustifolia · Lamiaceae · Echter Lavendel · Echten Lavendel bei Reife zurückschneiden. Die Wurzeln bleiben auch nach dem zweiten Schnitt und treiben bei guter Versorgung neu aus.",
           "category": "flora",
           "visual": "PlantBook · lavender",
           "dependencies": [],
@@ -4179,72 +4265,96 @@
           "id": "FL-145",
           "name": "Petersilie",
           "section": "Kulturform",
-          "links": [],
+          "links": [
+            "ware.parsley"
+          ],
           "source": "flora:vegDE",
-          "description": "Petroselinum crispum · Apiaceae · Blattpetersilie",
+          "description": "Petroselinum crispum · Apiaceae · Blattpetersilie · Langsamer Start, dann vier Schnitte. Nicht nach Möhre, Fenchel oder Sellerie setzen, alle sind Doldenblütler.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · parsley",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-145"
         },
         {
           "id": "FL-146",
           "name": "Pfefferminze",
           "section": "Hybride",
-          "links": [],
+          "links": [
+            "ware.mint"
+          ],
           "source": "flora:mint",
-          "description": "Mentha × piperita · Lamiaceae · Pfefferminz · Hybride aus Wasserminze und Grüner Minze. Die Gattung umfasst weitere Arten.",
+          "description": "Mentha × piperita · Lamiaceae · Pfefferminz · Hybride aus Wasserminze und Grüner Minze. Die Gattung umfasst weitere Arten. · Mag Halbschatten. Zurückschneiden lässt die Wurzeln stehen. Normales Ernten räumt nach vier Ernten. Frisch fürs Café oder als Sirup.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · mint",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-146"
         },
         {
           "id": "FL-147",
           "name": "Pfirsich",
           "section": "Art",
-          "links": [],
+          "links": [
+            "ware.peach"
+          ],
           "source": "flora:vegDE",
-          "description": "Prunus persica · Rosaceae",
+          "description": "Prunus persica · Rosaceae · Im Baumenü pflanzen. Selbstfruchtbar, Früchte kurz haltbar. Sonnigen Platz wählen.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · peach",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-147"
         },
         {
           "id": "FL-148",
           "name": "Pflaume",
           "section": "Art",
-          "links": [],
+          "links": [
+            "ware.plum"
+          ],
           "source": "flora:vegDE",
-          "description": "Prunus domestica · Rosaceae",
+          "description": "Prunus domestica · Rosaceae · Im Baumenü pflanzen. Selbstfruchtbar, ein zweiter Zwetschgenbaum in acht Metern hebt den Ertrag.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · plum",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-148"
         },
         {
@@ -4377,18 +4487,24 @@
           "id": "FL-156",
           "name": "Quitte",
           "section": "Art",
-          "links": [],
+          "links": [
+            "ware.quince"
+          ],
           "source": "flora:vegDE",
-          "description": "Cydonia oblonga · Rosaceae",
+          "description": "Cydonia oblonga · Rosaceae · Im Baumenü pflanzen. Selbstfruchtbar, trägt spät im Herbst. Vier Meter Abstand halten.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · quince",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-156"
         },
         {
@@ -4759,7 +4875,7 @@
             "ware.chive"
           ],
           "source": "flora:chive,flora:vegDE",
-          "description": "Allium schoenoprasum · Amaryllidaceae · Graslauch · Röhrige Blätter wachsen nach. Hier ist ein Bestand auf vier Schnitte begrenzt, auch wenn die Art mehrjährig ist.",
+          "description": "Allium schoenoprasum · Amaryllidaceae · Graslauch · Bei Reife zurückschneiden, damit die röhrigen Blätter immer wieder nachwachsen. Normales Ernten räumt den Bestand nach vier Ernten.",
           "category": "flora",
           "visual": "PlantBook · chive",
           "dependencies": [],
@@ -4833,18 +4949,24 @@
           "id": "FL-180",
           "name": "Sellerie",
           "section": "Art",
-          "links": [],
+          "links": [
+            "ware.celery"
+          ],
           "source": "flora:vegDE",
-          "description": "Apium graveolens · Apiaceae",
+          "description": "Apium graveolens · Apiaceae · Lange Kultur mit hohem Kalibedarf. Die Knolle lagert gut. Dieselbe Familie wie Möhre, Petersilie und Fenchel.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · celery",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-180"
         },
         {
@@ -5229,18 +5351,24 @@
           "id": "FL-201",
           "name": "Wassermelone",
           "section": "Art",
-          "links": [],
+          "links": [
+            "ware.watermelon"
+          ],
           "source": "flora:vegDE",
-          "description": "Citrullus lanatus · Cucurbitaceae",
+          "description": "Citrullus lanatus · Cucurbitaceae · Braucht den ganzen Sommer, Wärme und tiefe Wurzeln. Eine große Frucht je Beet, gefragt im Wiesencafé.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · watermelon",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-201"
         },
         {
@@ -5613,19 +5741,49 @@
           "id": "FL-222",
           "name": "Zwiebel",
           "section": "Art",
-          "links": [],
+          "links": [
+            "ware.onion"
+          ],
           "source": "flora:vegDE",
-          "description": "Allium cepa · Amaryllidaceae · Küchenzwiebel",
+          "description": "Allium cepa · Amaryllidaceae · Küchenzwiebel · Eine Ernte. Trocken gelagert hält die Zwiebel lange. Nach Lauchgewächsen wie Schnittlauch bleibt die Familie gleich.",
           "category": "flora",
-          "visual": "",
+          "visual": "PlantBook · onion",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "FL-222"
+        },
+        {
+          "id": "FL-232",
+          "name": "Granatapfel",
+          "section": "Art",
+          "links": [
+            "ware.pomegranate"
+          ],
+          "source": "flora:gen",
+          "description": "Punica granatum · Lythraceae · Granatapfelbaum · Im Baumenü pflanzen. Wärmeliebend und frostempfindlich, trägt erst im Herbst. Geschützten, sonnigen Platz wählen.",
+          "category": "flora",
+          "visual": "PlantBook · pomegranate",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "FL-232"
         }
       ]
     },
@@ -8035,6 +8193,94 @@
           "key": "apfelkraut"
         },
         {
+          "id": "rezept.pflaumenmus",
+          "name": "Pflaumenmus",
+          "section": "Obstverarbeitung",
+          "links": [
+            "ware.plum",
+            "bau.kitchen",
+            "pack.weit",
+            "firma.inn",
+            "sort.hauszwetschge"
+          ],
+          "source": "spiel",
+          "description": "Reife Zwetschgen zwei Nächte zu dunklem Mus einkochen. Rettet die kurze Lagerfrist der Ernte.",
+          "cooking": {
+            "count": 3,
+            "nights": 2,
+            "cost": 2.4,
+            "price": 24.9,
+            "keep": 30,
+            "color": "5b2a4a",
+            "preferred": "sort.hauszwetschge"
+          },
+          "category": "rezept",
+          "visual": "JarIcon · 5b2a4a",
+          "dependencies": [
+            "ware.plum",
+            "bau.kitchen",
+            "pack.weit",
+            "firma.inn",
+            "sort.hauszwetschge"
+          ],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/ContentTests.cs · Ansatz bis Markt Pflaumenmus",
+          "playable": true,
+          "key": "pflaumenmus"
+        },
+        {
+          "id": "rezept.quittengelee",
+          "name": "Quittengelee",
+          "section": "Obstverarbeitung",
+          "links": [
+            "ware.quince",
+            "bau.kitchen",
+            "pack.klein",
+            "firma.cafe",
+            "sort.apfelquitte"
+          ],
+          "source": "spiel",
+          "description": "Harte Quitten weich kochen und zu duftendem Gelee einkochen. Hält lange im kleinen Glas.",
+          "cooking": {
+            "count": 3,
+            "nights": 2,
+            "cost": 3.1,
+            "price": 28.9,
+            "keep": 45,
+            "color": "d9902f",
+            "preferred": "sort.apfelquitte"
+          },
+          "category": "rezept",
+          "visual": "JarIcon · d9902f",
+          "dependencies": [
+            "ware.quince",
+            "bau.kitchen",
+            "pack.klein",
+            "firma.cafe",
+            "sort.apfelquitte"
+          ],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar",
+            "Getestet"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "native/TalTests/ContentTests.cs · Ansatz bis Markt Quittengelee",
+          "playable": true,
+          "key": "quittengelee"
+        },
+        {
           "id": "rezept.garn",
           "name": "Wolle verspinnen",
           "section": "Textil",
@@ -8317,6 +8563,106 @@
           "evidence": "",
           "playable": true,
           "key": "zucjar"
+        },
+        {
+          "id": "rezept.cucjar",
+          "name": "Gewürzgurken",
+          "section": "Grundrezept",
+          "links": [
+            "bau.kitchen",
+            "ware.cucumber"
+          ],
+          "source": "spiel",
+          "description": "2 × Gurke + 2 l Wasser. 2 Nächte. 2,40 €.",
+          "category": "rezept",
+          "visual": "JarIcon · cucjar",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "cucjar"
+        },
+        {
+          "id": "rezept.onionjar",
+          "name": "Zwiebelconfit",
+          "section": "Grundrezept",
+          "links": [
+            "bau.kitchen",
+            "ware.onion"
+          ],
+          "source": "spiel",
+          "description": "2 × Zwiebel + 2 l Wasser. 1 Nächte. 2,85 €.",
+          "category": "rezept",
+          "visual": "JarIcon · onionjar",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "onionjar"
+        },
+        {
+          "id": "rezept.potsalad",
+          "name": "Kartoffelsalat",
+          "section": "Grundrezept",
+          "links": [
+            "bau.kitchen",
+            "ware.potato"
+          ],
+          "source": "spiel",
+          "description": "3 × Kartoffel + 2 l Wasser. 1 Nächte. 2,10 €.",
+          "category": "rezept",
+          "visual": "JarIcon · potsalad",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "potsalad"
+        },
+        {
+          "id": "rezept.mintsyrup",
+          "name": "Minzsirup",
+          "section": "Grundrezept",
+          "links": [
+            "bau.kitchen",
+            "ware.mint"
+          ],
+          "source": "spiel",
+          "description": "1 × Pfefferminze + 2 l Wasser. 2 Nächte. 2,30 €.",
+          "category": "rezept",
+          "visual": "JarIcon · mintsyrup",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "mintsyrup"
         }
       ]
     },
@@ -8693,7 +9039,7 @@
             "ware.lavender"
           ],
           "source": "spiel",
-          "description": "17,00 € je Portion. Im Beet ist Echter Lavendel gemeint. Zum zweiten Schnitt weiter versorgen.",
+          "description": "17,00 € je Portion. Echten Lavendel bei Reife zurückschneiden. Die Wurzeln bleiben auch nach dem zweiten Schnitt und treiben bei guter Versorgung neu aus.",
           "category": "saat",
           "visual": "PlantBook · lavender",
           "dependencies": [],
@@ -8968,7 +9314,7 @@
             "ware.chive"
           ],
           "source": "spiel",
-          "description": "10,30 € je Portion. Röhrige Blätter wachsen nach. Hier ist ein Bestand auf vier Schnitte begrenzt, auch wenn die Art mehrjährig ist.",
+          "description": "10,30 € je Portion. Bei Reife zurückschneiden, damit die röhrigen Blätter immer wieder nachwachsen. Normales Ernten räumt den Bestand nach vier Ernten.",
           "category": "saat",
           "visual": "PlantBook · chive",
           "dependencies": [],
@@ -8983,6 +9329,306 @@
           "evidence": "",
           "playable": true,
           "key": "chive"
+        },
+        {
+          "id": "saat.cucumber",
+          "name": "Gurke · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-071",
+            "ware.cucumber"
+          ],
+          "source": "spiel",
+          "description": "13,85 € je Portion. Rankt am Boden wie die Zucchini und braucht viel Wasser. Zwei Gurken gleicher Güte ergeben ein Glas Gewürzgurken.",
+          "category": "saat",
+          "visual": "PlantBook · cucumber",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "cucumber"
+        },
+        {
+          "id": "saat.onion",
+          "name": "Zwiebel · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-222",
+            "ware.onion"
+          ],
+          "source": "spiel",
+          "description": "6,95 € je Portion. Eine Ernte. Trocken gelagert hält die Zwiebel lange. Nach Lauchgewächsen wie Schnittlauch bleibt die Familie gleich.",
+          "category": "saat",
+          "visual": "PlantBook · onion",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "onion"
+        },
+        {
+          "id": "saat.garlic",
+          "name": "Knoblauch · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-102",
+            "ware.garlic"
+          ],
+          "source": "spiel",
+          "description": "12,40 € je Portion. Im Herbst stecken, im Winter ruhen lassen. Wenig Wasser, lange Lagerzeit. Dieselbe Familie wie Zwiebel und Schnittlauch.",
+          "category": "saat",
+          "visual": "PlantBook · garlic",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "garlic"
+        },
+        {
+          "id": "saat.lambslettuce",
+          "name": "Feldsalat · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-053",
+            "ware.lambslettuce"
+          ],
+          "source": "spiel",
+          "description": "5,60 € je Portion. Kleine Rosetten für Herbst und Winter. Verträgt Kälte und Halbschatten. Einmal geerntet, dann ist das Beet frei.",
+          "category": "saat",
+          "visual": "PlantBook · lambslettuce",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "lambslettuce"
+        },
+        {
+          "id": "saat.parsley",
+          "name": "Petersilie · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-145",
+            "ware.parsley"
+          ],
+          "source": "spiel",
+          "description": "6,80 € je Portion. Langsamer Start, dann vier Schnitte. Nicht nach Möhre, Fenchel oder Sellerie setzen, alle sind Doldenblütler.",
+          "category": "saat",
+          "visual": "PlantBook · parsley",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "parsley"
+        },
+        {
+          "id": "saat.fennel",
+          "name": "Fenchel · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-055",
+            "ware.fennel"
+          ],
+          "source": "spiel",
+          "description": "11,20 € je Portion. Geerntet wird die verdickte Blattbasis. Gleichmäßig feucht halten, sonst schießt er. Dieselbe Familie wie Möhre.",
+          "category": "saat",
+          "visual": "PlantBook · fennel",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "fennel"
+        },
+        {
+          "id": "saat.broccoli",
+          "name": "Brokkoli · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-022",
+            "ware.broccoli"
+          ],
+          "source": "spiel",
+          "description": "12,85 € je Portion. Geerntet wird die grüne Blütenknospe. Danach treiben kleinere Seitenröschen nach. Viel Stickstoff, kühle Zeit bevorzugt.",
+          "category": "saat",
+          "visual": "PlantBook · broccoli",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "broccoli"
+        },
+        {
+          "id": "saat.watermelon",
+          "name": "Wassermelone · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-201",
+            "ware.watermelon"
+          ],
+          "source": "spiel",
+          "description": "15,90 € je Portion. Braucht den ganzen Sommer, Wärme und tiefe Wurzeln. Eine große Frucht je Beet, gefragt im Wiesencafé.",
+          "category": "saat",
+          "visual": "PlantBook · watermelon",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "watermelon"
+        },
+        {
+          "id": "saat.broadbean",
+          "name": "Ackerbohne · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-001",
+            "ware.broadbean"
+          ],
+          "source": "spiel",
+          "description": "9,60 € je Portion. Früh säen, verträgt Kühle. Zwei Pflückdurchgänge mit wenig Stickstoff. Nach Erbse und Buschbohne bleibt die Familie gleich.",
+          "category": "saat",
+          "visual": "PlantBook · broadbean",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "broadbean"
+        },
+        {
+          "id": "saat.potato",
+          "name": "Kartoffel · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-096",
+            "ware.potato"
+          ],
+          "source": "spiel",
+          "description": "9,80 € je Portion. Knollen tief anhäufeln. Grüne Knollen und das Kraut nicht essen. Nicht nach Tomate, beide sind Nachtschattengewächse.",
+          "category": "saat",
+          "visual": "PlantBook · potato",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "potato"
+        },
+        {
+          "id": "saat.celery",
+          "name": "Sellerie · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-180",
+            "ware.celery"
+          ],
+          "source": "spiel",
+          "description": "8,90 € je Portion. Lange Kultur mit hohem Kalibedarf. Die Knolle lagert gut. Dieselbe Familie wie Möhre, Petersilie und Fenchel.",
+          "category": "saat",
+          "visual": "PlantBook · celery",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "celery"
+        },
+        {
+          "id": "saat.mint",
+          "name": "Pfefferminze · Saatgut",
+          "section": "Saatportion",
+          "links": [
+            "FL-146",
+            "ware.mint"
+          ],
+          "source": "spiel",
+          "description": "8,40 € je Portion. Mag Halbschatten. Zurückschneiden lässt die Wurzeln stehen. Normales Ernten räumt nach vier Ernten. Frisch fürs Café oder als Sirup.",
+          "category": "saat",
+          "visual": "PlantBook · mint",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "mint"
         }
       ]
     },
@@ -9130,7 +9776,8 @@
             "donor": true,
             "group": 3,
             "color": "dc3734",
-            "crown": 0.85
+            "crown": 0.85,
+            "fruit": "apple"
           },
           "category": "sort",
           "visual": "OrchardTree · dc3734",
@@ -9172,7 +9819,8 @@
             "donor": true,
             "group": 3,
             "color": "f2af49",
-            "crown": 0.96
+            "crown": 0.96,
+            "fruit": "apple"
           },
           "category": "sort",
           "visual": "OrchardTree · f2af49",
@@ -9214,7 +9862,8 @@
             "donor": true,
             "group": 3,
             "color": "ca662c",
-            "crown": 0.91
+            "crown": 0.91,
+            "fruit": "apple"
           },
           "category": "sort",
           "visual": "OrchardTree · ca662c",
@@ -9256,7 +9905,8 @@
             "donor": false,
             "group": 3,
             "color": "9ebf40",
-            "crown": 1.14
+            "crown": 1.14,
+            "fruit": "apple"
           },
           "category": "sort",
           "visual": "OrchardTree · 9ebf40",
@@ -9276,6 +9926,216 @@
           "evidence": "native/TalTests/ContentTests.cs · Wachstum und Bestäubung bramley",
           "playable": true,
           "key": "bramley"
+        },
+        {
+          "id": "sort.apfelquitte",
+          "name": "Konstantinopeler Apfelquitte",
+          "section": "Quitte",
+          "links": [
+            "FL-156",
+            "saat.jungapfel"
+          ],
+          "source": "spiel",
+          "description": "Apfelförmige Quitte. Selbstfruchtbar, reift spät und hält lange im Lager. Roh hart, gekocht duftend.",
+          "orchard": {
+            "price": 32.5,
+            "first": 12,
+            "interval": 9,
+            "season": 2,
+            "alone": 4,
+            "bonus": 1,
+            "keep": 28,
+            "donor": true,
+            "group": 4,
+            "color": "e9c93a",
+            "crown": 0.92,
+            "fruit": "quince"
+          },
+          "category": "sort",
+          "visual": "OrchardTree · e9c93a",
+          "dependencies": [
+            "FL-156",
+            "saat.jungapfel"
+          ],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "apfelquitte"
+        },
+        {
+          "id": "sort.hauszwetschge",
+          "name": "Hauszwetschge",
+          "section": "Zwetschge",
+          "links": [
+            "FL-148",
+            "saat.jungapfel"
+          ],
+          "source": "spiel",
+          "description": "Alte Zwetschge für Kuchen und Mus. Selbstfruchtbar, kurze Lagerfrist.",
+          "orchard": {
+            "price": 26.9,
+            "first": 10,
+            "interval": 6,
+            "season": 0,
+            "alone": 4,
+            "bonus": 1,
+            "keep": 5,
+            "donor": true,
+            "group": 4,
+            "color": "4a3a7a",
+            "crown": 0.88,
+            "fruit": "plum"
+          },
+          "category": "sort",
+          "visual": "OrchardTree · 4a3a7a",
+          "dependencies": [
+            "FL-148",
+            "saat.jungapfel"
+          ],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "hauszwetschge"
+        },
+        {
+          "id": "sort.ungarischebeste",
+          "name": "Ungarische Beste",
+          "section": "Aprikose",
+          "links": [
+            "FL-005",
+            "saat.jungapfel"
+          ],
+          "source": "spiel",
+          "description": "Bewährte Aprikose. Blüht früh, deshalb anfällig für Blütenfrost. Früchte druckempfindlich.",
+          "orchard": {
+            "price": 34.9,
+            "first": 11,
+            "interval": 8,
+            "season": 1,
+            "alone": 4,
+            "bonus": 1,
+            "keep": 4,
+            "donor": true,
+            "group": 4,
+            "color": "f29a3a",
+            "crown": 0.8,
+            "fruit": "apricot"
+          },
+          "category": "sort",
+          "visual": "OrchardTree · f29a3a",
+          "dependencies": [
+            "FL-005",
+            "saat.jungapfel"
+          ],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "ungarischebeste"
+        },
+        {
+          "id": "sort.weinbergpfirsich",
+          "name": "Roter Weinbergpfirsich",
+          "section": "Pfirsich",
+          "links": [
+            "FL-147",
+            "saat.jungapfel"
+          ],
+          "source": "spiel",
+          "description": "Robuster Pfirsich mit rotem Fruchtfleisch. Selbstfruchtbar, kurz haltbar.",
+          "orchard": {
+            "price": 29.9,
+            "first": 9,
+            "interval": 7,
+            "season": 1,
+            "alone": 4,
+            "bonus": 1,
+            "keep": 4,
+            "donor": true,
+            "group": 4,
+            "color": "c8424a",
+            "crown": 0.78,
+            "fruit": "peach"
+          },
+          "category": "sort",
+          "visual": "OrchardTree · c8424a",
+          "dependencies": [
+            "FL-147",
+            "saat.jungapfel"
+          ],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "weinbergpfirsich"
+        },
+        {
+          "id": "sort.granatapfel",
+          "name": "Granatapfel Provence",
+          "section": "Granatapfel",
+          "links": [
+            "FL-232",
+            "saat.jungapfel"
+          ],
+          "source": "spiel",
+          "description": "Vergleichsweise winterharter Granatapfel. Braucht Wärme, trägt spät im Herbst und hält lange.",
+          "orchard": {
+            "price": 39.9,
+            "first": 14,
+            "interval": 10,
+            "season": 2,
+            "alone": 3,
+            "bonus": 1,
+            "keep": 30,
+            "donor": true,
+            "group": 4,
+            "color": "b3202c",
+            "crown": 0.7,
+            "fruit": "pomegranate"
+          },
+          "category": "sort",
+          "visual": "OrchardTree · b3202c",
+          "dependencies": [
+            "FL-232",
+            "saat.jungapfel"
+          ],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "granatapfel"
         }
       ]
     },
@@ -10474,6 +11334,126 @@
           "key": "apple"
         },
         {
+          "id": "ware.quince",
+          "name": "Quitte",
+          "section": "Frischware",
+          "links": [
+            "FL-156"
+          ],
+          "source": "spiel",
+          "description": "7,00 € Grundpreis. Duftende Herbstfrucht. Roh hart, gekocht für Gelee und Brot.",
+          "category": "ware",
+          "visual": "Waren · quince",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "quince"
+        },
+        {
+          "id": "ware.plum",
+          "name": "Zwetschge",
+          "section": "Frischware",
+          "links": [
+            "FL-148"
+          ],
+          "source": "spiel",
+          "description": "5,00 € Grundpreis. Spätsommerfrucht für Kuchen und Mus.",
+          "category": "ware",
+          "visual": "Waren · plum",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "plum"
+        },
+        {
+          "id": "ware.apricot",
+          "name": "Aprikose",
+          "section": "Frischware",
+          "links": [
+            "FL-005"
+          ],
+          "source": "spiel",
+          "description": "8,00 € Grundpreis. Frühe Sommerfrucht, druckempfindlich.",
+          "category": "ware",
+          "visual": "Waren · apricot",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "apricot"
+        },
+        {
+          "id": "ware.peach",
+          "name": "Pfirsich",
+          "section": "Frischware",
+          "links": [
+            "FL-147"
+          ],
+          "source": "spiel",
+          "description": "8,00 € Grundpreis. Saftige Sommerfrucht, kurz haltbar.",
+          "category": "ware",
+          "visual": "Waren · peach",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "peach"
+        },
+        {
+          "id": "ware.pomegranate",
+          "name": "Granatapfel",
+          "section": "Frischware",
+          "links": [
+            "FL-232"
+          ],
+          "source": "spiel",
+          "description": "12,00 € Grundpreis. Wärmeliebend. Braucht einen geschützten, sonnigen Platz.",
+          "category": "ware",
+          "visual": "Waren · pomegranate",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "pomegranate"
+        },
+        {
           "id": "ware.chard",
           "name": "Mangold",
           "section": "Frischware",
@@ -10793,7 +11773,7 @@
             "FL-176"
           ],
           "source": "spiel",
-          "description": "8,50 € Grundpreis. Röhrige Blätter wachsen nach. Hier ist ein Bestand auf vier Schnitte begrenzt, auch wenn die Art mehrjährig ist.",
+          "description": "8,50 € Grundpreis. Bei Reife zurückschneiden, damit die röhrigen Blätter immer wieder nachwachsen. Normales Ernten räumt den Bestand nach vier Ernten.",
           "category": "ware",
           "visual": "Waren · chive",
           "dependencies": [],
@@ -10808,6 +11788,390 @@
           "evidence": "",
           "playable": true,
           "key": "chive"
+        },
+        {
+          "id": "ware.cucumber",
+          "name": "Gurke",
+          "section": "Frischware",
+          "links": [
+            "FL-071"
+          ],
+          "source": "spiel",
+          "description": "8,75 € Grundpreis. Rankt am Boden wie die Zucchini und braucht viel Wasser. Zwei Gurken gleicher Güte ergeben ein Glas Gewürzgurken.",
+          "category": "ware",
+          "visual": "Waren · cucumber",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "cucumber"
+        },
+        {
+          "id": "ware.cucjar",
+          "name": "Gewürzgurken",
+          "section": "Küchenware",
+          "links": [
+            "rezept.cucjar"
+          ],
+          "source": "spiel",
+          "description": "27,90 € Grundpreis. ",
+          "category": "ware",
+          "visual": "Waren · cucjar",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "cucjar"
+        },
+        {
+          "id": "ware.onion",
+          "name": "Zwiebel",
+          "section": "Frischware",
+          "links": [
+            "FL-222"
+          ],
+          "source": "spiel",
+          "description": "11,80 € Grundpreis. Eine Ernte. Trocken gelagert hält die Zwiebel lange. Nach Lauchgewächsen wie Schnittlauch bleibt die Familie gleich.",
+          "category": "ware",
+          "visual": "Waren · onion",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "onion"
+        },
+        {
+          "id": "ware.onionjar",
+          "name": "Zwiebelconfit",
+          "section": "Küchenware",
+          "links": [
+            "rezept.onionjar"
+          ],
+          "source": "spiel",
+          "description": "34,50 € Grundpreis. ",
+          "category": "ware",
+          "visual": "Waren · onionjar",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "onionjar"
+        },
+        {
+          "id": "ware.garlic",
+          "name": "Knoblauch",
+          "section": "Frischware",
+          "links": [
+            "FL-102"
+          ],
+          "source": "spiel",
+          "description": "15,60 € Grundpreis. Im Herbst stecken, im Winter ruhen lassen. Wenig Wasser, lange Lagerzeit. Dieselbe Familie wie Zwiebel und Schnittlauch.",
+          "category": "ware",
+          "visual": "Waren · garlic",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "garlic"
+        },
+        {
+          "id": "ware.lambslettuce",
+          "name": "Feldsalat",
+          "section": "Frischware",
+          "links": [
+            "FL-053"
+          ],
+          "source": "spiel",
+          "description": "7,90 € Grundpreis. Kleine Rosetten für Herbst und Winter. Verträgt Kälte und Halbschatten. Einmal geerntet, dann ist das Beet frei.",
+          "category": "ware",
+          "visual": "Waren · lambslettuce",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "lambslettuce"
+        },
+        {
+          "id": "ware.parsley",
+          "name": "Petersilie",
+          "section": "Frischware",
+          "links": [
+            "FL-145"
+          ],
+          "source": "spiel",
+          "description": "6,95 € Grundpreis. Langsamer Start, dann vier Schnitte. Nicht nach Möhre, Fenchel oder Sellerie setzen, alle sind Doldenblütler.",
+          "category": "ware",
+          "visual": "Waren · parsley",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "parsley"
+        },
+        {
+          "id": "ware.fennel",
+          "name": "Fenchel",
+          "section": "Frischware",
+          "links": [
+            "FL-055"
+          ],
+          "source": "spiel",
+          "description": "12,60 € Grundpreis. Geerntet wird die verdickte Blattbasis. Gleichmäßig feucht halten, sonst schießt er. Dieselbe Familie wie Möhre.",
+          "category": "ware",
+          "visual": "Waren · fennel",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "fennel"
+        },
+        {
+          "id": "ware.broccoli",
+          "name": "Brokkoli",
+          "section": "Frischware",
+          "links": [
+            "FL-022"
+          ],
+          "source": "spiel",
+          "description": "14,40 € Grundpreis. Geerntet wird die grüne Blütenknospe. Danach treiben kleinere Seitenröschen nach. Viel Stickstoff, kühle Zeit bevorzugt.",
+          "category": "ware",
+          "visual": "Waren · broccoli",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "broccoli"
+        },
+        {
+          "id": "ware.watermelon",
+          "name": "Wassermelone",
+          "section": "Frischware",
+          "links": [
+            "FL-201"
+          ],
+          "source": "spiel",
+          "description": "38,50 € Grundpreis. Braucht den ganzen Sommer, Wärme und tiefe Wurzeln. Eine große Frucht je Beet, gefragt im Wiesencafé.",
+          "category": "ware",
+          "visual": "Waren · watermelon",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "watermelon"
+        },
+        {
+          "id": "ware.broadbean",
+          "name": "Ackerbohne",
+          "section": "Frischware",
+          "links": [
+            "FL-001"
+          ],
+          "source": "spiel",
+          "description": "8,90 € Grundpreis. Früh säen, verträgt Kühle. Zwei Pflückdurchgänge mit wenig Stickstoff. Nach Erbse und Buschbohne bleibt die Familie gleich.",
+          "category": "ware",
+          "visual": "Waren · broadbean",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "broadbean"
+        },
+        {
+          "id": "ware.potato",
+          "name": "Kartoffel",
+          "section": "Frischware",
+          "links": [
+            "FL-096"
+          ],
+          "source": "spiel",
+          "description": "13,20 € Grundpreis. Knollen tief anhäufeln. Grüne Knollen und das Kraut nicht essen. Nicht nach Tomate, beide sind Nachtschattengewächse.",
+          "category": "ware",
+          "visual": "Waren · potato",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "potato"
+        },
+        {
+          "id": "ware.potsalad",
+          "name": "Kartoffelsalat",
+          "section": "Küchenware",
+          "links": [
+            "rezept.potsalad"
+          ],
+          "source": "spiel",
+          "description": "49,50 € Grundpreis. ",
+          "category": "ware",
+          "visual": "Waren · potsalad",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "potsalad"
+        },
+        {
+          "id": "ware.celery",
+          "name": "Sellerie",
+          "section": "Frischware",
+          "links": [
+            "FL-180"
+          ],
+          "source": "spiel",
+          "description": "11,40 € Grundpreis. Lange Kultur mit hohem Kalibedarf. Die Knolle lagert gut. Dieselbe Familie wie Möhre, Petersilie und Fenchel.",
+          "category": "ware",
+          "visual": "Waren · celery",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "celery"
+        },
+        {
+          "id": "ware.mint",
+          "name": "Pfefferminze",
+          "section": "Frischware",
+          "links": [
+            "FL-146"
+          ],
+          "source": "spiel",
+          "description": "7,60 € Grundpreis. Mag Halbschatten. Zurückschneiden lässt die Wurzeln stehen. Normales Ernten räumt nach vier Ernten. Frisch fürs Café oder als Sirup.",
+          "category": "ware",
+          "visual": "Waren · mint",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "mint"
+        },
+        {
+          "id": "ware.mintsyrup",
+          "name": "Minzsirup",
+          "section": "Küchenware",
+          "links": [
+            "rezept.mintsyrup"
+          ],
+          "source": "spiel",
+          "description": "16,90 € Grundpreis. ",
+          "category": "ware",
+          "visual": "Waren · mintsyrup",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "mintsyrup"
         },
         {
           "id": "ware.apfelmus",
@@ -10904,6 +12268,54 @@
           "evidence": "",
           "playable": true,
           "key": "apfelkraut"
+        },
+        {
+          "id": "ware.pflaumenmus",
+          "name": "Pflaumenmus",
+          "section": "Küchenware",
+          "links": [
+            "rezept.pflaumenmus"
+          ],
+          "source": "spiel",
+          "description": "24,90 € Grundpreis. 30 Tage ab Fertigstellung.",
+          "category": "ware",
+          "visual": "JarIcon · 5b2a4a",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "pflaumenmus"
+        },
+        {
+          "id": "ware.quittengelee",
+          "name": "Quittengelee",
+          "section": "Küchenware",
+          "links": [
+            "rezept.quittengelee"
+          ],
+          "source": "spiel",
+          "description": "28,90 € Grundpreis. 45 Tage ab Fertigstellung.",
+          "category": "ware",
+          "visual": "JarIcon · d9902f",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "quittengelee"
         }
       ]
     },

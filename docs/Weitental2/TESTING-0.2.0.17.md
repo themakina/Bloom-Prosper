@@ -1,6 +1,6 @@
 # Prüfbericht 0.2.0.17 · Hofatlas und Obstwiese
 
-14. Dezember 2026 · [Master](MASTER_CONCEPT.md) · [Katalogregeln](../../CONTENT_LIBRARY.md) · [Vorversion](TESTING-0.2.0.16.md) · [Änderungen](Tests17/Von0216/Vergleich.json)
+14. Dezember 2026 · [Master](MASTER_CONCEPT.md) · [Katalogregeln](../Entwicklung/Kataloge.md) · [Vorversion](TESTING-0.2.0.16.md) · [Änderungen](Tests17/Von0216/Vergleich.json)
 
 ## Spielablauf
 

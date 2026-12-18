@@ -24,6 +24,8 @@ netz.speicher · Wasser · Katalogisiert · Datenstruktur vollständig · Simula
 
 Zulauf, Entnahme und Überlauf in Litern bilanzieren.
 
+label = Faltspeicher · grams = 6000 · millilitres = 9800 · price = 29 · shelf = 8 · refill = 2 · use = Dichte Innenhülle und Anschlüsse des Regenbehälters.
+
 **Siehe auch** [Siebfilter](netz.md#netz.filter) · [Traufrinne](modul.md#modul.trauf) · [Subtropische Insel](region.md#region.insel)
 
 **Belege** [spiel](Quellen.md#spiel) · Baustelle · Faltspeicher
@@ -56,6 +58,8 @@ Abstand der Auslässe und Länge bestimmen Bedarf und benetzte Reihen.
 netz.ventil · Steuerung · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
 Nur aus verfügbarer Versorgung zuteilen. Auch manuell schaltbar.
+
+label = Ventilsatz · grams = 1300 · millilitres = 1500 · price = 12 · shelf = 16 · refill = 5 · use = Absperrung mit Anschlüssen für Küche oder Regenstation.
 
 **Siehe auch** [Bodenfühler](netz.md#netz.fuehler) · [Feuchtegeführte Bewässerung](labor.md#labor.regel) · [Tropfschlauch](netz.md#netz.tropf) · [Verbrauchszähler](netz.md#netz.zaehler) · [Weidetränke](netz.md#netz.trog)
 

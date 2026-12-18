@@ -66,6 +66,36 @@ count = 5 · nights = 3 · cost = 5.75 · price = 44.5 · keep = 54 · color = 7
 
 **Belege** [spiel](Quellen.md#spiel) · JarIcon · 75351e · native/TalTests/ContentTests.cs · Ansatz bis Markt Apfelkraut
 
+<a id="rezept.pflaumenmus"></a>
+## Pflaumenmus
+
+rezept.pflaumenmus · Obstverarbeitung · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+Reife Zwetschgen zwei Nächte zu dunklem Mus einkochen. Rettet die kurze Lagerfrist der Ernte.
+
+count = 3 · nights = 2 · cost = 2.4 · price = 24.9 · keep = 30 · color = 5b2a4a · preferred = sort.hauszwetschge
+
+**Datenbezüge** [Zwetschge](ware.md#ware.plum) · [Einkochküche](bau.md#bau.kitchen) · [Weithalsglas](pack.md#pack.weit) · [Emil](firma.md#firma.inn) · [Hauszwetschge](sort.md#sort.hauszwetschge)
+
+**Siehe auch** [Zwetschge](ware.md#ware.plum) · [Einkochküche](bau.md#bau.kitchen) · [Weithalsglas](pack.md#pack.weit) · [Emil](firma.md#firma.inn) · [Hauszwetschge](sort.md#sort.hauszwetschge) · [Pflaumenmus](ware.md#ware.pflaumenmus)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · 5b2a4a · native/TalTests/ContentTests.cs · Ansatz bis Markt Pflaumenmus
+
+<a id="rezept.quittengelee"></a>
+## Quittengelee
+
+rezept.quittengelee · Obstverarbeitung · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar · Getestet
+
+Harte Quitten weich kochen und zu duftendem Gelee einkochen. Hält lange im kleinen Glas.
+
+count = 3 · nights = 2 · cost = 3.1 · price = 28.9 · keep = 45 · color = d9902f · preferred = sort.apfelquitte
+
+**Datenbezüge** [Quitte](ware.md#ware.quince) · [Einkochküche](bau.md#bau.kitchen) · [Sturzglas](pack.md#pack.klein) · [Mila](firma.md#firma.cafe) · [Konstantinopeler Apfelquitte](sort.md#sort.apfelquitte)
+
+**Siehe auch** [Quitte](ware.md#ware.quince) · [Einkochküche](bau.md#bau.kitchen) · [Sturzglas](pack.md#pack.klein) · [Mila](firma.md#firma.cafe) · [Konstantinopeler Apfelquitte](sort.md#sort.apfelquitte) · [Quittengelee](ware.md#ware.quittengelee)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · d9902f · native/TalTests/ContentTests.cs · Ansatz bis Markt Quittengelee
+
 <a id="rezept.garn"></a>
 ## Wolle verspinnen
 
@@ -197,3 +227,47 @@ rezept.zucjar · Grundrezept · Katalogisiert · Datenstruktur vollständig · S
 **Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Zucchini](ware.md#ware.zucchini) · [Zucchinirelish](ware.md#ware.zucjar)
 
 **Belege** [spiel](Quellen.md#spiel) · JarIcon · zucjar
+
+<a id="rezept.cucjar"></a>
+## Gewürzgurken
+
+rezept.cucjar · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+2 × Gurke + 2 l Wasser. 2 Nächte. 2,40 €.
+
+**Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Gurke](ware.md#ware.cucumber) · [Gewürzgurken](ware.md#ware.cucjar)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · cucjar
+
+<a id="rezept.onionjar"></a>
+## Zwiebelconfit
+
+rezept.onionjar · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+2 × Zwiebel + 2 l Wasser. 1 Nächte. 2,85 €.
+
+**Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Zwiebel](ware.md#ware.onion) · [Zwiebelconfit](ware.md#ware.onionjar)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · onionjar
+
+<a id="rezept.potsalad"></a>
+## Kartoffelsalat
+
+rezept.potsalad · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+3 × Kartoffel + 2 l Wasser. 1 Nächte. 2,10 €.
+
+**Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Kartoffel](ware.md#ware.potato) · [Kartoffelsalat](ware.md#ware.potsalad)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · potsalad
+
+<a id="rezept.mintsyrup"></a>
+## Minzsirup
+
+rezept.mintsyrup · Grundrezept · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+1 × Pfefferminze + 2 l Wasser. 2 Nächte. 2,30 €.
+
+**Siehe auch** [Einkochküche](bau.md#bau.kitchen) · [Pfefferminze](ware.md#ware.mint) · [Minzsirup](ware.md#ware.mintsyrup)
+
+**Belege** [spiel](Quellen.md#spiel) · JarIcon · mintsyrup

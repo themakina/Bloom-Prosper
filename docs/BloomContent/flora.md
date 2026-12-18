@@ -9,11 +9,13 @@
 <a id="fl-001"></a>
 ## Ackerbohne
 
-FL-001 · Art · Katalogisiert
+FL-001 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Vicia faba · Fabaceae · Puffbohne,Dicke Bohne
+Vicia faba · Fabaceae · Puffbohne,Dicke Bohne · Früh säen, verträgt Kühle. Zwei Pflückdurchgänge mit wenig Stickstoff. Nach Erbse und Buschbohne bleibt die Familie gleich.
 
-**Belege** [flora:vegDE](Quellen.md#flora-vegde)
+**Siehe auch** [Ackerbohne](ware.md#ware.broadbean) · [Ackerbohne · Saatgut](saat.md#saat.broadbean)
+
+**Belege** [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · broadbean
 
 <a id="fl-002"></a>
 ## Alant
@@ -47,11 +49,13 @@ Malus domestica · Rosaceae · Kulturapfel · Im Baumenü pflanzen. Vier Meter A
 <a id="fl-005"></a>
 ## Aprikose
 
-FL-005 · Art · Katalogisiert
+FL-005 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Prunus armeniaca · Rosaceae · Marille
+Prunus armeniaca · Rosaceae · Marille · Im Baumenü pflanzen. Blüht früh und leidet unter Spätfrost. Sonnigen, geschützten Platz wählen.
 
-**Belege** [flora:vegDE](Quellen.md#flora-vegde)
+**Siehe auch** [Aprikose](ware.md#ware.apricot) · [Ungarische Beste](sort.md#sort.ungarischebeste)
+
+**Belege** [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · apricot
 
 <a id="fl-006"></a>
 ## Aronia
@@ -202,11 +206,13 @@ Urtica · Urticaceae
 <a id="fl-022"></a>
 ## Brokkoli
 
-FL-022 · Kulturform · Katalogisiert
+FL-022 · Kulturform · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Brassica oleracea · Brassicaceae · Spargelkohl · Eine weitere Kulturform derselben Art wie Grünkohl und Kohlrabi.
+Brassica oleracea · Brassicaceae · Spargelkohl · Eine weitere Kulturform derselben Art wie Grünkohl und Kohlrabi. · Geerntet wird die grüne Blütenknospe. Danach treiben kleinere Seitenröschen nach. Viel Stickstoff, kühle Zeit bevorzugt.
 
-**Belege** [flora:kol2](Quellen.md#flora-kol2) · [flora:vegDE](Quellen.md#flora-vegde)
+**Siehe auch** [Brokkoli](ware.md#ware.broccoli) · [Brokkoli · Saatgut](saat.md#saat.broccoli)
+
+**Belege** [flora:kol2](Quellen.md#flora-kol2) · [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · broccoli
 
 <a id="fl-023"></a>
 ## Brombeere
@@ -487,11 +493,13 @@ Ficus carica · Moraceae
 <a id="fl-053"></a>
 ## Feldsalat
 
-FL-053 · Art · Katalogisiert
+FL-053 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Valerianella locusta · Caprifoliaceae · Vogerlsalat,Rapunzel
+Valerianella locusta · Caprifoliaceae · Vogerlsalat,Rapunzel · Kleine Rosetten für Herbst und Winter. Verträgt Kälte und Halbschatten. Einmal geerntet, dann ist das Beet frei.
 
-**Belege** [flora:vegDE](Quellen.md#flora-vegde)
+**Siehe auch** [Feldsalat](ware.md#ware.lambslettuce) · [Feldsalat · Saatgut](saat.md#saat.lambslettuce)
+
+**Belege** [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · lambslettuce
 
 <a id="fl-054"></a>
 ## Felsenbirne
@@ -505,11 +513,13 @@ Amelanchier · Rosaceae
 <a id="fl-055"></a>
 ## Fenchel
 
-FL-055 · Art · Katalogisiert
+FL-055 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Foeniculum vulgare · Apiaceae
+Foeniculum vulgare · Apiaceae · Geerntet wird die verdickte Blattbasis. Gleichmäßig feucht halten, sonst schießt er. Dieselbe Familie wie Möhre.
 
-**Belege** [flora:vegDE](Quellen.md#flora-vegde)
+**Siehe auch** [Fenchel](ware.md#ware.fennel) · [Fenchel · Saatgut](saat.md#saat.fennel)
+
+**Belege** [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · fennel
 
 <a id="fl-056"></a>
 ## Fichte
@@ -651,11 +661,13 @@ Glechoma hederacea · Lamiaceae · Gundelrebe
 <a id="fl-071"></a>
 ## Gurke
 
-FL-071 · Art · Katalogisiert
+FL-071 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Cucumis sativus · Cucurbitaceae
+Cucumis sativus · Cucurbitaceae · Rankt am Boden wie die Zucchini und braucht viel Wasser. Zwei Gurken gleicher Güte ergeben ein Glas Gewürzgurken.
 
-**Belege** [flora:vegDE](Quellen.md#flora-vegde)
+**Siehe auch** [Gurke](ware.md#ware.cucumber) · [Gurke · Saatgut](saat.md#saat.cucumber)
+
+**Belege** [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · cucumber
 
 <a id="fl-072"></a>
 ## Hafer
@@ -878,11 +890,13 @@ Daucus carota · Apiaceae · Möhre,Mohrrübe,Gelbe Rübe,Rüebli · Gute Folge 
 <a id="fl-096"></a>
 ## Kartoffel
 
-FL-096 · Art · Katalogisiert
+FL-096 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Solanum tuberosum · Solanaceae · Erdapfel · Vorsicht
+Solanum tuberosum · Solanaceae · Erdapfel · Vorsicht · Knollen tief anhäufeln. Grüne Knollen und das Kraut nicht essen. Nicht nach Tomate, beide sind Nachtschattengewächse.
 
-**Belege** [flora:vegDE](Quellen.md#flora-vegde)
+**Siehe auch** [Kartoffel](ware.md#ware.potato) · [Kartoffel · Saatgut](saat.md#saat.potato)
+
+**Belege** [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · potato
 
 <a id="fl-097"></a>
 ## Kichererbse
@@ -932,11 +946,13 @@ Galium aparine · Rubiaceae
 <a id="fl-102"></a>
 ## Knoblauch
 
-FL-102 · Art · Katalogisiert
+FL-102 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Allium sativum · Amaryllidaceae
+Allium sativum · Amaryllidaceae · Im Herbst stecken, im Winter ruhen lassen. Wenig Wasser, lange Lagerzeit. Dieselbe Familie wie Zwiebel und Schnittlauch.
 
-**Belege** [flora:vegDE](Quellen.md#flora-vegde)
+**Siehe auch** [Knoblauch](ware.md#ware.garlic) · [Knoblauch · Saatgut](saat.md#saat.garlic)
+
+**Belege** [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · garlic
 
 <a id="fl-103"></a>
 ## Kohlrabi
@@ -1046,7 +1062,7 @@ Allium ampeloprasum · Amaryllidaceae · Porree
 
 FL-114 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Lavandula angustifolia · Lamiaceae · Echter Lavendel · Im Beet ist Echter Lavendel gemeint. Zum zweiten Schnitt weiter versorgen.
+Lavandula angustifolia · Lamiaceae · Echter Lavendel · Echten Lavendel bei Reife zurückschneiden. Die Wurzeln bleiben auch nach dem zweiten Schnitt und treiben bei guter Versorgung neu aus.
 
 **Siehe auch** [Lavendel](ware.md#ware.lavender) · [Lavendel · Saatgut](saat.md#saat.lavender)
 
@@ -1327,38 +1343,46 @@ Pastinaca sativa · Apiaceae
 <a id="fl-145"></a>
 ## Petersilie
 
-FL-145 · Kulturform · Katalogisiert
+FL-145 · Kulturform · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Petroselinum crispum · Apiaceae · Blattpetersilie
+Petroselinum crispum · Apiaceae · Blattpetersilie · Langsamer Start, dann vier Schnitte. Nicht nach Möhre, Fenchel oder Sellerie setzen, alle sind Doldenblütler.
 
-**Belege** [flora:vegDE](Quellen.md#flora-vegde)
+**Siehe auch** [Petersilie](ware.md#ware.parsley) · [Petersilie · Saatgut](saat.md#saat.parsley)
+
+**Belege** [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · parsley
 
 <a id="fl-146"></a>
 ## Pfefferminze
 
-FL-146 · Hybride · Katalogisiert
+FL-146 · Hybride · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Mentha × piperita · Lamiaceae · Pfefferminz · Hybride aus Wasserminze und Grüner Minze. Die Gattung umfasst weitere Arten.
+Mentha × piperita · Lamiaceae · Pfefferminz · Hybride aus Wasserminze und Grüner Minze. Die Gattung umfasst weitere Arten. · Mag Halbschatten. Zurückschneiden lässt die Wurzeln stehen. Normales Ernten räumt nach vier Ernten. Frisch fürs Café oder als Sirup.
 
-**Belege** [flora:mint](Quellen.md#flora-mint)
+**Siehe auch** [Pfefferminze](ware.md#ware.mint) · [Pfefferminze · Saatgut](saat.md#saat.mint)
+
+**Belege** [flora:mint](Quellen.md#flora-mint) · PlantBook · mint
 
 <a id="fl-147"></a>
 ## Pfirsich
 
-FL-147 · Art · Katalogisiert
+FL-147 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Prunus persica · Rosaceae
+Prunus persica · Rosaceae · Im Baumenü pflanzen. Selbstfruchtbar, Früchte kurz haltbar. Sonnigen Platz wählen.
 
-**Belege** [flora:vegDE](Quellen.md#flora-vegde)
+**Siehe auch** [Pfirsich](ware.md#ware.peach) · [Roter Weinbergpfirsich](sort.md#sort.weinbergpfirsich)
+
+**Belege** [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · peach
 
 <a id="fl-148"></a>
 ## Pflaume
 
-FL-148 · Art · Katalogisiert
+FL-148 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Prunus domestica · Rosaceae
+Prunus domestica · Rosaceae · Im Baumenü pflanzen. Selbstfruchtbar, ein zweiter Zwetschgenbaum in acht Metern hebt den Ertrag.
 
-**Belege** [flora:vegDE](Quellen.md#flora-vegde)
+**Siehe auch** [Zwetschge](ware.md#ware.plum) · [Hauszwetschge](sort.md#sort.hauszwetschge)
+
+**Belege** [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · plum
 
 <a id="fl-149"></a>
 ## Phacelia
@@ -1426,11 +1450,13 @@ Chenopodium quinoa · Amaranthaceae
 <a id="fl-156"></a>
 ## Quitte
 
-FL-156 · Art · Katalogisiert
+FL-156 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Cydonia oblonga · Rosaceae
+Cydonia oblonga · Rosaceae · Im Baumenü pflanzen. Selbstfruchtbar, trägt spät im Herbst. Vier Meter Abstand halten.
 
-**Belege** [flora:vegDE](Quellen.md#flora-vegde)
+**Siehe auch** [Quitte](ware.md#ware.quince) · [Konstantinopeler Apfelquitte](sort.md#sort.apfelquitte)
+
+**Belege** [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · quince
 
 <a id="fl-157"></a>
 ## Radieschen
@@ -1614,7 +1640,7 @@ Prunus spinosa · Rosaceae · Schwarzdorn
 
 FL-176 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Allium schoenoprasum · Amaryllidaceae · Graslauch · Röhrige Blätter wachsen nach. Hier ist ein Bestand auf vier Schnitte begrenzt, auch wenn die Art mehrjährig ist.
+Allium schoenoprasum · Amaryllidaceae · Graslauch · Bei Reife zurückschneiden, damit die röhrigen Blätter immer wieder nachwachsen. Normales Ernten räumt den Bestand nach vier Ernten.
 
 **Siehe auch** [Schnittlauch](ware.md#ware.chive) · [Schnittlauch · Saatgut](saat.md#saat.chive)
 
@@ -1650,11 +1676,13 @@ Quillaja saponaria · Quillajaceae · Gesperrt
 <a id="fl-180"></a>
 ## Sellerie
 
-FL-180 · Art · Katalogisiert
+FL-180 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Apium graveolens · Apiaceae
+Apium graveolens · Apiaceae · Lange Kultur mit hohem Kalibedarf. Die Knolle lagert gut. Dieselbe Familie wie Möhre, Petersilie und Fenchel.
 
-**Belege** [flora:vegDE](Quellen.md#flora-vegde)
+**Siehe auch** [Sellerie](ware.md#ware.celery) · [Sellerie · Saatgut](saat.md#saat.celery)
+
+**Belege** [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · celery
 
 <a id="fl-181"></a>
 ## Senf
@@ -1845,11 +1873,13 @@ Juglans regia · Juglandaceae · Echte Walnuss,Nussbaum
 <a id="fl-201"></a>
 ## Wassermelone
 
-FL-201 · Art · Katalogisiert
+FL-201 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Citrullus lanatus · Cucurbitaceae
+Citrullus lanatus · Cucurbitaceae · Braucht den ganzen Sommer, Wärme und tiefe Wurzeln. Eine große Frucht je Beet, gefragt im Wiesencafé.
 
-**Belege** [flora:vegDE](Quellen.md#flora-vegde)
+**Siehe auch** [Wassermelone](ware.md#ware.watermelon) · [Wassermelone · Saatgut](saat.md#saat.watermelon)
+
+**Belege** [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · watermelon
 
 <a id="fl-202"></a>
 ## Wasserminze
@@ -2036,8 +2066,21 @@ Beta vulgaris · Amaranthaceae · Zuckerform derselben Art wie Mangold und Rote 
 <a id="fl-222"></a>
 ## Zwiebel
 
-FL-222 · Art · Katalogisiert
+FL-222 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Allium cepa · Amaryllidaceae · Küchenzwiebel
+Allium cepa · Amaryllidaceae · Küchenzwiebel · Eine Ernte. Trocken gelagert hält die Zwiebel lange. Nach Lauchgewächsen wie Schnittlauch bleibt die Familie gleich.
 
-**Belege** [flora:vegDE](Quellen.md#flora-vegde)
+**Siehe auch** [Zwiebel](ware.md#ware.onion) · [Zwiebel · Saatgut](saat.md#saat.onion)
+
+**Belege** [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · onion
+
+<a id="fl-232"></a>
+## Granatapfel
+
+FL-232 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Punica granatum · Lythraceae · Granatapfelbaum · Im Baumenü pflanzen. Wärmeliebend und frostempfindlich, trägt erst im Herbst. Geschützten, sonnigen Platz wählen.
+
+**Siehe auch** [Granatapfel](ware.md#ware.pomegranate) · [Granatapfel Provence](sort.md#sort.granatapfel)
+
+**Belege** [flora:gen](Quellen.md#flora-gen) · PlantBook · pomegranate

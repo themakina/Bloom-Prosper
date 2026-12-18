@@ -48,4 +48,4 @@ Der Tageswechsel verarbeitet Boden, Wachstum, Hennen, den ersten offenen Küchen
 
 Derzeit schreibt ausschließlich der Hauptthread. Kurze synchron geschriebene Sicherungen verhindern einen Mischzustand. Für künftige Hintergrundarbeit erst unveränderliche Kopien mit Tages- und Revisionsnummer anlegen. Ergebnisse in stabiler Reihenfolge auf dem Hauptthread validieren. Bei veralteter Revision verwerfen. Ausschließlich dieser Thread verändert Godot-Objekte.
 
-Die [Übertragungstabelle](../../MIGRATION.md) hält die Zuordnung zum alten Quellbaum fest. [Speicherformat](../../SAVE_FORMAT.md), [Weltmodell](../../WORLD_SIMULATION.md), [Ereignisse](../../EVENT_SYSTEM.md) und [Leistung](../../PERFORMANCE.md) beschreiben die Grenzen genauer.
+Die [Übertragungstabelle](Uebernahme.md) hält die Zuordnung zum alten Quellbaum fest. [Speicherformat](../../docs/Entwicklung/Spielstaende.md), [Weltmodell](Dorfleben.md#welt-und-zeittakte), [Ereignisse](Dorfleben.md#ereignisse-und-ihre-folgen) und [Leistung](Leistung.md#laufzeit-und-skalierung) beschreiben die Grenzen genauer.
