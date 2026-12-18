@@ -216,9 +216,9 @@ native/Tal/SeedShopping.cs	Client	BP-065 BP-139	2	–
 native/Tal/ShopChecks.cs	Clienttest	BP-065 BP-062 BP-136	2	–
 native/Tal/ShoppingGuide.cs	Client	BP-065 BP-139	11	–
 native/Tal/ShowChecks.cs	Clienttest	BP-090 BP-094	5	–
-native/Tal/Sketch.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046	25	–
-native/Tal/SketchChecks.cs	Clienttest	BP-017	6	–
-native/Tal/SketchPanel.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046	11	–
+native/Tal/Sketch.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046	32	–
+native/Tal/SketchChecks.cs	Clienttest	BP-017	7	–
+native/Tal/SketchPanel.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046	12	–
 native/Tal/SkyLight.cs	Client	BP-103 BP-101	9	–
 native/Tal/Sod.cs	Client	BP-101 BP-046 BP-103	4	–
 native/Tal/SolarCycle.cs	Client	BP-103 BP-101	5	–
@@ -319,6 +319,7 @@ native/TalCore/FarmOverview.cs	Kern	BP-106 BP-071 BP-025 BP-091 BP-103	9	–
 native/TalCore/FarmReview.cs	Kern	BP-071 BP-005	23	–
 native/TalCore/FarmRules.cs	Kern	BP-079 BP-024 BP-042 BP-065	77	–
 native/TalCore/FieldAdvisor.cs	Kern	BP-080 BP-032 BP-022	19	–
+native/TalCore/FieldBrush.cs	Kern	BP-030 BP-046	7	–
 native/TalCore/Financing.cs	Kern	BP-072 BP-007	33	–
 native/TalCore/FirstSale.cs	Kern	BP-136 BP-137	22	–
 native/TalCore/Fishing.cs	Kern	BP-047	37	–
@@ -336,7 +337,7 @@ native/TalCore/GardenDiary.cs	Kern	BP-032	25	–
 native/TalCore/GardenRun.cs	Kern	BP-024 BP-042	68	–
 native/TalCore/Gartencenter.json	Kern	BP-018 BP-065	0	–
 native/TalCore/Glossary.cs	Kern	BP-136 BP-138	6	–
-native/TalCore/GroundCare.cs	Kern	BP-032 BP-034 BP-046	12	–
+native/TalCore/GroundCare.cs	Kern	BP-032 BP-034 BP-046	15	–
 native/TalCore/GroundMoisture.cs	Kern	BP-103 BP-032 BP-106	9	–
 native/TalCore/Guidance.cs	Kern	BP-137	18	–
 native/TalCore/Habitat.cs	Kern	BP-032	25	–
@@ -423,7 +424,7 @@ native/TalCore/Roster.cs	Kern	BP-025 BP-024 BP-057 BP-064	27	–
 native/TalCore/SalesRoutes.cs	Kern	BP-065 BP-066	17	–
 native/TalCore/SeatDesign.cs	Kern	BP-021 BP-080	36	–
 native/TalCore/SeedDemand.cs	Kern	BP-031 BP-065	3	–
-native/TalCore/Shapes.cs	Kern	BP-030	15	–
+native/TalCore/Shapes.cs	Kern	BP-030	17	–
 native/TalCore/ShopFloor.cs	Kern	BP-065 BP-062	28	–
 native/TalCore/ShoppingRoute.cs	Kern	BP-065 BP-062	13	–
 native/TalCore/SiteOutlook.cs	Kern	BP-103 BP-032 BP-030	10	–

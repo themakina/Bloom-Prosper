@@ -10,6 +10,8 @@ Seit 1.0.0.0 kannst du [Personal einstellen](docs/Weitental2/SPIELTIPPS.md#perso
 
 ## Nächste Ziele für Grafik und Spielgefühl
 
+[Gestalten im Garten](docs/Weitental2/GESTALTUNG.md) · Freie Striche und Blühsaum auf main sind der erste Schritt. Als Nächstes folgen Kreiswege und die genaue Lage drehbarer Objekte. Lage, Preis, Zugang und Ladezustand gemeinsam prüfen.
+
 Der [Sommergarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) ist spielbar. Es gibt vier Wuchsvarianten je Beetkultur. Im Schaugarten lassen sich Wiese und Beet unter Glas nach Regen direkt vergleichen. Im Freiland stehen alle drei Leitkulturen erntereif im Blickfeld.
 
 1. **Formen und Maßstab.** Kopfsalat, Kürbis und Tomate aus normaler Kamerahöhe und nach erneutem Laden beurteilen. Aus Arbeitsabstand Möhren und Radieschen am Laub unterscheiden. Bei Tomaten und Erdbeeren die Fruchtstiele und den Wechsel in die Fernansicht prüfen. Danach Hülsenfrüchte, Geräte und Gebäude vergleichen.

@@ -1,5 +1,13 @@
 # 1.3.0.0 · Freie Beete, Mischkultur und Rückgaben
 
+## Rundpinsel und Blühsaum auf main
+
+**In Entwicklung** · [Spielcode eb2c0df8](https://github.com/themakina/Bloom-Prosper/commit/eb2c0df8679d337cc48293ef0de57de1ecedffa1b416bd7a039f5f4342a3f4c6) · [Linux-Protokoll](Tests31/GartenpinselOval-Linux.txt) · [Vergleich der Bauwerkzeuge](GESTALTUNG.md). Die neue Eingabeprobe scheiterte auf dem bisherigen Stand schon am L über acht Wiesenmeter. Das alte Muster wählte zunächst ausdrücklich den Gruppenstempel. Diese Bedienart bleibt unter **Gruppen**.
+
+Mit `--tal-check --tal-gestalten` den Pinsel auf Hof 263 prüfen. Das L lässt die Mitte frei. Eine radierte Lücke trennt die Inseln. Übermalen, Abbruch, Rücknahme, Vorlage, Laden im Auftrag, Aussaat und erneutes Laden gehören zur Probe. Eine belegte zweite Stelle darf keine erste Teilbuchung auslösen. Vom 13 m² großen Mähkreis bleiben nach dem Radieren 12 m². Ein zusätzlicher Versuch lässt Gras und Blüten neben dem Beet stehen. Die Einstiegshilfe führt über weitere Beetaufträge bis zum laufenden Hof.
+
+Die [OpenGL-Probe](https://github.com/themakina/Bloom-Prosper/actions/runs/50406683632) unter Mesa llvmpipe bestätigte das L und den gemähten Ring vor der anschließenden Kürzung des Knopfs für Ovale. Im letzten Lauf prüft die Formatprobe den Knopf **Oval** bei drei Fenstergrößen und jeweils drei Skalierungen. Die persönliche Sichtprüfung und die Beurteilung des Spielgefühls stehen aus.
+
 ## Wiese ohne Pollendreiecke auf main
 
 **In Entwicklung** · Der [Spielcode b0e96b8c](https://github.com/themakina/Bloom-Prosper/commit/b0e96b8c770399c91a310e306cab5eca2f6372898a1f895cb2ca6d245dc6607a) enthält nach der Freigabe von 1.3.0.0 eine Änderung der Umgebungsdetails. Der [vollständige Linux-Lauf mit zusätzlicher Grafikprobe](Tests31/WieseOhnePollendreiecke-Linux.txt) prüft Kern, Godot-Client, Hilfeziele und die Darstellungseinstellungen ohne Bildausgabe.

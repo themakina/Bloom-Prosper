@@ -4,6 +4,8 @@
 
 ## Welche Übergaben sind noch offen?
 
+- BP-030.02 und BP-046.03 · Der Rundpinsel belegt Wiesenmeter. Eine Aussparung in einem Beet kann mehrere getrennt zu pflegende Teile erzeugen. Lange Ränder, hohe Auflösung, kleine Fenster und Erkennbarkeit des Radierers auf echter Hardware prüfen.
+
 - [Zeilenhinweise](docs/Entwicklung/Einstieg.md#hinweise-am-code-pflegen) sind teilweise automatisch formuliert. Vor allem bei mehrteiligen Zeilen, eingebettetem Code und komplexen Bedingungen müssen Änderungen an Aussage, Einheiten und Nebenwirkungen fachlich geprüft werden. Der Dateicheck erkennt fehlende Texte und Formatfehler. Er erkennt keine veraltete fachliche Erklärung.
 
 - Die Veröffentlichung 1.2.0.0 enthält das Windows-Archiv und `SHA256SUMS.txt` unter **Assets**. Die Links fehlen im Veröffentlichungstext. Deshalb bricht `dokulinks.py --download` vor dem Dateivergleich ab. Beim separaten Abruf am 18.12.2026 stimmte der SHA-256-Wert des Archivs sowohl mit der Summendatei als auch mit dem GitHub-Wert überein. Vor der nächsten Freigabe die beiden Links im Veröffentlichungstext mitprüfen.
