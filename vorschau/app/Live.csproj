@@ -1,11 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk.WebAssembly">
 <PropertyGroup>
-<TargetFramework>net8.0</TargetFramework>
+<TargetFramework>net11.0</TargetFramework>
 <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 <OutputType>Exe</OutputType>
 <ImplicitUsings>enable</ImplicitUsings>
 <Nullable>enable</Nullable>
-<NuGetAudit>false</NuGetAudit>
+<NuGetAudit>true</NuGetAudit>
 <InvariantGlobalization>false</InvariantGlobalization>
 <PublishTrimmed>false</PublishTrimmed>
 <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
