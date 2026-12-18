@@ -23,7 +23,7 @@ In den Katalogen modul, netz, mittel und dienst sind die kompakten Regeln für d
 
 Die [Werkzeugtests](docs/Weitental2/Tests18/Studio.txt) prüfen auch ungültige Datensätze. Der automatisierte [Vergleich](native/Tools/frische.py) unterscheidet die Wirtschaft einer frei gespielten Gartenfolge von künstlich zugeführten Waren. Detaillierte Angaben zur Wiederholung stehen unter [Tests](docs/Weitental2/TESTING.md).
 
-Im Projektordner mit Python 3 und .NET 8 ausführen. Die Befehle schreiben in neue Ordner. Jeder Entwurf durchläuft einen separaten .NET-Prozess. Die vier vorhandenen Sorten, die jeweilige neue Sorte und die Rezepte werden dort mit einer Testkasse geprüft. Keine Testwelt wird als eigener Hof gespeichert. Das Windows-Spiel liest ausschließlich mitgebaute Daten.
+Im Projektordner mit Python 3 und dem .NET-SDK aus [global.json](global.json) ausführen, seit Godot 4.8 .NET 11. Die Befehle schreiben in neue Ordner. Jeder Entwurf durchläuft einen separaten .NET-Prozess. Die vier vorhandenen Sorten, die jeweilige neue Sorte und die Rezepte werden dort mit einer Testkasse geprüft. Keine Testwelt wird als eigener Hof gespeichert. Das Windows-Spiel liest ausschließlich mitgebaute Daten.
 
 ~~~text
 dotnet build native/TalTests -c Release

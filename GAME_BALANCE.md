@@ -4,7 +4,7 @@
 
 Die Projektleitung hat am 17. Dezember 2026 einen Balance-Durchgang beauftragt: mehr Spaß, die Herausforderung bleibt, Maßstab sind andere Hofsimulationen. Der erste Schritt ist eine Messung, die jede spätere Änderung mit denselben Eingaben vergleicht.
 
-**Messung.** `dotnet native/TalTests/bin/Release/net8.0/Tal.Tests.dll --balance <Welten> <Tage>` spielt einen einfachen Hof ohne Personal: Beete anlegen, solange Geld und Zeit reichen (höchstens acht), die beste bezahlbare Kultur der Jahreszeit säen, gießen, jäten, bei Bedarf Kompost, alles täglich am Markt verkaufen. Kein Geschenk, keine Testlieferung. Varianten ändern nur den Startzustand, nie die Spielregeln. Die Ausgabe nennt je Variante den Median über alle Welten.
+**Messung.** `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --balance <Welten> <Tage>` spielt einen einfachen Hof ohne Personal: Beete anlegen, solange Geld und Zeit reichen (höchstens acht), die beste bezahlbare Kultur der Jahreszeit säen, gießen, jäten, bei Bedarf Kompost, alles täglich am Markt verkaufen. Kein Geschenk, keine Testlieferung. Varianten ändern nur den Startzustand, nie die Spielregeln. Die Ausgabe nennt je Variante den Median über alle Welten.
 
 | Stand 17.12., 12 Welten, 56 Tage (ein Jahr mit 14 Tagen je Jahreszeit) | Wert |
 |---|---:|

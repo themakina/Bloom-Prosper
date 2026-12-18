@@ -223,7 +223,7 @@ native/Tal/ShowChecks.cs	Clienttest	BP-090 BP-094	5	–
 native/Tal/Sketch.cs	Client	BP-140 BP-017	21	–
 native/Tal/SketchChecks.cs	Clienttest	BP-017	6	–
 native/Tal/SketchPanel.cs	Client	BP-140 BP-017	5	–
-native/Tal/SkyLight.cs	Client	BP-103 BP-101	7	–
+native/Tal/SkyLight.cs	Client	BP-103 BP-101	9	–
 native/Tal/Sod.cs	Client	BP-101 BP-046 BP-103	4	–
 native/Tal/SolarCycle.cs	Client	BP-103 BP-101	5	–
 native/Tal/SoundChecks.cs	Clienttest	BP-104	6	–
