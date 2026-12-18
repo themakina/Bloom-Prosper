@@ -22,6 +22,10 @@ Die Beetkarte und das Rechtsklickmenü zeigen für **Gießen** und **Saat gewinn
 
 Ab **Geschätzter Hof** wählst du bei der Auslese aus vier Nachkommen, ab **Musterhof** aus fünf. Überzählige eigene Saat kannst du nach Rückfrage verwerfen. Für die Aussaat reservierte Portionen und der Stammbaum bleiben erhalten.
 
+**BP-042.06, BP-103.12 und BP-136.10** · [Frostwarnung in „Heute am Hof“](Tests31/Frosthinweis-Linux.txt) · [Spielcode 6c9af1bb](https://github.com/themakina/Bloom-Prosper/commit/6c9af1bb0087fbef3cf4919b3406442889b51b6f8aea1ef9c108a77d91c9692f) · 518 Erfolgsmeldungen. Der vollständige Lauf umfasst den Kern, den Godot-Client ohne Bildausgabe und alle Hilfeziele.
+
+Wenn Vlies in der kommenden Nacht Beete retten kann und das Geld dafür reicht, bietet **Heute am Hof** den Schritt **Vlies legen** an. Erst deine Bestätigung im Hofbuch löst die Zahlung aus.
+
 ## Was ist für 1.0.0.0 geprüft?
 
 Der [Spielcode der Freigabe](https://github.com/themakina/Bloom-Prosper/commit/057ed1408dbe568fd14b2a5439ac661bc55f19f0b1fd4eb58606904d780dff1d) lief unter Linux frisch übersetzt durch den vollständigen Kernlauf, den vollständigen Clientlauf ohne Bildausgabe und alle Hilfeziele. Das Windows-Paket wurde aus diesem Spielcode unter Linux mit Godot 4.5.1 .NET exportiert. Das Buildskript lief dabei vollständig durch, die Archivprüfung fand 202 Einträge, die Versionsressource 1.0.0.0 und ein mit dem Export bytegleiches Archiv.
