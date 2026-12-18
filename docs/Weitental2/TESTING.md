@@ -18,6 +18,10 @@ Ist in der letzten halben Stunde noch dringende Arbeit offen, meldet sich die Ho
 
 Die Beetkarte und das Rechtsklickmenü zeigen für **Gießen** und **Saat gewinnen** denselben Weg, dieselbe Vorschau und denselben Sperrgrund. Im Pflanzenrat kannst du die Wassermenge selbst einstellen.
 
+**BP-038.10, BP-038.16 und BP-038.17** · [Mehr Auswahl in der Saatgutbank](Tests31/Saatwahl-Linux.txt) · [Spielcode be5977e7](https://github.com/themakina/Bloom-Prosper/commit/be5977e74d11480e0c4258d505ad7bd291211dcb0f142c5a142637e2d50e9bd3) · 518 Erfolgsmeldungen. Der vollständige Lauf umfasst den Kern, den Godot-Client ohne Bildausgabe und alle Hilfeziele.
+
+Ab **Geschätzter Hof** wählst du bei der Auslese aus vier Nachkommen, ab **Musterhof** aus fünf. Überzählige eigene Saat kannst du nach Rückfrage verwerfen. Für die Aussaat reservierte Portionen und der Stammbaum bleiben erhalten.
+
 ## Was ist für 1.0.0.0 geprüft?
 
 Der [Spielcode der Freigabe](https://github.com/themakina/Bloom-Prosper/commit/057ed1408dbe568fd14b2a5439ac661bc55f19f0b1fd4eb58606904d780dff1d) lief unter Linux frisch übersetzt durch den vollständigen Kernlauf, den vollständigen Clientlauf ohne Bildausgabe und alle Hilfeziele. Das Windows-Paket wurde aus diesem Spielcode unter Linux mit Godot 4.5.1 .NET exportiert. Das Buildskript lief dabei vollständig durch, die Archivprüfung fand 202 Einträge, die Versionsressource 1.0.0.0 und ein mit dem Export bytegleiches Archiv.
