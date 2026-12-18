@@ -1,17 +1,17 @@
 # Registerprüfung · 1.2.0.0 · 2026-12-18
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...f98cc255408afc90cc2d36b0c99b0fd21418bac36bf2bcc186aa5c607f239eee) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/9090dc85473443296630b8979bdeae9d52dc53eaabcc8aec7de9bb9a35b49d63) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.2.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...d61e963d810927622666aac97746b65ac875dcf578002002b1820a1a483b152a) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/cc37c03f3b111fdedf8f694e3fdd691546f0f964922c134e2cfdfa734594d072) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.2.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 456 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 1.1.0.0 | 1.2.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 7307 |
+| Roslyn-Einträge | 4231 | 7320 |
 | Eigene Unterfunktions-IDs | 168 | 316 |
 | Themen mit eigener Untergliederung | 59 | 72 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · Verschiebung 2, geändert 494, neu 3082, nicht zugeordnet 6, verschoben und geändert 11, Überarbeitet 31. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · Verschiebung 2, geändert 494, neu 3095, nicht zugeordnet 6, verschoben und geändert 11, Überarbeitet 31. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -20,7 +20,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
 | Hud | 396 / 744 | 88 | 123 / 147 | [Tal.Hud.PoultryWindow(Site)](native/Tal/FlockWindow.cs) |
-| Valley | 551 / 1267 | 104 | 95 / 218 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Valley | 551 / 1270 | 104 | 95 / 218 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 118 | 17 | 45 / 48 | [Tal.Main.HandleKey(InputEventKey)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -116,6 +116,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 - BP-079.01 ist auch für [Vertragsware und voller Tag in den Betriebsregeln unter Linux](https://github.com/themakina/Bloom-Prosper/blob/807377b7d6c894096fe046bba3d5084262e492af0f0c90683e45e7d11c7fd793/docs/Weitental2/Tests31/Vertragsregel-Linux.txt) im Kern und im Client geprüft. Das Protokoll enthält den vollständigen Kern- und Clientlauf und alle Hilfeziele auf dem Spielcode 9120b79. Zuständigkeit, Mengenlimit, Priorität, Abbruch und Handlungen für Saatvorrat, Lager, Kasse und Vertragsware fehlen noch.
 - BP-079.01 ist auch für [Saat auf der Einkaufsliste in den Betriebsregeln unter Linux](https://github.com/themakina/Bloom-Prosper/blob/161b1bf4340adffa5e871cc0104cf3985d062f9ff3a04ee901c1858c50338aa2/docs/Weitental2/Tests31/Saatliste-Linux.txt) im Kern und im Client geprüft. Das Protokoll enthält den vollständigen Kern- und Clientlauf und alle Hilfeziele auf dem Spielcode 532dfc2. Zuständigkeit, Mengenlimit, Priorität, Abbruch und Handlungen für Lager, Kasse und Vertragsware fehlen noch.
 - BP-079.01 ist auch für [Überholte Vorschläge in den Betriebsregeln unter Linux](https://github.com/themakina/Bloom-Prosper/blob/74d9c225aee422dbc9300fafcc3dc39b73a44850ca3b858d796636d936e58bee/docs/Weitental2/Tests31/Regelabbruch-Linux.txt) im Kern und im Client geprüft. Das Protokoll enthält den vollständigen Kern- und Clientlauf und alle Hilfeziele auf dem Spielcode d6c3512. Abbruch erteilter Aufträge, Zuständigkeit, Mengenlimit, Priorität und Handlungen für Lager, Kasse und Vertragsware fehlen noch.
+- BP-079.01 ist auch für [Volles Lager in den Betriebsregeln unter Linux](https://github.com/themakina/Bloom-Prosper/blob/cc37c03f3b111fdedf8f694e3fdd691546f0f964922c134e2cfdfa734594d072/docs/Weitental2/Tests31/Lagerregel-Linux.txt) im Kern und im Client geprüft. Das Protokoll enthält den vollständigen Kern- und Clientlauf und alle Hilfeziele auf dem Spielcode e8ac00c. Mehrere Waren in einem Vorschlag, der Verkauf am eigenen Hofstand, Handlungen für Kasse und fehlende Vertragsware, Zuständigkeit, Mengenlimit und Priorität fehlen noch.
 - BP-004.01 ist für [Längere Spieltage unter Linux](https://github.com/themakina/Bloom-Prosper/blob/d5d42d85b3bad48bc4ea4a4f32e2cc5e2ba121a80d69d456f77d02eb08edfcef/docs/Weitental2/Tests31/Tageslaenge-Linux.txt) im Kern und im Client geprüft. Das Protokoll enthält den vollständigen Kern- und Clientlauf und alle Hilfeziele auf dem Spielcode a5ef720. Löhne, Tagesziele und Erträge je Tag sind für die doppelte Arbeit je Spieltag nicht neu abgestimmt, eine Wahl der Tageslänge im Spiel fehlt.
 - BP-035.02 ist für [Neue Kulturen aus dem Pflanzenkatalog unter Linux](https://github.com/themakina/Bloom-Prosper/blob/b43599c063bd214f7c9ecfe8d310a65ed1d2f7cae30c63fcae4ded59c960e9e3/docs/Weitental2/Tests31/Kulturvielfalt-Linux.txt) im Kern und im Client geprüft. Das Protokoll enthält den vollständigen Kern- und Clientlauf und alle Hilfeziele auf dem Spielcode b443798. Sichtprüfung im laufenden Bild und Windows fehlen noch.
 - BP-034.03 ist für [Weitere Obstbäume aus der Baumschule unter Linux](https://github.com/themakina/Bloom-Prosper/blob/7fa8abf3bef1ca11401768d43c92019669dc507e31f0abdaeeeffecb5a2a88da/docs/Weitental2/Tests31/Obstbaeume-Linux.txt) im Kern geprüft. Das Protokoll enthält den vollständigen Kern- und Clientlauf und alle Hilfeziele auf dem Spielcode 8a41eb5683feb076a47ac6fd29f43b19d71f58e09e8f4389dcb52e7d0e2a066e. Eine Clientprobe mit den neuen Bäumen, die Sichtprüfung im laufenden Bild und Windows fehlen noch.
