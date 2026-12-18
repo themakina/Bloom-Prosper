@@ -46,7 +46,7 @@ Auf main schreibt auch eine Sturmnacht in die Felder `LeanX` und `LeanZ` des Pfl
 - `Site.BuiltDay` bleibt beim Umsetzen erhalten. Der Wert 0 behandelt ältere Gebäude für die Darstellung wie Bestand vom ersten Tag. `Agent.SoilMarks` und `SnowAtDawn` liegen zwischen 0 und 100 und beginnen bei fehlenden Angaben mit 0.
 - Beim [Mähen](../../native/TalCore/GroundCare.cs) hält `TaskOrder.Cut` die gewählten Nachbarfelder in neun Bits fest. Die Mitte gehört zum Auftrag. Überlappungen und unzulässige Felder weist die Prüfung zurück. Ältere Aufträge ohne die Maske behalten den bisherigen Zuschnitt.
 
-Die [beiden Referenzstände](../../native/TalTests/Fixtures) stammen aus [0.2.0.29](https://github.com/themakina/Bloom-Prosper/tree/release-0.2.0.29). Die [Ladeprobe im Windows-Paket](../Weitental2/Tests30/Windows-Start.txt) gießt im damaligen Schaugarten die Freilandtomate mit 1,2 l. Nach dem Speichern und Laden bleiben 52 % Feuchte und 1,8 l in der Kanne. Beim zweiten Hof endet die laufende Fahrt zum Markt mit nur einer Abrechnung.
+Die [beiden Referenzstände](../../native/TalTests/Fixtures) stammen aus [0.2.0.29](https://github.com/themakina/Bloom-Prosper/tree/release-0.2.0.29). Die [Ladeprobe im Windows-Paket](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/Tests30/Windows-Start.txt) gießt im damaligen Schaugarten die Freilandtomate mit 1,2 l. Nach dem Speichern und Laden bleiben 52 % Feuchte und 1,8 l in der Kanne. Beim zweiten Hof endet die laufende Fahrt zum Markt mit nur einer Abrechnung.
 
 Laufende Arbeit bleibt wie bisher gespeichert. Freitextfragen, Modellantworten, Vorschau, die Reihenfolge der heutigen Vorschläge und noch nicht bestätigte Schritte bleiben in der laufenden Sitzung.
 
@@ -60,36 +60,4 @@ Die drei Plätze heißen `Tal-1.bloomtal` bis `Tal-3.bloomtal`. Vor dem Versions
 
 > 3D · 0.2.0.18 · [BPTAL02](../Weitental2/ARCHITECTURE.md) bewahrt laufende Aufträge, ursprüngliche Lose, Kühlpunkte, Übernahmen ins Vorratsfach, Reststoffe und Lieferpläne. Das Zusatzobjekt Flow kann in Altständen fehlen. Keine nachträglichen Einkäufe erzeugen. Die ältere Fassung darf die neue Datei nicht überschreiben.
 
-## Historischer Client mit Format 4
-
-Die folgenden Angaben zu Ordnern, Tasten und Dateiaufbau betreffen den [früheren Client](../../native/Client) der Version 0.2.0.
-
-### Ordner und Lebenszyklus
-
-Unter Windows liegt der Ordner in `%LOCALAPPDATA%\BloomAndProsper`, auf anderen Plattformen unter dem von .NET bestimmten lokalen Anwendungsdatenverzeichnis. `aktiv` enthält die Nummer 1, 2 oder 3. Pro Platz gibt es `Hof-N.bloom`, `.bak1` und `.bak2`. Kopien aus F2 besitzen einen Zeitstempel.
-
-Strg + S, Tagesabschluss, Profilwechsel und reguläres Schließen sichern den Hof. Im laufenden Spiel prüft der Client den Speicherzeitpunkt regelmäßig. Ein erfolgreich abgeschlossener Auftrag zieht die nächste Sicherung vor. Die automatische Speicherung lässt keine neue Ernte entstehen.
-
-Zum Schreiben entsteht eine temporäre Datei im gleichen Verzeichnis. Nach dem Schreiben und Flush ersetzt sie den Zielnamen. Die vorige lesbare Hauptfassung rückt in die erste Reserve, deren Vorgänger in die zweite. Beim Laden wird zuerst die Hauptdatei und anschließend jede Reserve geprüft. Sind alle beschädigt, wird der betroffene Platz gegen Überschreiben geschützt. Hauptdatei, Reserven und Aktivmarkierung bilden keine gemeinsame Dateisystemtransaktion. Gleichzeitige Bearbeitung desselben Platzes ist derzeit unzulässig.
-
-### Aufbau
-
-| Bereich | Inhalt |
-| --- | --- |
-| Byte 0–7 | ASCII BLOOM04 gefolgt von einem Zeilenumbruch |
-| Byte 8–39 | 32 Byte SHA-256 der unkomprimierten Nutzdaten |
-| Ab Byte 40 | GZip mit UTF-8-JSON des Hofes, Schema 4 |
-
-Die Prüfsumme entdeckt Übertragungsfehler. Sie belegt keine Urheberschaft. Der Leser begrenzt Datei- und Entpackgröße jeweils auf 8 MiB und prüft unter anderem Lager, Qualitätsvektoren, Alter, Geometrie, IDs, Preise, Berichte, Bauhistorie und die aktuelle Anfrage.
-
-Gespeichert werden auch Boden und Pflanzpläne, laufende Küchenansätze, Guthaben und Journal, bis zu 112 Tagesberichte, 28 Abschlusskurse je Ware, 32 Bauschritte, beide Zufallszustände, Einstellungen, Zähler, Guthaben der Käufer, Beziehungen, Pausentage, offene Anfrage und bis zu 32 Chronikeinträge. Die Kamera, Menüs und noch nicht ausgeführte Handgriffe sind vorübergehend. Der Arbeitsschritt zählt erst am Ziel.
-
-### Herkunft und Kompatibilität
-
-Der Import liest die unveränderten kompakten JSON-Exporte mit dem Umschlag `game/saved/hash/state`. Die bisherige FNV-Prüfsumme wird vor jeder Umstellung gegen den Originaltext von `state` geprüft. Neu formatierte JSON-Dateien können deshalb abgewiesen werden. Für Schema 1 und 2 werden fehlende Boden- und Küchenfelder ergänzt und die neuen Pflegeoptionen abgeschaltet. Für Schema 3 bleiben die Werte erhalten. Neue regionale Anfragen bleiben nach jedem alten Import zunächst aus. Originale der Schemata 2 und 3 sind geprüft. Für den internen Vorläufer 1 fehlt ein unabhängiger Originalexport.
-
-Das native Format lässt sich erneut auf einen freien Desktopplatz laden. Es gibt keinen Rückexport in das Browserformat. F2 exportiert eine eigenständige Kopie. Sollte ein Platz beschädigt sein, zuerst den gesamten Ordner separat sichern. Eine intakte Kopie lässt sich auf einem anderen freien Platz öffnen.
-
-SQLite bleibt für lange historische Reihen eine Option. Der derzeitige kompakte Referenzhof benötigt weder eine Datenbank noch ein zweites Transaktionsprotokoll. Vor der Umstellung sollen Dateigröße, Ladezeit und Abfragen über Jahrzehnte gemessen werden.
-
-[Zur Dokumentation](../README.md)
+Der [frühere 2D-Client mit Format 4](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Entwicklung/Spielstaende.md#historischer-client-mit-format-4) gehört zum Archiv. Die [Testdaten für alte Spielstände](../../tests/fixtures) bleiben für die Kompatibilitätsprüfung im Projekt.

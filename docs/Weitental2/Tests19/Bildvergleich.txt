@@ -1,7 +1,0 @@
-OK Bildvergleich · 6 Ansichten · 30 Läufe · 360 Bildzeiten · gleicher Hof vor und nach jeder Szene, gleiche Kameras
-Start · Aufrufe 332 219 282 339 360 · ms 270.5 135.5 266.0 331.8 506.6
-Garten · Aufrufe 706 424 567 638 702 · ms 387.1 165.5 372.7 444.7 768.2
-Ufer · Aufrufe 481 254 363 432 484 · ms 250.5 130.8 234.1 308.9 474.2
-Abend · Aufrufe 832 471 620 752 823 · ms 546.4 213.8 434.7 611.5 802.7
-Dorf · Aufrufe 386 258 325 417 442 · ms 622.9 192.0 482.1 701.1 843.6
-Region · Aufrufe 585 210 384 446 631 · ms 505.2 203.8 393.4 501.4 654.7

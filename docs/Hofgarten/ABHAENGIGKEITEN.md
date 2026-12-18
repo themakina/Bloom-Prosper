@@ -20,8 +20,6 @@ Diese Seite entsteht aus [Abhaengigkeiten.psv](Abhaengigkeiten.psv) mit `python3
 | [Three.js](#threejs) | 0.177.0 | 0.187.0 | 0.187.0 (18.12.2026) | 0.187.0 (r187) | umgesetzt |
 | [Node.js](#nodejs) | nicht festgelegt (Cloud 22.23.5) | 26.15.1 | 26.15.1 (18.12.2026) | 26.15.1 (LTS) | umgesetzt |
 | [Playwright](#playwright) | nicht festgelegt (in der Cloud vorinstalliert) | 1.66.1 | 1.66.1 (18.12.2026) | 1.66.1 | umgesetzt |
-| [@napi-rs/canvas](#napi-rscanvas) | nicht festgelegt | – | 1.2.1 (18.12.2026) | 1.2.1, sobald ein aktives Werkzeug es braucht | historisch |
-| [WebKitGTK](#webkitgtk) | Systempaket | – | 2.54.5 (18.12.2026) | 2.54.5 oder neuer als Systempaket, nur bei Bedarf | historisch |
 | [Python](#python) | nicht festgelegt (Cloud 3.13.18) | 3.15.3 | 3.15.3 (18.12.2026) | 3.15.3 | umgesetzt |
 | [PowerShell](#powershell) | 7.x, nicht festgelegt | – | 7.7.1 (18.12.2026) | 7.7.1 | teilweise |
 | [Blender](#blender) | 4.5 LTS | 4.5 | 5.3.1 (18.12.2026) | 5.3.1 | offen |
@@ -114,7 +112,7 @@ Diese Seite entsteht aus [Abhaengigkeiten.psv](Abhaengigkeiten.psv) mit `python3
 - **Kompatibilität:** C# 15 ist nur mit net11.0 unterstützt
 - **Nutzen:** Laufzeit- und Bibliotheksverbesserungen von .NET 9 bis 11
 - **Prüfung:** abhaengigkeiten.py prüft alle aktiven Projektdateien und jede Pfadangabe bin/Release/&lt;Zielframework&gt; in aktiven Skripten und Anleitungen
-- **Grenzen:** native/Client (eingefrorener 2D-Client) bleibt net8.0. vorschau/app/Live.csproj folgt der Zeile dotnet-wasm
+- **Grenzen:** vorschau/app/Live.csproj folgt der Zeile dotnet-wasm
 - **Festgelegt in:** `native/Directory.Build.props`, `native/Tal/BloomAndProsper.csproj`
 
 ### C#-Sprachversion
@@ -197,38 +195,6 @@ Diese Seite entsteht aus [Abhaengigkeiten.psv](Abhaengigkeiten.psv) mit `python3
 - **Grenzen:** Nur Chromium, ohne Grafikkarte über SwiftShader. Firefox, WebKit und echte Grafikkarten sind nicht geprüft. Die historische Prüfung bleibt unverändert
 - **Festgelegt in:** `vorschau/browser/package-lock.json`, `vorschau/browser/package.json`
 
-### @napi-rs/canvas
-
-- **Zweck und Einsatz:** native/Tools/transfer.cjs, einmalige Übernahme aus der HTML-Fassung, keine Voraussetzung für den Build (Historie/Dokumentation/Uebernahme.md)
-- **Versionen:** bisher nicht festgelegt, festgelegt –, neueste stabile 1.2.1 (geprüft am 18.12.2026), Ziel 1.2.1, sobald ein aktives Werkzeug es braucht
-- **Stand:** historisch
-- **Quelle:** [www.npmjs.com/package/@napi-rs/canvas](https://www.npmjs.com/package/@napi-rs/canvas), Abfrage `npm @napi-rs/canvas`
-- **Lizenz:** MIT
-- **Support:** nur die jeweils neueste Version
-- **Sicherheit:** Nicht gebunden, weil kein aktives Werkzeug es lädt
-- **Abhängigkeiten:** plattformabhängige Binärpakete
-- **Kompatibilität:** –
-- **Nutzen:** Bildbearbeitung in Node.js
-- **Prüfung:** –
-- **Grenzen:** Die einmalige Übernahme ist abgeschlossen
-- **Festgelegt in:** –
-
-### WebKitGTK
-
-- **Zweck und Einsatz:** tests/webkitgtk, Prüfung der historischen HTML-Fassung 0.1.1 über libwebkit2gtk-4.1 und PyGObject
-- **Versionen:** bisher Systempaket, festgelegt –, neueste stabile 2.54.5 (geprüft am 18.12.2026), Ziel 2.54.5 oder neuer als Systempaket, nur bei Bedarf
-- **Stand:** historisch
-- **Quelle:** [webkitgtk.org](https://webkitgtk.org/), Abfrage `git https://github.com/WebKit/WebKit ^webkitgtk-(2\.\d*[02468]\.\d+)$`
-- **Lizenz:** LGPL-2.1 und BSD
-- **Support:** stabile Linie 2.54 (gerade Nebenversionen sind stabil)
-- **Sicherheit:** Systempaket der Distribution
-- **Abhängigkeiten:** GTK 3 und PyGObject
-- **Kompatibilität:** –
-- **Nutzen:** Prüfung der alten HTML-Fassung
-- **Prüfung:** –
-- **Grenzen:** Systembibliothek, im Repository nicht festlegbar
-- **Festgelegt in:** –
-
 ### Python
 
 - **Zweck und Einsatz:** Register-, Prüf- und Bauwerkzeuge native/Tools/\*.py, native/TalTests/check_package.py, vorschau/build.py
@@ -238,7 +204,7 @@ Diese Seite entsteht aus [Abhaengigkeiten.psv](Abhaengigkeiten.psv) mit `python3
 - **Lizenz:** PSF-2.0
 - **Support:** Sicherheitskorrekturen für 3.15 bis Oktober 2031 (PEP 790)
 - **Sicherheit:** Nur die Standardbibliothek, deshalb keine Anforderungsdatei und keine künstlichen Abhängigkeiten
-- **Abhängigkeiten:** keine externen Pakete; das Blender-Skript nutzt bpy aus Blender, tests/webkitgtk PyGObject (historisch)
+- **Abhängigkeiten:** keine externen Pakete; das Blender-Skript nutzt bpy aus Blender
 - **Kompatibilität:** Registerwerkzeuge mit 3.13.18 und 3.15.3 gleich
 - **Nutzen:** aktuelle Version in der Prüfpipeline
 - **Prüfung:** Registerprüfungen in der Prüfpipeline

@@ -431,7 +431,7 @@ Für Nachwuchs brauchst du einen Hahn und ein befruchtetes Ei. Versorge den Stal
 
 **Angeln am Dorfsee** · Öffne **K → Am Dorfsee angeln**. In einem älteren Spielstand kannst du zuerst **Dorfsee ergänzen …** wählen und den Ausbau bestätigen. Kaufe eine Angel, wähle Karpfen oder Schleie und stelle die Menge ein. Erst am Steg bezahlst du für Karte und Köder. Nach der Rückkehr hast du bis zum Ende des Folgetags Zeit für den Verkauf über **M** oder die Verarbeitung.
 
-**Fische züchten** · Plane mit **B → Fischteich** eine ebene Fläche auf deinem Hof. Die Breite bestimmt Preis und Zahl der Plätze. Klicke den fertigen Teich an, setze mindestens zwei Jungfische derselben Art ein und halte Platz für den Nachwuchs frei. Ein Pflanzfilter kostet Platz und spart Uferpflege. Die Zucht ist freiwillig. [Spielanleitung](../../native/TalTests/SPIELSTART.txt) · [Vergleich von vier Betriebsweisen](TESTING-0.2.0.15.md#zehn-jahre-am-teich)
+**Fische züchten** · Plane mit **B → Fischteich** eine ebene Fläche auf deinem Hof. Die Breite bestimmt Preis und Zahl der Plätze. Klicke den fertigen Teich an, setze mindestens zwei Jungfische derselben Art ein und halte Platz für den Nachwuchs frei. Ein Pflanzfilter kostet Platz und spart Uferpflege. Die Zucht ist freiwillig. [Spielanleitung](../../native/TalTests/SPIELSTART.txt) · [Vergleich von vier Betriebsweisen](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/TESTING-0.2.0.15.md#zehn-jahre-am-teich)
 
 ## Beete und Wege gestalten
 

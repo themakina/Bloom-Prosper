@@ -1,5 +1,0 @@
-Pfad	Symbol	Checks alt	TalTests alt	Vereinigung alt	Checks neu	TalTests neu	Vereinigung neu
-native/TalCore/BuildingSupply.cs	Tal.Valley.QuoteForSite(int,IEnumerable < BasketLine >,decimal)	–	–	–	0	1	1
-native/TalCore/Readiness.cs	Tal.MaterialPlan.Order	–	–	–	0	1	1
-native/TalCore/Readiness.cs	Tal.Valley.CheckCooking(int,string,int)	–	–	–	0	1	1
-native/TalCore/Readiness.cs	Tal.Valley.PlanMaterials(int,bool,decimal)	–	–	–	0	1	1

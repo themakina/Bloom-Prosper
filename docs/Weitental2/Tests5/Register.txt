@@ -1,3 +1,0 @@
-OK Register · 2226 Original-IDs · 116 Themen · 47 Statusabweichungen · 12 Fehlerfälle erkannt
-OK Filterlogik · Node mit simulierten DOM-Elementen · Suche, Alt-ID, Rückverweis, Priorität, Status, offene Zuordnung, Konflikt, Umlaute und Seitenwechsel
-116 Themen, 342 Quellverknüpfungen, 47 Statusabweichungen, 726 lokale Restpunkte {'Vorgabe': 8, 'Spielbarer Umfang': 13, 'Geplant': 43, 'Ersetzt': 2, 'Teilumfang': 46, 'Altstand': 4}

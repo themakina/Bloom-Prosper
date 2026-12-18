@@ -1,9 +1,0 @@
-
-
-    0 Warning(s)
-    0 Error(s)
-
-Time Elapsed 00:00:01.05
-d8e477b08 141e11165 {'unverändert': 2939, 'geändert': 21, 'neu': 18} 0 Prüfhinweise
-OK Einzelfreigabe · 39 Änderungen an Symbole und Teststellen gebunden
-OK Archiv · Abstammung, unveränderte Referenzen, 3124 Wortlaute, 364 Definitionen, 935 C#-Symbole und Skripte

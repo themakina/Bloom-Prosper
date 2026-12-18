@@ -36,7 +36,7 @@ Das [Funktionsregister](../FEATURE_REGISTRY.md) und die [durchsuchbare HTML-Ausg
 
 ## Wo finde ich frühere Unterlagen?
 
-Das [Archiv](../Historie/Dokumentation/README.md) enthält frühere Spielregeln, technische Entscheidungen und Messwerte. Die [ursprünglichen Git-Stände](../Historie/README.md) und der [Masterauftrag](../Bloom-Prosper-Masterauftrag.md) bleiben als Quellen erhalten.
+Das [Archiv](../Historie/Dokumentation/README.md) führt zu festen Git-Ständen mit den früheren Spielregeln, Anwendungen und Messwerten. Der [Grundauftrag](ENTWICKLUNGSAUFTRAG.md) und die [Windows-Erweiterung](ERWEITERUNG_WINDOWS.md) liefern weiterhin die ursprünglichen IDs.
 
 <details>
 <summary>Frühere Dateinamen nachschlagen</summary>
@@ -46,10 +46,10 @@ Das [Archiv](../Historie/Dokumentation/README.md) enthält frühere Spielregeln,
 | `AI_ARCHITECTURE.md`, `AI_TESTING.md` | [Spielwelt](Entwicklung/Spielwelt.md) und [KI-Prüfungen](Entwicklung/KI-Pruefungen.md) |
 | `ASSET_GUIDE.md`, `SAVE_FORMAT.md` | [Gestaltung](Entwicklung/Gestaltung.md) und [Spielstände](Entwicklung/Spielstaende.md) |
 | `CONTENT_LIBRARY.md`, `BLOOM_STUDIO.md` | [Kataloge](Entwicklung/Kataloge.md) und [Bearbeitung](Entwicklung/Kataloge.md#bloom-studio) |
-| `EVENT_SYSTEM.md`, `NPC_BEHAVIOR.md`, `WORLD_SIMULATION.md`, `AI_BALANCING.md`, `PROCEDURAL_GENERATION.md` | [Dorfleben im Sonnenhof](../Historie/Dokumentation/Dorfleben.md) |
-| `PERFORMANCE.md`, `BENCHMARKS.md` | [Frühere Messwerte](../Historie/Dokumentation/Leistung.md) |
-| `GAME_DESIGN.md`, `DESIGN_DECISIONS.md` | [Spielidee und Entscheidungen](../Historie/Dokumentation/Spielidee.md) |
-| `MIGRATION.md`, `MODDING.md` | [Datenübernahme](../Historie/Dokumentation/Uebernahme.md) |
-| `SONNENHOF.md` | [Anleitung zur 2D-Ausgabe](../Historie/Dokumentation/Sonnenhof.md) |
+| `EVENT_SYSTEM.md`, `NPC_BEHAVIOR.md`, `WORLD_SIMULATION.md`, `AI_BALANCING.md`, `PROCEDURAL_GENERATION.md` | [Dorfleben im Sonnenhof](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/Historie/Dokumentation/Dorfleben.md) |
+| `PERFORMANCE.md`, `BENCHMARKS.md` | [Frühere Messwerte](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/Historie/Dokumentation/Leistung.md) |
+| `GAME_DESIGN.md`, `DESIGN_DECISIONS.md` | [Spielidee und Entscheidungen](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/Historie/Dokumentation/Spielidee.md) |
+| `MIGRATION.md`, `MODDING.md` | [Datenübernahme](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/Historie/Dokumentation/Uebernahme.md) |
+| `SONNENHOF.md` | [Anleitung zur 2D-Ausgabe](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/Historie/Dokumentation/Sonnenhof.md) |
 
 </details>

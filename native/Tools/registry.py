@@ -1,4 +1,4 @@
-"""Erzeuge den Gesamtauftrag und das quellgebundene Register. Keine Anforderung wird stillschweigend entfernt."""  # ↳ Ergänzt den aktuellen Ausdruck um """Erzeuge den Gesamtauftrag und…
+"""Erzeuge das aktuelle Register aus beiden Originalaufträgen. Keine Anforderung wird stillschweigend entfernt."""  # ↳ Verbindet beide Originalaufträge mit der aktiven Registerausgabe.
 from pathlib import Path  # ↳ Bindet pathlib import Path ein.
 from collections import Counter  # ↳ Bindet collections import Counter ein.
 import re, hashlib, sys  # ↳ Bindet re, hashlib, sys ein.
@@ -74,9 +74,9 @@ mark("E","T","17-25 110 1445 1755 1761 1795")  # ↳ Ruft mark auf.
 mark("E","I","1574 1749")  # ↳ Ruft mark auf.
 mark("E","G","1654")  # ↳ Ruft mark auf.
 mark("G","T","1277 1286 1304 1317-1322 1344")  # ↳ Ruft mark auf.
-def load(key):  # ↳ Definiert die Funktion load
+def load(key,base=root):  # ↳ Definiert die Funktion load
     file,expected,digest=sources[key]  # ↳ Ergänzt load um file,expected,digest=sources[key]
-    raw=(root/"docs"/file).read_bytes().replace(b"\r\n",b"\n")  # ↳ Setzt raw auf (root/"docs"/file).read_bytes().re…
+    raw=(base/"docs"/file).read_bytes().replace(b"\r\n",b"\n")  # ↳ Setzt raw auf (root/"docs"/file).read_bytes().re…
     # Offizielle Quelltexte sind unveränderlich. Neue Aufträge erhalten neue Präfixe.
     assert hashlib.sha256(raw).hexdigest()==digest,file  # ↳ Prüft die Voraussetzung raw).hexdigest()==digest,file
     return raw.decode()  # ↳ Liefert raw.decode()
@@ -140,27 +140,11 @@ def write(file,data):  # ↳ Definiert die Funktion write
         assert name.read_text(encoding="utf-8")==data,f"Regenerieren: {name}"  # ↳ Prüft die Voraussetzung encoding="utf-8")==data,f"Regenerieren: {name}"
     else:name.write_text(data,encoding="utf-8",newline="\n")  # ↳ Verarbeitet den übrigen Fall.
 
-main,extra=load("G"),load("E")  # ↳ Ergänzt write um main,extra=load("G"),load("E")
-write("Bloom-Prosper-Masterauftrag.md", """# Bloom & Prosper – Deine Welt, dein Hof
-
-**Historische Gesamtfassung · 13. Dezember 2026**
-
-Für den heutigen Spielstand gelten das [3D-Master-Konzept](docs/Weitental2/MASTER_CONCEPT.md) und das [aktuelle Register](FEATURE_REGISTRY.md). Die nachfolgende frühere Rangfolge gilt nur innerhalb der archivierten Aufträge.
-
-## Geltung und Lesereihenfolge
-
-Teil I erhält den vollständigen ursprünglichen Auftrag. Teil II ist die verbindliche Erweiterung. Bei Widersprüchen hat Teil II Vorrang. Insbesondere ersetzen dessen Abschnitte 1, 3 und 50 den früheren Browser-Vorrang und die alte Phasenfolge. Das primäre Auslieferungsziel ist BloomAndProsper.exe für Windows x64, eigenständig und offline. Alle bisherigen Spielmechaniken und die Referenzfassung bleiben erhalten.
-
-Die beiden gleichlautenden Eingaben zur Erweiterung wurden einmal übernommen. Die Ziele beschreiben den gesamten geplanten Ausbau. Den nachgewiesenen Stand markieren PROJECT_STATUS.md, TESTING.md und FEATURE_REGISTRY.md im Quellpaket.
-
----
-
-# Teil I · Ursprünglicher Entwicklungsauftrag
-
-"""+main.rstrip()+"\n\n---\n\n# Teil II · Verbindliche Erweiterung für den Desktop\n\n"+extra.rstrip()+"\n")  # ↳ Ergänzt write um """+main.rstrip()+"\n\n---\n\n#…
-a,c,na=block("G",main);b,d,nb=block("E",extra)  # ↳ Ergänzt write um a,c,na=block("G",main);b,d,nb=block(…
-summary=c+d  # ↳ Setzt summary auf c+d
-intro=f"""# Anforderungsregister · Bloom & Prosper 0.2.0
+def historic_register(base):  # ↳ Erzeugt die ursprüngliche Zuordnung im Speicher für den unveränderten Prüfsummenvergleich.
+    main,extra=load("G",base),load("E",base)  # ↳ Prüft die Originalaufträge vor jeder Ableitung.
+    a,c,na=block("G",main);b,d,nb=block("E",extra)  # ↳ Ergänzt write um a,c,na=block("G",main);b,d,nb=block(…
+    summary=c+d  # ↳ Setzt summary auf c+d
+    intro=f"""# Anforderungsregister · Bloom & Prosper 0.2.0
 
 Stand 13. Dezember 2026. **{sum(summary.values()):,} einzeln referenzierbare Einträge** aus dem [Grundauftrag](docs/ENTWICKLUNGSAUFTRAG.md) und der [Windows-Erweiterung](docs/ERWEITERUNG_WINDOWS.md). Die gleichlautende zweite Kopie der Erweiterung wird einmal gezählt. Alle 45 und 53 nummerierten Abschnitte sind erfasst.
 
@@ -175,8 +159,12 @@ Stand 13. Dezember 2026. **{sum(summary.values()):,} einzeln referenzierbare Ein
 | Status | Einträge |
 | --- | ---: |
 """.replace(f"{sum(summary.values()):,}",f"{sum(summary.values()):,}".replace(",","."))  # ↳ Ergänzt write um """.replace(f"{sum(summary.values())…
-intro+="".join(f"| {v} | {summary[v]} |\n" for v in labels.values())  # ↳ Aktualisiert intro über += mit "".join(f"| {v} | {summary[v]} |\n" for v in…
-write("FEATURE_REGISTRY-0.2.0.md",intro+"\n## Teil I · Grundauftrag\n"+a+"\n\n## Teil II · Windows-Erweiterung\n"+b+"\n")  # ↳ Ruft write auf.
-print("Register",sum(c.values()),"+",sum(d.values()),"=",sum(summary.values()),"Einträge,",na+nb,"inhaltliche Quellzeilen",dict(summary))  # ↳ Gibt "Register",sum(c.values()),"+",sum(d.values()),"… aus.
-from register3d import generate  # ↳ Bindet register3d import generate ein.
-generate(root,write,strict="--check" in sys.argv or "--require-logs" in sys.argv)  # ↳ Ruft generate auf.
+    intro+="".join(f"| {v} | {summary[v]} |\n" for v in labels.values())  # ↳ Aktualisiert intro über += mit "".join(f"| {v} | {summary[v]} |\n" for v in…
+    data=intro+"\n## Teil I · Grundauftrag\n"+a+"\n\n## Teil II · Windows-Erweiterung\n"+b+"\n"  # ↳ Bewahrt Reihenfolge und Wortlaut der 2.226 ursprünglichen IDs.
+    return data,summary,na+nb  # ↳ Liefert den Vergleichstext und die überprüfbaren Summen.
+
+if __name__=="__main__":  # ↳ Ein Import für die Registerprüfung erzeugt selbst keine Ausgabedateien.
+    from register3d import generate  # ↳ Lädt die Erzeugung des aktuellen Fachregisters.
+    _,summary,total=historic_register(root)  # ↳ Zählt die aus den Originalen rekonstruierten Einträge.
+    print("Register",sum(summary.values()),"Einträge,",total,"inhaltliche Quellzeilen",dict(summary))  # ↳ Meldet den Umfang getrennt von den aktuellen Freigaben.
+    generate(root,write,strict="--check" in sys.argv or "--require-logs" in sys.argv)  # ↳ Schreibt oder kontrolliert die heutigen Übersichten und Nachweise.

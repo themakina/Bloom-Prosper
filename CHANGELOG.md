@@ -8,6 +8,7 @@
 
 **In Entwicklung** · Diese Teile sind seit 1.2.0.0 hinzugekommen. [Prüfstand und offene Abnahmen](PROJECT_STATUS.md) gelten für die jeweilige Änderung. Die Versionsnummer folgt mit dem nächsten geprüften Windows-Paket.
 
+- **Frühere Fassungen im Git-Verlauf.** Die [Archivübersicht](Historie/Dokumentation/README.md) führt zur ausgemusterten HTML- und 2D-Fassung sowie zu älteren Berichten. Die aktuelle Vorschau, die Ladeproben und die Prüfungen des 3D-Spiels bleiben im Projekt.
 - **Im Quellcode zurechtfinden.** Die [Einstiegsseite](docs/Entwicklung/Einstieg.md) erklärt eine Änderung am Beet. Die lokale Suche verbindet Dateien, Anforderungen und deutsche Zeilenhinweise. Sechs Prüfprogramme teilen ihre Einstellungen. Wiederkehrende Hofproben haben gemeinsame Hilfen.
 - **Der Fachmarkt im Browser lässt sich wieder erstellen.** Die [Browser-Vorschau](vorschau/README.md) nutzt jetzt ebenfalls .NET 11 und Three.js 0.187.0 und zeigt die Spielversion. Seit den neuen Kulturen erwarteten ihre Proben noch 158 statt 187 Waren, seit dem Wechsel auf .NET 11 passte sie nicht mehr zum Spielkern. Die automatische Prüfung auf GitHub erstellt sie jetzt bei jeder Änderung und spielt den Weg vom Handkorb bis zum gedüngten Beet in Chromium nach, auch das Weiterspielen nach dem Neuladen.
 - **Preise und Löhne stimmen wieder auf den Cent wie bis 1.1.0.0.** In 1.2.0.0 rechnete das Spiel mit .NET 11 Kommazahlen beim Umwandeln in Euro genauer als vorher. Dadurch lag in seltenen Fällen ein Betrag einen Cent daneben, bei 1.501 von 205.371 geprüften Marktpreisen einen Cent niedriger. Betroffen sein konnten auch Maschinenmiete und Lohn. Das Spiel rechnet jetzt wieder wie bis .NET 10, eine Probe im Kernlauf achtet darauf. Mehr dazu in der [Modernisierung](docs/Weitental2/MODERNISIERUNG.md#gleichlauf-über-net-versionen).
@@ -208,14 +209,14 @@ Alle Neuerungen dieser Version sind automatisch unter Linux geprüft. Das Window
 - Drei Kühlstufen und das Tageslimit lassen sich vor der Übernahme mit denselben Regeln wie bei der Nachtabrechnung vergleichen. Die Anzeige trennt benötigten Netzstrom, wirklich anfallende Hofkosten, Zeitgewinn und heute fällige Ware.
 - Die Tourplanung unterscheidet leere Lager, gebundene Ware, Prüfsperren, fehlenden Kühlgewinn, Platzmangel, Bedarf und Kaufkraft. Vorschläge verwenden die vorhandene Routenberechnung. „Platz schaffen“ öffnet eine Rückfahrt zum Hof als Entwurf.
 - Rückwege aus Hofkasse und Wasserbuch erhalten unter anderem die gewählte Rezeptgüte, den Schuppen und die Rücklage am Bau. Ungültige Rücklagen bleiben gesperrt.
-- Die [Prüfung](docs/Weitental2/TESTING-0.2.0.25.md) vergleicht den Speicherstand mit 0.2.0.24. Die neuen Ansichten benötigen keine Änderung des Speicherformats.
+- Die [Prüfung](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/TESTING-0.2.0.25.md) vergleicht den Speicherstand mit 0.2.0.24. Die neuen Ansichten benötigen keine Änderung des Speicherformats.
 
 ## 0.2.0.24 · Material und Küche
 
 - Die Baustelle zeigt unter „Material prüfen“ Bedarf, Hofbestand, Zulauf, Zukauf und einen bezahlbaren Entwurf. Rücklage und Preise werden an der Kasse erneut geprüft.
 - Die Einkochküche vergleicht freie Mengen je Güte mit gebundener und ausgelagerter Ware. Die Rezeptprüfung zeigt Zeit, Kosten, Herdplätze, Gebinde, Bezugsquellen und Abholfrist.
 - Der Komposter verweist bei Engpässen auf Hofkasse, Arbeitsplan, Chargen und Wasserbuch. Die Hilfe enthält drei neue Begriffe.
-- Keine Änderung am Speicherformat. [Prüfbericht](docs/Weitental2/TESTING-0.2.0.24.md)
+- Keine Änderung am Speicherformat. [Prüfbericht](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/TESTING-0.2.0.24.md)
 
 ## 0.2.0.23 · Saatgut und Einkaufsliste · 15. Dezember 2026
 
@@ -230,19 +231,19 @@ Alle Neuerungen dieser Version sind automatisch unter Linux geprüft. Das Window
 - **Hilfe im Spiel** führt vom aktuellen Menü über Ursache, Voraussetzungen und Folgen zu einem passenden Werkzeug. 43 Themen mit Querverweisen, Lesemarken und Favoriten. Acht Lernwege werten echte Hofzustände aus.
 - **Markt besuchen** führt zur Wagenstation. 158 Angebote, davon 96 Kübelpflanzen für Gestaltung, vier produktive Apfelsorten, 36 Saatartikel, acht Werkzeuge, acht zusätzliche Bauteile sowie sechs weitere Waren. Gemeinsames Angebot für Bestellung und Abholung.
 - **Eigenbau** mit Lieferziel, Materialliste und drei Montagephasen je Modul. Einzelzustellung für 3,50 € zusätzlich zu Handtransport und Schichthilfe.
-- [Prüfungen und Grenzen](docs/Weitental2/TESTING-0.2.0.22.md)
+- [Prüfungen und Grenzen](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/TESTING-0.2.0.22.md)
 
 ## 0.2.0.21 · Waren abholen und Wasser dosieren · 15. Dezember 2026
 
-Fachmarkt mit mehrteiliger Abholung, Hofleuchte aus Bausatz und einzeln bedienbare Anschlüsse. Dosierung bis 0,1 l, Wasserbuch mit Proben, Beetvergleich, Prüfsperren für Ernten, Hofpost und freiwillige Finanzierung mit Sanierung. [Einstieg](README.md) · [Nachweise](docs/Weitental2/TESTING-0.2.0.21.md).
+Fachmarkt mit mehrteiliger Abholung, Hofleuchte aus Bausatz und einzeln bedienbare Anschlüsse. Dosierung bis 0,1 l, Wasserbuch mit Proben, Beetvergleich, Prüfsperren für Ernten, Hofpost und freiwillige Finanzierung mit Sanierung. [Einstieg](README.md) · [Nachweise](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/TESTING-0.2.0.21.md).
 
 ## 0.2.0.20 · Wasser im Garten einteilen
 
-Gießziele pro Beet und Fläche, Sparrunde, gespeicherte Dosierung und automatisierte technische Messungen. [Prüfstand und Grenzen](docs/Weitental2/TESTING-0.2.0.20.md). Windows-Spielabnahme offen.
+Gießziele pro Beet und Fläche, Sparrunde, gespeicherte Dosierung und automatisierte technische Messungen. [Prüfstand und Grenzen](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/TESTING-0.2.0.20.md). Windows-Spielabnahme offen.
 
 ## 0.2.0.19 · Schaugarten und Grafikprofile
 
-Vier Profile, zwölf Einzelwerte, Bildzeitmonitor, Export und spielbarer Schaugarten. Tageslicht, Wiesendichte, Ufer, Regen und Feuchte sichtbarer. Sicherungsvorschau und Prüfung konkurrierender Schreibvorgänge. [Ablauf](docs/Weitental2/GRAFIK.md) · [Prüfungen](docs/Weitental2/TESTING-0.2.0.19.md).
+Vier Profile, zwölf Einzelwerte, Bildzeitmonitor, Export und spielbarer Schaugarten. Tageslicht, Wiesendichte, Ufer, Regen und Feuchte sichtbarer. Sicherungsvorschau und Prüfung konkurrierender Schreibvorgänge. [Ablauf](docs/Weitental2/GRAFIK.md) · [Prüfungen](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/TESTING-0.2.0.19.md).
 
 ## 0.2.0.18 · Frischelogistik und Dorfrunden · 14. Dezember 2026
 
@@ -250,21 +251,21 @@ Vier Profile, zwölf Einzelwerte, Bildzeitmonitor, Export und spielbarer Schauga
 - Haushalte kaufen nach Etat, Frische, Vorrat und Vorlieben. Eigene Preiswahl am Stand. Die frühere künstliche Obergrenze entfällt. Automatische Regionalabnahme bleibt möglich.
 - Eigene Kühlzellen und Solardächer am Geräteschuppen, Tageslimits, Komposter am Haus, tatsächliche Umlagerungen und Herkunftsbelege bis zu gemischten Eingangsprodukten.
 - Nachtvorschau, freiwillige Lieferpläne, zeitlicher Kassenvergleich und direkter Zugriff auf gefährdete Ware. Preis- und Wegeabfragen nutzen gemeinsam berechnete Wege.
-- [Spielanleitung](docs/Weitental2/FRISCHE.md) · [Versuche](docs/Weitental2/TESTING-0.2.0.18.md) · [Aktuelle Entscheidungen](REGISTRY_AUDIT.md)
+- [Spielanleitung](docs/Weitental2/FRISCHE.md) · [Versuche](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/TESTING-0.2.0.18.md) · [Aktuelle Entscheidungen](REGISTRY_AUDIT.md)
 
 ## 0.2.0.17 · Hofatlas und Obstwiese · 14. Dezember 2026
 
 - Vier wählbare Apfelsorten mit Partnerwirkung, Erntefenster, sichtbarer Form und eigener Lagerdauer. Der bisherige Baum und der manuelle Start bleiben erhalten.
 - Gebinde einkaufen, Vorrat und Kosten prüfen, Apfelmus, Apfelsaft, Apfelgelee oder Apfelkraut herstellen und verkaufen. Drei passende Verpackungen mit Mengenrabatt, Grenzen und Speicherschutz.
 - 32 [Masterkataloge](docs/BloomContent/README.md), Hofatlas mit Suche, Verweisen und Maschinenvergleich, [Studio](docs/Entwicklung/Kataloge.md#bloom-studio) mit isolierter Prüfung. Maschinenkauf bleibt ein späteres Paket.
-- [Prüfbericht](docs/Weitental2/TESTING-0.2.0.17.md) mit acht Obstszenarien, älteren Spielständen, Register- und Regressionskontrollen. Keine Abnahme auf Windows-Hardware.
+- [Prüfbericht](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/TESTING-0.2.0.17.md) mit acht Obstszenarien, älteren Spielständen, Register- und Regressionskontrollen. Keine Abnahme auf Windows-Hardware.
 
 ## 0.2.0.16 · Das Pflanzenbuch · 14. Dezember 2026
 
 - Zehn neue Beetkulturen, vier Küchenrezepte, veränderlicher Wasserbedarf, erste Standortkonkurrenz und Saatgewinn bei Erbsen und Buschbohnen.
 - Nachschlagewerk mit 231 Ausgangsnamen, Familien, Suche, Warnungen, Vergleich, Preisverlauf, Favoriten, Notiz und Erntechronik pro Hof.
 - Vier Pflanzmuster, neue 3D-Wuchsformen und Symbole, Küchengläser, Korb und Auslage. Alte Höfe erhalten keine zusätzlichen Waren oder Anfangserträge.
-- Elf Anbaupläne über je 100 Jahre, isolierte Datenentwürfe und [Prüfprotokolle](docs/Weitental2/TESTING-0.2.0.16.md).
+- Elf Anbaupläne über je 100 Jahre, isolierte Datenentwürfe und [Prüfprotokolle](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/TESTING-0.2.0.16.md).
 
 ## 0.2.0.15 · Vom Teich zum Markt · 14. Dezember 2026
 
@@ -280,28 +281,28 @@ Vier Profile, zwölf Einzelwerte, Bildzeitmonitor, Export und spielbarer Schauga
 - Der Vergleich zeigt, wie viele Ladungen mit der eigenen Ausrüstung, dem großen Korb oder der Schubkarre nötig wären. Er bucht weder Geld noch Ware.
 - Bei wenig Platz kann man das passende Erntevolumen vorab auswählen. Die Figur prüft den Platz vor der Anfahrt. Das Auslassen eines Beets setzt eine laufende Lieferung nicht außer Kraft.
 - Am Beet stellt die Figur den Korb ab. Verschiedene Waren sind darin auch auf dem Rückweg sichtbar. Die Nahansicht bevorzugt bei der Handernte die Korbseite.
-- [Geprüfte Abläufe](docs/Weitental2/TESTING-0.2.0.14.md) · [92 Einzelvermerke](docs/Hofgarten/Methoden-0.2.0.14.tsv) · [Leistungsmessung im Ort](native/Tal/MarketProfile.cs)
+- [Geprüfte Abläufe](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/TESTING-0.2.0.14.md) · [92 Einzelvermerke](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Hofgarten/Methoden-0.2.0.14.tsv) · [Leistungsmessung im Ort](native/Tal/MarketProfile.cs)
 
 ## 0.2.0.13 · Gartenroute und Nahansicht · 14. Dezember 2026
 
 - Ausstehende Gartenarbeiten auf der Karte prüfen, benachbarte gleichartige Aufträge tauschen oder auslassen. Brunnenstopps, Restweglänge, Menge und Zeit vor der Übernahme vergleichen.
 - Die Nahansicht folgt der arbeitenden Figur. Wasser, Saat und gelöste Erde reagieren auf den Auftrag. Eine dichte Aussaat behält Bewegung und Ton bis zur zweiten Handbewegung.
 - Die Füße folgen dem Untergrund und die Schubkarre berücksichtigt die Geländeform. Laufende Schritte und Reservierungen bleiben bei der Umplanung erhalten.
-- [Geprüfte Abläufe](docs/Weitental2/TESTING-0.2.0.13.md) · [90 Einzelvermerke](docs/Hofgarten/Methoden-0.2.0.13.tsv)
+- [Geprüfte Abläufe](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/TESTING-0.2.0.13.md) · [90 Einzelvermerke](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Hofgarten/Methoden-0.2.0.13.tsv)
 
 ## 0.2.0.12 · Bauen nach Maß · 14. Dezember 2026
 
 - Schuppen, Hofstand, Gewächshaus, Hühnerstall, Einkochküche und Regenstation lassen sich gradgenau drehen. Griff, Regler, Zahl und R arbeiten am selben Entwurf. Die Vorschau zeigt den Zugang vom Haus.
 - Der Geräteschuppen wächst in Breite und Tiefe. Jede der neun Größen hat ein gemeinsames Dach. Der Bauauftrag übernimmt vorhandene Module und die alte Objekt-ID. Der Zugang kann auf die alte Türzelle gelegt werden.
 - **Zuweg planen** schlägt einen veränderbaren Weg auf dem eigenen Grundstück vor. Bei der Bestätigung zählen nur neue Flächen. Das gilt auch beim Anschluss an bestehende Wege.
-- [Spielablauf und Archivprüfung](docs/Weitental2/TESTING-0.2.0.12.md) · [Codevergleich](docs/Hofgarten/Methoden-0.2.0.12.tsv).
+- [Spielablauf und Archivprüfung](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/TESTING-0.2.0.12.md) · [Codevergleich](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Hofgarten/Methoden-0.2.0.12.tsv).
 
 ## 0.2.0.11 · Beete nach Maß · 14. Dezember 2026
 
 - Unter **Beete** sowie beim Bau von Wegen und Zäunen kannst du Punkte einzeln setzen, greifen, verschieben, einfügen und entfernen. Eine Bewegung lässt sich abbrechen oder wiederholen.
 - Umriss und bepflanzbare Fläche sind getrennt messbar. Ein Entwurf mit sich kreuzenden Beeträndern bleibt bis zur Korrektur gesperrt. Strecken zeigen Länge und tatsächliche Baukosten.
 - Vormerkungen enthalten die Punkte. Ältere Zeichenmodi bleiben unverändert. Vorlagen aus dem neuen Modus brauchen die aktuelle Spielversion.
-- [Linux-Spielablauf und Windows-Archiv](docs/Weitental2/TESTING-0.2.0.11.md) · [Vergleich der Symbole](docs/Hofgarten/Methoden-0.2.0.11.tsv).
+- [Linux-Spielablauf und Windows-Archiv](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/TESTING-0.2.0.11.md) · [Vergleich der Symbole](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Hofgarten/Methoden-0.2.0.11.tsv).
 
 ## 0.2.0.10 · Leben am Dorfplatz · 14. Dezember 2026
 
@@ -309,7 +310,7 @@ Vier Profile, zwölf Einzelwerte, Bildzeitmonitor, Export und spielbarer Schauga
 - Bewohner treffen sich, erledigen Einkäufe und tragen Ware heim. Der Ortsname öffnet die Häuser und die Personenverfolgung.
 - Alte Ortsgeometrie bleibt beim Laden bestehen. Der Marktweg aus 0.2.0.9 wurde mit einer einzigen Zahlung abgeschlossen.
 - Die Alpha 3 liegt als Archivzweig vor. Einzelentscheidungen im Register, Übernahmesperre und Prüfungen zu Liquidität, Eigentum und Zeitreihen sind ergänzt.
-- Die [Softwaremessung](docs/Weitental2/TESTING-0.2.0.10.md) zeigt längere Bildzeiten. Zielhardware und Windows-Lauf bleiben offen.
+- Die [Softwaremessung](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/TESTING-0.2.0.10.md) zeigt längere Bildzeiten. Zielhardware und Windows-Lauf bleiben offen.
 
 ## 0.2.0.9 · Bauphasen, Bodenpflege und Hofpreise · 14. Dezember 2026
 
@@ -317,14 +318,14 @@ Vier Profile, zwölf Einzelwerte, Bildzeitmonitor, Export und spielbarer Schauga
 - Ein enger Bestand bringt auf ausgelaugtem Boden weniger ein. Weitere Abstände sparen Wasser und begünstigen Unkraut. Die gekaufte Regenstation kann in Zehntellitern dosieren.
 - Centbeträge, eigener Hofpreis, Saatgutstaffeln und begrenzte Haushaltseinkommen. Ein alter Verkaufsweg aus 0.2.0.8 wurde erfolgreich fortgesetzt.
 - Heutige Wohnhäuser und Markt, Handpumpe, Geräte, Kleidung und Mauersegler. Kompass, Kamerafenster, Gesten, individuelle Achsen und Belegungen.
-- [Messwerte und Grenzen](docs/Weitental2/TESTING-0.2.0.9.md) einschließlich fünf aktiv bewirtschafteter Gärten über je 100 Jahre.
+- [Messwerte und Grenzen](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/TESTING-0.2.0.9.md) einschließlich fünf aktiv bewirtschafteter Gärten über je 100 Jahre.
 
 ## 0.2.0.8 · Ausruhen und Dorfhandel · 14. Dezember 2026
 
 - Die Uhr läuft über 23:59 Uhr weiter. Der Wecker ersetzt den früheren Tagesknopf. Pause und vorzeitiges Aufstehen bleiben möglich. Der Morgenhinweis führt zum Hofgeschehen.
 - Schlaf erholt die Figur. Hunger, Durst, Essen und Brunnenwasser sind an Zeit und Vorräte gekoppelt. Eine Ruhezeit lässt sich speichern und fortsetzen.
 - Dorfkundschaft bietet für passende Ware zeitlich begrenzte Preise. Bei Ankunft zahlen die Geschäfte aus ihrem Budget. Das Hofbuch zeigt den Preisverlauf. Mira kann die Übergabe übernehmen.
-- Der Archivtest prüft Git-Zweige und Dateiinhalt vor der Wiederaufnahme. [Tests und Grenzen](docs/Weitental2/TESTING-0.2.0.8.md)
+- Der Archivtest prüft Git-Zweige und Dateiinhalt vor der Wiederaufnahme. [Tests und Grenzen](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/TESTING-0.2.0.8.md)
 
 ## 0.2.0.7 · Bewirtschaftung und Quellbestand · 14. Dezember 2026
 
@@ -337,7 +338,7 @@ Vier Profile, zwölf Einzelwerte, Bildzeitmonitor, Export und spielbarer Schauga
 
 - Regen füllt freie Erde, offene Beete und Baumwurzeln. Später angelegte Beete übernehmen verbleibende Feuchte. Unter Glas fällt der direkte Regeneintrag weg.
 - Die Wasseransicht und der Beetinspektor zeigen die tatsächlichen Reserven. Die gekaufte Regenstation versorgt im Regen bei Bedarf nur trockene Kulturen unter Glas.
-- Wasserbedarf aller acht Kulturen, Regentage in Folge, Tankgrenze, Handarbeit, Folgetag, Speichern und Laden geprüft. [Prüfergebnisse](docs/Weitental2/TESTING-0.2.0.6.md)
+- Wasserbedarf aller acht Kulturen, Regentage in Folge, Tankgrenze, Handarbeit, Folgetag, Speichern und Laden geprüft. [Prüfergebnisse](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/TESTING-0.2.0.6.md)
 
 ## 0.2.0.5 · Planung und Bedienung · 14. Dezember 2026
 
@@ -345,14 +346,14 @@ Vier Profile, zwölf Einzelwerte, Bildzeitmonitor, Export und spielbarer Schauga
 - Verschiebbare Seitenfenster, zwei UI-Profile, Suchfunktion, Rechtsklickaktionen, aufrufbare Entwürfe und Fokussteuerung. Rechteck, Pinsel und Freihand für die Auswahl vorhandener Beete.
 - Bestandsfilter, variable Verkaufsmenge bei mehreren freien Einheiten, Auftragsverfolgung, Meldungen und Saldobalken im Hofbuch.
 - Kaufbare Regenstation mit Reichweite, Schwelle, Literlimit, Verbrauchsvorschau, Filter und Wartung. Ersterwerb weiterhin aus eigenem Kapital.
-- [Abnahmestand und Grenzen](docs/Weitental2/UI_STANDARD.md) sowie [Testprotokolle](docs/Weitental2/TESTING-0.2.0.5.md). Ältere Stände bleiben in der Git-Historie.
+- [Abnahmestand und Grenzen](docs/Weitental2/UI_STANDARD.md) sowie [Testprotokolle](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/TESTING-0.2.0.5.md). Ältere Stände bleiben in der Git-Historie.
 
 ## 0.2.0.4 · Geländearbeiten · 14. Dezember 2026
 
 - Boden mit T anheben, abtragen, glätten, einebnen oder auf die Nullhöhe setzen. Vorschau mit Böschung, Vorrat und Kosten. Abbruch vor Abschluss bleibt kostenlos.
 - Terrassen für Beete und Gebäude, begehbare Hänge und geneigte Kieswege. Kosten, Laufzeit, Auswahl und Darstellung lesen dieselbe Höhe.
 - Beim Laden werden Werkzeugbreite, Kurvenart, Beetmodus und Geländeentwurf zurückgesetzt. Verbindliche Erdarbeiten laufen weiter.
-- Neuer [Statusabgleich](REGISTRY_AUDIT.md) und durchsuchbare [Arbeitsansicht](Anforderungsregister.html) mit Quell- und Testverweisen. Zusammenfassung der [Abnahmegrenzen](docs/Weitental2/TESTING-0.2.0.4.md).
+- Neuer [Statusabgleich](REGISTRY_AUDIT.md) und durchsuchbare [Arbeitsansicht](Anforderungsregister.html) mit Quell- und Testverweisen. Zusammenfassung der [Abnahmegrenzen](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/TESTING-0.2.0.4.md).
 
 ## 0.2.0.3 · Hofplanung und Transport · 14. Dezember 2026
 
@@ -360,11 +361,11 @@ Vier Profile, zwölf Einzelwerte, Bildzeitmonitor, Export und spielbarer Schauga
 - Kurven, Freihandlinien und Breiten für Kies, verbundene Holzzäune, geprüfte Kosten und Rücknahme einer Strecke.
 - Ernterückweg, Lagerabholung, feste Lieferchargen, Rückgabe nach Abbruch und eine erwerbbare Schubkarre. Auftragskarten fokussieren die arbeitende Person.
 - Haus, Brunnen, Wiesen, Weganschlüsse, Figur, Transportanimation und Kamera überarbeitet.
-- Widersprüchliche Folgeaufträge bei Baumpflanzungen und ungültige Ladungslisten abgefangen. [Prüfbericht](docs/Weitental2/TESTING-0.2.0.3.md).
+- Widersprüchliche Folgeaufträge bei Baumpflanzungen und ungültige Ladungslisten abgefangen. [Prüfbericht](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/TESTING-0.2.0.3.md).
 
 ## 0.2.0.2 · Zusammenhängender Hof · 14. Dezember 2026
 
-Der 3D-Zweig umfasst den manuellen Start, angrenzende Grundstückskäufe, Gartenarbeit, Dorfmarkt, Apfelbäume, Hühner, Nachzucht, Verarbeitung und die Betriebsübersicht. [Bisheriger Prüfbericht](docs/Weitental2/TESTING-0.2.0.2.md).
+Der 3D-Zweig umfasst den manuellen Start, angrenzende Grundstückskäufe, Gartenarbeit, Dorfmarkt, Apfelbäume, Hühner, Nachzucht, Verarbeitung und die Betriebsübersicht. [Bisheriger Prüfbericht](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2/TESTING-0.2.0.2.md).
 
 ## 0.2.0 · Sonnenhof für Windows · 13. Dezember 2026
 
@@ -375,7 +376,7 @@ Der 3D-Zweig umfasst den manuellen Start, angrenzende Grundstückskäufe, Garten
 - Drei lokale Profile, komprimierte Sicherungen, Integritätsprüfung, Reservegenerationen und Einwegimport der bisherigen Spielstände eingeführt.
 - Erste Windows-Ausgabe mit Laufzeit und technischem Prüfskript erzeugt. Unter Linux ausgeführte Szene und separater Neustart erfolgreich. Windows-Abnahme offen.
 - Gleichzeitigen Ressourcenimport im Editor nach zwei Abbrüchen deaktiviert. Windows-Paket neu erzeugt und die grafische Prüfung unter Linux wiederholt.
-- [Register](FEATURE_REGISTRY.md), [Migrationsstand](Historie/Dokumentation/Uebernahme.md), [Testprotokoll](Historie/Dokumentation/TESTING.md) und die acht Phasen der [Roadmap](Historie/Dokumentation/ROADMAP.md) aktualisiert.
+- [Register](FEATURE_REGISTRY.md), [Migrationsstand](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/Historie/Dokumentation/Uebernahme.md), [Testprotokoll](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/Historie/Dokumentation/TESTING.md) und die acht Phasen der [Roadmap](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/Historie/Dokumentation/ROADMAP.md) aktualisiert.
 
 ## 0.1.1 · Vom Beet ins Glas · 13. Dezember 2026
 

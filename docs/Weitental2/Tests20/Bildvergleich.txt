@@ -1,7 +1,0 @@
-OK Messvergleich · 6 Orte · 24 Läufe · 288 Bildzeiten · gleiche Kameras und Spielzustände je Ort
-Start · Aufrufe 219 282 339 360 · ms 115.0 234.3 304.8 560.5
-Garten · Aufrufe 424 567 638 702 · ms 155.9 346.6 420.7 860.2
-Ufer · Aufrufe 254 363 432 484 · ms 123.8 242.1 307.4 535.9
-Abend · Aufrufe 471 620 752 823 · ms 193.9 410.5 567.5 988.1
-Dorf · Aufrufe 258 325 417 442 · ms 180.1 495.2 654.3 1010.9
-Region · Aufrufe 210 384 446 631 · ms 183.6 362.8 441.9 753.4

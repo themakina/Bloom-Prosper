@@ -2,12 +2,6 @@ Datei	Rolle	BP	Roslyn-Einträge	Projektverweise
 native/Checks/Metrics.cs	Altprüfung	BP-112	2	–
 native/Checks/Parity.cs	Altprüfung	BP-112	1	–
 native/Checks/Program.cs	Altprüfung	BP-112	6	–
-native/Client/Almanac.cs	Altclient	BP-008	9	–
-native/Client/Garden.cs	Altclient	BP-008	46	–
-native/Client/Menus.cs	Altclient	BP-008	12	–
-native/Client/Music.cs	Altclient	BP-008	3	–
-native/Client/Smoke.cs	Altclient	BP-008	6	–
-native/Client/View.cs	Altclient	BP-008	16	–
 native/Core/Cultivation.cs	Kern	BP-032 BP-040 BP-030 BP-031 BP-034	39	–
 native/Core/Decimals.cs	Kern	BP-069 BP-122	3	–
 native/Core/Director.cs	Kern	BP-080 BP-083	13	–
@@ -568,7 +562,6 @@ vorschau/browser/quellblick.mjs	Prüfwerkzeug	BP-115	0	–
 vorschau/export/PreviewModel.cs	Vorschau	BP-065	5	–
 vorschau/export/WebText.cs	Vorschau	BP-065	2	–
 native/Checks/Bloom.Checks.csproj	Projekt	–	–	native/Core/Bloom.Core.csproj
-native/Client/BloomAndProsper.csproj	Projekt	–	–	native/Core/Bloom.Core.csproj
 native/Core/Bloom.Core.csproj	Projekt	–	–	–
 native/Tal/BloomAndProsper.csproj	Projekt	–	–	native/TalCore/Tal.Core.csproj
 native/TalCore/Tal.Core.csproj	Projekt	–	–	native/Core/Bloom.Core.csproj

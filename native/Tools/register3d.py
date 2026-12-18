@@ -5,7 +5,7 @@ import hashlib, json, re, zuordnung  # ↳ Bindet hashlib, json, re, zuordnung e
 import funktionsaudit as audit  # ↳ Bindet funktionsaudit as audit ein.
 from arbeitsplan import STAND, DIR  # ↳ Bindet arbeitsplan import STAND, DIR ein.
 
-HISTORIC = 'FEATURE_REGISTRY-0.2.0.md'  # ↳ Setzt HISTORIC auf 'FEATURE_REGISTRY-0.2.0.md'
+from registry import historic_register  # ↳ Rekonstruiert den historischen Quellstand aus den beiden Originalaufträgen.
 REG = 'docs/Hofgarten/'  # ↳ Setzt REG auf 'docs/Hofgarten/'
 REPORT = STAND['report']  # ↳ Setzt REPORT auf STAND['report']
 VERSION = STAND['version']  # ↳ Setzt VERSION auf STAND['version']
@@ -147,7 +147,7 @@ def normal(text):  # ↳ Definiert die Funktion normal
     return re.sub(r'[^\w]+',' ',text.casefold()).strip()  # ↳ Liefert re.sub(r'[^\w]+',' ',text.casefold()).strip()
 
 def source_data(root):  # ↳ Definiert die Funktion source_data
-    data=(root/HISTORIC).read_text(encoding='utf-8')  # ↳ Setzt data auf (root/HISTORIC).read_text(encoding…
+    data,_,_=historic_register(root)  # ↳ Die feste Prüfsumme gilt weiterhin für den vollständigen ursprünglichen Text.
     require(hashlib.sha256(data.encode()).hexdigest()=='bdf8ec8777e2ac6257ca1aa2da06a085aca4285227aca617f2df89d37188f2b3',  # ↳ Prüft die Voraussetzung hashlib.sha256(data.encode()).hexdigest()=='bdf8…
             'Historischer Stand geändert')  # ↳ Ergänzt source_data um 'Historischer Stand geändert')
     items={}  # ↳ Setzt items auf {}
@@ -359,7 +359,7 @@ def generate(root,write,strict=False):  # ↳ Definiert die Funktion generate
 
 Im gesonderten Archiv liegen 3.124 Texte, einschließlich der 2.226 zeichenidentischen G/E-Texte und 898 weiteren Quellen, sowie 364 historische Hauptdefinitionen. Ein BP-Bezug bezeichnet die fachliche Prüfstelle. Keine automatische Übernahme von Inhalt, Abnahmestatus oder Aufwand. Gültig ist ausschließlich die heutige Entscheidung im Hauptzweig. Neuere ausdrückliche Aufträge haben Vorrang. Ungeklärte Fälle bleiben aus. M01 bis M42 sind Kapitel des aktuellen Master-Auftrags. Historische Gesamtpunkte und heutige Restpunkte haben verschiedene Bezugswerte.
 
-[Unveränderte Originale]({HISTORIC}) · [Einzelzuordnung](docs/Hofgarten/Rueckverfolgung.tsv) · [Mechanikprüfung](MECHANIKEN.tsv) · [Migration](MIGRATION_MATRIX.md) · [30 UI-Abschnitte](docs/Hofgarten/UI-Auftraege.psv) · [Git-Bestand](BESTANDSSCHUTZ.md)
+[Grundauftrag](docs/ENTWICKLUNGSAUFTRAG.md) · [Windows-Erweiterung](docs/ERWEITERUNG_WINDOWS.md) · [Einzelzuordnung](docs/Hofgarten/Rueckverfolgung.tsv) · [Mechanikprüfung](MECHANIKEN.tsv) · [Migration](MIGRATION_MATRIX.md) · [30 UI-Abschnitte](docs/Hofgarten/UI-Auftraege.psv) · [Git-Bestand](BESTANDSSCHUTZ.md)
 
 | Einordnung | Themen | Aussage |
 | --- | ---: | --- |

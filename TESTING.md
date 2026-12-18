@@ -104,4 +104,4 @@ Vor einem Wechsel der .NET-Version zeigt `python3 -B native/Tools/laufzeitvergle
 
 Die historische Prüfkette für `hofgarten` setzt den alten SHA-1-Verlauf voraus. [Archiv und Wiederaufnahme](BESTANDSSCHUTZ.md)
 
-[Frühere Fassung im Archiv](Historie/Dokumentation/TESTING.md)
+[Frühere Fassung im Archiv](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/Historie/Dokumentation/TESTING.md)

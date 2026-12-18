@@ -1,5 +1,4 @@
 # Federführung, weitere Berührungspunkte | Rolle | Verzeichnis ab Wurzel | Dateinamen (ohne .cs, sonst mit Endung)
-008|Altclient|native/Client|*.cs
 112|Altprüfung|native/Checks|*.cs
 065|Vorschau|vorschau|**/*.cs
 113|Kern|native/Core|Models catalog.json

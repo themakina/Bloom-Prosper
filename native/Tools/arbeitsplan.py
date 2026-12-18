@@ -50,6 +50,19 @@ def changed(base):  # ↳ Definiert die Funktion changed
     return {p.decode() for p in dirty if p}  # ↳ Liefert {p.decode() for p in dirty if p}
 
 
+def archived_sources(base):  # ↳ Prüft die sechs früheren C#-Dateien anhand der vollständigen Git-Objekte.
+    if not base:  # ↳ Ohne Vergleichsstand gibt es keine zu prüfenden Archivabgänge.
+        return set()  # ↳ Beschränkt den Arbeitsplan auf die aktiven Quellen.
+    tip=bestand.rev(base)  # ↳ Verwendet nur einen durch Git bestätigten Commit.
+    entry=bestand.git('ls-tree',tip,'--','native/Client').split()  # ↳ Liest die Objektkennung des damaligen Clientverzeichnisses.
+    known={b'0a8a06e0844a68999a746e1d3372e86c0bd2b8cf90f6bf09599ad1e4ebd8cc01',  # ↳ Eingefrorener 2D-Stand vor der Kommentierung.
+           b'287ecc564441a7bd4ad1b5cf8d96f0c19bd776aa0610bb1b779ba079770f6900'}  # ↳ Derselbe geprüfte Bestand mit Zeilenerklärungen.
+    if len(entry)!=4 or entry[1]!=b'tree' or entry[2] not in known:  # ↳ Verhindert pauschale Ausnahmen für spätere Dateien unter diesem Namen.
+        return set()  # ↳ Unbekannte Fassungen benötigen eine eigene Zuordnung.
+    paths=bestand.git('ls-tree','-rz','--name-only',tip,'--','native/Client').decode().split('\0')  # ↳ Liest nur die Namen aus dem bestätigten Bestand.
+    return {f for f in paths if f.endswith('.cs') and not (ROOT/f).exists()}  # ↳ Reaktivierte oder neue Dateien bleiben vollständig prüfpflichtig.
+
+
 def neighbours():  # ↳ Definiert die Funktion neighbours
     graph = defaultdict(set)  # ↳ Setzt graph auf defaultdict(set)
     for code, _, _, _, _, _, links, *_ in records(DIR/'Funktionen.psv'):  # ↳ Steuert die Schleife mit code, _, _, _, _, _, links, *_ in…
@@ -212,11 +225,15 @@ def inspect_sources(by, evidence, write):  # ↳ Definiert die Funktion inspect_
         modules.append([f,info['role'],' '.join('BP-'+x for x in info['ids']),str(symbols[f]),''])  # ↳ Ruft modules.append auf.
     modules.extend([f,'Projekt','', '', ' '.join(v)] for f,v in dependencies.items())  # ↳ Ruft modules.extend auf.
     write('docs/Hofgarten/Module.tsv',tsv(modules))  # ↳ Ruft write auf.
+    retired=archived_sources(STAND['base'])  # ↳ Nutzt denselben Archivnachweis für Arbeitsplan und Methodenbericht.
     changes=[]  # ↳ Setzt changes auf []
     for kind,a,b,action in paired_changes(before,now,records(DIR/'Signaturen.psv')):  # ↳ Steuert die Schleife mit kind,a,b,action in…
         if kind=='unverändert':continue  # ↳ Prüft die Bedingung kind=='unverändert':continue
         path=b.get('file') or a['file']  # ↳ Setzt path auf b.get('file') or a['file']
-        entry=files.get(path)  # ↳ Setzt entry auf files.get(path)
+        if kind=='nicht zugeordnet' and path in retired:  # ↳ Die betroffene Methode ist mit dem vollständigen Altclient ausgeschieden.
+            kind='2D-Archiv'  # ↳ Kennzeichnet eine bewusste Archivierung, keine Übernahme in die Hofsimulation.
+            action="BP-008 · 2D-Fassung im Git-Stand "+STAND['base'][:12]+" · "+path  # ↳ Nennt für jede Methode den überprüfbaren Rückweg.
+        entry=files.get(path) or ({'ids':['008']} if kind=='2D-Archiv' else None)  # ↳ Setzt entry auf files.get(path)
         # Removal remains visible, even if the corresponding file has disappeared.
         changes.append(dict(kind=kind,oldFile=a.get('file',''),file=b.get('file',''),before=a.get('symbol',''),  # ↳ Ruft changes.append auf.
                             after=b.get('symbol',''),hint=b.get('hint',''),line=b.get('line',a.get('line')),  # ↳ Setzt after auf b.get('symbol',''),hint=b.get('hin…
@@ -240,7 +257,10 @@ def main():  # ↳ Definiert die Funktion main
     diff=changed(args.diff) if args.diff else set()  # ↳ Setzt diff auf changed(args.diff) if args.diff…
     for path in diff:  # ↳ Steuert die Schleife mit path in diff
         direct.update(files.get(path,{}).get('ids',[]))  # ↳ Ruft direct.update auf.
-    missing=sorted((code_paths()-files.keys()) | {f for f in diff if f.endswith('.cs') and f not in files})  # ↳ Setzt missing auf sorted((code_paths()-files.keys())…
+    archived=diff & archived_sources(args.diff)  # ↳ Markiert belegte Abgänge gesondert im Arbeitsplan.
+    if archived:  # ↳ Ordnet die archivierte Darstellung ihrem ursprünglichen Thema zu.
+        direct.add('008')  # ↳ BP-008 ist der abgelöste Darstellungsstandard.
+    missing=sorted((code_paths()-files.keys()) | {f for f in diff-archived if f.endswith('.cs') and f not in files})  # ↳ Meldet weiterhin jede andere unzugeordnete Quelle.
     graph=neighbours()  # ↳ Setzt graph auf neighbours()
     related=set().union(*(graph[k] for k in direct))-direct  # ↳ Setzt related auf set().union(*(graph[k] for k in…
     topics={}  # ↳ Setzt topics auf {}
@@ -251,8 +271,8 @@ def main():  # ↳ Definiert die Funktion main
                 files=[p for p,r in files.items() if k in r['ids']])  # ↳ Setzt files auf [p for p,r in files.items() if k…
     check(direct<=topics.keys(),'Unbekanntes Thema')  # ↳ Prüft die Voraussetzung direct<=topics.keys(),'Unbekanntes Thema')
     tasks=[dict(id=k,title=t,access=a,scope=s,todo=n,refs=b,code=m,proof=p,data=assets) for k,t,_,a,s,n,b,m,p,_,assets in records(DIR/'Funktionen.psv') if k[:3] in direct]  # ↳ Setzt tasks auf [dict(id=k,title=t,access=a,scope=…
-    result=dict(stand=STAND,changed=sorted(diff),unmapped=missing,topics=topics,tasks=tasks,  # ↳ Setzt result auf dict(stand=STAND,changed=sorted(di…
-                review=sorted(p for p in diff if p not in files),projects=projects())  # ↳ Setzt review auf sorted(p for p in diff if p not…
+    result=dict(stand=STAND,changed=sorted(diff),archived=sorted(archived),unmapped=missing,topics=topics,tasks=tasks,  # ↳ Setzt result auf dict(stand=STAND,changed=sorted(di…
+                review=sorted(p for p in diff-archived if p not in files),projects=projects())  # ↳ Setzt review auf sorted(p for p in diff if p not…
     if args.json:print(json.dumps(result,ensure_ascii=False,indent=2))  # ↳ Prüft die Bedingung args.json:print(json.dumps(result,ensure_ascii=F…
     else:  # ↳ Verarbeitet den übrigen Fall.
         print('Direkt',*sorted(direct),'· Fachbezüge',*sorted(related))  # ↳ Gibt 'Direkt',*sorted(direct),'·… aus.
@@ -261,6 +281,7 @@ def main():  # ↳ Definiert die Funktion main
                 print('BP-'+k,r['name'],'· P'+r['priority'])  # ↳ Gibt 'BP-'+k,r['name'],'· P'+r['priority'] aus.
                 print(' '.join(r['files']))  # ↳ Gibt ' '.join(r['files'] aus.
         for t in tasks:print(t['id'],t['title'],'·',t['todo'],'·',t['proof'])  # ↳ Steuert die Schleife mit t in…
+        if archived:print('BP-008 im 2D-Archiv',*sorted(archived))  # ↳ Macht jeden archivierten C#-Pfad in der Textausgabe sichtbar.
         if result['review']:print('Weitere Änderungen prüfen',*result['review'])  # ↳ Prüft die Bedingung result['review']:print('Weitere Änderungen…
         if missing:print('Fehlende Quellzuordnung',*missing)  # ↳ Prüft die Bedingung missing:print('Fehlende…
     return 1 if missing else 0  # ↳ Liefert 1 if missing else 0

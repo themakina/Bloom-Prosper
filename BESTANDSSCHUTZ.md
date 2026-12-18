@@ -28,4 +28,4 @@ Danach [Projektanweisungen](AGENTS.md) und [Arbeitsbeginn](PROJECT_STATUS.md#arb
 
 Der frühere Zweig `hofgarten` und sein SHA-1-Bundle gehören zum [Archiv](Historie/Dokumentation/README.md). Die damaligen Werkzeuge `wiederaufnahme.py` und `freigabe.py` setzen historische Referenzen voraus. Für die laufende Entwicklung gelten [Prüfablauf](TESTING.md) und [Windows-Export](BUILD_WINDOWS.md).
 
-[Frühere Fassung im Archiv](Historie/Dokumentation/BESTANDSSCHUTZ.md)
+[Frühere Fassung im Archiv](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/Historie/Dokumentation/BESTANDSSCHUTZ.md)

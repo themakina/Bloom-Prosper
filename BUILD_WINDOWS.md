@@ -30,4 +30,4 @@ Im entpackten Spielordner prüft `./Spieltest.ps1` den Start mit der mitgeliefer
 
 Bei Fehlern den Export vor Veröffentlichung korrigieren. Paketprüfung, tatsächlicher Start unter Windows und manuelle Spielprüfung jeweils mit dem geprüften Stand dokumentieren. Die ZIP und **SHA256SUMS.txt** können als zwei Anhänge am selben GitHub-Release stehen. Beide direkten Downloadlinks in den Versionshinweisen angeben. Der Prüflauf in [TESTING.md](TESTING.md) vergleicht den veröffentlichten Download mit dem Archivprotokoll und der Prüfsummendatei.
 
-[Frühere Fassung im Archiv](Historie/Dokumentation/BUILD_WINDOWS.md)
+[Frühere Fassung im Archiv](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/Historie/Dokumentation/BUILD_WINDOWS.md)

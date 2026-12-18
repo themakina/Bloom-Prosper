@@ -1,6 +1,0 @@
-Market: 167 • 7436912
-World: 201 meshes, 13 body parts, 15729592 bytes, 179 sites
-integrity 177
-nodes 830
-loaded true guide 1349
-OK integration: guide, shopping list, automatic route, checkout, pickup, tilling, sow, compost 18.5 { crop: 'pea', feed: true, moisture: 0, ready: false, density: 0 }

@@ -1,2 +1,0 @@
-OK Register · 2226 Original-IDs · 103 Themen · 47 Statusabweichungen · 12 Fehlerfälle erkannt
-OK Filterlogik · Node mit simulierten DOM-Elementen · Suche, Alt-ID, Rückverweis, Priorität, Status, offene Zuordnung, Konflikt, Umlaute und Seitenwechsel

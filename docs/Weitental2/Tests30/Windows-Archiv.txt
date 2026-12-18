@@ -1,7 +1,0 @@
-OK Materialquellen · 29 CC0-Sätze mit Import, Kanalbelegung und eindeutigen Daten
-OK Poly Haven · 7 glTF-Modelle mit LOD und 3 HDR-Panoramen
-OK Oberflächen · 109 Texturen samt S3TC-Import im Windows-Paket
-OK Windows x64 · PE32+ · PCK · drei Spielassemblies · .NET · Lizenzen
-OK ZIP · 202 Einträge · CRC · 242283379 Bytes
-OK Inhalt bytegleich mit Exportverzeichnis
-SHA256 acb5c4d096fc207c56892a36a671552baa39b6543137e98831a4757c9aaf01d5 Bloom-Prosper-0.2.0.30-Windows-x64.zip

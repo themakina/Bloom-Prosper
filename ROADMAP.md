@@ -226,4 +226,4 @@ Die Projektleitung wünscht einen Balance-Durchgang nach dem Vorbild anderer Hof
 
 Den Stand je Funktion findest du im [Anforderungsregister](FEATURE_REGISTRY.md). Weitere Pläne stehen im [Master-Konzept](docs/Weitental2/MASTER_CONCEPT.md).
 
-[Frühere Fassung im Archiv](Historie/Dokumentation/ROADMAP.md)
+[Frühere Fassung im Archiv](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/Historie/Dokumentation/ROADMAP.md)
