@@ -832,12 +832,20 @@
       "supplement": [
         "Dezimalumrechnung-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "f98cc255408afc90cc2d36b0c99b0fd21418bac36bf2bcc186aa5c607f239eee",
+      "results": "9090dc85473443296630b8979bdeae9d52dc53eaabcc8aec7de9bb9a35b49d63",
+      "supplement": [
+        "Langzeitprobe-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "f98cc255408afc90cc2d36b0c99b0fd21418bac36bf2bcc186aa5c607f239eee",
-  "results": "9090dc85473443296630b8979bdeae9d52dc53eaabcc8aec7de9bb9a35b49d63",
+  "code": "d61e963d810927622666aac97746b65ac875dcf578002002b1820a1a483b152a",
+  "results": "cc37c03f3b111fdedf8f694e3fdd691546f0f964922c134e2cfdfa734594d072",
   "supplement": [
-    "Langzeitprobe-Linux.txt"
+    "Lagerregel-Linux.txt"
   ]
 }
