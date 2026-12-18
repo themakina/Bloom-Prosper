@@ -17,11 +17,11 @@ Du startest mit 32 €, einem Haus, einem Brunnen und Saatgut. Für die erste Er
 2. Öffne **Saatgut**, wähle eine verfügbare Sorte und prüfe, ob die Menge für deine Pflanzdichte reicht. Bei knapper Saat kannst du die Abstände vergrößern.
 3. Prüfe unter **Wasser** die Bodenfeuchte. Gieße bei Bedarf. Mit **K** siehst du später, welche Beete trocken oder erntereif sind.
 
-**In Entwicklung** · Wenn Wasser knapp ist, lohnt sich ein ebenerdiges Beet. Wenn du weniger jäten möchtest, probiere ein [Hochbeet](docs/Weitental2/SPIELTIPPS.md#welches-beet-passt-zu-meinem-hof). Du kannst später kostenlos wechseln.
+**Seit 1.3.0.0** · Wenn Wasser knapp ist, lohnt sich ein ebenerdiges Beet. Wenn du weniger jäten möchtest, probiere ein [Hochbeet](docs/Weitental2/SPIELTIPPS.md#welches-beet-passt-zu-meinem-hof). Du kannst später kostenlos wechseln.
 
-**In Entwicklung** · Im Schaugarten kannst du den [Kiesweg und die neuen Steinplatten](docs/Weitental2/SPIELTIPPS.md#welcher-weg-passt-zu-meinem-hof) direkt vergleichen.
+**Seit 1.3.0.0** · Im Schaugarten kannst du den [Kiesweg und die neuen Steinplatten](docs/Weitental2/SPIELTIPPS.md#welcher-weg-passt-zu-meinem-hof) direkt vergleichen.
 
-**In Entwicklung** · Lege ein [rundes Beet](docs/Weitental2/SPIELTIPPS.md#wie-lege-ich-ein-rundes-oder-frei-geformtes-beet-an) an, teile es für eine [Mischkultur](docs/Weitental2/SPIELTIPPS.md#wie-pflanze-ich-mehrere-kulturen-in-ein-beet) und lasse nach dem [Rückschnitt](docs/Weitental2/SPIELTIPPS.md#wie-schneide-ich-kräuter-und-mähe-freie-flächen) den Schnittlauch wieder austreiben.
+**Seit 1.3.0.0** · Lege ein [rundes Beet](docs/Weitental2/SPIELTIPPS.md#wie-lege-ich-ein-rundes-oder-frei-geformtes-beet-an) an, teile es für eine [Mischkultur](docs/Weitental2/SPIELTIPPS.md#wie-pflanze-ich-mehrere-kulturen-in-ein-beet) und lasse nach dem [Rückschnitt](docs/Weitental2/SPIELTIPPS.md#wie-schneide-ich-kräuter-und-mähe-freie-flächen) den Schnittlauch wieder austreiben.
 
 Öffne **Hilfe → Lernwege → Vom Beet zur Ernte**. Klicke auf den aktuellen Schritt, um die Anleitung zu lesen. Du kannst einen Kurs pausieren oder überspringen und später wiederholen. **F1 → Unterstützung** passt die Hilfe an deinen Hof an. Preise, Zeit und Schwierigkeit bleiben gleich.
 
@@ -103,6 +103,6 @@ Mit **F5** speicherst du. Vor dem Neuladen des aktiven Hofs mit **F9** fragt das
 
 **Seit 1.0.0.0** kannst du mit **X** bis zu drei Angestellte einstellen, die im Dienst gießen, jäten und ernten. [Personal einstellen und einplanen](docs/Weitental2/SPIELTIPPS.md#personal-einstellen-und-einplanen). **Seit 1.1.0.0** versorgen sie mit dem Fach Tierpflege auch den [Hühnerstall](docs/Weitental2/SPIELTIPPS.md#stallarbeit-abgeben) und säen, was du geplant und ihnen [übergeben](docs/Weitental2/SPIELTIPPS.md#aussaat-übergeben) hast.
 
-**Seit 1.0.0.0** zeigt **J → Betrieb**, was jedes Erzeugnis gekostet und eingebracht hat, dazu Ergebnis, Bilanz und Anlagen. Seit 1.1.0.0 kommt die Seite **Prognose** für Kasse und Ergebnis der nächsten sieben Tage hinzu. [Was verdient der Hof?](docs/Weitental2/SPIELTIPPS.md#was-verdient-der-hof) Ebenfalls in Entwicklung auf main ist eine freiwillige [Ernteversicherung gegen Trockenschaden](docs/Weitental2/SPIELTIPPS.md#was-tun-wenn-es-lange-nicht-regnet) unter **J → Hofkasse → Versicherung**.
+**Seit 1.0.0.0** zeigt **J → Betrieb**, was jedes Erzeugnis gekostet und eingebracht hat, dazu Ergebnis, Bilanz und Anlagen. Seit 1.1.0.0 kommt die Seite **Prognose** für Kasse und Ergebnis der nächsten sieben Tage hinzu. [Was verdient der Hof?](docs/Weitental2/SPIELTIPPS.md#was-verdient-der-hof) Du findest eine freiwillige [Ernteversicherung gegen Trockenschaden](docs/Weitental2/SPIELTIPPS.md#was-tun-wenn-es-lange-nicht-regnet) unter **J → Hofkasse → Versicherung**.
 
 [Zurück zur Startseite](README.md) · [Alle Spieltipps](docs/Weitental2/SPIELTIPPS.md) · [Windows-Download](https://github.com/themakina/Bloom-Prosper/releases/latest)

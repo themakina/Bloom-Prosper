@@ -145,7 +145,11 @@ rejects(lambda:connect(main,None,[r[:3]+['unknown.action'] if r[3]=='botany.rout
 print(f'OK KI-REGISTER · {total} Einzelzuordnungen, neue BP, Dubletten und unbekannte Aktionen geprüft')  # ↳ Gibt f'OK KI-REGISTER · {total} Einzelzuordnungen… aus.
 
 from arbeitsplan import STAND  # ↳ Bindet arbeitsplan import STAND ein.
-from dokulinks import published_proof  # ↳ Bindet dokulinks import published_proof ein.
+from dokulinks import archive_path, published_proof  # ↳ Prüft die Zuordnung zwischen Freigabe und Paketnachweis.
+require(archive_path(dict(version='1.2.0.0',report='Tests31/'))=='Tests31/Windows-Archiv.txt','Älterer Paketnachweis')  # ↳ Verlangt den bisherigen Pfad für frühere Stände.
+require(archive_path(dict(version='1.3.0.0'))=='docs/Weitental2/Freigaben/Windows-1.3.0.0.txt','Paket je Version')  # ↳ Verlangt einen eigenen Nachweis ab 1.3.
+rejects(lambda:archive_path(dict(version='../falsch')))  # ↳ Ungültige Versionsangaben dürfen keinen Dateipfad ergeben.
+
 public=published_proof(STAND)  # ↳ Setzt public auf published_proof(STAND)
 require(public['version']==STAND.get('published',STAND['version']),'Öffentlicher Prüfstand')  # ↳ Prüft die Voraussetzung public['version']==STAND.get('published',STAND['…
 require(published_proof(public)==public,'Freigegebener Prüfstand')  # ↳ Prüft die Voraussetzung published_proof(public)==public,'Freigegebener…
