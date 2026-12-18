@@ -124,7 +124,7 @@ public partial class Hud
             ChoiceButton(493,505,275,41,$"Mira   ·   {4-S.Trips} Wege frei",()=>App.Staff=true,
                 blocked:(S.Trips<4)?null:"Mira hat ihre vier Fahrten verbraucht. Übernimm selbst oder warte auf die nächste Schicht.",selected:App.Staff,control:"Auftrag an Mira");
         }else T("Selbst liefern oder Mira im Handel buchen (18 € je Schicht).",237,527,530,17,Fade);
-        string info=deal!=null?$"{V.Courier(o).Name} holt am Dorfmarkt ab   ·   {Measures.Show((decimal)deal.Metres,Unit.Metre)}   ·   ca. {deal.Minutes:0} min":
+        string info=deal!=null?$"{V.Courier(o).Name} holt am Dorfmarkt ab   ·   {Measures.Show(Decimals.From(deal.Metres),Unit.Metre)}   ·   ca. {deal.Minutes:0} min":
             V.Selling?"Ein Verkauf ist bereits unterwegs.":V.IngredientHeld(o.K,o.Grade)?"Die Küche benötigt diese Charge.":
             free<o.N?$"Es fehlen {o.N-free} Stück dieser Güte im Lager.":
             seller.Jobs.Count>0||seller.Next!=null||S.Earth!=null?"Erst laufende Arbeiten abschließen.":"Prüfe Schicht und Wege zum Markt.";

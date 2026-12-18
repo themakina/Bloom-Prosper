@@ -113,7 +113,7 @@ public sealed partial class Game
             steps.Add(($"{label} {(percent>=0?"+":"−")}{Math.Abs(percent)} %",p));
         }
         if(S.Options.Market){
-            Step("Nachfrage am Markt",(decimal)m.Interest);
+            Step("Nachfrage am Markt",Decimals.From(m.Interest));
             if(g.Season.Contains(S.Season))Step("Jahreszeit",1.12m);
             if(S.Weather=="rain"&&k is "lettuce" or "berry")Step("Regenwetter",1.12m);
             int scarce=Math.Clamp(Scarcity?.Invoke(k)??0,0,100);
@@ -135,7 +135,7 @@ public sealed partial class Game
         if(scarce>0)d*=1+scarce*.01;
         double factor=!S.Options.Market?1:Math.Max(.55,1-(m.Supply+extra)*.032);
         if(!cents)return Math.Max(1,(int)Math.Floor(.5+(double)g.Base*d*factor*(q==0?.8:q==1?1:1.35)));
-        decimal demand=S.Options.Market?(decimal)m.Interest*(g.Season.Contains(S.Season)?1.12m:1)*
+        decimal demand=S.Options.Market?Decimals.From(m.Interest)*(g.Season.Contains(S.Season)?1.12m:1)*
             (S.Weather=="rain"&&k is "lettuce" or "berry"?1.12m:1):1;
         if(scarce>0)demand=demand*(100+scarce)/100;
         decimal supply=S.Options.Market?Math.Max(.55m,1-(m.Supply+extra)*.032m):1;

@@ -107,8 +107,11 @@ foreach(var (seed,density,feed) in new[]{(263u,-1,false),(263u,0,false),(263u,1,
         Console.WriteLine(JsonSerializer.Serialize(new{seed,density,feed,years,target,rounds,walking,water=v.S.Water.Total,sold,cash=v.F.Money,loads}));
         continue;
     }
+    // sha256 covers the save file with its Brotli stream, state only the uncompressed state.
+    // Across .NET versions only state is comparable (see docs/Weitental2/MODERNISIERUNG.md).
     var sha256=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(ValleyStore.Encode(v)));
-    Console.WriteLine(JsonSerializer.Serialize(new{low,sha256,checkpoints,seed,density,feed,compost,weeds,losses,years,days,sold,trips,expense,income,
+    var state=ValleyStore.StateDigest(v);
+    Console.WriteLine(JsonSerializer.Serialize(new{low,sha256,state,checkpoints,seed,density,feed,compost,weeds,losses,years,days,sold,trips,expense,income,
         cash=v.F.Money,external=funds,water=v.S.Water.Total,loads,saveMin=snapshots.Min(),
         saveMax=snapshots.Max(),saveLast=snapshots[^1],elapsedMs=watch.ElapsedMilliseconds}));
 }
