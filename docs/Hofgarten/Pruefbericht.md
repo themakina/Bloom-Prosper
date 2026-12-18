@@ -1,5 +1,7 @@
 ## Befunde und Grenzen
 
+- BP-030.02, BP-046.03, BP-136.09 · [Freies Malen auf dem Hof](https://github.com/themakina/Bloom-Prosper/blob/465effe77149a2968b4c188772873a1d92dfd1b8f070f3cd0144b58803c2986a/docs/Weitental2/Tests31/GartenpinselOval-Linux.txt) mit ae4e8a27. Aufträge, Flächen, Laden und geführter Verkauf im Spiel geprüft. Persönliche Sichtprüfung und Bedienbeurteilung offen.
+
 - BP-103.05 und BP-103.10 · [Wiese ohne goldene Pollendreiecke](https://github.com/themakina/Bloom-Prosper/blob/08d6b5e717665eafda10096138f2cd58bf9163557c200031f069c5090c7dcd3e/docs/Weitental2/Tests31/WieseOhnePollendreiecke-Linux.txt) auf 476c5ef2. Auf der höchsten Grafikstufe enthält die Prüfszene 83 statt 683 Luftdetails. Wildbienen und Falter bleiben erhalten. Die Prüfung umfasst vier Stufen, die Windkarte und den unveränderten Speicherstand. Eine persönliche Sichtprüfung steht aus.
 
 - 1.3.0.0 · [Garten, Saatgutbank und Fachmarkt](https://github.com/themakina/Bloom-Prosper/blob/20928b0dd1484302917eb38850d46b9a68c4e703fa293f9550119bdd476f45c3/docs/Weitental2/Tests31/Freigabe-1.3-Linux.txt) auf 858897d3. Der Linux-Lauf umfasst 520 Erfolgsmeldungen. Die [Windows-Prüfung](https://github.com/themakina/Bloom-Prosper/blob/release-1.3.0.0/docs/Weitental2/Freigaben/Windows-1.3.0.0.txt) bestätigt Archiv und Spielstart mit älterem Spielstand. Die persönliche Spielabnahme steht aus.

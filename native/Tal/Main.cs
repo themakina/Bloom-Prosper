@@ -151,7 +151,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         Meter.Clear();  // ↳ Leert Meter
         if(World!=null){Ui.OnMenuChanged();Ui.ResetToday();RemoveChild(World);World.QueueFree();}  // ↳ Führt den Zweig aus, wenn World!=null
         Ui.ResetGuide();Crop="radish";Ui.ResetBook();Selection=null;shownEarth=null;EarthQuote=null;EarthStep=2;EarthRadius=TargetLevel=0;EarthMode="raise";  // ↳ Ruft Ui.ResetGuide auf
-        Sapling=null;PhaseIndex=0;Trace=TraceMode.Straight;Layout=PlotStyle.Rectangle;Aligned=true;Density=0;PathWidth=Bays=DepthRows=1;Fine=0;turnStart=null;Across=Pavers=RaisedBeds=false;BedGap=RowGap=0;Plan="stand";PlanTurn=0;  // ↳ Setzt Sapling auf null
+        Sapling=null;PhaseIndex=0;Trace=TraceMode.Straight;Layout=PlotStyle.Paint;BrushRadius=0;LeaveMargin=Eraser=false;Aligned=true;Density=0;PathWidth=Bays=DepthRows=1;Fine=0;turnStart=null;Across=Pavers=RaisedBeds=false;BedGap=RowGap=0;Plan="stand";PlanTurn=0;  // ↳ Setzt Sapling auf null;PhaseIndex=0;Trace=TraceMode.…
         IrrigationGoal=100;IrrigationLitres=null;ResumeDraft=null;Ui.ForgetAnnouncements();v.BeginObserving();Ui.InvalidateSearch();Station=null;Ui.Unfold();Ui.ResetPoultry();V=v;lastPreview=null;World=new(){IndividualSquare=Testing&&OS.GetCmdlineUserArgs().Contains("--tal-einzeln")};AddChild(World);World.Build(v);World.ApplyVisuals(Graphics);previousSignal=v.Signals;  // ↳ Setzt IrrigationGoal auf 100
         padDrag=pan=orbit=pressWorld=false;ResetDrawing();Panel="";Tool="look";Selected=Moving=UprootTarget=0;PlotKey=null;Drag=null;Staff=false;Paused=false;Overlay="";  // ↳ Setzt padDrag auf pan=orbit=pressWorld=false
         GardenPreview=false;BackupPreview=null;Creating=RemovePrompt=ReloadPrompt=false;Field.Visible=Seed.Visible=false;  // ↳ Setzt GardenPreview auf false
@@ -211,7 +211,9 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(t=="shop"){Open("shop");return;}  // ↳ Führt den Zweig aus, wenn t=="shop"
         if(t=="land"){Open(Panel=="land"?"":"land");return;}  // ↳ Führt den Zweig aus, wenn t=="land"
         Open(t=="sow"?"seeds":t=="build"?"build":t=="hoe"?"garden":t=="water"?"waterplan":"");  // ↳ Ruft Open mit t=="sow"?"seeds":t=… auf
-        Tool=t;PlanTurn=Fine=0;Moving=0;  // ↳ Setzt Tool auf t
+        Tool=t;PlanTurn=Fine=0;Moving=0;  // ↳ Setzt Tool auf t;PlanTurn=Fine=0;Moving=0;
+        if(t=="hoe")Layout=PlotStyle.Paint;  // ↳ Beim Einstieg direkt frei zeichnen. Vorlagen setzen anschließend ihre eigene Form.
+        Eraser=false;  // ↳ Setzt Eraser auf false;
     }  // ↳ Ende von SwitchTool
     internal int UprootTarget;  // ↳ Legt UprootTarget vom Typ int an
     internal bool NoteFailed;  // ↳ Legt NoteFailed vom Typ bool an
@@ -333,7 +335,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
     }  // ↳ Ende von FinishExit
     public override void _Notification(int what){  // ↳ Definiert die Aktion _Notification
         if(what==NotificationWMCloseRequest&&!Testing)Exit();  // ↳ Ruft Exit auf, falls what==NotificationWMCloseRequest&&!Testi…
-        if(what==NotificationWMWindowFocusOut&&loaded&&!Testing){padDrag=pan=orbit=false;if(turnStart!=null)EndTurn(false);else if(Nodes)DropPoint(false);else ResetDrawing();Paused=true;}  // ↳ Führt den Zweig aus, wenn what==NotificationWMWindowFocusOut&&load…
+        if(what==NotificationWMWindowFocusOut&&loaded&&!Testing){padDrag=pan=orbit=false;if(turnStart!=null)EndTurn(false);else if(Nodes)DropPoint(false);else if(Brush&&pressWorld)AbortBrush();else if(!Brush)ResetDrawing();Paused=true;}  // ↳ Prüft die Bedingung (what==NotificationWMWindowFocusOut&&loaded&&!Te…
     }  // ↳ Ende von _Notification
     // Spielminuten je Sekunde beim Ausruhen: im Haus 300, auf dem Heimweg 8, wie vor den längeren Tagen.
     const double SleepPace=300,RestPace=8;  // ↳ Legt SleepPace, RestPace vom Typ double an
@@ -489,6 +491,10 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             GetViewport().SetInputAsHandled();return;  // ↳ Ruft GetViewport().SetInputAsHandled auf
         }  // ↳ Ende von Bedingung !Photo&&e is InputEventJoypadBut…
         if(!Photo&&(Ui.InspectEvent(e)||Ui.NavigationEvent(e)||Ui.GuideInput(e)))return;  // ↳ Beendet den Aufruf, falls !Photo&&(Ui.InspectEvent(e)||Ui…
+        if(RoundBrush&&e is InputEventMouseButton {CtrlPressed:true,ButtonIndex:MouseButton.WheelUp or MouseButton.WheelDown} wheel&&!Ui.Covered(wheel.Position)){  // ↳ Prüft die Bedingung (RoundBrush&&e is InputEventMouseButton…
+            if(wheel.Pressed&&!pressWorld)SetBrush(BrushRadius+(wheel.ButtonIndex==MouseButton.WheelUp?1:-1));  // ↳ Prüft die Bedingung (wheel.Pressed&&!pressWorld)SetBrush(BrushRadius…
+            GetViewport().SetInputAsHandled();return;  // ↳ Ruft GetViewport auf.
+        }  // ↳ Ende von SwitchPhoto
         if(TurnInput(e)||PointInput(e)||CameraInput(e))return;  // ↳ Beendet den Aufruf, falls TurnInput(e)||PointInput(e)||CameraInput…
         if(Photo){  // ↳ Führt den Zweig aus, wenn Photo
             if(e is InputEventKey {Pressed:true,Echo:false} k2&&k2.Keycode is Key.F10 or Key.Escape)SwitchPhoto();  // ↳ Ruft SwitchPhoto auf, falls e is InputEventKey {Pressed:true…
@@ -501,7 +507,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(e is InputEventMouseButton button&&button.Pressed&&Ui.FieldAt(button.Position))return;  // ↳ Beendet den Aufruf, falls e is InputEventMouseButton…
         if(e is InputEventKey {Pressed:true,Echo:false} k){HandleKey(k);return;}  // ↳ Führt den Zweig aus, wenn e is InputEventKey {Pressed:true…
         if(e is InputEventMouseMotion move){  // ↳ Führt den Zweig aus, wenn e is InputEventMouseMotion move
-            Hover=ToCell(move.Position);Sample(Hover,Ui.Covered(move.Position));  // ↳ Setzt Hover auf ToCell(move.Position)
+            Hover=ToCell(move.Position);Sample(Hover,Ui.Covered(move.Position));  // ↳ Setzt Hover auf ToCell(move.Position);Sample(Hover…
         }  // ↳ Ende von Bedingung e is InputEventMouseMotion move
         if(e is InputEventMouseButton m)HandlePointer(m);  // ↳ Ruft HandlePointer mit m auf, falls e is InputEventMouseButton m
     }  // ↳ Ende von _Input
@@ -521,6 +527,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         }  // ↳ Ende von Bedingung k.Keycode==Key.Escape
         if(Field.Visible||RemovePrompt||ReloadPrompt||GardenPreview||BackupPreview!=null||MustChoose)return;  // ↳ Beendet den Aufruf, falls Field.Visible||RemovePrompt||ReloadPromp…
         if(Nodes&&k.Keycode==Key.Delete){RemovePoint();return;}  // ↳ Führt den Zweig aus, wenn Nodes&&k.Keycode==Key.Delete
+        if(pressWorld&&Brush&&k.Keycode is Key.Z or Key.Y or Key.Enter)return;  // ↳ Erst den laufenden Strich beenden, bevor der Entwurf verändert wird.
         if((Nodes||Brush)&&k.CtrlPressed&&k.Keycode==Key.Y&&HasRedo){StepPoint(true);return;}  // ↳ Führt den Zweig aus, wenn (Nodes||Brush)&&k.CtrlPressed&&k.Keycode…
         if(k.CtrlPressed&&k.Keycode==Key.Z){if(Drawing)UndoDrawing();else CancelDrawing();return;}  // ↳ Führt den Zweig aus, wenn k.CtrlPressed&&k.Keycode==Key.Z
         if(k.CtrlPressed&&k.Keycode==Key.Y){if(redo!=null)RevisePlan();else ResumeDraft?.Invoke();return;}  // ↳ Führt den Zweig aus, wenn k.CtrlPressed&&k.Keycode==Key.Y
@@ -555,8 +562,8 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
 
     void HandlePointer(InputEventMouseButton m){  // ↳ Definiert die Aktion HandlePointer
         if(m.ButtonIndex==MouseButton.Left&&!m.Pressed){  // ↳ Führt den Zweig aus, wenn m.ButtonIndex==MouseButton.Left&&!m…
-            if(pressWorld&&Drag is Cell from&&ToCell(m.Position) is Cell to&&!Ui.Covered(m.Position)){if(!Greet(m.Position,to))Use(from,to);}  // ↳ Führt den Zweig aus, wenn pressWorld&&Drag is Cell from&&ToCell(m…
-            else if(pressWorld&&Brush){Drag=null;interrupted=eraseStroke=false;samples.Clear();UpdateDraft();}  // ↳ Sonst gilt die Bedingung pressWorld&&Brush
+            if(pressWorld&&Drag is Cell from&&ToCell(m.Position) is Cell to&&!Ui.Covered(m.Position)){if(Drawing||!Greet(m.Position,to))Use(from,to);}  // ↳ Schließt den Strich auf der Wiese ab, ohne dabei ein Gespräch auszulösen.
+            else if(pressWorld&&Brush)AbortBrush();  // ↳ Prüft die Bedingung (pressWorld&&Brush)AbortBrush();
             else if(pressWorld&&Drawing)ResetDrawing();  // ↳ Sonst gilt die Bedingung pressWorld&&Drawing
             pressWorld=false;Drag=null;return;  // ↳ Setzt pressWorld auf false
         }  // ↳ Ende von Bedingung m.ButtonIndex==MouseButton…
@@ -587,7 +594,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             if(Nodes){BeginPoint(m.Position);return;}  // ↳ Führt den Zweig aus, wenn Nodes
             Drag=ToCell(m.Position);pressWorld=Drag!=null;  // ↳ Setzt Drag auf ToCell(m.Position)
             if(pressWorld&&(Drawing||Tool=="zones")){  // ↳ Führt den Zweig aus, wenn pressWorld&&(Drawing||Tool=="zones")
-                interrupted=false;if(!Brush)Draft=null;eraseStroke=Brush&&m.ShiftPressed;redo=null;  // ↳ Setzt interrupted auf false
+                interrupted=false;if(!Brush)Draft=null;eraseStroke=Brush&&(m.ShiftPressed||RoundBrush&&Eraser);redo=null;  // ↳ Setzt interrupted auf false;if(!Brush)Draft=null;eraseSt…
                 NoteTime=0;lastStroke=null;samples.Clear();Sample(Drag,false);  // ↳ Setzt NoteTime auf 0
             }  // ↳ Ende von Bedingung pressWorld&&(Drawing||Tool=…
         }  // ↳ Ende von Bedingung m.ButtonIndex==MouseButton.Left

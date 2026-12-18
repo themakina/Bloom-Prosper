@@ -62,13 +62,32 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return MowMarked(Lawn(start,end).ToArray(),start,end);  // ↳ Liefert MowMarked(Lawn(start,end).ToArray(),start…
     }  // ↳ Ende von MowLawn
 
-    public Result MowBrush(IEnumerable<Cell> cells){  // ↳ Übernimmt nur die markierten Wiesenmeter. Getrennte Pinselstriche bleiben getrennt.
-        var squares=cells.Distinct().Where(p=>MeadowAllowed(p)&&FloraAt(p).Cuttable).ToArray();  // ↳ Initialisiert squares mit ein Array aus cells.Distinct().Where(p=>MeadowAllowed(p…
-        if(squares.Length==0)return No("Zeichne auf der eigenen hohen Wiese.");  // ↳ Meldet die Ablehnung „Zeichne auf der eigenen hohen Wiese.“, falls squares.Length==0
-        return MowMarked(squares,new(squares.Min(p=>p.X),squares.Min(p=>p.Z)),new(squares.Max(p=>p.X),squares.Max(p=>p.Z)));  // ↳ Liefert MowMarked(squares,new(squares.Min(p=>p.X)…
-    }  // ↳ Ende von MowBrush
+    public Result MowBrush(IEnumerable<Cell> cells,bool margin=false)  // ↳ Definiert die Aktion MowBrush.
+        =>BrushPlan(cells,margin,true,out _,out _);  // ↳ Erteilt den Mähauftrag nach erneuter Prüfung.
 
-    Result MowMarked(Cell[] squares,Cell start,Cell end){  // ↳ Definiert MowMarked mit Rückgabetyp Result
+    public Result InspectMowing(IEnumerable<Cell> cells,bool margin,out List<Cell> cut,out List<Cell> spared)  // ↳ Definiert die Aktion InspectMowing.
+        =>BrushPlan(cells,margin,false,out cut,out spared);  // ↳ Ermittelt Schnitt und Blühsaum ohne Arbeitsauftrag.
+
+    Result BrushPlan(IEnumerable<Cell> cells,bool margin,bool apply,out List<Cell> cut,out List<Cell> spared){  // ↳ Wählt die tatsächlich mähbaren Felder und lässt auf Wunsch einen Saum stehen.
+        cut=[];spared=[];  // ↳ Setzt cut auf [];spared=[];
+        HashSet<Cell> beds=[];  // ↳ Vermerkt die von eigenen Beeten belegten Zellen.
+        if(margin)beds.UnionWith(S.Sites.Where(s=>s.Kind=="bed"&&s.Owner==0).SelectMany(s=>s.Cells()));  // ↳ Prüft die Bedingung (margin)beds.UnionWith(S.Sites.Where(s=>s.Kind==…
+        bool BesideBed(Cell c){  // ↳ Prüft den einen Meter breiten Saum einschließlich der Ecken.
+            for(int z=-1;z<=1;z++)  // ↳ Steuert die Schleife mit int z=-1;z<=1;z++)
+                for(int x=-1;x<=1;x++)  // ↳ Steuert die Schleife mit int x=-1;x<=1;x++)
+                    if(beds.Contains(c.Offset(x,z)))return true;  // ↳ Prüft die Bedingung (beds.Contains(c.Offset(x,z)))return true;
+            return false;  // ↳ Liefert false
+        }  // ↳ Ende von BesideBed
+        foreach(var c in cells.Distinct()){  // ↳ Steuert die Schleife mit var c in cells.Distinct())
+            if(!MeadowAllowed(c)||!FloraAt(c).Cuttable)continue;  // ↳ Prüft die Bedingung (!MeadowAllowed(c)||!FloraAt(c).Cuttable)continu…
+            if(margin&&BesideBed(c))spared.Add(c);  // ↳ Prüft die Bedingung (margin&&BesideBed(c))spared.Add(c);
+            else cut.Add(c);  // ↳ Verarbeitet den übrigen Fall.
+        }  // ↳ Ende von BesideBed
+        if(cut.Count==0)return No(spared.Count>0?"Alles am Beetrand. Weiter außen malen oder Blühsaum ausschalten.":"Markiere hohes Gras auf deiner Wiese.");  // ↳ Prüft die Bedingung (cut.Count==0)return No(spared.Count>0?"Alles…
+        return MowMarked(cut.ToArray(),new(cut.Min(p=>p.X),cut.Min(p=>p.Z)),new(cut.Max(p=>p.X),cut.Max(p=>p.Z)),apply);  // ↳ Liefert MowMarked(cut.ToArray(),new(cut.Min(p=>p.X),cut.…
+    }  // ↳ Ende von BesideBed
+
+    Result MowMarked(Cell[] squares,Cell start,Cell end,bool apply=true){  // ↳ Ermittelt Halte und Erreichbarkeit für Vorschau und Ausführung.
         if(Busy||Trip?.Actor==0)return No("Zuerst den laufenden Auftrag abschließen.");  // ↳ Meldet die Ablehnung „Zuerst den laufenden Auftrag abschließen.“, falls Busy||Trip?.Actor==0
         if(squares.Length==0)return No("Wähle hohes Gras auf der eigenen freien Wiese.");  // ↳ Meldet die Ablehnung „Wähle hohes Gras auf der eigenen freien Wiese.“, falls squares.Length==0
         int dx=end.X<start.X?-1:1,dz=end.Z<start.Z?-1:1;  // ↳ Legt dx, dz vom Typ int an
@@ -96,6 +115,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 at=goal;  // ↳ Setzt at auf goal
             }  // ↳ Ende von while-Schleife
         }  // ↳ Ende von Schleife über blocks
+        if(!apply)return Yes($"{squares.Length} m² · {pending.Count} "+(pending.Count==1?"Halt":"Halte"));  // ↳ Die Vorschau endet vor der ersten Änderung am Hof.
         Player.Jobs.AddRange(pending);  // ↳ Ruft Player.Jobs.AddRange mit pending auf
         Revision++;  // ↳ Erhöht Revision um eins
         return Yes($"Rasen mähen   ·   {squares.Length} m²   ·   Schnittgut bleibt als Mulch liegen.");  // ↳ Ruft Yes auf

@@ -186,14 +186,25 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
         if(App.Tool is "mow" or "mowbrush"){  // ↳ Führt den Zweig aus, wenn App.Tool is "mow" or "mowbrush"
             bool brush=App.Tool=="mowbrush";  // ↳ Initialisiert brush mit App.Tool=="mowbrush"
             Card(416,687,753,74,Pine,15);  // ↳ Ruft Card auf
-            ChoiceButton(426,700,110,43,"Rechteck",()=>App.SwitchTool("mow"),!brush,dark:true,size:16,control:"Mährechteck");  // ↳ Ruft ChoiceButton auf
-            ChoiceButton(541,700,108,43,"Pinsel",()=>App.SwitchTool("mowbrush"),brush,dark:true,size:16,control:"Mähpinsel");  // ↳ Ruft ChoiceButton auf
-            string help=brush?"Ziehen ergänzt. Umschalt entfernt.":"Klicken oder Fläche ziehen.";  // ↳ Initialisiert help mit je nach brush entweder "Ziehen ergänzt.… oder "Klicken oder…
-            string hint=brush?$"{App.RoadPreview.Count} m² · Strg + Z zurück":"Schnittgut bleibt als Mulch.";  // ↳ Initialisiert hint mit je nach brush entweder $"{App.RoadPrevie… oder "Schnittgut…
-            if(App.NoteTime>0&&App.Note!="")Hint(App.Note,664,704,336,Milk,15,19);  // ↳ Ruft Hint auf, falls App.NoteTime>0&&App.Note!=""
-            else{T(help,664,708,336,16,Milk);T(hint,664,735,336,16,Sub);}  // ↳ Führt den Alternativzweig aus
+            ChoiceButton(426,700,88,43,"Pinsel",()=>{if(!brush)App.SwitchTool("mowbrush");else if(App.Eraser)App.ToggleEraser();},brush,dark:true,size:16,control:"Mähpinsel");  // ↳ Zeigt „Pinsel“ mit der zugehörigen Bedienaktion.
+            ChoiceButton(520,700,97,43,"Rechteck",()=>App.SwitchTool("mow"),!brush,dark:true,size:16,control:"Mährechteck");  // ↳ Zeigt „Rechteck“ mit der zugehörigen Bedienaktion.
+            if(brush){  // ↳ Prüft die Bedingung (brush)
+                SwitchButton(623,700,95,43,"Radierer",App.ToggleEraser,App.Eraser,dark:true,size:15,advice:"Alternativ Umschalt beim Ziehen halten.");  // ↳ Zeigt „Radierer“ mit der zugehörigen Bedienaktion.
+                Button(724,700,40,43,"−",()=>App.SetBrush(App.BrushRadius-1),blocked:App.BrushRadius>0?null:"Feinste Spitze erreicht.",dark:true,control:"Pinsel kleiner");  // ↳ Zeigt „−“ mit der zugehörigen Bedienaktion.
+                Button(770,700,40,43,"+",()=>App.SetBrush(App.BrushRadius+1),blocked:App.BrushRadius<FieldBrush.Limit?null:"Größte Spitze erreicht.",dark:true,control:"Pinsel größer");  // ↳ Zeigt „+“ mit der zugehörigen Bedienaktion.
+                T($"Ø {2*App.BrushRadius+1} m · {App.RoadPreview.Count} m²",815,710,179,16,Milk,true);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
+                T(App.Eraser?"Ziehen entfernt":"Strg + Z zurück",815,734,179,15,Sub,true);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
+                Card(416,625,753,56,Pine,14);  // ↳ Ruft Card auf.
+                SwitchButton(426,634,146,38,"Blühsaum",App.ToggleMargin,App.LeaveMargin,dark:true,size:16,advice:"Lässt direkt um deine Beete einen Meter Wiese für Blüten und Insekten stehen. Gold zeigt, was bleibt.");  // ↳ Zeigt „Blühsaum“ mit der zugehörigen Bedienaktion.
+                string guide=App.Draft==null?"Linke Taste halten und malen. Umschalt radiert.":App.RoadHint;  // ↳ Zeigt Einstieg oder berechneten Mähweg vor der Bestätigung.
+                if(App.RoadOK&&App.Spared.Count>0)guide+=$" · {App.Spared.Count} m² Blühsaum bleiben";  // ↳ Prüft die Bedingung (App.RoadOK&&App.Spared.Count>0)guide+=$" ·…
+                if(App.NoteTime>0&&App.Note!="")guide=App.Note;  // ↳ Prüft die Bedingung (App.NoteTime>0&&App.Note!="")guide=App.Note;
+                Hint(guide,585,635,450,Milk,15,18);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
+                Button(1041,634,53,38,"↶",()=>App.StepPoint(false),blocked:App.HasUndo?null:"Zeichne den ersten Strich.",dark:true,size:20,control:"Mähstrich zurück",advice:"Letzten Strich zurücknehmen · Strg + Z");  // ↳ Zeigt „↶“ mit der zugehörigen Bedienaktion.
+                Button(1100,634,54,38,"↷",()=>App.StepPoint(true),blocked:App.HasRedo?null:"Nimm zuerst einen Strich zurück.",dark:true,size:20,control:"Mähstrich wiederholen",advice:"Strich wiederholen · Strg + Y");  // ↳ Zeigt „↷“ mit der zugehörigen Bedienaktion.
+            }else Hint("Klicken oder Fläche ziehen. Mäht sofort. Schnittgut bleibt als Mulch.",635,703,350,Milk,15,19);  // ↳ Wechselt zum Alternativzweig.
             if(brush)Button(1000,700,156,43,"Jetzt mähen",App.ConfirmStroke,  // ↳ Bietet „Jetzt mähen“ als Aktion an, falls brush
-                blocked:App.Draft==null?"Markiere zuerst hohes Gras.":V.Busy?"Warte, bis die Arbeit beendet ist.":null,primary:true,size:16);  // ↳ Übergibt App.Draft==null?"Markiere zuerst hohes…
+                blocked:App.Draft==null?"Markiere zuerst hohes Gras.":!App.RoadOK?App.RoadHint:V.Busy?"Warte, bis die Arbeit beendet ist.":null,primary:true,size:16);  // ↳ Legt den Eintrag blocked fest.
             else T("Esc beendet",1000,725,156,16,Sub,true);  // ↳ Führt den Alternativzweig aus
         }else if(App.NoteTime>0&&App.Note!=""){  // ↳ Ende von Bedingung App.Tool is "mow" or "mowbrush"
             int top=View.InCloseUp&&ScreenSize.Y<940?116:704;  // ↳ Initialisiert top mit je nach View.InCloseUp&&ScreenSiz… entweder 116 oder 704
@@ -206,7 +217,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             string tip=App.Tool switch{  // ↳ Initialisiert tip mit den passenden Fall für App.Tool
                 "terrain"=>"Fläche ziehen   ·   Vorschau prüfen   ·   Auftrag bestätigen   ·   Esc verwirft",  // ↳ Für "terrain" gilt "Fläche ziehen · Vorschau prüfen · Auftrag…
                 "zones"=>"Beete anklicken oder Auswahl ziehen. Erneut wählen entfernt sie aus der Auswahl.",  // ↳ Für "zones" gilt "Beete anklicken oder Auswahl ziehen.…
-                "hoe"=>"Auf eigener Wiese ziehen   ·   2 × 2 m je Beet   ·   Rechtsklick beendet",  // ↳ Für "hoe" gilt "Auf eigener Wiese ziehen · 2 × 2 m je…
+                "hoe"=>"Malen mit linker Taste   ·   Umschalt entfernt   ·   Enter bestätigt",  // ↳ Erklärt Malen, Korrigieren und Bestätigen.
                 "sow"=>Held(ref sowTip,App.Crop,static c=>Valley.Content.Goods[c].Name+"   ·   Freie Beete anklicken oder Auswahl ziehen"),  // ↳ Für "sow" gilt Held(ref sowTip,App.Crop,static c=>Valley…
                 "water"=>"Beete markieren   ·   Bei Bedarf holt deine Figur Wasser am Brunnen",  // ↳ Für "water" gilt "Beete markieren · Bei Bedarf holt deine…
                 "harvest" or "weed" or "feed"=>"Einzelnes Beet anklicken oder über mehrere Beete ziehen",  // ↳ Für "harvest" or "weed" or… gilt "Einzelnes Beet anklicken oder über…
