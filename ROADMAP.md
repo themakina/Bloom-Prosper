@@ -18,7 +18,7 @@ Der [Sommergarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) ist 
 4. **Materialabdeckung.** Die [Übersicht je Objektgruppe](docs/Weitental2/GRAFIK.md#poly-haven-in-der-spielwelt) führt durch die offenen Arbeiten. Eigene Blattaufnahmen für weitere Kulturen, bessere Übergänge am Stammfuß, feinere Hände und Stofffalten sowie die Sichtprüfung der Griffpunkte haben Vorrang. Beim Mähen bleiben Bergung und Heuernte offen.
 5. **Tageslänge.** Seit 1.1.0.0 dauert ein wacher Tag bei 1× 17 statt 8,5 Minuten, Laufen und Arbeit bleiben gleich schnell. Prüfen, ob Spieler lieber mit 1× oder 2× spielen und ob Löhne und Tagesziele zur doppelten Arbeit je Spieltag passen.
 
-Die 14 Handgriffe des Inspektors sind im Client geprüft. Bei Pflanzenrat, Sitzplatzwahl und Morgenrunde die Bedienung mit und ohne eingerichtetes Modell vergleichen. Finden Spieler **Heute fortsetzen** nach einer Lieferung? Erkennen sie bei einem eingezäunten Sitzplatz den Weg zum Eingang und die Kosten vor dem Bau?
+Die 14 Handgriffe des Inspektors und der Vliesvorschlag bei Frost sind im Client geprüft. Bei Pflanzenrat, Sitzplatzwahl und Morgenrunde die Bedienung mit und ohne eingerichtetes Modell vergleichen. Finden Spieler **Heute fortsetzen** nach einer Lieferung? Erkennen sie bei einem eingezäunten Sitzplatz den Weg zum Eingang und die Kosten vor dem Bau?
 
 ## Was lässt sich in der Welt direkt bedienen?
 

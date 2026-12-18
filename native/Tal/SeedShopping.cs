@@ -26,7 +26,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             d.Price>F.Money?$"Dir fehlen {Euro.Show(d.Price-F.Money)} allein für diese Sorte. Du kannst die Liste trotzdem planen.":  // ↳ Verknüpft die Teilausdrücke mit >
             "Die Liste übernimmt die Menge für diese Sorte samt Wageninhalt. Andere Artikel bleiben erhalten.";  // ↳ Ergänzt den Wert für detail
         Hint(detail,Left,473,Span,d.Uncovered>0||d.Price>F.Money?Rust:Fade,15,18);  // ↳ Ruft Hint auf
-        if(V.PendingPurchase!=null)Button(Left,540,Span,42,"Bezahlte Lieferung ansehen",()=>Launch("pickup"),true);  // ↳ Bietet „Bezahlte Lieferung ansehen“ als Aktion an, falls V.PendingPurchase!=null
+        if(V.PendingPurchase!=null)Button(Left,540,Span,42,V.Returning?"Rückgabe ansehen":"Bezahlte Lieferung ansehen",()=>Launch("pickup"),true);  // ↳ Ruft Button auf, falls V.PendingPurchase!=null
         else if(d.Missing>0&&d.Target.Length>0)Button(Left,540,Span,42,"Einkaufsliste prüfen",()=>{  // ↳ Sonst gilt die Bedingung d.Missing>0&&d.Target.Length>0
             OpenStore();  // ↳ Ruft OpenStore auf
             shoppingList.RemoveAll(l=>Valley.SeedOf(l.Key)==key);  // ↳ Ruft shoppingList.RemoveAll auf

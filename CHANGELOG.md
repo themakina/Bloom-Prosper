@@ -14,6 +14,8 @@
 
 - **Mehr Auswahl in der Saatgutbank.** Ab **Geschätzter Hof** wählst du bei der Auslese aus vier Nachkommen, ab **Musterhof** aus fünf. Überzählige eigene Saat kannst du nach Rückfrage verwerfen. Für die Aussaat reservierte Portionen und der Stammbaum bleiben erhalten.
 
+- **Frostwarnung in „Heute am Hof“.** Wenn Vlies in der kommenden Nacht Beete retten kann und das Geld dafür reicht, bietet **Heute am Hof** den Schritt **Vlies legen** an. Erst deine Bestätigung im Hofbuch löst die Zahlung aus.
+
 - **Frühere Fassungen im Git-Verlauf.** Die [Archivübersicht](Historie/Dokumentation/README.md) führt zur ausgemusterten HTML- und 2D-Fassung sowie zu älteren Berichten. Die aktuelle Vorschau, die Ladeproben und die Prüfungen des 3D-Spiels bleiben im Projekt.
 - **Im Quellcode zurechtfinden.** Die [Einstiegsseite](docs/Entwicklung/Einstieg.md) erklärt eine Änderung am Beet. Die lokale Suche verbindet Dateien, Anforderungen und deutsche Zeilenhinweise. Sechs Prüfprogramme teilen ihre Einstellungen. Wiederkehrende Hofproben haben gemeinsame Hilfen.
 - **Der Fachmarkt im Browser lässt sich wieder erstellen.** Die [Browser-Vorschau](vorschau/README.md) nutzt jetzt ebenfalls .NET 11 und Three.js 0.187.0 und zeigt die Spielversion. Seit den neuen Kulturen erwarteten ihre Proben noch 158 statt 187 Waren, seit dem Wechsel auf .NET 11 passte sie nicht mehr zum Spielkern. Die automatische Prüfung auf GitHub erstellt sie jetzt bei jeder Änderung und spielt den Weg vom Handkorb bis zum gedüngten Beet in Chromium nach, auch das Weiterspielen nach dem Neuladen.

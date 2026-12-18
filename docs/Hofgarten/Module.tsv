@@ -331,7 +331,7 @@ native/TalCore/Flora/Namen.psv	Katalog	BP-036 BP-035	0	–
 native/TalCore/Flora/Taxa.psv	Katalog	BP-036 BP-035	0	–
 native/TalCore/Footprint.cs	Kern	BP-014	21	–
 native/TalCore/Freight.cs	Kern	BP-064	38	–
-native/TalCore/FrostSpell.cs	Kern	BP-103 BP-032 BP-042 BP-066 BP-091	58	–
+native/TalCore/FrostSpell.cs	Kern	BP-103 BP-032 BP-042 BP-066 BP-091	60	–
 native/TalCore/GardenDiary.cs	Kern	BP-032	25	–
 native/TalCore/GardenRun.cs	Kern	BP-024 BP-042	68	–
 native/TalCore/Gartencenter.json	Kern	BP-018 BP-065	0	–

@@ -13,7 +13,12 @@ public sealed record ShoppingCart(CartSize Size,List<BasketLine> Lines)  // ↳ 
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]  // ↳ Definiert die Eigenschaft Limit vom Typ decimal?
     public decimal? Limit {get;init;}  // ↳ Ergänzt die Deklaration von Limit
 }  // ↳ Ende von ShoppingCart
-public sealed record PurchaseSlip(int Day,ReceiptLine[] Lines,int Yard);  // ↳ Definiert den Datensatz PurchaseSlip
+public sealed record PurchaseSlip(int Day,ReceiptLine[] Lines,int Yard)  // ↳ Definiert den Datensatz PurchaseSlip
+{  // ↳ Beginn von PurchaseSlip
+    // Ein Teil des Einkaufs ging zurück. Auf dem Beleg bleiben die ursprünglichen Mengen nachvollziehbar.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]  // ↳ Definiert die Eigenschaft Returned vom Typ bool
+    public bool Returned {get;init;}  // ↳ Ergänzt die Deklaration von Returned
+}  // ↳ Ende von PurchaseSlip
 public readonly record struct CartLoad(int Grams,int Millilitres,int MaxKg,int MaxLitres)  // ↳ Definiert den Datensatz CartLoad
 {  // ↳ Beginn von CartLoad
     public bool Fits=>Grams<=MaxKg*1000&&Millilitres<=MaxLitres*1000;  // ↳ Fits liefert Grams<=MaxKg*1000&&Millilitres<…
@@ -123,7 +128,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(S.Retail?.LastSlip is {} r){  // ↳ Führt den Zweig aus, wenn S.Retail?.LastSlip is {} r
             if(r.Day<S.Retail.Since||r.Day>F.Day||r.Yard<0||r.Lines is not {Length:>0}||  // ↳ Liefert false, falls r.Day<S.Retail.Since||r.Day>F.Day||r…
                 !BasketValid(r.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList(),true)||  // ↳ Ergänzt die Bedingung r.Day<S.Retail.Since||r.Day>F.Day||r…
-                r.Lines.Any(l=>!PriceAllowed(l.Key,l.Units,l.Price)||S.Retail.Shelves.GetValueOrDefault(l.Key)?.Sold>=l.Units!=true))  // ↳ Ruft r.Lines.Any auf
+                r.Lines.Any(l=>!PriceAllowed(l.Key,l.Units,l.Price)||!r.Returned&&S.Retail.Shelves.GetValueOrDefault(l.Key)?.Sold>=l.Units!=true))  // ↳ Ruft r.Lines.Any auf
                 return false;  // ↳ Liefert false
         }  // ↳ Ende von Bedingung S.Retail?.LastSlip is {} r
         return Cart==null||(Cart.Limit==null||Euro.Valid(Cart.Limit.Value))&&Cart.Yard>=0&&Cart.Yard<F.Next&&(!Cart.NextOnly||Cart.Yard!=0)&&Enum.IsDefined(Cart.Size)&&Cart.Lines!=null&&BasketValid(Cart.Lines)&&  // ↳ Liefert Cart==null||(Cart.Limit==null||Euro.Valid…

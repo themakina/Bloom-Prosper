@@ -1,5 +1,7 @@
 ## Befunde und Grenzen
 
+- BP-042.06, BP-103.12 und BP-136.10 · [Frostwarnung in „Heute am Hof“](https://github.com/themakina/Bloom-Prosper/blob/71ae47b4c37c38d8b3059a0aafbcb157dee6967d9ae6b8cc75ebe405b9607862/docs/Weitental2/Tests31/Frosthinweis-Linux.txt) auf 6c9af1bb. Der Linux-Lauf umfasst 518 Erfolgsmeldungen. Die Prüfung am Windows-Rechner und die persönliche Spielabnahme sind getrennt zu bewerten.
+
 - BP-038.10, BP-038.16 und BP-038.17 · [Mehr Auswahl in der Saatgutbank](https://github.com/themakina/Bloom-Prosper/blob/3cb5cd0b4959861aa9072fd336b29953396e2d8befd8959d856b8b658a49ccf3/docs/Weitental2/Tests31/Saatwahl-Linux.txt) auf be5977e7. Der Linux-Lauf umfasst 518 Erfolgsmeldungen. Die Prüfung am Windows-Rechner und die persönliche Spielabnahme sind getrennt zu bewerten.
 
 - BP-032.13 und BP-134.03 · [Gießen und Saatgewinnung am Beet](https://github.com/themakina/Bloom-Prosper/blob/4bfc05cbdee5f68b370de13405556c069c4e60d18fb10db2b0f0c9674a86678a/docs/Weitental2/Tests31/Beetgriff-Linux.txt) auf 1a227886. Der Linux-Lauf umfasst 514 Erfolgsmeldungen. Die Prüfung am Windows-Rechner und die persönliche Spielabnahme sind getrennt zu bewerten.
