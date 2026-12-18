@@ -22,7 +22,7 @@ Der Zielordner muss neu sein. Die statischen Dateien über einen lokalen Webserv
 
 ## Vorschau im Browser prüfen
 
-Die Browserprüfung spielt den Weg oben mit echten Klicks in Chromium ohne Bildausgabe nach: Handkorb, ganzes Sortiment, Einkaufsliste, Rundgang, Kasse, Abholung, Beet lockern, säen und düngen und nach dem Neuladen weiterspielen. Sie prüft, dass WebGL 2 läuft und die Szene gezeichnet wird, und bricht bei Skriptfehlern, Fehlermeldungen, Warnungen von Three.js und fehlgeschlagenen Anfragen ab. Bilder speichert sie nicht.
+Die Browserprüfung spielt den Weg oben mit echten Klicks in Chromium ohne Bildausgabe nach: Handkorb, ganzes Sortiment, Einkaufsliste, Rundgang, Kasse, Abholung, Beet lockern, säen und düngen und nach dem Neuladen weiterspielen. Sie prüft, dass WebGL 2 läuft und die Szene gezeichnet wird, und bricht bei Skriptfehlern, Fehlermeldungen, Warnungen von Three.js und fehlgeschlagenen Anfragen ab. Bilder speichert sie nicht. Hinweise wie „Dein Besuch wurde fortgesetzt“ blendet die Vorschau nach wenigen Sekunden aus. Die Prüfung schreibt sie deshalb mit, sobald sie erscheinen. So verpasst sie keinen Hinweis, wenn das erste Bild mit Software-Grafik länger dauert.
 
 ```sh
 cd vorschau/browser
