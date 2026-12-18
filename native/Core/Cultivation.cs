@@ -1,7 +1,7 @@
 using static Bloom.Result;
 namespace Bloom;
 
-public readonly record struct Job(string Tool,Point Point,int Id=0,string Choice="",bool Diag=false){public int Density {get;init;}}
+public readonly record struct Job(string Tool,Point Point,int Id=0,string Choice="",bool Diag=false){public int Density {get;init;} public int Carry {get;init;}}
 // Optional site model for spatial clients. All crop accounting stays in Game.
 public readonly record struct GrowthImpact(int Missing,int Grade,int Evaporation,bool Paused);
 
@@ -35,7 +35,8 @@ public sealed partial class Game
     // Vergleich mit einem anderen Standortverlust. Keine Bestandsänderung.
     public int ProjectedYield(Tile t,int local){
         if(t.Crop=="")return 0;
-        var pattern=Planting.For(Book.Goods[t.Crop],t.Density);
+        if(t.RemainingCrop>0)return t.RemainingCrop;
+        var pattern=Planting.For(t);
         if(t.Density<=0||!S.Options.Nutrients)return Math.Max(1,pattern.Yield-local);
         var s=t.Soil;
         int left=Math.Max(0,Book.Goods[t.Crop].Days-t.Age);
@@ -110,8 +111,15 @@ public sealed partial class Game
         if(tool is "basket" or "cutback"||tool=="hand"&&t.Ready){
             if(!t.Ready)return No("Hier ist noch nichts reif.");
             string k=t.Crop;var g=Book.Goods[k];int q=Grade(t), units=HarvestUnits(t);
+            int total=units;
+            if(job.Carry>0)units=Math.Min(units,job.Carry);
             if(!Put(k,q,units))return No("Beide Lager sind voll.");
             Add(S.Collection,k,units);Add(S.Log.Harvest,k,units);S.Log.Grades[q]+=units;
+            if(units<total){
+                t.RemainingCrop=total-units;t.PickedCrop+=units;
+                return Yes($"+{units} {g.Name} · noch {t.RemainingCrop} auf dem Beet");
+            }
+            t.RemainingCrop=t.PickedCrop=0;
             S.Stats["harvests"]++;Work(3);t.Last=k;t.Round++;
             // A deliberate cut leaves mature roots in the last productive
             // cycle. A regular final harvest can still clear the stand.
@@ -124,7 +132,7 @@ public sealed partial class Game
         if(tool=="seed"){
             if(t.Crop!="")return No("Hier wächst schon etwas.");
             if(!Book.Crop(c)||!Planting.Valid(job.Density))return No("Ungültige Aussaat.");
-            int portions=Planting.For(Book.Goods[c],job.Density).Portions;
+            int portions=Planting.For(Book.Goods[c],job.Density).On(t.SquareMetres).Portions;
             if(S.Seeds[c]<portions)return No("Saatgut fehlt. Mit M zum Markt.");
             t.LocalBook=Book;t.Exposure=t.Ripening=0;S.Seeds[c]-=portions;t.Density=job.Density;S.Stats["sown"]++;t.Crop=c;t.Age=t.Round=0;
             if(t.Plan==c)t.Plan="";

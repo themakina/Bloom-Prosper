@@ -58,14 +58,14 @@ public partial class Hud
         bool one=individual||count==1;
         Box(Left,222,Span,92,Pine,13);
         T($"{ready} von {count} Beeten versorgt",Left+14,244,Span-28,21,Milk);
-        T($"{Litres(rows.Sum(s=>s.Applied))} gießen   ·   {rows.Count(s=>s.Draw>0)} × zum Brunnen",Left+14,272,Span-28,16,Sub);
+        T($"{Litres(rows.Sum(s=>s.Applied))} gießen   ·   {rows.Sum(s=>s.Refills)} × zum Brunnen",Left+14,272,Span-28,16,Sub);
         T(run.CrossesNight?"Nach Mitternacht kann der Bedarf steigen":
             run.Missing>0?$"{Litres(run.Missing)} fehlen bis zum Ziel":
             $"Noch {Litres(S.Water.Can+S.Water.Well-rows.Sum(s=>s.Applied))} übrig   ·   ca. {Math.Ceiling(run.Minutes)} min",
             Left+14,296,Span-28,15,run.Missing>0?Coral:Ochre);
         bool edit=run.CanDose(stop);
         if(leg.Job.Tool=="water"&&F.Find(leg.Job.Id) is {} tile){
-            int now=tile.Soil.Moisture,after=Math.Min(100,now+(int)(leg.Applied*10));
+            int now=tile.Soil.Moisture,after=(int)Irrigation.After(tile,leg.Applied);
             T($"{stop+1}   ·   {tile.Definition.Name}   ·   {now} → {after} %",Left,339,Span,18,Ink);
             Meter(Left,356,Span,after*.01,Green);
             T($"Bedarf {Planting.For(tile).Water} %   ·   {Litres(leg.Applied)} geplant   ·   mind. {Litres(run.MinimumLitres(stop))}",Left,380,Span,16,Green);

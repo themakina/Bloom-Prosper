@@ -171,7 +171,7 @@ public sealed partial class Valley
         var bed=S.Sites[index];
         if(bed.Raised==raised)return Bloom.Result.No("Das Beet hat diese Bauart bereits.");
         // The footprint, route, crop, trial and water history all retain their IDs.
-        S.Sites[index]=bed with{Raised=raised};
+        for(int i=0;i<S.Sites.Count;i++)if(S.Sites[i].BedNumber==bed.BedNumber)S.Sites[i]=S.Sites[i] with{Raised=raised};
         Revision++;
         return Bloom.Result.Yes(raised?"Zum Hochbeet umgebaut.":"Das Beet ist wieder ebenerdig.");
     }

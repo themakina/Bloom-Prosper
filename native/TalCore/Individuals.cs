@@ -29,6 +29,10 @@ public sealed partial class Valley
     {
         var b=By(t.Id)!;
         var spacing=Planting.For(t);
+        if(b.Form is {} shape){
+            var root=shape.Roots(spacing.Plants)[number];
+            return new((int)Floor(root.X),(int)Floor(root.Y));
+        }
         float u=((number%spacing.Across+.5f)/spacing.Across-.5f)*1.77f;
         float v=((number/spacing.Across+.5f)/spacing.Rows-.5f)*1.76f;
         double theta=PI/180*b.Degrees;
@@ -39,7 +43,7 @@ public sealed partial class Valley
     {
         if(data==null)return true;
         if(!Planting.Valid(bed.Density)||!Content.Crop(bed.Crop))return false;
-        int n=Planting.For(Content.Goods[bed.Crop],bed.Density).Plants;
+        int n=Planting.For(Content.Goods[bed.Crop],bed.Density).On(bed.SquareMetres).Plants;
         if(data.Length!=n*4)return false;
         int living=0;
         for(int i=0;i<n;i++){
@@ -60,24 +64,18 @@ public sealed partial class Valley
         var site=By(t.Id)!;
         int hardy=Min(count-1,(int)(Wind.Noise(S.Seed,t.Id,history.Started)*count));
         int added=0;
-        Span<LocalClimate> air=stackalloc LocalClimate[9];
-        Span<LocalWind> blow=stackalloc LocalWind[9];
-        Span<Cell> roots=stackalloc Cell[9];
-        int found=0;
+        Dictionary<Cell,(LocalClimate air,LocalWind blow)> conditions=[];
         // Every plant meets the air of its own square metre at crown height.
         var gale=WindLoadOn(t);
         bool storm=(history.Causes&Injury.Storm)!=0;
         for(int i=0;i<count;i++){
             var root=RootLocation(t,i);
             if(!root.Inside)root=CentreOf(site);
-            int k=0;
-            while(k<found&&roots[k]!=root)k++;
-            if(k==found){
-                roots[found]=root;
-                blow[found]=Climate.WindAt(root,DayWind,t.Id,site.Kind=="glass",gale.Crown);
-                air[found++]=Climate.At(root,t.Id,site.Kind=="glass");
+            if(!conditions.TryGetValue(root,out var weather)){
+                var wind=Climate.WindAt(root,DayWind,t.Id,site.Kind=="glass",gale.Crown);
+                conditions[root]=weather=(Climate.At(root,t.Id,site.Kind=="glass"),wind);
             }
-            var micro=air[k];
+            var micro=weather.air;
             var old=data[i*4]==0?Shoot.Normal:Shoot.Read(data,i);
             if(old.Dead){
                 int next=Min(100,old.Decay+(micro.GroundTemperature<2?0:micro.Rain>1?12:5));
@@ -89,11 +87,11 @@ public sealed partial class Valley
             var ground=FloraAt(root);
             bool edge=i%layout.Across==0||i%layout.Across==layout.Across-1||i<layout.Across||i>=count-layout.Across;
             float pressure=Max(0,input.Range.Hours-micro.SunHours)*1.26f+ground.Compaction*.034f;
-            pressure+=Max(0,blow[k].Speed-.7f*gale.Plant.Strain)*.63f+(edge?0:Max(0,t.Density)*4);
+            pressure+=Max(0,weather.blow.Speed-.7f*gale.Plant.Strain)*.63f+(edge?0:Max(0,t.Density)*4);
             int stress=Clamp((int)Round(old.Stress*.51f+history.Stress*(.59f-.15f*gene)+pressure),0,100);
             // The further a gust goes beyond what the species bears, the more
             // tissue it tears. The outer rows take it, the stand behind is calmer.
-            float exposed=storm?Clamp(blow[k].Gust/gale.Plant.Lodge,.6f,1.6f)*(edge?1.12f:.94f):1;
+            float exposed=storm?Clamp(weather.blow.Gust/gale.Plant.Lodge,.6f,1.6f)*(edge?1.12f:.94f):1;
             int injured=Min(100,old.Necrosis+(int)Round(damage*(.68f+.62f*tendency)*exposed));
             float target=91+19*gene+Min(6,micro.SunHours*.43f)+ground.Humus*.02f+(edge?1.7f:0)
                 -stress*.21f-injured*.21f-.74f*pressure+(history.SeedGrade-1)*2;

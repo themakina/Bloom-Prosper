@@ -116,7 +116,7 @@ public sealed partial class Valley
         int goal=Planting.For(bed).Water;
         decimal gap=Game.Wet(bed)?0:Irrigation.Missing(bed);
         decimal dose=litres??Math.Min(gap,stock.Can+stock.Well);
-        bool valid=gap>0&&Measures.Fits(dose,Unit.Litre,.01m,gap);
+        bool valid=gap>0&&Measures.Fits(dose,Unit.Litre,.01m,gap)&&Irrigation.ValidPour(dose,bed);
         var water=stock.Preview(bed,null,valid?dose:0m);
         string site=place.Kind=="glass"?"Unter Glas · Regen erreicht das Beet nicht":"Im Freiland";
         string facts=$"{site} · {Content.Weather[F.Weather]} · {sample.Site.Temperature:0} °C";
@@ -190,7 +190,7 @@ public sealed partial class Valley
         string blocked=place.Owner!=0?"Nur auf dem eigenen Hof möglich.":
             !CanPlanMorning?"Beende zuerst den laufenden Auftrag.":
             n>Capacity-Stock?"Erst Platz im Lager schaffen.":
-            n>LoadLimit?"Die Ernte passt nicht in den Transportbehälter.":
+            bed.Ready&&Picking(bed)>LoadLimit?"Die Ernte passt nicht in den Transportbehälter.":
             Map.Find(Player.At,place.Door)==null||bed.Ready&&Map.Find(place.Door,Home.Door)==null?
                 "Der Arbeitsweg ist versperrt.":"";
         if(blocked==""){

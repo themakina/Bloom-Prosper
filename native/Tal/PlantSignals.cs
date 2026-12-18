@@ -9,6 +9,9 @@ internal sealed class PlantSignals
     const int Size=72,Stride=Size*Size*4;
     static ImageTexture? sheet,members;
     const int Across=7,Rows=6;
+    internal const int Block=Across*Rows;
+    static int Index(Cell c)=>c.X+36+(c.Z+36)*Size;
+    static int Index(Site site)=>site.Form==null?(int)Math.Floor(site.X+36)+(int)Math.Floor(site.Z+36)*Size:Index(site.At);
     byte[]? tissue;
     bool changed;
     static ImageTexture MakeMembers()
@@ -22,16 +25,17 @@ internal sealed class PlantSignals
     static int Offset(int pos,int i)=>4*((pos%Size)*Across+i%Across+(pos/Size*Rows+i/Across)*Size*Across);
     internal Shoot Probe(Site site,int i)
     {
-        int p=(int)Math.Floor(site.X+36)+(int)Math.Floor(site.Z+36)*Size;
-        int k=Offset(p,i);
+        int p=Index(site);
+        if(site.Form is {} shape)p=Index(shape.Cells[i/Block]);
+        int k=Offset(p,i%Block);
         return tissue==null?Shoot.Normal:new(tissue[k],tissue[k+1],tissue[k+2],tissue[k+3]);
     }
-    void Transfer(int pos,byte[] shoots)
+    void Transfer(int pos,ReadOnlySpan<byte> shoots)
     {
         if(shoots.Length>Rows*Across*4)throw new ArgumentOutOfRangeException(nameof(shoots));
         tissue??=new byte[Stride*Across*Rows];
         for(int i=0;i<shoots.Length;i+=4*Across){
-            var source=shoots.AsSpan(i,Math.Min(shoots.Length-i,4*Across));
+            var source=shoots.Slice(i,Math.Min(shoots.Length-i,4*Across));
             var dest=tissue.AsSpan(Offset(pos,i/4),source.Length);
             if(source.SequenceEqual(dest))continue;
             source.CopyTo(dest);
@@ -53,22 +57,26 @@ internal sealed class PlantSignals
         return sheet=ImageTexture.CreateFromImage(image);
     }
 
-    internal int FruitLoss(Site site)=>values[4*Stride+4*((int)Math.Floor(site.X+36)+(int)Math.Floor(site.Z+36)*Size)];
-    internal int Wilt(Site site)=>values[4*((int)Math.Floor(site.X+36)+(int)Math.Floor(site.Z+36)*Size)];
+    internal int FruitLoss(Site site)=>values[4*Stride+4*(Index(site))];
+    internal int Wilt(Site site)=>values[4*(Index(site))];
     // The lean and the storm mark exactly as the leaf shader reads them.
     internal (float X,float Z,float Storm) Lodged(Site site)
     {
-        int p=4*((int)Math.Floor(site.X+36)+(int)Math.Floor(site.Z+36)*Size);
+        int p=4*(Index(site));
         return ((values[p+Stride+2]-128)/127f,(values[p+Stride+3]-128)/127f,values[p+2*Stride+3]/255f);
     }
     internal void Start()=>current.Clear();
     internal void Sample(Valley v,Tile t,Site site)
     {
-        int p=4*((int)Math.Floor(site.X+36)+(int)Math.Floor(site.Z+36)*Size);
+        int p=4*(Index(site));
         if((uint)p>=Stride)return;
         current.Add(p);
         var a=v.History(t);
-        if(a?.Shoots is {} plants)Transfer(p/4,plants);
+        if(a?.Shoots is {} plants){
+            if(site.Form==null)Transfer(p/4,plants);
+            else for(int i=0;i<plants.Length;i+=4*Block)
+                Transfer(Index(site.Form.Cells[i/(4*Block)]),plants.AsSpan(i,Math.Min(4*Block,plants.Length-i)));
+        }
         bool dry=!t.Ready&&!v.Game.Wet(t);
         void Write(int offset,int number){
             byte sample=(byte)Math.Clamp(number,0,255);

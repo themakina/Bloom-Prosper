@@ -321,7 +321,9 @@ public partial class Main
             Must(site.Raised&&form.Style==style&&World.Contact(.12f,.12f)<
                 (style==PlotStyle.Polygon?.43f:.2f),"Beetform und Randkontakt");
             int id=site.Id;
-            Must(V.Buy("chive").Ok&&V.Order("sow",site.At,"chive").Ok,"Schnittlauch säen");Drain();
+            V.F.Seeds["chive"]=(int)Math.Ceiling(form.Area/4);
+            Must(V.Order("sow",site.At,"chive").Ok,"Schnittlauch säen");Drain();
+            Must(V.F.Seeds["chive"]==0,"Passende Saatmenge");
             var plant=V.F.Find(id)!;
             plant.Age=plant.Definition.Days;plant.Round=plant.Definition.Cycles-1;
             LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
@@ -341,6 +343,36 @@ public partial class Main
             Hit("Entfernen bestätigen");Drain();yield return 0;
             Must(V.F.Find(id) is {Crop:""}&&V.By(id)?.Form?.Style==style,"Form nach Entfernen");
         }
+        LoadWorld(Valley.Create(263));yield return 0;
+        Must(V.PrepareBeds([new(0,0),new(3,3)],PlotStyle.Oval,raised:true).Ok,"Rundes Mischbeet");Drain();yield return 0;
+        var circle=V.S.Sites.Single(b=>b.Kind=="bed");
+        Inspect(circle.Id,true);yield return 0;
+        Hit("Mischkultur");yield return 0;Hit("Bereich teilen");yield return 0;
+        var one=V.At(new(0,1))!;var two=V.At(new(3,1))!;
+        Must(one.Id!=two.Id&&one.BedNumber==two.BedNumber&&Math.Abs(one.Area+two.Area-4*Math.PI)<1e-5,"Flächen der Halbkreise");
+        Must(V.Order("sow",one.At,"radish").Ok&&V.Buy("chive",2).Ok&&V.Order("sow",two.At,"chive").Ok,"Zwei Kulturen");Drain();
+        foreach(var tile in V.F.Tiles)tile.Age=tile.Definition.Days;
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
+        Must(World.CropLayer(one.Id).GetSurfaceCount()>0&&World.CropLayer(two.Id).GetSurfaceCount()>0,"Zwei Kulturen sichtbar");
+        foreach(var part in new[]{one,two}){
+            Must(Enumerable.Range(0,part.Form!.Rim.Count).Count(i=>!part.Form.OutsideEdge(i))==1,"Keine Trennbretter");
+            Inspect(part.Id,true);yield return 0;
+            Hit("Kultur entfernen");yield return 0;Hit("Entfernen bestätigen");Drain();yield return 0;
+        }
+        Inspect(two.Id,true);yield return 0;
+        Hit("Mischkultur");yield return 0;Hit("Alle Bereiche vereinen");yield return 0;
+        Must(V.F.Tiles.Count==1&&V.By(circle.Id)?.Form?.Style==PlotStyle.Oval,"Kreis wiederhergestellt");
+        LoadWorld(Valley.Create(263));yield return 0;
+        Must(V.PrepareBeds([new(0,0),new(4,0),new(4,4),new(0,4)],PlotStyle.Polygon).Ok,"Großes Beet");Drain();
+        var wide=V.S.Sites.Single(b=>b.Kind=="bed");
+        Must(V.Order("sow",wide.At,"radish").Ok,"Große Aussaat");Drain();
+        Must(V.Order("water",wide.At).Ok,"Großes Beet gießen");Drain();
+        Must(V.Finish().Ok,"Wachstumsnacht");LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
+        var grown=V.F.Find(wide.Id)!;
+        Must(Bloom.Planting.For(grown).Plants==64&&Enumerable.Range(0,64).All(i=>World.SignalAt(wide,i)==V.Specimen(grown,i)),
+            "64 individuelle Wuchsorte auf 16 m²");
+        GD.Print("OK BEETFLÄCHE · 16 m², vier Saatportionen, 64 individuelle Pflanzen nach Gießen, Wachstum und Laden");
+        GD.Print("OK MISCHBEET · Kreis in zwei Halbkreise teilen, Flächen, ein Außenrand, Radieschen und Schnittlauch, laden, getrennt räumen und vereinen");
         GD.Print("OK BEETKONTUR · Kreis, Dreieck und L als einzelne Hochbeete, Vorschau, Vorlage laden, Wurzeln, Höhenkontakt, Schnitt und bestätigtes Entfernen");
         LoadWorld(Valley.Create(263));yield return 0;
         World.Focus(new(2,0,1),20);World.Pitch=.87f;World.Yaw=0;World.Camera(V,0,true);yield return 0;

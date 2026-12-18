@@ -6,13 +6,16 @@ public sealed record SeedDemand(int Beds,int Required,int Free,int Ordered,int B
 
 public sealed partial class Valley
 {
-    public const int SeedPlanBeds=Cell.Count/4; // Maximum count of 2 × 2 m plots on the world grid.
+    public const int SeedPlanBeds=Cell.Count; // A section requires at least one separate metre cell.
     // One parcel always holds a whole number of portions. Mix loose and six-packs
     // using the checkout prices, including line discounts. Never buy surplus for a rebate.
     public SeedDemand PlanSeed(string crop,int density,int beds){
         if(!Content.Crop(crop)||!Planting.Valid(density)||beds is <1 or >SeedPlanBeds)
             throw new ArgumentOutOfRangeException(nameof(beds),"Kultur, Pflanzabstand oder Beetanzahl prüfen.");
-        int required=Planting.For(Content.Goods[crop],density).Portions*beds;
+        var reserved=Player.Jobs.Concat(StaffSowing).Where(j=>j.Tool=="sow").Select(j=>j.Id).ToHashSet();
+        var availableBeds=F.Tiles.Where(t=>t.Crop==""&&!reserved.Contains(t.Id)).OrderBy(t=>t.Id).ToArray();
+        var pattern=Planting.For(Content.Goods[crop],density);
+        int required=availableBeds.Take(beds).Sum(t=>pattern.On(t.SquareMetres).Portions)+Math.Max(0,beds-availableBeds.Length)*pattern.Portions;
         int free=FreeSeed(crop);
         int ordered=0;
         string pack="bulk."+crop;
@@ -38,8 +41,7 @@ public sealed partial class Valley
         List<BasketLine> target=[];
         if(looseCount>0)target.Add(new(crop,looseCount));
         if(packCount>0)target.Add(new(pack,packCount));
-        var reserved=Player.Jobs.Concat(StaffSowing).Where(j=>j.Tool=="sow").Select(j=>j.Id).ToHashSet();
-        int open=F.Tiles.Count(t=>t.Crop==""&&!reserved.Contains(t.Id));
+        int open=availableBeds.Length;
         return new(beds,required,free,ordered,held,missing,open,[..target],total,loose,missing-best);
     }
 }

@@ -75,7 +75,7 @@ public partial class Hud
             Hint(App.Nodes?"Ecken anklicken und ziehen. Entf löscht die markierte Ecke. Die letzte Kante schließt sich automatisch.":
                 App.Layout==PlotStyle.Oval?"Ziehe Breite und Höhe auf. Für einen Kreis wähle gleiche Maße.":"Von der Spitze zur Grundseite ziehen. +90° dreht das Beet. Für ein schiefes Dreieck mit Freiform drei Ecken setzen.",
                 Left,367,Span,Fade,16,20);
-            Hint("Eine Kultur pro Beet. Saat und Ernte werden je Beet berechnet.",Left,449,Span,Green,16,20);
+            Hint("Die Fläche bestimmt den Bedarf. Für mehrere Kulturen danach das leere Beet wählen und aufteilen.",Left,449,Span,Green,16,20);
         }else{
             ChoiceButton(Left,321,168,37,"2-m-Raster",()=>{App.Aligned=true;App.UpdateDraft();},App.Aligned,size:16);
             ChoiceButton(Left+178,321,169,37,"Metergenau",()=>{App.Aligned=false;App.UpdateDraft();},!App.Aligned,size:16);
@@ -182,5 +182,53 @@ public partial class Hud
             if(!App.ErasePhase){App.ErasePhase=true;return;}
             App.Act(V.RemovePhase(index),true);App.ErasePhase=false;App.PhaseIndex=Math.Max(0,index-1);
         },App.ErasePhase,true,true,15,"Phase löschen");
+    }
+}
+
+public partial class Hud
+{
+    bool crossCut;
+    int cutPosition;
+    (Site Site,bool Cross,int Cut)? splitKey;
+    BedOutline[] pieces=[];
+    void OpenMixedBed(Site site){
+        App.Open("mixed");App.Selected=site.Id;
+        crossCut=site.D>site.W;
+        cutPosition=Math.Max(1,Math.Max(site.D,site.W)/2);
+        splitKey=null;
+        App.Focus(site);
+    }
+    void MixedBedPanel(){
+        if(App.Target is not {Kind:"bed"} b)return;
+        Side($"Beet {b.BedNumber}   /   {b.Area:0.##} m²","Mischkultur",580);
+        Hint("Unterteile die freie Fläche. Jeder Bereich lässt sich einzeln säen, gießen und ernten.",Left,234,Span,Ink,17,21);
+        void SetAxis(bool cross){
+            crossCut=cross;cutPosition=Math.Max(1,(cross?b.D:b.W)/2);
+        }
+        ChoiceButton(Left,296,169,38,"Links / rechts",()=>SetAxis(false),!crossCut,size:16);
+        ChoiceButton(Left+177,296,170,38,"Oben / unten",()=>SetAxis(true),crossCut,size:16);
+        int extent=crossCut?b.D:b.W;
+        if(extent>2)RangeField("mixed.cut","Teilen bei",Left,350,Span,cutPosition,1,extent-1,value=>cutPosition=value,"m");
+        else T(extent==2?"In der Mitte teilen · 1 m":"Hier ist keine weitere Teilung möglich.",Left,369,Span,16,Fade);
+        if(splitKey!=(b,crossCut,cutPosition)){
+            splitKey=(b,crossCut,cutPosition);
+            pieces=b.Field().Divide(b.BedNumber,crossCut,cutPosition);
+        }
+        bool valid=pieces.Length==2;
+        if(valid){
+            MarkForm(pieces[0],Mint,.36f,3,b.Raised);MarkForm(pieces[1],Ochre,.36f,3,b.Raised);
+            Box(Left,400,Span,48,Pine,10);
+            T($"Grün    {pieces[0].Area:0.##} m²",Left+12,424,154,17,Mint);
+            T($"Gold    {pieces[1].Area:0.##} m²",Left+180,424,154,17,Ochre);
+        }else Hint("Jeder Teil braucht mindestens 0,5 m² und eine zusammenhängende Fläche.",Left,405,Span,Rust,16,20);
+        Button(Left,461,Span,42,"Bereich teilen",()=>{
+            if(App.Act(V.SplitBed(b.Id,crossCut,cutPosition),true))App.Inspect(b.Id,false);
+        },blocked:V.Busy?"Zuerst die Arbeit abschließen.":valid?null:"Ändere die Richtung oder die Position.",primary:true);
+        int n=S.Sites.Count(s=>s.BedNumber==b.BedNumber);
+        T(n==1?"Ein gemeinsamer Beetrand":$"Beet {b.BedNumber} hat {n} Bereiche.",Left,532,Span,17,Green);
+        Button(Left,555,Span,40,"Alle Bereiche vereinen",()=>{
+            if(App.Act(V.JoinBed(b.Id),true))App.Inspect(b.BedNumber,true);
+        },blocked:n==1?"Dieses Beet ist noch nicht geteilt.":S.Sites.Any(s=>s.BedNumber==b.BedNumber&&F.Find(s.Id)?.Crop!="")?"Erst alle Bereiche leeren.":null,size:16);
+        Button(Left,611,Span,40,"Zum Beet",()=>App.Inspect(b.Id,false),size:16);
     }
 }

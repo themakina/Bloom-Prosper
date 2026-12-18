@@ -14,14 +14,15 @@ public static partial class Crops
         int[] triangles=Geometry2D.TriangulatePolygon(rim);
         if(triangles.Length<3)throw new InvalidOperationException("Ungültige Beetkontur");
         bed.AddChild(new MeshInstance3D{Name="Krume",Mesh=new Geometry(variant).FreeGround(rim,triangles)});
-        Architecture.FormBoards(bed,rim,variant,raised);
+        Architecture.FormBoards(bed,rim,variant,raised,form);
         if(weeds){
             var wildShape=new Geometry(variant){Stations=RootsAlong(form,rim,triangles,9,variant+97)};
             bed.AddChild(new MeshInstance3D{Name="Beikraut",Mesh=wildShape.Thistles(),ExtraCullMargin=.11f});
         }
         if(stage>0){
-            var pattern=Bloom.Planting.For(Valley.Content.Goods[key],density);
-            var shape=new Geometry(variant){Stations=RootsAlong(form,rim,triangles,pattern.Plants,variant)};
+            var pattern=Bloom.Planting.For(Valley.Content.Goods[key],density).On(form.Area);
+            var shape=new Geometry(variant){Field=form,Stations=form.Roots(pattern.Plants).Select(p=>
+                new Vector2(p.X-form.Centre.X,p.Y-form.Centre.Y)).ToArray()};
             bed.AddChild(new MeshInstance3D{Name="Kultur",Mesh=shape.Grow(key,stage,pattern.Across,pattern.Rows),ExtraCullMargin=.12f});
         }
         return bed;
@@ -61,6 +62,21 @@ public static partial class Crops
     sealed partial class Geometry
     {
         public Vector2[]? Stations;
+        public BedOutline? Field;
+        // Two pairs of byte coordinates identify the area's condition and
+        // the block of 42 individual plants. Both reference occupied cells.
+        byte[] FieldBuffer(BedOutline field){
+            var bytes=new byte[positions.Count*4];
+            for(int i=0;i<roots.Count;i++){
+                var cell=field.Cells[i/PlantSignals.Block];
+                int end=i+1<roots.Count?roots[i+1].first:positions.Count;
+                for(int j=roots[i].first;j<end;j++){
+                    bytes[4*j]=(byte)(field.Anchor.X+36);bytes[4*j+1]=(byte)(field.Anchor.Z+36);
+                    bytes[4*j+2]=(byte)(cell.X+36);bytes[4*j+3]=(byte)(cell.Z+36);
+                }
+            }
+            return bytes;
+        }
         public ArrayMesh FreeGround(Vector2[] rim,int[] triangles){
             var points=new Dictionary<Vector2,int>();
             int Sample(Vector2 p){
@@ -90,16 +106,18 @@ public static partial class Crops
 
 public static partial class Architecture
 {
-    internal static void FormBoards(Node3D bed,Vector2[] rim,int variant,bool raised){
+    internal static void FormBoards(Node3D bed,Vector2[] rim,int variant,bool raised,BedOutline form){
         var b=new Builder(317+variant*269);
-        b.FollowRim(rim,raised?FieldLift:0);
+        if(!Enumerable.Range(0,rim.Length).Any(form.OutsideEdge))return;
+        b.FollowRim(rim,raised?FieldLift:0,form);
         bed.AddChild(new MeshInstance3D{Mesh=b.Finish(),Name="Beetrand"});
     }
     sealed partial class Builder
     {
-        public void FollowRim(Vector2[] rim,float lift){
+        public void FollowRim(Vector2[] rim,float lift,BedOutline form){
             float sincePost=2;
             for(int i=0;i<rim.Length;i++){
+                if(!form.OutsideEdge(i))continue;
                 var a=rim[i];var b=rim[(i+1)%rim.Length];
                 var start=new Vector3(a.X,0,a.Y);
                 var run=new Vector3(b.X-a.X,0,b.Y-a.Y);

@@ -364,6 +364,8 @@ public sealed partial class Valley
     int FreeOf(string crop,int line,List<TaskOrder> jobs)=>SeedStock(crop,line)-Queued(jobs.Concat(StaffSowing),crop,line);
     int SeedStock(string crop,int line)=>line==0?TradeStock(crop):Line(line) is {} strain&&strain.Crop==crop?strain.Seeds:0;
     public int ChosenSeed(string crop)=>Diary.Bank?.Sow.GetValueOrDefault(crop)??0;
+    public SeedSource SeedPlan(string crop,int density,double area)=>
+        Source(crop,Planting.For(Content.Goods[crop],density).On(area).Portions,Player.Jobs);
     public SeedSource SeedPlan(string crop,int density)=>
         Source(crop,Planting.For(Content.Goods[crop],density).Portions,Player.Jobs);
     // One bed takes its seed from one lot. A chosen lot is never replaced silently.
@@ -396,6 +398,10 @@ public sealed partial class Valley
         return Yes($"{name} · nächste Aussaat mit {StrainName(strain)} ({Portions(strain.Seeds)}).");
     }
     internal bool ValidSeedOrders(){
+        foreach(var j in Player.Jobs.Concat(StaffSowing).Where(j=>j.Tool=="sow")){
+            if(F.Find(j.Id) is not {} bed||!Content.Crop(j.K)||!Planting.Valid(j.Density)||
+               j.SeedCost!=Planting.For(Content.Goods[j.K],j.Density).On(bed.SquareMetres).Portions)return false;
+        }
         foreach(var lot in Player.Jobs.Concat(StaffSowing).Where(j=>j.Tool=="sow").GroupBy(j=>(j.K,j.Line))){
             if(lot.Key.Line!=0&&Line(lot.Key.Line) is not {Founder:false} strain)return false;
             if(FreeOf(lot.Key.K,lot.Key.Line,Player.Jobs)<0)return false;

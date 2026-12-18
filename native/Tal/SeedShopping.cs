@@ -13,7 +13,7 @@ public partial class Hud
         Button(Left+177,219,170,36,$"Freie Beete · {d.OpenBeds}",()=>desiredBeds=Math.Min(Valley.SeedPlanBeds,d.OpenBeds),false,d.OpenBeds>0,size:15,
             control:"Alle freien Beete",advice:d.OpenBeds>0?"Passe die Rechnung an alle freien Beete an. Es wird nichts gesät.":"Lege ein Beet an oder ernte zuerst. Schon verplante Beete zählen nicht.");
         RangeField("seed.plots","Beete",Left,267,Span,desiredBeds,1,Valley.SeedPlanBeds,n=>desiredBeds=n);
-        T($"{d.Beds} Beete × {d.Required/d.Beds}   ·   {d.Required} Portionen benötigt",Left,323,Span,17,Ink);
+        T($"{d.Beds} Bereiche   ·   {d.Required} Portionen benötigt",Left,323,Span,17,Ink);
         T($"{d.Free} frei   ·   {d.Ordered} bezahlt   ·   {d.Basket} im Wagen",Left,352,Span,16,Green);
         T($"Noch zu besorgen   ·   {d.Missing} Portionen",Left,383,Span,19,Ink,false,true);
         string mix=string.Join(" + ",d.Target.Select(l=>l.Units+(l.Key==key?" einzeln":" Sechserpack")));

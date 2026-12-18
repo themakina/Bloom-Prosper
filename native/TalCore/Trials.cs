@@ -8,6 +8,7 @@ public sealed record TrialYield(int Day,int Lot,int Units,int Grade,int Exposure
 public sealed class TrialRow
 {
     public int Id,Density,Age,Round,StartMoisture,N,P,K;
+    public double SquareMetres=4;
     public bool Roof,Fed;
     public int Nights,DryDays,RainDays,StressDays;
     // Seed line of the bed (0 = trade seed), the day of age a quick line brought along and
@@ -19,7 +20,7 @@ public sealed class TrialRow
     [JsonIgnore] public decimal? UnitInputs=>Harvest==null?null:Inputs/Harvest.Units;
     public TrialYield? Harvest;
     internal bool Valid(Farm farm,string key,int start,int ended){
-        if(Id<1||Id>=farm.Next||!Planting.Valid(Density)||Age<0||Age>=Valley.Content.Goods[key].Days||
+        if(!double.IsFinite(SquareMetres)||SquareMetres<=0||SquareMetres>Cell.Count||Id<1||Id>=farm.Next||!Planting.Valid(Density)||Age<0||Age>=Valley.Content.Goods[key].Days||
             Round<0||Round>=Valley.Content.Goods[key].Cycles||StartMoisture is <0 or >100||
             N is <0 or >100||P is <0 or >100||K is <0 or >100||DryDays<0||DryDays>Nights||
             RainDays<0||RainDays>Nights||Roof&&RainDays>0||StressDays<0||StressDays>Nights||
@@ -29,7 +30,7 @@ public sealed class TrialRow
             Line<0||Lead is <0 or >1||Lead>Age||Lead>0&&Line==0||Ripe<-1||Ripe>Nights||Ripe<0&&Harvest!=null)return false;
         int last=ended==0?farm.Day:ended;
         if(Harvest is {} h)return h.Day>=start&&h.Day<=last&&Nights==h.Day-start&&h.Grade is >=0 and <=2&&
-            h.Exposure is >=0 and <=2&&h.Units>0&&h.Units<=Planting.For(Valley.Content.Goods[key],Density).Yield+Valley.YieldRoom(key)&&h.Lot>Id&&h.Lot<farm.Next;
+            h.Exposure is >=0 and <=2&&h.Units>0&&h.Units<=Planting.For(Valley.Content.Goods[key],Density).On(SquareMetres).Yield+Valley.YieldRoom(key)&&h.Lot>Id&&h.Lot<farm.Next;
         return Nights==last-start&&(ended>0||farm.Find(Id) is {} t&&t.Crop==key&&t.Density==Density&&t.Round==Round&&t.Age>=Age);
     }
 }
@@ -121,7 +122,7 @@ public sealed partial class Valley
         if(!Enum.IsDefined(question))return No("Unbekannte Versuchsfrage.");
         var error=StudyBlock(first,second,question);
         if(error!="")return No(error);
-        TrialRow Start(Tile t)=>new(){Id=t.Id,Density=t.Density,Age=t.Age,Round=t.Round,StartMoisture=t.Soil.Moisture,
+        TrialRow Start(Tile t)=>new(){Id=t.Id,SquareMetres=t.SquareMetres,Density=t.Density,Age=t.Age,Round=t.Round,StartMoisture=t.Soil.Moisture,
             N=t.Soil.N,P=t.Soil.P,K=t.Soil.K,Fed=t.Feed,Roof=By(t.Id)!.Kind=="glass",Line=LineOf(t),Lead=Lead(t),Ripe=-1,
             SeedReplacement=t.Round==0?Game.PurchasePrice(t.Crop,Planting.For(t).Portions):0};
         var log=Diary.Trials??=new();

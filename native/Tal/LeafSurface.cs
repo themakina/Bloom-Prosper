@@ -125,6 +125,8 @@ public static partial class Crops
             vec3 world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
             vec4 zone=surroundings(world.xz);
             ivec2 root=clamp(ivec2(floor(MODEL_MATRIX[3].xz+36.0001)),ivec2(0),ivec2(71));
+            bool field_plot=COLOR.a>.5&&COLOR.a<.75;
+            if(field_plot)root=ivec2(round(CUSTOM3.xy*255.));
             health=texelFetch(signs,root,0);
             spots=texelFetch(signs,root+ivec2(0,72),0);
             wounds=texelFetch(signs,root+ivec2(0,144),0);
@@ -149,7 +151,12 @@ public static partial class Crops
             float height=max(0.,VERTEX.y-.112);
             #ifdef INDIVIDUAL
             int specimen=max(0,int(floor(COLOR.a*255.+.5))-1);
-            ivec2 cell=root*ivec2(7,6)+ivec2(specimen%7,specimen/7);
+            ivec2 block_cell=root;
+            if(field_plot){
+                block_cell=ivec2(round(CUSTOM3.zw*255.));
+                specimen-=128;
+            }
+            ivec2 cell=block_cell*ivec2(7,6)+ivec2(specimen%7,specimen/7);
             vec4 plant=texelFetch(members,cell,0)*2.55;
             decay=plant.a;
             if(plant.x>.01){

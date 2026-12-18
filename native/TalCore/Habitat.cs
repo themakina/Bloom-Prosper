@@ -43,7 +43,7 @@ public sealed record CareNote(int Day,string Tool,decimal Litres=0)
     }
     internal bool Valid(int start,int day)=>Day>=start&&Day<=day&&
         (Minute==null||Tool=="water"&&Minute is >=0 and <1440)&&(Tool switch{
-        "water" or "tank"=>Measures.Fits(Litres,Unit.Litre,0.01m,10m),
+        "water" or "tank"=>Measures.Fits(Litres,Unit.Litre,0.01m,Tool=="tank"?60m:12m),
         "sow" or "weed" or "feed" or "nurse"=>Litres==0,
         _=>false
     });

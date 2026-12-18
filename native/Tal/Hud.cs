@@ -274,6 +274,7 @@ public partial class Hud:Control
             case "zones":Zones();break;
             case "hall":HallPanel();break;
             case "info":Info();break;
+            case "mixed":MixedBedPanel();break;
             case "build":BuildPanel();break;
             case "terrain":EarthPanel();break;
             case "garden":GardenPanel();break;

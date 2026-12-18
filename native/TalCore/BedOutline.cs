@@ -5,12 +5,14 @@ namespace Tal;
 
 // Save the player's controls only. Reconstruct the perimeter and occupied
 // cells on load. The same coordinates drive soil, picking and construction.
-public sealed class BedOutline
+public sealed partial class BedOutline
 {
     readonly Cell[] points;
     [JsonInclude] public Cell[] Points {get=>points.ToArray();private init=>points=value.ToArray();}
     [JsonInclude] public PlotStyle Style {get;private init;}
     [JsonInclude] public int Turn {get;private init;}
+    [JsonInclude,JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public BedSlice? Slice {get;private init;}
+    [JsonIgnore] public BedOutline? Outer {get;}
     [JsonIgnore] public IReadOnlyList<Vector2> Rim {get;}=[];
     [JsonIgnore] public IReadOnlyList<Cell> Cells {get;}=[];
     [JsonIgnore] public Vector2 Centre {get;}
@@ -22,12 +24,12 @@ public sealed class BedOutline
     public static bool Individual(PlotStyle style)=>style is PlotStyle.Oval or PlotStyle.Triangle or PlotStyle.Polygon;
 
     [JsonConstructor]
-    public BedOutline(PlotStyle style,Cell[] points,int turn=0)
+    public BedOutline(PlotStyle style,Cell[] points,int turn=0,BedSlice? slice=null)
     {
         Style=style;
-        Turn=turn;
+        Turn=turn;Slice=slice;
         this.points=points?.ToArray()??[];
-        if(turn is <0 or >3||!Individual(style)||points==null||points.Length is 0 or >1024||points.Any(p=>!p.Inside))return;
+        if(turn is <0 or >3||!Individual(style)&&style!=PlotStyle.Rectangle||points==null||points.Length is 0 or >1024||points.Any(p=>!p.Inside))return;
         Vector2[] rim;
         if(style==PlotStyle.Polygon){
             Problem=PlotContour.Problem(points,true);
@@ -39,7 +41,9 @@ public sealed class BedOutline
             float x=Math.Min(a.X,b.X),z=Math.Min(a.Z,b.Z);
             float w=Math.Abs(a.X-b.X)+1,d=Math.Abs(a.Z-b.Z)+1;
             var centre=new Vector2(x+w/2,z+d/2);
-            if(style==PlotStyle.Oval){
+            if(style==PlotStyle.Rectangle){
+                rim=[new(x,z),new(x+w,z),new(x+w,z+d),new(x,z+d)];
+            }else if(style==PlotStyle.Oval){
                 int steps=Math.Clamp((int)(Math.Max(w,d)*6),32,144);
                 steps+=(-steps)&3;
                 rim=Enumerable.Range(0,steps).Select(i=>{
@@ -56,18 +60,27 @@ public sealed class BedOutline
                 rim=[new(centre.X,topSide?z:z+d),new(x+w,baseZ),new(x,baseZ)];
             }
         }
+        double factor=1;
+        if(slice!=null){
+            Problem="Diese Teilung ergibt getrennte oder zu kleine Flächen.";
+            Outer=new(style,points,turn);
+            if(Outer.Problem!=""||!slice.Valid)return;
+            factor=Outer.Area/Surface(rim);
+            rim=slice.Clip(rim);
+            if(rim.Length<3||rim.Distinct().Count()!=rim.Length)return;
+            // Do not bridge two disconnected pieces across a concave notch.
+            for(int i=0;i<rim.Length;i++){
+                var a=rim[i];var b=rim[(i+1)%rim.Length];
+                if(!Outer.CoversSegment(a,b))return;
+            }
+        }
         Rim=Array.AsReadOnly(rim);
         var min=rim.Aggregate(Vector2.Min);
         var max=rim.Aggregate(Vector2.Max);
         Centre=(min+max)*.5f;
-        int left=(int)Math.Round(min.X),top=(int)Math.Round(min.Y);
-        Width=(int)Math.Round(max.X)-left;Depth=(int)Math.Round(max.Y)-top;
-        double twice=0;
-        for(int i=0;i<rim.Length;i++){
-            var a=rim[i];var b=rim[(i+1)%rim.Length];
-            twice+=(double)a.X*b.Y-(double)a.Y*b.X;
-        }
-        Area=style==PlotStyle.Oval?Math.PI*Width*Depth/4:Math.Abs(twice)*.5;
+        int left=(int)Math.Floor(min.X+.00001f),top=(int)Math.Floor(min.Y+.00001f);
+        Width=(int)Math.Ceiling(max.X-.00001f)-left;Depth=(int)Math.Ceiling(max.Y-.00001f)-top;
+        Area=style==PlotStyle.Oval&&slice==null?Math.PI*Width*Depth/4:Surface(rim)*factor;
         if(Area<.49){Problem="Das Beet braucht eine Fläche.";return;}
         var cells=new List<Cell>();
         for(int z=top;z<top+Depth;z++)for(int x=left;x<left+Width;x++)
@@ -118,5 +131,42 @@ public sealed class BedOutline
             best=Math.Min(best,Vector2.DistanceSquared(point,a+t*d));
         }
         return MathF.Sqrt(best);
+    }
+}
+
+// Divide horizontal spans in proportion to their length. The same stable
+// world positions serve preview, local climate and the 3D crop layer.
+public sealed partial class BedOutline
+{
+    IReadOnlyList<Vector2>? lastRoots;
+    public IReadOnlyList<Vector2> Roots(int count){
+        if(lastRoots is {} saved&&saved.Count==count)return saved;
+        if(count<1||Problem!="")throw new ArgumentOutOfRangeException(nameof(count));
+        float low=Rim.Min(p=>p.Y),high=Rim.Max(p=>p.Y);
+        int rows=Math.Clamp((int)Math.Round((high-low)*Math.Sqrt(count/Area)),1,count);
+        var spans=new List<(float from,float width,float z)>();
+        var xs=new List<float>();
+        for(int row=0;row<rows;row++){
+            float z=low+(row+.5f)*(high-low)/rows;
+            xs.Clear();
+            for(int i=0;i<Rim.Count;i++){
+                var a=Rim[i];var b=Rim[(i+1)%Rim.Count];
+                if((a.Y>z)!=(b.Y>z))xs.Add(a.X+(z-a.Y)*(b.X-a.X)/(b.Y-a.Y));
+            }
+            xs.Sort();
+            for(int i=1;i<xs.Count;i+=2)
+                if(xs[i]>xs[i-1])spans.Add((xs[i-1],xs[i]-xs[i-1],z));
+        }
+        var result=new Vector2[count];
+        double total=spans.Sum(a=>(double)a.width),sum=0;
+        int first=0;
+        foreach(var (from,width,z) in spans){
+            sum+=width;
+            int end=(int)Math.Round(count*sum/total);
+            for(int i=first;i<end;i++)
+                result[i]=new(from+width*(i-first+.5f)/(end-first),z);
+            first=end;
+        }
+        return lastRoots=Array.AsReadOnly(result);
     }
 }
