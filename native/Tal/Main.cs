@@ -151,7 +151,7 @@ public partial class Main:Node3D
         Meter.Clear();
         if(World!=null){Ui.OnMenuChanged();Ui.ResetToday();RemoveChild(World);World.QueueFree();}
         Ui.ResetGuide();Crop="radish";Ui.ResetBook();Selection=null;shownEarth=null;EarthQuote=null;EarthStep=2;EarthRadius=TargetLevel=0;EarthMode="raise";
-        Sapling=null;PhaseIndex=0;Trace=TraceMode.Straight;Layout=PlotStyle.Rectangle;Aligned=true;Density=0;PathWidth=Bays=DepthRows=1;Fine=0;turnStart=null;Across=Pavers=false;BedGap=RowGap=0;Plan="stand";PlanTurn=0;
+        Sapling=null;PhaseIndex=0;Trace=TraceMode.Straight;Layout=PlotStyle.Rectangle;Aligned=true;Density=0;PathWidth=Bays=DepthRows=1;Fine=0;turnStart=null;Across=Pavers=RaisedBeds=false;BedGap=RowGap=0;Plan="stand";PlanTurn=0;
         IrrigationGoal=100;IrrigationLitres=null;ResumeDraft=null;Ui.ForgetAnnouncements();v.BeginObserving();Ui.InvalidateSearch();Station=null;Ui.Unfold();Ui.ResetPoultry();V=v;lastPreview=null;World=new(){IndividualSquare=Testing&&OS.GetCmdlineUserArgs().Contains("--tal-einzeln")};AddChild(World);World.Build(v);World.ApplyVisuals(Graphics);previousSignal=v.Signals;
         padDrag=pan=orbit=pressWorld=false;ResetDrawing();Panel="";Tool="look";Selected=Moving=0;PlotKey=null;Drag=null;Staff=false;Paused=false;Overlay="";
         GardenPreview=false;BackupPreview=null;Creating=RemovePrompt=ReloadPrompt=false;Field.Visible=Seed.Visible=false;
@@ -419,6 +419,8 @@ public partial class Main:Node3D
     }
     internal Cell? ToCell(Vector2 p){
         if(Tool is "look" or "zones"&&World.Pick(V,p) is {} cellAtHeight)return cellAtHeight;
+        if(Tool is "sow" or "weed" or "water" or "feed" or "harvest"&&
+           World.Pick(V,p,out _,bedsOnly:true) is {} field)return field;
         if(Tool=="look"&&World.MarketPick(p) is {} kiosk)return kiosk;
         if(World.Ground(p) is not {} hit)return null;
         Cell cell=new(Mathf.FloorToInt(hit.X),Mathf.FloorToInt(hit.Z));

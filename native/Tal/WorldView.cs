@@ -166,14 +166,27 @@ public partial class WorldView : Node3D
     }
     // Pick the closest building face or trunk, even when the pointer is over the roof.
     public Cell? Pick(Valley v,Vector2 cursor)=>Pick(v,cursor,out _);
-    internal Cell? Pick(Valley v,Vector2 cursor,out float distance){
+    internal Cell? Pick(Valley v,Vector2 cursor,out float distance,bool bedsOnly=false){
         var origin=Eye.ProjectRayOrigin(cursor);var dir=Eye.ProjectRayNormal(cursor);
         float closest=Ground(cursor) is {} p?origin.DistanceTo(p):float.PositiveInfinity;
         Cell? hit=null;
         void Consider(Aabb box,Cell at){
             if(HitVolume(box,origin,dir,ref closest))hit=at;
         }
-        foreach(var b in v.S.Sites.Where(q=>q.Solid)){
+        foreach(var b in v.S.Sites){
+            // A low camera can see a whole row of boards above the ground
+            // behind it. Keep the actual metre cell for rectangle selection.
+            if(b.Raised){
+                var frame=new Aabb(new(b.At.X,Rise((float)b.X,(float)b.Z),b.At.Z),
+                    new(b.W,Architecture.FieldLift+Architecture.BoardTop,b.D));
+                if(HitVolume(frame,origin,dir,ref closest)){
+                    var point=origin+dir*closest;
+                    hit=new Cell(Math.Clamp(Mathf.FloorToInt(point.X),b.At.X,b.At.X+b.W-1),
+                                 Math.Clamp(Mathf.FloorToInt(point.Z),b.At.Z,b.At.Z+b.D-1));
+                }
+                continue;
+            }
+            if(bedsOnly||!b.Solid)continue;
             float height=b.Kind switch{"pond" or "lake"=>.36f,"terrace"=>2.53f,"hut"=>4.5f,"inn"=>7.8f,"house"=>6.2f,"well"=>2.5f,"stand" or "market"=>2.8f,"shed"=>3.1f,
                 "coop"=>2.7f,"kitchen"=>3.95f,"wood"=>5,"apple"=>1+(v.Fruit(b.Id)?.Stage??0),"fence"=>1.1f,"lamp"=>3.2f,_=>2.8f};
             if(view.TryGetValue(b.Id,out var shown)&&shown.model is MeshInstance3D shell)
@@ -265,7 +278,7 @@ public partial class WorldView : Node3D
             int cut=orchard==null?-1:v.SincePruning(b.Id);
             if(cut>=6)cut=-1;
             int mask=b.Grows?Architecture.BedEdges(b,bedSurface):LinkMask(b,lanes);
-            string key=$"{(b.Kind=="hut"?v.Bin==null?0:v.Bin.Ready?3:v.Bin.Running?2:1:0)}:{(b.Kind=="pond"&&v.PoolAt(b.Id)?.Reeds==true)}:{b.Extension}:{b.ExtraRows}:{b.Skew}:{b.Pavers}:{mask}:{(b.Kind is "wood" or "apple" or "pot"?v.F.Season:0)}:{b.Cultivar}:{orchard?.Stage}:{orchard?.Fruit}:{b.At}:{b.Dir}:{bed?.Crop}:{bed?.Density}:{stage}:{bed?.Weed}:{stock}:{(b.Id==sale?.Id?sale.K:"")}";
+            string key=$"{(b.Kind=="hut"?v.Bin==null?0:v.Bin.Ready?3:v.Bin.Running?2:1:0)}:{(b.Kind=="pond"&&v.PoolAt(b.Id)?.Reeds==true)}:{b.Extension}:{b.ExtraRows}:{b.Skew}:{b.Pavers}:{b.Raised}:{mask}:{(b.Kind is "wood" or "apple" or "pot"?v.F.Season:0)}:{b.Cultivar}:{orchard?.Stage}:{orchard?.Fruit}:{b.At}:{b.Dir}:{bed?.Crop}:{bed?.Density}:{stage}:{bed?.Weed}:{stock}:{(b.Id==sale?.Id?sale.K:"")}";
             if(orchard!=null)key+=$":{rings}:{cut}";
             if(b.Kind=="yard"){
                 var plan=v.ConstructionPlan(b);
@@ -313,14 +326,14 @@ public partial class WorldView : Node3D
             if(b.Kind is "wood" or "apple")TreeQuality(model);
             if(bed!=null){
                 var crop=Crops.Model(bed.Crop,stage,false,bed.Weed,Crops.Variant(v.S.Seed,b.At),bed.Density,b.Kind=="glass");model.AddChild(crop);
-                Architecture.EdgeBoards(crop,mask,Crops.Variant(v.S.Seed,b.At));
+                Architecture.EdgeBoards(crop,mask,Crops.Variant(v.S.Seed,b.At),b.Raised);
                 var soil=crop.GetNode<MeshInstance3D>("Krume");
                 soil.MaterialOverride=Crops.FieldSkin(moisture);
                 topsoils[b.Id]=(soil,moisture,precise);
                 if(stage>0)Tissue(v,bed,b.Kind=="glass",crop.GetNode<MeshInstance3D>("Kultur"));
                 else RemovePlant(b.Id);
-                if(b.Kind=="glass")crop.Position=Vector3.Up*.28f;
-                if(arm!=default)model.AddChild(Architecture.PlotMarker(arm,b.Kind=="glass"));
+                crop.Position=Vector3.Up*Architecture.BedLift(b);
+                if(arm!=default)model.AddChild(Architecture.PlotMarker(arm,b));
             }
             model.Position=OnGround(Locate(b));
             if(b.Kind is not ("path" or "fence"))model.RotationDegrees=new(0,-b.Degrees,0);

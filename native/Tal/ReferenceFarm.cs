@@ -9,7 +9,12 @@ public partial class Main
             ?? throw new InvalidDataException("Der Schaugarten ist im Paket nicht enthalten.");
         using var bytes=new MemoryStream();
         data.CopyTo(bytes);
-        return ValleyStore.Decode(bytes.ToArray());
+        var garden=ValleyStore.Decode(bytes.ToArray());
+        // Only a new example shows both styles. Player saves keep their own choice.
+        foreach(var tile in garden.F.Tiles)
+            if(tile.Crop!="lettuce"&&garden.By(tile.Id) is {Kind:"bed",Owner:0})
+                garden.ChangeBed(tile.Id,true);
+        return garden;
     }
     internal void StartExample(int target)
     {

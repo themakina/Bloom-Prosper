@@ -8,7 +8,7 @@ public partial class Hud
     {
         if(App.Tool=="hoe"){
             if(App.BedPreview is not {} beds)return;
-            foreach(var p in beds.Ready)Boundary(p.X,p.Z,2,2,Mint,.34f,1.8f);
+            foreach(var p in beds.Ready)Boundary(p.X,p.Z,2,2,Mint,.34f,1.8f,App.RaisedBeds?Architecture.FieldLift+.13f:.13f);
             foreach(var p in beds.Skipped)Boundary(p.X,p.Z,2,2,Coral,.22f,1.8f);
             return;
         }
@@ -37,6 +37,16 @@ public partial class Hud
         }
     }
 
+    string BedTradeoff(bool raised){
+        string weed=F.Options.Weeds?raised?"Halbes Unkrautrisiko":"Normales Unkrautrisiko":"Unkraut aus";
+        string water=!F.Options.Reserve?"Reserve aus":raised?$"−{Bloom.Game.RaisedDrain} Pkt. Feuchte":"kein Mehrbedarf";
+        return weed+" · "+water;
+    }
+    string BedAdvice(bool raised){
+        string effect=raised?$"Bei Wachstum halbiert sich die Chance auf neues Unkraut. Das Beet verliert dabei nachts bis zu {Bloom.Game.RaisedDrain} zusätzliche Prozentpunkte Bodenfeuchte.":
+            "Die Erde hält mehr Wasser als im Hochbeet. Bei Wachstum gilt die normale Chance auf neues Unkraut.";
+        return effect+(!F.Options.Weeds?" Unkraut ist ausgeschaltet.":"")+(!F.Options.Reserve?" Ohne Wasserreserve entfällt der Unterschied beim Wasser.":"");
+    }
     void GardenPanel()
     {
         Side("Garten   /   Handarbeit","Beete anlegen",585);
@@ -52,20 +62,22 @@ public partial class Hud
         RangeField("rows","Reihenlücke",Left,330,Span,App.RowGap,0,4,n=>{App.RowGap=n;App.UpdateDraft();},"m");
         RangeField("beds","Beetlücke",Left,376,Span,App.BedGap,0,4,n=>{App.BedGap=n;App.UpdateDraft();},"m");
         Toggle("across",Left,424,214,"Reihen drehen",App.Across,v=>{App.Across=v;App.UpdateDraft();},"Abstände über die andere Achse anwenden");
-        Button(Left+224,424,123,36,"Vorgaben",()=>{App.RowGap=App.BedGap=0;App.Across=false;App.Aligned=true;App.UpdateDraft();},size:16);
-        Box(Left,474,Span,91,Pine,13);
+        Button(Left+224,424,123,36,"Vorgaben",()=>{App.RowGap=App.BedGap=0;App.Across=App.RaisedBeds=false;App.Aligned=true;App.UpdateDraft();},size:16);
+        ChoiceButton(Left,470,168,37,"Ebenerdig",()=>App.RaisedBeds=false,!App.RaisedBeds,size:16,advice:BedAdvice(false));
+        ChoiceButton(Left+178,470,169,37,"Hochbeet",()=>App.RaisedBeds=true,App.RaisedBeds,size:16,advice:BedAdvice(true));
+        Box(Left,516,Span,62,Pine,13);
         var plan=App.BedPreview;
         int nBeds=plan?.Ready.Count??0;
-        T($"{nBeds} Beete   ·   {nBeds*4} m²   ·   Handarbeit",Left+14,501,319,19,Milk);
-        T($"{nBeds} Saatportionen später   ·   {plan?.Skipped.Count??0} ausgelassen",Left+14,537,320,16,Sub);
+        T($"{nBeds*4} m² · {nBeds} Saatportionen · {plan?.Skipped.Count??0} ausgelassen",Left+12,534,323,15,Milk);
+        T(BedTradeoff(App.RaisedBeds),Left+12,559,323,15,Sub);
         Hint(App.Nodes?"Nur ganze Beete passen in den Umriss. Entf löscht die gewählte Ecke.":App.Draft!=null?"Abstände bis zur Bestätigung anpassen. Aussaat separat unter Saatgut.":App.Layout switch{
             PlotStyle.Outline=>"Eine freie Kontur zeichnen. Beim Loslassen schließt sich der Umriss.",
             PlotStyle.Stroke=>"Die Maus über die gewünschte Beetreihe ziehen.",
             _=>"Eine Fläche aufziehen. Jedes Beet misst 2 × 2 m."
-        },Left,589,Span,Fade,16,20);
-        Button(Left,635,101,43,"Lösen",App.ResetDrawing,
+        },Left,596,Span,Fade,16,20);
+        Button(Left,643,101,43,"Lösen",App.ResetDrawing,
             blocked:(App.Draft!=null)?null:"Zeichne zuerst den Verlauf.",size:16);
-        Button(Left+111,635,236,43,"Beete anlegen",App.ConfirmStroke,
+        Button(Left+111,643,236,43,"Beete anlegen",App.ConfirmStroke,
             blocked:(App.Draft!=null&&nBeds>0)?null:"Ziehe einen Rahmen über freie eigene Wiese.",primary:true);
     }
 
@@ -140,7 +152,7 @@ public partial class Hud
         if(b==null){T("Entwurf für später speichern   ·   kostenlos",745,649,399,16,Sub,true);return;}
         Button(738,629,47,39,"‹",()=>{App.PhaseIndex=(index+V.PhaseCount-1)%V.PhaseCount;App.ErasePhase=false;},
             blocked:(V.PhaseCount>1)?null:"Erst bei mehreren gespeicherten Bauphasen kannst du wechseln.",dark:true,size:22,control:"Phase zurück");
-        Button(791,629,202,39,$"{index+1}/{V.PhaseCount}   {Spec.All[b.Kind].Name} öffnen",()=>App.Recall(b),false,true,true,15,"Phase öffnen");
+        Button(791,629,202,39,$"{index+1}/{V.PhaseCount}   {(b.Raised?"Hochbeet":Spec.All[b.Kind].Name)} öffnen",()=>App.Recall(b),false,true,true,15,"Phase öffnen");
         Button(999,629,47,39,"›",()=>{App.PhaseIndex=(index+1)%V.PhaseCount;App.ErasePhase=false;},
             blocked:(V.PhaseCount>1)?null:"Erst bei mehreren gespeicherten Bauphasen kannst du wechseln.",dark:true,size:22,control:"Phase weiter");
         RiskButton(1052,629,103,39,App.ErasePhase?"Ja, löschen":"Löschen",()=>{

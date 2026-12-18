@@ -4,7 +4,7 @@ namespace Tal;
 public static partial class Architecture
 {
     // One shared mesh per treatment. The letters stay legible in greyscale.
-    internal static MeshInstance3D PlotMarker(char arm,bool indoors){
+    internal static MeshInstance3D PlotMarker(char arm,Site site){
         bool first=arm=='A';
         var id=("plot",first?0:1);
         if(!cache.TryGetValue(id,out var mesh)){
@@ -14,7 +14,7 @@ public static partial class Architecture
         }
         var sign=new MeshInstance3D{
             Name="Versuch"+arm,Mesh=mesh,VisibilityRangeEnd=38,
-            Position=indoors?new(-.62f,.34f,1.025f):new(-.79f,0,.91f)
+            Position=site.Kind=="glass"?new(-.62f,GlassLift+.06f,1.025f):new(-.79f,BedLift(site),.91f)
         };
         Sign(sign,arm.ToString(),new(-.029f,.572f,.027f),.134f,new Color("fff7de"));
         return sign;

@@ -4,6 +4,7 @@ using static Bloom.Result;
 namespace Tal;
 
 public sealed record TaskOrder(string Tool,Cell Goal,int Id=0,string K="",int Q=0,int Units=0,int Buyer=0){
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Raised {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Density {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Request {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int WakeDay {get;init;}
@@ -427,12 +428,12 @@ public sealed partial class Valley
         if(j.Tool=="sell")return Close(actor,j);
         if(j.Tool=="walk")return Yes("");
         if(j.Tool=="hoe"){
-            var site=new Site(F.Next,"bed",j.Goal,0,0);
+            var site=new Site(F.Next,"bed",j.Goal,0,0){Raised=j.Raised};
             var ok=CheckSite(site);if(!ok.Ok)return ok;
             S.Sites.Add(site);F.Next++;F.Tiles.Add(new(){Id=site.Id,Pos=new(j.Goal.X,j.Goal.Z),Soil=new(){Moisture=S.Water.OpenGround}});
             // The bed is no longer open meadow: the grid of the ground reads it anew.
             climate=null;
-            F.Stats["dug"]++;return Yes("4 m² vorbereitet");
+            F.Stats["dug"]++;return Yes(j.Raised?"4 m² Hochbeet vorbereitet":"4 m² vorbereitet");
         }
         if(j.Tool=="fill"){
             decimal amount=S.Water.Fill();return amount==0?No("Kanne voll oder Brunnen leer."):Yes($"+{Measures.Show(amount,Unit.Litre)} in der Kanne");
