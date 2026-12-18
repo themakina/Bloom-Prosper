@@ -504,3 +504,4 @@ tageslaenge31|TalCore/Activity.cs|TalTests/ClockTests.cs|Tageskern|OK TAGESLÄNG
 tagesspiel31|Tal/Main.cs|Tal/InteractionChecks.cs|Tagesspiel|OK Ausruhen ·|InteractionChecks
 abhaengig|Tools/abhaengigkeiten.py|Tools/abhaengigkeiten.py|Werkzeugkette|OK Abhängigkeiten ·|
 dezimal|Core/Decimals.cs|TalTests/DecimalTests.cs|Dezimalkern|OK Dezimalumrechnung ·|Run
+alphadeckung31|Tal/Landscape.cs|Tal/ArtChecks.cs|Maskenspiel|OK ALPHAABDECKUNG ·|MaskCoverageChecks

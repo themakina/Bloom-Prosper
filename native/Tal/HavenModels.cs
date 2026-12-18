@@ -95,7 +95,9 @@ internal static partial class Haven
         }
         void fragment(){
             #ifdef FROND
-            if(texture(mask,UV).r<.47)discard;
+            // The importer copies the frond mask into alpha and keeps its coverage
+            // at .47 in every mip level, so distant ferns do not thin out.
+            if(texture(mask,UV).a<.47)discard;
             #endif
             if(!FRONT_FACING)NORMAL=-NORMAL;
             float top=smoothstep(.14,.86,dot(NORMAL,VIEW_MATRIX[1].xyz));

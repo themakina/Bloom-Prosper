@@ -257,7 +257,8 @@ public partial class Landscape : Node3D
             vec3 fibre=shade;
             float wax=0.;
             if(UV.x>.001){
-                float alpha=texture(sward_mask,UV).r;
+                // Alpha holds the blade mask with coverage kept at .44 per mip level.
+                float alpha=texture(sward_mask,UV).a;
                 if(alpha<.44)discard;
                 float near_view=detail_weight(length(VERTEX));
                 vec3 stalk=texture(sward_colour,UV).rgb;
