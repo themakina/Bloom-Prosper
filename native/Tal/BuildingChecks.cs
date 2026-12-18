@@ -19,7 +19,7 @@ public partial class Main
         Hit("Bauen");yield return 0;Hit("Geräteschuppen");yield return 0;
         Plot(1,7);yield return 0;
         Ui.Widget<HSlider>("bearing").Value=32;yield return 0;
-        Must(Bearing==32&&Ui.Widget<SpinBox>("bearing.number").Value==32,"Schieberegler");
+        Must(Bearing==32&&Ui.Widget<SpinBox>("bearing.number").Value==32&&Ui.Widget<SpinBox>("bearing.number").GetLineEdit().Text=="32 °","Schieberegler");
         Ui.Widget<SpinBox>("bearing.number").Value=19;yield return 0;
         Must(Bearing==19&&V.F.Money==32&&Approach is {Count:>0}&&!Ui.Named("Platzieren"),"Preisvorschau");
         Hit("+90°");yield return 0;

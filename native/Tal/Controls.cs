@@ -227,7 +227,11 @@ public partial class Hud
             c.MinValue=low;c.MaxValue=high;c.Step=step;
             if((int)c.Value!=value)c.SetValueNoSignal(Math.Clamp(value,low,high));
         }
-        number.Suffix=unit;setting=false;
+        // Godot 4.8 replaces Suffix with Format. "%s" keeps the number as the field
+        // shows it and appends the unit after a space like Suffix did; a percent sign
+        // in the unit is doubled for the format string. Units are not translated.
+        number.FormatAutoTranslateMode=Node.AutoTranslateModeEnum.Disabled;
+        number.Format=hasUnit?"%s "+unit.Replace("%","%%"):"";setting=false;
     }
 
     void Choice(string id,float x,float y,float w,string[] options,int current,Action<int> set,string tip){
