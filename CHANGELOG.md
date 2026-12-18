@@ -4,6 +4,12 @@
 
 [Freie Beete](#1300--freie-beete-mischkultur-und-rückgaben) · [Sommergarten](#02029--sommermorgen-im-schaugarten) · [Preisgespräche](#02028--preise-verhandeln-und-den-tag-planen) · [Pflanzengesundheit](#02027--lebendige-gärten) · [Alle Downloads](https://github.com/themakina/Bloom-Prosper/releases)
 
+## Nächste Version · In Entwicklung
+
+**In Entwicklung auf main** · Die veröffentlichte Windows-Version 1.3.0.0 bleibt unverändert.
+
+- **Freie Sicht auf die Wiese.** Die kleinen goldenen Dreiecke, die im Frühling und Sommer über den Blüten schwebten, entfallen auf allen Grafikstufen. Wildbienen und Falter fliegen weiter. Bestäubung und Ernte bleiben gleich.
+
 ## 1.3.0.0 · Freie Beete, Mischkultur und Rückgaben
 
 [Windows-Download](https://github.com/themakina/Bloom-Prosper/releases/tag/release-1.3.0.0) · [Spielanleitung](https://github.com/themakina/Bloom-Prosper/blob/release-1.3.0.0/WEITENTAL.md) · [Prüfungen und Grenzen](https://github.com/themakina/Bloom-Prosper/blob/release-1.3.0.0/docs/Weitental2/TESTING.md) · [Windows-Prüfnachweis](https://github.com/themakina/Bloom-Prosper/blob/release-1.3.0.0/docs/Weitental2/Freigaben/Windows-1.3.0.0.txt)
