@@ -525,3 +525,5 @@ zuchtverwerfen31|TalCore/Breeding.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜC
 zuchtverwerfen3d31|Tal/SeedBankWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK VERWERFEN 3D ·|BreedingChecks
 zuchtansehen31|TalCore/Breeding.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Ansehen ·|Standing
 zuchtansehen3d31|Tal/SeedBankWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK ANSEHEN 3D ·|BreedingChecks
+rueckgabe31|TalCore/Returns.cs|TalTests/HallTests.cs|Rueckgabekern|OK RÜCKGABE ·|Returns
+rueckgabe3d31|Tal/CentrePanel.cs|Tal/HallChecks.cs|Rueckgabespiel|OK RÜCKGABE 3D ·|HallChecks
