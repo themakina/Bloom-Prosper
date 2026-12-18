@@ -74,6 +74,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         World.Focus(new(2,0,1),20);World.Pitch=.87f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Richtet die Kamera für den Mauszug auf die freie Wiese.
         Hit("Mehr");yield return 0;Hit("Rasen mähen");yield return 0;  // ↳ Wählt „Mehr“ und lässt die Ansicht aktualisieren.
         Must(Tool=="mowbrush","Der Einstieg ist der freie Mähpinsel");  // ↳ Prüft „Der Einstieg ist der freie Mähpinsel“.
+        KeyPress(Key.F1);yield return 0;  // ↳ Sendet den Tastendruck über die normale Eingabe.
+        Must(Ui.GuideTopic=="nature"&&Ui.ToolHelp("nature").Risk.Contains("Blühsaum"),"F1 erklärt den Mähpinsel am Werkzeug");  // ↳ Prüft „F1 erklärt den Mähpinsel am Werkzeug“.
+        KeyPress(Key.Escape);yield return 0;  // ↳ Prüft „Der Einstieg ist der freie Mähpinsel“.
         Hit("Pinsel größer");yield return 0;Hit("Pinsel größer");yield return 0;  // ↳ Wählt „Pinsel größer“ und lässt die Ansicht aktualisieren.
         Plot(2,2);yield return 0;  // ↳ Führt den Mauszug über die Weltansicht aus.
         Must(Draft!=null&&Draft.ToHashSet().SetEquals(circle)&&!V.Busy,"Vorschau der runden Mähfläche");  // ↳ Prüft „Vorschau der runden Mähfläche“.
@@ -94,8 +97,122 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Mähstrich wiederholen");yield return 0;Hit("Jetzt mähen");Drain();yield return 0;  // ↳ Wählt „Mähstrich wiederholen“ und lässt die Ansicht aktualisieren.
         Must(V.FloraAt(new(2,1)).Flowers>46&&V.FloraAt(new(3,1)).Flowers==9,"Blühsaum bleibt am Beet erhalten");  // ↳ Prüft „Blühsaum bleibt am Beet erhalten“.
         GD.Print("OK BLÜHSAUM · Mähspur zurücknehmen, wiederholen und nur außerhalb des Beetrands schneiden");  // ↳ Protokolliert den bestandenen Abschnitt der Spielprobe.
+        foreach(var frame in RadiusChecks())yield return frame;  // ↳ Steuert die Schleife mit var frame in RadiusChecks())yield return frame;
+        foreach(var frame in LocationChecks())yield return frame;  // ↳ Steuert die Schleife mit var frame in LocationChecks())yield return…
         GD.Print("OK RUNDPINSEL · 13 m² Vorschau, 1 m² ausradiert, 12 m² nach Laden gemäht, Gras in der Mitte erhalten");  // ↳ Protokolliert den bestandenen Abschnitt der Spielprobe.
     }  // ↳ Ende von PaintChecks
+    IEnumerable<int> RadiusChecks(){  // ↳ Prüft Kreisgeometrie, Kostengrenzen und das Ergebnis eines gebauten Bogens.
+        LoadWorld(Valley.Create(263));  // ↳ Öffnet den Testhof mit seinem tatsächlichen Spielstand.
+        World.Focus(new(0,0,2),26);World.Pitch=1.15f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Richtet die Kamera für den Mauszug auf die freie Wiese.
+        decimal before=V.F.Money;  // ↳ Ergänzt RadiusChecks um decimal before=V.F.Money;
+        Hit("Bauen");yield return 0;Hit("Kiesweg");yield return 0;Hit("Radius");yield return 0;  // ↳ Wählt „Bauen“ und lässt die Ansicht aktualisieren.
+        Plot(-4,1,8,0);yield return 0;  // ↳ Führt den Mauszug über die Weltansicht aus.
+        Must(RoadOK&&Radial&&ArcPreview?.Radius==6&&V.F.Money==before,"Radius 6 m vor dem Kauf · "+RoadHint);  // ↳ Prüft „Radius 6 m vor dem Kauf · “.
+        KeyPress(Key.F1);yield return 0;  // ↳ Sendet den Tastendruck über die normale Eingabe.
+        Must(Ui.GuideTopic=="paths"&&Ui.ToolHelp("paths").Risk.Contains("4 m Radius"),"F1 erklärt den Mindestradius");  // ↳ Prüft „F1 erklärt den Mindestradius“.
+        KeyPress(Key.Escape);yield return 0;  // ↳ Sendet den Tastendruck über die normale Eingabe.
+        Must(Radial&&Draft!=null&&RoadOK,"Hilferückweg erhält den Kreisbogen");  // ↳ Prüft „Hilferückweg erhält den Kreisbogen“.
+        var first=ArcPreview!.Layout();  // ↳ Ermittelt first für RadiusChecks.
+        Must(first.Spine.All(p=>Math.Abs(System.Numerics.Vector2.Distance(p,first.Centre)-6)<.0001)&&  // ↳ Prüft den Zustand der Spielwelt.
+            Math.Abs(first.Length-12*Math.Asin(2.0/3))<.0001,"Alle Bogenpunkte und die Länge stimmen mit dem Kreis überein");  // ↳ Ruft Math.Abs auf.
+        Ui.Widget<HSlider>("curve.radius").Value=3;yield return 0;  // ↳ Ergänzt RadiusChecks um Ui.Widget<HSlider>("curve.radius").V…
+        Must(!RoadOK&&RoadHint.Contains("Mindestens 4")&&!Ui.Named("Strecke bauen")&&ActivePhase()==null,"Kein Ersatz durch eine Gerade bei zu kleinem Radius");  // ↳ Prüft „Kein Ersatz durch eine Gerade bei zu kleinem Radius“.
+        ConfirmStroke();yield return 0;  // ↳ Ruft ConfirmStroke auf.
+        Must(V.F.Money==before&&Draft!=null,"Ungültige Kurve bleibt korrigierbar");  // ↳ Prüft „Ungültige Kurve bleibt korrigierbar“.
+        Ui.Widget<HSlider>("curve.radius").Value=6;yield return 0;  // ↳ Ergänzt RadiusChecks um Ui.Widget<HSlider>("curve.radius").V…
+        Hit("Bogenseite wechseln");yield return 0;  // ↳ Wählt „Bogenseite wechseln“ und lässt die Ansicht aktualisieren.
+        var road=RoadPreview.ToHashSet();  // ↳ Ermittelt road für RadiusChecks.
+        Must(RoadOK&&road.Any(c=>c.Z>1)&&!road.SetEquals(first.Tiles.Keys),"Gespiegelter Verlauf · "+RoadHint);  // ↳ Prüft „Gespiegelter Verlauf · “.
+        var planned=ArcPreview!;  // ↳ Ermittelt planned für RadiusChecks.
+        foreach(var (tile,polys) in planned.Layout().Tiles)  // ↳ Steuert die Schleife mit var (tile,polys) in planned.Layout().Tiles)
+            Must(polys.SelectMany(p=>p).All(v=>v.At.X>=tile.X&&v.At.X<=tile.X+1&&v.At.Y>=tile.Z&&v.At.Y<=tile.Z+1),"Naht am Feldrand");  // ↳ Prüft „Naht am Feldrand“.
+        Hit("Vormerken");yield return 0;  // ↳ Wählt „Vormerken“ und lässt die Ansicht aktualisieren.
+        var phase=V.Phase(0)!;  // ↳ Ermittelt phase für RadiusChecks.
+        Must(phase.MoveTo(new(-4,0),1) is {Radius:6,ReverseBend:true} turned&&turned.Points[1]==new Cell(-4,8),"Bogen als Vorlage drehen");  // ↳ Prüft „Bogen als Vorlage drehen“.
+        Must(!(phase with{Radius=3}).Valid&&!(phase with{Kind="fence"}).Valid&&!(phase with{Style=0}).Valid,"Ungültige Kreisvorlage zurückweisen");  // ↳ Prüft „Ungültige Kreisvorlage zurückweisen“.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Öffnet den Testhof mit seinem tatsächlichen Spielstand.
+        Hit("Bauen");yield return 0;Hit("Phase öffnen");yield return 0;  // ↳ Wählt „Bauen“ und lässt die Ansicht aktualisieren.
+        Must(Radial&&RoadOK&&ArcPreview==planned&&road.SetEquals(RoadPreview),"Kreisbogen nach Laden");  // ↳ Prüft „Kreisbogen nach Laden“.
+        Hit("Strecke bauen");yield return 0;  // ↳ Wählt „Strecke bauen“ und lässt die Ansicht aktualisieren.
+        Must(road.All(c=>V.At(c)?.Arc==planned)&&V.F.Money==before-8.76m&&road.Sum(c=>V.At(c)!.Price)==8.76m,"Preis und belegte Wegfläche");  // ↳ Prüft „Preis und belegte Wegfläche“.
+        var again=ValleyStore.Decode(ValleyStore.Encode(V));  // ↳ Ermittelt again für RadiusChecks.
+        Must(road.All(c=>again.At(c)?.Arc==planned)&&!again.BuildLine("path",[],arc:planned).Ok,"Kreis nach Laden erhalten und nicht doppelt bezahlt");  // ↳ Prüft „Kreis nach Laden erhalten und nicht doppelt bezahlt“.
+        Hit("Bau zurücknehmen");yield return 0;  // ↳ Wählt „Bau zurücknehmen“ und lässt die Ansicht aktualisieren.
+        Must(V.F.Money==before&&road.All(c=>V.At(c)==null),"Rücknahme des ganzen Wegs");  // ↳ Prüft „Rücknahme des ganzen Wegs“.
+        var half=planned with{Radius=4};  // ↳ Ermittelt half für RadiusChecks.
+        Must(Math.Abs(half.Layout().Length-4*Math.PI)<.0001&&(half with{Width=3}).Layout().Tiles.Count>half.Layout().Tiles.Count,"Halbkreis und Wegbreite");  // ↳ Prüft „Halbkreis und Wegbreite“.
+        Must(V.BuildLine("fence",[new(0,3)]).Ok&&!V.CheckLine("path",[],arc:planned).Ok&&  // ↳ Prüft „path“.
+            !V.BuildLine("path",[],arc:planned).Ok&&V.F.Money==before-2,"Zaun im Bogen stoppt den gesamten Bau ohne Kosten");  // ↳ Ergänzt RadiusChecks um !V.BuildLine("path",[],arc:planned).…
+        Must(!V.BuildLine("fence",[],arc:planned).Ok&&V.UndoLine().Ok&&V.BuildLine("path",[],pavers:true,arc:planned).Ok&&  // ↳ Prüft „path“.
+            V.F.Money==before-26.27m&&road.Sum(c=>V.At(c)!.Price)==26.27m,"Pflaster nach Entfernen des Hindernisses");  // ↳ Ergänzt RadiusChecks um V.F.Money==before-26.27m&&road.Sum(c…
+        yield return 0;  // ↳ Gibt den nächsten Wert zurück und hält den Durchlauf offen.
+        GD.Print("OK KREISWEG · 6 m Radius, Mindestmaß, Seite, Naht, Vorlage, Laden, Bau, Preis, Rücknahme, Halbkreis, Hindernis und Pflaster");  // ↳ Protokolliert den bestandenen Abschnitt der Spielprobe.
+    }  // ↳ Ende von RadiusChecks
+    IEnumerable<int> LocationChecks(){  // ↳ Prüft Eingabegeräte, Winkel, Kosten, erneutes Laden und Verschieben im Spiel.
+        LoadWorld(Valley.Create(263));V.F.Money=500;  // ↳ Öffnet den Testhof mit seinem tatsächlichen Spielstand.
+        World.Focus(new(0,0,2),23);World.Pitch=1.15f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Richtet die Kamera für den Mauszug auf die freie Wiese.
+        Hit("Bauen");yield return 0;Hit("Hofstand");yield return 0;Hit("Frei");yield return 0;  // ↳ Wählt „Bauen“ und lässt die Ansicht aktualisieren.
+        void Click(float x,float z,bool ctrl=false){  // ↳ Deklariert void Click
+            var p=World.Eye.UnprojectPosition(World.OnGround(new(x,0,z)));  // ↳ Ermittelt p für Click.
+            Must(!Ui.Covered(p),"Präziser Baupunkt außerhalb der Fenster");  // ↳ Prüft „Präziser Baupunkt außerhalb der Fenster“.
+            QaInput=true;  // ↳ Setzt QaInput auf true;
+            try{  // ↳ Beginnt einen Abschnitt mit Fehlerbehandlung.
+                foreach(bool down in new[]{true,false})  // ↳ Steuert die Schleife mit bool down in new[]{true,false})
+                    _Input(new InputEventMouseButton{Position=p,ButtonIndex=MouseButton.Left,CtrlPressed=ctrl,Pressed=down});  // ↳ Ruft _Input auf.
+            }finally{QaInput=false;}  // ↳ Ergänzt Click um }finally{QaInput=false;}
+        }  // ↳ Ende von Click
+        Click(-.07f,2.26f);yield return 0;  // ↳ Ruft Click auf.
+        Site Current()=>Proposed(Anchor!.Value);  // ↳ Ergänzt Current um Site…
+        Must(Anchor!=null&&FreeLocation&&Math.Abs(Current().X+.07)<.011&&Math.Abs(Current().Z-2.26)<.011,"Mauspunkt auch westlich der Nullachse");  // ↳ Prüft „Mauspunkt auch westlich der Nullachse“.
+        Ui.Widget<SpinBox>("centre.x.number").Value=-1;yield return 0;  // ↳ Ergänzt Current um Ui.Widget<SpinBox>("centre.x.number"…
+        Ui.Widget<SpinBox>("centre.z.number").Value=223;yield return 0;  // ↳ Ergänzt Current um Ui.Widget<SpinBox>("centre.z.number"…
+        Must(Math.Abs(Current().X+.01)<1e-8&&Current().Z==2.23,"Genauigkeit beider Zahlenfelder");  // ↳ Prüft „Genauigkeit beider Zahlenfelder“.
+        KeyPress(Key.Right,true);yield return 0;  // ↳ Sendet den Tastendruck über die normale Eingabe.
+        Must(Current().X==0&&Anchor!.Value.X==0,"Ein Zentimeter über die Zellgrenze");  // ↳ Prüft „Ein Zentimeter über die Zellgrenze“.
+        QaInput=true;  // ↳ Setzt QaInput auf true;
+        try{_Input(new InputEventKey{Pressed=true,CtrlPressed=true,ShiftPressed=true,Keycode=Key.Left});}  // ↳ Beginnt einen Abschnitt mit Fehlerbehandlung.
+        finally{QaInput=false;}  // ↳ Führt die Abschlussarbeiten auch nach einem Fehler aus.
+        yield return 0;  // ↳ Gibt den nächsten Wert zurück und hält den Durchlauf offen.
+        Must(Math.Abs(Current().X+.1)<1e-8&&Anchor!.Value.X==-1,"Zehn Zentimeter über die Nullachse");  // ↳ Prüft „Zehn Zentimeter über die Nullachse“.
+        var centre=WorldView.Locate(Current());  // ↳ Ermittelt centre für Current.
+        foreach(int degrees in new[]{89,90,91,180,270,359,0,37}){  // ↳ Steuert die Schleife mit int degrees in new[]{89,90,91,180,270,359,0,37})
+            Ui.Widget<HSlider>("bearing").Value=degrees;yield return 0;  // ↳ Ergänzt Current um Ui.Widget<HSlider>("bearing").Value=…
+            var at=Current();  // ↳ Ermittelt at für Current.
+            Must(at.Degrees==degrees&&WorldView.Locate(at)==centre&&at.Has(at.At)&&!at.Has(at.Door)&&TurnHandle()!=null,  // ↳ Prüft den Zustand der Spielwelt.
+                "Feste Mitte, erreichbarer Drehgriff und freie Tür bei "+degrees+"°");  // ↳ Ergänzt Current um "Feste Mitte, erreichbarer…
+        }  // ↳ Ende von Current
+        var plan=Current();  // ↳ Ermittelt plan für Current.
+        KeyPress(Key.F1);yield return 0;  // ↳ Sendet den Tastendruck über die normale Eingabe.
+        Must(Ui.GuideTopic=="stand"&&Ui.ToolHelp("stand").Steps.Contains("1 cm"),"F1 erklärt die Feineinstellung");  // ↳ Prüft „F1 erklärt die Feineinstellung“.
+        KeyPress(Key.Escape);yield return 0;  // ↳ Sendet den Tastendruck über die normale Eingabe.
+        Must(plan==Current(),"Hilfe lässt die genaue Lage unverändert");  // ↳ Prüft „Hilfe lässt die genaue Lage unverändert“.
+        GD.Print("OK WERKZEUGHILFE · F1 bei Mähpinsel, Kreisweg und freier Platzierung mit Rückkehr zum Entwurf");  // ↳ Protokolliert den bestandenen Abschnitt der Spielprobe.
+        Must(SiteCheck(plan).Ok&&Approach!=null,"Zugang zum schräg platzierten Stand · "+SiteCheck(plan).Message);  // ↳ Prüft „Zugang zum schräg platzierten Stand · “.
+        Must(!(plan with{Pivot=new(100,0)}).ValidBays&&!(plan with{Kind="path",Skew=0}).ValidBays,  // ↳ Prüft „path“.
+            "Keine ungültigen Maße oder Zentimeter für Wege");  // ↳ Ergänzt Current um "Keine ungültigen Maße oder…
+        Hit("Vormerken");yield return 0;  // ↳ Wählt „Vormerken“ und lässt die Ansicht aktualisieren.
+        Must(V.Phase(0)?.Pivot==plan.Pivot&&V.F.Money==500,"Unbezahlte genaue Vorlage");  // ↳ Prüft „Unbezahlte genaue Vorlage“.
+        Hit("Platzieren");yield return 0;  // ↳ Wählt „Platzieren“ und lässt die Ansicht aktualisieren.
+        var placed=V.At(plan.At)!;  // ↳ Ermittelt placed für Current.
+        Must(placed.Pivot==plan.Pivot&&placed.Degrees==37&&V.F.Money==432&&  // ↳ Prüft den Zustand der Spielwelt.
+            !V.BuildSite(plan).Ok&&V.F.Money==432,"Einmalige Zahlung trotz Überschneidung");  // ↳ Ergänzt Current um !V.BuildSite(plan).Ok&&V.F.Money==43…
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Öffnet den Testhof mit seinem tatsächlichen Spielstand.
+        Must(V.By(placed.Id)==placed&&V.Phase(0)?.Pivot==placed.Pivot,"Stand und Vorlage nach Laden");  // ↳ Prüft „Stand und Vorlage nach Laden“.
+        BeginMove(placed);yield return 0;  // ↳ Ruft BeginMove auf.
+        Must(WorldView.Locate(Current())==centre&&Current().Degrees==37,"Versetzen beginnt am gespeicherten Drehpunkt");  // ↳ Prüft „Versetzen beginnt am gespeicherten Drehpunkt“.
+        Nudge(13,-6);yield return 0;  // ↳ Ruft Nudge auf.
+        var next=Current();  // ↳ Ermittelt next für Current.
+        Must(next.Pivot==new FinePoint(3,17)&&SiteCheck(next).Ok,"Stand knapp über die Zellgrenze versetzen");  // ↳ Prüft „Stand knapp über die Zellgrenze versetzen“.
+        Hit("Platzieren");yield return 0;  // ↳ Wählt „Platzieren“ und lässt die Ansicht aktualisieren.
+        Must(V.By(placed.Id)!.Pivot==next.Pivot&&V.F.Money==432,"Verschieben behält Identität und Kasse");  // ↳ Prüft „Verschieben behält Identität und Kasse“.
+        Hit("Bauen");yield return 0;Hit("Phase öffnen");yield return 0;  // ↳ Wählt „Bauen“ und lässt die Ansicht aktualisieren.
+        Must(WorldView.Locate(Current())==centre&&!SiteCheck(Current()).Ok,"Vorlage bleibt unabhängig und meldet das belegte Ziel");  // ↳ Prüft „Vorlage bleibt unabhängig und meldet das belegte Ziel“.
+        Hit("Raster");yield return 0;  // ↳ Wählt „Raster“ und lässt die Ansicht aktualisieren.
+        Must(!FreeLocation&&Current().Pivot==null,"Zurück ins Bauraster");  // ↳ Prüft „Zurück ins Bauraster“.
+        Click(2.12f,2.34f,true);yield return 0;  // ↳ Ruft Click auf.
+        Must(FreeLocation&&Math.Abs(Current().X-2.12)<.011,"Strg und Klick aktiviert die freie Mitte");  // ↳ Prüft „Strg und Klick aktiviert die freie Mitte“.
+        GD.Print("OK FEINBAU · Mauspunkt, Zentimeter, Zellwechsel, acht Winkel, Eingang, Vorschau, Preis, Sperre, Vorlage, Laden und Versetzen");  // ↳ Protokolliert den bestandenen Abschnitt der Spielprobe.
+    }  // ↳ Ende von Current
     IEnumerable<int> SketchChecks()  // ↳ Definiert SketchChecks mit Rückgabetyp IEnumerable<int>
     {  // ↳ Beginn von SketchChecks
         LoadWorld(Valley.Create(263));  // ↳ Ruft LoadWorld mit Valley.Create(263) auf

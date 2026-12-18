@@ -235,6 +235,10 @@ pinsel31|Tal/Sketch.cs|Tal/GardenChecks.cs|Pinselspiel|OK PINSELWAHL ·|FormChec
 malen31|TalCore/FieldBrush.cs|Tal/SketchChecks.cs|Pinselspiel|OK MALEN ·|PaintChecks
 rund31|Tal/Sketch.cs|Tal/SketchChecks.cs|Pinselspiel|OK RUNDPINSEL ·|PaintChecks
 saum31|TalCore/GroundCare.cs|Tal/SketchChecks.cs|Pinselspiel|OK BLÜHSAUM ·|PaintChecks
+
+kreis31|TalCore/CircularWalk.cs|Tal/SketchChecks.cs|Bauspiel|OK KREISWEG ·|RadiusChecks
+fein31|TalCore/Footprint.cs|Tal/SketchChecks.cs|Bauspiel|OK FEINBAU ·|LocationChecks
+baufrage31|Tal/GuideSheet.cs|Tal/SketchChecks.cs|Bauspiel|OK WERKZEUGHILFE ·|LocationChecks
 mischkultur31|TalCore/BedSections.cs|TalTests/ShapeTests.cs|Mischkern|OK MISCHKULTUR ·|MixedPlanting
 flaeche31|Core/Planting.cs|Tal/GardenChecks.cs|Mischspiel|OK BEETFLÄCHE ·|FormChecks
 mischbeet31|TalCore/BedSections.cs|Tal/GardenChecks.cs|Mischspiel|OK MISCHBEET ·|FormChecks

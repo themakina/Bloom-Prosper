@@ -4,7 +4,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
-    internal enum TraceMode { Straight, Curve, Freehand, Polyline }  // ↳ Definiert die Aufzählung TraceMode
+    internal enum TraceMode { Straight, Curve, Freehand, Polyline, Radius=Blueprint.CircleStyle }  // ↳ Ergänzt Sketch um internal enum TraceMode { Straight…
     internal TraceMode Trace;  // ↳ Legt Trace vom Typ TraceMode an
     internal PlotStyle Layout;  // ↳ Legt Layout vom Typ PlotStyle an
     internal int PathWidth=1,RowGap,BedGap,Bays=1;  // ↳ Legt PathWidth, RowGap, BedGap, Bays vom Typ int an
@@ -22,11 +22,19 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(Draft==null)return;  // ↳ Beendet den Aufruf, falls Draft==null
         if(ShapeError!=""){Tell(ShapeError);return;}  // ↳ Führt den Zweig aus, wenn ShapeError!=""
         bool ok=Tool=="mowbrush"?Act(V.MowBrush(Draft,LeaveMargin)):Tool=="hoe"?Act(V.PrepareBeds(Draft,Layout,Aligned,RowGap,BedGap,Across,RaisedBeds,PlanTurn)):  // ↳ Setzt ok auf Tool=="mowbrush"?Act(V.MowBrush(Dr…
-            Act(V.BuildLine(Plan,Shapes.Trail(Draft,Plan=="path"?PathWidth:1),PlanTurn,Plan=="path"&&Pavers),true);  // ↳ Ruft Act auf
+            Act(V.BuildLine(Plan,Radial?[]:Shapes.Trail(Draft,Plan=="path"?PathWidth:1),PlanTurn,Plan=="path"&&Pavers,ArcFor(Draft)),true);  // ↳ Ruft Act auf.
         if(ok){ResetDrawing();Eraser=false;}  // ↳ Leert nur den erfolgreich bestätigten Entwurf und beendet das Radieren.
     }  // ↳ Ende von ConfirmStroke
     internal bool Aligned=true,RaisedBeds;  // ↳ Legt Aligned, RaisedBeds vom Typ bool an
     internal bool LaneTool=>Tool=="build"&&Moving==0&&Plan is "fence" or "path";  // ↳ LaneTool liefert Tool=="build"&&Moving==0&&Plan is "fence"…
+    internal bool Radial=>LaneTool&&Plan=="path"&&Trace==TraceMode.Radius;  // ↳ Aktiviert Kreisgeometrie nur für den gewählten Wegmodus.
+    internal int BendRadius=6;  // ↳ Ergänzt ConfirmStroke um internal int BendRadius=6;
+    internal bool ReverseBend;  // ↳ Ergänzt ConfirmStroke um internal bool ReverseBend;
+    internal CircularWalk? ArcPreview;  // ↳ Verbindet Preisangabe und sichtbare Vorschau mit einem einzigen Bogen.
+    CircularWalk? ArcFor(List<Cell> points)=>Radial?new(points[0],points[^1],BendRadius,PathWidth,ReverseBend):null;  // ↳ Ergänzt ConfirmStroke um CircularWalk? ArcFor(List<Cell>…
+    internal void FlipBend(){  // ↳ Definiert die Aktion FlipBend.
+        ReverseBend=!ReverseBend;NoteTime=0;UpdateDraft();  // ↳ Setzt ReverseBend auf !ReverseBend;NoteTime=0;UpdateDraf…
+    }  // ↳ Ende von FlipBend
     internal bool Drawing=>LaneTool||Tool is "hoe" or "mowbrush";  // ↳ Drawing liefert LaneTool||Tool is "hoe" or "mowbrush"
     internal bool PaintBed=>Tool=="hoe"&&Layout==PlotStyle.Paint;  // ↳ Ermittelt PaintBed für die aktuelle Auswahl.
     internal bool RoundBrush=>Tool=="mowbrush"||PaintBed;  // ↳ Ermittelt RoundBrush für die aktuelle Auswahl.
@@ -74,7 +82,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
     {  // ↳ Beginn von ResetDrawing
         ClearPoints();ErasePhase=ShiftPhase=false;Draft=null;redo=null;Anchor=null;  // ↳ Ruft ClearPoints auf
         interrupted=eraseStroke=false;freshPaint.Clear();samples.Clear();Chord=null;Drag=null;pressWorld=false;  // ↳ Setzt interrupted auf eraseStroke=false;freshPaint.Clear…
-        lastStroke=null;BedPreview=null;RoadPreview=[];Spared=[];RoadHint="";  // ↳ Setzt lastStroke auf null;BedPreview=null;RoadPreview=[…
+        ArcPreview=null;lastStroke=null;BedPreview=null;RoadPreview=[];Spared=[];RoadHint="";  // ↳ Setzt ArcPreview auf null;lastStroke=null;BedPreview=nu…
     }  // ↳ Ende von ResetDrawing
     bool CancelDrawing()  // ↳ Definiert CancelDrawing mit Rückgabetyp bool
     {  // ↳ Beginn von CancelDrawing
@@ -173,11 +181,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
     internal void PreviewStroke(Cell? cursor)  // ↳ Definiert die Aktion PreviewStroke
     {  // ↳ Beginn von PreviewStroke
         if(Nodes&&ShapeError!=""){  // ↳ Führt den Zweig aus, wenn Nodes&&ShapeError!=""
-            lastStroke=null;BedPreview=null;RoadPreview=[];RoadHint=ShapeError;RoadOK=false;return;  // ↳ Setzt lastStroke auf null
+            ArcPreview=null;lastStroke=null;BedPreview=null;RoadPreview=[];RoadHint=ShapeError;RoadOK=false;return;  // ↳ Setzt ArcPreview auf null;lastStroke=null;BedPreview=nu…
         }  // ↳ Ende von Bedingung Nodes&&ShapeError!=""
         if(Draft!=null&&Drag==null)cursor=Draft[^1];  // ↳ Setzt cursor auf Draft[^1], falls Draft!=null&&Drag==null
         if(!Drawing||cursor is not Cell here){  // ↳ Führt den Zweig aus, wenn !Drawing||cursor is not Cell here
-            lastStroke=null;BedPreview=null;RoadPreview=[];Spared=[];RoadHint="";  // ↳ Setzt lastStroke auf null;BedPreview=null;RoadPreview=[…
+            ArcPreview=null;lastStroke=null;BedPreview=null;RoadPreview=[];Spared=[];RoadHint="";  // ↳ Setzt ArcPreview auf null;lastStroke=null;BedPreview=nu…
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung !Drawing||cursor is not Cell…
         int people=0;  // ↳ Initialisiert people mit 0
@@ -186,7 +194,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var key=(here,V.Revision,samples.Count,PathWidth,V.F.Money,V.Player.Jobs.Count+V.Helper.Jobs.Count,PlanTurn,people);  // ↳ Initialisiert key mit (here,V.Revision,samples.Count,PathWidth,V…
         if(key==lastStroke)return;  // ↳ Beendet den Aufruf, falls key==lastStroke
         lastStroke=key;  // ↳ Setzt lastStroke auf key
-        if(interrupted){BedPreview=null;RoadPreview=[];Spared=[];RoadHint="Zeichenfläche verlassen. Ziehe die Strecke neu.";RoadOK=false;return;}  // ↳ Prüft die Bedingung (interrupted){BedPreview=null;RoadPreview=[];Spa…
+        if(interrupted){ArcPreview=null;BedPreview=null;RoadPreview=[];Spared=[];RoadHint="Zeichenfläche verlassen. Ziehe die Strecke neu.";RoadOK=false;return;}  // ↳ Prüft die Bedingung (interrupted){ArcPreview=null;BedPreview=null;Ro…
         if(Tool=="mowbrush"){  // ↳ Führt den Zweig aus, wenn Tool=="mowbrush"
             var check=V.InspectMowing(Painted(here),LeaveMargin,out RoadPreview,out Spared);  // ↳ Ermittelt check für PreviewStroke.
             RoadOK=check.Ok;RoadHint=check.Message;  // ↳ Setzt RoadOK auf check.Ok;RoadHint=check.Message;
@@ -198,9 +206,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
                 V.InspectBeds(Shapes.Beds(path,Layout,Aligned,RowGap,BedGap,Across));  // ↳ Ruft V.InspectBeds auf
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung Tool=="hoe"
-        RoadPreview=ProposedLine(here);  // ↳ Setzt RoadPreview auf ProposedLine(here)
-        var test=V.CheckLine(Plan,RoadPreview,PlanTurn,Plan=="path"&&Pavers);  // ↳ Initialisiert test mit V.CheckLine(Plan,RoadPreview,PlanTurn,Plan…
-        RoadOK=test.Ok;RoadHint=test.Message;  // ↳ Setzt RoadOK auf test.Ok
+        ArcPreview=Radial?ArcFor(Points(here)):null;  // ↳ Setzt ArcPreview auf Radial?ArcFor(Points(here)):null;
+        RoadPreview=ArcPreview?.Layout().Tiles.Keys.ToList()??ProposedLine(here);  // ↳ Setzt RoadPreview auf ArcPreview?.Layout().Tiles.Keys.To…
+        var test=V.CheckLine(Plan,RoadPreview,PlanTurn,Plan=="path"&&Pavers,ArcPreview);  // ↳ Ermittelt test für PreviewStroke.
+        RoadOK=test.Ok;  // ↳ Setzt RoadOK auf test.Ok;
+        RoadHint=RoadOK&&ArcPreview!=null?$"{ArcPreview.Layout().Length:0.0} m lang · {test.Message}":test.Message;  // ↳ Setzt RoadHint auf RoadOK&&ArcPreview!=null?$"{ArcPre…
     }  // ↳ Ende von PreviewStroke
 }  // ↳ Ende von Main
 
@@ -212,8 +222,13 @@ public partial class Main  // ↳ Definiert die Klasse Main
     internal Blueprint? ActivePhase(){  // ↳ Definiert ActivePhase mit Rückgabetyp Blueprint?
         if(!CanPlan||ShapeError!="")return null;  // ↳ Liefert null, falls !CanPlan||ShapeError!=""
         if(Tool=="hoe"&&Draft!=null)return new("bed",Draft.ToArray(),(int)Layout,Direction:PlanTurn,Align:Aligned,RowGap:RowGap,BedGap:BedGap,Across:Across){Raised=RaisedBeds};  // ↳ Liefert eine neue Instanz mit ("bed",Draft.ToArray(),(int)Layout…, falls Tool=="hoe"&&Draft!=null
-        if(LaneTool&&Draft!=null)return new(Plan,Draft.ToArray(),(int)Trace,PlanTurn,Plan=="path"?PathWidth:1,Plan=="path"&&Pavers);  // ↳ Liefert eine neue Instanz mit (Plan,Draft.ToArray(),(int)Trace,PlanTurn…, falls LaneTool&&Draft!=null
-        if(!Drawing&&Anchor is Cell at)return new(Plan,[at],Direction:PlanTurn,Modules:Plan is "shed" or "pond"?Bays:1){Cultivar=Plan=="apple"?Sapling:null,Skew=Site.Rotatable(Plan)?Fine:0,ExtraRows=Plan=="shed"?DepthRows-1:0};  // ↳ Liefert eine neue Instanz mit (Plan,[at],Direction:PlanTurn,Modules:Plan…, falls !Drawing&&Anchor is Cell at
+        if(LaneTool&&Draft!=null){  // ↳ Prüft die Bedingung (LaneTool&&Draft!=null)
+            if(Radial&&!ArcFor(Draft)!.Layout().Inside)return null;  // ↳ Prüft die Bedingung (Radial&&!ArcFor(Draft)!.Layout().Inside)return…
+            return new(Plan,Draft.ToArray(),(int)Trace,PlanTurn,Plan=="path"?PathWidth:1,Plan=="path"&&Pavers){  // ↳ Liefert new(Plan,Draft.ToArray(),(int)Trace,PlanTurn,Pla…
+                Radius=Radial?BendRadius:0,ReverseBend=Radial&&ReverseBend  // ↳ Setzt Radius auf Radial?BendRadius:0,ReverseBend=Ra…
+            };  // ↳ Ende von PreviewStroke
+        }  // ↳ Ende von PreviewStroke
+        if(!Drawing&&Anchor is Cell at)return new(Plan,[at],Direction:PlanTurn,Modules:Plan is "shed" or "pond"?Bays:1){Cultivar=Plan=="apple"?Sapling:null,Skew=Site.Rotatable(Plan)?Fine:0,Pivot=FreeLocation?Pivot:null,ExtraRows=Plan=="shed"?DepthRows-1:0};  // ↳ Prüft die Bedingung (!Drawing&&Anchor is Cell at)return…
         return null;  // ↳ Liefert null
     }  // ↳ Ende von ActivePhase
     internal void Remember(){  // ↳ Definiert die Aktion Remember
@@ -226,7 +241,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         SwitchTool(b.Beds?"hoe":"build");  // ↳ Ruft SwitchTool mit b.Beds?"hoe":"build" auf
         ResetDrawing();PlanTurn=b.Direction;  // ↳ Ruft ResetDrawing auf
         if(b.Beds){Layout=(PlotStyle)b.Style;Aligned=b.Align;RowGap=b.RowGap;BedGap=b.BedGap;Across=b.Across;RaisedBeds=b.Raised;}  // ↳ Führt den Zweig aus, wenn b.Beds
-        else{Plan=b.Kind;Sapling=b.Cultivar;Trace=(TraceMode)b.Style;Pavers=b.Paved;PathWidth=b.Width;Bays=b.Modules;Fine=b.Skew;DepthRows=1+b.ExtraRows;}  // ↳ Führt den Alternativzweig aus
+        else{Plan=b.Kind;Sapling=b.Cultivar;Trace=(TraceMode)b.Style;BendRadius=b.Radius>0?b.Radius:6;ReverseBend=b.ReverseBend;Pavers=b.Paved;PathWidth=b.Width;Bays=b.Modules;Fine=b.Skew;Pivot=b.Pivot;DepthRows=1+b.ExtraRows;}  // ↳ Verarbeitet den übrigen Fall.
         if(b.Beds||b.Lane){  // ↳ Führt den Zweig aus, wenn b.Beds||b.Lane
             Draft=b.Points.ToList();  // ↳ Setzt Draft auf eine Liste aus b.Points
             if(b.Beds&&Layout==PlotStyle.Stroke){  // ↳ Führt den Zweig aus, wenn b.Beds&&Layout==PlotStyle.Stroke

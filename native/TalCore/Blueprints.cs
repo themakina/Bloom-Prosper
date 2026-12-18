@@ -7,16 +7,21 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public sealed record Blueprint(string Kind,Cell[] Points,int Style=0,int Direction=0,int Width=1,bool Paved=false,  // ↳ Definiert den Datensatz Blueprint
     int Modules=1,bool Align=true,int RowGap=0,int BedGap=0,bool Across=false)  // ↳ Übernimmt Modules vom Typ int
 {  // ↳ Beginn von Blueprint
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Skew {get;init;}  // ↳ Definiert die Eigenschaft Skew vom Typ int
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Skew {get;init;}  // ↳ Ergänzt Blueprints um [JsonIgnore(Condition=JsonIgnoreCond…
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public FinePoint? Pivot {get;init;}  // ↳ Ergänzt Blueprints um [JsonIgnore(Condition=JsonIgnoreCond…
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Raised {get;init;}  // ↳ Definiert die Eigenschaft Raised vom Typ bool
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int ExtraRows {get;init;}  // ↳ Definiert die Eigenschaft ExtraRows vom Typ int
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Cultivar {get;init;}  // ↳ Definiert die Eigenschaft Cultivar vom Typ string?
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Radius {get;init;}  // ↳ Ergänzt Blueprints um [JsonIgnore(Condition=JsonIgnoreCond…
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool ReverseBend {get;init;}  // ↳ Ergänzt Blueprints um [JsonIgnore(Condition=JsonIgnoreCond…
+    public const int CircleStyle=4;  // ↳ Ergänzt Blueprints um public const int CircleStyle=4;
     public const int Limit=24;  // ↳ Initialisiert Limit mit 24
     public bool Beds=>Kind=="bed";  // ↳ Beds liefert Kind=="bed"
     public bool Lane=>Kind is "path" or "fence";  // ↳ Lane liefert Kind is "path" or "fence"
     public bool Valid=>(Cultivar==null||Kind=="apple"&&Valley.Library.Varieties.ContainsKey(Cultivar))&&Points is {Length:>0 and <=1024}&&Points.All(c=>c.Inside)  // ↳ Valid liefert (Cultivar==null||Kind=="apple"&&Valley…
-        &&Site.FitsStyle(Kind,Skew,ExtraRows)&&(Beds||Spec.Buildable.Contains(Kind))&&(Lane||Beds||Points.Length==1)  // ↳ Ergänzt die Deklaration von Valid
-        &&(Style is >=0 and <=3||Beds&&(Style is (int)PlotStyle.Marks or (int)PlotStyle.Paint||BedOutline.Individual((PlotStyle)Style)&&new BedOutline((PlotStyle)Style,Points,Direction).Problem==""))  // ↳ Erhält ältere Formen und lässt auch mehrteilige Pinselvorlagen zu.
+        &&(Pivot==null||Pivot.Value.ValidFor(Kind))&&Site.FitsStyle(Kind,Skew,ExtraRows)&&(Beds||Spec.Buildable.Contains(Kind))&&(Lane||Beds||Points.Length==1)  // ↳ Ergänzt Blueprints um &&(Pivot==null||Pivot.Value.ValidFor…
+        &&(Kind=="path"&&Style==CircleStyle?Points.Length==2&&new CircularWalk(Points[0],Points[1],Radius,Width,ReverseBend).Layout().Inside:Radius==0&&!ReverseBend)  // ↳ Ergänzt Blueprints um &&(Kind=="path"&&Style==CircleStyle?…
+        &&(Style is >=0 and <=3||Kind=="path"&&Style==CircleStyle||Beds&&(Style is (int)PlotStyle.Marks or (int)PlotStyle.Paint||BedOutline.Individual((PlotStyle)Style)&&new BedOutline((PlotStyle)Style,Points,Direction).Problem==""))  // ↳ Erhält ältere Formen und lässt auch mehrteilige Pinselvorlagen zu.
         &&(Style!=3||(Beds||Lane)&&PlotContour.Problem(Points,Beds)=="")  // ↳ Ergänzt die Deklaration von Valid
         &&Direction is >=0 and <4&&Width is >=1 and <=5  // ↳ Ergänzt die Deklaration von Valid
         &&(Kind=="path"||Width==1&&!Paved)&&Modules is >=1 and <=3&&(Kind is "shed" or "pond"||Modules==1)  // ↳ Ergänzt die Deklaration von Valid
