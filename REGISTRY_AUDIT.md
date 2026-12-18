@@ -1,17 +1,17 @@
 # Registerprüfung · 1.2.0.0 · 2026-12-18
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...6a02bde7dcb5685a7d1e096f242137ac93bd0f5f7050fdf4d2561e850fa33514) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/f389131207aa463f81e77fb8f33b889d4c11e0041aca2d90f0630de6c2d1230d) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.2.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...99f4660f4ef84cb6e756dc34d070a99b530545c99427d1c3ce098010f4c03ac0) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/b1d5fea356ca241403d21903690bc470521ddf965de3d41831fad703112ed8ac) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.2.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 455 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 1.1.0.0 | 1.2.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 7393 |
+| Roslyn-Einträge | 4231 | 7395 |
 | Eigene Unterfunktions-IDs | 168 | 322 |
 | Themen mit eigener Untergliederung | 59 | 73 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 590, neu 3269, verschoben und geändert 11, Überarbeitet 46. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 590, neu 3271, verschoben und geändert 11, Überarbeitet 46. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -20,7 +20,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
 | Hud | 396 / 751 | 88 | 123 / 166 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 1289 | 105 | 95 / 221 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Valley | 551 / 1291 | 105 | 95 / 221 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 122 | 17 | 45 / 52 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -39,6 +39,8 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 10. **BP-121 · Dauerhafter Mechanik-Audit** · Die weiteren Themen fachlich teilen, ältere Belege neu bewerten und die noch offenen Bedienwege einzeln durchspielen.
 
 ## Befunde und Grenzen
+
+- BP-042.06, BP-103.12 und BP-136.10 · [Frostwarnung in „Heute am Hof“](https://github.com/themakina/Bloom-Prosper/blob/b1d5fea356ca241403d21903690bc470521ddf965de3d41831fad703112ed8ac/docs/Weitental2/Tests31/Frosthinweis-Linux.txt) auf a73a5fd0. Der Linux-Lauf umfasst 518 Erfolgsmeldungen. Die Prüfung am Windows-Rechner und die persönliche Spielabnahme sind getrennt zu bewerten.
 
 - BP-038.10, BP-038.16 und BP-038.17 · [Mehr Auswahl in der Saatgutbank](https://github.com/themakina/Bloom-Prosper/blob/f389131207aa463f81e77fb8f33b889d4c11e0041aca2d90f0630de6c2d1230d/docs/Weitental2/Tests31/Saatwahl-Linux.txt) auf cc5f0379. Der Linux-Lauf umfasst 518 Erfolgsmeldungen. Die Prüfung am Windows-Rechner und die persönliche Spielabnahme sind getrennt zu bewerten.
 
