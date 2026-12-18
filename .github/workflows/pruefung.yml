@@ -96,6 +96,15 @@ jobs:
           dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll | tee "$RUNNER_TEMP/kern.txt"
           if grep -E '^(ERROR|FEHLER|Unhandled exception|SCRIPT ERROR)' "$RUNNER_TEMP/kern.txt"; then exit 1; fi
           echo "$(grep -c '^OK ' "$RUNNER_TEMP/kern.txt") OK-Zeilen im Kern"
+      - name: Alte Spielstände, Hilfetexte und Messdaten vergleichen
+        working-directory: src
+        run: |
+          dotnet build native/Checks -m:1 -c Release -v:q
+          dotnet native/Checks/bin/Release/net11.0/Bloom.Checks.dll
+          dotnet build native/Tools/Wegprobe -m:1 -c Release -v:q
+          dotnet native/Tools/Wegprobe/bin/Release/net11.0/Wegprobe.dll
+          python3 -B native/Tools/frische.py docs/Weitental2/Tests18
+          python3 -B native/Tools/messprobe.py
       - &godot
         name: Godot .NET passend zum Projekt
         working-directory: src

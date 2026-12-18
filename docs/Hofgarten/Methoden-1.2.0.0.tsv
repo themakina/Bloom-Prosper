@@ -3942,6 +3942,8 @@ neu	–	–	native/Tools/Methoden/Zeilen.cs	Zeilen.Hinweis(SyntaxToken,string)	2
 neu	–	–	native/Tools/Methoden/Zeilen.cs	Zeilen.Analysiere(string,string)	248	–	BP-115	Fachvergleich offen
 neu	–	–	native/Tools/Methoden/Zeilen.cs	Zeilen.Pruefe()	278	–	BP-115	Fachvergleich offen
 neu	–	–	native/Tools/Methoden/Zeilen.cs	Zeilen.Schreibe()	295	–	BP-115	Fachvergleich offen
+geändert	native/Tools/Wegprobe/Program.cs	<Main>$	native/Tools/Wegprobe/Program.cs	<Main>$	6	–	BP-137 BP-117	Fachvergleich offen
+geändert	native/Tools/Wegprobe/Program.cs	ReadReference(string)	native/Tools/Wegprobe/Program.cs	ReadReference(string)	15	–	BP-137 BP-117	Fachvergleich offen
 Überarbeitet	native/Tal/Access.cs	Tal.Hud.QuickBar()	native/Tal/Navigation.cs	Tal.Hud.SecondaryNavigation()	71	–	BP-105 BP-106 BP-130 BP-134	Die vorhandene Navigation öffnet die Pinselauswahl für Wiese und Beet.
 Überarbeitet	native/Tal/ArtChecks.cs	Tal.Crops.CheckSockets(string,int,int)	native/Tal/ArtChecks.cs	Tal.Crops.CheckSockets(string,int,int,bool)	697	–	BP-101 BP-035 BP-032 BP-006 BP-030 BP-015 BP-034 BP-046 BP-031 BP-042	Die Ansatzprüfung berücksichtigt die zusätzliche Wuchsform unter Glas einschließlich der zugehörigen Teilnetze.
 Überarbeitet	native/Tal/ArtChecks.cs	Tal.Crops.Geometry.CheckSockets(string,int)	native/Tal/ArtChecks.cs	Tal.Crops.Geometry.CheckSockets(string,int,bool)	724	–	BP-101 BP-035 BP-032 BP-006 BP-030 BP-015 BP-034 BP-046 BP-031 BP-042	Die Ansatzprüfung berücksichtigt die zusätzliche Wuchsform unter Glas einschließlich der zugehörigen Teilnetze.
