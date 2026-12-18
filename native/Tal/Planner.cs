@@ -485,10 +485,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 bool pollinated=bredBed&&V.History(tile) is {Sire:>0};  // ↳ Initialisiert pollinated mit bredBed&&V.History(tile) is {Sire:>0}
                 if(tile.Ready&&Valley.SeedCrop(tile.Crop)){  // ↳ Führt den Zweig aus, wenn tile.Ready&&Valley.SeedCrop(tile.Crop)
                     if(tile.Ripening==2){  // ↳ Führt den Zweig aus, wenn tile.Ripening==2
-                        var seed=V.CanSaveSeed(tile);  // ↳ Initialisiert seed mit V.CanSaveSeed(tile)
-                        Button(Left,468,Span,37,pollinated?"Statt Ernte   ·   Kreuzungssaat nehmen und räumen":"Statt Ernte   ·   Saat nehmen und räumen",()=>App.Act(V.Order("save_seed",b.At)),  // ↳ Bietet „Saat gewinnen“ als Aktion an
-                            blocked:seed.Ok?null:seed.Message,size:15,control:"Saat gewinnen",  // ↳ Übergibt seed.Ok?null:seed.Message
-                            advice:(pollinated?"Die Saat trägt die Anlagen von Mutter und Pollenspender. Eine Frischernte würde die Kreuzung verwerfen.":"Die Saat kommt als eigener Posten in die Saatgutbank. Das Beet wird dabei geräumt.")+  // ↳ Übergibt (pollinated?"Die Saat trägt die Anlagen…
+                        // Das Beet verwendet für Sperrgrund, Vorschau und Arbeitsplan denselben Handgriff wie das Menü.
+                        Deed(b,"save_seed",Left,468,Span,37,false,15,"Saat gewinnen",  // ↳ Verwendet für die Saatgewinnung dieselben Sperrgründe und Prognosen wie im Objektmenü.
+                            pollinated?"Statt Ernte   ·   Kreuzungssaat nehmen und räumen":"Statt Ernte   ·   Saat nehmen und räumen",  // ↳ Übergibt pollinated?"Statt Ernte · Kreuzungssaat…
+                            (pollinated?"Die Saat trägt die Anlagen von Mutter und Pollenspender. Eine Frischernte würde die Kreuzung verwerfen.":"Die Saat kommt als eigener Posten in die Saatgutbank.")+  // ↳ Übergibt (pollinated?"Die Saat trägt die Anlagen…
                                 (V.Selecting(tile) is {} chosen?$" Mit der Auslese auf {Genome.Traits[(int)chosen]} bleibt von {Genome.Choice} Nachkommen der beste, dafür {V.SeedPortions(tile)} statt {V.Game.HarvestUnits(tile)} Saatportionen.":""));  // ↳ Ergänzt die Argumente von Button
                     }else T((pollinated?"Bestäubt   ·   für die Saat":"Für Saatgut")+(tile.Ripening==1?" noch eine Nacht":" noch zwei Nächte")+" stehen lassen",Left,487,Span,16,Green);  // ↳ Ende von Bedingung tile.Ripening==2
                 }else if(pollinated)T(V.BloomState(tile)+"   ·   ausreifen lassen",Left,487,Span,16,Green);  // ↳ Ende von Bedingung tile.Ready&&Valley.SeedCrop(tile…
@@ -501,15 +501,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }else T(source,Left,487,Span,17,Green);  // ↳ Ende von Bedingung tile.Crop!=""
             Meter(Left,514,Span,tile.Soil.Moisture*.01,Green);  // ↳ Ruft Meter auf
             string t=tile.Crop==""?"sow":tile.Ready?"harvest":tile.Weed?"weed":"water";  // ↳ Initialisiert t mit je nach tile.Crop=="" entweder "sow" oder tile.Ready?"harve…
-            bool extra=t is "harvest" or "weed";  // ↳ Initialisiert extra mit t is "harvest" or "weed"
-            bool dry=S.Water.Need(tile)>0;  // ↳ Initialisiert dry mit S.Water.Need(tile)>0
-            if(t=="sow")Button(Left,412,166,48,"Saatgut wählen",()=>App.SwitchTool("sow"),true);  // ↳ Bietet „Saatgut wählen“ als Aktion an, falls t=="sow"
+            bool sow=t=="sow",dry=S.Water.Need(tile)>0;  // ↳ Legt sow, dry vom Typ bool an
+            if(sow)Button(Left,412,166,48,"Saatgut wählen",()=>App.SwitchTool("sow"),true);  // ↳ Bietet „Saatgut wählen“ als Aktion an, falls sow
             else{  // ↳ Führt den Alternativzweig aus
-                if(extra)Deed(b,t,Left,412,100,48,!dry,16);  // ↳ Ruft Deed auf, falls extra
-                Button(Left+(extra?107:0),412,extra?127:166,48,dry?"Rat & Gießen":"Pflanzenrat",  // ↳ Bietet „Pflanzenrat“ als Aktion an
-                    ()=>OpenCounsel(b),!extra||dry,size:16,control:"Pflanzenrat");  // ↳ Übergibt ()=>OpenCounsel(b)
+                // Ernte, Jäten und Gießen folgen dem Objektmenü. Ist Gießen die vorrangige Arbeit,
+                // führt der hervorgehobene Handgriff dorthin. Im Pflanzenrat bleibt die Dosierung frei.
+                bool lead=Deed(b,t,Left,412,100,48,t=="water"?null:!dry,16,t=="water"?"Beet gießen":null);  // ↳ Übernimmt die Hauptaktion des Objektmenüs und lässt den Pflanzenrat als zweite Möglichkeit erreichbar.
+                Button(Left+107,412,127,48,t!="water"&&dry?"Rat & Gießen":"Pflanzenrat",  // ↳ Bietet „Pflanzenrat“ als Aktion an
+                    ()=>OpenCounsel(b),!lead,size:16,control:"Pflanzenrat");  // ↳ Übergibt ()=>OpenCounsel(b)
             }  // ↳ Ende von Alternativzweig
-            Button(Left+(extra?241:175),412,extra?106:172,48,"Standort",()=>OpenNature(b),size:16,  // ↳ Bietet „Standort“ als Aktion an
+            Button(Left+(sow?175:241),412,sow?172:106,48,"Standort",()=>OpenNature(b),size:16,  // ↳ Bietet „Standort“ als Aktion an
                 advice:"Licht, Wind, Verlauf und Pflanzenpflege prüfen.");  // ↳ Übergibt "Licht, Wind, Verlauf und Pflanzenpflege…
         }else if(b.Kind=="apple"&&V.Fruit(b.Id) is {} t){  // ↳ Ende von Bedingung b.Grows&&tile!=null
             var variety=Valley.Variety(b);int first=variety?.First??9;  // ↳ Initialisiert variety mit Valley.Variety(b)
