@@ -361,7 +361,14 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var f in Pod(plot,false,"reifes Beet"))yield return f;  // ↳ Verarbeitet jedes f aus Pod(plot,false,"reifes Beet")
         // Own seed gives the second line a cross needs. The quicker parent is sown later, so both flower on one day.
         for(int i=0;i<3&&At(first).Ripening<2;i++)GrowDay();  // ↳ Wiederholt den Schritt, solange i<3&&At(first).Ripening<2
-        Work(V.Order("save_seed",first));  // ↳ Ruft Work auf
+        // Saatgewinnung auf der Beetkarte muss denselben Grund, dieselbe Vorschau und denselben Auftrag liefern.
+        var saving=V.ActionsAt(plot,Crop,Density).Single(a=>a.Key=="save_seed");  // ↳ Initialisiert saving mit den eindeutigen Treffer aus V.ActionsAt(plot,Crop…
+        Inspect(plot,false);yield return 0;yield return 0;  // ↳ Ruft Inspect auf
+        Must(saving.Ready&&Ui.DeedReady("Saat gewinnen")==true&&Ui.BriefOf("Saat gewinnen") is {} seedBrief&&seedBrief.Effect==saving.Effect  // ↳ Prüft saving.Ready&&Ui.DeedReady("Saat…
+            &&Ui.ControlTip("Saat gewinnen").EndsWith(Hud.HandTip(saving),StringComparison.Ordinal),"Saat gewinnen wie im Menü · "+saving.Effect);  // ↳ Ergänzt die Argumente von Must
+        Hit("Saat gewinnen");yield return 0;  // ↳ Löst „Saat gewinnen“ im Test aus
+        Must(V.Player.Jobs.Count==1&&V.Player.Jobs[0] is {Tool:"save_seed"} seedJob&&seedJob.Id==plot,"Saatauftrag aus dem Inspektor · "+V.Message);  // ↳ Prüft V.Player.Jobs.Count==1&&V.Player…
+        Drain();Open("");yield return 0;  // ↳ Ruft Drain auf
         var line=V.SeedLines("pea").Single();  // ↳ Initialisiert line mit den eindeutigen Treffer aus V.SeedLines("pea")
         int lead=Genome.Head(line.Score(Trait.Pace),false);  // ↳ Initialisiert lead mit Genome.Head(line.Score(Trait.Pace),false)
         void SowOwn(){Must(V.ChooseSeed("pea",line.Id).Ok,"Eigene Saat wählen");Work(V.Order("sow",first,"pea",0));}  // ↳ Definiert die lokale Funktion SowOwn
@@ -382,7 +389,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var f in Pod(donor,true,"Pollenspender am Blühtag"))yield return f;  // ↳ Verarbeitet jedes f aus Pod(donor,true,"Pollenspender am Blühtag")
         Desk=desk;  // ↳ Setzt Desk auf desk
         GD.Print($"OK OBJEKTFENSTER · Brunnen führt zur Wasserlieferung · Erbsenbeet führt am Blühtag zur Kreuzung in der Saatgutbank, mit dem Beet als Mutter · ",  // ↳ Gibt $"OK OBJEKTFENSTER · Brunnen… aus
-            $"{offered} Zustände mit und {withheld} ohne Zeile (vor der Blüte, reif, bestäubt), in Details und Menü gleich · Speichern und Laden am Blühtag und nach der Bestäubung");  // ↳ Übergibt $"{offered} Zustände mit und {withheld}…
+            $"{offered} Zustände mit und {withheld} ohne Zeile (vor der Blüte, reif, bestäubt), in Details und Menü gleich · Saat gewinnen im Inspektor mit Grund, Wirkung und Auftrag wie im Menü · ",  // ↳ Übergibt $"{offered} Zustände mit und {withheld}…
+            "Speichern und Laden am Blühtag und nach der Bestäubung");  // ↳ Übergibt "Speichern und Laden am Blühtag und nach…
 
         // Employees on duty are figures of the farm like everyone else. The body opens their card, the card
         // leads to the camera, the close-up and the staff window, and the end of the shift closes it again.
@@ -541,13 +549,15 @@ public partial class Main  // ↳ Definiert die Klasse Main
                 for(int z=-ring;z<=ring&&!built;z++)  // ↳ Wiederholt den Schritt, solange z<=ring&&!built
                     built=Math.Max(Math.Abs(x),Math.Abs(z))==ring&&V.Build("kitchen",new(x,z)).Ok;  // ↳ Setzt built auf Math.Max(Math.Abs(x),Math.Abs(z))==ring&&V…
         Must(built&&V.S.Workshops.Count>0,"Einkochküche im Schaugarten");  // ↳ Prüft „Einkochküche im Schaugarten“
-        string Control(WorldAction a)=>a.Key switch{"pick"=>"Pflücken","valve"=>"Regenzulauf","switch"=>"Leuchtenschalter",_=>a.Label};  // ↳ Definiert die lokale Funktion Control
+        string Control(WorldAction a)=>a.Key switch{"pick"=>"Pflücken","valve"=>"Regenzulauf","switch"=>"Leuchtenschalter",  // ↳ Definiert die lokale Funktion Control
+            "water"=>"Beet gießen","save_seed"=>"Saat gewinnen",_=>a.Label};  // ↳ Für "water" gilt "Beet gießen"
         string[] Offered(Site b)=>b.Kind switch{  // ↳ Definiert die lokale Funktion Offered
-            "bed"=>V.F.Find(b.Id) is {Crop.Length:>0} t?t.Ready?["harvest"]:t.Weed?["weed"]:[]:[],  // ↳ Für "bed" gilt je nach V.F.Find(b.Id) is {Crop… entweder t.Ready?… oder []
+            "bed" or "glass"=>V.F.Find(b.Id) is {Crop.Length:>0} t?t.Ready?t.Ripening==2&&Valley.SeedCrop(t.Crop)?["harvest","save_seed"]:["harvest"]  // ↳ Für "bed" or "glass" gilt je nach V.F.Find(b.Id) is {Crop… entweder t.Ready?t… oder []
+                :t.Weed?["weed"]:["water"]:[],  // ↳ Ergänzt die Deklaration von Offered
             "apple"=>["roots","pick"],"well"=>["fill"],"pump"=>["store","valve"],"lamp"=>["switch"],  // ↳ Für "apple" gilt ["roots","pick"]
             "coop"=>["hen_collect","hen_feed","hen_water","hen_care"],"kitchen"=>["jar"],_=>[]};  // ↳ Für "coop" gilt ["hen_collect","hen_feed","hen_water"…
         var kinds=new List<string>();  // ↳ Initialisiert kinds mit ein neues Objekt vom Typ List<string>
-        int deeds=0,barred=0;  // ↳ Legt deeds, barred vom Typ int an
+        int deeds=0,barred=0,watered=0,counselled=0;  // ↳ Legt deeds, barred, watered, counselled vom Typ int an
         (int site,string control)? ready=null;  // ↳ Initialisiert ready mit null
         var free=new List<(int site,string key)>();  // ↳ Initialisiert free mit ein neues Objekt vom Typ List<(int site,string key)>
         foreach(var b in V.S.Sites.Where(s=>s.Owner==0&&Offered(s).Length>0).GroupBy(s=>(s.Kind,Offered(s)[0])).Select(g=>g.First()).ToList()){  // ↳ Verarbeitet jedes b aus V.S.Sites.Where(s=>s.Owner==0&&Offered(s)…
@@ -568,6 +578,12 @@ public partial class Main  // ↳ Definiert die Klasse Main
                 }  // ↳ Ende von Alternativzweig
             }  // ↳ Ende von Schleife über Offered(b)
             // One main action per card: the highlighted step of the menu, or the window when nothing is due.
+            if(Offered(b) is ["water"]){  // ↳ Führt den Zweig aus, wenn Offered(b) is ["water"]
+                var main=Ui.Faces.Where(f=>f.Role==FaceRole.Primary&&f.Id is "Beet gießen" or "Pflanzenrat").Select(f=>f.Id).ToList();  // ↳ Initialisiert main mit eine Liste aus Ui.Faces.Where(f=>f.Role==FaceRole…
+                string want=entries.Single(a=>a.Key=="water").Primary?"Beet gießen":"Pflanzenrat";  // ↳ Initialisiert want mit je nach entries.Single(a=>a.Key=… entweder "Beet gießen" oder "Pflanzenrat"
+                Must(main.Count==1&&main[0]==want,$"{b.Kind} · Haupthandlung {string.Join(" / ",main)} statt {want}");  // ↳ Prüft main.Count==1&&main[0]==want
+                if(want=="Beet gießen")watered++;else counselled++;  // ↳ Erhöht watered um eins, falls want=="Beet gießen"
+            }  // ↳ Ende von Bedingung Offered(b) is ["water"]
             if(b.Kind is "coop" or "kitchen"){  // ↳ Führt den Zweig aus, wenn b.Kind is "coop" or "kitchen"
                 string opener=b.Kind=="coop"?"Stall öffnen":"Küche öffnen";  // ↳ Initialisiert opener mit je nach b.Kind=="coop" entweder "Stall öffnen" oder "Küche öffnen"
                 var own=Offered(b).Select(k=>Control(entries.Single(a=>a.Key==k))).Append(opener).ToHashSet();  // ↳ Initialisiert own mit Offered(b).Select(k=>Control(entries…
@@ -575,12 +591,13 @@ public partial class Main  // ↳ Definiert die Klasse Main
                 string want=entries.FirstOrDefault(a=>a.Primary&&Offered(b).Contains(a.Key)) is {} due?Control(due):opener;  // ↳ Initialisiert want mit je nach entries.FirstOrDefault(a… entweder Control(due) oder opener
                 Must(main.Count==1&&main[0]==want,$"{b.Kind} · Haupthandlung {string.Join(" / ",main)} statt {want}");  // ↳ Prüft main.Count==1&&main[0]==want
             }  // ↳ Ende von Bedingung b.Kind is "coop" or "kitchen"
-            string kind=b.Kind switch{"bed"=>"Beet","apple"=>"Apfelbaum","well"=>"Brunnen","pump"=>"Regenstation","lamp"=>"Leuchte",  // ↳ Initialisiert kind mit den passenden Fall für b.Kind
+            string kind=b.Kind switch{"bed"=>"Beet","glass"=>"Gewächshaus","apple"=>"Apfelbaum","well"=>"Brunnen","pump"=>"Regenstation","lamp"=>"Leuchte",  // ↳ Initialisiert kind mit den passenden Fall für b.Kind
                 "coop"=>"Hühnerstall","kitchen"=>"Einkochküche",_=>b.Kind};  // ↳ Für "coop" gilt "Hühnerstall"
             if(!kinds.Contains(kind))kinds.Add(kind);  // ↳ Ergänzt kind in kinds, falls !kinds.Contains(kind)
             Open("");yield return 0;  // ↳ Ruft Open mit "" auf
         }  // ↳ Ende von Schleife über V.S.Sites.Where(s=>s.Owner=…
-        Must(kinds.Count>=6&&kinds.Contains("Hühnerstall")&&kinds.Contains("Einkochküche")&&deeds>=11&&barred>=2&&ready!=null,$"Zu wenig geprüft · {deeds} Handgriffe, {barred} gesperrt, {string.Join(", ",kinds)}");  // ↳ Prüft kinds.Count>=6&&kinds.Contains…
+        Must(kinds.Count>=7&&kinds.Contains("Hühnerstall")&&kinds.Contains("Einkochküche")&&kinds.Contains("Gewächshaus")&&deeds>=13&&barred>=2&&ready!=null,  // ↳ Prüft kinds.Count>=7&&kinds.Contains…
+            $"Zu wenig geprüft · {deeds} Handgriffe, {barred} gesperrt, {string.Join(", ",kinds)}");  // ↳ Übergibt $"Zu wenig geprüft · {deeds} Handgriffe,…
         // A click in the inspector plans the order of the menu row. Behind other work the message names
         // its step in the work plan, the number on its badge.
         var earlier=free.First(p=>p.site!=ready!.Value.site);  // ↳ Initialisiert earlier mit free.First(p=>p.site!=ready!.Value.site)
@@ -599,10 +616,22 @@ public partial class Main  // ↳ Definiert die Klasse Main
         string care=morning.FirstOrDefault(a=>a.Primary&&Offered(coop).Contains(a.Key))?.Label??"";  // ↳ Initialisiert care mit morning.FirstOrDefau… oder ersatzweise ""
         var mains=Ui.Faces.Where(f=>f.Role==FaceRole.Primary&&(f.Id=="Stall öffnen"||morning.Any(a=>a.Label==f.Id))).Select(f=>f.Id).ToList();  // ↳ Initialisiert mains mit eine Liste aus Ui.Faces.Where(f=>f.Role==FaceRole…
         Must(care!=""&&mains.Count==1&&mains[0]==care,$"Hühnerstall am Morgen · Haupthandlung {string.Join(" / ",mains)} statt {care}");  // ↳ Prüft care!=""&&mains.Count==1&&mains…
+        // Nach dem Austrocknen führt der Gießknopf. Die Beratung bleibt erreichbar.
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        var thirsty=V.S.Sites.FirstOrDefault(s=>s.Owner==0&&Offered(s) is ["water"]&&V.ActionsAt(s.Id,Crop,Density).Any(a=>a.Key=="water"&&a.Primary));  // ↳ Initialisiert thirsty mit den ersten Treffer oder den Standardwert aus V.S.Sites
+        Must(thirsty!=null,"Trockenes Beet am Morgen");  // ↳ Prüft „Trockenes Beet am Morgen“
+        Inspect(thirsty!.Id,false);yield return 0;  // ↳ Ruft Inspect auf
+        var dryMains=Ui.Faces.Where(f=>f.Role==FaceRole.Primary&&f.Id is "Beet gießen" or "Pflanzenrat").Select(f=>f.Id).ToList();  // ↳ Initialisiert dryMains mit eine Liste aus Ui.Faces.Where(f=>f.Role==FaceRole…
+        Must(dryMains.Count==1&&dryMains[0]=="Beet gießen"&&Ui.DeedReady("Pflanzenrat")==true,$"Trockenes Beet · Haupthandlung {string.Join(" / ",dryMains)} statt Beet gießen");  // ↳ Prüft dryMains.Count==1&&dryMains[0]=…
+        int poured=V.Player.Jobs.Count;  // ↳ Initialisiert poured mit V.Player.Jobs.Count
+        Hit("Beet gießen");yield return 0;  // ↳ Löst „Beet gießen“ im Test aus
+        Must(V.Player.Jobs.Count==poured+1&&V.Player.Jobs[^1] is {Tool:"water"} pour&&pour.Id==thirsty.Id,"Gießauftrag aus dem Inspektor · "+V.Message);  // ↳ Prüft V.Player.Jobs.Count==poured+1&&V…
+        watered++;  // ↳ Erhöht watered um eins
         Paused=false;  // ↳ Setzt Paused auf false
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
         GD.Print($"OK INSPEKTOR · {deeds} Handgriffe an {kinds.Count} Objektarten ({string.Join(", ",kinds)}) aus dem Katalog des Rechtsklickmenüs · ",  // ↳ Gibt $"OK INSPEKTOR · {deeds}… aus
-            $"{barred} gesperrt mit demselben Grund, die übrigen mit Wirkung, Dauer und Weg · {ready.Value.control} aus dem Inspektor als Schritt {planned+1} im Arbeitsplan bestätigt · ",  // ↳ Übergibt $"{barred} gesperrt mit demselben Grund,…
+            $"{barred} gesperrt mit demselben Grund, die übrigen mit Wirkung, Dauer und Weg · am feuchten Beet führt der Pflanzenrat ({counselled}), am trockenen Gießen ({watered}) · ",  // ↳ Übergibt $"{barred} gesperrt mit demselben Grund,…
+            $"{ready.Value.control} aus dem Inspektor als Schritt {planned+1} im Arbeitsplan bestätigt · ",  // ↳ Übergibt $"{ready.Value.control} aus dem Inspektor…
             $"am Morgen ist {care} die Haupthandlung am Hühnerstall, sonst das Fenster");  // ↳ Übergibt $"am Morgen ist {care} die Haupthandlung…
     }  // ↳ Ende von WorldChecks
 }  // ↳ Ende von Main

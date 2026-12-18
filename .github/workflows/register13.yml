@@ -15,8 +15,8 @@ jobs:
       run:
         shell: bash
     env:
-      STAND: 'cc59b781319156585bca4f4387b8ec49c9449af6d13efb490027add8c4f1a92a'
-      SOLL: '150a9234d17b0977e77ac1d7740afb8b83f6230a076b4c7a9acdb9244493cfa9'
+      STAND: '089878b13a2b63dbfb4eeb1b14e34a39215d102afda40e64ea549d0d7ad1da1d'
+      SOLL: 'b50f5bf469151e133cf906a671bc756df9920b3ebce5dfad00083a65f94a0d6b'
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
     steps:
       - name: Geprüften Spielstand mit vollständiger Historie holen
@@ -55,7 +55,7 @@ jobs:
           test "$(git write-tree)" = "$SOLL"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Die Personalplanung mit Überstundenvorschlag in Spielhilfe und Register belegen"
+          git commit -m "Beetinspektor und gemeinsame Handgriffe dokumentieren und nachweisen"
           test "$(git rev-parse HEAD^{tree})" = "$SOLL"
           git log -1 --format='%H %T %P %ct'
           gh auth setup-git
