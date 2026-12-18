@@ -14,11 +14,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     static readonly Color bankRow=new("edf2ec");  // ↳ Initialisiert bankRow mit eine neue Instanz mit ("edf2ec")
     const int BankRows=9,LogRows=8,CrossRows=4;  // ↳ Legt BankRows, LogRows, CrossRows vom Typ int an
     string bankCrop="pea",bankName="",bankNote="";  // ↳ Legt bankCrop, bankName, bankNote vom Typ string an
-    bool bankLogFits=true;  // ↳ Initialisiert bankLogFits mit true
+    bool bankLogFits=true,bankDiscard;  // ↳ Legt bankLogFits, bankDiscard vom Typ bool an
     int bankLine,bankTab,bankPage,bankFilter,bankOrder,bankLogPage,bankScope,bankMother,bankFather,bankMotherPage,bankFatherPage,bankDraft=-1;  // ↳ Legt bankLine, bankTab, bankPage, bankFilter, bankOrder, bankLogPage, bankScope, bankMother, bankFather, bankMotherPage, bankFatherPage, bankDraft vom Typ int an
 
     internal void ResetSeedBank(){  // ↳ Definiert die Aktion ResetSeedBank
-        bankCrop=seedCrops[0];bankName="";bankDraft=-1;  // ↳ Setzt bankCrop auf seedCrops[0]
+        bankCrop=seedCrops[0];bankName="";bankDraft=-1;bankDiscard=false;  // ↳ Setzt bankCrop auf seedCrops[0]
         bankLine=bankTab=bankPage=bankFilter=bankOrder=bankLogPage=bankScope=bankMother=bankFather=bankMotherPage=bankFatherPage=0;  // ↳ Setzt bankLine auf bankTab=bankPage=bankFilter=bankOrder…
     }  // ↳ Ende von ResetSeedBank
     // Opens at a crop, a line or the line of a bed. A flowering bed leads to the crossing tab.
@@ -52,7 +52,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     string bankCaption="";  // ↳ Initialisiert bankCaption mit ""
     internal string SeedBankCaption=>bankCaption;  // ↳ SeedBankCaption liefert bankCaption
     internal bool SeedBankCaptionFits=>Body.GetStringSize(bankCaption,fontSize:15).X<=330;  // ↳ SeedBankCaptionFits liefert Body.GetStringSize(bankCaption,fontSize:15…
-    void SelectLine(int id){bankLine=id;bankLogPage=0;bankDraft=-1;}  // ↳ Definiert die Aktion SelectLine
+    // Die Hinweiszeile hat 1277 Pixel Platz. Vor einer Kürzung kann die Schrift bis auf 13 Pixel schrumpfen.
+    // Der Hofrang vergrößert die Auslese (BP-038.10).
+    internal string SelectionTip(string crop,Trait trait)=>$"Auslese auf {Genome.Traits[(int)trait]}: Beim Saatgewinnen von {Valley.Content.Goods[crop].Name} "+  // ↳ SelectionTip liefert $"Auslese auf {Genome.Traits[(int)trait]}:…
+        $"bleibt der beste von {V.SelectionPool} Nachkommen, dafür eine Saatportion weniger."+(V.SelectionOutlook() is {Length:>0} later?" "+later:"");  // ↳ Ergänzt die Deklaration von SelectionTip
+    internal bool SeedBankTipFits(string tip)=>Body.GetStringSize(tip,fontSize:13).X<=1277;  // ↳ SeedBankTipFits liefert Body.GetStringSize(tip,fontSize:13).X<…
+    void SelectLine(int id){bankLine=id;bankLogPage=0;bankDraft=-1;bankDiscard=false;}  // ↳ Definiert die Aktion SelectLine
     static string Portions(int n)=>n==1?"1 Portion":$"{n} Portionen";  // ↳ Portions liefert je nach n==1 entweder "1 Portion" oder $"{n} Portionen"
     // What a lot has done so far. These are counts of the lot, not traits of the line.
     static string Tally(Strain line,bool brief=false)=>brief?$"Gewonnen {line.Saved}   ·   Aussaaten {line.Sown}   ·   Ernte {line.Picked} Stück":  // ↳ Tally liefert je nach brief entweder $"Gewonnen {line… oder $"{Portions(line…
@@ -126,7 +131,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             selected:active,dark:true,size:16,control:"Saat wählen",  // ↳ Übergibt active
             advice:line.Trade?"Ohne Wahl nimmt die Aussaat zuerst Handelssaat, danach den ältesten eigenen Saatposten.":  // ↳ Übergibt line.Trade?"Ohne Wahl nimmt die Aussaat…
                 active?"Ein weiterer Klick hebt die Wahl auf. Dann folgt die Aussaat wieder dem Vorrat.":"Das nächste Beet dieser Kultur wird mit diesem Saatposten bestellt.");  // ↳ Ergänzt die Argumente von ChoiceButton
-        T(Portions(free)+" frei",1204,262,197,15,Sub,true);  // ↳ Ruft T auf
+        if(line.Trade)T(Portions(free)+" frei",1204,262,197,15,Sub,true);  // ↳ Ruft T auf, falls line.Trade
+        else{  // ↳ Führt den Alternativzweig aus
+            // Eigene Saat, die keiner mehr braucht, verlässt die Saatgutbank nach einer Rückfrage. Die Linie bleibt im Zuchtbuch.
+            var drop=V.CanDiscardSeed(bankLine);  // ↳ Initialisiert drop mit V.CanDiscardSeed(bankLine)
+            if(!drop.Ok)bankDiscard=false;  // ↳ Setzt bankDiscard auf false, falls !drop.Ok
+            RiskButton(1204,251,197,32,bankDiscard?"Ja, verwerfen":"Saat verwerfen",()=>{  // ↳ Ruft RiskButton auf
+                if(!bankDiscard){bankDiscard=true;return;}  // ↳ Führt den Zweig aus, wenn !bankDiscard
+                if(App.Act(V.DiscardSeed(bankLine)))bankDiscard=false;  // ↳ Setzt bankDiscard auf false, falls App.Act(V.DiscardSeed(bankLine))
+            },drop.Ok?null:drop.Message,bankDiscard,true,15,"Saat verwerfen",drop.Message+" Ihr Saatwert wird als Verlust gebucht.");  // ↳ Ende von anonyme Funktion
+        }  // ↳ Ende von Alternativzweig
         for(int i=0;i<bankTabs.Length;i++){  // ↳ Wiederholt den Schritt, solange i<bankTabs.Length
             int tab=i;  // ↳ Initialisiert tab mit i
             TabButton(639+i*199,336,191,40,bankTabs[i],()=>bankTab=tab,bankTab==i,size:17,control:"Zucht "+bankTabs[i]);  // ↳ Ruft TabButton auf
@@ -153,7 +167,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             var pick=trait;  // ↳ Initialisiert pick mit trait
             RowCard(new Rect2(639,y,788,32),"Auslese "+Genome.Traits[(int)trait],()=>App.Act(V.SetSelection(bankCrop,on?null:pick)),selected:on,  // ↳ Ruft RowCard auf
                 tip:on?$"Auslese auf {Genome.Traits[(int)trait]} aufheben. Jede Saatgewinnung bringt dann wieder die volle Saat.":  // ↳ Übergibt on?$"Auslese auf {Genome.Traits[(int)trait…
-                    $"Auslese auf {Genome.Traits[(int)trait]}: Beim Saatgewinnen von {Valley.Content.Goods[bankCrop].Name} bleibt von {Genome.Choice} Nachkommen der mit der höchsten Stufe in {Genome.Traits[(int)trait]}, dafür eine Saatportion weniger.",radius:8);  // ↳ Ergänzt die Argumente von RowCard
+                    SelectionTip(bankCrop,trait),radius:8);  // ↳ Ruft SelectionTip auf
             T(Genome.Traits[(int)trait],653,y+16,146,17,Ink,false,true);  // ↳ Ruft T auf
             // The pips are too small for the surface mapping of boxes, so they take the bright state colours directly.
             for(int i=0;i<5;i++)Box(804+i*20,y+9,15,14,i<=score?(score>=3?Positive:score<=1?Fault:Ochre):Botanical.Hover,4);  // ↳ Wiederholt den Schritt, solange i<5

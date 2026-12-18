@@ -290,6 +290,15 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(take>=value)inputs.Remove(key);else inputs[key]=value-take;  // ↳ Entfernt key aus inputs, falls take>=value
         if(take>0)Tally(to().Parts,part,take);  // ↳ Ruft Tally auf, falls take>0
     }  // ↳ Ende von UseInput
+    // Verworfene eigene Saat verlässt den Bestand mit ihrem anteiligen Wert als Verlust.
+    void DropInput(string key,int before){  // ↳ Definiert die Aktion DropInput
+        var inputs=Books.Inputs;  // ↳ Initialisiert inputs mit Books.Inputs
+        int gone=before-Supply(key);  // ↳ Initialisiert gone mit before-Supply(key)
+        if(gone<=0||!inputs.TryGetValue(key,out decimal value))return;  // ↳ Beendet den Aufruf, falls gone<=0||!inputs.TryGetValue(key,out…
+        decimal take=gone>=before?value:Euro.Round(value*gone/before);  // ↳ Initialisiert take mit je nach gone>=before entweder value oder Euro.Round…
+        if(take>=value)inputs.Remove(key);else inputs[key]=value-take;  // ↳ Entfernt key aus inputs, falls take>=value
+        if(take>0)CostToday().Written+=take;  // ↳ Ergänzt CostToday().Written um take, falls take>0
+    }  // ↳ Ende von UseInput
     void KeepInput(string account,string key,decimal cost){  // ↳ Definiert die Aktion KeepInput
         Tally(Books.Inputs,key,cost);  // ↳ Ruft Tally auf
         Tally(CostToday().Stocked,account,cost);  // ↳ Ruft Tally auf
