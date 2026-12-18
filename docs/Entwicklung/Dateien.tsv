@@ -87,7 +87,7 @@ docs/Hofgarten/Funktionen.psv	Quelle	Funktionsregister	–	–	UTF-8	–
 docs/Hofgarten/KI.psv	Quelle	Funktionsregister	–	–	UTF-8	–
 docs/Hofgarten/KI.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	–
 docs/Hofgarten/Konflikte.psv	Quelle	Funktionsregister	–	–	UTF-8	–
-docs/Hofgarten/Methoden-1.2.0.0.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	–
+docs/Hofgarten/Methoden-1.3.0.0.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	–
 docs/Hofgarten/Migration.psv	Quelle	Funktionsregister	–	–	UTF-8	–
 docs/Hofgarten/Module.tsv	Erzeugt	Funktionsregister	–	–	UTF-8	–
 docs/Hofgarten/Nachweise.psv	Quelle	Funktionsregister	–	–	UTF-8	–
@@ -115,6 +115,7 @@ docs/Weitental2/BOTANIK.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/BOTANIK_AUFTRAG.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/Betriebsvergleich.html	Erzeugt	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/FRISCHE.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
+docs/Weitental2/Freigaben/Windows-1.3.0.0.txt	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/GRAFIK.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/Konzept-Sommermorgen.png	Ressource	Spielhilfe und Fachtexte	–	–	Dateikennung	–
 docs/Weitental2/MASTER_CONCEPT.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
@@ -260,6 +261,7 @@ docs/Weitental2/Tests31/Fachmarkt-Linux.txt	Referenz	Prüfprotokoll und Messdate
 docs/Weitental2/Tests31/Fensterordnung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Freigabe-1.1-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Freigabe-1.2-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Freigabe-1.3-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Freigabe-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Frosthinweis-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Gartenbluete-Garten-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–

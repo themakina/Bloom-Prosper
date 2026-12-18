@@ -3,8 +3,7 @@ using Bloom;  // ↳ Importiert Bloom
 
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-// Pollen, leaves and dust in the picture travel in the stream that carries
-// leaves and seeds through the night in the core and that the wind map shows.
+// Laub und Staub folgen derselben Strömung wie die Windkarte und die nächtliche Samenausbreitung.
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
     static int FieldIndex(Cell c)=>(c.Z+36)*72+c.X+36;  // ↳ FieldIndex liefert (c.Z+36)*72+c.X+36
@@ -64,31 +63,37 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(sources[4*FieldIndex(new(9,-8))+2]==60&&sources[4*FieldIndex(new(-5,3))+2]==0&&field.LooseLeaves>=4,"Laub im Bild");  // ↳ Prüft „Laub im Bild“
         Must(sources[4*FieldIndex(new(0,-9))+3]>200&&sources[4*FieldIndex(new(-5,3))+3]==0  // ↳ Prüft „Blüten und Bodenhöhe“
             &&Math.Abs(sources[4*FieldIndex(new(0,-9))+1]-128)<=1,"Blüten und Bodenhöhe");  // ↳ Ergänzt die Argumente von Must
-        // On a gusty spring day pollen, leaves and dust are in the air, all
-        // over the valley; in rain and in a calm nothing lifts off the ground.
-        var life=World.AirLife;  // ↳ Initialisiert life mit World.AirLife
-        Must(life.Shows(0)&&life.Shows(4)&&life.Shows(5)&&!life.Shows(1),"Blütenstaub, Laub und Staub in Böen");  // ↳ Prüft „Blütenstaub, Laub und Staub in Böen“
-        Must(new[]{0,1,4,5}.All(k=>life.Node(k).CustomAabb==LivingAir.Reach)&&LivingAir.Reach.HasPoint(new(35,1,-35)),"Sichtbar im ganzen Tal");  // ↳ Prüft „Sichtbar im ganzen Tal“
+        var life=World.AirLife;  // ↳ Prüft die tatsächlich in der Spielwelt angelegten Partikelgruppen.
+        var groups=Enumerable.Range(0,LivingAir.Kinds).Select(k=>life.Node(k).Name.ToString());  // ↳ Liest die Namen direkt aus dem Szenenbaum.
+        Must(groups.SequenceEqual(["Herbstlaub","Wildbienen","Falter","Laubtreiben","Staub"])&&!World.HasNode("Blütenstaub"),"Keine goldenen Pollenpartikel");  // ↳ Schließt auch eine bloß ausgeblendete Pollengruppe aus.
+        Must(life.Shows(LivingAir.BlownLeaves)&&life.Shows(LivingAir.WindDust)&&!life.Shows(LivingAir.AutumnLeaves),"Laub und Staub in Frühlingsböen");  // ↳ Prüft beide Bodenquellen ohne fallendes Herbstlaub.
+        Must(new[]{LivingAir.AutumnLeaves,LivingAir.BlownLeaves,LivingAir.WindDust}.All(k=>life.Node(k).CustomAabb==LivingAir.Reach)&&LivingAir.Reach.HasPoint(new(35,1,-35)),"Sichtbar im ganzen Tal");  // ↳ Prüft die Reichweite der drei vom Wind getragenen Gruppen.
         // Blown leaves and dust start on the fields where they lie, up to
         // three to a field, and keep their seat while it stays in view.
         life.Ground(field.Pickup,field.Picks,new(1000,1000));  // ↳ Ruft life.Ground auf
         life.Ground(field.Pickup,field.Picks,new(0,0));life.Show(V.F.Season,V.F.Weather,1);  // ↳ Ruft life.Ground auf
-        var leafSeats=life.Seats(4).ToArray();  // ↳ Initialisiert leafSeats mit ein Array aus life.Seats(4)
-        var dustSeats=life.Seats(5).ToArray();  // ↳ Initialisiert dustSeats mit ein Array aus life.Seats(5)
+        var leafSeats=life.Seats(LivingAir.BlownLeaves).ToArray();  // ↳ Initialisiert leafSeats mit ein Array aus life.Seats(LivingAir.BlownLeaves)
+        var dustSeats=life.Seats(LivingAir.WindDust).ToArray();  // ↳ Initialisiert dustSeats mit ein Array aus life.Seats(LivingAir.WindDust)
         var leafFields=leafSeats.Where(s=>s>=0).Select(FieldOf).ToList();  // ↳ Initialisiert leafFields mit eine Liste aus leafSeats.Where(s=>s>=0).Select(FieldOf)
         Must(leafFields.Count==12&&leafFields.Distinct().Count()==4&&leafFields.All(c=>sources[4*FieldIndex(c)+2]>=8),"Laubtreiben startet am Laub");  // ↳ Prüft „Laubtreiben startet am Laub“
         Must(dustSeats.Count(s=>s>=0)==8&&dustSeats.Where(s=>s>=0).Select(FieldOf).All(c=>sources[4*FieldIndex(c)]>=3),"Staub startet am Kiesweg");  // ↳ Prüft „Staub startet am Kiesweg“
         life.Ground(field.Pickup,field.Picks,new(3,0));life.Show(V.F.Season,V.F.Weather,1);  // ↳ Ruft life.Ground auf
-        Must(life.Seats(4).SequenceEqual(leafSeats),"Laub behält seinen Platz");  // ↳ Prüft „Laub behält seinen Platz“
+        Must(life.Seats(LivingAir.BlownLeaves).SequenceEqual(leafSeats),"Laub behält seinen Platz");  // ↳ Prüft „Laub behält seinen Platz“
         life.Ground(field.Pickup,field.Picks,new(6,0));life.Show(V.F.Season,V.F.Weather,1);  // ↳ Ruft life.Ground auf
-        var shifted=life.Seats(4).ToArray();  // ↳ Initialisiert shifted mit ein Array aus life.Seats(4)
+        var shifted=life.Seats(LivingAir.BlownLeaves).ToArray();  // ↳ Initialisiert shifted mit ein Array aus life.Seats(LivingAir.BlownLeaves)
         Must(shifted.Length==leafSeats.Length&&shifted.Count(s=>s>=0)==9&&Enumerable.Range(0,shifted.Length)  // ↳ Prüft „Laub außer Sicht gibt seinen Platz frei“
             .All(n=>leafSeats[n]<0||FieldOf(leafSeats[n])==new Cell(-10,4)?shifted[n]<0:shifted[n]==leafSeats[n]),"Laub außer Sicht gibt seinen Platz frei");  // ↳ Ergänzt die Argumente von Enumerable.Range(0,shifted…
         V.F.Weather="rain";World.Display(V,.1f,false);  // ↳ Setzt V.F.Weather auf "rain"
-        Must(World.AirDetails==0&&!life.Shows(4)&&!life.Shows(5),"Nasses Laub und Staub bleiben liegen");  // ↳ Prüft „Nasses Laub und Staub bleiben liegen“
+        Must(World.AirDetails==0&&!life.Shows(LivingAir.BlownLeaves)&&!life.Shows(LivingAir.WindDust),"Nasses Laub und Staub bleiben liegen");  // ↳ Prüft „Nasses Laub und Staub bleiben liegen“
         V.F.Weather="cloud";World.Display(V,.1f,false);  // ↳ Setzt V.F.Weather auf "cloud"
-        life.Conditions(1,2,true);life.Show(0,"sun",1);  // ↳ Ruft life.Conditions auf
-        Must(life.Shows(0)&&!life.Shows(4)&&!life.Shows(5),"Ruhige Luft hebt nichts auf");  // ↳ Prüft „Ruhige Luft hebt nichts auf“
+        int quality=life.Quality;  // ↳ Merkt sich die aktuelle Grafikstufe für den weiteren Prüflauf.
+        life.Conditions(1,2,true);  // ↳ Auch bei trockenem Boden reicht diese Böe weder für Staub noch für Laub.
+        for(int level=0;level<=3;level++)foreach(int season in new[]{0,1}){  // ↳ Prüft jede Stufe im Frühling und Sommer bei hellem Sonnenschein.
+            life.Configure(level);life.Show(season,"sun",1);  // ↳ Wendet den Stufenwechsel in der geladenen Szene an.
+            Must(!life.Shows(LivingAir.BlownLeaves)&&!life.Shows(LivingAir.WindDust),"Ruhige Luft hebt nichts auf");  // ↳ Kontrolliert die Windschwellen auch nach einer Änderung der Grafikstufe.
+            Must(level==0?life.Visible==0:life.Shows(LivingAir.Bees)&&life.Shows(LivingAir.Butterflies),"Insektenflug ohne Blütenstaub");  // ↳ Alle aktiven Stufen erhalten Wildbienen und Falter.
+        }  // ↳ Ende der Stufen- und Jahreszeitenprobe.
+        life.Configure(quality);  // ↳ Stellt die ursprüngliche Dichte wieder her.
         World.Display(V,.1f,false);  // ↳ Ruft World.Display auf
         // The gust front, the cloud shadows and the drifting air move on at
         // the pace of each moment: a new wind does not throw them about.
@@ -132,6 +137,6 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Klima Sonne");yield return 0;  // ↳ Löst „Klima Sonne“ im Test aus
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
         Must(ValleyStore.Encode(V).SequenceEqual(save),"Luftfracht verändert den Hof");  // ↳ Prüft „Luftfracht verändert den Hof“
-        GD.Print($"OK LUFTFRACHT · Bild und Kern auf einer Strömung ({walls} Wandfelder) · Weg im Bild nach 12 m höchstens {MathF.Round(worst*100)} cm vom Kern · {dusty} Staubquellen, Laub auf {field.LooseLeaves} Feldern · Blütenstaub, Laubtreiben und Staub in Böen, nichts bei Regen und Windstille · Laubtreiben und Staub starten an ihren Feldern ({leafFields.Count} und {dustSeats.Count(s=>s>=0)} Plätze) und behalten sie · Böenfront und Wolkenschatten im Takt bei Windwechsel und Pause · Standortfenster mit Weg, Wirbel, Laub und Staub");  // ↳ Gibt $"OK LUFTFRACHT · Bild und Kern… aus
+        GD.Print($"OK LUFTFRACHT · Bild und Kern auf einer Strömung ({walls} Wandfelder) · Weg im Bild nach 12 m höchstens {MathF.Round(worst*100)} cm vom Kern · {dusty} Staubquellen, Laub auf {field.LooseLeaves} Feldern · keine Pollengruppe, Wildbienen und Falter auf allen aktiven Stufen im Frühling und Sommer, Laubtreiben und Staub nur bei Böen · Laubtreiben und Staub starten an ihren Feldern ({leafFields.Count} und {dustSeats.Count(s=>s>=0)} Plätze) und behalten sie · Böenfront und Wolkenschatten im Takt bei Windwechsel und Pause · Standortfenster mit Weg, Wirbel, Laub und Staub");  // ↳ Gibt $"OK LUFTFRACHT · Bild und Kern… aus
     }  // ↳ Ende von AirCargoChecks
 }  // ↳ Ende von Main

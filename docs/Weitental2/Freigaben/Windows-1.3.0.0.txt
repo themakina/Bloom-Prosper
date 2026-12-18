@@ -1,0 +1,10 @@
+Bloom & Prosper 1.3.0.0 · 18.12.2026 · Windows x64
+Spielcode 4fca0f9ac6584acccfab705b06c5f97ecd6749fa89c8bc086e7846c05b0e6acb
+Windows-Lauf https://github.com/themakina/Bloom-Prosper/actions/runs/50393499942
+Godot 4.8 .NET · .NET 11
+OK Export mit Build-Weitental.ps1 -Gezielt
+OK ZIP mit check_package.py --compare · 288119831 Bytes
+OK Spieltest.ps1 aus dem entpackten Paket mit -Referenz29
+OK Prüfsumme nach erneutem Download des Release-Entwurfs
+SHA256 1d1e57603c9cc4614eb873c49831919f0769bdc91c10f428330c74e16e3aa9d1 Bloom-Prosper-1.3.0.0-Windows-x64.zip
+Eine persönliche Spielabnahme mit Bild und Ton steht aus.
