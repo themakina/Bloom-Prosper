@@ -6,7 +6,7 @@
 
 - **Quellcode.** Verwende den [aktuellen Stand von main](https://github.com/themakina/Bloom-Prosper/commits/main/). Das [Godot-Projekt](native/Tal/project.godot) nutzt [TalCore](native/TalCore) und [Bloom.Core](native/Core). Die [Architekturübersicht](ARCHITECTURE.md) führt zu den zuständigen Dateien.
 - **Spielbare Version.** [Windows-Download und Prüfsumme](https://github.com/themakina/Bloom-Prosper/releases/latest) · [Änderungen je Version](CHANGELOG.md). Der Quell-Tag bezeichnet die freigegebenen Dateien. `main` kann bereits weitere Änderungen enthalten.
-- **Prüfstand 1.2.0.0.** Die [Freigabe](docs/Weitental2/Tests31/Freigabe-1.2-Linux.txt) bleibt der Bezugspunkt. Für den Entwicklungszweig gilt der [Linux-Lauf zum bereinigten Arbeitsbaum](docs/Weitental2/TESTING.md#bereinigter-arbeitsbaum-unter-linux) auf 252b0b04. Alle [Code- und Ergebnisstände](docs/Hofgarten/Pruefstand.json) und die [Prüfungen seit 1.0.0.0](docs/Weitental2/TESTING.md#was-kam-nach-1000-hinzu) sind getrennt dokumentiert.
+- **Prüfstand 1.2.0.0.** Die [Freigabe](docs/Weitental2/Tests31/Freigabe-1.2-Linux.txt) bleibt der Bezugspunkt. Für den Entwicklungszweig gilt der [Linux-Lauf zum bereinigten Arbeitsbaum](docs/Weitental2/TESTING.md#bereinigter-arbeitsbaum-unter-linux) auf f9e57a92. Die zusätzliche Wegprobe prüft 23 Fälle mit 1.633 Hilfseinträgen. Alle [Code- und Ergebnisstände](docs/Hofgarten/Pruefstand.json) und die [Prüfungen seit 1.0.0.0](docs/Weitental2/TESTING.md#was-kam-nach-1000-hinzu) sind getrennt dokumentiert.
 
 ## Wo weiterarbeiten?
 

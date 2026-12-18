@@ -1,6 +1,6 @@
 # Registerprüfung · 1.2.0.0 · 2026-12-18
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...252b0b04eefb530b0f814d1890c37eee21904440abe18a9178ec74e2dfd373a4) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/86d2d4de3c945f4d70848675341823ed5623fcfbf744efadda3fc7ddfaa3a2e8) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.2.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...f9e57a92426c387a33f1c46a327654bbb9ff585d3ed6953a6547f25ddbc751ea) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/220c32e6f054d46a4e41409dd71772403ce2457ad4d902bc573cb1364bd5cc87) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.2.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 455 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
@@ -11,7 +11,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 | Themen mit eigener Untergliederung | 59 | 73 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 588, neu 3252, verschoben und geändert 11, Überarbeitet 46. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 590, neu 3252, verschoben und geändert 11, Überarbeitet 46. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -39,6 +39,8 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 10. **BP-121 · Dauerhafter Mechanik-Audit** · Die weiteren Themen fachlich teilen, ältere Belege neu bewerten und die noch offenen Bedienwege einzeln durchspielen.
 
 ## Befunde und Grenzen
+
+- BP-115.04, BP-117 und BP-137 · Der [Linux-Lauf zum Wegvergleich](https://github.com/themakina/Bloom-Prosper/blob/220c32e6f054d46a4e41409dd71772403ce2457ad4d902bc573cb1364bd5cc87/docs/Weitental2/Tests31/Wegvergleich-Linux.txt) prüft den vollständigen Spielkern und Godot ohne Bildausgabe. Die gesonderte Wegprobe prüft 1.633 Hilfseinträge in 23 Fällen. Sie vergleicht 20 davon mit den beiden ursprünglichen Prüfsummenreihen. Weitere elf Testgruppen prüfen ältere Spielstände.
 
 - BP-008 und BP-115 · Der [vollständige Linux-Lauf nach der Auslagerung](https://github.com/themakina/Bloom-Prosper/blob/86d2d4de3c945f4d70848675341823ed5623fcfbf744efadda3fc7ddfaa3a2e8/docs/Weitental2/Tests31/Altbestand-Linux.txt) prüft den Spielkern und Godot ohne die beiden alten Anwendungen. Der [Archivweg](https://github.com/themakina/Bloom-Prosper/tree/81df079e4bafbd10081b274b15d4dea78f5a8ecaf7a24e96615f4ea3b5ee4586) erhält die Herkunft der 2D-Methoden. Ältere Prüfstände und aktive Eingabedaten sind getrennt.
 

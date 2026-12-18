@@ -32,7 +32,23 @@ Der [zweite Lauf](Tests31/Pruefhelfer-Linux.txt) auf [80922cf1](https://github.c
 
 Der [Lauf auf 252b0b04](Tests31/Altbestand-Linux.txt) enthält nach dem Entfernen der ausgemusterten HTML- und 2D-Fassungen 513 OK-Zeilen. Die vollständige Kette mit den Hilfezielen gilt für den aktiven 3D-Client ohne Bildausgabe. Die [früheren Anwendungen und Berichte](../../Historie/Dokumentation/README.md) liegen in einem festen Git-Stand.
 
-Die historischen Ladeproben laufen mit `dotnet run --project native/Checks -c Release`. Die [Wegprobe](../../native/Tools/Wegprobe/Program.cs) nutzt frühere Spielstände, der [Betriebsvergleich](../../native/Tools/Betriebsvergleich/bericht.py) und die [technische Messprobe](../../native/Tools/messprobe.py) benötigen gezielt aufbewahrte Daten. Die aktive Nachweiskette liegt in [Tests31](Tests31).
+Der [Linux-Lauf nach der Aktualisierung der Wegprobe](Tests31/Wegvergleich-Linux.txt) auf [f9e57a92](https://github.com/themakina/Bloom-Prosper/commit/f9e57a92426c387a33f1c46a327654bbb9ff585d3ed6953a6547f25ddbc751ea) enthält 513 OK-Zeilen. Die nachfolgenden Vergleiche laufen separat.
+
+## Vergleich mit früheren Spielständen und Messdaten
+
+Diese Prüfungen benötigen die im Projekt behaltenen Vergleichsdaten. Im Projektordner ausführen. Für die letzte Probe muss PowerShell als `pwsh` verfügbar sein.
+
+```sh
+dotnet run --project native/Checks -c Release
+dotnet run --project native/Tools/Wegprobe -c Release
+python3 -B native/Tools/Betriebsvergleich/bericht.py --check
+python3 -B native/Tools/frische.py docs/Weitental2/Tests18
+python3 -B native/Tools/messprobe.py
+```
+
+Die [Wegprobe](../../native/Tools/Wegprobe/Program.cs) vergleicht 20 Höfe mit zwei historischen Prüfsummenreihen. Sie berücksichtigt die damalige Liste der Hilfeziele und die spätere Ergänzung der Sortenfrage beim Beetvergleich. Die Prüfsummen bleiben unverändert. Zwei Höfe aus 0.2.0.29 und der heutige Sommergarten haben keine alten Vergleichswerte. Bei allen 23 Fällen müssen die 1.633 aktuellen Hilfseinträge vor und nach dem Laden übereinstimmen. Im Sommergarten prüft sie zusätzlich vier Direktziele.
+
+Die historischen Ladeproben prüfen frühere Speicherstände. Der [Betriebsvergleich](../../native/Tools/Betriebsvergleich/bericht.py) rekonstruiert den früheren Bericht. Die [Frischeprüfung](../../native/Tools/frische.py) rechnet die Reihen nach. Die [Messprobe](../../native/Tools/messprobe.py) prüft aufgezeichnete Zahlen und absichtlich verfälschte Eingaben ohne neue Bildaufnahmen. Die aktuellen Linux-Protokolle liegen in [Tests31](Tests31).
 
 ## Blätter, Beetformen und Mischkulturen unter Linux
 

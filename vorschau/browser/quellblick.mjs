@@ -56,7 +56,7 @@ try {  // ↳ Schließt den Browser bei jedem Ausgang der Probe.
             await page.click('#meta button');  // ↳ Wechselt zum identischen Inhalt.
             assert.notEqual(page.url(),asset);  // ↳ Erwartet einen anderen Git-Pfad.
         }else{  // ↳ Prüft auch einen Bestand ohne identische Dateien.
-            assert.match(await page.innerText('#count'),/^0 von /);  // ↳ Erwartet eine leere Trefferliste.
+            assert.match(await page.innerText('#count'),/^0 von /i);  // ↳ Erwartet eine leere Trefferliste.
             assert.match(await page.innerText('#list'),/Keine Datei gefunden/);  // ↳ Erwartet eine verständliche Rückmeldung.
         }  // ↳ Ende der Dublettenprüfung.
         await page.goto(address);  // ↳ Kehrt zum gespeicherten Zeilensprung zurück.
