@@ -1,4 +1,0 @@
-OK Wiederaufnahme · 0.2.0.7 · 1eaabaf68edcff46164a2bf9c1c671d836ec57f9 · 648 Dateien · 13 Refs · 644198c10d5b71246dde741e3362354db7d038d68edb5a58b5d7af5829337776
-OK Symbole · Überladungen, Verschieben, Änderung, Zugang, Verlust, Top-Level und Dubletten
-OK Archiv · lokales Testbundle, falscher Abstand, Vorprüfung, Tags, Zweige, Wiederholung, Kollision, HEAD und Arbeitsbaum. Kein Alpha-Import.
-OK Wiederaufnahme · falsche Version, abweichender Zweig, Fremddatei und veränderter Inhalt abgelehnt

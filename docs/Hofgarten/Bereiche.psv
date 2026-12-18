@@ -1,9 +1,8 @@
 # Federführung, weitere Berührungspunkte | Rolle | Verzeichnis ab Wurzel | Dateinamen (ohne .cs, sonst mit Endung)
-008|Altclient|native/Client|*.cs
 112|Altprüfung|native/Checks|*.cs
 065|Vorschau|vorschau|**/*.cs
 113|Kern|native/Core|Models catalog.json
-032 040 030|Kern|native/Core|Cultivation
+032 040 030 031 034|Kern|native/Core|Cultivation
 080 083|Kern|native/Core|Director
 069 122|Kern|native/Core|Euro Measures Decimals
 013|Kern|native/Core|Geometry
@@ -26,6 +25,8 @@
 139 114|Client|native/Tal|ContentWindow
 130 105|Client|native/Tal|Controls
 032 031 035 101|Client|native/Tal|Crops PlantForms
+030 031 101 035|Client|native/Tal|FreeBeds
+030 031|Kern|native/TalCore|BedOutline BedSections
 103|Client|native/Tal|Daylight WeatherView WindField PlantSignals LivingAir
 013|Client|native/Tal|EarthPanel
 104|Client|native/Tal|FarmAudio FarmAmbience FarmMusic SoundWindow
@@ -44,8 +45,8 @@
 066 064|Client|native/Tal|BudgetBook
 024 042|Client|native/Tal|GardenPanelRoute MorningPanel RouteBookWindow
 136|Client|native/Tal|GuideSheet
-140 017|Client|native/Tal|Handles
-140 017 030|Client|native/Tal|Sketch SketchPanel
+140 017 030|Client|native/Tal|Handles
+140 017 030 031 046|Client|native/Tal|Sketch SketchPanel
 060 061|Client|native/Tal|HarvestPanel
 105 132|Client|native/Tal|Hud Layout
 063|Client|native/Tal|InspectionWindow LotWindow
@@ -110,7 +111,8 @@
 044 134|Kern|native/TalCore|Fixtures
 050 051|Kern|native/TalCore|Flock
 064|Kern|native/TalCore|Freight
-032|Kern|native/TalCore|GardenDiary Habitat Succession PlantResponse Individuals GroundCare PlantGuidance
+032|Kern|native/TalCore|GardenDiary Habitat Succession PlantResponse Individuals PlantGuidance
+032 034 046|Kern|native/TalCore|GroundCare
 032 103 106|Kern|native/TalCore|Microclimate Airflow
 032 046 103|Kern|native/TalCore|PlantMechanics
 103 046 106|Kern|native/TalCore|AirCargo
@@ -149,7 +151,7 @@
 004|Kerntest|native/TalTests|ClockTests
 114|Kerntest|native/TalTests|ContentTests
 111|Kerntest|native/TalTests|ContinuityTests MigrationTests
-030|Kerntest|native/TalTests|ContourTests ShapeTests
+030 031 042|Kerntest|native/TalTests|ContourTests ShapeTests
 064|Kerntest|native/TalTests|DispatchTests
 010|Kerntest|native/TalTests|ExpansionTests
 117|Kerntest|native/TalTests|FarmSeasons GardenYears LogisticsMatrix BalanceTrials
@@ -168,7 +170,7 @@
 068 064|Kerntest|native/TalTests|LogisticsTests
 063|Kerntest|native/TalTests|LotChecks
 034|Kerntest|native/TalTests|OrchardTests
-034 103 106|Kerntest|native/TalTests|HabitatTests
+034 103 106 046|Kerntest|native/TalTests|HabitatTests
 130|Kerntest|native/TalTests|PaletteTests PrecisionTests
 032|Kerntest|native/TalTests|PlayTests
 069|Kerntest|native/TalTests|PriceTests
@@ -184,7 +186,10 @@
 070|Kerntest|native/TalTests|WorkshopTests
 033|Kerntest|native/TalTests|ZoneTests
 117|Labor|native/Tools|Anbauprobe/Program.cs Langzeit/Program.cs Lieferprobe/Program.cs Teichlabor/Program.cs
-115|Prüfwerkzeug|native/Tools|Methoden/Program.cs Methoden/Structure.cs Methoden/GuideAudit.cs
+115 080 082 070 103 134|Kerntest|native/TalTests|FarmFixtures
+115|Prüfwerkzeug|native/Tools|quellblick.py quellblick.html.in zeilenhilfe.py Probe.props
+115|Prüfwerkzeug|vorschau/browser|quellblick.mjs
+115|Prüfwerkzeug|native/Tools|Methoden/Program.cs Methoden/Structure.cs Methoden/GuideAudit.cs Methoden/Zeilen.cs
 137 117|Wegprobe|native/Tools|Wegprobe/Program.cs
 068|Client|native/Tal|CoolingComparison
 136 138|Client|native/Tal|DecisionGuide Knowledge DetailReturn
@@ -216,7 +221,7 @@
 137|Kerntest|native/TalTests|CounselTests
 103 101|Client|native/Tal|SolarCycle SkyLight LensPass
 101 103 120|Clienttest|native/Tal|WeatherChecks GeometryBudget
-101 035 032 006 030 015|Clienttest|native/Tal|ArtChecks GardenChecks
+101 035 032 006 030 015 034 046 031 042|Clienttest|native/Tal|ArtChecks GardenChecks
 118|Paketprüfung|native/TalTests|Build-Weitental.ps1 Test-Weitental.ps1 SPIELSTART.txt check_package.py Forward-Plus.cmd
 117 119 120|Messwerkzeug|native/TalTests|Bildvergleich.ps1
 117 119 120|Prüfwerkzeug|native/Tools|bildvergleich.py

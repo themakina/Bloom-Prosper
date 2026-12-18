@@ -1,220 +1,220 @@
-using Godot;
-namespace Tal;
+using Godot;  // ↳ Importiert Godot
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public partial class Main
-{
-    IEnumerable<int> FreightChecks(){
-        if(!Testing)throw new InvalidOperationException("Nur im Testhof.");
-        phase="Lieferungen";
-        LoadWorld(Valley.Create(263));yield return 0;
-        var start=ValleyStore.Encode(V);
-        Open("shop");yield return 0;Hit("Lieferungen");yield return 0;yield return 0;
-        Shot("lieferstart");
-        Must(Frozen&&Panel=="freight"&&!Ui.Named("Dorfrunde starten"),"Kein Auftrag ohne Ware");
-        Hit("Kühltechnik");yield return 0;yield return 0;Shot("kuehlplanung");
-        Must(!Ui.Named("Zelle einbauen")&&start.SequenceEqual(ValleyStore.Encode(V)),"Kein Gratisstart");
-        Hit("Pläne");yield return 0;Ui.Widget<HSlider>("tour.days").Value=7;yield return 0;
-        Hit("Lieferplan speichern");yield return 0;yield return 0;
-        int firstPlan=V.RouteBook.Single().Id;
-        Must(V.F.Money==32&&V.RouteBook.Single().Next==8&&V.Trip==null,"Vorlage ohne Arbeit");
-        Shot("planbuch");Hit("Vorlage "+firstPlan);yield return 0;
-        Hit("Pläne");yield return 0;Hit("Plan löschen "+firstPlan);yield return 0;
-        Hit("Plan löschen "+firstPlan);yield return 0;Must(V.RouteBook.Count==0,"Vorlage löschen");
-        Open("");
+public partial class Main  // ↳ Definiert die Klasse Main
+{  // ↳ Beginn von Main
+    IEnumerable<int> FreightChecks(){  // ↳ Definiert FreightChecks mit Rückgabetyp IEnumerable<int>
+        if(!Testing)throw new InvalidOperationException("Nur im Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
+        phase="Lieferungen";  // ↳ Setzt phase auf "Lieferungen"
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
+        var start=ValleyStore.Encode(V);  // ↳ Initialisiert start mit ValleyStore.Encode(V)
+        Open("shop");yield return 0;Hit("Lieferungen");yield return 0;yield return 0;  // ↳ Ruft Open mit "shop" auf
+        Shot("lieferstart");  // ↳ Ruft Shot mit "lieferstart" auf
+        Must(Frozen&&Panel=="freight"&&!Ui.Named("Dorfrunde starten"),"Kein Auftrag ohne Ware");  // ↳ Prüft „Kein Auftrag ohne Ware“
+        Hit("Kühltechnik");yield return 0;yield return 0;Shot("kuehlplanung");  // ↳ Löst „Kühltechnik“ im Test aus
+        Must(!Ui.Named("Zelle einbauen")&&start.SequenceEqual(ValleyStore.Encode(V)),"Kein Gratisstart");  // ↳ Prüft „Kein Gratisstart“
+        Hit("Pläne");yield return 0;Ui.Widget<HSlider>("tour.days").Value=7;yield return 0;  // ↳ Löst „Pläne“ im Test aus
+        Hit("Lieferplan speichern");yield return 0;yield return 0;  // ↳ Löst „Lieferplan speichern“ im Test aus
+        int firstPlan=V.RouteBook.Single().Id;  // ↳ Initialisiert firstPlan mit V.RouteBook.Single().Id
+        Must(V.F.Money==32&&V.RouteBook.Single().Next==8&&V.Trip==null,"Vorlage ohne Arbeit");  // ↳ Prüft „Vorlage ohne Arbeit“
+        Shot("planbuch");Hit("Vorlage "+firstPlan);yield return 0;  // ↳ Ruft Shot mit "planbuch" auf
+        Hit("Pläne");yield return 0;Hit("Plan löschen "+firstPlan);yield return 0;  // ↳ Löst „Pläne“ im Test aus
+        Hit("Plan löschen "+firstPlan);yield return 0;Must(V.RouteBook.Count==0,"Vorlage löschen");  // ↳ Ruft Hit auf
+        Open("");  // ↳ Ruft Open mit "" auf
         // Counted arrivals in an isolated upgraded test farm.
-        V.F.Money=500;
-        var ok=V.Build("shed",new(4,3));Must(ok.Ok,ok.Message);
-        foreach(var item in new[]{"carp","radish","tomato","egg"}){
-            V.F.Bag[item][1]+=3;
-            for(int i=0;i<3;i++)V.S.Lots.Add(new(V.F.Next++,item,1,1,V.F.Day,V.F.Day+Valley.ShelfLife(item)-1));
-        }
-        Must(V.Upgrade().Ok,"Traglast");
-        var shed=V.At(new(4,3))!;
-        Inspect(shed.Id,false);yield return 0;
-        Hit("Kühltechnik");yield return 0;Hit("Zelle einbauen");yield return 0;
-        Must(V.RackCapacity(shed.Id)==12&&World.HasRotor(shed.Id),"Kühlmodul im Bestand und Modell");
-        Hit("Dach montieren");yield return 0;
-        Choose("cold.mode",2);yield return 0;
-        Ui.Widget<HSlider>("cold.cap").Value=87;yield return 0;yield return 0;
-        Must(V.Cold(shed.Id) is {Solar:true,Ceiling:87,Mode:2},"Einstellung übernehmen");
-        Hit("Ware einlagern");yield return 0;
-        Choose("tour.end",0);yield return 0;
-        Choose("tour.priority",1);yield return 0;
-        Choose("tour.end",1);yield return 0;
-        var snapshot=ValleyStore.Encode(V);
-        Ui.Widget<HSlider>("tour.limit").Value=12;yield return 0;yield return 0;
-        Must(snapshot.SequenceEqual(ValleyStore.Encode(V)),"Planung verändert Lager");
-        Hit("Zum Planbuch");yield return 0;Hit("Lieferplan speichern");yield return 0;
-        Must(!Ui.Named("Lieferplan speichern"),"Verdeckte Dorfoption erzeugt kein Duplikat");
-        Hit("Vorlage "+V.RouteBook.Single().Id);yield return 0;yield return 0;
-        Shot("umladen");Hit("Umlagern");yield return 0;
-        Must(V.Trip is {Loaded:false,Units:12},"Umlagern beauftragt");
-        Drain();yield return 0;yield return 0;
-        Must(V.Stored(shed.Id)==12&&World.CoolingNow(shed.Id)&&V.RouteBook.Single().Completed==1,"Eingelagert, Gerät aktiv");
-        World.Focus(WorldView.Locate(shed)+Vector3.Up*.4f,12);World.Pitch=.6f;World.Yaw=.62f;
-        yield return 0;yield return 0;Shot("solardach");
-        Open("shop");yield return 0;Hit("Lieferungen");yield return 0;
-        var unchanged=ValleyStore.Encode(V);
-        Choose("tour.end",1);yield return 0;
-        Ui.Widget<HSlider>("tour.limit").Value=5;yield return 0;
-        Hit("Alternativen prüfen");yield return 0;
-        Hit("Alternative 1");yield return 0;
-        Must(Ui.HasAction("Umlagern")&&Ui.Widget<OptionButton>("tour.start").Selected==1&&
-            Ui.Widget<HSlider>("tour.limit").Value==5,"Teilmenge zum Hof planen");
-        Hit("Vorigen Entwurf laden");yield return 0;
-        Must(!Ui.HasAction("Umlagern")&&Ui.Widget<OptionButton>("tour.start").Selected==0&&
-            Ui.Widget<OptionButton>("tour.end").Selected==1,"Alte Tour zurück");
-        Hit("Kühlzelle öffnen");yield return 0;Hit("Platz schaffen");yield return 0;
-        Must(Ui.HasAction("Umlagern")&&V.Trip==null&&unchanged.SequenceEqual(ValleyStore.Encode(V)),"Nur einen Rückweg planen");
-        GD.Print("OK TOURENTWURF 3D · volle Kühlzelle, Teilmenge, Rückweg und Wiederherstellung ohne Reservierung");
-        Hit("Kühltechnik");yield return 0;Hit("Stufen vergleichen");yield return 0;
-        KeyPress(Key.F1);yield return 0;Must(Ui.GuideTopic=="cool","Passende Anleitung im Vergleich");
-        KeyPress(Key.Escape);yield return 0;
-        Hit("Kühlstufe 1");yield return 0;Ui.Widget<HSlider>("trial.limit").Value=0;yield return 0;
-        Hit("Hofkasse prüfen");yield return 0;Hit("Zum Kühlvergleich");yield return 0;
-        Must(Ui.Widget<HSlider>("trial.limit").Value==0&&unchanged.SequenceEqual(ValleyStore.Encode(V)),"Limit nur im Entwurf");
-        Hit("Einstellungen übernehmen");yield return 0;
-        Must(V.Cold(shed.Id) is {Mode:1,Ceiling:0}&&V.S.Flow!.Paid==0,"Erst nach Bestätigung speichern");
-        Hit("Stufen vergleichen");yield return 0;Hit("Kühlstufe 2");yield return 0;
-        Ui.Widget<HSlider>("trial.limit").Value=87;yield return 0;
-        Hit("Einstellungen übernehmen");yield return 0;
+        V.F.Money=500;  // ↳ Setzt V.F.Money auf 500
+        var ok=V.Build("shed",new(4,3));Must(ok.Ok,ok.Message);  // ↳ Initialisiert ok mit V.Build("shed",new(4,3))
+        foreach(var item in new[]{"carp","radish","tomato","egg"}){  // ↳ Verarbeitet jedes item aus new[]{"carp","radish","tomato","egg"}
+            V.F.Bag[item][1]+=3;  // ↳ Ergänzt V.F.Bag[item][1] um 3
+            for(int i=0;i<3;i++)V.S.Lots.Add(new(V.F.Next++,item,1,1,V.F.Day,V.F.Day+Valley.ShelfLife(item)-1));  // ↳ Wiederholt den Schritt, solange i<3
+        }  // ↳ Ende von Schleife über new[]{"carp","radish"…
+        Must(V.Upgrade().Ok,"Traglast");  // ↳ Prüft „Traglast“
+        var shed=V.At(new(4,3))!;  // ↳ Initialisiert shed mit V.At(new(4,3))!
+        Inspect(shed.Id,false);yield return 0;  // ↳ Ruft Inspect auf
+        Hit("Kühltechnik");yield return 0;Hit("Zelle einbauen");yield return 0;  // ↳ Löst „Kühltechnik“ im Test aus
+        Must(V.RackCapacity(shed.Id)==12&&World.HasRotor(shed.Id),"Kühlmodul im Bestand und Modell");  // ↳ Prüft „Kühlmodul im Bestand und Modell“
+        Hit("Dach montieren");yield return 0;  // ↳ Löst „Dach montieren“ im Test aus
+        Choose("cold.mode",2);yield return 0;  // ↳ Ruft Choose auf
+        Ui.Widget<HSlider>("cold.cap").Value=87;yield return 0;yield return 0;  // ↳ Setzt Ui.Widget<HSlider>("cold.cap")… auf 87
+        Must(V.Cold(shed.Id) is {Solar:true,Ceiling:87,Mode:2},"Einstellung übernehmen");  // ↳ Prüft „Einstellung übernehmen“
+        Hit("Ware einlagern");yield return 0;  // ↳ Löst „Ware einlagern“ im Test aus
+        Choose("tour.end",0);yield return 0;  // ↳ Ruft Choose auf
+        Choose("tour.priority",1);yield return 0;  // ↳ Ruft Choose auf
+        Choose("tour.end",1);yield return 0;  // ↳ Ruft Choose auf
+        var snapshot=ValleyStore.Encode(V);  // ↳ Initialisiert snapshot mit ValleyStore.Encode(V)
+        Ui.Widget<HSlider>("tour.limit").Value=12;yield return 0;yield return 0;  // ↳ Setzt Ui.Widget<HSlider>("tour… auf 12
+        Must(snapshot.SequenceEqual(ValleyStore.Encode(V)),"Planung verändert Lager");  // ↳ Prüft „Planung verändert Lager“
+        Hit("Zum Planbuch");yield return 0;Hit("Lieferplan speichern");yield return 0;  // ↳ Löst „Zum Planbuch“ im Test aus
+        Must(!Ui.Named("Lieferplan speichern"),"Verdeckte Dorfoption erzeugt kein Duplikat");  // ↳ Prüft „Verdeckte Dorfoption erzeugt kein Duplikat“
+        Hit("Vorlage "+V.RouteBook.Single().Id);yield return 0;yield return 0;  // ↳ Ruft Hit auf
+        Shot("umladen");Hit("Umlagern");yield return 0;  // ↳ Ruft Shot mit "umladen" auf
+        Must(V.Trip is {Loaded:false,Units:12},"Umlagern beauftragt");  // ↳ Prüft „Umlagern beauftragt“
+        Drain();yield return 0;yield return 0;  // ↳ Ruft Drain auf
+        Must(V.Stored(shed.Id)==12&&World.CoolingNow(shed.Id)&&V.RouteBook.Single().Completed==1,"Eingelagert, Gerät aktiv");  // ↳ Prüft „Eingelagert, Gerät aktiv“
+        World.Focus(WorldView.Locate(shed)+Vector3.Up*.4f,12);World.Pitch=.6f;World.Yaw=.62f;  // ↳ Ruft World.Focus auf
+        yield return 0;yield return 0;Shot("solardach");  // ↳ Gibt 0 als nächsten Wert aus
+        Open("shop");yield return 0;Hit("Lieferungen");yield return 0;  // ↳ Ruft Open mit "shop" auf
+        var unchanged=ValleyStore.Encode(V);  // ↳ Initialisiert unchanged mit ValleyStore.Encode(V)
+        Choose("tour.end",1);yield return 0;  // ↳ Ruft Choose auf
+        Ui.Widget<HSlider>("tour.limit").Value=5;yield return 0;  // ↳ Setzt Ui.Widget<HSlider>("tour… auf 5
+        Hit("Alternativen prüfen");yield return 0;  // ↳ Löst „Alternativen prüfen“ im Test aus
+        Hit("Alternative 1");yield return 0;  // ↳ Löst „Alternative 1“ im Test aus
+        Must(Ui.HasAction("Umlagern")&&Ui.Widget<OptionButton>("tour.start").Selected==1&&  // ↳ Prüft „Teilmenge zum Hof planen“
+            Ui.Widget<HSlider>("tour.limit").Value==5,"Teilmenge zum Hof planen");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Hit("Vorigen Entwurf laden");yield return 0;  // ↳ Löst „Vorigen Entwurf laden“ im Test aus
+        Must(!Ui.HasAction("Umlagern")&&Ui.Widget<OptionButton>("tour.start").Selected==0&&  // ↳ Prüft „Alte Tour zurück“
+            Ui.Widget<OptionButton>("tour.end").Selected==1,"Alte Tour zurück");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Hit("Kühlzelle öffnen");yield return 0;Hit("Platz schaffen");yield return 0;  // ↳ Löst „Kühlzelle öffnen“ im Test aus
+        Must(Ui.HasAction("Umlagern")&&V.Trip==null&&unchanged.SequenceEqual(ValleyStore.Encode(V)),"Nur einen Rückweg planen");  // ↳ Prüft „Nur einen Rückweg planen“
+        GD.Print("OK TOURENTWURF 3D · volle Kühlzelle, Teilmenge, Rückweg und Wiederherstellung ohne Reservierung");  // ↳ Gibt "OK TOURENTWURF 3D · volle… aus
+        Hit("Kühltechnik");yield return 0;Hit("Stufen vergleichen");yield return 0;  // ↳ Löst „Kühltechnik“ im Test aus
+        KeyPress(Key.F1);yield return 0;Must(Ui.GuideTopic=="cool","Passende Anleitung im Vergleich");  // ↳ Ruft KeyPress mit Key.F1 auf
+        KeyPress(Key.Escape);yield return 0;  // ↳ Ruft KeyPress mit Key.Escape auf
+        Hit("Kühlstufe 1");yield return 0;Ui.Widget<HSlider>("trial.limit").Value=0;yield return 0;  // ↳ Löst „Kühlstufe 1“ im Test aus
+        Hit("Hofkasse prüfen");yield return 0;Hit("Zum Kühlvergleich");yield return 0;  // ↳ Löst „Hofkasse prüfen“ im Test aus
+        Must(Ui.Widget<HSlider>("trial.limit").Value==0&&unchanged.SequenceEqual(ValleyStore.Encode(V)),"Limit nur im Entwurf");  // ↳ Prüft „Limit nur im Entwurf“
+        Hit("Einstellungen übernehmen");yield return 0;  // ↳ Löst „Einstellungen übernehmen“ im Test aus
+        Must(V.Cold(shed.Id) is {Mode:1,Ceiling:0}&&V.S.Flow!.Paid==0,"Erst nach Bestätigung speichern");  // ↳ Prüft „Erst nach Bestätigung speichern“
+        Hit("Stufen vergleichen");yield return 0;Hit("Kühlstufe 2");yield return 0;  // ↳ Löst „Stufen vergleichen“ im Test aus
+        Ui.Widget<HSlider>("trial.limit").Value=87;yield return 0;  // ↳ Setzt Ui.Widget<HSlider>("trial… auf 87
+        Hit("Einstellungen übernehmen");yield return 0;  // ↳ Löst „Einstellungen übernehmen“ im Test aus
         // Confirming both changes leaves notices in the farm inbox.
-        var afterChange=ValleyStore.Decode(ValleyStore.Encode(V));
-        Must(afterChange.Cold(shed.Id) is {Mode:2,Ceiling:87}&&afterChange.Notices.Count>0,"Gespeicherte Änderung");
-        afterChange.S.Guide=ValleyStore.Decode(unchanged).S.Guide;
-        Must(unchanged.SequenceEqual(ValleyStore.Encode(afterChange)),"Außer der Hofpost alles wie zuvor");
-        GD.Print("OK STROMPLAN 3D · Stufe und Limit testen, Hofkasse, zurück zum Entwurf, Übernahme ohne Vorabzahlung");
-        Open("");Must(V.Finish().Ok,"Erste Kühlperiode");
-        var previewNight=ValleyStore.Encode(V);
-        var night=V.ForecastNight();
-        Must(night.Saved==3&&night.Loss==0,"Vorhersage Fisch");
-        Open("day");yield return 0;yield return 0;
-        Hit("Nachtvorschau");yield return 0;yield return 0;Shot("nachtblick");
-        Hit("Zum Ausruhen");yield return 0;Must(Panel=="day","Zurück zur Ruhe");
-        Hit("Nachtvorschau");yield return 0;Hit("Frist "+night.Items.First().Lot);yield return 0;
-        Must(Panel=="freight","Direkt zur betroffenen Charge");
-        Hit("Charge vergleichen");yield return 0;yield return 0;
-        Must(Ui.Named("Zur Tourplanung"),"Angebote für fällige Ware");
-        yield return 0;
-        Open("");Must(previewNight.SequenceEqual(ValleyStore.Encode(V)),"Vorschau hat gebucht");
-        Must(V.Finish().Ok,"Zweite Kühlperiode");
-        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
-        Must(V.Stock==12&&V.S.Flow!.Meter.Count==2,"Fische gerettet");
-        Open("shop");yield return 0;Hit("Lieferungen");yield return 0;Hit("Kühltechnik");yield return 0;yield return 0;
-        Shot("kuehlraum");Hit("Chargen");yield return 0;Hit("Bestand 0");yield return 0;yield return 0;
-        Shot("herkunft");Hit("Charge ausliefern");yield return 0;
-        Choose("tour.lot",0);yield return 0;Choose("tour.priority",1);yield return 0;
-        Ui.Widget<HSlider>("tour.limit").Value=12;yield return 0;yield return 0;Shot("dorfrunde");
-        var stage=ValleyStore.Encode(V);
-        Hit("Absatz vergleichen");yield return 0;
-        Choose("paths.order",3);yield return 0;
-        Ui.Widget<HSlider>("paths.count").Value=3;yield return 0;
-        Ui.Widget<HSlider>("paths.time").Value=1;yield return 0;yield return 0;
-        Must(!Ui.Named("Absatz bestätigen"),"Keine Buchung bei zu wenig Zeit");
-        Shot("zeitfenster");Hit("Zeit anpassen");yield return 0;
-        Hit("Ladung eingrenzen");yield return 0;Hit("Ladung eingrenzen");yield return 0;
-        Ui.Widget<HSlider>("paths.time").Value=1;yield return 0;Hit("Beide Grenzen zurücksetzen");yield return 0;
-        Hit("Absatzweg 1");yield return 0;Hit("Ladung eingrenzen");yield return 0;yield return 0;
-        Shot("gleiche-ladung");Hit("Ladung eingrenzen");yield return 0;
-        Hit("Absatzweg 1");yield return 0;yield return 0;
-        Shot("absatzwege");
-        Hit("Tour ansehen");yield return 0;yield return 0;
-        Must(Ui.Named("Absatz vergleichen")&&stage.SequenceEqual(ValleyStore.Encode(V)),"Ladung ohne Umsatz vergleichen");
-        yield return 0;
-        Hit("Zur Tourplanung");yield return 0;
-        foreach(var n in new[]{2,3,4,5}){
-            var button=Ui.Widget<CheckButton>("tour.b"+n);
-            if(!button.ButtonPressed){button.ButtonPressed=true;yield return 0;}
-        }
-        Choose("tour.priority",1);yield return 0;
-        decimal money=V.F.Money;
-        Hit("Dorfrunde starten");
-        for(int i=0;i<2000&&V.S.Flow!.Sales==0;i++)V.Advance(.05);
-        Must(V.S.Flow!.Sales>0&&V.Trip is {Loaded:true,Returning:false},"Erste Tür abgerechnet");
-        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
-        Open("shop");yield return 0;Hit("Lieferungen");yield return 0;Hit("Resttour abbrechen");Drain();yield return 0;
-        Must(V.Trip==null&&V.F.Money>money&&V.S.Flow!.Sales+V.Stored(shed.Id)==12,"Rücklauf ohne Doppelbuchung");
-        Open("shop");yield return 0;Hit("Lieferungen");yield return 0;Hit("Belege");yield return 0;yield return 0;Shot("lieferbeleg");
-        Hit("Haushalte");yield return 0;yield return 0;Shot("haushalte");Hit("Zum Handel");yield return 0;
-        Must(Panel=="shop","Zurück zum Handel");Open("");
-        LoadWorld(Valley.Create(263));yield return 0;
-        Inspect(V.Home.Id,false);yield return 0;Hit("Komposter am Haus");yield return 0;
-        V.F.Money=Valley.Composting.Price-.01m;yield return 0;
-        Must(!Ui.HasAction("Komposter aufstellen"),"fehlender Cent");
-        Hit("Hofkasse prüfen");yield return 0;
-        Must(Panel=="ledger"&&V.Bin==null&&V.F.Money==Valley.Composting.Price-.01m,"Hofkasse ohne Buchung");
-        Hit("Zum Komposter");yield return 0;
-        Must(Panel=="freight"&&!Ui.HasAction("Komposter aufstellen"),"Kein Kauf auf dem Rückweg");
-        V.F.Money=32;yield return 0;
-        Hit("Komposter aufstellen");yield return 0;
-        Hit("Chargen ansehen");yield return 0;
-        Must(Panel=="freight"&&V.Bin!=null,"Kompost und Charge");
-        GD.Print("OK KOMPOSTHILFE 3D · ein Cent fehlt, Hofkasse ohne Kauf, Aufstellen und Chargen");
-        for(int i=0;i<4;i++){
-            V.F.Bag["berry"][1]++;
-            V.S.Lots.Add(new(V.F.Next++,"berry",1,1,V.F.Day,V.F.Day+Valley.ShelfLife("berry")-1));
-        }
-        Must(V.Bin!=null&&V.F.Money==12.10m&&!Ui.Named("Mischung ansetzen"),"Sammelbox");
-        Open("");for(int i=0;i<3;i++)Must(V.Finish().Ok,"Reststoffe sammeln");
-        Inspect(V.Home.Id,false);yield return 0;Hit("Komposter am Haus");yield return 0;yield return 0;
-        Shot("reststoffe");Hit("Mischung ansetzen");Drain();yield return 0;
-        Must(V.Bin!.Running&&V.S.Water.Total==2,"Einsatz beim Mischen");
-        for(int i=0;i<3;i++)Must(V.Finish().Ok,"Reife");
-        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
-        Open("shop");yield return 0;Hit("Lieferungen");yield return 0;Hit("Kompost");yield return 0;
-        Hit("Kompost im Hofatlas");yield return 0;Hit("Zum Komposter");yield return 0;yield return 0;
-        int compost=V.F.Items["compost"];
-        Shot("reif");Hit("Kompost sieben");Drain();yield return 0;
-        Must(V.Bin!.Made==1&&V.F.Items["compost"]==compost+1,"Ausgabe");
-        World.Focus(WorldView.Locate(V.Home),12);World.Pitch=.63f;World.Yaw=-.48f;
-        yield return 0;yield return 0;Shot("komposter");
-        Open("");
-        LoadWorld(Valley.Create(263));yield return 0;V.F.Money=200;
-        Must(V.Build("stand",new(0,5)).Ok,"Hofstand");
-        V.F.Bag["apple"][1]+=3;V.S.Lots.Add(new(V.F.Next++,"apple",1,3,V.F.Day,V.F.Day+Valley.ShelfLife("apple")-1));
-        int stall=V.S.Sites.Single(x=>x.Kind=="stand").Id;
-        Open("shop");yield return 0;Hit("Kundengebote");yield return 0;
-        Ui.Widget<HSlider>("bids.amount").Value=1;yield return 0;
-        var field=Ui.Widget<LineEdit>("bids.price");
-        var preview=ValleyStore.Encode(V);
-        foreach(var text in new[]{"3,555","205,90","3,50"}){
-            field.Text=text;field.EmitSignal(LineEdit.SignalName.TextChanged,text);yield return 0;yield return 0;
-            if(text!="3,50")Must(!Ui.Named("Zusage 2"),"Fehleingabe oder kein ausreichender Etat");
-        }
-        Must(preview.SequenceEqual(ValleyStore.Encode(V)),"Kundenvergleich ohne Zahlung");
-        var selected=V.Bids(stall,"apple",1,1,3.50m).Last(b=>b.Accepts);
-        var before=V.S.People[selected.Person].Wallet;
-        var cash=V.F.Money;
-        Shot("kundenpreise");
-        Hit("Zusage "+selected.Person);yield return 0;
-        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();
-        Must(V.Stock==2&&V.F.Money==cash+3.50m&&V.S.People[selected.Person].Wallet==before-3.50m&&V.Pantry(selected.Person)==1,"Bestimmter Haushalt");
-        Open("");
-        var remaining=V.S.Lots.Single();
-        var study=V.CompareSales(new(0,Valley.Village,remaining.N,Lot:remaining.Id));
-        var chosen=study.Select(PathPriority.Distance,1440,2).First();
-        decimal previous=V.F.Money;
-        Open("shop");yield return 0;Hit("Lieferungen");yield return 0;Hit("Chargen");yield return 0;
-        Hit("Charge vergleichen");yield return 0;
-        Choose("paths.order",2);yield return 0;
-        Ui.Widget<SpinBox>("paths.count.number").Value=2;yield return 0;yield return 0;
-        Shot("absatzvergleich");Hit("Absatz bestätigen");yield return 0;
-        Must(V.Busy&&V.F.Money==previous,"Echte Beauftragung vor Zahlung");
-        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();
-        Must(V.F.Money==previous+chosen.Value&&V.Stock==0,"Vergleich liefert den geplanten Erlös");
-        Open("");for(int i=0;i<14;i++)Must(V.Finish().Ok,"Tage abschließen");
-        var reviewData=ValleyStore.Encode(V);
-        Open("ledger");yield return 0;Hit("Zeitvergleich");yield return 0;
-        Hit("Zeitraum 14");yield return 0;yield return 0;Shot("kassenverlauf");
-        Hit("Zeitraum 7");yield return 0;Hit("‹  Früher");yield return 0;
-        Hit("Später  ›");yield return 0;Hit("Heute Nacht");yield return 0;Hit("Tagesbuch");yield return 0;
-        Must(Ui.Named("Dorfhandel")&&reviewData.SequenceEqual(ValleyStore.Encode(V)),"Vergleich ohne Buchungen");
-        Open("");
-        GD.Print("OK ABSATZWEGE · Vergleich aus Nacht und Tour, Zeitfilter, Mindestmenge, leere Auswahl, Eingabe, Details, Auftrag, Laden und Zahlung");
-        GD.Print("OK ÜBERBLICK · Restmenge mit Kühlvorteil, Rückkehr zur Ruhe, Direktzugriff auf die Charge, Kassenvergleich und Blättern");
-        GD.Print("OK GEBOTE · Mengenregler, 3,555 und 205,90 € ohne Verkauf, freie Kundenauswahl, 3,50 €, Wiederaufnahme und Haushaltsvorrat");
-        GD.Print("OK KOMPOST · Hausbesuch, Kauf, tatsächlicher Verderb, Brunnenweg, Ansatz, Reife, Wiederaufnahme, Hofatlas und Vorrat");
-        GD.Print("OK PLANBUCH · leere Planung, Termin, Löschdialog, Laden und tatsächliche Umlagerung");
-        GD.Print("OK FRISCHE · Startschutz, Kauf, Solardach, Kühlregler, Umlagern, Fisch, Herkunft, Routenwahl, Laden, Teilabbruch, Rücklauf, Belege und Dorfvorrat");
-    }
-}
+        var afterChange=ValleyStore.Decode(ValleyStore.Encode(V));  // ↳ Initialisiert afterChange mit ValleyStore.Decode(ValleyStore.Encode(V))
+        Must(afterChange.Cold(shed.Id) is {Mode:2,Ceiling:87}&&afterChange.Notices.Count>0,"Gespeicherte Änderung");  // ↳ Prüft „Gespeicherte Änderung“
+        afterChange.S.Guide=ValleyStore.Decode(unchanged).S.Guide;  // ↳ Setzt afterChange.S.Guide auf ValleyStore.Decode(unchanged).S.Guide
+        Must(unchanged.SequenceEqual(ValleyStore.Encode(afterChange)),"Außer der Hofpost alles wie zuvor");  // ↳ Prüft „Außer der Hofpost alles wie zuvor“
+        GD.Print("OK STROMPLAN 3D · Stufe und Limit testen, Hofkasse, zurück zum Entwurf, Übernahme ohne Vorabzahlung");  // ↳ Gibt "OK STROMPLAN 3D · Stufe und… aus
+        Open("");Must(V.Finish().Ok,"Erste Kühlperiode");  // ↳ Ruft Open mit "" auf
+        var previewNight=ValleyStore.Encode(V);  // ↳ Initialisiert previewNight mit ValleyStore.Encode(V)
+        var night=V.ForecastNight();  // ↳ Initialisiert night mit V.ForecastNight()
+        Must(night.Saved==3&&night.Loss==0,"Vorhersage Fisch");  // ↳ Prüft „Vorhersage Fisch“
+        Open("day");yield return 0;yield return 0;  // ↳ Ruft Open mit "day" auf
+        Hit("Nachtvorschau");yield return 0;yield return 0;Shot("nachtblick");  // ↳ Löst „Nachtvorschau“ im Test aus
+        Hit("Zum Ausruhen");yield return 0;Must(Panel=="day","Zurück zur Ruhe");  // ↳ Löst „Zum Ausruhen“ im Test aus
+        Hit("Nachtvorschau");yield return 0;Hit("Frist "+night.Items.First().Lot);yield return 0;  // ↳ Löst „Nachtvorschau“ im Test aus
+        Must(Panel=="freight","Direkt zur betroffenen Charge");  // ↳ Prüft „Direkt zur betroffenen Charge“
+        Hit("Charge vergleichen");yield return 0;yield return 0;  // ↳ Löst „Charge vergleichen“ im Test aus
+        Must(Ui.Named("Zur Tourplanung"),"Angebote für fällige Ware");  // ↳ Prüft „Angebote für fällige Ware“
+        yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
+        Open("");Must(previewNight.SequenceEqual(ValleyStore.Encode(V)),"Vorschau hat gebucht");  // ↳ Ruft Open mit "" auf
+        Must(V.Finish().Ok,"Zweite Kühlperiode");  // ↳ Prüft „Zweite Kühlperiode“
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ruft LoadWorld auf
+        Must(V.Stock==12&&V.S.Flow!.Meter.Count==2,"Fische gerettet");  // ↳ Prüft „Fische gerettet“
+        Open("shop");yield return 0;Hit("Lieferungen");yield return 0;Hit("Kühltechnik");yield return 0;yield return 0;  // ↳ Ruft Open mit "shop" auf
+        Shot("kuehlraum");Hit("Chargen");yield return 0;Hit("Bestand 0");yield return 0;yield return 0;  // ↳ Ruft Shot mit "kuehlraum" auf
+        Shot("herkunft");Hit("Charge ausliefern");yield return 0;  // ↳ Ruft Shot mit "herkunft" auf
+        Choose("tour.lot",0);yield return 0;Choose("tour.priority",1);yield return 0;  // ↳ Ruft Choose auf
+        Ui.Widget<HSlider>("tour.limit").Value=12;yield return 0;yield return 0;Shot("dorfrunde");  // ↳ Setzt Ui.Widget<HSlider>("tour… auf 12
+        var stage=ValleyStore.Encode(V);  // ↳ Initialisiert stage mit ValleyStore.Encode(V)
+        Hit("Absatz vergleichen");yield return 0;  // ↳ Löst „Absatz vergleichen“ im Test aus
+        Choose("paths.order",3);yield return 0;  // ↳ Ruft Choose auf
+        Ui.Widget<HSlider>("paths.count").Value=3;yield return 0;  // ↳ Setzt Ui.Widget<HSlider>("paths… auf 3
+        Ui.Widget<HSlider>("paths.time").Value=1;yield return 0;yield return 0;  // ↳ Setzt Ui.Widget<HSlider>("paths… auf 1
+        Must(!Ui.Named("Absatz bestätigen"),"Keine Buchung bei zu wenig Zeit");  // ↳ Prüft „Keine Buchung bei zu wenig Zeit“
+        Shot("zeitfenster");Hit("Zeit anpassen");yield return 0;  // ↳ Ruft Shot mit "zeitfenster" auf
+        Hit("Ladung eingrenzen");yield return 0;Hit("Ladung eingrenzen");yield return 0;  // ↳ Löst „Ladung eingrenzen“ im Test aus
+        Ui.Widget<HSlider>("paths.time").Value=1;yield return 0;Hit("Beide Grenzen zurücksetzen");yield return 0;  // ↳ Setzt Ui.Widget<HSlider>("paths… auf 1
+        Hit("Absatzweg 1");yield return 0;Hit("Ladung eingrenzen");yield return 0;yield return 0;  // ↳ Löst „Absatzweg 1“ im Test aus
+        Shot("gleiche-ladung");Hit("Ladung eingrenzen");yield return 0;  // ↳ Ruft Shot mit "gleiche-ladung" auf
+        Hit("Absatzweg 1");yield return 0;yield return 0;  // ↳ Löst „Absatzweg 1“ im Test aus
+        Shot("absatzwege");  // ↳ Ruft Shot mit "absatzwege" auf
+        Hit("Tour ansehen");yield return 0;yield return 0;  // ↳ Löst „Tour ansehen“ im Test aus
+        Must(Ui.Named("Absatz vergleichen")&&stage.SequenceEqual(ValleyStore.Encode(V)),"Ladung ohne Umsatz vergleichen");  // ↳ Prüft „Ladung ohne Umsatz vergleichen“
+        yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
+        Hit("Zur Tourplanung");yield return 0;  // ↳ Löst „Zur Tourplanung“ im Test aus
+        foreach(var n in new[]{2,3,4,5}){  // ↳ Verarbeitet jedes n aus new[]{2,3,4,5}
+            var button=Ui.Widget<CheckButton>("tour.b"+n);  // ↳ Initialisiert button mit Ui.Widget<CheckButton>("tour.b"+n)
+            if(!button.ButtonPressed){button.ButtonPressed=true;yield return 0;}  // ↳ Führt den Zweig aus, wenn !button.ButtonPressed
+        }  // ↳ Ende von Schleife über new[]{2,3,4,5}
+        Choose("tour.priority",1);yield return 0;  // ↳ Ruft Choose auf
+        decimal money=V.F.Money;  // ↳ Initialisiert money mit V.F.Money
+        Hit("Dorfrunde starten");  // ↳ Löst „Dorfrunde starten“ im Test aus
+        for(int i=0;i<2000&&V.S.Flow!.Sales==0;i++)V.Advance(.05);  // ↳ Wiederholt den Schritt, solange i<2000&&V.S.Flow!.Sales==0
+        Must(V.S.Flow!.Sales>0&&V.Trip is {Loaded:true,Returning:false},"Erste Tür abgerechnet");  // ↳ Prüft „Erste Tür abgerechnet“
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ruft LoadWorld auf
+        Open("shop");yield return 0;Hit("Lieferungen");yield return 0;Hit("Resttour abbrechen");Drain();yield return 0;  // ↳ Ruft Open mit "shop" auf
+        Must(V.Trip==null&&V.F.Money>money&&V.S.Flow!.Sales+V.Stored(shed.Id)==12,"Rücklauf ohne Doppelbuchung");  // ↳ Prüft „Rücklauf ohne Doppelbuchung“
+        Open("shop");yield return 0;Hit("Lieferungen");yield return 0;Hit("Belege");yield return 0;yield return 0;Shot("lieferbeleg");  // ↳ Ruft Open mit "shop" auf
+        Hit("Haushalte");yield return 0;yield return 0;Shot("haushalte");Hit("Zum Handel");yield return 0;  // ↳ Löst „Haushalte“ im Test aus
+        Must(Panel=="shop","Zurück zum Handel");Open("");  // ↳ Prüft „Zurück zum Handel“
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
+        Inspect(V.Home.Id,false);yield return 0;Hit("Komposter am Haus");yield return 0;  // ↳ Ruft Inspect auf
+        V.F.Money=Valley.Composting.Price-.01m;yield return 0;  // ↳ Setzt V.F.Money auf Valley.Composting.Price-.01m
+        Must(!Ui.HasAction("Komposter aufstellen"),"fehlender Cent");  // ↳ Prüft „fehlender Cent“
+        Hit("Hofkasse prüfen");yield return 0;  // ↳ Löst „Hofkasse prüfen“ im Test aus
+        Must(Panel=="ledger"&&V.Bin==null&&V.F.Money==Valley.Composting.Price-.01m,"Hofkasse ohne Buchung");  // ↳ Prüft „Hofkasse ohne Buchung“
+        Hit("Zum Komposter");yield return 0;  // ↳ Löst „Zum Komposter“ im Test aus
+        Must(Panel=="freight"&&!Ui.HasAction("Komposter aufstellen"),"Kein Kauf auf dem Rückweg");  // ↳ Prüft „Kein Kauf auf dem Rückweg“
+        V.F.Money=32;yield return 0;  // ↳ Setzt V.F.Money auf 32
+        Hit("Komposter aufstellen");yield return 0;  // ↳ Löst „Komposter aufstellen“ im Test aus
+        Hit("Chargen ansehen");yield return 0;  // ↳ Löst „Chargen ansehen“ im Test aus
+        Must(Panel=="freight"&&V.Bin!=null,"Kompost und Charge");  // ↳ Prüft „Kompost und Charge“
+        GD.Print("OK KOMPOSTHILFE 3D · ein Cent fehlt, Hofkasse ohne Kauf, Aufstellen und Chargen");  // ↳ Gibt "OK KOMPOSTHILFE 3D · ein Cent… aus
+        for(int i=0;i<4;i++){  // ↳ Wiederholt den Schritt, solange i<4
+            V.F.Bag["berry"][1]++;  // ↳ Erhöht V.F.Bag["berry"][1] um eins
+            V.S.Lots.Add(new(V.F.Next++,"berry",1,1,V.F.Day,V.F.Day+Valley.ShelfLife("berry")-1));  // ↳ Ergänzt new(V.F.Next++,"berry",1,1,V.F… in V.S.Lots
+        }  // ↳ Ende von Zählschleife
+        Must(V.Bin!=null&&V.F.Money==12.10m&&!Ui.Named("Mischung ansetzen"),"Sammelbox");  // ↳ Prüft „Sammelbox“
+        Open("");for(int i=0;i<3;i++)Must(V.Finish().Ok,"Reststoffe sammeln");  // ↳ Ruft Open mit "" auf
+        Inspect(V.Home.Id,false);yield return 0;Hit("Komposter am Haus");yield return 0;yield return 0;  // ↳ Ruft Inspect auf
+        Shot("reststoffe");Hit("Mischung ansetzen");Drain();yield return 0;  // ↳ Ruft Shot mit "reststoffe" auf
+        Must(V.Bin!.Running&&V.S.Water.Total==2,"Einsatz beim Mischen");  // ↳ Prüft „Einsatz beim Mischen“
+        for(int i=0;i<3;i++)Must(V.Finish().Ok,"Reife");  // ↳ Wiederholt den Schritt, solange i<3
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ruft LoadWorld auf
+        Open("shop");yield return 0;Hit("Lieferungen");yield return 0;Hit("Kompost");yield return 0;  // ↳ Ruft Open mit "shop" auf
+        Hit("Kompost im Hofatlas");yield return 0;Hit("Zum Komposter");yield return 0;yield return 0;  // ↳ Löst „Kompost im Hofatlas“ im Test aus
+        int compost=V.F.Items["compost"];  // ↳ Initialisiert compost mit V.F.Items["compost"]
+        Shot("reif");Hit("Kompost sieben");Drain();yield return 0;  // ↳ Ruft Shot mit "reif" auf
+        Must(V.Bin!.Made==1&&V.F.Items["compost"]==compost+1,"Ausgabe");  // ↳ Prüft „Ausgabe“
+        World.Focus(WorldView.Locate(V.Home),12);World.Pitch=.63f;World.Yaw=-.48f;  // ↳ Ruft World.Focus auf
+        yield return 0;yield return 0;Shot("komposter");  // ↳ Gibt 0 als nächsten Wert aus
+        Open("");  // ↳ Ruft Open mit "" auf
+        LoadWorld(Valley.Create(263));yield return 0;V.F.Money=200;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
+        Must(V.Build("stand",new(0,5)).Ok,"Hofstand");  // ↳ Prüft „Hofstand“
+        V.F.Bag["apple"][1]+=3;V.S.Lots.Add(new(V.F.Next++,"apple",1,3,V.F.Day,V.F.Day+Valley.ShelfLife("apple")-1));  // ↳ Ergänzt V.F.Bag["apple"][1] um 3
+        int stall=V.S.Sites.Single(x=>x.Kind=="stand").Id;  // ↳ Initialisiert stall mit V.S.Sites.Single(x=>x.Kind=="stand").Id
+        Open("shop");yield return 0;Hit("Kundengebote");yield return 0;  // ↳ Ruft Open mit "shop" auf
+        Ui.Widget<HSlider>("bids.amount").Value=1;yield return 0;  // ↳ Setzt Ui.Widget<HSlider>("bids… auf 1
+        var field=Ui.Widget<LineEdit>("bids.price");  // ↳ Initialisiert field mit Ui.Widget<LineEdit>("bids.price")
+        var preview=ValleyStore.Encode(V);  // ↳ Initialisiert preview mit ValleyStore.Encode(V)
+        foreach(var text in new[]{"3,555","205,90","3,50"}){  // ↳ Verarbeitet jedes text aus new[]{"3,555","205,90","3,50"}
+            field.Text=text;field.EmitSignal(LineEdit.SignalName.TextChanged,text);yield return 0;yield return 0;  // ↳ Setzt field.Text auf text
+            if(text!="3,50")Must(!Ui.Named("Zusage 2"),"Fehleingabe oder kein ausreichender Etat");  // ↳ Prüft „Fehleingabe oder kein ausreichender Etat“, falls text!="3,50"
+        }  // ↳ Ende von Schleife über new[]{"3,555","205,90","3…
+        Must(preview.SequenceEqual(ValleyStore.Encode(V)),"Kundenvergleich ohne Zahlung");  // ↳ Prüft „Kundenvergleich ohne Zahlung“
+        var selected=V.Bids(stall,"apple",1,1,3.50m).Last(b=>b.Accepts);  // ↳ Initialisiert selected mit V.Bids(stall,"apple",1,1,3.50m).Last(b=>b…
+        var before=V.S.People[selected.Person].Wallet;  // ↳ Initialisiert before mit V.S.People[selected.Person].Wallet
+        var cash=V.F.Money;  // ↳ Initialisiert cash mit V.F.Money
+        Shot("kundenpreise");  // ↳ Ruft Shot mit "kundenpreise" auf
+        Hit("Zusage "+selected.Person);yield return 0;  // ↳ Ruft Hit auf
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();  // ↳ Ruft LoadWorld auf
+        Must(V.Stock==2&&V.F.Money==cash+3.50m&&V.S.People[selected.Person].Wallet==before-3.50m&&V.Pantry(selected.Person)==1,"Bestimmter Haushalt");  // ↳ Prüft „Bestimmter Haushalt“
+        Open("");  // ↳ Ruft Open mit "" auf
+        var remaining=V.S.Lots.Single();  // ↳ Initialisiert remaining mit den eindeutigen Treffer aus V.S.Lots
+        var study=V.CompareSales(new(0,Valley.Village,remaining.N,Lot:remaining.Id));  // ↳ Initialisiert study mit V.CompareSales(new(0,Valley.Village…
+        var chosen=study.Select(PathPriority.Distance,1440,2).First();  // ↳ Initialisiert chosen mit study.Select(PathPriority.Distance,1440,2)…
+        decimal previous=V.F.Money;  // ↳ Initialisiert previous mit V.F.Money
+        Open("shop");yield return 0;Hit("Lieferungen");yield return 0;Hit("Chargen");yield return 0;  // ↳ Ruft Open mit "shop" auf
+        Hit("Charge vergleichen");yield return 0;  // ↳ Löst „Charge vergleichen“ im Test aus
+        Choose("paths.order",2);yield return 0;  // ↳ Ruft Choose auf
+        Ui.Widget<SpinBox>("paths.count.number").Value=2;yield return 0;yield return 0;  // ↳ Setzt Ui.Widget<SpinBox>("paths… auf 2
+        Shot("absatzvergleich");Hit("Absatz bestätigen");yield return 0;  // ↳ Ruft Shot mit "absatzvergleich" auf
+        Must(V.Busy&&V.F.Money==previous,"Echte Beauftragung vor Zahlung");  // ↳ Prüft „Echte Beauftragung vor Zahlung“
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();  // ↳ Ruft LoadWorld auf
+        Must(V.F.Money==previous+chosen.Value&&V.Stock==0,"Vergleich liefert den geplanten Erlös");  // ↳ Prüft „Vergleich liefert den geplanten Erlös“
+        Open("");for(int i=0;i<14;i++)Must(V.Finish().Ok,"Tage abschließen");  // ↳ Ruft Open mit "" auf
+        var reviewData=ValleyStore.Encode(V);  // ↳ Initialisiert reviewData mit ValleyStore.Encode(V)
+        Open("ledger");yield return 0;Hit("Zeitvergleich");yield return 0;  // ↳ Ruft Open mit "ledger" auf
+        Hit("Zeitraum 14");yield return 0;yield return 0;Shot("kassenverlauf");  // ↳ Löst „Zeitraum 14“ im Test aus
+        Hit("Zeitraum 7");yield return 0;Hit("‹  Früher");yield return 0;  // ↳ Löst „Zeitraum 7“ im Test aus
+        Hit("Später  ›");yield return 0;Hit("Heute Nacht");yield return 0;Hit("Tagesbuch");yield return 0;  // ↳ Löst „Später ›“ im Test aus
+        Must(Ui.Named("Dorfhandel")&&reviewData.SequenceEqual(ValleyStore.Encode(V)),"Vergleich ohne Buchungen");  // ↳ Prüft „Vergleich ohne Buchungen“
+        Open("");  // ↳ Ruft Open mit "" auf
+        GD.Print("OK ABSATZWEGE · Vergleich aus Nacht und Tour, Zeitfilter, Mindestmenge, leere Auswahl, Eingabe, Details, Auftrag, Laden und Zahlung");  // ↳ Gibt "OK ABSATZWEGE · Vergleich aus… aus
+        GD.Print("OK ÜBERBLICK · Restmenge mit Kühlvorteil, Rückkehr zur Ruhe, Direktzugriff auf die Charge, Kassenvergleich und Blättern");  // ↳ Gibt "OK ÜBERBLICK · Restmenge mit… aus
+        GD.Print("OK GEBOTE · Mengenregler, 3,555 und 205,90 € ohne Verkauf, freie Kundenauswahl, 3,50 €, Wiederaufnahme und Haushaltsvorrat");  // ↳ Gibt "OK GEBOTE · Mengenregler, 3,555… aus
+        GD.Print("OK KOMPOST · Hausbesuch, Kauf, tatsächlicher Verderb, Brunnenweg, Ansatz, Reife, Wiederaufnahme, Hofatlas und Vorrat");  // ↳ Gibt "OK KOMPOST · Hausbesuch, Kauf,… aus
+        GD.Print("OK PLANBUCH · leere Planung, Termin, Löschdialog, Laden und tatsächliche Umlagerung");  // ↳ Gibt "OK PLANBUCH · leere Planung,… aus
+        GD.Print("OK FRISCHE · Startschutz, Kauf, Solardach, Kühlregler, Umlagern, Fisch, Herkunft, Routenwahl, Laden, Teilabbruch, Rücklauf, Belege und Dorfvorrat");  // ↳ Gibt "OK FRISCHE · Startschutz, Kauf,… aus
+    }  // ↳ Ende von FreightChecks
+}  // ↳ Ende von Main

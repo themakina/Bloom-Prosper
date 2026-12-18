@@ -1,594 +1,594 @@
-using static System.MathF;
+using static System.MathF;  // ↳ Importiert System.MathF
 
-namespace Tal;
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 /// <summary>A short sound or a seamless loop. Mono unless a right channel is given.</summary>
-public sealed record Clip(string Key,float[] Left,float[]? Right,bool Loop)
-{
-    public float Seconds=>Left.Length/(float)Foley.Rate;
-}
+public sealed record Clip(string Key,float[] Left,float[]? Right,bool Loop)  // ↳ Definiert den Datensatz Clip
+{  // ↳ Beginn von Clip
+    public float Seconds=>Left.Length/(float)Foley.Rate;  // ↳ Seconds liefert Left.Length/(float)Foley.Rate
+}  // ↳ Ende von Clip
 
 /// <summary>
 /// Animal voices, weather, work and signal sounds of the valley. Like the
 /// music they are computed, so the game ships no recordings. Every clip is
 /// built from its key alone and never touches the farm's random stream.
 /// </summary>
-public static class Foley
-{
-    public const int Rate=22050;
-    public const float Peak=.75f;
+public static class Foley  // ↳ Definiert die Klasse Foley
+{  // ↳ Beginn von Foley
+    public const int Rate=22050;  // ↳ Initialisiert Rate mit 22050
+    public const float Peak=.75f;  // ↳ Initialisiert Peak mit .75f
 
     /// <summary>Loops that belong to a place or a time of day.</summary>
-    public static readonly string[] Loops=["bees","crickets","frogs","rustle","pane","drip","barrel","shore","murmur","fan"];
+    public static readonly string[] Loops=["bees","crickets","frogs","rustle","pane","drip","barrel","shore","murmur","fan"];  // ↳ Initialisiert Loops mit ["bees","crickets","frogs","rustle","pane"…
     /// <summary>Calls of animals that sound now and then.</summary>
-    public static readonly string[] Calls=["tit","chiff","blackbird","cuckoo","sparrow","swift","pigeon","crow","robin","owl","rooster"];
+    public static readonly string[] Calls=["tit","chiff","blackbird","cuckoo","sparrow","swift","pigeon","crow","robin","owl","rooster"];  // ↳ Initialisiert Calls mit ["tit","chiff","blackbird","cuckoo"…
     /// <summary>Weather, work, steps and signals.</summary>
-    public static readonly string[] Shots=["thunder","rumble","coin","notice","warn","deny","done","scythe","snip","clink","snow","puddle"];
-    public static IEnumerable<string> Keys=>Loops.Concat(Calls).Concat(Shots);
+    public static readonly string[] Shots=["thunder","rumble","coin","notice","warn","deny","done","scythe","snip","clink","snow","puddle"];  // ↳ Initialisiert Shots mit ["thunder","rumble","coin","notice","warn"…
+    public static IEnumerable<string> Keys=>Loops.Concat(Calls).Concat(Shots);  // ↳ Keys liefert Loops.Concat(Calls).Concat(Shots)
 
-    struct Filter
-    {
-        float b0,b1,b2,a1,a2,x1,x2,y1,y2;
-        static Filter Build(float hz,float q,int kind)
-        {
-            float w=Tau*Math.Clamp(hz,20,Rate*.45f)/Rate,alpha=Sin(w)/(2*q),cos=Cos(w),a0=1+alpha;
-            var f=new Filter{a1=-2*cos/a0,a2=(1-alpha)/a0};
-            if(kind==0){f.b0=alpha/a0;f.b2=-alpha/a0;}
-            else if(kind==1){f.b0=f.b2=(1-cos)/2/a0;f.b1=(1-cos)/a0;}
-            else{f.b0=f.b2=(1+cos)/2/a0;f.b1=-(1+cos)/a0;}
-            return f;
-        }
-        public static Filter Band(float hz,float q)=>Build(hz,q,0);
-        public static Filter Low(float hz,float q=.707f)=>Build(hz,q,1);
-        public static Filter High(float hz,float q=.707f)=>Build(hz,q,2);
-        public float Run(float x)
-        {
-            float y=b0*x+b1*x1+b2*x2-a1*y1-a2*y2;
-            x2=x1;x1=x;y2=y1;y1=y;
-            return y;
-        }
-    }
+    struct Filter  // ↳ Definiert die Wertstruktur Filter
+    {  // ↳ Beginn von Filter
+        float b0,b1,b2,a1,a2,x1,x2,y1,y2;  // ↳ Legt b0, b1, b2, a1, a2, x1, x2, y1, y2 vom Typ float an
+        static Filter Build(float hz,float q,int kind)  // ↳ Definiert Build mit Rückgabetyp Filter
+        {  // ↳ Beginn von Build
+            float w=Tau*Math.Clamp(hz,20,Rate*.45f)/Rate,alpha=Sin(w)/(2*q),cos=Cos(w),a0=1+alpha;  // ↳ Legt w, alpha, cos, a0 vom Typ float an
+            var f=new Filter{a1=-2*cos/a0,a2=(1-alpha)/a0};  // ↳ Initialisiert f mit ein neues Objekt vom Typ Filter
+            if(kind==0){f.b0=alpha/a0;f.b2=-alpha/a0;}  // ↳ Führt den Zweig aus, wenn kind==0
+            else if(kind==1){f.b0=f.b2=(1-cos)/2/a0;f.b1=(1-cos)/a0;}  // ↳ Sonst gilt die Bedingung kind==1
+            else{f.b0=f.b2=(1+cos)/2/a0;f.b1=-(1+cos)/a0;}  // ↳ Führt den Alternativzweig aus
+            return f;  // ↳ Liefert f
+        }  // ↳ Ende von Build
+        public static Filter Band(float hz,float q)=>Build(hz,q,0);  // ↳ Band liefert Build(hz,q,0)
+        public static Filter Low(float hz,float q=.707f)=>Build(hz,q,1);  // ↳ Low liefert Build(hz,q,1)
+        public static Filter High(float hz,float q=.707f)=>Build(hz,q,2);  // ↳ High liefert Build(hz,q,2)
+        public float Run(float x)  // ↳ Definiert Run mit Rückgabetyp float
+        {  // ↳ Beginn von Run
+            float y=b0*x+b1*x1+b2*x2-a1*y1-a2*y2;  // ↳ Initialisiert y mit b0*x+b1*x1+b2*x2-a1*y1-a2*y2
+            x2=x1;x1=x;y2=y1;y1=y;  // ↳ Setzt x2 auf x1
+            return y;  // ↳ Liefert y
+        }  // ↳ Ende von Run
+    }  // ↳ Ende von Filter
 
     /// <summary>The work buffer of one channel. Loops wrap, so events may cross the seam.</summary>
-    sealed class Reel(float seconds,bool loop)
-    {
-        public readonly float[] Wave=new float[(int)(seconds*Rate)];
-        public readonly float Seconds=seconds;
-        public void Add(int index,float value)
-        {
-            if(loop)index=(index%Wave.Length+Wave.Length)%Wave.Length;
-            else if((uint)index>=(uint)Wave.Length)return;
-            Wave[index]+=value;
-        }
+    sealed class Reel(float seconds,bool loop)  // ↳ Definiert die Klasse Reel
+    {  // ↳ Beginn von Reel
+        public readonly float[] Wave=new float[(int)(seconds*Rate)];  // ↳ Initialisiert Wave mit new float[(int)(seconds*Rate)]
+        public readonly float Seconds=seconds;  // ↳ Initialisiert Seconds mit seconds
+        public void Add(int index,float value)  // ↳ Definiert die Aktion Add
+        {  // ↳ Beginn von Add
+            if(loop)index=(index%Wave.Length+Wave.Length)%Wave.Length;  // ↳ Setzt index auf (index%Wave.Length+Wave.Length)%Wave…, falls loop
+            else if((uint)index>=(uint)Wave.Length)return;  // ↳ Sonst gilt die Bedingung (uint)index>=(uint)Wave.Length
+            Wave[index]+=value;  // ↳ Ergänzt Wave[index] um value
+        }  // ↳ Ende von Add
 
         /// <summary>A tone gliding from one pitch to another with overtones and its own envelope.</summary>
-        public void Tone(float at,float length,float from,float to,float gain,float attack=.01f,float release=.03f,
-            float second=0,float third=0,float curve=1,float tremolo=0,float depth=0,float vibrato=0,float bend=0)
-        {
-            int first=(int)(at*Rate),frames=(int)(length*Rate);
-            float phase=0;
-            for(int i=0;i<frames;i++){
-                float t=i/(float)Rate,u=i/(float)frames;
-                float hz=from+(to-from)*Pow(u,curve)+bend*Sin(PI*u);
-                if(vibrato>0)hz*=1+vibrato*Sin(Tau*29*t);
-                phase+=Tau*hz/Rate;
-                float env=Min(1,t/attack)*Min(1,(length-t)/release);
-                if(depth>0)env*=1-depth*(.5f+.5f*Cos(Tau*tremolo*t));
-                Add(first+i,gain*env*(Sin(phase)+second*Sin(2*phase)+third*Sin(3*phase)));
-            }
-        }
+        public void Tone(float at,float length,float from,float to,float gain,float attack=.01f,float release=.03f,  // ↳ Definiert die Aktion Tone
+            float second=0,float third=0,float curve=1,float tremolo=0,float depth=0,float vibrato=0,float bend=0)  // ↳ Übernimmt second vom Typ float
+        {  // ↳ Beginn von Tone
+            int first=(int)(at*Rate),frames=(int)(length*Rate);  // ↳ Legt first, frames vom Typ int an
+            float phase=0;  // ↳ Initialisiert phase mit 0
+            for(int i=0;i<frames;i++){  // ↳ Wiederholt den Schritt, solange i<frames
+                float t=i/(float)Rate,u=i/(float)frames;  // ↳ Legt t, u vom Typ float an
+                float hz=from+(to-from)*Pow(u,curve)+bend*Sin(PI*u);  // ↳ Initialisiert hz mit from+(to-from)*Pow(u,curve)+bend*Sin(PI*u)
+                if(vibrato>0)hz*=1+vibrato*Sin(Tau*29*t);  // ↳ Multipliziert hz mit 1+vibrato*Sin(Tau*29*t), falls vibrato>0
+                phase+=Tau*hz/Rate;  // ↳ Ergänzt phase um Tau*hz/Rate
+                float env=Min(1,t/attack)*Min(1,(length-t)/release);  // ↳ Initialisiert env mit Min(1,t/attack)*Min(1,(length-t)/release)
+                if(depth>0)env*=1-depth*(.5f+.5f*Cos(Tau*tremolo*t));  // ↳ Multipliziert env mit 1-depth*(.5f+.5f*Cos…, falls depth>0
+                Add(first+i,gain*env*(Sin(phase)+second*Sin(2*phase)+third*Sin(3*phase)));  // ↳ Ruft Add auf
+            }  // ↳ Ende von Zählschleife
+        }  // ↳ Ende von Tone
 
         /// <summary>A struck tone that rings out on its own.</summary>
-        public void Ping(float at,float hz,float ring,float gain,float glide=0)
-        {
-            int first=(int)(at*Rate),frames=(int)(ring*7*Rate);
-            float phase=0;
-            for(int i=0;i<frames;i++){
-                float t=i/(float)Rate;
-                phase+=Tau*hz*(1+glide*t/ring)/Rate;
-                Add(first+i,gain*Min(1,i/12f)*Exp(-t/ring)*Sin(phase));
-            }
-        }
+        public void Ping(float at,float hz,float ring,float gain,float glide=0)  // ↳ Definiert die Aktion Ping
+        {  // ↳ Beginn von Ping
+            int first=(int)(at*Rate),frames=(int)(ring*7*Rate);  // ↳ Legt first, frames vom Typ int an
+            float phase=0;  // ↳ Initialisiert phase mit 0
+            for(int i=0;i<frames;i++){  // ↳ Wiederholt den Schritt, solange i<frames
+                float t=i/(float)Rate;  // ↳ Initialisiert t mit i/(float)Rate
+                phase+=Tau*hz*(1+glide*t/ring)/Rate;  // ↳ Ergänzt phase um Tau*hz*(1+glide*t/ring)/Rate
+                Add(first+i,gain*Min(1,i/12f)*Exp(-t/ring)*Sin(phase));  // ↳ Ruft Add auf
+            }  // ↳ Ende von Zählschleife
+        }  // ↳ Ende von Ping
 
         /// <summary>Filtered noise with a decay, for clicks, crunches and splashes.</summary>
-        public void Burst(ref Rand dice,float at,float length,float hz,float q,float gain,float ring)
-        {
-            int first=(int)(at*Rate),frames=(int)(length*Rate);
-            var band=Filter.Band(hz,q);
-            for(int i=0;i<frames;i++){
-                float t=i/(float)Rate;
-                Add(first+i,gain*band.Run(dice.Bipolar())*Min(1,i/8f)*Exp(-t/ring)*Min(1,(frames-i)/40f));
-            }
-        }
+        public void Burst(ref Rand dice,float at,float length,float hz,float q,float gain,float ring)  // ↳ Definiert die Aktion Burst
+        {  // ↳ Beginn von Burst
+            int first=(int)(at*Rate),frames=(int)(length*Rate);  // ↳ Legt first, frames vom Typ int an
+            var band=Filter.Band(hz,q);  // ↳ Initialisiert band mit Filter.Band(hz,q)
+            for(int i=0;i<frames;i++){  // ↳ Wiederholt den Schritt, solange i<frames
+                float t=i/(float)Rate;  // ↳ Initialisiert t mit i/(float)Rate
+                Add(first+i,gain*band.Run(dice.Bipolar())*Min(1,i/8f)*Exp(-t/ring)*Min(1,(frames-i)/40f));  // ↳ Ruft Add auf
+            }  // ↳ Ende von Zählschleife
+        }  // ↳ Ende von Burst
 
         /// <summary>Blend the tail of an overlong take into its head so that a noise bed loops without a seam.</summary>
-        public static float[] Seamless(float[] take,int frames)
-        {
-            int overlap=take.Length-frames;
-            var wave=new float[frames];
-            for(int i=0;i<frames;i++){
-                float x=take[i];
-                if(i<overlap){
-                    float angle=PI*.5f*i/overlap;
-                    x=x*Sin(angle)+take[frames+i]*Cos(angle);
-                }
-                wave[i]=x;
-            }
-            return wave;
-        }
-    }
+        public static float[] Seamless(float[] take,int frames)  // ↳ Definiert Seamless mit Rückgabetyp float[]
+        {  // ↳ Beginn von Seamless
+            int overlap=take.Length-frames;  // ↳ Initialisiert overlap mit take.Length-frames
+            var wave=new float[frames];  // ↳ Initialisiert wave mit new float[frames]
+            for(int i=0;i<frames;i++){  // ↳ Wiederholt den Schritt, solange i<frames
+                float x=take[i];  // ↳ Initialisiert x mit take[i]
+                if(i<overlap){  // ↳ Führt den Zweig aus, wenn i<overlap
+                    float angle=PI*.5f*i/overlap;  // ↳ Initialisiert angle mit PI*.5f*i/overlap
+                    x=x*Sin(angle)+take[frames+i]*Cos(angle);  // ↳ Setzt x auf x*Sin(angle)+take[frames+i]*Cos(angle)
+                }  // ↳ Ende von Bedingung i<overlap
+                wave[i]=x;  // ↳ Setzt wave[i] auf x
+            }  // ↳ Ende von Zählschleife
+            return wave;  // ↳ Liefert wave
+        }  // ↳ Ende von Seamless
+    }  // ↳ Ende von Reel
 
-    static uint Seed(string key,int channel=0)
-    {
-        uint hash=2166136261;
-        foreach(char c in key)hash=(hash^c)*16777619;
-        return hash+(uint)channel*7919u;
-    }
+    static uint Seed(string key,int channel=0)  // ↳ Definiert Seed mit Rückgabetyp uint
+    {  // ↳ Beginn von Seed
+        uint hash=2166136261;  // ↳ Initialisiert hash mit 2166136261
+        foreach(char c in key)hash=(hash^c)*16777619;  // ↳ Verarbeitet jedes c aus key
+        return hash+(uint)channel*7919u;  // ↳ Liefert hash+(uint)channel*7919u
+    }  // ↳ Ende von Seed
 
-    static void Normalise(float[] left,float[]? right,bool loop)
-    {
-        float peak=1e-6f;
-        foreach(float x in left)peak=Max(peak,Abs(x));
-        if(right!=null)foreach(float x in right)peak=Max(peak,Abs(x));
-        float gain=Peak/peak;
-        int fade=Rate/400;
-        for(int i=0;i<left.Length;i++){
+    static void Normalise(float[] left,float[]? right,bool loop)  // ↳ Definiert die Aktion Normalise
+    {  // ↳ Beginn von Normalise
+        float peak=1e-6f;  // ↳ Initialisiert peak mit 1e-6f
+        foreach(float x in left)peak=Max(peak,Abs(x));  // ↳ Verarbeitet jedes x aus left
+        if(right!=null)foreach(float x in right)peak=Max(peak,Abs(x));  // ↳ Führt den Zweig aus, wenn right!=null
+        float gain=Peak/peak;  // ↳ Initialisiert gain mit Peak/peak
+        int fade=Rate/400;  // ↳ Initialisiert fade mit Rate/400
+        for(int i=0;i<left.Length;i++){  // ↳ Wiederholt den Schritt, solange i<left.Length
             // One-shots begin and end in silence. Loops must not be touched at their seam.
-            float edge=loop?1:Min(1,Min(i,left.Length-1-i)/(float)fade);
-            left[i]*=gain*edge;
-            if(right!=null)right[i]*=gain*edge;
-        }
-    }
+            float edge=loop?1:Min(1,Min(i,left.Length-1-i)/(float)fade);  // ↳ Initialisiert edge mit je nach loop entweder 1 oder Min(1,Min(i,left…
+            left[i]*=gain*edge;  // ↳ Multipliziert left[i] mit gain*edge
+            if(right!=null)right[i]*=gain*edge;  // ↳ Multipliziert right[i] mit gain*edge, falls right!=null
+        }  // ↳ Ende von Zählschleife
+    }  // ↳ Ende von Normalise
 
     /// <summary>Builds one clip. Unknown keys throw.</summary>
-    public static Clip Make(string key)
-    {
-        bool loop=Array.IndexOf(Loops,key)>=0;
-        bool stereo=key is "crickets" or "thunder" or "rumble";
-        var left=Channel(key,0);
-        var right=stereo?Channel(key,1):null;
-        Normalise(left,right,loop);
-        return new(key,left,right,loop);
-    }
+    public static Clip Make(string key)  // ↳ Definiert Make mit Rückgabetyp Clip
+    {  // ↳ Beginn von Make
+        bool loop=Array.IndexOf(Loops,key)>=0;  // ↳ Initialisiert loop mit Array.IndexOf(Loops,key)>=0
+        bool stereo=key is "crickets" or "thunder" or "rumble";  // ↳ Initialisiert stereo mit key is "crickets" or "thunder" or "rumble"
+        var left=Channel(key,0);  // ↳ Initialisiert left mit Channel(key,0)
+        var right=stereo?Channel(key,1):null;  // ↳ Initialisiert right mit je nach stereo entweder Channel(key,1) oder null
+        Normalise(left,right,loop);  // ↳ Ruft Normalise auf
+        return new(key,left,right,loop);  // ↳ Liefert eine neue Instanz mit (key,left,right,loop)
+    }  // ↳ Ende von Make
 
-    static float[] Channel(string key,int channel)
-    {
-        var dice=new Rand(Seed(key,channel));
-        switch(key)
-        {
-            case "bees":{
+    static float[] Channel(string key,int channel)  // ↳ Definiert Channel mit Rückgabetyp float[]
+    {  // ↳ Beginn von Channel
+        var dice=new Rand(Seed(key,channel));  // ↳ Initialisiert dice mit ein neues Objekt vom Typ Rand
+        switch(key)  // ↳ Wählt den Fall für key
+        {  // ↳ Beginn von Fallunterscheidung für key
+            case "bees":{  // ↳ Behandelt den Wert "bees"
                 // A few wild bees circling near the listener. Whole numbers of cycles close the loop.
-                const float seconds=6;
-                var reel=new Reel(seconds,true);
-                var low=Filter.Low(3200);
-                var buzz=new float[reel.Wave.Length];
-                for(int bee=0;bee<4;bee++){
-                    float pitch=Round((196+dice.Unit()*62)*seconds)/seconds;
-                    int slow=2+dice.Below(3),fast=7+dice.Below(6),drift=1+dice.Below(3);
-                    float a=dice.Unit()*Tau,b=dice.Unit()*Tau,c=dice.Unit()*Tau,level=.45f+.55f*dice.Unit(),phase=0;
-                    for(int i=0;i<buzz.Length;i++){
-                        float t=i/(float)Rate;
-                        float hz=pitch*(1+.05f*Sin(Tau*slow/seconds*t+a)+.022f*Sin(Tau*fast/seconds*t+b));
-                        phase+=Tau*hz/Rate;
-                        float near=.5f+.5f*Sin(Tau*drift/seconds*t+c);
-                        float wing=0;
-                        for(int h=1;h<=9;h++)wing+=Sin(h*phase)/Pow(h,1.12f);
-                        buzz[i]+=level*near*near*wing;
-                    }
-                }
+                const float seconds=6;  // ↳ Initialisiert seconds mit 6
+                var reel=new Reel(seconds,true);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
+                var low=Filter.Low(3200);  // ↳ Initialisiert low mit Filter.Low(3200)
+                var buzz=new float[reel.Wave.Length];  // ↳ Initialisiert buzz mit new float[reel.Wave.Length]
+                for(int bee=0;bee<4;bee++){  // ↳ Wiederholt den Schritt, solange bee<4
+                    float pitch=Round((196+dice.Unit()*62)*seconds)/seconds;  // ↳ Initialisiert pitch mit Round((196+dice.Unit()*62)*seconds…
+                    int slow=2+dice.Below(3),fast=7+dice.Below(6),drift=1+dice.Below(3);  // ↳ Legt slow, fast, drift vom Typ int an
+                    float a=dice.Unit()*Tau,b=dice.Unit()*Tau,c=dice.Unit()*Tau,level=.45f+.55f*dice.Unit(),phase=0;  // ↳ Legt a, b, c, level, phase vom Typ float an
+                    for(int i=0;i<buzz.Length;i++){  // ↳ Wiederholt den Schritt, solange i<buzz.Length
+                        float t=i/(float)Rate;  // ↳ Initialisiert t mit i/(float)Rate
+                        float hz=pitch*(1+.05f*Sin(Tau*slow/seconds*t+a)+.022f*Sin(Tau*fast/seconds*t+b));  // ↳ Initialisiert hz mit pitch*(1+.05f*Sin(Tau*slow/seconds*t+a)+…
+                        phase+=Tau*hz/Rate;  // ↳ Ergänzt phase um Tau*hz/Rate
+                        float near=.5f+.5f*Sin(Tau*drift/seconds*t+c);  // ↳ Initialisiert near mit .5f+.5f*Sin(Tau*drift/seconds*t+c)
+                        float wing=0;  // ↳ Initialisiert wing mit 0
+                        for(int h=1;h<=9;h++)wing+=Sin(h*phase)/Pow(h,1.12f);  // ↳ Wiederholt den Schritt, solange h<=9
+                        buzz[i]+=level*near*near*wing;  // ↳ Ergänzt buzz[i] um level*near*near*wing
+                    }  // ↳ Ende von Zählschleife
+                }  // ↳ Ende von Zählschleife
                 // Run the filter once around the loop first so that its state matches at the seam.
-                for(int pass=0;pass<2;pass++)
-                    for(int i=0;i<buzz.Length;i++){float y=low.Run(buzz[i]);if(pass==1)reel.Wave[i]=y;}
-                return reel.Wave;
-            }
-            case "crickets":{
-                const float seconds=8;
-                var reel=new Reel(seconds,true);
-                for(int cricket=0;cricket<6;cricket++){
-                    float carrier=4250+dice.Unit()*950,level=Pow(.3f+.7f*dice.Unit(),2);
-                    int chirps=19+dice.Below(9),syllables=3+dice.Below(2);
-                    float period=seconds/chirps,rest=dice.Unit();
-                    for(int n=0;n<chirps;n++){
+                for(int pass=0;pass<2;pass++)  // ↳ Wiederholt den Schritt, solange pass<2
+                    for(int i=0;i<buzz.Length;i++){float y=low.Run(buzz[i]);if(pass==1)reel.Wave[i]=y;}  // ↳ Wiederholt den Schritt, solange i<buzz.Length
+                return reel.Wave;  // ↳ Liefert reel.Wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "crickets":{  // ↳ Behandelt den Wert "crickets"
+                const float seconds=8;  // ↳ Initialisiert seconds mit 8
+                var reel=new Reel(seconds,true);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
+                for(int cricket=0;cricket<6;cricket++){  // ↳ Wiederholt den Schritt, solange cricket<6
+                    float carrier=4250+dice.Unit()*950,level=Pow(.3f+.7f*dice.Unit(),2);  // ↳ Legt carrier, level vom Typ float an
+                    int chirps=19+dice.Below(9),syllables=3+dice.Below(2);  // ↳ Legt chirps, syllables vom Typ int an
+                    float period=seconds/chirps,rest=dice.Unit();  // ↳ Legt period, rest vom Typ float an
+                    for(int n=0;n<chirps;n++){  // ↳ Wiederholt den Schritt, solange n<chirps
                         // Every cricket falls silent for a moment now and then.
-                        if(Wind.Noise(Seed(key,channel),cricket,n/5,3)<.2f+.25f*rest)continue;
-                        float start=n*period+dice.Bipolar()*.008f;
-                        for(int s=0;s<syllables;s++){
-                            int first=(int)((start+s*.031f)*Rate),frames=(int)(.018f*Rate);
-                            for(int i=0;i<frames;i++){
-                                float u=i/(float)frames,window=Sin(PI*u);
-                                reel.Add(first+i,level*window*window*Sin(Tau*carrier*(1-.03f*u)*i/Rate)*(s==0?.7f:1));
-                            }
-                        }
-                    }
-                }
-                return reel.Wave;
-            }
-            case "frogs":{
-                const float seconds=10;
-                var reel=new Reel(seconds,true);
-                float[] pitch=[1,.87f,1.15f],level=[1,.55f,.38f],begin=[.4f,3.9f,6.6f];
-                for(int frog=0;frog<3;frog++)
-                    for(int bout=0;bout<2;bout++){
-                        int notes=4+dice.Below(4);
-                        float start=begin[frog]+bout*(3.6f+dice.Unit()*1.2f),rate=3.3f*Sqrt(pitch[frog]);
-                        for(int n=0;n<notes;n++){
-                            int first=(int)((start+n/rate)*Rate),frames=(int)(.115f*Rate);
-                            float carrier=1040*pitch[frog]*(1+dice.Bipolar()*.012f);
-                            for(int i=0;i<frames;i++){
-                                float t=i/(float)Rate,u=i/(float)frames;
-                                float pulse=.5f-.5f*Cos(Tau*57*t);
-                                float voice=Sin(Tau*carrier*t)+.42f*Sin(Tau*2*carrier*t)+.5f*Sin(Tau*.5f*carrier*t);
-                                reel.Add(first+i,level[frog]*Pow(Sin(PI*u),.6f)*pulse*pulse*voice*(n==0?.7f:1));
-                            }
-                        }
-                    }
-                return reel.Wave;
-            }
-            case "rustle":{
+                        if(Wind.Noise(Seed(key,channel),cricket,n/5,3)<.2f+.25f*rest)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls Wind.Noise(Seed(key,channel),cricket,n/5…
+                        float start=n*period+dice.Bipolar()*.008f;  // ↳ Initialisiert start mit n*period+dice.Bipolar()*.008f
+                        for(int s=0;s<syllables;s++){  // ↳ Wiederholt den Schritt, solange s<syllables
+                            int first=(int)((start+s*.031f)*Rate),frames=(int)(.018f*Rate);  // ↳ Legt first, frames vom Typ int an
+                            for(int i=0;i<frames;i++){  // ↳ Wiederholt den Schritt, solange i<frames
+                                float u=i/(float)frames,window=Sin(PI*u);  // ↳ Legt u, window vom Typ float an
+                                reel.Add(first+i,level*window*window*Sin(Tau*carrier*(1-.03f*u)*i/Rate)*(s==0?.7f:1));  // ↳ Ergänzt first+i in reel
+                            }  // ↳ Ende von Zählschleife
+                        }  // ↳ Ende von Zählschleife
+                    }  // ↳ Ende von Zählschleife
+                }  // ↳ Ende von Zählschleife
+                return reel.Wave;  // ↳ Liefert reel.Wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "frogs":{  // ↳ Behandelt den Wert "frogs"
+                const float seconds=10;  // ↳ Initialisiert seconds mit 10
+                var reel=new Reel(seconds,true);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
+                float[] pitch=[1,.87f,1.15f],level=[1,.55f,.38f],begin=[.4f,3.9f,6.6f];  // ↳ Legt pitch, level, begin vom Typ float[] an
+                for(int frog=0;frog<3;frog++)  // ↳ Wiederholt den Schritt, solange frog<3
+                    for(int bout=0;bout<2;bout++){  // ↳ Wiederholt den Schritt, solange bout<2
+                        int notes=4+dice.Below(4);  // ↳ Initialisiert notes mit 4+dice.Below(4)
+                        float start=begin[frog]+bout*(3.6f+dice.Unit()*1.2f),rate=3.3f*Sqrt(pitch[frog]);  // ↳ Legt start, rate vom Typ float an
+                        for(int n=0;n<notes;n++){  // ↳ Wiederholt den Schritt, solange n<notes
+                            int first=(int)((start+n/rate)*Rate),frames=(int)(.115f*Rate);  // ↳ Legt first, frames vom Typ int an
+                            float carrier=1040*pitch[frog]*(1+dice.Bipolar()*.012f);  // ↳ Initialisiert carrier mit 1040*pitch[frog]*(1+dice.Bipolar()*.012f)
+                            for(int i=0;i<frames;i++){  // ↳ Wiederholt den Schritt, solange i<frames
+                                float t=i/(float)Rate,u=i/(float)frames;  // ↳ Legt t, u vom Typ float an
+                                float pulse=.5f-.5f*Cos(Tau*57*t);  // ↳ Initialisiert pulse mit .5f-.5f*Cos(Tau*57*t)
+                                float voice=Sin(Tau*carrier*t)+.42f*Sin(Tau*2*carrier*t)+.5f*Sin(Tau*.5f*carrier*t);  // ↳ Initialisiert voice mit Sin(Tau*carrier*t)+.42f*Sin…
+                                reel.Add(first+i,level[frog]*Pow(Sin(PI*u),.6f)*pulse*pulse*voice*(n==0?.7f:1));  // ↳ Ergänzt first+i in reel
+                            }  // ↳ Ende von Zählschleife
+                        }  // ↳ Ende von Zählschleife
+                    }  // ↳ Ende von Zählschleife
+                return reel.Wave;  // ↳ Liefert reel.Wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "rustle":{  // ↳ Behandelt den Wert "rustle"
                 // Foliage moving in gusts. The swells repeat with the loop, the fine flutter is noise.
-                const float seconds=8;
-                int frames=(int)(seconds*Rate),overlap=Rate/2;
-                var take=new float[frames+overlap];
-                var band=Filter.Band(2700,.7f);var high=Filter.High(950);
-                float a=dice.Unit()*Tau,b=dice.Unit()*Tau,c=dice.Unit()*Tau,flutter=0;
-                for(int i=0;i<take.Length;i++){
-                    float t=(i%frames)/(float)Rate;
-                    float gust=.5f+.27f*Sin(Tau*1/seconds*t+a)+.15f*Sin(Tau*3/seconds*t+b)+.08f*Sin(Tau*4/seconds*t+c);
-                    flutter+=(dice.Bipolar()-flutter)*.006f;
-                    float leaves=high.Run(band.Run(dice.Bipolar()));
-                    take[i]=leaves*(.22f+.78f*gust*gust)*(1+Math.Clamp(flutter*14,-.6f,.9f));
-                }
-                return Reel.Seamless(take,frames);
-            }
-            case "pane":{
+                const float seconds=8;  // ↳ Initialisiert seconds mit 8
+                int frames=(int)(seconds*Rate),overlap=Rate/2;  // ↳ Legt frames, overlap vom Typ int an
+                var take=new float[frames+overlap];  // ↳ Initialisiert take mit new float[frames+overlap]
+                var band=Filter.Band(2700,.7f);var high=Filter.High(950);  // ↳ Initialisiert band mit Filter.Band(2700,.7f)
+                float a=dice.Unit()*Tau,b=dice.Unit()*Tau,c=dice.Unit()*Tau,flutter=0;  // ↳ Legt a, b, c, flutter vom Typ float an
+                for(int i=0;i<take.Length;i++){  // ↳ Wiederholt den Schritt, solange i<take.Length
+                    float t=(i%frames)/(float)Rate;  // ↳ Initialisiert t mit (i%frames)/(float)Rate
+                    float gust=.5f+.27f*Sin(Tau*1/seconds*t+a)+.15f*Sin(Tau*3/seconds*t+b)+.08f*Sin(Tau*4/seconds*t+c);  // ↳ Initialisiert gust mit .5f+.27f*Sin(Tau*1/seconds*t+a)+.15f*Sin…
+                    flutter+=(dice.Bipolar()-flutter)*.006f;  // ↳ Ergänzt flutter um (dice.Bipolar()-flutter)*.006f
+                    float leaves=high.Run(band.Run(dice.Bipolar()));  // ↳ Initialisiert leaves mit high.Run(band.Run(dice.Bipolar()))
+                    take[i]=leaves*(.22f+.78f*gust*gust)*(1+Math.Clamp(flutter*14,-.6f,.9f));  // ↳ Setzt take[i] auf leaves*(.22f+.78f*gust*gust)*(1+Math.Clamp…
+                }  // ↳ Ende von Zählschleife
+                return Reel.Seamless(take,frames);  // ↳ Liefert Reel.Seamless(take,frames)
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "pane":{  // ↳ Behandelt den Wert "pane"
                 // Rain on the panes of a greenhouse: many small bright taps over a thin wash.
-                const float seconds=6;
-                var reel=new Reel(seconds,true);
-                for(int drop=0;drop<290;drop++){
-                    float at=dice.Unit()*seconds,size=dice.Unit();
-                    reel.Ping(at,2100+dice.Unit()*2500,.004f+.006f*size,.25f+.75f*size*size);
-                    reel.Burst(ref dice,at,.004f,5200,1.2f,.5f*size,.0015f);
-                }
-                int overlap=Rate/2;
-                var wash=new float[reel.Wave.Length+overlap];
-                var band=Filter.Band(3300,.55f);
-                for(int i=0;i<wash.Length;i++)wash[i]=band.Run(dice.Bipolar())*.07f;
-                var bed=Reel.Seamless(wash,reel.Wave.Length);
-                for(int i=0;i<bed.Length;i++)reel.Wave[i]+=bed[i];
-                return reel.Wave;
-            }
-            case "drip":{
-                const float seconds=7;
-                var reel=new Reel(seconds,true);
-                float at=.2f;
-                while(at<seconds-.25f){
-                    float pitch=dice.Below(3)==0?1.32f:1,size=.55f+.45f*dice.Unit();
-                    reel.Tone(at,.05f,760*pitch,1260*pitch,size,.002f,.034f,curve:.6f);
-                    reel.Burst(ref dice,at,.014f,3100,1,.2f*size,.004f);
-                    at+=.34f+dice.Unit()*.62f;
-                }
-                return reel.Wave;
-            }
-            case "barrel":{
+                const float seconds=6;  // ↳ Initialisiert seconds mit 6
+                var reel=new Reel(seconds,true);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
+                for(int drop=0;drop<290;drop++){  // ↳ Wiederholt den Schritt, solange drop<290
+                    float at=dice.Unit()*seconds,size=dice.Unit();  // ↳ Legt at, size vom Typ float an
+                    reel.Ping(at,2100+dice.Unit()*2500,.004f+.006f*size,.25f+.75f*size*size);  // ↳ Ruft reel.Ping auf
+                    reel.Burst(ref dice,at,.004f,5200,1.2f,.5f*size,.0015f);  // ↳ Ruft reel.Burst auf
+                }  // ↳ Ende von Zählschleife
+                int overlap=Rate/2;  // ↳ Initialisiert overlap mit Rate/2
+                var wash=new float[reel.Wave.Length+overlap];  // ↳ Initialisiert wash mit new float[reel.Wave.Length+overlap]
+                var band=Filter.Band(3300,.55f);  // ↳ Initialisiert band mit Filter.Band(3300,.55f)
+                for(int i=0;i<wash.Length;i++)wash[i]=band.Run(dice.Bipolar())*.07f;  // ↳ Wiederholt den Schritt, solange i<wash.Length
+                var bed=Reel.Seamless(wash,reel.Wave.Length);  // ↳ Initialisiert bed mit Reel.Seamless(wash,reel.Wave.Length)
+                for(int i=0;i<bed.Length;i++)reel.Wave[i]+=bed[i];  // ↳ Wiederholt den Schritt, solange i<bed.Length
+                return reel.Wave;  // ↳ Liefert reel.Wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "drip":{  // ↳ Behandelt den Wert "drip"
+                const float seconds=7;  // ↳ Initialisiert seconds mit 7
+                var reel=new Reel(seconds,true);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
+                float at=.2f;  // ↳ Initialisiert at mit .2f
+                while(at<seconds-.25f){  // ↳ Wiederholt den Block, solange at<seconds-.25f
+                    float pitch=dice.Below(3)==0?1.32f:1,size=.55f+.45f*dice.Unit();  // ↳ Legt pitch, size vom Typ float an
+                    reel.Tone(at,.05f,760*pitch,1260*pitch,size,.002f,.034f,curve:.6f);  // ↳ Ruft reel.Tone auf
+                    reel.Burst(ref dice,at,.014f,3100,1,.2f*size,.004f);  // ↳ Ruft reel.Burst auf
+                    at+=.34f+dice.Unit()*.62f;  // ↳ Ergänzt at um .34f+dice.Unit()*.62f
+                }  // ↳ Ende von while-Schleife
+                return reel.Wave;  // ↳ Liefert reel.Wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "barrel":{  // ↳ Behandelt den Wert "barrel"
                 // Roof water running down the pipe into a half-full rain barrel: a thin stream and gurgles in the hollow body.
-                const float seconds=7;
-                int frames=(int)(seconds*Rate),overlap=Rate/2;
-                var take=new float[frames+overlap];
-                var stream=Filter.Band(1900,.8f);var body=Filter.Band(310,3.5f);
-                float a=dice.Unit()*Tau,b=dice.Unit()*Tau;
-                for(int i=0;i<take.Length;i++){
-                    float t=(i%frames)/(float)Rate,white=dice.Bipolar();
-                    float flow=.75f+.17f*Sin(Tau*2/seconds*t+a)+.08f*Sin(Tau*5/seconds*t+b);
-                    take[i]=(stream.Run(white)*.24f+body.Run(white)*.9f)*flow;
-                }
-                var reel=new Reel(seconds,true);
-                var bed=Reel.Seamless(take,frames);
-                for(int i=0;i<frames;i++)reel.Wave[i]=bed[i];
-                for(int n=0;n<46;n++){
-                    float pitch=330+dice.Unit()*560,size=.25f+.75f*dice.Unit();
-                    reel.Tone(dice.Unit()*seconds,.03f+.03f*size,pitch,pitch*(1.5f+.5f*dice.Unit()),.3f*size,.003f,.02f,curve:.7f);
-                }
-                return reel.Wave;
-            }
-            case "shore":{
+                const float seconds=7;  // ↳ Initialisiert seconds mit 7
+                int frames=(int)(seconds*Rate),overlap=Rate/2;  // ↳ Legt frames, overlap vom Typ int an
+                var take=new float[frames+overlap];  // ↳ Initialisiert take mit new float[frames+overlap]
+                var stream=Filter.Band(1900,.8f);var body=Filter.Band(310,3.5f);  // ↳ Initialisiert stream mit Filter.Band(1900,.8f)
+                float a=dice.Unit()*Tau,b=dice.Unit()*Tau;  // ↳ Legt a, b vom Typ float an
+                for(int i=0;i<take.Length;i++){  // ↳ Wiederholt den Schritt, solange i<take.Length
+                    float t=(i%frames)/(float)Rate,white=dice.Bipolar();  // ↳ Legt t, white vom Typ float an
+                    float flow=.75f+.17f*Sin(Tau*2/seconds*t+a)+.08f*Sin(Tau*5/seconds*t+b);  // ↳ Initialisiert flow mit .75f+.17f*Sin(Tau*2/seconds*t+a)+.08f*Sin…
+                    take[i]=(stream.Run(white)*.24f+body.Run(white)*.9f)*flow;  // ↳ Setzt take[i] auf (stream.Run(white)*.24f+body.Run(white)*…
+                }  // ↳ Ende von Zählschleife
+                var reel=new Reel(seconds,true);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
+                var bed=Reel.Seamless(take,frames);  // ↳ Initialisiert bed mit Reel.Seamless(take,frames)
+                for(int i=0;i<frames;i++)reel.Wave[i]=bed[i];  // ↳ Wiederholt den Schritt, solange i<frames
+                for(int n=0;n<46;n++){  // ↳ Wiederholt den Schritt, solange n<46
+                    float pitch=330+dice.Unit()*560,size=.25f+.75f*dice.Unit();  // ↳ Legt pitch, size vom Typ float an
+                    reel.Tone(dice.Unit()*seconds,.03f+.03f*size,pitch,pitch*(1.5f+.5f*dice.Unit()),.3f*size,.003f,.02f,curve:.7f);  // ↳ Ruft reel.Tone auf
+                }  // ↳ Ende von Zählschleife
+                return reel.Wave;  // ↳ Liefert reel.Wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "shore":{  // ↳ Behandelt den Wert "shore"
                 // Small waves on a pond bank with a little foam and a few bubbles.
-                const float seconds=9;
-                int frames=(int)(seconds*Rate),overlap=Rate/2;
-                var take=new float[frames+overlap];
-                var low=Filter.Low(640);var foam=Filter.Band(1850,.6f);
-                float a=dice.Unit()*Tau,b=dice.Unit()*Tau;
-                for(int i=0;i<take.Length;i++){
-                    float t=(i%frames)/(float)Rate;
-                    float wave=Pow(Max(0,Sin(Tau*4/seconds*t+a)),3)+.6f*Pow(Max(0,Sin(Tau*7/seconds*t+b)),3);
-                    float white=dice.Bipolar();
-                    take[i]=low.Run(white)*(.18f+wave)+foam.Run(white)*.3f*wave*wave;
-                }
-                var reel=new Reel(seconds,true);
-                var bed=Reel.Seamless(take,frames);
-                for(int i=0;i<frames;i++)reel.Wave[i]=bed[i];
-                for(int n=0;n<13;n++){
-                    float pitch=410+dice.Unit()*330;
-                    reel.Tone(dice.Unit()*seconds,.04f,pitch,pitch*1.9f,.05f+.07f*dice.Unit(),.003f,.03f,curve:.7f);
-                }
-                return reel.Wave;
-            }
-            case "murmur":{
+                const float seconds=9;  // ↳ Initialisiert seconds mit 9
+                int frames=(int)(seconds*Rate),overlap=Rate/2;  // ↳ Legt frames, overlap vom Typ int an
+                var take=new float[frames+overlap];  // ↳ Initialisiert take mit new float[frames+overlap]
+                var low=Filter.Low(640);var foam=Filter.Band(1850,.6f);  // ↳ Initialisiert low mit Filter.Low(640)
+                float a=dice.Unit()*Tau,b=dice.Unit()*Tau;  // ↳ Legt a, b vom Typ float an
+                for(int i=0;i<take.Length;i++){  // ↳ Wiederholt den Schritt, solange i<take.Length
+                    float t=(i%frames)/(float)Rate;  // ↳ Initialisiert t mit (i%frames)/(float)Rate
+                    float wave=Pow(Max(0,Sin(Tau*4/seconds*t+a)),3)+.6f*Pow(Max(0,Sin(Tau*7/seconds*t+b)),3);  // ↳ Initialisiert wave mit Pow(Max(0,Sin(Tau*4/seconds*t+a)),3)+…
+                    float white=dice.Bipolar();  // ↳ Initialisiert white mit dice.Bipolar()
+                    take[i]=low.Run(white)*(.18f+wave)+foam.Run(white)*.3f*wave*wave;  // ↳ Setzt take[i] auf low.Run(white)*(.18f+wave)+foam.Run(white…
+                }  // ↳ Ende von Zählschleife
+                var reel=new Reel(seconds,true);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
+                var bed=Reel.Seamless(take,frames);  // ↳ Initialisiert bed mit Reel.Seamless(take,frames)
+                for(int i=0;i<frames;i++)reel.Wave[i]=bed[i];  // ↳ Wiederholt den Schritt, solange i<frames
+                for(int n=0;n<13;n++){  // ↳ Wiederholt den Schritt, solange n<13
+                    float pitch=410+dice.Unit()*330;  // ↳ Initialisiert pitch mit 410+dice.Unit()*330
+                    reel.Tone(dice.Unit()*seconds,.04f,pitch,pitch*1.9f,.05f+.07f*dice.Unit(),.003f,.03f,curve:.7f);  // ↳ Ruft reel.Tone auf
+                }  // ↳ Ende von Zählschleife
+                return reel.Wave;  // ↳ Liefert reel.Wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "murmur":{  // ↳ Behandelt den Wert "murmur"
                 // Several people talking at once, too far away to follow a word.
-                const float seconds=9;
-                var reel=new Reel(seconds,true);
-                (float First,float Second)[] vowels=[(730,1090),(530,1840),(300,2240),(570,840),(320,870),(640,1190)];
-                for(int person=0;person<9;person++){
-                    float voice=person<5?104+dice.Unit()*36:178+dice.Unit()*52,level=.45f+.55f*dice.Unit();
-                    float at=dice.Unit()*1.5f;
-                    while(at<seconds){
+                const float seconds=9;  // ↳ Initialisiert seconds mit 9
+                var reel=new Reel(seconds,true);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
+                (float First,float Second)[] vowels=[(730,1090),(530,1840),(300,2240),(570,840),(320,870),(640,1190)];  // ↳ Initialisiert vowels mit [(730,1090),(530,1840),(300,2240),(570,840…
+                for(int person=0;person<9;person++){  // ↳ Wiederholt den Schritt, solange person<9
+                    float voice=person<5?104+dice.Unit()*36:178+dice.Unit()*52,level=.45f+.55f*dice.Unit();  // ↳ Legt voice, level vom Typ float an
+                    float at=dice.Unit()*1.5f;  // ↳ Initialisiert at mit dice.Unit()*1.5f
+                    while(at<seconds){  // ↳ Wiederholt den Block, solange at<seconds
                         // A phrase of a few syllables, then a breath.
-                        int syllables=3+dice.Below(6);
-                        float fall=1.08f;
-                        for(int s=0;s<syllables&&at<seconds;s++){
-                            float length=.11f+.1f*dice.Unit();
-                            var (f1,f2)=vowels[dice.Below(vowels.Length)];
-                            var first=Filter.Band(f1*(1+dice.Bipolar()*.06f),5);var second=Filter.Band(f2*(1+dice.Bipolar()*.06f),7);
-                            float hz=voice*fall*(1+dice.Bipolar()*.07f),phase=0,stress=.6f+.4f*dice.Unit();
-                            int start=(int)(at*Rate),frames=(int)(length*Rate),tail=(int)(.03f*Rate);
-                            int overtones=Math.Max(1,(int)(2600/hz));
-                            for(int i=0;i<frames+tail;i++){
-                                float t=i/(float)Rate,source=0;
-                                if(i<frames){
-                                    phase+=Tau*hz*(1-.06f*t/length)/Rate;
-                                    for(int h=1;h<=overtones;h++)source+=Sin(h*phase)/h;
-                                    source*=Min(1,t/.025f)*Min(1,(length-t)/.05f);
-                                }
-                                reel.Add(start+i,level*stress*(first.Run(source)+.6f*second.Run(source)+.05f*source));
-                            }
-                            at+=length+.02f+.05f*dice.Unit();
-                            fall-=.022f;
-                        }
-                        at+=.22f+dice.Unit()*.75f;
-                    }
-                }
-                var far=Filter.Low(2300);var thin=Filter.High(170);
-                for(int pass=0;pass<2;pass++)
-                    for(int i=0;i<reel.Wave.Length;i++){float y=thin.Run(far.Run(reel.Wave[i]));if(pass==1)reel.Wave[i]=y;}
-                return reel.Wave;
-            }
-            case "fan":{
+                        int syllables=3+dice.Below(6);  // ↳ Initialisiert syllables mit 3+dice.Below(6)
+                        float fall=1.08f;  // ↳ Initialisiert fall mit 1.08f
+                        for(int s=0;s<syllables&&at<seconds;s++){  // ↳ Wiederholt den Schritt, solange s<syllables&&at<seconds
+                            float length=.11f+.1f*dice.Unit();  // ↳ Initialisiert length mit .11f+.1f*dice.Unit()
+                            var (f1,f2)=vowels[dice.Below(vowels.Length)];  // ↳ Setzt var (f1,f2) auf vowels[dice.Below(vowels.Length)]
+                            var first=Filter.Band(f1*(1+dice.Bipolar()*.06f),5);var second=Filter.Band(f2*(1+dice.Bipolar()*.06f),7);  // ↳ Initialisiert first mit Filter.Band(f1*(1+dice.Bipolar()*.06f),5)
+                            float hz=voice*fall*(1+dice.Bipolar()*.07f),phase=0,stress=.6f+.4f*dice.Unit();  // ↳ Legt hz, phase, stress vom Typ float an
+                            int start=(int)(at*Rate),frames=(int)(length*Rate),tail=(int)(.03f*Rate);  // ↳ Legt start, frames, tail vom Typ int an
+                            int overtones=Math.Max(1,(int)(2600/hz));  // ↳ Initialisiert overtones mit den größeren Wert aus (1,(int)(2600/hz))
+                            for(int i=0;i<frames+tail;i++){  // ↳ Wiederholt den Schritt, solange i<frames+tail
+                                float t=i/(float)Rate,source=0;  // ↳ Legt t, source vom Typ float an
+                                if(i<frames){  // ↳ Führt den Zweig aus, wenn i<frames
+                                    phase+=Tau*hz*(1-.06f*t/length)/Rate;  // ↳ Ergänzt phase um Tau*hz*(1-.06f*t/length)/Rate
+                                    for(int h=1;h<=overtones;h++)source+=Sin(h*phase)/h;  // ↳ Wiederholt den Schritt, solange h<=overtones
+                                    source*=Min(1,t/.025f)*Min(1,(length-t)/.05f);  // ↳ Multipliziert source mit Min(1,t/.025f)*Min(1,(length-t…
+                                }  // ↳ Ende von Bedingung i<frames
+                                reel.Add(start+i,level*stress*(first.Run(source)+.6f*second.Run(source)+.05f*source));  // ↳ Ergänzt start+i in reel
+                            }  // ↳ Ende von Zählschleife
+                            at+=length+.02f+.05f*dice.Unit();  // ↳ Ergänzt at um length+.02f+.05f*dice.Unit()
+                            fall-=.022f;  // ↳ Zieht .022f von fall ab
+                        }  // ↳ Ende von Zählschleife
+                        at+=.22f+dice.Unit()*.75f;  // ↳ Ergänzt at um .22f+dice.Unit()*.75f
+                    }  // ↳ Ende von while-Schleife
+                }  // ↳ Ende von Zählschleife
+                var far=Filter.Low(2300);var thin=Filter.High(170);  // ↳ Initialisiert far mit Filter.Low(2300)
+                for(int pass=0;pass<2;pass++)  // ↳ Wiederholt den Schritt, solange pass<2
+                    for(int i=0;i<reel.Wave.Length;i++){float y=thin.Run(far.Run(reel.Wave[i]));if(pass==1)reel.Wave[i]=y;}  // ↳ Wiederholt den Schritt, solange i<reel.Wave.Length
+                return reel.Wave;  // ↳ Liefert reel.Wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "fan":{  // ↳ Behandelt den Wert "fan"
                 // The cooling unit of a cold room: mains hum, a fan and a faint rattle.
-                const float seconds=5;
-                int frames=(int)(seconds*Rate),overlap=Rate/2;
-                var take=new float[frames+overlap];
-                var low=Filter.Low(880);var rattle=Filter.Band(1400,2);
-                for(int i=0;i<take.Length;i++){
-                    float white=dice.Bipolar();
-                    take[i]=low.Run(white)*.5f+rattle.Run(white)*.1f;
-                }
-                var wave=Reel.Seamless(take,frames);
-                for(int i=0;i<frames;i++){
-                    float t=i/(float)Rate;
-                    wave[i]=wave[i]*(1+.22f*Sin(Tau*24*t))+.05f*(.4f*Sin(Tau*50*t)+.5f*Sin(Tau*100*t)+.3f*Sin(Tau*200*t)+.12f*Sin(Tau*300*t));
-                }
-                return wave;
-            }
-            case "tit":{
-                var reel=new Reel(1.45f,false);
-                for(int n=0;n<3;n++){
-                    float at=.03f+n*.44f;
-                    reel.Tone(at,.1f,4150,4020,.9f,.008f,.03f,.07f);
-                    reel.Tone(at+.14f,.12f,3380,3260,1,.008f,.04f,.07f);
-                }
-                return reel.Wave;
-            }
-            case "chiff":{
-                var reel=new Reel(2.3f,false);
-                for(int n=0;n<9;n++){
-                    float pitch=n%2==0?4450:3620;
-                    reel.Tone(.03f+n*.24f,.075f,pitch*1.08f,pitch*.86f,n%2==0?.9f:1,.004f,.045f,.06f,curve:.7f);
-                }
-                return reel.Wave;
-            }
-            case "blackbird":{
-                var reel=new Reel(2.75f,false);
-                (float At,float Length,float From,float To)[] notes=[(.03f,.22f,2080,2520),(.26f,.19f,2520,1900),(.52f,.27f,1760,2330),
-                    (.8f,.17f,2330,2720),(1.08f,.32f,2040,1690)];
-                foreach(var note in notes)reel.Tone(note.At,note.Length,note.From,note.To,1,.025f,.06f,.13f,.03f,vibrato:.012f);
+                const float seconds=5;  // ↳ Initialisiert seconds mit 5
+                int frames=(int)(seconds*Rate),overlap=Rate/2;  // ↳ Legt frames, overlap vom Typ int an
+                var take=new float[frames+overlap];  // ↳ Initialisiert take mit new float[frames+overlap]
+                var low=Filter.Low(880);var rattle=Filter.Band(1400,2);  // ↳ Initialisiert low mit Filter.Low(880)
+                for(int i=0;i<take.Length;i++){  // ↳ Wiederholt den Schritt, solange i<take.Length
+                    float white=dice.Bipolar();  // ↳ Initialisiert white mit dice.Bipolar()
+                    take[i]=low.Run(white)*.5f+rattle.Run(white)*.1f;  // ↳ Setzt take[i] auf low.Run(white)*.5f+rattle.Run(white)*.1f
+                }  // ↳ Ende von Zählschleife
+                var wave=Reel.Seamless(take,frames);  // ↳ Initialisiert wave mit Reel.Seamless(take,frames)
+                for(int i=0;i<frames;i++){  // ↳ Wiederholt den Schritt, solange i<frames
+                    float t=i/(float)Rate;  // ↳ Initialisiert t mit i/(float)Rate
+                    wave[i]=wave[i]*(1+.22f*Sin(Tau*24*t))+.05f*(.4f*Sin(Tau*50*t)+.5f*Sin(Tau*100*t)+.3f*Sin(Tau*200*t)+.12f*Sin(Tau*300*t));  // ↳ Setzt wave[i] auf wave[i]*(1+.22f*Sin(Tau*24*t))+.05f*(…
+                }  // ↳ Ende von Zählschleife
+                return wave;  // ↳ Liefert wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "tit":{  // ↳ Behandelt den Wert "tit"
+                var reel=new Reel(1.45f,false);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
+                for(int n=0;n<3;n++){  // ↳ Wiederholt den Schritt, solange n<3
+                    float at=.03f+n*.44f;  // ↳ Initialisiert at mit .03f+n*.44f
+                    reel.Tone(at,.1f,4150,4020,.9f,.008f,.03f,.07f);  // ↳ Ruft reel.Tone auf
+                    reel.Tone(at+.14f,.12f,3380,3260,1,.008f,.04f,.07f);  // ↳ Ruft reel.Tone auf
+                }  // ↳ Ende von Zählschleife
+                return reel.Wave;  // ↳ Liefert reel.Wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "chiff":{  // ↳ Behandelt den Wert "chiff"
+                var reel=new Reel(2.3f,false);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
+                for(int n=0;n<9;n++){  // ↳ Wiederholt den Schritt, solange n<9
+                    float pitch=n%2==0?4450:3620;  // ↳ Initialisiert pitch mit je nach n%2==0 entweder 4450 oder 3620
+                    reel.Tone(.03f+n*.24f,.075f,pitch*1.08f,pitch*.86f,n%2==0?.9f:1,.004f,.045f,.06f,curve:.7f);  // ↳ Ruft reel.Tone auf
+                }  // ↳ Ende von Zählschleife
+                return reel.Wave;  // ↳ Liefert reel.Wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "blackbird":{  // ↳ Behandelt den Wert "blackbird"
+                var reel=new Reel(2.75f,false);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
+                (float At,float Length,float From,float To)[] notes=[(.03f,.22f,2080,2520),(.26f,.19f,2520,1900),(.52f,.27f,1760,2330),  // ↳ Initialisiert notes mit [(.03f,.22f,2080,2520),(.26f,.19f,2520…
+                    (.8f,.17f,2330,2720),(1.08f,.32f,2040,1690)];  // ↳ Ergänzt den Wert für notes
+                foreach(var note in notes)reel.Tone(note.At,note.Length,note.From,note.To,1,.025f,.06f,.13f,.03f,vibrato:.012f);  // ↳ Verarbeitet jedes note aus notes
                 // The thin, hurried ending that follows each fluted phrase.
-                for(int n=0;n<6;n++){
-                    float pitch=4600+dice.Unit()*1700;
-                    reel.Tone(1.55f+n*.085f,.05f,pitch,pitch*(.86f+.3f*dice.Unit()),.26f,.005f,.02f);
-                }
-                return reel.Wave;
-            }
-            case "cuckoo":{
-                var reel=new Reel(2.5f,false);
-                for(int n=0;n<2;n++){
-                    float at=.04f+n*1.18f;
-                    reel.Tone(at,.18f,672,660,.9f,.025f,.06f,.24f,.06f);
-                    reel.Tone(at+.31f,.27f,545,531,1,.025f,.09f,.24f,.06f);
-                }
-                return reel.Wave;
-            }
-            case "sparrow":{
-                var reel=new Reel(1.15f,false);
-                foreach(float at in new[]{.02f,.25f,.43f,.82f}){
-                    float pitch=1+dice.Bipolar()*.06f;
-                    reel.Tone(at,.036f,3500*pitch,4800*pitch,.9f,.004f,.008f,.2f,.08f);
-                    reel.Tone(at+.034f,.05f,4800*pitch,3250*pitch,1,.003f,.03f,.2f,.08f,tremolo:120,depth:.3f);
-                }
-                return reel.Wave;
-            }
-            case "swift":{
-                var reel=new Reel(1.45f,false);
-                reel.Tone(.02f,.55f,6900,5500,1,.03f,.12f,curve:.35f,tremolo:48,depth:.6f);
-                reel.Tone(.72f,.6f,6500,5250,.8f,.03f,.16f,curve:.35f,tremolo:45,depth:.6f);
-                return reel.Wave;
-            }
-            case "pigeon":{
-                var reel=new Reel(3.3f,false);
-                (float At,float Length,float Pitch,float Gain)[] coos=[(.04f,.28f,468,.7f),(.44f,.56f,498,1),(1.12f,.3f,452,.75f),(1.78f,.28f,468,.7f),(2.22f,.36f,440,.8f)];
-                foreach(var coo in coos)reel.Tone(coo.At,coo.Length,coo.Pitch*.97f,coo.Pitch*.95f,coo.Gain,.06f,.1f,.3f,.05f,vibrato:.008f,bend:coo.Pitch*.05f);
-                return reel.Wave;
-            }
-            case "crow":{
-                var reel=new Reel(1.65f,false);
-                for(int n=0;n<3;n++){
-                    int first=(int)((.03f+n*.52f)*Rate),frames=(int)(.31f*Rate);
-                    var throat=Filter.Band(1500,3);var beak=Filter.Band(2650,4);var rough=Filter.Low(130);
-                    float phase=0;
-                    for(int i=0;i<frames+400;i++){
-                        float t=i/(float)Rate,u=Min(1,i/(float)frames),source=0;
-                        if(i<frames){
-                            phase+=Tau*(565-95*u)/Rate;
-                            for(int h=1;h<=14;h++)source+=Sin(h*phase)/h;
+                for(int n=0;n<6;n++){  // ↳ Wiederholt den Schritt, solange n<6
+                    float pitch=4600+dice.Unit()*1700;  // ↳ Initialisiert pitch mit 4600+dice.Unit()*1700
+                    reel.Tone(1.55f+n*.085f,.05f,pitch,pitch*(.86f+.3f*dice.Unit()),.26f,.005f,.02f);  // ↳ Ruft reel.Tone auf
+                }  // ↳ Ende von Zählschleife
+                return reel.Wave;  // ↳ Liefert reel.Wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "cuckoo":{  // ↳ Behandelt den Wert "cuckoo"
+                var reel=new Reel(2.5f,false);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
+                for(int n=0;n<2;n++){  // ↳ Wiederholt den Schritt, solange n<2
+                    float at=.04f+n*1.18f;  // ↳ Initialisiert at mit .04f+n*1.18f
+                    reel.Tone(at,.18f,672,660,.9f,.025f,.06f,.24f,.06f);  // ↳ Ruft reel.Tone auf
+                    reel.Tone(at+.31f,.27f,545,531,1,.025f,.09f,.24f,.06f);  // ↳ Ruft reel.Tone auf
+                }  // ↳ Ende von Zählschleife
+                return reel.Wave;  // ↳ Liefert reel.Wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "sparrow":{  // ↳ Behandelt den Wert "sparrow"
+                var reel=new Reel(1.15f,false);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
+                foreach(float at in new[]{.02f,.25f,.43f,.82f}){  // ↳ Verarbeitet jedes at aus new[]{.02f,.25f,.43f,.82f}
+                    float pitch=1+dice.Bipolar()*.06f;  // ↳ Initialisiert pitch mit 1+dice.Bipolar()*.06f
+                    reel.Tone(at,.036f,3500*pitch,4800*pitch,.9f,.004f,.008f,.2f,.08f);  // ↳ Ruft reel.Tone auf
+                    reel.Tone(at+.034f,.05f,4800*pitch,3250*pitch,1,.003f,.03f,.2f,.08f,tremolo:120,depth:.3f);  // ↳ Ruft reel.Tone auf
+                }  // ↳ Ende von Schleife über new[]{.02f,.25f,.43f,.82f}
+                return reel.Wave;  // ↳ Liefert reel.Wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "swift":{  // ↳ Behandelt den Wert "swift"
+                var reel=new Reel(1.45f,false);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
+                reel.Tone(.02f,.55f,6900,5500,1,.03f,.12f,curve:.35f,tremolo:48,depth:.6f);  // ↳ Ruft reel.Tone auf
+                reel.Tone(.72f,.6f,6500,5250,.8f,.03f,.16f,curve:.35f,tremolo:45,depth:.6f);  // ↳ Ruft reel.Tone auf
+                return reel.Wave;  // ↳ Liefert reel.Wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "pigeon":{  // ↳ Behandelt den Wert "pigeon"
+                var reel=new Reel(3.3f,false);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
+                (float At,float Length,float Pitch,float Gain)[] coos=[(.04f,.28f,468,.7f),(.44f,.56f,498,1),(1.12f,.3f,452,.75f),(1.78f,.28f,468,.7f),(2.22f,.36f,440,.8f)];  // ↳ Initialisiert coos mit [(.04f,.28f,468,.7f),(.44f,.56f,498,1),(1…
+                foreach(var coo in coos)reel.Tone(coo.At,coo.Length,coo.Pitch*.97f,coo.Pitch*.95f,coo.Gain,.06f,.1f,.3f,.05f,vibrato:.008f,bend:coo.Pitch*.05f);  // ↳ Verarbeitet jedes coo aus coos
+                return reel.Wave;  // ↳ Liefert reel.Wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "crow":{  // ↳ Behandelt den Wert "crow"
+                var reel=new Reel(1.65f,false);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
+                for(int n=0;n<3;n++){  // ↳ Wiederholt den Schritt, solange n<3
+                    int first=(int)((.03f+n*.52f)*Rate),frames=(int)(.31f*Rate);  // ↳ Legt first, frames vom Typ int an
+                    var throat=Filter.Band(1500,3);var beak=Filter.Band(2650,4);var rough=Filter.Low(130);  // ↳ Initialisiert throat mit Filter.Band(1500,3)
+                    float phase=0;  // ↳ Initialisiert phase mit 0
+                    for(int i=0;i<frames+400;i++){  // ↳ Wiederholt den Schritt, solange i<frames+400
+                        float t=i/(float)Rate,u=Min(1,i/(float)frames),source=0;  // ↳ Legt t, u, source vom Typ float an
+                        if(i<frames){  // ↳ Führt den Zweig aus, wenn i<frames
+                            phase+=Tau*(565-95*u)/Rate;  // ↳ Ergänzt phase um Tau*(565-95*u)/Rate
+                            for(int h=1;h<=14;h++)source+=Sin(h*phase)/h;  // ↳ Wiederholt den Schritt, solange h<=14
                             // The hoarseness of the call comes from an irregular flutter of the source.
-                            source*=(1+5*rough.Run(dice.Bipolar()))*Min(1,t/.02f)*Min(1,(.31f-t)/.08f);
-                        }
-                        reel.Add(first+i,(n==1?1:.8f)*(throat.Run(source)+.5f*beak.Run(source)+.08f*source));
-                    }
-                }
-                return reel.Wave;
-            }
-            case "robin":{
-                var reel=new Reel(2.35f,false);
-                float at=.03f;
-                while(at<2.1f){
-                    float length=.05f+.09f*dice.Unit(),pitch=3300+dice.Unit()*3600;
-                    bool trill=dice.Below(4)==0;
-                    reel.Tone(at,length,pitch,pitch*(.82f+.36f*dice.Unit()),.45f+.55f*dice.Unit(),.006f,.02f,.04f,
-                        tremolo:trill?42:0,depth:trill?.7f:0);
-                    at+=length+.02f+.05f*dice.Unit();
-                }
-                return reel.Wave;
-            }
-            case "owl":{
+                            source*=(1+5*rough.Run(dice.Bipolar()))*Min(1,t/.02f)*Min(1,(.31f-t)/.08f);  // ↳ Multipliziert source mit (1+5*rough.Run(dice.Bipolar())…
+                        }  // ↳ Ende von Bedingung i<frames
+                        reel.Add(first+i,(n==1?1:.8f)*(throat.Run(source)+.5f*beak.Run(source)+.08f*source));  // ↳ Ergänzt first+i in reel
+                    }  // ↳ Ende von Zählschleife
+                }  // ↳ Ende von Zählschleife
+                return reel.Wave;  // ↳ Liefert reel.Wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "robin":{  // ↳ Behandelt den Wert "robin"
+                var reel=new Reel(2.35f,false);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
+                float at=.03f;  // ↳ Initialisiert at mit .03f
+                while(at<2.1f){  // ↳ Wiederholt den Block, solange at<2.1f
+                    float length=.05f+.09f*dice.Unit(),pitch=3300+dice.Unit()*3600;  // ↳ Legt length, pitch vom Typ float an
+                    bool trill=dice.Below(4)==0;  // ↳ Initialisiert trill mit dice.Below(4)==0
+                    reel.Tone(at,length,pitch,pitch*(.82f+.36f*dice.Unit()),.45f+.55f*dice.Unit(),.006f,.02f,.04f,  // ↳ Ruft reel.Tone auf
+                        tremolo:trill?42:0,depth:trill?.7f:0);  // ↳ Übergibt trill?42:0
+                    at+=length+.02f+.05f*dice.Unit();  // ↳ Ergänzt at um length+.02f+.05f*dice.Unit()
+                }  // ↳ Ende von while-Schleife
+                return reel.Wave;  // ↳ Liefert reel.Wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "owl":{  // ↳ Behandelt den Wert "owl"
                 // Tawny owl: one long note, a pause, a short one and a quavering close.
-                var reel=new Reel(4.3f,false);
-                reel.Tone(.05f,.88f,655,610,1,.13f,.25f,.11f,.04f,bend:18);
-                reel.Tone(2.4f,.15f,640,625,.65f,.04f,.07f,.11f,.04f);
-                reel.Tone(2.82f,1.25f,660,598,1,.1f,.42f,.11f,.04f,tremolo:9.5f,depth:.72f);
-                return reel.Wave;
-            }
-            case "rooster":{
-                var reel=new Reel(2.3f,false);
-                (float At,float Length,float From,float To)[] cry=[(.03f,.16f,560,705),(.23f,.13f,660,765),(.4f,.2f,720,865),(.64f,1.3f,905,560)];
-                foreach(var part in cry){
-                    int first=(int)(part.At*Rate),frames=(int)(part.Length*Rate);
-                    float phase=0;
-                    for(int i=0;i<frames;i++){
-                        float t=i/(float)Rate,u=i/(float)frames;
+                var reel=new Reel(4.3f,false);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
+                reel.Tone(.05f,.88f,655,610,1,.13f,.25f,.11f,.04f,bend:18);  // ↳ Ruft reel.Tone auf
+                reel.Tone(2.4f,.15f,640,625,.65f,.04f,.07f,.11f,.04f);  // ↳ Ruft reel.Tone auf
+                reel.Tone(2.82f,1.25f,660,598,1,.1f,.42f,.11f,.04f,tremolo:9.5f,depth:.72f);  // ↳ Ruft reel.Tone auf
+                return reel.Wave;  // ↳ Liefert reel.Wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "rooster":{  // ↳ Behandelt den Wert "rooster"
+                var reel=new Reel(2.3f,false);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
+                (float At,float Length,float From,float To)[] cry=[(.03f,.16f,560,705),(.23f,.13f,660,765),(.4f,.2f,720,865),(.64f,1.3f,905,560)];  // ↳ Initialisiert cry mit [(.03f,.16f,560,705),(.23f,.13f,660,765),(…
+                foreach(var part in cry){  // ↳ Verarbeitet jedes part aus cry
+                    int first=(int)(part.At*Rate),frames=(int)(part.Length*Rate);  // ↳ Legt first, frames vom Typ int an
+                    float phase=0;  // ↳ Initialisiert phase mit 0
+                    for(int i=0;i<frames;i++){  // ↳ Wiederholt den Schritt, solange i<frames
+                        float t=i/(float)Rate,u=i/(float)frames;  // ↳ Legt t, u vom Typ float an
                         // The last cry holds its pitch and only then sinks.
-                        float hz=part.Length>1?part.From+(part.To-part.From)*Pow(u,2.6f):part.From+(part.To-part.From)*u;
-                        phase+=Tau*hz/Rate;
-                        float voice=0;
-                        for(int h=1;h<=9&&h*hz<Rate*.45f;h++){
-                            float distance=(h*hz-1950)/720;
-                            voice+=Sin(h*phase)*(1+2.3f*Exp(-distance*distance))/Pow(h,.6f);
-                        }
-                        float env=Min(1,t/.02f)*Min(1,(part.Length-t)/(part.Length>1?.4f:.04f));
-                        reel.Add(first+i,env*voice*(1-.24f*(.5f+.5f*Sin(Tau*71*t))));
-                    }
-                }
-                return reel.Wave;
-            }
-            case "thunder" or "rumble":{
+                        float hz=part.Length>1?part.From+(part.To-part.From)*Pow(u,2.6f):part.From+(part.To-part.From)*u;  // ↳ Initialisiert hz mit je nach part.Length>1 entweder part.From+(part… oder part.From+(part…
+                        phase+=Tau*hz/Rate;  // ↳ Ergänzt phase um Tau*hz/Rate
+                        float voice=0;  // ↳ Initialisiert voice mit 0
+                        for(int h=1;h<=9&&h*hz<Rate*.45f;h++){  // ↳ Wiederholt den Schritt, solange h<=9&&h*hz<Rate*.45f
+                            float distance=(h*hz-1950)/720;  // ↳ Initialisiert distance mit (h*hz-1950)/720
+                            voice+=Sin(h*phase)*(1+2.3f*Exp(-distance*distance))/Pow(h,.6f);  // ↳ Ergänzt voice um Sin(h*phase)*(1+2.3f*Exp…
+                        }  // ↳ Ende von Zählschleife
+                        float env=Min(1,t/.02f)*Min(1,(part.Length-t)/(part.Length>1?.4f:.04f));  // ↳ Initialisiert env mit Min(1,t/.02f)*Min(1,(part.Length-t)/(part…
+                        reel.Add(first+i,env*voice*(1-.24f*(.5f+.5f*Sin(Tau*71*t))));  // ↳ Ergänzt first+i in reel
+                    }  // ↳ Ende von Zählschleife
+                }  // ↳ Ende von Schleife über cry
+                return reel.Wave;  // ↳ Liefert reel.Wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "thunder" or "rumble":{  // ↳ Ergänzt die Deklaration von Fallunterscheidung für key
                 // Thunder is a chain of overlapping low rolls. The near one starts with a crack.
-                bool near=key=="thunder";
-                float seconds=near?6.8f:5.4f;
-                var reel=new Reel(seconds,false);
-                var shared=new Rand(Seed(key));
-                int rolls=near?9:6;
-                for(int roll=0;roll<rolls;roll++){
-                    float at=roll==0?.03f:.12f+shared.Unit()*(near?2.9f:2.2f);
-                    float cut=(near?95:70)+shared.Unit()*(near?240:130),ring=.45f+shared.Unit()*.95f,gain=(1-.55f*at/3)*(.5f+.5f*shared.Unit());
-                    var low=Filter.Low(cut);
-                    int first=(int)(at*Rate),frames=(int)(Min(seconds-at,ring*5)*Rate);
-                    float rise=.03f+shared.Unit()*.06f,sway=shared.Unit()*Tau;
-                    for(int i=0;i<frames;i++){
-                        float t=i/(float)Rate;
-                        reel.Add(first+i,gain*low.Run(dice.Bipolar())*Min(1,t/rise)*Exp(-t/ring)*(1+.3f*Sin(Tau*2.3f*t+sway)));
-                    }
-                }
-                if(near)reel.Burst(ref dice,.02f,.5f,620,.5f,.5f,.085f);
-                for(int i=0;i<reel.Wave.Length;i++)reel.Wave[i]*=Min(1,(reel.Wave.Length-i)/(Rate*1.2f));
-                return reel.Wave;
-            }
-            case "coin":{
-                var reel=new Reel(.62f,false);
-                reel.Ping(.004f,2960,.045f,.55f);reel.Ping(.004f,4480,.03f,.3f);
-                reel.Ping(.09f,3520,.085f,1);reel.Ping(.09f,5320,.05f,.45f);reel.Ping(.09f,7050,.02f,.16f);
-                reel.Burst(ref dice,.002f,.006f,6000,1,.25f,.002f);reel.Burst(ref dice,.088f,.006f,6400,1,.3f,.002f);
-                return reel.Wave;
-            }
-            case "notice":{
-                var reel=new Reel(.95f,false);
-                reel.Ping(.005f,880,.17f,.8f);reel.Ping(.005f,880*2.76f,.045f,.16f);
-                reel.Ping(.125f,1318.5f,.21f,1);reel.Ping(.125f,1318.5f*2.76f,.05f,.18f);
-                return reel.Wave;
-            }
-            case "warn":{
-                var reel=new Reel(.85f,false);
-                reel.Ping(.005f,659.3f,.13f,1);reel.Ping(.005f,1318.5f,.06f,.2f);
-                reel.Ping(.18f,523.3f,.17f,1);reel.Ping(.18f,1046.5f,.07f,.2f);
-                reel.Burst(ref dice,.003f,.02f,900,1,.3f,.006f);reel.Burst(ref dice,.178f,.02f,800,1,.3f,.006f);
-                return reel.Wave;
-            }
-            case "deny":{
-                var reel=new Reel(.3f,false);
-                reel.Tone(.003f,.075f,196,128,1,.004f,.05f,.2f);
-                reel.Tone(.1f,.085f,164,108,.8f,.004f,.06f,.2f);
-                reel.Burst(ref dice,.002f,.012f,700,1,.2f,.004f);
-                return reel.Wave;
-            }
-            case "done":{
-                var reel=new Reel(1.7f,false);
-                float[] pitch=[1046.5f,1318.5f,1568,2093];
-                for(int n=0;n<pitch.Length;n++){
-                    float at=.005f+n*.095f,ring=n==pitch.Length-1?.33f:.2f;
-                    reel.Ping(at,pitch[n],ring,n==pitch.Length-1?1:.8f);
-                    reel.Ping(at,pitch[n]*2.76f,ring*.25f,.14f);
-                }
-                return reel.Wave;
-            }
-            case "scythe":{
+                bool near=key=="thunder";  // ↳ Initialisiert near mit key=="thunder"
+                float seconds=near?6.8f:5.4f;  // ↳ Initialisiert seconds mit je nach near entweder 6.8f oder 5.4f
+                var reel=new Reel(seconds,false);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
+                var shared=new Rand(Seed(key));  // ↳ Initialisiert shared mit ein neues Objekt vom Typ Rand
+                int rolls=near?9:6;  // ↳ Initialisiert rolls mit je nach near entweder 9 oder 6
+                for(int roll=0;roll<rolls;roll++){  // ↳ Wiederholt den Schritt, solange roll<rolls
+                    float at=roll==0?.03f:.12f+shared.Unit()*(near?2.9f:2.2f);  // ↳ Initialisiert at mit je nach roll==0 entweder .03f oder .12f+shared.Unit(…
+                    float cut=(near?95:70)+shared.Unit()*(near?240:130),ring=.45f+shared.Unit()*.95f,gain=(1-.55f*at/3)*(.5f+.5f*shared.Unit());  // ↳ Legt cut, ring, gain vom Typ float an
+                    var low=Filter.Low(cut);  // ↳ Initialisiert low mit Filter.Low(cut)
+                    int first=(int)(at*Rate),frames=(int)(Min(seconds-at,ring*5)*Rate);  // ↳ Legt first, frames vom Typ int an
+                    float rise=.03f+shared.Unit()*.06f,sway=shared.Unit()*Tau;  // ↳ Legt rise, sway vom Typ float an
+                    for(int i=0;i<frames;i++){  // ↳ Wiederholt den Schritt, solange i<frames
+                        float t=i/(float)Rate;  // ↳ Initialisiert t mit i/(float)Rate
+                        reel.Add(first+i,gain*low.Run(dice.Bipolar())*Min(1,t/rise)*Exp(-t/ring)*(1+.3f*Sin(Tau*2.3f*t+sway)));  // ↳ Ergänzt first+i in reel
+                    }  // ↳ Ende von Zählschleife
+                }  // ↳ Ende von Zählschleife
+                if(near)reel.Burst(ref dice,.02f,.5f,620,.5f,.5f,.085f);  // ↳ Ruft reel.Burst auf, falls near
+                for(int i=0;i<reel.Wave.Length;i++)reel.Wave[i]*=Min(1,(reel.Wave.Length-i)/(Rate*1.2f));  // ↳ Wiederholt den Schritt, solange i<reel.Wave.Length
+                return reel.Wave;  // ↳ Liefert reel.Wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "coin":{  // ↳ Behandelt den Wert "coin"
+                var reel=new Reel(.62f,false);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
+                reel.Ping(.004f,2960,.045f,.55f);reel.Ping(.004f,4480,.03f,.3f);  // ↳ Ruft reel.Ping auf
+                reel.Ping(.09f,3520,.085f,1);reel.Ping(.09f,5320,.05f,.45f);reel.Ping(.09f,7050,.02f,.16f);  // ↳ Ruft reel.Ping auf
+                reel.Burst(ref dice,.002f,.006f,6000,1,.25f,.002f);reel.Burst(ref dice,.088f,.006f,6400,1,.3f,.002f);  // ↳ Ruft reel.Burst auf
+                return reel.Wave;  // ↳ Liefert reel.Wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "notice":{  // ↳ Behandelt den Wert "notice"
+                var reel=new Reel(.95f,false);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
+                reel.Ping(.005f,880,.17f,.8f);reel.Ping(.005f,880*2.76f,.045f,.16f);  // ↳ Ruft reel.Ping auf
+                reel.Ping(.125f,1318.5f,.21f,1);reel.Ping(.125f,1318.5f*2.76f,.05f,.18f);  // ↳ Ruft reel.Ping auf
+                return reel.Wave;  // ↳ Liefert reel.Wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "warn":{  // ↳ Behandelt den Wert "warn"
+                var reel=new Reel(.85f,false);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
+                reel.Ping(.005f,659.3f,.13f,1);reel.Ping(.005f,1318.5f,.06f,.2f);  // ↳ Ruft reel.Ping auf
+                reel.Ping(.18f,523.3f,.17f,1);reel.Ping(.18f,1046.5f,.07f,.2f);  // ↳ Ruft reel.Ping auf
+                reel.Burst(ref dice,.003f,.02f,900,1,.3f,.006f);reel.Burst(ref dice,.178f,.02f,800,1,.3f,.006f);  // ↳ Ruft reel.Burst auf
+                return reel.Wave;  // ↳ Liefert reel.Wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "deny":{  // ↳ Behandelt den Wert "deny"
+                var reel=new Reel(.3f,false);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
+                reel.Tone(.003f,.075f,196,128,1,.004f,.05f,.2f);  // ↳ Ruft reel.Tone auf
+                reel.Tone(.1f,.085f,164,108,.8f,.004f,.06f,.2f);  // ↳ Ruft reel.Tone auf
+                reel.Burst(ref dice,.002f,.012f,700,1,.2f,.004f);  // ↳ Ruft reel.Burst auf
+                return reel.Wave;  // ↳ Liefert reel.Wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "done":{  // ↳ Behandelt den Wert "done"
+                var reel=new Reel(1.7f,false);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
+                float[] pitch=[1046.5f,1318.5f,1568,2093];  // ↳ Initialisiert pitch mit [1046.5f,1318.5f,1568,2093]
+                for(int n=0;n<pitch.Length;n++){  // ↳ Wiederholt den Schritt, solange n<pitch.Length
+                    float at=.005f+n*.095f,ring=n==pitch.Length-1?.33f:.2f;  // ↳ Legt at, ring vom Typ float an
+                    reel.Ping(at,pitch[n],ring,n==pitch.Length-1?1:.8f);  // ↳ Ruft reel.Ping auf
+                    reel.Ping(at,pitch[n]*2.76f,ring*.25f,.14f);  // ↳ Ruft reel.Ping auf
+                }  // ↳ Ende von Zählschleife
+                return reel.Wave;  // ↳ Liefert reel.Wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "scythe":{  // ↳ Behandelt den Wert "scythe"
                 // One sweep of the blade through tall grass.
-                var reel=new Reel(.52f,false);
-                var dull=Filter.Band(1700,1);var keen=Filter.Band(3900,1.2f);
-                for(int i=0;i<reel.Wave.Length;i++){
-                    float u=i/(float)reel.Wave.Length,white=dice.Bipolar();
-                    float edge=Sin(PI*Min(1,u*1.15f));
-                    reel.Wave[i]=Pow(Sin(PI*u),1.5f)*(dull.Run(white)*(1-edge)+keen.Run(white)*edge);
-                }
-                return reel.Wave;
-            }
-            case "snip":{
-                var reel=new Reel(.2f,false);
-                reel.Burst(ref dice,.002f,.006f,5200,1,.6f,.002f);reel.Ping(.002f,3100,.011f,.7f);
-                reel.Burst(ref dice,.047f,.009f,4300,1,.8f,.003f);reel.Ping(.047f,2480,.018f,1);
-                return reel.Wave;
-            }
-            case "clink":{
-                var reel=new Reel(.45f,false);
-                reel.Ping(.003f,2350,.07f,1);reel.Ping(.003f,3720,.04f,.4f);
-                reel.Ping(.125f,2610,.045f,.5f);reel.Ping(.125f,4210,.025f,.2f);
-                return reel.Wave;
-            }
-            case "snow":{
+                var reel=new Reel(.52f,false);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
+                var dull=Filter.Band(1700,1);var keen=Filter.Band(3900,1.2f);  // ↳ Initialisiert dull mit Filter.Band(1700,1)
+                for(int i=0;i<reel.Wave.Length;i++){  // ↳ Wiederholt den Schritt, solange i<reel.Wave.Length
+                    float u=i/(float)reel.Wave.Length,white=dice.Bipolar();  // ↳ Legt u, white vom Typ float an
+                    float edge=Sin(PI*Min(1,u*1.15f));  // ↳ Initialisiert edge mit Sin(PI*Min(1,u*1.15f))
+                    reel.Wave[i]=Pow(Sin(PI*u),1.5f)*(dull.Run(white)*(1-edge)+keen.Run(white)*edge);  // ↳ Setzt reel.Wave[i] auf Pow(Sin(PI*u),1.5f)*(dull.Run(white)*…
+                }  // ↳ Ende von Zählschleife
+                return reel.Wave;  // ↳ Liefert reel.Wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "snip":{  // ↳ Behandelt den Wert "snip"
+                var reel=new Reel(.2f,false);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
+                reel.Burst(ref dice,.002f,.006f,5200,1,.6f,.002f);reel.Ping(.002f,3100,.011f,.7f);  // ↳ Ruft reel.Burst auf
+                reel.Burst(ref dice,.047f,.009f,4300,1,.8f,.003f);reel.Ping(.047f,2480,.018f,1);  // ↳ Ruft reel.Burst auf
+                return reel.Wave;  // ↳ Liefert reel.Wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "clink":{  // ↳ Behandelt den Wert "clink"
+                var reel=new Reel(.45f,false);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
+                reel.Ping(.003f,2350,.07f,1);reel.Ping(.003f,3720,.04f,.4f);  // ↳ Ruft reel.Ping auf
+                reel.Ping(.125f,2610,.045f,.5f);reel.Ping(.125f,4210,.025f,.2f);  // ↳ Ruft reel.Ping auf
+                return reel.Wave;  // ↳ Liefert reel.Wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "snow":{  // ↳ Behandelt den Wert "snow"
                 // A step in snow: the crust gives way in two or three small breaks.
-                var reel=new Reel(.27f,false);
-                foreach(float at in new[]{.002f,.05f,.108f}){
-                    reel.Burst(ref dice,at,.09f,1150,.6f,at<.01f?1:.7f,.028f);
-                    reel.Burst(ref dice,at,.06f,330,.7f,.6f,.03f);
-                }
-                for(int n=0;n<22;n++)reel.Burst(ref dice,dice.Unit()*.19f,.004f,2500+dice.Unit()*1500,2,.4f,.0012f);
-                return reel.Wave;
-            }
-            case "puddle":{
-                var reel=new Reel(.32f,false);
-                reel.Burst(ref dice,.002f,.2f,1500,.7f,1,.05f);
-                reel.Tone(.002f,.09f,128,84,.5f,.004f,.06f);
-                reel.Tone(.045f,.04f,520,930,.22f,.003f,.03f,curve:.7f);
-                reel.Tone(.11f,.04f,610,1090,.16f,.003f,.03f,curve:.7f);
-                return reel.Wave;
-            }
-            default:throw new ArgumentException($"Unbekannter Klang {key}.",nameof(key));
-        }
-    }
-}
+                var reel=new Reel(.27f,false);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
+                foreach(float at in new[]{.002f,.05f,.108f}){  // ↳ Verarbeitet jedes at aus new[]{.002f,.05f,.108f}
+                    reel.Burst(ref dice,at,.09f,1150,.6f,at<.01f?1:.7f,.028f);  // ↳ Ruft reel.Burst auf
+                    reel.Burst(ref dice,at,.06f,330,.7f,.6f,.03f);  // ↳ Ruft reel.Burst auf
+                }  // ↳ Ende von Schleife über new[]{.002f,.05f,.108f}
+                for(int n=0;n<22;n++)reel.Burst(ref dice,dice.Unit()*.19f,.004f,2500+dice.Unit()*1500,2,.4f,.0012f);  // ↳ Wiederholt den Schritt, solange n<22
+                return reel.Wave;  // ↳ Liefert reel.Wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            case "puddle":{  // ↳ Behandelt den Wert "puddle"
+                var reel=new Reel(.32f,false);  // ↳ Initialisiert reel mit ein neues Objekt vom Typ Reel
+                reel.Burst(ref dice,.002f,.2f,1500,.7f,1,.05f);  // ↳ Ruft reel.Burst auf
+                reel.Tone(.002f,.09f,128,84,.5f,.004f,.06f);  // ↳ Ruft reel.Tone auf
+                reel.Tone(.045f,.04f,520,930,.22f,.003f,.03f,curve:.7f);  // ↳ Ruft reel.Tone auf
+                reel.Tone(.11f,.04f,610,1090,.16f,.003f,.03f,curve:.7f);  // ↳ Ruft reel.Tone auf
+                return reel.Wave;  // ↳ Liefert reel.Wave
+            }  // ↳ Ende von Fallunterscheidung für key
+            default:throw new ArgumentException($"Unbekannter Klang {key}.",nameof(key));  // ↳ Behandelt alle übrigen Werte
+        }  // ↳ Ende von Fallunterscheidung für key
+    }  // ↳ Ende von Channel
+}  // ↳ Ende von Foley

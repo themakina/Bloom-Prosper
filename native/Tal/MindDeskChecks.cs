@@ -1,205 +1,205 @@
-using Bloom;
-using Godot;
-namespace Tal;
+using Bloom;  // ↳ Importiert Bloom
+using Godot;  // ↳ Importiert Godot
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public partial class Hud
-{
-    internal void UseProbe(ILocalInference service,MachineLoad load){
-        UseProbe(service);probeLoad=load;
-    }
+public partial class Hud  // ↳ Definiert die Klasse Hud
+{  // ↳ Beginn von Hud
+    internal void UseProbe(ILocalInference service,MachineLoad load){  // ↳ Definiert die Aktion UseProbe
+        UseProbe(service);probeLoad=load;  // ↳ Ruft UseProbe mit service auf
+    }  // ↳ Ende von UseProbe
     // Later checks run without a model again.
-    internal void EndProbe(){
-        ForgetOpinion();ForgetAmends();ClearPlanner();
-        probeService=null;probeLoad=null;device=null;dailyWorld=null;
-    }
-    internal bool PlanPending=>suggestion!=null;
-    internal bool AmendsPending=>amendsJob!=null;
-    internal BloomTicket? Proposal=>dayProposal;
-    internal string PlanNote=>planInfo;
-    internal ModelEndpoint Endpoint=>Device;
-    internal string GateText=>GateNote(true);
-    internal void UseLoad(MachineLoad load)=>probeLoad=load;
-    internal string ConfirmText=>dayProposal is {Available:true} ticket?ConfirmLabel(ticket):"";
-}
+    internal void EndProbe(){  // ↳ Definiert die Aktion EndProbe
+        ForgetOpinion();ForgetAmends();ClearPlanner();  // ↳ Ruft ForgetOpinion auf
+        probeService=null;probeLoad=null;device=null;dailyWorld=null;  // ↳ Setzt probeService auf null
+    }  // ↳ Ende von EndProbe
+    internal bool PlanPending=>suggestion!=null;  // ↳ PlanPending liefert suggestion!=null
+    internal bool AmendsPending=>amendsJob!=null;  // ↳ AmendsPending liefert amendsJob!=null
+    internal BloomTicket? Proposal=>dayProposal;  // ↳ Proposal liefert dayProposal
+    internal string PlanNote=>planInfo;  // ↳ PlanNote liefert planInfo
+    internal ModelEndpoint Endpoint=>Device;  // ↳ Endpoint liefert Device
+    internal string GateText=>GateNote(true);  // ↳ GateText liefert GateNote(true)
+    internal void UseLoad(MachineLoad load)=>probeLoad=load;  // ↳ UseLoad liefert probeLoad=load
+    internal string ConfirmText=>dayProposal is {Available:true} ticket?ConfirmLabel(ticket):"";  // ↳ ConfirmText liefert je nach dayProposal is… entweder ConfirmLabel… oder ""
+}  // ↳ Ende von Hud
 
-public partial class Main
-{
+public partial class Main  // ↳ Definiert die Klasse Main
+{  // ↳ Beginn von Main
     // A local answer without HTTP, weights or credentials. It picks one alternative per decision.
-    sealed class ScriptedMind(Func<ModelQuery,string?> pick):ILocalInference
-    {
-        int calls;
-        public int Calls=>Volatile.Read(ref calls);
-        public Task<string> Complete(ModelQuery q,CancellationToken cancel){
-            Interlocked.Increment(ref calls);
-            string id=pick(q) is {} wish&&q.Ids.Contains(wish)?wish:q.Ids[0];
-            return Task.FromResult("{\"choice\":\""+id+"\",\"tone\":\"direct\"}");
-        }
-    }
+    sealed class ScriptedMind(Func<ModelQuery,string?> pick):ILocalInference  // ↳ Definiert die Klasse ScriptedMind mit ILocalInference
+    {  // ↳ Beginn von ScriptedMind
+        int calls;  // ↳ Legt calls vom Typ int an
+        public int Calls=>Volatile.Read(ref calls);  // ↳ Calls liefert Volatile.Read(ref calls)
+        public Task<string> Complete(ModelQuery q,CancellationToken cancel){  // ↳ Definiert Complete mit Rückgabetyp Task<string>
+            Interlocked.Increment(ref calls);  // ↳ Ruft Interlocked.Increment mit calls auf
+            string id=pick(q) is {} wish&&q.Ids.Contains(wish)?wish:q.Ids[0];  // ↳ Initialisiert id mit je nach pick(q) is {} wish&&q.Ids… entweder wish oder q.Ids[0]
+            return Task.FromResult("{\"choice\":\""+id+"\",\"tone\":\"direct\"}");  // ↳ Liefert Task.FromResult("{\"choice\":\""+id+"\"…
+        }  // ↳ Ende von Complete
+    }  // ↳ Ende von ScriptedMind
 
     // A cancelled way ends when the person is back, not when the order list is empty.
-    void Settle(){
-        Drain();
-        for(int i=0;i<5000&&(V.Player.Next!=null||V.Helper.Next!=null);i++)V.Advance(.1);
-        Must(V.Player.Next==null&&V.Helper.Next==null,"Rückweg hängt");
-    }
-    void Stock(string key,int units){
-        V.F.Bag[key][1]+=units;
-        for(int n=0;n<units;n++)V.S.Lots.Add(new(V.F.Next++,key,1,1,V.F.Day,V.F.Day+Valley.ShelfLife(key)-1));
-    }
+    void Settle(){  // ↳ Definiert die Aktion Settle
+        Drain();  // ↳ Ruft Drain auf
+        for(int i=0;i<5000&&(V.Player.Next!=null||V.Helper.Next!=null);i++)V.Advance(.1);  // ↳ Wiederholt den Schritt, solange i<5000&&(V.Player.Next!=null||V.Helper…
+        Must(V.Player.Next==null&&V.Helper.Next==null,"Rückweg hängt");  // ↳ Prüft „Rückweg hängt“
+    }  // ↳ Ende von Settle
+    void Stock(string key,int units){  // ↳ Definiert die Aktion Stock
+        V.F.Bag[key][1]+=units;  // ↳ Ergänzt V.F.Bag[key][1] um units
+        for(int n=0;n<units;n++)V.S.Lots.Add(new(V.F.Next++,key,1,1,V.F.Day,V.F.Day+Valley.ShelfLife(key)-1));  // ↳ Wiederholt den Schritt, solange n<units
+    }  // ↳ Ende von Stock
     // Under "Bereiche" the search narrows the list to one module.
-    IEnumerable<int> Module(string name,string id){
-        var query=Ui.Widget<LineEdit>("mind.query");
-        query.Text=name;query.EmitSignal(LineEdit.SignalName.TextChanged,name);yield return 0;yield return 0;
-        Must(Ui.Widget<OptionButton>("mind.module").ItemCount==1&&BloomDirectory.Modules[id].Name==name,"Bereich "+name);
-    }
+    IEnumerable<int> Module(string name,string id){  // ↳ Definiert Module mit Rückgabetyp IEnumerable<int>
+        var query=Ui.Widget<LineEdit>("mind.query");  // ↳ Initialisiert query mit Ui.Widget<LineEdit>("mind.query")
+        query.Text=name;query.EmitSignal(LineEdit.SignalName.TextChanged,name);yield return 0;yield return 0;  // ↳ Setzt query.Text auf name
+        Must(Ui.Widget<OptionButton>("mind.module").ItemCount==1&&BloomDirectory.Modules[id].Name==name,"Bereich "+name);  // ↳ Prüft Ui.Widget<OptionButton>("mind…
+    }  // ↳ Ende von Module
 
     // The eight modules through the game's own windows: settings, the day's decisions of the
     // valley, the comparisons of the farm, a conversation after a broken promise and the memory.
-    IEnumerable<int> MindDeskChecks(){
-        if(!Testing)throw new InvalidOperationException("Nur im Testhof.");
-        phase="KI-Module";
-        Open("");LoadWorld(Valley.Create(263));yield return 0;V.F.Money=200;
-        Must(V.Build("stand",new(0,5)).Ok,"Hofstand");
-        int stall=V.S.Sites.Single(x=>x.Kind=="stand").Id;
-        foreach(int x in new[]{0,2,4})Must(V.Order("hoe",new(x,0)).Ok,"Beet");
-        Drain();
-        foreach(var bed in V.F.Tiles)Must(V.Order("sow",V.By(bed.Id)!.At,"radish").Ok,"Aussaat");
-        Drain();
-        Stock("apple",4);Stock("radish",3);
-        var mind=new ScriptedMind(q=>q.Context.Contains(DemandPulse.Key)?DemandFocus.None:
-            q.Context.Contains(Reconciliation.Key)?"later":q.Context.Contains(DispatchPlanner.Key)?"deadline":null);
-        Ui.UseProbe(mind,new MachineLoad(.1,4096,512,.1));
+    IEnumerable<int> MindDeskChecks(){  // ↳ Definiert MindDeskChecks mit Rückgabetyp IEnumerable<int>
+        if(!Testing)throw new InvalidOperationException("Nur im Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
+        phase="KI-Module";  // ↳ Setzt phase auf "KI-Module"
+        Open("");LoadWorld(Valley.Create(263));yield return 0;V.F.Money=200;  // ↳ Ruft Open mit "" auf
+        Must(V.Build("stand",new(0,5)).Ok,"Hofstand");  // ↳ Prüft „Hofstand“
+        int stall=V.S.Sites.Single(x=>x.Kind=="stand").Id;  // ↳ Initialisiert stall mit V.S.Sites.Single(x=>x.Kind=="stand").Id
+        foreach(int x in new[]{0,2,4})Must(V.Order("hoe",new(x,0)).Ok,"Beet");  // ↳ Verarbeitet jedes x aus new[]{0,2,4}
+        Drain();  // ↳ Ruft Drain auf
+        foreach(var bed in V.F.Tiles)Must(V.Order("sow",V.By(bed.Id)!.At,"radish").Ok,"Aussaat");  // ↳ Verarbeitet jedes bed aus V.F.Tiles
+        Drain();  // ↳ Ruft Drain auf
+        Stock("apple",4);Stock("radish",3);  // ↳ Ruft Stock auf
+        var mind=new ScriptedMind(q=>q.Context.Contains(DemandPulse.Key)?DemandFocus.None:  // ↳ Initialisiert mind mit ein neues Objekt vom Typ ScriptedMind
+            q.Context.Contains(Reconciliation.Key)?"later":q.Context.Contains(DispatchPlanner.Key)?"deadline":null);  // ↳ Sucht Reconciliation.Key in q.Context
+        Ui.UseProbe(mind,new MachineLoad(.1,4096,512,.1));  // ↳ Ruft Ui.UseProbe auf
 
         // Settings: a world module offers Aus, Klassisch and Täglich automatisch only.
-        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;  // ↳ Ruft Open mit "options" auf
         // The device tab says whether a request would leave now.
-        Hit("Lokales Modell");yield return 0;
-        Must(Ui.GateText.StartsWith("Jetzt möglich   ·   4096 MiB Arbeitsspeicher frei",StringComparison.Ordinal),"Lastprüfung frei · "+Ui.GateText);
-        Hit("Bereiche");yield return 0;
-        foreach(string id in new[]{"economy","world"}){
-            foreach(int frame in Module(BloomDirectory.Modules[id].Name,id))yield return frame;
-            Must(Ui.Widget<OptionButton>("mind.mode").ItemCount==3&&V.Policy(id).Mode==Assistance.Classic,"Drei Modi "+id);
-            Choose("mind.mode",2);yield return 0;
-            Must(V.Policy(id).Mode==Assistance.Autonomous&&Ui.HasAction("Zum Talgeschehen"),"Täglich automatisch "+id);
-        }
-        foreach(int frame in Module("Bloom Social","relations"))yield return frame;
-        Must(Ui.Widget<OptionButton>("mind.mode").ItemCount==4,"Bloom Social mit Entscheidung");
-        Choose("mind.mode",3);yield return 0;
-        Must(V.Policy("relations").Mode==Assistance.Decision&&Ui.HasAction("Zu den Gesprächen"),"Haushalt darf über das Modell antworten");
-        foreach(int frame in Module("Bloom Advisor","advisor"))yield return frame;
-        Must(Ui.HasAction("Zur Tagesplanung"),"Hofrat erreichbar");
-        Hit("Zum Spielmenü");yield return 0;Open("");yield return 0;
+        Hit("Lokales Modell");yield return 0;  // ↳ Löst „Lokales Modell“ im Test aus
+        Must(Ui.GateText.StartsWith("Jetzt möglich   ·   4096 MiB Arbeitsspeicher frei",StringComparison.Ordinal),"Lastprüfung frei · "+Ui.GateText);  // ↳ Prüft Ui.GateText.StartsWith("Jetzt…
+        Hit("Bereiche");yield return 0;  // ↳ Löst „Bereiche“ im Test aus
+        foreach(string id in new[]{"economy","world"}){  // ↳ Verarbeitet jedes id aus new[]{"economy","world"}
+            foreach(int frame in Module(BloomDirectory.Modules[id].Name,id))yield return frame;  // ↳ Verarbeitet jedes frame aus Module(BloomDirectory.Modules[id].Name,id)
+            Must(Ui.Widget<OptionButton>("mind.mode").ItemCount==3&&V.Policy(id).Mode==Assistance.Classic,"Drei Modi "+id);  // ↳ Prüft Ui.Widget<OptionButton>("mind…
+            Choose("mind.mode",2);yield return 0;  // ↳ Ruft Choose auf
+            Must(V.Policy(id).Mode==Assistance.Autonomous&&Ui.HasAction("Zum Talgeschehen"),"Täglich automatisch "+id);  // ↳ Prüft V.Policy(id).Mode==Assistance…
+        }  // ↳ Ende von Schleife über new[]{"economy","world"}
+        foreach(int frame in Module("Bloom Social","relations"))yield return frame;  // ↳ Verarbeitet jedes frame aus Module("Bloom Social","relations")
+        Must(Ui.Widget<OptionButton>("mind.mode").ItemCount==4,"Bloom Social mit Entscheidung");  // ↳ Prüft „Bloom Social mit Entscheidung“
+        Choose("mind.mode",3);yield return 0;  // ↳ Ruft Choose auf
+        Must(V.Policy("relations").Mode==Assistance.Decision&&Ui.HasAction("Zu den Gesprächen"),"Haushalt darf über das Modell antworten");  // ↳ Prüft „Haushalt darf über das Modell antworten“
+        foreach(int frame in Module("Bloom Advisor","advisor"))yield return frame;  // ↳ Verarbeitet jedes frame aus Module("Bloom Advisor","advisor")
+        Must(Ui.HasAction("Zur Tagesplanung"),"Hofrat erreichbar");  // ↳ Prüft „Hofrat erreichbar“
+        Hit("Zum Spielmenü");yield return 0;Open("");yield return 0;  // ↳ Löst „Zum Spielmenü“ im Test aus
 
         // Daybreak: the kernel decides, then the local model revises once while the game goes on.
-        Must(V.DemandToday==null&&V.Neighbours.Count==0&&mind.Calls==0,"Am ersten Tag ruht die Welt");
-        Must(V.Finish().Ok,"Tageswechsel");
-        string wanted=V.DemandToday?.Item??"";
-        Must(wanted!=""&&V.Neighbours.Count==3&&V.Neighbours.Count(f=>f.Plan!=null)==1&&V.Brain.Trail.Count==2,"Kern entscheidet am Morgen");
-        for(int i=0;i<600&&(Ui.DailyPending||mind.Calls<2);i++)yield return 0;
-        for(int i=0;i<4;i++)yield return 0;
-        Must(mind.Calls==2&&!Ui.DailyPending,"Zwei Rückfragen an das Modell");
-        Must(V.DemandToday==null&&V.S.Intelligence!.Demand is {Final:true,Item:DemandFocus.None},"Modell nimmt die Tagesnachfrage zurück");
-        Must(V.Neighbours.Single(f=>f.Plan!=null).Plan is {Final:true}&&V.Brain.Trail.Count==4&&
-            V.Brain.Trail.Count(d=>d.Source==ReplyKind.Local)==2,"Modell bestätigt den Nachbarbetrieb, Protokoll");
-        for(int i=0;i<30;i++)yield return 0;
-        Must(mind.Calls==2,"Nur eine Rückfrage je Entscheidung und Tag");
+        Must(V.DemandToday==null&&V.Neighbours.Count==0&&mind.Calls==0,"Am ersten Tag ruht die Welt");  // ↳ Prüft „Am ersten Tag ruht die Welt“
+        Must(V.Finish().Ok,"Tageswechsel");  // ↳ Prüft „Tageswechsel“
+        string wanted=V.DemandToday?.Item??"";  // ↳ Initialisiert wanted mit V.DemandToday?.Item oder ersatzweise ""
+        Must(wanted!=""&&V.Neighbours.Count==3&&V.Neighbours.Count(f=>f.Plan!=null)==1&&V.Brain.Trail.Count==2,"Kern entscheidet am Morgen");  // ↳ Prüft „Kern entscheidet am Morgen“
+        for(int i=0;i<600&&(Ui.DailyPending||mind.Calls<2);i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<600&&(Ui.DailyPending||mind.Calls<2)
+        for(int i=0;i<4;i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<4
+        Must(mind.Calls==2&&!Ui.DailyPending,"Zwei Rückfragen an das Modell");  // ↳ Prüft „Zwei Rückfragen an das Modell“
+        Must(V.DemandToday==null&&V.S.Intelligence!.Demand is {Final:true,Item:DemandFocus.None},"Modell nimmt die Tagesnachfrage zurück");  // ↳ Prüft „Modell nimmt die Tagesnachfrage zurück“
+        Must(V.Neighbours.Single(f=>f.Plan!=null).Plan is {Final:true}&&V.Brain.Trail.Count==4&&  // ↳ Prüft „Modell bestätigt den Nachbarbetrieb, Protokoll“
+            V.Brain.Trail.Count(d=>d.Source==ReplyKind.Local)==2,"Modell bestätigt den Nachbarbetrieb, Protokoll");  // ↳ Verknüpft die Teilausdrücke mit ==
+        for(int i=0;i<30;i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<30
+        Must(mind.Calls==2,"Nur eine Rückfrage je Entscheidung und Tag");  // ↳ Prüft „Nur eine Rückfrage je Entscheidung und Tag“
 
-        int dry=3;
-        foreach(var bed in V.F.Tiles){bed.Soil.Moisture=dry;dry+=10;}
+        int dry=3;  // ↳ Initialisiert dry mit 3
+        foreach(var bed in V.F.Tiles){bed.Soil.Moisture=dry;dry+=10;}  // ↳ Verarbeitet jedes bed aus V.F.Tiles
         // A broken promise for the conversation later on.
-        int who=V.Bids(stall,"apple",1,1,0).First(b=>b.Accepts).Person;
-        var deal=V.Brain.Prepare(new(NeighbourBid.Key,who,stall,"apple",1,1,199m))!;
-        Must(V.Brain.Commit(deal,deal.Selected).Ok,"Zusage");
-        V.Advance(.2);V.Cancel();Settle();
-        Must(V.BondWith(who) is {Strained:true},"Abbruch belastet das Verhältnis");
+        int who=V.Bids(stall,"apple",1,1,0).First(b=>b.Accepts).Person;  // ↳ Initialisiert who mit V.Bids(stall,"apple",1,1,0).First(b=>b…
+        var deal=V.Brain.Prepare(new(NeighbourBid.Key,who,stall,"apple",1,1,199m))!;  // ↳ Initialisiert deal mit V.Brain.Prepare(new(NeighbourBid.Key,who…
+        Must(V.Brain.Commit(deal,deal.Selected).Ok,"Zusage");  // ↳ Prüft „Zusage“
+        V.Advance(.2);V.Cancel();Settle();  // ↳ Rückt die Simulation um .2 vor
+        Must(V.BondWith(who) is {Strained:true},"Abbruch belastet das Verhältnis");  // ↳ Prüft „Abbruch belastet das Verhältnis“
 
         // The comparisons of the farm.
-        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Tagesplanung");yield return 0;
-        IEnumerable<int> Plan(string label){
-            Hit(label);yield return 0;
-            for(int i=0;i<600&&Ui.PlanPending;i++)yield return 0;
-            yield return 0;
-            Must(Ui.Proposal is {Available:true},label+" · "+Ui.Proposal?.State.Block);
-        }
-        foreach(int frame in Plan("Pflanzensprechstunde"))yield return frame;
-        var cases=V.PlantCases();
-        Must(Ui.Proposal!.State.Options.Count==3&&Ui.Proposal.Selected=="b"+cases[0].Id&&Ui.HasAction("Wählen b"+cases[1].Id)&&
-            !Ui.HasAction("Wählen b"+cases[0].Id),"Befunde mit eigener Wahl");
-        Hit("Wählen b"+cases[1].Id);yield return 0;
-        Must(Ui.Proposal.Selected=="b"+cases[1].Id&&Ui.HasAction("Behandlung starten"),"Zweites Beet gewählt · "+Ui.PlanNote);
-        decimal wet=V.Game.ExactMoisture(V.F.Find(cases[1].Id)!);
-        Hit("Behandlung starten");yield return 0;
-        Must(V.Busy&&Panel=="","Behandlung läuft im Hof");
-        Settle();
-        Must(V.Game.ExactMoisture(V.F.Find(cases[1].Id)!)>wet&&V.Habit(PlantTriage.Key) is {Changed:1},"Beet gegossen und gemerkt");
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Tagesplanung");yield return 0;  // ↳ Ruft Open mit "options" auf
+        IEnumerable<int> Plan(string label){  // ↳ Definiert die lokale Funktion Plan
+            Hit(label);yield return 0;  // ↳ Ruft Hit mit label auf
+            for(int i=0;i<600&&Ui.PlanPending;i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<600&&Ui.PlanPending
+            yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
+            Must(Ui.Proposal is {Available:true},label+" · "+Ui.Proposal?.State.Block);  // ↳ Prüft Ui.Proposal is {Available:true}
+        }  // ↳ Ende von Plan
+        foreach(int frame in Plan("Pflanzensprechstunde"))yield return frame;  // ↳ Verarbeitet jedes frame aus Plan("Pflanzensprechstunde")
+        var cases=V.PlantCases();  // ↳ Initialisiert cases mit V.PlantCases()
+        Must(Ui.Proposal!.State.Options.Count==3&&Ui.Proposal.Selected=="b"+cases[0].Id&&Ui.HasAction("Wählen b"+cases[1].Id)&&  // ↳ Prüft „Befunde mit eigener Wahl“
+            !Ui.HasAction("Wählen b"+cases[0].Id),"Befunde mit eigener Wahl");  // ↳ Ergänzt die Argumente von Must
+        Hit("Wählen b"+cases[1].Id);yield return 0;  // ↳ Ruft Hit mit "Wählen b"+cases[1].Id auf
+        Must(Ui.Proposal.Selected=="b"+cases[1].Id&&Ui.HasAction("Behandlung starten"),"Zweites Beet gewählt · "+Ui.PlanNote);  // ↳ Prüft Ui.Proposal.Selected=="b"+cases…
+        decimal wet=V.Game.ExactMoisture(V.F.Find(cases[1].Id)!);  // ↳ Initialisiert wet mit V.Game.ExactMoisture(V.F.Find(cases[1].Id…
+        Hit("Behandlung starten");yield return 0;  // ↳ Löst „Behandlung starten“ im Test aus
+        Must(V.Busy&&Panel=="","Behandlung läuft im Hof");  // ↳ Prüft „Behandlung läuft im Hof“
+        Settle();  // ↳ Ruft Settle auf
+        Must(V.Game.ExactMoisture(V.F.Find(cases[1].Id)!)>wet&&V.Habit(PlantTriage.Key) is {Changed:1},"Beet gegossen und gemerkt");  // ↳ Prüft „Beet gegossen und gemerkt“
 
-        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Tagesplanung");yield return 0;
-        foreach(int frame in Plan("Beetprognose prüfen"))yield return frame;
-        Must(Ui.Proposal!.Selected=="water"&&Ui.HasAction("Gießrunde starten")&&Ui.HasAction("Wählen calm"),"Vorsorge vorgeschlagen");
-        Hit("Gießrunde starten");yield return 0;
-        Must(V.Busy,"Gießrunde läuft");
-        Settle();
-        Must(V.Outlook().All(b=>!b.Stalls)&&V.Habit(SiteOutlook.Key) is {Followed:1},"Alle Beete versorgt");
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Tagesplanung");yield return 0;  // ↳ Ruft Open mit "options" auf
+        foreach(int frame in Plan("Beetprognose prüfen"))yield return frame;  // ↳ Verarbeitet jedes frame aus Plan("Beetprognose prüfen")
+        Must(Ui.Proposal!.Selected=="water"&&Ui.HasAction("Gießrunde starten")&&Ui.HasAction("Wählen calm"),"Vorsorge vorgeschlagen");  // ↳ Prüft „Vorsorge vorgeschlagen“
+        Hit("Gießrunde starten");yield return 0;  // ↳ Löst „Gießrunde starten“ im Test aus
+        Must(V.Busy,"Gießrunde läuft");  // ↳ Prüft „Gießrunde läuft“
+        Settle();  // ↳ Ruft Settle auf
+        Must(V.Outlook().All(b=>!b.Stalls)&&V.Habit(SiteOutlook.Key) is {Followed:1},"Alle Beete versorgt");  // ↳ Prüft „Alle Beete versorgt“
 
         // In the mode Entscheidung the model selects among the verified tours. The player confirms.
-        Must(V.ConfigureMind("logistics",new(Assistance.Decision)).Ok,"Logistik mit Modellwahl");
-        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Tagesplanung");yield return 0;
+        Must(V.ConfigureMind("logistics",new(Assistance.Decision)).Ok,"Logistik mit Modellwahl");  // ↳ Prüft „Logistik mit Modellwahl“
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Tagesplanung");yield return 0;  // ↳ Ruft Open mit "options" auf
         // Too little free memory: the request stays on the machine, the kernel's proposal remains and the window names the limit.
-        Ui.UseLoad(new MachineLoad(.1,300));
-        foreach(int frame in Plan("Verkaufstour planen"))yield return frame;
-        Must(mind.Calls==2&&Ui.Proposal!.Selected==Ui.Proposal.State.Native&&
-            Ui.PlanNote=="Arbeitsspeicher knapp · 300 MiB frei, Reserve 512 MiB · klassische Auswertung","Gesperrte Anfrage nennt die Grenze · "+Ui.PlanNote);
-        Hit("Lokales Modell");yield return 0;
-        Must(Ui.GateText=="Jetzt gesperrt   ·   Arbeitsspeicher knapp · 300 MiB frei, Reserve 512 MiB","Lastprüfung gesperrt · "+Ui.GateText);
-        Ui.UseLoad(new MachineLoad(.1,4096,512,.1));
-        Hit("Tagesplanung");yield return 0;
-        var cash=V.F.Money;int stock=V.Stock;
-        foreach(int frame in Plan("Verkaufstour planen"))yield return frame;
-        var tour=Ui.Proposal!;
-        string wish=tour.State.Options.Any(o=>o.Id=="deadline")?"deadline":tour.State.Options[0].Id;
-        Must(mind.Calls==3&&tour.State.Options.Count>=2&&tour.Selected==wish&&Ui.HasAction("Tour starten")&&
-            tour.State.Options.Where(o=>o.Id!=wish).All(o=>Ui.HasAction("Wählen "+o.Id))&&!Ui.HasAction("Tour Person"),
-            "Modell wählt unter den geprüften Touren, Mira ohne Schicht gesperrt");
-        decimal quoted=tour.Pick!.Total;
-        Must(V.F.Money==cash&&V.Stock==stock,"Vergleich bucht nichts");
-        Hit("Tour starten");yield return 0;
-        Must(V.Busy&&V.Brain.Trail[^1] is {Action:DispatchPlanner.Key,Source:ReplyKind.Local,Changed:false} line&&line.Choice==wish,"Tour unterwegs, Protokoll nennt das Modell");
-        var trail=V.Brain.Trail.ToArray();
-        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();
-        Must(V.F.Money==cash+quoted&&V.Stock<stock,"Erlös wie zugesagt nach dem Laden");
-        Must(V.Habit(DispatchPlanner.Key) is {Followed:1}&&V.Neighbours.Count==3&&V.S.Intelligence!.Demand is {Final:true}&&V.Brain.Trail.SequenceEqual(trail),
-            "Gedächtnis, Tagesentscheide und Protokoll im Spielstand");
-        for(int i=0;i<30;i++)yield return 0;
-        Must(mind.Calls==3,"Nach dem Laden keine zweite Rückfrage");
+        Ui.UseLoad(new MachineLoad(.1,300));  // ↳ Ruft Ui.UseLoad auf
+        foreach(int frame in Plan("Verkaufstour planen"))yield return frame;  // ↳ Verarbeitet jedes frame aus Plan("Verkaufstour planen")
+        Must(mind.Calls==2&&Ui.Proposal!.Selected==Ui.Proposal.State.Native&&  // ↳ Prüft mind.Calls==2&&Ui.Proposal!…
+            Ui.PlanNote=="Arbeitsspeicher knapp · 300 MiB frei, Reserve 512 MiB · klassische Auswertung","Gesperrte Anfrage nennt die Grenze · "+Ui.PlanNote);  // ↳ Verknüpft die Teilausdrücke mit ==
+        Hit("Lokales Modell");yield return 0;  // ↳ Löst „Lokales Modell“ im Test aus
+        Must(Ui.GateText=="Jetzt gesperrt   ·   Arbeitsspeicher knapp · 300 MiB frei, Reserve 512 MiB","Lastprüfung gesperrt · "+Ui.GateText);  // ↳ Prüft Ui.GateText=="Jetzt gesperrt ·…
+        Ui.UseLoad(new MachineLoad(.1,4096,512,.1));  // ↳ Ruft Ui.UseLoad auf
+        Hit("Tagesplanung");yield return 0;  // ↳ Löst „Tagesplanung“ im Test aus
+        var cash=V.F.Money;int stock=V.Stock;  // ↳ Initialisiert cash mit V.F.Money
+        foreach(int frame in Plan("Verkaufstour planen"))yield return frame;  // ↳ Verarbeitet jedes frame aus Plan("Verkaufstour planen")
+        var tour=Ui.Proposal!;  // ↳ Initialisiert tour mit Ui.Proposal!
+        string wish=tour.State.Options.Any(o=>o.Id=="deadline")?"deadline":tour.State.Options[0].Id;  // ↳ Initialisiert wish mit je nach tour.State.Options.Any(o… entweder "deadline" oder tour.State…
+        Must(mind.Calls==3&&tour.State.Options.Count>=2&&tour.Selected==wish&&Ui.HasAction("Tour starten")&&  // ↳ Prüft mind.Calls==3&&tour.State…
+            tour.State.Options.Where(o=>o.Id!=wish).All(o=>Ui.HasAction("Wählen "+o.Id))&&!Ui.HasAction("Tour Person"),  // ↳ Ruft All auf
+            "Modell wählt unter den geprüften Touren, Mira ohne Schicht gesperrt");  // ↳ Übergibt "Modell wählt unter den geprüften Touren,…
+        decimal quoted=tour.Pick!.Total;  // ↳ Initialisiert quoted mit tour.Pick!.Total
+        Must(V.F.Money==cash&&V.Stock==stock,"Vergleich bucht nichts");  // ↳ Prüft „Vergleich bucht nichts“
+        Hit("Tour starten");yield return 0;  // ↳ Löst „Tour starten“ im Test aus
+        Must(V.Busy&&V.Brain.Trail[^1] is {Action:DispatchPlanner.Key,Source:ReplyKind.Local,Changed:false} line&&line.Choice==wish,"Tour unterwegs, Protokoll nennt das Modell");  // ↳ Prüft „Tour unterwegs, Protokoll nennt das Modell“
+        var trail=V.Brain.Trail.ToArray();  // ↳ Initialisiert trail mit ein Array aus V.Brain.Trail
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();  // ↳ Ruft LoadWorld auf
+        Must(V.F.Money==cash+quoted&&V.Stock<stock,"Erlös wie zugesagt nach dem Laden");  // ↳ Prüft „Erlös wie zugesagt nach dem Laden“
+        Must(V.Habit(DispatchPlanner.Key) is {Followed:1}&&V.Neighbours.Count==3&&V.S.Intelligence!.Demand is {Final:true}&&V.Brain.Trail.SequenceEqual(trail),  // ↳ Prüft „Gedächtnis, Tagesentscheide und Protokoll im Spielstand“
+            "Gedächtnis, Tagesentscheide und Protokoll im Spielstand");  // ↳ Übergibt "Gedächtnis, Tagesentscheide und Protokoll…
+        for(int i=0;i<30;i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<30
+        Must(mind.Calls==3,"Nach dem Laden keine zweite Rückfrage");  // ↳ Prüft „Nach dem Laden keine zweite Rückfrage“
 
-        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Tagesplanung");yield return 0;
-        foreach(int frame in Plan("Hofrat fragen"))yield return frame;
-        string topic=Ui.Proposal!.Selected;
-        cash=V.F.Money;
-        Hit("Hinweis öffnen");yield return 0;
-        Must(V.F.Money==cash&&!V.Busy&&V.Brain.Trail[^1] is {Action:SituationAdvice.Key} advice&&advice.Choice==topic,"Hinweis bucht nichts und führt weiter");
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Tagesplanung");yield return 0;  // ↳ Ruft Open mit "options" auf
+        foreach(int frame in Plan("Hofrat fragen"))yield return frame;  // ↳ Verarbeitet jedes frame aus Plan("Hofrat fragen")
+        string topic=Ui.Proposal!.Selected;  // ↳ Initialisiert topic mit Ui.Proposal!.Selected
+        cash=V.F.Money;  // ↳ Setzt cash auf V.F.Money
+        Hit("Hinweis öffnen");yield return 0;  // ↳ Löst „Hinweis öffnen“ im Test aus
+        Must(V.F.Money==cash&&!V.Busy&&V.Brain.Trail[^1] is {Action:SituationAdvice.Key} advice&&advice.Choice==topic,"Hinweis bucht nichts und führt weiter");  // ↳ Prüft „Hinweis bucht nichts und führt weiter“
 
         // The household answers through the model: not today.
-        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Gespräche");yield return 0;
-        Choose("memory.actor",who-2);yield return 0;
-        Must(Ui.HasAction("Um Aussprache bitten"),"Aussprache möglich");
-        cash=V.F.Money;
-        Hit("Um Aussprache bitten");yield return 0;
-        for(int i=0;i<600&&Ui.AmendsPending;i++)yield return 0;
-        yield return 0;
-        Must(mind.Calls==4&&V.Experience(who) is {Promise:false,Goodwill:0} memory&&memory.Talked==V.F.Day&&V.F.Money==cash&&
-            V.Brain.Trail[^1] is {Action:Reconciliation.Key,Choice:"later",Source:ReplyKind.Local},"Haushalt vertagt über das Modell");
-        Must(!Ui.HasAction("Um Aussprache bitten"),"Ein Gespräch je Tag");
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Gespräche");yield return 0;  // ↳ Ruft Open mit "options" auf
+        Choose("memory.actor",who-2);yield return 0;  // ↳ Ruft Choose auf
+        Must(Ui.HasAction("Um Aussprache bitten"),"Aussprache möglich");  // ↳ Prüft „Aussprache möglich“
+        cash=V.F.Money;  // ↳ Setzt cash auf V.F.Money
+        Hit("Um Aussprache bitten");yield return 0;  // ↳ Löst „Um Aussprache bitten“ im Test aus
+        for(int i=0;i<600&&Ui.AmendsPending;i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<600&&Ui.AmendsPending
+        yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
+        Must(mind.Calls==4&&V.Experience(who) is {Promise:false,Goodwill:0} memory&&memory.Talked==V.F.Day&&V.F.Money==cash&&  // ↳ Prüft „Haushalt vertagt über das Modell“
+            V.Brain.Trail[^1] is {Action:Reconciliation.Key,Choice:"later",Source:ReplyKind.Local},"Haushalt vertagt über das Modell");  // ↳ Ergänzt die Argumente von Must
+        Must(!Ui.HasAction("Um Aussprache bitten"),"Ein Gespräch je Tag");  // ↳ Prüft „Ein Gespräch je Tag“
 
         // Memory: one habit can be forgotten, everything else stays.
-        Hit("Talgeschehen");yield return 0;
-        Must(Ui.HasAction("Gewohnheit vergessen "+PlantTriage.Key)&&Ui.HasAction("Gewohnheiten blättern")&&V.Habits.Count==4,"Gewohnheiten sichtbar");
-        Hit("Gewohnheit vergessen "+PlantTriage.Key);yield return 0;
-        Must(V.Habit(PlantTriage.Key)!=null,"Erst nach Bestätigung");
-        Hit("Gewohnheit vergessen "+PlantTriage.Key);yield return 0;
-        Must(V.Habit(PlantTriage.Key)==null&&V.Habits.Count==3&&!Ui.HasAction("Gewohnheiten blättern")&&
-            Ui.HasAction("Gewohnheit vergessen "+DispatchPlanner.Key),"Eine Gewohnheit vergessen");
-        Hit("Zum Spielmenü");yield return 0;Open("");Ui.EndProbe();
-        GD.Print($"OK KI-MODULE 3D · Einstellungen für Economy, World, Social und Advisor, Lastprüfung im Gerätefenster mit Sperrgrund, Kernentscheid am Morgen, {mind.Calls} Modellantworten, Tagesnachfrage zurückgenommen, Pflanzensprechstunde, Beetprognose, Verkaufstour {Euro.Show(quoted)} nach Laden, Protokoll nach dem Laden erhalten, Hofrat, Aussprache vertagt, Gewohnheit vergessen");
-    }
-}
+        Hit("Talgeschehen");yield return 0;  // ↳ Löst „Talgeschehen“ im Test aus
+        Must(Ui.HasAction("Gewohnheit vergessen "+PlantTriage.Key)&&Ui.HasAction("Gewohnheiten blättern")&&V.Habits.Count==4,"Gewohnheiten sichtbar");  // ↳ Prüft „Gewohnheiten sichtbar“
+        Hit("Gewohnheit vergessen "+PlantTriage.Key);yield return 0;  // ↳ Ruft Hit auf
+        Must(V.Habit(PlantTriage.Key)!=null,"Erst nach Bestätigung");  // ↳ Prüft „Erst nach Bestätigung“
+        Hit("Gewohnheit vergessen "+PlantTriage.Key);yield return 0;  // ↳ Ruft Hit auf
+        Must(V.Habit(PlantTriage.Key)==null&&V.Habits.Count==3&&!Ui.HasAction("Gewohnheiten blättern")&&  // ↳ Prüft „Eine Gewohnheit vergessen“
+            Ui.HasAction("Gewohnheit vergessen "+DispatchPlanner.Key),"Eine Gewohnheit vergessen");  // ↳ Ruft Ui.HasAction auf
+        Hit("Zum Spielmenü");yield return 0;Open("");Ui.EndProbe();  // ↳ Löst „Zum Spielmenü“ im Test aus
+        GD.Print($"OK KI-MODULE 3D · Einstellungen für Economy, World, Social und Advisor, Lastprüfung im Gerätefenster mit Sperrgrund, Kernentscheid am Morgen, {mind.Calls} Modellantworten, Tagesnachfrage zurückgenommen, Pflanzensprechstunde, Beetprognose, Verkaufstour {Euro.Show(quoted)} nach Laden, Protokoll nach dem Laden erhalten, Hofrat, Aussprache vertagt, Gewohnheit vergessen");  // ↳ Gibt $"OK KI-MODULE 3D ·… aus
+    }  // ↳ Ende von MindDeskChecks
+}  // ↳ Ende von Main

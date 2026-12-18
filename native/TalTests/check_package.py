@@ -1,164 +1,164 @@
-"""Check the packed Windows export without starting it. Python 3, no dependencies."""
-from hashlib import sha256
-from pathlib import Path, PurePosixPath
-import re
-import json
-import struct
-import sys
-import zipfile
+"""Check the packed Windows export without starting it. Python 3, no dependencies."""  # ↳ Ergänzt den aktuellen Ausdruck um """Check the packed Windows export…
+from hashlib import sha256  # ↳ Bindet hashlib import sha256 ein.
+from pathlib import Path, PurePosixPath  # ↳ Bindet pathlib import Path, PurePosixPath ein.
+import re  # ↳ Bindet re ein.
+import json  # ↳ Bindet json ein.
+import struct  # ↳ Bindet struct ein.
+import sys  # ↳ Bindet sys ein.
+import zipfile  # ↳ Bindet zipfile ein.
 
 
-def require(value, detail):
-    if not value:
-        raise ValueError(detail)
+def require(value, detail):  # ↳ Definiert die Funktion require
+    if not value:  # ↳ Prüft die Bedingung not value
+        raise ValueError(detail)  # ↳ Bricht mit ValueError(detail) ab.
 
 
-def catalogue():
-    root = Path(__file__).parents[1]
-    raw = (root/"Tal/Haven/Katalog.psv").read_text(encoding="utf-8").splitlines()
-    rules, ids = set(), {}
-    for row in raw[1:]:
-        kind, material, use, setting, key, maps, site, licence, url = row.split("|")
-        rule = (kind, material, use, setting)
-        require(key not in ids and rule not in rules and all(rule) and site and maps, "Mehrdeutige Zuordnung "+key)
-        require(licence=="CC0-1.0" and url=="https://polyhaven.com/a/"+key, "Herkunft "+key)
-        rules.add(rule)
-        ids[key]=(kind,maps.split())
-    licence = (root/"Licenses/Poly-Haven.txt").read_text(encoding="utf-8")
-    keys = re.findall(r"^https://polyhaven.com/a/(\w+)$", licence, re.M)
-    require(sorted(keys)==sorted(ids) and "CC0 1.0" in licence, "Materialkatalog und Lizenzangaben")
-    return ids
+def catalogue():  # ↳ Definiert die Funktion catalogue
+    root = Path(__file__).parents[1]  # ↳ Setzt root auf Path(__file__).parents[1]
+    raw = (root/"Tal/Haven/Katalog.psv").read_text(encoding="utf-8").splitlines()  # ↳ Setzt raw auf (root/"Tal/Haven/Katalog.psv").rea…
+    rules, ids = set(), {}  # ↳ Ergänzt catalogue um rules, ids = set(), {}
+    for row in raw[1:]:  # ↳ Steuert die Schleife mit row in raw[1:]
+        kind, material, use, setting, key, maps, site, licence, url = row.split("|")  # ↳ Ergänzt catalogue um kind, material, use, setting, key…
+        rule = (kind, material, use, setting)  # ↳ Setzt rule auf (kind, material, use, setting)
+        require(key not in ids and rule not in rules and all(rule) and site and maps, "Mehrdeutige Zuordnung "+key)  # ↳ Prüft die Voraussetzung key not in ids and rule not in rules and…
+        require(licence=="CC0-1.0" and url=="https://polyhaven.com/a/"+key, "Herkunft "+key)  # ↳ Prüft die Voraussetzung licence=="CC0-1.0" and…
+        rules.add(rule)  # ↳ Ruft rules.add auf.
+        ids[key]=(kind,maps.split())  # ↳ Setzt ids[key] auf (kind,maps.split())
+    licence = (root/"Licenses/Poly-Haven.txt").read_text(encoding="utf-8")  # ↳ Setzt licence auf (root/"Licenses/Poly-Haven.txt").r…
+    keys = re.findall(r"^https://polyhaven.com/a/(\w+)$", licence, re.M)  # ↳ Setzt keys auf re.findall(r"^https://polyhaven.co…
+    require(sorted(keys)==sorted(ids) and "CC0 1.0" in licence, "Materialkatalog und Lizenzangaben")  # ↳ Prüft die Voraussetzung sorted(keys)==sorted(ids) and "CC0 1.0" in…
+    return ids  # ↳ Liefert ids
 
 
-def surface_inventory():
-    root = Path(__file__).parents[1]
-    ids = {key:maps for key,(kind,maps) in catalogue().items() if kind=="Textur"}
-    require(len(ids)>=30, "Oberflächenquellen")
-    expected = set()
-    for key,maps in ids.items():
-        roles = {m.rsplit("_",1)[0] for m in maps}
-        require({"col" if key=="fine_grained_wood" else "diff","nor_gl","rough"}<=roles, "PBR-Kanäle "+key)
-        if key in {"mixed_stone_tiles","farm_soil","red_bricks_04","cobblestone_floor_05",
-                   "hangar_concrete_floor","roof_slates_02","weathered_plank_siding","gravel_road","mud_forest"}:
-            require({"ao","disp"}<=roles, "Höhe und Umgebungsverdeckung "+key)
-        for channel in maps:
-            require(re.fullmatch(r"(diff|col|nor_gl|rough|ao|disp|alpha)_[1248]k", channel), "Kanal "+key)
-            expected.add(f"{key}_{channel}.jpg")
-    require({"grass_bermuda_01_alpha_1k.jpg", "farm_soil_diff_2k.jpg", "farm_soil_nor_gl_2k.jpg",
-             "farm_soil_disp_4k.jpg", "gravel_road_diff_2k.jpg", "gravel_road_nor_gl_2k.jpg"}<=expected, "Feine Karten")
-    folder = root/"Tal/Surfaces"
-    textures = sorted(folder.glob("*.jpg"))
-    require({p.name for p in textures} == expected, "Fehlende oder verwaiste Oberflächen")
-    require({p.stem for p in folder.glob("*.jpg.import")} == expected, "Importzuordnung")
-    require(len({sha256(t.read_bytes()).digest() for t in textures}) == len(expected), "Doppelte Karte")
-    for texture in textures:
-        params = texture.with_suffix(".jpg.import").read_text(encoding="utf-8").splitlines()
-        normal = "_nor_gl_" in texture.name
-        require("mipmaps/generate=true" in params and "compress/mode=2" in params
-                and f"compress/normal_map={int(normal)}" in params, "Importparameter "+texture.name)
-    for key in ("mud_forest", "rough_wood", "leafy_grass"):
-        require({"diff_1k","diff_2k","nor_gl_1k","nor_gl_2k"}<=set(ids[key]), "Nahstufen "+key)
-    print("OK Materialquellen ·", len(ids), "CC0-Sätze mit Import, Kanalbelegung und eindeutigen Daten")
-    return textures
+def surface_inventory():  # ↳ Definiert die Funktion surface_inventory
+    root = Path(__file__).parents[1]  # ↳ Setzt root auf Path(__file__).parents[1]
+    ids = {key:maps for key,(kind,maps) in catalogue().items() if kind=="Textur"}  # ↳ Setzt ids auf {key:maps for key,(kind,maps) in…
+    require(len(ids)>=30, "Oberflächenquellen")  # ↳ Prüft die Voraussetzung len(ids)>=30, "Oberflächenquellen")
+    expected = set()  # ↳ Setzt expected auf set()
+    for key,maps in ids.items():  # ↳ Steuert die Schleife mit key,maps in ids.items()
+        roles = {m.rsplit("_",1)[0] for m in maps}  # ↳ Setzt roles auf {m.rsplit("_",1)[0] for m in maps}
+        require({"col" if key=="fine_grained_wood" else "diff","nor_gl","rough"}<=roles, "PBR-Kanäle "+key)  # ↳ Prüft die Voraussetzung {"col" if key=="fine_grained_wood" else…
+        if key in {"mixed_stone_tiles","farm_soil","red_bricks_04","cobblestone_floor_05",  # ↳ Prüft die Bedingung key in…
+                   "hangar_concrete_floor","roof_slates_02","weathered_plank_siding","gravel_road","mud_forest"}:  # ↳ Ergänzt surface_inventory um "hangar_concrete_floor","roof_slates…
+            require({"ao","disp"}<=roles, "Höhe und Umgebungsverdeckung "+key)  # ↳ Prüft die Voraussetzung {"ao","disp"}<=roles, "Höhe und…
+        for channel in maps:  # ↳ Steuert die Schleife mit channel in maps
+            require(re.fullmatch(r"(diff|col|nor_gl|rough|ao|disp|alpha)_[1248]k", channel), "Kanal "+key)  # ↳ Prüft die Voraussetzung re.fullmatch(r"(diff|col|nor_gl|rough|ao|disp|al…
+            expected.add(f"{key}_{channel}.jpg")  # ↳ Ruft expected.add auf.
+    require({"grass_bermuda_01_alpha_1k.jpg", "farm_soil_diff_2k.jpg", "farm_soil_nor_gl_2k.jpg",  # ↳ Prüft die Voraussetzung {"grass_bermuda_01_alpha_1k.jpg"…
+             "farm_soil_disp_4k.jpg", "gravel_road_diff_2k.jpg", "gravel_road_nor_gl_2k.jpg"}<=expected, "Feine Karten")  # ↳ Ergänzt surface_inventory um "farm_soil_disp_4k.jpg"…
+    folder = root/"Tal/Surfaces"  # ↳ Setzt folder auf root/"Tal/Surfaces"
+    textures = sorted(folder.glob("*.jpg"))  # ↳ Setzt textures auf sorted(folder.glob("*.jpg"))
+    require({p.name for p in textures} == expected, "Fehlende oder verwaiste Oberflächen")  # ↳ Prüft die Voraussetzung {p.name for p in textures} == expected…
+    require({p.stem for p in folder.glob("*.jpg.import")} == expected, "Importzuordnung")  # ↳ Prüft die Voraussetzung {p.stem for p in folder.glob("*.jpg.import")}…
+    require(len({sha256(t.read_bytes()).digest() for t in textures}) == len(expected), "Doppelte Karte")  # ↳ Prüft die Voraussetzung len({sha256(t.read_bytes()).digest() for t in…
+    for texture in textures:  # ↳ Steuert die Schleife mit texture in textures
+        params = texture.with_suffix(".jpg.import").read_text(encoding="utf-8").splitlines()  # ↳ Setzt params auf texture.with_suffix(".jpg.import")…
+        normal = "_nor_gl_" in texture.name  # ↳ Setzt normal auf "_nor_gl_" in texture.name
+        require("mipmaps/generate=true" in params and "compress/mode=2" in params  # ↳ Prüft die Voraussetzung "mipmaps/generate=true" in params and…
+                and f"compress/normal_map={int(normal)}" in params, "Importparameter "+texture.name)  # ↳ Ergänzt surface_inventory um and…
+    for key in ("mud_forest", "rough_wood", "leafy_grass"):  # ↳ Steuert die Schleife mit key in ("mud_forest", "rough_wood"…
+        require({"diff_1k","diff_2k","nor_gl_1k","nor_gl_2k"}<=set(ids[key]), "Nahstufen "+key)  # ↳ Prüft die Voraussetzung {"diff_1k","diff_2k","nor_gl_1k","nor_gl_2k"}<=s…
+    print("OK Materialquellen ·", len(ids), "CC0-Sätze mit Import, Kanalbelegung und eindeutigen Daten")  # ↳ Gibt "OK Materialquellen ·", len(ids), "CC0-Sätze… aus.
+    return textures  # ↳ Liefert textures
 
 
-def haven_inventory(pck=None):
-    root = Path(__file__).parents[1]
-    terrain, more = (root/"Licenses/Poly-Haven.txt").read_text(encoding="utf-8").split("\nHimmelslicht\n")
-    sky, models = more.split("\nModelle\n")
-    folder = root/"Tal/Haven"
-    def ids(text):
-        return re.findall(r"^https://polyhaven.com/a/(\w+)$", text, re.M)
+def haven_inventory(pck=None):  # ↳ Definiert die Funktion haven_inventory
+    root = Path(__file__).parents[1]  # ↳ Setzt root auf Path(__file__).parents[1]
+    terrain, more = (root/"Licenses/Poly-Haven.txt").read_text(encoding="utf-8").split("\nHimmelslicht\n")  # ↳ Ergänzt haven_inventory um terrain, more =…
+    sky, models = more.split("\nModelle\n")  # ↳ Ergänzt haven_inventory um sky, models =…
+    folder = root/"Tal/Haven"  # ↳ Setzt folder auf root/"Tal/Haven"
+    def ids(text):  # ↳ Definiert die Funktion ids
+        return re.findall(r"^https://polyhaven.com/a/(\w+)$", text, re.M)  # ↳ Liefert re.findall(r"^https://polyhaven.com/a/(\w+)$"…
 
-    def packed(asset, remap):
-        settings = Path(str(asset)+".import").read_text(encoding="utf-8").splitlines()
-        coded = next((line.split('"')[1] for line in settings if line.startswith(remap+"=")), "")
-        require(coded and (pck is None or (PurePosixPath(coded).name.encode() in pck
-                and asset.relative_to(root/"Tal").as_posix().encode() in pck)), "Packdatei fehlt "+asset.name)
-        return settings
+    def packed(asset, remap):  # ↳ Definiert die Funktion packed
+        settings = Path(str(asset)+".import").read_text(encoding="utf-8").splitlines()  # ↳ Setzt settings auf Path(str(asset)+".import").read_te…
+        coded = next((line.split('"')[1] for line in settings if line.startswith(remap+"=")), "")  # ↳ Setzt coded auf next((line.split('"')[1] for line…
+        require(coded and (pck is None or (PurePosixPath(coded).name.encode() in pck  # ↳ Prüft die Voraussetzung coded and (pck is None or…
+                and asset.relative_to(root/"Tal").as_posix().encode() in pck)), "Packdatei fehlt "+asset.name)  # ↳ Ergänzt packed um and…
+        return settings  # ↳ Liefert settings
 
-    require(len(ids(sky)) >= 3 and len(ids(models)) >= 7, "Modell- und Lichtquellen")
-    require(len(set(ids(terrain)+ids(more))) == len(ids(terrain)+ids(more)), "Doppelte Quelle")
-    entries = catalogue()
-    hdr = list((folder/"Sky").glob("*.hdr"))
-    require(sorted(p.stem[:-3] for p in hdr)==sorted(ids(sky)), "Zuordnung HDR")
-    for p in hdr:
-        require(entries[p.stem[:-3]]==("Licht",[p.stem[-2:]]), "Lichtkarte "+p.name)
-        require("mipmaps/generate=true" in packed(p, "path.bptc"), "Mipmap "+p.name)
-    files = sorted(folder.rglob("*.gltf"))
-    require([p.stem for p in files]==sorted(ids(models)), "Zuordnung Modelle")
-    for p in files:
-        desc = json.loads(p.read_bytes())
-        require("meshes/generate_lods=true" in packed(p, "path"), "LOD "+p.name)
-        for block in desc["buffers"]:
-            require((p.parent/block["uri"]).stat().st_size==block["byteLength"], "Geometrie "+p.name)
-        textures = [p.parent/item["uri"] for item in desc["images"]]
-        if p.stem=="fern_02":
-            textures.append(p.parent/"textures/fern_02_alpha_1k.jpg")
-        require(set(p.parent.rglob("*.jpg")) == set(textures), "Material "+p.name)
-        require(entries[p.stem]==("Modell",["gltf"]+sorted(t.stem[len(p.stem)+1:] for t in textures)), "Modellkarten "+p.name)
-        for tex in textures:
-            settings = packed(tex, "path.s3tc")
-            require("mipmaps/generate=true" in settings and "compress/mode=2" in settings,
-                    "Texturimport "+tex.name)
-    print("OK Poly Haven ·", len(files), "glTF-Modelle mit LOD und", len(hdr), "HDR-Panoramen")
-
-
-def verify(file, compare=False):
-    base = "Bloom-Prosper-1.2.0.0-Windows-x64/"
-    runtime = "data_BloomAndProsper_windows_x86_64/"
-    with zipfile.ZipFile(file) as package:
-        members = package.infolist()
-        names = [entry.filename for entry in members]
-        require(len(names) == len(set(name.casefold() for name in names)), "Namenskonflikt")
-        for entry in members:
-            name = entry.filename
-            require(name.startswith(base) and "\\" not in name and ":" not in name
-                    and ".." not in PurePosixPath(name).parts, name)
-            if entry.is_dir():
-                continue
-            data = package.read(entry)
-            require(data, name)
-            if compare:
-                require(data == (file.parent / name).read_bytes(), "Abweichung " + name)
-        expected = ["BloomAndProsper.exe", "BloomAndProsper.pck", "SPIELSTART.txt", "Spieltest.ps1", "Start-Modell.ps1",
-                    "Licenses/Dotnet-LICENSE.txt", "Licenses/Godot-LICENSE.txt",
-                    "Licenses/Poly-Haven.txt", "Licenses/Nunito-Lizenz.txt", "Licenses/Fraunces-Lizenz.txt"]
-        expected += [runtime + dll + ".dll" for dll in
-                     ("BloomAndProsper", "Tal.Core", "Bloom.Core", "GodotSharp", "hostfxr", "coreclr")]
-        for item in expected:
-            require(base + item in names, item)
-        for source, entry in (("Start-Modell.ps1","Start-Modell.ps1"),("Forward-Plus.cmd","Forward-Plus.cmd"),("Bildvergleich.ps1","Bildvergleich.ps1"),("Test-Weitental.ps1","Spieltest.ps1"),("SPIELSTART.txt","SPIELSTART.txt")):
-            require(package.read(base+entry)==Path(__file__).with_name(source).read_bytes(),
-                    "Abweichende Begleitdatei "+entry)
-        exe = package.read(base + "BloomAndProsper.exe")
-        start = struct.unpack_from("<I", exe, 60)[0]
-        require(exe[:2] == b"MZ" and exe[start:start+4] == b"PE\0\0", "Kein PE")
-        require(struct.unpack_from("<H", exe, start + 4)[0] == 0x8664, "Kein AMD64")
-        require(struct.unpack_from("<H", exe, start + 24)[0] == 0x20b, "Kein PE32+")
-        for text in ("Bloom & Prosper", "1.2.0.0"):
-            require(text.encode("utf-16le") in exe, "Versionsressource fehlt " + text)
-        pck = package.read(base+"BloomAndProsper.pck")
-        require(pck.startswith(b"GDPC"), "Godot Pack")
-        textures = surface_inventory()
-        haven_inventory(pck)
-        require(package.read(base+"Licenses/Poly-Haven.txt") ==
-                (Path(__file__).parents[1]/"Licenses/Poly-Haven.txt").read_bytes(), "Lizenzstand")
-        for texture in textures:
-            settings = texture.with_suffix(".jpg.import").read_text(encoding="utf-8").splitlines()
-            path = next((line.split('"')[1] for line in settings if line.startswith("path.s3tc=")), "")
-            require(path.endswith(".ctex") and PurePosixPath(path).name.encode() in pck
-                    and ("Surfaces/"+texture.name).encode() in pck, "Fehlende Oberfläche " + texture.name)
-        print("OK Oberflächen ·", len(textures), "Texturen samt S3TC-Import im Windows-Paket")
-        require(b"Tal.Core" in package.read(base + runtime + "BloomAndProsper.dll"), "Tal-Anbindung")
-        require((Path(__file__).parents[1]/"Tal/Schaugarten.bloomtal").read_bytes() in package.read(base+runtime+"BloomAndProsper.dll"),"Schaugarten fehlt")
-        require(b"Bloom.Core" in package.read(base + runtime + "Tal.Core.dll"), "Kern-Anbindung")
-    print("OK Windows x64 · PE32+ · PCK · drei Spielassemblies · .NET · Lizenzen")
-    print("OK ZIP ·", len(names), "Einträge · CRC ·", file.stat().st_size, "Bytes")
-    if compare:
-        print("OK Inhalt bytegleich mit Exportverzeichnis")
-    print("SHA256", sha256(file.read_bytes()).hexdigest(), file.name)
+    require(len(ids(sky)) >= 3 and len(ids(models)) >= 7, "Modell- und Lichtquellen")  # ↳ Prüft die Voraussetzung len(ids(sky)) >= 3 and len(ids(models)) >= 7…
+    require(len(set(ids(terrain)+ids(more))) == len(ids(terrain)+ids(more)), "Doppelte Quelle")  # ↳ Prüft die Voraussetzung len(set(ids(terrain)+ids(more))) ==…
+    entries = catalogue()  # ↳ Setzt entries auf catalogue()
+    hdr = list((folder/"Sky").glob("*.hdr"))  # ↳ Setzt hdr auf list((folder/"Sky").glob("*.hdr"))
+    require(sorted(p.stem[:-3] for p in hdr)==sorted(ids(sky)), "Zuordnung HDR")  # ↳ Prüft die Voraussetzung sorted(p.stem[:-3] for p in…
+    for p in hdr:  # ↳ Steuert die Schleife mit p in hdr
+        require(entries[p.stem[:-3]]==("Licht",[p.stem[-2:]]), "Lichtkarte "+p.name)  # ↳ Prüft die Voraussetzung entries[p.stem[:-3]]==("Licht",[p.stem[-2:]])…
+        require("mipmaps/generate=true" in packed(p, "path.bptc"), "Mipmap "+p.name)  # ↳ Prüft die Voraussetzung "mipmaps/generate=true" in packed(p…
+    files = sorted(folder.rglob("*.gltf"))  # ↳ Setzt files auf sorted(folder.rglob("*.gltf"))
+    require([p.stem for p in files]==sorted(ids(models)), "Zuordnung Modelle")  # ↳ Prüft die Voraussetzung [p.stem for p in files]==sorted(ids(models))…
+    for p in files:  # ↳ Steuert die Schleife mit p in files
+        desc = json.loads(p.read_bytes())  # ↳ Setzt desc auf json.loads(p.read_bytes())
+        require("meshes/generate_lods=true" in packed(p, "path"), "LOD "+p.name)  # ↳ Prüft die Voraussetzung "meshes/generate_lods=true" in packed(p…
+        for block in desc["buffers"]:  # ↳ Steuert die Schleife mit block in desc["buffers"]
+            require((p.parent/block["uri"]).stat().st_size==block["byteLength"], "Geometrie "+p.name)  # ↳ Prüft die Voraussetzung (p.parent/block["uri"]).stat().st_size==block["b…
+        textures = [p.parent/item["uri"] for item in desc["images"]]  # ↳ Setzt textures auf [p.parent/item["uri"] for item in…
+        if p.stem=="fern_02":  # ↳ Prüft die Bedingung p.stem=="fern_02"
+            textures.append(p.parent/"textures/fern_02_alpha_1k.jpg")  # ↳ Ruft textures.append auf.
+        require(set(p.parent.rglob("*.jpg")) == set(textures), "Material "+p.name)  # ↳ Prüft die Voraussetzung set(p.parent.rglob("*.jpg")) == set(textures)…
+        require(entries[p.stem]==("Modell",["gltf"]+sorted(t.stem[len(p.stem)+1:] for t in textures)), "Modellkarten "+p.name)  # ↳ Prüft die Voraussetzung entries[p.stem]==("Modell",["gltf"]+sorted(t.ste…
+        for tex in textures:  # ↳ Steuert die Schleife mit tex in textures
+            settings = packed(tex, "path.s3tc")  # ↳ Setzt settings auf packed(tex, "path.s3tc")
+            require("mipmaps/generate=true" in settings and "compress/mode=2" in settings,  # ↳ Prüft die Voraussetzung "mipmaps/generate=true" in settings and…
+                    "Texturimport "+tex.name)  # ↳ Ergänzt packed um "Texturimport "+tex.name)
+    print("OK Poly Haven ·", len(files), "glTF-Modelle mit LOD und", len(hdr), "HDR-Panoramen")  # ↳ Gibt "OK Poly Haven ·", len(files), "glTF-Modelle… aus.
 
 
-if __name__ == "__main__":
-    verify(Path(sys.argv[1]), "--compare" in sys.argv[2:])
+def verify(file, compare=False):  # ↳ Definiert die Funktion verify
+    base = "Bloom-Prosper-1.2.0.0-Windows-x64/"  # ↳ Setzt base auf "Bloom-Prosper-1.2.0.0-Windows-x64…
+    runtime = "data_BloomAndProsper_windows_x86_64/"  # ↳ Setzt runtime auf "data_BloomAndProsper_windows_x86_…
+    with zipfile.ZipFile(file) as package:  # ↳ Begrenzt die Lebensdauer von zipfile.ZipFile(file) as package
+        members = package.infolist()  # ↳ Setzt members auf package.infolist()
+        names = [entry.filename for entry in members]  # ↳ Setzt names auf [entry.filename for entry in…
+        require(len(names) == len(set(name.casefold() for name in names)), "Namenskonflikt")  # ↳ Prüft die Voraussetzung len(names) == len(set(name.casefold() for name…
+        for entry in members:  # ↳ Steuert die Schleife mit entry in members
+            name = entry.filename  # ↳ Setzt name auf entry.filename
+            require(name.startswith(base) and "\\" not in name and ":" not in name  # ↳ Prüft die Voraussetzung name.startswith(base) and "\\" not in name and…
+                    and ".." not in PurePosixPath(name).parts, name)  # ↳ Ergänzt verify um and ".." not in…
+            if entry.is_dir():  # ↳ Prüft die Bedingung entry.is_dir()
+                continue  # ↳ Springt zum nächsten Durchlauf.
+            data = package.read(entry)  # ↳ Setzt data auf package.read(entry)
+            require(data, name)  # ↳ Prüft die Voraussetzung data, name)
+            if compare:  # ↳ Prüft die Bedingung compare
+                require(data == (file.parent / name).read_bytes(), "Abweichung " + name)  # ↳ Prüft die Voraussetzung data == (file.parent / name).read_bytes()…
+        expected = ["BloomAndProsper.exe", "BloomAndProsper.pck", "SPIELSTART.txt", "Spieltest.ps1", "Start-Modell.ps1",  # ↳ Setzt expected auf ["BloomAndProsper.exe"…
+                    "Licenses/Dotnet-LICENSE.txt", "Licenses/Godot-LICENSE.txt",  # ↳ Ergänzt verify um "Licenses/Dotnet-LICENSE.txt"…
+                    "Licenses/Poly-Haven.txt", "Licenses/Nunito-Lizenz.txt", "Licenses/Fraunces-Lizenz.txt"]  # ↳ Ergänzt verify um "Licenses/Poly-Haven.txt"…
+        expected += [runtime + dll + ".dll" for dll in  # ↳ Aktualisiert expected über += mit [runtime + dll + ".dll" for dll in
+                     ("BloomAndProsper", "Tal.Core", "Bloom.Core", "GodotSharp", "hostfxr", "coreclr")]  # ↳ Ergänzt verify um ("BloomAndProsper", "Tal.Core"…
+        for item in expected:  # ↳ Steuert die Schleife mit item in expected
+            require(base + item in names, item)  # ↳ Prüft die Voraussetzung base + item in names, item)
+        for source, entry in (("Start-Modell.ps1","Start-Modell.ps1"),("Forward-Plus.cmd","Forward-Plus.cmd"),("Bildvergleich.ps1","Bildvergleich.ps1"),("Test-Weitental.ps1","Spieltest.ps1"),("SPIELSTART.txt","SPIELSTART.txt")):  # ↳ Steuert die Schleife mit source, entry in…
+            require(package.read(base+entry)==Path(__file__).with_name(source).read_bytes(),  # ↳ Prüft die Voraussetzung package.read(base+entry)==Path(__file__).with_na…
+                    "Abweichende Begleitdatei "+entry)  # ↳ Ergänzt verify um "Abweichende Begleitdatei "+entry)
+        exe = package.read(base + "BloomAndProsper.exe")  # ↳ Setzt exe auf package.read(base +…
+        start = struct.unpack_from("<I", exe, 60)[0]  # ↳ Setzt start auf struct.unpack_from("<I", exe…
+        require(exe[:2] == b"MZ" and exe[start:start+4] == b"PE\0\0", "Kein PE")  # ↳ Prüft die Voraussetzung exe[:2] == b"MZ" and exe[start:start+4] ==…
+        require(struct.unpack_from("<H", exe, start + 4)[0] == 0x8664, "Kein AMD64")  # ↳ Prüft die Voraussetzung struct.unpack_from("<H", exe, start + 4)[0] ==…
+        require(struct.unpack_from("<H", exe, start + 24)[0] == 0x20b, "Kein PE32+")  # ↳ Prüft die Voraussetzung struct.unpack_from("<H", exe, start + 24)[0] ==…
+        for text in ("Bloom & Prosper", "1.2.0.0"):  # ↳ Steuert die Schleife mit text in ("Bloom & Prosper", "1.2.0.0")
+            require(text.encode("utf-16le") in exe, "Versionsressource fehlt " + text)  # ↳ Prüft die Voraussetzung text.encode("utf-16le") in exe…
+        pck = package.read(base+"BloomAndProsper.pck")  # ↳ Setzt pck auf package.read(base+"BloomAndProsper…
+        require(pck.startswith(b"GDPC"), "Godot Pack")  # ↳ Prüft die Voraussetzung pck.startswith(b"GDPC"), "Godot Pack")
+        textures = surface_inventory()  # ↳ Setzt textures auf surface_inventory()
+        haven_inventory(pck)  # ↳ Ruft haven_inventory auf.
+        require(package.read(base+"Licenses/Poly-Haven.txt") ==  # ↳ Prüft die Voraussetzung package.read(base+"Licenses/Poly-Haven.txt") ==
+                (Path(__file__).parents[1]/"Licenses/Poly-Haven.txt").read_bytes(), "Lizenzstand")  # ↳ Ergänzt verify um (Path(__file__).parents[1]/"Licenses…
+        for texture in textures:  # ↳ Steuert die Schleife mit texture in textures
+            settings = texture.with_suffix(".jpg.import").read_text(encoding="utf-8").splitlines()  # ↳ Setzt settings auf texture.with_suffix(".jpg.import")…
+            path = next((line.split('"')[1] for line in settings if line.startswith("path.s3tc=")), "")  # ↳ Setzt path auf next((line.split('"')[1] for line…
+            require(path.endswith(".ctex") and PurePosixPath(path).name.encode() in pck  # ↳ Prüft die Voraussetzung path.endswith(".ctex") and…
+                    and ("Surfaces/"+texture.name).encode() in pck, "Fehlende Oberfläche " + texture.name)  # ↳ Ergänzt verify um and…
+        print("OK Oberflächen ·", len(textures), "Texturen samt S3TC-Import im Windows-Paket")  # ↳ Gibt "OK Oberflächen ·", len(textures), "Texturen… aus.
+        require(b"Tal.Core" in package.read(base + runtime + "BloomAndProsper.dll"), "Tal-Anbindung")  # ↳ Prüft die Voraussetzung b"Tal.Core" in package.read(base + runtime +…
+        require((Path(__file__).parents[1]/"Tal/Schaugarten.bloomtal").read_bytes() in package.read(base+runtime+"BloomAndProsper.dll"),"Schaugarten fehlt")  # ↳ Prüft die Voraussetzung (Path(__file__).parents[1]/"Tal/Schaugarten.bloo…
+        require(b"Bloom.Core" in package.read(base + runtime + "Tal.Core.dll"), "Kern-Anbindung")  # ↳ Prüft die Voraussetzung b"Bloom.Core" in package.read(base + runtime +…
+    print("OK Windows x64 · PE32+ · PCK · drei Spielassemblies · .NET · Lizenzen")  # ↳ Gibt "OK Windows x64 · PE32+ · PCK · drei… aus.
+    print("OK ZIP ·", len(names), "Einträge · CRC ·", file.stat().st_size, "Bytes")  # ↳ Gibt "OK ZIP ·", len(names), "Einträge · CRC ·"… aus.
+    if compare:  # ↳ Prüft die Bedingung compare
+        print("OK Inhalt bytegleich mit Exportverzeichnis")  # ↳ Gibt "OK Inhalt bytegleich mit Exportverzeichnis" aus.
+    print("SHA256", sha256(file.read_bytes()).hexdigest(), file.name)  # ↳ Gibt "SHA256"… aus.
+
+
+if __name__ == "__main__":  # ↳ Prüft die Bedingung __name__ == "__main__"
+    verify(Path(sys.argv[1]), "--compare" in sys.argv[2:])  # ↳ Ruft verify auf.

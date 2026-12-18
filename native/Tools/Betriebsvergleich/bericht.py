@@ -1,26 +1,28 @@
-"""Offline-Fassung des Betriebsvergleichs. Einlesen, prüfen, ohne Netz öffnen."""
-from argparse import ArgumentParser
-from pathlib import Path
-import subprocess
-import sys
-from farmcompare import compare
+"""Offline-Fassung des Betriebsvergleichs. Einlesen, prüfen, ohne Netz öffnen."""  # ↳ Ergänzt den aktuellen Ausdruck um """Offline-Fassung des…
+from argparse import ArgumentParser  # ↳ Bindet argparse import ArgumentParser ein.
+from pathlib import Path  # ↳ Bindet pathlib import Path ein.
+import subprocess  # ↳ Bindet subprocess ein.
+import sys  # ↳ Bindet sys ein.
+from farmcompare import compare  # ↳ Bindet farmcompare import compare ein.
 
-HERE=Path(__file__).resolve().parent
-sys.path.insert(0,str(HERE.parent))
-VERSION='0.2.0.18'  # Festes Herkunftskennzeichen des veröffentlichten Vollversuchs
+HERE=Path(__file__).resolve().parent  # ↳ Setzt HERE auf Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE.parent))  # ↳ Ruft sys.path.insert auf.
+from zeilenhilfe import separate  # ↳ Trennt die Lesehinweise vom historischen Skript.
+VERSION='0.2.0.18'  # Festes Herkunftskennzeichen des veröffentlichten Vollversuchs  # ↳ Setzt VERSION auf '0.2.0.18' # Festes…
 
-DOC=HERE.parents[2]/'docs/Weitental2'
-PAGE=DOC/'Betriebsvergleich.html'
-TESTS=DOC/('Tests'+VERSION.split('.')[-1])
+DOC=HERE.parents[2]/'docs/Weitental2'  # ↳ Setzt DOC auf HERE.parents[2]/'docs/Weitental2'
+PAGE=DOC/'Betriebsvergleich.html'  # ↳ Setzt PAGE auf DOC/'Betriebsvergleich.html'
+TESTS=DOC/('Tests'+VERSION.split('.')[-1])  # ↳ Setzt TESTS auf DOC/('Tests'+VERSION.split('.')[-1…
 
 
-def build():
-    style=(HERE/'stil.css').read_text(encoding='utf-8')
-    logic=(HERE/'vergleich.js').read_text(encoding='utf-8')
-    body=compare(TESTS).replace('<script src="vergleich.js?v=0218" defer></script>',
-                                '<script>'+logic+'</script>')
-    if 'src=' in body or 'http:' in body or 'https:' in body:
-        raise ValueError('Externe Abhängigkeit')
+def build():  # ↳ Definiert die Funktion build
+    style=(HERE/'stil.css').read_text(encoding='utf-8')  # ↳ Setzt style auf (HERE/'stil.css').read_text(encodi…
+    logic=(HERE/'vergleich.js').read_text(encoding='utf-8')  # ↳ Setzt logic auf (HERE/'vergleich.js').read_text(en…
+    logic=''.join(separate(line.rstrip('\n'))[0]+('\n' if line.endswith('\n') else '') for line in logic.splitlines(True))  # ↳ Bewahrt beim Einbetten die ursprünglichen Zeilen und die letzte Zeilenschaltung.
+    body=compare(TESTS).replace('<script src="vergleich.js?v=0218" defer></script>',  # ↳ Setzt body auf compare(TESTS).replace('<script…
+                                '<script>'+logic+'</script>')  # ↳ Ergänzt build um '<script>'+logic+'</script>')
+    if 'src=' in body or 'http:' in body or 'https:' in body:  # ↳ Prüft die Bedingung 'src=' in body or 'http:' in body or 'https:'…
+        raise ValueError('Externe Abhängigkeit')  # ↳ Bricht mit ValueError('Externe Abhängigkeit') ab.
     return """<!doctype html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -52,21 +54,21 @@ a{color:#144f3b}
 """+body+"""
 <footer><a href="TESTING.md">Versuchsbedingungen und Grenzen</a> · <a href="FRISCHE.md">Lieferungen im Spiel</a></footer>
 </main></body></html>
-"""
+"""  # ↳ Ergänzt build um """
 
 
-def main():
-    args=ArgumentParser()
-    args.add_argument('--check',action='store_true')
-    a=args.parse_args()
-    page=build()
-    if a.check:
-        if PAGE.read_text(encoding='utf-8')!=page:
-            raise ValueError('Betriebsvergleich weicht von den Messungen ab')
-    else:
-        PAGE.write_text(page,encoding='utf-8')
-    subprocess.run(['node',str(HERE/'compare-test.cjs'),str(PAGE)],check=True)
+def main():  # ↳ Definiert die Funktion main
+    args=ArgumentParser()  # ↳ Setzt args auf ArgumentParser()
+    args.add_argument('--check',action='store_true')  # ↳ Ruft args.add_argument auf.
+    a=args.parse_args()  # ↳ Setzt a auf args.parse_args()
+    page=build()  # ↳ Setzt page auf build()
+    if a.check:  # ↳ Prüft die Bedingung a.check
+        if PAGE.read_text(encoding='utf-8')!=page:  # ↳ Prüft die Bedingung PAGE.read_text(encoding='utf-8')!=page
+            raise ValueError('Betriebsvergleich weicht von den Messungen ab')  # ↳ Bricht mit ValueError('Betriebsvergleich weicht von den… ab.
+    else:  # ↳ Verarbeitet den übrigen Fall.
+        PAGE.write_text(page,encoding='utf-8')  # ↳ Ruft PAGE.write_text auf.
+    subprocess.run(['node',str(HERE/'compare-test.cjs'),str(PAGE)],check=True)  # ↳ Ruft subprocess.run auf.
 
 
-if __name__=='__main__':
-    main()
+if __name__=='__main__':  # ↳ Prüft die Bedingung __name__=='__main__'
+    main()  # ↳ Ruft main auf.

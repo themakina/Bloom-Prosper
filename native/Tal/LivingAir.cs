@@ -1,247 +1,247 @@
-using Godot;
-using V=Godot.Vector3;
-namespace Tal;
+using Godot;  // ↳ Importiert Godot
+using V=Godot.Vector3;  // ↳ Verwendet V als Kürzel für Godot.Vector3
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 // Decorative flight paths carry no animal IDs or inventory. The economic
 // pollination calculation remains exclusively in the simulation. Pollen,
 // leaves and dust travel in the stream of the wind map (WindField.Cargo),
 // the stream that also carries leaves and seeds through the night in the core.
-internal sealed class LivingAir
-{
+internal sealed class LivingAir  // ↳ Definiert die Klasse LivingAir
+{  // ↳ Beginn von LivingAir
     // Pollen, falling leaves, wild bees, butterflies, leaves blown along
     // the ground and dust.
-    internal const int Kinds=6;
-    readonly MultiMeshInstance3D[] nodes=new MultiMeshInstance3D[Kinds];
-    static readonly ArrayMesh?[] templates=new ArrayMesh[Kinds];
-    static Shader? shader,haze;
-    readonly int[] totals=new int[Kinds];
-    int quality=1;
-    float dust,gust;
-    bool loose;
-    uint seed;
+    internal const int Kinds=6;  // ↳ Initialisiert Kinds mit 6
+    readonly MultiMeshInstance3D[] nodes=new MultiMeshInstance3D[Kinds];  // ↳ Initialisiert nodes mit new MultiMeshInstance3D[Kinds]
+    static readonly ArrayMesh?[] templates=new ArrayMesh[Kinds];  // ↳ Initialisiert templates mit new ArrayMesh[Kinds]
+    static Shader? shader,haze;  // ↳ Legt shader, haze vom Typ Shader? an
+    readonly int[] totals=new int[Kinds];  // ↳ Initialisiert totals mit new int[Kinds]
+    int quality=1;  // ↳ Initialisiert quality mit 1
+    float dust,gust;  // ↳ Legt dust, gust vom Typ float an
+    bool loose;  // ↳ Legt loose vom Typ bool an
+    uint seed;  // ↳ Legt seed vom Typ uint an
     // Leaves blown along the ground and dust start on the fields where they
     // lie: each instance sits on one field near the view, up to three to a
     // field, and keeps it while the field stays in view.
-    const int Span=72;
-    readonly byte[] ground=new byte[Span*Span*4];
-    int groundRevision=-1;
-    Vector2 view=new(1e6f,1e6f);
-    readonly int[]?[] seats=new int[Kinds][];
-    readonly Color[]?[] dice=new Color[Kinds][];
-    readonly (int Revision,Vector2 View,int Count)[] seatedFor=new (int,Vector2,int)[Kinds];
-    public int Visible=>nodes.Where(n=>n.Visible).Sum(n=>n.Multimesh.VisibleInstanceCount);
-    internal bool Shows(int kind)=>nodes[kind].Visible;
-    internal MultiMeshInstance3D Node(int kind)=>nodes[kind];
+    const int Span=72;  // ↳ Initialisiert Span mit 72
+    readonly byte[] ground=new byte[Span*Span*4];  // ↳ Initialisiert ground mit new byte[Span*Span*4]
+    int groundRevision=-1;  // ↳ Initialisiert groundRevision mit -1
+    Vector2 view=new(1e6f,1e6f);  // ↳ Initialisiert view mit eine neue Instanz mit (1e6f,1e6f)
+    readonly int[]?[] seats=new int[Kinds][];  // ↳ Initialisiert seats mit new int[Kinds][]
+    readonly Color[]?[] dice=new Color[Kinds][];  // ↳ Initialisiert dice mit new Color[Kinds][]
+    readonly (int Revision,Vector2 View,int Count)[] seatedFor=new (int,Vector2,int)[Kinds];  // ↳ Initialisiert seatedFor mit new (int,Vector2,int)[Kinds]
+    public int Visible=>nodes.Where(n=>n.Visible).Sum(n=>n.Multimesh.VisibleInstanceCount);  // ↳ Visible liefert die Summe für nodes.Where(n=>n.Visible)
+    internal bool Shows(int kind)=>nodes[kind].Visible;  // ↳ Shows liefert nodes[kind].Visible
+    internal MultiMeshInstance3D Node(int kind)=>nodes[kind];  // ↳ Node liefert nodes[kind]
     // What drifts can be anywhere in the valley and beyond its edge.
-    internal static readonly Aabb Reach=new(new(-46,-4,-46),new(92,22,92));
+    internal static readonly Aabb Reach=new(new(-46,-4,-46),new(92,22,92));  // ↳ Initialisiert Reach mit eine neue Instanz mit (new(-46,-4,-46),new(92,22,92))
 
-    public void Build(Node3D scene)
-    {
-        string[] names=["Blütenstaub","Herbstlaub","Wildbienen","Falter","Laubtreiben","Staub"];
-        for(int type=0;type<nodes.Length;type++){
+    public void Build(Node3D scene)  // ↳ Definiert die Aktion Build
+    {  // ↳ Beginn von Build
+        string[] names=["Blütenstaub","Herbstlaub","Wildbienen","Falter","Laubtreiben","Staub"];  // ↳ Initialisiert names mit ["Blütenstaub","Herbstlaub","Wildbienen"…
+        for(int type=0;type<nodes.Length;type++){  // ↳ Wiederholt den Schritt, solange type<nodes.Length
             // The compatibility renderer packs instance colour and custom
             // data together. Without a colour of its own everything turns black.
-            var data=new MultiMesh{
-                TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,UseColors=true,UseCustomData=true,
-                Mesh=templates[type]??=Insect(type),InstanceCount=type switch{0=>600,1=>188,2=>52,3=>31,4=>140,_=>90},
-                VisibleInstanceCount=0
-            };
-            for(int i=0;i<data.InstanceCount;i++)data.SetInstanceColor(i,Colors.White);
-            nodes[type]=new MultiMeshInstance3D{
-                Name=names[type],Visible=false,Multimesh=data,ExtraCullMargin=6.6f,
-                CastShadow=GeometryInstance3D.ShadowCastingSetting.Off
-            };
-            if(type is not (2 or 3))nodes[type].CustomAabb=Reach;
-            if(type>=4){seats[type]=Enumerable.Repeat(-1,data.InstanceCount).ToArray();dice[type]=new Color[data.InstanceCount];}
-            scene.AddChild(nodes[type]);
-        }
-    }
+            var data=new MultiMesh{  // ↳ Initialisiert data mit ein neues Objekt vom Typ MultiMesh
+                TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,UseColors=true,UseCustomData=true,  // ↳ Setzt TransformFormat auf MultiMesh.TransformFormatEnum.Transform3D
+                Mesh=templates[type]??=Insect(type),InstanceCount=type switch{0=>600,1=>188,2=>52,3=>31,4=>140,_=>90},  // ↳ Setzt Mesh auf templates[type]??=Insect(type)
+                VisibleInstanceCount=0  // ↳ Setzt VisibleInstanceCount auf 0
+            };  // ↳ Ende von Anfangswerte
+            for(int i=0;i<data.InstanceCount;i++)data.SetInstanceColor(i,Colors.White);  // ↳ Wiederholt den Schritt, solange i<data.InstanceCount
+            nodes[type]=new MultiMeshInstance3D{  // ↳ Setzt nodes[type] auf ein neues Objekt vom Typ MultiMeshInstance3D
+                Name=names[type],Visible=false,Multimesh=data,ExtraCullMargin=6.6f,  // ↳ Setzt Name auf names[type]
+                CastShadow=GeometryInstance3D.ShadowCastingSetting.Off  // ↳ Setzt CastShadow auf GeometryInstance3D.ShadowCastingSetting…
+            };  // ↳ Ende von Anfangswerte
+            if(type is not (2 or 3))nodes[type].CustomAabb=Reach;  // ↳ Setzt nodes[type].CustomAabb auf Reach, falls type is not (2 or 3)
+            if(type>=4){seats[type]=Enumerable.Repeat(-1,data.InstanceCount).ToArray();dice[type]=new Color[data.InstanceCount];}  // ↳ Führt den Zweig aus, wenn type>=4
+            scene.AddChild(nodes[type]);  // ↳ Hängt nodes[type] in den Szenenbaum ein
+        }  // ↳ Ende von Zählschleife
+    }  // ↳ Ende von Build
 
-    static ArrayMesh Insect(int kind)
-    {
-        using var shape=new SurfaceTool();
-        shape.Begin(Mesh.PrimitiveType.Triangles);
-        void Point(V p,Color hue,float wing){
-            shape.SetColor(hue);
-            shape.SetNormal(V.Up);
-            shape.SetUV(new Vector2(wing,0));
-            shape.AddVertex(p);
-        }
-        void Tri(V a,V b,V c,string color,float wing=0){
-            var hue=new Color(color);
-            Point(a,hue,wing);Point(b,hue,wing);Point(c,hue,wing);
-        }
-        if(kind==0)Tri(new(-.009f,0,0),new(.008f,.002f,0),new(0,.012f,0),"fae6a2");
-        if(kind==5){
+    static ArrayMesh Insect(int kind)  // ↳ Definiert Insect mit Rückgabetyp ArrayMesh
+    {  // ↳ Beginn von Insect
+        using var shape=new SurfaceTool();  // ↳ Initialisiert shape mit ein neues Objekt vom Typ SurfaceTool
+        shape.Begin(Mesh.PrimitiveType.Triangles);  // ↳ Ruft shape.Begin auf
+        void Point(V p,Color hue,float wing){  // ↳ Definiert die lokale Funktion Point
+            shape.SetColor(hue);  // ↳ Ruft shape.SetColor mit hue auf
+            shape.SetNormal(V.Up);  // ↳ Ruft shape.SetNormal mit V.Up auf
+            shape.SetUV(new Vector2(wing,0));  // ↳ Ruft shape.SetUV mit new Vector2(wing,0) auf
+            shape.AddVertex(p);  // ↳ Ruft shape.AddVertex mit p auf
+        }  // ↳ Ende von Point
+        void Tri(V a,V b,V c,string color,float wing=0){  // ↳ Definiert die lokale Funktion Tri
+            var hue=new Color(color);  // ↳ Initialisiert hue mit ein neues Objekt vom Typ Color
+            Point(a,hue,wing);Point(b,hue,wing);Point(c,hue,wing);  // ↳ Ruft Point auf
+        }  // ↳ Ende von Tri
+        if(kind==0)Tri(new(-.009f,0,0),new(.008f,.002f,0),new(0,.012f,0),"fae6a2");  // ↳ Ruft Tri auf, falls kind==0
+        if(kind==5){  // ↳ Führt den Zweig aus, wenn kind==5
             // A square of dust that the shader rounds off.
-            var hue=new Color("a8946f");
-            foreach(var (x,y) in new[]{(-1f,-1f),(1f,-1f),(1f,1f),(-1f,-1f),(1f,1f),(-1f,1f)}){
-                shape.SetColor(hue);shape.SetNormal(V.Back);shape.SetUV(new(x,y));
-                shape.AddVertex(new(.5f*x,.5f*y,0));
-            }
-        }
-        if(kind is 1 or 4){
-            V a=new(-.053f,0,0),tip=new(.062f,0,0);
-            foreach(int s in new[]{-1,1}){
-                var b=new V(-.017f,.009f,s*.041f);var c=new V(.026f,-.004f,.029f*s);
-                Tri(a,b,c,"d99b36");Tri(a,c,tip,s<0?"ca6832":"ae5a21");
-                Tri(new(-.077f,0,0),a,new(-.042f,0,.003f*s),"743d13");
-            }
-        }
-        if(kind is 2 or 3){
-            for(int s=-1;s<=1;s+=2){
-                float x=s*(kind==2?.03f:.067f);
-                Tri(new(-.008f,.006f,.017f),new(.008f,.006f,.017f),new(0,.005f,-.036f),"453228");
-                Tri(new(0,.012f,.017f),new(.009f*s,0,.021f),new(0,.006f,-.036f),"624029");
-                if(kind==2){
-                    Tri(new(0,0,.011f),new(x,.001f,.021f),new(x*.82f,0,-.007f),"fff5c5",s);
-                    Tri(new(.001f,0,0),new(x*.81f,0,-.007f),new(0,0,-.011f),"cce0d7",s);
-                    foreach(float z in new[]{0,-.013f})Tri(new(-.008f,.009f,z),new(.009f,.009f,z),new(0,.01f,z+.011f),"df9d28");
-                }else{
-                    V a=new(0,0,.018f),b=new(x*.79f,0,.046f),c=new(x,0,.039f),d=new(x*.77f,0,.003f);
-                    V e=new(x*.71f,0,-.028f),f=new(x*.42f,0,-.042f),g=new(0,0,-.013f);
-                    Tri(a,b,d,"eb8b24",s);Tri(b,c,d,"493233",s);Tri(a,d,g,"ffbd43",s);
-                    Tri(g,d,e,"dd742b",s);Tri(g,e,f,"53342e",s);
-                    Tri(new(x*.74f,.001f,.027f),new(x*.8f,.001f,.035f),new(x*.91f,.001f,.034f),"fcefc1",s);
-                }
-            }
-        }
-        var m=new ShaderMaterial{Shader=kind==5?haze??=new(){Code=Dust}:shader??=new(){Code=Motion}};
-        m.SetShaderParameter("type_id",kind);
-        WindField.BindCargo(m);
-        shape.SetMaterial(m);
-        return shape.Commit();
-    }
+            var hue=new Color("a8946f");  // ↳ Initialisiert hue mit ein neues Objekt vom Typ Color
+            foreach(var (x,y) in new[]{(-1f,-1f),(1f,-1f),(1f,1f),(-1f,-1f),(1f,1f),(-1f,1f)}){  // ↳ Setzt Insect fort
+                shape.SetColor(hue);shape.SetNormal(V.Back);shape.SetUV(new(x,y));  // ↳ Ruft shape.SetColor mit hue auf
+                shape.AddVertex(new(.5f*x,.5f*y,0));  // ↳ Ruft shape.AddVertex mit new(.5f*x,.5f*y,0) auf
+            }  // ↳ Ende von Bedingung kind==5
+        }  // ↳ Ende von Bedingung kind==5
+        if(kind is 1 or 4){  // ↳ Führt den Zweig aus, wenn kind is 1 or 4
+            V a=new(-.053f,0,0),tip=new(.062f,0,0);  // ↳ Legt a, tip vom Typ V an
+            foreach(int s in new[]{-1,1}){  // ↳ Verarbeitet jedes s aus new[]{-1,1}
+                var b=new V(-.017f,.009f,s*.041f);var c=new V(.026f,-.004f,.029f*s);  // ↳ Initialisiert b mit ein neues Objekt vom Typ V
+                Tri(a,b,c,"d99b36");Tri(a,c,tip,s<0?"ca6832":"ae5a21");  // ↳ Ruft Tri auf
+                Tri(new(-.077f,0,0),a,new(-.042f,0,.003f*s),"743d13");  // ↳ Ruft Tri auf
+            }  // ↳ Ende von Schleife über new[]{-1,1}
+        }  // ↳ Ende von Bedingung kind is 1 or 4
+        if(kind is 2 or 3){  // ↳ Führt den Zweig aus, wenn kind is 2 or 3
+            for(int s=-1;s<=1;s+=2){  // ↳ Wiederholt den Schritt, solange s<=1
+                float x=s*(kind==2?.03f:.067f);  // ↳ Initialisiert x mit s*(kind==2?.03f:.067f)
+                Tri(new(-.008f,.006f,.017f),new(.008f,.006f,.017f),new(0,.005f,-.036f),"453228");  // ↳ Ruft Tri auf
+                Tri(new(0,.012f,.017f),new(.009f*s,0,.021f),new(0,.006f,-.036f),"624029");  // ↳ Ruft Tri auf
+                if(kind==2){  // ↳ Führt den Zweig aus, wenn kind==2
+                    Tri(new(0,0,.011f),new(x,.001f,.021f),new(x*.82f,0,-.007f),"fff5c5",s);  // ↳ Ruft Tri auf
+                    Tri(new(.001f,0,0),new(x*.81f,0,-.007f),new(0,0,-.011f),"cce0d7",s);  // ↳ Ruft Tri auf
+                    foreach(float z in new[]{0,-.013f})Tri(new(-.008f,.009f,z),new(.009f,.009f,z),new(0,.01f,z+.011f),"df9d28");  // ↳ Verarbeitet jedes z aus new[]{0,-.013f}
+                }else{  // ↳ Ende von Bedingung kind==2
+                    V a=new(0,0,.018f),b=new(x*.79f,0,.046f),c=new(x,0,.039f),d=new(x*.77f,0,.003f);  // ↳ Legt a, b, c, d vom Typ V an
+                    V e=new(x*.71f,0,-.028f),f=new(x*.42f,0,-.042f),g=new(0,0,-.013f);  // ↳ Legt e, f, g vom Typ V an
+                    Tri(a,b,d,"eb8b24",s);Tri(b,c,d,"493233",s);Tri(a,d,g,"ffbd43",s);  // ↳ Ruft Tri auf
+                    Tri(g,d,e,"dd742b",s);Tri(g,e,f,"53342e",s);  // ↳ Ruft Tri auf
+                    Tri(new(x*.74f,.001f,.027f),new(x*.8f,.001f,.035f),new(x*.91f,.001f,.034f),"fcefc1",s);  // ↳ Ruft Tri auf
+                }  // ↳ Ende von Alternativzweig
+            }  // ↳ Ende von Zählschleife
+        }  // ↳ Ende von Bedingung kind is 2 or 3
+        var m=new ShaderMaterial{Shader=kind==5?haze??=new(){Code=Dust}:shader??=new(){Code=Motion}};  // ↳ Initialisiert m mit ein neues Objekt vom Typ ShaderMaterial
+        m.SetShaderParameter("type_id",kind);  // ↳ Ruft m.SetShaderParameter auf
+        WindField.BindCargo(m);  // ↳ Ruft WindField.BindCargo mit m auf
+        shape.SetMaterial(m);  // ↳ Ruft shape.SetMaterial mit m auf
+        return shape.Commit();  // ↳ Liefert shape.Commit()
+    }  // ↳ Ende von Insect
 
-    internal int Quality=>quality;
-    internal void Configure(int density)=>quality=density;
-    ClimateGrid? habitat;
-    public void Place(Valley v)
-    {
-        if(habitat==v.Climate)return;
-        bool pollen=habitat==null;
-        habitat=v.Climate;
-        seed=v.S.Seed;
-        Array.Clear(totals,1,3);
-        void Add(int kind,V at,int key)
-        {
-            var data=nodes[kind].Multimesh;
-            if(totals[kind]>=data.InstanceCount)return;
-            int i=totals[kind]++;
-            float noise=Wind.Noise(v.S.Seed,key,i);
-            var roll=new Color(noise,Wind.Noise(v.S.Seed,i,149),Wind.Noise(v.S.Seed,i,key),kind>=4?0:1);
-            data.SetInstanceTransform(i,new(new Basis(V.Up,noise*Mathf.Tau),at));
-            data.SetInstanceCustomData(i,roll);
-            if(dice[kind] is {} rolled)rolled[i]=roll;
-        }
-        var beds=v.F.Tiles.ToDictionary(t=>t.Id);
-        foreach(var site in v.S.Sites){
-            var at=WorldView.Locate(site);
-            at.Y=(float)v.Elevation(at.X,at.Z);
-            bool tree=site.Kind is "wood" or "apple";
-            if(tree){
-                bool young=site.Kind=="apple"&&v.Fruit(site.Id)?.Stage<2;
-                if(young)continue;
-                for(int i=0;i<10;i++)Add(1,at+V.Up*(site.Kind=="apple"?3.67f:5.14f),site.Id);
-                if(v.F.Season!=0)continue;
-                at.Y+=2.68f;
-            }else if(site.Kind=="bed"&&beds.GetValueOrDefault(site.Id) is {Age:>0} t&&WorldView.PhaseOf(t)>=2){
-                at.Y+=Architecture.BedLift(site)+Math.Clamp(Valley.Atlas.Profiles[t.Crop].Height*.01f,.23f,1.73f)*.75f;
-            }else if(site.Kind=="pot"||site.Kind=="border")at.Y+=.64f;
-            else continue;
-            Add(2,at,site.Id);
-            if(site.Id%2==0)Add(3,at,site.Id);
-        }
-        for(int i=0;i<94;i++){
-            int x=(int)(Wind.Noise(v.S.Seed,34,i)*24)-12,z=(int)(Wind.Noise(v.S.Seed,12,i)*24)-12;
-            var cell=new Cell(x,z);
-            var at=new V(x+.5f,(float)v.Elevation(x+.5,z+.5)+.25f,z+.5f);
-            if(v.At(cell)!=null||v.FloraAt(cell).Bloom<.7f)continue;
-            if(i%6==0)Add(2,at,i);
-            if(i%9==0)Add(3,at,i);
-        }
+    internal int Quality=>quality;  // ↳ Quality liefert quality
+    internal void Configure(int density)=>quality=density;  // ↳ Configure liefert quality=density
+    ClimateGrid? habitat;  // ↳ Legt habitat vom Typ ClimateGrid? an
+    public void Place(Valley v)  // ↳ Definiert die Aktion Place
+    {  // ↳ Beginn von Place
+        if(habitat==v.Climate)return;  // ↳ Beendet den Aufruf, falls habitat==v.Climate
+        bool pollen=habitat==null;  // ↳ Initialisiert pollen mit habitat==null
+        habitat=v.Climate;  // ↳ Setzt habitat auf v.Climate
+        seed=v.S.Seed;  // ↳ Setzt seed auf v.S.Seed
+        Array.Clear(totals,1,3);  // ↳ Leert Array
+        void Add(int kind,V at,int key)  // ↳ Definiert die lokale Funktion Add
+        {  // ↳ Beginn von Add
+            var data=nodes[kind].Multimesh;  // ↳ Initialisiert data mit nodes[kind].Multimesh
+            if(totals[kind]>=data.InstanceCount)return;  // ↳ Beendet den Aufruf, falls totals[kind]>=data.InstanceCount
+            int i=totals[kind]++;  // ↳ Initialisiert i mit totals[kind]++
+            float noise=Wind.Noise(v.S.Seed,key,i);  // ↳ Initialisiert noise mit Wind.Noise(v.S.Seed,key,i)
+            var roll=new Color(noise,Wind.Noise(v.S.Seed,i,149),Wind.Noise(v.S.Seed,i,key),kind>=4?0:1);  // ↳ Initialisiert roll mit ein neues Objekt vom Typ Color
+            data.SetInstanceTransform(i,new(new Basis(V.Up,noise*Mathf.Tau),at));  // ↳ Ruft data.SetInstanceTransform auf
+            data.SetInstanceCustomData(i,roll);  // ↳ Ruft data.SetInstanceCustomData auf
+            if(dice[kind] is {} rolled)rolled[i]=roll;  // ↳ Setzt rolled[i] auf roll, falls dice[kind] is {} rolled
+        }  // ↳ Ende von Add
+        var beds=v.F.Tiles.ToDictionary(t=>t.Id);  // ↳ Initialisiert beds mit v.F.Tiles.ToDictionary(t=>t.Id)
+        foreach(var site in v.S.Sites){  // ↳ Verarbeitet jedes site aus v.S.Sites
+            var at=WorldView.Locate(site);  // ↳ Initialisiert at mit WorldView.Locate(site)
+            at.Y=(float)v.Elevation(at.X,at.Z);  // ↳ Setzt at.Y auf (float)v.Elevation(at.X,at.Z)
+            bool tree=site.Kind is "wood" or "apple";  // ↳ Initialisiert tree mit site.Kind is "wood" or "apple"
+            if(tree){  // ↳ Führt den Zweig aus, wenn tree
+                bool young=site.Kind=="apple"&&v.Fruit(site.Id)?.Stage<2;  // ↳ Initialisiert young mit site.Kind=="apple"&&v.Fruit(site.Id)?…
+                if(young)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls young
+                for(int i=0;i<10;i++)Add(1,at+V.Up*(site.Kind=="apple"?3.67f:5.14f),site.Id);  // ↳ Wiederholt den Schritt, solange i<10
+                if(v.F.Season!=0)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls v.F.Season!=0
+                at.Y+=2.68f;  // ↳ Ergänzt at.Y um 2.68f
+            }else if(site.Kind=="bed"&&beds.GetValueOrDefault(site.Id) is {Age:>0} t&&WorldView.PhaseOf(t)>=2){  // ↳ Ende von Bedingung tree
+                at.Y+=Architecture.BedLift(site)+Math.Clamp(Valley.Atlas.Profiles[t.Crop].Height*.01f,.23f,1.73f)*.75f;  // ↳ Ergänzt at.Y um Architecture.BedLift(site)…
+            }else if(site.Kind=="pot"||site.Kind=="border")at.Y+=.64f;  // ↳ Ende von Bedingung site.Kind=="bed"&&beds…
+            else continue;  // ↳ Führt den Alternativzweig aus
+            Add(2,at,site.Id);  // ↳ Ruft Add auf
+            if(site.Id%2==0)Add(3,at,site.Id);  // ↳ Ruft Add auf, falls site.Id%2==0
+        }  // ↳ Ende von Schleife über v.S.Sites
+        for(int i=0;i<94;i++){  // ↳ Wiederholt den Schritt, solange i<94
+            int x=(int)(Wind.Noise(v.S.Seed,34,i)*24)-12,z=(int)(Wind.Noise(v.S.Seed,12,i)*24)-12;  // ↳ Legt x, z vom Typ int an
+            var cell=new Cell(x,z);  // ↳ Initialisiert cell mit ein neues Objekt vom Typ Cell
+            var at=new V(x+.5f,(float)v.Elevation(x+.5,z+.5)+.25f,z+.5f);  // ↳ Initialisiert at mit ein neues Objekt vom Typ V
+            if(v.At(cell)!=null||v.FloraAt(cell).Bloom<.7f)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls v.At(cell)!=null||v.FloraAt(cell).Bloom<…
+            if(i%6==0)Add(2,at,i);  // ↳ Ruft Add auf, falls i%6==0
+            if(i%9==0)Add(3,at,i);  // ↳ Ruft Add auf, falls i%9==0
+        }  // ↳ Ende von Zählschleife
         // Pollen, leaves on the ground and dust start near the view.
-        if(pollen)foreach(int kind in new[]{0,4,5})
-            for(int i=0;i<nodes[kind].Multimesh.InstanceCount;i++)Add(kind,V.Zero,kind==0?i:1000*kind+i);
-    }
+        if(pollen)foreach(int kind in new[]{0,4,5})  // ↳ Führt den Zweig aus, wenn pollen
+            for(int i=0;i<nodes[kind].Multimesh.InstanceCount;i++)Add(kind,V.Zero,kind==0?i:1000*kind+i);  // ↳ Wiederholt den Schritt, solange i<nodes[kind].Multimesh.InstanceCount
+    }  // ↳ Ende von Place
 
     // Fields that give dust, the strongest regional gust of the moment and
     // whether leaves lie open and dry enough for the wind.
-    internal void Conditions(float dusty,float strongest,bool leaves){dust=dusty;gust=strongest;loose=leaves;}
+    internal void Conditions(float dusty,float strongest,bool leaves){dust=dusty;gust=strongest;loose=leaves;}  // ↳ Definiert die Aktion Conditions
 
     // The fields of the wind map (dust, height, litter, blossom) and the spot
     // the view looks at (bp_focus). Seats move only once it has gone two metres.
-    internal void Ground(ReadOnlySpan<byte> pickup,int revision,Vector2 centre)
-    {
-        if(revision!=groundRevision){pickup.CopyTo(ground);groundRevision=revision;}
-        if(view.DistanceTo(centre)>=2)view=centre;
-    }
+    internal void Ground(ReadOnlySpan<byte> pickup,int revision,Vector2 centre)  // ↳ Definiert die Aktion Ground
+    {  // ↳ Beginn von Ground
+        if(revision!=groundRevision){pickup.CopyTo(ground);groundRevision=revision;}  // ↳ Führt den Zweig aus, wenn revision!=groundRevision
+        if(view.DistanceTo(centre)>=2)view=centre;  // ↳ Setzt view auf centre, falls view.DistanceTo(centre)>=2
+    }  // ↳ Ende von Ground
 
     // Field index times four plus copy for each drawn instance, -1 when free.
-    internal ReadOnlySpan<int> Seats(int kind)=>seats[kind]!.AsSpan(0,nodes[kind].Multimesh.VisibleInstanceCount);
+    internal ReadOnlySpan<int> Seats(int kind)=>seats[kind]!.AsSpan(0,nodes[kind].Multimesh.VisibleInstanceCount);  // ↳ Seats liefert seats[kind]!.AsSpan(0,nodes[kind]…
 
-    void Seat(int kind,int count)
-    {
-        seatedFor[kind]=(groundRevision,view,count);
-        var data=nodes[kind].Multimesh;
-        var taken=seats[kind]!;
-        var rolled=dice[kind]!;
+    void Seat(int kind,int count)  // ↳ Definiert die Aktion Seat
+    {  // ↳ Beginn von Seat
+        seatedFor[kind]=(groundRevision,view,count);  // ↳ Setzt seatedFor[kind] auf (groundRevision,view,count)
+        var data=nodes[kind].Multimesh;  // ↳ Initialisiert data mit nodes[kind].Multimesh
+        var taken=seats[kind]!;  // ↳ Initialisiert taken mit seats[kind]!
+        var rolled=dice[kind]!;  // ↳ Initialisiert rolled mit dice[kind]!
         // Copies: leaves from 8, 20 and 45 units of litter, dust from a
         // source of 1, 30 and 70 percent. A fixed shuffle spreads the seats
         // over the view when there are more fields than instances.
-        int channel=kind==4?2:0,radius=kind==4?13:15;
-        int cx=(int)MathF.Floor(view.X)+36,cz=(int)MathF.Floor(view.Y)+36;
-        var wanted=new List<(float Order,int Slot)>();
-        for(int z=Math.Max(0,cz-radius);z<=Math.Min(Span-1,cz+radius);z++)
-            for(int x=Math.Max(0,cx-radius);x<=Math.Min(Span-1,cx+radius);x++){
-                int i=z*Span+x,amount=ground[4*i+channel];
-                int copies=kind==4?(amount>=8?1:0)+(amount>=20?1:0)+(amount>=45?1:0)
-                    :(amount>=3?1:0)+(amount>=77?1:0)+(amount>=179?1:0);
-                for(int c=0;c<copies;c++)wanted.Add((c+Wind.Noise(seed,i,31*kind+c),4*i+c));
-            }
-        wanted.Sort();
-        if(wanted.Count>count)wanted.RemoveRange(count,wanted.Count-count);
-        var open=wanted.Select(w=>w.Slot).ToHashSet();
-        var moved=new List<int>();
-        for(int n=0;n<taken.Length;n++){
-            if(taken[n]<0)continue;
-            if(n<count&&open.Remove(taken[n]))continue;
-            taken[n]=-1;moved.Add(n);
-        }
-        int next=0;
-        foreach(var (_,slot) in wanted){
-            if(!open.Contains(slot))continue;
-            while(taken[next]>=0)next++;
-            taken[next]=slot;moved.Add(next);
-        }
-        foreach(int n in moved){
-            int slot=taken[n],i=slot>>2;
-            var at=slot<0?V.Zero:new V(i%Span-36+.5f,0,i/Span-36+.5f);
-            data.SetInstanceTransform(n,new(new Basis(V.Up,rolled[n].R*Mathf.Tau),at));
-            data.SetInstanceCustomData(n,rolled[n] with {A=slot<0?0:1});
-        }
-    }
+        int channel=kind==4?2:0,radius=kind==4?13:15;  // ↳ Legt channel, radius vom Typ int an
+        int cx=(int)MathF.Floor(view.X)+36,cz=(int)MathF.Floor(view.Y)+36;  // ↳ Legt cx, cz vom Typ int an
+        var wanted=new List<(float Order,int Slot)>();  // ↳ Initialisiert wanted mit ein neues Objekt vom Typ List<(float Order,int Slot)>
+        for(int z=Math.Max(0,cz-radius);z<=Math.Min(Span-1,cz+radius);z++)  // ↳ Wiederholt den Schritt, solange z<=Math.Min(Span-1,cz+radius)
+            for(int x=Math.Max(0,cx-radius);x<=Math.Min(Span-1,cx+radius);x++){  // ↳ Wiederholt den Schritt, solange x<=Math.Min(Span-1,cx+radius)
+                int i=z*Span+x,amount=ground[4*i+channel];  // ↳ Legt i, amount vom Typ int an
+                int copies=kind==4?(amount>=8?1:0)+(amount>=20?1:0)+(amount>=45?1:0)  // ↳ Initialisiert copies mit je nach kind==4 entweder (amount>=8?1:0)+… oder (amount>=3?1:0)+…
+                    :(amount>=3?1:0)+(amount>=77?1:0)+(amount>=179?1:0);  // ↳ Ergänzt den Wert für copies
+                for(int c=0;c<copies;c++)wanted.Add((c+Wind.Noise(seed,i,31*kind+c),4*i+c));  // ↳ Wiederholt den Schritt, solange c<copies
+            }  // ↳ Ende von Zählschleife
+        wanted.Sort();  // ↳ Ruft wanted.Sort auf
+        if(wanted.Count>count)wanted.RemoveRange(count,wanted.Count-count);  // ↳ Ruft wanted.RemoveRange auf, falls wanted.Count>count
+        var open=wanted.Select(w=>w.Slot).ToHashSet();  // ↳ Initialisiert open mit wanted.Select(w=>w.Slot).ToHashSet()
+        var moved=new List<int>();  // ↳ Initialisiert moved mit ein neues Objekt vom Typ List<int>
+        for(int n=0;n<taken.Length;n++){  // ↳ Wiederholt den Schritt, solange n<taken.Length
+            if(taken[n]<0)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls taken[n]<0
+            if(n<count&&open.Remove(taken[n]))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls n<count&&open.Remove(taken[n])
+            taken[n]=-1;moved.Add(n);  // ↳ Setzt taken[n] auf -1
+        }  // ↳ Ende von Zählschleife
+        int next=0;  // ↳ Initialisiert next mit 0
+        foreach(var (_,slot) in wanted){  // ↳ Setzt Seat fort
+            if(!open.Contains(slot))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !open.Contains(slot)
+            while(taken[next]>=0)next++;  // ↳ Wiederholt den Block, solange taken[next]>=0
+            taken[next]=slot;moved.Add(next);  // ↳ Setzt taken[next] auf slot
+        }  // ↳ Ende von Seat
+        foreach(int n in moved){  // ↳ Verarbeitet jedes n aus moved
+            int slot=taken[n],i=slot>>2;  // ↳ Legt slot, i vom Typ int an
+            var at=slot<0?V.Zero:new V(i%Span-36+.5f,0,i/Span-36+.5f);  // ↳ Initialisiert at mit je nach slot<0 entweder V.Zero oder new V(i%Span-36+…
+            data.SetInstanceTransform(n,new(new Basis(V.Up,rolled[n].R*Mathf.Tau),at));  // ↳ Ruft data.SetInstanceTransform auf
+            data.SetInstanceCustomData(n,rolled[n] with {A=slot<0?0:1});  // ↳ Ruft data.SetInstanceCustomData auf
+        }  // ↳ Ende von Schleife über moved
+    }  // ↳ Ende von Seat
 
-    public void Show(int season,string weather,float day)
-    {
-        bool fly=season<3&&day>.3f&&weather is "sun" or "cloud";
+    public void Show(int season,string weather,float day)  // ↳ Definiert die Aktion Show
+    {  // ↳ Beginn von Show
+        bool fly=season<3&&day>.3f&&weather is "sun" or "cloud";  // ↳ Initialisiert fly mit season<3&&day>.3f&&weather is "sun" or…
         // Leaves and dust leave the ground where the gust at the place
         // reaches their threshold. A gap speeds the open wind up by a third.
-        float strongest=gust*1.35f;
-        for(int k=0;k<nodes.Length;k++){
-            bool on=quality!=0&&totals[k]!=0&&k switch{
-                0=>fly&&season<2,
-                1=>season==2,
-                4=>loose&&strongest>=ClimateGrid.LeafGust&&weather is "sun" or "cloud",
-                5=>dust>0&&strongest>=ClimateGrid.DustGust,
-                _=>fly};
-            if(nodes[k].Visible!=on)nodes[k].Visible=on;
-            if(!on)continue;
-            int count=Math.Min(totals[k],1+(int)(totals[k]*(quality switch{1=>.23f,2=>.56f,_=>1f})));
-            if(nodes[k].Multimesh.VisibleInstanceCount!=count)nodes[k].Multimesh.VisibleInstanceCount=count;
-            if(k>=4&&seatedFor[k]!=(groundRevision,view,count))Seat(k,count);
-        }
-    }
+        float strongest=gust*1.35f;  // ↳ Initialisiert strongest mit gust*1.35f
+        for(int k=0;k<nodes.Length;k++){  // ↳ Wiederholt den Schritt, solange k<nodes.Length
+            bool on=quality!=0&&totals[k]!=0&&k switch{  // ↳ Initialisiert on mit quality!=0&&totals[k]!=0&&k switch{ 0…
+                0=>fly&&season<2,  // ↳ Für 0 gilt fly&&season<2
+                1=>season==2,  // ↳ Für 1 gilt season==2
+                4=>loose&&strongest>=ClimateGrid.LeafGust&&weather is "sun" or "cloud",  // ↳ Für 4 gilt loose&&strongest>=ClimateGrid…
+                5=>dust>0&&strongest>=ClimateGrid.DustGust,  // ↳ Für 5 gilt dust>0&&strongest>=ClimateGrid.DustGust
+                _=>fly};  // ↳ Für _ gilt fly
+            if(nodes[k].Visible!=on)nodes[k].Visible=on;  // ↳ Setzt nodes[k].Visible auf on, falls nodes[k].Visible!=on
+            if(!on)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !on
+            int count=Math.Min(totals[k],1+(int)(totals[k]*(quality switch{1=>.23f,2=>.56f,_=>1f})));  // ↳ Initialisiert count mit den kleineren Wert aus (totals[k],1+(int)(totals[k]*(quality…
+            if(nodes[k].Multimesh.VisibleInstanceCount!=count)nodes[k].Multimesh.VisibleInstanceCount=count;  // ↳ Setzt nodes[k].Multimesh… auf count, falls nodes[k].Multimesh.VisibleInstanceCount!…
+            if(k>=4&&seatedFor[k]!=(groundRevision,view,count))Seat(k,count);  // ↳ Ruft Seat auf, falls k>=4&&seatedFor[k]!=(groundRevision,view…
+        }  // ↳ Ende von Zählschleife
+    }  // ↳ Ende von Show
 
     const string Motion="""
         shader_type spatial;
@@ -336,7 +336,7 @@ internal sealed class LivingAir
             EMISSION=ALBEDO*(type_id==0?.26:.057);
             ROUGHNESS=.84;
         }
-        """;
+        """;  // ↳ Ergänzt das Feld Motion
 
     // One puff per crest of the gust front. Dry, bare ground gives dust
     // once the gust at the place reaches 5.5 m/s. The puff rises, drifts
@@ -378,5 +378,5 @@ internal sealed class LivingAir
             float lump=.72+.28*sin(disc.x*4.1+grain)*sin(disc.y*3.7+1.7*grain);
             ALPHA=opacity*lump*(1.-smoothstep(.1,1.,dot(disc,disc)));
         }
-        """;
-}
+        """;  // ↳ Ergänzt das Feld Dust
+}  // ↳ Ende von LivingAir

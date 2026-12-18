@@ -1,6 +1,6 @@
 # Bloom & Prosper
 
-Einstieg über [Projektstand](PROJECT_STATUS.md). GitHub `themakina/Bloom-Prosper` auf `main` ist die Quelle für neue Arbeiten. Lokale ZIP-Dateien, die Browser-Vorschau, Paket-Tags und [historische Anleitungen](Historie/Dokumentation/README.md) dienen anderen Zwecken. Nach dem Abruf mit `python3 -B native/Tools/projektstand.py` den Abstand zur letzten Prüfung feststellen. Bei parallelen Änderungen vor der Integration erneut abrufen und auf dem neuen Stand abgleichen.
+Einstieg über [Projektstand](PROJECT_STATUS.md) und [Dokumentation nach Thema](docs/README.md). GitHub `themakina/Bloom-Prosper` auf `main` ist die Quelle für neue Arbeiten. Lokale ZIP-Dateien, die Browser-Vorschau, Paket-Tags und [historische Anleitungen](Historie/Dokumentation/README.md) dienen anderen Zwecken. Nach dem Abruf mit `python3 -B native/Tools/projektstand.py` den Abstand zur letzten Prüfung feststellen. Bei parallelen Änderungen vor der Integration erneut abrufen und auf dem neuen Stand abgleichen.
 
 Verbindlich für das ganze Repository und jede Folgesitzung ist [DEVELOPMENT_STANDARDS.md](DEVELOPMENT_STANDARDS.md), einschließlich der dortigen Register- und Sicherungsregeln. Vor jeder Änderung und vor jeder Übergabe gilt dort der [Abgleich bei jeder Änderung](DEVELOPMENT_STANDARDS.md#abgleich-bei-jeder-änderung), auch für kleine Korrekturen, Zahlenwerte, Texte und Tests.
 
@@ -11,6 +11,8 @@ Verbindlich für das ganze Repository und jede Folgesitzung ist [DEVELOPMENT_STA
 - Erst nach bestätigter GitHub-Synchronisation abschließen. Bei Fehlern aktuellen Stand verlustfrei sichern, Ursache und offenen Umfang nennen. Nachweise direkt in GitHub pflegen. Kein separater Abschlussbericht. Nur konkrete, ungelöste Blocker mit nötiger Mitwirkung melden. Keine Medienaufzeichnungen. Automatisierte Nachweise, native Windows-Prüfung und persönliche Spielabnahme getrennt halten.
 
 ## Schnelleinstieg und Wartbarkeit
+
+- [Einstieg am Beispiel eines Beets](docs/Entwicklung/Einstieg.md) und [Dateiverzeichnis](docs/Entwicklung/Dateien.tsv) führen zu Quelle, Zuständigkeit und Prüfung. Die lokale Zeilenansicht entsteht mit `python3 -B native/Tools/quellblick.py --oeffnen`. Die [früheren Spielprojekte und Nachweise](Historie/Dokumentation/README.md) nur über den festen Archivstand nachschlagen. Neue oder geänderte Codezeilen auf Deutsch erklären. Vorhandene `↳`-Hinweise an die tatsächliche Wirkung anpassen und bei mehreren Anweisungen die wesentlichen Folgen benennen. Geschützte Literale, Fortsetzungen und historische Nachweise unverändert lassen. Vor der Übergabe den [Index aktualisieren](docs/Entwicklung/Einstieg.md#dateiverzeichnis-aktuell-halten) und mit `python3 -B native/Tools/quellblick.py --check` prüfen.
 
 - Zuerst Sicherung, Registerabgleich und Verhaltensprobe. Dann Risiken priorisieren, kleine Fachgrenzen verbessern, automatisieren und mit gleichen Eingaben messen. Wartbarkeit, Wiederverwendung und Entwicklungseffizienz sind Abnahmekriterien.
 - `python3 -B native/Tools/arbeitsplan.py 065 --json` liefert die betroffenen Dateien und offenen Arbeiten. `--diff origin/main` prüft Änderungen. Einstieg über [Registerquellen](docs/Hofgarten/Anforderungen.psv) und [Teilfunktionen](docs/Hofgarten/Funktionen.psv). Für ein Thema gezielt die benannten Dateien öffnen.

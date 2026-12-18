@@ -13,6 +13,8 @@ werk.schnur · Vermessung · Katalogisiert · Datenstruktur vollständig · Simu
 
 Reihen ausrichten und Abstände vor der Aussaat kontrollieren.
 
+action = sow · percent = 12 · price = 4.35 · grams = 125 · millilitres = 170
+
 **Siehe auch** [Saatband](saat.md#saat.band) · [Küchengarten](stil.md#stil.hof)
 
 **Belege** [spiel](Quellen.md#spiel) · Werkzeugregal · Aussäen
@@ -23,6 +25,8 @@ Reihen ausrichten und Abstände vor der Aussaat kontrollieren.
 werk.pflueck · Handernte · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
 Obere Kronenbereiche erreichen. Empfindliche Früchte vorsichtig absetzen.
+
+action = pick · percent = 26 · price = 16.75 · grams = 1180 · millilitres = 3800
 
 **Siehe auch** [Belüftete Erntekiste](pack.md#pack.kiste)
 
@@ -90,6 +94,8 @@ werk.spaten · Bodenbearbeitung · Katalogisiert · Datenstruktur vollständig �
 
 Spatenblatt für das Umgraben neuer Beete.
 
+action = hoe · percent = 25 · price = 21.5 · grams = 1720 · millilitres = 4100
+
 **Siehe auch** [Erbse](flora.md#fl-047)
 
 **Belege** [spiel](Quellen.md#spiel) · Werkzeugregal · Boden lockern
@@ -100,6 +106,8 @@ Spatenblatt für das Umgraben neuer Beete.
 werk.pendel · Bodenbearbeitung · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
 Bewegliche Klinge für die Beetpflege.
+
+action = weed · percent = 32 · price = 13.9 · grams = 780 · millilitres = 2400
 
 **Siehe auch** [Erbse](flora.md#fl-047)
 
@@ -112,6 +120,8 @@ werk.pflanz · Pflanzung · Katalogisiert · Datenstruktur vollständig · Simul
 
 Handschaufel für Jungbäume.
 
+action = plant · percent = 17 · price = 6.45 · grams = 340 · millilitres = 540
+
 **Siehe auch** [Apfel](flora.md#fl-004)
 
 **Belege** [spiel](Quellen.md#spiel) · Werkzeugregal · Baum pflanzen
@@ -122,6 +132,8 @@ Handschaufel für Jungbäume.
 werk.ernte · Handernte · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
 Schere für die Ernte im Beet.
+
+action = harvest · percent = 19 · price = 12.95 · grams = 220 · millilitres = 400
 
 **Siehe auch** [Erbse](flora.md#fl-047)
 
@@ -134,6 +146,8 @@ werk.schippe · Bodenbearbeitung · Katalogisiert · Datenstruktur vollständig 
 
 Breites Blatt für Kompostgaben.
 
+action = feed · percent = 21 · price = 15.75 · grams = 1330 · millilitres = 3950
+
 **Siehe auch** [Reifkompost](mittel.md#mittel.kompost)
 
 **Belege** [spiel](Quellen.md#spiel) · Werkzeugregal · Düngen
@@ -144,6 +158,8 @@ Breites Blatt für Kompostgaben.
 werk.ratsche · Montage · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
 Steckschlüsselsatz für den Eigenbau.
+
+action = mount · percent = 28 · price = 19.95 · grams = 860 · millilitres = 950
 
 **Siehe auch** [Verzinktes Stahlblech](stoff.md#stoff.stahl)
 

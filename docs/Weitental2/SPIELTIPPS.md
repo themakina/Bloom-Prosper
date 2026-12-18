@@ -95,18 +95,55 @@ Wähle ganze Liter und drücke **Lieferung prüfen**. Du siehst Preis, Füllstan
 
 ### Welches Beet passt zu meinem Hof?
 
-**In Entwicklung** · Wähle unter **Beete** die Bauart **Ebenerdig** oder **Hochbeet**. Zeichne die Fläche ein und klicke auf **Beete anlegen**. Beide Varianten brauchen 2 × 2 m. Auch **Vormerken** speichert deine Wahl.
+**In Entwicklung** · Wähle unter **Beete** die Bauart **Ebenerdig** oder **Hochbeet**. Zeichne die Fläche ein und klicke auf **Beete anlegen**. In einer Gruppe misst jedes Beet 2 × 2 m. Bei [einzelnen Beeten](#wie-lege-ich-ein-rundes-oder-frei-geformtes-beet-an) bestimmst du Größe und Form. Auch **Vormerken** speichert deine Wahl.
 
 | Wenn du … | Wähle | Was sich ändert |
 | --- | --- | --- |
 | Wasser sparen möchtest | **Ebenerdig** | Die Erde behält mehr Feuchte. Neues Unkraut wächst mit der üblichen Wahrscheinlichkeit. |
 | Seltener jäten möchtest | **Hochbeet** | Die Chance auf neues Unkraut halbiert sich. In jeder Nacht, in der die Pflanze wächst, verliert das Beet bis zu 5 zusätzliche Prozentpunkte Feuchte. |
 
-Angenommen, nach einer Wachstumsnacht ohne Regen bleiben im ebenerdigen Beet 40 % Feuchte. Unter gleichen Bedingungen sind es im Hochbeet 35 %. Zum Ausgleich reichen 0,5 l Wasser. Bei einer Wachstumspause, auf einem leeren Beet und nach Erreichen der Erntereife entfällt der zusätzliche Verlust. Ohne Wasserreserve entfällt der Wasserunterschied. Bei ausgeschaltetem Unkraut brauchst du in beiden Beeten nicht zu jäten.
+Angenommen, nach einer Wachstumsnacht ohne Regen bleiben im ebenerdigen Beet 40 % Feuchte. Unter gleichen Bedingungen sind es im Hochbeet 35 %. Pro 4 m² gleichen 0,5 l Wasser den Unterschied aus. Bei einer Wachstumspause, auf einem leeren Beet und nach Erreichen der Erntereife entfällt der zusätzliche Verlust. Ohne Wasserreserve entfällt der Wasserunterschied. Bei ausgeschaltetem Unkraut brauchst du in beiden Beeten nicht zu jäten.
 
-**Umbauen** · Wähle ein eigenes Freilandbeet aus und klicke auf **Zum Hochbeet umbauen** oder **Wieder ebenerdig anlegen**. Warte dafür das Ende laufender Arbeiten ab. Der Wechsel ist kostenlos. Pflanzen, Alter, Bodenfeuchte, bereits vorhandenes Unkraut und die Zuordnung zu einem Beetvergleich bleiben erhalten. Für einen fairen Vergleich behalte die Bauart bis zur Ernte bei.
+**Umbauen** · Wähle ein eigenes Freilandbeet aus und klicke auf **Zum Hochbeet umbauen** oder **Wieder ebenerdig anlegen**. In der kurzen Ansicht heißen die Schaltflächen **Zum Hochbeet** und **Ebenerdig**. Bei einer Mischkultur gilt die Bauart für alle Teile. Warte dafür das Ende laufender Arbeiten ab. Der Wechsel ist kostenlos. Pflanzen, Alter, Bodenfeuchte, bereits vorhandenes Unkraut und die Zuordnung zu einem Beetvergleich bleiben erhalten. Für einen fairen Vergleich behalte die Bauart bis zur Ernte bei.
 
 Ältere Spielstände behalten ihre ebenerdigen Freilandbeete. In einem neu gestarteten **Schaugarten** kannst du beide Bauarten nebeneinander ansehen. Unter Glas bleibt die bisherige Einfassung.
+
+### Wie lege ich ein rundes oder frei geformtes Beet an?
+
+**In Entwicklung** · Für ein zusammenhängendes Beet wähle unter **Beete** eine Form. Die Vorschau zeigt Größe und Fläche. Die Punkte rasten im Meterabstand ein. Eine angeschnittene Zelle bleibt für den Bau anderer Objekte reserviert.
+
+| Form | Bedienung |
+| --- | --- |
+| **Rund / Oval** | Ziehe Breite und Höhe auf. Bei gleichen Maßen entsteht ein Kreis. |
+| **Dreieck** | Ziehe von der Spitzenseite zur Grundseite. Mit **R** oder **+90°** drehst du den Entwurf. |
+| **Freiform** | Setze mindestens drei Ecken. Die letzte Kante schließt sich automatisch. Ziehe Ecken, nutze das Plus an einer Kante oder entferne eine Ecke mit **Entf**. Die Kanten dürfen sich nicht kreuzen. |
+
+Für ein L setze sechs Ecken. Lass auf der Innenseite genug freie Meter für deinen [Weg](#welcher-weg-passt-zu-meinem-hof). Wähle **Ebenerdig** oder **Hochbeet** und bestätige mit **Beete anlegen**. Für mehrere Standardbeete in einer Gruppe stehen **Rechteck**, **Pinsel**, **Umriss** und **Punkte** zur Verfügung.
+
+### Wie pflanze ich mehrere Kulturen in ein Beet?
+
+**In Entwicklung** · Klicke ein leeres Freilandbeet an und öffne **Mischkultur**. Wähle **Links / rechts** oder **Oben / unten**. Bei mehr als zwei Metern in dieser Richtung kannst du die Position der Trennlinie ändern. Prüfe die grünen und goldenen Flächen und klicke **Bereich teilen**. Beide Teile brauchen eine zusammenhängende Fläche von mindestens 0,5 m² und eigene Meterzellen.
+
+Wähle unter **Saatgut** zuerst Radieschen und klicke den ersten Teil an. Wähle Schnittlauch für den zweiten. Die Umrandung bleibt gemeinsam. Aussaat, Wasser, Wachstum, Pflege und Ernte gelten nur für den gewählten Teil. Eine weitere Kultur passt hinein, wenn du eine noch freie Teilfläche erneut teilst. Für **Alle Bereiche vereinen** müssen alle Teile frei sein. Feuchte und Nährstoffe werden nach Fläche gemittelt.
+
+**Wie viel brauche ich?** Bei normalem Abstand gelten für Radieschen auf trockenem Boden ohne Schäden diese Beispielwerte.
+
+| Fläche | Pflanzen | Saatportionen | Wasser bis 100 % | Ertrag in Spieleinheiten |
+| --- | ---: | ---: | ---: | ---: |
+| 2 m² | 8 | 1 | 5 l | 1 |
+| 4 m² | 16 | 1 | 10 l | 1 |
+| 8 m² | 32 | 2 | 20 l | 2 |
+| 12 m² | 48 | 3 | 30 l | 3 |
+
+Die Fläche innerhalb der Kontur bestimmt den Bedarf. Pflanzen und Ertrag werden pro Bereich auf ganze Einheiten gerundet, mindestens eine. Die Saatgutbank führt ganze Portionen, deshalb wird der Bedarf je Bereich aufgerundet. Beim Zeigen auf eine Fläche siehst du die Pflanzplätze und die nötige Saat. **Bedarf & Einkauf** rechnet die freien Bereiche in der Reihenfolge ihrer Nummern ein. Für weitere geplante Beete rechnet das Spiel mit je 4 m².
+
+Eine trockene Fläche speichert 2,5 l je m². Ein bereits feuchter Boden braucht entsprechend weniger. Die nötige Feuchte in Prozent hängt von Kultur, Wachstum und Abstand ab. Die Figur füllt die Kanne für große Gaben mehrfach nach, solange der Brunnen Wasser hat. Eine große Ernte gelangt in mehreren Ladungen ins Lager. Fehlt Lagerplatz, bleibt der Rest auf dem Beet.
+
+### Wie schneide ich Kräuter und mähe freie Flächen?
+
+**In Entwicklung** · Klicke auf reifen **Schnittlauch**, **Lavendel** oder **Pfefferminze** und wähle **Zurückschneiden**. Das Schnittgut zählt als Ernte. Versorge das Beet weiter, damit die Pflanze aus den Wurzeln erneut austreibt. Das geht auch beim letzten regulären Erntedurchgang. Die normale Aktion **Ernten** räumt die Kultur nach dem letzten Durchgang. Über **Kultur entfernen → Ja, entfernen** räumst du auch unreife Pflanzen ohne Ernte und ohne Saatgutrückgabe. Das Beet bleibt bestehen.
+
+Für die Wiese öffne **Mehr → Rasen mähen → Pinsel**. Ziehe über die gewünschten Quadratmeter und lass die Taste zwischen getrennten Strichen los. Das Gras dazwischen bleibt stehen. Ein erneuter Klick nimmt eine Stelle heraus, **Umschalt + Ziehen** löscht mehrere. Mit **Strg + Z** und **Strg + Y** kannst du Striche zurücknehmen und wiederholen. Erst **Jetzt mähen** oder **Eingabe** startet die Arbeit. Beete und fremde Grundstücke bleiben geschützt. Unter **Beete → Pinsel** gelten dieselben Zeichenregeln für Gruppen aus 2 × 2 m großen Beeten. Bestätige dort mit **Beete anlegen**.
 
 ### Welche Pflanzdichte passt zum Beet?
 
@@ -394,9 +431,11 @@ Für Nachwuchs brauchst du einen Hahn und ein befruchtetes Ei. Versorge den Stal
 
 **Angeln am Dorfsee** · Öffne **K → Am Dorfsee angeln**. In einem älteren Spielstand kannst du zuerst **Dorfsee ergänzen …** wählen und den Ausbau bestätigen. Kaufe eine Angel, wähle Karpfen oder Schleie und stelle die Menge ein. Erst am Steg bezahlst du für Karte und Köder. Nach der Rückkehr hast du bis zum Ende des Folgetags Zeit für den Verkauf über **M** oder die Verarbeitung.
 
-**Fische züchten** · Plane mit **B → Fischteich** eine ebene Fläche auf deinem Hof. Die Breite bestimmt Preis und Zahl der Plätze. Klicke den fertigen Teich an, setze mindestens zwei Jungfische derselben Art ein und halte Platz für den Nachwuchs frei. Ein Pflanzfilter kostet Platz und spart Uferpflege. Die Zucht ist freiwillig. [Spielanleitung](../../native/TalTests/SPIELSTART.txt) · [Vergleich von vier Betriebsweisen](TESTING-0.2.0.15.md#zehn-jahre-am-teich)
+**Fische züchten** · Plane mit **B → Fischteich** eine ebene Fläche auf deinem Hof. Die Breite bestimmt Preis und Zahl der Plätze. Klicke den fertigen Teich an, setze mindestens zwei Jungfische derselben Art ein und halte Platz für den Nachwuchs frei. Ein Pflanzfilter kostet Platz und spart Uferpflege. Die Zucht ist freiwillig. [Spielanleitung](../../native/TalTests/SPIELSTART.txt) · [Vergleich von vier Betriebsweisen](https://github.com/themakina/Bloom-Prosper/blob/81df079e4bafbd10081b274b15d4dea78f5a8ecaf7a24e96615f4ea3b5ee4586/docs/Weitental2/TESTING-0.2.0.15.md#zehn-jahre-am-teich)
 
 ## Beete und Wege gestalten
+
+[Ein Beet frei zeichnen](#wie-lege-ich-ein-rundes-oder-frei-geformtes-beet-an) · [Kulturen kombinieren](#wie-pflanze-ich-mehrere-kulturen-in-ein-beet) · [Mit dem Pinsel mähen](#wie-schneide-ich-kräuter-und-mähe-freie-flächen)
 
 Du spielst auf **einem zusammenhängenden Hof**. Mit **G** oder **K → Hof erweitern** kaufst du direkt angrenzende Flächen. Der Hof wächst von 576 m² auf bis zu 4.608 m². **Seit 1.1.0.0:** Die erste Zukauffläche kostet ihren angezeigten Grundpreis. Jede weitere wird je bereits zugekaufter Fläche um die Hälfte ihres Grundpreises teurer, die zweite also um 50 %, die dritte um 100 %. Karte und Kaufknopf zeigen immer den geltenden Preis, darunter steht der Grund. So bleibt die volle Hoffläche ein Ziel für das zweite Jahr. Unterkunft, Brunnen, Figur, Lager, Arbeitsaufträge und Kasse bleiben dieselben. Jede Erweiterung verschiebt die gemeinsame Außengrenze. Das Dorf liegt in derselben Welt und bleibt Eigentum der Gemeinde. Die drei Speicherplätze dienen getrennten Spielverläufen.
 

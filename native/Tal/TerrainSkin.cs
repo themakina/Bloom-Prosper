@@ -1,9 +1,9 @@
-using Godot;
+using Godot;  // ↳ Importiert Godot
 
-namespace Tal;
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public partial class Landscape
-{
+public partial class Landscape  // ↳ Definiert die Klasse Landscape
+{  // ↳ Beginn von Landscape
     // Two different scales and a quarter turn break repeated patches. The
     // normal axes turn with the second scan. The outer bank falls back to the
     // same pigments as the floodplain when individual blades become subpixel.
@@ -22,7 +22,7 @@ public partial class Landscape
             depression+=.095*cos(10.36*p.x-7.11*p.y)+.08*sin(4.38*p.x+12.65*p.y);
             return vec2(flow,flow*smoothstep(.33,.69,depression+.15*(water-.74)));
         }
-        """;
+        """;  // ↳ Ergänzt das Feld Drainage
     const string Grass = """
         shader_type spatial;
         render_mode cull_disabled, diffuse_burley;
@@ -247,20 +247,20 @@ public partial class Landscape
             ROUGHNESS=mix(.59+.39*rough-.14*water,.146,film);
             NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(slope.x,0.,-slope.y,0.)).xyz*(1.-film));
         }
-        """;
+        """;  // ↳ Ergänzt das Feld Grass
 
-    void PrepareGround(ShaderMaterial material)
-    {
-        WindField.BindGround(material);
-        GardenReflection.Bind(material);
-        material.SetShaderParameter("loam",Haven.Get("Erde").Colour);
-        Haven.Ground(material);
-        Haven.Bind(Haven.Id("Gras","Wiese"),material,"meadow");
-        Haven.Get("Erde","Laub").Bind(material,"litter");
-    }
+    void PrepareGround(ShaderMaterial material)  // ↳ Definiert die Aktion PrepareGround
+    {  // ↳ Beginn von PrepareGround
+        WindField.BindGround(material);  // ↳ Ruft WindField.BindGround mit material auf
+        GardenReflection.Bind(material);  // ↳ Ruft GardenReflection.Bind mit material auf
+        material.SetShaderParameter("loam",Haven.Get("Erde").Colour);  // ↳ Ruft material.SetShaderParameter auf
+        Haven.Ground(material);  // ↳ Ruft Haven.Ground mit material auf
+        Haven.Bind(Haven.Id("Gras","Wiese"),material,"meadow");  // ↳ Ruft Haven.Bind auf
+        Haven.Get("Erde","Laub").Bind(material,"litter");  // ↳ Ruft Bind auf
+    }  // ↳ Ende von PrepareGround
 
-    internal void ReliefQuality(int option)
-    {
-        ((ShaderMaterial)groundFinish).SetShaderParameter("detail",option);
-    }
-}
+    internal void ReliefQuality(int option)  // ↳ Definiert die Aktion ReliefQuality
+    {  // ↳ Beginn von ReliefQuality
+        ((ShaderMaterial)groundFinish).SetShaderParameter("detail",option);  // ↳ Ruft ((ShaderMaterial….SetShaderParameter auf
+    }  // ↳ Ende von ReliefQuality
+}  // ↳ Ende von Landscape

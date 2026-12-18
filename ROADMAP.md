@@ -2,6 +2,8 @@
 
 [Startseite](README.md) · [Was ist bereits spielbar?](docs/Weitental2/SPIELTIPPS.md) · [Veröffentlichte Änderungen](CHANGELOG.md)
 
+Wer eine Aufgabe übernimmt, findet im [Einstieg für die Entwicklung](docs/Entwicklung/Einstieg.md) die zuständigen Dateien und Prüfwege. Die [technischen Risiken](TECHNICAL_DEBT.md) halten offene Abnahmen und Grenzen der automatischen Prüfungen fest.
+
 ## Vom trockenen Beet bis zur Abrechnung
 
 Seit 1.0.0.0 kannst du [Personal einstellen](docs/Weitental2/SPIELTIPPS.md#personal-einstellen-und-einplanen), das im Dienst gießt, jätet und erntet. **Seit 1.1.0.0** versorgen Angestellte mit Tierpflege auch die [Hühnerställe](docs/Weitental2/SPIELTIPPS.md#stallarbeit-abgeben) und übernehmen deine [geplante Aussaat](docs/Weitental2/SPIELTIPPS.md#aussaat-übergeben). Wer die [Tagesplanung](docs/Weitental2/SPIELTIPPS.md#tagesplanung-abgeben) führt, verteilt deine geplanten Aufträge zu Schichtbeginn. Mira bucht der Hof auf Wunsch an [festen Tagen](docs/Weitental2/SPIELTIPPS.md#mira-an-festen-tagen). Fällt jemand aus, schlägt das Fenster Personal eine [Vertretung](docs/Weitental2/SPIELTIPPS.md#vertretung-bei-ausfall) vor. Unter **Vorrang** legst du fest, welche [Arbeit zuerst](docs/Weitental2/SPIELTIPPS.md#vorrang-der-arbeit) dran ist. Als Nächstes sollen sie Verkauf und Lieferfahrten übernehmen. Mira soll dann einen Vertrag wie alle anderen bekommen. [Offene Übergaben](TECHNICAL_DEBT.md#welche-übergaben-sind-noch-offen)
@@ -218,8 +220,10 @@ Berat wünscht einen Balance-Durchgang nach dem Vorbild anderer Hofsimulationen 
 
 **In Entwicklung** · [Ebenerdige Beete und Hochbeete](docs/Weitental2/SPIELTIPPS.md#welches-beet-passt-zu-meinem-hof) lassen sich nebeneinander anlegen und umbauen. Den Holzrahmen und die Schritte am Rand noch mit Bildausgabe prüfen. Im Grafikplan folgen die Plattenwege mit Pfützen.
 
-**In Entwicklung** · [G2 Plattenweg und Pfützen](docs/Weitental2/SPIELTIPPS.md#welcher-weg-passt-zu-meinem-hof) nutzt vier Steinmuster für eigene Wege. Bei Regen und abtrocknendem Pflaster die Übergänge zum Kies, die Reichweite der Spiegelungen und die Bildzeit auf Zielhardware prüfen. Danach die Bepflanzung und die Lichtstrahlen aus G3 und G5 weiterentwickeln.
+**In Entwicklung** · [G2 Plattenweg und Pfützen](docs/Weitental2/SPIELTIPPS.md#welcher-weg-passt-zu-meinem-hof) nutzt vier Steinmuster für eigene Wege. Bei Regen und abtrocknendem Pflaster die Übergänge zum Kies, die Reichweite der Spiegelungen und die Bildzeit auf Zielhardware prüfen.
+
+**In Entwicklung** · [G3 und freie Beetflächen](docs/Weitental2/TESTING.md#blätter-beetformen-und-mischkulturen-unter-linux) verbinden dichtere Blätter und Blütensäume mit frei gezeichneten Beeten. Für [Mischkulturen](docs/Weitental2/SPIELTIPPS.md#wie-pflanze-ich-mehrere-kulturen-in-ein-beet) den Ressourcenverbrauch und Verkauf über mehrere Ernten prüfen. Danach den Lichtvergleich G5 fortsetzen.
 
 Den Stand je Funktion findest du im [Anforderungsregister](FEATURE_REGISTRY.md). Weitere Pläne stehen im [Master-Konzept](docs/Weitental2/MASTER_CONCEPT.md).
 
-[Frühere Fassung im Archiv](Historie/Dokumentation/ROADMAP.md)
+[Frühere Fassung im Archiv](https://github.com/themakina/Bloom-Prosper/blob/81df079e4bafbd10081b274b15d4dea78f5a8ecaf7a24e96615f4ea3b5ee4586/Historie/Dokumentation/ROADMAP.md)

@@ -1,4 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
-  <ItemGroup><ProjectReference Include="../../TalCore/Tal.Core.csproj"/></ItemGroup>
+  <PropertyGroup>
+    <Description>Prüft erreichbare Wege anhand gespeicherter Referenzhöfe.</Description>
+  </PropertyGroup>
+  <Import Project="../Probe.props" />
 </Project>

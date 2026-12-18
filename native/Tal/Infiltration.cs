@@ -1,50 +1,50 @@
-using Godot;
-namespace Tal;
+using Godot;  // ↳ Importiert Godot
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public static partial class Crops
-{
+public static partial class Crops  // ↳ Definiert die Klasse Crops
+{  // ↳ Beginn von Crops
     // The pore water content comes exclusively from this bed. Neither rain
     // nor meadow humidity can wet the surface through a closed glass roof.
-    static readonly ShaderMaterial?[] crusts=new ShaderMaterial?[101];
-    static Shader? furrows;
+    static readonly ShaderMaterial?[] crusts=new ShaderMaterial?[101];  // ↳ Initialisiert crusts mit new ShaderMaterial?[101]
+    static Shader? furrows;  // ↳ Legt furrows vom Typ Shader? an
     // The standard maps stay live until the entire requested level is ready.
     // Profile changes in flight select from the completed maps, never from an
     // earlier request. No material or texture is created per plot or per frame.
-    static readonly Haven.Entry field=Haven.Select("Textur","Erde");
-    internal static readonly string[] NearSoil=[
-        field.Channel("diff",true),field.Channel("nor_gl",true),field.Channel("disp",true)];
-    static readonly MapFamily pigments=new(NearSoil[0],NearSoil[1]);
-    static readonly MapFamily pores=new(NearSoil[2]);
-    static SurfaceSet? soilSet;
-    internal static SurfaceSet Loam=>soilSet??=Haven.Get("Erde");
-    internal static void SoilQuality(int texture,int detail)
-    {
-        pigments.Request(texture>=2);
-        pores.Request(texture>=3&&detail>=3);
-        Retile();
-    }
-    internal static void PollSoil()
-    {
+    static readonly Haven.Entry field=Haven.Select("Textur","Erde");  // ↳ Initialisiert field mit Haven.Select("Textur","Erde")
+    internal static readonly string[] NearSoil=[  // ↳ Initialisiert NearSoil mit [ field.Channel("diff",true),field.Channel…
+        field.Channel("diff",true),field.Channel("nor_gl",true),field.Channel("disp",true)];  // ↳ Ruft field.Channel auf
+    static readonly MapFamily pigments=new(NearSoil[0],NearSoil[1]);  // ↳ Initialisiert pigments mit eine neue Instanz mit (NearSoil[0],NearSoil[1])
+    static readonly MapFamily pores=new(NearSoil[2]);  // ↳ Initialisiert pores mit eine neue Instanz mit (NearSoil[2])
+    static SurfaceSet? soilSet;  // ↳ Legt soilSet vom Typ SurfaceSet? an
+    internal static SurfaceSet Loam=>soilSet??=Haven.Get("Erde");  // ↳ Loam liefert soilSet??=Haven.Get("Erde")
+    internal static void SoilQuality(int texture,int detail)  // ↳ Definiert die Aktion SoilQuality
+    {  // ↳ Beginn von SoilQuality
+        pigments.Request(texture>=2);  // ↳ Ruft pigments.Request mit texture>=2 auf
+        pores.Request(texture>=3&&detail>=3);  // ↳ Ruft pores.Request mit texture>=3&&detail>=3 auf
+        Retile();  // ↳ Ruft Retile auf
+    }  // ↳ Ende von SoilQuality
+    internal static void PollSoil()  // ↳ Definiert die Aktion PollSoil
+    {  // ↳ Beginn von PollSoil
         // Drain both queues even when the colour pair has just arrived.
-        bool loaded=pigments.Poll();
-        if(pores.Poll()||loaded)Retile();
-    }
-    static void Retile()
-    {
-        var next=Haven.Get("Erde");
-        if(pigments.Ready){
-            next=next with{Colour=pigments[0],Normal=pigments[1]};
-            if(pores.Ready)next=next with{Height=pores[0]};
-        }
-        if(next==soilSet)return;
-        soilSet=next;
-        foreach(var skin in crusts)if(skin!=null)next.Bind(skin,"soil");
-    }
-    internal static ShaderMaterial FieldSkin(int moisture)
-    {
-        int band=Math.Clamp(moisture,0,100);
-        if(crusts[band]!=null)return crusts[band]!;
-        var coat=SoilMoisture(band);
+        bool loaded=pigments.Poll();  // ↳ Initialisiert loaded mit pigments.Poll()
+        if(pores.Poll()||loaded)Retile();  // ↳ Ruft Retile auf, falls pores.Poll()||loaded
+    }  // ↳ Ende von PollSoil
+    static void Retile()  // ↳ Definiert die Aktion Retile
+    {  // ↳ Beginn von Retile
+        var next=Haven.Get("Erde");  // ↳ Initialisiert next mit Haven.Get("Erde")
+        if(pigments.Ready){  // ↳ Führt den Zweig aus, wenn pigments.Ready
+            next=next with{Colour=pigments[0],Normal=pigments[1]};  // ↳ Setzt next auf eine Kopie von next mit angepassten Werten
+            if(pores.Ready)next=next with{Height=pores[0]};  // ↳ Setzt next auf eine Kopie von next mit angepassten Werten, falls pores.Ready
+        }  // ↳ Ende von Bedingung pigments.Ready
+        if(next==soilSet)return;  // ↳ Beendet den Aufruf, falls next==soilSet
+        soilSet=next;  // ↳ Setzt soilSet auf next
+        foreach(var skin in crusts)if(skin!=null)next.Bind(skin,"soil");  // ↳ Verarbeitet jedes skin aus crusts
+    }  // ↳ Ende von Retile
+    internal static ShaderMaterial FieldSkin(int moisture)  // ↳ Definiert FieldSkin mit Rückgabetyp ShaderMaterial
+    {  // ↳ Beginn von FieldSkin
+        int band=Math.Clamp(moisture,0,100);  // ↳ Initialisiert band mit den begrenzten Wert aus (moisture,0,100)
+        if(crusts[band]!=null)return crusts[band]!;  // ↳ Liefert crusts[band]!, falls crusts[band]!=null
+        var coat=SoilMoisture(band);  // ↳ Initialisiert coat mit SoilMoisture(band)
         var shader=furrows??=new Shader{Code="""
             shader_type spatial;
             render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
@@ -187,37 +187,37 @@ public static partial class Crops
                 ROUGHNESS=mix(ROUGHNESS,.77,veil);
                 AO_LIGHT_AFFECT=.19;
             }
-            """};
-        var skin=new ShaderMaterial{Shader=shader};
-        Loam.Bind(skin,"soil");
-        Haven.Get("Erde","Laub","feucht").Bind(skin,"organic");
-        skin.SetShaderParameter("living_soil",WindField.Soil());
-        skin.SetShaderParameter("treatment",WindField.SurfaceWork());
-        var c=coat.AlbedoColor;
-        skin.SetShaderParameter("tone",new Vector4(c.R,c.G,c.B,1));
-        skin.SetShaderParameter("moisture",new Vector3(band*.01f,coat.Roughness,coat.MetallicSpecular));
-        return crusts[band]=skin;
-    }
-}
+            """};  // ↳ Ende von Anfangswerte
+        var skin=new ShaderMaterial{Shader=shader};  // ↳ Initialisiert skin mit ein neues Objekt vom Typ ShaderMaterial
+        Loam.Bind(skin,"soil");  // ↳ Ruft Loam.Bind auf
+        Haven.Get("Erde","Laub","feucht").Bind(skin,"organic");  // ↳ Ruft Bind auf
+        skin.SetShaderParameter("living_soil",WindField.Soil());  // ↳ Ruft skin.SetShaderParameter auf
+        skin.SetShaderParameter("treatment",WindField.SurfaceWork());  // ↳ Ruft skin.SetShaderParameter auf
+        var c=coat.AlbedoColor;  // ↳ Initialisiert c mit coat.AlbedoColor
+        skin.SetShaderParameter("tone",new Vector4(c.R,c.G,c.B,1));  // ↳ Ruft skin.SetShaderParameter auf
+        skin.SetShaderParameter("moisture",new Vector3(band*.01f,coat.Roughness,coat.MetallicSpecular));  // ↳ Ruft skin.SetShaderParameter auf
+        return crusts[band]=skin;  // ↳ Liefert crusts[band]=skin
+    }  // ↳ Ende von FieldSkin
+}  // ↳ Ende von Crops
 
-public partial class WorldView
-{
+public partial class WorldView  // ↳ Definiert die Klasse WorldView
+{  // ↳ Beginn von WorldView
     // One transient wet edge on the existing furrow mesh. The simulation owns
     // moisture and the can. Only the completed dose changes the shared topcoat.
-    internal float WaterMark(Site site)=>windMap.Stain(site);
-    int wetBed;
-    decimal wetBefore;
-    float soakFrom=-1;
-    internal int WetBed=>wetBed;
-    internal decimal WetStart=>wetBefore;
-    internal bool Applied=>soakFrom>=0;
-    MeshInstance3D? wetGround;
-    ShaderMaterial? film;
-    internal Vector2 PourAt {get;private set;}
-    internal float WetRadius {get;private set;}
-    internal float WetOpacity {get;private set;}
+    internal float WaterMark(Site site)=>windMap.Stain(site);  // ↳ WaterMark liefert windMap.Stain(site)
+    int wetBed;  // ↳ Legt wetBed vom Typ int an
+    decimal wetBefore;  // ↳ Legt wetBefore vom Typ decimal an
+    float soakFrom=-1;  // ↳ Initialisiert soakFrom mit -1
+    internal int WetBed=>wetBed;  // ↳ WetBed liefert wetBed
+    internal decimal WetStart=>wetBefore;  // ↳ WetStart liefert wetBefore
+    internal bool Applied=>soakFrom>=0;  // ↳ Applied liefert soakFrom>=0
+    MeshInstance3D? wetGround;  // ↳ Legt wetGround vom Typ MeshInstance3D? an
+    ShaderMaterial? film;  // ↳ Legt film vom Typ ShaderMaterial? an
+    internal Vector2 PourAt {get;private set;}  // ↳ Definiert die Eigenschaft PourAt vom Typ Vector2
+    internal float WetRadius {get;private set;}  // ↳ Definiert die Eigenschaft WetRadius vom Typ float
+    internal float WetOpacity {get;private set;}  // ↳ Definiert die Eigenschaft WetOpacity vom Typ float
 
-    static ShaderMaterial MakeFilm(){
+    static ShaderMaterial MakeFilm(){  // ↳ Definiert MakeFilm mit Rückgabetyp ShaderMaterial
         var shader=new Shader{Code="""
             shader_type spatial;
             render_mode depth_draw_never, cull_disabled, specular_schlick_ggx;
@@ -252,49 +252,49 @@ public partial class WorldView
                 SPECULAR=.29+.21*shine+.36*ripple;
                 ALPHA=wet*(.66+.16*pooled);
             }
-            """};
-        var layer=new ShaderMaterial{Shader=shader,RenderPriority=-3};
-        Haven.Get("Erde").Bind(layer,"soil");
-        return layer;
-    }
+            """};  // ↳ Ende von Anfangswerte
+        var layer=new ShaderMaterial{Shader=shader,RenderPriority=-3};  // ↳ Initialisiert layer mit ein neues Objekt vom Typ ShaderMaterial
+        Haven.Get("Erde").Bind(layer,"soil");  // ↳ Ruft Haven.Get("Erde").Bind auf
+        return layer;  // ↳ Liefert layer
+    }  // ↳ Ende von MakeFilm
 
-    void ClearPour(){
-        if(IsInstanceValid(wetGround))wetGround!.MaterialOverlay=null;
-        wetGround=null;wetBed=0;soakFrom=-1;WetRadius=WetOpacity=0;
-    }
-    void ShowPour(Person actor,int id){
-        if(wetBed!=0&&(wetBed!=id&&id!=0||!IsInstanceValid(wetGround)||
-            !topsoils.TryGetValue(wetBed,out var old)||old.node!=wetGround))ClearPour();
-        var hit=Vector3.Zero;
-        if(id!=0&&actor.Dose>0&&actor.AppliedLitres>0&&topsoils.TryGetValue(id,out var cover)){
+    void ClearPour(){  // ↳ Definiert die Aktion ClearPour
+        if(IsInstanceValid(wetGround))wetGround!.MaterialOverlay=null;  // ↳ Setzt wetGround!.MaterialOverlay auf null, falls IsInstanceValid(wetGround)
+        wetGround=null;wetBed=0;soakFrom=-1;WetRadius=WetOpacity=0;  // ↳ Setzt wetGround auf null
+    }  // ↳ Ende von ClearPour
+    void ShowPour(Person actor,int id){  // ↳ Definiert die Aktion ShowPour
+        if(wetBed!=0&&(wetBed!=id&&id!=0||!IsInstanceValid(wetGround)||  // ↳ Ruft ClearPour auf, falls wetBed!=0&&(wetBed!=id&&id!…
+            !topsoils.TryGetValue(wetBed,out var old)||old.node!=wetGround))ClearPour();  // ↳ Ergänzt die Bedingung wetBed!=0&&(wetBed!=id&&id!…
+        var hit=Vector3.Zero;  // ↳ Initialisiert hit mit Vector3.Zero
+        if(id!=0&&actor.Dose>0&&actor.AppliedLitres>0&&topsoils.TryGetValue(id,out var cover)){  // ↳ Führt den Zweig aus, wenn id!=0&&actor.Dose>0&&actor…
             // At the end the soil has taken up the dose. The final footprint
             // remains reconstructible when the stream is culled or after load.
-            var point=Vector2.Zero;
-            if(actor.Specks>0&&actor.Poured<1){
-                var local=cover.node.ToLocal(actor.Impact);
-                hit=new(local.X,local.Z,actor.Poured);
-                point=new Vector2(hit.X,hit.Y)*(1-Mathf.SmoothStep(.49f,1,actor.Poured));
-            }
-            if(Math.Abs(point.X)>.98f||Math.Abs(point.Y)>.98f)return;
-            if(wetBed!=id){
-                wetBed=id;wetBefore=cover.precise;wetGround=cover.node;
-                wetGround.MaterialOverlay=film??=MakeFilm();
-            }
-            PourAt=point;
-            float litres=actor.AppliedLitres;
-            WetRadius=.046f+.31f*Mathf.Sqrt(litres);
-            WetOpacity=Math.Clamp(litres*16,0,1);soakFrom=-1;
-        }else if(wetBed!=0&&id!=wetBed){
+            var point=Vector2.Zero;  // ↳ Initialisiert point mit Vector2.Zero
+            if(actor.Specks>0&&actor.Poured<1){  // ↳ Führt den Zweig aus, wenn actor.Specks>0&&actor.Poured<1
+                var local=cover.node.ToLocal(actor.Impact);  // ↳ Initialisiert local mit cover.node.ToLocal(actor.Impact)
+                hit=new(local.X,local.Z,actor.Poured);  // ↳ Setzt hit auf eine neue Instanz mit (local.X,local.Z,actor.Poured)
+                point=new Vector2(hit.X,hit.Y)*(1-Mathf.SmoothStep(.49f,1,actor.Poured));  // ↳ Setzt point auf new Vector2(hit.X,hit.Y)*(1-Mathf…
+            }  // ↳ Ende von Bedingung actor.Specks>0&&actor.Poured<1
+            if(Math.Abs(point.X)>.98f||Math.Abs(point.Y)>.98f)return;  // ↳ Beendet den Aufruf, falls Math.Abs(point.X)>.98f||Math.Abs(point.Y…
+            if(wetBed!=id){  // ↳ Führt den Zweig aus, wenn wetBed!=id
+                wetBed=id;wetBefore=cover.precise;wetGround=cover.node;  // ↳ Setzt wetBed auf id
+                wetGround.MaterialOverlay=film??=MakeFilm();  // ↳ Setzt wetGround.MaterialOverlay auf film??=MakeFilm()
+            }  // ↳ Ende von Bedingung wetBed!=id
+            PourAt=point;  // ↳ Setzt PourAt auf point
+            float litres=actor.AppliedLitres;  // ↳ Initialisiert litres mit actor.AppliedLitres
+            WetRadius=.046f+.31f*Mathf.Sqrt(litres);  // ↳ Setzt WetRadius auf .046f+.31f*Mathf.Sqrt(litres)
+            WetOpacity=Math.Clamp(litres*16,0,1);soakFrom=-1;  // ↳ Setzt WetOpacity auf den begrenzten Wert aus (litres*16,0,1)
+        }else if(wetBed!=0&&id!=wetBed){  // ↳ Ende von Bedingung id!=0&&actor.Dose>0&&actor…
             // Cancellation releases the projection without marking the soil.
-            if(topsoils[wetBed].precise<=wetBefore){ClearPour();return;}
-            if(soakFrom<0)soakFrom=clock;
-            float elapsed=(clock-soakFrom)/2.3f;
-            if(elapsed>=1){ClearPour();return;}
-            WetOpacity=1-Mathf.SmoothStep(0,1,elapsed);
-        }else return;
-        float absorbed=1-WetOpacity;
-        film!.SetShaderParameter("pour",new Vector4(PourAt.X,PourAt.Y,WetRadius+.21f*absorbed,WetOpacity));
-        film.SetShaderParameter("absorbed",absorbed);
-        film.SetShaderParameter("contact",hit);
-    }
-}
+            if(topsoils[wetBed].precise<=wetBefore){ClearPour();return;}  // ↳ Führt den Zweig aus, wenn topsoils[wetBed].precise<=wetBefore
+            if(soakFrom<0)soakFrom=clock;  // ↳ Setzt soakFrom auf clock, falls soakFrom<0
+            float elapsed=(clock-soakFrom)/2.3f;  // ↳ Initialisiert elapsed mit (clock-soakFrom)/2.3f
+            if(elapsed>=1){ClearPour();return;}  // ↳ Führt den Zweig aus, wenn elapsed>=1
+            WetOpacity=1-Mathf.SmoothStep(0,1,elapsed);  // ↳ Setzt WetOpacity auf 1-Mathf.SmoothStep(0,1,elapsed)
+        }else return;  // ↳ Ende von Bedingung wetBed!=0&&id!=wetBed
+        float absorbed=1-WetOpacity;  // ↳ Initialisiert absorbed mit 1-WetOpacity
+        film!.SetShaderParameter("pour",new Vector4(PourAt.X,PourAt.Y,WetRadius+.21f*absorbed,WetOpacity));  // ↳ Ruft film!.SetShaderParameter auf
+        film.SetShaderParameter("absorbed",absorbed);  // ↳ Ruft film.SetShaderParameter auf
+        film.SetShaderParameter("contact",hit);  // ↳ Ruft film.SetShaderParameter auf
+    }  // ↳ Ende von ShowPour
+}  // ↳ Ende von WorldView

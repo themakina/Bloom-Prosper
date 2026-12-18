@@ -1,4 +1,5 @@
-# Prüfpipeline für Pull Requests auf main, für jeden Stand von main und von Hand. Drei Aufträge laufen parallel:
+# Prüfpipeline für Pull Requests auf main, für jeden Stand von main und von Hand. Linux, Windows und Vorschau laufen parallel.
+# Grafikproben haben bei Änderungen am Schaugarten eigene Zeitbudgets unter Software-OpenGL.
 # Linux prüft Abhängigkeitsregister, NuGet-Sperrdateien mit Sicherheitsprüfung, Register und Seiten, baut Kern und
 # Spiel und führt den vollen Kernlauf sowie die Clientproben ohne Bildausgabe aus, wie native/Tools/einzelnachweis.sh.
 # Windows baut das Paket mit Build-Weitental.ps1, prüft das Archiv mit check_package.py und startet das entpackte
@@ -37,7 +38,8 @@ jobs:
     steps:
       # Das Repository nutzt SHA-256-Objekte, actions/checkout kann das nicht. Voller Klon mit Tags, weil die
       # Registerwerkzeuge die Kette der Prüfläufe über die Geschichte verfolgen.
-      - name: Quellstand holen
+      - &quellstand
+        name: Quellstand holen
         run: |
           git --version
           git clone "https://github.com/$GITHUB_REPOSITORY.git" src
@@ -45,13 +47,16 @@ jobs:
           if [ -n "$PR" ]; then git -C src fetch origin "pull/$PR/head"; fi
           if [ "$GITHUB_EVENT_NAME" = push ]; then git -C src checkout -B main "$REF"; else git -C src checkout --detach "$REF"; fi
           git -C src log -1 --format='%H %s'
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+      - &dotnet
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 11.0.x
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - &python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.15.3'
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26.15.1'
       - name: Abhängigkeitsregister und Festlegungen
@@ -73,6 +78,8 @@ jobs:
           python3 -B native/Tools/check_registry.py
           node docs/Hofgarten/register-test.cjs
           python3 -B native/Tools/dokulinks.py
+          python3 -B native/Tools/quellblick.py --check
+          python3 -B native/Tools/Betriebsvergleich/bericht.py --check
           python3 -B native/Tools/projektstand.py | tee "$RUNNER_TEMP/stand.txt"
           # Auf main bricht jeder Befund ab, außer dem fehlenden Tag einer Version, die auf main vorbereitet und noch
           # nicht veröffentlicht ist. Er erscheint als Hinweis, bis Berat die Version veröffentlicht.
@@ -84,10 +91,22 @@ jobs:
         working-directory: src
         run: |
           dotnet build native/TalTests -m:1 -c Release -v:q
+          python3 -B native/Tools/inhalte.py check
+          python3 -B native/Tools/inhalte.py audit
           dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll | tee "$RUNNER_TEMP/kern.txt"
           if grep -E '^(ERROR|FEHLER|Unhandled exception|SCRIPT ERROR)' "$RUNNER_TEMP/kern.txt"; then exit 1; fi
           echo "$(grep -c '^OK ' "$RUNNER_TEMP/kern.txt") OK-Zeilen im Kern"
-      - name: Godot .NET passend zum Projekt
+      - name: Alte Spielstände, Hilfetexte und Messdaten vergleichen
+        working-directory: src
+        run: |
+          dotnet build native/Checks -m:1 -c Release -v:q
+          dotnet native/Checks/bin/Release/net11.0/Bloom.Checks.dll
+          dotnet build native/Tools/Wegprobe -m:1 -c Release -v:q
+          dotnet native/Tools/Wegprobe/bin/Release/net11.0/Wegprobe.dll
+          python3 -B native/Tools/frische.py docs/Weitental2/Tests18
+          python3 -B native/Tools/messprobe.py
+      - &godot
+        name: Godot .NET passend zum Projekt
         working-directory: src
         run: |
           python3 -B native/Tools/godot_holen.py "$RUNNER_TEMP/godot" | tee "$RUNNER_TEMP/godot.txt"
@@ -103,32 +122,85 @@ jobs:
             if grep -E '^(ERROR|FEHLER|Unhandled exception|SCRIPT ERROR)' "$RUNNER_TEMP/spiel.txt"; then exit 1; fi
             echo "$(grep -c '^OK ' "$RUNNER_TEMP/spiel.txt") OK-Zeilen mit ${args[*]}"
           done
-      # Der Headless-Treiber zeichnet keine Pixel. Nur für Änderungen an der
-      # Gartenszene und beim manuellen Lauf mit Software-OpenGL nachmessen.
-      - name: Schaugarten und Pflaster unter Compatibility messen
-        if: github.event_name != 'push'
-        working-directory: src
-        env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          LIBGL_ALWAYS_SOFTWARE: '1'
-        run: |
-          if [ -n "$BASE" ] && git diff --quiet "$BASE" "$REF" -- \
-            native/Tal/{Lanes,Conservatory,ReferenceFarm,VisualBenchmark,Daylight,SkyLight,BloomAtmosphere,WaterLight}.cs \
-            native/Tal/Surfaces .github/workflows/pruefung.yml; then exit 0; fi
-          log="$RUNNER_TEMP/weglicht.txt"
-          BLOOM_TAL_QA=$(mktemp -d) timeout 600 xvfb-run -a "$GODOT" --path native/Tal \
-            --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy \
-            --windowed --resolution 836x470 --disable-vsync --fixed-fps 60 \
-            -- --tal-bench --tal-weglicht --darstellung=5 2>&1 | tee "$log"
-          if grep -E '^(ERROR|FEHLER|SHADER ERROR|Unhandled exception|SCRIPT ERROR)' "$log"; then exit 1; fi
-          grep -q '^OK GARTENLICHT ' "$log"
-          grep -q '^OK WEGLICHT ' "$log"
-          test "$(grep -c '^OK WEGPROFIL ' "$log")" -eq 6
       - name: Neuere Versionen an den offiziellen Quellen (nur Bericht)
         if: github.event_name != 'pull_request'
         continue-on-error: true
         working-directory: src
         run: python3 -B native/Tools/abhaengigkeiten.py --online
+
+  schaugarten:
+    name: Schaugarten · ${{ matrix.stand }}
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        stand: [Vorher, Aktuell]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - *quellstand
+      - name: Betroffenen Messstand bestimmen
+        id: ziel
+        working-directory: src
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          STAND: ${{ matrix.stand }}
+        run: |
+          # Bei reinen Textänderungen bleiben beide Messungen aus.
+          if [ -n "$BASE" ] && git diff --quiet "$BASE" "$REF" -- \
+            native/Tal/{Crops,PlantForms,LeafGeometry,Botany,MeadowForms,Landscape,Lanes,Conservatory,ReferenceFarm,VisualBenchmark,Daylight,SkyLight,BloomAtmosphere,WaterLight}.cs \
+            native/Tal/Surfaces .github/workflows/pruefung.yml; then exit 0; fi
+          if [ "$STAND" = Vorher ]; then
+            # Der Vorher-Vergleich braucht einen isolierten Pflanzenumbau.
+            if [ -z "$BASE" ]; then exit 0; fi
+            first=$(git log --reverse --format=%H "$BASE..$REF" -- native/Tal/{Crops,PlantForms,MeadowForms}.cs | sed -n '1p')
+            if [ -z "$first" ]; then exit 0; fi
+            if ! git diff --quiet "$first^" "$first" -- native/Tal native/TalCore \
+              ':(exclude)native/Tal/Crops.cs' ':(exclude)native/Tal/PlantForms.cs' ':(exclude)native/Tal/MeadowForms.cs' ':(exclude)native/Tal/Landscape.cs' \
+              ':(exclude)native/Tal/VisualBenchmark.cs' ':(exclude)native/Tal/*Checks.cs'; then exit 0; fi
+            echo "Garten vor der Änderung $(git rev-parse "$first^")"
+            prior=$(mktemp -d)
+            git archive "$first^" global.json native | tar -xf - -C "$prior"
+            git show "$first:native/Tal/VisualBenchmark.cs" > "$prior/native/Tal/VisualBenchmark.cs"
+            echo "root=$prior" >> "$GITHUB_OUTPUT"
+          else
+            echo "Garten im Prüfstand $REF"
+            echo "root=$PWD" >> "$GITHUB_OUTPUT"
+          fi
+      - *dotnet
+      - *python
+      - name: Stand bauen und unter Compatibility messen
+        if: steps.ziel.outputs.root != ''
+        working-directory: src
+        env:
+          ROOT: ${{ steps.ziel.outputs.root }}
+          STAND: ${{ matrix.stand }}
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          python3 -B native/Tools/godot_holen.py "$RUNNER_TEMP/godot" | tee "$RUNNER_TEMP/godot.txt"
+          GODOT=$(sed -n 's/^GODOT=//p' "$RUNNER_TEMP/godot.txt")
+          test -x "$GODOT"
+          cd "$ROOT"
+          dotnet build native/Tal -m:1 -v:q
+          "$GODOT" --headless --path native/Tal --import
+          args=()
+          if [ "$STAND" = Vorher ]; then args+=(--tal-blueten); fi
+          log="$RUNNER_TEMP/weglicht.txt"
+          # Software-OpenGL benötigt schon für einzelne Bilder mehr als 20 Sekunden.
+          BLOOM_TAL_QA=$(mktemp -d) timeout 5400 xvfb-run -a "$GODOT" --path native/Tal \
+            --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy \
+            --windowed --resolution 836x470 --disable-vsync --fixed-fps 60 \
+            -- --tal-bench --tal-weglicht --darstellung=5 "${args[@]}" 2>&1 | tee "$log"
+          if grep -E '^(ERROR|FEHLER|SHADER ERROR|Unhandled exception|SCRIPT ERROR)' "$log"; then exit 1; fi
+          grep -q '^OK GARTENLICHT ' "$log"
+          test "$(grep -c '^OK BLÜTENPROFIL ' "$log")" -eq 6
+          if [ "$STAND" = Aktuell ]; then
+            grep -q '^OK WEGLICHT ' "$log"
+            test "$(grep -c '^OK WEGPROFIL ' "$log")" -eq 6
+          fi
 
   vorschau:
     name: Vorschau · bauen und im Browser spielen
@@ -138,27 +210,11 @@ jobs:
       run:
         shell: bash
     steps:
-      - name: Quellstand holen
-        run: |
-          git --version
-          git clone "https://github.com/$GITHUB_REPOSITORY.git" src
-          if [ -n "$PR" ]; then git -C src fetch origin "pull/$PR/head"; fi
-          git -C src checkout --detach "$REF"
-          git -C src log -1 --format='%H %s'
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          dotnet-version: 11.0.x
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: '3.15.3'
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: '26.15.1'
-      - name: Godot .NET passend zum Projekt
-        working-directory: src
-        run: |
-          python3 -B native/Tools/godot_holen.py "$RUNNER_TEMP/godot" | tee "$RUNNER_TEMP/godot.txt"
-          grep '^GODOT=' "$RUNNER_TEMP/godot.txt" >> "$GITHUB_ENV"
+      - *quellstand
+      - *dotnet
+      - *python
+      - *node
+      - *godot
       # Geometrieexport mit Godot, Spielkern als .NET-WebAssembly, Three.js aus dem npm-Archiv mit SHA-256, danach die
       # Proben flow.mjs (Spielkern in Node.js) und integration.mjs (Steuerung und Szenenaufbau mit Testobjekten).
       - name: Vorschau bauen mit Node-Proben
@@ -173,6 +229,8 @@ jobs:
           npm audit --audit-level=moderate
           npx playwright install --only-shell chromium
           node pruefung.mjs "$RUNNER_TEMP/vorschau"
+          python3 -B ../../native/Tools/quellblick.py
+          node quellblick.mjs
 
   windows:
     name: Windows · Paket bauen, prüfen und Spiel starten
@@ -192,12 +250,8 @@ jobs:
           git -C src checkout --detach $env:REF
           if ($LASTEXITCODE -ne 0) { throw 'Quellstand nicht gefunden' }
           git -C src log -1 --format='%H %s'
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          dotnet-version: 11.0.x
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: '3.15.3'
+      - *dotnet
+      - *python
       - name: Godot .NET und Exportvorlagen passend zum Projekt
         working-directory: src
         run: |

@@ -1,248 +1,248 @@
-using System.Text.RegularExpressions;
-using Bloom;
-namespace Tal;
+using System.Text.RegularExpressions;  // ↳ Importiert System.Text.RegularExpressions
+using Bloom;  // ↳ Importiert Bloom
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public enum BedTopic { Symptoms, Water, Care, Site, Harvest, Unknown, OtherCrop }
+public enum BedTopic { Symptoms, Water, Care, Site, Harvest, Unknown, OtherCrop }  // ↳ Definiert die Aufzählung BedTopic
 
-public readonly record struct BedReply(string Heading,string Finding,string Action);
+public readonly record struct BedReply(string Heading,string Finding,string Action);  // ↳ Definiert den Datensatz BedReply
 
-public sealed record BedWork(string Tool,string Description,string Block);
+public sealed record BedWork(string Tool,string Description,string Block);  // ↳ Definiert den Datensatz BedWork
 
-public sealed record BedAdvice(int Id,string Crop,string Stamp,string Observation,string LastCare,
-    string Cause,string Next,decimal Missing,decimal Dose,WaterPreview Water,string Block)
-{
-    public string LastWater {get;init;}="";
-    public string Trend {get;init;}="";
-    public string Outlook {get;init;}="";
-    public string Exposure {get;init;}="";
-    public string Ripeness {get;init;}="";
-    public BedWork? FollowUp {get;init;}
-    public bool CanPour=>Block==""&&Dose>0;
+public sealed record BedAdvice(int Id,string Crop,string Stamp,string Observation,string LastCare,  // ↳ Definiert den Datensatz BedAdvice
+    string Cause,string Next,decimal Missing,decimal Dose,WaterPreview Water,string Block)  // ↳ Übernimmt Cause vom Typ string
+{  // ↳ Beginn von BedAdvice
+    public string LastWater {get;init;}="";  // ↳ Definiert die Eigenschaft LastWater vom Typ string
+    public string Trend {get;init;}="";  // ↳ Definiert die Eigenschaft Trend vom Typ string
+    public string Outlook {get;init;}="";  // ↳ Definiert die Eigenschaft Outlook vom Typ string
+    public string Exposure {get;init;}="";  // ↳ Definiert die Eigenschaft Exposure vom Typ string
+    public string Ripeness {get;init;}="";  // ↳ Definiert die Eigenschaft Ripeness vom Typ string
+    public BedWork? FollowUp {get;init;}  // ↳ Definiert die Eigenschaft FollowUp vom Typ BedWork?
+    public bool CanPour=>Block==""&&Dose>0;  // ↳ CanPour liefert Block==""&&Dose>0
 
-    static readonly (string Key,string Stem)[] Varieties=[
-        ("tomato","tomat"),("lettuce","salat"),("pumpkin","kuerbis"),("radish","radies"),
-        ("carrot","moehr"),("carrot","karott"),("berry","erdbeer"),("lavender","lavendel"),
-        ("sunflower","sonnenblum"),("chard","mangold"),("beet","rote bete"),("beet","rote beete"),
-        ("spinach","spinat"),("kale","gruenkohl"),("kohlrabi","kohlrabi"),("pea","erbse"),
-        ("bean","bohn"),("zucchini","zucchin"),("basil","basilikum"),("chive","schnittlauch"),
-        ("apple","apfel"),("apple","aepfel"),
-        ("cucumber","gurke"),("onion","zwiebel"),("garlic","knoblauch"),("lambslettuce","feldsalat"),
-        ("lambslettuce","rapunzel"),("parsley","petersil"),("fennel","fenchel"),("broccoli","brokkoli"),
-        ("watermelon","melone"),("broadbean","ackerbohne"),("broadbean","puffbohne"),("broadbean","dicke bohne"),
-        ("potato","kartoffel"),("celery","sellerie"),("mint","minze")
-    ];
+    static readonly (string Key,string Stem)[] Varieties=[  // ↳ Initialisiert Varieties mit [ ("tomato","tomat"),("lettuce","salat"),…
+        ("tomato","tomat"),("lettuce","salat"),("pumpkin","kuerbis"),("radish","radies"),  // ↳ Ergänzt das Feld Varieties
+        ("carrot","moehr"),("carrot","karott"),("berry","erdbeer"),("lavender","lavendel"),  // ↳ Ergänzt das Feld Varieties
+        ("sunflower","sonnenblum"),("chard","mangold"),("beet","rote bete"),("beet","rote beete"),  // ↳ Ergänzt das Feld Varieties
+        ("spinach","spinat"),("kale","gruenkohl"),("kohlrabi","kohlrabi"),("pea","erbse"),  // ↳ Ergänzt das Feld Varieties
+        ("bean","bohn"),("zucchini","zucchin"),("basil","basilikum"),("chive","schnittlauch"),  // ↳ Ergänzt das Feld Varieties
+        ("apple","apfel"),("apple","aepfel"),  // ↳ Ergänzt das Feld Varieties
+        ("cucumber","gurke"),("onion","zwiebel"),("garlic","knoblauch"),("lambslettuce","feldsalat"),  // ↳ Ergänzt das Feld Varieties
+        ("lambslettuce","rapunzel"),("parsley","petersil"),("fennel","fenchel"),("broccoli","brokkoli"),  // ↳ Ergänzt das Feld Varieties
+        ("watermelon","melone"),("broadbean","ackerbohne"),("broadbean","puffbohne"),("broadbean","dicke bohne"),  // ↳ Ergänzt das Feld Varieties
+        ("potato","kartoffel"),("celery","sellerie"),("mint","minze")  // ↳ Ergänzt das Feld Varieties
+    ];  // ↳ Ergänzt das Feld Varieties
 
     // Only a single, explicit forward-looking quantity can update the preview.
     // A previous dose, an interval or a partial number must never silently select water.
-    public (BedTopic Topic,decimal? Litres,string Problem) ReadQuestion(string question){
-        var topic=Interpret(question);
-        if(topic is BedTopic.OtherCrop or BedTopic.Care||string.IsNullOrWhiteSpace(question)||question.Length>96||
-            !question.Any(char.IsDigit))return (topic,null,"");
-        string lower=question.ToLowerInvariant();
-        const string units=@"(?:milliliter[n]?|ml|liter[n]?|l)";
-        if(!Regex.IsMatch(lower,@"(?:\b|(?<=\d))"+units+@"\b")&&
-            (lower.Contains('%')||lower.Contains('°')||lower.Contains("feucht")||lower.Contains("tagen")||
-            topic!=BedTopic.Water&&!lower.Contains("reich")&&!lower.Contains("genug")))return (topic,null,"");
-        const string invalid="Nenne eine einzelne positive Wassermenge, etwa 1,2 l oder 700 ml.";
-        var amount=Regex.Match(lower,@"(?<![\p{L}\d.,])(\d+(?:[,.]\d+)?)\s*("+units+@")\b");
-        if(!amount.Success||lower.Remove(amount.Index,amount.Length).Any(char.IsDigit)||
-            Regex.IsMatch(lower,@"[+−–—-]\s*\d|\b(minus|kein\w*|nicht|nie|ohne|weniger|mehr als|höchstens|maximal)\b"))
-            return (BedTopic.Water,null,invalid);
-        if(Missing==0)return (BedTopic.Water,null,"");
-        var raw=amount.Groups[1].Value;
-        decimal value;
-        if(amount.Groups[2].Value.StartsWith('m')){
-            if(raw.Length>6||!int.TryParse(raw,out int ml))return (BedTopic.Water,null,invalid);
-            value=ml/1000m;
-        }else if(!Measures.TryRead(raw,Unit.Litre,out value))return (BedTopic.Water,null,invalid);
-        if(value>Missing)return (BedTopic.Water,null,
-            $"Für dieses Beet reichen {Measures.Show(Missing,Unit.Litre)}. Wähle höchstens diese Menge.");
-        if(!Measures.Fits(value,Unit.Litre,.01m,Missing))return (BedTopic.Water,null,invalid);
-        return (BedTopic.Water,value,"");
-    }
+    public (BedTopic Topic,decimal? Litres,string Problem) ReadQuestion(string question){  // ↳ Definiert ReadQuestion mit Rückgabetyp (BedTopic Topic,decimal? Litres,string…
+        var topic=Interpret(question);  // ↳ Initialisiert topic mit Interpret(question)
+        if(topic is BedTopic.OtherCrop or BedTopic.Care||string.IsNullOrWhiteSpace(question)||question.Length>96||  // ↳ Liefert (topic,null,""), falls topic is BedTopic.OtherCrop or BedTopic…
+            !question.Any(char.IsDigit))return (topic,null,"");  // ↳ Ergänzt die Bedingung topic is BedTopic.OtherCrop or BedTopic…
+        string lower=question.ToLowerInvariant();  // ↳ Initialisiert lower mit question.ToLowerInvariant()
+        const string units=@"(?:milliliter[n]?|ml|liter[n]?|l)";  // ↳ Initialisiert units mit @"(?:milliliter[n]?|ml|liter[n]?|l)"
+        if(!Regex.IsMatch(lower,@"(?:\b|(?<=\d))"+units+@"\b")&&  // ↳ Liefert (topic,null,""), falls !Regex.IsMatch(lower,@"(?:\b|(?<=\d))"…
+            (lower.Contains('%')||lower.Contains('°')||lower.Contains("feucht")||lower.Contains("tagen")||  // ↳ Ergänzt die Bedingung !Regex.IsMatch(lower,@"(?:\b|(?<=\d))"…
+            topic!=BedTopic.Water&&!lower.Contains("reich")&&!lower.Contains("genug")))return (topic,null,"");  // ↳ Verknüpft die Teilausdrücke mit &&
+        const string invalid="Nenne eine einzelne positive Wassermenge, etwa 1,2 l oder 700 ml.";  // ↳ Initialisiert invalid mit "Nenne eine einzelne positive Wassermenge,…
+        var amount=Regex.Match(lower,@"(?<![\p{L}\d.,])(\d+(?:[,.]\d+)?)\s*("+units+@")\b");  // ↳ Initialisiert amount mit Regex.Match(lower,@"(?<![\p{L}\d.,])(\d+…
+        if(!amount.Success||lower.Remove(amount.Index,amount.Length).Any(char.IsDigit)||  // ↳ Liefert (BedTopic.Water,null,invalid), falls !amount.Success||lower.Remove(amount…
+            Regex.IsMatch(lower,@"[+−–—-]\s*\d|\b(minus|kein\w*|nicht|nie|ohne|weniger|mehr als|höchstens|maximal)\b"))  // ↳ Ruft Regex.IsMatch auf
+            return (BedTopic.Water,null,invalid);  // ↳ Liefert (BedTopic.Water,null,invalid)
+        if(Missing==0)return (BedTopic.Water,null,"");  // ↳ Liefert (BedTopic.Water,null,""), falls Missing==0
+        var raw=amount.Groups[1].Value;  // ↳ Initialisiert raw mit amount.Groups[1].Value
+        decimal value;  // ↳ Legt value vom Typ decimal an
+        if(amount.Groups[2].Value.StartsWith('m')){  // ↳ Führt den Zweig aus, wenn amount.Groups[2].Value.StartsWith('m')
+            if(raw.Length>6||!int.TryParse(raw,out int ml))return (BedTopic.Water,null,invalid);  // ↳ Liefert (BedTopic.Water,null,invalid), falls raw.Length>6||!int.TryParse(raw,out int…
+            value=ml/1000m;  // ↳ Setzt value auf ml/1000m
+        }else if(!Measures.TryRead(raw,Unit.Litre,out value))return (BedTopic.Water,null,invalid);  // ↳ Ende von Bedingung amount.Groups[2].Value…
+        if(value>Missing)return (BedTopic.Water,null,  // ↳ Liefert (BedTopic.Water,null, $"Für dieses Beet…, falls value>Missing
+            $"Für dieses Beet reichen {Measures.Show(Missing,Unit.Litre)}. Wähle höchstens diese Menge.");  // ↳ Übergibt $"Für dieses Beet reichen {Measures.Show…
+        if(!Measures.Fits(value,Unit.Litre,.01m,Missing))return (BedTopic.Water,null,invalid);  // ↳ Liefert (BedTopic.Water,null,invalid), falls !Measures.Fits(value,Unit.Litre,.01m…
+        return (BedTopic.Water,value,"");  // ↳ Liefert (BedTopic.Water,value,"")
+    }  // ↳ Ende von ReadQuestion
 
     // The longest name wins: "Feldsalat" names lamb's lettuce, not the head lettuce inside the word.
-    bool NamesOtherCrop(string q){
-        foreach(var (key,stem) in Varieties.OrderByDescending(x=>x.Stem.Length)){
-            if(!q.Contains(stem,StringComparison.Ordinal))continue;
-            if(key!=Crop)return true;
-            q=q.Replace(stem,"|",StringComparison.Ordinal);
-        }
-        return false;
-    }
+    bool NamesOtherCrop(string q){  // ↳ Definiert NamesOtherCrop mit Rückgabetyp bool
+        foreach(var (key,stem) in Varieties.OrderByDescending(x=>x.Stem.Length)){  // ↳ Setzt NamesOtherCrop fort
+            if(!q.Contains(stem,StringComparison.Ordinal))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !q.Contains(stem,StringComparison…
+            if(key!=Crop)return true;  // ↳ Liefert true, falls key!=Crop
+            q=q.Replace(stem,"|",StringComparison.Ordinal);  // ↳ Setzt q auf q.Replace(stem,"|",StringComparison…
+        }  // ↳ Ende von NamesOtherCrop
+        return false;  // ↳ Liefert false
+    }  // ↳ Ende von NamesOtherCrop
 
     // Free text stays in the client. A model sees only the selected topic and verified facts.
-    public BedTopic Interpret(string question)
-    {
-        if(string.IsNullOrWhiteSpace(question))return BedTopic.Symptoms;
-        if(question.Length>96)return BedTopic.Unknown;
-        string q=question.ToLowerInvariant().Replace("ß","ss").Replace("ü","ue").Replace("ä","ae").Replace("ö","oe");
-        bool Has(params string[] words)=>words.Any(w=>q.Contains(w,StringComparison.Ordinal));
-        if(NamesOtherCrop(q))return BedTopic.OtherCrop;
-        if((Has("zuletzt","letzte","schon","gestern","verlauf","bisher","habe ich","hatte","vorhin","wurde")||Has("wann")&&Has("gegoss","gepfleg","gewaess"))&&
-            Has("wasser","waess","giess","gegoss","gepfleg","pflege","zuletzt","verlauf","liter"," ml"," l "))return BedTopic.Care;
-        if(Has("haeng","welk","schlapp","matt","blaett","krank","stress","gelb","befall","gesund"))
-            return BedTopic.Symptoms;
-        if(Has("wasser","waess","giess","gegoss","regen","trocken","nass","feucht","dunkle erde","dunkel","giessstelle","pfuetze","durst","liter","kanne"))
-            return BedTopic.Water;
-        if(Has("braucht","fehlt"))return BedTopic.Symptoms;
-        if(Has("pflege","gemacht","verlauf","behandel","zuletzt"))return BedTopic.Care;
-        if(Has("licht","sonne","schatten","standort","hitze","kalt","warm","temperatur","wind"))return BedTopic.Site;
-        if(Has("reif","ernte","pflueck","wachsen","wuchs"))return BedTopic.Harvest;
-        return BedTopic.Unknown;
-    }
+    public BedTopic Interpret(string question)  // ↳ Definiert Interpret mit Rückgabetyp BedTopic
+    {  // ↳ Beginn von Interpret
+        if(string.IsNullOrWhiteSpace(question))return BedTopic.Symptoms;  // ↳ Liefert BedTopic.Symptoms, falls string.IsNullOrWhiteSpace(question)
+        if(question.Length>96)return BedTopic.Unknown;  // ↳ Liefert BedTopic.Unknown, falls question.Length>96
+        string q=question.ToLowerInvariant().Replace("ß","ss").Replace("ü","ue").Replace("ä","ae").Replace("ö","oe");  // ↳ Initialisiert q mit question.ToLowerInvariant().Replace("ß"…
+        bool Has(params string[] words)=>words.Any(w=>q.Contains(w,StringComparison.Ordinal));  // ↳ Definiert die lokale Funktion Has
+        if(NamesOtherCrop(q))return BedTopic.OtherCrop;  // ↳ Liefert BedTopic.OtherCrop, falls NamesOtherCrop(q)
+        if((Has("zuletzt","letzte","schon","gestern","verlauf","bisher","habe ich","hatte","vorhin","wurde")||Has("wann")&&Has("gegoss","gepfleg","gewaess"))&&  // ↳ Liefert BedTopic.Care, falls (Has("zuletzt","letzte","schon"…
+            Has("wasser","waess","giess","gegoss","gepfleg","pflege","zuletzt","verlauf","liter"," ml"," l "))return BedTopic.Care;  // ↳ Ruft Has auf
+        if(Has("haeng","welk","schlapp","matt","blaett","krank","stress","gelb","befall","gesund"))  // ↳ Liefert BedTopic.Symptoms, falls Has("haeng","welk","schlapp","matt"…
+            return BedTopic.Symptoms;  // ↳ Liefert BedTopic.Symptoms
+        if(Has("wasser","waess","giess","gegoss","regen","trocken","nass","feucht","dunkle erde","dunkel","giessstelle","pfuetze","durst","liter","kanne"))  // ↳ Liefert BedTopic.Water, falls Has("wasser","waess","giess","gegoss"…
+            return BedTopic.Water;  // ↳ Liefert BedTopic.Water
+        if(Has("braucht","fehlt"))return BedTopic.Symptoms;  // ↳ Liefert BedTopic.Symptoms, falls Has("braucht","fehlt")
+        if(Has("pflege","gemacht","verlauf","behandel","zuletzt"))return BedTopic.Care;  // ↳ Liefert BedTopic.Care, falls Has("pflege","gemacht","verlauf"…
+        if(Has("licht","sonne","schatten","standort","hitze","kalt","warm","temperatur","wind"))return BedTopic.Site;  // ↳ Liefert BedTopic.Site, falls Has("licht","sonne","schatten"…
+        if(Has("reif","ernte","pflueck","wachsen","wuchs"))return BedTopic.Harvest;  // ↳ Liefert BedTopic.Harvest, falls Has("reif","ernte","pflueck","wachsen"…
+        return BedTopic.Unknown;  // ↳ Liefert BedTopic.Unknown
+    }  // ↳ Ende von Interpret
 
-    public BedReply Explain(BedTopic topic)=>topic switch{
-        BedTopic.Care=>new("Bisherige Pflege",LastWater+". "+Trend,Next),
-        BedTopic.Water=>new("Wasser und Wetter",Outlook+" "+Trend,Next),
-        BedTopic.Site=>new("Licht und Temperatur",Exposure,Next),
-        BedTopic.Harvest=>new("Reife und Entwicklung",Ripeness+" "+Trend,Next),
-        BedTopic.OtherCrop=>new("Andere Kultur",$"Hier wächst {Valley.Content.Goods[Crop].Name}. Öffne für die andere Pflanze ihr eigenes Beet.",Next),
-        BedTopic.Unknown=>new("Frage zum ausgewählten Beet","Frag nach hängenden Blättern, Wasser, letzter Pflege, Licht oder Ernte. Die Messwerte oben gelten für dieses Beet.",Next),
-        _=>new("Mögliche Ursache",Cause,Next)
-    };
-}
+    public BedReply Explain(BedTopic topic)=>topic switch{  // ↳ Explain liefert den passenden Fall für topic
+        BedTopic.Care=>new("Bisherige Pflege",LastWater+". "+Trend,Next),  // ↳ Für BedTopic.Care gilt eine neue Instanz mit ("Bisherige Pflege",LastWater+". "+Trend…
+        BedTopic.Water=>new("Wasser und Wetter",Outlook+" "+Trend,Next),  // ↳ Für BedTopic.Water gilt eine neue Instanz mit ("Wasser und Wetter",Outlook+" "+Trend…
+        BedTopic.Site=>new("Licht und Temperatur",Exposure,Next),  // ↳ Für BedTopic.Site gilt eine neue Instanz mit ("Licht und Temperatur",Exposure,Next)
+        BedTopic.Harvest=>new("Reife und Entwicklung",Ripeness+" "+Trend,Next),  // ↳ Für BedTopic.Harvest gilt eine neue Instanz mit ("Reife und Entwicklung",Ripeness+" "…
+        BedTopic.OtherCrop=>new("Andere Kultur",$"Hier wächst {Valley.Content.Goods[Crop].Name}. Öffne für die andere Pflanze ihr eigenes Beet.",Next),  // ↳ Für BedTopic.OtherCrop gilt eine neue Instanz mit ("Andere Kultur",$"Hier wächst {Valley…
+        BedTopic.Unknown=>new("Frage zum ausgewählten Beet","Frag nach hängenden Blättern, Wasser, letzter Pflege, Licht oder Ernte. Die Messwerte oben gelten für dieses Beet.",Next),  // ↳ Für BedTopic.Unknown gilt eine neue Instanz mit ("Frage zum ausgewählten Beet","Frag nach…
+        _=>new("Mögliche Ursache",Cause,Next)  // ↳ Für _ gilt eine neue Instanz mit ("Mögliche Ursache",Cause,Next)
+    };  // ↳ Ende von Explain
+}  // ↳ Ende von BedAdvice
 
-public sealed partial class Valley
-{
+public sealed partial class Valley  // ↳ Definiert die Klasse Valley
+{  // ↳ Beginn von Valley
     // A draft never reserves water. The regular job still draws and pours at the actual stops.
-    public BedAdvice? ConsultBed(int id,decimal? litres=null)
-    {
-        if(By(id) is not {Grows:true} place||F.Find(id) is not {Crop.Length:>0} bed)return null;
-        var sample=InspectPlant(bed);
-        var history=History(bed);
-        var stock=S.Water;
-        string wet=Measures.Number(Game.ExactMoisture(bed),Unit.Percent);
-        int goal=Planting.For(bed).Water;
-        decimal gap=Game.Wet(bed)?0:Irrigation.Missing(bed);
-        decimal dose=litres??Math.Min(gap,stock.Can+stock.Well);
-        bool valid=gap>0&&Measures.Fits(dose,Unit.Litre,.01m,gap);
-        var water=stock.Preview(bed,null,valid?dose:0m);
-        string site=place.Kind=="glass"?"Unter Glas · Regen erreicht das Beet nicht":"Im Freiland";
-        string facts=$"{site} · {Content.Weather[F.Weather]} · {sample.Site.Temperature:0} °C";
-        string observation=$"Bodenfeuchte {wet} % · Bedarf ab {goal} % · Wiese {stock.OpenGround} %";
-        string last=history?.Care?.Describe(F.Day)??"Keine Pflege aufgezeichnet";
-        string lastWater=history?.LastWater is {} saved?"Letzte Wassergabe · "+saved.Describe(F.Day):"Keine Wassergabe für diese Kultur aufgezeichnet";
-        bool fresh=history?.LastWater?.SurfaceWater(F.Day,F.Minutes)>.18f;
-        string trend=fresh?gap>0
-            ?$"Trotz der dunklen Gießstelle fehlen der Wurzelzone noch {Measures.Show(gap,Unit.Litre)}."
-            :"Die Gießstelle trocknet an der Oberfläche ab. Der Boden hat noch genug Wasser.":
-            history?.Days.LastOrDefault() is {} prior
-            ?$"Feuchte an Tag {prior.Day} bei der Tagesmessung {prior.Water} %, jetzt {wet} %."
-            :"Für den Vergleich fehlt noch die erste Tagesmessung.";
-        var flags=sample.Causes;
-        string why=bed.Ready?"Die Pflanze ist erntereif. Ältere Blätter können jetzt nachgeben.":
-            gap>0?place.Kind=="glass"?"Trockenstress ist wahrscheinlich. Auch nach Regen bleibt das Beet unter Glas auf seine eigene Wasserreserve angewiesen.":
-                "Die Wurzeln finden zu wenig Wasser. Dadurch können die Blätter an Spannung verlieren.":
-            flags.HasFlag(Injury.WetRoots)?"Bei dieser Nässe kann den Wurzeln Sauerstoff fehlen. Der Boden entwässert nur langsam.":
-            flags.HasFlag(Injury.Heat)?"Bei der gemessenen Hitze können Blätter auch in feuchter Erde vorübergehend hängen.":
-            flags.HasFlag(Injury.Insects)||flags.HasFlag(Injury.Mildew)?"Fraß oder Pilzbefall könnte die Pflanze schwächen. Prüfe auch die Blattunterseiten.":
-            flags!=0?PlantGuidance.Diagnosis(flags,history):
-            history is {Stress:>0} or {Scar:>0}?"Frühere Belastungen wirken nach. Die Pflanze braucht Zeit zur Erholung.":
-            "Die Messwerte zeigen keinen akuten Wassermangel. Eine eindeutige Ursache lässt sich daraus nicht ableiten.";
-        string next=bed.Ready?"Nicht gießen. Die Ernte ist jetzt möglich.":
-            gap>0?$"Bis zum Bedarf fehlen {Measures.Show(gap,Unit.Litre)}. Gieße am Boden und prüfe morgen die Triebe.":
-            (flags&(Injury.Insects|Injury.Mildew))!=0?"Nicht gießen. Prüfe befallene Triebe im Pflanzenverlauf und nutze bei Bedarf „Pflanzen pflegen“.":
-            flags.HasFlag(Injury.WetRoots)?"Nicht gießen. Lass die Erde abtrocknen und prüfe vor der nächsten Saat die Bodendurchlässigkeit.":
-            bed.Weed?"Nicht gießen. Am Beet wächst Unkraut. Entferne es mit „Jäten“, damit die Kultur weniger Konkurrenz hat.":
-            history?.LastWater?.Day==F.Day?"Nicht gießen. Die heutige Wassergabe reicht aus. Gib den Blättern Zeit, sich aufzurichten.":
-            "Nicht gießen. Kontrolliere die Feuchte und den Verlauf beim nächsten Tageswechsel.";
-        string block=place.Owner!=0?"Nur auf dem eigenen Hof möglich.":gap==0?"Jetzt nicht gießen.":
-            stock.Can+stock.Well==0?"Kein Wasser mehr. Der Brunnen füllt sich über Nacht.":
-            !valid?"Wähle die Menge in Schritten von 0,01 l bis zum Bedarf.":
-            water.Given!=dose?"Vorrat reicht nicht. Menge verringern.":
-            Player.Jobs.Count!=0||Player.Next!=null||Trip?.Actor==0?"Beende zuerst den laufenden Auftrag.":
-            water.Draw>0&&Map.Find(Player.At,Well.Door)==null||
-            Map.Find(water.Draw>0?Well.Door:Player.At,place.Door)==null?"Zugang zum Beet oder Brunnen versperrt.":"";
-        if(block==""){
-            var check=StageTask([],"water",place.At,"",0,100,dose);
-            if(!check.Ok)block=check.Message;
-        }
-        string stamp=FormattableString.Invariant($"{Brain.Session}/{Revision}/{F.Day}/{F.Minutes:R}/{F.Weather}/{Player.At}/{place.At}/{place.Door}/{history?.Started}/{bed.Age}/{flags}/{stock.Can}/{stock.Well}");
-        string sun=sample.Site.SunHours.ToString("0.#",System.Globalization.CultureInfo.GetCultureInfo("de-DE"));
-        return new(id,bed.Crop,stamp,facts+"\n"+observation,last,why,next,gap,dose,water,block){
-            LastWater=lastWater,Trend=trend,
-            FollowUp=gap==0?BedWorkAt(place,bed,flags):null,
-            Outlook=$"Morgen voraussichtlich {Content.Weather[F.Forecast]}. "+(place.Kind=="glass"?
-                "Das Glasdach hält Regen ab.":"Niederschlag erreicht die Erde hier direkt."),
-            Exposure=$"Sonnenlicht {sun} h, Bedarf {sample.Range.Hours} h. Boden {sample.Site.GroundTemperature:0} °C, Luft {sample.Site.Temperature:0} °C. "+
-                (flags.HasFlag(Injury.Heat)?"Hitzestress ist möglich.":flags.HasFlag(Injury.Frost)?"Die Kultur ist kälteempfindlich.":
-                flags.HasFlag(Injury.Shade)?"Der Bestand bekommt zu wenig Licht.":"Aktuell kein Hinweis auf Licht- oder Temperaturstress."),
-            Ripeness=bed.Ready?"Erntereif.":$"Noch nicht reif. Wachstum {bed.Age} von {bed.Definition.Days} Tagen."+
-                (history is {Delayed:true}?" Der letzte Wachstumstag ist ausgefallen.":"")
-        };
-    }
+    public BedAdvice? ConsultBed(int id,decimal? litres=null)  // ↳ Definiert ConsultBed mit Rückgabetyp BedAdvice?
+    {  // ↳ Beginn von ConsultBed
+        if(By(id) is not {Grows:true} place||F.Find(id) is not {Crop.Length:>0} bed)return null;  // ↳ Liefert null, falls By(id) is not {Grows:true} place||F.Find…
+        var sample=InspectPlant(bed);  // ↳ Initialisiert sample mit InspectPlant(bed)
+        var history=History(bed);  // ↳ Initialisiert history mit History(bed)
+        var stock=S.Water;  // ↳ Initialisiert stock mit S.Water
+        string wet=Measures.Number(Game.ExactMoisture(bed),Unit.Percent);  // ↳ Initialisiert wet mit Measures.Number(Game.ExactMoisture(bed)…
+        int goal=Planting.For(bed).Water;  // ↳ Initialisiert goal mit Planting.For(bed).Water
+        decimal gap=Game.Wet(bed)?0:Irrigation.Missing(bed);  // ↳ Initialisiert gap mit je nach Game.Wet(bed) entweder 0 oder Irrigation…
+        decimal dose=litres??Math.Min(gap,stock.Can+stock.Well);  // ↳ Initialisiert dose mit litres oder ersatzweise Math.Min(gap,stock…
+        bool valid=gap>0&&Measures.Fits(dose,Unit.Litre,.01m,gap)&&Irrigation.ValidPour(dose,bed);  // ↳ Initialisiert valid mit gap>0&&Measures.Fits(dose,Unit.Litre,.01m…
+        var water=stock.Preview(bed,null,valid?dose:0m);  // ↳ Initialisiert water mit stock.Preview(bed,null,valid?dose:0m)
+        string site=place.Kind=="glass"?"Unter Glas · Regen erreicht das Beet nicht":"Im Freiland";  // ↳ Initialisiert site mit je nach place.Kind=="glass" entweder "Unter Glas ·… oder "Im Freiland"
+        string facts=$"{site} · {Content.Weather[F.Weather]} · {sample.Site.Temperature:0} °C";  // ↳ Initialisiert facts mit $"{site} · {Content.Weather[F.Weather]} ·…
+        string observation=$"Bodenfeuchte {wet} % · Bedarf ab {goal} % · Wiese {stock.OpenGround} %";  // ↳ Initialisiert observation mit $"Bodenfeuchte {wet} % · Bedarf ab {goal}…
+        string last=history?.Care?.Describe(F.Day)??"Keine Pflege aufgezeichnet";  // ↳ Initialisiert last mit history?.Care?… oder ersatzweise "Keine Pflege…
+        string lastWater=history?.LastWater is {} saved?"Letzte Wassergabe · "+saved.Describe(F.Day):"Keine Wassergabe für diese Kultur aufgezeichnet";  // ↳ Initialisiert lastWater mit je nach history?.LastWater is {}… entweder "Letzte Wassergab… oder "Keine Wassergabe…
+        bool fresh=history?.LastWater?.SurfaceWater(F.Day,F.Minutes)>.18f;  // ↳ Initialisiert fresh mit history?.LastWater?.SurfaceWater(F.Day,F…
+        string trend=fresh?gap>0  // ↳ Initialisiert trend mit je nach fresh entweder gap>0 ?$"Trotz… oder history?.Days…
+            ?$"Trotz der dunklen Gießstelle fehlen der Wurzelzone noch {Measures.Show(gap,Unit.Litre)}."  // ↳ Ergänzt den Wert für trend
+            :"Die Gießstelle trocknet an der Oberfläche ab. Der Boden hat noch genug Wasser.":  // ↳ Ergänzt den Wert für trend
+            history?.Days.LastOrDefault() is {} prior  // ↳ Ergänzt den Wert für trend
+            ?$"Feuchte an Tag {prior.Day} bei der Tagesmessung {prior.Water} %, jetzt {wet} %."  // ↳ Ergänzt den Wert für trend
+            :"Für den Vergleich fehlt noch die erste Tagesmessung.";  // ↳ Ergänzt den Wert für trend
+        var flags=sample.Causes;  // ↳ Initialisiert flags mit sample.Causes
+        string why=bed.Ready?"Die Pflanze ist erntereif. Ältere Blätter können jetzt nachgeben.":  // ↳ Initialisiert why mit je nach bed.Ready entweder "Die Pflanze ist… oder gap>0?place.Kind=…
+            gap>0?place.Kind=="glass"?"Trockenstress ist wahrscheinlich. Auch nach Regen bleibt das Beet unter Glas auf seine eigene Wasserreserve angewiesen.":  // ↳ Verknüpft die Teilausdrücke mit >
+                "Die Wurzeln finden zu wenig Wasser. Dadurch können die Blätter an Spannung verlieren.":  // ↳ Ergänzt den Wert für why
+            flags.HasFlag(Injury.WetRoots)?"Bei dieser Nässe kann den Wurzeln Sauerstoff fehlen. Der Boden entwässert nur langsam.":  // ↳ Ruft flags.HasFlag mit Injury.WetRoots auf
+            flags.HasFlag(Injury.Heat)?"Bei der gemessenen Hitze können Blätter auch in feuchter Erde vorübergehend hängen.":  // ↳ Ruft flags.HasFlag mit Injury.Heat auf
+            flags.HasFlag(Injury.Insects)||flags.HasFlag(Injury.Mildew)?"Fraß oder Pilzbefall könnte die Pflanze schwächen. Prüfe auch die Blattunterseiten.":  // ↳ Verknüpft die Teilausdrücke mit ||
+            flags!=0?PlantGuidance.Diagnosis(flags,history):  // ↳ Verknüpft die Teilausdrücke mit !=
+            history is {Stress:>0} or {Scar:>0}?"Frühere Belastungen wirken nach. Die Pflanze braucht Zeit zur Erholung.":  // ↳ Ergänzt den Wert für why
+            "Die Messwerte zeigen keinen akuten Wassermangel. Eine eindeutige Ursache lässt sich daraus nicht ableiten.";  // ↳ Ergänzt den Wert für why
+        string next=bed.Ready?"Nicht gießen. Die Ernte ist jetzt möglich.":  // ↳ Initialisiert next mit je nach bed.Ready entweder "Nicht gießen.… oder gap>0?$"Bis zum…
+            gap>0?$"Bis zum Bedarf fehlen {Measures.Show(gap,Unit.Litre)}. Gieße am Boden und prüfe morgen die Triebe.":  // ↳ Verknüpft die Teilausdrücke mit >
+            (flags&(Injury.Insects|Injury.Mildew))!=0?"Nicht gießen. Prüfe befallene Triebe im Pflanzenverlauf und nutze bei Bedarf „Pflanzen pflegen“.":  // ↳ Verknüpft die Teilausdrücke mit !=
+            flags.HasFlag(Injury.WetRoots)?"Nicht gießen. Lass die Erde abtrocknen und prüfe vor der nächsten Saat die Bodendurchlässigkeit.":  // ↳ Ruft flags.HasFlag mit Injury.WetRoots auf
+            bed.Weed?"Nicht gießen. Am Beet wächst Unkraut. Entferne es mit „Jäten“, damit die Kultur weniger Konkurrenz hat.":  // ↳ Ergänzt den Wert für next
+            history?.LastWater?.Day==F.Day?"Nicht gießen. Die heutige Wassergabe reicht aus. Gib den Blättern Zeit, sich aufzurichten.":  // ↳ Verknüpft die Teilausdrücke mit ==
+            "Nicht gießen. Kontrolliere die Feuchte und den Verlauf beim nächsten Tageswechsel.";  // ↳ Ergänzt den Wert für next
+        string block=place.Owner!=0?"Nur auf dem eigenen Hof möglich.":gap==0?"Jetzt nicht gießen.":  // ↳ Initialisiert block mit je nach place.Owner!=0 entweder "Nur auf dem… oder gap==0?"Jetzt…
+            stock.Can+stock.Well==0?"Kein Wasser mehr. Der Brunnen füllt sich über Nacht.":  // ↳ Verknüpft die Teilausdrücke mit ==
+            !valid?"Wähle die Menge in Schritten von 0,01 l bis zum Bedarf.":  // ↳ Ergänzt den Wert für block
+            water.Given!=dose?"Vorrat reicht nicht. Menge verringern.":  // ↳ Verknüpft die Teilausdrücke mit !=
+            Player.Jobs.Count!=0||Player.Next!=null||Trip?.Actor==0?"Beende zuerst den laufenden Auftrag.":  // ↳ Verknüpft die Teilausdrücke mit ||
+            water.Draw>0&&Map.Find(Player.At,Well.Door)==null||  // ↳ Verknüpft die Teilausdrücke mit ||
+            Map.Find(water.Draw>0?Well.Door:Player.At,place.Door)==null?"Zugang zum Beet oder Brunnen versperrt.":"";  // ↳ Verknüpft die Teilausdrücke mit ==
+        if(block==""){  // ↳ Führt den Zweig aus, wenn block==""
+            var check=StageTask([],"water",place.At,"",0,100,dose);  // ↳ Initialisiert check mit StageTask([],"water",place.At,"",0,100…
+            if(!check.Ok)block=check.Message;  // ↳ Setzt block auf check.Message, falls !check.Ok
+        }  // ↳ Ende von Bedingung block==""
+        string stamp=FormattableString.Invariant($"{Brain.Session}/{Revision}/{F.Day}/{F.Minutes:R}/{F.Weather}/{Player.At}/{place.At}/{place.Door}/{history?.Started}/{bed.Age}/{flags}/{stock.Can}/{stock.Well}");  // ↳ Initialisiert stamp mit FormattableString.Invariant($"{Brain…
+        string sun=sample.Site.SunHours.ToString("0.#",System.Globalization.CultureInfo.GetCultureInfo("de-DE"));  // ↳ Initialisiert sun mit sample.Site.SunHours.ToString("0.#",System…
+        return new(id,bed.Crop,stamp,facts+"\n"+observation,last,why,next,gap,dose,water,block){  // ↳ Liefert eine neue Instanz mit (id,bed.Crop,stamp,facts+"\n"+observation…
+            LastWater=lastWater,Trend=trend,  // ↳ Setzt LastWater auf lastWater
+            FollowUp=gap==0?BedWorkAt(place,bed,flags):null,  // ↳ Setzt FollowUp auf je nach gap==0 entweder BedWorkAt(place… oder null
+            Outlook=$"Morgen voraussichtlich {Content.Weather[F.Forecast]}. "+(place.Kind=="glass"?  // ↳ Setzt Outlook auf $"Morgen voraussichtlich {Content.Weather…
+                "Das Glasdach hält Regen ab.":"Niederschlag erreicht die Erde hier direkt."),  // ↳ Vervollständigt den Rückgabewert von ConsultBed
+            Exposure=$"Sonnenlicht {sun} h, Bedarf {sample.Range.Hours} h. Boden {sample.Site.GroundTemperature:0} °C, Luft {sample.Site.Temperature:0} °C. "+  // ↳ Setzt Exposure auf $"Sonnenlicht {sun} h, Bedarf {sample…
+                (flags.HasFlag(Injury.Heat)?"Hitzestress ist möglich.":flags.HasFlag(Injury.Frost)?"Die Kultur ist kälteempfindlich.":  // ↳ Vervollständigt den Rückgabewert von ConsultBed
+                flags.HasFlag(Injury.Shade)?"Der Bestand bekommt zu wenig Licht.":"Aktuell kein Hinweis auf Licht- oder Temperaturstress."),  // ↳ Ruft flags.HasFlag mit Injury.Shade auf
+            Ripeness=bed.Ready?"Erntereif.":$"Noch nicht reif. Wachstum {bed.Age} von {bed.Definition.Days} Tagen."+  // ↳ Setzt Ripeness auf je nach bed.Ready entweder "Erntereif." oder $"Noch nicht reif…
+                (history is {Delayed:true}?" Der letzte Wachstumstag ist ausgefallen.":"")  // ↳ Vervollständigt den Rückgabewert von ConsultBed
+        };  // ↳ Ende von Anfangswerte
+    }  // ↳ Ende von ConsultBed
 
     // Never queue an alternative implicitly. The quoted job reuses the same
     // checks and work queue as a direct order from the selected site.
-    BedWork? BedWorkAt(Site place,Tile bed,Injury flags)
-    {
-        bool pests=(flags&(Injury.Insects|Injury.Mildew))!=0;
-        string tool=bed.Ready?"harvest":pests?"nurse":bed.Weed?"weed":"";
-        if(tool=="")return null;
-        int n=bed.Ready?Game.HarvestUnits(bed):0;
-        string detail=tool switch{
-            "harvest"=>$"{n} Stück · {Content.Quality[Game.Grade(bed)]} · {Capacity-Stock} Lagerplätze frei. "+
-                (SeedCrop(bed.Crop)?"Für Saatgut die Pflanzen stehen lassen.":"Die Ernte räumt das Beet."),
-            "weed"=>"Unkraut entfernen. Deine Kultur bleibt stehen.",
-            _=>"Schädlinge ablesen und befallene Triebe entfernen. Alte Schäden bleiben sichtbar."
-        };
-        string blocked=place.Owner!=0?"Nur auf dem eigenen Hof möglich.":
-            !CanPlanMorning?"Beende zuerst den laufenden Auftrag.":
-            n>Capacity-Stock?"Erst Platz im Lager schaffen.":
-            n>LoadLimit?"Die Ernte passt nicht in den Transportbehälter.":
-            Map.Find(Player.At,place.Door)==null||bed.Ready&&Map.Find(place.Door,Home.Door)==null?
-                "Der Arbeitsweg ist versperrt.":"";
-        if(blocked==""){
-            var status=StageTask([],tool,place.At,"",0,100,null);
-            if(!status.Ok)blocked=status.Message;
-        }
-        return new(tool,detail,blocked);
-    }
+    BedWork? BedWorkAt(Site place,Tile bed,Injury flags)  // ↳ Definiert BedWorkAt mit Rückgabetyp BedWork?
+    {  // ↳ Beginn von BedWorkAt
+        bool pests=(flags&(Injury.Insects|Injury.Mildew))!=0;  // ↳ Initialisiert pests mit (flags&(Injury.Insects|Injury.Mildew))!=0
+        string tool=bed.Ready?"harvest":pests?"nurse":bed.Weed?"weed":"";  // ↳ Initialisiert tool mit je nach bed.Ready entweder "harvest" oder pests?"nurse":bed…
+        if(tool=="")return null;  // ↳ Liefert null, falls tool==""
+        int n=bed.Ready?Game.HarvestUnits(bed):0;  // ↳ Initialisiert n mit je nach bed.Ready entweder Game.HarvestUnits… oder 0
+        string detail=tool switch{  // ↳ Initialisiert detail mit den passenden Fall für tool
+            "harvest"=>$"{n} Stück · {Content.Quality[Game.Grade(bed)]} · {Capacity-Stock} Lagerplätze frei. "+  // ↳ Für "harvest" gilt $"{n} Stück · {Content.Quality[Game.Grade…
+                (SeedCrop(bed.Crop)?"Für Saatgut die Pflanzen stehen lassen.":"Die Ernte räumt das Beet."),  // ↳ Ergänzt den Wert für detail
+            "weed"=>"Unkraut entfernen. Deine Kultur bleibt stehen.",  // ↳ Für "weed" gilt "Unkraut entfernen. Deine Kultur bleibt…
+            _=>"Schädlinge ablesen und befallene Triebe entfernen. Alte Schäden bleiben sichtbar."  // ↳ Für _ gilt "Schädlinge ablesen und befallene Triebe…
+        };  // ↳ Ende von BedWorkAt
+        string blocked=place.Owner!=0?"Nur auf dem eigenen Hof möglich.":  // ↳ Initialisiert blocked mit je nach place.Owner!=0 entweder "Nur auf dem… oder !CanPlanMorning?"…
+            !CanPlanMorning?"Beende zuerst den laufenden Auftrag.":  // ↳ Ergänzt den Wert für blocked
+            n>Capacity-Stock?"Erst Platz im Lager schaffen.":  // ↳ Verknüpft die Teilausdrücke mit >
+            bed.Ready&&Picking(bed)>LoadLimit?"Die Ernte passt nicht in den Transportbehälter.":  // ↳ Verknüpft die Teilausdrücke mit &&
+            Map.Find(Player.At,place.Door)==null||bed.Ready&&Map.Find(place.Door,Home.Door)==null?  // ↳ Verknüpft die Teilausdrücke mit ||
+                "Der Arbeitsweg ist versperrt.":"";  // ↳ Ergänzt den Wert für blocked
+        if(blocked==""){  // ↳ Führt den Zweig aus, wenn blocked==""
+            var status=StageTask([],tool,place.At,"",0,100,null);  // ↳ Initialisiert status mit StageTask([],tool,place.At,"",0,100,null)
+            if(!status.Ok)blocked=status.Message;  // ↳ Setzt blocked auf status.Message, falls !status.Ok
+        }  // ↳ Ende von Bedingung blocked==""
+        return new(tool,detail,blocked);  // ↳ Liefert eine neue Instanz mit (tool,detail,blocked)
+    }  // ↳ Ende von BedWorkAt
 
-    public Result ConfirmBedWork(BedAdvice draft)
-    {
-        if(draft.FollowUp is not {Block:""} job||ConsultBed(draft.Id,draft.Dose)!=draft)
-            return Result.No("Die Pflege ist nicht mehr verfügbar. Bitte erneut prüfen.");
-        return Order(job.Tool,By(draft.Id)!.At);
-    }
+    public Result ConfirmBedWork(BedAdvice draft)  // ↳ Definiert ConfirmBedWork mit Rückgabetyp Result
+    {  // ↳ Beginn von ConfirmBedWork
+        if(draft.FollowUp is not {Block:""} job||ConsultBed(draft.Id,draft.Dose)!=draft)  // ↳ Liefert Result.No("Die Pflege ist nicht mehr…, falls draft.FollowUp is not {Block:""}…
+            return Result.No("Die Pflege ist nicht mehr verfügbar. Bitte erneut prüfen.");  // ↳ Liefert Result.No("Die Pflege ist nicht mehr…
+        return Order(job.Tool,By(draft.Id)!.At);  // ↳ Liefert Order(job.Tool,By(draft.Id)!.At)
+    }  // ↳ Ende von ConfirmBedWork
 
-    public Result ConfirmPour(BedAdvice draft)
-    {
-        if(!draft.CanPour||ConsultBed(draft.Id,draft.Dose)!=draft)
-            return Result.No("Menge, Vorrat oder Beet hat sich geändert. Bitte erneut prüfen.");
-        return QueueTask("water",By(draft.Id)!.At,"",0,100,draft.Dose);
-    }
-}
+    public Result ConfirmPour(BedAdvice draft)  // ↳ Definiert ConfirmPour mit Rückgabetyp Result
+    {  // ↳ Beginn von ConfirmPour
+        if(!draft.CanPour||ConsultBed(draft.Id,draft.Dose)!=draft)  // ↳ Liefert Result.No("Menge, Vorrat oder Beet hat…, falls !draft.CanPour||ConsultBed(draft.Id…
+            return Result.No("Menge, Vorrat oder Beet hat sich geändert. Bitte erneut prüfen.");  // ↳ Liefert Result.No("Menge, Vorrat oder Beet hat…
+        return QueueTask("water",By(draft.Id)!.At,"",0,100,draft.Dose);  // ↳ Liefert QueueTask("water",By(draft.Id)!.At,"",0…
+    }  // ↳ Ende von ConfirmPour
+}  // ↳ Ende von Valley
 
-internal sealed class PlantConsult:IBloomAdapter
-{
-    public ActionSpec Spec {get;}=new("botany.bed","botany",Pulse.Condition,Authority.Propose,
-        "Frage am bepflanzten Beet","Kostenlose Auskunft","Nächste Pflege aus Messwerten wählen",
-        "Hängende Blätter haben mehrere mögliche Ursachen","Nutzer prüft Menge und bestätigt selbst",["health"],Priority:8);
-    public Snapshot Read(Valley v,Intention i){
-        if(i.Actor!=0||i.Grade is <0 or >(int)BedTopic.Harvest||i.Ask<0||
-            v.ConsultBed(i.Site,i.Ask==0?null:i.Ask) is not {} a)
-            return Snapshot.Refuse("Kein bepflanztes Beet gewählt.","Pflanze untersuchen.");
-        List<OptionNote> steps=[];
-        if(a.CanPour)steps.Add(new("water","Wurzeln gießen · "+Measures.Show(a.Dose,Unit.Litre)));
-        if(a.FollowUp is {Block:""} work)steps.Add(new(work.Tool,Valley.Label(work.Tool)));
-        steps.Add(new("history","Verlauf und letzte Pflege prüfen"));
-        steps.Add(new("site","Licht, Temperatur und Boden prüfen"));
-        var topic=(BedTopic)i.Grade;
-        var response=a.Explain(topic);
-        string facts=$"{response.Heading} · {Valley.Content.Goods[a.Crop].Name} · {a.Observation} · {a.LastCare} · {response.Finding} · {a.Next}";
-        if(a.FollowUp is {} alt)facts+=" "+alt.Description+" "+alt.Block;
-        string pick=topic==BedTopic.Site?"site":topic==BedTopic.Care||topic==BedTopic.Harvest&&steps[0].Id!="harvest"?"history":steps[0].Id;
-        var finding=topic switch{
-            BedTopic.Site=>a.Exposure,BedTopic.Harvest=>a.Ripeness,
-            BedTopic.Care=>a.LastWater,BedTopic.Water=>a.Outlook,_=>a.Cause
-        };
-        var evidence=$"{response.Heading} · {Valley.Content.Goods[a.Crop].Name} · {a.Observation} · {a.LastCare} · {finding}";
-        if(a.Missing==0)evidence+=" · Nicht gießen";
-        else evidence+=" · Bedarf "+Measures.Show(a.Missing,Unit.Litre)+" · Vorrat "+Measures.Show(v.S.Water.Can+v.S.Water.Well,Unit.Litre);
-        return new(facts,"",a.Stamp+facts+evidence,steps,pick,response.Finding,a.Next){GardenFacts=evidence};
-    }
-    public Result Check(Valley v,Intention i,OptionNote choice)=>Result.Yes(choice.Label);
-    public Result Execute(Valley v,Intention i,OptionNote choice)=>Result.No("Pflanzenrat ist nur eine Auskunft.");
-}
+internal sealed class PlantConsult:IBloomAdapter  // ↳ Definiert die Klasse PlantConsult mit IBloomAdapter
+{  // ↳ Beginn von PlantConsult
+    public ActionSpec Spec {get;}=new("botany.bed","botany",Pulse.Condition,Authority.Propose,  // ↳ Definiert die Eigenschaft Spec vom Typ ActionSpec
+        "Frage am bepflanzten Beet","Kostenlose Auskunft","Nächste Pflege aus Messwerten wählen",  // ↳ Übergibt "Frage am bepflanzten Beet"
+        "Hängende Blätter haben mehrere mögliche Ursachen","Nutzer prüft Menge und bestätigt selbst",["health"],Priority:8);  // ↳ Übergibt "Hängende Blätter haben mehrere mögliche…
+    public Snapshot Read(Valley v,Intention i){  // ↳ Definiert Read mit Rückgabetyp Snapshot
+        if(i.Actor!=0||i.Grade is <0 or >(int)BedTopic.Harvest||i.Ask<0||  // ↳ Liefert Snapshot.Refuse("Kein bepflanztes Beet…, falls i.Actor!=0||i.Grade is <0 or >(int…
+            v.ConsultBed(i.Site,i.Ask==0?null:i.Ask) is not {} a)  // ↳ Ruft v.ConsultBed auf
+            return Snapshot.Refuse("Kein bepflanztes Beet gewählt.","Pflanze untersuchen.");  // ↳ Liefert Snapshot.Refuse("Kein bepflanztes Beet…
+        List<OptionNote> steps=[];  // ↳ Initialisiert steps mit []
+        if(a.CanPour)steps.Add(new("water","Wurzeln gießen · "+Measures.Show(a.Dose,Unit.Litre)));  // ↳ Ergänzt new("water","Wurzeln gießen · "… in steps, falls a.CanPour
+        if(a.FollowUp is {Block:""} work)steps.Add(new(work.Tool,Valley.Label(work.Tool)));  // ↳ Ergänzt new(work.Tool,Valley.Label(work… in steps, falls a.FollowUp is {Block:""} work
+        steps.Add(new("history","Verlauf und letzte Pflege prüfen"));  // ↳ Ergänzt new("history","Verlauf und… in steps
+        steps.Add(new("site","Licht, Temperatur und Boden prüfen"));  // ↳ Ergänzt new("site","Licht, Temperatur… in steps
+        var topic=(BedTopic)i.Grade;  // ↳ Initialisiert topic mit (BedTopic)i.Grade
+        var response=a.Explain(topic);  // ↳ Initialisiert response mit a.Explain(topic)
+        string facts=$"{response.Heading} · {Valley.Content.Goods[a.Crop].Name} · {a.Observation} · {a.LastCare} · {response.Finding} · {a.Next}";  // ↳ Initialisiert facts mit $"{response.Heading} · {Valley.Content…
+        if(a.FollowUp is {} alt)facts+=" "+alt.Description+" "+alt.Block;  // ↳ Ergänzt facts um " "+alt.Description+" "+alt…, falls a.FollowUp is {} alt
+        string pick=topic==BedTopic.Site?"site":topic==BedTopic.Care||topic==BedTopic.Harvest&&steps[0].Id!="harvest"?"history":steps[0].Id;  // ↳ Initialisiert pick mit je nach topic==BedTopic.Site entweder "site" oder topic==BedTopic…
+        var finding=topic switch{  // ↳ Initialisiert finding mit den passenden Fall für topic
+            BedTopic.Site=>a.Exposure,BedTopic.Harvest=>a.Ripeness,  // ↳ Für BedTopic.Site gilt a.Exposure
+            BedTopic.Care=>a.LastWater,BedTopic.Water=>a.Outlook,_=>a.Cause  // ↳ Für BedTopic.Care gilt a.LastWater
+        };  // ↳ Ende von Read
+        var evidence=$"{response.Heading} · {Valley.Content.Goods[a.Crop].Name} · {a.Observation} · {a.LastCare} · {finding}";  // ↳ Initialisiert evidence mit $"{response.Heading} · {Valley.Content…
+        if(a.Missing==0)evidence+=" · Nicht gießen";  // ↳ Ergänzt evidence um " · Nicht gießen", falls a.Missing==0
+        else evidence+=" · Bedarf "+Measures.Show(a.Missing,Unit.Litre)+" · Vorrat "+Measures.Show(v.S.Water.Can+v.S.Water.Well,Unit.Litre);  // ↳ Führt den Alternativzweig aus
+        return new(facts,"",a.Stamp+facts+evidence,steps,pick,response.Finding,a.Next){GardenFacts=evidence};  // ↳ Liefert eine neue Instanz mit (facts,"",a.Stamp+facts+evidence,steps…
+    }  // ↳ Ende von Read
+    public Result Check(Valley v,Intention i,OptionNote choice)=>Result.Yes(choice.Label);  // ↳ Check liefert Result.Yes(choice.Label)
+    public Result Execute(Valley v,Intention i,OptionNote choice)=>Result.No("Pflanzenrat ist nur eine Auskunft.");  // ↳ Execute liefert Result.No("Pflanzenrat ist nur eine…
+}  // ↳ Ende von PlantConsult

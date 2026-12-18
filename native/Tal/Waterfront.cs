@@ -1,217 +1,217 @@
-using Godot;
-namespace Tal;
+using Godot;  // ↳ Importiert Godot
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public static partial class Architecture
-{
+public static partial class Architecture  // ↳ Definiert die Klasse Architecture
+{  // ↳ Beginn von Architecture
     // Riparian bank, deck, boulders, reeds and fish share the town's material library.
-    internal static ArrayMesh Bank(Site b,bool filter){
-        var mesh=new Builder(unchecked(7313+1459*b.Id));
-        mesh.Shore(b.Width,b.Depth,filter,b.Kind=="lake");
-        return mesh.Finish();
-    }
-    internal static (ArrayMesh pads,ArrayMesh flowers) WaterLilies(Site b){
-        var pads=new Builder(unchecked(1957+1459*b.Id));
-        var petals=new Builder(unchecked(2389+811*b.Id));
-        pads.Colonies(b.Width,b.Depth,petals);
-        return (pads.Finish(),petals.Finish());
-    }
-    internal static ArrayMesh SwimMesh(string key){
-        if(!bundles.TryGetValue(key,out var product)){
-            var b=new Builder();b.FishBody(key);bundles.Add(key,product=b.Finish());
-        }
-        return product;
-    }
-    sealed partial class Builder
-    {
-        public void FishBody(string key){
-            var back=key=="carp"?new Color("97734a"):new Color("48654b");
-            var fin=key=="carp"?new Color("bc7339"):new Color("65754f");
-            var belly=new Color("cec6a4");
+    internal static ArrayMesh Bank(Site b,bool filter){  // ↳ Definiert Bank mit Rückgabetyp ArrayMesh
+        var mesh=new Builder(unchecked(7313+1459*b.Id));  // ↳ Initialisiert mesh mit ein neues Objekt vom Typ Builder
+        mesh.Shore(b.Width,b.Depth,filter,b.Kind=="lake");  // ↳ Ruft mesh.Shore auf
+        return mesh.Finish();  // ↳ Liefert mesh.Finish()
+    }  // ↳ Ende von Bank
+    internal static (ArrayMesh pads,ArrayMesh flowers) WaterLilies(Site b){  // ↳ Definiert WaterLilies mit Rückgabetyp (ArrayMesh pads,ArrayMesh flowers)
+        var pads=new Builder(unchecked(1957+1459*b.Id));  // ↳ Initialisiert pads mit ein neues Objekt vom Typ Builder
+        var petals=new Builder(unchecked(2389+811*b.Id));  // ↳ Initialisiert petals mit ein neues Objekt vom Typ Builder
+        pads.Colonies(b.Width,b.Depth,petals);  // ↳ Ruft pads.Colonies auf
+        return (pads.Finish(),petals.Finish());  // ↳ Liefert (pads.Finish(),petals.Finish())
+    }  // ↳ Ende von WaterLilies
+    internal static ArrayMesh SwimMesh(string key){  // ↳ Definiert SwimMesh mit Rückgabetyp ArrayMesh
+        if(!bundles.TryGetValue(key,out var product)){  // ↳ Führt den Zweig aus, wenn !bundles.TryGetValue(key,out var product…
+            var b=new Builder();b.FishBody(key);bundles.Add(key,product=b.Finish());  // ↳ Initialisiert b mit ein neues Objekt vom Typ Builder
+        }  // ↳ Ende von Bedingung !bundles.TryGetValue(key,out var…
+        return product;  // ↳ Liefert product
+    }  // ↳ Ende von SwimMesh
+    sealed partial class Builder  // ↳ Definiert die Klasse Builder
+    {  // ↳ Beginn von Builder
+        public void FishBody(string key){  // ↳ Definiert die Aktion FishBody
+            var back=key=="carp"?new Color("97734a"):new Color("48654b");  // ↳ Initialisiert back mit je nach key=="carp" entweder new Color… oder new Color…
+            var fin=key=="carp"?new Color("bc7339"):new Color("65754f");  // ↳ Initialisiert fin mit je nach key=="carp" entweder new Color… oder new Color…
+            var belly=new Color("cec6a4");  // ↳ Initialisiert belly mit ein neues Objekt vom Typ Color
             // Nose to caudal peduncle. One continuous elliptical section per station.
-            float[] length=[.172f,.14f,.092f,.04f,-.044f,-.108f,-.15f];
-            float[] radius=[.003f,.019f,.031f,.036f,.03f,.014f,.009f];
-            Vector3 P(int j,int i){
-                float a=i*Mathf.Tau/12;
-                return new(length[j],.041f+radius[j]*1.37f*Mathf.Cos(a),radius[j]*Mathf.Sin(a));
-            }
-            for(int j=0;j<6;j++)for(int i=0;i<12;i++){
-                var a=P(j,i);var q=P(j,i+1);
-                var n=(a+q)*.5f-Y*.041f;
-                Panel(Coat.Lime,Vary(n.Y>=0?back:belly,.13f),new(0,n.Y,n.Z),a,q,P(j+1,i+1),P(j+1,i));
-            }
-            for(int side=-1;side<=1;side+=2){
-                Round(new(.122f,.054f,.024f*side),.006f,.006f,shadow);
-                Panel(Coat.Lime,fin,Y,new(.068f,.039f,side*.022f),new(.012f,.02f,side*.066f),new(.021f,.034f,side*.021f));
-                Panel(Coat.Lime,fin,side*Z,new(-.14f,.04f,0),new(-.209f,.096f,0),new(-.193f,.041f,0),new(-.206f,.004f,0));
-                Panel(Coat.Lime,back,side*Z,new(.04f,.084f,0),new(-.046f,.108f,0),new(-.093f,.055f,0));
-            }
-        }
+            float[] length=[.172f,.14f,.092f,.04f,-.044f,-.108f,-.15f];  // ↳ Initialisiert length mit [.172f,.14f,.092f,.04f,-.044f,-.108f,-.15f…
+            float[] radius=[.003f,.019f,.031f,.036f,.03f,.014f,.009f];  // ↳ Initialisiert radius mit [.003f,.019f,.031f,.036f,.03f,.014f,.009f]
+            Vector3 P(int j,int i){  // ↳ Definiert die lokale Funktion P
+                float a=i*Mathf.Tau/12;  // ↳ Initialisiert a mit i*Mathf.Tau/12
+                return new(length[j],.041f+radius[j]*1.37f*Mathf.Cos(a),radius[j]*Mathf.Sin(a));  // ↳ Liefert eine neue Instanz mit (length[j],.041f+radius[j]*1.37f*Mathf.Cos…
+            }  // ↳ Ende von P
+            for(int j=0;j<6;j++)for(int i=0;i<12;i++){  // ↳ Wiederholt den Schritt, solange j<6
+                var a=P(j,i);var q=P(j,i+1);  // ↳ Initialisiert a mit P(j,i)
+                var n=(a+q)*.5f-Y*.041f;  // ↳ Initialisiert n mit (a+q)*.5f-Y*.041f
+                Panel(Coat.Lime,Vary(n.Y>=0?back:belly,.13f),new(0,n.Y,n.Z),a,q,P(j+1,i+1),P(j+1,i));  // ↳ Ruft Panel auf
+            }  // ↳ Ende von Zählschleife
+            for(int side=-1;side<=1;side+=2){  // ↳ Wiederholt den Schritt, solange side<=1
+                Round(new(.122f,.054f,.024f*side),.006f,.006f,shadow);  // ↳ Ruft Round auf
+                Panel(Coat.Lime,fin,Y,new(.068f,.039f,side*.022f),new(.012f,.02f,side*.066f),new(.021f,.034f,side*.021f));  // ↳ Ruft Panel auf
+                Panel(Coat.Lime,fin,side*Z,new(-.14f,.04f,0),new(-.209f,.096f,0),new(-.193f,.041f,0),new(-.206f,.004f,0));  // ↳ Ruft Panel auf
+                Panel(Coat.Lime,back,side*Z,new(.04f,.084f,0),new(-.046f,.108f,0),new(-.093f,.055f,0));  // ↳ Ruft Panel auf
+            }  // ↳ Ende von Zählschleife
+        }  // ↳ Ende von FishBody
         // Curved leaves are anchored at the waterline. The last third bends
         // outwards independently of the direction of the submerged stem.
-        void Reed(Vector3 root,float height,float angle,Color green){
-            if(!surfaces.TryGetValue(Coat.Herb,out var s))surfaces[Coat.Herb]=s=new();
-            int first=s.position.Count;
-            var outwards=X.Rotated(Y,angle);
-            float width=Rand(.007f,.015f),bend=Rand(.17f,.81f);
-            const int steps=5;
-            for(int k=0;k<=steps;k++){
-                float t=k/(float)steps;
-                var centre=root+height*(Y*(t-.43f*bend*t*t*t)+outwards*(t*t*bend+.077f*t));
-                var across=Z.Rotated(Y,angle+t*.84f);
-                var normal=across.Cross(Y*(1-1.29f*bend*t*t)+outwards*(.077f+2*t*bend)).Normalized();
-                var side=width*(.03f+.97f*MathF.Sqrt(1-t))*across;
-                var c=Tone(green,.57f+.56f*t);
-                s.Add(centre-side,normal,new(-1,t),c);
-                s.Add(centre+side,normal,new(1,t),c);
-                if(k==0)continue;
-                int n=first+(k-1)*2;
-                s.indices.AddRange([n,n+2,n+1,n+1,n+2,n+3]);
-            }
-            int mid=first+4,tip=first+steps*2;
-            s.far.AddRange([first,mid,first+1,first+1,mid,mid+1,mid,tip,mid+1]);
-        }
-        void Lily(Vector3 centre,float size,Builder? petals){
-            float angle=Rand(0,Mathf.Tau);
-            Color leaf=Vary(new("4f7934"),.22f);
-            const int count=21;
-            Vector3 Rim(int i){
-                float theta=i*(Mathf.Tau-.39f)/count;
-                float radius=size*(.81f+.21f*MathF.Sin(theta*.54f)+.037f*MathF.Sin(theta*5));
-                return centre+X.Rotated(Y,angle+theta)*radius+Y*(.004f+.0033f*MathF.Cos(theta*6));
-            }
-            for(int i=0;i<count;i++){
-                var rim=Rim(i);var next=Rim(i+1);
-                Panel(Coat.Stoneware,Tone(leaf,.91f+.08f*MathF.Sin(i*2.7f)),Y,centre,rim,next);
-                if(i%3==0)
-                    Panel(Coat.Stoneware,Tone(leaf,1.3f),Y,centre+Y*.0003f,rim+Y*.0003f,rim.Lerp(next,.079f)+Y*.0003f);
-            }
-            if(petals==null)return;
-            var cup=centre+Y*.006f;
-            for(int ring=0;ring<2;ring++)
-                for(int i=0;i<9;i++){
-                    var ray=X.Rotated(Y,angle+.42f*ring+i*Mathf.Tau/9);
-                    petals.Lamina(cup,cup+size*(ray*(.49f-.22f*ring)+Y*(.31f+.22f*ring)),Y,
-                        .124f*size,Vary(ring==1?new("fae3c3"):new("fffaf3"),.05f),true);
-                }
-            petals.Turn(cup,cup+Y*(size*.298f),size*.145f,size*.106f,new("e7b141"),Coat.Stoneware);
-        }
-        void Pebble(Vector3 root,float radius,float height,Color stone){
-            float phase=Rand(-1,1);
-            var top=root+Y*height+X*phase*.23f*radius;
-            const int n=9;
-            Vector3 Side(int i,float band){
-                float a=i*Mathf.Tau/n;
-                var dir=X.Rotated(Y,a+phase);
-                dir.Z*=.77f;
-                return root+dir*(radius*(1-.27f*band+.08f*MathF.Cos(a*3+phase)))+
-                    Y*(height*(-.58f+band*(1.3f+.08f*MathF.Sin(a*4))));
-            }
-            for(int i=0;i<n;i++){
-                var a=Side(i,1);var b=Side(i+1,1);
-                Panel(Coat.RiverStone,stone,Y,a,b,top);
-                Panel(Coat.RiverStone,Tone(stone,.71f),a+b-2*root-Y*height,a,Side(i,0),Side(i+1,0),b);
-            }
-        }
-        public void Shore(float w,float d,bool planted,bool publicWater){
-            Vector3 Edge(float t,float scale,float h)=>PoolView.Coast(t,w,d)*scale+Y*h;
-            for(int i=0;i<PoolView.Segments;i++){
-                float a=i*Mathf.Tau/PoolView.Segments,b=(i+1)*Mathf.Tau/PoolView.Segments;
-                var bank=Vary(new("524e38"),.12f);
-                Panel(Coat.RiverStone,bank,Y,Edge(a,.938f,.05f),Edge(b,.938f,.05f),Edge(b,1.02f,.153f),Edge(a,1.02f,.153f));
-                Panel(Coat.RiverStone,Vary(new("625846"),.12f),Y,Edge(a,1.02f,.153f),Edge(b,1.02f,.153f),Edge(b,1.139f+.045f*MathF.Sin(13*b),-.04f),Edge(a,1.139f+.045f*MathF.Sin(13*a),-.04f));
-                var p=Edge(a,1,.117f);
-                if(p.Z>0&&Math.Abs(p.X)<.81f)continue;
-                if(rnd.NextDouble()<.55f)
-                    Pebble(p,Rand(.061f,.17f),Rand(.038f,.108f),Vary(stone.Darkened(.19f),.32f));
-                bool dense=planted&&p.Z<0;
-                float cover=.55f*MathF.Sin(a*5+w)+.36f*MathF.Cos(a*11);
-                if(!dense&&cover+Rand(-.66f,.66f)<.14f)continue;
-                float high=(dense?.93f:.41f)*Rand(.64f,1.24f);
-                int count=rnd.Next(dense?12:5,dense?23:14);
-                for(int j=0;j<count;j++){
-                    var root=p+new Vector3(Rand(-.098f,.098f),0,Rand(-.098f,.098f));
-                    var tip=root+new Vector3(Rand(-.14f,.14f),Rand(high*.35f,high),Rand(-.14f,.14f));
-                    var color=Vary(j==0?new("938143"):new("687c35"),.32f);
-                    Reed(root,tip.Y-root.Y,Rand(0,Mathf.Tau),color);
-                    if(dense&&j%6==0){
-                        Turn(root,tip,.008f,.005f,color,Coat.Lime,5,false);
-                        Turn(tip,tip+(tip-root)*.18f,.021f,.014f,Vary(new("79532e")),Coat.Lime,6);
-                    }
-                }
-            }
+        void Reed(Vector3 root,float height,float angle,Color green){  // ↳ Definiert die Aktion Reed
+            if(!surfaces.TryGetValue(Coat.Herb,out var s))surfaces[Coat.Herb]=s=new();  // ↳ Setzt surfaces[Coat.Herb] auf s=new(), falls !surfaces.TryGetValue(Coat.Herb,out var…
+            int first=s.position.Count;  // ↳ Initialisiert first mit s.position.Count
+            var outwards=X.Rotated(Y,angle);  // ↳ Initialisiert outwards mit X.Rotated(Y,angle)
+            float width=Rand(.007f,.015f),bend=Rand(.17f,.81f);  // ↳ Legt width, bend vom Typ float an
+            const int steps=5;  // ↳ Initialisiert steps mit 5
+            for(int k=0;k<=steps;k++){  // ↳ Wiederholt den Schritt, solange k<=steps
+                float t=k/(float)steps;  // ↳ Initialisiert t mit k/(float)steps
+                var centre=root+height*(Y*(t-.43f*bend*t*t*t)+outwards*(t*t*bend+.077f*t));  // ↳ Initialisiert centre mit root+height*(Y*(t-.43f*bend*t*t*t)…
+                var across=Z.Rotated(Y,angle+t*.84f);  // ↳ Initialisiert across mit Z.Rotated(Y,angle+t*.84f)
+                var normal=across.Cross(Y*(1-1.29f*bend*t*t)+outwards*(.077f+2*t*bend)).Normalized();  // ↳ Initialisiert normal mit across.Cross(Y*(1-1.29f*bend*t*t)…
+                var side=width*(.03f+.97f*MathF.Sqrt(1-t))*across;  // ↳ Initialisiert side mit width*(.03f+.97f*MathF.Sqrt(1-t))*across
+                var c=Tone(green,.57f+.56f*t);  // ↳ Initialisiert c mit Tone(green,.57f+.56f*t)
+                s.Add(centre-side,normal,new(-1,t),c);  // ↳ Ergänzt centre-side in s
+                s.Add(centre+side,normal,new(1,t),c);  // ↳ Ergänzt centre+side in s
+                if(k==0)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls k==0
+                int n=first+(k-1)*2;  // ↳ Initialisiert n mit first+(k-1)*2
+                s.indices.AddRange([n,n+2,n+1,n+1,n+2,n+3]);  // ↳ Ruft s.indices.AddRange auf
+            }  // ↳ Ende von Zählschleife
+            int mid=first+4,tip=first+steps*2;  // ↳ Legt mid, tip vom Typ int an
+            s.far.AddRange([first,mid,first+1,first+1,mid,mid+1,mid,tip,mid+1]);  // ↳ Ruft s.far.AddRange auf
+        }  // ↳ Ende von Reed
+        void Lily(Vector3 centre,float size,Builder? petals){  // ↳ Definiert die Aktion Lily
+            float angle=Rand(0,Mathf.Tau);  // ↳ Initialisiert angle mit Rand(0,Mathf.Tau)
+            Color leaf=Vary(new("4f7934"),.22f);  // ↳ Initialisiert leaf mit Vary(new("4f7934"),.22f)
+            const int count=21;  // ↳ Initialisiert count mit 21
+            Vector3 Rim(int i){  // ↳ Definiert die lokale Funktion Rim
+                float theta=i*(Mathf.Tau-.39f)/count;  // ↳ Initialisiert theta mit i*(Mathf.Tau-.39f)/count
+                float radius=size*(.81f+.21f*MathF.Sin(theta*.54f)+.037f*MathF.Sin(theta*5));  // ↳ Initialisiert radius mit size*(.81f+.21f*MathF.Sin(theta*.54f)+…
+                return centre+X.Rotated(Y,angle+theta)*radius+Y*(.004f+.0033f*MathF.Cos(theta*6));  // ↳ Liefert centre+X.Rotated(Y,angle+theta)*radius+Y*(…
+            }  // ↳ Ende von Rim
+            for(int i=0;i<count;i++){  // ↳ Wiederholt den Schritt, solange i<count
+                var rim=Rim(i);var next=Rim(i+1);  // ↳ Initialisiert rim mit Rim(i)
+                Panel(Coat.Stoneware,Tone(leaf,.91f+.08f*MathF.Sin(i*2.7f)),Y,centre,rim,next);  // ↳ Ruft Panel auf
+                if(i%3==0)  // ↳ Ruft Panel auf, falls i%3==0
+                    Panel(Coat.Stoneware,Tone(leaf,1.3f),Y,centre+Y*.0003f,rim+Y*.0003f,rim.Lerp(next,.079f)+Y*.0003f);  // ↳ Ruft Panel auf
+            }  // ↳ Ende von Zählschleife
+            if(petals==null)return;  // ↳ Beendet den Aufruf, falls petals==null
+            var cup=centre+Y*.006f;  // ↳ Initialisiert cup mit centre+Y*.006f
+            for(int ring=0;ring<2;ring++)  // ↳ Wiederholt den Schritt, solange ring<2
+                for(int i=0;i<9;i++){  // ↳ Wiederholt den Schritt, solange i<9
+                    var ray=X.Rotated(Y,angle+.42f*ring+i*Mathf.Tau/9);  // ↳ Initialisiert ray mit X.Rotated(Y,angle+.42f*ring+i*Mathf.Tau/9)
+                    petals.Lamina(cup,cup+size*(ray*(.49f-.22f*ring)+Y*(.31f+.22f*ring)),Y,  // ↳ Ruft petals.Lamina auf
+                        .124f*size,Vary(ring==1?new("fae3c3"):new("fffaf3"),.05f),true);  // ↳ Übergibt .124f*size
+                }  // ↳ Ende von Zählschleife
+            petals.Turn(cup,cup+Y*(size*.298f),size*.145f,size*.106f,new("e7b141"),Coat.Stoneware);  // ↳ Ruft petals.Turn auf
+        }  // ↳ Ende von Lily
+        void Pebble(Vector3 root,float radius,float height,Color stone){  // ↳ Definiert die Aktion Pebble
+            float phase=Rand(-1,1);  // ↳ Initialisiert phase mit Rand(-1,1)
+            var top=root+Y*height+X*phase*.23f*radius;  // ↳ Initialisiert top mit root+Y*height+X*phase*.23f*radius
+            const int n=9;  // ↳ Initialisiert n mit 9
+            Vector3 Side(int i,float band){  // ↳ Definiert die lokale Funktion Side
+                float a=i*Mathf.Tau/n;  // ↳ Initialisiert a mit i*Mathf.Tau/n
+                var dir=X.Rotated(Y,a+phase);  // ↳ Initialisiert dir mit X.Rotated(Y,a+phase)
+                dir.Z*=.77f;  // ↳ Multipliziert dir.Z mit .77f
+                return root+dir*(radius*(1-.27f*band+.08f*MathF.Cos(a*3+phase)))+  // ↳ Liefert root+dir*(radius*(1-.27f*band+.08f*MathF…
+                    Y*(height*(-.58f+band*(1.3f+.08f*MathF.Sin(a*4))));  // ↳ Verknüpft die Teilausdrücke mit *
+            }  // ↳ Ende von Side
+            for(int i=0;i<n;i++){  // ↳ Wiederholt den Schritt, solange i<n
+                var a=Side(i,1);var b=Side(i+1,1);  // ↳ Initialisiert a mit Side(i,1)
+                Panel(Coat.RiverStone,stone,Y,a,b,top);  // ↳ Ruft Panel auf
+                Panel(Coat.RiverStone,Tone(stone,.71f),a+b-2*root-Y*height,a,Side(i,0),Side(i+1,0),b);  // ↳ Ruft Panel auf
+            }  // ↳ Ende von Zählschleife
+        }  // ↳ Ende von Pebble
+        public void Shore(float w,float d,bool planted,bool publicWater){  // ↳ Definiert die Aktion Shore
+            Vector3 Edge(float t,float scale,float h)=>PoolView.Coast(t,w,d)*scale+Y*h;  // ↳ Definiert die lokale Funktion Edge
+            for(int i=0;i<PoolView.Segments;i++){  // ↳ Wiederholt den Schritt, solange i<PoolView.Segments
+                float a=i*Mathf.Tau/PoolView.Segments,b=(i+1)*Mathf.Tau/PoolView.Segments;  // ↳ Legt a, b vom Typ float an
+                var bank=Vary(new("524e38"),.12f);  // ↳ Initialisiert bank mit Vary(new("524e38"),.12f)
+                Panel(Coat.RiverStone,bank,Y,Edge(a,.938f,.05f),Edge(b,.938f,.05f),Edge(b,1.02f,.153f),Edge(a,1.02f,.153f));  // ↳ Ruft Panel auf
+                Panel(Coat.RiverStone,Vary(new("625846"),.12f),Y,Edge(a,1.02f,.153f),Edge(b,1.02f,.153f),Edge(b,1.139f+.045f*MathF.Sin(13*b),-.04f),Edge(a,1.139f+.045f*MathF.Sin(13*a),-.04f));  // ↳ Ruft Panel auf
+                var p=Edge(a,1,.117f);  // ↳ Initialisiert p mit Edge(a,1,.117f)
+                if(p.Z>0&&Math.Abs(p.X)<.81f)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls p.Z>0&&Math.Abs(p.X)<.81f
+                if(rnd.NextDouble()<.55f)  // ↳ Ruft Pebble auf, falls rnd.NextDouble()<.55f
+                    Pebble(p,Rand(.061f,.17f),Rand(.038f,.108f),Vary(stone.Darkened(.19f),.32f));  // ↳ Ruft Pebble auf
+                bool dense=planted&&p.Z<0;  // ↳ Initialisiert dense mit planted&&p.Z<0
+                float cover=.55f*MathF.Sin(a*5+w)+.36f*MathF.Cos(a*11);  // ↳ Initialisiert cover mit .55f*MathF.Sin(a*5+w)+.36f*MathF.Cos(a*11)
+                if(!dense&&cover+Rand(-.66f,.66f)<.14f)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !dense&&cover+Rand(-.66f,.66f)<.14f
+                float high=(dense?.93f:.41f)*Rand(.64f,1.24f);  // ↳ Initialisiert high mit (dense?.93f:.41f)*Rand(.64f,1.24f)
+                int count=rnd.Next(dense?12:5,dense?23:14);  // ↳ Initialisiert count mit rnd.Next(dense?12:5,dense?23:14)
+                for(int j=0;j<count;j++){  // ↳ Wiederholt den Schritt, solange j<count
+                    var root=p+new Vector3(Rand(-.098f,.098f),0,Rand(-.098f,.098f));  // ↳ Initialisiert root mit p+new Vector3(Rand(-.098f,.098f),0,Rand(-…
+                    var tip=root+new Vector3(Rand(-.14f,.14f),Rand(high*.35f,high),Rand(-.14f,.14f));  // ↳ Initialisiert tip mit root+new Vector3(Rand(-.14f,.14f),Rand…
+                    var color=Vary(j==0?new("938143"):new("687c35"),.32f);  // ↳ Initialisiert color mit Vary(j==0?new("938143"):new("687c35"),.32f…
+                    Reed(root,tip.Y-root.Y,Rand(0,Mathf.Tau),color);  // ↳ Ruft Reed auf
+                    if(dense&&j%6==0){  // ↳ Führt den Zweig aus, wenn dense&&j%6==0
+                        Turn(root,tip,.008f,.005f,color,Coat.Lime,5,false);  // ↳ Ruft Turn auf
+                        Turn(tip,tip+(tip-root)*.18f,.021f,.014f,Vary(new("79532e")),Coat.Lime,6);  // ↳ Ruft Turn auf
+                    }  // ↳ Ende von Bedingung dense&&j%6==0
+                }  // ↳ Ende von Zählschleife
+            }  // ↳ Ende von Zählschleife
             // The exposed edge yields to gravel at the water line. Keep the landing clear.
-            for(int i=0;i<PoolView.Segments;i++){
-                float t=i*Mathf.Tau/PoolView.Segments;
-                var rim=Edge(t,1.037f,.113f);
-                if(rim.Z>0&&Math.Abs(rim.X)<.76f)continue;
-                if(MathF.Sin(17*t)+MathF.Cos(5*t)>.68f)continue;
-                for(int k=0;k<3;k++){
-                    var root=Edge(t+k*.014f,1.023f+.011f*k,.137f-k*.02f);
-                    Pebble(root,Rand(.024f,.059f),Rand(.018f,.041f),Vary(new Color("756453"),.33f));
-                }
-            }
+            for(int i=0;i<PoolView.Segments;i++){  // ↳ Wiederholt den Schritt, solange i<PoolView.Segments
+                float t=i*Mathf.Tau/PoolView.Segments;  // ↳ Initialisiert t mit i*Mathf.Tau/PoolView.Segments
+                var rim=Edge(t,1.037f,.113f);  // ↳ Initialisiert rim mit Edge(t,1.037f,.113f)
+                if(rim.Z>0&&Math.Abs(rim.X)<.76f)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls rim.Z>0&&Math.Abs(rim.X)<.76f
+                if(MathF.Sin(17*t)+MathF.Cos(5*t)>.68f)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls MathF.Sin(17*t)+MathF.Cos(5*t)>.68f
+                for(int k=0;k<3;k++){  // ↳ Wiederholt den Schritt, solange k<3
+                    var root=Edge(t+k*.014f,1.023f+.011f*k,.137f-k*.02f);  // ↳ Initialisiert root mit Edge(t+k*.014f,1.023f+.011f*k,.137f-k*.02f…
+                    Pebble(root,Rand(.024f,.059f),Rand(.018f,.041f),Vary(new Color("756453"),.33f));  // ↳ Ruft Pebble auf
+                }  // ↳ Ende von Zählschleife
+            }  // ↳ Ende von Zählschleife
             // Larch landing, galvanized caps and anti-slip treads at the real access side.
-            float inset=publicWater&&d>4?1.39f:1.04f;
-            for(int side=-1;side<=1;side+=2){
-                Box(.49f*side,.068f,(d-inset)*.5f,.081f,.13f,inset,old);
-                Box(.49f*side,.011f,d*.5f-.092f,.153f,.16f,.176f,stone,Coat.RiverStone);
-                float z=d*.5f-inset+.115f;
-                Turn(new(.547f*side,0,z),new(.547f*side,.32f,z),.072f,.071f,old,Coat.Timber);
-                Turn(new(.547f*side,.32f,z),new(.547f*side,.34f,z),.074f,.075f,zinc);
-            }
-            Box(0,.068f,d*.5f-.036f,1.18f,.128f,.059f,old);
-            int boards=publicWater?11:8;
-            for(int k=0;k<boards;k++){
-                float mid=d*.5f-(k+.5f)*inset/boards;
-                Box(0,.154f,mid,1.23f,.044f,inset/boards-.009f,Vary(new("ad8864")));
-                for(int s=-1;s<=1;s+=2){
-                    var screw=new Vector3(.49f*s,.176f,mid);
-                    Turn(screw,screw+Y*.002f,.011f,.0095f,zinc,Coat.Iron,6);
-                }
-            }
-            if(publicWater){
-                float z=d*.5f-.25f;
-                foreach(float x in new[]{-.89f,-1.47f})Box(x,.57f,z,.053f,1.16f,.053f,zinc,Coat.Iron);
-                Box(-1.18f,1.03f,z,.743f,.417f,.056f,reflect,Coat.Iron);
-                Box(-1.18f,1.03f,z+.028f,.705f,.375f,.004f,chalk,Coat.Lime);
-            }
-        }
-        public void Colonies(float w,float d,Builder petals){
+            float inset=publicWater&&d>4?1.39f:1.04f;  // ↳ Initialisiert inset mit je nach publicWater&&d>4 entweder 1.39f oder 1.04f
+            for(int side=-1;side<=1;side+=2){  // ↳ Wiederholt den Schritt, solange side<=1
+                Box(.49f*side,.068f,(d-inset)*.5f,.081f,.13f,inset,old);  // ↳ Ruft Box auf
+                Box(.49f*side,.011f,d*.5f-.092f,.153f,.16f,.176f,stone,Coat.RiverStone);  // ↳ Ruft Box auf
+                float z=d*.5f-inset+.115f;  // ↳ Initialisiert z mit d*.5f-inset+.115f
+                Turn(new(.547f*side,0,z),new(.547f*side,.32f,z),.072f,.071f,old,Coat.Timber);  // ↳ Ruft Turn auf
+                Turn(new(.547f*side,.32f,z),new(.547f*side,.34f,z),.074f,.075f,zinc);  // ↳ Ruft Turn auf
+            }  // ↳ Ende von Zählschleife
+            Box(0,.068f,d*.5f-.036f,1.18f,.128f,.059f,old);  // ↳ Ruft Box auf
+            int boards=publicWater?11:8;  // ↳ Initialisiert boards mit je nach publicWater entweder 11 oder 8
+            for(int k=0;k<boards;k++){  // ↳ Wiederholt den Schritt, solange k<boards
+                float mid=d*.5f-(k+.5f)*inset/boards;  // ↳ Initialisiert mid mit d*.5f-(k+.5f)*inset/boards
+                Box(0,.154f,mid,1.23f,.044f,inset/boards-.009f,Vary(new("ad8864")));  // ↳ Ruft Box auf
+                for(int s=-1;s<=1;s+=2){  // ↳ Wiederholt den Schritt, solange s<=1
+                    var screw=new Vector3(.49f*s,.176f,mid);  // ↳ Initialisiert screw mit ein neues Objekt vom Typ Vector3
+                    Turn(screw,screw+Y*.002f,.011f,.0095f,zinc,Coat.Iron,6);  // ↳ Ruft Turn auf
+                }  // ↳ Ende von Zählschleife
+            }  // ↳ Ende von Zählschleife
+            if(publicWater){  // ↳ Führt den Zweig aus, wenn publicWater
+                float z=d*.5f-.25f;  // ↳ Initialisiert z mit d*.5f-.25f
+                foreach(float x in new[]{-.89f,-1.47f})Box(x,.57f,z,.053f,1.16f,.053f,zinc,Coat.Iron);  // ↳ Verarbeitet jedes x aus new[]{-.89f,-1.47f}
+                Box(-1.18f,1.03f,z,.743f,.417f,.056f,reflect,Coat.Iron);  // ↳ Ruft Box auf
+                Box(-1.18f,1.03f,z+.028f,.705f,.375f,.004f,chalk,Coat.Lime);  // ↳ Ruft Box auf
+            }  // ↳ Ende von Bedingung publicWater
+        }  // ↳ Ende von Shore
+        public void Colonies(float w,float d,Builder petals){  // ↳ Definiert die Aktion Colonies
             // Place pads in loose colonies. Leave space for the landing and
             // for fish to surface. The two sides of the pond need not match.
-            var pads=new List<(Vector3 centre,float radius)>();
-            int goal=Math.Min(33,(int)(w*d*1.76f));
-            for(int j=0;j<goal*4&&pads.Count<goal;j++){
-                float sign=j%4==0?-1:1;
-                var pos=new Vector3(sign*Rand(.135f,.32f)*w,.117f+Rand(0,.004f),Rand(-.265f,.075f)*d);
-                float r=Rand(.044f,.122f);
-                if(pads.Any(p=>p.centre.DistanceSquaredTo(pos)<Mathf.Pow((p.radius+r)*.91f,2)))continue;
-                Lily(pos,r,r>.078f&&(pads.Count==0||rnd.Next(4)==0)?petals:null);
-                pads.Add((pos,r));
-            }
-        }
-    }
-}
+            var pads=new List<(Vector3 centre,float radius)>();  // ↳ Initialisiert pads mit ein neues Objekt vom Typ List<(Vector3 centre,float radius)>
+            int goal=Math.Min(33,(int)(w*d*1.76f));  // ↳ Initialisiert goal mit den kleineren Wert aus (33,(int)(w*d*1.76f))
+            for(int j=0;j<goal*4&&pads.Count<goal;j++){  // ↳ Wiederholt den Schritt, solange j<goal*4&&pads.Count<goal
+                float sign=j%4==0?-1:1;  // ↳ Initialisiert sign mit je nach j%4==0 entweder -1 oder 1
+                var pos=new Vector3(sign*Rand(.135f,.32f)*w,.117f+Rand(0,.004f),Rand(-.265f,.075f)*d);  // ↳ Initialisiert pos mit ein neues Objekt vom Typ Vector3
+                float r=Rand(.044f,.122f);  // ↳ Initialisiert r mit Rand(.044f,.122f)
+                if(pads.Any(p=>p.centre.DistanceSquaredTo(pos)<Mathf.Pow((p.radius+r)*.91f,2)))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls pads.Any(p=>p.centre.DistanceSquaredTo…
+                Lily(pos,r,r>.078f&&(pads.Count==0||rnd.Next(4)==0)?petals:null);  // ↳ Ruft Lily auf
+                pads.Add((pos,r));  // ↳ Ergänzt (pos,r) in pads
+            }  // ↳ Ende von Zählschleife
+        }  // ↳ Ende von Colonies
+    }  // ↳ Ende von Builder
+}  // ↳ Ende von Architecture
 
-public partial class PoolView : Node3D
-{
-    internal const int Segments=88;
-    readonly List<MultiMesh> groups=[];
-    ShaderMaterial surface=null!;
-    readonly MeshInstance3D foliage=new(){Name="Schwimmblätter"};
-    readonly MeshInstance3D flowers=new(){Name="Blüten"};
-    float w,d;
-    int variation;
-    static float Curve(float t)=>Mathf.Sign(t)*Mathf.Pow(Mathf.Abs(t),.67f);
-    internal static Vector3 Coast(float t,float width,float depth){
-        float shape=.829f+.033f*MathF.Sin(5*t)+.019f*MathF.Cos(11*t)+.013f*MathF.Sin(17*t);
-        return new(Curve(MathF.Cos(t))*width*.5f*shape,0,Curve(MathF.Sin(t))*depth*.5f*shape);
-    }
+public partial class PoolView : Node3D  // ↳ Definiert die Klasse PoolView mit Node3D
+{  // ↳ Beginn von PoolView
+    internal const int Segments=88;  // ↳ Initialisiert Segments mit 88
+    readonly List<MultiMesh> groups=[];  // ↳ Initialisiert groups mit []
+    ShaderMaterial surface=null!;  // ↳ Initialisiert surface mit null!
+    readonly MeshInstance3D foliage=new(){Name="Schwimmblätter"};  // ↳ Initialisiert foliage mit eine neue Instanz mit ()
+    readonly MeshInstance3D flowers=new(){Name="Blüten"};  // ↳ Initialisiert flowers mit eine neue Instanz mit ()
+    float w,d;  // ↳ Legt w, d vom Typ float an
+    int variation;  // ↳ Legt variation vom Typ int an
+    static float Curve(float t)=>Mathf.Sign(t)*Mathf.Pow(Mathf.Abs(t),.67f);  // ↳ Curve liefert Mathf.Sign(t)*Mathf.Pow(Mathf.Abs(t),.67f)
+    internal static Vector3 Coast(float t,float width,float depth){  // ↳ Definiert Coast mit Rückgabetyp Vector3
+        float shape=.829f+.033f*MathF.Sin(5*t)+.019f*MathF.Cos(11*t)+.013f*MathF.Sin(17*t);  // ↳ Initialisiert shape mit .829f+.033f*MathF.Sin(5*t)+.019f*MathF.Cos…
+        return new(Curve(MathF.Cos(t))*width*.5f*shape,0,Curve(MathF.Sin(t))*depth*.5f*shape);  // ↳ Liefert eine neue Instanz mit (Curve(MathF.Cos(t))*width*.5f*shape,0…
+    }  // ↳ Ende von Coast
     // A material-local clock freezes ripples at the same moment as the school of fish.
-    static Shader? wave;
+    static Shader? wave;  // ↳ Legt wave vom Typ Shader? an
     // Flex the caudal fin about its root in model space. The school is drawn
     // in the same two batches even for large lakes and mixed ages.
-    static ShaderMaterial? scales;
+    static ShaderMaterial? scales;  // ↳ Legt scales vom Typ ShaderMaterial? an
     const string Scales="""
         shader_type spatial;
         render_mode cull_disabled;
@@ -235,7 +235,7 @@ public partial class PoolView : Node3D
             ROUGHNESS=.29;
             SPECULAR=.44;
         }
-        """;
+        """;  // ↳ Ergänzt das Feld Scales
     const string WaveCode="""
         shader_type spatial;
         render_mode cull_disabled;
@@ -345,96 +345,96 @@ public partial class PoolView : Node3D
             ROUGHNESS=.197+.147*rain+.115*bloom-.027*c+.21*ice;
             SPECULAR=bp_reflections>.5?.48:.11;
         }
-        """;
-    public static PoolView Create(Site b,bool planted,bool preview=false){
-        var water=new PoolView{w=b.Width,d=b.Depth,variation=b.Id%41};
-        var bank=new MeshInstance3D{Name="Ufer",Mesh=Architecture.Bank(b,planted)};
-        water.AddChild(bank);
-        (water.foliage.Mesh,water.flowers.Mesh)=Architecture.WaterLilies(b);
-        water.AddChild(water.foliage);
-        water.AddChild(water.flowers);
-        water.flowers.Visible=false;
-        if(b.Kind=="lake")Architecture.Sign(bank,"DORFSEE",new(b.Width<4?-.965f:-1.18f,1.035f,b.Depth*.5f-.209f),.111f,new("215a58"));
-        var centre=Vector3.Up*.109f;
-        using var shape=new SurfaceTool();
-        shape.Begin(Mesh.PrimitiveType.Triangles);
-        for(int i=0;i<Segments;i++){
-            shape.SetNormal(Vector3.Up);
-            shape.SetUV(Vector2.Zero);
-            shape.AddVertex(centre);
-            shape.SetUV(Vector2.Right);
-            shape.AddVertex(centre+Coast(i*Mathf.Tau/Segments,b.Width,b.Depth));
-            shape.AddVertex(centre+Coast((i+1)*Mathf.Tau/Segments,b.Width,b.Depth));
-        }
-        water.surface=new ShaderMaterial{Shader=wave??=new Shader{Code=WaveCode},RenderPriority=-7};
-        GardenReflection.Bind(water.surface);
-        WorldView.MirrorSky(water.surface);
-        water.surface.SetShaderParameter("mud",Haven.Get("Erde","Laub","feucht").Colour);
-        Haven.Get("Erde","Ufer").Bind(water.surface,"beach");
-        var stones=Haven.Get("Stein","Kies");
-        water.surface.SetShaderParameter("gravel",stones.Colour);
-        water.surface.SetShaderParameter("grain",stones.Normal);
-        water.surface.SetShaderParameter("max_depth",Math.Clamp(Math.Min(b.Width,b.Depth)*.291f,.64f,1.86f));
-        water.surface.SetShaderParameter("filter_bed",planted?1f:0f);
-        water.surface.SetShaderParameter("clarity",.86f);
-        water.surface.SetShaderParameter("shoal",new Vector4(100,100,100,100));
-        water.surface.SetShaderParameter("landing",new Vector2(100,100));
-        water.AddChild(new MeshInstance3D{Name="Wasser",Mesh=shape.Commit(),MaterialOverride=water.surface,
-            CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});
-        if(preview)return water;
-        foreach(var f in Fishery.Species){
-            var batch=new MultiMesh{Mesh=Architecture.SwimMesh(f.Key),TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,
-                InstanceCount=Pool.Limit(b),VisibleInstanceCount=0};
-            water.groups.Add(batch);
-            water.AddChild(new MultiMeshInstance3D{Name=f.Name,Multimesh=batch,
-                MaterialOverride=scales??=new ShaderMaterial{Shader=new Shader{Code=Scales}},
-                CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});
-        }
-        return water;
-    }
-    internal float Clarity=>surface.GetShaderParameter("clarity").AsSingle();
-    internal float WaterDepth=>surface.GetShaderParameter("max_depth").AsSingle();
-    internal bool Filtered=>surface.GetShaderParameter("filter_bed").AsSingle()>0;
-    internal int Drawn=>groups.Sum(m=>m.VisibleInstanceCount);
-    int lastDetail=-1;
-    float lastRain=-1,lastDay=-1;
+        """;  // ↳ Ergänzt das Feld WaveCode
+    public static PoolView Create(Site b,bool planted,bool preview=false){  // ↳ Definiert Create mit Rückgabetyp PoolView
+        var water=new PoolView{w=b.Width,d=b.Depth,variation=b.Id%41};  // ↳ Initialisiert water mit ein neues Objekt vom Typ PoolView
+        var bank=new MeshInstance3D{Name="Ufer",Mesh=Architecture.Bank(b,planted)};  // ↳ Initialisiert bank mit ein neues Objekt vom Typ MeshInstance3D
+        water.AddChild(bank);  // ↳ Hängt bank in den Szenenbaum ein
+        (water.foliage.Mesh,water.flowers.Mesh)=Architecture.WaterLilies(b);  // ↳ Setzt (water.foliage.Mesh,water… auf Architecture.WaterLilies(b)
+        water.AddChild(water.foliage);  // ↳ Hängt water.foliage in den Szenenbaum ein
+        water.AddChild(water.flowers);  // ↳ Hängt water.flowers in den Szenenbaum ein
+        water.flowers.Visible=false;  // ↳ Setzt water.flowers.Visible auf false
+        if(b.Kind=="lake")Architecture.Sign(bank,"DORFSEE",new(b.Width<4?-.965f:-1.18f,1.035f,b.Depth*.5f-.209f),.111f,new("215a58"));  // ↳ Ruft Architecture.Sign auf, falls b.Kind=="lake"
+        var centre=Vector3.Up*.109f;  // ↳ Initialisiert centre mit Vector3.Up*.109f
+        using var shape=new SurfaceTool();  // ↳ Initialisiert shape mit ein neues Objekt vom Typ SurfaceTool
+        shape.Begin(Mesh.PrimitiveType.Triangles);  // ↳ Ruft shape.Begin auf
+        for(int i=0;i<Segments;i++){  // ↳ Wiederholt den Schritt, solange i<Segments
+            shape.SetNormal(Vector3.Up);  // ↳ Ruft shape.SetNormal mit Vector3.Up auf
+            shape.SetUV(Vector2.Zero);  // ↳ Ruft shape.SetUV mit Vector2.Zero auf
+            shape.AddVertex(centre);  // ↳ Ruft shape.AddVertex mit centre auf
+            shape.SetUV(Vector2.Right);  // ↳ Ruft shape.SetUV mit Vector2.Right auf
+            shape.AddVertex(centre+Coast(i*Mathf.Tau/Segments,b.Width,b.Depth));  // ↳ Ruft shape.AddVertex mit centre+Coast(i*Mathf… auf
+            shape.AddVertex(centre+Coast((i+1)*Mathf.Tau/Segments,b.Width,b.Depth));  // ↳ Ruft shape.AddVertex auf
+        }  // ↳ Ende von Zählschleife
+        water.surface=new ShaderMaterial{Shader=wave??=new Shader{Code=WaveCode},RenderPriority=-7};  // ↳ Setzt water.surface auf ein neues Objekt vom Typ ShaderMaterial
+        GardenReflection.Bind(water.surface);  // ↳ Ruft GardenReflection.Bind mit water.surface auf
+        WorldView.MirrorSky(water.surface);  // ↳ Ruft WorldView.MirrorSky mit water.surface auf
+        water.surface.SetShaderParameter("mud",Haven.Get("Erde","Laub","feucht").Colour);  // ↳ Ruft water.surface.SetShaderParameter auf
+        Haven.Get("Erde","Ufer").Bind(water.surface,"beach");  // ↳ Ruft Bind auf
+        var stones=Haven.Get("Stein","Kies");  // ↳ Initialisiert stones mit Haven.Get("Stein","Kies")
+        water.surface.SetShaderParameter("gravel",stones.Colour);  // ↳ Ruft water.surface.SetShaderParameter auf
+        water.surface.SetShaderParameter("grain",stones.Normal);  // ↳ Ruft water.surface.SetShaderParameter auf
+        water.surface.SetShaderParameter("max_depth",Math.Clamp(Math.Min(b.Width,b.Depth)*.291f,.64f,1.86f));  // ↳ Ruft water.surface.SetShaderParameter auf
+        water.surface.SetShaderParameter("filter_bed",planted?1f:0f);  // ↳ Ruft water.surface.SetShaderParameter auf
+        water.surface.SetShaderParameter("clarity",.86f);  // ↳ Ruft water.surface.SetShaderParameter auf
+        water.surface.SetShaderParameter("shoal",new Vector4(100,100,100,100));  // ↳ Ruft water.surface.SetShaderParameter auf
+        water.surface.SetShaderParameter("landing",new Vector2(100,100));  // ↳ Ruft water.surface.SetShaderParameter auf
+        water.AddChild(new MeshInstance3D{Name="Wasser",Mesh=shape.Commit(),MaterialOverride=water.surface,  // ↳ Hängt new MeshInstance3D{Name="Wasser"… in den Szenenbaum ein
+            CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});  // ↳ Setzt CastShadow auf GeometryInstance3D.ShadowCastingSetting…
+        if(preview)return water;  // ↳ Liefert water, falls preview
+        foreach(var f in Fishery.Species){  // ↳ Verarbeitet jedes f aus Fishery.Species
+            var batch=new MultiMesh{Mesh=Architecture.SwimMesh(f.Key),TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,  // ↳ Initialisiert batch mit ein neues Objekt vom Typ MultiMesh
+                InstanceCount=Pool.Limit(b),VisibleInstanceCount=0};  // ↳ Setzt InstanceCount auf Pool.Limit(b)
+            water.groups.Add(batch);  // ↳ Ergänzt batch in water.groups
+            water.AddChild(new MultiMeshInstance3D{Name=f.Name,Multimesh=batch,  // ↳ Hängt new MultiMeshInstance3D{Name=f… in den Szenenbaum ein
+                MaterialOverride=scales??=new ShaderMaterial{Shader=new Shader{Code=Scales}},  // ↳ Setzt MaterialOverride auf scales??=new ShaderMaterial{Shader=new…
+                CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});  // ↳ Setzt CastShadow auf GeometryInstance3D.ShadowCastingSetting…
+        }  // ↳ Ende von Schleife über Fishery.Species
+        return water;  // ↳ Liefert water
+    }  // ↳ Ende von Create
+    internal float Clarity=>surface.GetShaderParameter("clarity").AsSingle();  // ↳ Clarity liefert surface.GetShaderParameter("clarity")…
+    internal float WaterDepth=>surface.GetShaderParameter("max_depth").AsSingle();  // ↳ WaterDepth liefert surface.GetShaderParameter("max_depth")…
+    internal bool Filtered=>surface.GetShaderParameter("filter_bed").AsSingle()>0;  // ↳ Filtered liefert surface.GetShaderParameter("filter_bed")…
+    internal int Drawn=>groups.Sum(m=>m.VisibleInstanceCount);  // ↳ Drawn liefert die Summe für groups
+    int lastDetail=-1;  // ↳ Initialisiert lastDetail mit -1
+    float lastRain=-1,lastDay=-1;  // ↳ Legt lastRain, lastDay vom Typ float an
     // Emergence, flowering and winter dormancy change visibility, never the seed
     // of the colony. Buds open by day and stay shut under a cold cover.
-    internal (bool leaves,bool blooms) Lilies=>(foliage.Visible,flowers.Visible);
-    internal void SetLilies(int season,float fraction,float light,float snow){
-        bool leaves=(season is 1||season==0&&fraction>.27f||season==2&&fraction<.74f)&&snow<.25f;
-        bool blooms=leaves&&(season==1||season==0&&fraction>.8f)&&light>.36f&&snow<.02f;
-        if(foliage.Visible!=leaves)foliage.Visible=leaves;
-        if(flowers.Visible!=blooms)flowers.Visible=blooms;
-    }
-    internal void SurfaceWeather(int detail,float rain,float day)
-    {
-        if(lastDetail!=detail)surface.SetShaderParameter("detail",lastDetail=detail);
-        if(lastRain!=rain)surface.SetShaderParameter("rain",lastRain=rain);
-        if(lastDay!=day)surface.SetShaderParameter("day",lastDay=day);
-    }
-    public void ShowPool(Pool pool,float time,float distance,bool active=false){
-        surface.SetShaderParameter("clock",time);
-        surface.SetShaderParameter("clarity",pool.Quality*.01f);
-        int slot=0;
-        Vector4 shoal=new(100,100,100,100);
-        for(int n=0;n<2;n++){
-            var species=n==0?pool.Carp:pool.Tench;
-            var group=groups[n];
-            group.VisibleInstanceCount=distance>35?0:species.Total;
-            for(int i=0;i<group.VisibleInstanceCount;i++,slot++){
-                float a=slot*2.39996f+variation+time*(.17f+.028f*(slot%5));
-                float rx=w*(.12f+.031f*(slot%5)),rz=d*(.115f+.027f*(slot%6));
-                float t=.09f*Mathf.Sin(2.4f*time+slot);
-                float scale=i<species.Adults?1: .37f+.4f*species.Young[i-species.Adults]/Fishery.Species[n].Growth;
-                var dir=new Basis(Vector3.Up,MathF.Atan2(-rz*MathF.Cos(a),-rx*MathF.Sin(a))+t);
-                var at=new Vector3(rx*MathF.Cos(a),.015f+t*.044f,rz*MathF.Sin(a));
-                if(slot==0){shoal.X=at.X;shoal.Y=at.Z;}
-                if(slot==1){shoal.Z=at.X;shoal.W=at.Z;}
-                group.SetInstanceTransform(i,new(dir.Scaled(Vector3.One*scale),at));
-            }
-        }
-        surface.SetShaderParameter("shoal",shoal);
-        surface.SetShaderParameter("landing",active?new Vector2(0,d*.26f):new Vector2(100,100));
-    }
-}
+    internal (bool leaves,bool blooms) Lilies=>(foliage.Visible,flowers.Visible);  // ↳ Lilies liefert (foliage.Visible,flowers.Visible)
+    internal void SetLilies(int season,float fraction,float light,float snow){  // ↳ Definiert die Aktion SetLilies
+        bool leaves=(season is 1||season==0&&fraction>.27f||season==2&&fraction<.74f)&&snow<.25f;  // ↳ Initialisiert leaves mit (season is 1||season==0&&fraction>…
+        bool blooms=leaves&&(season==1||season==0&&fraction>.8f)&&light>.36f&&snow<.02f;  // ↳ Initialisiert blooms mit leaves&&(season==1||season==0&&fraction>…
+        if(foliage.Visible!=leaves)foliage.Visible=leaves;  // ↳ Setzt foliage.Visible auf leaves, falls foliage.Visible!=leaves
+        if(flowers.Visible!=blooms)flowers.Visible=blooms;  // ↳ Setzt flowers.Visible auf blooms, falls flowers.Visible!=blooms
+    }  // ↳ Ende von SetLilies
+    internal void SurfaceWeather(int detail,float rain,float day)  // ↳ Definiert die Aktion SurfaceWeather
+    {  // ↳ Beginn von SurfaceWeather
+        if(lastDetail!=detail)surface.SetShaderParameter("detail",lastDetail=detail);  // ↳ Ruft surface.SetShaderParameter auf, falls lastDetail!=detail
+        if(lastRain!=rain)surface.SetShaderParameter("rain",lastRain=rain);  // ↳ Ruft surface.SetShaderParameter auf, falls lastRain!=rain
+        if(lastDay!=day)surface.SetShaderParameter("day",lastDay=day);  // ↳ Ruft surface.SetShaderParameter auf, falls lastDay!=day
+    }  // ↳ Ende von SurfaceWeather
+    public void ShowPool(Pool pool,float time,float distance,bool active=false){  // ↳ Definiert die Aktion ShowPool
+        surface.SetShaderParameter("clock",time);  // ↳ Ruft surface.SetShaderParameter auf
+        surface.SetShaderParameter("clarity",pool.Quality*.01f);  // ↳ Ruft surface.SetShaderParameter auf
+        int slot=0;  // ↳ Initialisiert slot mit 0
+        Vector4 shoal=new(100,100,100,100);  // ↳ Initialisiert shoal mit eine neue Instanz mit (100,100,100,100)
+        for(int n=0;n<2;n++){  // ↳ Wiederholt den Schritt, solange n<2
+            var species=n==0?pool.Carp:pool.Tench;  // ↳ Initialisiert species mit je nach n==0 entweder pool.Carp oder pool.Tench
+            var group=groups[n];  // ↳ Initialisiert group mit groups[n]
+            group.VisibleInstanceCount=distance>35?0:species.Total;  // ↳ Setzt group.VisibleInstanceCount auf je nach distance>35 entweder 0 oder species.Total
+            for(int i=0;i<group.VisibleInstanceCount;i++,slot++){  // ↳ Wiederholt den Schritt, solange i<group.VisibleInstanceCount
+                float a=slot*2.39996f+variation+time*(.17f+.028f*(slot%5));  // ↳ Initialisiert a mit slot*2.39996f+variation+time*(.17f+.028f*…
+                float rx=w*(.12f+.031f*(slot%5)),rz=d*(.115f+.027f*(slot%6));  // ↳ Legt rx, rz vom Typ float an
+                float t=.09f*Mathf.Sin(2.4f*time+slot);  // ↳ Initialisiert t mit .09f*Mathf.Sin(2.4f*time+slot)
+                float scale=i<species.Adults?1: .37f+.4f*species.Young[i-species.Adults]/Fishery.Species[n].Growth;  // ↳ Initialisiert scale mit je nach i<species.Adults entweder 1 oder .37f+.4f*species…
+                var dir=new Basis(Vector3.Up,MathF.Atan2(-rz*MathF.Cos(a),-rx*MathF.Sin(a))+t);  // ↳ Initialisiert dir mit ein neues Objekt vom Typ Basis
+                var at=new Vector3(rx*MathF.Cos(a),.015f+t*.044f,rz*MathF.Sin(a));  // ↳ Initialisiert at mit ein neues Objekt vom Typ Vector3
+                if(slot==0){shoal.X=at.X;shoal.Y=at.Z;}  // ↳ Führt den Zweig aus, wenn slot==0
+                if(slot==1){shoal.Z=at.X;shoal.W=at.Z;}  // ↳ Führt den Zweig aus, wenn slot==1
+                group.SetInstanceTransform(i,new(dir.Scaled(Vector3.One*scale),at));  // ↳ Ruft group.SetInstanceTransform auf
+            }  // ↳ Ende von Zählschleife
+        }  // ↳ Ende von Zählschleife
+        surface.SetShaderParameter("shoal",shoal);  // ↳ Ruft surface.SetShaderParameter auf
+        surface.SetShaderParameter("landing",active?new Vector2(0,d*.26f):new Vector2(100,100));  // ↳ Ruft surface.SetShaderParameter auf
+    }  // ↳ Ende von ShowPool
+}  // ↳ Ende von PoolView

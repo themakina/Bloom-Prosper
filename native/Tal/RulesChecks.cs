@@ -1,256 +1,256 @@
-using Godot;
-using Bloom;
-namespace Tal;
+using Godot;  // ↳ Importiert Godot
+using Bloom;  // ↳ Importiert Bloom
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public partial class Main
-{
+public partial class Main  // ↳ Definiert die Klasse Main
+{  // ↳ Beginn von Main
     // Betriebsregeln im Hofbuch (BP-079.01). Geprüft werden der Weg über die Übersicht, Anlegen mit Auslöser,
     // Grenze und Tageslimit, die gesperrte doppelte Regel, die Meldung zur vollen Stunde in Hofpost und Verlauf,
     // Ruhen und Entfernen, der Stand nach dem Laden, Vorschlag und Bestätigung einer Wasserlieferung, der Wechsel
     // der Arbeitsweise, das Kostenlimit, die Vertretung bei Ausfall, die Saat auf der Einkaufsliste ohne Kauf, der Abbruch
     // eines überholten Vorschlags, das volle Lager mit Verkauf und Einkochen und die Regeln für Bedienelemente in allen drei Reitern.
-    IEnumerable<int> RulesChecks(){
-        phase="Betriebsregeln";
-        LoadWorld(Valley.Create(263));V.F.Money=400;Open("");yield return 0;
-        Ui.OpenOverview();yield return 0;yield return 0;
-        Hit("Übersicht Regeln");yield return 0;yield return 0;
-        Must(Panel=="ledger"&&Ui.ReviewTab==Hud.RulesTab&&V.FarmRules.Count==0&&V.S.Rules==null,"Leere Regelseite ohne Eintrag im Spielstand");
-        int regions=Ui.AuditPremium();
+    IEnumerable<int> RulesChecks(){  // ↳ Definiert RulesChecks mit Rückgabetyp IEnumerable<int>
+        phase="Betriebsregeln";  // ↳ Setzt phase auf "Betriebsregeln"
+        LoadWorld(Valley.Create(263));V.F.Money=400;Open("");yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
+        Ui.OpenOverview();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenOverview auf
+        Hit("Übersicht Regeln");yield return 0;yield return 0;  // ↳ Löst „Übersicht Regeln“ im Test aus
+        Must(Panel=="ledger"&&Ui.ReviewTab==Hud.RulesTab&&V.FarmRules.Count==0&&V.S.Rules==null,"Leere Regelseite ohne Eintrag im Spielstand");  // ↳ Prüft „Leere Regelseite ohne Eintrag im Spielstand“
+        int regions=Ui.AuditPremium();  // ↳ Initialisiert regions mit Ui.AuditPremium()
 
         // Saatvorrat unter 10 Samen. Der Start hat sechs.
-        Hit("Regel Saatvorrat");yield return 0;
-        Hit("Regel anlegen");yield return 0;yield return 0;
-        Must(V.FarmRules.Count==1&&V.FarmRules[0] is {Trigger:"seeds",Limit:10,Daily:1,On:true},"Regel angelegt");
-        Must(!Ui.HasAction("Regel anlegen"),"Doppelte Regel gesperrt");
+        Hit("Regel Saatvorrat");yield return 0;  // ↳ Löst „Regel Saatvorrat“ im Test aus
+        Hit("Regel anlegen");yield return 0;yield return 0;  // ↳ Löst „Regel anlegen“ im Test aus
+        Must(V.FarmRules.Count==1&&V.FarmRules[0] is {Trigger:"seeds",Limit:10,Daily:1,On:true},"Regel angelegt");  // ↳ Prüft „Regel angelegt“
+        Must(!Ui.HasAction("Regel anlegen"),"Doppelte Regel gesperrt");  // ↳ Prüft „Doppelte Regel gesperrt“
         // Feuchte unter 40 % mit zwei Meldungen am Tag.
-        Hit("Regel Feuchte");yield return 0;
-        Hit("Regel Grenze größer");yield return 0;
-        Hit("Regel Tag mehr");yield return 0;
-        Hit("Regel anlegen");yield return 0;yield return 0;
-        Must(V.FarmRules.Count==2&&V.FarmRules[1] is {Trigger:"dry",Limit:40,Daily:2},"Grenze und Tageslimit");
+        Hit("Regel Feuchte");yield return 0;  // ↳ Löst „Regel Feuchte“ im Test aus
+        Hit("Regel Grenze größer");yield return 0;  // ↳ Löst „Regel Grenze größer“ im Test aus
+        Hit("Regel Tag mehr");yield return 0;  // ↳ Löst „Regel Tag mehr“ im Test aus
+        Hit("Regel anlegen");yield return 0;yield return 0;  // ↳ Löst „Regel anlegen“ im Test aus
+        Must(V.FarmRules.Count==2&&V.FarmRules[1] is {Trigger:"dry",Limit:40,Daily:2},"Grenze und Tageslimit");  // ↳ Prüft „Grenze und Tageslimit“
         // Kasse unter 45 € aus der zweiten Reihe. Die Grenze setzt sich beim Wechsel auf den Vorschlag zurück.
-        Hit("Regel Kasse");yield return 0;
-        Hit("Regel Grenze kleiner");yield return 0;
-        Hit("Regel anlegen");yield return 0;yield return 0;
-        Must(V.FarmRules.Count==3&&V.FarmRules[2] is {Trigger:"cash",Limit:45},"Kassenregel");
-        regions+=Ui.AuditPremium();
+        Hit("Regel Kasse");yield return 0;  // ↳ Löst „Regel Kasse“ im Test aus
+        Hit("Regel Grenze kleiner");yield return 0;  // ↳ Löst „Regel Grenze kleiner“ im Test aus
+        Hit("Regel anlegen");yield return 0;yield return 0;  // ↳ Löst „Regel anlegen“ im Test aus
+        Must(V.FarmRules.Count==3&&V.FarmRules[2] is {Trigger:"cash",Limit:45},"Kassenregel");  // ↳ Prüft „Kassenregel“
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
 
         // Zur nächsten vollen Stunde meldet sich die Saatregel in Hofpost und Verlauf.
-        int notes=V.Notices.Count;
-        Open("");yield return 0;
+        int notes=V.Notices.Count;  // ↳ Initialisiert notes mit V.Notices.Count
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
         // 62 Spielminuten in Schritten von zwei, gleich für jede Tageslänge.
-        for(int i=0;i<31;i++)V.Advance(2/Valley.ClockRate);
-        V.FlushNotes();
-        Must(V.RuleLog.Count==1&&V.RuleLog[0].Rule=="r1"&&V.Notices.Count>notes,"Meldung zur vollen Stunde, die Kasse liegt über 45 €");
-        Ui.OpenRules();yield return 0;yield return 0;
-        Hit("Regel r1 schalten");yield return 0;
-        Must(!V.FarmRules[0].On,"Regel ruht");
-        Hit("Regel r2 entfernen");yield return 0;
-        Hit("Regel r3 entfernen");yield return 0;
-        Must(V.FarmRules.Count==1&&V.RuleLog.Count==1,"Entfernt, Verlauf bleibt");
-        regions+=Ui.AuditPremium();
+        for(int i=0;i<31;i++)V.Advance(2/Valley.ClockRate);  // ↳ Wiederholt den Schritt, solange i<31
+        V.FlushNotes();  // ↳ Ruft V.FlushNotes auf
+        Must(V.RuleLog.Count==1&&V.RuleLog[0].Rule=="r1"&&V.Notices.Count>notes,"Meldung zur vollen Stunde, die Kasse liegt über 45 €");  // ↳ Prüft „Meldung zur vollen Stunde, die Kasse liegt über 45 €“
+        Ui.OpenRules();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenRules auf
+        Hit("Regel r1 schalten");yield return 0;  // ↳ Löst „Regel r1 schalten“ im Test aus
+        Must(!V.FarmRules[0].On,"Regel ruht");  // ↳ Prüft „Regel ruht“
+        Hit("Regel r2 entfernen");yield return 0;  // ↳ Löst „Regel r2 entfernen“ im Test aus
+        Hit("Regel r3 entfernen");yield return 0;  // ↳ Löst „Regel r3 entfernen“ im Test aus
+        Must(V.FarmRules.Count==1&&V.RuleLog.Count==1,"Entfernt, Verlauf bleibt");  // ↳ Prüft „Entfernt, Verlauf bleibt“
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
 
         // Nach dem Laden stehen Regel und Verlauf wieder da.
-        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
-        Ui.OpenRules();yield return 0;yield return 0;
-        Must(V.FarmRules.Count==1&&V.FarmRules[0] is {Id:"r1",On:false}&&V.RuleLog.Count==1&&Ui.HasAction("Regel r1 schalten"),"Nach dem Laden gleich");
-        Hit("Regeln Übersicht");yield return 0;
-        Must(Panel=="ledger"&&Ui.ReviewTab==Hud.OverviewTab,"Zurück zur Übersicht");
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ruft LoadWorld auf
+        Ui.OpenRules();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenRules auf
+        Must(V.FarmRules.Count==1&&V.FarmRules[0] is {Id:"r1",On:false}&&V.RuleLog.Count==1&&Ui.HasAction("Regel r1 schalten"),"Nach dem Laden gleich");  // ↳ Prüft „Nach dem Laden gleich“
+        Hit("Regeln Übersicht");yield return 0;  // ↳ Löst „Regeln Übersicht“ im Test aus
+        Must(Panel=="ledger"&&Ui.ReviewTab==Hud.OverviewTab,"Zurück zur Übersicht");  // ↳ Prüft „Zurück zur Übersicht“
 
         // Zweite Stufe: In einer Trockenzeit fehlen dem Brunnen 15 l. Die Regel schlägt die Lieferung vor.
-        var dry=V.S.Dry??=new DryLedger();
-        dry.Rule=1;dry.Table=60;V.S.Water.Well=12m;
-        Hit("Übersicht Regeln");yield return 0;yield return 0;
-        Hit("Regel Brunnen");yield return 0;
-        Hit("Regel Vorschlagen");yield return 0;
-        regions+=Ui.AuditPremium();
-        Hit("Regel anlegen");yield return 0;yield return 0;
-        Must(V.FarmRules.Count==2&&V.FarmRules[1] is {Id:"r4",Trigger:"well",Limit:20,Mode:"ask",Budget:0},"Vorschlagsregel angelegt");
-        Open("");yield return 0;
-        for(int i=0;i<31;i++)V.Advance(2/Valley.ClockRate);
-        Must(V.RuleOffers.Count==1&&V.RuleOffers[0] is {Action:"delivery",Litres:>0}&&V.S.Water.Well<20,"Vorschlag zur vollen Stunde");
-        decimal cash=V.F.Money,cost=V.RuleOffers[0].Cost;
-        Ui.OpenRules();yield return 0;yield return 0;
-        Must(Ui.HasAction("Vorschlag delivery 0 ausführen")&&Ui.HasAction("Vorschlag delivery 0 verwerfen"),"Vorschläge vorn");
-        regions+=Ui.AuditPremium();
-        Hit("Vorschlag delivery 0 ausführen");yield return 0;yield return 0;
-        Must(V.RuleOffers.Count==0&&V.RuleLog[^1].Act=="yes"&&V.S.Water.Well>20&&V.F.Money==cash-cost,"Lieferung bestätigt und bezahlt");
+        var dry=V.S.Dry??=new DryLedger();  // ↳ Initialisiert dry mit V.S.Dry??=new DryLedger()
+        dry.Rule=1;dry.Table=60;V.S.Water.Well=12m;  // ↳ Setzt dry.Rule auf 1
+        Hit("Übersicht Regeln");yield return 0;yield return 0;  // ↳ Löst „Übersicht Regeln“ im Test aus
+        Hit("Regel Brunnen");yield return 0;  // ↳ Löst „Regel Brunnen“ im Test aus
+        Hit("Regel Vorschlagen");yield return 0;  // ↳ Löst „Regel Vorschlagen“ im Test aus
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Hit("Regel anlegen");yield return 0;yield return 0;  // ↳ Löst „Regel anlegen“ im Test aus
+        Must(V.FarmRules.Count==2&&V.FarmRules[1] is {Id:"r4",Trigger:"well",Limit:20,Mode:"ask",Budget:0},"Vorschlagsregel angelegt");  // ↳ Prüft „Vorschlagsregel angelegt“
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        for(int i=0;i<31;i++)V.Advance(2/Valley.ClockRate);  // ↳ Wiederholt den Schritt, solange i<31
+        Must(V.RuleOffers.Count==1&&V.RuleOffers[0] is {Action:"delivery",Litres:>0}&&V.S.Water.Well<20,"Vorschlag zur vollen Stunde");  // ↳ Prüft „Vorschlag zur vollen Stunde“
+        decimal cash=V.F.Money,cost=V.RuleOffers[0].Cost;  // ↳ Legt cash, cost vom Typ decimal an
+        Ui.OpenRules();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenRules auf
+        Must(Ui.HasAction("Vorschlag delivery 0 ausführen")&&Ui.HasAction("Vorschlag delivery 0 verwerfen"),"Vorschläge vorn");  // ↳ Prüft „Vorschläge vorn“
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Hit("Vorschlag delivery 0 ausführen");yield return 0;yield return 0;  // ↳ Löst „Vorschlag delivery 0 ausführen“ im Test aus
+        Must(V.RuleOffers.Count==0&&V.RuleLog[^1].Act=="yes"&&V.S.Water.Well>20&&V.F.Money==cash-cost,"Lieferung bestätigt und bezahlt");  // ↳ Prüft „Lieferung bestätigt und bezahlt“
         // Arbeitsweise in der Liste: Vorschlag, dann selbst bis 10 €, dann wieder melden.
-        Hit("Regel r4 Arbeitsweise");yield return 0;
-        Must(V.FarmRules[1] is {Mode:"auto",Budget:10},"Selbst bis 10 €");
-        Hit("Regel r4 Arbeitsweise");yield return 0;
-        Must(V.FarmRules[1] is {Mode:null,Budget:0},"Zurück auf Melden");
+        Hit("Regel r4 Arbeitsweise");yield return 0;  // ↳ Löst „Regel r4 Arbeitsweise“ im Test aus
+        Must(V.FarmRules[1] is {Mode:"auto",Budget:10},"Selbst bis 10 €");  // ↳ Prüft „Selbst bis 10 €“
+        Hit("Regel r4 Arbeitsweise");yield return 0;  // ↳ Löst „Regel r4 Arbeitsweise“ im Test aus
+        Must(V.FarmRules[1] is {Mode:null,Budget:0},"Zurück auf Melden");  // ↳ Prüft „Zurück auf Melden“
         // Neue Regel, die selbst liefern lässt, mit höherem Kostenlimit.
-        Hit("Regeln Neue Regel");yield return 0;
-        Hit("Regel Selbst");yield return 0;
-        Hit("Regel Grenze größer");yield return 0;
-        Hit("Regel Kosten größer");yield return 0;
-        regions+=Ui.AuditPremium();
-        Hit("Regel anlegen");yield return 0;yield return 0;
-        Must(V.FarmRules.Count==3&&V.FarmRules[2] is {Id:"r5",Trigger:"well",Limit:25,Mode:"auto",Budget:15},"Selbst mit Kostenlimit");
+        Hit("Regeln Neue Regel");yield return 0;  // ↳ Löst „Regeln Neue Regel“ im Test aus
+        Hit("Regel Selbst");yield return 0;  // ↳ Löst „Regel Selbst“ im Test aus
+        Hit("Regel Grenze größer");yield return 0;  // ↳ Löst „Regel Grenze größer“ im Test aus
+        Hit("Regel Kosten größer");yield return 0;  // ↳ Löst „Regel Kosten größer“ im Test aus
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Hit("Regel anlegen");yield return 0;yield return 0;  // ↳ Löst „Regel anlegen“ im Test aus
+        Must(V.FarmRules.Count==3&&V.FarmRules[2] is {Id:"r5",Trigger:"well",Limit:25,Mode:"auto",Budget:15},"Selbst mit Kostenlimit");  // ↳ Prüft „Selbst mit Kostenlimit“
         // Saatvorrat kann Saat auf die Einkaufsliste setzen, das Lager schlägt nur vor.
-        Hit("Regel Saatvorrat");yield return 0;
-        Must(Ui.HasAction("Regel Vorschlagen")&&Ui.HasAction("Regel Selbst"),"Saatvorrat mit Handlung");
-        Hit("Regel Lager");yield return 0;
-        Must(Ui.HasAction("Regel Vorschlagen")&&!Ui.HasAction("Regel Selbst"),"Lager schlägt nur vor");
-        Hit("Regeln Verlauf");yield return 0;
-        regions+=Ui.AuditPremium();
-        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
-        Must(V.FarmRules.Count==3&&V.FarmRules[2] is {Mode:"auto",Budget:15}&&V.RuleLog.Count(e=>e.Act=="yes")==1,"Arbeitsweisen nach dem Laden");
-        Open("");yield return 0;
+        Hit("Regel Saatvorrat");yield return 0;  // ↳ Löst „Regel Saatvorrat“ im Test aus
+        Must(Ui.HasAction("Regel Vorschlagen")&&Ui.HasAction("Regel Selbst"),"Saatvorrat mit Handlung");  // ↳ Prüft „Saatvorrat mit Handlung“
+        Hit("Regel Lager");yield return 0;  // ↳ Löst „Regel Lager“ im Test aus
+        Must(Ui.HasAction("Regel Vorschlagen")&&!Ui.HasAction("Regel Selbst"),"Lager schlägt nur vor");  // ↳ Prüft „Lager schlägt nur vor“
+        Hit("Regeln Verlauf");yield return 0;  // ↳ Löst „Regeln Verlauf“ im Test aus
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ruft LoadWorld auf
+        Must(V.FarmRules.Count==3&&V.FarmRules[2] is {Mode:"auto",Budget:15}&&V.RuleLog.Count(e=>e.Act=="yes")==1,"Arbeitsweisen nach dem Laden");  // ↳ Prüft „Arbeitsweisen nach dem Laden“
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
 
         // Ausfall im Team: Tomke ist morgen krank, Enno ist auf Abruf. Die Regel schlägt die Vertretung vor,
         // die das Fenster Personal vorschlägt, und bucht sie über denselben Befehl.
-        var team=ValleyStore.Decode(ValleyStore.Encode(V));
-        Must(team.Engage("tomke",Contract.Teilzeit).Ok&&team.Finish().Ok,"Tomke eingestellt, Nacht");
-        team.FlushNotes();team=ValleyStore.Decode(ValleyStore.Encode(team));
-        team.Employee("tomke")!.Sick=team.F.Day+1;
-        Must(team.Engage("enno",Contract.Aushilfe).Ok,"Enno auf Abruf");
-        LoadWorld(team);yield return 0;
-        Must(V.CoverFor(V.Employee("tomke")!) is {Key:"enno"},"Vertretung möglich");
-        Ui.OpenRules();yield return 0;yield return 0;
-        Hit("Regeln Neue Regel");yield return 0;
-        Hit("Regel Ausfall");yield return 0;
-        for(int i=0;i<6;i++){Hit("Regel Grenze größer");yield return 0;}
-        Hit("Regel Vorschlagen");yield return 0;
-        regions+=Ui.AuditPremium();
-        Hit("Regel anlegen");yield return 0;yield return 0;
-        Must(V.FarmRules[^1] is {Trigger:"absent",Limit:36,Mode:"ask",Budget:0},"Ausfallregel angelegt");
-        Open("");yield return 0;
-        for(int i=0;i<31;i++)V.Advance(2/Valley.ClockRate);
-        Must(V.RuleOffers.Count(o=>o.Action=="cover")==1&&V.RuleOffers.Single(o=>o.Action=="cover").Person=="tomke","Vertretung vorgeschlagen");
-        Ui.OpenRules();yield return 0;yield return 0;
-        Must(Ui.HasAction("Vorschlag cover tomke ausführen")&&Ui.HasAction("Vorschlag cover tomke verwerfen"),"Vertretung unter Vorschläge");
-        regions+=Ui.AuditPremium();
-        Hit("Vorschlag cover tomke ausführen");yield return 0;yield return 0;
-        Must(V.StandInBy(V.Employee("tomke")!)?.Key=="enno"&&V.RuleOffers.All(o=>o.Action!="cover"),"Vertretung gebucht");
-        Open("");yield return 0;
+        var team=ValleyStore.Decode(ValleyStore.Encode(V));  // ↳ Initialisiert team mit ValleyStore.Decode(ValleyStore.Encode(V))
+        Must(team.Engage("tomke",Contract.Teilzeit).Ok&&team.Finish().Ok,"Tomke eingestellt, Nacht");  // ↳ Prüft „Tomke eingestellt, Nacht“
+        team.FlushNotes();team=ValleyStore.Decode(ValleyStore.Encode(team));  // ↳ Ruft team.FlushNotes auf
+        team.Employee("tomke")!.Sick=team.F.Day+1;  // ↳ Setzt team.Employee("tomke")!.Sick auf team.F.Day+1
+        Must(team.Engage("enno",Contract.Aushilfe).Ok,"Enno auf Abruf");  // ↳ Prüft „Enno auf Abruf“
+        LoadWorld(team);yield return 0;  // ↳ Ruft LoadWorld mit team auf
+        Must(V.CoverFor(V.Employee("tomke")!) is {Key:"enno"},"Vertretung möglich");  // ↳ Prüft „Vertretung möglich“
+        Ui.OpenRules();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenRules auf
+        Hit("Regeln Neue Regel");yield return 0;  // ↳ Löst „Regeln Neue Regel“ im Test aus
+        Hit("Regel Ausfall");yield return 0;  // ↳ Löst „Regel Ausfall“ im Test aus
+        for(int i=0;i<6;i++){Hit("Regel Grenze größer");yield return 0;}  // ↳ Wiederholt den Schritt, solange i<6
+        Hit("Regel Vorschlagen");yield return 0;  // ↳ Löst „Regel Vorschlagen“ im Test aus
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Hit("Regel anlegen");yield return 0;yield return 0;  // ↳ Löst „Regel anlegen“ im Test aus
+        Must(V.FarmRules[^1] is {Trigger:"absent",Limit:36,Mode:"ask",Budget:0},"Ausfallregel angelegt");  // ↳ Prüft „Ausfallregel angelegt“
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        for(int i=0;i<31;i++)V.Advance(2/Valley.ClockRate);  // ↳ Wiederholt den Schritt, solange i<31
+        Must(V.RuleOffers.Count(o=>o.Action=="cover")==1&&V.RuleOffers.Single(o=>o.Action=="cover").Person=="tomke","Vertretung vorgeschlagen");  // ↳ Prüft „Vertretung vorgeschlagen“
+        Ui.OpenRules();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenRules auf
+        Must(Ui.HasAction("Vorschlag cover tomke ausführen")&&Ui.HasAction("Vorschlag cover tomke verwerfen"),"Vertretung unter Vorschläge");  // ↳ Prüft „Vertretung unter Vorschläge“
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Hit("Vorschlag cover tomke ausführen");yield return 0;yield return 0;  // ↳ Löst „Vorschlag cover tomke ausführen“ im Test aus
+        Must(V.StandInBy(V.Employee("tomke")!)?.Key=="enno"&&V.RuleOffers.All(o=>o.Action!="cover"),"Vertretung gebucht");  // ↳ Prüft „Vertretung gebucht“
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
 
         // Liefervertrag über Tomaten, zwei Tage vor der ersten Lieferung und ohne Ware im Lager: Die Vertragsregel aus dem
         // Fenster meldet sich zur nächsten vollen Stunde, nur als Meldung und ohne Buchung.
-        var trade=Valley.Create(263);trade.F.Money=200;
-        Must(trade.SignDeal(trade.DealQuote("tomato")).Ok&&trade.Finish().Ok,"Liefervertrag, Nacht");
-        trade.FlushNotes();trade=ValleyStore.Decode(ValleyStore.Encode(trade));
-        LoadWorld(trade);yield return 0;
-        Must(V.Deal!.Next-V.F.Day==2&&V.DealStock("tomato",V.Deal.Grade)<V.Deal.Units,"Lieferung in zwei Tagen ohne Ware");
-        Ui.OpenRules();yield return 0;yield return 0;
-        Hit("Regeln Neue Regel");yield return 0;
-        Hit("Regel Vertrag");yield return 0;
-        Must(!Ui.HasAction("Regel Vorschlagen")&&!Ui.HasAction("Regel Selbst"),"Vertragsregel meldet nur");
-        regions+=Ui.AuditPremium();
-        Hit("Regel anlegen");yield return 0;yield return 0;
-        Must(V.FarmRules[^1] is {Trigger:"deal",Limit:2,Mode:null,Budget:0},"Vertragsregel angelegt");
-        string dealRule=V.FarmRules[^1].Id;decimal till=V.F.Money;
-        Open("");yield return 0;
-        for(int i=0;i<31;i++)V.Advance(2/Valley.ClockRate);
-        Must(V.RuleLog.Any(e=>e.Rule==dealRule&&e.Day==V.F.Day&&e.Act==null&&e.Text.Contains("in 2 Tagen fällig",StringComparison.Ordinal))&&
-            V.F.Money==till&&V.Deal.Done==0,"Fehlende Vertragsware gemeldet");
-        Open("");yield return 0;
+        var trade=Valley.Create(263);trade.F.Money=200;  // ↳ Initialisiert trade mit Valley.Create(263)
+        Must(trade.SignDeal(trade.DealQuote("tomato")).Ok&&trade.Finish().Ok,"Liefervertrag, Nacht");  // ↳ Prüft „Liefervertrag, Nacht“
+        trade.FlushNotes();trade=ValleyStore.Decode(ValleyStore.Encode(trade));  // ↳ Ruft trade.FlushNotes auf
+        LoadWorld(trade);yield return 0;  // ↳ Ruft LoadWorld mit trade auf
+        Must(V.Deal!.Next-V.F.Day==2&&V.DealStock("tomato",V.Deal.Grade)<V.Deal.Units,"Lieferung in zwei Tagen ohne Ware");  // ↳ Prüft „Lieferung in zwei Tagen ohne Ware“
+        Ui.OpenRules();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenRules auf
+        Hit("Regeln Neue Regel");yield return 0;  // ↳ Löst „Regeln Neue Regel“ im Test aus
+        Hit("Regel Vertrag");yield return 0;  // ↳ Löst „Regel Vertrag“ im Test aus
+        Must(!Ui.HasAction("Regel Vorschlagen")&&!Ui.HasAction("Regel Selbst"),"Vertragsregel meldet nur");  // ↳ Prüft „Vertragsregel meldet nur“
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Hit("Regel anlegen");yield return 0;yield return 0;  // ↳ Löst „Regel anlegen“ im Test aus
+        Must(V.FarmRules[^1] is {Trigger:"deal",Limit:2,Mode:null,Budget:0},"Vertragsregel angelegt");  // ↳ Prüft „Vertragsregel angelegt“
+        string dealRule=V.FarmRules[^1].Id;decimal till=V.F.Money;  // ↳ Initialisiert dealRule mit V.FarmRules[^1].Id
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        for(int i=0;i<31;i++)V.Advance(2/Valley.ClockRate);  // ↳ Wiederholt den Schritt, solange i<31
+        Must(V.RuleLog.Any(e=>e.Rule==dealRule&&e.Day==V.F.Day&&e.Act==null&&e.Text.Contains("in 2 Tagen fällig",StringComparison.Ordinal))&&  // ↳ Prüft „Fehlende Vertragsware gemeldet“
+            V.F.Money==till&&V.Deal.Done==0,"Fehlende Vertragsware gemeldet");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
 
         // Saatvorrat mit Vorschlag: Ein Beet Radieschen und weniger als 10 Samen. Die Regel schlägt Radieschen für die
         // Einkaufsliste vor, „Ausführen“ schreibt sie dorthin, gekauft wird erst im Fachmarkt.
-        var garden=Valley.Create(263);garden.F.Money=200;
-        bool sown=false;
-        for(int z=0;z<=12&&!sown;z+=2)for(int x=-2;x<=12&&!sown;x+=2){
-            var c=new Cell(x,z);
-            if(!garden.Order("hoe",c).Ok)continue;
-            for(int i=0;garden.Busy&&i<4000;i++)garden.Advance(.4);
-            Must(garden.Order("sow",c,"radish").Ok,"Radieschen gesät");
-            for(int i=0;garden.Busy&&i<4000;i++)garden.Advance(.4);
-            sown=true;
-        }
-        Must(sown&&garden.Finish().Ok,"Beet, Nacht");
-        garden.FlushNotes();garden=ValleyStore.Decode(ValleyStore.Encode(garden));
-        LoadWorld(garden);yield return 0;
-        Must(V.F.Seeds.Values.Sum()<10&&(V.S.Retail?.List.Count??0)==0,"Weniger als 10 Samen, leere Einkaufsliste");
-        Ui.OpenRules();yield return 0;yield return 0;
-        Hit("Regeln Neue Regel");yield return 0;
-        Hit("Regel Saatvorrat");yield return 0;
-        Hit("Regel Vorschlagen");yield return 0;
-        Hit("Regel anlegen");yield return 0;yield return 0;
-        Must(V.FarmRules[^1] is {Trigger:"seeds",Limit:10,Mode:"ask",Budget:0},"Saatregel mit Vorschlag angelegt");
-        decimal purse=V.F.Money;int stock=V.F.Seeds.Values.Sum();
-        Open("");yield return 0;
-        for(int i=0;i<31;i++)V.Advance(2/Valley.ClockRate);
-        var seedOffer=V.RuleOffers.SingleOrDefault(o=>o.Action=="list");
-        Must(seedOffer is {Item:"radish",Units:>0,Cost:0},"Saat vorgeschlagen");
-        Ui.OpenRules();yield return 0;yield return 0;
-        Must(Ui.HasAction("Vorschlag list 0 ausführen")&&Ui.HasAction("Vorschlag list 0 verwerfen"),"Saatvorschlag unter Vorschläge");
-        regions+=Ui.AuditPremium();
-        Hit("Vorschlag list 0 ausführen");yield return 0;yield return 0;
-        Must(V.S.Retail?.List.SingleOrDefault(l=>l.Key=="radish")?.Units==seedOffer!.Units&&V.F.Money==purse&&V.F.Seeds.Values.Sum()==stock&&
-            V.RuleOffers.All(o=>o.Action!="list")&&V.RuleLog[^1].Act=="yes","Saat auf der Einkaufsliste, nichts gekauft");
-        Open("");yield return 0;
+        var garden=Valley.Create(263);garden.F.Money=200;  // ↳ Initialisiert garden mit Valley.Create(263)
+        bool sown=false;  // ↳ Initialisiert sown mit false
+        for(int z=0;z<=12&&!sown;z+=2)for(int x=-2;x<=12&&!sown;x+=2){  // ↳ Wiederholt den Schritt, solange z<=12&&!sown
+            var c=new Cell(x,z);  // ↳ Initialisiert c mit ein neues Objekt vom Typ Cell
+            if(!garden.Order("hoe",c).Ok)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !garden.Order("hoe",c).Ok
+            for(int i=0;garden.Busy&&i<4000;i++)garden.Advance(.4);  // ↳ Wiederholt den Schritt, solange garden.Busy&&i<4000
+            Must(garden.Order("sow",c,"radish").Ok,"Radieschen gesät");  // ↳ Prüft „Radieschen gesät“
+            for(int i=0;garden.Busy&&i<4000;i++)garden.Advance(.4);  // ↳ Wiederholt den Schritt, solange garden.Busy&&i<4000
+            sown=true;  // ↳ Setzt sown auf true
+        }  // ↳ Ende von Zählschleife
+        Must(sown&&garden.Finish().Ok,"Beet, Nacht");  // ↳ Prüft „Beet, Nacht“
+        garden.FlushNotes();garden=ValleyStore.Decode(ValleyStore.Encode(garden));  // ↳ Ruft garden.FlushNotes auf
+        LoadWorld(garden);yield return 0;  // ↳ Ruft LoadWorld mit garden auf
+        Must(V.F.Seeds.Values.Sum()<10&&(V.S.Retail?.List.Count??0)==0,"Weniger als 10 Samen, leere Einkaufsliste");  // ↳ Prüft „Weniger als 10 Samen, leere Einkaufsliste“
+        Ui.OpenRules();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenRules auf
+        Hit("Regeln Neue Regel");yield return 0;  // ↳ Löst „Regeln Neue Regel“ im Test aus
+        Hit("Regel Saatvorrat");yield return 0;  // ↳ Löst „Regel Saatvorrat“ im Test aus
+        Hit("Regel Vorschlagen");yield return 0;  // ↳ Löst „Regel Vorschlagen“ im Test aus
+        Hit("Regel anlegen");yield return 0;yield return 0;  // ↳ Löst „Regel anlegen“ im Test aus
+        Must(V.FarmRules[^1] is {Trigger:"seeds",Limit:10,Mode:"ask",Budget:0},"Saatregel mit Vorschlag angelegt");  // ↳ Prüft „Saatregel mit Vorschlag angelegt“
+        decimal purse=V.F.Money;int stock=V.F.Seeds.Values.Sum();  // ↳ Initialisiert purse mit V.F.Money
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        for(int i=0;i<31;i++)V.Advance(2/Valley.ClockRate);  // ↳ Wiederholt den Schritt, solange i<31
+        var seedOffer=V.RuleOffers.SingleOrDefault(o=>o.Action=="list");  // ↳ Initialisiert seedOffer mit V.RuleOffers.SingleOrDefault(o=>o.Action=…
+        Must(seedOffer is {Item:"radish",Units:>0,Cost:0},"Saat vorgeschlagen");  // ↳ Prüft „Saat vorgeschlagen“
+        Ui.OpenRules();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenRules auf
+        Must(Ui.HasAction("Vorschlag list 0 ausführen")&&Ui.HasAction("Vorschlag list 0 verwerfen"),"Saatvorschlag unter Vorschläge");  // ↳ Prüft „Saatvorschlag unter Vorschläge“
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Hit("Vorschlag list 0 ausführen");yield return 0;yield return 0;  // ↳ Löst „Vorschlag list 0 ausführen“ im Test aus
+        Must(V.S.Retail?.List.SingleOrDefault(l=>l.Key=="radish")?.Units==seedOffer!.Units&&V.F.Money==purse&&V.F.Seeds.Values.Sum()==stock&&  // ↳ Prüft „Saat auf der Einkaufsliste, nichts gekauft“
+            V.RuleOffers.All(o=>o.Action!="list")&&V.RuleLog[^1].Act=="yes","Saat auf der Einkaufsliste, nichts gekauft");  // ↳ Ruft V.RuleOffers.All mit o=>o.Action!="list" auf
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
 
         // Abbruch: Liegt inzwischen genug Saat im Vorrat, führt „Ausführen“ nichts aus, und zur nächsten vollen Stunde
         // entfällt der Vorschlag mit Eintrag im Verlauf.
-        Must(V.SaveBasket([]).Ok&&V.AddRule("seeds",V.F.Seeds.Values.Sum()+2,1,"ask").Ok,"Zweite Saatregel, leere Liste");
-        string late=V.FarmRules[^1].Id;int enough=V.FarmRules[^1].Limit;
-        for(int i=0;i<31&&V.RuleOffers.All(o=>o.Rule!=late);i++)V.Advance(2/Valley.ClockRate);
-        Must(V.RuleOffers.SingleOrDefault(o=>o.Action=="list") is {Item:"radish"} fresh&&fresh.Rule==late,"Neuer Saatvorschlag");
-        while(V.F.Seeds.Values.Sum()<enough){
-            Must(V.Buy("radish",1).Ok,"Saat von Hand gekauft");
-            for(int i=0;V.Busy&&i<4000;i++)V.Advance(.4);
-        }
-        Ui.OpenRules();yield return 0;yield return 0;
-        Hit("Vorschlag list 0 ausführen");yield return 0;yield return 0;
-        Must(V.RuleOffers.SingleOrDefault(o=>o.Action=="list")?.Rule==late&&(V.S.Retail?.List.Count??0)==0,"Überholter Vorschlag nicht ausgeführt");
-        Open("");yield return 0;
-        for(int i=0;i<31&&V.RuleOffers.Any(o=>o.Rule==late);i++)V.Advance(2/Valley.ClockRate);
-        Must(V.RuleOffers.All(o=>o.Rule!=late)&&V.RuleLog.Any(e=>e.Rule==late&&e.Act=="no"&&e.Text.StartsWith("Vorschlag entfällt: Im Vorrat liegen inzwischen",StringComparison.Ordinal)),
-            "Überholter Vorschlag zur vollen Stunde entfallen");
-        Open("");yield return 0;
+        Must(V.SaveBasket([]).Ok&&V.AddRule("seeds",V.F.Seeds.Values.Sum()+2,1,"ask").Ok,"Zweite Saatregel, leere Liste");  // ↳ Prüft „Zweite Saatregel, leere Liste“
+        string late=V.FarmRules[^1].Id;int enough=V.FarmRules[^1].Limit;  // ↳ Initialisiert late mit V.FarmRules[^1].Id
+        for(int i=0;i<31&&V.RuleOffers.All(o=>o.Rule!=late);i++)V.Advance(2/Valley.ClockRate);  // ↳ Wiederholt den Schritt, solange i<31&&V.RuleOffers.All(o=>o.Rule!=late)
+        Must(V.RuleOffers.SingleOrDefault(o=>o.Action=="list") is {Item:"radish"} fresh&&fresh.Rule==late,"Neuer Saatvorschlag");  // ↳ Prüft „Neuer Saatvorschlag“
+        while(V.F.Seeds.Values.Sum()<enough){  // ↳ Wiederholt den Block, solange V.F.Seeds.Values.Sum()<enough
+            Must(V.Buy("radish",1).Ok,"Saat von Hand gekauft");  // ↳ Prüft „Saat von Hand gekauft“
+            for(int i=0;V.Busy&&i<4000;i++)V.Advance(.4);  // ↳ Wiederholt den Schritt, solange V.Busy&&i<4000
+        }  // ↳ Ende von while-Schleife
+        Ui.OpenRules();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenRules auf
+        Hit("Vorschlag list 0 ausführen");yield return 0;yield return 0;  // ↳ Löst „Vorschlag list 0 ausführen“ im Test aus
+        Must(V.RuleOffers.SingleOrDefault(o=>o.Action=="list")?.Rule==late&&(V.S.Retail?.List.Count??0)==0,"Überholter Vorschlag nicht ausgeführt");  // ↳ Prüft „Überholter Vorschlag nicht ausgeführt“
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        for(int i=0;i<31&&V.RuleOffers.Any(o=>o.Rule==late);i++)V.Advance(2/Valley.ClockRate);  // ↳ Wiederholt den Schritt, solange i<31&&V.RuleOffers.Any(o=>o.Rule==late)
+        Must(V.RuleOffers.All(o=>o.Rule!=late)&&V.RuleLog.Any(e=>e.Rule==late&&e.Act=="no"&&e.Text.StartsWith("Vorschlag entfällt: Im Vorrat liegen inzwischen",StringComparison.Ordinal)),  // ↳ Prüft „Überholter Vorschlag zur vollen Stunde entfallen“
+            "Überholter Vorschlag zur vollen Stunde entfallen");  // ↳ Übergibt "Überholter Vorschlag zur vollen Stunde…
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
 
         // Volles Lager: Gurken belegen über 90 %. Ohne Küche schlägt die Lagerregel vor, so viele zu verkaufen, wie ein Gang
         // trägt, und „Ausführen“ verkauft über denselben Weg wie von Hand zum genannten Preis. Selbst ist dort gesperrt.
-        static void Fill(Valley v){
-            int most=Planting.For(Valley.Content.Goods["cucumber"],1).Yield;
-            while(v.Stock*100<92*v.Capacity){
-                bool bag=v.F.Free(false)==0;int n=Math.Min(most,v.F.Free(bag));
-                (bag?v.F.Bag:v.F.House)["cucumber"][1]+=n;
-                v.S.Lots.Add(new(v.F.Next++,"cucumber",1,n,v.F.Day,v.F.Day+Valley.ShelfLife("cucumber")-1));
-            }
-        }
-        var full=Valley.Create(263);full.F.Money=300;
-        Fill(full);
-        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(full)));yield return 0;
-        Ui.OpenRules();yield return 0;yield return 0;
-        Hit("Regeln Neue Regel");yield return 0;
-        Hit("Regel Lager");yield return 0;
-        Must(Ui.HasAction("Regel Vorschlagen")&&!Ui.HasAction("Regel Selbst"),"Lager schlägt nur vor, Selbst gesperrt");
-        Hit("Regel Vorschlagen");yield return 0;
-        regions+=Ui.AuditPremium();
-        Hit("Regel anlegen");yield return 0;yield return 0;
-        Must(V.FarmRules[^1] is {Trigger:"store",Limit:90,Mode:"ask",Budget:0},"Lagerregel mit Vorschlag angelegt");
-        Open("");yield return 0;
-        for(int i=0;i<31&&V.RuleOffers.Count==0;i++)V.Advance(2/Valley.ClockRate);
-        var sale=V.RuleOffers.SingleOrDefault(o=>o.Action=="sell");
-        Must(sale is {Item:"cucumber",Grade:1,Units:>1,Price:>0,Cost:0}&&sale.Site==V.Market.Id,"Verkauf vorgeschlagen");
-        decimal earned=V.F.Money;int load=V.Stock;
-        Ui.OpenRules();yield return 0;yield return 0;
-        string sell=$"Vorschlag sell {V.Market.Id} ausführen";
-        Must(Ui.HasAction(sell)&&Ui.HasAction($"Vorschlag sell {V.Market.Id} verwerfen"),"Verkauf unter Vorschläge");
-        regions+=Ui.AuditPremium();
-        Hit(sell);yield return 0;yield return 0;
-        Must(V.RuleOffers.All(o=>o.Action!="sell")&&V.RuleLog[^1].Act=="yes"&&V.Player.Jobs.Any(j=>j.Tool=="sell"),"Verkauf bestätigt");
-        Open("");yield return 0;
-        for(int i=0;V.Busy&&i<4000;i++)V.Advance(.4);
-        Must(V.F.Money==earned+sale!.Price&&V.Stock==load-sale.Units,"Verkauft zum genannten Preis");
+        static void Fill(Valley v){  // ↳ Definiert die lokale Funktion Fill
+            int most=Planting.For(Valley.Content.Goods["cucumber"],1).Yield;  // ↳ Initialisiert most mit Planting.For(Valley.Content.Goods…
+            while(v.Stock*100<92*v.Capacity){  // ↳ Wiederholt den Block, solange v.Stock*100<92*v.Capacity
+                bool bag=v.F.Free(false)==0;int n=Math.Min(most,v.F.Free(bag));  // ↳ Initialisiert bag mit v.F.Free(false)==0
+                (bag?v.F.Bag:v.F.House)["cucumber"][1]+=n;  // ↳ Ergänzt (bag?v.F.Bag:v.F.House)… um n
+                v.S.Lots.Add(new(v.F.Next++,"cucumber",1,n,v.F.Day,v.F.Day+Valley.ShelfLife("cucumber")-1));  // ↳ Ergänzt new(v.F.Next++,"cucumber",1,n,v… in v.S.Lots
+            }  // ↳ Ende von while-Schleife
+        }  // ↳ Ende von Fill
+        var full=Valley.Create(263);full.F.Money=300;  // ↳ Initialisiert full mit Valley.Create(263)
+        Fill(full);  // ↳ Ruft Fill mit full auf
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(full)));yield return 0;  // ↳ Ruft LoadWorld auf
+        Ui.OpenRules();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenRules auf
+        Hit("Regeln Neue Regel");yield return 0;  // ↳ Löst „Regeln Neue Regel“ im Test aus
+        Hit("Regel Lager");yield return 0;  // ↳ Löst „Regel Lager“ im Test aus
+        Must(Ui.HasAction("Regel Vorschlagen")&&!Ui.HasAction("Regel Selbst"),"Lager schlägt nur vor, Selbst gesperrt");  // ↳ Prüft „Lager schlägt nur vor, Selbst gesperrt“
+        Hit("Regel Vorschlagen");yield return 0;  // ↳ Löst „Regel Vorschlagen“ im Test aus
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Hit("Regel anlegen");yield return 0;yield return 0;  // ↳ Löst „Regel anlegen“ im Test aus
+        Must(V.FarmRules[^1] is {Trigger:"store",Limit:90,Mode:"ask",Budget:0},"Lagerregel mit Vorschlag angelegt");  // ↳ Prüft „Lagerregel mit Vorschlag angelegt“
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        for(int i=0;i<31&&V.RuleOffers.Count==0;i++)V.Advance(2/Valley.ClockRate);  // ↳ Wiederholt den Schritt, solange i<31&&V.RuleOffers.Count==0
+        var sale=V.RuleOffers.SingleOrDefault(o=>o.Action=="sell");  // ↳ Initialisiert sale mit V.RuleOffers.SingleOrDefault(o=>o.Action=…
+        Must(sale is {Item:"cucumber",Grade:1,Units:>1,Price:>0,Cost:0}&&sale.Site==V.Market.Id,"Verkauf vorgeschlagen");  // ↳ Prüft „Verkauf vorgeschlagen“
+        decimal earned=V.F.Money;int load=V.Stock;  // ↳ Initialisiert earned mit V.F.Money
+        Ui.OpenRules();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenRules auf
+        string sell=$"Vorschlag sell {V.Market.Id} ausführen";  // ↳ Initialisiert sell mit $"Vorschlag sell {V.Market.Id} ausführen"
+        Must(Ui.HasAction(sell)&&Ui.HasAction($"Vorschlag sell {V.Market.Id} verwerfen"),"Verkauf unter Vorschläge");  // ↳ Prüft „Verkauf unter Vorschläge“
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Hit(sell);yield return 0;yield return 0;  // ↳ Ruft Hit mit sell auf
+        Must(V.RuleOffers.All(o=>o.Action!="sell")&&V.RuleLog[^1].Act=="yes"&&V.Player.Jobs.Any(j=>j.Tool=="sell"),"Verkauf bestätigt");  // ↳ Prüft „Verkauf bestätigt“
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        for(int i=0;V.Busy&&i<4000;i++)V.Advance(.4);  // ↳ Wiederholt den Schritt, solange V.Busy&&i<4000
+        Must(V.F.Money==earned+sale!.Price&&V.Stock==load-sale.Units,"Verkauft zum genannten Preis");  // ↳ Prüft „Verkauft zum genannten Preis“
 
         // Mit eigener Küche schlägt dieselbe Regel vor, Gurken einzukochen, über denselben Befehl wie die Einkochküche.
-        var pot=Valley.Create(263);pot.F.Money=300;
-        Must(pot.Build("kitchen",new(4,3)).Ok,"Küche gebaut");
-        int kitchen=pot.S.Workshops.Single().Id;
-        Fill(pot);
-        Must(pot.AddRule("store",90,1,"ask").Ok,"Lagerregel in der Küche");
-        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(pot)));yield return 0;
-        for(int i=0;i<31&&V.RuleOffers.Count==0;i++)V.Advance(2/Valley.ClockRate);
-        Must(V.RuleOffers.SingleOrDefault(o=>o.Action=="cook") is {Grade:1,Units:>0} cook&&cook.Site==kitchen,"Einkochen vorgeschlagen");
-        Ui.OpenRules();yield return 0;yield return 0;
-        regions+=Ui.AuditPremium();
-        Hit($"Vorschlag cook {kitchen} ausführen");yield return 0;yield return 0;
-        Must(V.RuleOffers.All(o=>o.Action!="cook")&&V.RuleLog[^1].Act=="yes"&&V.Player.Jobs.Any(j=>j.Tool=="cook"),"Einkochen vorgemerkt");
-        Open("");yield return 0;
-        GD.Print($"OK BETRIEBSREGELN IM HOFBUCH · anlegen mit Grenze und Tageslimit · doppelte Regel gesperrt · Meldung zur vollen Stunde in Hofpost und Verlauf · ruhen und entfernen · nach dem Laden gleich · Wasserlieferung vorgeschlagen und bestätigt · Arbeitsweise und Kostenlimit · Ausfall mit Vertretung vorgeschlagen und gebucht · fehlende Vertragsware gemeldet · Saat auf die Einkaufsliste vorgeschlagen und bestätigt, ohne Kauf · überholter Vorschlag nicht ausgeführt und entfallen · volles Lager schlägt Verkauf und Einkochen vor, Selbst gesperrt, verkauft zum genannten Preis · {regions} Bedienflächen geprüft");
-    }
-}
+        var pot=Valley.Create(263);pot.F.Money=300;  // ↳ Initialisiert pot mit Valley.Create(263)
+        Must(pot.Build("kitchen",new(4,3)).Ok,"Küche gebaut");  // ↳ Prüft „Küche gebaut“
+        int kitchen=pot.S.Workshops.Single().Id;  // ↳ Initialisiert kitchen mit pot.S.Workshops.Single().Id
+        Fill(pot);  // ↳ Ruft Fill mit pot auf
+        Must(pot.AddRule("store",90,1,"ask").Ok,"Lagerregel in der Küche");  // ↳ Prüft „Lagerregel in der Küche“
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(pot)));yield return 0;  // ↳ Ruft LoadWorld auf
+        for(int i=0;i<31&&V.RuleOffers.Count==0;i++)V.Advance(2/Valley.ClockRate);  // ↳ Wiederholt den Schritt, solange i<31&&V.RuleOffers.Count==0
+        Must(V.RuleOffers.SingleOrDefault(o=>o.Action=="cook") is {Grade:1,Units:>0} cook&&cook.Site==kitchen,"Einkochen vorgeschlagen");  // ↳ Prüft „Einkochen vorgeschlagen“
+        Ui.OpenRules();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenRules auf
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Hit($"Vorschlag cook {kitchen} ausführen");yield return 0;yield return 0;  // ↳ Ruft Hit auf
+        Must(V.RuleOffers.All(o=>o.Action!="cook")&&V.RuleLog[^1].Act=="yes"&&V.Player.Jobs.Any(j=>j.Tool=="cook"),"Einkochen vorgemerkt");  // ↳ Prüft „Einkochen vorgemerkt“
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        GD.Print($"OK BETRIEBSREGELN IM HOFBUCH · anlegen mit Grenze und Tageslimit · doppelte Regel gesperrt · Meldung zur vollen Stunde in Hofpost und Verlauf · ruhen und entfernen · nach dem Laden gleich · Wasserlieferung vorgeschlagen und bestätigt · Arbeitsweise und Kostenlimit · Ausfall mit Vertretung vorgeschlagen und gebucht · fehlende Vertragsware gemeldet · Saat auf die Einkaufsliste vorgeschlagen und bestätigt, ohne Kauf · überholter Vorschlag nicht ausgeführt und entfallen · volles Lager schlägt Verkauf und Einkochen vor, Selbst gesperrt, verkauft zum genannten Preis · {regions} Bedienflächen geprüft");  // ↳ Gibt $"OK BETRIEBSREGELN IM HOFBUCH ·… aus
+    }  // ↳ Ende von RulesChecks
+}  // ↳ Ende von Main

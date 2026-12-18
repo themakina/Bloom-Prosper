@@ -1,4 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
-  <ItemGroup><ProjectReference Include="../../TalCore/Tal.Core.csproj"/></ItemGroup>
+  <PropertyGroup>
+    <Description>Misst einen Wachstumsschritt ohne Wegsuche und Darstellung.</Description>
+  </PropertyGroup>
+  <Import Project="../Probe.props" />
 </Project>

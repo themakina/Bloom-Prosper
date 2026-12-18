@@ -1,679 +1,707 @@
-using Bloom;
-using System.Text.Json.Serialization;
-using static Bloom.Result;
-namespace Tal;
+using Bloom;  // ↳ Importiert Bloom
+using System.Text.Json.Serialization;  // ↳ Importiert System.Text.Json.Serialization
+using static Bloom.Result;  // ↳ Importiert Bloom.Result
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public sealed record TaskOrder(string Tool,Cell Goal,int Id=0,string K="",int Q=0,int Units=0,int Buyer=0){
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Raised {get;init;}
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Density {get;init;}
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Request {get;init;}
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int WakeDay {get;init;}
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal Agreed {get;init;}
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Direct {get;init;}
+public sealed record TaskOrder(string Tool,Cell Goal,int Id=0,string K="",int Q=0,int Units=0,int Buyer=0){  // ↳ Definiert den Datensatz TaskOrder
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public BedOutline? Form {get;init;}  // ↳ Definiert die Eigenschaft Form vom Typ BedOutline?
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool CutBack {get;init;}  // ↳ Definiert die Eigenschaft CutBack vom Typ bool
+    internal Site BedSite(int id)=>new(id,"bed",Goal,0,0){Raised=Raised,Form=Form};  // ↳ BedSite liefert eine neue Instanz mit (id,"bed",Goal,0,0)
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Raised {get;init;}  // ↳ Definiert die Eigenschaft Raised vom Typ bool
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Density {get;init;}  // ↳ Definiert die Eigenschaft Density vom Typ int
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Request {get;init;}  // ↳ Definiert die Eigenschaft Request vom Typ int
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int WakeDay {get;init;}  // ↳ Definiert die Eigenschaft WakeDay vom Typ int
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal Agreed {get;init;}  // ↳ Definiert die Eigenschaft Agreed vom Typ decimal
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Direct {get;init;}  // ↳ Definiert die Eigenschaft Direct vom Typ bool
     // Total quoted percentage on both sides of the agreement. Zero denotes a legacy price.
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int BidPoints {get;init;}
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Cents {get;init;}
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal UnitPrice {get;init;}
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int BidPoints {get;init;}  // ↳ Definiert die Eigenschaft BidPoints vom Typ int
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Cents {get;init;}  // ↳ Definiert die Eigenschaft Cents vom Typ bool
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal UnitPrice {get;init;}  // ↳ Definiert die Eigenschaft UnitPrice vom Typ decimal
     // Null retains the full reservoir for existing saves. Zero means just the crop's current demand.
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? WaterTarget {get;init;}
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public decimal? DoseLitres {get;init;}
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Cut {get;init;}
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? WaterTarget {get;init;}  // ↳ Definiert die Eigenschaft WaterTarget vom Typ int?
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public decimal? DoseLitres {get;init;}  // ↳ Definiert die Eigenschaft DoseLitres vom Typ decimal?
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Cut {get;init;}  // ↳ Definiert die Eigenschaft Cut vom Typ int
     // Seed lot of a sowing, fixed when the order is placed (0 = trade seed),
     // and the bed of the pollen donor of a cross.
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Line {get;init;}
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Mate {get;init;}
-    [JsonIgnore] public int SeedCost=>Tool=="sow"?Planting.For(Valley.Content.Goods[K],Density).Portions:0;
-}
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Line {get;init;}  // ↳ Definiert die Eigenschaft Line vom Typ int
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Mate {get;init;}  // ↳ Definiert die Eigenschaft Mate vom Typ int
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal PourLeft {get;init;}  // ↳ Definiert die Eigenschaft PourLeft vom Typ decimal
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal PourGoal {get;init;}  // ↳ Definiert die Eigenschaft PourGoal vom Typ decimal
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int SeedUnits {get;init;}  // ↳ Definiert die Eigenschaft SeedUnits vom Typ int
+    [JsonIgnore] public int SeedCost=>Tool!="sow"?0:SeedUnits>0?SeedUnits:Planting.For(Valley.Content.Goods[K],Density).Portions;  // ↳ SeedCost liefert je nach Tool!="sow" entweder 0 oder SeedUnits>0?SeedU…
+}  // ↳ Ende von TaskOrder
 // Visual receipt of the latest handover. Never a second, saleable stock of goods.
-public sealed record Purchase(string K,int Units);
-public sealed class Agent
-{
-    public int Id;
-    public decimal Wallet;
-    public int Visits;
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Purchase? Shopping;
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public PaySlip? LastPay;
-    public string Name="";
-    public Cell At;
-    public Cell? Next;
-    public double Alpha,Metres,Rest,Work;
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int SoilMarks;
+public sealed record Purchase(string K,int Units);  // ↳ Definiert den Datensatz Purchase
+public sealed class Agent  // ↳ Definiert die Klasse Agent
+{  // ↳ Beginn von Agent
+    public int Id;  // ↳ Legt Id vom Typ int an
+    public decimal Wallet;  // ↳ Legt Wallet vom Typ decimal an
+    public int Visits;  // ↳ Legt Visits vom Typ int an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Purchase? Shopping;  // ↳ Legt Shopping vom Typ Purchase? an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public PaySlip? LastPay;  // ↳ Legt LastPay vom Typ PaySlip? an
+    public string Name="";  // ↳ Initialisiert Name mit ""
+    public Cell At;  // ↳ Legt At vom Typ Cell an
+    public Cell? Next;  // ↳ Legt Next vom Typ Cell? an
+    public double Alpha,Metres,Rest,Work;  // ↳ Legt Alpha, Metres, Rest, Work vom Typ double an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int SoilMarks;  // ↳ Legt SoilMarks vom Typ int an
     // Accumulate on successful work only, never per frame or queued action.
-    internal void Stain(TaskOrder job,int moisture){
-        int exposure=job.Tool switch{
-            "earth" or "hoe" or "sift"=>24,
-            "plant" or "weed" or "blend" or "fish_filter"=>16,
-            "harvest" or "sow" or "feed" or "fish_clean"=>10,
-            "water" or "roots" or "mow" or "hen_care"=>6,
-            _=>0
-        };
-        SoilMarks=Math.Min(100,SoilMarks+exposure*(100+moisture)/100);
-    }
-    public List<TaskOrder> Jobs=[];
-    [JsonIgnore] public Queue<Cell> Road=new();
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<int>? Dispatch;
-    public double X=>At.X+.5+((Next?.X??At.X)-At.X)*Alpha;
-    public double Z=>At.Z+.5+((Next?.Z??At.Z)-At.Z)*Alpha;
-    public string Action=>Next!=null?Jobs.FirstOrDefault()?.Tool is "sell" or "deliver" or "return" or "unload" or "handout" or "recall"?"carry":"walk":
-        Work<=0?"idle":Jobs.FirstOrDefault()?.Tool??"idle";
-}
-public sealed record Trade(int Stall,int Buyer,string K,int Q,int Units,decimal Price,double Metres,double Minutes,bool Staff){
-    public int Request {get;init;}
-    public decimal UnitPrice {get;init;}
-    public int SelectedBuyer {get;init;}
-    internal int BidPoints {get;init;}
-}
-public sealed partial class Valley
-{
-    public static double Duration(string tool)=>tool switch{
-        "collect_goods"=>1.35,"receive_goods"=>1.05,"draw_well"=>2.8,"draw_tank"=>2.3,"purify"=>6.0,"water_sample"=>3.1,"empty_can"=>1.2,
-        "blend"=>3.8,"sift"=>2.5,"packrun"=>1.4,"handout"=>1.8,"unload" or "recall"=>1.15,
-        "mow"=>3.3,"prune"=>3.8,"nurse"=>2.6,"save_seed"=>2.35,"cross"=>3.4,"sit"=>PauseMinutes/ClockRate,
-        "return" or "deliver"=>1.05,"load"=>1.15,"cook"=>3.25,"jar"=>1.3,"hen_feed"=>1.45,"hen_water"=>1.65,"hen_care"=>2,"hen_breed"=>1.6,"hen_collect"=>1.5,
-        "fish_filter"=>4.5,"fish_catch"=>5,"fish_stock"=>2.2,"fish_clean"=>3.6,"fish_feed"=>1.65,"fish_give"=>2.5,
-        "take_pack" or "give_back"=>.6,"pick"=>2.5,"plant"=>2.9,"roots"=>1.55,"hoe"=>1.65,"sow"=>1.05,"water"=>1.55,"harvest"=>1.25,"sell"=>1.8,"walk"=>0,_=>1
-    };
-    public static string Label(string tool)=>tool switch{
-        "mount"=>"Montieren","unbolt"=>"Demontieren",
-        "switch_site"=>"Anschluss bedienen","collect_goods"=>"Einkauf verladen","receive_goods"=>"Einkauf entladen",
-        "draw_well"=>"Brunnen dosieren","draw_tank"=>"Regenwasser holen","purify"=>"Wasser aufbereiten",
-        "water_sample"=>"Wasser prüfen","empty_can"=>"Kanne leeren",
-        "blend"=>"Kompost ansetzen","sift"=>"Kompost sieben","packrun"=>"Ladung abholen","unload"=>"Ware einlagern","handout"=>"Dorfrunde","recall"=>"Rücktransport",
-        "mow"=>"Mähen","prune"=>"Krone schneiden","nurse"=>"Pflanzen pflegen","save_seed"=>"Saatgut gewinnen","cross"=>"Blüten kreuzen",
-        "rest"=>"Ausruhen","drink"=>"Wasser trinken","meal"=>"Mahlzeit","snack"=>"Eigene Ernte essen","sit"=>"Pause machen",
-        "earth"=>"Erdarbeiten","return"=>"Rücktransport","deliver"=>"Einlagern","load"=>"Ware abholen","cook"=>"Einkochen","jar"=>"Glas abholen","hen_hen"=>"Henne einziehen lassen","hen_rooster"=>"Hahn einziehen lassen",
-        "hen_water"=>"Tränke füllen","hen_feed"=>"Hühner füttern","hen_care"=>"Hühner pflegen","hen_collect"=>"Eier sammeln",
-        "hen_breed"=>"Brut beginnen","hen_give"=>"Huhn abgeben","fish_filter"=>"Schilf setzen","fish_catch"=>"Angeln","fish_stock"=>"Fische einsetzen","fish_clean"=>"Teich pflegen","fish_feed"=>"Zufüttern","fish_give"=>"Fische abgeben",
-        "pick"=>"Äpfel pflücken","plant"=>"Baum pflanzen","roots"=>"Baum gießen","hoe"=>"Boden lockern","sow"=>"Aussäen","fill"=>"Wasser holen","water"=>"Gießen","harvest"=>"Ernten",
-        "take_pack"=>"Einpacken","give_back"=>"Zurückstellen","weed"=>"Jäten","feed"=>"Düngen","sell"=>"Verkaufen","store"=>"Tonne füllen","walk"=>"Gehen",_=>"Bummeln"
-    };
-    public static int ShelfLife(string crop)=>Library.Recipes.TryGetValue(crop,out var r)?r.Cooking!.Keep:Atlas.Freshness.TryGetValue(crop,out int days)?days:crop switch{"carp" or "tench"=>2,"broth" or "aspic"=>10,"egg"=>8,"sauce"=>28,"jam"=>42,"berry" or "lettuce"=>3,"apple"=>12,"tomato"=>5,"radish"=>6,"sunflower" or "lavender"=>14,_=>9};
-    public bool Shift=>S.Shifts==F.Day;
-    public bool Selling=>Trip is {Target:Village,Returning:false}||Player.Jobs.Concat(Helper.Jobs).Any(j=>j.Tool=="sell");
-    public int Reserved=>(Trip?.Units??0)+Player.Jobs.Concat(Helper.Jobs).Where(j=>j.Tool=="sell").Sum(j=>j.Units);
-    public const decimal ShiftCost=18m,BasketCost=45m;
-    public Result Hire(){
-        if(Shift)return No("Mira ist für heute bereits gebucht.");
-        if(Helper.Jobs.Count!=0||Helper.Next!=null||Helper.Work>0||Helper.Road.Count!=0)
-            return No("Mira ist noch unterwegs.");
-        if(F.Money<ShiftCost)return No($"Eine Schicht kostet {Euro.Show(ShiftCost)}.");
-        var start=S.Sites.First(x=>x.Kind=="inn").Door;
-        if(Map.Find(start,Home.Door)==null)return No("Mira hat keinen Zugang zum Hoflager.");
-        Pay("Aushilfe",ShiftCost);S.Shifts=F.Day;S.Trips=0;
-        Helper.At=start;
-        return Yes($"Mira übernimmt heute bis zu vier Marktwege.  −{Euro.Show(ShiftCost)}");
-    }
-    public Result Upgrade(){
-        if(F.Up["bag"]>0)return No("Du hast bereits den großen Erntekorb.");
-        if(F.Money<BasketCost)return No($"Ein großer Erntekorb kostet {Euro.Show(BasketCost)}.");
-        Pay("Ausrüstung",BasketCost,"bag");F.Up["bag"]=1;Revision++;return Yes($"Erntekorb   ·   bis zu 14 Stück je Verkauf   ·   −{Euro.Show(BasketCost)}");
-    }
-    public Result Buy(string key,int units=1){
-        if(!Valley.Content.Crop(key)&&key!="compost")return No("Kein Angebot.");
-        return Game.Buy(key,units);
-    }
-    public int FreeSeed(string key)=>FreeSeed(key,Player.Jobs);
+    internal void Stain(TaskOrder job,int moisture){  // ↳ Definiert die Aktion Stain
+        int exposure=job.Tool switch{  // ↳ Initialisiert exposure mit den passenden Fall für job.Tool
+            "earth" or "hoe" or "sift"=>24,  // ↳ Für "earth" or "hoe" or "sift" gilt 24
+            "uproot" or "plant" or "weed" or "blend" or "fish_filter"=>16,  // ↳ Für "uproot" or "plant" or… gilt 16
+            "harvest" or "sow" or "feed" or "fish_clean"=>10,  // ↳ Für "harvest" or "sow" or… gilt 10
+            "water" or "roots" or "mow" or "hen_care"=>6,  // ↳ Für "water" or "roots" or… gilt 6
+            _=>0  // ↳ Für _ gilt 0
+        };  // ↳ Ende von Stain
+        SoilMarks=Math.Min(100,SoilMarks+exposure*(100+moisture)/100);  // ↳ Setzt SoilMarks auf den kleineren Wert aus (100,SoilMarks+exposure*(100+moisture)/100…
+    }  // ↳ Ende von Stain
+    public List<TaskOrder> Jobs=[];  // ↳ Initialisiert Jobs mit []
+    [JsonIgnore] public Queue<Cell> Road=new();  // ↳ Initialisiert Road mit eine neue Instanz mit ()
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<int>? Dispatch;  // ↳ Legt Dispatch vom Typ List<int>? an
+    public double X=>At.X+.5+((Next?.X??At.X)-At.X)*Alpha;  // ↳ X liefert At.X+.5+((Next?.X??At.X)-At.X)*Alpha
+    public double Z=>At.Z+.5+((Next?.Z??At.Z)-At.Z)*Alpha;  // ↳ Z liefert At.Z+.5+((Next?.Z??At.Z)-At.Z)*Alpha
+    public string Action=>Next!=null?Jobs.FirstOrDefault()?.Tool is "sell" or "deliver" or "return" or "unload" or "handout" or "recall"?"carry":"walk":  // ↳ Action liefert je nach Next!=null entweder Jobs.FirstOrDefau… oder Work<=0?"idle":Jo…
+        Work<=0?"idle":Jobs.FirstOrDefault()?.Tool??"idle";  // ↳ Verknüpft die Teilausdrücke mit <=
+}  // ↳ Ende von Agent
+public sealed record Trade(int Stall,int Buyer,string K,int Q,int Units,decimal Price,double Metres,double Minutes,bool Staff){  // ↳ Definiert den Datensatz Trade
+    public int Request {get;init;}  // ↳ Definiert die Eigenschaft Request vom Typ int
+    public decimal UnitPrice {get;init;}  // ↳ Definiert die Eigenschaft UnitPrice vom Typ decimal
+    public int SelectedBuyer {get;init;}  // ↳ Definiert die Eigenschaft SelectedBuyer vom Typ int
+    internal int BidPoints {get;init;}  // ↳ Definiert die Eigenschaft BidPoints vom Typ int
+}  // ↳ Ende von Trade
+public sealed partial class Valley  // ↳ Definiert die Klasse Valley
+{  // ↳ Beginn von Valley
+    public static double Duration(string tool)=>tool switch{  // ↳ Duration liefert den passenden Fall für tool
+        "collect_goods"=>1.35,"receive_goods"=>1.05,"draw_well"=>2.8,"draw_tank"=>2.3,"purify"=>6.0,"water_sample"=>3.1,"empty_can"=>1.2,  // ↳ Für "collect_goods" gilt 1.35
+        "blend"=>3.8,"sift"=>2.5,"packrun"=>1.4,"handout"=>1.8,"unload" or "recall"=>1.15,  // ↳ Für "blend" gilt 3.8
+        "uproot"=>2.3,"mow"=>3.3,"prune"=>3.8,"nurse"=>2.6,"save_seed"=>2.35,"cross"=>3.4,"sit"=>PauseMinutes/ClockRate,  // ↳ Für "uproot" gilt 2.3
+        "return" or "deliver"=>1.05,"load"=>1.15,"cook"=>3.25,"jar"=>1.3,"hen_feed"=>1.45,"hen_water"=>1.65,"hen_care"=>2,"hen_breed"=>1.6,"hen_collect"=>1.5,  // ↳ Für "return" or "deliver" gilt 1.05
+        "fish_filter"=>4.5,"fish_catch"=>5,"fish_stock"=>2.2,"fish_clean"=>3.6,"fish_feed"=>1.65,"fish_give"=>2.5,  // ↳ Für "fish_filter" gilt 4.5
+        "take_pack" or "give_back"=>.6,"pick"=>2.5,"plant"=>2.9,"roots"=>1.55,"hoe"=>1.65,"sow"=>1.05,"water"=>1.55,"harvest"=>1.25,"sell"=>1.8,"walk"=>0,_=>1  // ↳ Für "take_pack" or "give_back" gilt .6
+    };  // ↳ Ende von Duration
+    public static string Label(string tool)=>tool switch{  // ↳ Label liefert den passenden Fall für tool
+        "mount"=>"Montieren","unbolt"=>"Demontieren",  // ↳ Für "mount" gilt "Montieren"
+        "switch_site"=>"Anschluss bedienen","collect_goods"=>"Einkauf verladen","receive_goods"=>"Einkauf entladen",  // ↳ Für "switch_site" gilt "Anschluss bedienen"
+        "draw_well"=>"Brunnen dosieren","draw_tank"=>"Regenwasser holen","purify"=>"Wasser aufbereiten",  // ↳ Für "draw_well" gilt "Brunnen dosieren"
+        "water_sample"=>"Wasser prüfen","empty_can"=>"Kanne leeren",  // ↳ Für "water_sample" gilt "Wasser prüfen"
+        "blend"=>"Kompost ansetzen","sift"=>"Kompost sieben","packrun"=>"Ladung abholen","unload"=>"Ware einlagern","handout"=>"Dorfrunde","recall"=>"Rücktransport",  // ↳ Für "blend" gilt "Kompost ansetzen"
+        "uproot"=>"Pflanzen entfernen","mow"=>"Mähen","prune"=>"Krone schneiden","nurse"=>"Pflanzen pflegen","save_seed"=>"Saatgut gewinnen","cross"=>"Blüten kreuzen",  // ↳ Für "uproot" gilt "Pflanzen entfernen"
+        "rest"=>"Ausruhen","drink"=>"Wasser trinken","meal"=>"Mahlzeit","snack"=>"Eigene Ernte essen","sit"=>"Pause machen",  // ↳ Für "rest" gilt "Ausruhen"
+        "earth"=>"Erdarbeiten","return"=>"Rücktransport","deliver"=>"Einlagern","load"=>"Ware abholen","cook"=>"Einkochen","jar"=>"Glas abholen","hen_hen"=>"Henne einziehen lassen","hen_rooster"=>"Hahn einziehen lassen",  // ↳ Für "earth" gilt "Erdarbeiten"
+        "hen_water"=>"Tränke füllen","hen_feed"=>"Hühner füttern","hen_care"=>"Hühner pflegen","hen_collect"=>"Eier sammeln",  // ↳ Für "hen_water" gilt "Tränke füllen"
+        "hen_breed"=>"Brut beginnen","hen_give"=>"Huhn abgeben","fish_filter"=>"Schilf setzen","fish_catch"=>"Angeln","fish_stock"=>"Fische einsetzen","fish_clean"=>"Teich pflegen","fish_feed"=>"Zufüttern","fish_give"=>"Fische abgeben",  // ↳ Für "hen_breed" gilt "Brut beginnen"
+        "pick"=>"Äpfel pflücken","plant"=>"Baum pflanzen","roots"=>"Baum gießen","hoe"=>"Boden lockern","sow"=>"Aussäen","fill"=>"Wasser holen","water"=>"Gießen","harvest"=>"Ernten",  // ↳ Für "pick" gilt "Äpfel pflücken"
+        "take_pack"=>"Einpacken","give_back"=>"Zurückstellen","weed"=>"Jäten","feed"=>"Düngen","sell"=>"Verkaufen","store"=>"Tonne füllen","walk"=>"Gehen",_=>"Bummeln"  // ↳ Für "take_pack" gilt "Einpacken"
+    };  // ↳ Ende von Label
+    public static int ShelfLife(string crop)=>Library.Recipes.TryGetValue(crop,out var r)?r.Cooking!.Keep:Atlas.Freshness.TryGetValue(crop,out int days)?days:crop switch{"carp" or "tench"=>2,"broth" or "aspic"=>10,"egg"=>8,"sauce"=>28,"jam"=>42,"berry" or "lettuce"=>3,"apple"=>12,"tomato"=>5,"radish"=>6,"sunflower" or "lavender"=>14,_=>9};  // ↳ ShelfLife liefert je nach Library.Recipes… entweder r.Cooking!.Keep oder Atlas.Freshness…
+    public bool Shift=>S.Shifts==F.Day;  // ↳ Shift liefert S.Shifts==F.Day
+    public bool Selling=>Trip is {Target:Village,Returning:false}||Player.Jobs.Concat(Helper.Jobs).Any(j=>j.Tool=="sell");  // ↳ Selling liefert Trip is {Target:Village…
+    public int Reserved=>(Trip?.Units??0)+Player.Jobs.Concat(Helper.Jobs).Where(j=>j.Tool=="sell").Sum(j=>j.Units);  // ↳ Reserved liefert (Trip?.Units??0)+Player.Jobs.Concat(Helper…
+    public const decimal ShiftCost=18m,BasketCost=45m;  // ↳ Legt ShiftCost, BasketCost vom Typ decimal an
+    public Result Hire(){  // ↳ Definiert Hire mit Rückgabetyp Result
+        if(Shift)return No("Mira ist für heute bereits gebucht.");  // ↳ Meldet die Ablehnung „Mira ist für heute bereits gebucht.“, falls Shift
+        if(Helper.Jobs.Count!=0||Helper.Next!=null||Helper.Work>0||Helper.Road.Count!=0)  // ↳ Meldet die Ablehnung „Mira ist noch unterwegs.“, falls Helper.Jobs.Count!=0||Helper.Next!…
+            return No("Mira ist noch unterwegs.");  // ↳ Meldet die Ablehnung „Mira ist noch unterwegs.“
+        if(F.Money<ShiftCost)return No($"Eine Schicht kostet {Euro.Show(ShiftCost)}.");  // ↳ Ruft No auf, falls F.Money<ShiftCost
+        var start=S.Sites.First(x=>x.Kind=="inn").Door;  // ↳ Initialisiert start mit S.Sites.First(x=>x.Kind=="inn").Door
+        if(Map.Find(start,Home.Door)==null)return No("Mira hat keinen Zugang zum Hoflager.");  // ↳ Meldet die Ablehnung „Mira hat keinen Zugang zum Hoflager.“, falls Map.Find(start,Home.Door)==null
+        Pay("Aushilfe",ShiftCost);S.Shifts=F.Day;S.Trips=0;  // ↳ Ruft Pay auf
+        Helper.At=start;  // ↳ Setzt Helper.At auf start
+        return Yes($"Mira übernimmt heute bis zu vier Marktwege.  −{Euro.Show(ShiftCost)}");  // ↳ Ruft Yes auf
+    }  // ↳ Ende von Hire
+    public Result Upgrade(){  // ↳ Definiert Upgrade mit Rückgabetyp Result
+        if(F.Up["bag"]>0)return No("Du hast bereits den großen Erntekorb.");  // ↳ Meldet die Ablehnung „Du hast bereits den großen Erntekorb.“, falls F.Up["bag"]>0
+        if(F.Money<BasketCost)return No($"Ein großer Erntekorb kostet {Euro.Show(BasketCost)}.");  // ↳ Ruft No auf, falls F.Money<BasketCost
+        Pay("Ausrüstung",BasketCost,"bag");F.Up["bag"]=1;Revision++;return Yes($"Erntekorb   ·   bis zu 14 Stück je Verkauf   ·   −{Euro.Show(BasketCost)}");  // ↳ Ruft Pay auf
+    }  // ↳ Ende von Upgrade
+    public Result Buy(string key,int units=1){  // ↳ Definiert Buy mit Rückgabetyp Result
+        if(!Valley.Content.Crop(key)&&key!="compost")return No("Kein Angebot.");  // ↳ Meldet die Ablehnung „Kein Angebot.“, falls !Valley.Content.Crop(key)&&key!…
+        return Game.Buy(key,units);  // ↳ Liefert Game.Buy(key,units)
+    }  // ↳ Ende von Buy
+    public int FreeSeed(string key)=>FreeSeed(key,Player.Jobs);  // ↳ FreeSeed liefert FreeSeed(key,Player.Jobs)
     // Sowings handed to the staff keep their seed as well.
-    int FreeSeed(string key,List<TaskOrder> jobs)=>F.Seeds[key]-jobs.Concat(StaffSowing).Where(j=>j.Tool=="sow"&&j.K==key).Sum(j=>j.SeedCost);
-    public Result Order(string tool,Cell at,string key="")=>Order(tool,at,key,0);
-    public Result Order(string tool,Cell at,string key,int density)=>Order(tool,at,key,density,100);
-    Result Order(string tool,Cell at,string key,int density,int target)=>QueueTask(tool,at,key,density,target,null);
-    Result QueueTask(string tool,Cell at,string key,int density,int target,decimal? dose)=>
-        StageTask(Player.Jobs,tool,at,key,density,target,dose);
+    int FreeSeed(string key,List<TaskOrder> jobs)=>F.Seeds[key]-jobs.Concat(StaffSowing).Where(j=>j.Tool=="sow"&&j.K==key).Sum(j=>j.SeedCost);  // ↳ FreeSeed liefert F.Seeds[key]-jobs.Concat(StaffSowing)…
+    public Result Order(string tool,Cell at,string key="")=>Order(tool,at,key,0);  // ↳ Order liefert Order(tool,at,key,0)
+    public Result Order(string tool,Cell at,string key,int density)=>Order(tool,at,key,density,100);  // ↳ Order liefert Order(tool,at,key,density,100)
+    Result Order(string tool,Cell at,string key,int density,int target)=>QueueTask(tool,at,key,density,target,null);  // ↳ Order liefert QueueTask(tool,at,key,density,target,null)
+    Result QueueTask(string tool,Cell at,string key,int density,int target,decimal? dose)=>  // ↳ QueueTask liefert StageTask(Player.Jobs,tool,at,key,density…
+        StageTask(Player.Jobs,tool,at,key,density,target,dose);  // ↳ Ruft StageTask auf
 
     // A separate list is a draft. GardenRun checks its complete path, including
     // all refills and returns. Standalone commands still check their own path.
-    Result StageTask(List<TaskOrder> jobs,string tool,Cell at,string key,int density,int target,decimal? dose,int mate=0){
-        if(Trip?.Actor==0||jobs.Any(j=>GardenWork(j.Tool)||j.Tool=="switch_site"||ShelfJob(j.Tool)||AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||j.Tool is "rest" or "drink" or "meal" or "snack" or "sit" or "cook" or "jar" or "plant" or "earth" or "blend" or "sift"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal)))
-            return No("Erst den aktuellen Besuch abschließen.");
-        if(jobs.Count>=WorkLimit)return No("Erst die Auftragsliste abarbeiten.");
-        if(!at.Inside&&(tool!="walk"||!Hall.Contains(at)))return No("Außerhalb der Region.");
-        var obj=At(at);
-        if(obj?.Kind=="apple")tool=tool switch{"harvest"=>"pick","water"=>"roots",_=>tool};
-        if(StaffClaim(tool,obj,jobs) is {} claim)return No(claim);
-        TaskOrder job;
-        switch(tool){
-            case "mow":case "prune":case "nurse":
-                if(jobs.Count!=0)return No("Für die Pflanzenpflege zuerst den laufenden Auftrag abschließen.");
-                var care=CanTend(tool,at);
-                if(!care.Ok)return care;
-                job=tool=="mow"?new(tool,at):new(tool,obj!.Door,obj.Id);
-                break;
-            case "walk":
-                var goal=obj is {Solid:true,Entrance:true}?obj.Door:at;
-                if(!Map.Free(goal))return No("Dieser Platz ist blockiert.");
-                job=new(tool,goal);break;
-            case "hoe":
-                if(jobs.Any(j=>j.Tool=="hoe"&&Math.Abs(j.Goal.X-at.X)<2&&Math.Abs(j.Goal.Z-at.Z)<2))return No("Hier ist bereits ein Beet geplant.");
-                var valid=CheckSite(new(0,"bed",at,0,0));if(!valid.Ok)return valid;
-                job=new(tool,at);break;
-            case "pick":case "roots":
-                if(obj==null||obj.Kind!="apple"||Fruit(obj.Id) is not {} tree)return No("Wähle einen Apfelbaum.");
-                if(tool=="pick"&&tree.Fruit==0)return No($"Noch keine reifen {FruitOf(obj.Cultivar).Plural}.");
-                if(tool=="roots"&&(tree.Moisture==4||F.Weather=="rain"))return No("Die Wurzeln sind feucht.");
-                job=new(tool,obj.Door,obj.Id);break;
-            case "fill":job=new(tool,Well.Door,Well.Id);break;
-            case "store":
-                if(Pump==null)return No("Baue zuerst eine Regenstation.");
-                job=new(tool,Pump.Door,Pump.Id);break;
-            default:
-                if(obj==null||!obj.Grows||obj.Owner!=0||F.Find(obj.Id) is not {} bed)return No("Wähle ein Beet oder Gewächshaus.");
-                if(jobs.Any(j=>j.Id==obj.Id&&(j.Tool=="save_seed"||tool=="save_seed")))return No("Beet bereits verplant.");
-                int source=0;
-                switch(tool){
-                    case "save_seed":
-                        var ripe=CanSaveSeed(bed);
-                        if(!ripe.Ok)return ripe;
-                        key=bed.Crop;
-                        break;
-                    case "cross":
-                        var pair=CanCross(bed,mate);
-                        if(!pair.Ok)return pair;
-                        key=bed.Crop;
-                        break;
-                    case "sow":
-                        if(!Valley.Content.Crop(key))return No("Wähle zuerst eine Saat.");
-                        if(bed.Crop!="")return No($"Hier wächst schon {bed.Definition.Name}. Wähle ein freies Beet.");
-                        if(!Planting.Valid(density))return No("Ungültiger Pflanzabstand.");
-                        int free=FreeSeed(key,jobs),portions=Planting.For(Valley.Content.Goods[key],density).Portions;
-                        if(free<portions)return No("Zu wenig Saatgut. Im Handel nachkaufen.");
-                        var seed=Source(key,portions,jobs);
-                        if(!seed.Ok)return No(seed.Reason);
-                        source=seed.Line;
-                        break;
-                    case "water":
-                        if(bed.Crop=="")return No("Hier ist noch nichts gesät. Gieße nach der Aussaat.");
-                        if(Game.Wet(bed)||S.Water.Need(bed)==0)return No(F.Weather=="rain"&&obj.Kind=="bed"?"Der Regen hat dieses Beet bewässert.":"Keine Bewässerung nötig.");
-                        if(S.Water.Can+S.Water.Well==0)return No("Der Brunnen füllt sich über Nacht.");
-                        break;
-                    case "harvest":if(!bed.Ready)return No(Unripe(bed));break;
-                    case "weed":if(jobs.Any(j=>j.Id==obj.Id&&j.Tool=="harvest"))return No("Ernte bereits vorgemerkt.");if(!bed.Weed)return No("Kein Unkraut.");break;
-                    case "feed":
-                        if(F.Items["compost"]<=jobs.Count(j=>j.Tool=="feed"))return No("Kompost fehlt. Im Handel nachkaufen.");
-                        if(bed.Feed||bed.Ready)return No("Hier ist kein Kompost nötig.");
-                        break;
-                    default:return No("Unbekannter Auftrag.");
-                }
-                job=new(tool,obj.Door,obj.Id,key){
-                    Density=tool=="sow"?density:0,
-                    WaterTarget=tool=="water"&&target<100?target:null,
-                    DoseLitres=tool=="water"?dose:null,
-                    Line=source,Mate=tool=="cross"?mate:0
-                };break;
-        }
-        if(jobs.Any(j=>j.Id==job.Id&&j.Goal==job.Goal&&j.Tool==tool))return No("Schon vorgemerkt.");
-        if(ReferenceEquals(jobs,Player.Jobs)&&Map.Find(Player.Next??Player.At,job.Goal)==null)return No("Kein Zugang zu diesem Ziel.");
-        jobs.Add(job);
-        return Yes(Label(tool)+" vorgemerkt");
-    }
-    public Result Area(string tool,Cell start,Cell end,string key="")=>Area(tool,start,end,key,0);
-    public Result Area(string tool,Cell start,Cell end,string key,int density)=>Area(tool,start,end,key,density,100);
-    public Result Area(string tool,Cell start,Cell end,string key,int density,int target)=>
-        PlanArea(tool,start,end,key,density,target,null);
-    public Result Irrigate(Cell start,Cell end,decimal dose)=>
-        PlanArea("water",start,end,"",0,100,dose);
-    Result PlanArea(string tool,Cell start,Cell end,string key,int density,int target,decimal? dose){
-        if(!Irrigation.ValidDose(dose))return No("Bitte 0 bis 10 Liter mit bis zu zwei Dezimalstellen auswählen.");
-        if(target is <0 or >100||tool!="water"&&target!=100)return No("Ungültiges Gießziel.");
-        if(!start.Inside||!end.Inside)return No("Ziehe die Auswahl innerhalb der Region.");
-        if(tool=="mow")return MowLawn(start,end);
-        int left=Math.Min(start.X,end.X),right=Math.Max(start.X,end.X),top=Math.Min(start.Z,end.Z),bottom=Math.Max(start.Z,end.Z);
-        var cells=new List<Cell>();
-        if(tool=="hoe"){
-            for(int z=top;z<=bottom;z+=2){
-                int last=left+(right-left)/2*2;
-                for(int x=left;x<=right;x+=2)cells.Add(new(((z-top)/2%2==0?x:last-x+left),z));
-            }
-        }else{
-            cells=S.Sites.Where(b=>(b.Grows||b.Kind=="apple"&&tool is "water" or "harvest")&&b.Cells().Any(p=>p.X>=left&&p.X<=right&&p.Z>=top&&p.Z<=bottom))
-                .OrderBy(x=>x.At.Z).ThenBy(x=>x.At.X).Select(x=>x.At).ToList();
-        }
-        if(cells.Count==0)return No(F.Tiles.Count>0?"In der Auswahl liegen keine Beete.":"Hier gibt es noch kein Beet. Lege zuerst über „Beete“ eines an.");
-        int n=0;string detail="";
-        foreach(var c in cells){
-            var r=QueueTask(tool,c,key,density,target,dose);
-            if(r.Ok)n++;else detail=r.Message;
-        }
-        if(n==0)return No(detail);
-        return Yes($"{Label(tool)}   ·   {n} von {cells.Count}"+(detail!=""?"   ·   "+detail:""));
-    }
-    public void Cancel(bool staff=false)=>Halt(staff,true);
+    Result StageTask(List<TaskOrder> jobs,string tool,Cell at,string key,int density,int target,decimal? dose,int mate=0){  // ↳ Definiert StageTask mit Rückgabetyp Result
+        if(Trip?.Actor==0||jobs.Any(j=>GardenWork(j.Tool)||j.Tool=="switch_site"||ShelfJob(j.Tool)||AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||j.Tool is "rest" or "drink" or "meal" or "snack" or "sit" or "cook" or "jar" or "plant" or "earth" or "blend" or "sift"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal)))  // ↳ Meldet die Ablehnung „Erst den aktuellen Besuch abschließen.“, falls Trip?.Actor==0||jobs.Any(j=>GardenWork(j…
+            return No("Erst den aktuellen Besuch abschließen.");  // ↳ Meldet die Ablehnung „Erst den aktuellen Besuch abschließen.“
+        if(jobs.Count>=WorkLimit)return No("Erst die Auftragsliste abarbeiten.");  // ↳ Meldet die Ablehnung „Erst die Auftragsliste abarbeiten.“, falls jobs.Count>=WorkLimit
+        if(!at.Inside&&(tool!="walk"||!Hall.Contains(at)))return No("Außerhalb der Region.");  // ↳ Meldet die Ablehnung „Außerhalb der Region.“, falls !at.Inside&&(tool!="walk"||!Hall…
+        var obj=At(at);  // ↳ Initialisiert obj mit At(at)
+        bool cutBack=tool=="cutback";  // ↳ Initialisiert cutBack mit tool=="cutback"
+        if(cutBack){  // ↳ Führt den Zweig aus, wenn cutBack
+            if(obj is not {Grows:true,Owner:0}||F.Find(obj.Id) is not {} herb||!Bloom.Game.PerennialHerb(herb.Crop))  // ↳ Meldet die Ablehnung „Nur Schnittlauch, Lavendel oder Minze zurückschneiden.“, falls obj is not {Grows:true,Owner:0}||F.Find…
+                return No("Nur Schnittlauch, Lavendel oder Minze zurückschneiden.");  // ↳ Meldet die Ablehnung „Nur Schnittlauch, Lavendel oder Minze zurückschneiden.“
+            tool="harvest";key=herb.Crop;  // ↳ Setzt tool auf "harvest"
+        }  // ↳ Ende von Bedingung cutBack
+        if(obj?.Kind=="apple")tool=tool switch{"harvest"=>"pick","water"=>"roots",_=>tool};  // ↳ Setzt tool auf den passenden Fall für tool, falls obj?.Kind=="apple"
+        if(StaffClaim(tool,obj,jobs) is {} claim)return No(claim);  // ↳ Ruft No mit claim auf, falls StaffClaim(tool,obj,jobs) is {} claim
+        TaskOrder job;  // ↳ Legt job vom Typ TaskOrder an
+        switch(tool){  // ↳ Wählt den Fall für tool
+            case "mow":case "prune":case "nurse":case "uproot":  // ↳ Behandelt den Wert "mow"
+                if(jobs.Count!=0)return No("Für die Pflanzenpflege zuerst den laufenden Auftrag abschließen.");  // ↳ Ruft No auf, falls jobs.Count!=0
+                var care=CanTend(tool,at);  // ↳ Initialisiert care mit CanTend(tool,at)
+                if(!care.Ok)return care;  // ↳ Liefert care, falls !care.Ok
+                job=tool=="mow"?new(tool,at):new(tool,obj!.Door,obj.Id,tool=="uproot"?F.Find(obj.Id)!.Crop:"");  // ↳ Setzt job auf je nach tool=="mow" entweder new(tool,at) oder new(tool,obj!…
+                break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+            case "walk":  // ↳ Behandelt den Wert "walk"
+                var goal=obj is {Solid:true,Entrance:true}?obj.Door:at;  // ↳ Initialisiert goal mit je nach obj is {Solid:true… entweder obj.Door oder at
+                if(!Map.Free(goal))return No("Dieser Platz ist blockiert.");  // ↳ Meldet die Ablehnung „Dieser Platz ist blockiert.“, falls !Map.Free(goal)
+                job=new(tool,goal);break;  // ↳ Setzt job auf eine neue Instanz mit (tool,goal)
+            case "hoe":  // ↳ Behandelt den Wert "hoe"
+                if(jobs.Any(j=>j.Tool=="hoe"&&j.BedSite(0).Cells().Any(new Site(0,"bed",at,0,0).Has)))return No("Hier ist bereits ein Beet geplant.");  // ↳ Meldet die Ablehnung „Hier ist bereits ein Beet geplant.“, falls jobs.Any(j=>j.Tool=="hoe"&&j.BedSite(0)…
+                var valid=CheckSite(new(0,"bed",at,0,0));if(!valid.Ok)return valid;  // ↳ Initialisiert valid mit CheckSite(new(0,"bed",at,0,0))
+                job=new(tool,at);break;  // ↳ Setzt job auf eine neue Instanz mit (tool,at)
+            case "pick":case "roots":  // ↳ Behandelt den Wert "pick"
+                if(obj==null||obj.Kind!="apple"||Fruit(obj.Id) is not {} tree)return No("Wähle einen Apfelbaum.");  // ↳ Meldet die Ablehnung „Wähle einen Apfelbaum.“, falls obj==null||obj.Kind!="apple"||Fruit(obj…
+                if(tool=="pick"&&tree.Fruit==0)return No($"Noch keine reifen {FruitOf(obj.Cultivar).Plural}.");  // ↳ Ruft No auf, falls tool=="pick"&&tree.Fruit==0
+                if(tool=="roots"&&(tree.Moisture==4||F.Weather=="rain"))return No("Die Wurzeln sind feucht.");  // ↳ Meldet die Ablehnung „Die Wurzeln sind feucht.“, falls tool=="roots"&&(tree.Moisture==4||F…
+                job=new(tool,obj.Door,obj.Id);break;  // ↳ Setzt job auf eine neue Instanz mit (tool,obj.Door,obj.Id)
+            case "fill":job=new(tool,Well.Door,Well.Id);break;  // ↳ Behandelt den Wert "fill"
+            case "store":  // ↳ Behandelt den Wert "store"
+                if(Pump==null)return No("Baue zuerst eine Regenstation.");  // ↳ Meldet die Ablehnung „Baue zuerst eine Regenstation.“, falls Pump==null
+                job=new(tool,Pump.Door,Pump.Id);break;  // ↳ Setzt job auf eine neue Instanz mit (tool,Pump.Door,Pump.Id)
+            default:  // ↳ Behandelt alle übrigen Werte
+                if(obj==null||!obj.Grows||obj.Owner!=0||F.Find(obj.Id) is not {} bed)return No("Wähle ein Beet oder Gewächshaus.");  // ↳ Meldet die Ablehnung „Wähle ein Beet oder Gewächshaus.“, falls obj==null||!obj.Grows||obj.Owner!=0||F…
+                if(jobs.Any(j=>j.Id==obj.Id&&(j.Tool=="save_seed"||tool=="save_seed")))return No("Beet bereits verplant.");  // ↳ Meldet die Ablehnung „Beet bereits verplant.“, falls jobs.Any(j=>j.Id==obj.Id&&(j.Tool=…
+                int source=0;  // ↳ Initialisiert source mit 0
+                switch(tool){  // ↳ Wählt den Fall für tool
+                    case "save_seed":  // ↳ Behandelt den Wert "save_seed"
+                        var ripe=CanSaveSeed(bed);  // ↳ Initialisiert ripe mit CanSaveSeed(bed)
+                        if(!ripe.Ok)return ripe;  // ↳ Liefert ripe, falls !ripe.Ok
+                        key=bed.Crop;  // ↳ Setzt key auf bed.Crop
+                        break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+                    case "cross":  // ↳ Behandelt den Wert "cross"
+                        var pair=CanCross(bed,mate);  // ↳ Initialisiert pair mit CanCross(bed,mate)
+                        if(!pair.Ok)return pair;  // ↳ Liefert pair, falls !pair.Ok
+                        key=bed.Crop;  // ↳ Setzt key auf bed.Crop
+                        break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+                    case "sow":  // ↳ Behandelt den Wert "sow"
+                        if(!Valley.Content.Crop(key))return No("Wähle zuerst eine Saat.");  // ↳ Meldet die Ablehnung „Wähle zuerst eine Saat.“, falls !Valley.Content.Crop(key)
+                        if(bed.Crop!="")return No($"Hier wächst schon {bed.Definition.Name}. Wähle ein freies Beet.");  // ↳ Ruft No auf, falls bed.Crop!=""
+                        if(!Planting.Valid(density))return No("Ungültiger Pflanzabstand.");  // ↳ Meldet die Ablehnung „Ungültiger Pflanzabstand.“, falls !Planting.Valid(density)
+                        int free=FreeSeed(key,jobs),portions=Planting.For(Valley.Content.Goods[key],density).On(bed.SquareMetres).Portions;  // ↳ Legt free, portions vom Typ int an
+                        if(free<portions)return No($"Zu wenig Saatgut. Für {bed.SquareMetres:0.##} m² brauchst du {portions} Portionen, {free} frei.");  // ↳ Ruft No auf, falls free<portions
+                        var seed=Source(key,portions,jobs);  // ↳ Initialisiert seed mit Source(key,portions,jobs)
+                        if(!seed.Ok)return No(seed.Reason);  // ↳ Ruft No mit seed.Reason auf, falls !seed.Ok
+                        source=seed.Line;  // ↳ Setzt source auf seed.Line
+                        break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+                    case "water":  // ↳ Behandelt den Wert "water"
+                        if(bed.Crop=="")return No("Hier ist noch nichts gesät. Gieße nach der Aussaat.");  // ↳ Meldet die Ablehnung „Hier ist noch nichts gesät. Gieße nach der Aussaat.“, falls bed.Crop==""
+                        if(Game.Wet(bed)||S.Water.Need(bed)==0)return No(F.Weather=="rain"&&obj.Kind=="bed"?"Der Regen hat dieses Beet bewässert.":"Keine Bewässerung nötig.");  // ↳ Ruft No auf, falls Game.Wet(bed)||S.Water.Need(bed)==0
+                        if(S.Water.Can+S.Water.Well==0)return No("Der Brunnen füllt sich über Nacht.");  // ↳ Meldet die Ablehnung „Der Brunnen füllt sich über Nacht.“, falls S.Water.Can+S.Water.Well==0
+                        break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+                    case "harvest":if(!bed.Ready)return No(Unripe(bed));break;  // ↳ Behandelt den Wert "harvest"
+                    case "weed":if(jobs.Any(j=>j.Id==obj.Id&&j.Tool=="harvest"))return No("Ernte bereits vorgemerkt.");if(!bed.Weed)return No("Kein Unkraut.");break;  // ↳ Behandelt den Wert "weed"
+                    case "feed":  // ↳ Behandelt den Wert "feed"
+                        if(F.Items["compost"]<=jobs.Count(j=>j.Tool=="feed"))return No("Kompost fehlt. Im Handel nachkaufen.");  // ↳ Meldet die Ablehnung „Kompost fehlt. Im Handel nachkaufen.“, falls F.Items["compost"]<=jobs.Count(j=>j.Tool…
+                        if(bed.Feed||bed.Ready)return No("Hier ist kein Kompost nötig.");  // ↳ Meldet die Ablehnung „Hier ist kein Kompost nötig.“, falls bed.Feed||bed.Ready
+                        break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+                    default:return No("Unbekannter Auftrag.");  // ↳ Behandelt alle übrigen Werte
+                }  // ↳ Ende von Fallunterscheidung für tool
+                job=new(tool,obj.Door,obj.Id,key){  // ↳ Setzt job auf eine neue Instanz mit (tool,obj.Door,obj.Id,key)
+                    CutBack=cutBack,Density=tool=="sow"?density:0,  // ↳ Setzt CutBack auf cutBack
+                    SeedUnits=tool=="sow"&&bed.SquareMetres!=4?Planting.For(Content.Goods[key],density).On(bed.SquareMetres).Portions:0,  // ↳ Setzt SeedUnits auf je nach tool=="sow"&&bed… entweder Planting.For… oder 0
+                    WaterTarget=tool=="water"&&target<100?target:null,  // ↳ Setzt WaterTarget auf je nach tool=="water"&&target<100 entweder target oder null
+                    DoseLitres=tool=="water"?dose:null,  // ↳ Setzt DoseLitres auf je nach tool=="water" entweder dose oder null
+                    Line=source,Mate=tool=="cross"?mate:0  // ↳ Setzt Line auf source
+                };break;  // ↳ Ende von Anfangswerte
+        }  // ↳ Ende von Fallunterscheidung für tool
+        if(jobs.Any(j=>j.Id==job.Id&&j.Goal==job.Goal&&j.Tool==tool))return No("Schon vorgemerkt.");  // ↳ Meldet die Ablehnung „Schon vorgemerkt.“, falls jobs.Any(j=>j.Id==job.Id&&j.Goal==job…
+        if(ReferenceEquals(jobs,Player.Jobs)&&Map.Find(Player.Next??Player.At,job.Goal)==null)return No("Kein Zugang zu diesem Ziel.");  // ↳ Meldet die Ablehnung „Kein Zugang zu diesem Ziel.“, falls ReferenceEquals(jobs,Player.Jobs)&&Map…
+        jobs.Add(job);  // ↳ Ergänzt job in jobs
+        return Yes((cutBack?"Rückschnitt":Label(tool))+" vorgemerkt");  // ↳ Ruft Yes auf
+    }  // ↳ Ende von StageTask
+    public Result Area(string tool,Cell start,Cell end,string key="")=>Area(tool,start,end,key,0);  // ↳ Area liefert Area(tool,start,end,key,0)
+    public Result Area(string tool,Cell start,Cell end,string key,int density)=>Area(tool,start,end,key,density,100);  // ↳ Area liefert Area(tool,start,end,key,density,100)
+    public Result Area(string tool,Cell start,Cell end,string key,int density,int target)=>  // ↳ Area liefert PlanArea(tool,start,end,key,density,target…
+        PlanArea(tool,start,end,key,density,target,null);  // ↳ Ruft PlanArea auf
+    public Result Irrigate(Cell start,Cell end,decimal dose)=>  // ↳ Irrigate liefert PlanArea("water",start,end,"",0,100,dose)
+        PlanArea("water",start,end,"",0,100,dose);  // ↳ Ruft PlanArea auf
+    Result PlanArea(string tool,Cell start,Cell end,string key,int density,int target,decimal? dose){  // ↳ Definiert PlanArea mit Rückgabetyp Result
+        if(!Irrigation.ValidDose(dose))return No("Bitte 0 bis 10 Liter mit bis zu zwei Dezimalstellen auswählen.");  // ↳ Ruft No auf, falls !Irrigation.ValidDose(dose)
+        if(target is <0 or >100||tool!="water"&&target!=100)return No("Ungültiges Gießziel.");  // ↳ Meldet die Ablehnung „Ungültiges Gießziel.“, falls target is <0 or >100||tool!…
+        if(!start.Inside||!end.Inside)return No("Ziehe die Auswahl innerhalb der Region.");  // ↳ Meldet die Ablehnung „Ziehe die Auswahl innerhalb der Region.“, falls !start.Inside||!end.Inside
+        if(tool=="mow")return MowLawn(start,end);  // ↳ Liefert MowLawn(start,end), falls tool=="mow"
+        int left=Math.Min(start.X,end.X),right=Math.Max(start.X,end.X),top=Math.Min(start.Z,end.Z),bottom=Math.Max(start.Z,end.Z);  // ↳ Legt left, right, top, bottom vom Typ int an
+        var cells=new List<Cell>();  // ↳ Initialisiert cells mit ein neues Objekt vom Typ List<Cell>
+        if(tool=="hoe"){  // ↳ Führt den Zweig aus, wenn tool=="hoe"
+            for(int z=top;z<=bottom;z+=2){  // ↳ Wiederholt den Schritt, solange z<=bottom
+                int last=left+(right-left)/2*2;  // ↳ Initialisiert last mit left+(right-left)/2*2
+                for(int x=left;x<=right;x+=2)cells.Add(new(((z-top)/2%2==0?x:last-x+left),z));  // ↳ Wiederholt den Schritt, solange x<=right
+            }  // ↳ Ende von Zählschleife
+        }else{  // ↳ Ende von Bedingung tool=="hoe"
+            cells=S.Sites.Where(b=>(b.Grows||b.Kind=="apple"&&tool is "water" or "harvest")&&b.Cells().Any(p=>p.X>=left&&p.X<=right&&p.Z>=top&&p.Z<=bottom))  // ↳ Setzt cells auf eine Liste aus S.Sites.Where(b=>(b.Grows||b.Kind=…
+                .OrderBy(x=>x.At.Z).ThenBy(x=>x.At.X).Select(x=>x.At).ToList();  // ↳ Ergänzt die Argumente von S.Sites.Where(b=>(b.Grows||b…
+        }  // ↳ Ende von Alternativzweig
+        if(cells.Count==0)return No(F.Tiles.Count>0?"In der Auswahl liegen keine Beete.":"Hier gibt es noch kein Beet. Lege zuerst über „Beete“ eines an.");  // ↳ Ruft No auf, falls cells.Count==0
+        int n=0;string detail="";  // ↳ Initialisiert n mit 0
+        foreach(var c in cells){  // ↳ Verarbeitet jedes c aus cells
+            var r=QueueTask(tool,c,key,density,target,dose);  // ↳ Initialisiert r mit QueueTask(tool,c,key,density,target,dose)
+            if(r.Ok)n++;else detail=r.Message;  // ↳ Erhöht n um eins, falls r.Ok
+        }  // ↳ Ende von Schleife über cells
+        if(n==0)return No(detail);  // ↳ Ruft No mit detail auf, falls n==0
+        return Yes($"{Label(tool)}   ·   {n} von {cells.Count}"+(detail!=""?"   ·   "+detail:""));  // ↳ Ruft Yes auf
+    }  // ↳ Ende von PlanArea
+    public void Cancel(bool staff=false)=>Halt(staff,true);  // ↳ Cancel liefert Halt(staff,true)
     // The simulation also stops work on its own, at midnight or when a path is lost.
     // Only a cancellation the player chose costs a household's trust.
-    void Halt(bool staff,bool chosen){
-        if(!staff)S.Earth=null;
-        var a=staff?Helper:Player;
-        if(StopCollection(a))return;
-        if(Trip is {} f&&f.Actor==a.Id){
-            StopFreight(f);Say(f.Loaded?"Restladung wird zum Abholort zurückgetragen.":"Ladung freigegeben.");return;
-        }
-        if(a.Jobs.FirstOrDefault()?.Tool is "deliver" or "return"){
-            a.Jobs.RemoveRange(1,a.Jobs.Count-1);Revision++;
-            Say("Die laufende Einlagerung wird beendet. Folgeaufträge gestoppt.");return;
-        }
-        var outbound=a.Jobs.FirstOrDefault();
-        string letdown="";
-        foreach(var job in a.Jobs.Where(j=>j.Tool=="sell")){
-            ResolveTalk(a,job,false);
-            var b=S.People[job.Buyer];b.Jobs.Clear();b.Road.Clear();b.Rest=0;
+    void Halt(bool staff,bool chosen){  // ↳ Definiert die Aktion Halt
+        if(!staff)S.Earth=null;  // ↳ Setzt S.Earth auf null, falls !staff
+        var a=staff?Helper:Player;  // ↳ Initialisiert a mit je nach staff entweder Helper oder Player
+        if(StopCollection(a))return;  // ↳ Beendet den Aufruf, falls StopCollection(a)
+        if(Trip is {} f&&f.Actor==a.Id){  // ↳ Führt den Zweig aus, wenn Trip is {} f&&f.Actor==a.Id
+            StopFreight(f);Say(f.Loaded?"Restladung wird zum Abholort zurückgetragen.":"Ladung freigegeben.");return;  // ↳ Ruft StopFreight mit f auf
+        }  // ↳ Ende von Bedingung Trip is {} f&&f.Actor==a.Id
+        if(a.Jobs.FirstOrDefault()?.Tool is "deliver" or "return"){  // ↳ Führt den Zweig aus, wenn a.Jobs.FirstOrDefault()?.Tool is…
+            a.Jobs.RemoveRange(1,a.Jobs.Count-1);Revision++;  // ↳ Ruft a.Jobs.RemoveRange auf
+            Say("Die laufende Einlagerung wird beendet. Folgeaufträge gestoppt.");return;  // ↳ Ruft Say auf
+        }  // ↳ Ende von Bedingung a.Jobs.FirstOrDefault()?.Tool is…
+        var outbound=a.Jobs.FirstOrDefault();  // ↳ Initialisiert outbound mit den ersten Treffer oder den Standardwert aus a.Jobs
+        string letdown="";  // ↳ Initialisiert letdown mit ""
+        foreach(var job in a.Jobs.Where(j=>j.Tool=="sell")){  // ↳ Verarbeitet jedes job aus a.Jobs.Where(j=>j.Tool=="sell")
+            ResolveTalk(a,job,false);  // ↳ Ruft ResolveTalk auf
+            var b=S.People[job.Buyer];b.Jobs.Clear();b.Road.Clear();b.Rest=0;  // ↳ Initialisiert b mit S.People[job.Buyer]
             // The household was already called to the counter. A request is a business matter.
-            if(chosen&&job.Request==0&&S.Chronicle?.Letdown(job.Buyer)==true)letdown=$" {b.Name} merkt sich die Absage.";
-            if(staff&&Shift)S.Trips--;
-        }
-        a.Work=0;a.Jobs.Clear();a.Road.Clear();Revision++;
+            if(chosen&&job.Request==0&&S.Chronicle?.Letdown(job.Buyer)==true)letdown=$" {b.Name} merkt sich die Absage.";  // ↳ Setzt letdown auf $" {b.Name} merkt sich die Absage.", falls chosen&&job.Request==0&&S.Chronicle?…
+            if(staff&&Shift)S.Trips--;  // ↳ Verringert S.Trips um eins, falls staff&&Shift
+        }  // ↳ Ende von Schleife über a.Jobs.Where(j=>j.Tool=…
+        a.Work=0;a.Jobs.Clear();a.Road.Clear();Revision++;  // ↳ Setzt a.Work auf 0
         // Whoever stops on the way to the till gives up the place in the line at once.
-        if(!staff&&!PlayerQueues)LeaveLine(0);
+        if(!staff&&!PlayerQueues)LeaveLine(0);  // ↳ Ruft LeaveLine mit 0 auf, falls !staff&&!PlayerQueues
         // Keep a half-finished footstep. Snapping back would change the distance on every cancellation.
-        if(outbound is {Tool:"sell"}){
-            a.Jobs.Add(new("return",Home.Door,Home.Id,outbound.K,outbound.Q,outbound.Units));
-            Say("Verkauf abgesagt. Die Ware wird zum Haus zurückgebracht."+letdown);
-            return;
-        }
-        a.Dispatch=null;
-        if(!staff&&S.Payload!=null){
-            Player.Jobs.Add(ReturnToStore());
-            Say("Weitere Arbeiten gestoppt. Deine Ernte wird noch eingelagert.");
-        }else Say("Warteschlange geleert. Offene Verkäufe wurden nicht gebucht."+letdown);
-    }
-    public Trade? Offer(int stallId,string key,int quality,int wanted,bool staff=false)=>
-        Quote(stallId,key,quality,wanted,staff,null);
-    Trade? Quote(int stallId,string key,int quality,int wanted,bool staff,Offer? request)=>
-        PriceTrade(stallId,key,quality,wanted,staff,request,0);
-    public Trade? StandOffer(int id,string key,int quality,int count,bool staff,decimal unit)=>
-        unit>0&&Euro.Valid(unit)?PriceTrade(id,key,quality,count,staff,null,unit):null;
-    public Trade? PersonalOffer(int id,string key,int quality,int count,bool staff,decimal unit,int customer)=>
-        customer is >=2 and <=5&&unit>0&&Euro.Valid(unit)?PriceTrade(id,key,quality,count,staff,null,unit,customer):null;
-    internal static decimal Premium(decimal total)=>Euro.Round(total/10);
-    internal decimal BasePrice(TaskOrder job)=>job.Agreed>0?job.Agreed:job.Cents?
-        Game.Value(job.K,job.Q,job.Units):Game.LegacyValue(job.K,job.Q,job.Units);
-    internal static decimal Bonus(TaskOrder job,decimal sum)=>job.Cents?Premium(sum):decimal.Truncate((sum+5)/10);
-    bool CanSell(Agent seller,bool staff)=>S.Earth==null&&Trip==null&&!Selling&&seller.Jobs.Count==0&&
-        seller.Next==null&&(!staff||Shift&&S.Trips<4);
-    (double Metres,double Seconds)? SellerPath(Agent seller,Site stall){
-        var pickup=Map.Find(seller.At,Home.Door);
-        var route=Map.Find(Home.Door,stall.Door);
-        if(pickup==null||route==null)return null;
-        double metres=0,time=Duration("load");
-        var at=seller.At;
-        foreach(var p in pickup.Concat(route)){
-            metres+=Map.Distance(at,p);
-            time+=Map.Cost(at,p);at=p;
-        }
-        return (metres,time);
-    }
-    (double Metres,double Seconds)? CustomerPath(Agent buyer,Site stall){
-        var at=buyer.Next??buyer.At;
-        var other=Map.Find(at,Counter(stall));
-        if(other==null)return null;
-        double distance=0,wait=buyer.Next.HasValue?(1-buyer.Alpha)*Map.Cost(buyer.At,at):0;
-        foreach(var p in other){wait+=Map.Cost(at,p);distance+=Map.Distance(at,p);at=p;}
-        return (distance,wait);
-    }
-    Trade? PriceTrade(int stallId,string key,int quality,int wanted,bool staff,Offer? request,decimal unit,int recipient=0){
-        if(IngredientHeld(key,quality)||!Produce(key)||quality is <0 or >2||wanted<1)return null;
-        var stall=By(stallId);
-        if(stall==null||stall.Kind is not ("market" or "stand"))return null;
-        var seller=staff?Helper:Player;
-        if(!CanSell(seller,staff))return null;
-        if(unit!=0){
+        if(outbound is {Tool:"sell"}){  // ↳ Führt den Zweig aus, wenn outbound is {Tool:"sell"}
+            a.Jobs.Add(new("return",Home.Door,Home.Id,outbound.K,outbound.Q,outbound.Units));  // ↳ Ergänzt new("return",Home.Door,Home.Id… in a.Jobs
+            Say("Verkauf abgesagt. Die Ware wird zum Haus zurückgebracht."+letdown);  // ↳ Ruft Say auf
+            return;  // ↳ Beendet den Aufruf
+        }  // ↳ Ende von Bedingung outbound is {Tool:"sell"}
+        a.Dispatch=null;  // ↳ Setzt a.Dispatch auf null
+        if(!staff&&S.Payload!=null){  // ↳ Führt den Zweig aus, wenn !staff&&S.Payload!=null
+            Player.Jobs.Add(ReturnToStore());  // ↳ Ergänzt ReturnToStore() in Player.Jobs
+            Say("Weitere Arbeiten gestoppt. Deine Ernte wird noch eingelagert.");  // ↳ Ruft Say auf
+        }else Say("Warteschlange geleert. Offene Verkäufe wurden nicht gebucht."+letdown);  // ↳ Ende von Bedingung !staff&&S.Payload!=null
+    }  // ↳ Ende von Halt
+    public Trade? Offer(int stallId,string key,int quality,int wanted,bool staff=false)=>  // ↳ Offer liefert Quote(stallId,key,quality,wanted,staff…
+        Quote(stallId,key,quality,wanted,staff,null);  // ↳ Ruft Quote auf
+    Trade? Quote(int stallId,string key,int quality,int wanted,bool staff,Offer? request)=>  // ↳ Quote liefert PriceTrade(stallId,key,quality,wanted…
+        PriceTrade(stallId,key,quality,wanted,staff,request,0);  // ↳ Ruft PriceTrade auf
+    public Trade? StandOffer(int id,string key,int quality,int count,bool staff,decimal unit)=>  // ↳ StandOffer liefert je nach unit>0&&Euro.Valid(unit) entweder PriceTrade(id,key… oder null
+        unit>0&&Euro.Valid(unit)?PriceTrade(id,key,quality,count,staff,null,unit):null;  // ↳ Verknüpft die Teilausdrücke mit &&
+    public Trade? PersonalOffer(int id,string key,int quality,int count,bool staff,decimal unit,int customer)=>  // ↳ PersonalOffer liefert je nach customer is >=2 and <… entweder PriceTrade(id,key… oder null
+        customer is >=2 and <=5&&unit>0&&Euro.Valid(unit)?PriceTrade(id,key,quality,count,staff,null,unit,customer):null;  // ↳ Verknüpft die Teilausdrücke mit &&
+    internal static decimal Premium(decimal total)=>Euro.Round(total/10);  // ↳ Premium liefert den gerundeten Wert aus (total/10)
+    internal decimal BasePrice(TaskOrder job)=>job.Agreed>0?job.Agreed:job.Cents?  // ↳ BasePrice liefert je nach job.Agreed>0 entweder job.Agreed oder job.Cents? Game…
+        Game.Value(job.K,job.Q,job.Units):Game.LegacyValue(job.K,job.Q,job.Units);  // ↳ Ruft Game.Value auf
+    internal static decimal Bonus(TaskOrder job,decimal sum)=>job.Cents?Premium(sum):decimal.Truncate((sum+5)/10);  // ↳ Bonus liefert je nach job.Cents entweder Premium(sum) oder decimal.Truncate(…
+    bool CanSell(Agent seller,bool staff)=>S.Earth==null&&Trip==null&&!Selling&&seller.Jobs.Count==0&&  // ↳ CanSell liefert S.Earth==null&&Trip==null&&!Selling&&selle…
+        seller.Next==null&&(!staff||Shift&&S.Trips<4);  // ↳ Verknüpft die Teilausdrücke mit ==
+    (double Metres,double Seconds)? SellerPath(Agent seller,Site stall){  // ↳ Definiert SellerPath mit Rückgabetyp (double Metres,double Seconds)?
+        var pickup=Map.Find(seller.At,Home.Door);  // ↳ Initialisiert pickup mit Map.Find(seller.At,Home.Door)
+        var route=Map.Find(Home.Door,stall.Door);  // ↳ Initialisiert route mit Map.Find(Home.Door,stall.Door)
+        if(pickup==null||route==null)return null;  // ↳ Liefert null, falls pickup==null||route==null
+        double metres=0,time=Duration("load");  // ↳ Legt metres, time vom Typ double an
+        var at=seller.At;  // ↳ Initialisiert at mit seller.At
+        foreach(var p in pickup.Concat(route)){  // ↳ Verarbeitet jedes p aus pickup.Concat(route)
+            metres+=Map.Distance(at,p);  // ↳ Ergänzt metres um Map.Distance(at,p)
+            time+=Map.Cost(at,p);at=p;  // ↳ Ergänzt time um Map.Cost(at,p)
+        }  // ↳ Ende von Schleife über pickup.Concat(route)
+        return (metres,time);  // ↳ Liefert (metres,time)
+    }  // ↳ Ende von SellerPath
+    (double Metres,double Seconds)? CustomerPath(Agent buyer,Site stall){  // ↳ Definiert CustomerPath mit Rückgabetyp (double Metres,double Seconds)?
+        var at=buyer.Next??buyer.At;  // ↳ Initialisiert at mit buyer.Next oder ersatzweise buyer.At
+        var other=Map.Find(at,Counter(stall));  // ↳ Initialisiert other mit Map.Find(at,Counter(stall))
+        if(other==null)return null;  // ↳ Liefert null, falls other==null
+        double distance=0,wait=buyer.Next.HasValue?(1-buyer.Alpha)*Map.Cost(buyer.At,at):0;  // ↳ Legt distance, wait vom Typ double an
+        foreach(var p in other){wait+=Map.Cost(at,p);distance+=Map.Distance(at,p);at=p;}  // ↳ Verarbeitet jedes p aus other
+        return (distance,wait);  // ↳ Liefert (distance,wait)
+    }  // ↳ Ende von CustomerPath
+    Trade? PriceTrade(int stallId,string key,int quality,int wanted,bool staff,Offer? request,decimal unit,int recipient=0){  // ↳ Definiert PriceTrade mit Rückgabetyp Trade?
+        if(IngredientHeld(key,quality)||!Produce(key)||quality is <0 or >2||wanted<1)return null;  // ↳ Liefert null, falls IngredientHeld(key,quality)||!Produce…
+        var stall=By(stallId);  // ↳ Initialisiert stall mit By(stallId)
+        if(stall==null||stall.Kind is not ("market" or "stand"))return null;  // ↳ Liefert null, falls stall==null||stall.Kind is not ("market"…
+        var seller=staff?Helper:Player;  // ↳ Initialisiert seller mit je nach staff entweder Helper oder Player
+        if(!CanSell(seller,staff))return null;  // ↳ Liefert null, falls !CanSell(seller,staff)
+        if(unit!=0){  // ↳ Führt den Zweig aus, wenn unit!=0
             // An explicit bid covers the chosen quantity. Never shrink it silently.
-            var sheet=CompareStand(stallId,key,quality,wanted,staff,unit);
-            return recipient==0?sheet.Preferred:sheet.Deals.GetValueOrDefault(recipient);
-        }
-        int n=Math.Min(wanted,Math.Min(TransportLimit(staff),AvailableStock(key,quality)));
-        if(n<=0)return null;
-        if(request!=null&&(request.N!=n||request.Until<F.Day||F.World.Wallet[request.Buyer]<request.Reward))return null;
-        decimal price=request?.Reward??Game.Value(key,quality,n);
-        if(stall.Kind=="stand")price+=Premium(price);
-        var buyer=request!=null?Courier(request):Buyers.Where(x=>x.Wallet>=price).OrderBy(x=>x.Visits).ThenByDescending(x=>x.Wallet).FirstOrDefault();
-        if(buyer==null||SellerPath(seller,stall) is not {} walk||CustomerPath(buyer,stall) is not {} other)return null;
-        return new(stall.Id,buyer.Id,key,quality,n,price,walk.Metres,(Math.Max(walk.Seconds,other.Seconds)+Duration("sell"))*ClockRate,staff)
-            {Request=request?.Id??0};
-    }
-    internal Cell Counter(Site stall){
-        foreach(var (dx,dz) in new (int,int)[]{(1,0),(-1,0),(0,1),(0,-1)}){
-            var cell=stall.Door.Offset(dx,dz);
-            if(Map.Free(cell))return cell;
-        }
-        return stall.Door;
-    }
-    List<TaskOrder> DeliveryJobs(Trade t)=>[
-        new("load",Home.Door,Home.Id,t.K,t.Q,t.Units,t.Buyer){Request=t.Request},
-        new("sell",By(t.Stall)!.Door,t.Stall,t.K,t.Q,t.Units,t.Buyer){Request=t.Request,Cents=t.Request==0,UnitPrice=t.UnitPrice,Direct=t.UnitPrice>0,BidPoints=t.BidPoints}
-    ];
-    public Result Ship(Trade offer){
-        var t=offer.SelectedBuyer!=0?PersonalOffer(offer.Stall,offer.K,offer.Q,offer.Units,offer.Staff,offer.UnitPrice,offer.SelectedBuyer):offer.UnitPrice!=0?StandOffer(offer.Stall,offer.K,offer.Q,offer.Units,offer.Staff,offer.UnitPrice):offer.Request==0?Offer(offer.Stall,offer.K,offer.Q,offer.Units,offer.Staff):RequestQuote(offer.Staff);
-        if(t!=offer)
-            return No("Angebot geändert. Bitte neu auswählen.");
-        var seller=t.Staff?Helper:Player;
-        var dispatch=Allocate(t.K,t.Q,t.Units);
-        if(dispatch.Count!=t.Units)return No("Diese Menge ist nicht mehr frei.");
-        seller.Dispatch=dispatch;
-        var shop=By(t.Stall)!;
-        var buyer=S.People[t.Buyer];
-        ArrangeHandover(buyer,new("meet",Counter(shop),shop.Id){Request=t.Request,UnitPrice=t.UnitPrice,BidPoints=t.BidPoints});
-        seller.Jobs.AddRange(DeliveryJobs(t));
-        if(t.Staff)S.Trips++;
-        Revision++;return Yes($"{buyer.Name} erwartet {t.Units} × {Valley.Content.Goods[t.K].Name} für {Euro.Show(t.Price)}.");
-    }
-    Result Close(Agent seller,TaskOrder job){
-        var buyer=S.People[job.Buyer];
-        var meeting=buyer.Jobs.FirstOrDefault();
-        if(job.Request!=0){
-            decimal agreed=F.World.Open?.Reward??0;
-            var receipt=Game.Accept(job.Request);
-            buyer.Jobs.Clear();buyer.Road.Clear();buyer.Rest=3;
-            if(receipt.Ok){SaleReceipt(seller,job,agreed);NoteServed(job.Buyer,job.Units,job.Q);Consume(seller.Dispatch!);seller.Dispatch=null;buyer.Visits++;buyer.Shopping=new(job.K,job.Units);}
-            return receipt;
-        }
-        buyer.Jobs.Clear();buyer.Road.Clear();buyer.Rest=3;
-        var shop=By(job.Id);
-        if(shop==null||shop.Kind is not ("market" or "stand")||seller.At!=shop.Door||
-            meeting is not {Tool:"meet"}||meeting.Id!=shop.Id||buyer.At!=meeting.Goal||buyer.Next!=null||
-            job.Units<1||job.Units>TransportLimit(seller==Helper)||seller.Dispatch?.Count!=job.Units)
-            return No("Die Übergabe wurde abgebrochen.");
-        decimal sum=BasePrice(job);
-        decimal bonus=shop.Kind=="stand"?Bonus(job,sum):0;
-        if(job.UnitPrice!=0){
-            decimal total=job.UnitPrice*job.Units;
-            if(!AgreedAtStand(job,shop,sum))return No("Stückpreis ungültig.");
-            sum=Math.Min(sum,total);bonus=total-sum;
-        }
-        if(buyer.Wallet<sum+bonus||!Game.CanCreditSale(sum+bonus,job.Units))return No("Die Übergabe wurde abgebrochen.");
-        var r=Game.BookSale(job.K,job.Q,job.Units,sum);
-        if(!r.Ok)return r;
-        if(bonus>0){
-            Game.BookMoney("Direktverkauf", bonus, job.K);
-            F.Stats["revenue"]+=bonus;
-        }
-        Spend(buyer,sum+bonus);buyer.Visits++;buyer.Shopping=new(job.K,job.Units);
-        SaleReceipt(seller,job,sum+bonus);
-        Consume(seller.Dispatch);
-        seller.Dispatch=null;
-        return Yes($"{buyer.Name}   ·   {job.Units} × {Valley.Content.Goods[job.K].Name}   ·   {Euro.Show(sum+bonus,true)}");
-    }
-    void UseLots(string key,int grade,int units){
-        var items=Allocate(key,grade,units);
-        if(items.Count!=units)throw new InvalidOperationException("Fehlende Warencharge.");
-        Consume(items);
-    }
-    Result Complete(Agent actor,TaskOrder j){
-        if(AssemblyJob(j.Tool))return CompleteAssembly(actor,j);
-        if(j.Tool=="switch_site")return TurnSwitch(actor,j);
-        if(GardenWork(j.Tool))return FinishGardenWork(j);
-        if(ShelfJob(j.Tool))return AtShelf(j);
-        if(SupplyJob(j.Tool))return Handover(actor,j);
-        if(WaterWork(j.Tool))return CompleteWater(j);
-        if(j.Tool is "blend" or "sift")return WorkBin(j);
-        if(Shipping(j.Tool))return FreightStep(actor,j);
-        if(j.Tool is "meal" or "drink" or "snack")return CompleteBreak(j);
-        if(j.Tool=="sit")return FinishPause(j);
-        if(j.Tool=="earth")return FinishEarth(j);
-        if(j.Tool.StartsWith("fish_",StringComparison.Ordinal))return FinishFishing(j);
-        if(j.Tool is "cook" or "jar")return DoKitchen(j);
-        if(j.Tool.StartsWith("hen_",StringComparison.Ordinal))return DoPoultry(actor,j);
-        if(j.Tool=="plant")return Plant(j.Goal,j.K);
-        if(j.Tool=="roots")return GiveWater(j.Id);
-        if(j.Tool=="pick")return Pick(j.Id);
-        if(j.Tool=="deliver"){
-            if(S.Payload==null||j!=ReturnToStore())return No("Lieferung stimmt nicht mit dem Korb überein.");
-            S.Payload=null;
-            return Yes($"{j.Units} Stück am Haus eingelagert.");
-        }
-        if(j.Tool=="return"){
-            actor.Dispatch=null;
-            return Yes($"{j.Units} Stück zurück am Haus.");
-        }
-        if(j.Tool=="load")return Yes($"{j.Units} × {Valley.Content.Goods[j.K].Name} abgeholt.");
-        if(j.Tool=="sell")return Close(actor,j);
-        if(j.Tool=="walk")return Yes("");
-        if(j.Tool=="hoe"){
-            var site=new Site(F.Next,"bed",j.Goal,0,0){Raised=j.Raised};
-            var ok=CheckSite(site);if(!ok.Ok)return ok;
-            S.Sites.Add(site);F.Next++;F.Tiles.Add(new(){Id=site.Id,Pos=new(j.Goal.X,j.Goal.Z),Soil=new(){Moisture=S.Water.OpenGround}});
+            var sheet=CompareStand(stallId,key,quality,wanted,staff,unit);  // ↳ Initialisiert sheet mit CompareStand(stallId,key,quality,wanted…
+            return recipient==0?sheet.Preferred:sheet.Deals.GetValueOrDefault(recipient);  // ↳ Liefert je nach recipient==0 entweder sheet.Preferred oder sheet.Deals…
+        }  // ↳ Ende von Bedingung unit!=0
+        int n=Math.Min(wanted,Math.Min(TransportLimit(staff),AvailableStock(key,quality)));  // ↳ Initialisiert n mit den kleineren Wert aus (wanted,Math.Min(TransportLimit(staff)…
+        if(n<=0)return null;  // ↳ Liefert null, falls n<=0
+        if(request!=null&&(request.N!=n||request.Until<F.Day||F.World.Wallet[request.Buyer]<request.Reward))return null;  // ↳ Liefert null, falls request!=null&&(request.N!=n||request…
+        decimal price=request?.Reward??Game.Value(key,quality,n);  // ↳ Initialisiert price mit request?.Reward oder ersatzweise Game.Value(key…
+        if(stall.Kind=="stand")price+=Premium(price);  // ↳ Ergänzt price um Premium(price), falls stall.Kind=="stand"
+        var buyer=request!=null?Courier(request):Buyers.Where(x=>x.Wallet>=price).OrderBy(x=>x.Visits).ThenByDescending(x=>x.Wallet).FirstOrDefault();  // ↳ Initialisiert buyer mit je nach request!=null entweder Courier(request) oder Buyers.Where(x=>x…
+        if(buyer==null||SellerPath(seller,stall) is not {} walk||CustomerPath(buyer,stall) is not {} other)return null;  // ↳ Liefert null, falls buyer==null||SellerPath(seller,stall) is…
+        return new(stall.Id,buyer.Id,key,quality,n,price,walk.Metres,(Math.Max(walk.Seconds,other.Seconds)+Duration("sell"))*ClockRate,staff)  // ↳ Liefert eine neue Instanz mit (stall.Id,buyer.Id,key,quality,n,price…
+            {Request=request?.Id??0};  // ↳ Beginn von Anfangswerte
+    }  // ↳ Ende von PriceTrade
+    internal Cell Counter(Site stall){  // ↳ Definiert Counter mit Rückgabetyp Cell
+        foreach(var (dx,dz) in new (int,int)[]{(1,0),(-1,0),(0,1),(0,-1)}){  // ↳ Setzt Counter fort
+            var cell=stall.Door.Offset(dx,dz);  // ↳ Initialisiert cell mit stall.Door.Offset(dx,dz)
+            if(Map.Free(cell))return cell;  // ↳ Liefert cell, falls Map.Free(cell)
+        }  // ↳ Ende von Counter
+        return stall.Door;  // ↳ Liefert stall.Door
+    }  // ↳ Ende von Counter
+    List<TaskOrder> DeliveryJobs(Trade t)=>[  // ↳ DeliveryJobs liefert [ new("load",Home.Door,Home.Id,t.K,t.Q,t…
+        new("load",Home.Door,Home.Id,t.K,t.Q,t.Units,t.Buyer){Request=t.Request},  // ↳ Ergänzt die Deklaration von DeliveryJobs
+        new("sell",By(t.Stall)!.Door,t.Stall,t.K,t.Q,t.Units,t.Buyer){Request=t.Request,Cents=t.Request==0,UnitPrice=t.UnitPrice,Direct=t.UnitPrice>0,BidPoints=t.BidPoints}  // ↳ Ergänzt die Deklaration von DeliveryJobs
+    ];  // ↳ Ergänzt die Deklaration von DeliveryJobs
+    public Result Ship(Trade offer){  // ↳ Definiert Ship mit Rückgabetyp Result
+        var t=offer.SelectedBuyer!=0?PersonalOffer(offer.Stall,offer.K,offer.Q,offer.Units,offer.Staff,offer.UnitPrice,offer.SelectedBuyer):offer.UnitPrice!=0?StandOffer(offer.Stall,offer.K,offer.Q,offer.Units,offer.Staff,offer.UnitPrice):offer.Request==0?Offer(offer.Stall,offer.K,offer.Q,offer.Units,offer.Staff):RequestQuote(offer.Staff);  // ↳ Initialisiert t mit je nach offer.SelectedBuyer!=0 entweder PersonalOffer… oder offer.UnitPrice!…
+        if(t!=offer)  // ↳ Meldet die Ablehnung „Angebot geändert. Bitte neu auswählen.“, falls t!=offer
+            return No("Angebot geändert. Bitte neu auswählen.");  // ↳ Meldet die Ablehnung „Angebot geändert. Bitte neu auswählen.“
+        var seller=t.Staff?Helper:Player;  // ↳ Initialisiert seller mit je nach t.Staff entweder Helper oder Player
+        var dispatch=Allocate(t.K,t.Q,t.Units);  // ↳ Initialisiert dispatch mit Allocate(t.K,t.Q,t.Units)
+        if(dispatch.Count!=t.Units)return No("Diese Menge ist nicht mehr frei.");  // ↳ Meldet die Ablehnung „Diese Menge ist nicht mehr frei.“, falls dispatch.Count!=t.Units
+        seller.Dispatch=dispatch;  // ↳ Setzt seller.Dispatch auf dispatch
+        var shop=By(t.Stall)!;  // ↳ Initialisiert shop mit By(t.Stall)!
+        var buyer=S.People[t.Buyer];  // ↳ Initialisiert buyer mit S.People[t.Buyer]
+        ArrangeHandover(buyer,new("meet",Counter(shop),shop.Id){Request=t.Request,UnitPrice=t.UnitPrice,BidPoints=t.BidPoints});  // ↳ Ruft ArrangeHandover auf
+        seller.Jobs.AddRange(DeliveryJobs(t));  // ↳ Ruft seller.Jobs.AddRange mit DeliveryJobs(t) auf
+        if(t.Staff)S.Trips++;  // ↳ Erhöht S.Trips um eins, falls t.Staff
+        Revision++;return Yes($"{buyer.Name} erwartet {t.Units} × {Valley.Content.Goods[t.K].Name} für {Euro.Show(t.Price)}.");  // ↳ Erhöht Revision um eins
+    }  // ↳ Ende von Ship
+    Result Close(Agent seller,TaskOrder job){  // ↳ Definiert Close mit Rückgabetyp Result
+        var buyer=S.People[job.Buyer];  // ↳ Initialisiert buyer mit S.People[job.Buyer]
+        var meeting=buyer.Jobs.FirstOrDefault();  // ↳ Initialisiert meeting mit den ersten Treffer oder den Standardwert aus buyer.Jobs
+        if(job.Request!=0){  // ↳ Führt den Zweig aus, wenn job.Request!=0
+            decimal agreed=F.World.Open?.Reward??0;  // ↳ Initialisiert agreed mit F.World.Open?.Reward oder ersatzweise 0
+            var receipt=Game.Accept(job.Request);  // ↳ Initialisiert receipt mit Game.Accept(job.Request)
+            buyer.Jobs.Clear();buyer.Road.Clear();buyer.Rest=3;  // ↳ Leert buyer.Jobs
+            if(receipt.Ok){SaleReceipt(seller,job,agreed);NoteServed(job.Buyer,job.Units,job.Q);Consume(seller.Dispatch!);seller.Dispatch=null;buyer.Visits++;buyer.Shopping=new(job.K,job.Units);}  // ↳ Führt den Zweig aus, wenn receipt.Ok
+            return receipt;  // ↳ Liefert receipt
+        }  // ↳ Ende von Bedingung job.Request!=0
+        buyer.Jobs.Clear();buyer.Road.Clear();buyer.Rest=3;  // ↳ Leert buyer.Jobs
+        var shop=By(job.Id);  // ↳ Initialisiert shop mit By(job.Id)
+        if(shop==null||shop.Kind is not ("market" or "stand")||seller.At!=shop.Door||  // ↳ Meldet die Ablehnung „Die Übergabe wurde abgebrochen.“, falls shop==null||shop.Kind is not ("market"…
+            meeting is not {Tool:"meet"}||meeting.Id!=shop.Id||buyer.At!=meeting.Goal||buyer.Next!=null||  // ↳ Ergänzt die Bedingung shop==null||shop.Kind is not ("market" or…
+            job.Units<1||job.Units>TransportLimit(seller==Helper)||seller.Dispatch?.Count!=job.Units)  // ↳ Verknüpft die Teilausdrücke mit <
+            return No("Die Übergabe wurde abgebrochen.");  // ↳ Meldet die Ablehnung „Die Übergabe wurde abgebrochen.“
+        decimal sum=BasePrice(job);  // ↳ Initialisiert sum mit BasePrice(job)
+        decimal bonus=shop.Kind=="stand"?Bonus(job,sum):0;  // ↳ Initialisiert bonus mit je nach shop.Kind=="stand" entweder Bonus(job,sum) oder 0
+        if(job.UnitPrice!=0){  // ↳ Führt den Zweig aus, wenn job.UnitPrice!=0
+            decimal total=job.UnitPrice*job.Units;  // ↳ Initialisiert total mit job.UnitPrice*job.Units
+            if(!AgreedAtStand(job,shop,sum))return No("Stückpreis ungültig.");  // ↳ Meldet die Ablehnung „Stückpreis ungültig.“, falls !AgreedAtStand(job,shop,sum)
+            sum=Math.Min(sum,total);bonus=total-sum;  // ↳ Setzt sum auf den kleineren Wert aus (sum,total)
+        }  // ↳ Ende von Bedingung job.UnitPrice!=0
+        if(buyer.Wallet<sum+bonus||!Game.CanCreditSale(sum+bonus,job.Units))return No("Die Übergabe wurde abgebrochen.");  // ↳ Meldet die Ablehnung „Die Übergabe wurde abgebrochen.“, falls buyer.Wallet<sum+bonus||!Game…
+        var r=Game.BookSale(job.K,job.Q,job.Units,sum);  // ↳ Initialisiert r mit Game.BookSale(job.K,job.Q,job.Units,sum)
+        if(!r.Ok)return r;  // ↳ Liefert r, falls !r.Ok
+        if(bonus>0){  // ↳ Führt den Zweig aus, wenn bonus>0
+            Game.BookMoney("Direktverkauf", bonus, job.K);  // ↳ Ruft Game.BookMoney auf
+            F.Stats["revenue"]+=bonus;  // ↳ Ergänzt F.Stats["revenue"] um bonus
+        }  // ↳ Ende von Bedingung bonus>0
+        Spend(buyer,sum+bonus);buyer.Visits++;buyer.Shopping=new(job.K,job.Units);  // ↳ Ruft Spend auf
+        SaleReceipt(seller,job,sum+bonus);  // ↳ Ruft SaleReceipt auf
+        Consume(seller.Dispatch);  // ↳ Ruft Consume mit seller.Dispatch auf
+        seller.Dispatch=null;  // ↳ Setzt seller.Dispatch auf null
+        return Yes($"{buyer.Name}   ·   {job.Units} × {Valley.Content.Goods[job.K].Name}   ·   {Euro.Show(sum+bonus,true)}");  // ↳ Ruft Yes auf
+    }  // ↳ Ende von Close
+    void UseLots(string key,int grade,int units){  // ↳ Definiert die Aktion UseLots
+        var items=Allocate(key,grade,units);  // ↳ Initialisiert items mit Allocate(key,grade,units)
+        if(items.Count!=units)throw new InvalidOperationException("Fehlende Warencharge.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls items.Count!=units
+        Consume(items);  // ↳ Ruft Consume mit items auf
+    }  // ↳ Ende von UseLots
+    Result Complete(Agent actor,TaskOrder j){  // ↳ Definiert Complete mit Rückgabetyp Result
+        if(AssemblyJob(j.Tool))return CompleteAssembly(actor,j);  // ↳ Liefert CompleteAssembly(actor,j), falls AssemblyJob(j.Tool)
+        if(j.Tool=="switch_site")return TurnSwitch(actor,j);  // ↳ Liefert TurnSwitch(actor,j), falls j.Tool=="switch_site"
+        if(GardenWork(j.Tool))return FinishGardenWork(j);  // ↳ Liefert FinishGardenWork(j), falls GardenWork(j.Tool)
+        if(ShelfJob(j.Tool))return AtShelf(j);  // ↳ Liefert AtShelf(j), falls ShelfJob(j.Tool)
+        if(SupplyJob(j.Tool))return Handover(actor,j);  // ↳ Liefert Handover(actor,j), falls SupplyJob(j.Tool)
+        if(WaterWork(j.Tool))return CompleteWater(j);  // ↳ Liefert CompleteWater(j), falls WaterWork(j.Tool)
+        if(j.Tool is "blend" or "sift")return WorkBin(j);  // ↳ Liefert WorkBin(j), falls j.Tool is "blend" or "sift"
+        if(Shipping(j.Tool))return FreightStep(actor,j);  // ↳ Liefert FreightStep(actor,j), falls Shipping(j.Tool)
+        if(j.Tool is "meal" or "drink" or "snack")return CompleteBreak(j);  // ↳ Liefert CompleteBreak(j), falls j.Tool is "meal" or "drink" or "snack"
+        if(j.Tool=="sit")return FinishPause(j);  // ↳ Liefert FinishPause(j), falls j.Tool=="sit"
+        if(j.Tool=="earth")return FinishEarth(j);  // ↳ Liefert FinishEarth(j), falls j.Tool=="earth"
+        if(j.Tool.StartsWith("fish_",StringComparison.Ordinal))return FinishFishing(j);  // ↳ Liefert FinishFishing(j), falls j.Tool.StartsWith("fish_"…
+        if(j.Tool is "cook" or "jar")return DoKitchen(j);  // ↳ Liefert DoKitchen(j), falls j.Tool is "cook" or "jar"
+        if(j.Tool.StartsWith("hen_",StringComparison.Ordinal))return DoPoultry(actor,j);  // ↳ Liefert DoPoultry(actor,j), falls j.Tool.StartsWith("hen_"…
+        if(j.Tool=="plant")return Plant(j.Goal,j.K);  // ↳ Liefert Plant(j.Goal,j.K), falls j.Tool=="plant"
+        if(j.Tool=="roots")return GiveWater(j.Id);  // ↳ Liefert GiveWater(j.Id), falls j.Tool=="roots"
+        if(j.Tool=="pick")return Pick(j.Id);  // ↳ Liefert Pick(j.Id), falls j.Tool=="pick"
+        if(j.Tool=="deliver"){  // ↳ Führt den Zweig aus, wenn j.Tool=="deliver"
+            if(S.Payload==null||j!=ReturnToStore())return No("Lieferung stimmt nicht mit dem Korb überein.");  // ↳ Meldet die Ablehnung „Lieferung stimmt nicht mit dem Korb überein.“, falls S.Payload==null||j!=ReturnToStore()
+            S.Payload=null;  // ↳ Setzt S.Payload auf null
+            return Yes($"{j.Units} Stück am Haus eingelagert.");  // ↳ Ruft Yes auf
+        }  // ↳ Ende von Bedingung j.Tool=="deliver"
+        if(j.Tool=="return"){  // ↳ Führt den Zweig aus, wenn j.Tool=="return"
+            actor.Dispatch=null;  // ↳ Setzt actor.Dispatch auf null
+            return Yes($"{j.Units} Stück zurück am Haus.");  // ↳ Ruft Yes auf
+        }  // ↳ Ende von Bedingung j.Tool=="return"
+        if(j.Tool=="load")return Yes($"{j.Units} × {Valley.Content.Goods[j.K].Name} abgeholt.");  // ↳ Ruft Yes auf, falls j.Tool=="load"
+        if(j.Tool=="sell")return Close(actor,j);  // ↳ Liefert Close(actor,j), falls j.Tool=="sell"
+        if(j.Tool=="walk")return Yes("");  // ↳ Ruft Yes mit "" auf, falls j.Tool=="walk"
+        if(j.Tool=="hoe"){  // ↳ Führt den Zweig aus, wenn j.Tool=="hoe"
+            var site=j.BedSite(F.Next);  // ↳ Initialisiert site mit j.BedSite(F.Next)
+            var ok=CheckSite(site);if(!ok.Ok)return ok;  // ↳ Initialisiert ok mit CheckSite(site)
+            S.Sites.Add(site);F.Next++;F.Tiles.Add(new(){Id=site.Id,SquareMetres=site.Area,Pos=new(j.Goal.X,j.Goal.Z),Soil=new(){Moisture=S.Water.OpenGround}});  // ↳ Ergänzt site in S.Sites
             // The bed is no longer open meadow: the grid of the ground reads it anew.
-            climate=null;
-            F.Stats["dug"]++;return Yes(j.Raised?"4 m² Hochbeet vorbereitet":"4 m² vorbereitet");
-        }
-        if(j.Tool=="fill"){
-            decimal amount=S.Water.Fill();return amount==0?No("Kanne voll oder Brunnen leer."):Yes($"+{Measures.Show(amount,Unit.Litre)} in der Kanne");
-        }
-        if(j.Tool=="store"){
-            decimal amount=S.Water.Store();return amount==0?No("Kanne leer oder Tonne voll."):Yes($"+{Measures.Show(amount,Unit.Litre)} in der Regenstation");
-        }
-        if(F.Find(j.Id) is not {} b)return No("Beet fehlt.");
-        if(j.Tool=="save_seed")return TakeSeed(b);
-        if(j.Tool=="cross")return Pollinate(b,j.Mate);
-        if(j.Tool=="water"){
-            decimal litres=S.Water.Give(b,j.WaterTarget,j.DoseLitres,Diary.Trials);
-            if(litres>0)PlantState(b).Record(new(F.Day,"water",litres){Minute=Math.Min(1439,(int)F.Minutes)});
-            return litres>0?Yes($"{Measures.Show(litres,Unit.Litre)} gegossen"+(Game.Wet(b)?"":$" · noch {Measures.Show(Irrigation.Missing(b),Unit.Litre)} bis zum Bedarf")):No("Kein Wasser verfügbar oder Boden feucht.");
-        }
-        if(j.Tool=="weed"&&!b.Weed)return No("Kein Unkraut mehr vorhanden.");
-        if(j.Tool=="harvest"&&!b.Ready)return No("Ernte nicht mehr verfügbar.");
-        if(j.Tool=="sow"&&!SeedAtHand(j))return No("Dieser Saatposten ist nicht mehr vorrätig.");
-        var crop=b.Crop;
-        int exposure=b.Exposure;bool fed=b.Feed;
-        int harvested=j.Tool=="harvest"?Game.HarvestUnits(b):0;
-        int parched=j.Tool=="harvest"?DryLoss(b):0;
+            climate=null;  // ↳ Setzt climate auf null
+            F.Stats["dug"]++;  // ↳ Erhöht F.Stats["dug"] um eins
+            if(site.Form!=null)return Yes($"{site.Area:0.##} m² {(j.Raised?"Hochbeet":"Beet")} vorbereitet");  // ↳ Ruft Yes auf, falls site.Form!=null
+            return Yes(j.Raised?"4 m² Hochbeet vorbereitet":"4 m² vorbereitet");  // ↳ Ruft Yes auf
+        }  // ↳ Ende von Bedingung j.Tool=="hoe"
+        if(j.Tool=="fill"){  // ↳ Führt den Zweig aus, wenn j.Tool=="fill"
+            decimal amount=S.Water.Fill();return amount==0?No("Kanne voll oder Brunnen leer."):Yes($"+{Measures.Show(amount,Unit.Litre)} in der Kanne");  // ↳ Initialisiert amount mit S.Water.Fill()
+        }  // ↳ Ende von Bedingung j.Tool=="fill"
+        if(j.Tool=="store"){  // ↳ Führt den Zweig aus, wenn j.Tool=="store"
+            decimal amount=S.Water.Store();return amount==0?No("Kanne leer oder Tonne voll."):Yes($"+{Measures.Show(amount,Unit.Litre)} in der Regenstation");  // ↳ Initialisiert amount mit S.Water.Store()
+        }  // ↳ Ende von Bedingung j.Tool=="store"
+        if(F.Find(j.Id) is not {} b)return No("Beet fehlt.");  // ↳ Meldet die Ablehnung „Beet fehlt.“, falls F.Find(j.Id) is not {} b
+        if(j.Tool=="save_seed")return TakeSeed(b);  // ↳ Liefert TakeSeed(b), falls j.Tool=="save_seed"
+        if(j.Tool=="cross")return Pollinate(b,j.Mate);  // ↳ Liefert Pollinate(b,j.Mate), falls j.Tool=="cross"
+        if(j.Tool=="water"){  // ↳ Führt den Zweig aus, wenn j.Tool=="water"
+            decimal demand=WaterRequired(j);  // ↳ Initialisiert demand mit WaterRequired(j)
+            // Round moisture once for the complete dose, not once per can.
+            decimal goal=j.PourLeft>0?j.PourGoal:Irrigation.After(b,demand);  // ↳ Initialisiert goal mit je nach j.PourLeft>0 entweder j.PourGoal oder Irrigation.After…
+            decimal litres=j.PourLeft>0?S.Water.ContinuePour(b,j.PourLeft,Diary.Trials):S.Water.Give(b,j.WaterTarget,j.DoseLitres,Diary.Trials);  // ↳ Initialisiert litres mit je nach j.PourLeft>0 entweder S.Water.ContinueP… oder S.Water.Give(b,j…
+            if(actor==Player&&litres>0&&litres<demand&&S.Water.Well>0&&b.Soil.Moisture<100)  // ↳ Ruft actor.Jobs.Insert auf, falls actor==Player&&litres>0&&litres<demand&&…
+                actor.Jobs.Insert(1,j with{PourLeft=demand-litres,PourGoal=goal,DoseLitres=null});  // ↳ Ruft actor.Jobs.Insert auf
+            else if(j.PourLeft>0&&litres==demand&&goal>b.Soil.ExactMoisture)b.Soil.SetMoisture(goal);  // ↳ Sonst gilt die Bedingung j.PourLeft>0&&litres==demand&&goal>b.Soil…
+            if(litres>0)PlantState(b).Record(new(F.Day,"water",litres){Minute=Math.Min(1439,(int)F.Minutes)});  // ↳ Ruft PlantState(b).Record auf, falls litres>0
+            return litres>0?Yes($"{Measures.Show(litres,Unit.Litre)} gegossen"+(Game.Wet(b)?"":$" · noch {Measures.Show(Irrigation.Missing(b),Unit.Litre)} bis zum Bedarf")):No("Kein Wasser verfügbar oder Boden feucht.");  // ↳ Liefert je nach litres>0 entweder Yes($"{Measures… oder No("Kein Wasser…
+        }  // ↳ Ende von Bedingung j.Tool=="water"
+        if(j.Tool=="weed"&&!b.Weed)return No("Kein Unkraut mehr vorhanden.");  // ↳ Meldet die Ablehnung „Kein Unkraut mehr vorhanden.“, falls j.Tool=="weed"&&!b.Weed
+        if(j.Tool=="harvest"&&!b.Ready)return No("Ernte nicht mehr verfügbar.");  // ↳ Meldet die Ablehnung „Ernte nicht mehr verfügbar.“, falls j.Tool=="harvest"&&!b.Ready
+        if(j.Tool=="sow"&&!SeedAtHand(j))return No("Dieser Saatposten ist nicht mehr vorrätig.");  // ↳ Meldet die Ablehnung „Dieser Saatposten ist nicht mehr vorrätig.“, falls j.Tool=="sow"&&!SeedAtHand(j)
+        var crop=b.Crop;  // ↳ Initialisiert crop mit b.Crop
+        int exposure=b.Exposure;bool fed=b.Feed;  // ↳ Initialisiert exposure mit b.Exposure
+        int harvested=j.Tool=="harvest"?Picking(b):0;  // ↳ Initialisiert harvested mit je nach j.Tool=="harvest" entweder Picking(b) oder 0
+        int previousPicks=b.PickedCrop;  // ↳ Initialisiert previousPicks mit b.PickedCrop
+        int parched=j.Tool=="harvest"?DryLoss(b):0;  // ↳ Initialisiert parched mit je nach j.Tool=="harvest" entweder DryLoss(b) oder 0
         // Fäulnis zählt nur, soweit sie über den Trockenstress derselben Ernte hinausgeht.
-        int rotted=j.Tool=="harvest"?WetLoss(b):0;
-        int frozen=j.Tool=="harvest"?FrostLoss(b):0;
-        int quality=j.Tool=="harvest"&&crop!=""?Game.Grade(b):0;
-        var claim=j.Tool=="harvest"?ClaimFor(b):null;
+        int rotted=j.Tool=="harvest"?WetLoss(b):0;  // ↳ Initialisiert rotted mit je nach j.Tool=="harvest" entweder WetLoss(b) oder 0
+        int frozen=j.Tool=="harvest"?FrostLoss(b):0;  // ↳ Initialisiert frozen mit je nach j.Tool=="harvest" entweder FrostLoss(b) oder 0
+        int quality=j.Tool=="harvest"&&crop!=""?Game.Grade(b):0;  // ↳ Initialisiert quality mit je nach j.Tool=="harvest"&&crop!… entweder Game.Grade(b) oder 0
+        var claim=j.Tool=="harvest"?ClaimFor(b):null;  // ↳ Initialisiert claim mit je nach j.Tool=="harvest" entweder ClaimFor(b) oder null
         // The stand keeps its line while it regrows. The cleared bed forgets it.
-        var strain=j.Tool=="harvest"?Bred(b):null;
-        bool pollinated=j.Tool=="harvest"&&PollenOf(b)!=null;
-        var action=j.Tool switch{"harvest"=>"basket","sow"=>"seed","weed"=>"hand","feed"=>"compost",_=>""};
-        var result=Game.Apply(new(action,b.Pos,b.Id,j.K){Density=j.Density});
-        if(!result.Ok)return result;
-        if(j.Tool=="sow")StartCrop(b,j.Line);
-        if(b.Crop!=""&&j.Tool is "sow" or "weed" or "feed")PlantState(b).Record(new(F.Day,j.Tool));
-        if(j.Tool=="sow"&&By(j.Id)!.Kind=="glass")b.Age=1;
-        if(j.Tool=="sow")Quicken(b,false);
-        if(j.Tool=="harvest"){
-            if(parched>0&&S.Dry is {} dry)dry.Lost=Math.Min(DryLedger.Counter,dry.Lost+parched);
-            if(rotted>0&&S.Wet is {} wet)wet.Lost=Math.Min(DryLedger.Counter,wet.Lost+rotted);
-            if(frozen>0&&S.Frost is {} frost)frost.Lost=Math.Min(DryLedger.Counter,frost.Lost+frozen);
-            Quicken(b,true);
-            Stubble(b);
-            RecordHarvest(crop,quality,harvested);
-            int days=ShelfLife(crop);
-            S.Lots.Add(new(F.Next++,crop,quality,harvested,F.Day,F.Day+days-1){Source=j.Id,Line=strain?.Id??0});
-            if(strain!=null)strain.Picked+=harvested;
-            TrialPicking(S.Lots[^1],exposure,fed);
-            string refund=claim!=null?SettleClaim(claim):"";
-            if(refund!="")result=Yes(result.Message+"  ·  "+refund);
-            if(pollinated)return Yes(result.Message+"  ·  Kreuzung mit der Frischernte verworfen");
-        }
-        return result;
-    }
+        var strain=j.Tool=="harvest"?Bred(b):null;  // ↳ Initialisiert strain mit je nach j.Tool=="harvest" entweder Bred(b) oder null
+        bool pollinated=j.Tool=="harvest"&&PollenOf(b)!=null;  // ↳ Initialisiert pollinated mit j.Tool=="harvest"&&PollenOf(b)!=null
+        var action=j.Tool switch{"harvest"=>"basket","sow"=>"seed","weed"=>"hand","feed"=>"compost",_=>""};  // ↳ Initialisiert action mit den passenden Fall für j.Tool
+        if(j.CutBack){  // ↳ Führt den Zweig aus, wenn j.CutBack
+            if(j.Tool!="harvest"||b.Crop!=j.K)return No("Die Kultur hat sich geändert.");  // ↳ Meldet die Ablehnung „Die Kultur hat sich geändert.“, falls j.Tool!="harvest"||b.Crop!=j.K
+            action="cutback";  // ↳ Setzt action auf "cutback"
+        }  // ↳ Ende von Bedingung j.CutBack
+        var result=Game.Apply(new(action,b.Pos,b.Id,j.K){Density=j.Density,Carry=harvested});  // ↳ Initialisiert result mit Game.Apply(new(action,b.Pos,b.Id,j.K…
+        if(!result.Ok)return result;  // ↳ Liefert result, falls !result.Ok
+        if(j.Tool=="sow")StartCrop(b,j.Line);  // ↳ Ruft StartCrop auf, falls j.Tool=="sow"
+        if(b.Crop!=""&&j.Tool is "sow" or "weed" or "feed")PlantState(b).Record(new(F.Day,j.Tool));  // ↳ Ruft PlantState(b).Record mit new(F.Day,j.Tool) auf, falls b.Crop!=""&&j.Tool is "sow" or "weed" or…
+        if(j.Tool=="sow"&&By(j.Id)!.Kind=="glass")b.Age=1;  // ↳ Setzt b.Age auf 1, falls j.Tool=="sow"&&By(j.Id)!.Kind=="glass"
+        if(j.Tool=="sow")Quicken(b,false);  // ↳ Ruft Quicken auf, falls j.Tool=="sow"
+        if(j.Tool=="harvest"){  // ↳ Führt den Zweig aus, wenn j.Tool=="harvest"
+            int days=ShelfLife(crop);  // ↳ Initialisiert days mit ShelfLife(crop)
+            S.Lots.Add(new(F.Next++,crop,quality,harvested,F.Day,F.Day+days-1){Source=j.Id,Line=strain?.Id??0});  // ↳ Ergänzt new(F.Next++,crop,quality… in S.Lots
+            if(strain!=null)strain.Picked+=harvested;  // ↳ Ergänzt strain.Picked um harvested, falls strain!=null
+            RecordHarvest(crop,quality,harvested,previousPicks==0);  // ↳ Ruft RecordHarvest auf
+            if(b.RemainingCrop>0)return result;  // ↳ Liefert result, falls b.RemainingCrop>0
+            if(parched>0&&S.Dry is {} dry)dry.Lost=Math.Min(DryLedger.Counter,dry.Lost+parched);  // ↳ Setzt dry.Lost auf den kleineren Wert aus (DryLedger.Counter,dry.Lost+parched), falls parched>0&&S.Dry is {} dry
+            if(rotted>0&&S.Wet is {} wet)wet.Lost=Math.Min(DryLedger.Counter,wet.Lost+rotted);  // ↳ Setzt wet.Lost auf den kleineren Wert aus (DryLedger.Counter,wet.Lost+rotted), falls rotted>0&&S.Wet is {} wet
+            if(frozen>0&&S.Frost is {} frost)frost.Lost=Math.Min(DryLedger.Counter,frost.Lost+frozen);  // ↳ Setzt frost.Lost auf den kleineren Wert aus (DryLedger.Counter,frost.Lost+frozen), falls frozen>0&&S.Frost is {} frost
+            Quicken(b,true);  // ↳ Ruft Quicken auf
+            Stubble(b);  // ↳ Ruft Stubble mit b auf
+            TrialPicking(S.Lots[^1] with{N=previousPicks+harvested},exposure,fed);  // ↳ Ruft TrialPicking auf
+            string refund=claim!=null?SettleClaim(claim):"";  // ↳ Initialisiert refund mit je nach claim!=null entweder SettleClaim(claim… oder ""
+            if(refund!="")result=Yes(result.Message+"  ·  "+refund);  // ↳ Setzt result auf Yes(result.Message+" · "+refund), falls refund!=""
+            if(j.CutBack)return Yes(result.Message+$" · treibt in {b.Definition.Regrow} Wachstumsnächten nach");  // ↳ Ruft Yes auf, falls j.CutBack
+            if(pollinated)return Yes(result.Message+"  ·  Kreuzung mit der Frischernte verworfen");  // ↳ Ruft Yes auf, falls pollinated
+        }  // ↳ Ende von Bedingung j.Tool=="harvest"
+        return result;  // ↳ Liefert result
+    }  // ↳ Ende von Complete
     // Game minutes per simulated second at 1x speed. One minute per second gives an awake day from
     // 07:00 to midnight about 17 real minutes (BP-004, longer days). Walking and work keep their
     // real-time pace, so more fits into one day. Sleep and rest are accelerated in the client.
-    public const double ClockRate=1;
-    const double AwakeStep=.05;
+    public const double ClockRate=1;  // ↳ Initialisiert ClockRate mit 1
+    const double AwakeStep=.05;  // ↳ Initialisiert AwakeStep mit .05
     // An action can complete just after a tick boundary. Allow for one
     // pickup plus a wait for the customer and one handover at each door.
-    internal static double Turnaround(int stops)=>(1+2*stops)*AwakeStep*ClockRate;
-    public void Advance(double seconds){
-        if(!double.IsFinite(seconds)||seconds<0||seconds>3600)throw new ArgumentOutOfRangeException(nameof(seconds));
-        if(FarmClosed)return;
-        ReviewChanges();
-        while(seconds>1e-8){
-            bool asleep=Sleeping;
-            double remaining=Resting?Remaining:double.PositiveInfinity;
-            double dt=Math.Min(Math.Min(asleep?.25:AwakeStep,seconds),Math.Min(1440-F.Minutes,remaining)/ClockRate);
-            seconds-=dt;
-            foreach(var person in S.People){
-                if(person==Helper&&!HelperPresent||person==Player&&asleep)continue;
-                Step(person,dt);
-            }
-            StepCrew(dt);
-            double clock=F.Minutes;
-            F.Minutes+=dt*ClockRate;F.Played+=dt;
-            VillageShoppingBetween(clock,F.Minutes);
-            RulesBetween(clock,F.Minutes);
-            HallTick(dt);
-            S.Body=S.Body.After(dt*ClockRate,asleep);
-            if(F.Minutes>=1440-1e-8){
-                var result=CloseDate(true);
-                Say(result.Message,true);
-            }
-            if(Resting&&Remaining<=1e-8){
-                F.Minutes=Player.Jobs[0].Units;
-                Say(Wake().Message,true);
-                return;
-            }
-        }
-    }
-    static readonly Lazy<Dictionary<string,ContentCard>> ToolsByWork=new(IndexTools);
-    static Dictionary<string,ContentCard> IndexTools()=>Library.Cards.Values
-        .Where(c=>c.Implement!=null).ToDictionary(c=>c.Implement!.Action);
-    public ContentCard? WorkTool(TaskOrder job)=>S.Retail!=null&&ToolsByWork.Value.TryGetValue(job.Tool,out var tool)&&
-        InStore(tool.Id)>0?tool:null;
-    internal double PersonalRate(TaskOrder job,Condition body)=>WorkSpeed(job,body)*(1+(WorkTool(job)?.Implement?.Percent??0)*.01);
-    public double Rate(Agent actor,TaskOrder job)=>actor==Player?PersonalRate(job,S.Body):1;
-    internal static double WorkSpeed(TaskOrder job,Condition body)=>job.Tool is
-        "hoe" or "sow" or "weed" or "feed" or "water" or "save_seed" or "cross" or "harvest" or "pick" or "fish_catch" or "fish_clean"?body.WorkRate:1;
-    public decimal WaterRequired(TaskOrder job)=>job.Tool switch{
-        "water" when F.Find(job.Id) is {} bed=>S.Water.Required(bed,job.WaterTarget,job.DoseLitres),
-        "roots" when Fruit(job.Id) is {} tree=>Math.Max(0,4-tree.Moisture),
-        _=>0
-    };
-    void Step(Agent a,double dt){
-        if(a.Next is Cell next){
-            double t=Map.Cost(a.At,next),used=Math.Min(dt,(1-a.Alpha)*t);
-            a.Alpha+=used/t;double distance=used/t*Map.Distance(a.At,next);
-            a.Metres+=distance;if(a==Player)S.Distance+=distance;
-            if(a.Alpha<1-1e-8)return;
-            a.At=next;a.Next=null;a.Alpha=0;
-            Traffic(a,next);
-            if(a.Jobs.FirstOrDefault() is {Tool:"sell"} selling&&selling.Goal==a.At)Revision++;
-            dt-=used;
-        }
-        if(a.Jobs.Count==0){
-            if(a.Id<2)return;
+    internal static double Turnaround(int stops)=>(1+2*stops)*AwakeStep*ClockRate;  // ↳ Turnaround liefert (1+2*stops)*AwakeStep*ClockRate
+    public void Advance(double seconds){  // ↳ Definiert die Aktion Advance
+        if(!double.IsFinite(seconds)||seconds<0||seconds>3600)throw new ArgumentOutOfRangeException(nameof(seconds));  // ↳ Lehnt die Eingabe mit ArgumentOutOfRangeException ab, falls !double.IsFinite(seconds…
+        if(FarmClosed)return;  // ↳ Beendet den Aufruf, falls FarmClosed
+        ReviewChanges();  // ↳ Ruft ReviewChanges auf
+        while(seconds>1e-8){  // ↳ Wiederholt den Block, solange seconds>1e-8
+            bool asleep=Sleeping;  // ↳ Initialisiert asleep mit Sleeping
+            double remaining=Resting?Remaining:double.PositiveInfinity;  // ↳ Initialisiert remaining mit je nach Resting entweder Remaining oder double.PositiveIn…
+            double dt=Math.Min(Math.Min(asleep?.25:AwakeStep,seconds),Math.Min(1440-F.Minutes,remaining)/ClockRate);  // ↳ Initialisiert dt mit den kleineren Wert aus (Math.Min(asleep?.25:AwakeStep,seconds)…
+            seconds-=dt;  // ↳ Zieht dt von seconds ab
+            foreach(var person in S.People){  // ↳ Verarbeitet jedes person aus S.People
+                if(person==Helper&&!HelperPresent||person==Player&&asleep)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls person==Helper&&!HelperPresent||person=…
+                Step(person,dt);  // ↳ Ruft Step auf
+            }  // ↳ Ende von Schleife über S.People
+            StepCrew(dt);  // ↳ Ruft StepCrew mit dt auf
+            double clock=F.Minutes;  // ↳ Initialisiert clock mit F.Minutes
+            F.Minutes+=dt*ClockRate;F.Played+=dt;  // ↳ Ergänzt F.Minutes um dt*ClockRate
+            VillageShoppingBetween(clock,F.Minutes);  // ↳ Ruft VillageShoppingBetween auf
+            RulesBetween(clock,F.Minutes);  // ↳ Ruft RulesBetween auf
+            HallTick(dt);  // ↳ Ruft HallTick mit dt auf
+            S.Body=S.Body.After(dt*ClockRate,asleep);  // ↳ Setzt S.Body auf S.Body.After(dt*ClockRate,asleep)
+            if(F.Minutes>=1440-1e-8){  // ↳ Führt den Zweig aus, wenn F.Minutes>=1440-1e-8
+                var result=CloseDate(true);  // ↳ Initialisiert result mit CloseDate(true)
+                Say(result.Message,true);  // ↳ Ruft Say auf
+            }  // ↳ Ende von Bedingung F.Minutes>=1440-1e-8
+            if(Resting&&Remaining<=1e-8){  // ↳ Führt den Zweig aus, wenn Resting&&Remaining<=1e-8
+                F.Minutes=Player.Jobs[0].Units;  // ↳ Setzt F.Minutes auf Player.Jobs[0].Units
+                Say(Wake().Message,true);  // ↳ Ruft Say auf
+                return;  // ↳ Beendet den Aufruf
+            }  // ↳ Ende von Bedingung Resting&&Remaining<=1e-8
+        }  // ↳ Ende von while-Schleife
+    }  // ↳ Ende von Advance
+    static readonly Lazy<Dictionary<string,ContentCard>> ToolsByWork=new(IndexTools);  // ↳ Initialisiert ToolsByWork mit eine neue Instanz mit (IndexTools)
+    static Dictionary<string,ContentCard> IndexTools()=>Library.Cards.Values  // ↳ IndexTools liefert Library.Cards.Values .Where(c=>c…
+        .Where(c=>c.Implement!=null).ToDictionary(c=>c.Implement!.Action);  // ↳ Ergänzt die Argumente von Library.Cards.Values .Where
+    public ContentCard? WorkTool(TaskOrder job)=>S.Retail!=null&&ToolsByWork.Value.TryGetValue(job.Tool,out var tool)&&  // ↳ WorkTool liefert je nach S.Retail!=null&&ToolsByWo… entweder tool oder null
+        InStore(tool.Id)>0?tool:null;  // ↳ Verknüpft die Teilausdrücke mit >
+    internal double PersonalRate(TaskOrder job,Condition body)=>WorkSpeed(job,body)*(1+(WorkTool(job)?.Implement?.Percent??0)*.01);  // ↳ PersonalRate liefert WorkSpeed(job,body)*(1+(WorkTool(job)?…
+    public double Rate(Agent actor,TaskOrder job)=>actor==Player?PersonalRate(job,S.Body):1;  // ↳ Rate liefert je nach actor==Player entweder PersonalRate(job… oder 1
+    internal static double WorkSpeed(TaskOrder job,Condition body)=>job.Tool is  // ↳ WorkSpeed liefert je nach job.Tool is "hoe" or… entweder body.WorkRate oder 1
+        "hoe" or "sow" or "weed" or "feed" or "water" or "save_seed" or "cross" or "harvest" or "pick" or "fish_catch" or "fish_clean"?body.WorkRate:1;  // ↳ Ergänzt die Deklaration von WorkSpeed
+    public decimal WaterRequired(TaskOrder job)=>job.Tool switch{  // ↳ WaterRequired liefert den passenden Fall für job.Tool
+        "water" when F.Find(job.Id) is {} bed=>job.PourLeft>0?job.PourLeft:S.Water.Required(bed,job.WaterTarget,job.DoseLitres),  // ↳ Für "water" gilt je nach job.PourLeft>0 entweder job.PourLeft oder S.Water.Required…
+        "roots" when Fruit(job.Id) is {} tree=>Math.Max(0,4-tree.Moisture),  // ↳ Für "roots" gilt den größeren Wert aus (0,4-tree.Moisture)
+        _=>0  // ↳ Für _ gilt 0
+    };  // ↳ Ende von WaterRequired
+    void Step(Agent a,double dt){  // ↳ Definiert die Aktion Step
+        if(a.Next is Cell next){  // ↳ Führt den Zweig aus, wenn a.Next is Cell next
+            double t=Map.Cost(a.At,next),used=Math.Min(dt,(1-a.Alpha)*t);  // ↳ Legt t, used vom Typ double an
+            a.Alpha+=used/t;double distance=used/t*Map.Distance(a.At,next);  // ↳ Ergänzt a.Alpha um used/t
+            a.Metres+=distance;if(a==Player)S.Distance+=distance;  // ↳ Ergänzt a.Metres um distance
+            if(a.Alpha<1-1e-8)return;  // ↳ Beendet den Aufruf, falls a.Alpha<1-1e-8
+            a.At=next;a.Next=null;a.Alpha=0;  // ↳ Setzt a.At auf next
+            Traffic(a,next);  // ↳ Ruft Traffic auf
+            if(a.Jobs.FirstOrDefault() is {Tool:"sell"} selling&&selling.Goal==a.At)Revision++;  // ↳ Erhöht Revision um eins, falls a.Jobs.FirstOrDefault() is {Tool:"sell"}…
+            dt-=used;  // ↳ Zieht used von dt ab
+        }  // ↳ Ende von Bedingung a.Next is Cell next
+        if(a.Jobs.Count==0){  // ↳ Führt den Zweig aus, wenn a.Jobs.Count==0
+            if(a.Id<2)return;  // ↳ Beendet den Aufruf, falls a.Id<2
             // Rest uses its share of the frame, only the remainder goes to the next visit (BP-024.06).
-            if(a.Rest>dt){a.Rest-=dt;return;}
-            dt-=a.Rest;a.Rest=0;
-            PlanVisit(a);
-            if(a.Jobs.Count==0)return;
-        }
-        var j=a.Jobs[0];
+            if(a.Rest>dt){a.Rest-=dt;return;}  // ↳ Führt den Zweig aus, wenn a.Rest>dt
+            dt-=a.Rest;a.Rest=0;  // ↳ Zieht a.Rest von dt ab
+            PlanVisit(a);  // ↳ Ruft PlanVisit mit a auf
+            if(a.Jobs.Count==0)return;  // ↳ Beendet den Aufruf, falls a.Jobs.Count==0
+        }  // ↳ Ende von Bedingung a.Jobs.Count==0
+        var j=a.Jobs[0];  // ↳ Initialisiert j mit a.Jobs[0]
         // Check before starting the walk. Previous harvests, spoilage or a sale
         // may have changed the effective space since this order was placed.
-        if(a==Player&&(j.Tool is "harvest" or "pick")&&a.Work==0&&a.Road.Count==0){
-            int units=ReadyLoad(j).units;
-            if(units>Capacity-Stock||units>LoadLimit){
-                a.Jobs.RemoveAt(0);Revision++;
-                SecureLoad();
-                Say(units>LoadLimit?"Die Ernte passt nicht in den Korb.":
-                    $"Ernte bleibt stehen   ·   {units} Plätze nötig, {Capacity-Stock} frei.",true);
-                return;
-            }
-        }
-        if(S.Water.Well>0&&S.Water.Can<WaterRequired(j)){
-            a.Jobs.Insert(0,new("fill",Well.Door,Well.Id));a.Road.Clear();a.Work=0;return;
-        }
+        if(a==Player&&(j.Tool is "harvest" or "pick")&&a.Work==0&&a.Road.Count==0){  // ↳ Führt den Zweig aus, wenn a==Player&&(j.Tool is "harvest" or…
+            int units=ReadyLoad(j).units;  // ↳ Initialisiert units mit ReadyLoad(j).units
+            if(units>Capacity-Stock||units>LoadLimit){  // ↳ Führt den Zweig aus, wenn units>Capacity-Stock||units>LoadLimit
+                a.Jobs.RemoveAt(0);Revision++;  // ↳ Ruft a.Jobs.RemoveAt mit 0 auf
+                SecureLoad();  // ↳ Ruft SecureLoad auf
+                Say(units>LoadLimit?"Die Ernte passt nicht in den Korb.":  // ↳ Ruft Say auf
+                    $"Ernte bleibt stehen   ·   {units} Plätze nötig, {Capacity-Stock} frei.",true);  // ↳ Ergänzt die Argumente von Say
+                return;  // ↳ Beendet den Aufruf
+            }  // ↳ Ende von Bedingung units>Capacity-Stock||units>Load…
+        }  // ↳ Ende von Bedingung a==Player&&(j.Tool is "harvest"…
+        if(S.Water.Well>0&&S.Water.Can<Math.Min(S.Water.LitresPerCan,WaterRequired(j))){  // ↳ Führt den Zweig aus, wenn S.Water.Well>0&&S.Water.Can<Math.Min(S…
+            a.Jobs.Insert(0,new("fill",Well.Door,Well.Id));a.Road.Clear();a.Work=0;return;  // ↳ Ruft a.Jobs.Insert auf
+        }  // ↳ Ende von Bedingung S.Water.Well>0&&S.Water.Can<Math…
         // At a busy till the walk ends at the free place of the line.
-        bool lining=a==Player&&TillWalk(j);
-        Cell goal=lining?TillGoal(j):j.Goal;
-        if(lining&&a.Road.Count>0&&a.Road.Last()!=goal)a.Road.Clear();
-        if(a.At!=goal){
-            if(a.Road.Count==0){
-                var route=Map.Find(a.At,goal);
-                if(route==null){
-                    if(a.Id<2)Halt(a==Helper,false);else a.Jobs.Clear();
-                    Say("Kein Zugang. Auftrag ohne Abbuchung beendet.");return;
-                }
-                a.Road=new(route);
-            }
-            a.Next=a.Road.Dequeue();
-            if(dt>1e-8)Step(a,dt);
-            return;
-        }
-        if(goal!=j.Goal)return;
-        if(j.Tool is "meet" or "rest")return;
-        if(j.Tool=="visit"){
-            a.Rest=.5;a.Jobs.Clear();
-            if(a.At==Residence(a.Id).Door)a.Shopping=null;
-            return;
-        }
-        if(j.Tool is "sell" or "handout"&&S.People[j.Buyer] is var b&&(b.Next!=null||b.Jobs.Count==0||b.At!=b.Jobs[0].Goal))return;
-        a.Work+=dt*Rate(a,j);
-        if(a.Work+1e-8<Length(j))return;
-        int previous=S.Lots.Count;
-        var result=CostedStep(a,j);a.Jobs.RemoveAt(0);a.Work=0;a.Road.Clear();Revision++;
-        if(result.Ok)ReviewHonours();
-        if(result.Ok)a.Stain(j,F.Find(j.Id)?.Soil.Moisture??S.Water.OpenGround);
-        if(j.Tool=="sell")ResolveTalk(a,j,result.Ok);
-        if(result.Ok&&a==Player)RecordStep(j.Tool=="handout"?"sell":j.Tool);
-        if(!result.Ok&&(WaterWork(j.Tool)||ShelfJob(j.Tool)))a.Jobs.Clear();
-        if(j.Tool=="sell"&&!result.Ok&&a.Dispatch!=null)
-            a.Jobs.Insert(0,new("return",Home.Door,Home.Id,j.K,j.Q,j.Units));
-        if(j.Tool is "harvest" or "jar" or "pick" or "hen_collect" or "fish_catch")AfterHarvest(j,previous,result.Ok);
-        if(result.Message!="")Say(result.Message,AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||Shipping(j.Tool)||j.Tool is "sift" or "blend" or "sell" or "harvest" or "save_seed" or "cross" or "pick" or "plant" or "cook" or "jar"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal));
-    }
-    public Result Finish(){
-        if(FarmClosed)return No("Der Hof ist aufgegeben. Lade einen Spielstand oder beginne einen neuen Hof.");
-        if(Busy||Player.Next!=null||Helper.Next!=null)return No("Erst Arbeiten abschließen oder abbrechen.");
-        return CloseDate(false);
-    }
-    Result CloseDate(bool midnight){
-        StaffNight();
-        int season=F.Season;
+        bool lining=a==Player&&TillWalk(j);  // ↳ Initialisiert lining mit a==Player&&TillWalk(j)
+        Cell goal=lining?TillGoal(j):j.Goal;  // ↳ Initialisiert goal mit je nach lining entweder TillGoal(j) oder j.Goal
+        if(lining&&a.Road.Count>0&&a.Road.Last()!=goal)a.Road.Clear();  // ↳ Leert a.Road, falls lining&&a.Road.Count>0&&a.Road.Last()!…
+        if(a.At!=goal){  // ↳ Führt den Zweig aus, wenn a.At!=goal
+            if(a.Road.Count==0){  // ↳ Führt den Zweig aus, wenn a.Road.Count==0
+                var route=Map.Find(a.At,goal);  // ↳ Initialisiert route mit Map.Find(a.At,goal)
+                if(route==null){  // ↳ Führt den Zweig aus, wenn route==null
+                    if(a.Id<2)Halt(a==Helper,false);else a.Jobs.Clear();  // ↳ Ruft Halt auf, falls a.Id<2
+                    Say("Kein Zugang. Auftrag ohne Abbuchung beendet.");return;  // ↳ Ruft Say auf
+                }  // ↳ Ende von Bedingung route==null
+                a.Road=new(route);  // ↳ Setzt a.Road auf eine neue Instanz mit (route)
+            }  // ↳ Ende von Bedingung a.Road.Count==0
+            a.Next=a.Road.Dequeue();  // ↳ Setzt a.Next auf a.Road.Dequeue()
+            if(dt>1e-8)Step(a,dt);  // ↳ Ruft Step auf, falls dt>1e-8
+            return;  // ↳ Beendet den Aufruf
+        }  // ↳ Ende von Bedingung a.At!=goal
+        if(goal!=j.Goal)return;  // ↳ Beendet den Aufruf, falls goal!=j.Goal
+        if(j.Tool is "meet" or "rest")return;  // ↳ Beendet den Aufruf, falls j.Tool is "meet" or "rest"
+        if(j.Tool=="visit"){  // ↳ Führt den Zweig aus, wenn j.Tool=="visit"
+            a.Rest=.5;a.Jobs.Clear();  // ↳ Setzt a.Rest auf .5
+            if(a.At==Residence(a.Id).Door)a.Shopping=null;  // ↳ Setzt a.Shopping auf null, falls a.At==Residence(a.Id).Door
+            return;  // ↳ Beendet den Aufruf
+        }  // ↳ Ende von Bedingung j.Tool=="visit"
+        if(j.Tool is "sell" or "handout"&&S.People[j.Buyer] is var b&&(b.Next!=null||b.Jobs.Count==0||b.At!=b.Jobs[0].Goal))return;  // ↳ Beendet den Aufruf, falls j.Tool is "sell" or "handout"&&S.People…
+        a.Work+=dt*Rate(a,j);  // ↳ Ergänzt a.Work um dt*Rate(a,j)
+        if(a.Work+1e-8<Length(j))return;  // ↳ Beendet den Aufruf, falls a.Work+1e-8<Length(j)
+        int previous=S.Lots.Count;  // ↳ Initialisiert previous mit S.Lots.Count
+        var result=CostedStep(a,j);a.Jobs.RemoveAt(0);a.Work=0;a.Road.Clear();Revision++;  // ↳ Initialisiert result mit CostedStep(a,j)
+        if(result.Ok)ReviewHonours();  // ↳ Ruft ReviewHonours auf, falls result.Ok
+        if(result.Ok)a.Stain(j,F.Find(j.Id)?.Soil.Moisture??S.Water.OpenGround);  // ↳ Ruft a.Stain auf, falls result.Ok
+        if(j.Tool=="sell")ResolveTalk(a,j,result.Ok);  // ↳ Ruft ResolveTalk auf, falls j.Tool=="sell"
+        if(result.Ok&&a==Player)RecordStep(j.Tool=="handout"?"sell":j.Tool);  // ↳ Ruft RecordStep auf, falls result.Ok&&a==Player
+        if(!result.Ok&&(WaterWork(j.Tool)||ShelfJob(j.Tool)))a.Jobs.Clear();  // ↳ Leert a.Jobs, falls !result.Ok&&(WaterWork(j.Tool)||ShelfJob…
+        if(j.Tool=="sell"&&!result.Ok&&a.Dispatch!=null)  // ↳ Ruft a.Jobs.Insert auf, falls j.Tool=="sell"&&!result.Ok&&a.Dispatch!…
+            a.Jobs.Insert(0,new("return",Home.Door,Home.Id,j.K,j.Q,j.Units));  // ↳ Ruft a.Jobs.Insert auf
+        if(j.Tool is "harvest" or "jar" or "pick" or "hen_collect" or "fish_catch")AfterHarvest(j,previous,result.Ok);  // ↳ Ruft AfterHarvest auf, falls j.Tool is "harvest" or "jar" or "pick"…
+        if(result.Message!="")Say(result.Message,AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||Shipping(j.Tool)||j.Tool is "sift" or "blend" or "sell" or "harvest" or "save_seed" or "cross" or "pick" or "plant" or "cook" or "jar"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal));  // ↳ Ruft Say auf, falls result.Message!=""
+    }  // ↳ Ende von Step
+    public Result Finish(){  // ↳ Definiert Finish mit Rückgabetyp Result
+        if(FarmClosed)return No("Der Hof ist aufgegeben. Lade einen Spielstand oder beginne einen neuen Hof.");  // ↳ Ruft No auf, falls FarmClosed
+        if(Busy||Player.Next!=null||Helper.Next!=null)return No("Erst Arbeiten abschließen oder abbrechen.");  // ↳ Meldet die Ablehnung „Erst Arbeiten abschließen oder abbrechen.“, falls Busy||Player.Next!=null||Helper.Next!…
+        return CloseDate(false);  // ↳ Liefert CloseDate(false)
+    }  // ↳ Ende von Finish
+    Result CloseDate(bool midnight){  // ↳ Definiert CloseDate mit Rückgabetyp Result
+        StaffNight();  // ↳ Ruft StaffNight auf
+        int season=F.Season;  // ↳ Initialisiert season mit F.Season
         // Whatever the day has earned is entered under its own date before the books turn.
-        ReviewHonours();
-        var annals=Annals;
-        var wasteAtHome=GatherWaste();
-        CoolAtDusk();
-        DealsAtDusk();
-        if(midnight){FreightMidnight();PrepareMidnight();}
-        decimal irrigation=0;
-        if(Pump is {} pump)
-            irrigation=WaterAtDusk(pump);
-        PoolNight();
-        FruitNight();
-        UpdateGarden();
-        string cover=CoverNight();
-        VegetationNight();
-        LandscapeNight();
-        SettleSnow();
-        string bank=CloseCredit();
-        var report=Game.Finish(false,ActiveBatches());
-        if(midnight)F.Minutes=0;
-        FlockNight(report);
-        F.Orders.Clear();
-        int waste=FinishKitchen(report);
-        foreach(var lot in S.Lots.Where(x=>x.Until<F.Day).ToArray()){
-            int n=Math.Min(F.Bag[lot.K][lot.Q],lot.N);
-            F.Bag[lot.K][lot.Q]-=n;F.House[lot.K][lot.Q]-=lot.N-n;waste+=lot.N;
-            Receipt("Verlust",lot.Store,0,0,0,[(lot,lot.N)]);
-            S.Lots.Remove(lot);
-        }
-        S.Spoiled+=waste;
-        CloseBooks(report);
-        Ripen(wasteAtHome,season);
-        NewMorning();
-        FundHouseholds(report);
-        CloseHall();
-        RestockRetail();
-        S.Trips=0;
-        if(!HelperPresent)Helper.At=Home.Door;
-        int skipped=midnight?RecheckJobs():0;
-        NewDayInMind();
-        ChronicleNight(annals,report);
-        NoteForecast();
-        Revision++;
-        string extra=(waste>0?$"   ·   {waste} verdorben":"")+(irrigation>0?$"   ·   {Measures.Show(irrigation,Unit.Litre)} automatisch":"");
-        if(F.World.Open is {} o&&o.Until==F.Day+2)extra+=$"   ·   Neue Anfrage im Hofbuch ({Euro.Show(o.Reward,true)})";
-        if(DueRoutes>0)extra+=$"   ·   Lieferpläne fällig: {DueRoutes}";
-        if(cover!="")extra+="   ·   "+cover;
-        if(bank!="")extra+="   ·   "+bank;
-        else if(CreditWarning() is {} alert)extra+="   ·   "+alert;
-        if(skipped>0)extra+=$"   ·   {skipped} Aufträge überholt";
-        if(F.Weather=="rain")extra+="   ·   Regen bewässert das Freiland";
-        return Yes($"Tag {report.Day}   ·   {report.Log.Grown} gewachsen   ·   {Euro.Show(report.Profit,true)}"+extra);
-    }
-}
+        ReviewHonours();  // ↳ Ruft ReviewHonours auf
+        var annals=Annals;  // ↳ Initialisiert annals mit Annals
+        var wasteAtHome=GatherWaste();  // ↳ Initialisiert wasteAtHome mit GatherWaste()
+        CoolAtDusk();  // ↳ Ruft CoolAtDusk auf
+        DealsAtDusk();  // ↳ Ruft DealsAtDusk auf
+        if(midnight){FreightMidnight();PrepareMidnight();}  // ↳ Führt den Zweig aus, wenn midnight
+        decimal irrigation=0;  // ↳ Initialisiert irrigation mit 0
+        if(Pump is {} pump)  // ↳ Setzt irrigation auf WaterAtDusk(pump), falls Pump is {} pump
+            irrigation=WaterAtDusk(pump);  // ↳ Setzt irrigation auf WaterAtDusk(pump)
+        PoolNight();  // ↳ Ruft PoolNight auf
+        FruitNight();  // ↳ Ruft FruitNight auf
+        UpdateGarden();  // ↳ Ruft UpdateGarden auf
+        string cover=CoverNight();  // ↳ Initialisiert cover mit CoverNight()
+        VegetationNight();  // ↳ Ruft VegetationNight auf
+        LandscapeNight();  // ↳ Ruft LandscapeNight auf
+        SettleSnow();  // ↳ Ruft SettleSnow auf
+        string bank=CloseCredit();  // ↳ Initialisiert bank mit CloseCredit()
+        var report=Game.Finish(false,ActiveBatches());  // ↳ Initialisiert report mit Game.Finish(false,ActiveBatches())
+        if(midnight)F.Minutes=0;  // ↳ Setzt F.Minutes auf 0, falls midnight
+        FlockNight(report);  // ↳ Ruft FlockNight mit report auf
+        F.Orders.Clear();  // ↳ Leert F.Orders
+        int waste=FinishKitchen(report);  // ↳ Initialisiert waste mit FinishKitchen(report)
+        foreach(var lot in S.Lots.Where(x=>x.Until<F.Day).ToArray()){  // ↳ Verarbeitet jedes lot aus S.Lots.Where(x=>x.Until<F.Day).ToArray()
+            int n=Math.Min(F.Bag[lot.K][lot.Q],lot.N);  // ↳ Initialisiert n mit den kleineren Wert aus (F.Bag[lot.K][lot.Q],lot.N)
+            F.Bag[lot.K][lot.Q]-=n;F.House[lot.K][lot.Q]-=lot.N-n;waste+=lot.N;  // ↳ Zieht n von F.Bag[lot.K][lot.Q] ab
+            Receipt("Verlust",lot.Store,0,0,0,[(lot,lot.N)]);  // ↳ Ruft Receipt auf
+            S.Lots.Remove(lot);  // ↳ Entfernt lot aus S.Lots
+        }  // ↳ Ende von Schleife über S.Lots.Where(x=>x.Until<F…
+        S.Spoiled+=waste;  // ↳ Ergänzt S.Spoiled um waste
+        CloseBooks(report);  // ↳ Ruft CloseBooks mit report auf
+        Ripen(wasteAtHome,season);  // ↳ Ruft Ripen auf
+        NewMorning();  // ↳ Ruft NewMorning auf
+        FundHouseholds(report);  // ↳ Ruft FundHouseholds mit report auf
+        CloseHall();  // ↳ Ruft CloseHall auf
+        RestockRetail();  // ↳ Ruft RestockRetail auf
+        S.Trips=0;  // ↳ Setzt S.Trips auf 0
+        if(!HelperPresent)Helper.At=Home.Door;  // ↳ Setzt Helper.At auf Home.Door, falls !HelperPresent
+        int skipped=midnight?RecheckJobs():0;  // ↳ Initialisiert skipped mit je nach midnight entweder RecheckJobs() oder 0
+        NewDayInMind();  // ↳ Ruft NewDayInMind auf
+        ChronicleNight(annals,report);  // ↳ Ruft ChronicleNight auf
+        NoteForecast();  // ↳ Ruft NoteForecast auf
+        Revision++;  // ↳ Erhöht Revision um eins
+        string extra=(waste>0?$"   ·   {waste} verdorben":"")+(irrigation>0?$"   ·   {Measures.Show(irrigation,Unit.Litre)} automatisch":"");  // ↳ Initialisiert extra mit (waste>0?$" · {waste} verdorben":"")+…
+        if(F.World.Open is {} o&&o.Until==F.Day+2)extra+=$"   ·   Neue Anfrage im Hofbuch ({Euro.Show(o.Reward,true)})";  // ↳ Ergänzt extra um $" · Neue Anfrage im Hofbuch…, falls F.World.Open is {} o&&o.Until==F.Day+2
+        if(DueRoutes>0)extra+=$"   ·   Lieferpläne fällig: {DueRoutes}";  // ↳ Ergänzt extra um $" · Lieferpläne fällig:…, falls DueRoutes>0
+        if(cover!="")extra+="   ·   "+cover;  // ↳ Ergänzt extra um " · "+cover, falls cover!=""
+        if(bank!="")extra+="   ·   "+bank;  // ↳ Ergänzt extra um " · "+bank, falls bank!=""
+        else if(CreditWarning() is {} alert)extra+="   ·   "+alert;  // ↳ Sonst gilt die Bedingung CreditWarning() is {} alert
+        if(skipped>0)extra+=$"   ·   {skipped} Aufträge überholt";  // ↳ Ergänzt extra um $" · {skipped} Aufträge…, falls skipped>0
+        if(F.Weather=="rain")extra+="   ·   Regen bewässert das Freiland";  // ↳ Ergänzt extra um " · Regen bewässert das…, falls F.Weather=="rain"
+        return Yes($"Tag {report.Day}   ·   {report.Log.Grown} gewachsen   ·   {Euro.Show(report.Profit,true)}"+extra);  // ↳ Ruft Yes auf
+    }  // ↳ Ende von CloseDate
+}  // ↳ Ende von Valley

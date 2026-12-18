@@ -1,110 +1,110 @@
-"""Read-only decisions. The archive has no route into the game or its active backlog."""
-import csv, hashlib, io, json, re
-from collections import Counter
-from pathlib import Path
-from bestand import ROOT,git,rev,tree
+"""Read-only decisions. The archive has no route into the game or its active backlog."""  # ↳ Ergänzt den aktuellen Ausdruck um """Read-only decisions. The archive…
+import csv, hashlib, io, json, re  # ↳ Bindet csv, hashlib, io, json, re ein.
+from collections import Counter  # ↳ Bindet collections import Counter ein.
+from pathlib import Path  # ↳ Bindet pathlib import Path ein.
+from bestand import ROOT,git,rev,tree  # ↳ Bindet bestand import ROOT,git,rev,tree ein.
 
-ARCHIVE=ROOT/'docs/Hofgarten/Archiv'
-TIP='b72e3c6cce16474a82f60ddadabaef19f1da8de7'
+ARCHIVE=ROOT/'docs/Hofgarten/Archiv'  # ↳ Setzt ARCHIVE auf ROOT/'docs/Hofgarten/Archiv'
+TIP='b72e3c6cce16474a82f60ddadabaef19f1da8de7'  # ↳ Setzt TIP auf 'b72e3c6cce16474a82f60ddadabaef19f…
 # Immutable first review, 0.2.0.10. A subsequent change needs a separate reviewed decision.
-DIGEST={
-    'Referenz.json':'64ac95f4d1f8aca1ecfb015f0bacd41ab0575c2daa10e987ddb8f5987b915db7',
-    'Entscheidungen.tsv':'c65e49ddaf1ba2d21defe7a226b54a82641592ba088c91e3cc6c83c35d0647b6',
-    'Funktionen.tsv':'9c23f40b442fce8da9010cff56cb95000b9b0035f27ebfd08b4eb7d3e8ff7209',
-    'Themen.psv':'430ff44ef98f3ed9ce801a9742fd597850fe08ccd06d6ba986348e1a84ab66e8'}
-def ensure(ok,why):
-    if not ok: raise ValueError(why)
-def locked(name,data):
-    data=data.replace(b'\r\n',b'\n')
-    ensure(hashlib.sha256(data).hexdigest()==DIGEST[name],'Archiventscheidung verändert · '+name)
-    return data.decode()
-def read(name):return locked(name,(ARCHIVE/name).read_bytes())
-def rows(s):return list(csv.DictReader(io.StringIO(s),delimiter='\t'))
-def subject(text):
+DIGEST={  # ↳ Setzt DIGEST auf {
+    'Referenz.json':'64ac95f4d1f8aca1ecfb015f0bacd41ab0575c2daa10e987ddb8f5987b915db7',  # ↳ Legt den Eintrag Referenz.json fest.
+    'Entscheidungen.tsv':'c65e49ddaf1ba2d21defe7a226b54a82641592ba088c91e3cc6c83c35d0647b6',  # ↳ Legt den Eintrag Entscheidungen.tsv fest.
+    'Funktionen.tsv':'9c23f40b442fce8da9010cff56cb95000b9b0035f27ebfd08b4eb7d3e8ff7209',  # ↳ Legt den Eintrag Funktionen.tsv fest.
+    'Themen.psv':'430ff44ef98f3ed9ce801a9742fd597850fe08ccd06d6ba986348e1a84ab66e8'}  # ↳ Legt den Eintrag Themen.psv fest.
+def ensure(ok,why):  # ↳ Definiert die Funktion ensure
+    if not ok: raise ValueError(why)  # ↳ Prüft die Bedingung not ok: raise ValueError(why)
+def locked(name,data):  # ↳ Definiert die Funktion locked
+    data=data.replace(b'\r\n',b'\n')  # ↳ Setzt data auf data.replace(b'\r\n',b'\n')
+    ensure(hashlib.sha256(data).hexdigest()==DIGEST[name],'Archiventscheidung verändert · '+name)  # ↳ Prüft die Voraussetzung hashlib.sha256(data).hexdigest()==DIGEST[name],'…
+    return data.decode()  # ↳ Liefert data.decode()
+def read(name):return locked(name,(ARCHIVE/name).read_bytes())  # ↳ Definiert die Funktion read
+def rows(s):return list(csv.DictReader(io.StringIO(s),delimiter='\t'))  # ↳ Definiert die Funktion rows
+def subject(text):  # ↳ Definiert die Funktion subject
     # A prohibition in an audit document is fine. A species or a product in live content is not.
-    ensure(not re.search((ROOT/'native/TalCore/Ausschluss.regex').read_text().strip(),text,re.I),
-        'Ausgeschlossener Inhalt in aktiven Spieldaten oder Programmcode')
-def validate(main,old):
-    topics={r['id']:r for r in main}
-    ensure(all(topics['BP-'+n]['state']=='Ersetzt' for n in ('008','009')),'Abgelöster Darstellungs- oder Hardwarestandard')
-    ensure('Schweine sind ausgeschlossen' in topics['BP-052']['accept'] and 'oder Schweineprodukte' in topics['BP-054']['accept'],'Ausschluss der Tierart oder ihrer Erzeugnisse fehlt')
-    for t in main:
-        ensure(not any(re.match('(?:HF-|[ZM]\\d|BE-|N-)',k) for k in t['refs']),'Archivbezug als aktive Quelle')
-        if t['state']!='Ersetzt':
-            subject(t['title']+' '+t['scope'])
-    q={r['id']:r for r in old}
-    for key in ('G33-1007','G33-1009','E08-0230','E18-0592','G41-1310','E50-1728','G06-0148'):
-        ensure(q[key]['valid']=='Zurückgestellt','Einzelentscheidung erforderlich · '+key)
-    for k in ('G05-0130','E07-0214','G41-1245','E50-1658','E03-0092','G04-0086'):
-        ensure(q[k]['valid']=='Ersetzt','Ersetzte Vorgabe reaktiviert · '+k)
+    ensure(not re.search((ROOT/'native/TalCore/Ausschluss.regex').read_text().strip(),text,re.I),  # ↳ Prüft die Voraussetzung not…
+        'Ausgeschlossener Inhalt in aktiven Spieldaten oder Programmcode')  # ↳ Ergänzt subject um 'Ausgeschlossener Inhalt in aktiven…
+def validate(main,old):  # ↳ Definiert die Funktion validate
+    topics={r['id']:r for r in main}  # ↳ Setzt topics auf {r['id']:r for r in main}
+    ensure(all(topics['BP-'+n]['state']=='Ersetzt' for n in ('008','009')),'Abgelöster Darstellungs- oder Hardwarestandard')  # ↳ Prüft die Voraussetzung all(topics['BP-'+n]['state']=='Ersetzt' for n…
+    ensure('Schweine sind ausgeschlossen' in topics['BP-052']['accept'] and 'oder Schweineprodukte' in topics['BP-054']['accept'],'Ausschluss der Tierart oder ihrer Erzeugnisse fehlt')  # ↳ Prüft die Voraussetzung 'Schweine sind ausgeschlossen' in…
+    for t in main:  # ↳ Steuert die Schleife mit t in main
+        ensure(not any(re.match('(?:HF-|[ZM]\\d|BE-|N-)',k) for k in t['refs']),'Archivbezug als aktive Quelle')  # ↳ Prüft die Voraussetzung not any(re.match('(?:HF-|[ZM]\\d|BE-|N-)',k)…
+        if t['state']!='Ersetzt':  # ↳ Prüft die Bedingung t['state']!='Ersetzt'
+            subject(t['title']+' '+t['scope'])  # ↳ Ruft subject auf.
+    q={r['id']:r for r in old}  # ↳ Setzt q auf {r['id']:r for r in old}
+    for key in ('G33-1007','G33-1009','E08-0230','E18-0592','G41-1310','E50-1728','G06-0148'):  # ↳ Steuert die Schleife mit key in…
+        ensure(q[key]['valid']=='Zurückgestellt','Einzelentscheidung erforderlich · '+key)  # ↳ Prüft die Voraussetzung q[key]['valid']=='Zurückgestellt','Einzelentsche…
+    for k in ('G05-0130','E07-0214','G41-1245','E50-1658','E03-0092','G04-0086'):  # ↳ Steuert die Schleife mit k in…
+        ensure(q[k]['valid']=='Ersetzt','Ersetzte Vorgabe reaktiviert · '+k)  # ↳ Prüft die Voraussetzung q[k]['valid']=='Ersetzt','Ersetzte Vorgabe…
 
-def register(main,old):
-    validate(main,old)
-    topics={r['id'] for r in main}
-    original={r['id']:r for r in old}
-    cases=rows(read('Entscheidungen.tsv'))
-    funcs=rows(read('Funktionen.tsv'))
-    keys={r['ID']:r for r in cases}
-    ensure(len(keys)==len(cases)==3488 and original.keys()<=keys.keys(),'Entscheidungen unvollständig')
-    groups={r['ID'] for r in cases if r['ID'].startswith('HF-')}
-    ensure(len(groups)==364 and all(r['Historische HF'] in groups for r in cases),'HF-Beziehung fehlt')
-    ensure(all(r['Grund'] and r['Prüfbezug'] in topics and r['Entscheidung'] for r in cases+funcs),'BP-Bezug oder Begründung fehlt')
-    for key,o in original.items():
-        r=keys[key]
-        ensure(r['Original']==o['title'],'Abweichender Wortlaut '+key)
-        o['hf']=r['Historische HF']
+def register(main,old):  # ↳ Definiert die Funktion register
+    validate(main,old)  # ↳ Ruft validate auf.
+    topics={r['id'] for r in main}  # ↳ Setzt topics auf {r['id'] for r in main}
+    original={r['id']:r for r in old}  # ↳ Setzt original auf {r['id']:r for r in old}
+    cases=rows(read('Entscheidungen.tsv'))  # ↳ Setzt cases auf rows(read('Entscheidungen.tsv'))
+    funcs=rows(read('Funktionen.tsv'))  # ↳ Setzt funcs auf rows(read('Funktionen.tsv'))
+    keys={r['ID']:r for r in cases}  # ↳ Setzt keys auf {r['ID']:r for r in cases}
+    ensure(len(keys)==len(cases)==3488 and original.keys()<=keys.keys(),'Entscheidungen unvollständig')  # ↳ Prüft die Voraussetzung len(keys)==len(cases)==3488 and…
+    groups={r['ID'] for r in cases if r['ID'].startswith('HF-')}  # ↳ Setzt groups auf {r['ID'] for r in cases if…
+    ensure(len(groups)==364 and all(r['Historische HF'] in groups for r in cases),'HF-Beziehung fehlt')  # ↳ Prüft die Voraussetzung len(groups)==364 and all(r['Historische HF'] in…
+    ensure(all(r['Grund'] and r['Prüfbezug'] in topics and r['Entscheidung'] for r in cases+funcs),'BP-Bezug oder Begründung fehlt')  # ↳ Prüft die Voraussetzung all(r['Grund'] and r['Prüfbezug'] in topics and…
+    for key,o in original.items():  # ↳ Steuert die Schleife mit key,o in original.items()
+        r=keys[key]  # ↳ Setzt r auf keys[key]
+        ensure(r['Original']==o['title'],'Abweichender Wortlaut '+key)  # ↳ Prüft die Voraussetzung r['Original']==o['title'],'Abweichender…
+        o['hf']=r['Historische HF']  # ↳ Setzt o['hf'] auf r['Historische HF']
     # Each entry in the presentation stays in a separate namespace, even for equal G/E IDs.
-    archive=[dict(id=r['ID'],title=r['Original'],part='HF-Definition' if r['ID'] in groups else 'Einzelanforderung',
-        old=r['Entscheidung'],ref=r['Prüfbezug'],reason=r['Grund'],kind=r['Art Alpha'],hf=r['Historische HF'],
-        weight=r['HF-Punkte alt']) for r in cases]
-    symbols=[dict(id='A3-'+str(i).zfill(4),title=r['Symbol'],part=r['Pfad'],old=r['Entscheidung'],kind=r['Sprache'],
-        ref=r['Prüfbezug'],reason=r['Grund'],line=r['Zeile'],target=r['Vergleich']+' · '+r['Aktueller Pfad']+' · '+r['Aktuelles Symbol'])
-        for i,r in enumerate(funcs,1)]
-    return dict(archive=archive,symbols=symbols)
+    archive=[dict(id=r['ID'],title=r['Original'],part='HF-Definition' if r['ID'] in groups else 'Einzelanforderung',  # ↳ Setzt archive auf [dict(id=r['ID'],title=r['Original…
+        old=r['Entscheidung'],ref=r['Prüfbezug'],reason=r['Grund'],kind=r['Art Alpha'],hf=r['Historische HF'],  # ↳ Setzt old auf r['Entscheidung'],ref=r['Prüfbezug…
+        weight=r['HF-Punkte alt']) for r in cases]  # ↳ Setzt weight auf r['HF-Punkte alt']) for r in…
+    symbols=[dict(id='A3-'+str(i).zfill(4),title=r['Symbol'],part=r['Pfad'],old=r['Entscheidung'],kind=r['Sprache'],  # ↳ Setzt symbols auf [dict(id='A3-'+str(i).zfill(4),tit…
+        ref=r['Prüfbezug'],reason=r['Grund'],line=r['Zeile'],target=r['Vergleich']+' · '+r['Aktueller Pfad']+' · '+r['Aktuelles Symbol'])  # ↳ Setzt ref auf r['Prüfbezug'],reason=r['Grund'],l…
+        for i,r in enumerate(funcs,1)]  # ↳ Steuert die Schleife mit i,r in enumerate(funcs,1)]
+    return dict(archive=archive,symbols=symbols)  # ↳ Liefert dict(archive=archive,symbols=symbols)
 
-def ancestry(merge,base):
-    ensure(merge==base,'Vermischung der Historien nach Windows 0.2.0')
-def check_git():
-    from alpha_import import scan
-    ref=json.loads(read('Referenz.json'))
-    ensure(ref['tip']==TIP and rev('archiv/alpha-3')==TIP,'Archivzweig stimmt nicht')
-    ancestry(git('merge-base',TIP,'HEAD').decode().strip(),ref['basis'])
-    ensure(git('merge-base',ref['vergleich'],'HEAD').decode().strip()==ref['vergleich'],'Aktueller Hauptzweig fehlt')
-    for name,value in ref['refs'].items():ensure(git('rev-parse',name).decode().strip()==value,name)
-    def source(name):return git('show',TIP+':'+name).decode('utf-8-sig')
-    a=rows(source('docs/REGISTRY_DATA.tsv'))
-    h=rows(source('docs/MECHANIKEN.tsv'))
-    data={x['ID']:x for x in rows(read('Entscheidungen.tsv'))}
-    ensure({k for ids in scan(source('FEATURE_REGISTRY.md'),headings=True).values() for k in ids}==set(data),'Register weicht vom Archiv ab')
-    ensure(len(a)==3124 and len(h)==364,'Originaltabellen')
-    for x in a+h:
-        key=x.get('ID',x['Haupt-ID'])
-        ensure(data[key]['Historische HF']==x['Haupt-ID'] and data[key]['Original']==x.get('Wortlaut',x.get('Zweck'))
-            and data[key]['HF-Punkte alt']==x.get('Punkte','–'),'Quellbezug beschädigt '+key)
-    fm=rows(read('Funktionen.tsv'))
-    files=tree(TIP)
-    ensure({k for k in files if k.endswith('.cs')}=={r['Pfad'] for r in fm if r['Sprache']=='C#'},'C#-Datei fehlt')
-    for k in {r['Pfad'] for r in fm if r['Sprache']!='C#'}:
-        sha=hashlib.sha256(git('show',TIP+':'+k)).hexdigest()
-        ensure(all(r['Hash']==sha for r in fm if r['Pfad']==k),'Skriptversion '+k)
-    return fm
+def ancestry(merge,base):  # ↳ Definiert die Funktion ancestry
+    ensure(merge==base,'Vermischung der Historien nach Windows 0.2.0')  # ↳ Prüft die Voraussetzung merge==base,'Vermischung der Historien nach…
+def check_git():  # ↳ Definiert die Funktion check_git
+    from alpha_import import scan  # ↳ Bindet alpha_import import scan ein.
+    ref=json.loads(read('Referenz.json'))  # ↳ Setzt ref auf json.loads(read('Referenz.json'))
+    ensure(ref['tip']==TIP and rev('archiv/alpha-3')==TIP,'Archivzweig stimmt nicht')  # ↳ Prüft die Voraussetzung ref['tip']==TIP and…
+    ancestry(git('merge-base',TIP,'HEAD').decode().strip(),ref['basis'])  # ↳ Ruft ancestry auf.
+    ensure(git('merge-base',ref['vergleich'],'HEAD').decode().strip()==ref['vergleich'],'Aktueller Hauptzweig fehlt')  # ↳ Prüft die Voraussetzung git('merge-base',ref['vergleich'],'HEAD').decode…
+    for name,value in ref['refs'].items():ensure(git('rev-parse',name).decode().strip()==value,name)  # ↳ Steuert die Schleife mit name,value in…
+    def source(name):return git('show',TIP+':'+name).decode('utf-8-sig')  # ↳ Definiert die Funktion source
+    a=rows(source('docs/REGISTRY_DATA.tsv'))  # ↳ Setzt a auf rows(source('docs/REGISTRY_DATA.ts…
+    h=rows(source('docs/MECHANIKEN.tsv'))  # ↳ Setzt h auf rows(source('docs/MECHANIKEN.tsv')…
+    data={x['ID']:x for x in rows(read('Entscheidungen.tsv'))}  # ↳ Setzt data auf {x['ID']:x for x in…
+    ensure({k for ids in scan(source('FEATURE_REGISTRY.md'),headings=True).values() for k in ids}==set(data),'Register weicht vom Archiv ab')  # ↳ Prüft die Voraussetzung {k for ids in…
+    ensure(len(a)==3124 and len(h)==364,'Originaltabellen')  # ↳ Prüft die Voraussetzung len(a)==3124 and len(h)==364,'Originaltabellen')
+    for x in a+h:  # ↳ Steuert die Schleife mit x in a+h
+        key=x.get('ID',x['Haupt-ID'])  # ↳ Setzt key auf x.get('ID',x['Haupt-ID'])
+        ensure(data[key]['Historische HF']==x['Haupt-ID'] and data[key]['Original']==x.get('Wortlaut',x.get('Zweck'))  # ↳ Prüft die Voraussetzung data[key]['Historische HF']==x['Haupt-ID'] and…
+            and data[key]['HF-Punkte alt']==x.get('Punkte','–'),'Quellbezug beschädigt '+key)  # ↳ Ergänzt source um and data[key]['HF-Punkte…
+    fm=rows(read('Funktionen.tsv'))  # ↳ Setzt fm auf rows(read('Funktionen.tsv'))
+    files=tree(TIP)  # ↳ Setzt files auf tree(TIP)
+    ensure({k for k in files if k.endswith('.cs')}=={r['Pfad'] for r in fm if r['Sprache']=='C#'},'C#-Datei fehlt')  # ↳ Prüft die Voraussetzung {k for k in files if…
+    for k in {r['Pfad'] for r in fm if r['Sprache']!='C#'}:  # ↳ Steuert die Schleife mit k in {r['Pfad'] for r in fm if…
+        sha=hashlib.sha256(git('show',TIP+':'+k)).hexdigest()  # ↳ Setzt sha auf hashlib.sha256(git('show',TIP+':'+…
+        ensure(all(r['Hash']==sha for r in fm if r['Pfad']==k),'Skriptversion '+k)  # ↳ Prüft die Voraussetzung all(r['Hash']==sha for r in fm if…
+    return fm  # ↳ Liefert fm
 
-def reject_copies(history,now):
+def reject_copies(history,now):  # ↳ Definiert die Funktion reject_copies
     # Reject exact historical code returning under a different file name, while
     # allowing the 101 symbols that pre-existed the comparison on the current line.
-    blocked={(r['Symbol'],r['Hash']) for r in history if r['Sprache']=='C#' and r['Vergleich']!='unverändert'}
-    for r in now:
-        ensure((r['Symbol neu'],r['Tokenhash neu']) not in blocked,'Ungeprüfte Alpha-Kopie '+r['Symbol neu'])
+    blocked={(r['Symbol'],r['Hash']) for r in history if r['Sprache']=='C#' and r['Vergleich']!='unverändert'}  # ↳ Setzt blocked auf {(r['Symbol'],r['Hash']) for r in…
+    for r in now:  # ↳ Steuert die Schleife mit r in now
+        ensure((r['Symbol neu'],r['Tokenhash neu']) not in blocked,'Ungeprüfte Alpha-Kopie '+r['Symbol neu'])  # ↳ Prüft die Voraussetzung (r['Symbol neu'],r['Tokenhash neu']) not in…
 
-def gate(table):
-    fm=check_git()
-    reject_copies(fm,rows(table.read_text(encoding='utf-8')))
-    for name in tree('HEAD'):
-        if name.startswith(('native/Tal/','native/Core/','native/TalCore/')) and name.endswith(('.cs','.json','.tscn','.tres','.gd','.godot','.csproj')):
-            txt=(ROOT/name).read_text(encoding='utf-8')
-            subject(txt)
-            ensure(not re.search(r'\.\.[/\\]Client[/\\]|archiv/alpha-3|archiv/alpha3|Bloom-Prosper\.html',txt,re.I),'Aktiver Altverweis '+name)
-    print('OK Archiv · Abstammung, unveränderte Referenzen, 3124 Wortlaute, 364 Definitionen, 935 C#-Symbole und Skripte')
-if __name__=='__main__':
-    import sys
-    gate(Path(sys.argv[1]))
+def gate(table):  # ↳ Definiert die Funktion gate
+    fm=check_git()  # ↳ Setzt fm auf check_git()
+    reject_copies(fm,rows(table.read_text(encoding='utf-8')))  # ↳ Ruft reject_copies auf.
+    for name in tree('HEAD'):  # ↳ Steuert die Schleife mit name in tree('HEAD')
+        if name.startswith(('native/Tal/','native/Core/','native/TalCore/')) and name.endswith(('.cs','.json','.tscn','.tres','.gd','.godot','.csproj')):  # ↳ Prüft die Bedingung name.startswith(('native/Tal/','native/Core/','n…
+            txt=(ROOT/name).read_text(encoding='utf-8')  # ↳ Setzt txt auf (ROOT/name).read_text(encoding='ut…
+            subject(txt)  # ↳ Ruft subject auf.
+            ensure(not re.search(r'\.\.[/\\]Client[/\\]|archiv/alpha-3|archiv/alpha3|Bloom-Prosper\.html',txt,re.I),'Aktiver Altverweis '+name)  # ↳ Prüft die Voraussetzung not…
+    print('OK Archiv · Abstammung, unveränderte Referenzen, 3124 Wortlaute, 364 Definitionen, 935 C#-Symbole und Skripte')  # ↳ Gibt 'OK Archiv · Abstammung, unveränderte… aus.
+if __name__=='__main__':  # ↳ Prüft die Bedingung __name__=='__main__'
+    import sys  # ↳ Bindet sys ein.
+    gate(Path(sys.argv[1]))  # ↳ Ruft gate auf.

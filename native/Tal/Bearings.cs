@@ -1,146 +1,161 @@
-using Godot;
-namespace Tal;
+using Godot;  // ↳ Importiert Godot
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public partial class Main
-{
-    internal double ApproachLength(){
-        double metres=0;var from=V.Home.Door;
-        if(Approach!=null)foreach(var p in Approach){
-            metres+=V.Map.Distance(from,p);from=p;
-        }
-        return metres;
-    }
-    internal void PlanWalk(Site site){
-        var result=V.ApproachPlan(site.Id,out var proposal);
-        if(result.Ok&&proposal!=null)Recall(proposal);
-        Tell(result.Message);
-    }
-    internal int Fine,DepthRows=1;
-    internal int Bearing=>PlanTurn*90+Fine;
-    internal List<Cell>? Approach;
-    int? turnStart;
-    Vector2 turnFrom;
-    bool turned;
-    internal void TurnTo(int angle){
-        angle=(angle%360+360)%360;
-        if(angle==Bearing)return;
-        PlanTurn=angle/90;Fine=angle%90;
-        RefreshSite();
-    }
-    internal void BeginMove(Site b){
-        SwitchTool("build");
-        if(b.Display!=null)PotKey=b.Display;
-        Plan=b.Kind;Moving=b.Id;PlanTurn=b.Dir;Fine=b.Skew;
-        Bays=b.Bays;DepthRows=b.Rows;Anchor=b.Anchor;NoteTime=0;
-        RefreshSite();
-    }
-    internal Vector2? TurnHandle(){
-        if(Photo||Panel!="build"||Tool!="build"||Anchor is not Cell a||!Site.Rotatable(Plan))return null;
-        var b=Proposed(a);
-        float angle=Mathf.DegToRad(Bearing);
-        float reach=b.Depth*.5f+1.85f;
-        Vector3 p=World.OnGround(new(a.X+.5f-Mathf.Sin(angle)*reach,0,a.Z+.5f+Mathf.Cos(angle)*reach));
-        if(World.Eye.IsPositionBehind(p))return null;
-        return World.Eye.UnprojectPosition(p);
-    }
-    void EndTurn(bool accept){
-        if(!accept&&turnStart is int n)TurnTo(n);
-        turnStart=null;
-    }
-    bool TurnInput(InputEvent e){
-        if(turnStart==null){
-            if(e is not InputEventMouseButton{ButtonIndex:MouseButton.Left,Pressed:true,AltPressed:false} m||
-                Ui.Editing||Ui.CameraCaptured||TurnHandle() is not Vector2 h||h.DistanceTo(m.Position)>17||Ui.Covered(m.Position))return false;
-            turnFrom=m.Position;turned=false;turnStart=Bearing;NoteTime=0;
-            return true;
-        }
-        if(e is InputEventKey{Keycode:Key.Escape,Pressed:true} or InputEventMouseButton{ButtonIndex:MouseButton.Right,Pressed:true}){
-            EndTurn(false);return true;
-        }
-        if(e is InputEventMouse cursor){
-            bool ok=false;
-            var p=cursor.Position;
-            if(Anchor is Cell a&&!Ui.Covered(p)&&World.Ground(p) is {} target){
-                double dx=target.X-a.X-.5,dz=target.Z-a.Z-.5;
-                ok=dx*dx+dz*dz>.25;
-                turned|=turnFrom.DistanceTo(p)>3;
-                if(ok&&turned)TurnTo((int)Math.Round(Math.Atan2(-dx,dz)*180/Math.PI));
-            }
-            if(e is InputEventMouseButton{ButtonIndex:MouseButton.Left,Pressed:false})EndTurn(ok);
-        }
-        return true;
-    }
-}
+public partial class Main  // ↳ Definiert die Klasse Main
+{  // ↳ Beginn von Main
+    internal double ApproachLength(){  // ↳ Definiert ApproachLength mit Rückgabetyp double
+        double metres=0;var from=V.Home.Door;  // ↳ Initialisiert metres mit 0
+        if(Approach!=null)foreach(var p in Approach){  // ↳ Führt den Zweig aus, wenn Approach!=null
+            metres+=V.Map.Distance(from,p);from=p;  // ↳ Ergänzt metres um V.Map.Distance(from,p)
+        }  // ↳ Ende von Schleife über Approach
+        return metres;  // ↳ Liefert metres
+    }  // ↳ Ende von ApproachLength
+    internal void PlanWalk(Site site){  // ↳ Definiert die Aktion PlanWalk
+        var result=V.ApproachPlan(site.Id,out var proposal);  // ↳ Initialisiert result mit V.ApproachPlan(site.Id,out var proposal)
+        if(result.Ok&&proposal!=null)Recall(proposal);  // ↳ Ruft Recall mit proposal auf, falls result.Ok&&proposal!=null
+        Tell(result.Message);  // ↳ Ruft Tell mit result.Message auf
+    }  // ↳ Ende von PlanWalk
+    internal int Fine,DepthRows=1;  // ↳ Legt Fine, DepthRows vom Typ int an
+    internal int Bearing=>PlanTurn*90+Fine;  // ↳ Bearing liefert PlanTurn*90+Fine
+    internal List<Cell>? Approach;  // ↳ Legt Approach vom Typ List<Cell>? an
+    int? turnStart;  // ↳ Legt turnStart vom Typ int? an
+    Vector2 turnFrom;  // ↳ Legt turnFrom vom Typ Vector2 an
+    bool turned;  // ↳ Legt turned vom Typ bool an
+    internal void TurnTo(int angle){  // ↳ Definiert die Aktion TurnTo
+        angle=(angle%360+360)%360;  // ↳ Setzt angle auf (angle%360+360)%360
+        if(angle==Bearing)return;  // ↳ Beendet den Aufruf, falls angle==Bearing
+        PlanTurn=angle/90;Fine=angle%90;  // ↳ Setzt PlanTurn auf angle/90
+        RefreshSite();  // ↳ Ruft RefreshSite auf
+    }  // ↳ Ende von TurnTo
+    internal void BeginMove(Site b){  // ↳ Definiert die Aktion BeginMove
+        SwitchTool("build");  // ↳ Ruft SwitchTool mit "build" auf
+        if(b.Display!=null)PotKey=b.Display;  // ↳ Setzt PotKey auf b.Display, falls b.Display!=null
+        Plan=b.Kind;Moving=b.Id;PlanTurn=b.Dir;Fine=b.Skew;  // ↳ Setzt Plan auf b.Kind
+        Bays=b.Bays;DepthRows=b.Rows;Anchor=b.Anchor;NoteTime=0;  // ↳ Setzt Bays auf b.Bays
+        RefreshSite();  // ↳ Ruft RefreshSite auf
+    }  // ↳ Ende von BeginMove
+    internal Vector2? TurnHandle(){  // ↳ Definiert TurnHandle mit Rückgabetyp Vector2?
+        if(Photo||Panel!="build"||Tool!="build"||Anchor is not Cell a||!Site.Rotatable(Plan))return null;  // ↳ Liefert null, falls Photo||Panel!="build"||Tool!…
+        var b=Proposed(a);  // ↳ Initialisiert b mit Proposed(a)
+        float angle=Mathf.DegToRad(Bearing);  // ↳ Initialisiert angle mit Mathf.DegToRad(Bearing)
+        float reach=b.Depth*.5f+1.85f;  // ↳ Initialisiert reach mit b.Depth*.5f+1.85f
+        Vector3 p=World.OnGround(new(a.X+.5f-Mathf.Sin(angle)*reach,0,a.Z+.5f+Mathf.Cos(angle)*reach));  // ↳ Initialisiert p mit World.OnGround(new(a.X+.5f-Mathf.Sin(angle…
+        if(World.Eye.IsPositionBehind(p))return null;  // ↳ Liefert null, falls World.Eye.IsPositionBehind(p)
+        return World.Eye.UnprojectPosition(p);  // ↳ Liefert World.Eye.UnprojectPosition(p)
+    }  // ↳ Ende von TurnHandle
+    void EndTurn(bool accept){  // ↳ Definiert die Aktion EndTurn
+        if(!accept&&turnStart is int n)TurnTo(n);  // ↳ Ruft TurnTo mit n auf, falls !accept&&turnStart is int n
+        turnStart=null;  // ↳ Setzt turnStart auf null
+    }  // ↳ Ende von EndTurn
+    bool TurnInput(InputEvent e){  // ↳ Definiert TurnInput mit Rückgabetyp bool
+        if(turnStart==null){  // ↳ Führt den Zweig aus, wenn turnStart==null
+            if(e is not InputEventMouseButton{ButtonIndex:MouseButton.Left,Pressed:true,AltPressed:false} m||  // ↳ Liefert false, falls e is not InputEventMouseButton{ButtonInd…
+                Ui.Editing||Ui.CameraCaptured||TurnHandle() is not Vector2 h||h.DistanceTo(m.Position)>17||Ui.Covered(m.Position))return false;  // ↳ Ergänzt die Bedingung e is not InputEventMouseButton{ButtonIndex…
+            turnFrom=m.Position;turned=false;turnStart=Bearing;NoteTime=0;  // ↳ Setzt turnFrom auf m.Position
+            return true;  // ↳ Liefert true
+        }  // ↳ Ende von Bedingung turnStart==null
+        if(e is InputEventKey{Keycode:Key.Escape,Pressed:true} or InputEventMouseButton{ButtonIndex:MouseButton.Right,Pressed:true}){  // ↳ Führt den Zweig aus, wenn e is InputEventKey{Keycode:Key.Escape…
+            EndTurn(false);return true;  // ↳ Ruft EndTurn mit false auf
+        }  // ↳ Ende von Bedingung e is InputEventKey{Keycode:Key…
+        if(e is InputEventMouse cursor){  // ↳ Führt den Zweig aus, wenn e is InputEventMouse cursor
+            bool ok=false;  // ↳ Initialisiert ok mit false
+            var p=cursor.Position;  // ↳ Initialisiert p mit cursor.Position
+            if(Anchor is Cell a&&!Ui.Covered(p)&&World.Ground(p) is {} target){  // ↳ Führt den Zweig aus, wenn Anchor is Cell a&&!Ui.Covered(p)&&World…
+                double dx=target.X-a.X-.5,dz=target.Z-a.Z-.5;  // ↳ Legt dx, dz vom Typ double an
+                ok=dx*dx+dz*dz>.25;  // ↳ Setzt ok auf dx*dx+dz*dz>.25
+                turned|=turnFrom.DistanceTo(p)>3;  // ↳ Aktualisiert turned über |= mit turnFrom.DistanceTo(p)>3
+                if(ok&&turned)TurnTo((int)Math.Round(Math.Atan2(-dx,dz)*180/Math.PI));  // ↳ Ruft TurnTo auf, falls ok&&turned
+            }  // ↳ Ende von Bedingung Anchor is Cell a&&!Ui.Covered(p…
+            if(e is InputEventMouseButton{ButtonIndex:MouseButton.Left,Pressed:false})EndTurn(ok);  // ↳ Ruft EndTurn mit ok auf, falls e is InputEventMouseButton{ButtonIndex:M…
+        }  // ↳ Ende von Bedingung e is InputEventMouse cursor
+        return true;  // ↳ Liefert true
+    }  // ↳ Ende von TurnInput
+}  // ↳ Ende von Main
 
-public partial class Hud
-{
-    void StoreOptions(Site existing,Site draft){
-        int count=draft.Modules-existing.Modules;
-        Box(Left,219,Span,119,Pine,12);
+public partial class Hud  // ↳ Definiert die Klasse Hud
+{  // ↳ Beginn von Hud
+    void StoreOptions(Site existing,Site draft){  // ↳ Definiert die Aktion StoreOptions
+        int count=draft.Modules-existing.Modules;  // ↳ Initialisiert count mit draft.Modules-existing.Modules
+        Box(Left,219,Span,119,Pine,12);  // ↳ Ruft Box auf
         // Local plan, viewed from the entrance. Retained capacity can be rearranged.
-        for(int i=0;i<3;i++)for(int j=0;j<3;j++){
-            float x=Left+15+i*35,y=294-j*29;
-            bool used=i<draft.Bays&&j<draft.Rows;
-            Box(x,y,31,24,!used?Slate:i+j*draft.Bays>=existing.Modules?Ochre:Mint,3);
-            if(used&&i+j*draft.Bays>=existing.Modules)T("+",x,y+11,31,18,Pine,true);
-        }
-        Box(Left+18,321,25,4,Milk,2);
-        T("Lager nach Umbau",Left+138,244,198,16,Sub);
-        T($"{draft.Modules*40} Plätze",Left+138,275,198,24,Milk);
-        T(count<0?"Zu wenig Module":count==0?"Bestand umgestellt":$"+{count*40}  für  {Bloom.Euro.Show(count*existing.Spec.Price)}",Left+138,311,202,16,count<0?Coral:Ochre);
-        Button(Left,349,170,37,"Tor ausrichten",()=>{
-            App.Anchor=draft.AnchorForDoor(existing.Door);App.RefreshSite();
-        },
-            blocked:(App.Anchor==null||draft.Door!=existing.Door)?null:"Das Tor ist bereits so ausgerichtet. Versetze den Zugang am Rand.",size:16);
-        Button(Left+177,349,170,37,"Zurücksetzen",()=>App.BeginMove(existing),size:16);
-        T("„Tor ausrichten“ setzt den Zugang an die alte Stelle.",Left,410,Span,15,Fade);
-    }
-    void Outline(Site b,Color c,float opacity,float stroke=2){
-        if(!b.Angled){
-            Boundary(b.At.X,b.At.Z,b.W,b.D,c,opacity,stroke,b.Raised?Architecture.FieldLift+.13f:.13f);
-            return;
-        }
-        var cam=View.Eye;
-        var ring=new Vector2[5];var shape=b.Shape;
-        for(int i=0;i<4;i++){
-            var q=shape.World((i==0||i==3?-.5:.5)*b.Width,(i<2?-.5:.5)*b.Depth);
-            Vector3 p=View.OnGround(new((float)q.X,.13f,(float)q.Z));
-            if(cam.IsPositionBehind(p))return;
-            ring[i]=cam.UnprojectPosition(p);
-        }
-        if(S.Terrain==null||b.Cells().All(p=>p.Inside)&&S.Terrain.Flat(b)){
-            Color fill=new(c,opacity*StylePrefs.Overlay*.01f);
-            for(int i=1;i<3;i++)
-                if(Math.Abs((ring[i]-ring[0]).Cross(ring[i+1]-ring[0]))>.01f)
-                    DrawColoredPolygon([ring[0],ring[i],ring[i+1]],fill);
-        }
-        ring[4]=ring[0];DrawPolyline(ring,c,stroke,true);
-    }
-    void TraceApproach(IEnumerable<Cell> path){
-        Vector2? prev=null;
-        foreach(var p in path.Prepend(V.Home.Door)){
-            var pos=View.OnGround(new(p.X+.5f,.14f,p.Z+.5f));
-            if(View.Eye.IsPositionBehind(pos)){prev=null;continue;}
-            var at=View.Eye.UnprojectPosition(pos);
-            if(prev is {} u){
-                DrawLine(u,at,new Color(Pine,.84f),5,true);
-                DrawLine(u,at,Mint,2.4f,true);
-            }
-            prev=at;
-        }
-    }
-    void ShowApproach(Site b){
-        if(App.Anchor==null||!Site.Rotatable(b.Kind))return;
-        if(App.Approach is {} path)TraceApproach(path);
-        if(App.TurnHandle() is not Vector2 h||Covered(h))return;
-        var from=View.OnGround(WorldView.Locate(b));
-        if(!View.Eye.IsPositionBehind(from)){
-            var mid=View.Eye.UnprojectPosition(from);
-            DrawLine(mid,h,Pine,4,true);DrawDashedLine(mid,h,Ochre,2,6);
-        }
-        DrawCircle(h,18,Pine);
-        DrawArc(h,11,-2.36f,2.36f,40,Ochre,2.8f,true);
-        DrawColoredPolygon([h+new Vector2(-12,10),h+new Vector2(-9,2),h+new Vector2(-3,10)],Ochre);
-        if(h.DistanceTo(GetLocalMousePosition())<20)DrawArc(h,17,0,Mathf.Tau,48,Milk,2,true);
-    }
-}
+        for(int i=0;i<3;i++)for(int j=0;j<3;j++){  // ↳ Wiederholt den Schritt, solange i<3
+            float x=Left+15+i*35,y=294-j*29;  // ↳ Legt x, y vom Typ float an
+            bool used=i<draft.Bays&&j<draft.Rows;  // ↳ Initialisiert used mit i<draft.Bays&&j<draft.Rows
+            Box(x,y,31,24,!used?Slate:i+j*draft.Bays>=existing.Modules?Ochre:Mint,3);  // ↳ Ruft Box auf
+            if(used&&i+j*draft.Bays>=existing.Modules)T("+",x,y+11,31,18,Pine,true);  // ↳ Zeichnet den Text „+“, falls used&&i+j*draft.Bays>=existing.Modules
+        }  // ↳ Ende von Zählschleife
+        Box(Left+18,321,25,4,Milk,2);  // ↳ Ruft Box auf
+        T("Lager nach Umbau",Left+138,244,198,16,Sub);  // ↳ Zeichnet den Text „Lager nach Umbau“
+        T($"{draft.Modules*40} Plätze",Left+138,275,198,24,Milk);  // ↳ Ruft T auf
+        T(count<0?"Zu wenig Module":count==0?"Bestand umgestellt":$"+{count*40}  für  {Bloom.Euro.Show(count*existing.Spec.Price)}",Left+138,311,202,16,count<0?Coral:Ochre);  // ↳ Ruft T auf
+        Button(Left,349,170,37,"Tor ausrichten",()=>{  // ↳ Bietet „Tor ausrichten“ als Aktion an
+            App.Anchor=draft.AnchorForDoor(existing.Door);App.RefreshSite();  // ↳ Setzt App.Anchor auf draft.AnchorForDoor(existing.Door)
+        },  // ↳ Ende von anonyme Funktion
+            blocked:(App.Anchor==null||draft.Door!=existing.Door)?null:"Das Tor ist bereits so ausgerichtet. Versetze den Zugang am Rand.",size:16);  // ↳ Übergibt (App.Anchor==null||draft.Door!=existing…
+        Button(Left+177,349,170,37,"Zurücksetzen",()=>App.BeginMove(existing),size:16);  // ↳ Bietet „Zurücksetzen“ als Aktion an
+        T("„Tor ausrichten“ setzt den Zugang an die alte Stelle.",Left,410,Span,15,Fade);  // ↳ Zeichnet den Text „„Tor ausrichten“ setzt den Zugang an die alte Stelle.“
+    }  // ↳ Ende von StoreOptions
+    void MarkForm(BedOutline form,Color tint,float opacity,float stroke,bool raised){  // ↳ Definiert die Aktion MarkForm
+        var points=new Vector2[form.Rim.Count+1];  // ↳ Initialisiert points mit new Vector2[form.Rim.Count+1]
+        for(int i=0;i<form.Rim.Count;i++){  // ↳ Wiederholt den Schritt, solange i<form.Rim.Count
+            var v=form.Rim[i];  // ↳ Initialisiert v mit form.Rim[i]
+            var at=View.OnGround(new(v.X,raised?Architecture.FieldLift+.13f:.13f,v.Y));  // ↳ Initialisiert at mit View.OnGround(new(v.X,raised?Architecture…
+            if(View.Eye.IsPositionBehind(at))return;  // ↳ Beendet den Aufruf, falls View.Eye.IsPositionBehind(at)
+            points[i]=View.Eye.UnprojectPosition(at);  // ↳ Setzt points[i] auf View.Eye.UnprojectPosition(at)
+        }  // ↳ Ende von Zählschleife
+        points[^1]=points[0];  // ↳ Setzt points[^1] auf points[0]
+        // At an oblique angle the outline may project onto a line.
+        if(opacity>0&&Geometry2D.TriangulatePolygon(points[..^1]).Length>0)  // ↳ Ruft DrawColoredPolygon auf, falls opacity>0&&Geometry2D.TriangulatePolygon…
+            DrawColoredPolygon(points[..^1],new Color(tint,opacity*StylePrefs.Overlay*.01f));  // ↳ Ruft DrawColoredPolygon auf
+        DrawPolyline(points,tint,stroke,true);  // ↳ Ruft DrawPolyline auf
+    }  // ↳ Ende von MarkForm
+    void Outline(Site b,Color c,float opacity,float stroke=2){  // ↳ Definiert die Aktion Outline
+        if(b.Form is {} shapeForm){MarkForm(shapeForm,c,opacity,stroke,b.Raised);return;}  // ↳ Führt den Zweig aus, wenn b.Form is {} shapeForm
+        if(!b.Angled){  // ↳ Führt den Zweig aus, wenn !b.Angled
+            Boundary(b.At.X,b.At.Z,b.W,b.D,c,opacity,stroke,b.Raised?Architecture.FieldLift+.13f:.13f);  // ↳ Ruft Boundary auf
+            return;  // ↳ Beendet den Aufruf
+        }  // ↳ Ende von Bedingung !b.Angled
+        var cam=View.Eye;  // ↳ Initialisiert cam mit View.Eye
+        var ring=new Vector2[5];var shape=b.Shape;  // ↳ Initialisiert ring mit new Vector2[5]
+        for(int i=0;i<4;i++){  // ↳ Wiederholt den Schritt, solange i<4
+            var q=shape.World((i==0||i==3?-.5:.5)*b.Width,(i<2?-.5:.5)*b.Depth);  // ↳ Initialisiert q mit shape.World((i==0||i==3?-.5:.5)*b.Width,…
+            Vector3 p=View.OnGround(new((float)q.X,.13f,(float)q.Z));  // ↳ Initialisiert p mit View.OnGround(new((float)q.X,.13f,(float)q…
+            if(cam.IsPositionBehind(p))return;  // ↳ Beendet den Aufruf, falls cam.IsPositionBehind(p)
+            ring[i]=cam.UnprojectPosition(p);  // ↳ Setzt ring[i] auf cam.UnprojectPosition(p)
+        }  // ↳ Ende von Zählschleife
+        if(S.Terrain==null||b.Cells().All(p=>p.Inside)&&S.Terrain.Flat(b)){  // ↳ Führt den Zweig aus, wenn S.Terrain==null||b.Cells().All(p=>p…
+            Color fill=new(c,opacity*StylePrefs.Overlay*.01f);  // ↳ Initialisiert fill mit eine neue Instanz mit (c,opacity*StylePrefs.Overlay*.01f)
+            for(int i=1;i<3;i++)  // ↳ Wiederholt den Schritt, solange i<3
+                if(Math.Abs((ring[i]-ring[0]).Cross(ring[i+1]-ring[0]))>.01f)  // ↳ Ruft DrawColoredPolygon auf, falls Math.Abs((ring[i]-ring[0]).Cross(ring[i…
+                    DrawColoredPolygon([ring[0],ring[i],ring[i+1]],fill);  // ↳ Ruft DrawColoredPolygon auf
+        }  // ↳ Ende von Bedingung S.Terrain==null||b.Cells().All(p…
+        ring[4]=ring[0];DrawPolyline(ring,c,stroke,true);  // ↳ Setzt ring[4] auf ring[0]
+    }  // ↳ Ende von Outline
+    void TraceApproach(IEnumerable<Cell> path){  // ↳ Definiert die Aktion TraceApproach
+        Vector2? prev=null;  // ↳ Initialisiert prev mit null
+        foreach(var p in path.Prepend(V.Home.Door)){  // ↳ Verarbeitet jedes p aus path.Prepend(V.Home.Door)
+            var pos=View.OnGround(new(p.X+.5f,.14f,p.Z+.5f));  // ↳ Initialisiert pos mit View.OnGround(new(p.X+.5f,.14f,p.Z+.5f))
+            if(View.Eye.IsPositionBehind(pos)){prev=null;continue;}  // ↳ Führt den Zweig aus, wenn View.Eye.IsPositionBehind(pos)
+            var at=View.Eye.UnprojectPosition(pos);  // ↳ Initialisiert at mit View.Eye.UnprojectPosition(pos)
+            if(prev is {} u){  // ↳ Führt den Zweig aus, wenn prev is {} u
+                DrawLine(u,at,new Color(Pine,.84f),5,true);  // ↳ Ruft DrawLine auf
+                DrawLine(u,at,Mint,2.4f,true);  // ↳ Ruft DrawLine auf
+            }  // ↳ Ende von Bedingung prev is {} u
+            prev=at;  // ↳ Setzt prev auf at
+        }  // ↳ Ende von Schleife über path.Prepend(V.Home.Door)
+    }  // ↳ Ende von TraceApproach
+    void ShowApproach(Site b){  // ↳ Definiert die Aktion ShowApproach
+        if(App.Anchor==null||!Site.Rotatable(b.Kind))return;  // ↳ Beendet den Aufruf, falls App.Anchor==null||!Site.Rotatable(b.Kind…
+        if(App.Approach is {} path)TraceApproach(path);  // ↳ Ruft TraceApproach mit path auf, falls App.Approach is {} path
+        if(App.TurnHandle() is not Vector2 h||Covered(h))return;  // ↳ Beendet den Aufruf, falls App.TurnHandle() is not Vector2…
+        var from=View.OnGround(WorldView.Locate(b));  // ↳ Initialisiert from mit View.OnGround(WorldView.Locate(b))
+        if(!View.Eye.IsPositionBehind(from)){  // ↳ Führt den Zweig aus, wenn !View.Eye.IsPositionBehind(from)
+            var mid=View.Eye.UnprojectPosition(from);  // ↳ Initialisiert mid mit View.Eye.UnprojectPosition(from)
+            DrawLine(mid,h,Pine,4,true);DrawDashedLine(mid,h,Ochre,2,6);  // ↳ Ruft DrawLine auf
+        }  // ↳ Ende von Bedingung !View.Eye.IsPositionBehind(from)
+        DrawCircle(h,18,Pine);  // ↳ Ruft DrawCircle auf
+        DrawArc(h,11,-2.36f,2.36f,40,Ochre,2.8f,true);  // ↳ Ruft DrawArc auf
+        DrawColoredPolygon([h+new Vector2(-12,10),h+new Vector2(-9,2),h+new Vector2(-3,10)],Ochre);  // ↳ Ruft DrawColoredPolygon auf
+        if(h.DistanceTo(GetLocalMousePosition())<20)DrawArc(h,17,0,Mathf.Tau,48,Milk,2,true);  // ↳ Ruft DrawArc auf, falls h.DistanceTo(GetLocalMousePosition())<20
+    }  // ↳ Ende von ShowApproach
+}  // ↳ Ende von Hud
