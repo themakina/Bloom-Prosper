@@ -268,6 +268,10 @@ LOG.update(Bauspiel='Bauplanung-Linux')  # ↳ Bindet die neuen Bedienproben an 
 PROBE_TYPES.update(Bauspiel='Spiel')  # ↳ Die Proben verwenden das tatsächliche Baumenü des Spiels.
 EVIDENCE.update(Bauspiel='Kreisbogen, Drehpunkt und Kontexthilfe im Linux-Spiel')  # ↳ Kennzeichnet die neu geprüften Bauwerkzeuge.
 
+LOG.update(Hoflebenspiel='Gartenleben-Linux')  # ↳ Bindet das Tierverhalten und die Kreditregeln an denselben geprüften Hof.
+PROBE_TYPES.update(Hoflebenspiel='Spiel')  # ↳ Kennzeichnet die tatsächlich im Client nachgespielten Abläufe.
+EVIDENCE.update(Hoflebenspiel='Wildbienen und Kreditregeln im Linux-Spiel')  # ↳ Nennt die im Protokoll geprüften Entscheidungen.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

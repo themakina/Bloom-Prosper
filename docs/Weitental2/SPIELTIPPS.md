@@ -156,6 +156,14 @@ Die Fläche innerhalb der Kontur bestimmt den Bedarf. Pflanzen und Ertrag werden
 
 Eine trockene Fläche speichert 2,5 l je m². Ein bereits feuchter Boden braucht entsprechend weniger. Die nötige Feuchte in Prozent hängt von Kultur, Wachstum und Abstand ab. Die Figur füllt die Kanne für große Gaben mehrfach nach, solange der Brunnen Wasser hat. Eine große Ernte gelangt in mehreren Ladungen ins Lager. Fehlt Lagerplatz, bleibt der Rest auf dem Beet.
 
+### Wie helfe ich den Wildbienen?
+
+**In Entwicklung auf main** · Du möchtest am Beet mähen und später mehr Früchte ernten? Male mit **Rasen mähen** eine Spur über die Wiese. Bei **Nistplätze im Schnitt** ändere die Spur oder schalte **Blühsaum** ein. Der goldene Rand lässt einen Meter Wiese um deine Beete stehen. Liegt ein Nest weiter weg, spare die Stelle mit dem Radierer aus.
+
+Wähle **Vegetation → Standort** und klicke auf eine Wiese oder ein blühendes Freilandbeet. Du siehst, wie viele Wildbienen auf deinem Hof leben und ob sie das Beet besuchen. Jede Besucherin bringt drei Punkte für die Bestäubung, zusammen höchstens neun. Gibt es keine Besuche, prüfe das Wetter, den Abstand und die Blüte. Wildbienen fliegen bei Sonne und Wolken bis zu acht Meter weit zum Beet. Sie kommen erst ab der zweiten Hälfte der Wachstumszeit und bleiben außerhalb des Gewächshauses.
+
+Lass mehrere blühende Stellen in der Nähe stehen. Die Tiere brauchen Nahrung und Platz für Nachwuchs. Fehlt ein Nistplatz, ziehen sie weiter. Erholt sich die Wiese, können sie zurückkehren. Im Winter ruhen sie.
+
 ### Wie schneide ich Kräuter und mähe freie Flächen?
 
 Auf main kannst du den [Pinsel und den Blühsaum](#wie-male-ich-ein-beet-oder-eine-mähspur) direkt im Mähwerkzeug ausprobieren.
@@ -721,6 +729,19 @@ Unter **Handel → Lieferungen → Prüfen** kannst du verdächtige Ware zurück
 **Ernte versichern** · Unter **J → Hofkasse → Versicherung** schließt du eine freiwillige [Ernteversicherung gegen Trockenschaden](#was-tun-wenn-es-lange-nicht-regnet) ab.
 
 **Einen Kredit prüfen** · Die Kreditfunktion ist anfangs ausgeschaltet. Öffne **J → Hofkasse → Kreditregeln**. Wenn du Kredite aktivierst, vergleiche im **Ratenplan** die Fälligkeiten mit der erwarteten Ernte. **Angebot prüfen** zeigt den Vertrag. Erst **Kredit verbindlich aufnehmen** schließt ihn ab. Die Raten werden automatisch abgebucht.
+
+### Was passiert, wenn ich eine Rate verpasse?
+
+**In Entwicklung auf main** · Öffne **J → Hofkasse → Normal**. Ohne Kredit siehst du ein Beispiel für zwei Wochen. Schalte **Stundung und Verlängerung** und **Insolvenz mit Sanierung** einzeln um. Die Vorschau zeigt die erste Rate und die Folgen einer versäumten Zahlung. Erst **Regeln speichern** übernimmt deine Wahl. Geld leihst du in einem eigenen Schritt.
+
+Ein Beispiel aus dem Spiel mit ausgeschalteten Hilfen und ohne Betriebsaufgabe. Leihst du dir an Tag 1 für zwei Wochen 25 €, werden an Tag 8 zuerst 12,75 € fällig. Reicht das Geld eine Woche lang nicht, macht die Wahl der Sanierung einen Unterschied.
+
+| Deine Regel | Was passiert an Tag 15? | Wann kannst du nach vollständiger Zahlung an Tag 16 wieder Geld leihen? |
+|---|---|---|
+| Ohne Sanierung | Der Hof prüft die Rate weiterhin jeden Abend. | Ab Tag 17. |
+| Mit Sanierung | Die Zinsen stoppen. Ab dem nächsten Abend geht die Hälfte des Geldes über 8 € an den Fonds. | Ab Tag 44. |
+
+Bei einem laufenden Kredit siehst du die Beträge und Termine deines eigenen Vertrags. Seine Regeln gelten bis zur letzten Zahlung.
 
 **Betriebsaufgabe als freiwillige Regel** · Seit 1.1.0.0. Unter **J → Hofkasse → Kreditregeln** steht neben **Insolvenz mit Sanierung** der Schalter **Betriebsaufgabe**. Er ist anfangs aus und lässt sich nur zusammen mit der Sanierung wählen. Mit ihm endet ein Hof, der seine Schuld nicht mehr bedienen kann: Frühestens vier Wochen nach Beginn der Sanierung genügt eine ganze Woche ohne Sanierungsrate. Jeder Abend mit mehr als 8,00 € in der Kasse zahlt eine Rate und verschiebt das Ende um eine Woche. Der **Ratenplan** nennt den Abend, an dem der Hof sonst endet. Danach steht die Zeit still, und es bleiben **Laden** oder **Neues Spiel**. Ohne den Schalter bleibt der Hof immer erhalten.
 

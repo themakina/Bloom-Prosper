@@ -10,7 +10,7 @@ Seit 1.0.0.0 kannst du [Personal einstellen](docs/Weitental2/SPIELTIPPS.md#perso
 
 ## Nächste Ziele für Grafik und Spielgefühl
 
-[Gestalten im Garten](docs/Weitental2/GESTALTUNG.md) · Freie Striche und Blühsaum auf main sind der erste Schritt. Kreiswege und die freie Lage drehbarer Objekte sind auf main. Anschlüsse in engen Gärten und Wirkung der erhaltenen Blüten prüfen.
+[Gestalten im Garten](docs/Weitental2/GESTALTUNG.md) · Freie Striche und Blühsaum auf main sind der erste Schritt. Kreiswege und die freie Lage drehbarer Objekte sind auf main. Auch Wildbienen reagieren auf den [Blühsaum](docs/Weitental2/SPIELTIPPS.md#wie-helfe-ich-den-wildbienen). Anschlüsse in engen Gärten und die Entwicklung der Nistplätze über mehrere Jahre prüfen.
 
 Der [Sommergarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) ist spielbar. Es gibt vier Wuchsvarianten je Beetkultur. Im Schaugarten lassen sich Wiese und Beet unter Glas nach Regen direkt vergleichen. Im Freiland stehen alle drei Leitkulturen erntereif im Blickfeld.
 
