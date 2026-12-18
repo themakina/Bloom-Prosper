@@ -12,7 +12,7 @@ Deine Tomaten lassen die Blätter hängen. Brauchen sie Wasser oder stehen sie s
 
 ## Wie möchtest du anfangen?
 
-Wähle auf der Downloadseite **Windows x64 herunterladen**. Entpacke die gesamte ZIP und öffne `BloomAndProsper.exe`. Du kannst offline spielen. Ein Sprachmodell ist optional.
+Öffne auf der Downloadseite **Assets** und lade die Datei mit der Endung `Windows-x64.zip` herunter. Entpacke die gesamte ZIP und öffne `BloomAndProsper.exe`. Du kannst offline spielen. Ein Sprachmodell ist optional.
 
 - **Dein eigener Hof** · Du hast 32 €, einen Brunnen und Saatgut. Der Lernweg **Vom Beet zur Ernte** begleitet dich beim [ersten Anbau](WEITENTAL.md#das-erste-beet-anlegen).
 - **Ein Sommermorgen im Schaugarten** · Starte zwischen Obstbäumen, Terrasse und Gemüsebeeten. Über **F2 → Schaugarten testen** kannst du auf einem freien Platz [den Garten erkunden und weiterspielen](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden).

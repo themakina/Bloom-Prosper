@@ -296,6 +296,7 @@ internal static class SnapshotRules
                 Require(job.UnitPrice==0||job.Cents&&Euro.Valid(job.UnitPrice)&&job.UnitPrice<=StandPricing.MaxUnit,"Stückpreis");
                 Require(job.Agreed==0||Euro.Valid(job.Agreed)&&job.Tool=="sell"&&job.Request==0&&job.Agreed>0&&(job.Direct||job.Agreed<=200)&&v.F.Day>=2,"Festpreis");
                 Require(job.Tool=="sow"?Planting.Valid(job.Density):job.Density==0,"Abstand im Auftrag");
+                Require(!job.Raised||job.Tool=="hoe","Hochbeet ohne Beetauftrag");
                 if(Valley.Shipping(job.Tool)){
                     Require(v.Trip?.Actor==i,"Fremde Lieferung");
                     continue;

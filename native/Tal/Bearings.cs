@@ -96,7 +96,10 @@ public partial class Hud
         T("„Tor ausrichten“ setzt den Zugang an die alte Stelle.",Left,410,Span,15,Fade);
     }
     void Outline(Site b,Color c,float opacity,float stroke=2){
-        if(!b.Angled){Boundary(b.At.X,b.At.Z,b.W,b.D,c,opacity,stroke);return;}
+        if(!b.Angled){
+            Boundary(b.At.X,b.At.Z,b.W,b.D,c,opacity,stroke,b.Raised?Architecture.FieldLift+.13f:.13f);
+            return;
+        }
         var cam=View.Eye;
         var ring=new Vector2[5];var shape=b.Shape;
         for(int i=0;i<4;i++){

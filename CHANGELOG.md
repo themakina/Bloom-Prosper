@@ -6,12 +6,13 @@
 
 ## Nächste Version · In Entwicklung
 
-**In Entwicklung auf main** · Diese Teile sind seit 1.2.0.0 hinzugekommen und nur unter Linux geprüft. Die Versionsnummer folgt mit dem nächsten geprüften Windows-Paket.
+**In Entwicklung** · Diese Teile sind seit 1.2.0.0 hinzugekommen und nur unter Linux geprüft. Die Versionsnummer folgt mit dem nächsten geprüften Windows-Paket.
 
 - **Der Fachmarkt im Browser lässt sich wieder erstellen.** Die [Browser-Vorschau](vorschau/README.md) nutzt jetzt ebenfalls .NET 11 und Three.js 0.187.0 und zeigt die Spielversion. Seit den neuen Kulturen erwarteten ihre Proben noch 158 statt 187 Waren, seit dem Wechsel auf .NET 11 passte sie nicht mehr zum Spielkern. Die automatische Prüfung auf GitHub erstellt sie jetzt bei jeder Änderung und spielt den Weg vom Handkorb bis zum gedüngten Beet in Chromium nach, auch das Weiterspielen nach dem Neuladen.
 - **Preise und Löhne stimmen wieder auf den Cent wie bis 1.1.0.0.** In 1.2.0.0 rechnete das Spiel mit .NET 11 Kommazahlen beim Umwandeln in Euro genauer als vorher. Dadurch lag in seltenen Fällen ein Betrag einen Cent daneben, bei 1.501 von 205.371 geprüften Marktpreisen einen Cent niedriger. Betroffen sein konnten auch Maschinenmiete und Lohn. Das Spiel rechnet jetzt wieder wie bis .NET 10, eine Probe im Kernlauf achtet darauf. Mehr dazu in der [Modernisierung](docs/Weitental2/MODERNISIERUNG.md#gleichlauf-über-net-versionen).
 - **Ein volles Lager schlägt Einkochen oder Verkauf vor.** Die Betriebsregel **Lager** kann jetzt **Vorschlagen**: Ist das Lager bis zur Grenze belegt, schlägt sie vor, die Ware mit dem meisten freien Vorrat in deiner Einkochküche einzukochen oder sonst so viel davon auf dem Markt zu verkaufen, wie du auf einem Gang trägst, zum selben Preis wie von Hand. Zahlt der Markt beim **Ausführen** inzwischen anderes, wird nichts verkauft, und Ware für deinen Liefervertrag bleibt liegen. Selbst handelt die Lagerregel nie.
 - **Gras und Farn bleiben in der Ferne dicht.** Die fotografierten Grashalme am Wiesenrand und die Farnwedel wurden mit wachsender Entfernung immer lichter, bis die Halme ganz verschwanden. Mit Godot 4.8 behalten sie in jeder Entfernung ihre Dichte. Der Unterschied ist fein: Im Vergleichsbild des Schaugartens ändern sich rund 1,4 % der Bildpunkte, vor allem Halme und Wedel in mittlerer Entfernung. Mehr dazu in der [Modernisierung](docs/Weitental2/MODERNISIERUNG.md#gras-und-farn-in-der-ferne).
+- **Beete wählen und umbauen.** Im Freiland kannst du bei der Anlage und später in den Beetdetails zwischen ebenerdigem Beet und Hochbeet wechseln. Im Hochbeet halbiert sich die Chance auf neues Unkraut. Dafür verliert es pro Wachstumsnacht bis zu fünf zusätzliche Prozentpunkte Bodenfeuchte. Der [Umbau](docs/Weitental2/SPIELTIPPS.md#welches-beet-passt-zu-meinem-hof) erhält die Kultur und kostet nichts. Freilandbeete in älteren Spielständen bleiben ebenerdig.
 
 ## 1.2.0.0 · Neue Technik unter der Haube
 

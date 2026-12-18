@@ -40,13 +40,14 @@ public sealed partial record Site(int Id,string Kind,Cell At,int Dir,int Owner)
     public int StandingDays(int day)=>Math.Max(0,day-Math.Max(1,BuiltDay));
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Extension {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Pavers {get;init;}
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Raised {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Cultivar {get;init;}
     public int Bays=>1+Extension;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Basin {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? BuildAs {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Display {get;init;}
     [JsonIgnore] internal string Outline=>BuildAs??Kind;
-    public bool ValidBays=>(Kind=="pot"?Display!=null&&Valley.Potted(Display):Display==null)&&(Kind=="yard"?BuildAs!=null&&Valley.HasAssembly(BuildAs):BuildAs==null)&&(Cultivar==null||Kind=="apple"&&Dir==0&&Valley.Library.Varieties.ContainsKey(Cultivar))&&(Basin==0||Kind=="lake"&&Basin is 1 or 2)&&FitsStyle(Outline,Skew,ExtraRows)&&(!Pavers||Kind=="path")&&(Extension==0||Outline is "shed" or "pond"&&Extension is 1 or 2);
+    public bool ValidBays=>(!Raised||Kind=="bed")&&(Kind=="pot"?Display!=null&&Valley.Potted(Display):Display==null)&&(Kind=="yard"?BuildAs!=null&&Valley.HasAssembly(BuildAs):BuildAs==null)&&(Cultivar==null||Kind=="apple"&&Dir==0&&Valley.Library.Varieties.ContainsKey(Cultivar))&&(Basin==0||Kind=="lake"&&Basin is 1 or 2)&&FitsStyle(Outline,Skew,ExtraRows)&&(!Pavers||Kind=="path")&&(Extension==0||Outline is "shed" or "pond"&&Extension is 1 or 2);
     public decimal Price=>Cultivar is {} key&&Valley.Library.Varieties.TryGetValue(key,out var card)?card.Orchard!.Price:Pavers?3:Spec.Price*Modules;
     public Spec Spec=>Display!=null?Spec.All["pot"] with{Name=Valley.Atlas.Names[Display].Name}:BuildAs==null?Spec.All[Kind]:Valley.SiteSpec(BuildAs);
     public int W=>Dir%2==0?Width:Depth;
@@ -225,7 +226,8 @@ public sealed partial class Valley
     internal Valley(State s, bool applyWeather)
     {
         S = s;
-        Game = new(s.Farm, s.Seed, Content) { RainStoredInSoil = true, Deliveries = this, Conditions = Response, Scarcity = Scarcity, Daybreak = DryDawn };
+        Game = new(s.Farm, s.Seed, Content) { RainStoredInSoil = true, RaisedBed = t=>By(t.Id)?.Raised==true,
+            Deliveries = this, Conditions = Response, Scarcity = Scarcity, Daybreak = DryDawn };
         Hall=new(Market.Dir);
         Map = MapFor(S.Sites);
         Game.Posted = PostEntry;

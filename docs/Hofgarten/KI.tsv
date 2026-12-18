@@ -25,6 +25,7 @@ BP-023	Handwerkzeuge und Ausbaustufen	units	Mengen und Maße	Kein Modellauftrag	
 BP-024	Arbeitswarteschlange	priority	Arbeitsplanung	Teilauskunft	priority.inspect
 BP-025	Personalmanagement	workforce	Bloom Workforce	Kein Modellauftrag	–
 BP-030	Beete anlegen	botany	Bloom Botany	Kein Modellauftrag	–
+BP-030.01	Beetart wählen und bepflanzte Beete umbauen	botany	Bloom Botany	Kein Modellauftrag	–
 BP-031	Individuelle Pflanzabstände	botany	Bloom Botany	Indirekter Bezug	–
 BP-032	Gartenzyklus	botany	Bloom Botany	Aktion mit Modellwahl	botany.route
 BP-033	Bewirtschaftungszonen	botany	Bloom Botany	Indirekter Bezug	–

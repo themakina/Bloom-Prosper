@@ -73,10 +73,15 @@ public static partial class Architecture
         model.AddChild(new MeshInstance3D{Name="Schiebetür",Mesh=slider,Position=new(0,0,1.942f)});
     }
 
-    // A visual low edging follows a continuous cultivated strip. Each bit
+    // Both trays use the same local soil and plant coordinates. Only the outdoor
+    // frame extends down to the meadow, the glasshouse already has a raised floor.
+    internal const float FieldLift=.26f, GlassLift=.28f, BoardTop=.118f;
+    internal static float BedLift(Site site)=>site.Kind=="glass"?GlassLift:site.Raised?FieldLift:0;
+
+    // The edging follows a continuous cultivated strip. Each bit
     // represents one metre, so staggered neighbours also leave their common
     // edge open. The greenhouse contains a separate tray on its raised floor.
-    static readonly Dictionary<(int Edges,int Grain),ArrayMesh> edging=[];
+    static readonly Dictionary<(int Edges,int Grain,bool Raised),ArrayMesh> edging=[];
     internal static int BedEdges(Site bed,Dictionary<Cell,Site> map)
     {
         if(bed.Kind=="glass")return 255;
@@ -85,23 +90,24 @@ public static partial class Architecture
             int dx=2*half-1,dz=3;
             for(int i=0;i<((side-bed.Dir)&3);i++)(dx,dz)=(dz,-dx);
             var outside=bed.At.Offset((dx+1)/2,(dz+1)/2);
-            if(map.GetValueOrDefault(outside)?.Kind!="bed")mask|=1<<(side*2+half);
+            if(map.GetValueOrDefault(outside) is not {Kind:"bed"} other||other.Raised!=bed.Raised)mask|=1<<(side*2+half);
         }
         return mask;
     }
-    internal static void EdgeBoards(Node3D bed,int mask,int variant){
+    internal static void EdgeBoards(Node3D bed,int mask,int variant,bool raised){
         if(mask==0)return;
-        if(!edging.TryGetValue((mask,variant),out var mesh)){
+        var key=(mask,variant,raised);
+        if(!edging.TryGetValue(key,out var mesh)){
             var b=new Builder(317+variant*269);
-            b.BedBoards(mask);
-            edging[(mask,variant)]=mesh=b.Finish();
+            b.BedBoards(mask,raised?FieldLift:0);
+            edging[key]=mesh=b.Finish();
         }
         bed.AddChild(new MeshInstance3D{Mesh=mesh,Name="Beetrand"});
     }
 
     sealed partial class Builder
     {
-        public void BedBoards(int mask){
+        public void BedBoards(int mask,float lift){
             for(int side=0;side<4;side++){
                 int flags=(mask>>(side*2))&3;
                 if(flags==0)continue;
@@ -112,6 +118,17 @@ public static partial class Architecture
                 float b=(flags&2)==0?0:cornerB?.954f:.999f;
                 var board=Vary(new("9f7652"),.174f);
                 float mid=(a+b)*.5f,h=Rand(.111f,.12f);
+                // Recessed joints, darker wood at the soil line and continuous
+                // corner posts. Keep all courses in the same cached mesh.
+                if(lift>0){
+                    float course=lift*.5f;
+                    for(int row=0;row<2;row++){
+                        float seam=-.044f-row*course;
+                        Box(mid,seam-course*.5f,.973f,b-a,course,.042f,Tone(board,row==0?.93f:.77f));
+                        Box(mid,seam,.995f,b-a,.009f,.003f,Tone(board,.48f));
+                    }
+                    Box(mid,-lift+.015f,.995f,b-a,.048f,.003f,Tone(board,.51f));
+                }
                 Box(mid,(h-.044f)*.5f,.973f,b-a,h+.044f,.044f,board);
                 Box(mid,h+.003f,.973f,b-a,.008f,.034f,Tone(board,1.18f));
                 Box(mid,.021f,.996f,b-a,.042f,.002f,Tone(board,.64f));
@@ -122,11 +139,16 @@ public static partial class Architecture
                     }
                     float peg=x<a+.12f?a+.036f:b-.036f;
                     float high=Rand(.143f,.196f);
+                    if(lift>0){
+                        Box(peg,(h-lift)*.5f,.983f,.058f,h+lift+.018f,.033f,Tone(board,.83f));
+                        var bolt=new Vector3(peg,-.114f,.998f);
+                        Turn(bolt,bolt+Z*.002f,.009f,.008f,zinc,Coat.Iron,7);
+                    }
                     Box(peg,(high-.035f)*.5f,.924f,.048f,high+.035f,.055f,Tone(board,.84f),Coat.Timber);
                     Box(peg,high,.924f,.041f,.005f,.048f,Tone(board,1.08f));
                 }
                 if(cornerB&&(flags&2)!=0)
-                    Box(.974f,.047f,.974f,.042f,.19f,.042f,Tone(board,.73f));
+                    Box(.974f,.047f-lift*.5f,.974f,.042f,.19f+lift,.042f,Tone(board,.73f));
             }
             Face();
         }

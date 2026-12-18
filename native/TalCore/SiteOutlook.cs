@@ -22,7 +22,7 @@ public sealed partial class Valley
             bool grows=!t.Ready&&wet>=goal;
             decimal now=Game.ExactMoisture(t);
             // Same order as the night: consumption of a growing bed, then local evaporation.
-            decimal night=!F.Options.Reserve?0:Math.Max(0,now-(grows?goal:15)-(Nature.Climate>0?EvaporationLoss(t,sample):0));
+            decimal night=Game.NightMoisture(t,now,grows,Nature.Climate>0?EvaporationLoss(t,sample):0);
             bool glass=site.Kind=="glass";
             decimal dawn=rain&&!glass?100:night;
             list.Add(new(t.Id,t.Crop,now,dawn,goal,glass,t.Ready,!t.Ready&&!grows,!t.Ready&&dawn<goal,

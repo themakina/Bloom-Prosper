@@ -57,7 +57,7 @@ public partial class Hud
                 if(row.Harvest!=null||V.By(row.Id) is not {} site||F.Find(row.Id) is not {} tile)return;
                 Outline(site,colour,.18f,3.8f);
                 string text=label+"  ·  "+(tile.Ready?"Reif":tile.Soil.Moisture+" %");
-                Mark(WorldView.Locate(site)+Vector3.Up*(row.Roof?2.45f:1.04f),text,Pine,colour,92);
+                Mark(WorldView.Locate(site)+Vector3.Up*(row.Roof?2.45f:Architecture.BedLift(site)+1.04f),text,Pine,colour,92);
             }
             Pointer("A",trial.A,Ice);Pointer("B",trial.B,Ochre);
         }
@@ -70,7 +70,7 @@ public partial class Hud
             Outline(site,colour,high?.31f:.14f,high?3:1.75f);
             if(View.Distance>36)continue;
             string marker=high?"!":limit.HasValue?"✓":"?";
-            Mark(WorldView.Locate(site)+Vector3.Up*(site.Kind=="glass"?2.45f:1f),marker+" "+Fixed(ec),Pine,colour,74);
+            Mark(WorldView.Locate(site)+Vector3.Up*(site.Kind=="glass"?2.45f:Architecture.BedLift(site)+1f),marker+" "+Fixed(ec),Pine,colour,74);
         }
     }
 }

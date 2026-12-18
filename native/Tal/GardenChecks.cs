@@ -248,8 +248,35 @@ public partial class Main
         GD.Print($"OK GIESSSTRAHL · 0,25 / 5,75 l · {few.drops} / {many.drops} Tropfen · Radius {few.radius:0.00} / {many.radius:0.00} m · beide abgebrochen");
     }
 
+    IEnumerable<int> BedStyleChecks()
+    {
+        LoadWorld(Valley.Create(263));
+        yield return 0;
+        Hit("Beete");yield return 0;
+        Must(!RaisedBeds,"Neue Beete zunächst ebenerdig");
+        Hit("Hochbeet");Draft=[new(0,0)];UpdateDraft();yield return 0;
+        Hit("Vormerken");yield return 0;
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
+        Hit("Beete");yield return 0;Hit("Phase öffnen");yield return 0;
+        Must(RaisedBeds&&V.Phase(0) is {Raised:true},"Hochbeet als Vorlage");
+        Hit("Beete anlegen");yield return 0;
+        Must(V.Player.Jobs.Single().Raised,"Bauart im Auftrag");
+        Drain();yield return 0;
+        var bed=V.At(new(0,0))!;
+        Must(bed.Raised,"Hochbeet angelegt");
+        Inspect(bed.Id,true);yield return 0;
+        float high=World.Contact(1,1);
+        Hit("Beet umbauen");yield return 0;
+        Must(V.By(bed.Id) is {Raised:false}&&Mathf.IsEqualApprox(high-World.Contact(1,1),.26f),"Zum ebenerdigen Beet");
+        Hit("Beet umbauen");yield return 0;
+        Must(V.By(bed.Id) is {Raised:true}&&Mathf.IsEqualApprox(high,World.Contact(1,1)),"Zum Hochbeet");
+        Open("");
+        GD.Print("OK BEETART · Auswahl, Bauphase, Laden, Anlegen und Umbau in beide Richtungen");
+    }
+
     IEnumerable<int> RainMorningChecks()
     {
+        foreach(var frame in BedStyleChecks())yield return frame;
         MeasuredFlowChecks();
         LoadWorld(Example());
         World.MorningView(V);
@@ -275,7 +302,7 @@ public partial class Main
         Must(door.GetSurfaceOverrideMaterial(0) is StandardMaterial3D faded&&faded.AlbedoColor.A<.05f&&
             foliage.SurfaceGetMaterial(0)==skinBefore,"Freie Sicht durch das Glas");
         void Frame(Site bed){
-            var centre=World.OnGround(WorldView.Locate(bed))+Vector3.Up*(bed.Kind=="glass"?.58f:.32f);
+            var centre=World.OnGround(WorldView.Locate(bed))+Vector3.Up*(bed.Kind=="glass"?.58f:Architecture.BedLift(bed)+.32f);
             var side=World.Eye.GlobalBasis.X*.79f;
             var l=World.Eye.UnprojectPosition(centre-side);
             var r=World.Eye.UnprojectPosition(centre+side);
@@ -304,7 +331,8 @@ public partial class Main
             WorldView.Locate(V.By(V.F.Tiles.First(t=>t.Crop=="pumpkin").Id)!)),"Glasdach und Freiland");
         foreach(string plant in new[]{"lettuce","tomato","pumpkin"}){
             var field=V.F.Tiles.First(t=>t.Ready&&t.Crop==plant&&V.By(t.Id)!.Kind=="bed");
-            var point=World.OnGround(WorldView.Locate(V.By(field.Id)!))+Vector3.Up*.36f;
+            var site=V.By(field.Id)!;
+            var point=World.OnGround(WorldView.Locate(site))+Vector3.Up*(Architecture.BedLift(site)+.36f);
             var at=World.Eye.UnprojectPosition(point);
             Must(WorldView.PhaseOf(field)==4&&World.Eye.IsPositionInFrustum(point)&&
                 at.X is >70 and <1500&&at.Y is >140 and <755,"Reife Kultur in Startkamera "+plant+" "+at);
@@ -654,7 +682,8 @@ public partial class Main
 
     void BedPlacementChecks(Valley saved)
     {
-        int count=0;
+        int count=0,picks=0,crossings=0;
+        float maxStep=0;
         foreach(var t in saved.F.Tiles.Where(t=>WorldView.PhaseOf(t)>0)){
             var b=saved.By(t.Id)!;
             int variant=Crops.Variant(saved.S.Seed,b.At);
@@ -662,16 +691,39 @@ public partial class Main
             try{
                 Must(World.CropLayer(t.Id)==expected.GetNode<MeshInstance3D>("Kultur").Mesh,
                     "Andere Pflanze nach dem Laden "+t.Id);
-                if(b.Kind=="bed"){
-                    float x=(float)b.X,z=(float)b.Z;
-                    float ground=World.Rise(x,z)+Crops.Topsoil(0,0,variant);
-                    Must(Mathf.IsEqualApprox(World.Contact(x,z),ground),"Standhöhe auf dem Beet "+t.Id);
+                float x=(float)b.X,z=(float)b.Z;
+                float baseY=World.Rise(x,z)+(b.Kind=="glass"?.28f:b.Raised?.26f:0);
+                Must(World.BedLayersAt(t.Id,baseY),"Erde und Pflanzen auf derselben Höhe "+t.Id);
+                Must(Mathf.IsEqualApprox(World.Contact(x,z),baseY+Crops.Topsoil(0,0,variant)),"Standhöhe auf dem Beet "+t.Id);
+                if(b.Raised){
+                    // A ray to the far edge must not fall through onto the next row.
+                    var target=new Vector3(x-.5f,baseY+.118f,z-.97f);
+                    var screen=World.Eye.UnprojectPosition(target);
+                    if(World.Eye.IsPositionInFrustum(target)){
+                        var cell=new Cell(b.At.X,b.At.Z);
+                        Must(World.Pick(V,screen,out _,bedsOnly:true)==cell&&World.Pick(V,screen)==cell,
+                            "Auswahl am hinteren Beetrand "+t.Id);
+                        picks++;
+                    }
+                    var outside=b.At.Offset(0,2);
+                    if(saved.At(outside)==null){
+                        float line=x-.5f;
+                        float previous=World.WalkingHeight(line,z+.5f);
+                        Must(previous>baseY&&World.Contact(line,z+.98f)>baseY+.11f,"Stand auf Erde und Brett");
+                        for(int i=1;i<=100;i++){
+                            float h=World.WalkingHeight(line,z+.5f+i*.01f);
+                            maxStep=Math.Max(maxStep,Math.Abs(previous-h));
+                            previous=h;
+                        }
+                        Must(Mathf.IsEqualApprox(previous,World.Rise(line,z+1.5f)),"Stand auf der Wiese");
+                        crossings++;
+                    }
                 }
                 count++;
             }finally{expected.Free();}
         }
-        Must(count>=2,"Pflanzen im Sommergarten");
-        GD.Print($"OK BEETSTAND · {count} Kulturen im Schaugarten mit gespeichertem Hof verglichen, Bodenhöhe im Freiland");
+        Must(count>=2&&picks>0&&crossings>0&&maxStep<.022f,"Hochbeete im Sommergarten "+picks+"/"+crossings+"/"+maxStep);
+        GD.Print($"OK BEETSTAND · {count} geladene Kulturen, {picks} Treffer am hinteren Rand, {crossings} Übergänge zur Wiese, maximal {maxStep*1000:0.0} mm Höhenänderung je cm Weg");
     }
 
     IEnumerable<int> SwitchAtDock()
@@ -865,4 +917,6 @@ public partial class WorldView
     internal int SoilBand(int id)=>topsoils[id].level;
     internal MeshInstance3D GlassDoor(int id)=>panes[id].Door;
     internal Mesh CropLayer(int id)=>specimens[id].Mesh.Mesh;
+    internal bool BedLayersAt(int id,float y)=>Mathf.IsEqualApprox(topsoils[id].node.GlobalPosition.Y,y)&&
+        Mathf.IsEqualApprox(specimens[id].Mesh.ToGlobal(Vector3.Up*.098f).Y,y+.098f);
 }
