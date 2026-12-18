@@ -390,6 +390,7 @@ BP-038.13	Sortenversuch im Beetvergleich	genetics	Bloom Genetics	Kein Modellauft
 BP-038.14	Widerstandskraft gegen Schädlinge und Pilze	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.15	Standfestigkeit im Wind je Linie	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-038.16	Auslese beim Saatgewinnen	genetics	Bloom Genetics	Kein Modellauftrag	–
+BP-038.17	Saatposten verwerfen	genetics	Bloom Genetics	Kein Modellauftrag	–
 BP-071.01	Herstellkosten und Deckungsbeitrag je Produkt	analytics	Bloom Analytics	Kein Modellauftrag	–
 BP-071.02	Ergebnisrechnung mit Brücke zur Kasse	analytics	Bloom Analytics	Kein Modellauftrag	–
 BP-071.03	Bilanz mit Eigenkapital und Eröffnungsbilanz	finance	Bloom Finance	Kein Modellauftrag	–
