@@ -307,7 +307,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var style in new[]{PlotStyle.Oval,PlotStyle.Triangle,PlotStyle.Polygon}){  // ↳ Verarbeitet jedes style aus new[]{PlotStyle.Oval,PlotStyle.Triangle…
             LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
             Hit("Beete");yield return 0;  // ↳ Löst „Beete“ im Test aus
-            Hit(style==PlotStyle.Oval?"Rund / Oval":style==PlotStyle.Triangle?"Dreieck":"Freiform");yield return 0;  // ↳ Ruft Hit auf
+            Hit(style==PlotStyle.Oval?"Oval":style==PlotStyle.Triangle?"Dreieck":"Freiform");yield return 0;  // ↳ Ruft Hit auf
             Hit("Hochbeet");yield return 0;  // ↳ Löst „Hochbeet“ im Test aus
             Draft=style==PlotStyle.Polygon?[new(0,0),new(4,0),new(4,1),new(1,1),new(1,4),new(0,4)]:[new(0,0),new(3,3)];  // ↳ Setzt Draft auf je nach style==PlotStyle.Polygon entweder [new(0,0),new(4,0… oder [new(0,0),new(3,3…
             UpdateDraft();yield return 0;  // ↳ Ruft UpdateDraft auf

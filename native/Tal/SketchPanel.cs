@@ -92,7 +92,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Form(Left+88,224,83,"Rechteck",PlotStyle.Rectangle,"Eine Gruppe aus 2 × 2 m großen Beeten aufziehen.");  // ↳ Zeigt „Rechteck“ mit der zugehörigen Bedienaktion.
         Form(Left+176,224,83,"Gruppen",PlotStyle.Marks,"2 × 2 m große Beete stempeln. Ein weiterer Klick entfernt einen Stempel.");  // ↳ Zeigt „Gruppen“ mit der zugehörigen Bedienaktion.
         Form(Left+264,224,83,"Umriss",PlotStyle.Outline,"Eine geschlossene Fläche mit einzelnen Beeten füllen.");  // ↳ Zeigt „Umriss“ mit der zugehörigen Bedienaktion.
-        Form(Left,269,83,"Rund / Oval",PlotStyle.Oval,"Ein Beet aufziehen. Gleiche Breite und Höhe ergeben einen Kreis.");  // ↳ Zeigt „Rund / Oval“ mit der zugehörigen Bedienaktion.
+        Form(Left,269,83,"Oval",PlotStyle.Oval,"Für einen Kreis gleich breit und hoch ziehen. Sonst entsteht ein Oval.");  // ↳ Zeigt „Oval“ mit der zugehörigen Bedienaktion.
         Form(Left+88,269,83,"Dreieck",PlotStyle.Triangle,"Von der Spitze zur Grundseite ziehen.");  // ↳ Zeigt „Dreieck“ mit der zugehörigen Bedienaktion.
         Form(Left+176,269,83,"Freiform",PlotStyle.Polygon,"Ein einzelnes Beet mit eigenen Ecken zeichnen.");  // ↳ Zeigt „Freiform“ mit der zugehörigen Bedienaktion.
         Form(Left+264,269,83,"Punkte",PlotStyle.Corners,"Nur vollständige 2 × 2 m große Beete innerhalb der Ecken.");  // ↳ Zeigt „Punkte“ mit der zugehörigen Bedienaktion.
