@@ -1017,8 +1017,8 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
                 v.F.Log.Events.Any(e=>e.Contains("Ernteversicherung")&&e.Contains(Euro.Show(paid))),$"Erstattung am Beet {bed.Id}");  // ↳ Ruft v.F.Log.Events.Any auf
             paidOut+=paid;pieces+=n0-n;  // ↳ Ergänzt paidOut um paid
         }  // ↳ Ende von Schleife über new[]{fine,dense}
-        var c=v.Cover!;  // ↳ Initialisiert c mit v.Cover!
-        Check(c.Cases==2&&c.Claims==paidOut&&pieces>0&&v.Cover.Recent.Any(x=>x.To<x.From)&&v.CoverTonight==0,"zwei Schadensfälle, Stück und Güte");  // ↳ Prüft „zwei Schadensfälle, Stück und Güte“
+        var c=v.Cover??throw new InvalidOperationException("Versicherungskonto fehlt");  // ↳ Initialisiert c mit v.Cover!
+        Check(c.Cases==2&&c.Claims==paidOut&&pieces>0&&c.Recent.Any(x=>x.To<x.From)&&v.CoverTonight==0,"zwei Schadensfälle, Stück und Güte");  // ↳ Vergleicht Meldungen und Auszahlung des bereits ausgewählten Versicherungskontos.
         var e=v.Earnings(Valley.BookWindow+1);  // ↳ Initialisiert e mit v.Earnings(Valley.BookWindow+1)
         Check(e.Running.Single(x=>x.Name==CropCover.Premium).Amount==c.Premiums&&e.Other==paidOut,"Beitrag als laufende Kosten, Erstattung als sonstiger Ertrag");  // ↳ Prüft e.Running.Single(x=>x.Name=…
         v=Reload(v);  // ↳ Setzt v auf Reload(v)

@@ -6,7 +6,7 @@ using static IntelligenceTests;  // ↳ Importiert IntelligenceTests
 // echo. The real local model runs in RealModelTests with the same scenarios.
 internal static class WorldDecisionTests  // ↳ Definiert die Klasse WorldDecisionTests
 {  // ↳ Beginn von WorldDecisionTests
-    internal static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Reload liefert ValleyStore.Decode(ValleyStore.Encode(v))
+    internal static Valley Reload(Valley v)=>FarmFixtures.Reload(v);  // ↳ Reicht die Speicherprobe an Realmodell und Handelsprüfungen weiter.
     internal static void Drain(Valley v){  // ↳ Definiert die Aktion Drain
         for(int i=0;i<16000&&(v.Busy||v.Player.Next!=null||v.Helper.Next!=null);i++)v.Advance(.05);  // ↳ Wiederholt den Schritt, solange i<16000&&(v.Busy||v.Player.Next!=null||v…
         Require(!v.Busy&&v.Player.Next==null,"Auftrag beendet");  // ↳ Prüft „Auftrag beendet“
@@ -30,16 +30,7 @@ internal static class WorldDecisionTests  // ↳ Definiert die Klasse WorldDecis
         Stock(v,"berry",2,1);  // ↳ Ruft Stock auf
         return v;  // ↳ Liefert v
     }  // ↳ Ende von Expiring
-    internal static Valley Garden(){  // ↳ Definiert Garden mit Rückgabetyp Valley
-        var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
-        foreach(int x in new[]{0,2,4})Require(v.Order("hoe",new(x,0)).Ok,"Fläche");  // ↳ Verarbeitet jedes x aus new[]{0,2,4}
-        Drain(v);  // ↳ Ruft Drain mit v auf
-        foreach(var bed in v.F.Tiles)Require(v.Order("sow",v.By(bed.Id)!.At,"radish").Ok,"Aussaat");  // ↳ Verarbeitet jedes bed aus v.F.Tiles
-        Drain(v);  // ↳ Ruft Drain mit v auf
-        int n=3;  // ↳ Initialisiert n mit 3
-        foreach(var t in v.F.Tiles){t.Soil.Moisture=n;n+=10;}  // ↳ Verarbeitet jedes t aus v.F.Tiles
-        return v;  // ↳ Liefert v
-    }  // ↳ Ende von Garden
+    internal static Valley Garden()=>FarmFixtures.RadishGarden(Drain);  // ↳ Verwendet die Wartebedingungen dieser Probe für den gemeinsamen Hof.
     static readonly MachineLoad Free=new(.11,4096,512,.1);  // ↳ Initialisiert Free mit eine neue Instanz mit (.11,4096,512,.1)
     static readonly ModelEndpoint Device=new(true);  // ↳ Initialisiert Device mit eine neue Instanz mit (true)
 

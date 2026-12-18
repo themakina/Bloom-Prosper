@@ -322,14 +322,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var nursery=Valley.Create(263);nursery.F.Money=600;  // ↳ Initialisiert nursery mit Valley.Create(263)
         LoadWorld(nursery);yield return 0;  // ↳ Ruft LoadWorld mit nursery auf
         void Work(Result r){Must(r.Ok,r.Message);Drain();}  // ↳ Definiert die lokale Funktion Work
-        void GrowDay(){  // ↳ Definiert die lokale Funktion GrowDay
-            foreach(var t in V.F.Tiles.Where(t=>t.Crop!=""&&!t.Ready)){  // ↳ Verarbeitet jedes t aus V.F.Tiles.Where(t=>t.Crop!=""&&!t.Ready)
-                var c=V.By(t.Id)!.At;  // ↳ Initialisiert c mit V.By(t.Id)!.At
-                if(t.Weed)Work(V.Order("weed",c));  // ↳ Ruft Work mit V.Order("weed",c) auf, falls t.Weed
-                if(V.S.Water.Can+V.S.Water.Well>0&&V.S.Water.Need(t)>0)Work(V.Order("water",c));  // ↳ Ruft Work mit V.Order("water",c) auf, falls V.S.Water.Can+V.S.Water.Well>0&&V.S…
-            }  // ↳ Ende von Schleife über V.F.Tiles.Where(t=>t.Crop!…
-            var night=V.Finish();Must(night.Ok,night.Message);  // ↳ Initialisiert night mit V.Finish()
-        }  // ↳ Ende von GrowDay
+        void GrowDay()=>GrowTestDay(Work);  // ↳ Nutzt dieselben Pflegeaufträge und denselben Tageswechsel wie die zweite Anbauprobe.
         int offered=0,withheld=0;  // ↳ Legt offered, withheld vom Typ int an
         IEnumerable<int> Pod(int bed,bool open,string state){  // ↳ Definiert die lokale Funktion Pod
             Open("");yield return 0;  // ↳ Ruft Open mit "" auf

@@ -1,3 +1,4 @@
+using static Tal.FarmFixtures;  // ↳ Verwendet die gemeinsamen Hofproben für Spielstände und Lagerchargen.
 using Tal;  // ↳ Importiert Tal
 using Bloom;  // ↳ Importiert Bloom
 
@@ -13,14 +14,7 @@ public static class WorldActionTests  // ↳ Definiert die Klasse WorldActionTes
         for(int i=0;i<4000&&(v.Busy||v.Player.Next!=null);i++)v.Advance(.1);  // ↳ Wiederholt den Schritt, solange i<4000&&(v.Busy||v.Player.Next!=null)
         Check(!v.Busy&&v.Player.Next==null,"Arbeit hängt");  // ↳ Prüft „Arbeit hängt“
     }  // ↳ Ende von Wait
-    static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Reload liefert ValleyStore.Decode(ValleyStore.Encode(v))
     static Valley Garden()=>ValleyStore.Decode(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Fixtures","Schaugarten029.bloomtal")));  // ↳ Garden liefert ValleyStore.Decode(File.ReadAllBytes(Path…
-    static void Stock(Valley v,string k,int n,int quality=1){  // ↳ Definiert die Aktion Stock
-        for(int i=0;i<n;i++){  // ↳ Wiederholt den Schritt, solange i<n
-            (v.F.Free(true)>0?v.F.Bag:v.F.House)[k][quality]++;  // ↳ Erhöht (v.F.Free(true)>0?v.F.Bag:v.F.House)[k]… um eins
-            v.S.Lots.Add(new(v.F.Next++,k,quality,1,v.F.Day,v.F.Day+Valley.ShelfLife(k)-1));  // ↳ Ergänzt new(v.F.Next++,k,quality,1,v.F… in v.S.Lots
-        }  // ↳ Ende von Zählschleife
-    }  // ↳ Ende von Stock
     static int Site(Valley v,string kind)=>v.S.Sites.First(s=>s.Kind==kind&&s.Owner==0).Id;  // ↳ Site liefert v.S.Sites.First(s=>s.Kind==kind&&s.Owner=…
     static WorldAction Row(Valley v,int site,string key,string seed="")=>v.ActionsAt(site,seed).Single(a=>a.Key==key);  // ↳ Row liefert den eindeutigen Treffer aus v.ActionsAt(site,seed)
     static double Clock(Valley v)=>v.F.Day*1440d+v.F.Minutes;  // ↳ Clock liefert v.F.Day*1440d+v.F.Minutes

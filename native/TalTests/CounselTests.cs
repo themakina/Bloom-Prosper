@@ -1,3 +1,4 @@
+using static Tal.FarmFixtures;  // ↳ Verwendet die gemeinsamen Hofproben für Spielstände.
 using Tal;  // ↳ Importiert Tal
 using Bloom;  // ↳ Importiert Bloom
 static class CounselTests  // ↳ Definiert die Klasse CounselTests
@@ -44,7 +45,6 @@ static class CounselTests  // ↳ Definiert die Klasse CounselTests
          for(int i=0;i<10000&&v.Busy;i++)v.Advance(.05);  // ↳ Wiederholt den Schritt, solange i<10000&&v.Busy
          Check(!v.Busy,"Auftrag nicht abgeschlossen");  // ↳ Prüft „Auftrag nicht abgeschlossen“
         }  // ↳ Ende von Run
-        static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Definiert die lokale Funktion Reload
         var g=Valley.Create(263);g.F.Money=500;  // ↳ Initialisiert g mit Valley.Create(263)
         g.StudyCourse("pump_auto",true);  // ↳ Ruft g.StudyCourse auf
         Check(!g.CheckLesson(),"Ohne Station");  // ↳ Prüft „Ohne Station“

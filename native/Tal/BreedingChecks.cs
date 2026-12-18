@@ -4,6 +4,16 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
+    void GrowTestDay(Action<Result> work){  // ↳ Zucht und Handgriffe teilen sich einen vollständigen Pflegetag im Testhof.
+        foreach(var t in V.F.Tiles.Where(t=>t.Crop!=""&&!t.Ready)){  // ↳ Lässt freie und erntereife Beete aus.
+            var c=V.By(t.Id)!.At;  // ↳ Ermittelt die zum Beet gehörende Stelle im Hof.
+            if(t.Weed)work(V.Order("weed",c));  // ↳ Wartet bei Unkraut auf den echten Jätauftrag.
+            if(V.S.Water.Can+V.S.Water.Well>0&&V.S.Water.Need(t)>0)work(V.Order("water",c));  // ↳ Gießt nur bei Bedarf und verfügbarem Wasser.
+        }  // ↳ Alle wachsenden Kulturen sind versorgt.
+        var night=V.Finish();  // ↳ Lässt Wachstum und Wetter mit den normalen Regeln fortschreiten.
+        Must(night.Ok,night.Message);  // ↳ Meldet einen abgelehnten Tageswechsel in der laufenden Probe.
+    }  // ↳ Ende des gemeinsamen Pflegetags.
+
     // From the choice of a seed lot over sowing, flowering, crossing and seed
     // saving to sowing a named variety again after loading. The steps use the
     // controls of the seed menu, the bed panel and the seed bank.
@@ -11,14 +21,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(!Testing)throw new InvalidOperationException("Nur im isolierten Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
         phase="Saatgutbank";  // ↳ Setzt phase auf "Saatgutbank"
         void Work(Result r){Must(r.Ok,r.Message);Drain();}  // ↳ Definiert die lokale Funktion Work
-        void GrowDay(){  // ↳ Definiert die lokale Funktion GrowDay
-            foreach(var t in V.F.Tiles.Where(t=>t.Crop!=""&&!t.Ready)){  // ↳ Verarbeitet jedes t aus V.F.Tiles.Where(t=>t.Crop!=""&&!t.Ready)
-                var c=V.By(t.Id)!.At;  // ↳ Initialisiert c mit V.By(t.Id)!.At
-                if(t.Weed)Work(V.Order("weed",c));  // ↳ Ruft Work mit V.Order("weed",c) auf, falls t.Weed
-                if(V.S.Water.Can+V.S.Water.Well>0&&V.S.Water.Need(t)>0)Work(V.Order("water",c));  // ↳ Ruft Work mit V.Order("water",c) auf, falls V.S.Water.Can+V.S.Water.Well>0&&V.S…
-            }  // ↳ Ende von Schleife über V.F.Tiles.Where(t=>t.Crop!…
-            var night=V.Finish();Must(night.Ok,night.Message);  // ↳ Initialisiert night mit V.Finish()
-        }  // ↳ Ende von GrowDay
+        void GrowDay()=>GrowTestDay(Work);  // ↳ Nutzt dieselben Pflegeaufträge und denselben Tageswechsel wie die zweite Anbauprobe.
         string pea=Valley.Content.Goods["pea"].Name;  // ↳ Initialisiert pea mit Valley.Content.Goods["pea"].Name
         int days=Valley.Content.Goods["pea"].Days;  // ↳ Initialisiert days mit Valley.Content.Goods["pea"].Days
         Cell[] cells=[new(-2,0),new(0,0),new(2,0)];  // ↳ Initialisiert cells mit [new(-2,0),new(0,0),new(2,0)]

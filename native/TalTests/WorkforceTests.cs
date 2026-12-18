@@ -1,3 +1,4 @@
+using static Tal.FarmFixtures;  // ↳ Verwendet die gemeinsamen Hofproben für Spielstände.
 using System.Text.Json;  // ↳ Importiert System.Text.Json
 using Bloom;  // ↳ Importiert Bloom
 using Tal;  // ↳ Importiert Tal
@@ -12,7 +13,6 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         for(int i=0;i<30000&&v.Busy;i++)v.Advance(.05);  // ↳ Wiederholt den Schritt, solange i<30000&&v.Busy
         Check(!v.Busy,"Auftrag nicht abgeschlossen");  // ↳ Prüft „Auftrag nicht abgeschlossen“
     }  // ↳ Ende von Drain
-    static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Reload liefert ValleyStore.Decode(ValleyStore.Encode(v))
     static void Until(Valley v,Func<bool> done,string what,int ticks=40000){  // ↳ Definiert die Aktion Until
         for(int i=0;i<ticks&&!done();i++)v.Advance(.05);  // ↳ Wiederholt den Schritt, solange i<ticks&&!done()
         Check(done(),what);  // ↳ Prüft done()

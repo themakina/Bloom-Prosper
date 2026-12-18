@@ -1,3 +1,4 @@
+using static Tal.FarmFixtures;  // ↳ Verwendet die gemeinsamen Hofproben für Spielstände.
 using Bloom;  // ↳ Importiert Bloom
 using Tal;  // ↳ Importiert Tal
 
@@ -11,7 +12,6 @@ static class RequestTests  // ↳ Definiert die Klasse RequestTests
         for(int i=0;i<1200&&(v.Busy||v.Player.Next!=null||v.Helper.Next!=null);i++)v.Advance(.1);  // ↳ Wiederholt den Schritt, solange i<1200&&(v.Busy||v.Player.Next!=null||v…
         Check(!v.Busy,"Arbeit hängt");  // ↳ Prüft „Arbeit hängt“
     }  // ↳ Ende von Drain
-    static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Reload liefert ValleyStore.Decode(ValleyStore.Encode(v))
     static void Reject(Valley v,Action<Valley> tamper){  // ↳ Definiert die Aktion Reject
         var copy=Reload(v);  // ↳ Initialisiert copy mit Reload(v)
         tamper(copy);  // ↳ Ruft tamper mit copy auf

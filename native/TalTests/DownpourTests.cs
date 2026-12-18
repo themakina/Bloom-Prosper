@@ -12,13 +12,7 @@ public static class DownpourTests  // ↳ Definiert die Klasse DownpourTests
         Check(r.Ok,r.Message);  // ↳ Prüft r.Ok
         for(int i=0;v.Busy;i++){Check(i<4000,"Auftrag endet nicht");v.Advance(.4);}  // ↳ Wiederholt den Schritt, solange v.Busy
     }  // ↳ Ende von Work
-    static Valley Reload(Valley v)  // ↳ Definiert Reload mit Rückgabetyp Valley
-    {  // ↳ Beginn von Reload
-        var data=ValleyStore.Encode(v);  // ↳ Initialisiert data mit ValleyStore.Encode(v)
-        var copy=ValleyStore.Decode(data);  // ↳ Initialisiert copy mit ValleyStore.Decode(data)
-        Check(data.SequenceEqual(ValleyStore.Encode(copy)),$"Tag {v.F.Day} · Spielstand nach dem Laden verändert");  // ↳ Prüft data.SequenceEqual(ValleyStore…
-        return copy;  // ↳ Liefert copy
-    }  // ↳ Ende von Reload
+    static Valley Reload(Valley v)=>FarmFixtures.CheckedReload(v,Check);  // ↳ Vergleicht die Speicherbytes mit der Fehlermeldung dieser Wetterprobe.
 
     public static void Run()  // ↳ Definiert die Aktion Run
     {  // ↳ Beginn von Run

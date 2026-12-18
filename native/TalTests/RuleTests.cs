@@ -1,3 +1,4 @@
+using static Tal.FarmFixtures;  // ↳ Verwendet die gemeinsamen Hofproben für Spielstände.
 using Tal;  // ↳ Importiert Tal
 using Bloom;  // ↳ Importiert Bloom
 
@@ -103,7 +104,6 @@ static class RuleTests  // ↳ Definiert die Klasse RuleTests
         Console.WriteLine($"OK BETRIEBSREGELN · {v.FarmRules.Count} Regeln · {v.RuleLog.Count} Einträge im Verlauf · Auslöser Feuchte, Saatvorrat, Ernte, Brunnen, Lager, Kasse, Ausfall und Vertrag · Tageslimit und volle Stunde · ruhend und entfernt · nach dem Laden gleich · ungültiger Spielstand abgelehnt · {acts} · {cover} · {deal} · {day} · {list} · {stale} · {room}");  // ↳ Gibt $"OK BETRIEBSREGELN · {v… aus
     }  // ↳ Ende von Run
 
-    static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Reload liefert ValleyStore.Decode(ValleyStore.Encode(v))
     static bool Refused(Valley v){  // ↳ Definiert Refused mit Rückgabetyp bool
         try{ValleyStore.Decode(ValleyStore.Encode(v));return false;}  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
         catch(InvalidDataException){return true;}  // ↳ Behandelt InvalidDataException
@@ -287,12 +287,12 @@ static class RuleTests  // ↳ Definiert die Klasse RuleTests
         decimal money=v.F.Money;int seeds=v.F.Seeds.Values.Sum(),want=10-seeds;  // ↳ Initialisiert money mit v.F.Money
         var listBefore=v.S.Retail?.List.ToList()??[];  // ↳ Initialisiert listBefore mit v.S.Retail?.List… oder ersatzweise []
         v.CheckRules();  // ↳ Ruft v.CheckRules auf
-        var offer=v.RuleOffers.SingleOrDefault();  // ↳ Initialisiert offer mit v.RuleOffers.SingleOrDefault()
-        Check(seeds<10&&offer is {Action:"list",Item:"radish",Site:0,Cost:0}&&offer.Units==Math.Clamp(want,1,Valley.RangeGoods["radish"].Shelf)&&  // ↳ Prüft seeds<10&&offer is…
+        var offer=v.RuleOffers.SingleOrDefault()??throw new InvalidOperationException("Radieschenvorschlag fehlt");  // ↳ Erkennt einen fehlenden Vorschlag vor der Prüfung seiner Menge.
+        Check(seeds<10&&offer is {Action:"list",Item:"radish",Site:0,Cost:0}&&offer.Units==Math.Clamp(want,1,Valley.RangeGoods["radish"].Shelf)&&  // ↳ Verlangt eine kostenlose Liste mit passender Saatgutmenge.
             v.RuleLog[^1].Act=="ask"&&v.RuleLog[^1].Deed==offer.Text&&  // ↳ Verknüpft die Teilausdrücke mit ==
-            (v.S.Retail?.List??[]).SequenceEqual(listBefore),$"Vorschlag für Radieschen: {offer?.Text}");  // ↳ Ruft SequenceEqual mit listBefore auf
+            (v.S.Retail?.List??[]).SequenceEqual(listBefore),$"Vorschlag für Radieschen: {offer.Text}");  // ↳ Ruft SequenceEqual mit listBefore auf
         v=Reload(v);  // ↳ Setzt v auf Reload(v)
-        Check(v.RuleOffers.SingleOrDefault() is {Item:"radish"} again&&again.Units==offer!.Units,"Vorschlag übersteht das Laden");  // ↳ Prüft „Vorschlag übersteht das Laden“
+        Check(v.RuleOffers.SingleOrDefault() is {Item:"radish"} again&&again.Units==offer.Units,"Vorschlag übersteht das Laden");  // ↳ Prüft „Vorschlag übersteht das Laden“
         var yes=v.ConfirmRuleOffer("list",0);  // ↳ Initialisiert yes mit v.ConfirmRuleOffer("list",0)
         Check(yes.Ok&&v.S.Retail!.List.Single(l=>l.Key=="radish").Units==offer.Units&&v.F.Money==money&&v.F.Seeds.Values.Sum()==seeds&&  // ↳ Prüft „Bestätigt: auf der Liste, nichts gekauft“
             v.RuleOffers.Count==0&&v.RuleLog[^1].Act=="yes","Bestätigt: auf der Liste, nichts gekauft");  // ↳ Verknüpft die Teilausdrücke mit ==

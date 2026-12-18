@@ -90,7 +90,9 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         catch (Exception e) when (e is not OutOfMemoryException)  // ↳ Behandelt Exception
         {  // ↳ Beginn von Fehlerbehandlung
             run.Note("P0 Absturz", $"{name}: {e.GetType().Name} {e.Message}");  // ↳ Ruft run.Note auf
-            run.V = ValleyStore.Decode(Store(run, before) ?? throw e);  // ↳ Setzt run.V auf ValleyStore.Decode(Store(run, before) ??…
+            var saved = Store(run, before);  // ↳ Versucht den Zustand vor dem fehlgeschlagenen Befehl zu sichern.
+            if (saved is null) throw;  // ↳ Erhält bei fehlender Sicherung den ursprünglichen Fehler samt Aufrufliste.
+            run.V = ValleyStore.Decode(saved);  // ↳ Führt die nächste Probe auf dem gesicherten Stand aus.
             return Result.No("Absturz");  // ↳ Liefert Result.No("Absturz")
         }  // ↳ Ende von Fehlerbehandlung
         string family = new string(name.TakeWhile(c => !char.IsDigit(c) && c != '#').ToArray()).Split(" an ")[0].Trim();  // ↳ Initialisiert family mit new string(name.TakeWhile(c => !char…

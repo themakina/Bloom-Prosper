@@ -1,3 +1,4 @@
+using static Tal.FarmFixtures;  // ↳ Verwendet die gemeinsamen Hofproben für Spielstände.
 using Bloom;  // ↳ Importiert Bloom
 using Tal;  // ↳ Importiert Tal
 using static IntelligenceTests;  // ↳ Importiert IntelligenceTests
@@ -6,21 +7,11 @@ using System.Text;  // ↳ Importiert System.Text
 
 internal static class WorldMindTests  // ↳ Definiert die Klasse WorldMindTests
 {  // ↳ Beginn von WorldMindTests
-    static Valley Garden(){  // ↳ Definiert Garden mit Rückgabetyp Valley
-        var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
-        foreach(int x in new[]{0,2,4})Require(v.Order("hoe",new(x,0)).Ok,"Fläche");  // ↳ Verarbeitet jedes x aus new[]{0,2,4}
-        Drain(v);  // ↳ Ruft Drain mit v auf
-        foreach(var bed in v.F.Tiles)Require(v.Order("sow",v.By(bed.Id)!.At,"radish").Ok,"Aussaat");  // ↳ Verarbeitet jedes bed aus v.F.Tiles
-        Drain(v);  // ↳ Ruft Drain mit v auf
-        int n=3;  // ↳ Initialisiert n mit 3
-        foreach(var t in v.F.Tiles){t.Soil.Moisture=n;n+=10;}  // ↳ Verarbeitet jedes t aus v.F.Tiles
-        return v;  // ↳ Liefert v
-    }  // ↳ Ende von Garden
+    static Valley Garden()=>FarmFixtures.RadishGarden(Drain);  // ↳ Verwendet die Wartebedingungen dieser Probe für den gemeinsamen Hof.
     static void Drain(Valley v){  // ↳ Definiert die Aktion Drain
         for(int i=0;i<12000&&v.Busy;i++)v.Advance(.05);  // ↳ Wiederholt den Schritt, solange i<12000&&v.Busy
         Require(!v.Busy,"Weg abgeschlossen");  // ↳ Prüft „Weg abgeschlossen“
     }  // ↳ Ende von Drain
-    static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Reload liefert ValleyStore.Decode(ValleyStore.Encode(v))
     public static async Task Model(ModelEndpoint device){  // ↳ Definiert Model mit Rückgabetyp Task
         foreach(string action in new[]{"botany.route","dynamics.outing"}){  // ↳ Verarbeitet jedes action aus new[]{"botany.route","dynamics.outing"}
             var v=action=="botany.route"?Garden():Valley.Create(263);  // ↳ Initialisiert v mit je nach action=="botany.route" entweder Garden() oder Valley.Create(263…

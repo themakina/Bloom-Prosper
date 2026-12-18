@@ -6,13 +6,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public static class HeatTests  // ↳ Definiert die Klasse HeatTests
 {  // ↳ Beginn von HeatTests
     static void Check(bool ok,string detail){if(!ok)throw new InvalidOperationException("Hitze · "+detail);}  // ↳ Definiert die Aktion Check
-    static Valley Reload(Valley v)  // ↳ Definiert Reload mit Rückgabetyp Valley
-    {  // ↳ Beginn von Reload
-        var data=ValleyStore.Encode(v);  // ↳ Initialisiert data mit ValleyStore.Encode(v)
-        var copy=ValleyStore.Decode(data);  // ↳ Initialisiert copy mit ValleyStore.Decode(data)
-        Check(data.SequenceEqual(ValleyStore.Encode(copy)),$"Tag {v.F.Day} · Spielstand nach dem Laden verändert");  // ↳ Prüft data.SequenceEqual(ValleyStore…
-        return copy;  // ↳ Liefert copy
-    }  // ↳ Ende von Reload
+    static Valley Reload(Valley v)=>FarmFixtures.CheckedReload(v,Check);  // ↳ Vergleicht die Speicherbytes mit der Fehlermeldung dieser Wetterprobe.
     static int Stage(int run,int warmest)=>run==0?0:run<3?1:run>=5||warmest>=30?3:2;  // ↳ Stage liefert je nach run==0 entweder 0 oder run<3?1:run>…
 
     public static void Run()  // ↳ Definiert die Aktion Run
