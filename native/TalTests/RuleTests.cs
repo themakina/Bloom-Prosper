@@ -2,7 +2,8 @@ using Tal;
 using Bloom;
 
 // Betriebsregeln (BP-079.01): Auslöser, Grenzen, Tageslimit, volle Stunde, Verlauf, Abschalten, Entfernen, Speichern
-// und Laden, Ablehnung ungültiger Spielstände, Vorschläge, Kostenlimit, Vertretung bei Ausfall und fehlende Vertragsware.
+// und Laden, Ablehnung ungültiger Spielstände, Vorschläge, Kostenlimit, Vertretung bei Ausfall, fehlende Vertragsware
+// und das volle Lager mit Einkochen oder Verkauf.
 static class RuleTests
 {
     static void Check(bool ok,string detail){if(!ok)throw new Exception("Betriebsregeln · "+detail);}
@@ -98,10 +99,121 @@ static class RuleTests
         string day=FullDay();
         string list=SeedList();
         string stale=Stale();
-        Console.WriteLine($"OK BETRIEBSREGELN · {v.FarmRules.Count} Regeln · {v.RuleLog.Count} Einträge im Verlauf · Auslöser Feuchte, Saatvorrat, Ernte, Brunnen, Lager, Kasse, Ausfall und Vertrag · Tageslimit und volle Stunde · ruhend und entfernt · nach dem Laden gleich · ungültiger Spielstand abgelehnt · {acts} · {cover} · {deal} · {day} · {list} · {stale}");
+        string room=Room();
+        Console.WriteLine($"OK BETRIEBSREGELN · {v.FarmRules.Count} Regeln · {v.RuleLog.Count} Einträge im Verlauf · Auslöser Feuchte, Saatvorrat, Ernte, Brunnen, Lager, Kasse, Ausfall und Vertrag · Tageslimit und volle Stunde · ruhend und entfernt · nach dem Laden gleich · ungültiger Spielstand abgelehnt · {acts} · {cover} · {deal} · {day} · {list} · {stale} · {room}");
     }
 
     static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));
+    static bool Refused(Valley v){
+        try{ValleyStore.Decode(ValleyStore.Encode(v));return false;}
+        catch(InvalidDataException){return true;}
+    }
+    // Füllt das Lager am Haus und im Korb mit Chargen einer Ware, bis es mindestens zu share Prozent belegt ist.
+    // Eine Charge fasst höchstens die Ernte eines Beets.
+    static void Fill(Valley v,string k,int q,int share){
+        int most=Planting.For(Valley.Content.Goods[k],1).Yield+Valley.YieldRoom(k);
+        while(v.Stock*100<share*v.Capacity){
+            bool bag=v.F.Free(false)==0;
+            int n=Math.Min(most,v.F.Free(bag));
+            Check(n>0,"Lager voll, bevor die Grenze erreicht ist");
+            (bag?v.F.Bag:v.F.House)[k][q]+=n;
+            v.S.Lots.Add(new(v.F.Next++,k,q,n,v.F.Day,v.F.Day+Valley.ShelfLife(k)-1));
+        }
+    }
+
+    // Volles Lager (Abschnitt 6 des Entwicklungsauftrags): Ab der Grenze schlägt die Regel vor, die Ware mit dem meisten
+    // freien Vorrat in der eigenen Küche einzukochen, sonst sie auf dem Markt zu verkaufen, so viel wie ein Gang trägt
+    // und zum Preis wie von Hand. Selbst handelt sie dabei nie. Ware für einen laufenden Liefervertrag bleibt liegen.
+    static string Room(){
+        const string k="cucumber";const int q=1;
+        var name=Valley.Content.Goods[k].Name;
+        var v=Valley.Create(263);v.F.Money=300;
+        Fill(v,k,q,92);
+        Check(v.AddRule("store",90,2,"auto") is {Ok:false} self&&self.Message.Contains("nur vor",StringComparison.Ordinal)&&v.S.Rules==null,
+            "Selbst gibt es beim Lager nicht");
+        Check(v.AddRule("store",90,2,"ask").Ok&&!v.SetRuleMode(v.FarmRules[^1].Id,"auto").Ok,"Lagerregel mit Vorschlag");
+        string id=v.FarmRules[^1].Id;
+        int n=Math.Min(v.AvailableStock(k,q),v.TransportLimit(false));
+        var hand=v.Offer(v.Market.Id,k,q,n);
+        Check(hand!=null&&hand.Units==n&&n>1,"Verkauf von Hand möglich");
+        Check(v.CheckRules()==1&&v.RuleOffers.SingleOrDefault() is {Action:"sell",Item:k,Grade:q,Cost:0} sale&&sale.Site==v.Market.Id&&
+            sale.Units==n&&sale.Price==hand!.Price&&sale.Text==$"{n} × {name} in Güte A auf dem Markt verkaufen für {Euro.Show(hand.Price)}"&&
+            v.RuleLog[^1] is {Act:"ask"} ask&&ask.Rule==id&&v.Player.Jobs.Count==0,"Verkauf vorgeschlagen wie von Hand");
+        var offer=v.RuleOffers.Single();
+        var data=ValleyStore.Encode(v);
+        Check(ValleyStore.Encode(ValleyStore.Decode(data)).SequenceEqual(data)&&ValleyStore.Decode(data).RuleOffers.Single()==offer,"Verkaufsvorschlag nach dem Laden");
+        var book=v.S.Rules!;
+        foreach(var bad in new[]{offer with{Price=0},offer with{Grade=3},offer with{Units=0},offer with{Cost=1},offer with{Action="cook"},offer with{Item="rain"}}){
+            book.Offers![0]=bad;
+            Check(Refused(v),"Beschädigter Verkaufsvorschlag beim Laden: "+bad);
+        }
+        book.Offers![0]=offer;
+        v.FarmRules[^1].Mode="auto";
+        Check(Refused(v),"Lagerregel mit Selbst beim Laden");
+        v.FarmRules[^1].Mode="ask";
+        Check(!Refused(v),"Gültiger Stand nach den Gegenproben");
+
+        // Beschäftigt: Nichts wird verkauft, der Vorschlag bleibt.
+        decimal money=v.F.Money;int stock=v.Stock;
+        Cell? at=null;
+        for(int z=0;z<=10&&at==null;z+=2)for(int x=-2;x<=10&&at==null;x+=2)if(v.Order("hoe",new(x,z)).Ok)at=new(x,z);
+        Check(at!=null&&v.ConfirmRuleOffer("sell",v.Market.Id) is {Ok:false} busy&&busy.Message=="Schließe zuerst deine Arbeit ab."&&
+            v.RuleOffers.Single()==offer&&v.F.Money==money&&v.Stock==stock,"Beschäftigt nicht verkauft");
+        v.Cancel();
+        for(int i=0;v.Busy;i++){Check(i<4000,"Abbruch endet nicht");v.Advance(.4);}
+        Check(v.Player.Jobs.Count==0&&v.RuleOffers.Single()==offer,"Arbeit abgebrochen, Vorschlag offen");
+
+        var yes=v.ConfirmRuleOffer("sell",v.Market.Id);
+        Check(yes.Ok&&v.RuleOffers.Count==0&&v.RuleLog[^1] is {Act:"yes",Spent:0} done&&done.Deed==offer.Text&&v.Player.Jobs.Any(j=>j.Tool=="sell")&&
+            !v.ConfirmRuleOffer("sell",v.Market.Id).Ok,"Bestätigt über den Verkauf von Hand: "+yes.Message);
+        for(int i=0;v.Busy;i++){Check(i<4000,"Verkauf endet nicht");v.Advance(.4);}
+        Check(v.F.Money==money+offer.Price&&v.Stock==stock-n,$"Verkauft zum genannten Preis ({v.F.Money} statt {money+offer.Price})");
+
+        // Abbruch am nächsten Tag: Fällt das Lager unter die Grenze, wird nichts ausgeführt, und zur vollen Stunde entfällt der Vorschlag.
+        var close=v.Finish();Check(close.Ok,close.Message);v=Reload(v);
+        Fill(v,k,q,92);
+        Check(v.CheckRules()==1&&v.RuleOffers.SingleOrDefault() is {Action:"sell"},"Neuer Verkaufsvorschlag");
+        offer=v.RuleOffers.Single();
+        while(v.Stock*100>=90*v.Capacity){
+            var trade=v.Offer(v.Market.Id,k,q,v.TransportLimit(false));
+            Check(trade!=null,"Von Hand verkaufen");
+            Work(v,v.Ship(trade!));
+        }
+        money=v.F.Money;stock=v.Stock;
+        Check(v.ConfirmRuleOffer("sell",v.Market.Id) is {Ok:false} low&&low.Message.StartsWith("Das Lager ist inzwischen zu ",StringComparison.Ordinal)&&
+            low.Message.EndsWith("die Grenze ist 90 %. Der Vorschlag entfällt.",StringComparison.Ordinal)&&v.F.Money==money&&v.Stock==stock&&v.Player.Jobs.Count==0,
+            "Überholter Verkauf nicht ausgeführt");
+        v.CheckRules();
+        Check(v.RuleOffers.Count==0&&v.RuleLog[^1] is {Act:"no",Spent:0} gone&&gone.Deed==offer.Text&&
+            gone.Text.StartsWith("Vorschlag entfällt: Das Lager ist inzwischen zu ",StringComparison.Ordinal),"Überholter Verkauf entfällt");
+
+        // Eigene Küche: Die Regel schlägt vor, Gurken einzukochen, über denselben Befehl wie das Fenster Einkochküche.
+        var c=Valley.Create(263);c.F.Money=300;
+        Check(c.Build("kitchen",new(4,3)).Ok,"Küche gebaut");
+        int kitchen=c.S.Workshops.Single().Id;
+        var jar=Valley.Atlas.Profiles[k].Process!;
+        var g=Valley.Content.Goods[jar.Key];
+        Fill(c,k,q,92);
+        Check(c.AddRule("store",90,1,"ask").Ok&&c.CheckRules()==1&&c.RuleOffers.SingleOrDefault() is {Action:"cook",Grade:q,Price:0} cook&&
+            cook.Site==kitchen&&cook.Item==jar.Key&&cook.Units==g.Count&&cook.Cost==g.Cost&&
+            cook.Text==$"{g.Count} × {name} in Güte A zu {g.Name} einkochen für {Euro.Show(g.Cost)}","Einkochen vorgeschlagen");
+        offer=c.RuleOffers.Single();
+        c=Reload(c);
+        decimal till=c.F.Money;int free=c.AvailableStock(k,q);
+        var ok=c.ConfirmRuleOffer("cook",kitchen);
+        Check(ok.Ok&&c.RuleOffers.Count==0&&c.Player.Jobs.Any(j=>j.Tool=="cook")&&c.RuleLog[^1] is {Act:"yes"} cooked&&cooked.Spent==g.Cost,
+            "Bestätigt über das Einkochen: "+ok.Message);
+        for(int i=0;c.Busy;i++){Check(i<4000,"Einkochen endet nicht");c.Advance(.4);}
+        Check(c.F.Kitchen.Count==1&&c.F.Kitchen[0].K==jar.Key&&c.F.Money==till-g.Cost&&c.AvailableStock(k,q)==free-g.Count,"Glas am Herd");
+
+        // Liefervertrag über dieselbe Ware in dieser Güte: Die Regel meldet sich, schlägt aber nichts dafür vor.
+        var d=Valley.Create(263);d.F.Money=300;
+        var terms=d.DealQuote(k);
+        Check(terms.Grade<=q&&d.SignDeal(terms).Ok,"Liefervertrag über "+name);
+        Fill(d,k,q,92);
+        Check(d.AddRule("store",90,1,"ask").Ok&&d.CheckRules()==1&&d.RuleOffers.Count==0&&d.RuleLog[^1].Act==null,"Vertragsware bleibt liegen");
+        return "volles Lager schlägt Verkauf zum Preis von Hand oder Einkochen vor, nie selbst, überholt entfallen, Vertragsware bleibt";
+    }
 
     // Saatvorrat mit Handlung: Die Regel setzt die Saat der Kultur auf den meisten Beeten bis zu ihrer Grenze auf die
     // Einkaufsliste des Fachmarkts, als Vorschlag oder selbst. Gekauft wird dabei nichts. Steht die Menge schon auf der
@@ -343,7 +455,7 @@ static class RuleTests
         int wet=v.Game.Moisture(bed);
         Check(wet<90,$"Beet zu feucht für die Probe ({wet} %)");
 
-        Check(!v.AddRule("store",90,1,"ask").Ok&&!v.AddRule("dry",90,1,"later").Ok&&!v.AddRule("dry",90,1,"ask",5).Ok&&
+        Check(!v.AddRule("cash",90,1,"ask").Ok&&!v.AddRule("store",90,1,"auto").Ok&&!v.AddRule("dry",90,1,"later").Ok&&!v.AddRule("dry",90,1,"ask",5).Ok&&
             !v.AddRule("well",20,1,"auto",201).Ok&&v.S.Rules==null,"Ungültige Arbeitsweisen abgelehnt");
         Check(v.AddRule("dry",95,1,"ask").Ok&&v.AddRule("dry",90,1,"ask").Ok,"Zwei Vorschlagsregeln für dasselbe Beet");
         Check(v.CheckRules()==2&&v.RuleOffers.Count==1&&v.RuleOffers[0] is {Rule:"r1",Action:"water"} offer&&offer.Site==bed.Id&&

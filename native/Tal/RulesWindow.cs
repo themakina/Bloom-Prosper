@@ -3,8 +3,8 @@ using Godot;
 namespace Tal;
 
 // Betriebsregeln im Hofbuch (BP-079.01). Links die eigenen Regeln mit Arbeitsweise, An und Ruht, rechts in drei Reitern
-// eine neue Regel mit sieben Auslösern, die offenen Vorschläge und der Verlauf. Anlegen, Schalten, Entfernen, Bestätigen
-// und Verwerfen laufen über die Befehle des Kerns.
+// eine neue Regel mit acht Auslösern, die offenen Vorschläge und der Verlauf. Anlegen, Schalten, Entfernen, Bestätigen
+// und Verwerfen laufen über die Befehle des Kerns. Das volle Lager schlägt Einkochen oder Verkauf nur vor, Selbst ist dort gesperrt.
 public partial class Hud
 {
     internal const int RulesTab=9;
@@ -15,13 +15,16 @@ public partial class Hud
     internal void OpenRules(){rulePane=OpenOffers()>0?1:0;OpenReview(RulesTab);}
     // Vorschläge gelten bis zum Abend. Ältere räumt die nächste Prüfung zur vollen Stunde ab.
     int OpenOffers(){int n=0;foreach(var o in V.RuleOffers)if(o.Day==F.Day)n++;return n;}
-    static string? NextMode(string? mode)=>mode switch{null=>"ask","ask"=>"auto",_=>null};
+    static string? NextMode(string trigger,string? mode)=>mode switch{null=>"ask","ask"=>RuleBook.AskOnly(trigger)?null:"auto",_=>null};
+    const string AskOnlyNote="Einkochen und Verkauf schlägt die Regel nur vor. Ausführen bestätigst du selbst.";
     static string ModeNote(string trigger,string? mode)=>RuleBook.ActionOf(trigger)==null?
-        "Lager, Kasse und Vertrag melden sich nur. Eine Handlung dafür gibt es noch nicht.":mode switch{
-        "ask"=>$"Die Regel schlägt „{Valley.ActionName(trigger)}“ vor. Du bestätigst unter Vorschläge, bis zum Abend.",
+        "Kasse und Vertrag melden sich nur. Eine Handlung dafür gibt es noch nicht.":mode switch{
+        "ask"=>trigger=="store"?"Die Regel schlägt vor, die Ware mit dem meisten freien Vorrat einzukochen oder auf dem Markt zu verkaufen. Du bestätigst unter Vorschläge, bis zum Abend.":
+            $"Die Regel schlägt „{Valley.ActionName(trigger)}“ vor. Du bestätigst unter Vorschläge, bis zum Abend.",
         "auto"=>trigger=="seeds"?"Die Regel setzt die Saat selbst auf die Einkaufsliste. Gekauft wird erst im Fachmarkt.":
             $"Die Regel gibt „{Valley.ActionName(trigger)}“ selbst in Auftrag. Bist du beschäftigt, wird es ein Vorschlag.",
-        _=>$"Die Regel meldet sich nur. Mit Vorschlagen oder Selbst kann sie „{Valley.ActionName(trigger)}“ übernehmen."};
+        _=>RuleBook.AskOnly(trigger)?$"Die Regel meldet sich nur. Mit Vorschlagen kann sie „{Valley.ActionName(trigger)}“ vorschlagen.":
+            $"Die Regel meldet sich nur. Mit Vorschlagen oder Selbst kann sie „{Valley.ActionName(trigger)}“ übernehmen."};
 
     static int RuleStep(string trigger)=>trigger is "dry" or "well" or "store" or "cash"?5:trigger=="absent"?2:1;
     static int RuleDefault(string trigger)=>trigger switch{"dry"=>35,"seeds"=>10,"well"=>20,"store"=>90,"cash"=>50,"absent"=>24,"deal"=>2,_=>1};
@@ -41,7 +44,7 @@ public partial class Hud
         "dry"=>"Meldet das trockenste bepflanzte Beet, sobald seine Feuchte unter der Grenze liegt.",
         "seeds"=>"Meldet, wenn im Vorrat weniger Samen liegen als die Grenze, und setzt auf Wunsch Saat auf die Einkaufsliste.",
         "well"=>"Meldet, wenn im Brunnen weniger Wasser steht als die Grenze.",
-        "store"=>"Meldet, sobald das Lager mindestens so weit belegt ist.",
+        "store"=>"Meldet, sobald das Lager mindestens so weit belegt ist, und schlägt auf Wunsch vor, Vorrat einzukochen oder zu verkaufen.",
         "cash"=>"Meldet, wenn in der Kasse weniger Geld liegt als die Grenze.",
         "absent"=>"Meldet, wenn jemand mit Vertrag heute oder morgen fehlt, die Schicht so bald beginnt und noch niemand einspringt.",
         "deal"=>"Meldet, wenn die nächste Lieferung aus dem Liefervertrag so bald fällig ist und der freie Vorrat in der Vertragsgüte nicht reicht.",
@@ -66,7 +69,7 @@ public partial class Hud
             T(title,263,y+21,290,17,on?Ink:Fade);
             if(RuleBook.ActionOf(rule.Trigger)==null)T("Melden",561,y+21,106,15,Fade,true);
             else{
-                string? next=NextMode(rule.Mode);
+                string? next=NextMode(rule.Trigger,rule.Mode);
                 int budget=next=="auto"&&RuleBook.Paid(rule.Trigger)?BudgetDefault(rule.Trigger):0;
                 Button(561,y+2,106,40,Valley.ModeName(rule.Mode),()=>App.Act(V.SetRuleMode(id,next,budget),true),size:15,control:$"Regel {id} Arbeitsweise",
                     advice:$"{Valley.ActionName(rule.Trigger)} · wechselt zu {Valley.ModeName(next)}"+(budget>0?$" bis {budget} € am Tag.":"."));
@@ -110,12 +113,14 @@ public partial class Hud
         T(ruleDaily==1?"1 Meldung":$"{ruleDaily} Meldungen",1080,474,180,19,Ink,true);
         Button(1266,452,44,44,"+",()=>ruleDaily=Math.Min(3,ruleDaily+1),blocked:ruleDaily<3?null:"Höchstens drei Meldungen am Tag.",size:20,control:"Regel Tag mehr");
 
-        // Arbeitsweise. Saatvorrat, Lager, Kasse und Vertrag melden nur.
+        // Arbeitsweise. Kasse und Vertrag melden nur, das Lager schlägt nur vor.
         string? none=RuleBook.ActionOf(ruleTrigger)==null?"Für diesen Auslöser gibt es noch keine Handlung. Die Regel meldet sich nur.":null;
+        string? self=none??(RuleBook.AskOnly(ruleTrigger)?AskOnlyNote:null);
         if(none!=null)ruleMode=null;
+        else if(self!=null&&ruleMode=="auto")ruleMode="ask";
         ChoiceButton(870,506,150,44,"Melden",()=>ruleMode=null,ruleMode==null,size:17,control:"Regel Melden");
         ChoiceButton(1028,506,150,44,"Vorschlagen",()=>ruleMode="ask",none,ruleMode=="ask",size:17,control:"Regel Vorschlagen");
-        ChoiceButton(1186,506,150,44,"Selbst",()=>ruleMode="auto",none,ruleMode=="auto",size:17,control:"Regel Selbst");
+        ChoiceButton(1186,506,150,44,"Selbst",()=>ruleMode="auto",self,ruleMode=="auto",size:17,control:"Regel Selbst");
         bool paid=ruleMode=="auto"&&RuleBook.Paid(ruleTrigger);
         if(paid){
             T("Kosten je Tag",870,582,150,17,Ink);
@@ -152,6 +157,8 @@ public partial class Hud
             Button(1180,y+4,106,44,"Ausführen",()=>App.Act(V.ConfirmRuleOffer(action,site,person),true),size:16,control:$"Vorschlag {action} {tag} ausführen",
                 advice:action=="cover"?"Bucht die Vertretung wie im Fenster Personal. Der Lohn wird zu Beginn der Schicht gebucht.":
                     action=="list"?"Setzt die Saat auf die Einkaufsliste im Fachmarkt. Gekauft wird erst dort.":
+                    action=="cook"?"Merkt das Einkochen in der Küche vor wie im Fenster Einkochküche. Zutaten und Kosten fallen am Herd an.":
+                    action=="sell"?"Bringt die Ware zum Markt wie beim Verkauf von Hand, zum genannten Preis. Zahlt der Markt inzwischen anderes, wird nichts verkauft.":
                     "Führt den Vorschlag mit demselben Befehl aus wie von Hand.");
             RiskButton(1294,y+4,40,44,"×",()=>App.Act(V.DropRuleOffer(action,site,person),true),size:20,control:$"Vorschlag {action} {tag} verwerfen",
                 advice:"Verwirft den Vorschlag. Er bleibt im Verlauf.");
