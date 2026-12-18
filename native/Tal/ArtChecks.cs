@@ -86,6 +86,53 @@ public partial class Main
         GD.Print($"OK GOLDLICHT · {count} Zeiten, vier Jahreszeiten, Schaugarten am Morgen und späten Nachmittag golden, Tageshöchststand, Dämmerung, Winter, Regen und Schnee neutral");
     }
 
+    // Godot 4.8 keeps the alpha-test coverage of every mip level on import.
+    // Red still holds the plain chain of each photographed mask, alpha the
+    // compensated chain that the meadow and fern shaders test.
+    void MaskCoverageChecks()
+    {
+        var de=System.Globalization.CultureInfo.GetCultureInfo("de-DE");
+        string Percent(float share)=>(share*100).ToString("0.0",de)+" %";
+        List<string> masks=[];
+        foreach(var (path,threshold,name) in new[]{("res://Surfaces/grass_bermuda_01_alpha_1k.jpg",.44f,"Gras"),
+            ("res://Haven/fern_02/textures/fern_02_alpha_1k.jpg",.47f,"Farn")}){
+            using var image=GD.Load<Texture2D>(path).GetImage();
+            Must(image.HasMipmaps()&&image.GetWidth()==1024&&image.DetectAlpha()!=Image.AlphaMode.None,"Maske ohne Alphakanal "+path);
+            image.Decompress();
+            image.Convert(Image.Format.Rgba8);
+            var data=image.GetData();
+            float full=TestCoverage(data,0,1024,3,threshold);
+            Must(full>.03f&&Math.Abs(full-TestCoverage(data,0,1024,0,threshold))<.005f,"Maske nicht im Alphakanal "+path);
+            float kept=0,plain=0;
+            for(int level=1;level<=6;level++){
+                int offset=(int)image.GetMipmapOffset(level),size=1024>>level;
+                kept=TestCoverage(data,offset,size,3,threshold);
+                plain=TestCoverage(data,offset,size,0,threshold);
+                Must(kept>full*.8f&&kept<full*1.2f,$"Deckung {name} in Stufe {level} · {Percent(kept)} statt {Percent(full)}");
+            }
+            masks.Add($"{name} {Percent(full)} → {Percent(kept)}, ohne Ausgleich {Percent(plain)}");
+        }
+        GD.Print("OK ALPHAABDECKUNG · Gras- und Farnmaske decken in Mip-Stufe 6 wie in voller Größe · "+string.Join(" · ",masks));
+    }
+
+    // Share of a mask that passes the alpha test when sampled bilinearly like
+    // the GPU: four by four points between each pair of texel rows and columns.
+    static float TestCoverage(byte[] rgba,int offset,int size,int channel,float threshold)
+    {
+        float limit=threshold*255;
+        long hits=0;
+        for(int y=0;y+1<size;y++)for(int x=0;x+1<size;x++){
+            int i=offset+4*(y*size+x)+channel,below=i+4*size;
+            float a00=rgba[i],a10=rgba[i+4],a01=rgba[below],a11=rgba[below+4];
+            for(int sy=0;sy<4;sy++){
+                float fy=(sy+.5f)/4,left=a00+(a01-a00)*fy,right=a10+(a11-a10)*fy;
+                for(int sx=0;sx<4;sx++)
+                    if(left+(right-left)*(sx+.5f)/4>limit)hits++;
+            }
+        }
+        return hits/(16f*(size-1)*(size-1));
+    }
+
     void SurfaceChecks()
     {
         foreach(string kind in new[]{"hut","house","glass","inn","coop"}){
@@ -151,6 +198,7 @@ public partial class Main
         }
         var mask=GD.Load<Texture2D>("res://Surfaces/grass_bermuda_01_alpha_1k.jpg");
         Must(mask.GetWidth()==1024&&mask.GetHeight()==1024&&files.Add(mask.ResourcePath),"Wiesenmaske");
+        MaskCoverageChecks();
         foreach(var entry in Haven.Library){
             Must(Haven.Select(entry.Type,entry.Medium,entry.Use,entry.Setting)==entry,"Materialregel "+entry.Id);
             if(entry.Type!="Textur")continue;
