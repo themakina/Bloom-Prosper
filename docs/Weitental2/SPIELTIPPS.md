@@ -110,17 +110,32 @@ Angenommen, nach einer Wachstumsnacht ohne Regen bleiben im ebenerdigen Beet 40 
 
 Ältere Spielstände behalten ihre ebenerdigen Freilandbeete. In einem neu gestarteten **Schaugarten** kannst du beide Bauarten nebeneinander ansehen. Unter Glas bleibt die bisherige Einfassung.
 
+### Wie male ich ein Beet oder eine Mähspur?
+
+**In Entwicklung auf main** · Öffne **Beete** oder **Mehr → Rasen mähen**. Du hast sofort einen Pinsel in der Hand. Im Windows-Download 1.3.0.0 gilt noch die bisherige Bedienung.
+
+1. Halte die linke Maustaste und zeichne ein L. Hebe ab und male mit etwas Abstand einen zweiten Strich. Die Lücke bleibt frei. Beim Übermalen bleibt die Markierung bestehen.
+2. **Strg + Mausrad** macht die Spitze schmaler oder breiter. Du kannst auch im Beetfenster die **Breite** wählen oder beim Mähen **−** und **+** drücken. Die fünf Größen reichen von 1 bis 9 m.
+3. Halte **Umschalt** oder wähle **Radierer**, um nur die Markierung zu entfernen. **Strg + Z** nimmt den letzten Strich zurück, **Strg + Y** stellt ihn wieder her. Lass die Taste auf der Wiese los. Bei einem Abbruch über einem Fenster bleiben frühere Striche erhalten.
+4. Prüfe die Fläche und bestätige mit **Beete anlegen** oder **Jetzt mähen**. Auch **Enter** startet den Auftrag. Die Figur arbeitet die Fläche ab. Beim Mähen mit **Rechteck** beginnt die Arbeit sofort nach dem Loslassen.
+
+**Ein Beet oder mehrere?** Verbundene Striche ergeben eine bepflanzbare Fläche mit abgerundeten Außenkanten. Inseln bleiben getrennt. Rund um ein ausgespartes Loch entstehen mehrere Beete, die du einzeln bepflanzt. Die kleinste Einheit ist ein Wiesenmeter. Für einzelne 2 × 2 m große Beete wähle **Gruppen**.
+
+**Warum bleibt eine Stelle rot?** Auch ein Eingang oder ein bereits geplanter Platz kann im Weg sein. Radiere die Überschneidung aus. Bei einem gesperrten Beet startet der ganze gemalte Auftrag erst nach der Korrektur.
+
+**Wie behalte ich Blüten?** Aktiviere beim Mähen **Blühsaum**. Gold zeigt, wo ein Meter Wiese um deine Beete stehen bleibt. Der Saum schützt vorhandene Blüten. Er pflanzt keine neuen. Für einen schmalen Pfad durch diesen Streifen schalte die Option aus und male die Spur selbst.
+
 ### Wie lege ich ein rundes oder frei geformtes Beet an?
 
 **Seit 1.3.0.0** · Für ein zusammenhängendes Beet wähle unter **Beete** eine Form. Die Vorschau zeigt Größe und Fläche. Die Punkte rasten im Meterabstand ein. Eine angeschnittene Zelle bleibt für den Bau anderer Objekte reserviert.
 
 | Form | Bedienung |
 | --- | --- |
-| **Rund / Oval** | Ziehe Breite und Höhe auf. Bei gleichen Maßen entsteht ein Kreis. |
+| **Rund / Oval** (auf main **Oval**) | Ziehe Breite und Höhe auf. Bei gleichen Maßen entsteht ein Kreis. |
 | **Dreieck** | Ziehe von der Spitzenseite zur Grundseite. Mit **R** oder **+90°** drehst du den Entwurf. |
 | **Freiform** | Setze mindestens drei Ecken. Die letzte Kante schließt sich automatisch. Ziehe Ecken, nutze das Plus an einer Kante oder entferne eine Ecke mit **Entf**. Die Kanten dürfen sich nicht kreuzen. |
 
-Für ein L setze sechs Ecken. Lass auf der Innenseite genug freie Meter für deinen [Weg](#welcher-weg-passt-zu-meinem-hof). Wähle **Ebenerdig** oder **Hochbeet** und bestätige mit **Beete anlegen**. Für mehrere Standardbeete in einer Gruppe stehen **Rechteck**, **Pinsel**, **Umriss** und **Punkte** zur Verfügung.
+Für ein L setze sechs Ecken. Lass auf der Innenseite genug freie Meter für deinen [Weg](#welcher-weg-passt-zu-meinem-hof). Wähle **Ebenerdig** oder **Hochbeet** und bestätige mit **Beete anlegen**. Für mehrere Standardbeete in einer Gruppe stehen **Rechteck**, **Pinsel** (auf main **Gruppen**), **Umriss** und **Punkte** zur Verfügung.
 
 ### Wie pflanze ich mehrere Kulturen in ein Beet?
 
@@ -143,9 +158,11 @@ Eine trockene Fläche speichert 2,5 l je m². Ein bereits feuchter Boden braucht
 
 ### Wie schneide ich Kräuter und mähe freie Flächen?
 
+Auf main kannst du den [Pinsel und den Blühsaum](#wie-male-ich-ein-beet-oder-eine-mähspur) direkt im Mähwerkzeug ausprobieren.
+
 **Seit 1.3.0.0** · Klicke auf reifen **Schnittlauch**, **Lavendel** oder **Pfefferminze** und wähle **Zurückschneiden**. Das Schnittgut zählt als Ernte. Versorge das Beet weiter, damit die Pflanze aus den Wurzeln erneut austreibt. Das geht auch beim letzten regulären Erntedurchgang. Die normale Aktion **Ernten** räumt die Kultur nach dem letzten Durchgang. Über **Kultur entfernen → Ja, entfernen** räumst du auch unreife Pflanzen ohne Ernte und ohne Saatgutrückgabe. Das Beet bleibt bestehen.
 
-Für die Wiese öffne **Mehr → Rasen mähen → Pinsel**. Ziehe über die gewünschten Quadratmeter und lass die Taste zwischen getrennten Strichen los. Das Gras dazwischen bleibt stehen. Ein erneuter Klick nimmt eine Stelle heraus, **Umschalt + Ziehen** löscht mehrere. Mit **Strg + Z** und **Strg + Y** kannst du Striche zurücknehmen und wiederholen. Erst **Jetzt mähen** oder **Eingabe** startet die Arbeit. Beete und fremde Grundstücke bleiben geschützt. Unter **Beete → Pinsel** gelten dieselben Zeichenregeln für Gruppen aus 2 × 2 m großen Beeten. Bestätige dort mit **Beete anlegen**.
+**Windows 1.3.0.0** · Für die Wiese öffne **Mehr → Rasen mähen → Pinsel**. Ziehe über die gewünschten Quadratmeter und lass die Taste zwischen getrennten Strichen los. Das Gras dazwischen bleibt stehen. Ein erneuter Klick nimmt eine Stelle heraus, **Umschalt + Ziehen** löscht mehrere. Mit **Strg + Z** und **Strg + Y** kannst du Striche zurücknehmen und wiederholen. Erst **Jetzt mähen** oder **Eingabe** startet die Arbeit. Beete und fremde Grundstücke bleiben geschützt. Unter **Beete → Pinsel** gelten dieselben Zeichenregeln für Gruppen aus 2 × 2 m großen Beeten. Bestätige dort mit **Beete anlegen**.
 
 ### Welche Pflanzdichte passt zum Beet?
 

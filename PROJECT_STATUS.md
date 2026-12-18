@@ -12,6 +12,8 @@
 
 ## Wo weiterarbeiten?
 
+**Freies Gestalten auf main** · [Bedienung](docs/Weitental2/SPIELTIPPS.md#wie-male-ich-ein-beet-oder-eine-mähspur) · [Vergleich und Prüfziele](docs/Weitental2/GESTALTUNG.md) · [Linux-Lauf](docs/Weitental2/Tests31/GartenpinselOval-Linux.txt). Der Rundpinsel ersetzt den Rechteckstart für Beete und Rasen. Der bisherige Beetstempel heißt Gruppen. Der Download bleibt bei 1.3.0.0.
+
 **Schnelleinstieg** · Die alten Spielprojekte und ihre Berichte liegen im [Git-Archiv](Historie/Dokumentation/README.md). [Am Beispiel eines Beets](docs/Entwicklung/Einstieg.md) vom Dateipfad zur Prüfung gehen. [Dateiverzeichnis](docs/Entwicklung/Dateien.tsv) und `python3 -B native/Tools/quellblick.py --oeffnen` zeigen Zuständigkeit, identische Inhalte und Zeilenhinweise.
 
 **Master-Auftrag Intelligente Spielwelt** · Reihenfolge, Abnahmekriterien und Zuständigkeiten stehen in den [Prioritäten](ROADMAP.md#master-auftrag-intelligente-spielwelt-vom-17-dezember-2026) und als geplante Punkte im [Register](docs/Hofgarten/Funktionen.psv). P0 zuerst: die Integritätsregeln (BP-115.03, erste Stufe in der Logikprüfung) und eine Preisrechnung für alle Absatzwege (BP-066.07, Messprobe der Wege im Kernlauf, die gemeinsame Rechnung als nächster Schritt). Die Lückenliste vom selben Abend steht dort ebenfalls: Ausbauziele ab dem zweiten Jahr mit Hofladen, Wasserleitungen im Versorgungsnetz, eigene Kronen der Obstbäume, Modelle der Tiere und Spielprofile von Sandbox bis Experte. Bei jeder Änderung gilt der [Abgleich bei jeder Änderung](DEVELOPMENT_STANDARDS.md#abgleich-bei-jeder-änderung).
