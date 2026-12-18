@@ -848,12 +848,21 @@
       "supplement": [
         "Lagerregel-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "e408aa19616a2c9949fbaf846cf1e2b008a036791ca961ebf3bf1482adc49e2d",
+      "results": "769c27931ba55a13d4db0baea260925f8b47cc2a8f23f5028ae5beb62d1d1f7a",
+      "supplement": [
+        "Alphaabdeckung-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "e408aa19616a2c9949fbaf846cf1e2b008a036791ca961ebf3bf1482adc49e2d",
-  "results": "769c27931ba55a13d4db0baea260925f8b47cc2a8f23f5028ae5beb62d1d1f7a",
+  "code": "61309af341677174d1cf41e7d95853bc9222888743ecff0607b0d63ed7fcf2de",
+  "results": "3ae901dc29c60845ad51a258d8477321fbed81e77a993e24775736a50eccd17d",
   "supplement": [
-    "Alphaabdeckung-Linux.txt"
+    "Hochbeete-Linux.txt",
+    "Hochbeete-Garten-Linux.txt"
   ]
 }
