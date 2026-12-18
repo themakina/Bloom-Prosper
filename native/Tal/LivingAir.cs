@@ -2,8 +2,8 @@ using Godot;  // ↳ Importiert Godot
 using V=Godot.Vector3;  // ↳ Verwendet V als Kürzel für Godot.Vector3
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-// Die Flugbahnen sind rein dekorativ. Die Simulation berechnet die Bestäubung
-// unabhängig davon. Laub und Staub folgen der Strömung der Windkarte.
+// Das Flugziel auf dem Hof folgt den Wildbienen der Simulation. Der Flügelschlag
+// und die Bewegung an einer Blüte bleiben unabhängig von der Bestäubungsrechnung.
 internal sealed class LivingAir  // ↳ Definiert die Klasse LivingAir
 {  // ↳ Beginn von LivingAir
     internal const int AutumnLeaves=0,Bees=1,Butterflies=2,BlownLeaves=3,WindDust=4;  // ↳ Belegt nur die fünf tatsächlich gezeichneten Gruppen.
@@ -112,10 +112,12 @@ internal sealed class LivingAir  // ↳ Definiert die Klasse LivingAir
 
     internal int Quality=>quality;  // ↳ Quality liefert quality
     internal void Configure(int density)=>quality=density;  // ↳ Configure liefert quality=density
+    bool wasFlying;  // ↳ Ergänzt Configure um bool wasFlying;
     ClimateGrid? habitat;  // ↳ Legt habitat vom Typ ClimateGrid? an
     public void Place(Valley v)  // ↳ Definiert die Aktion Place
     {  // ↳ Beginn von Place
-        if(habitat==v.Climate)return;  // ↳ Beendet den Aufruf, falls habitat==v.Climate
+        if(habitat==v.Climate&&wasFlying==v.FlyingDay)return;  // ↳ Prüft die Bedingung (habitat==v.Climate&&wasFlying==v.FlyingDay)retu…
+        wasFlying=v.FlyingDay;  // ↳ Veranlasst bei Wetterwechsel eine neue Platzierung der Sammlerinnen.
         bool firstPlacement=habitat==null;  // ↳ Die Plätze für Bodenpartikel werden einmal pro Szene vorbereitet.
         habitat=v.Climate;  // ↳ Setzt habitat auf v.Climate
         seed=v.S.Seed;  // ↳ Setzt seed auf v.S.Seed
@@ -132,6 +134,15 @@ internal sealed class LivingAir  // ↳ Definiert die Klasse LivingAir
             if(dice[kind] is {} rolled)rolled[i]=roll;  // ↳ Setzt rolled[i] auf roll, falls dice[kind] is {} rolled
         }  // ↳ Ende von Add
         var beds=v.F.Tiles.ToDictionary(t=>t.Id);  // ↳ Initialisiert beds mit v.F.Tiles.ToDictionary(t=>t.Id)
+        foreach(var visit in v.BeeFlights()){  // ↳ Bindet die vorhandenen Bienenmodelle an tatsächliche Ziele auf dem Hof.
+            var at=WorldView.Grid(visit.Flower);  // ↳ Ermittelt at für Add.
+            float flowerHeight=.25f;  // ↳ Setzt flowerHeight auf .25f;
+            if(visit.Bed>0&&v.By(visit.Bed) is {} planted&&beds.TryGetValue(visit.Bed,out var crop)){  // ↳ Prüft die Bedingung (visit.Bed>0&&v.By(visit.Bed) is {}…
+                flowerHeight=Architecture.BedLift(planted)+Math.Clamp(Valley.Atlas.Profiles[crop.Crop].Height*.01f,.23f,1.73f)*.75f;  // ↳ Setzt flowerHeight auf Architecture.BedLift(planted)+Math…
+            }
+            at.Y=(float)v.Elevation(at.X,at.Z)+flowerHeight;  // ↳ Setzt at.Y auf (float)v.Elevation(at.X,at.Z)+flow…
+            Add(Bees,at,(visit.Nest.X+36)*72+visit.Nest.Z+36);  // ↳ Hält die Bewegungsvariante je Nistplatz stabil.
+        }
         foreach(var site in v.S.Sites){  // ↳ Verarbeitet jedes site aus v.S.Sites
             var at=WorldView.Locate(site);  // ↳ Initialisiert at mit WorldView.Locate(site)
             at.Y=(float)v.Elevation(at.X,at.Z);  // ↳ Setzt at.Y auf (float)v.Elevation(at.X,at.Z)
@@ -146,7 +157,7 @@ internal sealed class LivingAir  // ↳ Definiert die Klasse LivingAir
                 at.Y+=Architecture.BedLift(site)+Math.Clamp(Valley.Atlas.Profiles[t.Crop].Height*.01f,.23f,1.73f)*.75f;  // ↳ Ergänzt at.Y um Architecture.BedLift(site)…
             }else if(site.Kind=="pot"||site.Kind=="border")at.Y+=.64f;  // ↳ Ende von Bedingung site.Kind=="bed"&&beds…
             else continue;  // ↳ Führt den Alternativzweig aus
-            Add(Bees,at,site.Id);  // ↳ Ruft Add auf
+            if(site.Owner!=0)Add(Bees,at,site.Id);  // ↳ Prüft die Bedingung (site.Owner!=0)Add(Bees,at,site.Id);
             if(site.Id%2==0)Add(Butterflies,at,site.Id);  // ↳ Ruft Add auf, falls site.Id%2==0
         }  // ↳ Ende von Schleife über v.S.Sites
         for(int i=0;i<94;i++){  // ↳ Wiederholt den Schritt, solange i<94
@@ -154,7 +165,7 @@ internal sealed class LivingAir  // ↳ Definiert die Klasse LivingAir
             var cell=new Cell(x,z);  // ↳ Initialisiert cell mit ein neues Objekt vom Typ Cell
             var at=new V(x+.5f,(float)v.Elevation(x+.5,z+.5)+.25f,z+.5f);  // ↳ Initialisiert at mit ein neues Objekt vom Typ V
             if(v.At(cell)!=null||v.FloraAt(cell).Bloom<.7f)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls v.At(cell)!=null||v.FloraAt(cell).Bloom<…
-            if(i%6==0)Add(Bees,at,i);  // ↳ Ruft Add auf, falls i%6==0
+            if(i%6==0&&v.Land(cell)?.Owner!=0)Add(Bees,at,i);  // ↳ Prüft die Bedingung (i%6==0&&v.Land(cell)?.Owner!=0)Add(Bees,at,i);
             if(i%9==0)Add(Butterflies,at,i);  // ↳ Ruft Add auf, falls i%9==0
         }  // ↳ Ende von Zählschleife
         if(firstPlacement)for(int kind=BlownLeaves;kind<=WindDust;kind++)  // ↳ Bereitet die beiden Gruppen vor, die der Wind vom Boden hebt.
