@@ -1,83 +1,49 @@
-name: Spielhilfe für Beete und Rasen auf main und bestehenden Windows-Download prüfen
+# Kurze Probe der echten Spielszene im Kompatibilitätsrenderer, ohne Bildaufnahme.
+name: Kreisweg und freie Drehpunkte unter OpenGL
 on:
   push:
     branches: [codex/register-13]
 permissions:
   contents: read
-env:
-  TAG: 'release-1.3.0.0'
-  STAND: '82ad71ebef53ae8da56f5f2016915e87e78316d2ebe8445c88e7f991de3a53b4'
 jobs:
-  seiten:
+  spielwelt:
     if: github.repository == 'themakina/Bloom-Prosper'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Geprüfte Abhängigkeiten aus dem Projekt holen
-        run: |
-          git clone --single-branch --branch main "https://github.com/$GITHUB_REPOSITORY.git" src
-          test "$(git -C src rev-parse HEAD)" = "$STAND"
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
-        with:
-          node-version: '26.15.1'
-      - name: Lesbarkeit, Sprungziele und Download in Chromium bei 390 und 1440 Pixeln
-        working-directory: src/vorschau/browser
-        run: |
-          set -euo pipefail
-          npm ci --ignore-scripts --no-audit --no-fund
-          npx playwright install --only-shell chromium
-          node --input-type=module <<'JS'
-          import assert from 'node:assert/strict'
-          import { chromium } from 'playwright'
-          const base = 'https://github.com/' + process.env.GITHUB_REPOSITORY
-          const browser = await chromium.launch()
-          try {
-            const page = await browser.newPage({ locale: 'de-DE' })
-            for (const [file,heading] of [['README.md','Bloom & Prosper'],['WEITENTAL.md','Vom ersten Beet zum Hofstand'],['docs/Weitental2/GESTALTUNG.md','Wie wird aus einer Wiese mein eigener Garten?'],['docs/Weitental2/SPIELTIPPS.md','Spieltipps für Hof und Garten'],['CHANGELOG.md','Was ist neu in Bloom & Prosper?']]) {
-              const res = await page.goto(base+'/blob/main/'+file, { waitUntil: 'domcontentloaded' })
-              assert.equal(res.status(),200)
-              const article = page.locator('article.markdown-body').first()
-              await article.waitFor({state:'visible', timeout:40000})
-              assert.equal((await article.locator('h1').first().innerText()).trim(),heading)
-              assert.ok((await article.innerText()).includes(file.endsWith('GESTALTUNG.md')?'Cities':file.endsWith('SPIELTIPPS.md')?'Blühsaum':'1.3.0.0'))
-              for (const width of [390,1440]) {
-                await page.setViewportSize({width,height:900})
-                await page.evaluate(() => document.fonts.ready)
-                await page.evaluate(() => new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
-                const view=await article.evaluate(node => ({
-                  textWidth: node.clientWidth,
-                  scrollWidth: node.scrollWidth,
-                  font: parseFloat(getComputedStyle(node.querySelector('p')).fontSize),
-                  headings: node.querySelectorAll('h2').length,
-                  download: !!node.querySelector('a[href$="/releases/latest"]'),
-                  navigation: Array.from(node.querySelectorAll('a[href]')).some(a=>a.href.includes('WEITENTAL.md')),
-                  brokenAnchors: Array.from(node.querySelectorAll('a[href^="#"]:not(.anchor)')).filter(a=>{
-                    const id=decodeURIComponent(a.hash.slice(1))
-                    return id && !document.getElementById(id) && !document.getElementById('user-content-'+id)
-                  }).map(a=>a.hash)
-                }))
-                console.log(file, width, JSON.stringify(view))
-                assert.ok(view.textWidth>180 && view.textWidth<=width && view.scrollWidth<=view.textWidth+2 && view.font>=14 && view.headings>1)
-                if (file==='README.md') assert.ok(view.download && view.navigation)
-                assert.deepEqual(view.brokenAnchors,[])
-              }
-            }
-          } finally {
-            await browser.close()
-          }
-          JS
-  verweise:
-    if: github.repository == 'themakina/Bloom-Prosper'
-    runs-on: ubuntu-latest
-    timeout-minutes: 18
-    steps:
-      - name: Externe Ziele und unveränderte Windows-Prüfsumme nach der Übernahme
+    timeout-minutes: 26
+    env:
+      STAND: 'fc340c42fc1dc2aec3aa39202e7035d14625dccb89cf5201dc53520ae064848e'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    defaults:
+      run:
         shell: bash
+    steps:
+      - name: Geprüften Spielcode holen
+        run: |
+          git clone --branch codex/genau-platzieren "https://github.com/$GITHUB_REPOSITORY.git" src
+          cd src
+          git checkout --detach "$STAND"
+          test "$(git rev-parse HEAD)" = "$STAND"
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: 11.0.x
+      - name: Kreisweg und freie Drehpunkte mit echten Mausereignissen prüfen
+        working-directory: src
         run: |
           set -euo pipefail
-          git clone --branch main "https://github.com/$GITHUB_REPOSITORY.git" src
-          cd src
-          test "$(git rev-parse HEAD)" = "$STAND"
-          test "$(git rev-parse "refs/tags/$TAG")" = "5792c325e23ccd52c063627c7156358fb1bf5cdcbdb9e3e4a684120c984d46a2"
-          python3 -u -B native/Tools/dokulinks.py --extern --download
+          python3 -B native/Tools/godot_holen.py "$RUNNER_TEMP/godot" | tee "$RUNNER_TEMP/godot.txt"
+          GODOT=$(sed -n 's/^GODOT=//p' "$RUNNER_TEMP/godot.txt")
+          dotnet build native/Tal -m:1 -v:q
+          "$GODOT" --headless --path native/Tal --import
+          log="$RUNNER_TEMP/wiese.log"
+          BLOOM_TAL_QA=$(mktemp -d) timeout 1020 xvfb-run -a "$GODOT" --path native/Tal \
+            --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy \
+            --windowed --resolution 1280x720 --disable-vsync --fixed-fps 60 \
+            -- --tal-check --tal-gestalten 2>&1 | tee "$log"
+          if grep -E '^(ERROR|FEHLER|SHADER ERROR|Unhandled exception|SCRIPT ERROR)' "$log"; then exit 1; fi
+          grep -q 'Mesa.*llvmpipe' "$log"
+          grep -q '^OK RUNDPINSEL ·' "$log"
+
+          grep -q '^OK KREISWEG ·' "$log"
+          grep -q '^OK FEINBAU ·' "$log"
+          grep -q '^OK WERKZEUGHILFE ·' "$log"
 

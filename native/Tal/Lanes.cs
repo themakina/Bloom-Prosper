@@ -20,7 +20,7 @@ public static class Lanes  // ↳ Definiert die Klasse Lanes
         if(b.Kind=="path"){  // ↳ Führt den Zweig aus, wenn b.Kind=="path"
         // A change to a neighbouring tile must not reshuffle the stones underfoot.
         int pattern=(b.At.X*3+b.At.Z+2*((b.At.X>>2)^(b.At.Z>>2)))&3;  // ↳ Initialisiert pattern mit (b.At.X*3+b.At.Z+2*((b.At.X>>2)^(b.At.Z>>2…
-        var flat=b.Pavers&&b.Owner!=1  // ↳ Initialisiert flat mit je nach b.Pavers&&b.Owner!=1 entweder (slabs[mask… oder ((b.Pavers?flags:…
+        var flat=b.Arc is {} arc?CurvePiece(arc,b.At,b.Pavers,mask):b.Pavers&&b.Owner!=1  // ↳ Ermittelt flat für Model.
             ?(slabs[mask,pattern]??=Road(mask,true,pattern))  // ↳ Ergänzt den Wert für flat
             :((b.Pavers?flags:gravel)[mask]??=Road(mask,b.Pavers));  // ↳ Ergänzt den Wert für flat
         var lane=new MeshInstance3D{  // ↳ Initialisiert lane mit ein neues Objekt vom Typ MeshInstance3D
@@ -79,6 +79,20 @@ public static class Lanes  // ↳ Definiert die Klasse Lanes
         road.SurfaceSetMaterial(0,flat.SurfaceGetMaterial(0));  // ↳ Ruft road.SurfaceSetMaterial auf
         return road;  // ↳ Liefert road
     }  // ↳ Ende von OnSlope
+
+    static ArrayMesh CurvePiece(CircularWalk arc,Cell at,bool paved,int mask){  // ↳ Baut den sichtbaren Anteil des Kreiswegs aus seinen geschnittenen Polygonen.
+        Geometry g=new();  // ↳ Ergänzt CurvePiece um Geometry g=new();
+        foreach(var polygon in arc.Layout().Tiles[at]){  // ↳ Steuert die Schleife mit var polygon in arc.Layout().Tiles[at])
+            int first=-1;  // ↳ Setzt first auf -1;
+            foreach(var v in polygon){  // ↳ Steuert die Schleife mit var v in polygon)
+                int point=g.Add(new(v.At.X-at.X-.5f,v.Height,v.At.Y-at.Z-.5f),Y,new(v.Cover,0),Colors.White);  // ↳ Setzt point auf g.Add(new(v.At.X-at.X-.5f,v.Height…
+                if(first<0)first=point;  // ↳ Prüft die Bedingung (first<0)first=point;
+                if(point>first+1)g.Face(first,point-1,point,Y);  // ↳ Prüft die Bedingung (point>first+1)g.Face(first,point-1,point,Y);
+            }
+        }
+        g.Dress(mask,paved,-1);  // ↳ Ruft g.Dress auf.
+        return g.Bake(stone??=GravelMaterial());  // ↳ Liefert g.Bake(stone??=GravelMaterial())
+    }  // ↳ Ende von CurvePiece
 
     sealed class Geometry  // ↳ Definiert die Klasse Geometry
     {  // ↳ Beginn von Geometry
