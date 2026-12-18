@@ -256,6 +256,10 @@ LOG.update(Rueckgabekern='Marktrueckgabe-Linux',Rueckgabespiel='Marktrueckgabe-L
 PROBE_TYPES.update(Rueckgabekern='Kern',Rueckgabespiel='Spiel')  # ↳ Trennt die Belegprüfung von der Bedienung am Schalter.
 EVIDENCE.update(Rueckgabekern='Erstattung und Bestand im Linux-Kernlauf',Rueckgabespiel='Rückgabe im Linux-Client ohne Bildausgabe')  # ↳ Beschreibt die beiden automatisierten Rückgabeproben.
 
+LOG.update(Luftspiel='WieseOhnePollendreiecke-Linux')  # ↳ Verknüpft die Windprobe und die zusätzliche Grafikprobe mit demselben Spielstand.
+PROBE_TYPES.update(Luftspiel='Spiel')  # ↳ Die Proben prüfen den Godot-Client auf Linux.
+EVIDENCE.update(Luftspiel='Umgebungsdetails im Linux-Client ohne Bildausgabe')  # ↳ Trennt die automatisierte Prüfung der Szene von einer Sichtprüfung.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
