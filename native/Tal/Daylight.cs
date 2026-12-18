@@ -140,6 +140,10 @@ public partial class WorldView
         weather.SkyLight(sky,overcast,Eye.Far);
         var d=sky.Direction;
         RenderingServer.GlobalShaderParameterSet("bp_light",new Vector4(d.X,d.Y,d.Z,day));
+        // Sky fog for the visible sky in the GL renderer, see SkyLight.Atmosphere.
+        var fog=env.FogLightColor.SrgbToLinear()*env.FogLightEnergy;
+        RenderingServer.GlobalShaderParameterSet("bp_sky_fog",new Vector4(fog.R,fog.G,fog.B,env.FogEnabled?env.FogSkyAffect:0));
+        RenderingServer.GlobalShaderParameterSet("bp_sky_sun",SkySun(sun.LightColor,sun.LightEnergy,env.FogSunScatter,env.FogAerialPerspective));
         RenderingServer.GlobalShaderParameterSet("bp_weather",new Vector4(moisture,
             weather.Rain,v.SnowCover,overcast));
         // Keep cultivar, grass and tree responses aligned with the same weather.
