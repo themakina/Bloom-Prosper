@@ -48,6 +48,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var outline=stroke.ToHashSet();  // ↳ Initialisiert outline mit stroke.ToHashSet()
         var tint=App.RoadOK?Mint:Coral;  // ↳ Initialisiert tint mit je nach App.RoadOK entweder Mint oder Coral
         var existing=S.Sites.Where(b=>b.Owner==0&&b.Kind==App.Plan).Select(b=>b.At).ToHashSet();  // ↳ Initialisiert existing mit S.Sites.Where(b=>b.Owner==0&&b.Kind==App…
+        if(App.Radial&&App.ArcPreview is {} arc){  // ↳ Prüft die Bedingung (App.Radial&&App.ArcPreview is {} arc)
+            ArcMarks(arc,existing,tint);  // ↳ Ruft ArcMarks auf.
+            return;  // ↳ Beendet den Aufruf.
+        }  // ↳ Ende von SketchMarks
         foreach(var p in stroke){  // ↳ Verarbeitet jedes p aus stroke
             int edges=(outline.Contains(p.Offset(0,-1))?0:1)|(outline.Contains(p.Offset(1,0))?0:2)|  // ↳ Initialisiert edges mit (outline.Contains(p.Offset(0,-1))?0:1)|…
                 (outline.Contains(p.Offset(0,1))?0:4)|(outline.Contains(p.Offset(-1,0))?0:8);  // ↳ Ergänzt den Wert für edges
@@ -138,28 +142,68 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             blocked:stop?plan!.Hint:(App.Draft!=null&&nBeds>0)?null:"Markiere einen freien Platz auf deiner Wiese.",primary:true);  // ↳ Legt den Eintrag blocked fest.
     }  // ↳ Ende von GardenPanel
 
+    void ArcMarks(CircularWalk arc,HashSet<Cell> existing,Color tint){  // ↳ Projiziert die tatsächlichen Wegflächen, die Mittellinie und die beiden Enden.
+        var shape=arc.Layout();  // ↳ Ermittelt shape für ArcMarks.
+        if(shape.Spine.Count<2){  // ↳ Prüft die Bedingung (shape.Spine.Count<2)
+            Boundary(arc.Start.X,arc.Start.Z,1,1,Ochre,.22f,2);  // ↳ Ruft Boundary auf.
+            if(arc.End!=arc.Start)Boundary(arc.End.X,arc.End.Z,1,1,Coral,.22f,2);  // ↳ Prüft die Bedingung (arc.End!=arc.Start)Boundary(arc.End.X,arc.End.Z…
+            return;  // ↳ Beendet den Aufruf.
+        }  // ↳ Ende von ArcMarks
+        foreach(var (cell,patches) in shape.Tiles){  // ↳ Steuert die Schleife mit var (cell,patches) in shape.Tiles)
+            Color[] color=[(existing.Contains(cell)?Ice:tint) with{A=.52f}];  // ↳ Ergänzt ArcMarks um Color[]…
+            foreach(var patch in patches){  // ↳ Steuert die Schleife mit var patch in patches)
+                Vector2 a=default,b=default;  // ↳ Ergänzt ArcMarks um Vector2 a=default,b=default;
+                for(int i=0;i<patch.Count;i++){  // ↳ Steuert die Schleife mit int i=0;i<patch.Count;i++)
+                    var v=patch[i].At;  // ↳ Ermittelt v für ArcMarks.
+                    var point=View.OnGround(new(v.X,.14f,v.Y));  // ↳ Ermittelt point für ArcMarks.
+                    if(View.Eye.IsPositionBehind(point))break;  // ↳ Prüft die Bedingung (View.Eye.IsPositionBehind(point))break;
+                    var c=View.Eye.UnprojectPosition(point);  // ↳ Ermittelt c für ArcMarks.
+                    if(i==0)a=c;  // ↳ Prüft die Bedingung (i==0)a=c;
+                    if(i>=2)DrawPrimitive([a,b,c],color,[]);  // ↳ Prüft die Bedingung (i>=2)DrawPrimitive([a,b,c],color,[]);
+                    b=c;  // ↳ Setzt b auf c;
+                }  // ↳ Ende von ArcMarks
+            }  // ↳ Ende von ArcMarks
+        }  // ↳ Ende von ArcMarks
+        Vector2[] line=new Vector2[shape.Spine.Count];  // ↳ Ergänzt ArcMarks um Vector2[] line=new…
+        for(int i=0;i<line.Length;i++){  // ↳ Steuert die Schleife mit int i=0;i<line.Length;i++)
+            var p=shape.Spine[i];  // ↳ Ermittelt p für ArcMarks.
+            var v=View.OnGround(new(p.X,.17f,p.Y));  // ↳ Ermittelt v für ArcMarks.
+            if(View.Eye.IsPositionBehind(v))return;  // ↳ Prüft die Bedingung (View.Eye.IsPositionBehind(v))return;
+            line[i]=View.Eye.UnprojectPosition(v);  // ↳ Setzt line[i] auf View.Eye.UnprojectPosition(v);
+        }  // ↳ Ende von ArcMarks
+        DrawPolyline(line,Pine,4,true);DrawPolyline(line,tint,2,true);  // ↳ Zeichnet die Orientierungshilfe in der Weltansicht.
+        DrawCircle(line[0],5,Milk);DrawCircle(line[^1],5,tint);  // ↳ Ruft DrawCircle auf.
+    }  // ↳ Ende von ArcMarks
     void LaneControls()  // ↳ Definiert die Aktion LaneControls
     {  // ↳ Beginn von LaneControls
-        string[] styles=["Gerade","Kurve","Freihand","Punkte"];  // ↳ Initialisiert styles mit ["Gerade","Kurve","Freihand","Punkte"]
+        bool path=App.Plan=="path";  // ↳ Setzt path auf App.Plan=="path";
+        string[] styles=path?["Gerade","Kurve","Freihand","Punkte","Radius"]:["Gerade","Kurve","Freihand","Punkte"];  // ↳ Ergänzt LaneControls um string[]…
+        int[] widths=path?[65,58,77,64,67]:[83,83,83,83];  // ↳ Ergänzt LaneControls um int[]…
+        int left=Left;  // ↳ Setzt left auf Left;
         for(int i=0;i<styles.Length;i++){  // ↳ Wiederholt den Schritt, solange i<styles.Length
             int index=i;  // ↳ Initialisiert index mit i
-            ChoiceButton(Left+i*88,449,83,37,styles[i],()=>{  // ↳ Ruft ChoiceButton auf
+            ChoiceButton(left,449,widths[i],37,styles[i],()=>{  // ↳ Ruft ChoiceButton auf.
                 App.ResetDrawing();App.Trace=(Main.TraceMode)index;  // ↳ Ruft App.ResetDrawing auf
-            },(int)App.Trace==i,size:15);  // ↳ Ende von anonyme Funktion
+            },(int)App.Trace==i,size:path?14:15);  // ↳ Ergänzt LaneControls um },(int)App.Trace==i,size:path?14:15)…
+            left+=widths[i]+(path?4:5);  // ↳ Aktualisiert left über += mit widths[i]+(path?4:5);
         }  // ↳ Ende von Zählschleife
         if(App.Plan=="path"){  // ↳ Führt den Zweig aus, wenn App.Plan=="path"
             RangeField("path","Breite",Left,496,Span,App.PathWidth,1,5,n=>{App.PathWidth=n;App.UpdateDraft();},"m");  // ↳ Ruft RangeField auf
-            Choice("paving",Left,543,Span,["Kies     ·     1 €/m²     ·     2,45 m/s","Pflaster     ·     3 €/m²     ·     2,85 m/s"],  // ↳ Ruft Choice auf
+            if(App.Radial){  // ↳ Prüft die Bedingung (App.Radial)
+                RangeField("curve.radius","Radius",Left,539,Span,App.BendRadius,1,72,n=>{App.BendRadius=n;App.UpdateDraft();},"m",hint:"Kleiner Radius für enge Bögen. Der Durchmesser muss mindestens bis zum Ende reichen.");  // ↳ Zeigt „Radius“ mit der zugehörigen Bedienaktion.
+                SwitchButton(Left,585,134,37,"Seite   ·   R",App.FlipBend,on:App.ReverseBend,size:16,control:"Bogenseite wechseln");  // ↳ Zeigt „Seite   ·   R“ mit der zugehörigen Bedienaktion.
+            }  // ↳ Ende von LaneControls
+            Choice("paving",App.Radial?Left+143:Left,App.Radial?585:543,App.Radial?Span-143:Span,App.Radial?["Kies · 1 €/m²","Pflaster · 3 €/m²"]:["Kies     ·     1 €/m²     ·     2,45 m/s","Pflaster     ·     3 €/m²     ·     2,85 m/s"],  // ↳ Ruft Choice auf.
                 App.Pavers?1:0,n=>{App.Pavers=n==1;App.UpdateDraft();},"Nur neu angelegte Stücke werden berechnet.");  // ↳ Übergibt App.Pavers?1:0
         }else{  // ↳ Ende von Bedingung App.Plan=="path"
             Button(Left,504,Span,36,$"Einzelstück drehen    ·    R    {App.PlanTurn*90}°",()=>App.PlanTurn=(App.PlanTurn+1)%4,size:17);  // ↳ Ruft Button auf
             T("Ein Segment pro Meter   ·   2 €",Left,565,Span,16,Fade);  // ↳ Zeichnet den Text „Ein Segment pro Meter  ·  2 €“
         }  // ↳ Ende von Alternativzweig
-        T(App.RoadHint!=""?App.RoadHint:"Strecke auf der Wiese ziehen",Left,602,Span,16,App.RoadOK||App.RoadHint==""?Ink:Rust,true);  // ↳ Ruft T auf
+        T(App.RoadHint!=""?App.RoadHint:"Strecke auf der Wiese ziehen",Left,App.Radial?648:602,Span,App.Radial?15:16,App.RoadOK||App.RoadHint==""?Ink:Rust,true);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
         bool pending=App.Chord!=null||App.Draft!=null;  // ↳ Initialisiert pending mit App.Chord!=null||App.Draft!=null
-        Button(Left,632,132,42,pending?"Verwerfen":"Rücknahme",()=>{if(App.Nodes&&App.Draft!=null)App.ResetDrawing();else App.UndoDrawing();},  // ↳ Ruft Button auf
+        Button(Left,App.Radial?678:632,132,42,pending?"Verwerfen":"Rücknahme",()=>{if(App.Nodes&&App.Draft!=null)App.ResetDrawing();else App.UndoDrawing();},  // ↳ Zeigt „Verwerfen“ mit der zugehörigen Bedienaktion.
             blocked:(pending||V.CanUndoLine)?null:"Es gibt keine Kurve oder neue Strecke zum Zurücknehmen.",size:16,control:pending?"Kurve abbrechen":"Bau zurücknehmen");  // ↳ Übergibt (pending||V.CanUndoLine)?null:"Es gibt…
-        Button(Left+142,632,205,42,"Strecke bauen",App.ConfirmStroke,  // ↳ Bietet „Strecke bauen“ als Aktion an
+        Button(Left+142,App.Radial?678:632,205,42,"Strecke bauen",App.ConfirmStroke,  // ↳ Zeigt „Strecke bauen“ mit der zugehörigen Bedienaktion.
             blocked:(App.Draft!=null&&App.RoadOK)?null:App.Draft==null?"Setze die Punkte der Strecke.":App.ShapeError!=""?App.ShapeError:"Prüfe Zugang, Guthaben und Verlauf.",primary:true,size:17);  // ↳ Übergibt (App.Draft!=null&&App.RoadOK)?null:App…
     }  // ↳ Ende von LaneControls
     void SketchStatus()  // ↳ Definiert die Aktion SketchStatus
@@ -170,10 +214,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             hint=App.Trace switch{  // ↳ Setzt hint auf den passenden Fall für App.Trace
                 Main.TraceMode.Curve when App.Chord!=null=>"Bogen mit der Maus formen. Klicken zum Fixieren.",  // ↳ Für Main.TraceMode.Curve gilt "Bogen mit der Maus formen. Klicken zum…
                 Main.TraceMode.Curve=>"Vom Anfang bis zum Ende ziehen, dann Bogen formen.",  // ↳ Für Main.TraceMode.Curve gilt "Vom Anfang bis zum Ende ziehen, dann…
+                Main.TraceMode.Radius=>"Vom Anfang zum Ende ziehen. R wechselt die Bogenseite.",  // ↳ Ergänzt SketchStatus um Main.TraceMode.Radius=>"Vom Anfang…
                 Main.TraceMode.Freehand=>"Maustaste halten und frei zeichnen. Loslassen zum Planen.",  // ↳ Für Main.TraceMode.Freehand gilt "Maustaste halten und frei zeichnen.…
                 _=>"Klicken oder eine gerade Strecke ziehen."  // ↳ Für _ gilt "Klicken oder eine gerade Strecke ziehen."
             };  // ↳ Ende von Bedingung App.LaneTool
-            if(App.Draft!=null)hint="Entwurf anpassen, dann bestätigen. Esc verwirft.";  // ↳ Setzt hint auf "Entwurf anpassen, dann bestätigen. Esc…, falls App.Draft!=null
+            if(App.Draft!=null)hint=App.Radial?"Radius und Breite anpassen. R wechselt die Seite. Enter baut.":"Entwurf anpassen, dann bestätigen. Esc verwirft.";  // ↳ Prüft die Bedingung (App.Draft!=null)hint=App.Radial?"Radius und…
             detail=App.RoadHint!=""?App.RoadHint:App.Plan=="path"?"Kiesweg   ·   1 € je m²":"Holzzaun   ·   2 € je Segment";  // ↳ Setzt detail auf je nach App.RoadHint!="" entweder App.RoadHint oder App.Plan=…
             issue=!App.RoadOK&&App.RoadHint!="";  // ↳ Setzt issue auf !App.RoadOK&&App.RoadHint!=""
         }else{  // ↳ Ende von Bedingung App.LaneTool
@@ -193,8 +238,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     void PhaseTray(){  // ↳ Definiert die Aktion PhaseTray
+        if(App.FreeLocation&&App.Anchor is Cell cell&&App.Pivot is FinePoint point){  // ↳ Prüft die Bedingung (App.FreeLocation&&App.Anchor is Cell…
+            int x=cell.X*100+point.X,z=cell.Z*100+point.Z;  // ↳ Setzt x auf cell.X*100+point.X,z=cell.Z*100+po…
+            Card(436,562,729,51,Pine,13);  // ↳ Ruft Card auf.
+            RangeField("centre.x","Ost",449,569,342,x,-3600,3599,v=>App.Nudge(v-x,0),"cm",dark:true,hint:"Lage der Mitte ab der Kartenmitte. Negative Werte liegen westlich.");  // ↳ Zeigt „Ost“ mit der zugehörigen Bedienaktion.
+            RangeField("centre.z","Süd",807,569,342,z,-3600,3599,v=>App.Nudge(0,v-z),"cm",dark:true,hint:"Lage der Mitte ab der Kartenmitte. Negative Werte liegen nördlich.");  // ↳ Zeigt „Süd“ mit der zugehörigen Bedienaktion.
+        }  // ↳ Ende von PhaseTray
         if(!App.CanPlan)return;  // ↳ Beendet den Aufruf, falls !App.CanPlan
-        bool active=(App.Draft!=null||App.Anchor!=null)&&App.ShapeError=="";  // ↳ Initialisiert active mit (App.Draft!=null||App.Anchor!=null)&&App…
+        bool active=(App.Draft!=null||App.Anchor!=null)&&App.ShapeError==""&&(!App.Radial||App.ActivePhase()!=null);  // ↳ Setzt active auf (App.Draft!=null||App.Anchor!=null…
         if(!active&&V.PhaseCount==0)return;  // ↳ Beendet den Aufruf, falls !active&&V.PhaseCount==0
         int index=Math.Clamp(App.PhaseIndex,0,Math.Max(0,V.PhaseCount-1));  // ↳ Initialisiert index mit den begrenzten Wert aus (App.PhaseIndex,0,Math.Max(0,V…
         var b=S.Plans?.ElementAtOrDefault(index);  // ↳ Initialisiert b mit S.Plans?.ElementAtOrDefault(index)

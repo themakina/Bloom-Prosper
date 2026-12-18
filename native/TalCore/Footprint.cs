@@ -1,18 +1,29 @@
 using System.Text.Json.Serialization;  // ↳ Importiert System.Text.Json.Serialization
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
+// Zentimeter ab der nordwestlichen Ecke der Ankerzelle, unabhängig vom Drehwinkel.
+public readonly record struct FinePoint(int X,int Z)  // ↳ Bewahrt die genaue Lage innerhalb eines Meters in ganzen Zentimetern.
+{  // ↳ Beginn von Footprint
+    internal bool ValidFor(string kind)=>Site.Rotatable(kind)&&X is >=0 and <100&&Z is >=0 and <100;  // ↳ Lässt nur Drehpunkte der dafür vorgesehenen Gebäude zu.
+    public static (Cell Cell,FinePoint Point) Split(int x,int z){  // ↳ Teilt Zentimeter auch westlich und nördlich der Kartenmitte korrekt auf.
+        int left=(int)Math.Floor(x/100d),top=(int)Math.Floor(z/100d);  // ↳ Setzt left auf (int)Math.Floor(x/100d),top=(int)M…
+        return (new(left,top),new(x-100*left,z-100*top));  // ↳ Liefert (new(left,top),new(x-100*left,z-100*top))
+    }  // ↳ Ende von ValidFor
+}  // ↳ Ende von ValidFor
+
 // Old cardinal sites retain their north-west cell and their original door.
 // Oblique ones store an occupied pivot cell so every tool can still act at Site.At.
 public sealed partial record Site  // ↳ Definiert den Datensatz Site
 {  // ↳ Beginn von Site
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Skew {get;init;}  // ↳ Definiert die Eigenschaft Skew vom Typ int
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Skew {get;init;}  // ↳ Ergänzt ValidFor um [JsonIgnore(Condition=JsonIgnoreCond…
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public FinePoint? Pivot {get;init;}  // ↳ Ergänzt ValidFor um [JsonIgnore(Condition=JsonIgnoreCond…
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int ExtraRows {get;init;}  // ↳ Definiert die Eigenschaft ExtraRows vom Typ int
     public int Degrees=>Dir*90+Skew;  // ↳ Degrees liefert Dir*90+Skew
     public int Rows=>ExtraRows+1;  // ↳ Rows liefert ExtraRows+1
     public int Modules=>Bays*Rows;  // ↳ Modules liefert Bays*Rows
     public int Width=>Form?.Width??Spec.Width*Bays-Basin;  // ↳ Width liefert Form?.Width oder ersatzweise Spec.Width*Bays-Basi…
     public int Depth=>Form?.Depth??(Basin==0?Spec.Depth*Rows:4);  // ↳ Depth liefert Form?.Depth oder ersatzweise (Basin==0?Spec…
-    public bool Angled=>Skew!=0;  // ↳ Angled liefert Skew!=0
+    public bool Angled=>Skew!=0||Pivot.HasValue;  // ↳ Ermittelt Angled für die aktuelle Auswahl.
     public static bool Rotatable(string kind)=>kind is "shed" or "glass" or "stand" or "kitchen" or "coop" or "pump" or "pond" or "terrace";  // ↳ Rotatable liefert kind is "shed" or "glass" or "stand" or…
     public static bool FitsStyle(string kind,int skew,int extraRows)=>  // ↳ FitsStyle liefert (skew==0||skew is >0 and <90&&Rotatable…
         (skew==0||skew is >0 and <90&&Rotatable(kind))&&  // ↳ Verknüpft die Teilausdrücke mit &&
