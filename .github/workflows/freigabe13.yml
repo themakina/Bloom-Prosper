@@ -1,128 +1,113 @@
-name: Windows 1.3 bauen und Entwurf prüfen
+# Gilt ausschließlich für das bereits geprüfte Windows-Paket der Version 1.3.0.0.
+name: Freigabe und öffentlicher Download 1.3.0.0
 on:
   push:
     branches: [codex/freigabe-13]
 permissions:
-  contents: write
-concurrency: windows-freigabe-13
+  contents: read
 env:
-  TAG: release-1.3.0.0
-  STAND: '4fca0f9ac6584acccfab705b06c5f97ecd6749fa89c8bc086e7846c05b0e6acb'
+  TAG: 'release-1.3.0.0'
+  STAND: '5792c325e23ccd52c063627c7156358fb1bf5cdcbdb9e3e4a684120c984d46a2'
+  BAUM: '4038f552d16ce3cafafb5b29c56840f98e8ce43f179e6518d77e653e1dcdc043'
+  QUELLE: '4fca0f9ac6584acccfab705b06c5f97ecd6749fa89c8bc086e7846c05b0e6acb'
+  ARCHIV: 'Bloom-Prosper-1.3.0.0-Windows-x64.zip'
+  HASH: '1d1e57603c9cc4614eb873c49831919f0769bdc91c10f428330c74e16e3aa9d1'
+  GROESSE: '288119831'
+  ENTWURF: '488509010'
+  LAUF: '50395383424'
 jobs:
-  paket:
+  freigabe:
     if: github.repository == 'themakina/Bloom-Prosper'
-    runs-on: windows-latest
-    timeout-minutes: 120
-    steps:
-      - run: git config --global core.autocrlf false
-      # Das Repository nutzt SHA-256-Objekte, actions/checkout kann das nicht.
-      - name: Exakt geprüften Spielcode für die Windows-Ausgabe holen
-        run: |
-          git --version
-          git clone --branch codex/integration-13 "https://github.com/$env:GITHUB_REPOSITORY.git" src
-          git -C src checkout --detach $env:STAND
-          if ($LASTEXITCODE -ne 0 -or (git -C src rev-parse HEAD) -ne $env:STAND) { throw 'Falscher Spielstand' }
-          git -C src log -1 --format=%H
-      # .NET 8 für Tags bis 1.1.0.0 (Godot 4.5.1), .NET 11 ab Godot 4.8.
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          dotnet-version: |
-            8.0.x
-            11.0.x
-      - name: Godot .NET und Exportvorlagen passend zum Quellstand
-        shell: pwsh
-        run: |
-          $ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'
-          # Die Engine folgt dem Godot.NET.Sdk im Quellstand des Tags, so bauen ältere Tags mit ihrer eigenen Version.
-          $sdk=[regex]::Match((Get-Content -Raw src/native/Tal/BloomAndProsper.csproj),'Godot\.NET\.Sdk/([0-9.]+)').Groups[1].Value
-          if(-not $sdk){ throw 'Godot.NET.Sdk-Version im Quellstand nicht gefunden' }
-          $v=$sdk -replace '\.0$',''
-          $base="https://github.com/godotengine/godot/releases/download/$v-stable"
-          New-Item -ItemType Directory tools | Out-Null
-          curl.exe -sSfL -o tools/SHA512-SUMS.txt "$base/SHA512-SUMS.txt"
-          $sums=Get-Content tools/SHA512-SUMS.txt
-          $files=[ordered]@{ 'tools/godot.zip'="Godot_v$v-stable_mono_win64.zip"; 'tools/tpl.zip'="Godot_v$v-stable_mono_export_templates.tpz" }
-          foreach($k in $files.Keys){
-            curl.exe -sSfL -o $k "$base/$($files[$k])"
-            $line=$sums | Where-Object { $_ -match ('\s' + [regex]::Escape($files[$k]) + '$') } | Select-Object -First 1
-            if(-not $line){ throw "Keine Prüfsumme für $($files[$k])" }
-            $want=($line -split '\s+')[0].ToLowerInvariant()
-            $have=(Get-FileHash $k -Algorithm SHA512).Hash.ToLowerInvariant()
-            if($want -ne $have){ throw "Prüfsumme stimmt nicht: $($files[$k])" }
-            "SHA512 geprüft: $($files[$k])"
-          }
-          Expand-Archive tools/godot.zip tools/godot
-          Expand-Archive tools/tpl.zip tools/tpl
-          $t=Join-Path $env:APPDATA "Godot/export_templates/$v.stable.mono"
-          New-Item -ItemType Directory $t -Force | Out-Null
-          Move-Item tools/tpl/templates/* $t
-          $g=(Get-ChildItem tools/godot -Recurse -Filter '*_console.exe' | Select-Object -First 1).FullName
-          "GODOT=$g" >> $env:GITHUB_ENV
-          & $g --version
-      - name: Bauen und exportieren
-        shell: pwsh
-        working-directory: src
-        run: |
-          pwsh -NoProfile -File native/TalTests/Build-Weitental.ps1 -Godot $env:GODOT -Output "$env:GITHUB_WORKSPACE/Pruefung" -Gezielt *>&1 | Tee-Object -FilePath ../Build.txt
-          if ($LASTEXITCODE -ne 0) { throw "Build-Weitental.ps1 endete mit $LASTEXITCODE" }
-          $zip=(Select-String -Path ../Build.txt -Pattern '^ZIP=(.+)$' | Select-Object -Last 1).Matches[0].Groups[1].Value
-          "ZIP=$zip" >> $env:GITHUB_ENV
-      - name: Archiv prüfen
-        shell: pwsh
-        working-directory: src
-        run: |
-          $env:PYTHONIOENCODING='utf-8'
-          python -B native/TalTests/check_package.py "$env:ZIP" --compare
-          if ($LASTEXITCODE -ne 0) { throw 'check_package.py' }
-      - name: Entpacktes Spiel starten
-        shell: pwsh
-        run: |
-          Expand-Archive -LiteralPath $env:ZIP -DestinationPath Spiel
-          $dir=(Get-ChildItem Spiel -Directory | Select-Object -First 1).FullName
-          pwsh -NoProfile -File (Join-Path $dir 'Spieltest.ps1') -TimeoutSeconds 900 -Referenz29 (Resolve-Path src/native/TalTests/Fixtures).Path
-          if ($LASTEXITCODE -ne 0) { throw "Spieltest.ps1 endete mit $LASTEXITCODE" }
-      - name: Geprüftes Windows-Archiv mit Prüfsumme als unveröffentlichten Entwurf speichern
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
         shell: bash
+    steps:
+      - name: Freigabestand mit geprüftem Spielcode und Windows-Export vergleichen
+        run: |
+          set -euo pipefail
+          git clone --branch main "https://github.com/$GITHUB_REPOSITORY.git" src
+          cd src
+          test "$(git rev-parse HEAD)" = "$STAND"
+          test "$(git rev-parse HEAD^{tree})" = "$BAUM"
+          git merge-base --is-ancestor "$QUELLE" "$STAND"
+          git diff --exit-code "$QUELLE" "$STAND" -- native/Tal native/TalCore native/TalTests native/Core native/Checks native/Licenses global.json native/Directory.Build.props
+          git diff --name-only "$QUELLE" "$STAND" > ../abweichungen
+          if grep -Ev '^(docs/|[A-Za-z_.-]+\.(md|html|tsv)|vorschau/README.md|native/Tools/(register3d|check_registry|dokulinks)\.py)$|^docs/' ../abweichungen; then exit 1; fi
+          grep -Fx "SHA256 $HASH $ARCHIV" docs/Weitental2/Freigaben/Windows-1.3.0.0.txt
+          grep -Fx "Spielcode $QUELLE" docs/Weitental2/Tests31/Freigabe-1.3-Linux.txt
+          git status --short --branch
+          python3 -B native/Tools/dokulinks.py
+      - name: Entwurf und beide Anhänge erneut prüfen
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          zip=$(cygpath -u "$ZIP")
-          name=$(basename "$zip")
-          test "$name" = "Bloom-Prosper-1.3.0.0-Windows-x64.zip"
-          digest=$(sha256sum "$zip" | cut -d ' ' -f1)
-          echo "$digest  $name" > SHA256SUMS.txt
-          echo "SHA256 $digest $name"
-          cat > Hinweise.md <<'END_NOTES'
-          ## Mehr Platz im Beet, mehr Auswahl bei der Saat
-          
-          Zeichne die Form deines Beets selbst, teile es für eine Mischkultur auf und ernte die Bereiche getrennt. Wähle zwischen Hochbeet und ebenerdigem Beet. Schnittlauch, Lavendel und Pfefferminze treiben nach einem Rückschnitt wieder aus.
-          
-          - Bei **Heute am Hof** führt eine Frostwarnung zum passenden Vliesvorschlag. Du entscheidest vor der Zahlung.
-          - Über die Beetkarte kannst du gießen und Saat gewinnen. Der Pflanzenrat bleibt für die genaue Dosierung erreichbar.
-          - In der Saatgutbank kannst du freie eigene Saat verwerfen. Mit steigendem Hofrang kommen bei der Auslese bis zu fünf Nachkommen in die Auswahl.
-          - Bei dringender Arbeit vor Dienstschluss nennt die Hofpost den Preis einer Überstunde.
-          - Unbenutzte Ware kannst du im Fachmarkt gegen Beleg zurückgeben. Die Erstattung berücksichtigt Mengenrabatte und Angebote.
-          
-          ## Unter Windows spielen
-          
-          [Bloom-Prosper-1.3.0.0-Windows-x64.zip](https://github.com/themakina/Bloom-Prosper/releases/download/release-1.3.0.0/Bloom-Prosper-1.3.0.0-Windows-x64.zip) · [SHA256SUMS.txt](https://github.com/themakina/Bloom-Prosper/releases/download/release-1.3.0.0/SHA256SUMS.txt)
-          
-          Entpacke die ganze ZIP und starte **BloomAndProsper.exe** im entpackten Ordner. Die .NET-Laufzeit ist enthalten. Mit **F1** öffnest du die Spielhilfe.
-          
-          [Spielanleitung](https://github.com/themakina/Bloom-Prosper/blob/release-1.3.0.0/WEITENTAL.md) · [Änderungen](https://github.com/themakina/Bloom-Prosper/blob/release-1.3.0.0/CHANGELOG.md) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/blob/release-1.3.0.0/docs/Weitental2/TESTING.md)
-          END_NOTES
-          # Erst nach der Integration auf main wird der Entwurf veröffentlicht.
-          gh release create "$TAG" "$zip" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target main --draft --title "1.3.0.0 · Freie Beete, Mischkultur und Rückgaben" --notes-file Hinweise.md
-          rid=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.tag_name == "release-1.3.0.0" and .draft == true) | .id')
-          [[ "$rid" =~ ^[0-9]+$ ]]
-          echo "ENTWURF=$rid"
-          gh api "repos/$GITHUB_REPOSITORY/releases/$rid/assets" --jq '.[] | [.name,.size,.digest,.state] | @tsv'
-          mkdir Pruefdownload
-          for file in "$name" SHA256SUMS.txt; do
-            asset=$(gh api "repos/$GITHUB_REPOSITORY/releases/$rid/assets" --jq ".[] | select(.name == \"$file\" and .state == \"uploaded\") | .id")
-            [[ "$asset" =~ ^[0-9]+$ ]]
-            gh api "repos/$GITHUB_REPOSITORY/releases/assets/$asset" -H "Accept: application/octet-stream" > "Pruefdownload/$file"
+          api="repos/$GITHUB_REPOSITORY/releases"
+          gh api "$api/$ENTWURF" > entwurf.json
+          jq -e --arg tag "$TAG" --arg zip "$ARCHIV" --arg hash "sha256:$HASH" --argjson bytes "$GROESSE" '
+            .draft and (.prerelease | not) and .tag_name==$tag and (.assets | length)==2 and
+            (.body|contains("/releases/download/"+$tag+"/"+$zip)) and (.body|contains("/releases/download/"+$tag+"/SHA256SUMS.txt")) and
+            (.assets|all(.state=="uploaded")) and any(.assets[]; .name==$zip and .size==$bytes and .digest==$hash)' entwurf.json
+          for name in "$ARCHIV" SHA256SUMS.txt; do
+            id=$(jq -er --arg name "$name" '.assets[]|select(.name==$name)|.id' entwurf.json)
+            gh api "$api/assets/$id" -H "Accept: application/octet-stream" > "$name"
           done
-          cmp SHA256SUMS.txt Pruefdownload/SHA256SUMS.txt
-          (cd Pruefdownload && sha256sum --check SHA256SUMS.txt)
+          printf '%s  %s\n' "$HASH" "$ARCHIV" | cmp - SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+          gh api "$api/latest" --jq .tag_name > bisher
+          grep -Fx release-1.2.0.0 bisher
+      - name: Erfolgreichen main-Lauf abwarten, dann Tag setzen und Entwurf veröffentlichen
+        working-directory: src
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          for i in {1..72}; do
+            gh api "$api/actions/runs/$LAUF" > ../lauf.json
+            jq -e --arg sha "$STAND" '.head_sha==$sha and .head_branch=="main" and .event=="push" and .name=="Prüfung"' ../lauf.json > /dev/null
+            jq -e '.status=="completed"' ../lauf.json > /dev/null && break
+            sleep 15
+          done
+          jq -e '.conclusion=="success"' ../lauf.json
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$STAND"
+          test "$(gh api "$api/releases/$ENTWURF" --jq .draft)" = "true"
+          gh auth setup-git
+          if git show-ref --verify --quiet "refs/tags/$TAG"; then
+            test "$(git rev-parse "refs/tags/$TAG")" = "$STAND"
+          else
+            git tag "$TAG" "$STAND"
+            git push origin "refs/tags/$TAG"
+          fi
+          test "$(git ls-remote origin "refs/tags/$TAG" | cut -f1)" = "$STAND"
+          gh api --method PATCH "$api/releases/$ENTWURF" -F draft=false -F prerelease=false -f make_latest=true -f target_commitish="$STAND" --jq '[.id,.html_url,.published_at,.tag_name,.draft,.prerelease]'
+          gh api "$api/releases/tags/$TAG" --jq '.assets[]|[.browser_download_url,.state,.size,.digest]|@tsv'
+          for i in {1..12}; do
+            test "$(gh api "$api/releases/latest" --jq .id)" = "$ENTWURF" && exit 0
+            sleep 5
+          done
+          exit 1
+  download:
+    needs: freigabe
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Öffentliche ZIP und SHA-256 vom freigegebenen Hauptzweig aus prüfen
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --branch main "https://github.com/$GITHUB_REPOSITORY.git" src
+          cd src
+          test "$(git rev-parse HEAD)" = "$STAND"
+          test "$(git rev-parse "refs/tags/$TAG")" = "$STAND"
+          python3 -B native/Tools/projektstand.py --streng
+          for i in {1..6}; do
+            if python3 -B native/Tools/dokulinks.py --download; then exit 0; fi
+            sleep 15
+          done
+          exit 1
