@@ -974,18 +974,33 @@
           "platform": "Linux"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "99f4660f4ef84cb6e756dc34d070a99b530545c99427d1c3ce098010f4c03ac0",
+      "results": "b1d5fea356ca241403d21903690bc470521ddf965de3d41831fad703112ed8ac",
+      "supplement": [
+        "Frosthinweis-Linux.txt"
+      ],
+      "parallel": {
+        "Frosthinweis-Linux.txt": {
+          "code": "a73a5fd0c296d89d2ad7d286e9be4431c86e645d66bd6b8de3c723f81daa24e3",
+          "results": "0695533456132b49d700081382f4533dd211bfb9cad06f686d21c3f951b3d89f",
+          "platform": "Linux"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "99f4660f4ef84cb6e756dc34d070a99b530545c99427d1c3ce098010f4c03ac0",
-  "results": "b1d5fea356ca241403d21903690bc470521ddf965de3d41831fad703112ed8ac",
+  "code": "384ecef88566f1d6c5b4e98b33245d85bba9fc8e425d839910f9802a96d6c20d",
+  "results": "d84c882782432ac33dfc9da14bdfd27d1b5649bfb8fb240afbb515c4b33c1139",
   "supplement": [
-    "Frosthinweis-Linux.txt"
+    "Marktrueckgabe-Linux.txt"
   ],
   "parallel": {
-    "Frosthinweis-Linux.txt": {
-      "code": "a73a5fd0c296d89d2ad7d286e9be4431c86e645d66bd6b8de3c723f81daa24e3",
-      "results": "0695533456132b49d700081382f4533dd211bfb9cad06f686d21c3f951b3d89f",
+    "Marktrueckgabe-Linux.txt": {
+      "code": "25aa97d33d8e1495bec7b71a72e1e1afcf0f250766c285d24857874c95ecb424",
+      "results": "dfe068ae1e420aa5b1fb7ca108526bf291be5db0ffacb29773683ad2fc770744",
       "platform": "Linux"
     }
   }
