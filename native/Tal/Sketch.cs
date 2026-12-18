@@ -21,16 +21,38 @@ public partial class Main  // ↳ Definiert die Klasse Main
     internal void ConfirmStroke(){  // ↳ Definiert die Aktion ConfirmStroke
         if(Draft==null)return;  // ↳ Beendet den Aufruf, falls Draft==null
         if(ShapeError!=""){Tell(ShapeError);return;}  // ↳ Führt den Zweig aus, wenn ShapeError!=""
-        bool ok=Tool=="mowbrush"?Act(V.MowBrush(Draft)):Tool=="hoe"?Act(V.PrepareBeds(Draft,Layout,Aligned,RowGap,BedGap,Across,RaisedBeds,PlanTurn)):  // ↳ Initialisiert ok mit je nach Tool=="mowbrush" entweder Act(V.MowBrush… oder Tool=="hoe"?Act(V…
+        bool ok=Tool=="mowbrush"?Act(V.MowBrush(Draft,LeaveMargin)):Tool=="hoe"?Act(V.PrepareBeds(Draft,Layout,Aligned,RowGap,BedGap,Across,RaisedBeds,PlanTurn)):  // ↳ Setzt ok auf Tool=="mowbrush"?Act(V.MowBrush(Dr…
             Act(V.BuildLine(Plan,Shapes.Trail(Draft,Plan=="path"?PathWidth:1),PlanTurn,Plan=="path"&&Pavers),true);  // ↳ Ruft Act auf
-        if(ok)ResetDrawing();  // ↳ Ruft ResetDrawing auf, falls ok
+        if(ok){ResetDrawing();Eraser=false;}  // ↳ Leert nur den erfolgreich bestätigten Entwurf und beendet das Radieren.
     }  // ↳ Ende von ConfirmStroke
     internal bool Aligned=true,RaisedBeds;  // ↳ Legt Aligned, RaisedBeds vom Typ bool an
     internal bool LaneTool=>Tool=="build"&&Moving==0&&Plan is "fence" or "path";  // ↳ LaneTool liefert Tool=="build"&&Moving==0&&Plan is "fence"…
     internal bool Drawing=>LaneTool||Tool is "hoe" or "mowbrush";  // ↳ Drawing liefert LaneTool||Tool is "hoe" or "mowbrush"
-    internal bool Brush=>Tool=="mowbrush"||Tool=="hoe"&&Layout==PlotStyle.Marks;  // ↳ Brush liefert Tool=="mowbrush"||Tool=="hoe"&&Layout=…
-    internal bool SingleBed=>Tool=="hoe"&&BedOutline.Individual(Layout);  // ↳ SingleBed liefert Tool=="hoe"&&BedOutline.Individual(Layout)
-    bool eraseStroke;  // ↳ Legt eraseStroke vom Typ bool an
+    internal bool PaintBed=>Tool=="hoe"&&Layout==PlotStyle.Paint;  // ↳ Ermittelt PaintBed für die aktuelle Auswahl.
+    internal bool RoundBrush=>Tool=="mowbrush"||PaintBed;  // ↳ Ermittelt RoundBrush für die aktuelle Auswahl.
+    internal bool Brush=>RoundBrush||Tool=="hoe"&&Layout==PlotStyle.Marks;  // ↳ Ermittelt Brush für die aktuelle Auswahl.
+    internal bool SingleBed=>Tool=="hoe"&&!PaintBed&&BedOutline.Individual(Layout);  // ↳ Ermittelt SingleBed für die aktuelle Auswahl.
+    internal int BrushRadius;  // ↳ Speichert die Ausdehnung neben dem mittleren Wiesenmeter.
+    internal bool Eraser,LeaveMargin;  // ↳ Merkt Werkzeug und Pflanzenschutz für die nächsten Striche.
+    internal List<Cell> Spared=[];  // ↳ Markiert ausgelassene Wiese am Beetrand.
+    internal void ToggleMargin(){  // ↳ Definiert die Aktion ToggleMargin.
+        LeaveMargin=!LeaveMargin;NoteTime=0;UpdateDraft();  // ↳ Setzt LeaveMargin auf !LeaveMargin;NoteTime=0;UpdateDraf…
+    }  // ↳ Ende von ToggleMargin
+    bool eraseStroke;  // ↳ Hält die beim Drücken gewählte Strichart bis zum Loslassen fest.
+    internal bool Removing=>Drag==null?Eraser:eraseStroke;  // ↳ Ermittelt Removing für die aktuelle Auswahl.
+    readonly HashSet<Cell> freshPaint=[];  // ↳ Sammelt jeden Wiesenmeter des laufenden Zugs einmal.
+    internal void SetBrush(int value){  // ↳ Definiert die Aktion SetBrush.
+        BrushRadius=Math.Clamp(value,0,FieldBrush.Limit);  // ↳ Setzt BrushRadius auf Math.Clamp(value,0,FieldBrush.Limi…
+        NoteTime=0;UpdateDraft();  // ↳ Setzt NoteTime auf 0;UpdateDraft();
+    }  // ↳ Ende von SetBrush
+    internal void ToggleEraser(){  // ↳ Definiert die Aktion ToggleEraser.
+        Eraser=!Eraser;NoteTime=0;UpdateDraft();  // ↳ Setzt Eraser auf !Eraser;NoteTime=0;UpdateDraft();
+    }  // ↳ Ende von ToggleEraser
+    void AbortBrush(){  // ↳ Deklariert void AbortBrush
+        pressWorld=false;Drag=null;interrupted=eraseStroke=false;  // ↳ Setzt pressWorld auf false;Drag=null;interrupted=eraseS…
+        samples.Clear();freshPaint.Clear();UpdateDraft();  // ↳ Ruft samples.Clear auf.
+        Tell("Strich verworfen. Lass die Taste auf der Wiese los.");  // ↳ Ruft Tell auf.
+    }  // ↳ Ende von AbortBrush
     internal (Cell a,Cell b)? Chord;  // ↳ Legt Chord vom Typ (Cell a,Cell b)? an
     readonly List<Cell> samples=[];  // ↳ Initialisiert samples mit []
     bool interrupted;  // ↳ Legt interrupted vom Typ bool an
@@ -51,11 +73,12 @@ public partial class Main  // ↳ Definiert die Klasse Main
     internal void ResetDrawing()  // ↳ Definiert die Aktion ResetDrawing
     {  // ↳ Beginn von ResetDrawing
         ClearPoints();ErasePhase=ShiftPhase=false;Draft=null;redo=null;Anchor=null;  // ↳ Ruft ClearPoints auf
-        interrupted=false;samples.Clear();Chord=null;Drag=null;pressWorld=false;  // ↳ Setzt interrupted auf false
-        lastStroke=null;BedPreview=null;RoadPreview=[];RoadHint="";  // ↳ Setzt lastStroke auf null
+        interrupted=eraseStroke=false;freshPaint.Clear();samples.Clear();Chord=null;Drag=null;pressWorld=false;  // ↳ Setzt interrupted auf eraseStroke=false;freshPaint.Clear…
+        lastStroke=null;BedPreview=null;RoadPreview=[];Spared=[];RoadHint="";  // ↳ Setzt lastStroke auf null;BedPreview=null;RoadPreview=[…
     }  // ↳ Ende von ResetDrawing
     bool CancelDrawing()  // ↳ Definiert CancelDrawing mit Rückgabetyp bool
     {  // ↳ Beginn von CancelDrawing
+        if(Brush&&pressWorld){AbortBrush();return true;}  // ↳ Esc verwirft zuerst nur den unfertigen Strich.
         if(ShiftPhase){ShiftPhase=false;NoteTime=0;return true;}  // ↳ Führt den Zweig aus, wenn ShiftPhase
         if(Anchor!=null){Anchor=null;World.Preview(null,false);return true;}  // ↳ Führt den Zweig aus, wenn Anchor!=null
         if(Selection!=null){Selection=null;UpdateEarth(null);return true;}  // ↳ Führt den Zweig aus, wenn Selection!=null
@@ -74,7 +97,13 @@ public partial class Main  // ↳ Definiert die Klasse Main
     {  // ↳ Beginn von Sample
         if((!Drawing&&Tool!="zones")||!pressWorld||!free)return;  // ↳ Beendet den Aufruf, falls (!Drawing&&Tool!="zones"…
         if(p==null||blocked){interrupted=true;return;}  // ↳ Führt den Zweig aus, wenn p==null||blocked
-        if(samples.Count==0||samples[^1]!=p.Value)samples.Add(p.Value);  // ↳ Ergänzt p.Value in samples, falls samples.Count==0||samples[^1]!=p.Value
+        if(samples.Count!=0&&samples[^1]==p.Value)return;  // ↳ Prüft die Bedingung (samples.Count!=0&&samples[^1]==p.Value)return;
+        if(RoundBrush){  // ↳ Prüft die Bedingung (RoundBrush)
+            if(samples.Count==0)freshPaint.Clear();  // ↳ Prüft die Bedingung (samples.Count==0)freshPaint.Clear();
+            foreach(var centre in FieldBrush.Sweep(samples.Count==0?p.Value:samples[^1],p.Value))  // ↳ Steuert die Schleife mit var centre in…
+                freshPaint.UnionWith(FieldBrush.Disc(centre,BrushRadius));  // ↳ Ruft freshPaint.UnionWith auf.
+        }  // ↳ Ende von Sample
+        samples.Add(p.Value);  // ↳ Ruft samples.Add auf.
     }  // ↳ Ende von Sample
     List<Cell> Points(Cell here)  // ↳ Definiert Points mit Rückgabetyp List<Cell>
     {  // ↳ Beginn von Points
@@ -90,6 +119,14 @@ public partial class Main  // ↳ Definiert die Klasse Main
     // the end of one stroke to the beginning of the next.
     List<Cell> Painted(Cell here){  // ↳ Definiert Painted mit Rückgabetyp List<Cell>
         if(Drag==null&&Draft!=null)return Draft;  // ↳ Liefert Draft, falls Drag==null&&Draft!=null
+        if(RoundBrush){  // ↳ Prüft die Bedingung (RoundBrush)
+            if(Drag!=null)Sample(here,false);  // ↳ Auch ein schnelles Loslassen ohne letztes Bewegungsereignis erreicht den Endpunkt.
+            IEnumerable<Cell> paint=Drag==null?FieldBrush.Disc(here,BrushRadius):freshPaint;  // ↳ Verwendet unter der Maus den Stempel und beim Ziehen die ganze Spur.
+            var marked=Draft??[];  // ↳ Ermittelt marked für Painted.
+            if(Removing)return marked.Except(paint).ToList();  // ↳ Prüft die Bedingung (Removing)return marked.Except(paint).ToList();
+            if(Tool=="mowbrush")paint=paint.Where(c=>V.MeadowAllowed(c)&&V.FloraAt(c).Cuttable);  // ↳ Prüft die Bedingung (Tool=="mowbrush")paint=paint.Where(c=>V.MeadowA…
+            return marked.Union(paint).ToList();  // ↳ Liefert marked.Union(paint).ToList()
+        }  // ↳ Ende von Painted
         var stroke=Shapes.Trail(Points(here));  // ↳ Initialisiert stroke mit Shapes.Trail(Points(here))
         var prior=Draft??[];  // ↳ Initialisiert prior mit Draft oder ersatzweise []
         if(Tool=="hoe"){  // ↳ Führt den Zweig aus, wenn Tool=="hoe"
@@ -101,24 +138,28 @@ public partial class Main  // ↳ Definiert die Klasse Main
                     (int)Math.Floor((c.Z-offset.Z)/(double)sz)*sz)).Distinct().ToList();  // ↳ Übergibt (int)Math.Floor((c.Z-offset.Z)/(double)sz…
             }else stroke=Shapes.Beds(stroke,PlotStyle.Marks,Aligned,RowGap,BedGap,Across);  // ↳ Ende von Bedingung !Aligned&&cells.Count>0
             prior=cells;  // ↳ Setzt prior auf cells
-        }else stroke=stroke.Where(c=>V.MeadowAllowed(c)&&V.FloraAt(c).Cuttable).ToList();  // ↳ Ende von Bedingung Tool=="hoe"
+        }  // ↳ Ende von Bedingung Tool=="hoe"
         bool remove=eraseStroke||stroke.Count==1&&prior.Contains(stroke[0]);  // ↳ Initialisiert remove mit eraseStroke||stroke.Count==1&&prior…
         return remove?prior.Except(stroke).ToList():prior.Union(stroke).ToList();  // ↳ Liefert je nach remove entweder prior.Except… oder prior.Union…
     }  // ↳ Ende von Painted
 
     void FinishBrush(Cell end){  // ↳ Definiert die Aktion FinishBrush
         var old=Snapshot();  // ↳ Initialisiert old mit Snapshot()
-        var next=Painted(end);  // ↳ Initialisiert next mit Painted(end)
+        var next=Painted(end);  // ↳ Ermittelt next für FinishBrush.
+        bool unchanged=next.SequenceEqual(Draft??[]);  // ↳ Setzt unchanged auf next.SequenceEqual(Draft??[]);
+        bool clearing=eraseStroke;  // ↳ Setzt clearing auf eraseStroke;
         pressWorld=false;Drag=null;samples.Clear();eraseStroke=false;interrupted=false;  // ↳ Setzt pressWorld auf false
         Draft=next.Count==0?null:next;  // ↳ Setzt Draft auf je nach next.Count==0 entweder null oder next
-        RecordPoints(old);NoteTime=0;UpdateDraft();  // ↳ Ruft RecordPoints mit old auf
+        freshPaint.Clear();RecordPoints(old);NoteTime=0;UpdateDraft();  // ↳ Ruft freshPaint.Clear auf.
+        if(unchanged&&RoundBrush&&clearing)Tell("Der Radierer entfernt nur eigene Markierungen.");  // ↳ Prüft die Bedingung (unchanged&&RoundBrush&&clearing)Tell("Der…
+        else if(unchanged&&Tool=="mowbrush"&&Draft==null)Tell("Wähle hohes Gras auf einer freien Fläche deines Hofs.");  // ↳ Prüft die Bedingung (unchanged&&Tool=="mowbrush"&&Draft==null)Tell("…
     }  // ↳ Ende von FinishBrush
 
     List<Cell> ProposedLine(Cell here)=>Shapes.Trail(Points(here),Plan=="path"?PathWidth:1);  // ↳ ProposedLine liefert Shapes.Trail(Points(here),Plan=…
     void DrawWork(Cell start,Cell end)  // ↳ Definiert die Aktion DrawWork
     {  // ↳ Beginn von DrawWork
         if(interrupted){  // ↳ Führt den Zweig aus, wenn interrupted
-            if(Brush){pressWorld=false;Drag=null;samples.Clear();interrupted=false;UpdateDraft();}  // ↳ Führt den Zweig aus, wenn Brush
+            if(Brush){AbortBrush();return;}  // ↳ Prüft die Bedingung (Brush){AbortBrush();return;}
             else ResetDrawing();  // ↳ Führt den Alternativzweig aus
             Tell("Zeichne innerhalb der Karte und außerhalb der Fenster.");return;  // ↳ Ruft Tell auf
         }  // ↳ Ende von Bedingung interrupted
@@ -136,7 +177,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende von Bedingung Nodes&&ShapeError!=""
         if(Draft!=null&&Drag==null)cursor=Draft[^1];  // ↳ Setzt cursor auf Draft[^1], falls Draft!=null&&Drag==null
         if(!Drawing||cursor is not Cell here){  // ↳ Führt den Zweig aus, wenn !Drawing||cursor is not Cell here
-            lastStroke=null;BedPreview=null;RoadPreview=[];RoadHint="";  // ↳ Setzt lastStroke auf null
+            lastStroke=null;BedPreview=null;RoadPreview=[];Spared=[];RoadHint="";  // ↳ Setzt lastStroke auf null;BedPreview=null;RoadPreview=[…
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung !Drawing||cursor is not Cell…
         int people=0;  // ↳ Initialisiert people mit 0
@@ -145,14 +186,15 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var key=(here,V.Revision,samples.Count,PathWidth,V.F.Money,V.Player.Jobs.Count+V.Helper.Jobs.Count,PlanTurn,people);  // ↳ Initialisiert key mit (here,V.Revision,samples.Count,PathWidth,V…
         if(key==lastStroke)return;  // ↳ Beendet den Aufruf, falls key==lastStroke
         lastStroke=key;  // ↳ Setzt lastStroke auf key
-        if(interrupted){BedPreview=null;RoadPreview=[];RoadHint="Zeichenfläche verlassen. Ziehe die Strecke neu.";RoadOK=false;return;}  // ↳ Führt den Zweig aus, wenn interrupted
+        if(interrupted){BedPreview=null;RoadPreview=[];Spared=[];RoadHint="Zeichenfläche verlassen. Ziehe die Strecke neu.";RoadOK=false;return;}  // ↳ Prüft die Bedingung (interrupted){BedPreview=null;RoadPreview=[];Spa…
         if(Tool=="mowbrush"){  // ↳ Führt den Zweig aus, wenn Tool=="mowbrush"
-            RoadPreview=Painted(here);  // ↳ Setzt RoadPreview auf Painted(here)
+            var check=V.InspectMowing(Painted(here),LeaveMargin,out RoadPreview,out Spared);  // ↳ Ermittelt check für PreviewStroke.
+            RoadOK=check.Ok;RoadHint=check.Message;  // ↳ Setzt RoadOK auf check.Ok;RoadHint=check.Message;
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung Tool=="mowbrush"
         if(Tool=="hoe"){  // ↳ Führt den Zweig aus, wenn Tool=="hoe"
             var path=Brush?Painted(here):Points(here);  // ↳ Initialisiert path mit je nach Brush entweder Painted(here) oder Points(here)
-            BedPreview=SingleBed?V.InspectForm(new BedOutline(Layout,path.ToArray(),PlanTurn)):  // ↳ Setzt BedPreview auf je nach SingleBed entweder V.InspectForm(new… oder V.InspectBeds…
+            BedPreview=PaintBed?V.InspectPaint(path):SingleBed?V.InspectForm(new BedOutline(Layout,path.ToArray(),PlanTurn)):  // ↳ Setzt BedPreview auf PaintBed?V.InspectPaint(path):Sing…
                 V.InspectBeds(Shapes.Beds(path,Layout,Aligned,RowGap,BedGap,Across));  // ↳ Ruft V.InspectBeds auf
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung Tool=="hoe"
