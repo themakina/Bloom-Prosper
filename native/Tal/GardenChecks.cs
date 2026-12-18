@@ -376,7 +376,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK BEETKONTUR · Kreis, Dreieck und L als einzelne Hochbeete, Vorschau, Vorlage laden, Wurzeln, Höhenkontakt, Schnitt und bestätigtes Entfernen");  // ↳ Gibt "OK BEETKONTUR · Kreis, Dreieck… aus
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
         World.Focus(new(2,0,1),20);World.Pitch=.87f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Ruft World.Focus auf
-        Hit("Beete");yield return 0;Hit("Pinsel");yield return 0;  // ↳ Löst „Beete“ im Test aus
+        Hit("Beete");yield return 0;Hit("Gruppen");yield return 0;  // ↳ Wählt „Beete“ und lässt die Ansicht aktualisieren.
         Plot(0,0,2,0);yield return 0;Plot(4,2);yield return 0;  // ↳ Ruft Plot auf
         Must(BedPreview?.Ready.Count==3,"Zwei getrennte Beetstriche");  // ↳ Prüft „Zwei getrennte Beetstriche“
         Plot(4,2);yield return 0;  // ↳ Ruft Plot auf
