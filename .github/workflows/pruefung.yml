@@ -29,6 +29,10 @@ jobs:
     name: Linux · Register, Kern und Client
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    # Ausdrücklich bash, damit jeder Schritt mit -eo pipefail läuft und ein Fehler vor „| tee“ den Schritt beendet.
+    defaults:
+      run:
+        shell: bash
     steps:
       # Das Repository nutzt SHA-256-Objekte, actions/checkout kann das nicht. Voller Klon mit Tags, weil die
       # Registerwerkzeuge die Kette der Prüfläufe über die Geschichte verfolgen.
@@ -147,3 +151,14 @@ jobs:
           $dir=(Get-ChildItem Spiel -Directory | Select-Object -First 1).FullName
           pwsh -NoProfile -File (Join-Path $dir 'Spieltest.ps1') -TimeoutSeconds 900 -Referenz29 (Resolve-Path src/native/TalTests/Fixtures).Path
           if ($LASTEXITCODE -ne 0) { throw "Spieltest.ps1 endete mit $LASTEXITCODE" }
+      # Nach einem Fehler die Protokolle von Spieltest.ps1 zeigen (isolierte Ordner Weitental-* im Temp-Verzeichnis).
+      - name: Protokolle des Spielstarts nach einem Fehler
+        if: failure()
+        run: |
+          Get-ChildItem -LiteralPath ([IO.Path]::GetTempPath()) -Directory -Filter 'Weitental-*' | ForEach-Object {
+            Get-ChildItem -LiteralPath $_.FullName -Recurse -File | Where-Object { $_.Extension -in '.log', '.txt' } | ForEach-Object {
+              "::group::$($_.FullName)"
+              Get-Content -LiteralPath $_.FullName -Tail 200
+              '::endgroup::'
+            }
+          }
