@@ -840,12 +840,20 @@
       "supplement": [
         "Langzeitprobe-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "d61e963d810927622666aac97746b65ac875dcf578002002b1820a1a483b152a",
+      "results": "cc37c03f3b111fdedf8f694e3fdd691546f0f964922c134e2cfdfa734594d072",
+      "supplement": [
+        "Lagerregel-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "d61e963d810927622666aac97746b65ac875dcf578002002b1820a1a483b152a",
-  "results": "cc37c03f3b111fdedf8f694e3fdd691546f0f964922c134e2cfdfa734594d072",
+  "code": "e408aa19616a2c9949fbaf846cf1e2b008a036791ca961ebf3bf1482adc49e2d",
+  "results": "769c27931ba55a13d4db0baea260925f8b47cc2a8f23f5028ae5beb62d1d1f7a",
   "supplement": [
-    "Lagerregel-Linux.txt"
+    "Alphaabdeckung-Linux.txt"
   ]
 }

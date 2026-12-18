@@ -35,10 +35,13 @@ geändert	native/Tal/Architecture.cs	Tal.Architecture.Builder.Roof(float,float,f
 geändert	native/Tal/Architecture.cs	Tal.Architecture.Builder.Coop()	native/Tal/Architecture.cs	Tal.Architecture.Builder.Coop()	764	–	BP-021	Fachvergleich offen
 geändert	native/Tal/Architecture.cs	Tal.Architecture.Builder.Glasshouse()	native/Tal/Architecture.cs	Tal.Architecture.Builder.Glasshouse()	1000	–	BP-021	Fachvergleich offen
 geändert	native/Tal/Architecture.cs	Tal.Architecture.Builder.Produce(string)	native/Tal/Architecture.cs	Tal.Architecture.Builder.Produce(string)	1268	–	BP-021	Fachvergleich offen
-geändert	native/Tal/ArtChecks.cs	Tal.Main.SurfaceChecks()	native/Tal/ArtChecks.cs	Tal.Main.SurfaceChecks()	89	–	BP-101 BP-035 BP-032 BP-006	Fachvergleich offen
+geändert	native/Tal/ArtChecks.cs	Tal.Main.SurfaceChecks()	native/Tal/ArtChecks.cs	Tal.Main.SurfaceChecks()	136	–	BP-101 BP-035 BP-032 BP-006	Fachvergleich offen
 neu	–	–	native/Tal/ArtChecks.cs	Tal.Main.GoldenLightChecks()	59	–	BP-101 BP-035 BP-032 BP-006	Fachvergleich offen
-geändert	native/Tal/ArtChecks.cs	Tal.Main.CropVariantChecks()	native/Tal/ArtChecks.cs	Tal.Main.CropVariantChecks()	239	–	BP-101 BP-035 BP-032 BP-006	Fachvergleich offen
-neu	–	–	native/Tal/ArtChecks.cs	Tal.Crops.CheckOrgans()	535	–	BP-101 BP-035 BP-032 BP-006	Fachvergleich offen
+neu	–	–	native/Tal/ArtChecks.cs	Tal.Main.MaskCoverageChecks()	92	–	BP-101 BP-035 BP-032 BP-006	Fachvergleich offen
+neu	–	–	native/Tal/ArtChecks.cs	Tal.Main.MaskCoverageChecks().Percent(float)	95	–	BP-101 BP-035 BP-032 BP-006	Fachvergleich offen
+neu	–	–	native/Tal/ArtChecks.cs	Tal.Main.TestCoverage(byte [  ],int,int,int,float)	120	–	BP-101 BP-035 BP-032 BP-006	Fachvergleich offen
+geändert	native/Tal/ArtChecks.cs	Tal.Main.CropVariantChecks()	native/Tal/ArtChecks.cs	Tal.Main.CropVariantChecks()	287	–	BP-101 BP-035 BP-032 BP-006	Fachvergleich offen
+neu	–	–	native/Tal/ArtChecks.cs	Tal.Crops.CheckOrgans()	583	–	BP-101 BP-035 BP-032 BP-006	Fachvergleich offen
 neu	–	–	native/Tal/Atlas.cs	Tal.Hud.ZoomAtlas(InputEventMouseButton)	10	–	BP-105 BP-106 BP-130 BP-134	Fachvergleich offen
 neu	–	–	native/Tal/Atlas.cs	Tal.Hud.Three(Vector2,Vector2,Vector2)	21	–	BP-105 BP-106 BP-130 BP-134	Fachvergleich offen
 neu	–	–	native/Tal/Atlas.cs	Tal.Hud.Mini().Fill(Rect2,Color)	44	–	BP-105 BP-106 BP-130 BP-134	Fachvergleich offen
@@ -580,14 +583,14 @@ geändert	native/Tal/KitchenWindow.cs	Tal.Hud.KitchenWindow(Site)	native/Tal/Kit
 geändert	native/Tal/Knowledge.cs	Tal.Hud.Readings()	native/Tal/Knowledge.cs	Tal.Hud.Readings()	24	–	BP-136 BP-138	Fachvergleich offen
 geändert	native/Tal/Knowledge.cs	Tal.Hud.ShowProduct(SupplyItem)	native/Tal/Knowledge.cs	Tal.Hud.ShowProduct(SupplyItem)	74	–	BP-136 BP-138	Fachvergleich offen
 geändert	native/Tal/Knowledge.cs	Tal.Hud.Knowledge(GuidanceOptions)	native/Tal/Knowledge.cs	Tal.Hud.Knowledge(GuidanceOptions)	80	–	BP-136 BP-138	Fachvergleich offen
-geändert	native/Tal/Landscape.cs	Tal.Landscape.Finish(string,Texture2D ?)	native/Tal/Landscape.cs	Tal.Landscape.Finish(string,Texture2D ?)	471	–	BP-101 BP-011	Fachvergleich offen
-geändert	native/Tal/Landscape.cs	Tal.Landscape.Sector.Update(byte [  ],Relief ?)	native/Tal/Landscape.cs	Tal.Landscape.Sector.Update(byte [  ],Relief ?)	761	–	BP-101 BP-011	Fachvergleich offen
-geändert	native/Tal/Landscape.cs	Tal.Landscape.CullMeadow(Vector3)	native/Tal/Landscape.cs	Tal.Landscape.CullMeadow(Vector3)	799	–	BP-101 BP-011	Fachvergleich offen
-neu	–	–	native/Tal/Landscape.cs	Tal.Landscape.Sector.LowGrass	759	–	BP-101 BP-011	Fachvergleich offen
-geändert	native/Tal/Landscape.cs	Tal.Landscape.Density(int)	native/Tal/Landscape.cs	Tal.Landscape.Density(int)	814	–	BP-101 BP-011	Fachvergleich offen
-geändert	native/Tal/Landscape.cs	Tal.Landscape.Clumps(uint,bool)	native/Tal/Landscape.cs	Tal.Landscape.Clumps(uint,bool)	839	–	BP-101 BP-011	Fachvergleich offen
-neu	–	–	native/Tal/Landscape.cs	Tal.Landscape.MeadowReadsGround	813	–	BP-101 BP-011	Fachvergleich offen
-geändert	native/Tal/Landscape.cs	Tal.Landscape.Build(uint)	native/Tal/Landscape.cs	Tal.Landscape.Build(uint)	1016	–	BP-101 BP-011	Fachvergleich offen
+geändert	native/Tal/Landscape.cs	Tal.Landscape.Finish(string,Texture2D ?)	native/Tal/Landscape.cs	Tal.Landscape.Finish(string,Texture2D ?)	472	–	BP-101 BP-011	Fachvergleich offen
+geändert	native/Tal/Landscape.cs	Tal.Landscape.Sector.Update(byte [  ],Relief ?)	native/Tal/Landscape.cs	Tal.Landscape.Sector.Update(byte [  ],Relief ?)	762	–	BP-101 BP-011	Fachvergleich offen
+geändert	native/Tal/Landscape.cs	Tal.Landscape.CullMeadow(Vector3)	native/Tal/Landscape.cs	Tal.Landscape.CullMeadow(Vector3)	800	–	BP-101 BP-011	Fachvergleich offen
+neu	–	–	native/Tal/Landscape.cs	Tal.Landscape.Sector.LowGrass	760	–	BP-101 BP-011	Fachvergleich offen
+geändert	native/Tal/Landscape.cs	Tal.Landscape.Density(int)	native/Tal/Landscape.cs	Tal.Landscape.Density(int)	815	–	BP-101 BP-011	Fachvergleich offen
+geändert	native/Tal/Landscape.cs	Tal.Landscape.Clumps(uint,bool)	native/Tal/Landscape.cs	Tal.Landscape.Clumps(uint,bool)	840	–	BP-101 BP-011	Fachvergleich offen
+neu	–	–	native/Tal/Landscape.cs	Tal.Landscape.MeadowReadsGround	814	–	BP-101 BP-011	Fachvergleich offen
+geändert	native/Tal/Landscape.cs	Tal.Landscape.Build(uint)	native/Tal/Landscape.cs	Tal.Landscape.Build(uint)	1017	–	BP-101 BP-011	Fachvergleich offen
 geändert	native/Tal/Lanes.cs	Tal.Lanes.Model(Site,int,Relief ?)	native/Tal/Lanes.cs	Tal.Lanes.Model(Site,int,Relief ?)	16	–	BP-015	Fachvergleich offen
 geändert	native/Tal/Lanes.cs	Tal.Lanes.GravelMaterial()	native/Tal/Lanes.cs	Tal.Lanes.GravelMaterial()	479	–	BP-015	Fachvergleich offen
 geändert	native/Tal/Lanes.cs	Tal.Lanes.Oak()	native/Tal/Lanes.cs	Tal.Lanes.Oak()	513	–	BP-015	Fachvergleich offen
@@ -3606,9 +3609,9 @@ neu	–	–	native/Tools/Klangprobe/Program.cs	Decibel(double)	14	–	BP-104	Fac
 neu	–	–	native/Tools/Klangprobe/Program.cs	Save(string,ReadOnlySpan < byte >,int,int)	73	–	BP-104	Fachvergleich offen
 geändert	native/Tools/Langzeit/Program.cs	<Main>$	native/Tools/Langzeit/Program.cs	<Main>$	8	–	BP-117	Fachvergleich offen
 Überarbeitet	native/Tal/Access.cs	Tal.Hud.QuickBar()	native/Tal/Navigation.cs	Tal.Hud.SecondaryNavigation()	71	–	BP-105 BP-106 BP-130 BP-134	Zusatzaktionen und Kartenebenen liegen nun in den beiden ausklappbaren Listen derselben Hofnavigation.
-Überarbeitet	native/Tal/ArtChecks.cs	Tal.Crops.CheckSockets(string,int,int)	native/Tal/ArtChecks.cs	Tal.Crops.CheckSockets(string,int,int,bool)	549	–	BP-101 BP-035 BP-032 BP-006	Die Ansatzprüfung berücksichtigt die zusätzliche Wuchsform unter Glas einschließlich der zugehörigen Teilnetze.
-Überarbeitet	native/Tal/ArtChecks.cs	Tal.Crops.Geometry.CheckSockets(string,int)	native/Tal/ArtChecks.cs	Tal.Crops.Geometry.CheckSockets(string,int,bool)	554	–	BP-101 BP-035 BP-032 BP-006	Die Ansatzprüfung berücksichtigt die zusätzliche Wuchsform unter Glas einschließlich der zugehörigen Teilnetze.
-Verschiebung	native/Tal/ArtChecks.cs	Tal.Crops.Geometry.CheckSockets(string,int).Count(List < int >)	native/Tal/ArtChecks.cs	Tal.Crops.Geometry.CheckSockets(string,int,bool).Count(List < int >)	558	–	BP-101 BP-035 BP-032 BP-006	Die Ansatzprüfung berücksichtigt die zusätzliche Wuchsform unter Glas einschließlich der zugehörigen Teilnetze.
+Überarbeitet	native/Tal/ArtChecks.cs	Tal.Crops.CheckSockets(string,int,int)	native/Tal/ArtChecks.cs	Tal.Crops.CheckSockets(string,int,int,bool)	597	–	BP-101 BP-035 BP-032 BP-006	Die Ansatzprüfung berücksichtigt die zusätzliche Wuchsform unter Glas einschließlich der zugehörigen Teilnetze.
+Überarbeitet	native/Tal/ArtChecks.cs	Tal.Crops.Geometry.CheckSockets(string,int)	native/Tal/ArtChecks.cs	Tal.Crops.Geometry.CheckSockets(string,int,bool)	602	–	BP-101 BP-035 BP-032 BP-006	Die Ansatzprüfung berücksichtigt die zusätzliche Wuchsform unter Glas einschließlich der zugehörigen Teilnetze.
+Verschiebung	native/Tal/ArtChecks.cs	Tal.Crops.Geometry.CheckSockets(string,int).Count(List < int >)	native/Tal/ArtChecks.cs	Tal.Crops.Geometry.CheckSockets(string,int,bool).Count(List < int >)	606	–	BP-101 BP-035 BP-032 BP-006	Die Ansatzprüfung berücksichtigt die zusätzliche Wuchsform unter Glas einschließlich der zugehörigen Teilnetze.
 Überarbeitet	native/Tal/CameraRig.cs	Tal.Hud.Compass()	native/Tal/Atlas.cs	Tal.Hud.Mini().MarkTree(Vector2,float,int)	47	–	BP-105 BP-106 BP-130 BP-134	Kompass und Winkel sind in Mini integriert. Die Kartenzeichnung enthält jetzt auch Baumkronen als Orientierungspunkte.
 Überarbeitet	native/Tal/Crops.cs	Tal.Crops.Model(string,int,bool,bool,int,int)	native/Tal/Crops.cs	Tal.Crops.Model(string,int,bool,bool,int,int,bool)	61	–	BP-032 BP-031 BP-035 BP-101	Tomaten unter Glas folgen dem eigenen Stab und verteilen die Fruchtstände entlang des Leittriebs. Der Modellschlüssel unterscheidet den Standort.
 Überarbeitet	native/Tal/Crops.cs	Tal.Crops.Geometry.Grow(string,int,int,int)	native/Tal/Crops.cs	Tal.Crops.Geometry.Grow(string,int,int,int,bool)	563	–	BP-032 BP-031 BP-035 BP-101	Tomaten unter Glas folgen dem eigenen Stab und verteilen die Fruchtstände entlang des Leittriebs. Der Modellschlüssel unterscheidet den Standort. Auslenkung, Schwingdauer und Blattspiel stammen aus der Pflanzenmechanik je Art statt aus der Wuchshöhe. Kulturen aus dem Katalog wachsen über CatalogueForm in der Wuchsform einer verwandten Kultur auf ihre eigene Höhe.
