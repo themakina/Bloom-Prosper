@@ -26,6 +26,7 @@
 025|workforce|Kein Modellauftrag|–
 030|botany|Kein Modellauftrag|–
 030.01|botany|Kein Modellauftrag|–
+030.02|botany|Kein Modellauftrag|–
 031|botany|Indirekter Bezug|–
 032|botany|Aktion mit Modellwahl|botany.route
 033|botany|Indirekter Bezug|–
@@ -161,6 +162,7 @@
 031.01|botany|Indirekter Bezug|–
 031.02|botany|Indirekter Bezug|–
 031.03|botany|Indirekter Bezug|–
+031.04|botany|Indirekter Bezug|–
 032.01|lifecycle|Teilauskunft|lifecycle.inspect
 032.02|botany|Kein Modellauftrag|–
 032.03|botany|Kein Modellauftrag|–
@@ -435,6 +437,7 @@
 115.04|development|Kein Modellauftrag|–
 115.06|development|Kein Modellauftrag|–
 034.06|lifecycle|Geplant|–
+034.07|lifecycle|Kein Modellauftrag|–
 102.03|experience|Geplant|–
 043.05|networks|Geplant|–
 065.25|market|Geplant|–

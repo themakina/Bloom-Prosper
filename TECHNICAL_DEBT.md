@@ -55,6 +55,10 @@ Der [Windows-Verbundtest](docs/Weitental2/Tests31/Verbund-Windows.txt) prüft Pr
 
 Die Linux-Proben prüfen die Modellgeometrie, die Höhe beim Gehen und die Zeigerauswahl ohne Bildausgabe. Offen bleiben der Vergleich der Holzrahmen im Schaugarten mit dem Zielbild, sichtbare Fußkontakte an den Ecken, Lesbarkeit der Beetauswahl bei verschiedenen Fenstergrößen und der Aufwand auf der Grafikkarte. Bei einem Vergleich über mehrere Anbauzyklen die eingesparten Jätgänge und den zusätzlichen Wasserbedarf je Kultur festhalten. Der kostenlose Umbau ist eine erste Balanceentscheidung.
 
+## Kleine und große Beete vergleichen
+
+Bei [Mischkulturen](docs/Weitental2/SPIELTIPPS.md#wie-pflanze-ich-mehrere-kulturen-in-ein-beet) die minimale Portion und den gerundeten Ertrag über viele kleine Teile mit der ungeteilten Fläche vergleichen. Bei großen Beständen auf die Zahl der Nachfüllwege, die restliche Ernte nach einem vollen Korb und die Bildzeit achten. In beiden Grafikverfahren die Blätter am gekrümmten Rand und die Übergänge zwischen den Detailstufen prüfen.
+
 ## Wie wirkt der Plattenweg nach Regen?
 
 Der [Prüflauf für Hofplatten](docs/Weitental2/TESTING.md#hofplatten-und-weganschlüsse-unter-linux) prüft Geometrie und gemeinsame Materialien. Die zusätzliche Messung mit Bildausgabe vergleicht dieselben Stellen bei zwei Feuchtestufen. Wind, Beleuchtung und der Kamerawinkel beeinflussen die Bildwerte. Vor der Abnahme mit Forward+ und Compatibility Fugen an diagonalen Anschlüssen, Übergänge zum Kies und das Abtrocknen aus Spielabstand vergleichen. Bildzeit und Speicherverbrauch auf dem Zielgerät messen.

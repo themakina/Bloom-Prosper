@@ -865,14 +865,43 @@
         "Hochbeete-Linux.txt",
         "Hochbeete-Garten-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "b06b5c2367fa41792d623641bd31d1a3947d3a61274a238197314b21d3d00f40",
+      "results": "244f308fa6f324d4bf0f92759b751286cbdf8a38b587d68c6a38e8258d299163",
+      "supplement": [
+        "Hofplatten-Linux.txt",
+        "Hofplatten-Garten-Linux.txt",
+        "Hofplatten-Forward-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "19a6825dd501b0726db6ee1b86d2ec346113e52b6af5f3df0dc33c9f59dd4b3e",
+      "results": "16686ce56524d2f037856303c7079c2db732942e3381a3f6791c1be1fdc50c4a",
+      "supplement": [
+        "Gartenbluete-Linux.txt",
+        "Gartenbluete-Garten-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "e9e0387b421bdda417f368413b546a52cda4fdcbd678c492479593e33e0f685a",
+      "results": "0aea967d01f0d7ad6582f02f354c75bdb2bdd4b3632ab7690cbb61a6381d579e",
+      "supplement": [
+        "Beetformen-Linux.txt",
+        "Beetformen-Garten-Linux.txt",
+        "Beetformen-Forward-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "b06b5c2367fa41792d623641bd31d1a3947d3a61274a238197314b21d3d00f40",
-  "results": "244f308fa6f324d4bf0f92759b751286cbdf8a38b587d68c6a38e8258d299163",
+  "code": "4528eb920268bfd285051c03fac9a552bb5ebcabacb1d7363d767b790f2d427a",
+  "results": "0650a9cd53ebf7b77645f41a1b0d869885a6821a85826441de84a5ebc08c85a4",
   "supplement": [
-    "Hofplatten-Linux.txt",
-    "Hofplatten-Garten-Linux.txt",
-    "Hofplatten-Forward-Linux.txt"
+    "Mischkulturen-Linux.txt",
+    "Mischkulturen-Garten-Linux.txt",
+    "Mischkulturen-Forward-Linux.txt"
   ]
 }
