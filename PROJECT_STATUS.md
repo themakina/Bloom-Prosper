@@ -6,7 +6,7 @@
 
 - **Quellcode.** Verwende den [aktuellen Stand von main](https://github.com/themakina/Bloom-Prosper/commits/main/). Das [Godot-Projekt](native/Tal/project.godot) nutzt [TalCore](native/TalCore) und [Bloom.Core](native/Core). Die [Architekturübersicht](ARCHITECTURE.md) führt zu den zuständigen Dateien.
 - **Spielbare Version.** [Windows-Download und Prüfsumme](https://github.com/themakina/Bloom-Prosper/releases/latest) · [Änderungen je Version](CHANGELOG.md). Der Quell-Tag bezeichnet die freigegebenen Dateien. `main` kann bereits weitere Änderungen enthalten.
-- **Prüfstand 1.2.0.0.** [Windows-Freigabe](docs/Weitental2/Tests31/Freigabe-1.2-Linux.txt) und [aktueller Linux-Lauf für Überstunden vor Dienstschluss](docs/Weitental2/Tests31/Schichtende-Linux.txt) auf b39068b8. Alle Stände stehen im [Prüfstand](docs/Hofgarten/Pruefstand.json) und in der [Prüfübersicht](docs/Weitental2/TESTING.md).
+- **Prüfstand 1.2.0.0.** [Windows-Freigabe](docs/Weitental2/Tests31/Freigabe-1.2-Linux.txt) und [aktueller Linux-Lauf für Gießen und Saatgewinnung am Beet](docs/Weitental2/Tests31/Beetgriff-Linux.txt) auf 1a227886. Alle Stände stehen im [Prüfstand](docs/Hofgarten/Pruefstand.json) und in der [Prüfübersicht](docs/Weitental2/TESTING.md).
 
 ## Wo weiterarbeiten?
 

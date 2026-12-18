@@ -936,12 +936,27 @@
       "supplement": [
         "Wegvergleich-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "b39068b803f0f562e49207d9ee2d71fe505558d2b578130588ffee7984e079b1",
+      "results": "a473616bd265ad7665763cfefb789cd5020a26cb4b8b0b5afc2c4871420439b8",
+      "supplement": [
+        "Schichtende-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "b39068b803f0f562e49207d9ee2d71fe505558d2b578130588ffee7984e079b1",
-  "results": "a473616bd265ad7665763cfefb789cd5020a26cb4b8b0b5afc2c4871420439b8",
+  "code": "d78c8b336b00f1aee7c40fb607cdda9d1ed15ec2434de0c2fa06e219e27c11c8",
+  "results": "4bfc05cbdee5f68b370de13405556c069c4e60d18fb10db2b0f0c9674a86678a",
   "supplement": [
-    "Schichtende-Linux.txt"
-  ]
+    "Beetgriff-Linux.txt"
+  ],
+  "parallel": {
+    "Beetgriff-Linux.txt": {
+      "code": "1a2278869653a94d194b1ce10721b73224ef70a79a05ff19a87ca29357aa3d8f",
+      "results": "459c2b4dbbfe868509e8ca587842ff6d6cab4a229c69f1797d4766fb8ed04281",
+      "platform": "Linux"
+    }
+  }
 }
