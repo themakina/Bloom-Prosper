@@ -47,7 +47,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     public static Cell CentreOf(Site b)=>new((int)Floor(b.X),(int)Floor(b.Z));  // ↳ CentreOf liefert eine neue Instanz mit ((int)Floor(b.X),(int)Floor(b.Z))
 
-    public BedSample InspectPlant(Tile t)  // ↳ Definiert InspectPlant mit Rückgabetyp BedSample
+    public BedSample InspectPlant(Tile t)=>ReadPlant(t,null);  // ↳ Definiert die Aktion InspectPlant.
+    BedSample ReadPlant(Tile t,IReadOnlyList<BeeVisit>? activity)  // ↳ Ergänzt ReadPlant um BedSample ReadPlant(Tile…
     {  // ↳ Beginn von InspectPlant
         if(t.Crop==""||By(t.Id) is not {} site)throw new ArgumentException("Kein bepflanztes Beet",nameof(t));  // ↳ Lehnt die Eingabe mit ArgumentException ab, falls t.Crop==""||By(t.Id) is not {} site
         var sky=ClimateAt(site);  // ↳ Initialisiert sky mit ClimateAt(site)
@@ -86,7 +87,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 if(Climate.OpenGround(p))flowers+=meadow?.Flowers[p.Index]??128;  // ↳ Ergänzt flowers um meadow?.Flowers[p.Index]??128, falls Climate.OpenGround(p)
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von InspectPlant
-        int pollination=F.Season==3?0:Clamp(41+Min(18,diversity)+(count==0?17:flowers/count/7)  // ↳ Initialisiert pollination mit je nach F.Season==3 entweder 0 oder Clamp(41+Min(18…
+        int visits=traits.Flowers&&t.Age*2>=t.Definition.Days&&!t.Ready&&!sky.Glass?  // ↳ Ordnet den Bestäubungsbonus ausschließlich blühenden Freilandkulturen zu.
+            3*(activity??BeeFlights()).Count(v=>v.Bed==t.Id):0;  // ↳ Ergänzt Risk um 3*(activity??BeeFlights()).Count(v=>…
+        int pollination=F.Season==3?0:Clamp(41+Math.Min(9,visits)+Min(18,diversity)+(count==0?17:flowers/count/7)  // ↳ Setzt pollination auf F.Season==3?0:Clamp(41+Math.Min(9…
             +(F.Weather=="sun"?21:F.Weather is "rain" or "snow"?-18:4)-(sky.Glass?16:0)  // ↳ Ergänzt die Argumente von Clamp
             -(int)Max(0,sky.Breeze-4)*3,0,100);  // ↳ Ergänzt die Argumente von Clamp
         if(water<required&&!t.Ready)Risk(Injury.Drought,19+Min(13,(required-water)/3));  // ↳ Ruft Risk auf, falls water<required&&!t.Ready
@@ -135,12 +138,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         DownpourEvening();  // ↳ Ruft DownpourEvening auf
         bool hail=HailToday;  // ↳ Initialisiert hail mit HailToday
         var rules=Nature;  // ↳ Initialisiert rules mit Nature
+        var activity=BeeFlights();  // ↳ Nutzt am Abend eine gemeinsame Besuchsliste für alle Pflanzen.
         int delayed=0,injured=0,health=0,thirsty=0,soaked=0,bitten=0;  // ↳ Legt delayed, injured, health, thirsty, soaked, bitten vom Typ int an
         foreach(var t in F.Tiles){  // ↳ Verarbeitet jedes t aus F.Tiles
             if(t.Crop=="")continue;  // ↳ Wechselt zum nächsten Durchlauf, falls t.Crop==""
             var r=PlantState(t);  // ↳ Initialisiert r mit PlantState(t)
             if(r.Last==F.Day)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls r.Last==F.Day
-            var a=InspectPlant(t);  // ↳ Initialisiert a mit InspectPlant(t)
+            var a=ReadPlant(t,activity);  // ↳ Berechnet die Tageswerte aus den tatsächlichen Besuchen am Beet.
             var micro=a.Site;  // ↳ Initialisiert micro mit a.Site
             bool dry=a.Causes.HasFlag(Injury.Drought);  // ↳ Initialisiert dry mit a.Causes.HasFlag(Injury.Drought)
             r.Last=F.Day;r.Causes=a.Causes;  // ↳ Setzt r.Last auf F.Day
