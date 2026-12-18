@@ -1,5 +1,7 @@
 ## Befunde und Grenzen
 
+- 1.3.0.0 · [Garten, Saatgutbank und Fachmarkt](https://github.com/themakina/Bloom-Prosper/blob/20928b0dd1484302917eb38850d46b9a68c4e703fa293f9550119bdd476f45c3/docs/Weitental2/Tests31/Freigabe-1.3-Linux.txt) auf 858897d3. Der Linux-Lauf umfasst 520 Erfolgsmeldungen. Die [Windows-Prüfung](https://github.com/themakina/Bloom-Prosper/blob/release-1.3.0.0/docs/Weitental2/Freigaben/Windows-1.3.0.0.txt) bestätigt Archiv und Spielstart mit älterem Spielstand. Die persönliche Spielabnahme steht aus.
+
 - BP-065.23 · [Unbenutzte Ware zurückbringen](https://github.com/themakina/Bloom-Prosper/blob/d84c882782432ac33dfc9da14bdfd27d1b5649bfb8fb240afbb515c4b33c1139/docs/Weitental2/Tests31/Marktrueckgabe-Linux.txt) auf 25aa97d3. Der Linux-Lauf umfasst 520 Erfolgsmeldungen. Die Prüfung am Windows-Rechner und die persönliche Spielabnahme sind getrennt zu bewerten.
 
 - BP-042.06, BP-103.12 und BP-136.10 · [Frostwarnung in „Heute am Hof“](https://github.com/themakina/Bloom-Prosper/blob/b1d5fea356ca241403d21903690bc470521ddf965de3d41831fad703112ed8ac/docs/Weitental2/Tests31/Frosthinweis-Linux.txt) auf a73a5fd0. Der Linux-Lauf umfasst 518 Erfolgsmeldungen. Die Prüfung am Windows-Rechner und die persönliche Spielabnahme sind getrennt zu bewerten.

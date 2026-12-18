@@ -4,7 +4,7 @@
 
 # Bloom & Prosper
 
-**Deine Welt, dein Hof** · Gartensimulation für Windows x64 · In Entwicklung
+**Deine Welt, dein Hof** · Gartensimulation für Windows x64 · 1.3.0.0
 
 Deine Tomaten lassen die Blätter hängen. Brauchen sie Wasser oder stehen sie schon zu nass? In Bloom & Prosper lernst du deinen Garten mit jeder Ernte besser kennen. Du legst Beete an, kaufst im Fachmarkt ein und entscheidest, was du frisch verkaufst oder für später einkochst.
 
@@ -37,7 +37,7 @@ Deine Tomaten lassen die Blätter hängen. Brauchen sie Wasser oder stehen sie s
 
 ## Wie geht es weiter?
 
-**In Entwicklung** · [Beete frei formen](docs/Weitental2/SPIELTIPPS.md#wie-lege-ich-ein-rundes-oder-frei-geformtes-beet-an) und auf derselben Fläche [mehrere Kulturen anbauen](docs/Weitental2/SPIELTIPPS.md#wie-pflanze-ich-mehrere-kulturen-in-ein-beet).
+**Neu in 1.3.0.0** · [Beete frei formen](docs/Weitental2/SPIELTIPPS.md#wie-lege-ich-ein-rundes-oder-frei-geformtes-beet-an) und auf derselben Fläche [mehrere Kulturen anbauen](docs/Weitental2/SPIELTIPPS.md#wie-pflanze-ich-mehrere-kulturen-in-ein-beet).
 
 Die [nächsten Ziele](ROADMAP.md) zeigen, wie sich Garten und Spielwelt weiterentwickeln sollen. Auf der [Downloadseite](https://github.com/themakina/Bloom-Prosper/releases) findest du auch frühere Windows-Versionen.
 

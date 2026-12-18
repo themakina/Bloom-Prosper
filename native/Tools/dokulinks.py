@@ -183,6 +183,15 @@ def windows_links():  # ↳ Definiert die Funktion windows_links
         page += 1  # ↳ Aktualisiert page über += mit 1
 
 
+def archive_path(proof):  # ↳ Wählt für jede Ausgabe denselben Paketnachweis beim Tagvergleich und beim Download.
+    version = proof["version"]  # ↳ Bezieht die Versionsnummer aus dem veröffentlichten Prüfstand.
+    if not re.fullmatch(r"\d+(?:\.\d+){3}", version):  # ↳ Lässt nur vier numerische Bestandteile im Dateinamen zu.
+        raise ValueError("Versionsnummer im Paketnachweis ungültig")  # ↳ Bricht vor jedem Dateizugriff ab.
+    if tuple(map(int, version.split("."))) < (1, 3, 0, 0):  # ↳ Ältere Tags verwenden noch die gemeinsame Archivdatei.
+        return proof["report"] + "Windows-Archiv.txt"  # ↳ Bewahrt den ursprünglichen Pfad der älteren Prüfstände.
+    return f"docs/Weitental2/Freigaben/Windows-{version}.txt"  # ↳ Jede neue Ausgabe besitzt einen eigenen unveränderlichen Nachweis.
+
+
 def published_proof(current):  # ↳ Definiert die Funktion published_proof
     """Ein Entwicklungsstand muss die vorherige Freigabe ausdrücklich benennen."""  # ↳ Ergänzt published_proof um """Ein Entwicklungsstand muss die…
     version = current["version"]  # ↳ Setzt version auf current["version"]
@@ -208,7 +217,7 @@ def published_proof(current):  # ↳ Definiert die Funktion published_proof
     proof = json.loads(git("show", release + ":docs/Hofgarten/Pruefstand.json"))  # ↳ Setzt proof auf json.loads(git("show", release +…
     if proof["version"] != published or proof.get("published", published) != published:  # ↳ Prüft die Bedingung proof["version"] != published or…
         raise ValueError("Prüfstand im Quell-Tag stimmt nicht mit der Veröffentlichung überein")  # ↳ Bricht mit ValueError("Prüfstand im Quell-Tag stimmt nicht… ab.
-    archive = proof["report"] + "Windows-Archiv.txt"  # ↳ Setzt archive auf proof["report"] +…
+    archive = archive_path(proof)  # ↳ Vergleicht den zur veröffentlichten Version gehörenden Nachweis mit dem Quell-Tag.
     if git("show", release + ":" + archive).decode("utf-8") != (ROOT / archive).read_text(encoding="utf-8"):  # ↳ Prüft die Bedingung git("show", release + ":" +…
         raise ValueError("Paketnachweis seit der Veröffentlichung geändert")  # ↳ Bricht mit ValueError("Paketnachweis seit der… ab.
     return proof  # ↳ Liefert proof
@@ -242,7 +251,7 @@ def continued_proof(current):  # ↳ Definiert die Funktion continued_proof
     if (len(changes) < 3 or re.match(r"\d+(?:\.\d+){3} ", changes[1])  # ↳ Prüft die Bedingung (len(changes) < 3 or re.match(r"\d+(?:\.\d+){3}…
             or "In Entwicklung" not in changes[1] or not changes[2].startswith(version + " ")):  # ↳ Ergänzt continued_proof um or "In Entwicklung" not in…
         raise ValueError("Weiterentwicklung nach der Freigabe ist im Änderungsverlauf nicht gekennzeichnet")  # ↳ Bricht mit ValueError("Weiterentwicklung nach der Freigabe… ab.
-    archive = proof["report"] + "Windows-Archiv.txt"  # ↳ Setzt archive auf proof["report"] +…
+    archive = archive_path(proof)  # ↳ Vergleicht den zur veröffentlichten Version gehörenden Nachweis mit dem Quell-Tag.
     if git("show", release + ":" + archive).decode("utf-8") != (ROOT / archive).read_text(encoding="utf-8"):  # ↳ Prüft die Bedingung git("show", release + ":" +…
         raise ValueError("Paketnachweis seit der Veröffentlichung geändert")  # ↳ Bricht mit ValueError("Paketnachweis seit der… ab.
     return proof  # ↳ Liefert proof
@@ -281,7 +290,7 @@ def check_download():  # ↳ Definiert die Funktion check_download
         raise ValueError("Windows-Link oder Prüfsummenlink fehlt in den Versionshinweisen")  # ↳ Bricht mit ValueError("Windows-Link oder Prüfsummenlink… ab.
     with open_public(source) as response:  # ↳ Begrenzt die Lebensdauer von open_public(source) as response
         checksums = response.read().decode().splitlines()  # ↳ Setzt checksums auf response.read().decode().splitline…
-    local = (ROOT / proof["report"] / "Windows-Archiv.txt").read_text(encoding="utf-8")  # ↳ Setzt local auf (ROOT / proof["report"] /…
+    local = (ROOT / archive_path(proof)).read_text(encoding="utf-8")  # ↳ Liest die Prüfsumme für genau dieses Paket.
     digest = hashlib.sha256()  # ↳ Setzt digest auf hashlib.sha256()
     with open_public(download) as response:  # ↳ Begrenzt die Lebensdauer von open_public(download) as response
         for block in iter(lambda: response.read(1024 * 1024), b""):  # ↳ Steuert die Schleife mit block in iter(lambda: response.read(1024 *…
