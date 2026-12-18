@@ -73,6 +73,19 @@ public partial class Main  // ↳ Definiert die Klasse Main
             $"Klare Nacht im zweiten Frühling · {low} °C, Stufe {tonight}, {threat} Beete gefährdet");  // ↳ Übergibt $"Klare Nacht im zweiten Frühling · {low}…
         Must(V.Notices.FirstOrDefault(n=>n.Path=="chain"&&n.Day==V.F.Day) is {Kind:BulletinKind.Warning} warning&&  // ↳ Prüft „Warnung in der Hofpost“
             warning.Text.StartsWith(Valley.FrostStageName(tonight)+" erwartet",StringComparison.Ordinal),"Warnung in der Hofpost");  // ↳ Ruft warning.Text.StartsWith auf
+        // Auf dem laufenden Hof nennt „Heute am Hof“ die Frostnacht vor jeder anderen Arbeit. Der Knopf „Vlies legen“
+        // öffnet die Kette beim Glied Vlies und bucht selbst nichts.
+        V.F.Stats["sold"]=Valley.SeasonedSales;  // ↳ Setzt V.F.Stats["sold"] auf Valley.SeasonedSales
+        NoteTime=0;Open("");SwitchTool("look");for(int k=0;k<4;k++)yield return 0;  // ↳ Setzt NoteTime auf 0
+        if(Ui.HasAction("Aufbau schließen")){Hit("Aufbau schließen");for(int k=0;k<4;k++)yield return 0;}  // ↳ Führt den Zweig aus, wenn Ui.HasAction("Aufbau schließen")
+        var today=V.NextStep();  // ↳ Initialisiert today mit V.NextStep()
+        int saves=V.F.Tiles.Count(V.FleeceSaves);  // ↳ Initialisiert saves mit V.F.Tiles.Count(V.FleeceSaves)
+        Must(V.Established&&saves>0&&today.Stage==StartStage.Frost&&today.Units==saves&&Ui.StartLine==today.Title&&Ui.StartHead=="HEUTE AM HOF"&&  // ↳ Prüft V.Established&&saves>0&&today…
+            Ui.HasAction("Nächster Schritt")&&Ui.TipFor("Nächster Schritt")==today.Detail,$"Heute am Hof nennt die Frostnacht · {Ui.StartLine}");  // ↳ Ruft Ui.HasAction mit "Nächster Schritt" auf
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        decimal cash=V.F.Money;  // ↳ Initialisiert cash mit V.F.Money
+        Hit("Nächster Schritt");yield return 0;yield return 0;  // ↳ Löst „Nächster Schritt“ im Test aus
+        Must(Panel=="ledger"&&Ui.ChainName=="frost"&&Ui.ChainFocus=="fleece"&&V.F.Money==cash&&V.FleecePaid==0,"Vlies legen öffnet die Kette beim Vlies");  // ↳ Prüft „Vlies legen öffnet die Kette beim Vlies“
         Open("paper");yield return 0;  // ↳ Ruft Open mit "paper" auf
         Must(V.LeadingChain=="frost"&&V.Edition().First()==V.ChainHeadline()&&V.ChainHeadline().Contains($"{threat} Beete gefährdet",StringComparison.Ordinal),  // ↳ Prüft V.LeadingChain=="frost"&&V…
             $"Talbote nennt den Spätfrost zuerst · {V.LeadingChain} · {V.Edition().First()} · {V.ChainHeadline()}");  // ↳ Übergibt $"Talbote nennt den Spätfrost zuerst · {V…
@@ -201,7 +214,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
         GD.Print($"OK SPÄTFROST 3D · erster Frühling als Schonzeit · zweiter Frühling mit klarem Himmel, {low} °C am Hof, {Valley.FrostStageName(tonight)} · ",  // ↳ Gibt $"OK SPÄTFROST 3D · erster… aus
-            $"Hofbuch mit fünf Reitern, Talbote, Hofpost, Pflanzenverlauf und Regelseite · 12 Glieder gewählt · ",  // ↳ Übergibt $"Hofbuch mit fünf Reitern, Talbote,…
+            $"Hofbuch mit fünf Reitern, „Heute am Hof“ mit „Vlies legen“, Talbote, Hofpost, Pflanzenverlauf und Regelseite · 12 Glieder gewählt · ",  // ↳ Übergibt $"Hofbuch mit fünf Reitern, „Heute am Hof“…
             $"Vlies auf 1 Beet für {Euro.Show(one.Cost)} mit Prüfschritt, Abbruch und veraltetem Angebot · Hagelnetz auf {netted} Beeten für {Euro.Show(net.Cost)} mit Prüfschritt und Abbruch · Warnkarten zu Hagel und Hitze öffnen ihre Kette · Frostnächte am Beet {string.Join("/",frost)} bei Grenzen {string.Join("/",limit)} · ",  // ↳ Übergibt $"Vlies auf 1 Beet für {Euro.Show(one.Cost…
             $"Regel Aus, Mittel, Stark und drei Vorgaben für alle Ketten · Laden unverändert · {regions} Bedienfelder ohne Überlagerung");  // ↳ Übergibt $"Regel Aus, Mittel, Stark und drei…
     }  // ↳ Ende von FrostChecks
