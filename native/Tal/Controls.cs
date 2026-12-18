@@ -21,7 +21,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         App.Seed.Visible&&App.Seed.GetGlobalRect().HasPoint(p)||fields.Values.Any(f=>f.Visible&&f.GetGlobalRect().HasPoint(p));  // ↳ Verknüpft die Teilausdrücke mit &&
     internal void DismissEdit(){GetViewport().GuiReleaseFocus();}  // ↳ Definiert die Aktion DismissEdit
 
-    internal void OnMenuChanged(){if(Examining)CloseSheet();CloseList();watching=0;watchLife=0;ClearSeats();CloseMind();soundOpen=false;detailReturn=null;materialSite=0;checkedRecipe="";planningSeed=false;shopping=false;waterBook=false;ResetJourney();ResetReview();ResetStaff();lakePrompt=false;garden=null;morning=null;settingsCamera=false;askFor=null;compareAt=0;stallSignature=null;purchaseCount=1;stamp=default;ClearCursor();}  // ↳ Definiert die Aktion OnMenuChanged
+    internal void OnMenuChanged(){  // ↳ Definiert die Aktion OnMenuChanged.
+        cookingList.Clear();showCookingList=false;  // ↳ Ein neuer Küchenbesuch beginnt ohne alte Rezeptwünsche.
+        if(Examining)CloseSheet();CloseList();watching=0;watchLife=0;ClearSeats();CloseMind();soundOpen=false;detailReturn=null;materialSite=0;checkedRecipe="";planningSeed=false;shopping=false;waterBook=false;ResetJourney();ResetReview();ResetStaff();lakePrompt=false;garden=null;morning=null;settingsCamera=false;askFor=null;compareAt=0;stallSignature=null;purchaseCount=1;stamp=default;ClearCursor();  // ↳ Schließt die vorigen Hilfen, verwirft Auswahlen und stellt den Zeiger zurück.
+    }  // ↳ Ende von OnMenuChanged
     bool themeContrast;  // ↳ Legt themeContrast vom Typ bool an
     int ToggleSize=>Math.Min(Botanical.LabelSmall+3,(int)Math.Round(Botanical.LabelSmall*StylePrefs.Text*.01f));  // ↳ ToggleSize liefert den kleineren Wert aus (Botanical.LabelSmall+3,(int)Math.Round…
     // Eingabefelder, Auswahllisten, Regler und Umschalter gehören Godot, weil
