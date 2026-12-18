@@ -1,63 +1,27 @@
-# Einmaliger Abgleich des Prüfzweigs.
-# Nur der Prüfzweig erhält das bestätigte Register. Keine Änderung von main oder Tags.
-name: Spielhilfe und Register Leben prüfen
+name: Archivverweise und Windows-Download nach Zeitüberschreitung nochmals prüfen
 on:
   push:
     branches: [codex/register-13]
 permissions:
-  contents: write
+  contents: read
+env:
+  TAG: 'release-1.3.0.0'
+  STAND: 'aad406384bff5a4a15e3bbf566b8388f30a40d21f7067ced646efccc8da3ec09'
 jobs:
-  register:
+  verweise:
     if: github.repository == 'themakina/Bloom-Prosper'
     runs-on: ubuntu-latest
     timeout-minutes: 18
-    defaults:
-      run:
-        shell: bash
-    env:
-      STAND: '8adf9eb7384cd544e93fd63edff223e446a1b858c40a0997444f8b9ceb9d017f'
-      SOLL: 'efeac041d2c815c815ae95baea6b665daaee96cfbcb5ff7a938cba56f32c98dc'
-      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
     steps:
-      - name: Geprüften Spielstand mit vollständiger Historie holen
+      - name: Externe Ziele und unveränderte Windows-Prüfsumme nach der Übernahme
+        shell: bash
         run: |
-          git clone --branch codex/register-13 "https://github.com/$GITHUB_REPOSITORY.git" src
+          set -euo pipefail
+          git clone --branch main "https://github.com/$GITHUB_REPOSITORY.git" src
           cd src
-          git show "$GITHUB_SHA:register.diff" > ../register.diff
-          git merge-base --is-ancestor "$STAND" "$GITHUB_SHA"
-          git checkout --detach "$STAND"
-          git apply --index ../register.diff
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
-        with:
-          dotnet-version: 11.0.x
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.15.3'
-      - name: Register, Dateiverzeichnis und Spielhilfe unabhängig prüfen
-        working-directory: src
-        run: |
-          python3 -B native/Tools/registry.py
-          git add -u
-          git add docs/Hofgarten/Methoden-*.tsv
-          python3 -B native/Tools/quellblick.py --index
-          git add docs/Entwicklung/Dateien.tsv
-          python3 -B native/Tools/check_registry.py
-          python3 -B native/Tools/dokulinks.py
-          git diff --cached --check
-          git diff --cached --stat
-          echo "Dateibaum $(git write-tree)"
-          test "$(git write-tree)" = "$SOLL"
-      - name: Bestätigtes Register auf dem Prüfzweig sichern
-        working-directory: src
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          test "$(git write-tree)" = "$SOLL"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Flugziele, Blühsaum und den Vergleich der Hofkassenregeln im Register belegen"
-          test "$(git rev-parse HEAD^{tree})" = "$SOLL"
-          git log -1 --format='%H %T %P %ct'
-          gh auth setup-git
-          git push origin HEAD:refs/heads/codex/bluehsaum-und-wildbienen
+          test "$(git rev-parse HEAD)" = "$STAND"
+          test "$(git rev-parse "refs/tags/$TAG")" = "e8cfc39e30be8b5e71a7fe981ff9d439fb7db3d6172190e0481195c62f0dd3ec"
+          python3 -u -B native/Tools/dokulinks.py --extern --download
+
+
 
