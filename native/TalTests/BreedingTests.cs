@@ -540,6 +540,75 @@ static class BreedingTests  // ↳ Definiert die Klasse BreedingTests
         Check(picked.Selection("pea")==null&&picked.Diary.Bank!.Select==null,"Auslese aufgehoben");  // ↳ Prüft „Auslese aufgehoben“
         Console.WriteLine($"OK ZÜCHTUNG Auslese · bester von {Genome.Choice} Nachkommen je Saatgewinnung, Ertragsstufe im Mittel {free+1:0.00} → {chosen+1:0.00} von 5 über 400 Familien, nie schlechter · Saat {units} → {units-1} {(units-1==1?"Portion":"Portionen")} · Zuchtbuch nennt die Auslese · sortenechte Linie und Einzelpflanze ohne Abzug · Salat gesperrt · Speichern und Laden");  // ↳ Gibt $"OK ZÜCHTUNG Auslese · bester… aus
     }  // ↳ Ende von Selection
+    static void Standing(){  // ↳ Definiert die Aktion Standing
+        // Die Auslese wächst mit dem Rang von drei über vier bis auf fünf Kandidaten (BP-038.10).
+        // Die größere Auswahl darf das Merkmal nicht verschlechtern und muss bei Wiederholung gleich bleiben.
+        Check(Genome.Pools.Length==HonourBook.Ranks.Length&&Enumerable.Range(0,7).Select(Genome.PoolAt).SequenceEqual([3,3,4,4,5,5,5]),"Auslese je Rang");  // ↳ Prüft „Auslese je Rang“
+        int founder=Genome.Founder(61,"pea");  // ↳ Initialisiert founder mit Genome.Founder(61,"pea")
+        int Score(int n,int pool)=>Genome.Score(Genome.Selected(61,"pea",founder,founder,n,Trait.Yield,pool).Genes,Trait.Yield);  // ↳ Definiert die lokale Funktion Score
+        Check(Enumerable.Range(0,400).All(n=>Score(n,5)>=Score(n,4)&&Score(n,4)>=Score(n,3)&&  // ↳ Prüft „Mehr Nachkommen nie schlechter“
+            Genome.Selected(61,"pea",founder,founder,n,Trait.Yield,3)==Genome.Selected(61,"pea",founder,founder,n,Trait.Yield)),"Mehr Nachkommen nie schlechter");  // ↳ Verknüpft die Teilausdrücke mit ==
+        double three=Enumerable.Range(0,400).Average(n=>Score(n,3)),four=Enumerable.Range(0,400).Average(n=>Score(n,4)),five=Enumerable.Range(0,400).Average(n=>Score(n,5));  // ↳ Legt three, four, five vom Typ double an
+        Check(four>three&&five>four,$"Auslese je Rang · {three+1:0.00} · {four+1:0.00} · {five+1:0.00}");  // ↳ Prüft four>three&&five>four
+        var v=Valley.Create(61);v.F.Money=900;  // ↳ Initialisiert v mit Valley.Create(61)
+        Check(v.SelectionPool==3&&v.SelectionRank()==2&&v.SelectionOutlook()=="Ab dem Rang Geschätzter Hof von 4.","Neuer Hof wählt aus 3");  // ↳ Prüft „Neuer Hof wählt aus 3“
+        // Die nächtliche Auswertung trägt die Auszeichnungen nach mehreren Zuchtjahren ein.
+        var bank=v.Diary.Bank??=new SeedBank();  // ↳ Initialisiert bank mit v.Diary.Bank??=new SeedBank()
+        bank.Bred=60;bank.Crossed=50;bank.Named=8;bank.Stable=10;bank.Top=10;bank.Rare=8;bank.Mutations=3;  // ↳ Setzt bank.Bred auf 60
+        Ok(v.Finish());  // ↳ Ruft Ok mit v.Finish() auf
+        int rank=v.Standing().Rank,pool=v.SelectionPool;  // ↳ Legt rank, pool vom Typ int an
+        Check(rank>=2&&pool==Genome.PoolAt(rank)&&pool>=4,$"Rang {v.Standing().Title} · Auslese aus {pool}");  // ↳ Prüft rank>=2&&pool==Genome.PoolAt…
+        var chosen=v.SetSelection("pea",Trait.Yield);  // ↳ Initialisiert chosen mit v.SetSelection("pea",Trait.Yield)
+        Check(chosen.Ok&&chosen.Message.Contains($"bleibt der beste von {pool} Nachkommen")&&(pool==5||chosen.Message.EndsWith("Ab dem Rang Musterhof von 5.")),"Meldung · "+chosen.Message);  // ↳ Prüft chosen.Ok&&chosen.Message…
+        Cell at=new(0,0);  // ↳ Initialisiert at mit eine neue Instanz mit (0,0)
+        Sow(v,at,"pea");Ripen(v,at,2);  // ↳ Ruft Sow auf
+        Work(v,v.Order("save_seed",at));  // ↳ Ruft Work auf
+        v=Reload(v);  // ↳ Setzt v auf Reload(v)
+        var line=v.SeedLines("pea").Single();  // ↳ Initialisiert line mit den eindeutigen Treffer aus v.SeedLines("pea")
+        var expected=Genome.Selected(61,"pea",founder,founder,0,Trait.Yield,pool);  // ↳ Initialisiert expected mit Genome.Selected(61,"pea",founder,founder,0…
+        Check(line.Genes==expected.Genes&&line.Mutant==expected.Mutant&&line.Selected==1+(int)Trait.Yield&&  // ↳ Prüft line.Genes==expected.Genes&&line…
+            v.S.Journal.Any(x=>x.Contains($"Auslese Ertrag unter {pool} Nachkommen"))&&v.SelectionPool==pool,$"Saat aus {pool} Nachkommen wie berechnet");  // ↳ Ruft v.S.Journal.Any auf
+        Console.WriteLine($"OK ZÜCHTUNG Ansehen · Auslese aus 3, 4 und 5 Nachkommen je Rang, Ertragsstufe im Mittel {three+1:0.00} · {four+1:0.00} · {five+1:0.00} von 5 über 400 Familien, nie schlechter · "+  // ↳ Gibt $"OK ZÜCHTUNG Ansehen · Auslese… aus
+            $"Rang {v.Standing().Title} nach Jahren der Zucht wählt aus {pool}, Saatgut wie berechnet, Meldung und Zuchtbuch · Speichern und Laden");  // ↳ Ergänzt die Argumente von Console.WriteLine
+    }  // ↳ Ende von Standing
+    static void Discard(){  // ↳ Definiert die Aktion Discard
+        // Nur die freien Portionen der eigenen Linie verwerfen (BP-038.17). Zähler und Stammbaum bleiben erhalten.
+        // Leert sich der gewählte Posten, wird die Wahl frei. Der Wert geht als Verlust in die Rechnung ein.
+        var v=Valley.Create(263);decimal paid=400-v.F.Money;v.F.Money=400;  // ↳ Initialisiert v mit Valley.Create(263)
+        int need=Planting.For(Valley.Content.Goods["pea"],0).Portions;  // ↳ Initialisiert need mit Planting.For(Valley.Content.Goods["pea"],0…
+        var keep=Inject(v,"pea",Genes(3,3,3,3),need+2,2);var drop=Inject(v,"pea",Genes(1,1,1,1),4);  // ↳ Initialisiert keep mit Inject(v,"pea",Genes(3,3,3,3),need+2,2)
+        Ok(v.Buy("pea",2));  // ↳ Ruft Ok mit v.Buy("pea",2) auf
+        v=Reload(v);EnterpriseTests.Audit(v,paid);  // ↳ Setzt v auf Reload(v)
+        No(v.DiscardSeed(0),"Handelssaat","Handelssaat bleibt");  // ↳ Meldet die Ablehnung „Handelssaat“
+        No(v.CanDiscardSeed(v.TradeSeed("pea").Id),"Handelssaat","Eingetragene Hybride bleibt");  // ↳ Meldet die Ablehnung „Handelssaat“
+        No(v.DiscardSeed(999),"Handelssaat","Fremde Linie");  // ↳ Meldet die Ablehnung „Handelssaat“
+        var tally=v.BreedingRecord();  // ↳ Initialisiert tally mit v.BreedingRecord()
+        int saved=v.Diary.OwnSeeds.GetValueOrDefault("pea"),total=v.F.Seeds["pea"];  // ↳ Legt saved, total vom Typ int an
+        decimal stock=v.Books.Inputs["pea"],take=Euro.Round(stock*4/total),lost=v.Earnings(1).Losses;  // ↳ Legt stock, take, lost vom Typ decimal an
+        Check(v.CanDiscardSeed(drop.Id) is {Ok:true} ask&&ask.Message.Contains("4 Saatportionen")&&ask.Message.Contains("bleibt im Zuchtbuch"),"Rückfrage nennt die Folgen");  // ↳ Prüft „Rückfrage nennt die Folgen“
+        Ok(v.DiscardSeed(drop.Id));  // ↳ Ruft Ok mit v.DiscardSeed(drop.Id) auf
+        Check(v.Line(drop.Id) is {Seeds:0,Grade:0,Saved:4}&&v.F.Seeds["pea"]==total-4&&v.TradeStock("pea")==2&&v.BreedingRecord()==tally&&  // ↳ Prüft „Verworfene Saat · Linie, Zähler und Zuchthistorie bleiben“
+            v.Diary.OwnSeeds.GetValueOrDefault("pea")==saved&&v.BreedingLog(drop.Id).Any(n=>n.Kind==BreedingEvent.Discard&&n.Text=="4 Saatportionen verworfen"),  // ↳ Verknüpft die Teilausdrücke mit ==
+            "Verworfene Saat · Linie, Zähler und Zuchthistorie bleiben");  // ↳ Übergibt "Verworfene Saat · Linie, Zähler und…
+        Check(take>0&&v.Books.Inputs["pea"]==stock-take&&v.Earnings(1).Losses==lost+take,$"Saatwert als Verlust · {take} von {stock}");  // ↳ Prüft take>0&&v.Books.Inputs["pea"]=…
+        EnterpriseTests.Audit(v,paid);  // ↳ Ruft EnterpriseTests.Audit auf
+        No(v.DiscardSeed(drop.Id),"keine Saat","Leerer Posten");  // ↳ Meldet die Ablehnung „keine Saat“
+        Cell a=new(0,0);  // ↳ Initialisiert a mit eine neue Instanz mit (0,0)
+        Work(v,v.Order("hoe",a));  // ↳ Ruft Work auf
+        Ok(v.ChooseSeed("pea",keep.Id));Ok(v.Order("sow",a,"pea"));  // ↳ Ruft Ok auf
+        Check(v.CanDiscardSeed(keep.Id) is {Ok:true} part&&part.Message.Contains("2 Saatportionen")&&part.Message.Contains($"{Portions(need)} {(need==1?"bleibt":"bleiben")} für geplante Aussaaten"),"Nur freie Portionen · "+v.CanDiscardSeed(keep.Id).Message);  // ↳ Prüft v.CanDiscardSeed(keep.Id) is…
+        Ok(v.DiscardSeed(keep.Id));  // ↳ Ruft Ok mit v.DiscardSeed(keep.Id) auf
+        Check(v.Line(keep.Id)!.Seeds==need&&v.FreeOf("pea",keep.Id)==0&&v.ChosenSeed("pea")==keep.Id&&v.ValidSeedOrders(),"Vorgemerkte Aussaat behält ihre Saat");  // ↳ Prüft „Vorgemerkte Aussaat behält ihre Saat“
+        No(v.DiscardSeed(keep.Id),"vorgemerkt","Alles vorgemerkt");  // ↳ Meldet die Ablehnung „vorgemerkt“
+        v=Reload(v);EnterpriseTests.Audit(v,paid);  // ↳ Setzt v auf Reload(v)
+        Done(v);  // ↳ Ruft Done mit v auf
+        Check(v.StrainOf(Bed(v,a)).Id==keep.Id&&v.Line(keep.Id)!.Seeds==0&&v.ChosenSeed("pea")==0,"Aussaat nach dem Verwerfen");  // ↳ Prüft „Aussaat nach dem Verwerfen“
+        v=Reload(v);EnterpriseTests.Audit(v,paid);  // ↳ Setzt v auf Reload(v)
+        Check(v.Line(drop.Id) is {Seeds:0,Saved:4}&&v.BreedingLog().Count(n=>n.Kind==BreedingEvent.Discard)==2,"Nach dem Laden");  // ↳ Prüft „Nach dem Laden“
+        Console.WriteLine($"OK ZÜCHTUNG Verwerfen · Handelssaat bleibt, 4 Portionen verworfen, {(need==1?"1 vorgemerkte Portion bleibt":$"{need} vorgemerkte Portionen bleiben")} für die Aussaat, "+  // ↳ Gibt $"OK ZÜCHTUNG Verwerfen ·… aus
+            $"Linie, Zähler und Zuchthistorie bleiben, {Euro.Show(take)} Saatwert als Verlust, Betriebsrechnung stimmt, Speichern und Laden");  // ↳ Ergänzt die Argumente von Console.WriteLine
+    }  // ↳ Ende von Discard
+    static string Portions(int n)=>n==1?"1 Saatportion":$"{n} Saatportionen";  // ↳ Portions liefert je nach n==1 entweder "1 Saatportion" oder $"{n} Saatportion…
     static void TastePrice(){  // ↳ Definiert die Aktion TastePrice
         // Taste of an own line on the door round (part of BP-038.09, agreed with Economy): the share joins the household
         // premium in one factor and is rounded once per piece. A trade seed lot of the same kind and grade is the control.
@@ -850,7 +919,9 @@ static class BreedingTests  // ↳ Definiert die Klasse BreedingTests
         Blight();  // ↳ Ruft Blight auf
         Gale();  // ↳ Ruft Gale auf
         Selection();  // ↳ Ruft Selection auf
+        Standing();  // ↳ Ruft Standing auf
         TastePrice();  // ↳ Ruft TastePrice auf
+        Discard();  // ↳ Ruft Discard auf
         Varieties();  // ↳ Ruft Varieties auf
         Book();  // ↳ Ruft Book auf
         Generations();  // ↳ Ruft Generations auf
