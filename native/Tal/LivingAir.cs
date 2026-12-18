@@ -2,15 +2,13 @@ using Godot;  // ↳ Importiert Godot
 using V=Godot.Vector3;  // ↳ Verwendet V als Kürzel für Godot.Vector3
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-// Decorative flight paths carry no animal IDs or inventory. The economic
-// pollination calculation remains exclusively in the simulation. Pollen,
-// leaves and dust travel in the stream of the wind map (WindField.Cargo),
-// the stream that also carries leaves and seeds through the night in the core.
+// Die Flugbahnen sind rein dekorativ. Die Simulation berechnet die Bestäubung
+// unabhängig davon. Laub und Staub folgen der Strömung der Windkarte.
 internal sealed class LivingAir  // ↳ Definiert die Klasse LivingAir
 {  // ↳ Beginn von LivingAir
-    // Pollen, falling leaves, wild bees, butterflies, leaves blown along
-    // the ground and dust.
-    internal const int Kinds=6;  // ↳ Initialisiert Kinds mit 6
+    internal const int AutumnLeaves=0,Bees=1,Butterflies=2,BlownLeaves=3,WindDust=4;  // ↳ Belegt nur die fünf tatsächlich gezeichneten Gruppen.
+    internal const int Kinds=WindDust+1;  // ↳ Alle Felder enden mit der Staubgruppe.
+    static int EffectId(int index)=>index+1;  // ↳ Behält die bisherigen Kennungen 1 bis 5 für Shader und Zufallsfolgen bei.
     readonly MultiMeshInstance3D[] nodes=new MultiMeshInstance3D[Kinds];  // ↳ Initialisiert nodes mit new MultiMeshInstance3D[Kinds]
     static readonly ArrayMesh?[] templates=new ArrayMesh[Kinds];  // ↳ Initialisiert templates mit new ArrayMesh[Kinds]
     static Shader? shader,haze;  // ↳ Legt shader, haze vom Typ Shader? an
@@ -37,13 +35,13 @@ internal sealed class LivingAir  // ↳ Definiert die Klasse LivingAir
 
     public void Build(Node3D scene)  // ↳ Definiert die Aktion Build
     {  // ↳ Beginn von Build
-        string[] names=["Blütenstaub","Herbstlaub","Wildbienen","Falter","Laubtreiben","Staub"];  // ↳ Initialisiert names mit ["Blütenstaub","Herbstlaub","Wildbienen"…
+        string[] names=["Herbstlaub","Wildbienen","Falter","Laubtreiben","Staub"];  // ↳ Benennt die fünf Gruppen im Szenenbaum.
         for(int type=0;type<nodes.Length;type++){  // ↳ Wiederholt den Schritt, solange type<nodes.Length
             // The compatibility renderer packs instance colour and custom
             // data together. Without a colour of its own everything turns black.
             var data=new MultiMesh{  // ↳ Initialisiert data mit ein neues Objekt vom Typ MultiMesh
                 TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,UseColors=true,UseCustomData=true,  // ↳ Setzt TransformFormat auf MultiMesh.TransformFormatEnum.Transform3D
-                Mesh=templates[type]??=Insect(type),InstanceCount=type switch{0=>600,1=>188,2=>52,3=>31,4=>140,_=>90},  // ↳ Setzt Mesh auf templates[type]??=Insect(type)
+                Mesh=templates[type]??=Insect(type),InstanceCount=type switch{AutumnLeaves=>188,Bees=>52,Butterflies=>31,BlownLeaves=>140,_=>90},  // ↳ Reserviert die bisherigen Höchstmengen für Laub, Insekten und Staub.
                 VisibleInstanceCount=0  // ↳ Setzt VisibleInstanceCount auf 0
             };  // ↳ Ende von Anfangswerte
             for(int i=0;i<data.InstanceCount;i++)data.SetInstanceColor(i,Colors.White);  // ↳ Wiederholt den Schritt, solange i<data.InstanceCount
@@ -51,8 +49,8 @@ internal sealed class LivingAir  // ↳ Definiert die Klasse LivingAir
                 Name=names[type],Visible=false,Multimesh=data,ExtraCullMargin=6.6f,  // ↳ Setzt Name auf names[type]
                 CastShadow=GeometryInstance3D.ShadowCastingSetting.Off  // ↳ Setzt CastShadow auf GeometryInstance3D.ShadowCastingSetting…
             };  // ↳ Ende von Anfangswerte
-            if(type is not (2 or 3))nodes[type].CustomAabb=Reach;  // ↳ Setzt nodes[type].CustomAabb auf Reach, falls type is not (2 or 3)
-            if(type>=4){seats[type]=Enumerable.Repeat(-1,data.InstanceCount).ToArray();dice[type]=new Color[data.InstanceCount];}  // ↳ Führt den Zweig aus, wenn type>=4
+            if(type is not (Bees or Butterflies))nodes[type].CustomAabb=Reach;  // ↳ Laub und Staub können bis an den Talrand wehen.
+            if(type>=BlownLeaves){seats[type]=Enumerable.Repeat(-1,data.InstanceCount).ToArray();dice[type]=new Color[data.InstanceCount];}  // ↳ Nur Laub am Boden und Staub benötigen Startfelder und feste Zufallswerte.
             scene.AddChild(nodes[type]);  // ↳ Hängt nodes[type] in den Szenenbaum ein
         }  // ↳ Ende von Zählschleife
     }  // ↳ Ende von Build
@@ -71,33 +69,32 @@ internal sealed class LivingAir  // ↳ Definiert die Klasse LivingAir
             var hue=new Color(color);  // ↳ Initialisiert hue mit ein neues Objekt vom Typ Color
             Point(a,hue,wing);Point(b,hue,wing);Point(c,hue,wing);  // ↳ Ruft Point auf
         }  // ↳ Ende von Tri
-        if(kind==0)Tri(new(-.009f,0,0),new(.008f,.002f,0),new(0,.012f,0),"fae6a2");  // ↳ Ruft Tri auf, falls kind==0
-        if(kind==5){  // ↳ Führt den Zweig aus, wenn kind==5
+        if(kind==WindDust){  // ↳ Führt den Zweig aus, wenn kind==WindDust
             // A square of dust that the shader rounds off.
             var hue=new Color("a8946f");  // ↳ Initialisiert hue mit ein neues Objekt vom Typ Color
             foreach(var (x,y) in new[]{(-1f,-1f),(1f,-1f),(1f,1f),(-1f,-1f),(1f,1f),(-1f,1f)}){  // ↳ Setzt Insect fort
                 shape.SetColor(hue);shape.SetNormal(V.Back);shape.SetUV(new(x,y));  // ↳ Ruft shape.SetColor mit hue auf
                 shape.AddVertex(new(.5f*x,.5f*y,0));  // ↳ Ruft shape.AddVertex mit new(.5f*x,.5f*y,0) auf
-            }  // ↳ Ende von Bedingung kind==5
-        }  // ↳ Ende von Bedingung kind==5
-        if(kind is 1 or 4){  // ↳ Führt den Zweig aus, wenn kind is 1 or 4
+            }  // ↳ Ende von Bedingung kind==WindDust
+        }  // ↳ Ende von Bedingung kind==WindDust
+        if(kind is AutumnLeaves or BlownLeaves){  // ↳ Führt den Zweig aus, wenn kind is AutumnLeaves or BlownLeaves
             V a=new(-.053f,0,0),tip=new(.062f,0,0);  // ↳ Legt a, tip vom Typ V an
             foreach(int s in new[]{-1,1}){  // ↳ Verarbeitet jedes s aus new[]{-1,1}
                 var b=new V(-.017f,.009f,s*.041f);var c=new V(.026f,-.004f,.029f*s);  // ↳ Initialisiert b mit ein neues Objekt vom Typ V
                 Tri(a,b,c,"d99b36");Tri(a,c,tip,s<0?"ca6832":"ae5a21");  // ↳ Ruft Tri auf
                 Tri(new(-.077f,0,0),a,new(-.042f,0,.003f*s),"743d13");  // ↳ Ruft Tri auf
             }  // ↳ Ende von Schleife über new[]{-1,1}
-        }  // ↳ Ende von Bedingung kind is 1 or 4
-        if(kind is 2 or 3){  // ↳ Führt den Zweig aus, wenn kind is 2 or 3
+        }  // ↳ Ende von Bedingung kind is AutumnLeaves or BlownLeaves
+        if(kind is Bees or Butterflies){  // ↳ Führt den Zweig aus, wenn kind is Bees or Butterflies
             for(int s=-1;s<=1;s+=2){  // ↳ Wiederholt den Schritt, solange s<=1
-                float x=s*(kind==2?.03f:.067f);  // ↳ Initialisiert x mit s*(kind==2?.03f:.067f)
+                float x=s*(kind==Bees?.03f:.067f);  // ↳ Initialisiert x mit s*(kind==Bees?.03f:.067f)
                 Tri(new(-.008f,.006f,.017f),new(.008f,.006f,.017f),new(0,.005f,-.036f),"453228");  // ↳ Ruft Tri auf
                 Tri(new(0,.012f,.017f),new(.009f*s,0,.021f),new(0,.006f,-.036f),"624029");  // ↳ Ruft Tri auf
-                if(kind==2){  // ↳ Führt den Zweig aus, wenn kind==2
+                if(kind==Bees){  // ↳ Führt den Zweig aus, wenn kind==Bees
                     Tri(new(0,0,.011f),new(x,.001f,.021f),new(x*.82f,0,-.007f),"fff5c5",s);  // ↳ Ruft Tri auf
                     Tri(new(.001f,0,0),new(x*.81f,0,-.007f),new(0,0,-.011f),"cce0d7",s);  // ↳ Ruft Tri auf
                     foreach(float z in new[]{0,-.013f})Tri(new(-.008f,.009f,z),new(.009f,.009f,z),new(0,.01f,z+.011f),"df9d28");  // ↳ Verarbeitet jedes z aus new[]{0,-.013f}
-                }else{  // ↳ Ende von Bedingung kind==2
+                }else{  // ↳ Ende von Bedingung kind==Bees
                     V a=new(0,0,.018f),b=new(x*.79f,0,.046f),c=new(x,0,.039f),d=new(x*.77f,0,.003f);  // ↳ Legt a, b, c, d vom Typ V an
                     V e=new(x*.71f,0,-.028f),f=new(x*.42f,0,-.042f),g=new(0,0,-.013f);  // ↳ Legt e, f, g vom Typ V an
                     Tri(a,b,d,"eb8b24",s);Tri(b,c,d,"493233",s);Tri(a,d,g,"ffbd43",s);  // ↳ Ruft Tri auf
@@ -105,9 +102,9 @@ internal sealed class LivingAir  // ↳ Definiert die Klasse LivingAir
                     Tri(new(x*.74f,.001f,.027f),new(x*.8f,.001f,.035f),new(x*.91f,.001f,.034f),"fcefc1",s);  // ↳ Ruft Tri auf
                 }  // ↳ Ende von Alternativzweig
             }  // ↳ Ende von Zählschleife
-        }  // ↳ Ende von Bedingung kind is 2 or 3
-        var m=new ShaderMaterial{Shader=kind==5?haze??=new(){Code=Dust}:shader??=new(){Code=Motion}};  // ↳ Initialisiert m mit ein neues Objekt vom Typ ShaderMaterial
-        m.SetShaderParameter("type_id",kind);  // ↳ Ruft m.SetShaderParameter auf
+        }  // ↳ Ende von Bedingung kind is Bees or Butterflies
+        var m=new ShaderMaterial{Shader=kind==WindDust?haze??=new(){Code=Dust}:shader??=new(){Code=Motion}};  // ↳ Initialisiert m mit ein neues Objekt vom Typ ShaderMaterial
+        if(kind!=WindDust)m.SetShaderParameter("type_id",EffectId(kind));  // ↳ Der Bewegungsshader unterscheidet Laub und Insekten. Staub hat einen eigenen Shader.
         WindField.BindCargo(m);  // ↳ Ruft WindField.BindCargo mit m auf
         shape.SetMaterial(m);  // ↳ Ruft shape.SetMaterial mit m auf
         return shape.Commit();  // ↳ Liefert shape.Commit()
@@ -119,17 +116,17 @@ internal sealed class LivingAir  // ↳ Definiert die Klasse LivingAir
     public void Place(Valley v)  // ↳ Definiert die Aktion Place
     {  // ↳ Beginn von Place
         if(habitat==v.Climate)return;  // ↳ Beendet den Aufruf, falls habitat==v.Climate
-        bool pollen=habitat==null;  // ↳ Initialisiert pollen mit habitat==null
+        bool firstPlacement=habitat==null;  // ↳ Die Plätze für Bodenpartikel werden einmal pro Szene vorbereitet.
         habitat=v.Climate;  // ↳ Setzt habitat auf v.Climate
         seed=v.S.Seed;  // ↳ Setzt seed auf v.S.Seed
-        Array.Clear(totals,1,3);  // ↳ Leert Array
+        Array.Clear(totals,0,BlownLeaves);  // ↳ Setzt die Gruppen von Bäumen und Blühflächen zurück. Die Bodenplätze bleiben erhalten.
         void Add(int kind,V at,int key)  // ↳ Definiert die lokale Funktion Add
         {  // ↳ Beginn von Add
             var data=nodes[kind].Multimesh;  // ↳ Initialisiert data mit nodes[kind].Multimesh
             if(totals[kind]>=data.InstanceCount)return;  // ↳ Beendet den Aufruf, falls totals[kind]>=data.InstanceCount
             int i=totals[kind]++;  // ↳ Initialisiert i mit totals[kind]++
             float noise=Wind.Noise(v.S.Seed,key,i);  // ↳ Initialisiert noise mit Wind.Noise(v.S.Seed,key,i)
-            var roll=new Color(noise,Wind.Noise(v.S.Seed,i,149),Wind.Noise(v.S.Seed,i,key),kind>=4?0:1);  // ↳ Initialisiert roll mit ein neues Objekt vom Typ Color
+            var roll=new Color(noise,Wind.Noise(v.S.Seed,i,149),Wind.Noise(v.S.Seed,i,key),kind>=BlownLeaves?0:1);  // ↳ Bodenpartikel bleiben bis zur Zuweisung eines Feldes unsichtbar.
             data.SetInstanceTransform(i,new(new Basis(V.Up,noise*Mathf.Tau),at));  // ↳ Ruft data.SetInstanceTransform auf
             data.SetInstanceCustomData(i,roll);  // ↳ Ruft data.SetInstanceCustomData auf
             if(dice[kind] is {} rolled)rolled[i]=roll;  // ↳ Setzt rolled[i] auf roll, falls dice[kind] is {} rolled
@@ -142,27 +139,26 @@ internal sealed class LivingAir  // ↳ Definiert die Klasse LivingAir
             if(tree){  // ↳ Führt den Zweig aus, wenn tree
                 bool young=site.Kind=="apple"&&v.Fruit(site.Id)?.Stage<2;  // ↳ Initialisiert young mit site.Kind=="apple"&&v.Fruit(site.Id)?…
                 if(young)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls young
-                for(int i=0;i<10;i++)Add(1,at+V.Up*(site.Kind=="apple"?3.67f:5.14f),site.Id);  // ↳ Wiederholt den Schritt, solange i<10
+                for(int i=0;i<10;i++)Add(AutumnLeaves,at+V.Up*(site.Kind=="apple"?3.67f:5.14f),site.Id);  // ↳ Wiederholt den Schritt, solange i<10
                 if(v.F.Season!=0)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls v.F.Season!=0
                 at.Y+=2.68f;  // ↳ Ergänzt at.Y um 2.68f
             }else if(site.Kind=="bed"&&beds.GetValueOrDefault(site.Id) is {Age:>0} t&&WorldView.PhaseOf(t)>=2){  // ↳ Ende von Bedingung tree
                 at.Y+=Architecture.BedLift(site)+Math.Clamp(Valley.Atlas.Profiles[t.Crop].Height*.01f,.23f,1.73f)*.75f;  // ↳ Ergänzt at.Y um Architecture.BedLift(site)…
             }else if(site.Kind=="pot"||site.Kind=="border")at.Y+=.64f;  // ↳ Ende von Bedingung site.Kind=="bed"&&beds…
             else continue;  // ↳ Führt den Alternativzweig aus
-            Add(2,at,site.Id);  // ↳ Ruft Add auf
-            if(site.Id%2==0)Add(3,at,site.Id);  // ↳ Ruft Add auf, falls site.Id%2==0
+            Add(Bees,at,site.Id);  // ↳ Ruft Add auf
+            if(site.Id%2==0)Add(Butterflies,at,site.Id);  // ↳ Ruft Add auf, falls site.Id%2==0
         }  // ↳ Ende von Schleife über v.S.Sites
         for(int i=0;i<94;i++){  // ↳ Wiederholt den Schritt, solange i<94
             int x=(int)(Wind.Noise(v.S.Seed,34,i)*24)-12,z=(int)(Wind.Noise(v.S.Seed,12,i)*24)-12;  // ↳ Legt x, z vom Typ int an
             var cell=new Cell(x,z);  // ↳ Initialisiert cell mit ein neues Objekt vom Typ Cell
             var at=new V(x+.5f,(float)v.Elevation(x+.5,z+.5)+.25f,z+.5f);  // ↳ Initialisiert at mit ein neues Objekt vom Typ V
             if(v.At(cell)!=null||v.FloraAt(cell).Bloom<.7f)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls v.At(cell)!=null||v.FloraAt(cell).Bloom<…
-            if(i%6==0)Add(2,at,i);  // ↳ Ruft Add auf, falls i%6==0
-            if(i%9==0)Add(3,at,i);  // ↳ Ruft Add auf, falls i%9==0
+            if(i%6==0)Add(Bees,at,i);  // ↳ Ruft Add auf, falls i%6==0
+            if(i%9==0)Add(Butterflies,at,i);  // ↳ Ruft Add auf, falls i%9==0
         }  // ↳ Ende von Zählschleife
-        // Pollen, leaves on the ground and dust start near the view.
-        if(pollen)foreach(int kind in new[]{0,4,5})  // ↳ Führt den Zweig aus, wenn pollen
-            for(int i=0;i<nodes[kind].Multimesh.InstanceCount;i++)Add(kind,V.Zero,kind==0?i:1000*kind+i);  // ↳ Wiederholt den Schritt, solange i<nodes[kind].Multimesh.InstanceCount
+        if(firstPlacement)for(int kind=BlownLeaves;kind<=WindDust;kind++)  // ↳ Bereitet die beiden Gruppen vor, die der Wind vom Boden hebt.
+            for(int i=0;i<nodes[kind].Multimesh.InstanceCount;i++)Add(kind,V.Zero,1000*EffectId(kind)+i);  // ↳ Verwendet dieselben Zufallswerte wie bisher für jedes Blatt und jede Staubwolke.
     }  // ↳ Ende von Place
 
     // Fields that give dust, the strongest regional gust of the moment and
@@ -189,15 +185,15 @@ internal sealed class LivingAir  // ↳ Definiert die Klasse LivingAir
         // Copies: leaves from 8, 20 and 45 units of litter, dust from a
         // source of 1, 30 and 70 percent. A fixed shuffle spreads the seats
         // over the view when there are more fields than instances.
-        int channel=kind==4?2:0,radius=kind==4?13:15;  // ↳ Legt channel, radius vom Typ int an
+        int channel=kind==BlownLeaves?2:0,radius=kind==BlownLeaves?13:15;  // ↳ Legt channel, radius vom Typ int an
         int cx=(int)MathF.Floor(view.X)+36,cz=(int)MathF.Floor(view.Y)+36;  // ↳ Legt cx, cz vom Typ int an
         var wanted=new List<(float Order,int Slot)>();  // ↳ Initialisiert wanted mit ein neues Objekt vom Typ List<(float Order,int Slot)>
         for(int z=Math.Max(0,cz-radius);z<=Math.Min(Span-1,cz+radius);z++)  // ↳ Wiederholt den Schritt, solange z<=Math.Min(Span-1,cz+radius)
             for(int x=Math.Max(0,cx-radius);x<=Math.Min(Span-1,cx+radius);x++){  // ↳ Wiederholt den Schritt, solange x<=Math.Min(Span-1,cx+radius)
                 int i=z*Span+x,amount=ground[4*i+channel];  // ↳ Legt i, amount vom Typ int an
-                int copies=kind==4?(amount>=8?1:0)+(amount>=20?1:0)+(amount>=45?1:0)  // ↳ Initialisiert copies mit je nach kind==4 entweder (amount>=8?1:0)+… oder (amount>=3?1:0)+…
+                int copies=kind==BlownLeaves?(amount>=8?1:0)+(amount>=20?1:0)+(amount>=45?1:0)  // ↳ Initialisiert copies mit je nach kind==BlownLeaves entweder (amount>=8?1:0)+… oder (amount>=3?1:0)+…
                     :(amount>=3?1:0)+(amount>=77?1:0)+(amount>=179?1:0);  // ↳ Ergänzt den Wert für copies
-                for(int c=0;c<copies;c++)wanted.Add((c+Wind.Noise(seed,i,31*kind+c),4*i+c));  // ↳ Wiederholt den Schritt, solange c<copies
+                for(int c=0;c<copies;c++)wanted.Add((c+Wind.Noise(seed,i,31*EffectId(kind)+c),4*i+c));  // ↳ Mischt die Startplätze mit der festen Kennung der jeweiligen Gruppe.
             }  // ↳ Ende von Zählschleife
         wanted.Sort();  // ↳ Ruft wanted.Sort auf
         if(wanted.Count>count)wanted.RemoveRange(count,wanted.Count-count);  // ↳ Ruft wanted.RemoveRange auf, falls wanted.Count>count
@@ -229,17 +225,16 @@ internal sealed class LivingAir  // ↳ Definiert die Klasse LivingAir
         // reaches their threshold. A gap speeds the open wind up by a third.
         float strongest=gust*1.35f;  // ↳ Initialisiert strongest mit gust*1.35f
         for(int k=0;k<nodes.Length;k++){  // ↳ Wiederholt den Schritt, solange k<nodes.Length
-            bool on=quality!=0&&totals[k]!=0&&k switch{  // ↳ Initialisiert on mit quality!=0&&totals[k]!=0&&k switch{ 0…
-                0=>fly&&season<2,  // ↳ Für 0 gilt fly&&season<2
-                1=>season==2,  // ↳ Für 1 gilt season==2
-                4=>loose&&strongest>=ClimateGrid.LeafGust&&weather is "sun" or "cloud",  // ↳ Für 4 gilt loose&&strongest>=ClimateGrid…
-                5=>dust>0&&strongest>=ClimateGrid.DustGust,  // ↳ Für 5 gilt dust>0&&strongest>=ClimateGrid.DustGust
-                _=>fly};  // ↳ Für _ gilt fly
+            bool on=quality!=0&&totals[k]!=0&&k switch{  // ↳ Zeigt nur belegte Gruppen bei eingeschalteten Umgebungsdetails.
+                AutumnLeaves=>season==2,  // ↳ Im Herbst fallen Blätter von den Bäumen.
+                BlownLeaves=>loose&&strongest>=ClimateGrid.LeafGust&&weather is "sun" or "cloud",  // ↳ Nur ausreichend starke Böen heben trockenes Laub an.
+                WindDust=>dust>0&&strongest>=ClimateGrid.DustGust,  // ↳ Staub braucht eine trockene Quelle und kräftigen Wind.
+                _=>fly};  // ↳ Bienen und Falter fliegen bei passendem Wetter und Tageslicht.
             if(nodes[k].Visible!=on)nodes[k].Visible=on;  // ↳ Setzt nodes[k].Visible auf on, falls nodes[k].Visible!=on
             if(!on)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !on
             int count=Math.Min(totals[k],1+(int)(totals[k]*(quality switch{1=>.23f,2=>.56f,_=>1f})));  // ↳ Initialisiert count mit den kleineren Wert aus (totals[k],1+(int)(totals[k]*(quality…
             if(nodes[k].Multimesh.VisibleInstanceCount!=count)nodes[k].Multimesh.VisibleInstanceCount=count;  // ↳ Setzt nodes[k].Multimesh… auf count, falls nodes[k].Multimesh.VisibleInstanceCount!…
-            if(k>=4&&seatedFor[k]!=(groundRevision,view,count))Seat(k,count);  // ↳ Ruft Seat auf, falls k>=4&&seatedFor[k]!=(groundRevision,view…
+            if(k>=BlownLeaves&&seatedFor[k]!=(groundRevision,view,count))Seat(k,count);  // ↳ Passt bei geänderter Sicht die Bodenplätze für Laub und Staub an.
         }  // ↳ Ende von Zählschleife
     }  // ↳ Ende von Show
 
@@ -256,27 +251,8 @@ internal sealed class LivingAir  // ↳ Definiert die Klasse LivingAir
             float t=bp_wind.w*(.74+.57*dice.y)+a;
             vec3 p=VERTEX;
             float size=.75+.49*dice.z;
-            vec2 centre=bp_focus.xz;
             uint id=uint(INSTANCE_ID);
-            if(type_id==0){
-                // A life lasts while the open air covers twelve metres and
-                // starts at a new spot around the place the view looks at.
-                // Only a flowering meadow gives pollen. It follows the air of
-                // each place: round the houses, through the gaps, into the
-                // pocket behind a wall. Far off a grain keeps a few pixels.
-                float run=bp_drift.z/12.+dice.x;
-                float life=fract(run);
-                vec2 spawn=tile_spot(centre,roll2(id,uint(run)),36.);
-                float chance=roll2(id+7919u,uint(run)).x;
-                vec2 at=carried(spawn,life*12.);
-                vec4 air=air_stream(at);
-                start=vec3(at.x,ground_at(at)+.24+1.45*dice.z+.55*life*air.w+.12*sin(t),at.y);
-                start.xz+=vec2(sin(1.7*t),cos(1.3*t))*(.05+.3*air.w);
-                vec2 off=abs(spawn-centre);
-                size*=step(chance,ground_of(spawn).a*1.15)*smoothstep(0.,.08,life)*(1.-smoothstep(.82,1.,life))
-                    *(1.-smoothstep(11.,16.,max(off.x,off.y)))*max(1.,distance(start,eye)/6.);
-                p=INV_VIEW_MATRIX[0].xyz*p.x+INV_VIEW_MATRIX[1].xyz*p.y;
-            }else if(type_id==1){
+            if(type_id==1){
                 // A leaf leaves the crown and falls for about four seconds
                 // while the air of each place carries it, then lies a moment.
                 float rate=.173*(.74+.57*dice.y);
@@ -324,7 +300,7 @@ internal sealed class LivingAir  // ↳ Definiert die Klasse LivingAir
                 p.xz=mat2(vec2(sin(theta),cos(theta)),vec2(cos(theta),-sin(theta)))*p.xz;
                 if(type_id==3&&dice.y<.35)COLOR.rgb=COLOR.bgr;
             }
-            if(type_id!=0&&type_id!=4)size*=1.-smoothstep(14.,28.,distance(start,eye));
+            if(type_id!=4)size*=1.-smoothstep(14.,28.,distance(start,eye));
             size*=smoothstep(.38,1.27,distance(start,eye));
             VERTEX=transpose(mat3(MODEL_MATRIX))*(start+p*size-MODEL_MATRIX[3].xyz);
         }
@@ -333,7 +309,7 @@ internal sealed class LivingAir  // ↳ Definiert die Klasse LivingAir
             if(!FRONT_FACING)NORMAL=-NORMAL;
             ALBEDO=OUTPUT_IS_SRGB?c:pow(c,vec3(2.2));
             BACKLIGHT=ALBEDO*.47;
-            EMISSION=ALBEDO*(type_id==0?.26:.057);
+            EMISSION=ALBEDO*.057;
             ROUGHNESS=.84;
         }
         """;  // ↳ Ergänzt das Feld Motion
@@ -345,7 +321,6 @@ internal sealed class LivingAir  // ↳ Definiert die Klasse LivingAir
         shader_type spatial;
         render_mode blend_mix,depth_draw_never,cull_disabled,unshaded,shadows_disabled;
         """+WindField.Code+WindField.Cargo+"""
-        uniform int type_id;
         varying float opacity;
         varying vec2 disc;
         varying float grain;

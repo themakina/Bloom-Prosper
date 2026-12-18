@@ -1,5 +1,15 @@
 # 1.3.0.0 · Freie Beete, Mischkultur und Rückgaben
 
+## Wiese ohne Pollendreiecke auf main
+
+**In Entwicklung** · Der [Spielcode 476c5ef2](https://github.com/themakina/Bloom-Prosper/commit/476c5ef2ae836e7599c5c83e15c193b2d9820d3181e8280a6aa36ccfc345e3d0) enthält nach der Freigabe von 1.3.0.0 eine Änderung der Umgebungsdetails. Der [vollständige Linux-Lauf mit zusätzlicher Grafikprobe](Tests31/WieseOhnePollendreiecke-Linux.txt) prüft Kern, Godot-Client, Hilfeziele und die Darstellungseinstellungen ohne Bildausgabe.
+
+Im selben Prüfhof mit 55 Gehölzen meldete die Grafikprobe je nach Stufe zuvor 0, 159, 385 und 683 Luftdetails. Jetzt meldet sie 0, 20, 48 und 83. Die Pollengruppe fehlt im Szenenbaum. Auf allen drei aktiven Stufen bleiben Wildbienen und Falter im Frühling und Sommer sichtbar. Der Test prüft außerdem Laub und Staub bei Böen, Regen und Windstille sowie die unveränderten Spielstanddaten.
+
+Die [zusätzliche OpenGL-Probe](https://github.com/themakina/Bloom-Prosper/actions/runs/50401446229) hat die Spielszene im Kompatibilitätsrenderer mit Mesa llvmpipe geladen. Nach dem Zeichnen sind fünf Partikelgruppen vorhanden. Ihre Kapazitäten bleiben bei 188 fallenden Blättern, 52 Wildbienen, 31 Faltern, 140 vom Boden aufgewirbelten Blättern und 90 Staubwolken. Die 600 Pollendreiecke entfallen. Eine persönliche Sichtprüfung auf einer Grafikkarte steht aus.
+
+## Veröffentlichte Windows-Version
+
 **Freigabe 1.3.0.0** · 18.12.2026 · [Linux-Lauf](Tests31/Freigabe-1.3-Linux.txt) · [Windows-Paket und Prüfsumme](Freigaben/Windows-1.3.0.0.txt) · [Freigabe 1.2.0.0](https://github.com/themakina/Bloom-Prosper/blob/release-1.2.0.0/docs/Weitental2/TESTING.md)
 
 Der [Spielcode 858897d3](https://github.com/themakina/Bloom-Prosper/commit/858897d3b58f3eda2d0ea3b54e5c62b85a6f661663f26318daeeb7716adfa5d1) lief unter Linux durch den vollständigen Kernlauf, den Godot-Client ohne Bildausgabe und alle Hilfeziele. Das Protokoll enthält 520 Erfolgsmeldungen. Der [Windows-Lauf](https://github.com/themakina/Bloom-Prosper/actions/runs/50393499942) hat die ZIP erstellt, mit dem Quellstand verglichen und das entpackte Spiel mit der Spielstandprobe gestartet. Nach dem erneuten Download aus dem Entwurf stimmte die SHA-256-Prüfsumme überein. Sichtprüfung auf einer Grafikkarte, Hörprobe und persönliche Spielabnahme stehen aus.
