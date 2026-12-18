@@ -1,412 +1,412 @@
-using System.Text.Json.Serialization;
-using Bloom;
-using static Bloom.Result;
-namespace Tal;
+using System.Text.Json.Serialization;  // ↳ Importiert System.Text.Json.Serialization
+using Bloom;  // ↳ Importiert Bloom
+using static Bloom.Result;  // ↳ Importiert Bloom.Result
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public enum SupplyKind { Saatgut, Garten, Tierbedarf, Küche, Bauteile, Werkzeuge, Obstbäume, Großpackungen, Kräuter, Blütenstauden, Gehölze, Sträucher, Kübelpflanzen }
-public sealed record SupplyItem(string Key,string Name,SupplyKind Kind,int Grams,int Millilitres,int Shelf,int Refill,string Use);
-public sealed record BasketLine(string Key,int Units);
-public sealed record ReceiptLine(string Key,int Units,decimal Price);
-public sealed record SupplyLoad(int Start,int Units,int Grams,int Millilitres);
-public sealed record SupplyOffer(ReceiptLine[] Lines,decimal Cost,int Grams,int Millilitres,string Block)
-{
-    public CargoLeg Leg {get;init;}
-    public int Yard {get;init;}
-    public bool InHall {get;init;}
-    public decimal Reserve {get;init;}
-}
-public sealed record HaulEstimate(SupplyLoad[] Loads,int Capacity,int Kg,int Litres,double Metres,double Minutes,string Block);
-public sealed class RetailStock
-{
-    public int Sold,Restocked,Received;
-    public decimal Income,Cost;
+public enum SupplyKind { Saatgut, Garten, Tierbedarf, Küche, Bauteile, Werkzeuge, Obstbäume, Großpackungen, Kräuter, Blütenstauden, Gehölze, Sträucher, Kübelpflanzen }  // ↳ Definiert die Aufzählung SupplyKind
+public sealed record SupplyItem(string Key,string Name,SupplyKind Kind,int Grams,int Millilitres,int Shelf,int Refill,string Use);  // ↳ Definiert den Datensatz SupplyItem
+public sealed record BasketLine(string Key,int Units);  // ↳ Definiert den Datensatz BasketLine
+public sealed record ReceiptLine(string Key,int Units,decimal Price);  // ↳ Definiert den Datensatz ReceiptLine
+public sealed record SupplyLoad(int Start,int Units,int Grams,int Millilitres);  // ↳ Definiert den Datensatz SupplyLoad
+public sealed record SupplyOffer(ReceiptLine[] Lines,decimal Cost,int Grams,int Millilitres,string Block)  // ↳ Definiert den Datensatz SupplyOffer
+{  // ↳ Beginn von SupplyOffer
+    public CargoLeg Leg {get;init;}  // ↳ Definiert die Eigenschaft Leg vom Typ CargoLeg
+    public int Yard {get;init;}  // ↳ Definiert die Eigenschaft Yard vom Typ int
+    public bool InHall {get;init;}  // ↳ Definiert die Eigenschaft InHall vom Typ bool
+    public decimal Reserve {get;init;}  // ↳ Definiert die Eigenschaft Reserve vom Typ decimal
+}  // ↳ Ende von SupplyOffer
+public sealed record HaulEstimate(SupplyLoad[] Loads,int Capacity,int Kg,int Litres,double Metres,double Minutes,string Block);  // ↳ Definiert den Datensatz HaulEstimate
+public sealed class RetailStock  // ↳ Definiert die Klasse RetailStock
+{  // ↳ Beginn von RetailStock
+    public int Sold,Restocked,Received;  // ↳ Legt Sold, Restocked, Received vom Typ int an
+    public decimal Income,Cost;  // ↳ Legt Income, Cost vom Typ decimal an
     // Packs bought by village households. Separate from the player's receipts and booked expenses.
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Village;
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal VillageIncome;
-}
-public sealed class CollectOrder
-{
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public CargoLeg Leg;
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Yard;
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool InHall;
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Courier;
-    [JsonIgnore] public bool FromShop=>Leg is CargoLeg.Shopping or CargoLeg.Direct;
-    public List<ReceiptLine> Lines=[];
-    public int Day,Delivered;
-    public int Carrier=-1,Capacity,OnBoard;
-    public bool Repeat;
-    public int Total()=>Lines.Sum(l=>l.Units);
-    public IEnumerable<(ReceiptLine Line,int Before,int Count)> Slice(int start,int count){
-        foreach(var line in Lines){
-            if(start>=line.Units){start-=line.Units;continue;}
-            int take=Math.Min(count,line.Units-start);
-            yield return (line,start,take);
-            count-=take;start=0;
-            if(count==0)yield break;
-        }
-    }
-}
-public sealed class RetailLedger
-{
-    public Dictionary<string,RetailStock> Shelves=[];
-    [JsonConverter(typeof(SortedNames))]public HashSet<string> Stars=[];
-    public List<BasketLine> List=[];
-    public CollectOrder? Order;
-    public int Since;
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,int>? Planted;
-    public const decimal InitialCash=240;
-    public decimal Capital=InitialCash;
-    public int Installed;
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<int,AssemblyState>? Works;
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,int>? Built;
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public ShoppingCart? Cart;
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public PurchaseSlip? LastSlip;
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<HallGuest>? Guests;
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<int>? Line;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Village;  // ↳ Legt Village vom Typ int an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal VillageIncome;  // ↳ Legt VillageIncome vom Typ decimal an
+}  // ↳ Ende von RetailStock
+public sealed class CollectOrder  // ↳ Definiert die Klasse CollectOrder
+{  // ↳ Beginn von CollectOrder
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public CargoLeg Leg;  // ↳ Legt Leg vom Typ CargoLeg an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Yard;  // ↳ Legt Yard vom Typ int an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool InHall;  // ↳ Legt InHall vom Typ bool an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Courier;  // ↳ Legt Courier vom Typ bool an
+    [JsonIgnore] public bool FromShop=>Leg is CargoLeg.Shopping or CargoLeg.Direct;  // ↳ FromShop liefert Leg is CargoLeg.Shopping or CargoLeg…
+    public List<ReceiptLine> Lines=[];  // ↳ Initialisiert Lines mit []
+    public int Day,Delivered;  // ↳ Legt Day, Delivered vom Typ int an
+    public int Carrier=-1,Capacity,OnBoard;  // ↳ Legt Carrier, Capacity, OnBoard vom Typ int an
+    public bool Repeat;  // ↳ Legt Repeat vom Typ bool an
+    public int Total()=>Lines.Sum(l=>l.Units);  // ↳ Total liefert die Summe für Lines
+    public IEnumerable<(ReceiptLine Line,int Before,int Count)> Slice(int start,int count){  // ↳ Definiert Slice mit Rückgabetyp IEnumerable<(ReceiptLine Line,int Before…
+        foreach(var line in Lines){  // ↳ Verarbeitet jedes line aus Lines
+            if(start>=line.Units){start-=line.Units;continue;}  // ↳ Führt den Zweig aus, wenn start>=line.Units
+            int take=Math.Min(count,line.Units-start);  // ↳ Initialisiert take mit den kleineren Wert aus (count,line.Units-start)
+            yield return (line,start,take);  // ↳ Gibt (line,start,take) als nächsten Wert aus
+            count-=take;start=0;  // ↳ Zieht take von count ab
+            if(count==0)yield break;  // ↳ Beendet die Folge, falls count==0
+        }  // ↳ Ende von Schleife über Lines
+    }  // ↳ Ende von Slice
+}  // ↳ Ende von CollectOrder
+public sealed class RetailLedger  // ↳ Definiert die Klasse RetailLedger
+{  // ↳ Beginn von RetailLedger
+    public Dictionary<string,RetailStock> Shelves=[];  // ↳ Initialisiert Shelves mit []
+    [JsonConverter(typeof(SortedNames))]public HashSet<string> Stars=[];  // ↳ Initialisiert Stars mit []
+    public List<BasketLine> List=[];  // ↳ Initialisiert List mit []
+    public CollectOrder? Order;  // ↳ Legt Order vom Typ CollectOrder? an
+    public int Since;  // ↳ Legt Since vom Typ int an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,int>? Planted;  // ↳ Legt Planted vom Typ Dictionary<string,int>? an
+    public const decimal InitialCash=240;  // ↳ Initialisiert InitialCash mit 240
+    public decimal Capital=InitialCash;  // ↳ Initialisiert Capital mit InitialCash
+    public int Installed;  // ↳ Legt Installed vom Typ int an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<int,AssemblyState>? Works;  // ↳ Legt Works vom Typ Dictionary<int,AssemblyState>? an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,int>? Built;  // ↳ Legt Built vom Typ Dictionary<string,int>? an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public ShoppingCart? Cart;  // ↳ Legt Cart vom Typ ShoppingCart? an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public PurchaseSlip? LastSlip;  // ↳ Legt LastSlip vom Typ PurchaseSlip? an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<HallGuest>? Guests;  // ↳ Legt Guests vom Typ List<HallGuest>? an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<int>? Line;  // ↳ Legt Line vom Typ List<int>? an
     // Ordered packs on the road to the garden centre (SupplyChain.cs).
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<Inbound>? Incoming;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<Inbound>? Incoming;  // ↳ Legt Incoming vom Typ List<Inbound>? an
     // What the farm has ordered ahead from the suppliers, and whose vans came this morning (Preorders.cs).
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<Preorder>? Preorders;
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<string>? Docked;
-}
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<Preorder>? Preorders;  // ↳ Legt Preorders vom Typ List<Preorder>? an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<string>? Docked;  // ↳ Legt Docked vom Typ List<string>? an
+}  // ↳ Ende von RetailLedger
 
-public sealed partial class Valley
-{
+public sealed partial class Valley  // ↳ Definiert die Klasse Valley
+{  // ↳ Beginn von Valley
     // Packaging mass, envelope volume and supplier cadence are game assumptions, not botanical measurements.
-    static readonly Lazy<Dictionary<string,SupplyItem>> Products=new(()=>MakeRange().ToDictionary(p=>p.Key));
-    public static IReadOnlyDictionary<string,SupplyItem> RangeGoods=>Products.Value;
-    static IEnumerable<SupplyItem> MakeRange(){
-        foreach(var (key,g) in Content.Goods.Where(k=>Content.Crop(k.Key)))
-            yield return new(key,g.Name,SupplyKind.Saatgut,35,105,24,6,"Saatportion · Pflanzabstand bestimmt den Bedarf");
-        yield return new("compost","Kompost",SupplyKind.Garten,3200,5000,16,4,"5-l-Beutel · eine Gabe für ein Beet");
-        yield return new("wheat","Futterweizen",SupplyKind.Tierbedarf,750,1100,24,6,"Portion für die Hühner im Stall");
-        foreach(var (id,card) in Library.Packaging){
-            int ml=card.Container!.Ml;
-            yield return new(id,card.Name,SupplyKind.Küche,100+ml/3,ml+280,24,6,$"{ml} ml · leeres Glas für die Einkochküche");
-        }
-        foreach(var card in Library.Cards.Values)
-            if(card.Component is {} p)yield return new(card.Id,p.Label,SupplyKind.Bauteile,p.Grams,p.Millilitres,p.Shelf,p.Refill,p.Use);
-        foreach(var card in Library.Cards.Values)
-            if(card.Implement is {} tool)yield return new(card.Id,card.Name,SupplyKind.Werkzeuge,tool.Grams,tool.Millilitres,1,1,
-                $"{Label(tool.Action)} · +{tool.Percent} % Arbeitstempo bei eigener Arbeit nach Abholung.");
-        foreach(var product in GardenGoods())yield return product;
-        yield return new("lamp","Leuchtenbausatz",SupplyKind.Bauteile,3600,6800,12,2,"Hofleuchte · beim Einzelbau automatisch verwenden");
-    }
-    RetailLedger Retail()=>S.Retail??=new(){Since=F.Day};
+    static readonly Lazy<Dictionary<string,SupplyItem>> Products=new(()=>MakeRange().ToDictionary(p=>p.Key));  // ↳ Initialisiert Products mit eine neue Instanz mit (()=>MakeRange().ToDictionary(p=>p.Key))
+    public static IReadOnlyDictionary<string,SupplyItem> RangeGoods=>Products.Value;  // ↳ RangeGoods liefert Products.Value
+    static IEnumerable<SupplyItem> MakeRange(){  // ↳ Definiert MakeRange mit Rückgabetyp IEnumerable<SupplyItem>
+        foreach(var (key,g) in Content.Goods.Where(k=>Content.Crop(k.Key)))  // ↳ Setzt MakeRange fort
+            yield return new(key,g.Name,SupplyKind.Saatgut,35,105,24,6,"Saatportion · Pflanzabstand bestimmt den Bedarf");  // ↳ Gibt new(key,g.Name,SupplyKind.Saatgut,35,105… als nächsten Wert aus
+        yield return new("compost","Kompost",SupplyKind.Garten,3200,5000,16,4,"5-l-Beutel · eine Gabe für ein Beet");  // ↳ Gibt new("compost","Kompost",SupplyKind.Garten… als nächsten Wert aus
+        yield return new("wheat","Futterweizen",SupplyKind.Tierbedarf,750,1100,24,6,"Portion für die Hühner im Stall");  // ↳ Gibt new("wheat","Futterweizen",SupplyKind… als nächsten Wert aus
+        foreach(var (id,card) in Library.Packaging){  // ↳ Setzt MakeRange fort
+            int ml=card.Container!.Ml;  // ↳ Initialisiert ml mit card.Container!.Ml
+            yield return new(id,card.Name,SupplyKind.Küche,100+ml/3,ml+280,24,6,$"{ml} ml · leeres Glas für die Einkochküche");  // ↳ Gibt new(id,card.Name,SupplyKind.Küche,100+ml/3… als nächsten Wert aus
+        }  // ↳ Ende von MakeRange
+        foreach(var card in Library.Cards.Values)  // ↳ Verarbeitet jedes card aus Library.Cards.Values
+            if(card.Component is {} p)yield return new(card.Id,p.Label,SupplyKind.Bauteile,p.Grams,p.Millilitres,p.Shelf,p.Refill,p.Use);  // ↳ Gibt new(card.Id,p.Label,SupplyKind.Bauteile,p… als nächsten Wert aus, falls card.Component is {} p
+        foreach(var card in Library.Cards.Values)  // ↳ Verarbeitet jedes card aus Library.Cards.Values
+            if(card.Implement is {} tool)yield return new(card.Id,card.Name,SupplyKind.Werkzeuge,tool.Grams,tool.Millilitres,1,1,  // ↳ Gibt new(card.Id,card.Name,SupplyKind.Werkzeuge… als nächsten Wert aus, falls card.Implement is {} tool
+                $"{Label(tool.Action)} · +{tool.Percent} % Arbeitstempo bei eigener Arbeit nach Abholung.");  // ↳ Übergibt $"{Label(tool.Action)} · +{tool.Percent} %…
+        foreach(var product in GardenGoods())yield return product;  // ↳ Verarbeitet jedes product aus GardenGoods()
+        yield return new("lamp","Leuchtenbausatz",SupplyKind.Bauteile,3600,6800,12,2,"Hofleuchte · beim Einzelbau automatisch verwenden");  // ↳ Gibt new("lamp","Leuchtenbausatz",SupplyKind… als nächsten Wert aus
+    }  // ↳ Ende von MakeRange
+    RetailLedger Retail()=>S.Retail??=new(){Since=F.Day};  // ↳ Retail liefert S.Retail??=new(){Since=F.Day}
     // The garden centre follows the planting season with its ornamental plants. Seed, supplies, technology,
     // building parts and the fruit trees of the orchard course stay on sale all year. Every season offers
     // some pots. Paid goods and packs already in the cart are never withdrawn.
-    static readonly int[] AllYear=[0,1,2,3],MildSeasons=[0,1,2],PlantingSeasons=[0,2,3];
-    public static IReadOnlyList<int> OfferSeasons(SupplyKind kind)=>kind switch{
-        SupplyKind.Kräuter or SupplyKind.Blütenstauden or SupplyKind.Kübelpflanzen=>MildSeasons,
-        SupplyKind.Gehölze or SupplyKind.Sträucher=>PlantingSeasons,
-        _=>AllYear
-    };
+    static readonly int[] AllYear=[0,1,2,3],MildSeasons=[0,1,2],PlantingSeasons=[0,2,3];  // ↳ Legt AllYear, MildSeasons, PlantingSeasons vom Typ int[] an
+    public static IReadOnlyList<int> OfferSeasons(SupplyKind kind)=>kind switch{  // ↳ OfferSeasons liefert den passenden Fall für kind
+        SupplyKind.Kräuter or SupplyKind.Blütenstauden or SupplyKind.Kübelpflanzen=>MildSeasons,  // ↳ Für SupplyKind.Kräuter or… gilt MildSeasons
+        SupplyKind.Gehölze or SupplyKind.Sträucher=>PlantingSeasons,  // ↳ Für SupplyKind.Gehölze or… gilt PlantingSeasons
+        _=>AllYear  // ↳ Für _ gilt AllYear
+    };  // ↳ Ende von OfferSeasons
     // What the hall shows on the rack. Off-season stock waits in the back room and is restocked as usual.
-    public int OnDisplay(string key)=>InSeason(key)?OnShelf(key):0;
-    public bool InSeason(string key)=>OfferSeasons(RangeGoods[key].Kind).Contains(F.Season);
-    public string SeasonBlock(string key){
-        if(InSeason(key))return "";
-        var seasons=OfferSeasons(RangeGoods[key].Kind);
-        int next=Enumerable.Range(1,3).Select(i=>(F.Season+i)%4).First(seasons.Contains);
-        return $"{RangeGoods[key].Name} · im {Data.Book.Seasons[F.Season]} nicht im Sortiment. Wieder ab {Data.Book.Seasons[next]}.";
-    }
-    public CollectOrder? PendingPurchase=>S.Retail?.Order;
-    public int OnShelf(string key){
-        var stock=S.Retail?.Shelves.GetValueOrDefault(key);
-        return RangeGoods[key].Shelf-InCart(key)+(stock?.Restocked??0)-(stock?.Sold??0)-(stock?.Village??0)-InBaskets(key);
-    }
-    public int InStore(string key)=>RangeGoods[key].Kind switch{
-        SupplyKind.Werkzeuge=>S.Retail?.Shelves.GetValueOrDefault(key)?.Received??0,
-        SupplyKind.Obstbäume=>(S.Retail?.Shelves.GetValueOrDefault(key)?.Received??0)-(S.Retail?.Planted?.GetValueOrDefault(key)??0),
-        SupplyKind.Großpackungen=>F.Seeds[SeedOf(key)]/6,
-        >=SupplyKind.Kräuter=>(S.Retail?.Shelves.GetValueOrDefault(key)?.Received??0)-S.Sites.Count(b=>b.Display==key),
-        SupplyKind.Küche=>Packs.Left(key), SupplyKind.Saatgut=>F.Seeds[key],
-        SupplyKind.Bauteile when key!="lamp"=>PartInventory(key),
-        SupplyKind.Bauteile=>(S.Retail?.Shelves.GetValueOrDefault(key)?.Received??0)-(S.Retail?.Installed??0),
-        _=>F.Items[key]
-    };
+    public int OnDisplay(string key)=>InSeason(key)?OnShelf(key):0;  // ↳ OnDisplay liefert je nach InSeason(key) entweder OnShelf(key) oder 0
+    public bool InSeason(string key)=>OfferSeasons(RangeGoods[key].Kind).Contains(F.Season);  // ↳ InSeason liefert OfferSeasons(RangeGoods[key].Kind)…
+    public string SeasonBlock(string key){  // ↳ Definiert SeasonBlock mit Rückgabetyp string
+        if(InSeason(key))return "";  // ↳ Liefert "", falls InSeason(key)
+        var seasons=OfferSeasons(RangeGoods[key].Kind);  // ↳ Initialisiert seasons mit OfferSeasons(RangeGoods[key].Kind)
+        int next=Enumerable.Range(1,3).Select(i=>(F.Season+i)%4).First(seasons.Contains);  // ↳ Initialisiert next mit Enumerable.Range(1,3).Select(i=>(F.Season…
+        return $"{RangeGoods[key].Name} · im {Data.Book.Seasons[F.Season]} nicht im Sortiment. Wieder ab {Data.Book.Seasons[next]}.";  // ↳ Liefert $"{RangeGoods[key].Name} · im {Data.Book…
+    }  // ↳ Ende von SeasonBlock
+    public CollectOrder? PendingPurchase=>S.Retail?.Order;  // ↳ PendingPurchase liefert S.Retail?.Order
+    public int OnShelf(string key){  // ↳ Definiert OnShelf mit Rückgabetyp int
+        var stock=S.Retail?.Shelves.GetValueOrDefault(key);  // ↳ Initialisiert stock mit S.Retail?.Shelves.GetValueOrDefault(key)
+        return RangeGoods[key].Shelf-InCart(key)+(stock?.Restocked??0)-(stock?.Sold??0)-(stock?.Village??0)-InBaskets(key);  // ↳ Liefert RangeGoods[key].Shelf-InCart(key)+(stock?…
+    }  // ↳ Ende von OnShelf
+    public int InStore(string key)=>RangeGoods[key].Kind switch{  // ↳ InStore liefert den passenden Fall für RangeGoods[key].Kind
+        SupplyKind.Werkzeuge=>S.Retail?.Shelves.GetValueOrDefault(key)?.Received??0,  // ↳ Für SupplyKind.Werkzeuge gilt S.Retail?.Shelves… oder ersatzweise 0
+        SupplyKind.Obstbäume=>(S.Retail?.Shelves.GetValueOrDefault(key)?.Received??0)-(S.Retail?.Planted?.GetValueOrDefault(key)??0),  // ↳ Für SupplyKind.Obstbäume gilt (S.Retail?.Shelves.GetValueOrDefault(key)?…
+        SupplyKind.Großpackungen=>F.Seeds[SeedOf(key)]/6,  // ↳ Für SupplyKind.Großpackungen gilt F.Seeds[SeedOf(key)]/6
+        >=SupplyKind.Kräuter=>(S.Retail?.Shelves.GetValueOrDefault(key)?.Received??0)-S.Sites.Count(b=>b.Display==key),  // ↳ Für >=SupplyKind.Kräuter gilt (S.Retail?.Shelves.GetValueOrDefault(key)?…
+        SupplyKind.Küche=>Packs.Left(key), SupplyKind.Saatgut=>F.Seeds[key],  // ↳ Für SupplyKind.Küche gilt Packs.Left(key)
+        SupplyKind.Bauteile when key!="lamp"=>PartInventory(key),  // ↳ Für SupplyKind.Bauteile gilt PartInventory(key)
+        SupplyKind.Bauteile=>(S.Retail?.Shelves.GetValueOrDefault(key)?.Received??0)-(S.Retail?.Installed??0),  // ↳ Für SupplyKind.Bauteile gilt (S.Retail?.Shelves.GetValueOrDefault(key)?…
+        _=>F.Items[key]  // ↳ Für _ gilt F.Items[key]
+    };  // ↳ Ende von InStore
     // The price without an offer (Bargains.cs). The retailer's purchase price and the ledger follow it.
-    public decimal ListPrice(string key,int units)=>RangeGoods[key].Kind switch{
-        SupplyKind.Werkzeuge=>Library.Cards[key].Implement!.Price*units,
-        SupplyKind.Obstbäume=>Library.Cards[key].Orchard!.Price*units,
-        SupplyKind.Großpackungen=>Game.PurchasePrice(SeedOf(key),6)*units,
-        >=SupplyKind.Kräuter=>Pots[key].Price*units,
-        SupplyKind.Küche=>PackQuote(key,units),
-        SupplyKind.Bauteile when key!="lamp"=>Library.Cards[key].Component!.Price*units,
-        SupplyKind.Bauteile=>Euro.Round(Spec.All[key].Price*.80m*units),
-        _=>Game.PurchasePrice(key,units)
-    };
-    public Result SaveBasket(IEnumerable<BasketLine> rows){
-        var copy=rows.Take(RangeGoods.Count+1).ToList();
-        if(!BasketValid(copy))return No("Menge oder Artikel prüfen.");
-        Retail().List=copy;Revision++;return Yes("Einkaufsliste gespeichert.");
-    }
+    public decimal ListPrice(string key,int units)=>RangeGoods[key].Kind switch{  // ↳ ListPrice liefert den passenden Fall für RangeGoods[key].Kind
+        SupplyKind.Werkzeuge=>Library.Cards[key].Implement!.Price*units,  // ↳ Für SupplyKind.Werkzeuge gilt Library.Cards[key].Implement!.Price*units
+        SupplyKind.Obstbäume=>Library.Cards[key].Orchard!.Price*units,  // ↳ Für SupplyKind.Obstbäume gilt Library.Cards[key].Orchard!.Price*units
+        SupplyKind.Großpackungen=>Game.PurchasePrice(SeedOf(key),6)*units,  // ↳ Für SupplyKind.Großpackungen gilt Game.PurchasePrice(SeedOf(key),6)*units
+        >=SupplyKind.Kräuter=>Pots[key].Price*units,  // ↳ Für >=SupplyKind.Kräuter gilt Pots[key].Price*units
+        SupplyKind.Küche=>PackQuote(key,units),  // ↳ Für SupplyKind.Küche gilt PackQuote(key,units)
+        SupplyKind.Bauteile when key!="lamp"=>Library.Cards[key].Component!.Price*units,  // ↳ Für SupplyKind.Bauteile gilt Library.Cards[key].Component!.Price*units
+        SupplyKind.Bauteile=>Euro.Round(Spec.All[key].Price*.80m*units),  // ↳ Für SupplyKind.Bauteile gilt den gerundeten Wert aus (Spec.All[key].Price*.80m*units)
+        _=>Game.PurchasePrice(key,units)  // ↳ Für _ gilt Game.PurchasePrice(key,units)
+    };  // ↳ Ende von ListPrice
+    public Result SaveBasket(IEnumerable<BasketLine> rows){  // ↳ Definiert SaveBasket mit Rückgabetyp Result
+        var copy=rows.Take(RangeGoods.Count+1).ToList();  // ↳ Initialisiert copy mit eine Liste aus rows.Take(RangeGoods.Count+1)
+        if(!BasketValid(copy))return No("Menge oder Artikel prüfen.");  // ↳ Meldet die Ablehnung „Menge oder Artikel prüfen.“, falls !BasketValid(copy)
+        Retail().List=copy;Revision++;return Yes("Einkaufsliste gespeichert.");  // ↳ Setzt Retail().List auf copy
+    }  // ↳ Ende von SaveBasket
     // A list, a cart and a purchase from the rack hold at most one rack of an article. A receipt may also
     // come from a pre-order, which is larger (Preorders.cs).
-    static bool BasketValid(List<BasketLine> rows,bool receipt=false)=>rows.Count<=RangeGoods.Count&&rows.All(r=>
-        r is { Key:not null,Units:>0 }&&RangeGoods.TryGetValue(r.Key,out var item)&&
-        r.Units<=(receipt?Math.Max(item.Shelf,PreorderLimit(item)):item.Shelf))&&
-        rows.Select(r=>r.Key).Distinct().Count()==rows.Count;
-    public Result StarProduct(string key){
-        if(!RangeGoods.ContainsKey(key))return No("Unbekannter Artikel.");
-        var stars=Retail().Stars;
-        if(!stars.Add(key))stars.Remove(key);
-        Revision++;return Yes(stars.Contains(key)?"Im Fachmarkt gemerkt.":"Aus den Favoriten entfernt.");
-    }
-    public SupplyOffer QuoteBasket(IEnumerable<BasketLine> requested)=>QuoteItems(requested,false);
+    static bool BasketValid(List<BasketLine> rows,bool receipt=false)=>rows.Count<=RangeGoods.Count&&rows.All(r=>  // ↳ BasketValid liefert rows.Count<=RangeGoods.Count&&rows.All(r=>…
+        r is { Key:not null,Units:>0 }&&RangeGoods.TryGetValue(r.Key,out var item)&&  // ↳ Verknüpft die Teilausdrücke mit &&
+        r.Units<=(receipt?Math.Max(item.Shelf,PreorderLimit(item)):item.Shelf))&&  // ↳ Verknüpft die Teilausdrücke mit <=
+        rows.Select(r=>r.Key).Distinct().Count()==rows.Count;  // ↳ Verknüpft die Teilausdrücke mit ==
+    public Result StarProduct(string key){  // ↳ Definiert StarProduct mit Rückgabetyp Result
+        if(!RangeGoods.ContainsKey(key))return No("Unbekannter Artikel.");  // ↳ Meldet die Ablehnung „Unbekannter Artikel.“, falls !RangeGoods.ContainsKey(key)
+        var stars=Retail().Stars;  // ↳ Initialisiert stars mit Retail().Stars
+        if(!stars.Add(key))stars.Remove(key);  // ↳ Entfernt key aus stars, falls !stars.Add(key)
+        Revision++;return Yes(stars.Contains(key)?"Im Fachmarkt gemerkt.":"Aus den Favoriten entfernt.");  // ↳ Erhöht Revision um eins
+    }  // ↳ Ende von StarProduct
+    public SupplyOffer QuoteBasket(IEnumerable<BasketLine> requested)=>QuoteItems(requested,false);  // ↳ QuoteBasket liefert QuoteItems(requested,false)
     // Shared between the list preview and the final till. Glass sizes compete for
     // the same rack even when they are in different aisles or partly in the cart.
-    (int Units,ShoppingBarrier Reason,string Message) ReceivingSpace(SupplyItem item,int jars){
-        if(item.Kind==SupplyKind.Werkzeuge&&InStore(item.Key)>0)
-            return (0,ShoppingBarrier.Owned,$"{item.Name} ist schon im Einsatz.");
-        if(item.Kind!=SupplyKind.Küche)return (int.MaxValue,ShoppingBarrier.None,"");
-        if(S.Workshops.Count==0)return (0,ShoppingBarrier.Kitchen,"Für die Gläser brauchst du eine Einkochküche.");
-        int spaces=Math.Max(0,Rack-Packs.Stored-jars);
-        return (spaces,ShoppingBarrier.Rack,$"Nur {spaces} weitere Plätze im Glasregal frei.");
-    }
-    SupplyOffer QuoteItems(IEnumerable<BasketLine> requested,bool held){
-        var rows=requested.Take(RangeGoods.Count+1).ToList();
-        if(!BasketValid(rows)||rows.Count==0)return new([],0,0,0,"Wähle Artikel und Menge.");
-        var lines=rows.Select(l=>new ReceiptLine(l.Key,l.Units,ShelfPrice(l.Key,l.Units))).ToArray();
-        decimal cost=lines.Sum(l=>l.Price);
-        int jars=0;
-        decimal jarCost=0;
-        string? reason=PendingPurchase!=null?"Erst die bezahlte Bestellung abholen.":null;
-        foreach(var l in lines){
-            var key=l.Key;var product=RangeGoods[key];
-            if(l.Units>(held?InCart(key):0))reason??=SeasonBlock(key) is {Length:>0} off?off:null;
-            if(OnShelf(key)+(held?InCart(key):0)<l.Units)reason??=$"{product.Name} · nur {OnShelf(key)} am Markt. {RestockNote(key)}".TrimEnd();
-            var room=ReceivingSpace(product,jars);
-            if(l.Units>room.Units)reason??=room.Message;
-            if(product.Kind==SupplyKind.Küche){jars+=l.Units;jarCost+=l.Price;}
-            if((long)(S.Retail?.Shelves.GetValueOrDefault(key)?.Sold??0)+l.Units>100_000_000||
-               (long)(product.Kind==SupplyKind.Küche?Packs.Bought.GetValueOrDefault(key):InStore(key))+l.Units>100_000_000||
-               l.Price<=0)reason??="Bestandsgrenze erreicht.";
-        }
-        foreach(var packets in lines.Where(l=>RangeGoods[l.Key].Kind is SupplyKind.Saatgut or SupplyKind.Großpackungen).GroupBy(l=>SeedOf(l.Key)))
-            if(F.Seeds[packets.Key]+packets.Sum(l=>l.Units*(l.Key==packets.Key?1:6))>100_000_000)reason??="Saatlager voll.";
-        if(!Euro.Valid(Packs.Paid+jarCost)||!Euro.Valid((S.Retail?.Capital??RetailLedger.InitialCash)+cost)||!Euro.Valid(F.Log.Cost+cost))
-            reason??="Buchungsgrenze erreicht.";
-        if(F.Money<cost)reason??=$"Dir fehlen {Euro.Show(cost-F.Money)}.";
-        return new(lines,cost,lines.Sum(l=>RangeGoods[l.Key].Grams*l.Units),
-            lines.Sum(l=>RangeGoods[l.Key].Millilitres*l.Units),reason??""){InHall=held};
-    }
-    public Result Checkout(SupplyOffer quote){
-        if(Player.Jobs.Any(j=>ShelfJob(j.Tool)))return No("Erst die Ware einpacken oder den Regalweg beenden.");
-        if(quote?.Lines==null||quote.InHall||quote.Lines.Any(l=>l==null))return No("Bitte an der Kasse bestätigen.");
-        var rows=quote.Lines.Select(l=>new BasketLine(l.Key,l.Units));
-        var q=quote.Leg==CargoLeg.Direct?QuoteForSite(quote.Yard,rows,quote.Reserve):QuoteBasket(rows);
-        return BookPurchase(q,quote);
-    }
-    Result BookPurchase(SupplyOffer q,SupplyOffer quote){
-        if(q.Block!="")return No(q.Block);
-        if(!SameManifest(q,quote))return No("Bestellung hat sich geändert. Angebot erneut prüfen.");
-        var shop=Retail();
-        Pay("Fachmarkt",q.Cost);
-        KeepPurchase(q.Lines);
-        shop.Capital+=q.Cost;
-        foreach(var l in q.Lines){
-            if(!shop.Shelves.TryGetValue(l.Key,out var stock))shop.Shelves[l.Key]=stock=new();
-            stock.Sold+=l.Units;stock.Income+=l.Price;
-        }
-        shop.Order=Manifest(q);shop.Order.Day=F.Day;
-        shop.LastSlip=new(F.Day,[..q.Lines],q.Yard);
+    (int Units,ShoppingBarrier Reason,string Message) ReceivingSpace(SupplyItem item,int jars){  // ↳ Definiert ReceivingSpace mit Rückgabetyp (int Units,ShoppingBarrier Reason,string…
+        if(item.Kind==SupplyKind.Werkzeuge&&InStore(item.Key)>0)  // ↳ Liefert (0,ShoppingBarrier.Owned,$"{item.Name} ist…, falls item.Kind==SupplyKind.Werkzeuge&&InStore…
+            return (0,ShoppingBarrier.Owned,$"{item.Name} ist schon im Einsatz.");  // ↳ Liefert (0,ShoppingBarrier.Owned,$"{item.Name} ist…
+        if(item.Kind!=SupplyKind.Küche)return (int.MaxValue,ShoppingBarrier.None,"");  // ↳ Liefert (int.MaxValue,ShoppingBarrier.None,""), falls item.Kind!=SupplyKind.Küche
+        if(S.Workshops.Count==0)return (0,ShoppingBarrier.Kitchen,"Für die Gläser brauchst du eine Einkochküche.");  // ↳ Liefert (0,ShoppingBarrier.Kitchen,"Für die Gläser…, falls S.Workshops.Count==0
+        int spaces=Math.Max(0,Rack-Packs.Stored-jars);  // ↳ Initialisiert spaces mit den größeren Wert aus (0,Rack-Packs.Stored-jars)
+        return (spaces,ShoppingBarrier.Rack,$"Nur {spaces} weitere Plätze im Glasregal frei.");  // ↳ Liefert (spaces,ShoppingBarrier.Rack,$"Nur…
+    }  // ↳ Ende von ReceivingSpace
+    SupplyOffer QuoteItems(IEnumerable<BasketLine> requested,bool held){  // ↳ Definiert QuoteItems mit Rückgabetyp SupplyOffer
+        var rows=requested.Take(RangeGoods.Count+1).ToList();  // ↳ Initialisiert rows mit eine Liste aus requested.Take(RangeGoods.Count+1)
+        if(!BasketValid(rows)||rows.Count==0)return new([],0,0,0,"Wähle Artikel und Menge.");  // ↳ Liefert eine neue Instanz mit ([],0,0,0,"Wähle Artikel und Menge."), falls !BasketValid(rows)||rows.Count==0
+        var lines=rows.Select(l=>new ReceiptLine(l.Key,l.Units,ShelfPrice(l.Key,l.Units))).ToArray();  // ↳ Initialisiert lines mit ein Array aus rows.Select(l=>new ReceiptLine(l.Key,l…
+        decimal cost=lines.Sum(l=>l.Price);  // ↳ Initialisiert cost mit die Summe für lines
+        int jars=0;  // ↳ Initialisiert jars mit 0
+        decimal jarCost=0;  // ↳ Initialisiert jarCost mit 0
+        string? reason=PendingPurchase!=null?"Erst die bezahlte Bestellung abholen.":null;  // ↳ Initialisiert reason mit je nach PendingPurchase!=null entweder "Erst die… oder null
+        foreach(var l in lines){  // ↳ Verarbeitet jedes l aus lines
+            var key=l.Key;var product=RangeGoods[key];  // ↳ Initialisiert key mit l.Key
+            if(l.Units>(held?InCart(key):0))reason??=SeasonBlock(key) is {Length:>0} off?off:null;  // ↳ Setzt reason nur dann auf SeasonBlock(key) is…, wenn der Wert fehlt, falls l.Units>(held?InCart(key):0)
+            if(OnShelf(key)+(held?InCart(key):0)<l.Units)reason??=$"{product.Name} · nur {OnShelf(key)} am Markt. {RestockNote(key)}".TrimEnd();  // ↳ Setzt reason nur dann auf $"{product.Name} · nur…, wenn der Wert fehlt, falls OnShelf(key)+(held?InCart(key):0)<l…
+            var room=ReceivingSpace(product,jars);  // ↳ Initialisiert room mit ReceivingSpace(product,jars)
+            if(l.Units>room.Units)reason??=room.Message;  // ↳ Setzt reason nur dann auf room.Message, wenn der Wert fehlt, falls l.Units>room.Units
+            if(product.Kind==SupplyKind.Küche){jars+=l.Units;jarCost+=l.Price;}  // ↳ Führt den Zweig aus, wenn product.Kind==SupplyKind.Küche
+            if((long)(S.Retail?.Shelves.GetValueOrDefault(key)?.Sold??0)+l.Units>100_000_000||  // ↳ Setzt reason nur dann auf "Bestandsgrenze erreicht.", wenn der Wert fehlt, falls (long)(S.Retail?.Shelves…
+               (long)(product.Kind==SupplyKind.Küche?Packs.Bought.GetValueOrDefault(key):InStore(key))+l.Units>100_000_000||  // ↳ Verknüpft die Teilausdrücke mit >
+               l.Price<=0)reason??="Bestandsgrenze erreicht.";  // ↳ Verknüpft die Teilausdrücke mit <=
+        }  // ↳ Ende von Schleife über lines
+        foreach(var packets in lines.Where(l=>RangeGoods[l.Key].Kind is SupplyKind.Saatgut or SupplyKind.Großpackungen).GroupBy(l=>SeedOf(l.Key)))  // ↳ Verarbeitet jedes packets aus lines.Where(l=>RangeGoods[l.Key].Kind is…
+            if(F.Seeds[packets.Key]+packets.Sum(l=>l.Units*(l.Key==packets.Key?1:6))>100_000_000)reason??="Saatlager voll.";  // ↳ Setzt reason nur dann auf "Saatlager voll.", wenn der Wert fehlt, falls F.Seeds[packets.Key]+packets.Sum(l=>l…
+        if(!Euro.Valid(Packs.Paid+jarCost)||!Euro.Valid((S.Retail?.Capital??RetailLedger.InitialCash)+cost)||!Euro.Valid(F.Log.Cost+cost))  // ↳ Setzt reason nur dann auf "Buchungsgrenze erreicht.", wenn der Wert fehlt, falls !Euro.Valid(Packs.Paid+jarCost)||!Euro…
+            reason??="Buchungsgrenze erreicht.";  // ↳ Setzt reason nur dann auf "Buchungsgrenze erreicht.", wenn der Wert fehlt
+        if(F.Money<cost)reason??=$"Dir fehlen {Euro.Show(cost-F.Money)}.";  // ↳ Setzt reason nur dann auf $"Dir fehlen {Euro.Show(cost-F…, wenn der Wert fehlt, falls F.Money<cost
+        return new(lines,cost,lines.Sum(l=>RangeGoods[l.Key].Grams*l.Units),  // ↳ Liefert eine neue Instanz mit (lines,cost,lines.Sum(l=>RangeGoods[l.Key]…
+            lines.Sum(l=>RangeGoods[l.Key].Millilitres*l.Units),reason??""){InHall=held};  // ↳ Übergibt lines.Sum(l=>RangeGoods[l.Key]…
+    }  // ↳ Ende von QuoteItems
+    public Result Checkout(SupplyOffer quote){  // ↳ Definiert Checkout mit Rückgabetyp Result
+        if(Player.Jobs.Any(j=>ShelfJob(j.Tool)))return No("Erst die Ware einpacken oder den Regalweg beenden.");  // ↳ Meldet die Ablehnung „Erst die Ware einpacken oder den Regalweg beenden.“, falls Player.Jobs.Any(j=>ShelfJob(j.Tool))
+        if(quote?.Lines==null||quote.InHall||quote.Lines.Any(l=>l==null))return No("Bitte an der Kasse bestätigen.");  // ↳ Meldet die Ablehnung „Bitte an der Kasse bestätigen.“, falls quote?.Lines==null||quote.InHall||quote…
+        var rows=quote.Lines.Select(l=>new BasketLine(l.Key,l.Units));  // ↳ Initialisiert rows mit quote.Lines.Select(l=>new BasketLine(l.Key…
+        var q=quote.Leg==CargoLeg.Direct?QuoteForSite(quote.Yard,rows,quote.Reserve):QuoteBasket(rows);  // ↳ Initialisiert q mit je nach quote.Leg==CargoLeg… entweder QuoteForSite… oder QuoteBasket(rows)
+        return BookPurchase(q,quote);  // ↳ Liefert BookPurchase(q,quote)
+    }  // ↳ Ende von Checkout
+    Result BookPurchase(SupplyOffer q,SupplyOffer quote){  // ↳ Definiert BookPurchase mit Rückgabetyp Result
+        if(q.Block!="")return No(q.Block);  // ↳ Ruft No mit q.Block auf, falls q.Block!=""
+        if(!SameManifest(q,quote))return No("Bestellung hat sich geändert. Angebot erneut prüfen.");  // ↳ Meldet die Ablehnung „Bestellung hat sich geändert. Angebot erneut prüfen.“, falls !SameManifest(q,quote)
+        var shop=Retail();  // ↳ Initialisiert shop mit Retail()
+        Pay("Fachmarkt",q.Cost);  // ↳ Ruft Pay auf
+        KeepPurchase(q.Lines);  // ↳ Ruft KeepPurchase mit q.Lines auf
+        shop.Capital+=q.Cost;  // ↳ Ergänzt shop.Capital um q.Cost
+        foreach(var l in q.Lines){  // ↳ Verarbeitet jedes l aus q.Lines
+            if(!shop.Shelves.TryGetValue(l.Key,out var stock))shop.Shelves[l.Key]=stock=new();  // ↳ Setzt shop.Shelves[l.Key] auf stock=new(), falls !shop.Shelves.TryGetValue(l.Key,out var…
+            stock.Sold+=l.Units;stock.Income+=l.Price;  // ↳ Ergänzt stock.Sold um l.Units
+        }  // ↳ Ende von Schleife über q.Lines
+        shop.Order=Manifest(q);shop.Order.Day=F.Day;  // ↳ Setzt shop.Order auf Manifest(q)
+        shop.LastSlip=new(F.Day,[..q.Lines],q.Yard);  // ↳ Setzt shop.LastSlip auf eine neue Instanz mit (F.Day,[..q.Lines],q.Yard)
         // A project has its own bill of materials. A personal list counts outstanding packs,
         // even when a walk picked them in a different order or only one cartload fitted.
-        if(q.Yard==0&&shop.List.Count>0){
-            var bought=q.Lines.ToDictionary(l=>l.Key,l=>l.Units);
-            shop.List=shop.List.Select(l=>l with{Units=l.Units-bought.GetValueOrDefault(l.Key)})
-                .Where(l=>l.Units>0).ToList();
-        }
-        Revision++;
-        return Yes($"Bezahlt · −{Euro.Show(q.Cost)} · {shop.Order.Total()} Stück warten am Fachmarkt.");
-    }
-    internal static bool SupplyJob(string tool)=>tool is "collect_goods" or "receive_goods";
-    static (int Kg,int Litres) Dimensions(int limit)=>limit switch{
-        BarrowLimit=>(65,85),BasketLimit=>(14,24),_=>(7,10)
-    };
+        if(q.Yard==0&&shop.List.Count>0){  // ↳ Führt den Zweig aus, wenn q.Yard==0&&shop.List.Count>0
+            var bought=q.Lines.ToDictionary(l=>l.Key,l=>l.Units);  // ↳ Initialisiert bought mit q.Lines.ToDictionary(l=>l.Key,l=>l.Units)
+            shop.List=shop.List.Select(l=>l with{Units=l.Units-bought.GetValueOrDefault(l.Key)})  // ↳ Setzt shop.List auf eine Liste aus shop.List.Select(l=>l with{Units=l…
+                .Where(l=>l.Units>0).ToList();  // ↳ Ergänzt die Argumente von shop.List.Select(l=>l…
+        }  // ↳ Ende von Bedingung q.Yard==0&&shop.List.Count>0
+        Revision++;  // ↳ Erhöht Revision um eins
+        return Yes($"Bezahlt · −{Euro.Show(q.Cost)} · {shop.Order.Total()} Stück warten am Fachmarkt.");  // ↳ Ruft Yes auf
+    }  // ↳ Ende von BookPurchase
+    internal static bool SupplyJob(string tool)=>tool is "collect_goods" or "receive_goods";  // ↳ SupplyJob liefert tool is "collect_goods" or "receive_goods"
+    static (int Kg,int Litres) Dimensions(int limit)=>limit switch{  // ↳ Dimensions liefert den passenden Fall für limit
+        BarrowLimit=>(65,85),BasketLimit=>(14,24),_=>(7,10)  // ↳ Für BarrowLimit gilt (65,85)
+    };  // ↳ Ende von Dimensions
     // Sequential packing preserves the order of the receipt. A delivered prefix and a contiguous
     // cargo range are sufficient even for mixed orders split over multiple trips.
-    static SupplyLoad PackTrip(CollectOrder o,int start,int capacity){
-        var (kg,litres)=Dimensions(capacity);
-        int g=0,ml=0,count=0;
-        foreach(var (l,_,units) in o.Slice(start,capacity)){
-            var p=RangeGoods[l.Key];
-            int n=Math.Min(units,Math.Min((kg*1000-g)/p.Grams,(litres*1000-ml)/p.Millilitres));
-            g+=p.Grams*n;ml+=p.Millilitres*n;count+=n;
-            if(n!=units)break;
-        }
-        return new(start,count,g,ml);
-    }
-    public HaulEstimate EstimateHaul(SupplyOffer? draft,bool staff){
-        int limit=TransportLimit(staff);
-        var (kg,litres)=Dimensions(limit);
-        var a=staff?Helper:Player;
-        var o=draft==null?PendingPurchase:Manifest(draft);
-        List<SupplyLoad> loads=[];
-        double distance=0,time=0;
-        HaulEstimate Done(string reason)=>new([..loads],limit,kg,litres,distance,time*ClockRate,reason);
-        if(o==null||o.Lines.Count==0)return Done("Kein Einkauf vorgemerkt.");
-        if(draft!=null&&(!BasketValid(o.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList())||
-            o.Lines.Any(l=>(o.FromShop?ShelfPrice(l.Key,l.Units):0)!=l.Price)||FitsProject(o)!=""))return Done("Ungültige Transportposition.");
-        if(o.Carrier>=0)return Done($"{S.People[o.Carrier].Name} ist bereits unterwegs.");
-        var at=a.Next??a.At;
-        var origin=PickupCell(o);var destination=DestinationOf(o).Door;
-        var there=Map.Find(at,origin);
-        var back=Map.Find(origin,destination);
-        var again=Map.Find(destination,origin);
-        if(there==null||back==null||again==null)return Done("Zugang zum Fachmarkt oder Lager freihalten.");
-        void Walk(IEnumerable<Cell> cells){
-            foreach(var next in cells){distance+=Map.Distance(at,next);time+=Map.Cost(at,next);at=next;}
-        }
-        for(int start=o.Delivered;start<o.Total();){
-            var l=PackTrip(o,start,limit);
-            if(l.Units==0)return Done("Ladehilfe mit größerer Tragkraft nötig.");
-            Walk(loads.Count==0?there:again);Walk(back);
-            time+=Handling(l.Units,true)+Handling(l.Units,false);
-            loads.Add(l);start+=l.Units;
-        }
-        if(staff&&(!Shift||S.Trips>=4))return Done("Mira braucht eine gebuchte Schicht mit freiem Weg.");
-        if(a.Jobs.Count!=0||a.Next!=null||a.Dispatch!=null||Trip?.Actor==a.Id||!staff&&S.Payload!=null)
-            return Done($"{a.Name} muss zuerst die laufende Arbeit abschließen.");
-        return Done("");
-    }
-    internal static double Handling(int units,bool pickup)=>(pickup?1.35:1.05)+units*.22;
-    public const decimal CourierFee=3.50m;
+    static SupplyLoad PackTrip(CollectOrder o,int start,int capacity){  // ↳ Definiert PackTrip mit Rückgabetyp SupplyLoad
+        var (kg,litres)=Dimensions(capacity);  // ↳ Setzt var (kg,litres) auf Dimensions(capacity)
+        int g=0,ml=0,count=0;  // ↳ Legt g, ml, count vom Typ int an
+        foreach(var (l,_,units) in o.Slice(start,capacity)){  // ↳ Setzt PackTrip fort
+            var p=RangeGoods[l.Key];  // ↳ Initialisiert p mit RangeGoods[l.Key]
+            int n=Math.Min(units,Math.Min((kg*1000-g)/p.Grams,(litres*1000-ml)/p.Millilitres));  // ↳ Initialisiert n mit den kleineren Wert aus (units,Math.Min((kg*1000-g)/p.Grams,…
+            g+=p.Grams*n;ml+=p.Millilitres*n;count+=n;  // ↳ Ergänzt g um p.Grams*n
+            if(n!=units)break;  // ↳ Verlässt den aktuellen Fall oder die Schleife, falls n!=units
+        }  // ↳ Ende von PackTrip
+        return new(start,count,g,ml);  // ↳ Liefert eine neue Instanz mit (start,count,g,ml)
+    }  // ↳ Ende von PackTrip
+    public HaulEstimate EstimateHaul(SupplyOffer? draft,bool staff){  // ↳ Definiert EstimateHaul mit Rückgabetyp HaulEstimate
+        int limit=TransportLimit(staff);  // ↳ Initialisiert limit mit TransportLimit(staff)
+        var (kg,litres)=Dimensions(limit);  // ↳ Setzt var (kg,litres) auf Dimensions(limit)
+        var a=staff?Helper:Player;  // ↳ Initialisiert a mit je nach staff entweder Helper oder Player
+        var o=draft==null?PendingPurchase:Manifest(draft);  // ↳ Initialisiert o mit je nach draft==null entweder PendingPurchase oder Manifest(draft)
+        List<SupplyLoad> loads=[];  // ↳ Initialisiert loads mit []
+        double distance=0,time=0;  // ↳ Legt distance, time vom Typ double an
+        HaulEstimate Done(string reason)=>new([..loads],limit,kg,litres,distance,time*ClockRate,reason);  // ↳ Definiert die lokale Funktion Done
+        if(o==null||o.Lines.Count==0)return Done("Kein Einkauf vorgemerkt.");  // ↳ Liefert Done("Kein Einkauf vorgemerkt."), falls o==null||o.Lines.Count==0
+        if(draft!=null&&(!BasketValid(o.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList())||  // ↳ Liefert Done("Ungültige Transportposition."), falls draft!=null&&(!BasketValid(o.Lines…
+            o.Lines.Any(l=>(o.FromShop?ShelfPrice(l.Key,l.Units):0)!=l.Price)||FitsProject(o)!=""))return Done("Ungültige Transportposition.");  // ↳ Ruft o.Lines.Any auf
+        if(o.Carrier>=0)return Done($"{S.People[o.Carrier].Name} ist bereits unterwegs.");  // ↳ Liefert Done($"{S.People[o.Carrier].Name} ist…, falls o.Carrier>=0
+        var at=a.Next??a.At;  // ↳ Initialisiert at mit a.Next oder ersatzweise a.At
+        var origin=PickupCell(o);var destination=DestinationOf(o).Door;  // ↳ Initialisiert origin mit PickupCell(o)
+        var there=Map.Find(at,origin);  // ↳ Initialisiert there mit Map.Find(at,origin)
+        var back=Map.Find(origin,destination);  // ↳ Initialisiert back mit Map.Find(origin,destination)
+        var again=Map.Find(destination,origin);  // ↳ Initialisiert again mit Map.Find(destination,origin)
+        if(there==null||back==null||again==null)return Done("Zugang zum Fachmarkt oder Lager freihalten.");  // ↳ Liefert Done("Zugang zum Fachmarkt oder Lager…, falls there==null||back==null||again==null
+        void Walk(IEnumerable<Cell> cells){  // ↳ Definiert die lokale Funktion Walk
+            foreach(var next in cells){distance+=Map.Distance(at,next);time+=Map.Cost(at,next);at=next;}  // ↳ Verarbeitet jedes next aus cells
+        }  // ↳ Ende von Walk
+        for(int start=o.Delivered;start<o.Total();){  // ↳ Wiederholt den Schritt, solange start<o.Total()
+            var l=PackTrip(o,start,limit);  // ↳ Initialisiert l mit PackTrip(o,start,limit)
+            if(l.Units==0)return Done("Ladehilfe mit größerer Tragkraft nötig.");  // ↳ Liefert Done("Ladehilfe mit größerer Tragkraft…, falls l.Units==0
+            Walk(loads.Count==0?there:again);Walk(back);  // ↳ Ruft Walk auf
+            time+=Handling(l.Units,true)+Handling(l.Units,false);  // ↳ Ergänzt time um Handling(l.Units,true)…
+            loads.Add(l);start+=l.Units;  // ↳ Ergänzt l in loads
+        }  // ↳ Ende von Zählschleife
+        if(staff&&(!Shift||S.Trips>=4))return Done("Mira braucht eine gebuchte Schicht mit freiem Weg.");  // ↳ Liefert Done("Mira braucht eine gebuchte Schicht…, falls staff&&(!Shift||S.Trips>=4)
+        if(a.Jobs.Count!=0||a.Next!=null||a.Dispatch!=null||Trip?.Actor==a.Id||!staff&&S.Payload!=null)  // ↳ Liefert Done($"{a.Name} muss zuerst die laufende…, falls a.Jobs.Count!=0||a.Next!=null||a…
+            return Done($"{a.Name} muss zuerst die laufende Arbeit abschließen.");  // ↳ Liefert Done($"{a.Name} muss zuerst die laufende…
+        return Done("");  // ↳ Liefert Done("")
+    }  // ↳ Ende von EstimateHaul
+    internal static double Handling(int units,bool pickup)=>(pickup?1.35:1.05)+units*.22;  // ↳ Handling liefert (pickup?1.35:1.05)+units*.22
+    public const decimal CourierFee=3.50m;  // ↳ Initialisiert CourierFee mit 3.50m
     // One contracted trip. Mira joins at the pickup counter, carrying the same hand load
     // as a new player. There is no second delivery timer or instant inventory transfer.
-    public int CourierUnits=>PendingPurchase is {FromShop:true,Carrier:-1} o&&!HelperPresent?
-        PackTrip(o,o.Delivered,HandLimit).Units:0;
-    public Result BookCourier(CollectOrder expected,int delivered){
-        if(PendingPurchase is not {FromShop:true,Carrier:-1} o||o!=expected||o.Delivered!=delivered)
-            return No("Lieferstand hat sich geändert. Bitte nochmals prüfen.");
-        if(HelperPresent||Helper.Dispatch!=null||Trip?.Actor==1)return No("Mira ist bereits unterwegs oder für eine Schicht gebucht.");
-        if(F.Money<CourierFee||!Euro.Valid(F.Log.Cost+CourierFee))return No("Für diesen Weg sind 3,50 € nötig.");
-        if(CourierUnits==0||Map.Find(PickupCell(o),DestinationOf(o).Door)==null)return No("Ladung und Zugang prüfen.");
-        Pay("Zustellung",CourierFee);
-        o.Repeat=false;o.Courier=true;Helper.At=PickupCell(o);
-        StartLoad(Helper,o);Revision++;
-        return Yes($"Mira liefert eine Handladung für {Euro.Show(CourierFee)}. Dieser Weg wird zu Ende geführt.");
-    }
+    public int CourierUnits=>PendingPurchase is {FromShop:true,Carrier:-1} o&&!HelperPresent?  // ↳ CourierUnits liefert je nach PendingPurchase is… entweder PackTrip(o,o… oder 0
+        PackTrip(o,o.Delivered,HandLimit).Units:0;  // ↳ Ruft PackTrip auf
+    public Result BookCourier(CollectOrder expected,int delivered){  // ↳ Definiert BookCourier mit Rückgabetyp Result
+        if(PendingPurchase is not {FromShop:true,Carrier:-1} o||o!=expected||o.Delivered!=delivered)  // ↳ Meldet die Ablehnung „Lieferstand hat sich geändert. Bitte nochmals prüfen.“, falls PendingPurchase is not {FromShop:true…
+            return No("Lieferstand hat sich geändert. Bitte nochmals prüfen.");  // ↳ Meldet die Ablehnung „Lieferstand hat sich geändert. Bitte nochmals prüfen.“
+        if(HelperPresent||Helper.Dispatch!=null||Trip?.Actor==1)return No("Mira ist bereits unterwegs oder für eine Schicht gebucht.");  // ↳ Meldet die Ablehnung „Mira ist bereits unterwegs oder für eine Schicht gebucht.“, falls HelperPresent||Helper.Dispatch!…
+        if(F.Money<CourierFee||!Euro.Valid(F.Log.Cost+CourierFee))return No("Für diesen Weg sind 3,50 € nötig.");  // ↳ Meldet die Ablehnung „Für diesen Weg sind 3,50 € nötig.“, falls F.Money<CourierFee||!Euro.Valid(F.Log…
+        if(CourierUnits==0||Map.Find(PickupCell(o),DestinationOf(o).Door)==null)return No("Ladung und Zugang prüfen.");  // ↳ Meldet die Ablehnung „Ladung und Zugang prüfen.“, falls CourierUnits==0||Map.Find(PickupCell(o)…
+        Pay("Zustellung",CourierFee);  // ↳ Ruft Pay auf
+        o.Repeat=false;o.Courier=true;Helper.At=PickupCell(o);  // ↳ Setzt o.Repeat auf false
+        StartLoad(Helper,o);Revision++;  // ↳ Ruft StartLoad auf
+        return Yes($"Mira liefert eine Handladung für {Euro.Show(CourierFee)}. Dieser Weg wird zu Ende geführt.");  // ↳ Ruft Yes auf
+    }  // ↳ Ende von BookCourier
     // A dock button can outlive a load or a change of carrier by a frame.
     // Bind it to this receipt and stage before touching either person's queue.
-    public Result AssignPickup(CollectOrder expected,int delivered,bool staff,bool repeat){
-        if(PendingPurchase is not {Carrier:-1,OnBoard:0} order||order!=expected||order.Delivered!=delivered)
-            return No("Die Abholung hat sich geändert. Prüfe die Warenausgabe.");
-        return CollectGoods(staff,repeat);
-    }
-    public Result PausePickup(CollectOrder expected,int delivered,int carrier,int onBoard){
-        if(PendingPurchase is not {Courier:false} order||order!=expected||carrier is <0 or >1||
-            order.Delivered!=delivered||order.Carrier!=carrier||order.OnBoard!=onBoard||onBoard>0&&!order.Repeat||
-            !ValidCollection(S.People[carrier],order))return No("Die Fahrt hat sich geändert. Prüfe die Warenausgabe.");
-        StopCollection(S.People[carrier]);
-        return Yes(onBoard>0?"Laufende Ladung wird noch entladen.":"Ware kann neu zugeteilt werden.");
-    }
-    public Result CollectGoods(bool staff=false,bool repeat=true){
-        var route=EstimateHaul(null,staff);
-        if(route.Block!="")return No(route.Block);
-        var o=PendingPurchase!;
-        o.Repeat=repeat;StartLoad(staff?Helper:Player,o);
-        Revision++;return Yes($"Abholung · {route.Loads[0].Units} Stück auf dem ersten Weg.");
-    }
-    Cell PickupCell(CollectOrder o)=>o.InHall?Hall.Dock:Pickup(o).Door;
-    TaskOrder GoodsTask(bool load,int units){
-        var o=PendingPurchase!;
-        var site=load?Pickup(o):DestinationOf(o);
-        return new(load?"collect_goods":"receive_goods",load?PickupCell(o):site.Door,site.Id,Units:units);
-    }
-    void StartLoad(Agent a,CollectOrder o){
-        if(a==Helper&&!o.Courier)S.Trips++;
-        o.Carrier=a.Id;o.Capacity=o.Courier?HandLimit:TransportLimit(a==Helper);
-        int n=PackTrip(o,o.Delivered,o.Capacity).Units;
-        a.Jobs.Add(GoodsTask(true,n));a.Jobs.Add(GoodsTask(false,n));
-    }
-    bool StopCollection(Agent a){
-        if(PendingPurchase is not {} o||o.Carrier!=a.Id)return false;
-        if(o.Courier){Say("Die bezahlte Einzelfahrt wird noch abgeschlossen.");return true;}
-        o.Repeat=false;Revision++;
-        if(o.OnBoard>0){Say("Die laufende Fahrt endet am Ziel. Weitere Wege pausieren.");return true;}
-        if(a==Helper&&Shift)S.Trips--;
-        a.Jobs.Clear();a.Road.Clear();a.Work=0;o.Carrier=-1;o.Capacity=0;
-        Say("Transport pausiert. Die Restmenge bleibt am Abholort.");return true;
-    }
-    Result Handover(Agent a,TaskOrder job){
-        var o=PendingPurchase;
-        if(o==null||o.Carrier!=a.Id||a.At!=job.Goal||!ValidCollection(a,o))
-            throw new InvalidOperationException("Abholung und Auftrag passen nicht zusammen.");
-        if(job.Tool=="collect_goods"){
-            o.OnBoard=job.Units;PickUpParts(o);
-            return Yes($"{job.Units} Stück verladen · {JourneyName(o.Leg,o.Yard)}.");
-        }
-        foreach(var (line,before,count) in o.Slice(o.Delivered,o.OnBoard)){
-            var id=line.Key;
-            switch(RangeGoods[id].Kind){
-                case SupplyKind.Küche:
-                    Packs.Bought[id]=Packs.Bought.GetValueOrDefault(id)+count;
+    public Result AssignPickup(CollectOrder expected,int delivered,bool staff,bool repeat){  // ↳ Definiert AssignPickup mit Rückgabetyp Result
+        if(PendingPurchase is not {Carrier:-1,OnBoard:0} order||order!=expected||order.Delivered!=delivered)  // ↳ Meldet die Ablehnung „Die Abholung hat sich geändert. Prüfe die Warenausgabe.“, falls PendingPurchase is not {Carrier:-1…
+            return No("Die Abholung hat sich geändert. Prüfe die Warenausgabe.");  // ↳ Meldet die Ablehnung „Die Abholung hat sich geändert. Prüfe die Warenausgabe.“
+        return CollectGoods(staff,repeat);  // ↳ Liefert CollectGoods(staff,repeat)
+    }  // ↳ Ende von AssignPickup
+    public Result PausePickup(CollectOrder expected,int delivered,int carrier,int onBoard){  // ↳ Definiert PausePickup mit Rückgabetyp Result
+        if(PendingPurchase is not {Courier:false} order||order!=expected||carrier is <0 or >1||  // ↳ Meldet die Ablehnung „Die Fahrt hat sich geändert. Prüfe die Warenausgabe.“, falls PendingPurchase is not {Courier:false}…
+            order.Delivered!=delivered||order.Carrier!=carrier||order.OnBoard!=onBoard||onBoard>0&&!order.Repeat||  // ↳ Verknüpft die Teilausdrücke mit !=
+            !ValidCollection(S.People[carrier],order))return No("Die Fahrt hat sich geändert. Prüfe die Warenausgabe.");  // ↳ Ergänzt die Bedingung PendingPurchase is not {Courier:false}…
+        StopCollection(S.People[carrier]);  // ↳ Ruft StopCollection mit S.People[carrier] auf
+        return Yes(onBoard>0?"Laufende Ladung wird noch entladen.":"Ware kann neu zugeteilt werden.");  // ↳ Ruft Yes auf
+    }  // ↳ Ende von PausePickup
+    public Result CollectGoods(bool staff=false,bool repeat=true){  // ↳ Definiert CollectGoods mit Rückgabetyp Result
+        var route=EstimateHaul(null,staff);  // ↳ Initialisiert route mit EstimateHaul(null,staff)
+        if(route.Block!="")return No(route.Block);  // ↳ Ruft No mit route.Block auf, falls route.Block!=""
+        var o=PendingPurchase!;  // ↳ Initialisiert o mit PendingPurchase!
+        o.Repeat=repeat;StartLoad(staff?Helper:Player,o);  // ↳ Setzt o.Repeat auf repeat
+        Revision++;return Yes($"Abholung · {route.Loads[0].Units} Stück auf dem ersten Weg.");  // ↳ Erhöht Revision um eins
+    }  // ↳ Ende von CollectGoods
+    Cell PickupCell(CollectOrder o)=>o.InHall?Hall.Dock:Pickup(o).Door;  // ↳ PickupCell liefert je nach o.InHall entweder Hall.Dock oder Pickup(o).Door
+    TaskOrder GoodsTask(bool load,int units){  // ↳ Definiert GoodsTask mit Rückgabetyp TaskOrder
+        var o=PendingPurchase!;  // ↳ Initialisiert o mit PendingPurchase!
+        var site=load?Pickup(o):DestinationOf(o);  // ↳ Initialisiert site mit je nach load entweder Pickup(o) oder DestinationOf(o)
+        return new(load?"collect_goods":"receive_goods",load?PickupCell(o):site.Door,site.Id,Units:units);  // ↳ Liefert eine neue Instanz mit (load?"collect_goods":"receive_goods"…
+    }  // ↳ Ende von GoodsTask
+    void StartLoad(Agent a,CollectOrder o){  // ↳ Definiert die Aktion StartLoad
+        if(a==Helper&&!o.Courier)S.Trips++;  // ↳ Erhöht S.Trips um eins, falls a==Helper&&!o.Courier
+        o.Carrier=a.Id;o.Capacity=o.Courier?HandLimit:TransportLimit(a==Helper);  // ↳ Setzt o.Carrier auf a.Id
+        int n=PackTrip(o,o.Delivered,o.Capacity).Units;  // ↳ Initialisiert n mit PackTrip(o,o.Delivered,o.Capacity).Units
+        a.Jobs.Add(GoodsTask(true,n));a.Jobs.Add(GoodsTask(false,n));  // ↳ Ergänzt GoodsTask(true,n) in a.Jobs
+    }  // ↳ Ende von StartLoad
+    bool StopCollection(Agent a){  // ↳ Definiert StopCollection mit Rückgabetyp bool
+        if(PendingPurchase is not {} o||o.Carrier!=a.Id)return false;  // ↳ Liefert false, falls PendingPurchase is not {} o||o.Carrier!…
+        if(o.Courier){Say("Die bezahlte Einzelfahrt wird noch abgeschlossen.");return true;}  // ↳ Führt den Zweig aus, wenn o.Courier
+        o.Repeat=false;Revision++;  // ↳ Setzt o.Repeat auf false
+        if(o.OnBoard>0){Say("Die laufende Fahrt endet am Ziel. Weitere Wege pausieren.");return true;}  // ↳ Führt den Zweig aus, wenn o.OnBoard>0
+        if(a==Helper&&Shift)S.Trips--;  // ↳ Verringert S.Trips um eins, falls a==Helper&&Shift
+        a.Jobs.Clear();a.Road.Clear();a.Work=0;o.Carrier=-1;o.Capacity=0;  // ↳ Leert a.Jobs
+        Say("Transport pausiert. Die Restmenge bleibt am Abholort.");return true;  // ↳ Ruft Say auf
+    }  // ↳ Ende von StopCollection
+    Result Handover(Agent a,TaskOrder job){  // ↳ Definiert Handover mit Rückgabetyp Result
+        var o=PendingPurchase;  // ↳ Initialisiert o mit PendingPurchase
+        if(o==null||o.Carrier!=a.Id||a.At!=job.Goal||!ValidCollection(a,o))  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls o==null||o.Carrier!=a.Id||a.At!=job…
+            throw new InvalidOperationException("Abholung und Auftrag passen nicht zusammen.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab
+        if(job.Tool=="collect_goods"){  // ↳ Führt den Zweig aus, wenn job.Tool=="collect_goods"
+            o.OnBoard=job.Units;PickUpParts(o);  // ↳ Setzt o.OnBoard auf job.Units
+            return Yes($"{job.Units} Stück verladen · {JourneyName(o.Leg,o.Yard)}.");  // ↳ Ruft Yes auf
+        }  // ↳ Ende von Bedingung job.Tool=="collect_goods"
+        foreach(var (line,before,count) in o.Slice(o.Delivered,o.OnBoard)){  // ↳ Setzt Handover fort
+            var id=line.Key;  // ↳ Initialisiert id mit line.Key
+            switch(RangeGoods[id].Kind){  // ↳ Wählt den Fall für RangeGoods[id].Kind
+                case SupplyKind.Küche:  // ↳ Behandelt den Wert SupplyKind.Küche
+                    Packs.Bought[id]=Packs.Bought.GetValueOrDefault(id)+count;  // ↳ Setzt Packs.Bought[id] auf Packs.Bought.GetValueOrDefault(id)+count
                     // Apportion cents by cumulative quantity. The last part takes the exact remainder.
-                    Packs.Paid+=Euro.Round(line.Price*(before+count)/line.Units)-Euro.Round(line.Price*before/line.Units);
-                    break;
-                case SupplyKind.Saatgut:F.Seeds[id]+=count;break;
-                case SupplyKind.Großpackungen:F.Seeds[SeedOf(id)]+=count*6;break;
-                case SupplyKind.Werkzeuge:case SupplyKind.Bauteile:case SupplyKind.Obstbäume:case >=SupplyKind.Kräuter:break;
-                default:F.Items[id]+=count;break;
-            }
-            if(o.FromShop)S.Retail!.Shelves[id].Received+=count;
-            PutDownParts(o,id,count);
-        }
-        o.Courier=false;o.Delivered+=o.OnBoard;o.OnBoard=0;o.Carrier=-1;o.Capacity=0;
-        if(o.Delivered==o.Total()){
-            S.Retail!.Order=null;
-            return Yes($"Einkauf eingelagert · alle {o.Total()} Stück sind jetzt nutzbar.");
-        }
-        if(o.Repeat&&(a==Player||Shift&&S.Trips<4))StartLoad(a,o);else o.Repeat=false;
-        return Yes($"{job.Units} Stück entladen · {o.Total()-o.Delivered} warten am Abholort.");
-    }
-    bool ValidCollection(Agent a,CollectOrder o){
-        if(o.Capacity is not (HandLimit or BasketLimit or BarrowLimit)||o.Capacity>TransportLimit(a==Helper)||
-            a==Helper&&Shift&&S.Trips==0||a.Dispatch!=null||Trip?.Actor==a.Id||a==Player&&S.Payload!=null)return false;
-        int n=PackTrip(o,o.Delivered,o.Capacity).Units;
-        return n>0&&(o.OnBoard==0?a.Jobs.SequenceEqual([GoodsTask(true,n),GoodsTask(false,n)]):
-            o.OnBoard==n&&a.Jobs.SequenceEqual([GoodsTask(false,n)]));
-    }
-    internal bool ValidRetail(){
-        var shop=S.Retail;
-        if(S.People.Any(a=>a.Jobs.Any(j=>SupplyJob(j.Tool))&&shop?.Order?.Carrier!=a.Id))return false;
-        if(!ValidWorks()||!ValidCart()||!ValidNursery())return false;
-        if(shop==null)return true;
-        if(!ValidHall(shop)||!ValidSupply(shop)||!ValidPreorders(shop))return false;
-        if(shop.Since<1||shop.Since>F.Day||!BasketValid(shop.List)||!shop.Stars.All(RangeGoods.ContainsKey)||!Euro.Valid(shop.Capital)||shop.Installed<0)return false;
-        Dictionary<string,int> waiting=[];
-        if(shop.Order is {} o){
-            if(o.Day<shop.Since||o.Day>F.Day||o.Lines.Count==0||o.Lines.Count>RangeGoods.Count||
-               !BasketValid(o.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList(),o.FromShop)||
-               o.Lines.Any(l=>o.FromShop?!PriceAllowed(l.Key,l.Units,l.Price):l.Price!=0)||o.Delivered<0||o.Delivered>=o.Total()||
-               o.Carrier is <-1 or >1||o.OnBoard<0||o.Carrier<0&&(o.OnBoard!=0||o.Capacity!=0||o.Repeat)||
-               o.Courier&&(o.Carrier!=1||Shift||o.Repeat||o.Capacity!=HandLimit||!o.FromShop)||
-               o.InHall&&!o.FromShop||FitsProject(o)!=""||o.Carrier>=0&&!ValidCollection(S.People[o.Carrier],o))return false;
-            if(o.FromShop)foreach(var (l,_,count) in o.Slice(o.Delivered,o.Total()))waiting.Add(l.Key,count);
-            if(waiting.Where(p=>Library.Packaging.ContainsKey(p.Key)).Sum(p=>p.Value)+Packs.Stored>Rack)return false;
-        }
-        decimal cash=RetailLedger.InitialCash,income=0;
-        foreach(var (key,line) in shop.Shelves){
-            if(!RangeGoods.TryGetValue(key,out var item)||line.Sold is <0 or >100_000_000||line.Village is <0 or >100_000_000||
-                line.Sold+line.Village==0||line.Village>0&&!VillageGoods(item.Kind)||
-                item.Kind==SupplyKind.Werkzeuge&&line.Sold>1||line.Restocked<0||line.Restocked>line.Sold+line.Village||
-                line.Sold+line.Village-line.Restocked>item.Shelf||
-                line.Received<0||line.Received>line.Sold||line.Sold-line.Received!=waiting.GetValueOrDefault(key)||
-                (line.Sold>0?line.Income<=0:line.Income!=0)||line.Income>100_000_000_000m||line.Income!=Euro.Round(line.Income)||
-                line.VillageIncome<0||line.VillageIncome!=Euro.Round(line.VillageIncome)||(line.Village>0)!=(line.VillageIncome>0)||
-                line.Cost!=line.Restocked*Euro.Round(ListPrice(key,1)*.65m))return false;
+                    Packs.Paid+=Euro.Round(line.Price*(before+count)/line.Units)-Euro.Round(line.Price*before/line.Units);  // ↳ Ergänzt Packs.Paid um Euro.Round(line.Price*(before…
+                    break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+                case SupplyKind.Saatgut:F.Seeds[id]+=count;break;  // ↳ Behandelt den Wert SupplyKind.Saatgut
+                case SupplyKind.Großpackungen:F.Seeds[SeedOf(id)]+=count*6;break;  // ↳ Behandelt den Wert SupplyKind.Großpackungen
+                case SupplyKind.Werkzeuge:case SupplyKind.Bauteile:case SupplyKind.Obstbäume:case >=SupplyKind.Kräuter:break;  // ↳ Behandelt den Wert SupplyKind.Werkzeuge
+                default:F.Items[id]+=count;break;  // ↳ Behandelt alle übrigen Werte
+            }  // ↳ Ende von Fallunterscheidung für RangeGoods[id].Kind
+            if(o.FromShop)S.Retail!.Shelves[id].Received+=count;  // ↳ Ergänzt S.Retail!.Shelves[id].Received um count, falls o.FromShop
+            PutDownParts(o,id,count);  // ↳ Ruft PutDownParts auf
+        }  // ↳ Ende von Handover
+        o.Courier=false;o.Delivered+=o.OnBoard;o.OnBoard=0;o.Carrier=-1;o.Capacity=0;  // ↳ Setzt o.Courier auf false
+        if(o.Delivered==o.Total()){  // ↳ Führt den Zweig aus, wenn o.Delivered==o.Total()
+            S.Retail!.Order=null;  // ↳ Setzt S.Retail!.Order auf null
+            return Yes($"Einkauf eingelagert · alle {o.Total()} Stück sind jetzt nutzbar.");  // ↳ Ruft Yes auf
+        }  // ↳ Ende von Bedingung o.Delivered==o.Total()
+        if(o.Repeat&&(a==Player||Shift&&S.Trips<4))StartLoad(a,o);else o.Repeat=false;  // ↳ Ruft StartLoad auf, falls o.Repeat&&(a==Player||Shift&&S.Trips<4)
+        return Yes($"{job.Units} Stück entladen · {o.Total()-o.Delivered} warten am Abholort.");  // ↳ Ruft Yes auf
+    }  // ↳ Ende von Handover
+    bool ValidCollection(Agent a,CollectOrder o){  // ↳ Definiert ValidCollection mit Rückgabetyp bool
+        if(o.Capacity is not (HandLimit or BasketLimit or BarrowLimit)||o.Capacity>TransportLimit(a==Helper)||  // ↳ Liefert false, falls o.Capacity is not (HandLimit or…
+            a==Helper&&Shift&&S.Trips==0||a.Dispatch!=null||Trip?.Actor==a.Id||a==Player&&S.Payload!=null)return false;  // ↳ Verknüpft die Teilausdrücke mit &&
+        int n=PackTrip(o,o.Delivered,o.Capacity).Units;  // ↳ Initialisiert n mit PackTrip(o,o.Delivered,o.Capacity).Units
+        return n>0&&(o.OnBoard==0?a.Jobs.SequenceEqual([GoodsTask(true,n),GoodsTask(false,n)]):  // ↳ Liefert n>0&&(o.OnBoard==0?a.Jobs.SequenceEqual(…
+            o.OnBoard==n&&a.Jobs.SequenceEqual([GoodsTask(false,n)]));  // ↳ Verknüpft die Teilausdrücke mit &&
+    }  // ↳ Ende von ValidCollection
+    internal bool ValidRetail(){  // ↳ Definiert ValidRetail mit Rückgabetyp bool
+        var shop=S.Retail;  // ↳ Initialisiert shop mit S.Retail
+        if(S.People.Any(a=>a.Jobs.Any(j=>SupplyJob(j.Tool))&&shop?.Order?.Carrier!=a.Id))return false;  // ↳ Liefert false, falls S.People.Any(a=>a.Jobs.Any(j=>SupplyJob…
+        if(!ValidWorks()||!ValidCart()||!ValidNursery())return false;  // ↳ Liefert false, falls !ValidWorks()||!ValidCart(…
+        if(shop==null)return true;  // ↳ Liefert true, falls shop==null
+        if(!ValidHall(shop)||!ValidSupply(shop)||!ValidPreorders(shop))return false;  // ↳ Liefert false, falls !ValidHall(shop)||!ValidSupply(shop…
+        if(shop.Since<1||shop.Since>F.Day||!BasketValid(shop.List)||!shop.Stars.All(RangeGoods.ContainsKey)||!Euro.Valid(shop.Capital)||shop.Installed<0)return false;  // ↳ Liefert false, falls shop.Since<1||shop.Since>F…
+        Dictionary<string,int> waiting=[];  // ↳ Initialisiert waiting mit []
+        if(shop.Order is {} o){  // ↳ Führt den Zweig aus, wenn shop.Order is {} o
+            if(o.Day<shop.Since||o.Day>F.Day||o.Lines.Count==0||o.Lines.Count>RangeGoods.Count||  // ↳ Liefert false, falls o.Day<shop.Since||o.Day>F.Day||o.Lines…
+               !BasketValid(o.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList(),o.FromShop)||  // ↳ Ergänzt die Bedingung o.Day<shop.Since||o.Day>F.Day||o.Lines…
+               o.Lines.Any(l=>o.FromShop?!PriceAllowed(l.Key,l.Units,l.Price):l.Price!=0)||o.Delivered<0||o.Delivered>=o.Total()||  // ↳ Ruft o.Lines.Any auf
+               o.Carrier is <-1 or >1||o.OnBoard<0||o.Carrier<0&&(o.OnBoard!=0||o.Capacity!=0||o.Repeat)||  // ↳ Ergänzt die Bedingung o.Day<shop.Since||o.Day>F.Day||o.Lines…
+               o.Courier&&(o.Carrier!=1||Shift||o.Repeat||o.Capacity!=HandLimit||!o.FromShop)||  // ↳ Verknüpft die Teilausdrücke mit &&
+               o.InHall&&!o.FromShop||FitsProject(o)!=""||o.Carrier>=0&&!ValidCollection(S.People[o.Carrier],o))return false;  // ↳ Verknüpft die Teilausdrücke mit &&
+            if(o.FromShop)foreach(var (l,_,count) in o.Slice(o.Delivered,o.Total()))waiting.Add(l.Key,count);  // ↳ Führt den Zweig aus, wenn o.FromShop
+            if(waiting.Where(p=>Library.Packaging.ContainsKey(p.Key)).Sum(p=>p.Value)+Packs.Stored>Rack)return false;  // ↳ Liefert false, falls waiting.Where(p=>Library.Packaging…
+        }  // ↳ Ende von Bedingung shop.Order is {} o
+        decimal cash=RetailLedger.InitialCash,income=0;  // ↳ Legt cash, income vom Typ decimal an
+        foreach(var (key,line) in shop.Shelves){  // ↳ Setzt ValidRetail fort
+            if(!RangeGoods.TryGetValue(key,out var item)||line.Sold is <0 or >100_000_000||line.Village is <0 or >100_000_000||  // ↳ Liefert false, falls !RangeGoods.TryGetValue(key,out var item…
+                line.Sold+line.Village==0||line.Village>0&&!VillageGoods(item.Kind)||  // ↳ Verknüpft die Teilausdrücke mit ==
+                item.Kind==SupplyKind.Werkzeuge&&line.Sold>1||line.Restocked<0||line.Restocked>line.Sold+line.Village||  // ↳ Verknüpft die Teilausdrücke mit &&
+                line.Sold+line.Village-line.Restocked>item.Shelf||  // ↳ Verknüpft die Teilausdrücke mit >
+                line.Received<0||line.Received>line.Sold||line.Sold-line.Received!=waiting.GetValueOrDefault(key)||  // ↳ Verknüpft die Teilausdrücke mit <
+                (line.Sold>0?line.Income<=0:line.Income!=0)||line.Income>100_000_000_000m||line.Income!=Euro.Round(line.Income)||  // ↳ Ergänzt die Bedingung !RangeGoods.TryGetValue(key,out var item…
+                line.VillageIncome<0||line.VillageIncome!=Euro.Round(line.VillageIncome)||(line.Village>0)!=(line.VillageIncome>0)||  // ↳ Verknüpft die Teilausdrücke mit <
+                line.Cost!=line.Restocked*Euro.Round(ListPrice(key,1)*.65m))return false;  // ↳ Verknüpft die Teilausdrücke mit !=
             // Takings lie between the list price and the largest quantity discount on the best offer day.
-            decimal unit=ListPrice(key,1),least=unit*.90m*(100-MaxReduction)/100;
-            if(line.Income>unit*line.Sold||line.Income<Euro.Round(least*line.Sold)-.01m*line.Sold||
-               line.VillageIncome>unit*line.Village||line.VillageIncome<Euro.Round(least*line.Village)-.01m*line.Village)return false;
-            income+=line.Income;cash+=line.Income+line.VillageIncome-line.Cost;waiting.Remove(key);
-        }
-        decimal recorded=F.Log.Expense.GetValueOrDefault("Fachmarkt")+
-            F.Reports.Sum(r=>r.Log.Expense.GetValueOrDefault("Fachmarkt"));
-        if(F.Day-F.Reports.Count<=shop.Since?recorded!=income:recorded>income)return false;
-        return waiting.Count==0&&cash==shop.Capital&&RangeGoods.Values.Where(p=>p.Kind==SupplyKind.Bauteile).All(p=>InStore(p.Key)>=0);
-    }
-}
+            decimal unit=ListPrice(key,1),least=unit*.90m*(100-MaxReduction)/100;  // ↳ Legt unit, least vom Typ decimal an
+            if(line.Income>unit*line.Sold||line.Income<Euro.Round(least*line.Sold)-.01m*line.Sold||  // ↳ Liefert false, falls line.Income>unit*line.Sold||line…
+               line.VillageIncome>unit*line.Village||line.VillageIncome<Euro.Round(least*line.Village)-.01m*line.Village)return false;  // ↳ Verknüpft die Teilausdrücke mit >
+            income+=line.Income;cash+=line.Income+line.VillageIncome-line.Cost;waiting.Remove(key);  // ↳ Ergänzt income um line.Income
+        }  // ↳ Ende von ValidRetail
+        decimal recorded=F.Log.Expense.GetValueOrDefault("Fachmarkt")+  // ↳ Initialisiert recorded mit F.Log.Expense.GetValueOrDefault…
+            F.Reports.Sum(r=>r.Log.Expense.GetValueOrDefault("Fachmarkt"));  // ↳ Ruft F.Reports.Sum mit r=>r.Log.Expense… auf
+        if(F.Day-F.Reports.Count<=shop.Since?recorded!=income:recorded>income)return false;  // ↳ Liefert false, falls F.Day-F.Reports.Count<=shop…
+        return waiting.Count==0&&cash==shop.Capital&&RangeGoods.Values.Where(p=>p.Kind==SupplyKind.Bauteile).All(p=>InStore(p.Key)>=0);  // ↳ Liefert waiting.Count==0&&cash==shop…
+    }  // ↳ Ende von ValidRetail
+}  // ↳ Ende von Valley

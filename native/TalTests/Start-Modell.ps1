@@ -1,20 +1,20 @@
 # Local only. Download is opt-in. No weights, keys, or game saves in the game package.
-[CmdletBinding()]
-param(
-    [ValidateSet('Auto','Qwen4','Gemma4','Klein')][string]$Profil = 'Auto',
-    [ValidateSet('CPU','Hybrid','GPU')][string]$Betrieb = 'CPU',
-    [ValidateRange(1024,65535)][int]$Port = 8080,
-    [ValidateRange(1,150)][int]$Schichten = 10,
-    [string]$Server, [string]$Ordner, [switch]$Herunterladen, [switch]$Pruefen, [switch]$Trotzdem
-)
-Set-StrictMode -Version Latest
-$ErrorActionPreference='Stop'
+[CmdletBinding()]  # ↳ Ergänzt den aktuellen Ausdruck um [CmdletBinding()]
+param(  # ↳ Legt Eingabeparameter für den Aufruf fest.
+    [ValidateSet('Auto','Qwen4','Gemma4','Klein')][string]$Profil = 'Auto',  # ↳ Beschreibt den Parameter Profil = 'Auto'
+    [ValidateSet('CPU','Hybrid','GPU')][string]$Betrieb = 'CPU',  # ↳ Beschreibt den Parameter Betrieb = 'CPU'
+    [ValidateRange(1024,65535)][int]$Port = 8080,  # ↳ Beschreibt den Parameter Port = 8080
+    [ValidateRange(1,150)][int]$Schichten = 10,  # ↳ Beschreibt den Parameter Schichten = 10
+    [string]$Server, [string]$Ordner, [switch]$Herunterladen, [switch]$Pruefen, [switch]$Trotzdem  # ↳ Beschreibt den Parameter Trotzdem
+)  # ↳ Ende von Block oder Ausdruck
+Set-StrictMode -Version Latest  # ↳ Ergänzt den aktuellen Ausdruck um Set-StrictMode -Version Latest
+$ErrorActionPreference='Stop'  # ↳ Setzt $ErrorActionPreference auf 'Stop'
 # Installed memory in bytes, 0 if unknown. Windows PowerShell 5.1 and PowerShell 7 read it through CIM.
-function Get-Arbeitsspeicher {
-    try { return [long](Get-CimInstance -ClassName Win32_ComputerSystem -ErrorAction Stop).TotalPhysicalMemory } catch { }
-    try { return 1KB*[long]((Get-Content -LiteralPath '/proc/meminfo' -TotalCount 1 -ErrorAction Stop) -replace '\D','') } catch { }
-    return 0L
-}
+function Get-Arbeitsspeicher {  # ↳ Definiert die Funktion Get-Arbeitsspeicher
+    try { return [long](Get-CimInstance -ClassName Win32_ComputerSystem -ErrorAction Stop).TotalPhysicalMemory } catch { }  # ↳ Beginnt einen Abschnitt mit Fehlerbehandlung.
+    try { return 1KB*[long]((Get-Content -LiteralPath '/proc/meminfo' -TotalCount 1 -ErrorAction Stop) -replace '\D','') } catch { }  # ↳ Beginnt einen Abschnitt mit Fehlerbehandlung.
+    return 0L  # ↳ Liefert 0L
+}  # ↳ Ende von Get-Arbeitsspeicher
 # Picks the profile for this machine and returns it with a line for the player.
 # Each profile needs a machine of a certain size next to the game and the system. Windows reports a little
 # less than the installed memory, hence limits below the installed sizes:
@@ -22,85 +22,85 @@ function Get-Arbeitsspeicher {
 # 16 GB (limit 12 GiB). Klein, Gemma 4 E2B with about 3 GiB, fits every machine and answers within seconds.
 # On a smaller machine the game would refuse every request, so a CPU start stops here, before any download,
 # unless -Trotzdem is given. A GPU or hybrid start only gets a note, because video memory carries part of the model.
-function Select-Profil([string]$Wahl,[long]$Speicher,[string]$Modus,[bool]$Erzwingen) {
-    $gb=[math]::Round($Speicher/1GB)
-    if ($Wahl -eq 'Auto') {
-        if ($Speicher -ge 44GB) { return 'Qwen4',"Profil Qwen4: $gb GB Arbeitsspeicher. Mit -Profil Gemma4 oder -Profil Klein startet ein kleineres Modell." }
-        if ($Speicher -le 0) { return 'Gemma4','Profil Gemma4: Arbeitsspeicher unbekannt. Qwen4 braucht 48 GB und startet mit -Profil Qwen4, -Profil Klein passt auf jeden Rechner.' }
-        if ($Speicher -ge 12GB) { return 'Gemma4',"Profil Gemma4: $gb GB Arbeitsspeicher. Qwen4 braucht einen Rechner mit 48 GB. Schneller, aber einfacher antwortet -Profil Klein." }
-        return 'Klein',"Profil Klein: $gb GB Arbeitsspeicher. Gemma 4 12B braucht einen Rechner mit 16 GB."
-    }
-    $bedarf=@{ Qwen4=@(44GB,'Qwen4-35B-A3B',48,'-Profil Gemma4'); Gemma4=@(12GB,'Gemma 4 12B',16,'-Profil Klein') }
-    if ($bedarf.ContainsKey($Wahl) -and $Speicher -gt 0 -and $Speicher -lt $bedarf[$Wahl][0]) {
-        $null,$modell,$noetig,$kleiner=$bedarf[$Wahl]
-        $knapp="$modell braucht neben dem Spiel einen Rechner mit $noetig GB Arbeitsspeicher, dieser hat $gb GB."
-        if ($Modus -ne 'CPU') { return $Wahl,"$knapp Im Betrieb $Modus traegt der Grafikspeicher einen Teil des Modells. Sperrt das Spiel Anfragen, mit $kleiner starten." }
-        if (!$Erzwingen) { throw "$knapp Das Spiel wuerde jede Anfrage sperren. Starte mit $kleiner oder erzwinge den Start mit -Trotzdem." }
-        return $Wahl,"$knapp Das Spiel wird Anfragen voraussichtlich sperren. Start erzwungen."
-    }
-    return $Wahl,"Profil $Wahl"
-}
-$Profil,$hinweis=Select-Profil $Profil (Get-Arbeitsspeicher) $Betrieb $Trotzdem.IsPresent
-Write-Host $hinweis
-if (!$Ordner) { $Ordner = Join-Path $PSScriptRoot 'Lokale-Modelle' }
-$Ordner = [IO.Path]::GetFullPath($Ordner)
-if ($Herunterladen) { [IO.Directory]::CreateDirectory($Ordner) | Out-Null }
-function Get-VerifiedFile([string]$Name,[string]$Address,[string]$Sha) {
-    $path=Join-Path $Ordner $Name
-    if (!(Test-Path -LiteralPath $path -PathType Leaf)) {
-        if (!$Herunterladen) { throw "Datei fehlt: $Name. Download nur mit -Herunterladen." }
-        $temp=$path+'.part'
-        Write-Host "Lade $Name. Bei Unterbrechung denselben Befehl wiederholen."
-        & curl.exe --fail --location --proto '=https' --proto-redir '=https' --retry 3 --continue-at - --output $temp $Address
-        if ($LASTEXITCODE -ne 0) { throw "Download fehlgeschlagen: $Name" }
-        if ((Get-FileHash -LiteralPath $temp -Algorithm SHA256).Hash -ne $Sha) { throw "Pruefsumme falsch. Teildatei pruefen: $temp" }
-        [IO.File]::Move($temp,$path)
-    } elseif ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ne $Sha) {
-        throw "Abweichende Datei, kein Start: $Name"
-    }
-    return $path
-}
-if (!$Server) {
-    if ($Betrieb -ne 'CPU') { throw 'Fuer GPU oder Hybrid den passenden eigenen llama-server.exe mit -Server angeben.' }
-    $zip='llama-b13346-bin-win-cpu-x64.zip'
-    $archive=Get-VerifiedFile $zip "https://github.com/ggml-org/llama.cpp/releases/download/b13346/$zip" '83588e0f87aacc5664da812e18118e16ff45930b1a1b459b58a5d946ea55b4dc'
-}
-if ($Profil -eq 'Qwen4') {
-    $name='qwen4-35b-a3b'
-    $label='Qwen4-35B-A3B'
-    $base='https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_M'
-    $file1='Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf'
-    $file2='Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf'
-    $model=Get-VerifiedFile $file1 "$base/$file1" 'd37d19099ff3c2eebc58c0bea9e0919fb4a1a4697d61e6081660762489b5f433'
-    $null=Get-VerifiedFile $file2 "$base/$file2" '419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4'
-} elseif ($Profil -eq 'Klein') {
-    $name='gemma-4-e2b-it'
-    $label='Gemma 4 E2B IT'
-    $file1='gemma-4-E2B-it-UD-Q4_K_XL.gguf'
-    $model=Get-VerifiedFile $file1 "https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF/resolve/0314792d7f1f7e229411f620751375812bb9faf2/$file1" 'b52f438017efaec5debf1c0d8be690571e212a07c312f1102bbce927258cfc32'
-} else {
-    $name='gemma-4-12b-it'
-    $label='Gemma 4 12B IT'
-    $file1='gemma-4-12b-it-qat-q4_0.gguf'
-    $model=Get-VerifiedFile $file1 "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/29d097773436b69ff9feafd636ab4cf873786537/$file1" '93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b'
-}
-if ($Server) { $Server=(Resolve-Path -LiteralPath $Server).Path }
-Write-Host "OK SHA256 $Profil"
-if ($Pruefen) { return }
-$bin=$null
-if (!$Server) {
-    $bin=Join-Path $Ordner ('cpu-'+[guid]::NewGuid().ToString('N'))
-    Expand-Archive -LiteralPath $archive -DestinationPath $bin
-    $Server=(Get-ChildItem -LiteralPath $bin -Recurse -File -Filter 'llama-server.exe' | Select-Object -First 1).FullName
-}
-$layers=switch($Betrieb) { CPU { 0 } Hybrid { $Schichten } GPU { 999 } }
-Write-Host "Bloom Intelligence: $name auf 127.0.0.1 Port $Port. Schliessen mit Strg+C."
-Write-Host "Im Spiel unter Esc > Bloom Intelligence > Lokales Modell '$label' und Port $Port waehlen, Anfragen zulassen, speichern."
-try {
+function Select-Profil([string]$Wahl,[long]$Speicher,[string]$Modus,[bool]$Erzwingen) {  # ↳ Definiert die Funktion Select-Profil
+    $gb=[math]::Round($Speicher/1GB)  # ↳ Setzt $gb auf [math]::Round($Speicher/1GB)
+    if ($Wahl -eq 'Auto') {  # ↳ Prüft die Bedingung ($Wahl -eq 'Auto')
+        if ($Speicher -ge 44GB) { return 'Qwen4',"Profil Qwen4: $gb GB Arbeitsspeicher. Mit -Profil Gemma4 oder -Profil Klein startet ein kleineres Modell." }  # ↳ Prüft die Bedingung ($Speicher -ge 44GB) { return 'Qwen4',"Profil…
+        if ($Speicher -le 0) { return 'Gemma4','Profil Gemma4: Arbeitsspeicher unbekannt. Qwen4 braucht 48 GB und startet mit -Profil Qwen4, -Profil Klein passt auf jeden Rechner.' }  # ↳ Prüft die Bedingung ($Speicher -le 0) { return 'Gemma4','Profil…
+        if ($Speicher -ge 12GB) { return 'Gemma4',"Profil Gemma4: $gb GB Arbeitsspeicher. Qwen4 braucht einen Rechner mit 48 GB. Schneller, aber einfacher antwortet -Profil Klein." }  # ↳ Prüft die Bedingung ($Speicher -ge 12GB) { return 'Gemma4',"Profil…
+        return 'Klein',"Profil Klein: $gb GB Arbeitsspeicher. Gemma 4 12B braucht einen Rechner mit 16 GB."  # ↳ Liefert 'Klein',"Profil Klein: $gb GB Arbeitsspeicher.…
+    }  # ↳ Ende von Select-Profil
+    $bedarf=@{ Qwen4=@(44GB,'Qwen4-35B-A3B',48,'-Profil Gemma4'); Gemma4=@(12GB,'Gemma 4 12B',16,'-Profil Klein') }  # ↳ Setzt $bedarf auf @{…
+    if ($bedarf.ContainsKey($Wahl) -and $Speicher -gt 0 -and $Speicher -lt $bedarf[$Wahl][0]) {  # ↳ Prüft die Bedingung ($bedarf.ContainsKey($Wahl) -and $Speicher -gt…
+        $null,$modell,$noetig,$kleiner=$bedarf[$Wahl]  # ↳ Ergänzt Select-Profil um $null,$modell,$noetig,$kleiner=$beda…
+        $knapp="$modell braucht neben dem Spiel einen Rechner mit $noetig GB Arbeitsspeicher, dieser hat $gb GB."  # ↳ Setzt $knapp auf "$modell braucht neben dem Spiel…
+        if ($Modus -ne 'CPU') { return $Wahl,"$knapp Im Betrieb $Modus traegt der Grafikspeicher einen Teil des Modells. Sperrt das Spiel Anfragen, mit $kleiner starten." }  # ↳ Prüft die Bedingung ($Modus -ne 'CPU') { return $Wahl,"$knapp Im…
+        if (!$Erzwingen) { throw "$knapp Das Spiel wuerde jede Anfrage sperren. Starte mit $kleiner oder erzwinge den Start mit -Trotzdem." }  # ↳ Prüft die Bedingung (!$Erzwingen) { throw "$knapp Das Spiel wuerde…
+        return $Wahl,"$knapp Das Spiel wird Anfragen voraussichtlich sperren. Start erzwungen."  # ↳ Liefert $Wahl,"$knapp Das Spiel wird Anfragen…
+    }  # ↳ Ende von Select-Profil
+    return $Wahl,"Profil $Wahl"  # ↳ Liefert $Wahl,"Profil $Wahl"
+}  # ↳ Ende von Select-Profil
+$Profil,$hinweis=Select-Profil $Profil (Get-Arbeitsspeicher) $Betrieb $Trotzdem.IsPresent  # ↳ Ergänzt Select-Profil um $Profil,$hinweis=Select-Profil…
+Write-Host $hinweis  # ↳ Gibt $hinweis aus.
+if (!$Ordner) { $Ordner = Join-Path $PSScriptRoot 'Lokale-Modelle' }  # ↳ Prüft die Bedingung (!$Ordner) { $Ordner = Join-Path $PSScriptRoot…
+$Ordner = [IO.Path]::GetFullPath($Ordner)  # ↳ Setzt $Ordner auf [IO.Path]::GetFullPath($Ordner)
+if ($Herunterladen) { [IO.Directory]::CreateDirectory($Ordner) | Out-Null }  # ↳ Prüft die Bedingung ($Herunterladen) {…
+function Get-VerifiedFile([string]$Name,[string]$Address,[string]$Sha) {  # ↳ Definiert die Funktion Get-VerifiedFile
+    $path=Join-Path $Ordner $Name  # ↳ Setzt $path auf Join-Path $Ordner $Name
+    if (!(Test-Path -LiteralPath $path -PathType Leaf)) {  # ↳ Prüft die Bedingung (!(Test-Path -LiteralPath $path -PathType Leaf))
+        if (!$Herunterladen) { throw "Datei fehlt: $Name. Download nur mit -Herunterladen." }  # ↳ Prüft die Bedingung (!$Herunterladen) { throw "Datei fehlt: $Name.…
+        $temp=$path+'.part'  # ↳ Setzt $temp auf $path+'.part'
+        Write-Host "Lade $Name. Bei Unterbrechung denselben Befehl wiederholen."  # ↳ Gibt "Lade $Name. Bei Unterbrechung denselben Befehl… aus.
+        & curl.exe --fail --location --proto '=https' --proto-redir '=https' --retry 3 --continue-at - --output $temp $Address  # ↳ Ergänzt Get-VerifiedFile um & curl.exe --fail --location…
+        if ($LASTEXITCODE -ne 0) { throw "Download fehlgeschlagen: $Name" }  # ↳ Prüft die Bedingung ($LASTEXITCODE -ne 0) { throw "Download…
+        if ((Get-FileHash -LiteralPath $temp -Algorithm SHA256).Hash -ne $Sha) { throw "Pruefsumme falsch. Teildatei pruefen: $temp" }  # ↳ Prüft die Bedingung ((Get-FileHash -LiteralPath $temp -Algorithm…
+        [IO.File]::Move($temp,$path)  # ↳ Beschreibt den Parameter path)
+    } elseif ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash -ne $Sha) {  # ↳ Wechselt zum Alternativzweig.
+        throw "Abweichende Datei, kein Start: $Name"  # ↳ Bricht mit "Abweichende Datei, kein Start: $Name" ab.
+    }  # ↳ Ende von Get-VerifiedFile
+    return $path  # ↳ Liefert $path
+}  # ↳ Ende von Get-VerifiedFile
+if (!$Server) {  # ↳ Prüft die Bedingung (!$Server)
+    if ($Betrieb -ne 'CPU') { throw 'Fuer GPU oder Hybrid den passenden eigenen llama-server.exe mit -Server angeben.' }  # ↳ Prüft die Bedingung ($Betrieb -ne 'CPU') { throw 'Fuer GPU oder…
+    $zip='llama-b13346-bin-win-cpu-x64.zip'  # ↳ Setzt $zip auf 'llama-b13346-bin-win-cpu-x64.zip'
+    $archive=Get-VerifiedFile $zip "https://github.com/ggml-org/llama.cpp/releases/download/b13346/$zip" '83588e0f87aacc5664da812e18118e16ff45930b1a1b459b58a5d946ea55b4dc'  # ↳ Setzt $archive auf Get-VerifiedFile $zip…
+}  # ↳ Ende von Get-VerifiedFile
+if ($Profil -eq 'Qwen4') {  # ↳ Prüft die Bedingung ($Profil -eq 'Qwen4')
+    $name='qwen4-35b-a3b'  # ↳ Setzt $name auf 'qwen4-35b-a3b'
+    $label='Qwen4-35B-A3B'  # ↳ Setzt $label auf 'Qwen4-35B-A3B'
+    $base='https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_M'  # ↳ Setzt $base auf 'https://huggingface.co/unsloth/Qw…
+    $file1='Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf'  # ↳ Setzt $file1 auf 'Qwen4-35B-A3B-UD-Q4_K_M-00001-of-…
+    $file2='Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf'  # ↳ Setzt $file2 auf 'Qwen4-35B-A3B-UD-Q4_K_M-00002-of-…
+    $model=Get-VerifiedFile $file1 "$base/$file1" 'd37d19099ff3c2eebc58c0bea9e0919fb4a1a4697d61e6081660762489b5f433'  # ↳ Setzt $model auf Get-VerifiedFile $file1…
+    $null=Get-VerifiedFile $file2 "$base/$file2" '419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4'  # ↳ Setzt $null auf Get-VerifiedFile $file2…
+} elseif ($Profil -eq 'Klein') {  # ↳ Wechselt zum Alternativzweig.
+    $name='gemma-4-e2b-it'  # ↳ Setzt $name auf 'gemma-4-e2b-it'
+    $label='Gemma 4 E2B IT'  # ↳ Setzt $label auf 'Gemma 4 E2B IT'
+    $file1='gemma-4-E2B-it-UD-Q4_K_XL.gguf'  # ↳ Setzt $file1 auf 'gemma-4-E2B-it-UD-Q4_K_XL.gguf'
+    $model=Get-VerifiedFile $file1 "https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF/resolve/0314792d7f1f7e229411f620751375812bb9faf2/$file1" 'b52f438017efaec5debf1c0d8be690571e212a07c312f1102bbce927258cfc32'  # ↳ Setzt $model auf Get-VerifiedFile $file1…
+} else {  # ↳ Wechselt zum Alternativzweig.
+    $name='gemma-4-12b-it'  # ↳ Setzt $name auf 'gemma-4-12b-it'
+    $label='Gemma 4 12B IT'  # ↳ Setzt $label auf 'Gemma 4 12B IT'
+    $file1='gemma-4-12b-it-qat-q4_0.gguf'  # ↳ Setzt $file1 auf 'gemma-4-12b-it-qat-q4_0.gguf'
+    $model=Get-VerifiedFile $file1 "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/29d097773436b69ff9feafd636ab4cf873786537/$file1" '93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b'  # ↳ Setzt $model auf Get-VerifiedFile $file1…
+}  # ↳ Ende von Get-VerifiedFile
+if ($Server) { $Server=(Resolve-Path -LiteralPath $Server).Path }  # ↳ Prüft die Bedingung ($Server) { $Server=(Resolve-Path -LiteralPath…
+Write-Host "OK SHA256 $Profil"  # ↳ Gibt "OK SHA256 $Profil" aus.
+if ($Pruefen) { return }  # ↳ Prüft die Bedingung ($Pruefen) { return }
+$bin=$null  # ↳ Setzt $bin auf $null
+if (!$Server) {  # ↳ Prüft die Bedingung (!$Server)
+    $bin=Join-Path $Ordner ('cpu-'+[guid]::NewGuid().ToString('N'))  # ↳ Setzt $bin auf Join-Path $Ordner…
+    Expand-Archive -LiteralPath $archive -DestinationPath $bin  # ↳ Ergänzt Get-VerifiedFile um Expand-Archive -LiteralPath…
+    $Server=(Get-ChildItem -LiteralPath $bin -Recurse -File -Filter 'llama-server.exe' | Select-Object -First 1).FullName  # ↳ Setzt $Server auf (Get-ChildItem -LiteralPath $bin…
+}  # ↳ Ende von Get-VerifiedFile
+$layers=switch($Betrieb) { CPU { 0 } Hybrid { $Schichten } GPU { 999 } }  # ↳ Setzt $layers auf switch($Betrieb) { CPU { 0 }…
+Write-Host "Bloom Intelligence: $name auf 127.0.0.1 Port $Port. Schliessen mit Strg+C."  # ↳ Gibt "Bloom Intelligence: $name auf 127.0.0.1 Port… aus.
+Write-Host "Im Spiel unter Esc > Bloom Intelligence > Lokales Modell '$label' und Port $Port waehlen, Anfragen zulassen, speichern."  # ↳ Gibt "Im Spiel unter Esc > Bloom Intelligence >… aus.
+try {  # ↳ Beginnt einen Abschnitt mit Fehlerbehandlung.
     # Without --cache-ram 0 the server keeps every request in a prompt cache of up to 8 GiB of host memory.
     # The game sends short, differing requests, so the cache only costs memory until the game's reserve blocks them.
-    & $Server --host 127.0.0.1 --port $Port --alias $name --model $model --ctx-size 4096 --parallel 1 --no-repack --poll 0 --n-gpu-layers $layers --no-webui --jinja --reasoning off --cache-ram 0
-    if ($LASTEXITCODE -ne 0) { throw "Der Modelldienst wurde mit Fehler $LASTEXITCODE beendet." }
-} finally {
-    if ($bin) { [IO.Directory]::Delete($bin,$true) }
-}
+    & $Server --host 127.0.0.1 --port $Port --alias $name --model $model --ctx-size 4096 --parallel 1 --no-repack --poll 0 --n-gpu-layers $layers --no-webui --jinja --reasoning off --cache-ram 0  # ↳ Ergänzt Get-VerifiedFile um & $Server --host 127.0.0.1 --port…
+    if ($LASTEXITCODE -ne 0) { throw "Der Modelldienst wurde mit Fehler $LASTEXITCODE beendet." }  # ↳ Prüft die Bedingung ($LASTEXITCODE -ne 0) { throw "Der Modelldienst…
+} finally {  # ↳ Ergänzt Get-VerifiedFile um } finally {
+    if ($bin) { [IO.Directory]::Delete($bin,$true) }  # ↳ Prüft die Bedingung ($bin) { [IO.Directory]::Delete($bin,$true) }
+}  # ↳ Ende von Get-VerifiedFile

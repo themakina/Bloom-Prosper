@@ -1,28 +1,28 @@
-using Godot;
+using Godot;  // ↳ Importiert Godot
 
-namespace Tal;
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public static partial class Architecture
-{
+public static partial class Architecture  // ↳ Definiert die Klasse Architecture
+{  // ↳ Beginn von Architecture
     // Diffuse scans are normalised to their measured mean so that paint colours
     // survive the material change. Rain darkens unsealed surfaces preferentially.
-    static readonly Dictionary<Coat,(string Scan,Vector3 Mean,float Amount,float Strength)> coatings=new(){
-        [Coat.Run]=(Haven.Id("Erde","Auslauf"),new(.209f,.143f,.073f),.98f,.95f),
-        [Coat.Slate]=(Haven.Id("Stein","Dach","bewittert"),new(.563f,.523f,.459f),.5f,.76f),
-        [Coat.Siding]=(Haven.Id("Holz","Schalung"),new(.297f,.239f,.196f),.91f,.8f),
-        [Coat.HallFloor]=(Haven.Id("Stein","Boden","Halle"),new(.201f,.188f,.176f),.67f,.66f),
-        [Coat.Asphalt]=(Haven.Id("Stein","Boden","Verkehr"),new(.356f,.353f,.333f),.82f,.91f),
-        [Coat.Lime]=(Haven.Id("Stein"),new(.549f,.527f,.457f),.53f,.37f),
-        [Coat.RiverStone]=(Haven.Id("Stein","Fels"),new(.397f,.365f,.272f),.83f,.86f),
-        [Coat.Mineral]=(Haven.Id("Stein"),new(.549f,.527f,.457f),.97f,.96f),
-        [Coat.Timber]=(Haven.Id("Holz"),new(.417f,.383f,.341f),.57f,.56f),
-        [Coat.Joinery]=(Haven.Id("Holz","Beschlag"),new(.258f,.189f,.129f),.61f,.4f),
-        [Coat.Brick]=(Haven.Id("Stein","Mauer"),new(.94f,.94f,.94f),1f,.98f),
-        [Coat.Flagstone]=(Haven.Id("Stein","Boden"),new(.53f,.46f,.363f),.92f,.81f),
-        [Coat.Tile]=(Haven.Id("Stein","Dach"),new(.57f,.313f,.168f),.37f,.31f)
-    };
-    static readonly Dictionary<Coat,Material> materials=[];
-    static Shader? plaster,glazing,paving,woodFinish;
+    static readonly Dictionary<Coat,(string Scan,Vector3 Mean,float Amount,float Strength)> coatings=new(){  // ↳ Initialisiert coatings mit eine neue Instanz mit ()
+        [Coat.Run]=(Haven.Id("Erde","Auslauf"),new(.209f,.143f,.073f),.98f,.95f),  // ↳ Setzt [Coat.Run] auf (Haven.Id("Erde","Auslauf"),new(.209f,…
+        [Coat.Slate]=(Haven.Id("Stein","Dach","bewittert"),new(.563f,.523f,.459f),.5f,.76f),  // ↳ Setzt [Coat.Slate] auf (Haven.Id("Stein","Dach","bewittert"),new(…
+        [Coat.Siding]=(Haven.Id("Holz","Schalung"),new(.297f,.239f,.196f),.91f,.8f),  // ↳ Setzt [Coat.Siding] auf (Haven.Id("Holz","Schalung"),new(.297f,…
+        [Coat.HallFloor]=(Haven.Id("Stein","Boden","Halle"),new(.201f,.188f,.176f),.67f,.66f),  // ↳ Setzt [Coat.HallFloor] auf (Haven.Id("Stein","Boden","Halle"),new(…
+        [Coat.Asphalt]=(Haven.Id("Stein","Boden","Verkehr"),new(.356f,.353f,.333f),.82f,.91f),  // ↳ Setzt [Coat.Asphalt] auf (Haven.Id("Stein","Boden","Verkehr"),new(…
+        [Coat.Lime]=(Haven.Id("Stein"),new(.549f,.527f,.457f),.53f,.37f),  // ↳ Setzt [Coat.Lime] auf (Haven.Id("Stein"),new(.549f,.527f,.457f),…
+        [Coat.RiverStone]=(Haven.Id("Stein","Fels"),new(.397f,.365f,.272f),.83f,.86f),  // ↳ Setzt [Coat.RiverStone] auf (Haven.Id("Stein","Fels"),new(.397f,.365f,…
+        [Coat.Mineral]=(Haven.Id("Stein"),new(.549f,.527f,.457f),.97f,.96f),  // ↳ Setzt [Coat.Mineral] auf (Haven.Id("Stein"),new(.549f,.527f,.457f),…
+        [Coat.Timber]=(Haven.Id("Holz"),new(.417f,.383f,.341f),.57f,.56f),  // ↳ Setzt [Coat.Timber] auf (Haven.Id("Holz"),new(.417f,.383f,.341f),…
+        [Coat.Joinery]=(Haven.Id("Holz","Beschlag"),new(.258f,.189f,.129f),.61f,.4f),  // ↳ Setzt [Coat.Joinery] auf (Haven.Id("Holz","Beschlag"),new(.258f,…
+        [Coat.Brick]=(Haven.Id("Stein","Mauer"),new(.94f,.94f,.94f),1f,.98f),  // ↳ Setzt [Coat.Brick] auf (Haven.Id("Stein","Mauer"),new(.94f,.94f,…
+        [Coat.Flagstone]=(Haven.Id("Stein","Boden"),new(.53f,.46f,.363f),.92f,.81f),  // ↳ Setzt [Coat.Flagstone] auf (Haven.Id("Stein","Boden"),new(.53f,.46f,…
+        [Coat.Tile]=(Haven.Id("Stein","Dach"),new(.57f,.313f,.168f),.37f,.31f)  // ↳ Setzt [Coat.Tile] auf (Haven.Id("Stein","Dach"),new(.57f,.313f,…
+    };  // ↳ Ende von Anfangswerte
+    static readonly Dictionary<Coat,Material> materials=[];  // ↳ Initialisiert materials mit []
+    static Shader? plaster,glazing,paving,woodFinish;  // ↳ Legt plaster, glazing, paving, woodFinish vom Typ Shader? an
 
     const string CladdingCode="""
         shader_type spatial;
@@ -194,7 +194,7 @@ public static partial class Architecture
             SPECULAR=.15+(.235-.12*absorption)*soaked;
             if(slate)ROUGHNESS=clamp(ROUGHNESS-.39*soaked*(1.-film),.19,.96);
         }
-        """;
+        """;  // ↳ Ergänzt das Feld CladdingCode
 
     // Transparent panes and backed windows have the same Fresnel response.
     // The reflected angle comes from the viewer. No copy of the framebuffer.
@@ -357,7 +357,7 @@ public static partial class Architecture
             ROUGHNESS=.127+.072*drop+.24*condensation+.41*stain;
             // THROUGH
         }
-        """;
+        """;  // ↳ Ergänzt das Feld WindowCode
 
     const string MetalCode="""
         shader_type spatial;
@@ -420,48 +420,48 @@ public static partial class Architecture
             SPECULAR=.31+.12*wet;
             NORMAL=normalize(NORMAL+up*(scuffs*.51+rain*bead*.034));
         }
-        """;
+        """;  // ↳ Ergänzt das Feld MetalCode
 
-    static Material Material(Coat type)
-    {
-        if(materials.TryGetValue(type,out var saved))return saved;
-        if(type==Coat.Terracotta)return materials[type]=Haven.Model(Haven.Prop.Pot).Parts.Single().Mesh.SurfaceGetMaterial(0);
-        if(coatings.TryGetValue(type,out var finish)){
-            bool wood=type==Coat.Timber||type==Coat.Joinery;
-            var shared=wood?(woodFinish??=new Shader{Code="#define TIMBER\n"+CladdingCode}):type is Coat.Flagstone or Coat.Brick or Coat.HallFloor or Coat.Slate or Coat.Siding or Coat.Run
-                ?(paving??=new Shader{Code="#define STONE\n"+CladdingCode})
-                :(plaster??=new Shader{Code=CladdingCode});
-            var paint=new ShaderMaterial{Shader=shared,ResourceName=finish.Scan};
-            SurfaceHistory.Bind(paint);
-            Haven.Bind(finish.Scan,paint,"layer");
-            paint.SetShaderParameter("poultry",type==Coat.Run);
-            if(wood)Haven.Get("Holz","*","bewittert").Bind(paint,"patina");
-            paint.SetShaderParameter("paving_slab",type is Coat.HallFloor or Coat.Asphalt);
-            paint.SetShaderParameter("paint_peels",type==Coat.Siding);
-            paint.SetShaderParameter("slate",type==Coat.Slate);
-            paint.SetShaderParameter("mean",finish.Mean);
-            paint.SetShaderParameter("strength",finish.Amount);
-            paint.SetShaderParameter("relief",finish.Strength);
-            paint.SetShaderParameter("absorption",type switch {
-                Coat.Run=>.42f,Coat.Timber=>.95f,Coat.Joinery=>.61f,Coat.Flagstone=>.27f,Coat.Tile=>.36f,_=>.7f });
-            return materials[type]=paint;
-        }
-        if(type is Coat.Glass or Coat.Pane){
-            var shader=type==Coat.Pane?(glazing??=new Shader{Code="#define INTERIOR\n"+WindowCode}):
-                new Shader{Code=WindowCode.Replace("// THROUGH","ALPHA=clamp(.026+.35*f+.624*drop+.23*condensation+.14*stain+.105*seal+.102*rim_light+(.66*gleam.r+.035*sky)*bp_light.w*step(.5,bp_reflections)+fleeting*(.027+.28*glimmer+.029*sheet)+.37*sheen+.157*caulk,.034,.89);")};
-            var pane=new ShaderMaterial{Shader=shader,ResourceName=type==Coat.Glass?"Klarglas":"Fenster"};
-            SurfaceHistory.Bind(pane);
-            GardenReflection.Bind(pane);
-            WorldView.MirrorSky(pane);
-            return materials[type]=pane;
-        }
-        if(type is Coat.Herb or Coat.Canvas){
-            var sheet=new ShaderMaterial{Shader=new Shader{Code=type==Coat.Herb?BorderCode:WovenCode}};
-            if(type==Coat.Herb){WindField.Bind(sheet);LeafPrint.Bind(sheet);}
-            else Haven.Get("Textil").Bind(sheet,"weave");
-            return materials[type]=sheet;
-        }
-        if(type==Coat.Stoneware)return materials[type]=new ShaderMaterial{
+    static Material Material(Coat type)  // ↳ Definiert Material mit Rückgabetyp Material
+    {  // ↳ Beginn von Material
+        if(materials.TryGetValue(type,out var saved))return saved;  // ↳ Liefert saved, falls materials.TryGetValue(type,out var saved…
+        if(type==Coat.Terracotta)return materials[type]=Haven.Model(Haven.Prop.Pot).Parts.Single().Mesh.SurfaceGetMaterial(0);  // ↳ Liefert materials[type]=Haven.Model(Haven.Prop.Pot…, falls type==Coat.Terracotta
+        if(coatings.TryGetValue(type,out var finish)){  // ↳ Führt den Zweig aus, wenn coatings.TryGetValue(type,out var finish…
+            bool wood=type==Coat.Timber||type==Coat.Joinery;  // ↳ Initialisiert wood mit type==Coat.Timber||type==Coat.Joinery
+            var shared=wood?(woodFinish??=new Shader{Code="#define TIMBER\n"+CladdingCode}):type is Coat.Flagstone or Coat.Brick or Coat.HallFloor or Coat.Slate or Coat.Siding or Coat.Run  // ↳ Initialisiert shared mit je nach wood entweder (woodFinish??=new… oder type is Coat…
+                ?(paving??=new Shader{Code="#define STONE\n"+CladdingCode})  // ↳ Ergänzt den Wert für shared
+                :(plaster??=new Shader{Code=CladdingCode});  // ↳ Ergänzt den Wert für shared
+            var paint=new ShaderMaterial{Shader=shared,ResourceName=finish.Scan};  // ↳ Initialisiert paint mit ein neues Objekt vom Typ ShaderMaterial
+            SurfaceHistory.Bind(paint);  // ↳ Ruft SurfaceHistory.Bind mit paint auf
+            Haven.Bind(finish.Scan,paint,"layer");  // ↳ Ruft Haven.Bind auf
+            paint.SetShaderParameter("poultry",type==Coat.Run);  // ↳ Ruft paint.SetShaderParameter auf
+            if(wood)Haven.Get("Holz","*","bewittert").Bind(paint,"patina");  // ↳ Ruft Bind auf, falls wood
+            paint.SetShaderParameter("paving_slab",type is Coat.HallFloor or Coat.Asphalt);  // ↳ Ruft paint.SetShaderParameter auf
+            paint.SetShaderParameter("paint_peels",type==Coat.Siding);  // ↳ Ruft paint.SetShaderParameter auf
+            paint.SetShaderParameter("slate",type==Coat.Slate);  // ↳ Ruft paint.SetShaderParameter auf
+            paint.SetShaderParameter("mean",finish.Mean);  // ↳ Ruft paint.SetShaderParameter auf
+            paint.SetShaderParameter("strength",finish.Amount);  // ↳ Ruft paint.SetShaderParameter auf
+            paint.SetShaderParameter("relief",finish.Strength);  // ↳ Ruft paint.SetShaderParameter auf
+            paint.SetShaderParameter("absorption",type switch {  // ↳ Ruft paint.SetShaderParameter auf
+                Coat.Run=>.42f,Coat.Timber=>.95f,Coat.Joinery=>.61f,Coat.Flagstone=>.27f,Coat.Tile=>.36f,_=>.7f });  // ↳ Für Coat.Run gilt .42f
+            return materials[type]=paint;  // ↳ Liefert materials[type]=paint
+        }  // ↳ Ende von Bedingung coatings.TryGetValue(type,out…
+        if(type is Coat.Glass or Coat.Pane){  // ↳ Führt den Zweig aus, wenn type is Coat.Glass or Coat.Pane
+            var shader=type==Coat.Pane?(glazing??=new Shader{Code="#define INTERIOR\n"+WindowCode}):  // ↳ Initialisiert shader mit je nach type==Coat.Pane entweder (glazing??=new… oder new Shader{Code…
+                new Shader{Code=WindowCode.Replace("// THROUGH","ALPHA=clamp(.026+.35*f+.624*drop+.23*condensation+.14*stain+.105*seal+.102*rim_light+(.66*gleam.r+.035*sky)*bp_light.w*step(.5,bp_reflections)+fleeting*(.027+.28*glimmer+.029*sheet)+.37*sheen+.157*caulk,.034,.89);")};  // ↳ Ergänzt den Wert für shader
+            var pane=new ShaderMaterial{Shader=shader,ResourceName=type==Coat.Glass?"Klarglas":"Fenster"};  // ↳ Initialisiert pane mit ein neues Objekt vom Typ ShaderMaterial
+            SurfaceHistory.Bind(pane);  // ↳ Ruft SurfaceHistory.Bind mit pane auf
+            GardenReflection.Bind(pane);  // ↳ Ruft GardenReflection.Bind mit pane auf
+            WorldView.MirrorSky(pane);  // ↳ Ruft WorldView.MirrorSky mit pane auf
+            return materials[type]=pane;  // ↳ Liefert materials[type]=pane
+        }  // ↳ Ende von Bedingung type is Coat.Glass or Coat.Pane
+        if(type is Coat.Herb or Coat.Canvas){  // ↳ Führt den Zweig aus, wenn type is Coat.Herb or Coat.Canvas
+            var sheet=new ShaderMaterial{Shader=new Shader{Code=type==Coat.Herb?BorderCode:WovenCode}};  // ↳ Initialisiert sheet mit ein neues Objekt vom Typ ShaderMaterial
+            if(type==Coat.Herb){WindField.Bind(sheet);LeafPrint.Bind(sheet);}  // ↳ Führt den Zweig aus, wenn type==Coat.Herb
+            else Haven.Get("Textil").Bind(sheet,"weave");  // ↳ Führt den Alternativzweig aus
+            return materials[type]=sheet;  // ↳ Liefert materials[type]=sheet
+        }  // ↳ Ende von Bedingung type is Coat.Herb or Coat.Canvas
+        if(type==Coat.Stoneware)return materials[type]=new ShaderMaterial{  // ↳ Liefert materials[type]=new ShaderMaterial{…, falls type==Coat.Stoneware
             ResourceName="Glasierte Keramik",Shader=new Shader{Code="""
                 shader_type spatial;
                 global uniform vec4 bp_air;
@@ -476,37 +476,37 @@ public static partial class Architecture
                     SPECULAR=.34+.071*film;
                     ROUGHNESS=.32+.028*rings-.14*film;
                 }
-                """}};
-        if(type==Coat.Iron){
-            var metal=new ShaderMaterial{ResourceName="Beschläge und Zink",Shader=new Shader{Code=MetalCode}};
-            SurfaceHistory.Bind(metal);
-            Haven.Get("Metall").Bind(metal,"alloy");
-            Haven.Get("Metall","*","bewittert").Bind(metal,"oxide");
-            return materials[type]=metal;
-        }
-        if(type!=Coat.Linen)throw new InvalidOperationException("Material fehlt "+type);
-        var mat=new StandardMaterial3D{
-            VertexColorUseAsAlbedo=true, VertexColorIsSrgb=true,
-            Roughness=.75f
-        };
-        if(type==Coat.Linen){
-            mat.EmissionEnabled=true;
-            mat.Emission=new Color("f3bf85");
-            mat.EmissionEnergyMultiplier=0;
-            mat.Roughness=.79f;
-        }
-        return materials[type]=mat;
-    }
+                """}};  // ↳ Ende von Anfangswerte
+        if(type==Coat.Iron){  // ↳ Führt den Zweig aus, wenn type==Coat.Iron
+            var metal=new ShaderMaterial{ResourceName="Beschläge und Zink",Shader=new Shader{Code=MetalCode}};  // ↳ Initialisiert metal mit ein neues Objekt vom Typ ShaderMaterial
+            SurfaceHistory.Bind(metal);  // ↳ Ruft SurfaceHistory.Bind mit metal auf
+            Haven.Get("Metall").Bind(metal,"alloy");  // ↳ Ruft Bind auf
+            Haven.Get("Metall","*","bewittert").Bind(metal,"oxide");  // ↳ Ruft Bind auf
+            return materials[type]=metal;  // ↳ Liefert materials[type]=metal
+        }  // ↳ Ende von Bedingung type==Coat.Iron
+        if(type!=Coat.Linen)throw new InvalidOperationException("Material fehlt "+type);  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls type!=Coat.Linen
+        var mat=new StandardMaterial3D{  // ↳ Initialisiert mat mit ein neues Objekt vom Typ StandardMaterial3D
+            VertexColorUseAsAlbedo=true, VertexColorIsSrgb=true,  // ↳ Setzt VertexColorUseAsAlbedo auf true
+            Roughness=.75f  // ↳ Setzt Roughness auf .75f
+        };  // ↳ Ende von Anfangswerte
+        if(type==Coat.Linen){  // ↳ Führt den Zweig aus, wenn type==Coat.Linen
+            mat.EmissionEnabled=true;  // ↳ Setzt mat.EmissionEnabled auf true
+            mat.Emission=new Color("f3bf85");  // ↳ Setzt mat.Emission auf ein neues Objekt vom Typ Color
+            mat.EmissionEnergyMultiplier=0;  // ↳ Setzt mat.EmissionEnergyMultiplier auf 0
+            mat.Roughness=.79f;  // ↳ Setzt mat.Roughness auf .79f
+        }  // ↳ Ende von Bedingung type==Coat.Linen
+        return materials[type]=mat;  // ↳ Liefert materials[type]=mat
+    }  // ↳ Ende von Material
 
-    static int lightStep=-1;
-    public static void CottageDaylight(float daylight)
-    {
-        int step=Mathf.RoundToInt((1-Mathf.SmoothStep(.025f,.51f,daylight))*64);
-        if(lightStep==step)return;
-        lightStep=step;
-        if(materials.GetValueOrDefault(Coat.Pane) is ShaderMaterial glass)
-            glass.SetShaderParameter("lamp",.94f*step/64);
-        if(materials.GetValueOrDefault(Coat.Linen) is StandardMaterial3D linen)
-            linen.EmissionEnergyMultiplier=.54f*step/64;
-    }
-}
+    static int lightStep=-1;  // ↳ Initialisiert lightStep mit -1
+    public static void CottageDaylight(float daylight)  // ↳ Definiert die Aktion CottageDaylight
+    {  // ↳ Beginn von CottageDaylight
+        int step=Mathf.RoundToInt((1-Mathf.SmoothStep(.025f,.51f,daylight))*64);  // ↳ Initialisiert step mit Mathf.RoundToInt((1-Mathf.SmoothStep(.025f…
+        if(lightStep==step)return;  // ↳ Beendet den Aufruf, falls lightStep==step
+        lightStep=step;  // ↳ Setzt lightStep auf step
+        if(materials.GetValueOrDefault(Coat.Pane) is ShaderMaterial glass)  // ↳ Ruft glass.SetShaderParameter auf, falls materials.GetValueOrDefault(Coat.Pane)…
+            glass.SetShaderParameter("lamp",.94f*step/64);  // ↳ Ruft glass.SetShaderParameter auf
+        if(materials.GetValueOrDefault(Coat.Linen) is StandardMaterial3D linen)  // ↳ Setzt linen.EmissionEnergyMultiplier auf .54f*step/64, falls materials.GetValueOrDefault(Coat.Linen)…
+            linen.EmissionEnergyMultiplier=.54f*step/64;  // ↳ Setzt linen.EmissionEnergyMultiplier auf .54f*step/64
+    }  // ↳ Ende von CottageDaylight
+}  // ↳ Ende von Architecture

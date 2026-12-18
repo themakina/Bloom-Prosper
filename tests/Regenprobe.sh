@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Unabhängiger Katalogabgleich im echten Simulationskern. Verändert keinen Spielfortschritt.
-set -euo pipefail
-cd "$(dirname "$0")/.."
-tempdir="$(mktemp -d)"
-trap 'rm -rf -- "$tempdir"' EXIT
+set -euo pipefail  # ↳ Legt die Fehlerbehandlung der Shell fest.
+cd "$(dirname "$0")/.."  # ↳ Ergänzt den aktuellen Ausdruck um cd "$(dirname "$0")/.."
+tempdir="$(mktemp -d)"  # ↳ Setzt tempdir auf "$(mktemp -d)"
+trap 'rm -rf -- "$tempdir"' EXIT  # ↳ Ergänzt den aktuellen Ausdruck um trap 'rm -rf -- "$tempdir"' EXIT
 cat >"$tempdir/Probe.csproj" <<'DOTNET'
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
@@ -46,5 +46,5 @@ foreach(var k in Data.Book.Goods.Keys.Where(Data.Book.Crop).OrderBy(k=>Data.Book
 Check(crops==8,"Katalog geändert");
 Console.WriteLine("OK 8 Kulturen · Regen vor der Saat · Gießsperre · Folgetag ohne weiteres Wasser · Seed 263");
 CS
-dotnet build "$tempdir/Probe.csproj" -c Release -p:Hofprojekt="$PWD/native/TalCore/Tal.Core.csproj" -p:UseSharedCompilation=false -m:1 >"$tempdir/build.log" || { cat "$tempdir/build.log";exit 1; }
-dotnet "$tempdir/bin/Release/net8.0/Probe.dll"
+dotnet build "$tempdir/Probe.csproj" -c Release -p:Hofprojekt="$PWD/native/TalCore/Tal.Core.csproj" -p:UseSharedCompilation=false -m:1 >"$tempdir/build.log" || { cat "$tempdir/build.log";exit 1; }  # ↳ Startet dotnet build "$tempdir/Probe.csproj" -c Release…
+dotnet "$tempdir/bin/Release/net8.0/Probe.dll"  # ↳ Startet dotnet "$tempdir/bin/Release/net8.0/Probe.dll"

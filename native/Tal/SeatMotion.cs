@@ -1,76 +1,76 @@
-using Godot;
-namespace Tal;
+using Godot;  // ↳ Importiert Godot
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public static partial class Architecture
-{
+public static partial class Architecture  // ↳ Definiert die Klasse Architecture
+{  // ↳ Beginn von Architecture
     // Shared by the terrace model and the seated figure, in model metres.
-    internal static readonly Vector3 TerraceTable=new(.14f,.076f,.073f);
-    internal static readonly Vector2 TerraceChair=new(-.792f,.055f);
-    internal const float TerraceChairTurn=1.77f,TerraceSeatTop=.452f;
-}
+    internal static readonly Vector3 TerraceTable=new(.14f,.076f,.073f);  // ↳ Initialisiert TerraceTable mit eine neue Instanz mit (.14f,.076f,.073f)
+    internal static readonly Vector2 TerraceChair=new(-.792f,.055f);  // ↳ Initialisiert TerraceChair mit eine neue Instanz mit (-.792f,.055f)
+    internal const float TerraceChairTurn=1.77f,TerraceSeatTop=.452f;  // ↳ Legt TerraceChairTurn, TerraceSeatTop vom Typ float an
+}  // ↳ Ende von Architecture
 
-public partial class Person
-{
+public partial class Person  // ↳ Definiert die Klasse Person
+{  // ↳ Beginn von Person
     // A break belongs to the work animation, like the step to the tap. The path ends
     // at the entrance. The figure crosses the paving, sits down sideways and returns.
     // Every phase follows the order progress, so a reloaded break resumes in the same pose.
-    const float SeatWalk=.085f,SeatLower=.05f,HipAboveSeat=.085f;
-    float seat,seatIn,seatApproach,seatHeading,seatHold,deck,deckHeight;
-    internal bool Seated=>seat>.98f;
-    internal float SeatShare=>seat;
-    internal float HipHeight=>hips.Position.Y;
-    internal Vector3 BootSole(int side)=>Transform*(sides[side].Boot.Transform*new Vector3(0,-.091f,.061f));
+    const float SeatWalk=.085f,SeatLower=.05f,HipAboveSeat=.085f;  // ↳ Legt SeatWalk, SeatLower, HipAboveSeat vom Typ float an
+    float seat,seatIn,seatApproach,seatHeading,seatHold,deck,deckHeight;  // ↳ Legt seat, seatIn, seatApproach, seatHeading, seatHold, deck, deckHeight vom Typ float an
+    internal bool Seated=>seat>.98f;  // ↳ Seated liefert seat>.98f
+    internal float SeatShare=>seat;  // ↳ SeatShare liefert seat
+    internal float HipHeight=>hips.Position.Y;  // ↳ HipHeight liefert hips.Position.Y
+    internal Vector3 BootSole(int side)=>Transform*(sides[side].Boot.Transform*new Vector3(0,-.091f,.061f));  // ↳ BootSole liefert Transform*(sides[side].Boot.Transform*new…
     // The way from the entrance to the chair depends only on the order, so the camera
     // and the name plate find the drawn figure without asking the model.
-    internal readonly record struct SeatRoute(Site Place,Basis Frame,Vector3 Beside,Vector3 Chair,float Facing,float Progress){
-        internal float In=>Smooth(Progress/SeatWalk)*Smooth((1-Progress)/SeatWalk);
-        internal float Down=>Smooth((Progress-SeatWalk)/SeatLower)*Smooth((1-Progress-SeatWalk)/SeatLower);
-        internal Vector3 Point(Vector3 at)=>at.Lerp(Beside,In).Lerp(Chair,Down);
-    }
-    internal static SeatRoute? Break(Valley v,Agent a){
-        if(a.Next!=null||a.Action!="sit"||a.Jobs.FirstOrDefault() is not {Tool:"sit"} job||
-            v.By(job.Id) is not {Kind:"terrace"} place||a.At!=place.Door)return null;
-        var frame=new Basis(Up,Mathf.DegToRad(-place.Degrees));
-        var chairFrame=frame*new Basis(Up,Architecture.TerraceChairTurn);
-        var table=Architecture.TerraceTable;
-        var chair=WorldView.Locate(place)+frame*new Vector3(table.X+Architecture.TerraceChair.X,0,table.Z+Architecture.TerraceChair.Y)-chairFrame.Z*.04f;
+    internal readonly record struct SeatRoute(Site Place,Basis Frame,Vector3 Beside,Vector3 Chair,float Facing,float Progress){  // ↳ Definiert den Datensatz SeatRoute
+        internal float In=>Smooth(Progress/SeatWalk)*Smooth((1-Progress)/SeatWalk);  // ↳ In liefert Smooth(Progress/SeatWalk)*Smooth(…
+        internal float Down=>Smooth((Progress-SeatWalk)/SeatLower)*Smooth((1-Progress-SeatWalk)/SeatLower);  // ↳ Down liefert Smooth((Progress-SeatWalk)/SeatLower…
+        internal Vector3 Point(Vector3 at)=>at.Lerp(Beside,In).Lerp(Chair,Down);  // ↳ Point liefert at.Lerp(Beside,In).Lerp(Chair,Down)
+    }  // ↳ Ende von SeatRoute
+    internal static SeatRoute? Break(Valley v,Agent a){  // ↳ Definiert Break mit Rückgabetyp SeatRoute?
+        if(a.Next!=null||a.Action!="sit"||a.Jobs.FirstOrDefault() is not {Tool:"sit"} job||  // ↳ Liefert null, falls a.Next!=null||a.Action!="sit"||a.Jobs…
+            v.By(job.Id) is not {Kind:"terrace"} place||a.At!=place.Door)return null;  // ↳ Ruft v.By mit job.Id auf
+        var frame=new Basis(Up,Mathf.DegToRad(-place.Degrees));  // ↳ Initialisiert frame mit ein neues Objekt vom Typ Basis
+        var chairFrame=frame*new Basis(Up,Architecture.TerraceChairTurn);  // ↳ Initialisiert chairFrame mit frame*new Basis(Up,Architecture…
+        var table=Architecture.TerraceTable;  // ↳ Initialisiert table mit Architecture.TerraceTable
+        var chair=WorldView.Locate(place)+frame*new Vector3(table.X+Architecture.TerraceChair.X,0,table.Z+Architecture.TerraceChair.Y)-chairFrame.Z*.04f;  // ↳ Initialisiert chair mit WorldView.Locate(place)+frame*new Vector3…
         // The entrance lies on the model's +Z side, which is the chair's right.
-        return new(place,frame,chair-chairFrame.X*.56f,chair,Mathf.Atan2(chairFrame.Z.X,chairFrame.Z.Z),(float)(a.Work/Valley.Length(job)));
-    }
+        return new(place,frame,chair-chairFrame.X*.56f,chair,Mathf.Atan2(chairFrame.Z.X,chairFrame.Z.Z),(float)(a.Work/Valley.Length(job)));  // ↳ Liefert eine neue Instanz mit (place,frame,chair-chairFrame.X*.56f,chair…
+    }  // ↳ Ende von Break
     // Where the figure is drawn: on the way to the chair during a break, otherwise at its logical place.
-    internal static Vector3 Drawn(Valley v,Agent a)=>Break(v,a) is {} route?route.Point(WorldView.Locate(a)):WorldView.Locate(a);
-    bool SeatStep(Valley v,Agent a,ref Vector3 at){
-        seat=seatIn=seatApproach=seatHold=deck=deckHeight=0;
-        if(Break(v,a) is not {} route)return false;
-        var place=route.Place;
-        seatIn=route.In;seat=route.Down;
-        seatApproach=at.DistanceTo(route.Beside);
-        var position=route.Point(at);
-        var local=route.Frame.Inverse()*(position-WorldView.Locate(place));
-        deck=Smooth((1.6f-MathF.Abs(local.Z))/.24f)*Smooth((2.105f-MathF.Abs(local.X))/.24f);
-        float ground=floor?.Contact(position.X,position.Z)??(float)v.Elevation(position.X,position.Z);
-        deckHeight=(float)v.Elevation(place.X,place.Z)+Architecture.TerraceTable.Y-ground;
-        var way=route.Progress<.5f?route.Beside-at:at-route.Beside;
-        seatHeading=Mathf.LerpAngle(Mathf.Atan2(way.X,way.Z),route.Facing,seat);
-        seatHold=Smooth(seatIn*5);
-        at=position;
-        return true;
-    }
+    internal static Vector3 Drawn(Valley v,Agent a)=>Break(v,a) is {} route?route.Point(WorldView.Locate(a)):WorldView.Locate(a);  // ↳ Drawn liefert je nach Break(v,a) is {} route entweder route.Point… oder WorldView.Locate…
+    bool SeatStep(Valley v,Agent a,ref Vector3 at){  // ↳ Definiert SeatStep mit Rückgabetyp bool
+        seat=seatIn=seatApproach=seatHold=deck=deckHeight=0;  // ↳ Setzt seat auf seatIn=seatApproach=seatHold=deck…
+        if(Break(v,a) is not {} route)return false;  // ↳ Liefert false, falls Break(v,a) is not {} route
+        var place=route.Place;  // ↳ Initialisiert place mit route.Place
+        seatIn=route.In;seat=route.Down;  // ↳ Setzt seatIn auf route.In
+        seatApproach=at.DistanceTo(route.Beside);  // ↳ Setzt seatApproach auf at.DistanceTo(route.Beside)
+        var position=route.Point(at);  // ↳ Initialisiert position mit route.Point(at)
+        var local=route.Frame.Inverse()*(position-WorldView.Locate(place));  // ↳ Initialisiert local mit route.Frame.Inverse()*(position-WorldView…
+        deck=Smooth((1.6f-MathF.Abs(local.Z))/.24f)*Smooth((2.105f-MathF.Abs(local.X))/.24f);  // ↳ Setzt deck auf Smooth((1.6f-MathF.Abs(local.Z))/.24f…
+        float ground=floor?.Contact(position.X,position.Z)??(float)v.Elevation(position.X,position.Z);  // ↳ Initialisiert ground mit floor?.Contact… oder ersatzweise (float)v.Elevation…
+        deckHeight=(float)v.Elevation(place.X,place.Z)+Architecture.TerraceTable.Y-ground;  // ↳ Setzt deckHeight auf (float)v.Elevation(place.X,place.Z)…
+        var way=route.Progress<.5f?route.Beside-at:at-route.Beside;  // ↳ Initialisiert way mit je nach route.Progress<.5f entweder route.Beside-at oder at-route.Beside
+        seatHeading=Mathf.LerpAngle(Mathf.Atan2(way.X,way.Z),route.Facing,seat);  // ↳ Setzt seatHeading auf Mathf.LerpAngle(Mathf.Atan2(way.X,way.Z)…
+        seatHold=Smooth(seatIn*5);  // ↳ Setzt seatHold auf Smooth(seatIn*5)
+        at=position;  // ↳ Setzt at auf position
+        return true;  // ↳ Liefert true
+    }  // ↳ Ende von SeatStep
     // The body turns with the path and then with the chair, independent of the general work heading.
-    void SeatHeading(ref float walkMetres,ref float walking){
-        if(seatHold<=0)return;
-        Rotation=new(0,Mathf.LerpAngle(Rotation.Y,seatHeading,seatHold),0);
-        walkMetres+=seatApproach*seatIn;
-        walking=MathF.Sin(seatIn*MathF.PI)*(1-seat);
-    }
-    void SeatHips(ref Vector3 origin,ref Basis waist,float breath){
-        if(deck<=0)return;
-        origin.Y+=deckHeight*deck;
-        if(seat<=0)return;
-        origin=origin.Lerp(new(0,deckHeight+Architecture.TerraceSeatTop+HipAboveSeat+.003f*breath,0),seat);
-        waist=waist.Slerp(Pitch(-.11f),seat);
-    }
-    Vector3 SeatFoot(int side,Vector3 ankle)=>seat<=0?ankle:ankle.Lerp(new(side*.105f,.091f,.3f),seat);
-    Vector3 SeatHand(int side,Vector3 origin,Vector3 palm)=>seat<=0?palm:palm.Lerp(origin+new Vector3(side*.118f,.088f,.245f),seat);
-    float SeatFloor(float ground)=>deck<=0?ground:Mathf.Lerp(ground,deckHeight,deck);
-}
+    void SeatHeading(ref float walkMetres,ref float walking){  // ↳ Definiert die Aktion SeatHeading
+        if(seatHold<=0)return;  // ↳ Beendet den Aufruf, falls seatHold<=0
+        Rotation=new(0,Mathf.LerpAngle(Rotation.Y,seatHeading,seatHold),0);  // ↳ Setzt Rotation auf eine neue Instanz mit (0,Mathf.LerpAngle(Rotation.Y,seatHeading…
+        walkMetres+=seatApproach*seatIn;  // ↳ Ergänzt walkMetres um seatApproach*seatIn
+        walking=MathF.Sin(seatIn*MathF.PI)*(1-seat);  // ↳ Setzt walking auf MathF.Sin(seatIn*MathF.PI)*(1-seat)
+    }  // ↳ Ende von SeatHeading
+    void SeatHips(ref Vector3 origin,ref Basis waist,float breath){  // ↳ Definiert die Aktion SeatHips
+        if(deck<=0)return;  // ↳ Beendet den Aufruf, falls deck<=0
+        origin.Y+=deckHeight*deck;  // ↳ Ergänzt origin.Y um deckHeight*deck
+        if(seat<=0)return;  // ↳ Beendet den Aufruf, falls seat<=0
+        origin=origin.Lerp(new(0,deckHeight+Architecture.TerraceSeatTop+HipAboveSeat+.003f*breath,0),seat);  // ↳ Setzt origin auf origin.Lerp(new(0,deckHeight+Architecture…
+        waist=waist.Slerp(Pitch(-.11f),seat);  // ↳ Setzt waist auf waist.Slerp(Pitch(-.11f),seat)
+    }  // ↳ Ende von SeatHips
+    Vector3 SeatFoot(int side,Vector3 ankle)=>seat<=0?ankle:ankle.Lerp(new(side*.105f,.091f,.3f),seat);  // ↳ SeatFoot liefert je nach seat<=0 entweder ankle oder ankle.Lerp(new…
+    Vector3 SeatHand(int side,Vector3 origin,Vector3 palm)=>seat<=0?palm:palm.Lerp(origin+new Vector3(side*.118f,.088f,.245f),seat);  // ↳ SeatHand liefert je nach seat<=0 entweder palm oder palm.Lerp(origin…
+    float SeatFloor(float ground)=>deck<=0?ground:Mathf.Lerp(ground,deckHeight,deck);  // ↳ SeatFloor liefert je nach deck<=0 entweder ground oder Mathf.Lerp(ground…
+}  // ↳ Ende von Person

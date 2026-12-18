@@ -1,401 +1,401 @@
-using Godot;
-using Bloom;
-namespace Tal;
+using Godot;  // ↳ Importiert Godot
+using Bloom;  // ↳ Importiert Bloom
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public partial class Hud
-{
-    int lotPage,purchaseCount=1;
-    string chosen="";
-    int grade;
-    static string Cash(decimal x)=>Euro.Show(x,true);
-    string asking="";
-    (Valley valley,int id,string item,int q)? askFor;
-    void Modal(float x,float y,float w,float h,string section,string title,bool close=true){
-        Card(x,y,w,h,Milk,22);
-        T(section.ToUpperInvariant(),x+30,y+32,w-110,15,Green);
-        T(title,x+30,y+72,w-115,33,Ink,false,true);
-        if(close)Button(x+w-76,y+26,48,46,"×",()=>App.Open(""),size:25);
-        DrawLine(new(x+30,y+102),new(x+w-30,y+102),Line,1.5f);
-    }
-    void Shop(){
-        if(talk!=null){TalkWindow();return;}
-        if(materialSite>0&&V.By(materialSite) is {Kind:"yard"} yard){MaterialWindow(yard);return;}
-        if(shopping){StoreWindow();return;}
-        if(compareAt!=0&&V.By(compareAt) is {Kind:"stand",Owner:0} focus&&V.AvailableStock(chosen,grade)>0){
-            CompareOffers(focus);return;
-        }
-        void SelectSeller(bool staff){
-            App.Staff=staff;
-            App.Amount=V.TransportLimit(staff);
-        }
-        Modal(176,100,1248,697,$"{S.Village}     /     Tag {F.Day}     /     {Euro.Show(F.Money)}","Handel & Vorräte");
-        NoticeLink(1021,141,289,41,F.World.Open==null?"Dorfhandel   ·   Preise":"Dorfhandel   ·   Anfrage",()=>App.Open("village"),F.World.Open!=null,control:"Dorfhandel");
-        Button(211,214,78,36,"‹",()=>shopSeedPage--,
-            blocked:(shopSeedPage>0)?null:"Du bist am Anfang der Liste.",size:21,control:"Sortiment zurück");
-        T($"Saatgut   {shopSeedPage+1} / {(Main.CropsList.Length+SeedRows-1)/SeedRows}",294,232,140,19,Ink,true,true);
-        Button(440,214,76,36,"›",()=>shopSeedPage++,
-            blocked:((shopSeedPage+1)*SeedRows<Main.CropsList.Length)?null:"Es gibt keine weiteren Einträge.",size:21,control:"Sortiment weiter");
-        LinkButton(560,141,140,41,V.PendingPurchase==null?"Fachmarkt":"Abholung",()=>OpenStore(),false,control:"Fachmarkt");
-        LinkButton(712,141,160,41,"Pflanzenbuch",()=>OpenPlant(Flora.Profiles[App.Crop].Ref));
-        LinkButton(884,141,120,41,"Hofatlas",()=>OpenCatalog("sort.discovery"),false);
-        int i=0;
-        foreach(var key in Main.CropsList.Skip(shopSeedPage*SeedRows).Take(SeedRows).Append("compost")){
-            int y=256+i++*39;
+public partial class Hud  // ↳ Definiert die Klasse Hud
+{  // ↳ Beginn von Hud
+    int lotPage,purchaseCount=1;  // ↳ Legt lotPage, purchaseCount vom Typ int an
+    string chosen="";  // ↳ Initialisiert chosen mit ""
+    int grade;  // ↳ Legt grade vom Typ int an
+    static string Cash(decimal x)=>Euro.Show(x,true);  // ↳ Cash liefert Euro.Show(x,true)
+    string asking="";  // ↳ Initialisiert asking mit ""
+    (Valley valley,int id,string item,int q)? askFor;  // ↳ Legt askFor vom Typ (Valley valley,int id,string item,int q)? an
+    void Modal(float x,float y,float w,float h,string section,string title,bool close=true){  // ↳ Definiert die Aktion Modal
+        Card(x,y,w,h,Milk,22);  // ↳ Ruft Card auf
+        T(section.ToUpperInvariant(),x+30,y+32,w-110,15,Green);  // ↳ Ruft T auf
+        T(title,x+30,y+72,w-115,33,Ink,false,true);  // ↳ Ruft T auf
+        if(close)Button(x+w-76,y+26,48,46,"×",()=>App.Open(""),size:25);  // ↳ Bietet „×“ als Aktion an, falls close
+        DrawLine(new(x+30,y+102),new(x+w-30,y+102),Line,1.5f);  // ↳ Ruft DrawLine auf
+    }  // ↳ Ende von Modal
+    void Shop(){  // ↳ Definiert die Aktion Shop
+        if(talk!=null){TalkWindow();return;}  // ↳ Führt den Zweig aus, wenn talk!=null
+        if(materialSite>0&&V.By(materialSite) is {Kind:"yard"} yard){MaterialWindow(yard);return;}  // ↳ Führt den Zweig aus, wenn materialSite>0&&V.By(materialSite) is…
+        if(shopping){StoreWindow();return;}  // ↳ Führt den Zweig aus, wenn shopping
+        if(compareAt!=0&&V.By(compareAt) is {Kind:"stand",Owner:0} focus&&V.AvailableStock(chosen,grade)>0){  // ↳ Führt den Zweig aus, wenn compareAt!=0&&V.By(compareAt) is…
+            CompareOffers(focus);return;  // ↳ Ruft CompareOffers mit focus auf
+        }  // ↳ Ende von Bedingung compareAt!=0&&V.By(compareAt) is…
+        void SelectSeller(bool staff){  // ↳ Definiert die lokale Funktion SelectSeller
+            App.Staff=staff;  // ↳ Setzt App.Staff auf staff
+            App.Amount=V.TransportLimit(staff);  // ↳ Setzt App.Amount auf V.TransportLimit(staff)
+        }  // ↳ Ende von SelectSeller
+        Modal(176,100,1248,697,$"{S.Village}     /     Tag {F.Day}     /     {Euro.Show(F.Money)}","Handel & Vorräte");  // ↳ Ruft Modal auf
+        NoticeLink(1021,141,289,41,F.World.Open==null?"Dorfhandel   ·   Preise":"Dorfhandel   ·   Anfrage",()=>App.Open("village"),F.World.Open!=null,control:"Dorfhandel");  // ↳ Ruft NoticeLink auf
+        Button(211,214,78,36,"‹",()=>shopSeedPage--,  // ↳ Bietet „‹“ als Aktion an
+            blocked:(shopSeedPage>0)?null:"Du bist am Anfang der Liste.",size:21,control:"Sortiment zurück");  // ↳ Übergibt (shopSeedPage>0)?null:"Du bist am Anfang…
+        T($"Saatgut   {shopSeedPage+1} / {(Main.CropsList.Length+SeedRows-1)/SeedRows}",294,232,140,19,Ink,true,true);  // ↳ Ruft T auf
+        Button(440,214,76,36,"›",()=>shopSeedPage++,  // ↳ Bietet „›“ als Aktion an
+            blocked:((shopSeedPage+1)*SeedRows<Main.CropsList.Length)?null:"Es gibt keine weiteren Einträge.",size:21,control:"Sortiment weiter");  // ↳ Übergibt ((shopSeedPage+1)*SeedRows<Main.CropsList…
+        LinkButton(560,141,140,41,V.PendingPurchase==null?"Fachmarkt":"Abholung",()=>OpenStore(),false,control:"Fachmarkt");  // ↳ Ruft LinkButton auf
+        LinkButton(712,141,160,41,"Pflanzenbuch",()=>OpenPlant(Flora.Profiles[App.Crop].Ref));  // ↳ Ruft LinkButton auf
+        LinkButton(884,141,120,41,"Hofatlas",()=>OpenCatalog("sort.discovery"),false);  // ↳ Ruft LinkButton auf
+        int i=0;  // ↳ Initialisiert i mit 0
+        foreach(var key in Main.CropsList.Skip(shopSeedPage*SeedRows).Take(SeedRows).Append("compost")){  // ↳ Verarbeitet jedes key aus Main.CropsList.Skip(shopSeedPage*SeedRows)…
+            int y=256+i++*39;  // ↳ Initialisiert y mit 256+i++*39
             // Today's price of the garden centre, which is lower on offer days (Bargains.cs).
-            var price=V.ShelfPrice(key,purchaseCount);
-            var name=key=="compost"?"Kompost":Valley.Content.Goods[key].Name;
+            var price=V.ShelfPrice(key,purchaseCount);  // ↳ Initialisiert price mit V.ShelfPrice(key,purchaseCount)
+            var name=key=="compost"?"Kompost":Valley.Content.Goods[key].Name;  // ↳ Initialisiert name mit je nach key=="compost" entweder "Kompost" oder Valley.Content…
             // Saatgut als ruhige Liste wie die Chargen daneben: Die ganze Zeile öffnet den Fachmarkt,
             // der Preis steht rechts in Messing statt auf einer eigenen Platte.
-            if(i>1)DrawLine(new(222,y+1),new(506,y+1),new Color(Edge,.34f),1);
-            var ink=RowFace(new(212,y+2,304,37),"Einkauf "+key,()=>OpenStore(key,purchaseCount),false,true,"Öffnet die Liste ohne Zahlung. "+V.Spending(price)+(V.OfferNote(key) is {Length:>0} note?$" {note}.":""));
-            Icon(key,230,y+22,36);T(name,256,y+22,105,17,ink);
-            T("× "+(key=="compost"?F.Items[key]:F.Seeds[key]),368,y+22,48,18,Fade,true);
-            T(Euro.Show(price),419,y+22,88,17,Ochre,false,false,true);
-        }
-        RangeField("pack-size","Anzahl",212,622,294,purchaseCount,1,20,n=>purchaseCount=n,
-            hint:"Eine Zeile öffnet den Warenkorb. Saatgut ab 5 Portionen mit 5 %, ab 10 mit 10 % Rabatt. Kompost bleibt zum Stückpreis.");
-        T(purchaseCount>=10?"10 % Rabatt auf Saatgut":purchaseCount>=5?"5 % Rabatt auf Saatgut":"Saatgut ab 5 Stück günstiger",214,692,292,16,Green,true);
+            if(i>1)DrawLine(new(222,y+1),new(506,y+1),new Color(Edge,.34f),1);  // ↳ Ruft DrawLine auf, falls i>1
+            var ink=RowFace(new(212,y+2,304,37),"Einkauf "+key,()=>OpenStore(key,purchaseCount),false,true,"Öffnet die Liste ohne Zahlung. "+V.Spending(price)+(V.OfferNote(key) is {Length:>0} note?$" {note}.":""));  // ↳ Initialisiert ink mit RowFace(new(212,y+2,304,37),"Einkauf "+key…
+            Icon(key,230,y+22,36);T(name,256,y+22,105,17,ink);  // ↳ Ruft Icon auf
+            T("× "+(key=="compost"?F.Items[key]:F.Seeds[key]),368,y+22,48,18,Fade,true);  // ↳ Ruft T auf
+            T(Euro.Show(price),419,y+22,88,17,Ochre,false,false,true);  // ↳ Ruft T auf
+        }  // ↳ Ende von Schleife über Main.CropsList.Skip…
+        RangeField("pack-size","Anzahl",212,622,294,purchaseCount,1,20,n=>purchaseCount=n,  // ↳ Ruft RangeField auf
+            hint:"Eine Zeile öffnet den Warenkorb. Saatgut ab 5 Portionen mit 5 %, ab 10 mit 10 % Rabatt. Kompost bleibt zum Stückpreis.");  // ↳ Übergibt "Eine Zeile öffnet den Warenkorb. Saatgut…
+        T(purchaseCount>=10?"10 % Rabatt auf Saatgut":purchaseCount>=5?"5 % Rabatt auf Saatgut":"Saatgut ab 5 Stück günstiger",214,692,292,16,Green,true);  // ↳ Ruft T auf
         // Das Saatgeschenk ist eine Platte, solange es wartet. Danach bleibt nur die Zeile.
-        if(F.DailySeed)T("Saatgeschenk heute abgeholt",214,746,292,16,Fade,true);
-        else Button(214,724,292,43,"+ 2 Radieschensamen   ·   täglich",()=>App.Act(V.Game.Gift()),size:16);
-        DrawLine(new(530,228),new(530,765),Line,2);
-        T($"Vorrat   {V.Stock} / {V.Capacity}",558,234,185,20,Ink,false,true);
-        NoticeLink(747,214,158,37,V.DueRoutes>0?$"Lieferungen · {V.DueRoutes}":"Lieferungen",()=>OpenFreight(),V.DueRoutes>0,control:"Lieferungen");
-        var groups=S.Lots.GroupBy(l=>(l.K,l.Q)).OrderBy(g=>g.Min(x=>x.Until)).ThenBy(g=>g.Key.K).ToList();
-        if(groups.All(g=>g.Key!=(chosen,grade))&&groups.Count>0){chosen=groups[0].Key.K;grade=groups[0].Key.Q;}
-        lotPage=Math.Clamp(lotPage,0,Math.Max(0,(groups.Count-1)/5));
-        i=0;
-        foreach(var group in groups.Skip(lotPage*5).Take(5)){
-            var (key,q)=group.Key;int y=262+i++*66;bool selected=chosen==key&&grade==q;
+        if(F.DailySeed)T("Saatgeschenk heute abgeholt",214,746,292,16,Fade,true);  // ↳ Zeichnet den Text „Saatgeschenk heute abgeholt“, falls F.DailySeed
+        else Button(214,724,292,43,"+ 2 Radieschensamen   ·   täglich",()=>App.Act(V.Game.Gift()),size:16);  // ↳ Führt den Alternativzweig aus
+        DrawLine(new(530,228),new(530,765),Line,2);  // ↳ Ruft DrawLine auf
+        T($"Vorrat   {V.Stock} / {V.Capacity}",558,234,185,20,Ink,false,true);  // ↳ Ruft T auf
+        NoticeLink(747,214,158,37,V.DueRoutes>0?$"Lieferungen · {V.DueRoutes}":"Lieferungen",()=>OpenFreight(),V.DueRoutes>0,control:"Lieferungen");  // ↳ Ruft NoticeLink auf
+        var groups=S.Lots.GroupBy(l=>(l.K,l.Q)).OrderBy(g=>g.Min(x=>x.Until)).ThenBy(g=>g.Key.K).ToList();  // ↳ Initialisiert groups mit eine Liste aus S.Lots.GroupBy(l=>(l.K,l.Q)).OrderBy(g=>g…
+        if(groups.All(g=>g.Key!=(chosen,grade))&&groups.Count>0){chosen=groups[0].Key.K;grade=groups[0].Key.Q;}  // ↳ Führt den Zweig aus, wenn groups.All(g=>g.Key!=(chosen,grade)…
+        lotPage=Math.Clamp(lotPage,0,Math.Max(0,(groups.Count-1)/5));  // ↳ Setzt lotPage auf den begrenzten Wert aus (lotPage,0,Math.Max(0,(groups.Count-1)/5))
+        i=0;  // ↳ Setzt i auf 0
+        foreach(var group in groups.Skip(lotPage*5).Take(5)){  // ↳ Verarbeitet jedes group aus groups.Skip(lotPage*5).Take(5)
+            var (key,q)=group.Key;int y=262+i++*66;bool selected=chosen==key&&grade==q;  // ↳ Setzt var (key,q) auf group.Key
             // Chargen als Zeilen einer Liste: flach, die Auswahl trägt Fläche und Messingmarke.
-            if(i>1)DrawLine(new(564,y-3),new(894,y-3),new Color(Edge,.34f),1);
-            var ink=RowFace(new(552,y,354,60),"Charge "+key+" "+q,()=>{chosen=key;grade=q;App.Amount=V.TransportLimit(App.Staff);},selected);
-            Icon(key,586,y+30,45);
-            T(Valley.Content.Goods[key].Name+"  ·  "+Valley.Content.Quality[q],619,y+18,212,18,ink);
-            int days=group.Min(x=>x.Until)-F.Day,total=group.Sum(x=>x.N),atHome=V.AvailableStock(key,q);
-            string due=days==0?"Heute fällig":days==1?"Morgen fällig":$"In {days} Tagen fällig";
-            if(group.MinBy(x=>x.Until)?.Cultivar is {} cultivar)due+="   ·   "+Valley.FruitName(cultivar);
-            int blocked=group.Where(l=>l.HeldSince>0).Sum(l=>l.N);
-            if(blocked>0)due=$"{atHome} frei   ·   {blocked} gesperrt";
-            else if(atHome<total)due+=$"   ·   {total-atHome} gebunden";
-            T(due,619,y+42,265,15,days==0?Rust:Fade);
-            T("× "+total,836,y+18,59,18,selected?Ochre:ink,false,false,true);
-        }
-        if(groups.Count>5){
-            PageButton(554,595,92,34,"Zurück",()=>lotPage--,
-                blocked:(lotPage>0)?null:"Du bist am Anfang der Liste.");
-            T($"{lotPage+1} / {(groups.Count+4)/5}",652,612,145,16,Ink,true);
-            PageButton(810,595,92,34,"Weiter",()=>lotPage++,
-                blocked:((lotPage+1)*5<groups.Count)?null:"Es gibt keine weiteren Einträge.");
-        }
-        if(groups.Count==0){
-            Icon("basket",724,395,102);
+            if(i>1)DrawLine(new(564,y-3),new(894,y-3),new Color(Edge,.34f),1);  // ↳ Ruft DrawLine auf, falls i>1
+            var ink=RowFace(new(552,y,354,60),"Charge "+key+" "+q,()=>{chosen=key;grade=q;App.Amount=V.TransportLimit(App.Staff);},selected);  // ↳ Initialisiert ink mit RowFace(new(552,y,354,60),"Charge "+key+"…
+            Icon(key,586,y+30,45);  // ↳ Ruft Icon auf
+            T(Valley.Content.Goods[key].Name+"  ·  "+Valley.Content.Quality[q],619,y+18,212,18,ink);  // ↳ Ruft T auf
+            int days=group.Min(x=>x.Until)-F.Day,total=group.Sum(x=>x.N),atHome=V.AvailableStock(key,q);  // ↳ Legt days, total, atHome vom Typ int an
+            string due=days==0?"Heute fällig":days==1?"Morgen fällig":$"In {days} Tagen fällig";  // ↳ Initialisiert due mit je nach days==0 entweder "Heute fällig" oder days==1?"Morgen…
+            if(group.MinBy(x=>x.Until)?.Cultivar is {} cultivar)due+="   ·   "+Valley.FruitName(cultivar);  // ↳ Ergänzt due um " · "+Valley.FruitName…, falls group.MinBy(x=>x.Until)?.Cultivar is {}…
+            int blocked=group.Where(l=>l.HeldSince>0).Sum(l=>l.N);  // ↳ Initialisiert blocked mit die Summe für group.Where(l=>l.HeldSince>0)
+            if(blocked>0)due=$"{atHome} frei   ·   {blocked} gesperrt";  // ↳ Setzt due auf $"{atHome} frei · {blocked} gesperrt", falls blocked>0
+            else if(atHome<total)due+=$"   ·   {total-atHome} gebunden";  // ↳ Sonst gilt die Bedingung atHome<total
+            T(due,619,y+42,265,15,days==0?Rust:Fade);  // ↳ Ruft T auf
+            T("× "+total,836,y+18,59,18,selected?Ochre:ink,false,false,true);  // ↳ Ruft T auf
+        }  // ↳ Ende von Schleife über groups.Skip(lotPage*5).Take…
+        if(groups.Count>5){  // ↳ Führt den Zweig aus, wenn groups.Count>5
+            PageButton(554,595,92,34,"Zurück",()=>lotPage--,  // ↳ Ruft PageButton auf
+                blocked:(lotPage>0)?null:"Du bist am Anfang der Liste.");  // ↳ Übergibt (lotPage>0)?null:"Du bist am Anfang der…
+            T($"{lotPage+1} / {(groups.Count+4)/5}",652,612,145,16,Ink,true);  // ↳ Ruft T auf
+            PageButton(810,595,92,34,"Weiter",()=>lotPage++,  // ↳ Ruft PageButton auf
+                blocked:((lotPage+1)*5<groups.Count)?null:"Es gibt keine weiteren Einträge.");  // ↳ Übergibt ((lotPage+1)*5<groups.Count)?null:"Es gibt…
+        }  // ↳ Ende von Bedingung groups.Count>5
+        if(groups.Count==0){  // ↳ Führt den Zweig aus, wenn groups.Count==0
+            Icon("basket",724,395,102);  // ↳ Ruft Icon auf
             // Der leere Vorrat nennt, was zum Spielstand passt: erster Verkauf, wartender Einkauf oder die nächste Ernte.
-            bool waiting=V.PendingPurchase is {FromShop:true,Carrier:<0};
-            T(!V.HasSold?"Dein erster Verkauf":waiting?"Dein Einkauf wartet":"Noch keine Ware im Haus",562,488,333,23,Ink,true,true);
-            Hint(!V.HasSold?"Säe und gieße Radieschen. Ernte nach zwei Wachstumstagen. Sobald die Ware am Haus ist, kannst du sie verkaufen.":
-                waiting?"Die bezahlte Ware liegt am Fachmarkt. Oben über „Abholung“ startest du den Weg. Erst am Haus ist sie nutzbar.":
-                "Geerntete Ware erscheint hier, sobald sie am Haus liegt. Saatgut kaufst du links über den Preis nach.",570,524,320,Fade);
-        }
-        bool free=!V.Busy&&V.Player.Next==null;
-        bool largeBasket=F.Up["bag"]>0;
-        T(!free&&!V.HasBarrow?"Karrenkauf nach Abschluss der Aufträge":"Transport   ·   Mira nutzt immer den Korb",554,651,352,16,Fade,true);
+            bool waiting=V.PendingPurchase is {FromShop:true,Carrier:<0};  // ↳ Initialisiert waiting mit V.PendingPurchase is {FromShop:true…
+            T(!V.HasSold?"Dein erster Verkauf":waiting?"Dein Einkauf wartet":"Noch keine Ware im Haus",562,488,333,23,Ink,true,true);  // ↳ Ruft T auf
+            Hint(!V.HasSold?"Säe und gieße Radieschen. Ernte nach zwei Wachstumstagen. Sobald die Ware am Haus ist, kannst du sie verkaufen.":  // ↳ Ruft Hint auf
+                waiting?"Die bezahlte Ware liegt am Fachmarkt. Oben über „Abholung“ startest du den Weg. Erst am Haus ist sie nutzbar.":  // ↳ Ergänzt die Argumente von Hint
+                "Geerntete Ware erscheint hier, sobald sie am Haus liegt. Saatgut kaufst du links über den Preis nach.",570,524,320,Fade);  // ↳ Ergänzt die Argumente von Hint
+        }  // ↳ Ende von Bedingung groups.Count==0
+        bool free=!V.Busy&&V.Player.Next==null;  // ↳ Initialisiert free mit !V.Busy&&V.Player.Next==null
+        bool largeBasket=F.Up["bag"]>0;  // ↳ Initialisiert largeBasket mit F.Up["bag"]>0
+        T(!free&&!V.HasBarrow?"Karrenkauf nach Abschluss der Aufträge":"Transport   ·   Mira nutzt immer den Korb",554,651,352,16,Fade,true);  // ↳ Ruft T auf
         // Gekauftes Gerät steht als Zeile da, nur ein offener Kauf trägt eine Platte.
-        if(largeBasket)T("Großer Korb   ·   14 Stück   ·   vorhanden",572,696,330,17,Sub);
-        else Button(554,674,352,43,"Großer Korb   ·   14 Stück   ·   45,00 €",
-            ()=>{if(App.Act(V.Upgrade(),true))SelectSeller(App.Staff);},
-            blocked:(!largeBasket&&F.Money>=Valley.BasketCost)?null:largeBasket?"Du besitzt bereits einen großen Korb.":$"Es fehlen {Bloom.Euro.Show(Valley.BasketCost-F.Money)}. Prüfe die Hofkasse.",size:17,advice:V.Spending(Valley.BasketCost)+" Erweitert Tragkraft und Vorrat.");
-        if(V.HasBarrow)T("Schubkarre   ·   24 Stück   ·   vorhanden",572,746,330,17,Sub);
-        else Button(554,724,352,43,$"Schubkarre   ·   24 Stück   ·   {Euro.Show(Valley.BarrowPrice)}",
-            ()=>{if(App.Act(V.BuyBarrow(),true))SelectSeller(App.Staff);},
-            blocked:(!V.HasBarrow&&free&&F.Money>=Valley.BarrowPrice)?null:V.HasBarrow?"Du besitzt bereits eine Schubkarre.":!free?"Warte bis zum Arbeitsende.":$"Es fehlen {Bloom.Euro.Show(Valley.BarrowPrice-F.Money)}. Prüfe die Hofkasse.",size:17,control:"Schubkarre kaufen",advice:V.Spending(Valley.BarrowPrice)+" Mehr Tragkraft für eigene Wege.");
-        Box(929,220,463,548,Pine,18);
-        T("Verkaufsweg",953,257,300,26,Milk,false,true);
-        T($"{(!App.Staff&&V.HasBarrow?"Schubkarre":"Korb")}   ·   {V.TransportLimit(App.Staff)} Stück",1135,257,233,17,Sub,false,false,true);
-        if(V.Shift){
-            ChoiceButton(953,291,190,43,S.Name,()=>SelectSeller(false),!App.Staff,true,true);
-            ChoiceButton(1151,291,217,43,$"Mira   ·   {4-S.Trips} Wege",()=>SelectSeller(true),
-                blocked:(S.Trips<4)?null:"Mira hat ihre vier Fahrten verbraucht. Übernimm selbst oder warte auf die nächste Schicht.",selected:App.Staff,dark:true);
-        }else Button(953,291,415,43,"Mira buchen   ·   4 Wege heute   ·   18,00 €",()=>{if(App.Act(V.Hire(),true))SelectSeller(true);},
-            blocked:(F.Money>=Valley.ShiftCost)?null:$"Es fehlen {Bloom.Euro.Show(Valley.ShiftCost-F.Money)}. Prüfe die Hofkasse.",dark:true,size:17,advice:V.Spending(Valley.ShiftCost)+" Die Schicht endet um Mitternacht.");
-        var stalls=S.Sites.Where(b=>b.Kind=="stand"&&b.Owner==0).OrderBy(b=>b.Id).ToList();
-        var stall=stalls.Find(x=>x.Id==App.OfferId)??stalls.FirstOrDefault();
-        if(groups.Count==0){
-            Hint("Der Markt zahlt den Tagespreis. Am eigenen Stand kannst du Gebote vergleichen oder die regionale Abnahme mit 10 % Aufschlag wählen.",954,397,385,Sub,20,30);
-            Hint("Von Haus und Kühlraum aus sind auch Dorfrunden möglich. Bezahlt wird bei der Übergabe.",954,572,385,Milk,19,27);
-            Button(953,692,415,48,"Dorfmarkt ansehen",()=>{App.Open("");App.Focus(V.Market);},true);return;
-        }
-        int available=V.AvailableStock(chosen,grade),limit=Math.Min(available,V.TransportLimit(App.Staff));
-        if(limit<=0){
-            App.Amount=0;
-            Icon(chosen,1160,425,78);
-            var held=S.Lots.FirstOrDefault(l=>l.K==chosen&&l.Q==grade&&l.HeldSince>0);
-            if(held!=null){
-                T("Qualitätssperre",954,504,413,25,Milk,true,true);
-                Hint($"Charge #{held.Id} ist seit Tag {held.HeldSince} gesperrt. Die Haltbarkeit läuft weiter. Prüfe den Bestand vor einem Verkauf.",976,552,368,Sub,18,26);
-                Button(953,692,415,48,"Sperre prüfen",()=>OpenInspection(held.Id),true);return;
-            }
-            T("Ware gebunden",954,504,413,25,Milk,true,true);
-            Hint("Die Ware ist unterwegs, gekühlt oder reserviert. Unter Lieferungen kannst du den Lagerort prüfen und direkt aus der Kühlzelle verkaufen.",976,552,368,Sub,18,26);
-            Button(953,692,415,48,"Zum Chargenlager",()=>OpenFreight(2),true);
-            return;
-        }
-        App.Amount=Math.Clamp(App.Amount,1,limit);
-        if(limit==1)T("Menge    ·    1 Stück verfügbar",953,377,400,18,Milk);
-        else RangeField("quantity","Menge",953,356,284,App.Amount,1,limit,n=>App.Amount=n,dark:true,hint:"Nur freie Ware bis zur Traglast. Die Übergabe erfolgt erst am Ziel.");
-        if(limit>1)Button(1251,353,117,43,"Maximum",()=>App.Amount=limit,
-            blocked:(App.Amount<limit)?null:"Die maximal verfügbare Menge ist bereits ausgewählt.",dark:true,size:16);
-        var current=(V,stall?.Id??0,chosen,grade);
-        if(askFor!=current){askFor=current;asking="";}
-        decimal unit=0;
-        bool custom=stall!=null&&asking.Trim()!="";
-        bool valid=!custom||Euro.TryUnit(asking,out unit);
-        QuoteMarket(stall,valid,unit);
-        var bid=standBids.FirstOrDefault();
+        if(largeBasket)T("Großer Korb   ·   14 Stück   ·   vorhanden",572,696,330,17,Sub);  // ↳ Zeichnet den Text „Großer Korb  ·  14 Stück  ·  vorhanden“, falls largeBasket
+        else Button(554,674,352,43,"Großer Korb   ·   14 Stück   ·   45,00 €",  // ↳ Führt den Alternativzweig aus
+            ()=>{if(App.Act(V.Upgrade(),true))SelectSeller(App.Staff);},  // ↳ Übergibt ()=>{if(App.Act(V.Upgrade(),true)…
+            blocked:(!largeBasket&&F.Money>=Valley.BasketCost)?null:largeBasket?"Du besitzt bereits einen großen Korb.":$"Es fehlen {Bloom.Euro.Show(Valley.BasketCost-F.Money)}. Prüfe die Hofkasse.",size:17,advice:V.Spending(Valley.BasketCost)+" Erweitert Tragkraft und Vorrat.");  // ↳ Übergibt (!largeBasket&&F.Money>=Valley.BasketCost…
+        if(V.HasBarrow)T("Schubkarre   ·   24 Stück   ·   vorhanden",572,746,330,17,Sub);  // ↳ Zeichnet den Text „Schubkarre  ·  24 Stück  ·  vorhanden“, falls V.HasBarrow
+        else Button(554,724,352,43,$"Schubkarre   ·   24 Stück   ·   {Euro.Show(Valley.BarrowPrice)}",  // ↳ Führt den Alternativzweig aus
+            ()=>{if(App.Act(V.BuyBarrow(),true))SelectSeller(App.Staff);},  // ↳ Übergibt ()=>{if(App.Act(V.BuyBarrow(),true)…
+            blocked:(!V.HasBarrow&&free&&F.Money>=Valley.BarrowPrice)?null:V.HasBarrow?"Du besitzt bereits eine Schubkarre.":!free?"Warte bis zum Arbeitsende.":$"Es fehlen {Bloom.Euro.Show(Valley.BarrowPrice-F.Money)}. Prüfe die Hofkasse.",size:17,control:"Schubkarre kaufen",advice:V.Spending(Valley.BarrowPrice)+" Mehr Tragkraft für eigene Wege.");  // ↳ Übergibt (!V.HasBarrow&&free&&F.Money>=Valley…
+        Box(929,220,463,548,Pine,18);  // ↳ Ruft Box auf
+        T("Verkaufsweg",953,257,300,26,Milk,false,true);  // ↳ Zeichnet den Text „Verkaufsweg“
+        T($"{(!App.Staff&&V.HasBarrow?"Schubkarre":"Korb")}   ·   {V.TransportLimit(App.Staff)} Stück",1135,257,233,17,Sub,false,false,true);  // ↳ Ruft T auf
+        if(V.Shift){  // ↳ Führt den Zweig aus, wenn V.Shift
+            ChoiceButton(953,291,190,43,S.Name,()=>SelectSeller(false),!App.Staff,true,true);  // ↳ Ruft ChoiceButton auf
+            ChoiceButton(1151,291,217,43,$"Mira   ·   {4-S.Trips} Wege",()=>SelectSeller(true),  // ↳ Ruft ChoiceButton auf
+                blocked:(S.Trips<4)?null:"Mira hat ihre vier Fahrten verbraucht. Übernimm selbst oder warte auf die nächste Schicht.",selected:App.Staff,dark:true);  // ↳ Übergibt (S.Trips<4)?null:"Mira hat ihre vier…
+        }else Button(953,291,415,43,"Mira buchen   ·   4 Wege heute   ·   18,00 €",()=>{if(App.Act(V.Hire(),true))SelectSeller(true);},  // ↳ Ende von Bedingung V.Shift
+            blocked:(F.Money>=Valley.ShiftCost)?null:$"Es fehlen {Bloom.Euro.Show(Valley.ShiftCost-F.Money)}. Prüfe die Hofkasse.",dark:true,size:17,advice:V.Spending(Valley.ShiftCost)+" Die Schicht endet um Mitternacht.");  // ↳ Übergibt (F.Money>=Valley.ShiftCost)?null:$"Es…
+        var stalls=S.Sites.Where(b=>b.Kind=="stand"&&b.Owner==0).OrderBy(b=>b.Id).ToList();  // ↳ Initialisiert stalls mit eine Liste aus S.Sites.Where(b=>b.Kind=="stand"&&b.Owner=…
+        var stall=stalls.Find(x=>x.Id==App.OfferId)??stalls.FirstOrDefault();  // ↳ Initialisiert stall mit stalls.Find(x=>x.Id=… oder ersatzweise stalls.FirstOrDefaul…
+        if(groups.Count==0){  // ↳ Führt den Zweig aus, wenn groups.Count==0
+            Hint("Der Markt zahlt den Tagespreis. Am eigenen Stand kannst du Gebote vergleichen oder die regionale Abnahme mit 10 % Aufschlag wählen.",954,397,385,Sub,20,30);  // ↳ Ruft Hint auf
+            Hint("Von Haus und Kühlraum aus sind auch Dorfrunden möglich. Bezahlt wird bei der Übergabe.",954,572,385,Milk,19,27);  // ↳ Ruft Hint auf
+            Button(953,692,415,48,"Dorfmarkt ansehen",()=>{App.Open("");App.Focus(V.Market);},true);return;  // ↳ Bietet „Dorfmarkt ansehen“ als Aktion an
+        }  // ↳ Ende von Bedingung groups.Count==0
+        int available=V.AvailableStock(chosen,grade),limit=Math.Min(available,V.TransportLimit(App.Staff));  // ↳ Legt available, limit vom Typ int an
+        if(limit<=0){  // ↳ Führt den Zweig aus, wenn limit<=0
+            App.Amount=0;  // ↳ Setzt App.Amount auf 0
+            Icon(chosen,1160,425,78);  // ↳ Ruft Icon auf
+            var held=S.Lots.FirstOrDefault(l=>l.K==chosen&&l.Q==grade&&l.HeldSince>0);  // ↳ Initialisiert held mit den ersten Treffer oder den Standardwert aus S.Lots
+            if(held!=null){  // ↳ Führt den Zweig aus, wenn held!=null
+                T("Qualitätssperre",954,504,413,25,Milk,true,true);  // ↳ Zeichnet den Text „Qualitätssperre“
+                Hint($"Charge #{held.Id} ist seit Tag {held.HeldSince} gesperrt. Die Haltbarkeit läuft weiter. Prüfe den Bestand vor einem Verkauf.",976,552,368,Sub,18,26);  // ↳ Ruft Hint auf
+                Button(953,692,415,48,"Sperre prüfen",()=>OpenInspection(held.Id),true);return;  // ↳ Bietet „Sperre prüfen“ als Aktion an
+            }  // ↳ Ende von Bedingung held!=null
+            T("Ware gebunden",954,504,413,25,Milk,true,true);  // ↳ Zeichnet den Text „Ware gebunden“
+            Hint("Die Ware ist unterwegs, gekühlt oder reserviert. Unter Lieferungen kannst du den Lagerort prüfen und direkt aus der Kühlzelle verkaufen.",976,552,368,Sub,18,26);  // ↳ Ruft Hint auf
+            Button(953,692,415,48,"Zum Chargenlager",()=>OpenFreight(2),true);  // ↳ Bietet „Zum Chargenlager“ als Aktion an
+            return;  // ↳ Beendet den Aufruf
+        }  // ↳ Ende von Bedingung limit<=0
+        App.Amount=Math.Clamp(App.Amount,1,limit);  // ↳ Setzt App.Amount auf den begrenzten Wert aus (App.Amount,1,limit)
+        if(limit==1)T("Menge    ·    1 Stück verfügbar",953,377,400,18,Milk);  // ↳ Zeichnet den Text „Menge  ·  1 Stück verfügbar“, falls limit==1
+        else RangeField("quantity","Menge",953,356,284,App.Amount,1,limit,n=>App.Amount=n,dark:true,hint:"Nur freie Ware bis zur Traglast. Die Übergabe erfolgt erst am Ziel.");  // ↳ Führt den Alternativzweig aus
+        if(limit>1)Button(1251,353,117,43,"Maximum",()=>App.Amount=limit,  // ↳ Bietet „Maximum“ als Aktion an, falls limit>1
+            blocked:(App.Amount<limit)?null:"Die maximal verfügbare Menge ist bereits ausgewählt.",dark:true,size:16);  // ↳ Übergibt (App.Amount<limit)?null:"Die maximal…
+        var current=(V,stall?.Id??0,chosen,grade);  // ↳ Initialisiert current mit (V,stall?.Id??0,chosen,grade)
+        if(askFor!=current){askFor=current;asking="";}  // ↳ Führt den Zweig aus, wenn askFor!=current
+        decimal unit=0;  // ↳ Initialisiert unit mit 0
+        bool custom=stall!=null&&asking.Trim()!="";  // ↳ Initialisiert custom mit stall!=null&&asking.Trim()!=""
+        bool valid=!custom||Euro.TryUnit(asking,out unit);  // ↳ Initialisiert valid mit !custom||Euro.TryUnit(asking,out unit)
+        QuoteMarket(stall,valid,unit);  // ↳ Ruft QuoteMarket auf
+        var bid=standBids.FirstOrDefault();  // ↳ Initialisiert bid mit den ersten Treffer oder den Standardwert aus standBids
         // Zwei Verkaufswege, eine Haupthandlung: das höhere Angebot führt, bei Gleichstand der Dorfmarkt.
-        bool marketLeads=localQuote==null||marketQuote!=null&&marketQuote.Price>=localQuote.Price;
-        void Row(Site? b,int y){
-            bool village=b==V.Market;
-            string name=village?"Dorfmarkt":stalls.Count>1?"Hofstand "+(stalls.IndexOf(b!)+1):"Hofstand";
-            T(name,954,y+15,165,21,Milk,false,true);
-            if(!village&&b!=null){
+        bool marketLeads=localQuote==null||marketQuote!=null&&marketQuote.Price>=localQuote.Price;  // ↳ Initialisiert marketLeads mit localQuote==null||marketQuote!…
+        void Row(Site? b,int y){  // ↳ Definiert die lokale Funktion Row
+            bool village=b==V.Market;  // ↳ Initialisiert village mit b==V.Market
+            string name=village?"Dorfmarkt":stalls.Count>1?"Hofstand "+(stalls.IndexOf(b!)+1):"Hofstand";  // ↳ Initialisiert name mit je nach village entweder "Dorfmarkt" oder stalls.Count>1?"H…
+            T(name,954,y+15,165,21,Milk,false,true);  // ↳ Ruft T auf
+            if(!village&&b!=null){  // ↳ Führt den Zweig aus, wenn !village&&b!=null
                 // Die Gebote der Haushalte gehören zum eigenen Stand: Der Verweis steht in seiner Zeile
                 // direkt hinter dem Namen, der Wechsel zwischen mehreren Ständen als Pfeil davor.
-                float after=954+Math.Min(165,display.GetStringSize(name,fontSize:Math.Min(24,(int)Math.Round(21*StylePrefs.Text*.01f))).X)+8;
-                if(stalls.Count>1){
-                    Button(after,y,34,30,"›",()=>App.OfferId=stalls[(stalls.IndexOf(b)+1)%stalls.Count].Id,false,true,true,15,control:"Wechsel",advice:"Zum nächsten eigenen Hofstand wechseln.");
-                    after+=40;
-                }
-                LinkButton(after,y,142,30,"Kundengebote",()=>compareAt=b.Id,size:16,advice:"Vergleicht die Gebote der Haushalte für diesen Stand.");
-            }
-            var offer=village?marketQuote:localQuote;
-            if(offer!=null){
-                T($"{Euro.Show(offer.Price)}",1204,y+14,161,23,Ochre,false,true,true);
-                T($"{S.People[offer.Buyer].Name}   ·   {Measures.Show(Decimals.From(offer.Metres),Unit.Metre)}   ·   ca. {Math.Ceiling(offer.Minutes)} Min.",954,y+48,410,17,Sub);
-                Button(953,y+68,415,42,village?"Zum Markt bringen":"Vor Ort verkaufen",()=>{
-                    if(App.Act(V.Ship(offer))){App.Open("");View.Track(offer.Staff?V.Helper:V.Player);}
-                },village==marketLeads,true,true);
-            }else{
-                var seller=App.Staff?V.Helper:V.Player;
-                string reason=!village&&custom&&!valid?"Bitte einen Preis wie 3,50 eingeben.":
-                    !village&&custom&&bid is { Accepts:false }?bid.Reason+"   ·   Preis oder Menge anpassen.":b==null?"Zuerst einen eigenen Stand bauen.":V.Selling?"Ein Verkauf läuft.":V.IngredientHeld(chosen,grade)?"Für die Einkochküche reserviert.":seller.Jobs.Count!=0||seller.Next!=null?"Erst laufende Aufträge abschließen.":"Menge reduzieren oder Wege prüfen.";
-                T(reason,954,y+51,401,17,Sub);
-            }
-        }
-        Row(V.Market,421);Row(stall,555);
-        if(stall!=null){
-            T("€/Stück am Hof",954,707,142,17,Milk);
-            SearchField("stand-price",1098,687,146,asking,t=>asking=t,"Automatisch");
-            Button(1251,687,116,39,"Auto",()=>asking="",
-                blocked:(custom)?null:"Der automatische Preis ist bereits aktiv.",dark:true,size:16);
-            T(!custom?"Auto   ·   Regionalabnahme mit 10 % Aufschlag":bid==null?"Persönliches Angebot an einen Haushalt":$"{S.People[bid.Person].Name}   ·   {bid.Units} Bedarf   ·   {bid.Fresh} % Frische   ·   {Euro.Show(bid.Limit)}/St.",954,745,413,16,Sub);
-        }else{
-            T(App.Staff?"Miras Zeit umfasst auch den Weg vom Dorf zum Haus.":"Zeiten bis zur Zahlung inkl. Abholung am Haus.",954,715,409,16,Sub);
-            T("Die älteste passende Charge geht zuerst.",954,740,409,16,Sub);
-        }
-    }
-    void Day()=>RestWindow();
-    void Ledger(){
-        if(reviewTab==EnterpriseTab){EnterpriseWindow();return;}
-        if(reviewTab==ChronicleTab){ChronicleWindow();return;}
-        if(reviewTab==4){StudyWindow();return;}
-        if(reviewTab==ChainTab){ChainWindow();return;}
-        if(reviewTab==OverviewTab){OverviewWindow();return;}
-        if(reviewTab==RulesTab){RulesWindow();return;}
-        if(reviewTab==CausesTab){CausesWindow();return;}
-        if(reviewTab==3){FinanceWindow();return;}
-        if(reviewTab!=0){FarmReviewWindow();return;}
-        Modal(300,104,1000,672,$"Jahr {F.Year}   /   {S.Village}","Hofbuch");
+                float after=954+Math.Min(165,display.GetStringSize(name,fontSize:Math.Min(24,(int)Math.Round(21*StylePrefs.Text*.01f))).X)+8;  // ↳ Initialisiert after mit 954+Math.Min(165,display.GetStringSize…
+                if(stalls.Count>1){  // ↳ Führt den Zweig aus, wenn stalls.Count>1
+                    Button(after,y,34,30,"›",()=>App.OfferId=stalls[(stalls.IndexOf(b)+1)%stalls.Count].Id,false,true,true,15,control:"Wechsel",advice:"Zum nächsten eigenen Hofstand wechseln.");  // ↳ Bietet „›“ als Aktion an
+                    after+=40;  // ↳ Ergänzt after um 40
+                }  // ↳ Ende von Bedingung stalls.Count>1
+                LinkButton(after,y,142,30,"Kundengebote",()=>compareAt=b.Id,size:16,advice:"Vergleicht die Gebote der Haushalte für diesen Stand.");  // ↳ Ruft LinkButton auf
+            }  // ↳ Ende von Bedingung !village&&b!=null
+            var offer=village?marketQuote:localQuote;  // ↳ Initialisiert offer mit je nach village entweder marketQuote oder localQuote
+            if(offer!=null){  // ↳ Führt den Zweig aus, wenn offer!=null
+                T($"{Euro.Show(offer.Price)}",1204,y+14,161,23,Ochre,false,true,true);  // ↳ Ruft T auf
+                T($"{S.People[offer.Buyer].Name}   ·   {Measures.Show(Decimals.From(offer.Metres),Unit.Metre)}   ·   ca. {Math.Ceiling(offer.Minutes)} Min.",954,y+48,410,17,Sub);  // ↳ Ruft T auf
+                Button(953,y+68,415,42,village?"Zum Markt bringen":"Vor Ort verkaufen",()=>{  // ↳ Ruft Button auf
+                    if(App.Act(V.Ship(offer))){App.Open("");View.Track(offer.Staff?V.Helper:V.Player);}  // ↳ Führt den Zweig aus, wenn App.Act(V.Ship(offer))
+                },village==marketLeads,true,true);  // ↳ Ende von anonyme Funktion
+            }else{  // ↳ Ende von Bedingung offer!=null
+                var seller=App.Staff?V.Helper:V.Player;  // ↳ Initialisiert seller mit je nach App.Staff entweder V.Helper oder V.Player
+                string reason=!village&&custom&&!valid?"Bitte einen Preis wie 3,50 eingeben.":  // ↳ Initialisiert reason mit je nach !village&&custom&&!valid entweder "Bitte einen… oder !village&&custom&…
+                    !village&&custom&&bid is { Accepts:false }?bid.Reason+"   ·   Preis oder Menge anpassen.":b==null?"Zuerst einen eigenen Stand bauen.":V.Selling?"Ein Verkauf läuft.":V.IngredientHeld(chosen,grade)?"Für die Einkochküche reserviert.":seller.Jobs.Count!=0||seller.Next!=null?"Erst laufende Aufträge abschließen.":"Menge reduzieren oder Wege prüfen.";  // ↳ Verknüpft die Teilausdrücke mit &&
+                T(reason,954,y+51,401,17,Sub);  // ↳ Ruft T auf
+            }  // ↳ Ende von Alternativzweig
+        }  // ↳ Ende von Row
+        Row(V.Market,421);Row(stall,555);  // ↳ Ruft Row auf
+        if(stall!=null){  // ↳ Führt den Zweig aus, wenn stall!=null
+            T("€/Stück am Hof",954,707,142,17,Milk);  // ↳ Zeichnet den Text „€/Stück am Hof“
+            SearchField("stand-price",1098,687,146,asking,t=>asking=t,"Automatisch");  // ↳ Ruft SearchField auf
+            Button(1251,687,116,39,"Auto",()=>asking="",  // ↳ Bietet „Auto“ als Aktion an
+                blocked:(custom)?null:"Der automatische Preis ist bereits aktiv.",dark:true,size:16);  // ↳ Übergibt (custom)?null:"Der automatische Preis ist…
+            T(!custom?"Auto   ·   Regionalabnahme mit 10 % Aufschlag":bid==null?"Persönliches Angebot an einen Haushalt":$"{S.People[bid.Person].Name}   ·   {bid.Units} Bedarf   ·   {bid.Fresh} % Frische   ·   {Euro.Show(bid.Limit)}/St.",954,745,413,16,Sub);  // ↳ Ruft T auf
+        }else{  // ↳ Ende von Bedingung stall!=null
+            T(App.Staff?"Miras Zeit umfasst auch den Weg vom Dorf zum Haus.":"Zeiten bis zur Zahlung inkl. Abholung am Haus.",954,715,409,16,Sub);  // ↳ Ruft T auf
+            T("Die älteste passende Charge geht zuerst.",954,740,409,16,Sub);  // ↳ Zeichnet den Text „Die älteste passende Charge geht zuerst.“
+        }  // ↳ Ende von Alternativzweig
+    }  // ↳ Ende von Shop
+    void Day()=>RestWindow();  // ↳ Day liefert RestWindow()
+    void Ledger(){  // ↳ Definiert die Aktion Ledger
+        if(reviewTab==EnterpriseTab){EnterpriseWindow();return;}  // ↳ Führt den Zweig aus, wenn reviewTab==EnterpriseTab
+        if(reviewTab==ChronicleTab){ChronicleWindow();return;}  // ↳ Führt den Zweig aus, wenn reviewTab==ChronicleTab
+        if(reviewTab==4){StudyWindow();return;}  // ↳ Führt den Zweig aus, wenn reviewTab==4
+        if(reviewTab==ChainTab){ChainWindow();return;}  // ↳ Führt den Zweig aus, wenn reviewTab==ChainTab
+        if(reviewTab==OverviewTab){OverviewWindow();return;}  // ↳ Führt den Zweig aus, wenn reviewTab==OverviewTab
+        if(reviewTab==RulesTab){RulesWindow();return;}  // ↳ Führt den Zweig aus, wenn reviewTab==RulesTab
+        if(reviewTab==CausesTab){CausesWindow();return;}  // ↳ Führt den Zweig aus, wenn reviewTab==CausesTab
+        if(reviewTab==3){FinanceWindow();return;}  // ↳ Führt den Zweig aus, wenn reviewTab==3
+        if(reviewTab!=0){FarmReviewWindow();return;}  // ↳ Führt den Zweig aus, wenn reviewTab!=0
+        Modal(300,104,1000,672,$"Jahr {F.Year}   /   {S.Village}","Hofbuch");  // ↳ Ruft Modal auf
         // Die Seiten des Hofbuchs stehen links als ruhige Liste in drei Gruppen. Das Hofbuch selbst hat
         // keine Haupthandlung. Eine Seite, die etwas Neues zeigt, bittet um Aufmerksamkeit.
-        float y=232;
-        void Group(string title){T(title,334,y,222,14,Green);y+=18;}
-        void Page(string icon,string title,string id,Action open,bool due=false,string? advice=null){
-            if(due)Attend(id);
-            var tint=Face(FaceRole.Navigation,new(326,y,236,40),id,open,false,true,advice);
-            Sign(icon,350,y+20,21,tint);
-            T(title,374,y+20,180,17,tint,false,true);
-            y+=42;
-        }
-        Group("LAGE");
-        Page("home","Übersicht","Betriebsübersicht",()=>OpenOverview(),
-            advice:"Kasse, Wasser, Pflanzen, Personal, Aufträge, Lieferungen, Lager, Ernte und Wetter mit Weg zur Ursache.");
-        Page("moon","Heute Nacht","Heute Nacht",()=>reviewTab=2);
-        Page("rain","Wirkungskette","Wirkungskette",()=>OpenChain(),V.DryStage>0||V.WetStage>0||V.ChainHeadline()!="",
-            "Zeigt, wie Trockenheit, Dauerregen und Spätfrost auf Wasser, Ernte, Markt und Kundschaft wirken.");
-        y+=16;Group("GELD");
-        Page("cash","Hofkasse","Hofkasse",()=>OpenFinance(),V.Bank.Loan!=null);
-        Page("jobs","Betrieb","Betrieb",()=>OpenEnterprise(),
-            advice:"Deckungsbeitrag je Produkt, Ergebnis, Bilanz, Anlagen und Prognose aus deinen Buchungen.");
-        Page("clock","Zeitvergleich","Zeitvergleich",()=>reviewTab=1);
-        y+=16;Group("HOF UND DORF");
-        Page("compare","Beetvergleich","Beetvergleich",()=>OpenStudies(),V.Diary.Trials?.Runs.Any(t=>t.Running)==true);
-        Page("shop",F.World.Open==null?"Dorfhandel":"Dorfhandel   ·   Anfrage","Dorfhandel",()=>App.Open("village"),F.World.Open!=null);
-        Page("book","Hofchronik","Hofchronik",()=>OpenChronicle());
-        Page("post","Der Talbote","Der Talbote",()=>App.Open("paper"));
-        DrawLine(new(578,226),new(578,750),Line,1.5f);
+        float y=232;  // ↳ Initialisiert y mit 232
+        void Group(string title){T(title,334,y,222,14,Green);y+=18;}  // ↳ Definiert die lokale Funktion Group
+        void Page(string icon,string title,string id,Action open,bool due=false,string? advice=null){  // ↳ Definiert die lokale Funktion Page
+            if(due)Attend(id);  // ↳ Ruft Attend mit id auf, falls due
+            var tint=Face(FaceRole.Navigation,new(326,y,236,40),id,open,false,true,advice);  // ↳ Initialisiert tint mit Face(FaceRole.Navigation,new(326,y,236,40)…
+            Sign(icon,350,y+20,21,tint);  // ↳ Ruft Sign auf
+            T(title,374,y+20,180,17,tint,false,true);  // ↳ Ruft T auf
+            y+=42;  // ↳ Ergänzt y um 42
+        }  // ↳ Ende von Page
+        Group("LAGE");  // ↳ Ruft Group mit "LAGE" auf
+        Page("home","Übersicht","Betriebsübersicht",()=>OpenOverview(),  // ↳ Ruft Page auf
+            advice:"Kasse, Wasser, Pflanzen, Personal, Aufträge, Lieferungen, Lager, Ernte und Wetter mit Weg zur Ursache.");  // ↳ Übergibt "Kasse, Wasser, Pflanzen, Personal,…
+        Page("moon","Heute Nacht","Heute Nacht",()=>reviewTab=2);  // ↳ Ruft Page auf
+        Page("rain","Wirkungskette","Wirkungskette",()=>OpenChain(),V.DryStage>0||V.WetStage>0||V.ChainHeadline()!="",  // ↳ Ruft Page auf
+            "Zeigt, wie Trockenheit, Dauerregen und Spätfrost auf Wasser, Ernte, Markt und Kundschaft wirken.");  // ↳ Übergibt "Zeigt, wie Trockenheit, Dauerregen und…
+        y+=16;Group("GELD");  // ↳ Ergänzt y um 16
+        Page("cash","Hofkasse","Hofkasse",()=>OpenFinance(),V.Bank.Loan!=null);  // ↳ Ruft Page auf
+        Page("jobs","Betrieb","Betrieb",()=>OpenEnterprise(),  // ↳ Ruft Page auf
+            advice:"Deckungsbeitrag je Produkt, Ergebnis, Bilanz, Anlagen und Prognose aus deinen Buchungen.");  // ↳ Übergibt "Deckungsbeitrag je Produkt, Ergebnis,…
+        Page("clock","Zeitvergleich","Zeitvergleich",()=>reviewTab=1);  // ↳ Ruft Page auf
+        y+=16;Group("HOF UND DORF");  // ↳ Ergänzt y um 16
+        Page("compare","Beetvergleich","Beetvergleich",()=>OpenStudies(),V.Diary.Trials?.Runs.Any(t=>t.Running)==true);  // ↳ Ruft Page auf
+        Page("shop",F.World.Open==null?"Dorfhandel":"Dorfhandel   ·   Anfrage","Dorfhandel",()=>App.Open("village"),F.World.Open!=null);  // ↳ Ruft Page auf
+        Page("book","Hofchronik","Hofchronik",()=>OpenChronicle());  // ↳ Ruft Page auf
+        Page("post","Der Talbote","Der Talbote",()=>App.Open("paper"));  // ↳ Ruft Page auf
+        DrawLine(new(578,226),new(578,750),Line,1.5f);  // ↳ Ruft DrawLine auf
         // Rechts die letzten Tage, was seit Beginn geschah und die letzten Ereignisse.
-        int days=Math.Min(6,F.Reports.Count+1);
-        decimal limit=Math.Max(1,Enumerable.Range(0,days).Max(i=>{
-            var day=i==0?F.Log:F.Reports[^i].Log;
-            return Math.Abs(day.Gain-day.Cost);
-        }));
-        string[] labels=["Tag","Einnahmen","Ausgaben","Ergebnis","Kasse"];
-        static float Column(int k)=>k==0?604:700+(k-1)*142;
-        for(int k=0;k<5;k++)T(labels[k],Column(k),240,k==0?92:130,17,Fade,k>0);
-        for(int i=0;i<days;i++){
-            int y0=278+i*38;var log=i==0?F.Log:F.Reports[^i].Log;
-            float span=58f*(float)((log.Gain-log.Cost)/limit);
-            if(span!=0)Box(1049+Math.Min(0,span),y0+13,Math.Abs(span),5,span>0?Green:Rust,2);
-            DrawLine(new(1049,y0+10),new(1049,y0+20),Fade,1.5f);
-            string[] values=[i==0?"Heute":(F.Day-i).ToString(),Euro.Show(log.Gain),Euro.Show(log.Cost),Cash(log.Gain-log.Cost),Euro.Show(i==0?F.Money:F.Reports[^i].Money)];
-            for(int k=0;k<5;k++)T(values[k],Column(k),y0,k==0?92:130,19,i==0?Green:Ink,k>0);
-        }
-        if(V.Bank.Drawn>0)T($"Heute   ·   Kredit {Euro.Show(F.Log.Borrowed)}   ·   Tilgung {Euro.Show(F.Log.Repaid)}   ·   nur Zinsen zählen im Ergebnis",604,496,652,16,Green);
-        T($"Seit Beginn    ·    {F.Stats["sold"]} verkauft    ·    {S.Spoiled} verdorben    ·    {Measures.Show(S.Water.Total,Unit.Litre)} verbraucht    ·    {S.Distance:0} m zu Fuß",604,524,652,17,Green);
-        DrawLine(new(604,552),new(1256,552),Line,1.5f);
-        T("Letzte Ereignisse",604,582,300,16,Green);
-        if(S.Journal.Count==0)T("Hier erscheinen deine ersten Ernten, Käufe und Verkäufe.",604,612,652,17,Fade);
-        int n=0;foreach(string text in S.Journal.Take(6))T(text,604,610+25*n++,652,16,Fade);
-    }
-    void Profiles(){
-        App.Field.Position=CentreOffset+new Vector2(628,350);
-        App.Seed.Position=CentreOffset+new Vector2(628,451);
-        Modal(468,122,664,636,"Bloom & Prosper   /   Speicherplätze",App.Field.Visible?(App.Creating?"Neues Spiel":"Figur anpassen"):V.FarmClosed?"Der Hof ist aufgegeben":"Deine Spielstände",!App.MustChoose&&!V.FarmClosed);
-        if(App.Field.Visible){
-            ChoiceButton(628,257,165,46,"Bäuerin",()=>App.Male=false,!App.Male);
-            ChoiceButton(806,257,165,46,"Bauer",()=>App.Male=true,App.Male);
-            T("Name",628,330,341,17,Fade);
-            if(App.Creating){
-                T("Welt-Seed",628,431,341,17,Fade);
-                Button(627,514,345,40,"Neue Zufallswelt",()=>App.Seed.Text=Main.RandomSeed().ToString());
-            }
-            Hint(App.Creating?"Du startest mit 32,00 €, Brunnen, Handwerkzeug, vier Radieschen- und zwei Möhrensamen.":"Der Name und das Erscheinungsbild ändern sich auch im aktuellen Spiel.",516,593,562,Fade,18,25);
-            CancelButton(508,667,243,52,"Zurück",()=>App.Open("profiles"));
-            ConfirmButton(771,667,321,52,App.Creating?"Spiel starten":"Übernehmen",App.ConfirmPerson,true);
-            return;
-        }
-        if(App.GardenPreview){
-            T("Den Schaugarten ausprobieren",508,270,580,27,Ink,false,true);
-            Hint("Ein Sommermorgen am Landhaus. Von der Terrasse führt der Weg zu Gemüse, Regenstation, Gewächshaus und Obstbäumen. Versorge das Huhn oder pflege die Kulturen auf deinem eigenen Spielstand.",510,324,566,Ink,21,31);
-            int free=0;
-            for(int i=1;i<=3;i++)if(!App.UsedSlots[i]){
-                int target=i;
-                Button(509+free++*195,537,186,51,$"Auf Platz {i}",()=>App.StartExample(target),false,control:"Schaugarten "+i);
-            }
-            if(free==0)T("Alle Plätze sind belegt. Der Schaugarten braucht einen freien Platz.",510,551,576,17,Rust);
-            Button(509,653,582,48,"Zurück",()=>App.Open("profiles"),control:"Szenario abbrechen");
-            return;
-        }
-        if(App.BackupPreview is {} old){
-            T($"Sicherung von Platz {old.Slot}",510,272,577,26,Ink,false,true);
-            Box(506,311,584,120,new("e5ece5"),11);
-            T($"{old.Name}   ·   {old.Village}",527,340,538,22,Green,false,true);
-            T($"Tag {old.Day}   ·   {old.Minute/60:00}:{old.Minute%60:00} Uhr   ·   {Euro.Show(old.Cash)}",527,375,538,19,Ink);
-            T($"{old.Goods} Stück im Bestand   ·   {old.Jobs} Arbeitsschritte offen",527,406,538,17,Ink);
-            Hint("Eine Kopie auf einem freien Platz lässt den aktuellen Hof und die Sicherung unverändert. Mit Laden kannst du dort weiterspielen.",512,466,572,Fade,18,26);
-            int count=0;
-            for(int i=1;i<=3;i++)if(i!=old.Slot&&!App.UsedSlots[i]){
-                int target=i;
-                Button(510+count++*294,569,280,52,$"Auf Platz {i} kopieren",()=>App.CopyTo(target),false);
-            }
-            if(count==0)T("Alle Plätze belegt. Es wird nichts überschrieben.",510,594,572,19,Rust);
-            Button(510,662,576,48,"Zurück",()=>App.Open("profiles"));
-            return;
-        }
-        if(App.ReloadPrompt){
-            T($"Spielstand {App.Slot} neu laden?",519,309,554,28,Ink,false,true);
-            Hint("Du kehrst zum letzten Speicherstand zurück. Alle Änderungen seit dem Speichern gehen verloren.",519,382,554,Ink,22,32);
-            Button(509,610,268,54,"Weiterspielen",()=>App.Open(""),true);
-            RiskButton(791,610,298,54,"Stand neu laden",()=>App.Load(App.Slot));
-            return;
-        }
-        if(App.RemovePrompt){
-            Hint($"Spielstand {App.PendingSlot} samt Sicherung dauerhaft löschen? Alle Fortschritte dieses Spielstands gehen verloren.",519,328,554,Ink,23,34);
-            CancelButton(509,610,268,54,"Abbrechen",()=>App.Open("profiles"));
-            RiskButton(791,610,298,54,"Dauerhaft löschen",App.DeleteSlot,true);
-            return;
-        }
+        int days=Math.Min(6,F.Reports.Count+1);  // ↳ Initialisiert days mit den kleineren Wert aus (6,F.Reports.Count+1)
+        decimal limit=Math.Max(1,Enumerable.Range(0,days).Max(i=>{  // ↳ Initialisiert limit mit den größeren Wert aus (1,Enumerable.Range(0,days).Max(i=>{ var…
+            var day=i==0?F.Log:F.Reports[^i].Log;  // ↳ Initialisiert day mit je nach i==0 entweder F.Log oder F.Reports[^i].Log
+            return Math.Abs(day.Gain-day.Cost);  // ↳ Liefert Math.Abs(day.Gain-day.Cost)
+        }));  // ↳ Ende von anonyme Funktion
+        string[] labels=["Tag","Einnahmen","Ausgaben","Ergebnis","Kasse"];  // ↳ Initialisiert labels mit ["Tag","Einnahmen","Ausgaben","Ergebnis"…
+        static float Column(int k)=>k==0?604:700+(k-1)*142;  // ↳ Definiert die lokale Funktion Column
+        for(int k=0;k<5;k++)T(labels[k],Column(k),240,k==0?92:130,17,Fade,k>0);  // ↳ Wiederholt den Schritt, solange k<5
+        for(int i=0;i<days;i++){  // ↳ Wiederholt den Schritt, solange i<days
+            int y0=278+i*38;var log=i==0?F.Log:F.Reports[^i].Log;  // ↳ Initialisiert y0 mit 278+i*38
+            float span=58f*(float)((log.Gain-log.Cost)/limit);  // ↳ Initialisiert span mit 58f*(float)((log.Gain-log.Cost)/limit)
+            if(span!=0)Box(1049+Math.Min(0,span),y0+13,Math.Abs(span),5,span>0?Green:Rust,2);  // ↳ Ruft Box auf, falls span!=0
+            DrawLine(new(1049,y0+10),new(1049,y0+20),Fade,1.5f);  // ↳ Ruft DrawLine auf
+            string[] values=[i==0?"Heute":(F.Day-i).ToString(),Euro.Show(log.Gain),Euro.Show(log.Cost),Cash(log.Gain-log.Cost),Euro.Show(i==0?F.Money:F.Reports[^i].Money)];  // ↳ Initialisiert values mit [i==0?"Heute":(F.Day-i).ToString(),Euro…
+            for(int k=0;k<5;k++)T(values[k],Column(k),y0,k==0?92:130,19,i==0?Green:Ink,k>0);  // ↳ Wiederholt den Schritt, solange k<5
+        }  // ↳ Ende von Zählschleife
+        if(V.Bank.Drawn>0)T($"Heute   ·   Kredit {Euro.Show(F.Log.Borrowed)}   ·   Tilgung {Euro.Show(F.Log.Repaid)}   ·   nur Zinsen zählen im Ergebnis",604,496,652,16,Green);  // ↳ Ruft T auf, falls V.Bank.Drawn>0
+        T($"Seit Beginn    ·    {F.Stats["sold"]} verkauft    ·    {S.Spoiled} verdorben    ·    {Measures.Show(S.Water.Total,Unit.Litre)} verbraucht    ·    {S.Distance:0} m zu Fuß",604,524,652,17,Green);  // ↳ Ruft T auf
+        DrawLine(new(604,552),new(1256,552),Line,1.5f);  // ↳ Ruft DrawLine auf
+        T("Letzte Ereignisse",604,582,300,16,Green);  // ↳ Zeichnet den Text „Letzte Ereignisse“
+        if(S.Journal.Count==0)T("Hier erscheinen deine ersten Ernten, Käufe und Verkäufe.",604,612,652,17,Fade);  // ↳ Zeichnet den Text „Hier erscheinen deine ersten Ernten, Käufe und Verkäufe.“, falls S.Journal.Count==0
+        int n=0;foreach(string text in S.Journal.Take(6))T(text,604,610+25*n++,652,16,Fade);  // ↳ Initialisiert n mit 0
+    }  // ↳ Ende von Ledger
+    void Profiles(){  // ↳ Definiert die Aktion Profiles
+        App.Field.Position=CentreOffset+new Vector2(628,350);  // ↳ Setzt App.Field.Position auf CentreOffset+new Vector2(628,350)
+        App.Seed.Position=CentreOffset+new Vector2(628,451);  // ↳ Setzt App.Seed.Position auf CentreOffset+new Vector2(628,451)
+        Modal(468,122,664,636,"Bloom & Prosper   /   Speicherplätze",App.Field.Visible?(App.Creating?"Neues Spiel":"Figur anpassen"):V.FarmClosed?"Der Hof ist aufgegeben":"Deine Spielstände",!App.MustChoose&&!V.FarmClosed);  // ↳ Ruft Modal auf
+        if(App.Field.Visible){  // ↳ Führt den Zweig aus, wenn App.Field.Visible
+            ChoiceButton(628,257,165,46,"Bäuerin",()=>App.Male=false,!App.Male);  // ↳ Ruft ChoiceButton auf
+            ChoiceButton(806,257,165,46,"Bauer",()=>App.Male=true,App.Male);  // ↳ Ruft ChoiceButton auf
+            T("Name",628,330,341,17,Fade);  // ↳ Zeichnet den Text „Name“
+            if(App.Creating){  // ↳ Führt den Zweig aus, wenn App.Creating
+                T("Welt-Seed",628,431,341,17,Fade);  // ↳ Zeichnet den Text „Welt-Seed“
+                Button(627,514,345,40,"Neue Zufallswelt",()=>App.Seed.Text=Main.RandomSeed().ToString());  // ↳ Bietet „Neue Zufallswelt“ als Aktion an
+            }  // ↳ Ende von Bedingung App.Creating
+            Hint(App.Creating?"Du startest mit 32,00 €, Brunnen, Handwerkzeug, vier Radieschen- und zwei Möhrensamen.":"Der Name und das Erscheinungsbild ändern sich auch im aktuellen Spiel.",516,593,562,Fade,18,25);  // ↳ Ruft Hint auf
+            CancelButton(508,667,243,52,"Zurück",()=>App.Open("profiles"));  // ↳ Ruft CancelButton auf
+            ConfirmButton(771,667,321,52,App.Creating?"Spiel starten":"Übernehmen",App.ConfirmPerson,true);  // ↳ Ruft ConfirmButton auf
+            return;  // ↳ Beendet den Aufruf
+        }  // ↳ Ende von Bedingung App.Field.Visible
+        if(App.GardenPreview){  // ↳ Führt den Zweig aus, wenn App.GardenPreview
+            T("Den Schaugarten ausprobieren",508,270,580,27,Ink,false,true);  // ↳ Zeichnet den Text „Den Schaugarten ausprobieren“
+            Hint("Ein Sommermorgen am Landhaus. Von der Terrasse führt der Weg zu Gemüse, Regenstation, Gewächshaus und Obstbäumen. Versorge das Huhn oder pflege die Kulturen auf deinem eigenen Spielstand.",510,324,566,Ink,21,31);  // ↳ Ruft Hint auf
+            int free=0;  // ↳ Initialisiert free mit 0
+            for(int i=1;i<=3;i++)if(!App.UsedSlots[i]){  // ↳ Wiederholt den Schritt, solange i<=3
+                int target=i;  // ↳ Initialisiert target mit i
+                Button(509+free++*195,537,186,51,$"Auf Platz {i}",()=>App.StartExample(target),false,control:"Schaugarten "+i);  // ↳ Ruft Button auf
+            }  // ↳ Ende von Bedingung !App.UsedSlots[i]
+            if(free==0)T("Alle Plätze sind belegt. Der Schaugarten braucht einen freien Platz.",510,551,576,17,Rust);  // ↳ Ruft T auf, falls free==0
+            Button(509,653,582,48,"Zurück",()=>App.Open("profiles"),control:"Szenario abbrechen");  // ↳ Bietet „Zurück“ als Aktion an
+            return;  // ↳ Beendet den Aufruf
+        }  // ↳ Ende von Bedingung App.GardenPreview
+        if(App.BackupPreview is {} old){  // ↳ Führt den Zweig aus, wenn App.BackupPreview is {} old
+            T($"Sicherung von Platz {old.Slot}",510,272,577,26,Ink,false,true);  // ↳ Ruft T auf
+            Box(506,311,584,120,new("e5ece5"),11);  // ↳ Ruft Box auf
+            T($"{old.Name}   ·   {old.Village}",527,340,538,22,Green,false,true);  // ↳ Ruft T auf
+            T($"Tag {old.Day}   ·   {old.Minute/60:00}:{old.Minute%60:00} Uhr   ·   {Euro.Show(old.Cash)}",527,375,538,19,Ink);  // ↳ Ruft T auf
+            T($"{old.Goods} Stück im Bestand   ·   {old.Jobs} Arbeitsschritte offen",527,406,538,17,Ink);  // ↳ Ruft T auf
+            Hint("Eine Kopie auf einem freien Platz lässt den aktuellen Hof und die Sicherung unverändert. Mit Laden kannst du dort weiterspielen.",512,466,572,Fade,18,26);  // ↳ Ruft Hint auf
+            int count=0;  // ↳ Initialisiert count mit 0
+            for(int i=1;i<=3;i++)if(i!=old.Slot&&!App.UsedSlots[i]){  // ↳ Wiederholt den Schritt, solange i<=3
+                int target=i;  // ↳ Initialisiert target mit i
+                Button(510+count++*294,569,280,52,$"Auf Platz {i} kopieren",()=>App.CopyTo(target),false);  // ↳ Ruft Button auf
+            }  // ↳ Ende von Bedingung i!=old.Slot&&!App.UsedSlots[i]
+            if(count==0)T("Alle Plätze belegt. Es wird nichts überschrieben.",510,594,572,19,Rust);  // ↳ Zeichnet den Text „Alle Plätze belegt. Es wird nichts überschrieben.“, falls count==0
+            Button(510,662,576,48,"Zurück",()=>App.Open("profiles"));  // ↳ Bietet „Zurück“ als Aktion an
+            return;  // ↳ Beendet den Aufruf
+        }  // ↳ Ende von Bedingung App.BackupPreview is {} old
+        if(App.ReloadPrompt){  // ↳ Führt den Zweig aus, wenn App.ReloadPrompt
+            T($"Spielstand {App.Slot} neu laden?",519,309,554,28,Ink,false,true);  // ↳ Ruft T auf
+            Hint("Du kehrst zum letzten Speicherstand zurück. Alle Änderungen seit dem Speichern gehen verloren.",519,382,554,Ink,22,32);  // ↳ Ruft Hint auf
+            Button(509,610,268,54,"Weiterspielen",()=>App.Open(""),true);  // ↳ Bietet „Weiterspielen“ als Aktion an
+            RiskButton(791,610,298,54,"Stand neu laden",()=>App.Load(App.Slot));  // ↳ Ruft RiskButton auf
+            return;  // ↳ Beendet den Aufruf
+        }  // ↳ Ende von Bedingung App.ReloadPrompt
+        if(App.RemovePrompt){  // ↳ Führt den Zweig aus, wenn App.RemovePrompt
+            Hint($"Spielstand {App.PendingSlot} samt Sicherung dauerhaft löschen? Alle Fortschritte dieses Spielstands gehen verloren.",519,328,554,Ink,23,34);  // ↳ Ruft Hint auf
+            CancelButton(509,610,268,54,"Abbrechen",()=>App.Open("profiles"));  // ↳ Ruft CancelButton auf
+            RiskButton(791,610,298,54,"Dauerhaft löschen",App.DeleteSlot,true);  // ↳ Ruft RiskButton auf
+            return;  // ↳ Beendet den Aufruf
+        }  // ↳ Ende von Bedingung App.RemovePrompt
         // Bei der Platzwahl führt genau ein Platz: der erste belegte, sonst der erste freie.
         // Im laufenden Spiel ist „Jetzt speichern“ die Haupthandlung.
-        int lead=0;
-        if(App.MustChoose){
-            for(int k=1;k<=3&&lead==0;k++)if(App.UsedSlots[k])lead=k;
-            if(lead==0)lead=1;
-        }
-        for(int k=1;k<=3;k++){
-            int i=k,y=245+(i-1)*95;
-            bool exists=App.UsedSlots[i];
-            Box(500,y,600,82,i==App.Slot&&!App.MustChoose?Deep:new("e5ece5"),12);
-            var ink=i==App.Slot&&!App.MustChoose?Milk:Ink;
-            T(i==App.Slot&&!App.MustChoose?"Aktives Spiel":$"Speicherplatz {i}",520,y+26,223,21,ink,false,true);
-            T(i==App.Slot&&!App.MustChoose?$"{S.Name}   ·   Tag {F.Day}   ·   {Euro.Show(F.Money)}":App.SlotNames[i],520,y+55,251,16,ink);
-            if(exists){
-                Button(776,y+17,85,48,"Laden",()=>App.RequestLoad(i),i==lead,control:"Laden "+i);
-                Button(869,y+17,110,48,"Sicherung",()=>App.PreviewBackup(i),
-                    blocked:(App.Copies[i])?null:"Für diesen Spielstand ist noch keine Sicherung vorhanden.",size:16,control:"Sicherung "+i);
-                RiskButton(987,y+17,98,48,"Löschen",()=>{App.PendingSlot=i;App.RemovePrompt=true;},control:"Löschen "+i);
-            }else{
-                Button(776,y+17,142,48,"Neues Spiel",()=>App.Personal(true,i),i==lead);
-                Button(926,y+17,159,48,"Hier weiterspielen",()=>App.CopyTo(i),
-                    blocked:(!App.MustChoose)?null:"Wähle zuerst einen Spielstand oder lege einen neuen Hof an.",size:16,control:"Kopie "+i);
-            }
-        }
-        T($"Dein Hof   ·   {AreaText(FarmArea)}     /     Welt-Seed   {S.Seed}",508,557,560,18,Fade);
-        Button(505,600,283,50,"Figur anpassen",()=>App.Personal(false,App.Slot),
-            blocked:(!App.MustChoose)?null:"Wähle zuerst einen Spielstand oder lege einen neuen Hof an.");
-        Button(804,600,286,50,"Jetzt speichern",()=>App.Save(),
-            blocked:(!App.MustChoose)?null:"Wähle zuerst einen Spielstand oder lege einen neuen Hof an.",primary:true);
-        Button(505,664,283,48,"Schaugarten testen",()=>App.GardenPreview=true,control:"Schaugarten");
-        T("Freiwillig auf einem freien Platz",804,693,289,17,Fade);
-    }
-    void Help(){
-        if(mindOpen&&App.Panel=="options"){IntelligenceWindow();return;}
-        if(soundOpen&&App.Panel=="options"){SoundWindow();return;}
-        if(App.Panel=="help"&&waterBook){WaterWindow();return;}
-        if(App.Panel=="help"&&journey){JourneyWindow();return;}
-        if(App.Panel!="help"){GameMenu();return;}
-        Modal(405,104,790,684,"Bloom & Prosper    /    Dein Hof","Spielhilfe");
-        string[] rows=["Beete wählen, eine Reihe ziehen und „Beete anlegen“ bestätigen.","Unter Saatgut eine Sorte wählen. Über die Beete ziehen.","Gießen holt bei Bedarf Wasser. Um Mitternacht wachsen versorgte Pflanzen.","Ernten wählen. Im Handel eine Charge und den Verkaufsort wählen.",$"Mit {App.Shortcut("build")} baust du auf eigenem Land. R dreht. {App.Shortcut("land")} öffnet den Landkauf.","Rechtsklick für Aktionen. Doppelklick zentriert die Ansicht.", $"WASD verschiebt, Rad zoomt. {App.Shortcut("camera")} öffnet Winkel und Touchpad-Hilfe.","Q / E drehen, Pfeile neigen. H zum Hof, F folgen. Auftrag anklicken für Fokus.","Tab zeigt die Region. Leertaste pausiert. 1 / 2 / 3 wählen das Tempo.",$"{App.Shortcut("farm")} zeigt den Betrieb. {App.Shortcut("ledger")} öffnet das Hofbuch. Strg + F durchsucht den Hof.","F2 Spielstände, F5 Speichern, F6 Fokus, F8 Sperrgründe, F9 Laden, F10 Fotomodus."];
-        for(int i=0;i<rows.Length;i++)T(rows[i],441,242+i*42,719,19,Ink);
-        Button(441,711,348,48,"Möglichkeiten am Hof",()=>OpenJourney(),true);
-        Button(799,711,354,48,"Weiterspielen",()=>App.Open(""));
-    }
+        int lead=0;  // ↳ Initialisiert lead mit 0
+        if(App.MustChoose){  // ↳ Führt den Zweig aus, wenn App.MustChoose
+            for(int k=1;k<=3&&lead==0;k++)if(App.UsedSlots[k])lead=k;  // ↳ Wiederholt den Schritt, solange k<=3&&lead==0
+            if(lead==0)lead=1;  // ↳ Setzt lead auf 1, falls lead==0
+        }  // ↳ Ende von Bedingung App.MustChoose
+        for(int k=1;k<=3;k++){  // ↳ Wiederholt den Schritt, solange k<=3
+            int i=k,y=245+(i-1)*95;  // ↳ Legt i, y vom Typ int an
+            bool exists=App.UsedSlots[i];  // ↳ Initialisiert exists mit App.UsedSlots[i]
+            Box(500,y,600,82,i==App.Slot&&!App.MustChoose?Deep:new("e5ece5"),12);  // ↳ Ruft Box auf
+            var ink=i==App.Slot&&!App.MustChoose?Milk:Ink;  // ↳ Initialisiert ink mit je nach i==App.Slot&&!App… entweder Milk oder Ink
+            T(i==App.Slot&&!App.MustChoose?"Aktives Spiel":$"Speicherplatz {i}",520,y+26,223,21,ink,false,true);  // ↳ Ruft T auf
+            T(i==App.Slot&&!App.MustChoose?$"{S.Name}   ·   Tag {F.Day}   ·   {Euro.Show(F.Money)}":App.SlotNames[i],520,y+55,251,16,ink);  // ↳ Ruft T auf
+            if(exists){  // ↳ Führt den Zweig aus, wenn exists
+                Button(776,y+17,85,48,"Laden",()=>App.RequestLoad(i),i==lead,control:"Laden "+i);  // ↳ Bietet „Laden“ als Aktion an
+                Button(869,y+17,110,48,"Sicherung",()=>App.PreviewBackup(i),  // ↳ Bietet „Sicherung“ als Aktion an
+                    blocked:(App.Copies[i])?null:"Für diesen Spielstand ist noch keine Sicherung vorhanden.",size:16,control:"Sicherung "+i);  // ↳ Übergibt (App.Copies[i])?null:"Für diesen…
+                RiskButton(987,y+17,98,48,"Löschen",()=>{App.PendingSlot=i;App.RemovePrompt=true;},control:"Löschen "+i);  // ↳ Ruft RiskButton auf
+            }else{  // ↳ Ende von Bedingung exists
+                Button(776,y+17,142,48,"Neues Spiel",()=>App.Personal(true,i),i==lead);  // ↳ Bietet „Neues Spiel“ als Aktion an
+                Button(926,y+17,159,48,"Hier weiterspielen",()=>App.CopyTo(i),  // ↳ Bietet „Hier weiterspielen“ als Aktion an
+                    blocked:(!App.MustChoose)?null:"Wähle zuerst einen Spielstand oder lege einen neuen Hof an.",size:16,control:"Kopie "+i);  // ↳ Übergibt (!App.MustChoose)?null:"Wähle zuerst einen…
+            }  // ↳ Ende von Alternativzweig
+        }  // ↳ Ende von Zählschleife
+        T($"Dein Hof   ·   {AreaText(FarmArea)}     /     Welt-Seed   {S.Seed}",508,557,560,18,Fade);  // ↳ Ruft T auf
+        Button(505,600,283,50,"Figur anpassen",()=>App.Personal(false,App.Slot),  // ↳ Bietet „Figur anpassen“ als Aktion an
+            blocked:(!App.MustChoose)?null:"Wähle zuerst einen Spielstand oder lege einen neuen Hof an.");  // ↳ Übergibt (!App.MustChoose)?null:"Wähle zuerst einen…
+        Button(804,600,286,50,"Jetzt speichern",()=>App.Save(),  // ↳ Bietet „Jetzt speichern“ als Aktion an
+            blocked:(!App.MustChoose)?null:"Wähle zuerst einen Spielstand oder lege einen neuen Hof an.",primary:true);  // ↳ Übergibt (!App.MustChoose)?null:"Wähle zuerst einen…
+        Button(505,664,283,48,"Schaugarten testen",()=>App.GardenPreview=true,control:"Schaugarten");  // ↳ Bietet „Schaugarten testen“ als Aktion an
+        T("Freiwillig auf einem freien Platz",804,693,289,17,Fade);  // ↳ Zeichnet den Text „Freiwillig auf einem freien Platz“
+    }  // ↳ Ende von Profiles
+    void Help(){  // ↳ Definiert die Aktion Help
+        if(mindOpen&&App.Panel=="options"){IntelligenceWindow();return;}  // ↳ Führt den Zweig aus, wenn mindOpen&&App.Panel=="options"
+        if(soundOpen&&App.Panel=="options"){SoundWindow();return;}  // ↳ Führt den Zweig aus, wenn soundOpen&&App.Panel=="options"
+        if(App.Panel=="help"&&waterBook){WaterWindow();return;}  // ↳ Führt den Zweig aus, wenn App.Panel=="help"&&waterBook
+        if(App.Panel=="help"&&journey){JourneyWindow();return;}  // ↳ Führt den Zweig aus, wenn App.Panel=="help"&&journey
+        if(App.Panel!="help"){GameMenu();return;}  // ↳ Führt den Zweig aus, wenn App.Panel!="help"
+        Modal(405,104,790,684,"Bloom & Prosper    /    Dein Hof","Spielhilfe");  // ↳ Ruft Modal auf
+        string[] rows=["Beete wählen, eine Reihe ziehen und „Beete anlegen“ bestätigen.","Unter Saatgut eine Sorte wählen. Über die Beete ziehen.","Gießen holt bei Bedarf Wasser. Um Mitternacht wachsen versorgte Pflanzen.","Ernten wählen. Im Handel eine Charge und den Verkaufsort wählen.",$"Mit {App.Shortcut("build")} baust du auf eigenem Land. R dreht. {App.Shortcut("land")} öffnet den Landkauf.","Rechtsklick für Aktionen. Doppelklick zentriert die Ansicht.", $"WASD verschiebt, Rad zoomt. {App.Shortcut("camera")} öffnet Winkel und Touchpad-Hilfe.","Q / E drehen, Pfeile neigen. H zum Hof, F folgen. Auftrag anklicken für Fokus.","Tab zeigt die Region. Leertaste pausiert. 1 / 2 / 3 wählen das Tempo.",$"{App.Shortcut("farm")} zeigt den Betrieb. {App.Shortcut("ledger")} öffnet das Hofbuch. Strg + F durchsucht den Hof.","F2 Spielstände, F5 Speichern, F6 Fokus, F8 Sperrgründe, F9 Laden, F10 Fotomodus."];  // ↳ Initialisiert rows mit ["Beete wählen, eine Reihe ziehen und…
+        for(int i=0;i<rows.Length;i++)T(rows[i],441,242+i*42,719,19,Ink);  // ↳ Wiederholt den Schritt, solange i<rows.Length
+        Button(441,711,348,48,"Möglichkeiten am Hof",()=>OpenJourney(),true);  // ↳ Bietet „Möglichkeiten am Hof“ als Aktion an
+        Button(799,711,354,48,"Weiterspielen",()=>App.Open(""));  // ↳ Bietet „Weiterspielen“ als Aktion an
+    }  // ↳ Ende von Help
     // Spielmenü: eine ruhige Liste mit genau einer Haupthandlung und zwei Gruppen. Was das Spiel an
     // seinem Ort anbietet, steht nur dort: „Hof durchsuchen“ und „Regenstation“ unter „Mehr“, die
     // Lichtautomatik an der Hofleuchte, der Hauptschalter für den Ton unter „Ton und Musik“.
-    void GameMenu(){
-        const float x=572,w=456;
-        Modal(540,94,520,712,"Bloom & Prosper    /    Dein Hof","Spielmenü");
-        Button(x,218,w,52,"Weiterspielen    Esc",()=>App.Open(""),true,control:"Weiterspielen");
-        float y=298;
-        void Group(string title){T(title,x+4,y,w-8,14,Green);y+=18;}
+    void GameMenu(){  // ↳ Definiert die Aktion GameMenu
+        const float x=572,w=456;  // ↳ Legt x, w vom Typ float an
+        Modal(540,94,520,712,"Bloom & Prosper    /    Dein Hof","Spielmenü");  // ↳ Ruft Modal auf
+        Button(x,218,w,52,"Weiterspielen    Esc",()=>App.Open(""),true,control:"Weiterspielen");  // ↳ Bietet „Weiterspielen  Esc“ als Aktion an
+        float y=298;  // ↳ Initialisiert y mit 298
+        void Group(string title){T(title,x+4,y,w-8,14,Green);y+=18;}  // ↳ Definiert die lokale Funktion Group
         // Eine Zeile wie in der Navigation: Zeichen, Name und rechts das Kürzel. Öffnet sie ein
         // eigenes Fenster ohne Kürzel, steht dort der Pfeil der Navigation.
-        void Row(string icon,string title,string? key,Action run,string? id=null,string? advice=null){
-            var tint=Face(FaceRole.Navigation,new(x,y,w,42),id??title,run,false,true,advice);
-            Sign(icon,x+25,y+21,22,tint);
-            T(title,x+52,y+21,w-124,18,tint,false,true);
-            if(key!=null)Keycap(x+w-12,y+21,key,tint);
-            y+=44;
-        }
-        Group("SPIEL");
-        Row("save","Speichern","F5",()=>App.Save());
-        Row("people","Spielstände und Spielfigur","F2",()=>App.Open("profiles"),"Spielfigur und Spielstände");
-        Row("help","Spielhilfe","F1",()=>Explain("basics"));
-        y+=16;Group("EINSTELLUNGEN");
-        Row("settings","Bedienung und Tastenkürzel",KeyName(App.Shortcut("desk")),()=>App.Open("desk"),"Bedienung");
-        Row("sun","Grafik und Leistung","",()=>App.Open("graphics"),"Grafik");
-        Row("sound","Ton und Musik","",()=>soundOpen=true,advice:"Lautstärke für Musik, Umgebung, Arbeit und Hinweise. Dort schaltest du auch den Ton ganz ab.");
-        Row("leaf","Bloom Intelligence","",OpenMind,advice:"Lokales Modell, Zuständigkeiten und Gesprächsverlauf.");
+        void Row(string icon,string title,string? key,Action run,string? id=null,string? advice=null){  // ↳ Definiert die lokale Funktion Row
+            var tint=Face(FaceRole.Navigation,new(x,y,w,42),id??title,run,false,true,advice);  // ↳ Initialisiert tint mit Face(FaceRole.Navigation,new(x,y,w,42)…
+            Sign(icon,x+25,y+21,22,tint);  // ↳ Ruft Sign auf
+            T(title,x+52,y+21,w-124,18,tint,false,true);  // ↳ Ruft T auf
+            if(key!=null)Keycap(x+w-12,y+21,key,tint);  // ↳ Ruft Keycap auf, falls key!=null
+            y+=44;  // ↳ Ergänzt y um 44
+        }  // ↳ Ende von Row
+        Group("SPIEL");  // ↳ Ruft Group mit "SPIEL" auf
+        Row("save","Speichern","F5",()=>App.Save());  // ↳ Ruft Row auf
+        Row("people","Spielstände und Spielfigur","F2",()=>App.Open("profiles"),"Spielfigur und Spielstände");  // ↳ Ruft Row auf
+        Row("help","Spielhilfe","F1",()=>Explain("basics"));  // ↳ Ruft Row auf
+        y+=16;Group("EINSTELLUNGEN");  // ↳ Ergänzt y um 16
+        Row("settings","Bedienung und Tastenkürzel",KeyName(App.Shortcut("desk")),()=>App.Open("desk"),"Bedienung");  // ↳ Ruft Row auf
+        Row("sun","Grafik und Leistung","",()=>App.Open("graphics"),"Grafik");  // ↳ Ruft Row auf
+        Row("sound","Ton und Musik","",()=>soundOpen=true,advice:"Lautstärke für Musik, Umgebung, Arbeit und Hinweise. Dort schaltest du auch den Ton ganz ab.");  // ↳ Ruft Row auf
+        Row("leaf","Bloom Intelligence","",OpenMind,advice:"Lokales Modell, Zuständigkeiten und Gesprächsverlauf.");  // ↳ Ruft Row auf
         // Umschalter zeigen ihren Zustand zusätzlich zum Text über Schieber, Fläche und Messingmarke.
-        bool wide=DisplayServer.WindowGetMode()==DisplayServer.WindowMode.Fullscreen;
-        SwitchButton(x,y+6,w*.5f-5,44,"Vollbild    F11",()=>DisplayServer.WindowSetMode(wide?DisplayServer.WindowMode.Windowed:DisplayServer.WindowMode.Fullscreen),wide,size:17);
-        SwitchButton(x+w*.5f+5,y+6,w*.5f-5,44,"Kamera direkt",()=>{App.QuickCamera=!App.QuickCamera;App.Preferences();},App.QuickCamera,size:17,
-            advice:App.QuickCamera?"Die Kamera springt direkt zum Ziel. Ausgeschaltet gleitet sie weich nach.":"Die Kamera gleitet weich nach. Eingeschaltet springt sie direkt zum Ziel.");
-        y+=68;
-        DrawLine(new(x,y),new(x+w,y),Line,1.5f);
-        y+=12;
-        Row("exit","Speichern und beenden",null,App.Exit);
-    }
-}
+        bool wide=DisplayServer.WindowGetMode()==DisplayServer.WindowMode.Fullscreen;  // ↳ Initialisiert wide mit DisplayServer.WindowGetMode()=…
+        SwitchButton(x,y+6,w*.5f-5,44,"Vollbild    F11",()=>DisplayServer.WindowSetMode(wide?DisplayServer.WindowMode.Windowed:DisplayServer.WindowMode.Fullscreen),wide,size:17);  // ↳ Ruft SwitchButton auf
+        SwitchButton(x+w*.5f+5,y+6,w*.5f-5,44,"Kamera direkt",()=>{App.QuickCamera=!App.QuickCamera;App.Preferences();},App.QuickCamera,size:17,  // ↳ Ruft SwitchButton auf
+            advice:App.QuickCamera?"Die Kamera springt direkt zum Ziel. Ausgeschaltet gleitet sie weich nach.":"Die Kamera gleitet weich nach. Eingeschaltet springt sie direkt zum Ziel.");  // ↳ Übergibt App.QuickCamera?"Die Kamera springt direkt…
+        y+=68;  // ↳ Ergänzt y um 68
+        DrawLine(new(x,y),new(x+w,y),Line,1.5f);  // ↳ Ruft DrawLine auf
+        y+=12;  // ↳ Ergänzt y um 12
+        Row("exit","Speichern und beenden",null,App.Exit);  // ↳ Ruft Row auf
+    }  // ↳ Ende von GameMenu
+}  // ↳ Ende von Hud

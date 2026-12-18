@@ -1,74 +1,74 @@
-using Godot;
-namespace Tal;
+using Godot;  // ↳ Importiert Godot
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public partial class WeatherView
-{
-    internal void SkyLight(SolarCycle sun,float clouds,float distance)
-    {
-        if(!horizon.Visible)return;
+public partial class WeatherView  // ↳ Definiert die Klasse WeatherView
+{  // ↳ Beginn von WeatherView
+    internal void SkyLight(SolarCycle sun,float clouds,float distance)  // ↳ Definiert die Aktion SkyLight
+    {  // ↳ Beginn von SkyLight
+        if(!horizon.Visible)return;  // ↳ Beendet den Aufruf, falls !horizon.Visible
         // The cloud band is camera-centred. Keep it inside the far plane even on low.
-        horizon.Scale=Vector3.One*(distance/530f);
-        var mat=(ShaderMaterial)horizon.MaterialOverride;
-        mat.SetShaderParameter("sun_dir",sun.Direction);
-        mat.SetShaderParameter("sky_time",new Vector4(sun.Day,sun.Amber,sun.BlueHour,sun.Moon));
-        mat.SetShaderParameter("overcast",clouds);
-    }
-}
+        horizon.Scale=Vector3.One*(distance/530f);  // ↳ Setzt horizon.Scale auf Vector3.One*(distance/530f)
+        var mat=(ShaderMaterial)horizon.MaterialOverride;  // ↳ Initialisiert mat mit (ShaderMaterial)horizon.MaterialOverride
+        mat.SetShaderParameter("sun_dir",sun.Direction);  // ↳ Ruft mat.SetShaderParameter auf
+        mat.SetShaderParameter("sky_time",new Vector4(sun.Day,sun.Amber,sun.BlueHour,sun.Moon));  // ↳ Ruft mat.SetShaderParameter auf
+        mat.SetShaderParameter("overcast",clouds);  // ↳ Ruft mat.SetShaderParameter auf
+    }  // ↳ Ende von SkyLight
+}  // ↳ Ende von WeatherView
 
-public partial class WeatherView
-{
-    internal static Texture2D CloudNoise=>densityMap??=Density();
-}
+public partial class WeatherView  // ↳ Definiert die Klasse WeatherView
+{  // ↳ Beginn von WeatherView
+    internal static Texture2D CloudNoise=>densityMap??=Density();  // ↳ CloudNoise liefert densityMap??=Density()
+}  // ↳ Ende von WeatherView
 
-public partial class WorldView
-{
+public partial class WorldView  // ↳ Definiert die Klasse WorldView
+{  // ↳ Beginn von WorldView
     // Sun term of the engine's sky fog in the GL renderer: sRGB light colour through the same
     // cubic approximation as the GL shaders, times energy, PI and sun scatter. W carries the
     // aerial perspective. The sky shader adds it for the visible sky only.
-    static Vector4 SkySun(Color light,float energy,float scatter,float aerial){
-        if(scatter<=.001f)return new(0,0,0,aerial);
-        static float Linear(float c)=>c*(c*(c*.305306011f+.682171111f)+.012522878f);
-        float k=energy*Mathf.Pi*scatter;
-        return new(Linear(light.R)*k,Linear(light.G)*k,Linear(light.B)*k,aerial);
-    }
+    static Vector4 SkySun(Color light,float energy,float scatter,float aerial){  // ↳ Definiert SkySun mit Rückgabetyp Vector4
+        if(scatter<=.001f)return new(0,0,0,aerial);  // ↳ Liefert eine neue Instanz mit (0,0,0,aerial), falls scatter<=.001f
+        static float Linear(float c)=>c*(c*(c*.305306011f+.682171111f)+.012522878f);  // ↳ Definiert die lokale Funktion Linear
+        float k=energy*Mathf.Pi*scatter;  // ↳ Initialisiert k mit energy*Mathf.Pi*scatter
+        return new(Linear(light.R)*k,Linear(light.G)*k,Linear(light.B)*k,aerial);  // ↳ Liefert eine neue Instanz mit (Linear(light.R)*k,Linear(light.G)*k…
+    }  // ↳ Ende von SkySun
 
     // One small radiance map for the whole farm. The visible sun still follows
     // the precise orbit. Filtered light only changes appreciably over minutes.
-    static Shader? atmosphere;
-    ShaderMaterial? dome;
-    Vector4 skyBand,skyBeam;
-    bool showClouds;
-    internal int SkyChanges {get;private set;}
-    internal bool ReflectedSky=>env.ReflectedLightSource==Godot.Environment.ReflectionSource.Sky;
-    void SkyQuality(int light,int reflections,bool clouds){
-        var use=light>0||reflections>0;
-        env.BackgroundMode=use?Godot.Environment.BGMode.Sky:Godot.Environment.BGMode.Color;
-        env.AmbientLightSource=light==0?Godot.Environment.AmbientSource.Color:Godot.Environment.AmbientSource.Sky;
-        env.ReflectedLightSource=reflections==0?Godot.Environment.ReflectionSource.Disabled:Godot.Environment.ReflectionSource.Sky;
-        env.AmbientLightSkyContribution=light==0?0:light==1?.46f:.61f;
-        showClouds=clouds;
-        if(!use){PanoramaQuality(false);return;}
-        if(dome==null){
-            dome=new(){Shader=atmosphere??=new Shader{Code=Atmosphere}};
-            dome.SetShaderParameter("density_map",WeatherView.CloudNoise);
-            env.Sky=new Sky{SkyMaterial=dome,ProcessMode=Sky.ProcessModeEnum.Incremental};
-        }
-        PanoramaQuality(clouds&&Math.Max(light,reflections)>0);
-        env.Sky.RadianceSize=Math.Max(light,reflections) switch{
-            3=>Sky.RadianceSizeEnum.Size256,2=>Sky.RadianceSizeEnum.Size128,_=>Sky.RadianceSizeEnum.Size64 };
-    }
+    static Shader? atmosphere;  // ↳ Legt atmosphere vom Typ Shader? an
+    ShaderMaterial? dome;  // ↳ Legt dome vom Typ ShaderMaterial? an
+    Vector4 skyBand,skyBeam;  // ↳ Legt skyBand, skyBeam vom Typ Vector4 an
+    bool showClouds;  // ↳ Legt showClouds vom Typ bool an
+    internal int SkyChanges {get;private set;}  // ↳ Definiert die Eigenschaft SkyChanges vom Typ int
+    internal bool ReflectedSky=>env.ReflectedLightSource==Godot.Environment.ReflectionSource.Sky;  // ↳ ReflectedSky liefert env.ReflectedLightSource==Godot…
+    void SkyQuality(int light,int reflections,bool clouds){  // ↳ Definiert die Aktion SkyQuality
+        var use=light>0||reflections>0;  // ↳ Initialisiert use mit light>0||reflections>0
+        env.BackgroundMode=use?Godot.Environment.BGMode.Sky:Godot.Environment.BGMode.Color;  // ↳ Setzt env.BackgroundMode auf je nach use entweder Godot.Environment… oder Godot.Environment…
+        env.AmbientLightSource=light==0?Godot.Environment.AmbientSource.Color:Godot.Environment.AmbientSource.Sky;  // ↳ Setzt env.AmbientLightSource auf je nach light==0 entweder Godot.Environment… oder Godot.Environment…
+        env.ReflectedLightSource=reflections==0?Godot.Environment.ReflectionSource.Disabled:Godot.Environment.ReflectionSource.Sky;  // ↳ Setzt env.ReflectedLightSource auf je nach reflections==0 entweder Godot.Environment… oder Godot.Environment…
+        env.AmbientLightSkyContribution=light==0?0:light==1?.46f:.61f;  // ↳ Setzt env.AmbientLightSkyContributio… auf je nach light==0 entweder 0 oder light==1?.46f:…
+        showClouds=clouds;  // ↳ Setzt showClouds auf clouds
+        if(!use){PanoramaQuality(false);return;}  // ↳ Führt den Zweig aus, wenn !use
+        if(dome==null){  // ↳ Führt den Zweig aus, wenn dome==null
+            dome=new(){Shader=atmosphere??=new Shader{Code=Atmosphere}};  // ↳ Setzt dome auf eine neue Instanz mit ()
+            dome.SetShaderParameter("density_map",WeatherView.CloudNoise);  // ↳ Ruft dome.SetShaderParameter auf
+            env.Sky=new Sky{SkyMaterial=dome,ProcessMode=Sky.ProcessModeEnum.Incremental};  // ↳ Setzt env.Sky auf ein neues Objekt vom Typ Sky
+        }  // ↳ Ende von Bedingung dome==null
+        PanoramaQuality(clouds&&Math.Max(light,reflections)>0);  // ↳ Ruft PanoramaQuality auf
+        env.Sky.RadianceSize=Math.Max(light,reflections) switch{  // ↳ Setzt env.Sky.RadianceSize auf den passenden Fall für Math.Max(light,reflections)
+            3=>Sky.RadianceSizeEnum.Size256,2=>Sky.RadianceSizeEnum.Size128,_=>Sky.RadianceSizeEnum.Size64 };  // ↳ Für 3 gilt Sky.RadianceSizeEnum.Size256
+    }  // ↳ Ende von SkyQuality
 
-    void IlluminateSky(SolarCycle sun,float clouds,float winter){
-        if(dome==null||env.BackgroundMode!=Godot.Environment.BGMode.Sky)return;
-        var d=sun.Direction;
+    void IlluminateSky(SolarCycle sun,float clouds,float winter){  // ↳ Definiert die Aktion IlluminateSky
+        if(dome==null||env.BackgroundMode!=Godot.Environment.BGMode.Sky)return;  // ↳ Beendet den Aufruf, falls dome==null||env.BackgroundMode!=Godot…
+        var d=sun.Direction;  // ↳ Initialisiert d mit sun.Direction
         // Bound convolution work and avoid updating a cubemap while paused.
-        var beam=new Vector4(d.X,d.Y,d.Z,clouds);
-        var band=new Vector4(sun.Day,sun.Amber,winter,showClouds?1:0);
-        if(SkyChanges!=0&&skyBand.DistanceSquaredTo(band)<.0009f&&skyBeam.DistanceSquaredTo(beam)<.0016f)return;
-        dome.SetShaderParameter("solar",beam);
-        dome.SetShaderParameter("season",band);
-        skyBeam=beam;skyBand=band;SkyChanges++;
-    }
+        var beam=new Vector4(d.X,d.Y,d.Z,clouds);  // ↳ Initialisiert beam mit ein neues Objekt vom Typ Vector4
+        var band=new Vector4(sun.Day,sun.Amber,winter,showClouds?1:0);  // ↳ Initialisiert band mit ein neues Objekt vom Typ Vector4
+        if(SkyChanges!=0&&skyBand.DistanceSquaredTo(band)<.0009f&&skyBeam.DistanceSquaredTo(beam)<.0016f)return;  // ↳ Beendet den Aufruf, falls SkyChanges!=0&&skyBand.DistanceSquaredTo…
+        dome.SetShaderParameter("solar",beam);  // ↳ Ruft dome.SetShaderParameter auf
+        dome.SetShaderParameter("season",band);  // ↳ Ruft dome.SetShaderParameter auf
+        skyBeam=beam;skyBand=band;SkyChanges++;  // ↳ Setzt skyBeam auf beam
+    }  // ↳ Ende von IlluminateSky
 
     const string Atmosphere="""
         shader_type sky;
@@ -148,5 +148,5 @@ public partial class WorldView
                 COLOR=pow(max(radiance,vec3(0.)),vec3(2.2));
             #endif
         }
-        """;
-}
+        """;  // ↳ Ergänzt das Feld Atmosphere
+}  // ↳ Ende von WorldView

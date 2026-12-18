@@ -1,200 +1,200 @@
-"""Verknüpft bestehende BP-Themen, gezielte Prüfungen und offene Folgearbeiten."""
-from collections import Counter, defaultdict
-import re
-import csv
-import io
-import bestand
+"""Verknüpft bestehende BP-Themen, gezielte Prüfungen und offene Folgearbeiten."""  # ↳ Ergänzt den aktuellen Ausdruck um """Verknüpft bestehende BP-Themen…
+from collections import Counter, defaultdict  # ↳ Bindet collections import Counter, defaultdict ein.
+import re  # ↳ Bindet re ein.
+import csv  # ↳ Bindet csv ein.
+import io  # ↳ Bindet io ein.
+import bestand  # ↳ Bindet bestand ein.
 
-from arbeitsplan import DIR, STAND, inspect_sources
-from zuordnung import check, records, tsv
+from arbeitsplan import DIR, STAND, inspect_sources  # ↳ Bindet arbeitsplan import DIR, STAND, inspect_sources ein.
+from zuordnung import check, records, tsv  # ↳ Bindet zuordnung import check, records, tsv ein.
 
-AXES = ('Anforderung','Implementierung','Spielwelt','Bedienung','Grafik','Animation und Ton',
-        'Wirtschaft','Balancing','Performance','Spielstand','Automatiktests','Windows','Mensch')
-STATES = dict(S='Spielbar integriert',T='Teilweise implementiert',K='Technisch implementiert',
-              G='Geplant',H='Archiviert')
-FLAGS = dict(E='Wirtschaft',D='Spielstand',B='Bedienung',W='Spielwelt')
-OPEN = 'Ungeprüft'
-PART = 'Teilprobe'
-AUTO = 'Automatisiert geprüft'
-
-
-def words(value):
-    return [] if value=='–' else value.split()
+AXES = ('Anforderung','Implementierung','Spielwelt','Bedienung','Grafik','Animation und Ton',  # ↳ Setzt AXES auf ('Anforderung','Implementierung','…
+        'Wirtschaft','Balancing','Performance','Spielstand','Automatiktests','Windows','Mensch')  # ↳ Ergänzt den aktuellen Ausdruck um 'Wirtschaft','Balancing','Performanc…
+STATES = dict(S='Spielbar integriert',T='Teilweise implementiert',K='Technisch implementiert',  # ↳ Setzt STATES auf dict(S='Spielbar…
+              G='Geplant',H='Archiviert')  # ↳ Setzt G auf 'Geplant',H='Archiviert')
+FLAGS = dict(E='Wirtschaft',D='Spielstand',B='Bedienung',W='Spielwelt')  # ↳ Setzt FLAGS auf dict(E='Wirtschaft',D='Spielstand'…
+OPEN = 'Ungeprüft'  # ↳ Setzt OPEN auf 'Ungeprüft'
+PART = 'Teilprobe'  # ↳ Setzt PART auf 'Teilprobe'
+AUTO = 'Automatisiert geprüft'  # ↳ Setzt AUTO auf 'Automatisiert geprüft'
 
 
-def dimensions(state, probes, flags):
-    axes=dict.fromkeys(AXES,OPEN)
-    axes['Anforderung']='Archiviert' if state=='H' else 'Erfasst'
-    axes['Implementierung']=STATES[state]
-    check(set(flags)<=FLAGS.keys() and len(set(flags))==len(flags),'Unbekannte oder doppelte Prüfdimension')
-    client=any(r['type']=='Spiel' and r['line'] for r in probes)
-    check(state!='S' or client,'Spielbar ohne Clientprobe')
-    check(state not in 'GH' or not (probes or flags),'Plan oder Archiv mit aktivem Nachweis')
-    check(not flags or probes,'Teilprüfung ohne Probe')
-    if client:
-        axes['Spielwelt']=axes['Bedienung']=PART
-    verified={r['type'] for r in probes if r['line']}
-    if 'Bild' in verified: axes['Grafik']=PART
-    if 'Messung' in verified: axes['Performance']=PART
-    if 'EXE' in verified: axes['Windows']=PART
-    if probes and all(r['line'] for r in probes):
-        axes['Automatiktests']=AUTO
-        for flag in flags: axes[FLAGS[flag]]=PART
-    return axes
+def words(value):  # ↳ Definiert die Funktion words
+    return [] if value=='–' else value.split()  # ↳ Liefert [] if value=='–' else value.split()
 
 
-def parts(source,by,evidence,index=None):
-    seen=set()
-    titles=set()
-    entries=defaultdict(list)
-    for num,title,state,access,scope,todo,related,code,proof,flags,assets in source:
-        bp=num[:3]
-        check(re.fullmatch(r'\d{3}\.\d{2,}',num) and num not in seen and bp in by,'Ungültige Teil-ID '+num)
-        owner=by[bp]
-        titlekey=re.sub(r'\W+',' ',title.casefold()).strip()
-        check(titlekey and titlekey not in titles and todo.strip() not in ('','–'),'Doppelte Funktion oder fehlendes Ziel '+num)
-        check(state in STATES and owner['state'] not in ('Ersetzt','Vorgabe'),'Status '+num)
-        check(bool(words(code))==(state!='G') and (state!='S' or access not in ('','–')),'Fehlender Zugriff oder Code '+num)
-        check(bool(words(scope))==(state!='G'),'Fehlender oder widersprüchlicher Ist-Umfang '+num)
-        keys=words(proof)
-        deps=words(related)
-        check(set(keys)<=evidence.keys() and len(set(keys))==len(keys),'Ungültige Testzuordnung '+num)
-        check(set(deps)<=by.keys() and bp not in deps and len(set(deps))==len(deps),'Ungültige Abhängigkeit '+num)
-        check(len(set(words(code)))==len(words(code)),'Doppelte Prüfstelle '+num)
-        direct=['native/'+a for a in words(assets)]
-        check(len(direct)==len(set(direct)) and (not direct or state not in 'GH'),'Datenbezug '+num)
-        if index:
-            for file in direct:
-                index.verify(file,'')
-        links=[]
-        for ref in words(code):
-            path,func=ref.split(':')
-            path='native/'+path+('' if '.' in path else '.cs')
-            check(func and '..' not in path,'Symbol fehlt '+num)
-            if index:
-                hits=index.verify(path,func)
-                for hit in hits:
-                    links.append(dict(path=path,name=hit['symbol'],line=hit['line']))
-        probes=[evidence[key] for key in keys]
-        check(len({p['alias'] for p in probes})==len(keys),'Test über zwei Schlüssel '+num)
-        axes=dimensions(state,probes,words(flags))
-        entries[bp].append(dict(id='BP-'+num,title=title,ref=owner['id'],chapter=owner['chapter'],
-            priority=owner['priority'],origin=owner['origin'],state=STATES[state],axes=axes,
-            scope=scope,access=access,todo=todo,deps=['BP-'+k for k in deps],code=links,tests=keys,
-            estimate='Im Themenaufwand enthalten, einzeln ungeprüft',debt='Weitere Fehler ungeprüft',
-            assets=direct))
-        seen.add(num)
-        titles.add(titlekey)
-    return entries
+def dimensions(state, probes, flags):  # ↳ Definiert die Funktion dimensions
+    axes=dict.fromkeys(AXES,OPEN)  # ↳ Setzt axes auf dict.fromkeys(AXES,OPEN)
+    axes['Anforderung']='Archiviert' if state=='H' else 'Erfasst'  # ↳ Setzt axes['Anforderung'] auf 'Archiviert' if state=='H' else…
+    axes['Implementierung']=STATES[state]  # ↳ Setzt axes['Implementierung'] auf STATES[state]
+    check(set(flags)<=FLAGS.keys() and len(set(flags))==len(flags),'Unbekannte oder doppelte Prüfdimension')  # ↳ Prüft die Voraussetzung set(flags)<=FLAGS.keys() and…
+    client=any(r['type']=='Spiel' and r['line'] for r in probes)  # ↳ Setzt client auf any(r['type']=='Spiel' and…
+    check(state!='S' or client,'Spielbar ohne Clientprobe')  # ↳ Prüft die Voraussetzung state!='S' or client,'Spielbar ohne…
+    check(state not in 'GH' or not (probes or flags),'Plan oder Archiv mit aktivem Nachweis')  # ↳ Prüft die Voraussetzung state not in 'GH' or not (probes or…
+    check(not flags or probes,'Teilprüfung ohne Probe')  # ↳ Prüft die Voraussetzung not flags or probes,'Teilprüfung ohne Probe')
+    if client:  # ↳ Prüft die Bedingung client
+        axes['Spielwelt']=axes['Bedienung']=PART  # ↳ Setzt axes['Spielwelt'] auf axes['Bedienung']=PART
+    verified={r['type'] for r in probes if r['line']}  # ↳ Setzt verified auf {r['type'] for r in probes if…
+    if 'Bild' in verified: axes['Grafik']=PART  # ↳ Prüft die Bedingung 'Bild' in verified: axes['Grafik']=PART
+    if 'Messung' in verified: axes['Performance']=PART  # ↳ Prüft die Bedingung 'Messung' in verified: axes['Performance']=PART
+    if 'EXE' in verified: axes['Windows']=PART  # ↳ Prüft die Bedingung 'EXE' in verified: axes['Windows']=PART
+    if probes and all(r['line'] for r in probes):  # ↳ Prüft die Bedingung probes and all(r['line'] for r in probes)
+        axes['Automatiktests']=AUTO  # ↳ Setzt axes['Automatiktests'] auf AUTO
+        for flag in flags: axes[FLAGS[flag]]=PART  # ↳ Steuert die Schleife mit flag in flags: axes[FLAGS[flag]]=PART
+    return axes  # ↳ Liefert axes
 
 
-def parent(r,children):
+def parts(source,by,evidence,index=None):  # ↳ Definiert die Funktion parts
+    seen=set()  # ↳ Setzt seen auf set()
+    titles=set()  # ↳ Setzt titles auf set()
+    entries=defaultdict(list)  # ↳ Setzt entries auf defaultdict(list)
+    for num,title,state,access,scope,todo,related,code,proof,flags,assets in source:  # ↳ Steuert die Schleife mit num,title,state,access,scope,todo,related,code,p…
+        bp=num[:3]  # ↳ Setzt bp auf num[:3]
+        check(re.fullmatch(r'\d{3}\.\d{2,}',num) and num not in seen and bp in by,'Ungültige Teil-ID '+num)  # ↳ Prüft die Voraussetzung re.fullmatch(r'\d{3}\.\d{2,}',num) and num not…
+        owner=by[bp]  # ↳ Setzt owner auf by[bp]
+        titlekey=re.sub(r'\W+',' ',title.casefold()).strip()  # ↳ Setzt titlekey auf re.sub(r'\W+','…
+        check(titlekey and titlekey not in titles and todo.strip() not in ('','–'),'Doppelte Funktion oder fehlendes Ziel '+num)  # ↳ Prüft die Voraussetzung titlekey and titlekey not in titles and…
+        check(state in STATES and owner['state'] not in ('Ersetzt','Vorgabe'),'Status '+num)  # ↳ Prüft die Voraussetzung state in STATES and owner['state'] not in…
+        check(bool(words(code))==(state!='G') and (state!='S' or access not in ('','–')),'Fehlender Zugriff oder Code '+num)  # ↳ Prüft die Voraussetzung bool(words(code))==(state!='G') and (state!='S'…
+        check(bool(words(scope))==(state!='G'),'Fehlender oder widersprüchlicher Ist-Umfang '+num)  # ↳ Prüft die Voraussetzung bool(words(scope))==(state!='G'),'Fehlender…
+        keys=words(proof)  # ↳ Setzt keys auf words(proof)
+        deps=words(related)  # ↳ Setzt deps auf words(related)
+        check(set(keys)<=evidence.keys() and len(set(keys))==len(keys),'Ungültige Testzuordnung '+num)  # ↳ Prüft die Voraussetzung set(keys)<=evidence.keys() and…
+        check(set(deps)<=by.keys() and bp not in deps and len(set(deps))==len(deps),'Ungültige Abhängigkeit '+num)  # ↳ Prüft die Voraussetzung set(deps)<=by.keys() and bp not in deps and…
+        check(len(set(words(code)))==len(words(code)),'Doppelte Prüfstelle '+num)  # ↳ Prüft die Voraussetzung len(set(words(code)))==len(words(code)),'Doppelt…
+        direct=['native/'+a for a in words(assets)]  # ↳ Setzt direct auf ['native/'+a for a in…
+        check(len(direct)==len(set(direct)) and (not direct or state not in 'GH'),'Datenbezug '+num)  # ↳ Prüft die Voraussetzung len(direct)==len(set(direct)) and (not direct…
+        if index:  # ↳ Prüft die Bedingung index
+            for file in direct:  # ↳ Steuert die Schleife mit file in direct
+                index.verify(file,'')  # ↳ Ruft index.verify auf.
+        links=[]  # ↳ Setzt links auf []
+        for ref in words(code):  # ↳ Steuert die Schleife mit ref in words(code)
+            path,func=ref.split(':')  # ↳ Ergänzt parts um path,func=ref.split(':')
+            path='native/'+path+('' if '.' in path else '.cs')  # ↳ Setzt path auf 'native/'+path+('' if '.' in path…
+            check(func and '..' not in path,'Symbol fehlt '+num)  # ↳ Prüft die Voraussetzung func and '..' not in path,'Symbol fehlt '+num)
+            if index:  # ↳ Prüft die Bedingung index
+                hits=index.verify(path,func)  # ↳ Setzt hits auf index.verify(path,func)
+                for hit in hits:  # ↳ Steuert die Schleife mit hit in hits
+                    links.append(dict(path=path,name=hit['symbol'],line=hit['line']))  # ↳ Ruft links.append auf.
+        probes=[evidence[key] for key in keys]  # ↳ Setzt probes auf [evidence[key] for key in keys]
+        check(len({p['alias'] for p in probes})==len(keys),'Test über zwei Schlüssel '+num)  # ↳ Prüft die Voraussetzung len({p['alias'] for p in…
+        axes=dimensions(state,probes,words(flags))  # ↳ Setzt axes auf dimensions(state,probes,words(flag…
+        entries[bp].append(dict(id='BP-'+num,title=title,ref=owner['id'],chapter=owner['chapter'],  # ↳ Ergänzt parts um entries[bp].append(dict(id='BP-'+num…
+            priority=owner['priority'],origin=owner['origin'],state=STATES[state],axes=axes,  # ↳ Setzt priority auf owner['priority'],origin=owner['or…
+            scope=scope,access=access,todo=todo,deps=['BP-'+k for k in deps],code=links,tests=keys,  # ↳ Setzt scope auf scope,access=access,todo=todo,deps…
+            estimate='Im Themenaufwand enthalten, einzeln ungeprüft',debt='Weitere Fehler ungeprüft',  # ↳ Setzt estimate auf 'Im Themenaufwand enthalten…
+            assets=direct))  # ↳ Setzt assets auf direct))
+        seen.add(num)  # ↳ Ruft seen.add auf.
+        titles.add(titlekey)  # ↳ Ruft titles.add auf.
+    return entries  # ↳ Liefert entries
+
+
+def parent(r,children):  # ↳ Definiert die Funktion parent
     # The declared scope is an upper bound. Never promote a parent through a single passing child.
-    values=Counter(c['state'] for c in children)
-    if children:
-        if set(values)<={STATES['G'],STATES['H']}:
-            r['state']='Geplant' if STATES['G'] in values else 'Altstand'
-        elif len(values)>1 or STATES['S'] not in values or r['state']!='Spielbarer Umfang':
-            r['state']='Teilumfang'
-        r['summary']=' · '.join(f'{v} × {k}' for k,v in values.items())
-    else:
-        r['summary']='Themenprüfung, fachliche Zerlegung offen'
-    r['children']=children
-    r['deps']=sorted({n for c in children for n in c['deps']})
-    axes=dict.fromkeys(AXES,OPEN)
-    axes['Anforderung']='Ersetzt' if r['state']=='Ersetzt' else 'Erfasst'
-    axes['Implementierung']=r['state']
-    if children:
-        for k in AXES[2:]:
-            hits=sum(c['axes'][k]!=OPEN for c in children)
-            if hits:
-                axes[k]=f'{hits}/{len(children)} mit Teilnachweis'
-    elif r['line']:
-        axes['Automatiktests']='Historische Probe' if r['type']=='Alt' else PART
-        if r['type']=='Spiel':axes['Spielwelt']=axes['Bedienung']=PART
-    r.update(axes=axes,logic=axes['Automatiktests'],integration=axes['Spielwelt'],quality=axes['Grafik'],
-             ux=axes['Bedienung'],performance=axes['Performance'],balance=axes['Balancing'],
-             windows=axes['Windows'],human=axes['Mensch'])
-    r['audit']=' · '.join(k+' – '+v for k,v in axes.items())
+    values=Counter(c['state'] for c in children)  # ↳ Setzt values auf Counter(c['state'] for c in…
+    if children:  # ↳ Prüft die Bedingung children
+        if set(values)<={STATES['G'],STATES['H']}:  # ↳ Prüft die Bedingung set(values)<={STATES['G'],STATES['H']}
+            r['state']='Geplant' if STATES['G'] in values else 'Altstand'  # ↳ Setzt r['state'] auf 'Geplant' if STATES['G'] in…
+        elif len(values)>1 or STATES['S'] not in values or r['state']!='Spielbarer Umfang':  # ↳ Prüft die Bedingung len(values)>1 or STATES['S'] not in values or…
+            r['state']='Teilumfang'  # ↳ Setzt r['state'] auf 'Teilumfang'
+        r['summary']=' · '.join(f'{v} × {k}' for k,v in values.items())  # ↳ Setzt r['summary'] auf ' · '.join(f'{v} × {k}' for k,v…
+    else:  # ↳ Verarbeitet den übrigen Fall.
+        r['summary']='Themenprüfung, fachliche Zerlegung offen'  # ↳ Setzt r['summary'] auf 'Themenprüfung, fachliche…
+    r['children']=children  # ↳ Setzt r['children'] auf children
+    r['deps']=sorted({n for c in children for n in c['deps']})  # ↳ Setzt r['deps'] auf sorted({n for c in children for n…
+    axes=dict.fromkeys(AXES,OPEN)  # ↳ Setzt axes auf dict.fromkeys(AXES,OPEN)
+    axes['Anforderung']='Ersetzt' if r['state']=='Ersetzt' else 'Erfasst'  # ↳ Setzt axes['Anforderung'] auf 'Ersetzt' if…
+    axes['Implementierung']=r['state']  # ↳ Setzt axes['Implementierung'] auf r['state']
+    if children:  # ↳ Prüft die Bedingung children
+        for k in AXES[2:]:  # ↳ Steuert die Schleife mit k in AXES[2:]
+            hits=sum(c['axes'][k]!=OPEN for c in children)  # ↳ Setzt hits auf sum(c['axes'][k]!=OPEN for c in…
+            if hits:  # ↳ Prüft die Bedingung hits
+                axes[k]=f'{hits}/{len(children)} mit Teilnachweis'  # ↳ Setzt axes[k] auf f'{hits}/{len(children)} mit…
+    elif r['line']:  # ↳ Prüft die Bedingung r['line']
+        axes['Automatiktests']='Historische Probe' if r['type']=='Alt' else PART  # ↳ Setzt axes['Automatiktests'] auf 'Historische Probe' if…
+        if r['type']=='Spiel':axes['Spielwelt']=axes['Bedienung']=PART  # ↳ Prüft die Bedingung r['type']=='Spiel':axes['Spielwelt']=axes['Bedie…
+    r.update(axes=axes,logic=axes['Automatiktests'],integration=axes['Spielwelt'],quality=axes['Grafik'],  # ↳ Ruft r.update auf.
+             ux=axes['Bedienung'],performance=axes['Performance'],balance=axes['Balancing'],  # ↳ Setzt ux auf axes['Bedienung'],performance=axes…
+             windows=axes['Windows'],human=axes['Mensch'])  # ↳ Setzt windows auf axes['Windows'],human=axes['Mensch…
+    r['audit']=' · '.join(k+' – '+v for k,v in axes.items())  # ↳ Setzt r['audit'] auf ' · '.join(k+' – '+v for k,v in…
 
 
-def textgroups(old,normal,source):
-    groups=defaultdict(list)
-    for o in old:groups[normal(o['title'])].append(o)
-    sets={v[0]['id'][0]+str(int(v[0]['id'][-4:])):v for v in groups.values() if len(v)>1}
-    choices={}
-    for key,decision,comment in source:
-        check(key in sets and key not in choices,'Doppelter oder veralteter Textanker '+key)
-        group=sets[key]
-        targets=sorted({r['ref'] for r in group})
-        treatment={o['valid'] for o in group}
-        expected='Querverweis' if len(targets)>1 else 'Folgeregel' if treatment!={'Gültig'} else 'Gemeinsames Thema'
-        check(decision==expected and (decision=='Gemeinsames Thema' or comment not in ('','-')),'Textgruppe neu beurteilen '+key)
-        notes={o['note'] for o in group if o['note']}
-        check(len(notes)<=1,'Mehrdeutige Konfliktregel '+key)
-        historical=len({o['old'] for o in group})>1
-        check(historical==bool(notes),'Historischer Statuskonflikt '+key)
-        reason=next(iter(notes),'')
-        if comment!='-':reason+=' '+comment
-        if not reason:reason='Eine fachliche Zuständigkeit. Alle Quellen bleiben einzeln prüfbar.'
-        choices[key]=dict(id=group[0]['id'],title=group[0]['title'],state=decision,refs=[o['id'] for o in group],
-                          targets=targets,reason=reason.strip(),conflict=historical)
-    check(choices.keys()==sets.keys(),'Unbewertete Textgruppe')
-    return list(choices.values())
+def textgroups(old,normal,source):  # ↳ Definiert die Funktion textgroups
+    groups=defaultdict(list)  # ↳ Setzt groups auf defaultdict(list)
+    for o in old:groups[normal(o['title'])].append(o)  # ↳ Steuert die Schleife mit o in old:groups[normal(o['title'])].append(o)
+    sets={v[0]['id'][0]+str(int(v[0]['id'][-4:])):v for v in groups.values() if len(v)>1}  # ↳ Setzt sets auf {v[0]['id'][0]+str(int(v[0]['id'][…
+    choices={}  # ↳ Setzt choices auf {}
+    for key,decision,comment in source:  # ↳ Steuert die Schleife mit key,decision,comment in source
+        check(key in sets and key not in choices,'Doppelter oder veralteter Textanker '+key)  # ↳ Prüft die Voraussetzung key in sets and key not in choices,'Doppelter…
+        group=sets[key]  # ↳ Setzt group auf sets[key]
+        targets=sorted({r['ref'] for r in group})  # ↳ Setzt targets auf sorted({r['ref'] for r in group})
+        treatment={o['valid'] for o in group}  # ↳ Setzt treatment auf {o['valid'] for o in group}
+        expected='Querverweis' if len(targets)>1 else 'Folgeregel' if treatment!={'Gültig'} else 'Gemeinsames Thema'  # ↳ Setzt expected auf 'Querverweis' if len(targets)>1…
+        check(decision==expected and (decision=='Gemeinsames Thema' or comment not in ('','-')),'Textgruppe neu beurteilen '+key)  # ↳ Prüft die Voraussetzung decision==expected and (decision=='Gemeinsames…
+        notes={o['note'] for o in group if o['note']}  # ↳ Setzt notes auf {o['note'] for o in group if…
+        check(len(notes)<=1,'Mehrdeutige Konfliktregel '+key)  # ↳ Prüft die Voraussetzung len(notes)<=1,'Mehrdeutige Konfliktregel '+key)
+        historical=len({o['old'] for o in group})>1  # ↳ Setzt historical auf len({o['old'] for o in group})>1
+        check(historical==bool(notes),'Historischer Statuskonflikt '+key)  # ↳ Prüft die Voraussetzung historical==bool(notes),'Historischer…
+        reason=next(iter(notes),'')  # ↳ Setzt reason auf next(iter(notes),'')
+        if comment!='-':reason+=' '+comment  # ↳ Prüft die Bedingung comment!='-':reason+=' '+comment
+        if not reason:reason='Eine fachliche Zuständigkeit. Alle Quellen bleiben einzeln prüfbar.'  # ↳ Prüft die Bedingung not reason:reason='Eine fachliche…
+        choices[key]=dict(id=group[0]['id'],title=group[0]['title'],state=decision,refs=[o['id'] for o in group],  # ↳ Setzt choices[key] auf dict(id=group[0]['id'],title=group…
+                          targets=targets,reason=reason.strip(),conflict=historical)  # ↳ Setzt targets auf targets,reason=reason.strip(),conf…
+    check(choices.keys()==sets.keys(),'Unbewertete Textgruppe')  # ↳ Prüft die Voraussetzung choices.keys()==sets.keys(),'Unbewertete…
+    return list(choices.values())  # ↳ Liefert list(choices.values())
 
 
-def attach(main, old, evidence, normal, write):
-    by={r['id'][3:]:r for r in main}
-    index,files,metrics=inspect_sources(by,evidence,write)
-    for k,r in by.items():
-        r['files']=sorted(x for x,v in files.items() if k in v['ids'])
-    entries=parts(records(DIR/'Funktionen.psv'),by,evidence,index)
-    for k,r in by.items():
-        parent(r,entries[k])
-    groups=textgroups(old,normal,records(DIR/'Textgruppen.psv'))
-    allparts=[p for r in main for p in r['children']]
-    previous={r['BP']:r for r in csv.DictReader(io.StringIO(
-        bestand.git('show',STAND['base']+':MECHANIKEN.tsv').decode()),delimiter='\t')}
-    earlier=list(csv.DictReader(io.StringIO(
-        bestand.git('show',STAND['base']+':docs/Hofgarten/Teilfunktionen.tsv').decode()),delimiter='\t'))
-    check({r['ID'] for r in earlier}<={r['id'] for r in allparts},'Historische Teilfunktion fehlt')
-    metrics['previousParts']=len(earlier)
-    metrics['previousParents']=len({r['Hauptthema'] for r in earlier})
-    metrics['previousAxes']=sum(axis in earlier[0] for axis in AXES)
-    check(set(previous)<={r['id'] for r in main},'Historisches Hauptthema fehlt')
-    for r in main:
-        oldrow=previous.get(r['id'])
-        r['was']=oldrow['Implementierung'] if oldrow else 'Neu'
-        r['review']='Status geändert' if r['was']!=r['state'] else 'Status gleich'
-        if oldrow and oldrow['Umfang und Zweck']!=r['scope']:r['review']+=' · Umfang geändert'
-    tasks=[]
-    valid={r['id']:r for r in main+allparts}
-    for rank,number,text in records(DIR/'Prioritaeten.psv'):
-        key='BP-'+number
-        check(key in valid and int(rank)==len(tasks)+1 and text,'Ungültige Priorität '+key)
-        tasks.append(dict(id=key,rank=int(rank),title=valid[key]['title'],todo=text))
-    check(len(tasks)==len({t['id'] for t in tasks})==10,'Prioritäten unvollständig')
-    cells=[['ID','Hauptthema','Name','Bereich','Ursprung','Priorität','Umfang und Nutzen','Voraussetzung und Zugang',
-            'Abhängigkeiten','Offen und nächstes Prüfkriterium','Fehler','Restaufwand','Symbole','Daten und Assets',
-            'Prüfstellen','Genaue Teilnachweise','Stand','Code','Interne Prüfung',*AXES]]
-    for c in allparts:
-        proof=[evidence[x] for x in c['tests']]
-        cells.append([c['id'],c['ref'],c['title'],c['chapter'],c['origin'],c['priority'],c['scope'],c['access'],
-           ' '.join(c['deps']),c['todo'],c['debt'],c['estimate'],
-           ' / '.join(v['path']+' '+v['name'] for v in c['code']),' '.join(c['assets']),
-           ' / '.join(r['check']+' '+r['method'] for r in proof),
-           ' / '.join(r['log']+' '+r['line'] for r in proof),STAND['version'],STAND['code'],STAND['day'],*c['axes'].values()])
-    write('docs/Hofgarten/Teilfunktionen.tsv',tsv(cells))
-    return dict(stand=STAND,tasks=tasks,groups=groups,evidence=evidence,axes=AXES,metrics=metrics,
-                parts=len(allparts),decomposed=sum(bool(v) for v in entries.values()))
+def attach(main, old, evidence, normal, write):  # ↳ Definiert die Funktion attach
+    by={r['id'][3:]:r for r in main}  # ↳ Setzt by auf {r['id'][3:]:r for r in main}
+    index,files,metrics=inspect_sources(by,evidence,write)  # ↳ Ergänzt attach um index,files,metrics=inspect_sources(…
+    for k,r in by.items():  # ↳ Steuert die Schleife mit k,r in by.items()
+        r['files']=sorted(x for x,v in files.items() if k in v['ids'])  # ↳ Setzt r['files'] auf sorted(x for x,v in files.items()…
+    entries=parts(records(DIR/'Funktionen.psv'),by,evidence,index)  # ↳ Setzt entries auf parts(records(DIR/'Funktionen.psv'…
+    for k,r in by.items():  # ↳ Steuert die Schleife mit k,r in by.items()
+        parent(r,entries[k])  # ↳ Ruft parent auf.
+    groups=textgroups(old,normal,records(DIR/'Textgruppen.psv'))  # ↳ Setzt groups auf textgroups(old,normal,records(DIR/…
+    allparts=[p for r in main for p in r['children']]  # ↳ Setzt allparts auf [p for r in main for p in…
+    previous={r['BP']:r for r in csv.DictReader(io.StringIO(  # ↳ Setzt previous auf {r['BP']:r for r in…
+        bestand.git('show',STAND['base']+':MECHANIKEN.tsv').decode()),delimiter='\t')}  # ↳ Ruft bestand.git auf.
+    earlier=list(csv.DictReader(io.StringIO(  # ↳ Setzt earlier auf list(csv.DictReader(io.StringIO(
+        bestand.git('show',STAND['base']+':docs/Hofgarten/Teilfunktionen.tsv').decode()),delimiter='\t'))  # ↳ Ruft bestand.git auf.
+    check({r['ID'] for r in earlier}<={r['id'] for r in allparts},'Historische Teilfunktion fehlt')  # ↳ Prüft die Voraussetzung {r['ID'] for r in earlier}<={r['id'] for r in…
+    metrics['previousParts']=len(earlier)  # ↳ Setzt metrics['previousParts'] auf len(earlier)
+    metrics['previousParents']=len({r['Hauptthema'] for r in earlier})  # ↳ Setzt metrics['previousParents'] auf len({r['Hauptthema'] for r in…
+    metrics['previousAxes']=sum(axis in earlier[0] for axis in AXES)  # ↳ Setzt metrics['previousAxes'] auf sum(axis in earlier[0] for axis…
+    check(set(previous)<={r['id'] for r in main},'Historisches Hauptthema fehlt')  # ↳ Prüft die Voraussetzung set(previous)<={r['id'] for r in…
+    for r in main:  # ↳ Steuert die Schleife mit r in main
+        oldrow=previous.get(r['id'])  # ↳ Setzt oldrow auf previous.get(r['id'])
+        r['was']=oldrow['Implementierung'] if oldrow else 'Neu'  # ↳ Setzt r['was'] auf oldrow['Implementierung'] if…
+        r['review']='Status geändert' if r['was']!=r['state'] else 'Status gleich'  # ↳ Setzt r['review'] auf 'Status geändert' if…
+        if oldrow and oldrow['Umfang und Zweck']!=r['scope']:r['review']+=' · Umfang geändert'  # ↳ Prüft die Bedingung oldrow and oldrow['Umfang und…
+    tasks=[]  # ↳ Setzt tasks auf []
+    valid={r['id']:r for r in main+allparts}  # ↳ Setzt valid auf {r['id']:r for r in main+allparts}
+    for rank,number,text in records(DIR/'Prioritaeten.psv'):  # ↳ Steuert die Schleife mit rank,number,text in…
+        key='BP-'+number  # ↳ Setzt key auf 'BP-'+number
+        check(key in valid and int(rank)==len(tasks)+1 and text,'Ungültige Priorität '+key)  # ↳ Prüft die Voraussetzung key in valid and int(rank)==len(tasks)+1 and…
+        tasks.append(dict(id=key,rank=int(rank),title=valid[key]['title'],todo=text))  # ↳ Ruft tasks.append auf.
+    check(len(tasks)==len({t['id'] for t in tasks})==10,'Prioritäten unvollständig')  # ↳ Prüft die Voraussetzung len(tasks)==len({t['id'] for t in…
+    cells=[['ID','Hauptthema','Name','Bereich','Ursprung','Priorität','Umfang und Nutzen','Voraussetzung und Zugang',  # ↳ Setzt cells auf [['ID','Hauptthema','Name','Bereic…
+            'Abhängigkeiten','Offen und nächstes Prüfkriterium','Fehler','Restaufwand','Symbole','Daten und Assets',  # ↳ Ergänzt attach um 'Abhängigkeiten','Offen und…
+            'Prüfstellen','Genaue Teilnachweise','Stand','Code','Interne Prüfung',*AXES]]  # ↳ Ergänzt attach um 'Prüfstellen','Genaue…
+    for c in allparts:  # ↳ Steuert die Schleife mit c in allparts
+        proof=[evidence[x] for x in c['tests']]  # ↳ Setzt proof auf [evidence[x] for x in c['tests']]
+        cells.append([c['id'],c['ref'],c['title'],c['chapter'],c['origin'],c['priority'],c['scope'],c['access'],  # ↳ Ruft cells.append auf.
+           ' '.join(c['deps']),c['todo'],c['debt'],c['estimate'],  # ↳ Ergänzt attach um '…
+           ' / '.join(v['path']+' '+v['name'] for v in c['code']),' '.join(c['assets']),  # ↳ Ergänzt attach um ' / '.join(v['path']+' '+v['name']…
+           ' / '.join(r['check']+' '+r['method'] for r in proof),  # ↳ Ergänzt attach um ' / '.join(r['check']+'…
+           ' / '.join(r['log']+' '+r['line'] for r in proof),STAND['version'],STAND['code'],STAND['day'],*c['axes'].values()])  # ↳ Ergänzt attach um ' / '.join(r['log']+' '+r['line']…
+    write('docs/Hofgarten/Teilfunktionen.tsv',tsv(cells))  # ↳ Ruft write auf.
+    return dict(stand=STAND,tasks=tasks,groups=groups,evidence=evidence,axes=AXES,metrics=metrics,  # ↳ Liefert dict(stand=STAND,tasks=tasks,groups=groups,evide…
+                parts=len(allparts),decomposed=sum(bool(v) for v in entries.values()))  # ↳ Setzt parts auf len(allparts),decomposed=sum(bool(…
 
 
-def summary(data):
-    m=data['metrics']
-    g=data['groups']
-    word=Counter(v['state'] for v in g)
-    delta=Counter(e['kind'] for e in m['change'])
-    s=STAND
+def summary(data):  # ↳ Definiert die Funktion summary
+    m=data['metrics']  # ↳ Setzt m auf data['metrics']
+    g=data['groups']  # ↳ Setzt g auf data['groups']
+    word=Counter(v['state'] for v in g)  # ↳ Setzt word auf Counter(v['state'] for v in g)
+    delta=Counter(e['kind'] for e in m['change'])  # ↳ Setzt delta auf Counter(e['kind'] for e in…
+    s=STAND  # ↳ Setzt s auf STAND
     report=f"""# Registerprüfung · {s['version']} · {s['day']}
 
 [Git-Vergleich]({s['repo']}/compare/{s['base']}...{s['code']}) · [Prüfstand]({s['repo']}/commit/{s['results']}) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-{s['version']}.tsv)
@@ -216,11 +216,11 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-"""
-    for before,after in zip(m['risksBefore'][::3],m['risks'][::3]):
-        report+=f'| {after[0]} | {before[1]} / {after[1]} | {after[2]} | {before[5]} / {after[5]} | [{after[4]}]({after[3]}) |\n'
-    report+='\nGezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.\n\n'
-    report+='## Nächste zehn Prüf- und Entwicklungsschritte\n\n'
-    for t in data['tasks']:
-        report+=f"{t['rank']}. **{t['id']} · {t['title']}** · {t['todo']}\n"
-    return report+'\n'
+"""  # ↳ Ergänzt summary um """
+    for before,after in zip(m['risksBefore'][::3],m['risks'][::3]):  # ↳ Steuert die Schleife mit before,after in…
+        report+=f'| {after[0]} | {before[1]} / {after[1]} | {after[2]} | {before[5]} / {after[5]} | [{after[4]}]({after[3]}) |\n'  # ↳ Aktualisiert report über += mit f'| {after[0]} | {before[1]} / {after[1]} |…
+    report+='\nGezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.\n\n'  # ↳ Aktualisiert report über += mit '\nGezählt werden Methodendeklarationen im…
+    report+='## Nächste zehn Prüf- und Entwicklungsschritte\n\n'  # ↳ Aktualisiert report über += mit '## Nächste zehn Prüf- und…
+    for t in data['tasks']:  # ↳ Steuert die Schleife mit t in data['tasks']
+        report+=f"{t['rank']}. **{t['id']} · {t['title']}** · {t['todo']}\n"  # ↳ Aktualisiert report über += mit f"{t['rank']}. **{t['id']} · {t['title']}** ·…
+    return report+'\n'  # ↳ Liefert report+'\n'

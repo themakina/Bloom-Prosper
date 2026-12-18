@@ -1,257 +1,257 @@
-using Bloom;
-namespace Tal;
+using Bloom;  // ↳ Importiert Bloom
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public sealed record Explanation(string Tags,string Steps,string Risk,string First,string Second)
-{
-    public string Index {get;}=DiscoverySearch.Normalize(Tags+" "+Steps+" "+Risk);
-    public static readonly IReadOnlyDictionary<string,Explanation> All=Read();
-    static Dictionary<string,Explanation> Read(){
-        using var stream=typeof(Explanation).Assembly.GetManifestResourceStream("Wegweiser.psv")!;
-        using var file=new StreamReader(stream);
-        Dictionary<string,Explanation> entries=[];
-        while(file.ReadLine() is {} line){
-            if(line.Trim().Length==0)continue;
-            var a=line.Split('|');
-            if(a.Length!=5||a.Any(string.IsNullOrWhiteSpace)||!Guidance.Key(a[0])||a[4].Split(',') is not [var first,var second]||
-               first==second||!entries.TryAdd(a[0],new(a[1],a[2],a[3],first,second)))
-                throw new InvalidDataException("Wegweiser · unvollständiges oder doppeltes Thema "+a[0]);
-        }
-        foreach(var (key,value) in entries)
-            if(!entries.ContainsKey(value.First)||!entries.ContainsKey(value.Second))
-                throw new InvalidDataException("Wegweiser · fehlender Querverweis bei "+key);
-        return entries;
-    }
-}
+public sealed record Explanation(string Tags,string Steps,string Risk,string First,string Second)  // ↳ Definiert den Datensatz Explanation
+{  // ↳ Beginn von Explanation
+    public string Index {get;}=DiscoverySearch.Normalize(Tags+" "+Steps+" "+Risk);  // ↳ Definiert die Eigenschaft Index vom Typ string
+    public static readonly IReadOnlyDictionary<string,Explanation> All=Read();  // ↳ Initialisiert All mit Read()
+    static Dictionary<string,Explanation> Read(){  // ↳ Definiert Read mit Rückgabetyp Dictionary<string,Explanation>
+        using var stream=typeof(Explanation).Assembly.GetManifestResourceStream("Wegweiser.psv")!;  // ↳ Initialisiert stream mit typeof(Explanation).Assembly…
+        using var file=new StreamReader(stream);  // ↳ Initialisiert file mit ein neues Objekt vom Typ StreamReader
+        Dictionary<string,Explanation> entries=[];  // ↳ Initialisiert entries mit []
+        while(file.ReadLine() is {} line){  // ↳ Wiederholt den Block, solange file.ReadLine() is {} line
+            if(line.Trim().Length==0)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls line.Trim().Length==0
+            var a=line.Split('|');  // ↳ Initialisiert a mit line.Split('|')
+            if(a.Length!=5||a.Any(string.IsNullOrWhiteSpace)||!Guidance.Key(a[0])||a[4].Split(',') is not [var first,var second]||  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls a.Length!=5||a.Any(string…
+               first==second||!entries.TryAdd(a[0],new(a[1],a[2],a[3],first,second)))  // ↳ Verknüpft die Teilausdrücke mit ==
+                throw new InvalidDataException("Wegweiser · unvollständiges oder doppeltes Thema "+a[0]);  // ↳ Lehnt die Eingabe mit InvalidDataException ab
+        }  // ↳ Ende von while-Schleife
+        foreach(var (key,value) in entries)  // ↳ Setzt Read fort
+            if(!entries.ContainsKey(value.First)||!entries.ContainsKey(value.Second))  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls !entries.ContainsKey(value.First…
+                throw new InvalidDataException("Wegweiser · fehlender Querverweis bei "+key);  // ↳ Lehnt die Eingabe mit InvalidDataException ab
+        return entries;  // ↳ Liefert entries
+    }  // ↳ Ende von Read
+}  // ↳ Ende von Explanation
 
-public enum HelpLevel { Einsteiger,Standard,Experte,Individuell }
-public sealed record LessonStep(string Topic,string Task,Func<Valley,bool> Met)
-{
-    internal string? Signal {get;init;}
-}
-public sealed record LessonRecord(decimal Initial=0,int Skipped=0,bool Recorded=false);
-public sealed record Walkthrough(string Name,params LessonStep[] Steps);
-public sealed record GuidanceOptions
-{
-    public HelpLevel Level {get;init;}=HelpLevel.Standard;
-    public bool Tips {get;init;}=true;
-    public bool Advice {get;init;}=true;
-    public bool Prompt {get;init;}=true;
-    public string Pinned {get;init;}="";
-    public string Course {get;init;}="";
-    public Dictionary<string,int> Steps {get;init;}=[];
-    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public Dictionary<string,LessonRecord>? Records {get;init;}
-    public LessonRecord Progress(string key)=>Records?.GetValueOrDefault(key)??new();
-    public List<string> Read {get;init;}=[];
-    public List<string> Stars {get;init;}=[];
-    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public ReadingList? Library {get;init;}
-    [System.Text.Json.Serialization.JsonIgnore] public ReadingList Shelf=>Library??new();
-    public bool Valid(){
-        static bool Known(string key)=>key!=null&&Explanation.All.ContainsKey(key);
-        static bool Topics(List<string> keys)=>keys is {Count:<=128}&&keys.All(Known)&&keys.Distinct().Count()==keys.Count;
-        return (Library==null||Library.Valid())&&Enum.IsDefined(Level)&&Topics(Read)&&Topics(Stars)&&(Pinned==""||Known(Pinned))&&
-            Steps!=null&&Steps.Count<=Valley.Courses.Count&&Steps.All(k=>Valley.Courses.TryGetValue(k.Key,out var c)&&k.Value>=0&&k.Value<=c.Steps.Length)&&
-            (Course==""||Course!=null&&Steps.ContainsKey(Course))&&
-            (Records==null||Records.Count<=Steps.Count&&Records.All(pair=>Steps.TryGetValue(pair.Key,out int stage)&&
-                pair.Value is {Initial:>=0,Skipped:>=0} r&&r.Skipped<(1<<stage)&&
-                (!r.Recorded||Valley.Courses[pair.Key].Steps.ElementAtOrDefault(stage)?.Signal!=null)));
-    }
-}
+public enum HelpLevel { Einsteiger,Standard,Experte,Individuell }  // ↳ Definiert die Aufzählung HelpLevel
+public sealed record LessonStep(string Topic,string Task,Func<Valley,bool> Met)  // ↳ Definiert den Datensatz LessonStep
+{  // ↳ Beginn von LessonStep
+    internal string? Signal {get;init;}  // ↳ Definiert die Eigenschaft Signal vom Typ string?
+}  // ↳ Ende von LessonStep
+public sealed record LessonRecord(decimal Initial=0,int Skipped=0,bool Recorded=false);  // ↳ Definiert den Datensatz LessonRecord
+public sealed record Walkthrough(string Name,params LessonStep[] Steps);  // ↳ Definiert den Datensatz Walkthrough
+public sealed record GuidanceOptions  // ↳ Definiert den Datensatz GuidanceOptions
+{  // ↳ Beginn von GuidanceOptions
+    public HelpLevel Level {get;init;}=HelpLevel.Standard;  // ↳ Definiert die Eigenschaft Level vom Typ HelpLevel
+    public bool Tips {get;init;}=true;  // ↳ Definiert die Eigenschaft Tips vom Typ bool
+    public bool Advice {get;init;}=true;  // ↳ Definiert die Eigenschaft Advice vom Typ bool
+    public bool Prompt {get;init;}=true;  // ↳ Definiert die Eigenschaft Prompt vom Typ bool
+    public string Pinned {get;init;}="";  // ↳ Definiert die Eigenschaft Pinned vom Typ string
+    public string Course {get;init;}="";  // ↳ Definiert die Eigenschaft Course vom Typ string
+    public Dictionary<string,int> Steps {get;init;}=[];  // ↳ Definiert die Eigenschaft Steps vom Typ Dictionary<string,int>
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]  // ↳ Definiert die Eigenschaft Records vom Typ Dictionary<string,LessonRecord>?
+    public Dictionary<string,LessonRecord>? Records {get;init;}  // ↳ Ergänzt die Deklaration von Records
+    public LessonRecord Progress(string key)=>Records?.GetValueOrDefault(key)??new();  // ↳ Progress liefert Records?.GetValueOrD… oder ersatzweise new()
+    public List<string> Read {get;init;}=[];  // ↳ Definiert die Eigenschaft Read vom Typ List<string>
+    public List<string> Stars {get;init;}=[];  // ↳ Definiert die Eigenschaft Stars vom Typ List<string>
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]  // ↳ Definiert die Eigenschaft Library vom Typ ReadingList?
+    public ReadingList? Library {get;init;}  // ↳ Ergänzt die Deklaration von Library
+    [System.Text.Json.Serialization.JsonIgnore] public ReadingList Shelf=>Library??new();  // ↳ Shelf liefert Library oder ersatzweise new()
+    public bool Valid(){  // ↳ Definiert Valid mit Rückgabetyp bool
+        static bool Known(string key)=>key!=null&&Explanation.All.ContainsKey(key);  // ↳ Definiert die lokale Funktion Known
+        static bool Topics(List<string> keys)=>keys is {Count:<=128}&&keys.All(Known)&&keys.Distinct().Count()==keys.Count;  // ↳ Definiert die lokale Funktion Topics
+        return (Library==null||Library.Valid())&&Enum.IsDefined(Level)&&Topics(Read)&&Topics(Stars)&&(Pinned==""||Known(Pinned))&&  // ↳ Liefert (Library==null||Library.Valid())&&Enum…
+            Steps!=null&&Steps.Count<=Valley.Courses.Count&&Steps.All(k=>Valley.Courses.TryGetValue(k.Key,out var c)&&k.Value>=0&&k.Value<=c.Steps.Length)&&  // ↳ Verknüpft die Teilausdrücke mit !=
+            (Course==""||Course!=null&&Steps.ContainsKey(Course))&&  // ↳ Vervollständigt den Rückgabewert von Valid
+            (Records==null||Records.Count<=Steps.Count&&Records.All(pair=>Steps.TryGetValue(pair.Key,out int stage)&&  // ↳ Vervollständigt den Rückgabewert von Valid
+                pair.Value is {Initial:>=0,Skipped:>=0} r&&r.Skipped<(1<<stage)&&  // ↳ Ergänzt die Argumente von Records.All
+                (!r.Recorded||Valley.Courses[pair.Key].Steps.ElementAtOrDefault(stage)?.Signal!=null)));  // ↳ Ergänzt die Argumente von Records.All
+    }  // ↳ Ende von Valid
+}  // ↳ Ende von GuidanceOptions
 
-public sealed partial class Valley
-{
+public sealed partial class Valley  // ↳ Definiert die Klasse Valley
+{  // ↳ Beginn von Valley
     // Course progress is evidence, never authority to move, buy or consume.
-    static LessonStep AfterAction(string topic,string task,string signal)=>
-        new(topic,task,v=>v.HelpState.Progress(v.HelpState.Course).Recorded){Signal=signal};
-    decimal InitialValue(string key)=>key switch{
-        "pump_auto"=>S.Water.Pumped,
-        "move"=>S.Flow?.Transfers??0,
-        "first" or "morning"=>F.Stats.GetValueOrDefault("harvests"),
-        "sale" or "start"=>F.Stats.GetValueOrDefault("revenue"),
-        "tree"=>S.Retail?.Planted?.Values.Sum(i=>(decimal)i)??0,
-        "build"=>S.Retail?.Built?.Values.Sum(i=>(decimal)i)??0,
-        "research"=>Diary.Trials?.Serial??0,
-        "flock"=>F.Stats.GetValueOrDefault("eggs"),
-        "compost"=>Bin?.Made??0,
-        "crew"=>S.Staff?.Tasks??0,
-        _=>0
-    };
-    bool Increased(string key)=>InitialValue(key)>HelpState.Progress(key).Initial;
-    internal void RecordStep(string signal){
-        if(S.Guide?.Help is not {Course.Length:>0} h||Lesson?.Signal!=signal)return;
-        var record=h.Progress(h.Course);
-        if(!record.Recorded)ConfigureGuide(h with{Records=new(h.Records??[]){[h.Course]=record with{Recorded=true}}});
-    }
+    static LessonStep AfterAction(string topic,string task,string signal)=>  // ↳ AfterAction liefert eine neue Instanz mit (topic,task,v=>v.HelpState.Progress(v…
+        new(topic,task,v=>v.HelpState.Progress(v.HelpState.Course).Recorded){Signal=signal};  // ↳ Ergänzt die Deklaration von AfterAction
+    decimal InitialValue(string key)=>key switch{  // ↳ InitialValue liefert den passenden Fall für key
+        "pump_auto"=>S.Water.Pumped,  // ↳ Für "pump_auto" gilt S.Water.Pumped
+        "move"=>S.Flow?.Transfers??0,  // ↳ Für "move" gilt S.Flow?.Transfers oder ersatzweise 0
+        "first" or "morning"=>F.Stats.GetValueOrDefault("harvests"),  // ↳ Für "first" or "morning" gilt F.Stats.GetValueOrDefault("harvests")
+        "sale" or "start"=>F.Stats.GetValueOrDefault("revenue"),  // ↳ Für "sale" or "start" gilt F.Stats.GetValueOrDefault("revenue")
+        "tree"=>S.Retail?.Planted?.Values.Sum(i=>(decimal)i)??0,  // ↳ Für "tree" gilt S.Retail?.Planted?… oder ersatzweise 0
+        "build"=>S.Retail?.Built?.Values.Sum(i=>(decimal)i)??0,  // ↳ Für "build" gilt S.Retail?.Built?… oder ersatzweise 0
+        "research"=>Diary.Trials?.Serial??0,  // ↳ Für "research" gilt Diary.Trials?.Serial oder ersatzweise 0
+        "flock"=>F.Stats.GetValueOrDefault("eggs"),  // ↳ Für "flock" gilt F.Stats.GetValueOrDefault("eggs")
+        "compost"=>Bin?.Made??0,  // ↳ Für "compost" gilt Bin?.Made oder ersatzweise 0
+        "crew"=>S.Staff?.Tasks??0,  // ↳ Für "crew" gilt S.Staff?.Tasks oder ersatzweise 0
+        _=>0  // ↳ Für _ gilt 0
+    };  // ↳ Ende von InitialValue
+    bool Increased(string key)=>InitialValue(key)>HelpState.Progress(key).Initial;  // ↳ Increased liefert InitialValue(key)>HelpState.Progress(key)…
+    internal void RecordStep(string signal){  // ↳ Definiert die Aktion RecordStep
+        if(S.Guide?.Help is not {Course.Length:>0} h||Lesson?.Signal!=signal)return;  // ↳ Beendet den Aufruf, falls S.Guide?.Help is not {Course.Length:>0}…
+        var record=h.Progress(h.Course);  // ↳ Initialisiert record mit h.Progress(h.Course)
+        if(!record.Recorded)ConfigureGuide(h with{Records=new(h.Records??[]){[h.Course]=record with{Recorded=true}}});  // ↳ Ruft ConfigureGuide auf, falls !record.Recorded
+    }  // ↳ Ende von RecordStep
     // A view lesson is satisfied only by the matching panel. It cannot certify simulation work.
-    public bool VisitGuideView(string page){
-        if(page is not ("rules" or "instalments" or "night" or "seed_demand" or "camera" or "turn" or "soil" or "cold" or "plans" or "history")||Lesson?.Signal!="view_"+page)return false;
-        RecordStep("view_"+page);
-        return CheckLesson();
-    }
-    public static readonly IReadOnlyDictionary<string,Walkthrough> Courses=new Dictionary<string,Walkthrough>{
+    public bool VisitGuideView(string page){  // ↳ Definiert VisitGuideView mit Rückgabetyp bool
+        if(page is not ("rules" or "instalments" or "night" or "seed_demand" or "camera" or "turn" or "soil" or "cold" or "plans" or "history")||Lesson?.Signal!="view_"+page)return false;  // ↳ Liefert false, falls page is not ("rules" or "instalments" or…
+        RecordStep("view_"+page);  // ↳ Ruft RecordStep mit "view_"+page auf
+        return CheckLesson();  // ↳ Liefert CheckLesson()
+    }  // ↳ Ende von VisitGuideView
+    public static readonly IReadOnlyDictionary<string,Walkthrough> Courses=new Dictionary<string,Walkthrough>{  // ↳ Initialisiert Courses mit ein neues Objekt vom Typ Dictionary<string,Walkthrough>
         // Der Einstieg zählt vorhandene Beete und Vorräte mit. Nur der Erlös muss neu entstehen.
-        ["start"]=new("Dein erster Verkauf",
-            new("garden","Lege mit „Beete“ dein erstes Beet an.",v=>v.F.Tiles.Count>0||v.Harvested()),
-            new("sow","Säe über „Saatgut“ auf dem freien Beet aus.",v=>v.F.Tiles.Any(t=>t.Crop!="")||v.Harvested()),
-            new("water","Gieße die Saat mit „Gießen“.",v=>v.F.Tiles.Any(t=>t.Crop!=""&&(v.Game.Wet(t)||t.Ready||v.S.Water.Need(t)==0))||v.Harvested()),
-            new("rest","Überbrücke die Nächte mit „Ausruhen“, bis das Beet reif ist.",v=>v.F.Tiles.Any(t=>t.Ready)||v.Harvested()),
-            new("harvest","Ernte das reife Beet und warte, bis die Ware im Haus liegt.",v=>v.InHand==0&&v.S.Lots.Any(l=>v.Uncommitted(l)>0)||v.Selling||v.Increased("start")),
-            new("sale","Öffne „Handel“ und bringe die Ware zum Markt.",v=>v.Selling||v.Increased("start")),
-            new("sale","Warte auf die Übergabe, bis der Erlös in der Kasse steht.",v=>v.Increased("start"))),
+        ["start"]=new("Dein erster Verkauf",  // ↳ Setzt ["start"] auf eine neue Instanz mit ("Dein erster Verkauf", new("garden","Lege…
+            new("garden","Lege mit „Beete“ dein erstes Beet an.",v=>v.F.Tiles.Count>0||v.Harvested()),  // ↳ Übergibt new("garden","Lege mit „Beete“ dein erstes…
+            new("sow","Säe über „Saatgut“ auf dem freien Beet aus.",v=>v.F.Tiles.Any(t=>t.Crop!="")||v.Harvested()),  // ↳ Übergibt new("sow","Säe über „Saatgut“ auf dem…
+            new("water","Gieße die Saat mit „Gießen“.",v=>v.F.Tiles.Any(t=>t.Crop!=""&&(v.Game.Wet(t)||t.Ready||v.S.Water.Need(t)==0))||v.Harvested()),  // ↳ Übergibt new("water","Gieße die Saat mit „Gießen“."…
+            new("rest","Überbrücke die Nächte mit „Ausruhen“, bis das Beet reif ist.",v=>v.F.Tiles.Any(t=>t.Ready)||v.Harvested()),  // ↳ Übergibt new("rest","Überbrücke die Nächte mit…
+            new("harvest","Ernte das reife Beet und warte, bis die Ware im Haus liegt.",v=>v.InHand==0&&v.S.Lots.Any(l=>v.Uncommitted(l)>0)||v.Selling||v.Increased("start")),  // ↳ Übergibt new("harvest","Ernte das reife Beet und…
+            new("sale","Öffne „Handel“ und bringe die Ware zum Markt.",v=>v.Selling||v.Increased("start")),  // ↳ Übergibt new("sale","Öffne „Handel“ und bringe die…
+            new("sale","Warte auf die Übergabe, bis der Erlös in der Kasse steht.",v=>v.Increased("start"))),  // ↳ Übergibt new("sale","Warte auf die Übergabe, bis…
         // Der zweite Abschnitt zählt vorhandene Beete, Einkäufe und Verkäufe mit. Auf einem laufenden Hof ist er sofort erfüllt.
-        ["grow"]=new("Dein Hof wächst",
-            new("garden","Lege mit „Beete“ weitere Beete an, bis es drei sind.",v=>v.F.Tiles.Count>=StarterBeds||v.Established),
-            new("sow","Säe auf jedem freien Beet aus und gieße die Saat.",v=>v.Tended||v.Established),
-            new("supplies","Kaufe über „Handel“ Saatgut nach und bezahle im Fachmarkt.",v=>v.PendingPurchase!=null||v.HasBought||v.Established),
-            new("pickup","Hole den Einkauf ab, bis er am Haus abgeladen ist.",v=>v.HasBought||v.Established),
-            new("sale","Ernte, verkaufe und säe neu, bis vier Stück verkauft sind.",v=>v.Established)),
-        ["shop"]=new("Erster Einkauf",
-            new("shopping_walk","Besuche den Markt und gehe zur Wagenstation.",v=>v.Hall.Indoors(v.Player.At)||v.Cart!=null||v.PendingPurchase is {InHall:true}),
-            new("shopping_walk","Leihe an der Station einen Handkorb oder Wagen.",v=>v.Cart!=null||v.PendingPurchase is {InHall:true}),
-            new("shopping_walk","Klicke ein Regal an und packe eine Ware ein.",v=>v.Cart?.Lines.Count>0||v.PendingPurchase is {InHall:true}),
-            new("checkout","Gehe zur Kasse, prüfe die Summe und bezahle.",v=>v.PendingPurchase is {InHall:true}),
-            new("pickup","Starte an der Ausgabe die Fahrt und warte aufs Verladen.",v=>v.PendingPurchase is {OnBoard:>0} or {Delivered:>0}||v.PendingPurchase==null&&v.S.Retail?.LastSlip!=null),
-            new("pickup","Bringe den ganzen Einkauf ans Ziel. Restmenge abholen.",v=>v.PendingPurchase==null&&v.S.Retail?.LastSlip!=null)),
-        ["first"]=new("Vom Beet zur Ernte",
-            new("garden","Ziehe dein erstes Beet und bestätige den Arbeitsauftrag.",v=>v.F.Tiles.Count>0),
-            new("sow","Wähle Saatgut und bestelle ein freies Beet.",v=>v.F.Tiles.Any(t=>t.Crop!="")),
-            new("water","Versorge die Saat oder nutze den Regen.",v=>v.F.Tiles.Any(t=>t.Crop!=""&&(v.Game.Wet(t)||t.Ready||v.S.Water.Need(t)==0))),
-            new("rest","Halte die Kultur über Nacht versorgt, bis sie reif ist.",v=>v.F.Tiles.Any(t=>t.Ready)),
-            new("harvest","Ernte ein reifes Beet und prüfe den Bestand.",v=>v.Increased("first"))),
-        ["sale"]=new("Verkauf im Dorf",
-            new("stock","Lagere eine freie Charge ein.",v=>v.S.Lots.Any(l=>v.Uncommitted(l)>0)),
-            new("sale","Wähle im Handel Ware und Käufer. Warte die Übergabe ab.",v=>v.Increased("sale"))),
-        ["water"]=new("Wasser untersuchen",
-            new("mixture","Öffne das Wasserbuch und aktiviere die Bilanz.",v=>v.S.Water.Quality!=null),
-            AfterAction("mixture","Prüfe die Gebühr und nimm eine Wasserprobe.","water_sample")),
-        ["build"]=new("Ein Gebäude selbst bauen",
-            new("construction","Wähle Eigenbau und stecke den Grundriss ab.",v=>v.S.Sites.Any(b=>b.Kind=="yard")),
-            new("construction","Liefere ein passendes Teil zum Bauplatz.",v=>v.S.Retail?.Works?.Values.Any(a=>a.Delivered.Values.Any(n=>n>0))==true),
-            new("construction","Montiere die Teile bis zur Fertigstellung.",v=>v.Increased("build"))),
-        ["staff"]=new("Unterstützung für den Markt",
-            new("staff","Prüfe Miras Schichtpreis und buche nur bei Bedarf.",v=>v.Shift),
-            new("staff","Lass Mira eine Marktfahrt übernehmen.",v=>v.S.Trips>0)),
-        ["crew"]=new("Personal für Garten und Ernte",
-            new("crew","Öffne „Mehr“ und „Personal“. Stelle unter „Bewerbungen“ jemanden ein.",v=>v.Crew.Any()),
-            new("crew","Buche eine Schicht oder nutze den Dienstplan. Warte auf den Schichtbeginn.",v=>v.Crew.Any(w=>w.OnDuty)||v.Increased("crew")),
-            new("crew","Lass eine Hofarbeit erledigen: selbstständig oder über „Aufgaben“.",v=>v.Increased("crew"))),
-        ["kitchen"]=new("Für die Küche vorbereiten",
-            new("kitchen","Richte eine Einkochküche mit Zugang ein.",v=>v.S.Sites.Any(b=>b.Owner==0&&b.Kind=="kitchen")),
-            new("supplies","Besorge ein passendes leeres Glas.",v=>v.OwnsPack(true))),
-        ["tree"]=new("Ein Apfelbaum für den Hof",
-            new("supplies","Hole einen Apfeljungbaum am Markt ab.",v=>v.OwnsPack(false)),
-            new("apple","Setze den Jungbaum aus dem Lager in den Garten.",v=>v.Increased("tree"))),
-        ["round"]=new("Mehrere Regale in einem Gang",
-            new("shopping_route","Speichere eine Liste mit mindestens zwei Artikeln.",v=>v.S.Retail?.List.Count>=2),
-            new("shopping_walk","Leihe einen Wagen an der Station.",v=>v.Cart!=null),
-            AfterAction("shopping_route","Öffne die Route und starte deinen Rundgang.","round_started"),
-            new("checkout","Warte mit gefülltem Wagen an der Kasse.",v=>v.Cart?.Lines.Count>0&&v.Player.At==v.Hall.Checkout&&!v.Busy),
-            new("checkout","Prüfe die Summe und bezahle am Schalter.",v=>v.PendingPurchase is {InHall:true}),
-            new("pickup","Transportiere die Ware bis zur letzten Entladung.",v=>v.PendingPurchase==null&&v.S.Retail?.LastSlip!=null)),
-        ["supply"]=new("Saatgut vom Markt ins Beet",
-            AfterAction("seed_plan","Prüfe im Saatmenü Bedarf und Packungsgrößen.","view_seed_demand"),
-            new("garden","Bereite ein leeres Beet vor.",v=>v.F.Tiles.Any(t=>t.Crop=="")),
-            new("seed_plan","Nutze den Vorrat oder besorge eine freie Portion.",v=>v.F.Seeds.Any(p=>p.Value>0&&Content.Crop(p.Key)&&v.FreeSeed(p.Key)>0)),
-            AfterAction("sow","Wähle die Kultur und säe auf dem Beet aus.","sow")),
-        ["finance"]=new("Kosten prüfen, ohne Kredit",
-            AfterAction("bank","Öffne die Hofkasse und sieh dir die Kreditregeln an.","view_rules"),
-            AfterAction("bank","Vergleiche im Ratenplan die Rückzahlung.","view_instalments"),
-            AfterAction("bank","Prüfe im Hofbuch unter „Heute Nacht“ die Kosten.","view_night")),
-        ["research"]=new("Zwei Beete vergleichen",
-            new("sow","Bestelle zwei Beete mit der gleichen Kultur.",v=>v.CanStudy()),
-            new("trial","Wähle die Beete und beginne einen Vergleich.",v=>v.Increased("research")),
-            new("harvest","Ernte beide Versuchsbeete und vergleiche sie.",v=>v.Diary.Trials?.Runs.Any(t=>t.Completed&&t.Number>v.HelpState.Progress("research").Initial)==true)),
-        ["flock"]=new("Vom Hühnerstall zum Ei",
-            new("coop","Richte einen eigenen Hühnerstall ein.",v=>v.S.Flocks.Count>0),
-            new("coop","Nimm im Stall eine Henne auf.",v=>v.S.Flocks.Any(f=>f.Birds.Any(b=>!b.Male))),
-            new("coop","Versorge die Henne mit Futter und Wasser.",v=>v.S.Flocks.Any(f=>f.Birds.Any(b=>!b.Male)&&f.Feed>=f.Need&&f.Water>=f.Need)),
-            new("coop","Hole frisch gelegte Eier am Stall ab.",v=>v.Increased("flock"))),
-        ["compost"]=new("Reste für den Garten nutzen",
-            new("recycle","Stelle eine Sammelbox am Haus auf.",v=>v.Bin!=null),
-            new("recycle","Sammle genug Reste und mische den Ansatz.",v=>v.Bin?.Running==true),
-            new("recycle","Siebe den reifen Kompost am Haus.",v=>v.Increased("compost")),
-            AfterAction("feed","Bringe den Kompost auf einem Beet aus.","feed")),
-        ["preserve"]=new("Ein Glas aus eigener Ernte",
-            new("kitchen","Richte eine Einkochküche ein.",v=>v.S.Workshops.Count>0),
-            AfterAction("kitchen","Prüfe Zutaten und Gebinde. Koche ein Rezept ein.","cook"),
-            new("kitchen","Lasse das Glas in der Küche fertig werden.",v=>v.S.Workshops.Any(w=>w.Ready.Count!=0)),
-            AfterAction("kitchen","Hole das fertige Glas aus der Küche ab.","jar")),
-        ["lake"]=new("Angeln am Dorfsee",
-            new("lake","Rüste dich mit einer Angel am Dorfsee aus.",v=>v.S.Fishery?.Rod==true),
-            AfterAction("lake","Prüfe Bestand und Erlaubnis. Fange einen Fisch.","fish_catch")),
-        ["morning"]=new("Morgenrunde bis zum Verkauf",
-            new("sow","Bestelle mindestens ein Beet mit Saatgut.",v=>v.F.Tiles.Any(t=>t.Crop!="")),
-            AfterAction("morning","Prüfe die Morgenrunde und starte sie bei Pflegebedarf oder Reife.","morning"),
-            new("rest","Warte auf die Reife. Gieße vor dem Ausruhen nach Bedarf.",v=>v.F.Tiles.Any(t=>t.Ready)||v.Increased("morning")),
-            new("morning","Ernte und warte, bis die Ware ins Haus gelangt.",v=>v.Increased("morning")&&v.InHand==0),
-            AfterAction("sale","Vergleiche die Absatzwege und übergib eine Ladung.","sell")),
-        ["orientation"]=new("Blick über den Hof",
-            AfterAction("camera","Ändere den Abstand mit Mausrad oder Zoomtasten.","view_camera"),
-            AfterAction("camera","Drehe die Ansicht mit den Kameratasten.","view_turn")),
-        ["pump_auto"]=new("Bewässerung automatisieren",
-            new("pump","Errichte eine eigene Regenstation.",v=>v.Pump!=null),
-            new("pump","Prüfe Radius und Limit. Aktiviere die Automatik.",v=>v.CurrentStation() is {Auto:true}),
-            new("pump","Warte auf Wasserbedarf und die erste Abgabe.",v=>v.CurrentStation() is {Auto:true}&&v.Increased("pump_auto"))),
-        ["move"]=new("Waren umlagern",
-            new("shed","Baue einen eigenen Schuppen als Lagerort.",v=>v.S.Sites.Any(b=>b.Owner==0&&b.Kind=="shed")),
-            new("cool","Baue im Schuppen eine Kühlzelle ein.",v=>v.S.Sites.Any(b=>b.Owner==0&&b.Kind=="shed"&&v.Cold(b.Id)!=null)),
-            new("routes","Liefere freie Kühlware vom Haus in die Kühlzelle.",v=>v.Increased("move")),
-            AfterAction("plans","Sieh dir die Vorlagen unter „Pläne“ an.","view_plans")),
-        ["dusk"]=new("Frische und Kosten",
-            AfterAction("cool","Öffne die Kühltechnik und prüfe die Lagerorte.","view_cold"),
-            AfterAction("night","Vergleiche Verlust und Kosten für heute Nacht.","view_night"),
-            AfterAction("history","Öffne den Zeitvergleich im Hofbuch.","view_history")),
-        ["breed"]=new("Eine eigene Sorte züchten",
-            new("seed","Lass reife Erbsen oder Bohnen zwei Nächte stehen und nimm die Saat.",v=>v.BreedingRecord().Lines>0),
-            new("breeding","Wähle in der Saatgutbank eine eigene Linie für die Aussaat.",v=>v.SeedLines().Any(l=>l.Sown>0||v.ChosenSeed(l.Crop)==l.Id)),
-            new("sow","Säe die gewählte Linie auf ein freies Beet.",v=>v.SeedLines().Any(l=>l.Sown>0)),
-            new("breeding","Bestäube am Blühtag ein Mutterbeet mit dem Pollen einer zweiten Linie.",v=>v.BreedingRecord().Crosses>0),
-            new("breeding","Lies aus, bis eine Linie 80 % Stabilität hat, und gib ihr einen Namen.",v=>v.BreedingRecord().Named>0))
-    };
-    bool Harvested()=>InHand>0||S.Lots.Count>0||Selling||Increased("start");
-    bool OwnsPack(bool glass)=>(glass?Library.Packaging:Library.Varieties).Keys.Any(k=>InStore(k)>0);
-    GuidanceOptions? readingDraft;
-    public GuidanceOptions HelpState=>readingDraft??S.Guide?.Help??DefaultHelp;
-    static readonly GuidanceOptions DefaultHelp=new();
-    public void ConfigureGuide(GuidanceOptions settings){
-        if(!settings.Valid())throw new ArgumentException("Unbekannte Lektion oder Einstellung.");
-        readingDraft=null;
-        (S.Guide??=new()).Help=settings with{Library=settings.Library?.Copy(),Read=[..settings.Read],Stars=[..settings.Stars],Steps=new(settings.Steps),Records=settings.Records==null?null:new(settings.Records)};
-    }
-    public void StudyTopic(string key,bool favourite=false){
-        if(!Explanation.All.ContainsKey(key))return;
-        var state=HelpState;
-        List<string> keys=[..(favourite?state.Stars:state.Read)];
-        if(!keys.Remove(key)||!favourite)keys.Insert(0,key);
-        ConfigureGuide(favourite?state with{Stars=keys}:state with{Read=keys});
-    }
-    public void StudyCourse(string key,bool restart=false){
-        if(key!=""&&!Courses.ContainsKey(key))return;
-        var progress=new Dictionary<string,int>(HelpState.Steps);
-        var records=HelpState.Records;
-        if(key!=""&&(restart||!progress.ContainsKey(key))){
-            progress[key]=0;
-            records=new(records??[]){[key]=new(InitialValue(key))};
-        }
-        ConfigureGuide(HelpState with{Steps=progress,Course=key,Records=records});
-    }
-    public LessonStep? Lesson{
-        get{
-            var h=HelpState;
-            if(h.Course=="")return null;
-            return Courses[h.Course].Steps.ElementAtOrDefault(h.Steps[h.Course]);
-        }
-    }
-    public bool CheckLesson()=>AdvanceLesson(false);
-    public bool SkipLesson()=>AdvanceLesson(true);
-    bool AdvanceLesson(bool skip){
-        var h=HelpState;
-        if(Lesson is not {} task||(!skip&&!task.Met(this)))return false;
-        int n=h.Steps[h.Course];
-        var r=h.Progress(h.Course);
-        var record=r with{Recorded=false,Skipped=skip?r.Skipped|(1<<n):r.Skipped};
-        ConfigureGuide(h with{Steps=new(h.Steps){[h.Course]=n+1},Records=new(h.Records??[]){[h.Course]=record}});
-        return true;
-    }
-}
+        ["grow"]=new("Dein Hof wächst",  // ↳ Setzt ["grow"] auf eine neue Instanz mit ("Dein Hof wächst", new("garden","Lege mit…
+            new("garden","Lege mit „Beete“ weitere Beete an, bis es drei sind.",v=>v.F.Tiles.Count>=StarterBeds||v.Established),  // ↳ Übergibt new("garden","Lege mit „Beete“ weitere…
+            new("sow","Säe auf jedem freien Beet aus und gieße die Saat.",v=>v.Tended||v.Established),  // ↳ Übergibt new("sow","Säe auf jedem freien Beet aus…
+            new("supplies","Kaufe über „Handel“ Saatgut nach und bezahle im Fachmarkt.",v=>v.PendingPurchase!=null||v.HasBought||v.Established),  // ↳ Übergibt new("supplies","Kaufe über „Handel“…
+            new("pickup","Hole den Einkauf ab, bis er am Haus abgeladen ist.",v=>v.HasBought||v.Established),  // ↳ Übergibt new("pickup","Hole den Einkauf ab, bis er…
+            new("sale","Ernte, verkaufe und säe neu, bis vier Stück verkauft sind.",v=>v.Established)),  // ↳ Übergibt new("sale","Ernte, verkaufe und säe neu,…
+        ["shop"]=new("Erster Einkauf",  // ↳ Setzt ["shop"] auf eine neue Instanz mit ("Erster Einkauf", new("shopping_walk"…
+            new("shopping_walk","Besuche den Markt und gehe zur Wagenstation.",v=>v.Hall.Indoors(v.Player.At)||v.Cart!=null||v.PendingPurchase is {InHall:true}),  // ↳ Übergibt new("shopping_walk","Besuche den Markt und…
+            new("shopping_walk","Leihe an der Station einen Handkorb oder Wagen.",v=>v.Cart!=null||v.PendingPurchase is {InHall:true}),  // ↳ Übergibt new("shopping_walk","Leihe an der Station…
+            new("shopping_walk","Klicke ein Regal an und packe eine Ware ein.",v=>v.Cart?.Lines.Count>0||v.PendingPurchase is {InHall:true}),  // ↳ Übergibt new("shopping_walk","Klicke ein Regal an…
+            new("checkout","Gehe zur Kasse, prüfe die Summe und bezahle.",v=>v.PendingPurchase is {InHall:true}),  // ↳ Übergibt new("checkout","Gehe zur Kasse, prüfe die…
+            new("pickup","Starte an der Ausgabe die Fahrt und warte aufs Verladen.",v=>v.PendingPurchase is {OnBoard:>0} or {Delivered:>0}||v.PendingPurchase==null&&v.S.Retail?.LastSlip!=null),  // ↳ Übergibt new("pickup","Starte an der Ausgabe die…
+            new("pickup","Bringe den ganzen Einkauf ans Ziel. Restmenge abholen.",v=>v.PendingPurchase==null&&v.S.Retail?.LastSlip!=null)),  // ↳ Übergibt new("pickup","Bringe den ganzen Einkauf…
+        ["first"]=new("Vom Beet zur Ernte",  // ↳ Setzt ["first"] auf eine neue Instanz mit ("Vom Beet zur Ernte", new("garden","Ziehe…
+            new("garden","Ziehe dein erstes Beet und bestätige den Arbeitsauftrag.",v=>v.F.Tiles.Count>0),  // ↳ Übergibt new("garden","Ziehe dein erstes Beet und…
+            new("sow","Wähle Saatgut und bestelle ein freies Beet.",v=>v.F.Tiles.Any(t=>t.Crop!="")),  // ↳ Übergibt new("sow","Wähle Saatgut und bestelle ein…
+            new("water","Versorge die Saat oder nutze den Regen.",v=>v.F.Tiles.Any(t=>t.Crop!=""&&(v.Game.Wet(t)||t.Ready||v.S.Water.Need(t)==0))),  // ↳ Übergibt new("water","Versorge die Saat oder nutze…
+            new("rest","Halte die Kultur über Nacht versorgt, bis sie reif ist.",v=>v.F.Tiles.Any(t=>t.Ready)),  // ↳ Übergibt new("rest","Halte die Kultur über Nacht…
+            new("harvest","Ernte ein reifes Beet und prüfe den Bestand.",v=>v.Increased("first"))),  // ↳ Übergibt new("harvest","Ernte ein reifes Beet und…
+        ["sale"]=new("Verkauf im Dorf",  // ↳ Setzt ["sale"] auf eine neue Instanz mit ("Verkauf im Dorf", new("stock","Lagere…
+            new("stock","Lagere eine freie Charge ein.",v=>v.S.Lots.Any(l=>v.Uncommitted(l)>0)),  // ↳ Übergibt new("stock","Lagere eine freie Charge ein…
+            new("sale","Wähle im Handel Ware und Käufer. Warte die Übergabe ab.",v=>v.Increased("sale"))),  // ↳ Übergibt new("sale","Wähle im Handel Ware und…
+        ["water"]=new("Wasser untersuchen",  // ↳ Setzt ["water"] auf eine neue Instanz mit ("Wasser untersuchen", new("mixture"…
+            new("mixture","Öffne das Wasserbuch und aktiviere die Bilanz.",v=>v.S.Water.Quality!=null),  // ↳ Übergibt new("mixture","Öffne das Wasserbuch und…
+            AfterAction("mixture","Prüfe die Gebühr und nimm eine Wasserprobe.","water_sample")),  // ↳ Übergibt AfterAction("mixture","Prüfe die Gebühr…
+        ["build"]=new("Ein Gebäude selbst bauen",  // ↳ Setzt ["build"] auf eine neue Instanz mit ("Ein Gebäude selbst bauen", new…
+            new("construction","Wähle Eigenbau und stecke den Grundriss ab.",v=>v.S.Sites.Any(b=>b.Kind=="yard")),  // ↳ Übergibt new("construction","Wähle Eigenbau und…
+            new("construction","Liefere ein passendes Teil zum Bauplatz.",v=>v.S.Retail?.Works?.Values.Any(a=>a.Delivered.Values.Any(n=>n>0))==true),  // ↳ Übergibt new("construction","Liefere ein passendes…
+            new("construction","Montiere die Teile bis zur Fertigstellung.",v=>v.Increased("build"))),  // ↳ Übergibt new("construction","Montiere die Teile bis…
+        ["staff"]=new("Unterstützung für den Markt",  // ↳ Setzt ["staff"] auf eine neue Instanz mit ("Unterstützung für den Markt", new…
+            new("staff","Prüfe Miras Schichtpreis und buche nur bei Bedarf.",v=>v.Shift),  // ↳ Übergibt new("staff","Prüfe Miras Schichtpreis und…
+            new("staff","Lass Mira eine Marktfahrt übernehmen.",v=>v.S.Trips>0)),  // ↳ Übergibt new("staff","Lass Mira eine Marktfahrt…
+        ["crew"]=new("Personal für Garten und Ernte",  // ↳ Setzt ["crew"] auf eine neue Instanz mit ("Personal für Garten und Ernte", new…
+            new("crew","Öffne „Mehr“ und „Personal“. Stelle unter „Bewerbungen“ jemanden ein.",v=>v.Crew.Any()),  // ↳ Übergibt new("crew","Öffne „Mehr“ und „Personal“.…
+            new("crew","Buche eine Schicht oder nutze den Dienstplan. Warte auf den Schichtbeginn.",v=>v.Crew.Any(w=>w.OnDuty)||v.Increased("crew")),  // ↳ Übergibt new("crew","Buche eine Schicht oder nutze…
+            new("crew","Lass eine Hofarbeit erledigen: selbstständig oder über „Aufgaben“.",v=>v.Increased("crew"))),  // ↳ Übergibt new("crew","Lass eine Hofarbeit erledigen:…
+        ["kitchen"]=new("Für die Küche vorbereiten",  // ↳ Setzt ["kitchen"] auf eine neue Instanz mit ("Für die Küche vorbereiten", new…
+            new("kitchen","Richte eine Einkochküche mit Zugang ein.",v=>v.S.Sites.Any(b=>b.Owner==0&&b.Kind=="kitchen")),  // ↳ Übergibt new("kitchen","Richte eine Einkochküche…
+            new("supplies","Besorge ein passendes leeres Glas.",v=>v.OwnsPack(true))),  // ↳ Übergibt new("supplies","Besorge ein passendes…
+        ["tree"]=new("Ein Apfelbaum für den Hof",  // ↳ Setzt ["tree"] auf eine neue Instanz mit ("Ein Apfelbaum für den Hof", new…
+            new("supplies","Hole einen Apfeljungbaum am Markt ab.",v=>v.OwnsPack(false)),  // ↳ Übergibt new("supplies","Hole einen Apfeljungbaum…
+            new("apple","Setze den Jungbaum aus dem Lager in den Garten.",v=>v.Increased("tree"))),  // ↳ Übergibt new("apple","Setze den Jungbaum aus dem…
+        ["round"]=new("Mehrere Regale in einem Gang",  // ↳ Setzt ["round"] auf eine neue Instanz mit ("Mehrere Regale in einem Gang", new…
+            new("shopping_route","Speichere eine Liste mit mindestens zwei Artikeln.",v=>v.S.Retail?.List.Count>=2),  // ↳ Übergibt new("shopping_route","Speichere eine Liste…
+            new("shopping_walk","Leihe einen Wagen an der Station.",v=>v.Cart!=null),  // ↳ Übergibt new("shopping_walk","Leihe einen Wagen an…
+            AfterAction("shopping_route","Öffne die Route und starte deinen Rundgang.","round_started"),  // ↳ Übergibt AfterAction("shopping_route","Öffne die…
+            new("checkout","Warte mit gefülltem Wagen an der Kasse.",v=>v.Cart?.Lines.Count>0&&v.Player.At==v.Hall.Checkout&&!v.Busy),  // ↳ Übergibt new("checkout","Warte mit gefülltem Wagen…
+            new("checkout","Prüfe die Summe und bezahle am Schalter.",v=>v.PendingPurchase is {InHall:true}),  // ↳ Übergibt new("checkout","Prüfe die Summe und…
+            new("pickup","Transportiere die Ware bis zur letzten Entladung.",v=>v.PendingPurchase==null&&v.S.Retail?.LastSlip!=null)),  // ↳ Übergibt new("pickup","Transportiere die Ware bis…
+        ["supply"]=new("Saatgut vom Markt ins Beet",  // ↳ Setzt ["supply"] auf eine neue Instanz mit ("Saatgut vom Markt ins Beet", AfterAction…
+            AfterAction("seed_plan","Prüfe im Saatmenü Bedarf und Packungsgrößen.","view_seed_demand"),  // ↳ Übergibt AfterAction("seed_plan","Prüfe im Saatmenü…
+            new("garden","Bereite ein leeres Beet vor.",v=>v.F.Tiles.Any(t=>t.Crop=="")),  // ↳ Übergibt new("garden","Bereite ein leeres Beet vor…
+            new("seed_plan","Nutze den Vorrat oder besorge eine freie Portion.",v=>v.F.Seeds.Any(p=>p.Value>0&&Content.Crop(p.Key)&&v.FreeSeed(p.Key)>0)),  // ↳ Übergibt new("seed_plan","Nutze den Vorrat oder…
+            AfterAction("sow","Wähle die Kultur und säe auf dem Beet aus.","sow")),  // ↳ Übergibt AfterAction("sow","Wähle die Kultur und…
+        ["finance"]=new("Kosten prüfen, ohne Kredit",  // ↳ Setzt ["finance"] auf eine neue Instanz mit ("Kosten prüfen, ohne Kredit", AfterAction…
+            AfterAction("bank","Öffne die Hofkasse und sieh dir die Kreditregeln an.","view_rules"),  // ↳ Übergibt AfterAction("bank","Öffne die Hofkasse und…
+            AfterAction("bank","Vergleiche im Ratenplan die Rückzahlung.","view_instalments"),  // ↳ Übergibt AfterAction("bank","Vergleiche im…
+            AfterAction("bank","Prüfe im Hofbuch unter „Heute Nacht“ die Kosten.","view_night")),  // ↳ Übergibt AfterAction("bank","Prüfe im Hofbuch unter…
+        ["research"]=new("Zwei Beete vergleichen",  // ↳ Setzt ["research"] auf eine neue Instanz mit ("Zwei Beete vergleichen", new("sow"…
+            new("sow","Bestelle zwei Beete mit der gleichen Kultur.",v=>v.CanStudy()),  // ↳ Übergibt new("sow","Bestelle zwei Beete mit der…
+            new("trial","Wähle die Beete und beginne einen Vergleich.",v=>v.Increased("research")),  // ↳ Übergibt new("trial","Wähle die Beete und beginne…
+            new("harvest","Ernte beide Versuchsbeete und vergleiche sie.",v=>v.Diary.Trials?.Runs.Any(t=>t.Completed&&t.Number>v.HelpState.Progress("research").Initial)==true)),  // ↳ Übergibt new("harvest","Ernte beide Versuchsbeete…
+        ["flock"]=new("Vom Hühnerstall zum Ei",  // ↳ Setzt ["flock"] auf eine neue Instanz mit ("Vom Hühnerstall zum Ei", new("coop"…
+            new("coop","Richte einen eigenen Hühnerstall ein.",v=>v.S.Flocks.Count>0),  // ↳ Übergibt new("coop","Richte einen eigenen…
+            new("coop","Nimm im Stall eine Henne auf.",v=>v.S.Flocks.Any(f=>f.Birds.Any(b=>!b.Male))),  // ↳ Übergibt new("coop","Nimm im Stall eine Henne auf."…
+            new("coop","Versorge die Henne mit Futter und Wasser.",v=>v.S.Flocks.Any(f=>f.Birds.Any(b=>!b.Male)&&f.Feed>=f.Need&&f.Water>=f.Need)),  // ↳ Übergibt new("coop","Versorge die Henne mit Futter…
+            new("coop","Hole frisch gelegte Eier am Stall ab.",v=>v.Increased("flock"))),  // ↳ Übergibt new("coop","Hole frisch gelegte Eier am…
+        ["compost"]=new("Reste für den Garten nutzen",  // ↳ Setzt ["compost"] auf eine neue Instanz mit ("Reste für den Garten nutzen", new…
+            new("recycle","Stelle eine Sammelbox am Haus auf.",v=>v.Bin!=null),  // ↳ Übergibt new("recycle","Stelle eine Sammelbox am…
+            new("recycle","Sammle genug Reste und mische den Ansatz.",v=>v.Bin?.Running==true),  // ↳ Übergibt new("recycle","Sammle genug Reste und…
+            new("recycle","Siebe den reifen Kompost am Haus.",v=>v.Increased("compost")),  // ↳ Übergibt new("recycle","Siebe den reifen Kompost am…
+            AfterAction("feed","Bringe den Kompost auf einem Beet aus.","feed")),  // ↳ Übergibt AfterAction("feed","Bringe den Kompost auf…
+        ["preserve"]=new("Ein Glas aus eigener Ernte",  // ↳ Setzt ["preserve"] auf eine neue Instanz mit ("Ein Glas aus eigener Ernte", new…
+            new("kitchen","Richte eine Einkochküche ein.",v=>v.S.Workshops.Count>0),  // ↳ Übergibt new("kitchen","Richte eine Einkochküche…
+            AfterAction("kitchen","Prüfe Zutaten und Gebinde. Koche ein Rezept ein.","cook"),  // ↳ Übergibt AfterAction("kitchen","Prüfe Zutaten und…
+            new("kitchen","Lasse das Glas in der Küche fertig werden.",v=>v.S.Workshops.Any(w=>w.Ready.Count!=0)),  // ↳ Übergibt new("kitchen","Lasse das Glas in der Küche…
+            AfterAction("kitchen","Hole das fertige Glas aus der Küche ab.","jar")),  // ↳ Übergibt AfterAction("kitchen","Hole das fertige…
+        ["lake"]=new("Angeln am Dorfsee",  // ↳ Setzt ["lake"] auf eine neue Instanz mit ("Angeln am Dorfsee", new("lake","Rüste…
+            new("lake","Rüste dich mit einer Angel am Dorfsee aus.",v=>v.S.Fishery?.Rod==true),  // ↳ Übergibt new("lake","Rüste dich mit einer Angel am…
+            AfterAction("lake","Prüfe Bestand und Erlaubnis. Fange einen Fisch.","fish_catch")),  // ↳ Übergibt AfterAction("lake","Prüfe Bestand und…
+        ["morning"]=new("Morgenrunde bis zum Verkauf",  // ↳ Setzt ["morning"] auf eine neue Instanz mit ("Morgenrunde bis zum Verkauf", new("sow"…
+            new("sow","Bestelle mindestens ein Beet mit Saatgut.",v=>v.F.Tiles.Any(t=>t.Crop!="")),  // ↳ Übergibt new("sow","Bestelle mindestens ein Beet…
+            AfterAction("morning","Prüfe die Morgenrunde und starte sie bei Pflegebedarf oder Reife.","morning"),  // ↳ Übergibt AfterAction("morning","Prüfe die…
+            new("rest","Warte auf die Reife. Gieße vor dem Ausruhen nach Bedarf.",v=>v.F.Tiles.Any(t=>t.Ready)||v.Increased("morning")),  // ↳ Übergibt new("rest","Warte auf die Reife. Gieße vor…
+            new("morning","Ernte und warte, bis die Ware ins Haus gelangt.",v=>v.Increased("morning")&&v.InHand==0),  // ↳ Übergibt new("morning","Ernte und warte, bis die…
+            AfterAction("sale","Vergleiche die Absatzwege und übergib eine Ladung.","sell")),  // ↳ Übergibt AfterAction("sale","Vergleiche die…
+        ["orientation"]=new("Blick über den Hof",  // ↳ Setzt ["orientation"] auf eine neue Instanz mit ("Blick über den Hof", AfterAction…
+            AfterAction("camera","Ändere den Abstand mit Mausrad oder Zoomtasten.","view_camera"),  // ↳ Übergibt AfterAction("camera","Ändere den Abstand…
+            AfterAction("camera","Drehe die Ansicht mit den Kameratasten.","view_turn")),  // ↳ Übergibt AfterAction("camera","Drehe die Ansicht…
+        ["pump_auto"]=new("Bewässerung automatisieren",  // ↳ Setzt ["pump_auto"] auf eine neue Instanz mit ("Bewässerung automatisieren", new("pump"…
+            new("pump","Errichte eine eigene Regenstation.",v=>v.Pump!=null),  // ↳ Übergibt new("pump","Errichte eine eigene…
+            new("pump","Prüfe Radius und Limit. Aktiviere die Automatik.",v=>v.CurrentStation() is {Auto:true}),  // ↳ Übergibt new("pump","Prüfe Radius und Limit.…
+            new("pump","Warte auf Wasserbedarf und die erste Abgabe.",v=>v.CurrentStation() is {Auto:true}&&v.Increased("pump_auto"))),  // ↳ Übergibt new("pump","Warte auf Wasserbedarf und die…
+        ["move"]=new("Waren umlagern",  // ↳ Setzt ["move"] auf eine neue Instanz mit ("Waren umlagern", new("shed","Baue einen…
+            new("shed","Baue einen eigenen Schuppen als Lagerort.",v=>v.S.Sites.Any(b=>b.Owner==0&&b.Kind=="shed")),  // ↳ Übergibt new("shed","Baue einen eigenen Schuppen…
+            new("cool","Baue im Schuppen eine Kühlzelle ein.",v=>v.S.Sites.Any(b=>b.Owner==0&&b.Kind=="shed"&&v.Cold(b.Id)!=null)),  // ↳ Übergibt new("cool","Baue im Schuppen eine…
+            new("routes","Liefere freie Kühlware vom Haus in die Kühlzelle.",v=>v.Increased("move")),  // ↳ Übergibt new("routes","Liefere freie Kühlware vom…
+            AfterAction("plans","Sieh dir die Vorlagen unter „Pläne“ an.","view_plans")),  // ↳ Übergibt AfterAction("plans","Sieh dir die Vorlagen…
+        ["dusk"]=new("Frische und Kosten",  // ↳ Setzt ["dusk"] auf eine neue Instanz mit ("Frische und Kosten", AfterAction("cool"…
+            AfterAction("cool","Öffne die Kühltechnik und prüfe die Lagerorte.","view_cold"),  // ↳ Übergibt AfterAction("cool","Öffne die Kühltechnik…
+            AfterAction("night","Vergleiche Verlust und Kosten für heute Nacht.","view_night"),  // ↳ Übergibt AfterAction("night","Vergleiche Verlust…
+            AfterAction("history","Öffne den Zeitvergleich im Hofbuch.","view_history")),  // ↳ Übergibt AfterAction("history","Öffne den…
+        ["breed"]=new("Eine eigene Sorte züchten",  // ↳ Setzt ["breed"] auf eine neue Instanz mit ("Eine eigene Sorte züchten", new("seed"…
+            new("seed","Lass reife Erbsen oder Bohnen zwei Nächte stehen und nimm die Saat.",v=>v.BreedingRecord().Lines>0),  // ↳ Übergibt new("seed","Lass reife Erbsen oder Bohnen…
+            new("breeding","Wähle in der Saatgutbank eine eigene Linie für die Aussaat.",v=>v.SeedLines().Any(l=>l.Sown>0||v.ChosenSeed(l.Crop)==l.Id)),  // ↳ Übergibt new("breeding","Wähle in der Saatgutbank…
+            new("sow","Säe die gewählte Linie auf ein freies Beet.",v=>v.SeedLines().Any(l=>l.Sown>0)),  // ↳ Übergibt new("sow","Säe die gewählte Linie auf ein…
+            new("breeding","Bestäube am Blühtag ein Mutterbeet mit dem Pollen einer zweiten Linie.",v=>v.BreedingRecord().Crosses>0),  // ↳ Übergibt new("breeding","Bestäube am Blühtag ein…
+            new("breeding","Lies aus, bis eine Linie 80 % Stabilität hat, und gib ihr einen Namen.",v=>v.BreedingRecord().Named>0))  // ↳ Übergibt new("breeding","Lies aus, bis eine Linie…
+    };  // ↳ Ende von Anfangswerte
+    bool Harvested()=>InHand>0||S.Lots.Count>0||Selling||Increased("start");  // ↳ Harvested liefert InHand>0||S.Lots.Count>0||Selling||Increas…
+    bool OwnsPack(bool glass)=>(glass?Library.Packaging:Library.Varieties).Keys.Any(k=>InStore(k)>0);  // ↳ OwnsPack liefert ob es einen Treffer in (glass?Library… gibt
+    GuidanceOptions? readingDraft;  // ↳ Legt readingDraft vom Typ GuidanceOptions? an
+    public GuidanceOptions HelpState=>readingDraft??S.Guide?.Help??DefaultHelp;  // ↳ HelpState liefert readingDraft oder ersatzweise S.Guide?.Help??Defau…
+    static readonly GuidanceOptions DefaultHelp=new();  // ↳ Initialisiert DefaultHelp mit eine neue Instanz mit ()
+    public void ConfigureGuide(GuidanceOptions settings){  // ↳ Definiert die Aktion ConfigureGuide
+        if(!settings.Valid())throw new ArgumentException("Unbekannte Lektion oder Einstellung.");  // ↳ Lehnt die Eingabe mit ArgumentException ab, falls !settings.Valid()
+        readingDraft=null;  // ↳ Setzt readingDraft auf null
+        (S.Guide??=new()).Help=settings with{Library=settings.Library?.Copy(),Read=[..settings.Read],Stars=[..settings.Stars],Steps=new(settings.Steps),Records=settings.Records==null?null:new(settings.Records)};  // ↳ Setzt (S.Guide??=new()).Help auf eine Kopie von settings mit angepassten Werten
+    }  // ↳ Ende von ConfigureGuide
+    public void StudyTopic(string key,bool favourite=false){  // ↳ Definiert die Aktion StudyTopic
+        if(!Explanation.All.ContainsKey(key))return;  // ↳ Beendet den Aufruf, falls !Explanation.All.ContainsKey(key)
+        var state=HelpState;  // ↳ Initialisiert state mit HelpState
+        List<string> keys=[..(favourite?state.Stars:state.Read)];  // ↳ Initialisiert keys mit [..(favourite?state.Stars:state.Read)]
+        if(!keys.Remove(key)||!favourite)keys.Insert(0,key);  // ↳ Ruft keys.Insert auf, falls !keys.Remove(key)||!favourite
+        ConfigureGuide(favourite?state with{Stars=keys}:state with{Read=keys});  // ↳ Ruft ConfigureGuide auf
+    }  // ↳ Ende von StudyTopic
+    public void StudyCourse(string key,bool restart=false){  // ↳ Definiert die Aktion StudyCourse
+        if(key!=""&&!Courses.ContainsKey(key))return;  // ↳ Beendet den Aufruf, falls key!=""&&!Courses.ContainsKey(key)
+        var progress=new Dictionary<string,int>(HelpState.Steps);  // ↳ Initialisiert progress mit ein neues Objekt vom Typ Dictionary<string,int>
+        var records=HelpState.Records;  // ↳ Initialisiert records mit HelpState.Records
+        if(key!=""&&(restart||!progress.ContainsKey(key))){  // ↳ Führt den Zweig aus, wenn key!=""&&(restart||!progress.ContainsKey…
+            progress[key]=0;  // ↳ Setzt progress[key] auf 0
+            records=new(records??[]){[key]=new(InitialValue(key))};  // ↳ Setzt records auf eine neue Instanz mit (records??[])
+        }  // ↳ Ende von Bedingung key!=""&&(restart||!progress…
+        ConfigureGuide(HelpState with{Steps=progress,Course=key,Records=records});  // ↳ Ruft ConfigureGuide auf
+    }  // ↳ Ende von StudyCourse
+    public LessonStep? Lesson{  // ↳ Definiert die Eigenschaft Lesson vom Typ LessonStep?
+        get{  // ↳ Ergänzt die Deklaration von Lesson
+            var h=HelpState;  // ↳ Initialisiert h mit HelpState
+            if(h.Course=="")return null;  // ↳ Liefert null, falls h.Course==""
+            return Courses[h.Course].Steps.ElementAtOrDefault(h.Steps[h.Course]);  // ↳ Liefert Courses[h.Course].Steps.ElementAtOrDefault…
+        }  // ↳ Ende von get
+    }  // ↳ Ende von Lesson
+    public bool CheckLesson()=>AdvanceLesson(false);  // ↳ CheckLesson liefert AdvanceLesson(false)
+    public bool SkipLesson()=>AdvanceLesson(true);  // ↳ SkipLesson liefert AdvanceLesson(true)
+    bool AdvanceLesson(bool skip){  // ↳ Definiert AdvanceLesson mit Rückgabetyp bool
+        var h=HelpState;  // ↳ Initialisiert h mit HelpState
+        if(Lesson is not {} task||(!skip&&!task.Met(this)))return false;  // ↳ Liefert false, falls Lesson is not {} task||(!skip&&!task.Met…
+        int n=h.Steps[h.Course];  // ↳ Initialisiert n mit h.Steps[h.Course]
+        var r=h.Progress(h.Course);  // ↳ Initialisiert r mit h.Progress(h.Course)
+        var record=r with{Recorded=false,Skipped=skip?r.Skipped|(1<<n):r.Skipped};  // ↳ Initialisiert record mit eine Kopie von r mit angepassten Werten
+        ConfigureGuide(h with{Steps=new(h.Steps){[h.Course]=n+1},Records=new(h.Records??[]){[h.Course]=record}});  // ↳ Ruft ConfigureGuide auf
+        return true;  // ↳ Liefert true
+    }  // ↳ Ende von AdvanceLesson
+}  // ↳ Ende von Valley

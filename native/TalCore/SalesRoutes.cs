@@ -1,105 +1,105 @@
-using Bloom;
-using static Bloom.Result;
-namespace Tal;
+using Bloom;  // ↳ Importiert Bloom
+using static Bloom.Result;  // ↳ Importiert Bloom.Result
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 // A study lives for one pause only. Each row points to an ordinary executable
 // quote. Unit ids bind FEFO sales to the very stock displayed to the player.
-public sealed record SalePath(Manifest? Delivery,Trade? CounterSale,int[] Stock,int Due,int Day,double Start){
-    public int Count=>Stock.Length;
-    public decimal Value=>Delivery?.Value??CounterSale!.Price;
-    public double Minutes=>Delivery?.Minutes??CounterSale!.Minutes;
-    public double Budget=>Delivery?.Budget??(CounterSale!.Minutes+Valley.Turnaround(1));
-    public int Required=>(int)Math.Ceiling(Budget);
-    public double Metres=>Delivery?.Metres??CounterSale!.Metres;
-    public bool Staff=>Delivery?.Options.Staff??CounterSale!.Staff;
-    public int[] Buyers=>Delivery!=null?Delivery.Legs.Skip(1).Select(x=>x.Person).ToArray():[CounterSale!.Buyer];
-}
-public enum PathPriority { Revenue, Deadline, Distance, Expiry }
-public sealed record WindowHelp(int? MoreTime,int? FewerUnits,int MaxUnits,int Shortest);
-public sealed record SalesStudy(IReadOnlyList<SalePath> Options,string Note){
+public sealed record SalePath(Manifest? Delivery,Trade? CounterSale,int[] Stock,int Due,int Day,double Start){  // ↳ Definiert den Datensatz SalePath
+    public int Count=>Stock.Length;  // ↳ Count liefert Stock.Length
+    public decimal Value=>Delivery?.Value??CounterSale!.Price;  // ↳ Value liefert Delivery?.Value oder ersatzweise CounterSale!.Price
+    public double Minutes=>Delivery?.Minutes??CounterSale!.Minutes;  // ↳ Minutes liefert Delivery?.Minutes oder ersatzweise CounterSale!.Minutes
+    public double Budget=>Delivery?.Budget??(CounterSale!.Minutes+Valley.Turnaround(1));  // ↳ Budget liefert Delivery?.Budget oder ersatzweise (CounterSale!…
+    public int Required=>(int)Math.Ceiling(Budget);  // ↳ Required liefert (int)Math.Ceiling(Budget)
+    public double Metres=>Delivery?.Metres??CounterSale!.Metres;  // ↳ Metres liefert Delivery?.Metres oder ersatzweise CounterSale!.Metres
+    public bool Staff=>Delivery?.Options.Staff??CounterSale!.Staff;  // ↳ Staff liefert Delivery?.Options… oder ersatzweise CounterSale!.Staff
+    public int[] Buyers=>Delivery!=null?Delivery.Legs.Skip(1).Select(x=>x.Person).ToArray():[CounterSale!.Buyer];  // ↳ Buyers liefert je nach Delivery!=null entweder Delivery.Legs… oder [CounterSale!…
+}  // ↳ Ende von SalePath
+public enum PathPriority { Revenue, Deadline, Distance, Expiry }  // ↳ Definiert die Aufzählung PathPriority
+public sealed record WindowHelp(int? MoreTime,int? FewerUnits,int MaxUnits,int Shortest);  // ↳ Definiert den Datensatz WindowHelp
+public sealed record SalesStudy(IReadOnlyList<SalePath> Options,string Note){  // ↳ Definiert den Datensatz SalesStudy
     // Use integer planning minutes rounded up. The same bound is shown by
     // the controls. No fresh path searches while changing the time slider.
-    public WindowHelp? Adapt(int minutes,int minimum,SalePath? same=null){
-        var rows=Select(PathPriority.Deadline,1440,1,same);
-        if(rows.Length==0||rows.Any(x=>x.Count>=minimum&&x.Required<=minutes))return null;
-        var enough=rows.FirstOrDefault(x=>x.Count>=minimum);
-        return new(enough==null?null:enough.Required,
-            rows.Where(x=>x.Required<=minutes).Max(x=>(int?)x.Count),
-            rows.Max(x=>x.Count),rows[0].Required);
-    }
-    public SalePath[] Select(PathPriority order,int minutes,int minimum,SalePath? same=null){
-        if(minutes<1||minutes>1440||minimum is <1 or >Valley.BarrowLimit)return [];
-        var feasible=Options.Where(x=>x.Count>=minimum&&x.Required<=minutes);
-        if(same!=null){
+    public WindowHelp? Adapt(int minutes,int minimum,SalePath? same=null){  // ↳ Definiert Adapt mit Rückgabetyp WindowHelp?
+        var rows=Select(PathPriority.Deadline,1440,1,same);  // ↳ Initialisiert rows mit Select(PathPriority.Deadline,1440,1,same)
+        if(rows.Length==0||rows.Any(x=>x.Count>=minimum&&x.Required<=minutes))return null;  // ↳ Liefert null, falls rows.Length==0||rows.Any(x=>x.Count>…
+        var enough=rows.FirstOrDefault(x=>x.Count>=minimum);  // ↳ Initialisiert enough mit den ersten Treffer oder den Standardwert aus rows
+        return new(enough==null?null:enough.Required,  // ↳ Liefert eine neue Instanz mit (enough==null?null:enough.Required, rows…
+            rows.Where(x=>x.Required<=minutes).Max(x=>(int?)x.Count),  // ↳ Übergibt rows.Where(x=>x.Required<=minutes).Max(x=>…
+            rows.Max(x=>x.Count),rows[0].Required);  // ↳ Übergibt rows.Max(x=>x.Count)
+    }  // ↳ Ende von Adapt
+    public SalePath[] Select(PathPriority order,int minutes,int minimum,SalePath? same=null){  // ↳ Definiert Select mit Rückgabetyp SalePath[]
+        if(minutes<1||minutes>1440||minimum is <1 or >Valley.BarrowLimit)return [];  // ↳ Liefert [], falls minutes<1||minutes>1440||minimum is <1…
+        var feasible=Options.Where(x=>x.Count>=minimum&&x.Required<=minutes);  // ↳ Initialisiert feasible mit die Auswahl nach (x=>x.Count>=minimum&&x.Required<=minutes)
+        if(same!=null){  // ↳ Führt den Zweig aus, wenn same!=null
             // A count and product name alone cannot identify a load. Keep
             // different dates, varieties and grades separate, including splits.
-            int[] cargo=same.Stock.Order().ToArray();
-            feasible=feasible.Where(x=>x.Count==same.Count&&cargo.SequenceEqual(x.Stock.Order()));
-        }
-        var sorted=order switch{
-            PathPriority.Revenue=>feasible.OrderByDescending(x=>x.Value).ThenBy(x=>x.Minutes),
-            PathPriority.Deadline=>feasible.OrderBy(x=>x.Budget).ThenByDescending(x=>x.Value),
-            PathPriority.Distance=>feasible.OrderBy(x=>x.Metres).ThenByDescending(x=>x.Value),
-            PathPriority.Expiry=>feasible.OrderByDescending(x=>x.Due).ThenByDescending(x=>x.Value),
-            _=>throw new ArgumentOutOfRangeException(nameof(order))
-        };
-        return sorted.ThenBy(x=>x.Metres).ToArray();
-    }
-}
-public sealed partial class Valley
-{
-    public SalesStudy CompareSales(Shipment q){
-        if(q.Target!=Village||q.Mask is <1 or >15||q.Limit<1||q.Limit>TransportLimit(q.Staff)||q.Lot<0||
-           q.Lot!=0&&FindLot(q.Lot)?.Store!=q.Source||Depot(q.Source)==null)
-            return new([],"Bitte Lager, Menge und Haushalte prüfen.");
-        var courier=q.Staff?Helper:Player;
-        if(!CanSell(courier,q.Staff)||Resting||Player.Dispatch!=null||Helper.Dispatch!=null)
-            return new([],"Erst den laufenden Auftrag abschließen oder eine freie Person wählen.");
-        List<SalePath> offers=[];
-        int Due(int[] ids)=>ids.Count(i=>FindLot(i)!.Until==F.Day);
+            int[] cargo=same.Stock.Order().ToArray();  // ↳ Initialisiert cargo mit ein Array aus same.Stock.Order()
+            feasible=feasible.Where(x=>x.Count==same.Count&&cargo.SequenceEqual(x.Stock.Order()));  // ↳ Setzt feasible auf die Auswahl nach (x=>x.Count==same.Count&&cargo…
+        }  // ↳ Ende von Bedingung same!=null
+        var sorted=order switch{  // ↳ Initialisiert sorted mit den passenden Fall für order
+            PathPriority.Revenue=>feasible.OrderByDescending(x=>x.Value).ThenBy(x=>x.Minutes),  // ↳ Für PathPriority.Revenue gilt feasible.OrderByDescending(x=>x.Value)…
+            PathPriority.Deadline=>feasible.OrderBy(x=>x.Budget).ThenByDescending(x=>x.Value),  // ↳ Für PathPriority.Deadline gilt feasible.OrderBy(x=>x.Budget)…
+            PathPriority.Distance=>feasible.OrderBy(x=>x.Metres).ThenByDescending(x=>x.Value),  // ↳ Für PathPriority.Distance gilt feasible.OrderBy(x=>x.Metres)…
+            PathPriority.Expiry=>feasible.OrderByDescending(x=>x.Due).ThenByDescending(x=>x.Value),  // ↳ Für PathPriority.Expiry gilt feasible.OrderByDescending(x=>x.Due)…
+            _=>throw new ArgumentOutOfRangeException(nameof(order))  // ↳ Für _ gilt throw new ArgumentOutOfRangeException…
+        };  // ↳ Ende von Select
+        return sorted.ThenBy(x=>x.Metres).ToArray();  // ↳ Liefert ein Array aus sorted.ThenBy(x=>x.Metres)
+    }  // ↳ Ende von Select
+}  // ↳ Ende von SalesStudy
+public sealed partial class Valley  // ↳ Definiert die Klasse Valley
+{  // ↳ Beginn von Valley
+    public SalesStudy CompareSales(Shipment q){  // ↳ Definiert CompareSales mit Rückgabetyp SalesStudy
+        if(q.Target!=Village||q.Mask is <1 or >15||q.Limit<1||q.Limit>TransportLimit(q.Staff)||q.Lot<0||  // ↳ Liefert eine neue Instanz mit ([],"Bitte Lager, Menge und Haushalte…, falls q.Target!=Village||q.Mask is <1 or…
+           q.Lot!=0&&FindLot(q.Lot)?.Store!=q.Source||Depot(q.Source)==null)  // ↳ Verknüpft die Teilausdrücke mit &&
+            return new([],"Bitte Lager, Menge und Haushalte prüfen.");  // ↳ Liefert eine neue Instanz mit ([],"Bitte Lager, Menge und Haushalte…
+        var courier=q.Staff?Helper:Player;  // ↳ Initialisiert courier mit je nach q.Staff entweder Helper oder Player
+        if(!CanSell(courier,q.Staff)||Resting||Player.Dispatch!=null||Helper.Dispatch!=null)  // ↳ Liefert eine neue Instanz mit ([],"Erst den laufenden Auftrag…, falls !CanSell(courier,q.Staff…
+            return new([],"Erst den laufenden Auftrag abschließen oder eine freie Person wählen.");  // ↳ Liefert eine neue Instanz mit ([],"Erst den laufenden Auftrag…
+        List<SalePath> offers=[];  // ↳ Initialisiert offers mit []
+        int Due(int[] ids)=>ids.Count(i=>FindLot(i)!.Until==F.Day);  // ↳ Definiert die lokale Funktion Due
         // Always include the current draft first. Two filters can result in
         // the same doors, goods and prices. Keep that route only once.
-        var shared=new QuoteRoutes();
-        for(int mask=q.Mask;mask>0;mask=(mask-1)&q.Mask){
-            foreach(bool fast in new[]{q.Fastest,!q.Fastest}){
-                var trip=QuoteFreight(q with{Mask=mask,Fastest=fast},shared);
-                if(!trip.CanStart||offers.Any(o=>o.Delivery is {} other&&other.Lines.SequenceEqual(trip.Lines)))continue;
-                int[] ids=trip.Lines.SelectMany(line=>Enumerable.Repeat(line.Lot,line.N)).ToArray();
-                offers.Add(new(trip,null,ids,Due(ids),F.Day,F.Minutes));
-            }
-        }
-        SalesStudy Done(string note)=>new(offers.AsReadOnly(),note);
-        if(q.Source!=0)return Done("Aus der Kühlung direkt ins Dorf. Markt und Stand holen am Haus ab.");
-        if(q.Mask!=15)return Done("Bei eingeschränkter Zielwahl werden nur die gewählten Haushalte verglichen.");
-        var available=S.Lots.Where(l=>l.Store==0&&Uncommitted(l)>0&&(q.Lot==0||l.Id==q.Lot)&&!IngredientHeld(l.K,l.Q)).ToArray();
-        if(available.Length==0)return Done("Keine freie Ware für diese Auswahl.");
-        var first=available[0];
-        if(available.Any(l=>l.K!=first.K||l.Q!=first.Q))
-            return Done("Für Markt und Hofstand eine einzelne Charge wählen. Mischladungen gehen direkt ins Dorf.");
-        int units=Math.Min(q.Limit,available.Sum(Uncommitted));
-        int[] stock=Allocate(first.K,first.Q,units).ToArray();
-        if(stock.Length!=units||q.Lot!=0&&stock.Any(id=>id!=q.Lot))
-            return Done("Markt und Stand geben ältere Chargen zuerst ab. Diese Charge lässt sich direkt zustellen.");
-        int shops=offers.Count;
-        foreach(var shop in S.Sites.Where(s=>s.Id==Market.Id||s.Owner==0&&s.Kind=="stand").OrderBy(s=>s.Id)){
-            var offer=Offer(shop.Id,first.K,first.Q,units,q.Staff);
-            if(offer==null||offer.Units!=units||F.Minutes+offer.Minutes+Turnaround(1)>=1440-1e-8)continue;
-            offers.Add(new(null,offer,stock,Due(stock),F.Day,F.Minutes));
-        }
-        return Done(offers.Count==shops?"Keine passende Marktabnahme vor Mitternacht. Menge oder Zeit prüfen.":
-            "Markt und eigene Stände zum Tagespreis. Individuelle Gebote findest du im Handel.");
-    }
-    public Result TakeSale(SalePath chosen){
-        const string old="Die Auswahl hat sich geändert. Bitte neu vergleichen.";
-        if(chosen.Day!=F.Day||chosen.Start!=F.Minutes||(chosen.Delivery==null)==(chosen.CounterSale==null))return No(old);
-        if(chosen.Delivery is {} trip){
-            if(trip.Options.Target!=Village||trip.Lines.Any(l=>l.N is <1 or >BarrowLimit)||
-                !trip.Lines.SelectMany(l=>Enumerable.Repeat(l.Lot,l.N)).SequenceEqual(chosen.Stock))return No(old);
-            return FindRoute(trip.Options) is {} template?SendPlan(template.Id,trip):Send(trip);
-        }
-        var trade=chosen.CounterSale!;
-        if(trade.Units is <1 or >BarrowLimit||trade.Request!=0||trade.UnitPrice!=0||F.Minutes+chosen.Budget>=1440-1e-8||
-            !Allocate(trade.K,trade.Q,trade.Units).SequenceEqual(chosen.Stock)||chosen.Count!=trade.Units)return No(old);
-        return Ship(trade);
-    }
-}
+        var shared=new QuoteRoutes();  // ↳ Initialisiert shared mit ein neues Objekt vom Typ QuoteRoutes
+        for(int mask=q.Mask;mask>0;mask=(mask-1)&q.Mask){  // ↳ Wiederholt den Schritt, solange mask>0
+            foreach(bool fast in new[]{q.Fastest,!q.Fastest}){  // ↳ Verarbeitet jedes fast aus new[]{q.Fastest,!q.Fastest}
+                var trip=QuoteFreight(q with{Mask=mask,Fastest=fast},shared);  // ↳ Initialisiert trip mit QuoteFreight(q with{Mask=mask,Fastest…
+                if(!trip.CanStart||offers.Any(o=>o.Delivery is {} other&&other.Lines.SequenceEqual(trip.Lines)))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !trip.CanStart||offers.Any(o=>o.Delivery…
+                int[] ids=trip.Lines.SelectMany(line=>Enumerable.Repeat(line.Lot,line.N)).ToArray();  // ↳ Initialisiert ids mit ein Array aus trip.Lines.SelectMany(line=>Enumerable…
+                offers.Add(new(trip,null,ids,Due(ids),F.Day,F.Minutes));  // ↳ Ergänzt new(trip,null,ids,Due(ids),F.Day… in offers
+            }  // ↳ Ende von Schleife über new[]{q.Fastest,!q.Fastest}
+        }  // ↳ Ende von Zählschleife
+        SalesStudy Done(string note)=>new(offers.AsReadOnly(),note);  // ↳ Definiert die lokale Funktion Done
+        if(q.Source!=0)return Done("Aus der Kühlung direkt ins Dorf. Markt und Stand holen am Haus ab.");  // ↳ Liefert Done("Aus der Kühlung direkt ins Dorf.…, falls q.Source!=0
+        if(q.Mask!=15)return Done("Bei eingeschränkter Zielwahl werden nur die gewählten Haushalte verglichen.");  // ↳ Liefert Done("Bei eingeschränkter Zielwahl werden…, falls q.Mask!=15
+        var available=S.Lots.Where(l=>l.Store==0&&Uncommitted(l)>0&&(q.Lot==0||l.Id==q.Lot)&&!IngredientHeld(l.K,l.Q)).ToArray();  // ↳ Initialisiert available mit ein Array aus S.Lots.Where(l=>l.Store==0&&Uncommitted(l…
+        if(available.Length==0)return Done("Keine freie Ware für diese Auswahl.");  // ↳ Liefert Done("Keine freie Ware für diese Auswahl."…, falls available.Length==0
+        var first=available[0];  // ↳ Initialisiert first mit available[0]
+        if(available.Any(l=>l.K!=first.K||l.Q!=first.Q))  // ↳ Liefert Done("Für Markt und Hofstand eine einzelne…, falls available.Any(l=>l.K!=first.K||l.Q!…
+            return Done("Für Markt und Hofstand eine einzelne Charge wählen. Mischladungen gehen direkt ins Dorf.");  // ↳ Liefert Done("Für Markt und Hofstand eine einzelne…
+        int units=Math.Min(q.Limit,available.Sum(Uncommitted));  // ↳ Initialisiert units mit den kleineren Wert aus (q.Limit,available.Sum(Uncommitted))
+        int[] stock=Allocate(first.K,first.Q,units).ToArray();  // ↳ Initialisiert stock mit ein Array aus Allocate(first.K,first.Q,units)
+        if(stock.Length!=units||q.Lot!=0&&stock.Any(id=>id!=q.Lot))  // ↳ Liefert Done("Markt und Stand geben ältere Chargen…, falls stock.Length!=units||q.Lot!=0&&stock.Any…
+            return Done("Markt und Stand geben ältere Chargen zuerst ab. Diese Charge lässt sich direkt zustellen.");  // ↳ Liefert Done("Markt und Stand geben ältere Chargen…
+        int shops=offers.Count;  // ↳ Initialisiert shops mit offers.Count
+        foreach(var shop in S.Sites.Where(s=>s.Id==Market.Id||s.Owner==0&&s.Kind=="stand").OrderBy(s=>s.Id)){  // ↳ Verarbeitet jedes shop aus S.Sites.Where(s=>s.Id==Market.Id||s.Owner=…
+            var offer=Offer(shop.Id,first.K,first.Q,units,q.Staff);  // ↳ Initialisiert offer mit Offer(shop.Id,first.K,first.Q,units,q…
+            if(offer==null||offer.Units!=units||F.Minutes+offer.Minutes+Turnaround(1)>=1440-1e-8)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls offer==null||offer.Units!=units||F…
+            offers.Add(new(null,offer,stock,Due(stock),F.Day,F.Minutes));  // ↳ Ergänzt new(null,offer,stock,Due(stock)… in offers
+        }  // ↳ Ende von Schleife über S.Sites.Where(s=>s.Id=…
+        return Done(offers.Count==shops?"Keine passende Marktabnahme vor Mitternacht. Menge oder Zeit prüfen.":  // ↳ Liefert Done(offers.Count==shops?"Keine passende…
+            "Markt und eigene Stände zum Tagespreis. Individuelle Gebote findest du im Handel.");  // ↳ Ergänzt die Argumente von Done
+    }  // ↳ Ende von CompareSales
+    public Result TakeSale(SalePath chosen){  // ↳ Definiert TakeSale mit Rückgabetyp Result
+        const string old="Die Auswahl hat sich geändert. Bitte neu vergleichen.";  // ↳ Initialisiert old mit "Die Auswahl hat sich geändert. Bitte neu…
+        if(chosen.Day!=F.Day||chosen.Start!=F.Minutes||(chosen.Delivery==null)==(chosen.CounterSale==null))return No(old);  // ↳ Ruft No mit old auf, falls chosen.Day!=F.Day||chosen.Start!=F…
+        if(chosen.Delivery is {} trip){  // ↳ Führt den Zweig aus, wenn chosen.Delivery is {} trip
+            if(trip.Options.Target!=Village||trip.Lines.Any(l=>l.N is <1 or >BarrowLimit)||  // ↳ Ruft No mit old auf, falls trip.Options.Target!=Village||trip.Lines…
+                !trip.Lines.SelectMany(l=>Enumerable.Repeat(l.Lot,l.N)).SequenceEqual(chosen.Stock))return No(old);  // ↳ Ergänzt die Bedingung trip.Options.Target!=Village||trip.Lines…
+            return FindRoute(trip.Options) is {} template?SendPlan(template.Id,trip):Send(trip);  // ↳ Liefert je nach FindRoute(trip.Options)… entweder SendPlan(template… oder Send(trip)
+        }  // ↳ Ende von Bedingung chosen.Delivery is {} trip
+        var trade=chosen.CounterSale!;  // ↳ Initialisiert trade mit chosen.CounterSale!
+        if(trade.Units is <1 or >BarrowLimit||trade.Request!=0||trade.UnitPrice!=0||F.Minutes+chosen.Budget>=1440-1e-8||  // ↳ Ruft No mit old auf, falls trade.Units is <1 or >BarrowLimit||trade…
+            !Allocate(trade.K,trade.Q,trade.Units).SequenceEqual(chosen.Stock)||chosen.Count!=trade.Units)return No(old);  // ↳ Ergänzt die Bedingung trade.Units is <1 or >BarrowLimit||trade…
+        return Ship(trade);  // ↳ Liefert Ship(trade)
+    }  // ↳ Ende von TakeSale
+}  // ↳ Ende von Valley

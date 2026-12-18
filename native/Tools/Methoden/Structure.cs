@@ -1,53 +1,53 @@
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis;  // ↳ Importiert Microsoft.CodeAnalysis
+using Microsoft.CodeAnalysis.CSharp;  // ↳ Importiert Microsoft.CodeAnalysis.CSharp
+using Microsoft.CodeAnalysis.CSharp.Syntax;  // ↳ Importiert Microsoft.CodeAnalysis.CSharp.Syntax
 
 // Syntax only. A navigation aid for review, not a grading formula.
 // Branching of a local function belongs to that function, not its caller.
-internal static class Structure
-{
-    static bool Branch(SyntaxNode node) => node is IfStatementSyntax or ForStatementSyntax
-        or CommonForEachStatementSyntax or WhileStatementSyntax or DoStatementSyntax
-        or ConditionalExpressionSyntax or CatchClauseSyntax or SwitchExpressionArmSyntax
-        or SwitchSectionSyntax;
-    static bool Connective(SyntaxNode node) => node.IsKind(SyntaxKind.LogicalAndExpression)
-        || node.IsKind(SyntaxKind.LogicalOrExpression) || node.IsKind(SyntaxKind.CoalesceExpression);
-    static int Lines(SyntaxNode node)
-    {
-        var span = node.GetLocation().GetLineSpan();
-        return 1 + span.EndLinePosition.Line - span.StartLinePosition.Line;
-    }
-    internal static object Describe(SyntaxNode root,SyntaxNode? body)
-    {
-        int decisions=0,depth=0,weight=0;
-        if(body is not null)
-        {
-            foreach(var n in body.DescendantNodesAndSelf(n=>n is not LocalFunctionStatementSyntax))
-            {
-                if(Connective(n)) { decisions++;weight++;continue; }
-                if(!Branch(n))continue;
-                decisions++;
-                int d=1+n.Ancestors().TakeWhile(a=>a!=root).Count(Branch);
-                depth=Math.Max(depth,d);
-                weight+=d;
-            }
-        }
-        return new {lines=Lines(root),cc=1+decisions,depth,weight,
-            type=string.Join(".",root.AncestorsAndSelf().OfType<TypeDeclarationSyntax>().Reverse().Select(t=>t.Identifier.ValueText)),
-            tokens=body?.DescendantTokens().Count()??0};
-    }
+internal static class Structure  // ↳ Definiert die Klasse Structure
+{  // ↳ Beginn von Structure
+    static bool Branch(SyntaxNode node) => node is IfStatementSyntax or ForStatementSyntax  // ↳ Branch liefert node is IfStatementSyntax or…
+        or CommonForEachStatementSyntax or WhileStatementSyntax or DoStatementSyntax  // ↳ Ergänzt die Deklaration von Branch
+        or ConditionalExpressionSyntax or CatchClauseSyntax or SwitchExpressionArmSyntax  // ↳ Ergänzt die Deklaration von Branch
+        or SwitchSectionSyntax;  // ↳ Ergänzt die Deklaration von Branch
+    static bool Connective(SyntaxNode node) => node.IsKind(SyntaxKind.LogicalAndExpression)  // ↳ Connective liefert node.IsKind(SyntaxKind…
+        || node.IsKind(SyntaxKind.LogicalOrExpression) || node.IsKind(SyntaxKind.CoalesceExpression);  // ↳ Ergänzt die Deklaration von Connective
+    static int Lines(SyntaxNode node)  // ↳ Definiert Lines mit Rückgabetyp int
+    {  // ↳ Beginn von Lines
+        var span = node.GetLocation().GetLineSpan();  // ↳ Initialisiert span mit node.GetLocation().GetLineSpan()
+        return 1 + span.EndLinePosition.Line - span.StartLinePosition.Line;  // ↳ Liefert 1 + span.EndLinePosition.Line - span…
+    }  // ↳ Ende von Lines
+    internal static object Describe(SyntaxNode root,SyntaxNode? body)  // ↳ Definiert Describe mit Rückgabetyp object
+    {  // ↳ Beginn von Describe
+        int decisions=0,depth=0,weight=0;  // ↳ Legt decisions, depth, weight vom Typ int an
+        if(body is not null)  // ↳ Führt den Zweig aus, wenn body is not null
+        {  // ↳ Beginn von Bedingung body is not null
+            foreach(var n in body.DescendantNodesAndSelf(n=>n is not LocalFunctionStatementSyntax))  // ↳ Verarbeitet jedes n aus body.DescendantNodesAndSelf(n=>n is not…
+            {  // ↳ Beginn von Schleife über body.DescendantNodesAndSelf…
+                if(Connective(n)) { decisions++;weight++;continue; }  // ↳ Führt den Zweig aus, wenn Connective(n)
+                if(!Branch(n))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !Branch(n)
+                decisions++;  // ↳ Erhöht decisions um eins
+                int d=1+n.Ancestors().TakeWhile(a=>a!=root).Count(Branch);  // ↳ Initialisiert d mit 1+n.Ancestors().TakeWhile(a=>a!=root)…
+                depth=Math.Max(depth,d);  // ↳ Setzt depth auf den größeren Wert aus (depth,d)
+                weight+=d;  // ↳ Ergänzt weight um d
+            }  // ↳ Ende von Schleife über body.DescendantNodesAndSelf…
+        }  // ↳ Ende von Bedingung body is not null
+        return new {lines=Lines(root),cc=1+decisions,depth,weight,  // ↳ Liefert new {lines=Lines(root),cc=1+decisions…
+            type=string.Join(".",root.AncestorsAndSelf().OfType<TypeDeclarationSyntax>().Reverse().Select(t=>t.Identifier.ValueText)),  // ↳ Vervollständigt den Rückgabewert von Describe
+            tokens=body?.DescendantTokens().Count()??0};  // ↳ Vervollständigt den Rückgabewert von Describe
+    }  // ↳ Ende von Describe
 
-    internal static IEnumerable<object> Types(SyntaxNode root,string file)
-    {
-        foreach(var t in root.DescendantNodes().OfType<BaseTypeDeclarationSyntax>())
-        {
-            string name=string.Join(".",t.AncestorsAndSelf().OfType<BaseTypeDeclarationSyntax>()
-                .Reverse().Select(n=>n.Identifier.ValueText));
-            string space=string.Join(".",t.Ancestors().OfType<BaseNamespaceDeclarationSyntax>()
-                .Reverse().Select(n=>n.Name.ToString()));
-            var refs=t.DescendantNodes(n=>n==t||n is not BaseTypeDeclarationSyntax)
-                .OfType<IdentifierNameSyntax>().Select(n=>n.Identifier.ValueText).Distinct().Order().ToArray();
-            yield return new {file,name,space,lines=Lines(t),refs};
-        }
-    }
-}
+    internal static IEnumerable<object> Types(SyntaxNode root,string file)  // ↳ Definiert Types mit Rückgabetyp IEnumerable<object>
+    {  // ↳ Beginn von Types
+        foreach(var t in root.DescendantNodes().OfType<BaseTypeDeclarationSyntax>())  // ↳ Verarbeitet jedes t aus root.DescendantNodes()…
+        {  // ↳ Beginn von Schleife über root.DescendantNodes()…
+            string name=string.Join(".",t.AncestorsAndSelf().OfType<BaseTypeDeclarationSyntax>()  // ↳ Initialisiert name mit string.Join(".",t.AncestorsAndSelf()…
+                .Reverse().Select(n=>n.Identifier.ValueText));  // ↳ Ergänzt die Argumente von t.AncestorsAndSelf()…
+            string space=string.Join(".",t.Ancestors().OfType<BaseNamespaceDeclarationSyntax>()  // ↳ Initialisiert space mit string.Join(".",t.Ancestors()…
+                .Reverse().Select(n=>n.Name.ToString()));  // ↳ Ergänzt die Argumente von t.Ancestors().OfType<BaseNam…
+            var refs=t.DescendantNodes(n=>n==t||n is not BaseTypeDeclarationSyntax)  // ↳ Initialisiert refs mit ein Array aus t.DescendantNodes(n=>n==t||n is not…
+                .OfType<IdentifierNameSyntax>().Select(n=>n.Identifier.ValueText).Distinct().Order().ToArray();  // ↳ Ergänzt die Argumente von t.DescendantNodes(n=>n==t||n…
+            yield return new {file,name,space,lines=Lines(t),refs};  // ↳ Gibt new {file,name,space,lines=Lines(t),refs} als nächsten Wert aus
+        }  // ↳ Ende von Schleife über root.DescendantNodes()…
+    }  // ↳ Ende von Types
+}  // ↳ Ende von Structure

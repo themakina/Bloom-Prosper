@@ -1,432 +1,432 @@
-using Godot;
+using Godot;  // ↳ Importiert Godot
 
-namespace Tal;
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public partial class WorldView
-{
-    const float NearOrbit=1.15f, FarOrbit=110;
-    Vector3 focusVelocity;
-    float zoomVelocity,followHeight,clearance;
-    bool flight;
-    float facadeHeight;
-    public bool RapidEase;
+public partial class WorldView  // ↳ Definiert die Klasse WorldView
+{  // ↳ Beginn von WorldView
+    const float NearOrbit=1.15f, FarOrbit=110;  // ↳ Legt NearOrbit, FarOrbit vom Typ float an
+    Vector3 focusVelocity;  // ↳ Legt focusVelocity vom Typ Vector3 an
+    float zoomVelocity,followHeight,clearance;  // ↳ Legt zoomVelocity, followHeight, clearance vom Typ float an
+    bool flight;  // ↳ Legt flight vom Typ bool an
+    float facadeHeight;  // ↳ Legt facadeHeight vom Typ float an
+    public bool RapidEase;  // ↳ Legt RapidEase vom Typ bool an
 
-    public void Focus(Vector3 point,float distance=22)
-    {
-        Follow=false;closeBed=0;
-        facadeHeight=0;
-        Target=new(point.X,0,point.Z);
-        Distance=Math.Clamp(distance,NearOrbit,FarOrbit);
-        flight=true;
-        focusVelocity=Vector3.Zero;
-        zoomVelocity=0;
-    }
+    public void Focus(Vector3 point,float distance=22)  // ↳ Definiert die Aktion Focus
+    {  // ↳ Beginn von Focus
+        Follow=false;closeBed=0;  // ↳ Setzt Follow auf false
+        facadeHeight=0;  // ↳ Setzt facadeHeight auf 0
+        Target=new(point.X,0,point.Z);  // ↳ Setzt Target auf eine neue Instanz mit (point.X,0,point.Z)
+        Distance=Math.Clamp(distance,NearOrbit,FarOrbit);  // ↳ Setzt Distance auf den begrenzten Wert aus (distance,NearOrbit,FarOrbit)
+        flight=true;  // ↳ Setzt flight auf true
+        focusVelocity=Vector3.Zero;  // ↳ Setzt focusVelocity auf Vector3.Zero
+        zoomVelocity=0;  // ↳ Setzt zoomVelocity auf 0
+    }  // ↳ Ende von Focus
 
-    int closeBed;
-    internal void FrameBed(Site site){
+    int closeBed;  // ↳ Legt closeBed vom Typ int an
+    internal void FrameBed(Site site){  // ↳ Definiert die Aktion FrameBed
         // Keep a strip of soil in front of the stems. A slight diagonal
         // separates the rows when viewed from the entrance of the house.
-        bool glass=site.Kind=="glass";
-        float crown=specimens.TryGetValue(site.Id,out var crop)?crop.Mesh.GetAabb().End.Y:0;
-        float tall=Mathf.SmoothStep(.32f,1.42f,crown);
-        Focus(Locate(site),3.12f+.94f*tall+(glass?.45f:0)+(site.Form==null?0:Math.Max(0,Math.Max(site.W,site.D)-2)*1.32f));
-        closeBed=site.Id;
-        Yaw=-Mathf.DegToRad(site.Degrees)+.35f;
-        Pitch=.66f-.21f*tall;
-        UpdateBedFocus(site);
-    }
+        bool glass=site.Kind=="glass";  // ↳ Initialisiert glass mit site.Kind=="glass"
+        float crown=specimens.TryGetValue(site.Id,out var crop)?crop.Mesh.GetAabb().End.Y:0;  // ↳ Initialisiert crown mit je nach specimens.TryGetValue… entweder crop.Mesh.GetAabb… oder 0
+        float tall=Mathf.SmoothStep(.32f,1.42f,crown);  // ↳ Initialisiert tall mit Mathf.SmoothStep(.32f,1.42f,crown)
+        Focus(Locate(site),3.12f+.94f*tall+(glass?.45f:0)+(site.Form==null?0:Math.Max(0,Math.Max(site.W,site.D)-2)*1.32f));  // ↳ Ruft Focus auf
+        closeBed=site.Id;  // ↳ Setzt closeBed auf site.Id
+        Yaw=-Mathf.DegToRad(site.Degrees)+.35f;  // ↳ Setzt Yaw auf -Mathf.DegToRad(site.Degrees)+.35f
+        Pitch=.66f-.21f*tall;  // ↳ Setzt Pitch auf .66f-.21f*tall
+        UpdateBedFocus(site);  // ↳ Ruft UpdateBedFocus mit site auf
+    }  // ↳ Ende von FrameBed
 
-    internal void UpdateBedFocus(Site site){
-        if(closeBed!=site.Id)return;
-        float crown=specimens.TryGetValue(site.Id,out var crop)?crop.Mesh.GetAabb().End.Y:0;
-        facadeHeight=Architecture.BedLift(site)+Math.Clamp(crown*.45f,.13f,.82f);
-    }
+    internal void UpdateBedFocus(Site site){  // ↳ Definiert die Aktion UpdateBedFocus
+        if(closeBed!=site.Id)return;  // ↳ Beendet den Aufruf, falls closeBed!=site.Id
+        float crown=specimens.TryGetValue(site.Id,out var crop)?crop.Mesh.GetAabb().End.Y:0;  // ↳ Initialisiert crown mit je nach specimens.TryGetValue… entweder crop.Mesh.GetAabb… oder 0
+        facadeHeight=Architecture.BedLift(site)+Math.Clamp(crown*.45f,.13f,.82f);  // ↳ Setzt facadeHeight auf Architecture.BedLift(site)+Math.Clamp…
+    }  // ↳ Ende von UpdateBedFocus
 
     // Search from the street side. Check three sight lines against actual neighbouring
     // meshes once per click, not continuously while the user is orbiting.
-    internal void FrameSite(Site b){
-        bool square=b.Kind=="market",inn=b.Kind=="inn";
-        float turn=-Mathf.DegToRad(b.Degrees);
-        float best=float.PositiveInfinity;
-        float length=square?24:inn?16:13.6f;
-        Focus(Locate(b)+new Vector3(0,0,square?1.64f:.33f).Rotated(Vector3.Up,turn),length);
-        facadeHeight=square?1.72f:inn?3.43f:b.Kind is "wood" or "apple"?3.27f:2.16f;
-        var aim=OnGround(Target)+Vector3.Up*facadeHeight;
-        var blockers=new List<Aabb>();
-        foreach(var (id,entry) in view){
-            if(id==b.Id)continue;
-            void Register(MeshInstance3D shape,Transform3D transform){
-                var bounds=transform*shape.GetAabb();
-                if(bounds.Size.Y>=1.1f)blockers.Add(bounds.Grow(.18f));
-            }
-            if(entry.model is MeshInstance3D mesh)Register(mesh,mesh.Transform);
-            else foreach(var child in entry.model.GetChildren()){
-                if(child is MeshInstance3D part)Register(part,entry.model.Transform*part.Transform);
-            }
-        }
-        foreach(float side in new[]{.38f,-.38f,.04f,.715f,-.715f,1.04f,-1.04f})
-            foreach(float extra in new[]{0,.185f,.39f}){
-                float pitch=(square?.58f:.312f)+extra;
-                float yaw=turn+side;
-                var position=aim+new Vector3(0,MathF.Sin(pitch),MathF.Cos(pitch)).Rotated(Vector3.Up,yaw)*length;
-                float penalty=extra*7+Math.Abs(Math.Abs(side)-.38f);
-                if(penalty>=best)continue;
-                foreach(var bounds in blockers){
-                    for(int i=-1;i<=1;i++){
-                        var end=aim+new Vector3(i*2,0,0).Rotated(Vector3.Up,turn);
-                        if(bounds.IntersectsSegment(position,end))penalty+=i==0?10:4;
-                    }
-                    if(penalty>=best)break;
-                }
-                if(penalty>=best)continue;
-                best=penalty;Yaw=yaw;Pitch=pitch;
-            }
-    }
+    internal void FrameSite(Site b){  // ↳ Definiert die Aktion FrameSite
+        bool square=b.Kind=="market",inn=b.Kind=="inn";  // ↳ Legt square, inn vom Typ bool an
+        float turn=-Mathf.DegToRad(b.Degrees);  // ↳ Initialisiert turn mit -Mathf.DegToRad(b.Degrees)
+        float best=float.PositiveInfinity;  // ↳ Initialisiert best mit float.PositiveInfinity
+        float length=square?24:inn?16:13.6f;  // ↳ Initialisiert length mit je nach square entweder 24 oder inn?16:13.6f
+        Focus(Locate(b)+new Vector3(0,0,square?1.64f:.33f).Rotated(Vector3.Up,turn),length);  // ↳ Ruft Focus auf
+        facadeHeight=square?1.72f:inn?3.43f:b.Kind is "wood" or "apple"?3.27f:2.16f;  // ↳ Setzt facadeHeight auf je nach square entweder 1.72f oder inn?3.43f:b.Kind…
+        var aim=OnGround(Target)+Vector3.Up*facadeHeight;  // ↳ Initialisiert aim mit OnGround(Target)+Vector3.Up*facadeHeight
+        var blockers=new List<Aabb>();  // ↳ Initialisiert blockers mit ein neues Objekt vom Typ List<Aabb>
+        foreach(var (id,entry) in view){  // ↳ Setzt FrameSite fort
+            if(id==b.Id)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls id==b.Id
+            void Register(MeshInstance3D shape,Transform3D transform){  // ↳ Definiert die lokale Funktion Register
+                var bounds=transform*shape.GetAabb();  // ↳ Initialisiert bounds mit transform*shape.GetAabb()
+                if(bounds.Size.Y>=1.1f)blockers.Add(bounds.Grow(.18f));  // ↳ Ergänzt bounds.Grow(.18f) in blockers, falls bounds.Size.Y>=1.1f
+            }  // ↳ Ende von Register
+            if(entry.model is MeshInstance3D mesh)Register(mesh,mesh.Transform);  // ↳ Ruft Register auf, falls entry.model is MeshInstance3D mesh
+            else foreach(var child in entry.model.GetChildren()){  // ↳ Führt den Alternativzweig aus
+                if(child is MeshInstance3D part)Register(part,entry.model.Transform*part.Transform);  // ↳ Ruft Register auf, falls child is MeshInstance3D part
+            }  // ↳ Ende von Schleife über entry.model.GetChildren()
+        }  // ↳ Ende von FrameSite
+        foreach(float side in new[]{.38f,-.38f,.04f,.715f,-.715f,1.04f,-1.04f})  // ↳ Verarbeitet jedes side aus new[]{.38f,-.38f,.04f,.715f,-.715f,1.04f…
+            foreach(float extra in new[]{0,.185f,.39f}){  // ↳ Verarbeitet jedes extra aus new[]{0,.185f,.39f}
+                float pitch=(square?.58f:.312f)+extra;  // ↳ Initialisiert pitch mit (square?.58f:.312f)+extra
+                float yaw=turn+side;  // ↳ Initialisiert yaw mit turn+side
+                var position=aim+new Vector3(0,MathF.Sin(pitch),MathF.Cos(pitch)).Rotated(Vector3.Up,yaw)*length;  // ↳ Initialisiert position mit aim+new Vector3(0,MathF.Sin(pitch),MathF…
+                float penalty=extra*7+Math.Abs(Math.Abs(side)-.38f);  // ↳ Initialisiert penalty mit extra*7+Math.Abs(Math.Abs(side)-.38f)
+                if(penalty>=best)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls penalty>=best
+                foreach(var bounds in blockers){  // ↳ Verarbeitet jedes bounds aus blockers
+                    for(int i=-1;i<=1;i++){  // ↳ Wiederholt den Schritt, solange i<=1
+                        var end=aim+new Vector3(i*2,0,0).Rotated(Vector3.Up,turn);  // ↳ Initialisiert end mit aim+new Vector3(i*2,0,0).Rotated(Vector3…
+                        if(bounds.IntersectsSegment(position,end))penalty+=i==0?10:4;  // ↳ Ergänzt penalty um i==0?10:4, falls bounds.IntersectsSegment(position,end)
+                    }  // ↳ Ende von Zählschleife
+                    if(penalty>=best)break;  // ↳ Verlässt den aktuellen Fall oder die Schleife, falls penalty>=best
+                }  // ↳ Ende von Schleife über blockers
+                if(penalty>=best)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls penalty>=best
+                best=penalty;Yaw=yaw;Pitch=pitch;  // ↳ Setzt best auf penalty
+            }  // ↳ Ende von Schleife über new[]{0,.185f,.39f}
+    }  // ↳ Ende von FrameSite
 
-    public void Move(Vector2 axis,float dt)
-    {
-        if(axis.LengthSquared()<.0001f||dt<=0)return;
-        Follow=flight=false;facadeHeight=0;closeBed=0;
-        var step=axis.Rotated(-angle)*(dt*radius*.71f);
-        Target+=new Vector3(step.X,0,step.Y);
-    }
+    public void Move(Vector2 axis,float dt)  // ↳ Definiert die Aktion Move
+    {  // ↳ Beginn von Move
+        if(axis.LengthSquared()<.0001f||dt<=0)return;  // ↳ Beendet den Aufruf, falls axis.LengthSquared()<.0001f||dt<=0
+        Follow=flight=false;facadeHeight=0;closeBed=0;  // ↳ Setzt Follow auf flight=false
+        var step=axis.Rotated(-angle)*(dt*radius*.71f);  // ↳ Initialisiert step mit axis.Rotated(-angle)*(dt*radius*.71f)
+        Target+=new Vector3(step.X,0,step.Y);  // ↳ Ergänzt Target um new Vector3(step.X,0,step.Y)
+    }  // ↳ Ende von Move
 
-    public void Pan(Vector2 last,Vector2 current)
-    {
-        var pixels=last-current;
-        if(pixels.LengthSquared()<.0001f)return;
-        Follow=flight=false;facadeHeight=0;closeBed=0;
+    public void Pan(Vector2 last,Vector2 current)  // ↳ Definiert die Aktion Pan
+    {  // ↳ Beginn von Pan
+        var pixels=last-current;  // ↳ Initialisiert pixels mit last-current
+        if(pixels.LengthSquared()<.0001f)return;  // ↳ Beendet den Aufruf, falls pixels.LengthSquared()<.0001f
+        Follow=flight=false;facadeHeight=0;closeBed=0;  // ↳ Setzt Follow auf flight=false
         // Project both samples through the same actual camera, not its eventual pose.
         // Bound very long ground rays at grazing angles, and allow drags on the sky.
-        if(Ground(last) is {} a&&Ground(current) is {} b){
-            float limit=radius*pixels.Length()*3/Eye.GetViewport().GetVisibleRect().Size.Y;
-            Target+=(a-b).LimitLength(limit);
-        }else Move(pixels,1/760f);
-    }
+        if(Ground(last) is {} a&&Ground(current) is {} b){  // ↳ Führt den Zweig aus, wenn Ground(last) is {} a&&Ground(current) is…
+            float limit=radius*pixels.Length()*3/Eye.GetViewport().GetVisibleRect().Size.Y;  // ↳ Initialisiert limit mit radius*pixels.Length()*3/Eye.GetViewport()…
+            Target+=(a-b).LimitLength(limit);  // ↳ Ergänzt Target um (a-b).LimitLength(limit)
+        }else Move(pixels,1/760f);  // ↳ Ende von Bedingung Ground(last) is {} a&&Ground…
+    }  // ↳ Ende von Pan
 
-    public void Zoom(Vector2 cursor,float factor)
-    {
-        if(!float.IsFinite(factor)||factor<=0)return;
-        if(closeBed==0)facadeHeight=0;
-        float next=Math.Clamp(Distance*factor,NearOrbit,FarOrbit);
-        flight=false;
+    public void Zoom(Vector2 cursor,float factor)  // ↳ Definiert die Aktion Zoom
+    {  // ↳ Beginn von Zoom
+        if(!float.IsFinite(factor)||factor<=0)return;  // ↳ Beendet den Aufruf, falls !float.IsFinite(factor)||factor<=0
+        if(closeBed==0)facadeHeight=0;  // ↳ Setzt facadeHeight auf 0, falls closeBed==0
+        float next=Math.Clamp(Distance*factor,NearOrbit,FarOrbit);  // ↳ Initialisiert next mit den begrenzten Wert aus (Distance*factor,NearOrbit,FarOrbit)
+        flight=false;  // ↳ Setzt flight auf false
         // A wheel burst changes the requested distance several times before a frame.
         // Compute each increment against the *rendered* orbit. Using Distance as divisor
         // here instead makes the anchor creep away from the mouse on every notch.
-        if(!Follow&&Ground(cursor) is {} point&&Math.Abs(point.X)<66&&Math.Abs(point.Z)<66)
-            Target+=(point-Look)*((Distance-next)/Math.Max(radius,NearOrbit));
-        Distance=next;
-        if(next>8){closeBed=0;facadeHeight=0;}
-    }
+        if(!Follow&&Ground(cursor) is {} point&&Math.Abs(point.X)<66&&Math.Abs(point.Z)<66)  // ↳ Ergänzt Target um (point-Look)*((Distance-next…, falls !Follow&&Ground(cursor) is {}…
+            Target+=(point-Look)*((Distance-next)/Math.Max(radius,NearOrbit));  // ↳ Ergänzt Target um (point-Look)*((Distance-next…
+        Distance=next;  // ↳ Setzt Distance auf next
+        if(next>8){closeBed=0;facadeHeight=0;}  // ↳ Führt den Zweig aus, wenn next>8
+    }  // ↳ Ende von Zoom
 
     // Exact critically damped step. Translation and radius share a time constant so
     // both track the ground anchor even while accelerating and braking.
-    void Ease(float dt,bool instant)
-    {
-        if(instant){
-            Look=Target;radius=Distance;angle=Yaw;elevation=Pitch;
-            focusVelocity=Vector3.Zero;zoomVelocity=0;flight=false;
-            return;
-        }
-        if(Follow||Look.DistanceSquaredTo(Target)<.0004f&&Math.Abs(radius-Distance)<.02f)flight=false;
-        float rate=flight?11f:Follow?22f:19f;
-        if(RapidEase)dt*=2.6f;
-        float decay=MathF.Exp(-rate*dt);
-        var offset=Look-Target;
-        var shift=(focusVelocity+rate*offset)*dt;
-        Look=Target+(offset+shift)*decay;
-        focusVelocity=(focusVelocity-rate*shift)*decay;
-        float gap=radius-Distance,step=(zoomVelocity+rate*gap)*dt;
-        radius=Math.Clamp(Distance+(gap+step)*decay,NearOrbit,FarOrbit);
-        zoomVelocity=(zoomVelocity-rate*step)*decay;
-        float weight=1-MathF.Exp(-(flight?7f:15f)*dt);
-        angle=Mathf.LerpAngle(angle,Yaw,weight);
-        elevation=Mathf.Lerp(elevation,Pitch,weight);
-    }
+    void Ease(float dt,bool instant)  // ↳ Definiert die Aktion Ease
+    {  // ↳ Beginn von Ease
+        if(instant){  // ↳ Führt den Zweig aus, wenn instant
+            Look=Target;radius=Distance;angle=Yaw;elevation=Pitch;  // ↳ Setzt Look auf Target
+            focusVelocity=Vector3.Zero;zoomVelocity=0;flight=false;  // ↳ Setzt focusVelocity auf Vector3.Zero
+            return;  // ↳ Beendet den Aufruf
+        }  // ↳ Ende von Bedingung instant
+        if(Follow||Look.DistanceSquaredTo(Target)<.0004f&&Math.Abs(radius-Distance)<.02f)flight=false;  // ↳ Setzt flight auf false, falls Follow||Look.DistanceSquaredTo(Target)<…
+        float rate=flight?11f:Follow?22f:19f;  // ↳ Initialisiert rate mit je nach flight entweder 11f oder Follow?22f:19f
+        if(RapidEase)dt*=2.6f;  // ↳ Multipliziert dt mit 2.6f, falls RapidEase
+        float decay=MathF.Exp(-rate*dt);  // ↳ Initialisiert decay mit MathF.Exp(-rate*dt)
+        var offset=Look-Target;  // ↳ Initialisiert offset mit Look-Target
+        var shift=(focusVelocity+rate*offset)*dt;  // ↳ Initialisiert shift mit (focusVelocity+rate*offset)*dt
+        Look=Target+(offset+shift)*decay;  // ↳ Setzt Look auf Target+(offset+shift)*decay
+        focusVelocity=(focusVelocity-rate*shift)*decay;  // ↳ Setzt focusVelocity auf (focusVelocity-rate*shift)*decay
+        float gap=radius-Distance,step=(zoomVelocity+rate*gap)*dt;  // ↳ Legt gap, step vom Typ float an
+        radius=Math.Clamp(Distance+(gap+step)*decay,NearOrbit,FarOrbit);  // ↳ Setzt radius auf den begrenzten Wert aus (Distance+(gap+step)*decay,NearOrbit…
+        zoomVelocity=(zoomVelocity-rate*step)*decay;  // ↳ Setzt zoomVelocity auf (zoomVelocity-rate*step)*decay
+        float weight=1-MathF.Exp(-(flight?7f:15f)*dt);  // ↳ Initialisiert weight mit 1-MathF.Exp(-(flight?7f:15f)*dt)
+        angle=Mathf.LerpAngle(angle,Yaw,weight);  // ↳ Setzt angle auf Mathf.LerpAngle(angle,Yaw,weight)
+        elevation=Mathf.Lerp(elevation,Pitch,weight);  // ↳ Setzt elevation auf Mathf.Lerp(elevation,Pitch,weight)
+    }  // ↳ Ende von Ease
 
-    public void Camera(Valley v,float dt,bool instant=false)
-    {
-        if(tracked==1&&!v.HelperPresent)Follow=false;
+    public void Camera(Valley v,float dt,bool instant=false)  // ↳ Definiert die Aktion Camera
+    {  // ↳ Beginn von Camera
+        if(tracked==1&&!v.HelperPresent)Follow=false;  // ↳ Setzt Follow auf false, falls tracked==1&&!v.HelperPresent
         // An employee leaves the farm at the end of the shift. The camera then stays where it is.
-        if(tracked is int actor){
-            if(Someone(v,actor) is {} followed)Target=Person.Drawn(v,followed);
-            else Follow=false;
-        }
-        int turn=v.Hall.Turn,limit=v.Hall.LimitZ;
-        Target.X=Math.Clamp(Target.X,turn==2?-63:turn==3?limit:-35,turn==0?63:turn==1?-limit:35);
-        Target.Z=Math.Clamp(Target.Z,turn==3?-63:turn==0?limit:-35,turn==1?63:turn==2?-limit:35);Target.Y=Rise(Target.X,Target.Z);
-        Pitch=Math.Clamp(Pitch,.19f,1.53f);Distance=Math.Clamp(Distance,NearOrbit,FarOrbit);
-        Ease(dt,instant);
-        float height=facadeHeight;
-        if(Follow){
-            float aimHeight=tracked is int id&&Someone(v,id) is {} who&&FigureOf(v,who) is {} figure?figure.HeadHeight:1.55f;
-            height=Mathf.Lerp(aimHeight,.855f,Mathf.SmoothStep(1.15f,3.54f,radius));
-        }
-        followHeight=Mathf.Lerp(followHeight,height,instant?1:1-MathF.Exp(-12*dt));
-        var aim=Look+Vector3.Up*followHeight;
-        float reach=radius*MathF.Cos(elevation);
-        var eye=aim+new Vector3(MathF.Sin(angle)*reach,MathF.Sin(elevation)*radius,MathF.Cos(angle)*reach);
-        float minimum=Follow?1.5f:Mathf.Lerp(.29f,1.5f,Mathf.SmoothStep(1.35f,4f,radius));
-        float floor=Math.Max(0,Landscape.Height(eye.X,eye.Z,v.S.Seed))+Rise(eye.X,eye.Z)+minimum;
+        if(tracked is int actor){  // ↳ Führt den Zweig aus, wenn tracked is int actor
+            if(Someone(v,actor) is {} followed)Target=Person.Drawn(v,followed);  // ↳ Setzt Target auf Person.Drawn(v,followed), falls Someone(v,actor) is {} followed
+            else Follow=false;  // ↳ Führt den Alternativzweig aus
+        }  // ↳ Ende von Bedingung tracked is int actor
+        int turn=v.Hall.Turn,limit=v.Hall.LimitZ;  // ↳ Legt turn, limit vom Typ int an
+        Target.X=Math.Clamp(Target.X,turn==2?-63:turn==3?limit:-35,turn==0?63:turn==1?-limit:35);  // ↳ Setzt Target.X auf den begrenzten Wert aus (Target.X,turn==2?-63:turn==3?limit:-35…
+        Target.Z=Math.Clamp(Target.Z,turn==3?-63:turn==0?limit:-35,turn==1?63:turn==2?-limit:35);Target.Y=Rise(Target.X,Target.Z);  // ↳ Setzt Target.Z auf den begrenzten Wert aus (Target.Z,turn==3?-63:turn==0?limit:-35…
+        Pitch=Math.Clamp(Pitch,.19f,1.53f);Distance=Math.Clamp(Distance,NearOrbit,FarOrbit);  // ↳ Setzt Pitch auf den begrenzten Wert aus (Pitch,.19f,1.53f)
+        Ease(dt,instant);  // ↳ Ruft Ease auf
+        float height=facadeHeight;  // ↳ Initialisiert height mit facadeHeight
+        if(Follow){  // ↳ Führt den Zweig aus, wenn Follow
+            float aimHeight=tracked is int id&&Someone(v,id) is {} who&&FigureOf(v,who) is {} figure?figure.HeadHeight:1.55f;  // ↳ Initialisiert aimHeight mit je nach tracked is int… entweder figure.HeadHeight oder 1.55f
+            height=Mathf.Lerp(aimHeight,.855f,Mathf.SmoothStep(1.15f,3.54f,radius));  // ↳ Setzt height auf Mathf.Lerp(aimHeight,.855f,Mathf…
+        }  // ↳ Ende von Bedingung Follow
+        followHeight=Mathf.Lerp(followHeight,height,instant?1:1-MathF.Exp(-12*dt));  // ↳ Setzt followHeight auf Mathf.Lerp(followHeight,height…
+        var aim=Look+Vector3.Up*followHeight;  // ↳ Initialisiert aim mit Look+Vector3.Up*followHeight
+        float reach=radius*MathF.Cos(elevation);  // ↳ Initialisiert reach mit radius*MathF.Cos(elevation)
+        var eye=aim+new Vector3(MathF.Sin(angle)*reach,MathF.Sin(elevation)*radius,MathF.Cos(angle)*reach);  // ↳ Initialisiert eye mit aim+new Vector3(MathF.Sin(angle)*reach…
+        float minimum=Follow?1.5f:Mathf.Lerp(.29f,1.5f,Mathf.SmoothStep(1.35f,4f,radius));  // ↳ Initialisiert minimum mit je nach Follow entweder 1.5f oder Mathf.Lerp(.29f,1…
+        float floor=Math.Max(0,Landscape.Height(eye.X,eye.Z,v.S.Seed))+Rise(eye.X,eye.Z)+minimum;  // ↳ Initialisiert floor mit Math.Max(0,Landscape.Height(eye.X,eye.Z,v…
         // Roof clearance is a constraint on the eye only. It never writes back into
         // the desired orbit or pans the farm sideways when passing a chimney.
-        foreach(var site in v.S.Sites){
-            if(!site.Solid||site.Kind is "wood" or "apple")continue;
+        foreach(var site in v.S.Sites){  // ↳ Verarbeitet jedes site aus v.S.Sites
+            if(!site.Solid||site.Kind is "wood" or "apple")continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !site.Solid||site.Kind is "wood" or…
             // A greenhouse faded for inspection no longer forces the camera
             // above its ridge. The other roofs still constrain the orbit.
-            if(site.Id==closeBed&&site.Kind=="glass"&&radius<8.5f&&
-                Look.DistanceSquaredTo(Locate(site) with {Y=Look.Y})<=3.61f)continue;
-            float x=Math.Max(0,Math.Abs(eye.X-(float)site.X)-site.W*.5f-.55f);
-            float z=Math.Max(0,Math.Abs(eye.Z-(float)site.Z)-site.D*.5f-.55f);
-            if(site.Angled){
-                var q=site.Shape.Local(eye.X,eye.Z);
-                x=Math.Max(0,Math.Abs((float)q.Across)-site.Width*.5f-.55f);
-                z=Math.Max(0,Math.Abs((float)q.Forward)-site.Depth*.5f-.55f);
-            }
-            float d=x*x+z*z;
-            if(d>=36f)continue;
+            if(site.Id==closeBed&&site.Kind=="glass"&&radius<8.5f&&  // ↳ Wechselt zum nächsten Durchlauf, falls site.Id==closeBed&&site.Kind=…
+                Look.DistanceSquaredTo(Locate(site) with {Y=Look.Y})<=3.61f)continue;  // ↳ Verknüpft die Teilausdrücke mit <=
+            float x=Math.Max(0,Math.Abs(eye.X-(float)site.X)-site.W*.5f-.55f);  // ↳ Initialisiert x mit den größeren Wert aus (0,Math.Abs(eye.X-(float)site.X)-site.W*…
+            float z=Math.Max(0,Math.Abs(eye.Z-(float)site.Z)-site.D*.5f-.55f);  // ↳ Initialisiert z mit den größeren Wert aus (0,Math.Abs(eye.Z-(float)site.Z)-site.D*…
+            if(site.Angled){  // ↳ Führt den Zweig aus, wenn site.Angled
+                var q=site.Shape.Local(eye.X,eye.Z);  // ↳ Initialisiert q mit site.Shape.Local(eye.X,eye.Z)
+                x=Math.Max(0,Math.Abs((float)q.Across)-site.Width*.5f-.55f);  // ↳ Setzt x auf den größeren Wert aus (0,Math.Abs((float)q.Across)-site.Width*…
+                z=Math.Max(0,Math.Abs((float)q.Forward)-site.Depth*.5f-.55f);  // ↳ Setzt z auf den größeren Wert aus (0,Math.Abs((float)q.Forward)-site.Depth*…
+            }  // ↳ Ende von Bedingung site.Angled
+            float d=x*x+z*z;  // ↳ Initialisiert d mit x*x+z*z
+            if(d>=36f)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls d>=36f
             // Read the finished roof (including chimney) only inside the local
             // approach zone. Freshly placed sites can precede their mesh by one tick.
-            float top=site.Kind switch{
-                "pond" or "lake" or "border"=>1.35f,
-                "inn"=>9,"house"=>8.5f,"hut"=>6,"lamp"=>4,"shed" or "glass"=>5,
-                "kitchen"=>5.4f,"coop"=>3.4f,"fence"=>1.5f,"wood"=>5.7f,_=>3.7f};
-            if(view.TryGetValue(site.Id,out var visible)&&visible.model is MeshInstance3D shape)
-                top=shape.GetAabb().End.Y+.34f;
-            top+=Rise((float)site.X,(float)site.Z);
-            if(top<=floor||top<=eye.Y)continue;
-            float buffer=Follow?Mathf.Lerp(.48f,1.8f,Mathf.SmoothStep(1.15f,3.6f,radius)):1.8f;
-            float width=Math.Clamp((top-eye.Y)*.88f,buffer,6f);
-            if(d>=width*width)continue;
-            float t=1-MathF.Sqrt(d)/width;
-            float baseY=Math.Max(minimum,eye.Y);
-            floor=Math.Max(floor,Mathf.Lerp(baseY,top,t*t*(3-2*t)));
-        }
-        float lift=Math.Max(0,floor-eye.Y);
-        clearance=instant?lift:Math.Max(lift,clearance*MathF.Exp(-8*dt));
-        eye.Y+=clearance;
-        Eye.Position=eye;
-        land.CullMeadow(eye);
-        Eye.LookAt(aim);
-        RenderingServer.GlobalShaderParameterSet("bp_focus",new Vector4(aim.X,aim.Y,aim.Z,eye.DistanceTo(aim)));
-        RevealPlayer(v,eye,dt,instant);
-    }
+            float top=site.Kind switch{  // ↳ Initialisiert top mit den passenden Fall für site.Kind
+                "pond" or "lake" or "border"=>1.35f,  // ↳ Für "pond" or "lake" or… gilt 1.35f
+                "inn"=>9,"house"=>8.5f,"hut"=>6,"lamp"=>4,"shed" or "glass"=>5,  // ↳ Für "inn" gilt 9
+                "kitchen"=>5.4f,"coop"=>3.4f,"fence"=>1.5f,"wood"=>5.7f,_=>3.7f};  // ↳ Für "kitchen" gilt 5.4f
+            if(view.TryGetValue(site.Id,out var visible)&&visible.model is MeshInstance3D shape)  // ↳ Setzt top auf shape.GetAabb().End.Y+.34f, falls view.TryGetValue(site.Id,out var visible…
+                top=shape.GetAabb().End.Y+.34f;  // ↳ Setzt top auf shape.GetAabb().End.Y+.34f
+            top+=Rise((float)site.X,(float)site.Z);  // ↳ Ergänzt top um Rise((float)site.X,(float)site…
+            if(top<=floor||top<=eye.Y)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls top<=floor||top<=eye.Y
+            float buffer=Follow?Mathf.Lerp(.48f,1.8f,Mathf.SmoothStep(1.15f,3.6f,radius)):1.8f;  // ↳ Initialisiert buffer mit je nach Follow entweder Mathf.Lerp(.48f,1… oder 1.8f
+            float width=Math.Clamp((top-eye.Y)*.88f,buffer,6f);  // ↳ Initialisiert width mit den begrenzten Wert aus ((top-eye.Y)*.88f,buffer,6f)
+            if(d>=width*width)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls d>=width*width
+            float t=1-MathF.Sqrt(d)/width;  // ↳ Initialisiert t mit 1-MathF.Sqrt(d)/width
+            float baseY=Math.Max(minimum,eye.Y);  // ↳ Initialisiert baseY mit den größeren Wert aus (minimum,eye.Y)
+            floor=Math.Max(floor,Mathf.Lerp(baseY,top,t*t*(3-2*t)));  // ↳ Setzt floor auf den größeren Wert aus (floor,Mathf.Lerp(baseY,top,t*t*(3-2*t)))
+        }  // ↳ Ende von Schleife über v.S.Sites
+        float lift=Math.Max(0,floor-eye.Y);  // ↳ Initialisiert lift mit den größeren Wert aus (0,floor-eye.Y)
+        clearance=instant?lift:Math.Max(lift,clearance*MathF.Exp(-8*dt));  // ↳ Setzt clearance auf je nach instant entweder lift oder Math.Max(lift…
+        eye.Y+=clearance;  // ↳ Ergänzt eye.Y um clearance
+        Eye.Position=eye;  // ↳ Setzt Eye.Position auf eye
+        land.CullMeadow(eye);  // ↳ Ruft land.CullMeadow mit eye auf
+        Eye.LookAt(aim);  // ↳ Ruft Eye.LookAt mit aim auf
+        RenderingServer.GlobalShaderParameterSet("bp_focus",new Vector4(aim.X,aim.Y,aim.Z,eye.DistanceTo(aim)));  // ↳ Ruft RenderingServer.GlobalShaderParameterSet auf
+        RevealPlayer(v,eye,dt,instant);  // ↳ Ruft RevealPlayer auf
+    }  // ↳ Ende von Camera
 
     // GeometryInstance3D.Transparency is ignored by GL Compatibility. Fade the
     // foreground building's private surface overrides, never the shared meshes.
-    sealed class Cover
-    {
-        public readonly MeshInstance3D Model;
-        public float Opacity=1;
-        public bool Blocking;
-        readonly List<Label3D> signs=[];
-        readonly List<(MeshInstance3D Part,int Index,Material? Previous,StandardMaterial3D? Source,StandardMaterial3D Copy,Color Tint)> surfaces=[];
-        public Cover(MeshInstance3D model)
-        {
-            Model=model;
-            Register(model);
-            foreach(var child in model.GetChildren()){
-                if(child is Label3D sign)signs.Add(sign);
+    sealed class Cover  // ↳ Definiert die Klasse Cover
+    {  // ↳ Beginn von Cover
+        public readonly MeshInstance3D Model;  // ↳ Legt Model vom Typ MeshInstance3D an
+        public float Opacity=1;  // ↳ Initialisiert Opacity mit 1
+        public bool Blocking;  // ↳ Legt Blocking vom Typ bool an
+        readonly List<Label3D> signs=[];  // ↳ Initialisiert signs mit []
+        readonly List<(MeshInstance3D Part,int Index,Material? Previous,StandardMaterial3D? Source,StandardMaterial3D Copy,Color Tint)> surfaces=[];  // ↳ Initialisiert surfaces mit []
+        public Cover(MeshInstance3D model)  // ↳ Initialisiert eine Instanz von Cover
+        {  // ↳ Beginn von Cover
+            Model=model;  // ↳ Setzt Model auf model
+            Register(model);  // ↳ Ruft Register mit model auf
+            foreach(var child in model.GetChildren()){  // ↳ Verarbeitet jedes child aus model.GetChildren()
+                if(child is Label3D sign)signs.Add(sign);  // ↳ Ergänzt sign in signs, falls child is Label3D sign
                 // Only structural parts. Plants and their soil keep their own shaders.
-                if(child is MeshInstance3D part&&part.Name.ToString() is "Schiebetür" or "Dachflügel" or "Unterarm" or "Oberarm")
-                    Register(part);
-            }
-        }
-        void Register(MeshInstance3D model)
-        {
-            for(int i=0;i<model.Mesh.GetSurfaceCount();i++){
-                var original=model.GetActiveMaterial(i);
-                var source=original as StandardMaterial3D;
+                if(child is MeshInstance3D part&&part.Name.ToString() is "Schiebetür" or "Dachflügel" or "Unterarm" or "Oberarm")  // ↳ Ruft Register mit part auf, falls child is MeshInstance3D part&&part.Name…
+                    Register(part);  // ↳ Ruft Register mit part auf
+            }  // ↳ Ende von Schleife über model.GetChildren()
+        }  // ↳ Ende von Cover
+        void Register(MeshInstance3D model)  // ↳ Definiert die Aktion Register
+        {  // ↳ Beginn von Register
+            for(int i=0;i<model.Mesh.GetSurfaceCount();i++){  // ↳ Wiederholt den Schritt, solange i<model.Mesh.GetSurfaceCount()
+                var original=model.GetActiveMaterial(i);  // ↳ Initialisiert original mit model.GetActiveMaterial(i)
+                var source=original as StandardMaterial3D;  // ↳ Initialisiert source mit original as StandardMaterial3D
                 // Use a light transparent proxy during occlusion. Keep opaque
                 // shaders out of the alpha pass and retain private lamp state.
-                var copy=source!=null?(StandardMaterial3D)source.Duplicate():
-                    new StandardMaterial3D{VertexColorUseAsAlbedo=true,VertexColorIsSrgb=true};
-                if(original.ResourceName=="Klarglas")copy.AlbedoColor=new(1,1,1,.21f);
-                copy.Transparency=BaseMaterial3D.TransparencyEnum.Alpha;
-                surfaces.Add((model,i,model.GetSurfaceOverrideMaterial(i),source,copy,copy.AlbedoColor));
-                model.SetSurfaceOverrideMaterial(i,copy);
-            }
-        }
-        public void Update(float dt,bool instant)
-        {
-            float goal=Blocking?.035f:1;
-            Opacity=instant?goal:Mathf.MoveToward(Opacity,goal,(Blocking?10:5)*dt);
-            foreach(var sign in signs)if(IsInstanceValid(sign))sign.Visible=Opacity>.75f;
-            foreach(var s in surfaces){
-                var tint=s.Tint;
-                s.Copy.AlbedoColor=new Color(tint,tint.A*Opacity);
-                if(s.Source?.EmissionEnabled==true)s.Copy.EmissionEnergyMultiplier=s.Source.EmissionEnergyMultiplier;
-            }
-        }
-        public void Restore()
-        {
-            bool live=IsInstanceValid(Model);
-            foreach(var s in surfaces){
-                if(live&&IsInstanceValid(s.Part))s.Part.SetSurfaceOverrideMaterial(s.Index,s.Previous);
-                s.Copy.Dispose();
-            }
-        }
-    }
+                var copy=source!=null?(StandardMaterial3D)source.Duplicate():  // ↳ Initialisiert copy mit je nach source!=null entweder (StandardMaterial… oder new StandardMater…
+                    new StandardMaterial3D{VertexColorUseAsAlbedo=true,VertexColorIsSrgb=true};  // ↳ Ergänzt den Wert für copy
+                if(original.ResourceName=="Klarglas")copy.AlbedoColor=new(1,1,1,.21f);  // ↳ Setzt copy.AlbedoColor auf eine neue Instanz mit (1,1,1,.21f), falls original.ResourceName=="Klarglas"
+                copy.Transparency=BaseMaterial3D.TransparencyEnum.Alpha;  // ↳ Setzt copy.Transparency auf BaseMaterial3D.TransparencyEnum.Alpha
+                surfaces.Add((model,i,model.GetSurfaceOverrideMaterial(i),source,copy,copy.AlbedoColor));  // ↳ Ergänzt (model,i,model.GetSurfaceOverrid… in surfaces
+                model.SetSurfaceOverrideMaterial(i,copy);  // ↳ Ruft model.SetSurfaceOverrideMaterial auf
+            }  // ↳ Ende von Zählschleife
+        }  // ↳ Ende von Register
+        public void Update(float dt,bool instant)  // ↳ Definiert die Aktion Update
+        {  // ↳ Beginn von Update
+            float goal=Blocking?.035f:1;  // ↳ Initialisiert goal mit je nach Blocking entweder .035f oder 1
+            Opacity=instant?goal:Mathf.MoveToward(Opacity,goal,(Blocking?10:5)*dt);  // ↳ Setzt Opacity auf je nach instant entweder goal oder Mathf.MoveToward…
+            foreach(var sign in signs)if(IsInstanceValid(sign))sign.Visible=Opacity>.75f;  // ↳ Verarbeitet jedes sign aus signs
+            foreach(var s in surfaces){  // ↳ Verarbeitet jedes s aus surfaces
+                var tint=s.Tint;  // ↳ Initialisiert tint mit s.Tint
+                s.Copy.AlbedoColor=new Color(tint,tint.A*Opacity);  // ↳ Setzt s.Copy.AlbedoColor auf ein neues Objekt vom Typ Color
+                if(s.Source?.EmissionEnabled==true)s.Copy.EmissionEnergyMultiplier=s.Source.EmissionEnergyMultiplier;  // ↳ Setzt s.Copy.EmissionEnergyMultiplie… auf s.Source.EmissionEnergyMultiplier, falls s.Source?.EmissionEnabled==true
+            }  // ↳ Ende von Schleife über surfaces
+        }  // ↳ Ende von Update
+        public void Restore()  // ↳ Definiert die Aktion Restore
+        {  // ↳ Beginn von Restore
+            bool live=IsInstanceValid(Model);  // ↳ Initialisiert live mit IsInstanceValid(Model)
+            foreach(var s in surfaces){  // ↳ Verarbeitet jedes s aus surfaces
+                if(live&&IsInstanceValid(s.Part))s.Part.SetSurfaceOverrideMaterial(s.Index,s.Previous);  // ↳ Ruft s.Part.SetSurfaceOverrideMaterial auf, falls live&&IsInstanceValid(s.Part)
+                s.Copy.Dispose();  // ↳ Gibt s.Copy frei
+            }  // ↳ Ende von Schleife über surfaces
+        }  // ↳ Ende von Restore
+    }  // ↳ Ende von Cover
 
-    readonly Dictionary<int,Cover> covers=[];
-    readonly List<int> restored=[];
-    public override void _ExitTree()
-    {
-        foreach(var cover in covers.Values)cover.Restore();
-        covers.Clear();
-    }
-    void RevealPlayer(Valley v,Vector3 eye,float dt,bool instant)
-    {
-        Site? bed=null;
-        if(!Follow&&closeBed!=0){
-            bed=v.By(closeBed);
-            if(bed==null||Target.DistanceSquaredTo(Locate(bed) with {Y=Target.Y})>3.61f){
-                closeBed=0;bed=null;facadeHeight=0;
-            }else if(radius>8.5f||Look.DistanceSquaredTo(Target)>3.61f)bed=null;
-        }
-        if(!Follow&&bed==null&&covers.Count==0)return;
-        foreach(var cover in covers.Values)cover.Blocking=false;
-        if(Follow||bed!=null){
-            var player=bed==null?OnGround(Locate(Someone(v,tracked??0)??v.Player))+Vector3.Up*.55f:
-                OnGround(Locate(bed))+Vector3.Up*facadeHeight;
-            foreach(var site in v.S.Sites){
-                if(site.Id==bed?.Id&&site.Kind!="glass")continue;
-                if(!site.Solid||!view.TryGetValue(site.Id,out var entry)||entry.model is not MeshInstance3D model)continue;
-                var box=new Aabb(new(site.At.X-.16f,entry.model.Position.Y,site.At.Z-.16f),new(site.W+.32f,9,site.D+.32f));
-                if(!site.Angled&&!box.IntersectsSegment(player,eye))continue;
+    readonly Dictionary<int,Cover> covers=[];  // ↳ Initialisiert covers mit []
+    readonly List<int> restored=[];  // ↳ Initialisiert restored mit []
+    public override void _ExitTree()  // ↳ Definiert die Aktion _ExitTree
+    {  // ↳ Beginn von _ExitTree
+        foreach(var cover in covers.Values)cover.Restore();  // ↳ Verarbeitet jedes cover aus covers.Values
+        covers.Clear();  // ↳ Leert covers
+    }  // ↳ Ende von _ExitTree
+    void RevealPlayer(Valley v,Vector3 eye,float dt,bool instant)  // ↳ Definiert die Aktion RevealPlayer
+    {  // ↳ Beginn von RevealPlayer
+        Site? bed=null;  // ↳ Initialisiert bed mit null
+        if(!Follow&&closeBed!=0){  // ↳ Führt den Zweig aus, wenn !Follow&&closeBed!=0
+            bed=v.By(closeBed);  // ↳ Setzt bed auf v.By(closeBed)
+            if(bed==null||Target.DistanceSquaredTo(Locate(bed) with {Y=Target.Y})>3.61f){  // ↳ Führt den Zweig aus, wenn bed==null||Target.DistanceSquaredTo…
+                closeBed=0;bed=null;facadeHeight=0;  // ↳ Setzt closeBed auf 0
+            }else if(radius>8.5f||Look.DistanceSquaredTo(Target)>3.61f)bed=null;  // ↳ Ende von Bedingung bed==null||Target…
+        }  // ↳ Ende von Bedingung !Follow&&closeBed!=0
+        if(!Follow&&bed==null&&covers.Count==0)return;  // ↳ Beendet den Aufruf, falls !Follow&&bed==null&&covers.Count==0
+        foreach(var cover in covers.Values)cover.Blocking=false;  // ↳ Verarbeitet jedes cover aus covers.Values
+        if(Follow||bed!=null){  // ↳ Führt den Zweig aus, wenn Follow||bed!=null
+            var player=bed==null?OnGround(Locate(Someone(v,tracked??0)??v.Player))+Vector3.Up*.55f:  // ↳ Initialisiert player mit je nach bed==null entweder OnGround(Locate… oder OnGround(Locate…
+                OnGround(Locate(bed))+Vector3.Up*facadeHeight;  // ↳ Verknüpft die Teilausdrücke mit +
+            foreach(var site in v.S.Sites){  // ↳ Verarbeitet jedes site aus v.S.Sites
+                if(site.Id==bed?.Id&&site.Kind!="glass")continue;  // ↳ Wechselt zum nächsten Durchlauf, falls site.Id==bed?.Id&&site.Kind!="glass"
+                if(!site.Solid||!view.TryGetValue(site.Id,out var entry)||entry.model is not MeshInstance3D model)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !site.Solid||!view.TryGetValue(site.Id…
+                var box=new Aabb(new(site.At.X-.16f,entry.model.Position.Y,site.At.Z-.16f),new(site.W+.32f,9,site.D+.32f));  // ↳ Initialisiert box mit ein neues Objekt vom Typ Aabb
+                if(!site.Angled&&!box.IntersectsSegment(player,eye))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !site.Angled&&!box.IntersectsSegment…
                 // The actual rotated visible mesh can be shorter than its planning volume.
-                if(!model.GetAabb().Grow(.13f).IntersectsSegment(model.ToLocal(player),model.ToLocal(eye)))continue;
-                if(!covers.TryGetValue(site.Id,out var cover)||cover.Model!=model){
-                    cover?.Restore();
-                    covers[site.Id]=cover=new Cover(model);
-                }
-                cover.Blocking=true;
-            }
-        }
-        restored.Clear();
-        foreach(var (id,cover) in covers){
-            if(IsInstanceValid(cover.Model)){
-                cover.Update(dt,instant);
-                if(cover.Opacity<1)continue;
-            }
-            cover.Restore();
-            restored.Add(id);
-        }
-        foreach(int id in restored)covers.Remove(id);
-    }
-}
+                if(!model.GetAabb().Grow(.13f).IntersectsSegment(model.ToLocal(player),model.ToLocal(eye)))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !model.GetAabb().Grow(.13f)…
+                if(!covers.TryGetValue(site.Id,out var cover)||cover.Model!=model){  // ↳ Führt den Zweig aus, wenn !covers.TryGetValue(site.Id,out var…
+                    cover?.Restore();  // ↳ Setzt RevealPlayer fort
+                    covers[site.Id]=cover=new Cover(model);  // ↳ Setzt covers[site.Id] auf cover=new Cover(model)
+                }  // ↳ Ende von Bedingung !covers.TryGetValue(site.Id,out…
+                cover.Blocking=true;  // ↳ Setzt cover.Blocking auf true
+            }  // ↳ Ende von Schleife über v.S.Sites
+        }  // ↳ Ende von Bedingung Follow||bed!=null
+        restored.Clear();  // ↳ Leert restored
+        foreach(var (id,cover) in covers){  // ↳ Setzt RevealPlayer fort
+            if(IsInstanceValid(cover.Model)){  // ↳ Führt den Zweig aus, wenn IsInstanceValid(cover.Model)
+                cover.Update(dt,instant);  // ↳ Ruft cover.Update auf
+                if(cover.Opacity<1)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls cover.Opacity<1
+            }  // ↳ Ende von Bedingung IsInstanceValid(cover.Model)
+            cover.Restore();  // ↳ Ruft cover.Restore auf
+            restored.Add(id);  // ↳ Ergänzt id in restored
+        }  // ↳ Ende von RevealPlayer
+        foreach(int id in restored)covers.Remove(id);  // ↳ Verarbeitet jedes id aus restored
+    }  // ↳ Ende von RevealPlayer
+}  // ↳ Ende von WorldView
 
-public partial class WorldView
-{
+public partial class WorldView  // ↳ Definiert die Klasse WorldView
+{  // ↳ Beginn von WorldView
     // Heading points along the view direction. North is -Z in the minimap.
-    public static int Bearing(float yaw)=>Mathf.PosMod(Mathf.RoundToInt(-Mathf.RadToDeg(yaw)),360);
-    public int Heading=>Bearing(angle);
-    public int Tilt=>Mathf.RoundToInt(Mathf.RadToDeg(Mathf.Atan2(Eye.Position.Y-Look.Y-followHeight,
-        new Vector2(Eye.Position.X-Look.X,Eye.Position.Z-Look.Z).Length())));
-    public void Turn(float heading,float tilt){
-        if(!float.IsFinite(heading)||!float.IsFinite(tilt))return;
-        Yaw=Mathf.Wrap(Yaw-Mathf.DegToRad(heading),-Mathf.Pi,Mathf.Pi);
-        Pitch=Math.Clamp(Pitch+Mathf.DegToRad(tilt),.19f,1.53f);
-    }
-    public void Viewpoint(int degrees,float range){
-        Pitch=Mathf.DegToRad(degrees);
-        Distance=Math.Clamp(range,NearOrbit,FarOrbit);
-        flight=true;
-    }
-}
+    public static int Bearing(float yaw)=>Mathf.PosMod(Mathf.RoundToInt(-Mathf.RadToDeg(yaw)),360);  // ↳ Bearing liefert Mathf.PosMod(Mathf.RoundToInt(-Mathf…
+    public int Heading=>Bearing(angle);  // ↳ Heading liefert Bearing(angle)
+    public int Tilt=>Mathf.RoundToInt(Mathf.RadToDeg(Mathf.Atan2(Eye.Position.Y-Look.Y-followHeight,  // ↳ Tilt liefert Mathf.RoundToInt(Mathf.RadToDeg(Mathf…
+        new Vector2(Eye.Position.X-Look.X,Eye.Position.Z-Look.Z).Length())));  // ↳ Übergibt new Vector2(Eye.Position.X-Look.X,Eye…
+    public void Turn(float heading,float tilt){  // ↳ Definiert die Aktion Turn
+        if(!float.IsFinite(heading)||!float.IsFinite(tilt))return;  // ↳ Beendet den Aufruf, falls !float.IsFinite(heading)||!float…
+        Yaw=Mathf.Wrap(Yaw-Mathf.DegToRad(heading),-Mathf.Pi,Mathf.Pi);  // ↳ Setzt Yaw auf Mathf.Wrap(Yaw-Mathf.DegToRad(heading)…
+        Pitch=Math.Clamp(Pitch+Mathf.DegToRad(tilt),.19f,1.53f);  // ↳ Setzt Pitch auf den begrenzten Wert aus (Pitch+Mathf.DegToRad(tilt),.19f,1.53f)
+    }  // ↳ Ende von Turn
+    public void Viewpoint(int degrees,float range){  // ↳ Definiert die Aktion Viewpoint
+        Pitch=Mathf.DegToRad(degrees);  // ↳ Setzt Pitch auf Mathf.DegToRad(degrees)
+        Distance=Math.Clamp(range,NearOrbit,FarOrbit);  // ↳ Setzt Distance auf den begrenzten Wert aus (range,NearOrbit,FarOrbit)
+        flight=true;  // ↳ Setzt flight auf true
+    }  // ↳ Ende von Viewpoint
+}  // ↳ Ende von WorldView
 
-public partial class Main
-{
-    internal int CameraSpeed=100;
-    bool padDrag;
-    float InputScale=>CameraSpeed*.01f;
-    float ZoomScale=>Desk.ZoomRate*.01f*(Desk.FlipZoom?-1:1);
-    void RotateInput(float x,float y)=>World.Turn(x*InputScale*(Desk.FlipX?-1:1),y*InputScale*(Desk.FlipY?-1:1));
-    bool BlockView(Vector2 at)=>!Photo&&(pressWorld||Ui.WindowDragging||Ui.Covered(at)||Ui.Editing||Field.Visible||MustChoose||
-        Panel is "day" or "profiles" or "options" or "help" or "village" or "ledger" or "shop" or "flock" or "fishery" or "preserves" or "flora" or "seedbank" or "catalog" or "freight" or "farm" or "staff" or "desk");
+public partial class Main  // ↳ Definiert die Klasse Main
+{  // ↳ Beginn von Main
+    internal int CameraSpeed=100;  // ↳ Initialisiert CameraSpeed mit 100
+    bool padDrag;  // ↳ Legt padDrag vom Typ bool an
+    float InputScale=>CameraSpeed*.01f;  // ↳ InputScale liefert CameraSpeed*.01f
+    float ZoomScale=>Desk.ZoomRate*.01f*(Desk.FlipZoom?-1:1);  // ↳ ZoomScale liefert Desk.ZoomRate*.01f*(Desk.FlipZoom?-1:1)
+    void RotateInput(float x,float y)=>World.Turn(x*InputScale*(Desk.FlipX?-1:1),y*InputScale*(Desk.FlipY?-1:1));  // ↳ RotateInput liefert World.Turn(x*InputScale*(Desk.FlipX?-1:1)…
+    bool BlockView(Vector2 at)=>!Photo&&(pressWorld||Ui.WindowDragging||Ui.Covered(at)||Ui.Editing||Field.Visible||MustChoose||  // ↳ BlockView liefert !Photo&&(pressWorld||Ui.WindowDragging||Ui…
+        Panel is "day" or "profiles" or "options" or "help" or "village" or "ledger" or "shop" or "flock" or "fishery" or "preserves" or "flora" or "seedbank" or "catalog" or "freight" or "farm" or "staff" or "desk");  // ↳ Ergänzt die Deklaration von BlockView
 
     // Precision touchpads may send gestures, fractional wheels or both axes as wheel buttons.
-    void ScrollView(Vector2 cursor,Vector2 steps,bool tilt,bool swivel){
-        if(!steps.IsFinite())return;
-        var s=steps.Clamp(new Vector2(-5,-5),new Vector2(5,5));
-        if(tilt)RotateInput(s.X*8,s.Y*5);
-        else if(swivel)RotateInput((s.X+s.Y)*9,0);
-        else {
-            if(s.X!=0)RotateInput(s.X*8,0);
-            if(s.Y!=0)World.Zoom(cursor,MathF.Pow(.84f,s.Y*ZoomScale));
-        }
-    }
-    bool CameraInput(InputEvent e){
-        if(e is InputEventMagnifyGesture pinch){
-            if(!BlockView(pinch.Position)&&pinch.Factor>0&&float.IsFinite(pinch.Factor))
-                World.Zoom(pinch.Position,MathF.Pow(Math.Clamp(pinch.Factor,.4f,2.5f),-ZoomScale));
-            return true;
-        }
-        if(e is InputEventPanGesture two){
-            if(!BlockView(two.Position))
-                ScrollView(two.Position,new Vector2(two.Delta.X,-two.Delta.Y),two.AltPressed,two.ShiftPressed);
-            return true;
-        }
-        if(e is InputEventMouseMotion move){
-            if(orbit||padDrag){
-                RotateInput(move.Relative.X*.34f,move.Relative.Y*.285f);
-                return true;
-            }
-            if(pan){World.Pan(last,move.Position);last=move.Position;return true;}
-        }
-        if(e is not InputEventMouseButton m)return false;
-        if(m.ButtonIndex==MouseButton.Left&&!m.Pressed&&padDrag){padDrag=false;return true;}
-        if(m.ButtonIndex==MouseButton.Middle){
-            orbit=m.Pressed&&!pressWorld&&!BlockView(m.Position);
-            return true;
-        }
-        if(m.ButtonIndex==MouseButton.Left&&m.Pressed&&m.AltPressed&&!BlockView(m.Position)){
-            padDrag=true;pressWorld=false;Drag=null;return true;
-        }
-        if(m.ButtonIndex is not (MouseButton.WheelUp or MouseButton.WheelDown or MouseButton.WheelLeft or MouseButton.WheelRight))return false;
-        if(m.Pressed&&!BlockView(m.Position)){
-            float amount=m.Factor==0?1:MathF.Abs(m.Factor);
-            var steps=m.ButtonIndex switch{
-                MouseButton.WheelUp=>new Vector2(0,amount),MouseButton.WheelDown=>new Vector2(0,-amount),
-                MouseButton.WheelLeft=>new Vector2(-amount,0),_=>new Vector2(amount,0)};
-            ScrollView(m.Position,steps,m.AltPressed,m.ShiftPressed);
-        }
-        return true;
-    }
-}
+    void ScrollView(Vector2 cursor,Vector2 steps,bool tilt,bool swivel){  // ↳ Definiert die Aktion ScrollView
+        if(!steps.IsFinite())return;  // ↳ Beendet den Aufruf, falls !steps.IsFinite()
+        var s=steps.Clamp(new Vector2(-5,-5),new Vector2(5,5));  // ↳ Initialisiert s mit den begrenzten Wert aus (new Vector2(-5,-5),new Vector2(5,5))
+        if(tilt)RotateInput(s.X*8,s.Y*5);  // ↳ Ruft RotateInput auf, falls tilt
+        else if(swivel)RotateInput((s.X+s.Y)*9,0);  // ↳ Sonst gilt die Bedingung swivel
+        else {  // ↳ Führt den Alternativzweig aus
+            if(s.X!=0)RotateInput(s.X*8,0);  // ↳ Ruft RotateInput auf, falls s.X!=0
+            if(s.Y!=0)World.Zoom(cursor,MathF.Pow(.84f,s.Y*ZoomScale));  // ↳ Ruft World.Zoom auf, falls s.Y!=0
+        }  // ↳ Ende von Alternativzweig
+    }  // ↳ Ende von ScrollView
+    bool CameraInput(InputEvent e){  // ↳ Definiert CameraInput mit Rückgabetyp bool
+        if(e is InputEventMagnifyGesture pinch){  // ↳ Führt den Zweig aus, wenn e is InputEventMagnifyGesture pinch
+            if(!BlockView(pinch.Position)&&pinch.Factor>0&&float.IsFinite(pinch.Factor))  // ↳ Ruft World.Zoom auf, falls !BlockView(pinch.Position)&&pinch…
+                World.Zoom(pinch.Position,MathF.Pow(Math.Clamp(pinch.Factor,.4f,2.5f),-ZoomScale));  // ↳ Ruft World.Zoom auf
+            return true;  // ↳ Liefert true
+        }  // ↳ Ende von Bedingung e is InputEventMagnifyGesture…
+        if(e is InputEventPanGesture two){  // ↳ Führt den Zweig aus, wenn e is InputEventPanGesture two
+            if(!BlockView(two.Position))  // ↳ Ruft ScrollView auf, falls !BlockView(two.Position)
+                ScrollView(two.Position,new Vector2(two.Delta.X,-two.Delta.Y),two.AltPressed,two.ShiftPressed);  // ↳ Ruft ScrollView auf
+            return true;  // ↳ Liefert true
+        }  // ↳ Ende von Bedingung e is InputEventPanGesture two
+        if(e is InputEventMouseMotion move){  // ↳ Führt den Zweig aus, wenn e is InputEventMouseMotion move
+            if(orbit||padDrag){  // ↳ Führt den Zweig aus, wenn orbit||padDrag
+                RotateInput(move.Relative.X*.34f,move.Relative.Y*.285f);  // ↳ Ruft RotateInput auf
+                return true;  // ↳ Liefert true
+            }  // ↳ Ende von Bedingung orbit||padDrag
+            if(pan){World.Pan(last,move.Position);last=move.Position;return true;}  // ↳ Führt den Zweig aus, wenn pan
+        }  // ↳ Ende von Bedingung e is InputEventMouseMotion move
+        if(e is not InputEventMouseButton m)return false;  // ↳ Liefert false, falls e is not InputEventMouseButton m
+        if(m.ButtonIndex==MouseButton.Left&&!m.Pressed&&padDrag){padDrag=false;return true;}  // ↳ Führt den Zweig aus, wenn m.ButtonIndex==MouseButton.Left&&!m…
+        if(m.ButtonIndex==MouseButton.Middle){  // ↳ Führt den Zweig aus, wenn m.ButtonIndex==MouseButton.Middle
+            orbit=m.Pressed&&!pressWorld&&!BlockView(m.Position);  // ↳ Setzt orbit auf m.Pressed&&!pressWorld&&!BlockView(m…
+            return true;  // ↳ Liefert true
+        }  // ↳ Ende von Bedingung m.ButtonIndex==MouseButton…
+        if(m.ButtonIndex==MouseButton.Left&&m.Pressed&&m.AltPressed&&!BlockView(m.Position)){  // ↳ Führt den Zweig aus, wenn m.ButtonIndex==MouseButton.Left&&m…
+            padDrag=true;pressWorld=false;Drag=null;return true;  // ↳ Setzt padDrag auf true
+        }  // ↳ Ende von Bedingung m.ButtonIndex==MouseButton…
+        if(m.ButtonIndex is not (MouseButton.WheelUp or MouseButton.WheelDown or MouseButton.WheelLeft or MouseButton.WheelRight))return false;  // ↳ Liefert false, falls m.ButtonIndex is not (MouseButton…
+        if(m.Pressed&&!BlockView(m.Position)){  // ↳ Führt den Zweig aus, wenn m.Pressed&&!BlockView(m.Position)
+            float amount=m.Factor==0?1:MathF.Abs(m.Factor);  // ↳ Initialisiert amount mit je nach m.Factor==0 entweder 1 oder MathF.Abs(m…
+            var steps=m.ButtonIndex switch{  // ↳ Initialisiert steps mit den passenden Fall für m.ButtonIndex
+                MouseButton.WheelUp=>new Vector2(0,amount),MouseButton.WheelDown=>new Vector2(0,-amount),  // ↳ Für MouseButton.WheelUp gilt ein neues Objekt vom Typ Vector2
+                MouseButton.WheelLeft=>new Vector2(-amount,0),_=>new Vector2(amount,0)};  // ↳ Für MouseButton.WheelLeft gilt ein neues Objekt vom Typ Vector2
+            ScrollView(m.Position,steps,m.AltPressed,m.ShiftPressed);  // ↳ Ruft ScrollView auf
+        }  // ↳ Ende von Bedingung m.Pressed&&!BlockView(m.Position…
+        return true;  // ↳ Liefert true
+    }  // ↳ Ende von CameraInput
+}  // ↳ Ende von Main
 
-public partial class Hud
-{
-    internal bool WindowDragging=>grab||resize;
-    bool settingsCamera;
-    void CameraPanel(){
-        Side("Ansicht    /    "+App.Shortcut("camera"),"Kamera",570);
-        if(settingsCamera){
-            var p=StylePrefs;
-            RangeField("view-travel","Bewegen",Left,225,Span,p.Travel,30,180,n=>p.Travel=n,"%",5);
-            RangeField("view-zoom","Zoomtempo",Left,270,Span,p.ZoomRate,25,200,n=>p.ZoomRate=n,"%",5);
-            Toggle("flip-x",Left,320,Span,"Drehen umkehren",p.FlipX,x=>p.FlipX=x,"Gilt für Tasten, Rad und Touchpad.");
-            Toggle("flip-y",Left,361,Span,"Neigen umkehren",p.FlipY,x=>p.FlipY=x,"Gilt für Tasten, Rad und Touchpad.");
-            Toggle("flip-zoom",Left,402,Span,"Zoom umkehren",p.FlipZoom,x=>p.FlipZoom=x,"Ändert auch die Richtung der Spreizgeste.");
-            Toggle("quick-ease",Left,443,Span,"Kürzer nachgleiten",p.FastEase,x=>p.FastEase=x,"Für sofortiges Umschalten im Spielmenü Kamera direkt wählen.");
-            T($"Zoom   {App.Shortcut("in")} / {App.Shortcut("out")}    ·    Fokus per Doppelklick",Left,513,Span,16,Ink);
-            T("Alt + linke Taste ziehen dreht und neigt.",Left,539,Span,16,Ink);
-            Button(Left,562,Span,41,"Tastenbelegung öffnen",()=>{settingsCamera=false;App.Mapping=Main.Actions.Length;App.Open("desk");},size:16);
-            Button(Left,621,142,42,"Vorgaben",()=>{p.FlipX=p.FlipY=p.FlipZoom=p.FastEase=false;p.Travel=p.ZoomRate=App.CameraSpeed=100;},size:16);
-            Button(1363,621,190,42,"Zur Ansicht",()=>settingsCamera=false,true,size:16);return;
-        }
-        Button(Left,226,104,42,"Bodennah",()=>View.Viewpoint(18,9),size:16);
-        Button(1319,226,107,42,"Schräg",()=>View.Viewpoint(40,28),size:16);
-        Button(1436,226,117,42,"Draufsicht",()=>View.Viewpoint(86,49),size:16);
-        RangeField("view-tilt","Neigung",Left,286,Span,Mathf.RoundToInt(Mathf.RadToDeg(View.Pitch)),11,87,n=>View.Pitch=Mathf.DegToRad(n),"°");
-        RangeField("view-bearing","Richtung",Left,338,Span,WorldView.Bearing(View.Yaw),0,359,n=>View.Yaw=-Mathf.DegToRad(n),"°");
-        RangeField("view-range","Abstand",Left,390,Span,Mathf.RoundToInt(View.Distance),4,110,n=>View.Distance=n,"m");
-        RangeField("view-speed","Drehgefühl",Left,442,Span,App.CameraSpeed,30,180,n=>App.CameraSpeed=n,"%",5);
-        T($"Blick   {View.Heading:000}°    ·    Neigung   {View.Tilt}°",Left,506,Span,17,Green);
-        T("Scrollen oder Finger spreizen zum Zoomen.",Left,533,Span,16,Ink);
-        T("Umschalt + Scrollen dreht, Alt neigt.",Left,555,Span,16,Ink);
-        Button(Left,575,Span,38,"Steuerung & Touchpad",()=>settingsCamera=true,size:16);
-        Button(Left,624,161,42,"Nach Norden",()=>View.Yaw=0,size:16);
-        Button(1380,624,173,42,"Zum Hof",App.GoHome,true);
-    }
-}
+public partial class Hud  // ↳ Definiert die Klasse Hud
+{  // ↳ Beginn von Hud
+    internal bool WindowDragging=>grab||resize;  // ↳ WindowDragging liefert grab||resize
+    bool settingsCamera;  // ↳ Legt settingsCamera vom Typ bool an
+    void CameraPanel(){  // ↳ Definiert die Aktion CameraPanel
+        Side("Ansicht    /    "+App.Shortcut("camera"),"Kamera",570);  // ↳ Ruft Side auf
+        if(settingsCamera){  // ↳ Führt den Zweig aus, wenn settingsCamera
+            var p=StylePrefs;  // ↳ Initialisiert p mit StylePrefs
+            RangeField("view-travel","Bewegen",Left,225,Span,p.Travel,30,180,n=>p.Travel=n,"%",5);  // ↳ Ruft RangeField auf
+            RangeField("view-zoom","Zoomtempo",Left,270,Span,p.ZoomRate,25,200,n=>p.ZoomRate=n,"%",5);  // ↳ Ruft RangeField auf
+            Toggle("flip-x",Left,320,Span,"Drehen umkehren",p.FlipX,x=>p.FlipX=x,"Gilt für Tasten, Rad und Touchpad.");  // ↳ Ruft Toggle auf
+            Toggle("flip-y",Left,361,Span,"Neigen umkehren",p.FlipY,x=>p.FlipY=x,"Gilt für Tasten, Rad und Touchpad.");  // ↳ Ruft Toggle auf
+            Toggle("flip-zoom",Left,402,Span,"Zoom umkehren",p.FlipZoom,x=>p.FlipZoom=x,"Ändert auch die Richtung der Spreizgeste.");  // ↳ Ruft Toggle auf
+            Toggle("quick-ease",Left,443,Span,"Kürzer nachgleiten",p.FastEase,x=>p.FastEase=x,"Für sofortiges Umschalten im Spielmenü Kamera direkt wählen.");  // ↳ Ruft Toggle auf
+            T($"Zoom   {App.Shortcut("in")} / {App.Shortcut("out")}    ·    Fokus per Doppelklick",Left,513,Span,16,Ink);  // ↳ Ruft T auf
+            T("Alt + linke Taste ziehen dreht und neigt.",Left,539,Span,16,Ink);  // ↳ Zeichnet den Text „Alt + linke Taste ziehen dreht und neigt.“
+            Button(Left,562,Span,41,"Tastenbelegung öffnen",()=>{settingsCamera=false;App.Mapping=Main.Actions.Length;App.Open("desk");},size:16);  // ↳ Bietet „Tastenbelegung öffnen“ als Aktion an
+            Button(Left,621,142,42,"Vorgaben",()=>{p.FlipX=p.FlipY=p.FlipZoom=p.FastEase=false;p.Travel=p.ZoomRate=App.CameraSpeed=100;},size:16);  // ↳ Bietet „Vorgaben“ als Aktion an
+            Button(1363,621,190,42,"Zur Ansicht",()=>settingsCamera=false,true,size:16);return;  // ↳ Bietet „Zur Ansicht“ als Aktion an
+        }  // ↳ Ende von Bedingung settingsCamera
+        Button(Left,226,104,42,"Bodennah",()=>View.Viewpoint(18,9),size:16);  // ↳ Bietet „Bodennah“ als Aktion an
+        Button(1319,226,107,42,"Schräg",()=>View.Viewpoint(40,28),size:16);  // ↳ Bietet „Schräg“ als Aktion an
+        Button(1436,226,117,42,"Draufsicht",()=>View.Viewpoint(86,49),size:16);  // ↳ Bietet „Draufsicht“ als Aktion an
+        RangeField("view-tilt","Neigung",Left,286,Span,Mathf.RoundToInt(Mathf.RadToDeg(View.Pitch)),11,87,n=>View.Pitch=Mathf.DegToRad(n),"°");  // ↳ Ruft RangeField auf
+        RangeField("view-bearing","Richtung",Left,338,Span,WorldView.Bearing(View.Yaw),0,359,n=>View.Yaw=-Mathf.DegToRad(n),"°");  // ↳ Ruft RangeField auf
+        RangeField("view-range","Abstand",Left,390,Span,Mathf.RoundToInt(View.Distance),4,110,n=>View.Distance=n,"m");  // ↳ Ruft RangeField auf
+        RangeField("view-speed","Drehgefühl",Left,442,Span,App.CameraSpeed,30,180,n=>App.CameraSpeed=n,"%",5);  // ↳ Ruft RangeField auf
+        T($"Blick   {View.Heading:000}°    ·    Neigung   {View.Tilt}°",Left,506,Span,17,Green);  // ↳ Ruft T auf
+        T("Scrollen oder Finger spreizen zum Zoomen.",Left,533,Span,16,Ink);  // ↳ Zeichnet den Text „Scrollen oder Finger spreizen zum Zoomen.“
+        T("Umschalt + Scrollen dreht, Alt neigt.",Left,555,Span,16,Ink);  // ↳ Zeichnet den Text „Umschalt + Scrollen dreht, Alt neigt.“
+        Button(Left,575,Span,38,"Steuerung & Touchpad",()=>settingsCamera=true,size:16);  // ↳ Bietet „Steuerung & Touchpad“ als Aktion an
+        Button(Left,624,161,42,"Nach Norden",()=>View.Yaw=0,size:16);  // ↳ Bietet „Nach Norden“ als Aktion an
+        Button(1380,624,173,42,"Zum Hof",App.GoHome,true);  // ↳ Bietet „Zum Hof“ als Aktion an
+    }  // ↳ Ende von CameraPanel
+}  // ↳ Ende von Hud

@@ -1,239 +1,239 @@
-using Godot;
+using Godot;  // ↳ Importiert Godot
 
-namespace Tal;
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 // Game check for music, ambience, work and signal sounds: `--tal-check --tal-klang`.
 // It runs without a sound card. It checks what is started, where and how loud, and measures at the mixer
 // that a placed source keeps its high tones.
 // How it sounds to a person stays a matter of listening.
-public partial class Main
-{
-    IEnumerable<int> SoundChecks()
-    {
-        phase="Klang";
-        LoadWorld(Example());yield return 0;yield return 0;
-        Must(Audio.Clips==19+Foley.Keys.Count(),"Klangvorrat");
-        int Bus(string name)=>AudioServer.GetBusIndex(name);
-        foreach(string name in new[]{FarmAudio.MusicBus,FarmAudio.NatureBus,FarmAudio.WorkBus,FarmAudio.SignalBus})
-            Must(Bus(name)>0&&AudioServer.GetBusSend(Bus(name))=="Master","Mischpult "+name);
+public partial class Main  // ↳ Definiert die Klasse Main
+{  // ↳ Beginn von Main
+    IEnumerable<int> SoundChecks()  // ↳ Definiert SoundChecks mit Rückgabetyp IEnumerable<int>
+    {  // ↳ Beginn von SoundChecks
+        phase="Klang";  // ↳ Setzt phase auf "Klang"
+        LoadWorld(Example());yield return 0;yield return 0;  // ↳ Ruft LoadWorld mit Example() auf
+        Must(Audio.Clips==19+Foley.Keys.Count(),"Klangvorrat");  // ↳ Prüft „Klangvorrat“
+        int Bus(string name)=>AudioServer.GetBusIndex(name);  // ↳ Definiert die lokale Funktion Bus
+        foreach(string name in new[]{FarmAudio.MusicBus,FarmAudio.NatureBus,FarmAudio.WorkBus,FarmAudio.SignalBus})  // ↳ Verarbeitet jedes name aus new[]{FarmAudio.MusicBus,FarmAudio…
+            Must(Bus(name)>0&&AudioServer.GetBusSend(Bus(name))=="Master","Mischpult "+name);  // ↳ Prüft Bus(name)>0&&AudioServer…
 
         // Loudness and switches in the game menu.
-        var mix=Audio.Mix;
-        Open("");yield return 0;
-        Hit("Menü");yield return 0;
-        byte[] before=ValleyStore.Encode(V);
-        Hit("Ton und Musik");yield return 0;yield return 0;
-        Must(Panel=="options","Tonfenster im Menü");
-        Ui.Widget<HSlider>("sound.tunes").Value=40;yield return 0;
-        Must(mix.Music==40&&Mathf.Abs(AudioServer.GetBusVolumeDb(Bus(FarmAudio.MusicBus))-SoundMix.Decibel(40,70))<.01f,"Musikregler");
+        var mix=Audio.Mix;  // ↳ Initialisiert mix mit Audio.Mix
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        Hit("Menü");yield return 0;  // ↳ Löst „Menü“ im Test aus
+        byte[] before=ValleyStore.Encode(V);  // ↳ Initialisiert before mit ValleyStore.Encode(V)
+        Hit("Ton und Musik");yield return 0;yield return 0;  // ↳ Löst „Ton und Musik“ im Test aus
+        Must(Panel=="options","Tonfenster im Menü");  // ↳ Prüft „Tonfenster im Menü“
+        Ui.Widget<HSlider>("sound.tunes").Value=40;yield return 0;  // ↳ Setzt Ui.Widget<HSlider>("sound… auf 40
+        Must(mix.Music==40&&Mathf.Abs(AudioServer.GetBusVolumeDb(Bus(FarmAudio.MusicBus))-SoundMix.Decibel(40,70))<.01f,"Musikregler");  // ↳ Prüft „Musikregler“
         // The valley is paused in the menu. Each slider plays an example of its group, at most a few per second.
-        Audio.UpdateSound(V,.1f,true,true);
-        int examples=Audio.Previews;
-        foreach(var (id,group,value) in new[]{("sound.nature","nature",100),("sound.work","work",35),("sound.signals","signals",0)}){
-            Ui.Widget<HSlider>(id).Value=value;
-            Ui.Widget<HSlider>(id).Value=value==0?5:value-5;
-            Ui.Widget<HSlider>(id).Value=value;
-            Must(Audio.Previewed==group&&Audio.Previews==++examples,"Ein Hörbeispiel je Zug "+group);
-            Audio.UpdateSound(V,.2f,true,true);Audio.UpdateSound(V,.2f,true,true);
-            yield return 0;
-        }
-        Must(mix.Nature==100&&mix.Work==35&&mix.Signals==0&&AudioServer.GetBusVolumeDb(Bus(FarmAudio.NatureBus))>6&&
-            AudioServer.GetBusVolumeDb(Bus(FarmAudio.WorkBus))<-11&&AudioServer.IsBusMute(Bus(FarmAudio.SignalBus)),"Gruppenregler");
-        Ui.Widget<HSlider>("sound.all").Value=50;yield return 0;
-        Must(mix.All==50&&Mathf.Abs(AudioServer.GetBusVolumeDb(0)-SoundMix.Decibel(50,100))<.01f,"Gesamtregler");
-        Ui.Widget<CheckButton>("sound.music").ButtonPressed=false;yield return 0;
-        Must(!mix.Tunes,"Musikschalter");
-        Ui.Widget<CheckButton>("sound.on").ButtonPressed=false;yield return 0;
-        Must(!Sound,"Tonschalter");
-        var file=new ConfigFile();
-        mix.Store(file);
-        var copy=new SoundMix();
-        copy.Load(file);
-        Must(copy.All==50&&copy.Music==40&&copy.Nature==100&&copy.Work==35&&copy.Signals==0&&!copy.Tunes,"Auswahl speichern");
-        file.SetValue("Ton","musik",250);file.SetValue("Ton","arbeit",-4);
-        copy.Load(file);
-        Must(copy.Music==100&&copy.Work==0,"Grenzen der Auswahl");
-        Hit("Standardwerte");yield return 0;yield return 0;
-        Must(Sound&&mix.Tunes&&mix.All==100&&mix.Music==70&&mix.Nature==70&&mix.Work==70&&mix.Signals==70&&
-            Mathf.Abs(AudioServer.GetBusVolumeDb(0))<.01f&&Mathf.Abs(AudioServer.GetBusVolumeDb(Bus(FarmAudio.MusicBus)))<.01f&&
-            !AudioServer.IsBusMute(Bus(FarmAudio.SignalBus))&&Ui.Widget<CheckButton>("sound.on").ButtonPressed&&
-            Ui.Widget<CheckButton>("sound.music").ButtonPressed&&Ui.Widget<HSlider>("sound.all").Value==100&&
-            new[]{"sound.tunes","sound.nature","sound.work","sound.signals"}.All(id=>Ui.Widget<HSlider>(id).Value==70),"Standardwerte");
-        Hit("Zurück");yield return 0;
-        Hit("Ton und Musik");yield return 0;
-        Hit("Weiterspielen");
-        Must(Panel==""&&before.AsSpan().SequenceEqual(ValleyStore.Encode(V)),"Hof unverändert");
-        yield return 0;
+        Audio.UpdateSound(V,.1f,true,true);  // ↳ Ruft Audio.UpdateSound auf
+        int examples=Audio.Previews;  // ↳ Initialisiert examples mit Audio.Previews
+        foreach(var (id,group,value) in new[]{("sound.nature","nature",100),("sound.work","work",35),("sound.signals","signals",0)}){  // ↳ Setzt SoundChecks fort
+            Ui.Widget<HSlider>(id).Value=value;  // ↳ Setzt Ui.Widget<HSlider>(id).Value auf value
+            Ui.Widget<HSlider>(id).Value=value==0?5:value-5;  // ↳ Setzt Ui.Widget<HSlider>(id).Value auf je nach value==0 entweder 5 oder value-5
+            Ui.Widget<HSlider>(id).Value=value;  // ↳ Setzt Ui.Widget<HSlider>(id).Value auf value
+            Must(Audio.Previewed==group&&Audio.Previews==++examples,"Ein Hörbeispiel je Zug "+group);  // ↳ Prüft Audio.Previewed==group&&Audio…
+            Audio.UpdateSound(V,.2f,true,true);Audio.UpdateSound(V,.2f,true,true);  // ↳ Ruft Audio.UpdateSound auf
+            yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
+        }  // ↳ Ende von SoundChecks
+        Must(mix.Nature==100&&mix.Work==35&&mix.Signals==0&&AudioServer.GetBusVolumeDb(Bus(FarmAudio.NatureBus))>6&&  // ↳ Prüft „Gruppenregler“
+            AudioServer.GetBusVolumeDb(Bus(FarmAudio.WorkBus))<-11&&AudioServer.IsBusMute(Bus(FarmAudio.SignalBus)),"Gruppenregler");  // ↳ Verknüpft die Teilausdrücke mit <
+        Ui.Widget<HSlider>("sound.all").Value=50;yield return 0;  // ↳ Setzt Ui.Widget<HSlider>("sound.all"… auf 50
+        Must(mix.All==50&&Mathf.Abs(AudioServer.GetBusVolumeDb(0)-SoundMix.Decibel(50,100))<.01f,"Gesamtregler");  // ↳ Prüft „Gesamtregler“
+        Ui.Widget<CheckButton>("sound.music").ButtonPressed=false;yield return 0;  // ↳ Setzt Ui.Widget<CheckButton>("sound… auf false
+        Must(!mix.Tunes,"Musikschalter");  // ↳ Prüft „Musikschalter“
+        Ui.Widget<CheckButton>("sound.on").ButtonPressed=false;yield return 0;  // ↳ Setzt Ui.Widget<CheckButton>("sound… auf false
+        Must(!Sound,"Tonschalter");  // ↳ Prüft „Tonschalter“
+        var file=new ConfigFile();  // ↳ Initialisiert file mit ein neues Objekt vom Typ ConfigFile
+        mix.Store(file);  // ↳ Ruft mix.Store mit file auf
+        var copy=new SoundMix();  // ↳ Initialisiert copy mit ein neues Objekt vom Typ SoundMix
+        copy.Load(file);  // ↳ Ruft copy.Load mit file auf
+        Must(copy.All==50&&copy.Music==40&&copy.Nature==100&&copy.Work==35&&copy.Signals==0&&!copy.Tunes,"Auswahl speichern");  // ↳ Prüft „Auswahl speichern“
+        file.SetValue("Ton","musik",250);file.SetValue("Ton","arbeit",-4);  // ↳ Ruft file.SetValue auf
+        copy.Load(file);  // ↳ Ruft copy.Load mit file auf
+        Must(copy.Music==100&&copy.Work==0,"Grenzen der Auswahl");  // ↳ Prüft „Grenzen der Auswahl“
+        Hit("Standardwerte");yield return 0;yield return 0;  // ↳ Löst „Standardwerte“ im Test aus
+        Must(Sound&&mix.Tunes&&mix.All==100&&mix.Music==70&&mix.Nature==70&&mix.Work==70&&mix.Signals==70&&  // ↳ Prüft „Standardwerte“
+            Mathf.Abs(AudioServer.GetBusVolumeDb(0))<.01f&&Mathf.Abs(AudioServer.GetBusVolumeDb(Bus(FarmAudio.MusicBus)))<.01f&&  // ↳ Verknüpft die Teilausdrücke mit <
+            !AudioServer.IsBusMute(Bus(FarmAudio.SignalBus))&&Ui.Widget<CheckButton>("sound.on").ButtonPressed&&  // ↳ Ergänzt die Argumente von Must
+            Ui.Widget<CheckButton>("sound.music").ButtonPressed&&Ui.Widget<HSlider>("sound.all").Value==100&&  // ↳ Ruft Ui.Widget mit "sound.music" auf
+            new[]{"sound.tunes","sound.nature","sound.work","sound.signals"}.All(id=>Ui.Widget<HSlider>(id).Value==70),"Standardwerte");  // ↳ Ruft All auf
+        Hit("Zurück");yield return 0;  // ↳ Löst „Zurück“ im Test aus
+        Hit("Ton und Musik");yield return 0;  // ↳ Löst „Ton und Musik“ im Test aus
+        Hit("Weiterspielen");  // ↳ Löst „Weiterspielen“ im Test aus
+        Must(Panel==""&&before.AsSpan().SequenceEqual(ValleyStore.Encode(V)),"Hof unverändert");  // ↳ Prüft „Hof unverändert“
+        yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
         // The farm search finds the window by a word a player would type.
-        KeyPress(Key.F,true);yield return 0;
-        var search=Ui.Widget<LineEdit>("global");
-        search.GrabFocus();search.Text="Lautst";
-        search.EmitSignal(LineEdit.SignalName.TextChanged,search.Text);
-        foreach(var f in Hold(8))yield return f;
-        Must(Panel=="find","Hofsuche offen");
-        Hit("Treffer Ton und Musik");yield return 0;yield return 0;
-        Must(Panel=="options"&&Ui.HasAction("Standardwerte"),"Suche führt zum Tonfenster");
-        Hit("Weiterspielen");yield return 0;
-        Must(Panel==""&&before.AsSpan().SequenceEqual(ValleyStore.Encode(V)),"Hof nach der Suche unverändert");
-        GD.Print("OK TONREGLER · Gesamt, Musik, Umgebung, Arbeit und Hinweise, Hörbeispiel je Gruppe, Musik- und Tonschalter, Standardwerte, Auswahl gespeichert und begrenzt, Hofsuche, Hof unverändert");
+        KeyPress(Key.F,true);yield return 0;  // ↳ Ruft KeyPress auf
+        var search=Ui.Widget<LineEdit>("global");  // ↳ Initialisiert search mit Ui.Widget<LineEdit>("global")
+        search.GrabFocus();search.Text="Lautst";  // ↳ Ruft search.GrabFocus auf
+        search.EmitSignal(LineEdit.SignalName.TextChanged,search.Text);  // ↳ Ruft search.EmitSignal auf
+        foreach(var f in Hold(8))yield return f;  // ↳ Verarbeitet jedes f aus Hold(8)
+        Must(Panel=="find","Hofsuche offen");  // ↳ Prüft „Hofsuche offen“
+        Hit("Treffer Ton und Musik");yield return 0;yield return 0;  // ↳ Löst „Treffer Ton und Musik“ im Test aus
+        Must(Panel=="options"&&Ui.HasAction("Standardwerte"),"Suche führt zum Tonfenster");  // ↳ Prüft „Suche führt zum Tonfenster“
+        Hit("Weiterspielen");yield return 0;  // ↳ Löst „Weiterspielen“ im Test aus
+        Must(Panel==""&&before.AsSpan().SequenceEqual(ValleyStore.Encode(V)),"Hof nach der Suche unverändert");  // ↳ Prüft „Hof nach der Suche unverändert“
+        GD.Print("OK TONREGLER · Gesamt, Musik, Umgebung, Arbeit und Hinweise, Hörbeispiel je Gruppe, Musik- und Tonschalter, Standardwerte, Auswahl gespeichert und begrenzt, Hofsuche, Hof unverändert");  // ↳ Gibt "OK TONREGLER · Gesamt, Musik,… aus
 
         // From here on the check sets season, hour and weather itself and listens at chosen places.
-        void Moment(int season,double hour,string weather,int date=4){
-            V.F.Calendar=season*V.F.Options.Length+date-1;V.F.Day=V.F.Calendar+1;V.F.Minutes=hour*60;V.F.Weather=weather;
-        }
-        Site One(string kind)=>V.S.Sites.First(site=>site.Kind==kind);
-        Vector3 home=WorldView.Locate(V.Home),pond=WorldView.Locate(One("pond")),ear=pond;
-        void Hear(float seconds,bool frozen=false,bool on=true){for(float t=0;t<seconds;t+=.1f)Audio.UpdateSound(V,.1f,frozen,on,ear);}
+        void Moment(int season,double hour,string weather,int date=4){  // ↳ Definiert die lokale Funktion Moment
+            V.F.Calendar=season*V.F.Options.Length+date-1;V.F.Day=V.F.Calendar+1;V.F.Minutes=hour*60;V.F.Weather=weather;  // ↳ Setzt V.F.Calendar auf season*V.F.Options.Length+date-1
+        }  // ↳ Ende von Moment
+        Site One(string kind)=>V.S.Sites.First(site=>site.Kind==kind);  // ↳ Definiert die lokale Funktion One
+        Vector3 home=WorldView.Locate(V.Home),pond=WorldView.Locate(One("pond")),ear=pond;  // ↳ Legt home, pond, ear vom Typ Vector3 an
+        void Hear(float seconds,bool frozen=false,bool on=true){for(float t=0;t<seconds;t+=.1f)Audio.UpdateSound(V,.1f,frozen,on,ear);}  // ↳ Definiert die lokale Funktion Hear
 
-        Moment(1,22.5,"sun");Hear(8);
-        Must(Audio.Sounding("crickets")&&Audio.Sounding("frogs")&&Audio.Level("frogs")>.03f&&!Audio.Sounding("pane")&&
-            Audio.Heard!.Daylight<.05f,"Sommernacht am Teich");
-        float bank=Audio.Level("frogs");
-        ear=pond+new Vector3(-20,0,14);Hear(6);
-        Must(Audio.Level("frogs")<bank*.5f,"Leiser mit Abstand");
+        Moment(1,22.5,"sun");Hear(8);  // ↳ Ruft Moment auf
+        Must(Audio.Sounding("crickets")&&Audio.Sounding("frogs")&&Audio.Level("frogs")>.03f&&!Audio.Sounding("pane")&&  // ↳ Prüft „Sommernacht am Teich“
+            Audio.Heard!.Daylight<.05f,"Sommernacht am Teich");  // ↳ Verknüpft die Teilausdrücke mit <
+        float bank=Audio.Level("frogs");  // ↳ Initialisiert bank mit Audio.Level("frogs")
+        ear=pond+new Vector3(-20,0,14);Hear(6);  // ↳ Setzt ear auf pond+new Vector3(-20,0,14)
+        Must(Audio.Level("frogs")<bank*.5f,"Leiser mit Abstand");  // ↳ Prüft „Leiser mit Abstand“
 
-        ear=pond;Hear(6);
-        int calls=Audio.HeardCalls;
-        Hear(5,frozen:true);
-        Must(!Audio.Sounding("frogs")&&!Audio.Sounding("crickets")&&Audio.HeardCalls==calls,"Ruhe bei Pause");
-        Hear(6);
-        Must(Audio.Sounding("frogs")&&Audio.Sounding("crickets"),"Weiter nach der Pause");
-        Hear(.2f,on:false);
-        int signals=Audio.HeardSignals;
-        Audio.Signal("notice");
-        Must(!Audio.Sounding("frogs")&&!Audio.Sounding("crickets")&&Audio.HeardSignals==signals,"Stumm");
+        ear=pond;Hear(6);  // ↳ Setzt ear auf pond
+        int calls=Audio.HeardCalls;  // ↳ Initialisiert calls mit Audio.HeardCalls
+        Hear(5,frozen:true);  // ↳ Ruft Hear auf
+        Must(!Audio.Sounding("frogs")&&!Audio.Sounding("crickets")&&Audio.HeardCalls==calls,"Ruhe bei Pause");  // ↳ Prüft „Ruhe bei Pause“
+        Hear(6);  // ↳ Ruft Hear mit 6 auf
+        Must(Audio.Sounding("frogs")&&Audio.Sounding("crickets"),"Weiter nach der Pause");  // ↳ Prüft „Weiter nach der Pause“
+        Hear(.2f,on:false);  // ↳ Ruft Hear auf
+        int signals=Audio.HeardSignals;  // ↳ Initialisiert signals mit Audio.HeardSignals
+        Audio.Signal("notice");  // ↳ Ruft Audio.Signal mit "notice" auf
+        Must(!Audio.Sounding("frogs")&&!Audio.Sounding("crickets")&&Audio.HeardSignals==signals,"Stumm");  // ↳ Prüft „Stumm“
 
-        Moment(0,12,"rain");ear=WorldView.Locate(One("glass"));Hear(8);
-        Must(Audio.Sounding("pane")&&Audio.Sounding("drip")&&!Audio.Sounding("crickets")&&!Audio.Sounding("bees")&&Audio.Heard!.Rain>.3f,
-            "Regen am Gewächshaus");
-        var roof=ear;
-        ear=WorldView.Locate(One("pump"));Hear(6);
-        Must(Audio.Sounding("barrel")&&Audio.Level("barrel")>.02f,"Regen läuft in die Tonne");
-        ear=roof;Hear(2);
-        Moment(0,12,"sun");Hear(4);
-        Must(!Audio.Sounding("pane")&&!Audio.Sounding("barrel")&&Audio.Sounding("drip"),"Dachrinne tropft nach");
-        ear=WorldView.Locate(One("border"));Hear(6);
-        Must(Audio.Sounding("bees")&&Audio.Level("bees")>.03f,"Bienen an der Blumenrabatte");
+        Moment(0,12,"rain");ear=WorldView.Locate(One("glass"));Hear(8);  // ↳ Ruft Moment auf
+        Must(Audio.Sounding("pane")&&Audio.Sounding("drip")&&!Audio.Sounding("crickets")&&!Audio.Sounding("bees")&&Audio.Heard!.Rain>.3f,  // ↳ Prüft „Regen am Gewächshaus“
+            "Regen am Gewächshaus");  // ↳ Übergibt "Regen am Gewächshaus"
+        var roof=ear;  // ↳ Initialisiert roof mit ear
+        ear=WorldView.Locate(One("pump"));Hear(6);  // ↳ Setzt ear auf WorldView.Locate(One("pump"))
+        Must(Audio.Sounding("barrel")&&Audio.Level("barrel")>.02f,"Regen läuft in die Tonne");  // ↳ Prüft „Regen läuft in die Tonne“
+        ear=roof;Hear(2);  // ↳ Setzt ear auf roof
+        Moment(0,12,"sun");Hear(4);  // ↳ Ruft Moment auf
+        Must(!Audio.Sounding("pane")&&!Audio.Sounding("barrel")&&Audio.Sounding("drip"),"Dachrinne tropft nach");  // ↳ Prüft „Dachrinne tropft nach“
+        ear=WorldView.Locate(One("border"));Hear(6);  // ↳ Setzt ear auf WorldView.Locate(One("border"))
+        Must(Audio.Sounding("bees")&&Audio.Level("bees")>.03f,"Bienen an der Blumenrabatte");  // ↳ Prüft „Bienen an der Blumenrabatte“
 
         // Calls are drawn by chance at the rates of the model. Five minutes each give a clear difference.
-        string[] birds=["tit","chiff","blackbird","sparrow","finch","lark","cuckoo","pigeon","robin","crow"];
-        Moment(0,6,"sun");ear=home;
-        var earlier=birds.ToDictionary(key=>key,Audio.Count);
-        calls=Audio.HeardCalls;Hear(300);
-        int dawn=Audio.HeardCalls-calls;
-        int kinds=birds.Count(key=>Audio.Count(key)>earlier[key]);
-        int summerOnly=Audio.Count("chiff")+Audio.Count("cuckoo")+Audio.Count("lark");
-        Moment(3,12,"snow");calls=Audio.HeardCalls;Hear(300);
-        int winter=Audio.HeardCalls-calls;
-        Must(dawn>=15&&kinds>=4&&winter*2<dawn&&summerOnly>0&&Audio.Count("chiff")+Audio.Count("cuckoo")+Audio.Count("lark")==summerOnly,
-            $"Morgenchor und Winterstille {dawn}/{kinds}/{winter}");
+        string[] birds=["tit","chiff","blackbird","sparrow","finch","lark","cuckoo","pigeon","robin","crow"];  // ↳ Initialisiert birds mit ["tit","chiff","blackbird","sparrow"…
+        Moment(0,6,"sun");ear=home;  // ↳ Ruft Moment auf
+        var earlier=birds.ToDictionary(key=>key,Audio.Count);  // ↳ Initialisiert earlier mit birds.ToDictionary(key=>key,Audio.Count)
+        calls=Audio.HeardCalls;Hear(300);  // ↳ Setzt calls auf Audio.HeardCalls
+        int dawn=Audio.HeardCalls-calls;  // ↳ Initialisiert dawn mit Audio.HeardCalls-calls
+        int kinds=birds.Count(key=>Audio.Count(key)>earlier[key]);  // ↳ Initialisiert kinds mit birds.Count(key=>Audio.Count(key)>earlier…
+        int summerOnly=Audio.Count("chiff")+Audio.Count("cuckoo")+Audio.Count("lark");  // ↳ Initialisiert summerOnly mit Audio.Count("chiff")+Audio.Count("cuckoo")…
+        Moment(3,12,"snow");calls=Audio.HeardCalls;Hear(300);  // ↳ Ruft Moment auf
+        int winter=Audio.HeardCalls-calls;  // ↳ Initialisiert winter mit Audio.HeardCalls-calls
+        Must(dawn>=15&&kinds>=4&&winter*2<dawn&&summerOnly>0&&Audio.Count("chiff")+Audio.Count("cuckoo")+Audio.Count("lark")==summerOnly,  // ↳ Prüft dawn>=15&&kinds>…
+            $"Morgenchor und Winterstille {dawn}/{kinds}/{winter}");  // ↳ Übergibt $"Morgenchor und Winterstille…
 
-        int stormy=Enumerable.Range(1,90).First(day=>Wind.At(V.S.Seed,day,"rain",12).Gust>14);
-        V.F.Day=stormy;V.F.Calendar=stormy-1;V.F.Minutes=720;V.F.Weather="rain";
-        int thunder=Audio.HeardThunder;Hear(70);
-        Must(Audio.Heard!.Storm>.4f&&Audio.HeardThunder>thunder,"Donner im Gewitter");
-        Moment(1,12,"sun");thunder=Audio.HeardThunder;Hear(70);
-        Must(Audio.HeardThunder==thunder&&Audio.Heard!.Storm==0,"Kein Donner bei Sonne");
+        int stormy=Enumerable.Range(1,90).First(day=>Wind.At(V.S.Seed,day,"rain",12).Gust>14);  // ↳ Initialisiert stormy mit Enumerable.Range(1,90).First(day=>Wind.At…
+        V.F.Day=stormy;V.F.Calendar=stormy-1;V.F.Minutes=720;V.F.Weather="rain";  // ↳ Setzt V.F.Day auf stormy
+        int thunder=Audio.HeardThunder;Hear(70);  // ↳ Initialisiert thunder mit Audio.HeardThunder
+        Must(Audio.Heard!.Storm>.4f&&Audio.HeardThunder>thunder,"Donner im Gewitter");  // ↳ Prüft „Donner im Gewitter“
+        Moment(1,12,"sun");thunder=Audio.HeardThunder;Hear(70);  // ↳ Ruft Moment auf
+        Must(Audio.HeardThunder==thunder&&Audio.Heard!.Storm==0,"Kein Donner bei Sonne");  // ↳ Prüft „Kein Donner bei Sonne“
         // Nobody listens in a check run, so the mixer is asked what a place hands over.
-        float[] arrived=new float[2];
-        foreach(int f in PlacedTones(arrived))yield return f;
-        Must(Mathf.Abs(arrived[0])<1&&Mathf.Abs(arrived[1])<1,$"Orte erreichen das Mischpult unverfälscht {arrived[0]:0.0}/{arrived[1]:0.0} dB");
-        var spots=Audio.GetChildren().OfType<AudioStreamPlayer3D>().Where(spot=>!spot.Name.ToString().StartsWith("Dorfweg",StringComparison.Ordinal)).ToArray();
-        Must(spots.Length==13&&spots.All(spot=>spot.AttenuationFilterDb==0&&spot.AttenuationFilterCutoffHz>=20500&&
-            spot.AttenuationModel==AudioStreamPlayer3D.AttenuationModelEnum.Disabled),"Alle Orte und Rufe ohne Entfernungsfilter");
-        GD.Print($"OK KLANGKULISSE · Sommernacht am Teich, Abstand, Regen am Gewächshaus und in der Regentonne, Bienen, {dawn} Rufe von {kinds} Vogelarten im Morgenchor gegen {winter} am verschneiten Wintermittag, Donner nur im Gewitter, Pause und Stummschaltung, tiefer und hoher Ton eines Ortes am Mischpult gemessen ({arrived[0]:+0.0;-0.0;0.0} und {arrived[1]:+0.0;-0.0;0.0} dB zum Soll)");
+        float[] arrived=new float[2];  // ↳ Initialisiert arrived mit new float[2]
+        foreach(int f in PlacedTones(arrived))yield return f;  // ↳ Verarbeitet jedes f aus PlacedTones(arrived)
+        Must(Mathf.Abs(arrived[0])<1&&Mathf.Abs(arrived[1])<1,$"Orte erreichen das Mischpult unverfälscht {arrived[0]:0.0}/{arrived[1]:0.0} dB");  // ↳ Prüft Mathf.Abs(arrived[0])<1&&Mathf…
+        var spots=Audio.GetChildren().OfType<AudioStreamPlayer3D>().Where(spot=>!spot.Name.ToString().StartsWith("Dorfweg",StringComparison.Ordinal)).ToArray();  // ↳ Initialisiert spots mit ein Array aus Audio.GetChildren().OfType<AudioStreamPlay…
+        Must(spots.Length==13&&spots.All(spot=>spot.AttenuationFilterDb==0&&spot.AttenuationFilterCutoffHz>=20500&&  // ↳ Prüft „Alle Orte und Rufe ohne Entfernungsfilter“
+            spot.AttenuationModel==AudioStreamPlayer3D.AttenuationModelEnum.Disabled),"Alle Orte und Rufe ohne Entfernungsfilter");  // ↳ Verknüpft die Teilausdrücke mit ==
+        GD.Print($"OK KLANGKULISSE · Sommernacht am Teich, Abstand, Regen am Gewächshaus und in der Regentonne, Bienen, {dawn} Rufe von {kinds} Vogelarten im Morgenchor gegen {winter} am verschneiten Wintermittag, Donner nur im Gewitter, Pause und Stummschaltung, tiefer und hoher Ton eines Ortes am Mischpult gemessen ({arrived[0]:+0.0;-0.0;0.0} und {arrived[1]:+0.0;-0.0;0.0} dB zum Soll)");  // ↳ Gibt $"OK KLANGKULISSE · Sommernacht… aus
 
         // Work and signals.
-        signals=Audio.HeardSignals;
+        signals=Audio.HeardSignals;  // ↳ Setzt signals auf Audio.HeardSignals
         // Every kind of notice has a tone that exists: refusal, warning, discovery and distinction, plain news.
-        Must(Tone(BulletinKind.Warning,true)=="deny"&&Tone(BulletinKind.Warning)=="warn"&&Tone(BulletinKind.Discovery)=="done"&&
-            Tone(BulletinKind.Honour)=="done"&&Tone(BulletinKind.Farm)=="notice"&&
-            Enum.GetValues<BulletinKind>().All(kind=>Audio.Knows(Tone(kind))&&Audio.Knows(Tone(kind,true))),"Ton je Meldungsart");
-        foreach(string key in new[]{"notice","warn","deny","done"})Audio.Signal(key);
-        Must(Audio.HeardSignals==signals+4,"Hinweistöne");
-        int coins=Audio.Count("coin");
-        V.F.Money+=3;Hear(.2f);
-        Must(Audio.Count("coin")==coins+1,"Münze bei Einnahme");
-        V.F.Money-=3;Hear(2);
-        Must(Audio.Count("coin")==coins+1,"Keine Münze bei Ausgabe");
-        Moment(1,10,"sun");
-        Cell? meadow=null;
-        for(int z=-36;z<36&&meadow==null;z++)
-            for(int x=-36;x<36;x++)
-                if(V.CanTend("mow",new(x,z)).Ok){meadow=new(x,z);break;}
-        Must(meadow!=null&&V.Order("mow",meadow.Value).Ok,"Mähauftrag");
-        for(int i=0;i<6000&&V.Busy;i++){
-            V.Advance(.1);
-            ear=WorldView.Locate(V.Player);Hear(.1f);
-        }
-        Must(!V.Busy&&Audio.Count("scythe")>=2,"Sense beim Mähen");
-        GD.Print($"OK ARBEITSTON · {Audio.Count("scythe")} Sensenschwünge beim Mähen, Münze bei Einnahme, vier Hinweistöne, Ton je Meldungsart");
+        Must(Tone(BulletinKind.Warning,true)=="deny"&&Tone(BulletinKind.Warning)=="warn"&&Tone(BulletinKind.Discovery)=="done"&&  // ↳ Prüft „Ton je Meldungsart“
+            Tone(BulletinKind.Honour)=="done"&&Tone(BulletinKind.Farm)=="notice"&&  // ↳ Verknüpft die Teilausdrücke mit ==
+            Enum.GetValues<BulletinKind>().All(kind=>Audio.Knows(Tone(kind))&&Audio.Knows(Tone(kind,true))),"Ton je Meldungsart");  // ↳ Ruft All auf
+        foreach(string key in new[]{"notice","warn","deny","done"})Audio.Signal(key);  // ↳ Verarbeitet jedes key aus new[]{"notice","warn","deny","done"}
+        Must(Audio.HeardSignals==signals+4,"Hinweistöne");  // ↳ Prüft „Hinweistöne“
+        int coins=Audio.Count("coin");  // ↳ Initialisiert coins mit Audio.Count("coin")
+        V.F.Money+=3;Hear(.2f);  // ↳ Ergänzt V.F.Money um 3
+        Must(Audio.Count("coin")==coins+1,"Münze bei Einnahme");  // ↳ Prüft „Münze bei Einnahme“
+        V.F.Money-=3;Hear(2);  // ↳ Zieht 3 von V.F.Money ab
+        Must(Audio.Count("coin")==coins+1,"Keine Münze bei Ausgabe");  // ↳ Prüft „Keine Münze bei Ausgabe“
+        Moment(1,10,"sun");  // ↳ Ruft Moment auf
+        Cell? meadow=null;  // ↳ Initialisiert meadow mit null
+        for(int z=-36;z<36&&meadow==null;z++)  // ↳ Wiederholt den Schritt, solange z<36&&meadow==null
+            for(int x=-36;x<36;x++)  // ↳ Wiederholt den Schritt, solange x<36
+                if(V.CanTend("mow",new(x,z)).Ok){meadow=new(x,z);break;}  // ↳ Führt den Zweig aus, wenn V.CanTend("mow",new(x,z)).Ok
+        Must(meadow!=null&&V.Order("mow",meadow.Value).Ok,"Mähauftrag");  // ↳ Prüft „Mähauftrag“
+        for(int i=0;i<6000&&V.Busy;i++){  // ↳ Wiederholt den Schritt, solange i<6000&&V.Busy
+            V.Advance(.1);  // ↳ Rückt die Simulation um .1 vor
+            ear=WorldView.Locate(V.Player);Hear(.1f);  // ↳ Setzt ear auf WorldView.Locate(V.Player)
+        }  // ↳ Ende von Zählschleife
+        Must(!V.Busy&&Audio.Count("scythe")>=2,"Sense beim Mähen");  // ↳ Prüft „Sense beim Mähen“
+        GD.Print($"OK ARBEITSTON · {Audio.Count("scythe")} Sensenschwünge beim Mähen, Münze bei Einnahme, vier Hinweistöne, Ton je Meldungsart");  // ↳ Gibt $"OK ARBEITSTON · {Audio.Count… aus
 
         // Music: nothing plays unasked in a check run. With the schedule switched on, the piece of the moment is rendered and played.
-        Moment(0,10,"sun");ear=home;Hear(40);
-        Must(Audio.Played==0&&!Audio.Composing&&Audio.NowPlaying=="","Keine Musik ohne Auftrag im Prüflauf");
-        var expected=new[]{(Season:0,Hour:10.0,Sky:"sun",Calm:false),(Season:2,Hour:21.0,Sky:"mist",Calm:true)};
-        var titles=new List<string>();
-        foreach(var scene in expected){
-            Moment(scene.Season,scene.Hour,scene.Sky);
-            Audio.Unattended=false;
-            Hear(16);
-            Must(Audio.Composing||Audio.NowPlaying!="","Stück wird vorbereitet");
-            var clock=System.Diagnostics.Stopwatch.StartNew();
-            while(Audio.NowPlaying==""&&clock.Elapsed.TotalSeconds<60){OS.DelayMsec(25);Audio.UpdateSound(V,.02f,true,true,ear);yield return 0;}
-            var piece=Songbook.Choose(scene.Season,scene.Calm);
-            Must(Audio.NowPlaying==piece.Title&&Mathf.Abs(Audio.MusicSeconds-(float)(Songbook.Seconds(piece)+6.5))<.2f,"Stück zur Stunde "+piece.Title);
-            titles.Add(piece.Title);
-            Audio.Away=true;Hear(3,frozen:true);yield return 0;yield return 0;
-            Must(Audio.NowPlaying==piece.Title&&!Audio.MusicSounding&&!Audio.Composing,"Musik wartet im Hintergrund");
-            Audio.Away=false;Hear(.2f,frozen:true);yield return 0;yield return 0;
-            Must(Audio.NowPlaying==piece.Title&&Audio.MusicSounding,"Musik läuft nach der Rückkehr weiter");
-            mix.Tunes=false;Hear(.2f);
-            Must(Audio.NowPlaying==""&&!Audio.Composing,"Musik aus");
-            mix.Tunes=true;Audio.Unattended=true;
-        }
-        Must(Audio.Played==2,"Zwei Stücke");
-        LoadWorld(Example());yield return 0;
-        GD.Print($"OK SAISONMUSIK · „{titles[0]}“ am Frühlingstag und „{titles[1]}“ am Herbstabend im Nebel erzeugt und abgespielt, Pause bei Fenster im Hintergrund, keine Musik bei ausgeschaltetem Schalter");
-    }
+        Moment(0,10,"sun");ear=home;Hear(40);  // ↳ Ruft Moment auf
+        Must(Audio.Played==0&&!Audio.Composing&&Audio.NowPlaying=="","Keine Musik ohne Auftrag im Prüflauf");  // ↳ Prüft „Keine Musik ohne Auftrag im Prüflauf“
+        var expected=new[]{(Season:0,Hour:10.0,Sky:"sun",Calm:false),(Season:2,Hour:21.0,Sky:"mist",Calm:true)};  // ↳ Initialisiert expected mit new[]{(Season:0,Hour:10.0,Sky:"sun"…
+        var titles=new List<string>();  // ↳ Initialisiert titles mit ein neues Objekt vom Typ List<string>
+        foreach(var scene in expected){  // ↳ Verarbeitet jedes scene aus expected
+            Moment(scene.Season,scene.Hour,scene.Sky);  // ↳ Ruft Moment auf
+            Audio.Unattended=false;  // ↳ Setzt Audio.Unattended auf false
+            Hear(16);  // ↳ Ruft Hear mit 16 auf
+            Must(Audio.Composing||Audio.NowPlaying!="","Stück wird vorbereitet");  // ↳ Prüft „Stück wird vorbereitet“
+            var clock=System.Diagnostics.Stopwatch.StartNew();  // ↳ Initialisiert clock mit System.Diagnostics.Stopwatch.StartNew()
+            while(Audio.NowPlaying==""&&clock.Elapsed.TotalSeconds<60){OS.DelayMsec(25);Audio.UpdateSound(V,.02f,true,true,ear);yield return 0;}  // ↳ Wiederholt den Block, solange Audio.NowPlaying==""&&clock.Elapsed…
+            var piece=Songbook.Choose(scene.Season,scene.Calm);  // ↳ Initialisiert piece mit Songbook.Choose(scene.Season,scene.Calm)
+            Must(Audio.NowPlaying==piece.Title&&Mathf.Abs(Audio.MusicSeconds-(float)(Songbook.Seconds(piece)+6.5))<.2f,"Stück zur Stunde "+piece.Title);  // ↳ Prüft Audio.NowPlaying==piece…
+            titles.Add(piece.Title);  // ↳ Ergänzt piece.Title in titles
+            Audio.Away=true;Hear(3,frozen:true);yield return 0;yield return 0;  // ↳ Setzt Audio.Away auf true
+            Must(Audio.NowPlaying==piece.Title&&!Audio.MusicSounding&&!Audio.Composing,"Musik wartet im Hintergrund");  // ↳ Prüft „Musik wartet im Hintergrund“
+            Audio.Away=false;Hear(.2f,frozen:true);yield return 0;yield return 0;  // ↳ Setzt Audio.Away auf false
+            Must(Audio.NowPlaying==piece.Title&&Audio.MusicSounding,"Musik läuft nach der Rückkehr weiter");  // ↳ Prüft „Musik läuft nach der Rückkehr weiter“
+            mix.Tunes=false;Hear(.2f);  // ↳ Setzt mix.Tunes auf false
+            Must(Audio.NowPlaying==""&&!Audio.Composing,"Musik aus");  // ↳ Prüft „Musik aus“
+            mix.Tunes=true;Audio.Unattended=true;  // ↳ Setzt mix.Tunes auf true
+        }  // ↳ Ende von Schleife über expected
+        Must(Audio.Played==2,"Zwei Stücke");  // ↳ Prüft „Zwei Stücke“
+        LoadWorld(Example());yield return 0;  // ↳ Ruft LoadWorld mit Example() auf
+        GD.Print($"OK SAISONMUSIK · „{titles[0]}“ am Frühlingstag und „{titles[1]}“ am Herbstabend im Nebel erzeugt und abgespielt, Pause bei Fenster im Hintergrund, keine Musik bei ausgeschaltetem Schalter");  // ↳ Gibt $"OK SAISONMUSIK · „{titles[0]}“… aus
+    }  // ↳ Ende von SoundChecks
 
     // A low and a high tone go through a perch to a bus of their own. Both must arrive at the level that
     // was set. The engine treats a quiet placed source as a distant one and would take most of the high
     // tone away, and with it nearly all birdsong. Each entry is the distance to the set level in decibels.
-    IEnumerable<int> PlacedTones(float[] arrived)
-    {
+    IEnumerable<int> PlacedTones(float[] arrived)  // ↳ Definiert PlacedTones mit Rückgabetyp IEnumerable<int>
+    {  // ↳ Beginn von PlacedTones
         // At the mixer's own rate nothing is converted on the way, so the tones arrive exactly.
-        int rate=(int)AudioServer.GetMixRate();
-        const float volume=-28;
-        var perch=Audio.GetNode<AudioStreamPlayer3D>("Ruf0");
-        var eye=GetViewport().GetCamera3D();
-        AudioServer.AddBus();
-        int bus=AudioServer.BusCount-1;
-        AudioServer.SetBusName(bus,"Messung");AudioServer.SetBusSend(bus,"Master");
-        var tap=new AudioEffectCapture{BufferLength=1};
-        AudioServer.AddBusEffect(bus,tap);
-        int[] tones=[500,6000];
-        for(int n=0;n<tones.Length;n++){
-            var bytes=new byte[rate*2];
-            for(int i=0;i<rate;i++)
-                System.Buffers.Binary.BinaryPrimitives.WriteInt16LittleEndian(bytes.AsSpan(i*2),(short)(MathF.Sin(MathF.Tau*tones[n]*i/rate)*.5f*32767));
-            perch.Stop();
-            perch.Stream=new AudioStreamWav{Format=AudioStreamWav.FormatEnum.Format16Bits,MixRate=rate,Data=bytes,
-                LoopMode=AudioStreamWav.LoopModeEnum.Forward,LoopEnd=rate};
-            perch.Bus="Messung";perch.PitchScale=1;perch.VolumeDb=volume;
-            if(eye!=null)perch.GlobalPosition=eye.GlobalPosition-eye.GlobalBasis.Z*10;
-            perch.Play();
+        int rate=(int)AudioServer.GetMixRate();  // ↳ Initialisiert rate mit (int)AudioServer.GetMixRate()
+        const float volume=-28;  // ↳ Initialisiert volume mit -28
+        var perch=Audio.GetNode<AudioStreamPlayer3D>("Ruf0");  // ↳ Initialisiert perch mit Audio.GetNode<AudioStreamPlayer3D>("Ruf0")
+        var eye=GetViewport().GetCamera3D();  // ↳ Initialisiert eye mit GetViewport().GetCamera3D()
+        AudioServer.AddBus();  // ↳ Ruft AudioServer.AddBus auf
+        int bus=AudioServer.BusCount-1;  // ↳ Initialisiert bus mit AudioServer.BusCount-1
+        AudioServer.SetBusName(bus,"Messung");AudioServer.SetBusSend(bus,"Master");  // ↳ Ruft AudioServer.SetBusName auf
+        var tap=new AudioEffectCapture{BufferLength=1};  // ↳ Initialisiert tap mit ein neues Objekt vom Typ AudioEffectCapture
+        AudioServer.AddBusEffect(bus,tap);  // ↳ Ruft AudioServer.AddBusEffect auf
+        int[] tones=[500,6000];  // ↳ Initialisiert tones mit [500,6000]
+        for(int n=0;n<tones.Length;n++){  // ↳ Wiederholt den Schritt, solange n<tones.Length
+            var bytes=new byte[rate*2];  // ↳ Initialisiert bytes mit new byte[rate*2]
+            for(int i=0;i<rate;i++)  // ↳ Wiederholt den Schritt, solange i<rate
+                System.Buffers.Binary.BinaryPrimitives.WriteInt16LittleEndian(bytes.AsSpan(i*2),(short)(MathF.Sin(MathF.Tau*tones[n]*i/rate)*.5f*32767));  // ↳ Ruft WriteInt16LittleEndian auf
+            perch.Stop();  // ↳ Ruft perch.Stop auf
+            perch.Stream=new AudioStreamWav{Format=AudioStreamWav.FormatEnum.Format16Bits,MixRate=rate,Data=bytes,  // ↳ Setzt perch.Stream auf ein neues Objekt vom Typ AudioStreamWav
+                LoopMode=AudioStreamWav.LoopModeEnum.Forward,LoopEnd=rate};  // ↳ Setzt LoopMode auf AudioStreamWav.LoopModeEnum.Forward
+            perch.Bus="Messung";perch.PitchScale=1;perch.VolumeDb=volume;  // ↳ Setzt perch.Bus auf "Messung"
+            if(eye!=null)perch.GlobalPosition=eye.GlobalPosition-eye.GlobalBasis.Z*10;  // ↳ Setzt perch.GlobalPosition auf eye.GlobalPosition-eye.GlobalBasis.Z*10, falls eye!=null
+            perch.Play();  // ↳ Ruft perch.Play auf
             // The mixer runs in real time, the check does not. The tone settles, then a fifth of a second is taken.
-            for(int i=0;i<30;i++){OS.DelayMsec(5);yield return 0;}
-            tap.ClearBuffer();
-            for(int i=0;i<400&&tap.GetFramesAvailable()<8192;i++){OS.DelayMsec(5);yield return 0;}
-            var frames=tap.GetBuffer(tap.GetFramesAvailable());
-            double power=0;
-            foreach(var frame in frames)power+=frame.X*frame.X+frame.Y*frame.Y;
+            for(int i=0;i<30;i++){OS.DelayMsec(5);yield return 0;}  // ↳ Wiederholt den Schritt, solange i<30
+            tap.ClearBuffer();  // ↳ Ruft tap.ClearBuffer auf
+            for(int i=0;i<400&&tap.GetFramesAvailable()<8192;i++){OS.DelayMsec(5);yield return 0;}  // ↳ Wiederholt den Schritt, solange i<400&&tap.GetFramesAvailable()<8192
+            var frames=tap.GetBuffer(tap.GetFramesAvailable());  // ↳ Initialisiert frames mit tap.GetBuffer(tap.GetFramesAvailable())
+            double power=0;  // ↳ Initialisiert power mit 0
+            foreach(var frame in frames)power+=frame.X*frame.X+frame.Y*frame.Y;  // ↳ Verarbeitet jedes frame aus frames
             // Both ears together carry the power of the tone, wherever the place lies.
-            arrived[n]=frames.Length==0?-99:(float)(10*Math.Log10(power/frames.Length+1e-12)-(20*Math.Log10(.5/Math.Sqrt(2))+volume));
-        }
-        perch.Stop();perch.Stream=null;perch.Bus=FarmAudio.NatureBus;
-        AudioServer.RemoveBus(bus);
-    }
-}
+            arrived[n]=frames.Length==0?-99:(float)(10*Math.Log10(power/frames.Length+1e-12)-(20*Math.Log10(.5/Math.Sqrt(2))+volume));  // ↳ Setzt arrived[n] auf je nach frames.Length==0 entweder -99 oder (float)(10*Math…
+        }  // ↳ Ende von Zählschleife
+        perch.Stop();perch.Stream=null;perch.Bus=FarmAudio.NatureBus;  // ↳ Ruft perch.Stop auf
+        AudioServer.RemoveBus(bus);  // ↳ Ruft AudioServer.RemoveBus mit bus auf
+    }  // ↳ Ende von PlacedTones
+}  // ↳ Ende von Main

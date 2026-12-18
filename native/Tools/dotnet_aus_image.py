@@ -2,22 +2,22 @@
 Paketquellen noch der Downloadserver von Microsoft erreichbar sind (so in der Claude-Cloud für .NET 11). Prüft jede
 Schicht gegen ihren SHA-256-Digest aus dem Manifest und entpackt nur usr/share/dotnet nach <ziel>.
 Aufruf: python3 -I native/Tools/dotnet_aus_image.py 11.0 /home/user/tools/dotnet11
-Danach: export DOTNET_ROOT=<ziel> PATH=<ziel>:$PATH"""
-import hashlib, io, json, sys, tarfile, urllib.request
-tag, ziel = sys.argv[1], sys.argv[2]
-REG = 'https://mcr.microsoft.com/v2/dotnet/sdk'
-def hole(url, accept=None):
-    req = urllib.request.Request(url, headers={'Accept': accept} if accept else {})
-    with urllib.request.urlopen(req) as r: return r.read()
-index = json.loads(hole(f'{REG}/manifests/{tag}', 'application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.index.v1+json'))
-digest = next(m['digest'] for m in index['manifests'] if (m['platform']['os'], m['platform']['architecture']) == ('linux', 'amd64'))
-manifest = json.loads(hole(f'{REG}/manifests/{digest}', 'application/vnd.docker.distribution.manifest.v2+json, application/vnd.oci.image.manifest.v1+json'))
-print('Image', tag, digest)
-for layer in manifest['layers']:
-    blob = hole(f"{REG}/blobs/{layer['digest']}")
-    assert 'sha256:' + hashlib.sha256(blob).hexdigest() == layer['digest'], 'Prüfsumme falsch: ' + layer['digest']
-    with tarfile.open(fileobj=io.BytesIO(blob)) as tar:
-        teile = [m for m in tar.getmembers() if m.name.startswith('usr/share/dotnet/') and not m.name.split('/')[-1].startswith('.wh.')]
-        for m in teile: m.name = m.name[len('usr/share/dotnet/'):]
-        tar.extractall(ziel, members=teile, filter='data')
-    print('Schicht', layer['digest'][:19], len(blob), 'Bytes geprüft,', len(teile), 'Einträge')
+Danach: export DOTNET_ROOT=<ziel> PATH=<ziel>:$PATH"""  # ↳ Legt den Eintrag Danach fest.
+import hashlib, io, json, sys, tarfile, urllib.request  # ↳ Bindet hashlib, io, json, sys, tarfile, urllib.request ein.
+tag, ziel = sys.argv[1], sys.argv[2]  # ↳ Ergänzt den aktuellen Ausdruck um tag, ziel = sys.argv[1], sys.argv[2]
+REG = 'https://mcr.microsoft.com/v2/dotnet/sdk'  # ↳ Setzt REG auf 'https://mcr.microsoft.com/v2/dotn…
+def hole(url, accept=None):  # ↳ Definiert die Funktion hole
+    req = urllib.request.Request(url, headers={'Accept': accept} if accept else {})  # ↳ Setzt req auf urllib.request.Request(url…
+    with urllib.request.urlopen(req) as r: return r.read()  # ↳ Begrenzt die Lebensdauer von urllib.request.urlopen(req) as r: return…
+index = json.loads(hole(f'{REG}/manifests/{tag}', 'application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.index.v1+json'))  # ↳ Setzt index auf json.loads(hole(f'{REG}/manifests/…
+digest = next(m['digest'] for m in index['manifests'] if (m['platform']['os'], m['platform']['architecture']) == ('linux', 'amd64'))  # ↳ Setzt digest auf next(m['digest'] for m in…
+manifest = json.loads(hole(f'{REG}/manifests/{digest}', 'application/vnd.docker.distribution.manifest.v2+json, application/vnd.oci.image.manifest.v1+json'))  # ↳ Setzt manifest auf json.loads(hole(f'{REG}/manifests/…
+print('Image', tag, digest)  # ↳ Gibt 'Image', tag, digest aus.
+for layer in manifest['layers']:  # ↳ Steuert die Schleife mit layer in manifest['layers']
+    blob = hole(f"{REG}/blobs/{layer['digest']}")  # ↳ Setzt blob auf hole(f"{REG}/blobs/{layer['digest'…
+    assert 'sha256:' + hashlib.sha256(blob).hexdigest() == layer['digest'], 'Prüfsumme falsch: ' + layer['digest']  # ↳ Prüft die Voraussetzung blob).hexdigest() == layer['digest']…
+    with tarfile.open(fileobj=io.BytesIO(blob)) as tar:  # ↳ Begrenzt die Lebensdauer von tarfile.open(fileobj=io.BytesIO(blob)) as tar
+        teile = [m for m in tar.getmembers() if m.name.startswith('usr/share/dotnet/') and not m.name.split('/')[-1].startswith('.wh.')]  # ↳ Setzt teile auf [m for m in tar.getmembers() if…
+        for m in teile: m.name = m.name[len('usr/share/dotnet/'):]  # ↳ Steuert die Schleife mit m in teile: m.name =…
+        tar.extractall(ziel, members=teile, filter='data')  # ↳ Ruft tar.extractall auf.
+    print('Schicht', layer['digest'][:19], len(blob), 'Bytes geprüft,', len(teile), 'Einträge')  # ↳ Gibt 'Schicht', layer['digest'][:19], len(blob)… aus.

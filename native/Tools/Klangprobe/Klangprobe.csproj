@@ -1,4 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
-  <ItemGroup><ProjectReference Include="../../TalCore/Tal.Core.csproj"/></ItemGroup>
+  <PropertyGroup>
+    <Description>Prüft Musik, Geräusche und Hörposition ohne Spielstart.</Description>
+  </PropertyGroup>
+  <Import Project="../Probe.props" />
 </Project>

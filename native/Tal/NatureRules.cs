@@ -1,134 +1,134 @@
-using static Tal.PlantGuidance;
-using Godot;
-using Bloom;
-namespace Tal;
+using static Tal.PlantGuidance;  // ↳ Importiert Tal.PlantGuidance
+using Godot;  // ↳ Importiert Godot
+using Bloom;  // ↳ Importiert Bloom
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public partial class Hud
-{
-    string plantFigures="";
+public partial class Hud  // ↳ Definiert die Klasse Hud
+{  // ↳ Beginn von Hud
+    string plantFigures="";  // ↳ Initialisiert plantFigures mit ""
     // The figures line of the plant page as drawn last, and whether it fits at the smallest size without being cut.
-    internal string PlantFigures=>plantFigures;
-    internal bool PlantFiguresFit=>Body.GetStringSize(plantFigures,fontSize:13).X<=790;
-    void HealthPage(Site? place,Tile? t)
-    {
-        if(t==null||t.Crop==""||place==null){
-            T("Ein bepflanztes Beet wählen",676,207,747,25,Green,false,true);
-            Hint("Die hellen Punkte markieren Beete. Klicke auf einen Punkt oder springe direkt zu einer Kultur. Die ersten Messwerte entstehen nach einem Tageswechsel.",676,265,698,Ink,19,27);
-            var first=F.Tiles.FirstOrDefault(b=>b.Crop!="");
-            Button(675,385,338,46,"Zur ersten Kultur",()=>sampleCell=Valley.CentreOf(V.By(first!.Id)!),
-                blocked:first==null?"Säe zuerst eine Kultur aus.":null,primary:true);
-            Button(1027,385,374,46,"Zur Standortkarte",()=>climateTab=0);
-            return;
-        }
-        var r=V.History(t);
-        var a=V.InspectPlant(t);
-        int n=V.Game.HarvestUnits(t),q=V.Game.Grade(t);
-        T(Valley.Content.Goods[t.Crop].Name+"   /   "+Valley.Atlas.Profiles[t.Crop].Stage(t),672,194,782,25,Ink,false,true);
-        T($"Prognose   ·   {n} Stück   /   {Valley.Content.Quality[q]}   /   {Euro.Show(V.Game.Value(t.Crop,q,n))} zum Tagespreis",672,234,776,18,Green);
-        Card(666,265,792,201,Pine,14);
-        T("Verlauf   ·   Tagesende",684,289,291,17,Milk,false,true);
-        T("Vitalität",964,289,118,16,Mint);
-        T("Feuchte",1096,289,127,16,Ice);
-        T("Dauerschaden",1240,289,194,16,Coral);
-        if(r==null||r.Days.Count==0)T("Noch kein abgeschlossener Wachstumstag.",686,361,745,18,Sub,true);
-        else{
-            for(int i=0;i<r.Days.Count;i++){
-                var row=r.Days[i];int x=694+63*i;
-                void Bar(int offset,int amount,Color tint){
-                    float h=Math.Clamp(amount,0,100)*.76f;
-                    DrawRect(new Rect2(x+offset,401-h,12,h),tint);
-                }
-                Bar(0,row.Vigor,Mint);Bar(15,row.Water,Ice);Bar(30,row.Damage,Coral);
-                T(row.Stress>24?"! "+row.Day:row.Day.ToString(),x-7,428,56,15,Milk,true);
-            }
-        }
-        int thirst=r?.Thirst??0,rot=r?.Rot??0;
-        string Figures(bool counted)=>$"Vitalität {r?.Vigor??100}   ·   Stress {r?.Stress??0}   ·   Dauerschaden {r?.Scar??0}   ·   Saatgüte {Valley.Content.Quality[r?.SeedGrade??1]}"+
-            (thirst>0?$"   ·   Trockenstress {thirst} {(thirst==1?"Tag":"Tage")}"+(counted?V.CountedNote(t!,thirst):""):"")+
-            (rot>0?$"   ·   Fäulnis {rot} {(rot==1?"Nacht":"Nächte")}"+(counted?V.CountedNote(t!,rot):""):"");
+    internal string PlantFigures=>plantFigures;  // ↳ PlantFigures liefert plantFigures
+    internal bool PlantFiguresFit=>Body.GetStringSize(plantFigures,fontSize:13).X<=790;  // ↳ PlantFiguresFit liefert Body.GetStringSize(plantFigures…
+    void HealthPage(Site? place,Tile? t)  // ↳ Definiert die Aktion HealthPage
+    {  // ↳ Beginn von HealthPage
+        if(t==null||t.Crop==""||place==null){  // ↳ Führt den Zweig aus, wenn t==null||t.Crop==""||place==null
+            T("Ein bepflanztes Beet wählen",676,207,747,25,Green,false,true);  // ↳ Zeichnet den Text „Ein bepflanztes Beet wählen“
+            Hint("Die hellen Punkte markieren Beete. Klicke auf einen Punkt oder springe direkt zu einer Kultur. Die ersten Messwerte entstehen nach einem Tageswechsel.",676,265,698,Ink,19,27);  // ↳ Ruft Hint auf
+            var first=F.Tiles.FirstOrDefault(b=>b.Crop!="");  // ↳ Initialisiert first mit den ersten Treffer oder den Standardwert aus F.Tiles
+            Button(675,385,338,46,"Zur ersten Kultur",()=>sampleCell=Valley.CentreOf(V.By(first!.Id)!),  // ↳ Bietet „Zur ersten Kultur“ als Aktion an
+                blocked:first==null?"Säe zuerst eine Kultur aus.":null,primary:true);  // ↳ Übergibt first==null?"Säe zuerst eine Kultur aus…
+            Button(1027,385,374,46,"Zur Standortkarte",()=>climateTab=0);  // ↳ Bietet „Zur Standortkarte“ als Aktion an
+            return;  // ↳ Beendet den Aufruf
+        }  // ↳ Ende von Bedingung t==null||t.Crop==""||place==null
+        var r=V.History(t);  // ↳ Initialisiert r mit V.History(t)
+        var a=V.InspectPlant(t);  // ↳ Initialisiert a mit V.InspectPlant(t)
+        int n=V.Game.HarvestUnits(t),q=V.Game.Grade(t);  // ↳ Legt n, q vom Typ int an
+        T(Valley.Content.Goods[t.Crop].Name+"   /   "+Valley.Atlas.Profiles[t.Crop].Stage(t),672,194,782,25,Ink,false,true);  // ↳ Ruft T auf
+        T($"Prognose   ·   {n} Stück   /   {Valley.Content.Quality[q]}   /   {Euro.Show(V.Game.Value(t.Crop,q,n))} zum Tagespreis",672,234,776,18,Green);  // ↳ Ruft T auf
+        Card(666,265,792,201,Pine,14);  // ↳ Ruft Card auf
+        T("Verlauf   ·   Tagesende",684,289,291,17,Milk,false,true);  // ↳ Zeichnet den Text „Verlauf  ·  Tagesende“
+        T("Vitalität",964,289,118,16,Mint);  // ↳ Zeichnet den Text „Vitalität“
+        T("Feuchte",1096,289,127,16,Ice);  // ↳ Zeichnet den Text „Feuchte“
+        T("Dauerschaden",1240,289,194,16,Coral);  // ↳ Zeichnet den Text „Dauerschaden“
+        if(r==null||r.Days.Count==0)T("Noch kein abgeschlossener Wachstumstag.",686,361,745,18,Sub,true);  // ↳ Zeichnet den Text „Noch kein abgeschlossener Wachstumstag.“, falls r==null||r.Days.Count==0
+        else{  // ↳ Führt den Alternativzweig aus
+            for(int i=0;i<r.Days.Count;i++){  // ↳ Wiederholt den Schritt, solange i<r.Days.Count
+                var row=r.Days[i];int x=694+63*i;  // ↳ Initialisiert row mit r.Days[i]
+                void Bar(int offset,int amount,Color tint){  // ↳ Definiert die lokale Funktion Bar
+                    float h=Math.Clamp(amount,0,100)*.76f;  // ↳ Initialisiert h mit Math.Clamp(amount,0,100)*.76f
+                    DrawRect(new Rect2(x+offset,401-h,12,h),tint);  // ↳ Ruft DrawRect auf
+                }  // ↳ Ende von Bar
+                Bar(0,row.Vigor,Mint);Bar(15,row.Water,Ice);Bar(30,row.Damage,Coral);  // ↳ Ruft Bar auf
+                T(row.Stress>24?"! "+row.Day:row.Day.ToString(),x-7,428,56,15,Milk,true);  // ↳ Ruft T auf
+            }  // ↳ Ende von Zählschleife
+        }  // ↳ Ende von Alternativzweig
+        int thirst=r?.Thirst??0,rot=r?.Rot??0;  // ↳ Legt thirst, rot vom Typ int an
+        string Figures(bool counted)=>$"Vitalität {r?.Vigor??100}   ·   Stress {r?.Stress??0}   ·   Dauerschaden {r?.Scar??0}   ·   Saatgüte {Valley.Content.Quality[r?.SeedGrade??1]}"+  // ↳ Definiert die lokale Funktion Figures
+            (thirst>0?$"   ·   Trockenstress {thirst} {(thirst==1?"Tag":"Tage")}"+(counted?V.CountedNote(t!,thirst):""):"")+  // ↳ Ergänzt die Deklaration von Figures
+            (rot>0?$"   ·   Fäulnis {rot} {(rot==1?"Nacht":"Nächte")}"+(counted?V.CountedNote(t!,rot):""):"");  // ↳ Ergänzt die Deklaration von Figures
         // Own lines count stress days and rot nights by their hardiness. The count stands beside them while the line fits uncut.
-        plantFigures=Figures(true);
-        if(!PlantFiguresFit)plantFigures=Figures(false);
-        T(plantFigures,670,497,790,17,Ink);
-        T("Jetzt   ·   "+DamageNames(a.Causes),670,532,786,17,a.Causes==0?Green:Rust);
-        T("Dauerhafte Spuren   ·   "+DamageNames(r?.Scars??0),670,563,786,17,Fade);
-        Hint(Diagnosis(a.Causes,r),670,603,761,Ink,18,23);
-        string risk=V.Nature.Damage>0?$"Ertrag unter Risiko   ·   {r?.Missing??0} Stück weniger durch Umweltfolgen. Mindestens ein Stück bleibt.":
-            "Zusätzliche Ernteschäden sind aus. Die bisherigen Anbauregeln gelten weiter.";
-        T(risk,671,696,772,17,Green);
+        plantFigures=Figures(true);  // ↳ Setzt plantFigures auf Figures(true)
+        if(!PlantFiguresFit)plantFigures=Figures(false);  // ↳ Setzt plantFigures auf Figures(false), falls !PlantFiguresFit
+        T(plantFigures,670,497,790,17,Ink);  // ↳ Ruft T auf
+        T("Jetzt   ·   "+DamageNames(a.Causes),670,532,786,17,a.Causes==0?Green:Rust);  // ↳ Ruft T auf
+        T("Dauerhafte Spuren   ·   "+DamageNames(r?.Scars??0),670,563,786,17,Fade);  // ↳ Ruft T auf
+        Hint(Diagnosis(a.Causes,r),670,603,761,Ink,18,23);  // ↳ Ruft Hint auf
+        string risk=V.Nature.Damage>0?$"Ertrag unter Risiko   ·   {r?.Missing??0} Stück weniger durch Umweltfolgen. Mindestens ein Stück bleibt.":  // ↳ Initialisiert risk mit je nach V.Nature.Damage>0 entweder $"Ertrag unter… oder "Zusätzliche…
+            "Zusätzliche Ernteschäden sind aus. Die bisherigen Anbauregeln gelten weiter.";  // ↳ Ergänzt den Wert für risk
+        T(risk,671,696,772,17,Green);  // ↳ Ruft T auf
         // Im Freiland entscheidet der Boden, ab welcher Nässe sich Wasser an den Wurzeln staut, und die Kultur,
         // ab welcher Nacht sie erfriert. Vom Frost steht nur das Wichtigste in der Zeile.
-        if((V.WetRule>0||V.FrostRule>0)&&place.Kind=="bed"){
-            int hold=V.DrainageOf(t),nights=V.History(t)?.Frost??0;
-            bool soggy=V.WetRule>0&&V.Waterlogged(t),threat=V.FrostThreat(t),covered=V.Fleeced(t.Id);
-            string frost=V.FrostRule==0?"":threat?(covered?"erfriert trotz Vlies heute Nacht":"erfriert heute Nacht"):
-                nights>0?$"{nights} {(nights==1?"Frostnacht":"Frostnächte")}":covered?"unter Vlies":"";
-            string soil=$"Boden {V.BedSoil(t)}{(V.Sunken(t)?" in einer Senke":"")}   ·   {(hold>=3?"keine Staunässe":"Staunässe "+Valley.ToleranceName(hold))}";
-            string wet=V.WetRule==0?"":frost!=""?soil+(V.Drained(t.Id)?"   ·   Drainage":"")+(soggy?"   ·   im Wasser":""):
-                soil+$"   ·   {(V.Drained(t.Id)?"Drainage liegt":"ohne Drainage")}"+(soggy?"   ·   steht jetzt im Wasser":"");
-            T(string.Join("   ·   ",new[]{wet,frost}.Where(x=>x!="")),671,719,772,17,soggy||threat||nights>0?Rust:Fade);
-        }
-        CareButton("nurse",place.At);
-    }
+        if((V.WetRule>0||V.FrostRule>0)&&place.Kind=="bed"){  // ↳ Führt den Zweig aus, wenn (V.WetRule>0||V.FrostRule>0)&&place.Kind…
+            int hold=V.DrainageOf(t),nights=V.History(t)?.Frost??0;  // ↳ Legt hold, nights vom Typ int an
+            bool soggy=V.WetRule>0&&V.Waterlogged(t),threat=V.FrostThreat(t),covered=V.Fleeced(t.Id);  // ↳ Legt soggy, threat, covered vom Typ bool an
+            string frost=V.FrostRule==0?"":threat?(covered?"erfriert trotz Vlies heute Nacht":"erfriert heute Nacht"):  // ↳ Initialisiert frost mit je nach V.FrostRule==0 entweder "" oder threat?(covered?"…
+                nights>0?$"{nights} {(nights==1?"Frostnacht":"Frostnächte")}":covered?"unter Vlies":"";  // ↳ Verknüpft die Teilausdrücke mit >
+            string soil=$"Boden {V.BedSoil(t)}{(V.Sunken(t)?" in einer Senke":"")}   ·   {(hold>=3?"keine Staunässe":"Staunässe "+Valley.ToleranceName(hold))}";  // ↳ Initialisiert soil mit $"Boden {V.BedSoil(t)}{(V.Sunken(t)?" in…
+            string wet=V.WetRule==0?"":frost!=""?soil+(V.Drained(t.Id)?"   ·   Drainage":"")+(soggy?"   ·   im Wasser":""):  // ↳ Initialisiert wet mit je nach V.WetRule==0 entweder "" oder frost!=""?soil+(V…
+                soil+$"   ·   {(V.Drained(t.Id)?"Drainage liegt":"ohne Drainage")}"+(soggy?"   ·   steht jetzt im Wasser":"");  // ↳ Verknüpft die Teilausdrücke mit +
+            T(string.Join("   ·   ",new[]{wet,frost}.Where(x=>x!="")),671,719,772,17,soggy||threat||nights>0?Rust:Fade);  // ↳ Ruft T auf
+        }  // ↳ Ende von Bedingung (V.WetRule>0||V.FrostRule>0…
+        CareButton("nurse",place.At);  // ↳ Ruft CareButton auf
+    }  // ↳ Ende von HealthPage
 
-    static readonly (string Title,string Detail)[] rules=[
-        ("Verwilderung","Gras, Jungbäume und Gehölze auf eigenem, ungenutztem Land. Eingänge bleiben frei."),
-        ("Ausbreitung","Samen und Laub wandern mit der Luft am Ort, Samen leichter an Wasser- und Auslaufrändern."),
-        ("Tritt & Radspuren","Leicht erzeugt nur Spuren. Ab Mittel verdichtet sich Boden. Mit Schäden leiden Pflanzen unter Rädern."),
-        ("Mikroklima","Verdunstung verbraucht Bodenfeuchte. Anhaltender Stress kann Wachstumstage kosten."),
-        ("Pflanzenschäden","Wirkt auf Güte und Ertrag. Stark kann bei Dürre, Pilz oder Sturm Einzelpflanzen töten."),
-        ("Sturm","Böen in Kronenhöhe legen Triebe um oder brechen sie. Dauerhafte Folgen erfordern Pflanzenschäden."),
-        ("Schädlinge & Pilze","Nässe und Hitze fördern Befall. Pflege entfernt beschädigte Triebe und senkt den Stress.")
-    ];
-    static readonly (string Title,string Detail)[] chainRules=[
-        ("Trockenperioden","Tage ohne Niederschlag senken den Brunnen, belasten Kulturen und verknappen die Ware im Tal."),
-        ("Dauerregen","Anhaltender Regen staut Wasser in schweren Böden, lässt Kulturen faulen und verknappt verderbliche Ware."),
-        ("Spätfrost","Klare Frühlingsnächte unter null erfrieren junge Kulturen und Apfelblüten und verknappen junge Ware.")
-    ];
-    void RulesPage()
-    {
-        T("Je Hof und unabhängig von der Grafik. Die klassischen Wasser-, Nährstoff- und Standortregeln bleiben separat.",142,186,1307,18,Fade);
-        var options=V.Nature;
-        int dry=V.DryRule,rain=V.WetRule,frost=V.FrostRule;
+    static readonly (string Title,string Detail)[] rules=[  // ↳ Initialisiert rules mit [ ("Verwilderung","Gras, Jungbäume und…
+        ("Verwilderung","Gras, Jungbäume und Gehölze auf eigenem, ungenutztem Land. Eingänge bleiben frei."),  // ↳ Ergänzt das Feld rules
+        ("Ausbreitung","Samen und Laub wandern mit der Luft am Ort, Samen leichter an Wasser- und Auslaufrändern."),  // ↳ Ergänzt das Feld rules
+        ("Tritt & Radspuren","Leicht erzeugt nur Spuren. Ab Mittel verdichtet sich Boden. Mit Schäden leiden Pflanzen unter Rädern."),  // ↳ Ergänzt das Feld rules
+        ("Mikroklima","Verdunstung verbraucht Bodenfeuchte. Anhaltender Stress kann Wachstumstage kosten."),  // ↳ Ergänzt das Feld rules
+        ("Pflanzenschäden","Wirkt auf Güte und Ertrag. Stark kann bei Dürre, Pilz oder Sturm Einzelpflanzen töten."),  // ↳ Ergänzt das Feld rules
+        ("Sturm","Böen in Kronenhöhe legen Triebe um oder brechen sie. Dauerhafte Folgen erfordern Pflanzenschäden."),  // ↳ Ergänzt das Feld rules
+        ("Schädlinge & Pilze","Nässe und Hitze fördern Befall. Pflege entfernt beschädigte Triebe und senkt den Stress.")  // ↳ Ergänzt das Feld rules
+    ];  // ↳ Ergänzt das Feld rules
+    static readonly (string Title,string Detail)[] chainRules=[  // ↳ Initialisiert chainRules mit [ ("Trockenperioden","Tage ohne…
+        ("Trockenperioden","Tage ohne Niederschlag senken den Brunnen, belasten Kulturen und verknappen die Ware im Tal."),  // ↳ Ergänzt das Feld chainRules
+        ("Dauerregen","Anhaltender Regen staut Wasser in schweren Böden, lässt Kulturen faulen und verknappt verderbliche Ware."),  // ↳ Ergänzt das Feld chainRules
+        ("Spätfrost","Klare Frühlingsnächte unter null erfrieren junge Kulturen und Apfelblüten und verknappen junge Ware.")  // ↳ Ergänzt das Feld chainRules
+    ];  // ↳ Ergänzt das Feld chainRules
+    void RulesPage()  // ↳ Definiert die Aktion RulesPage
+    {  // ↳ Beginn von RulesPage
+        T("Je Hof und unabhängig von der Grafik. Die klassischen Wasser-, Nährstoff- und Standortregeln bleiben separat.",142,186,1307,18,Fade);  // ↳ Ruft T auf
+        var options=V.Nature;  // ↳ Initialisiert options mit V.Nature
+        int dry=V.DryRule,rain=V.WetRule,frost=V.FrostRule;  // ↳ Legt dry, rain, frost vom Typ int an
         // Eine Regel der Wetterketten wird zuerst gesetzt. Lehnt der Kern sie ab, bleibt auch die Vorgabe stehen.
-        void Set(HabitatSettings chosen,Func<Result>? weather=null){
-            if(weather!=null&&!App.Act(weather()))return;
-            if(chosen!=options)V.SetNature(chosen);
-            App.RememberGarden();
-        }
-        string[] scale=["Aus","Leicht","Mittel","Stark"];
+        void Set(HabitatSettings chosen,Func<Result>? weather=null){  // ↳ Definiert die lokale Funktion Set
+            if(weather!=null&&!App.Act(weather()))return;  // ↳ Beendet den Aufruf, falls weather!=null&&!App.Act(weather())
+            if(chosen!=options)V.SetNature(chosen);  // ↳ Ruft V.SetNature mit chosen auf, falls chosen!=options
+            App.RememberGarden();  // ↳ Ruft App.RememberGarden auf
+        }  // ↳ Ende von Set
+        string[] scale=["Aus","Leicht","Mittel","Stark"];  // ↳ Initialisiert scale mit ["Aus","Leicht","Mittel","Stark"]
         // Sieben Vegetationsregeln und die Regeln der drei Wetterketten in einer Liste. Zehn Zeilen passen nur enger.
-        for(int i=0;i<rules.Length+chainRules.Length;i++){
-            int chain=i-rules.Length;
-            var key=(NatureRule)Math.Min(i,rules.Length-1);
-            var row=chain<0?rules[i]:chainRules[chain];
-            int top=212+51*i,now=chain switch{0=>dry,1=>rain,2=>frost,_=>options[key]};
-            if(i%2==0)Box(134,top,1327,48,new("eaf1eb"),9);
-            T(row.Title,151,top+15,732,19,Ink,false,true);
-            T(row.Detail,151,top+36,779,16,Fade);
-            for(int k=0;k<4;k++){
-                int level=k;
-                ChoiceButton(949+123*k,top+4,115,40,scale[k],()=>{
-                    if(chain==0){Set(options,()=>V.SetDryRule(level));return;}
-                    if(chain==1){Set(options,()=>V.SetWetRule(level));return;}
-                    if(chain==2){Set(options,()=>V.SetFrostRule(level));return;}
-                    Set(key switch{
-                        NatureRule.Fallow=>options with{Fallow=level},NatureRule.Spread=>options with{Spread=level},
-                        NatureRule.Traffic=>options with{Traffic=level},NatureRule.Climate=>options with{Climate=level},
-                        NatureRule.Damage=>options with{Damage=level},NatureRule.Storm=>options with{Storm=level},
-                        _=>options with{Infestation=level}
-                    });
-                },level==now,size:16,control:row.Title+" "+scale[k],advice:row.Detail);
-            }
-        }
-        T("Änderungen gelten sofort. Narben bleiben dokumentiert. Ausgeschaltete Erntefolgen mindern den Ertrag nicht.",142,729,1302,17,Green);
+        for(int i=0;i<rules.Length+chainRules.Length;i++){  // ↳ Wiederholt den Schritt, solange i<rules.Length+chainRules.Length
+            int chain=i-rules.Length;  // ↳ Initialisiert chain mit i-rules.Length
+            var key=(NatureRule)Math.Min(i,rules.Length-1);  // ↳ Initialisiert key mit (NatureRule)Math.Min(i,rules.Length-1)
+            var row=chain<0?rules[i]:chainRules[chain];  // ↳ Initialisiert row mit je nach chain<0 entweder rules[i] oder chainRules[chain]
+            int top=212+51*i,now=chain switch{0=>dry,1=>rain,2=>frost,_=>options[key]};  // ↳ Legt top, now vom Typ int an
+            if(i%2==0)Box(134,top,1327,48,new("eaf1eb"),9);  // ↳ Ruft Box auf, falls i%2==0
+            T(row.Title,151,top+15,732,19,Ink,false,true);  // ↳ Ruft T auf
+            T(row.Detail,151,top+36,779,16,Fade);  // ↳ Ruft T auf
+            for(int k=0;k<4;k++){  // ↳ Wiederholt den Schritt, solange k<4
+                int level=k;  // ↳ Initialisiert level mit k
+                ChoiceButton(949+123*k,top+4,115,40,scale[k],()=>{  // ↳ Ruft ChoiceButton auf
+                    if(chain==0){Set(options,()=>V.SetDryRule(level));return;}  // ↳ Führt den Zweig aus, wenn chain==0
+                    if(chain==1){Set(options,()=>V.SetWetRule(level));return;}  // ↳ Führt den Zweig aus, wenn chain==1
+                    if(chain==2){Set(options,()=>V.SetFrostRule(level));return;}  // ↳ Führt den Zweig aus, wenn chain==2
+                    Set(key switch{  // ↳ Ruft Set auf
+                        NatureRule.Fallow=>options with{Fallow=level},NatureRule.Spread=>options with{Spread=level},  // ↳ Für NatureRule.Fallow gilt eine Kopie von options mit angepassten Werten
+                        NatureRule.Traffic=>options with{Traffic=level},NatureRule.Climate=>options with{Climate=level},  // ↳ Für NatureRule.Traffic gilt eine Kopie von options mit angepassten Werten
+                        NatureRule.Damage=>options with{Damage=level},NatureRule.Storm=>options with{Storm=level},  // ↳ Für NatureRule.Damage gilt eine Kopie von options mit angepassten Werten
+                        _=>options with{Infestation=level}  // ↳ Für _ gilt eine Kopie von options mit angepassten Werten
+                    });  // ↳ Ende von anonyme Funktion
+                },level==now,size:16,control:row.Title+" "+scale[k],advice:row.Detail);  // ↳ Ende von anonyme Funktion
+            }  // ↳ Ende von Zählschleife
+        }  // ↳ Ende von Zählschleife
+        T("Änderungen gelten sofort. Narben bleiben dokumentiert. Ausgeschaltete Erntefolgen mindern den Ertrag nicht.",142,729,1302,17,Green);  // ↳ Ruft T auf
         // Jede Vorgabe stellt die sieben Vegetationsregeln und alle drei Wetterketten.
-        void Preset(float x,float w,string title,HabitatSettings chosen,int level)=>
-            ChoiceButton(x,765,w,49,title,()=>Set(chosen,()=>V.SetChainRules(level,level,level)),options==chosen&&dry==level&&rain==level&&frost==level,size:17);
-        Preset(142,296,"Entspannt   ·   alles aus",HabitatSettings.Relaxed,0);
-        Preset(450,268,"Standard   ·   sichtbar",HabitatSettings.Natural,DryLedger.DefaultRule);
-        Preset(730,318,"Mit Folgen   ·   alles mittel",HabitatSettings.Active,2);
-        Button(1060,765,214,49,"Wirkungskette",()=>OpenChain(),size:17,advice:"Zeigt, wie Trockenheit, Dauerregen und Spätfrost auf Wasser, Ernte, Markt und Kundschaft wirken.");
-        Button(1286,765,168,49,"Zur Karte",()=>climateTab=0,size:17);
-    }
-}
+        void Preset(float x,float w,string title,HabitatSettings chosen,int level)=>  // ↳ Definiert die lokale Funktion Preset
+            ChoiceButton(x,765,w,49,title,()=>Set(chosen,()=>V.SetChainRules(level,level,level)),options==chosen&&dry==level&&rain==level&&frost==level,size:17);  // ↳ Ruft ChoiceButton auf
+        Preset(142,296,"Entspannt   ·   alles aus",HabitatSettings.Relaxed,0);  // ↳ Ruft Preset auf
+        Preset(450,268,"Standard   ·   sichtbar",HabitatSettings.Natural,DryLedger.DefaultRule);  // ↳ Ruft Preset auf
+        Preset(730,318,"Mit Folgen   ·   alles mittel",HabitatSettings.Active,2);  // ↳ Ruft Preset auf
+        Button(1060,765,214,49,"Wirkungskette",()=>OpenChain(),size:17,advice:"Zeigt, wie Trockenheit, Dauerregen und Spätfrost auf Wasser, Ernte, Markt und Kundschaft wirken.");  // ↳ Bietet „Wirkungskette“ als Aktion an
+        Button(1286,765,168,49,"Zur Karte",()=>climateTab=0,size:17);  // ↳ Bietet „Zur Karte“ als Aktion an
+    }  // ↳ Ende von RulesPage
+}  // ↳ Ende von Hud

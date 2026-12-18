@@ -1,56 +1,56 @@
-namespace Tal;
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public partial class Main
-{
-    internal bool GardenPreview;
-    static Valley Example()
-    {
-        using var data=typeof(Main).Assembly.GetManifestResourceStream("Tal.Schaugarten")
-            ?? throw new InvalidDataException("Der Schaugarten ist im Paket nicht enthalten.");
-        using var bytes=new MemoryStream();
-        data.CopyTo(bytes);
-        var garden=ValleyStore.Decode(bytes.ToArray());
+public partial class Main  // ↳ Definiert die Klasse Main
+{  // ↳ Beginn von Main
+    internal bool GardenPreview;  // ↳ Legt GardenPreview vom Typ bool an
+    static Valley Example()  // ↳ Definiert Example mit Rückgabetyp Valley
+    {  // ↳ Beginn von Example
+        using var data=typeof(Main).Assembly.GetManifestResourceStream("Tal.Schaugarten")  // ↳ Initialisiert data mit typeof(Main)… oder ersatzweise throw new InvalidDat…
+            ?? throw new InvalidDataException("Der Schaugarten ist im Paket nicht enthalten.");  // ↳ Ergänzt den Wert für data
+        using var bytes=new MemoryStream();  // ↳ Initialisiert bytes mit ein neues Objekt vom Typ MemoryStream
+        data.CopyTo(bytes);  // ↳ Ruft data.CopyTo mit bytes auf
+        var garden=ValleyStore.Decode(bytes.ToArray());  // ↳ Initialisiert garden mit ValleyStore.Decode(bytes.ToArray())
         // Only a new example shows both styles. Player saves keep their own choice.
-        foreach(var tile in garden.F.Tiles)
-            if(tile.Crop!="lettuce"&&garden.By(tile.Id) is {Kind:"bed",Owner:0})
-                garden.ChangeBed(tile.Id,true);
-        return garden;
-    }
-    internal void StartExample(int target)
-    {
-        if(!GardenPreview||Panel!="profiles"||target is <1 or >3||UsedSlots[target])return;
-        try
-        {
-            var garden=Example();
-            if(loaded&&!Save(false))return;
-            Store.Create(target,garden);
-            Slot=target;
-            GardenPreview=false;
-            LoadWorld(garden);
-            Preferences();
-            World.MorningView(garden);
-            Tell("Schaugarten auf Platz "+target+". Du kannst hier frei weiterspielen.");
-        }
-        catch(Exception e) when(e is IOException or InvalidDataException or UnauthorizedAccessException)
-        {
-            Open("profiles");
-            Tell("Schaugarten konnte nicht geöffnet werden. "+e.Message);
-        }
-    }
-}
+        foreach(var tile in garden.F.Tiles)  // ↳ Verarbeitet jedes tile aus garden.F.Tiles
+            if(tile.Crop!="lettuce"&&garden.By(tile.Id) is {Kind:"bed",Owner:0})  // ↳ Ruft garden.ChangeBed auf, falls tile.Crop!="lettuce"&&garden.By(tile.Id)…
+                garden.ChangeBed(tile.Id,true);  // ↳ Ruft garden.ChangeBed auf
+        return garden;  // ↳ Liefert garden
+    }  // ↳ Ende von Example
+    internal void StartExample(int target)  // ↳ Definiert die Aktion StartExample
+    {  // ↳ Beginn von StartExample
+        if(!GardenPreview||Panel!="profiles"||target is <1 or >3||UsedSlots[target])return;  // ↳ Beendet den Aufruf, falls !GardenPreview||Panel!…
+        try  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
+        {  // ↳ Beginn von geschützter Abschnitt
+            var garden=Example();  // ↳ Initialisiert garden mit Example()
+            if(loaded&&!Save(false))return;  // ↳ Beendet den Aufruf, falls loaded&&!Save(false)
+            Store.Create(target,garden);  // ↳ Ruft Store.Create auf
+            Slot=target;  // ↳ Setzt Slot auf target
+            GardenPreview=false;  // ↳ Setzt GardenPreview auf false
+            LoadWorld(garden);  // ↳ Ruft LoadWorld mit garden auf
+            Preferences();  // ↳ Ruft Preferences auf
+            World.MorningView(garden);  // ↳ Ruft World.MorningView mit garden auf
+            Tell("Schaugarten auf Platz "+target+". Du kannst hier frei weiterspielen.");  // ↳ Ruft Tell auf
+        }  // ↳ Ende von geschützter Abschnitt
+        catch(Exception e) when(e is IOException or InvalidDataException or UnauthorizedAccessException)  // ↳ Behandelt Exception
+        {  // ↳ Beginn von Fehlerbehandlung
+            Open("profiles");  // ↳ Ruft Open mit "profiles" auf
+            Tell("Schaugarten konnte nicht geöffnet werden. "+e.Message);  // ↳ Ruft Tell auf
+        }  // ↳ Ende von Fehlerbehandlung
+    }  // ↳ Ende von StartExample
+}  // ↳ Ende von Main
 
-public partial class WorldView
-{
-    internal void MorningView(Valley v)
-    {
-        if(v.S.Sites.FirstOrDefault(b=>b.Kind=="glass"&&b.Owner==0&&
-            v.F.Find(b.Id) is {} t&&v.S.Water.Need(t)>0) is not {} house)return;
+public partial class WorldView  // ↳ Definiert die Klasse WorldView
+{  // ↳ Beginn von WorldView
+    internal void MorningView(Valley v)  // ↳ Definiert die Aktion MorningView
+    {  // ↳ Beginn von MorningView
+        if(v.S.Sites.FirstOrDefault(b=>b.Kind=="glass"&&b.Owner==0&&  // ↳ Beendet den Aufruf, falls v.S.Sites.FirstOrDefault(b=>b.Kind=…
+            v.F.Find(b.Id) is {} t&&v.S.Water.Need(t)>0) is not {} house)return;  // ↳ Ruft v.F.Find mit b.Id auf
         // The first view keeps the glass roof and the open beds together.
-        Follow=false;closeBed=0;facadeHeight=0;
-        Yaw=angle=.34f;
-        Distance=radius=14.96f;Pitch=elevation=.704f;
-        var anchor=Locate(house);
-        Look=Target=anchor+new Godot.Vector3(anchor.X>30?-3.048f:3.048f,0,anchor.Z< -30?3.73f:-3.73f);
-        Camera(v,0,true);
-    }
-}
+        Follow=false;closeBed=0;facadeHeight=0;  // ↳ Setzt Follow auf false
+        Yaw=angle=.34f;  // ↳ Setzt Yaw auf angle=.34f
+        Distance=radius=14.96f;Pitch=elevation=.704f;  // ↳ Setzt Distance auf radius=14.96f
+        var anchor=Locate(house);  // ↳ Initialisiert anchor mit Locate(house)
+        Look=Target=anchor+new Godot.Vector3(anchor.X>30?-3.048f:3.048f,0,anchor.Z< -30?3.73f:-3.73f);  // ↳ Setzt Look auf Target=anchor+new Godot.Vector3(anchor…
+        Camera(v,0,true);  // ↳ Ruft Camera auf
+    }  // ↳ Ende von MorningView
+}  // ↳ Ende von WorldView

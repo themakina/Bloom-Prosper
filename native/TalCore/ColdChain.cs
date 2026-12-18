@@ -1,279 +1,279 @@
-using Bloom;
-using static Bloom.Result;
-namespace Tal;
+using Bloom;  // ↳ Importiert Bloom
+using static Bloom.Result;  // ↳ Importiert Bloom.Result
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 // Lot is the only inventory. These snapshots are for provenance and never grant stock.
-public sealed record Ingredient(int Lot,int Source,string K,int Q,int N,int Day,string? Cultivar);
-public sealed record DeliveryEntry(int Day,int Place,int Buyer,int Staff,string Purpose,decimal Value,
-    Ingredient[] Goods,Ingredient[] Inputs);
-public sealed class Logistics
-{
-    public Dictionary<int,ColdRoom> Rooms=[];
-    public Dictionary<int,List<Ingredient>> Inputs=[];
-    public List<DeliveryEntry> Receipts=[];
-    public List<EnergyDay> Meter=[];
-    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public CompostBin? Bin;
-    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public List<RouteSheet>? Book;
-    public Freight? Trip;
-    public List<Grocery> Food=[];
-    public int Purchases,Used,Discarded,Forwarded;
-    public int[] Bought=new int[4];
-    public decimal Paid,Energy,SelfUsed,Turnover;
-    public int Sales,Transfers,Lost;
-}
-public sealed class ColdRoom
-{
-    public int Racks,Mode=1,Ceiling=200;
-    public bool Solar;
-    public decimal Paid;
-    public int ExtraDays;
-}
-public sealed record EnergyDay(int Day,decimal Usage,decimal Solar,decimal Cost,int Extra,int Stopped);
-public sealed record NightQuote(int Site,int Eligible,decimal Load,decimal Sun,decimal Cost,int Extra,bool Enabled,string Reason)
-{
-    public decimal Grid=>Load-Sun;
-    public int Saved {get;init;}
-    public decimal Available {get;init;}
-}
+public sealed record Ingredient(int Lot,int Source,string K,int Q,int N,int Day,string? Cultivar);  // ↳ Definiert den Datensatz Ingredient
+public sealed record DeliveryEntry(int Day,int Place,int Buyer,int Staff,string Purpose,decimal Value,  // ↳ Definiert den Datensatz DeliveryEntry
+    Ingredient[] Goods,Ingredient[] Inputs);  // ↳ Übernimmt Goods vom Typ Ingredient[]
+public sealed class Logistics  // ↳ Definiert die Klasse Logistics
+{  // ↳ Beginn von Logistics
+    public Dictionary<int,ColdRoom> Rooms=[];  // ↳ Initialisiert Rooms mit []
+    public Dictionary<int,List<Ingredient>> Inputs=[];  // ↳ Initialisiert Inputs mit []
+    public List<DeliveryEntry> Receipts=[];  // ↳ Initialisiert Receipts mit []
+    public List<EnergyDay> Meter=[];  // ↳ Initialisiert Meter mit []
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]  // ↳ Legt Bin vom Typ CompostBin? an
+    public CompostBin? Bin;  // ↳ Ergänzt das Feld Bin
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]  // ↳ Legt Book vom Typ List<RouteSheet>? an
+    public List<RouteSheet>? Book;  // ↳ Ergänzt das Feld Book
+    public Freight? Trip;  // ↳ Legt Trip vom Typ Freight? an
+    public List<Grocery> Food=[];  // ↳ Initialisiert Food mit []
+    public int Purchases,Used,Discarded,Forwarded;  // ↳ Legt Purchases, Used, Discarded, Forwarded vom Typ int an
+    public int[] Bought=new int[4];  // ↳ Initialisiert Bought mit new int[4]
+    public decimal Paid,Energy,SelfUsed,Turnover;  // ↳ Legt Paid, Energy, SelfUsed, Turnover vom Typ decimal an
+    public int Sales,Transfers,Lost;  // ↳ Legt Sales, Transfers, Lost vom Typ int an
+}  // ↳ Ende von Logistics
+public sealed class ColdRoom  // ↳ Definiert die Klasse ColdRoom
+{  // ↳ Beginn von ColdRoom
+    public int Racks,Mode=1,Ceiling=200;  // ↳ Legt Racks, Mode, Ceiling vom Typ int an
+    public bool Solar;  // ↳ Legt Solar vom Typ bool an
+    public decimal Paid;  // ↳ Legt Paid vom Typ decimal an
+    public int ExtraDays;  // ↳ Legt ExtraDays vom Typ int an
+}  // ↳ Ende von ColdRoom
+public sealed record EnergyDay(int Day,decimal Usage,decimal Solar,decimal Cost,int Extra,int Stopped);  // ↳ Definiert den Datensatz EnergyDay
+public sealed record NightQuote(int Site,int Eligible,decimal Load,decimal Sun,decimal Cost,int Extra,bool Enabled,string Reason)  // ↳ Definiert den Datensatz NightQuote
+{  // ↳ Beginn von NightQuote
+    public decimal Grid=>Load-Sun;  // ↳ Grid liefert Load-Sun
+    public int Saved {get;init;}  // ↳ Definiert die Eigenschaft Saved vom Typ int
+    public decimal Available {get;init;}  // ↳ Definiert die Eigenschaft Available vom Typ decimal
+}  // ↳ Ende von NightQuote
 
-public sealed record CoolingChoice(NightQuote Room,decimal Total,int OtherStops);
+public sealed record CoolingChoice(NightQuote Room,decimal Total,int OtherStops);  // ↳ Definiert den Datensatz CoolingChoice
 
-public sealed partial class Valley
-{
-    internal Logistics Ledger=>S.Flow??=new();
-    public static CoolingSpec Cooler=>Library.Cards["modul.kalt"].Cooling!;
-    public ColdRoom? Cold(int id)=>S.Flow?.Rooms.GetValueOrDefault(id);
-    public int RackCapacity(int id)=>(Cold(id)?.Racks??0)*Cooler.Slots;
-    public int Stored(int id)=>S.Lots.Where(l=>l.Store==id).Sum(l=>l.N);
-    public string DepotName(int id)=>id==0?"Hoflager":"Schuppen "+id;
-    public Site? Depot(int id)=>id==0?Home:By(id) is {Kind:"shed",Owner:0} b?b:null;
-    public Result Install(int id,bool solar=false){
-        if(Busy)return No("Schließe zuerst laufende Arbeiten ab.");
-        if(id<=0||Depot(id) is not {} site)return No("Wähle einen eigenen Schuppen.");
-        var cold=Cold(id);
-        if(solar&&(cold==null||cold.Solar))return No("Erst die Kühlzelle einbauen. Pro Dach ist eine Solaranlage möglich.");
-        if(!solar&&cold?.Racks>=site.Modules)return No("Erweitere zuerst den Schuppen.");
-        decimal cost=solar?Cooler.Solar:Cooler.Price;
-        if(F.Money<cost||!Euro.Valid(F.Log.Cost+cost))return No($"Für den Einbau brauchst du {Euro.Show(cost)}.");
-        Pay(ConstructionAccount,cost,solar?"solar":"cold",site:id);
-        cold??=Ledger.Rooms[id]=new();
-        if(solar)cold.Solar=true;else cold.Racks++;
-        Revision++;
-        return Yes((solar?"Solardach montiert":"Kühlzelle eingebaut")+$"   ·   −{Euro.Show(cost)}");
-    }
-    public Result ConfigureCold(int id,int mode,int ceiling){
-        if(Cold(id) is not {} c||mode is <0 or >2||ceiling is <0 or >2000)
-            return No("Wähle einen Kühlbetrieb und ein Tageslimit von 0 bis 20 €.");
-        c.Mode=mode;c.Ceiling=ceiling;Revision++;
-        return Yes(mode==0?"Kühlung aus. Die Ware altert normal.":$"Stromlimit je Tag   ·   {Euro.Show(ceiling/100m)}");
-    }
-    public Result StripCold(int id){
-        if(Busy||Cold(id)==null||Stored(id)!=0)return No("Erst alle Aufträge beenden und die Zelle leeren.");
-        Ledger.Rooms.Remove(id);S.Upkeep?.Wear.Remove(id);Revision++;
-        return Yes("Kühleinrichtung und Solartechnik abgebaut. Kein Verkaufserlös.");
-    }
-    static int FreshDays(Lot l)=>TreeFruitKey(l.K)&&l.Cultivar!=null?Library.Varieties[l.Cultivar].Orchard!.Keep:ShelfLife(l.K);
-    public static int ExtraLimit(Lot l)=>!Produce(l.K)||Content.Recipe(l.K)?0:Math.Min(10,FreshDays(l));
-    public static int DayGain(Lot l)=>l.Cooling/3;
-    public static bool Chillable(Lot l)=>l.Cooling<ExtraLimit(l)*3;
-    static int AdvanceCredit(Lot l,int mode)=>Math.Min(l.Cooling+mode,ExtraLimit(l)*3);
-    int InRoom(Lot l)=>l.N-(Trip is {Loaded:true} t?t.Lines.Where(x=>x.Lot==l.Id).Sum(x=>x.N):0);
+public sealed partial class Valley  // ↳ Definiert die Klasse Valley
+{  // ↳ Beginn von Valley
+    internal Logistics Ledger=>S.Flow??=new();  // ↳ Ledger liefert S.Flow??=new()
+    public static CoolingSpec Cooler=>Library.Cards["modul.kalt"].Cooling!;  // ↳ Cooler liefert Library.Cards["modul.kalt"].Cooling!
+    public ColdRoom? Cold(int id)=>S.Flow?.Rooms.GetValueOrDefault(id);  // ↳ Cold liefert S.Flow?.Rooms.GetValueOrDefault(id)
+    public int RackCapacity(int id)=>(Cold(id)?.Racks??0)*Cooler.Slots;  // ↳ RackCapacity liefert (Cold(id)?.Racks??0)*Cooler.Slots
+    public int Stored(int id)=>S.Lots.Where(l=>l.Store==id).Sum(l=>l.N);  // ↳ Stored liefert die Summe für S.Lots.Where(l=>l.Store==id)
+    public string DepotName(int id)=>id==0?"Hoflager":"Schuppen "+id;  // ↳ DepotName liefert je nach id==0 entweder "Hoflager" oder "Schuppen "+id
+    public Site? Depot(int id)=>id==0?Home:By(id) is {Kind:"shed",Owner:0} b?b:null;  // ↳ Depot liefert je nach id==0 entweder Home oder By(id) is…
+    public Result Install(int id,bool solar=false){  // ↳ Definiert Install mit Rückgabetyp Result
+        if(Busy)return No("Schließe zuerst laufende Arbeiten ab.");  // ↳ Meldet die Ablehnung „Schließe zuerst laufende Arbeiten ab.“, falls Busy
+        if(id<=0||Depot(id) is not {} site)return No("Wähle einen eigenen Schuppen.");  // ↳ Meldet die Ablehnung „Wähle einen eigenen Schuppen.“, falls id<=0||Depot(id) is not {} site
+        var cold=Cold(id);  // ↳ Initialisiert cold mit Cold(id)
+        if(solar&&(cold==null||cold.Solar))return No("Erst die Kühlzelle einbauen. Pro Dach ist eine Solaranlage möglich.");  // ↳ Ruft No auf, falls solar&&(cold==null||cold.Solar)
+        if(!solar&&cold?.Racks>=site.Modules)return No("Erweitere zuerst den Schuppen.");  // ↳ Meldet die Ablehnung „Erweitere zuerst den Schuppen.“, falls !solar&&cold?.Racks>=site.Modules
+        decimal cost=solar?Cooler.Solar:Cooler.Price;  // ↳ Initialisiert cost mit je nach solar entweder Cooler.Solar oder Cooler.Price
+        if(F.Money<cost||!Euro.Valid(F.Log.Cost+cost))return No($"Für den Einbau brauchst du {Euro.Show(cost)}.");  // ↳ Ruft No auf, falls F.Money<cost||!Euro.Valid(F.Log.Cost…
+        Pay(ConstructionAccount,cost,solar?"solar":"cold",site:id);  // ↳ Ruft Pay auf
+        cold??=Ledger.Rooms[id]=new();  // ↳ Setzt cold nur dann auf Ledger.Rooms[id]=new(), wenn der Wert fehlt
+        if(solar)cold.Solar=true;else cold.Racks++;  // ↳ Setzt cold.Solar auf true, falls solar
+        Revision++;  // ↳ Erhöht Revision um eins
+        return Yes((solar?"Solardach montiert":"Kühlzelle eingebaut")+$"   ·   −{Euro.Show(cost)}");  // ↳ Ruft Yes mit (solar?"Solardach… auf
+    }  // ↳ Ende von Install
+    public Result ConfigureCold(int id,int mode,int ceiling){  // ↳ Definiert ConfigureCold mit Rückgabetyp Result
+        if(Cold(id) is not {} c||mode is <0 or >2||ceiling is <0 or >2000)  // ↳ Meldet die Ablehnung „Wähle einen Kühlbetrieb und ein Tageslimit von 0 bis 20 €.“, falls Cold(id) is not {} c||mode is <0 or…
+            return No("Wähle einen Kühlbetrieb und ein Tageslimit von 0 bis 20 €.");  // ↳ Meldet die Ablehnung „Wähle einen Kühlbetrieb und ein Tageslimit von 0 bis 20 €.“
+        c.Mode=mode;c.Ceiling=ceiling;Revision++;  // ↳ Setzt c.Mode auf mode
+        return Yes(mode==0?"Kühlung aus. Die Ware altert normal.":$"Stromlimit je Tag   ·   {Euro.Show(ceiling/100m)}");  // ↳ Ruft Yes auf
+    }  // ↳ Ende von ConfigureCold
+    public Result StripCold(int id){  // ↳ Definiert StripCold mit Rückgabetyp Result
+        if(Busy||Cold(id)==null||Stored(id)!=0)return No("Erst alle Aufträge beenden und die Zelle leeren.");  // ↳ Meldet die Ablehnung „Erst alle Aufträge beenden und die Zelle leeren.“, falls Busy||Cold(id)==null||Stored(id)!=0
+        Ledger.Rooms.Remove(id);S.Upkeep?.Wear.Remove(id);Revision++;  // ↳ Entfernt id aus Ledger.Rooms
+        return Yes("Kühleinrichtung und Solartechnik abgebaut. Kein Verkaufserlös.");  // ↳ Ruft Yes mit "Kühleinrichtung und… auf
+    }  // ↳ Ende von StripCold
+    static int FreshDays(Lot l)=>TreeFruitKey(l.K)&&l.Cultivar!=null?Library.Varieties[l.Cultivar].Orchard!.Keep:ShelfLife(l.K);  // ↳ FreshDays liefert je nach TreeFruitKey(l.K)&&l… entweder Library.Varieties… oder ShelfLife(l.K)
+    public static int ExtraLimit(Lot l)=>!Produce(l.K)||Content.Recipe(l.K)?0:Math.Min(10,FreshDays(l));  // ↳ ExtraLimit liefert je nach !Produce(l.K)||Content… entweder 0 oder Math.Min(10…
+    public static int DayGain(Lot l)=>l.Cooling/3;  // ↳ DayGain liefert l.Cooling/3
+    public static bool Chillable(Lot l)=>l.Cooling<ExtraLimit(l)*3;  // ↳ Chillable liefert l.Cooling<ExtraLimit(l)*3
+    static int AdvanceCredit(Lot l,int mode)=>Math.Min(l.Cooling+mode,ExtraLimit(l)*3);  // ↳ AdvanceCredit liefert den kleineren Wert aus (l.Cooling+mode,ExtraLimit(l)*3)
+    int InRoom(Lot l)=>l.N-(Trip is {Loaded:true} t?t.Lines.Where(x=>x.Lot==l.Id).Sum(x=>x.N):0);  // ↳ InRoom liefert l.N-(Trip is {Loaded:true} t?t.Lines.Where…
 
     // One settlement per simulated day. Solar represents self-consumption
     // over the period. There is no battery, feed-in credit or implicit loan.
-    public IReadOnlyList<NightQuote> CoolingPlan()=>ProjectCooling(0,0,0);
-    public CoolingChoice[] CompareCooling(int site,int ceiling){
-        if(Cold(site)==null||ceiling is <0 or >2000)return [];
-        var choices=new CoolingChoice[3];
-        for(int mode=0;mode<choices.Length;mode++){
-            var night=ProjectCooling(site,mode,ceiling);
-            choices[mode]=new(night.Single(x=>x.Site==site),night.Where(x=>x.Enabled).Sum(x=>x.Cost),
-                night.Count(x=>x.Site!=site&&!x.Enabled&&x.Eligible>0&&Cold(x.Site)!.Mode!=0));
-        }
-        return choices;
-    }
+    public IReadOnlyList<NightQuote> CoolingPlan()=>ProjectCooling(0,0,0);  // ↳ CoolingPlan liefert ProjectCooling(0,0,0)
+    public CoolingChoice[] CompareCooling(int site,int ceiling){  // ↳ Definiert CompareCooling mit Rückgabetyp CoolingChoice[]
+        if(Cold(site)==null||ceiling is <0 or >2000)return [];  // ↳ Liefert [], falls Cold(site)==null||ceiling is <0 or >2000
+        var choices=new CoolingChoice[3];  // ↳ Initialisiert choices mit new CoolingChoice[3]
+        for(int mode=0;mode<choices.Length;mode++){  // ↳ Wiederholt den Schritt, solange mode<choices.Length
+            var night=ProjectCooling(site,mode,ceiling);  // ↳ Initialisiert night mit ProjectCooling(site,mode,ceiling)
+            choices[mode]=new(night.Single(x=>x.Site==site),night.Where(x=>x.Enabled).Sum(x=>x.Cost),  // ↳ Setzt choices[mode] auf eine neue Instanz mit (night.Single(x=>x.Site==site),night.Where…
+                night.Count(x=>x.Site!=site&&!x.Enabled&&x.Eligible>0&&Cold(x.Site)!.Mode!=0));  // ↳ Übergibt night.Count(x=>x.Site!=site&&!x.Enabled&&x…
+        }  // ↳ Ende von Zählschleife
+        return choices;  // ↳ Liefert choices
+    }  // ↳ Ende von CompareCooling
     // Only the chosen site's settings differ. Earlier rooms still draw from the
     // same cash and later rooms see the remaining balance, just as at midnight.
-    IReadOnlyList<NightQuote> ProjectCooling(int site,int proposal,int ceiling){
-        if(S.Flow==null||S.Flow.Rooms.Count==0)return [];
-        var result=new List<NightQuote>();
-        decimal cash=F.Money,spent=F.Log.Cost,heat=1+HeatCoolingShare/100m;
-        foreach(var (id,c) in S.Flow.Rooms.OrderBy(x=>x.Key)){
-            int n=0,extra=0,saved=0;
-            int mode=id==site?proposal:c.Mode;
-            int limit=id==site?ceiling:c.Ceiling;
-            decimal available=cash;
-            foreach(var l in S.Lots){
-                if(l.Store!=id||!Chillable(l))continue;
-                int units=InRoom(l);
-                n+=units;
-                if(AdvanceCredit(l,mode)/3>DayGain(l)){
-                    extra+=units;
-                    if(l.Until==F.Day)saved+=units;
-                }
-            }
-            decimal weather=F.Weather switch{"sun"=>1,"cloud"=>.62m,"rain"=>.28m,"snow"=>.12m,_=>.45m};
-            decimal demand=Euro.Round((Cooler.Idle*((n+Cooler.Slots-1)/Cooler.Slots)+Cooler.Load*n)*
-                (mode==2?1.65m:1)*(F.Season==1?1.3m:F.Season==3?.7m:1)*heat);
-            decimal own=c.Solar?Math.Min(demand,Euro.Round(Cooler.Peak*weather*(F.Season==3?.45m:1m))):0;
-            decimal cost=Euro.Round((demand-own)*Cooler.Tariff);
-            string reason=mode==0?"Aus":Broken(id)?"Ausgefallen":n==0?"Kein Kühlbedarf":cost>limit/100m?"Limit überschritten":
-                cost>cash?"Kasse reicht nicht":!Euro.Valid(spent+cost)?"Buchungsgrenze":"Aktiv";
-            bool run=reason=="Aktiv";
-            if(run){cash-=cost;spent+=cost;}
-            if(n==0||mode==0)demand=own=cost=0;
-            result.Add(new(id,n,demand,own,cost,run?extra:0,run,reason){Saved=run?saved:0,Available=available});
-        }
-        return result;
-    }
-    void CoolAtDusk(){
-        if(S.Flow==null)return;
-        Meals();
-        Array.Clear(Ledger.Bought);
-        if(Ledger.Rooms.Count==0)return;
-        decimal energy=0,sun=0,paid=0;int extra=0,stopped=0;
-        var ran=new HashSet<int>();
-        foreach(var line in CoolingPlan()){
-            var room=Cold(line.Site)!;
-            if(!line.Enabled){
-                if(line.Eligible>0&&room.Mode!=0){
-                    stopped++;F.Log.Events.Add($"{DepotName(line.Site)} · {line.Reason}, keine Kühlung.");
-                }
-                continue;
-            }
-            Pay("Kühlstrom",line.Cost,site:line.Site);ran.Add(line.Site);
-            room.Paid+=line.Cost;room.ExtraDays+=line.Extra;
-            energy+=line.Load;sun+=line.Sun;paid+=line.Cost;extra+=line.Extra;
-            for(int i=S.Lots.Count-1;i>=0;i--){
-                var l=S.Lots[i];
-                if(l.Store!=line.Site||!Chillable(l))continue;
-                int count=InRoom(l);
-                if(count<=0)continue;
+    IReadOnlyList<NightQuote> ProjectCooling(int site,int proposal,int ceiling){  // ↳ Definiert ProjectCooling mit Rückgabetyp IReadOnlyList<NightQuote>
+        if(S.Flow==null||S.Flow.Rooms.Count==0)return [];  // ↳ Liefert [], falls S.Flow==null||S.Flow.Rooms.Count==0
+        var result=new List<NightQuote>();  // ↳ Initialisiert result mit ein neues Objekt vom Typ List<NightQuote>
+        decimal cash=F.Money,spent=F.Log.Cost,heat=1+HeatCoolingShare/100m;  // ↳ Legt cash, spent, heat vom Typ decimal an
+        foreach(var (id,c) in S.Flow.Rooms.OrderBy(x=>x.Key)){  // ↳ Setzt ProjectCooling fort
+            int n=0,extra=0,saved=0;  // ↳ Legt n, extra, saved vom Typ int an
+            int mode=id==site?proposal:c.Mode;  // ↳ Initialisiert mode mit je nach id==site entweder proposal oder c.Mode
+            int limit=id==site?ceiling:c.Ceiling;  // ↳ Initialisiert limit mit je nach id==site entweder ceiling oder c.Ceiling
+            decimal available=cash;  // ↳ Initialisiert available mit cash
+            foreach(var l in S.Lots){  // ↳ Verarbeitet jedes l aus S.Lots
+                if(l.Store!=id||!Chillable(l))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls l.Store!=id||!Chillable(l)
+                int units=InRoom(l);  // ↳ Initialisiert units mit InRoom(l)
+                n+=units;  // ↳ Ergänzt n um units
+                if(AdvanceCredit(l,mode)/3>DayGain(l)){  // ↳ Führt den Zweig aus, wenn AdvanceCredit(l,mode)/3>DayGain(l)
+                    extra+=units;  // ↳ Ergänzt extra um units
+                    if(l.Until==F.Day)saved+=units;  // ↳ Ergänzt saved um units, falls l.Until==F.Day
+                }  // ↳ Ende von Bedingung AdvanceCredit(l,mode)/3>DayGain…
+            }  // ↳ Ende von Schleife über S.Lots
+            decimal weather=F.Weather switch{"sun"=>1,"cloud"=>.62m,"rain"=>.28m,"snow"=>.12m,_=>.45m};  // ↳ Initialisiert weather mit den passenden Fall für F.Weather
+            decimal demand=Euro.Round((Cooler.Idle*((n+Cooler.Slots-1)/Cooler.Slots)+Cooler.Load*n)*  // ↳ Initialisiert demand mit den gerundeten Wert aus ((Cooler.Idle*((n+Cooler.Slots-1)/Cooler…
+                (mode==2?1.65m:1)*(F.Season==1?1.3m:F.Season==3?.7m:1)*heat);  // ↳ Ergänzt die Argumente von Euro.Round
+            decimal own=c.Solar?Math.Min(demand,Euro.Round(Cooler.Peak*weather*(F.Season==3?.45m:1m))):0;  // ↳ Initialisiert own mit je nach c.Solar entweder Math.Min(demand… oder 0
+            decimal cost=Euro.Round((demand-own)*Cooler.Tariff);  // ↳ Initialisiert cost mit den gerundeten Wert aus ((demand-own)*Cooler.Tariff)
+            string reason=mode==0?"Aus":Broken(id)?"Ausgefallen":n==0?"Kein Kühlbedarf":cost>limit/100m?"Limit überschritten":  // ↳ Initialisiert reason mit je nach mode==0 entweder "Aus" oder Broken(id…
+                cost>cash?"Kasse reicht nicht":!Euro.Valid(spent+cost)?"Buchungsgrenze":"Aktiv";  // ↳ Verknüpft die Teilausdrücke mit >
+            bool run=reason=="Aktiv";  // ↳ Initialisiert run mit reason=="Aktiv"
+            if(run){cash-=cost;spent+=cost;}  // ↳ Führt den Zweig aus, wenn run
+            if(n==0||mode==0)demand=own=cost=0;  // ↳ Setzt demand auf own=cost=0, falls n==0||mode==0
+            result.Add(new(id,n,demand,own,cost,run?extra:0,run,reason){Saved=run?saved:0,Available=available});  // ↳ Ergänzt new(id,n,demand,own,cost… in result
+        }  // ↳ Ende von ProjectCooling
+        return result;  // ↳ Liefert result
+    }  // ↳ Ende von ProjectCooling
+    void CoolAtDusk(){  // ↳ Definiert die Aktion CoolAtDusk
+        if(S.Flow==null)return;  // ↳ Beendet den Aufruf, falls S.Flow==null
+        Meals();  // ↳ Ruft Meals auf
+        Array.Clear(Ledger.Bought);  // ↳ Leert Array
+        if(Ledger.Rooms.Count==0)return;  // ↳ Beendet den Aufruf, falls Ledger.Rooms.Count==0
+        decimal energy=0,sun=0,paid=0;int extra=0,stopped=0;  // ↳ Legt energy, sun, paid vom Typ decimal an
+        var ran=new HashSet<int>();  // ↳ Initialisiert ran mit ein neues Objekt vom Typ HashSet<int>
+        foreach(var line in CoolingPlan()){  // ↳ Verarbeitet jedes line aus CoolingPlan()
+            var room=Cold(line.Site)!;  // ↳ Initialisiert room mit Cold(line.Site)!
+            if(!line.Enabled){  // ↳ Führt den Zweig aus, wenn !line.Enabled
+                if(line.Eligible>0&&room.Mode!=0){  // ↳ Führt den Zweig aus, wenn line.Eligible>0&&room.Mode!=0
+                    stopped++;F.Log.Events.Add($"{DepotName(line.Site)} · {line.Reason}, keine Kühlung.");  // ↳ Erhöht stopped um eins
+                }  // ↳ Ende von Bedingung line.Eligible>0&&room.Mode!=0
+                continue;  // ↳ Wechselt zum nächsten Durchlauf
+            }  // ↳ Ende von Bedingung !line.Enabled
+            Pay("Kühlstrom",line.Cost,site:line.Site);ran.Add(line.Site);  // ↳ Ruft Pay auf
+            room.Paid+=line.Cost;room.ExtraDays+=line.Extra;  // ↳ Ergänzt room.Paid um line.Cost
+            energy+=line.Load;sun+=line.Sun;paid+=line.Cost;extra+=line.Extra;  // ↳ Ergänzt energy um line.Load
+            for(int i=S.Lots.Count-1;i>=0;i--){  // ↳ Wiederholt den Schritt, solange i>=0
+                var l=S.Lots[i];  // ↳ Initialisiert l mit S.Lots[i]
+                if(l.Store!=line.Site||!Chillable(l))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls l.Store!=line.Site||!Chillable(l)
+                int count=InRoom(l);  // ↳ Initialisiert count mit InRoom(l)
+                if(count<=0)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls count<=0
                 // A part already carried away keeps its previous remaining life.
-                int target=i;
-                if(count<l.N){
-                    S.Lots[i]=l with{N=l.N-count};
-                    l=l with{Id=F.Next++,Parent=l.Origin,N=count};
-                    target=S.Lots.Count;S.Lots.Add(l);
-                }
-                int credits=AdvanceCredit(l,room.Mode);
-                S.Lots[target]=l with{Cooling=credits,Until=l.Until+credits/3-DayGain(l)};
-            }
-        }
-        Ledger.Paid+=paid;Ledger.SelfUsed+=sun;Ledger.Energy+=energy;
-        Ledger.Meter.Insert(0,new(F.Day,energy,sun,paid,extra,stopped));
-        if(Ledger.Meter.Count>28)Ledger.Meter.RemoveAt(28);
-        if(energy>0)F.Log.Events.Add($"Kühlung · {energy:0.00} kWh · {sun:0.00} vom Dach · {extra} Portionstage gewonnen.");
-        WearAtDusk(ran);
-    }
-    static Ingredient OriginOf(Lot l,int count)=>new(l.Origin,l.Source,l.K,l.Q,count,l.Day,l.Cultivar);
-    List<Ingredient> Ingredients(string key,int q,int n)=>Allocate(key,q,n).GroupBy(x=>x)
-        .Select(g=>OriginOf(S.Lots.First(l=>l.Id==g.Key),g.Count())).ToList();
-    void Receipt(string purpose,int site,int buyer,int staff,decimal total,IEnumerable<(Lot lot,int n)> stock){
-        var annals=Annals;
-        var items=stock.ToArray();
-        GoodsOut(purpose,buyer,staff,items);
-        var e=new DeliveryEntry(F.Day,site,buyer,staff,purpose,total,
-            items.Select(x=>OriginOf(x.lot,x.n)).ToArray(),items.SelectMany(x=>x.lot.Inputs??[]).ToArray());
-        var ledger=Ledger;
-        ledger.Receipts.Insert(0,e);
-        if(ledger.Receipts.Count>64)ledger.Receipts.RemoveAt(64);
-        int units=items.Sum(i=>i.n);
-        if(purpose=="Verlust")ledger.Lost+=units;
-        else if(purpose=="Umlagerung")ledger.Transfers+=units;
-        else{
-            ledger.Sales+=units;ledger.Turnover+=total;
-            annals.Handover(F.Day,total);
-            if(purpose!="Anfrage")annals.Serve(buyer,F.Day,units,items.Where(i=>i.lot.Q==2).Sum(i=>i.n),total);
-        }
-    }
-    void SaleReceipt(Agent seller,TaskOrder job,decimal price){
-        if(job.Request==0){
-            ReceiveFood(job.Buyer,seller.Dispatch!.GroupBy(x=>x).Select(g=>(FindLot(g.Key)!,g.Count())),!job.Direct);
-        }
-        Receipt(job.Request>0?"Anfrage":By(job.Id)!.Kind=="stand"?"Hofstand":"Markt",job.Id,job.Buyer,seller.Id,price,
-            seller.Dispatch!.GroupBy(x=>x).Select(g=>(S.Lots.First(l=>l.Id==g.Key),g.Count())));
-    }
-}
+                int target=i;  // ↳ Initialisiert target mit i
+                if(count<l.N){  // ↳ Führt den Zweig aus, wenn count<l.N
+                    S.Lots[i]=l with{N=l.N-count};  // ↳ Setzt S.Lots[i] auf eine Kopie von l mit angepassten Werten
+                    l=l with{Id=F.Next++,Parent=l.Origin,N=count};  // ↳ Setzt l auf eine Kopie von l mit angepassten Werten
+                    target=S.Lots.Count;S.Lots.Add(l);  // ↳ Setzt target auf S.Lots.Count
+                }  // ↳ Ende von Bedingung count<l.N
+                int credits=AdvanceCredit(l,room.Mode);  // ↳ Initialisiert credits mit AdvanceCredit(l,room.Mode)
+                S.Lots[target]=l with{Cooling=credits,Until=l.Until+credits/3-DayGain(l)};  // ↳ Setzt S.Lots[target] auf eine Kopie von l mit angepassten Werten
+            }  // ↳ Ende von Zählschleife
+        }  // ↳ Ende von Schleife über CoolingPlan()
+        Ledger.Paid+=paid;Ledger.SelfUsed+=sun;Ledger.Energy+=energy;  // ↳ Ergänzt Ledger.Paid um paid
+        Ledger.Meter.Insert(0,new(F.Day,energy,sun,paid,extra,stopped));  // ↳ Ruft Ledger.Meter.Insert auf
+        if(Ledger.Meter.Count>28)Ledger.Meter.RemoveAt(28);  // ↳ Ruft Ledger.Meter.RemoveAt mit 28 auf, falls Ledger.Meter.Count>28
+        if(energy>0)F.Log.Events.Add($"Kühlung · {energy:0.00} kWh · {sun:0.00} vom Dach · {extra} Portionstage gewonnen.");  // ↳ Ergänzt $"Kühlung · {energy:0.00} kWh ·… in F.Log.Events, falls energy>0
+        WearAtDusk(ran);  // ↳ Ruft WearAtDusk mit ran auf
+    }  // ↳ Ende von CoolAtDusk
+    static Ingredient OriginOf(Lot l,int count)=>new(l.Origin,l.Source,l.K,l.Q,count,l.Day,l.Cultivar);  // ↳ OriginOf liefert eine neue Instanz mit (l.Origin,l.Source,l.K,l.Q,count,l.Day,l…
+    List<Ingredient> Ingredients(string key,int q,int n)=>Allocate(key,q,n).GroupBy(x=>x)  // ↳ Ingredients liefert eine Liste aus Allocate(key,q,n).GroupBy(x=>x) .Select(g…
+        .Select(g=>OriginOf(S.Lots.First(l=>l.Id==g.Key),g.Count())).ToList();  // ↳ Ergänzt die Argumente von Allocate(key,q,n).GroupBy(x…
+    void Receipt(string purpose,int site,int buyer,int staff,decimal total,IEnumerable<(Lot lot,int n)> stock){  // ↳ Definiert die Aktion Receipt
+        var annals=Annals;  // ↳ Initialisiert annals mit Annals
+        var items=stock.ToArray();  // ↳ Initialisiert items mit ein Array aus stock
+        GoodsOut(purpose,buyer,staff,items);  // ↳ Ruft GoodsOut auf
+        var e=new DeliveryEntry(F.Day,site,buyer,staff,purpose,total,  // ↳ Initialisiert e mit ein neues Objekt vom Typ DeliveryEntry
+            items.Select(x=>OriginOf(x.lot,x.n)).ToArray(),items.SelectMany(x=>x.lot.Inputs??[]).ToArray());  // ↳ Übergibt items.Select(x=>OriginOf(x.lot,x.n))…
+        var ledger=Ledger;  // ↳ Initialisiert ledger mit Ledger
+        ledger.Receipts.Insert(0,e);  // ↳ Ruft ledger.Receipts.Insert auf
+        if(ledger.Receipts.Count>64)ledger.Receipts.RemoveAt(64);  // ↳ Ruft ledger.Receipts.RemoveAt mit 64 auf, falls ledger.Receipts.Count>64
+        int units=items.Sum(i=>i.n);  // ↳ Initialisiert units mit die Summe für items
+        if(purpose=="Verlust")ledger.Lost+=units;  // ↳ Ergänzt ledger.Lost um units, falls purpose=="Verlust"
+        else if(purpose=="Umlagerung")ledger.Transfers+=units;  // ↳ Sonst gilt die Bedingung purpose=="Umlagerung"
+        else{  // ↳ Führt den Alternativzweig aus
+            ledger.Sales+=units;ledger.Turnover+=total;  // ↳ Ergänzt ledger.Sales um units
+            annals.Handover(F.Day,total);  // ↳ Ruft annals.Handover auf
+            if(purpose!="Anfrage")annals.Serve(buyer,F.Day,units,items.Where(i=>i.lot.Q==2).Sum(i=>i.n),total);  // ↳ Ruft annals.Serve auf, falls purpose!="Anfrage"
+        }  // ↳ Ende von Alternativzweig
+    }  // ↳ Ende von Receipt
+    void SaleReceipt(Agent seller,TaskOrder job,decimal price){  // ↳ Definiert die Aktion SaleReceipt
+        if(job.Request==0){  // ↳ Führt den Zweig aus, wenn job.Request==0
+            ReceiveFood(job.Buyer,seller.Dispatch!.GroupBy(x=>x).Select(g=>(FindLot(g.Key)!,g.Count())),!job.Direct);  // ↳ Ruft ReceiveFood auf
+        }  // ↳ Ende von Bedingung job.Request==0
+        Receipt(job.Request>0?"Anfrage":By(job.Id)!.Kind=="stand"?"Hofstand":"Markt",job.Id,job.Buyer,seller.Id,price,  // ↳ Ruft Receipt auf
+            seller.Dispatch!.GroupBy(x=>x).Select(g=>(S.Lots.First(l=>l.Id==g.Key),g.Count())));  // ↳ Übergibt seller.Dispatch!.GroupBy(x=>x).Select(g=>…
+    }  // ↳ Ende von SaleReceipt
+}  // ↳ Ende von Valley
 
-public sealed partial class Valley
-{
-    static bool ValidIngredient(Farm f,Ingredient item)=>item.Lot>0&&item.Lot<f.Next&&item.Source>=0&&item.Source<item.Lot&&
-        item.Q is >=0 and <=2&&item.Day>0&&item.Day<=f.Day&&item.N is >=1 and <=24&&Produce(item.K)&&
-        (item.Cultivar==null||Library.Varieties.ContainsKey(item.Cultivar)&&(TreeFruitKey(item.K)||Library.Recipes.ContainsKey(item.K)));
-    static bool ValidInputs(Farm f,string k,int day,List<Ingredient> parts)=>Content.Recipe(k)&&parts.Count is >0 and <=24&&
-        parts.All(x=>ValidIngredient(f,x)&&x.Day<=day&&x.K==Content.Goods[k].Input&&x.Q==parts[0].Q)&&
-        parts.Sum(x=>x.N)==Content.Goods[k].Count;
-    internal static bool ValidLot(State s,Lot l){
-        if(l.HeldSince!=0&&(s.Inspections==null||l.HeldSince<l.Day||l.HeldSince>s.Farm.Day))return false;
-        if(l.Cultivar!=null&&(l.Day<s.Packs!.Since||!Library.Varieties.ContainsKey(l.Cultivar)||
-            !TreeFruitKey(l.K)&&!Library.Recipes.ContainsKey(l.K)))return false;
-        if(l.Store!=0&&(s.Flow==null||!s.Flow.Rooms.ContainsKey(l.Store)||Content.Recipe(l.K)))return false;
-        return l.Source>=0&&l.Source<l.Origin&&l.Parent>=0&&l.Parent<l.Id&&
-            l.Cooling>=0&&l.Cooling<=ExtraLimit(l)*3&&l.Cooling<=2*(s.Farm.Day-l.Day)&&
-            l.Until==l.Day+FreshDays(l)-1+DayGain(l)&&
-            (l.Inputs==null||ValidInputs(s.Farm,l.K,l.Day,l.Inputs)&&l.Inputs.All(x=>x.Lot<l.Id)&&
-                (l.Cultivar==null||l.Inputs.All(x=>x.Cultivar==l.Cultivar)));
-    }
-    internal static bool ValidLedger(State s){
-        if(s.Flow is not {} p)return true;
-        var f=s.Farm;
-        if(!ValidMeals(s,p)||p.Bought.Length!=4||p.Receipts.Count>64||p.Meter.Count>28||
-           !Euro.Valid(p.Paid)||!Euro.Valid(p.Turnover)||p.Sales<0||p.Transfers<0||p.Lost<0||p.Lost>s.Spoiled||
-           p.Energy<0||p.SelfUsed<0||p.SelfUsed>p.Energy||p.Rooms.Count>s.Sites.Count)return false;
-        for(int i=0;i<4;i++)if(p.Bought[i] is <0 or >5||p.Bought[i]>p.Food.Where(g=>g.Household==i+2).Sum(g=>g.N))return false;
-        foreach(var (id,r) in p.Rooms){
-            if(s.Sites.Find(x=>x.Id==id) is not {Kind:"shed",Owner:0} shed||r.Mode is <0 or >2||r.Ceiling is <0 or >2000||
-               r.Racks<1||r.Racks>shed.Modules||!Euro.Valid(r.Paid)||r.Paid>p.Paid||r.ExtraDays<0||
-               s.Lots.Where(x=>x.Store==id).Sum(x=>x.N)>r.Racks*Cooler.Slots)return false;
-        }
-        foreach(var (id,parts) in p.Inputs)
-            if(!f.Kitchen.Any(b=>b.Id==id&&ValidInputs(f,b.K,f.Day,parts)&&parts.All(x=>x.Lot<id)))return false;
-        int previous=f.Day;
-        foreach(var m in p.Meter){
-            if(m.Day>=previous||m.Day<1||m.Usage<0||m.Solar<0||m.Solar>m.Usage||!Euro.Valid(m.Cost)||m.Extra<0||m.Stopped<0)return false;
-            previous=m.Day;
-        }
-        previous=f.Day;
-        foreach(var e in p.Receipts){
-            if(e.Day>previous||e.Day<1||e.Place<0||e.Place>=f.Next||e.Staff is <0 or >1||
-               e.Goods.Length is <1 or >24||e.Goods.Sum(x=>x.N)>24||e.Inputs.Length>144||
-               !e.Goods.Concat(e.Inputs).All(x=>ValidIngredient(f,x)&&x.Day<=e.Day)||!Euro.Valid(e.Value))return false;
-            if(e.Purpose is "Verlust" or "Umlagerung"?e.Value!=0||e.Buyer!=0:
-                e.Purpose is not ("Dorfrunde" or "Hofstand" or "Markt" or "Anfrage")||e.Buyer is <2 or >5||e.Value<=0)return false;
-            previous=e.Day;
-        }
-        return true;
-    }
-    internal bool ValidTrip(){
-        var waiting=Buyers.Where(a=>a.Jobs.Any(j=>j.Tool=="meet")).ToArray();
-        if(Trip is not {} f)return true;
-        if(f.Actor is <0 or >1||f.Source==f.Target||Depot(f.Source)==null||f.Lines.Count is <1 or >24||
-            f.Returning&&!f.Loaded||f.Lines.Any(x=>x.N is <1 or >24)||f.Units>TransportLimit(f.Actor==1)||
-            f.Actor==1&&Shift&&S.Trips==0||S.People.Take(2).Any(a=>a.Dispatch!=null))return false;
-        foreach(var part in f.Lines.GroupBy(x=>x.Lot))
-            if(FindLot(part.Key) is not {} l||l.Store!=f.Source||l.HeldSince>0||Carried(l.Id)||part.Sum(x=>x.N)>l.N)return false;
-        var actor=S.People[f.Actor];
-        if(f.Target==Village){
-            if(f.Lines.Any(x=>x.Person is <2 or >5||!Euro.Valid(x.Value)||x.Value==0))return false;
-            var ids=f.Lines.Select(x=>x.Person).Distinct().ToArray();
-            if(f.Returning){
-                if(waiting.Length!=0)return false;
-            }else{
-                if(waiting.Length!=ids.Length||!Reprice(f.Lines,ids).SequenceEqual(f.Lines))return false;
-                foreach(int id in ids){
-                    var a=S.People[id];var home=Residence(id);
-                    var items=f.Lines.Where(x=>x.Person==id);
-                    if(items.Sum(x=>x.Value)>a.Wallet||items.Sum(x=>x.N)>Demand(id)||
-                        a.Jobs.FirstOrDefault()!=new TaskOrder("meet",Counter(home),home.Id))return false;
-                    if(f.Loaded&&id==f.NextBuyer&&actor.Work>0&&(a.Next!=null||a.At!=Counter(home)))return false;
-                }
-            }
-        }else if(waiting.Length!=0||Depot(f.Target)==null||f.Lines.Any(x=>x.Person!=0||x.Value!=0)||
-            f.Lines.DistinctBy(x=>x.Lot).Count()!=f.Lines.Count||f.Target>0&&
-            (f.Units+Stored(f.Target)>RackCapacity(f.Target)||f.Lines.Any(x=>ExtraLimit(FindLot(x.Lot)!)==0)))return false;
-        return actor.Jobs.Count==1&&actor.Jobs[0]==FreightJob(f);
-    }
-}
+public sealed partial class Valley  // ↳ Definiert die Klasse Valley
+{  // ↳ Beginn von Valley
+    static bool ValidIngredient(Farm f,Ingredient item)=>item.Lot>0&&item.Lot<f.Next&&item.Source>=0&&item.Source<item.Lot&&  // ↳ ValidIngredient liefert item.Lot>0&&item.Lot<f.Next&&item.Source>…
+        item.Q is >=0 and <=2&&item.Day>0&&item.Day<=f.Day&&item.N is >=1 and <=24&&Produce(item.K)&&  // ↳ Ergänzt die Deklaration von ValidIngredient
+        (item.Cultivar==null||Library.Varieties.ContainsKey(item.Cultivar)&&(TreeFruitKey(item.K)||Library.Recipes.ContainsKey(item.K)));  // ↳ Ergänzt die Deklaration von ValidIngredient
+    static bool ValidInputs(Farm f,string k,int day,List<Ingredient> parts)=>Content.Recipe(k)&&parts.Count is >0 and <=24&&  // ↳ ValidInputs liefert Content.Recipe(k)&&parts.Count is >0 and <…
+        parts.All(x=>ValidIngredient(f,x)&&x.Day<=day&&x.K==Content.Goods[k].Input&&x.Q==parts[0].Q)&&  // ↳ Ruft parts.All auf
+        parts.Sum(x=>x.N)==Content.Goods[k].Count;  // ↳ Verknüpft die Teilausdrücke mit ==
+    internal static bool ValidLot(State s,Lot l){  // ↳ Definiert ValidLot mit Rückgabetyp bool
+        if(l.HeldSince!=0&&(s.Inspections==null||l.HeldSince<l.Day||l.HeldSince>s.Farm.Day))return false;  // ↳ Liefert false, falls l.HeldSince!=0&&(s.Inspections==null||l…
+        if(l.Cultivar!=null&&(l.Day<s.Packs!.Since||!Library.Varieties.ContainsKey(l.Cultivar)||  // ↳ Liefert false, falls l.Cultivar!=null&&(l.Day<s.Packs!…
+            !TreeFruitKey(l.K)&&!Library.Recipes.ContainsKey(l.K)))return false;  // ↳ Verknüpft die Teilausdrücke mit &&
+        if(l.Store!=0&&(s.Flow==null||!s.Flow.Rooms.ContainsKey(l.Store)||Content.Recipe(l.K)))return false;  // ↳ Liefert false, falls l.Store!=0&&(s.Flow==null||!s.Flow.Rooms…
+        return l.Source>=0&&l.Source<l.Origin&&l.Parent>=0&&l.Parent<l.Id&&  // ↳ Liefert l.Source>=0&&l.Source<l.Origin&&l.Parent>…
+            l.Cooling>=0&&l.Cooling<=ExtraLimit(l)*3&&l.Cooling<=2*(s.Farm.Day-l.Day)&&  // ↳ Verknüpft die Teilausdrücke mit >=
+            l.Until==l.Day+FreshDays(l)-1+DayGain(l)&&  // ↳ Verknüpft die Teilausdrücke mit ==
+            (l.Inputs==null||ValidInputs(s.Farm,l.K,l.Day,l.Inputs)&&l.Inputs.All(x=>x.Lot<l.Id)&&  // ↳ Vervollständigt den Rückgabewert von ValidLot
+                (l.Cultivar==null||l.Inputs.All(x=>x.Cultivar==l.Cultivar)));  // ↳ Vervollständigt den Rückgabewert von ValidLot
+    }  // ↳ Ende von ValidLot
+    internal static bool ValidLedger(State s){  // ↳ Definiert ValidLedger mit Rückgabetyp bool
+        if(s.Flow is not {} p)return true;  // ↳ Liefert true, falls s.Flow is not {} p
+        var f=s.Farm;  // ↳ Initialisiert f mit s.Farm
+        if(!ValidMeals(s,p)||p.Bought.Length!=4||p.Receipts.Count>64||p.Meter.Count>28||  // ↳ Liefert false, falls !ValidMeals(s,p)||p.Bought.Length!=4||p…
+           !Euro.Valid(p.Paid)||!Euro.Valid(p.Turnover)||p.Sales<0||p.Transfers<0||p.Lost<0||p.Lost>s.Spoiled||  // ↳ Ergänzt die Bedingung !ValidMeals(s,p)||p.Bought.Length!=4||p…
+           p.Energy<0||p.SelfUsed<0||p.SelfUsed>p.Energy||p.Rooms.Count>s.Sites.Count)return false;  // ↳ Verknüpft die Teilausdrücke mit <
+        for(int i=0;i<4;i++)if(p.Bought[i] is <0 or >5||p.Bought[i]>p.Food.Where(g=>g.Household==i+2).Sum(g=>g.N))return false;  // ↳ Wiederholt den Schritt, solange i<4
+        foreach(var (id,r) in p.Rooms){  // ↳ Setzt ValidLedger fort
+            if(s.Sites.Find(x=>x.Id==id) is not {Kind:"shed",Owner:0} shed||r.Mode is <0 or >2||r.Ceiling is <0 or >2000||  // ↳ Liefert false, falls s.Sites.Find(x=>x.Id==id) is not…
+               r.Racks<1||r.Racks>shed.Modules||!Euro.Valid(r.Paid)||r.Paid>p.Paid||r.ExtraDays<0||  // ↳ Verknüpft die Teilausdrücke mit <
+               s.Lots.Where(x=>x.Store==id).Sum(x=>x.N)>r.Racks*Cooler.Slots)return false;  // ↳ Verknüpft die Teilausdrücke mit >
+        }  // ↳ Ende von ValidLedger
+        foreach(var (id,parts) in p.Inputs)  // ↳ Setzt ValidLedger fort
+            if(!f.Kitchen.Any(b=>b.Id==id&&ValidInputs(f,b.K,f.Day,parts)&&parts.All(x=>x.Lot<id)))return false;  // ↳ Liefert false, falls !f.Kitchen.Any(b=>b.Id==id&&ValidInputs…
+        int previous=f.Day;  // ↳ Initialisiert previous mit f.Day
+        foreach(var m in p.Meter){  // ↳ Verarbeitet jedes m aus p.Meter
+            if(m.Day>=previous||m.Day<1||m.Usage<0||m.Solar<0||m.Solar>m.Usage||!Euro.Valid(m.Cost)||m.Extra<0||m.Stopped<0)return false;  // ↳ Liefert false, falls m.Day>=previous||m.Day<1||m.Usage<0||m…
+            previous=m.Day;  // ↳ Setzt previous auf m.Day
+        }  // ↳ Ende von Schleife über p.Meter
+        previous=f.Day;  // ↳ Setzt previous auf f.Day
+        foreach(var e in p.Receipts){  // ↳ Verarbeitet jedes e aus p.Receipts
+            if(e.Day>previous||e.Day<1||e.Place<0||e.Place>=f.Next||e.Staff is <0 or >1||  // ↳ Liefert false, falls e.Day>previous||e.Day<1||e.Place<0||e…
+               e.Goods.Length is <1 or >24||e.Goods.Sum(x=>x.N)>24||e.Inputs.Length>144||  // ↳ Ergänzt die Bedingung e.Day>previous||e.Day<1||e.Place<0||e…
+               !e.Goods.Concat(e.Inputs).All(x=>ValidIngredient(f,x)&&x.Day<=e.Day)||!Euro.Valid(e.Value))return false;  // ↳ Ergänzt die Bedingung e.Day>previous||e.Day<1||e.Place<0||e…
+            if(e.Purpose is "Verlust" or "Umlagerung"?e.Value!=0||e.Buyer!=0:  // ↳ Liefert false, falls e.Purpose is "Verlust" or "Umlagerung"?e…
+                e.Purpose is not ("Dorfrunde" or "Hofstand" or "Markt" or "Anfrage")||e.Buyer is <2 or >5||e.Value<=0)return false;  // ↳ Verknüpft die Teilausdrücke mit ||
+            previous=e.Day;  // ↳ Setzt previous auf e.Day
+        }  // ↳ Ende von Schleife über p.Receipts
+        return true;  // ↳ Liefert true
+    }  // ↳ Ende von ValidLedger
+    internal bool ValidTrip(){  // ↳ Definiert ValidTrip mit Rückgabetyp bool
+        var waiting=Buyers.Where(a=>a.Jobs.Any(j=>j.Tool=="meet")).ToArray();  // ↳ Initialisiert waiting mit ein Array aus Buyers.Where(a=>a.Jobs.Any(j=>j.Tool=…
+        if(Trip is not {} f)return true;  // ↳ Liefert true, falls Trip is not {} f
+        if(f.Actor is <0 or >1||f.Source==f.Target||Depot(f.Source)==null||f.Lines.Count is <1 or >24||  // ↳ Liefert false, falls f.Actor is <0 or >1||f.Source==f…
+            f.Returning&&!f.Loaded||f.Lines.Any(x=>x.N is <1 or >24)||f.Units>TransportLimit(f.Actor==1)||  // ↳ Verknüpft die Teilausdrücke mit &&
+            f.Actor==1&&Shift&&S.Trips==0||S.People.Take(2).Any(a=>a.Dispatch!=null))return false;  // ↳ Verknüpft die Teilausdrücke mit &&
+        foreach(var part in f.Lines.GroupBy(x=>x.Lot))  // ↳ Verarbeitet jedes part aus f.Lines.GroupBy(x=>x.Lot)
+            if(FindLot(part.Key) is not {} l||l.Store!=f.Source||l.HeldSince>0||Carried(l.Id)||part.Sum(x=>x.N)>l.N)return false;  // ↳ Liefert false, falls FindLot(part.Key) is not {} l||l.Store!…
+        var actor=S.People[f.Actor];  // ↳ Initialisiert actor mit S.People[f.Actor]
+        if(f.Target==Village){  // ↳ Führt den Zweig aus, wenn f.Target==Village
+            if(f.Lines.Any(x=>x.Person is <2 or >5||!Euro.Valid(x.Value)||x.Value==0))return false;  // ↳ Liefert false, falls f.Lines.Any(x=>x.Person is <2 or…
+            var ids=f.Lines.Select(x=>x.Person).Distinct().ToArray();  // ↳ Initialisiert ids mit ein Array aus f.Lines.Select(x=>x.Person).Distinct()
+            if(f.Returning){  // ↳ Führt den Zweig aus, wenn f.Returning
+                if(waiting.Length!=0)return false;  // ↳ Liefert false, falls waiting.Length!=0
+            }else{  // ↳ Ende von Bedingung f.Returning
+                if(waiting.Length!=ids.Length||!Reprice(f.Lines,ids).SequenceEqual(f.Lines))return false;  // ↳ Liefert false, falls waiting.Length!=ids.Length||!Reprice(f…
+                foreach(int id in ids){  // ↳ Verarbeitet jedes id aus ids
+                    var a=S.People[id];var home=Residence(id);  // ↳ Initialisiert a mit S.People[id]
+                    var items=f.Lines.Where(x=>x.Person==id);  // ↳ Initialisiert items mit die Auswahl nach (x=>x.Person==id)
+                    if(items.Sum(x=>x.Value)>a.Wallet||items.Sum(x=>x.N)>Demand(id)||  // ↳ Liefert false, falls items.Sum(x=>x.Value)>a.Wallet||items…
+                        a.Jobs.FirstOrDefault()!=new TaskOrder("meet",Counter(home),home.Id))return false;  // ↳ Verknüpft die Teilausdrücke mit !=
+                    if(f.Loaded&&id==f.NextBuyer&&actor.Work>0&&(a.Next!=null||a.At!=Counter(home)))return false;  // ↳ Liefert false, falls f.Loaded&&id==f.NextBuyer&&actor…
+                }  // ↳ Ende von Schleife über ids
+            }  // ↳ Ende von Alternativzweig
+        }else if(waiting.Length!=0||Depot(f.Target)==null||f.Lines.Any(x=>x.Person!=0||x.Value!=0)||  // ↳ Ende von Bedingung f.Target==Village
+            f.Lines.DistinctBy(x=>x.Lot).Count()!=f.Lines.Count||f.Target>0&&  // ↳ Verknüpft die Teilausdrücke mit !=
+            (f.Units+Stored(f.Target)>RackCapacity(f.Target)||f.Lines.Any(x=>ExtraLimit(FindLot(x.Lot)!)==0)))return false;  // ↳ Ergänzt die Bedingung waiting.Length!=0||Depot(f.Target)=…
+        return actor.Jobs.Count==1&&actor.Jobs[0]==FreightJob(f);  // ↳ Liefert actor.Jobs.Count==1&&actor.Jobs[0]=…
+    }  // ↳ Ende von ValidTrip
+}  // ↳ Ende von Valley

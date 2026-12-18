@@ -1,198 +1,198 @@
-using Bloom;
-using Godot;
-namespace Tal;
+using Bloom;  // ↳ Importiert Bloom
+using Godot;  // ↳ Importiert Godot
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public partial class Hud
-{
-    bool journey,noticeSettings;
-    Bulletin? reading;
-    Opportunity[] choices=[];
-    string journeyKey="",journeyQuery="";
-    int journeyFilter,journeyGroup,journeyPage;
-    const int JourneyRows=6;
-    static readonly string[] groupNames=["Alle Bereiche","Garten","Handel","Hofausbau","Betrieb"];
-    static readonly string[] noticeNames=["Hof und Aufträge","Fehlermeldungen","Entdeckungen","Erntereife","Versorgung","Handel und Fristen","Auszeichnungen und Chronik"];
+public partial class Hud  // ↳ Definiert die Klasse Hud
+{  // ↳ Beginn von Hud
+    bool journey,noticeSettings;  // ↳ Legt journey, noticeSettings vom Typ bool an
+    Bulletin? reading;  // ↳ Legt reading vom Typ Bulletin? an
+    Opportunity[] choices=[];  // ↳ Initialisiert choices mit []
+    string journeyKey="",journeyQuery="";  // ↳ Legt journeyKey, journeyQuery vom Typ string an
+    int journeyFilter,journeyGroup,journeyPage;  // ↳ Legt journeyFilter, journeyGroup, journeyPage vom Typ int an
+    const int JourneyRows=6;  // ↳ Initialisiert JourneyRows mit 6
+    static readonly string[] groupNames=["Alle Bereiche","Garten","Handel","Hofausbau","Betrieb"];  // ↳ Initialisiert groupNames mit ["Alle Bereiche","Garten","Handel"…
+    static readonly string[] noticeNames=["Hof und Aufträge","Fehlermeldungen","Entdeckungen","Erntereife","Versorgung","Handel und Fristen","Auszeichnungen und Chronik"];  // ↳ Initialisiert noticeNames mit ["Hof und Aufträge","Fehlermeldungen"…
 
-    void ResetJourney(){journey=noticeSettings=false;reading=null;choices=[];}
-    void OpenJourney(string key="",bool settings=false){
-        App.Open("help");journey=true;noticeSettings=settings;reading=null;
-        journeyGroup=journeyFilter=0;journeyQuery="";
-        choices=V.Possibilities().ToArray();
-        journeyKey=key;
-        if(key==""){
-            var advisor=V.FarmAdvice();
-            journeyKey=advisor.Menu switch{
-                "finance"=>"bank","garden"=>"garden","supply"=>"stock",
-                _ when advisor.Site!=0=>choices.FirstOrDefault(e=>e.Ready&&e.Site==advisor.Site)?.Key??"garden",_=>"garden"
-            };
-        }
-        journeyPage=Math.Max(0,Array.FindIndex(choices,e=>e.Key==journeyKey))/JourneyRows;
-    }
-    void OpenNote(Bulletin note){OpenJourney(Valley.NoticeChain(note.Path)!=null?"chain":note.Path);reading=note;}
-    bool Unread(string key)=>App.News.Any(n=>n.Path==key&&!n.Read&&n.Kind==BulletinKind.Discovery);
-    void ReadDiscovery(string key){
-        foreach(var n in App.News.Where(n=>n.Path==key&&!n.Read&&n.Kind==BulletinKind.Discovery).ToArray())
-            App.UpdateGuidance(()=>V.Acknowledge(n));
-    }
-    void Launch(string key){
+    void ResetJourney(){journey=noticeSettings=false;reading=null;choices=[];}  // ↳ Definiert die Aktion ResetJourney
+    void OpenJourney(string key="",bool settings=false){  // ↳ Definiert die Aktion OpenJourney
+        App.Open("help");journey=true;noticeSettings=settings;reading=null;  // ↳ Ruft App.Open mit "help" auf
+        journeyGroup=journeyFilter=0;journeyQuery="";  // ↳ Setzt journeyGroup auf journeyFilter=0
+        choices=V.Possibilities().ToArray();  // ↳ Setzt choices auf ein Array aus V.Possibilities()
+        journeyKey=key;  // ↳ Setzt journeyKey auf key
+        if(key==""){  // ↳ Führt den Zweig aus, wenn key==""
+            var advisor=V.FarmAdvice();  // ↳ Initialisiert advisor mit V.FarmAdvice()
+            journeyKey=advisor.Menu switch{  // ↳ Setzt journeyKey auf den passenden Fall für advisor.Menu
+                "finance"=>"bank","garden"=>"garden","supply"=>"stock",  // ↳ Für "finance" gilt "bank"
+                _ when advisor.Site!=0=>choices.FirstOrDefault(e=>e.Ready&&e.Site==advisor.Site)?.Key??"garden",_=>"garden"  // ↳ Für _ gilt choices.FirstOrDefau… oder ersatzweise "garden"
+            };  // ↳ Ende von Bedingung key==""
+        }  // ↳ Ende von Bedingung key==""
+        journeyPage=Math.Max(0,Array.FindIndex(choices,e=>e.Key==journeyKey))/JourneyRows;  // ↳ Setzt journeyPage auf Math.Max(0,Array.FindIndex(choices,e=>e…
+    }  // ↳ Ende von OpenJourney
+    void OpenNote(Bulletin note){OpenJourney(Valley.NoticeChain(note.Path)!=null?"chain":note.Path);reading=note;}  // ↳ Definiert die Aktion OpenNote
+    bool Unread(string key)=>App.News.Any(n=>n.Path==key&&!n.Read&&n.Kind==BulletinKind.Discovery);  // ↳ Unread liefert ob es einen Treffer in App.News gibt
+    void ReadDiscovery(string key){  // ↳ Definiert die Aktion ReadDiscovery
+        foreach(var n in App.News.Where(n=>n.Path==key&&!n.Read&&n.Kind==BulletinKind.Discovery).ToArray())  // ↳ Verarbeitet jedes n aus App.News.Where(n=>n.Path==key&&!n.Read&&n…
+            App.UpdateGuidance(()=>V.Acknowledge(n));  // ↳ Ruft App.UpdateGuidance mit ()=>V.Acknowledge(n) auf
+    }  // ↳ Ende von ReadDiscovery
+    void Launch(string key){  // ↳ Definiert die Aktion Launch
         // Re-evaluate the target after potentially stale notifications or purchases.
-        if(V.Possibilities().FirstOrDefault(e=>e.Key==key) is not {} choice){OpenJourney();return;}
-        ReadDiscovery(key);
-        if(choice.Ready)App.UpdateGuidance(()=>V.Remember("topic/"+key,launch:true));
-        Site? site=V.By(choice.Site);
-        if(site!=null)App.Focus(site);
-        switch(choice.Go){
-            case Destination.Chain:OpenChain();break;
-            case Destination.ShowNight:OpenReview(2);break;
-            case Destination.ShowHistory:OpenReview(1);break;
-            case Destination.ShowChronicle:OpenChronicle();break;
-            case Destination.ShowEnterprise:OpenEnterprise();break;
-            case Destination.ShowInventory:App.Open("supply");break;
-            case Destination.ShowPlans:OpenFreight(6);break;
-            case Destination.ShowBuyers:OpenFreight(4);break;
-            case Destination.ShowDispatch:OpenFreight(7);break;
-            case Destination.ShowSlips:OpenFreight(3);break;
-            case Destination.ShowZones:App.Open("zones");break;
-            case Destination.ShowProbe:OpenWater(1);break;
-            case Destination.ShowSoil:OpenWater(2);break;
-            case Destination.ShowBalance:OpenWater(3);break;
-            case Destination.ShowSearch:App.Open("find");break;
-            case Destination.ShowPaper:App.Open("paper");break;
-            case Destination.ShowGraphics:App.Open("graphics");break;
-            case Destination.ShowPots:OpenStore();break;
-            case Destination.Till:case Destination.Dock:
-                BeginVisit();App.Open("hall");SelectHall(choice.Go==Destination.Till?2:3);break;
-            case Destination.BuildList:App.SwitchTool("build");break;
-            case Destination.Compost:App.SwitchTool("feed");break;
-            case Destination.Weed:App.SwitchTool("weed");break;
-            case Destination.Camera:App.Open("camera");break;
-            case Destination.Overview:App.Open("help");journey=waterBook=false;break;
-            case Destination.Land:App.Open("land");break;
-            case Destination.Ground:App.Open("terrain");break;
-            case Destination.Settings:App.Open("desk");break;
-            case Destination.Mail:App.Open("inbox");break;
-            case Destination.Save:App.Open("profiles");break;
-            case Destination.Bed:App.SwitchTool("hoe");break;
-            case Destination.SeedPlan:
-                App.SwitchTool("sow");planningSeed=true;desiredBeds=1;break;
-            case Destination.ShoppingTour:ProjectTour(0,false);break;
-            case Destination.Receipt:BeginVisit();App.Open("hall");SelectHall(3);break;
-            case Destination.Seeds:
-                if(V.FreeSeed(App.Crop)<=0)App.Crop=Main.CropsList.First(id=>Valley.Content.Crop(id)&&V.FreeSeed(id)>0);
-                App.SwitchTool("sow");break;
-            case Destination.Water:App.SwitchTool("water");break;
-            case Destination.Harvest:App.SwitchTool("harvest");break;
-            case Destination.Sleep:App.Open("day");break;
-            case Destination.Goods:OpenFreight(2);break;
-            case Destination.Quality:OpenFreight(8);break;
-            case Destination.Shipment:OpenFreight();break;
-            case Destination.Recycling:OpenFreight(5);break;
-            case Destination.Cold:OpenFreight(1,choice.Site);break;
-            case Destination.Hall:App.Open("hall");BeginVisit();SelectHall(0);break;
-            case Destination.Store:OpenStore();break;
-            case Destination.Market:App.Open("shop");break;
-            case Destination.Study:OpenStudies();break;
-            case Destination.WaterBook:OpenWater();break;
-            case Destination.Morning:OpenMorning();break;
-            case Destination.Nature:OpenNature();break;
-            case Destination.ShowSeedBank:OpenSeedBank(bed:choice.Site);break;
-            case Destination.Jobs:App.Open("jobs");break;
-            case Destination.Station:App.Open("station");break;
-            case Destination.Farm:App.Open("farm");break;
-            case Destination.Staff:OpenStaff();break;
-            case Destination.Finance:OpenFinance();break;
-            case Destination.Village:App.Open("village");break;
-            case Destination.Build:
-                App.SwitchTool("build");App.Plan=choice.Plan;App.Bays=App.PathWidth=App.DepthRows=1;
-                App.Pavers=false;App.Sapling=null;App.RefreshSite();break;
-            case Destination.Map:App.Open("");App.Overlay=key=="water"?"water":"ready";break;
-            case Destination.Inspect:App.Inspect(choice.Site,true);break;
-            case Destination.Library:OpenPlant(Flora.Profiles["pea"].Ref);break;
-            case Destination.Atlas:OpenCatalog(Db.Cards.Values.First(e=>e.Machine!=null).Id);break;
-            case Destination.Kitchen:case Destination.Flock:case Destination.Fish:
-                if(site==null){OpenJourney(key);return;}
-                App.Selected=site.Id;
-                App.Open(choice.Go==Destination.Kitchen?"preserves":choice.Go==Destination.Fish?"fishery":"flock");break;
-        }
-    }
-    void JourneyWindow(){
-        Modal(139,65,1322,745,$"Hofrat    /    Tag {F.Day}    /    {Euro.Show(F.Money)}",
-            reading!=null?"Meldung":noticeSettings?"Hinweise anpassen":"Möglichkeiten am Hof");
-        if(reading is {} note){
-            T($"Tag {note.Day}   ·   {note.Minutes/60:00}:{note.Minutes%60:00}   ·   {noticeNames[(int)note.Kind]}   ·   {note.Count}×",208,229,1140,20,Green);
-            Hint(note.Text,208,295,1100,Ink,22,32);
-            Button(208,674,288,54,"Zurück zur Post",()=>App.Open("inbox"));
-            if(note.Site>0&&V.By(note.Site)!=null)Button(518,674,266,54,"Zum Ort",()=>App.Inspect(note.Site,true));
-            if(note.Kind==BulletinKind.Honour)Button(810,674,300,54,"Zur Hofchronik",()=>OpenChronicle(note),true);
-            else if(note.Path!="")Button(810,674,300,54,"Möglichkeit ansehen",()=>OpenJourney(note.Path),true);
-            return;
-        }
-        LinkButton(946,103,198,45,"Post   ·   "+App.News.Count(n=>!n.Read)+" neu",()=>App.Open("inbox"));
-        LinkButton(1158,103,201,45,noticeSettings?"Zur Übersicht":"Hinweise anpassen",()=>noticeSettings=!noticeSettings,size:17);
-        if(noticeSettings){
-            T("Was soll in die Hofpost?",206,221,998,25,Ink,false,true);
-            Hint("Deine Auswahl gilt für diesen Spielstand. Die direkte Rückmeldung am Werkzeug bleibt aktiv. Bisherige Einträge bleiben erhalten.",206,269,1090,Fade,18,24);
-            foreach(var kind in Enum.GetValues<BulletinKind>()){
-                int pos=(int)kind;
-                Toggle("post."+kind,208+pos%2*554,358+pos/2*80,508,noticeNames[pos],V.BulletinEnabled(kind),
-                    on=>App.UpdateGuidance(()=>V.SetBulletins(kind,on)),"Nur künftige Einträge dieser Kategorie.");
-            }
-            Toggle("post.chime",762,598,508,"Hinweiston",S.Guide?.Chime!=false,
-                on=>App.UpdateGuidance(()=>V.SetChime(on)),"Nur bei aktivem Ton und ohne Ruhemodus.");
-            Button(928,660,390,54,"Zurück zur Hofpost",()=>App.Open("inbox"),true);
-            return;
-        }
-        SearchField("journey.find",178,192,456,journeyQuery,s=>{journeyQuery=s;journeyPage=0;},"Funktion, Gebäude, Voraussetzung");
-        Choice("journey.area",651,193,338,groupNames,journeyGroup,n=>{journeyGroup=n;journeyPage=0;},"Nach Tätigkeit eingrenzen.");
-        Choice("journey.filter",1005,193,411,["Alle Möglichkeiten","Jetzt verfügbar","Voraussetzung fehlt","Neu entdeckt","Geplant","Noch nicht nachgelesen","Gemerkt","Zuletzt gelesen","Unbekannt","Entdeckt","Schon geöffnet","Verfügbar und neu"],journeyFilter,
-            n=>{journeyFilter=n;journeyPage=0;},"Bekannte Möglichkeiten können zeitweise gesperrt sein.");
-        var tokens=DiscoverySearch.Prepare(journeyQuery);
-        bool Included(Opportunity e){
-            if(journeyGroup!=0&&journeyGroup!=(int)e.Area+1)return false;
-            if(tokens.Length>0&&DiscoverySearch.Rank(DiscoverySearch.Normalize(e.Title),
-                DiscoverySearch.Normalize(e.Title+" "+e.Reason+" "+e.Detail+" "+e.Block+" "+Explanation.All[e.Key].Index+" "+Glossary.Keywords(e.Key)),tokens)<0)return false;
-            return journeyFilter switch{1=>e.Ready,2=>!e.Ready&&!e.Planned,3=>Unread(e.Key),4=>e.Planned,5=>!V.HelpState.Read.Contains(e.Key),6=>V.HelpState.Stars.Contains(e.Key),7=>V.HelpState.Read.Contains(e.Key),8=>V.Discovery(e)=="Unbekannt",9=>S.Guide?.Learned.Contains(e.Key)==true,10=>V.HelpState.Library?.Opened.Contains(e.Key)==true,11=>V.Discovery(e)=="Neu für dich",_=>true};
-        }
-        var rows=choices.Where(Included).ToArray();
-        if(journeyFilter==7)Array.Sort(rows,(x,y)=>V.HelpState.Read.IndexOf(x.Key).CompareTo(V.HelpState.Read.IndexOf(y.Key)));
-        journeyPage=Math.Min(journeyPage,Math.Max(0,(rows.Length-1)/JourneyRows));
-        var page=rows.Skip(journeyPage*JourneyRows).Take(JourneyRows).ToList();
-        if(page.Count==0){
-            T("Keine passenden Einträge",205,336,920,28,Ink,false,true);
-            Hint("Wähle einen anderen Bereich oder entferne einen Filter. Neu entdeckte Fähigkeiten bleiben auch nach dem Lesen in der Übersicht.",205,400,820,Fade,19);
-            Button(205,544,340,50,"Alle Möglichkeiten zeigen",()=>OpenJourney(),true);return;
-        }
-        var chosen=page.Find(e=>e.Key==journeyKey)??page[0];
-        journeyKey=chosen.Key;
-        int y=256;
-        foreach(var e in page){
-            bool active=e==chosen;
-            var bounds=new Rect2(178,y,518,67);
-            RowCard(bounds,"Möglichkeit "+e.Key,()=>journeyKey=e.Key,active);
-            T(e.Title,195,y+22,377,19,active?Milk:Ink,false,true);
-            string state=e.Planned?"Geplant":e.Ready?"Verfügbar":"Voraussetzung fehlt";
-            T(groupNames[1+(int)e.Area]+"  /  "+state+(e.Planned?"":"  ·  "+V.Discovery(e)),195,y+47,376,15,active?Sub:Green);
-            if(Unread(e.Key))T("NEU",571,y+32,77,16,active?Ochre:Green,true);
-            T("›",645,y+32,39,23,active?Milk:Green,true);
-            y+=74;
-        }
-        PageButton(178,718,141,45,"Zurück",()=>journeyPage--,
-            blocked:(journeyPage>0)?null:"Du bist am Anfang der Liste.",control:"Hof zurück");
-        T($"{journeyPage+1} / {(rows.Length+JourneyRows-1)/JourneyRows}    ·    {rows.Length} Treffer",321,740,228,17,Ink,true);
-        PageButton(554,718,142,45,"Weiter",()=>journeyPage++,
-            blocked:((journeyPage+1)*JourneyRows<rows.Length)?null:"Es gibt keine weiteren Einträge.",control:"Hof weiter");
-        Box(724,256,692,507,Pine,18);
-        string status=chosen.Planned?"Geplant":chosen.Ready?"Jetzt verfügbar":S.Guide?.Learned.Contains(chosen.Key)==true?"Bekannt · derzeit gesperrt":"Noch nicht verfügbar";
-        T(status.ToUpperInvariant(),756,291,612,16,chosen.Ready?Mint:Ochre);
-        Button(1192,273,190,38,"So geht’s   ›",()=>Explain(chosen.Key),false,true,true,17,"Anleitung öffnen");
-        T(chosen.Title,756,337,612,29,Milk,false,true);
-        T(chosen.Reason,756,381,612,18,Sub);
-        Hint(chosen.Detail,756,434,619,Milk,19,26);
-        if(chosen.Block!="")Hint(chosen.Block,756,548,615,Ochre,18,24);
-        else Hint("Öffnen zeigt dir das Werkzeug oder die passende Ansicht. Du entscheidest dort über den nächsten Schritt.",756,548,615,Sub,17,23);
-        Button(756,647,412,56,chosen.Link,()=>Launch(chosen.Key),true,true,true,19,"Ziel "+chosen.Key);
-        Button(1181,647,202,56,"Hofrat",()=>App.Open("paper"),false,true,true,18);
-        if(chosen.Discover&&S.Guide?.Learned.Contains(chosen.Key)==true)
-            T("Schon entdeckt · deine aktuelle Ausstattung entscheidet.",756,734,620,15,Sub);
-    }
-}
+        if(V.Possibilities().FirstOrDefault(e=>e.Key==key) is not {} choice){OpenJourney();return;}  // ↳ Führt den Zweig aus, wenn V.Possibilities().FirstOrDefault(e=>e…
+        ReadDiscovery(key);  // ↳ Ruft ReadDiscovery mit key auf
+        if(choice.Ready)App.UpdateGuidance(()=>V.Remember("topic/"+key,launch:true));  // ↳ Ruft App.UpdateGuidance auf, falls choice.Ready
+        Site? site=V.By(choice.Site);  // ↳ Initialisiert site mit V.By(choice.Site)
+        if(site!=null)App.Focus(site);  // ↳ Ruft App.Focus mit site auf, falls site!=null
+        switch(choice.Go){  // ↳ Wählt den Fall für choice.Go
+            case Destination.Chain:OpenChain();break;  // ↳ Behandelt den Wert Destination.Chain
+            case Destination.ShowNight:OpenReview(2);break;  // ↳ Behandelt den Wert Destination.ShowNight
+            case Destination.ShowHistory:OpenReview(1);break;  // ↳ Behandelt den Wert Destination.ShowHistory
+            case Destination.ShowChronicle:OpenChronicle();break;  // ↳ Behandelt den Wert Destination.ShowChronicle
+            case Destination.ShowEnterprise:OpenEnterprise();break;  // ↳ Behandelt den Wert Destination.ShowEnterprise
+            case Destination.ShowInventory:App.Open("supply");break;  // ↳ Behandelt den Wert Destination.ShowInventory
+            case Destination.ShowPlans:OpenFreight(6);break;  // ↳ Behandelt den Wert Destination.ShowPlans
+            case Destination.ShowBuyers:OpenFreight(4);break;  // ↳ Behandelt den Wert Destination.ShowBuyers
+            case Destination.ShowDispatch:OpenFreight(7);break;  // ↳ Behandelt den Wert Destination.ShowDispatch
+            case Destination.ShowSlips:OpenFreight(3);break;  // ↳ Behandelt den Wert Destination.ShowSlips
+            case Destination.ShowZones:App.Open("zones");break;  // ↳ Behandelt den Wert Destination.ShowZones
+            case Destination.ShowProbe:OpenWater(1);break;  // ↳ Behandelt den Wert Destination.ShowProbe
+            case Destination.ShowSoil:OpenWater(2);break;  // ↳ Behandelt den Wert Destination.ShowSoil
+            case Destination.ShowBalance:OpenWater(3);break;  // ↳ Behandelt den Wert Destination.ShowBalance
+            case Destination.ShowSearch:App.Open("find");break;  // ↳ Behandelt den Wert Destination.ShowSearch
+            case Destination.ShowPaper:App.Open("paper");break;  // ↳ Behandelt den Wert Destination.ShowPaper
+            case Destination.ShowGraphics:App.Open("graphics");break;  // ↳ Behandelt den Wert Destination.ShowGraphics
+            case Destination.ShowPots:OpenStore();break;  // ↳ Behandelt den Wert Destination.ShowPots
+            case Destination.Till:case Destination.Dock:  // ↳ Behandelt den Wert Destination.Till
+                BeginVisit();App.Open("hall");SelectHall(choice.Go==Destination.Till?2:3);break;  // ↳ Ruft BeginVisit auf
+            case Destination.BuildList:App.SwitchTool("build");break;  // ↳ Behandelt den Wert Destination.BuildList
+            case Destination.Compost:App.SwitchTool("feed");break;  // ↳ Behandelt den Wert Destination.Compost
+            case Destination.Weed:App.SwitchTool("weed");break;  // ↳ Behandelt den Wert Destination.Weed
+            case Destination.Camera:App.Open("camera");break;  // ↳ Behandelt den Wert Destination.Camera
+            case Destination.Overview:App.Open("help");journey=waterBook=false;break;  // ↳ Behandelt den Wert Destination.Overview
+            case Destination.Land:App.Open("land");break;  // ↳ Behandelt den Wert Destination.Land
+            case Destination.Ground:App.Open("terrain");break;  // ↳ Behandelt den Wert Destination.Ground
+            case Destination.Settings:App.Open("desk");break;  // ↳ Behandelt den Wert Destination.Settings
+            case Destination.Mail:App.Open("inbox");break;  // ↳ Behandelt den Wert Destination.Mail
+            case Destination.Save:App.Open("profiles");break;  // ↳ Behandelt den Wert Destination.Save
+            case Destination.Bed:App.SwitchTool("hoe");break;  // ↳ Behandelt den Wert Destination.Bed
+            case Destination.SeedPlan:  // ↳ Behandelt den Wert Destination.SeedPlan
+                App.SwitchTool("sow");planningSeed=true;desiredBeds=1;break;  // ↳ Ruft App.SwitchTool mit "sow" auf
+            case Destination.ShoppingTour:ProjectTour(0,false);break;  // ↳ Behandelt den Wert Destination.ShoppingTour
+            case Destination.Receipt:BeginVisit();App.Open("hall");SelectHall(3);break;  // ↳ Behandelt den Wert Destination.Receipt
+            case Destination.Seeds:  // ↳ Behandelt den Wert Destination.Seeds
+                if(V.FreeSeed(App.Crop)<=0)App.Crop=Main.CropsList.First(id=>Valley.Content.Crop(id)&&V.FreeSeed(id)>0);  // ↳ Setzt App.Crop auf Main.CropsList.First(id=>Valley.Content…, falls V.FreeSeed(App.Crop)<=0
+                App.SwitchTool("sow");break;  // ↳ Ruft App.SwitchTool mit "sow" auf
+            case Destination.Water:App.SwitchTool("water");break;  // ↳ Behandelt den Wert Destination.Water
+            case Destination.Harvest:App.SwitchTool("harvest");break;  // ↳ Behandelt den Wert Destination.Harvest
+            case Destination.Sleep:App.Open("day");break;  // ↳ Behandelt den Wert Destination.Sleep
+            case Destination.Goods:OpenFreight(2);break;  // ↳ Behandelt den Wert Destination.Goods
+            case Destination.Quality:OpenFreight(8);break;  // ↳ Behandelt den Wert Destination.Quality
+            case Destination.Shipment:OpenFreight();break;  // ↳ Behandelt den Wert Destination.Shipment
+            case Destination.Recycling:OpenFreight(5);break;  // ↳ Behandelt den Wert Destination.Recycling
+            case Destination.Cold:OpenFreight(1,choice.Site);break;  // ↳ Behandelt den Wert Destination.Cold
+            case Destination.Hall:App.Open("hall");BeginVisit();SelectHall(0);break;  // ↳ Behandelt den Wert Destination.Hall
+            case Destination.Store:OpenStore();break;  // ↳ Behandelt den Wert Destination.Store
+            case Destination.Market:App.Open("shop");break;  // ↳ Behandelt den Wert Destination.Market
+            case Destination.Study:OpenStudies();break;  // ↳ Behandelt den Wert Destination.Study
+            case Destination.WaterBook:OpenWater();break;  // ↳ Behandelt den Wert Destination.WaterBook
+            case Destination.Morning:OpenMorning();break;  // ↳ Behandelt den Wert Destination.Morning
+            case Destination.Nature:OpenNature();break;  // ↳ Behandelt den Wert Destination.Nature
+            case Destination.ShowSeedBank:OpenSeedBank(bed:choice.Site);break;  // ↳ Behandelt den Wert Destination.ShowSeedBank
+            case Destination.Jobs:App.Open("jobs");break;  // ↳ Behandelt den Wert Destination.Jobs
+            case Destination.Station:App.Open("station");break;  // ↳ Behandelt den Wert Destination.Station
+            case Destination.Farm:App.Open("farm");break;  // ↳ Behandelt den Wert Destination.Farm
+            case Destination.Staff:OpenStaff();break;  // ↳ Behandelt den Wert Destination.Staff
+            case Destination.Finance:OpenFinance();break;  // ↳ Behandelt den Wert Destination.Finance
+            case Destination.Village:App.Open("village");break;  // ↳ Behandelt den Wert Destination.Village
+            case Destination.Build:  // ↳ Behandelt den Wert Destination.Build
+                App.SwitchTool("build");App.Plan=choice.Plan;App.Bays=App.PathWidth=App.DepthRows=1;  // ↳ Ruft App.SwitchTool mit "build" auf
+                App.Pavers=false;App.Sapling=null;App.RefreshSite();break;  // ↳ Setzt App.Pavers auf false
+            case Destination.Map:App.Open("");App.Overlay=key=="water"?"water":"ready";break;  // ↳ Behandelt den Wert Destination.Map
+            case Destination.Inspect:App.Inspect(choice.Site,true);break;  // ↳ Behandelt den Wert Destination.Inspect
+            case Destination.Library:OpenPlant(Flora.Profiles["pea"].Ref);break;  // ↳ Behandelt den Wert Destination.Library
+            case Destination.Atlas:OpenCatalog(Db.Cards.Values.First(e=>e.Machine!=null).Id);break;  // ↳ Behandelt den Wert Destination.Atlas
+            case Destination.Kitchen:case Destination.Flock:case Destination.Fish:  // ↳ Behandelt den Wert Destination.Kitchen
+                if(site==null){OpenJourney(key);return;}  // ↳ Führt den Zweig aus, wenn site==null
+                App.Selected=site.Id;  // ↳ Setzt App.Selected auf site.Id
+                App.Open(choice.Go==Destination.Kitchen?"preserves":choice.Go==Destination.Fish?"fishery":"flock");break;  // ↳ Ruft App.Open auf
+        }  // ↳ Ende von Fallunterscheidung für choice.Go
+    }  // ↳ Ende von Launch
+    void JourneyWindow(){  // ↳ Definiert die Aktion JourneyWindow
+        Modal(139,65,1322,745,$"Hofrat    /    Tag {F.Day}    /    {Euro.Show(F.Money)}",  // ↳ Ruft Modal auf
+            reading!=null?"Meldung":noticeSettings?"Hinweise anpassen":"Möglichkeiten am Hof");  // ↳ Übergibt reading!=null?"Meldung":noticeSettings?"Hi…
+        if(reading is {} note){  // ↳ Führt den Zweig aus, wenn reading is {} note
+            T($"Tag {note.Day}   ·   {note.Minutes/60:00}:{note.Minutes%60:00}   ·   {noticeNames[(int)note.Kind]}   ·   {note.Count}×",208,229,1140,20,Green);  // ↳ Ruft T auf
+            Hint(note.Text,208,295,1100,Ink,22,32);  // ↳ Ruft Hint auf
+            Button(208,674,288,54,"Zurück zur Post",()=>App.Open("inbox"));  // ↳ Bietet „Zurück zur Post“ als Aktion an
+            if(note.Site>0&&V.By(note.Site)!=null)Button(518,674,266,54,"Zum Ort",()=>App.Inspect(note.Site,true));  // ↳ Bietet „Zum Ort“ als Aktion an, falls note.Site>0&&V.By(note.Site)!=null
+            if(note.Kind==BulletinKind.Honour)Button(810,674,300,54,"Zur Hofchronik",()=>OpenChronicle(note),true);  // ↳ Bietet „Zur Hofchronik“ als Aktion an, falls note.Kind==BulletinKind.Honour
+            else if(note.Path!="")Button(810,674,300,54,"Möglichkeit ansehen",()=>OpenJourney(note.Path),true);  // ↳ Sonst gilt die Bedingung note.Path!=""
+            return;  // ↳ Beendet den Aufruf
+        }  // ↳ Ende von Bedingung reading is {} note
+        LinkButton(946,103,198,45,"Post   ·   "+App.News.Count(n=>!n.Read)+" neu",()=>App.Open("inbox"));  // ↳ Ruft LinkButton auf
+        LinkButton(1158,103,201,45,noticeSettings?"Zur Übersicht":"Hinweise anpassen",()=>noticeSettings=!noticeSettings,size:17);  // ↳ Ruft LinkButton auf
+        if(noticeSettings){  // ↳ Führt den Zweig aus, wenn noticeSettings
+            T("Was soll in die Hofpost?",206,221,998,25,Ink,false,true);  // ↳ Zeichnet den Text „Was soll in die Hofpost?“
+            Hint("Deine Auswahl gilt für diesen Spielstand. Die direkte Rückmeldung am Werkzeug bleibt aktiv. Bisherige Einträge bleiben erhalten.",206,269,1090,Fade,18,24);  // ↳ Ruft Hint auf
+            foreach(var kind in Enum.GetValues<BulletinKind>()){  // ↳ Verarbeitet jedes kind aus Enum.GetValues<BulletinKind>()
+                int pos=(int)kind;  // ↳ Initialisiert pos mit (int)kind
+                Toggle("post."+kind,208+pos%2*554,358+pos/2*80,508,noticeNames[pos],V.BulletinEnabled(kind),  // ↳ Ruft Toggle auf
+                    on=>App.UpdateGuidance(()=>V.SetBulletins(kind,on)),"Nur künftige Einträge dieser Kategorie.");  // ↳ Übergibt on=>App.UpdateGuidance(()=>V.SetBulletins…
+            }  // ↳ Ende von Schleife über Enum.GetValues<BulletinKind>…
+            Toggle("post.chime",762,598,508,"Hinweiston",S.Guide?.Chime!=false,  // ↳ Ruft Toggle auf
+                on=>App.UpdateGuidance(()=>V.SetChime(on)),"Nur bei aktivem Ton und ohne Ruhemodus.");  // ↳ Übergibt on=>App.UpdateGuidance(()=>V.SetChime(on))
+            Button(928,660,390,54,"Zurück zur Hofpost",()=>App.Open("inbox"),true);  // ↳ Bietet „Zurück zur Hofpost“ als Aktion an
+            return;  // ↳ Beendet den Aufruf
+        }  // ↳ Ende von Bedingung noticeSettings
+        SearchField("journey.find",178,192,456,journeyQuery,s=>{journeyQuery=s;journeyPage=0;},"Funktion, Gebäude, Voraussetzung");  // ↳ Ruft SearchField auf
+        Choice("journey.area",651,193,338,groupNames,journeyGroup,n=>{journeyGroup=n;journeyPage=0;},"Nach Tätigkeit eingrenzen.");  // ↳ Ruft Choice auf
+        Choice("journey.filter",1005,193,411,["Alle Möglichkeiten","Jetzt verfügbar","Voraussetzung fehlt","Neu entdeckt","Geplant","Noch nicht nachgelesen","Gemerkt","Zuletzt gelesen","Unbekannt","Entdeckt","Schon geöffnet","Verfügbar und neu"],journeyFilter,  // ↳ Ruft Choice auf
+            n=>{journeyFilter=n;journeyPage=0;},"Bekannte Möglichkeiten können zeitweise gesperrt sein.");  // ↳ Übergibt n=>{journeyFilter=n;journeyPage=0;}
+        var tokens=DiscoverySearch.Prepare(journeyQuery);  // ↳ Initialisiert tokens mit DiscoverySearch.Prepare(journeyQuery)
+        bool Included(Opportunity e){  // ↳ Definiert die lokale Funktion Included
+            if(journeyGroup!=0&&journeyGroup!=(int)e.Area+1)return false;  // ↳ Liefert false, falls journeyGroup!=0&&journeyGroup!=(int)e…
+            if(tokens.Length>0&&DiscoverySearch.Rank(DiscoverySearch.Normalize(e.Title),  // ↳ Liefert false, falls tokens.Length>0&&DiscoverySearch.Rank…
+                DiscoverySearch.Normalize(e.Title+" "+e.Reason+" "+e.Detail+" "+e.Block+" "+Explanation.All[e.Key].Index+" "+Glossary.Keywords(e.Key)),tokens)<0)return false;  // ↳ Übergibt DiscoverySearch.Normalize(e.Title+" "+e…
+            return journeyFilter switch{1=>e.Ready,2=>!e.Ready&&!e.Planned,3=>Unread(e.Key),4=>e.Planned,5=>!V.HelpState.Read.Contains(e.Key),6=>V.HelpState.Stars.Contains(e.Key),7=>V.HelpState.Read.Contains(e.Key),8=>V.Discovery(e)=="Unbekannt",9=>S.Guide?.Learned.Contains(e.Key)==true,10=>V.HelpState.Library?.Opened.Contains(e.Key)==true,11=>V.Discovery(e)=="Neu für dich",_=>true};  // ↳ Liefert den passenden Fall für journeyFilter
+        }  // ↳ Ende von Included
+        var rows=choices.Where(Included).ToArray();  // ↳ Initialisiert rows mit ein Array aus choices.Where(Included)
+        if(journeyFilter==7)Array.Sort(rows,(x,y)=>V.HelpState.Read.IndexOf(x.Key).CompareTo(V.HelpState.Read.IndexOf(y.Key)));  // ↳ Ruft Array.Sort auf, falls journeyFilter==7
+        journeyPage=Math.Min(journeyPage,Math.Max(0,(rows.Length-1)/JourneyRows));  // ↳ Setzt journeyPage auf den kleineren Wert aus (journeyPage,Math.Max(0,(rows.Length-1…
+        var page=rows.Skip(journeyPage*JourneyRows).Take(JourneyRows).ToList();  // ↳ Initialisiert page mit eine Liste aus rows.Skip(journeyPage*JourneyRows).Take…
+        if(page.Count==0){  // ↳ Führt den Zweig aus, wenn page.Count==0
+            T("Keine passenden Einträge",205,336,920,28,Ink,false,true);  // ↳ Zeichnet den Text „Keine passenden Einträge“
+            Hint("Wähle einen anderen Bereich oder entferne einen Filter. Neu entdeckte Fähigkeiten bleiben auch nach dem Lesen in der Übersicht.",205,400,820,Fade,19);  // ↳ Ruft Hint auf
+            Button(205,544,340,50,"Alle Möglichkeiten zeigen",()=>OpenJourney(),true);return;  // ↳ Bietet „Alle Möglichkeiten zeigen“ als Aktion an
+        }  // ↳ Ende von Bedingung page.Count==0
+        var chosen=page.Find(e=>e.Key==journeyKey)??page[0];  // ↳ Initialisiert chosen mit page.Find(e=>e.Key=… oder ersatzweise page[0]
+        journeyKey=chosen.Key;  // ↳ Setzt journeyKey auf chosen.Key
+        int y=256;  // ↳ Initialisiert y mit 256
+        foreach(var e in page){  // ↳ Verarbeitet jedes e aus page
+            bool active=e==chosen;  // ↳ Initialisiert active mit e==chosen
+            var bounds=new Rect2(178,y,518,67);  // ↳ Initialisiert bounds mit ein neues Objekt vom Typ Rect2
+            RowCard(bounds,"Möglichkeit "+e.Key,()=>journeyKey=e.Key,active);  // ↳ Ruft RowCard auf
+            T(e.Title,195,y+22,377,19,active?Milk:Ink,false,true);  // ↳ Ruft T auf
+            string state=e.Planned?"Geplant":e.Ready?"Verfügbar":"Voraussetzung fehlt";  // ↳ Initialisiert state mit je nach e.Planned entweder "Geplant" oder e.Ready?"Verfügba…
+            T(groupNames[1+(int)e.Area]+"  /  "+state+(e.Planned?"":"  ·  "+V.Discovery(e)),195,y+47,376,15,active?Sub:Green);  // ↳ Ruft T auf
+            if(Unread(e.Key))T("NEU",571,y+32,77,16,active?Ochre:Green,true);  // ↳ Zeichnet den Text „NEU“, falls Unread(e.Key)
+            T("›",645,y+32,39,23,active?Milk:Green,true);  // ↳ Zeichnet den Text „›“
+            y+=74;  // ↳ Ergänzt y um 74
+        }  // ↳ Ende von Schleife über page
+        PageButton(178,718,141,45,"Zurück",()=>journeyPage--,  // ↳ Ruft PageButton auf
+            blocked:(journeyPage>0)?null:"Du bist am Anfang der Liste.",control:"Hof zurück");  // ↳ Übergibt (journeyPage>0)?null:"Du bist am Anfang…
+        T($"{journeyPage+1} / {(rows.Length+JourneyRows-1)/JourneyRows}    ·    {rows.Length} Treffer",321,740,228,17,Ink,true);  // ↳ Ruft T auf
+        PageButton(554,718,142,45,"Weiter",()=>journeyPage++,  // ↳ Ruft PageButton auf
+            blocked:((journeyPage+1)*JourneyRows<rows.Length)?null:"Es gibt keine weiteren Einträge.",control:"Hof weiter");  // ↳ Übergibt ((journeyPage+1)*JourneyRows<rows.Length…
+        Box(724,256,692,507,Pine,18);  // ↳ Ruft Box auf
+        string status=chosen.Planned?"Geplant":chosen.Ready?"Jetzt verfügbar":S.Guide?.Learned.Contains(chosen.Key)==true?"Bekannt · derzeit gesperrt":"Noch nicht verfügbar";  // ↳ Initialisiert status mit je nach chosen.Planned entweder "Geplant" oder chosen.Ready?"Jet…
+        T(status.ToUpperInvariant(),756,291,612,16,chosen.Ready?Mint:Ochre);  // ↳ Ruft T auf
+        Button(1192,273,190,38,"So geht’s   ›",()=>Explain(chosen.Key),false,true,true,17,"Anleitung öffnen");  // ↳ Bietet „So geht’s  ›“ als Aktion an
+        T(chosen.Title,756,337,612,29,Milk,false,true);  // ↳ Ruft T auf
+        T(chosen.Reason,756,381,612,18,Sub);  // ↳ Ruft T auf
+        Hint(chosen.Detail,756,434,619,Milk,19,26);  // ↳ Ruft Hint auf
+        if(chosen.Block!="")Hint(chosen.Block,756,548,615,Ochre,18,24);  // ↳ Ruft Hint auf, falls chosen.Block!=""
+        else Hint("Öffnen zeigt dir das Werkzeug oder die passende Ansicht. Du entscheidest dort über den nächsten Schritt.",756,548,615,Sub,17,23);  // ↳ Führt den Alternativzweig aus
+        Button(756,647,412,56,chosen.Link,()=>Launch(chosen.Key),true,true,true,19,"Ziel "+chosen.Key);  // ↳ Ruft Button auf
+        Button(1181,647,202,56,"Hofrat",()=>App.Open("paper"),false,true,true,18);  // ↳ Bietet „Hofrat“ als Aktion an
+        if(chosen.Discover&&S.Guide?.Learned.Contains(chosen.Key)==true)  // ↳ Zeichnet den Text „Schon entdeckt · deine aktuelle Ausstattung entscheidet.“, falls chosen.Discover&&S.Guide?.Learned…
+            T("Schon entdeckt · deine aktuelle Ausstattung entscheidet.",756,734,620,15,Sub);  // ↳ Zeichnet den Text „Schon entdeckt · deine aktuelle Ausstattung entscheidet.“
+    }  // ↳ Ende von JourneyWindow
+}  // ↳ Ende von Hud

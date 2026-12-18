@@ -1,147 +1,147 @@
-using System.Text.Json.Serialization;
-using Bloom;
-using static Bloom.Result;
+using System.Text.Json.Serialization;  // ↳ Importiert System.Text.Json.Serialization
+using Bloom;  // ↳ Importiert Bloom
+using static Bloom.Result;  // ↳ Importiert Bloom.Result
 
-namespace Tal;
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public enum ConversationEnd { Pending, Delivered, Cancelled, Declined }
-public sealed record Exchange(long Id,int Actor,int Seller,int Site,string Item,int Grade,int Count,
-    int Day,decimal Requested,decimal Unit,string Choice,ConversationEnd Outcome)
-{
-    public decimal Total=>Unit*Count;
-    public bool Matches(int seller,TaskOrder job)=>job.Tool=="sell"&&job.Direct&&job.Buyer==Actor&&Seller==seller&&
-        Site==job.Id&&Item==job.K&&Count==job.Units&&Grade==job.Q&&Unit==job.UnitPrice;
-    internal bool Valid(int day,long max)=>Id>0&&Id<=max&&Day>=1&&Day<=day&&Seller is 0 or 1&&Actor is >=2 and <=5&&
-        Site>0&&Grade is >=0 and <=2&&Count is >=1 and <=Valley.CupboardSize&&Euro.Valid(Requested)&&
-        Unit>0&&Euro.Valid(Unit)&&Unit<=200&&Total<=200&&Item!=null&&Valley.Produce(Item)&&
-        Choice is "match" or "careful" or "middle" or "limit"&&Enum.IsDefined(Outcome);
-}
+public enum ConversationEnd { Pending, Delivered, Cancelled, Declined }  // ↳ Definiert die Aufzählung ConversationEnd
+public sealed record Exchange(long Id,int Actor,int Seller,int Site,string Item,int Grade,int Count,  // ↳ Definiert den Datensatz Exchange
+    int Day,decimal Requested,decimal Unit,string Choice,ConversationEnd Outcome)  // ↳ Übernimmt Day vom Typ int
+{  // ↳ Beginn von Exchange
+    public decimal Total=>Unit*Count;  // ↳ Total liefert Unit*Count
+    public bool Matches(int seller,TaskOrder job)=>job.Tool=="sell"&&job.Direct&&job.Buyer==Actor&&Seller==seller&&  // ↳ Matches liefert job.Tool=="sell"&&job.Direct&&job.Buyer=…
+        Site==job.Id&&Item==job.K&&Count==job.Units&&Grade==job.Q&&Unit==job.UnitPrice;  // ↳ Verknüpft die Teilausdrücke mit ==
+    internal bool Valid(int day,long max)=>Id>0&&Id<=max&&Day>=1&&Day<=day&&Seller is 0 or 1&&Actor is >=2 and <=5&&  // ↳ Valid liefert Id>0&&Id<=max&&Day>=1&&Day<=day&&Seller is…
+        Site>0&&Grade is >=0 and <=2&&Count is >=1 and <=Valley.CupboardSize&&Euro.Valid(Requested)&&  // ↳ Verknüpft die Teilausdrücke mit >
+        Unit>0&&Euro.Valid(Unit)&&Unit<=200&&Total<=200&&Item!=null&&Valley.Produce(Item)&&  // ↳ Verknüpft die Teilausdrücke mit >
+        Choice is "match" or "careful" or "middle" or "limit"&&Enum.IsDefined(Outcome);  // ↳ Ergänzt die Deklaration von Valid
+}  // ↳ Ende von Exchange
 
-public sealed class ActorMemory
-{
-    public long Sales,Refusals,Interrupted;
-    public int Last;
-    public decimal Paid;
-    public List<Exchange> Recent=[];
+public sealed class ActorMemory  // ↳ Definiert die Klasse ActorMemory
+{  // ↳ Beginn von ActorMemory
+    public long Sales,Refusals,Interrupted;  // ↳ Legt Sales, Refusals, Interrupted vom Typ long an
+    public int Last;  // ↳ Legt Last vom Typ int an
+    public decimal Paid;  // ↳ Legt Paid vom Typ decimal an
+    public List<Exchange> Recent=[];  // ↳ Initialisiert Recent mit []
     // Bloom Social. A conversation after broken promises leaves a bounded trace per household.
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Goodwill,Talked;
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Promise;
-    public int Confidence=>(int)Math.Clamp(Sales-Interrupted*2-Refusals/2+Goodwill,-6,6);
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Goodwill,Talked;  // ↳ Legt Goodwill, Talked vom Typ int an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Promise;  // ↳ Legt Promise vom Typ bool an
+    public int Confidence=>(int)Math.Clamp(Sales-Interrupted*2-Refusals/2+Goodwill,-6,6);  // ↳ Confidence liefert (int)Math.Clamp(Sales-Interrupted*2-Refusa…
 
-    public Exchange? Recall(string item,int day)=>Recent.MaxBy(x=>(x.Item==item?40:0)+
-        (x.Outcome==ConversationEnd.Delivered?12:0)+Math.Min(8,x.Count)+Math.Max(0,28-(day-x.Day)));
-    internal void Remember(Exchange note){
-        if(note.Outcome==ConversationEnd.Delivered){Sales++;Paid+=note.Total;}
-        else if(note.Outcome==ConversationEnd.Declined)Refusals++;
-        else Interrupted++;
+    public Exchange? Recall(string item,int day)=>Recent.MaxBy(x=>(x.Item==item?40:0)+  // ↳ Recall liefert Recent.MaxBy(x=>(x.Item==item?40:0)+ (x…
+        (x.Outcome==ConversationEnd.Delivered?12:0)+Math.Min(8,x.Count)+Math.Max(0,28-(day-x.Day)));  // ↳ Ergänzt die Argumente von Recent.MaxBy
+    internal void Remember(Exchange note){  // ↳ Definiert die Aktion Remember
+        if(note.Outcome==ConversationEnd.Delivered){Sales++;Paid+=note.Total;}  // ↳ Führt den Zweig aus, wenn note.Outcome==ConversationEnd.Delivered
+        else if(note.Outcome==ConversationEnd.Declined)Refusals++;  // ↳ Sonst gilt die Bedingung note.Outcome==ConversationEnd.Declined
+        else Interrupted++;  // ↳ Führt den Alternativzweig aus
         // A requested reliable delivery is settled by the very next handover or cancellation.
-        if(Promise&&note.Outcome!=ConversationEnd.Declined){
-            Promise=false;
-            Goodwill=note.Outcome==ConversationEnd.Delivered?Math.Min(3,Goodwill+2):Math.Max(-3,Goodwill-1);
-        }
-        Last=note.Day;
-        Recent.Insert(0,note);
-        if(Recent.Count>12)Recent.RemoveAt(12);
-    }
-    internal bool Valid(int owner,int day,long max){
-        if(Sales<0||Refusals<0||Interrupted<0||Sales>max||Refusals>max||Interrupted>max||
-            Sales+Refusals+Interrupted>max||Paid<0||Paid>Sales*200m||Paid!=Euro.Round(Paid)||
-            Goodwill is <-3 or >3||Talked<0||Talked>day||Talked==0&&(Goodwill!=0||Promise)||
-            Recent is not {Count:>0 and <=12}||Recent.Count!=Math.Min(12,Sales+Refusals+Interrupted))return false;
-        long previous=max+1;int stamp=day;
-        foreach(var e in Recent){
-            if(e==null||!e.Valid(day,max)||e.Actor!=owner||e.Outcome==ConversationEnd.Pending||e.Id>=previous||e.Day>stamp)return false;
-            previous=e.Id;stamp=e.Day;
-        }
-        var delivered=Recent.Where(e=>e.Outcome==ConversationEnd.Delivered).ToArray();
-        return Last==Recent[0].Day&&delivered.Length<=Sales&&
-            Recent.Count(e=>e.Outcome==ConversationEnd.Declined)<=Refusals&&
-            Recent.Count(e=>e.Outcome==ConversationEnd.Cancelled)<=Interrupted&&
-            (Sales==delivered.Length?Paid==delivered.Sum(e=>e.Total):Paid>delivered.Sum(e=>e.Total));
-    }
-}
-public sealed class IntelligenceBook
-{
-    public int Version=BloomDirectory.Protocol,SettingsRevision;
-    public long Serial;
-    public Dictionary<string,ModulePolicy> Policies=[];
-    public Dictionary<int,ActorMemory> Actors=[];
-    public Exchange? Pending;
-    public VillagePlan? Village;
+        if(Promise&&note.Outcome!=ConversationEnd.Declined){  // ↳ Führt den Zweig aus, wenn Promise&&note.Outcome!=ConversationEnd…
+            Promise=false;  // ↳ Setzt Promise auf false
+            Goodwill=note.Outcome==ConversationEnd.Delivered?Math.Min(3,Goodwill+2):Math.Max(-3,Goodwill-1);  // ↳ Setzt Goodwill auf je nach note.Outcome=… entweder Math.Min(3… oder Math.Max(-3…
+        }  // ↳ Ende von Bedingung Promise&&note.Outcome!…
+        Last=note.Day;  // ↳ Setzt Last auf note.Day
+        Recent.Insert(0,note);  // ↳ Ruft Recent.Insert auf
+        if(Recent.Count>12)Recent.RemoveAt(12);  // ↳ Ruft Recent.RemoveAt mit 12 auf, falls Recent.Count>12
+    }  // ↳ Ende von Remember
+    internal bool Valid(int owner,int day,long max){  // ↳ Definiert Valid mit Rückgabetyp bool
+        if(Sales<0||Refusals<0||Interrupted<0||Sales>max||Refusals>max||Interrupted>max||  // ↳ Liefert false, falls Sales<0||Refusals<0||Interrupted<0||Sale…
+            Sales+Refusals+Interrupted>max||Paid<0||Paid>Sales*200m||Paid!=Euro.Round(Paid)||  // ↳ Verknüpft die Teilausdrücke mit >
+            Goodwill is <-3 or >3||Talked<0||Talked>day||Talked==0&&(Goodwill!=0||Promise)||  // ↳ Ergänzt die Bedingung Sales<0||Refusals<0||Interrupted<0||Sales>…
+            Recent is not {Count:>0 and <=12}||Recent.Count!=Math.Min(12,Sales+Refusals+Interrupted))return false;  // ↳ Ergänzt die Bedingung Sales<0||Refusals<0||Interrupted<0||Sales>…
+        long previous=max+1;int stamp=day;  // ↳ Initialisiert previous mit max+1
+        foreach(var e in Recent){  // ↳ Verarbeitet jedes e aus Recent
+            if(e==null||!e.Valid(day,max)||e.Actor!=owner||e.Outcome==ConversationEnd.Pending||e.Id>=previous||e.Day>stamp)return false;  // ↳ Liefert false, falls e==null||!e.Valid(day,max)||e.Actor!…
+            previous=e.Id;stamp=e.Day;  // ↳ Setzt previous auf e.Id
+        }  // ↳ Ende von Schleife über Recent
+        var delivered=Recent.Where(e=>e.Outcome==ConversationEnd.Delivered).ToArray();  // ↳ Initialisiert delivered mit ein Array aus Recent.Where(e=>e.Outcome==ConversationEnd…
+        return Last==Recent[0].Day&&delivered.Length<=Sales&&  // ↳ Liefert Last==Recent[0].Day&&delivered.Length<…
+            Recent.Count(e=>e.Outcome==ConversationEnd.Declined)<=Refusals&&  // ↳ Verknüpft die Teilausdrücke mit <=
+            Recent.Count(e=>e.Outcome==ConversationEnd.Cancelled)<=Interrupted&&  // ↳ Verknüpft die Teilausdrücke mit <=
+            (Sales==delivered.Length?Paid==delivered.Sum(e=>e.Total):Paid>delivered.Sum(e=>e.Total));  // ↳ Vervollständigt den Rückgabewert von Valid
+    }  // ↳ Ende von Valid
+}  // ↳ Ende von ActorMemory
+public sealed class IntelligenceBook  // ↳ Definiert die Klasse IntelligenceBook
+{  // ↳ Beginn von IntelligenceBook
+    public int Version=BloomDirectory.Protocol,SettingsRevision;  // ↳ Legt Version, SettingsRevision vom Typ int an
+    public long Serial;  // ↳ Legt Serial vom Typ long an
+    public Dictionary<string,ModulePolicy> Policies=[];  // ↳ Initialisiert Policies mit []
+    public Dictionary<int,ActorMemory> Actors=[];  // ↳ Initialisiert Actors mit []
+    public Exchange? Pending;  // ↳ Legt Pending vom Typ Exchange? an
+    public VillagePlan? Village;  // ↳ Legt Village vom Typ VillagePlan? an
     // Later additions are optional, so an older farm keeps its exact bytes until they are used.
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public DemandFocus? Demand;
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<NeighbourFarm>? Farms;
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,HabitMemory>? Habits;
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<Decision>? Trail;
-    internal bool Valid(State s){
-        if(Demand!=null&&!Demand.Valid(s.Farm.Day)||Farms!=null&&!NeighbourFarm.Valid(Farms,s.Farm.Day)||
-           Trail!=null&&!Decision.Valid(Trail,s.Farm.Day)||
-           Habits!=null&&(Habits.Count is 0 or >32||Habits.Any(h=>!BloomDirectory.Key(h.Key)||h.Value==null||!h.Value.Valid(s.Farm.Day))))return false;
-        if(Village!=null&&!Village.Valid(s.Farm.Day)||Version!=BloomDirectory.Protocol||Serial is <0 or >1_000_000_000||SettingsRevision<0||
-           Policies==null||Policies.Count>BloomDirectory.Modules.Count||Actors is not {Count:<=4}||
-           Policies.Any(x=>!BloomDirectory.Modules.ContainsKey(x.Key)||x.Value==null||!x.Value.Valid())||
-           Actors.Any(x=>x.Key is <2 or >5||x.Value==null||!x.Value.Valid(x.Key,s.Farm.Day,Serial)))return false;
-        var ids=new HashSet<long>();
-        if(Actors.Values.SelectMany(x=>x.Recent).Any(r=>!ids.Add(r.Id)))return false;
-        if(Actors.Values.Sum(m=>m.Sales+m.Refusals+m.Interrupted)+(Pending==null?0:1)>Serial)return false;
-        if(Pending is not {} p)return true;
-        return p.Valid(s.Farm.Day,Serial)&&p.Outcome==ConversationEnd.Pending&&p.Id==Serial&&!ids.Contains(p.Id)&&
-            s.People[p.Seller].Dispatch?.Count==p.Count&&s.People[p.Seller].Jobs.Count(x=>p.Matches(p.Seller,x))==1;
-    }
-}
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public DemandFocus? Demand;  // ↳ Legt Demand vom Typ DemandFocus? an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<NeighbourFarm>? Farms;  // ↳ Legt Farms vom Typ List<NeighbourFarm>? an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,HabitMemory>? Habits;  // ↳ Legt Habits vom Typ Dictionary<string,HabitMemory>? an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<Decision>? Trail;  // ↳ Legt Trail vom Typ List<Decision>? an
+    internal bool Valid(State s){  // ↳ Definiert Valid mit Rückgabetyp bool
+        if(Demand!=null&&!Demand.Valid(s.Farm.Day)||Farms!=null&&!NeighbourFarm.Valid(Farms,s.Farm.Day)||  // ↳ Liefert false, falls Demand!=null&&!Demand.Valid(s.Farm.Day…
+           Trail!=null&&!Decision.Valid(Trail,s.Farm.Day)||  // ↳ Verknüpft die Teilausdrücke mit &&
+           Habits!=null&&(Habits.Count is 0 or >32||Habits.Any(h=>!BloomDirectory.Key(h.Key)||h.Value==null||!h.Value.Valid(s.Farm.Day))))return false;  // ↳ Verknüpft die Teilausdrücke mit &&
+        if(Village!=null&&!Village.Valid(s.Farm.Day)||Version!=BloomDirectory.Protocol||Serial is <0 or >1_000_000_000||SettingsRevision<0||  // ↳ Liefert false, falls Village!=null&&!Village.Valid(s.Farm.Day…
+           Policies==null||Policies.Count>BloomDirectory.Modules.Count||Actors is not {Count:<=4}||  // ↳ Verknüpft die Teilausdrücke mit ==
+           Policies.Any(x=>!BloomDirectory.Modules.ContainsKey(x.Key)||x.Value==null||!x.Value.Valid())||  // ↳ Ruft Policies.Any auf
+           Actors.Any(x=>x.Key is <2 or >5||x.Value==null||!x.Value.Valid(x.Key,s.Farm.Day,Serial)))return false;  // ↳ Ruft Actors.Any auf
+        var ids=new HashSet<long>();  // ↳ Initialisiert ids mit ein neues Objekt vom Typ HashSet<long>
+        if(Actors.Values.SelectMany(x=>x.Recent).Any(r=>!ids.Add(r.Id)))return false;  // ↳ Liefert false, falls Actors.Values.SelectMany(x=>x.Recent)…
+        if(Actors.Values.Sum(m=>m.Sales+m.Refusals+m.Interrupted)+(Pending==null?0:1)>Serial)return false;  // ↳ Liefert false, falls Actors.Values.Sum(m=>m.Sales+m.Refusals…
+        if(Pending is not {} p)return true;  // ↳ Liefert true, falls Pending is not {} p
+        return p.Valid(s.Farm.Day,Serial)&&p.Outcome==ConversationEnd.Pending&&p.Id==Serial&&!ids.Contains(p.Id)&&  // ↳ Liefert p.Valid(s.Farm.Day,Serial)&&p.Outcome=…
+            s.People[p.Seller].Dispatch?.Count==p.Count&&s.People[p.Seller].Jobs.Count(x=>p.Matches(p.Seller,x))==1;  // ↳ Verknüpft die Teilausdrücke mit ==
+    }  // ↳ Ende von Valid
+}  // ↳ Ende von IntelligenceBook
 
-public sealed partial class Valley
-{
-    BloomHub? brain;
-    public BloomHub Brain=>brain??=new(this);
-    public ModulePolicy Policy(string module)=>S.Intelligence?.Policies.GetValueOrDefault(module)??new();
-    public Result ConfigureMind(string module,ModulePolicy policy){
-        if(!BloomDirectory.Key(module)||!BloomDirectory.Modules.ContainsKey(module)||policy==null||!policy.Valid())
-            return No("Ungültige KI-Einstellung.");
-        if(Policy(module)==policy)return Yes("Einstellung unverändert.");
-        var book=S.Intelligence??=new();
-        if(policy==new ModulePolicy())book.Policies.Remove(module);else book.Policies[module]=policy;
-        book.SettingsRevision=book.SettingsRevision==int.MaxValue?1:book.SettingsRevision+1;
-        Revision++;
-        brain?.ClearAdvice();
-        return Yes($"{BloomDirectory.Modules[module].Name} · Einstellung für diesen Hof gespeichert.");
-    }
-    public ActorMemory? Experience(int actor)=>Policy("memory").CanRead?S.Intelligence?.Actors.GetValueOrDefault(actor):null;
-    public Result ForgetTalks(int actor){
-        if(S.Intelligence?.Actors.Remove(actor)!=true)return No("Keine Erinnerung für diese Person.");
-        Revision++;
-        return Yes("Gespräche dieses Haushalts vergessen. Verkäufe und Belege bleiben erhalten.");
-    }
-    internal void RememberDeal(Intention intent,OptionNote option,bool declined){
-        var journal=S.Intelligence??=new();
-        var note=new Exchange(++journal.Serial,intent.Actor,intent.Helper?1:0,intent.Site,intent.Item,intent.Grade,intent.Count,
-            F.Day,intent.Ask,option.Unit,option.Id,declined?ConversationEnd.Declined:ConversationEnd.Pending);
-        if(declined)RecordOutcome(note);
-        else{
-            journal.Pending=note;
-            Brain.Publish(new(Pulse.Accepted,note.Actor,note.Site,F.Day,note.Id));
-        }
-    }
-    void ResolveTalk(Agent seller,TaskOrder order,bool complete){
-        if(S.Intelligence?.Pending is not {} pending||!pending.Matches(seller.Id,order))return;
-        S.Intelligence.Pending=null;
-        RecordOutcome(pending with{Day=F.Day,Outcome=complete?ConversationEnd.Delivered:ConversationEnd.Cancelled});
-    }
-    void RecordOutcome(Exchange note){
-        var book=S.Intelligence!;
-        if(Policy("memory").CanRead){
-            if(!book.Actors.TryGetValue(note.Actor,out var m))book.Actors[note.Actor]=m=new();
-            m.Remember(note);
-        }
-        var kind=note.Outcome switch{ConversationEnd.Delivered=>Pulse.Delivered,ConversationEnd.Declined=>Pulse.Declined,_=>Pulse.Cancelled};
-        Brain.Publish(new(kind,note.Actor,note.Site,F.Day,note.Id));
-    }
-    void NewDayInMind(){
-        if(S.Intelligence==null)return;
-        S.Intelligence.Village=null;S.Intelligence.Demand=null;scenic.Clear();
+public sealed partial class Valley  // ↳ Definiert die Klasse Valley
+{  // ↳ Beginn von Valley
+    BloomHub? brain;  // ↳ Legt brain vom Typ BloomHub? an
+    public BloomHub Brain=>brain??=new(this);  // ↳ Brain liefert brain??=new(this)
+    public ModulePolicy Policy(string module)=>S.Intelligence?.Policies.GetValueOrDefault(module)??new();  // ↳ Policy liefert S.Intelligence?… oder ersatzweise new()
+    public Result ConfigureMind(string module,ModulePolicy policy){  // ↳ Definiert ConfigureMind mit Rückgabetyp Result
+        if(!BloomDirectory.Key(module)||!BloomDirectory.Modules.ContainsKey(module)||policy==null||!policy.Valid())  // ↳ Meldet die Ablehnung „Ungültige KI-Einstellung.“, falls !BloomDirectory.Key(module…
+            return No("Ungültige KI-Einstellung.");  // ↳ Meldet die Ablehnung „Ungültige KI-Einstellung.“
+        if(Policy(module)==policy)return Yes("Einstellung unverändert.");  // ↳ Meldet den Erfolg „Einstellung unverändert.“, falls Policy(module)==policy
+        var book=S.Intelligence??=new();  // ↳ Initialisiert book mit S.Intelligence??=new()
+        if(policy==new ModulePolicy())book.Policies.Remove(module);else book.Policies[module]=policy;  // ↳ Entfernt module aus book.Policies, falls policy==new ModulePolicy()
+        book.SettingsRevision=book.SettingsRevision==int.MaxValue?1:book.SettingsRevision+1;  // ↳ Setzt book.SettingsRevision auf je nach book.SettingsRevision=… entweder 1 oder book.SettingsRevi…
+        Revision++;  // ↳ Erhöht Revision um eins
+        brain?.ClearAdvice();  // ↳ Setzt ConfigureMind fort
+        return Yes($"{BloomDirectory.Modules[module].Name} · Einstellung für diesen Hof gespeichert.");  // ↳ Ruft Yes auf
+    }  // ↳ Ende von ConfigureMind
+    public ActorMemory? Experience(int actor)=>Policy("memory").CanRead?S.Intelligence?.Actors.GetValueOrDefault(actor):null;  // ↳ Experience liefert je nach Policy("memory").CanRead entweder S.Intelligence?… oder null
+    public Result ForgetTalks(int actor){  // ↳ Definiert ForgetTalks mit Rückgabetyp Result
+        if(S.Intelligence?.Actors.Remove(actor)!=true)return No("Keine Erinnerung für diese Person.");  // ↳ Meldet die Ablehnung „Keine Erinnerung für diese Person.“, falls S.Intelligence?.Actors.Remove(actor)!…
+        Revision++;  // ↳ Erhöht Revision um eins
+        return Yes("Gespräche dieses Haushalts vergessen. Verkäufe und Belege bleiben erhalten.");  // ↳ Ruft Yes auf
+    }  // ↳ Ende von ForgetTalks
+    internal void RememberDeal(Intention intent,OptionNote option,bool declined){  // ↳ Definiert die Aktion RememberDeal
+        var journal=S.Intelligence??=new();  // ↳ Initialisiert journal mit S.Intelligence??=new()
+        var note=new Exchange(++journal.Serial,intent.Actor,intent.Helper?1:0,intent.Site,intent.Item,intent.Grade,intent.Count,  // ↳ Initialisiert note mit ein neues Objekt vom Typ Exchange
+            F.Day,intent.Ask,option.Unit,option.Id,declined?ConversationEnd.Declined:ConversationEnd.Pending);  // ↳ Übergibt F.Day
+        if(declined)RecordOutcome(note);  // ↳ Ruft RecordOutcome mit note auf, falls declined
+        else{  // ↳ Führt den Alternativzweig aus
+            journal.Pending=note;  // ↳ Setzt journal.Pending auf note
+            Brain.Publish(new(Pulse.Accepted,note.Actor,note.Site,F.Day,note.Id));  // ↳ Ruft Brain.Publish auf
+        }  // ↳ Ende von Alternativzweig
+    }  // ↳ Ende von RememberDeal
+    void ResolveTalk(Agent seller,TaskOrder order,bool complete){  // ↳ Definiert die Aktion ResolveTalk
+        if(S.Intelligence?.Pending is not {} pending||!pending.Matches(seller.Id,order))return;  // ↳ Beendet den Aufruf, falls S.Intelligence?.Pending is not {}…
+        S.Intelligence.Pending=null;  // ↳ Setzt S.Intelligence.Pending auf null
+        RecordOutcome(pending with{Day=F.Day,Outcome=complete?ConversationEnd.Delivered:ConversationEnd.Cancelled});  // ↳ Ruft RecordOutcome auf
+    }  // ↳ Ende von ResolveTalk
+    void RecordOutcome(Exchange note){  // ↳ Definiert die Aktion RecordOutcome
+        var book=S.Intelligence!;  // ↳ Initialisiert book mit S.Intelligence!
+        if(Policy("memory").CanRead){  // ↳ Führt den Zweig aus, wenn Policy("memory").CanRead
+            if(!book.Actors.TryGetValue(note.Actor,out var m))book.Actors[note.Actor]=m=new();  // ↳ Setzt book.Actors[note.Actor] auf m=new(), falls !book.Actors.TryGetValue(note.Actor,out…
+            m.Remember(note);  // ↳ Ruft m.Remember mit note auf
+        }  // ↳ Ende von Bedingung Policy("memory").CanRead
+        var kind=note.Outcome switch{ConversationEnd.Delivered=>Pulse.Delivered,ConversationEnd.Declined=>Pulse.Declined,_=>Pulse.Cancelled};  // ↳ Initialisiert kind mit den passenden Fall für note.Outcome
+        Brain.Publish(new(kind,note.Actor,note.Site,F.Day,note.Id));  // ↳ Ruft Brain.Publish auf
+    }  // ↳ Ende von RecordOutcome
+    void NewDayInMind(){  // ↳ Definiert die Aktion NewDayInMind
+        if(S.Intelligence==null)return;  // ↳ Beendet den Aufruf, falls S.Intelligence==null
+        S.Intelligence.Village=null;S.Intelligence.Demand=null;scenic.Clear();  // ↳ Setzt S.Intelligence.Village auf null
         // Arrivals first, so that the decisions of the new day already know them.
-        NeighbourDawn();
-        Brain.Dawn();
-        Brain.Publish(new(Pulse.NewDay,0,0,F.Day,-(long)F.Day));
-    }
-}
+        NeighbourDawn();  // ↳ Ruft NeighbourDawn auf
+        Brain.Dawn();  // ↳ Ruft Brain.Dawn auf
+        Brain.Publish(new(Pulse.NewDay,0,0,F.Day,-(long)F.Day));  // ↳ Ruft Brain.Publish auf
+    }  // ↳ Ende von NewDayInMind
+}  // ↳ Ende von Valley

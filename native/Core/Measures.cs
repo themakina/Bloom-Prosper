@@ -1,35 +1,35 @@
-using System.Globalization;
-namespace Bloom;
+using System.Globalization;  // ↳ Importiert System.Globalization
+namespace Bloom;  // ↳ Ordnet die Typen dem Namensraum Bloom zu
 
 // Simulated quantities are stored in the unit named here. Display never writes back into physics.
-public enum Unit { Kilogram, Litre, Metre, SquareMetre, CubicMetre, Hour, KilowattHour, Celsius, MetresPerSecond, Euro, Percent }
-public static class Measures
-{
-    static readonly CultureInfo German=CultureInfo.GetCultureInfo("de-DE");
-    static (string Suffix,int Digits) Scale(Unit unit)=>unit switch {
-        Unit.Kilogram=>("kg",3), Unit.Litre=>("l",2), Unit.Metre=>("m",2), Unit.SquareMetre=>("m²",2),
-        Unit.CubicMetre=>("m³",1),Unit.Hour=>("h",2),Unit.KilowattHour=>("kWh",3),Unit.Celsius=>("°C",1),
-        Unit.MetresPerSecond=>("m/s",2),Unit.Euro=>("€",2),Unit.Percent=>("%",2), _=>throw new ArgumentOutOfRangeException(nameof(unit))};
-    public static decimal Step(Unit unit)=>Scale(unit).Digits switch {1=>.1m,2=>.01m,3=>.001m,_=>1m};
-    public static string Symbol(Unit unit)=>Scale(unit).Suffix;
-    public static string Entry(decimal amount,Unit unit)=>
-        unit==Unit.Litre?amount.ToString("0.0#",German):amount.ToString("F"+Scale(unit).Digits,German);
-    public static bool Fits(decimal amount,Unit unit,decimal min,decimal max)=>
-        amount>=min&&amount<=max&&amount%Step(unit)==0;
-    public static string Number(decimal value,Unit unit){
-        if(unit==Unit.Euro)return Entry(value,unit);
-        int digits=Scale(unit).Digits;
-        return decimal.Round(value,digits,MidpointRounding.AwayFromZero)
-            .ToString("#,##0."+new string('#',digits),German);
-    }
-    public static string Show(decimal value,Unit unit)=>Number(value,unit)+" "+Scale(unit).Suffix;
-    public static bool TryRead(string input,Unit unit,out decimal amount){
-        amount=0;
-        var s=input.Trim().Replace('.',',');
-        int comma=s.IndexOf(',');
-        if(s.Length is 0 or >18||comma==0||comma>=0&&(s.Length==comma+1||s.Length-comma-1>Scale(unit).Digits))return false;
-        if(!decimal.TryParse(s,NumberStyles.AllowDecimalPoint|NumberStyles.AllowLeadingSign,German,out decimal value)
-            ||value<0&&unit!=Unit.Celsius&&unit!=Unit.Metre)return false;
-        amount=value;return true;
-    }
-}
+public enum Unit { Kilogram, Litre, Metre, SquareMetre, CubicMetre, Hour, KilowattHour, Celsius, MetresPerSecond, Euro, Percent }  // ↳ Definiert die Aufzählung Unit
+public static class Measures  // ↳ Definiert die Klasse Measures
+{  // ↳ Beginn von Measures
+    static readonly CultureInfo German=CultureInfo.GetCultureInfo("de-DE");  // ↳ Initialisiert German mit CultureInfo.GetCultureInfo("de-DE")
+    static (string Suffix,int Digits) Scale(Unit unit)=>unit switch {  // ↳ Scale liefert den passenden Fall für unit
+        Unit.Kilogram=>("kg",3), Unit.Litre=>("l",2), Unit.Metre=>("m",2), Unit.SquareMetre=>("m²",2),  // ↳ Für Unit.Kilogram gilt ("kg",3)
+        Unit.CubicMetre=>("m³",1),Unit.Hour=>("h",2),Unit.KilowattHour=>("kWh",3),Unit.Celsius=>("°C",1),  // ↳ Für Unit.CubicMetre gilt ("m³",1)
+        Unit.MetresPerSecond=>("m/s",2),Unit.Euro=>("€",2),Unit.Percent=>("%",2), _=>throw new ArgumentOutOfRangeException(nameof(unit))};  // ↳ Für Unit.MetresPerSecond gilt ("m/s",2)
+    public static decimal Step(Unit unit)=>Scale(unit).Digits switch {1=>.1m,2=>.01m,3=>.001m,_=>1m};  // ↳ Step liefert den passenden Fall für Scale(unit).Digits
+    public static string Symbol(Unit unit)=>Scale(unit).Suffix;  // ↳ Symbol liefert Scale(unit).Suffix
+    public static string Entry(decimal amount,Unit unit)=>  // ↳ Entry liefert je nach unit==Unit.Litre entweder amount.ToString… oder amount.ToString…
+        unit==Unit.Litre?amount.ToString("0.0#",German):amount.ToString("F"+Scale(unit).Digits,German);  // ↳ Verknüpft die Teilausdrücke mit ==
+    public static bool Fits(decimal amount,Unit unit,decimal min,decimal max)=>  // ↳ Fits liefert amount>=min&&amount<=max&&amount%Step(unit…
+        amount>=min&&amount<=max&&amount%Step(unit)==0;  // ↳ Verknüpft die Teilausdrücke mit &&
+    public static string Number(decimal value,Unit unit){  // ↳ Definiert Number mit Rückgabetyp string
+        if(unit==Unit.Euro)return Entry(value,unit);  // ↳ Liefert Entry(value,unit), falls unit==Unit.Euro
+        int digits=Scale(unit).Digits;  // ↳ Initialisiert digits mit Scale(unit).Digits
+        return decimal.Round(value,digits,MidpointRounding.AwayFromZero)  // ↳ Liefert decimal.Round(value,digits…
+            .ToString("#,##0."+new string('#',digits),German);  // ↳ Ergänzt die Argumente von decimal.Round(value,digits…
+    }  // ↳ Ende von Number
+    public static string Show(decimal value,Unit unit)=>Number(value,unit)+" "+Scale(unit).Suffix;  // ↳ Show liefert Number(value,unit)+" "+Scale(unit).Suffix
+    public static bool TryRead(string input,Unit unit,out decimal amount){  // ↳ Definiert TryRead mit Rückgabetyp bool
+        amount=0;  // ↳ Setzt amount auf 0
+        var s=input.Trim().Replace('.',',');  // ↳ Initialisiert s mit input.Trim().Replace('.',',')
+        int comma=s.IndexOf(',');  // ↳ Initialisiert comma mit s.IndexOf(',')
+        if(s.Length is 0 or >18||comma==0||comma>=0&&(s.Length==comma+1||s.Length-comma-1>Scale(unit).Digits))return false;  // ↳ Liefert false, falls s.Length is 0 or >18||comma==0||comma>…
+        if(!decimal.TryParse(s,NumberStyles.AllowDecimalPoint|NumberStyles.AllowLeadingSign,German,out decimal value)  // ↳ Liefert false, falls !decimal.TryParse(s,NumberStyles…
+            ||value<0&&unit!=Unit.Celsius&&unit!=Unit.Metre)return false;  // ↳ Ergänzt die Bedingung !decimal.TryParse(s,NumberStyles…
+        amount=value;return true;  // ↳ Setzt amount auf value
+    }  // ↳ Ende von TryRead
+}  // ↳ Ende von Measures

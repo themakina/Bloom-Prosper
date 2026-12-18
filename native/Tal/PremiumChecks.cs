@@ -1,199 +1,199 @@
-using Godot;
-namespace Tal;
+using Godot;  // ↳ Importiert Godot
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public partial class Hud
-{
-    internal int AuditPremium(){
-        var viewport=new Rect2(Vector2.Zero,ScreenSize).Grow(.5f);
-        var bounds=hits.Select(b=>(b.rect,b.label)).Concat(fields.Where(f=>live.Contains(f.Key))
-            .Select(f=>(rect:f.Value.GetGlobalRect(),label:f.Key))).ToList();
-        if(bounds.Count==0)throw new InvalidOperationException("Bedienung fehlt · "+App.Panel);
-        for(int i=0;i<bounds.Count;i++){
-            var (rect,label)=bounds[i];
-            if(!viewport.Encloses(rect)||!rect.HasArea())
-                throw new InvalidOperationException($"Außerhalb · {App.Panel} · {label} {rect}");
-            foreach(var next in bounds.Skip(i+1)){
-                if(rect.Grow(-.5f).Intersects(next.rect))
-                    throw new InvalidOperationException($"Überlagerung · {App.Panel} · {label} {rect} / {next.label} {next.rect}");
-            }
-        }
-        return bounds.Count;
-    }
-}
+public partial class Hud  // ↳ Definiert die Klasse Hud
+{  // ↳ Beginn von Hud
+    internal int AuditPremium(){  // ↳ Definiert AuditPremium mit Rückgabetyp int
+        var viewport=new Rect2(Vector2.Zero,ScreenSize).Grow(.5f);  // ↳ Initialisiert viewport mit new Rect2(Vector2.Zero,ScreenSize).Grow(…
+        var bounds=hits.Select(b=>(b.rect,b.label)).Concat(fields.Where(f=>live.Contains(f.Key))  // ↳ Initialisiert bounds mit eine Liste aus hits.Select(b=>(b.rect,b.label)).Concat…
+            .Select(f=>(rect:f.Value.GetGlobalRect(),label:f.Key))).ToList();  // ↳ Ergänzt die Argumente von fields.Where(f=>live…
+        if(bounds.Count==0)throw new InvalidOperationException("Bedienung fehlt · "+App.Panel);  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls bounds.Count==0
+        for(int i=0;i<bounds.Count;i++){  // ↳ Wiederholt den Schritt, solange i<bounds.Count
+            var (rect,label)=bounds[i];  // ↳ Setzt var (rect,label) auf bounds[i]
+            if(!viewport.Encloses(rect)||!rect.HasArea())  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !viewport.Encloses(rect)||!rect.HasArea(…
+                throw new InvalidOperationException($"Außerhalb · {App.Panel} · {label} {rect}");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab
+            foreach(var next in bounds.Skip(i+1)){  // ↳ Verarbeitet jedes next aus bounds.Skip(i+1)
+                if(rect.Grow(-.5f).Intersects(next.rect))  // ↳ Bricht mit new InvalidOperationException… ab, falls rect.Grow(-.5f).Intersects(next.rect)
+                    throw new InvalidOperationException($"Überlagerung · {App.Panel} · {label} {rect} / {next.label} {next.rect}");  // ↳ Bricht mit new InvalidOperationException… ab
+            }  // ↳ Ende von Schleife über bounds.Skip(i+1)
+        }  // ↳ Ende von Zählschleife
+        return bounds.Count;  // ↳ Liefert bounds.Count
+    }  // ↳ Ende von AuditPremium
+}  // ↳ Ende von Hud
 
-public partial class WorldView
-{
-    internal (float X,float Z,float Storm) Lodged(Site bed)=>signals.Lodged(bed);
-}
+public partial class WorldView  // ↳ Definiert die Klasse WorldView
+{  // ↳ Beginn von WorldView
+    internal (float X,float Z,float Storm) Lodged(Site bed)=>signals.Lodged(bed);  // ↳ Lodged liefert signals.Lodged(bed)
+}  // ↳ Ende von WorldView
 
-public partial class Main
-{
-    IEnumerable<int> PremiumChecks(){
-        phase="Hofansicht";
-        if(RequestedFormat() is {} requested)foreach(int frame in UseFormat(requested))yield return frame;
-        var desk=Desk;
-        Desk=new();
-        int regions=0;
-        LoadWorld(Example());World.MorningView(V);
-        for(int i=0;i<7;i++)yield return 0;
-        regions+=Ui.AuditPremium();
-        Must(Ui.HasAction("Feuchte am Beet")&&Ui.HasAction("Markthalle"),"Beet und Markt erreichbar");
-        var water=V.S.Water.Can;
-        Hit("Karte");yield return 0;
-        Hit("Vegetation");yield return 0;
-        Hit("Klima Wind");yield return 0;
-        var glass=V.S.Sites.First(x=>x.Kind=="glass"&&x.Owner==0);
-        Ui.OpenNature(glass);yield return 0;
-        Must(Frozen&&Ui.HasAction("Windvergleich")&&Ui.SelectedWind.Shelter==.95f,"Unter Glas");
-        var reference=Ui.SelectedWind;
-        Must(reference.Speed==V.Airflow.Speed*(1-.95f),"Wind zur Spielzeit");
-        Hit("Windvergleich");yield return 0;
-        Hit("Nächste Fläche");yield return 0;
-        Must(Ui.ComparedWind==reference&&Ui.SelectedWind!=reference,"Vergleich über Flächengrenze");
-        Hit("Vorige Fläche");yield return 0;
-        Hit("Windvergleich");yield return 0;
-        Must(Ui.ComparedWind==null&&V.S.Water.Can==water,"Vergleich lösen");
-        var shifted=new Rect2(418,223,480,480);
-        Must(Hud.MapIndex(shifted,new(419,224))==0&&Hud.MapIndex(shifted,new(897,702))==575&&
-            Hud.MapIndex(shifted,new(513,279))==52,"Kartenränder und Versatz");
+public partial class Main  // ↳ Definiert die Klasse Main
+{  // ↳ Beginn von Main
+    IEnumerable<int> PremiumChecks(){  // ↳ Definiert PremiumChecks mit Rückgabetyp IEnumerable<int>
+        phase="Hofansicht";  // ↳ Setzt phase auf "Hofansicht"
+        if(RequestedFormat() is {} requested)foreach(int frame in UseFormat(requested))yield return frame;  // ↳ Führt den Zweig aus, wenn RequestedFormat() is {} requested
+        var desk=Desk;  // ↳ Initialisiert desk mit Desk
+        Desk=new();  // ↳ Setzt Desk auf eine neue Instanz mit ()
+        int regions=0;  // ↳ Initialisiert regions mit 0
+        LoadWorld(Example());World.MorningView(V);  // ↳ Ruft LoadWorld mit Example() auf
+        for(int i=0;i<7;i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<7
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Must(Ui.HasAction("Feuchte am Beet")&&Ui.HasAction("Markthalle"),"Beet und Markt erreichbar");  // ↳ Prüft „Beet und Markt erreichbar“
+        var water=V.S.Water.Can;  // ↳ Initialisiert water mit V.S.Water.Can
+        Hit("Karte");yield return 0;  // ↳ Löst „Karte“ im Test aus
+        Hit("Vegetation");yield return 0;  // ↳ Löst „Vegetation“ im Test aus
+        Hit("Klima Wind");yield return 0;  // ↳ Löst „Klima Wind“ im Test aus
+        var glass=V.S.Sites.First(x=>x.Kind=="glass"&&x.Owner==0);  // ↳ Initialisiert glass mit V.S.Sites.First(x=>x.Kind=="glass"&&x…
+        Ui.OpenNature(glass);yield return 0;  // ↳ Ruft Ui.OpenNature mit glass auf
+        Must(Frozen&&Ui.HasAction("Windvergleich")&&Ui.SelectedWind.Shelter==.95f,"Unter Glas");  // ↳ Prüft „Unter Glas“
+        var reference=Ui.SelectedWind;  // ↳ Initialisiert reference mit Ui.SelectedWind
+        Must(reference.Speed==V.Airflow.Speed*(1-.95f),"Wind zur Spielzeit");  // ↳ Prüft „Wind zur Spielzeit“
+        Hit("Windvergleich");yield return 0;  // ↳ Löst „Windvergleich“ im Test aus
+        Hit("Nächste Fläche");yield return 0;  // ↳ Löst „Nächste Fläche“ im Test aus
+        Must(Ui.ComparedWind==reference&&Ui.SelectedWind!=reference,"Vergleich über Flächengrenze");  // ↳ Prüft „Vergleich über Flächengrenze“
+        Hit("Vorige Fläche");yield return 0;  // ↳ Löst „Vorige Fläche“ im Test aus
+        Hit("Windvergleich");yield return 0;  // ↳ Löst „Windvergleich“ im Test aus
+        Must(Ui.ComparedWind==null&&V.S.Water.Can==water,"Vergleich lösen");  // ↳ Prüft „Vergleich lösen“
+        var shifted=new Rect2(418,223,480,480);  // ↳ Initialisiert shifted mit ein neues Objekt vom Typ Rect2
+        Must(Hud.MapIndex(shifted,new(419,224))==0&&Hud.MapIndex(shifted,new(897,702))==575&&  // ↳ Prüft „Kartenränder und Versatz“
+            Hud.MapIndex(shifted,new(513,279))==52,"Kartenränder und Versatz");  // ↳ Verknüpft die Teilausdrücke mit ==
         // The map, its readings and the moving meadow share one local air.
-        var regional=V.Airflow;
-        var meadow=Enumerable.Range(0,576).Select(i=>new Cell(i%24-12,i/24-12)).Where(c=>V.At(c)==null)
-            .Select(c=>(Cell:c,Air:V.Climate.WindAt(c,regional))).ToArray();
-        var eddy=meadow.FirstOrDefault(m=>m.Air.Character==AirCharacter.Eddy);
-        var open=meadow.FirstOrDefault(m=>m.Air.Character==AirCharacter.Open&&m.Air.Shelter<.02f);
-        Must(eddy.Air.Speed>0&&open.Air.Speed>0,"Wirbel und freies Feld im Schaugarten");
-        Ui.OpenNature(eddy.Cell);yield return 0;
-        Must(Ui.SelectedWind==eddy.Air&&Ui.MapFlow is {Turned:>0,Eddies:>0},"Wirbel auf der Karte");
-        Ui.OpenNature(open.Cell);yield return 0;
-        var aloft=Ui.WindAloft;
-        Must(Ui.SelectedWind==open.Air&&aloft.Length==3&&aloft[0].Speed<aloft[1].Speed&&aloft[1].Speed<aloft[2].Speed
-            &&aloft[1].Speed==open.Air.Speed,"Höhenwerte");
-        float angle=WindField.Heading(regional)*MathF.Tau/WindField.Headings;
-        var sampled=new Wind(MathF.Cos(angle),MathF.Sin(angle),1,1);
-        int whirls=Enumerable.Range(0,72*72).Count(i=>V.Climate.WindAt(new(i%72-36,i/72-36),sampled).Character==AirCharacter.Eddy);
-        Must(whirls>0&&World.AirPattern.Eddies==whirls&&World.AirPattern.Turned>0,"Pflanzenbewegung aus dem Kartenmodell");
-        GD.Print($"OK WINDKARTE · Navigation, Ortswind, lokale Pfeile ({Ui.MapFlow.Turned} gedreht, {Ui.MapFlow.Eddies} Wirbel, {Ui.MapFlow.Jets} Düsen), Höhenwerte, Pflanzenfeld, Feldwechsel, Vergleich, Lösen und Kartenversatz");
+        var regional=V.Airflow;  // ↳ Initialisiert regional mit V.Airflow
+        var meadow=Enumerable.Range(0,576).Select(i=>new Cell(i%24-12,i/24-12)).Where(c=>V.At(c)==null)  // ↳ Initialisiert meadow mit ein Array aus Enumerable.Range(0,576).Select(i=>new Cell…
+            .Select(c=>(Cell:c,Air:V.Climate.WindAt(c,regional))).ToArray();  // ↳ Ergänzt die Argumente von Enumerable.Range(0,576)…
+        var eddy=meadow.FirstOrDefault(m=>m.Air.Character==AirCharacter.Eddy);  // ↳ Initialisiert eddy mit den ersten Treffer oder den Standardwert aus meadow
+        var open=meadow.FirstOrDefault(m=>m.Air.Character==AirCharacter.Open&&m.Air.Shelter<.02f);  // ↳ Initialisiert open mit den ersten Treffer oder den Standardwert aus meadow
+        Must(eddy.Air.Speed>0&&open.Air.Speed>0,"Wirbel und freies Feld im Schaugarten");  // ↳ Prüft „Wirbel und freies Feld im Schaugarten“
+        Ui.OpenNature(eddy.Cell);yield return 0;  // ↳ Ruft Ui.OpenNature mit eddy.Cell auf
+        Must(Ui.SelectedWind==eddy.Air&&Ui.MapFlow is {Turned:>0,Eddies:>0},"Wirbel auf der Karte");  // ↳ Prüft „Wirbel auf der Karte“
+        Ui.OpenNature(open.Cell);yield return 0;  // ↳ Ruft Ui.OpenNature mit open.Cell auf
+        var aloft=Ui.WindAloft;  // ↳ Initialisiert aloft mit Ui.WindAloft
+        Must(Ui.SelectedWind==open.Air&&aloft.Length==3&&aloft[0].Speed<aloft[1].Speed&&aloft[1].Speed<aloft[2].Speed  // ↳ Prüft „Höhenwerte“
+            &&aloft[1].Speed==open.Air.Speed,"Höhenwerte");  // ↳ Ergänzt die Argumente von Must
+        float angle=WindField.Heading(regional)*MathF.Tau/WindField.Headings;  // ↳ Initialisiert angle mit WindField.Heading(regional)*MathF…
+        var sampled=new Wind(MathF.Cos(angle),MathF.Sin(angle),1,1);  // ↳ Initialisiert sampled mit ein neues Objekt vom Typ Wind
+        int whirls=Enumerable.Range(0,72*72).Count(i=>V.Climate.WindAt(new(i%72-36,i/72-36),sampled).Character==AirCharacter.Eddy);  // ↳ Initialisiert whirls mit Enumerable.Range(0,72*72).Count(i=>V…
+        Must(whirls>0&&World.AirPattern.Eddies==whirls&&World.AirPattern.Turned>0,"Pflanzenbewegung aus dem Kartenmodell");  // ↳ Prüft „Pflanzenbewegung aus dem Kartenmodell“
+        GD.Print($"OK WINDKARTE · Navigation, Ortswind, lokale Pfeile ({Ui.MapFlow.Turned} gedreht, {Ui.MapFlow.Eddies} Wirbel, {Ui.MapFlow.Jets} Düsen), Höhenwerte, Pflanzenfeld, Feldwechsel, Vergleich, Lösen und Kartenversatz");  // ↳ Gibt $"OK WINDKARTE · Navigation,… aus
         // A crop is asked at the height of its own crown: now for its motion
         // and at the reference hour for strain and storm.
-        var tall=V.F.Tiles.Where(t=>t.Crop!=""&&V.By(t.Id) is {Kind:not "glass"})
-            .OrderByDescending(t=>PlantMechanics.Of(t.Crop).Height).First();
-        Ui.OpenNature(V.By(tall.Id)!);yield return 0;
-        var felt=Ui.CropWind.GetValueOrDefault();
-        Must(Ui.CropWind!=null&&felt==V.WindLoadOn(tall,regional)&&Ui.CropDay==V.WindLoadOn(tall)
-            &&felt.Crown>.05f&&felt.Air.Gust>=felt.Air.Speed&&felt.Lodge<felt.Break,"Wind in Kronenhöhe im Standortfenster");
-        Ui.OpenNature(open.Cell);yield return 0;
-        Must(Ui.CropWind==null&&Ui.CropDay==null&&Ui.WindAloft.Length==3,"Freies Feld ohne Kultur");
+        var tall=V.F.Tiles.Where(t=>t.Crop!=""&&V.By(t.Id) is {Kind:not "glass"})  // ↳ Initialisiert tall mit V.F.Tiles.Where(t=>t.Crop!=""&&V.By(t.Id)…
+            .OrderByDescending(t=>PlantMechanics.Of(t.Crop).Height).First();  // ↳ Ergänzt die Argumente von V.F.Tiles.Where(t=>t.Crop!…
+        Ui.OpenNature(V.By(tall.Id)!);yield return 0;  // ↳ Ruft Ui.OpenNature mit V.By(tall.Id)! auf
+        var felt=Ui.CropWind.GetValueOrDefault();  // ↳ Initialisiert felt mit Ui.CropWind.GetValueOrDefault()
+        Must(Ui.CropWind!=null&&felt==V.WindLoadOn(tall,regional)&&Ui.CropDay==V.WindLoadOn(tall)  // ↳ Prüft „Wind in Kronenhöhe im Standortfenster“
+            &&felt.Crown>.05f&&felt.Air.Gust>=felt.Air.Speed&&felt.Lodge<felt.Break,"Wind in Kronenhöhe im Standortfenster");  // ↳ Ergänzt die Argumente von Must
+        Ui.OpenNature(open.Cell);yield return 0;  // ↳ Ruft Ui.OpenNature mit open.Cell auf
+        Must(Ui.CropWind==null&&Ui.CropDay==null&&Ui.WindAloft.Length==3,"Freies Feld ohne Kultur");  // ↳ Prüft „Freies Feld ohne Kultur“
         // The meshes carry the table that also decides about wind damage.
-        foreach(var key in new[]{"sunflower","lettuce","chive","tomato","carrot"}){
-            var sway=Crops.Sway(key,4);
-            var model=Crops.Model(key,4,false,false,1,0);
-            try{
-                var mesh=model.GetNode<MeshInstance3D>("Kultur").Mesh;
-                using var parts=mesh.SurfaceGetArrays(0);
-                var tissue=parts[(int)Mesh.ArrayType.Custom2].AsByteArray();
-                var tags=parts[(int)Mesh.ArrayType.TexUV2].AsVector2Array();
-                Must(tags.Length>100&&tissue.Length==4*tags.Length&&Enumerable.Range(0,tags.Length).All(i=>
-                    tissue[4*i+2]==sway.Swing&&tissue[4*i+3]==sway.Temper&&tags[i].Y>=.789f*sway.Give&&tags[i].Y<=1.181f*sway.Give),
-                    "Mechanik im Pflanzennetz "+key);
-            }finally{model.Free();}
-        }
-        var stalk=Crops.Sway("sunflower",4);
-        Must(stalk.Period>2*Crops.Sway("lettuce",4).Period&&Crops.Sway("sunflower",2).Period<stalk.Period
-            &&Crops.Sway("chive",4).Give>stalk.Give&&stalk.Give>3*Crops.Sway("lettuce",4).Give
-            &&Crops.Sway("carrot",4).Temper%16>Crops.Sway("kale",4).Temper%16,"Arten schwingen verschieden");
-        var limbs=OrchardTree.Limbs();
-        string canopy=GetTree().Root.FindChild("Äste",true,false) is MeshInstance3D{MaterialOverride:ShaderMaterial bark}?bark.Shader.Code:"";
-        Must(limbs.Trunk<limbs.Bough&&limbs.Bough<limbs.Leaf&&limbs.BoughPeriod<limbs.TrunkPeriod&&limbs.TrunkSettle>limbs.TrunkPeriod
-            &&canopy.Contains("const float bough_give=")&&canopy.Contains("rebound(gust,trunk_period,trunk_settle)"),"Stamm, Ast und Blatt");
-        Hit("Klima Sonne");yield return 0;
-        Open("");yield return 0;
-        Hit("Gießen");yield return 0;
-        Must(Tool=="water"&&Panel=="waterplan","Gießkanne aktiv");
-        regions+=Ui.AuditPremium();
-        Hit("Gießvergleich");yield return 0;Must(Overlay=="water","Alle Beete");
-        Hit("Gießvergleich");yield return 0;Must(Overlay=="","Einzelnes Beet");
-        Hit("Feuchte am Beet");yield return 0;
-        Must(Panel=="nature"&&V.S.Water.Can==water,"Pflanzenrat ohne Verbrauch");
-        regions+=Ui.AuditPremium();
-        Open("");yield return 0;
-        KeyPress(Key.F6);yield return 0;Must(Ui.HasCursor,"Tastaturfokus");
-        KeyPress(Key.Escape);yield return 0;
-        Hit("Mehr");yield return 0;regions+=Ui.AuditPremium();
-        Hit("Mehr");yield return 0;
-        Desk.HudSize=80;Desk.CompactNav=Desk.Still=Desk.ColourAssist=Desk.Contrast=true;
-        Desk.Size=113;Desk.Text=115;Desk.Dock=-1;
-        Hit("Karte");yield return 0;regions+=Ui.AuditPremium();
-        Hit("Wasser");yield return 0;
-        Must(Overlay=="water","Kartenebene");
-        Overlay="";Hit("Schnell supply");yield return 0;regions+=Ui.AuditPremium();
-        Hit("Einklappen");yield return 0;regions+=Ui.AuditPremium();
-        Open("");Desk=new();yield return 0;
-        SwitchPhoto();yield return 0;Must(!Ui.Visible,"Freie Hofansicht");SwitchPhoto();yield return 0;
-        var money=V.F.Money;
-        string crop=Valley.Atlas.Profiles["tomato"].Ref;
-        Ui.OpenPlant(crop);yield return 0;regions+=Ui.AuditPremium();
-        Hit("Produkt ansehen");yield return 0;regions+=Ui.AuditPremium();
-        Must(Ui.Examining&&Ui.HasPreview&&Frozen,"Modell in eigener Ansicht");
-        Hit("Vorschau rechts");yield return 0;
-        Hit("Vorschau größer");yield return 0;
-        Hit("Vorschau merken");yield return 0;
-        Hit("Vorschau vergleichen");yield return 0;
-        Hit("Vorschau schließen");yield return 0;
-        Must(!Ui.Examining&&!Ui.HasPreview&&Panel=="flora","Rückkehr");
-        Open("shop");yield return 0;Hit("Fachmarkt");yield return 0;
-        regions+=Ui.AuditPremium();
-        Hit("Produkt ansehen");yield return 0;regions+=Ui.AuditPremium();
-        Must(Ui.HasPreview&&Ui.HasAction("Vergleich lösen"),"Zweiter Artikel");
-        Hit("Zuletzt plant/"+crop);yield return 0;
-        Must(V.HelpState.Shelf.Bookmarks.Contains("plant/"+crop),"Favorit");
-        KeyPress(Key.Escape);yield return 0;
-        Must(!Ui.Examining&&V.PendingPurchase==null&&V.F.Money==money&&V.S.Water.Can==water,"Keine Buchung beim Vergleichen");
-        Open("catalog");yield return 0;regions+=Ui.AuditPremium();
-        Hit("Atlasvorschau");yield return 0;regions+=Ui.AuditPremium();
-        Hit("Vorschau schließen");yield return 0;
-        var save=ValleyStore.Decode(ValleyStore.Encode(V));
-        Must(save.HelpState.Shelf.Bookmarks.Contains("plant/"+crop),"Gespeicherter Favorit");
+        foreach(var key in new[]{"sunflower","lettuce","chive","tomato","carrot"}){  // ↳ Verarbeitet jedes key aus new[]{"sunflower","lettuce","chive"…
+            var sway=Crops.Sway(key,4);  // ↳ Initialisiert sway mit Crops.Sway(key,4)
+            var model=Crops.Model(key,4,false,false,1,0);  // ↳ Initialisiert model mit Crops.Model(key,4,false,false,1,0)
+            try{  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
+                var mesh=model.GetNode<MeshInstance3D>("Kultur").Mesh;  // ↳ Initialisiert mesh mit model.GetNode<MeshInstance3D>("Kultur")…
+                using var parts=mesh.SurfaceGetArrays(0);  // ↳ Initialisiert parts mit mesh.SurfaceGetArrays(0)
+                var tissue=parts[(int)Mesh.ArrayType.Custom2].AsByteArray();  // ↳ Initialisiert tissue mit parts[(int)Mesh.ArrayType.Custom2]…
+                var tags=parts[(int)Mesh.ArrayType.TexUV2].AsVector2Array();  // ↳ Initialisiert tags mit parts[(int)Mesh.ArrayType.TexUV2]…
+                Must(tags.Length>100&&tissue.Length==4*tags.Length&&Enumerable.Range(0,tags.Length).All(i=>  // ↳ Prüft tags.Length>100&&tissue.Length=…
+                    tissue[4*i+2]==sway.Swing&&tissue[4*i+3]==sway.Temper&&tags[i].Y>=.789f*sway.Give&&tags[i].Y<=1.181f*sway.Give),  // ↳ Verknüpft die Teilausdrücke mit &&
+                    "Mechanik im Pflanzennetz "+key);  // ↳ Übergibt "Mechanik im Pflanzennetz "+key
+            }finally{model.Free();}  // ↳ Ende von geschützter Abschnitt
+        }  // ↳ Ende von Schleife über new[]{"sunflower","lettuce"…
+        var stalk=Crops.Sway("sunflower",4);  // ↳ Initialisiert stalk mit Crops.Sway("sunflower",4)
+        Must(stalk.Period>2*Crops.Sway("lettuce",4).Period&&Crops.Sway("sunflower",2).Period<stalk.Period  // ↳ Prüft „Arten schwingen verschieden“
+            &&Crops.Sway("chive",4).Give>stalk.Give&&stalk.Give>3*Crops.Sway("lettuce",4).Give  // ↳ Ergänzt die Argumente von Must
+            &&Crops.Sway("carrot",4).Temper%16>Crops.Sway("kale",4).Temper%16,"Arten schwingen verschieden");  // ↳ Ergänzt die Argumente von Must
+        var limbs=OrchardTree.Limbs();  // ↳ Initialisiert limbs mit OrchardTree.Limbs()
+        string canopy=GetTree().Root.FindChild("Äste",true,false) is MeshInstance3D{MaterialOverride:ShaderMaterial bark}?bark.Shader.Code:"";  // ↳ Initialisiert canopy mit je nach GetTree().Root.FindChild… entweder bark.Shader.Code oder ""
+        Must(limbs.Trunk<limbs.Bough&&limbs.Bough<limbs.Leaf&&limbs.BoughPeriod<limbs.TrunkPeriod&&limbs.TrunkSettle>limbs.TrunkPeriod  // ↳ Prüft „Stamm, Ast und Blatt“
+            &&canopy.Contains("const float bough_give=")&&canopy.Contains("rebound(gust,trunk_period,trunk_settle)"),"Stamm, Ast und Blatt");  // ↳ Ergänzt die Argumente von Must
+        Hit("Klima Sonne");yield return 0;  // ↳ Löst „Klima Sonne“ im Test aus
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        Hit("Gießen");yield return 0;  // ↳ Löst „Gießen“ im Test aus
+        Must(Tool=="water"&&Panel=="waterplan","Gießkanne aktiv");  // ↳ Prüft „Gießkanne aktiv“
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Hit("Gießvergleich");yield return 0;Must(Overlay=="water","Alle Beete");  // ↳ Löst „Gießvergleich“ im Test aus
+        Hit("Gießvergleich");yield return 0;Must(Overlay=="","Einzelnes Beet");  // ↳ Löst „Gießvergleich“ im Test aus
+        Hit("Feuchte am Beet");yield return 0;  // ↳ Löst „Feuchte am Beet“ im Test aus
+        Must(Panel=="nature"&&V.S.Water.Can==water,"Pflanzenrat ohne Verbrauch");  // ↳ Prüft „Pflanzenrat ohne Verbrauch“
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        KeyPress(Key.F6);yield return 0;Must(Ui.HasCursor,"Tastaturfokus");  // ↳ Ruft KeyPress mit Key.F6 auf
+        KeyPress(Key.Escape);yield return 0;  // ↳ Ruft KeyPress mit Key.Escape auf
+        Hit("Mehr");yield return 0;regions+=Ui.AuditPremium();  // ↳ Löst „Mehr“ im Test aus
+        Hit("Mehr");yield return 0;  // ↳ Löst „Mehr“ im Test aus
+        Desk.HudSize=80;Desk.CompactNav=Desk.Still=Desk.ColourAssist=Desk.Contrast=true;  // ↳ Setzt Desk.HudSize auf 80
+        Desk.Size=113;Desk.Text=115;Desk.Dock=-1;  // ↳ Setzt Desk.Size auf 113
+        Hit("Karte");yield return 0;regions+=Ui.AuditPremium();  // ↳ Löst „Karte“ im Test aus
+        Hit("Wasser");yield return 0;  // ↳ Löst „Wasser“ im Test aus
+        Must(Overlay=="water","Kartenebene");  // ↳ Prüft „Kartenebene“
+        Overlay="";Hit("Schnell supply");yield return 0;regions+=Ui.AuditPremium();  // ↳ Setzt Overlay auf ""
+        Hit("Einklappen");yield return 0;regions+=Ui.AuditPremium();  // ↳ Löst „Einklappen“ im Test aus
+        Open("");Desk=new();yield return 0;  // ↳ Ruft Open mit "" auf
+        SwitchPhoto();yield return 0;Must(!Ui.Visible,"Freie Hofansicht");SwitchPhoto();yield return 0;  // ↳ Ruft SwitchPhoto auf
+        var money=V.F.Money;  // ↳ Initialisiert money mit V.F.Money
+        string crop=Valley.Atlas.Profiles["tomato"].Ref;  // ↳ Initialisiert crop mit Valley.Atlas.Profiles["tomato"].Ref
+        Ui.OpenPlant(crop);yield return 0;regions+=Ui.AuditPremium();  // ↳ Ruft Ui.OpenPlant mit crop auf
+        Hit("Produkt ansehen");yield return 0;regions+=Ui.AuditPremium();  // ↳ Löst „Produkt ansehen“ im Test aus
+        Must(Ui.Examining&&Ui.HasPreview&&Frozen,"Modell in eigener Ansicht");  // ↳ Prüft „Modell in eigener Ansicht“
+        Hit("Vorschau rechts");yield return 0;  // ↳ Löst „Vorschau rechts“ im Test aus
+        Hit("Vorschau größer");yield return 0;  // ↳ Löst „Vorschau größer“ im Test aus
+        Hit("Vorschau merken");yield return 0;  // ↳ Löst „Vorschau merken“ im Test aus
+        Hit("Vorschau vergleichen");yield return 0;  // ↳ Löst „Vorschau vergleichen“ im Test aus
+        Hit("Vorschau schließen");yield return 0;  // ↳ Löst „Vorschau schließen“ im Test aus
+        Must(!Ui.Examining&&!Ui.HasPreview&&Panel=="flora","Rückkehr");  // ↳ Prüft „Rückkehr“
+        Open("shop");yield return 0;Hit("Fachmarkt");yield return 0;  // ↳ Ruft Open mit "shop" auf
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Hit("Produkt ansehen");yield return 0;regions+=Ui.AuditPremium();  // ↳ Löst „Produkt ansehen“ im Test aus
+        Must(Ui.HasPreview&&Ui.HasAction("Vergleich lösen"),"Zweiter Artikel");  // ↳ Prüft „Zweiter Artikel“
+        Hit("Zuletzt plant/"+crop);yield return 0;  // ↳ Ruft Hit mit "Zuletzt plant/"+crop auf
+        Must(V.HelpState.Shelf.Bookmarks.Contains("plant/"+crop),"Favorit");  // ↳ Prüft „Favorit“
+        KeyPress(Key.Escape);yield return 0;  // ↳ Ruft KeyPress mit Key.Escape auf
+        Must(!Ui.Examining&&V.PendingPurchase==null&&V.F.Money==money&&V.S.Water.Can==water,"Keine Buchung beim Vergleichen");  // ↳ Prüft „Keine Buchung beim Vergleichen“
+        Open("catalog");yield return 0;regions+=Ui.AuditPremium();  // ↳ Ruft Open mit "catalog" auf
+        Hit("Atlasvorschau");yield return 0;regions+=Ui.AuditPremium();  // ↳ Löst „Atlasvorschau“ im Test aus
+        Hit("Vorschau schließen");yield return 0;  // ↳ Löst „Vorschau schließen“ im Test aus
+        var save=ValleyStore.Decode(ValleyStore.Encode(V));  // ↳ Initialisiert save mit ValleyStore.Decode(ValleyStore.Encode(V))
+        Must(save.HelpState.Shelf.Bookmarks.Contains("plant/"+crop),"Gespeicherter Favorit");  // ↳ Prüft „Gespeicherter Favorit“
         // Two storm nights in the core. The picture reads the lean of the
         // shoots and the storm mark from the same record.
-        var gale=Valley.Create(263);
-        void Wait(Bloom.Result order){
-            Must(order.Ok,order.Message);
-            for(int i=0;i<1000&&gale.Busy;i++)gale.Advance(.2);
-            Must(!gale.Busy,"Auftrag im Sturmhof");
-        }
-        Wait(gale.Order("hoe",new(0,0)));
-        if(gale.F.Seeds["sunflower"]==0)Must(gale.Buy("sunflower").Ok,"Saatgut");
-        Wait(gale.Order("sow",new(0,0),"sunflower"));
-        gale.F.Options.Weeds=false;
-        gale.SetNature(HabitatSettings.Active);
-        var row=gale.F.Tiles.Single();
-        var hit=default(WindLoad);
-        while(gale.F.Day<=4){
-            gale.F.Weather=gale.F.Day==4?"rain":"sun";
-            row.Soil.Moisture=82;
-            if(gale.F.Day==4)row.Age=row.Definition.Days-1;
-            hit=gale.WindLoadOn(row);
-            Must(gale.Finish().Ok,"Sturmnacht");
-        }
-        var record=gale.History(row)!;
-        Must(hit.Level==WindStrain.Lodging&&(record.Causes&Injury.Storm)!=0&&record.Scar>0,"Sturmnacht im Kern");
-        LoadWorld(gale);yield return 0;yield return 0;
-        var lodged=World.Lodged(V.By(row.Id)!);
-        Must(MathF.Abs(lodged.X-record.LeanX)<.01f&&MathF.Abs(lodged.Z-record.LeanZ)<.01f&&MathF.Abs(lodged.Storm-.59f)<.01f
-            &&lodged.X*hit.Air.X+lodged.Z*hit.Air.Z>.4f,$"Sturmneigung im Pflanzenbild {lodged}");
-        GD.Print($"OK PFLANZENWIND · Krone der höchsten Beetkultur in {felt.Crown:0.00} m, Tageswert 14 Uhr, fünf Pflanzennetze mit Auslenkung, Schwingdauer und Blattspiel aus der Kerntabelle, Stamm, Ast und Blatt, Sturmneigung {MathF.Sqrt(lodged.X*lodged.X+lodged.Z*lodged.Z):0.00} in Windrichtung");
-        foreach(int frame in AirCargoChecks())yield return frame;
-        foreach(int frame in GroundMoistureChecks())yield return frame;
-        LoadWorld(Valley.Create(263));yield return 0;
-        Hit("Beete");yield return 0;Use(new(0,0),new(0,0));yield return 0;
-        Hit("Beete anlegen");Drain();ObserveHof();Open("");yield return 0;
-        regions+=Ui.AuditPremium();
-        Hit("Meldung später");yield return 0;
-        Must(News.Any(n=>n.Path=="sow"&&!n.Read),"Zurückgestellte Freischaltung");
-        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
-        Must(!Ui.HasAction("Meldung später")&&News.Any(n=>n.Path=="sow"&&!n.Read),"Verlauf ohne Wiederholung");
-        Desk=desk;
-        GD.Print($"OK HOFANSICHT · {GetWindow().Size} · Fläche {GetViewport().GetVisibleRect().Size} · {regions} Ziele · Pflanzenrat, Fokus, Karten, Modelle, Vergleich, Merkliste, Abbruch, Meldung, Laden");
-    }
-}
+        var gale=Valley.Create(263);  // ↳ Initialisiert gale mit Valley.Create(263)
+        void Wait(Bloom.Result order){  // ↳ Definiert die lokale Funktion Wait
+            Must(order.Ok,order.Message);  // ↳ Prüft order.Ok
+            for(int i=0;i<1000&&gale.Busy;i++)gale.Advance(.2);  // ↳ Wiederholt den Schritt, solange i<1000&&gale.Busy
+            Must(!gale.Busy,"Auftrag im Sturmhof");  // ↳ Prüft „Auftrag im Sturmhof“
+        }  // ↳ Ende von Wait
+        Wait(gale.Order("hoe",new(0,0)));  // ↳ Ruft Wait auf
+        if(gale.F.Seeds["sunflower"]==0)Must(gale.Buy("sunflower").Ok,"Saatgut");  // ↳ Prüft „Saatgut“, falls gale.F.Seeds["sunflower"]==0
+        Wait(gale.Order("sow",new(0,0),"sunflower"));  // ↳ Ruft Wait auf
+        gale.F.Options.Weeds=false;  // ↳ Setzt gale.F.Options.Weeds auf false
+        gale.SetNature(HabitatSettings.Active);  // ↳ Ruft gale.SetNature mit HabitatSettings.Active auf
+        var row=gale.F.Tiles.Single();  // ↳ Initialisiert row mit den eindeutigen Treffer aus gale.F.Tiles
+        var hit=default(WindLoad);  // ↳ Initialisiert hit mit default(WindLoad)
+        while(gale.F.Day<=4){  // ↳ Wiederholt den Block, solange gale.F.Day<=4
+            gale.F.Weather=gale.F.Day==4?"rain":"sun";  // ↳ Setzt gale.F.Weather auf je nach gale.F.Day==4 entweder "rain" oder "sun"
+            row.Soil.Moisture=82;  // ↳ Setzt row.Soil.Moisture auf 82
+            if(gale.F.Day==4)row.Age=row.Definition.Days-1;  // ↳ Setzt row.Age auf row.Definition.Days-1, falls gale.F.Day==4
+            hit=gale.WindLoadOn(row);  // ↳ Setzt hit auf gale.WindLoadOn(row)
+            Must(gale.Finish().Ok,"Sturmnacht");  // ↳ Prüft „Sturmnacht“
+        }  // ↳ Ende von while-Schleife
+        var record=gale.History(row)!;  // ↳ Initialisiert record mit gale.History(row)!
+        Must(hit.Level==WindStrain.Lodging&&(record.Causes&Injury.Storm)!=0&&record.Scar>0,"Sturmnacht im Kern");  // ↳ Prüft „Sturmnacht im Kern“
+        LoadWorld(gale);yield return 0;yield return 0;  // ↳ Ruft LoadWorld mit gale auf
+        var lodged=World.Lodged(V.By(row.Id)!);  // ↳ Initialisiert lodged mit World.Lodged(V.By(row.Id)!)
+        Must(MathF.Abs(lodged.X-record.LeanX)<.01f&&MathF.Abs(lodged.Z-record.LeanZ)<.01f&&MathF.Abs(lodged.Storm-.59f)<.01f  // ↳ Prüft MathF.Abs(lodged.X-record.LeanX…
+            &&lodged.X*hit.Air.X+lodged.Z*hit.Air.Z>.4f,$"Sturmneigung im Pflanzenbild {lodged}");  // ↳ Ergänzt die Argumente von Must
+        GD.Print($"OK PFLANZENWIND · Krone der höchsten Beetkultur in {felt.Crown:0.00} m, Tageswert 14 Uhr, fünf Pflanzennetze mit Auslenkung, Schwingdauer und Blattspiel aus der Kerntabelle, Stamm, Ast und Blatt, Sturmneigung {MathF.Sqrt(lodged.X*lodged.X+lodged.Z*lodged.Z):0.00} in Windrichtung");  // ↳ Gibt $"OK PFLANZENWIND · Krone der… aus
+        foreach(int frame in AirCargoChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus AirCargoChecks()
+        foreach(int frame in GroundMoistureChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus GroundMoistureChecks()
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
+        Hit("Beete");yield return 0;Use(new(0,0),new(0,0));yield return 0;  // ↳ Löst „Beete“ im Test aus
+        Hit("Beete anlegen");Drain();ObserveHof();Open("");yield return 0;  // ↳ Löst „Beete anlegen“ im Test aus
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Hit("Meldung später");yield return 0;  // ↳ Löst „Meldung später“ im Test aus
+        Must(News.Any(n=>n.Path=="sow"&&!n.Read),"Zurückgestellte Freischaltung");  // ↳ Prüft „Zurückgestellte Freischaltung“
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ruft LoadWorld auf
+        Must(!Ui.HasAction("Meldung später")&&News.Any(n=>n.Path=="sow"&&!n.Read),"Verlauf ohne Wiederholung");  // ↳ Prüft „Verlauf ohne Wiederholung“
+        Desk=desk;  // ↳ Setzt Desk auf desk
+        GD.Print($"OK HOFANSICHT · {GetWindow().Size} · Fläche {GetViewport().GetVisibleRect().Size} · {regions} Ziele · Pflanzenrat, Fokus, Karten, Modelle, Vergleich, Merkliste, Abbruch, Meldung, Laden");  // ↳ Gibt $"OK HOFANSICHT · {GetWindow()… aus
+    }  // ↳ Ende von PremiumChecks
+}  // ↳ Ende von Main

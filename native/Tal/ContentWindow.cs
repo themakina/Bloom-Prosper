@@ -1,188 +1,188 @@
-using Godot;
-using Bloom;
-namespace Tal;
+using Godot;  // ↳ Importiert Godot
+using Bloom;  // ↳ Importiert Bloom
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public partial class Hud
-{
-    static BloomContent Db=>Valley.Library;
-    static readonly string[] treeKeys=Db.Varieties.Keys.ToArray();
-    static readonly string[] treeChoices=["Apfelbaum · Hofmischung",..treeKeys.Select(id=>Db.Cards[id].Name)];
-    static readonly string[] categories=["",..Db.Groups.Values.OrderBy(g=>g.Name).Select(g=>g.Id)];
-    static readonly string[] categoryLabels=["Alle Kataloge",..categories.Skip(1).Select(c=>Db.Groups[c].Name)];
-    static string HarvestWindow(OrchardSpec? a)=>a?.Season switch{1=>"Sommer",2=>"Herbst",_=>"Sommer und Herbst"};
-    string productId="",atlasQuery="",lastLookup="";
-    int groupIndex,pageIndex,linkPage,fromStove,packs=1,energyCents=175;
-    bool availableOnly;
-    string[] links=[];
-    ContentCard[] results=[];
-    readonly Stack<string> atlasTrail=[];
-    const int PageSize=7;
-    internal void ResetCatalog(){
-        pinnedItem="";atlasOrder=plantOrder=storeOrder=0;
-        materialSite=0;checkedRecipe="";justPhase=false;showPart="";
-        atlasQuery=productId=lastLookup="";groupIndex=pageIndex=linkPage=fromStove=recipePage=0;
-        availableOnly=false;applePage=-1;packs=1;atlasTrail.Clear();
-    }
-    void OpenCatalog(string id,int stove=0){
-        atlasTrail.Clear();fromStove=stove;
-        FocusProduct(id);App.Open("catalog");
-    }
-    void FocusProduct(string id,bool remember=false){
-        if(remember&&productId!=id&&productId!="")atlasTrail.Push(productId);
-        atlasOrder=0;atlasQuery="";groupIndex=Array.IndexOf(categories,Db.Cards[id].Category);availableOnly=false;
-        RefreshCards();
-        pageIndex=Math.Max(0,Array.FindIndex(results,e=>e.Id==id))/PageSize;
-        MarkProduct(id);
-    }
-    void MarkProduct(string id){
-        productId=id;linkPage=0;packs=1;
-        links=id==""?[]:Db.Related(id).ToArray();
-        if(id!=""&&Db.Cards[id].Machine is {} m)energyCents=m.Drive=="Diesel"?175:32;
-    }
-    void RefreshCards(){
-        string stamp=$"{groupIndex}|{availableOnly}|{atlasQuery}|{atlasOrder}";
-        if(stamp==lastLookup)return;
-        var found=Db.Search(atlasQuery,categories[groupIndex],availableOnly);
-        var library=V.HelpState.Shelf;
-        results=(atlasOrder switch{
-            1=>found.OrderBy(c=>c.Name,StringComparer.CurrentCulture),
-            2=>found.OrderBy(c=>c.Section).ThenBy(c=>c.Name),
-            3=>found.Where(c=>library.Bookmarks.Contains("atlas/"+c.Id)),
-            4=>found.Where(c=>library.Recent.Contains("atlas/"+c.Id)).OrderBy(c=>library.Recent.IndexOf("atlas/"+c.Id)),
-            _=>found.AsEnumerable()
-        }).ToArray();
-        lastLookup=stamp;pageIndex=0;
-        MarkProduct(results.FirstOrDefault()?.Id??"");
-    }
-    void BackToStove(int id){
-        App.Open("preserves");App.Selected=id;
-    }
-    void CatalogWindow(){
-        RefreshCards();
-        Modal(139,65,1322,745,$"Bloom Content    /    {Db.Groups.Count} Kataloge    /    {Db.Cards.Count} Einträge    /    {Euro.Show(F.Money)}","Hofatlas");
-        TabButton(511,104,144,43,"Obstsorten",()=>FocusProduct("sort.discovery"),categories[groupIndex]=="sort");
-        TabButton(666,104,152,43,"Gebinde",()=>FocusProduct("pack.weit"),categories[groupIndex]=="pack");
-        TabButton(829,104,153,43,"Maschinen",()=>FocusProduct("motor.a42"),categories[groupIndex]=="motor");
-        LinkButton(993,104,174,43,"Pflanzenbuch",()=>OpenPlant(productId.StartsWith("FL-")?productId:"FL-004"));
-        LinkButton(1178,104,169,43,fromStove>0?"Zur Küche":"Zum Handel",()=>{if(fromStove>0)BackToStove(fromStove);else App.Open("shop");},false);
-        SearchField("atlas.query",170,187,438,atlasQuery,s=>atlasQuery=s,"Name, Fachbegriff, ID oder Beschreibung");
-        Choice("atlas.group",170,235,438,categoryLabels,groupIndex,n=>groupIndex=n,"Themengruppe auswählen. Für die Volltextsuche alle Kataloge wählen.");
-        Toggle("atlas.playable",170,280,239,"Nur im Spiel",availableOnly,x=>availableOnly=x,"Nur Inhalte mit ausführbarer Spielmechanik.");
-        Button(424,282,184,34,"Alle Kataloge",()=>{groupIndex=atlasOrder=0;availableOnly=false;atlasQuery="";},size:16);
-        Choice("atlas.order",170,322,222,[$"{results.Length} Treffer","Name A – Z","Unterkategorie","Favoriten","Zuletzt angesehen"],atlasOrder,n=>atlasOrder=n,"Treffer sortieren oder auf gemerkte und kürzlich angesehene Produkte eingrenzen.");
-        int pages=Math.Max(1,(results.Length+PageSize-1)/PageSize);
-        void Page(int delta){pageIndex+=delta;MarkProduct(results[pageIndex*PageSize].Id);}
-        Button(402,324,52,32,"‹",()=>Page(-1),
-            blocked:(pageIndex>0)?null:"Du bist am Anfang der Liste.",control:"Atlas zurück");
-        T($"{pageIndex+1} / {pages}",455,340,96,16,Ink,true);
-        Button(554,324,53,32,"›",()=>Page(1),
-            blocked:(pageIndex+1<pages)?null:"Es gibt keine weiteren Einträge.",control:"Atlas weiter");
-        for(int row=0;row<PageSize&&row+pageIndex*PageSize<results.Length;row++){
-            var entry=results[row+pageIndex*PageSize];
-            int y=367+59*row;var rect=new Rect2(170,y,438,54);bool sel=entry.Id==productId;
-            var ink=RowCard(rect,"Eintrag "+entry.Id,()=>MarkProduct(entry.Id),sel,radius:10);
-            Sign(CategoryIcon(entry),196,y+27,29,sel?ink:Mint);
-            T(entry.Name,223,y+18,351,19,sel?Milk:Ink,false,true);
-            T(entry.Section+"   ·   "+(entry.Playable?"Im Spiel":"Katalog"),223,y+39,346,14,sel?Sub:Green);
-            T("›",578,y+26,22,22,sel?Ochre:Green);
-            if(!entry.Playable)Sign("lock",568,y+29,16,sel?ink:Warning);
-        }
-        if(productId==""){
-            Hint("Kein Treffer. Prüfe den Suchbegriff oder setze die Filter über „Alle Kataloge“ zurück.",685,280,616,Fade);return;
-        }
-        var card=Db.Cards[productId];
-        Box(636,184,793,594,new("edf1e8"),17);
-        T(Db.Groups[card.Category].Name+"   /   "+card.Id,663,213,382,16,Green);
-        Button(1057,199,183,35,"Produktansicht",()=>Present("atlas/"+card.Id),size:16,control:"Atlasvorschau");
-        Button(1251,199,151,35,"‹   Verlauf",()=>FocusProduct(atlasTrail.Pop()),
-            blocked:(atlasTrail.Count>0)?null:"Noch kein vorheriger Eintrag im Hofatlas.",size:16);
-        if(card.Orchard!=null)Icon(card.Orchard.Fruit,697,268,67);
-        else if(card.Container!=null||card.Cooking!=null)JarIcon(card.Cooking!=null?card.Key:card.Id,697,268,61);
-        else if(card.Category=="ware"&&Valley.Content.Goods.ContainsKey(card.Key))Icon(card.Key,697,268,61);
-        else Sign(CategoryIcon(card),697,268,54,Mint);
-        SheetLink(new(657,232,78,76),"atlas/"+card.Id);
-        T(card.Name,744,255,620,27,Ink,false,true);
-        T(card.Playable?"Im Spiel   ·   "+card.Section:"Katalog   ·   zur Planung, noch ohne Spielaktion",745,287,625,17,card.Playable?Green:Rust);
-        Hint(card.Description,663,324,731,Ink,17,22);
-        DrawLine(new(662,407),new(1402,407),Line,1);
-        Detail(card);
-        int n=(links.Length+3)/4;
-        T("Verknüpfungen   ·   "+links.Length,663,637,377,18,Green,false,true);
-        if(n>1){
-            Button(1174,620,58,33,"‹",()=>linkPage--,
-                blocked:(linkPage>0)?null:"Du bist am Anfang der Liste.",control:"Vorige Verweise");
-            T($"{linkPage+1} / {n}",1234,637,109,16,Ink,true);
-            Button(1345,620,57,33,"›",()=>linkPage++,
-                blocked:(linkPage+1<n)?null:"Es gibt keine weiteren Einträge.",control:"Weitere Verweise");
-        }
-        for(int i=0;i<4&&i+4*linkPage<links.Length;i++){
-            string to=links[i+4*linkPage];var target=Db.Cards[to];
-            LinkButton(663+i%2*375,663+i/2*49,363,41,target.Name,()=>FocusProduct(to,true),size:17,control:"Verweis "+to);
-        }
-    }
-    static string Metric(double n)=>n.ToString("0.0#",System.Globalization.CultureInfo.GetCultureInfo("de-DE"));
-    void Detail(ContentCard card){
-        if(card.Orchard is {} a){
-            T($"{HarvestWindow(a)}   ·   ab {a.First} Wachstumstagen   ·   frühestens alle {a.Interval} Tage",664,434,729,19,Green,false,true);
-            T($"{a.Alone} Früchte   ·   +{a.Bonus} bei Fremdbestäubung   ·   {a.Keep} Tage haltbar",664,469,724,18,Ink);
-            T(a.Donor?"Spendet Pollen für andere passende Sorten im Umkreis von 8 m.":"Braucht eine andere Sorte für den Bonus. Kein Pollenspender.",664,504,723,17,Fade);
-            Button(663,539,371,49,"Pflanzort wählen   ·   "+Euro.Show(a.Price),()=>{
-                App.SwitchTool("build");App.Plan="apple";App.Sapling=card.Id;App.RefreshSite();
-            },true,control:"Sorte planen");
-            Button(1047,539,353,49,"Alle Obstrezepte",()=>{atlasQuery="Obstverarbeitung";availableOnly=true;groupIndex=Array.IndexOf(categories,"rezept");});
-        }else if(card.Container is {} p){
-            T($"{p.Ml} ml   ·   {Euro.Show(p.Price)} / Stück   ·   {V.Packs.Left(card.Id)} vorrätig   ·   Regal {V.Packs.Stored} / {Valley.Rack}",663,438,732,19,Green,false,true);
-            RangeField("pack.count","Stück",663,466,402,packs,1,Valley.Rack,n=>packs=n,hint:"Ab 6 Stück desselben Typs gilt 10 % Mengenrabatt.");
-            decimal total=Valley.PackQuote(card.Id,packs);
-            string warning=S.Workshops.Count==0?"Das Regal ist mit einer Küche nutzbar. Beim Rückbau bleibt der Vorrat.":packs+V.Packs.Stored>Valley.Rack?"Zu wenig Platz im Regal. Menge reduzieren.":total>F.Money?"Zu wenig Guthaben.":"Im Fachmarkt abholen. Ab 6 Stück gibt es 10 % Rabatt.";
-            Button(1083,460,315,49,"Kaufen   ·   "+Euro.Show(total),()=>OpenStore(card.Id,packs),
-                blocked:(S.Workshops.Count>0&&packs+V.Packs.Stored<=Valley.Rack&&F.Money>=total)?null:S.Workshops.Count==0?"Baue zuerst eine Einkochküche.":$"Es sind nur noch {Valley.Rack-V.Packs.Stored} Plätze für leere Gebinde frei.",primary:true,control:"Gebinde kaufen");
-            T(warning,663,545,732,17,Ink);
-            T($"{V.Packs.Used.GetValueOrDefault(card.Id)} verbraucht   ·   Alle Gebindekäufe bisher {Euro.Show(V.Packs.Paid)}",663,580,732,17,Fade);
-        }else if(card.Cooking is {} c){
-            var b=V.ForecastBatch(card.Key,1);
-            T($"{c.Count} × Apfel   ·   2 l Wasser   ·   {b.Vessel.Name}   ·   {Nights(c.Nights)}   ·   {c.Keep} Tage haltbar",663,435,728,18,Green,false,true);
-            T($"Dorfpreis {Euro.Show(b.ProductValue)}   −   frisch {Euro.Show(b.RawValue)}   −   Ansatz und Gebinde {Euro.Show(b.Cost)}",663,469,731,17,Ink);
-            T($"{Valley.FruitName(c.Preferred)} sortenrein +1 Güte   ·   heute {Cash(b.Margin)}   ·   {Cash(b.PerNight)} / Nacht",663,501,731,16,Fade);
-            Button(663,538,356,49,b.Vessel.Name+"   ·   "+b.Empty+" im Regal",()=>FocusProduct(card.Pack,true));
-            var stove=V.By(fromStove)??S.Sites.Find(x=>x.Kind=="kitchen"&&x.Owner==0);
-            Button(1034,538,364,49,stove==null?"Küche planen":"An der Küche ansehen",()=>{
-                if(stove==null){App.SwitchTool("build");App.Plan="kitchen";App.RefreshSite();return;}
-                applePage=Array.IndexOf(Db.Recipes.Keys.ToArray(),card.Key)/2;BackToStove(stove.Id);
-            },false);
-        }else if(card.Machine is {} m){
-            string u=m.Drive=="Diesel"?"l":"kWh";
-            var est=Db.Estimate(card.Id,energyCents/100m);
-            T($"{m.Year}   ·   {m.Kw} kW   ·   {Metric(m.Width)} m   ·   {m.Hitch}   ·   Service nach {m.Interval} h   ·   {Euro.Show(m.Price)}",663,435,727,18,Green,false,true);
-            T($"{m.Drive}   ·   {m.Capacity} {u}   ·   {Metric(m.Rate)} {u}/h   ·   rechnerisch {Metric(est.Runtime)} h ohne Pause",663,468,726,17,Ink);
-            RangeField("atlas.energy","Cent / "+u,663,487,403,energyCents,0,350,x=>energyCents=x,hint:"Vergleichswert bei gleichmäßiger Last. Kein Kauf und keine Änderung der Marktpreise.");
-            T("Energie   "+Euro.Show(est.Hourly)+" / h",1098,505,294,19,Green,false,true);
-            T("Nach Leistung und Anschluss passend",663,548,710,16,Fade);
-            int i=0;
-            foreach(string k in est.Implements.Take(3))Button(663+246*i++,565,236,38,Db.Cards[k].Name,()=>FocusProduct(k,true),size:16,control:"Gerät "+k);
-        }else if(card.Attachment is {} t){
-            T($"{t.Hitch}   ·   ab {t.Kw} kW   ·   {Metric(t.Width)} m   ·   {Euro.Show(t.Price)}",663,446,730,20,Green);
-            Hint("Nach Anschluss und Nennleistung passend im Modellvergleich",663,488,712,Fade);
-            Hint(string.Join("   ·   ",Db.Groups["motor"].Entries.Where(e=>e.Machine is {} m&&m.Hitch==t.Hitch&&m.Kw>=t.Kw).Select(e=>e.Name)),663,538,718,Ink);
-        }else if(card.Id is "mittel.kompost" or "netz.pv" or "modul.kalt" or "dienst.runde"){
-            int section=card.Id switch{"mittel.kompost"=>5,"dienst.runde"=>0,_=>1};
-            string label=section switch{5=>"Zum Komposter",0=>"Dorfrunde planen",_=>"Zur Kühltechnik"};
-            Button(663,520,397,54,label,()=>OpenFreight(section),true);
-        }else if(card.Id.StartsWith("FL-")){
-            Button(663,520,397,54,"Eintrag im Pflanzenbuch öffnen",()=>OpenPlant(card.Id),true);
-        }else if(card.Category=="ware"&&Valley.Content.Goods.ContainsKey(card.Key)){
-            T($"Im Vorrat   {F.Amount(card.Key)}   ·   heutiger Dorfpreis   {Euro.Show(V.Game.Price(card.Key))}",663,443,730,19,Green,false,true);
-            if(card.Key=="apple"){
-                var batches=S.Lots.Where(l=>l.K=="apple").OrderBy(l=>l.Until).Take(3);
-                int y=482;
-                foreach(var lot in batches){T($"{Valley.FruitName(lot.Cultivar)}   ·   {lot.N} Stück   ·   bis Tag {lot.Until}",663,y,718,17,Ink);y+=29;}
-            }
-            Button(1108,548,290,43,"Handel öffnen",()=>App.Open("shop"),true);
-        }else if(card.Playable&&Spec.Buildable.Contains(card.Key)&&card.Category is "bau" or "dekor" or "netz"){
-            Button(663,505,389,51,"Standort planen",()=>{App.SwitchTool("build");App.Plan=card.Key;App.Bays=App.DepthRows=1;App.Sapling=null;App.RefreshSite();},true);
-        }else{
-            T(card.Playable?"Im Spiel verfügbar":"Katalogstudie",663,439,722,20,Green,false,true);
-            Hint(card.Playable?"Öffne die Verknüpfungen für verwandte Waren, Anbau oder Handel.":"Dieser Eintrag beschreibt einen Ausbauvorschlag. Er verändert weder deinen Bestand noch die laufende Simulation.",663,484,704,Fade);
-        }
-    }
-}
+public partial class Hud  // ↳ Definiert die Klasse Hud
+{  // ↳ Beginn von Hud
+    static BloomContent Db=>Valley.Library;  // ↳ Db liefert Valley.Library
+    static readonly string[] treeKeys=Db.Varieties.Keys.ToArray();  // ↳ Initialisiert treeKeys mit ein Array aus Db.Varieties.Keys
+    static readonly string[] treeChoices=["Apfelbaum · Hofmischung",..treeKeys.Select(id=>Db.Cards[id].Name)];  // ↳ Initialisiert treeChoices mit ["Apfelbaum · Hofmischung",..treeKeys…
+    static readonly string[] categories=["",..Db.Groups.Values.OrderBy(g=>g.Name).Select(g=>g.Id)];  // ↳ Initialisiert categories mit ["",..Db.Groups.Values.OrderBy(g=>g.Name)…
+    static readonly string[] categoryLabels=["Alle Kataloge",..categories.Skip(1).Select(c=>Db.Groups[c].Name)];  // ↳ Initialisiert categoryLabels mit ["Alle Kataloge",..categories.Skip(1)…
+    static string HarvestWindow(OrchardSpec? a)=>a?.Season switch{1=>"Sommer",2=>"Herbst",_=>"Sommer und Herbst"};  // ↳ HarvestWindow liefert den passenden Fall für a?.Season
+    string productId="",atlasQuery="",lastLookup="";  // ↳ Legt productId, atlasQuery, lastLookup vom Typ string an
+    int groupIndex,pageIndex,linkPage,fromStove,packs=1,energyCents=175;  // ↳ Legt groupIndex, pageIndex, linkPage, fromStove, packs, energyCents vom Typ int an
+    bool availableOnly;  // ↳ Legt availableOnly vom Typ bool an
+    string[] links=[];  // ↳ Initialisiert links mit []
+    ContentCard[] results=[];  // ↳ Initialisiert results mit []
+    readonly Stack<string> atlasTrail=[];  // ↳ Initialisiert atlasTrail mit []
+    const int PageSize=7;  // ↳ Initialisiert PageSize mit 7
+    internal void ResetCatalog(){  // ↳ Definiert die Aktion ResetCatalog
+        pinnedItem="";atlasOrder=plantOrder=storeOrder=0;  // ↳ Setzt pinnedItem auf ""
+        materialSite=0;checkedRecipe="";justPhase=false;showPart="";  // ↳ Setzt materialSite auf 0
+        atlasQuery=productId=lastLookup="";groupIndex=pageIndex=linkPage=fromStove=recipePage=0;  // ↳ Setzt atlasQuery auf productId=lastLookup=""
+        availableOnly=false;applePage=-1;packs=1;atlasTrail.Clear();  // ↳ Setzt availableOnly auf false
+    }  // ↳ Ende von ResetCatalog
+    void OpenCatalog(string id,int stove=0){  // ↳ Definiert die Aktion OpenCatalog
+        atlasTrail.Clear();fromStove=stove;  // ↳ Leert atlasTrail
+        FocusProduct(id);App.Open("catalog");  // ↳ Ruft FocusProduct mit id auf
+    }  // ↳ Ende von OpenCatalog
+    void FocusProduct(string id,bool remember=false){  // ↳ Definiert die Aktion FocusProduct
+        if(remember&&productId!=id&&productId!="")atlasTrail.Push(productId);  // ↳ Legt productId auf atlasTrail, falls remember&&productId!=id&&productId!=""
+        atlasOrder=0;atlasQuery="";groupIndex=Array.IndexOf(categories,Db.Cards[id].Category);availableOnly=false;  // ↳ Setzt atlasOrder auf 0
+        RefreshCards();  // ↳ Ruft RefreshCards auf
+        pageIndex=Math.Max(0,Array.FindIndex(results,e=>e.Id==id))/PageSize;  // ↳ Setzt pageIndex auf Math.Max(0,Array.FindIndex(results,e=>e.Id…
+        MarkProduct(id);  // ↳ Ruft MarkProduct mit id auf
+    }  // ↳ Ende von FocusProduct
+    void MarkProduct(string id){  // ↳ Definiert die Aktion MarkProduct
+        productId=id;linkPage=0;packs=1;  // ↳ Setzt productId auf id
+        links=id==""?[]:Db.Related(id).ToArray();  // ↳ Setzt links auf je nach id=="" entweder [] oder Db.Related(id)…
+        if(id!=""&&Db.Cards[id].Machine is {} m)energyCents=m.Drive=="Diesel"?175:32;  // ↳ Setzt energyCents auf je nach m.Drive=="Diesel" entweder 175 oder 32, falls id!=""&&Db.Cards[id].Machine is {} m
+    }  // ↳ Ende von MarkProduct
+    void RefreshCards(){  // ↳ Definiert die Aktion RefreshCards
+        string stamp=$"{groupIndex}|{availableOnly}|{atlasQuery}|{atlasOrder}";  // ↳ Initialisiert stamp mit $"{groupIndex}|{availableOnly}|{atlasQuery…
+        if(stamp==lastLookup)return;  // ↳ Beendet den Aufruf, falls stamp==lastLookup
+        var found=Db.Search(atlasQuery,categories[groupIndex],availableOnly);  // ↳ Initialisiert found mit Db.Search(atlasQuery,categories[groupIndex…
+        var library=V.HelpState.Shelf;  // ↳ Initialisiert library mit V.HelpState.Shelf
+        results=(atlasOrder switch{  // ↳ Setzt results auf ein Array aus (atlasOrder switch{ 1=>found.OrderBy(c=>c…
+            1=>found.OrderBy(c=>c.Name,StringComparer.CurrentCulture),  // ↳ Für 1 gilt found.OrderBy(c=>c.Name,StringComparer…
+            2=>found.OrderBy(c=>c.Section).ThenBy(c=>c.Name),  // ↳ Für 2 gilt found.OrderBy(c=>c.Section).ThenBy(c=>c…
+            3=>found.Where(c=>library.Bookmarks.Contains("atlas/"+c.Id)),  // ↳ Für 3 gilt die Auswahl nach (c=>library.Bookmarks.Contains("atlas/"+c…
+            4=>found.Where(c=>library.Recent.Contains("atlas/"+c.Id)).OrderBy(c=>library.Recent.IndexOf("atlas/"+c.Id)),  // ↳ Für 4 gilt found.Where(c=>library.Recent.Contains…
+            _=>found.AsEnumerable()  // ↳ Für _ gilt found.AsEnumerable()
+        }).ToArray();  // ↳ Ende von RefreshCards
+        lastLookup=stamp;pageIndex=0;  // ↳ Setzt lastLookup auf stamp
+        MarkProduct(results.FirstOrDefault()?.Id??"");  // ↳ Ruft MarkProduct auf
+    }  // ↳ Ende von RefreshCards
+    void BackToStove(int id){  // ↳ Definiert die Aktion BackToStove
+        App.Open("preserves");App.Selected=id;  // ↳ Ruft App.Open mit "preserves" auf
+    }  // ↳ Ende von BackToStove
+    void CatalogWindow(){  // ↳ Definiert die Aktion CatalogWindow
+        RefreshCards();  // ↳ Ruft RefreshCards auf
+        Modal(139,65,1322,745,$"Bloom Content    /    {Db.Groups.Count} Kataloge    /    {Db.Cards.Count} Einträge    /    {Euro.Show(F.Money)}","Hofatlas");  // ↳ Ruft Modal auf
+        TabButton(511,104,144,43,"Obstsorten",()=>FocusProduct("sort.discovery"),categories[groupIndex]=="sort");  // ↳ Ruft TabButton auf
+        TabButton(666,104,152,43,"Gebinde",()=>FocusProduct("pack.weit"),categories[groupIndex]=="pack");  // ↳ Ruft TabButton auf
+        TabButton(829,104,153,43,"Maschinen",()=>FocusProduct("motor.a42"),categories[groupIndex]=="motor");  // ↳ Ruft TabButton auf
+        LinkButton(993,104,174,43,"Pflanzenbuch",()=>OpenPlant(productId.StartsWith("FL-")?productId:"FL-004"));  // ↳ Ruft LinkButton auf
+        LinkButton(1178,104,169,43,fromStove>0?"Zur Küche":"Zum Handel",()=>{if(fromStove>0)BackToStove(fromStove);else App.Open("shop");},false);  // ↳ Ruft LinkButton auf
+        SearchField("atlas.query",170,187,438,atlasQuery,s=>atlasQuery=s,"Name, Fachbegriff, ID oder Beschreibung");  // ↳ Ruft SearchField auf
+        Choice("atlas.group",170,235,438,categoryLabels,groupIndex,n=>groupIndex=n,"Themengruppe auswählen. Für die Volltextsuche alle Kataloge wählen.");  // ↳ Ruft Choice auf
+        Toggle("atlas.playable",170,280,239,"Nur im Spiel",availableOnly,x=>availableOnly=x,"Nur Inhalte mit ausführbarer Spielmechanik.");  // ↳ Ruft Toggle auf
+        Button(424,282,184,34,"Alle Kataloge",()=>{groupIndex=atlasOrder=0;availableOnly=false;atlasQuery="";},size:16);  // ↳ Bietet „Alle Kataloge“ als Aktion an
+        Choice("atlas.order",170,322,222,[$"{results.Length} Treffer","Name A – Z","Unterkategorie","Favoriten","Zuletzt angesehen"],atlasOrder,n=>atlasOrder=n,"Treffer sortieren oder auf gemerkte und kürzlich angesehene Produkte eingrenzen.");  // ↳ Ruft Choice auf
+        int pages=Math.Max(1,(results.Length+PageSize-1)/PageSize);  // ↳ Initialisiert pages mit den größeren Wert aus (1,(results.Length+PageSize-1)/PageSize)
+        void Page(int delta){pageIndex+=delta;MarkProduct(results[pageIndex*PageSize].Id);}  // ↳ Definiert die lokale Funktion Page
+        Button(402,324,52,32,"‹",()=>Page(-1),  // ↳ Bietet „‹“ als Aktion an
+            blocked:(pageIndex>0)?null:"Du bist am Anfang der Liste.",control:"Atlas zurück");  // ↳ Übergibt (pageIndex>0)?null:"Du bist am Anfang der…
+        T($"{pageIndex+1} / {pages}",455,340,96,16,Ink,true);  // ↳ Ruft T auf
+        Button(554,324,53,32,"›",()=>Page(1),  // ↳ Bietet „›“ als Aktion an
+            blocked:(pageIndex+1<pages)?null:"Es gibt keine weiteren Einträge.",control:"Atlas weiter");  // ↳ Übergibt (pageIndex+1<pages)?null:"Es gibt keine…
+        for(int row=0;row<PageSize&&row+pageIndex*PageSize<results.Length;row++){  // ↳ Wiederholt den Schritt, solange row<PageSize&&row+pageIndex*PageSize<resul…
+            var entry=results[row+pageIndex*PageSize];  // ↳ Initialisiert entry mit results[row+pageIndex*PageSize]
+            int y=367+59*row;var rect=new Rect2(170,y,438,54);bool sel=entry.Id==productId;  // ↳ Initialisiert y mit 367+59*row
+            var ink=RowCard(rect,"Eintrag "+entry.Id,()=>MarkProduct(entry.Id),sel,radius:10);  // ↳ Initialisiert ink mit RowCard(rect,"Eintrag "+entry.Id,()…
+            Sign(CategoryIcon(entry),196,y+27,29,sel?ink:Mint);  // ↳ Ruft Sign auf
+            T(entry.Name,223,y+18,351,19,sel?Milk:Ink,false,true);  // ↳ Ruft T auf
+            T(entry.Section+"   ·   "+(entry.Playable?"Im Spiel":"Katalog"),223,y+39,346,14,sel?Sub:Green);  // ↳ Ruft T auf
+            T("›",578,y+26,22,22,sel?Ochre:Green);  // ↳ Zeichnet den Text „›“
+            if(!entry.Playable)Sign("lock",568,y+29,16,sel?ink:Warning);  // ↳ Ruft Sign auf, falls !entry.Playable
+        }  // ↳ Ende von Zählschleife
+        if(productId==""){  // ↳ Führt den Zweig aus, wenn productId==""
+            Hint("Kein Treffer. Prüfe den Suchbegriff oder setze die Filter über „Alle Kataloge“ zurück.",685,280,616,Fade);return;  // ↳ Ruft Hint auf
+        }  // ↳ Ende von Bedingung productId==""
+        var card=Db.Cards[productId];  // ↳ Initialisiert card mit Db.Cards[productId]
+        Box(636,184,793,594,new("edf1e8"),17);  // ↳ Ruft Box auf
+        T(Db.Groups[card.Category].Name+"   /   "+card.Id,663,213,382,16,Green);  // ↳ Ruft T auf
+        Button(1057,199,183,35,"Produktansicht",()=>Present("atlas/"+card.Id),size:16,control:"Atlasvorschau");  // ↳ Bietet „Produktansicht“ als Aktion an
+        Button(1251,199,151,35,"‹   Verlauf",()=>FocusProduct(atlasTrail.Pop()),  // ↳ Bietet „‹  Verlauf“ als Aktion an
+            blocked:(atlasTrail.Count>0)?null:"Noch kein vorheriger Eintrag im Hofatlas.",size:16);  // ↳ Übergibt (atlasTrail.Count>0)?null:"Noch kein…
+        if(card.Orchard!=null)Icon(card.Orchard.Fruit,697,268,67);  // ↳ Ruft Icon auf, falls card.Orchard!=null
+        else if(card.Container!=null||card.Cooking!=null)JarIcon(card.Cooking!=null?card.Key:card.Id,697,268,61);  // ↳ Sonst gilt die Bedingung card.Container!=null||card.Cooking!=null
+        else if(card.Category=="ware"&&Valley.Content.Goods.ContainsKey(card.Key))Icon(card.Key,697,268,61);  // ↳ Sonst gilt die Bedingung card.Category=="ware"&&Valley.Content…
+        else Sign(CategoryIcon(card),697,268,54,Mint);  // ↳ Führt den Alternativzweig aus
+        SheetLink(new(657,232,78,76),"atlas/"+card.Id);  // ↳ Ruft SheetLink auf
+        T(card.Name,744,255,620,27,Ink,false,true);  // ↳ Ruft T auf
+        T(card.Playable?"Im Spiel   ·   "+card.Section:"Katalog   ·   zur Planung, noch ohne Spielaktion",745,287,625,17,card.Playable?Green:Rust);  // ↳ Ruft T auf
+        Hint(card.Description,663,324,731,Ink,17,22);  // ↳ Ruft Hint auf
+        DrawLine(new(662,407),new(1402,407),Line,1);  // ↳ Ruft DrawLine auf
+        Detail(card);  // ↳ Ruft Detail mit card auf
+        int n=(links.Length+3)/4;  // ↳ Initialisiert n mit (links.Length+3)/4
+        T("Verknüpfungen   ·   "+links.Length,663,637,377,18,Green,false,true);  // ↳ Ruft T auf
+        if(n>1){  // ↳ Führt den Zweig aus, wenn n>1
+            Button(1174,620,58,33,"‹",()=>linkPage--,  // ↳ Bietet „‹“ als Aktion an
+                blocked:(linkPage>0)?null:"Du bist am Anfang der Liste.",control:"Vorige Verweise");  // ↳ Übergibt (linkPage>0)?null:"Du bist am Anfang der…
+            T($"{linkPage+1} / {n}",1234,637,109,16,Ink,true);  // ↳ Ruft T auf
+            Button(1345,620,57,33,"›",()=>linkPage++,  // ↳ Bietet „›“ als Aktion an
+                blocked:(linkPage+1<n)?null:"Es gibt keine weiteren Einträge.",control:"Weitere Verweise");  // ↳ Übergibt (linkPage+1<n)?null:"Es gibt keine…
+        }  // ↳ Ende von Bedingung n>1
+        for(int i=0;i<4&&i+4*linkPage<links.Length;i++){  // ↳ Wiederholt den Schritt, solange i<4&&i+4*linkPage<links.Length
+            string to=links[i+4*linkPage];var target=Db.Cards[to];  // ↳ Initialisiert to mit links[i+4*linkPage]
+            LinkButton(663+i%2*375,663+i/2*49,363,41,target.Name,()=>FocusProduct(to,true),size:17,control:"Verweis "+to);  // ↳ Ruft LinkButton auf
+        }  // ↳ Ende von Zählschleife
+    }  // ↳ Ende von CatalogWindow
+    static string Metric(double n)=>n.ToString("0.0#",System.Globalization.CultureInfo.GetCultureInfo("de-DE"));  // ↳ Metric liefert n.ToString("0.0#",System.Globalization…
+    void Detail(ContentCard card){  // ↳ Definiert die Aktion Detail
+        if(card.Orchard is {} a){  // ↳ Führt den Zweig aus, wenn card.Orchard is {} a
+            T($"{HarvestWindow(a)}   ·   ab {a.First} Wachstumstagen   ·   frühestens alle {a.Interval} Tage",664,434,729,19,Green,false,true);  // ↳ Ruft T auf
+            T($"{a.Alone} Früchte   ·   +{a.Bonus} bei Fremdbestäubung   ·   {a.Keep} Tage haltbar",664,469,724,18,Ink);  // ↳ Ruft T auf
+            T(a.Donor?"Spendet Pollen für andere passende Sorten im Umkreis von 8 m.":"Braucht eine andere Sorte für den Bonus. Kein Pollenspender.",664,504,723,17,Fade);  // ↳ Ruft T auf
+            Button(663,539,371,49,"Pflanzort wählen   ·   "+Euro.Show(a.Price),()=>{  // ↳ Bietet „Sorte planen“ als Aktion an
+                App.SwitchTool("build");App.Plan="apple";App.Sapling=card.Id;App.RefreshSite();  // ↳ Ruft App.SwitchTool mit "build" auf
+            },true,control:"Sorte planen");  // ↳ Ende von anonyme Funktion
+            Button(1047,539,353,49,"Alle Obstrezepte",()=>{atlasQuery="Obstverarbeitung";availableOnly=true;groupIndex=Array.IndexOf(categories,"rezept");});  // ↳ Bietet „Alle Obstrezepte“ als Aktion an
+        }else if(card.Container is {} p){  // ↳ Ende von Bedingung card.Orchard is {} a
+            T($"{p.Ml} ml   ·   {Euro.Show(p.Price)} / Stück   ·   {V.Packs.Left(card.Id)} vorrätig   ·   Regal {V.Packs.Stored} / {Valley.Rack}",663,438,732,19,Green,false,true);  // ↳ Ruft T auf
+            RangeField("pack.count","Stück",663,466,402,packs,1,Valley.Rack,n=>packs=n,hint:"Ab 6 Stück desselben Typs gilt 10 % Mengenrabatt.");  // ↳ Ruft RangeField auf
+            decimal total=Valley.PackQuote(card.Id,packs);  // ↳ Initialisiert total mit Valley.PackQuote(card.Id,packs)
+            string warning=S.Workshops.Count==0?"Das Regal ist mit einer Küche nutzbar. Beim Rückbau bleibt der Vorrat.":packs+V.Packs.Stored>Valley.Rack?"Zu wenig Platz im Regal. Menge reduzieren.":total>F.Money?"Zu wenig Guthaben.":"Im Fachmarkt abholen. Ab 6 Stück gibt es 10 % Rabatt.";  // ↳ Initialisiert warning mit je nach S.Workshops.Count==0 entweder "Das Regal ist… oder packs+V.Packs…
+            Button(1083,460,315,49,"Kaufen   ·   "+Euro.Show(total),()=>OpenStore(card.Id,packs),  // ↳ Bietet „Gebinde kaufen“ als Aktion an
+                blocked:(S.Workshops.Count>0&&packs+V.Packs.Stored<=Valley.Rack&&F.Money>=total)?null:S.Workshops.Count==0?"Baue zuerst eine Einkochküche.":$"Es sind nur noch {Valley.Rack-V.Packs.Stored} Plätze für leere Gebinde frei.",primary:true,control:"Gebinde kaufen");  // ↳ Übergibt (S.Workshops.Count>0&&packs+V.Packs…
+            T(warning,663,545,732,17,Ink);  // ↳ Ruft T auf
+            T($"{V.Packs.Used.GetValueOrDefault(card.Id)} verbraucht   ·   Alle Gebindekäufe bisher {Euro.Show(V.Packs.Paid)}",663,580,732,17,Fade);  // ↳ Ruft T auf
+        }else if(card.Cooking is {} c){  // ↳ Ende von Bedingung card.Container is {} p
+            var b=V.ForecastBatch(card.Key,1);  // ↳ Initialisiert b mit V.ForecastBatch(card.Key,1)
+            T($"{c.Count} × Apfel   ·   2 l Wasser   ·   {b.Vessel.Name}   ·   {Nights(c.Nights)}   ·   {c.Keep} Tage haltbar",663,435,728,18,Green,false,true);  // ↳ Ruft T auf
+            T($"Dorfpreis {Euro.Show(b.ProductValue)}   −   frisch {Euro.Show(b.RawValue)}   −   Ansatz und Gebinde {Euro.Show(b.Cost)}",663,469,731,17,Ink);  // ↳ Ruft T auf
+            T($"{Valley.FruitName(c.Preferred)} sortenrein +1 Güte   ·   heute {Cash(b.Margin)}   ·   {Cash(b.PerNight)} / Nacht",663,501,731,16,Fade);  // ↳ Ruft T auf
+            Button(663,538,356,49,b.Vessel.Name+"   ·   "+b.Empty+" im Regal",()=>FocusProduct(card.Pack,true));  // ↳ Ruft Button auf
+            var stove=V.By(fromStove)??S.Sites.Find(x=>x.Kind=="kitchen"&&x.Owner==0);  // ↳ Initialisiert stove mit V.By(fromStove) oder ersatzweise S.Sites.Find(x=>x…
+            Button(1034,538,364,49,stove==null?"Küche planen":"An der Küche ansehen",()=>{  // ↳ Ruft Button auf
+                if(stove==null){App.SwitchTool("build");App.Plan="kitchen";App.RefreshSite();return;}  // ↳ Führt den Zweig aus, wenn stove==null
+                applePage=Array.IndexOf(Db.Recipes.Keys.ToArray(),card.Key)/2;BackToStove(stove.Id);  // ↳ Setzt applePage auf Array.IndexOf(Db.Recipes.Keys.ToArray()…
+            },false);  // ↳ Ende von anonyme Funktion
+        }else if(card.Machine is {} m){  // ↳ Ende von Bedingung card.Cooking is {} c
+            string u=m.Drive=="Diesel"?"l":"kWh";  // ↳ Initialisiert u mit je nach m.Drive=="Diesel" entweder "l" oder "kWh"
+            var est=Db.Estimate(card.Id,energyCents/100m);  // ↳ Initialisiert est mit Db.Estimate(card.Id,energyCents/100m)
+            T($"{m.Year}   ·   {m.Kw} kW   ·   {Metric(m.Width)} m   ·   {m.Hitch}   ·   Service nach {m.Interval} h   ·   {Euro.Show(m.Price)}",663,435,727,18,Green,false,true);  // ↳ Ruft T auf
+            T($"{m.Drive}   ·   {m.Capacity} {u}   ·   {Metric(m.Rate)} {u}/h   ·   rechnerisch {Metric(est.Runtime)} h ohne Pause",663,468,726,17,Ink);  // ↳ Ruft T auf
+            RangeField("atlas.energy","Cent / "+u,663,487,403,energyCents,0,350,x=>energyCents=x,hint:"Vergleichswert bei gleichmäßiger Last. Kein Kauf und keine Änderung der Marktpreise.");  // ↳ Ruft RangeField auf
+            T("Energie   "+Euro.Show(est.Hourly)+" / h",1098,505,294,19,Green,false,true);  // ↳ Ruft T auf
+            T("Nach Leistung und Anschluss passend",663,548,710,16,Fade);  // ↳ Zeichnet den Text „Nach Leistung und Anschluss passend“
+            int i=0;  // ↳ Initialisiert i mit 0
+            foreach(string k in est.Implements.Take(3))Button(663+246*i++,565,236,38,Db.Cards[k].Name,()=>FocusProduct(k,true),size:16,control:"Gerät "+k);  // ↳ Verarbeitet jedes k aus est.Implements.Take(3)
+        }else if(card.Attachment is {} t){  // ↳ Ende von Bedingung card.Machine is {} m
+            T($"{t.Hitch}   ·   ab {t.Kw} kW   ·   {Metric(t.Width)} m   ·   {Euro.Show(t.Price)}",663,446,730,20,Green);  // ↳ Ruft T auf
+            Hint("Nach Anschluss und Nennleistung passend im Modellvergleich",663,488,712,Fade);  // ↳ Zeigt den Hinweis „Nach Anschluss und Nennleistung passend im Modellvergleich“
+            Hint(string.Join("   ·   ",Db.Groups["motor"].Entries.Where(e=>e.Machine is {} m&&m.Hitch==t.Hitch&&m.Kw>=t.Kw).Select(e=>e.Name)),663,538,718,Ink);  // ↳ Ruft Hint auf
+        }else if(card.Id is "mittel.kompost" or "netz.pv" or "modul.kalt" or "dienst.runde"){  // ↳ Ende von Bedingung card.Attachment is {} t
+            int section=card.Id switch{"mittel.kompost"=>5,"dienst.runde"=>0,_=>1};  // ↳ Initialisiert section mit den passenden Fall für card.Id
+            string label=section switch{5=>"Zum Komposter",0=>"Dorfrunde planen",_=>"Zur Kühltechnik"};  // ↳ Initialisiert label mit den passenden Fall für section
+            Button(663,520,397,54,label,()=>OpenFreight(section),true);  // ↳ Ruft Button auf
+        }else if(card.Id.StartsWith("FL-")){  // ↳ Ende von Bedingung card.Id is "mittel.kompost" or…
+            Button(663,520,397,54,"Eintrag im Pflanzenbuch öffnen",()=>OpenPlant(card.Id),true);  // ↳ Bietet „Eintrag im Pflanzenbuch öffnen“ als Aktion an
+        }else if(card.Category=="ware"&&Valley.Content.Goods.ContainsKey(card.Key)){  // ↳ Ende von Bedingung card.Id.StartsWith("FL-")
+            T($"Im Vorrat   {F.Amount(card.Key)}   ·   heutiger Dorfpreis   {Euro.Show(V.Game.Price(card.Key))}",663,443,730,19,Green,false,true);  // ↳ Ruft T auf
+            if(card.Key=="apple"){  // ↳ Führt den Zweig aus, wenn card.Key=="apple"
+                var batches=S.Lots.Where(l=>l.K=="apple").OrderBy(l=>l.Until).Take(3);  // ↳ Initialisiert batches mit S.Lots.Where(l=>l.K=="apple").OrderBy(l=>l…
+                int y=482;  // ↳ Initialisiert y mit 482
+                foreach(var lot in batches){T($"{Valley.FruitName(lot.Cultivar)}   ·   {lot.N} Stück   ·   bis Tag {lot.Until}",663,y,718,17,Ink);y+=29;}  // ↳ Verarbeitet jedes lot aus batches
+            }  // ↳ Ende von Bedingung card.Key=="apple"
+            Button(1108,548,290,43,"Handel öffnen",()=>App.Open("shop"),true);  // ↳ Bietet „Handel öffnen“ als Aktion an
+        }else if(card.Playable&&Spec.Buildable.Contains(card.Key)&&card.Category is "bau" or "dekor" or "netz"){  // ↳ Ende von Bedingung card.Category=="ware"&&Valley…
+            Button(663,505,389,51,"Standort planen",()=>{App.SwitchTool("build");App.Plan=card.Key;App.Bays=App.DepthRows=1;App.Sapling=null;App.RefreshSite();},true);  // ↳ Bietet „Standort planen“ als Aktion an
+        }else{  // ↳ Ende von Bedingung card.Playable&&Spec.Buildable…
+            T(card.Playable?"Im Spiel verfügbar":"Katalogstudie",663,439,722,20,Green,false,true);  // ↳ Ruft T auf
+            Hint(card.Playable?"Öffne die Verknüpfungen für verwandte Waren, Anbau oder Handel.":"Dieser Eintrag beschreibt einen Ausbauvorschlag. Er verändert weder deinen Bestand noch die laufende Simulation.",663,484,704,Fade);  // ↳ Ruft Hint auf
+        }  // ↳ Ende von Alternativzweig
+    }  // ↳ Ende von Detail
+}  // ↳ Ende von Hud

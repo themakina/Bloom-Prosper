@@ -1,290 +1,290 @@
-using Godot;
-using Bloom;
-namespace Tal;
+using Godot;  // ↳ Importiert Godot
+using Bloom;  // ↳ Importiert Bloom
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public partial class Hud
-{
-    int hallTab,rackCount=1,cartPage,cartTarget;
-    string useItem="";
-    string rackKey="pea",compareRack="";
-    bool singleJourney;
-    Valley? walkSession;
-    static readonly string[] hallSteps=["Wagen","Regal","Kasse","Ausgabe","Route"];
-    bool Walking=>V.Player.Next!=null||V.Player.Jobs.Count>0;
-    void BeginVisit(){
-        if(walkSession==V)return;
-        walkSession=V;cartPage=cartTarget=0;rackCount=1;rackKey="pea";compareRack="";
-        editLimit=null;singleJourney=false;splitTour=false;tourPhase=V.Cart?.NextOnly??false;
-        cartTarget=V.Cart?.Yard??0;routeCache=null;markStop=null;
-        guideTour=false;useItem="";
-    }
-    void EnterHall(string key="",int yard=0){
-        BeginVisit();
-        App.Open("hall");
-        if(yard!=0)cartTarget=yard;
-        if(key!=""){ShowBay(key);return;}
-        if(V.PendingPurchase!=null){SelectHall(3);return;}
-        if(ShoppingNow||V.Cart!=null&&V.ShoppingTarget(cartTarget,tourPhase).Count!=0){ShowTour();return;}
-        if(V.Cart!=null){SelectHall(V.Player.At==V.Hall.Checkout?2:1);return;}
-        SelectHall(0);
-        if(!Walking&&V.Player.At!=V.Hall.Service)WalkShop(V.Hall.Service);
-    }
-    void WalkShop(Cell goal){
-        if(!App.Act(V.Order("walk",goal)))return;
-        View.Track(V.Player);View.Distance=10;View.Pitch=1.03f;View.Yaw=-V.Hall.Turn*Mathf.Pi*.5f;
-    }
-    void SelectHall(int tab){
-        editLimit=null;hallTab=tab;cartPage=0;markStop=null;
-        if(tab==4){ShowTour();return;}
-        var point=tab switch{0=>V.Hall.Service,1=>V.Hall.Bay(rackKey).Access,2=>V.Hall.Checkout,_=>V.Hall.Dock};
-        View.ShelfView(point);
-        View.Centre.Mark(V.Hall,point,tab==1?Valley.RangeGoods[rackKey].Name:hallSteps[tab]);
-    }
-    void ShowBay(string key){
-        rackKey=key;
-        var needed=V.ShoppingTarget(cartTarget,tourPhase).FirstOrDefault(l=>l.Key==key)?.Units;
-        rackCount=Math.Clamp((needed??1)-V.InCart(key),1,Valley.RangeGoods[key].Shelf);
-        SelectHall(1);
-    }
-    internal void MarketObject(Cell c,bool inspect=false){
-        BeginVisit();
-        var h=V.Hall;var q=h.Local(c);
-        if(App.Panel!="hall"){App.Open("hall");hallTab=0;}
-        if(h.Bay(c) is {} bay)ShowBay(bay.Product);
-        else if(c==h.Carts||c==h.Service)SelectHall(0);
-        else if(c==h.Counter||c==h.Checkout||c==h.World(45,5))SelectHall(2);
-        else if(q is {X:>=42 and <=44,Z:>=8 and <=10})SelectHall(3);
-        else if(q.X==43&&q.Z is 1 or 2){
-            SelectHall(0);
-            if(!inspect&&!Walking)WalkShop(h.Indoors(V.Player.At)?h.World(41,1):h.Service);
-        }else if(!V.Map.Free(c)){
-            App.Tell("Hier stehen Wände oder Lagerregale. Den Gang vor dem Regal auswählen.");return;
-        }else if(inspect)View.ShelfView(c);
-        else if(!Walking)WalkShop(c);
-        else App.Tell("Noch unterwegs. Bei Bedarf den Weg im Arbeitsplan stoppen.");
-    }
-    void HallPanel(){
-        BeginVisit();
-        if(cartTarget!=0&&V.By(cartTarget)?.Kind!="yard"){cartTarget=0;tourPhase=false;}
-        var cart=V.Cart;
-        bool atHall=V.Hall.Indoors(V.Player.At);
-        Side("Fachmarkt   /   "+S.Village,hallTab switch{0=>"Willkommen",1=>"Am Regal",2=>"Einkauf",4=>"Einkaufsroute",_=>"Warenausgabe"},577);
-        int x=Left;
-        for(int i=0;i<hallSteps.Length;i++){
-            int tab=i,width=i==3?77:i==0?66:62;
-            TabButton(x,220,width,35,hallSteps[i],()=>SelectHall(tab),tab==hallTab,size:15,control:"Gang "+tab,
-                advice:i==4?"Liste, Weg und Gewicht prüfen. Auf Wunsch mehrere Regale in einem Gang besuchen.":null);
-            x+=width+4;
-        }
-        if(editLimit!=null&&cart!=null&&!Walking){CartLimitPanel();return;}
-        if(hallTab==0){
-            bool withList=V.ShoppingTarget(cartTarget,tourPhase).Count>0;
-            var best=withList?V.SuggestedCart(cartTarget,tourPhase):null;
-            T(withList?best==null?"Liste auf mehrere Wagen aufteilen":"Für die Liste reicht ein "+best:"Kostenlos ausleihen   ·   nur im Markt",Left,279,Span,17,Green);
-            int y=305;
-            foreach(var size in Enum.GetValues<CartSize>()){
-                var q=Valley.LoadOf(size,cart?.Lines??[]);
-                ChoiceButton(Left,y,Span,41,$"{size}    ·    {q.MaxKg} kg   /   {q.MaxLitres} l",()=>{
-                    if(!App.Act(V.TakeCart(size)))return;
-                    if(withList&&guideTour)ShowTour();else ShowBay(rackKey);
-                },cart?.Size==size,V.Player.At==V.Hall.Service&&!Walking&&q.Fits,size:17,control:"Wagen "+size,
-                    advice:Walking?"Warte, bis die Person am Ziel ist.":V.Player.At!=V.Hall.Service?"Gehe zuerst zur Wagenstation.":!q.Fits?"Gewicht oder Volumen zu groß. Stelle Ware zurück oder wähle einen größeren Wagen.":"Kostenlose Leihe im Markt. Keine Änderung der Tragkraft am Hof.");
-                y+=49;
-            }
-            if(V.Player.At!=V.Hall.Service||Walking)
-                Button(Left,508,Span,42,Walking?"Zur laufenden Arbeit":"Zur Wagenstation gehen",()=>{
-                    if(Walking)View.Track(V.Player);else WalkShop(V.Hall.Service);
-                },true,control:"Zur Wagenstation");
-            else if(cart!=null)
-                Button(Left,508,Span,42,"Leeren Wagen zurückgeben",()=>App.Act(V.TakeCart(null)),false,cart.Lines.Count==0,advice:"Stelle alle Waren zurück oder bezahle an der Kasse.");
-            else T("Wähle jetzt einen Korb oder Wagen.",Left,527,Span,17,Ink);
-            Hint(Walking?(App.Paused?"Pausiert. Oben mit 1× weitergehen.":"Die Türen öffnen auf dem Weg automatisch. Erst an der Station einen Wagen nehmen."):
-                "Regal anklicken, einpacken und an der Kasse bezahlen. Dein Wagen bleibt beim Verlassen im Markt.",Left,574,Span,Fade,16,19);
-        }else if(hallTab==1)RackPanel(atHall);
-        else if(hallTab==2)TillPanel();
-        else if(hallTab==4)TourPanel();
-        else DockPanel();
-        Button(Left,644,169,35,"Katalog & Suche",()=>{OpenStore();product=rackKey;storeQty=shoppingList.Find(l=>l.Key==product)?.Units??1;},size:15,control:"Regalsuche");
-        Button(Left+177,644,170,35,Walking?"Person folgen":"Haus ansehen",()=>{
-            if(Walking)View.Track(V.Player);else{App.Open("");App.GoHome();}
-        },size:16);
-    }
-    void RackPanel(bool atHall){
-        var product=Valley.RangeGoods[rackKey];var slot=V.Hall.Bay(rackKey);
-        int stock=V.OnDisplay(rackKey);
-        Icon(ProductIcon(product),Left+24,296,44);
-        T(product.Name,Left+57,282,Span-58,21,Ink,false,true);
-        T($"Gang {slot.Run+1:00}   ·   {product.Kind}   ·   {stock} vorrätig",Left+57,310,Span-58,16,Green);
-        Hint(product.Use,Left,338,Span,Fade,15,17);
-        RangeField("hall.count","Stück",Left,378,Span,rackCount,1,product.Shelf,n=>rackCount=n);
-        T($"{Metric(product.Grams*rackCount/1000d)} kg   ·   {Metric(product.Millilitres*rackCount/1000d)} l   ·   {Euro.Show(V.ShelfPrice(rackKey,rackCount))}",Left,437,Span,19,Green);
-        string why=V.ShelfBlock(rackKey,rackCount);
-        if(!atHall||V.Cart==null){
-            Button(Left,461,Span,40,V.Cart==null?"Wagen am Eingang holen":"Zum Markt gehen",()=>{
-                SelectHall(0);if(!Walking&&V.Player.At!=V.Hall.Service)WalkShop(V.Hall.Service);
-            },
-                blocked:(!Walking)?null:"Die Figur ist beschäftigt. Prüfe den Arbeitsplan.",primary:true);
-        }else{
-            Button(Left,461,168,40,"Einpacken",()=>Fetch(false),true,why=="",control:"Einpacken",advice:why!=""?why:"Reserviert die Menge erst am Regal. Bezahlt wird an der Kasse.");
-            Button(Left+177,461,170,40,"Zurückstellen",()=>Fetch(true),false,V.ShelfBlock(rackKey,rackCount,true)=="",size:16,control:"Rückgabe",advice:V.ShelfBlock(rackKey,rackCount,true) is {Length:>0} block?block:"Gibt die Menge am Regal wieder zum Verkauf frei.");
-        }
-        Hint(RackStatus(),Left,522,Span,why!=""?Rust:Fade,15,17);
-        if(compareRack!=""&&compareRack!=rackKey){
-            var other=Valley.RangeGoods[compareRack];
-            T($"Vergleich   {other.Name}   ·   {Euro.Show(V.ShelfPrice(compareRack,1))} / Stk."+(V.Off(compareRack)>0?"   ·   "+V.OfferTag(compareRack):""),Left,569,Span,16,Ink);
-        }else T(RackPrice(),Left,569,Span,16,Ink);
-        string? need=V.ShoppingTarget(cartTarget,tourPhase).FirstOrDefault(l=>V.InCart(l.Key)<l.Units)?.Key;
-        SwitchButton(Left,590,129,39,compareRack==rackKey?"Lösen":"Vergleichen",()=>compareRack=compareRack==rackKey?"":rackKey,compareRack==rackKey,size:15);
-        Button(Left+136,590,211,39,need==null?"Wagen & Kasse":"Liste   ›   "+Valley.RangeGoods[need].Name,()=>{
-            if(need==null)SelectHall(2);else ShowBay(need);
-        },size:16,control:"Liste weiter");
-        void Fetch(bool back){
-            if(App.Act(V.FetchItem(rackKey,rackCount,back)))View.Track(V.Player);
-        }
-    }
+public partial class Hud  // ↳ Definiert die Klasse Hud
+{  // ↳ Beginn von Hud
+    int hallTab,rackCount=1,cartPage,cartTarget;  // ↳ Legt hallTab, rackCount, cartPage, cartTarget vom Typ int an
+    string useItem="";  // ↳ Initialisiert useItem mit ""
+    string rackKey="pea",compareRack="";  // ↳ Legt rackKey, compareRack vom Typ string an
+    bool singleJourney;  // ↳ Legt singleJourney vom Typ bool an
+    Valley? walkSession;  // ↳ Legt walkSession vom Typ Valley? an
+    static readonly string[] hallSteps=["Wagen","Regal","Kasse","Ausgabe","Route"];  // ↳ Initialisiert hallSteps mit ["Wagen","Regal","Kasse","Ausgabe","Route"…
+    bool Walking=>V.Player.Next!=null||V.Player.Jobs.Count>0;  // ↳ Walking liefert V.Player.Next!=null||V.Player.Jobs.Count>0
+    void BeginVisit(){  // ↳ Definiert die Aktion BeginVisit
+        if(walkSession==V)return;  // ↳ Beendet den Aufruf, falls walkSession==V
+        walkSession=V;cartPage=cartTarget=0;rackCount=1;rackKey="pea";compareRack="";  // ↳ Setzt walkSession auf V
+        editLimit=null;singleJourney=false;splitTour=false;tourPhase=V.Cart?.NextOnly??false;  // ↳ Setzt editLimit auf null
+        cartTarget=V.Cart?.Yard??0;routeCache=null;markStop=null;  // ↳ Setzt cartTarget auf V.Cart?.Yard oder ersatzweise 0
+        guideTour=false;useItem="";  // ↳ Setzt guideTour auf false
+    }  // ↳ Ende von BeginVisit
+    void EnterHall(string key="",int yard=0){  // ↳ Definiert die Aktion EnterHall
+        BeginVisit();  // ↳ Ruft BeginVisit auf
+        App.Open("hall");  // ↳ Ruft App.Open mit "hall" auf
+        if(yard!=0)cartTarget=yard;  // ↳ Setzt cartTarget auf yard, falls yard!=0
+        if(key!=""){ShowBay(key);return;}  // ↳ Führt den Zweig aus, wenn key!=""
+        if(V.PendingPurchase!=null){SelectHall(3);return;}  // ↳ Führt den Zweig aus, wenn V.PendingPurchase!=null
+        if(ShoppingNow||V.Cart!=null&&V.ShoppingTarget(cartTarget,tourPhase).Count!=0){ShowTour();return;}  // ↳ Führt den Zweig aus, wenn ShoppingNow||V.Cart!=null&&V…
+        if(V.Cart!=null){SelectHall(V.Player.At==V.Hall.Checkout?2:1);return;}  // ↳ Führt den Zweig aus, wenn V.Cart!=null
+        SelectHall(0);  // ↳ Ruft SelectHall mit 0 auf
+        if(!Walking&&V.Player.At!=V.Hall.Service)WalkShop(V.Hall.Service);  // ↳ Ruft WalkShop mit V.Hall.Service auf, falls !Walking&&V.Player.At!=V.Hall.Service
+    }  // ↳ Ende von EnterHall
+    void WalkShop(Cell goal){  // ↳ Definiert die Aktion WalkShop
+        if(!App.Act(V.Order("walk",goal)))return;  // ↳ Beendet den Aufruf, falls !App.Act(V.Order("walk",goal))
+        View.Track(V.Player);View.Distance=10;View.Pitch=1.03f;View.Yaw=-V.Hall.Turn*Mathf.Pi*.5f;  // ↳ Ruft View.Track mit V.Player auf
+    }  // ↳ Ende von WalkShop
+    void SelectHall(int tab){  // ↳ Definiert die Aktion SelectHall
+        editLimit=null;hallTab=tab;cartPage=0;markStop=null;  // ↳ Setzt editLimit auf null
+        if(tab==4){ShowTour();return;}  // ↳ Führt den Zweig aus, wenn tab==4
+        var point=tab switch{0=>V.Hall.Service,1=>V.Hall.Bay(rackKey).Access,2=>V.Hall.Checkout,_=>V.Hall.Dock};  // ↳ Initialisiert point mit den passenden Fall für tab
+        View.ShelfView(point);  // ↳ Ruft View.ShelfView mit point auf
+        View.Centre.Mark(V.Hall,point,tab==1?Valley.RangeGoods[rackKey].Name:hallSteps[tab]);  // ↳ Ruft View.Centre.Mark auf
+    }  // ↳ Ende von SelectHall
+    void ShowBay(string key){  // ↳ Definiert die Aktion ShowBay
+        rackKey=key;  // ↳ Setzt rackKey auf key
+        var needed=V.ShoppingTarget(cartTarget,tourPhase).FirstOrDefault(l=>l.Key==key)?.Units;  // ↳ Initialisiert needed mit V.ShoppingTarget(cartTarget,tourPhase)…
+        rackCount=Math.Clamp((needed??1)-V.InCart(key),1,Valley.RangeGoods[key].Shelf);  // ↳ Setzt rackCount auf den begrenzten Wert aus ((needed??1)-V.InCart(key),1,Valley…
+        SelectHall(1);  // ↳ Ruft SelectHall mit 1 auf
+    }  // ↳ Ende von ShowBay
+    internal void MarketObject(Cell c,bool inspect=false){  // ↳ Definiert die Aktion MarketObject
+        BeginVisit();  // ↳ Ruft BeginVisit auf
+        var h=V.Hall;var q=h.Local(c);  // ↳ Initialisiert h mit V.Hall
+        if(App.Panel!="hall"){App.Open("hall");hallTab=0;}  // ↳ Führt den Zweig aus, wenn App.Panel!="hall"
+        if(h.Bay(c) is {} bay)ShowBay(bay.Product);  // ↳ Ruft ShowBay mit bay.Product auf, falls h.Bay(c) is {} bay
+        else if(c==h.Carts||c==h.Service)SelectHall(0);  // ↳ Sonst gilt die Bedingung c==h.Carts||c==h.Service
+        else if(c==h.Counter||c==h.Checkout||c==h.World(45,5))SelectHall(2);  // ↳ Sonst gilt die Bedingung c==h.Counter||c==h.Checkout||c==h.World(45…
+        else if(q is {X:>=42 and <=44,Z:>=8 and <=10})SelectHall(3);  // ↳ Sonst gilt die Bedingung q is {X:>=42 and <=44,Z:>=8 and <=10}
+        else if(q.X==43&&q.Z is 1 or 2){  // ↳ Sonst gilt die Bedingung q.X==43&&q.Z is 1 or 2
+            SelectHall(0);  // ↳ Ruft SelectHall mit 0 auf
+            if(!inspect&&!Walking)WalkShop(h.Indoors(V.Player.At)?h.World(41,1):h.Service);  // ↳ Ruft WalkShop auf, falls !inspect&&!Walking
+        }else if(!V.Map.Free(c)){  // ↳ Ende von Bedingung q.X==43&&q.Z is 1 or 2
+            App.Tell("Hier stehen Wände oder Lagerregale. Den Gang vor dem Regal auswählen.");return;  // ↳ Ruft App.Tell auf
+        }else if(inspect)View.ShelfView(c);  // ↳ Ende von Bedingung !V.Map.Free(c)
+        else if(!Walking)WalkShop(c);  // ↳ Sonst gilt die Bedingung !Walking
+        else App.Tell("Noch unterwegs. Bei Bedarf den Weg im Arbeitsplan stoppen.");  // ↳ Führt den Alternativzweig aus
+    }  // ↳ Ende von MarketObject
+    void HallPanel(){  // ↳ Definiert die Aktion HallPanel
+        BeginVisit();  // ↳ Ruft BeginVisit auf
+        if(cartTarget!=0&&V.By(cartTarget)?.Kind!="yard"){cartTarget=0;tourPhase=false;}  // ↳ Führt den Zweig aus, wenn cartTarget!=0&&V.By(cartTarget)?.Kind!…
+        var cart=V.Cart;  // ↳ Initialisiert cart mit V.Cart
+        bool atHall=V.Hall.Indoors(V.Player.At);  // ↳ Initialisiert atHall mit V.Hall.Indoors(V.Player.At)
+        Side("Fachmarkt   /   "+S.Village,hallTab switch{0=>"Willkommen",1=>"Am Regal",2=>"Einkauf",4=>"Einkaufsroute",_=>"Warenausgabe"},577);  // ↳ Ruft Side auf
+        int x=Left;  // ↳ Initialisiert x mit Left
+        for(int i=0;i<hallSteps.Length;i++){  // ↳ Wiederholt den Schritt, solange i<hallSteps.Length
+            int tab=i,width=i==3?77:i==0?66:62;  // ↳ Legt tab, width vom Typ int an
+            TabButton(x,220,width,35,hallSteps[i],()=>SelectHall(tab),tab==hallTab,size:15,control:"Gang "+tab,  // ↳ Ruft TabButton auf
+                advice:i==4?"Liste, Weg und Gewicht prüfen. Auf Wunsch mehrere Regale in einem Gang besuchen.":null);  // ↳ Übergibt i==4?"Liste, Weg und Gewicht prüfen. Auf…
+            x+=width+4;  // ↳ Ergänzt x um width+4
+        }  // ↳ Ende von Zählschleife
+        if(editLimit!=null&&cart!=null&&!Walking){CartLimitPanel();return;}  // ↳ Führt den Zweig aus, wenn editLimit!=null&&cart!=null&&!Walking
+        if(hallTab==0){  // ↳ Führt den Zweig aus, wenn hallTab==0
+            bool withList=V.ShoppingTarget(cartTarget,tourPhase).Count>0;  // ↳ Initialisiert withList mit V.ShoppingTarget(cartTarget,tourPhase)…
+            var best=withList?V.SuggestedCart(cartTarget,tourPhase):null;  // ↳ Initialisiert best mit je nach withList entweder V.SuggestedCart… oder null
+            T(withList?best==null?"Liste auf mehrere Wagen aufteilen":"Für die Liste reicht ein "+best:"Kostenlos ausleihen   ·   nur im Markt",Left,279,Span,17,Green);  // ↳ Ruft T auf
+            int y=305;  // ↳ Initialisiert y mit 305
+            foreach(var size in Enum.GetValues<CartSize>()){  // ↳ Verarbeitet jedes size aus Enum.GetValues<CartSize>()
+                var q=Valley.LoadOf(size,cart?.Lines??[]);  // ↳ Initialisiert q mit Valley.LoadOf(size,cart?.Lines??[])
+                ChoiceButton(Left,y,Span,41,$"{size}    ·    {q.MaxKg} kg   /   {q.MaxLitres} l",()=>{  // ↳ Ruft ChoiceButton auf
+                    if(!App.Act(V.TakeCart(size)))return;  // ↳ Beendet den Aufruf, falls !App.Act(V.TakeCart(size))
+                    if(withList&&guideTour)ShowTour();else ShowBay(rackKey);  // ↳ Ruft ShowTour auf, falls withList&&guideTour
+                },cart?.Size==size,V.Player.At==V.Hall.Service&&!Walking&&q.Fits,size:17,control:"Wagen "+size,  // ↳ Ende von anonyme Funktion
+                    advice:Walking?"Warte, bis die Person am Ziel ist.":V.Player.At!=V.Hall.Service?"Gehe zuerst zur Wagenstation.":!q.Fits?"Gewicht oder Volumen zu groß. Stelle Ware zurück oder wähle einen größeren Wagen.":"Kostenlose Leihe im Markt. Keine Änderung der Tragkraft am Hof.");  // ↳ Übergibt Walking?"Warte, bis die Person am Ziel ist…
+                y+=49;  // ↳ Ergänzt y um 49
+            }  // ↳ Ende von Schleife über Enum.GetValues<CartSize>()
+            if(V.Player.At!=V.Hall.Service||Walking)  // ↳ Bietet „Zur Wagenstation“ als Aktion an, falls V.Player.At!=V.Hall.Service||Walking
+                Button(Left,508,Span,42,Walking?"Zur laufenden Arbeit":"Zur Wagenstation gehen",()=>{  // ↳ Bietet „Zur Wagenstation“ als Aktion an
+                    if(Walking)View.Track(V.Player);else WalkShop(V.Hall.Service);  // ↳ Ruft View.Track mit V.Player auf, falls Walking
+                },true,control:"Zur Wagenstation");  // ↳ Ende von anonyme Funktion
+            else if(cart!=null)  // ↳ Sonst gilt die Bedingung cart!=null
+                Button(Left,508,Span,42,"Leeren Wagen zurückgeben",()=>App.Act(V.TakeCart(null)),false,cart.Lines.Count==0,advice:"Stelle alle Waren zurück oder bezahle an der Kasse.");  // ↳ Bietet „Leeren Wagen zurückgeben“ als Aktion an
+            else T("Wähle jetzt einen Korb oder Wagen.",Left,527,Span,17,Ink);  // ↳ Führt den Alternativzweig aus
+            Hint(Walking?(App.Paused?"Pausiert. Oben mit 1× weitergehen.":"Die Türen öffnen auf dem Weg automatisch. Erst an der Station einen Wagen nehmen."):  // ↳ Ruft Hint auf
+                "Regal anklicken, einpacken und an der Kasse bezahlen. Dein Wagen bleibt beim Verlassen im Markt.",Left,574,Span,Fade,16,19);  // ↳ Ergänzt die Argumente von Hint
+        }else if(hallTab==1)RackPanel(atHall);  // ↳ Ende von Bedingung hallTab==0
+        else if(hallTab==2)TillPanel();  // ↳ Sonst gilt die Bedingung hallTab==2
+        else if(hallTab==4)TourPanel();  // ↳ Sonst gilt die Bedingung hallTab==4
+        else DockPanel();  // ↳ Führt den Alternativzweig aus
+        Button(Left,644,169,35,"Katalog & Suche",()=>{OpenStore();product=rackKey;storeQty=shoppingList.Find(l=>l.Key==product)?.Units??1;},size:15,control:"Regalsuche");  // ↳ Bietet „Katalog & Suche“ als Aktion an
+        Button(Left+177,644,170,35,Walking?"Person folgen":"Haus ansehen",()=>{  // ↳ Ruft Button auf
+            if(Walking)View.Track(V.Player);else{App.Open("");App.GoHome();}  // ↳ Ruft View.Track mit V.Player auf, falls Walking
+        },size:16);  // ↳ Ende von anonyme Funktion
+    }  // ↳ Ende von HallPanel
+    void RackPanel(bool atHall){  // ↳ Definiert die Aktion RackPanel
+        var product=Valley.RangeGoods[rackKey];var slot=V.Hall.Bay(rackKey);  // ↳ Initialisiert product mit Valley.RangeGoods[rackKey]
+        int stock=V.OnDisplay(rackKey);  // ↳ Initialisiert stock mit V.OnDisplay(rackKey)
+        Icon(ProductIcon(product),Left+24,296,44);  // ↳ Ruft Icon auf
+        T(product.Name,Left+57,282,Span-58,21,Ink,false,true);  // ↳ Ruft T auf
+        T($"Gang {slot.Run+1:00}   ·   {product.Kind}   ·   {stock} vorrätig",Left+57,310,Span-58,16,Green);  // ↳ Ruft T auf
+        Hint(product.Use,Left,338,Span,Fade,15,17);  // ↳ Ruft Hint auf
+        RangeField("hall.count","Stück",Left,378,Span,rackCount,1,product.Shelf,n=>rackCount=n);  // ↳ Ruft RangeField auf
+        T($"{Metric(product.Grams*rackCount/1000d)} kg   ·   {Metric(product.Millilitres*rackCount/1000d)} l   ·   {Euro.Show(V.ShelfPrice(rackKey,rackCount))}",Left,437,Span,19,Green);  // ↳ Ruft T auf
+        string why=V.ShelfBlock(rackKey,rackCount);  // ↳ Initialisiert why mit V.ShelfBlock(rackKey,rackCount)
+        if(!atHall||V.Cart==null){  // ↳ Führt den Zweig aus, wenn !atHall||V.Cart==null
+            Button(Left,461,Span,40,V.Cart==null?"Wagen am Eingang holen":"Zum Markt gehen",()=>{  // ↳ Ruft Button auf
+                SelectHall(0);if(!Walking&&V.Player.At!=V.Hall.Service)WalkShop(V.Hall.Service);  // ↳ Ruft SelectHall mit 0 auf
+            },  // ↳ Ende von anonyme Funktion
+                blocked:(!Walking)?null:"Die Figur ist beschäftigt. Prüfe den Arbeitsplan.",primary:true);  // ↳ Übergibt (!Walking)?null:"Die Figur ist beschäftigt…
+        }else{  // ↳ Ende von Bedingung !atHall||V.Cart==null
+            Button(Left,461,168,40,"Einpacken",()=>Fetch(false),true,why=="",control:"Einpacken",advice:why!=""?why:"Reserviert die Menge erst am Regal. Bezahlt wird an der Kasse.");  // ↳ Bietet „Einpacken“ als Aktion an
+            Button(Left+177,461,170,40,"Zurückstellen",()=>Fetch(true),false,V.ShelfBlock(rackKey,rackCount,true)=="",size:16,control:"Rückgabe",advice:V.ShelfBlock(rackKey,rackCount,true) is {Length:>0} block?block:"Gibt die Menge am Regal wieder zum Verkauf frei.");  // ↳ Bietet „Zurückstellen“ als Aktion an
+        }  // ↳ Ende von Alternativzweig
+        Hint(RackStatus(),Left,522,Span,why!=""?Rust:Fade,15,17);  // ↳ Ruft Hint auf
+        if(compareRack!=""&&compareRack!=rackKey){  // ↳ Führt den Zweig aus, wenn compareRack!=""&&compareRack!=rackKey
+            var other=Valley.RangeGoods[compareRack];  // ↳ Initialisiert other mit Valley.RangeGoods[compareRack]
+            T($"Vergleich   {other.Name}   ·   {Euro.Show(V.ShelfPrice(compareRack,1))} / Stk."+(V.Off(compareRack)>0?"   ·   "+V.OfferTag(compareRack):""),Left,569,Span,16,Ink);  // ↳ Ruft T auf
+        }else T(RackPrice(),Left,569,Span,16,Ink);  // ↳ Ende von Bedingung compareRack!=""&&compareRack!…
+        string? need=V.ShoppingTarget(cartTarget,tourPhase).FirstOrDefault(l=>V.InCart(l.Key)<l.Units)?.Key;  // ↳ Initialisiert need mit V.ShoppingTarget(cartTarget,tourPhase)…
+        SwitchButton(Left,590,129,39,compareRack==rackKey?"Lösen":"Vergleichen",()=>compareRack=compareRack==rackKey?"":rackKey,compareRack==rackKey,size:15);  // ↳ Ruft SwitchButton auf
+        Button(Left+136,590,211,39,need==null?"Wagen & Kasse":"Liste   ›   "+Valley.RangeGoods[need].Name,()=>{  // ↳ Bietet „Liste weiter“ als Aktion an
+            if(need==null)SelectHall(2);else ShowBay(need);  // ↳ Ruft SelectHall mit 2 auf, falls need==null
+        },size:16,control:"Liste weiter");  // ↳ Ende von anonyme Funktion
+        void Fetch(bool back){  // ↳ Definiert die lokale Funktion Fetch
+            if(App.Act(V.FetchItem(rackKey,rackCount,back)))View.Track(V.Player);  // ↳ Ruft View.Track mit V.Player auf, falls App.Act(V.FetchItem(rackKey,rackCount…
+        }  // ↳ Ende von Fetch
+    }  // ↳ Ende von RackPanel
     // The price line of the rack. On offer days it names the end of the offer and the list price.
-    internal string RackPrice()=>V.Off(rackKey)>0?
-        $"{V.OfferNote(rackKey)}   ·   {Euro.Show(V.ShelfPrice(rackKey,1))} statt {Euro.Show(V.ListPrice(rackKey,1))}":
-        $"Einzelpreis   {Euro.Show(V.ShelfPrice(rackKey,1))}    ·    {V.InCart(rackKey)} im Wagen";
+    internal string RackPrice()=>V.Off(rackKey)>0?  // ↳ RackPrice liefert je nach V.Off(rackKey)>0 entweder $"{V.OfferNote… oder $"Einzelpreis…
+        $"{V.OfferNote(rackKey)}   ·   {Euro.Show(V.ShelfPrice(rackKey,1))} statt {Euro.Show(V.ListPrice(rackKey,1))}":  // ↳ Ergänzt die Deklaration von RackPrice
+        $"Einzelpreis   {Euro.Show(V.ShelfPrice(rackKey,1))}    ·    {V.InCart(rackKey)} im Wagen";  // ↳ Ergänzt die Deklaration von RackPrice
     // The line below the rack buttons: the reason for a block, a villager on the way or the next delivery.
-    internal string RackStatus(){
-        string why=V.ShelfBlock(rackKey,rackCount);
-        if(why!="")return why;
+    internal string RackStatus(){  // ↳ Definiert RackStatus mit Rückgabetyp string
+        string why=V.ShelfBlock(rackKey,rackCount);  // ↳ Initialisiert why mit V.ShelfBlock(rackKey,rackCount)
+        if(why!="")return why;  // ↳ Liefert why, falls why!=""
         // Someone from the village is heading for this rack. With little stock the first one there gets the pack.
-        if(V.ShopperFor(rackKey) is {} rival)return $"{rival.Name} ist auf dem Weg zu diesem Regal. Wer zuerst dort ist, bekommt die Packung.";
+        if(V.ShopperFor(rackKey) is {} rival)return $"{rival.Name} ist auf dem Weg zu diesem Regal. Wer zuerst dort ist, bekommt die Packung.";  // ↳ Liefert $"{rival.Name} ist auf dem Weg zu diesem…, falls V.ShopperFor(rackKey) is {} rival
         // A rack that lacks packs says when the supplier fills it again.
-        string restock=V.RestockNote(rackKey);
-        return restock!=""?$"Im Wagen {V.InCart(rackKey)} · am Hof {V.InStore(rackKey)}. {restock}":
-            $"Im Wagen {V.InCart(rackKey)} · am Hof {V.InStore(rackKey)} · Zahlung erst an der Kasse.";
-    }
+        string restock=V.RestockNote(rackKey);  // ↳ Initialisiert restock mit V.RestockNote(rackKey)
+        return restock!=""?$"Im Wagen {V.InCart(rackKey)} · am Hof {V.InStore(rackKey)}. {restock}":  // ↳ Liefert je nach restock!="" entweder $"Im Wagen {V… oder $"Im Wagen {V…
+            $"Im Wagen {V.InCart(rackKey)} · am Hof {V.InStore(rackKey)} · Zahlung erst an der Kasse.";  // ↳ Vervollständigt den Rückgabewert von RackStatus
+    }  // ↳ Ende von RackStatus
     // The line at the single till in words. Empty while the farm neither waits nor keeps anyone waiting.
-    internal string TillLineNote(){
-        var line=V.TillLine;int place=V.TillPlace(0);
-        if(place>0)return $"Platz {place+1} in der Schlange · {S.People[line[place-1]].Name} ist vor dir. Du rückst automatisch auf.";
-        if(place==0&&line.Count>1)return $"{S.People[line[1]].Name} wartet hinter dir und geht nach einer Weile ohne Einkauf.";
-        if(place<0&&line.Count==1)return $"{S.People[line[0]].Name} bezahlt gerade. Mit Ware stellst du dich hinten an.";
-        if(place<0&&line.Count>1)return $"{line.Count} Kunden stehen an der Kasse an. Mit Ware stellst du dich hinten an.";
-        return "";
-    }
-    void TillPanel(){
-        var cart=V.Cart;
-        var q=V.TillQuote(cartTarget);
-        T(cart!=null?$"{cart.Size}   ·   {q.Lines.Sum(l=>l.Units)} Stück":"Dein Wagen ist leer",Left,279,Span,20,Ink,false,true);
-        if(V.Cart is {} c){
-            var load=Valley.LoadOf(c.Size,c.Lines);
-            T($"{Metric(q.Grams/1000d)} / {load.MaxKg} kg    ·    {Metric(q.Millilitres/1000d)} / {load.MaxLitres} l",Left,306,Span,16,Green);
-        }
-        LinesPanel(q.Lines,325);
-        var sites=S.Sites.Where(b=>b.Kind=="yard").ToList();
-        if(sites.Count>0)Choice("hall.target",Left,455,Span,["Zum Hauslager",..sites.Select(b=>b.Spec.Name+" "+b.Id)],
-            1+sites.FindIndex(b=>b.Id==cartTarget),i=>{cartTarget=i==0?0:sites[i-1].Id;tourPhase=false;},"Nur passende Materialien direkt zur Baustelle liefern.");
-        else T("Ziel    ·    Hauslager",Left,472,Span,16,Fade);
-        T($"{Euro.Show(q.Cost)}    ·    Rest {Euro.Show(F.Money-q.Cost)}",Left,517,cart==null?Span:232,16,Ink);
-        if(cart!=null)SwitchButton(Left+237,499,110,33,cart.Limit is {} cap?Euro.Show(cap):"Limit",ChooseLimit,cart.Limit!=null,!Walking,size:14,control:"Kassenlimit",advice:Walking?"Beende den Weg zuerst.":"Betrag für den Wagen festlegen oder lösen.");
-        bool here=V.Player.At==V.Hall.Checkout&&!Walking;
-        string line=TillLineNote();
-        bool waiting=V.TillPlace(0)>0;
-        Hint(waiting?line:Walking?"Noch unterwegs. Bezahlen erst an der Kasse.":q.Block!=""?q.Block:line!=""?line:
-            "Die bezahlte Ware wartet an der Ausgabe. Transport ist ein eigener Schritt.",Left,544,Span,q.Block!=""&&!waiting?Rust:Fade,15,18);
-        if(q.Lines.Length==0)Button(Left,590,Span,41,"Zu den Regalen",()=>SelectHall(1),true);
-        else if(waiting)CancelButton(Left,590,Span,41,"Schlange verlassen",()=>{
-            V.Cancel();App.Act(Result.Yes("Du hast die Schlange verlassen. Deine Ware bleibt im Wagen."));
-        },control:"Schlange verlassen",advice:"Gibt deinen Platz frei. Du kannst dich später wieder anstellen.");
-        else if(!here)Button(Left,590,Span,41,"Zur Kasse gehen",()=>WalkShop(V.Hall.Checkout),true,!Walking,control:"Kassenweg",advice:Walking?"Die Person ist noch unterwegs.":
-            V.TillLine.Count>0?"Zur Kasse gehen. Du stellst dich hinten an und bezahlst erst nach deiner Bestätigung.":"Zur Kasse gehen. Du bezahlst erst nach deiner Bestätigung.");
-        else ConfirmButton(Left,590,Span,41,"Bezahlen   ·   "+Euro.Show(q.Cost),()=>{
-            if(!App.Act(V.PayAtTill(q),true))return;
-            if(App.Sound)App.Audio.Delivery();
-            SelectHall(3);
-        },true,q.Block=="",control:"An der Kasse bezahlen",advice:q.Block!=""?q.Block:"Bucht den angezeigten Betrag und legt die Ware an der Ausgabe bereit.");
-    }
-    void LinesPanel(IReadOnlyList<ReceiptLine> lines,int y){
-        int pages=Math.Max(1,(lines.Count+2)/3);
-        cartPage=Math.Clamp(cartPage,0,pages-1);
-        foreach(var l in lines.Skip(cartPage*3).Take(3)){
-            int width=pages>1?289:Span;
-            bool delivered=hallTab==3&&V.PendingPurchase==null;
-            ChoiceButton(Left,y,width,35,$"{l.Units} × {Valley.RangeGoods[l.Key].Name}     {Euro.Show(l.Price)}",()=>{
-                if(delivered)useItem=l.Key;else ShowBay(l.Key);
-            },delivered&&l.Key==useItem,size:15,control:"Wagenposten "+l.Key,advice:delivered?"Zeigt die Verwendung der Ware am Hof.":"Zeigt das Regal im Markt.");
-            y+=40;
-        }
-        if(pages>1){
-            Button(Left+296,325,51,35,"‹",()=>cartPage--,
-                blocked:(cartPage>0)?null:"Du bist am Anfang der Liste.");
-            T($"{cartPage+1}/{pages}",Left+296,383,51,15,Ink,true);
-            Button(Left+296,405,51,35,"›",()=>cartPage++,
-                blocked:(cartPage+1<pages)?null:"Es gibt keine weiteren Einträge.");
-        }
-    }
-    void DockPanel(){
-        var o=V.PendingPurchase;
-        if(o==null){
-            if(S.Retail?.LastSlip is {} r){
-                T($"Letzter Beleg   ·   Tag {r.Day}    ·    {Euro.Show(r.Lines.Sum(l=>l.Price))}",Left,286,Span,19,Ink);
-                if(!r.Lines.Any(l=>l.Key==useItem))useItem=r.Lines[0].Key;
-                LinesPanel(r.Lines,325);
-                var use=Valley.RangeGoods[useItem];
-                Hint("Entladen · "+use.Name+" · "+use.Use,Left,460,Span,Green,15,17);
-                Button(Left,534,Span,43,"Beleg als neue Liste öffnen",()=>{
-                    OpenStore();shoppingList=r.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList();RefreshCart();
-                },control:"Nachbestellen");
-                if(V.By(r.Yard) is {Kind:"yard"} yard)
-                    Button(Left,585,Span,42,"Zur Baustelle",()=>App.Inspect(yard.Id,true),true);
-                else SupplyLink(useItem,Left,585,Span);
-            }else Hint("Hier werden bezahlte Einkäufe verladen. Nimm dir zuerst einen Wagen am Eingang.",Left,303,Span,Fade);
-            return;
-        }
-        T(V.JourneyName(o.Leg,o.Yard),Left,281,Span,19,Ink,false,true);
-        T($"Beleg   ·   Tag {o.Day}   ·   {Euro.Show(o.Lines.Sum(l=>l.Price))}",Left,310,Span,16,Green);
-        LinesPanel(o.Lines,325);
-        T($"{o.Total()-o.Delivered-o.OnBoard} bereit   ·   {o.OnBoard} unterwegs   ·   {o.Delivered} entladen",Left,469,Span,16,Ink);
-        int delivered=o.Delivered;
-        if(o.Carrier>=0){
-            int who=o.Carrier,onBoard=o.OnBoard;
-            string name=who==0?"Du":V.Helper.Name;
-            bool waiting=onBoard==0;
-            Hint(o.Courier?"Mira liefert die bezahlte Handladung. Die Fahrt endet am Ziel.":
-                waiting?name+" · Bis zur Verladung kann die Fahrt neu zugeteilt werden.":
-                name+(o.Repeat?" · Weitere Fahrten folgen automatisch.":" · Die Ladung wird noch entladen. Der Rest wartet hier."),
-                Left,501,Span,Fade,16,19);
-            Button(Left,553,Span,39,waiting&&!o.Courier?"Abholung freigeben":"Weitere Fahrten stoppen",
-                ()=>App.Act(V.PausePickup(o,delivered,who,onBoard)),
-                blocked:!o.Courier&&(waiting||o.Repeat)?null:"Die laufende Ladung wird noch entladen.",
-                size:16,control:"Fahrten pausieren");
-            Button(Left,598,Span,35,"Zum Transport",()=>View.Track(S.People[who]),true,size:16);
-            return;
-        }
-        var route=CachedRoute(o);
-        if(route.Block!="")Hint(route.Block,Left,498,Span,Rust,15,18);
-        else{
-            var load=route.Loads[0];
-            T($"{route.Loads.Length} Fahrten · {Metric(route.Metres)} m · ca. {Math.Ceiling(route.Minutes)} Min.",Left,497,Span,16,Green);
-            T($"Zuerst {load.Units} Stk.   {Metric(load.Grams/1000d)} / {route.Kg} kg   {Metric(load.Millilitres/1000d)} / {route.Litres} l",Left,520,Span,16,Fade);
-        }
-        SwitchButton(Left,543,168,37,singleJourney?"Nur eine Fahrt":"Alle Fahrten",()=>singleJourney=!singleJourney,
-            blocked:(route.Loads.Length>1)?null:"Alles passt in eine einzige Fahrt.",on:singleJourney,size:16);
-        Button(Left+177,543,170,37,"Transport planen",()=>OpenStore(),size:16);
-        int n=V.CourierUnits;
-        if(n>0)Button(Left+172,590,175,42,$"Mira · {n} Stk. · 3,50 €",()=>{
-            if(App.Act(V.BookCourier(o,delivered),true))View.Track(V.Helper);
-        },false,F.Money>=Valley.CourierFee,size:15,control:"Einzellieferung",advice:F.Money<Valley.CourierFee?"Das Geld für die Einzelfahrt fehlt. Selbst abholen kostet nichts.":"Mira liefert eine Handladung. Restmengen bleiben abholbereit.");
-        else if(V.Shift){
-            bool free=S.Trips<4&&V.Helper.Jobs.Count==0&&V.Helper.Next==null;
-            Button(Left+172,590,175,42,$"Mira · {4-S.Trips} Wege",()=>{
-                if(App.Act(V.AssignPickup(o,delivered,true,!singleJourney),true))View.Track(V.Helper);
-            },enabled:free,size:15,control:"Mira ab Rampe",
-                advice:free?"In der gebuchten Schicht abholen lassen.":"Kein Weg in dieser Schicht frei.");
-        }
-        Button(Left,590,n>0||V.Shift?165:Span,42,"Selbst verladen",()=>{
-            if(App.Act(V.AssignPickup(o,delivered,false,!singleJourney),true))View.Track(V.Player);
-        },true,route.Block=="",size:17,control:"Ab Rampe",advice:route.Block!=""?route.Block:"Arbeitszeit für Hinweg, Verladung, Heimweg und Entladung einplanen.");
-    }
-    (CollectOrder Order,int Rev,Cell At,Cell? Next,bool Busy,HaulEstimate Path)? dockRoute;
-    HaulEstimate CachedRoute(CollectOrder o){
-        if(dockRoute is {} r&&r.Order==o&&r.Rev==V.Revision&&r.At==V.Player.At&&r.Next==V.Player.Next&&r.Busy==Walking)return r.Path;
-        var path=V.EstimateHaul(null,false);
-        dockRoute=(o,V.Revision,V.Player.At,V.Player.Next,Walking,path);
-        return path;
-    }
-}
+    internal string TillLineNote(){  // ↳ Definiert TillLineNote mit Rückgabetyp string
+        var line=V.TillLine;int place=V.TillPlace(0);  // ↳ Initialisiert line mit V.TillLine
+        if(place>0)return $"Platz {place+1} in der Schlange · {S.People[line[place-1]].Name} ist vor dir. Du rückst automatisch auf.";  // ↳ Liefert $"Platz {place+1} in der Schlange · {S…, falls place>0
+        if(place==0&&line.Count>1)return $"{S.People[line[1]].Name} wartet hinter dir und geht nach einer Weile ohne Einkauf.";  // ↳ Liefert $"{S.People[line[1]].Name} wartet hinter…, falls place==0&&line.Count>1
+        if(place<0&&line.Count==1)return $"{S.People[line[0]].Name} bezahlt gerade. Mit Ware stellst du dich hinten an.";  // ↳ Liefert $"{S.People[line[0]].Name} bezahlt gerade.…, falls place<0&&line.Count==1
+        if(place<0&&line.Count>1)return $"{line.Count} Kunden stehen an der Kasse an. Mit Ware stellst du dich hinten an.";  // ↳ Liefert $"{line.Count} Kunden stehen an der Kasse…, falls place<0&&line.Count>1
+        return "";  // ↳ Liefert ""
+    }  // ↳ Ende von TillLineNote
+    void TillPanel(){  // ↳ Definiert die Aktion TillPanel
+        var cart=V.Cart;  // ↳ Initialisiert cart mit V.Cart
+        var q=V.TillQuote(cartTarget);  // ↳ Initialisiert q mit V.TillQuote(cartTarget)
+        T(cart!=null?$"{cart.Size}   ·   {q.Lines.Sum(l=>l.Units)} Stück":"Dein Wagen ist leer",Left,279,Span,20,Ink,false,true);  // ↳ Ruft T auf
+        if(V.Cart is {} c){  // ↳ Führt den Zweig aus, wenn V.Cart is {} c
+            var load=Valley.LoadOf(c.Size,c.Lines);  // ↳ Initialisiert load mit Valley.LoadOf(c.Size,c.Lines)
+            T($"{Metric(q.Grams/1000d)} / {load.MaxKg} kg    ·    {Metric(q.Millilitres/1000d)} / {load.MaxLitres} l",Left,306,Span,16,Green);  // ↳ Ruft T auf
+        }  // ↳ Ende von Bedingung V.Cart is {} c
+        LinesPanel(q.Lines,325);  // ↳ Ruft LinesPanel auf
+        var sites=S.Sites.Where(b=>b.Kind=="yard").ToList();  // ↳ Initialisiert sites mit eine Liste aus S.Sites.Where(b=>b.Kind=="yard")
+        if(sites.Count>0)Choice("hall.target",Left,455,Span,["Zum Hauslager",..sites.Select(b=>b.Spec.Name+" "+b.Id)],  // ↳ Ruft Choice auf, falls sites.Count>0
+            1+sites.FindIndex(b=>b.Id==cartTarget),i=>{cartTarget=i==0?0:sites[i-1].Id;tourPhase=false;},"Nur passende Materialien direkt zur Baustelle liefern.");  // ↳ Übergibt 1+sites.FindIndex(b=>b.Id==cartTarget)
+        else T("Ziel    ·    Hauslager",Left,472,Span,16,Fade);  // ↳ Führt den Alternativzweig aus
+        T($"{Euro.Show(q.Cost)}    ·    Rest {Euro.Show(F.Money-q.Cost)}",Left,517,cart==null?Span:232,16,Ink);  // ↳ Ruft T auf
+        if(cart!=null)SwitchButton(Left+237,499,110,33,cart.Limit is {} cap?Euro.Show(cap):"Limit",ChooseLimit,cart.Limit!=null,!Walking,size:14,control:"Kassenlimit",advice:Walking?"Beende den Weg zuerst.":"Betrag für den Wagen festlegen oder lösen.");  // ↳ Ruft SwitchButton auf, falls cart!=null
+        bool here=V.Player.At==V.Hall.Checkout&&!Walking;  // ↳ Initialisiert here mit V.Player.At==V.Hall.Checkout&&!Walking
+        string line=TillLineNote();  // ↳ Initialisiert line mit TillLineNote()
+        bool waiting=V.TillPlace(0)>0;  // ↳ Initialisiert waiting mit V.TillPlace(0)>0
+        Hint(waiting?line:Walking?"Noch unterwegs. Bezahlen erst an der Kasse.":q.Block!=""?q.Block:line!=""?line:  // ↳ Ruft Hint auf
+            "Die bezahlte Ware wartet an der Ausgabe. Transport ist ein eigener Schritt.",Left,544,Span,q.Block!=""&&!waiting?Rust:Fade,15,18);  // ↳ Ergänzt die Argumente von Hint
+        if(q.Lines.Length==0)Button(Left,590,Span,41,"Zu den Regalen",()=>SelectHall(1),true);  // ↳ Bietet „Zu den Regalen“ als Aktion an, falls q.Lines.Length==0
+        else if(waiting)CancelButton(Left,590,Span,41,"Schlange verlassen",()=>{  // ↳ Sonst gilt die Bedingung waiting
+            V.Cancel();App.Act(Result.Yes("Du hast die Schlange verlassen. Deine Ware bleibt im Wagen."));  // ↳ Ruft V.Cancel auf
+        },control:"Schlange verlassen",advice:"Gibt deinen Platz frei. Du kannst dich später wieder anstellen.");  // ↳ Ende von anonyme Funktion
+        else if(!here)Button(Left,590,Span,41,"Zur Kasse gehen",()=>WalkShop(V.Hall.Checkout),true,!Walking,control:"Kassenweg",advice:Walking?"Die Person ist noch unterwegs.":  // ↳ Sonst gilt die Bedingung !here
+            V.TillLine.Count>0?"Zur Kasse gehen. Du stellst dich hinten an und bezahlst erst nach deiner Bestätigung.":"Zur Kasse gehen. Du bezahlst erst nach deiner Bestätigung.");  // ↳ Verknüpft die Teilausdrücke mit >
+        else ConfirmButton(Left,590,Span,41,"Bezahlen   ·   "+Euro.Show(q.Cost),()=>{  // ↳ Führt den Alternativzweig aus
+            if(!App.Act(V.PayAtTill(q),true))return;  // ↳ Beendet den Aufruf, falls !App.Act(V.PayAtTill(q),true)
+            if(App.Sound)App.Audio.Delivery();  // ↳ Ruft App.Audio.Delivery auf, falls App.Sound
+            SelectHall(3);  // ↳ Ruft SelectHall mit 3 auf
+        },true,q.Block=="",control:"An der Kasse bezahlen",advice:q.Block!=""?q.Block:"Bucht den angezeigten Betrag und legt die Ware an der Ausgabe bereit.");  // ↳ Ende von anonyme Funktion
+    }  // ↳ Ende von TillPanel
+    void LinesPanel(IReadOnlyList<ReceiptLine> lines,int y){  // ↳ Definiert die Aktion LinesPanel
+        int pages=Math.Max(1,(lines.Count+2)/3);  // ↳ Initialisiert pages mit den größeren Wert aus (1,(lines.Count+2)/3)
+        cartPage=Math.Clamp(cartPage,0,pages-1);  // ↳ Setzt cartPage auf den begrenzten Wert aus (cartPage,0,pages-1)
+        foreach(var l in lines.Skip(cartPage*3).Take(3)){  // ↳ Verarbeitet jedes l aus lines.Skip(cartPage*3).Take(3)
+            int width=pages>1?289:Span;  // ↳ Initialisiert width mit je nach pages>1 entweder 289 oder Span
+            bool delivered=hallTab==3&&V.PendingPurchase==null;  // ↳ Initialisiert delivered mit hallTab==3&&V.PendingPurchase==null
+            ChoiceButton(Left,y,width,35,$"{l.Units} × {Valley.RangeGoods[l.Key].Name}     {Euro.Show(l.Price)}",()=>{  // ↳ Ruft ChoiceButton auf
+                if(delivered)useItem=l.Key;else ShowBay(l.Key);  // ↳ Setzt useItem auf l.Key, falls delivered
+            },delivered&&l.Key==useItem,size:15,control:"Wagenposten "+l.Key,advice:delivered?"Zeigt die Verwendung der Ware am Hof.":"Zeigt das Regal im Markt.");  // ↳ Ende von anonyme Funktion
+            y+=40;  // ↳ Ergänzt y um 40
+        }  // ↳ Ende von Schleife über lines.Skip(cartPage*3).Take…
+        if(pages>1){  // ↳ Führt den Zweig aus, wenn pages>1
+            Button(Left+296,325,51,35,"‹",()=>cartPage--,  // ↳ Bietet „‹“ als Aktion an
+                blocked:(cartPage>0)?null:"Du bist am Anfang der Liste.");  // ↳ Übergibt (cartPage>0)?null:"Du bist am Anfang der…
+            T($"{cartPage+1}/{pages}",Left+296,383,51,15,Ink,true);  // ↳ Ruft T auf
+            Button(Left+296,405,51,35,"›",()=>cartPage++,  // ↳ Bietet „›“ als Aktion an
+                blocked:(cartPage+1<pages)?null:"Es gibt keine weiteren Einträge.");  // ↳ Übergibt (cartPage+1<pages)?null:"Es gibt keine…
+        }  // ↳ Ende von Bedingung pages>1
+    }  // ↳ Ende von LinesPanel
+    void DockPanel(){  // ↳ Definiert die Aktion DockPanel
+        var o=V.PendingPurchase;  // ↳ Initialisiert o mit V.PendingPurchase
+        if(o==null){  // ↳ Führt den Zweig aus, wenn o==null
+            if(S.Retail?.LastSlip is {} r){  // ↳ Führt den Zweig aus, wenn S.Retail?.LastSlip is {} r
+                T($"Letzter Beleg   ·   Tag {r.Day}    ·    {Euro.Show(r.Lines.Sum(l=>l.Price))}",Left,286,Span,19,Ink);  // ↳ Ruft T auf
+                if(!r.Lines.Any(l=>l.Key==useItem))useItem=r.Lines[0].Key;  // ↳ Setzt useItem auf r.Lines[0].Key, falls !r.Lines.Any(l=>l.Key==useItem)
+                LinesPanel(r.Lines,325);  // ↳ Ruft LinesPanel auf
+                var use=Valley.RangeGoods[useItem];  // ↳ Initialisiert use mit Valley.RangeGoods[useItem]
+                Hint("Entladen · "+use.Name+" · "+use.Use,Left,460,Span,Green,15,17);  // ↳ Ruft Hint auf
+                Button(Left,534,Span,43,"Beleg als neue Liste öffnen",()=>{  // ↳ Bietet „Beleg als neue Liste öffnen“ als Aktion an
+                    OpenStore();shoppingList=r.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList();RefreshCart();  // ↳ Ruft OpenStore auf
+                },control:"Nachbestellen");  // ↳ Ende von anonyme Funktion
+                if(V.By(r.Yard) is {Kind:"yard"} yard)  // ↳ Bietet „Zur Baustelle“ als Aktion an, falls V.By(r.Yard) is {Kind:"yard"} yard
+                    Button(Left,585,Span,42,"Zur Baustelle",()=>App.Inspect(yard.Id,true),true);  // ↳ Bietet „Zur Baustelle“ als Aktion an
+                else SupplyLink(useItem,Left,585,Span);  // ↳ Führt den Alternativzweig aus
+            }else Hint("Hier werden bezahlte Einkäufe verladen. Nimm dir zuerst einen Wagen am Eingang.",Left,303,Span,Fade);  // ↳ Ende von Bedingung S.Retail?.LastSlip is {} r
+            return;  // ↳ Beendet den Aufruf
+        }  // ↳ Ende von Bedingung o==null
+        T(V.JourneyName(o.Leg,o.Yard),Left,281,Span,19,Ink,false,true);  // ↳ Ruft T auf
+        T($"Beleg   ·   Tag {o.Day}   ·   {Euro.Show(o.Lines.Sum(l=>l.Price))}",Left,310,Span,16,Green);  // ↳ Ruft T auf
+        LinesPanel(o.Lines,325);  // ↳ Ruft LinesPanel auf
+        T($"{o.Total()-o.Delivered-o.OnBoard} bereit   ·   {o.OnBoard} unterwegs   ·   {o.Delivered} entladen",Left,469,Span,16,Ink);  // ↳ Ruft T auf
+        int delivered=o.Delivered;  // ↳ Initialisiert delivered mit o.Delivered
+        if(o.Carrier>=0){  // ↳ Führt den Zweig aus, wenn o.Carrier>=0
+            int who=o.Carrier,onBoard=o.OnBoard;  // ↳ Legt who, onBoard vom Typ int an
+            string name=who==0?"Du":V.Helper.Name;  // ↳ Initialisiert name mit je nach who==0 entweder "Du" oder V.Helper.Name
+            bool waiting=onBoard==0;  // ↳ Initialisiert waiting mit onBoard==0
+            Hint(o.Courier?"Mira liefert die bezahlte Handladung. Die Fahrt endet am Ziel.":  // ↳ Ruft Hint auf
+                waiting?name+" · Bis zur Verladung kann die Fahrt neu zugeteilt werden.":  // ↳ Ergänzt die Argumente von Hint
+                name+(o.Repeat?" · Weitere Fahrten folgen automatisch.":" · Die Ladung wird noch entladen. Der Rest wartet hier."),  // ↳ Verknüpft die Teilausdrücke mit +
+                Left,501,Span,Fade,16,19);  // ↳ Übergibt Left
+            Button(Left,553,Span,39,waiting&&!o.Courier?"Abholung freigeben":"Weitere Fahrten stoppen",  // ↳ Bietet „Fahrten pausieren“ als Aktion an
+                ()=>App.Act(V.PausePickup(o,delivered,who,onBoard)),  // ↳ Übergibt ()=>App.Act(V.PausePickup(o,delivered,who…
+                blocked:!o.Courier&&(waiting||o.Repeat)?null:"Die laufende Ladung wird noch entladen.",  // ↳ Übergibt !o.Courier&&(waiting||o.Repeat)?null:"Die…
+                size:16,control:"Fahrten pausieren");  // ↳ Übergibt 16
+            Button(Left,598,Span,35,"Zum Transport",()=>View.Track(S.People[who]),true,size:16);  // ↳ Bietet „Zum Transport“ als Aktion an
+            return;  // ↳ Beendet den Aufruf
+        }  // ↳ Ende von Bedingung o.Carrier>=0
+        var route=CachedRoute(o);  // ↳ Initialisiert route mit CachedRoute(o)
+        if(route.Block!="")Hint(route.Block,Left,498,Span,Rust,15,18);  // ↳ Ruft Hint auf, falls route.Block!=""
+        else{  // ↳ Führt den Alternativzweig aus
+            var load=route.Loads[0];  // ↳ Initialisiert load mit route.Loads[0]
+            T($"{route.Loads.Length} Fahrten · {Metric(route.Metres)} m · ca. {Math.Ceiling(route.Minutes)} Min.",Left,497,Span,16,Green);  // ↳ Ruft T auf
+            T($"Zuerst {load.Units} Stk.   {Metric(load.Grams/1000d)} / {route.Kg} kg   {Metric(load.Millilitres/1000d)} / {route.Litres} l",Left,520,Span,16,Fade);  // ↳ Ruft T auf
+        }  // ↳ Ende von Alternativzweig
+        SwitchButton(Left,543,168,37,singleJourney?"Nur eine Fahrt":"Alle Fahrten",()=>singleJourney=!singleJourney,  // ↳ Ruft SwitchButton auf
+            blocked:(route.Loads.Length>1)?null:"Alles passt in eine einzige Fahrt.",on:singleJourney,size:16);  // ↳ Übergibt (route.Loads.Length>1)?null:"Alles passt…
+        Button(Left+177,543,170,37,"Transport planen",()=>OpenStore(),size:16);  // ↳ Bietet „Transport planen“ als Aktion an
+        int n=V.CourierUnits;  // ↳ Initialisiert n mit V.CourierUnits
+        if(n>0)Button(Left+172,590,175,42,$"Mira · {n} Stk. · 3,50 €",()=>{  // ↳ Bietet „Einzellieferung“ als Aktion an, falls n>0
+            if(App.Act(V.BookCourier(o,delivered),true))View.Track(V.Helper);  // ↳ Ruft View.Track mit V.Helper auf, falls App.Act(V.BookCourier(o,delivered),true)
+        },false,F.Money>=Valley.CourierFee,size:15,control:"Einzellieferung",advice:F.Money<Valley.CourierFee?"Das Geld für die Einzelfahrt fehlt. Selbst abholen kostet nichts.":"Mira liefert eine Handladung. Restmengen bleiben abholbereit.");  // ↳ Ende von anonyme Funktion
+        else if(V.Shift){  // ↳ Sonst gilt die Bedingung V.Shift
+            bool free=S.Trips<4&&V.Helper.Jobs.Count==0&&V.Helper.Next==null;  // ↳ Initialisiert free mit S.Trips<4&&V.Helper.Jobs.Count==0&&V…
+            Button(Left+172,590,175,42,$"Mira · {4-S.Trips} Wege",()=>{  // ↳ Bietet „Mira ab Rampe“ als Aktion an
+                if(App.Act(V.AssignPickup(o,delivered,true,!singleJourney),true))View.Track(V.Helper);  // ↳ Ruft View.Track mit V.Helper auf, falls App.Act(V.AssignPickup(o,delivered,true…
+            },enabled:free,size:15,control:"Mira ab Rampe",  // ↳ Ende von anonyme Funktion
+                advice:free?"In der gebuchten Schicht abholen lassen.":"Kein Weg in dieser Schicht frei.");  // ↳ Übergibt free?"In der gebuchten Schicht abholen…
+        }  // ↳ Ende von Bedingung V.Shift
+        Button(Left,590,n>0||V.Shift?165:Span,42,"Selbst verladen",()=>{  // ↳ Bietet „Selbst verladen“ als Aktion an
+            if(App.Act(V.AssignPickup(o,delivered,false,!singleJourney),true))View.Track(V.Player);  // ↳ Ruft View.Track mit V.Player auf, falls App.Act(V.AssignPickup(o,delivered,false…
+        },true,route.Block=="",size:17,control:"Ab Rampe",advice:route.Block!=""?route.Block:"Arbeitszeit für Hinweg, Verladung, Heimweg und Entladung einplanen.");  // ↳ Ende von anonyme Funktion
+    }  // ↳ Ende von DockPanel
+    (CollectOrder Order,int Rev,Cell At,Cell? Next,bool Busy,HaulEstimate Path)? dockRoute;  // ↳ Legt dockRoute vom Typ (CollectOrder Order,int Rev,Cell At,Cell?… an
+    HaulEstimate CachedRoute(CollectOrder o){  // ↳ Definiert CachedRoute mit Rückgabetyp HaulEstimate
+        if(dockRoute is {} r&&r.Order==o&&r.Rev==V.Revision&&r.At==V.Player.At&&r.Next==V.Player.Next&&r.Busy==Walking)return r.Path;  // ↳ Liefert r.Path, falls dockRoute is {} r&&r.Order==o&&r.Rev==V…
+        var path=V.EstimateHaul(null,false);  // ↳ Initialisiert path mit V.EstimateHaul(null,false)
+        dockRoute=(o,V.Revision,V.Player.At,V.Player.Next,Walking,path);  // ↳ Setzt dockRoute auf (o,V.Revision,V.Player.At,V.Player.Next…
+        return path;  // ↳ Liefert path
+    }  // ↳ Ende von CachedRoute
+}  // ↳ Ende von Hud

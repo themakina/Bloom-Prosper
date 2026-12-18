@@ -1,1321 +1,1321 @@
-using Tal;
-using Bloom;
-static class HallTests
-{
-    static void Check(bool ok,string detail){if(!ok)throw new Exception("Markthalle · "+detail);}
-    static void Accept(Result r)=>Check(r.Ok,r.Message);
-    static void Wait(Valley v,Func<bool> until){
-        for(int i=0;i<20000&&!until();i++)v.Advance(.1);
-        Check(until(),"Auftrag hängt · "+v.Message);
-    }
-    static void Drain(Valley v)=>Wait(v,()=>!v.Busy&&v.Player.Next==null);
-    static void Walk(Valley v,Cell goal){
-        Accept(v.Order("walk",goal));Drain(v);
-        Check(v.Player.At==goal,"Ziel verfehlt");
-    }
-    static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));
-    static void Invalid(Valley v,Action<Valley> corrupt){
-        var copy=Reload(v);corrupt(copy);
-        try{ValleyStore.Encode(copy);}catch(InvalidDataException){return;}
-        throw new Exception("ungültiger Einkauf akzeptiert");
-    }
-    static void Extend()
-    {
-        var more=Enumerable.Range(0,372).Select(i=>new SupplyItem($"001.{i:D4}","Zusatz",i%3==0?SupplyKind.Kräuter:SupplyKind.Saatgut,1,1,5,1,"Test"));
-        for(int turn=0;turn<4;turn++){
-            var old=new MarketHall(turn);
-            var next=new MarketHall(turn,more.Concat(Valley.RangeGoods.Values.Reverse()));
-            Check(old.Bays.All(b=>next.Bay(b.Product)==b),"bestehende Regale verschoben");
-            Check(next.Bays.Count==372+old.Bays.Count&&next.LimitZ<old.LimitZ,"Anbau fehlt");
-            var ground=new WayMap([],[]){Extension=next};
-            Check(ground.Connected(next.Door,next.Bays.Select(b=>b.Access)),"neuer Gang versperrt");
-            Check(next.Bays.All(b=>next.Indoors(b.Shelf)&&!next.Free(b.Shelf)&&next.At(next.Index(b.Access))==b.Access),"Regalindex");
-            Check(ground.Find(next.Checkout,next.Bays.Last().Access) is {Count:>44},"fehlende Route");
-        }
-        Console.WriteLine($"OK ANBAU · {Valley.RangeGoods.Count} feste Regalorte und 372 zusätzliche Produkte in vier Drehungen");
-    }
-    public static void Run(){
-        Extend();
-        MaterialChecks();
-        Lessons();
-        SeedPlans();
-        MarketTours();
-        ResumePurchase();
-        SeasonalRange();
-        VillageShoppers();
-        TillQueue();
-        VillageDays();
-        Deliveries();
-        Offers();
-        Preorders();
-        MixedBasket();
-        FullAssortment();
-        var reference=Valley.Create(83);
-        var original=ValleyStore.Encode(reference);
-        var topics=reference.Possibilities().ToDictionary(o=>o.Key);
-        Check(Explanation.All.Keys.ToHashSet().SetEquals(topics.Keys)&&
-            Valley.Courses.Values.SelectMany(c=>c.Steps).All(x=>topics.ContainsKey(x.Topic)),"Anleitungen und Ziele");
-        foreach(var term in Glossary.Terms)
-            Check(topics.ContainsKey(term.Topic)&&topics.ContainsKey(term.Related)&&Glossary.Search(term.Name,term.Topic).First()==term,"Wortverweis "+term.Name);
-        Check(Glossary.Search("Leitfaehigket","basics").First().Name=="Leitfähigkeit EC"&&
-            Glossary.Search("Kassenzettel","sow").Any(t=>t.Topic=="receipt")&&Glossary.Search("zzzzzzzz","sale").Length==0,"Synonyme und Tippfehler");
-        foreach(var term in Glossary.Terms){
-            var keywords=DiscoverySearch.Normalize(Glossary.Keywords(term.Topic));
-            foreach(string text in term.Aliases.Split(' ',StringSplitOptions.RemoveEmptyEntries).Append(term.Name)){
-                Check(Glossary.Search(text,term.Topic).Contains(term)&&
-                    DiscoverySearch.Rank("",keywords,DiscoverySearch.Prepare(text))>=0,"Suchbegriff "+text);
-                if(text.Length<6||!text.All(char.IsLetter))continue;
-                string typo=text.Remove(text.Length/2,1);
-                Check(Glossary.Search(typo,term.Topic).Contains(term)&&
-                    DiscoverySearch.Rank("",keywords,DiscoverySearch.Prepare(typo))>=0,"Auslassung "+text+" / "+typo);
-            }
-        }
-        Check(DiscoverySearch.Rank("prozent","prozent",DiscoverySearch.Prepare("pront"))<0&&
-            DiscoverySearch.Rank("gemuse prozent","gemuse prozent",DiscoverySearch.Prepare("Gemuese Proent"))>=0,"Echte und zufällige Umlaute trennen");
-        Check(ValleyStore.Encode(reference).SequenceEqual(original),"Nachlesen verändert die Welt");
-        Console.WriteLine($"OK BEGRIFFE · {Glossary.Terms.Count} Einträge, jeweils zwei gültige Ziele, Namenssuche, Synonym, Tippfehler und leere Trefferliste");
-        reference.ConfigureGuide(reference.HelpState with{Level=HelpLevel.Experte,Prompt=false,Tips=false,Pinned="stock"});
-        reference.StudyTopic("garden");reference.StudyTopic("stock",true);
-        reference.StudyCourse("first");Check(!reference.CheckLesson(),"Beet vorgetäuscht");
-        Accept(reference.Order("hoe",new(0,0)));Drain(reference);Check(reference.CheckLesson(),"Beetfortschritt");
-        reference.StudyCourse("");reference=Reload(reference);
-        Check(reference.HelpState is {Level:HelpLevel.Experte,Prompt:false,Tips:false,Pinned:"stock",Course:""}&&
-            reference.HelpState.Read.SequenceEqual(["garden"])&&reference.HelpState.Stars.SequenceEqual(["stock"]),"Profil");
-        reference.StudyCourse("first");
-        Check(reference.Lesson?.Topic=="sow"&&!reference.CheckLesson(),"Wiederaufnahme");
-        reference.StudyCourse("first",true);Check(reference.Lesson?.Topic=="garden","Lektion neu starten");
-        Invalid(reference,w=>w.S.Guide!.Help!.Steps["first"]=99);
-        Invalid(reference,w=>w.S.Guide!.Help!.Read.Add("unbekannt"));
-        Console.WriteLine($"OK WEGWEISER · {topics.Count} Anleitungen und Ziele · {Valley.Courses.Count} Kurse · Profil, Pause, Neustart und ungültiger Fortschritt");
-        HashSet<int> rotations=[];
-        for(uint seed=1;seed<=200&&rotations.Count<4;seed++){
-            var v=Valley.Create(seed);var h=v.Hall;
-            if(!rotations.Add(h.Turn))continue;
-            Check(v.Map.Find(v.Home.Door,h.Dock)!=null&&v.Map.Find(v.Home.Door,h.Checkout)!=null&&
-                  !v.Map.Free(h.Counter)&&!v.Map.Free(h.World(43,0))&&!v.Map.Free(h.World(52,7))&&
-                  !v.Map.Edge(h.World(42,0),h.World(43,1)),"Wände oder Diagonale");
-            foreach(var p in Valley.RangeGoods.Keys){
-                var bay=h.Bay(p);var route=v.Map.Find(v.Home.Door,bay.Access);
-                Check(!v.Map.Free(bay.Shelf)&&route!=null&&route.Any(c=>h.Local(c) is {X:43,Z:1 or 2})&&
-                    route.All(v.Map.Free)&&route.Zip(route.Skip(1),v.Map.Edge).All(e=>e),"Weg zum Regal "+p);
-            }
-            v.StudyCourse("shop");
-            void Step(int n)=>Check(v.CheckLesson()&&v.HelpState.Steps["shop"]==n,"Lernschritt "+n);
-            Check(!v.TakeCart(CartSize.Handkorb).Ok&&!v.FetchItem("pea",1).Ok,"Fernzugriff");
-            Accept(v.Order("walk",h.Service));Wait(v,()=>v.Player.At==h.Door||h.Indoors(v.Player.At));v=Reload(v);Drain(v);
-            Step(1);Accept(v.TakeCart(CartSize.Handkorb));Step(2);Check(!v.FetchItem("compost",3).Ok,"Handkorb überladen");
-            Accept(v.FetchItem("pea",2));v.Advance(.2);v.Cancel();Drain(v);
-            Check(!v.CheckLesson()&&v.InCart("pea")==0&&v.OnShelf("pea")==24,"abgebrochener Zugriff");
-            Accept(v.FetchItem("pea",2));Wait(v,()=>v.Player.Work>0);v=Reload(v);Drain(v);
-            Check(v.Player.At==h.Bay("pea").Access&&v.InCart("pea")==2&&v.OnShelf("pea")==22&&
-                  v.InStore("pea")==0&&v.F.Money==32&&v.QuoteBasket([new("pea",23)]).Block!="","Reservierung");
-            Accept(v.FetchItem("pea",1,true));Drain(v);Accept(v.FetchItem("compost",1));Drain(v);
-            Step(3);v=Reload(v);var q=v.TillQuote();
-            Check(q.Cost==13.50m&&q.Grams==3235&&q.Millilitres==5105&&!v.PayAtTill(q).Ok&&!v.Checkout(q).Ok,"Kassenort");
-            Invalid(v,w=>w.Cart!.Lines.Add(new("pea",1)));
-            Invalid(v,w=>w.Cart!.Lines[1]=new("compost",4));
-            Walk(v,h.Checkout);Check(!v.PayAtTill(q with{Cost=.01m}).Ok,"Preisschutz");
-            Accept(v.PayAtTill(q));Check(!v.PayAtTill(q).Ok&&v.Cart==null&&v.F.Money==18.50m&&
-                v.InStore("compost")==0&&v.OnShelf("pea")==23&&v.S.Retail!.LastSlip!.Lines.Length==2,"Kassenbeleg");
-            Step(4);v=Reload(v);Accept(v.CollectGoods());
-            Wait(v,()=>v.Player.Work>0);v=Reload(v);
-            Check(v.Player.At==h.Dock&&v.InStore("pea")==0,"Verladezone");v.Cancel();Drain(v);v=Reload(v);
-            Accept(v.CollectGoods());Wait(v,()=>v.PendingPurchase?.OnBoard>0);v=Reload(v);
-            Step(5);Check(v.InStore("pea")==0&&v.InStore("compost")==0&&v.PendingPurchase!.OnBoard==2,"Transport");
-            Wait(v,()=>v.Player.At==v.Home.Door&&v.Player.Work>0);v=Reload(v);Drain(v);
-            Step(6);Check(v.Lesson==null&&v.F.Money==18.50m&&v.InStore("pea")==1&&v.InStore("compost")==1&&v.PendingPurchase==null,"Einlagerung");
-            Accept(v.Order("hoe",new(0,0)));Drain(v);Accept(v.Order("sow",new(0,0),"pea",-2));Drain(v);
-            Accept(v.Order("feed",new(0,0)));Drain(v);v=Reload(v);
-            Check(v.F.Tiles.Single() is {Crop:"pea",Feed:true}&&v.InStore("pea")==0&&v.InStore("compost")==0,"Verwendung");
-        }
-        Check(rotations.Count==4,"Dorfvarianten");
-        Console.WriteLine($"OK MARKTHALLE · 4 Ausrichtungen × {Valley.RangeGoods.Count} Regale · Hof, Schiebetür, Korb, Rückgabe, 13,50 €, Rampe, Entladung, Saat und Kompost");
-        var paid=Valley.Create(37);var work=new TaskOrder("hoe",new(0,0));double rate=paid.Rate(paid.Player,work);
-        Accept(paid.Checkout(paid.QuoteBasket([new("werk.spaten",1)])));var order=paid.PendingPurchase!;
-        Accept(paid.BookCourier(order,0));paid.Cancel(true);paid=Reload(paid);
-        Check(!paid.BookCourier(order,0).Ok&&paid.F.Money==7m&&paid.WorkTool(work)==null,"Expressweg");
-        Wait(paid,()=>paid.PendingPurchase?.OnBoard>0);paid=Reload(paid);Drain(paid);paid=Reload(paid);
-        Check(paid.WorkTool(work)?.Id=="werk.spaten"&&paid.InStore("werk.spaten")==1&&paid.F.Money==7m&&
-            paid.Rate(paid.Player,work)>rate&&paid.Rate(paid.Helper,work)==1,"Werkzeugfreigabe");
-        Accept(paid.Finish());Check(!paid.Checkout(paid.QuoteBasket([new("werk.spaten",1)])).Ok,"Keine unnötige Zweitausstattung");
-        Console.WriteLine("OK EINZELFAHRT · Spaten 21,50 € + 3,50 € Zustellung, 7 € Rest, Werkzeug erst nach Entladung");
-        GardenCentre();
-        foreach(var kind in new[]{"stand","shed","glass","coop","kitchen","pump"})Make(kind);
-        Console.WriteLine("OK EIGENBAU · 6 Gebäudetypen · Material, Storno, Umlagern, Teilmontage, Demontage und Inbetriebnahme");
-    }
-    static void GardenCentre(){
-        var v=Valley.Create(263);v.F.Money=5000;
-        var pots=Valley.Pots.Keys.Order().ToArray();
-        int start=v.F.Seeds["pea"];
-        int capacity=v.Capacity;
-        var list=pots.Select(key=>new BasketLine(key,1)).Append(new("bulk.pea",1)).Append(new("sort.discovery",1)).ToArray();
-        var ticket=v.QuoteBasket(list);
-        var estimate=v.EstimateHaul(ticket,false);
-        Check(estimate.Block==""&&estimate.Loads.Sum(l=>l.Units)==list.Length&&estimate.Loads.All(l=>l.Grams<=7000&&l.Millilitres<=10000),"Großbestellung");
-        Accept(v.Checkout(ticket));
-        var tree=new Site(0,"apple",new(2,3),0,0){Cultivar="sort.discovery"};
-        Check(!v.BuildSite(tree).Ok,"Baum noch im Markt");
-        Accept(v.CollectGoods());
-        for(int i=0;i<5000&&v.Busy;i++){v.Advance(1);if(i%173==0)v=Reload(v);}
-        Check(!v.Busy&&v.PendingPurchase==null&&v.Capacity==capacity&&v.F.Seeds["pea"]==start+6&&pots.All(k=>v.InStore(k)==1),"Verfügbarkeit");
-        decimal money=v.F.Money;
-        Accept(v.BuildSite(tree));Drain(v);v=Reload(v);
-        Check(v.F.Money==money&&v.InStore("sort.discovery")==0&&v.S.Trees.Count==1,"Jungbaum nicht doppelt bezahlen");
-        foreach(var key in pots){
-            var kit=new Site(0,"pot",new(0,0),0,0){Display=key};
-            Accept(v.BuildSite(kit));int id=v.At(kit.At)!.Id;
-            Check(v.InStore(key)==0&&!v.BuildSite(kit with{At=new(1,0)}).Ok,"Kübel doppelt");
-            if(key=="FL-114"){
-                v=Reload(v);Invalid(v,w=>w.S.Sites[w.S.Sites.FindIndex(b=>b.Id==id)]=kit with{Id=id,Display="FL-001"});
-                Accept(v.BuildSite(kit with{At=new(1,0)},id));v=Reload(v);
-            }
-            Accept(v.Dismantle(id));Check(v.InStore(key)==1&&v.F.Money==money,"Kübel rücklagern");
-        }
-        v=Reload(v);Check(v.InStore("sort.discovery")==0&&v.F.Money==money,"Saldo");
-        Console.WriteLine($"OK GARTENCENTER · {v.Hall.Bays.Count} Artikel, {pots.Length} Topfpflanzen aufgestellt und eingelagert, Saatpack, Discovery · {estimate.Loads.Length} Handtransporte");
-    }
-    static void Lessons(){
-        var v=Valley.Create(263);
-        foreach(string key in Valley.Courses.Keys){
-            v.StudyCourse(key,true);
-            Check(v.Lesson==Valley.Courses[key].Steps[0],"falscher Einstieg "+key);
-            Check(v.SkipLesson(),"Schritt überspringen");
-            v.StudyCourse("");v=Reload(v);v.StudyCourse(key);
-            Check(v.HelpState.Progress(key).Skipped==1&&v.HelpState.Steps[key]==1,"übersprungen als Erfolg");
-            v.StudyCourse(key,true);
-            Check(v.HelpState.Progress(key).Skipped==0&&v.HelpState.Steps[key]==0,"kein Neustart");
-        }
-        Invalid(v,w=>w.S.Guide!.Help!.Records!["first"]=new(Skipped:7));
-        Invalid(v,w=>w.S.Guide!.Help!.Records!["first"]=new(Recorded:true));
-        Invalid(v,w=>w.S.Guide!.Help!.Records!["unknown"]=new());
-        v.StudyCourse("finance");decimal initial=v.F.Money;
-        Check(!v.VisitGuideView("night")&&!v.VisitGuideView("water_sample")&&v.VisitGuideView("rules")&&
-            v.VisitGuideView("instalments")&&v.VisitGuideView("night")&&v.Lesson==null&&v.Bank.Loan==null&&v.F.Money==initial,"Hofkasse im Lernweg");
-        v.StudyCourse("water");
-        Accept(v.StartWaterBook());Check(v.CheckLesson()&&!v.CheckLesson(),"Probe vorgetäuscht");
-        Accept(v.ProbeWater(WaterOrigin.Well,false));v.Cancel();Drain(v);
-        Check(!v.CheckLesson(),"Abbruch zählt als Probe");
-        Accept(v.ProbeWater(WaterOrigin.Well,false));Drain(v);v=Reload(v);
-        Check(v.CheckLesson()&&v.Lesson==null&&v.F.Money==initial-.35m,"Probenergebnis verloren");
-        v.StudyCourse("water",true);Check(v.CheckLesson()&&!v.CheckLesson(),"alte Probe zählt erneut");
-        v.F.Stats["revenue"]=10;v.StudyCourse("sale",true);Check(v.SkipLesson()&&!v.CheckLesson(),"alter Umsatz zählt erneut");
-        v.F.Stats["revenue"]+=.01m;Check(v.CheckLesson()&&v.Lesson==null,"neuer Umsatz ignoriert");
-        Console.WriteLine("OK LERNFORTSCHRITT · alle Kurse, markierte Lücken, Wiederaufnahme, ungültige Daten, alter Umsatz und Wasserprobe mit Abbruch");
-    }
-    static void SeedPlans(){
-        var v=Valley.Create(263);
-        var original=ValleyStore.Encode(v);
-        var crops=Valley.RangeGoods.Values.Where(p=>p.Kind==SupplyKind.Saatgut).ToList();
-        int n=0;
-        foreach(var crop in crops){
-            string key=crop.Key;
-            string pack="bulk."+key;
-            decimal unit=v.ShelfPrice(key,1);
+using Tal;  // ↳ Importiert Tal
+using Bloom;  // ↳ Importiert Bloom
+static class HallTests  // ↳ Definiert die Klasse HallTests
+{  // ↳ Beginn von HallTests
+    static void Check(bool ok,string detail){if(!ok)throw new Exception("Markthalle · "+detail);}  // ↳ Definiert die Aktion Check
+    static void Accept(Result r)=>Check(r.Ok,r.Message);  // ↳ Accept liefert Check(r.Ok,r.Message)
+    static void Wait(Valley v,Func<bool> until){  // ↳ Definiert die Aktion Wait
+        for(int i=0;i<20000&&!until();i++)v.Advance(.1);  // ↳ Wiederholt den Schritt, solange i<20000&&!until()
+        Check(until(),"Auftrag hängt · "+v.Message);  // ↳ Prüft until()
+    }  // ↳ Ende von Wait
+    static void Drain(Valley v)=>Wait(v,()=>!v.Busy&&v.Player.Next==null);  // ↳ Drain liefert Wait(v,()=>!v.Busy&&v.Player.Next==null)
+    static void Walk(Valley v,Cell goal){  // ↳ Definiert die Aktion Walk
+        Accept(v.Order("walk",goal));Drain(v);  // ↳ Prüft den Erfolg von v.Order("walk",goal)
+        Check(v.Player.At==goal,"Ziel verfehlt");  // ↳ Prüft „Ziel verfehlt“
+    }  // ↳ Ende von Walk
+    static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Reload liefert ValleyStore.Decode(ValleyStore.Encode(v))
+    static void Invalid(Valley v,Action<Valley> corrupt){  // ↳ Definiert die Aktion Invalid
+        var copy=Reload(v);corrupt(copy);  // ↳ Initialisiert copy mit Reload(v)
+        try{ValleyStore.Encode(copy);}catch(InvalidDataException){return;}  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
+        throw new Exception("ungültiger Einkauf akzeptiert");  // ↳ Lehnt die Eingabe mit Exception ab
+    }  // ↳ Ende von Invalid
+    static void Extend()  // ↳ Definiert die Aktion Extend
+    {  // ↳ Beginn von Extend
+        var more=Enumerable.Range(0,372).Select(i=>new SupplyItem($"001.{i:D4}","Zusatz",i%3==0?SupplyKind.Kräuter:SupplyKind.Saatgut,1,1,5,1,"Test"));  // ↳ Initialisiert more mit Enumerable.Range(0,372).Select(i=>new…
+        for(int turn=0;turn<4;turn++){  // ↳ Wiederholt den Schritt, solange turn<4
+            var old=new MarketHall(turn);  // ↳ Initialisiert old mit ein neues Objekt vom Typ MarketHall
+            var next=new MarketHall(turn,more.Concat(Valley.RangeGoods.Values.Reverse()));  // ↳ Initialisiert next mit ein neues Objekt vom Typ MarketHall
+            Check(old.Bays.All(b=>next.Bay(b.Product)==b),"bestehende Regale verschoben");  // ↳ Prüft „bestehende Regale verschoben“
+            Check(next.Bays.Count==372+old.Bays.Count&&next.LimitZ<old.LimitZ,"Anbau fehlt");  // ↳ Prüft „Anbau fehlt“
+            var ground=new WayMap([],[]){Extension=next};  // ↳ Initialisiert ground mit ein neues Objekt vom Typ WayMap
+            Check(ground.Connected(next.Door,next.Bays.Select(b=>b.Access)),"neuer Gang versperrt");  // ↳ Prüft „neuer Gang versperrt“
+            Check(next.Bays.All(b=>next.Indoors(b.Shelf)&&!next.Free(b.Shelf)&&next.At(next.Index(b.Access))==b.Access),"Regalindex");  // ↳ Prüft „Regalindex“
+            Check(ground.Find(next.Checkout,next.Bays.Last().Access) is {Count:>44},"fehlende Route");  // ↳ Prüft „fehlende Route“
+        }  // ↳ Ende von Zählschleife
+        Console.WriteLine($"OK ANBAU · {Valley.RangeGoods.Count} feste Regalorte und 372 zusätzliche Produkte in vier Drehungen");  // ↳ Gibt $"OK ANBAU · {Valley.RangeGoods… aus
+    }  // ↳ Ende von Extend
+    public static void Run(){  // ↳ Definiert die Aktion Run
+        Extend();  // ↳ Ruft Extend auf
+        MaterialChecks();  // ↳ Ruft MaterialChecks auf
+        Lessons();  // ↳ Ruft Lessons auf
+        SeedPlans();  // ↳ Ruft SeedPlans auf
+        MarketTours();  // ↳ Ruft MarketTours auf
+        ResumePurchase();  // ↳ Ruft ResumePurchase auf
+        SeasonalRange();  // ↳ Ruft SeasonalRange auf
+        VillageShoppers();  // ↳ Ruft VillageShoppers auf
+        TillQueue();  // ↳ Ruft TillQueue auf
+        VillageDays();  // ↳ Ruft VillageDays auf
+        Deliveries();  // ↳ Ruft Deliveries auf
+        Offers();  // ↳ Ruft Offers auf
+        Preorders();  // ↳ Ruft Preorders auf
+        MixedBasket();  // ↳ Ruft MixedBasket auf
+        FullAssortment();  // ↳ Ruft FullAssortment auf
+        var reference=Valley.Create(83);  // ↳ Initialisiert reference mit Valley.Create(83)
+        var original=ValleyStore.Encode(reference);  // ↳ Initialisiert original mit ValleyStore.Encode(reference)
+        var topics=reference.Possibilities().ToDictionary(o=>o.Key);  // ↳ Initialisiert topics mit reference.Possibilities().ToDictionary(o…
+        Check(Explanation.All.Keys.ToHashSet().SetEquals(topics.Keys)&&  // ↳ Prüft „Anleitungen und Ziele“
+            Valley.Courses.Values.SelectMany(c=>c.Steps).All(x=>topics.ContainsKey(x.Topic)),"Anleitungen und Ziele");  // ↳ Ruft All auf
+        foreach(var term in Glossary.Terms)  // ↳ Verarbeitet jedes term aus Glossary.Terms
+            Check(topics.ContainsKey(term.Topic)&&topics.ContainsKey(term.Related)&&Glossary.Search(term.Name,term.Topic).First()==term,"Wortverweis "+term.Name);  // ↳ Prüft topics.ContainsKey(term.Topic…
+        Check(Glossary.Search("Leitfaehigket","basics").First().Name=="Leitfähigkeit EC"&&  // ↳ Prüft „Synonyme und Tippfehler“
+            Glossary.Search("Kassenzettel","sow").Any(t=>t.Topic=="receipt")&&Glossary.Search("zzzzzzzz","sale").Length==0,"Synonyme und Tippfehler");  // ↳ Ruft Glossary.Search….Any mit t=>t.Topic=="receipt" auf
+        foreach(var term in Glossary.Terms){  // ↳ Verarbeitet jedes term aus Glossary.Terms
+            var keywords=DiscoverySearch.Normalize(Glossary.Keywords(term.Topic));  // ↳ Initialisiert keywords mit DiscoverySearch.Normalize(Glossary…
+            foreach(string text in term.Aliases.Split(' ',StringSplitOptions.RemoveEmptyEntries).Append(term.Name)){  // ↳ Verarbeitet jedes text aus term.Aliases.Split(' ',StringSplitOptions…
+                Check(Glossary.Search(text,term.Topic).Contains(term)&&  // ↳ Prüft Glossary.Search(text,term.Topic)…
+                    DiscoverySearch.Rank("",keywords,DiscoverySearch.Prepare(text))>=0,"Suchbegriff "+text);  // ↳ Verknüpft die Teilausdrücke mit >=
+                if(text.Length<6||!text.All(char.IsLetter))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls text.Length<6||!text.All(char.IsLetter)
+                string typo=text.Remove(text.Length/2,1);  // ↳ Initialisiert typo mit text.Remove(text.Length/2,1)
+                Check(Glossary.Search(typo,term.Topic).Contains(term)&&  // ↳ Prüft Glossary.Search(typo,term.Topic)…
+                    DiscoverySearch.Rank("",keywords,DiscoverySearch.Prepare(typo))>=0,"Auslassung "+text+" / "+typo);  // ↳ Verknüpft die Teilausdrücke mit >=
+            }  // ↳ Ende von Schleife über term.Aliases.Split(' '…
+        }  // ↳ Ende von Schleife über Glossary.Terms
+        Check(DiscoverySearch.Rank("prozent","prozent",DiscoverySearch.Prepare("pront"))<0&&  // ↳ Prüft „Echte und zufällige Umlaute trennen“
+            DiscoverySearch.Rank("gemuse prozent","gemuse prozent",DiscoverySearch.Prepare("Gemuese Proent"))>=0,"Echte und zufällige Umlaute trennen");  // ↳ Verknüpft die Teilausdrücke mit >=
+        Check(ValleyStore.Encode(reference).SequenceEqual(original),"Nachlesen verändert die Welt");  // ↳ Prüft „Nachlesen verändert die Welt“
+        Console.WriteLine($"OK BEGRIFFE · {Glossary.Terms.Count} Einträge, jeweils zwei gültige Ziele, Namenssuche, Synonym, Tippfehler und leere Trefferliste");  // ↳ Gibt $"OK BEGRIFFE · {Glossary.Terms… aus
+        reference.ConfigureGuide(reference.HelpState with{Level=HelpLevel.Experte,Prompt=false,Tips=false,Pinned="stock"});  // ↳ Ruft reference.ConfigureGuide auf
+        reference.StudyTopic("garden");reference.StudyTopic("stock",true);  // ↳ Ruft reference.StudyTopic mit "garden" auf
+        reference.StudyCourse("first");Check(!reference.CheckLesson(),"Beet vorgetäuscht");  // ↳ Ruft reference.StudyCourse mit "first" auf
+        Accept(reference.Order("hoe",new(0,0)));Drain(reference);Check(reference.CheckLesson(),"Beetfortschritt");  // ↳ Prüft den Erfolg von reference.Order("hoe",new(0,0))
+        reference.StudyCourse("");reference=Reload(reference);  // ↳ Ruft reference.StudyCourse mit "" auf
+        Check(reference.HelpState is {Level:HelpLevel.Experte,Prompt:false,Tips:false,Pinned:"stock",Course:""}&&  // ↳ Prüft „Profil“
+            reference.HelpState.Read.SequenceEqual(["garden"])&&reference.HelpState.Stars.SequenceEqual(["stock"]),"Profil");  // ↳ Ruft SequenceEqual mit ["garden"] auf
+        reference.StudyCourse("first");  // ↳ Ruft reference.StudyCourse mit "first" auf
+        Check(reference.Lesson?.Topic=="sow"&&!reference.CheckLesson(),"Wiederaufnahme");  // ↳ Prüft „Wiederaufnahme“
+        reference.StudyCourse("first",true);Check(reference.Lesson?.Topic=="garden","Lektion neu starten");  // ↳ Ruft reference.StudyCourse auf
+        Invalid(reference,w=>w.S.Guide!.Help!.Steps["first"]=99);  // ↳ Ruft Invalid auf
+        Invalid(reference,w=>w.S.Guide!.Help!.Read.Add("unbekannt"));  // ↳ Ruft Invalid auf
+        Console.WriteLine($"OK WEGWEISER · {topics.Count} Anleitungen und Ziele · {Valley.Courses.Count} Kurse · Profil, Pause, Neustart und ungültiger Fortschritt");  // ↳ Gibt $"OK WEGWEISER · {topics.Count}… aus
+        HashSet<int> rotations=[];  // ↳ Initialisiert rotations mit []
+        for(uint seed=1;seed<=200&&rotations.Count<4;seed++){  // ↳ Wiederholt den Schritt, solange seed<=200&&rotations.Count<4
+            var v=Valley.Create(seed);var h=v.Hall;  // ↳ Initialisiert v mit Valley.Create(seed)
+            if(!rotations.Add(h.Turn))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !rotations.Add(h.Turn)
+            Check(v.Map.Find(v.Home.Door,h.Dock)!=null&&v.Map.Find(v.Home.Door,h.Checkout)!=null&&  // ↳ Prüft „Wände oder Diagonale“
+                  !v.Map.Free(h.Counter)&&!v.Map.Free(h.World(43,0))&&!v.Map.Free(h.World(52,7))&&  // ↳ Ergänzt die Argumente von Check
+                  !v.Map.Edge(h.World(42,0),h.World(43,1)),"Wände oder Diagonale");  // ↳ Ergänzt die Argumente von Check
+            foreach(var p in Valley.RangeGoods.Keys){  // ↳ Verarbeitet jedes p aus Valley.RangeGoods.Keys
+                var bay=h.Bay(p);var route=v.Map.Find(v.Home.Door,bay.Access);  // ↳ Initialisiert bay mit h.Bay(p)
+                Check(!v.Map.Free(bay.Shelf)&&route!=null&&route.Any(c=>h.Local(c) is {X:43,Z:1 or 2})&&  // ↳ Prüft !v.Map.Free(bay.Shelf)&&route!…
+                    route.All(v.Map.Free)&&route.Zip(route.Skip(1),v.Map.Edge).All(e=>e),"Weg zum Regal "+p);  // ↳ Ruft route.All mit v.Map.Free auf
+            }  // ↳ Ende von Schleife über Valley.RangeGoods.Keys
+            v.StudyCourse("shop");  // ↳ Ruft v.StudyCourse mit "shop" auf
+            void Step(int n)=>Check(v.CheckLesson()&&v.HelpState.Steps["shop"]==n,"Lernschritt "+n);  // ↳ Definiert die lokale Funktion Step
+            Check(!v.TakeCart(CartSize.Handkorb).Ok&&!v.FetchItem("pea",1).Ok,"Fernzugriff");  // ↳ Prüft „Fernzugriff“
+            Accept(v.Order("walk",h.Service));Wait(v,()=>v.Player.At==h.Door||h.Indoors(v.Player.At));v=Reload(v);Drain(v);  // ↳ Prüft den Erfolg von v.Order("walk",h.Service)
+            Step(1);Accept(v.TakeCart(CartSize.Handkorb));Step(2);Check(!v.FetchItem("compost",3).Ok,"Handkorb überladen");  // ↳ Ruft Step mit 1 auf
+            Accept(v.FetchItem("pea",2));v.Advance(.2);v.Cancel();Drain(v);  // ↳ Prüft den Erfolg von v.FetchItem("pea",2)
+            Check(!v.CheckLesson()&&v.InCart("pea")==0&&v.OnShelf("pea")==24,"abgebrochener Zugriff");  // ↳ Prüft „abgebrochener Zugriff“
+            Accept(v.FetchItem("pea",2));Wait(v,()=>v.Player.Work>0);v=Reload(v);Drain(v);  // ↳ Prüft den Erfolg von v.FetchItem("pea",2)
+            Check(v.Player.At==h.Bay("pea").Access&&v.InCart("pea")==2&&v.OnShelf("pea")==22&&  // ↳ Prüft „Reservierung“
+                  v.InStore("pea")==0&&v.F.Money==32&&v.QuoteBasket([new("pea",23)]).Block!="","Reservierung");  // ↳ Verknüpft die Teilausdrücke mit ==
+            Accept(v.FetchItem("pea",1,true));Drain(v);Accept(v.FetchItem("compost",1));Drain(v);  // ↳ Prüft den Erfolg von v.FetchItem("pea",1,true)
+            Step(3);v=Reload(v);var q=v.TillQuote();  // ↳ Ruft Step mit 3 auf
+            Check(q.Cost==13.50m&&q.Grams==3235&&q.Millilitres==5105&&!v.PayAtTill(q).Ok&&!v.Checkout(q).Ok,"Kassenort");  // ↳ Prüft „Kassenort“
+            Invalid(v,w=>w.Cart!.Lines.Add(new("pea",1)));  // ↳ Ruft Invalid auf
+            Invalid(v,w=>w.Cart!.Lines[1]=new("compost",4));  // ↳ Ruft Invalid auf
+            Walk(v,h.Checkout);Check(!v.PayAtTill(q with{Cost=.01m}).Ok,"Preisschutz");  // ↳ Ruft Walk auf
+            Accept(v.PayAtTill(q));Check(!v.PayAtTill(q).Ok&&v.Cart==null&&v.F.Money==18.50m&&  // ↳ Prüft den Erfolg von v.PayAtTill(q)
+                v.InStore("compost")==0&&v.OnShelf("pea")==23&&v.S.Retail!.LastSlip!.Lines.Length==2,"Kassenbeleg");  // ↳ Verknüpft die Teilausdrücke mit ==
+            Step(4);v=Reload(v);Accept(v.CollectGoods());  // ↳ Ruft Step mit 4 auf
+            Wait(v,()=>v.Player.Work>0);v=Reload(v);  // ↳ Ruft Wait auf
+            Check(v.Player.At==h.Dock&&v.InStore("pea")==0,"Verladezone");v.Cancel();Drain(v);v=Reload(v);  // ↳ Prüft „Verladezone“
+            Accept(v.CollectGoods());Wait(v,()=>v.PendingPurchase?.OnBoard>0);v=Reload(v);  // ↳ Prüft den Erfolg von v.CollectGoods()
+            Step(5);Check(v.InStore("pea")==0&&v.InStore("compost")==0&&v.PendingPurchase!.OnBoard==2,"Transport");  // ↳ Ruft Step mit 5 auf
+            Wait(v,()=>v.Player.At==v.Home.Door&&v.Player.Work>0);v=Reload(v);Drain(v);  // ↳ Ruft Wait auf
+            Step(6);Check(v.Lesson==null&&v.F.Money==18.50m&&v.InStore("pea")==1&&v.InStore("compost")==1&&v.PendingPurchase==null,"Einlagerung");  // ↳ Ruft Step mit 6 auf
+            Accept(v.Order("hoe",new(0,0)));Drain(v);Accept(v.Order("sow",new(0,0),"pea",-2));Drain(v);  // ↳ Prüft den Erfolg von v.Order("hoe",new(0,0))
+            Accept(v.Order("feed",new(0,0)));Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.Order("feed",new(0,0))
+            Check(v.F.Tiles.Single() is {Crop:"pea",Feed:true}&&v.InStore("pea")==0&&v.InStore("compost")==0,"Verwendung");  // ↳ Prüft „Verwendung“
+        }  // ↳ Ende von Zählschleife
+        Check(rotations.Count==4,"Dorfvarianten");  // ↳ Prüft „Dorfvarianten“
+        Console.WriteLine($"OK MARKTHALLE · 4 Ausrichtungen × {Valley.RangeGoods.Count} Regale · Hof, Schiebetür, Korb, Rückgabe, 13,50 €, Rampe, Entladung, Saat und Kompost");  // ↳ Gibt $"OK MARKTHALLE · 4… aus
+        var paid=Valley.Create(37);var work=new TaskOrder("hoe",new(0,0));double rate=paid.Rate(paid.Player,work);  // ↳ Initialisiert paid mit Valley.Create(37)
+        Accept(paid.Checkout(paid.QuoteBasket([new("werk.spaten",1)])));var order=paid.PendingPurchase!;  // ↳ Prüft den Erfolg von paid.Checkout(paid.QuoteBasket(…
+        Accept(paid.BookCourier(order,0));paid.Cancel(true);paid=Reload(paid);  // ↳ Prüft den Erfolg von paid.BookCourier(order,0)
+        Check(!paid.BookCourier(order,0).Ok&&paid.F.Money==7m&&paid.WorkTool(work)==null,"Expressweg");  // ↳ Prüft „Expressweg“
+        Wait(paid,()=>paid.PendingPurchase?.OnBoard>0);paid=Reload(paid);Drain(paid);paid=Reload(paid);  // ↳ Ruft Wait auf
+        Check(paid.WorkTool(work)?.Id=="werk.spaten"&&paid.InStore("werk.spaten")==1&&paid.F.Money==7m&&  // ↳ Prüft „Werkzeugfreigabe“
+            paid.Rate(paid.Player,work)>rate&&paid.Rate(paid.Helper,work)==1,"Werkzeugfreigabe");  // ↳ Verknüpft die Teilausdrücke mit >
+        Accept(paid.Finish());Check(!paid.Checkout(paid.QuoteBasket([new("werk.spaten",1)])).Ok,"Keine unnötige Zweitausstattung");  // ↳ Prüft den Erfolg von paid.Finish()
+        Console.WriteLine("OK EINZELFAHRT · Spaten 21,50 € + 3,50 € Zustellung, 7 € Rest, Werkzeug erst nach Entladung");  // ↳ Gibt "OK EINZELFAHRT · Spaten 21,50 €… aus
+        GardenCentre();  // ↳ Ruft GardenCentre auf
+        foreach(var kind in new[]{"stand","shed","glass","coop","kitchen","pump"})Make(kind);  // ↳ Verarbeitet jedes kind aus new[]{"stand","shed","glass","coop"…
+        Console.WriteLine("OK EIGENBAU · 6 Gebäudetypen · Material, Storno, Umlagern, Teilmontage, Demontage und Inbetriebnahme");  // ↳ Gibt "OK EIGENBAU · 6 Gebäudetypen ·… aus
+    }  // ↳ Ende von Run
+    static void GardenCentre(){  // ↳ Definiert die Aktion GardenCentre
+        var v=Valley.Create(263);v.F.Money=5000;  // ↳ Initialisiert v mit Valley.Create(263)
+        var pots=Valley.Pots.Keys.Order().ToArray();  // ↳ Initialisiert pots mit ein Array aus Valley.Pots.Keys.Order()
+        int start=v.F.Seeds["pea"];  // ↳ Initialisiert start mit v.F.Seeds["pea"]
+        int capacity=v.Capacity;  // ↳ Initialisiert capacity mit v.Capacity
+        var list=pots.Select(key=>new BasketLine(key,1)).Append(new("bulk.pea",1)).Append(new("sort.discovery",1)).ToArray();  // ↳ Initialisiert list mit ein Array aus pots.Select(key=>new BasketLine(key,1))…
+        var ticket=v.QuoteBasket(list);  // ↳ Initialisiert ticket mit v.QuoteBasket(list)
+        var estimate=v.EstimateHaul(ticket,false);  // ↳ Initialisiert estimate mit v.EstimateHaul(ticket,false)
+        Check(estimate.Block==""&&estimate.Loads.Sum(l=>l.Units)==list.Length&&estimate.Loads.All(l=>l.Grams<=7000&&l.Millilitres<=10000),"Großbestellung");  // ↳ Prüft „Großbestellung“
+        Accept(v.Checkout(ticket));  // ↳ Prüft den Erfolg von v.Checkout(ticket)
+        var tree=new Site(0,"apple",new(2,3),0,0){Cultivar="sort.discovery"};  // ↳ Initialisiert tree mit ein neues Objekt vom Typ Site
+        Check(!v.BuildSite(tree).Ok,"Baum noch im Markt");  // ↳ Prüft „Baum noch im Markt“
+        Accept(v.CollectGoods());  // ↳ Prüft den Erfolg von v.CollectGoods()
+        for(int i=0;i<5000&&v.Busy;i++){v.Advance(1);if(i%173==0)v=Reload(v);}  // ↳ Wiederholt den Schritt, solange i<5000&&v.Busy
+        Check(!v.Busy&&v.PendingPurchase==null&&v.Capacity==capacity&&v.F.Seeds["pea"]==start+6&&pots.All(k=>v.InStore(k)==1),"Verfügbarkeit");  // ↳ Prüft „Verfügbarkeit“
+        decimal money=v.F.Money;  // ↳ Initialisiert money mit v.F.Money
+        Accept(v.BuildSite(tree));Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.BuildSite(tree)
+        Check(v.F.Money==money&&v.InStore("sort.discovery")==0&&v.S.Trees.Count==1,"Jungbaum nicht doppelt bezahlen");  // ↳ Prüft „Jungbaum nicht doppelt bezahlen“
+        foreach(var key in pots){  // ↳ Verarbeitet jedes key aus pots
+            var kit=new Site(0,"pot",new(0,0),0,0){Display=key};  // ↳ Initialisiert kit mit ein neues Objekt vom Typ Site
+            Accept(v.BuildSite(kit));int id=v.At(kit.At)!.Id;  // ↳ Prüft den Erfolg von v.BuildSite(kit)
+            Check(v.InStore(key)==0&&!v.BuildSite(kit with{At=new(1,0)}).Ok,"Kübel doppelt");  // ↳ Prüft „Kübel doppelt“
+            if(key=="FL-114"){  // ↳ Führt den Zweig aus, wenn key=="FL-114"
+                v=Reload(v);Invalid(v,w=>w.S.Sites[w.S.Sites.FindIndex(b=>b.Id==id)]=kit with{Id=id,Display="FL-001"});  // ↳ Setzt v auf Reload(v)
+                Accept(v.BuildSite(kit with{At=new(1,0)},id));v=Reload(v);  // ↳ Prüft den Erfolg von v.BuildSite(kit with{At=new(1,0…
+            }  // ↳ Ende von Bedingung key=="FL-114"
+            Accept(v.Dismantle(id));Check(v.InStore(key)==1&&v.F.Money==money,"Kübel rücklagern");  // ↳ Prüft den Erfolg von v.Dismantle(id)
+        }  // ↳ Ende von Schleife über pots
+        v=Reload(v);Check(v.InStore("sort.discovery")==0&&v.F.Money==money,"Saldo");  // ↳ Setzt v auf Reload(v)
+        Console.WriteLine($"OK GARTENCENTER · {v.Hall.Bays.Count} Artikel, {pots.Length} Topfpflanzen aufgestellt und eingelagert, Saatpack, Discovery · {estimate.Loads.Length} Handtransporte");  // ↳ Gibt $"OK GARTENCENTER · {v.Hall.Bays… aus
+    }  // ↳ Ende von GardenCentre
+    static void Lessons(){  // ↳ Definiert die Aktion Lessons
+        var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
+        foreach(string key in Valley.Courses.Keys){  // ↳ Verarbeitet jedes key aus Valley.Courses.Keys
+            v.StudyCourse(key,true);  // ↳ Ruft v.StudyCourse auf
+            Check(v.Lesson==Valley.Courses[key].Steps[0],"falscher Einstieg "+key);  // ↳ Prüft v.Lesson==Valley.Courses[key]…
+            Check(v.SkipLesson(),"Schritt überspringen");  // ↳ Prüft „Schritt überspringen“
+            v.StudyCourse("");v=Reload(v);v.StudyCourse(key);  // ↳ Ruft v.StudyCourse mit "" auf
+            Check(v.HelpState.Progress(key).Skipped==1&&v.HelpState.Steps[key]==1,"übersprungen als Erfolg");  // ↳ Prüft „übersprungen als Erfolg“
+            v.StudyCourse(key,true);  // ↳ Ruft v.StudyCourse auf
+            Check(v.HelpState.Progress(key).Skipped==0&&v.HelpState.Steps[key]==0,"kein Neustart");  // ↳ Prüft „kein Neustart“
+        }  // ↳ Ende von Schleife über Valley.Courses.Keys
+        Invalid(v,w=>w.S.Guide!.Help!.Records!["first"]=new(Skipped:7));  // ↳ Ruft Invalid auf
+        Invalid(v,w=>w.S.Guide!.Help!.Records!["first"]=new(Recorded:true));  // ↳ Ruft Invalid auf
+        Invalid(v,w=>w.S.Guide!.Help!.Records!["unknown"]=new());  // ↳ Ruft Invalid auf
+        v.StudyCourse("finance");decimal initial=v.F.Money;  // ↳ Ruft v.StudyCourse mit "finance" auf
+        Check(!v.VisitGuideView("night")&&!v.VisitGuideView("water_sample")&&v.VisitGuideView("rules")&&  // ↳ Prüft „Hofkasse im Lernweg“
+            v.VisitGuideView("instalments")&&v.VisitGuideView("night")&&v.Lesson==null&&v.Bank.Loan==null&&v.F.Money==initial,"Hofkasse im Lernweg");  // ↳ Ruft v.VisitGuideView mit "instalments" auf
+        v.StudyCourse("water");  // ↳ Ruft v.StudyCourse mit "water" auf
+        Accept(v.StartWaterBook());Check(v.CheckLesson()&&!v.CheckLesson(),"Probe vorgetäuscht");  // ↳ Prüft den Erfolg von v.StartWaterBook()
+        Accept(v.ProbeWater(WaterOrigin.Well,false));v.Cancel();Drain(v);  // ↳ Prüft den Erfolg von v.ProbeWater(WaterOrigin.Well…
+        Check(!v.CheckLesson(),"Abbruch zählt als Probe");  // ↳ Prüft „Abbruch zählt als Probe“
+        Accept(v.ProbeWater(WaterOrigin.Well,false));Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.ProbeWater(WaterOrigin.Well…
+        Check(v.CheckLesson()&&v.Lesson==null&&v.F.Money==initial-.35m,"Probenergebnis verloren");  // ↳ Prüft „Probenergebnis verloren“
+        v.StudyCourse("water",true);Check(v.CheckLesson()&&!v.CheckLesson(),"alte Probe zählt erneut");  // ↳ Ruft v.StudyCourse auf
+        v.F.Stats["revenue"]=10;v.StudyCourse("sale",true);Check(v.SkipLesson()&&!v.CheckLesson(),"alter Umsatz zählt erneut");  // ↳ Setzt v.F.Stats["revenue"] auf 10
+        v.F.Stats["revenue"]+=.01m;Check(v.CheckLesson()&&v.Lesson==null,"neuer Umsatz ignoriert");  // ↳ Ergänzt v.F.Stats["revenue"] um .01m
+        Console.WriteLine("OK LERNFORTSCHRITT · alle Kurse, markierte Lücken, Wiederaufnahme, ungültige Daten, alter Umsatz und Wasserprobe mit Abbruch");  // ↳ Gibt "OK LERNFORTSCHRITT · alle Kurse… aus
+    }  // ↳ Ende von Lessons
+    static void SeedPlans(){  // ↳ Definiert die Aktion SeedPlans
+        var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
+        var original=ValleyStore.Encode(v);  // ↳ Initialisiert original mit ValleyStore.Encode(v)
+        var crops=Valley.RangeGoods.Values.Where(p=>p.Kind==SupplyKind.Saatgut).ToList();  // ↳ Initialisiert crops mit eine Liste aus Valley.RangeGoods.Values.Where(p=>p.Kind=…
+        int n=0;  // ↳ Initialisiert n mit 0
+        foreach(var crop in crops){  // ↳ Verarbeitet jedes crop aus crops
+            string key=crop.Key;  // ↳ Initialisiert key mit crop.Key
+            string pack="bulk."+key;  // ↳ Initialisiert pack mit "bulk."+key
+            decimal unit=v.ShelfPrice(key,1);  // ↳ Initialisiert unit mit v.ShelfPrice(key,1)
             // Reference enumerates every possible combination independently of the planner.
-            var options=(from a in Enumerable.Range(0,v.OnShelf(key)+1)
-                         from b in Enumerable.Range(0,v.OnShelf(pack)+1)
-                         let price=decimal.Round(unit*a*(a>=10?.90m:a>=5?.95m:1m),2,MidpointRounding.AwayFromZero)
-                                  +b*decimal.Round(unit*6*.95m,2,MidpointRounding.AwayFromZero)
-                         select (units:a+6*b,bags:a+b,price)).ToArray();
-            foreach(int density in new[]{-2,-1,0,1})
-                foreach(int plots in new[]{1,3,5,6,9,10,12,17,24,29,60,74}){
-                    var d=v.PlanSeed(key,density,plots);
-                    int need=Math.Max(0,plots*(density==1?2:1)-v.FreeSeed(key));
-                    var best=options.Where(o=>o.units<=need).OrderByDescending(o=>o.units).ThenBy(o=>o.price).ThenBy(o=>o.bags).First();
-                    Check(d.Missing==need&&d.Uncovered==need-best.units&&d.Price==best.price&&d.Target.Sum(l=>l.Units)==best.bags&&
-                        d.Target.Sum(l=>l.Units*(l.Key==key?1:6))==best.units,"Preisstufen und Gebinde "+key+" "+plots);
-                    n++;
-                }
-        }
-        Check(ValleyStore.Encode(v).SequenceEqual(original),"Berechnung veränderte Welt");
-        v.F.Money=500;
-        var list=new BasketLine[]{new("bulk.pea",2),new("pea",1)};
-        Accept(v.Checkout(v.QuoteBasket(list)));
-        Check(v.PlanSeed("pea",1,7) is {Ordered:13,Missing:1,Free:0},"bezahlte Packungen");
-        Accept(v.CollectGoods());Wait(v,()=>v.PendingPurchase is {OnBoard:>0});v=Reload(v);
-        Check(v.PlanSeed("pea",0,15) is {Ordered:13,Missing:2,Free:0},"Saat auf Tour");
-        Drain(v);Accept(v.Order("hoe",new(0,0)));Drain(v);
-        Check(v.PlanSeed("pea",0,15) is {Ordered:0,Missing:2,Free:13,OpenBeds:1},"Saat nach Entladung");
-        Accept(v.Order("sow",new(0,0),"pea",1));
-        Check(v.PlanSeed("pea",0,15) is {Free:11,OpenBeds:0,Missing:4},"doppelt verplante Saat");
-        Drain(v);Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Handkorb));Accept(v.FetchItem("pea",2));Drain(v);
-        Check(v.PlanSeed("pea",0,15) is {Free:11,Basket:2,Missing:2} d2&&d2.Target.Single()==new BasketLine("pea",4),"Wageninhalt");
-        Console.WriteLine($"OK SAATBEDARF · {n} Vergleiche · {crops.Count} Kulturen, 4 Pflanzmuster, Rabatte, Packungen, Fracht, Reservierung");
-    }
+            var options=(from a in Enumerable.Range(0,v.OnShelf(key)+1)  // ↳ Initialisiert options mit ein Array aus (from a in Enumerable.Range(0,v.OnShelf…
+                         from b in Enumerable.Range(0,v.OnShelf(pack)+1)  // ↳ Ergänzt die Argumente von (from a in Enumerable.Range…
+                         let price=decimal.Round(unit*a*(a>=10?.90m:a>=5?.95m:1m),2,MidpointRounding.AwayFromZero)  // ↳ Ergänzt die Argumente von (from a in Enumerable.Range…
+                                  +b*decimal.Round(unit*6*.95m,2,MidpointRounding.AwayFromZero)  // ↳ Ergänzt die Argumente von (from a in Enumerable.Range…
+                         select (units:a+6*b,bags:a+b,price)).ToArray();  // ↳ Ergänzt die Argumente von (from a in Enumerable.Range…
+            foreach(int density in new[]{-2,-1,0,1})  // ↳ Verarbeitet jedes density aus new[]{-2,-1,0,1}
+                foreach(int plots in new[]{1,3,5,6,9,10,12,17,24,29,60,74}){  // ↳ Verarbeitet jedes plots aus new[]{1,3,5,6,9,10,12,17,24,29,60,74}
+                    var d=v.PlanSeed(key,density,plots);  // ↳ Initialisiert d mit v.PlanSeed(key,density,plots)
+                    int need=Math.Max(0,plots*(density==1?2:1)-v.FreeSeed(key));  // ↳ Initialisiert need mit den größeren Wert aus (0,plots*(density==1?2:1)-v.FreeSeed(key))
+                    var best=options.Where(o=>o.units<=need).OrderByDescending(o=>o.units).ThenBy(o=>o.price).ThenBy(o=>o.bags).First();  // ↳ Initialisiert best mit options.Where(o=>o.units<=need)…
+                    Check(d.Missing==need&&d.Uncovered==need-best.units&&d.Price==best.price&&d.Target.Sum(l=>l.Units)==best.bags&&  // ↳ Prüft d.Missing==need&&d.Uncovered=…
+                        d.Target.Sum(l=>l.Units*(l.Key==key?1:6))==best.units,"Preisstufen und Gebinde "+key+" "+plots);  // ↳ Verknüpft die Teilausdrücke mit ==
+                    n++;  // ↳ Erhöht n um eins
+                }  // ↳ Ende von Schleife über new[]{1,3,5,6,9,10,12,17,24…
+        }  // ↳ Ende von Schleife über crops
+        Check(ValleyStore.Encode(v).SequenceEqual(original),"Berechnung veränderte Welt");  // ↳ Prüft „Berechnung veränderte Welt“
+        v.F.Money=500;  // ↳ Setzt v.F.Money auf 500
+        var list=new BasketLine[]{new("bulk.pea",2),new("pea",1)};  // ↳ Initialisiert list mit new BasketLine[]{new("bulk.pea",2),new…
+        Accept(v.Checkout(v.QuoteBasket(list)));  // ↳ Prüft den Erfolg von v.Checkout(v.QuoteBasket(list))
+        Check(v.PlanSeed("pea",1,7) is {Ordered:13,Missing:1,Free:0},"bezahlte Packungen");  // ↳ Prüft „bezahlte Packungen“
+        Accept(v.CollectGoods());Wait(v,()=>v.PendingPurchase is {OnBoard:>0});v=Reload(v);  // ↳ Prüft den Erfolg von v.CollectGoods()
+        Check(v.PlanSeed("pea",0,15) is {Ordered:13,Missing:2,Free:0},"Saat auf Tour");  // ↳ Prüft „Saat auf Tour“
+        Drain(v);Accept(v.Order("hoe",new(0,0)));Drain(v);  // ↳ Ruft Drain mit v auf
+        Check(v.PlanSeed("pea",0,15) is {Ordered:0,Missing:2,Free:13,OpenBeds:1},"Saat nach Entladung");  // ↳ Prüft „Saat nach Entladung“
+        Accept(v.Order("sow",new(0,0),"pea",1));  // ↳ Prüft den Erfolg von v.Order("sow",new(0,0),"pea",1)
+        Check(v.PlanSeed("pea",0,15) is {Free:11,OpenBeds:0,Missing:4},"doppelt verplante Saat");  // ↳ Prüft „doppelt verplante Saat“
+        Drain(v);Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Handkorb));Accept(v.FetchItem("pea",2));Drain(v);  // ↳ Ruft Drain mit v auf
+        Check(v.PlanSeed("pea",0,15) is {Free:11,Basket:2,Missing:2} d2&&d2.Target.Single()==new BasketLine("pea",4),"Wageninhalt");  // ↳ Prüft „Wageninhalt“
+        Console.WriteLine($"OK SAATBEDARF · {n} Vergleiche · {crops.Count} Kulturen, 4 Pflanzmuster, Rabatte, Packungen, Fracht, Reservierung");  // ↳ Gibt $"OK SAATBEDARF · {n} Vergleiche… aus
+    }  // ↳ Ende von SeedPlans
     // BP-065.12 · Ornamental plants follow the planting season. Paid goods and the cart keep their packs.
-    static Valley OnDate(int season,int date){
-        var v=Valley.Create(263);v.F.Options.Length=7;v.F.Money=500;
-        while(v.F.Season!=season||v.F.Date<date)Accept(v.Finish());
-        return Reload(v);
-    }
-    static void SeasonalRange(){
-        string herb=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Kräuter).Key;
-        string shrub=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Sträucher).Key;
-        Check(Valley.OfferSeasons(SupplyKind.Saatgut).Count==4&&Valley.OfferSeasons(SupplyKind.Bauteile).Count==4&&
-              Valley.OfferSeasons(SupplyKind.Obstbäume).Count==4&&
-              !Valley.OfferSeasons(SupplyKind.Kräuter).Contains(3)&&!Valley.OfferSeasons(SupplyKind.Gehölze).Contains(1)&&
-              Enumerable.Range(0,4).All(season=>Valley.Pots.Values.Any(p=>Valley.OfferSeasons(p.Section).Contains(season))),"Sortimentsplan");
-        var v=OnDate(1,1);
-        string summer=v.SeasonBlock(shrub);
-        Check(v.F.Season==1&&v.InSeason(herb)&&v.InSeason("sort.discovery")&&!v.InSeason(shrub)&&v.OnDisplay(shrub)==0&&
-              summer.Contains("Sommer")&&summer.Contains("Herbst")&&v.QuoteBasket([new(shrub,1)]).Block==summer&&
-              v.QuoteBasket([new("sort.discovery",1)]).Block=="","Sommersortiment mit Obstbaum");
-        v=OnDate(2,7);
-        Check(v.F.Season==2&&v.InSeason(herb)&&v.InSeason(shrub)&&v.OnDisplay(herb)==v.OnShelf(herb),"Herbstsortiment");
-        var paid=v.QuoteBasket([new(herb,1),new("pea",1)]);
-        Accept(v.Checkout(paid));Accept(v.Finish());v=Reload(v);
-        string off=v.SeasonBlock(herb);
-        Check(v.F.Season==3&&!v.InSeason(herb)&&v.InSeason(shrub)&&v.InSeason("sort.discovery")&&v.InSeason("pea")&&
-              v.OnDisplay(herb)==0&&v.OnShelf(herb)>0&&off.Contains("Winter")&&off.Contains("Frühling")&&
-              v.QuoteBasket([new(herb,1)]).Block!=""&&v.PendingPurchase!.Lines.Any(l=>l.Key==herb),"Winter entzieht bezahlte Ware");
-        Accept(v.CollectGoods());Drain(v);v=Reload(v);
-        Check(v.PendingPurchase==null&&v.InStore(herb)==1,"Bezahlte Topfpflanze geliefert");
-        v=OnDate(2,7);
-        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Einkaufswagen));Accept(v.FetchItem(herb,1));Drain(v);
-        Check(v.InCart(herb)==1,"Wagen im Herbst");
-        Accept(v.Finish());v=Reload(v);
-        var take=v.FetchItem(herb,1);
-        Check(v.F.Season==3&&v.InCart(herb)==1&&!take.Ok&&take.Message==v.SeasonBlock(herb)&&
-              v.TillQuote().Block==""&&v.QuoteBasket([new(herb,2)]).Block==v.SeasonBlock(herb),"Wageninhalt bleibt, Regal geschlossen");
-        Accept(v.SaveBasket([new(herb,2),new("pea",1)]));
-        var tour=v.PlanShopping(split:true);
-        Check(tour.Gaps.Single() is {Reason:ShoppingBarrier.Season,Held:1,Selected:0,Open:1}&&tour.Picks.Single().Key=="pea","Rundgang ohne Saisonware");
-        Walk(v,v.Hall.Checkout);Accept(v.PayAtTill(v.TillQuote()));
-        Check(v.PendingPurchase!.Lines.Single() is {Units:1}&&v.PendingPurchase.Lines[0].Key==herb,"Wagen bezahlt");
-        Console.WriteLine($"OK SAISONSORTIMENT · {Valley.RangeGoods[herb].Name} im Winter und {Valley.RangeGoods[shrub].Name} im Sommer nicht im Regal · Obstbäume ganzjährig · bezahlte Ware und Wageninhalt bleiben · Rundgang meldet den Saisongrund");
-    }
+    static Valley OnDate(int season,int date){  // ↳ Definiert OnDate mit Rückgabetyp Valley
+        var v=Valley.Create(263);v.F.Options.Length=7;v.F.Money=500;  // ↳ Initialisiert v mit Valley.Create(263)
+        while(v.F.Season!=season||v.F.Date<date)Accept(v.Finish());  // ↳ Wiederholt den Block, solange v.F.Season!=season||v.F.Date<date
+        return Reload(v);  // ↳ Liefert Reload(v)
+    }  // ↳ Ende von OnDate
+    static void SeasonalRange(){  // ↳ Definiert die Aktion SeasonalRange
+        string herb=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Kräuter).Key;  // ↳ Initialisiert herb mit Valley.RangeGoods.Values.First(p=>p.Kind=…
+        string shrub=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Sträucher).Key;  // ↳ Initialisiert shrub mit Valley.RangeGoods.Values.First(p=>p.Kind=…
+        Check(Valley.OfferSeasons(SupplyKind.Saatgut).Count==4&&Valley.OfferSeasons(SupplyKind.Bauteile).Count==4&&  // ↳ Prüft „Sortimentsplan“
+              Valley.OfferSeasons(SupplyKind.Obstbäume).Count==4&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              !Valley.OfferSeasons(SupplyKind.Kräuter).Contains(3)&&!Valley.OfferSeasons(SupplyKind.Gehölze).Contains(1)&&  // ↳ Ergänzt die Argumente von Check
+              Enumerable.Range(0,4).All(season=>Valley.Pots.Values.Any(p=>Valley.OfferSeasons(p.Section).Contains(season))),"Sortimentsplan");  // ↳ Ruft All auf
+        var v=OnDate(1,1);  // ↳ Initialisiert v mit OnDate(1,1)
+        string summer=v.SeasonBlock(shrub);  // ↳ Initialisiert summer mit v.SeasonBlock(shrub)
+        Check(v.F.Season==1&&v.InSeason(herb)&&v.InSeason("sort.discovery")&&!v.InSeason(shrub)&&v.OnDisplay(shrub)==0&&  // ↳ Prüft „Sommersortiment mit Obstbaum“
+              summer.Contains("Sommer")&&summer.Contains("Herbst")&&v.QuoteBasket([new(shrub,1)]).Block==summer&&  // ↳ Sucht "Sommer" in summer
+              v.QuoteBasket([new("sort.discovery",1)]).Block=="","Sommersortiment mit Obstbaum");  // ↳ Verknüpft die Teilausdrücke mit ==
+        v=OnDate(2,7);  // ↳ Setzt v auf OnDate(2,7)
+        Check(v.F.Season==2&&v.InSeason(herb)&&v.InSeason(shrub)&&v.OnDisplay(herb)==v.OnShelf(herb),"Herbstsortiment");  // ↳ Prüft „Herbstsortiment“
+        var paid=v.QuoteBasket([new(herb,1),new("pea",1)]);  // ↳ Initialisiert paid mit v.QuoteBasket([new(herb,1),new("pea",1)])
+        Accept(v.Checkout(paid));Accept(v.Finish());v=Reload(v);  // ↳ Prüft den Erfolg von v.Checkout(paid)
+        string off=v.SeasonBlock(herb);  // ↳ Initialisiert off mit v.SeasonBlock(herb)
+        Check(v.F.Season==3&&!v.InSeason(herb)&&v.InSeason(shrub)&&v.InSeason("sort.discovery")&&v.InSeason("pea")&&  // ↳ Prüft „Winter entzieht bezahlte Ware“
+              v.OnDisplay(herb)==0&&v.OnShelf(herb)>0&&off.Contains("Winter")&&off.Contains("Frühling")&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.QuoteBasket([new(herb,1)]).Block!=""&&v.PendingPurchase!.Lines.Any(l=>l.Key==herb),"Winter entzieht bezahlte Ware");  // ↳ Verknüpft die Teilausdrücke mit !=
+        Accept(v.CollectGoods());Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.CollectGoods()
+        Check(v.PendingPurchase==null&&v.InStore(herb)==1,"Bezahlte Topfpflanze geliefert");  // ↳ Prüft „Bezahlte Topfpflanze geliefert“
+        v=OnDate(2,7);  // ↳ Setzt v auf OnDate(2,7)
+        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Einkaufswagen));Accept(v.FetchItem(herb,1));Drain(v);  // ↳ Ruft Walk auf
+        Check(v.InCart(herb)==1,"Wagen im Herbst");  // ↳ Prüft „Wagen im Herbst“
+        Accept(v.Finish());v=Reload(v);  // ↳ Prüft den Erfolg von v.Finish()
+        var take=v.FetchItem(herb,1);  // ↳ Initialisiert take mit v.FetchItem(herb,1)
+        Check(v.F.Season==3&&v.InCart(herb)==1&&!take.Ok&&take.Message==v.SeasonBlock(herb)&&  // ↳ Prüft „Wageninhalt bleibt, Regal geschlossen“
+              v.TillQuote().Block==""&&v.QuoteBasket([new(herb,2)]).Block==v.SeasonBlock(herb),"Wageninhalt bleibt, Regal geschlossen");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Accept(v.SaveBasket([new(herb,2),new("pea",1)]));  // ↳ Prüft den Erfolg von v.SaveBasket([new(herb,2),new…
+        var tour=v.PlanShopping(split:true);  // ↳ Initialisiert tour mit v.PlanShopping(split:true)
+        Check(tour.Gaps.Single() is {Reason:ShoppingBarrier.Season,Held:1,Selected:0,Open:1}&&tour.Picks.Single().Key=="pea","Rundgang ohne Saisonware");  // ↳ Prüft „Rundgang ohne Saisonware“
+        Walk(v,v.Hall.Checkout);Accept(v.PayAtTill(v.TillQuote()));  // ↳ Ruft Walk auf
+        Check(v.PendingPurchase!.Lines.Single() is {Units:1}&&v.PendingPurchase.Lines[0].Key==herb,"Wagen bezahlt");  // ↳ Prüft „Wagen bezahlt“
+        Console.WriteLine($"OK SAISONSORTIMENT · {Valley.RangeGoods[herb].Name} im Winter und {Valley.RangeGoods[shrub].Name} im Sommer nicht im Regal · Obstbäume ganzjährig · bezahlte Ware und Wageninhalt bleiben · Rundgang meldet den Saisongrund");  // ↳ Gibt $"OK SAISONSORTIMENT · {Valley… aus
+    }  // ↳ Ende von SeasonalRange
     // BP-065.10 · Households walk to the rack themselves. Whoever gets there first takes the last pack.
-    static bool Near(Agent a,Cell c,int cells)=>Math.Abs(a.At.X-c.X)+Math.Abs(a.At.Z-c.Z)<=cells;
-    static (Valley v,int who,string key) LastPack(){
-        var v=Valley.Create(263);v.F.Money=1000;
-        var (who,wanted)=v.VillageVisit(0);
-        Check(who>=2&&wanted.Length==1,"Dorfeinkauf geplant");
-        string key=wanted[0];
-        Accept(v.Checkout(v.QuoteBasket([new(key,v.OnShelf(key)-1)])));
-        Accept(v.SaveBasket([new(key,1)]));
-        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Einkaufswagen));
-        Check(v.F.Minutes<620&&v.OnShelf(key)==1&&v.VillageTakings==0&&v.HallGuests.Count==0,"letzter Posten vor dem Dorfeinkauf");
-        return (v,who,key);
-    }
-    static void VillageShoppers(){
-        var (v,who,key)=LastPack();
-        var rack=v.Hall.Bay(key).Access;
-        v.F.Minutes=629.5;
-        Wait(v,()=>v.GuestOf(who)!=null);
-        Check(v.Whereabouts(v.S.People[who])=="Zum Regal im Fachmarkt"&&v.OnShelf(key)==1&&v.ShopperFor(key)==v.S.People[who]&&
-              v.ShopperFor("pea")==null,"Haushalt bricht zum Fachmarkt auf");
+    static bool Near(Agent a,Cell c,int cells)=>Math.Abs(a.At.X-c.X)+Math.Abs(a.At.Z-c.Z)<=cells;  // ↳ Near liefert Math.Abs(a.At.X-c.X)+Math.Abs(a.At.Z-c.Z)<…
+    static (Valley v,int who,string key) LastPack(){  // ↳ Definiert LastPack mit Rückgabetyp (Valley v,int who,string key)
+        var v=Valley.Create(263);v.F.Money=1000;  // ↳ Initialisiert v mit Valley.Create(263)
+        var (who,wanted)=v.VillageVisit(0);  // ↳ Setzt var (who,wanted) auf v.VillageVisit(0)
+        Check(who>=2&&wanted.Length==1,"Dorfeinkauf geplant");  // ↳ Prüft „Dorfeinkauf geplant“
+        string key=wanted[0];  // ↳ Initialisiert key mit wanted[0]
+        Accept(v.Checkout(v.QuoteBasket([new(key,v.OnShelf(key)-1)])));  // ↳ Prüft den Erfolg von v.Checkout(v.QuoteBasket([new…
+        Accept(v.SaveBasket([new(key,1)]));  // ↳ Prüft den Erfolg von v.SaveBasket([new(key,1)])
+        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Einkaufswagen));  // ↳ Ruft Walk auf
+        Check(v.F.Minutes<620&&v.OnShelf(key)==1&&v.VillageTakings==0&&v.HallGuests.Count==0,"letzter Posten vor dem Dorfeinkauf");  // ↳ Prüft „letzter Posten vor dem Dorfeinkauf“
+        return (v,who,key);  // ↳ Liefert (v,who,key)
+    }  // ↳ Ende von LastPack
+    static void VillageShoppers(){  // ↳ Definiert die Aktion VillageShoppers
+        var (v,who,key)=LastPack();  // ↳ Setzt var (v,who,key) auf LastPack()
+        var rack=v.Hall.Bay(key).Access;  // ↳ Initialisiert rack mit v.Hall.Bay(key).Access
+        v.F.Minutes=629.5;  // ↳ Setzt v.F.Minutes auf 629.5
+        Wait(v,()=>v.GuestOf(who)!=null);  // ↳ Ruft Wait auf
+        Check(v.Whereabouts(v.S.People[who])=="Zum Regal im Fachmarkt"&&v.OnShelf(key)==1&&v.ShopperFor(key)==v.S.People[who]&&  // ↳ Prüft „Haushalt bricht zum Fachmarkt auf“
+              v.ShopperFor("pea")==null,"Haushalt bricht zum Fachmarkt auf");  // ↳ Verknüpft die Teilausdrücke mit ==
         // The household has almost reached the rack when the farm sends its own person.
-        Wait(v,()=>Near(v.S.People[who],rack,3));
-        Accept(v.FetchItem(key,1));
-        Wait(v,()=>v.VillageHeld(key)==1);
-        Check(!v.Busy&&v.Message.Contains("war zuerst am Regal")&&v.Message.Contains("endet hier")&&v.InCart(key)==0&&
-              v.OnShelf(key)==0&&v.VillageBought(key)==0&&v.ShopperFor(key)==null,"Regalweg endet beim Dorfeinkauf");
-        v=Reload(v);
+        Wait(v,()=>Near(v.S.People[who],rack,3));  // ↳ Ruft Wait auf
+        Accept(v.FetchItem(key,1));  // ↳ Prüft den Erfolg von v.FetchItem(key,1)
+        Wait(v,()=>v.VillageHeld(key)==1);  // ↳ Ruft Wait auf
+        Check(!v.Busy&&v.Message.Contains("war zuerst am Regal")&&v.Message.Contains("endet hier")&&v.InCart(key)==0&&  // ↳ Prüft „Regalweg endet beim Dorfeinkauf“
+              v.OnShelf(key)==0&&v.VillageBought(key)==0&&v.ShopperFor(key)==null,"Regalweg endet beim Dorfeinkauf");  // ↳ Verknüpft die Teilausdrücke mit ==
+        v=Reload(v);  // ↳ Setzt v auf Reload(v)
         // The pack lies in the household's basket. It counts as sold only at the till.
-        Invalid(v,x=>x.S.Retail!.Guests![0].Basket.Add("compost"));
-        Invalid(v,x=>x.S.Retail!.Guests![0].Basket.Add(key));
-        Invalid(v,x=>x.S.Retail!.Guests![0].Stop=3);
-        Invalid(v,x=>x.S.Retail!.Guests![0].Who=1);
-        Invalid(v,x=>x.S.Retail!.Guests!.Add(new(){Who=who,Wanted=[key]}));
-        Invalid(v,x=>x.S.Retail!.Guests=[]);
-        Invalid(v,x=>x.S.Retail!.Line=[]);
-        Invalid(v,x=>x.S.Retail!.Line=[who==2?3:2]);
-        Invalid(v,x=>x.S.Retail!.Line=[who,who]);
-        var day=Reload(v);
-        var called=Reload(v);
-        Wait(v,()=>v.TillPlace(who)==0);
-        var guest=v.S.People[who];
-        decimal unit=v.ShelfPrice(key,1),wallet=guest.Wallet;
-        Check(guest.At==v.Hall.Checkout&&v.Whereabouts(guest)=="An der Kasse"&&v.TillLine.Count==1&&v.VillageTakings==0,"Haushalt an der Kasse");
-        v=Reload(v);guest=v.S.People[who];
-        Invalid(v,x=>x.S.Retail!.Guests![0].Served=60);
-        Wait(v,()=>v.VillageBought(key)==1);
-        Check(guest.Wallet==wallet-unit&&v.VillageTakings==unit&&v.TillLine.Count==0&&v.GuestOf(who) is {Leaving:true}&&
-              v.OnShelf(key)==0&&v.VillageHeld(key)==0&&v.Whereabouts(guest)=="Mit Einkauf heim"&&
-              v.S.Retail!.Capital==240+v.S.Retail.Shelves.Values.Sum(s=>s.Income)+unit,"Haushalt bezahlt aus der eigenen Kasse");
-        v=Reload(v);
-        Invalid(v,x=>x.S.Retail!.Shelves[key].Village++);
-        Invalid(v,x=>x.S.Retail!.Shelves[key].VillageIncome+=1);
-        Invalid(v,x=>x.S.Retail!.Shelves["pea"]=new(){Village=1,VillageIncome=x.ShelfPrice("pea",1)});
-        Wait(v,()=>v.GuestOf(who)==null);
-        Check(v.Indoors(v.S.People[who])&&v.HallGuests.Count==0,"Haushalt mit Einkauf zu Hause");
+        Invalid(v,x=>x.S.Retail!.Guests![0].Basket.Add("compost"));  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Guests![0].Basket.Add(key));  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Guests![0].Stop=3);  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Guests![0].Who=1);  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Guests!.Add(new(){Who=who,Wanted=[key]}));  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Guests=[]);  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Line=[]);  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Line=[who==2?3:2]);  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Line=[who,who]);  // ↳ Ruft Invalid auf
+        var day=Reload(v);  // ↳ Initialisiert day mit Reload(v)
+        var called=Reload(v);  // ↳ Initialisiert called mit Reload(v)
+        Wait(v,()=>v.TillPlace(who)==0);  // ↳ Ruft Wait auf
+        var guest=v.S.People[who];  // ↳ Initialisiert guest mit v.S.People[who]
+        decimal unit=v.ShelfPrice(key,1),wallet=guest.Wallet;  // ↳ Legt unit, wallet vom Typ decimal an
+        Check(guest.At==v.Hall.Checkout&&v.Whereabouts(guest)=="An der Kasse"&&v.TillLine.Count==1&&v.VillageTakings==0,"Haushalt an der Kasse");  // ↳ Prüft „Haushalt an der Kasse“
+        v=Reload(v);guest=v.S.People[who];  // ↳ Setzt v auf Reload(v)
+        Invalid(v,x=>x.S.Retail!.Guests![0].Served=60);  // ↳ Ruft Invalid auf
+        Wait(v,()=>v.VillageBought(key)==1);  // ↳ Ruft Wait auf
+        Check(guest.Wallet==wallet-unit&&v.VillageTakings==unit&&v.TillLine.Count==0&&v.GuestOf(who) is {Leaving:true}&&  // ↳ Prüft „Haushalt bezahlt aus der eigenen Kasse“
+              v.OnShelf(key)==0&&v.VillageHeld(key)==0&&v.Whereabouts(guest)=="Mit Einkauf heim"&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.S.Retail!.Capital==240+v.S.Retail.Shelves.Values.Sum(s=>s.Income)+unit,"Haushalt bezahlt aus der eigenen Kasse");  // ↳ Verknüpft die Teilausdrücke mit ==
+        v=Reload(v);  // ↳ Setzt v auf Reload(v)
+        Invalid(v,x=>x.S.Retail!.Shelves[key].Village++);  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Shelves[key].VillageIncome+=1);  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Shelves["pea"]=new(){Village=1,VillageIncome=x.ShelfPrice("pea",1)});  // ↳ Ruft Invalid auf
+        Wait(v,()=>v.GuestOf(who)==null);  // ↳ Ruft Wait auf
+        Check(v.Indoors(v.S.People[who])&&v.HallGuests.Count==0,"Haushalt mit Einkauf zu Hause");  // ↳ Prüft „Haushalt mit Einkauf zu Hause“
         // Herbs come from the perennial nursery, which needs two days. One pack is ordered each night.
-        Accept(v.Finish());v=Reload(v);
-        Check(v.S.Retail!.Shelves[key].Restocked==0&&v.OnShelf(key)==0&&v.OnOrder(key)==1&&
-              v.Outlook(key) is {Units:1,Snow:false,Gap:null} first&&first.Next==v.F.Day+1&&
-              v.RestockNote(key)=="Nachschub morgen früh · 1 Stück.","Bestellung unterwegs");
-        Accept(v.Finish());v=Reload(v);
-        Check(v.S.Retail!.Shelves[key].Restocked==1&&v.OnShelf(key)==1&&v.OnOrder(key)==1,"Nachschub nach zwei Tagen");
+        Accept(v.Finish());v=Reload(v);  // ↳ Prüft den Erfolg von v.Finish()
+        Check(v.S.Retail!.Shelves[key].Restocked==0&&v.OnShelf(key)==0&&v.OnOrder(key)==1&&  // ↳ Prüft „Bestellung unterwegs“
+              v.Outlook(key) is {Units:1,Snow:false,Gap:null} first&&first.Next==v.F.Day+1&&  // ↳ Ruft v.Outlook mit key auf
+              v.RestockNote(key)=="Nachschub morgen früh · 1 Stück.","Bestellung unterwegs");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Accept(v.Finish());v=Reload(v);  // ↳ Prüft den Erfolg von v.Finish()
+        Check(v.S.Retail!.Shelves[key].Restocked==1&&v.OnShelf(key)==1&&v.OnOrder(key)==1,"Nachschub nach zwei Tagen");  // ↳ Prüft „Nachschub nach zwei Tagen“
         // The day ends while the pack is still in the basket. It is back on the rack in the morning.
-        Drain(day);
-        Check(day.VillageHeld(key)==1&&day.OnShelf(key)==0,"Packung im Korb am Abend");
-        Accept(day.Finish());day=Reload(day);
-        Check(day.HallGuests.Count==0&&day.TillLine.Count==0&&day.VillageBought(key)==0&&day.VillageHeld(key)==0&&
-              day.OnShelf(key)==1+day.S.Retail!.Shelves[key].Restocked&&
-              day.S.People[who].Jobs.Count==0,"Halle schließt mit dem Tag");
+        Drain(day);  // ↳ Ruft Drain mit day auf
+        Check(day.VillageHeld(key)==1&&day.OnShelf(key)==0,"Packung im Korb am Abend");  // ↳ Prüft „Packung im Korb am Abend“
+        Accept(day.Finish());day=Reload(day);  // ↳ Prüft den Erfolg von day.Finish()
+        Check(day.HallGuests.Count==0&&day.TillLine.Count==0&&day.VillageBought(key)==0&&day.VillageHeld(key)==0&&  // ↳ Prüft „Halle schließt mit dem Tag“
+              day.OnShelf(key)==1+day.S.Retail!.Shelves[key].Restocked&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              day.S.People[who].Jobs.Count==0,"Halle schließt mit dem Tag");  // ↳ Verknüpft die Teilausdrücke mit ==
         // A handover at the farm comes first. The basket stays in the hall.
-        var buyer=called.S.People[who];
-        buyer.Jobs.Clear();buyer.Road.Clear();buyer.Jobs.Add(new("meet",buyer.At,called.Market.Id));
-        called.Advance(.05);
-        Check(called.GuestOf(who)==null&&called.VillageHeld(key)==0&&called.OnShelf(key)==1,"Übergabe am Hof geht vor");
+        var buyer=called.S.People[who];  // ↳ Initialisiert buyer mit called.S.People[who]
+        buyer.Jobs.Clear();buyer.Road.Clear();buyer.Jobs.Add(new("meet",buyer.At,called.Market.Id));  // ↳ Leert buyer.Jobs
+        called.Advance(.05);  // ↳ Rückt die Simulation um .05 vor
+        Check(called.GuestOf(who)==null&&called.VillageHeld(key)==0&&called.OnShelf(key)==1,"Übergabe am Hof geht vor");  // ↳ Prüft „Übergabe am Hof geht vor“
         // Without a planned pick the market only reports that an item of the shopping list runs short.
-        var (listed,_,_)=LastPack();
-        listed.F.Minutes=629.5;
-        Wait(listed,()=>listed.VillageHeld(key)==1);
-        Check(listed.Message==$"{listed.S.People[who].Name} hat im Fachmarkt {Valley.RangeGoods[key].Name} genommen · noch 0 im Regal.","Hinweis zur Einkaufsliste");
+        var (listed,_,_)=LastPack();  // ↳ Setzt var (listed,_,_) auf LastPack()
+        listed.F.Minutes=629.5;  // ↳ Setzt listed.F.Minutes auf 629.5
+        Wait(listed,()=>listed.VillageHeld(key)==1);  // ↳ Ruft Wait auf
+        Check(listed.Message==$"{listed.S.People[who].Name} hat im Fachmarkt {Valley.RangeGoods[key].Name} genommen · noch 0 im Regal.","Hinweis zur Einkaufsliste");  // ↳ Prüft „Hinweis zur Einkaufsliste“
         // Food comes first. Below the reserve nobody sets out for the garden centre, exactly at the limit they do.
-        foreach(decimal spare in new[]{-.01m,0m}){
-            var (thrift,_,_)=LastPack();
-            thrift.S.People[who].Wallet=Valley.VillageReserve+unit+spare;
-            thrift.F.Minutes=629.5;thrift.Advance(1);thrift=Reload(thrift);
-            Check(thrift.F.Minutes>630&&(thrift.GuestOf(who)!=null)==(spare==0),"Rücklage der Haushalte");
-        }
+        foreach(decimal spare in new[]{-.01m,0m}){  // ↳ Verarbeitet jedes spare aus new[]{-.01m,0m}
+            var (thrift,_,_)=LastPack();  // ↳ Setzt var (thrift,_,_) auf LastPack()
+            thrift.S.People[who].Wallet=Valley.VillageReserve+unit+spare;  // ↳ Setzt thrift.S.People[who].Wallet auf Valley.VillageReserve+unit+spare
+            thrift.F.Minutes=629.5;thrift.Advance(1);thrift=Reload(thrift);  // ↳ Setzt thrift.F.Minutes auf 629.5
+            Check(thrift.F.Minutes>630&&(thrift.GuestOf(who)!=null)==(spare==0),"Rücklage der Haushalte");  // ↳ Prüft „Rücklage der Haushalte“
+        }  // ↳ Ende von Schleife über new[]{-.01m,0m}
         // The farm is first at the rack. The household finds it empty and goes home without goods.
-        var (w,_,same)=LastPack();
-        Accept(w.FetchItem(same,1));Drain(w);
-        Check(w.InCart(same)==1&&w.F.Minutes<630,"Spieler war zuerst am Regal");
-        w.F.Minutes=629.5;
-        Wait(w,()=>w.GuestOf(who) is {Leaving:true});
-        w=Reload(w);
-        Check(w.InCart(same)==1&&w.VillageBought(same)==0&&w.VillageHeld(same)==0&&w.OnShelf(same)==0&&w.TillLine.Count==0&&
-              w.Whereabouts(w.S.People[who])=="Auf dem Heimweg","Wageninhalt geschützt");
+        var (w,_,same)=LastPack();  // ↳ Setzt var (w,_,same) auf LastPack()
+        Accept(w.FetchItem(same,1));Drain(w);  // ↳ Prüft den Erfolg von w.FetchItem(same,1)
+        Check(w.InCart(same)==1&&w.F.Minutes<630,"Spieler war zuerst am Regal");  // ↳ Prüft „Spieler war zuerst am Regal“
+        w.F.Minutes=629.5;  // ↳ Setzt w.F.Minutes auf 629.5
+        Wait(w,()=>w.GuestOf(who) is {Leaving:true});  // ↳ Ruft Wait auf
+        w=Reload(w);  // ↳ Setzt w auf Reload(w)
+        Check(w.InCart(same)==1&&w.VillageBought(same)==0&&w.VillageHeld(same)==0&&w.OnShelf(same)==0&&w.TillLine.Count==0&&  // ↳ Prüft „Wageninhalt geschützt“
+              w.Whereabouts(w.S.People[who])=="Auf dem Heimweg","Wageninhalt geschützt");  // ↳ Verknüpft die Teilausdrücke mit ==
         // Two racks on the round. The household takes one of the two wanted packs, the rest stays planned.
-        var t=Valley.Create(263);t.F.Money=1000;
-        Accept(t.SaveBasket([new(key,2),new("pea",1)]));
-        Walk(t,t.Hall.Service);Accept(t.TakeCart(CartSize.Einkaufswagen));
-        Check(t.OnShelf(key)==2&&t.F.Minutes<620,"zwei Packungen vor dem Dorfeinkauf");
-        t.F.Minutes=629.5;
-        Wait(t,()=>t.GuestOf(who)!=null&&Near(t.S.People[who],rack,2));
-        var route=t.PlanShopping();
-        Check(route.Block==""&&route.Picks.Length==2&&t.VillageHeld(key)==0,"Rundgang mit zwei Regalen");
-        Accept(t.StartShopping(route));
-        Wait(t,()=>t.VillageHeld(key)==1);
-        Check(t.Player.Jobs.Count==2&&t.Player.Jobs[0].K=="pea"&&t.InCart(key)==0&&
-              t.Message.Contains("geht ohne diesen Artikel weiter"),"Rundgang ohne den genommenen Artikel");
-        t=Reload(t);Drain(t);t=Reload(t);
-        Check(t.Player.At==t.Hall.Checkout&&t.InCart("pea")==1&&t.InCart(key)==0&&t.OnShelf(key)==1&&t.S.Retail!.List.Count==2,"Rundgang endet an der Kasse");
-        Console.WriteLine($"OK DORFEINKAUF · {Valley.RangeGoods[key].Name} · Haushalt geht zum Regal, letzter Posten, Regalweg endet, Rundgang geht weiter, Wageninhalt geschützt, Kasse aus der Haushaltskasse, {Valley.VillageReserve:0} € Rücklage, Tagesende, Nachschub nach zwei Tagen");
-    }
+        var t=Valley.Create(263);t.F.Money=1000;  // ↳ Initialisiert t mit Valley.Create(263)
+        Accept(t.SaveBasket([new(key,2),new("pea",1)]));  // ↳ Prüft den Erfolg von t.SaveBasket([new(key,2),new…
+        Walk(t,t.Hall.Service);Accept(t.TakeCart(CartSize.Einkaufswagen));  // ↳ Ruft Walk auf
+        Check(t.OnShelf(key)==2&&t.F.Minutes<620,"zwei Packungen vor dem Dorfeinkauf");  // ↳ Prüft „zwei Packungen vor dem Dorfeinkauf“
+        t.F.Minutes=629.5;  // ↳ Setzt t.F.Minutes auf 629.5
+        Wait(t,()=>t.GuestOf(who)!=null&&Near(t.S.People[who],rack,2));  // ↳ Ruft Wait auf
+        var route=t.PlanShopping();  // ↳ Initialisiert route mit t.PlanShopping()
+        Check(route.Block==""&&route.Picks.Length==2&&t.VillageHeld(key)==0,"Rundgang mit zwei Regalen");  // ↳ Prüft „Rundgang mit zwei Regalen“
+        Accept(t.StartShopping(route));  // ↳ Prüft den Erfolg von t.StartShopping(route)
+        Wait(t,()=>t.VillageHeld(key)==1);  // ↳ Ruft Wait auf
+        Check(t.Player.Jobs.Count==2&&t.Player.Jobs[0].K=="pea"&&t.InCart(key)==0&&  // ↳ Prüft „Rundgang ohne den genommenen Artikel“
+              t.Message.Contains("geht ohne diesen Artikel weiter"),"Rundgang ohne den genommenen Artikel");  // ↳ Sucht "geht ohne diesen Artikel… in t.Message
+        t=Reload(t);Drain(t);t=Reload(t);  // ↳ Setzt t auf Reload(t)
+        Check(t.Player.At==t.Hall.Checkout&&t.InCart("pea")==1&&t.InCart(key)==0&&t.OnShelf(key)==1&&t.S.Retail!.List.Count==2,"Rundgang endet an der Kasse");  // ↳ Prüft „Rundgang endet an der Kasse“
+        Console.WriteLine($"OK DORFEINKAUF · {Valley.RangeGoods[key].Name} · Haushalt geht zum Regal, letzter Posten, Regalweg endet, Rundgang geht weiter, Wageninhalt geschützt, Kasse aus der Haushaltskasse, {Valley.VillageReserve:0} € Rücklage, Tagesende, Nachschub nach zwei Tagen");  // ↳ Gibt $"OK DORFEINKAUF · {Valley… aus
+    }  // ↳ Ende von VillageShoppers
     // BP-065.11 · One till, one line. First come, first served. Whoever leaves gives up the place.
-    static Valley WithGoods(){
-        var v=Valley.Create(263);v.F.Money=1000;
-        Accept(v.SaveBasket([new("pea",1)]));
-        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Handkorb));Accept(v.FetchItem("pea",1));Drain(v);
-        Check(v.InCart("pea")==1&&v.F.Minutes<620,"Ware vor dem Dorfeinkauf");
-        return v;
-    }
-    static void TillQueue(){
-        var hall=Valley.Create(263).Hall;
-        var places=Enumerable.Range(0,MarketHall.TillPlaces+1).Select(hall.Queue).ToArray();
-        Check(places[0]==hall.Checkout&&places.Distinct().Count()==places.Length&&places.All(hall.Indoors)&&
-              places.All(p=>hall.Bays.All(b=>b.Access!=p&&b.Shelf!=p))&&
-              places.Zip(places.Skip(1)).All(p=>Math.Abs(p.First.X-p.Second.X)+Math.Abs(p.First.Z-p.Second.Z)==1),"Stellplätze der Reihe");
+    static Valley WithGoods(){  // ↳ Definiert WithGoods mit Rückgabetyp Valley
+        var v=Valley.Create(263);v.F.Money=1000;  // ↳ Initialisiert v mit Valley.Create(263)
+        Accept(v.SaveBasket([new("pea",1)]));  // ↳ Prüft den Erfolg von v.SaveBasket([new("pea",1)])
+        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Handkorb));Accept(v.FetchItem("pea",1));Drain(v);  // ↳ Ruft Walk auf
+        Check(v.InCart("pea")==1&&v.F.Minutes<620,"Ware vor dem Dorfeinkauf");  // ↳ Prüft „Ware vor dem Dorfeinkauf“
+        return v;  // ↳ Liefert v
+    }  // ↳ Ende von WithGoods
+    static void TillQueue(){  // ↳ Definiert die Aktion TillQueue
+        var hall=Valley.Create(263).Hall;  // ↳ Initialisiert hall mit Valley.Create(263).Hall
+        var places=Enumerable.Range(0,MarketHall.TillPlaces+1).Select(hall.Queue).ToArray();  // ↳ Initialisiert places mit ein Array aus Enumerable.Range(0,MarketHall.TillPlaces+1…
+        Check(places[0]==hall.Checkout&&places.Distinct().Count()==places.Length&&places.All(hall.Indoors)&&  // ↳ Prüft „Stellplätze der Reihe“
+              places.All(p=>hall.Bays.All(b=>b.Access!=p&&b.Shelf!=p))&&  // ↳ Ruft places.All auf
+              places.Zip(places.Skip(1)).All(p=>Math.Abs(p.First.X-p.Second.X)+Math.Abs(p.First.Z-p.Second.Z)==1),"Stellplätze der Reihe");  // ↳ Ruft All auf
         // The household stands at the till. The farm lines up behind it with goods.
-        var q=WithGoods();
-        var (who,wanted)=q.VillageVisit(0);string key=wanted[0],name=q.S.People[who].Name;
-        Check(places.All(p=>q.Map.Free(p)),"Stellplätze begehbar");
-        Walk(q,q.Hall.Queue(2));
-        q.F.Minutes=629.5;
-        Wait(q,()=>q.TillPlace(who)==0);
-        q=Reload(q);
-        Accept(q.Order("walk",q.Hall.Checkout));
-        Wait(q,()=>q.TillPlace(0)==1);
-        Check(q.Busy&&q.Player.At==q.Hall.Queue(1)&&q.Player.Next==null&&q.Message.Contains("Kasse besetzt")&&q.Message.Contains(name)&&
-              !q.PayAtTill(q.TillQuote()).Ok&&q.VillageBought(key)==0,"Hof wartet hinter dem Haushalt");
-        q=Reload(q);
-        var leaves=Reload(q);
-        Drain(q);
-        Check(q.Player.At==q.Hall.Checkout&&q.VillageBought(key)==1&&q.TillPlace(0)==0&&q.TillLine.Count==1,"Hof rückt zur Kasse auf");
-        q=Reload(q);
-        Accept(q.PayAtTill(q.TillQuote()));q=Reload(q);
-        Check(q.TillLine.Count==0&&q.PendingPurchase!=null&&q.Cart==null,"Hof bezahlt nach dem Haushalt");
+        var q=WithGoods();  // ↳ Initialisiert q mit WithGoods()
+        var (who,wanted)=q.VillageVisit(0);string key=wanted[0],name=q.S.People[who].Name;  // ↳ Setzt var (who,wanted) auf q.VillageVisit(0)
+        Check(places.All(p=>q.Map.Free(p)),"Stellplätze begehbar");  // ↳ Prüft „Stellplätze begehbar“
+        Walk(q,q.Hall.Queue(2));  // ↳ Ruft Walk auf
+        q.F.Minutes=629.5;  // ↳ Setzt q.F.Minutes auf 629.5
+        Wait(q,()=>q.TillPlace(who)==0);  // ↳ Ruft Wait auf
+        q=Reload(q);  // ↳ Setzt q auf Reload(q)
+        Accept(q.Order("walk",q.Hall.Checkout));  // ↳ Prüft den Erfolg von q.Order("walk",q.Hall.Checkout)
+        Wait(q,()=>q.TillPlace(0)==1);  // ↳ Ruft Wait auf
+        Check(q.Busy&&q.Player.At==q.Hall.Queue(1)&&q.Player.Next==null&&q.Message.Contains("Kasse besetzt")&&q.Message.Contains(name)&&  // ↳ Prüft „Hof wartet hinter dem Haushalt“
+              !q.PayAtTill(q.TillQuote()).Ok&&q.VillageBought(key)==0,"Hof wartet hinter dem Haushalt");  // ↳ Ergänzt die Argumente von Check
+        q=Reload(q);  // ↳ Setzt q auf Reload(q)
+        var leaves=Reload(q);  // ↳ Initialisiert leaves mit Reload(q)
+        Drain(q);  // ↳ Ruft Drain mit q auf
+        Check(q.Player.At==q.Hall.Checkout&&q.VillageBought(key)==1&&q.TillPlace(0)==0&&q.TillLine.Count==1,"Hof rückt zur Kasse auf");  // ↳ Prüft „Hof rückt zur Kasse auf“
+        q=Reload(q);  // ↳ Setzt q auf Reload(q)
+        Accept(q.PayAtTill(q.TillQuote()));q=Reload(q);  // ↳ Prüft den Erfolg von q.PayAtTill(q.TillQuote())
+        Check(q.TillLine.Count==0&&q.PendingPurchase!=null&&q.Cart==null,"Hof bezahlt nach dem Haushalt");  // ↳ Prüft „Hof bezahlt nach dem Haushalt“
         // Whoever leaves the line no longer queues. The goods stay in the basket.
-        leaves.Cancel();
-        Check(!leaves.Busy&&leaves.TillPlace(0)<0&&leaves.TillLine.Single()==who,"Platz sofort frei");
-        leaves.Advance(.1);leaves=Reload(leaves);
-        Check(!leaves.Busy&&leaves.TillPlace(0)<0&&leaves.TillLine.Single()==who&&leaves.InCart("pea")==1,"Hof verlässt die Reihe");
+        leaves.Cancel();  // ↳ Ruft leaves.Cancel auf
+        Check(!leaves.Busy&&leaves.TillPlace(0)<0&&leaves.TillLine.Single()==who,"Platz sofort frei");  // ↳ Prüft „Platz sofort frei“
+        leaves.Advance(.1);leaves=Reload(leaves);  // ↳ Rückt die Simulation um .1 vor
+        Check(!leaves.Busy&&leaves.TillPlace(0)<0&&leaves.TillLine.Single()==who&&leaves.InCart("pea")==1,"Hof verlässt die Reihe");  // ↳ Prüft „Hof verlässt die Reihe“
         // Even without goods the farm does not walk through the customer at the till. It waits behind and then stands free at the terminal.
-        var e=Valley.Create(263);e.F.Money=1000;
-        Accept(e.SaveBasket([new("pea",1)]));
-        Walk(e,e.Hall.Queue(2));
-        e.F.Minutes=629.5;
-        Wait(e,()=>e.TillPlace(who)==0);
-        Accept(e.Order("walk",e.Hall.Checkout));
-        Wait(e,()=>e.TillPlace(0)==1);
-        Check(e.Player.At==e.Hall.Queue(1)&&e.Cart==null&&e.VillageBought(key)==0,"Hof wartet ohne Ware");
-        e=Reload(e);Drain(e);e.Advance(.1);e=Reload(e);
-        Check(e.Player.At==e.Hall.Checkout&&e.VillageBought(key)==1&&e.TillLine.Count==0,"Hof steht nach dem Haushalt frei am Terminal");
+        var e=Valley.Create(263);e.F.Money=1000;  // ↳ Initialisiert e mit Valley.Create(263)
+        Accept(e.SaveBasket([new("pea",1)]));  // ↳ Prüft den Erfolg von e.SaveBasket([new("pea",1)])
+        Walk(e,e.Hall.Queue(2));  // ↳ Ruft Walk auf
+        e.F.Minutes=629.5;  // ↳ Setzt e.F.Minutes auf 629.5
+        Wait(e,()=>e.TillPlace(who)==0);  // ↳ Ruft Wait auf
+        Accept(e.Order("walk",e.Hall.Checkout));  // ↳ Prüft den Erfolg von e.Order("walk",e.Hall.Checkout)
+        Wait(e,()=>e.TillPlace(0)==1);  // ↳ Ruft Wait auf
+        Check(e.Player.At==e.Hall.Queue(1)&&e.Cart==null&&e.VillageBought(key)==0,"Hof wartet ohne Ware");  // ↳ Prüft „Hof wartet ohne Ware“
+        e=Reload(e);Drain(e);e.Advance(.1);e=Reload(e);  // ↳ Setzt e auf Reload(e)
+        Check(e.Player.At==e.Hall.Checkout&&e.VillageBought(key)==1&&e.TillLine.Count==0,"Hof steht nach dem Haushalt frei am Terminal");  // ↳ Prüft „Hof steht nach dem Haushalt frei am Terminal“
         // Two households wait behind the farm. The farm steps aside and is third afterwards. First come, first served.
-        var three=WithGoods();
-        Walk(three,three.Hall.Checkout);three.Advance(.1);
-        three.F.Minutes=629.5;
-        Wait(three,()=>three.GuestOf(who)!=null);
-        int other=who==2?3:2;
-        three.S.Retail!.Guests!.Add(new(){Who=other,Slot=1,Wanted=["compost"]});
-        var second=three.S.People[other];second.Jobs.Clear();second.Road.Clear();second.Rest=0;
-        Wait(three,()=>three.TillLine.Count==3);
-        var order=three.TillLine.ToArray();
-        Check(order[0]==0&&three.S.People[order[1]].At==three.Hall.Queue(1)&&three.S.People[order[2]].At==three.Hall.Queue(2)&&
-              three.Whereabouts(three.S.People[order[2]])=="In der Kassenschlange","zwei Haushalte hinter dem Hof");
-        three=Reload(three);
-        var aside=three.Hall.World(47,5);
-        Check(three.Map.Free(aside)&&!three.TillCell(aside),"Platz neben der Reihe");
-        Walk(three,aside);
-        Check(three.TillPlace(0)<0&&three.TillLine.SequenceEqual(order.Skip(1)),"Reihe ohne den Hof");
-        Accept(three.Order("walk",three.Hall.Checkout));
-        Wait(three,()=>three.TillPlace(0)>=0);
-        Check(three.TillPlace(0)==2&&three.Player.At==three.Hall.Queue(2)&&three.Message.Contains("2 Kunden sind vor dir"),"Hof ist der Dritte");
-        three=Reload(three);
-        Wait(three,()=>three.TillLine.Count==2);
-        Check(three.GuestOf(order[1]) is {Leaving:true,Basket.Count:>0}&&three.GuestOf(order[2]) is {Paying:true}&&three.TillPlace(0)==1,"wer zuerst kam, bezahlt zuerst");
-        three=Reload(three);Drain(three);three.Advance(.1);three=Reload(three);
-        Check(three.Player.At==three.Hall.Checkout&&three.TillLine.Single()==0&&three.HallGuests.All(g=>g.Leaving)&&
-              three.VillageBought(key)==1&&three.VillageBought("compost")==1&&three.InCart("pea")==1,"Hof rückt zweimal auf");
+        var three=WithGoods();  // ↳ Initialisiert three mit WithGoods()
+        Walk(three,three.Hall.Checkout);three.Advance(.1);  // ↳ Ruft Walk auf
+        three.F.Minutes=629.5;  // ↳ Setzt three.F.Minutes auf 629.5
+        Wait(three,()=>three.GuestOf(who)!=null);  // ↳ Ruft Wait auf
+        int other=who==2?3:2;  // ↳ Initialisiert other mit je nach who==2 entweder 3 oder 2
+        three.S.Retail!.Guests!.Add(new(){Who=other,Slot=1,Wanted=["compost"]});  // ↳ Ergänzt new(){Who=other,Slot=1,Wanted=… in three.S.Retail!.Guests!
+        var second=three.S.People[other];second.Jobs.Clear();second.Road.Clear();second.Rest=0;  // ↳ Initialisiert second mit three.S.People[other]
+        Wait(three,()=>three.TillLine.Count==3);  // ↳ Ruft Wait auf
+        var order=three.TillLine.ToArray();  // ↳ Initialisiert order mit ein Array aus three.TillLine
+        Check(order[0]==0&&three.S.People[order[1]].At==three.Hall.Queue(1)&&three.S.People[order[2]].At==three.Hall.Queue(2)&&  // ↳ Prüft „zwei Haushalte hinter dem Hof“
+              three.Whereabouts(three.S.People[order[2]])=="In der Kassenschlange","zwei Haushalte hinter dem Hof");  // ↳ Verknüpft die Teilausdrücke mit ==
+        three=Reload(three);  // ↳ Setzt three auf Reload(three)
+        var aside=three.Hall.World(47,5);  // ↳ Initialisiert aside mit three.Hall.World(47,5)
+        Check(three.Map.Free(aside)&&!three.TillCell(aside),"Platz neben der Reihe");  // ↳ Prüft „Platz neben der Reihe“
+        Walk(three,aside);  // ↳ Ruft Walk auf
+        Check(three.TillPlace(0)<0&&three.TillLine.SequenceEqual(order.Skip(1)),"Reihe ohne den Hof");  // ↳ Prüft „Reihe ohne den Hof“
+        Accept(three.Order("walk",three.Hall.Checkout));  // ↳ Prüft den Erfolg von three.Order("walk",three.Hall…
+        Wait(three,()=>three.TillPlace(0)>=0);  // ↳ Ruft Wait auf
+        Check(three.TillPlace(0)==2&&three.Player.At==three.Hall.Queue(2)&&three.Message.Contains("2 Kunden sind vor dir"),"Hof ist der Dritte");  // ↳ Prüft „Hof ist der Dritte“
+        three=Reload(three);  // ↳ Setzt three auf Reload(three)
+        Wait(three,()=>three.TillLine.Count==2);  // ↳ Ruft Wait auf
+        Check(three.GuestOf(order[1]) is {Leaving:true,Basket.Count:>0}&&three.GuestOf(order[2]) is {Paying:true}&&three.TillPlace(0)==1,"wer zuerst kam, bezahlt zuerst");  // ↳ Prüft „wer zuerst kam, bezahlt zuerst“
+        three=Reload(three);Drain(three);three.Advance(.1);three=Reload(three);  // ↳ Setzt three auf Reload(three)
+        Check(three.Player.At==three.Hall.Checkout&&three.TillLine.Single()==0&&three.HallGuests.All(g=>g.Leaving)&&  // ↳ Prüft „Hof rückt zweimal auf“
+              three.VillageBought(key)==1&&three.VillageBought("compost")==1&&three.InCart("pea")==1,"Hof rückt zweimal auf");  // ↳ Verknüpft die Teilausdrücke mit ==
         // The farm stands at the till with goods and does not pay. The household lines up behind.
-        var r=WithGoods();
-        int shelf=r.OnShelf(key);
-        Walk(r,r.Hall.Checkout);r.Advance(.1);
-        Check(r.TillPlace(0)==0&&r.TillLine.Count==1,"Hof steht an der Kasse");
-        r.F.Minutes=629.5;
-        Wait(r,()=>r.TillPlace(who)==1);
-        Check(r.S.People[who].At==r.Hall.Queue(1)&&r.Whereabouts(r.S.People[who])=="In der Kassenschlange"&&r.VillageHeld(key)==1,"Haushalt wartet hinter dem Hof");
-        r=Reload(r);
+        var r=WithGoods();  // ↳ Initialisiert r mit WithGoods()
+        int shelf=r.OnShelf(key);  // ↳ Initialisiert shelf mit r.OnShelf(key)
+        Walk(r,r.Hall.Checkout);r.Advance(.1);  // ↳ Ruft Walk auf
+        Check(r.TillPlace(0)==0&&r.TillLine.Count==1,"Hof steht an der Kasse");  // ↳ Prüft „Hof steht an der Kasse“
+        r.F.Minutes=629.5;  // ↳ Setzt r.F.Minutes auf 629.5
+        Wait(r,()=>r.TillPlace(who)==1);  // ↳ Ruft Wait auf
+        Check(r.S.People[who].At==r.Hall.Queue(1)&&r.Whereabouts(r.S.People[who])=="In der Kassenschlange"&&r.VillageHeld(key)==1,"Haushalt wartet hinter dem Hof");  // ↳ Prüft „Haushalt wartet hinter dem Hof“
+        r=Reload(r);  // ↳ Setzt r auf Reload(r)
         // When the farm walks off, the household moves up and pays.
-        var next=Reload(r);
-        Accept(next.Order("walk",next.Hall.Service));
-        Wait(next,()=>next.VillageBought(key)==1);
-        Check(next.TillPlace(0)<0&&next.InCart("pea")==1&&next.OnShelf(key)==shelf-1,"Nächster Kunde nach dem Abbruch");
+        var next=Reload(r);  // ↳ Initialisiert next mit Reload(r)
+        Accept(next.Order("walk",next.Hall.Service));  // ↳ Prüft den Erfolg von next.Order("walk",next.Hall…
+        Wait(next,()=>next.VillageBought(key)==1);  // ↳ Ruft Wait auf
+        Check(next.TillPlace(0)<0&&next.InCart("pea")==1&&next.OnShelf(key)==shelf-1,"Nächster Kunde nach dem Abbruch");  // ↳ Prüft „Nächster Kunde nach dem Abbruch“
         // When the farm stays undecided, the household gives up after a while. The pack is back on the rack.
-        Wait(r,()=>r.GuestOf(who) is {Leaving:true});
-        Check(r.VillageBought(key)==0&&r.VillageHeld(key)==0&&r.OnShelf(key)==shelf&&r.Message.Contains("wartet nicht länger")&&
-              r.Message.Contains(name)&&r.TillPlace(0)==0&&r.TillLine.Count==1&&r.S.People[who].Wallet==Valley.Create(263).S.People[who].Wallet,"Haushalt gibt das Warten auf");
-        r=Reload(r);
-        Accept(r.PayAtTill(r.TillQuote()));
+        Wait(r,()=>r.GuestOf(who) is {Leaving:true});  // ↳ Ruft Wait auf
+        Check(r.VillageBought(key)==0&&r.VillageHeld(key)==0&&r.OnShelf(key)==shelf&&r.Message.Contains("wartet nicht länger")&&  // ↳ Prüft „Haushalt gibt das Warten auf“
+              r.Message.Contains(name)&&r.TillPlace(0)==0&&r.TillLine.Count==1&&r.S.People[who].Wallet==Valley.Create(263).S.People[who].Wallet,"Haushalt gibt das Warten auf");  // ↳ Sucht name in r.Message
+        r=Reload(r);  // ↳ Setzt r auf Reload(r)
+        Accept(r.PayAtTill(r.TillQuote()));  // ↳ Prüft den Erfolg von r.PayAtTill(r.TillQuote())
         // The farm lingers at the terminal after paying. The next household is served at the belt.
-        Wait(r,()=>r.GuestOf(who)==null);
-        var (later,list)=r.VillageVisit(1);
-        Check(later>=2&&list.Length>0&&r.F.Minutes<950&&r.Player.At==r.Hall.Checkout&&r.Cart==null,"zweiter Dorfeinkauf geplant");
-        r.F.Minutes=959.5;
-        Wait(r,()=>r.TillPlace(later)==0||r.GuestOf(later) is {Leaving:true});
-        Check(r.TillPlace(later)==0&&r.S.People[later].At==r.Hall.Queue(1)&&r.Player.At==r.Hall.Checkout&&
-              r.Whereabouts(r.S.People[later])=="An der Kasse","Haushalt am Band neben dem Hof");
-        r=Reload(r);
-        Wait(r,()=>r.GuestOf(later) is {Leaving:true});
-        Check(list.Sum(r.VillageBought)>=1&&r.TillLine.Count==0,"Haushalt am Band bedient");
-        Console.WriteLine($"OK KASSENSCHLANGE · {name} und der Hof · Anstellen mit und ohne Ware, drei in der Reihe, Aufrücken, Abbruch ruft den Nächsten auf, Geduld endet nach {Valley.TillPatience:0} s, Bedienung am Band, jeder Zwischenstand geladen");
-    }
+        Wait(r,()=>r.GuestOf(who)==null);  // ↳ Ruft Wait auf
+        var (later,list)=r.VillageVisit(1);  // ↳ Setzt var (later,list) auf r.VillageVisit(1)
+        Check(later>=2&&list.Length>0&&r.F.Minutes<950&&r.Player.At==r.Hall.Checkout&&r.Cart==null,"zweiter Dorfeinkauf geplant");  // ↳ Prüft „zweiter Dorfeinkauf geplant“
+        r.F.Minutes=959.5;  // ↳ Setzt r.F.Minutes auf 959.5
+        Wait(r,()=>r.TillPlace(later)==0||r.GuestOf(later) is {Leaving:true});  // ↳ Ruft Wait auf
+        Check(r.TillPlace(later)==0&&r.S.People[later].At==r.Hall.Queue(1)&&r.Player.At==r.Hall.Checkout&&  // ↳ Prüft „Haushalt am Band neben dem Hof“
+              r.Whereabouts(r.S.People[later])=="An der Kasse","Haushalt am Band neben dem Hof");  // ↳ Verknüpft die Teilausdrücke mit ==
+        r=Reload(r);  // ↳ Setzt r auf Reload(r)
+        Wait(r,()=>r.GuestOf(later) is {Leaving:true});  // ↳ Ruft Wait auf
+        Check(list.Sum(r.VillageBought)>=1&&r.TillLine.Count==0,"Haushalt am Band bedient");  // ↳ Prüft „Haushalt am Band bedient“
+        Console.WriteLine($"OK KASSENSCHLANGE · {name} und der Hof · Anstellen mit und ohne Ware, drei in der Reihe, Aufrücken, Abbruch ruft den Nächsten auf, Geduld endet nach {Valley.TillPatience:0} s, Bedienung am Band, jeder Zwischenstand geladen");  // ↳ Gibt $"OK KASSENSCHLANGE · {name} und… aus
+    }  // ↳ Ende von TillQueue
     // Random lists and rounds around the household visits. Every state in between has to save.
-    static void VillageDays(){
+    static void VillageDays(){  // ↳ Definiert die Aktion VillageDays
         // The sequence of chance decisions is chosen so that every case below occurs at least once.
-        var random=new Random(301);
-        var v=Valley.Create(263);v.F.Options.Length=7;v.F.Money=5000;
-        int tours=0,overtaken=0,waits=0,lost=0,closed=0,snowed=0,scarce=0,cheaper=0;
-        void Note(){
-            if(v.Message.Contains("war zuerst am Regal"))overtaken++;
-            else if(v.Message.Contains("Kasse besetzt"))waits++;
-            else if(v.Message.Contains("wartet nicht länger"))lost++;
-            else return;
-            v.Say("");
-        }
-        void Run(int saves,Func<bool> more){
-            for(int i=0;i<40000&&more();i++){
-                v.Advance(.05+random.NextDouble()*.4);Note();
-                if(random.Next(saves)==0)v=Reload(v);
-            }
-            Check(!more(),"Dorfalltag hängt · "+v.Message);
-        }
-        bool Moving()=>v.Busy||v.Player.Next!=null;
-        const int days=28;
-        for(int day=0;day<days;day++){
-            int slot=day%Valley.VillageShoppingTimes.Length;
-            var list=v.VillageVisit(slot).Wanted.Append("compost").Distinct()
-                .Select(k=>new BasketLine(k,Math.Min(2,Valley.RangeGoods[k].Shelf))).ToList();
-            Accept(v.SaveBasket(list));
-            Walk(v,v.Hall.Service);
-            if(v.Cart==null)Accept(v.TakeCart(CartSize.Plattformwagen));
-            Check(v.F.Minutes<Valley.VillageShoppingTimes[slot]-3,"Rundgang zu spät");
-            v.F.Minutes=Valley.VillageShoppingTimes[slot]-random.NextDouble()*3;
+        var random=new Random(301);  // ↳ Initialisiert random mit ein neues Objekt vom Typ Random
+        var v=Valley.Create(263);v.F.Options.Length=7;v.F.Money=5000;  // ↳ Initialisiert v mit Valley.Create(263)
+        int tours=0,overtaken=0,waits=0,lost=0,closed=0,snowed=0,scarce=0,cheaper=0;  // ↳ Legt tours, overtaken, waits, lost, closed, snowed, scarce, cheaper vom Typ int an
+        void Note(){  // ↳ Definiert die lokale Funktion Note
+            if(v.Message.Contains("war zuerst am Regal"))overtaken++;  // ↳ Erhöht overtaken um eins, falls v.Message.Contains("war zuerst am Regal"…
+            else if(v.Message.Contains("Kasse besetzt"))waits++;  // ↳ Sonst gilt die Bedingung v.Message.Contains("Kasse besetzt")
+            else if(v.Message.Contains("wartet nicht länger"))lost++;  // ↳ Sonst gilt die Bedingung v.Message.Contains("wartet nicht länger")
+            else return;  // ↳ Führt den Alternativzweig aus
+            v.Say("");  // ↳ Ruft v.Say mit "" auf
+        }  // ↳ Ende von Note
+        void Run(int saves,Func<bool> more){  // ↳ Definiert die lokale Funktion Run
+            for(int i=0;i<40000&&more();i++){  // ↳ Wiederholt den Schritt, solange i<40000&&more()
+                v.Advance(.05+random.NextDouble()*.4);Note();  // ↳ Rückt die Simulation um .05+random.NextDouble()*.4 vor
+                if(random.Next(saves)==0)v=Reload(v);  // ↳ Setzt v auf Reload(v), falls random.Next(saves)==0
+            }  // ↳ Ende von Zählschleife
+            Check(!more(),"Dorfalltag hängt · "+v.Message);  // ↳ Prüft !more()
+        }  // ↳ Ende von Run
+        bool Moving()=>v.Busy||v.Player.Next!=null;  // ↳ Definiert die lokale Funktion Moving
+        const int days=28;  // ↳ Initialisiert days mit 28
+        for(int day=0;day<days;day++){  // ↳ Wiederholt den Schritt, solange day<days
+            int slot=day%Valley.VillageShoppingTimes.Length;  // ↳ Initialisiert slot mit day%Valley.VillageShoppingTimes.Length
+            var list=v.VillageVisit(slot).Wanted.Append("compost").Distinct()  // ↳ Initialisiert list mit eine Liste aus v.VillageVisit(slot).Wanted.Append…
+                .Select(k=>new BasketLine(k,Math.Min(2,Valley.RangeGoods[k].Shelf))).ToList();  // ↳ Ergänzt die Argumente von v.VillageVisit(slot).Wanted…
+            Accept(v.SaveBasket(list));  // ↳ Prüft den Erfolg von v.SaveBasket(list)
+            Walk(v,v.Hall.Service);  // ↳ Ruft Walk auf
+            if(v.Cart==null)Accept(v.TakeCart(CartSize.Plattformwagen));  // ↳ Prüft den Erfolg von v.TakeCart(CartSize…, falls v.Cart==null
+            Check(v.F.Minutes<Valley.VillageShoppingTimes[slot]-3,"Rundgang zu spät");  // ↳ Prüft „Rundgang zu spät“
+            v.F.Minutes=Valley.VillageShoppingTimes[slot]-random.NextDouble()*3;  // ↳ Setzt v.F.Minutes auf Valley.VillageShoppingTimes[slot]-random…
             // The household needs a while to reach the rack. The round starts at some point during that time.
-            double lead=random.NextDouble()*40,idle=random.Next(3)==0?random.NextDouble()*45:random.NextDouble()*6;
-            Run(6,()=>(lead-=.25)>0);
-            var route=v.PlanShopping(split:true);
-            if(route.Block==""){Accept(v.StartShopping(route));tours++;Run(5,Moving);}
-            if(v.Cart!.Lines.Count>0){
-                if(v.Player.At!=v.Hall.Checkout){Accept(v.Order("walk",v.Hall.Checkout));Run(5,Moving);}
+            double lead=random.NextDouble()*40,idle=random.Next(3)==0?random.NextDouble()*45:random.NextDouble()*6;  // ↳ Legt lead, idle vom Typ double an
+            Run(6,()=>(lead-=.25)>0);  // ↳ Ruft Run auf
+            var route=v.PlanShopping(split:true);  // ↳ Initialisiert route mit v.PlanShopping(split:true)
+            if(route.Block==""){Accept(v.StartShopping(route));tours++;Run(5,Moving);}  // ↳ Führt den Zweig aus, wenn route.Block==""
+            if(v.Cart!.Lines.Count>0){  // ↳ Führt den Zweig aus, wenn v.Cart!.Lines.Count>0
+                if(v.Player.At!=v.Hall.Checkout){Accept(v.Order("walk",v.Hall.Checkout));Run(5,Moving);}  // ↳ Führt den Zweig aus, wenn v.Player.At!=v.Hall.Checkout
                 // Sometimes the farm stays undecided at the till.
-                Run(6,()=>(idle-=.25)>0);
+                Run(6,()=>(idle-=.25)>0);  // ↳ Ruft Run auf
                 // On offer days the till charges less than the list price.
-                var bill=v.TillQuote();
-                if(bill.Lines.Any(l=>l.Price<v.ListPrice(l.Key,l.Units)))cheaper++;
-                Accept(v.PayAtTill(bill));v=Reload(v);
-                Accept(v.CollectGoods());Run(40,Moving);
-            }
+                var bill=v.TillQuote();  // ↳ Initialisiert bill mit v.TillQuote()
+                if(bill.Lines.Any(l=>l.Price<v.ListPrice(l.Key,l.Units)))cheaper++;  // ↳ Erhöht cheaper um eins, falls bill.Lines.Any(l=>l.Price<v.ListPrice(l…
+                Accept(v.PayAtTill(bill));v=Reload(v);  // ↳ Prüft den Erfolg von v.PayAtTill(bill)
+                Accept(v.CollectGoods());Run(40,Moving);  // ↳ Prüft den Erfolg von v.CollectGoods()
+            }  // ↳ Ende von Bedingung v.Cart!.Lines.Count>0
             // On most days the household walks home in peace. Otherwise the hall closes with customers inside.
-            if(random.Next(4)!=0)Run(9,()=>v.HallGuests.Count>0);
-            else{
+            if(random.Next(4)!=0)Run(9,()=>v.HallGuests.Count>0);  // ↳ Ruft Run auf, falls random.Next(4)!=0
+            else{  // ↳ Führt den Alternativzweig aus
                 // A morning round ends before the afternoon household sets out. The farm waits for it and closes the hall with it inside.
-                if(slot==0)Run(9,()=>v.HallGuests.Count==0&&v.F.Minutes<Valley.VillageShoppingTimes[1]+20);
-                if(v.HallGuests.Count>0)closed++;
-            }
-            Accept(v.Finish());v=Reload(v);
-            Check(Valley.RangeGoods.Keys.All(k=>v.OnShelf(k)>=0)&&v.HallGuests.Count==0&&v.TillLine.Count==0,"Regal überzogen oder Halle nicht geschlossen");
+                if(slot==0)Run(9,()=>v.HallGuests.Count==0&&v.F.Minutes<Valley.VillageShoppingTimes[1]+20);  // ↳ Ruft Run auf, falls slot==0
+                if(v.HallGuests.Count>0)closed++;  // ↳ Erhöht closed um eins, falls v.HallGuests.Count>0
+            }  // ↳ Ende von Alternativzweig
+            Accept(v.Finish());v=Reload(v);  // ↳ Prüft den Erfolg von v.Finish()
+            Check(Valley.RangeGoods.Keys.All(k=>v.OnShelf(k)>=0)&&v.HallGuests.Count==0&&v.TillLine.Count==0,"Regal überzogen oder Halle nicht geschlossen");  // ↳ Prüft „Regal überzogen oder Halle nicht geschlossen“
             // Deliveries on the road: held back by snow or by the shortage of the season.
-            if(v.F.Weather=="snow"&&v.OnTheRoad.Count>0)snowed++;
-            if(v.ShortageOn(v.F.Day) is {} gap&&v.OnTheRoad.Any(load=>Valley.SupplierOf(load.Key)==gap.Supplier))scarce++;
-        }
-        int packs=Valley.RangeGoods.Keys.Sum(v.VillageBought);
-        Check(tours>=days/2&&packs>=days/3&&overtaken>=1&&waits>=1&&lost>=1&&closed>=1&&snowed>=1&&scarce>=1&&cheaper>=1&&v.VillageTakings>0,
-            $"Dorfalltag ohne Wettbewerb · {tours} Rundgänge · {packs} Käufe · {overtaken} überholt · {waits} angestellt · {lost} aufgegeben · {closed} geschlossen · {snowed} Schnee · {scarce} Engpass · {cheaper} Angebot");
-        Console.WriteLine($"OK DORFALLTAG · {days} Tage · {tours} Rundgänge · {packs} Haushaltskäufe · {overtaken} überholte Regalwege · {waits}-mal angestellt · {lost}-mal gab ein Haushalt das Warten auf · {closed}-mal schloss die Halle mit Kundschaft · {snowed} Schneemorgen und {scarce} Engpassmorgen mit Ware unterwegs · {cheaper} Einkäufe zum Angebotspreis · jeder Zwischenstand gültig");
-    }
+            if(v.F.Weather=="snow"&&v.OnTheRoad.Count>0)snowed++;  // ↳ Erhöht snowed um eins, falls v.F.Weather=="snow"&&v.OnTheRoad.Count>0
+            if(v.ShortageOn(v.F.Day) is {} gap&&v.OnTheRoad.Any(load=>Valley.SupplierOf(load.Key)==gap.Supplier))scarce++;  // ↳ Erhöht scarce um eins, falls v.ShortageOn(v.F.Day) is {} gap&&v…
+        }  // ↳ Ende von Zählschleife
+        int packs=Valley.RangeGoods.Keys.Sum(v.VillageBought);  // ↳ Initialisiert packs mit die Summe für Valley.RangeGoods.Keys
+        Check(tours>=days/2&&packs>=days/3&&overtaken>=1&&waits>=1&&lost>=1&&closed>=1&&snowed>=1&&scarce>=1&&cheaper>=1&&v.VillageTakings>0,  // ↳ Prüft tours>=days/2&&packs>…
+            $"Dorfalltag ohne Wettbewerb · {tours} Rundgänge · {packs} Käufe · {overtaken} überholt · {waits} angestellt · {lost} aufgegeben · {closed} geschlossen · {snowed} Schnee · {scarce} Engpass · {cheaper} Angebot");  // ↳ Übergibt $"Dorfalltag ohne Wettbewerb · {tours}…
+        Console.WriteLine($"OK DORFALLTAG · {days} Tage · {tours} Rundgänge · {packs} Haushaltskäufe · {overtaken} überholte Regalwege · {waits}-mal angestellt · {lost}-mal gab ein Haushalt das Warten auf · {closed}-mal schloss die Halle mit Kundschaft · {snowed} Schneemorgen und {scarce} Engpassmorgen mit Ware unterwegs · {cheaper} Einkäufe zum Angebotspreis · jeder Zwischenstand gültig");  // ↳ Gibt $"OK DORFALLTAG · {days} Tage ·… aus
+    }  // ↳ Ende von VillageDays
     // BP-065.03 · Every supplier needs its own time. Snow and a shortage hold deliveries back.
-    static void Deliveries(){
-        string[] busy=["saat","stauden","bau","glas","baumschule","land"];
-        foreach(int length in new[]{7,14,28}){
-            var probe=Valley.Create(263);probe.F.Options.Length=length;
-            Check(probe.ShortageOfSeason(0)==null&&probe.ShortageAhead==null&&probe.ShortageOn(probe.F.Day+3)==null,"erste Jahreszeit ohne Engpass");
-            HashSet<string> seen=[];
-            for(int quarter=1;quarter<=80;quarter++){
-                var gap=probe.ShortageOfSeason(quarter)!;
-                int first=probe.F.Day-probe.F.Calendar+quarter*length;
-                Check(gap.Supplier.Rush==quarter%4&&gap.From>=first+2&&gap.Until==gap.From+Valley.ShortageDays(length)-1&&
-                      gap.Until<=first+length-2&&gap.Until-gap.From+1<=Valley.MaxSupplyDelay,"Engpass in der Hochsaison "+quarter);
-                Check(Enumerable.Range(gap.From,gap.Until-gap.From+1).All(day=>probe.ShortageOn(day)==gap)&&
-                      probe.ShortageOn(gap.From-1)==null&&probe.ShortageOn(gap.Until+1)==null,"Grenzen des Engpasses "+quarter);
-                seen.Add(gap.Supplier.Key);
-            }
-            Check(seen.SetEquals(busy),"jeder Lieferant mit Hochsaison");
-        }
-        var v=Valley.Create(263);v.F.Money=2000;
-        Accept(v.Build("kitchen",new(0,4)));
-        string jar=Valley.Library.Recipes["apfelmus"].Pack;
-        string herb=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Kräuter).Key;
-        string tree=Valley.Library.Varieties.Keys.First();
-        string[] wares=["pea","compost",jar,"lamp",herb,tree];
-        Check(wares.Select(key=>Valley.SupplierOf(key).Days).SequenceEqual([1,1,2,2,2,3])&&Valley.Suppliers.Length==7&&
-              Valley.Suppliers.SelectMany(s=>s.Kinds).Order().SequenceEqual(Enum.GetValues<SupplyKind>().Order()),"jede Abteilung hat genau einen Lieferanten");
-        Check(v.SupplyNews()==null&&v.OnTheRoad.Count==0&&wares.All(key=>v.RestockNote(key)==""&&v.Outlook(key).Next==0)&&
-              v.SupplyBoard().Count()==7&&v.SupplyBoard().All(r=>r is {OnOrder:0,Next:0,Gap:null,Snow:false}),"voller Markt ohne Bestellung");
-        Accept(v.Checkout(v.QuoteBasket(wares.Select(key=>new BasketLine(key,key==tree?3:1)))));
-        int day=v.F.Day;
-        decimal Wholesale(string key)=>Euro.Round(v.ListPrice(key,1)*.65m);
-        decimal income=v.S.Retail!.Shelves.Values.Sum(s=>s.Income);
-        Check(v.S.Retail.Capital==240+income&&v.OnTheRoad.Count==0&&
-              v.RestockNote("pea")=="Nachschub morgen früh · 1 Stück."&&v.RestockNote(jar)=="Nachschub übermorgen · 1 Stück."&&
-              v.RestockNote(tree)=="Nachschub in 3 Tagen · 1 Stück."&&v.Outlook(tree) is {OnOrder:0,Units:1} ahead&&ahead.Next==day+3&&
-              v.QuoteBasket([new("pea",24)]).Block=="Erst die bezahlte Bestellung abholen."&&
-              v.SupplyBoard().Single(r=>r.Supplier.Key=="baumschule") is {OnOrder:0,Status:"liefert in 3 Tagen"} nursery&&nursery.Next==day+3,"Ausblick am Tag des Kaufs");
-        var start=ValleyStore.Encode(v);
+    static void Deliveries(){  // ↳ Definiert die Aktion Deliveries
+        string[] busy=["saat","stauden","bau","glas","baumschule","land"];  // ↳ Initialisiert busy mit ["saat","stauden","bau","glas"…
+        foreach(int length in new[]{7,14,28}){  // ↳ Verarbeitet jedes length aus new[]{7,14,28}
+            var probe=Valley.Create(263);probe.F.Options.Length=length;  // ↳ Initialisiert probe mit Valley.Create(263)
+            Check(probe.ShortageOfSeason(0)==null&&probe.ShortageAhead==null&&probe.ShortageOn(probe.F.Day+3)==null,"erste Jahreszeit ohne Engpass");  // ↳ Prüft „erste Jahreszeit ohne Engpass“
+            HashSet<string> seen=[];  // ↳ Initialisiert seen mit []
+            for(int quarter=1;quarter<=80;quarter++){  // ↳ Wiederholt den Schritt, solange quarter<=80
+                var gap=probe.ShortageOfSeason(quarter)!;  // ↳ Initialisiert gap mit probe.ShortageOfSeason(quarter)!
+                int first=probe.F.Day-probe.F.Calendar+quarter*length;  // ↳ Initialisiert first mit probe.F.Day-probe.F.Calendar…
+                Check(gap.Supplier.Rush==quarter%4&&gap.From>=first+2&&gap.Until==gap.From+Valley.ShortageDays(length)-1&&  // ↳ Prüft gap.Supplier.Rush=…
+                      gap.Until<=first+length-2&&gap.Until-gap.From+1<=Valley.MaxSupplyDelay,"Engpass in der Hochsaison "+quarter);  // ↳ Verknüpft die Teilausdrücke mit <=
+                Check(Enumerable.Range(gap.From,gap.Until-gap.From+1).All(day=>probe.ShortageOn(day)==gap)&&  // ↳ Prüft Enumerable.Range(gap.From,gap…
+                      probe.ShortageOn(gap.From-1)==null&&probe.ShortageOn(gap.Until+1)==null,"Grenzen des Engpasses "+quarter);  // ↳ Verknüpft die Teilausdrücke mit ==
+                seen.Add(gap.Supplier.Key);  // ↳ Ergänzt gap.Supplier.Key in seen
+            }  // ↳ Ende von Zählschleife
+            Check(seen.SetEquals(busy),"jeder Lieferant mit Hochsaison");  // ↳ Prüft „jeder Lieferant mit Hochsaison“
+        }  // ↳ Ende von Schleife über new[]{7,14,28}
+        var v=Valley.Create(263);v.F.Money=2000;  // ↳ Initialisiert v mit Valley.Create(263)
+        Accept(v.Build("kitchen",new(0,4)));  // ↳ Prüft den Erfolg von v.Build("kitchen",new(0,4))
+        string jar=Valley.Library.Recipes["apfelmus"].Pack;  // ↳ Initialisiert jar mit Valley.Library.Recipes["apfelmus"].Pack
+        string herb=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Kräuter).Key;  // ↳ Initialisiert herb mit Valley.RangeGoods.Values.First(p=>p.Kind=…
+        string tree=Valley.Library.Varieties.Keys.First();  // ↳ Initialisiert tree mit Valley.Library.Varieties.Keys.First()
+        string[] wares=["pea","compost",jar,"lamp",herb,tree];  // ↳ Initialisiert wares mit ["pea","compost",jar,"lamp",herb,tree]
+        Check(wares.Select(key=>Valley.SupplierOf(key).Days).SequenceEqual([1,1,2,2,2,3])&&Valley.Suppliers.Length==7&&  // ↳ Prüft „jede Abteilung hat genau einen Lieferanten“
+              Valley.Suppliers.SelectMany(s=>s.Kinds).Order().SequenceEqual(Enum.GetValues<SupplyKind>().Order()),"jede Abteilung hat genau einen Lieferanten");  // ↳ Ruft Valley.Suppliers….SequenceEqual auf
+        Check(v.SupplyNews()==null&&v.OnTheRoad.Count==0&&wares.All(key=>v.RestockNote(key)==""&&v.Outlook(key).Next==0)&&  // ↳ Prüft „voller Markt ohne Bestellung“
+              v.SupplyBoard().Count()==7&&v.SupplyBoard().All(r=>r is {OnOrder:0,Next:0,Gap:null,Snow:false}),"voller Markt ohne Bestellung");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Accept(v.Checkout(v.QuoteBasket(wares.Select(key=>new BasketLine(key,key==tree?3:1)))));  // ↳ Prüft den Erfolg von v.Checkout(v.QuoteBasket(wares…
+        int day=v.F.Day;  // ↳ Initialisiert day mit v.F.Day
+        decimal Wholesale(string key)=>Euro.Round(v.ListPrice(key,1)*.65m);  // ↳ Definiert die lokale Funktion Wholesale
+        decimal income=v.S.Retail!.Shelves.Values.Sum(s=>s.Income);  // ↳ Initialisiert income mit die Summe für v.S.Retail!.Shelves.Values
+        Check(v.S.Retail.Capital==240+income&&v.OnTheRoad.Count==0&&  // ↳ Prüft „Ausblick am Tag des Kaufs“
+              v.RestockNote("pea")=="Nachschub morgen früh · 1 Stück."&&v.RestockNote(jar)=="Nachschub übermorgen · 1 Stück."&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.RestockNote(tree)=="Nachschub in 3 Tagen · 1 Stück."&&v.Outlook(tree) is {OnOrder:0,Units:1} ahead&&ahead.Next==day+3&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.QuoteBasket([new("pea",24)]).Block=="Erst die bezahlte Bestellung abholen."&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.SupplyBoard().Single(r=>r.Supplier.Key=="baumschule") is {OnOrder:0,Status:"liefert in 3 Tagen"} nursery&&nursery.Next==day+3,"Ausblick am Tag des Kaufs");  // ↳ Ruft v.SupplyBoard().Single auf
+        var start=ValleyStore.Encode(v);  // ↳ Initialisiert start mit ValleyStore.Encode(v)
         // Seed and compost are back the next morning. Jars, lamp and herb take two days, a tree three.
-        Accept(v.Finish());v=Reload(v);
-        Check(v.F.Day==day+1&&v.OnShelf("pea")==24&&v.OnShelf("compost")==16&&v.OnShelf(jar)==23&&v.OnShelf("lamp")==11&&v.OnShelf(herb)==1&&v.OnShelf(tree)==1&&
-              v.S.Retail!.Capital==240+income-Wholesale("pea")-Wholesale("compost")&&
-              v.OnTheRoad.Select(s=>(s.Key,s.Units,s.Due)).SequenceEqual(new[]{jar,"lamp",herb}.Order(StringComparer.Ordinal).Select(key=>(key,1,day+2)).Append((tree,1,day+3)))&&
-              v.RestockNote(jar)=="Nachschub morgen früh · 1 Stück."&&v.RestockNote(tree)=="Nachschub übermorgen · 1 Stück."&&v.RestockNote("pea")==""&&
-              v.SupplyNews()==null,"Saat über Nacht, Gläser unterwegs");
-        Invalid(v,x=>x.S.Retail!.Incoming![0]=x.S.Retail.Incoming[0] with{Due=x.F.Day});
-        Invalid(v,x=>x.S.Retail!.Incoming![^1]=x.S.Retail.Incoming[^1] with{Due=x.F.Day+Valley.MaxSupplyDelay+1});
-        Invalid(v,x=>x.S.Retail!.Incoming![0]=x.S.Retail.Incoming[0] with{Units=0});
-        Invalid(v,x=>x.S.Retail!.Incoming![0]=x.S.Retail.Incoming[0] with{Units=2});
-        Invalid(v,x=>x.S.Retail!.Incoming![0]=x.S.Retail.Incoming[0] with{Key="radish"});
-        Invalid(v,x=>x.S.Retail!.Incoming![0]=x.S.Retail.Incoming[0] with{Key="keine Ware"});
-        Invalid(v,x=>x.S.Retail!.Incoming!.Reverse());
-        Invalid(v,x=>x.S.Retail!.Incoming!.Add(x.S.Retail.Incoming[^1]));
-        Invalid(v,x=>x.S.Retail!.Incoming=[]);
-        Accept(v.Finish());v=Reload(v);
-        Check(v.OnShelf(jar)==24&&v.OnShelf("lamp")==12&&v.OnShelf(herb)==2&&v.OnShelf(tree)==1&&
-              v.OnTheRoad.Select(s=>(s.Key,s.Units,s.Due)).SequenceEqual([(tree,1,day+3),(tree,1,day+4)])&&
-              v.SupplyBoard().Single(r=>r.Supplier.Key=="baumschule") is {OnOrder:2} row&&row.Next==day+3&&
-              v.SupplyBoard().Where(r=>r.Supplier.Key!="baumschule").All(r=>r is {OnOrder:0,Next:0}),"Gläser, Lampe und Kraut nach zwei Tagen");
+        Accept(v.Finish());v=Reload(v);  // ↳ Prüft den Erfolg von v.Finish()
+        Check(v.F.Day==day+1&&v.OnShelf("pea")==24&&v.OnShelf("compost")==16&&v.OnShelf(jar)==23&&v.OnShelf("lamp")==11&&v.OnShelf(herb)==1&&v.OnShelf(tree)==1&&  // ↳ Prüft „Saat über Nacht, Gläser unterwegs“
+              v.S.Retail!.Capital==240+income-Wholesale("pea")-Wholesale("compost")&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.OnTheRoad.Select(s=>(s.Key,s.Units,s.Due)).SequenceEqual(new[]{jar,"lamp",herb}.Order(StringComparer.Ordinal).Select(key=>(key,1,day+2)).Append((tree,1,day+3)))&&  // ↳ Ruft SequenceEqual auf
+              v.RestockNote(jar)=="Nachschub morgen früh · 1 Stück."&&v.RestockNote(tree)=="Nachschub übermorgen · 1 Stück."&&v.RestockNote("pea")==""&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.SupplyNews()==null,"Saat über Nacht, Gläser unterwegs");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Invalid(v,x=>x.S.Retail!.Incoming![0]=x.S.Retail.Incoming[0] with{Due=x.F.Day});  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Incoming![^1]=x.S.Retail.Incoming[^1] with{Due=x.F.Day+Valley.MaxSupplyDelay+1});  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Incoming![0]=x.S.Retail.Incoming[0] with{Units=0});  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Incoming![0]=x.S.Retail.Incoming[0] with{Units=2});  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Incoming![0]=x.S.Retail.Incoming[0] with{Key="radish"});  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Incoming![0]=x.S.Retail.Incoming[0] with{Key="keine Ware"});  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Incoming!.Reverse());  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Incoming!.Add(x.S.Retail.Incoming[^1]));  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Incoming=[]);  // ↳ Ruft Invalid auf
+        Accept(v.Finish());v=Reload(v);  // ↳ Prüft den Erfolg von v.Finish()
+        Check(v.OnShelf(jar)==24&&v.OnShelf("lamp")==12&&v.OnShelf(herb)==2&&v.OnShelf(tree)==1&&  // ↳ Prüft „Gläser, Lampe und Kraut nach zwei Tagen“
+              v.OnTheRoad.Select(s=>(s.Key,s.Units,s.Due)).SequenceEqual([(tree,1,day+3),(tree,1,day+4)])&&  // ↳ Ruft SequenceEqual auf
+              v.SupplyBoard().Single(r=>r.Supplier.Key=="baumschule") is {OnOrder:2} row&&row.Next==day+3&&  // ↳ Ruft v.SupplyBoard().Single auf
+              v.SupplyBoard().Where(r=>r.Supplier.Key!="baumschule").All(r=>r is {OnOrder:0,Next:0}),"Gläser, Lampe und Kraut nach zwei Tagen");  // ↳ Ruft All auf
         // Three trees were sold. One is ordered each night, so two loads at most are on the road.
-        Accept(v.Finish());v=Reload(v);
-        Check(v.OnShelf(tree)==2&&v.OnOrder(tree)==2&&v.Arrivals().Select(a=>a.Day).SequenceEqual([day+4,day+5]),"erster Baum nach drei Tagen");
-        Accept(v.Finish());Accept(v.Finish());v=Reload(v);
-        Check(v.OnShelf(tree)==4&&v.OnTheRoad.Count==0&&v.S.Retail!.Incoming==null&&
-              v.S.Retail.Capital==240+income-wares.Sum(key=>Wholesale(key)*(key==tree?3:1))&&v.RestockNote(tree)=="","Händler zahlt bei Lieferung");
+        Accept(v.Finish());v=Reload(v);  // ↳ Prüft den Erfolg von v.Finish()
+        Check(v.OnShelf(tree)==2&&v.OnOrder(tree)==2&&v.Arrivals().Select(a=>a.Day).SequenceEqual([day+4,day+5]),"erster Baum nach drei Tagen");  // ↳ Prüft „erster Baum nach drei Tagen“
+        Accept(v.Finish());Accept(v.Finish());v=Reload(v);  // ↳ Prüft den Erfolg von v.Finish()
+        Check(v.OnShelf(tree)==4&&v.OnTheRoad.Count==0&&v.S.Retail!.Incoming==null&&  // ↳ Prüft „Händler zahlt bei Lieferung“
+              v.S.Retail.Capital==240+income-wares.Sum(key=>Wholesale(key)*(key==tree?3:1))&&v.RestockNote(tree)=="","Händler zahlt bei Lieferung");  // ↳ Verknüpft die Teilausdrücke mit ==
         // Snow in the forecast: nothing arrives the next morning, everything comes a day later.
-        var white=ValleyStore.Decode(start);
-        white.F.Forecast="snow";
-        Check(white.RestockNote("pea")=="Schnee hält die Lieferung auf. Nachschub übermorgen."&&white.Outlook("pea") is {Snow:true} late&&late.Next==day+2&&
-              white.Outlook(jar) is {Snow:false} glass&&glass.Next==day+2&&
-              white.SupplyBoard().Single(r=>r.Supplier.Key=="saat").Status=="Schnee · einen Tag später","Schnee in der Vorhersage");
-        Accept(white.Finish());white=Reload(white);
-        Check(white.F.Weather=="snow"&&white.OnShelf("pea")==23&&white.OnShelf("compost")==15&&white.S.Retail!.Capital==240+income&&
-              white.OnTheRoad.Count==6&&white.OnTheRoad.Take(5).All(s=>s.Due==day+2)&&white.OnTheRoad[5]==new Inbound(tree,1,day+3)&&
-              white.SupplyNews()=="Schnee · Die Lieferwagen kommen heute nicht ins Tal. Nachschub für den Fachmarkt frühestens morgen früh.","Schnee hält alle Lieferungen auf");
-        white.F.Forecast="sun";
-        Check(white.RestockNote("pea")=="Nachschub morgen früh · 1 Stück.","Ausblick nach dem Schnee");
-        Accept(white.Finish());white=Reload(white);
-        Check(white.OnShelf("pea")==24&&white.OnShelf("compost")==16&&white.OnShelf(jar)==24&&white.OnShelf("lamp")==12&&white.OnShelf(herb)==2&&
-              white.OnOrder(tree)==2&&white.SupplyNews()==null,"Lieferung einen Tag später");
+        var white=ValleyStore.Decode(start);  // ↳ Initialisiert white mit ValleyStore.Decode(start)
+        white.F.Forecast="snow";  // ↳ Setzt white.F.Forecast auf "snow"
+        Check(white.RestockNote("pea")=="Schnee hält die Lieferung auf. Nachschub übermorgen."&&white.Outlook("pea") is {Snow:true} late&&late.Next==day+2&&  // ↳ Prüft „Schnee in der Vorhersage“
+              white.Outlook(jar) is {Snow:false} glass&&glass.Next==day+2&&  // ↳ Ruft white.Outlook mit jar auf
+              white.SupplyBoard().Single(r=>r.Supplier.Key=="saat").Status=="Schnee · einen Tag später","Schnee in der Vorhersage");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Accept(white.Finish());white=Reload(white);  // ↳ Prüft den Erfolg von white.Finish()
+        Check(white.F.Weather=="snow"&&white.OnShelf("pea")==23&&white.OnShelf("compost")==15&&white.S.Retail!.Capital==240+income&&  // ↳ Prüft „Schnee hält alle Lieferungen auf“
+              white.OnTheRoad.Count==6&&white.OnTheRoad.Take(5).All(s=>s.Due==day+2)&&white.OnTheRoad[5]==new Inbound(tree,1,day+3)&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              white.SupplyNews()=="Schnee · Die Lieferwagen kommen heute nicht ins Tal. Nachschub für den Fachmarkt frühestens morgen früh.","Schnee hält alle Lieferungen auf");  // ↳ Verknüpft die Teilausdrücke mit ==
+        white.F.Forecast="sun";  // ↳ Setzt white.F.Forecast auf "sun"
+        Check(white.RestockNote("pea")=="Nachschub morgen früh · 1 Stück.","Ausblick nach dem Schnee");  // ↳ Prüft „Ausblick nach dem Schnee“
+        Accept(white.Finish());white=Reload(white);  // ↳ Prüft den Erfolg von white.Finish()
+        Check(white.OnShelf("pea")==24&&white.OnShelf("compost")==16&&white.OnShelf(jar)==24&&white.OnShelf("lamp")==12&&white.OnShelf(herb)==2&&  // ↳ Prüft „Lieferung einen Tag später“
+              white.OnOrder(tree)==2&&white.SupplyNews()==null,"Lieferung einen Tag später");  // ↳ Verknüpft die Teilausdrücke mit ==
         // A shortage in summer: the building supplier delivers nothing until it is over, the tree nursery carries on.
-        var s=Valley.Create(263);s.F.Options.Length=7;s.F.Money=2000;
-        var hole=s.ShortageOfSeason(1)!;
-        Check(hole.Supplier.Key=="bau"&&hole.Until==hole.From+1,"Baustoffhandel im Sommer");
-        while(s.F.Day<hole.From-2)Accept(s.Finish());
-        Check(s.SupplyNews()==null&&s.ShortageAhead==hole,"ohne Einkauf keine Meldung");
-        Accept(s.Checkout(s.QuoteBasket([new("lamp",1),new(tree,1)])));
-        string range=string.Join(", ",hole.Supplier.Kinds);
-        Check(s.SupplyNews()==$"Lieferengpass von Tag {hole.From} bis Tag {hole.Until} · Der Baustoffhandel ({range}) liefert dann nicht. Was im Regal steht, bleibt zu kaufen."&&
-              s.RestockNote("lamp")==$"Lieferengpass bis Tag {hole.Until} · Nachschub in 4 Tagen."&&
-              s.Outlook("lamp") is {Gap:not null,Snow:false} wait&&wait.Gap==hole&&wait.Next==hole.Until+1&&
-              s.RestockNote(tree)=="Nachschub in 3 Tagen · 1 Stück."&&s.Outlook(tree).Gap==null&&
-              s.SupplyBoard().Single(r=>r.Supplier.Key=="bau").Status==$"Engpass ab Tag {hole.From}","Engpass zwei Tage vorher angekündigt");
-        Accept(s.Finish());s=Reload(s);
-        Check(s.SupplyNews()==null&&s.OnTheRoad.SequenceEqual([new Inbound("lamp",1,hole.From),new Inbound(tree,1,hole.From+1)])&&
-              s.Outlook("lamp").Next==hole.Until+1,"Bestellung vor dem Engpass");
-        Accept(s.Finish());s=Reload(s);
-        Check(s.F.Day==hole.From&&s.ShortageOn(s.F.Day)==hole&&s.OnShelf("lamp")==11&&
-              s.OnTheRoad.SequenceEqual([new Inbound(tree,1,hole.From+1),new Inbound("lamp",1,hole.Until+1)])&&
-              s.SupplyNews()==$"Lieferengpass bis Tag {hole.Until} · Der Baustoffhandel ({range}) liefert nicht. Was im Regal steht, bleibt zu kaufen."&&
-              s.RestockNote("lamp")==$"Lieferengpass bis Tag {hole.Until} · Nachschub übermorgen."&&
-              s.SupplyBoard().Single(r=>r.Supplier.Key=="bau") is {Status:var status,OnOrder:1}&&status==$"Engpass bis Tag {hole.Until}","Lampe wartet im Engpass");
-        Accept(s.Finish());s=Reload(s);
-        Check(s.F.Day==hole.Until&&s.OnShelf(tree)==4&&s.OnShelf("lamp")==11&&s.OnOrder("lamp")==1&&s.SupplyNews()==null&&
-              s.RestockNote("lamp")==$"Lieferengpass bis Tag {hole.Until} · Nachschub morgen früh.","Baum kommt trotz Engpass");
-        Accept(s.Finish());s=Reload(s);
-        Check(s.OnShelf("lamp")==12&&s.OnTheRoad.Count==0&&s.ShortageAhead==null&&s.ShortageOn(s.F.Day)==null&&s.SupplyNews()==null&&
-              s.SupplyBoard().Single(r=>r.Supplier.Key=="bau").Status=="liefert in 2 Tagen","Lieferung am Morgen nach dem Engpass");
-        Console.WriteLine($"OK LIEFERKETTE · {Valley.Suppliers.Length} Lieferanten · Saat über Nacht, Gläser nach 2 und Bäume nach 3 Tagen, Schnee hält einen Tag auf, Engpass im Sommer von Tag {hole.From} bis {hole.Until} mit Ankündigung, Zahlung bei Lieferung, jeder Morgen geladen");
-    }
+        var s=Valley.Create(263);s.F.Options.Length=7;s.F.Money=2000;  // ↳ Initialisiert s mit Valley.Create(263)
+        var hole=s.ShortageOfSeason(1)!;  // ↳ Initialisiert hole mit s.ShortageOfSeason(1)!
+        Check(hole.Supplier.Key=="bau"&&hole.Until==hole.From+1,"Baustoffhandel im Sommer");  // ↳ Prüft „Baustoffhandel im Sommer“
+        while(s.F.Day<hole.From-2)Accept(s.Finish());  // ↳ Wiederholt den Block, solange s.F.Day<hole.From-2
+        Check(s.SupplyNews()==null&&s.ShortageAhead==hole,"ohne Einkauf keine Meldung");  // ↳ Prüft „ohne Einkauf keine Meldung“
+        Accept(s.Checkout(s.QuoteBasket([new("lamp",1),new(tree,1)])));  // ↳ Prüft den Erfolg von s.Checkout(s.QuoteBasket([new…
+        string range=string.Join(", ",hole.Supplier.Kinds);  // ↳ Initialisiert range mit string.Join(", ",hole.Supplier.Kinds)
+        Check(s.SupplyNews()==$"Lieferengpass von Tag {hole.From} bis Tag {hole.Until} · Der Baustoffhandel ({range}) liefert dann nicht. Was im Regal steht, bleibt zu kaufen."&&  // ↳ Prüft „Engpass zwei Tage vorher angekündigt“
+              s.RestockNote("lamp")==$"Lieferengpass bis Tag {hole.Until} · Nachschub in 4 Tagen."&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              s.Outlook("lamp") is {Gap:not null,Snow:false} wait&&wait.Gap==hole&&wait.Next==hole.Until+1&&  // ↳ Ruft s.Outlook mit "lamp" auf
+              s.RestockNote(tree)=="Nachschub in 3 Tagen · 1 Stück."&&s.Outlook(tree).Gap==null&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              s.SupplyBoard().Single(r=>r.Supplier.Key=="bau").Status==$"Engpass ab Tag {hole.From}","Engpass zwei Tage vorher angekündigt");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Accept(s.Finish());s=Reload(s);  // ↳ Prüft den Erfolg von s.Finish()
+        Check(s.SupplyNews()==null&&s.OnTheRoad.SequenceEqual([new Inbound("lamp",1,hole.From),new Inbound(tree,1,hole.From+1)])&&  // ↳ Prüft „Bestellung vor dem Engpass“
+              s.Outlook("lamp").Next==hole.Until+1,"Bestellung vor dem Engpass");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Accept(s.Finish());s=Reload(s);  // ↳ Prüft den Erfolg von s.Finish()
+        Check(s.F.Day==hole.From&&s.ShortageOn(s.F.Day)==hole&&s.OnShelf("lamp")==11&&  // ↳ Prüft „Lampe wartet im Engpass“
+              s.OnTheRoad.SequenceEqual([new Inbound(tree,1,hole.From+1),new Inbound("lamp",1,hole.Until+1)])&&  // ↳ Ruft s.OnTheRoad.SequenceEqual auf
+              s.SupplyNews()==$"Lieferengpass bis Tag {hole.Until} · Der Baustoffhandel ({range}) liefert nicht. Was im Regal steht, bleibt zu kaufen."&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              s.RestockNote("lamp")==$"Lieferengpass bis Tag {hole.Until} · Nachschub übermorgen."&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              s.SupplyBoard().Single(r=>r.Supplier.Key=="bau") is {Status:var status,OnOrder:1}&&status==$"Engpass bis Tag {hole.Until}","Lampe wartet im Engpass");  // ↳ Ruft s.SupplyBoard().Single auf
+        Accept(s.Finish());s=Reload(s);  // ↳ Prüft den Erfolg von s.Finish()
+        Check(s.F.Day==hole.Until&&s.OnShelf(tree)==4&&s.OnShelf("lamp")==11&&s.OnOrder("lamp")==1&&s.SupplyNews()==null&&  // ↳ Prüft „Baum kommt trotz Engpass“
+              s.RestockNote("lamp")==$"Lieferengpass bis Tag {hole.Until} · Nachschub morgen früh.","Baum kommt trotz Engpass");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Accept(s.Finish());s=Reload(s);  // ↳ Prüft den Erfolg von s.Finish()
+        Check(s.OnShelf("lamp")==12&&s.OnTheRoad.Count==0&&s.ShortageAhead==null&&s.ShortageOn(s.F.Day)==null&&s.SupplyNews()==null&&  // ↳ Prüft „Lieferung am Morgen nach dem Engpass“
+              s.SupplyBoard().Single(r=>r.Supplier.Key=="bau").Status=="liefert in 2 Tagen","Lieferung am Morgen nach dem Engpass");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Console.WriteLine($"OK LIEFERKETTE · {Valley.Suppliers.Length} Lieferanten · Saat über Nacht, Gläser nach 2 und Bäume nach 3 Tagen, Schnee hält einen Tag auf, Engpass im Sommer von Tag {hole.From} bis {hole.Until} mit Ankündigung, Zahlung bei Lieferung, jeder Morgen geladen");  // ↳ Gibt $"OK LIEFERKETTE · {Valley… aus
+    }  // ↳ Ende von Deliveries
     // BP-065.21 · Offer days of the suppliers and the clearance before a plant range leaves the shelves.
-    static void Offers(){
-        static int Season(Valley w,int day)=>(w.F.Calendar+day-w.F.Day)/w.F.Options.Length%4;
-        SupplyKind[] leavingInSummer=[SupplyKind.Gehölze,SupplyKind.Sträucher],leavingInWinter=[SupplyKind.Kräuter,SupplyKind.Blütenstauden,SupplyKind.Kübelpflanzen];
-        int windows=0;
-        foreach(uint seed in new uint[]{263,83})foreach(int length in new[]{7,14,28}){
-            var probe=Valley.Create(seed);probe.F.Options.Length=length;
+    static void Offers(){  // ↳ Definiert die Aktion Offers
+        static int Season(Valley w,int day)=>(w.F.Calendar+day-w.F.Day)/w.F.Options.Length%4;  // ↳ Definiert die lokale Funktion Season
+        SupplyKind[] leavingInSummer=[SupplyKind.Gehölze,SupplyKind.Sträucher],leavingInWinter=[SupplyKind.Kräuter,SupplyKind.Blütenstauden,SupplyKind.Kübelpflanzen];  // ↳ Legt leavingInSummer, leavingInWinter vom Typ SupplyKind[] an
+        int windows=0;  // ↳ Initialisiert windows mit 0
+        foreach(uint seed in new uint[]{263,83})foreach(int length in new[]{7,14,28}){  // ↳ Verarbeitet jedes seed aus new uint[]{263,83}
+            var probe=Valley.Create(seed);probe.F.Options.Length=length;  // ↳ Initialisiert probe mit Valley.Create(seed)
             // Offer days begin in the second week, so that a new farm starts at list prices.
-            Check(probe.OfferOfWindow(0)==null&&Enumerable.Range(1,Valley.OfferWindow).All(day=>!probe.BargainsOn(day).Any(b=>!b.Clearance)),"erste Woche ohne Angebotstage");
-            HashSet<string> seen=[];
-            int offers=0;
-            for(int round=0;round<40;round++){
-                HashSet<string> turn=[];
-                for(int i=0;i<Valley.Suppliers.Length;i++){
-                    int window=round*Valley.Suppliers.Length+i,first=window*Valley.OfferWindow+1;
-                    if(probe.OfferOfWindow(window) is not {} deal)continue;
-                    Check(!deal.Clearance&&deal.From is var from&&(from==first+1||from==first+2)&&deal.Until==from+Valley.OfferDays-1&&
-                          Valley.OfferSteps.Contains(deal.Percent)&&turn.Add(deal.Supplier.Key),"Angebotsfenster "+window);
+            Check(probe.OfferOfWindow(0)==null&&Enumerable.Range(1,Valley.OfferWindow).All(day=>!probe.BargainsOn(day).Any(b=>!b.Clearance)),"erste Woche ohne Angebotstage");  // ↳ Prüft „erste Woche ohne Angebotstage“
+            HashSet<string> seen=[];  // ↳ Initialisiert seen mit []
+            int offers=0;  // ↳ Initialisiert offers mit 0
+            for(int round=0;round<40;round++){  // ↳ Wiederholt den Schritt, solange round<40
+                HashSet<string> turn=[];  // ↳ Initialisiert turn mit []
+                for(int i=0;i<Valley.Suppliers.Length;i++){  // ↳ Wiederholt den Schritt, solange i<Valley.Suppliers.Length
+                    int window=round*Valley.Suppliers.Length+i,first=window*Valley.OfferWindow+1;  // ↳ Legt window, first vom Typ int an
+                    if(probe.OfferOfWindow(window) is not {} deal)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls probe.OfferOfWindow(window) is not {}…
+                    Check(!deal.Clearance&&deal.From is var from&&(from==first+1||from==first+2)&&deal.Until==from+Valley.OfferDays-1&&  // ↳ Prüft !deal.Clearance&&deal.From is…
+                          Valley.OfferSteps.Contains(deal.Percent)&&turn.Add(deal.Supplier.Key),"Angebotsfenster "+window);  // ↳ Sucht deal.Percent in Valley.OfferSteps
                     // Every department on sale during all offer days takes part, and no other.
-                    Check(deal.Kinds.Any()&&deal.Kinds.SequenceEqual(deal.Supplier.Kinds.Where(kind=>
-                          Valley.OfferSeasons(kind).Contains(Season(probe,deal.From))&&Valley.OfferSeasons(kind).Contains(Season(probe,deal.Until)))),"Abteilungen im Angebot "+window);
-                    Check(Enumerable.Range(deal.From,Valley.OfferDays+2).All(day=>probe.ShortageOn(day)?.Supplier!=deal.Supplier),"Angebot trifft Engpass "+window);
-                    Check(Enumerable.Range(deal.From,Valley.OfferDays).All(day=>probe.BargainsOn(day).Contains(deal))&&
-                          !probe.BargainsOn(deal.From-1).Contains(deal)&&!probe.BargainsOn(deal.Until+1).Contains(deal),"Grenzen des Angebots "+window);
-                    offers++;seen.Add(deal.Supplier.Key);
-                }
-            }
-            Check(seen.Count==Valley.Suppliers.Length&&offers>=210,$"jeder Lieferant mit Angebotstagen · {offers} von 280 Fenstern");
-            windows+=offers;
+                    Check(deal.Kinds.Any()&&deal.Kinds.SequenceEqual(deal.Supplier.Kinds.Where(kind=>  // ↳ Prüft deal.Kinds.Any()&&deal.Kinds…
+                          Valley.OfferSeasons(kind).Contains(Season(probe,deal.From))&&Valley.OfferSeasons(kind).Contains(Season(probe,deal.Until)))),"Abteilungen im Angebot "+window);  // ↳ Verknüpft die Teilausdrücke mit &&
+                    Check(Enumerable.Range(deal.From,Valley.OfferDays+2).All(day=>probe.ShortageOn(day)?.Supplier!=deal.Supplier),"Angebot trifft Engpass "+window);  // ↳ Prüft Enumerable.Range(deal.From…
+                    Check(Enumerable.Range(deal.From,Valley.OfferDays).All(day=>probe.BargainsOn(day).Contains(deal))&&  // ↳ Prüft Enumerable.Range(deal.From…
+                          !probe.BargainsOn(deal.From-1).Contains(deal)&&!probe.BargainsOn(deal.Until+1).Contains(deal),"Grenzen des Angebots "+window);  // ↳ Ergänzt die Argumente von Check
+                    offers++;seen.Add(deal.Supplier.Key);  // ↳ Erhöht offers um eins
+                }  // ↳ Ende von Zählschleife
+            }  // ↳ Ende von Zählschleife
+            Check(seen.Count==Valley.Suppliers.Length&&offers>=210,$"jeder Lieferant mit Angebotstagen · {offers} von 280 Fenstern");  // ↳ Prüft seen.Count==Valley.Suppliers…
+            windows+=offers;  // ↳ Ergänzt windows um offers
             // Clearance: the last two days before woody plants leave in summer and pot plants in winter.
-            int origin=probe.F.Day-probe.F.Calendar;
-            for(int year=0;year<3;year++){
-                (int First,string Key,SupplyKind[] Kinds)[] ends=[(origin+(year*4+1)*length,"baumschule",leavingInSummer),(origin+(year*4+3)*length,"stauden",leavingInWinter)];
-                foreach(var (first,key,kinds) in ends){
-                    for(int day=first-Valley.ClearanceDays;day<first;day++)
-                        Check(probe.BargainsOn(day).Single(b=>b.Clearance) is {Percent:Valley.ClearancePercent} closing&&closing.Supplier.Key==key&&
-                              closing.From==first-Valley.ClearanceDays&&closing.Until==first-1&&closing.Kinds.SequenceEqual(kinds),$"Saisonschluss an Tag {day}");
-                    Check(!probe.BargainsOn(first-Valley.ClearanceDays-1).Any(b=>b.Clearance)&&!probe.BargainsOn(first).Any(b=>b.Clearance),"Grenzen des Saisonschlusses");
-                }
-                int autumn=origin+(year*4+2)*length,spring=origin+(year*4+4)*length;
-                Check(!probe.BargainsOn(autumn-1).Any(b=>b.Clearance)&&!probe.BargainsOn(spring-1).Any(b=>b.Clearance),"kein Saisonschluss vor Herbst und Frühling");
-            }
-        }
+            int origin=probe.F.Day-probe.F.Calendar;  // ↳ Initialisiert origin mit probe.F.Day-probe.F.Calendar
+            for(int year=0;year<3;year++){  // ↳ Wiederholt den Schritt, solange year<3
+                (int First,string Key,SupplyKind[] Kinds)[] ends=[(origin+(year*4+1)*length,"baumschule",leavingInSummer),(origin+(year*4+3)*length,"stauden",leavingInWinter)];  // ↳ Initialisiert ends mit [(origin+(year*4+1)*length,"baumschule"…
+                foreach(var (first,key,kinds) in ends){  // ↳ Setzt Offers fort
+                    for(int day=first-Valley.ClearanceDays;day<first;day++)  // ↳ Wiederholt den Schritt, solange day<first
+                        Check(probe.BargainsOn(day).Single(b=>b.Clearance) is {Percent:Valley.ClearancePercent} closing&&closing.Supplier.Key==key&&  // ↳ Prüft probe.BargainsOn(day).Single(b…
+                              closing.From==first-Valley.ClearanceDays&&closing.Until==first-1&&closing.Kinds.SequenceEqual(kinds),$"Saisonschluss an Tag {day}");  // ↳ Verknüpft die Teilausdrücke mit ==
+                    Check(!probe.BargainsOn(first-Valley.ClearanceDays-1).Any(b=>b.Clearance)&&!probe.BargainsOn(first).Any(b=>b.Clearance),"Grenzen des Saisonschlusses");  // ↳ Prüft „Grenzen des Saisonschlusses“
+                }  // ↳ Ende von Zählschleife
+                int autumn=origin+(year*4+2)*length,spring=origin+(year*4+4)*length;  // ↳ Legt autumn, spring vom Typ int an
+                Check(!probe.BargainsOn(autumn-1).Any(b=>b.Clearance)&&!probe.BargainsOn(spring-1).Any(b=>b.Clearance),"kein Saisonschluss vor Herbst und Frühling");  // ↳ Prüft „kein Saisonschluss vor Herbst und Frühling“
+            }  // ↳ Ende von Zählschleife
+        }  // ↳ Ende von Schleife über new[]{7,14,28}
         // Offer days of the farm supplier: compost is cheaper, seed keeps its price.
-        var v=Valley.Create(263);v.F.Options.Length=7;v.F.Money=500;
-        Accept(v.SaveBasket([new("compost",2)]));
-        var deal15=Enumerable.Range(1,40).Select(v.OfferOfWindow).First(o=>o?.Supplier.Key=="land")!;
-        int percent=deal15.Percent;
-        BasketLine[] basket=[new("compost",2),new("pea",5)];
-        while(v.F.Day<deal15.From-1)Accept(v.Finish());
-        v=Reload(v);v.Observe();
-        var early=v.QuoteBasket(basket);
-        Check(v.Bargains.Count==0&&v.Off("compost")==0&&v.OfferTag("compost")==""&&v.OfferNote("compost")==""&&
-              v.ShelfPrice("compost",2)==v.ListPrice("compost",2)&&early.Block==""&&early.Cost==v.ListPrice("compost",2)+v.ListPrice("pea",5)&&
-              v.BargainsAhead.Single()==deal15&&v.BargainBoard().Single()==$"Ab morgen · Landhandel · {percent} % auf Garten, Tierbedarf"&&
-              v.SupplyBoard().Single(r=>r.Supplier.Key=="land") is {Status:"Angebot ab morgen"} soon&&soon.Deal==deal15&&!v.OfferNews().Any()&&
-              !v.ShopTerms(Valley.RangeGoods["compost"]).Contains("Angebot"),"Vortag des Angebots");
-        Accept(v.Finish());v.Observe();
-        string news=$"Angebot bis Tag {deal15.Until} · Der Landhandel gibt {percent} % auf Garten, Tierbedarf.";
-        Check(v.Notices.Count(n=>n.Text==news)==1&&v.Notices.First(n=>n.Path=="supplies") is {Kind:BulletinKind.Market} post&&
-              post.Day==deal15.From&&post.Site==v.Market.Id&&post.Text==news,"Angebot im Marktpostfach");
-        v=Reload(v);
-        decimal list=v.ListPrice("compost",2),reduced=Euro.Round(list*(100-percent)/100);
-        Check(v.F.Day==deal15.From&&v.Bargains.Single()==deal15&&v.BargainFor("compost")==deal15&&v.BargainFor("pea")==null&&
-              v.Off("compost")==percent&&v.Off("pea")==0&&v.OfferTag("compost")==$"−{percent} %"&&v.OfferNote("compost")==$"Angebot bis Tag {deal15.Until}"&&
-              v.ShelfPrice("compost",2)==reduced&&reduced<list&&v.ShelfPrice("pea",5)==v.ListPrice("pea",5)&&
-              v.OfferNews().Single()==news&&
-              v.ShopTerms(Valley.RangeGoods["compost"]).EndsWith(" Angebot Rabatt reduziert Angebotstage",StringComparison.Ordinal)&&
-              !v.ShopTerms(Valley.RangeGoods["pea"]).Contains("Angebot")&&
-              v.BargainBoard().Single()==$"Landhandel · {percent} % auf Garten, Tierbedarf · bis Tag {deal15.Until}"&&
-              v.SupplyBoard().Single(r=>r.Supplier.Key=="land") is {Deal:not null} row&&row.Status==$"Angebot {percent} %","erster Angebotstag");
+        var v=Valley.Create(263);v.F.Options.Length=7;v.F.Money=500;  // ↳ Initialisiert v mit Valley.Create(263)
+        Accept(v.SaveBasket([new("compost",2)]));  // ↳ Prüft den Erfolg von v.SaveBasket([new("compost",2)])
+        var deal15=Enumerable.Range(1,40).Select(v.OfferOfWindow).First(o=>o?.Supplier.Key=="land")!;  // ↳ Initialisiert deal15 mit Enumerable.Range(1,40).Select(v…
+        int percent=deal15.Percent;  // ↳ Initialisiert percent mit deal15.Percent
+        BasketLine[] basket=[new("compost",2),new("pea",5)];  // ↳ Initialisiert basket mit [new("compost",2),new("pea",5)]
+        while(v.F.Day<deal15.From-1)Accept(v.Finish());  // ↳ Wiederholt den Block, solange v.F.Day<deal15.From-1
+        v=Reload(v);v.Observe();  // ↳ Setzt v auf Reload(v)
+        var early=v.QuoteBasket(basket);  // ↳ Initialisiert early mit v.QuoteBasket(basket)
+        Check(v.Bargains.Count==0&&v.Off("compost")==0&&v.OfferTag("compost")==""&&v.OfferNote("compost")==""&&  // ↳ Prüft „Vortag des Angebots“
+              v.ShelfPrice("compost",2)==v.ListPrice("compost",2)&&early.Block==""&&early.Cost==v.ListPrice("compost",2)+v.ListPrice("pea",5)&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.BargainsAhead.Single()==deal15&&v.BargainBoard().Single()==$"Ab morgen · Landhandel · {percent} % auf Garten, Tierbedarf"&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.SupplyBoard().Single(r=>r.Supplier.Key=="land") is {Status:"Angebot ab morgen"} soon&&soon.Deal==deal15&&!v.OfferNews().Any()&&  // ↳ Ruft v.SupplyBoard().Single auf
+              !v.ShopTerms(Valley.RangeGoods["compost"]).Contains("Angebot"),"Vortag des Angebots");  // ↳ Ergänzt die Argumente von Check
+        Accept(v.Finish());v.Observe();  // ↳ Prüft den Erfolg von v.Finish()
+        string news=$"Angebot bis Tag {deal15.Until} · Der Landhandel gibt {percent} % auf Garten, Tierbedarf.";  // ↳ Initialisiert news mit $"Angebot bis Tag {deal15.Until} · Der…
+        Check(v.Notices.Count(n=>n.Text==news)==1&&v.Notices.First(n=>n.Path=="supplies") is {Kind:BulletinKind.Market} post&&  // ↳ Prüft „Angebot im Marktpostfach“
+              post.Day==deal15.From&&post.Site==v.Market.Id&&post.Text==news,"Angebot im Marktpostfach");  // ↳ Verknüpft die Teilausdrücke mit ==
+        v=Reload(v);  // ↳ Setzt v auf Reload(v)
+        decimal list=v.ListPrice("compost",2),reduced=Euro.Round(list*(100-percent)/100);  // ↳ Legt list, reduced vom Typ decimal an
+        Check(v.F.Day==deal15.From&&v.Bargains.Single()==deal15&&v.BargainFor("compost")==deal15&&v.BargainFor("pea")==null&&  // ↳ Prüft „erster Angebotstag“
+              v.Off("compost")==percent&&v.Off("pea")==0&&v.OfferTag("compost")==$"−{percent} %"&&v.OfferNote("compost")==$"Angebot bis Tag {deal15.Until}"&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.ShelfPrice("compost",2)==reduced&&reduced<list&&v.ShelfPrice("pea",5)==v.ListPrice("pea",5)&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.OfferNews().Single()==news&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.ShopTerms(Valley.RangeGoods["compost"]).EndsWith(" Angebot Rabatt reduziert Angebotstage",StringComparison.Ordinal)&&  // ↳ Ruft EndsWith auf
+              !v.ShopTerms(Valley.RangeGoods["pea"]).Contains("Angebot")&&  // ↳ Ergänzt die Argumente von Check
+              v.BargainBoard().Single()==$"Landhandel · {percent} % auf Garten, Tierbedarf · bis Tag {deal15.Until}"&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.SupplyBoard().Single(r=>r.Supplier.Key=="land") is {Deal:not null} row&&row.Status==$"Angebot {percent} %","erster Angebotstag");  // ↳ Ruft v.SupplyBoard().Single auf
         // Yesterday's quote names the old price. The till wants a fresh one, and nothing is booked.
-        var untouched=ValleyStore.Encode(v);
-        var stale=v.Checkout(early);
-        Check(!stale.Ok&&stale.Message=="Bestellung hat sich geändert. Angebot erneut prüfen."&&ValleyStore.Encode(v).SequenceEqual(untouched),"alter Preis an der Kasse");
-        var today=v.QuoteBasket(basket);
-        decimal money=v.F.Money,capital=v.S.Retail!.Capital;
-        Check(today.Block==""&&today.Cost==reduced+v.ListPrice("pea",5)&&today.Cost<early.Cost&&today.Lines[0].Price==reduced,"Angebotspreis im Warenkorb");
-        Accept(v.Checkout(today));v=Reload(v);
-        Check(v.F.Money==money-today.Cost&&v.S.Retail!.Capital==capital+today.Cost&&v.S.Retail.Shelves["compost"].Income==reduced&&
-              v.PendingPurchase!.Lines[0]==new ReceiptLine("compost",2,reduced)&&v.S.Retail.LastSlip!.Lines[0].Price==reduced,"zum Angebotspreis bezahlt");
+        var untouched=ValleyStore.Encode(v);  // ↳ Initialisiert untouched mit ValleyStore.Encode(v)
+        var stale=v.Checkout(early);  // ↳ Initialisiert stale mit v.Checkout(early)
+        Check(!stale.Ok&&stale.Message=="Bestellung hat sich geändert. Angebot erneut prüfen."&&ValleyStore.Encode(v).SequenceEqual(untouched),"alter Preis an der Kasse");  // ↳ Prüft „alter Preis an der Kasse“
+        var today=v.QuoteBasket(basket);  // ↳ Initialisiert today mit v.QuoteBasket(basket)
+        decimal money=v.F.Money,capital=v.S.Retail!.Capital;  // ↳ Legt money, capital vom Typ decimal an
+        Check(today.Block==""&&today.Cost==reduced+v.ListPrice("pea",5)&&today.Cost<early.Cost&&today.Lines[0].Price==reduced,"Angebotspreis im Warenkorb");  // ↳ Prüft „Angebotspreis im Warenkorb“
+        Accept(v.Checkout(today));v=Reload(v);  // ↳ Prüft den Erfolg von v.Checkout(today)
+        Check(v.F.Money==money-today.Cost&&v.S.Retail!.Capital==capital+today.Cost&&v.S.Retail.Shelves["compost"].Income==reduced&&  // ↳ Prüft „zum Angebotspreis bezahlt“
+              v.PendingPurchase!.Lines[0]==new ReceiptLine("compost",2,reduced)&&v.S.Retail.LastSlip!.Lines[0].Price==reduced,"zum Angebotspreis bezahlt");  // ↳ Verknüpft die Teilausdrücke mit ==
         // A receipt carries the list price or one of the offer steps, nothing in between.
-        Invalid(v,x=>x.S.Retail!.Order!.Lines[0]=x.S.Retail.Order.Lines[0] with{Price=Euro.Round(list*.88m)});
-        Invalid(v,x=>x.S.Retail!.Order!.Lines[0]=x.S.Retail.Order.Lines[0] with{Price=Euro.Round(list*.70m)});
-        Invalid(v,x=>x.S.Retail!.LastSlip!.Lines[0]=x.S.Retail.LastSlip.Lines[0] with{Price=Euro.Round(list*.88m)});
-        Invalid(v,x=>x.S.Retail!.Shelves["compost"].Income=Euro.Round(list*.60m));
+        Invalid(v,x=>x.S.Retail!.Order!.Lines[0]=x.S.Retail.Order.Lines[0] with{Price=Euro.Round(list*.88m)});  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Order!.Lines[0]=x.S.Retail.Order.Lines[0] with{Price=Euro.Round(list*.70m)});  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.LastSlip!.Lines[0]=x.S.Retail.LastSlip.Lines[0] with{Price=Euro.Round(list*.88m)});  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Shelves["compost"].Income=Euro.Round(list*.60m));  // ↳ Ruft Invalid auf
         // The offer ends, the paid order waits at the market. Receipt and ledger stay valid.
-        while(v.F.Day<=deal15.Until)Accept(v.Finish());
-        v=Reload(v);
-        var late=v.QuoteBasket([new("compost",2)]);
-        Check(v.Bargains.Count==0&&v.Off("compost")==0&&v.ShelfPrice("compost",2)==list&&late.Block=="Erst die bezahlte Bestellung abholen."&&late.Cost==list&&
-              v.PendingPurchase!.Lines[0].Price==reduced&&v.SupplyBoard().Single(r=>r.Supplier.Key=="land") is {Deal:null,Status:"liefert über Nacht"},"nach dem Angebot");
-        Accept(v.CollectGoods());Drain(v);v=Reload(v);
-        Check(v.PendingPurchase==null&&v.InStore("compost")==2&&v.S.Retail!.LastSlip!.Lines[0].Price==reduced,"Abholung nach dem Angebot");
+        while(v.F.Day<=deal15.Until)Accept(v.Finish());  // ↳ Wiederholt den Block, solange v.F.Day<=deal15.Until
+        v=Reload(v);  // ↳ Setzt v auf Reload(v)
+        var late=v.QuoteBasket([new("compost",2)]);  // ↳ Initialisiert late mit v.QuoteBasket([new("compost",2)])
+        Check(v.Bargains.Count==0&&v.Off("compost")==0&&v.ShelfPrice("compost",2)==list&&late.Block=="Erst die bezahlte Bestellung abholen."&&late.Cost==list&&  // ↳ Prüft „nach dem Angebot“
+              v.PendingPurchase!.Lines[0].Price==reduced&&v.SupplyBoard().Single(r=>r.Supplier.Key=="land") is {Deal:null,Status:"liefert über Nacht"},"nach dem Angebot");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Accept(v.CollectGoods());Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.CollectGoods()
+        Check(v.PendingPurchase==null&&v.InStore("compost")==2&&v.S.Retail!.LastSlip!.Lines[0].Price==reduced,"Abholung nach dem Angebot");  // ↳ Prüft „Abholung nach dem Angebot“
         // Offer days of the seed house: the quantity discount stays, the offer comes on top. Paid at the till in the hall.
-        var seedDays=Enumerable.Range(1,40).Select(v.OfferOfWindow).First(o=>o?.Supplier.Key=="saat"&&o.From>v.F.Day)!;
-        while(v.F.Day<seedDays.From)Accept(v.Finish());
-        v=Reload(v);
-        string bulk=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Großpackungen).Key;
-        decimal five=v.ListPrice("pea",5),fiveNow=Euro.Round(five*(100-seedDays.Percent)/100);
-        Check(five<5*v.ListPrice("pea",1)&&v.ShelfPrice("pea",5)==fiveNow&&fiveNow<five&&v.Off(bulk)==seedDays.Percent&&v.Off("compost")==0&&
-              v.ShelfPrice(bulk,1)==Euro.Round(v.ListPrice(bulk,1)*(100-seedDays.Percent)/100),"Mengenrabatt und Angebot");
-        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Einkaufswagen));Accept(v.FetchItem("pea",5));Drain(v);
-        Walk(v,v.Hall.Checkout);
-        var bill=v.TillQuote();
-        Check(v.F.Minutes<Valley.VillageShoppingTimes[0]&&bill.Block==""&&bill.Lines.Single()==new ReceiptLine("pea",5,fiveNow),"Angebotspreis an der Kasse");
-        Accept(v.PayAtTill(bill));v=Reload(v);
-        Check(v.PendingPurchase!.Lines.Single().Price==fiveNow,"Beleg der Kasse");
+        var seedDays=Enumerable.Range(1,40).Select(v.OfferOfWindow).First(o=>o?.Supplier.Key=="saat"&&o.From>v.F.Day)!;  // ↳ Initialisiert seedDays mit Enumerable.Range(1,40).Select(v…
+        while(v.F.Day<seedDays.From)Accept(v.Finish());  // ↳ Wiederholt den Block, solange v.F.Day<seedDays.From
+        v=Reload(v);  // ↳ Setzt v auf Reload(v)
+        string bulk=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Großpackungen).Key;  // ↳ Initialisiert bulk mit Valley.RangeGoods.Values.First(p=>p.Kind=…
+        decimal five=v.ListPrice("pea",5),fiveNow=Euro.Round(five*(100-seedDays.Percent)/100);  // ↳ Legt five, fiveNow vom Typ decimal an
+        Check(five<5*v.ListPrice("pea",1)&&v.ShelfPrice("pea",5)==fiveNow&&fiveNow<five&&v.Off(bulk)==seedDays.Percent&&v.Off("compost")==0&&  // ↳ Prüft „Mengenrabatt und Angebot“
+              v.ShelfPrice(bulk,1)==Euro.Round(v.ListPrice(bulk,1)*(100-seedDays.Percent)/100),"Mengenrabatt und Angebot");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Einkaufswagen));Accept(v.FetchItem("pea",5));Drain(v);  // ↳ Ruft Walk auf
+        Walk(v,v.Hall.Checkout);  // ↳ Ruft Walk auf
+        var bill=v.TillQuote();  // ↳ Initialisiert bill mit v.TillQuote()
+        Check(v.F.Minutes<Valley.VillageShoppingTimes[0]&&bill.Block==""&&bill.Lines.Single()==new ReceiptLine("pea",5,fiveNow),"Angebotspreis an der Kasse");  // ↳ Prüft „Angebotspreis an der Kasse“
+        Accept(v.PayAtTill(bill));v=Reload(v);  // ↳ Prüft den Erfolg von v.PayAtTill(bill)
+        Check(v.PendingPurchase!.Lines.Single().Price==fiveNow,"Beleg der Kasse");  // ↳ Prüft „Beleg der Kasse“
         // A household takes the offer too and pays today's price from its own purse.
-        var village=Valley.Create(263);village.F.Options.Length=7;
+        var village=Valley.Create(263);village.F.Options.Length=7;  // ↳ Initialisiert village mit Valley.Create(263)
         // Households only shop once the farm has used the market: a saved list opens the ledger.
-        Accept(village.SaveBasket([new("compost",1)]));
-        while(village.F.Day<deal15.From)Accept(village.Finish());
-        (int Slot,int Who,string Key) visit=(-1,-1,"");
-        for(;village.F.Day<=deal15.Until&&visit.Slot<0;){
-            for(int slot=0;slot<Valley.VillageShoppingTimes.Length&&visit.Slot<0;slot++){
-                var (who,wanted)=village.VillageVisit(slot);
-                if(who>=0&&wanted.Length>0&&village.Off(wanted[0])>0&&village.OnShelf(wanted[0])>0)visit=(slot,who,wanted[0]);
-            }
-            if(visit.Slot<0)Accept(village.Finish());
-        }
-        Check(visit.Slot>=0,"kein Haushalt greift zum Angebot");
-        village=Reload(village);
-        var buyer=village.S.People[visit.Who];
-        decimal purse=buyer.Wallet,takings=village.VillageTakings,pack=village.ShelfPrice(visit.Key,1);
-        int had=village.VillageBought(visit.Key);
-        village.F.Minutes=Valley.VillageShoppingTimes[visit.Slot]-.5;
-        Wait(village,()=>village.VillageBought(visit.Key)==had+1);
-        village=Reload(village);
-        decimal paid=purse-village.S.People[visit.Who].Wallet;
-        Check(pack<village.ListPrice(visit.Key,1)&&paid>=pack&&village.VillageTakings-takings==paid&&
-              village.S.Retail!.Shelves[visit.Key].VillageIncome<village.ListPrice(visit.Key,1)*village.S.Retail.Shelves[visit.Key].Village,"Haushalt zahlt den Angebotspreis");
+        Accept(village.SaveBasket([new("compost",1)]));  // ↳ Prüft den Erfolg von village.SaveBasket([new…
+        while(village.F.Day<deal15.From)Accept(village.Finish());  // ↳ Wiederholt den Block, solange village.F.Day<deal15.From
+        (int Slot,int Who,string Key) visit=(-1,-1,"");  // ↳ Initialisiert visit mit (-1,-1,"")
+        for(;village.F.Day<=deal15.Until&&visit.Slot<0;){  // ↳ Wiederholt den Schritt, solange village.F.Day<=deal15.Until&&visit.Slot<0
+            for(int slot=0;slot<Valley.VillageShoppingTimes.Length&&visit.Slot<0;slot++){  // ↳ Wiederholt den Schritt, solange slot<Valley.VillageShoppingTimes…
+                var (who,wanted)=village.VillageVisit(slot);  // ↳ Setzt var (who,wanted) auf village.VillageVisit(slot)
+                if(who>=0&&wanted.Length>0&&village.Off(wanted[0])>0&&village.OnShelf(wanted[0])>0)visit=(slot,who,wanted[0]);  // ↳ Setzt visit auf (slot,who,wanted[0]), falls who>=0&&wanted.Length>0&&village.Off…
+            }  // ↳ Ende von Zählschleife
+            if(visit.Slot<0)Accept(village.Finish());  // ↳ Prüft den Erfolg von village.Finish(), falls visit.Slot<0
+        }  // ↳ Ende von Zählschleife
+        Check(visit.Slot>=0,"kein Haushalt greift zum Angebot");  // ↳ Prüft „kein Haushalt greift zum Angebot“
+        village=Reload(village);  // ↳ Setzt village auf Reload(village)
+        var buyer=village.S.People[visit.Who];  // ↳ Initialisiert buyer mit village.S.People[visit.Who]
+        decimal purse=buyer.Wallet,takings=village.VillageTakings,pack=village.ShelfPrice(visit.Key,1);  // ↳ Legt purse, takings, pack vom Typ decimal an
+        int had=village.VillageBought(visit.Key);  // ↳ Initialisiert had mit village.VillageBought(visit.Key)
+        village.F.Minutes=Valley.VillageShoppingTimes[visit.Slot]-.5;  // ↳ Setzt village.F.Minutes auf Valley.VillageShoppingTimes[visit.Slot]-.5
+        Wait(village,()=>village.VillageBought(visit.Key)==had+1);  // ↳ Ruft Wait auf
+        village=Reload(village);  // ↳ Setzt village auf Reload(village)
+        decimal paid=purse-village.S.People[visit.Who].Wallet;  // ↳ Initialisiert paid mit purse-village.S.People[visit.Who].Wallet
+        Check(pack<village.ListPrice(visit.Key,1)&&paid>=pack&&village.VillageTakings-takings==paid&&  // ↳ Prüft „Haushalt zahlt den Angebotspreis“
+              village.S.Retail!.Shelves[visit.Key].VillageIncome<village.ListPrice(visit.Key,1)*village.S.Retail.Shelves[visit.Key].Village,"Haushalt zahlt den Angebotspreis");  // ↳ Verknüpft die Teilausdrücke mit <
         // Offer days and a clearance of the same nursery meet: each department once, with the larger reduction.
-        var both=Valley.Create(263);both.F.Options.Length=7;
-        Accept(both.SaveBasket([new("compost",1)]));
-        int meet=Enumerable.Range(1,700).First(day=>both.BargainsOn(day) is {Count:2} pair&&pair[0].Supplier==pair[1].Supplier&&pair[0].Kinds.Intersect(pair[1].Kinds).Any());
-        var small=both.BargainsOn(meet).Single(b=>!b.Clearance);
-        var sale=both.BargainsOn(meet).Single(b=>b.Clearance);
-        string plant=Valley.RangeGoods.Values.First(p=>p.Kind==sale.Kinds.First()).Key;
-        while(both.F.Day<meet-1)Accept(both.Finish());
-        both.Observe();Accept(both.Finish());both.Observe();
-        Check(both.Notices.First(n=>n.Path=="supplies") is {} last&&last.Day==sale.From&&last.Text==
-              $"Saisonschluss bis Tag {sale.Until} · {sale.Supplier.The} gibt {Valley.ClearancePercent} % auf {sale.Range}. Im {Data.Book.Seasons[Season(both,sale.Until+1)]} sind sie nicht im Sortiment.","Saisonschluss im Marktpostfach");
-        both=Reload(both);
-        Check(small.Percent<sale.Percent&&both.Bargains.Count==2&&both.BargainFor(plant)==sale&&both.Off(plant)==Valley.ClearancePercent&&
-              both.OfferNote(plant)==$"Saisonschluss bis Tag {sale.Until}"&&both.ShelfPrice(plant,1)==Euro.Round(both.ListPrice(plant,1)*.75m)&&
-              both.BargainBoard().Count(line=>line.StartsWith(sale.Supplier.Name,StringComparison.Ordinal))==(small.Kinds.Except(sale.Kinds).Any()?2:1)&&
-              both.SupplyBoard().Single(r=>r.Supplier==sale.Supplier) is {Deal:{Clearance:true}} shown&&shown.Status==$"Saisonschluss {Valley.ClearancePercent} %",
-              "Saisonschluss vor Angebot");
-        while(both.F.Day<=sale.Until)Accept(both.Finish());
-        Check(!both.InSeason(plant)&&both.Off(plant)==0&&both.Bargains.All(b=>!b.Clearance),"nach dem Saisonschluss außerhalb der Saison");
-        Console.WriteLine($"OK ANGEBOTE · {windows} Angebotsfenster in sechs Kalendern, Saisonschluss von Baumschule und Staudengärtnerei · {percent} % auf Kompost von Tag {deal15.From} bis {deal15.Until}, alter Preis an der Kasse abgewiesen, Beleg nach dem Angebot gültig · Mengenrabatt und {seedDays.Percent} % auf Saat an der Kasse · {village.S.People[visit.Who].Name} zahlt den Angebotspreis · an Tag {meet} gilt {sale.Percent} % Saisonschluss vor {small.Percent} % Angebot");
-    }
+        var both=Valley.Create(263);both.F.Options.Length=7;  // ↳ Initialisiert both mit Valley.Create(263)
+        Accept(both.SaveBasket([new("compost",1)]));  // ↳ Prüft den Erfolg von both.SaveBasket([new("compost",1…
+        int meet=Enumerable.Range(1,700).First(day=>both.BargainsOn(day) is {Count:2} pair&&pair[0].Supplier==pair[1].Supplier&&pair[0].Kinds.Intersect(pair[1].Kinds).Any());  // ↳ Initialisiert meet mit Enumerable.Range(1,700).First(day=>both…
+        var small=both.BargainsOn(meet).Single(b=>!b.Clearance);  // ↳ Initialisiert small mit den eindeutigen Treffer aus both.BargainsOn(meet)
+        var sale=both.BargainsOn(meet).Single(b=>b.Clearance);  // ↳ Initialisiert sale mit den eindeutigen Treffer aus both.BargainsOn(meet)
+        string plant=Valley.RangeGoods.Values.First(p=>p.Kind==sale.Kinds.First()).Key;  // ↳ Initialisiert plant mit Valley.RangeGoods.Values.First(p=>p.Kind=…
+        while(both.F.Day<meet-1)Accept(both.Finish());  // ↳ Wiederholt den Block, solange both.F.Day<meet-1
+        both.Observe();Accept(both.Finish());both.Observe();  // ↳ Ruft both.Observe auf
+        Check(both.Notices.First(n=>n.Path=="supplies") is {} last&&last.Day==sale.From&&last.Text==  // ↳ Prüft „Saisonschluss im Marktpostfach“
+              $"Saisonschluss bis Tag {sale.Until} · {sale.Supplier.The} gibt {Valley.ClearancePercent} % auf {sale.Range}. Im {Data.Book.Seasons[Season(both,sale.Until+1)]} sind sie nicht im Sortiment.","Saisonschluss im Marktpostfach");  // ↳ Ergänzt die Argumente von Check
+        both=Reload(both);  // ↳ Setzt both auf Reload(both)
+        Check(small.Percent<sale.Percent&&both.Bargains.Count==2&&both.BargainFor(plant)==sale&&both.Off(plant)==Valley.ClearancePercent&&  // ↳ Prüft „Saisonschluss vor Angebot“
+              both.OfferNote(plant)==$"Saisonschluss bis Tag {sale.Until}"&&both.ShelfPrice(plant,1)==Euro.Round(both.ListPrice(plant,1)*.75m)&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              both.BargainBoard().Count(line=>line.StartsWith(sale.Supplier.Name,StringComparison.Ordinal))==(small.Kinds.Except(sale.Kinds).Any()?2:1)&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              both.SupplyBoard().Single(r=>r.Supplier==sale.Supplier) is {Deal:{Clearance:true}} shown&&shown.Status==$"Saisonschluss {Valley.ClearancePercent} %",  // ↳ Ruft Single auf
+              "Saisonschluss vor Angebot");  // ↳ Übergibt "Saisonschluss vor Angebot"
+        while(both.F.Day<=sale.Until)Accept(both.Finish());  // ↳ Wiederholt den Block, solange both.F.Day<=sale.Until
+        Check(!both.InSeason(plant)&&both.Off(plant)==0&&both.Bargains.All(b=>!b.Clearance),"nach dem Saisonschluss außerhalb der Saison");  // ↳ Prüft „nach dem Saisonschluss außerhalb der Saison“
+        Console.WriteLine($"OK ANGEBOTE · {windows} Angebotsfenster in sechs Kalendern, Saisonschluss von Baumschule und Staudengärtnerei · {percent} % auf Kompost von Tag {deal15.From} bis {deal15.Until}, alter Preis an der Kasse abgewiesen, Beleg nach dem Angebot gültig · Mengenrabatt und {seedDays.Percent} % auf Saat an der Kasse · {village.S.People[visit.Who].Name} zahlt den Angebotspreis · an Tag {meet} gilt {sale.Percent} % Saisonschluss vor {small.Percent} % Angebot");  // ↳ Gibt $"OK ANGEBOTE · {windows}… aus
+    }  // ↳ Ende von Offers
     // BP-065.22 · A pre-order brings more than the rack holds. It waits at the dispatch counter and is paid on collection.
-    static void Preorders(){
-        string shrub=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Sträucher).Key;
-        string herb=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Kräuter).Key;
-        string tool=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Werkzeuge).Key;
-        string tree=Valley.Library.Varieties.Keys.First();
-        string jar=Valley.Library.Recipes["apfelmus"].Pack;
-        static string Name(string key)=>Valley.RangeGoods[key].Name;
-        Check(Valley.PreorderLimit(Valley.RangeGoods[shrub])==8&&Valley.PreorderLimit(Valley.RangeGoods[tree])==8&&
-              Valley.PreorderLimit(Valley.RangeGoods["pea"])==48&&Valley.PreorderLimit(Valley.RangeGoods["compost"])==32&&
-              Valley.PreorderLimit(Valley.RangeGoods[tool])==0,"Höchstmengen der Vorbestellung");
-        var v=Valley.Create(263);v.F.Money=3000;v.S.Barrow=true;
-        int day=v.F.Day;
+    static void Preorders(){  // ↳ Definiert die Aktion Preorders
+        string shrub=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Sträucher).Key;  // ↳ Initialisiert shrub mit Valley.RangeGoods.Values.First(p=>p.Kind=…
+        string herb=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Kräuter).Key;  // ↳ Initialisiert herb mit Valley.RangeGoods.Values.First(p=>p.Kind=…
+        string tool=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Werkzeuge).Key;  // ↳ Initialisiert tool mit Valley.RangeGoods.Values.First(p=>p.Kind=…
+        string tree=Valley.Library.Varieties.Keys.First();  // ↳ Initialisiert tree mit Valley.Library.Varieties.Keys.First()
+        string jar=Valley.Library.Recipes["apfelmus"].Pack;  // ↳ Initialisiert jar mit Valley.Library.Recipes["apfelmus"].Pack
+        static string Name(string key)=>Valley.RangeGoods[key].Name;  // ↳ Definiert die lokale Funktion Name
+        Check(Valley.PreorderLimit(Valley.RangeGoods[shrub])==8&&Valley.PreorderLimit(Valley.RangeGoods[tree])==8&&  // ↳ Prüft „Höchstmengen der Vorbestellung“
+              Valley.PreorderLimit(Valley.RangeGoods["pea"])==48&&Valley.PreorderLimit(Valley.RangeGoods["compost"])==32&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              Valley.PreorderLimit(Valley.RangeGoods[tool])==0,"Höchstmengen der Vorbestellung");  // ↳ Verknüpft die Teilausdrücke mit ==
+        var v=Valley.Create(263);v.F.Money=3000;v.S.Barrow=true;  // ↳ Initialisiert v mit Valley.Create(263)
+        int day=v.F.Day;  // ↳ Initialisiert day mit v.F.Day
         // Nothing is stored before the first pre-order, and whatever stands on the rack is simply bought.
-        Check(v.Preorders.Count==0&&v.S.Retail==null&&v.PreorderOf("pea")==null&&!v.Deliveries.Any()&&!v.PreorderNews().Any()&&
-              v.QuoteReady().Block=="Keine Vorbestellung liegt zur Abholung bereit."&&
-              v.QuotePreorder("pea",24).Block=="24 Stück stehen im Regal. Vorbestellen kannst du, was heute fehlt."&&
-              v.QuotePreorder("pea",49).Block=="Eine Vorbestellung fasst höchstens 48 Stück."&&v.QuotePreorder("pea",0).Block=="Eine Vorbestellung fasst höchstens 48 Stück."&&
-              v.QuotePreorder(tool,1).Block==$"{Name(tool)} gibt es nur einzeln aus dem Regal."&&
-              v.QuotePreorder("keine Ware",1).Block=="Unbekannter Artikel."&&
-              v.QuotePreorder(jar,25).Block=="Für die Gläser brauchst du eine Einkochküche."&&
-              !v.CancelPreorder("pea").Ok&&!v.PlacePreorder(v.QuotePreorder("pea",24)).Ok&&v.S.Retail==null,"Regal zuerst und Grenzen der Vorbestellung");
-        var wish=v.QuotePreorder(shrub,8);
-        decimal shrubPrice=v.ShelfPrice(shrub,8),money=v.F.Money;
-        Check(wish==new PreorderTerms(shrub,8,shrubPrice,day+3,"")&&v.PreorderDay(shrub)==day+3&&v.PreorderDay(herb)==day+2&&v.PreorderDay("pea")==day+1,"Zusage des Lieferanten");
-        var placed=v.PlacePreorder(wish);
-        Check(placed.Ok&&placed.Message==$"Vorbestellt · 8 × {Name(shrub)} · Lieferung in 3 Tagen · {Euro.Show(shrubPrice)} bei Abholung."&&
-              v.F.Money==money&&v.S.Retail is {Capital:RetailLedger.InitialCash,Shelves.Count:0} opened&&opened.Since==day&&
-              v.Preorders.Single()==new Preorder(shrub,8,shrubPrice,day,day+3)&&v.PreorderOf(shrub) is {Ready:false} first&&first.Until==day+3+Valley.HoldDays&&
-              v.OnShelf(shrub)==2&&v.OnTheRoad.Count==0,"Vorbestellung ohne Zahlung und ohne Regal");
-        v=Reload(v);
-        Check(v.QuotePreorder(shrub,3).Block==$"Für {Name(shrub)} läuft schon eine Vorbestellung."&&!v.PlacePreorder(wish).Ok,"eine Vorbestellung je Artikel");
-        Accept(v.PlacePreorder(v.QuotePreorder(herb,6)));
+        Check(v.Preorders.Count==0&&v.S.Retail==null&&v.PreorderOf("pea")==null&&!v.Deliveries.Any()&&!v.PreorderNews().Any()&&  // ↳ Prüft „Regal zuerst und Grenzen der Vorbestellung“
+              v.QuoteReady().Block=="Keine Vorbestellung liegt zur Abholung bereit."&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.QuotePreorder("pea",24).Block=="24 Stück stehen im Regal. Vorbestellen kannst du, was heute fehlt."&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.QuotePreorder("pea",49).Block=="Eine Vorbestellung fasst höchstens 48 Stück."&&v.QuotePreorder("pea",0).Block=="Eine Vorbestellung fasst höchstens 48 Stück."&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.QuotePreorder(tool,1).Block==$"{Name(tool)} gibt es nur einzeln aus dem Regal."&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.QuotePreorder("keine Ware",1).Block=="Unbekannter Artikel."&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.QuotePreorder(jar,25).Block=="Für die Gläser brauchst du eine Einkochküche."&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              !v.CancelPreorder("pea").Ok&&!v.PlacePreorder(v.QuotePreorder("pea",24)).Ok&&v.S.Retail==null,"Regal zuerst und Grenzen der Vorbestellung");  // ↳ Ergänzt die Argumente von Check
+        var wish=v.QuotePreorder(shrub,8);  // ↳ Initialisiert wish mit v.QuotePreorder(shrub,8)
+        decimal shrubPrice=v.ShelfPrice(shrub,8),money=v.F.Money;  // ↳ Legt shrubPrice, money vom Typ decimal an
+        Check(wish==new PreorderTerms(shrub,8,shrubPrice,day+3,"")&&v.PreorderDay(shrub)==day+3&&v.PreorderDay(herb)==day+2&&v.PreorderDay("pea")==day+1,"Zusage des Lieferanten");  // ↳ Prüft „Zusage des Lieferanten“
+        var placed=v.PlacePreorder(wish);  // ↳ Initialisiert placed mit v.PlacePreorder(wish)
+        Check(placed.Ok&&placed.Message==$"Vorbestellt · 8 × {Name(shrub)} · Lieferung in 3 Tagen · {Euro.Show(shrubPrice)} bei Abholung."&&  // ↳ Prüft „Vorbestellung ohne Zahlung und ohne Regal“
+              v.F.Money==money&&v.S.Retail is {Capital:RetailLedger.InitialCash,Shelves.Count:0} opened&&opened.Since==day&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.Preorders.Single()==new Preorder(shrub,8,shrubPrice,day,day+3)&&v.PreorderOf(shrub) is {Ready:false} first&&first.Until==day+3+Valley.HoldDays&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.OnShelf(shrub)==2&&v.OnTheRoad.Count==0,"Vorbestellung ohne Zahlung und ohne Regal");  // ↳ Verknüpft die Teilausdrücke mit ==
+        v=Reload(v);  // ↳ Setzt v auf Reload(v)
+        Check(v.QuotePreorder(shrub,3).Block==$"Für {Name(shrub)} läuft schon eine Vorbestellung."&&!v.PlacePreorder(wish).Ok,"eine Vorbestellung je Artikel");  // ↳ Prüft „eine Vorbestellung je Artikel“
+        Accept(v.PlacePreorder(v.QuotePreorder(herb,6)));  // ↳ Prüft den Erfolg von v.PlacePreorder(v.QuotePreorder…
         // A promise does not bind once price or day have changed: the terms are checked again when the order is placed.
-        var seed=v.QuotePreorder("pea",30);
-        var stale=v.PlacePreorder(seed with{Price=seed.Price-1});
-        Check(!stale.Ok&&stale.Message=="Preis oder Liefertag haben sich geändert. Vorbestellung erneut prüfen."&&v.Preorders.Count==2,"geänderte Zusage");
-        Accept(v.PlacePreorder(seed));
-        decimal herbPrice=v.PreorderOf(herb)!.Price,seedPrice=seed.Price;
-        Check(v.QuotePreorder("compost",20).Block=="Der Fachmarkt führt höchstens 3 Vorbestellungen für dich."&&
-              v.Preorders.Select(p=>(p.Key,p.Units,p.Due)).SequenceEqual([(shrub,8,day+3),(herb,6,day+2),("pea",30,day+1)])&&
-              v.PreorderLine(v.PreorderOf("pea")!)==$"30 × {Name("pea")} · {Euro.Show(seedPrice)} · Lieferung morgen früh (Tag {day+1})"&&
-              v.QuoteReady().Block=="Keine Vorbestellung liegt zur Abholung bereit."&&v.QuoteReady(["pea"]).Block=="Vorbestellung prüfen."&&
-              seedPrice==v.ListPrice("pea",30)&&seedPrice<30*v.ListPrice("pea",1),"drei Vorbestellungen, Mengenrabatt zählt");
-        var start=ValleyStore.Encode(v);
-        Invalid(v,x=>x.S.Retail!.Preorders=[]);
-        Invalid(v,x=>x.S.Retail!.Preorders!.Add(new("compost",20,x.ShelfPrice("compost",20),x.F.Day,x.F.Day+1)));
-        Invalid(v,x=>x.S.Retail!.Preorders![2]=x.S.Retail.Preorders[0]);
-        Invalid(v,x=>x.S.Retail!.Preorders![2]=x.S.Retail.Preorders[2] with{Units=0});
-        Invalid(v,x=>x.S.Retail!.Preorders![2]=x.S.Retail.Preorders[2] with{Units=49,Price=x.ShelfPrice("pea",49)});
-        Invalid(v,x=>x.S.Retail!.Preorders![2]=new(tool,1,x.ListPrice(tool,1),x.F.Day,x.F.Day+3));
-        Invalid(v,x=>x.S.Retail!.Preorders![2]=x.S.Retail.Preorders[2] with{Key="keine Ware"});
-        Invalid(v,x=>x.S.Retail!.Preorders![2]=x.S.Retail.Preorders[2] with{Price=x.S.Retail.Preorders[2].Price-.01m});
-        Invalid(v,x=>x.S.Retail!.Preorders![2]=x.S.Retail.Preorders[2] with{Placed=x.F.Day+1,Due=x.F.Day+2});
-        Invalid(v,x=>x.S.Retail!.Preorders![2]=x.S.Retail.Preorders[2] with{Placed=x.F.Day-1});
-        Invalid(v,x=>x.S.Retail!.Preorders![2]=x.S.Retail.Preorders[2] with{Due=x.F.Day});
-        Invalid(v,x=>x.S.Retail!.Preorders![2]=x.S.Retail.Preorders[2] with{Due=x.F.Day+Valley.MaxPreorderWait+1});
-        Invalid(v,x=>x.S.Retail!.Preorders![2]=x.S.Retail.Preorders[2] with{Ready=true});
-        Invalid(v,x=>x.S.Retail!.Docked=[]);
-        Invalid(v,x=>x.S.Retail!.Docked=["saat","saat"]);
-        Invalid(v,x=>x.S.Retail!.Docked=["land","saat"]);
-        Invalid(v,x=>x.S.Retail!.Docked=["post"]);
+        var seed=v.QuotePreorder("pea",30);  // ↳ Initialisiert seed mit v.QuotePreorder("pea",30)
+        var stale=v.PlacePreorder(seed with{Price=seed.Price-1});  // ↳ Initialisiert stale mit v.PlacePreorder(seed with{Price=seed…
+        Check(!stale.Ok&&stale.Message=="Preis oder Liefertag haben sich geändert. Vorbestellung erneut prüfen."&&v.Preorders.Count==2,"geänderte Zusage");  // ↳ Prüft „geänderte Zusage“
+        Accept(v.PlacePreorder(seed));  // ↳ Prüft den Erfolg von v.PlacePreorder(seed)
+        decimal herbPrice=v.PreorderOf(herb)!.Price,seedPrice=seed.Price;  // ↳ Legt herbPrice, seedPrice vom Typ decimal an
+        Check(v.QuotePreorder("compost",20).Block=="Der Fachmarkt führt höchstens 3 Vorbestellungen für dich."&&  // ↳ Prüft „drei Vorbestellungen, Mengenrabatt zählt“
+              v.Preorders.Select(p=>(p.Key,p.Units,p.Due)).SequenceEqual([(shrub,8,day+3),(herb,6,day+2),("pea",30,day+1)])&&  // ↳ Ruft SequenceEqual auf
+              v.PreorderLine(v.PreorderOf("pea")!)==$"30 × {Name("pea")} · {Euro.Show(seedPrice)} · Lieferung morgen früh (Tag {day+1})"&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.QuoteReady().Block=="Keine Vorbestellung liegt zur Abholung bereit."&&v.QuoteReady(["pea"]).Block=="Vorbestellung prüfen."&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              seedPrice==v.ListPrice("pea",30)&&seedPrice<30*v.ListPrice("pea",1),"drei Vorbestellungen, Mengenrabatt zählt");  // ↳ Verknüpft die Teilausdrücke mit ==
+        var start=ValleyStore.Encode(v);  // ↳ Initialisiert start mit ValleyStore.Encode(v)
+        Invalid(v,x=>x.S.Retail!.Preorders=[]);  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Preorders!.Add(new("compost",20,x.ShelfPrice("compost",20),x.F.Day,x.F.Day+1)));  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Preorders![2]=x.S.Retail.Preorders[0]);  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Preorders![2]=x.S.Retail.Preorders[2] with{Units=0});  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Preorders![2]=x.S.Retail.Preorders[2] with{Units=49,Price=x.ShelfPrice("pea",49)});  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Preorders![2]=new(tool,1,x.ListPrice(tool,1),x.F.Day,x.F.Day+3));  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Preorders![2]=x.S.Retail.Preorders[2] with{Key="keine Ware"});  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Preorders![2]=x.S.Retail.Preorders[2] with{Price=x.S.Retail.Preorders[2].Price-.01m});  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Preorders![2]=x.S.Retail.Preorders[2] with{Placed=x.F.Day+1,Due=x.F.Day+2});  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Preorders![2]=x.S.Retail.Preorders[2] with{Placed=x.F.Day-1});  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Preorders![2]=x.S.Retail.Preorders[2] with{Due=x.F.Day});  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Preorders![2]=x.S.Retail.Preorders[2] with{Due=x.F.Day+Valley.MaxPreorderWait+1});  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Preorders![2]=x.S.Retail.Preorders[2] with{Ready=true});  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Docked=[]);  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Docked=["saat","saat"]);  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Docked=["land","saat"]);  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Docked=["post"]);  // ↳ Ruft Invalid auf
         // The seed house delivers over night. Its van came in the morning, the packs wait at the counter.
-        v.Observe();Accept(v.Finish());v.Observe();
-        string ready=$"Vorbestellung abholbereit · 30 × {Name("pea")} für {Euro.Show(seedPrice)} · bis Tag {day+1+Valley.HoldDays} an der Ausgabe zurückgelegt. Bezahlen im Lieferplan des Fachmarkts.";
-        Check(v.F.Day==day+1&&v.PreorderOf("pea") is {Ready:true} seedReady&&seedReady.Due==day+1&&v.PreorderOf(herb) is {Ready:false}&&
-              v.PreorderNews().Single()==ready&&v.Notices.Count(n=>n.Text==ready&&n.Day==day+1&&n.Path=="supplies"&&n.Kind==BulletinKind.Market&&n.Site==v.Market.Id)==1&&
-              v.Deliveries.Select(s=>s.Key).SequenceEqual(["saat"])&&v.OnShelf("pea")==24&&v.S.Retail!.Capital==RetailLedger.InitialCash&&
-              v.PreorderLine(seedReady)==$"30 × {Name("pea")} · {Euro.Show(seedPrice)} · abholbereit bis Tag {day+1+Valley.HoldDays}","Saat nach einer Nacht an der Ausgabe");
-        v=Reload(v);
-        var bill=v.QuoteReady();
-        decimal wholesale=Euro.Round(v.ListPrice("pea",1)*.65m)*30;
-        Check(bill is {Block:"",InHall:true}&&bill.Lines.Single()==new ReceiptLine("pea",30,seedPrice)&&bill.Cost==seedPrice&&
-              !v.Checkout(bill).Ok&&!v.PayAtTill(bill).Ok&&v.F.Money==money,"Beleg der Vorbestellung gilt nur an der Ausgabe");
-        var paid=v.PayPreorders(bill);
-        Check(paid.Ok&&paid.Message==$"Bezahlt · −{Euro.Show(seedPrice)} · 30 Stück warten an der Ausgabe."&&v.F.Money==money-seedPrice&&
-              v.PendingPurchase is {InHall:true,FromShop:true} order&&order.Day==day+1&&order.Lines.Single()==new ReceiptLine("pea",30,seedPrice)&&
-              v.S.Retail!.Shelves["pea"] is {Sold:30,Restocked:30,Received:0} line&&line.Income==seedPrice&&line.Cost==wholesale&&
-              v.S.Retail.Capital==RetailLedger.InitialCash+seedPrice-wholesale&&v.OnShelf("pea")==24&&v.OnTheRoad.Count==0&&
-              v.Preorders.Count==2&&v.PreorderOf("pea")==null&&v.S.Retail.LastSlip!.Lines.Single().Units==30&&
-              !v.PayPreorders(bill).Ok,"bezahlt, ohne das Regal zu berühren");
-        v=Reload(v);
-        int seeds=v.F.Seeds["pea"];
-        Accept(v.CollectGoods());Drain(v);v=Reload(v);
-        Check(v.F.Day==day+1&&v.PendingPurchase==null&&v.F.Seeds["pea"]==seeds+30&&v.S.Retail!.Shelves["pea"].Received==30&&v.OnShelf("pea")==24,"dreißig Saatportionen abgeholt");
+        v.Observe();Accept(v.Finish());v.Observe();  // ↳ Ruft v.Observe auf
+        string ready=$"Vorbestellung abholbereit · 30 × {Name("pea")} für {Euro.Show(seedPrice)} · bis Tag {day+1+Valley.HoldDays} an der Ausgabe zurückgelegt. Bezahlen im Lieferplan des Fachmarkts.";  // ↳ Initialisiert ready mit $"Vorbestellung abholbereit · 30 × {Name…
+        Check(v.F.Day==day+1&&v.PreorderOf("pea") is {Ready:true} seedReady&&seedReady.Due==day+1&&v.PreorderOf(herb) is {Ready:false}&&  // ↳ Prüft „Saat nach einer Nacht an der Ausgabe“
+              v.PreorderNews().Single()==ready&&v.Notices.Count(n=>n.Text==ready&&n.Day==day+1&&n.Path=="supplies"&&n.Kind==BulletinKind.Market&&n.Site==v.Market.Id)==1&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.Deliveries.Select(s=>s.Key).SequenceEqual(["saat"])&&v.OnShelf("pea")==24&&v.S.Retail!.Capital==RetailLedger.InitialCash&&  // ↳ Ruft SequenceEqual mit ["saat"] auf
+              v.PreorderLine(seedReady)==$"30 × {Name("pea")} · {Euro.Show(seedPrice)} · abholbereit bis Tag {day+1+Valley.HoldDays}","Saat nach einer Nacht an der Ausgabe");  // ↳ Verknüpft die Teilausdrücke mit ==
+        v=Reload(v);  // ↳ Setzt v auf Reload(v)
+        var bill=v.QuoteReady();  // ↳ Initialisiert bill mit v.QuoteReady()
+        decimal wholesale=Euro.Round(v.ListPrice("pea",1)*.65m)*30;  // ↳ Initialisiert wholesale mit Euro.Round(v.ListPrice("pea",1)*.65m)*30
+        Check(bill is {Block:"",InHall:true}&&bill.Lines.Single()==new ReceiptLine("pea",30,seedPrice)&&bill.Cost==seedPrice&&  // ↳ Prüft „Beleg der Vorbestellung gilt nur an der Ausgabe“
+              !v.Checkout(bill).Ok&&!v.PayAtTill(bill).Ok&&v.F.Money==money,"Beleg der Vorbestellung gilt nur an der Ausgabe");  // ↳ Ergänzt die Argumente von Check
+        var paid=v.PayPreorders(bill);  // ↳ Initialisiert paid mit v.PayPreorders(bill)
+        Check(paid.Ok&&paid.Message==$"Bezahlt · −{Euro.Show(seedPrice)} · 30 Stück warten an der Ausgabe."&&v.F.Money==money-seedPrice&&  // ↳ Prüft „bezahlt, ohne das Regal zu berühren“
+              v.PendingPurchase is {InHall:true,FromShop:true} order&&order.Day==day+1&&order.Lines.Single()==new ReceiptLine("pea",30,seedPrice)&&  // ↳ Ergänzt die Argumente von Check
+              v.S.Retail!.Shelves["pea"] is {Sold:30,Restocked:30,Received:0} line&&line.Income==seedPrice&&line.Cost==wholesale&&  // ↳ Ergänzt die Argumente von Check
+              v.S.Retail.Capital==RetailLedger.InitialCash+seedPrice-wholesale&&v.OnShelf("pea")==24&&v.OnTheRoad.Count==0&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              v.Preorders.Count==2&&v.PreorderOf("pea")==null&&v.S.Retail.LastSlip!.Lines.Single().Units==30&&  // ↳ Verknüpft die Teilausdrücke mit ==
+              !v.PayPreorders(bill).Ok,"bezahlt, ohne das Regal zu berühren");  // ↳ Ergänzt die Argumente von Check
+        v=Reload(v);  // ↳ Setzt v auf Reload(v)
+        int seeds=v.F.Seeds["pea"];  // ↳ Initialisiert seeds mit v.F.Seeds["pea"]
+        Accept(v.CollectGoods());Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.CollectGoods()
+        Check(v.F.Day==day+1&&v.PendingPurchase==null&&v.F.Seeds["pea"]==seeds+30&&v.S.Retail!.Shelves["pea"].Received==30&&v.OnShelf("pea")==24,"dreißig Saatportionen abgeholt");  // ↳ Prüft „dreißig Saatportionen abgeholt“
         // Herbs after two days, shrubs after three. Both go on one receipt and into one barrow.
-        Accept(v.Finish());v=Reload(v);
-        Check(v.F.Day==day+2&&v.PreorderOf(herb) is {Ready:true}&&v.PreorderOf(shrub) is {Ready:false}&&v.Deliveries.Select(s=>s.Key).SequenceEqual(["stauden"])&&
-              v.OnTheRoad.Count==0&&v.QuoteReady().Cost==herbPrice,"Kräuter nach zwei Tagen");
-        Accept(v.Finish());v=Reload(v);
-        var both=v.QuoteReady();
-        Check(v.F.Day==day+3&&both.Block==""&&both.Lines.Select(l=>(l.Key,l.Units)).SequenceEqual([(shrub,8),(herb,6)])&&both.Cost==shrubPrice+herbPrice&&
-              v.QuoteReady([herb]).Cost==herbPrice&&v.Deliveries.Select(s=>s.Key).SequenceEqual(["baumschule"]),"zwei Vorbestellungen auf einem Beleg");
-        Accept(v.PayPreorders(both));v=Reload(v);
-        Check(v.Preorders.Count==0&&v.S.Retail!.Preorders==null&&v.PendingPurchase!.Total()==14&&v.OnShelf(shrub)==2&&v.OnShelf(herb)==2&&
-              v.QuotePreorder("compost",20).Block=="","Sträucher und Kräuter bezahlt");
-        Accept(v.CollectGoods());Drain(v);v=Reload(v);
-        Check(v.F.Day==day+3&&v.PendingPurchase==null&&v.InStore(shrub)==8&&v.InStore(herb)==6,"acht Sträucher und sechs Kräuter im Hoflager");
+        Accept(v.Finish());v=Reload(v);  // ↳ Prüft den Erfolg von v.Finish()
+        Check(v.F.Day==day+2&&v.PreorderOf(herb) is {Ready:true}&&v.PreorderOf(shrub) is {Ready:false}&&v.Deliveries.Select(s=>s.Key).SequenceEqual(["stauden"])&&  // ↳ Prüft „Kräuter nach zwei Tagen“
+              v.OnTheRoad.Count==0&&v.QuoteReady().Cost==herbPrice,"Kräuter nach zwei Tagen");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Accept(v.Finish());v=Reload(v);  // ↳ Prüft den Erfolg von v.Finish()
+        var both=v.QuoteReady();  // ↳ Initialisiert both mit v.QuoteReady()
+        Check(v.F.Day==day+3&&both.Block==""&&both.Lines.Select(l=>(l.Key,l.Units)).SequenceEqual([(shrub,8),(herb,6)])&&both.Cost==shrubPrice+herbPrice&&  // ↳ Prüft „zwei Vorbestellungen auf einem Beleg“
+              v.QuoteReady([herb]).Cost==herbPrice&&v.Deliveries.Select(s=>s.Key).SequenceEqual(["baumschule"]),"zwei Vorbestellungen auf einem Beleg");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Accept(v.PayPreorders(both));v=Reload(v);  // ↳ Prüft den Erfolg von v.PayPreorders(both)
+        Check(v.Preorders.Count==0&&v.S.Retail!.Preorders==null&&v.PendingPurchase!.Total()==14&&v.OnShelf(shrub)==2&&v.OnShelf(herb)==2&&  // ↳ Prüft „Sträucher und Kräuter bezahlt“
+              v.QuotePreorder("compost",20).Block=="","Sträucher und Kräuter bezahlt");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Accept(v.CollectGoods());Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.CollectGoods()
+        Check(v.F.Day==day+3&&v.PendingPurchase==null&&v.InStore(shrub)==8&&v.InStore(herb)==6,"acht Sträucher und sechs Kräuter im Hoflager");  // ↳ Prüft „acht Sträucher und sechs Kräuter im Hoflager“
         // Nobody collects the compost: a reminder on the last day, then the packs go back. Nothing was booked.
-        Accept(v.PlacePreorder(v.QuotePreorder("compost",20)));
-        decimal capital=v.S.Retail!.Capital,compostPrice=v.PreorderOf("compost")!.Price;
-        Accept(v.Finish());
-        Check(v.PreorderOf("compost") is {Ready:true} heap&&heap.Until==day+4+Valley.HoldDays&&v.Deliveries.Select(s=>s.Key).SequenceEqual(["land"]),"Kompost an der Ausgabe");
-        while(v.F.Day<day+3+Valley.HoldDays){Accept(v.Finish());v=Reload(v);Check(!v.PreorderNews().Any()&&v.PreorderOf("compost")!=null,"Kompost bleibt zurückgelegt");}
-        v.Observe();Accept(v.Finish());v.Observe();
-        string last=$"Letzter Tag · Vorbestellung 20 × {Name("compost")} liegt nur noch heute an der Ausgabe. Bezahlen im Lieferplan des Fachmarkts.";
-        Check(v.F.Day==day+4+Valley.HoldDays&&v.PreorderNews().Single()==last&&v.Notices.Count(n=>n.Text==last)==1&&v.QuoteReady().Cost==compostPrice,"Erinnerung am letzten Tag");
-        Invalid(v,x=>x.S.Retail!.Preorders![0]=x.S.Retail.Preorders[0] with{Due=x.F.Day-Valley.HoldDays-1});
-        Invalid(v,x=>x.S.Retail!.Preorders![0]=x.S.Retail.Preorders[0] with{Due=x.F.Day+1});
-        Accept(v.Finish());v=Reload(v);
-        Check(v.Preorders.Count==0&&v.S.Retail!.Preorders==null&&v.S.Retail.Capital==capital&&v.OnShelf("compost")==16&&!v.S.Retail.Shelves.ContainsKey("compost"),"nicht abgeholt, nichts gebucht");
+        Accept(v.PlacePreorder(v.QuotePreorder("compost",20)));  // ↳ Prüft den Erfolg von v.PlacePreorder(v.QuotePreorder…
+        decimal capital=v.S.Retail!.Capital,compostPrice=v.PreorderOf("compost")!.Price;  // ↳ Legt capital, compostPrice vom Typ decimal an
+        Accept(v.Finish());  // ↳ Prüft den Erfolg von v.Finish()
+        Check(v.PreorderOf("compost") is {Ready:true} heap&&heap.Until==day+4+Valley.HoldDays&&v.Deliveries.Select(s=>s.Key).SequenceEqual(["land"]),"Kompost an der Ausgabe");  // ↳ Prüft „Kompost an der Ausgabe“
+        while(v.F.Day<day+3+Valley.HoldDays){Accept(v.Finish());v=Reload(v);Check(!v.PreorderNews().Any()&&v.PreorderOf("compost")!=null,"Kompost bleibt zurückgelegt");}  // ↳ Wiederholt den Block, solange v.F.Day<day+3+Valley.HoldDays
+        v.Observe();Accept(v.Finish());v.Observe();  // ↳ Ruft v.Observe auf
+        string last=$"Letzter Tag · Vorbestellung 20 × {Name("compost")} liegt nur noch heute an der Ausgabe. Bezahlen im Lieferplan des Fachmarkts.";  // ↳ Initialisiert last mit $"Letzter Tag · Vorbestellung 20 × {Name…
+        Check(v.F.Day==day+4+Valley.HoldDays&&v.PreorderNews().Single()==last&&v.Notices.Count(n=>n.Text==last)==1&&v.QuoteReady().Cost==compostPrice,"Erinnerung am letzten Tag");  // ↳ Prüft „Erinnerung am letzten Tag“
+        Invalid(v,x=>x.S.Retail!.Preorders![0]=x.S.Retail.Preorders[0] with{Due=x.F.Day-Valley.HoldDays-1});  // ↳ Ruft Invalid auf
+        Invalid(v,x=>x.S.Retail!.Preorders![0]=x.S.Retail.Preorders[0] with{Due=x.F.Day+1});  // ↳ Ruft Invalid auf
+        Accept(v.Finish());v=Reload(v);  // ↳ Prüft den Erfolg von v.Finish()
+        Check(v.Preorders.Count==0&&v.S.Retail!.Preorders==null&&v.S.Retail.Capital==capital&&v.OnShelf("compost")==16&&!v.S.Retail.Shelves.ContainsKey("compost"),"nicht abgeholt, nichts gebucht");  // ↳ Prüft „nicht abgeholt, nichts gebucht“
         // Cancelling costs nothing.
-        Accept(v.PlacePreorder(v.QuotePreorder("pea",30)));
-        var gone=v.CancelPreorder("pea");
-        Check(gone.Ok&&gone.Message==$"Vorbestellung gestrichen · 30 × {Name("pea")}."&&v.S.Retail!.Preorders==null&&!v.CancelPreorder("pea").Ok,"Vorbestellung streichen");
+        Accept(v.PlacePreorder(v.QuotePreorder("pea",30)));  // ↳ Prüft den Erfolg von v.PlacePreorder(v.QuotePreorder…
+        var gone=v.CancelPreorder("pea");  // ↳ Initialisiert gone mit v.CancelPreorder("pea")
+        Check(gone.Ok&&gone.Message==$"Vorbestellung gestrichen · 30 × {Name("pea")}."&&v.S.Retail!.Preorders==null&&!v.CancelPreorder("pea").Ok,"Vorbestellung streichen");  // ↳ Prüft „Vorbestellung streichen“
         // Jars need room on the jar rack of the kitchen, counted together with every other jar on its way.
-        Accept(v.Build("kitchen",new(0,4)));
-        Check(v.QuotePreorder(jar,25).Block=="Nur 24 weitere Plätze im Glasregal frei.","Gläser nur mit Platz im Glasregal");
+        Accept(v.Build("kitchen",new(0,4)));  // ↳ Prüft den Erfolg von v.Build("kitchen",new(0,4))
+        Check(v.QuotePreorder(jar,25).Block=="Nur 24 weitere Plätze im Glasregal frei.","Gläser nur mit Platz im Glasregal");  // ↳ Prüft „Gläser nur mit Platz im Glasregal“
         // Snow in the forecast: the supplier names the day after. Snow on the morning itself holds the van back once more.
-        var white=ValleyStore.Decode(start);
-        white.F.Forecast="snow";
-        Check(white.QuotePreorder("pea",30).Block!=""&&white.PreorderDay("pea")==day+2&&white.PreorderDay(herb)==day+2,"Schnee in der Zusage");
-        white.Observe();Accept(white.Finish());white.Observe();
-        string held=$"Schnee · Vorbestellung 30 × {Name("pea")} kommt frühestens morgen früh.";
-        Check(white.F.Weather=="snow"&&white.PreorderOf("pea") is {Ready:false} late&&late.Due==day+2&&!white.Deliveries.Any()&&white.S.Retail!.Docked==null&&
-              white.PreorderNews().Single()==held&&white.Notices.Count(n=>n.Text==held)==1,"Schnee hält die Vorbestellung auf");
-        white=Reload(white);
-        white.F.Forecast="sun";
-        Accept(white.Finish());white=Reload(white);
-        Check(white.PreorderOf("pea") is {Ready:true} thawed&&thawed.Due==day+2&&thawed.Until==day+2+Valley.HoldDays&&white.PreorderOf(herb) is {Ready:true}&&
-              white.Deliveries.Select(s=>s.Key).SequenceEqual(["saat","stauden"]),"zwei Lieferwagen nach dem Schnee");
+        var white=ValleyStore.Decode(start);  // ↳ Initialisiert white mit ValleyStore.Decode(start)
+        white.F.Forecast="snow";  // ↳ Setzt white.F.Forecast auf "snow"
+        Check(white.QuotePreorder("pea",30).Block!=""&&white.PreorderDay("pea")==day+2&&white.PreorderDay(herb)==day+2,"Schnee in der Zusage");  // ↳ Prüft „Schnee in der Zusage“
+        white.Observe();Accept(white.Finish());white.Observe();  // ↳ Ruft white.Observe auf
+        string held=$"Schnee · Vorbestellung 30 × {Name("pea")} kommt frühestens morgen früh.";  // ↳ Initialisiert held mit $"Schnee · Vorbestellung 30 × {Name("pea"…
+        Check(white.F.Weather=="snow"&&white.PreorderOf("pea") is {Ready:false} late&&late.Due==day+2&&!white.Deliveries.Any()&&white.S.Retail!.Docked==null&&  // ↳ Prüft „Schnee hält die Vorbestellung auf“
+              white.PreorderNews().Single()==held&&white.Notices.Count(n=>n.Text==held)==1,"Schnee hält die Vorbestellung auf");  // ↳ Verknüpft die Teilausdrücke mit ==
+        white=Reload(white);  // ↳ Setzt white auf Reload(white)
+        white.F.Forecast="sun";  // ↳ Setzt white.F.Forecast auf "sun"
+        Accept(white.Finish());white=Reload(white);  // ↳ Prüft den Erfolg von white.Finish()
+        Check(white.PreorderOf("pea") is {Ready:true} thawed&&thawed.Due==day+2&&thawed.Until==day+2+Valley.HoldDays&&white.PreorderOf(herb) is {Ready:true}&&  // ↳ Prüft „zwei Lieferwagen nach dem Schnee“
+              white.Deliveries.Select(s=>s.Key).SequenceEqual(["saat","stauden"]),"zwei Lieferwagen nach dem Schnee");  // ↳ Ruft SequenceEqual mit ["saat","stauden"] auf
         // A shortage is part of the promise: the supplier names the first morning after it.
-        var scarce=Valley.Create(263);scarce.F.Money=3000;
-        var gap=scarce.ShortageOfSeason(1)!;
-        string part=Valley.RangeGoods.Values.First(p=>Valley.SupplierOf(p.Key)==gap.Supplier&&Valley.PreorderLimit(p)>p.Shelf).Key;
-        while(scarce.F.Day<gap.From-1)Accept(scarce.Finish());
-        int more=Valley.RangeGoods[part].Shelf+1;
-        var slow=scarce.QuotePreorder(part,more);
-        Check(slow.Block==""&&slow.Day==gap.Until+1&&slow.Day>scarce.F.Day+gap.Supplier.Days,"Engpass in der Zusage");
-        Accept(scarce.PlacePreorder(slow));
-        while(scarce.F.Day<gap.Until){Accept(scarce.Finish());scarce=Reload(scarce);Check(scarce.PreorderOf(part) is {Ready:false} waiting&&waiting.Due==gap.Until+1,"Vorbestellung wartet den Engpass ab");}
-        Accept(scarce.Finish());scarce=Reload(scarce);
-        Check(scarce.F.Day==gap.Until+1&&(scarce.F.Weather=="snow"?scarce.PreorderOf(part) is {Ready:false}:scarce.PreorderOf(part) is {Ready:true}&&scarce.Deliveries.Contains(gap.Supplier)),"Lieferung am Morgen nach dem Engpass");
+        var scarce=Valley.Create(263);scarce.F.Money=3000;  // ↳ Initialisiert scarce mit Valley.Create(263)
+        var gap=scarce.ShortageOfSeason(1)!;  // ↳ Initialisiert gap mit scarce.ShortageOfSeason(1)!
+        string part=Valley.RangeGoods.Values.First(p=>Valley.SupplierOf(p.Key)==gap.Supplier&&Valley.PreorderLimit(p)>p.Shelf).Key;  // ↳ Initialisiert part mit Valley.RangeGoods.Values.First(p=>Valley…
+        while(scarce.F.Day<gap.From-1)Accept(scarce.Finish());  // ↳ Wiederholt den Block, solange scarce.F.Day<gap.From-1
+        int more=Valley.RangeGoods[part].Shelf+1;  // ↳ Initialisiert more mit Valley.RangeGoods[part].Shelf+1
+        var slow=scarce.QuotePreorder(part,more);  // ↳ Initialisiert slow mit scarce.QuotePreorder(part,more)
+        Check(slow.Block==""&&slow.Day==gap.Until+1&&slow.Day>scarce.F.Day+gap.Supplier.Days,"Engpass in der Zusage");  // ↳ Prüft „Engpass in der Zusage“
+        Accept(scarce.PlacePreorder(slow));  // ↳ Prüft den Erfolg von scarce.PlacePreorder(slow)
+        while(scarce.F.Day<gap.Until){Accept(scarce.Finish());scarce=Reload(scarce);Check(scarce.PreorderOf(part) is {Ready:false} waiting&&waiting.Due==gap.Until+1,"Vorbestellung wartet den Engpass ab");}  // ↳ Wiederholt den Block, solange scarce.F.Day<gap.Until
+        Accept(scarce.Finish());scarce=Reload(scarce);  // ↳ Prüft den Erfolg von scarce.Finish()
+        Check(scarce.F.Day==gap.Until+1&&(scarce.F.Weather=="snow"?scarce.PreorderOf(part) is {Ready:false}:scarce.PreorderOf(part) is {Ready:true}&&scarce.Deliveries.Contains(gap.Supplier)),"Lieferung am Morgen nach dem Engpass");  // ↳ Prüft „Lieferung am Morgen nach dem Engpass“
         // Forty days at random: pre-orders are placed, struck off, paid and collected or left until they lapse.
         // Every step is saved and loaded, so each state has passed the checks of the save game.
-        var soak=Valley.Create(263);soak.F.Money=50000;soak.S.Barrow=true;
-        var dice=new Random(169);
-        string[] wares=[..Valley.RangeGoods.Values.Where(p=>Valley.PreorderLimit(p)>0).Select(p=>p.Key)];
-        int asked=0,settled=0,lapsed=0,struck=0,pieces=0;
-        for(int n=0;n<40;n++){
-            for(int k=0;k<2;k++){
-                string key=wares[dice.Next(wares.Length)];
-                var ask=soak.QuotePreorder(key,dice.Next(1,Valley.PreorderLimit(Valley.RangeGoods[key])+1));
-                if(ask.Block!="")continue;
-                Accept(soak.PlacePreorder(ask));asked++;
-            }
-            if(soak.Preorders.Count>0&&dice.Next(5)==0){Accept(soak.CancelPreorder(soak.Preorders[dice.Next(soak.Preorders.Count)].Key));struck++;}
-            soak=Reload(soak);
-            var due=soak.QuoteReady();
-            if(due.Block==""&&dice.Next(3)>0){
-                Accept(soak.PayPreorders(due));settled+=due.Lines.Length;pieces+=due.Lines.Sum(l=>l.Units);
-                soak=Reload(soak);
-                Accept(soak.CollectGoods());Drain(soak);
-                Check(soak.PendingPurchase==null,"Zufallslauf · Abholung offen");
-            }
-            lapsed+=soak.Preorders.Count(p=>p.Ready&&p.Until==soak.F.Day);
-            soak=Reload(soak);
-            Accept(soak.Finish());
-            soak=Reload(soak);
-            Check(soak.Preorders.All(p=>!p.Ready||p.Until>=soak.F.Day),"Zufallslauf · verfallene Vorbestellung bleibt stehen");
-        }
-        Check(asked>=20&&settled>=8&&lapsed>=1&&struck>=2,$"Zufallslauf zu dünn · {asked} bestellt, {settled} bezahlt, {lapsed} verfallen, {struck} gestrichen");
-        Console.WriteLine($"OK VORBESTELLUNG · 30 Saatportionen, 8 Sträucher und 6 Kräuter über den Regalbestand hinaus bestellt, nach {string.Join(", ",new[]{"pea",herb,shrub}.Select(k=>Valley.SupplierOf(k).Days))} Tagen an der Ausgabe und bei Abholung bezahlt · Regal und Händlerkasse unberührt · Erinnerung und Verfall nach {Valley.HoldDays} Tagen · Schnee und Engpass ({gap.Supplier.Name}, Tag {gap.From} bis {gap.Until}) verschieben die Lieferung · 40 Tage Zufallslauf mit {asked} Vorbestellungen, {settled} bezahlt ({pieces} Stück abgeholt), {lapsed} verfallen, {struck} gestrichen · Spielstand in jedem Zwischenstand");
-    }
-    static void MixedBasket(){
-        var v=Valley.Create(263);
-        string[] jars=Valley.RangeGoods.Values.Where(p=>p.Kind==SupplyKind.Küche).Select(p=>p.Key).Take(2).ToArray();
-        var list=new BasketLine[]{new(jars[0],1),new("pea",1)};
-        Accept(v.SaveBasket(list));Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Handkorb));
-        var before=ValleyStore.Encode(v);
-        var all=v.PlanShopping();var part=v.PlanShopping(split:true);
-        Check(all.Block!=""&&all.Gaps.Single() is {Reason:ShoppingBarrier.Kitchen,Open:1}&&
-              v.QuoteBasket(list).Block==all.Gaps[0].Message&&part.Block==""&&part.Picks.Single()==list[1],"Küche und Saat trennen");
-        Check(!v.StartShopping(part with{Gaps=[]}).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Restliste verändert");
-        Accept(v.StartShopping(part));Drain(v);
-        Accept(v.PayAtTill(v.TillQuote()));v=Reload(v);
-        Check(v.S.Retail!.List.Single()==list[0]&&v.PendingPurchase!.Total()==1,"Teilkauf erhält Gläser");
-        v=Valley.Create(263);v.F.Money=500;
-        Accept(v.Build("kitchen",new(0,4)));
-        Accept(v.SaveBasket([new(jars[0],17),new(jars[1],15)]));
-        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Plattformwagen));
-        Accept(v.FetchItem(jars[1],3));Drain(v);
-        var rest=v.PlanShopping(split:true);
-        Check(rest.Block==""&&rest.Receipt.Lines.Sum(l=>l.Units)==24&&rest.Gaps.Single() is
-            {Reason:ShoppingBarrier.Rack,Held:3,Selected:4,Open:8},"gemeinsame Plätze mit vorbereiteten Gläsern");
-        Accept(v.StartShopping(rest));Drain(v);Accept(v.PayAtTill(v.TillQuote()));
-        Accept(v.CollectGoods());Drain(v);v=Reload(v);
-        Check(v.Packs.Stored==24&&v.S.Retail!.List.Single()==new BasketLine(jars[1],8),"Regal nach Ankunft");
-        Console.WriteLine("OK RESTLISTE · gesperrte Küche, nutzbare Saat, Teilzahlung, 24 Plätze für zwei Glasgrößen und acht offene Gläser");
-    }
-    static void FullAssortment(){
-        var v=Valley.Create(263);v.F.Money=25000;
-        Accept(v.Build("kitchen",new(0,4)));
-        var all=Valley.RangeGoods.Keys.Order(StringComparer.Ordinal).Select(k=>new BasketLine(k,1)).ToArray();
-        Accept(v.SaveBasket(all));
-        int tours=0,trips=0;
-        decimal total=0;
-        HashSet<string> paid=[];
-        while(v.S.Retail!.List.Count>0){
-            Check(tours++<all.Length,"Markttour macht keinen Fortschritt");
-            Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Plattformwagen));
-            var tour=v.PlanShopping(split:true);
-            int open=v.S.Retail.List.Count,planned=v.F.Day;
-            Check(tour.Block==""&&tour.Picks.Length>0&&tour.Left+tour.Picks.Length==open&&
-                tour.Receipt.Grams<=180000&&tour.Receipt.Millilitres<=300000,"großer Rundgang "+tour.Block);
-            Accept(v.StartShopping(tour));v.Advance(.4);v=Reload(v);Drain(v);
-            var receipt=v.TillQuote();
+        var soak=Valley.Create(263);soak.F.Money=50000;soak.S.Barrow=true;  // ↳ Initialisiert soak mit Valley.Create(263)
+        var dice=new Random(169);  // ↳ Initialisiert dice mit ein neues Objekt vom Typ Random
+        string[] wares=[..Valley.RangeGoods.Values.Where(p=>Valley.PreorderLimit(p)>0).Select(p=>p.Key)];  // ↳ Initialisiert wares mit [..Valley.RangeGoods.Values.Where(p…
+        int asked=0,settled=0,lapsed=0,struck=0,pieces=0;  // ↳ Legt asked, settled, lapsed, struck, pieces vom Typ int an
+        for(int n=0;n<40;n++){  // ↳ Wiederholt den Schritt, solange n<40
+            for(int k=0;k<2;k++){  // ↳ Wiederholt den Schritt, solange k<2
+                string key=wares[dice.Next(wares.Length)];  // ↳ Initialisiert key mit wares[dice.Next(wares.Length)]
+                var ask=soak.QuotePreorder(key,dice.Next(1,Valley.PreorderLimit(Valley.RangeGoods[key])+1));  // ↳ Initialisiert ask mit soak.QuotePreorder(key,dice.Next(1,Valley…
+                if(ask.Block!="")continue;  // ↳ Wechselt zum nächsten Durchlauf, falls ask.Block!=""
+                Accept(soak.PlacePreorder(ask));asked++;  // ↳ Prüft den Erfolg von soak.PlacePreorder(ask)
+            }  // ↳ Ende von Zählschleife
+            if(soak.Preorders.Count>0&&dice.Next(5)==0){Accept(soak.CancelPreorder(soak.Preorders[dice.Next(soak.Preorders.Count)].Key));struck++;}  // ↳ Führt den Zweig aus, wenn soak.Preorders.Count>0&&dice.Next(5)==0
+            soak=Reload(soak);  // ↳ Setzt soak auf Reload(soak)
+            var due=soak.QuoteReady();  // ↳ Initialisiert due mit soak.QuoteReady()
+            if(due.Block==""&&dice.Next(3)>0){  // ↳ Führt den Zweig aus, wenn due.Block==""&&dice.Next(3)>0
+                Accept(soak.PayPreorders(due));settled+=due.Lines.Length;pieces+=due.Lines.Sum(l=>l.Units);  // ↳ Prüft den Erfolg von soak.PayPreorders(due)
+                soak=Reload(soak);  // ↳ Setzt soak auf Reload(soak)
+                Accept(soak.CollectGoods());Drain(soak);  // ↳ Prüft den Erfolg von soak.CollectGoods()
+                Check(soak.PendingPurchase==null,"Zufallslauf · Abholung offen");  // ↳ Prüft „Zufallslauf · Abholung offen“
+            }  // ↳ Ende von Bedingung due.Block==""&&dice.Next(3)>0
+            lapsed+=soak.Preorders.Count(p=>p.Ready&&p.Until==soak.F.Day);  // ↳ Ergänzt lapsed um soak.Preorders.Count(p=>p…
+            soak=Reload(soak);  // ↳ Setzt soak auf Reload(soak)
+            Accept(soak.Finish());  // ↳ Prüft den Erfolg von soak.Finish()
+            soak=Reload(soak);  // ↳ Setzt soak auf Reload(soak)
+            Check(soak.Preorders.All(p=>!p.Ready||p.Until>=soak.F.Day),"Zufallslauf · verfallene Vorbestellung bleibt stehen");  // ↳ Prüft „Zufallslauf · verfallene Vorbestellung bleibt stehen“
+        }  // ↳ Ende von Zählschleife
+        Check(asked>=20&&settled>=8&&lapsed>=1&&struck>=2,$"Zufallslauf zu dünn · {asked} bestellt, {settled} bezahlt, {lapsed} verfallen, {struck} gestrichen");  // ↳ Prüft asked>=20&&settled>=8&&lapsed>…
+        Console.WriteLine($"OK VORBESTELLUNG · 30 Saatportionen, 8 Sträucher und 6 Kräuter über den Regalbestand hinaus bestellt, nach {string.Join(", ",new[]{"pea",herb,shrub}.Select(k=>Valley.SupplierOf(k).Days))} Tagen an der Ausgabe und bei Abholung bezahlt · Regal und Händlerkasse unberührt · Erinnerung und Verfall nach {Valley.HoldDays} Tagen · Schnee und Engpass ({gap.Supplier.Name}, Tag {gap.From} bis {gap.Until}) verschieben die Lieferung · 40 Tage Zufallslauf mit {asked} Vorbestellungen, {settled} bezahlt ({pieces} Stück abgeholt), {lapsed} verfallen, {struck} gestrichen · Spielstand in jedem Zwischenstand");  // ↳ Gibt $"OK VORBESTELLUNG · 30… aus
+    }  // ↳ Ende von Preorders
+    static void MixedBasket(){  // ↳ Definiert die Aktion MixedBasket
+        var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
+        string[] jars=Valley.RangeGoods.Values.Where(p=>p.Kind==SupplyKind.Küche).Select(p=>p.Key).Take(2).ToArray();  // ↳ Initialisiert jars mit ein Array aus Valley.RangeGoods.Values.Where(p=>p.Kind=…
+        var list=new BasketLine[]{new(jars[0],1),new("pea",1)};  // ↳ Initialisiert list mit new BasketLine[]{new(jars[0],1),new("pea"…
+        Accept(v.SaveBasket(list));Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Handkorb));  // ↳ Prüft den Erfolg von v.SaveBasket(list)
+        var before=ValleyStore.Encode(v);  // ↳ Initialisiert before mit ValleyStore.Encode(v)
+        var all=v.PlanShopping();var part=v.PlanShopping(split:true);  // ↳ Initialisiert all mit v.PlanShopping()
+        Check(all.Block!=""&&all.Gaps.Single() is {Reason:ShoppingBarrier.Kitchen,Open:1}&&  // ↳ Prüft „Küche und Saat trennen“
+              v.QuoteBasket(list).Block==all.Gaps[0].Message&&part.Block==""&&part.Picks.Single()==list[1],"Küche und Saat trennen");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Check(!v.StartShopping(part with{Gaps=[]}).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Restliste verändert");  // ↳ Prüft „Restliste verändert“
+        Accept(v.StartShopping(part));Drain(v);  // ↳ Prüft den Erfolg von v.StartShopping(part)
+        Accept(v.PayAtTill(v.TillQuote()));v=Reload(v);  // ↳ Prüft den Erfolg von v.PayAtTill(v.TillQuote())
+        Check(v.S.Retail!.List.Single()==list[0]&&v.PendingPurchase!.Total()==1,"Teilkauf erhält Gläser");  // ↳ Prüft „Teilkauf erhält Gläser“
+        v=Valley.Create(263);v.F.Money=500;  // ↳ Setzt v auf Valley.Create(263)
+        Accept(v.Build("kitchen",new(0,4)));  // ↳ Prüft den Erfolg von v.Build("kitchen",new(0,4))
+        Accept(v.SaveBasket([new(jars[0],17),new(jars[1],15)]));  // ↳ Prüft den Erfolg von v.SaveBasket([new(jars[0],17)…
+        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Plattformwagen));  // ↳ Ruft Walk auf
+        Accept(v.FetchItem(jars[1],3));Drain(v);  // ↳ Prüft den Erfolg von v.FetchItem(jars[1],3)
+        var rest=v.PlanShopping(split:true);  // ↳ Initialisiert rest mit v.PlanShopping(split:true)
+        Check(rest.Block==""&&rest.Receipt.Lines.Sum(l=>l.Units)==24&&rest.Gaps.Single() is  // ↳ Prüft „gemeinsame Plätze mit vorbereiteten Gläsern“
+            {Reason:ShoppingBarrier.Rack,Held:3,Selected:4,Open:8},"gemeinsame Plätze mit vorbereiteten Gläsern");  // ↳ Beginn von MixedBasket
+        Accept(v.StartShopping(rest));Drain(v);Accept(v.PayAtTill(v.TillQuote()));  // ↳ Prüft den Erfolg von v.StartShopping(rest)
+        Accept(v.CollectGoods());Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.CollectGoods()
+        Check(v.Packs.Stored==24&&v.S.Retail!.List.Single()==new BasketLine(jars[1],8),"Regal nach Ankunft");  // ↳ Prüft „Regal nach Ankunft“
+        Console.WriteLine("OK RESTLISTE · gesperrte Küche, nutzbare Saat, Teilzahlung, 24 Plätze für zwei Glasgrößen und acht offene Gläser");  // ↳ Gibt "OK RESTLISTE · gesperrte Küche,… aus
+    }  // ↳ Ende von MixedBasket
+    static void FullAssortment(){  // ↳ Definiert die Aktion FullAssortment
+        var v=Valley.Create(263);v.F.Money=25000;  // ↳ Initialisiert v mit Valley.Create(263)
+        Accept(v.Build("kitchen",new(0,4)));  // ↳ Prüft den Erfolg von v.Build("kitchen",new(0,4))
+        var all=Valley.RangeGoods.Keys.Order(StringComparer.Ordinal).Select(k=>new BasketLine(k,1)).ToArray();  // ↳ Initialisiert all mit ein Array aus Valley.RangeGoods.Keys.Order…
+        Accept(v.SaveBasket(all));  // ↳ Prüft den Erfolg von v.SaveBasket(all)
+        int tours=0,trips=0;  // ↳ Legt tours, trips vom Typ int an
+        decimal total=0;  // ↳ Initialisiert total mit 0
+        HashSet<string> paid=[];  // ↳ Initialisiert paid mit []
+        while(v.S.Retail!.List.Count>0){  // ↳ Wiederholt den Block, solange v.S.Retail!.List.Count>0
+            Check(tours++<all.Length,"Markttour macht keinen Fortschritt");  // ↳ Prüft „Markttour macht keinen Fortschritt“
+            Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Plattformwagen));  // ↳ Ruft Walk auf
+            var tour=v.PlanShopping(split:true);  // ↳ Initialisiert tour mit v.PlanShopping(split:true)
+            int open=v.S.Retail.List.Count,planned=v.F.Day;  // ↳ Legt open, planned vom Typ int an
+            Check(tour.Block==""&&tour.Picks.Length>0&&tour.Left+tour.Picks.Length==open&&  // ↳ Prüft tour.Block==""&&tour.Picks…
+                tour.Receipt.Grams<=180000&&tour.Receipt.Millilitres<=300000,"großer Rundgang "+tour.Block);  // ↳ Verknüpft die Teilausdrücke mit <=
+            Accept(v.StartShopping(tour));v.Advance(.4);v=Reload(v);Drain(v);  // ↳ Prüft den Erfolg von v.StartShopping(tour)
+            var receipt=v.TillQuote();  // ↳ Initialisiert receipt mit v.TillQuote()
             // A round that ends after midnight pays the prices of the new day: offer days may begin or end.
-            Check(receipt.Lines.Select(l=>(l.Key,l.Units)).SequenceEqual(tour.Receipt.Lines.Select(l=>(l.Key,l.Units)))&&
-                (v.F.Day!=planned||receipt.Lines.SequenceEqual(tour.Receipt.Lines))&&receipt.Lines.All(l=>paid.Add(l.Key)),"Kasse oder doppelte Ware");
-            decimal cash=v.F.Money;Accept(v.PayAtTill(receipt));
-            Check(v.F.Money==cash-receipt.Cost&&v.S.Retail!.List.Count==tour.Left,"Rest oder Geldfluss");
-            total+=receipt.Cost;
-            var freight=v.EstimateHaul(null,false);
-            Check(freight.Block==""&&freight.Loads.Sum(l=>l.Units)==tour.Picks.Length,"Heimwege "+freight.Block);
-            trips+=freight.Loads.Length;Accept(v.CollectGoods());
-            for(int i=0;i<12000&&v.Busy;i++){v.Advance(1);if(i%471==0)v=Reload(v);}
-            Check(!v.Busy&&v.PendingPurchase==null,"Großbestellung unterwegs");
-            v=Reload(v);
-        }
-        Check(paid.SetEquals(Valley.RangeGoods.Keys)&&v.S.Retail!.Shelves.Count==all.Length&&
-            v.S.Retail.Shelves.Values.All(l=>l.Sold==1&&l.Received==1)&&v.S.Retail.Shelves.Values.Sum(l=>l.Income)==total,"Saldo der gesamten Liste");
-        Console.WriteLine($"OK MARKTLISTE · {paid.Count} unterschiedliche Artikel, {tours} Rundgänge, {trips} Handtransporte, je ein Verkauf und Wareneingang");
-    }
-    internal static void DockShift(){
-        var v=Valley.Create(263);
-        const string product="compost";
-        int stock=v.InStore(product);
-        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Einkaufswagen));
-        Accept(v.FetchItem(product,3));Drain(v);
-        Walk(v,v.Hall.Checkout);Accept(v.PayAtTill(v.TillQuote()));Accept(v.Hire());
-        var paid=v.PendingPurchase!;
-        decimal cash=v.F.Money;
-        Accept(v.AssignPickup(paid,0,false,false));
-        Wait(v,()=>v.Player.At==v.Hall.Dock&&v.Player.Work>.1);
-        Check(!v.AssignPickup(paid,0,true,true).Ok,"Keine zweite Person am selben Auftrag");
-        v=Reload(v);
-        Check(!v.PausePickup(paid,0,0,0).Ok,"Alter Beleg nach Laden");
-        var order=v.PendingPurchase!;
-        Accept(v.PausePickup(order,0,0,0));Accept(v.AssignPickup(order,0,true,true));
-        Check(!v.PausePickup(order,0,0,0).Ok&&v.S.Trips==1,"Früherer Träger kann Fahrt nicht stoppen");
-        Wait(v,()=>order.OnBoard>0);
-        Check(!v.PausePickup(order,0,1,0).Ok&&!v.AssignPickup(order,0,false,true).Ok,"Verladung vor altem Klick");
-        int first=order.OnBoard;
-        Accept(v.PausePickup(order,0,1,first));
-        v=Reload(v);Drain(v);
-        var second=v.PendingPurchase!;
-        Check(first is >0 and <3&&second.Delivered==first&&v.InStore(product)==stock+first&&
-            !v.AssignPickup(second,0,false,true).Ok,"Rest am richtigen Abholort");
-        Accept(v.AssignPickup(second,first,false,true));Drain(v);v=Reload(v);
-        Check(v.InStore(product)==stock+3&&v.PendingPurchase==null&&v.F.Money==cash&&v.S.Trips==1,
-            "Ein Einkauf, zwei Träger und eine gebuchte Schichtfahrt");
-        Console.WriteLine("OK RAMPENWECHSEL · vor Verladung an Mira, Nachlauf gesichert, Rest selbst entladen und Beleg nur einmal bezahlt");
-    }
+            Check(receipt.Lines.Select(l=>(l.Key,l.Units)).SequenceEqual(tour.Receipt.Lines.Select(l=>(l.Key,l.Units)))&&  // ↳ Prüft „Kasse oder doppelte Ware“
+                (v.F.Day!=planned||receipt.Lines.SequenceEqual(tour.Receipt.Lines))&&receipt.Lines.All(l=>paid.Add(l.Key)),"Kasse oder doppelte Ware");  // ↳ Ergänzt die Argumente von Check
+            decimal cash=v.F.Money;Accept(v.PayAtTill(receipt));  // ↳ Initialisiert cash mit v.F.Money
+            Check(v.F.Money==cash-receipt.Cost&&v.S.Retail!.List.Count==tour.Left,"Rest oder Geldfluss");  // ↳ Prüft „Rest oder Geldfluss“
+            total+=receipt.Cost;  // ↳ Ergänzt total um receipt.Cost
+            var freight=v.EstimateHaul(null,false);  // ↳ Initialisiert freight mit v.EstimateHaul(null,false)
+            Check(freight.Block==""&&freight.Loads.Sum(l=>l.Units)==tour.Picks.Length,"Heimwege "+freight.Block);  // ↳ Prüft freight.Block==""&&freight.Loads…
+            trips+=freight.Loads.Length;Accept(v.CollectGoods());  // ↳ Ergänzt trips um freight.Loads.Length
+            for(int i=0;i<12000&&v.Busy;i++){v.Advance(1);if(i%471==0)v=Reload(v);}  // ↳ Wiederholt den Schritt, solange i<12000&&v.Busy
+            Check(!v.Busy&&v.PendingPurchase==null,"Großbestellung unterwegs");  // ↳ Prüft „Großbestellung unterwegs“
+            v=Reload(v);  // ↳ Setzt v auf Reload(v)
+        }  // ↳ Ende von while-Schleife
+        Check(paid.SetEquals(Valley.RangeGoods.Keys)&&v.S.Retail!.Shelves.Count==all.Length&&  // ↳ Prüft „Saldo der gesamten Liste“
+            v.S.Retail.Shelves.Values.All(l=>l.Sold==1&&l.Received==1)&&v.S.Retail.Shelves.Values.Sum(l=>l.Income)==total,"Saldo der gesamten Liste");  // ↳ Ruft All auf
+        Console.WriteLine($"OK MARKTLISTE · {paid.Count} unterschiedliche Artikel, {tours} Rundgänge, {trips} Handtransporte, je ein Verkauf und Wareneingang");  // ↳ Gibt $"OK MARKTLISTE · {paid.Count}… aus
+    }  // ↳ Ende von FullAssortment
+    internal static void DockShift(){  // ↳ Definiert die Aktion DockShift
+        var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
+        const string product="compost";  // ↳ Initialisiert product mit "compost"
+        int stock=v.InStore(product);  // ↳ Initialisiert stock mit v.InStore(product)
+        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Einkaufswagen));  // ↳ Ruft Walk auf
+        Accept(v.FetchItem(product,3));Drain(v);  // ↳ Prüft den Erfolg von v.FetchItem(product,3)
+        Walk(v,v.Hall.Checkout);Accept(v.PayAtTill(v.TillQuote()));Accept(v.Hire());  // ↳ Ruft Walk auf
+        var paid=v.PendingPurchase!;  // ↳ Initialisiert paid mit v.PendingPurchase!
+        decimal cash=v.F.Money;  // ↳ Initialisiert cash mit v.F.Money
+        Accept(v.AssignPickup(paid,0,false,false));  // ↳ Prüft den Erfolg von v.AssignPickup(paid,0,false…
+        Wait(v,()=>v.Player.At==v.Hall.Dock&&v.Player.Work>.1);  // ↳ Ruft Wait auf
+        Check(!v.AssignPickup(paid,0,true,true).Ok,"Keine zweite Person am selben Auftrag");  // ↳ Prüft „Keine zweite Person am selben Auftrag“
+        v=Reload(v);  // ↳ Setzt v auf Reload(v)
+        Check(!v.PausePickup(paid,0,0,0).Ok,"Alter Beleg nach Laden");  // ↳ Prüft „Alter Beleg nach Laden“
+        var order=v.PendingPurchase!;  // ↳ Initialisiert order mit v.PendingPurchase!
+        Accept(v.PausePickup(order,0,0,0));Accept(v.AssignPickup(order,0,true,true));  // ↳ Prüft den Erfolg von v.PausePickup(order,0,0,0)
+        Check(!v.PausePickup(order,0,0,0).Ok&&v.S.Trips==1,"Früherer Träger kann Fahrt nicht stoppen");  // ↳ Prüft „Früherer Träger kann Fahrt nicht stoppen“
+        Wait(v,()=>order.OnBoard>0);  // ↳ Ruft Wait auf
+        Check(!v.PausePickup(order,0,1,0).Ok&&!v.AssignPickup(order,0,false,true).Ok,"Verladung vor altem Klick");  // ↳ Prüft „Verladung vor altem Klick“
+        int first=order.OnBoard;  // ↳ Initialisiert first mit order.OnBoard
+        Accept(v.PausePickup(order,0,1,first));  // ↳ Prüft den Erfolg von v.PausePickup(order,0,1,first)
+        v=Reload(v);Drain(v);  // ↳ Setzt v auf Reload(v)
+        var second=v.PendingPurchase!;  // ↳ Initialisiert second mit v.PendingPurchase!
+        Check(first is >0 and <3&&second.Delivered==first&&v.InStore(product)==stock+first&&  // ↳ Prüft „Rest am richtigen Abholort“
+            !v.AssignPickup(second,0,false,true).Ok,"Rest am richtigen Abholort");  // ↳ Ergänzt die Argumente von Check
+        Accept(v.AssignPickup(second,first,false,true));Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.AssignPickup(second,first…
+        Check(v.InStore(product)==stock+3&&v.PendingPurchase==null&&v.F.Money==cash&&v.S.Trips==1,  // ↳ Prüft „Ein Einkauf, zwei Träger und eine gebuchte Schichtfahrt“
+            "Ein Einkauf, zwei Träger und eine gebuchte Schichtfahrt");  // ↳ Übergibt "Ein Einkauf, zwei Träger und eine…
+        Console.WriteLine("OK RAMPENWECHSEL · vor Verladung an Mira, Nachlauf gesichert, Rest selbst entladen und Beleg nur einmal bezahlt");  // ↳ Gibt "OK RAMPENWECHSEL · vor… aus
+    }  // ↳ Ende von DockShift
 
-    static void ResumePurchase(){
+    static void ResumePurchase(){  // ↳ Definiert die Aktion ResumePurchase
         // A cart fits the three paid bags. Only two fit on the first walk home.
-        var v=Valley.Create(263);
-        const string key="compost";
-        int shelf=v.OnShelf(key),stock=v.InStore(key);
-        decimal price=3*v.ShelfPrice(key,1);
-        Accept(v.SaveBasket([new(key,4)]));
-        Walk(v,v.Hall.Service);
-        Accept(v.TakeCart(CartSize.Einkaufswagen));
-        Accept(v.SetCartLimit(price));
-        var route=v.PlanShopping(split:true);
-        Check(route.Left==1&&route.Picks.Single()==new BasketLine(key,3),"Einkaufsgrenze");
-        var temp=Directory.CreateTempSubdirectory("Bloom-Markt-");
-        try{
-            var store=new ValleyStore(temp.FullName);
-            store.Create(1,v);
-            int restarts=0;
-            void Resume(int held,bool paid,int carried=0,int received=0){
-                var before=ValleyStore.Encode(v);
-                store.Save(1,v);
-                store=new ValleyStore(temp.FullName);
-                v=store.Load(1);
-                restarts++;
-                var shop=v.S.Retail!;
-                decimal cost=paid?price:0;
-                Check(!store.Recovered&&ValleyStore.Encode(v).SequenceEqual(before),"Abweichender Ladestand "+restarts);
-                Check(v.F.Money==32-cost&&shop.Capital==240+cost+v.VillageTakings&&shop.List.Single()==new BasketLine(key,paid?1:4),
-                    "Kassensaldo oder Restliste "+restarts);
-                Check(v.InCart(key)==held&&v.OnShelf(key)==shelf-held-(paid?3:0)-v.VillageBought(key)-v.VillageHeld(key)&&
-                    v.InStore(key)==stock+received,"Besitz nach Neustart "+restarts);
-                if(paid){
-                    var item=shop.Shelves[key];
-                    Check(item.Sold==3&&item.Income==price&&item.Received==received&&
-                        shop.LastSlip!.Lines.Single()==new ReceiptLine(key,3,price),"Beleg "+restarts);
-                }
-                if(paid&&received<3)
-                    Check(v.PendingPurchase is {InHall:true} order&&order.Total()==3&&
-                        order.OnBoard==carried&&order.Delivered==received,"Teilübergabe "+restarts);
-                else Check(v.PendingPurchase==null,"Unerwarteter Abholauftrag "+restarts);
-            }
-            Accept(v.StartShopping(route));
-            Wait(v,()=>v.Player.Work>0);Resume(0,false);
-            Wait(v,()=>v.InCart(key)==3);Resume(3,false);
-            Drain(v);Resume(3,false);
-            var quote=v.TillQuote();
-            Accept(v.PayAtTill(quote));Resume(0,true);
-            var paidState=ValleyStore.Encode(v);
-            Check(!v.PayAtTill(quote).Ok&&!v.StartShopping(route).Ok&&paidState.SequenceEqual(ValleyStore.Encode(v)),
-                "Wiederholte Bestätigung nach dem Bezahlen");
-            Accept(v.CollectGoods());
-            Wait(v,()=>v.Player.At==v.Hall.Dock&&v.Player.Work>0);Resume(0,true);
-            v.Cancel();Drain(v);Resume(0,true);
-            Accept(v.CollectGoods());
-            Wait(v,()=>v.PendingPurchase?.OnBoard==2);Resume(0,true,2);
-            v.Cancel();
-            Wait(v,()=>v.Player.At==v.Home.Door&&v.Player.Work>0);Resume(0,true,2);
-            Drain(v);Resume(0,true,0,2);
-            Accept(v.CollectGoods());
-            Wait(v,()=>v.PendingPurchase?.OnBoard==1);Resume(0,true,1,2);
-            Drain(v);Resume(0,true,0,3);
-            Check(!v.CollectGoods().Ok&&!v.PayAtTill(quote).Ok,"Doppelter Bezug nach Entladung");
-            Resume(0,true,0,3);
-            Console.WriteLine($"OK MARKTNEUSTART · {restarts} Ladestände, zwei Wege, drei Beutel, ein Restposten, eine Zahlung");
-        }finally{temp.Delete(true);}
-    }
+        var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
+        const string key="compost";  // ↳ Initialisiert key mit "compost"
+        int shelf=v.OnShelf(key),stock=v.InStore(key);  // ↳ Legt shelf, stock vom Typ int an
+        decimal price=3*v.ShelfPrice(key,1);  // ↳ Initialisiert price mit 3*v.ShelfPrice(key,1)
+        Accept(v.SaveBasket([new(key,4)]));  // ↳ Prüft den Erfolg von v.SaveBasket([new(key,4)])
+        Walk(v,v.Hall.Service);  // ↳ Ruft Walk auf
+        Accept(v.TakeCart(CartSize.Einkaufswagen));  // ↳ Prüft den Erfolg von v.TakeCart(CartSize…
+        Accept(v.SetCartLimit(price));  // ↳ Prüft den Erfolg von v.SetCartLimit(price)
+        var route=v.PlanShopping(split:true);  // ↳ Initialisiert route mit v.PlanShopping(split:true)
+        Check(route.Left==1&&route.Picks.Single()==new BasketLine(key,3),"Einkaufsgrenze");  // ↳ Prüft „Einkaufsgrenze“
+        var temp=Directory.CreateTempSubdirectory("Bloom-Markt-");  // ↳ Initialisiert temp mit Directory.CreateTempSubdirectory…
+        try{  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
+            var store=new ValleyStore(temp.FullName);  // ↳ Initialisiert store mit ein neues Objekt vom Typ ValleyStore
+            store.Create(1,v);  // ↳ Ruft store.Create auf
+            int restarts=0;  // ↳ Initialisiert restarts mit 0
+            void Resume(int held,bool paid,int carried=0,int received=0){  // ↳ Definiert die lokale Funktion Resume
+                var before=ValleyStore.Encode(v);  // ↳ Initialisiert before mit ValleyStore.Encode(v)
+                store.Save(1,v);  // ↳ Speichert über store.Save
+                store=new ValleyStore(temp.FullName);  // ↳ Setzt store auf ein neues Objekt vom Typ ValleyStore
+                v=store.Load(1);  // ↳ Setzt v auf store.Load(1)
+                restarts++;  // ↳ Erhöht restarts um eins
+                var shop=v.S.Retail!;  // ↳ Initialisiert shop mit v.S.Retail!
+                decimal cost=paid?price:0;  // ↳ Initialisiert cost mit je nach paid entweder price oder 0
+                Check(!store.Recovered&&ValleyStore.Encode(v).SequenceEqual(before),"Abweichender Ladestand "+restarts);  // ↳ Prüft !store.Recovered&&ValleyStore…
+                Check(v.F.Money==32-cost&&shop.Capital==240+cost+v.VillageTakings&&shop.List.Single()==new BasketLine(key,paid?1:4),  // ↳ Prüft v.F.Money==32-cost&&shop.Capital…
+                    "Kassensaldo oder Restliste "+restarts);  // ↳ Übergibt "Kassensaldo oder Restliste "+restarts
+                Check(v.InCart(key)==held&&v.OnShelf(key)==shelf-held-(paid?3:0)-v.VillageBought(key)-v.VillageHeld(key)&&  // ↳ Prüft v.InCart(key)==held&&v.OnShelf…
+                    v.InStore(key)==stock+received,"Besitz nach Neustart "+restarts);  // ↳ Verknüpft die Teilausdrücke mit ==
+                if(paid){  // ↳ Führt den Zweig aus, wenn paid
+                    var item=shop.Shelves[key];  // ↳ Initialisiert item mit shop.Shelves[key]
+                    Check(item.Sold==3&&item.Income==price&&item.Received==received&&  // ↳ Prüft item.Sold==3&&item.Income=…
+                        shop.LastSlip!.Lines.Single()==new ReceiptLine(key,3,price),"Beleg "+restarts);  // ↳ Verknüpft die Teilausdrücke mit ==
+                }  // ↳ Ende von Bedingung paid
+                if(paid&&received<3)  // ↳ Prüft v.PendingPurchase is…, falls paid&&received<3
+                    Check(v.PendingPurchase is {InHall:true} order&&order.Total()==3&&  // ↳ Prüft v.PendingPurchase is…
+                        order.OnBoard==carried&&order.Delivered==received,"Teilübergabe "+restarts);  // ↳ Verknüpft die Teilausdrücke mit ==
+                else Check(v.PendingPurchase==null,"Unerwarteter Abholauftrag "+restarts);  // ↳ Führt den Alternativzweig aus
+            }  // ↳ Ende von Resume
+            Accept(v.StartShopping(route));  // ↳ Prüft den Erfolg von v.StartShopping(route)
+            Wait(v,()=>v.Player.Work>0);Resume(0,false);  // ↳ Ruft Wait auf
+            Wait(v,()=>v.InCart(key)==3);Resume(3,false);  // ↳ Ruft Wait auf
+            Drain(v);Resume(3,false);  // ↳ Ruft Drain mit v auf
+            var quote=v.TillQuote();  // ↳ Initialisiert quote mit v.TillQuote()
+            Accept(v.PayAtTill(quote));Resume(0,true);  // ↳ Prüft den Erfolg von v.PayAtTill(quote)
+            var paidState=ValleyStore.Encode(v);  // ↳ Initialisiert paidState mit ValleyStore.Encode(v)
+            Check(!v.PayAtTill(quote).Ok&&!v.StartShopping(route).Ok&&paidState.SequenceEqual(ValleyStore.Encode(v)),  // ↳ Prüft „Wiederholte Bestätigung nach dem Bezahlen“
+                "Wiederholte Bestätigung nach dem Bezahlen");  // ↳ Übergibt "Wiederholte Bestätigung nach dem…
+            Accept(v.CollectGoods());  // ↳ Prüft den Erfolg von v.CollectGoods()
+            Wait(v,()=>v.Player.At==v.Hall.Dock&&v.Player.Work>0);Resume(0,true);  // ↳ Ruft Wait auf
+            v.Cancel();Drain(v);Resume(0,true);  // ↳ Ruft v.Cancel auf
+            Accept(v.CollectGoods());  // ↳ Prüft den Erfolg von v.CollectGoods()
+            Wait(v,()=>v.PendingPurchase?.OnBoard==2);Resume(0,true,2);  // ↳ Ruft Wait auf
+            v.Cancel();  // ↳ Ruft v.Cancel auf
+            Wait(v,()=>v.Player.At==v.Home.Door&&v.Player.Work>0);Resume(0,true,2);  // ↳ Ruft Wait auf
+            Drain(v);Resume(0,true,0,2);  // ↳ Ruft Drain mit v auf
+            Accept(v.CollectGoods());  // ↳ Prüft den Erfolg von v.CollectGoods()
+            Wait(v,()=>v.PendingPurchase?.OnBoard==1);Resume(0,true,1,2);  // ↳ Ruft Wait auf
+            Drain(v);Resume(0,true,0,3);  // ↳ Ruft Drain mit v auf
+            Check(!v.CollectGoods().Ok&&!v.PayAtTill(quote).Ok,"Doppelter Bezug nach Entladung");  // ↳ Prüft „Doppelter Bezug nach Entladung“
+            Resume(0,true,0,3);  // ↳ Ruft Resume auf
+            Console.WriteLine($"OK MARKTNEUSTART · {restarts} Ladestände, zwei Wege, drei Beutel, ein Restposten, eine Zahlung");  // ↳ Gibt $"OK MARKTNEUSTART · {restarts}… aus
+        }finally{temp.Delete(true);}  // ↳ Ende von geschützter Abschnitt
+    }  // ↳ Ende von ResumePurchase
 
-    static void MarketTours(){
-        var v=Valley.Create(263);
-        Accept(v.SaveBasket([new("compost",1),new("pea",1)]));
-        Check(!v.StartShopping(v.PlanShopping()).Ok&&v.Cart==null,"Fernentnahme");
-        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Handkorb));
-        Check(!v.SetCartLimit(13.499m).Ok&&!v.SetCartLimit(-1).Ok,"ungültiges Budget");
-        Accept(v.SetCartLimit(13.49m));v=Reload(v);
-        var below=v.PlanShopping(split:true);
-        Check(v.Cart?.Limit==13.49m&&v.PlanShopping().Block!=""&&below.Left==1&&below.Picks.Single().Key=="compost"&&
-            below.Receipt.Cost<13.50m&&below.Block=="","Budget einen Cent zu knapp");
-        Invalid(v,w=>w.S.Retail!.Cart=w.Cart! with{Limit=-1m});
-        Accept(v.SetCartLimit(13.50m));
-        var before=ValleyStore.Encode(v);var run=v.PlanShopping();
-        Check(run.Block==""&&run.Picks.Length==2&&run.Left==0&&run.Path[^1]==v.Hall.Checkout&&
-            run.Receipt.Cost==13.50m&&run.Minutes>0&&ValleyStore.Encode(v).SequenceEqual(before),"Vorschau verändert Welt");
-        Cell at=v.Player.At;double metres=0;
-        foreach(var cell in run.Path){
-            Check(v.Map.Edge(at,cell),"Weg durch Regal");metres+=Math.Sqrt(Math.Pow(cell.X-at.X,2)+Math.Pow(cell.Z-at.Z,2));at=cell;
-        }
-        Check(Math.Abs(metres-run.Metres)<.01,"Weglänge");
-        Check(!v.StartShopping(run with{Picks=[new("pea",24)]}).Ok,"geänderte Wunschmenge");
-        Accept(v.StartShopping(run));
-        Check(!v.StartShopping(run).Ok&&!v.Order("walk",v.Home.Door).Ok&&
-            !v.Checkout(v.QuoteBasket([new("pea",1)])).Ok,"zweiter Auftrag springt dazwischen");
-        Invalid(v,w=>w.Player.Jobs[1]=w.Player.Jobs[0]);
-        Invalid(v,w=>w.Player.Jobs[^1]=new("walk",w.Home.Door));
-        Invalid(v,w=>w.Player.Jobs[0]=w.Player.Jobs[0] with{Goal=w.Hall.Checkout});
-        Invalid(v,w=>{int i=w.Player.Jobs.FindIndex(j=>j.K=="compost");w.Player.Jobs[i]=w.Player.Jobs[i] with{Units=3};});
-        Wait(v,()=>v.Player.Work>0);v=Reload(v);
-        Wait(v,()=>v.Cart!.Lines.Count==1);v.Cancel();Drain(v);v=Reload(v);
-        Check(v.Cart!.Lines.Count==1&&v.F.Money==32&&v.S.Retail!.List.Count==2&&!v.StartShopping(run).Ok,"Teilergebnis verloren");
-        var rest=v.PlanShopping();
-        Check(rest.Picks.Length==1&&rest.Picks[0].Key!=v.Cart.Lines[0].Key,"doppelt entnommen");
-        Accept(v.StartShopping(rest));Wait(v,()=>v.Player.Next!=null);v=Reload(v);Drain(v);
-        Check(v.Player.At==v.Hall.Checkout&&v.PendingPurchase==null&&v.F.Money==32&&v.TillQuote().Cost==13.50m,"Kassenpflicht");
-        var ok=v.TillQuote();Accept(v.SetCartLimit(13.49m));
-        Check(!v.PayAtTill(ok).Ok&&v.F.Money==32&&v.S.Retail!.List.Count==2,"veraltete Bestätigung über Limit");
-        Accept(v.SetCartLimit(null));
-        Accept(v.PayAtTill(v.TillQuote()));Check(v.S.Retail!.List.Count==0&&v.F.Money==18.50m,"offene Posten");
-        Accept(v.CollectGoods());Drain(v);v=Reload(v);
-        Check(v.InStore("compost")==1&&v.FreeSeed("pea")==1,"Entladung nach Stopp");
-        v=Valley.Create(263);v.F.Money=500;
-        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Handkorb));Accept(v.FetchItem("pea",4));Drain(v);
-        Accept(v.SaveBasket([new("pea",6)]));Accept(v.SetCartLimit(v.ShelfPrice("pea",5)));
-        var fifth=v.PlanShopping(split:true);
-        Check(fifth.Left==1&&fifth.Picks.Single()==new BasketLine("pea",1)&&fifth.Receipt.Cost==v.ShelfPrice("pea",5),"Rabatt und Teilbudget");
-        v=Valley.Create(263);v.F.Money=500;
-        Accept(v.SaveBasket([new("compost",3)]));
-        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Handkorb));
-        Check(v.SuggestedCart(0)==CartSize.Einkaufswagen&&v.PlanShopping().Block!="","Überladung");
-        var split=v.PlanShopping(split:true);
-        Check(split.Left==1&&split.Picks.Single()==new BasketLine("compost",2)&&split.Receipt.Grams==6400&&split.Block=="","Teilmenge");
-        Accept(v.StartShopping(split));Drain(v);
-        Accept(v.PayAtTill(v.TillQuote()));Accept(v.CollectGoods());Drain(v);v=Reload(v);
-        Check(v.S.Retail!.List.Single()==new BasketLine("compost",1)&&v.InStore("compost")==2,"falscher Rest");
-        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Handkorb));
-        Accept(v.SaveBasket([new("compost",16)]));
-        Accept(v.TakeCart(CartSize.Plattformwagen));
-        Check(v.PlanShopping().Left==2,"fehlender Nachschub");
-        Accept(v.SaveBasket([new("lamp",1)]));v.F.Money=1;
-        Check(!v.StartShopping(v.PlanShopping()).Ok&&v.Cart!.Lines.Count==0,"fehlendes Geld");
-        v=Valley.Create(884);v.F.Money=200;
-        Accept(v.SaveBasket([new("pea",1)]));Accept(v.Stake(new(0,"shed",new(0,3),0,0)));
-        var site=v.S.Sites.Single(b=>b.Kind=="yard");
-        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Plattformwagen));
-        var phase=v.PlanShopping(site.Id,nextOnly:true);
-        Check(phase.Picks.ToHashSet().SetEquals(v.ShoppingFor(site.Id,true))&&phase.Receipt.Cost<66,"Phasenbedarf");
-        var all=v.PlanShopping(site.Id);Check(all.Receipt.Cost==66&&all.Block=="","Materialbedarf "+all.Block);
-        Accept(v.StartShopping(all));Wait(v,()=>v.Player.Work>0);v=Reload(v);Drain(v);
-        Check(v.Cart!.Yard==site.Id&&v.Player.At==v.Hall.Checkout,"Bauziel");
-        var inCart=v.PlanMaterials(site.Id,false,0);
-        Check(inCart.Order.Length==0&&inCart.Cost==66&&inCart.Lines.All(r=>r.Cart==r.Buy),"Marktwagen noch unbezahlt");
-        Accept(v.PayAtTill(v.TillQuote(site.Id)));Accept(v.CollectGoods());Drain(v);Accept(v.Assemble(site.Id));Drain(v);v=Reload(v);
-        Check(v.F.Money==134&&v.By(site.Id)?.Kind=="shed"&&v.S.Retail!.List.Single()==new BasketLine("pea",1),"Bau und eigene Liste");
-        Console.WriteLine("OK RUNDGANG · Vorschau, Regalfolge, Manipulation, Abbruch, Restmenge, Teilladung, Wagenlimit, Rabatt, Kasse und Schuppen für 66 €");
-    }
-    internal static void MaterialChecks(){
-        var v=Valley.Create(884);
-        Accept(v.SaveBasket([new("pea",1)]));
-        Accept(v.Stake(new(0,"shed",new(0,3),0,0)));
-        int id=v.S.Sites.Single(b=>b.Kind=="yard").Id;
-        var before=ValleyStore.Encode(v);
-        var first=v.PlanMaterials(id,true,0);
-        decimal unit=v.ShelfPrice("stoff.stein",1);
-        Check(first is {Covered:1,Steps:1}&&first.Cost==unit*2&&first.Draft==first.Cost,"Fundament");
-        Check(v.PlanMaterials(id,false,32.01m).Lines.Length==0&&v.PlanMaterials(id,false,.001m).Lines.Length==0&&
-            v.PlanMaterials(-1,false,0).Order.Length==0,"ungültige Rücklagen und Bauziel");
-        for(int cents=0;cents<=3200;cents++){
-            decimal budget=cents/100m;
-            var p=v.PlanMaterials(id,false,32-budget);
-            Check(p.Cost==66&&p.Draft<=budget&&p.Draft==p.Lines.Sum(r=>r.Proposed*r.UnitPrice)&&
-                p.Lines.All(r=>r.Proposed<=r.Buy&&r.Proposed<=r.Shelf)&&
-                p.Lines.Single(r=>r.Key=="stoff.stein").Proposed==Math.Min(2,(int)(budget/unit)),"Rücklage "+budget);
-        }
-        Check(before.SequenceEqual(ValleyStore.Encode(v)),"Vorschau verändert Welt");
-        var half=v.PlanMaterials(id,false,32-2*unit+.01m);
-        Check(half.Covered==0&&half.Order.Single()==new BasketLine("stoff.stein",1),"ein Cent zu wenig");
-        var guarded=v.QuoteForSite(id,half.Order,32-unit);
-        Check(guarded.Block==""&&v.QuoteForSite(id,half.Order,-1).Block!="","Rücklage am Schalter");
-        v.F.Money=31.99m;
-        Check(!v.Checkout(guarded).Ok&&v.PendingPurchase==null&&v.F.Money==31.99m,"Rücklage erneut prüfen");
-        v.F.Money=32;
-        var draft=v.QuoteForSite(id,half.Order);
-        v.F.Money=unit-.01m;Check(!v.Checkout(draft).Ok&&v.PendingPurchase==null,"veraltete Bestätigung");
-        v.F.Money=32;Accept(v.Checkout(draft));
-        var pending=v.PlanMaterials(id,true,0);
-        Check(pending.Order.Length==0&&pending.Lines.Single() is {Delivery:1,Buy:1},"Zulauf");
-        Accept(v.CollectGoods());Wait(v,()=>v.PendingPurchase?.OnBoard==1);
-        v=Reload(v);Check(v.PlanMaterials(id,true,0).Lines.Single().Delivery==1,"unterwegs");
-        Drain(v);v=Reload(v);
-        var rest=v.PlanMaterials(id,true,0);
-        Check(rest.Lines.Single() is {Local:1,Buy:1,Proposed:1}&&rest.Draft==unit,"Teilmenge");
-        Accept(v.Checkout(v.QuoteBasket(rest.Order)));Accept(v.CollectGoods());Drain(v);
-        var home=v.PlanMaterials(id,true,0);
-        Check(home.Lines.Single() is {Home:1,Local:1,Buy:0}&&home.Draft==0,"Hofbestand");
-        Accept(v.MoveParts(v.QuoteTransfer(id,nextOnly:true),nextOnly:true));Drain(v);
-        Accept(v.Assemble(id,false));Drain(v);v=Reload(v);
-        Check(v.ConstructionPlan(v.By(id)!).Step==1&&v.F.Money==32-unit*2&&v.S.Retail!.List.Single()==new BasketLine("pea",1),"Montage und persönliche Liste");
-        Console.WriteLine("OK MATERIALPLAN · 3.201 Budgets, Centgrenze, Teilkauf, Hauslager, offene Fahrt, Laden und Montage");
-    }
-    static void Make(string kind){
-        var v=Valley.Create(884);int capacity=v.Capacity;
-        var plan=new Site(0,kind,new(0,3),0,0);
-        Accept(v.Stake(plan));v=Reload(v);
-        var yard=v.S.Sites.Single(b=>b.Kind=="yard");int id=yard.Id;
-        var c=v.ConstructionPlan(yard);
-        Check(c.Saving>0&&v.F.Money==32&&v.Capacity==capacity&&!v.Assemble(id).Ok,"Planung "+kind);
-        v.F.Money=500;
-        var rows=v.ShoppingFor(id);var quote=v.QuoteForSite(id,rows);
-        var budget=v.PlanMaterials(id,false,0);
-        Check(budget.Covered==3&&budget.Draft==quote.Cost&&budget.Order.SequenceEqual(rows),"Gesamtbedarf "+kind);
-        Check(quote.Cost==c.Materials&&rows.Length==c.Parts.Length,"Stückliste");
-        if(kind=="stand"){
-            Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Plattformwagen));
-            foreach(var l in rows){Accept(v.FetchItem(l.Key,l.Units));Drain(v);}
-            Walk(v,v.Hall.Checkout);Accept(v.PayAtTill(v.TillQuote(id)));
-        }else Accept(v.Checkout(quote));
-        Check(!v.Assemble(id).Ok&&!v.CanRemoveSite(id).Ok&&!v.Checkout(quote).Ok,"Ware im Markt");
-        Accept(v.CollectGoods(repeat:false));Drain(v);v=Reload(v);
-        if(v.PendingPurchase!=null){Accept(v.CollectGoods());Drain(v);v=Reload(v);}
-        Check(v.ConstructionPlan(yard).Parts.All(p=>p.Staged==p.Need&&p.Home==0),"Lieferziel");
-        Invalid(v,w=>w.S.Retail!.Works![id].Delivered[rows[0].Key]++);
-        Accept(v.Assemble(id,false));Wait(v,()=>v.Player.Work>0);v=Reload(v);Drain(v);v=Reload(v);
-        Check(v.ConstructionPlan(yard).Step==1,"Teilbau");
-        Accept(v.Assemble(id,false,true));Drain(v);
-        var back=v.QuoteTransfer(id,true);Accept(v.MoveParts(back));Wait(v,()=>v.PendingPurchase?.OnBoard>0);
-        v=Reload(v);v.Cancel();Drain(v);v=Reload(v);
-        if(v.PendingPurchase!=null){Accept(v.EndTransfer());Accept(v.MoveParts(v.QuoteTransfer(id,true)));Drain(v);}
-        Check(v.ConstructionPlan(yard).Parts.All(p=>p.Home==p.Need&&p.Staged==0),"Rückweg");
-        Accept(v.MoveParts(v.QuoteTransfer(id)));Wait(v,()=>v.PendingPurchase?.OnBoard>0);v=Reload(v);Drain(v);
-        Accept(v.Assemble(id));Drain(v);v=Reload(v);
+    static void MarketTours(){  // ↳ Definiert die Aktion MarketTours
+        var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
+        Accept(v.SaveBasket([new("compost",1),new("pea",1)]));  // ↳ Prüft den Erfolg von v.SaveBasket([new("compost",1)…
+        Check(!v.StartShopping(v.PlanShopping()).Ok&&v.Cart==null,"Fernentnahme");  // ↳ Prüft „Fernentnahme“
+        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Handkorb));  // ↳ Ruft Walk auf
+        Check(!v.SetCartLimit(13.499m).Ok&&!v.SetCartLimit(-1).Ok,"ungültiges Budget");  // ↳ Prüft „ungültiges Budget“
+        Accept(v.SetCartLimit(13.49m));v=Reload(v);  // ↳ Prüft den Erfolg von v.SetCartLimit(13.49m)
+        var below=v.PlanShopping(split:true);  // ↳ Initialisiert below mit v.PlanShopping(split:true)
+        Check(v.Cart?.Limit==13.49m&&v.PlanShopping().Block!=""&&below.Left==1&&below.Picks.Single().Key=="compost"&&  // ↳ Prüft „Budget einen Cent zu knapp“
+            below.Receipt.Cost<13.50m&&below.Block=="","Budget einen Cent zu knapp");  // ↳ Verknüpft die Teilausdrücke mit <
+        Invalid(v,w=>w.S.Retail!.Cart=w.Cart! with{Limit=-1m});  // ↳ Ruft Invalid auf
+        Accept(v.SetCartLimit(13.50m));  // ↳ Prüft den Erfolg von v.SetCartLimit(13.50m)
+        var before=ValleyStore.Encode(v);var run=v.PlanShopping();  // ↳ Initialisiert before mit ValleyStore.Encode(v)
+        Check(run.Block==""&&run.Picks.Length==2&&run.Left==0&&run.Path[^1]==v.Hall.Checkout&&  // ↳ Prüft „Vorschau verändert Welt“
+            run.Receipt.Cost==13.50m&&run.Minutes>0&&ValleyStore.Encode(v).SequenceEqual(before),"Vorschau verändert Welt");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Cell at=v.Player.At;double metres=0;  // ↳ Initialisiert at mit v.Player.At
+        foreach(var cell in run.Path){  // ↳ Verarbeitet jedes cell aus run.Path
+            Check(v.Map.Edge(at,cell),"Weg durch Regal");metres+=Math.Sqrt(Math.Pow(cell.X-at.X,2)+Math.Pow(cell.Z-at.Z,2));at=cell;  // ↳ Prüft „Weg durch Regal“
+        }  // ↳ Ende von Schleife über run.Path
+        Check(Math.Abs(metres-run.Metres)<.01,"Weglänge");  // ↳ Prüft „Weglänge“
+        Check(!v.StartShopping(run with{Picks=[new("pea",24)]}).Ok,"geänderte Wunschmenge");  // ↳ Prüft „geänderte Wunschmenge“
+        Accept(v.StartShopping(run));  // ↳ Prüft den Erfolg von v.StartShopping(run)
+        Check(!v.StartShopping(run).Ok&&!v.Order("walk",v.Home.Door).Ok&&  // ↳ Prüft „zweiter Auftrag springt dazwischen“
+            !v.Checkout(v.QuoteBasket([new("pea",1)])).Ok,"zweiter Auftrag springt dazwischen");  // ↳ Ergänzt die Argumente von Check
+        Invalid(v,w=>w.Player.Jobs[1]=w.Player.Jobs[0]);  // ↳ Ruft Invalid auf
+        Invalid(v,w=>w.Player.Jobs[^1]=new("walk",w.Home.Door));  // ↳ Ruft Invalid auf
+        Invalid(v,w=>w.Player.Jobs[0]=w.Player.Jobs[0] with{Goal=w.Hall.Checkout});  // ↳ Ruft Invalid auf
+        Invalid(v,w=>{int i=w.Player.Jobs.FindIndex(j=>j.K=="compost");w.Player.Jobs[i]=w.Player.Jobs[i] with{Units=3};});  // ↳ Ruft Invalid auf
+        Wait(v,()=>v.Player.Work>0);v=Reload(v);  // ↳ Ruft Wait auf
+        Wait(v,()=>v.Cart!.Lines.Count==1);v.Cancel();Drain(v);v=Reload(v);  // ↳ Ruft Wait auf
+        Check(v.Cart!.Lines.Count==1&&v.F.Money==32&&v.S.Retail!.List.Count==2&&!v.StartShopping(run).Ok,"Teilergebnis verloren");  // ↳ Prüft „Teilergebnis verloren“
+        var rest=v.PlanShopping();  // ↳ Initialisiert rest mit v.PlanShopping()
+        Check(rest.Picks.Length==1&&rest.Picks[0].Key!=v.Cart.Lines[0].Key,"doppelt entnommen");  // ↳ Prüft „doppelt entnommen“
+        Accept(v.StartShopping(rest));Wait(v,()=>v.Player.Next!=null);v=Reload(v);Drain(v);  // ↳ Prüft den Erfolg von v.StartShopping(rest)
+        Check(v.Player.At==v.Hall.Checkout&&v.PendingPurchase==null&&v.F.Money==32&&v.TillQuote().Cost==13.50m,"Kassenpflicht");  // ↳ Prüft „Kassenpflicht“
+        var ok=v.TillQuote();Accept(v.SetCartLimit(13.49m));  // ↳ Initialisiert ok mit v.TillQuote()
+        Check(!v.PayAtTill(ok).Ok&&v.F.Money==32&&v.S.Retail!.List.Count==2,"veraltete Bestätigung über Limit");  // ↳ Prüft „veraltete Bestätigung über Limit“
+        Accept(v.SetCartLimit(null));  // ↳ Prüft den Erfolg von v.SetCartLimit(null)
+        Accept(v.PayAtTill(v.TillQuote()));Check(v.S.Retail!.List.Count==0&&v.F.Money==18.50m,"offene Posten");  // ↳ Prüft den Erfolg von v.PayAtTill(v.TillQuote())
+        Accept(v.CollectGoods());Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.CollectGoods()
+        Check(v.InStore("compost")==1&&v.FreeSeed("pea")==1,"Entladung nach Stopp");  // ↳ Prüft „Entladung nach Stopp“
+        v=Valley.Create(263);v.F.Money=500;  // ↳ Setzt v auf Valley.Create(263)
+        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Handkorb));Accept(v.FetchItem("pea",4));Drain(v);  // ↳ Ruft Walk auf
+        Accept(v.SaveBasket([new("pea",6)]));Accept(v.SetCartLimit(v.ShelfPrice("pea",5)));  // ↳ Prüft den Erfolg von v.SaveBasket([new("pea",6)])
+        var fifth=v.PlanShopping(split:true);  // ↳ Initialisiert fifth mit v.PlanShopping(split:true)
+        Check(fifth.Left==1&&fifth.Picks.Single()==new BasketLine("pea",1)&&fifth.Receipt.Cost==v.ShelfPrice("pea",5),"Rabatt und Teilbudget");  // ↳ Prüft „Rabatt und Teilbudget“
+        v=Valley.Create(263);v.F.Money=500;  // ↳ Setzt v auf Valley.Create(263)
+        Accept(v.SaveBasket([new("compost",3)]));  // ↳ Prüft den Erfolg von v.SaveBasket([new("compost",3)])
+        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Handkorb));  // ↳ Ruft Walk auf
+        Check(v.SuggestedCart(0)==CartSize.Einkaufswagen&&v.PlanShopping().Block!="","Überladung");  // ↳ Prüft „Überladung“
+        var split=v.PlanShopping(split:true);  // ↳ Initialisiert split mit v.PlanShopping(split:true)
+        Check(split.Left==1&&split.Picks.Single()==new BasketLine("compost",2)&&split.Receipt.Grams==6400&&split.Block=="","Teilmenge");  // ↳ Prüft „Teilmenge“
+        Accept(v.StartShopping(split));Drain(v);  // ↳ Prüft den Erfolg von v.StartShopping(split)
+        Accept(v.PayAtTill(v.TillQuote()));Accept(v.CollectGoods());Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.PayAtTill(v.TillQuote())
+        Check(v.S.Retail!.List.Single()==new BasketLine("compost",1)&&v.InStore("compost")==2,"falscher Rest");  // ↳ Prüft „falscher Rest“
+        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Handkorb));  // ↳ Ruft Walk auf
+        Accept(v.SaveBasket([new("compost",16)]));  // ↳ Prüft den Erfolg von v.SaveBasket([new("compost",16)]…
+        Accept(v.TakeCart(CartSize.Plattformwagen));  // ↳ Prüft den Erfolg von v.TakeCart(CartSize…
+        Check(v.PlanShopping().Left==2,"fehlender Nachschub");  // ↳ Prüft „fehlender Nachschub“
+        Accept(v.SaveBasket([new("lamp",1)]));v.F.Money=1;  // ↳ Prüft den Erfolg von v.SaveBasket([new("lamp",1)])
+        Check(!v.StartShopping(v.PlanShopping()).Ok&&v.Cart!.Lines.Count==0,"fehlendes Geld");  // ↳ Prüft „fehlendes Geld“
+        v=Valley.Create(884);v.F.Money=200;  // ↳ Setzt v auf Valley.Create(884)
+        Accept(v.SaveBasket([new("pea",1)]));Accept(v.Stake(new(0,"shed",new(0,3),0,0)));  // ↳ Prüft den Erfolg von v.SaveBasket([new("pea",1)])
+        var site=v.S.Sites.Single(b=>b.Kind=="yard");  // ↳ Initialisiert site mit den eindeutigen Treffer aus v.S.Sites
+        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Plattformwagen));  // ↳ Ruft Walk auf
+        var phase=v.PlanShopping(site.Id,nextOnly:true);  // ↳ Initialisiert phase mit v.PlanShopping(site.Id,nextOnly:true)
+        Check(phase.Picks.ToHashSet().SetEquals(v.ShoppingFor(site.Id,true))&&phase.Receipt.Cost<66,"Phasenbedarf");  // ↳ Prüft „Phasenbedarf“
+        var all=v.PlanShopping(site.Id);Check(all.Receipt.Cost==66&&all.Block=="","Materialbedarf "+all.Block);  // ↳ Initialisiert all mit v.PlanShopping(site.Id)
+        Accept(v.StartShopping(all));Wait(v,()=>v.Player.Work>0);v=Reload(v);Drain(v);  // ↳ Prüft den Erfolg von v.StartShopping(all)
+        Check(v.Cart!.Yard==site.Id&&v.Player.At==v.Hall.Checkout,"Bauziel");  // ↳ Prüft „Bauziel“
+        var inCart=v.PlanMaterials(site.Id,false,0);  // ↳ Initialisiert inCart mit v.PlanMaterials(site.Id,false,0)
+        Check(inCart.Order.Length==0&&inCart.Cost==66&&inCart.Lines.All(r=>r.Cart==r.Buy),"Marktwagen noch unbezahlt");  // ↳ Prüft „Marktwagen noch unbezahlt“
+        Accept(v.PayAtTill(v.TillQuote(site.Id)));Accept(v.CollectGoods());Drain(v);Accept(v.Assemble(site.Id));Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.PayAtTill(v.TillQuote(site.Id)…
+        Check(v.F.Money==134&&v.By(site.Id)?.Kind=="shed"&&v.S.Retail!.List.Single()==new BasketLine("pea",1),"Bau und eigene Liste");  // ↳ Prüft „Bau und eigene Liste“
+        Console.WriteLine("OK RUNDGANG · Vorschau, Regalfolge, Manipulation, Abbruch, Restmenge, Teilladung, Wagenlimit, Rabatt, Kasse und Schuppen für 66 €");  // ↳ Gibt "OK RUNDGANG · Vorschau,… aus
+    }  // ↳ Ende von MarketTours
+    internal static void MaterialChecks(){  // ↳ Definiert die Aktion MaterialChecks
+        var v=Valley.Create(884);  // ↳ Initialisiert v mit Valley.Create(884)
+        Accept(v.SaveBasket([new("pea",1)]));  // ↳ Prüft den Erfolg von v.SaveBasket([new("pea",1)])
+        Accept(v.Stake(new(0,"shed",new(0,3),0,0)));  // ↳ Prüft den Erfolg von v.Stake(new(0,"shed",new(0,3),0…
+        int id=v.S.Sites.Single(b=>b.Kind=="yard").Id;  // ↳ Initialisiert id mit v.S.Sites.Single(b=>b.Kind=="yard").Id
+        var before=ValleyStore.Encode(v);  // ↳ Initialisiert before mit ValleyStore.Encode(v)
+        var first=v.PlanMaterials(id,true,0);  // ↳ Initialisiert first mit v.PlanMaterials(id,true,0)
+        decimal unit=v.ShelfPrice("stoff.stein",1);  // ↳ Initialisiert unit mit v.ShelfPrice("stoff.stein",1)
+        Check(first is {Covered:1,Steps:1}&&first.Cost==unit*2&&first.Draft==first.Cost,"Fundament");  // ↳ Prüft „Fundament“
+        Check(v.PlanMaterials(id,false,32.01m).Lines.Length==0&&v.PlanMaterials(id,false,.001m).Lines.Length==0&&  // ↳ Prüft „ungültige Rücklagen und Bauziel“
+            v.PlanMaterials(-1,false,0).Order.Length==0,"ungültige Rücklagen und Bauziel");  // ↳ Verknüpft die Teilausdrücke mit ==
+        for(int cents=0;cents<=3200;cents++){  // ↳ Wiederholt den Schritt, solange cents<=3200
+            decimal budget=cents/100m;  // ↳ Initialisiert budget mit cents/100m
+            var p=v.PlanMaterials(id,false,32-budget);  // ↳ Initialisiert p mit v.PlanMaterials(id,false,32-budget)
+            Check(p.Cost==66&&p.Draft<=budget&&p.Draft==p.Lines.Sum(r=>r.Proposed*r.UnitPrice)&&  // ↳ Prüft p.Cost==66&&p.Draft<=budget&&p…
+                p.Lines.All(r=>r.Proposed<=r.Buy&&r.Proposed<=r.Shelf)&&  // ↳ Ruft p.Lines.All auf
+                p.Lines.Single(r=>r.Key=="stoff.stein").Proposed==Math.Min(2,(int)(budget/unit)),"Rücklage "+budget);  // ↳ Verknüpft die Teilausdrücke mit ==
+        }  // ↳ Ende von Zählschleife
+        Check(before.SequenceEqual(ValleyStore.Encode(v)),"Vorschau verändert Welt");  // ↳ Prüft „Vorschau verändert Welt“
+        var half=v.PlanMaterials(id,false,32-2*unit+.01m);  // ↳ Initialisiert half mit v.PlanMaterials(id,false,32-2*unit+.01m)
+        Check(half.Covered==0&&half.Order.Single()==new BasketLine("stoff.stein",1),"ein Cent zu wenig");  // ↳ Prüft „ein Cent zu wenig“
+        var guarded=v.QuoteForSite(id,half.Order,32-unit);  // ↳ Initialisiert guarded mit v.QuoteForSite(id,half.Order,32-unit)
+        Check(guarded.Block==""&&v.QuoteForSite(id,half.Order,-1).Block!="","Rücklage am Schalter");  // ↳ Prüft „Rücklage am Schalter“
+        v.F.Money=31.99m;  // ↳ Setzt v.F.Money auf 31.99m
+        Check(!v.Checkout(guarded).Ok&&v.PendingPurchase==null&&v.F.Money==31.99m,"Rücklage erneut prüfen");  // ↳ Prüft „Rücklage erneut prüfen“
+        v.F.Money=32;  // ↳ Setzt v.F.Money auf 32
+        var draft=v.QuoteForSite(id,half.Order);  // ↳ Initialisiert draft mit v.QuoteForSite(id,half.Order)
+        v.F.Money=unit-.01m;Check(!v.Checkout(draft).Ok&&v.PendingPurchase==null,"veraltete Bestätigung");  // ↳ Setzt v.F.Money auf unit-.01m
+        v.F.Money=32;Accept(v.Checkout(draft));  // ↳ Setzt v.F.Money auf 32
+        var pending=v.PlanMaterials(id,true,0);  // ↳ Initialisiert pending mit v.PlanMaterials(id,true,0)
+        Check(pending.Order.Length==0&&pending.Lines.Single() is {Delivery:1,Buy:1},"Zulauf");  // ↳ Prüft „Zulauf“
+        Accept(v.CollectGoods());Wait(v,()=>v.PendingPurchase?.OnBoard==1);  // ↳ Prüft den Erfolg von v.CollectGoods()
+        v=Reload(v);Check(v.PlanMaterials(id,true,0).Lines.Single().Delivery==1,"unterwegs");  // ↳ Setzt v auf Reload(v)
+        Drain(v);v=Reload(v);  // ↳ Ruft Drain mit v auf
+        var rest=v.PlanMaterials(id,true,0);  // ↳ Initialisiert rest mit v.PlanMaterials(id,true,0)
+        Check(rest.Lines.Single() is {Local:1,Buy:1,Proposed:1}&&rest.Draft==unit,"Teilmenge");  // ↳ Prüft „Teilmenge“
+        Accept(v.Checkout(v.QuoteBasket(rest.Order)));Accept(v.CollectGoods());Drain(v);  // ↳ Prüft den Erfolg von v.Checkout(v.QuoteBasket(rest…
+        var home=v.PlanMaterials(id,true,0);  // ↳ Initialisiert home mit v.PlanMaterials(id,true,0)
+        Check(home.Lines.Single() is {Home:1,Local:1,Buy:0}&&home.Draft==0,"Hofbestand");  // ↳ Prüft „Hofbestand“
+        Accept(v.MoveParts(v.QuoteTransfer(id,nextOnly:true),nextOnly:true));Drain(v);  // ↳ Prüft den Erfolg von v.MoveParts(v.QuoteTransfer(id…
+        Accept(v.Assemble(id,false));Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.Assemble(id,false)
+        Check(v.ConstructionPlan(v.By(id)!).Step==1&&v.F.Money==32-unit*2&&v.S.Retail!.List.Single()==new BasketLine("pea",1),"Montage und persönliche Liste");  // ↳ Prüft „Montage und persönliche Liste“
+        Console.WriteLine("OK MATERIALPLAN · 3.201 Budgets, Centgrenze, Teilkauf, Hauslager, offene Fahrt, Laden und Montage");  // ↳ Gibt "OK MATERIALPLAN · 3.201 Budgets… aus
+    }  // ↳ Ende von MaterialChecks
+    static void Make(string kind){  // ↳ Definiert die Aktion Make
+        var v=Valley.Create(884);int capacity=v.Capacity;  // ↳ Initialisiert v mit Valley.Create(884)
+        var plan=new Site(0,kind,new(0,3),0,0);  // ↳ Initialisiert plan mit ein neues Objekt vom Typ Site
+        Accept(v.Stake(plan));v=Reload(v);  // ↳ Prüft den Erfolg von v.Stake(plan)
+        var yard=v.S.Sites.Single(b=>b.Kind=="yard");int id=yard.Id;  // ↳ Initialisiert yard mit den eindeutigen Treffer aus v.S.Sites
+        var c=v.ConstructionPlan(yard);  // ↳ Initialisiert c mit v.ConstructionPlan(yard)
+        Check(c.Saving>0&&v.F.Money==32&&v.Capacity==capacity&&!v.Assemble(id).Ok,"Planung "+kind);  // ↳ Prüft c.Saving>0&&v.F.Money==32&&v…
+        v.F.Money=500;  // ↳ Setzt v.F.Money auf 500
+        var rows=v.ShoppingFor(id);var quote=v.QuoteForSite(id,rows);  // ↳ Initialisiert rows mit v.ShoppingFor(id)
+        var budget=v.PlanMaterials(id,false,0);  // ↳ Initialisiert budget mit v.PlanMaterials(id,false,0)
+        Check(budget.Covered==3&&budget.Draft==quote.Cost&&budget.Order.SequenceEqual(rows),"Gesamtbedarf "+kind);  // ↳ Prüft budget.Covered==3&&budget.Draft=…
+        Check(quote.Cost==c.Materials&&rows.Length==c.Parts.Length,"Stückliste");  // ↳ Prüft „Stückliste“
+        if(kind=="stand"){  // ↳ Führt den Zweig aus, wenn kind=="stand"
+            Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Plattformwagen));  // ↳ Ruft Walk auf
+            foreach(var l in rows){Accept(v.FetchItem(l.Key,l.Units));Drain(v);}  // ↳ Verarbeitet jedes l aus rows
+            Walk(v,v.Hall.Checkout);Accept(v.PayAtTill(v.TillQuote(id)));  // ↳ Ruft Walk auf
+        }else Accept(v.Checkout(quote));  // ↳ Ende von Bedingung kind=="stand"
+        Check(!v.Assemble(id).Ok&&!v.CanRemoveSite(id).Ok&&!v.Checkout(quote).Ok,"Ware im Markt");  // ↳ Prüft „Ware im Markt“
+        Accept(v.CollectGoods(repeat:false));Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.CollectGoods(repeat:false)
+        if(v.PendingPurchase!=null){Accept(v.CollectGoods());Drain(v);v=Reload(v);}  // ↳ Führt den Zweig aus, wenn v.PendingPurchase!=null
+        Check(v.ConstructionPlan(yard).Parts.All(p=>p.Staged==p.Need&&p.Home==0),"Lieferziel");  // ↳ Prüft „Lieferziel“
+        Invalid(v,w=>w.S.Retail!.Works![id].Delivered[rows[0].Key]++);  // ↳ Ruft Invalid auf
+        Accept(v.Assemble(id,false));Wait(v,()=>v.Player.Work>0);v=Reload(v);Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.Assemble(id,false)
+        Check(v.ConstructionPlan(yard).Step==1,"Teilbau");  // ↳ Prüft „Teilbau“
+        Accept(v.Assemble(id,false,true));Drain(v);  // ↳ Prüft den Erfolg von v.Assemble(id,false,true)
+        var back=v.QuoteTransfer(id,true);Accept(v.MoveParts(back));Wait(v,()=>v.PendingPurchase?.OnBoard>0);  // ↳ Initialisiert back mit v.QuoteTransfer(id,true)
+        v=Reload(v);v.Cancel();Drain(v);v=Reload(v);  // ↳ Setzt v auf Reload(v)
+        if(v.PendingPurchase!=null){Accept(v.EndTransfer());Accept(v.MoveParts(v.QuoteTransfer(id,true)));Drain(v);}  // ↳ Führt den Zweig aus, wenn v.PendingPurchase!=null
+        Check(v.ConstructionPlan(yard).Parts.All(p=>p.Home==p.Need&&p.Staged==0),"Rückweg");  // ↳ Prüft „Rückweg“
+        Accept(v.MoveParts(v.QuoteTransfer(id)));Wait(v,()=>v.PendingPurchase?.OnBoard>0);v=Reload(v);Drain(v);  // ↳ Prüft den Erfolg von v.MoveParts(v.QuoteTransfer(id))
+        Accept(v.Assemble(id));Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.Assemble(id)
         // A multi-day site acquires its building date on the final installation.
-        int completed=v.F.Day==1?0:v.F.Day;
-        Check(v.By(id)==plan with{Id=id,BuiltDay=completed}&&v.F.Money==500-c.Materials&&rows.All(r=>v.InStore(r.Key)==0)&&
-            (kind!="shed"||v.Capacity==capacity+40),"Fertigstellung "+kind);
-    }
-}
+        int completed=v.F.Day==1?0:v.F.Day;  // ↳ Initialisiert completed mit je nach v.F.Day==1 entweder 0 oder v.F.Day
+        Check(v.By(id)==plan with{Id=id,BuiltDay=completed}&&v.F.Money==500-c.Materials&&rows.All(r=>v.InStore(r.Key)==0)&&  // ↳ Prüft v.By(id)==plan with{Id=id…
+            (kind!="shed"||v.Capacity==capacity+40),"Fertigstellung "+kind);  // ↳ Ergänzt die Argumente von Check
+    }  // ↳ Ende von Make
+}  // ↳ Ende von HallTests

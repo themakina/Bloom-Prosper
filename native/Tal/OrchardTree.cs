@@ -1,121 +1,121 @@
-using Godot;
-using System;
-using System.Collections.Generic;
-using V = Godot.Vector3;
-using static System.MathF;
+using Godot;  // ↳ Importiert Godot
+using System;  // ↳ Importiert System
+using System.Collections.Generic;  // ↳ Importiert System.Collections.Generic
+using V = Godot.Vector3;  // ↳ Verwendet V als Kürzel für Godot.Vector3
+using static System.MathF;  // ↳ Importiert System.MathF
 
-namespace Tal;
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 /// <summary>Visualisation only. The farm supplies the living tree and the count of saleable fruit.</summary>
-public static partial class OrchardTree
-{
-    static readonly V Up=V.Up;
-    const float Golden=2.39996323f;
-    static V Radial(float a)=>new(Cos(a),0,Sin(a));
-    static Color Light(Color c,float k,float wind=0)=>new(c.R*k,c.G*k,c.B*k,wind);
-    static readonly Dictionary<(int kind,bool wild),Tree> Models=[];
-    static readonly Dictionary<(int season,int rings,int fruit),ShaderMaterial> Materials=[];
-    static readonly Dictionary<string,ArrayMesh> skins=[];
-    sealed record Tree(ArrayMesh Wood, ArrayMesh Leaves, ArrayMesh Bloom, ArrayMesh Cut, V[] Stems);
+public static partial class OrchardTree  // ↳ Definiert die Klasse OrchardTree
+{  // ↳ Beginn von OrchardTree
+    static readonly V Up=V.Up;  // ↳ Initialisiert Up mit V.Up
+    const float Golden=2.39996323f;  // ↳ Initialisiert Golden mit 2.39996323f
+    static V Radial(float a)=>new(Cos(a),0,Sin(a));  // ↳ Radial liefert eine neue Instanz mit (Cos(a),0,Sin(a))
+    static Color Light(Color c,float k,float wind=0)=>new(c.R*k,c.G*k,c.B*k,wind);  // ↳ Light liefert eine neue Instanz mit (c.R*k,c.G*k,c.B*k,wind)
+    static readonly Dictionary<(int kind,bool wild),Tree> Models=[];  // ↳ Initialisiert Models mit []
+    static readonly Dictionary<(int season,int rings,int fruit),ShaderMaterial> Materials=[];  // ↳ Initialisiert Materials mit []
+    static readonly Dictionary<string,ArrayMesh> skins=[];  // ↳ Initialisiert skins mit []
+    sealed record Tree(ArrayMesh Wood, ArrayMesh Leaves, ArrayMesh Bloom, ArrayMesh Cut, V[] Stems);  // ↳ Definiert den Datensatz Tree
 
-    public static Node3D Model(int variant,int age,int apples,int season,bool wild)=>Model(variant,age,apples,season,wild,null);
-    public static Node3D Model(int variant,int age,int apples,int season,bool wild,OrchardSpec? orchard,int rings=0,int cut=-1)
-    {
-        int kind=(variant%5+5)%5;
-        int stage=Math.Clamp(age,0,3);
-        int count=Math.Clamp(apples,0,6);
-        season=Math.Clamp(season,0,3);
-        if(!Models.TryGetValue((kind,wild),out var tree))
-            Models[(kind,wild)]=tree=new Nursery(kind,wild).Grow();
-        var result=new Node3D { Name=wild?"Laubbaum":"Apfelbaum" };
+    public static Node3D Model(int variant,int age,int apples,int season,bool wild)=>Model(variant,age,apples,season,wild,null);  // ↳ Model liefert Model(variant,age,apples,season,wild,null)
+    public static Node3D Model(int variant,int age,int apples,int season,bool wild,OrchardSpec? orchard,int rings=0,int cut=-1)  // ↳ Definiert Model mit Rückgabetyp Node3D
+    {  // ↳ Beginn von Model
+        int kind=(variant%5+5)%5;  // ↳ Initialisiert kind mit (variant%5+5)%5
+        int stage=Math.Clamp(age,0,3);  // ↳ Initialisiert stage mit den begrenzten Wert aus (age,0,3)
+        int count=Math.Clamp(apples,0,6);  // ↳ Initialisiert count mit den begrenzten Wert aus (apples,0,6)
+        season=Math.Clamp(season,0,3);  // ↳ Setzt season auf den begrenzten Wert aus (season,0,3)
+        if(!Models.TryGetValue((kind,wild),out var tree))  // ↳ Setzt Models[(kind,wild)] auf tree=new Nursery(kind,wild).Grow(), falls !Models.TryGetValue((kind,wild),out var…
+            Models[(kind,wild)]=tree=new Nursery(kind,wild).Grow();  // ↳ Setzt Models[(kind,wild)] auf tree=new Nursery(kind,wild).Grow()
+        var result=new Node3D { Name=wild?"Laubbaum":"Apfelbaum" };  // ↳ Initialisiert result mit ein neues Objekt vom Typ Node3D
         // Young trees are narrow while growing towards the light.
-        float spread=stage switch{0=>.154f,1=>.365f,2=>.68f,_=>1};
-        float height=stage switch{0=>.258f,1=>.49f,2=>.74f,_=>1};
-        spread*=(float)(orchard?.Crown??1);
-        bool healing=cut is >=0 and <6;
-        float renewal=healing?cut/6f:1;
-        spread*=.71f+.29f*renewal;
-        height*=.78f+.22f*renewal;
-        var shape=new V(spread,height,spread);
-        void Surface(string name,ArrayMesh mesh,int tint) => result.AddChild(new MeshInstance3D {
-            Name=name, Mesh=mesh, MaterialOverride=Material(tint,tint==-1?rings:0,count), Scale=shape, ExtraCullMargin=.13f
-        });
-        Surface("Äste",tree.Wood,-1);
-        if(healing)Surface("Schnittstellen",tree.Cut,-4);
-        if(season!=3) Surface("Laub",tree.Leaves,season);
-        if(season==0 && !wild && stage>=2 && count==0) Surface("Blüte",tree.Bloom,-2);
-        if(count>0) {
-            string hue=orchard?.Color??"c01c19";
-            if(!skins.TryGetValue(hue,out var apple))skins.Add(hue,apple=Fruit(hue));
+        float spread=stage switch{0=>.154f,1=>.365f,2=>.68f,_=>1};  // ↳ Initialisiert spread mit den passenden Fall für stage
+        float height=stage switch{0=>.258f,1=>.49f,2=>.74f,_=>1};  // ↳ Initialisiert height mit den passenden Fall für stage
+        spread*=(float)(orchard?.Crown??1);  // ↳ Multipliziert spread mit (float)(orchard?.Crown??1)
+        bool healing=cut is >=0 and <6;  // ↳ Initialisiert healing mit cut is >=0 and <6
+        float renewal=healing?cut/6f:1;  // ↳ Initialisiert renewal mit je nach healing entweder cut/6f oder 1
+        spread*=.71f+.29f*renewal;  // ↳ Multipliziert spread mit .71f+.29f*renewal
+        height*=.78f+.22f*renewal;  // ↳ Multipliziert height mit .78f+.22f*renewal
+        var shape=new V(spread,height,spread);  // ↳ Initialisiert shape mit ein neues Objekt vom Typ V
+        void Surface(string name,ArrayMesh mesh,int tint) => result.AddChild(new MeshInstance3D {  // ↳ Definiert die lokale Funktion Surface
+            Name=name, Mesh=mesh, MaterialOverride=Material(tint,tint==-1?rings:0,count), Scale=shape, ExtraCullMargin=.13f  // ↳ Setzt Name auf name
+        });  // ↳ Ende von Anfangswerte
+        Surface("Äste",tree.Wood,-1);  // ↳ Ruft Surface auf
+        if(healing)Surface("Schnittstellen",tree.Cut,-4);  // ↳ Ruft Surface auf, falls healing
+        if(season!=3) Surface("Laub",tree.Leaves,season);  // ↳ Ruft Surface auf, falls season!=3
+        if(season==0 && !wild && stage>=2 && count==0) Surface("Blüte",tree.Bloom,-2);  // ↳ Ruft Surface auf, falls season==0 && !wild && stage>=2 && count=…
+        if(count>0) {  // ↳ Führt den Zweig aus, wenn count>0
+            string hue=orchard?.Color??"c01c19";  // ↳ Initialisiert hue mit orchard?.Color oder ersatzweise "c01c19"
+            if(!skins.TryGetValue(hue,out var apple))skins.Add(hue,apple=Fruit(hue));  // ↳ Ergänzt hue in skins, falls !skins.TryGetValue(hue,out var apple)
             // The compatibility renderer packs instance colour and custom
             // data together. Without a colour of its own the fruit turns black.
-            var bunch=new MultiMesh {
-                TransformFormat=MultiMesh.TransformFormatEnum.Transform3D, Mesh=apple, UseColors=true, UseCustomData=true, InstanceCount=count
-            };
-            for(int i=0;i<count;i++){
-                var stem=Socket(kind,i,shape,wild);
-                bunch.SetInstanceTransform(i,stem);
-                bunch.SetInstanceColor(i,Colors.White);
+            var bunch=new MultiMesh {  // ↳ Initialisiert bunch mit ein neues Objekt vom Typ MultiMesh
+                TransformFormat=MultiMesh.TransformFormatEnum.Transform3D, Mesh=apple, UseColors=true, UseCustomData=true, InstanceCount=count  // ↳ Setzt TransformFormat auf MultiMesh.TransformFormatEnum.Transform3D
+            };  // ↳ Ende von Anfangswerte
+            for(int i=0;i<count;i++){  // ↳ Wiederholt den Schritt, solange i<count
+                var stem=Socket(kind,i,shape,wild);  // ↳ Initialisiert stem mit Socket(kind,i,shape,wild)
+                bunch.SetInstanceTransform(i,stem);  // ↳ Ruft bunch.SetInstanceTransform auf
+                bunch.SetInstanceColor(i,Colors.White);  // ↳ Ruft bunch.SetInstanceColor auf
                 // Height and distance from the trunk of the bough that carries the fruit.
-                bunch.SetInstanceCustomData(i,new(stem.Origin.Y/8,Wind.Noise(91,i,kind),
-                    Sqrt(stem.Origin.X*stem.Origin.X+stem.Origin.Z*stem.Origin.Z)/8,0));
-            }
-            result.AddChild(new MultiMeshInstance3D {
-                Name="Äpfel", Multimesh=bunch, MaterialOverride=Material(-3,0,count), ExtraCullMargin=.13f
-            });
-        }
-        return result;
-    }
+                bunch.SetInstanceCustomData(i,new(stem.Origin.Y/8,Wind.Noise(91,i,kind),  // ↳ Ruft bunch.SetInstanceCustomData auf
+                    Sqrt(stem.Origin.X*stem.Origin.X+stem.Origin.Z*stem.Origin.Z)/8,0));  // ↳ Übergibt Sqrt(stem.Origin.X*stem.Origin.X+stem…
+            }  // ↳ Ende von Zählschleife
+            result.AddChild(new MultiMeshInstance3D {  // ↳ Hängt new MultiMeshInstance3D { Name… in den Szenenbaum ein
+                Name="Äpfel", Multimesh=bunch, MaterialOverride=Material(-3,0,count), ExtraCullMargin=.13f  // ↳ Setzt Name auf "Äpfel"
+            });  // ↳ Ende von Anfangswerte
+        }  // ↳ Ende von Bedingung count>0
+        return result;  // ↳ Liefert result
+    }  // ↳ Ende von Model
 
-    internal static Transform3D Socket(int kind,int i,V shape,bool wild=false)
-    {
-        float size=.88f+.19f*Wind.Noise(557,kind,i);
-        return new(new Basis(Up,i*Golden).Scaled(V.One*size),Models[(kind,wild)].Stems[i]*shape);
-    }
+    internal static Transform3D Socket(int kind,int i,V shape,bool wild=false)  // ↳ Definiert Socket mit Rückgabetyp Transform3D
+    {  // ↳ Beginn von Socket
+        float size=.88f+.19f*Wind.Noise(557,kind,i);  // ↳ Initialisiert size mit .88f+.19f*Wind.Noise(557,kind,i)
+        return new(new Basis(Up,i*Golden).Scaled(V.One*size),Models[(kind,wild)].Stems[i]*shape);  // ↳ Liefert eine neue Instanz mit (new Basis(Up,i*Golden).Scaled(V.One*size)…
+    }  // ↳ Ende von Socket
 
-    static Vector4 air=new(.48f,0,0,0);
-    static Shader? canopyShader;
-    internal static void Breeze(Vector4 next)
-    {
-        air=next;
-        foreach(var style in Materials.Values)style.SetShaderParameter("air",air);
-    }
+    static Vector4 air=new(.48f,0,0,0);  // ↳ Initialisiert air mit eine neue Instanz mit (.48f,0,0,0)
+    static Shader? canopyShader;  // ↳ Legt canopyShader vom Typ Shader? an
+    internal static void Breeze(Vector4 next)  // ↳ Definiert die Aktion Breeze
+    {  // ↳ Beginn von Breeze
+        air=next;  // ↳ Setzt air auf next
+        foreach(var style in Materials.Values)style.SetShaderParameter("air",air);  // ↳ Verarbeitet jedes style aus Materials.Values
+    }  // ↳ Ende von Breeze
 
-    static ShaderMaterial Material(int season,int rings,int fruit)
-    {
-        if(Materials.TryGetValue((season,rings,fruit),out var material))return material;
-        material=new ShaderMaterial { Shader=canopyShader??=new Shader {
-            Code=Canopy.Replace("render_mode cull_disabled, diffuse_burley;","render_mode cull_disabled, diffuse_burley;\n"+Elasticity()) } };
-        WindField.Bind(material);
-        TreeFinish.Bind(material);
-        LeafPrint.Bind(material);
-        material.SetShaderParameter("vascular",Venation.Atlas());
-        material.SetShaderParameter("girth",Math.Clamp(rings,0,14)*.029f);
-        material.SetShaderParameter("load_bend",fruit*.015f);
-        material.SetShaderParameter("season",season);
-        material.SetShaderParameter("air",air);
-        Materials[(season,rings,fruit)]=material;
-        return material;
-    }
+    static ShaderMaterial Material(int season,int rings,int fruit)  // ↳ Definiert Material mit Rückgabetyp ShaderMaterial
+    {  // ↳ Beginn von Material
+        if(Materials.TryGetValue((season,rings,fruit),out var material))return material;  // ↳ Liefert material, falls Materials.TryGetValue((season,rings…
+        material=new ShaderMaterial { Shader=canopyShader??=new Shader {  // ↳ Setzt material auf ein neues Objekt vom Typ ShaderMaterial
+            Code=Canopy.Replace("render_mode cull_disabled, diffuse_burley;","render_mode cull_disabled, diffuse_burley;\n"+Elasticity()) } };  // ↳ Setzt Code auf Canopy.Replace("render_mode cull_disabled,…
+        WindField.Bind(material);  // ↳ Ruft WindField.Bind mit material auf
+        TreeFinish.Bind(material);  // ↳ Ruft TreeFinish.Bind mit material auf
+        LeafPrint.Bind(material);  // ↳ Ruft LeafPrint.Bind mit material auf
+        material.SetShaderParameter("vascular",Venation.Atlas());  // ↳ Ruft material.SetShaderParameter auf
+        material.SetShaderParameter("girth",Math.Clamp(rings,0,14)*.029f);  // ↳ Ruft material.SetShaderParameter auf
+        material.SetShaderParameter("load_bend",fruit*.015f);  // ↳ Ruft material.SetShaderParameter auf
+        material.SetShaderParameter("season",season);  // ↳ Ruft material.SetShaderParameter auf
+        material.SetShaderParameter("air",air);  // ↳ Ruft material.SetShaderParameter auf
+        Materials[(season,rings,fruit)]=material;  // ↳ Setzt Materials[(season,rings,fruit)… auf material
+        return material;  // ↳ Liefert material
+    }  // ↳ Ende von Material
 
     // One wood, three bodies: the trunk barely gives and swings slowly, a
     // bough gives more towards its end and swings faster, a leaf follows at
     // once. All from the same table that describes the crops in the beds.
-    internal static (float Trunk,float Bough,float Leaf,float TrunkPeriod,float TrunkSettle,float BoughPeriod,float Ring,float Spring) Limbs()
-    {
-        var wood=PlantMechanics.Of("apple");
-        return (.18f*(1-wood.Stem),1.2f*(1-wood.Stem),.0717f*(.4f+wood.Leaf),wood.Period,wood.Settle,
-            .45f*wood.Period,.6f+2.6f*wood.Spring,wood.Spring);
-    }
-    static string Elasticity()
-    {
-        var limbs=Limbs();
-        static string N(float v)=>v.ToString("0.0#####",System.Globalization.CultureInfo.InvariantCulture);
-        return $"const float trunk_give={N(limbs.Trunk)};\nconst float bough_give={N(limbs.Bough)};\n"+
-            $"const float leaf_give={N(limbs.Leaf)};\nconst float trunk_period={N(limbs.TrunkPeriod)};\n"+
-            $"const float trunk_settle={N(limbs.TrunkSettle)};\nconst float bough_period={N(limbs.BoughPeriod)};\n"+
-            $"const float bough_ring={N(limbs.Ring)};\nconst float wood_spring={N(limbs.Spring)};\n";
-    }
+    internal static (float Trunk,float Bough,float Leaf,float TrunkPeriod,float TrunkSettle,float BoughPeriod,float Ring,float Spring) Limbs()  // ↳ Definiert Limbs mit Rückgabetyp (float Trunk,float Bough,float Leaf,float…
+    {  // ↳ Beginn von Limbs
+        var wood=PlantMechanics.Of("apple");  // ↳ Initialisiert wood mit PlantMechanics.Of("apple")
+        return (.18f*(1-wood.Stem),1.2f*(1-wood.Stem),.0717f*(.4f+wood.Leaf),wood.Period,wood.Settle,  // ↳ Liefert (.18f*(1-wood.Stem),1.2f*(1-wood.Stem),…
+            .45f*wood.Period,.6f+2.6f*wood.Spring,wood.Spring);  // ↳ Übergibt .45f*wood.Period
+    }  // ↳ Ende von Limbs
+    static string Elasticity()  // ↳ Definiert Elasticity mit Rückgabetyp string
+    {  // ↳ Beginn von Elasticity
+        var limbs=Limbs();  // ↳ Initialisiert limbs mit Limbs()
+        static string N(float v)=>v.ToString("0.0#####",System.Globalization.CultureInfo.InvariantCulture);  // ↳ Definiert die lokale Funktion N
+        return $"const float trunk_give={N(limbs.Trunk)};\nconst float bough_give={N(limbs.Bough)};\n"+  // ↳ Liefert $"const float trunk_give={N(limbs.Trunk…
+            $"const float leaf_give={N(limbs.Leaf)};\nconst float trunk_period={N(limbs.TrunkPeriod)};\n"+  // ↳ Vervollständigt den Rückgabewert von Elasticity
+            $"const float trunk_settle={N(limbs.TrunkSettle)};\nconst float bough_period={N(limbs.BoughPeriod)};\n"+  // ↳ Vervollständigt den Rückgabewert von Elasticity
+            $"const float bough_ring={N(limbs.Ring)};\nconst float wood_spring={N(limbs.Spring)};\n";  // ↳ Vervollständigt den Rückgabewert von Elasticity
+    }  // ↳ Ende von Elasticity
 
     const string Canopy="""
         shader_type spatial;
@@ -282,294 +282,294 @@ public static partial class OrchardTree
             ROUGHNESS=max(.13,rough-.16*moisture);
             SPECULAR=fruit?.39:(season<0?.12:.17);
         }
-        """;
+        """;  // ↳ Ergänzt das Feld Canopy
 
     // LOD changes only the index buffer. Leaves share their midribs and do not
     // require additional transparent cards, textures or separate scene nodes.
-    sealed class Geometry
-    {
-        public readonly List<V> Vertices=[], Normals=[];
-        readonly List<Color> colors=[];
-        readonly List<Vector2> uv=[];
-        readonly List<int> indices=[], far=[];
-        public int Add(V p,V n,Color c,float tint=0,float edge=0)
-        {
-            Vertices.Add(p); Normals.Add(n); colors.Add(c); uv.Add(new(tint,edge));
-            return Vertices.Count-1;
-        }
-        public void Face(int a,int b,int c,bool detail=false)
-        {
-            indices.Add(a); indices.Add(b); indices.Add(c);
-            if(!detail) {far.Add(a);far.Add(b);far.Add(c);}
-        }
-        public void Coarse(int a,int b,int c){far.Add(a);far.Add(b);far.Add(c);}
-        public void Quad(int a,int b,int c,int d){Face(a,b,c);Face(a,c,d);}
-        public ArrayMesh Bake(V scale)
-        {
-            for(int i=0;i<Vertices.Count;i++) {
-                Vertices[i]*=scale;
-                Normals[i]=(Normals[i]/scale).Normalized();
-            }
-            using var arrays=new Godot.Collections.Array();
-            arrays.Resize((int)Mesh.ArrayType.Max);
-            arrays[(int)Mesh.ArrayType.Vertex]=Vertices.ToArray();
-            arrays[(int)Mesh.ArrayType.Normal]=Normals.ToArray();
-            arrays[(int)Mesh.ArrayType.Color]=colors.ToArray();
-            arrays[(int)Mesh.ArrayType.TexUV]=uv.ToArray();
-            arrays[(int)Mesh.ArrayType.Index]=indices.ToArray();
-            var mesh=new ArrayMesh();
-            using var lods=new Godot.Collections.Dictionary();
-            if(indices.Count>far.Count && far.Count>0)lods[.011f]=far.ToArray();
-            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays,null,lods);
-            return mesh;
-        }
-    }
+    sealed class Geometry  // ↳ Definiert die Klasse Geometry
+    {  // ↳ Beginn von Geometry
+        public readonly List<V> Vertices=[], Normals=[];  // ↳ Legt Vertices, Normals vom Typ List<V> an
+        readonly List<Color> colors=[];  // ↳ Initialisiert colors mit []
+        readonly List<Vector2> uv=[];  // ↳ Initialisiert uv mit []
+        readonly List<int> indices=[], far=[];  // ↳ Legt indices, far vom Typ List<int> an
+        public int Add(V p,V n,Color c,float tint=0,float edge=0)  // ↳ Definiert Add mit Rückgabetyp int
+        {  // ↳ Beginn von Add
+            Vertices.Add(p); Normals.Add(n); colors.Add(c); uv.Add(new(tint,edge));  // ↳ Ergänzt p in Vertices
+            return Vertices.Count-1;  // ↳ Liefert Vertices.Count-1
+        }  // ↳ Ende von Add
+        public void Face(int a,int b,int c,bool detail=false)  // ↳ Definiert die Aktion Face
+        {  // ↳ Beginn von Face
+            indices.Add(a); indices.Add(b); indices.Add(c);  // ↳ Ergänzt a in indices
+            if(!detail) {far.Add(a);far.Add(b);far.Add(c);}  // ↳ Führt den Zweig aus, wenn !detail
+        }  // ↳ Ende von Face
+        public void Coarse(int a,int b,int c){far.Add(a);far.Add(b);far.Add(c);}  // ↳ Definiert die Aktion Coarse
+        public void Quad(int a,int b,int c,int d){Face(a,b,c);Face(a,c,d);}  // ↳ Definiert die Aktion Quad
+        public ArrayMesh Bake(V scale)  // ↳ Definiert Bake mit Rückgabetyp ArrayMesh
+        {  // ↳ Beginn von Bake
+            for(int i=0;i<Vertices.Count;i++) {  // ↳ Wiederholt den Schritt, solange i<Vertices.Count
+                Vertices[i]*=scale;  // ↳ Multipliziert Vertices[i] mit scale
+                Normals[i]=(Normals[i]/scale).Normalized();  // ↳ Setzt Normals[i] auf (Normals[i]/scale).Normalized()
+            }  // ↳ Ende von Zählschleife
+            using var arrays=new Godot.Collections.Array();  // ↳ Initialisiert arrays mit ein neues Objekt vom Typ Godot.Collections.Array
+            arrays.Resize((int)Mesh.ArrayType.Max);  // ↳ Ruft arrays.Resize auf
+            arrays[(int)Mesh.ArrayType.Vertex]=Vertices.ToArray();  // ↳ Setzt arrays[(int)Mesh.ArrayType… auf ein Array aus Vertices
+            arrays[(int)Mesh.ArrayType.Normal]=Normals.ToArray();  // ↳ Setzt arrays[(int)Mesh.ArrayType… auf ein Array aus Normals
+            arrays[(int)Mesh.ArrayType.Color]=colors.ToArray();  // ↳ Setzt arrays[(int)Mesh.ArrayType… auf ein Array aus colors
+            arrays[(int)Mesh.ArrayType.TexUV]=uv.ToArray();  // ↳ Setzt arrays[(int)Mesh.ArrayType… auf ein Array aus uv
+            arrays[(int)Mesh.ArrayType.Index]=indices.ToArray();  // ↳ Setzt arrays[(int)Mesh.ArrayType… auf ein Array aus indices
+            var mesh=new ArrayMesh();  // ↳ Initialisiert mesh mit ein neues Objekt vom Typ ArrayMesh
+            using var lods=new Godot.Collections.Dictionary();  // ↳ Initialisiert lods mit ein neues Objekt vom Typ Godot.Collections.Dictionary
+            if(indices.Count>far.Count && far.Count>0)lods[.011f]=far.ToArray();  // ↳ Setzt lods[.011f] auf ein Array aus far, falls indices.Count>far.Count && far.Count>0
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays,null,lods);  // ↳ Ruft mesh.AddSurfaceFromArrays auf
+            return mesh;  // ↳ Liefert mesh
+        }  // ↳ Ende von Bake
+    }  // ↳ Ende von Geometry
 
-    static ArrayMesh Fruit(string hue)
-    {
-        var m=new Geometry();
-        const int sides=17;
-        for(int j=0;j<=11;j++){
-            float a=j*PI/11;
-            for(int i=0;i<sides;i++){
-                float b=i*Tau/sides;
-                var dir=Radial(b);
-                float r=.109f*Sin(a)*(1+.09f*Cos(a)+.045f*Sin(5*b));
-                float h=.104f*Cos(a)-.143f-.021f*Pow(Cos(a),9);
-                var color=new Color(hue).Lerp(new Color(hue=="c01c19"?"fe6b25":"ffcb5e"),.28f*(1+Cos(b+a)));
-                var n=(dir*Sin(a)+Up*Cos(a)).Normalized();
-                int v=m.Add(dir*r+Up*h,n,Light(color,1,.084f),0,2);
-                if(j>0){
-                    int w=i==sides-1?v-sides+1:v+1;
-                    m.Quad(v-sides,w-sides,w,v);
-                }
-            }
-        }
-        Pedicel(m);
-        return m.Bake(V.One);
-    }
-sealed class Nursery
-    {
-        readonly int kind;
-        readonly bool wild,birch;
-        readonly Random rng;
-        readonly Geometry wood=new(),leaves=new(),bloom=new(),cuts=new();
-        readonly V[] stems=new V[6];
-        readonly Color bark,green;
-        float Range(float low,float high) => low+(high-low)*rng.NextSingle();
+    static ArrayMesh Fruit(string hue)  // ↳ Definiert Fruit mit Rückgabetyp ArrayMesh
+    {  // ↳ Beginn von Fruit
+        var m=new Geometry();  // ↳ Initialisiert m mit ein neues Objekt vom Typ Geometry
+        const int sides=17;  // ↳ Initialisiert sides mit 17
+        for(int j=0;j<=11;j++){  // ↳ Wiederholt den Schritt, solange j<=11
+            float a=j*PI/11;  // ↳ Initialisiert a mit j*PI/11
+            for(int i=0;i<sides;i++){  // ↳ Wiederholt den Schritt, solange i<sides
+                float b=i*Tau/sides;  // ↳ Initialisiert b mit i*Tau/sides
+                var dir=Radial(b);  // ↳ Initialisiert dir mit Radial(b)
+                float r=.109f*Sin(a)*(1+.09f*Cos(a)+.045f*Sin(5*b));  // ↳ Initialisiert r mit .109f*Sin(a)*(1+.09f*Cos(a)+.045f*Sin(5*b)…
+                float h=.104f*Cos(a)-.143f-.021f*Pow(Cos(a),9);  // ↳ Initialisiert h mit .104f*Cos(a)-.143f-.021f*Pow(Cos(a),9)
+                var color=new Color(hue).Lerp(new Color(hue=="c01c19"?"fe6b25":"ffcb5e"),.28f*(1+Cos(b+a)));  // ↳ Initialisiert color mit new Color(hue).Lerp(new Color(hue=…
+                var n=(dir*Sin(a)+Up*Cos(a)).Normalized();  // ↳ Initialisiert n mit (dir*Sin(a)+Up*Cos(a)).Normalized()
+                int v=m.Add(dir*r+Up*h,n,Light(color,1,.084f),0,2);  // ↳ Initialisiert v mit m.Add(dir*r+Up*h,n,Light(color,1,.084f),0…
+                if(j>0){  // ↳ Führt den Zweig aus, wenn j>0
+                    int w=i==sides-1?v-sides+1:v+1;  // ↳ Initialisiert w mit je nach i==sides-1 entweder v-sides+1 oder v+1
+                    m.Quad(v-sides,w-sides,w,v);  // ↳ Ruft m.Quad auf
+                }  // ↳ Ende von Bedingung j>0
+            }  // ↳ Ende von Zählschleife
+        }  // ↳ Ende von Zählschleife
+        Pedicel(m);  // ↳ Ruft Pedicel mit m auf
+        return m.Bake(V.One);  // ↳ Liefert m.Bake(V.One)
+    }  // ↳ Ende von Fruit
+sealed class Nursery  // ↳ Definiert die Klasse Nursery
+    {  // ↳ Beginn von Nursery
+        readonly int kind;  // ↳ Legt kind vom Typ int an
+        readonly bool wild,birch;  // ↳ Legt wild, birch vom Typ bool an
+        readonly Random rng;  // ↳ Legt rng vom Typ Random an
+        readonly Geometry wood=new(),leaves=new(),bloom=new(),cuts=new();  // ↳ Legt wood, leaves, bloom, cuts vom Typ Geometry an
+        readonly V[] stems=new V[6];  // ↳ Initialisiert stems mit new V[6]
+        readonly Color bark,green;  // ↳ Legt bark, green vom Typ Color an
+        float Range(float low,float high) => low+(high-low)*rng.NextSingle();  // ↳ Range liefert low+(high-low)*rng.NextSingle()
 
-        public Nursery(int kind,bool wild)
-        {
-            this.kind=kind;
-            this.wild=wild;
-            birch=wild&&(kind==1 || kind==4);
-            rng=new Random(7319+kind*113+(wild?67:0));
-            bark=birch?new("d8d0b9"):wild?new("66513f"):new("79503c");
-            green=new Color(kind switch{
-                0=>"638337", 1=>"678735", 2=>"4f7332", 3=>"738b39", _=>"65843d"
-            });
-        }
+        public Nursery(int kind,bool wild)  // ↳ Initialisiert eine Instanz von Nursery
+        {  // ↳ Beginn von Nursery
+            this.kind=kind;  // ↳ Setzt this.kind auf kind
+            this.wild=wild;  // ↳ Setzt this.wild auf wild
+            birch=wild&&(kind==1 || kind==4);  // ↳ Setzt birch auf wild&&(kind==1 || kind==4)
+            rng=new Random(7319+kind*113+(wild?67:0));  // ↳ Setzt rng auf ein neues Objekt vom Typ Random
+            bark=birch?new("d8d0b9"):wild?new("66513f"):new("79503c");  // ↳ Setzt bark auf je nach birch entweder new("d8d0b9") oder wild?new("66513f"…
+            green=new Color(kind switch{  // ↳ Setzt green auf ein neues Objekt vom Typ Color
+                0=>"638337", 1=>"678735", 2=>"4f7332", 3=>"738b39", _=>"65843d"  // ↳ Für 0 gilt "638337"
+            });  // ↳ Ende von Nursery
+        }  // ↳ Ende von Nursery
 
         // Connected taper sections follow a bent leader instead of a straight pole.
-        void Branch(V from,V to,float r,float end,int sides=5,bool detail=false)
-        {
-            var axis=(to-from).Normalized();
-            var tangent=axis.Cross(Abs(axis.Z)>.91f?V.Right:V.Back).Normalized();
-            var bitangent=axis.Cross(tangent);
-            int start=wood.Vertices.Count;
-            float shading=birch && rng.NextSingle()<.21f?.64f:1;
-            for(int i=0;i<sides;i++){
-                float a=i*Tau/sides;
-                var dir=tangent*Cos(a)+bitangent*Sin(a);
-                float hue=shading*Range(.78f,1.08f);
-                float ridge=1+.088f*Sin(a*5+from.Y*1.13f)+.037f*Sin(a*9+to.X);
-                int v=wood.Add(from+dir*(r*ridge),dir,Light(bark,hue,from.Y*.025f),r);
-                wood.Add(to+dir*(end*ridge),dir,Light(bark,hue*.95f,to.Y*.025f),end);
-                int next=i==sides-1?start:v+2;
-                wood.Face(v,v+1,next+1,detail);wood.Face(v,next+1,next,detail);
-            }
-        }
+        void Branch(V from,V to,float r,float end,int sides=5,bool detail=false)  // ↳ Definiert die Aktion Branch
+        {  // ↳ Beginn von Branch
+            var axis=(to-from).Normalized();  // ↳ Initialisiert axis mit (to-from).Normalized()
+            var tangent=axis.Cross(Abs(axis.Z)>.91f?V.Right:V.Back).Normalized();  // ↳ Initialisiert tangent mit axis.Cross(Abs(axis.Z)>.91f?V.Right:V.Back…
+            var bitangent=axis.Cross(tangent);  // ↳ Initialisiert bitangent mit axis.Cross(tangent)
+            int start=wood.Vertices.Count;  // ↳ Initialisiert start mit wood.Vertices.Count
+            float shading=birch && rng.NextSingle()<.21f?.64f:1;  // ↳ Initialisiert shading mit je nach birch && rng.NextSingle(… entweder .64f oder 1
+            for(int i=0;i<sides;i++){  // ↳ Wiederholt den Schritt, solange i<sides
+                float a=i*Tau/sides;  // ↳ Initialisiert a mit i*Tau/sides
+                var dir=tangent*Cos(a)+bitangent*Sin(a);  // ↳ Initialisiert dir mit tangent*Cos(a)+bitangent*Sin(a)
+                float hue=shading*Range(.78f,1.08f);  // ↳ Initialisiert hue mit shading*Range(.78f,1.08f)
+                float ridge=1+.088f*Sin(a*5+from.Y*1.13f)+.037f*Sin(a*9+to.X);  // ↳ Initialisiert ridge mit 1+.088f*Sin(a*5+from.Y*1.13f)+.037f*Sin…
+                int v=wood.Add(from+dir*(r*ridge),dir,Light(bark,hue,from.Y*.025f),r);  // ↳ Initialisiert v mit wood.Add(from+dir*(r*ridge),dir,Light(bark…
+                wood.Add(to+dir*(end*ridge),dir,Light(bark,hue*.95f,to.Y*.025f),end);  // ↳ Ergänzt to+dir*(end*ridge) in wood
+                int next=i==sides-1?start:v+2;  // ↳ Initialisiert next mit je nach i==sides-1 entweder start oder v+2
+                wood.Face(v,v+1,next+1,detail);wood.Face(v,next+1,next,detail);  // ↳ Ruft wood.Face auf
+            }  // ↳ Ende von Zählschleife
+        }  // ↳ Ende von Branch
 
-        void Petals(V at,V near)
-        {
-            var normal=(near+Up*.75f).Normalized();
-            var side=normal.Cross(Abs(normal.Z)>.91f?V.Right:V.Back).Normalized();
-            var tilt=normal.Cross(side);
-            var centre=Light(new("f4b863"),1,0);
-            float blush=.5f+.5f*Sin(29*at.X+12*at.Z);
-            var edge=Light(new Color("fff7ec").Lerp(new("f9b9be"),blush*.68f),1,.86f);
-            int mid=bloom.Add(at,normal,centre);
-            for(int j=0;j<5;j++) {
-                float a=j*Tau/5+blush;
-                var rad=side*Cos(a)+tilt*Sin(a);
-                float r=.052f+.009f*Sin(a*3+at.Y);
-                var w=normal.Cross(rad)*(.48f*r);
-                var p=at+rad*r+normal*(.017f+.009f*Cos(a));
-                var shoulder=at.Lerp(p,.73f);
-                int v=bloom.Add(shoulder-w,(normal+rad*.31f).Normalized(),edge);
-                bloom.Add(shoulder+w,(normal-rad*.33f).Normalized(),edge);
-                bloom.Add(p+normal*.003f,normal,edge);
-                bloom.Add(at+rad*.018f+normal*.011f,normal,Light(new("ffe0d3"),.97f,.38f));
-                bloom.Face(mid,v,v+3,true);bloom.Face(mid,v+3,v+1,true);
-                bloom.Face(v,v+2,v+3,true);bloom.Face(v+3,v+2,v+1,true);
-                bloom.Coarse(mid,v,v+1);
-                int u=bloom.Add(at+rad*.009f+normal*.023f,normal,Light(new("ffce56"),1,.39f));
-                bloom.Add(at+rad*.009f+normal*.024f+w*.12f,normal,centre);
-                bloom.Face(mid,u,u+1,true);
-            }
-        }
+        void Petals(V at,V near)  // ↳ Definiert die Aktion Petals
+        {  // ↳ Beginn von Petals
+            var normal=(near+Up*.75f).Normalized();  // ↳ Initialisiert normal mit (near+Up*.75f).Normalized()
+            var side=normal.Cross(Abs(normal.Z)>.91f?V.Right:V.Back).Normalized();  // ↳ Initialisiert side mit normal.Cross(Abs(normal.Z)>.91f?V.Right:V…
+            var tilt=normal.Cross(side);  // ↳ Initialisiert tilt mit normal.Cross(side)
+            var centre=Light(new("f4b863"),1,0);  // ↳ Initialisiert centre mit Light(new("f4b863"),1,0)
+            float blush=.5f+.5f*Sin(29*at.X+12*at.Z);  // ↳ Initialisiert blush mit .5f+.5f*Sin(29*at.X+12*at.Z)
+            var edge=Light(new Color("fff7ec").Lerp(new("f9b9be"),blush*.68f),1,.86f);  // ↳ Initialisiert edge mit Light(new Color("fff7ec").Lerp(new…
+            int mid=bloom.Add(at,normal,centre);  // ↳ Initialisiert mid mit bloom.Add(at,normal,centre)
+            for(int j=0;j<5;j++) {  // ↳ Wiederholt den Schritt, solange j<5
+                float a=j*Tau/5+blush;  // ↳ Initialisiert a mit j*Tau/5+blush
+                var rad=side*Cos(a)+tilt*Sin(a);  // ↳ Initialisiert rad mit side*Cos(a)+tilt*Sin(a)
+                float r=.052f+.009f*Sin(a*3+at.Y);  // ↳ Initialisiert r mit .052f+.009f*Sin(a*3+at.Y)
+                var w=normal.Cross(rad)*(.48f*r);  // ↳ Initialisiert w mit normal.Cross(rad)*(.48f*r)
+                var p=at+rad*r+normal*(.017f+.009f*Cos(a));  // ↳ Initialisiert p mit at+rad*r+normal*(.017f+.009f*Cos(a))
+                var shoulder=at.Lerp(p,.73f);  // ↳ Initialisiert shoulder mit at.Lerp(p,.73f)
+                int v=bloom.Add(shoulder-w,(normal+rad*.31f).Normalized(),edge);  // ↳ Initialisiert v mit bloom.Add(shoulder-w,(normal+rad*.31f)…
+                bloom.Add(shoulder+w,(normal-rad*.33f).Normalized(),edge);  // ↳ Ergänzt shoulder+w in bloom
+                bloom.Add(p+normal*.003f,normal,edge);  // ↳ Ergänzt p+normal*.003f in bloom
+                bloom.Add(at+rad*.018f+normal*.011f,normal,Light(new("ffe0d3"),.97f,.38f));  // ↳ Ergänzt at+rad*.018f+normal*.011f in bloom
+                bloom.Face(mid,v,v+3,true);bloom.Face(mid,v+3,v+1,true);  // ↳ Ruft bloom.Face auf
+                bloom.Face(v,v+2,v+3,true);bloom.Face(v+3,v+2,v+1,true);  // ↳ Ruft bloom.Face auf
+                bloom.Coarse(mid,v,v+1);  // ↳ Ruft bloom.Coarse auf
+                int u=bloom.Add(at+rad*.009f+normal*.023f,normal,Light(new("ffce56"),1,.39f));  // ↳ Initialisiert u mit bloom.Add(at+rad*.009f+normal*.023f,normal…
+                bloom.Add(at+rad*.009f+normal*.024f+w*.12f,normal,centre);  // ↳ Ergänzt at+rad*.009f+normal*.024f+w*.12f in bloom
+                bloom.Face(mid,u,u+1,true);  // ↳ Ruft bloom.Face auf
+            }  // ↳ Ende von Zählschleife
+        }  // ↳ Ende von Petals
 
-        void Leaf(V start,V ray,V outward,Color tint,float warmth)
-        {
-            var lateral=ray.Cross(Up).Normalized();
-            var normal=(Up*.79f+outward*.52f+lateral*Range(-.49f,.49f)).Normalized();
-            float size=ray.Length();
-            var width=lateral*size*(birch?.344f:.253f);
-            var fold=Up*Range(.012f,.056f);
-            float tilt=Sin(73.31f*start.Y+18.19f*start.Z);
-            float shade=.67f+.24f*Math.Clamp(start.Y*.23f,0,1)+.09f*normal.Y;
+        void Leaf(V start,V ray,V outward,Color tint,float warmth)  // ↳ Definiert die Aktion Leaf
+        {  // ↳ Beginn von Leaf
+            var lateral=ray.Cross(Up).Normalized();  // ↳ Initialisiert lateral mit ray.Cross(Up).Normalized()
+            var normal=(Up*.79f+outward*.52f+lateral*Range(-.49f,.49f)).Normalized();  // ↳ Initialisiert normal mit (Up*.79f+outward*.52f+lateral*Range(-.49f,…
+            float size=ray.Length();  // ↳ Initialisiert size mit ray.Length()
+            var width=lateral*size*(birch?.344f:.253f);  // ↳ Initialisiert width mit lateral*size*(birch?.344f:.253f)
+            var fold=Up*Range(.012f,.056f);  // ↳ Initialisiert fold mit Up*Range(.012f,.056f)
+            float tilt=Sin(73.31f*start.Y+18.19f*start.Z);  // ↳ Initialisiert tilt mit Sin(73.31f*start.Y+18.19f*start.Z)
+            float shade=.67f+.24f*Math.Clamp(start.Y*.23f,0,1)+.09f*normal.Y;  // ↳ Initialisiert shade mit .67f+.24f*Math.Clamp(start.Y*.23f,0,1)+…
             // Keep the petiole pivot and the broadest part of the blade in
             // both index buffers. Recess the midrib between rolled shoulders.
-            int leaf=leaves.Add(start,normal,Light(tint,.54f*shade,0),warmth);
-            for(int i=1;i<=3;i++){
-                float t=.244f*i;
-                float spread=birch?(i==1?1.17f:i==2?.82f:.49f):i==1?.76f:i==2?1:.73f;
-                var centre=start+ray*t+fold*(.79f*Sin(PI*t))+lateral*(.084f*size*tilt*Sin(PI*t));
-                var side=width*spread+Up*(size*.074f*tilt*(2*t-.44f));
-                var roll=fold*(i==2?.28f:.19f)+Up*(tilt*.027f*size*Cos(13*t));
-                var vein=Light(tint,(.87f+.37f*t)*shade,t);
-                int v=leaves.Add(centre+side+roll,(normal-lateral*.34f).Normalized(),Light(tint,(.69f+.47f*t)*shade,t),warmth,1);
-                leaves.Add(centre,normal,vein,warmth);
-                leaves.Add(centre-side+roll,(normal+lateral*.28f).Normalized(),Light(tint,(.78f+.37f*t)*shade,t),warmth,-1);
-                if(i==1){
-                    leaves.Face(leaf,v,v+1,true);
-                    leaves.Face(leaf,v+1,v+2,true);
-                }else for(int k=0;k<2;k++){
-                    leaves.Face(v+k-3,v+k,v+k+1,true);
-                    leaves.Face(v+k+1,v+k-2,v+k-3,true);
-                }
-            }
-            int tip=leaves.Add(start+ray,normal,Light(tint,1.21f*shade,1),warmth);
-            leaves.Face(tip-3,tip,tip-2,true);leaves.Face(tip-2,tip,tip-1,true);
-            leaves.Coarse(leaf,leaf+4,leaf+6);
-            leaves.Coarse(leaf+4,tip,leaf+6);
-        }
+            int leaf=leaves.Add(start,normal,Light(tint,.54f*shade,0),warmth);  // ↳ Initialisiert leaf mit leaves.Add(start,normal,Light(tint,…
+            for(int i=1;i<=3;i++){  // ↳ Wiederholt den Schritt, solange i<=3
+                float t=.244f*i;  // ↳ Initialisiert t mit .244f*i
+                float spread=birch?(i==1?1.17f:i==2?.82f:.49f):i==1?.76f:i==2?1:.73f;  // ↳ Initialisiert spread mit je nach birch entweder (i==1?1.17f:i==2?… oder i==1?.76f:i==2?1:…
+                var centre=start+ray*t+fold*(.79f*Sin(PI*t))+lateral*(.084f*size*tilt*Sin(PI*t));  // ↳ Initialisiert centre mit start+ray*t+fold*(.79f*Sin(PI*t))+lateral*…
+                var side=width*spread+Up*(size*.074f*tilt*(2*t-.44f));  // ↳ Initialisiert side mit width*spread+Up*(size*.074f*tilt*(2*t-.44f…
+                var roll=fold*(i==2?.28f:.19f)+Up*(tilt*.027f*size*Cos(13*t));  // ↳ Initialisiert roll mit fold*(i==2?.28f:.19f)+Up*(tilt*…
+                var vein=Light(tint,(.87f+.37f*t)*shade,t);  // ↳ Initialisiert vein mit Light(tint,(.87f+.37f*t)*shade,t)
+                int v=leaves.Add(centre+side+roll,(normal-lateral*.34f).Normalized(),Light(tint,(.69f+.47f*t)*shade,t),warmth,1);  // ↳ Initialisiert v mit leaves.Add(centre+side+roll,…
+                leaves.Add(centre,normal,vein,warmth);  // ↳ Ergänzt centre in leaves
+                leaves.Add(centre-side+roll,(normal+lateral*.28f).Normalized(),Light(tint,(.78f+.37f*t)*shade,t),warmth,-1);  // ↳ Ergänzt centre-side+roll in leaves
+                if(i==1){  // ↳ Führt den Zweig aus, wenn i==1
+                    leaves.Face(leaf,v,v+1,true);  // ↳ Ruft leaves.Face auf
+                    leaves.Face(leaf,v+1,v+2,true);  // ↳ Ruft leaves.Face auf
+                }else for(int k=0;k<2;k++){  // ↳ Ende von Bedingung i==1
+                    leaves.Face(v+k-3,v+k,v+k+1,true);  // ↳ Ruft leaves.Face auf
+                    leaves.Face(v+k+1,v+k-2,v+k-3,true);  // ↳ Ruft leaves.Face auf
+                }  // ↳ Ende von Zählschleife
+            }  // ↳ Ende von Zählschleife
+            int tip=leaves.Add(start+ray,normal,Light(tint,1.21f*shade,1),warmth);  // ↳ Initialisiert tip mit leaves.Add(start+ray,normal,Light(tint,1…
+            leaves.Face(tip-3,tip,tip-2,true);leaves.Face(tip-2,tip,tip-1,true);  // ↳ Ruft leaves.Face auf
+            leaves.Coarse(leaf,leaf+4,leaf+6);  // ↳ Ruft leaves.Coarse auf
+            leaves.Coarse(leaf+4,tip,leaf+6);  // ↳ Ruft leaves.Coarse auf
+        }  // ↳ Ende von Leaf
 
-        void Spray(V basePoint,V tip,float warmth)
-        {
-            var outward=(tip-basePoint).Normalized();
-            Branch(basePoint,tip,.013f,.004f,3);
-            float shade=Range(.78f,1.15f)*(.95f+.12f*outward.Y);
-            int blades=12+(int)(5.95f*Abs(Sin(13*tip.Y+11*tip.X)));
-            for(int i=0;i<blades;i++){
-                float t=.1f+.9f*i/(blades-1);
-                float a=i*Golden+warmth*Tau;
-                var side=Radial(a);
-                var start=basePoint.Lerp(tip,t);
-                var ray=side*Range(.098f,.209f)+outward*.063f+Up*Range(birch?-.192f:-.098f,.116f);
-                ray*=1.05f+.185f*Sin(3.43f*i+warmth*Tau);
-                Leaf(start,ray,(outward+side*.4f).Normalized(),Light(green,shade*Range(.81f,1.11f)),warmth);
-            }
-            if(rng.NextSingle()<.61f){
-                var a=tip+outward*.147f;
-                var b=a+outward*.038f+Up*.089f;
-                Branch(tip,a,.006f,.003f,3);
-                Branch(a,b,.003f,.002f,3);
-                Petals(a,outward);
-                Petals(b,outward);
-            }
-        }
+        void Spray(V basePoint,V tip,float warmth)  // ↳ Definiert die Aktion Spray
+        {  // ↳ Beginn von Spray
+            var outward=(tip-basePoint).Normalized();  // ↳ Initialisiert outward mit (tip-basePoint).Normalized()
+            Branch(basePoint,tip,.013f,.004f,3);  // ↳ Ruft Branch auf
+            float shade=Range(.78f,1.15f)*(.95f+.12f*outward.Y);  // ↳ Initialisiert shade mit Range(.78f,1.15f)*(.95f+.12f*outward.Y)
+            int blades=12+(int)(5.95f*Abs(Sin(13*tip.Y+11*tip.X)));  // ↳ Initialisiert blades mit 12+(int)(5.95f*Abs(Sin(13*tip.Y+11*tip.X))…
+            for(int i=0;i<blades;i++){  // ↳ Wiederholt den Schritt, solange i<blades
+                float t=.1f+.9f*i/(blades-1);  // ↳ Initialisiert t mit .1f+.9f*i/(blades-1)
+                float a=i*Golden+warmth*Tau;  // ↳ Initialisiert a mit i*Golden+warmth*Tau
+                var side=Radial(a);  // ↳ Initialisiert side mit Radial(a)
+                var start=basePoint.Lerp(tip,t);  // ↳ Initialisiert start mit basePoint.Lerp(tip,t)
+                var ray=side*Range(.098f,.209f)+outward*.063f+Up*Range(birch?-.192f:-.098f,.116f);  // ↳ Initialisiert ray mit side*Range(.098f,.209f)+outward*.063f…
+                ray*=1.05f+.185f*Sin(3.43f*i+warmth*Tau);  // ↳ Multipliziert ray mit 1.05f+.185f*Sin(3.43f*i…
+                Leaf(start,ray,(outward+side*.4f).Normalized(),Light(green,shade*Range(.81f,1.11f)),warmth);  // ↳ Ruft Leaf auf
+            }  // ↳ Ende von Zählschleife
+            if(rng.NextSingle()<.61f){  // ↳ Führt den Zweig aus, wenn rng.NextSingle()<.61f
+                var a=tip+outward*.147f;  // ↳ Initialisiert a mit tip+outward*.147f
+                var b=a+outward*.038f+Up*.089f;  // ↳ Initialisiert b mit a+outward*.038f+Up*.089f
+                Branch(tip,a,.006f,.003f,3);  // ↳ Ruft Branch auf
+                Branch(a,b,.003f,.002f,3);  // ↳ Ruft Branch auf
+                Petals(a,outward);  // ↳ Ruft Petals auf
+                Petals(b,outward);  // ↳ Ruft Petals auf
+            }  // ↳ Ende von Bedingung rng.NextSingle()<.61f
+        }  // ↳ Ende von Spray
 
-        void Tuft(V centre,V along,float hue)
-        {
-            for(int k=0;k<6;k++){
-                var direction=Radial(k*Golden+hue*Tau);
-                var tip=centre+direction*Range(.33f,.57f)+along*.14f+
-                    Up*(Range(-.15f,.18f)+(k%2==0?.33f:birch?-.63f:-.34f));
-                Spray(centre,tip,Math.Clamp(hue+Range(-.18f,.18f),0,1));
-            }
-        }
+        void Tuft(V centre,V along,float hue)  // ↳ Definiert die Aktion Tuft
+        {  // ↳ Beginn von Tuft
+            for(int k=0;k<6;k++){  // ↳ Wiederholt den Schritt, solange k<6
+                var direction=Radial(k*Golden+hue*Tau);  // ↳ Initialisiert direction mit Radial(k*Golden+hue*Tau)
+                var tip=centre+direction*Range(.33f,.57f)+along*.14f+  // ↳ Initialisiert tip mit centre+direction*Range(.33f,.57f)+along*…
+                    Up*(Range(-.15f,.18f)+(k%2==0?.33f:birch?-.63f:-.34f));  // ↳ Verknüpft die Teilausdrücke mit *
+                Spray(centre,tip,Math.Clamp(hue+Range(-.18f,.18f),0,1));  // ↳ Ruft Spray auf
+            }  // ↳ Ende von Zählschleife
+        }  // ↳ Ende von Tuft
 
-        void Cut(V p,V axis,float radius)
-        {
-            axis=axis.Normalized();
-            var x=axis.Cross(Up).Normalized();
-            var y=x.Cross(axis);
-            var q=p+axis*.211f;
-            int cap=cuts.Add(q,axis,new("f4c478"));
-            for(int k=0;k<9;k++){
-                var dir=x*Cos(k*Tau/8)+y*Sin(k*Tau/8);
-                int a=cuts.Add(p+dir*radius,dir,bark);
-                cuts.Add(q+dir*radius*.81f,dir,bark);
-                cuts.Add(q+dir*radius*.81f,axis,new("c6854a"));
-                if(k>0){
-                    cuts.Quad(a-3,a-2,a+1,a);
-                    cuts.Face(cap,a-1,a+2);
-                }
-            }
-        }
+        void Cut(V p,V axis,float radius)  // ↳ Definiert die Aktion Cut
+        {  // ↳ Beginn von Cut
+            axis=axis.Normalized();  // ↳ Setzt axis auf axis.Normalized()
+            var x=axis.Cross(Up).Normalized();  // ↳ Initialisiert x mit axis.Cross(Up).Normalized()
+            var y=x.Cross(axis);  // ↳ Initialisiert y mit x.Cross(axis)
+            var q=p+axis*.211f;  // ↳ Initialisiert q mit p+axis*.211f
+            int cap=cuts.Add(q,axis,new("f4c478"));  // ↳ Initialisiert cap mit cuts.Add(q,axis,new("f4c478"))
+            for(int k=0;k<9;k++){  // ↳ Wiederholt den Schritt, solange k<9
+                var dir=x*Cos(k*Tau/8)+y*Sin(k*Tau/8);  // ↳ Initialisiert dir mit x*Cos(k*Tau/8)+y*Sin(k*Tau/8)
+                int a=cuts.Add(p+dir*radius,dir,bark);  // ↳ Initialisiert a mit cuts.Add(p+dir*radius,dir,bark)
+                cuts.Add(q+dir*radius*.81f,dir,bark);  // ↳ Ergänzt q+dir*radius*.81f in cuts
+                cuts.Add(q+dir*radius*.81f,axis,new("c6854a"));  // ↳ Ergänzt q+dir*radius*.81f in cuts
+                if(k>0){  // ↳ Führt den Zweig aus, wenn k>0
+                    cuts.Quad(a-3,a-2,a+1,a);  // ↳ Ruft cuts.Quad auf
+                    cuts.Face(cap,a-1,a+2);  // ↳ Ruft cuts.Face auf
+                }  // ↳ Ende von Bedingung k>0
+            }  // ↳ Ende von Zählschleife
+        }  // ↳ Ende von Cut
 
-        public Tree Grow()
-        {
-            var lean=Radial(Range(0,Tau));
-            float width=birch?.133f:wild?.25f:.185f;
-            var elbow=Up*.72f+lean*.119f;
-            var fork=Up*1.35f-lean*.048f;
-            Branch(-Up*.12f,elbow,width*1.38f,width,11);
-            Branch(elbow-Up*.066f,fork,width*1.09f,width*.91f,9);
-            for(int i=0;i<5;i++)
-                Branch(Up*.27f+lean*.05f,Radial(i*Tau/5)*width*2.83f-Up*.081f,
-                       width*.76f,.04f,6);
-            V previous=fork;
-            float phase=Range(.79f,1.79f);
-            for(int i=0;i<10;i++) {
-                float t=i/10f;
-                V centre=fork+Up*(t*2.97f+.25f)+Radial(i*.75f)*.185f;
-                Branch(previous-Up*.081f,centre,width*(.92f-.76f*t),width*(.85f-.76f*t),7);
-                previous=centre;
-                float angle=phase+i*Golden;
-                var outward=Radial(angle);
-                var tangent=outward.Cross(Up);
-                float radius=(1.68f-(wild?.32f:.66f)*Pow(t,2))*Range(.92f,1.08f);
-                var joint=centre+outward*(radius*.52f)+tangent*Range(-.29f,.29f)+Up*Range(.23f,.58f);
-                var end=joint+outward*(radius*.42f)+Up*Range(.28f,.62f);
-                float branch=width*(.64f-.4f*t);
-                Branch(centre, joint,branch,branch*.63f,7);
-                if(i%2==0)Cut(joint,tangent+outward*.39f+Up*.77f,branch*.52f);
-                Branch(joint-outward*.041f,end,branch*.68f,branch*.38f);
-                for(int k=-1;k<=1;k++){
-                    var begin=k==0?end:joint.Lerp(end,.29f);
-                    var sprig=begin+outward*(k==0?.21f:.23f)+tangent*(k*.73f)+Up*Range(.13f,.66f);
-                    Branch(begin,sprig,branch*.47f,.019f);
-                    Tuft(sprig,outward,Range(.07f,.93f));
-                }
-                if(i<6){
-                    var stem=end+outward*.56f-Up*(i%2==0?.39f:.16f);
-                    Branch(end,stem,.032f,.012f,5);
-                    stems[i]=stem;
-                    for(int j=0;j<12;j++){
-                        var start=end.Lerp(stem,(j+.3f)/12);
-                        var ray=Radial(j*Golden)*.216f+Up*.093f;
-                        Leaf(start,ray,outward,green,.51f);
-                    }
-                }
-            }
-            Tuft(previous,Up,.68f);
-            var tip=previous+Up*.63f;
-            Branch(previous,tip,.032f,.009f,4);
-            Tuft(tip,Up,.94f);
+        public Tree Grow()  // ↳ Definiert Grow mit Rückgabetyp Tree
+        {  // ↳ Beginn von Grow
+            var lean=Radial(Range(0,Tau));  // ↳ Initialisiert lean mit Radial(Range(0,Tau))
+            float width=birch?.133f:wild?.25f:.185f;  // ↳ Initialisiert width mit je nach birch entweder .133f oder wild?.25f:.185f
+            var elbow=Up*.72f+lean*.119f;  // ↳ Initialisiert elbow mit Up*.72f+lean*.119f
+            var fork=Up*1.35f-lean*.048f;  // ↳ Initialisiert fork mit Up*1.35f-lean*.048f
+            Branch(-Up*.12f,elbow,width*1.38f,width,11);  // ↳ Ruft Branch auf
+            Branch(elbow-Up*.066f,fork,width*1.09f,width*.91f,9);  // ↳ Ruft Branch auf
+            for(int i=0;i<5;i++)  // ↳ Wiederholt den Schritt, solange i<5
+                Branch(Up*.27f+lean*.05f,Radial(i*Tau/5)*width*2.83f-Up*.081f,  // ↳ Ruft Branch auf
+                       width*.76f,.04f,6);  // ↳ Übergibt width*.76f
+            V previous=fork;  // ↳ Initialisiert previous mit fork
+            float phase=Range(.79f,1.79f);  // ↳ Initialisiert phase mit Range(.79f,1.79f)
+            for(int i=0;i<10;i++) {  // ↳ Wiederholt den Schritt, solange i<10
+                float t=i/10f;  // ↳ Initialisiert t mit i/10f
+                V centre=fork+Up*(t*2.97f+.25f)+Radial(i*.75f)*.185f;  // ↳ Initialisiert centre mit fork+Up*(t*2.97f+.25f)+Radial(i*.75f)*…
+                Branch(previous-Up*.081f,centre,width*(.92f-.76f*t),width*(.85f-.76f*t),7);  // ↳ Ruft Branch auf
+                previous=centre;  // ↳ Setzt previous auf centre
+                float angle=phase+i*Golden;  // ↳ Initialisiert angle mit phase+i*Golden
+                var outward=Radial(angle);  // ↳ Initialisiert outward mit Radial(angle)
+                var tangent=outward.Cross(Up);  // ↳ Initialisiert tangent mit outward.Cross(Up)
+                float radius=(1.68f-(wild?.32f:.66f)*Pow(t,2))*Range(.92f,1.08f);  // ↳ Initialisiert radius mit (1.68f-(wild?.32f:.66f)*Pow(t,2))*Range(…
+                var joint=centre+outward*(radius*.52f)+tangent*Range(-.29f,.29f)+Up*Range(.23f,.58f);  // ↳ Initialisiert joint mit centre+outward*(radius*.52f)+tangent*Range…
+                var end=joint+outward*(radius*.42f)+Up*Range(.28f,.62f);  // ↳ Initialisiert end mit joint+outward*(radius*.42f)+Up*Range(.28f,…
+                float branch=width*(.64f-.4f*t);  // ↳ Initialisiert branch mit width*(.64f-.4f*t)
+                Branch(centre, joint,branch,branch*.63f,7);  // ↳ Ruft Branch auf
+                if(i%2==0)Cut(joint,tangent+outward*.39f+Up*.77f,branch*.52f);  // ↳ Ruft Cut auf, falls i%2==0
+                Branch(joint-outward*.041f,end,branch*.68f,branch*.38f);  // ↳ Ruft Branch auf
+                for(int k=-1;k<=1;k++){  // ↳ Wiederholt den Schritt, solange k<=1
+                    var begin=k==0?end:joint.Lerp(end,.29f);  // ↳ Initialisiert begin mit je nach k==0 entweder end oder joint.Lerp(end,…
+                    var sprig=begin+outward*(k==0?.21f:.23f)+tangent*(k*.73f)+Up*Range(.13f,.66f);  // ↳ Initialisiert sprig mit begin+outward*(k==0?.21f:.23f)+tangent*(k*…
+                    Branch(begin,sprig,branch*.47f,.019f);  // ↳ Ruft Branch auf
+                    Tuft(sprig,outward,Range(.07f,.93f));  // ↳ Ruft Tuft auf
+                }  // ↳ Ende von Zählschleife
+                if(i<6){  // ↳ Führt den Zweig aus, wenn i<6
+                    var stem=end+outward*.56f-Up*(i%2==0?.39f:.16f);  // ↳ Initialisiert stem mit end+outward*.56f-Up*(i%2==0?.39f:.16f)
+                    Branch(end,stem,.032f,.012f,5);  // ↳ Ruft Branch auf
+                    stems[i]=stem;  // ↳ Setzt stems[i] auf stem
+                    for(int j=0;j<12;j++){  // ↳ Wiederholt den Schritt, solange j<12
+                        var start=end.Lerp(stem,(j+.3f)/12);  // ↳ Initialisiert start mit end.Lerp(stem,(j+.3f)/12)
+                        var ray=Radial(j*Golden)*.216f+Up*.093f;  // ↳ Initialisiert ray mit Radial(j*Golden)*.216f+Up*.093f
+                        Leaf(start,ray,outward,green,.51f);  // ↳ Ruft Leaf auf
+                    }  // ↳ Ende von Zählschleife
+                }  // ↳ Ende von Bedingung i<6
+            }  // ↳ Ende von Zählschleife
+            Tuft(previous,Up,.68f);  // ↳ Ruft Tuft auf
+            var tip=previous+Up*.63f;  // ↳ Initialisiert tip mit previous+Up*.63f
+            Branch(previous,tip,.032f,.009f,4);  // ↳ Ruft Branch auf
+            Tuft(tip,Up,.94f);  // ↳ Ruft Tuft auf
 
             // Tight radial bounds keep neighbouring trees and roofs predictable.
-            float radiusTarget=wild?(birch?2.79f:3.4f+kind*.103f):2.53f+kind*.075f;
-            float top=wild?(birch?8.34f:7.46f+kind*.235f):5.19f+kind*.13f;
-            float maximum=0,height=0;
-            foreach(var p in leaves.Vertices){
-                maximum=Max(maximum,p.X*p.X+p.Z*p.Z);
-                height=Max(height,p.Y);
-            }
-            var scale=new V(radiusTarget/Sqrt(maximum),top/height,radiusTarget/Sqrt(maximum));
-            for(int i=0;i<stems.Length;i++)stems[i]*=scale;
-            return new(wood.Bake(scale),leaves.Bake(scale),bloom.Bake(scale),cuts.Bake(scale),stems);
-        }
-    }
-}
+            float radiusTarget=wild?(birch?2.79f:3.4f+kind*.103f):2.53f+kind*.075f;  // ↳ Initialisiert radiusTarget mit je nach wild entweder (birch?2.79f:3.4f… oder 2.53f+kind*.075f
+            float top=wild?(birch?8.34f:7.46f+kind*.235f):5.19f+kind*.13f;  // ↳ Initialisiert top mit je nach wild entweder (birch?8.34f:7… oder 5.19f+kind*.13f
+            float maximum=0,height=0;  // ↳ Legt maximum, height vom Typ float an
+            foreach(var p in leaves.Vertices){  // ↳ Verarbeitet jedes p aus leaves.Vertices
+                maximum=Max(maximum,p.X*p.X+p.Z*p.Z);  // ↳ Setzt maximum auf Max(maximum,p.X*p.X+p.Z*p.Z)
+                height=Max(height,p.Y);  // ↳ Setzt height auf Max(height,p.Y)
+            }  // ↳ Ende von Schleife über leaves.Vertices
+            var scale=new V(radiusTarget/Sqrt(maximum),top/height,radiusTarget/Sqrt(maximum));  // ↳ Initialisiert scale mit ein neues Objekt vom Typ V
+            for(int i=0;i<stems.Length;i++)stems[i]*=scale;  // ↳ Wiederholt den Schritt, solange i<stems.Length
+            return new(wood.Bake(scale),leaves.Bake(scale),bloom.Bake(scale),cuts.Bake(scale),stems);  // ↳ Liefert eine neue Instanz mit (wood.Bake(scale),leaves.Bake(scale),bloom…
+        }  // ↳ Ende von Grow
+    }  // ↳ Ende von Nursery
+}  // ↳ Ende von OrchardTree
