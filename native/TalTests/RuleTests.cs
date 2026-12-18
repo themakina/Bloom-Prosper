@@ -2,8 +2,8 @@ using Tal;
 using Bloom;
 
 // Betriebsregeln (BP-079.01): Auslöser, Grenzen, Tageslimit, volle Stunde, Verlauf, Abschalten, Entfernen, Speichern
-// und Laden, Ablehnung ungültiger Spielstände, Vorschläge, Kostenlimit, Vertretung bei Ausfall, fehlende Vertragsware
-// und das volle Lager mit Einkochen oder Verkauf.
+// und Laden, Ablehnung ungültiger Spielstände, Vorschläge, Kostenlimit, Vertretung bei Ausfall, fehlende Vertragsware,
+// das volle Lager mit Einkochen oder Verkauf und angesagter Frost mit Vlies.
 static class RuleTests
 {
     static void Check(bool ok,string detail){if(!ok)throw new Exception("Betriebsregeln · "+detail);}
@@ -100,7 +100,94 @@ static class RuleTests
         string list=SeedList();
         string stale=Stale();
         string room=Room();
-        Console.WriteLine($"OK BETRIEBSREGELN · {v.FarmRules.Count} Regeln · {v.RuleLog.Count} Einträge im Verlauf · Auslöser Feuchte, Saatvorrat, Ernte, Brunnen, Lager, Kasse, Ausfall und Vertrag · Tageslimit und volle Stunde · ruhend und entfernt · nach dem Laden gleich · ungültiger Spielstand abgelehnt · {acts} · {cover} · {deal} · {day} · {list} · {stale} · {room}");
+        string frost=Frost();
+        Console.WriteLine($"OK BETRIEBSREGELN · {v.FarmRules.Count} Regeln · {v.RuleLog.Count} Einträge im Verlauf · Auslöser Feuchte, Saatvorrat, Ernte, Brunnen, Lager, Kasse, Ausfall, Vertrag und Frost · Tageslimit und volle Stunde · ruhend und entfernt · nach dem Laden gleich · ungültiger Spielstand abgelehnt · {acts} · {cover} · {deal} · {day} · {list} · {stale} · {room} · {frost}");
+    }
+
+    // Angesagter Frost (Abschnitt 6: „Wenn Frost angekündigt ist, priorisiere empfindliche Pflanzen.“): Im zweiten Frühling
+    // unter klarem Himmel meldet die Regel die gefährdeten Beete und schlägt Vlies vor, dieselben Beete zum selben Preis wie
+    // das Angebot der Wirkungskette Spätfrost. Selbst legt sie nur so viel, wie das Kostenlimit bezahlt, der Rest wird ein
+    // Vorschlag. Liegt inzwischen Vlies von Hand, entfällt der Vorschlag, statt mehr Vlies als nötig zu legen.
+    static string Frost(){
+        var v=Valley.Create(263);v.F.Money=400;
+        Check(!v.AddRule("frost",0).Ok&&!v.AddRule("frost",51).Ok&&v.S.Rules==null,"Grenzen für Frost");
+        // Vier Freilandbeete wie in der Frostprobe im Hofbuch, ein Jahr mit Regen an jedem dritten Tag, sonst Wolken.
+        Work(v,v.Area("hoe",new(-8,0),new(-2,0)));
+        var beds=v.F.Tiles.Where(t=>v.By(t.Id)?.Kind=="bed").Take(4).Select(t=>t.Id).ToArray();
+        Check(beds.Length==4,"Vier Beete für die Frostregel");
+        while(v.F.Day<56){v.F.Forecast=v.F.Day%3==0?"rain":"cloud";var night=v.Finish();Check(night.Ok,night.Message);}
+        v.F.Forecast="sun";Check(v.Finish().Ok,"Klarer Himmel");
+        Check(v.F.Year==2&&v.F.Season==0&&v.F.Weather=="sun"&&!v.FrostGrace,"Zweiter Frühling");
+        string[] crops=["tomato","zucchini","carrot","lettuce"];
+        for(int i=0;i<4;i++){
+            var at=v.By(beds[i])!.At;
+            if(v.F.Find(beds[i])!.Weed)Work(v,v.Order("weed",at));
+            Work(v,v.Buy(crops[i]));Work(v,v.Order("sow",at,crops[i]));
+            if(!v.Game.Wet(v.F.Find(beds[i])!))Work(v,v.Order("water",at));
+        }
+        var (low,stage)=v.FrostTonight;
+        int threat=v.F.Tiles.Count(v.FrostThreat);
+        Check(stage>=2&&threat>=2&&v.FrostThreat(v.F.Find(beds[0])!),$"Frost angesagt · {low} °C, Stufe {stage}, {threat} Beete gefährdet");
+        // Erwartung aus dem Angebot der Wirkungskette: so viele Beete in seiner Reihenfolge, dass jedes gefährdete darunter liegt.
+        int Need(Valley f){
+            var order=f.FleeceOffer(f.FleeceOffer(1).Room).Sites;int n=0;
+            for(int i=0;i<order.Count;i++)if(f.FrostThreat(f.F.Find(order[i])!))n=i+1;
+            return n;
+        }
+        int need=Need(v);
+        var hand=v.FleeceOffer(need);
+        int first=hand.Sites.First(id=>v.FrostThreat(v.F.Find(id)!));
+        Check(need>=threat&&hand.Ok&&hand.Cost==need*FrostLedger.Fee,"Vlies von Hand möglich");
+        var before=Reload(v);
+        Check(v.AddRule("frost",threat+1,1,"ask").Ok&&v.CheckRules()==0&&v.RemoveRule(v.FarmRules[^1].Id).Ok,"Weniger gefährdete Beete als die Grenze");
+        Check(v.AddRule("frost",1,1,"ask").Ok&&Valley.RuleTitle(v.FarmRules[^1])=="Frost bedroht ein Beet","Frostregel mit Vorschlag");
+        string id=v.FarmRules[^1].Id;
+        decimal money=v.F.Money;
+        Check(v.CheckRules()==1&&v.RuleLog[^1] is {Act:"ask"} ask&&ask.Rule==id&&ask.Site==first&&
+            ask.Text==$"Regel: {Valley.FrostStageName(stage)} erwartet, heute Nacht bis {low} °C. {threat} Beete fallen unter die Frostgrenze, zuerst {Valley.Content.Goods[v.F.Find(first)!.Crop].Name} auf Beet {first}."&&
+            v.RuleOffers.SingleOrDefault() is {Action:"fleece",Site:0,Item:null} offer&&offer.Units==need&&offer.Cost==hand.Cost&&
+            offer.Text==$"Vlies über {need} Beete legen für {Euro.Show(hand.Cost)}"&&v.F.Money==money&&v.FleecePaid==0,"Vlies vorgeschlagen wie in der Wirkungskette");
+        var fleece=v.RuleOffers.Single();
+        var data=ValleyStore.Encode(v);
+        Check(ValleyStore.Encode(ValleyStore.Decode(data)).SequenceEqual(data)&&ValleyStore.Decode(data).RuleOffers.Single()==fleece,"Vliesvorschlag nach dem Laden");
+        var book=v.S.Rules!;
+        foreach(var bad in new[]{fleece with{Units=0},fleece with{Units=RuleBook.MaxFleece+1,Cost=Euro.Round((RuleBook.MaxFleece+1)*FrostLedger.Fee)},
+            fleece with{Cost=fleece.Cost+1},fleece with{Site=first},fleece with{Item="tomato"},fleece with{Price=1},fleece with{Action="water"}}){
+            book.Offers![0]=bad;
+            Check(Refused(v),"Beschädigter Vliesvorschlag beim Laden: "+bad);
+        }
+        book.Offers![0]=fleece;
+        Check(!Refused(v),"Gültiger Stand nach den Gegenproben");
+
+        // Liegt inzwischen Vlies von Hand, reicht weniger: Der Vorschlag wird nicht ausgeführt und entfällt zur vollen Stunde.
+        var handy=Reload(v);
+        Check(handy.LayFleece(1).Ok,"Vlies von Hand über das gefährdetste Beet");
+        int rest=Need(handy);
+        decimal paid=handy.F.Money;
+        Check(rest<need&&handy.ConfirmRuleOffer("fleece",0) is {Ok:false} less&&
+            less.Message==(rest==0?"Heute Nacht fällt kein Beet ohne Vlies mehr unter seine Frostgrenze. Der Vorschlag entfällt.":
+                $"Inzwischen reicht Vlies über {(rest==1?"1 Beet":$"{rest} Beete")}. Der Vorschlag entfällt.")&&handy.F.Money==paid,
+            "Überholter Vliesvorschlag nicht ausgeführt");
+        handy.CheckRules();
+        Check(handy.RuleOffers.Count==0&&handy.RuleLog[^1] is {Act:"no"} gone&&gone.Text.StartsWith("Vorschlag entfällt: ",StringComparison.Ordinal),"Überholter Vliesvorschlag entfallen");
+
+        // Bestätigt: dasselbe Vlies wie von Hand, alle gefährdeten Beete darunter, nicht doppelt.
+        var yes=v.ConfirmRuleOffer("fleece",0);
+        Check(yes.Ok&&v.F.Money==money-hand.Cost&&v.FleecePaid==hand.Cost&&v.F.Log.Expense["Vlies"]==hand.Cost&&
+            hand.Sites.All(v.Fleeced)&&v.F.Tiles.All(t=>!v.FrostThreat(t)||v.Fleeced(t.Id))&&v.RuleOffers.Count==0&&
+            v.RuleLog[^1] is {Act:"yes"} done&&done.Spent==hand.Cost&&!v.ConfirmRuleOffer("fleece",0).Ok,"Vlies gelegt");
+
+        // Selbst mit 3 € am Tag: Vlies über das gefährdetste Beet, der Rest wird ein Vorschlag.
+        var self=before;
+        Check(self.AddRule("frost",1,2,"auto",3).Ok&&self.FarmRules[^1].Budget==3,"Frostregel selbst bis 3 €");
+        decimal cash=self.F.Money;
+        Check(self.CheckRules()==1&&self.RuleLog[^1] is {Act:"auto"} auto&&auto.Spent==FrostLedger.Fee&&self.F.Money==cash-FrostLedger.Fee&&
+            self.Fleeced(hand.Sites[0])&&self.FleecePaid==FrostLedger.Fee&&self.RuleOffers.Count==0,"Selbst gelegt bis zum Kostenlimit");
+        int left=Need(self);
+        Check(left>=1&&self.CheckRules()==1&&self.RuleLog[^1] is {Act:"ask"} next&&self.RuleOffers.SingleOrDefault() is {Action:"fleece"} more&&more.Units==left&&
+            self.F.Money==cash-FrostLedger.Fee,"Rest als Vorschlag, Kostenlimit gehalten");
+        Check(!Refused(self)&&Reload(self).RuleOffers.Single()==self.RuleOffers.Single(),"Selbst und Vorschlag nach dem Laden");
+        return "Frost meldet gefährdete Beete und schlägt Vlies wie die Wirkungskette vor, selbst bis zum Kostenlimit, Rest als Vorschlag, überholt entfallen";
     }
 
     static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));
