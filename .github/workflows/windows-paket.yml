@@ -2,11 +2,15 @@
 # prüft das Archiv, startet das entpackte Spiel (Spieltest.ps1) und hängt ZIP und SHA256SUMS.txt
 # nur bei Erfolg an diesen Release. Ablauf wie in BUILD_WINDOWS.md. Der Workflow legt weder Tags
 # noch Releases an. Von Hand: Actions → Windows-Paket → Run workflow mit dem Tag.
+# Probelauf vor einer Freigabe: Ein Push auf einen Zweig claude/release-probe-* baut, prüft und
+# startet denselben Weg für diesen Zweig, hängt aber nichts an.
 # Die Projektleitung hat GitHub Actions dafür am 17.12.2026 freigegeben.
 name: Windows-Paket
 on:
   release:
     types: [published]
+  push:
+    branches: ['claude/release-probe-*']
   workflow_dispatch:
     inputs:
       tag:
@@ -16,6 +20,7 @@ permissions:
   contents: write
 env:
   TAG: ${{ github.event.release.tag_name || inputs.tag }}
+  QUELLE: ${{ github.event.release.tag_name || inputs.tag || github.ref_name }}
 jobs:
   paket:
     runs-on: windows-latest
@@ -28,7 +33,7 @@ jobs:
       - name: Quellstand des Tags holen
         run: |
           git --version
-          git clone --branch $env:TAG "https://github.com/$env:GITHUB_REPOSITORY.git" src
+          git clone --branch $env:QUELLE "https://github.com/$env:GITHUB_REPOSITORY.git" src
           git -C src log -1 --format=%H
       # .NET 8 für Tags bis 1.1.0.0 (Godot 4.5.1), .NET 11 ab Godot 4.8.
       - uses: actions/setup-dotnet@v6
@@ -89,6 +94,7 @@ jobs:
           pwsh -NoProfile -File (Join-Path $dir 'Spieltest.ps1') -TimeoutSeconds 900 -Referenz29 (Resolve-Path src/native/TalTests/Fixtures).Path
           if ($LASTEXITCODE -ne 0) { throw "Spieltest.ps1 endete mit $LASTEXITCODE" }
       - name: An den Release hängen
+        if: env.TAG != ''
         shell: pwsh
         run: |
           $name=Split-Path $env:ZIP -Leaf
