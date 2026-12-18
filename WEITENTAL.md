@@ -11,6 +11,8 @@ Du startest mit 32 €, einem Haus, einem Brunnen und Saatgut. Für die erste Er
 
 ## Das erste Beet anlegen
 
+**In Entwicklung auf main** · Beim Öffnen von **Beete** ist der [Pinsel](docs/Weitental2/SPIELTIPPS.md#wie-male-ich-ein-beet-oder-eine-mähspur) aktiv. Ziehe mit der linken Maustaste ein kleines L und bestätige mit **Beete anlegen**. Für die folgenden Schritte der Windows-Version 1.3.0.0 wähle auf main zuerst **Rechteck**.
+
 **Seit 1.0.0.0** begrüßt dich ein neuer Hof mit einer Karte. **Weg zeigen** markiert bis zum ersten Verkauf jeweils die nächste Schaltfläche, die Wiese oder das Beet. Du führst jeden Schritt selbst aus und kannst mit **×** pausieren. Mit **Frei spielen** entfallen die Markierungen. Über der Werkzeugleiste steht dann der nächste Schritt. [Wie geht es nach dem ersten Verkauf weiter?](#nach-dem-ersten-verkauf)
 
 1. Wähle **Beete** und ziehe auf einer ebenen, freien Fläche ein kleines Rechteck auf. Prüfe die Vorschau und bestätige mit **Beete anlegen**.
