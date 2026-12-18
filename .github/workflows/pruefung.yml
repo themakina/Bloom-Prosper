@@ -73,7 +73,13 @@ jobs:
           python3 -B native/Tools/check_registry.py
           node docs/Hofgarten/register-test.cjs
           python3 -B native/Tools/dokulinks.py
-          if [ "$GITHUB_EVENT_NAME" = push ]; then python3 -B native/Tools/projektstand.py --streng; else python3 -B native/Tools/projektstand.py; fi
+          python3 -B native/Tools/projektstand.py | tee "$RUNNER_TEMP/stand.txt"
+          # Auf main bricht jeder Befund ab, außer dem fehlenden Tag einer Version, die auf main vorbereitet und noch
+          # nicht veröffentlicht ist. Er erscheint als Hinweis, bis Berat die Version veröffentlicht.
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            if grep '^Prüfen · ' "$RUNNER_TEMP/stand.txt" | grep -v '^Prüfen · Quell-Tag fehlt lokal · refs/tags/release-'; then exit 1; fi
+            if grep -q '^Prüfen · Quell-Tag fehlt lokal · ' "$RUNNER_TEMP/stand.txt"; then echo "::notice title=Veröffentlichung steht aus::Die Version im Prüfstand ist auf main vorbereitet, ihr Tag fehlt noch."; fi
+          fi
       - name: Kern bauen und voller Kernlauf
         working-directory: src
         run: |

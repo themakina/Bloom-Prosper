@@ -8,7 +8,7 @@ Der [Windows-Verbundtest](docs/Weitental2/Tests31/Verbund-Windows.txt) prüft Pr
 
 ## Wechsel auf Godot 4.8 und .NET 11
 
-**In Entwicklung auf main.** Plan und Stand stehen in der [Modernisierung](docs/Weitental2/MODERNISIERUNG.md).
+**Seit 1.2.0.0.** Plan und Stand stehen in der [Modernisierung](docs/Weitental2/MODERNISIERUNG.md).
 
 - Der volle Linux-Lauf unter Godot 4.8 und .NET 11 ist grün. Die [Prüfung auf GitHub](TESTING.md#prüfung-auf-github) baut das Windows-Paket mit den 4.8-Vorlagen bei jedem Pull Request und startet die entpackte EXE mit Altstand auf einem Windows-Runner ohne Grafikkarte. Offen sind Forward+, ein Start mit Grafikkarte und alle Messungen auf einer echten Grafikkarte. Der Workflow Windows-Paket für Releases ist mit 4.8 noch nicht gelaufen, er nutzt aber denselben Bau- und Startweg.
 - Godot 4.8 nebelt auch die Lichtkarte des Himmels (GH-107958). Unter Compatibility gleicht der Himmelsshader das aus (SkyLight.cs, Daylight.cs, globale Shaderwerte `bp_sky_fog` und `bp_sky_sun`). Belegt ist das nur durch einen einmaligen Bildvergleich, eine automatische Bildprobe fehlt. Ändert sich der Nebel in Daylight.cs, muss die Übergabe an den Himmel mitgehen. Forward+ behält den Nebel der Engine und kann heller wirken als in 1.1.0.0. Glow und volumetrischer Nebel unter Forward+ sind ebenfalls ungemessen.
