@@ -13,6 +13,13 @@ public partial class WorldView
         if(bedSurface.TryGetValue(new(i,j),out var bed)){
             var local=new Vector3(x-(float)bed.X,0,z-(float)bed.Z);
             float baseY=Rise((float)bed.X,(float)bed.Z);
+            if(bed.Form is {} form){
+                float rimDistance=form.DistanceToRim(x,z);
+                if(!form.Contains(x,z)&&rimDistance>.03f)return terrain;
+                float height=boards&&rimDistance<.03f?Architecture.BoardTop:
+                    Crops.GardenHeight(local.X,local.Z,Crops.Variant(valley.S.Seed,bed.At));
+                return Math.Max(terrain,baseY+Architecture.BedLift(bed)+height);
+            }
             if(bed.Kind=="glass"){
                 local=local.Rotated(Vector3.Up,Mathf.DegToRad(bed.Degrees));
                 if(Math.Abs(local.X)>1||Math.Abs(local.Z)>1){

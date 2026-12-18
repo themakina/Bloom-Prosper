@@ -185,8 +185,13 @@ public sealed partial class Valley
         }
         string name=Content.Goods[bed.Crop].Name;
         yield return new("harvest",Label("harvest"),()=>Order("harvest",b.At),
-            ()=>$"{Game.HarvestUnits(bed)} × {name} · Güte {Content.Quality[Game.Grade(bed)]}"){
+            ()=>$"{Game.HarvestUnits(bed)} × {name} · Güte {Content.Quality[Game.Grade(bed)]}"+
+                (Bloom.Game.PerennialHerb(bed.Crop)&&bed.Round+1>=bed.Definition.Cycles?" · Letzte Ernte räumt das Beet. Rückschnitt erhält die Wurzeln.":"")){
             Guard=()=>bed.Ready?Room(Game.HarvestUnits(bed)):null,Lead=true};
+        if(Bloom.Game.PerennialHerb(bed.Crop))
+            yield return new("cutback","Zurückschneiden",()=>Order("cutback",b.At),
+                ()=>$"{Game.HarvestUnits(bed)} × {name}. Wurzeln bleiben, neue Ernte nach {bed.Definition.Regrow} Wachstumsnächten."){
+                Guard=()=>bed.Ready?Room(Game.HarvestUnits(bed)):null};
         yield return new("weed",Label("weed"),()=>Order("weed",b.At),()=>"Unkraut entfernen. Die Güte bleibt erhalten."){Lead=true};
         yield return new("water",Label("water"),()=>Order("water",b.At),()=>{
             var p=S.Water.Preview(bed,null,null);

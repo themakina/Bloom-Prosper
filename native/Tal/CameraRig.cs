@@ -29,7 +29,7 @@ public partial class WorldView
         bool glass=site.Kind=="glass";
         float crown=specimens.TryGetValue(site.Id,out var crop)?crop.Mesh.GetAabb().End.Y:0;
         float tall=Mathf.SmoothStep(.32f,1.42f,crown);
-        Focus(Locate(site),3.12f+.94f*tall+(glass?.45f:0));
+        Focus(Locate(site),3.12f+.94f*tall+(glass?.45f:0)+(site.Form==null?0:Math.Max(0,Math.Max(site.W,site.D)-2)*1.32f));
         closeBed=site.Id;
         Yaw=-Mathf.DegToRad(site.Degrees)+.35f;
         Pitch=.66f-.21f*tall;

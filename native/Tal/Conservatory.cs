@@ -90,7 +90,7 @@ public static partial class Architecture
             int dx=2*half-1,dz=3;
             for(int i=0;i<((side-bed.Dir)&3);i++)(dx,dz)=(dz,-dx);
             var outside=bed.At.Offset((dx+1)/2,(dz+1)/2);
-            if(map.GetValueOrDefault(outside) is not {Kind:"bed"} other||other.Raised!=bed.Raised)mask|=1<<(side*2+half);
+            if(map.GetValueOrDefault(outside) is not {Kind:"bed",Form:null} other||other.Raised!=bed.Raised)mask|=1<<(side*2+half);
         }
         return mask;
     }

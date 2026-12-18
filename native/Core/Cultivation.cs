@@ -78,6 +78,7 @@ public sealed partial class Game
         return bonus+(!S.Options.Nutrients?"Bodenregel aus":low.Count==0?"Nährstoffe reichen":"Knapp: "+string.Join(", ",low));
     }
     void Work(int xp=1){S.Xp+=xp;if(S.Options.Health)S.Health=Math.Max(15,S.Health-1);}
+    public static bool PerennialHerb(string crop)=>crop is "chive" or "lavender" or "mint";
     public Result Apply(Job job)
     {
         var tool=job.Tool;var c=job.Choice;
@@ -105,12 +106,16 @@ public sealed partial class Game
             return No(Book.Decor[t.Kind].Name+"  ·  V versetzt, der Spaten entfernt");
         }
         if(tool=="hand"&&t.Weed){t.Weed=false;Work();return Yes("Gejätet");}
-        if(tool=="basket"||tool=="hand"&&t.Ready){
+        if(tool=="cutback"&&!PerennialHerb(t.Crop))return No("Kein ausdauerndes Schnittkraut.");
+        if(tool is "basket" or "cutback"||tool=="hand"&&t.Ready){
             if(!t.Ready)return No("Hier ist noch nichts reif.");
             string k=t.Crop;var g=Book.Goods[k];int q=Grade(t), units=HarvestUnits(t);
             if(!Put(k,q,units))return No("Beide Lager sind voll.");
             Add(S.Collection,k,units);Add(S.Log.Harvest,k,units);S.Log.Grades[q]+=units;
             S.Stats["harvests"]++;Work(3);t.Last=k;t.Round++;
+            // A deliberate cut leaves mature roots in the last productive
+            // cycle. A regular final harvest can still clear the stand.
+            if(tool=="cutback")t.Round=Math.Min(t.Round,g.Cycles-1);
             if(t.Round<g.Cycles)t.Age=g.Days-g.Regrow;
             else{t.Density=0;t.Crop="";t.Age=0;t.Round=0;}
             t.Water=t.Feed=t.Weed=t.Soil.Deficit=false;t.Care=0;t.Exposure=t.Ripening=0;

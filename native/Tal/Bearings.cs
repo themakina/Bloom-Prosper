@@ -95,7 +95,22 @@ public partial class Hud
         Button(Left+177,349,170,37,"Zurücksetzen",()=>App.BeginMove(existing),size:16);
         T("„Tor ausrichten“ setzt den Zugang an die alte Stelle.",Left,410,Span,15,Fade);
     }
+    void MarkForm(BedOutline form,Color tint,float opacity,float stroke,bool raised){
+        var points=new Vector2[form.Rim.Count+1];
+        for(int i=0;i<form.Rim.Count;i++){
+            var v=form.Rim[i];
+            var at=View.OnGround(new(v.X,raised?Architecture.FieldLift+.13f:.13f,v.Y));
+            if(View.Eye.IsPositionBehind(at))return;
+            points[i]=View.Eye.UnprojectPosition(at);
+        }
+        points[^1]=points[0];
+        // At an oblique angle the outline may project onto a line.
+        if(opacity>0&&Geometry2D.TriangulatePolygon(points[..^1]).Length>0)
+            DrawColoredPolygon(points[..^1],new Color(tint,opacity*StylePrefs.Overlay*.01f));
+        DrawPolyline(points,tint,stroke,true);
+    }
     void Outline(Site b,Color c,float opacity,float stroke=2){
+        if(b.Form is {} shapeForm){MarkForm(shapeForm,c,opacity,stroke,b.Raised);return;}
         if(!b.Angled){
             Boundary(b.At.X,b.At.Z,b.W,b.D,c,opacity,stroke,b.Raised?Architecture.FieldLift+.13f:.13f);
             return;

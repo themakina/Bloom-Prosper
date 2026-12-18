@@ -22,8 +22,54 @@ internal static class HabitatTests
         v.F.Options.Weeds=false;
         return v;
     }
+    internal static void CutTests(){
+        foreach(string crop in new[]{"chive","lavender","mint"}){
+            var v=Seed(crop);
+            var bed=v.F.Tiles.Single();
+            var pos=new Cell(0,0);
+            int portions=v.F.Seeds[crop];
+            Check(!v.Order("cutback",pos).Ok,"Zu früh für den Schnitt");
+            bed.Round=bed.Definition.Cycles-1;bed.Age=bed.Definition.Days;
+            int units=v.Game.HarvestUnits(bed);
+            Accept(v.Order("cutback",pos));
+            Check(!v.Order("harvest",pos).Ok,"Kein Doppelauftrag");
+            v=Reload(v);
+            Check(v.Player.Jobs.Single().CutBack,"Schnittauftrag erhalten");
+            Work(v,Result.Yes(""));
+            bed=v.F.Tiles.Single();
+            Check(bed.Crop==crop&&!bed.Ready&&bed.Round==bed.Definition.Cycles-1&&v.F.Seeds[crop]==portions&&
+                v.S.Lots.Where(l=>l.K==crop).Sum(l=>l.N)==units,"Einmalige Ernte mit Wurzeln "+crop);
+            for(int n=0;n<bed.Definition.Regrow;n++){
+                if(v.S.Water.Need(bed)>0&&!v.Game.Wet(bed))Work(v,v.Order("water",pos));
+                Accept(v.Finish());
+            }
+            Check(bed.Ready,"Erneute Reife "+crop);
+            Work(v,v.Order("cutback",pos));
+            Accept(v.Order("uproot",pos));
+            v.Cancel();
+            Check(bed.Crop==crop,"Entfernung abgebrochen");
+            Accept(v.Order("uproot",pos));
+            int stock=v.Stock;
+            v=Reload(v);Work(v,Result.Yes(""));v=Reload(v);
+            Check(v.F.Tiles.Single().Crop==""&&v.Stock==stock&&v.At(pos)?.Kind=="bed"&&
+                v.Order("sow",pos,"radish").Ok,"Wurzeln entfernt und erneut besät");
+        }
+        var lawn=Seed("radish");
+        Check(!lawn.Order("cutback",new(0,0)).Ok,"Wurzelgemüse nicht schneiden");
+        Cell[] stroke=[new(3,3),new(4,3),new(4,4),new(6,4)];
+        Accept(lawn.MowBrush([..stroke,stroke[0],new(0,0),new(24,22)]));
+        lawn=Reload(lawn);
+        var selected=lawn.Player.Jobs.SelectMany(Valley.MowingSquares).ToArray();
+        Check(selected.Length==stroke.Length&&selected.ToHashSet().SetEquals(stroke),"Bürste verbindet keine Streifen");
+        Work(lawn,Result.Yes(""));
+        Check(stroke.All(p=>lawn.FloraAt(p).Height==23)&&lawn.FloraAt(new(5,4)).Height!=23&&
+            lawn.F.Tiles.Single().Crop=="radish","Bürste mäht nur markierte Wiese");
+        Console.WriteLine("OK SCHNITTKRÄUTER · Schnittlauch, Lavendel, Minze, letzter Durchgang, Austrieb, Ernte, Entfernen, Abbruch, Aussaat und Laden");
+        Console.WriteLine("OK MÄHPINSEL · vier markierte Meter, freie Lücke, Schutz von Beet und fremdem Grundstück, Doppelmarkierung und Laden");
+    }
     internal static void Run()
     {
+        CutTests();
         WindReadings();
         AirflowReadings();
         WindLoadReadings();

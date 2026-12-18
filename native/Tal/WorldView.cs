@@ -176,6 +176,17 @@ public partial class WorldView : Node3D
         foreach(var b in v.S.Sites){
             // A low camera can see a whole row of boards above the ground
             // behind it. Keep the actual metre cell for rectangle selection.
+            if(b.Form is {} shape){
+                if(dir.Y<-.00001f){
+                    float y=Rise((float)b.X,(float)b.Z)+Architecture.BedLift(b)+.085f;
+                    float t=(y-origin.Y)/dir.Y;
+                    var at=origin+dir*t;
+                    if(t>0&&t<closest&&shape.Contains(at.X,at.Z)){
+                        closest=t;hit=new Cell(Mathf.FloorToInt(at.X),Mathf.FloorToInt(at.Z));
+                    }
+                }
+                continue;
+            }
             if(b.Raised){
                 var frame=new Aabb(new(b.At.X,Rise((float)b.X,(float)b.Z),b.At.Z),
                     new(b.W,Architecture.FieldLift+Architecture.BoardTop,b.D));
@@ -277,7 +288,7 @@ public partial class WorldView : Node3D
             int rings=orchard==null?0:Math.Clamp((orchard.Days-9)*2/(v.F.Options.Length*3),0,14);
             int cut=orchard==null?-1:v.SincePruning(b.Id);
             if(cut>=6)cut=-1;
-            int mask=b.Grows?Architecture.BedEdges(b,bedSurface):LinkMask(b,lanes);
+            int mask=b.Form!=null?0:b.Grows?Architecture.BedEdges(b,bedSurface):LinkMask(b,lanes);
             string key=$"{(b.Kind=="hut"?v.Bin==null?0:v.Bin.Ready?3:v.Bin.Running?2:1:0)}:{(b.Kind=="pond"&&v.PoolAt(b.Id)?.Reeds==true)}:{b.Extension}:{b.ExtraRows}:{b.Skew}:{b.Pavers}:{b.Raised}:{mask}:{(b.Kind is "wood" or "apple" or "pot"?v.F.Season:0)}:{b.Cultivar}:{orchard?.Stage}:{orchard?.Fruit}:{b.At}:{b.Dir}:{bed?.Crop}:{bed?.Density}:{stage}:{bed?.Weed}:{stock}:{(b.Id==sale?.Id?sale.K:"")}";
             if(orchard!=null)key+=$":{rings}:{cut}";
             if(b.Kind=="yard"){
@@ -325,8 +336,11 @@ public partial class WorldView : Node3D
             if(b.Kind=="coop")model.AddChild(new BirdView{Name="Flock"});
             if(b.Kind is "wood" or "apple")TreeQuality(model);
             if(bed!=null){
-                var crop=Crops.Model(bed.Crop,stage,false,bed.Weed,Crops.Variant(v.S.Seed,b.At),bed.Density,b.Kind=="glass");model.AddChild(crop);
-                Architecture.EdgeBoards(crop,mask,Crops.Variant(v.S.Seed,b.At),b.Raised);
+                int variant=Crops.Variant(v.S.Seed,b.At);
+                var crop=b.Form is {} form?Crops.FreeBed(form,bed.Crop,stage,bed.Weed,variant,bed.Density,b.Raised):
+                    Crops.Model(bed.Crop,stage,false,bed.Weed,variant,bed.Density,b.Kind=="glass");
+                model.AddChild(crop);
+                if(b.Form==null)Architecture.EdgeBoards(crop,mask,variant,b.Raised);
                 var soil=crop.GetNode<MeshInstance3D>("Krume");
                 soil.MaterialOverride=Crops.FieldSkin(moisture);
                 topsoils[b.Id]=(soil,moisture,precise);

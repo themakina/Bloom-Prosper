@@ -41,19 +41,21 @@ public sealed partial record Site(int Id,string Kind,Cell At,int Dir,int Owner)
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Extension {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Pavers {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Raised {get;init;}
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public BedOutline? Form {get;init;}
+    [JsonIgnore] public double Area=>Form?.Area??W*D;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Cultivar {get;init;}
     public int Bays=>1+Extension;
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Basin {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? BuildAs {get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Display {get;init;}
     [JsonIgnore] internal string Outline=>BuildAs??Kind;
-    public bool ValidBays=>(!Raised||Kind=="bed")&&(Kind=="pot"?Display!=null&&Valley.Potted(Display):Display==null)&&(Kind=="yard"?BuildAs!=null&&Valley.HasAssembly(BuildAs):BuildAs==null)&&(Cultivar==null||Kind=="apple"&&Dir==0&&Valley.Library.Varieties.ContainsKey(Cultivar))&&(Basin==0||Kind=="lake"&&Basin is 1 or 2)&&FitsStyle(Outline,Skew,ExtraRows)&&(!Pavers||Kind=="path")&&(Extension==0||Outline is "shed" or "pond"&&Extension is 1 or 2);
+    public bool ValidBays=>(Form==null||Kind=="bed"&&Owner==0&&Dir==0&&Form.Problem==""&&At==Form.Anchor)&&(!Raised||Kind=="bed")&&(Kind=="pot"?Display!=null&&Valley.Potted(Display):Display==null)&&(Kind=="yard"?BuildAs!=null&&Valley.HasAssembly(BuildAs):BuildAs==null)&&(Cultivar==null||Kind=="apple"&&Dir==0&&Valley.Library.Varieties.ContainsKey(Cultivar))&&(Basin==0||Kind=="lake"&&Basin is 1 or 2)&&FitsStyle(Outline,Skew,ExtraRows)&&(!Pavers||Kind=="path")&&(Extension==0||Outline is "shed" or "pond"&&Extension is 1 or 2);
     public decimal Price=>Cultivar is {} key&&Valley.Library.Varieties.TryGetValue(key,out var card)?card.Orchard!.Price:Pavers?3:Spec.Price*Modules;
     public Spec Spec=>Display!=null?Spec.All["pot"] with{Name=Valley.Atlas.Names[Display].Name}:BuildAs==null?Spec.All[Kind]:Valley.SiteSpec(BuildAs);
     public int W=>Dir%2==0?Width:Depth;
     public int D=>Dir%2==0?Depth:Width;
-    public double X=>At.X+(Angled?.5:W*.5);
-    public double Z=>At.Z+(Angled?.5:D*.5);
+    public double X=>Form?.Centre.X??At.X+(Angled?.5:W*.5);
+    public double Z=>Form?.Centre.Y??At.Z+(Angled?.5:D*.5);
     public bool Solid=>Kind is not ("path" or "bed");
     public bool Grows=>Kind is "bed" or "glass";
     public bool Entrance=>Kind is not ("path" or "fence" or "lamp" or "wood" or "border" or "lantern");
@@ -61,10 +63,11 @@ public sealed partial record Site(int Id,string Kind,Cell At,int Dir,int Owner)
         0=>At.Offset(W/2,D),1=>At.Offset(-1,D/2),2=>At.Offset(W/2,-1),_=>At.Offset(W,D/2)}:Dir switch {
         0=>At.Offset(Spec.Width/2,D),1=>At.Offset(-1,Spec.Width/2),2=>At.Offset(W-Spec.Width/2-1,-1),_=>At.Offset(W,D-Spec.Width/2-1)};
     public IEnumerable<Cell> Cells(){
+        if(Form!=null){foreach(var c in Form.Cells)yield return c;yield break;}
         if(Angled){foreach(var cell in Shape.Touched())yield return cell;yield break;}
         for(int z=0;z<D;z++)for(int x=0;x<W;x++)yield return At.Offset(x,z);
     }
-    public bool Has(Cell c)=>Angled?Shape.Overlaps(c):c.X>=At.X&&c.Z>=At.Z&&c.X<At.X+W&&c.Z<At.Z+D;
+    public bool Has(Cell c)=>Form!=null?Form.Cells.Contains(c):Angled?Shape.Overlaps(c):c.X>=At.X&&c.Z>=At.Z&&c.X<At.X+W&&c.Z<At.Z+D;
 }
 public sealed record Parcel(Cell Key,decimal Price,int Owner);
 public sealed record Lot(int Id,string K,int Q,int N,int Day,int Until){

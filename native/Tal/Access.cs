@@ -113,7 +113,7 @@ public partial class Hud
             index.Add(new("Wasserbuch","Mischung, Analyse und Herkunft","Wasserqualität Regenwasser Labor Wasserprobe EC Salz pH Umkehrosmose Leitfähigkeit Brunnen",1,()=>OpenWater()));
             index.Add(new("Versicherungspolice","Ernteversicherung gegen Trockenheit und Staunässe im Freiland","Versicherung Police Beitrag Erstattung Trockenschaden Fäulnis Staunässe Nässe Dauerregen Schaden Dürre Absicherung Hofkasse",1,()=>OpenCover()));
             index.Add(new("Hofkasse","Kredit, Rückzahlung und Bauteilverkauf","Kasse Geld Liquidität Finanzierung Zinsen Tilgung Raten Stundung Insolvenz Sanierung Rückbau Bauteile",1,()=>OpenFinance()));
-            index.Add(new("Rasen mähen","Wiese markieren und bahnweise kürzen","Schnittgut Mulch Gras Mahd Rasenmäher",1,()=>App.SwitchTool("mow")));
+            index.Add(new("Rasen mähen","Wiese markieren und bahnweise kürzen","Pinsel Freihand Schnittgut Mulch Gras Mahd Rasenmäher",1,()=>App.SwitchTool("mow")));
             index.Add(new("Möglichkeiten","Nächste Schritte und Voraussetzungen","Fortschritt Freischaltungen Ratgeber Tutorial Anleitung Hilfe Einstieg",1,()=>OpenJourney()));
             index.Add(new("Ton und Musik","Lautstärke für Musik, Umgebung, Arbeit und Hinweise","Sound Audio Klang Geräusche Lautstärke leiser lauter stumm Regler Vogelstimmen Hinweiston",1,()=>OpenSound()));
             foreach(var term in Glossary.Terms)

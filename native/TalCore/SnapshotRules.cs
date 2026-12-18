@@ -241,6 +241,8 @@ internal static class SnapshotRules
                     a.Work < Valley.Length(a.Jobs[0]), "Arbeitszeit");
             Require(a.Jobs.Count <= (i == 0 ? 129 : i == 1 ? 2 : 1) &&
                     (i != 1 || v.Shift || !v.HelperPresent || v.PendingPurchase is {Courier:true,Carrier:1} || v.S.Shifts>0&&v.S.Shifts==v.F.Day-1), "Arbeitsliste");
+            Require(a.Jobs.All(j=>!j.CutBack||i==0&&j.Tool=="harvest"&&Bloom.Game.PerennialHerb(j.K)&&v.F.Find(j.Id)?.Crop==j.K),"Rückschnitt");
+            Require(a.Jobs.All(j=>j.Form==null||i==0&&j.Tool=="hoe"&&j.BedSite(0).ValidBays),"Beetkontur");
             Require(a.Jobs.All(j=>j.Cut==0||i==0&&j.Tool=="mow"),"Mähbereich");
             Require(a.Jobs.All(j=>j.DoseLitres==null||i==0&&j.Tool=="water"&&j.WaterTarget==null&&Irrigation.ValidDose(j.DoseLitres)),"Wassermenge");
             Require(a.Jobs.All(j=>j.WaterTarget==null||i==0&&j.Tool=="water"&&j.WaterTarget is >=0 and <100),"Gießziel");
@@ -358,7 +360,7 @@ internal static class SnapshotRules
                         Require(job.Id == 0, "Ziel");
                         break;
                     case "hoe":
-                        var bed = new Site(0, "bed", job.Goal, 0, 0);
+                        var bed = job.BedSite(0);
                         Require(job.Id == 0 && bed.Cells().All(prepared.Add) && v.CheckSite(bed).Ok, "Beetplan");
                         break;
                     case "fill":
