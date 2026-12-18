@@ -96,7 +96,7 @@ public partial class Hud
             T("Deine Bestände bleiben unverändert.",567,582,814,16,Fade);
         }else{
             T($"Danach in der Kanne    {Litres(p.After.Litres)}    ·    {Euro.Show(formula.Price)}    ·    ca. {Math.Ceiling(p.Minutes)} Min.",567,437,811,21,Green,false,true);
-            T($"Brunnen  −{Litres(formula.Input)}    ·    Tonne  −{Litres(formula.Barrel)}    ·    Weg  {Measures.Show((decimal)p.Metres,Unit.Metre)}",567,479,808,17,Ink);
+            T($"Brunnen  −{Litres(formula.Input)}    ·    Tonne  −{Litres(formula.Barrel)}    ·    Weg  {Measures.Show(Decimals.From(p.Metres),Unit.Metre)}",567,479,808,17,Ink);
             T(formula.Filter?$"Konzentrat  {Litres(formula.Brine)}    ·    Energie  {Measures.Show(formula.Energy,Unit.KilowattHour)}    ·    Dienst im Preis enthalten":
                 "Ohne Aufbereitung. Ein Teil der Salze kann sich im Beet anreichern.",567,514,819,16,Ink);
             if(WaterValues.Mix(p.After,S.Seed) is {} values){

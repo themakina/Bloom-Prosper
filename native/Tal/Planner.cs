@@ -380,7 +380,7 @@ public partial class Hud
             T(!placed?"4 m Abstand":V.Pair(b)?"Pollen verfügbar":S.Sites.Any(x=>Valley.Compatible(b,x))?"Partner zu jung":"Kein Spender in 8 m",Left+138,530,Span-138,16,Green);
         }
         string extra=b.Kind=="pond"?$"  ·  {(V.PoolAt(App.Moving)?.Reeds==true?6:8)*b.Modules} Fische":b.Kind=="shed"?$"  ·  {40*b.Modules} Plätze":"";
-        string route=placed&&status.Ok&&App.Approach!=null?$"  ·  Weg {Measures.Show((decimal)App.ApproachLength(),Unit.Metre)}":"";
+        string route=placed&&status.Ok&&App.Approach!=null?$"  ·  Weg {Measures.Show(Decimals.From(App.ApproachLength()),Unit.Metre)}":"";
         T($"{b.Width} × {b.Depth} m{extra}{route}",Left,578,Span,17,Ink,true);
         string why=V.Busy?"Laufende Arbeiten zuerst abschließen.":placed&&!status.Ok?status.Message:
             F.Money<cost?$"Es fehlen {Euro.Show(cost-F.Money)}. Planen ist kostenlos.":

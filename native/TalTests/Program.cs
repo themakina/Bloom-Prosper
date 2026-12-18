@@ -33,7 +33,7 @@ if(args.Contains("--centre")){HallTests.Run();return;}
 if(args.Contains("--chronicle")){ChronicleTests.Run();return;}
 if(args.Contains("--show")){ShowTests.Run();return;}
 if(args.Contains("--market-run")){ProvisionTests.Run();return;}
-if(args.Contains("--quality")){PrecisionTests.Run();FinanceTests.Run();LogisticsTests.LotChecks();GuideTests.Run();WaterBookTests.Run();TrialTests.Run();ProvisionTests.Run();HallTests.Run();return;}
+if(args.Contains("--quality")){PrecisionTests.Run();DecimalTests.Run();FinanceTests.Run();LogisticsTests.LotChecks();GuideTests.Run();WaterBookTests.Run();TrialTests.Run();ProvisionTests.Run();HallTests.Run();return;}
 if(args.Contains("--logistics")){LogisticsTests.Run();return;}
 if(args.Length==2&&args[0]=="--freight-years"){LogisticsTests.Years(int.Parse(args[1]));return;}
 if(args.Length>=2&&args[0]=="--catalog"){
@@ -63,6 +63,7 @@ if(args.Contains("--sound")){SoundTests.Run();return;}
 if(args.Contains("--enterprise")){EnterpriseTests.Run();UpkeepTests.Run();DealTests.Run();return;}
 CounselTests.Run();
 PrecisionTests.Run();
+DecimalTests.Run();
 FinanceTests.Run();
 EnterpriseTests.Run();
 UpkeepTests.Run();
