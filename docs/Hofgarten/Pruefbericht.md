@@ -1,5 +1,7 @@
 ## Befunde und Grenzen
 
+- BP-038.10, BP-038.16 und BP-038.17 · [Mehr Auswahl in der Saatgutbank](https://github.com/themakina/Bloom-Prosper/blob/f389131207aa463f81e77fb8f33b889d4c11e0041aca2d90f0630de6c2d1230d/docs/Weitental2/Tests31/Saatwahl-Linux.txt) auf cc5f0379. Der Linux-Lauf umfasst 518 Erfolgsmeldungen. Die Prüfung am Windows-Rechner und die persönliche Spielabnahme sind getrennt zu bewerten.
+
 - BP-032.13 und BP-134.03 · [Gießen und Saatgewinnung am Beet](https://github.com/themakina/Bloom-Prosper/blob/089878b13a2b63dbfb4eeb1b14e34a39215d102afda40e64ea549d0d7ad1da1d/docs/Weitental2/Tests31/Beetgriff-Linux.txt) auf 2e838c78. Der Linux-Lauf umfasst 514 Erfolgsmeldungen. Die Prüfung am Windows-Rechner und die persönliche Spielabnahme sind getrennt zu bewerten.
 
 - BP-025.11 · [Überstunden vor Dienstschluss](https://github.com/themakina/Bloom-Prosper/blob/cc59b781319156585bca4f4387b8ec49c9449af6d13efb490027add8c4f1a92a/docs/Weitental2/Tests31/Schichtende-Linux.txt) auf bd33681f. Der Linux-Lauf umfasst 514 Erfolgsmeldungen. Die Prüfung am Windows-Rechner und die persönliche Spielabnahme sind getrennt zu bewerten.

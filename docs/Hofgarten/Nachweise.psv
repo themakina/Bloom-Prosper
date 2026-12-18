@@ -521,3 +521,7 @@ abhaengig|Tools/abhaengigkeiten.py|Tools/abhaengigkeiten.py|Werkzeugkette|OK Abh
 dezimal|Core/Decimals.cs|TalTests/DecimalTests.cs|Dezimalkern|OK Dezimalumrechnung ·|Run
 alphadeckung31|Tal/Landscape.cs|Tal/ArtChecks.cs|Maskenspiel|OK ALPHAABDECKUNG ·|MaskCoverageChecks
 ueberstundevorschlag31|TalCore/Roster.cs|TalTests/WorkforceTests.cs|Personalkern|OK PERSONAL Überstunde vorgeschlagen ·|Urge
+zuchtverwerfen31|TalCore/Breeding.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Verwerfen ·|Discard
+zuchtverwerfen3d31|Tal/SeedBankWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK VERWERFEN 3D ·|BreedingChecks
+zuchtansehen31|TalCore/Breeding.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHTUNG Ansehen ·|Standing
+zuchtansehen3d31|Tal/SeedBankWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK ANSEHEN 3D ·|BreedingChecks

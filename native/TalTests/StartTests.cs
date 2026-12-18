@@ -41,6 +41,11 @@ static class StartTests  // ↳ Definiert die Klasse StartTests
                 else if(flock.Water<flock.Need&&v.S.Water.Can+v.S.Water.Well>=flock.Need-flock.Water)Accept(v.Poultry(flock.Id,"water"));  // ↳ Sonst gilt die Bedingung flock.Water<flock.Need&&v.S.Water.Can+v.S…
                 Check(v.Player.Jobs.Count>0,"Im Stall ließ sich nichts auffüllen");break;  // ↳ Prüft „Im Stall ließ sich nichts auffüllen“
             case "rest":Accept(v.Finish());v.Observe();return;  // ↳ Behandelt den Wert "rest"
+            // „Vlies legen“ öffnet die Kette beim Vlies mit den genannten Beeten im Vorschlag. Gebucht wird nach dem Prüfschritt.
+            case "chain":  // ↳ Behandelt den Wert "chain"
+                var fleece=v.FleeceOffer(step.Units);  // ↳ Initialisiert fleece mit v.FleeceOffer(step.Units)
+                Check(step.Stage==StartStage.Frost&&fleece.Ok&&fleece.Sites.Contains(step.Site),"Vlies ohne Angebot · "+fleece.Reason);  // ↳ Prüft step.Stage==StartStage…
+                Accept(v.ConfirmFleece(fleece));break;  // ↳ Prüft den Erfolg von v.ConfirmFleece(fleece)
             case "shop":  // ↳ Behandelt den Wert "shop"
                 if(step.Stage==StartStage.Pickup){Accept(v.CollectGoods());break;}  // ↳ Führt den Zweig aus, wenn step.Stage==StartStage.Pickup
                 if(step.Item!=""){  // ↳ Führt den Zweig aus, wenn step.Item!=""

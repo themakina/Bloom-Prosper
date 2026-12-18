@@ -944,18 +944,33 @@
       "supplement": [
         "Schichtende-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "bb87e41df661edc542bb44d37def7446db413e79b714bd3c2178eb074abfe9ac",
+      "results": "089878b13a2b63dbfb4eeb1b14e34a39215d102afda40e64ea549d0d7ad1da1d",
+      "supplement": [
+        "Beetgriff-Linux.txt"
+      ],
+      "parallel": {
+        "Beetgriff-Linux.txt": {
+          "code": "2e838c785f42d1370e19712dd4663940e9b1aa171b7ab7b073bd4fd2521f911e",
+          "results": "a2c2024992d94669dfc9ffa1503991268c507d7b90aae2ed470b85f7efff3efd",
+          "platform": "Linux"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "bb87e41df661edc542bb44d37def7446db413e79b714bd3c2178eb074abfe9ac",
-  "results": "089878b13a2b63dbfb4eeb1b14e34a39215d102afda40e64ea549d0d7ad1da1d",
+  "code": "6a02bde7dcb5685a7d1e096f242137ac93bd0f5f7050fdf4d2561e850fa33514",
+  "results": "f389131207aa463f81e77fb8f33b889d4c11e0041aca2d90f0630de6c2d1230d",
   "supplement": [
-    "Beetgriff-Linux.txt"
+    "Saatwahl-Linux.txt"
   ],
   "parallel": {
-    "Beetgriff-Linux.txt": {
-      "code": "2e838c785f42d1370e19712dd4663940e9b1aa171b7ab7b073bd4fd2521f911e",
-      "results": "a2c2024992d94669dfc9ffa1503991268c507d7b90aae2ed470b85f7efff3efd",
+    "Saatwahl-Linux.txt": {
+      "code": "cc5f0379ea8173a86c5eb836b837d3cba4180712a2f1e65760a5c107e08cb13c",
+      "results": "fcf8482e92ec2707cf4e003e9f01c05b7ddf5a15db2ebf275cdb74ae2873b9b9",
       "platform": "Linux"
     }
   }
