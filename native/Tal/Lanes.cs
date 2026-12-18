@@ -2,11 +2,12 @@ using Godot;
 using static System.MathF;
 namespace Tal;
 
-/// <summary>One cached, single-surface mesh per distinct neighbourhood. All connections
+/// <summary>Single-surface meshes cached by neighbourhood and paving pattern. All connections
 /// use world axes. The caller places the model at the centre of its site.</summary>
 public static class Lanes
 {
     static readonly ArrayMesh?[] gravel = new ArrayMesh?[256], flags=new ArrayMesh?[256], timber = new ArrayMesh?[258];
+    static readonly ArrayMesh?[,] slabs=new ArrayMesh?[256,4];
     static ShaderMaterial? stone,paving,cobbles;
     static ShaderMaterial? oak;
     static readonly Vector3 X=Vector3.Right, Y=Vector3.Up, Z=Vector3.Back;
@@ -16,8 +17,14 @@ public static class Lanes
     public static Node3D Model(Site b,int mask,Relief? terrain=null)
     {
         mask &= 255;
-        if(b.Kind=="path"){var lane=new MeshInstance3D{
-            Mesh=OnSlope((b.Pavers?flags:gravel)[mask]??=Road(mask,b.Pavers),terrain,b),CastShadow=GeometryInstance3D.ShadowCastingSetting.Off
+        if(b.Kind=="path"){
+        // A change to a neighbouring tile must not reshuffle the stones underfoot.
+        int pattern=(b.At.X*3+b.At.Z+2*((b.At.X>>2)^(b.At.Z>>2)))&3;
+        var flat=b.Pavers&&b.Owner!=1
+            ?(slabs[mask,pattern]??=Road(mask,true,pattern))
+            :((b.Pavers?flags:gravel)[mask]??=Road(mask,b.Pavers));
+        var lane=new MeshInstance3D{
+            Mesh=OnSlope(flat,terrain,b),CastShadow=GeometryInstance3D.ShadowCastingSetting.Off
         };
         if(b.Owner==1){
             if(cobbles==null){
@@ -32,6 +39,7 @@ public static class Lanes
                 paving=PavedSurface();
                 Haven.Get("Stein","Boden").Bind(paving,"flags");
                 paving.SetShaderParameter("paving",true);
+                paving.ResourceName="Hofplatten";
             }
             lane.MaterialOverride=paving;
         }
@@ -90,9 +98,58 @@ public static class Lanes
             if(n.Dot(outside)>0)(b,c)=(c,b);
             indices.Add(a);indices.Add(b);indices.Add(c);
         }
+        // Shared, slightly skewed courses. Project the outer grid onto the
+        // existing road crown, including dead ends, bends and diagonal joins.
+        void Flagstones(int mask,int pattern,Func<float,float,float> height)
+        {
+            var rng=new Random(7717+pattern*331);
+            float Offset(float radius)=>(rng.NextSingle()*2-1)*radius;
+            int columns=(mask&(E|W))==0?2:3,rows=(mask&(N|S))==0?2:3;
+            var grid=new Vector3[columns+1,rows+1];
+            for(int j=0;j<=rows;j++)for(int i=0;i<=columns;i++){
+                float x=(float)i/columns-.5f,z=(float)j/rows-.5f;
+                if(i!=0&&i!=columns)x+=Offset(.072f);
+                if(j!=0&&j!=rows)z+=Offset(.067f);
+                float scale=1;
+                if(height(x,z)<.068f){
+                    float lo=0,hi=1;
+                    for(int k=0;k<8;k++){
+                        float mid=(lo+hi)*.5f;
+                        if(height(x*mid,z*mid)<.068f)hi=mid;else lo=mid;
+                    }
+                    scale=lo;
+                }
+                grid[i,j]=new(x*scale,0,z*scale);
+            }
+            Span<Vector3> corners=stackalloc Vector3[4];
+            for(int j=0;j<rows;j++)for(int i=0;i<columns;i++){
+                corners[0]=grid[i,j];corners[1]=grid[i+1,j];
+                corners[2]=grid[i+1,j+1];corners[3]=grid[i,j+1];
+                var centre=(corners[0]+corners[1]+corners[2]+corners[3])*.25f;
+                // Bake tone and level into the existing colour channel. A low
+                // flag holds water longer than the one beside it.
+                float level=rng.NextSingle(),y=.079f+.005f*level;
+                var tint=new Color(.81f+Offset(.13f),level,.5f+Offset(.38f));
+                int cap=Add(centre+Y*y,Y,new(1,1),tint);
+                for(int k=0;k<8;k++){
+                    int c=k/2,next=(c+((k&1)==0?3:1))&3;
+                    var q=corners[c].Lerp(corners[next],.113f+Offset(.068f));
+                    var inward=(centre-q).Normalized();
+                    var foot=q+inward*(.009f+Offset(.003f));
+                    Add(foot+Y*.064f,(Y-inward*.94f).Normalized(),new(1,.04f),tint);
+                    Add(foot+inward*(.012f+Offset(.004f))+Y*y,Y,new(1,1),tint);
+                }
+                for(int k=0;k<8;k++){
+                    int a=cap+1+2*k,b=cap+1+2*((k+1)%8);
+                    Face(cap,a+1,b+1,Y);
+                    Face(a,b,b+1,Y);Face(a,b+1,a+1,Y);
+                }
+            }
+        }
+
         // Sample the undisturbed carriageway, including diagonal joins. Only
         // put relief on supported points. The existing surface fills joints.
-        public void Dress(int mask,bool paved)
+        public void Dress(int mask,bool paved,int pattern)
         {
             int original=indices.Count;
             float Height(float x,float z){
@@ -108,7 +165,8 @@ public static class Lanes
                 }
                 return -.12f;
             }
-            if(paved){
+            if(pattern>=0)Flagstones(mask,pattern,Height);
+            else if(paved){
                 // Three by six staggered courses per metre. Half stones
                 // meet their other half flush across the boundary of a cell.
                 for(int row=0;row<6;row++)for(int k=0;k<4;k++){
@@ -180,7 +238,7 @@ public static class Lanes
     // Work in the square between four neighbouring cell centres. Split it among
     // occupied centres on the perpendicular bisectors. This also covers a pure
     // diagonal without leaving a corner-sized hole or overlapping another tile.
-    static ArrayMesh Road(int mask,bool paved)
+    static ArrayMesh Road(int mask,bool paved,int pattern=-1)
     {
         var g=new Geometry();
         bool Has(int bit)=>(mask&bit)!=0;
@@ -255,7 +313,7 @@ public static class Lanes
         }
         Quarter(X,-Z,E,N,NE);Quarter(X,Z,E,S,SE);
         Quarter(-X,Z,W,S,SW);Quarter(-X,-Z,W,N,NW);
-        g.Dress(mask,paved);
+        g.Dress(mask,paved,pattern);
         return g.Bake(stone??=GravelMaterial());
     }
 
@@ -269,6 +327,7 @@ public static class Lanes
         uniform bool paving = false;
         uniform bool square = false;
         #ifdef SEALED
+        global uniform float bp_detail;
         uniform sampler2D flags_colour : repeat_enable,filter_linear_mipmap_anisotropic;
         uniform sampler2D flags_normal : repeat_enable,filter_linear_mipmap;
         uniform sampler2D flags_rough : repeat_enable,filter_linear_mipmap;
@@ -313,27 +372,38 @@ public static class Lanes
             float grit=gravel.g;
             #ifdef SEALED
             if(paving){
-                vec2 row=ground*vec2(3.,6.);
-                row.x+=.5*mod(floor(row.y),2.);
-                vec2 edge=abs(fract(row)-.5);
-                float border=max(edge.x,edge.y);
-                float mortar=1.-smoothstep(.426,.49,border);
-                mortar=max(mortar,clamp(UV.y,0.,1.));
-                float shade=.86+.2*fract(sin(dot(floor(row),vec2(17.,31.)))*1934.);
-                vec3 block=vec3(.49,.448,.41)*shade*(.89+.19*gravel.r);
-                vec2 aligned=ground*.57+.004*(dust.gb-.5);
-                // Use scanned stone inside each staggered course. Worn outer
-                // margins return to gravel rather than a straight cut edge.
-                vec3 warm=texture(flags_colour,aligned).rgb;
-                float ao=texture(flags_occlusion,aligned).r;
-                float cracks=1.-smoothstep(.18,.52,texture(flags_relief,aligned).r);
-                block=mix(block,vec3(.958,1.014,1.137)*warm*shade,.79);
-                block*=.73+.27*ao-.124*cracks;
+                // UV.y is the real joint, bevel and crown, including at a bend.
+                // Project the moss and wet margins in world metres in the same
+                // pass. No extra decal nodes per metre or bleed onto shoes.
+                float cover=smoothstep(.37,.91,UV.x)*step(-.1,UV.y);
+                float face=smoothstep(.09,.95,UV.y);
+                groove=cover*(1.-face);
+                vec2 aligned=ground*.47+.009*(dust.gb-.5);
+                float relief=texture(flags_relief,aligned).r;
+                pore=texture(flags_occlusion,aligned).r;
                 grit=texture(flags_rough,aligned).r;
-                slope=texture(flags_normal,aligned).rg*2.-1.;
-                c=mix(c,mix(vec3(.21,.18,.15),block,mortar),smoothstep(.08,.72,UV.x));
-                vec2 rim=smoothstep(vec2(.39),vec2(.45),edge)*(vec2(1.)-smoothstep(vec2(.45),vec2(.49),edge));
-                slope=slope*.68+rim*sign(fract(row)-.5)*vec2(.48,-.55);
+                slope=(texture(flags_normal,aligned).rg*2.-1.)*cover;
+                vec3 rock=texture(flags_colour,aligned).rgb*vec3(.91,1.012,1.173);
+                rock*=light*(.64+.44*COLOR.r)*(.74+.29*pore);
+                rock.rb+=vec2(.048,-.045)*(COLOR.b-.5);
+                float shelter=.43*climate.b+.21*climate.r-.18*climate.g;
+                float bed=depression(ground*1.27+.28*dust.gb);
+                float flecks=gravel.g-gravel.b;
+                float near_detail=1.-smoothstep(4.+bp_detail,10.+6.*bp_detail,length(VERTEX));
+                if(bp_detail>.5&&near_detail>.01){
+                    vec2 thread=texture(pebbles,ground*1.8).gb-.5;
+                    flecks+=near_detail*(thread.x-thread.y)*.71;
+                }
+                float moss=smoothstep(.38,.82,bed*.62+shelter+.44*flecks+.13*moisture);
+                moss*=max(groove,.69*(1.-smoothstep(.08,.59,UV.x)));
+                vec3 tuft=mix(vec3(.129,.166,.064),vec3(.336,.39,.148),clamp(.42+flecks,0.,1.));
+                vec3 seam=vec3(.226,.193,.151)*(.8+.34*gravel.r);
+                c=mix(c,mix(seam,rock,face),cover);
+                c=mix(c,tuft*(1.-.21*moisture),moss);
+                grit=mix(grit,.96,moss);
+                // A low stone and a sheltered hollow retain the last water.
+                hollows=cover*((.5-COLOR.g)*.125*face+.16*(bed-.5)
+                        +clamp((.62-relief)*.68,-.042,.059))-.05*moss;
             }
             if(square){
                 // One two-metre scan across all public tiles, including the batch.
@@ -409,7 +479,7 @@ public static class Lanes
             }
             float incline=clamp(dot(NORMAL,VIEW_MATRIX[1].xyz),0.,1.);
             pool*=smoothstep(.96,.998,incline)*(1.-bp_weather.z)*(1.-chip);
-            if(paving)pool*=1.-.31*max(0.,UV.y);
+            if(paving)pool*=smoothstep(.32,.89,UV.x);
             if(square)pool*=.53+.47*groove;
             if(pool>.01&&bp_weather.y>.01){
                 vec2 d=fract(ground*2.76)-.5;
@@ -439,13 +509,18 @@ public static class Lanes
                 sky*=mix(vec3(.773,.913,1.023),vec3(1.),bp_weather.w);
                 if(length(VERTEX)<39.)sky=garden_mirror(surface,ray,sky);
                 float reflection=pool*min(.917,.208+.407*fresnel+.574*smoothstep(.012,.221,depth))*(1.-.65*bp_air.z);
+                #if CURRENT_RENDERER == RENDERER_FORWARD_PLUS
+                // High reflection settings also enable SSR on this opaque
+                // surface. Keep some sky for objects outside the viewport.
+                if(paving&&bp_reflections>1.5)reflection*=.56;
+                #endif
                 EMISSION=(OUTPUT_IS_SRGB?sky:pow(sky,vec3(2.2)))*reflection;
                 c*=1.-.89*reflection;
                 c+=vec3(.186,.134,.067)*edge_wet*moisture*max(0.,dot(n,bp_light.xyz));
             }
             ALBEDO=OUTPUT_IS_SRGB?c:pow(c,vec3(2.2));
             AO=mix(pore,1.,pool);
-            SPECULAR=.125+.12*moisture+.22*pool;
+            SPECULAR=.125+.12*moisture+(paving?.27:.22)*pool;
             ROUGHNESS=mix(.48+.43*grit-.14*moisture-.13*edge_wet,.084+.33*bp_air.z,pool);
             NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(slope.x,0.,-slope.y,0.)).xyz*.62*(1.-pool*.84));
         }

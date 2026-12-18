@@ -133,8 +133,60 @@ public partial class Main
         return hits/(16f*(size-1)*(size-1));
     }
 
+    void FlagstoneChecks()
+    {
+        var path=new Site(1,"path",new(0,0),0,0){Pavers=true};
+        var surfaces=new HashSet<Mesh>();
+        Material? shared=null;
+        int min=int.MaxValue,max=0;
+        for(int variant=0;variant<4;variant++){
+            var site=path with{At=new Cell(0,variant)};
+            // All neighbours, including an isolated end, T-junctions and
+            // diagonal bridges. The base still owns the common boundary.
+            for(int mask=0;mask<256;mask++){
+                var lane=(MeshInstance3D)Lanes.Model(site,mask);
+                try{
+                    var mesh=lane.Mesh;
+                    shared??=lane.MaterialOverride;
+                    Must(shared==lane.MaterialOverride&&mesh.GetSurfaceCount()==1,"Geteilte Steinoberfläche");
+                    if(mask==15)surfaces.Add(mesh);
+                    using var data=mesh.SurfaceGetArrays(0);
+                    var p=data[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                    var uv=data[(int)Mesh.ArrayType.TexUV].AsVector2Array();
+                    var ids=data[(int)Mesh.ArrayType.Index].AsInt32Array();
+                    int count=0;float low=1,high=0;
+                    for(int i=0;i<p.Length;i++){
+                        if(uv[i].Y<.99f)continue;
+                        var v=p[i];count++;
+                        Must(Math.Abs(v.X)<.5f&&Math.Abs(v.Z)<.5f&&v.Y is >=.079f and <=.0841f,
+                            "Platte überdeckt den nächsten Meter");
+                        low=Math.Min(low,v.Y);high=Math.Max(high,v.Y);
+                    }
+                    Must(count>=36&&count%9==0&&high>low,"Platten und Mulden");
+                    for(int i=0;i<ids.Length;i+=3){
+                        int a=ids[i],b=ids[i+1],c=ids[i+2];
+                        if(uv[a].Y<.99f||uv[b].Y<.99f||uv[c].Y<.99f)continue;
+                        Must((p[b]-p[a]).Cross(p[c]-p[a]).Y<0,"Oberseite der Platte");
+                    }
+                    min=Math.Min(min,ids.Length/3);max=Math.Max(max,ids.Length/3);
+                }finally{lane.Free();}
+            }
+        }
+        var again=(MeshInstance3D)Lanes.Model(path with{Id=9},15);
+        var publicLane=(MeshInstance3D)Lanes.Model(path with{Owner=1},15);
+        try{
+            Must(surfaces.Count==4&&surfaces.Contains(again.Mesh)&&!surfaces.Contains(publicLane.Mesh)&&
+                publicLane.MaterialOverride.ResourceName=="Dorfpflaster","Vier Muster, fester Ort und eigener Dorfbelag");
+            Must(shared is ShaderMaterial finish&&finish.GetShaderParameter("paving").AsBool()&&
+                finish.GetShaderParameter("flags_colour").As<Texture2D>()==SurfaceSet.Load("mixed_stone_tiles").Colour&&
+                finish.GetShaderParameter("microclimate").As<Texture2D>()!=null,"Stein und Mikroklima");
+        }finally{again.Free();publicLane.Free();}
+        GD.Print($"OK HOFPLATTEN · 4 Muster × 256 Anschlüsse, {min} bis {max} Dreiecke pro Meter, eine Oberfläche, getrenntes Dorfpflaster");
+    }
+
     void SurfaceChecks()
     {
+        FlagstoneChecks();
         foreach(string kind in new[]{"hut","house","glass","inn","coop"}){
             var building=(MeshInstance3D)Architecture.Model(kind);
             try{

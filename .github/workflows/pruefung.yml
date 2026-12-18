@@ -103,6 +103,27 @@ jobs:
             if grep -E '^(ERROR|FEHLER|Unhandled exception|SCRIPT ERROR)' "$RUNNER_TEMP/spiel.txt"; then exit 1; fi
             echo "$(grep -c '^OK ' "$RUNNER_TEMP/spiel.txt") OK-Zeilen mit ${args[*]}"
           done
+      # Der Headless-Treiber zeichnet keine Pixel. Nur für Änderungen an der
+      # Gartenszene und beim manuellen Lauf mit Software-OpenGL nachmessen.
+      - name: Schaugarten und Pflaster unter Compatibility messen
+        if: github.event_name != 'push'
+        working-directory: src
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          if [ -n "$BASE" ] && git diff --quiet "$BASE" "$REF" -- \
+            native/Tal/{Lanes,Conservatory,ReferenceFarm,VisualBenchmark,Daylight,SkyLight,BloomAtmosphere,WaterLight}.cs \
+            native/Tal/Surfaces .github/workflows/pruefung.yml; then exit 0; fi
+          log="$RUNNER_TEMP/weglicht.txt"
+          BLOOM_TAL_QA=$(mktemp -d) timeout 600 xvfb-run -a "$GODOT" --path native/Tal \
+            --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy \
+            --windowed --resolution 836x470 --disable-vsync --fixed-fps 60 \
+            -- --tal-bench --tal-weglicht --darstellung=5 2>&1 | tee "$log"
+          if grep -E '^(ERROR|FEHLER|SHADER ERROR|Unhandled exception|SCRIPT ERROR)' "$log"; then exit 1; fi
+          grep -q '^OK GARTENLICHT ' "$log"
+          grep -q '^OK WEGLICHT ' "$log"
+          test "$(grep -c '^OK WEGPROFIL ' "$log")" -eq 6
       - name: Neuere Versionen an den offiziellen Quellen (nur Bericht)
         if: github.event_name != 'pull_request'
         continue-on-error: true
