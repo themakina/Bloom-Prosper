@@ -46,6 +46,7 @@ Die [nächsten Ziele](ROADMAP.md) zeigen, wie sich Garten und Spielwelt weiteren
 
 [Projektstand](PROJECT_STATUS.md) · [Dokumentation nach Thema](docs/README.md) · [Godot-Projekt](native/Tal/project.godot)
 
+- [Im Quellcode anfangen](docs/Entwicklung/Einstieg.md) · [Alle Dateien nachschlagen](docs/Entwicklung/Dateien.tsv)
 - [Windows-Build](BUILD_WINDOWS.md) · [Prüfablauf](TESTING.md)
 - [Funktionsregister](FEATURE_REGISTRY.md) · [HTML-Register zum lokalen Öffnen](Anforderungsregister.html)
 

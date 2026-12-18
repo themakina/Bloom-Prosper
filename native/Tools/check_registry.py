@@ -158,3 +158,22 @@ if public is not STAND and public['version']==STAND['version']:  # ↳ Prüft di
 for case in invalid:  # ↳ Steuert die Schleife mit case in invalid
     rejects(lambda:published_proof(case))  # ↳ Ruft rejects auf.
 print('OK Veröffentlichung ·',public['version'],f'· Zuordnung und {len(invalid)} Gegenproben')  # ↳ Gibt 'OK Veröffentlichung ·',public['version'],f'·… aus.
+
+from arbeitsplan import paired_changes  # ↳ Prüft explizit dokumentierte Zusammenführungen ohne das Spiel zu starten.
+
+def check_shared_methods():  # ↳ Stellt zwei gleichartige Proben einer gemeinsamen Nachfolgerin gegenüber.
+    def method(name):  # ↳ Verwendet dieselben Schlüsselfelder wie die Roslyn-Ausgabe.
+        return dict(file=name+'.cs',symbol=name+'.Run()',hash=name,body='identisch',line=1)  # ↳ Trennt den Hash der Deklaration vom Rumpf.
+    before=[method('Erste'),method('Zweite')]  # ↳ Ausgangspunkt sind zwei unabhängige Hilfsfunktionen.
+    after=method('Gemeinsam')  # ↳ Beide dürfen genau diesen neuen Rumpf teilen.
+    def key(m):  # ↳ Bildet den Dreierschlüssel der Registerquelle.
+        return [m['file'],m['symbol'],m['hash']]  # ↳ Berücksichtigt den Pfad, die Signatur und den Tokenhash.
+    pairs=[key(m)+key(after)+['Gleicher Testaufbau'] for m in before]  # ↳ Belegt jede frühere Methode mit einer eigenen Entscheidung.
+    changes=list(paired_changes(before,[after],pairs))  # ↳ Durchläuft die echte Auflösung des Registers.
+    require([row[0] for row in changes]==['Zusammengeführt']*2,'Herkunft der gemeinsamen Methode')  # ↳ Verlangt die Rückverfolgung beider Kopien.
+    rejects(lambda:list(paired_changes(before,[dict(after,body='abweichend')],pairs)))  # ↳ Lehnt einen veränderten Zielrumpf ab.
+    rejects(lambda:list(paired_changes(before,[after],pairs+[pairs[0]])))  # ↳ Lehnt eine doppelt vergebene Quelle ab.
+    rejects(lambda:list(paired_changes(before,[dict(after,hash='veraltet')],pairs)))  # ↳ Lehnt ein Ziel mit anderer Signatur ab.
+    print('OK Zusammenführung · zwei Herkünfte, drei Gegenproben')  # ↳ Meldet die geprüften Grenzen.
+
+check_shared_methods()  # ↳ Führt die Gegenproben bei jeder Registerprüfung aus.

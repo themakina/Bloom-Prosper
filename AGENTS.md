@@ -12,6 +12,8 @@ Verbindlich für das ganze Repository und jede Folgesitzung ist [DEVELOPMENT_STA
 
 ## Schnelleinstieg und Wartbarkeit
 
+- [Einstieg am Beispiel eines Beets](docs/Entwicklung/Einstieg.md) und [Dateiverzeichnis](docs/Entwicklung/Dateien.tsv) führen zu Quelle, Zuständigkeit und Prüfung. Die lokale Zeilenansicht entsteht mit `python3 -B native/Tools/quellblick.py --oeffnen`. Neue oder geänderte Codezeilen auf Deutsch erklären. Vorhandene `↳`-Hinweise an die tatsächliche Wirkung anpassen und bei mehreren Anweisungen die wesentlichen Folgen benennen. Geschützte Literale, Fortsetzungen und historische Nachweise unverändert lassen. Vor der Übergabe den [Index aktualisieren](docs/Entwicklung/Einstieg.md#dateiverzeichnis-aktuell-halten) und mit `python3 -B native/Tools/quellblick.py --check` prüfen.
+
 - Zuerst Sicherung, Registerabgleich und Verhaltensprobe. Dann Risiken priorisieren, kleine Fachgrenzen verbessern, automatisieren und mit gleichen Eingaben messen. Wartbarkeit, Wiederverwendung und Entwicklungseffizienz sind Abnahmekriterien.
 - `python3 -B native/Tools/arbeitsplan.py 065 --json` liefert die betroffenen Dateien und offenen Arbeiten. `--diff origin/main` prüft Änderungen. Einstieg über [Registerquellen](docs/Hofgarten/Anforderungen.psv) und [Teilfunktionen](docs/Hofgarten/Funktionen.psv). Für ein Thema gezielt die benannten Dateien öffnen.
 - Jede Änderung am Spielcode bekommt einen eigenen Prüflauf mit neuem Protokoll, siehe [Prüflauf nach einer Änderung am Spiel](TESTING.md#prüflauf-nach-einer-änderung-am-spiel) mit `native/Tools/einzelnachweis.sh` und `native/Tools/pruefstand_eintragen.py`. Immer nur eine Änderung zur Zeit nach `main` zusammenführen.
