@@ -235,6 +235,15 @@ PROBE_TYPES.update(Hofplatten='Spiel',Dorfstein='Spiel')
 EVIDENCE.update(Hofplatten='Vollständiger Linux-Client ohne Bildausgabe',
                 Dorfstein='Gartenprobe im Linux-Client ohne Bildausgabe')
 
+# Garten und Beetflächen. Die drei Spielstände haben eigene Prüfläufe.
+for stage, log, kind in (
+        ('Gartenblatt','Gartenbluete','Spiel'), ('Blueten','Gartenbluete-Garten','Spiel'),
+        ('Formkern','Beetformen','Kern'), ('Formspiel','Beetformen-Garten','Spiel'),
+        ('Mischkern','Mischkulturen','Kern'), ('Mischspiel','Mischkulturen-Garten','Spiel')):
+    LOG[stage] = log + '-Linux'
+    PROBE_TYPES[stage] = kind
+    EVIDENCE[stage] = 'Linux-Kern' if kind == 'Kern' else 'Linux-Client ohne Bildausgabe'
+
 def proof_map(root, text, strict=False):
     result={}
     for code,src,test,kind,marker,method in rows(text):

@@ -221,7 +221,19 @@ ablauf6|Tal/WeatherView.cs|Tal/GardenChecks.cs|Morgenspiel|OK REGENRINNE ·|Roof
 kanne6|Tal/WaterMotion.cs|Tal/GardenChecks.cs|Morgenspiel|OK KANNENVOLUMEN ·|VolumeChecks
 brause6|Tal/WaterMotion.cs|Tal/GardenChecks.cs|Morgenspiel|OK GIESSBRAUSE ·|VolumeChecks
 blick6|Tal/ReferenceFarm.cs|Tal/GardenChecks.cs|Morgenspiel|OK GLASBLICK ·|GlassSight
-saum6|Tal/MeadowForms.cs|Tal/GardenChecks.cs|Morgenspiel|OK WIESENSAUM ·|GroundChecks
+saum6|Tal/MeadowForms.cs|Tal/GardenChecks.cs|Blueten|OK WIESENSAUM ·|GroundChecks
+blueten31|Tal/MeadowForms.cs|Tal/GardenChecks.cs|Blueten|OK BLÜTENWECHSEL ·|FlowerChecks
+blattdichte31|Tal/Crops.cs|Tal/ArtChecks.cs|Gartenblatt|OK BEETDECKUNG · lettuce ·|CoverageChecks
+tomatendichte31|Tal/Crops.cs|Tal/ArtChecks.cs|Gartenblatt|OK BEETDECKUNG · tomato ·|CoverageChecks
+kuerbisdichte31|Tal/Crops.cs|Tal/ArtChecks.cs|Gartenblatt|OK BEETDECKUNG · pumpkin ·|CoverageChecks
+freibeet31|TalCore/BedOutline.cs|TalTests/ShapeTests.cs|Formkern|OK FREIBEETE ·|FreeBeds
+kraut31|Core/Cultivation.cs|TalTests/HabitatTests.cs|Formkern|OK SCHNITTKRÄUTER ·|CutTests
+maehpinsel31|TalCore/GroundCare.cs|TalTests/HabitatTests.cs|Formkern|OK MÄHPINSEL ·|CutTests
+kontur31|Tal/FreeBeds.cs|Tal/GardenChecks.cs|Formspiel|OK BEETKONTUR ·|FormChecks
+pinsel31|Tal/Sketch.cs|Tal/GardenChecks.cs|Formspiel|OK PINSELWAHL ·|FormChecks
+mischkultur31|TalCore/BedSections.cs|TalTests/ShapeTests.cs|Mischkern|OK MISCHKULTUR ·|MixedPlanting
+flaeche31|Core/Planting.cs|Tal/GardenChecks.cs|Mischspiel|OK BEETFLÄCHE ·|FormChecks
+mischbeet31|TalCore/BedSections.cs|Tal/GardenChecks.cs|Mischspiel|OK MISCHBEET ·|FormChecks
 stein6|Tal/Lanes.cs|Tal/GardenChecks.cs|Dorfstein|OK PFLASTERRELIEF ·|GroundChecks
 hofplatten31|Tal/Lanes.cs|Tal/ArtChecks.cs|Hofplatten|OK HOFPLATTEN ·|FlagstoneChecks
 bauteile6|Tal/MaterialWindow.cs|Tal/GardenChecks.cs|Morgenspiel|OK BAUVERGLEICH ·|SharedMaterials

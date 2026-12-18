@@ -21,6 +21,8 @@ Du startest mit 32 €, einem Haus, einem Brunnen und Saatgut. Für die erste Er
 
 **In Entwicklung** · Im Schaugarten kannst du den [Kiesweg und die neuen Steinplatten](docs/Weitental2/SPIELTIPPS.md#welcher-weg-passt-zu-meinem-hof) direkt vergleichen.
 
+**In Entwicklung** · Lege ein [rundes Beet](docs/Weitental2/SPIELTIPPS.md#wie-lege-ich-ein-rundes-oder-frei-geformtes-beet-an) an, teile es für eine [Mischkultur](docs/Weitental2/SPIELTIPPS.md#wie-pflanze-ich-mehrere-kulturen-in-ein-beet) und lasse nach dem [Rückschnitt](docs/Weitental2/SPIELTIPPS.md#wie-schneide-ich-kräuter-und-mähe-freie-flächen) den Schnittlauch wieder austreiben.
+
 Öffne **Hilfe → Lernwege → Vom Beet zur Ernte**. Klicke auf den aktuellen Schritt, um die Anleitung zu lesen. Du kannst einen Kurs pausieren oder überspringen und später wiederholen. **F1 → Unterstützung** passt die Hilfe an deinen Hof an. Preise, Zeit und Schwierigkeit bleiben gleich.
 
 ## Im Fachmarkt einkaufen

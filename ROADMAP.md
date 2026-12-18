@@ -218,7 +218,9 @@ Berat wünscht einen Balance-Durchgang nach dem Vorbild anderer Hofsimulationen 
 
 **In Entwicklung** · [Ebenerdige Beete und Hochbeete](docs/Weitental2/SPIELTIPPS.md#welches-beet-passt-zu-meinem-hof) lassen sich nebeneinander anlegen und umbauen. Den Holzrahmen und die Schritte am Rand noch mit Bildausgabe prüfen. Im Grafikplan folgen die Plattenwege mit Pfützen.
 
-**In Entwicklung** · [G2 Plattenweg und Pfützen](docs/Weitental2/SPIELTIPPS.md#welcher-weg-passt-zu-meinem-hof) nutzt vier Steinmuster für eigene Wege. Bei Regen und abtrocknendem Pflaster die Übergänge zum Kies, die Reichweite der Spiegelungen und die Bildzeit auf Zielhardware prüfen. Danach die Bepflanzung und die Lichtstrahlen aus G3 und G5 weiterentwickeln.
+**In Entwicklung** · [G2 Plattenweg und Pfützen](docs/Weitental2/SPIELTIPPS.md#welcher-weg-passt-zu-meinem-hof) nutzt vier Steinmuster für eigene Wege. Bei Regen und abtrocknendem Pflaster die Übergänge zum Kies, die Reichweite der Spiegelungen und die Bildzeit auf Zielhardware prüfen.
+
+**In Entwicklung** · [G3 und freie Beetflächen](docs/Weitental2/TESTING.md#blätter-beetformen-und-mischkulturen-unter-linux) verbinden dichtere Blätter und Blütensäume mit frei gezeichneten Beeten. Für [Mischkulturen](docs/Weitental2/SPIELTIPPS.md#wie-pflanze-ich-mehrere-kulturen-in-ein-beet) den Ressourcenverbrauch und Verkauf über mehrere Ernten prüfen. Danach den Lichtvergleich G5 fortsetzen.
 
 Den Stand je Funktion findest du im [Anforderungsregister](FEATURE_REGISTRY.md). Weitere Pläne stehen im [Master-Konzept](docs/Weitental2/MASTER_CONCEPT.md).
 

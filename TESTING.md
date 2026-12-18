@@ -68,8 +68,13 @@ LIBGL_ALWAYS_SOFTWARE=1 BLOOM_TAL_QA=$(mktemp -d) xvfb-run -a "$GODOT" --path na
 - **GARTENLICHT** misst nach 16 Bildern im Schaugarten an Tag 74 um 07:38 Uhr die Helligkeit des Bildes sowie drei RGB-Bänder in der Bildmitte bei Ultra+.
 - **WEGLICHT** vergleicht 451 Punkte über zwei Meter Pflaster bei 75 und 0 % Freilandfeuchte. Mindestens ein Messpunkt muss in einem Farbkanal um mehr als 8 von 255 abweichen. Die Probe ändert die Feuchte nur im isolierten Testhof.
 - **WEGPROFIL** nennt die Zeichenaufrufe und Primitive der gesamten Nahansicht für jedes der sechs Profile. Für Aussagen über Bildzeit und Spielbarkeit auf einer Grafikkarte bleibt eine Messung auf dem Zielgerät erforderlich.
+- **BLÜTENPROFIL** zählt je Profil Wurzeln insgesamt und im Kameraausschnitt sowie Zeichenaufrufe und Primitive. Für den Vergleich mit dem Vorgänger verwendet der Workflow die gleiche Messroutine mit `--tal-blueten`.
 
 Mit `--headless --rendering-method forward_plus` und `-- --tal-bench --tal-regen` prüft die ergänzende Gartenprobe denselben Quellstand ohne Bildausgabe. Die Probe behält nur Zahlen. Die [Bildziele und Grenzen des Vergleichs](docs/Weitental2/MODERNISIERUNG.md#bildvergleich-und-himmelsnebel) gelten weiterhin.
+
+## Formen und Mischkulturen gezielt prüfen
+
+Mit `dotnet run --project native/TalTests -- --gartenform` im Projektordner die Form-, Mischkultur-, Schnitt- und Pinselproben ausführen. Für Bedienung und Darstellung zusätzlich die Gartenprobe oben starten. Das [Protokoll der drei Änderungen](docs/Weitental2/TESTING.md#blätter-beetformen-und-mischkulturen-unter-linux) trennt diese Messungen vom vollständigen Prüflauf.
 
 ## Prüfung auf GitHub
 
