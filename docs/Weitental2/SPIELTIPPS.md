@@ -472,6 +472,24 @@ Du spielst auf **einem zusammenhängenden Hof**. Mit **G** oder **K → Hof erwe
 
 - **Wege und Zäune.** Bei einer Kurve zunächst von Anfang bis Ende ziehen, loslassen, den Bogen mit der Maus formen und klicken. Bereits vorhandene Anschlüsse bleiben bei der Abrechnung frei. Wähle Breite und Belag und prüfe den Gesamtpreis vor „Strecke bauen“. Mit Strg + Z nimmst du im Werkzeug die letzte unveränderte Strecke zurück.
 
+### Wie zeichne ich einen Kreisweg?
+
+**In Entwicklung auf main** · Wähle **Bauen → Kiesweg → Radius**. Ziehe mit der linken Maustaste vom Anfang zum Ende. Die helle Linie zeigt die Mitte des Wegs. Mit **R** wechselst du die Seite. Je größer der Radius, desto flacher wird der Bogen.
+
+Bei acht Metern zwischen den Enden ergeben **4 m Radius** einen Halbkreis. Bei **6 m Radius** ist der Weg rund 8,76 m lang. Ohne Überlappungen kostet er bei einem Meter Breite 8,76 € in Kies oder 26,27 € mit Pflaster. Es zählt die neue Fläche, vorhandene Wegstücke bleiben erhalten. Bei einem zu engen Bogen steht der Mindestwert im Hinweis.
+
+**Strecke bauen** oder **Enter** bezahlt den Weg. Mit **Rücknahme** bekommst du das Geld zurück, solange sich der Hof und die Abrechnung nicht geändert haben. **Vormerken** speichert nur den Entwurf. Die Bauprüfung reserviert jedes berührte Meterfeld und prüft beim Bestätigen noch einmal alle Hindernisse.
+
+### Wie platziere ich den Hofstand frei?
+
+**In Entwicklung auf main** · Klicke unter **Bauen → Hofstand** auf **Frei** und dann auf die Wiese. Alternativ drücke beim Klick **Strg**. Der Klick legt den Drehpunkt fest. Du kannst noch alles anpassen, bis du den Auftrag bestätigst.
+
+- Ziehe den goldenen Griff oder gib den Winkel in Grad ein. **R** dreht um 90°. Der freie Drehpunkt bleibt stehen.
+- Korrigiere mit **Strg + Pfeil** um einen Zentimeter, mit **Strg + Umschalt + Pfeil** um zehn. Die Felder **Ost** und **Süd** zeigen Zentimeter ab der Kartenmitte. Minuswerte bedeuten Westen und Norden.
+- Die goldene Markierung zeigt den Eingang. Bei Rot prüfe auch die schmalen Randfelder und den Zugang. **Raster** schaltet die freie Ausrichtung wieder aus.
+
+Das funktioniert auch für Schuppen, Gewächshaus, Einkochküche, Hühnerstall, Regenstation, Fischteich und Gartenterrasse. **F1** erklärt die aktuelle Aufgabe. Mit **Esc** kommst du zum Entwurf zurück.
+
 ### Welcher Weg passt zu meinem Hof?
 
 Öffne **Bauen → Kiesweg** und zeichne die Strecke ein. Wähle den Belag vor **Strecke bauen**. Bereits vorhandene Wegstücke bleiben erhalten. Du zahlst nur für die neue Fläche.

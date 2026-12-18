@@ -4,6 +4,8 @@
 
 ## Welche Übergaben sind noch offen?
 
+- BP-015.01 und BP-021.02 · Kreiswege und freie Gebäudemitten reservieren weiterhin alle berührten Meterfelder. Übergänge zwischen schon vorhandenen Wegen und Radien sowie Eingänge an dicht bebauten Stellen in der Spielwelt prüfen.
+
 - BP-030.02 und BP-046.03 · Der Rundpinsel belegt Wiesenmeter. Eine Aussparung in einem Beet kann mehrere getrennt zu pflegende Teile erzeugen. Lange Ränder, hohe Auflösung, kleine Fenster und Erkennbarkeit des Radierers auf echter Hardware prüfen.
 
 - [Zeilenhinweise](docs/Entwicklung/Einstieg.md#hinweise-am-code-pflegen) sind teilweise automatisch formuliert. Vor allem bei mehrteiligen Zeilen, eingebettetem Code und komplexen Bedingungen müssen Änderungen an Aussage, Einheiten und Nebenwirkungen fachlich geprüft werden. Der Dateicheck erkennt fehlende Texte und Formatfehler. Er erkennt keine veraltete fachliche Erklärung.
