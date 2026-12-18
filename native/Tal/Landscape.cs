@@ -66,7 +66,7 @@ public partial class Landscape : Node3D
     }
 
     // One smooth, indexed patch at each resolution. No per-blade or per-tree nodes.
-    sealed class Geometry
+    sealed partial class Geometry
     {
         public readonly List<Vector3> Vertices = [], Normals = [];
         public readonly List<Color> Colors = [];

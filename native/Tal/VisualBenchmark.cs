@@ -6,6 +6,38 @@ namespace Tal;
 
 public partial class Main
 {
+    // Keep this probe independent of the plant generator. The same code can
+    // measure the preceding meshes in a second, isolated checkout.
+    IEnumerable<int> PlantProfiles()
+    {
+        var land=World.GetChildren().OfType<Landscape>().Single();
+        foreach(int profile in VisualSettings.DisplayOrder){
+            Graphics.Preset(profile);Graphics.Apply(GetViewport(),true);World.ApplyVisuals(Graphics);
+            for(int i=0;i<3;i++)yield return 0;
+            var elapsed=new double[3];
+            for(int i=0;i<elapsed.Length;i++){
+                long begin=Stopwatch.GetTimestamp();
+                yield return 0;
+                elapsed[i]=Stopwatch.GetElapsedTime(begin).TotalMilliseconds;
+            }
+            Array.Sort(elapsed);
+            var draws=RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame);
+            var triangles=RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame);
+            int total=0,framed=0;
+            foreach(var node in land.GetChildren().OfType<MultiMeshInstance3D>()){
+                if(!node.Name.ToString().StartsWith("Wegsaum",StringComparison.Ordinal)||!node.IsVisibleInTree())continue;
+                var batch=node.Multimesh;
+                total+=batch.VisibleInstanceCount;
+                for(int n=0;n<batch.VisibleInstanceCount;n++){
+                    var root=node.ToGlobal(batch.GetInstanceTransform(n).Origin);
+                    if(World.Eye.IsPositionInFrustum(root))framed++;
+                }
+            }
+            Must(draws>0&&triangles>0&&(profile==0?total==0:framed>0&&framed<total),"Blüten im Kamerabereich");
+            GD.Print($"OK BLÜTENPROFIL · {Graphics.Title} · {framed}/{total} Wurzeln im Kamerabereich · {draws} Zeichenaufrufe · {triangles} Primitive · Median {elapsed[1]:F1} ms");
+        }
+    }
+
     // Measure the real viewport in memory. Keep only numbers, never a recording
     // or a player save. The reference composition precedes the close-up.
     IEnumerable<int> GardenLightChecks()
@@ -37,6 +69,8 @@ public partial class Main
             GD.Print($"OK GARTENLICHT · {RenderingServer.GetCurrentRenderingMethod()} · {w} × {h} · Luminanz {light*255/(w*h):F2} · RGB {Band(0,quarter)} · {Band(quarter,middle.Count-2*quarter)} · {Band(middle.Count-quarter,quarter)}");
         }
 
+        foreach(var frame in PlantProfiles())yield return frame;
+        if(OS.GetCmdlineUserArgs().Contains("--tal-blueten"))yield break;
         var lane=V.At(new(-5,-3))!;
         Must(lane is {Kind:"path",Owner:0,Pavers:true},"Pflaster zwischen Terrasse und Gemüse");
         var centre=WorldView.Locate(lane);

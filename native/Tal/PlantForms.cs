@@ -39,7 +39,7 @@ public static partial class Crops
             Stalk(root,bend,.0053f*s,.0033f*s,new("7b9d3e"));
             Stalk(bend,tip,.0033f*s,.0016f*s,green);
             float roll=Rand(-.71f,.71f);
-            float fan=Rand(.91f,1.19f)*s;
+            float fan=Rand(1.05f,1.32f)*s;
             int pairs=random.Next(5,9);
             for(int i=0;i<pairs;i++){
                 float level=i/(float)(pairs-1);
@@ -53,7 +53,7 @@ public static partial class Crops
                     var start=(i<2?root:bend)+axis*(t+sign*.017f);
                     float length=fan*(.112f-.071f*level)*Rand(.88f,1.06f);
                     var pinna=(flank*(sign*(1-.39f*level))+up*(.38f+.52f*level))*length;
-                    Pinna(start,pinna,facing,.0057f*s,green);
+                    Pinna(start,pinna,facing,.0072f*s,green);
                     var fork=start+pinna*.46f+facing*(.0028f*s);
                     Pinna(fork,pinna*.34f+up*(length*.42f),facing,.0039f*s,green,true);
                     Pinna(fork,pinna*.38f-up*(length*.24f),facing,.004f*s,green,true);
@@ -222,11 +222,13 @@ public static partial class Crops
             if(chive){
                 for(int i=0;i<30;i++){
                     var d=Dir(i*Step+angle);
-                    V root=p+d*(s*.034f),elbow=root+(Up*.18f+d*.029f)*s;
-                    V tip=elbow+(Up*Rand(.08f,.23f)+d*Rand(.025f,.117f))*s;
+                    // Broader tufts of hollow shoots. Inner blades stay upright.
+                    float fan=(i%5)*.25f;
+                    V root=p+d*(s*.039f),elbow=root+(Up*.18f+d*(.026f+.033f*fan))*s;
+                    V tip=elbow+(Up*Rand(.08f,.23f)+d*(Rand(.025f,.117f)+.048f*fan))*s;
                     Color c=Tint(new("4f9151"),Rand(.79f,1.21f));
-                    Stalk(root,elbow,.0057f*s,.0046f*s,c);
-                    Stalk(elbow,tip,.0046f*s,.001f*s,c);
+                    Stalk(root,elbow,.0066f*s,.0052f*s,c);
+                    Stalk(elbow,tip,.0052f*s,.0016f*s,c);
                     if(stage==4&&i%14==0){
                         Bulb(tip,Up,.024f*s,.022f*s,new("af6eae"),6,4);
                         for(int j=0;j<12;j++){
@@ -245,7 +247,7 @@ public static partial class Crops
                     var at=p.Lerp(tip,.33f+i*.16f);
                     var pair=Dir(angle+i*PI*.5f+Step*j);
                     for(int side=-1;side<=1;side+=2)
-                        Leaf(at,pair*side,(.127f-.011f*i)*s,(.057f-.006f*i)*s,(i-1)*.012f*s,.037f*s,-.36f,
+                        Leaf(at,pair*side,(.155f-.016f*i)*s,(.069f-.008f*i)*s,(i-1)*.012f*s,.037f*s,-.36f,
                             Tint(new("62ac32"),.81f+.081f*i),.02f);
                 }
             }
@@ -273,9 +275,9 @@ public static partial class Crops
                 var a=origin+(d*(spinach?.027f:.072f)+Up*(chard?.167f:spinach?.048f:.097f))*length;
                 Stalk(origin,a,length*(chard?.017f:.008f),length*.006f,stem);
                 float rise=spinach?.099f:chard?.33f:beet?.22f:kale?.182f:.178f;
-                float reach=(kale?.266f:bulb?.197f:chard?.185f:.16f)*(outer?1.06f:.72f)*length;
+                float reach=(kale?.266f:bulb?.197f:chard?.185f:.16f)*(outer?1.27f:.78f)*length;
                 float tip=length*(rise*(.42f+level)+(outer?-.06f:.08f));
-                Leaf(a,d,reach,length*(kale?.118f:chard?.097f:.072f),tip,.061f*length,
+                Leaf(a,d,reach,length*(kale?.139f:chard?.119f:spinach?.089f:.084f),tip,.061f*length,
                     kale?.59f:.29f,Tint(green,Rand(.90f,1.18f)+.21f*level),kale?.41f:chard?.16f:.055f,kale?12:8);
                 if(chard||beet||kale){
                     V mid=a+d*(.5f*reach)+Up*(tip*.5f+.062f*length);
@@ -313,8 +315,8 @@ public static partial class Crops
                     if(pea){
                         // Paired leaflets and a terminal coiling tendril.
                         for(int k=-1;k<=1;k+=2){
-                            Leaf(node.Lerp(end,.51f),Dir(a+1.24f*k),.086f*size,.038f*size,.024f*size,.026f*size,.25f,hue,.03f,8);
-                            Leaf(end,Dir(a+.68f*k),.071f*size,.028f*size,.031f*size,.021f*size,.3f,Tint(hue,1.06f),.03f,8);
+                            Leaf(node.Lerp(end,.51f),Dir(a+1.24f*k),.105f*size,.046f*size,.024f*size,.026f*size,.25f,hue,.03f,8);
+                            Leaf(end,Dir(a+.68f*k),.086f*size,.034f*size,.031f*size,.021f*size,.3f,Tint(hue,1.06f),.03f,8);
                         }
                         if(t>.45f){
                             var last=end;
@@ -328,9 +330,9 @@ public static partial class Crops
                         }
                     }else{
                         for(int k=-1;k<=1;k++){
-                            float length=k==0?.14f:.105f;
+                            float length=k==0?.165f:.123f;
                             var ray=Dir(a+1.35f*k);
-                            Leaf(end,ray,length*size,.054f*size,(-.02f+.054f*t)*size,
+                            Leaf(end,ray,length*size,.064f*size,(-.02f+.054f*t)*size,
                                 .035f*size,.29f,hue,.042f,8);
                         }
                     }
@@ -408,7 +410,7 @@ public static partial class Crops
                 Stalk(p,fork,.024f*s,.013f*s,new("739741"));
                 for(int j=-2;j<=2;j++){
                     var tip=Dir(angle+Step*i+j*.59f);
-                    Leaf(fork,tip,(.234f-Abs(j)*.04f)*s,.087f*s,.056f*s,.072f*s,.22f,
+                    Leaf(fork,tip,(.279f-Abs(j)*.044f)*s,.102f*s,.056f*s,.072f*s,.22f,
                         Tint(new("497e50"),Rand(.88f,1.16f)),.21f,8);
                     Stalk(fork,fork+(tip*.11f+Up*.096f)*s,.004f*s,.0015f*s,new("a9ba8b"),true);
                 }
