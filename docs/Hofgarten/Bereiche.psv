@@ -112,7 +112,6 @@
 050 051|Kern|native/TalCore|Flock
 064|Kern|native/TalCore|Freight
 032|Kern|native/TalCore|GardenDiary Habitat Succession PlantResponse Individuals PlantGuidance
-046|Kern|native/TalCore|WildBees
 032 034 046|Kern|native/TalCore|GroundCare
 032 103 106|Kern|native/TalCore|Microclimate Airflow
 032 046 103|Kern|native/TalCore|PlantMechanics

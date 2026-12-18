@@ -1,48 +1,63 @@
-# Kurze Probe der echten Spielszene im Kompatibilitätsrenderer, ohne Bildaufnahme.
-name: Wildbienen und Kreditregeln unter OpenGL
+# Einmaliger Abgleich des Prüfzweigs.
+# Nur der Prüfzweig erhält das bestätigte Register. Keine Änderung von main oder Tags.
+name: Spielhilfe und Register Bau prüfen
 on:
   push:
     branches: [codex/register-13]
 permissions:
-  contents: read
+  contents: write
 jobs:
-  spielwelt:
+  register:
     if: github.repository == 'themakina/Bloom-Prosper'
     runs-on: ubuntu-latest
-    timeout-minutes: 22
-    env:
-      STAND: '41d9c26262ac0c0047e62e7b3b4c6ef0532aff6156529835846b250256c0e269'
-      LIBGL_ALWAYS_SOFTWARE: '1'
+    timeout-minutes: 18
     defaults:
       run:
         shell: bash
+    env:
+      STAND: '60a0b83798ad75534c0b21bd4a244a43d16103ca70a9b7b49f49f536b57a353c'
+      SOLL: 'e1804b37e6ffeac30cdcf08fd3eafb87b24fc4df39ae02322693f826860ae5bc'
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
     steps:
-      - name: Geprüften Spielcode holen
+      - name: Geprüften Spielstand mit vollständiger Historie holen
         run: |
-          git clone --branch codex/bluehsaum-und-wildbienen "https://github.com/$GITHUB_REPOSITORY.git" src
+          git clone --branch codex/register-13 "https://github.com/$GITHUB_REPOSITORY.git" src
           cd src
+          git show "$GITHUB_SHA:register.diff" > ../register.diff
+          git merge-base --is-ancestor "$STAND" "$GITHUB_SHA"
           git checkout --detach "$STAND"
-          test "$(git rev-parse HEAD)" = "$STAND"
+          git apply --index ../register.diff
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
         with:
           dotnet-version: 11.0.x
-      - name: Wildbienen und Kreditregeln in der Spielwelt prüfen
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.15.3'
+      - name: Register, Dateiverzeichnis und Spielhilfe unabhängig prüfen
         working-directory: src
         run: |
-          set -euo pipefail
-          python3 -B native/Tools/godot_holen.py "$RUNNER_TEMP/godot" | tee "$RUNNER_TEMP/godot.txt"
-          GODOT=$(sed -n 's/^GODOT=//p' "$RUNNER_TEMP/godot.txt")
-          dotnet build native/Tal -m:1 -v:q
-          "$GODOT" --headless --path native/Tal --import
-          for test in wildbienen vertrag;do
-          log="$RUNNER_TEMP/$test.log"
-          BLOOM_TAL_QA=$(mktemp -d) timeout 720 xvfb-run -a "$GODOT" --path native/Tal \
-            --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy \
-            --windowed --resolution 1280x720 --disable-vsync --fixed-fps 60 \
-            -- --tal-check --tal-"$test" 2>&1 | tee "$log"
-          if grep -E '^(ERROR|FEHLER|SHADER ERROR|Unhandled exception|SCRIPT ERROR)' "$log"; then exit 1; fi
-          grep -q 'Mesa.*llvmpipe' "$log"
-          if test "$test" = wildbienen;then grep -q '^OK WILDBIENEN ·' "$log";else grep -q '^OK REGELVERGLEICH ·' "$log";fi
-          done
-
+          python3 -B native/Tools/registry.py
+          git add -u
+          git add docs/Hofgarten/Methoden-*.tsv
+          python3 -B native/Tools/quellblick.py --index
+          git add docs/Entwicklung/Dateien.tsv
+          python3 -B native/Tools/check_registry.py
+          python3 -B native/Tools/dokulinks.py
+          git diff --cached --check
+          git diff --cached --stat
+          echo "Dateibaum $(git write-tree)"
+          test "$(git write-tree)" = "$SOLL"
+      - name: Bestätigtes Register auf dem Prüfzweig sichern
+        working-directory: src
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git write-tree)" = "$SOLL"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Kreiswege, freie Mitte und Werkzeughilfe in Spieltipps und Register nachweisen"
+          test "$(git rev-parse HEAD^{tree})" = "$SOLL"
+          git log -1 --format='%H %T %P %ct'
+          gh auth setup-git
+          git push origin HEAD:refs/heads/codex/genau-platzieren
 
