@@ -563,8 +563,6 @@ internal sealed class WindField  // ↳ Definiert die Klasse WindField
             return (h>>16u)^h;
         }
         vec2 roll2(uint a,uint b){uint h=roll(a,b);return vec2(float(h&65535u),float(h>>16u))/65535.;}
-        // A spot of a tile of `span` metres around the view, new for each life.
-        vec2 tile_spot(vec2 centre,vec2 r,float span){return centre+mod(r*span-centre+.5*span,span)-.5*span;}
         """;  // ↳ Ergänzt das Feld Cargo
 }  // ↳ Ende von WindField
 

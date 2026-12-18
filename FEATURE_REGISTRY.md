@@ -1,10 +1,10 @@
-# Bloom & Prosper · Anforderungsregister 1.2.0.0
+# Bloom & Prosper · Anforderungsregister 1.3.0.0
 
 2026-12-18 · [Master-Konzept](docs/Weitental2/MASTER_CONCEPT.md) · [Prüfbericht](REGISTRY_AUDIT.md) · [Durchsuchbare Ausgabe](Anforderungsregister.html) · [KI je Funktion](docs/Hofgarten/KI.tsv) · [Testumfang](docs/Weitental2/TESTING.md)
 
 **124 Themen** mit 114 aktiven Umsetzungsthemen. Alle 2226 verfügbaren G/E-Originale haben eine Zuordnung. Von 342 früheren Verknüpfungen bleiben 328 unverändert, vierzehn haben einen begründeten Themenwechsel. 1.884 weitere Texte sind erstmals einem BP-Thema zugeordnet. Zuordnung ist keine fachliche Abnahme.
 
-**323 Teilfunktionen unter 73 Themen** · [13 Prüfdimensionen](docs/Hofgarten/Teilfunktionen.tsv) · [Komponenten und Tests](docs/Hofgarten/Module.tsv) · [Codebasis](https://github.com/themakina/Bloom-Prosper/commit/384ecef88566f1d6c5b4e98b33245d85bba9fc8e425d839910f9802a96d6c20d). Für die übrigen Themen ist die Untergliederung offen. Die Bewertung bezieht sich auf den jeweiligen Teilumfang. Plan und Nachweis getrennt lesen.
+**323 Teilfunktionen unter 73 Themen** · [13 Prüfdimensionen](docs/Hofgarten/Teilfunktionen.tsv) · [Komponenten und Tests](docs/Hofgarten/Module.tsv) · [Codebasis](https://github.com/themakina/Bloom-Prosper/commit/a4cd21eb2763ea3962c5e4ef9569c75dbd9b51a032ab971bc3d575edee9a8a6a). Für die übrigen Themen ist die Untergliederung offen. Die Bewertung bezieht sich auf den jeweiligen Teilumfang. Plan und Nachweis getrennt lesen.
 
 **Technik und Grafik** · [71 verbindliche Prüfabschnitte](docs/Hofgarten/Qualitaet.psv) sind den bestehenden BP-Themen zugeordnet. Sie erhöhen weder Themenzahl noch Fortschritt. [Interne Prüfung](CODE_QUALITY.md) · [Grafik und Leistungsmessung](docs/Weitental2/GRAFIK.md)
 

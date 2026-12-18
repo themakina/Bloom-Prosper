@@ -1,63 +1,75 @@
-# Nur für die Prüfung der sechs dokumentierten Stände von 1.3.0.0.
-# Nur der Prüfzweig erhält das bestätigte Register. Keine Änderung von main oder Tags.
-name: Register für 1.3 reproduzieren
+# Kurze Probe der echten Spielszene im Kompatibilitätsrenderer, ohne Bildaufnahme.
+name: Wiese, Wind und Insekten unter OpenGL
 on:
   push:
     branches: [codex/register-13]
 permissions:
-  contents: write
+  contents: read
 jobs:
-  register:
+  wiese:
     if: github.repository == 'themakina/Bloom-Prosper'
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 22
+    env:
+      STAND: '476c5ef2ae836e7599c5c83e15c193b2d9820d3181e8280a6aa36ccfc345e3d0'
+      LIBGL_ALWAYS_SOFTWARE: '1'
     defaults:
       run:
         shell: bash
-    env:
-      STAND: '20928b0dd1484302917eb38850d46b9a68c4e703fa293f9550119bdd476f45c3'
-      SOLL: '4038f552d16ce3cafafb5b29c56840f98e8ce43f179e6518d77e653e1dcdc043'
-      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
     steps:
-      - name: Geprüften Spielstand mit vollständiger Historie holen
+      - name: Geprüften Spielcode holen
         run: |
-          git clone --branch codex/register-13 "https://github.com/$GITHUB_REPOSITORY.git" src
+          git clone --branch codex/wiese-ohne-goldpartikel "https://github.com/$GITHUB_REPOSITORY.git" src
           cd src
-          git show "$GITHUB_SHA:register.diff" > ../register.diff
-          git merge-base --is-ancestor "$STAND" "$GITHUB_SHA"
           git checkout --detach "$STAND"
-          git apply --index ../register.diff
-          git rm docs/Hofgarten/Methoden-1.2.0.0.tsv
+          test "$(git rev-parse HEAD)" = "$STAND"
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
         with:
           dotnet-version: 11.0.x
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.15.3'
-      - name: Register, Dateiverzeichnis und Spielhilfe unabhängig prüfen
+      - name: Shader im Garten prüfen und Partikelgruppen zählen
         working-directory: src
         run: |
-          python3 -B native/Tools/registry.py
-          git add -u
-          git add docs/Hofgarten/Methoden-*.tsv
-          python3 -B native/Tools/quellblick.py --index
-          git add docs/Entwicklung/Dateien.tsv
-          python3 -B native/Tools/check_registry.py
-          python3 -B native/Tools/dokulinks.py
-          git diff --cached --check
-          git diff --cached --stat
-          echo "Dateibaum $(git write-tree)"
-          test "$(git write-tree)" = "$SOLL"
-      - name: Bestätigtes Register auf dem Prüfzweig sichern
-        working-directory: src
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          test "$(git write-tree)" = "$SOLL"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Bloom und Prosper 1.3.0.0 mit Spielanleitung und geprüften Versionsnachweisen bereitstellen"
-          test "$(git rev-parse HEAD^{tree})" = "$SOLL"
-          git log -1 --format='%H %T %P %ct'
-          gh auth setup-git
-          git push origin HEAD:refs/heads/codex/nachweise-13
+          set -euo pipefail
+          python3 -B native/Tools/godot_holen.py "$RUNNER_TEMP/godot" | tee "$RUNNER_TEMP/godot.txt"
+          GODOT=$(sed -n 's/^GODOT=//p' "$RUNNER_TEMP/godot.txt")
+          dotnet build native/Tal -m:1 -v:q
+          "$GODOT" --headless --path native/Tal --import
+          cat > "$RUNNER_TEMP/wiese.gd" <<'PROBE'
+          extends SceneTree
+
+          func _initialize():
+              pruefen.call_deferred()
+
+          func pruefen():
+              if change_scene_to_file("res://Main.tscn") != OK:
+                  quit(2)
+                  return
+              await scene_changed
+              for i in range(3):
+                  await process_frame
+              var soll = {"Herbstlaub": 188, "Wildbienen": 52, "Falter": 31, "Laubtreiben": 140, "Staub": 90}
+              if OS.get_cmdline_user_args().has("--vorher"):
+                  soll["Blütenstaub"] = 600
+              var ist = {}
+              for knoten in current_scene.find_children("*", "MultiMeshInstance3D", true, false):
+                  var art = str(knoten.name)
+                  if art == "Blütenstaub" or soll.has(art):
+                      ist[art] = knoten.multimesh.instance_count
+              print("Teilchen in der geladenen Szene ", ist)
+              if ist != soll:
+                  quit(3)
+                  return
+              if DisplayServer.get_name() != "headless":
+                  await RenderingServer.frame_post_draw
+                  print("OK Darstellung ", RenderingServer.get_video_adapter_name())
+              print("OK WIESENPROBE ", ist.size(), " Gruppen, Pollendreiecke ", ist.get("Blütenstaub", 0))
+              quit()
+          PROBE
+          log="$RUNNER_TEMP/wiese.log"
+          BLOOM_TAL_QA=$(mktemp -d) timeout 720 xvfb-run -a "$GODOT" --path native/Tal \
+            --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy \
+            --windowed --resolution 836x470 --disable-vsync --fixed-fps 60 \
+            --script "$RUNNER_TEMP/wiese.gd" -- --tal-check --tal-premium 2>&1 | tee "$log"
+          if grep -E '^(ERROR|FEHLER|SHADER ERROR|Unhandled exception|SCRIPT ERROR)' "$log"; then exit 1; fi
+          grep -q '^OK Darstellung ' "$log"
+          grep -q '^OK WIESENPROBE 5 Gruppen, Pollendreiecke 0' "$log"

@@ -1,10 +1,10 @@
-# Registerprüfung · 1.2.0.0 · 2026-12-18
+# Registerprüfung · 1.3.0.0 · 2026-12-18
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...384ecef88566f1d6c5b4e98b33245d85bba9fc8e425d839910f9802a96d6c20d) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/d84c882782432ac33dfc9da14bdfd27d1b5649bfb8fb240afbb515c4b33c1139) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.2.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...a4cd21eb2763ea3962c5e4ef9569c75dbd9b51a032ab971bc3d575edee9a8a6a) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/20928b0dd1484302917eb38850d46b9a68c4e703fa293f9550119bdd476f45c3) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.3.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 456 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
-| Merkmal | 1.1.0.0 | 1.2.0.0 |
+| Merkmal | 1.2.0.0 | 1.3.0.0 |
 |---|---:|---:|
 | Roslyn-Einträge | 4231 | 7430 |
 | Eigene Unterfunktions-IDs | 168 | 323 |
@@ -39,6 +39,8 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 10. **BP-121 · Dauerhafter Mechanik-Audit** · Die weiteren Themen fachlich teilen, ältere Belege neu bewerten und die noch offenen Bedienwege einzeln durchspielen.
 
 ## Befunde und Grenzen
+
+- 1.3.0.0 · [Garten, Saatgutbank und Fachmarkt](https://github.com/themakina/Bloom-Prosper/blob/20928b0dd1484302917eb38850d46b9a68c4e703fa293f9550119bdd476f45c3/docs/Weitental2/Tests31/Freigabe-1.3-Linux.txt) auf 858897d3. Der Linux-Lauf umfasst 520 Erfolgsmeldungen. Die [Windows-Prüfung](https://github.com/themakina/Bloom-Prosper/blob/release-1.3.0.0/docs/Weitental2/Freigaben/Windows-1.3.0.0.txt) bestätigt Archiv und Spielstart mit älterem Spielstand. Die persönliche Spielabnahme steht aus.
 
 - BP-065.23 · [Unbenutzte Ware zurückbringen](https://github.com/themakina/Bloom-Prosper/blob/d84c882782432ac33dfc9da14bdfd27d1b5649bfb8fb240afbb515c4b33c1139/docs/Weitental2/Tests31/Marktrueckgabe-Linux.txt) auf 25aa97d3. Der Linux-Lauf umfasst 520 Erfolgsmeldungen. Die Prüfung am Windows-Rechner und die persönliche Spielabnahme sind getrennt zu bewerten.
 

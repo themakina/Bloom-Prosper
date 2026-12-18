@@ -12,7 +12,7 @@ In dieser lokal erstellten Vorschau kannst du vom Einkauf bis zum ersten Gießen
 
 ## Vorschau auf dem eigenen Rechner erstellen
 
-**In Entwicklung auf main** · Vorausgesetzt werden Python ab 3.10, Git, das .NET-11-SDK, Godot 4.8 mit .NET und Node.js 22 oder neuer. Die passende Godot-Fassung holt `python3 -B native/Tools/godot_holen.py ZIELORDNER` und nennt am Ende ihren Pfad. Geprüft wurde mit SDK 11.0.101, Godot 4.8 und Node.js 22.23.5, die Prüfung auf GitHub nutzt Node.js 26.15.1. Zum Erstellen werden NuGet-Pakete und Three.js 0.187.0 benötigt. Das npm-Archiv wird per SHA-256 geprüft. Mit `--three PFAD_ZUR_TGZ` und lokal vorhandenen Paketen entfällt der direkte Download.
+Vorausgesetzt werden Python ab 3.10, Git, das .NET-11-SDK, Godot 4.8 mit .NET und Node.js 22 oder neuer. Die passende Godot-Fassung holt `python3 -B native/Tools/godot_holen.py ZIELORDNER` und nennt am Ende ihren Pfad. Geprüft wurde mit SDK 11.0.101, Godot 4.8 und Node.js 22.23.5, die Prüfung auf GitHub nutzt Node.js 26.15.1. Zum Erstellen werden NuGet-Pakete und Three.js 0.187.0 benötigt. Das npm-Archiv wird per SHA-256 geprüft. Mit `--three PFAD_ZUR_TGZ` und lokal vorhandenen Paketen entfällt der direkte Download.
 
 ```sh
 python3 vorschau/build.py --godot /pfad/zur/Godot.NET --output vorschau/dist

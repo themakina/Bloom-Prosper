@@ -2,22 +2,17 @@
 
 [Startseite](README.md) · [Spielanleitung](WEITENTAL.md) · [Aktuelle Windows-Version](https://github.com/themakina/Bloom-Prosper/releases/latest)
 
-[Sommergarten](#02029--sommermorgen-im-schaugarten) · [Preisgespräche](#02028--preise-verhandeln-und-den-tag-planen) · [Pflanzengesundheit](#02027--lebendige-gärten) · [Alle Downloads](https://github.com/themakina/Bloom-Prosper/releases)
+[Freie Beete](#1300--freie-beete-mischkultur-und-rückgaben) · [Sommergarten](#02029--sommermorgen-im-schaugarten) · [Preisgespräche](#02028--preise-verhandeln-und-den-tag-planen) · [Pflanzengesundheit](#02027--lebendige-gärten) · [Alle Downloads](https://github.com/themakina/Bloom-Prosper/releases)
 
-## Nächste Version · In Entwicklung
+## 1.3.0.0 · Freie Beete, Mischkultur und Rückgaben
 
-**In Entwicklung** · Diese Teile sind seit 1.2.0.0 hinzugekommen. [Prüfstand und offene Abnahmen](PROJECT_STATUS.md) gelten für die jeweilige Änderung. Die Versionsnummer folgt mit dem nächsten geprüften Windows-Paket.
+[Windows-Download](https://github.com/themakina/Bloom-Prosper/releases/tag/release-1.3.0.0) · [Spielanleitung](https://github.com/themakina/Bloom-Prosper/blob/release-1.3.0.0/WEITENTAL.md) · [Prüfungen und Grenzen](https://github.com/themakina/Bloom-Prosper/blob/release-1.3.0.0/docs/Weitental2/TESTING.md) · [Windows-Prüfnachweis](https://github.com/themakina/Bloom-Prosper/blob/release-1.3.0.0/docs/Weitental2/Freigaben/Windows-1.3.0.0.txt)
 
 - **Überstunden vor Dienstschluss.** Ist in der letzten halben Stunde noch dringende Arbeit offen, meldet sich die Hofpost einmal pro Person und Tag. Sie zeigt den Preis an. Du entscheidest im Fenster **Personal**, ob du die Stunde buchen möchtest.
-
 - **Gießen und Saatgewinnung am Beet.** Die Beetkarte und das Rechtsklickmenü zeigen für **Gießen** und **Saat gewinnen** denselben Weg, dieselbe Vorschau und denselben Sperrgrund. Im Pflanzenrat kannst du die Wassermenge selbst einstellen.
-
 - **Mehr Auswahl in der Saatgutbank.** Ab **Geschätzter Hof** wählst du bei der Auslese aus vier Nachkommen, ab **Musterhof** aus fünf. Überzählige eigene Saat kannst du nach Rückfrage verwerfen. Für die Aussaat reservierte Portionen und der Stammbaum bleiben erhalten.
-
 - **Frostwarnung in „Heute am Hof“.** Wenn Vlies in der kommenden Nacht Beete retten kann und das Geld dafür reicht, bietet **Heute am Hof** den Schritt **Vlies legen** an. Erst deine Bestätigung im Hofbuch löst die Zahlung aus.
-
 - **Unbenutzte Ware zurückbringen.** Im **Fachmarkt → Ausgabe** kannst du Saatgut, Großpackungen, Gläser, Kompost und Futterweizen gegen Beleg zurückgeben. Die Erstattung berücksichtigt Angebote und Mengenrabatte. Du erhältst das Geld bei der Übergabe.
-
 - **Frühere Fassungen im Git-Verlauf.** Die [Archivübersicht](Historie/Dokumentation/README.md) führt zur ausgemusterten HTML- und 2D-Fassung sowie zu älteren Berichten. Die aktuelle Vorschau, die Ladeproben und die Prüfungen des 3D-Spiels bleiben im Projekt.
 - **Im Quellcode zurechtfinden.** Die [Einstiegsseite](docs/Entwicklung/Einstieg.md) erklärt eine Änderung am Beet. Die lokale Suche verbindet Dateien, Anforderungen und deutsche Zeilenhinweise. Sechs Prüfprogramme teilen ihre Einstellungen. Wiederkehrende Hofproben haben gemeinsame Hilfen.
 - **Der Fachmarkt im Browser lässt sich wieder erstellen.** Die [Browser-Vorschau](vorschau/README.md) nutzt jetzt ebenfalls .NET 11 und Three.js 0.187.0 und zeigt die Spielversion. Seit den neuen Kulturen erwarteten ihre Proben noch 158 statt 187 Waren, seit dem Wechsel auf .NET 11 passte sie nicht mehr zum Spielkern. Die automatische Prüfung auf GitHub erstellt sie jetzt bei jeder Änderung und spielt den Weg vom Handkorb bis zum gedüngten Beet in Chromium nach, auch das Weiterspielen nach dem Neuladen.
