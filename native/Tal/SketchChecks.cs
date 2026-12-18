@@ -18,6 +18,84 @@ public partial class Main  // ↳ Definiert die Klasse Main
             _Input(new InputEventMouseButton{Position=Screen(cells[^1]),ButtonIndex=MouseButton.Left,Pressed=false});  // ↳ Ruft _Input auf
         }finally{QaInput=false;}  // ↳ Ende von geschützter Abschnitt
     }  // ↳ Ende von SketchInput
+    IEnumerable<int> PaintChecks()  // ↳ Prüft die freien Striche vom Menü bis zum geladenen Hof.
+    {  // ↳ Beginn von PaintChecks
+        LoadWorld(Valley.Create(263));  // ↳ Öffnet den Testhof mit seinem tatsächlichen Spielstand.
+        World.Focus(new(2,0,1),20);World.Pitch=.87f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Richtet die Kamera für den Mauszug auf die freie Wiese.
+        Hit("Beete");yield return 0;  // ↳ Wählt „Beete“ und lässt die Ansicht aktualisieren.
+        SketchInput(new(0,0),new(4,0),new(4,3));yield return 0;  // ↳ Führt den Mauszug über die Weltansicht aus.
+        Cell[] elbow=[new(0,0),new(1,0),new(2,0),new(3,0),new(4,0),new(4,1),new(4,2),new(4,3)];  // ↳ Erwartet genau acht Wiesenmeter entlang des L.
+        Must(Brush&&Draft!=null&&Draft.ToHashSet().SetEquals(elbow)&&!V.Busy,"Der Einstieg zeichnet genau das L, die Mitte bleibt frei");  // ↳ Prüft „Der Einstieg zeichnet genau das L, die Mitte bleibt frei“.
+        Must(BedPreview?.Painted is [var first]&&first.Cells.ToHashSet().SetEquals(elbow)&&first.Rim.Count>8,"Abgerundete zusammenhängende Kontur");  // ↳ Prüft „Abgerundete zusammenhängende Kontur“.
+        Plot(2,0);yield return 0;  // ↳ Führt den Mauszug über die Weltansicht aus.
+        Must(Draft!.Count==8,"Übermalen lässt den Strich bestehen");  // ↳ Prüft „Übermalen lässt den Strich bestehen“.
+        QaInput=true;  // ↳ Setzt QaInput auf true;
+        try{  // ↳ Beginnt einen Abschnitt mit Fehlerbehandlung.
+            var at=World.Eye.UnprojectPosition(World.OnGround(WorldView.Grid(new(2,0)) with{Y=0}));  // ↳ Ermittelt at für PaintChecks.
+            _Input(new InputEventMouseButton{Position=at,ButtonIndex=MouseButton.Left,Pressed=true,ShiftPressed=true});  // ↳ Ruft _Input auf.
+            _Input(new InputEventMouseButton{Position=at,ButtonIndex=MouseButton.Left,Pressed=false});  // ↳ Ruft _Input auf.
+            Must(Draft!.Count==7,"Umschalt radiert eine Stelle");  // ↳ Prüft „Umschalt radiert eine Stelle“.
+            StepPoint(false);  // ↳ Ruft StepPoint auf.
+            _Input(new InputEventMouseButton{Position=at,ButtonIndex=MouseButton.Left,Pressed=true});  // ↳ Ruft _Input auf.
+            _Input(new InputEventMouseMotion{Position=Vector2.Zero,ButtonMask=MouseButtonMask.Left});  // ↳ Ruft _Input auf.
+            _Input(new InputEventKey{Keycode=Key.Escape,Pressed=true});  // ↳ Ruft _Input auf.
+            _Input(new InputEventMouseButton{Position=at,ButtonIndex=MouseButton.Left,Pressed=false});  // ↳ Ruft _Input auf.
+            Must(Draft!.ToHashSet().SetEquals(elbow)&&!V.Busy,"Abbruch lässt den ersten Strich stehen");  // ↳ Prüft „Abbruch lässt den ersten Strich stehen“.
+        }finally{QaInput=false;}  // ↳ Beendet die simulierten Eingaben auch nach einem Fehler.
+        Hit("Radierer");yield return 0;Plot(2,0);yield return 0;  // ↳ Wählt „Radierer“ und lässt die Ansicht aktualisieren.
+        Must(Draft!.Count==7&&BedPreview!.Ready.Count==2,"Radieren trennt die Inseln");  // ↳ Prüft „Radieren trennt die Inseln“.
+        Hit("Rückgängig");yield return 0;Must(Draft!.Count==8,"Ganze Spur zurück");  // ↳ Wählt „Rückgängig“ und lässt die Ansicht aktualisieren.
+        Hit("Wiederholen");yield return 0;Must(Draft!.Count==7,"Lücke wiederhergestellt");  // ↳ Wählt „Wiederholen“ und lässt die Ansicht aktualisieren.
+        KeyPress(Key.Z,true);yield return 0;Hit("Malen");yield return 0;  // ↳ Sendet den Tastendruck über die normale Eingabe.
+        Plot(0,3);yield return 0;  // ↳ Führt den Mauszug über die Weltansicht aus.
+        Must(BedPreview!.Ready.Count==2&&!Draft!.Contains(new(2,3))&&V.F.Tiles.Count==0,"Zwei getrennte Striche ohne Kauf");  // ↳ Prüft „Zwei getrennte Striche ohne Kauf“.
+        Hit("Vormerken");yield return 0;  // ↳ Wählt „Vormerken“ und lässt die Ansicht aktualisieren.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Öffnet den Testhof mit seinem tatsächlichen Spielstand.
+        Hit("Beete");yield return 0;Hit("Phase öffnen");yield return 0;  // ↳ Wählt „Beete“ und lässt die Ansicht aktualisieren.
+        var drawn=elbow.Append(new(0,3)).ToHashSet();  // ↳ Ermittelt drawn für PaintChecks.
+        Must(PaintBed&&Draft!.ToHashSet().SetEquals(drawn),"Maske als Vorlage geladen");  // ↳ Prüft „Maske als Vorlage geladen“.
+        Hit("Beete anlegen");yield return 0;  // ↳ Wählt „Beete anlegen“ und lässt die Ansicht aktualisieren.
+        Must(V.Player.Jobs.Count==2&&V.Player.Jobs.SelectMany(j=>j.Form!.Cells).ToHashSet().SetEquals(drawn),"Beide Arbeitsaufträge entsprechen der Vorschau");  // ↳ Prüft „Beide Arbeitsaufträge entsprechen der Vorschau“.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Drain();yield return 0;  // ↳ Öffnet den Testhof mit seinem tatsächlichen Spielstand.
+        Must(V.F.Tiles.Count==2&&V.At(new(2,2))==null&&V.S.Sites.Where(s=>s.Kind=="bed").SelectMany(s=>s.Cells()).ToHashSet().SetEquals(drawn),"Freie Mitte nach dem Laden");  // ↳ Prüft „Freie Mitte nach dem Laden“.
+        var target=V.At(new(0,0))!;  // ↳ Ermittelt target für PaintChecks.
+        Must(V.Order("sow",target.At,"radish").Ok,"Gezeichnetes Beet besäen");Drain();  // ↳ Prüft „Gezeichnetes Beet besäen“.
+        var copy=ValleyStore.Decode(ValleyStore.Encode(V));  // ↳ Ermittelt copy für PaintChecks.
+        Must(copy.F.Find(target.Id)!.Crop=="radish"&&copy.At(new(0,0))!.Form!.Contains(.5f,.5f),"Aussaat und genaue Form nach dem Laden");  // ↳ Prüft „Aussaat und genaue Form nach dem Laden“.
+        Must(!V.PrepareBeds([new(0,0),new(2,2)],PlotStyle.Paint).Ok&&!V.Busy,"Belegte Insel bricht den gesamten Auftrag ab");  // ↳ Prüft „Belegte Insel bricht den gesamten Auftrag ab“.
+        var circle=FieldBrush.Disc(new(2,2),2).ToArray();  // ↳ Ermittelt circle für PaintChecks.
+        Must(circle.Length==13&&!circle.Contains(new(0,0)),"Kreis ohne die Ecken des Quadrats");  // ↳ Prüft „Kreis ohne die Ecken des Quadrats“.
+        var ring=V.InspectPaint(circle.Where(p=>p!=new Cell(2,2)).ToArray());  // ↳ Ermittelt ring für PaintChecks.
+        Must(ring.Painted!.SelectMany(b=>b.Cells).ToHashSet().SetEquals(circle.Except([new Cell(2,2)])),"Ausgesparte Insel wird nicht gefüllt");  // ↳ Prüft „Ausgesparte Insel wird nicht gefüllt“.
+        var diagonal=FieldBrush.Sweep(new(-4,3),new(4,-5)).ToArray();  // ↳ Ermittelt diagonal für PaintChecks.
+        Must(diagonal.Length==17&&diagonal.Reverse().SequenceEqual(FieldBrush.Sweep(new(4,-5),new(-4,3))),"Schnelle Diagonale in beiden Richtungen");  // ↳ Prüft „Schnelle Diagonale in beiden Richtungen“.
+        GD.Print("OK MALEN · L, Übermalen, Radierer, Rücknahme, zwei Inseln, Aufträge laden, pflanzen, Sperrfall, Loch und Diagonale");  // ↳ Protokolliert den bestandenen Abschnitt der Spielprobe.
+        LoadWorld(Valley.Create(263));  // ↳ Öffnet den Testhof mit seinem tatsächlichen Spielstand.
+        World.Focus(new(2,0,1),20);World.Pitch=.87f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Richtet die Kamera für den Mauszug auf die freie Wiese.
+        Hit("Mehr");yield return 0;Hit("Rasen mähen");yield return 0;  // ↳ Wählt „Mehr“ und lässt die Ansicht aktualisieren.
+        Must(Tool=="mowbrush","Der Einstieg ist der freie Mähpinsel");  // ↳ Prüft „Der Einstieg ist der freie Mähpinsel“.
+        Hit("Pinsel größer");yield return 0;Hit("Pinsel größer");yield return 0;  // ↳ Wählt „Pinsel größer“ und lässt die Ansicht aktualisieren.
+        Plot(2,2);yield return 0;  // ↳ Führt den Mauszug über die Weltansicht aus.
+        Must(Draft!=null&&Draft.ToHashSet().SetEquals(circle)&&!V.Busy,"Vorschau der runden Mähfläche");  // ↳ Prüft „Vorschau der runden Mähfläche“.
+        Hit("Pinsel kleiner");yield return 0;Hit("Pinsel kleiner");yield return 0;  // ↳ Wählt „Pinsel kleiner“ und lässt die Ansicht aktualisieren.
+        Hit("Radierer");yield return 0;Plot(2,2);yield return 0;  // ↳ Wählt „Radierer“ und lässt die Ansicht aktualisieren.
+        var spared=V.FloraAt(new(2,2));  // ↳ Ermittelt spared für PaintChecks.
+        Hit("Jetzt mähen");yield return 0;  // ↳ Wählt „Jetzt mähen“ und lässt die Ansicht aktualisieren.
+        Must(V.Player.Jobs.SelectMany(Valley.MowingSquares).ToHashSet().SetEquals(circle.Except([new Cell(2,2)])),"Mähauftrag mit freiem Zentrum");  // ↳ Prüft „Mähauftrag mit freiem Zentrum“.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Drain();yield return 0;  // ↳ Öffnet den Testhof mit seinem tatsächlichen Spielstand.
+        Must(V.FloraAt(new(2,2))==spared&&V.FloraAt(new(0,0)).Height>23&&V.FloraAt(new(2,0)).Height==23,"Nur der gezeichnete Ring wurde gekürzt");  // ↳ Prüft „Nur der gezeichnete Ring wurde gekürzt“.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Öffnet den Testhof mit seinem tatsächlichen Spielstand.
+        Must(V.Order("hoe",new(0,0)).Ok,"Beet neben der Wiese");Drain();yield return 0;  // ↳ Prüft „Beet neben der Wiese“.
+        World.Focus(new(2,0,1),20);World.Pitch=.87f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Richtet die Kamera für den Mauszug auf die freie Wiese.
+        Hit("Mehr");yield return 0;Hit("Rasen mähen");yield return 0;Hit("Blühsaum");yield return 0;  // ↳ Wählt „Mehr“ und lässt die Ansicht aktualisieren.
+        Plot(2,1,2,0);yield return 0;  // ↳ Führt den Mauszug über die Weltansicht aus.
+        Must(Spared.SequenceEqual([new Cell(2,1)])&&RoadPreview.Count==2&&!V.Busy,"Goldener Rand und zwei Meter freie Wiese");  // ↳ Prüft „Goldener Rand und zwei Meter freie Wiese“.
+        Hit("Mähstrich zurück");yield return 0;Must(Draft==null,"Mähstrich vollständig rückgängig");  // ↳ Wählt „Mähstrich zurück“ und lässt die Ansicht aktualisieren.
+        Hit("Mähstrich wiederholen");yield return 0;Hit("Jetzt mähen");Drain();yield return 0;  // ↳ Wählt „Mähstrich wiederholen“ und lässt die Ansicht aktualisieren.
+        Must(V.FloraAt(new(2,1)).Flowers>46&&V.FloraAt(new(3,1)).Flowers==9,"Blühsaum bleibt am Beet erhalten");  // ↳ Prüft „Blühsaum bleibt am Beet erhalten“.
+        GD.Print("OK BLÜHSAUM · Mähspur zurücknehmen, wiederholen und nur außerhalb des Beetrands schneiden");  // ↳ Protokolliert den bestandenen Abschnitt der Spielprobe.
+        GD.Print("OK RUNDPINSEL · 13 m² Vorschau, 1 m² ausradiert, 12 m² nach Laden gemäht, Gras in der Mitte erhalten");  // ↳ Protokolliert den bestandenen Abschnitt der Spielprobe.
+    }  // ↳ Ende von PaintChecks
     IEnumerable<int> SketchChecks()  // ↳ Definiert SketchChecks mit Rückgabetyp IEnumerable<int>
     {  // ↳ Beginn von SketchChecks
         LoadWorld(Valley.Create(263));  // ↳ Ruft LoadWorld mit Valley.Create(263) auf

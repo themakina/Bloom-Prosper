@@ -101,7 +101,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         switch(step.Stage){  // ↳ Wählt den Fall für step.Stage
             case StartStage.Bed:case StartStage.Expand:  // ↳ Behandelt den Wert StartStage.Bed
                 if(tool!="hoe")return Press("Beete","Klicke auf „Beete“");  // ↳ Liefert Press("Beete","Klicke auf „Beete“"), falls tool!="hoe"
-                if(App.Draft!=null&&App.BedPreview is {Ready.Count:>0})return Press("Beete anlegen",App.BedPreview.Ready.Count==1?"Bestätige das Beet":"Bestätige die Beete",true);  // ↳ Liefert Press("Beete anlegen",App.BedPreview.Ready…, falls App.Draft!=null&&App.BedPreview is…
+                if(App.Draft!=null&&App.BedPreview is {Ready.Count:>0} draft&&(!App.PaintBed||draft.Skipped.Count==0))return Press("Beete anlegen",App.BedPreview.Ready.Count==1?"Bestätige das Beet":"Bestätige die Beete",true);  // ↳ Prüft die Bedingung (App.Draft!=null&&App.BedPreview is…
                 if(App.Drag!=null||App.Draft!=null)return default;  // ↳ Liefert default, falls App.Drag!=null||App.Draft!=null
                 return FreeMeadow() is {} spot?new(AimKind.Meadow,Caption:"Klicke hier auf die Wiese",Spot:spot):default;  // ↳ Liefert je nach FreeMeadow() is {} spot entweder new(AimKind… oder default
             case StartStage.Seed:  // ↳ Behandelt den Wert StartStage.Seed
@@ -147,7 +147,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von LineArea
     bool InView(Vector2 p)=>p.X>50&&p.X<ScreenSize.X-50&&p.Y>240*HudZoom&&p.Y<ScreenSize.Y-150*HudZoom&&  // ↳ InView liefert p.X>50&&p.X<ScreenSize.X-50&&p…
         !(InPanel&&!folded&&panelRect.Grow(14).HasPoint(p))&&!LineArea.Grow(22).HasPoint(p);  // ↳ Ergänzt die Deklaration von InView
-    Vector3 AimPoint=>aim.Kind==AimKind.Bed&&V.By(aim.Site) is {} bed?WorldView.Locate(bed):new(aim.Spot.X+1,0,aim.Spot.Z+1);  // ↳ AimPoint liefert je nach aim.Kind==AimKind.Bed&&V… entweder WorldView.Locate… oder new(aim.Spot.X+1…
+    Vector3 AimPoint=>aim.Kind==AimKind.Bed&&V.By(aim.Site) is {} bed?WorldView.Locate(bed):new(aim.Spot.X+(App.PaintBed?.5f:1),0,aim.Spot.Z+(App.PaintBed?.5f:1));  // ↳ Zeigt auf die Mitte der jeweils angebotenen Fläche.
 
     // Ziele in der Welt liegen unter der Oberfläche, damit kein Fenster verdeckt wird.
     void StartMarks(){  // ↳ Definiert die Aktion StartMarks
@@ -157,7 +157,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(aim.Kind==AimKind.Bed){  // ↳ Führt den Zweig aus, wenn aim.Kind==AimKind.Bed
             if(V.By(aim.Site) is not {} bed){aim=default;return;}  // ↳ Führt den Zweig aus, wenn V.By(aim.Site) is not {} bed
             Outline(bed,Ochre,.15f+.15f*wave,3.4f);  // ↳ Ruft Outline auf
-        }else Boundary(aim.Spot.X,aim.Spot.Z,2,2,Ochre,.14f+.18f*wave,2.8f);  // ↳ Ende von Bedingung aim.Kind==AimKind.Bed
+        }else Boundary(aim.Spot.X,aim.Spot.Z,App.PaintBed?1:2,App.PaintBed?1:2,Ochre,.14f+.18f*wave,2.8f);  // ↳ Wechselt zum Alternativzweig.
         var point=View.OnGround(AimPoint+Vector3.Up*.3f);  // ↳ Initialisiert point mit View.OnGround(AimPoint+Vector3.Up*.3f)
         if(!View.Eye.IsPositionBehind(point)){  // ↳ Führt den Zweig aus, wenn !View.Eye.IsPositionBehind(point)
             var p=View.Eye.UnprojectPosition(point);  // ↳ Initialisiert p mit View.Eye.UnprojectPosition(point)

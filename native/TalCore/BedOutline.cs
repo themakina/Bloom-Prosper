@@ -21,7 +21,7 @@ public sealed partial class BedOutline  // ↳ Definiert die Klasse BedOutline
     [JsonIgnore] public double Area {get;}  // ↳ Definiert die Eigenschaft Area vom Typ double
     [JsonIgnore] public Cell Anchor {get;}  // ↳ Definiert die Eigenschaft Anchor vom Typ Cell
     [JsonIgnore] public string Problem {get;}="Ungültige Beetform.";  // ↳ Definiert die Eigenschaft Problem vom Typ string
-    public static bool Individual(PlotStyle style)=>style is PlotStyle.Oval or PlotStyle.Triangle or PlotStyle.Polygon;  // ↳ Individual liefert style is PlotStyle.Oval or PlotStyle…
+    public static bool Individual(PlotStyle style)=>style is PlotStyle.Oval or PlotStyle.Triangle or PlotStyle.Polygon or PlotStyle.Paint;  // ↳ Definiert die Aktion Individual.
 
     [JsonConstructor]  // ↳ Initialisiert eine Instanz von BedOutline
     public BedOutline(PlotStyle style,Cell[] points,int turn=0,BedSlice? slice=null)  // ↳ Ergänzt die Deklaration von BedOutline
@@ -31,7 +31,10 @@ public sealed partial class BedOutline  // ↳ Definiert die Klasse BedOutline
         this.points=points?.ToArray()??[];  // ↳ Setzt this.points auf points?.ToArray() oder ersatzweise []
         if(turn is <0 or >3||!Individual(style)&&style!=PlotStyle.Rectangle||points==null||points.Length is 0 or >1024||points.Any(p=>!p.Inside))return;  // ↳ Beendet den Aufruf, falls turn is <0 or >3||!Individual(style…
         Vector2[] rim;  // ↳ Legt rim vom Typ Vector2[] an
-        if(style==PlotStyle.Polygon){  // ↳ Führt den Zweig aus, wenn style==PlotStyle.Polygon
+        if(style==PlotStyle.Paint){  // ↳ Prüft die Bedingung (style==PlotStyle.Paint)
+            rim=FieldBrush.Rim(points);  // ↳ Stellt den abgerundeten Rand auch nach Laden und Teilen wieder her.
+            if(rim.Length<3)return;  // ↳ Prüft die Bedingung (rim.Length<3)return;
+        }else if(style==PlotStyle.Polygon){  // ↳ Wechselt zum Alternativzweig.
             Problem=PlotContour.Problem(points,true);  // ↳ Setzt Problem auf PlotContour.Problem(points,true)
             if(Problem!="")return;  // ↳ Beendet den Aufruf, falls Problem!=""
             rim=points.Select(c=>new Vector2(c.X,c.Z)).ToArray();  // ↳ Setzt rim auf ein Array aus points.Select(c=>new Vector2(c.X,c.Z))
@@ -83,7 +86,8 @@ public sealed partial class BedOutline  // ↳ Definiert die Klasse BedOutline
         Area=style==PlotStyle.Oval&&slice==null?Math.PI*Width*Depth/4:Surface(rim)*factor;  // ↳ Berechnet Ellipsen exakt. Bei Teilflächen korrigiert der Faktor die Annäherung des Randpolygons.
         if(Area<.49){Problem="Das Beet braucht eine Fläche.";return;}  // ↳ Führt den Zweig aus, wenn Area<.49
         var cells=new List<Cell>();  // ↳ Initialisiert cells mit ein neues Objekt vom Typ List<Cell>
-        for(int z=top;z<top+Depth;z++)for(int x=left;x<left+Width;x++)  // ↳ Wiederholt den Schritt, solange z<top+Depth
+        if(style==PlotStyle.Paint&&slice==null)cells.AddRange(points.OrderBy(p=>p.Z).ThenBy(p=>p.X));  // ↳ Der Rand bleibt innerhalb der genauen Pinselmaske. So entfällt ein zweiter Flächentest für jeden Meter.
+        else for(int z=top;z<top+Depth;z++)for(int x=left;x<left+Width;x++)  // ↳ Verarbeitet den übrigen Fall.
             if(Touches(x,z))cells.Add(new(x,z));  // ↳ Ergänzt new(x,z) in cells, falls Touches(x,z)
         if(cells.Count==0||cells.Any(c=>!c.Inside)){Problem="Das Beet muss auf die Karte passen.";return;}  // ↳ Führt den Zweig aus, wenn cells.Count==0||cells.Any(c=>!c.Inside)
         Cells=cells.AsReadOnly();  // ↳ Setzt Cells auf cells.AsReadOnly()
