@@ -1603,6 +1603,8 @@ vorschau/export/PreviewModel.cs	Quelle	Fachmarktvorschau	Vorschau	BP-065	Quellte
 vorschau/export/WebText.cs	Quelle	Fachmarktvorschau	Vorschau	BP-065	Quelltext	–
 vorschau/tests/flow.mjs	Quelle	Fachmarktvorschau	–	–	Quelltext	–
 vorschau/tests/integration.mjs	Quelle	Fachmarktvorschau	–	–	Quelltext	–
+vorschau/web/Fraunces.woff	Ressource	Fachmarktvorschau	–	–	Dateikennung	–
+vorschau/web/Nunito.woff	Ressource	Fachmarktvorschau	–	–	Dateikennung	–
 vorschau/web/icons.js	Quelle	Fachmarktvorschau	–	–	Quelltext	–
 vorschau/web/index.html	Quelle	Fachmarktvorschau	–	–	UTF-8	–
 vorschau/web/leaf.svg	Ressource	Fachmarktvorschau	–	–	SVG-XML	–
