@@ -430,7 +430,8 @@ BP-086.03	Konkurrenzbetriebe mit eigenem Zustand und gleichen Regeln	enterprise	
 BP-083.05	Gedächtnis für Kunden, Betriebe und Angestellte mit Gewicht und Verfall	memory	Bloom Memory	Geplant	–
 BP-071.09	Kennzahlen und Kassenprognose in drei Szenarien	finance	Bloom Finance	Geplant	–
 BP-062.05	Gebündelte Wege und Fahrten	logistics	Bloom Logistics	Geplant	–
-BP-115.04	Schlanke automatische Prüfung auf GitHub	development	Bloom Development Center	Geplant	–
+BP-115.04	Schlanke automatische Prüfung auf GitHub	development	Bloom Development Center	Kein Modellauftrag	–
+BP-115.06	Abhängigkeitsregister mit Sperrdateien	development	Bloom Development Center	Kein Modellauftrag	–
 BP-034.06	Eigene Krone und Wuchsform je Obstart	lifecycle	Bloom Lifecycle	Geplant	–
 BP-102.03	Modelle und Animationen für Hof- und Weidetiere	experience	Bloom Experience	Geplant	–
 BP-043.05	Wasserleitungen im zusammenhängenden Versorgungsnetz	networks	Bloom Networks	Geplant	–

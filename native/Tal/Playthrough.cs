@@ -47,7 +47,12 @@ public partial class Main
         bool Local(string path)=>string.Equals(System.IO.Path.GetDirectoryName(path),folder,StringComparison.OrdinalIgnoreCase);
         var runtime=process.Modules.Cast<System.Diagnostics.ProcessModule>().Single(m=>
             string.Equals(m.ModuleName,"coreclr.dll",StringComparison.OrdinalIgnoreCase));
-        Must(System.Environment.Version.Major==8&&Local(typeof(object).Assembly.Location)&&
+        // The bundled runtime has the major version of the target framework (TargetFramework in native/Directory.Build.props),
+        // so a framework change needs no edit here. Until 1.1.0.0 this was a fixed 8 and stopped the first package start with .NET 11.
+        var framework=(System.Runtime.Versioning.TargetFrameworkAttribute)Attribute.GetCustomAttribute(GetType().Assembly,
+            typeof(System.Runtime.Versioning.TargetFrameworkAttribute))!;
+        int major=new System.Runtime.Versioning.FrameworkName(framework.FrameworkName).Version.Major;
+        Must(System.Environment.Version.Major==major&&Local(typeof(object).Assembly.Location)&&
              Local(typeof(Valley).Assembly.Location)&&Local(runtime.FileName),"Laufzeit außerhalb des Spielpakets");
         Must(System.Environment.GetEnvironmentVariable("DOTNET_MULTILEVEL_LOOKUP")=="0"&&
             !System.IO.Directory.Exists(System.Environment.GetEnvironmentVariable("DOTNET_ROOT")),

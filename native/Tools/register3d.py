@@ -209,6 +209,11 @@ EVIDENCE.update(Protokollkern='Entscheidungsprotokoll im vollständigen Linux-Ke
 LOG.update(Kleinspiel='Kleinmodell-Linux', Kleinkern='Kleinmodell-Linux')
 PROBE_TYPES.update(Kleinspiel='Spiel', Kleinkern='Kern')
 EVIDENCE.update(Kleinspiel='Linux-Client mit Gemma 4 E2B aus dem Gerätefenster', Kleinkern='Gemma 4 E2B im Linux-Kern, Spielstand jeden Abend geladen')
+# Dependency register with pinned versions, target framework and NuGet lock files (docs/Hofgarten/ABHAENGIGKEITEN.md). Since the tenth
+# run after 1.1.0.0 every complete Linux run starts with this check, the log below is the first one with it.
+LOG.update(Werkzeugkette='Werkzeugkette-Linux')
+PROBE_TYPES.update(Werkzeugkette='Register')
+EVIDENCE.update(Werkzeugkette='Abhängigkeitsregister und NuGet-Sperrdateien im Linux-Lauf')
 
 def proof_map(root, text, strict=False):
     result={}

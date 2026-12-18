@@ -1,0 +1,164 @@
+# Prüfpipeline für Pull Requests auf main, für jeden Stand von main und von Hand. Zwei Aufträge laufen parallel:
+# Linux prüft Abhängigkeitsregister, NuGet-Sperrdateien mit Sicherheitsprüfung, Register und Seiten, baut Kern und
+# Spiel und führt den vollen Kernlauf sowie die Clientproben ohne Bildausgabe aus, wie native/Tools/einzelnachweis.sh.
+# Windows baut das Paket mit Build-Weitental.ps1, prüft das Archiv mit check_package.py und startet das entpackte
+# Spiel mit Spieltest.ps1. Der Workflow schreibt nichts ins Repository, lädt nichts hoch und legt weder Tags noch
+# Releases an. Versionen der Werkzeuge stehen in docs/Hofgarten/Abhaengigkeiten.psv, abhaengigkeiten.py gleicht die
+# Festlegungen hier damit ab. Godot folgt dem Godot.NET.Sdk im Quellstand (native/Tools/godot_holen.py, SHA-512).
+# Beauftragt von Berat im Modernisierungsauftrag vom 18.12.2026, Abschnitt 14. Ablauf: TESTING.md.
+name: Prüfung
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pruefung-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  PYTHONIOENCODING: utf-8
+  REF: ${{ github.event.pull_request.head.sha || github.sha }}
+  PR: ${{ github.event.pull_request.number }}
+jobs:
+  linux:
+    name: Linux · Register, Kern und Client
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # Ausdrücklich bash, damit jeder Schritt mit -eo pipefail läuft und ein Fehler vor „| tee“ den Schritt beendet.
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # Das Repository nutzt SHA-256-Objekte, actions/checkout kann das nicht. Voller Klon mit Tags, weil die
+      # Registerwerkzeuge die Kette der Prüfläufe über die Geschichte verfolgen.
+      - name: Quellstand holen
+        run: |
+          git --version
+          git clone "https://github.com/$GITHUB_REPOSITORY.git" src
+          git -C src fetch --tags origin
+          if [ -n "$PR" ]; then git -C src fetch origin "pull/$PR/head"; fi
+          if [ "$GITHUB_EVENT_NAME" = push ]; then git -C src checkout -B main "$REF"; else git -C src checkout --detach "$REF"; fi
+          git -C src log -1 --format='%H %s'
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 11.0.x
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.3'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.1'
+      - name: Abhängigkeitsregister und Festlegungen
+        working-directory: src
+        run: |
+          dotnet --version; python3 --version; node --version
+          python3 -B native/Tools/abhaengigkeiten.py
+      # Gesperrter Modus kommt aus dem Projekt. NuGetAudit meldet bekannte Schwachstellen, ab mittlerer Schwere bricht
+      # die Wiederherstellung ab. Beide Paketmengen: Debug mit GodotSharpEditor, Export mit win-x64.
+      - name: NuGet-Pakete gesperrt und auf Schwachstellen geprüft
+        working-directory: src
+        run: |
+          dotnet restore native/Tal/BloomAndProsper.csproj -p:WarningsAsErrors=NU1902%3BNU1903%3BNU1904
+          dotnet restore native/Tal/BloomAndProsper.csproj -p:Configuration=ExportRelease -p:RuntimeIdentifier=win-x64 -p:WarningsAsErrors=NU1902%3BNU1903%3BNU1904
+      - name: Register und öffentliche Seiten
+        working-directory: src
+        run: |
+          python3 -B native/Tools/registry.py --check
+          python3 -B native/Tools/check_registry.py
+          node docs/Hofgarten/register-test.cjs
+          python3 -B native/Tools/dokulinks.py
+          if [ "$GITHUB_EVENT_NAME" = push ]; then python3 -B native/Tools/projektstand.py --streng; else python3 -B native/Tools/projektstand.py; fi
+      - name: Kern bauen und voller Kernlauf
+        working-directory: src
+        run: |
+          dotnet build native/TalTests -m:1 -c Release -v:q
+          dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll | tee "$RUNNER_TEMP/kern.txt"
+          if grep -E '^(ERROR|FEHLER|Unhandled exception|SCRIPT ERROR)' "$RUNNER_TEMP/kern.txt"; then exit 1; fi
+          echo "$(grep -c '^OK ' "$RUNNER_TEMP/kern.txt") OK-Zeilen im Kern"
+      - name: Godot .NET passend zum Projekt
+        working-directory: src
+        run: |
+          python3 -B native/Tools/godot_holen.py "$RUNNER_TEMP/godot" | tee "$RUNNER_TEMP/godot.txt"
+          grep '^GODOT=' "$RUNNER_TEMP/godot.txt" >> "$GITHUB_ENV"
+      - name: Spiel bauen und Clientproben ohne Bildausgabe
+        working-directory: src
+        run: |
+          dotnet build native/Tal -m:1 -v:q
+          "$GODOT" --headless --path native/Tal --import
+          for probe in --tal-check --tal-hilfeziele; do
+            args=(--tal-check); [ "$probe" = --tal-hilfeziele ] && args+=(--tal-hilfeziele)
+            BLOOM_TAL_QA=$(mktemp -d) timeout 900 "$GODOT" --headless --path native/Tal --fixed-fps 60 -- "${args[@]}" | tee "$RUNNER_TEMP/spiel.txt"
+            if grep -E '^(ERROR|FEHLER|Unhandled exception|SCRIPT ERROR)' "$RUNNER_TEMP/spiel.txt"; then exit 1; fi
+            echo "$(grep -c '^OK ' "$RUNNER_TEMP/spiel.txt") OK-Zeilen mit ${args[*]}"
+          done
+      - name: Neuere Versionen an den offiziellen Quellen (nur Bericht)
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        working-directory: src
+        run: python3 -B native/Tools/abhaengigkeiten.py --online
+
+  windows:
+    name: Windows · Paket bauen, prüfen und Spiel starten
+    runs-on: windows-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - run: git config --global core.autocrlf false
+      - name: Quellstand holen
+        run: |
+          git --version
+          "PowerShell $($PSVersionTable.PSVersion)"
+          git clone "https://github.com/$env:GITHUB_REPOSITORY.git" src
+          if ($env:PR) { git -C src fetch origin "pull/$($env:PR)/head" }
+          git -C src checkout --detach $env:REF
+          if ($LASTEXITCODE -ne 0) { throw 'Quellstand nicht gefunden' }
+          git -C src log -1 --format='%H %s'
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 11.0.x
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15.3'
+      - name: Godot .NET und Exportvorlagen passend zum Projekt
+        working-directory: src
+        run: |
+          python -B native/Tools/godot_holen.py "$env:RUNNER_TEMP/godot" --vorlagen | Tee-Object -FilePath "$env:RUNNER_TEMP/godot.txt"
+          if ($LASTEXITCODE -ne 0) { throw 'godot_holen.py' }
+          (Select-String -Path "$env:RUNNER_TEMP/godot.txt" -Pattern '^GODOT=').Line >> $env:GITHUB_ENV
+      - name: Bauen und exportieren
+        working-directory: src
+        run: |
+          pwsh -NoProfile -File native/TalTests/Build-Weitental.ps1 -Godot $env:GODOT -Output "$env:RUNNER_TEMP/Pruefung" -Gezielt *>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/Build.txt"
+          if ($LASTEXITCODE -ne 0) { throw "Build-Weitental.ps1 endete mit $LASTEXITCODE" }
+          $zip=(Select-String -Path "$env:RUNNER_TEMP/Build.txt" -Pattern '^ZIP=(.+)$' | Select-Object -Last 1).Matches[0].Groups[1].Value
+          "ZIP=$zip" >> $env:GITHUB_ENV
+          git status --porcelain
+      - name: Archiv prüfen
+        working-directory: src
+        run: |
+          python -B native/TalTests/check_package.py "$env:ZIP" --compare
+          if ($LASTEXITCODE -ne 0) { throw 'check_package.py' }
+      - name: Entpacktes Spiel starten
+        run: |
+          Expand-Archive -LiteralPath $env:ZIP -DestinationPath Spiel
+          $dir=(Get-ChildItem Spiel -Directory | Select-Object -First 1).FullName
+          pwsh -NoProfile -File (Join-Path $dir 'Spieltest.ps1') -TimeoutSeconds 900 -Referenz29 (Resolve-Path src/native/TalTests/Fixtures).Path
+          if ($LASTEXITCODE -ne 0) { throw "Spieltest.ps1 endete mit $LASTEXITCODE" }
+      # Nach einem Fehler die Protokolle von Spieltest.ps1 zeigen (isolierte Ordner Weitental-* im Temp-Verzeichnis).
+      - name: Protokolle des Spielstarts nach einem Fehler
+        if: failure()
+        run: |
+          Get-ChildItem -LiteralPath ([IO.Path]::GetTempPath()) -Directory -Filter 'Weitental-*' | ForEach-Object {
+            Get-ChildItem -LiteralPath $_.FullName -Recurse -File | Where-Object { $_.Extension -in '.log', '.txt' } | ForEach-Object {
+              "::group::$($_.FullName)"
+              Get-Content -LiteralPath $_.FullName -Tail 200
+              '::endgroup::'
+            }
+          }
