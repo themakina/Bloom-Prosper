@@ -1,10 +1,10 @@
-# Registerprüfung · 1.1.0.0 · 2026-12-17
+# Registerprüfung · 1.2.0.0 · 2026-12-18
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...2b3a9866d42e7240af7f78df554c9cc2c7ba11db5129aaab43dfb92f8f0dee8e) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/f1fc00869465382b969d58c7de664ddecf21e16b8768b89c2569cdece39364d2) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.1.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...13ef090880a42c86344ff6cf3cba09ec4cdc741bfed7ac3e79328ce6af7e0d47) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/685edc91169606b8035906f7931a97685c03c71c725ecba5f9385691c2801255) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.2.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 454 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
-| Merkmal | 1.0.0.0 | 1.1.0.0 |
+| Merkmal | 1.1.0.0 | 1.2.0.0 |
 |---|---:|---:|
 | Roslyn-Einträge | 4231 | 7295 |
 | Eigene Unterfunktions-IDs | 168 | 315 |

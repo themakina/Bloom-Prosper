@@ -4,9 +4,11 @@
 
 [Sommergarten](#02029--sommermorgen-im-schaugarten) · [Preisgespräche](#02028--preise-verhandeln-und-den-tag-planen) · [Pflanzengesundheit](#02027--lebendige-gärten) · [Alle Downloads](https://github.com/themakina/Bloom-Prosper/releases)
 
-## Nächste Version · In Entwicklung
+## 1.2.0.0 · Neue Technik unter der Haube
 
-**In Entwicklung auf main** · Diese Teile sind seit 1.1.0.0 hinzugekommen und nur unter Linux geprüft. Die Versionsnummer folgt mit dem nächsten geprüften Windows-Paket.
+[Windows-Download](https://github.com/themakina/Bloom-Prosper/releases/tag/release-1.2.0.0) · [Spielanleitung](https://github.com/themakina/Bloom-Prosper/blob/release-1.2.0.0/WEITENTAL.md) · [Prüfungen und Grenzen](https://github.com/themakina/Bloom-Prosper/blob/release-1.2.0.0/docs/Weitental2/TESTING.md) · [Prüfnachweise](docs/Weitental2/Tests31)
+
+Alle Neuerungen dieser Version sind automatisch unter Linux geprüft. Das Spiel läuft jetzt mit Godot 4.8 und .NET 11. Das Windows-Paket wird beim Veröffentlichen auf einem Windows-Rechner von GitHub gebaut, geprüft und gestartet. Von einem Menschen gespielt wurde diese Version noch nicht. Sichere deine Spielstände vor dem Wechsel.
 
 - **Neue Technik unter der Haube.** Das Spiel läuft jetzt mit Godot 4.8 und .NET 11 statt Godot 4.5.1 und .NET 8. Spielregeln und Spielstände bleiben gleich, alle automatischen Proben laufen wie vorher durch. Godot 4.8 hätte den Hof in der normalen Darstellung heller gezeichnet, weil der Morgendunst jetzt auch das Licht vom Himmel aufhellt. Das Spiel gleicht das aus, der Hof ist so hell wie in 1.1.0.0. Das Windows-Paket bringt die neue .NET-Laufzeit mit, du musst nichts zusätzlich installieren. In der automatischen Prüfung startet das Paket jetzt auch unter Windows, verkauft wie gewohnt und lädt alte Spielstände. Auf einem Rechner mit Grafikkarte und mit dem wahlweisen Vulkan-Start (Forward-Plus.cmd) ist diese Umstellung noch nicht ausprobiert ([Modernisierung](docs/Weitental2/MODERNISIERUNG.md)).
 - **Preiswege im Hintergrund.** Für Aufträge, angebotene Lieferverträge, Gebote am Hofstand und mehrere Stücke in der Dorfrunde rechnet das Spiel jetzt eine Aufschlüsselung vom Grundpreis über Güte, Aufschläge und Menge bis zum Endpreis, die auf den Cent mit dem gezahlten Preis übereinstimmt. Zu sehen ist sie noch nicht, und kein Preis ändert sich dadurch.
