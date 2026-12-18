@@ -10,6 +10,10 @@ Der [Spielcode der Freigabe 1.1.0.0](https://github.com/themakina/Bloom-Prosper/
 
 **Bisherige Angaben zu 1.0.0.0** · 16.12.2026 · [Linux-Lauf zur Freigabe](Tests31/Freigabe-Linux.txt) · [Archivprüfung des Windows-Pakets](Tests31/Windows-Archiv.txt) · [Früherer Windows-Spielcode](https://github.com/themakina/Bloom-Prosper/commit/770a04324a9e741a8fe4e5e516e7c18d770cf50efb14be463f2f97e25ae2f1eb) · [Prüfstand](../Hofgarten/Pruefstand.json) · [Freigabe 0.2.0.30](https://github.com/themakina/Bloom-Prosper/blob/81df079e4bafbd10081b274b15d4dea78f5a8ecaf7a24e96615f4ea3b5ee4586/docs/Weitental2/TESTING-0.2.0.30.md)
 
+**BP-025.11** · [Überstunden vor Dienstschluss](Tests31/Schichtende-Linux.txt) · [Spielcode bd33681f](https://github.com/themakina/Bloom-Prosper/commit/bd33681f9f096a3fe9e1167b34e3f259fb058b373fc4bd7c6195f52dc6210597) · 514 Erfolgsmeldungen. Der vollständige Lauf umfasst den Kern, den Godot-Client ohne Bildausgabe und alle Hilfeziele.
+
+Ist in der letzten halben Stunde noch dringende Arbeit offen, meldet sich die Hofpost einmal pro Person und Tag. Sie zeigt den Preis an. Du entscheidest im Fenster **Personal**, ob du die Stunde buchen möchtest.
+
 ## Was ist für 1.0.0.0 geprüft?
 
 Der [Spielcode der Freigabe](https://github.com/themakina/Bloom-Prosper/commit/057ed1408dbe568fd14b2a5439ac661bc55f19f0b1fd4eb58606904d780dff1d) lief unter Linux frisch übersetzt durch den vollständigen Kernlauf, den vollständigen Clientlauf ohne Bildausgabe und alle Hilfeziele. Das Windows-Paket wurde aus diesem Spielcode unter Linux mit Godot 4.5.1 .NET exportiert. Das Buildskript lief dabei vollständig durch, die Archivprüfung fand 202 Einträge, die Versionsressource 1.0.0.0 und ein mit dem Export bytegleiches Archiv.

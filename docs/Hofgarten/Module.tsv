@@ -418,7 +418,7 @@ native/TalCore/RepeatedRoutes.cs	Kern	BP-024 BP-042	13	–
 native/TalCore/Requests.cs	Kern	BP-067 BP-088	8	–
 native/TalCore/ResourceRegister.cs	Kern	BP-115 BP-037	10	–
 native/TalCore/Rest.cs	Kern	BP-004 BP-056	17	–
-native/TalCore/Roster.cs	Kern	BP-025 BP-024 BP-057 BP-064	25	–
+native/TalCore/Roster.cs	Kern	BP-025 BP-024 BP-057 BP-064	27	–
 native/TalCore/SalesRoutes.cs	Kern	BP-065 BP-066	17	–
 native/TalCore/SeatDesign.cs	Kern	BP-021 BP-080	36	–
 native/TalCore/SeedDemand.cs	Kern	BP-031 BP-065	3	–
@@ -533,7 +533,7 @@ native/TalTests/WaterTests.cs	Kerntest	BP-042	3	–
 native/TalTests/WayTests.cs	Kerntest	BP-022	4	–
 native/TalTests/WellSupplyTests.cs	Kerntest	BP-089 BP-042 BP-066	3	–
 native/TalTests/WetTests.cs	Kerntest	BP-103 BP-042 BP-032 BP-066 BP-091	19	–
-native/TalTests/WorkforceTests.cs	Kerntest	BP-025 BP-024 BP-064	48	–
+native/TalTests/WorkforceTests.cs	Kerntest	BP-025 BP-024 BP-064	50	–
 native/TalTests/WorkshopTests.cs	Kerntest	BP-070	9	–
 native/TalTests/WorldActionTests.cs	Kerntest	BP-134 BP-024 BP-021	16	–
 native/TalTests/WorldDecisionTests.cs	Kerntest	BP-080 BP-081 BP-083 BP-086 BP-091	19	–

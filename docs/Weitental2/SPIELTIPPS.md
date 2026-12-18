@@ -611,6 +611,7 @@ Unter **Morgenrunde → Heute** siehst du bis zu drei mögliche Schritte. Die Au
 - **Schon besetzt** · Ist für diese Zeit schon eine Aushilfe gebucht, zeigt das Fenster, wer vertritt, und schlägt niemanden zusätzlich vor.
 - **Niemand frei** · Ohne Aushilfe auf Abruf oder wenn alle schon gebucht sind, nennt das Fenster den Grund. Dann übergibst du Aufträge an das übrige Personal oder stellst eine Aushilfe ein.
 - **Überstunden** · Wer im Dienst ist, bleibt mit **Überstunde** eine Stunde länger, höchstens zwei Stunden am Tag und bis 22 Uhr. Der Lohn mit 25 % Zuschlag wird sofort gebucht. Lange Tage senken die Zufriedenheit.
+- **Vorschlag der Hofpost** · In der letzten halben Stunde prüft der Hof, ob noch freie Arbeit ab der Stufe **Hoch** für diese Person wartet. Ist die Verlängerung erlaubt und bezahlbar, bekommst du einmal am Tag einen Hinweis mit Preis und neuer Endzeit. Öffne **Personal → Team**, um sie zu buchen.
 
 ### Vorrang der Arbeit
 
