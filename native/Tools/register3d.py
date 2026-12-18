@@ -218,6 +218,10 @@ EVIDENCE.update(Werkzeugkette='Abhängigkeitsregister und NuGet-Sperrdateien im 
 LOG.update(Dezimalkern='Dezimalumrechnung-Linux')
 PROBE_TYPES.update(Dezimalkern='Kern')
 EVIDENCE.update(Dezimalkern='Dezimalumrechnung im vollständigen Linux-Kernlauf')
+# Grass and fern masks keep their alpha-test coverage per mip level (Godot 4.8, BP-101.09): complete client run has its own log.
+LOG.update(Maskenspiel='Alphaabdeckung-Linux')
+PROBE_TYPES.update(Maskenspiel='Spiel')
+EVIDENCE.update(Maskenspiel='Vollständiger Linux-Client ohne Bildausgabe')
 
 def proof_map(root, text, strict=False):
     result={}
