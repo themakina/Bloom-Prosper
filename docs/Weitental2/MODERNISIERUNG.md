@@ -1,9 +1,10 @@
-# Modernisierung auf Godot 4.8 und .NET 10
+# Modernisierung auf Godot 4.8 und .NET 11
 
 [Projektstand](../../PROJECT_STATUS.md) · [Prioritäten](../../ROADMAP.md) · [Windows-Build](../../BUILD_WINDOWS.md) · [Prüfwege](../../TESTING.md)
 
-**In Arbeit auf einem eigenen Zweig, noch nicht in main.** Stand 17. Dezember 2026, 23:20 Uhr UTC: Paket M1 (Werkzeugkette), der erste Teil von M2 (Import), eine Fehlerbehebung für 4.8 und der erste Schritt von M11 (NuGetAudit) sind auf dem Zweig umgesetzt. Der volle Prüflauf unter Godot 4.8 ist grün, siehe [Stand der Umsetzung](#stand-der-umsetzung). Diese Seite hält Zielstand, Ausgangsmessung, Abdeckung und Arbeitspakete der Engine-Modernisierung fest, damit jede Folgesitzung ohne Chatverlauf weiterarbeiten kann. Auftrag der Projektleitung, 17. Dezember 2026 („Vollständige Aktualisierung des gesamten aktiven Projekts“). Umgesetzte Pakete wandern als Teilfunktionen in die [Registerquellen](../Hofgarten/Funktionen.psv) unter BP-118 (Windows-Ausgabe) und BP-113 (Bloom Engine). Diese Seite ist der Arbeitsplan, kein zweites Register.
+**In Entwicklung auf main, noch in keiner veröffentlichten Version.** Stand 18. Dezember 2026: Spiel, Spielkerne, Prüfläufe und Werkzeuge laufen mit Godot 4.8, Godot.NET.Sdk 4.8.0, .NET 11 und C# 15. Umgesetzt sind Paket M1 (Werkzeugkette), der erste Teil von M2 (Import), aus M3 der Ausgleich des Himmelsnebels unter Compatibility, eine Fehlerbehebung für Godot 4.8 und der erste Schritt von M11 (NuGetAudit). Der volle Prüflauf ist grün, das Windows-Paket mit .NET 11 baut und besteht die Archivprüfung, siehe [Stand der Umsetzung](#stand-der-umsetzung). Unter Windows ist es noch nicht gestartet. Diese Seite hält Auftrag, Zielstand, Ausgangsmessung, Abdeckung und Arbeitspakete fest, damit jede Folgesitzung ohne Chatverlauf weiterarbeiten kann. Umgesetzte Pakete wandern als Teilfunktionen in die [Registerquellen](../Hofgarten/Funktionen.psv) unter BP-118 (Windows-Ausgabe) und BP-113 (Bloom Engine). Diese Seite ist der Arbeitsplan, kein zweites Register.
 
+- [Auftrag und Phasen](#auftrag-und-phasen)
 - [Zielstand](#zielstand)
 - [Ausgangsmessung](#ausgangsmessung)
 - [Abdeckung der aktiven Bestandteile](#abdeckung-der-aktiven-bestandteile)
@@ -16,33 +17,54 @@
 - [Grenzen der Cloud-Umgebung](#grenzen-der-cloud-umgebung)
 - [Wiedereinstieg](#wiedereinstieg)
 
+## Auftrag und Phasen
+
+Die Projektleitung hat die Modernisierung am 17. Dezember 2026 beauftragt („Vollständige Aktualisierung des gesamten aktiven Projekts“, am selben Abend auf die gesamte technische Infrastruktur erweitert). Sein Auftrag vom 18. Dezember 2026 („Vollständige technologische, grafische und architektonische Modernisierung“, 19 Abschnitte) gilt seitdem. Er macht die neueste stabile Version jeder Abhängigkeit zum Ziel: .NET 10 und C# 14 sind nur Zwischenstände. Eine ältere Zielversion braucht eine technische Begründung, die hier steht. Verlangt ist die tatsächliche Umsetzung in Paketen bis zum nachweisbaren Abschluss, nicht nur ein Plan.
+
+| Phase | Inhalt | Pakete | Stand |
+|---|---|---|---|
+| 1 Bestandsaufnahme und Abhängigkeitsregister | Register aller Abhängigkeiten mit Zweck, alter, neuester stabiler und Zielversion, Quelle, Lizenz, Support, Sicherheit, direkten und transitiven Abhängigkeiten, Kompatibilität, Nutzen, Umsetzungsstand, Tests und Grenzen; Lockdateien für .NET, Node.js und Werkzeugversionen | M0, M11 | Ausgangsmessung erledigt, erste Fassung als Tabelle unter [Technische Infrastruktur](#technische-infrastruktur-und-abhängigkeiten); maschinenlesbare Quelle und Lockdateien offen |
+| 2 Godot 4.8, .NET 11 und C# 15 | alle C#-Projekte, global.json, Directory.Build.props, Bauskripte, Exportvorlagen, Workflow, Laufzeitpfade; Simulation bleibt deterministisch, Spielstände bleiben ladbar; Windows-Export mit der .NET-11-Laufzeit | M1, M2 | umgesetzt für Spiel, Kerne, Tests, Werkzeuge und Windows-Paket; Browser-Vorschau folgt in Phase 8; Szenenformat und Start unter Windows offen |
+| 3 Build-Systeme und Werkzeuge | alle GitHub Actions modernisieren, Prüfpipeline für Pull Requests mit Abhängigkeits-, Sicherheits-, Bau-, Regel-, Regressions-, Windows-, Paket- und Versionsprüfung samt vollem Spielstart unter Windows; ältere Releases bleiben mit ihrer Werkzeugkette reproduzierbar | M11 | Der Windows-Workflow wählt die Werkzeugkette je Tag (bis 1.1.0.0 Godot 4.5.1 und .NET 8, danach Godot 4.8 und .NET 11); Prüfpipeline offen |
+| 4 Grafik-Engine | Funktionen aus 4.6 bis 4.8 je Profil nutzen, Verhaltensänderungen ausgleichen, Bäume, Pflanzen, Hochbeete, Gewächshäuser, Wege, Pfützen, Materialien, Wetter, Jahreszeiten und Licht Richtung Zielbild | M3, M5, M6 | Himmelsnebel unter Compatibility ausgeglichen; G1 bis G7 und die Forward+-Funktionen offen |
+| 5 Blender | Asset-Pipeline (native/Tools/Blender/pflanzen.py, Gartenformen.blend) auf Blender 5.3, eigene botanische Formen je Pflanze, bestehende Assets nur bei belegtem Gewinn ersetzen | M7 | offen |
+| 6 Animation und Physik | Skeleton3D, IK, TwoBoneIK3D, Animationen; Jolt nur nach Vergleich, ohne Spielmechaniken unbeabsichtigt zu ändern | M7 | offen; das Spiel hat bisher keine Skelette |
+| 7 Simulation und Leistung | datenorientierte Pfade, Pooling, Nebenläufigkeit nur mit gemessenem Gewinn; keine Neuentwicklung funktionierender Systeme ohne belegten Mehrwert | M8 | offen |
+| 8 Browser-Vorschau und KI | Vorschau (vorschau/build.py, app/Live.csproj, web/scene.js, web/live.js) auf .NET 11 WebAssembly und aktuelles Three.js; lokale KI mit aktuellem llama.cpp und GGUF, lokal und datensparsam | M12 | offen; KI in Abstimmung mit dem KI-Bereich |
+| 9 Ressourcen | neue Ressourcen nur mit echter Spielfunktion | – | über den Ressourcen-Auftrag, in Abstimmung |
+| 10 Sicherheit, Tests und Abnahme | NuGetAudit, npm audit, automatische Sicherheitsupdates, geprüfte Downloads, reproduzierbare Builds, volle Tests, Windows-Start, persönliche Abnahme | M10, M11 | NuGetAudit an, Godot-Downloads mit SHA512; Rest offen |
+
+Regeln aus dem Auftrag: Keine experimentelle Version wird verbindliche Produktionsgrundlage. Keine Bibliothek und kein Programm ohne tatsächlichen Nutzen, keine künstlichen Python-Abhängigkeiten. Leistungswerte nur aus reproduzierbaren Vorher-Nachher-Messungen. Spielregeln und Spielstände bleiben gleich. Historische Versionen werden nicht nachträglich modernisiert. Sicherheitsmechanismen werden nicht entfernt, um Bauprobleme zu umgehen. Auf dem lokalen Rechner wird nichts ohne seine ausdrückliche Zustimmung installiert. Ein neues öffentliches Release gibt es nur mit seiner ausdrücklichen Freigabe. Jeder Stand wird getrennt ausgewiesen: implementiert, technisch geprüft, im Spiel geprüft, visuell geprüft, auf echter Hardware bestätigt, persönlich abgenommen. Eine fehlende Prüfung auf Grafikkarte oder unter Windows gilt nicht als bestanden.
+
 ## Zielstand
 
-Geprüft am 17. Dezember 2026 an den offiziellen Quellen.
+Geprüft am 17. und 18. Dezember 2026 an den offiziellen Quellen.
 
 | Baustein | Ausgangsstand | Zielstand | Beleg |
 |---|---|---|---|
 | Godot .NET | 4.5.1-stable | **4.8-stable** (veröffentlicht 10. Dezember 2026). Eine Patchversion 4.8.x gibt es noch nicht. Letzte Patches der Zwischenlinien: 4.5.2, 4.6.3, 4.7.2. | Tags `4.8-stable` und Vorgänger im Repository godotengine/godot |
 | Godot.NET.Sdk | 4.5.1 | **4.8.0** (stabil, keine Vorabversion) | NuGet `godot.net.sdk` |
-| .NET | 8 (Cloud-SDK 8.0.134) | **10** (Pflicht ab Godot 4.8, GH-123738) | [Migrationsanleitung 4.7 → 4.8](https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.8.html), Abschnitt .NET/C# |
-| C# | 12 (`LangVersion` in native/Directory.Build.props) | 14 | mit .NET 10 SDK |
+| .NET | 8 (Cloud-SDK 8.0.134); Support endete am 10. November 2026 | **11** (SDK 11.0.101, Laufzeit 11.0.1). Godot 4.8 verlangt mindestens .NET 10 (GH-123738). .NET 11 ist eine Version mit Standardsupport (STS), wird aber wie .NET 10 LTS bis 14. November 2028 unterstützt. Der volle Prüflauf und das Windows-Paket laufen mit .NET 11 ohne Fehler, siehe [Stand der Umsetzung](#stand-der-umsetzung). | [Supportrichtlinie](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core), [Migrationsanleitung 4.7 → 4.8](https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.8.html), Abschnitt .NET/C# |
+| C# | 12 (`LangVersion` in native/Directory.Build.props) | **15** (Standard für `net11.0`; mit `net10.0` wäre C# 15 nicht unterstützt) | [Sprachversionen](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-versioning) |
 | Exportvorlagen | 4.5.1.stable.mono | 4.8.stable.mono | Release-Dateien `Godot_v4.8-stable_mono_*` |
 | Visual Studio (nur für Bearbeitung unter Windows) | 2022 | 2026 | Migrationsanleitung 4.7 → 4.8 |
 
 Kumulativ gelten die offiziellen Anleitungen [4.5 → 4.6](https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.6.html), [4.6 → 4.7](https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.7.html) und [4.7 → 4.8](https://docs.godotengine.org/en/stable/tutorials/migrating/upgrading_to_godot_4.8.html).
 
+Neue Sprachmittel von C# 15 (Union-Typen, geschlossene Hierarchien, Argumente für Collection-Ausdrücke, benannte `break` und `continue`) werden nur dort eingesetzt, wo sie nachweislich helfen. Die Regeln zur Speichersicherheit sind in C# 15 noch Vorschau und bleiben ungenutzt.
+
 ## Ausgangsmessung
 
 Ausgangsstand: main `61e512b` (Ressourcenregister, PR 93), Linux-Cloud mit 4 Kernen, 15 GB RAM, ohne Grafikkarte. Die Zahlen sind Einzelmessungen derselben Umgebung und dienen dem Vorher-Nachher-Vergleich, nicht als Leistungsangabe für Spielerrechner.
 
-| Messung | Godot 4.5.1, .NET 8 | Probe mit Godot 4.8, .NET 10 |
-|---|---|---|
-| Kernlauf `Tal.Tests` | 289 OK, Exit 0; Übersetzung 21 s, Lauf 162 s (gleichzeitig mit anderen Läufen) | Kern und TalCore übersetzen mit net10.0 fehlerfrei; voller Lauf folgt mit Paket M1 |
-| Übersetzung `native/Tal` | 33 s, fehlerfrei | 0 Fehler, 1 veraltete API (`SpinBox.Suffix` → `SpinBox.Format`, native/Tal/Controls.cs:228), 33 s |
-| Import des Projekts | 89 s, ohne Fehler | 101 s, ohne Fehler |
-| Clientproben `--tal-check` | 184 OK, Exit 0, 155 s | 184 OK, Exit 0, 136 s; alle 184 Zeilen wortgleich mit 4.5.1, keine Fehler oder Warnungen im Protokoll |
+| Messung | Godot 4.5.1, .NET 8 | Probe mit Godot 4.8, .NET 10 | Probe mit Godot 4.8, .NET 11 |
+|---|---|---|---|
+| Kernlauf `Tal.Tests` | 289 OK, Exit 0; Übersetzung 21 s, Lauf 162 s (gleichzeitig mit anderen Läufen) | Kern und TalCore übersetzen mit net10.0 fehlerfrei | 290 OK, Exit 0, Lauf 125 s, dieselben Meldungen wie main `06f5030` |
+| Übersetzung `native/Tal` | 33 s, fehlerfrei | 0 Fehler, 1 veraltete API (`SpinBox.Suffix` → `SpinBox.Format`, native/Tal/Controls.cs:228), 33 s | 0 Fehler, dieselbe veraltete API |
+| Import des Projekts | 89 s, ohne Fehler | 101 s, ohne Fehler | 70 s, ohne Fehler |
+| Clientproben `--tal-check` | 184 OK, Exit 0, 155 s | 184 OK, Exit 0, 136 s; alle 184 Zeilen wortgleich mit 4.5.1, keine Fehler oder Warnungen im Protokoll | 184 OK, Exit 0, 126 s, wortgleich |
 
-Noch nicht gemessen, weil die Cloud keine Grafikkarte hat: GPU-Framezeiten, FPS-Verteilung und 1 %-Low, Grafikspeicher, Draw Calls mit echtem Treiber, Forward+ (lavapipe liefert kein brauchbares Bild) und der Start der Windows-EXE (Wine stürzt ab). Diese Werte entstehen im Windows-Workflow und auf dem lokalen Rechner (laut GRAFIK.md Legion 5 mit RTX 3060 Laptop). Vergleichsszene für Bilder bleibt der Schaugarten an Tag 74 um 07:38 (siehe [Grafik](GRAFIK.md)).
+Die Probe mit .NET 11 lief am 18. Dezember auf dem Zweigstand `9dd9da9`, der main `06f5030` enthält, in einem getrennten Arbeitsbaum. Noch nicht gemessen, weil die Cloud keine Grafikkarte hat: GPU-Framezeiten, FPS-Verteilung und 1 %-Low, Grafikspeicher, Draw Calls mit echtem Treiber, Forward+ (lavapipe liefert kein brauchbares Bild) und der Start der Windows-EXE (Wine stürzt ab). Diese Werte entstehen im Windows-Workflow und auf dem lokalen Rechner (laut GRAFIK.md Legion 5 mit RTX 3060 Laptop). Vergleichsszene für Bilder bleibt der Schaugarten an Tag 74 um 07:38 (siehe [Grafik](GRAFIK.md)).
 
 ## Abdeckung der aktiven Bestandteile
 
@@ -50,35 +72,37 @@ Status: offen, in Arbeit, umgesetzt, blockiert, nicht anwendbar. Ein Bestandteil
 
 | Bestandteil | Pfad | Ausgangsstand | Zielstand und Änderung | Prüfung | Status |
 |---|---|---|---|---|---|
-| Spielprojekt 3D | native/Tal (BloomAndProsper.csproj, project.godot, export_presets.cfg) | Godot.NET.Sdk/4.5.1, net8.0, Funktionsliste „4.5“ | Godot.NET.Sdk/4.8.0, net10.0, „4.8“, Import und Szenenformat neu | `einzelnachweis.sh` (Kern, Client, Hilfeziele) | in Arbeit: SDK, Framework und Import umgestellt, Szenenformat offen |
-| Gemeinsame Einstellungen | native/Directory.Build.props | net8.0, C# 12 | net10.0, C# 14; Source-Link-Sperre wegen SHA-256 neu bewerten | alle Projekte bauen | umgestellt; Source-Link-Sperre bleibt bis M11 |
-| Feste SDK-Wahl | global.json (fehlt bisher) | keine | SDK 10.0.100 mit `rollForward: latestFeature` im Wurzelverzeichnis | `dotnet --version` in jedem Lauf | umgesetzt |
-| Spielkerne | native/Core, native/TalCore | net8.0 | net10.0, keine Regeländerung | Kernlauf | umgestellt |
-| Tests | native/TalTests, native/Checks | net8.0 | net10.0 | Kernlauf, Logikprüfung | umgestellt, bauen fehlerfrei |
-| Messwerkzeuge | native/Tools/Anbauprobe, Klangprobe, Teichlabor, Wegprobe, Methoden, Lieferprobe, Langzeit | net8.0 | net10.0 | jedes Werkzeug einmal starten | umgestellt, alle sieben bauen ohne Warnung; Startprobe je Werkzeug offen |
-| Prüf- und Bauskripte | native/Tools/einzelnachweis.sh, Build-Windows.ps1, Windows-Test.ps1 und die Python-Werkzeuge mit Versionsangaben (abdeckung, bestand, freigabe, inhalte, labor, mutanten, pflanzen, qualitaet) | 4.5.1 und .NET 8 fest eingetragen | 4.8 und .NET 10, Laufzeitdateien im Paket | Paketprüfung `check_package.py --compare` | umgestellt: Build-Weitental.ps1, einzelnachweis.sh und acht Python-Werkzeuge; Paketprüfung offen |
-| Windows-Paket | .github/workflows/windows-paket.yml | Godot 4.5.1, `setup-dotnet` 8.0.x | Engine passend zum Godot.NET.Sdk des Tags (ältere Tags weiter mit 4.5.1), .NET 8 und 10, SHA512-Prüfung der Godot-Downloads | Lauf auf windows-latest mit Spieltest | umgestellt; Export und Paketprüfung in der Cloud grün, Lauf auf Windows offen |
-| Grafik und Licht | native/Tal (Daylight.cs, LensPass.cs, Shader, Materialien) | 4.5.1-Verhalten | Verhaltensänderungen ausgleichen, neue Funktionen je Profil | Bildmessung der Vergleichsszene, Clientproben `--tal-grafik` | offen |
-| Spielstände | Speicherstände und Altstand im Spieltest | 1.1.0.0 | unverändert ladbar | Altstand laden, Speichern/Laden-Proben | offen |
-| Öffentliche und technische Seiten | README, BUILD_WINDOWS, TESTING, ARCHITECTURE, PERFORMANCE, DEVELOPMENT_STANDARDS, SECURITY, CHANGELOG, ROADMAP, PROJECT_STATUS, FEATURE_REGISTRY über Anforderungen.psv (BP-118) | nennen 4.5.1 | nennen 4.8 und .NET 10 | `dokulinks.py`, Registerprüfungen | offen |
-| Browser-Vorschau | vorschau/app (Live.csproj, WebAssembly, net8.0) | net8.0 | eigenständig vom Godot-Spiel; Umstellung auf .NET 10 prüfen | Bau der Vorschau | zu klären |
+| Spielprojekt 3D | native/Tal (BloomAndProsper.csproj, project.godot, export_presets.cfg) | Godot.NET.Sdk/4.5.1, net8.0, Funktionsliste „4.5“ | Godot.NET.Sdk/4.8.0, net11.0, „4.8“, Import und Szenenformat neu | `einzelnachweis.sh` (Kern, Client, Hilfeziele) | in Arbeit: SDK, Framework und Import umgestellt, Szenenformat offen |
+| Gemeinsame Einstellungen | native/Directory.Build.props | net8.0, C# 12 | net11.0, C# 15, NuGetAudit mit `NuGetAuditMode all`; Source-Link-Sperre wegen SHA-256 neu bewerten | alle Projekte bauen | umgestellt; Source-Link-Sperre bleibt bis M11 |
+| Feste SDK-Wahl | global.json (fehlte bisher) | keine | SDK 11.0.100 mit `rollForward: latestFeature`, ohne Vorabversionen, im Wurzelverzeichnis | `dotnet --version` in jedem Lauf (Kopfzeile des Protokolls) | umgesetzt |
+| Spielkerne | native/Core, native/TalCore | net8.0 | net11.0, keine Regeländerung | Kernlauf | umgestellt |
+| Tests | native/TalTests, native/Checks | net8.0 | net11.0 | Kernlauf, Logikprüfung | umgestellt, bauen fehlerfrei |
+| Messwerkzeuge | native/Tools/Anbauprobe, Klangprobe, Teichlabor, Wegprobe, Methoden, Lieferprobe, Langzeit | net8.0 | net11.0 | jedes Werkzeug einmal starten | umgestellt, alle sieben bauen ohne Warnung; Methoden läuft in jeder Registerprüfung; Startprobe der übrigen offen |
+| Prüf- und Bauskripte | native/Tools/einzelnachweis.sh, native/TalTests/Build-Weitental.ps1 und die Python-Werkzeuge mit Versionsangaben (abdeckung, bestand, freigabe, inhalte, labor, mutanten, pflanzen, qualitaet) | 4.5.1 und .NET 8 fest eingetragen | 4.8 und .NET 11, Laufzeitdateien im Paket | Paketprüfung `check_package.py --compare` | umgestellt, Paketprüfung grün |
+| Windows-Paket | .github/workflows/windows-paket.yml | Godot 4.5.1, `actions/setup-dotnet@v4` mit 8.0.x | Engine passend zum Godot.NET.Sdk des Tags (ältere Tags weiter mit 4.5.1), `actions/setup-dotnet@v6` mit 8.0.x und 11.0.x, SHA512-Prüfung der Godot-Downloads | Lauf auf windows-latest mit Spieltest | umgestellt; Export und Paketprüfung in der Cloud grün, Lauf auf Windows offen |
+| Grafik und Licht | native/Tal (Daylight.cs, SkyLight.cs, LensPass.cs, Shader, Materialien) | 4.5.1-Verhalten | Verhaltensänderungen ausgleichen, neue Funktionen je Profil | Bildmessung der Vergleichsszene, Clientproben `--tal-grafik` | in Arbeit: Himmelsnebel unter Compatibility ausgeglichen, Forward+ offen |
+| Spielstände | Speicherstände und Altstand im Spieltest | 1.1.0.0 | unverändert ladbar | Speichern- und Ladeproben im Kern- und Clientlauf, Altstand im Spieltest unter Windows | Kern- und Clientproben grün; Altstand unter Windows offen |
+| Öffentliche und technische Seiten | README, BUILD_WINDOWS, TESTING, ARCHITECTURE, PERFORMANCE, DEVELOPMENT_STANDARDS, SECURITY, CHANGELOG, ROADMAP, PROJECT_STATUS, TECHNICAL_DEBT, FEATURE_REGISTRY über Anforderungen.psv (BP-118) | nennen 4.5.1 | nennen 4.8 und .NET 11, ältere Stände bis 1.1.0.0 mit 4.5.1 und .NET 8 | `dokulinks.py`, Registerprüfungen | umgestellt: BUILD_WINDOWS, DEVELOPMENT_STANDARDS, SECURITY, TESTING, ROADMAP, TECHNICAL_DEBT, CHANGELOG; Register unter BP-118 offen |
+| Browser-Vorschau | vorschau/app (Live.csproj, WebAssembly, net8.0, NuGetAudit aus) | net8.0 | .NET 11 WebAssembly, NuGetAudit an | Bau der Vorschau | offen (Phase 8) |
 | 2D-Client | native/Client | Godot 4.5.1 | bleibt laut ARCHITECTURE.md für historische Vergleiche eingefroren | keine | nicht anwendbar (historisch) |
-| Historische Stände | Historie/, docs/Weitental/, docs/Weitental2/TESTING-0.2.0.*.md, alle Prüfprotokolle unter Tests*/ | nennen 4.5.1 | bleiben unverändert (Bestandsschutz) | keine | nicht anwendbar |
+| Historische Stände | Historie/, docs/Weitental/, docs/Weitental2/TESTING-0.2.0.*.md, native/Tools/Build-Windows.ps1, tests/Regenprobe.sh, alle Prüfprotokolle unter Tests*/ | nennen 4.5.1 oder .NET 8 | bleiben unverändert (Bestandsschutz) | keine | nicht anwendbar |
 
 Bestandsaufnahme: 381 Nennungen von „4.5.1“ in 214 Dateien, davon die meisten in historischen Prüfprotokollen. Aktive Bindungen stehen in der Tabelle.
 
 ## Was die Migration im Spiel verändert
 
-Aus den drei offiziellen Anleitungen, abgeglichen mit dem Code von `61e512b`.
+Aus den drei offiziellen Anleitungen und den Quellen von Godot, abgeglichen mit dem Code von `61e512b`.
 
 | Änderung | Seit | Stelle im Spiel | Maßnahme |
 |---|---|---|---|
-| Glow mischt standardmäßig mit „Screen“ statt „Soft Light“ und wird heller | 4.6 | native/Tal/Daylight.cs:84 schaltet Glow ohne festen Mischmodus | Unter Compatibility ohne Wirkung: Mit „Soft Light“ bleibt das 4.8-Bild bytegleich (siehe [Bildvergleich](#stand-der-umsetzung)). Für Forward+ Mischmodus festlegen oder neu abstimmen, nur auf einer Grafikkarte messbar |
+| Der Tiefennebel wirkt auch in der Lichtkarte des Himmels, aus der Umgebungslicht und Spiegelungen kommen ([GH-107958](https://github.com/godotengine/godot/pull/107958)) | 4.8 | Himmelsshader `Atmosphere` in native/Tal/SkyLight.cs, Umgebungslicht aus dem Himmel in Daylight.cs | Unter Compatibility ausgeglichen (5477147), siehe [Bildvergleich und Himmelsnebel](#bildvergleich-und-himmelsnebel). Forward+ auf einer Grafikkarte messen |
+| Glow mischt standardmäßig mit „Screen“ statt „Soft Light“ und wird heller | 4.6 | native/Tal/Daylight.cs:84 schaltet Glow ohne festen Mischmodus | Unter Compatibility ohne Wirkung: Mit „Soft Light“ bleibt das 4.8-Bild bytegleich. Für Forward+ Mischmodus festlegen oder neu abstimmen, nur auf einer Grafikkarte messbar |
 | Volumetrischer Nebel wird physikalisch genauer und heller | 4.6 | Daylight.cs:52–57 und 136 (Dichte, Albedo) | Dichte ausgleichen, nur Forward+ betroffen |
 | Szenen ohne `load_steps`, mit eindeutigen Knoten-IDs | 4.6 | alle .tscn und .tres | einmal mit 4.8 neu speichern, als eigener Commit |
-| Der Import ergänzt jede Textur um `compress/high_quality_mode`, `mipmaps/preserve_alpha_test_coverage` (aus) und `mipmaps/alpha_test_threshold` | 4.8 | 193 .import-Dateien, vor allem native/Tal/Surfaces, Art und Haven; project.godot bleibt beim Import gleich | als eigener Commit übernehmen; Alpha-Abdeckung für Blätter und Gräser gezielt einschalten (Paket M5) |
+| Der Import ergänzt jede Textur um `compress/high_quality_mode`, `mipmaps/preserve_alpha_test_coverage` (aus) und `mipmaps/alpha_test_threshold` | 4.8 | 193 .import-Dateien, vor allem native/Tal/Surfaces, Art und Haven; project.godot bleibt beim Import gleich | übernommen (35f52e3); Alpha-Abdeckung für Blätter und Gräser gezielt einschalten (Paket M5) |
 | Alt+Enter schaltet Vollbild eingebaut | 4.8 | eigenes F11 an drei Stellen: Main.cs:544, RestWindow.cs:21, Windows.cs:392; kein Konflikt, weil die Tastaturhilfe (Access.cs) Alt-Kombinationen übergeht | Alt+Enter wirkt neben F11 schon jetzt; F11 auf die Aktion `ui_toggle_fullscreen` legen, eine Stelle statt drei |
-| `SpinBox.Suffix` veraltet | 4.8 | Controls.cs:228 | `SpinBox.Format` |
+| `SpinBox.Suffix` veraltet | 4.8 | Controls.cs:228 | `SpinBox.Format` nach einer Anzeigeprobe |
+| Ein `CheckButton` mit Rechts-nach-links-Anordnung wächst beim Setzen der Größe nach links | 4.8 | `Field()` in Controls.cs | behoben (feb9d48): erst Größe, dann Lage |
 | Tiefenpuffer nach dem transparenten Pass nur mit `access_resolved_depth` | 4.8 | LensPass.cs (Tiefenkopie mit Umgehung für Compatibility 4.5.1) | Shader prüfen, Umgehung wenn möglich entfernen |
 | Geräte-IDs für Maus und Tastatur | 4.7 | Eingabe in Main.cs und Fenstern | Eingaben nach Ereignistyp prüfen |
 | Jolt Physics ist Standard nur für neue Projekte | 4.6 | project.godot ohne Physikangabe | bewerten, nicht ohne Messung wechseln |
@@ -105,26 +129,43 @@ Belegt an den offiziellen Seiten zu [Godot 4.6](https://godotengine.org/releases
 | SSR überarbeitet (halbe oder volle Auflösung) | 4.6 | nur Forward+ | Daylight.cs schaltet SSR ab Spiegelungsstufe 2 | sauberere Spiegelung in Teich und Pfützen | offen |
 | Reflexionssonden mit oktaedrischen Karten | 4.6 | zu prüfen | keine Reflexionssonden | erst bei Bedarf | nicht anwendbar, solange keine Sonden |
 | Jolt Physics | Standard für neue Projekte seit 4.6 | – | Godot Physics | nur nach Vergleich mit den vorhandenen Mechaniken | offen |
-| .NET 10 und C# 14 | 4.8 | – | .NET 8 und C# 12 | Laufzeit und weniger Allokationen; nur gemessen werten | offen |
+| .NET 11 und C# 15 | Godot 4.8 verlangt .NET 10 oder neuer | – | .NET 8 und C# 12 | Laufzeitverbesserungen und Sprachmittel; Leistung nur gemessen werten | umgestellt (abeee89); Nutzung neuer Sprachmittel und Leistungsmessung offen |
 | C#-Profiling mit Tracing-Profilern | 4.6 | – | eigene Messwerkzeuge | Messung häufiger Pfade (Paket M8) | offen |
 
 Nicht anwendbar, weil das Spiel nur für Windows x64 mit Maus, Tastatur und Gamepad-Navigation erscheint: XR und Apple Vision Pro, Android- und iOS-Export, Web-Editor, Bildschirmleser auf Mobilgeräten, Editor-Docks und schwebende Editoransichten. Gamepad-Gyro und Mehrfachberührung am Gamepad bleiben ungenutzt, solange die Gamepad-Steuerung (Navigation.cs) nur Tasten abbildet.
 
 ## Stand der Umsetzung
 
-| Paket | Commit auf dem Zweig | Inhalt | Prüfung | Status |
+| Paket | Commit | Inhalt | Prüfung | Status |
 |---|---|---|---|---|
-| M1 Werkzeugkette | 9e97619 | Godot.NET.Sdk 4.8.0, net10.0, C# 14, global.json, project.godot „4.8“, Build-Weitental.ps1, einzelnachweis.sh, acht Python-Werkzeuge, Windows-Workflow mit Engine je Tag und SHA512-Prüfung | Voller Lauf mit `einzelnachweis.sh` auf 4f7e536 (Kern, Client und Hilfeziele, .NET SDK 10.0.116, Godot 4.8): 474 OK, dieselben 474 Proben wie der letzte Lauf auf main. Abweichend sind nur Messwerte: Zeiten unter wechselnder Last und weniger Speicher je Bild im Leerlauf (Hofalltag 7.104 → 6.832 Bytes, Werkzeugleiste 4.416 → 4.336, Schaltflächenmuster 168 → 64). | umgesetzt auf dem Zweig, Prüflauf grün |
-| M2 Import, erster Teil | 35f52e3 | frischer Import mit Godot 4.8: 186 Texturen und 7 glTF-Modelle mit neuen Importschlüsseln, Werte unverändert | im selben Lauf | umgesetzt auf dem Zweig |
-| Fehlerbehebung RTL-Felder | feb9d48 | Felder mit Rechts-nach-links-Anordnung stehen unter 4.8 wieder an ihrem Platz | im selben Lauf, Hilfeziele grün | umgesetzt auf dem Zweig |
-| Windows-Paket aus der Cloud | eff42be | `Build-Weitental.ps1 -Gezielt` unter Linux mit PowerShell 7.7.1, Godot 4.8 und den Vorlagen 4.8.stable.mono (SHA512 geprüft): 195 s, Exit 0. Das Paket bringt die .NET-Laufzeit 10.0.16 mit, 207 Einträge, 284.892.226 Bytes. | `check_package.py --compare`: alle Zeilen OK, Inhalt bytegleich mit dem Exportverzeichnis | gebaut und geprüft; Start der EXE nur unter Windows möglich |
-| M11 NuGetAudit | 4f7e536 | Probe mit `NuGetAuditMode all`: keine bekannten Schwachstellen in direkten und transitiven Paketen von Spiel, Kernen, Tests und Prüfungen | `dotnet list package --vulnerable --include-transitive` | eingeschaltet (4f7e536, `NuGetAuditMode all`) |
+| M1 Werkzeugkette | 9e97619, abeee89 | Godot.NET.Sdk 4.8.0, project.godot „4.8“, global.json, Build-Weitental.ps1, einzelnachweis.sh, acht Python-Werkzeuge, Windows-Workflow mit Engine je Tag und SHA512-Prüfung. Zuerst net10.0 und C# 14 (9e97619), seit abeee89 net11.0 und C# 15 mit SDK 11.0.100 in global.json und `actions/setup-dotnet@v6` (8.0.x für ältere Tags, 11.0.x). | Lauf [Modernisierung-Linux](Tests31/Modernisierung-Linux.txt) auf abeee89 (Kern, Client und Hilfeziele, .NET SDK 11.0.101, Godot 4.8): 475 OK, dieselben Proben wie der letzte Lauf auf main (Aufschluesselung-Linux). Abweichend sind nur Zeiten und Speicher je Bild im Leerlauf (Hofalltag 7.104 → 6.608 Bytes, Werkzeugleiste 4.416 → 4.160, Schaltflächenmuster 64 → 56). Der Zwischenstand mit .NET 10 auf 4f7e536 war ebenfalls grün. | umgesetzt, Prüflauf grün |
+| M2 Import, erster Teil | 35f52e3 | frischer Import mit Godot 4.8: 186 Texturen und 7 glTF-Modelle mit neuen Importschlüsseln, Werte unverändert | im selben Lauf | umgesetzt |
+| Fehlerbehebung RTL-Felder | feb9d48 | Felder mit Rechts-nach-links-Anordnung stehen unter 4.8 wieder an ihrem Platz | im selben Lauf, Hilfeziele grün | umgesetzt |
+| M3 Himmelsnebel unter Compatibility | 5477147 | Der Himmel wendet unter Compatibility den Himmelsnebel selbst an, wie unter Godot 4.5.1 nur auf den sichtbaren Himmel. Neue globale Shaderwerte `bp_sky_fog` und `bp_sky_sun` in project.godot, gesetzt je Bild in Daylight.cs. | [Bildvergleich](#bildvergleich-und-himmelsnebel), im selben Lauf | umgesetzt unter Compatibility; Forward+ ungemessen |
+| Windows-Paket aus der Cloud | eff42be, abeee89 | `Build-Weitental.ps1 -Gezielt` unter Linux mit PowerShell 7.7.1, Godot 4.8 und den Vorlagen 4.8.stable.mono (SHA512 geprüft): 187 s, Exit 0. Das Paket bringt die .NET-Laufzeit 11.0.1 mit (`tfm` net11.0 in BloomAndProsper.runtimeconfig.json), 215 Einträge, 287.902.921 Bytes. | `check_package.py --compare`: alle Zeilen OK, Inhalt bytegleich mit dem Exportverzeichnis | gebaut und geprüft; Start der EXE nur unter Windows möglich |
+| M11 NuGetAudit | 4f7e536 | `NuGetAuditMode all` in native/Directory.Build.props: keine bekannten Schwachstellen in direkten und transitiven Paketen von Spiel, Kernen, Tests und Prüfungen, auch unter .NET 11 | `dotnet list package --vulnerable --include-transitive` | eingeschaltet |
+| Abruf des .NET-SDK in der Cloud | dieser Stand | native/Tools/dotnet_aus_image.py holt ein SDK aus dem offiziellen Image `mcr.microsoft.com/dotnet/sdk`, prüft jede Schicht gegen ihren SHA-256-Digest und entpackt nur das SDK | Abruf von `11.0` am 18.12.: 12 Schichten geprüft, SDK 11.0.101 mit Laufzeit 11.0.1 | umgesetzt |
 
 **Behobener Fehler unter Godot 4.8 (feb9d48):** Die Prüfung der Hilfeziele (`--tal-hilfeziele`) meldete fünf Umschalter außerhalb des Bildschirms: Kontrast, Bewegung und Hinweistöne in den Einstellungen, „Nur im Spiel“ im Inhaltsfenster und „Herkunft belegt“ in der Qualitätsprüfung. Alle fünf sind `CheckButton` mit Rechts-nach-links-Anordnung. Seit Godot 4.8 wächst ein solches Feld beim Setzen der Größe nach links. `Field()` in Controls.cs setzte erst die Lage, dann die Größe, dadurch rutschte jedes Feld um seine Breite nach links. Jetzt setzt es erst die Größe, dann die Lage.
 
-Bewusst noch nicht umgestellt: `SpinBox.Suffix` (native/Tal/Controls.cs:228) ist in 4.8 veraltet, funktioniert aber weiter. `SpinBox.Format` zeigt Nachkommastellen anders an als die bisherige Anzeige, deshalb folgt die Umstellung erst mit einer Anzeigeprobe. Der Zielrahmen `net10.0` steht in zwölf Werkzeugen fest im Pfad. Ihn an einer Stelle abzulesen, gehört zu M11.
+Bewusst noch nicht umgestellt: `SpinBox.Suffix` (native/Tal/Controls.cs:228) ist in 4.8 veraltet, funktioniert aber weiter. `SpinBox.Format` zeigt Nachkommastellen anders an als die bisherige Anzeige, deshalb folgt die Umstellung erst mit einer Anzeigeprobe. Der Zielrahmen `net11.0` steht in zwölf Werkzeugen fest im Pfad. Ihn an einer Stelle abzulesen, gehört zu M11.
 
-**Bildvergleich der Vergleichsszene (17.12., Compatibility, Darstellung Ultra+, 836×470, llvmpipe):** Der Schaugarten an Tag 74 um 07:38 wurde mit Godot 4.5.1 auf `06f5030` (main) und mit Godot 4.8 auf `b353337` (dieser Zweig) gerendert, mit einer nicht eingecheckten Probe in Playthrough.cs (`LoadWorld(Example())`, `World.MorningView`, 16 Bilder Vorlauf, Aufbau wie in [Grafik](GRAFIK.md)). Unter 4.8 ist das Bild im Mittel 5,6 % heller (Luminanz 90,1 → 95,1 von 255). Gemessen im mittleren Viertel der Bildfläche, nach Luminanz sortiert, steigen die Schatten (dunkelstes Viertel der Bildpunkte) von 0,205/0,194/0,108 auf 0,234/0,217/0,123, die Mitten (mittleres Viertel) von 0,405/0,402/0,241 auf 0,440/0,434/0,260 und die Lichter (hellstes Viertel) von 0,689/0,668/0,461 auf 0,722/0,696/0,488 (RGB). 30 % der Bildpunkte weichen um mehr als 8 von 255 ab, im Mittel 2,8 %. Mit Glow im alten Mischmodus „Soft Light“ ist das 4.8-Bild bytegleich mit dem ersten 4.8-Bild. Der neue Mischmodus erklärt die Aufhellung unter Compatibility also nicht. Nächster Schritt in M3: die Ursache eingrenzen, indem Linsenpass (Bild- und Tiefenlesen in LensPass.cs), Tiefennebel und Farbkorrektur nacheinander abgeschaltet werden, dann ausgleichen, bis die drei Bänder wieder bei den Werten von 4.5.1 liegen. Diese Bandgrenzen sind nur untereinander vergleichbar, nicht mit früheren Messungen gegen das Zielbild.
+### Bildvergleich und Himmelsnebel
+
+**Messweg.** Der Schaugarten an Tag 74 um 07:38 wird unter Compatibility in der Darstellung Ultra+ mit 836 × 470 Bildpunkten gerendert, unter Linux mit Softwaredarstellung (llvmpipe). Dazu dient eine nicht eingecheckte Probe in native/Tal/Playthrough.cs vor der Zeile für `--tal-grafik`: Bei `--tal-vergleich` lädt sie `LoadWorld(Example())`, setzt `World.MorningView(V)`, wartet 16 Bilder und speichert das Bild des Viewports als PNG. Gemessen wird im mittleren Viertel der Bildfläche (halbe Breite und Höhe), nach Luminanz sortiert: Schatten sind das dunkelste Viertel der Bildpunkte, Mitten das mittlere, Lichter das hellste, jeweils als mittleres RGB von 0 bis 1. Dazu kommen die mittlere Luminanz des ganzen Bildes (0 bis 255), die mittlere Abweichung je Bildpunkt und Kanal und der Anteil der Bildpunkte, die in einem Kanal um mehr als 8 von 255 abweichen. Das Zielbild wird dafür mit Lanczos auf 836 × 470 verkleinert. Diese Bänder sind nur untereinander vergleichbar, nicht mit den früheren Messungen gegen das Zielbild im Abschnitt [Grafik auf Zielbild-Niveau](#grafik-auf-zielbild-niveau).
+
+| Bild | Luminanz | Schatten | Mitten | Lichter |
+|---|---|---|---|---|
+| Godot 4.5.1 (main `06f5030`) | 90,06 | 0,205/0,194/0,108 | 0,405/0,402/0,241 | 0,689/0,668/0,461 |
+| Godot 4.8 ohne Ausgleich (`b353337`) | 95,13 (+5,6 %) | 0,234/0,217/0,123 | 0,440/0,434/0,260 | 0,722/0,696/0,488 |
+| Godot 4.8 mit Ausgleich (`5477147`) | 90,04 (−0,02 %) | 0,206/0,196/0,109 | 0,406/0,404/0,242 | 0,684/0,663/0,454 |
+| Zielbild | 87,53 | 0,207/0,183/0,099 | 0,398/0,393/0,223 | 0,715/0,691/0,483 |
+
+Gegen Godot 4.5.1 sinkt die mittlere Abweichung je Bildpunkt mit dem Ausgleich von 7,06 auf 3,21 von 255, der Anteil der Bildpunkte mit mehr als 8 Stufen Abweichung von 30,4 % auf 8,2 %. Die mittlere Abweichung der neun Bandwerte vom Zielbild beträgt 0,014 unter Godot 4.5.1, 0,025 unter Godot 4.8 ohne Ausgleich und 0,017 mit Ausgleich. Es sind Einzelmessungen einer Szene, Vergleichsbilder liegen nicht im Repository.
+
+**Ursache.** Seit Godot 4.8 ([GH-107958](https://github.com/godotengine/godot/pull/107958), „Use non-volumetric fog in WorldEnvironment sky reflections“) wendet der Himmelsshader des Compatibility-Renderers den Tiefennebel auch beim Rendern der Lichtkarte des Himmels an. In `sky.glsl` von Godot 4.5.1, 4.6 und 4.7 lautet die Bedingung `!defined(DISABLE_FOG) && !defined(USE_CUBEMAP_PASS)`, in 4.8 nur noch `!defined(DISABLE_FOG)`. Das Spiel nimmt sein Umgebungslicht aus dem Himmel (Anteil 0,61 bei Ultra+) und nebelt den Himmel stark (`FogSkyAffect` 0,38, Sonnenstreuung 0,115). Dadurch wurde das Umgebungslicht heller. Glow ist nicht die Ursache: Mit dem alten Mischmodus „Soft Light“ bleibt das 4.8-Bild bytegleich.
+
+**Ausgleich (5477147).** Der Himmelsshader `Atmosphere` in SkyLight.cs schaltet unter Compatibility den Nebel der Engine mit `render_mode disable_fog` ab und rechnet denselben Himmelsnebel selbst, aber nur außerhalb des Durchgangs für die Lichtkarte (`AT_CUBEMAP_PASS`). Daylight.cs übergibt dazu je Bild die Nebelfarbe mit Stärke und den Sonnenanteil mit Luftperspektive als globale Shaderwerte `bp_sky_fog` und `bp_sky_sun`. Die Formel folgt `fog_process` im Himmelsshader von Godot 4.8 einschließlich der kubischen sRGB-Näherung des GL-Renderers. Unter Forward+ bleibt der Nebel der Engine. Ob Forward+ von derselben Änderung betroffen ist, lässt sich nur auf einer Grafikkarte messen. Der Rest von etwa 8 % abweichenden Bildpunkten ist über das Bild verteilt. Er blieb in der Zerlegung (Linsenpass, Nebel, Umgebungslicht, Spiegelung, Tonemapping und Schatten einzeln abgeschaltet) in derselben Größe und stammt aus weiteren kleinen Änderungen der Engine.
 
 ## Grafik auf Zielbild-Niveau
 
@@ -146,71 +187,73 @@ Reihenfolge: G1 und G2 zuerst, weil sie das Bild am stärksten prägen. Danach G
 
 ## Technische Infrastruktur und Abhängigkeiten
 
-Am 17. Dezember 2026 hat die Projektleitung den Auftrag auf die gesamte technische Infrastruktur erweitert. Dazu gehören Sprachen, Bibliotheken, Werkzeuge, Laufzeiten, Build- und Prüfwege, Browser-Vorschau, lokale KI und Asset-Formate. Ziel ist jeweils die neueste stabile Version, eine LTS-Version nur dann, wenn sie für das Projekt nachweislich besser passt. Beta-, Alpha- und Nightly-Versionen sind ausgeschlossen.
+Ziel ist jeweils die neueste stabile Version. Beta-, Alpha-, Vorschau- und Nightly-Versionen sind ausgeschlossen. Die Spalte „Ziel laut Auftrag“ nennt die Mindestversionen aus dem Auftrag vom 18. Dezember. Vor der Umsetzung wird jede Version an der offiziellen Quelle geprüft, eine neuere stabile Version hat Vorrang.
 
-Die Tabelle ist die erste Fassung des Abhängigkeitsregisters. Im Paket M11 wird daraus eine maschinenlesbare Registerquelle unter docs/Hofgarten, die ein Werkzeug gegen die offiziellen Quellen prüft. „Zu ermitteln“ heißt: Die Quelle war aus der Cloud nicht erreichbar oder ist noch nicht geprüft.
+Die Tabelle ist die erste Fassung des Abhängigkeitsregisters. In Phase 1 (Paket M11) wird daraus eine maschinenlesbare Registerquelle unter docs/Hofgarten, die ein Werkzeug gegen die offiziellen Quellen prüft. „Nicht geprüft“ heißt: Die Quelle war aus der Cloud nicht erreichbar oder ist noch nicht geprüft.
 
-| Komponente | Einsatz im Projekt | Bisher | Neueste stabile Version (Quelle, 17.12.) | Ziel und offene Frage | Status |
+| Komponente | Einsatz im Projekt | Bisher | Neueste stabile Version (Quelle, Datum) | Ziel laut Auftrag und offene Frage | Status |
 |---|---|---|---|---|---|
-| Godot .NET und Exportvorlagen | Spiel native/Tal | 4.5.1 | 4.8 (Tags godotengine/godot) | 4.8 | offen (M1) |
-| Godot.NET.Sdk | native/Tal | 4.5.1 | 4.8.0 (NuGet) | 4.8.0 | offen (M1) |
-| .NET SDK und Laufzeit | alle C#-Projekte, Windows-Paket | 8.0 (Cloud 8.0.134) | 11.0.1 (STS) und 10.0.16 (LTS), laut NuGet-Referenzpaketen | Vorschlag 10 LTS, weil Godot 4.8 darauf aufsetzt; 11 nur nach Probe mit Godot 4.8 | zu entscheiden (M1) |
-| C# und Roslyn | alle C#-Projekte | C# 12 | C# 14 mit dem .NET-10-SDK | 14 | offen (M1) |
-| MSBuild und NuGet | Bau | mit dem SDK | mit dem SDK | NuGetAudit ist heute in native/Directory.Build.props und vorschau/app/Live.csproj ausgeschaltet: wieder einschalten, Lockdateien `packages.lock.json` | offen (M11) |
-| WebAssembly | Browser-Vorschau vorschau/app | net8.0 | Paket 11.0.1 | mit dem gewählten .NET | offen (M12) |
-| Three.js | Browser-Vorschau und Prüfseiten | verstreute Stände r102 bis r109 | 0.187.0 (npm) | erst klären, ob aktiv oder historisch | zu klären (M12) |
-| Node.js und npm | build.mjs, tests/*.mjs | Cloud v22.23.5; keine package.json und keine Lockdatei im Repository | LTS 26.15.1 „Lithium“ (nodejs.org) | LTS mit package.json und Lockdatei | offen (M12) |
-| Playwright | Browserprüfungen | in der Cloud vorinstalliert, im Repository nicht gebunden | 1.66.0 (npm) | Version festlegen | offen (M12) |
-| @napi-rs/canvas | Bildprüfungen in tests | nicht gebunden | 1.2.1 (npm) | Version festlegen | offen (M12) |
-| WebKitGTK | tests/webkitgtk/run.py | Systempaket | zu ermitteln | Mindestversion dokumentieren | offen (M12) |
-| Python und pip | Register- und Prüfwerkzeuge native/Tools/*.py | Cloud 3.13.18, keine Anforderungsdatei | zu ermitteln | Mindestversion festlegen, Anforderungsdatei mit Hashes, falls Pakete nötig | offen (M11) |
-| Blender und Python-API | native/Tools/Blender/pflanzen.py | zu ermitteln | zu ermitteln | Version festlegen | offen (M11) |
-| PowerShell | Build-Windows.ps1, Windows-Test.ps1, Spieltest.ps1, Windows-Workflow | 7.x | 7.7.1 (Tags PowerShell/PowerShell) | LTS-Linie gegen neueste prüfen | offen (M11) |
-| Visual Studio | nur zum Bearbeiten unter Windows | 2022 | 2026, nötig für .NET 10 laut Godot | Hinweis in BUILD_WINDOWS | offen (M1) |
-| Git und Git LFS | Repository mit SHA-256-Objekten | Cloud Git 2.43.0; LFS ungenutzt (0 Dateien) | Git LFS 3.8.1 | LFS nur bei Bedarf; Git-Mindestversion für SHA-256 dokumentieren | offen (M11) |
-| GitHub Actions | .github/workflows/windows-paket.yml | actions/setup-dotnet@v4, Godot per Download ohne Prüfsummenvergleich | zu ermitteln | Aktionen auf Commit festlegen, Downloads gegen die SHA512-Summen der Godot-Releases prüfen | offen (M11) |
-| llama.cpp und GGUF-Modelle | lokale KI (Startskript, MindLiveChecks.cs) | zu ermitteln | zu ermitteln | Version und Modellprüfsummen festlegen | offen (M11) |
-| Vulkan, Direct3D 12, OpenGL | Renderer | Compatibility (OpenGL), Forward+ über Vulkan | Direct3D 12 ist seit 4.6 Standard für neue Windows-Projekte | Treiberwahl je Profil bewerten | offen (M6) |
-| glTF und Texturformate | 7 Modelle und Texturen in native/Tal | Import 4.5.1 | Import 4.8 | Neuimport in M2 | offen (M2) |
-| Windows-Laufzeit | .NET-Laufzeit im Paket | .NET 8 | mit dem gewählten .NET | Paketprüfung `check_package.py` | offen (M1) |
+| Godot .NET und Exportvorlagen | Spiel native/Tal | 4.5.1 | 4.8 (Tags godotengine/godot, 17.12.) | 4.8 | umgesetzt; Start unter Windows offen |
+| Godot.NET.Sdk | native/Tal | 4.5.1 | 4.8.0 (NuGet, 17.12.) | 4.8.0 | umgesetzt |
+| .NET SDK und Laufzeit | alle C#-Projekte, Windows-Paket | 8.0 (Cloud 8.0.134) | SDK 11.0.101, Laufzeit 11.0.1 (Image `mcr.microsoft.com/dotnet/sdk:11.0`, 18.12.) | 11.0.1 und SDK 11.0.101 oder neuer | umgesetzt für Spiel, Kerne, Tests, Werkzeuge und Windows-Paket; Vorschau offen |
+| C# und Roslyn | alle C#-Projekte | C# 12 | C# 15 mit dem .NET-11-SDK | 15 | umgestellt |
+| MSBuild und NuGet | Bau | mit dem SDK | mit dem SDK 11.0.101 | NuGetAudit in native an; in vorschau/app/Live.csproj noch aus; Lockdateien `packages.lock.json` offen | teilweise (M11) |
+| WebAssembly | Browser-Vorschau vorschau/app | net8.0 | 11.0.1 | .NET 11 WebAssembly | offen (Phase 8) |
+| Three.js | Browser-Vorschau und Prüfseiten | verstreute Stände r102 bis r109 | 0.187.0 (npm, 17.12.) | r187 oder neuer; zuerst klären, was aktiv ist | offen (Phase 8) |
+| Node.js und npm | build.mjs, tests/*.mjs | Cloud v22.23.5; keine package.json und keine Lockdatei im Repository | LTS 26.15.1 (nodejs.org, 17.12.) | 26.15.1 LTS oder neuer, mit package.json und Lockdatei | offen (Phase 3 und 8) |
+| Playwright | Browserprüfungen | in der Cloud vorinstalliert, im Repository nicht gebunden | 1.66.0 (npm, 17.12.) | 1.66.0 oder neuer | offen (Phase 8) |
+| @napi-rs/canvas | Bildprüfungen in tests | nicht gebunden | 1.2.1 (npm, 17.12.) | 1.2.1 oder neuer | offen (Phase 8) |
+| WebKitGTK | tests/webkitgtk/run.py | Systempaket | nicht geprüft | 2.54.5 oder neuer | offen (Phase 8) |
+| Python und pip | Register- und Prüfwerkzeuge native/Tools/*.py | Cloud 3.13.18, keine Anforderungsdatei | nicht geprüft | 3.15.3 oder neuer; keine Anforderungsdatei, solange kein externes Paket nötig ist | offen (Phase 1) |
+| Blender und Python-API | native/Tools/Blender/pflanzen.py | nicht geprüft | nicht geprüft | 5.3 oder neuer | offen (Phase 5) |
+| PowerShell | Build-Weitental.ps1, Spieltest.ps1, Windows-Workflow | 7.x | 7.7.1 (Tags PowerShell/PowerShell, 17.12.) | 7.7.1 oder neuer | in der Cloud für den Windows-Export genutzt; Mindestversion im Workflow offen |
+| Visual Studio | nur zum Bearbeiten unter Windows | 2022 | 2026 (Migrationsanleitung 4.7 → 4.8) | 2026 | Hinweis in BUILD_WINDOWS |
+| Git und Git LFS | Repository mit SHA-256-Objekten | Cloud Git 2.43.0; LFS ungenutzt (0 Dateien) | Git LFS 3.8.1 (17.12.); Git nicht geprüft | Git 2.56.1 oder neuer, Git LFS 3.8.1 nur bei Bedarf; Mindestversion für SHA-256 dokumentieren | offen (Phase 3) |
+| GitHub Actions | .github/workflows/windows-paket.yml | `actions/setup-dotnet@v4`, Godot ohne Prüfsummenvergleich | `actions/setup-dotnet` 6.1.0 (Tags, 18.12.) | 6.1.0 oder neuer, Aktionen auf Commit festlegen | `@v6` und SHA512-Prüfung der Godot-Downloads umgesetzt; Festlegung auf Commit offen |
+| llama.cpp und GGUF-Modelle | lokale KI (Startskript, MindLiveChecks.cs) | nicht geprüft | nicht geprüft | 1.2.0 oder neuer nach Kompatibilitätstest, Modellprüfsummen | offen (Phase 8), Abstimmung mit dem KI-Bereich |
+| Vulkan, Direct3D 12, OpenGL | Renderer | Compatibility (OpenGL), Forward+ über Vulkan | Direct3D 12 ist seit 4.6 Standard für neue Windows-Projekte | Treiberwahl je Profil nach Messung | offen (Phase 4) |
+| Jolt Physics | Physik | Godot Physics | in Godot 4.8 enthalten | nur nach Vergleich mit den vorhandenen Mechaniken | offen (Phase 6) |
+| glTF und Texturformate | 7 Modelle und Texturen in native/Tal | Import 4.5.1 | Import 4.8 | Neuimport | umgesetzt (35f52e3) |
+| Windows-Laufzeit | .NET-Laufzeit im Paket | .NET 8 | .NET 11.0.1 | Paketprüfung `check_package.py` | umgesetzt, Paketprüfung grün; Start unter Windows offen |
 
-Sicherheit: NuGetAudit wieder einschalten, `dotnet list package --vulnerable --include-transitive` in den Prüflauf aufnehmen, `npm audit` sobald eine Lockdatei existiert, Downloads in Workflow und Skripten nur mit Prüfsumme. Auf dem lokalen Rechner wird nichts ohne seine Zustimmung installiert.
+Sicherheit: NuGetAudit ist in native/Directory.Build.props mit `NuGetAuditMode all` an. Offen sind `npm audit`, sobald eine Lockdatei existiert, NuGetAudit in der Browser-Vorschau, automatische Sicherheitsupdates und die Festlegung der GitHub-Aktionen auf Commits. Downloads in Workflow und Skripten nur mit Prüfsumme. Auf dem lokalen Rechner wird nichts ohne seine Zustimmung installiert.
 
 ## Arbeitspakete
 
-Jedes Paket bekommt eigene Commits, einen eigenen Prüflauf nach [TESTING](../../TESTING.md#prüflauf-nach-einer-änderung-am-spiel) und landet über die Merge-Reihe. Die Spielregeln bleiben unverändert.
+Jedes Paket bekommt eigene Commits, einen eigenen Prüflauf nach [TESTING](../../TESTING.md#prüflauf-nach-einer-änderung-am-spiel) und landet über die Merge-Reihe. Die Spielregeln bleiben unverändert. Die Phasen des Auftrags stehen unter [Auftrag und Phasen](#auftrag-und-phasen).
 
-1. **M0 Ausgangssicherung und Messung.** Zweig von main `61e512b`, Messung oben. Die Probe mit Godot 4.8 und .NET 10 änderte nur BloomAndProsper.csproj und Directory.Build.props und lief in einem getrennten Arbeitsbaum. Stand: erledigt bis auf die GPU-Werte.
-2. **M1 Werkzeugkette.** global.json, Directory.Build.props, Godot.NET.Sdk 4.8.0, net10.0 in allen aktiven Projekten, Skripte und Workflow auf 4.8 und .NET 10, `SpinBox.Format`. Prüfung: voller Lauf mit `einzelnachweis.sh` unter Godot 4.8, Paketprüfung, Windows-Workflow. Hängt an nichts.
-3. **M2 Projekt- und Szenenformat.** Import mit 4.8, Funktionsliste „4.8“, Szenen und Ressourcen neu speichern, `.uid`-Dateien. Prüfung: Import ohne Fehler, Clientproben. Hängt an M1.
-4. **M3 Verhaltensänderungen ausgleichen.** Glow, Nebel, Vollbild-Taste, Tiefenpuffer, Eingabegeräte. Prüfung: Bildmessung der Vergleichsszene vorher und nachher, Clientproben. Hängt an M2.
-5. **M4 Spielstände und Langzeit.** Altstände laden, Langzeit- und Lastszenarien gleich wie vorher. Hängt an M2.
-6. **M5 Grafik auf Zielbild-Niveau.** Pakete G1 bis G7 aus dem Abschnitt [Grafik auf Zielbild-Niveau](#grafik-auf-zielbild-niveau), jedes mit Bildvergleich der Vergleichsszene. Hängt an M3.
-7. **M6 Grafikprofile.** Compatibility und Forward+ getrennt, Texture Streaming und Kontaktschatten nur im Forward+-Profil, Profilprüfung je Renderer. Hängt an M3.
-8. **M7 Figuren, Tiere, Physik, Oberfläche.** IK, Decals, Trail3D, Control-Animationen, Jolt-Vergleich. Hängt an M3.
-9. **M8 Leistung.** gleiche Szenarien wie M0 mit .NET 10, Allokationen in häufigen Pfaden. Hängt an M1.
-10. **M9 Register und Seiten.** Teilfunktionen unter BP-118 und BP-113, aktive Seiten auf 4.8. Begleitet jedes Paket.
-11. **M11 Werkzeuge, Sicherheit und Abhängigkeitsregister.** Registerquelle für Abhängigkeiten mit Prüfwerkzeug, NuGetAudit, Lockdateien, Prüfsummen, festgelegte Versionen für Python, Blender, PowerShell, Git, llama.cpp und GitHub Actions. Hängt an M1.
-12. **M12 Browser-Vorschau und Browserprüfungen.** WebAssembly, Node.js, Playwright, Three.js, @napi-rs/canvas und WebKitGTK festlegen und prüfen; zuerst klären, was davon aktiv ist. Hängt an M1.
-13. **M10 Windows und Abnahme.** Windows-Workflow mit Spieltest, danach die persönliche Abnahme. Ein neues Release nur auf ausdrücklichen Wunsch der Projektleitung.
+1. **M0 Ausgangssicherung und Messung (Phase 1).** Zweig von main `61e512b`, Messung oben. Die Probe mit Godot 4.8 und .NET 10 änderte nur BloomAndProsper.csproj und Directory.Build.props und lief in einem getrennten Arbeitsbaum. Stand: erledigt bis auf die GPU-Werte.
+2. **M1 Werkzeugkette (Phase 2).** global.json, Directory.Build.props, Godot.NET.Sdk 4.8.0, net11.0 und C# 15 in allen aktiven Projekten, Skripte und Workflow auf 4.8 und .NET 11. Stand: umgesetzt, offen ist `SpinBox.Format` nach einer Anzeigeprobe.
+3. **M2 Projekt- und Szenenformat (Phase 2).** Import mit 4.8, Funktionsliste „4.8“, Szenen und Ressourcen neu speichern, `.uid`-Dateien. Prüfung: Import ohne Fehler, Clientproben. Stand: Import umgesetzt, Szenenformat offen.
+4. **M3 Verhaltensänderungen ausgleichen (Phase 4).** Himmelsnebel, Glow, volumetrischer Nebel, Vollbild-Taste, Tiefenpuffer, Eingabegeräte. Prüfung: Bildmessung der Vergleichsszene vorher und nachher, Clientproben. Stand: Himmelsnebel unter Compatibility umgesetzt, eine automatische Probe dafür fehlt.
+5. **M4 Spielstände und Langzeit (Phase 2).** Altstände laden, Langzeit- und Lastszenarien gleich wie vorher. Hängt an M2.
+6. **M5 Grafik auf Zielbild-Niveau (Phase 4).** Pakete G1 bis G7 aus dem Abschnitt [Grafik auf Zielbild-Niveau](#grafik-auf-zielbild-niveau), jedes mit Bildvergleich der Vergleichsszene. Hängt an M3.
+7. **M6 Grafikprofile (Phase 4).** Compatibility, Forward+ mit Vulkan und Forward+ mit Direct3D 12 getrennt, Texture Streaming und Kontaktschatten nur im Forward+-Profil, Profilprüfung je Renderer, Zielrechner unter anderem Legion 5 mit RTX 3060 Laptop. Hängt an M3.
+8. **M7 Figuren, Tiere, Physik, Oberfläche, Blender (Phasen 5 und 6).** Blender 5.3, Skelette und IK, Decals, Trail3D, Control-Animationen, Jolt-Vergleich. Hängt an M3.
+9. **M8 Leistung (Phase 7).** gleiche Szenarien wie M0 mit .NET 11, Allokationen in häufigen Pfaden. Hängt an M1.
+10. **M9 Register und Seiten (alle Phasen).** Teilfunktionen unter BP-118 und BP-113, aktive Seiten auf 4.8 und .NET 11. Begleitet jedes Paket.
+11. **M11 Werkzeuge, Sicherheit und Abhängigkeitsregister (Phasen 1, 3 und 10).** Registerquelle für Abhängigkeiten mit Prüfwerkzeug, Lockdateien, Prüfpipeline für Pull Requests mit Windows-Bau und Spielstart, Prüfsummen, festgelegte Versionen für Python, Blender, PowerShell, Git, llama.cpp und GitHub Actions. Hängt an M1.
+12. **M12 Browser-Vorschau und Browserprüfungen (Phase 8).** .NET 11 WebAssembly, Node.js, Playwright, Three.js, @napi-rs/canvas und WebKitGTK festlegen und prüfen; zuerst klären, was davon aktiv ist. Hängt an M1.
+13. **M10 Windows und Abnahme (Phase 10).** Windows-Workflow mit Spieltest, danach die persönliche Abnahme. Ein neues Release nur auf ausdrücklichen Wunsch der Projektleitung.
 
 ## Grenzen der Cloud-Umgebung
 
 - Keine Grafikkarte: Forward+ und echte GPU-Messungen sind nur unter Windows möglich. Compatibility läuft in der Cloud über llvmpipe.
 - Die Windows-EXE lässt sich in der Cloud nicht starten. Der Windows-Start läuft im Workflow `windows-paket.yml` auf windows-latest.
+- Das .NET-11-SDK gibt es in der Cloud weder über die Ubuntu-Paketquellen noch über den Downloadserver von Microsoft (vom Proxy gesperrt). native/Tools/dotnet_aus_image.py holt es aus dem offiziellen Container-Image.
 - Tags und Releases legt nur die Projektleitung an.
 
 ## Wiedereinstieg
 
-Probeübersetzung mit Godot 4.8 in einem eigenen Arbeitsbaum:
+Werkzeugkette in der Cloud bereitstellen und den Prüflauf wie in [TESTING](../../TESTING.md#prüflauf-nach-einer-änderung-am-spiel) starten:
 
 ```bash
-sudo apt-get install -y dotnet-sdk-10.0      # Ubuntu 24.04 liefert 10.0.1xx
-git worktree add --detach /tmp/mig48 origin/main
-cd /tmp/mig48
-sed -i 's#Godot.NET.Sdk/4.5.1#Godot.NET.Sdk/4.8.0#; s#net8.0#net10.0#' native/Tal/BloomAndProsper.csproj
-sed -i 's#net8.0#net10.0#; s#<LangVersion>12#<LangVersion>14#' native/Directory.Build.props
-dotnet build native/Tal
+python3 -I native/Tools/dotnet_aus_image.py 11.0 /home/user/tools/dotnet11
+export DOTNET_ROOT=/home/user/tools/dotnet11 PATH=/home/user/tools/dotnet11:$PATH DOTNET_CLI_TELEMETRY_OPTOUT=1
+curl -L -o /tmp/godot48.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_mono_linux_x86_64.zip
+unzip -q /tmp/godot48.zip -d /home/user/tools
+export GODOT=/home/user/tools/Godot_v4.8-stable_mono_linux_x86_64/Godot_v4.8-stable_mono_linux.x86_64
+bash native/Tools/einzelnachweis.sh . <Name-Linux.txt> "<Zeile>"
 ```
 
-Godot 4.8 .NET für Linux liegt unter `https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_mono_linux_x86_64.zip`, die Exportvorlagen unter `Godot_v4.8-stable_mono_export_templates.tpz`.
+Auch die Registerwerkzeuge bauen native/Tools/Methoden und brauchen dafür das .NET-11-SDK im Pfad. Das Windows-Paket entsteht in der Cloud mit PowerShell 7.7.1 (Tarball von den Releases von PowerShell/PowerShell, außerhalb des Repositorys entpacken) und den Exportvorlagen `Godot_v4.8-stable_mono_export_templates.tpz` (SHA512 aus `SHA512-SUMS.txt` des Releases prüfen, nach `~/.local/share/godot/export_templates/4.8.stable.mono` entpacken) in einem eigenen Arbeitsbaum: `pwsh -File native/TalTests/Build-Weitental.ps1 -Godot $GODOT -Output /tmp/winpaket -Gezielt`, danach `python3 -B native/TalTests/check_package.py <zip> --compare`.
