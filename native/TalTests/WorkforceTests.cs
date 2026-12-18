@@ -1085,6 +1085,41 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
             $"Überstunden: {late.Name.Split(' ')[0]} bleibt zweimal eine Stunde länger, je {Euro.Show(hour)} mit Zuschlag sofort gebucht, die dritte abgelehnt, nach dem Laden gleich");  // ↳ Ergänzt die Argumente von Console.WriteLine
     }  // ↳ Ende von StandIn
 
+    // Die Hofpost meldet nur dringende Arbeit und schlägt eine bezahlte Stunde vor.
+    static void Urge(){  // ↳ Vergleicht normale und dringende Aufgaben gegen Schichtende.
+        var v=Farm();v.F.Money=200;  // ↳ Ermittelt v mit Farm();v.F.Money=200
+        foreach(var t in v.F.Tiles)t.Weed=true;  // ↳ Steuert die Schleife mit var t in v.F.Tiles)t.Weed=true;
+        Accept(v.Engage("tomke",Contract.Aushilfe));  // ↳ Ruft Accept auf und prüft das Ergebnis.
+        Accept(v.BookShift("tomke",v.F.Day,480,120));  // ↳ Ruft Accept auf und prüft das Ergebnis.
+        var w=v.Employee("tomke")!;  // ↳ Ermittelt w mit v.Employee("tomke")!
+        int Urged(Valley x)=>x.Notices.Count(n=>n.Text.StartsWith("Tomke Harms hat noch bis",StringComparison.Ordinal));  // ↳ Definiert Urged für WorkforceTests.
+        Clock(v,575);  // ↳ Ruft Clock auf.
+        Check(w.OnDuty&&v.UrgentFor(w)==0&&Urged(v)==0,"Ohne dringende Arbeit kein Vorschlag");  // ↳ Prüft w.OnDuty&&v.UrgentFor(w)==0&&Urged(v)==0,"Ohne dringende Arbeit…
+        // Hoher Vorrang für die Pflege löst erst kurz vor Ende der Schicht einen Hinweis aus.
+        var u=Farm(12);u.F.Money=200;  // ↳ Ermittelt u mit Farm(12);u.F.Money=200
+        foreach(var t in u.F.Tiles)t.Weed=true;  // ↳ Steuert die Schleife mit var t in u.F.Tiles)t.Weed=true;
+        Accept(u.Engage("tomke",Contract.Aushilfe));  // ↳ Ruft Accept auf und prüft das Ergebnis.
+        Accept(u.SetAreaRank("care",2));  // ↳ Ruft Accept auf und prüft das Ergebnis.
+        Accept(u.SetAreaRank("water",2));  // ↳ Ruft Accept auf und prüft das Ergebnis.
+        // Nach der Anlage von zwölf Beeten beginnt der Dienst zur nächsten halben Stunde.
+        int start=((int)u.F.Minutes/30+1)*30;  // ↳ Ermittelt start mit ((int)u.F.Minutes/30+1)*30
+        Accept(u.BookShift("tomke",u.F.Day,start,120));  // ↳ Ruft Accept auf und prüft das Ergebnis.
+        var tomke=u.Employee("tomke")!;  // ↳ Ermittelt tomke mit u.Employee("tomke")!
+        Clock(u,start+85);  // ↳ Ruft Clock auf.
+        Check(tomke.OnDuty&&Urged(u)==0,"Vor der letzten halben Stunde still");  // ↳ Prüft tomke.OnDuty&&Urged(u)==0,"Vor der letzten halben Stunde…
+        Clock(u,start+95);  // ↳ Ruft Clock auf.
+        int urgent=u.UrgentFor(tomke);  // ↳ Ermittelt urgent mit u.UrgentFor(tomke)
+        Check(urgent>0&&Urged(u)==1&&u.Notices.Single(n=>n.Text.StartsWith("Tomke Harms hat noch bis",StringComparison.Ordinal)) is {Path:"crew"} told&&  // ↳ Prüft urgent>0&&Urged(u)==1&&u.Notices.Single(n=>n.Text.StartsWith("To…
+            told.Text.Contains($"Überstunde bis {Valley.Clock(start+180)} Uhr")&&tomke.Urged==u.F.Day,"Vorschlag einmal · "+urgent+" · "+u.OvertimeBlock(tomke));  // ↳ Ruft told.Text.Contains auf.
+        var back=Reload(u);  // ↳ Ermittelt back mit Reload(u)
+        Clock(back,start+115);  // ↳ Ruft Clock auf.
+        Check(Urged(back)==1&&back.Employee("tomke")!.Urged==back.F.Day,"Nach dem Laden kein zweiter Vorschlag");  // ↳ Prüft Urged(back)==1&&back.Employee("tomke")!.Urged==back.F.Day,"Nach…
+        var spoiled=Reload(u);spoiled.Employee("tomke")!.Urged=spoiled.F.Day+1;  // ↳ Ermittelt spoiled mit Reload(u);spoiled.Employee("tomke")!.Urged=spoil…
+        try{ValleyStore.Encode(spoiled);Check(false,"Vorschlag in der Zukunft angenommen");}catch(InvalidDataException){}  // ↳ Beginnt einen Abschnitt mit Fehlerbehandlung.
+        Console.WriteLine($"OK PERSONAL Überstunde vorgeschlagen · Jäten und Gießen auf Sehr hoch, eine halbe Stunde vor Schichtende {urgent} dringende Aufgaben offen, "+  // ↳ Ruft Console.WriteLine auf.
+            $"die Hofpost schlägt eine Überstunde bis {Valley.Clock(start+180)} Uhr einmal vor, nach dem Laden nicht noch einmal · ohne dringende Arbeit kein Vorschlag");  // ↳ Ergänzt den angezeigten Text um die aktuellen Werte.
+    }  // ↳ Ende von WorkforceTests
+
     // Six levels: a work area set higher goes first, a single task pinned Sofort before it, begun work runs to its end,
     // low work rises while it waits, everything survives a reload, damaged levels are refused.
     static void Ranks(){  // ↳ Definiert die Aktion Ranks
@@ -1186,5 +1221,6 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         MiraDays();  // ↳ Ruft MiraDays auf
         StandIn();  // ↳ Ruft StandIn auf
         Ranks();  // ↳ Ruft Ranks auf
+        Urge();  // ↳ Prüft Überstundenvorschläge vor und nach dem Laden.
     }  // ↳ Ende von Run
 }  // ↳ Ende von WorkforceTests

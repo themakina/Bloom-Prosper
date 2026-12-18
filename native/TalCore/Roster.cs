@@ -150,6 +150,20 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return Yes($"{w.Name} bleibt eine Stunde länger bis {Clock(w.Until)} Uhr   ·   Überstunde mit Zuschlag {Euro.Show(cost)} gebucht");  // ↳ Ruft Yes auf
     }  // ↳ Ende von Overtime
 
+    // Dringend sind freie Aufgaben ab Hoch für diese Person, einschließlich vorgezogener Arbeit.
+    // Die Hofpost schlägt die Verlängerung höchstens einmal am Tag vor.
+    public const int UrgeBefore=30;  // ↳ Öffnet das Hinweisfenster 30 Spielminuten vor Dienstschluss.
+    public int UrgentFor(Worker w)=>OpenStaffTasks().Count(t=>t.Holder==""&&t.Wanted&&Array.IndexOf(StaffOrder,t.Tool)>=0&&  // ↳ Filtert unbesetzte, angeforderte Arbeiten mit bekannter Zuständigkeit.
+        Duty(w,t.Tool)&&RankFor(w,t)<=3);  // ↳ Berücksichtigt nur die eigenen Zuständigkeiten ab Stufe Hoch.
+    void UrgeOvertime(Worker w){  // ↳ Schlägt eine bezahlbare Überstunde vor, ohne Lohn oder Dienstzeit zu buchen.
+        if(w.Urged==F.Day||!w.OnDuty||F.Minutes>=w.Until||w.Until-F.Minutes>UrgeBefore||OvertimeBlock(w)!="")return;  // ↳ Prüft die Bedingung (w.Urged==F.Day||!w.OnDuty||F.Minutes>=w.Until||…
+        int urgent=UrgentFor(w);  // ↳ Zählt die noch verfügbaren dringenden Aufgaben der Person.
+        if(urgent==0)return;  // ↳ Ohne freie dringende Aufgabe bleibt die Hofpost still.
+        w.Urged=F.Day;  // ↳ Merkt den Vorschlag für heute auch über einen Speicherwechsel hinweg.
+        AddNotice($"{w.Name} hat noch bis {Clock(w.Until)} Uhr Dienst, {(urgent==1?"eine dringende Aufgabe ist":$"{urgent} dringende Aufgaben sind")} offen. "+  // ↳ Ruft AddNotice auf.
+            $"Eine Überstunde bis {Clock(w.Until+OvertimeStep)} Uhr kostet {Euro.Show(OvertimeCost(w))}. Buche sie im Fenster Personal unter Team.",BulletinKind.Farm,0,"crew");  // ↳ Ergänzt den angezeigten Text um die aktuellen Werte.
+    }  // ↳ Ende von Roster
+
     static double StaffRoll(uint seed,int who,int day,int salt){  // ↳ Definiert StaffRoll mit Rückgabetyp double
         uint h=seed^0x9E3779B9u;  // ↳ Initialisiert h mit seed^0x9E3779B9u
         foreach(uint x in (ReadOnlySpan<uint>)[(uint)who,(uint)day,(uint)salt]){  // ↳ Verarbeitet jedes x aus (ReadOnlySpan<uint>)[(uint)who,(uint)day,…
