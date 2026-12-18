@@ -1,5 +1,5 @@
 BLOOM & PROSPER   /   DEINE WELT, DEIN HOF
-Version 1.2.0.0 • Windows x64 • 18. Dezember 2026
+Version 1.3.0.0 • Windows x64 • 18. Dezember 2026
 
 Entpacke den ganzen Ordner. Starte BloomAndProsper.exe neben der PCK-Datei
 und dem Datenordner. Du bewirtschaftest einen Hof. Alles, was du anbaust,
