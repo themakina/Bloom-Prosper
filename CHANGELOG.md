@@ -8,6 +8,8 @@
 
 **In Entwicklung auf main** · Die veröffentlichte Windows-Version 1.3.0.0 bleibt unverändert.
 
+- **Reichen die Äpfel für Mus und Saft?** Vergleiche bis zu drei Rezepte im [Kochplan](docs/Weitental2/SPIELTIPPS.md#reichen-die-äpfel-für-mus-und-saft). Mit einem Klick änderst du, welches Gericht die knappen Zutaten zuerst bekommt.
+
 - **Nistplätze erhalten.** Sieh vor dem Mähen, wo Wildbienen bleiben können. Im [Standortfenster](docs/Weitental2/SPIELTIPPS.md#wie-helfe-ich-den-wildbienen) siehst du die Besuche am Beet.
 - **Kreditregeln vergleichen.** Die Hofkasse zeigt vor dem Speichern, wie hoch die erste Rate ist und [was bei einem Rückstand passiert](docs/Weitental2/SPIELTIPPS.md#was-passiert-wenn-ich-eine-rate-verpasse).
 

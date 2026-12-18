@@ -444,6 +444,19 @@ So kommst du gut durch Guss und Hagel:
 
 **Einkochküche** · Wähle bei einem Rezept „Prüfen“ oder den Hinweis an einer gesperrten Güte. Vergleiche die freien Portionen am Haus, belegte Plätze, Wartezeit, Gebinde und Geld. „Passende Charge ansehen“ wählt die Ware mit passender Güte aus. Bei fehlender Ernte kannst du den Anbau nachschlagen oder den Dorfsee besuchen. „Ansetzen“ beauftragt die Arbeit. Die Kosten fallen erst am Herd an.
 
+### Reichen die Äpfel für Mus und Saft?
+
+**In Entwicklung auf main** · Du hast vier freie Äpfel derselben Güte. Für Mus brauchst du zwei, für Saft vier. Welches Rezept möchtest du zuerst kochen?
+
+1. Öffne in der **Einkochküche** die **Obsternte**. Wähle bei Apfelmus **Prüfen**, die Güte deiner Äpfel und **Einplanen**.
+2. Gehe über **Rezept suchen** zum Apfelsaft und plane ihn mit derselben Güte ein. Unter Saft siehst du die zwei fehlenden Äpfel.
+3. Klicke neben dem Saft auf **Höher**. Jetzt gehen alle vier Äpfel an den Saft. Beim Mus fehlen dafür zwei. **Entfernen** gibt sie im Plan wieder frei.
+4. Über **Erstes Rezept prüfen** kommst du zurück zur Einzelansicht. Mit **Ansetzen** schickst du die Figur zum Herd. Erst dort werden die Zutaten und Kosten abgezogen.
+
+Die Küche verwendet zuerst die freie Ware am Haus, die am nächsten verdirbt. Eine Charge ist ein Vorrat aus derselben Lieferung oder Ernte. Ihre Nummer steht beim Rezept. Ausgelagerte Äpfel und andere Güten zählen getrennt. Auch Gläser und Flaschen, Wasser, Geld und die drei Herdplätze müssen reichen. Gebinde kaufst du separat.
+
+Der Plan rechnet mit einem Start heute und einem Herd, der die Ansätze nacheinander kocht. Er reserviert nichts. Beim Verlassen der Küche endet der Vergleich. Mit **Zurück zum Rezept** aus Wasserbuch, Hofkasse oder Chargenansicht kannst du ihn während des Besuchs fortsetzen.
+
 **Kompost** · Öffne am Haus „Komposter am Haus“. Fehlen Geld, Reste oder Wasser, führt die Schaltfläche daneben zur passenden Übersicht.
 
 ## Hühner versorgen
