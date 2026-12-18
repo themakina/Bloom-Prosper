@@ -246,6 +246,8 @@ for stage, log, kind in (  # ↳ Steuert die Schleife mit stage, log, kind in
 
 LOG.update(Personalkern='Schichtende-Linux',Personalspiel='Schichtende-Linux')  # ↳ Verknüpft die Proben für Überstunden vor Dienstschluss mit dem zugehörigen Linux-Lauf.
 
+LOG.update(Griffkern='Beetgriff-Linux',Griffspiel='Beetgriff-Linux')  # ↳ Verknüpft die Proben für Gießen und Saatgewinnung am Beet mit dem zugehörigen Linux-Lauf.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

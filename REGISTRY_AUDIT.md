@@ -1,6 +1,6 @@
 # Registerprüfung · 1.2.0.0 · 2026-12-18
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...bd33681f9f096a3fe9e1167b34e3f259fb058b373fc4bd7c6195f52dc6210597) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/cc59b781319156585bca4f4387b8ec49c9449af6d13efb490027add8c4f1a92a) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.2.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...bb87e41df661edc542bb44d37def7446db413e79b714bd3c2178eb074abfe9ac) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/089878b13a2b63dbfb4eeb1b14e34a39215d102afda40e64ea549d0d7ad1da1d) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.2.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 455 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
@@ -19,7 +19,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 749 | 88 | 123 / 168 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
+| Hud | 396 / 749 | 88 | 123 / 166 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
 | Valley | 551 / 1284 | 105 | 95 / 221 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 122 | 17 | 45 / 52 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
@@ -39,6 +39,8 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 10. **BP-121 · Dauerhafter Mechanik-Audit** · Die weiteren Themen fachlich teilen, ältere Belege neu bewerten und die noch offenen Bedienwege einzeln durchspielen.
 
 ## Befunde und Grenzen
+
+- BP-032.13 und BP-134.03 · [Gießen und Saatgewinnung am Beet](https://github.com/themakina/Bloom-Prosper/blob/089878b13a2b63dbfb4eeb1b14e34a39215d102afda40e64ea549d0d7ad1da1d/docs/Weitental2/Tests31/Beetgriff-Linux.txt) auf 2e838c78. Der Linux-Lauf umfasst 514 Erfolgsmeldungen. Die Prüfung am Windows-Rechner und die persönliche Spielabnahme sind getrennt zu bewerten.
 
 - BP-025.11 · [Überstunden vor Dienstschluss](https://github.com/themakina/Bloom-Prosper/blob/cc59b781319156585bca4f4387b8ec49c9449af6d13efb490027add8c4f1a92a/docs/Weitental2/Tests31/Schichtende-Linux.txt) auf bd33681f. Der Linux-Lauf umfasst 514 Erfolgsmeldungen. Die Prüfung am Windows-Rechner und die persönliche Spielabnahme sind getrennt zu bewerten.
 
