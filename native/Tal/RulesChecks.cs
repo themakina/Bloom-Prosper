@@ -8,7 +8,7 @@ public partial class Main
     // Grenze und Tageslimit, die gesperrte doppelte Regel, die Meldung zur vollen Stunde in Hofpost und Verlauf,
     // Ruhen und Entfernen, der Stand nach dem Laden, Vorschlag und Bestätigung einer Wasserlieferung, der Wechsel
     // der Arbeitsweise, das Kostenlimit, die Vertretung bei Ausfall, die Saat auf der Einkaufsliste ohne Kauf, der Abbruch
-    // eines überholten Vorschlags und die Regeln für Bedienelemente in allen drei Reitern.
+    // eines überholten Vorschlags, das volle Lager mit Verkauf und Einkochen und die Regeln für Bedienelemente in allen drei Reitern.
     IEnumerable<int> RulesChecks(){
         phase="Betriebsregeln";
         LoadWorld(Valley.Create(263));V.F.Money=400;Open("");yield return 0;
@@ -88,11 +88,11 @@ public partial class Main
         regions+=Ui.AuditPremium();
         Hit("Regel anlegen");yield return 0;yield return 0;
         Must(V.FarmRules.Count==3&&V.FarmRules[2] is {Id:"r5",Trigger:"well",Limit:25,Mode:"auto",Budget:15},"Selbst mit Kostenlimit");
-        // Saatvorrat kann Saat auf die Einkaufsliste setzen, Lager meldet nur.
+        // Saatvorrat kann Saat auf die Einkaufsliste setzen, das Lager schlägt nur vor.
         Hit("Regel Saatvorrat");yield return 0;
         Must(Ui.HasAction("Regel Vorschlagen")&&Ui.HasAction("Regel Selbst"),"Saatvorrat mit Handlung");
         Hit("Regel Lager");yield return 0;
-        Must(!Ui.HasAction("Regel Vorschlagen")&&!Ui.HasAction("Regel Selbst"),"Lager meldet nur");
+        Must(Ui.HasAction("Regel Vorschlagen")&&!Ui.HasAction("Regel Selbst"),"Lager schlägt nur vor");
         Hit("Regeln Verlauf");yield return 0;
         regions+=Ui.AuditPremium();
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
@@ -199,6 +199,58 @@ public partial class Main
         for(int i=0;i<31&&V.RuleOffers.Any(o=>o.Rule==late);i++)V.Advance(2/Valley.ClockRate);
         Must(V.RuleOffers.All(o=>o.Rule!=late)&&V.RuleLog.Any(e=>e.Rule==late&&e.Act=="no"&&e.Text.StartsWith("Vorschlag entfällt: Im Vorrat liegen inzwischen",StringComparison.Ordinal)),
             "Überholter Vorschlag zur vollen Stunde entfallen");
-        GD.Print($"OK BETRIEBSREGELN IM HOFBUCH · anlegen mit Grenze und Tageslimit · doppelte Regel gesperrt · Meldung zur vollen Stunde in Hofpost und Verlauf · ruhen und entfernen · nach dem Laden gleich · Wasserlieferung vorgeschlagen und bestätigt · Arbeitsweise und Kostenlimit · Ausfall mit Vertretung vorgeschlagen und gebucht · fehlende Vertragsware gemeldet · Saat auf die Einkaufsliste vorgeschlagen und bestätigt, ohne Kauf · überholter Vorschlag nicht ausgeführt und entfallen · {regions} Bedienflächen geprüft");
+        Open("");yield return 0;
+
+        // Volles Lager: Gurken belegen über 90 %. Ohne Küche schlägt die Lagerregel vor, so viele zu verkaufen, wie ein Gang
+        // trägt, und „Ausführen“ verkauft über denselben Weg wie von Hand zum genannten Preis. Selbst ist dort gesperrt.
+        static void Fill(Valley v){
+            int most=Planting.For(Valley.Content.Goods["cucumber"],1).Yield;
+            while(v.Stock*100<92*v.Capacity){
+                bool bag=v.F.Free(false)==0;int n=Math.Min(most,v.F.Free(bag));
+                (bag?v.F.Bag:v.F.House)["cucumber"][1]+=n;
+                v.S.Lots.Add(new(v.F.Next++,"cucumber",1,n,v.F.Day,v.F.Day+Valley.ShelfLife("cucumber")-1));
+            }
+        }
+        var full=Valley.Create(263);full.F.Money=300;
+        Fill(full);
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(full)));yield return 0;
+        Ui.OpenRules();yield return 0;yield return 0;
+        Hit("Regeln Neue Regel");yield return 0;
+        Hit("Regel Lager");yield return 0;
+        Must(Ui.HasAction("Regel Vorschlagen")&&!Ui.HasAction("Regel Selbst"),"Lager schlägt nur vor, Selbst gesperrt");
+        Hit("Regel Vorschlagen");yield return 0;
+        regions+=Ui.AuditPremium();
+        Hit("Regel anlegen");yield return 0;yield return 0;
+        Must(V.FarmRules[^1] is {Trigger:"store",Limit:90,Mode:"ask",Budget:0},"Lagerregel mit Vorschlag angelegt");
+        Open("");yield return 0;
+        for(int i=0;i<31&&V.RuleOffers.Count==0;i++)V.Advance(2/Valley.ClockRate);
+        var sale=V.RuleOffers.SingleOrDefault(o=>o.Action=="sell");
+        Must(sale is {Item:"cucumber",Grade:1,Units:>1,Price:>0,Cost:0}&&sale.Site==V.Market.Id,"Verkauf vorgeschlagen");
+        decimal earned=V.F.Money;int load=V.Stock;
+        Ui.OpenRules();yield return 0;yield return 0;
+        string sell=$"Vorschlag sell {V.Market.Id} ausführen";
+        Must(Ui.HasAction(sell)&&Ui.HasAction($"Vorschlag sell {V.Market.Id} verwerfen"),"Verkauf unter Vorschläge");
+        regions+=Ui.AuditPremium();
+        Hit(sell);yield return 0;yield return 0;
+        Must(V.RuleOffers.All(o=>o.Action!="sell")&&V.RuleLog[^1].Act=="yes"&&V.Player.Jobs.Any(j=>j.Tool=="sell"),"Verkauf bestätigt");
+        Open("");yield return 0;
+        for(int i=0;V.Busy&&i<4000;i++)V.Advance(.4);
+        Must(V.F.Money==earned+sale!.Price&&V.Stock==load-sale.Units,"Verkauft zum genannten Preis");
+
+        // Mit eigener Küche schlägt dieselbe Regel vor, Gurken einzukochen, über denselben Befehl wie die Einkochküche.
+        var pot=Valley.Create(263);pot.F.Money=300;
+        Must(pot.Build("kitchen",new(4,3)).Ok,"Küche gebaut");
+        int kitchen=pot.S.Workshops.Single().Id;
+        Fill(pot);
+        Must(pot.AddRule("store",90,1,"ask").Ok,"Lagerregel in der Küche");
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(pot)));yield return 0;
+        for(int i=0;i<31&&V.RuleOffers.Count==0;i++)V.Advance(2/Valley.ClockRate);
+        Must(V.RuleOffers.SingleOrDefault(o=>o.Action=="cook") is {Grade:1,Units:>0} cook&&cook.Site==kitchen,"Einkochen vorgeschlagen");
+        Ui.OpenRules();yield return 0;yield return 0;
+        regions+=Ui.AuditPremium();
+        Hit($"Vorschlag cook {kitchen} ausführen");yield return 0;yield return 0;
+        Must(V.RuleOffers.All(o=>o.Action!="cook")&&V.RuleLog[^1].Act=="yes"&&V.Player.Jobs.Any(j=>j.Tool=="cook"),"Einkochen vorgemerkt");
+        Open("");yield return 0;
+        GD.Print($"OK BETRIEBSREGELN IM HOFBUCH · anlegen mit Grenze und Tageslimit · doppelte Regel gesperrt · Meldung zur vollen Stunde in Hofpost und Verlauf · ruhen und entfernen · nach dem Laden gleich · Wasserlieferung vorgeschlagen und bestätigt · Arbeitsweise und Kostenlimit · Ausfall mit Vertretung vorgeschlagen und gebucht · fehlende Vertragsware gemeldet · Saat auf die Einkaufsliste vorgeschlagen und bestätigt, ohne Kauf · überholter Vorschlag nicht ausgeführt und entfallen · volles Lager schlägt Verkauf und Einkochen vor, Selbst gesperrt, verkauft zum genannten Preis · {regions} Bedienflächen geprüft");
     }
 }
