@@ -32,6 +32,8 @@ Bei der vollen Gabe von 3,5 l bleiben 0,5 l in der Kanne. Beobachte, wie der Str
 
 Im Freiland sind Tomaten, Kopfsalat und Kürbisse schon erntereif. Zoome zu den Beeten. Die Triebe hängen an kleinen Schlaufen am Stab. Die Früchte einer Rispe färben sich nach und nach. Beim Salat rollen sich die inneren Blätter zum Kopf. Folge den Kürbisranken bis zur Frucht. Ob du ernten kannst, zeigt die Aktion am Beet. Die sichtbaren Früchte lassen sich nicht einzeln pflücken.
 
+**In Entwicklung** · Schau dir den [Plattenweg](#welcher-weg-passt-zu-meinem-hof) zwischen Terrasse und Gemüse an. Im Morgenlicht sammelt sich noch Wasser in flachen Mulden.
+
 ## Wo steht ein Beet windgeschützt?
 
 **Seit 1.0.0.0.** Öffne **Karte → Vegetation → Standort → Wind**. Wähle ein freies Feld, zum Beispiel neben einer Hecke. Klicke **Ort merken** und wähle ein zweites Feld auf der offenen Wiese. Mit den Pfeilen unter der Karte kannst du die Fläche wechseln. Du siehst direkt, um wie viel stärker oder schwächer der Wind am zweiten Ort ist. **Vergleich lösen** entfernt die Markierung.
@@ -407,6 +409,17 @@ Du spielst auf **einem zusammenhängenden Hof**. Mit **G** oder **K → Hof erwe
 - **Gärten zeichnen.** Wähle unter Beete das Rechteck, den Pinsel oder den Umriss. Grün markiert die geplante Arbeit, Rot ausgelassene Stellen. Verändere Beet- und Reihenlücken. Nach „Beete anlegen“ arbeitet die Figur die Reihe ab. Mit „Metergenau“ setzt du die erste Ecke auch zwischen die üblichen Rasterpositionen.
 
 - **Wege und Zäune.** Bei einer Kurve zunächst von Anfang bis Ende ziehen, loslassen, den Bogen mit der Maus formen und klicken. Bereits vorhandene Anschlüsse bleiben bei der Abrechnung frei. Wähle Breite und Belag und prüfe den Gesamtpreis vor „Strecke bauen“. Mit Strg + Z nimmst du im Werkzeug die letzte unveränderte Strecke zurück.
+
+### Welcher Weg passt zu meinem Hof?
+
+Öffne **Bauen → Kiesweg** und zeichne die Strecke ein. Wähle den Belag vor **Strecke bauen**. Bereits vorhandene Wegstücke bleiben erhalten. Du zahlst nur für die neue Fläche.
+
+| Belag | Preis je m² | Gehtempo | Wann lohnt er sich? |
+| --- | ---: | ---: | --- |
+| Kies | 1 € | 2,45 m/s | Für lange Nebenwege, auf denen du selten unterwegs bist. |
+| Pflaster | 3 € | 2,85 m/s | Für häufige Wege, etwa vom Brunnen zu den Beeten. |
+
+**In Entwicklung** · Im Schaugarten liegt Pflaster zwischen der Terrasse und den Gemüsebeeten. Am Gewächshaus führt ein Kiesweg nach Osten und geht in Pflaster über. Zoome nach einem Schauer heran. Moos sitzt in den Fugen, das Wasser bleibt in tieferen Stellen länger stehen. Im Menü **Grafik → Spiegelungen** kannst du die Reflexe einstellen. Nasse Platten ändern das Gehtempo nicht.
 
 **Zuweg planen** · Öffne am Brunnen oder einem eigenen Wirtschaftsgebäude den Wegvorschlag. Ziehe die Punkte an die gewünschte Stelle. Kies und Pflaster kosten 1 bzw. 3 € pro neuem Quadratmeter. Bereits verlegte Stücke behalten ihren Belag. Bestätige erst nach Prüfung der Kosten.
 
