@@ -9,62 +9,6 @@ public partial class Main  // ↳ Definiert die Klasse Main
     static int FieldIndex(Cell c)=>(c.Z+36)*72+c.X+36;  // ↳ FieldIndex liefert (c.Z+36)*72+c.X+36
     static Cell FieldOf(int seat)=>new((seat>>2)%72-36,(seat>>2)/72-36);  // ↳ FieldOf liefert eine neue Instanz mit ((seat>>2)%72-36,(seat>>2)/72-36)
 
-    IEnumerable<int> WildBeeChecks(){  // ↳ Prüft Flug, Wirkung, Nester und Erholung anhand dreier unterschiedlich gemähter Höfe.
-        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Öffnet den Testhof mit seinem tatsächlichen Spielstand.
-        V.F.Money=500;  // ↳ Setzt V.F.Money auf 500;
-        Must(V.Order("hoe",new(0,0)).Ok,"Beet für Wildbienen");Drain();  // ↳ Prüft „Beet für Wildbienen“.
-        if(V.F.Seeds["tomato"]==0)Must(V.Buy("tomato").Ok,"Saat für Fruchtpflanze");  // ↳ Prüft die Bedingung (V.F.Seeds["tomato"]==0)Must(V.Buy("tomato").Ok…
-        Must(V.Order("sow",new(0,0),"tomato").Ok,"Fruchtpflanze für die Flugprobe");Drain();  // ↳ Prüft „Fruchtpflanze für die Flugprobe“.
-        var tile=V.F.Tiles.Single();  // ↳ Ermittelt tile für WildBeeChecks.
-        tile.Age=tile.Definition.Days-1;  // ↳ Setzt tile.Age auf tile.Definition.Days-1;
-        V.F.Weather="cloud";  // ↳ Setzt V.F.Weather auf "cloud";
-        int id=tile.Id;  // ↳ Setzt id auf tile.Id;
-        var first=V.BeeFlights();  // ↳ Ermittelt first für WildBeeChecks.
-        Must(V.BeeCount==4&&first.Count==4&&first.Any(v=>v.Bed==id),"Gründertiere finden das blühende Beet");  // ↳ Prüft „Gründertiere finden das blühende Beet“.
-        var source=ValleyStore.Encode(V);  // ↳ Ermittelt source für WildBeeChecks.
-        int score=V.InspectPlant(tile).Pollination;  // ↳ Setzt score auf V.InspectPlant(tile).Pollination;
-        Must(V.BeeFlights().SequenceEqual(first)&&ValleyStore.Encode(V).SequenceEqual(source),"Beobachten lässt die Welt unverändert");  // ↳ Prüft „Beobachten lässt die Welt unverändert“.
-        V.Diary.Nature??=new();  // ↳ Ergänzt WildBeeChecks um V.Diary.Nature??=new();
-        V.Diary.Nature.Bees=[];  // ↳ Setzt V.Diary.Nature.Bees auf [];
-        int baseScore=V.InspectPlant(tile).Pollination;  // ↳ Setzt baseScore auf V.InspectPlant(tile).Pollination;
-        Must(score==Math.Min(100,baseScore+first.Count(v=>v.Bed==id)*3)&&score>baseScore,"Nur tatsächliche Besuche heben die Bestäubung");  // ↳ Prüft „Nur tatsächliche Besuche heben die Bestäubung“.
-        LoadWorld(ValleyStore.Decode(source));yield return 0;  // ↳ Öffnet den Testhof mit seinem tatsächlichen Spielstand.
-        Must(V.BeeFlights().SequenceEqual(first),"Gleiche Ziele nach Laden des Hofs ohne gespeicherte Population");  // ↳ Prüft „Gleiche Ziele nach Laden des Hofs ohne gespeicherte Population“.
-        V.F.Weather="rain";yield return 0;  // ↳ Setzt V.F.Weather auf "rain";yield return 0;
-        Must(!V.FlyingDay&&V.BeeFlights().Count==0&&V.BeeBonus(id)==0,"Regen beendet den Flug");  // ↳ Prüft „Regen beendet den Flug“.
-        V.F.Weather="cloud";  // ↳ Setzt V.F.Weather auf "cloud";
-        V.Diary.Nature??=new();  // ↳ Ergänzt WildBeeChecks um V.Diary.Nature??=new();
-        V.Diary.Nature.Land??=new();  // ↳ Ergänzt WildBeeChecks um V.Diary.Nature.Land??=new();
-        var cover=V.Diary.Nature.Land;  // ↳ Ermittelt cover für WildBeeChecks.
-        Array.Fill(cover.Flowers,(byte)0);  // ↳ Ruft Array.Fill auf.
-        Cell rim=new(2,1);  // ↳ Ergänzt WildBeeChecks um Cell rim=new(2,1);
-        cover.Flowers[FieldIndex(rim)]=128;  // ↳ Setzt cover.Flowers[FieldIndex(rim)] auf 128;
-        cover.Flowers[FieldIndex(new(3,1))]=128;  // ↳ Setzt cover.Flowers[FieldIndex(new(3,1))] auf 128;
-        V.Diary.Nature.Bees=[new(rim,2,4,3)];  // ↳ Setzt V.Diary.Nature.Bees auf [new(rim,2,4,3)];
-        var uncut=ValleyStore.Decode(ValleyStore.Encode(V));  // ↳ Ermittelt uncut für WildBeeChecks.
-        Must(V.InspectMowing([rim,new(3,1)],true,out var cut,out var spared).Ok&&V.NestCount(cut)==0&&V.NestCount(spared)==1,"Mähvorschau zählt Nistplätze und bewahrte Stellen");  // ↳ Prüft „Mähvorschau zählt Nistplätze und bewahrte Stellen“.
-        Must(V.InspectMowing([rim,new(3,1)],false,out cut,out spared).Ok&&V.NestCount(cut)==1&&V.NestCount(spared)==0,"Ohne Saum steht das Nest im Schnitt");  // ↳ Prüft „Ohne Saum steht das Nest im Schnitt“.
-        Must(uncut.Finish().Ok&&uncut.BeeCount==2,"Blütenreiche Nachbarschaft bietet Platz für Nachwuchs");  // ↳ Prüft „Blütenreiche Nachbarschaft bietet Platz für Nachwuchs“.
-        Must(V.MowBrush([rim,new(3,1)],true).Ok,"Saum beim Schnitt erhalten");Drain();  // ↳ Prüft „Saum beim Schnitt erhalten“.
-        Must(V.Finish().Ok&&V.BeeCount==1&&V.Diary.Nature!.Bees!.Single().Nest==rim,"Ein verbliebener Nistplatz am Beet");  // ↳ Prüft „Ein verbliebener Nistplatz am Beet“.
-        var saved=ValleyStore.Decode(ValleyStore.Encode(V));  // ↳ Ermittelt saved für WildBeeChecks.
-        Must(saved.Diary.Nature!.Bees!.SequenceEqual(V.Diary.Nature!.Bees!),"Nistplatz, Alter, Vorrat und Nachwuchs bleiben beim Laden erhalten");  // ↳ Prüft „Nistplatz, Alter, Vorrat und Nachwuchs bleiben beim Laden erhalten“.
-        saved.Diary.Nature!.Bees!.Add(saved.Diary.Nature.Bees.Single());  // ↳ Ergänzt WildBeeChecks um saved.Diary.Nature!.Bees!.Add(saved.…
-        bool rejected=false;  // ↳ Setzt rejected auf false;
-        try{ValleyStore.Decode(ValleyStore.Encode(saved));}  // ↳ Beginnt einen Abschnitt mit Fehlerbehandlung.
-        catch(System.IO.InvalidDataException){rejected=true;}  // ↳ Behandelt einen Fehler im vorhergehenden Abschnitt.
-        Must(rejected,"Doppelt belegter Nistplatz im Spielstand abgewiesen");  // ↳ Prüft „Doppelt belegter Nistplatz im Spielstand abgewiesen“.
-        Must(V.MowBrush([rim],false).Ok,"Letzte Blühstelle kürzen");Drain();  // ↳ Prüft „Letzte Blühstelle kürzen“.
-        Must(V.Finish().Ok&&V.BeeCount==0,"Ohne Nistplatz wandert die Population ab");  // ↳ Prüft „Ohne Nistplatz wandert die Population ab“.
-        cover.Flowers[FieldIndex(new(5,2))]=160;  // ↳ Setzt cover.Flowers[FieldIndex(new(5,2))] auf 160;
-        V.F.Weather="sun";  // ↳ Setzt V.F.Weather auf "sun";
-        Must(V.Finish().Ok&&V.BeeCount==1,"Wiederbesiedlung nach neuen Blüten");  // ↳ Prüft „Wiederbesiedlung nach neuen Blüten“.
-        int hops=0;  // ↳ Setzt hops auf 0;
-        while(V.F.Season!=3&&hops++<4*V.F.Options.Length)Must(V.Finish().Ok,"Winter erreichen");  // ↳ Steuert die Schleife mit V.F.Season!=3&&hops++<4*V.F.Options.Length)Must(…
-        var resting=V.Diary.Nature!.Bees!.ToArray();  // ↳ Ermittelt resting für WildBeeChecks.
-        Must(V.F.Season==3&&!V.FlyingDay&&V.Finish().Ok&&V.Diary.Nature!.Bees!.SequenceEqual(resting),"Winterruhe bewahrt Nistplätze und Vorräte");  // ↳ Prüft „Winterruhe bewahrt Nistplätze und Vorräte“.
-        GD.Print("OK WILDBIENEN · Besuche und Bestäubung, Regen, Nachwuchs, Blühsaum, Schnitt, Rückkehr, Speichern und Winterruhe");  // ↳ Protokolliert den bestandenen Abschnitt der Spielprobe.
-    }  // ↳ Ende von WildBeeChecks
     IEnumerable<int> AirCargoChecks()  // ↳ Definiert AirCargoChecks mit Rückgabetyp IEnumerable<int>
     {  // ↳ Beginn von AirCargoChecks
         // The yard of the core readings on its fourth day: two sheds with a

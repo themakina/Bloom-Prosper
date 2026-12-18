@@ -114,11 +114,9 @@ public sealed class Habitat  // ↳ Definiert die Klasse Habitat
     public Dictionary<string,SeedBatch> Seeds=[];  // ↳ Initialisiert Seeds mit []
     public Dictionary<int,int> Pruned=[];  // ↳ Initialisiert Pruned mit []
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public GroundCover? Land;  // ↳ Legt Land vom Typ GroundCover? an
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<WildBee>? Bees;  // ↳ Ergänzt Valid um [JsonIgnore(Condition=JsonIgnoreCond…
     public int Seasons;  // ↳ Legt Seasons vom Typ int an
     internal bool Valid(State state)  // ↳ Definiert Valid mit Rückgabetyp bool
     {  // ↳ Beginn von Valid
-        if(Bees!=null&&(Bees.Count>Valley.BeeLimit||Bees.Any(b=>!b.Valid)||Bees.Select(b=>b.Nest).Distinct().Count()!=Bees.Count))return false;  // ↳ Prüft die Bedingung (Bees!=null&&(Bees.Count>Valley.BeeLimit||Bees.A…
         if(Settings is not {Valid:true}||Seasons<0||Seasons>state.Farm.Day||Land is {Valid:false}||  // ↳ Liefert false, falls Settings is not {Valid:true}||Seasons<0|…
            Beds==null||Seeds==null||Pruned==null||Beds.Count>state.Farm.Tiles.Count)return false;  // ↳ Verknüpft die Teilausdrücke mit ==
         foreach(var (id,r) in Beds)  // ↳ Setzt Valid fort
