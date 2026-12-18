@@ -22,13 +22,13 @@ function Invoke-Verified {
 }
 Push-Location $root
 try {
-    if ((& $engine --version | Out-String) -notmatch '4\.5\.1\.stable\.mono') { throw 'Godot 4.5.1 .NET required' }
+    if ((& $engine --version | Out-String) -notmatch '4\.8\.stable\.mono') { throw 'Godot 4.8 .NET required' }
     Invoke-Verified 'dotnet' @('build','native/TalTests','-c','Release','-m:1','-p:UseSharedCompilation=false')
     # The default test runner does not include the separate garden checks.
-    Invoke-Verified 'dotnet' @('native/TalTests/bin/Release/net8.0/Tal.Tests.dll','--regen')
+    Invoke-Verified 'dotnet' @('native/TalTests/bin/Release/net11.0/Tal.Tests.dll','--regen')
     if (!$Gezielt) {
-        Invoke-Verified 'dotnet' @('native/TalTests/bin/Release/net8.0/Tal.Tests.dll')
-        Invoke-Verified 'dotnet' @('native/TalTests/bin/Release/net8.0/Tal.Tests.dll','--habitat-years','20')
+        Invoke-Verified 'dotnet' @('native/TalTests/bin/Release/net11.0/Tal.Tests.dll')
+        Invoke-Verified 'dotnet' @('native/TalTests/bin/Release/net11.0/Tal.Tests.dll','--habitat-years','20')
     }
     Invoke-Verified 'dotnet' @('build','native/Tal/BloomAndProsper.csproj','-m:1','-p:UseSharedCompilation=false')
     $client=Join-Path $root 'native/Tal'

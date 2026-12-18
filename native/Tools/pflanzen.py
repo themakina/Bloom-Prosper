@@ -72,7 +72,7 @@ def trial(doc):
             shutil.copytree(ROOT/'native'/folder,path/folder,ignore=shutil.ignore_patterns('bin','obj'))
         (path/'TalCore/Flora/Kulturen.json').write_text(json.dumps(doc,ensure_ascii=False,indent=2),encoding='utf-8')
         sp.run(['dotnet','build','TalTests','-c','Release','-m:1','-v:q','-p:UseSharedCompilation=false'],cwd=path,check=True)
-        log=sp.check_output(['dotnet','TalTests/bin/Release/net8.0/Tal.Tests.dll','--flora-years','1'],cwd=path,text=True)
+        log=sp.check_output(['dotnet','TalTests/bin/Release/net11.0/Tal.Tests.dll','--flora-years','1'],cwd=path,text=True)
         results=[json.loads(line) for line in log.splitlines()]
         require(len(results)==11 and all(r['loads']==1 for r in results),'Jahresprobe')
         for r in results:

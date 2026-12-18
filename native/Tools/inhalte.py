@@ -5,7 +5,7 @@ from archivschutz import subject
 
 ROOT=Path(__file__).resolve().parents[2]
 SRC=ROOT/'native/TalCore/Inhalte'
-DLL=ROOT/'native/TalTests/bin/Release/net8.0/Tal.Tests.dll'
+DLL=ROOT/'native/TalTests/bin/Release/net11.0/Tal.Tests.dll'
 DOC=ROOT/'docs/BloomContent'
 COUNT=32
 

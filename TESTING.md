@@ -32,11 +32,11 @@ node docs/Hofgarten/register-test.cjs
 
 Jede Änderung unter `native/Tal`, `native/TalCore`, `native/Core`, `native/TalTests` oder `native/Checks` und jede geänderte `.cs`-Datei braucht einen eigenen Prüflauf mit eigenem Protokoll. Der [Prüfstand](docs/Hofgarten/Pruefstand.json) ordnet jedes Protokoll genau einem Lauf zu, `projektstand.py` prüft diese Kette. Ältere Protokolle bleiben unverändert und gelten für ihren Spielcode weiter.
 
-**Vorbereitung** · Godot 4.5.1 .NET und das .NET 8 SDK bereitstellen und `GODOT` auf die ausführbare Godot-Datei setzen. Eine neue `.cs`-Datei unter `native/Tal` braucht ihre `.cs.uid` im selben Commit, Godot legt sie mit `"$GODOT" --headless --path native/Tal --import` an. Neue Quelldateien in den [Dateizuständigkeiten](docs/Hofgarten/Bereiche.psv) eintragen. Die Kernproben stehen in [Program.cs](native/TalTests/Program.cs), die Clientproben in [Playthrough.cs](native/Tal/Playthrough.cs). Eine einzelne Probe läuft so, hier die Betriebsregeln:
+**Vorbereitung** · Godot 4.8 .NET und das .NET 11 SDK bereitstellen und `GODOT` auf die ausführbare Godot-Datei setzen. Wo die Paketquellen kein .NET 11 anbieten, holt `python3 -I native/Tools/dotnet_aus_image.py 11.0 <Ziel>` das SDK aus dem offiziellen Image von Microsoft, danach `DOTNET_ROOT` und `PATH` auf das Ziel setzen. Eine neue `.cs`-Datei unter `native/Tal` braucht ihre `.cs.uid` im selben Commit, Godot legt sie mit `"$GODOT" --headless --path native/Tal --import` an. Neue Quelldateien in den [Dateizuständigkeiten](docs/Hofgarten/Bereiche.psv) eintragen. Die Kernproben stehen in [Program.cs](native/TalTests/Program.cs), die Clientproben in [Playthrough.cs](native/Tal/Playthrough.cs). Eine einzelne Probe läuft so, hier die Betriebsregeln:
 
 ```sh
 dotnet build native/TalTests -c Release
-dotnet native/TalTests/bin/Release/net8.0/Tal.Tests.dll --regeln
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --regeln
 dotnet build native/Tal
 BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-regeln
 ```

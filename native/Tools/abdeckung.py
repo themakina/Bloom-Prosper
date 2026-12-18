@@ -63,7 +63,7 @@ def measure(root,details):
         hits=root/('hits-'+assembly);hits.mkdir()
         with (details/(assembly+'.txt')).open('wb') as log:
             sp.run(['dotnet','build',project,'-m:1','-c','Release','-p:UseSharedCompilation=false','-v:q'],check=True,cwd=root,stdout=log,stderr=sp.STDOUT)
-            sp.run(['dotnet',project/('bin/Release/net8.0/'+assembly+'.dll')],cwd=root,check=True,env={**os.environ,'BLOOM_HITS':str(hits)},stdout=log,stderr=sp.STDOUT)
+            sp.run(['dotnet',project/('bin/Release/net11.0/'+assembly+'.dll')],cwd=root,check=True,env={**os.environ,'BLOOM_HITS':str(hits)},stdout=log,stderr=sp.STDOUT)
         expected=['Bloom.Core']+(['Tal.Core'] if tests=='TalTests' else [])
         results.append(set(int(n) for lib in expected for n in (hits/(lib+'.txt')).read_text().splitlines()))
     rows=[(r['file'],r['symbol'],r['line'],int(i in results[0]),int(i in results[1]),int(i in set.union(*results))) for i,r in stamps]
