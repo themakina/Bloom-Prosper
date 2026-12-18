@@ -438,3 +438,4 @@ BP-043.05	Wasserleitungen im zusammenhängenden Versorgungsnetz	networks	Bloom N
 BP-065.25	Hofladen als Ausbau des Hofstands	market	Bloom Market	Geplant	–
 BP-094.08	Ausbauziele für das zweite Jahr und danach	relations	Bloom Social	Geplant	–
 BP-004.01	Längere Spieltage	engine	Bloom Engine	Kein Modellauftrag	–
+BP-069.01	Euro-Beträge unabhängig von der .NET-Version	development	Bloom Development Center	Kein Modellauftrag	–

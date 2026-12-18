@@ -824,12 +824,20 @@
       "supplement": [
         "Zahlenformat-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "ce23f6829cf6a3cfb2763121e4b973aa448b671b040b674bf12e4df7cb2471d4",
+      "results": "92e710a043dcaa2f78c32d072e05f82bcb1d7990c889d993bfe09bb943973564",
+      "supplement": [
+        "Dezimalumrechnung-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "ce23f6829cf6a3cfb2763121e4b973aa448b671b040b674bf12e4df7cb2471d4",
-  "results": "92e710a043dcaa2f78c32d072e05f82bcb1d7990c889d993bfe09bb943973564",
+  "code": "d32bfbaff2c9a47fedfbb09f251c04a3444b85d58e9bd22ae6753f474a5c4956",
+  "results": "0372a9c1a311b930666d73795daba94cdeb93945c217d3ca18c0318902901631",
   "supplement": [
-    "Dezimalumrechnung-Linux.txt"
+    "Langzeitprobe-Linux.txt"
   ]
 }
