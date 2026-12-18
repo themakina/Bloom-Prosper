@@ -63,26 +63,29 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         int n=(int)Math.Round(minutes);  // ↳ Initialisiert n mit (int)Math.Round(minutes)
         return n<1?"sofort":n<90?$"≈ {n} min":$"≈ {n/60} h {n%60:00} min";  // ↳ Liefert je nach n<1 entweder "sofort" oder n<90?$"≈ {n}…
     }  // ↳ Ende von Lasting
-    static string HandTip(WorldAction a)=>!a.Ready?a.Reason:  // ↳ HandTip liefert je nach !a.Ready entweder a.Reason oder a.Effect+(a.Needs…
+    internal static string HandTip(WorldAction a)=>!a.Ready?a.Reason:  // ↳ HandTip liefert je nach !a.Ready entweder a.Reason oder a.Effect+(a.Needs…
         a.Effect+(a.Needs==""?"":"   ·   braucht "+a.Needs)+"   ·   "+Lasting(a.Minutes)+(a.Metres>=1?$" mit {a.Metres:0} m Weg":"");  // ↳ Verknüpft die Teilausdrücke mit +
     // A button of the object inspector that runs a handgriff of the catalogue. Label, availability, reason and
     // forecast come from the same entry as the menu row, so inspector and menu cannot drift apart.
     // Without an explicit emphasis the button takes the highlighted step of the menu. The result tells
     // the card whether this button is its main action.
-    readonly Dictionary<(int site,string key),(WorldAction act,string tip,ActionBrief brief,Action run)> deeds=[];  // ↳ Initialisiert deeds mit []
-    bool Deed(Site b,string key,float x,float y,float w,float h,bool? primary=false,int size=18,string? control=null){  // ↳ Definiert Deed mit Rückgabetyp bool
+    // Die Karte darf eigene Bezeichnungen verwenden. Verfügbarkeit, Sperrgrund und Vorschau stammen aus dem Katalog.
+    readonly Dictionary<(int site,string key),(WorldAction act,string? advice,string tip,ActionBrief brief,Action run)> deeds=[];  // ↳ Initialisiert deeds mit []
+    bool Deed(Site b,string key,float x,float y,float w,float h,bool? primary=false,int size=18,string? control=null,  // ↳ Definiert Deed mit Rückgabetyp bool
+        string? label=null,string? advice=null){  // ↳ Übernimmt label vom Typ string?
         WorldAction? act=null;  // ↳ Initialisiert act mit null
         foreach(var row in Handgriffe(b))if(row.Key==key){act=row;break;}  // ↳ Verarbeitet jedes row aus Handgriffe(b)
         if(act==null)return false;  // ↳ Liefert false, falls act==null
-        if(!deeds.TryGetValue((b.Id,key),out var held)||!ReferenceEquals(held.act,act)){  // ↳ Führt den Zweig aus, wenn !deeds.TryGetValue((b.Id,key),out var…
+        if(!deeds.TryGetValue((b.Id,key),out var held)||!ReferenceEquals(held.act,act)||held.advice!=advice){  // ↳ Erstellt den Handgriff neu, sobald sich Verfügbarkeit oder Beratung geändert haben.
             if(deeds.Count>32)deeds.Clear();  // ↳ Leert deeds, falls deeds.Count>32
             int site=b.Id;  // ↳ Initialisiert site mit b.Id
-            held=(act,HandTip(act),DeedBrief(act),()=>{if(V.By(site) is {} at)App.DoAt(at,key);});  // ↳ Setzt held auf (act,HandTip(act),DeedBrief(act),()=>{if(V…
+            string tip=HandTip(act);  // ↳ Initialisiert tip mit HandTip(act)
+            held=(act,advice,act.Ready&&advice!=null?advice+"   ·   "+tip:tip,DeedBrief(act),()=>{if(V.By(site) is {} at)App.DoAt(at,key);});  // ↳ Setzt held auf (act,advice,act.Ready&&advice!=null?advice…
             deeds[(b.Id,key)]=held;  // ↳ Setzt deeds[(b.Id,key)] auf held
         }  // ↳ Ende von Bedingung !deeds.TryGetValue((b.Id,key)…
         string id=control??act.Label;  // ↳ Initialisiert id mit control oder ersatzweise act.Label
         bool lead=primary??act.Primary;  // ↳ Initialisiert lead mit primary oder ersatzweise act.Primary
-        Button(x,y,w,h,act.Label,held.run,lead,act.Ready,false,size,id,held.tip);  // ↳ Ruft Button auf
+        Button(x,y,w,h,label??act.Label,held.run,lead,act.Ready,false,size,id,held.tip);  // ↳ Ruft Button auf
         Brief(id,held.brief);  // ↳ Ruft Brief auf
         return lead;  // ↳ Liefert lead
     }  // ↳ Ende von Deed
