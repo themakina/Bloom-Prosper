@@ -8,6 +8,9 @@
 
 **In Entwicklung auf main** · Die veröffentlichte Windows-Version 1.3.0.0 bleibt unverändert.
 
+- **Nistplätze erhalten.** Sieh vor dem Mähen, wo Wildbienen bleiben können. Im [Standortfenster](docs/Weitental2/SPIELTIPPS.md#wie-helfe-ich-den-wildbienen) siehst du die Besuche am Beet.
+- **Kreditregeln vergleichen.** Die Hofkasse zeigt vor dem Speichern, wie hoch die erste Rate ist und [was bei einem Rückstand passiert](docs/Weitental2/SPIELTIPPS.md#was-passiert-wenn-ich-eine-rate-verpasse).
+
 - **Wege im Bogen und frei drehbare Bauplätze.** Lege den Radius fest, wechsle die Kurvenseite und verschiebe Hofstand oder Gewächshaus zentimetergenau. [Bauen auf main](docs/Weitental2/SPIELTIPPS.md#wie-zeichne-ich-einen-kreisweg).
 
 - **Beete und Rasen malen.** Ziehe freie Striche mit veränderlicher Breite, radiere Stellen wieder aus und lasse beim Mähen auf Wunsch einen Blühsaum um deine Beete stehen. [So funktioniert der Pinsel](docs/Weitental2/SPIELTIPPS.md#wie-male-ich-ein-beet-oder-eine-mähspur).

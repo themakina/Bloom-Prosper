@@ -1035,12 +1035,27 @@
       "supplement": [
         "GartenpinselOval-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "fc340c42fc1dc2aec3aa39202e7035d14625dccb89cf5201dc53520ae064848e",
+      "results": "8efcb8544771cb109208a0c35268d6cc382ce64e929f2c0d166eeb715d5c750b",
+      "supplement": [
+        "Bauplanung-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "fc340c42fc1dc2aec3aa39202e7035d14625dccb89cf5201dc53520ae064848e",
-  "results": "8efcb8544771cb109208a0c35268d6cc382ce64e929f2c0d166eeb715d5c750b",
+  "code": "6e7b27e639b20f553bd9602ef8f1ac5af7f6bbb3c10589a663a1c037be996745",
+  "results": "bf32ad40c6e1917a2cded4dc08b4433b1d364a50599c1e04fec9a7dc011b36e7",
   "supplement": [
-    "Bauplanung-Linux.txt"
-  ]
+    "Gartenleben-Linux.txt"
+  ],
+  "parallel": {
+    "Gartenleben-Linux.txt": {
+      "code": "400894066feb778337b262fee5ae17f666008c7b51350497efba3f0c9b6bc1cf",
+      "results": "b4c9c0aa01f350bcd0d556854ddcc24aa8995a591cae0453e75b1cbd09e27763",
+      "platform": "Linux"
+    }
+  }
 }
