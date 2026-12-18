@@ -8,6 +8,8 @@
 
 **In Entwicklung auf main** · Die veröffentlichte Windows-Version 1.3.0.0 bleibt unverändert.
 
+- **Wege im Bogen und frei drehbare Bauplätze.** Lege den Radius fest, wechsle die Kurvenseite und verschiebe Hofstand oder Gewächshaus zentimetergenau. [Bauen auf main](docs/Weitental2/SPIELTIPPS.md#wie-zeichne-ich-einen-kreisweg).
+
 - **Beete und Rasen malen.** Ziehe freie Striche mit veränderlicher Breite, radiere Stellen wieder aus und lasse beim Mähen auf Wunsch einen Blühsaum um deine Beete stehen. [So funktioniert der Pinsel](docs/Weitental2/SPIELTIPPS.md#wie-male-ich-ein-beet-oder-eine-mähspur).
 
 - **Freie Sicht auf die Wiese.** Die kleinen goldenen Dreiecke, die im Frühling und Sommer über den Blüten schwebten, entfallen auf allen Grafikstufen. Wildbienen und Falter fliegen weiter. Bestäubung und Ernte bleiben gleich.
