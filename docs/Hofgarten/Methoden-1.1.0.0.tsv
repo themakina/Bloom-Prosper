@@ -794,8 +794,9 @@ geändert	native/Tal/PlantForms.cs	Tal.Crops.Geometry.TomatoSkin(V,float,Color,f
 geändert	native/Tal/PlantForms.cs	Tal.Crops.Geometry.Rind(V,float,float,Color,float,int)	native/Tal/PlantForms.cs	Tal.Crops.Geometry.Rind(V,float,float,Color,float,int)	171	–	BP-032 BP-031 BP-035 BP-101	Fachvergleich offen
 neu	–	–	native/Tal/PlantForms.cs	Tal.Crops.Geometry.CatalogueForm(string,V,float,float,int)	442	–	BP-032 BP-031 BP-035 BP-101	Fachvergleich offen
 neu	–	–	native/Tal/PlantSignals.cs	Tal.PlantSignals.Lodged(Site)	59	–	BP-103	Fachvergleich offen
-geändert	native/Tal/Playthrough.cs	Tal.Main.Play()	native/Tal/Playthrough.cs	Tal.Main.Play()	83	–	BP-003 BP-117	Fachvergleich offen
-geändert	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	357	–	BP-003 BP-117	Fachvergleich offen
+geändert	native/Tal/Playthrough.cs	Tal.Main.BundledRuntime()	native/Tal/Playthrough.cs	Tal.Main.BundledRuntime()	43	–	BP-003 BP-117	Fachvergleich offen
+geändert	native/Tal/Playthrough.cs	Tal.Main.Play()	native/Tal/Playthrough.cs	Tal.Main.Play()	88	–	BP-003 BP-117	Fachvergleich offen
+geändert	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	362	–	BP-003 BP-117	Fachvergleich offen
 neu	–	–	native/Tal/PremiumChecks.cs	Tal.Hud.AuditPremium()	6	–	BP-103 BP-105 BP-106 BP-142	Fachvergleich offen
 neu	–	–	native/Tal/PremiumChecks.cs	Tal.WorldView.Lodged(Site)	26	–	BP-103 BP-105 BP-106 BP-142	Fachvergleich offen
 neu	–	–	native/Tal/PremiumChecks.cs	Tal.Main.PremiumChecks()	31	–	BP-103 BP-105 BP-106 BP-142	Fachvergleich offen
