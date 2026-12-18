@@ -22,6 +22,16 @@ public partial class WeatherView
 
 public partial class WorldView
 {
+    // Sun term of the engine's sky fog in the GL renderer: sRGB light colour through the same
+    // cubic approximation as the GL shaders, times energy, PI and sun scatter. W carries the
+    // aerial perspective. The sky shader adds it for the visible sky only.
+    static Vector4 SkySun(Color light,float energy,float scatter,float aerial){
+        if(scatter<=.001f)return new(0,0,0,aerial);
+        static float Linear(float c)=>c*(c*(c*.305306011f+.682171111f)+.012522878f);
+        float k=energy*Mathf.Pi*scatter;
+        return new(Linear(light.R)*k,Linear(light.G)*k,Linear(light.B)*k,aerial);
+    }
+
     // One small radiance map for the whole farm. The visible sun still follows
     // the precise orbit. Filtered light only changes appreciably over minutes.
     static Shader? atmosphere;
@@ -62,7 +72,25 @@ public partial class WorldView
 
     const string Atmosphere="""
         shader_type sky;
-        """+Panorama+"""
+        #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+        // Since Godot 4.8 (GH-107958) the depth fog also enters the radiance map that feeds
+        // ambient light and reflections. Godot 4.5.1 only fogged the visible sky, and the light
+        // of the farm is tuned for that. In the GL renderer the sky applies the sky fog of the
+        // engine (fog_process in the GL sky shader) itself and only outside the cubemap pass.
+        // Daylight sets bp_sky_fog and bp_sky_sun every frame. Forward+ keeps the engine fog.
+        render_mode disable_fog;
+        global uniform vec4 bp_sky_fog;
+        global uniform vec4 bp_sky_sun;
+        global uniform vec4 bp_light;
+        // The GL renderer reads COLOR through this cubic sRGB approximation.
+        vec3 gl_linear(vec3 c){return c*(c*(c*.305306011+.682171111)+.012522878);}
+        vec3 gl_encoded(vec3 t){
+            vec3 c=max(vec3(1.055)*pow(max(t,vec3(0.)),vec3(.416666667))-vec3(.055),vec3(0.));
+            for(int i=0;i<3;i++)c=max(c-(gl_linear(c)-t)/(c*(c*.915918033+1.364342222)+.012522878),vec3(0.));
+            return c;
+        }
+        #endif
+        """+"\n"+Panorama+"""
         uniform sampler2D density_map : repeat_enable, filter_linear_mipmap;
         uniform vec4 solar;
         uniform vec4 season;
@@ -111,6 +139,11 @@ public partial class WorldView
             }
             #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
                 COLOR=radiance;
+                if(!AT_CUBEMAP_PASS&&bp_sky_fog.a>0.){
+                    vec3 lit=gl_linear(radiance);
+                    vec3 fog=mix(bp_sky_fog.rgb,lit,bp_sky_sun.a)+bp_sky_sun.rgb*pow(max(dot(ray,bp_light.xyz),0.),8.);
+                    COLOR=gl_encoded(mix(lit,fog,bp_sky_fog.a));
+                }
             #else
                 COLOR=pow(max(radiance,vec3(0.)),vec3(2.2));
             #endif
