@@ -88,6 +88,8 @@ public sealed class Worker  // ↳ Definiert die Klasse Worker
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<int>? Load;  // ↳ Legt Load vom Typ List<int>? an
     // Own levels of some work areas. They replace the level of the farm for this person.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,int>? Ranks;  // ↳ Legt Ranks vom Typ Dictionary<string,int>? an
+    // The day the farm post last proposed an hour more for urgent work. One proposal a day.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Urged;  // ↳ Speichert den letzten Tag des Hinweises. Ältere Spielstände beginnen bei null.
     [JsonIgnore] public bool OnDuty=>Until>0;  // ↳ OnDuty liefert Until>0
     [JsonIgnore] public string Name=>Body.Name;  // ↳ Name liefert Body.Name
     [JsonIgnore] public Applicant Card=>Applicant.Find(Key)!;  // ↳ Card liefert Applicant.Find(Key)!
