@@ -808,12 +808,36 @@
       "supplement": [
         "Werkzeugkette-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "24f1700fd7b206660a707b829a7e27c5697b90757cf2ba97f9b6da3fca481232",
+      "results": "d0a9618ca6d58c293e1ea24bff21ff152cc7303662e6d38ba7f54427ddc942d8",
+      "supplement": [
+        "Freigabe-1.2-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "20d70ee977b4b46e2a21d9e03426c019554adfc567b9ca38877b1dbd8cfcb4e3",
+      "results": "b6e98864f509ea7d724a415aa158f9f7483e43a6249f671eb64a2a57fc267959",
+      "supplement": [
+        "Zahlenformat-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "ce23f6829cf6a3cfb2763121e4b973aa448b671b040b674bf12e4df7cb2471d4",
+      "results": "92e710a043dcaa2f78c32d072e05f82bcb1d7990c889d993bfe09bb943973564",
+      "supplement": [
+        "Dezimalumrechnung-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "24f1700fd7b206660a707b829a7e27c5697b90757cf2ba97f9b6da3fca481232",
-  "results": "d0a9618ca6d58c293e1ea24bff21ff152cc7303662e6d38ba7f54427ddc942d8",
+  "code": "d32bfbaff2c9a47fedfbb09f251c04a3444b85d58e9bd22ae6753f474a5c4956",
+  "results": "0372a9c1a311b930666d73795daba94cdeb93945c217d3ca18c0318902901631",
   "supplement": [
-    "Freigabe-1.2-Linux.txt"
+    "Langzeitprobe-Linux.txt"
   ]
 }

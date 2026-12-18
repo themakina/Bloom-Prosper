@@ -100,7 +100,7 @@ public partial class Hud
             T(BuyerChain(r),187,y+35,249,15,pick?Sub:Fade);
             T(r.Count.ToString(),437,y+25,62,18,fg,false,true,true);
             T(r.Due.ToString(),506,y+25,63,17,fg,false,false,true);
-            T(Measures.Show((decimal)r.Metres,Unit.Metre),576,y+25,100,17,fg,false,false,true);
+            T(Measures.Show(Decimals.From(r.Metres),Unit.Metre),576,y+25,100,17,fg,false,false,true);
             T(r.Required+" Min.",684,y+25,95,17,fg,false,false,true);
             T(Euro.Show(r.Value),783,y+25,136,19,pick?Ochre:Green,false,true,true);
         }

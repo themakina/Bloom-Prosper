@@ -9,6 +9,7 @@ native/Client/Music.cs	Altclient	BP-008	3	–
 native/Client/Smoke.cs	Altclient	BP-008	6	–
 native/Client/View.cs	Altclient	BP-008	16	–
 native/Core/Cultivation.cs	Kern	BP-032 BP-040	33	–
+native/Core/Decimals.cs	Kern	BP-069 BP-122	3	–
 native/Core/Director.cs	Kern	BP-080 BP-083	13	–
 native/Core/Euro.cs	Kern	BP-069 BP-122	4	–
 native/Core/Geometry.cs	Kern	BP-013	16	–
@@ -439,7 +440,7 @@ native/TalCore/TillQueue.cs	Kern	BP-065 BP-062	30	–
 native/TalCore/Trials.cs	Kern	BP-039	25	–
 native/TalCore/Upkeep.cs	Kern	BP-071 BP-068	11	–
 native/TalCore/Valley.cs	Kern	BP-003 BP-010 BP-014	106	–
-native/TalCore/ValleyStore.cs	Kern	BP-111 BP-110	29	–
+native/TalCore/ValleyStore.cs	Kern	BP-111 BP-110	31	–
 native/TalCore/VillageShoppers.cs	Kern	BP-065 BP-062	8	–
 native/TalCore/VillageShow.cs	Kern	BP-090 BP-094	56	–
 native/TalCore/Walkthrough.cs	Kern	BP-136 BP-138	50	–
@@ -468,6 +469,7 @@ native/TalTests/ContourTests.cs	Kerntest	BP-030	2	–
 native/TalTests/CoolingTrials.cs	Kerntest	BP-068	2	–
 native/TalTests/CounselTests.cs	Kerntest	BP-137	5	–
 native/TalTests/DealTests.cs	Kerntest	BP-066	8	–
+native/TalTests/DecimalTests.cs	Kerntest	BP-069 BP-122 BP-118	7	–
 native/TalTests/DispatchTests.cs	Kerntest	BP-064	13	–
 native/TalTests/DownpourTests.cs	Kerntest	BP-103 BP-032 BP-091	10	–
 native/TalTests/EnterpriseTests.cs	Kerntest	BP-071 BP-069 BP-122 BP-025 BP-066	43	–

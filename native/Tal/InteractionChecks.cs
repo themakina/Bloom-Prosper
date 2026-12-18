@@ -155,6 +155,8 @@ public partial class Main
         Hit("Anheften");yield return 0;Must(Desk.Pinned,"Fixieren");
         KeyPress(Key.F4);yield return 0;
         Ui.Widget<HSlider>("scale").Value=92;Ui.Widget<SpinBox>("fontsize.number").Value=110;yield return 0;
+        // Seit Godot 4.8 kommt die Einheit über SpinBox.Format, das Prozentzeichen steht wie vorher hinter der Zahl.
+        Must(Ui.Widget<SpinBox>("fontsize.number").GetLineEdit().Text=="110 %","Zahlenfeld mit Prozent");
         Choose("dock",0);yield return 0;
         Hit("Taste ändern");yield return 0;KeyPress(Key.W);yield return 0;Must(Listening,"Reservierte Taste");
         KeyPress(Key.P);foreach(var f in Hold(9))yield return f;

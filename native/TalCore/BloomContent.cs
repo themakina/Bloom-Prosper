@@ -248,6 +248,6 @@ public sealed class BloomContent
     public MotorEstimate Estimate(string id,decimal rate){
         if(rate is <0 or >1000||!Euro.Valid(rate)||Cards[id].Machine is not {} m)throw new ArgumentException(id);
         return new(Groups["geraet"].Entries.Where(t=>t.Attachment is {} a&&a.Hitch==m.Hitch&&a.Kw<=m.Kw).Select(e=>e.Id).ToArray(),
-            m.Capacity/m.Rate,Euro.Round((decimal)m.Rate*rate));
+            m.Capacity/m.Rate,Euro.Round(Decimals.From(m.Rate)*rate));
     }
 }

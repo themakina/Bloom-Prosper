@@ -171,7 +171,7 @@ public partial class Hud
             var offer=village?marketQuote:localQuote;
             if(offer!=null){
                 T($"{Euro.Show(offer.Price)}",1204,y+14,161,23,Ochre,false,true,true);
-                T($"{S.People[offer.Buyer].Name}   ·   {Measures.Show((decimal)offer.Metres,Unit.Metre)}   ·   ca. {Math.Ceiling(offer.Minutes)} Min.",954,y+48,410,17,Sub);
+                T($"{S.People[offer.Buyer].Name}   ·   {Measures.Show(Decimals.From(offer.Metres),Unit.Metre)}   ·   ca. {Math.Ceiling(offer.Minutes)} Min.",954,y+48,410,17,Sub);
                 Button(953,y+68,415,42,village?"Zum Markt bringen":"Vor Ort verkaufen",()=>{
                     if(App.Act(V.Ship(offer))){App.Open("");View.Track(offer.Staff?V.Helper:V.Player);}
                 },village==marketLeads,true,true);

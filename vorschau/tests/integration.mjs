@@ -7,20 +7,24 @@ const path = process.env.W,
 await fs.mkdir(dest, { recursive: true });
 const read = (file) => fs.readFile(join(path, file), 'utf8');
 const write = (k, s) => fs.writeFile(join(dest, k), s);
-const manifest = JSON.parse(await read('_framework/blazor.boot.json'));
+// Since .NET 10 the boot configuration with the resource hashes sits inside dotnet.js.
+const loader = await read('_framework/dotnet.js'),
+  open = loader.indexOf('/*json-start*/'),
+  close = loader.indexOf('/*json-end*/');
+assert(open > 0 && close > open, 'Startkonfiguration in dotnet.js fehlt');
+const manifest = JSON.parse(loader.slice(open + '/*json-start*/'.length, close));
 let checked = 0;
 for (const table of Object.values(manifest.resources))
-  if (typeof table === 'object') {
-    for (const [name, sha] of Object.entries(table))
-      if (typeof sha === 'string' && sha.startsWith('sha256-')) {
+  if (Array.isArray(table))
+    for (const { name, hash } of table)
+      if (typeof hash === 'string' && hash.startsWith('sha256-')) {
         const raw = await fs.readFile(join(path, '_framework', name));
-        assert.equal('sha256-' + createHash('sha256').update(raw).digest('base64'), sha, name);
+        assert.equal('sha256-' + createHash('sha256').update(raw).digest('base64'), hash, name);
         checked++;
       }
-  }
 console.log('integrity', checked);
 assert(checked >= 160);
-for (let file of ['icons.js', 'three.core.min.js', 'three.module.min.js'])
+for (let file of ['icons.js', 'three.core.js', 'three.module.js'])
   await write(file, await read(file));
 await write('scene.js', (await read('scene.js')).replace('new T.WebGLRenderer', 'new MockRenderer'));
 const source = await read('live.js');
@@ -126,7 +130,9 @@ globalThis.window = { addEventListener() {}, devicePixelRatio: 1 };
 const live = await import('./test-ui/live.js');
 console.log('loaded', live.ready, live.tab, el('#panelbody').innerHTML.length);
 assert(live.ready);
-assert.equal(live.items.size, 158);
+// The whole range of the garden centre (Valley.RangeGoods, "OK FACHMARKT · 187 Artikel" in the core run).
+// Adapt the number together with the range, as in flow.mjs.
+assert.equal(live.items.size, 187, 'Warenzahl im Fachmarkt geändert');
 const send = (a, k = '') => live.dispatch(a, k);
 let t = performance.now();
 const wait = () => {
@@ -139,7 +145,7 @@ const wait = () => {
 send('cart');
 assert.equal(live.s.cart, 0);
 send('catalog');
-assert(el('#catalogRows').children.length === 158);
+assert.equal(el('#catalogRows').children.length, live.items.size);
 send('product', 'pea');
 assert.match(el('#panelbody').innerHTML, /Erbse/);
 send('guide');
