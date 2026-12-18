@@ -1,5 +1,7 @@
 ## Befunde und Grenzen
 
+- BP-065.23 · [Unbenutzte Ware zurückbringen](https://github.com/themakina/Bloom-Prosper/blob/d84c882782432ac33dfc9da14bdfd27d1b5649bfb8fb240afbb515c4b33c1139/docs/Weitental2/Tests31/Marktrueckgabe-Linux.txt) auf 25aa97d3. Der Linux-Lauf umfasst 520 Erfolgsmeldungen. Die Prüfung am Windows-Rechner und die persönliche Spielabnahme sind getrennt zu bewerten.
+
 - BP-042.06, BP-103.12 und BP-136.10 · [Frostwarnung in „Heute am Hof“](https://github.com/themakina/Bloom-Prosper/blob/b1d5fea356ca241403d21903690bc470521ddf965de3d41831fad703112ed8ac/docs/Weitental2/Tests31/Frosthinweis-Linux.txt) auf a73a5fd0. Der Linux-Lauf umfasst 518 Erfolgsmeldungen. Die Prüfung am Windows-Rechner und die persönliche Spielabnahme sind getrennt zu bewerten.
 
 - BP-038.10, BP-038.16 und BP-038.17 · [Mehr Auswahl in der Saatgutbank](https://github.com/themakina/Bloom-Prosper/blob/f389131207aa463f81e77fb8f33b889d4c11e0041aca2d90f0630de6c2d1230d/docs/Weitental2/Tests31/Saatwahl-Linux.txt) auf cc5f0379. Der Linux-Lauf umfasst 518 Erfolgsmeldungen. Die Prüfung am Windows-Rechner und die persönliche Spielabnahme sind getrennt zu bewerten.

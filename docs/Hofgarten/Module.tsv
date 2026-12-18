@@ -77,7 +77,7 @@ native/Tal/CameraRig.cs	Client	BP-100	29	–
 native/Tal/CausesChecks.cs	Clienttest	BP-091	1	–
 native/Tal/CausesWindow.cs	Client	BP-091 BP-106	4	–
 native/Tal/CentreArchitecture.cs	Client	BP-065 BP-062 BP-018	15	–
-native/Tal/CentrePanel.cs	Client	BP-065 BP-062 BP-018	17	–
+native/Tal/CentrePanel.cs	Client	BP-065 BP-062 BP-018	22	–
 native/Tal/CentreView.cs	Client	BP-065 BP-062 BP-018	24	–
 native/Tal/ChainChecks.cs	Clienttest	BP-091 BP-103 BP-042 BP-066	3	–
 native/Tal/ChainWindow.cs	Client	BP-091 BP-103 BP-042 BP-066	26	–
@@ -311,7 +311,7 @@ native/TalCore/DownpourSpell.cs	Kern	BP-103 BP-032 BP-091	39	–
 native/TalCore/DrySpell.cs	Kern	BP-103 BP-042 BP-032 BP-066 BP-091	70	–
 native/TalCore/Edition.cs	Kern	BP-087 BP-091	2	–
 native/TalCore/Ehrungen.psv	Kern	BP-090 BP-094	0	–
-native/TalCore/Enterprise.cs	Kern	BP-071 BP-069 BP-122 BP-072	70	–
+native/TalCore/Enterprise.cs	Kern	BP-071 BP-069 BP-122 BP-072	72	–
 native/TalCore/FarmDay.cs	Kern	BP-136 BP-137	9	–
 native/TalCore/FarmFocus.cs	Kern	BP-090 BP-094	22	–
 native/TalCore/FarmGrowth.cs	Kern	BP-136 BP-137	7	–
@@ -418,12 +418,13 @@ native/TalCore/RepeatedRoutes.cs	Kern	BP-024 BP-042	13	–
 native/TalCore/Requests.cs	Kern	BP-067 BP-088	8	–
 native/TalCore/ResourceRegister.cs	Kern	BP-115 BP-037	10	–
 native/TalCore/Rest.cs	Kern	BP-004 BP-056	17	–
+native/TalCore/Returns.cs	Kern	BP-065 BP-062	24	–
 native/TalCore/Roster.cs	Kern	BP-025 BP-024 BP-057 BP-064	27	–
 native/TalCore/SalesRoutes.cs	Kern	BP-065 BP-066	17	–
 native/TalCore/SeatDesign.cs	Kern	BP-021 BP-080	36	–
 native/TalCore/SeedDemand.cs	Kern	BP-031 BP-065	3	–
 native/TalCore/Shapes.cs	Kern	BP-030	15	–
-native/TalCore/ShopFloor.cs	Kern	BP-065 BP-062	26	–
+native/TalCore/ShopFloor.cs	Kern	BP-065 BP-062	28	–
 native/TalCore/ShoppingRoute.cs	Kern	BP-065 BP-062	13	–
 native/TalCore/SiteOutlook.cs	Kern	BP-103 BP-032 BP-030	10	–
 native/TalCore/SituationAdvice.cs	Kern	BP-091 BP-032	7	–
@@ -487,7 +488,7 @@ native/TalTests/GardenTrials.cs	Kerntest	BP-040	6	–
 native/TalTests/GardenYears.cs	Kerntest	BP-117	3	–
 native/TalTests/GuideTests.cs	Kerntest	BP-137	7	–
 native/TalTests/HabitatTests.cs	Kerntest	BP-034 BP-103 BP-106 BP-046	29	–
-native/TalTests/HallTests.cs	Kerntest	BP-065 BP-062 BP-111	37	–
+native/TalTests/HallTests.cs	Kerntest	BP-065 BP-062 BP-111	39	–
 native/TalTests/HaulTests.cs	Kerntest	BP-060 BP-061	12	–
 native/TalTests/HeatTests.cs	Kerntest	BP-103 BP-032 BP-091	5	–
 native/TalTests/IntegrityTests.cs	Kerntest	BP-110	6	–

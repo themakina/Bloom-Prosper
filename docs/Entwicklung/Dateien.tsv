@@ -308,6 +308,7 @@ docs/Weitental2/Tests31/Logik-Linux.txt	Referenz	Prüfprotokoll und Messdaten	�
 docs/Weitental2/Tests31/Logikszenarien-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Luftfracht-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Marken-Windows.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Marktrueckgabe-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Menueordnung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Messung/Vergleich.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Miraprognose-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -1389,6 +1390,7 @@ native/TalCore/RepeatedRoutes.cs	Quelle	Hofsimulation	Kern	BP-024 BP-042	Quellte
 native/TalCore/Requests.cs	Quelle	Hofsimulation	Kern	BP-067 BP-088	Quelltext	–
 native/TalCore/ResourceRegister.cs	Quelle	Hofsimulation	Kern	BP-115 BP-037	Quelltext	–
 native/TalCore/Rest.cs	Quelle	Hofsimulation	Kern	BP-004 BP-056	Quelltext	–
+native/TalCore/Returns.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
 native/TalCore/Roster.cs	Quelle	Hofsimulation	Kern	BP-025 BP-024 BP-057 BP-064	Quelltext	–
 native/TalCore/SalesRoutes.cs	Quelle	Hofsimulation	Kern	BP-065 BP-066	Quelltext	–
 native/TalCore/SeatDesign.cs	Quelle	Hofsimulation	Kern	BP-021 BP-080	Quelltext	–

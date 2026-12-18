@@ -26,6 +26,10 @@ Ab **Geschätzter Hof** wählst du bei der Auslese aus vier Nachkommen, ab **Mus
 
 Wenn Vlies in der kommenden Nacht Beete retten kann und das Geld dafür reicht, bietet **Heute am Hof** den Schritt **Vlies legen** an. Erst deine Bestätigung im Hofbuch löst die Zahlung aus.
 
+**BP-065.23** · [Unbenutzte Ware zurückbringen](Tests31/Marktrueckgabe-Linux.txt) · [Spielcode 25aa97d3](https://github.com/themakina/Bloom-Prosper/commit/25aa97d33d8e1495bec7b71a72e1e1afcf0f250766c285d24857874c95ecb424) · 520 Erfolgsmeldungen. Der vollständige Lauf umfasst den Kern, den Godot-Client ohne Bildausgabe und alle Hilfeziele.
+
+Im **Fachmarkt → Ausgabe** kannst du Saatgut, Großpackungen, Gläser, Kompost und Futterweizen gegen Beleg zurückgeben. Die Erstattung berücksichtigt Angebote und Mengenrabatte. Du erhältst das Geld bei der Übergabe.
+
 ## Was ist für 1.0.0.0 geprüft?
 
 Der [Spielcode der Freigabe](https://github.com/themakina/Bloom-Prosper/commit/057ed1408dbe568fd14b2a5439ac661bc55f19f0b1fd4eb58606904d780dff1d) lief unter Linux frisch übersetzt durch den vollständigen Kernlauf, den vollständigen Clientlauf ohne Bildausgabe und alle Hilfeziele. Das Windows-Paket wurde aus diesem Spielcode unter Linux mit Godot 4.5.1 .NET exportiert. Das Buildskript lief dabei vollständig durch, die Archivprüfung fand 202 Einträge, die Versionsressource 1.0.0.0 und ein mit dem Export bytegleiches Archiv.
