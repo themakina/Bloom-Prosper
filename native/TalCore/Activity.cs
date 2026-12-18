@@ -81,7 +81,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     };  // ↳ Ende von Duration
     public static string Label(string tool)=>tool switch{  // ↳ Label liefert den passenden Fall für tool
         "mount"=>"Montieren","unbolt"=>"Demontieren",  // ↳ Für "mount" gilt "Montieren"
-        "switch_site"=>"Anschluss bedienen","collect_goods"=>"Einkauf verladen","receive_goods"=>"Einkauf entladen",  // ↳ Für "switch_site" gilt "Anschluss bedienen"
+        "switch_site"=>"Anschluss bedienen","collect_goods"=>"Ware verladen","receive_goods"=>"Ware entladen",  // ↳ Für "switch_site" gilt "Anschluss bedienen"
         "draw_well"=>"Brunnen dosieren","draw_tank"=>"Regenwasser holen","purify"=>"Wasser aufbereiten",  // ↳ Für "draw_well" gilt "Brunnen dosieren"
         "water_sample"=>"Wasser prüfen","empty_can"=>"Kanne leeren",  // ↳ Für "water_sample" gilt "Wasser prüfen"
         "blend"=>"Kompost ansetzen","sift"=>"Kompost sieben","packrun"=>"Ladung abholen","unload"=>"Ware einlagern","handout"=>"Dorfrunde","recall"=>"Rücktransport",  // ↳ Für "blend" gilt "Kompost ansetzen"

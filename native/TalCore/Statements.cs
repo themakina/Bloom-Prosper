@@ -106,6 +106,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 losses+=line.Loss+line.OwnCost;  // ↳ Ergänzt losses um line.Loss+line.OwnCost
             }  // ↳ Ende von Zählschleife
             losses+=row.Written;assigned+=row.Labour;wear+=row.Depreciation;disposal+=row.Disposal;  // ↳ Ergänzt losses um row.Written
+            // BP-065.23 · Für das Ergebnis zählt nur die Differenz zwischen Erstattung und abgegangenem Buchwert.
+            other-=row.Returned;  // ↳ Zieht row.Returned von other ab
             invested+=row.Invested.Values.Sum();stocked+=row.Labour+row.Stocked.Values.Sum();gone+=row.Out;  // ↳ Ergänzt invested um row.Invested.Values.Sum()
         }  // ↳ Ende von Zählschleife
         AmountLine[] Rows(Dictionary<string,decimal> values)=>values.Where(p=>p.Value!=0).Select(p=>new AmountLine(p.Key,p.Value))  // ↳ Definiert die lokale Funktion Rows
@@ -199,7 +201,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                a.Cost<=0||!SoundAmount(a.Cost)||a.Life<0||a.Life>2000||(a.Life>0)!=(AssetYears(a.Kind)>0)||a.Site<0||a.Site>=f.Next)return false;  // ↳ Verknüpft die Teilausdrücke mit <=
         int previous=b.Since-1;  // ↳ Initialisiert previous mit b.Since-1
         foreach(var row in b.Days){  // ↳ Verarbeitet jedes row aus b.Days
-            if(row==null||row.Day<=previous||row.Day>f.Day||!SoundAmount(row.Labour)||!SoundAmount(row.Written)||  // ↳ Liefert false, falls row==null||row.Day<=previous||row.Day>f…
+            if(row==null||row.Day<=previous||row.Day>f.Day||!SoundAmount(row.Labour)||!SoundAmount(row.Written)||!SoundAmount(row.Returned)||  // ↳ Liefert false, falls row==null||row.Day<=previous||row.Day>f…
                !SoundAmount(row.Depreciation)||!SoundAmount(row.Disposal)||!SoundParts(row.Stocked,64)||!SoundParts(row.Invested,64)||  // ↳ Ergänzt die Bedingung row==null||row.Day<=previous||row.Day>f…
                !SoundLines(row.Products))return false;  // ↳ Ergänzt die Bedingung row==null||row.Day<=previous||row.Day>f…
             previous=row.Day;  // ↳ Setzt previous auf row.Day
