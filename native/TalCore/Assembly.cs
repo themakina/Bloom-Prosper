@@ -43,8 +43,9 @@ internal sealed class BuildBook
                     linked.Add(id);price+=p.Price*n;
                 }
             }
-            // No profit from buying materials solely to sell the finished structure for salvage.
-            if(price<=Valley.RecoveryPrice(kind,spec.Price))
+            // No profit from buying materials solely to sell the finished structure for salvage,
+            // not even with the largest reduction of an offer day (BP-115.03).
+            if(Valley.SalvageGain(kind,price,counts.Values.Sum()))
                 throw new InvalidDataException("Materialwert zu niedrig für zulässigen Rückkauf · "+kind);
             book.Plans.Add(kind,new(spec with{Name="Baustelle · "+spec.Name,Price=0,
                 Benefit="Die Einrichtung wird erst nach der letzten Bauphase nutzbar."},phases,counts,price));

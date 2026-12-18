@@ -13,6 +13,7 @@ if(args is ["--logik-personal",..var crewRest]){LogicAudit.Run(crewRest.Length>0
 if(args is ["--logik-alt",..var oldRest]){var (oldNotes,oldSummary)=LogicAudit.Legacy(oldRest.Length>0?int.Parse(oldRest[0]):150);foreach(var n in oldNotes)Console.WriteLine("BEFUND "+n);Console.WriteLine(oldSummary);return;}
 if(args is ["--logik-versicherung"]){var n=LogicAudit.Insured();Console.WriteLine(n);return;}
 if(args is ["--logik-kurz"]){LogicAudit.Check();return;}
+if(args is ["--preisschutz"]){PriceGuard.Report();return;}
 if(args is ["--logik",..var logikRest]){LogicAudit.Run(logikRest.Length>0?int.Parse(logikRest[0]):6,logikRest.Length>1?int.Parse(logikRest[1]):600,logikRest.Length>2?uint.Parse(logikRest[2]):1);return;}
 if(args.Contains("--habitat")){HabitatTests.Run();return;}
 if(args is ["--habitat-years",var horizon]){HabitatTests.Years(int.Parse(horizon));return;}
@@ -130,3 +131,4 @@ OverviewTests.Run();
 RuleTests.Run();
 CauseTests.Run();
 LogicAudit.Check();
+PriceGuard.Check();

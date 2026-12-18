@@ -19,7 +19,11 @@ public sealed partial class Valley
     public static readonly int[] OfferSteps=[10,15,20];
     // Every reduction a receipt may carry, including none.
     static readonly int[] PriceSteps=[0,..OfferSteps,ClearancePercent];
+    internal static IReadOnlyList<int> ReceiptSteps=>PriceSteps;
     public static int MaxReduction=>PriceSteps.Max();
+    // BP-115.03 · The largest reduction a department can ever see. A clearance only reaches ranges that leave the
+    // shelves for a season, so a department on sale all year has at most the largest offer day.
+    public static int MaxReductionFor(SupplyKind kind)=>OfferSeasons(kind).Count==4?OfferSteps.Max():MaxReduction;
 
     int CalendarOf(int day)=>F.Calendar+day-F.Day;
     int SeasonOn(int day)=>Math.Max(0,CalendarOf(day))/F.Options.Length%4;
@@ -83,7 +87,7 @@ public sealed partial class Valley
     public int Off(string key)=>BargainFor(key)?.Percent??0;
     // Words the catalogue search finds while the reduction runs, with a leading blank.
     public string OfferTerms(string key)=>BargainFor(key) is {} b?b.Clearance?" Angebot Rabatt reduziert Saisonschluss":" Angebot Rabatt reduziert Angebotstage":"";
-    static decimal Reduced(decimal amount,int percent)=>percent==0?amount:Euro.Round(amount*(100-percent)/100);
+    internal static decimal Reduced(decimal amount,int percent)=>percent==0?amount:Euro.Round(amount*(100-percent)/100);
     // What the till charges today. Quantity discounts are part of the list price, an offer comes on top.
     public decimal ShelfPrice(string key,int units)=>Reduced(ListPrice(key,units),Off(key));
     // A stored receipt line was paid at the list price or on an offer day.
