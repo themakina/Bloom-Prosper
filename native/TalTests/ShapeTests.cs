@@ -38,7 +38,7 @@ public static class ShapeTests
                 shape.Roots(plants).All(p=>shape.Contains(p.X,p.Y)),"Anzahl und tatsächliche Kontur der Pflanzen");
             Check(v.Order("water",site.At).Ok,"Wasser holen");
             for(int n=0;n<10000&&v.Busy;n++)v.Advance(.1);
-            Check(!v.Busy&&v.Game.Moisture(tile)==100&&v.S.Water.Total==decimal.Ceiling((decimal)area*250)/100,"Wasser je Fläche "+v.S.Water.Total);
+            Check(!v.Busy&&v.Game.Moisture(tile)==100&&v.S.Water.Total==decimal.Ceiling(Bloom.Decimals.From(area)*250)/100,"Wasser je Fläche "+v.S.Water.Total);
             Check(v.Finish().Ok,"Wachstumsnacht");v=ValleyStore.Decode(ValleyStore.Encode(v));
             Check(v.History(v.F.Find(site.Id)!)?.Shoots?.Length==plants*4,"Individuelle Pflanzengesundheit");
             if(style==PlotStyle.Oval){

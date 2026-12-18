@@ -79,8 +79,8 @@ public sealed class Irrigation
 
     // A reference bed holds 10 l at saturation. Scale the volume per
     // moisture point and draw whole centilitres from the same water ledger.
-    static decimal ToLitres(Tile bed,decimal points)=>decimal.Ceiling(Math.Max(0,points)*(decimal)bed.SquareMetres*2.5m)/100m;
-    public static decimal After(Tile bed,decimal litres)=>Math.Min(100m,decimal.Floor((bed.Soil.ExactMoisture+litres*40m/(decimal)bed.SquareMetres)*10m+.00000001m)/10m);
+    static decimal ToLitres(Tile bed,decimal points)=>decimal.Ceiling(Math.Max(0,points)*Decimals.From(bed.SquareMetres)*2.5m)/100m;
+    public static decimal After(Tile bed,decimal litres)=>Math.Min(100m,decimal.Floor((bed.Soil.ExactMoisture+litres*40m/Decimals.From(bed.SquareMetres))*10m+.00000001m)/10m);
     internal static decimal Missing(Tile bed){
         int points=Deficit(bed);
         return points==0?0:ToLitres(bed,points-bed.Soil.Centilitres*.1m);
@@ -129,7 +129,7 @@ public sealed class Irrigation
         }
         decimal start=bed.Soil.ExactMoisture;
         int goal=bed.Soil.Moisture+Deficit(bed);
-        return new(start,After(bed,apply),goal,need,apply,draw,Can+draw-apply,Well-draw){SquareMetres=(decimal)bed.SquareMetres};
+        return new(start,After(bed,apply),goal,need,apply,draw,Can+draw-apply,Well-draw){SquareMetres=Decimals.From(bed.SquareMetres)};
     }
 
     public decimal Water(Tile bed) => Water(bed,null);
@@ -200,7 +200,7 @@ public sealed class Irrigation
     }
     void Apply(Tile bed,decimal litres,WaterOrigin source,TrialBook? studies)
     {
-        decimal runoff=Math.Max(0,litres-(100-bed.Soil.ExactMoisture)*(decimal)bed.SquareMetres/40);
+        decimal runoff=Math.Max(0,litres-(100-bed.Soil.ExactMoisture)*Decimals.From(bed.SquareMetres)/40);
         decimal before=Quality?.AppliedCost??0;
         var mix=Consume(litres,source,bed.Id,runoff);
         studies?.Watered(bed.Id,litres,source==WaterOrigin.Tank,Quality==null?null:mix,Quality?.Seed??0,
