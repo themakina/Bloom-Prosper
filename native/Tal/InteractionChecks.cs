@@ -55,7 +55,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Schnell supply");yield return 0;Hit("Fortsetzen");yield return 0;  // ↳ Löst „Schnell supply“ im Test aus
         Must(Selection is {Radius:2,Step:3}&&V.F.Money==32,"Unterbrochene Planung");  // ↳ Prüft „Unterbrochene Planung“
         Hit("Leeren");yield return 0;  // ↳ Löst „Leeren“ im Test aus
-        Hit("Beete");yield return 0;Plot(-5,0,10,5);  // ↳ Löst „Beete“ im Test aus
+        Hit("Beete");yield return 0;Hit("Rechteck");yield return 0;Plot(-5,0,10,5);  // ↳ Wählt „Beete“ und lässt die Ansicht aktualisieren.
         foreach(var f in Hold(7))yield return f;  // ↳ Verarbeitet jedes f aus Hold(7)
         int n=BedPreview!.Ready.Count;  // ↳ Initialisiert n mit BedPreview!.Ready.Count
         Ui.Widget<HSlider>("rows").Value=1;yield return 0;  // ↳ Setzt Ui.Widget<HSlider>("rows")… auf 1

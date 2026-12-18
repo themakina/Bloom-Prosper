@@ -4,14 +4,38 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
+    void BrushRing(){  // ↳ Deklariert void BrushRing
+        if(App.Hover is not Cell c||Covered(GetLocalMousePosition()))return;  // ↳ Prüft die Bedingung (App.Hover is not Cell…
+        Vector2[] edge=new Vector2[41];  // ↳ Reserviert die Punkte für einen geschlossenen Pinselring.
+        for(int i=0;i<edge.Length;i++){  // ↳ Steuert die Schleife mit int i=0;i<edge.Length;i++)
+            var offset=Vector2.FromAngle(i*Mathf.Tau/40)*(App.BrushRadius+.5f);  // ↳ Ermittelt offset für BrushRing.
+            var p=View.OnGround(new(c.X+.5f+offset.X,.22f,c.Z+.5f+offset.Y));  // ↳ Ermittelt p für BrushRing.
+            if(View.Eye.IsPositionBehind(p))return;  // ↳ Prüft die Bedingung (View.Eye.IsPositionBehind(p))return;
+            edge[i]=View.Eye.UnprojectPosition(p);  // ↳ Setzt edge[i] auf View.Eye.UnprojectPosition(p);
+        }  // ↳ Ende von BrushRing
+        DrawPolyline(edge,Pine,4,true);  // ↳ Zeichnet die Orientierungshilfe in der Weltansicht.
+        DrawPolyline(edge,App.Removing?Coral:Milk,2,true);  // ↳ Zeichnet die Orientierungshilfe in der Weltansicht.
+        if(App.Removing)DrawLine(edge[5],edge[25],Coral,2,true);  // ↳ Prüft die Bedingung (App.Removing)DrawLine(edge[5],edge[25],Coral,2…
+    }  // ↳ Ende von BrushRing
     void SketchMarks()  // ↳ Definiert die Aktion SketchMarks
     {  // ↳ Beginn von SketchMarks
+        if(App.RoundBrush)BrushRing();  // ↳ Prüft die Bedingung (App.RoundBrush)BrushRing();
         if(App.Tool=="mowbrush"){  // ↳ Führt den Zweig aus, wenn App.Tool=="mowbrush"
-            foreach(var p in App.RoadPreview)Boundary(p.X,p.Z,1,1,Mint,.34f,1.8f);  // ↳ Verarbeitet jedes p aus App.RoadPreview
+            foreach(var p in App.Spared)Boundary(p.X,p.Z,1,1,Ochre,.18f,1.3f);  // ↳ Steuert die Schleife mit var p in…
+            var grass=App.RoadPreview.ToHashSet();  // ↳ Ermittelt grass für SketchMarks.
+            foreach(var p in grass){  // ↳ Steuert die Schleife mit var p in grass)
+                int edges=(grass.Contains(p.Offset(0,-1))?0:1)|(grass.Contains(p.Offset(1,0))?0:2)|  // ↳ Setzt edges auf (grass.Contains(p.Offset(0,-1))?0:…
+                    (grass.Contains(p.Offset(0,1))?0:4)|(grass.Contains(p.Offset(-1,0))?0:8);  // ↳ Blendet auch die gemeinsamen Süd- und Westkanten aus.
+                Boundary(p.X,p.Z,1,1,App.RoadOK?Mint:Coral,.34f,1.8f,edges:edges);  // ↳ Ruft Boundary auf.
+            }  // ↳ Ende von SketchMarks
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung App.Tool=="mowbrush"
         if(App.Tool=="hoe"){  // ↳ Führt den Zweig aus, wenn App.Tool=="hoe"
             if(App.BedPreview is not {} beds)return;  // ↳ Beendet den Aufruf, falls App.BedPreview is not {} beds
+            if(beds.Painted is {} fields){  // ↳ Prüft die Bedingung (beds.Painted is {} fields)
+                foreach(var field in fields)MarkForm(field,beds.Skipped.Contains(field.Anchor)?Coral:Mint,.38f,2,App.RaisedBeds);  // ↳ Steuert die Schleife mit var field in…
+                return;  // ↳ Beendet den Aufruf.
+            }  // ↳ Ende von SketchMarks
             if(beds.Form is {} shape){  // ↳ Führt den Zweig aus, wenn beds.Form is {} shape
                 MarkForm(shape,beds.Ready.Count==1?Mint:Coral,.32f,2,App.RaisedBeds);  // ↳ Ruft MarkForm auf
                 return;  // ↳ Beendet den Aufruf
@@ -60,17 +84,26 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Side("Garten   /   Handarbeit","Beete anlegen",630);  // ↳ Ruft Side auf
         void Form(float x,int y,int w,string label,PlotStyle layout,string tip){  // ↳ Definiert die lokale Funktion Form
             ChoiceButton(x,y,w,37,label,()=>{  // ↳ Ruft ChoiceButton auf
-                App.ResetDrawing();App.Layout=layout;App.PlanTurn=0;  // ↳ Ruft App.ResetDrawing auf
+                if(App.Layout==layout){App.Eraser=false;App.UpdateDraft();return;}  // ↳ Prüft die Bedingung (App.Layout==layout){App.Eraser=false;App.Update…
+                App.ResetDrawing();App.Layout=layout;App.Eraser=false;App.NoteTime=0;App.PlanTurn=0;  // ↳ Ruft App.ResetDrawing auf.
             },App.Layout==layout,size:15,advice:tip);  // ↳ Ende von anonyme Funktion
         }  // ↳ Ende von Form
-        Form(Left,224,83,"Rechteck",PlotStyle.Rectangle,"Eine Gruppe aus 2 × 2 m großen Beeten aufziehen.");  // ↳ Ruft Form auf
-        Form(Left+88,224,83,"Pinsel",PlotStyle.Marks,"Mehrere getrennte Beetgruppen markieren. Umschalt entfernt Stellen.");  // ↳ Ruft Form auf
-        Form(Left+176,224,83,"Umriss",PlotStyle.Outline,"Eine geschlossene Fläche mit einzelnen Beeten füllen.");  // ↳ Ruft Form auf
-        Form(Left+264,224,83,"Punkte",PlotStyle.Corners,"Nur vollständige 2 × 2 m große Beete innerhalb der Ecken.");  // ↳ Ruft Form auf
-        Form(Left,269,113,"Rund / Oval",PlotStyle.Oval,"Ein Beet aufziehen. Gleiche Breite und Höhe ergeben einen Kreis.");  // ↳ Ruft Form auf
-        Form(Left+117,269,113,"Dreieck",PlotStyle.Triangle,"Ein Dreieck aufziehen. Beginne auf der Seite der Spitze.");  // ↳ Ruft Form auf
-        Form(Left+234,269,113,"Freiform",PlotStyle.Polygon,"Ein einziges Beet mit eigenen Ecken. Auch nach innen versetzte Ecken sind möglich.");  // ↳ Ruft Form auf
-        if(App.SingleBed){  // ↳ Führt den Zweig aus, wenn App.SingleBed
+        Form(Left,224,83,"Pinsel",PlotStyle.Paint,"Direkt malen. Nur die Spur wird Beet. Du kannst mehrfach ansetzen.");  // ↳ Zeigt „Pinsel“ mit der zugehörigen Bedienaktion.
+        Form(Left+88,224,83,"Rechteck",PlotStyle.Rectangle,"Eine Gruppe aus 2 × 2 m großen Beeten aufziehen.");  // ↳ Zeigt „Rechteck“ mit der zugehörigen Bedienaktion.
+        Form(Left+176,224,83,"Gruppen",PlotStyle.Marks,"2 × 2 m große Beete stempeln. Ein weiterer Klick entfernt einen Stempel.");  // ↳ Zeigt „Gruppen“ mit der zugehörigen Bedienaktion.
+        Form(Left+264,224,83,"Umriss",PlotStyle.Outline,"Eine geschlossene Fläche mit einzelnen Beeten füllen.");  // ↳ Zeigt „Umriss“ mit der zugehörigen Bedienaktion.
+        Form(Left,269,83,"Oval",PlotStyle.Oval,"Für einen Kreis gleich breit und hoch ziehen. Sonst entsteht ein Oval.");  // ↳ Zeigt „Oval“ mit der zugehörigen Bedienaktion.
+        Form(Left+88,269,83,"Dreieck",PlotStyle.Triangle,"Von der Spitze zur Grundseite ziehen.");  // ↳ Zeigt „Dreieck“ mit der zugehörigen Bedienaktion.
+        Form(Left+176,269,83,"Freiform",PlotStyle.Polygon,"Ein einzelnes Beet mit eigenen Ecken zeichnen.");  // ↳ Zeigt „Freiform“ mit der zugehörigen Bedienaktion.
+        Form(Left+264,269,83,"Punkte",PlotStyle.Corners,"Nur vollständige 2 × 2 m große Beete innerhalb der Ecken.");  // ↳ Zeigt „Punkte“ mit der zugehörigen Bedienaktion.
+        if(App.PaintBed){  // ↳ Prüft die Bedingung (App.PaintBed)
+            RangeField("brush","Breite",Left,321,Span,2*App.BrushRadius+1,1,2*FieldBrush.Limit+1,n=>App.SetBrush((n-1)/2),"m",2,hint:"1 m für die feinste Spitze. Strg + Mausrad ändert die Breite für den nächsten Zug.");  // ↳ Zeigt „Breite“ mit der zugehörigen Bedienaktion.
+            ChoiceButton(Left,369,168,37,"Malen",()=>{if(App.Eraser)App.ToggleEraser();},!App.Eraser,size:16);  // ↳ Zeigt „Malen“ mit der zugehörigen Bedienaktion.
+            ChoiceButton(Left+178,369,169,37,"Radierer",()=>{if(!App.Eraser)App.ToggleEraser();},App.Eraser,size:16);  // ↳ Zeigt „Radierer“ mit der zugehörigen Bedienaktion.
+            Button(Left,413,168,37,"Rückgängig",()=>App.StepPoint(false),blocked:App.HasUndo?null:"Zeichne den ersten Strich.",size:16);  // ↳ Zeigt „Rückgängig“ mit der zugehörigen Bedienaktion.
+            Button(Left+178,413,169,37,"Wiederholen",()=>App.StepPoint(true),blocked:App.HasRedo?null:"Nimm zuerst einen Strich zurück.",size:16);  // ↳ Zeigt „Wiederholen“ mit der zugehörigen Bedienaktion.
+            Hint(App.Eraser?"Ziehe über die Markierung. Mit Malen ergänzt du wieder Fläche.":"Linke Taste halten und malen. Hebe für getrennte Beete zwischendurch ab.",Left,462,Span,Green,16,20);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
+        }else if(App.SingleBed){  // ↳ Wechselt zum Alternativzweig.
             T("Ein zusammenhängendes Beet",Left,338,Span,20,Green,false,true);  // ↳ Zeichnet den Text „Ein zusammenhängendes Beet“
             Hint(App.Nodes?"Ecken anklicken und ziehen. Entf löscht die markierte Ecke. Die letzte Kante schließt sich automatisch.":  // ↳ Ruft Hint auf
                 App.Layout==PlotStyle.Oval?"Ziehe Breite und Höhe auf. Für einen Kreis wähle gleiche Maße.":"Von der Spitze zur Grundseite ziehen. +90° dreht das Beet. Für ein schiefes Dreieck mit Freiform drei Ecken setzen.",  // ↳ Verknüpft die Teilausdrücke mit ==
@@ -89,10 +122,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Box(Left,562,Span,62,Pine,13);  // ↳ Ruft Box auf
         var plan=App.BedPreview;  // ↳ Initialisiert plan mit App.BedPreview
         int nBeds=plan?.Ready.Count??0;  // ↳ Initialisiert nBeds mit plan?.Ready.Count oder ersatzweise 0
-        T(plan?.Form is {} form?$"{form.Width} × {form.Depth} m · {form.Area:0.##} m² · 1 Beet":  // ↳ Ruft T auf
+        T(App.PaintBed?$"{plan?.Area??0:0.##} m² · {nBeds} bereit · {plan?.Skipped.Count??0} gesperrt":plan?.Form is {} form?$"{form.Width} × {form.Depth} m · {form.Area:0.##} m² · 1 Beet":  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
             $"{nBeds*4} m² · {nBeds} Saatportionen · {plan?.Skipped.Count??0} ausgelassen",Left+12,580,323,15,Milk);  // ↳ Ergänzt die Argumente von T
         T(BedTradeoff(App.RaisedBeds),Left+12,605,323,15,Sub);  // ↳ Ruft T auf
-        Hint(App.SingleBed?(App.ShapeError!=""?App.ShapeError:plan?.Hint is {Length:>0} reason?reason:"Grün passt. Rot markiert eine gesperrte Fläche."):  // ↳ Ruft Hint auf
+        bool stop=App.PaintBed&&plan?.Hint.Length>0;  // ↳ Setzt stop auf App.PaintBed&&plan?.Hint.Length>0;
+        Hint(App.PaintBed?(stop?plan!.Hint:App.Draft==null?"Strg + Mausrad ändert die Größe. Umschalt entfernt.":"Enter legt die Beete an. Strg + Z nimmt einen Strich zurück."):App.SingleBed?(App.ShapeError!=""?App.ShapeError:plan?.Hint is {Length:>0} reason?reason:"Grün passt. Rot markiert eine gesperrte Fläche."):  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
             App.Brush?"Ziehen ergänzt. Klick auf Markierung oder Umschalt + Ziehen entfernt. Strg + Z macht rückgängig.":  // ↳ Ergänzt die Argumente von Hint
             App.Nodes?"Nur ganze Beete passen in den Umriss. Entf löscht die gewählte Ecke.":  // ↳ Ergänzt die Argumente von Hint
             App.Draft!=null?"Abstände bis zur Bestätigung anpassen. Aussaat separat unter Saatgut.":  // ↳ Verknüpft die Teilausdrücke mit !=
@@ -101,7 +135,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(Left,689,101,43,"Lösen",App.ResetDrawing,  // ↳ Bietet „Lösen“ als Aktion an
             blocked:(App.Draft!=null)?null:"Zeichne zuerst den Verlauf.",size:16);  // ↳ Übergibt (App.Draft!=null)?null:"Zeichne zuerst den…
         Button(Left+111,689,236,43,"Beete anlegen",App.ConfirmStroke,  // ↳ Bietet „Beete anlegen“ als Aktion an
-            blocked:(App.Draft!=null&&nBeds>0)?null:"Markiere einen freien Platz auf deiner Wiese.",primary:true);  // ↳ Übergibt (App.Draft!=null&&nBeds>0)?null:"Markiere…
+            blocked:stop?plan!.Hint:(App.Draft!=null&&nBeds>0)?null:"Markiere einen freien Platz auf deiner Wiese.",primary:true);  // ↳ Legt den Eintrag blocked fest.
     }  // ↳ Ende von GardenPanel
 
     void LaneControls()  // ↳ Definiert die Aktion LaneControls
@@ -146,7 +180,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             var plan=App.BedPreview;  // ↳ Initialisiert plan mit App.BedPreview
             int blocked=plan?.Skipped.Count??0;  // ↳ Initialisiert blocked mit plan?.Skipped.Count oder ersatzweise 0
             issue=blocked>0;  // ↳ Setzt issue auf blocked>0
-            hint=issue?$"{blocked} ausgelassen   ·   {plan!.Hint}":"Die Figur legt die Beete von Hand an. Orange zeigt offene Arbeiten.";  // ↳ Setzt hint auf je nach issue entweder $"{blocked}… oder "Die Figur legt…
+            hint=App.PaintBed?(plan?.Hint is {Length:>0} why?why:App.Draft==null?"Ziehe mit der linken Maustaste. Mehrere Striche sind möglich.":"Weiterzeichnen oder mit Enter anlegen. Umschalt radiert.") : issue?$"{blocked} ausgelassen   ·   {plan!.Hint}":"Die Figur legt die Beete von Hand an. Orange zeigt offene Arbeiten.";  // ↳ Setzt hint auf App.PaintBed?(plan?.Hint is…
             detail=plan==null?"Boden auswählen":$"{plan.Ready.Count} "+(plan.Ready.Count==1?"Beet":"Beete")+$"   ·   {plan.Area:0.##} m²";  // ↳ Setzt detail auf je nach plan==null entweder "Boden auswählen" oder $"{plan.Ready…
         }  // ↳ Ende von Alternativzweig
         if(App.Nodes)PointTools(ref detail,ref hint,ref issue);  // ↳ Ruft PointTools auf, falls App.Nodes

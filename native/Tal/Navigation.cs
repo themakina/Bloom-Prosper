@@ -108,8 +108,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             // Ungelesene Entdeckungen sind kein gewählter Bereich. Sie bitten um Aufmerksamkeit.
             if(App.News.Any(n=>!n.Read&&n.Kind==BulletinKind.Discovery))Attend("Möglichkeiten");  // ↳ Ruft Attend mit "Möglichkeiten" auf, falls App.News.Any(n=>!n.Read&&n.Kind=…
             Link("unlock","Möglichkeiten","Möglichkeiten",()=>OpenJourney());  // ↳ Ruft Link auf
-            Link("mow","Rasen mähen","Rasen mähen",()=>App.SwitchTool(App.Tool is "mow" or "mowbrush"?"look":"mow"),App.Tool is "mow" or "mowbrush",  // ↳ Ruft Link auf
-                help:"Rechteck ziehen oder Pinsel für freie Striche wählen. Mäht nur eigenen Rasen. Esc beendet die Auswahl.");  // ↳ Übergibt "Rechteck ziehen oder Pinsel für freie…
+            Link("mow","Rasen mähen","Rasen mähen",()=>App.SwitchTool(App.Tool is "mow" or "mowbrush"?"look":"mowbrush"),App.Tool is "mow" or "mowbrush",  // ↳ Ruft Link auf.
+                help:"Linke Taste halten und malen. Größe mit Strg + Rad ändern. Erst Jetzt mähen startet die Arbeit.");  // ↳ Legt den Eintrag help fest.
             Link("land","Gelände","Gelände",()=>App.StartMenu("terrain"),App.Tool=="terrain","terrain");  // ↳ Ruft Link auf
             Link("rain","Regenstation","Regenstation",()=>App.StartMenu("station"),App.Panel=="station","station");  // ↳ Ruft Link auf
             Link("home","Betrieb","Hofverwaltung",()=>App.Open("farm"),key:"farm");  // ↳ Ruft Link auf

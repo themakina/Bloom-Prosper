@@ -307,7 +307,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var style in new[]{PlotStyle.Oval,PlotStyle.Triangle,PlotStyle.Polygon}){  // ↳ Verarbeitet jedes style aus new[]{PlotStyle.Oval,PlotStyle.Triangle…
             LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
             Hit("Beete");yield return 0;  // ↳ Löst „Beete“ im Test aus
-            Hit(style==PlotStyle.Oval?"Rund / Oval":style==PlotStyle.Triangle?"Dreieck":"Freiform");yield return 0;  // ↳ Ruft Hit auf
+            Hit(style==PlotStyle.Oval?"Oval":style==PlotStyle.Triangle?"Dreieck":"Freiform");yield return 0;  // ↳ Ruft Hit auf
             Hit("Hochbeet");yield return 0;  // ↳ Löst „Hochbeet“ im Test aus
             Draft=style==PlotStyle.Polygon?[new(0,0),new(4,0),new(4,1),new(1,1),new(1,4),new(0,4)]:[new(0,0),new(3,3)];  // ↳ Setzt Draft auf je nach style==PlotStyle.Polygon entweder [new(0,0),new(4,0… oder [new(0,0),new(3,3…
             UpdateDraft();yield return 0;  // ↳ Ruft UpdateDraft auf
@@ -376,7 +376,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK BEETKONTUR · Kreis, Dreieck und L als einzelne Hochbeete, Vorschau, Vorlage laden, Wurzeln, Höhenkontakt, Schnitt und bestätigtes Entfernen");  // ↳ Gibt "OK BEETKONTUR · Kreis, Dreieck… aus
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
         World.Focus(new(2,0,1),20);World.Pitch=.87f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Ruft World.Focus auf
-        Hit("Beete");yield return 0;Hit("Pinsel");yield return 0;  // ↳ Löst „Beete“ im Test aus
+        Hit("Beete");yield return 0;Hit("Gruppen");yield return 0;  // ↳ Wählt „Beete“ und lässt die Ansicht aktualisieren.
         Plot(0,0,2,0);yield return 0;Plot(4,2);yield return 0;  // ↳ Ruft Plot auf
         Must(BedPreview?.Ready.Count==3,"Zwei getrennte Beetstriche");  // ↳ Prüft „Zwei getrennte Beetstriche“
         Plot(4,2);yield return 0;  // ↳ Ruft Plot auf
@@ -397,27 +397,32 @@ public partial class Main  // ↳ Definiert die Klasse Main
 
     IEnumerable<int> BedStyleChecks()  // ↳ Definiert BedStyleChecks mit Rückgabetyp IEnumerable<int>
     {  // ↳ Beginn von BedStyleChecks
-        LoadWorld(Valley.Create(263));  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
-        yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
-        Hit("Beete");yield return 0;  // ↳ Löst „Beete“ im Test aus
-        Must(!RaisedBeds,"Neue Beete zunächst ebenerdig");  // ↳ Prüft „Neue Beete zunächst ebenerdig“
-        Hit("Hochbeet");Draft=[new(0,0)];UpdateDraft();yield return 0;  // ↳ Löst „Hochbeet“ im Test aus
-        Hit("Vormerken");yield return 0;  // ↳ Löst „Vormerken“ im Test aus
-        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ruft LoadWorld auf
-        Hit("Beete");yield return 0;Hit("Phase öffnen");yield return 0;  // ↳ Löst „Beete“ im Test aus
-        Must(RaisedBeds&&V.Phase(0) is {Raised:true},"Hochbeet als Vorlage");  // ↳ Prüft „Hochbeet als Vorlage“
-        Hit("Beete anlegen");yield return 0;  // ↳ Löst „Beete anlegen“ im Test aus
-        Must(V.Player.Jobs.Single().Raised,"Bauart im Auftrag");  // ↳ Prüft „Bauart im Auftrag“
-        Drain();yield return 0;  // ↳ Ruft Drain auf
-        var bed=V.At(new(0,0))!;  // ↳ Initialisiert bed mit V.At(new(0,0))!
-        Must(bed.Raised,"Hochbeet angelegt");  // ↳ Prüft „Hochbeet angelegt“
-        Inspect(bed.Id,true);yield return 0;  // ↳ Ruft Inspect auf
-        float high=World.Contact(1,1);  // ↳ Initialisiert high mit World.Contact(1,1)
-        Hit("Beet umbauen");yield return 0;  // ↳ Löst „Beet umbauen“ im Test aus
-        Must(V.By(bed.Id) is {Raised:false}&&Mathf.IsEqualApprox(high-World.Contact(1,1),.26f),"Zum ebenerdigen Beet");  // ↳ Prüft „Zum ebenerdigen Beet“
-        Hit("Beet umbauen");yield return 0;  // ↳ Löst „Beet umbauen“ im Test aus
-        Must(V.By(bed.Id) is {Raised:true}&&Mathf.IsEqualApprox(high,World.Contact(1,1)),"Zum Hochbeet");  // ↳ Prüft „Zum Hochbeet“
-        Open("");  // ↳ Ruft Open mit "" auf
+        foreach(bool paint in new[]{false,true}){  // ↳ Prüft die gleiche Höhenänderung beim Rechteck und beim runden Pinselabdruck.
+            LoadWorld(Valley.Create(263));  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
+            yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
+            Hit("Beete");yield return 0;  // ↳ Löst „Beete“ im Test aus
+            if(!paint){Hit("Rechteck");yield return 0;}  // ↳ Die frühere 2 × 2 m große Vergleichsfläche bleibt ein eigener Prüffall.
+            Must(!RaisedBeds,"Neue Beete zunächst ebenerdig");  // ↳ Prüft „Neue Beete zunächst ebenerdig“
+            Hit("Hochbeet");Draft=[new(0,0)];UpdateDraft();yield return 0;  // ↳ Löst „Hochbeet“ im Test aus
+            Hit("Vormerken");yield return 0;  // ↳ Löst „Vormerken“ im Test aus
+            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ruft LoadWorld auf
+            Hit("Beete");yield return 0;Hit("Phase öffnen");yield return 0;  // ↳ Löst „Beete“ im Test aus
+            Must(RaisedBeds&&V.Phase(0) is {Raised:true},"Hochbeet als Vorlage");  // ↳ Prüft „Hochbeet als Vorlage“
+            Hit("Beete anlegen");yield return 0;  // ↳ Löst „Beete anlegen“ im Test aus
+            Must(V.Player.Jobs.Single().Raised,"Bauart im Auftrag");  // ↳ Prüft „Bauart im Auftrag“
+            Drain();yield return 0;  // ↳ Ruft Drain auf
+            var bed=V.At(new(0,0))!;  // ↳ Initialisiert bed mit V.At(new(0,0))!
+            Must(bed.Raised,"Hochbeet angelegt");  // ↳ Prüft „Hochbeet angelegt“
+            Inspect(bed.Id,true);yield return 0;  // ↳ Ruft Inspect auf
+            float centre=paint?.5f:1f;  // ↳ Misst bei beiden Formen im Mittelpunkt der tatsächlich bebauten Fläche.
+            Must(paint==(bed.Form?.Style==PlotStyle.Paint),"Bauart nach dem Laden erhalten");  // ↳ Erkennt eine stillschweigende Rückkehr zum Rechteck.
+            float high=World.Contact(centre,centre);  // ↳ Initialisiert high mit World.Contact(centre,centre)
+            Hit("Beet umbauen");yield return 0;  // ↳ Löst „Beet umbauen“ im Test aus
+            Must(V.By(bed.Id) is {Raised:false}&&Mathf.IsEqualApprox(high-World.Contact(centre,centre),.26f),"Zum ebenerdigen Beet");  // ↳ Prüft „Zum ebenerdigen Beet“
+            Hit("Beet umbauen");yield return 0;  // ↳ Löst „Beet umbauen“ im Test aus
+            Must(V.By(bed.Id) is {Raised:true}&&Mathf.IsEqualApprox(high,World.Contact(centre,centre)),"Zum Hochbeet");  // ↳ Prüft „Zum Hochbeet“
+            Open("");  // ↳ Ruft Open mit "" auf
+        }  // ↳ Beide Formen wurden in beide Richtungen umgebaut.
         GD.Print("OK BEETART · Auswahl, Bauphase, Laden, Anlegen und Umbau in beide Richtungen");  // ↳ Gibt "OK BEETART · Auswahl, Bauphase,… aus
     }  // ↳ Ende von BedStyleChecks
 

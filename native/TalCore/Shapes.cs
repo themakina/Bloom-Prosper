@@ -1,7 +1,7 @@
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 // Brush coordinates always refer to actual metre cells, including on the negative side of the farm.
-public enum PlotStyle { Rectangle, Stroke, Outline, Corners, Marks, Oval, Triangle, Polygon }  // ↳ Definiert die Aufzählung PlotStyle
+public enum PlotStyle { Rectangle, Stroke, Outline, Corners, Marks, Oval, Triangle, Polygon, Paint }  // ↳ Hängt den Pinsel nach den bestehenden Werten an, damit ältere Vorlagen gültig bleiben.
 public static class Shapes  // ↳ Definiert die Klasse Shapes
 {  // ↳ Beginn von Shapes
     static IEnumerable<Cell> Segment(Cell from,Cell to)  // ↳ Definiert Segment mit Rückgabetyp IEnumerable<Cell>
@@ -104,7 +104,8 @@ public static class Shapes  // ↳ Definiert die Klasse Shapes
 public sealed record BedDraft(List<Cell> Ready,List<Cell> Skipped,string Hint)  // ↳ Definiert den Datensatz BedDraft
 {  // ↳ Beginn von BedDraft
     public BedOutline? Form {get;init;}  // ↳ Definiert die Eigenschaft Form vom Typ BedOutline?
-    public double Area=>Form?.Area??4*Ready.Count;  // ↳ Area liefert Form?.Area oder ersatzweise 4*Ready.Count
+    public BedOutline[]? Painted {get;init;}  // ↳ Ein freier Strich kann getrennte Flächen hinterlassen.
+    public double Area=>Painted?.Sum(b=>b.Area)??Form?.Area??4*Ready.Count;  // ↳ Rechnet alle tatsächlich gezeichneten Flächen zusammen.
 }  // ↳ Ende von BedDraft
 
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
@@ -140,7 +141,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public BedDraft InspectForm(BedOutline form){  // ↳ Definiert InspectForm mit Rückgabetyp BedDraft
         if(form.Problem!="")return new([],[],form.Problem);  // ↳ Liefert eine neue Instanz mit ([],[],form.Problem), falls form.Problem!=""
         var site=new Site(0,"bed",form.Anchor,0,0){Form=form};  // ↳ Initialisiert site mit ein neues Objekt vom Typ Site
-        string hint=Busy?"Schließe zuerst die laufenden Arbeiten ab.":"";  // ↳ Initialisiert hint mit je nach Busy entweder "Schließe zuerst… oder ""
+        bool follow=form.Style==PlotStyle.Paint&&Player.Jobs.Count>0&&Player.Jobs.All(j=>j.Tool=="hoe")&&Helper.Jobs.Count==0;  // ↳ Setzt follow auf form.Style==PlotStyle.Paint&&Playe…
+        string hint=Busy&&!follow?"Schließe zuerst die laufenden Arbeiten ab.":"";  // ↳ Erlaubt Folgestriche während der reinen Beetarbeit.
+        if(follow&&Player.Jobs.SelectMany(j=>j.BedSite(0).Cells()).Any(site.Has))hint="Hier ist bereits ein Beet geplant. Radiere die Überschneidung aus.";  // ↳ Prüft die Bedingung (follow&&Player.Jobs.SelectMany(j=>j.BedSite(0).…
         if(hint==""){  // ↳ Führt den Zweig aus, wenn hint==""
             var check=CheckSite(site);  // ↳ Initialisiert check mit CheckSite(site)
             if(!check.Ok)hint=check.Message;  // ↳ Setzt hint auf check.Message, falls !check.Ok
@@ -150,6 +153,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     public Bloom.Result PrepareBeds(IReadOnlyList<Cell> points,PlotStyle style,bool align=true,int rowGap=0,int bedGap=0,bool across=false,bool raised=false,int turn=0)  // ↳ Definiert PrepareBeds mit Rückgabetyp Bloom.Result
     {  // ↳ Beginn von PrepareBeds
+        if(style==PlotStyle.Paint)return PreparePaint(points,raised);  // ↳ Erneut gemeinsam prüfen und erst dann alle Inseln beauftragen.
         if(BedOutline.Individual(style)){  // ↳ Führt den Zweig aus, wenn BedOutline.Individual(style)
             var form=new BedOutline(style,points.ToArray(),turn);  // ↳ Initialisiert form mit ein neues Objekt vom Typ BedOutline
             var draft=InspectForm(form);  // ↳ Initialisiert draft mit InspectForm(form)

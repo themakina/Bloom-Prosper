@@ -157,6 +157,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print($"OK NACHWUCHS · drei Jahre · {World.BrushCount} Gehölze · Luftdetails {string.Join("/",measures)} · Wetterschutz und 147 Pflegehaltungen");  // ↳ Gibt $"OK NACHWUCHS · drei Jahre ·… aus
         LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
         Hit("Mehr");yield return 0;Hit("Rasen mähen");yield return 0;  // ↳ Löst „Mehr“ im Test aus
+        Must(Tool=="mowbrush"&&Panel=="","Pinsel direkt am Hof");  // ↳ Prüft „,“.
+        Hit("Mährechteck");yield return 0;  // ↳ Wählt „Mährechteck“ und lässt die Ansicht aktualisieren.
         Must(Tool=="mow"&&Panel=="","Mähwerkzeug direkt am Hof");  // ↳ Prüft „Mähwerkzeug direkt am Hof“
         Use(new(3,3),new(6,4));yield return 0;  // ↳ Ruft Use auf
         Must(V.Player.Jobs.Count==2&&V.Player.Jobs.SelectMany(Valley.MowingSquares).Count()==8,"Rasen in zwei Bahnen");  // ↳ Prüft „Rasen in zwei Bahnen“

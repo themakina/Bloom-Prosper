@@ -175,6 +175,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             foreach(var frame in MindDeskChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus MindDeskChecks()
             yield break;  // ↳ Beendet die Folge
         }  // ↳ Ende von Bedingung OS.GetCmdlineUserArgs().Contains…
+        if(OS.GetCmdlineUserArgs().Contains("--tal-gestalten")){foreach(var frame in PaintChecks())yield return frame;yield break;}  // ↳ Startet die Gestaltungsprobe auch einzeln mit echtem Hof und Mausereignissen.
         if(OS.GetCmdlineUserArgs().Contains("--tal-premium")){foreach(var frame in PremiumChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-schalter")){foreach(var frame in FaceChecks())yield return frame;FaceSummary();yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-grafik")){foreach(var frame in GraphicsChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
@@ -244,6 +245,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK Perspektiven · drei Ansichten, Richtungsregler, Norden und Rückkehr");  // ↳ Gibt "OK Perspektiven · drei… aus
         World.Focus(new(0,0,1),20);World.Pitch=.87f;World.Yaw=0;yield return 0;yield return 0;  // ↳ Ruft World.Focus auf
         Hit("Beete");yield return 0;  // ↳ Löst „Beete“ im Test aus
+        Hit("Rechteck");yield return 0;  // ↳ Für die Vergleichsmengen der folgenden Ernte ein klassisches Vier-Quadratmeter-Beet wählen.
         Plot(0,0);yield return 0;Hit("Beete anlegen");Drain();Must(V.F.Tiles.Count==1,"Hacke");yield return 0;  // ↳ Ruft Plot auf
         Hit("Saatgut");yield return 0;  // ↳ Löst „Saatgut“ im Test aus
         Hit("Radieschen");yield return 0;  // ↳ Löst „Radieschen“ im Test aus
@@ -302,6 +304,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             yield return 0;yield return 0;Shot("sale");  // ↳ Gibt 0 als nächsten Wert aus
         }  // ↳ Ende von Bedingung pictures
         foreach(int frame in NewFarmChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus NewFarmChecks()
+        foreach(int frame in PaintChecks())yield return frame;  // ↳ Prüft die neuen Werkzeuge auch im vollständigen Ablauf.
         foreach(int frame in SketchChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus SketchChecks()
         foreach(int frame in EarthChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus EarthChecks()
         foreach(int frame in InteractionChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus InteractionChecks()
