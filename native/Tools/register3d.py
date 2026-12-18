@@ -264,6 +264,10 @@ LOG.update(Pinselspiel='GartenpinselOval-Linux')  # ↳ Bindet die Pinselproben 
 PROBE_TYPES.update(Pinselspiel='Spiel')  # ↳ Kennzeichnet die Proben über die Eingabe des Clients.
 EVIDENCE.update(Pinselspiel='Gartenpinsel und Anleitung im Linux-Client ohne Bildausgabe')  # ↳ Trennt die Eingabeprobe von der Sichtprüfung.
 
+LOG.update(Bauspiel='Bauplanung-Linux')  # ↳ Bindet die neuen Bedienproben an den geprüften Spielcode.
+PROBE_TYPES.update(Bauspiel='Spiel')  # ↳ Die Proben verwenden das tatsächliche Baumenü des Spiels.
+EVIDENCE.update(Bauspiel='Kreisbogen, Drehpunkt und Kontexthilfe im Linux-Spiel')  # ↳ Kennzeichnet die neu geprüften Bauwerkzeuge.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

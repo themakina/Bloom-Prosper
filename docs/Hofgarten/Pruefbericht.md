@@ -1,5 +1,7 @@
 ## Befunde und Grenzen
 
+- BP-015.01, BP-017.01, BP-021.02 · [Bauplanung](https://github.com/themakina/Bloom-Prosper/blob/60a0b83798ad75534c0b21bd4a244a43d16103ca70a9b7b49f49f536b57a353c/docs/Weitental2/Tests31/Bauplanung-Linux.txt) mit 8616ec77. Mauseingabe, Radius und Kosten, genaue Mitte, Drehung, Wiedervorlage und Kontexthilfe im Spiel geprüft. Sichtprüfung offen.
+
 - BP-030.02, BP-046.03, BP-136.09 · [Freies Malen auf dem Hof](https://github.com/themakina/Bloom-Prosper/blob/465effe77149a2968b4c188772873a1d92dfd1b8f070f3cd0144b58803c2986a/docs/Weitental2/Tests31/GartenpinselOval-Linux.txt) mit ae4e8a27. Aufträge, Flächen, Laden und geführter Verkauf im Spiel geprüft. Persönliche Sichtprüfung und Bedienbeurteilung offen.
 
 - BP-103.05 und BP-103.10 · [Wiese ohne goldene Pollendreiecke](https://github.com/themakina/Bloom-Prosper/blob/08d6b5e717665eafda10096138f2cd58bf9163557c200031f069c5090c7dcd3e/docs/Weitental2/Tests31/WieseOhnePollendreiecke-Linux.txt) auf 476c5ef2. Auf der höchsten Grafikstufe enthält die Prüfszene 83 statt 683 Luftdetails. Wildbienen und Falter bleiben erhalten. Die Prüfung umfasst vier Stufen, die Windkarte und den unveränderten Speicherstand. Eine persönliche Sichtprüfung steht aus.
