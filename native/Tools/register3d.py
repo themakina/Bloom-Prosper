@@ -250,6 +250,8 @@ LOG.update(Griffkern='Beetgriff-Linux',Griffspiel='Beetgriff-Linux')  # ↳ Verk
 
 LOG.update(Zuchtkern='Saatwahl-Linux',Zuchtspiel='Saatwahl-Linux')  # ↳ Verknüpft die Proben für Mehr Auswahl in der Saatgutbank mit dem zugehörigen Linux-Lauf.
 
+LOG.update(Kettenkern='Frosthinweis-Linux',Kettenspiel='Frosthinweis-Linux',Einstiegkern='Frosthinweis-Linux',Einstiegspiel='Frosthinweis-Linux')  # ↳ Verknüpft die Proben für Frostwarnung in „Heute am Hof“ mit dem zugehörigen Linux-Lauf.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

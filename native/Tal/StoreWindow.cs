@@ -300,10 +300,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void StoreReceipt(CollectOrder? order,bool active,Action<string> select){  // ↳ Definiert die Aktion StoreReceipt
         var route=haul!;  // ↳ Initialisiert route mit haul!
         bool paid=order!=null;  // ↳ Initialisiert paid mit order!=null
+        // BP-065.23 · Die Ware geht vom Hauslager zum Markt. Erst die Übergabe bringt das Geld zurück.
+        bool giving=order?.Leg==CargoLeg.Back;  // ↳ Initialisiert giving mit order?.Leg==CargoLeg.Back
         var receipt=order?.Lines.ToArray()??checkout!.Lines;  // ↳ Initialisiert receipt mit order?.Lines.ToArray… oder ersatzweise checkout!.Lines
         int pages=Math.Max(1,(receipt.Length+3)/4);  // ↳ Initialisiert pages mit den größeren Wert aus (1,(receipt.Length+3)/4)
         basketPage=Math.Min(basketPage,pages-1);  // ↳ Setzt basketPage auf den kleineren Wert aus (basketPage,pages-1)
-        T(paid?"BEZAHLT   /   ABHOLUNG":"WARENKORB",1062,188,234,16,Green);  // ↳ Ruft T auf
+        T(giving?"RÜCKGABE   /   ZUM MARKT":paid?"BEZAHLT   /   ABHOLUNG":"WARENKORB",1062,188,234,16,Green);  // ↳ Ruft T auf
         Button(1301,170,69,36,"‹",()=>basketPage--,  // ↳ Bietet „‹“ als Aktion an
             blocked:(basketPage>0)?null:"Du bist am Anfang der Liste.");  // ↳ Übergibt (basketPage>0)?null:"Du bist am Anfang der…
         Button(1381,170,69,36,"›",()=>basketPage++,  // ↳ Bietet „›“ als Aktion an
@@ -313,22 +315,25 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(y>225)DrawLine(new(1068,y-3),new(1442,y-3),new Color(Edge,.34f),1);  // ↳ Ruft DrawLine auf, falls y>225
             var ink=RowFace(new(1060,y,390,37),"Position "+l.Key,()=>select(l.Key),l.Key==product);  // ↳ Initialisiert ink mit RowFace(new(1060,y,390,37),"Position "+l…
             T($"{l.Units} × {Valley.RangeGoods[l.Key].Name}",1074,y+19,246,16,ink);  // ↳ Ruft T auf
-            T(Euro.Show(l.Price),1311,y+19,128,16,ink,false,true,true);  // ↳ Ruft T auf
+            if(!giving)T(Euro.Show(l.Price),1311,y+19,128,16,ink,false,true,true);  // ↳ Ruft T auf, falls !giving
             y+=42;  // ↳ Ergänzt y um 42
         }  // ↳ Ende von Schleife über receipt.Skip(4*basketPage)…
         if(receipt.Length==0)Hint("Wähle links einen Artikel aus und setze ihn mit der gewünschten Stückzahl auf deine Liste.",1062,258,379,Fade,18,24);  // ↳ Ruft Hint auf, falls receipt.Length==0
         if(paid){  // ↳ Führt den Zweig aus, wenn paid
-            T($"{order!.Total()-order.Delivered-order.OnBoard} bereit   ·   {order.OnBoard} unterwegs   ·   {order.Delivered} am Hof",1061,417,388,17,Green,false,true);  // ↳ Ruft T auf
+            T(giving?$"{order!.Total()-order.Delivered-order.OnBoard} im Lager   ·   {order.OnBoard} unterwegs   ·   {order.Delivered} abgegeben":  // ↳ Ruft T auf
+                $"{order!.Total()-order.Delivered-order.OnBoard} bereit   ·   {order.OnBoard} unterwegs   ·   {order.Delivered} am Hof",1061,417,388,17,Green,false,true);  // ↳ Ergänzt die Argumente von T
         }else{  // ↳ Ende von Bedingung paid
             T($"{Metric(checkout!.Grams/1000d)} kg   ·   {Metric(checkout.Millilitres/1000d)} l   ·   {Euro.Show(checkout.Cost)}",1061,417,389,20,Green,false,true);  // ↳ Ruft T auf
         }  // ↳ Ende von Alternativzweig
         if(active){  // ↳ Führt den Zweig aus, wenn active
             var person=S.People[order!.Carrier];  // ↳ Initialisiert person mit S.People[order!.Carrier]
             T(person.Name+"   /   "+Valley.Label(person.Jobs[0].Tool),1061,472,389,18,Ink);  // ↳ Ruft T auf
-            Hint(order.OnBoard>0?"Beim Stoppen wird die aktuelle Ladung noch bis ans Haus gebracht.":"Ein Stopp lässt die Ware bezahlt am Markt.",1061,523,385,Fade,17,23);  // ↳ Ruft Hint auf
+            Hint(giving?order.OnBoard>0?"Beim Stoppen wird die aktuelle Ladung noch am Markt abgegeben.":"Ein Stopp lässt die Ware im Hauslager.":  // ↳ Ruft Hint auf
+                order.OnBoard>0?"Beim Stoppen wird die aktuelle Ladung noch bis ans Haus gebracht.":"Ein Stopp lässt die Ware bezahlt am Markt.",1061,523,385,Fade,17,23);  // ↳ Verknüpft die Teilausdrücke mit >
             Button(1061,613,388,45,"Tour verfolgen",()=>{App.Open("");View.Track(person);},true);  // ↳ Bietet „Tour verfolgen“ als Aktion an
             CancelButton(1061,676,388,45,"Weitere Wege stoppen",()=>{V.Cancel(person==V.Helper);App.Act(Bloom.Result.Yes(V.Message));RefreshCart();},control:"Einkauf stoppen",  // ↳ Ruft CancelButton auf
-                advice:order.OnBoard>0?"Die aktuelle Ladung kommt noch ans Haus. Der Rest bleibt bezahlt am Markt.":"Die Ware bleibt bezahlt am Markt. Du kannst die Abholung später neu starten.");  // ↳ Übergibt order.OnBoard>0?"Die aktuelle Ladung kommt…
+                advice:giving?order.OnBoard>0?"Die aktuelle Ladung wird noch abgegeben. Der Rest bleibt im Hauslager.":"Die Ware bleibt im Hauslager. Du kannst die Rückgabe später fortsetzen oder an der Ausgabe beenden.":  // ↳ Übergibt giving?order.OnBoard>0?"Die aktuelle…
+                    order.OnBoard>0?"Die aktuelle Ladung kommt noch ans Haus. Der Rest bleibt bezahlt am Markt.":"Die Ware bleibt bezahlt am Markt. Du kannst die Abholung später neu starten.");  // ↳ Verknüpft die Teilausdrücke mit >
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung active
         ChoiceButton(1061,447,182,41,"Selbst abholen",()=>{staffPickup=false;RefreshCart();},!staffPickup,size:16);  // ↳ Ruft ChoiceButton auf
@@ -367,14 +372,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             },  // ↳ Ende von anonyme Funktion
                 blocked:afford?null:$"Es fehlen {Bloom.Euro.Show(Valley.ShiftCost-F.Money)}. Prüfe die Hofkasse.",control:"Schicht buchen");  // ↳ Übergibt afford?null:$"Es fehlen {Bloom.Euro.Show…
         }else{  // ↳ Ende von Bedingung staffPickup&&!V.Shift
-            Hint(route.Block!=""?route.Block:staffPickup?$"Noch {4-S.Trips} Wege in Miras Schicht. Rest bleibt im Markt.":"Erst nach Entladung am Ziel ist die Ware nutzbar.",1061,612,386,Ink,17,22);  // ↳ Ruft Hint auf
+            Hint(route.Block!=""?route.Block:giving?"Das Geld kommt bei der Abgabe am Markt. Beenden kannst du die Rückgabe an der Ausgabe.":  // ↳ Ruft Hint auf
+                staffPickup?$"Noch {4-S.Trips} Wege in Miras Schicht. Rest bleibt im Markt.":"Erst nach Entladung am Ziel ist die Ware nutzbar.",1061,612,386,Ink,17,22);  // ↳ Ergänzt die Argumente von Hint
             if(route.Loads.Length>1)SwitchButton(1061,665,388,38,"Nur eine Fahrt",()=>oneLoad=!oneLoad,oneLoad,size:16,control:"Teilabholung",  // ↳ Ruft SwitchButton auf, falls route.Loads.Length>1
                 advice:oneLoad?"Es wird nur die erste Ladung geholt. Der Rest bleibt bezahlt am Markt.":"Alle Ladungen werden nacheinander geholt.");  // ↳ Übergibt oneLoad?"Es wird nur die erste Ladung…
-            Button(1061,718,388,48,"Abholung starten",()=>{  // ↳ Bietet „Abholung starten“ als Aktion an
+            Button(1061,718,388,48,giving?"Rückgabe fortsetzen":"Abholung starten",()=>{  // ↳ Bietet „Abholung starten“ als Aktion an
                 if(App.Act(V.CollectGoods(staffPickup,!oneLoad),true)){  // ↳ Führt den Zweig aus, wenn App.Act(V.CollectGoods(staffPickup…
                     App.Open("");View.Track(staffPickup?V.Helper:V.Player);  // ↳ Ruft App.Open mit "" auf
                 }  // ↳ Ende von Bedingung App.Act(V.CollectGoods…
-            },true,route.Block=="",control:"Abholung starten",advice:route.Block!=""?route.Block:"Ware wird erst am Ziel nutzbar.");  // ↳ Ende von anonyme Funktion
+            },true,route.Block=="",control:"Abholung starten",advice:route.Block!=""?route.Block:giving?"Die Ware geht vom Hauslager zum Markt.":"Ware wird erst am Ziel nutzbar.");  // ↳ Ende von anonyme Funktion
         }  // ↳ Ende von Alternativzweig
         T(V.JourneyName(order?.Leg??checkout!.Leg,order?.Yard??checkout!.Yard),1061,paid?796:828,385,15,Fade);  // ↳ Ruft T auf
     }  // ↳ Ende von StoreReceipt

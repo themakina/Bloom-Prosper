@@ -39,7 +39,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         double metres=0,seconds=0;  // ↳ Legt metres, seconds vom Typ double an
         var counter=AtCounter(after,yard);  // ↳ Initialisiert counter mit AtCounter(after,yard)
         ShoppingRoute FinishRoute(string block)=>new(yard,nextOnly,split,[..picks],[..path],counter,left,shortage,metres,seconds*ClockRate,block){Gaps=[..gaps]};  // ↳ Definiert die lokale Funktion FinishRoute
-        if(PendingPurchase!=null)return FinishRoute("Erst die bezahlte Bestellung abholen.");  // ↳ Liefert FinishRoute("Erst die bezahlte Bestellung…, falls PendingPurchase!=null
+        if(PendingPurchase!=null)return FinishRoute(OpenOrderBlock);  // ↳ Liefert FinishRoute(OpenOrderBlock), falls PendingPurchase!=null
         var target=ShoppingTarget(yard,nextOnly);  // ↳ Initialisiert target mit ShoppingTarget(yard,nextOnly)
         if(target.Count==0)return FinishRoute(yard>0?"Kein offener Baubedarf. Prüfe das Hauslager.":"Lege im Katalog Artikel auf die Einkaufsliste.");  // ↳ Liefert FinishRoute(yard>0?"Kein offener Baubedarf…, falls target.Count==0
         if(!FreeToShop)return FinishRoute("Erst den aktuellen Weg abschließen.");  // ↳ Liefert FinishRoute("Erst den aktuellen Weg…, falls !FreeToShop

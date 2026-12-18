@@ -959,18 +959,33 @@
           "platform": "Linux"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "6a02bde7dcb5685a7d1e096f242137ac93bd0f5f7050fdf4d2561e850fa33514",
+      "results": "f389131207aa463f81e77fb8f33b889d4c11e0041aca2d90f0630de6c2d1230d",
+      "supplement": [
+        "Saatwahl-Linux.txt"
+      ],
+      "parallel": {
+        "Saatwahl-Linux.txt": {
+          "code": "cc5f0379ea8173a86c5eb836b837d3cba4180712a2f1e65760a5c107e08cb13c",
+          "results": "fcf8482e92ec2707cf4e003e9f01c05b7ddf5a15db2ebf275cdb74ae2873b9b9",
+          "platform": "Linux"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "6a02bde7dcb5685a7d1e096f242137ac93bd0f5f7050fdf4d2561e850fa33514",
-  "results": "f389131207aa463f81e77fb8f33b889d4c11e0041aca2d90f0630de6c2d1230d",
+  "code": "99f4660f4ef84cb6e756dc34d070a99b530545c99427d1c3ce098010f4c03ac0",
+  "results": "b1d5fea356ca241403d21903690bc470521ddf965de3d41831fad703112ed8ac",
   "supplement": [
-    "Saatwahl-Linux.txt"
+    "Frosthinweis-Linux.txt"
   ],
   "parallel": {
-    "Saatwahl-Linux.txt": {
-      "code": "cc5f0379ea8173a86c5eb836b837d3cba4180712a2f1e65760a5c107e08cb13c",
-      "results": "fcf8482e92ec2707cf4e003e9f01c05b7ddf5a15db2ebf275cdb74ae2873b9b9",
+    "Frosthinweis-Linux.txt": {
+      "code": "a73a5fd0c296d89d2ad7d286e9be4431c86e645d66bd6b8de3c723f81daa24e3",
+      "results": "0695533456132b49d700081382f4533dd211bfb9cad06f686d21c3f951b3d89f",
       "platform": "Linux"
     }
   }

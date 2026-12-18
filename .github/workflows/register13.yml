@@ -15,8 +15,8 @@ jobs:
       run:
         shell: bash
     env:
-      STAND: 'b1d5fea356ca241403d21903690bc470521ddf965de3d41831fad703112ed8ac'
-      SOLL: 'f5e41baac88c67263bdab87cb0d1c36d54ae19a948b36594b13362d1277d68da'
+      STAND: 'd84c882782432ac33dfc9da14bdfd27d1b5649bfb8fb240afbb515c4b33c1139'
+      SOLL: '507f52b763f83c63126b38894fad500b1a02ed919d50d65aa0309c0d97699521'
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
     steps:
       - name: Geprüften Spielstand mit vollständiger Historie holen
@@ -55,7 +55,7 @@ jobs:
           test "$(git write-tree)" = "$SOLL"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Den Einstieg in den Frostschutz und die Wirksamkeit von Vlies belegen"
+          git commit -m "Rückgabe, Warenbestand und Erstattung im Register und in der Spielhilfe ergänzen"
           test "$(git rev-parse HEAD^{tree})" = "$SOLL"
           git log -1 --format='%H %T %P %ct'
           gh auth setup-git

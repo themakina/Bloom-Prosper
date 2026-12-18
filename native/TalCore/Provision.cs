@@ -68,6 +68,9 @@ public sealed class RetailLedger  // ↳ Definiert die Klasse RetailLedger
     // What the farm has ordered ahead from the suppliers, and whose vans came this morning (Preorders.cs).
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<Preorder>? Preorders;  // ↳ Legt Preorders vom Typ List<Preorder>? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<string>? Docked;  // ↳ Legt Docked vom Typ List<string>? an
+    // Noch gültige Belegpositionen und Erstattung für Ware auf dem Weg zum Markt (Returns.cs).
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<Bought>? Recent;  // ↳ Legt Recent vom Typ List<Bought>? an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<ReceiptLine>? Carried;  // ↳ Legt Carried vom Typ List<ReceiptLine>? an
 }  // ↳ Ende von RetailLedger
 
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
@@ -172,7 +175,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         decimal cost=lines.Sum(l=>l.Price);  // ↳ Initialisiert cost mit die Summe für lines
         int jars=0;  // ↳ Initialisiert jars mit 0
         decimal jarCost=0;  // ↳ Initialisiert jarCost mit 0
-        string? reason=PendingPurchase!=null?"Erst die bezahlte Bestellung abholen.":null;  // ↳ Initialisiert reason mit je nach PendingPurchase!=null entweder "Erst die… oder null
+        string? reason=PendingPurchase!=null?OpenOrderBlock:null;  // ↳ Initialisiert reason mit je nach PendingPurchase!=null entweder OpenOrderBlock oder null
         foreach(var l in lines){  // ↳ Verarbeitet jedes l aus lines
             var key=l.Key;var product=RangeGoods[key];  // ↳ Initialisiert key mit l.Key
             if(l.Units>(held?InCart(key):0))reason??=SeasonBlock(key) is {Length:>0} off?off:null;  // ↳ Setzt reason nur dann auf SeasonBlock(key) is…, wenn der Wert fehlt, falls l.Units>(held?InCart(key):0)
@@ -212,6 +215,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Schleife über q.Lines
         shop.Order=Manifest(q);shop.Order.Day=F.Day;  // ↳ Setzt shop.Order auf Manifest(q)
         shop.LastSlip=new(F.Day,[..q.Lines],q.Yard);  // ↳ Setzt shop.LastSlip auf eine neue Instanz mit (F.Day,[..q.Lines],q.Yard)
+        KeepReceipt(shop,q.Lines);  // ↳ Ruft KeepReceipt auf
         // A project has its own bill of materials. A personal list counts outstanding packs,
         // even when a walk picked them in a different order or only one cartload fitted.
         if(q.Yard==0&&shop.List.Count>0){  // ↳ Führt den Zweig aus, wenn q.Yard==0&&shop.List.Count>0
@@ -248,7 +252,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         double distance=0,time=0;  // ↳ Legt distance, time vom Typ double an
         HaulEstimate Done(string reason)=>new([..loads],limit,kg,litres,distance,time*ClockRate,reason);  // ↳ Definiert die lokale Funktion Done
         if(o==null||o.Lines.Count==0)return Done("Kein Einkauf vorgemerkt.");  // ↳ Liefert Done("Kein Einkauf vorgemerkt."), falls o==null||o.Lines.Count==0
-        if(draft!=null&&(!BasketValid(o.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList())||  // ↳ Liefert Done("Ungültige Transportposition."), falls draft!=null&&(!BasketValid(o.Lines…
+        if(draft!=null&&(!BasketValid(o.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList(),o.Leg==CargoLeg.Back)||  // ↳ Liefert Done("Ungültige Transportposition."), falls draft!=null&&(!BasketValid(o.Lines…
             o.Lines.Any(l=>(o.FromShop?ShelfPrice(l.Key,l.Units):0)!=l.Price)||FitsProject(o)!=""))return Done("Ungültige Transportposition.");  // ↳ Ruft o.Lines.Any auf
         if(o.Carrier>=0)return Done($"{S.People[o.Carrier].Name} ist bereits unterwegs.");  // ↳ Liefert Done($"{S.People[o.Carrier].Name} ist…, falls o.Carrier>=0
         var at=a.Next??a.At;  // ↳ Initialisiert at mit a.Next oder ersatzweise a.At
@@ -308,7 +312,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(route.Block!="")return No(route.Block);  // ↳ Ruft No mit route.Block auf, falls route.Block!=""
         var o=PendingPurchase!;  // ↳ Initialisiert o mit PendingPurchase!
         o.Repeat=repeat;StartLoad(staff?Helper:Player,o);  // ↳ Setzt o.Repeat auf repeat
-        Revision++;return Yes($"Abholung · {route.Loads[0].Units} Stück auf dem ersten Weg.");  // ↳ Erhöht Revision um eins
+        Revision++;return Yes($"{(o.Leg==CargoLeg.Back?"Rückgabe":"Abholung")} · {route.Loads[0].Units} Stück auf dem ersten Weg.");  // ↳ Erhöht Revision um eins
     }  // ↳ Ende von CollectGoods
     Cell PickupCell(CollectOrder o)=>o.InHall?Hall.Dock:Pickup(o).Door;  // ↳ PickupCell liefert je nach o.InHall entweder Hall.Dock oder Pickup(o).Door
     TaskOrder GoodsTask(bool load,int units){  // ↳ Definiert GoodsTask mit Rückgabetyp TaskOrder
@@ -335,11 +339,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var o=PendingPurchase;  // ↳ Initialisiert o mit PendingPurchase
         if(o==null||o.Carrier!=a.Id||a.At!=job.Goal||!ValidCollection(a,o))  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls o==null||o.Carrier!=a.Id||a.At!=job…
             throw new InvalidOperationException("Abholung und Auftrag passen nicht zusammen.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab
+        bool back=o.Leg==CargoLeg.Back;  // ↳ Initialisiert back mit o.Leg==CargoLeg.Back
         if(job.Tool=="collect_goods"){  // ↳ Führt den Zweig aus, wenn job.Tool=="collect_goods"
+            if(back)return LoadReturn(a,o,job);  // ↳ Liefert LoadReturn(a,o,job), falls back
             o.OnBoard=job.Units;PickUpParts(o);  // ↳ Setzt o.OnBoard auf job.Units
             return Yes($"{job.Units} Stück verladen · {JourneyName(o.Leg,o.Yard)}.");  // ↳ Ruft Yes auf
         }  // ↳ Ende von Bedingung job.Tool=="collect_goods"
-        foreach(var (line,before,count) in o.Slice(o.Delivered,o.OnBoard)){  // ↳ Setzt Handover fort
+        decimal refund=back?TakeBack(S.Retail!):0;  // ↳ Initialisiert refund mit je nach back entweder TakeBack(S… oder 0
+        if(!back)foreach(var (line,before,count) in o.Slice(o.Delivered,o.OnBoard)){  // ↳ Führt den Zweig aus, wenn !back
             var id=line.Key;  // ↳ Initialisiert id mit line.Key
             switch(RangeGoods[id].Kind){  // ↳ Wählt den Fall für RangeGoods[id].Kind
                 case SupplyKind.Küche:  // ↳ Behandelt den Wert SupplyKind.Küche
@@ -358,10 +365,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         o.Courier=false;o.Delivered+=o.OnBoard;o.OnBoard=0;o.Carrier=-1;o.Capacity=0;  // ↳ Setzt o.Courier auf false
         if(o.Delivered==o.Total()){  // ↳ Führt den Zweig aus, wenn o.Delivered==o.Total()
             S.Retail!.Order=null;  // ↳ Setzt S.Retail!.Order auf null
-            return Yes($"Einkauf eingelagert · alle {o.Total()} Stück sind jetzt nutzbar.");  // ↳ Ruft Yes auf
+            return Yes(back?$"Rückgabe abgeschlossen · {job.Units} Stück abgegeben · +{Euro.Show(refund)}.":  // ↳ Ruft Yes auf
+                $"Einkauf eingelagert · alle {o.Total()} Stück sind jetzt nutzbar.");  // ↳ Ergänzt die Argumente von Yes
         }  // ↳ Ende von Bedingung o.Delivered==o.Total()
         if(o.Repeat&&(a==Player||Shift&&S.Trips<4))StartLoad(a,o);else o.Repeat=false;  // ↳ Ruft StartLoad auf, falls o.Repeat&&(a==Player||Shift&&S.Trips<4)
-        return Yes($"{job.Units} Stück entladen · {o.Total()-o.Delivered} warten am Abholort.");  // ↳ Ruft Yes auf
+        return Yes(back?$"{job.Units} Stück zurückgegeben · +{Euro.Show(refund)} · {o.Total()-o.Delivered} warten im Hauslager.":  // ↳ Ruft Yes auf
+            $"{job.Units} Stück entladen · {o.Total()-o.Delivered} warten am Abholort.");  // ↳ Ergänzt die Argumente von Yes
     }  // ↳ Ende von Handover
     bool ValidCollection(Agent a,CollectOrder o){  // ↳ Definiert ValidCollection mit Rückgabetyp bool
         if(o.Capacity is not (HandLimit or BasketLimit or BarrowLimit)||o.Capacity>TransportLimit(a==Helper)||  // ↳ Liefert false, falls o.Capacity is not (HandLimit or…
@@ -375,12 +384,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(S.People.Any(a=>a.Jobs.Any(j=>SupplyJob(j.Tool))&&shop?.Order?.Carrier!=a.Id))return false;  // ↳ Liefert false, falls S.People.Any(a=>a.Jobs.Any(j=>SupplyJob…
         if(!ValidWorks()||!ValidCart()||!ValidNursery())return false;  // ↳ Liefert false, falls !ValidWorks()||!ValidCart(…
         if(shop==null)return true;  // ↳ Liefert true, falls shop==null
-        if(!ValidHall(shop)||!ValidSupply(shop)||!ValidPreorders(shop))return false;  // ↳ Liefert false, falls !ValidHall(shop)||!ValidSupply(shop…
+        if(!ValidHall(shop)||!ValidSupply(shop)||!ValidPreorders(shop)||!ValidReturns(shop))return false;  // ↳ Liefert false, falls !ValidHall(shop)||!ValidSupply(shop…
         if(shop.Since<1||shop.Since>F.Day||!BasketValid(shop.List)||!shop.Stars.All(RangeGoods.ContainsKey)||!Euro.Valid(shop.Capital)||shop.Installed<0)return false;  // ↳ Liefert false, falls shop.Since<1||shop.Since>F…
         Dictionary<string,int> waiting=[];  // ↳ Initialisiert waiting mit []
         if(shop.Order is {} o){  // ↳ Führt den Zweig aus, wenn shop.Order is {} o
             if(o.Day<shop.Since||o.Day>F.Day||o.Lines.Count==0||o.Lines.Count>RangeGoods.Count||  // ↳ Liefert false, falls o.Day<shop.Since||o.Day>F.Day||o.Lines…
-               !BasketValid(o.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList(),o.FromShop)||  // ↳ Ergänzt die Bedingung o.Day<shop.Since||o.Day>F.Day||o.Lines…
+               !BasketValid(o.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList(),o.FromShop||o.Leg==CargoLeg.Back)||  // ↳ Ergänzt die Bedingung o.Day<shop.Since||o.Day>F.Day||o.Lines…
                o.Lines.Any(l=>o.FromShop?!PriceAllowed(l.Key,l.Units,l.Price):l.Price!=0)||o.Delivered<0||o.Delivered>=o.Total()||  // ↳ Ruft o.Lines.Any auf
                o.Carrier is <-1 or >1||o.OnBoard<0||o.Carrier<0&&(o.OnBoard!=0||o.Capacity!=0||o.Repeat)||  // ↳ Ergänzt die Bedingung o.Day<shop.Since||o.Day>F.Day||o.Lines…
                o.Courier&&(o.Carrier!=1||Shift||o.Repeat||o.Capacity!=HandLimit||!o.FromShop)||  // ↳ Verknüpft die Teilausdrücke mit &&
@@ -404,8 +413,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                line.VillageIncome>unit*line.Village||line.VillageIncome<Euro.Round(least*line.Village)-.01m*line.Village)return false;  // ↳ Verknüpft die Teilausdrücke mit >
             income+=line.Income;cash+=line.Income+line.VillageIncome-line.Cost;waiting.Remove(key);  // ↳ Ergänzt income um line.Income
         }  // ↳ Ende von ValidRetail
-        decimal recorded=F.Log.Expense.GetValueOrDefault("Fachmarkt")+  // ↳ Initialisiert recorded mit F.Log.Expense.GetValueOrDefault…
-            F.Reports.Sum(r=>r.Log.Expense.GetValueOrDefault("Fachmarkt"));  // ↳ Ruft F.Reports.Sum mit r=>r.Log.Expense… auf
+        // Eine Erstattung mindert den Erlös des jeweiligen Regals (Returns.cs).
+        decimal recorded=F.Log.Expense.GetValueOrDefault("Fachmarkt")-F.Log.Income.GetValueOrDefault(ReturnAccount)+  // ↳ Initialisiert recorded mit F.Log.Expense.GetValueOrDefault…
+            F.Reports.Sum(r=>r.Log.Expense.GetValueOrDefault("Fachmarkt")-r.Log.Income.GetValueOrDefault(ReturnAccount));  // ↳ Ruft F.Reports.Sum mit r=>r.Log.Expense… auf
         if(F.Day-F.Reports.Count<=shop.Since?recorded!=income:recorded>income)return false;  // ↳ Liefert false, falls F.Day-F.Reports.Count<=shop…
         return waiting.Count==0&&cash==shop.Capital&&RangeGoods.Values.Where(p=>p.Kind==SupplyKind.Bauteile).All(p=>InStore(p.Key)>=0);  // ↳ Liefert waiting.Count==0&&cash==shop…
     }  // ↳ Ende von ValidRetail
