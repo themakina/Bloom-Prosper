@@ -30,12 +30,12 @@ jobs:
           git --version
           git clone --branch $env:TAG "https://github.com/$env:GITHUB_REPOSITORY.git" src
           git -C src log -1 --format=%H
-      # .NET 8 für Tags bis 1.1.0.0 (Godot 4.5.1), .NET 10 ab Godot 4.8.
-      - uses: actions/setup-dotnet@v4
+      # .NET 8 für Tags bis 1.1.0.0 (Godot 4.5.1), .NET 11 ab Godot 4.8.
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: |
             8.0.x
-            10.0.x
+            11.0.x
       - name: Godot .NET und Exportvorlagen passend zum Quellstand
         shell: pwsh
         run: |
