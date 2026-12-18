@@ -1,8 +1,8 @@
-using Godot;
-namespace Tal;
+using Godot;  // ↳ Importiert Godot
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public static partial class Architecture
-{
+public static partial class Architecture  // ↳ Definiert die Klasse Architecture
+{  // ↳ Beginn von Architecture
     // UV.x spans a petal or a leaf, UV.y measures distance from its base.
     // Leaves use y=0..1, petals y=2..3. Both sides share a single sheet.
     const string BorderCode="""
@@ -41,7 +41,7 @@ public static partial class Architecture
             ROUGHNESS=.67+.46*wax-.27*max(bp_air.y,bp_air.x);
             BACKLIGHT=ALBEDO*(.27+.23*petal+.119*thickness);
         }
-        """;
+        """;  // ↳ Ergänzt das Feld BorderCode
     const string WovenCode="""
         shader_type spatial;
         render_mode cull_disabled, diffuse_burley;
@@ -70,114 +70,114 @@ public static partial class Architecture
             BACKLIGHT=.21*ALBEDO;
             ROUGHNESS=.87-.15*wet+.16*close*(texture(weave_rough,cloth).r-.74);
         }
-        """;
+        """;  // ↳ Ergänzt das Feld WovenCode
 
-    sealed partial class Builder
-    {
-        void Lamina(Vector3 basePoint,Vector3 end,Vector3 top,float width,Color c,bool petal)
-        {
-            if(!surfaces.TryGetValue(Coat.Herb,out var s))surfaces[Coat.Herb]=s=new();
-            var along=end-basePoint;
-            var across=along.Cross(top).Normalized();
-            if(across.IsZeroApprox())return;
-            top=across.Cross(along.Normalized());
+    sealed partial class Builder  // ↳ Definiert die Klasse Builder
+    {  // ↳ Beginn von Builder
+        void Lamina(Vector3 basePoint,Vector3 end,Vector3 top,float width,Color c,bool petal)  // ↳ Definiert die Aktion Lamina
+        {  // ↳ Beginn von Lamina
+            if(!surfaces.TryGetValue(Coat.Herb,out var s))surfaces[Coat.Herb]=s=new();  // ↳ Setzt surfaces[Coat.Herb] auf s=new(), falls !surfaces.TryGetValue(Coat.Herb,out var…
+            var along=end-basePoint;  // ↳ Initialisiert along mit end-basePoint
+            var across=along.Cross(top).Normalized();  // ↳ Initialisiert across mit along.Cross(top).Normalized()
+            if(across.IsZeroApprox())return;  // ↳ Beendet den Aufruf, falls across.IsZeroApprox()
+            top=across.Cross(along.Normalized());  // ↳ Setzt top auf across.Cross(along.Normalized())
 
-            int first=s.position.Count;
-            int parts=petal?4:3;
-            int middle=first+3*(parts/2),tip=first+3*parts;
-            s.far.AddRange([first+1,middle,middle+2,middle,tip+1,middle+2]);
-            for(int k=0;k<=parts;k++){
-                float t=(float)k/parts;
-                float a=petal?.17f+.83f*Mathf.Sin(2.47f*t):.035f+.965f*Mathf.Sin(3.125f*t);
-                float lift=petal?-.41f:.58f;
-                var mid=basePoint+along*t+top*(lift*width*Mathf.Sin(Mathf.Pi*t));
-                var tangent=along+top*(lift*width*Mathf.Pi*Mathf.Cos(Mathf.Pi*t));
-                var normal=across.Cross(tangent).Normalized();
-                for(int side=-1;side<=1;side++){
-                    float folded=side==0?0:petal?.31f:.22f;
-                    var edge=mid+across*(side*a*width)+top*(a*width*folded);
-                    if(petal&&k==parts&&side!=0)edge-=along*.087f;
-                    var n=basis*(normal-across*(side*folded)).Normalized();
-                    s.Add(origin+basis*edge,n,new(side,t+(petal?2:0)),c);
-                    if(k==0||side<0)continue;
-                    int f=first+(k-1)*3+side;
-                    s.indices.Add(f);s.indices.Add(f+3);s.indices.Add(f+1);
-                    s.indices.Add(f+1);s.indices.Add(f+3);s.indices.Add(f+4);
-                }
-            }
-        }
+            int first=s.position.Count;  // ↳ Initialisiert first mit s.position.Count
+            int parts=petal?4:3;  // ↳ Initialisiert parts mit je nach petal entweder 4 oder 3
+            int middle=first+3*(parts/2),tip=first+3*parts;  // ↳ Legt middle, tip vom Typ int an
+            s.far.AddRange([first+1,middle,middle+2,middle,tip+1,middle+2]);  // ↳ Ruft s.far.AddRange auf
+            for(int k=0;k<=parts;k++){  // ↳ Wiederholt den Schritt, solange k<=parts
+                float t=(float)k/parts;  // ↳ Initialisiert t mit (float)k/parts
+                float a=petal?.17f+.83f*Mathf.Sin(2.47f*t):.035f+.965f*Mathf.Sin(3.125f*t);  // ↳ Initialisiert a mit je nach petal entweder .17f+.83f*Mathf… oder .035f+.965f*Mathf…
+                float lift=petal?-.41f:.58f;  // ↳ Initialisiert lift mit je nach petal entweder -.41f oder .58f
+                var mid=basePoint+along*t+top*(lift*width*Mathf.Sin(Mathf.Pi*t));  // ↳ Initialisiert mid mit basePoint+along*t+top*(lift*width*Mathf…
+                var tangent=along+top*(lift*width*Mathf.Pi*Mathf.Cos(Mathf.Pi*t));  // ↳ Initialisiert tangent mit along+top*(lift*width*Mathf.Pi*Mathf.Cos…
+                var normal=across.Cross(tangent).Normalized();  // ↳ Initialisiert normal mit across.Cross(tangent).Normalized()
+                for(int side=-1;side<=1;side++){  // ↳ Wiederholt den Schritt, solange side<=1
+                    float folded=side==0?0:petal?.31f:.22f;  // ↳ Initialisiert folded mit je nach side==0 entweder 0 oder petal?.31f:.22f
+                    var edge=mid+across*(side*a*width)+top*(a*width*folded);  // ↳ Initialisiert edge mit mid+across*(side*a*width)+top*…
+                    if(petal&&k==parts&&side!=0)edge-=along*.087f;  // ↳ Zieht along*.087f von edge ab, falls petal&&k==parts&&side!=0
+                    var n=basis*(normal-across*(side*folded)).Normalized();  // ↳ Initialisiert n mit basis*(normal-across*(side*folded))…
+                    s.Add(origin+basis*edge,n,new(side,t+(petal?2:0)),c);  // ↳ Ergänzt origin+basis*edge in s
+                    if(k==0||side<0)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls k==0||side<0
+                    int f=first+(k-1)*3+side;  // ↳ Initialisiert f mit first+(k-1)*3+side
+                    s.indices.Add(f);s.indices.Add(f+3);s.indices.Add(f+1);  // ↳ Ergänzt f in s.indices
+                    s.indices.Add(f+1);s.indices.Add(f+3);s.indices.Add(f+4);  // ↳ Ergänzt f+1 in s.indices
+                }  // ↳ Ende von Zählschleife
+            }  // ↳ Ende von Zählschleife
+        }  // ↳ Ende von Lamina
 
-        void Coneflower(Vector3 p,Vector3 n,float size,Color petal,int count,float phase)
-        {
-            var a=n.Cross(Mathf.Abs(n.Z)<.91f?Z:Y).Normalized();
-            var b=n.Cross(a);
-            for(int i=0;i<count;i++){
-                float angle=phase+i*Mathf.Tau/count;
-                var dir=a*Mathf.Cos(angle)+b*Mathf.Sin(angle);
-                var end=p+(dir*(.97f+.085f*Mathf.Sin(i*7.2f))+n*(.065f+.17f*Mathf.Cos(i*4.6f)))*size;
-                Lamina(p+dir*(size*.088f),end,n,size*2.41f/count,Tone(petal,.97f+.09f*Mathf.Sin(angle+phase)),true);
-            }
-            Turn(p-n*(.07f*size),p+n*(.153f*size),size*.205f,size*.245f,new("ad581b"),Coat.Stoneware,10,false);
-            Turn(p+n*(.153f*size),p+n*(.24f*size),size*.248f,size*.105f,new("e9a434"),Coat.Stoneware,10);
-        }
+        void Coneflower(Vector3 p,Vector3 n,float size,Color petal,int count,float phase)  // ↳ Definiert die Aktion Coneflower
+        {  // ↳ Beginn von Coneflower
+            var a=n.Cross(Mathf.Abs(n.Z)<.91f?Z:Y).Normalized();  // ↳ Initialisiert a mit n.Cross(Mathf.Abs(n.Z)<.91f?Z:Y)…
+            var b=n.Cross(a);  // ↳ Initialisiert b mit n.Cross(a)
+            for(int i=0;i<count;i++){  // ↳ Wiederholt den Schritt, solange i<count
+                float angle=phase+i*Mathf.Tau/count;  // ↳ Initialisiert angle mit phase+i*Mathf.Tau/count
+                var dir=a*Mathf.Cos(angle)+b*Mathf.Sin(angle);  // ↳ Initialisiert dir mit a*Mathf.Cos(angle)+b*Mathf.Sin(angle)
+                var end=p+(dir*(.97f+.085f*Mathf.Sin(i*7.2f))+n*(.065f+.17f*Mathf.Cos(i*4.6f)))*size;  // ↳ Initialisiert end mit p+(dir*(.97f+.085f*Mathf.Sin(i*7.2f))+n*(…
+                Lamina(p+dir*(size*.088f),end,n,size*2.41f/count,Tone(petal,.97f+.09f*Mathf.Sin(angle+phase)),true);  // ↳ Ruft Lamina auf
+            }  // ↳ Ende von Zählschleife
+            Turn(p-n*(.07f*size),p+n*(.153f*size),size*.205f,size*.245f,new("ad581b"),Coat.Stoneware,10,false);  // ↳ Ruft Turn auf
+            Turn(p+n*(.153f*size),p+n*(.24f*size),size*.248f,size*.105f,new("e9a434"),Coat.Stoneware,10);  // ↳ Ruft Turn auf
+        }  // ↳ Ende von Coneflower
 
-        void Crock(Vector3 at,float r,float height,Color clay,int steps=24)
-        {
-            var light=clay.Lerp(chalk,.2f);
-            float lip=height*.847f;
-            Wheel(at,clay,Coat.Stoneware,steps,(0,0),(.63f*r,0),(.672f*r,.014f),(.667f*r,.031f),
-                (.713f*r,.052f),(.897f*r,lip-.021f),(.894f*r,lip),(.98f*r,lip+.005f),
-                (r,lip+.013f),(r,height-.009f),(.973f*r,height),(.89f*r,height),(.871f*r,height-.008f),
-                (.81f*r,height*.78f),(.61f*r,height*.17f));
-            Wheel(at,light,Coat.Stoneware,steps,(.901f*r,lip-.041f),(.917f*r,lip-.032f),(.897f*r,lip-.025f));
-            Turn(at+Y*(height*.89f),at+Y*(height*.916f),r*.85f,r*.865f,new("39291e"),Coat.Lime,steps);
-        }
+        void Crock(Vector3 at,float r,float height,Color clay,int steps=24)  // ↳ Definiert die Aktion Crock
+        {  // ↳ Beginn von Crock
+            var light=clay.Lerp(chalk,.2f);  // ↳ Initialisiert light mit clay.Lerp(chalk,.2f)
+            float lip=height*.847f;  // ↳ Initialisiert lip mit height*.847f
+            Wheel(at,clay,Coat.Stoneware,steps,(0,0),(.63f*r,0),(.672f*r,.014f),(.667f*r,.031f),  // ↳ Ruft Wheel auf
+                (.713f*r,.052f),(.897f*r,lip-.021f),(.894f*r,lip),(.98f*r,lip+.005f),  // ↳ Übergibt (.713f*r,.052f)
+                (r,lip+.013f),(r,height-.009f),(.973f*r,height),(.89f*r,height),(.871f*r,height-.008f),  // ↳ Übergibt (r,lip+.013f)
+                (.81f*r,height*.78f),(.61f*r,height*.17f));  // ↳ Übergibt (.81f*r,height*.78f)
+            Wheel(at,light,Coat.Stoneware,steps,(.901f*r,lip-.041f),(.917f*r,lip-.032f),(.897f*r,lip-.025f));  // ↳ Ruft Wheel auf
+            Turn(at+Y*(height*.89f),at+Y*(height*.916f),r*.85f,r*.865f,new("39291e"),Coat.Lime,steps);  // ↳ Ruft Turn auf
+        }  // ↳ Ende von Crock
 
-        void TerraceFlowers(int season,Color accent)
-        {
-            var oakColour=new Color("976139");
+        void TerraceFlowers(int season,Color accent)  // ↳ Definiert die Aktion TerraceFlowers
+        {  // ↳ Beginn von TerraceFlowers
+            var oakColour=new Color("976139");  // ↳ Initialisiert oakColour mit ein neues Objekt vom Typ Color
             // Edge framing also contains the mix of ornamental grasses and coneflowers.
-            for(int layer=0;layer<3;layer++){
-                var y=Y*(.141f+.114f*layer);
-                foreach(int side in new[]{-1,1}){
-                    Lath(y+new Vector3(-1.644f,0,side*1.12f),X*.581f,Y*.11f,.042f,Vary(oakColour));
-                    Lath(y+new Vector3(-1.644f+side*.27f,0,0),Z*2.194f,Y*.11f,.042f,Vary(oakColour));
-                }
-            }
-            Box(-1.644f,.241f,0,.511f,.276f,2.2f,new("483527"),Coat.Lime);
-            for(int j=0;j<10;j++){
-                var root=new Vector3(-1.65f+Rand(-.108f,.111f),.378f,-.958f+.209f*j);
-                Color green=season switch{0=>new("729846"),1=>new("51724a"),2=>new("878548"),_=>new("a28c61")};
-                float phase=j*2.39996f;
-                for(int i=0;i<15;i++){
-                    float a=phase+i*2.39996f;
-                    var dir=X*Mathf.Cos(a)+Z*Mathf.Sin(a);
-                    var end=root+dir*Rand(.055f,.189f)+Y*Rand(.067f,j%3==1?.42f:.24f);
-                    Lamina(root,end,Y,j%3==1?.009f:.033f,Vary(green,.23f),false);
-                }
-                if(j%3==1)continue;
-                for(int i=0;i<4;i++){
-                    var d=new Vector3(Mathf.Cos(phase+i),0,Mathf.Sin(phase+i));
-                    var top=root+Y*Rand(.26f,.52f)+d*.116f;
-                    var bend=root.Lerp(top,.65f)+d*.038f;
-                    Beam(root,bend,.006f,.006f,green,Coat.Lime);
-                    Beam(bend,top,.006f,.005f,green,Coat.Lime);
-                    if(season==3||season==2&&i%2==0){
-                        Turn(top,top+Y*.043f,.023f,.011f,old,Coat.Lime,7);
-                        continue;
-                    }
-                    var tint=j%3==2?new Color("f0dbb5"):season==0?new("8666a9"):new("c95358");
-                    Coneflower(top,(Y+d*.62f).Normalized(),Rand(.046f,.072f),Vary(tint),10,phase+i);
-                }
-            }
-            var centre=new Vector3(1.624f,.076f,-.953f);
-            Crock(centre,.256f,.407f,accent,32);
-            for(int i=0;i<49;i++){
-                float a=i*2.39996f;
-                var end=X*Mathf.Cos(a)+Z*Mathf.Sin(a);
-                var p=centre+Y*.376f+end*Rand(0,.131f);
-                Lamina(p,p+end*Rand(.047f,.203f)+Y*Rand(.056f,.44f),Y,.015f,Vary(new("668151"),.28f),false);
-            }
-        }
-    }
-}
+            for(int layer=0;layer<3;layer++){  // ↳ Wiederholt den Schritt, solange layer<3
+                var y=Y*(.141f+.114f*layer);  // ↳ Initialisiert y mit Y*(.141f+.114f*layer)
+                foreach(int side in new[]{-1,1}){  // ↳ Verarbeitet jedes side aus new[]{-1,1}
+                    Lath(y+new Vector3(-1.644f,0,side*1.12f),X*.581f,Y*.11f,.042f,Vary(oakColour));  // ↳ Ruft Lath auf
+                    Lath(y+new Vector3(-1.644f+side*.27f,0,0),Z*2.194f,Y*.11f,.042f,Vary(oakColour));  // ↳ Ruft Lath auf
+                }  // ↳ Ende von Schleife über new[]{-1,1}
+            }  // ↳ Ende von Zählschleife
+            Box(-1.644f,.241f,0,.511f,.276f,2.2f,new("483527"),Coat.Lime);  // ↳ Ruft Box auf
+            for(int j=0;j<10;j++){  // ↳ Wiederholt den Schritt, solange j<10
+                var root=new Vector3(-1.65f+Rand(-.108f,.111f),.378f,-.958f+.209f*j);  // ↳ Initialisiert root mit ein neues Objekt vom Typ Vector3
+                Color green=season switch{0=>new("729846"),1=>new("51724a"),2=>new("878548"),_=>new("a28c61")};  // ↳ Initialisiert green mit den passenden Fall für season
+                float phase=j*2.39996f;  // ↳ Initialisiert phase mit j*2.39996f
+                for(int i=0;i<15;i++){  // ↳ Wiederholt den Schritt, solange i<15
+                    float a=phase+i*2.39996f;  // ↳ Initialisiert a mit phase+i*2.39996f
+                    var dir=X*Mathf.Cos(a)+Z*Mathf.Sin(a);  // ↳ Initialisiert dir mit X*Mathf.Cos(a)+Z*Mathf.Sin(a)
+                    var end=root+dir*Rand(.055f,.189f)+Y*Rand(.067f,j%3==1?.42f:.24f);  // ↳ Initialisiert end mit root+dir*Rand(.055f,.189f)+Y*Rand(.067f…
+                    Lamina(root,end,Y,j%3==1?.009f:.033f,Vary(green,.23f),false);  // ↳ Ruft Lamina auf
+                }  // ↳ Ende von Zählschleife
+                if(j%3==1)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls j%3==1
+                for(int i=0;i<4;i++){  // ↳ Wiederholt den Schritt, solange i<4
+                    var d=new Vector3(Mathf.Cos(phase+i),0,Mathf.Sin(phase+i));  // ↳ Initialisiert d mit ein neues Objekt vom Typ Vector3
+                    var top=root+Y*Rand(.26f,.52f)+d*.116f;  // ↳ Initialisiert top mit root+Y*Rand(.26f,.52f)+d*.116f
+                    var bend=root.Lerp(top,.65f)+d*.038f;  // ↳ Initialisiert bend mit root.Lerp(top,.65f)+d*.038f
+                    Beam(root,bend,.006f,.006f,green,Coat.Lime);  // ↳ Ruft Beam auf
+                    Beam(bend,top,.006f,.005f,green,Coat.Lime);  // ↳ Ruft Beam auf
+                    if(season==3||season==2&&i%2==0){  // ↳ Führt den Zweig aus, wenn season==3||season==2&&i%2==0
+                        Turn(top,top+Y*.043f,.023f,.011f,old,Coat.Lime,7);  // ↳ Ruft Turn auf
+                        continue;  // ↳ Wechselt zum nächsten Durchlauf
+                    }  // ↳ Ende von Bedingung season==3||season==2&&i%2==0
+                    var tint=j%3==2?new Color("f0dbb5"):season==0?new("8666a9"):new("c95358");  // ↳ Initialisiert tint mit je nach j%3==2 entweder new Color… oder season==0?new…
+                    Coneflower(top,(Y+d*.62f).Normalized(),Rand(.046f,.072f),Vary(tint),10,phase+i);  // ↳ Ruft Coneflower auf
+                }  // ↳ Ende von Zählschleife
+            }  // ↳ Ende von Zählschleife
+            var centre=new Vector3(1.624f,.076f,-.953f);  // ↳ Initialisiert centre mit ein neues Objekt vom Typ Vector3
+            Crock(centre,.256f,.407f,accent,32);  // ↳ Ruft Crock auf
+            for(int i=0;i<49;i++){  // ↳ Wiederholt den Schritt, solange i<49
+                float a=i*2.39996f;  // ↳ Initialisiert a mit i*2.39996f
+                var end=X*Mathf.Cos(a)+Z*Mathf.Sin(a);  // ↳ Initialisiert end mit X*Mathf.Cos(a)+Z*Mathf.Sin(a)
+                var p=centre+Y*.376f+end*Rand(0,.131f);  // ↳ Initialisiert p mit centre+Y*.376f+end*Rand(0,.131f)
+                Lamina(p,p+end*Rand(.047f,.203f)+Y*Rand(.056f,.44f),Y,.015f,Vary(new("668151"),.28f),false);  // ↳ Ruft Lamina auf
+            }  // ↳ Ende von Zählschleife
+        }  // ↳ Ende von TerraceFlowers
+    }  // ↳ Ende von Builder
+}  // ↳ Ende von Architecture

@@ -1,128 +1,128 @@
-using Godot;
-using Choice=Tal.VisualSettings.Key;
-namespace Tal;
+using Godot;  // ↳ Importiert Godot
+using Choice=Tal.VisualSettings.Key;  // ↳ Verwendet Choice als Kürzel für Tal.VisualSettings.Key
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 // Composites opaque 3D only. Glass, precipitation, labels and the independent
 // CanvasLayer are drawn afterwards. No frame history or CPU readback is needed.
-internal sealed class LensPass
-{
-    MeshInstance3D? quad;
-    ShaderMaterial? material;
-    static Shader? filter,colourFilter;
-    internal bool DepthPass=>quad?.Visible==true&&material?.Shader==filter;
-    bool useFocus,useMotion;
-    bool lastPhoto;
-    int airQuality;
-    Vector3 layer=new(-1,-1,-1);
-    public float Density=>Math.Max(0,layer.X);
-    public void Air(float haze,float mist){
-        if(material==null)return;
-        var next=new Vector3(airQuality==0?0:Math.Max(haze,mist),mist,airQuality);
-        if(next.DistanceSquaredTo(layer)<.00001f)return;
-        material.SetShaderParameter("aerosol",next);
-        layer=next;
-    }
+internal sealed class LensPass  // ↳ Definiert die Klasse LensPass
+{  // ↳ Beginn von LensPass
+    MeshInstance3D? quad;  // ↳ Legt quad vom Typ MeshInstance3D? an
+    ShaderMaterial? material;  // ↳ Legt material vom Typ ShaderMaterial? an
+    static Shader? filter,colourFilter;  // ↳ Legt filter, colourFilter vom Typ Shader? an
+    internal bool DepthPass=>quad?.Visible==true&&material?.Shader==filter;  // ↳ DepthPass liefert quad?.Visible==true&&material?.Shader=…
+    bool useFocus,useMotion;  // ↳ Legt useFocus, useMotion vom Typ bool an
+    bool lastPhoto;  // ↳ Legt lastPhoto vom Typ bool an
+    int airQuality;  // ↳ Legt airQuality vom Typ int an
+    Vector3 layer=new(-1,-1,-1);  // ↳ Initialisiert layer mit eine neue Instanz mit (-1,-1,-1)
+    public float Density=>Math.Max(0,layer.X);  // ↳ Density liefert den größeren Wert aus (0,layer.X)
+    public void Air(float haze,float mist){  // ↳ Definiert die Aktion Air
+        if(material==null)return;  // ↳ Beendet den Aufruf, falls material==null
+        var next=new Vector3(airQuality==0?0:Math.Max(haze,mist),mist,airQuality);  // ↳ Initialisiert next mit ein neues Objekt vom Typ Vector3
+        if(next.DistanceSquaredTo(layer)<.00001f)return;  // ↳ Beendet den Aufruf, falls next.DistanceSquaredTo(layer)<.00001f
+        material.SetShaderParameter("aerosol",next);  // ↳ Ruft material.SetShaderParameter auf
+        layer=next;  // ↳ Setzt layer auf next
+    }  // ↳ Ende von Air
     // Share of the golden grade for bright mornings and late afternoons.
     // Noon, dusk, overcast skies and snow stay neutral.
-    float golden=-1;
-    public void Golden(float amount){
-        if(material==null||Mathf.Abs(amount-golden)<.002f)return;
-        material.SetShaderParameter("golden_hour",amount);
-        golden=amount;
-    }
-    Vector3 lastAim;
-    float lastDistance=-1;
+    float golden=-1;  // ↳ Initialisiert golden mit -1
+    public void Golden(float amount){  // ↳ Definiert die Aktion Golden
+        if(material==null||Mathf.Abs(amount-golden)<.002f)return;  // ↳ Beendet den Aufruf, falls material==null||Mathf.Abs(amount-golden…
+        material.SetShaderParameter("golden_hour",amount);  // ↳ Ruft material.SetShaderParameter auf
+        golden=amount;  // ↳ Setzt golden auf amount
+    }  // ↳ Ende von Golden
+    Vector3 lastAim;  // ↳ Legt lastAim vom Typ Vector3 an
+    float lastDistance=-1;  // ↳ Initialisiert lastDistance mit -1
 
-    internal void Configure(Camera3D camera,VisualSettings cfg)
-    {
+    internal void Configure(Camera3D camera,VisualSettings cfg)  // ↳ Definiert die Aktion Configure
+    {  // ↳ Beginn von Configure
         // In Compatibility 4.5.1 the scaled depth copy can leave the GL
         // framebuffer incomplete. Keep the scene at the requested scale and
         // compile out only the depth reads. Native fog and shadows remain.
-        bool colourOnly=cfg.ScaledGl;
-        useFocus=!colourOnly&&cfg[Choice.Focus]!=0;
-        useMotion=cfg[Choice.Motion]!=0;
-        airQuality=colourOnly||cfg[Choice.Fog]==0?0:cfg[Choice.Lighting]+(cfg.Profile==5&&cfg[Choice.Lighting]==3?1:0);
-        bool enabled=airQuality>0||!colourOnly&&cfg[Choice.Occlusion]>0||cfg[Choice.Grade]>0||useFocus||useMotion;
-        if(!enabled&&quad==null)return;
-        Shader shader=colourOnly?(colourFilter??=new Shader{Code="#define COLOUR_ONLY\n"+Code}):(filter??=new Shader{Code=Code});
-        if(quad==null){
-            material=new(){Shader=shader,RenderPriority=-126};
-            GardenReflection.BindRays(material);
-            BloomAtmosphere.Bind(material);
-            material.SetShaderParameter("haze_map",WeatherView.CloudNoise);
-            quad=new(){
-                Mesh=new QuadMesh{Size=new Vector2(2,2),FlipFaces=true},
-                Position=Vector3.Forward,MaterialOverride=material,
-                IgnoreOcclusionCulling=true,ExtraCullMargin=900,Name="Szenenlicht",
-                CastShadow=GeometryInstance3D.ShadowCastingSetting.Off
-            };
-            camera.AddChild(quad);
-        }
-        if(material!.Shader!=shader){
-            material.Shader=shader;Array.Clear(submitted);
-            GardenReflection.BindRays(material);
-            BloomAtmosphere.Bind(material);
-            material.SetShaderParameter("haze_map",WeatherView.CloudNoise);
-            layer=new(-1,-1,-1);golden=-1;
-        }
-        quad.Visible=enabled;
-        material!.SetShaderParameter("ao_level",cfg[Choice.Occlusion]);
-        material.SetShaderParameter("grade",cfg[Choice.Grade]);
-        material.SetShaderParameter("bloom_amount",VisualSettings.Forward?0f:cfg[Choice.Glow]*.5f);
-        material.SetShaderParameter("foliage_filter",!VisualSettings.Forward&&cfg[Choice.Samples]>0?cfg[Choice.Detail]/3f:0f);
-        material.SetShaderParameter("motion",Vector2.Zero);
-        material.SetShaderParameter("focal_distance",-1f);
-        lastDistance=-1;lastAim=camera.GlobalBasis.Z;
-    }
+        bool colourOnly=cfg.ScaledGl;  // ↳ Initialisiert colourOnly mit cfg.ScaledGl
+        useFocus=!colourOnly&&cfg[Choice.Focus]!=0;  // ↳ Setzt useFocus auf !colourOnly&&cfg[Choice.Focus]!=0
+        useMotion=cfg[Choice.Motion]!=0;  // ↳ Setzt useMotion auf cfg[Choice.Motion]!=0
+        airQuality=colourOnly||cfg[Choice.Fog]==0?0:cfg[Choice.Lighting]+(cfg.Profile==5&&cfg[Choice.Lighting]==3?1:0);  // ↳ Setzt airQuality auf je nach colourOnly||cfg[Choice… entweder 0 oder cfg[Choice…
+        bool enabled=airQuality>0||!colourOnly&&cfg[Choice.Occlusion]>0||cfg[Choice.Grade]>0||useFocus||useMotion;  // ↳ Initialisiert enabled mit airQuality>0||!colourOnly&&cfg[Choice…
+        if(!enabled&&quad==null)return;  // ↳ Beendet den Aufruf, falls !enabled&&quad==null
+        Shader shader=colourOnly?(colourFilter??=new Shader{Code="#define COLOUR_ONLY\n"+Code}):(filter??=new Shader{Code=Code});  // ↳ Initialisiert shader mit je nach colourOnly entweder (colourFilter??… oder (filter??=new…
+        if(quad==null){  // ↳ Führt den Zweig aus, wenn quad==null
+            material=new(){Shader=shader,RenderPriority=-126};  // ↳ Setzt material auf eine neue Instanz mit ()
+            GardenReflection.BindRays(material);  // ↳ Ruft GardenReflection.BindRays mit material auf
+            BloomAtmosphere.Bind(material);  // ↳ Ruft BloomAtmosphere.Bind mit material auf
+            material.SetShaderParameter("haze_map",WeatherView.CloudNoise);  // ↳ Ruft material.SetShaderParameter auf
+            quad=new(){  // ↳ Setzt quad auf eine neue Instanz mit ()
+                Mesh=new QuadMesh{Size=new Vector2(2,2),FlipFaces=true},  // ↳ Setzt Mesh auf ein neues Objekt vom Typ QuadMesh
+                Position=Vector3.Forward,MaterialOverride=material,  // ↳ Setzt Position auf Vector3.Forward
+                IgnoreOcclusionCulling=true,ExtraCullMargin=900,Name="Szenenlicht",  // ↳ Setzt IgnoreOcclusionCulling auf true
+                CastShadow=GeometryInstance3D.ShadowCastingSetting.Off  // ↳ Setzt CastShadow auf GeometryInstance3D.ShadowCastingSetting…
+            };  // ↳ Ende von Anfangswerte
+            camera.AddChild(quad);  // ↳ Hängt quad in den Szenenbaum ein
+        }  // ↳ Ende von Bedingung quad==null
+        if(material!.Shader!=shader){  // ↳ Führt den Zweig aus, wenn material!.Shader!=shader
+            material.Shader=shader;Array.Clear(submitted);  // ↳ Setzt material.Shader auf shader
+            GardenReflection.BindRays(material);  // ↳ Ruft GardenReflection.BindRays mit material auf
+            BloomAtmosphere.Bind(material);  // ↳ Ruft BloomAtmosphere.Bind mit material auf
+            material.SetShaderParameter("haze_map",WeatherView.CloudNoise);  // ↳ Ruft material.SetShaderParameter auf
+            layer=new(-1,-1,-1);golden=-1;  // ↳ Setzt layer auf eine neue Instanz mit (-1,-1,-1)
+        }  // ↳ Ende von Bedingung material!.Shader!=shader
+        quad.Visible=enabled;  // ↳ Setzt quad.Visible auf enabled
+        material!.SetShaderParameter("ao_level",cfg[Choice.Occlusion]);  // ↳ Ruft material!.SetShaderParameter auf
+        material.SetShaderParameter("grade",cfg[Choice.Grade]);  // ↳ Ruft material.SetShaderParameter auf
+        material.SetShaderParameter("bloom_amount",VisualSettings.Forward?0f:cfg[Choice.Glow]*.5f);  // ↳ Ruft material.SetShaderParameter auf
+        material.SetShaderParameter("foliage_filter",!VisualSettings.Forward&&cfg[Choice.Samples]>0?cfg[Choice.Detail]/3f:0f);  // ↳ Ruft material.SetShaderParameter auf
+        material.SetShaderParameter("motion",Vector2.Zero);  // ↳ Ruft material.SetShaderParameter auf
+        material.SetShaderParameter("focal_distance",-1f);  // ↳ Ruft material.SetShaderParameter auf
+        lastDistance=-1;lastAim=camera.GlobalBasis.Z;  // ↳ Setzt lastDistance auf -1
+    }  // ↳ Ende von Configure
 
-    internal void Frame(Camera3D camera,float distance,bool photo,float dt)
-    {
-        if(quad?.Visible!=true)return;
-        if(useFocus&&(photo!=lastPhoto||Mathf.Abs(lastDistance-distance)>.02f)){
-            material!.SetShaderParameter("focal_distance",photo?distance:-distance);
-            lastPhoto=photo;lastDistance=distance;
-        }
-        if(!useMotion)return;
-        var basis=camera.GlobalBasis;
-        var turn=basis.Z-lastAim;lastAim=basis.Z;
-        var motion=new Vector2(basis.X.Dot(turn),-basis.Y.Dot(turn));
+    internal void Frame(Camera3D camera,float distance,bool photo,float dt)  // ↳ Definiert die Aktion Frame
+    {  // ↳ Beginn von Frame
+        if(quad?.Visible!=true)return;  // ↳ Beendet den Aufruf, falls quad?.Visible!=true
+        if(useFocus&&(photo!=lastPhoto||Mathf.Abs(lastDistance-distance)>.02f)){  // ↳ Führt den Zweig aus, wenn useFocus&&(photo!=lastPhoto||Mathf.Abs…
+            material!.SetShaderParameter("focal_distance",photo?distance:-distance);  // ↳ Ruft material!.SetShaderParameter auf
+            lastPhoto=photo;lastDistance=distance;  // ↳ Setzt lastPhoto auf photo
+        }  // ↳ Ende von Bedingung useFocus&&(photo!…
+        if(!useMotion)return;  // ↳ Beendet den Aufruf, falls !useMotion
+        var basis=camera.GlobalBasis;  // ↳ Initialisiert basis mit camera.GlobalBasis
+        var turn=basis.Z-lastAim;lastAim=basis.Z;  // ↳ Initialisiert turn mit basis.Z-lastAim
+        var motion=new Vector2(basis.X.Dot(turn),-basis.Y.Dot(turn));  // ↳ Initialisiert motion mit ein neues Objekt vom Typ Vector2
         // Limit to a few pixels. Suppress cuts, pauses and the still view.
-        if(photo||dt<=0||motion.LengthSquared()>.0064f)motion=Vector2.Zero;
-        material!.SetShaderParameter("motion",(motion*(.0028f/Mathf.Max(.008f,dt))).LimitLength(.003f));
-    }
+        if(photo||dt<=0||motion.LengthSquared()>.0064f)motion=Vector2.Zero;  // ↳ Setzt motion auf Vector2.Zero, falls photo||dt<=0||motion.LengthSquared()>…
+        material!.SetShaderParameter("motion",(motion*(.0028f/Mathf.Max(.008f,dt))).LimitLength(.003f));  // ↳ Ruft material!.SetShaderParameter auf
+    }  // ↳ Ende von Frame
 
     // Each gap belongs to a live canopy. Use the same world bounds as the
     // reflection map. Select the nearest four illuminated crowns without
     // allocating an array per frame or rebuilding the map on camera motion.
-    readonly Vector4[] crowns=new Vector4[4];
-    readonly Vector4[] submitted=new Vector4[4];
-    static readonly StringName[] crownSlots=["crown_a","crown_b","crown_c","crown_d"];
-    internal void Sunbreaks(GardenReflection map,Camera3D camera,Vector3 sun){
-        if(material==null||quad?.Visible!=true||airQuality<2)return;
-        Span<float> rank=stackalloc float[4];
-        rank.Fill(float.MaxValue);
-        Array.Clear(crowns);
-        var eye=camera.GlobalPosition;
-        Vector3 ahead=-camera.GlobalBasis.Z;
-        foreach(var crown in map.Leaves){
-            var origin=new Vector3(crown.X,crown.Y,crown.Z);
-            var midway=origin-sun*(crown.W*1.54f);
-            var to=midway-eye;
-            float depth=to.Dot(ahead);
-            if(depth< -4||depth>43)continue;
-            float score=to.LengthSquared()-.93f*depth*depth+.023f*(depth-13)*(depth-13);
-            if(score>=rank[3])continue;
-            int k=3;
-            while(k>0&&score<rank[k-1]){
-                rank[k]=rank[k-1];crowns[k]=crowns[k-1];k--;
-            }
-            rank[k]=score;crowns[k]=crown;
-        }
-        for(int i=0;i<4;i++)if(submitted[i]!=crowns[i]){
-            material.SetShaderParameter(crownSlots[i],crowns[i]);
-            submitted[i]=crowns[i];
-        }
-    }
+    readonly Vector4[] crowns=new Vector4[4];  // ↳ Initialisiert crowns mit new Vector4[4]
+    readonly Vector4[] submitted=new Vector4[4];  // ↳ Initialisiert submitted mit new Vector4[4]
+    static readonly StringName[] crownSlots=["crown_a","crown_b","crown_c","crown_d"];  // ↳ Initialisiert crownSlots mit ["crown_a","crown_b","crown_c","crown_d"]
+    internal void Sunbreaks(GardenReflection map,Camera3D camera,Vector3 sun){  // ↳ Definiert die Aktion Sunbreaks
+        if(material==null||quad?.Visible!=true||airQuality<2)return;  // ↳ Beendet den Aufruf, falls material==null||quad?.Visible!…
+        Span<float> rank=stackalloc float[4];  // ↳ Initialisiert rank mit stackalloc float[4]
+        rank.Fill(float.MaxValue);  // ↳ Ruft rank.Fill mit float.MaxValue auf
+        Array.Clear(crowns);  // ↳ Leert Array
+        var eye=camera.GlobalPosition;  // ↳ Initialisiert eye mit camera.GlobalPosition
+        Vector3 ahead=-camera.GlobalBasis.Z;  // ↳ Initialisiert ahead mit -camera.GlobalBasis.Z
+        foreach(var crown in map.Leaves){  // ↳ Verarbeitet jedes crown aus map.Leaves
+            var origin=new Vector3(crown.X,crown.Y,crown.Z);  // ↳ Initialisiert origin mit ein neues Objekt vom Typ Vector3
+            var midway=origin-sun*(crown.W*1.54f);  // ↳ Initialisiert midway mit origin-sun*(crown.W*1.54f)
+            var to=midway-eye;  // ↳ Initialisiert to mit midway-eye
+            float depth=to.Dot(ahead);  // ↳ Initialisiert depth mit to.Dot(ahead)
+            if(depth< -4||depth>43)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls depth< -4||depth>43
+            float score=to.LengthSquared()-.93f*depth*depth+.023f*(depth-13)*(depth-13);  // ↳ Initialisiert score mit to.LengthSquared()-.93f*depth*depth+.023f*…
+            if(score>=rank[3])continue;  // ↳ Wechselt zum nächsten Durchlauf, falls score>=rank[3]
+            int k=3;  // ↳ Initialisiert k mit 3
+            while(k>0&&score<rank[k-1]){  // ↳ Wiederholt den Block, solange k>0&&score<rank[k-1]
+                rank[k]=rank[k-1];crowns[k]=crowns[k-1];k--;  // ↳ Setzt rank[k] auf rank[k-1]
+            }  // ↳ Ende von while-Schleife
+            rank[k]=score;crowns[k]=crown;  // ↳ Setzt rank[k] auf score
+        }  // ↳ Ende von Schleife über map.Leaves
+        for(int i=0;i<4;i++)if(submitted[i]!=crowns[i]){  // ↳ Wiederholt den Schritt, solange i<4
+            material.SetShaderParameter(crownSlots[i],crowns[i]);  // ↳ Ruft material.SetShaderParameter auf
+            submitted[i]=crowns[i];  // ↳ Setzt submitted[i] auf crowns[i]
+        }  // ↳ Ende von Bedingung submitted[i]!=crowns[i]
+    }  // ↳ Ende von Sunbreaks
 
     const string Code="""
         shader_type spatial;
@@ -458,5 +458,5 @@ internal sealed class LensPass
             ALBEDO=max(c,vec3(0.));
             ALPHA=1.;
         }
-        """;
-}
+        """;  // ↳ Ergänzt das Feld Code
+}  // ↳ Ende von LensPass

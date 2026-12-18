@@ -1,111 +1,111 @@
-using Bloom;
+using Bloom;  // ↳ Importiert Bloom
 
-namespace Tal;
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public enum AdviceGroup { Geld, Vorrat, Wasser, Transport, Pflege, Entdecken }
-public sealed record Recommendation(AdviceGroup Group,int Urgency,string Topic,string Title,string Cause,string Effect,string Action,string Alternative,int Site=0);
-public sealed record ReadingList
-{
-    public List<string> Bookmarks {get;init;}=[];
-    public List<string> Recent {get;init;}=[];
-    public List<AdviceGroup> Silent {get;init;}=[];
-    public List<string> Opened {get;init;}=[];
-    public List<string> Understood {get;init;}=[];
-    public ReadingList Copy()=>this with{Bookmarks=[..Bookmarks],Recent=[..Recent],Silent=[..Silent],Opened=[..Opened],Understood=[..Understood]};
-    internal bool Valid(){
-        static bool Unique(List<string> list,int max,bool topics=false)=>list!=null&&list.Count<=max&&
-            list.All(id=>id is {Length:>0 and <=128}&&!id.Any(char.IsControl)&&(topics?Explanation.All.ContainsKey(id):id.Contains('/')))&&list.Distinct().Count()==list.Count;
-        return Unique(Bookmarks,2048)&&Unique(Recent,32)&&Unique(Opened,128,true)&&Unique(Understood,128,true)&&
-            Silent!=null&&Silent.Count<=6&&Silent.All(Enum.IsDefined)&&Silent.Distinct().Count()==Silent.Count;
-    }
-}
+public enum AdviceGroup { Geld, Vorrat, Wasser, Transport, Pflege, Entdecken }  // ↳ Definiert die Aufzählung AdviceGroup
+public sealed record Recommendation(AdviceGroup Group,int Urgency,string Topic,string Title,string Cause,string Effect,string Action,string Alternative,int Site=0);  // ↳ Definiert den Datensatz Recommendation
+public sealed record ReadingList  // ↳ Definiert den Datensatz ReadingList
+{  // ↳ Beginn von ReadingList
+    public List<string> Bookmarks {get;init;}=[];  // ↳ Definiert die Eigenschaft Bookmarks vom Typ List<string>
+    public List<string> Recent {get;init;}=[];  // ↳ Definiert die Eigenschaft Recent vom Typ List<string>
+    public List<AdviceGroup> Silent {get;init;}=[];  // ↳ Definiert die Eigenschaft Silent vom Typ List<AdviceGroup>
+    public List<string> Opened {get;init;}=[];  // ↳ Definiert die Eigenschaft Opened vom Typ List<string>
+    public List<string> Understood {get;init;}=[];  // ↳ Definiert die Eigenschaft Understood vom Typ List<string>
+    public ReadingList Copy()=>this with{Bookmarks=[..Bookmarks],Recent=[..Recent],Silent=[..Silent],Opened=[..Opened],Understood=[..Understood]};  // ↳ Copy liefert eine Kopie von this mit angepassten Werten
+    internal bool Valid(){  // ↳ Definiert Valid mit Rückgabetyp bool
+        static bool Unique(List<string> list,int max,bool topics=false)=>list!=null&&list.Count<=max&&  // ↳ Definiert die lokale Funktion Unique
+            list.All(id=>id is {Length:>0 and <=128}&&!id.Any(char.IsControl)&&(topics?Explanation.All.ContainsKey(id):id.Contains('/')))&&list.Distinct().Count()==list.Count;  // ↳ Ruft list.All auf
+        return Unique(Bookmarks,2048)&&Unique(Recent,32)&&Unique(Opened,128,true)&&Unique(Understood,128,true)&&  // ↳ Liefert Unique(Bookmarks,2048)&&Unique(Recent,32…
+            Silent!=null&&Silent.Count<=6&&Silent.All(Enum.IsDefined)&&Silent.Distinct().Count()==Silent.Count;  // ↳ Verknüpft die Teilausdrücke mit !=
+    }  // ↳ Ende von Valid
+}  // ↳ Ende von ReadingList
 
-public sealed partial class Valley
-{
-    public void Remember(string id,bool toggle=false,bool launch=false){
-        var h=HelpState;
-        if(id.StartsWith("topic/",StringComparison.Ordinal)&&toggle){StudyTopic(id[6..],true);return;}
-        var copy=h.Shelf.Copy();
-        var list=toggle?copy.Bookmarks:copy.Recent;
-        if(!list.Remove(id)||!toggle)list.Insert(0,id);
-        if(!toggle&&list.Count>32)list.RemoveAt(32);
-        if(launch&&id.StartsWith("topic/",StringComparison.Ordinal)&&!copy.Opened.Contains(id[6..]))copy.Opened.Add(id[6..]);
-        var next=h with{Library=copy};
-        if(toggle)ConfigureGuide(next);
-        else if(next.Valid())readingDraft=next;
-    }
-    public string Discovery(Opportunity entry){
-        if(entry.Planned)return "Geplant";
-        if(HelpState.Shelf.Opened.Contains(entry.Key))return "Geöffnet";
-        if(HelpState.Read.Contains(entry.Key))return "Gelesen";
-        if(S.Guide?.Learned.Contains(entry.Key)==true)return "Entdeckt";
-        return entry.Ready?"Neu für dich":"Unbekannt";
-    }
+public sealed partial class Valley  // ↳ Definiert die Klasse Valley
+{  // ↳ Beginn von Valley
+    public void Remember(string id,bool toggle=false,bool launch=false){  // ↳ Definiert die Aktion Remember
+        var h=HelpState;  // ↳ Initialisiert h mit HelpState
+        if(id.StartsWith("topic/",StringComparison.Ordinal)&&toggle){StudyTopic(id[6..],true);return;}  // ↳ Führt den Zweig aus, wenn id.StartsWith("topic/",StringComparison…
+        var copy=h.Shelf.Copy();  // ↳ Initialisiert copy mit h.Shelf.Copy()
+        var list=toggle?copy.Bookmarks:copy.Recent;  // ↳ Initialisiert list mit je nach toggle entweder copy.Bookmarks oder copy.Recent
+        if(!list.Remove(id)||!toggle)list.Insert(0,id);  // ↳ Ruft list.Insert auf, falls !list.Remove(id)||!toggle
+        if(!toggle&&list.Count>32)list.RemoveAt(32);  // ↳ Ruft list.RemoveAt mit 32 auf, falls !toggle&&list.Count>32
+        if(launch&&id.StartsWith("topic/",StringComparison.Ordinal)&&!copy.Opened.Contains(id[6..]))copy.Opened.Add(id[6..]);  // ↳ Ergänzt id[6..] in copy.Opened, falls launch&&id.StartsWith("topic/"…
+        var next=h with{Library=copy};  // ↳ Initialisiert next mit eine Kopie von h mit angepassten Werten
+        if(toggle)ConfigureGuide(next);  // ↳ Ruft ConfigureGuide mit next auf, falls toggle
+        else if(next.Valid())readingDraft=next;  // ↳ Sonst gilt die Bedingung next.Valid()
+    }  // ↳ Ende von Remember
+    public string Discovery(Opportunity entry){  // ↳ Definiert Discovery mit Rückgabetyp string
+        if(entry.Planned)return "Geplant";  // ↳ Liefert "Geplant", falls entry.Planned
+        if(HelpState.Shelf.Opened.Contains(entry.Key))return "Geöffnet";  // ↳ Liefert "Geöffnet", falls HelpState.Shelf.Opened.Contains(entry…
+        if(HelpState.Read.Contains(entry.Key))return "Gelesen";  // ↳ Liefert "Gelesen", falls HelpState.Read.Contains(entry.Key)
+        if(S.Guide?.Learned.Contains(entry.Key)==true)return "Entdeckt";  // ↳ Liefert "Entdeckt", falls S.Guide?.Learned.Contains(entry.Key)=…
+        return entry.Ready?"Neu für dich":"Unbekannt";  // ↳ Liefert je nach entry.Ready entweder "Neu für dich" oder "Unbekannt"
+    }  // ↳ Ende von Discovery
     // Forecasts and route finding are requested once per guide visit, never on a frame tick.
-    public IEnumerable<Recommendation> Counsel(decimal? investment=null){
-        var h=HelpState.Shelf;
-        return Suggestions(investment).Where(x=>!h.Silent.Contains(x.Group)&&!h.Understood.Contains(x.Topic))
-            .OrderBy(x=>x.Urgency).ThenBy(x=>x.Group);
-    }
-    public decimal RequiredCash=>Bank.Loan?.Next.Total??0;
-    public string Spending(decimal amount)=>$"Einmalig {Euro.Show(amount)} · danach {Euro.Show(F.Money-amount)}. "+
-        (Bank.Loan is {} loan?$"Nächste Rate an Tag {loan.Due} · {Euro.Show(loan.Next.Total)}.":"Kein laufender Kredit.");
-    public Tile? SaltyBed()=>S.Water.Quality is {} q?F.Tiles.FirstOrDefault(t=>!t.Ready&&
-        WaterValues.CropLimit(t.Crop) is {} limit&&q.SoilEc(t.Id)>limit):null;
-    IEnumerable<Recommendation> Suggestions(decimal? investment){
-        var night=ForecastNight();
-        if(CreditWarning() is {} bill)
-            yield return new(AdviceGroup.Geld,0,"bank","Kredit prüfen",bill,"Eine fällige Rate bindet Geld für den Betrieb.","Prüfe Fälligkeit, Rückzahlung und verfügbare Waren.","sale");
-        decimal spend=investment??TillQuote().Cost;
-        if(spend>0&&F.Money-spend<RequiredCash+night.Cost)
-            yield return new(AdviceGroup.Geld,0,"history","Budget vor dem Kauf",Spending(spend),
-                $"Nach der nächsten Rate und geschätztem Kühlstrom blieben {Euro.Show(F.Money-spend-RequiredCash-night.Cost)}. Weitere Umsätze sind offen.",
-                "Verkleinere den Einkauf oder verschiebe ihn bis nach dem Verkauf.","bank");
-        if(night.Loss>0)
-            yield return new(AdviceGroup.Vorrat,0,"night","Verderb vor Mitternacht",
-                $"{night.Saved+night.Loss} Stück erreichen heute das Ende ihrer Haltbarkeit.",
-                $"Voraussichtlich gehen {night.Loss} Stück verloren. Kühlung rettet {night.Saved} für {Euro.Show(night.Cost)}.",
-                "Verkaufe gefährdete Ware oder prüfe Küche und Kühlung.","dispatch");
-        int left=Capacity-Stock;
-        if(left<=Math.Max(3,Capacity/10))
-            yield return new(AdviceGroup.Vorrat,left<=0?0:1,"inventory","Wenig Lagerplatz",
-                $"{Stock} von {Capacity} Plätzen belegt. Reservierungen binden Ware.",
-                "Neue Ernten können am fehlenden Platz scheitern.","Prüfe freie Ware, verkaufe sie oder plane einen Schuppen.","shed");
-        var salty=SaltyBed();
-        if(salty!=null){
-            yield return new(AdviceGroup.Wasser,1,"soil","Salz am Beet "+salty.Id,
-                $"{Content.Goods[salty.Crop].Name} · EC {S.Water.Quality!.SoilEc(salty.Id):0.00} mS/cm über dem Grenzwert {WaterValues.CropLimit(salty.Crop):0.00} mS/cm.",
-                "Bei aktiven Standorteffekten kann die Güte sinken.","Prüfe die Kulturgrenze. Vergleiche Regenwasser und gefiltertes Wasser.","mixture",salty.Id);
-            if(S.Water.Quality!=null){
-                var example=new WaterRecipe(1,0,true);
-                yield return new(AdviceGroup.Wasser,2,"mixture","Lohnt sich die Aufbereitung?",
-                    $"Beispiel für 1 l Reinwasser · {example.Input} l Brunnenwasser, {example.Brine} l Abwasser, {Euro.Show(example.Price)}.",
-                    "Weniger Salz kann die Güte schützen. Der spätere Erlös ist ungewiss.",
-                    "Vergleiche den Preis mit Regenwasser und prüfe eine Probe vor dem Mischen.","probe");
-            }
-        }
-        if(PendingPurchase is {} p){
-            var route=EstimateHaul(null,false);
-            string effect=route.Block!=""?route.Block:$"Geplant sind {route.Loads.Length} Ladungen über {route.Metres:F0} m in etwa {route.Minutes:F1} Spielminuten.";
-            yield return new(AdviceGroup.Transport,1,"pickup",route.Loads.Length>1?"Mehrere Wege zur Ausgabe":"Einkauf unterwegs",
-                $"Für {p.Total()-p.Delivered} Stück steht die Entladung aus. Tragkraft je Weg bis {LoadLimit} Stück.",effect,
-                "Prüfe Gewicht und Volumen. Vergleiche die eigene Fahrt mit einer Schicht für Mira.","basket");
-        }
-        if(PlantAdvice() is {} plant)yield return plant;
-        if(S.Flocks.Any(f=>f.Feed<f.Need||f.Water<f.Need))
-            yield return new(AdviceGroup.Pflege,1,"coop","Stall versorgen","Futter oder Wasser reicht nicht für den Bedarf.",
-                "Die Tiere können nicht vollständig versorgt werden.","Prüfe beide Vorräte und fülle fehlende Mengen nach.","supplies");
-        if(F.Tiles.FirstOrDefault(t=>t.Crop!=""&&!Game.Wet(t)&&S.Water.Need(t)>0) is {} dry)
-            yield return new(AdviceGroup.Pflege,1,"water","Wasser für Beet "+dry.Id,
-                $"{Content.Goods[dry.Crop].Name} · mindestens {Measures.Show(Irrigation.Missing(dry),Unit.Litre)} bis zur Mindestfeuchte.",
-                "Trockenheit kann die Entwicklung bremsen.","Prüfe Regen und laufende Aufträge. Gieße nur die fehlende Menge.","work",dry.Id);
-        foreach(var key in new[]{F.Tiles.Count==0?"garden":F.Tiles.Any(t=>t.Ready)?"harvest":"seed_plan",Stock>0?"dispatch":"shopping_walk",F.Tiles.Count>1?"zones":"camera"}){
-            if(HelpState.Read.Contains(key)||HelpState.Shelf.Opened.Contains(key))continue;
-            var option=Possibilities().First(x=>x.Key==key);
-            if(!option.Ready)continue;
-            var info=Explanation.All[key];
-            yield return new(AdviceGroup.Entdecken,3,key,option.Title,option.Detail,info.Risk,info.Steps,info.First);
-            break;
-        }
-    }
-}
+    public IEnumerable<Recommendation> Counsel(decimal? investment=null){  // ↳ Definiert Counsel mit Rückgabetyp IEnumerable<Recommendation>
+        var h=HelpState.Shelf;  // ↳ Initialisiert h mit HelpState.Shelf
+        return Suggestions(investment).Where(x=>!h.Silent.Contains(x.Group)&&!h.Understood.Contains(x.Topic))  // ↳ Liefert Suggestions(investment).Where(x=>!h.Silent…
+            .OrderBy(x=>x.Urgency).ThenBy(x=>x.Group);  // ↳ Ergänzt die Argumente von Suggestions(investment)…
+    }  // ↳ Ende von Counsel
+    public decimal RequiredCash=>Bank.Loan?.Next.Total??0;  // ↳ RequiredCash liefert Bank.Loan?.Next… oder ersatzweise 0
+    public string Spending(decimal amount)=>$"Einmalig {Euro.Show(amount)} · danach {Euro.Show(F.Money-amount)}. "+  // ↳ Spending liefert $"Einmalig {Euro.Show(amount)} · danach…
+        (Bank.Loan is {} loan?$"Nächste Rate an Tag {loan.Due} · {Euro.Show(loan.Next.Total)}.":"Kein laufender Kredit.");  // ↳ Ergänzt die Deklaration von Spending
+    public Tile? SaltyBed()=>S.Water.Quality is {} q?F.Tiles.FirstOrDefault(t=>!t.Ready&&  // ↳ SaltyBed liefert je nach S.Water.Quality is {} q entweder F.Tiles.FirstOrDe… oder null
+        WaterValues.CropLimit(t.Crop) is {} limit&&q.SoilEc(t.Id)>limit):null;  // ↳ Ruft WaterValues.CropLimit mit t.Crop auf
+    IEnumerable<Recommendation> Suggestions(decimal? investment){  // ↳ Definiert Suggestions mit Rückgabetyp IEnumerable<Recommendation>
+        var night=ForecastNight();  // ↳ Initialisiert night mit ForecastNight()
+        if(CreditWarning() is {} bill)  // ↳ Gibt new(AdviceGroup.Geld,0,"bank","Kredit… als nächsten Wert aus, falls CreditWarning() is {} bill
+            yield return new(AdviceGroup.Geld,0,"bank","Kredit prüfen",bill,"Eine fällige Rate bindet Geld für den Betrieb.","Prüfe Fälligkeit, Rückzahlung und verfügbare Waren.","sale");  // ↳ Gibt new(AdviceGroup.Geld,0,"bank","Kredit… als nächsten Wert aus
+        decimal spend=investment??TillQuote().Cost;  // ↳ Initialisiert spend mit investment oder ersatzweise TillQuote().Cost
+        if(spend>0&&F.Money-spend<RequiredCash+night.Cost)  // ↳ Gibt new(AdviceGroup.Geld,0,"history","Budget… als nächsten Wert aus, falls spend>0&&F.Money-spend<RequiredCash…
+            yield return new(AdviceGroup.Geld,0,"history","Budget vor dem Kauf",Spending(spend),  // ↳ Gibt new(AdviceGroup.Geld,0,"history","Budget… als nächsten Wert aus
+                $"Nach der nächsten Rate und geschätztem Kühlstrom blieben {Euro.Show(F.Money-spend-RequiredCash-night.Cost)}. Weitere Umsätze sind offen.",  // ↳ Übergibt $"Nach der nächsten Rate und geschätztem…
+                "Verkleinere den Einkauf oder verschiebe ihn bis nach dem Verkauf.","bank");  // ↳ Übergibt "Verkleinere den Einkauf oder verschiebe…
+        if(night.Loss>0)  // ↳ Gibt new(AdviceGroup.Vorrat,0,"night","Verderb… als nächsten Wert aus, falls night.Loss>0
+            yield return new(AdviceGroup.Vorrat,0,"night","Verderb vor Mitternacht",  // ↳ Gibt new(AdviceGroup.Vorrat,0,"night","Verderb… als nächsten Wert aus
+                $"{night.Saved+night.Loss} Stück erreichen heute das Ende ihrer Haltbarkeit.",  // ↳ Übergibt $"{night.Saved+night.Loss} Stück erreichen…
+                $"Voraussichtlich gehen {night.Loss} Stück verloren. Kühlung rettet {night.Saved} für {Euro.Show(night.Cost)}.",  // ↳ Übergibt $"Voraussichtlich gehen {night.Loss} Stück…
+                "Verkaufe gefährdete Ware oder prüfe Küche und Kühlung.","dispatch");  // ↳ Übergibt "Verkaufe gefährdete Ware oder prüfe Küche…
+        int left=Capacity-Stock;  // ↳ Initialisiert left mit Capacity-Stock
+        if(left<=Math.Max(3,Capacity/10))  // ↳ Gibt new(AdviceGroup.Vorrat,left<=0?0:1… als nächsten Wert aus, falls left<=Math.Max(3,Capacity/10)
+            yield return new(AdviceGroup.Vorrat,left<=0?0:1,"inventory","Wenig Lagerplatz",  // ↳ Gibt new(AdviceGroup.Vorrat,left<=0?0:1… als nächsten Wert aus
+                $"{Stock} von {Capacity} Plätzen belegt. Reservierungen binden Ware.",  // ↳ Übergibt $"{Stock} von {Capacity} Plätzen belegt.…
+                "Neue Ernten können am fehlenden Platz scheitern.","Prüfe freie Ware, verkaufe sie oder plane einen Schuppen.","shed");  // ↳ Übergibt "Neue Ernten können am fehlenden Platz…
+        var salty=SaltyBed();  // ↳ Initialisiert salty mit SaltyBed()
+        if(salty!=null){  // ↳ Führt den Zweig aus, wenn salty!=null
+            yield return new(AdviceGroup.Wasser,1,"soil","Salz am Beet "+salty.Id,  // ↳ Gibt new(AdviceGroup.Wasser,1,"soil","Salz am… als nächsten Wert aus
+                $"{Content.Goods[salty.Crop].Name} · EC {S.Water.Quality!.SoilEc(salty.Id):0.00} mS/cm über dem Grenzwert {WaterValues.CropLimit(salty.Crop):0.00} mS/cm.",  // ↳ Übergibt $"{Content.Goods[salty.Crop].Name} · EC {S…
+                "Bei aktiven Standorteffekten kann die Güte sinken.","Prüfe die Kulturgrenze. Vergleiche Regenwasser und gefiltertes Wasser.","mixture",salty.Id);  // ↳ Übergibt "Bei aktiven Standorteffekten kann die…
+            if(S.Water.Quality!=null){  // ↳ Führt den Zweig aus, wenn S.Water.Quality!=null
+                var example=new WaterRecipe(1,0,true);  // ↳ Initialisiert example mit ein neues Objekt vom Typ WaterRecipe
+                yield return new(AdviceGroup.Wasser,2,"mixture","Lohnt sich die Aufbereitung?",  // ↳ Gibt new(AdviceGroup.Wasser,2,"mixture","Lohnt… als nächsten Wert aus
+                    $"Beispiel für 1 l Reinwasser · {example.Input} l Brunnenwasser, {example.Brine} l Abwasser, {Euro.Show(example.Price)}.",  // ↳ Übergibt $"Beispiel für 1 l Reinwasser · {example…
+                    "Weniger Salz kann die Güte schützen. Der spätere Erlös ist ungewiss.",  // ↳ Übergibt "Weniger Salz kann die Güte schützen. Der…
+                    "Vergleiche den Preis mit Regenwasser und prüfe eine Probe vor dem Mischen.","probe");  // ↳ Übergibt "Vergleiche den Preis mit Regenwasser und…
+            }  // ↳ Ende von Bedingung S.Water.Quality!=null
+        }  // ↳ Ende von Bedingung salty!=null
+        if(PendingPurchase is {} p){  // ↳ Führt den Zweig aus, wenn PendingPurchase is {} p
+            var route=EstimateHaul(null,false);  // ↳ Initialisiert route mit EstimateHaul(null,false)
+            string effect=route.Block!=""?route.Block:$"Geplant sind {route.Loads.Length} Ladungen über {route.Metres:F0} m in etwa {route.Minutes:F1} Spielminuten.";  // ↳ Initialisiert effect mit je nach route.Block!="" entweder route.Block oder $"Geplant sind…
+            yield return new(AdviceGroup.Transport,1,"pickup",route.Loads.Length>1?"Mehrere Wege zur Ausgabe":"Einkauf unterwegs",  // ↳ Gibt new(AdviceGroup.Transport,1,"pickup",route… als nächsten Wert aus
+                $"Für {p.Total()-p.Delivered} Stück steht die Entladung aus. Tragkraft je Weg bis {LoadLimit} Stück.",effect,  // ↳ Übergibt $"Für {p.Total()-p.Delivered} Stück steht…
+                "Prüfe Gewicht und Volumen. Vergleiche die eigene Fahrt mit einer Schicht für Mira.","basket");  // ↳ Übergibt "Prüfe Gewicht und Volumen. Vergleiche die…
+        }  // ↳ Ende von Bedingung PendingPurchase is {} p
+        if(PlantAdvice() is {} plant)yield return plant;  // ↳ Gibt plant als nächsten Wert aus, falls PlantAdvice() is {} plant
+        if(S.Flocks.Any(f=>f.Feed<f.Need||f.Water<f.Need))  // ↳ Gibt new(AdviceGroup.Pflege,1,"coop","Stall… als nächsten Wert aus, falls S.Flocks.Any(f=>f.Feed<f.Need||f.Water<f…
+            yield return new(AdviceGroup.Pflege,1,"coop","Stall versorgen","Futter oder Wasser reicht nicht für den Bedarf.",  // ↳ Gibt new(AdviceGroup.Pflege,1,"coop","Stall… als nächsten Wert aus
+                "Die Tiere können nicht vollständig versorgt werden.","Prüfe beide Vorräte und fülle fehlende Mengen nach.","supplies");  // ↳ Übergibt "Die Tiere können nicht vollständig…
+        if(F.Tiles.FirstOrDefault(t=>t.Crop!=""&&!Game.Wet(t)&&S.Water.Need(t)>0) is {} dry)  // ↳ Gibt new(AdviceGroup.Pflege,1,"water","Wasser… als nächsten Wert aus, falls F.Tiles.FirstOrDefault(t=>t.Crop!…
+            yield return new(AdviceGroup.Pflege,1,"water","Wasser für Beet "+dry.Id,  // ↳ Gibt new(AdviceGroup.Pflege,1,"water","Wasser… als nächsten Wert aus
+                $"{Content.Goods[dry.Crop].Name} · mindestens {Measures.Show(Irrigation.Missing(dry),Unit.Litre)} bis zur Mindestfeuchte.",  // ↳ Übergibt $"{Content.Goods[dry.Crop].Name} ·…
+                "Trockenheit kann die Entwicklung bremsen.","Prüfe Regen und laufende Aufträge. Gieße nur die fehlende Menge.","work",dry.Id);  // ↳ Übergibt "Trockenheit kann die Entwicklung bremsen…
+        foreach(var key in new[]{F.Tiles.Count==0?"garden":F.Tiles.Any(t=>t.Ready)?"harvest":"seed_plan",Stock>0?"dispatch":"shopping_walk",F.Tiles.Count>1?"zones":"camera"}){  // ↳ Verarbeitet jedes key aus new[]{F.Tiles.Count==0?"garden":F.Tiles…
+            if(HelpState.Read.Contains(key)||HelpState.Shelf.Opened.Contains(key))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls HelpState.Read.Contains(key)||HelpState…
+            var option=Possibilities().First(x=>x.Key==key);  // ↳ Initialisiert option mit Possibilities().First(x=>x.Key==key)
+            if(!option.Ready)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !option.Ready
+            var info=Explanation.All[key];  // ↳ Initialisiert info mit Explanation.All[key]
+            yield return new(AdviceGroup.Entdecken,3,key,option.Title,option.Detail,info.Risk,info.Steps,info.First);  // ↳ Gibt new(AdviceGroup.Entdecken,3,key,option… als nächsten Wert aus
+            break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+        }  // ↳ Ende von Schleife über new[]{F.Tiles.Count=…
+    }  // ↳ Ende von Suggestions
+}  // ↳ Ende von Valley

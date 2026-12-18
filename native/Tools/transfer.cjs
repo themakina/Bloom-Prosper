@@ -1,20 +1,20 @@
 // Einmalige Übernahme der bestehenden Tabellen, Startwerte und Wachstumszeichnungen.
-const {writeFileSync,copyFileSync,readdirSync}=require('node:fs')
-const {createCanvas,loadImage}=require('@napi-rs/canvas')
-process.chdir(__dirname+'/../..')
-async function run(){
- const {CROPS,DEMAND,GOODS,DECOR,SUPPLIES,UPGRADES,INTRO,CUSTOMERS,SEASONS,WEATHER,QUALITY,RECIPES,BUILDINGS}=await import('../../src/data.mjs')
- const {newFarm}=await import('../../src/sim.mjs')
- const {growSprites}=await import('../../src/growth.mjs')
- const goods=Object.fromEntries(Object.entries(GOODS).map(([k,v])=>[k,{...v,...DEMAND[k]}]))
- writeFileSync('native/Core/catalog.json',JSON.stringify({goods,decor:DECOR,supplies:SUPPLIES,upgrades:UPGRADES,goals:INTRO.map(v=>({...v,goalText:v.goal})),buyers:JSON.parse(require("node:fs").readFileSync("native/Tools/buyers.json")),customers:CUSTOMERS,seasons:SEASONS,weather:WEATHER,quality:QUALITY,buildings:BUILDINGS,start:newFarm()},null,2)+'\n')
- const path='native/Client/Art/',images={}
- for(const file of readdirSync('assets').filter(x=>x.endsWith('.webp'))){
-  copyFileSync('assets/'+file,path+file)
-  images[file.split('.')[0]]=await loadImage('assets/'+file)
- }
- global.document={createElement:()=>createCanvas(216,198)}
- growSprites(images)
- for(const [key,c] of Object.entries(images))if(key.includes('_'))writeFileSync(path+key+'.png',c.toBuffer('image/png'))
-}
-run().catch(e=>{console.error(e);process.exit(1)})
+const {writeFileSync,copyFileSync,readdirSync}=require('node:fs')  // ↳ Ergänzt den aktuellen Ausdruck um const…
+const {createCanvas,loadImage}=require('@napi-rs/canvas')  // ↳ Ergänzt den aktuellen Ausdruck um const…
+process.chdir(__dirname+'/../..')  // ↳ Ruft process.chdir auf.
+async function run(){  // ↳ Definiert die Funktion run
+ const {CROPS,DEMAND,GOODS,DECOR,SUPPLIES,UPGRADES,INTRO,CUSTOMERS,SEASONS,WEATHER,QUALITY,RECIPES,BUILDINGS}=await import('../../src/data.mjs')  // ↳ Ergänzt run um const…
+ const {newFarm}=await import('../../src/sim.mjs')  // ↳ Ergänzt run um const {newFarm}=await…
+ const {growSprites}=await import('../../src/growth.mjs')  // ↳ Ergänzt run um const {growSprites}=await…
+ const goods=Object.fromEntries(Object.entries(GOODS).map(([k,v])=>[k,{...v,...DEMAND[k]}]))  // ↳ Setzt goods auf Object.fromEntries(Object.entries(…
+ writeFileSync('native/Core/catalog.json',JSON.stringify({goods,decor:DECOR,supplies:SUPPLIES,upgrades:UPGRADES,goals:INTRO.map(v=>({...v,goalText:v.goal})),buyers:JSON.parse(require("node:fs").readFileSync("native/Tools/buyers.json")),customers:CUSTOMERS,seasons:SEASONS,weather:WEATHER,quality:QUALITY,buildings:BUILDINGS,start:newFarm()},null,2)+'\n')  // ↳ Ruft writeFileSync auf.
+ const path='native/Client/Art/',images={}  // ↳ Setzt path auf 'native/Client/Art/',images={}
+ for(const file of readdirSync('assets').filter(x=>x.endsWith('.webp'))){  // ↳ Steuert die Schleife mit const file of…
+  copyFileSync('assets/'+file,path+file)  // ↳ Ruft copyFileSync auf.
+  images[file.split('.')[0]]=await loadImage('assets/'+file)  // ↳ Ergänzt run um images[file.split('.')[0]]=await…
+ }  // ↳ Ende von run
+ global.document={createElement:()=>createCanvas(216,198)}  // ↳ Setzt global.document auf {createElement:()=>createCanvas(21…
+ growSprites(images)  // ↳ Ruft growSprites auf.
+ for(const [key,c] of Object.entries(images))if(key.includes('_'))writeFileSync(path+key+'.png',c.toBuffer('image/png'))  // ↳ Steuert die Schleife mit const [key,c] of…
+}  // ↳ Ende von run
+run().catch(e=>{console.error(e);process.exit(1)})  // ↳ Ruft run auf.

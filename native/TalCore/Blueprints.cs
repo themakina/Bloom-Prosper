@@ -1,52 +1,52 @@
-using System.Text.Json.Serialization;
-using Bloom;
-namespace Tal;
+using System.Text.Json.Serialization;  // ↳ Importiert System.Text.Json.Serialization
+using Bloom;  // ↳ Importiert Bloom
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 // Only the player's instructions are durable. No cached price, ownership or permission
 // is carried over when an outline is recalled later.
-public sealed record Blueprint(string Kind,Cell[] Points,int Style=0,int Direction=0,int Width=1,bool Paved=false,
-    int Modules=1,bool Align=true,int RowGap=0,int BedGap=0,bool Across=false)
-{
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Skew {get;init;}
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Raised {get;init;}
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int ExtraRows {get;init;}
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Cultivar {get;init;}
-    public const int Limit=24;
-    public bool Beds=>Kind=="bed";
-    public bool Lane=>Kind is "path" or "fence";
-    public bool Valid=>(Cultivar==null||Kind=="apple"&&Valley.Library.Varieties.ContainsKey(Cultivar))&&Points is {Length:>0 and <=1024}&&Points.All(c=>c.Inside)
-        &&Site.FitsStyle(Kind,Skew,ExtraRows)&&(Beds||Spec.Buildable.Contains(Kind))&&(Lane||Beds||Points.Length==1)
-        &&(Style is >=0 and <=3||Beds&&(Style==(int)PlotStyle.Marks||BedOutline.Individual((PlotStyle)Style)&&new BedOutline((PlotStyle)Style,Points,Direction).Problem==""))
-        &&(Style!=3||(Beds||Lane)&&PlotContour.Problem(Points,Beds)=="")
-        &&Direction is >=0 and <4&&Width is >=1 and <=5
-        &&(Kind=="path"||Width==1&&!Paved)&&Modules is >=1 and <=3&&(Kind is "shed" or "pond"||Modules==1)
-        &&RowGap is >=0 and <=4&&BedGap is >=0 and <=4&&(!Raised||Beds);
-    public Blueprint? MoveTo(Cell anchor,int turns){
-        if(!Valid||!anchor.Inside)return null;
-        int n=(turns%4+4)%4;
-        Cell Convert(Cell c){
-            int x=c.X-Points[0].X,z=c.Z-Points[0].Z;
-            for(int i=0;i<n;i++)(x,z)=(-z,x);
-            return anchor.Offset(x,z);
-        }
-        var copy=this with{Points=Points.Select(Convert).ToArray(),Direction=(Direction+n)%4,Across=Across^(Beds&&n%2!=0)};
-        return copy.Valid?copy:null;
-    }
-}
-public sealed partial class Valley
-{
-    public int PhaseCount=>S.Plans?.Count??0;
-    public Blueprint? Phase(int index)=>index>=0&&index<PhaseCount?S.Plans![index] with{Points=S.Plans[index].Points.ToArray()}:null;
-    public Result SavePhase(Blueprint plan){
-        if(!plan.Valid)return Result.No("Entwurf außerhalb der Karte oder zu viele Zeichenpunkte.");
-        if(PhaseCount>=Blueprint.Limit)return Result.No("Zuerst eine ältere Bauphase löschen.");
-        (S.Plans??=[]).Add(plan with{Points=plan.Points.ToArray()});
-        return Result.Yes($"Phase {PhaseCount} vorgemerkt. Bau und Bezahlung erst nach Bestätigung.");
-    }
-    public Result RemovePhase(int index){
-        if(index<0||index>=PhaseCount)return Result.No("Bauphase fehlt.");
-        S.Plans!.RemoveAt(index);
-        if(PhaseCount==0)S.Plans=null;
-        return Result.Yes("Vormerkung entfernt. Der Hof bleibt unverändert.");
-    }
-}
+public sealed record Blueprint(string Kind,Cell[] Points,int Style=0,int Direction=0,int Width=1,bool Paved=false,  // ↳ Definiert den Datensatz Blueprint
+    int Modules=1,bool Align=true,int RowGap=0,int BedGap=0,bool Across=false)  // ↳ Übernimmt Modules vom Typ int
+{  // ↳ Beginn von Blueprint
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Skew {get;init;}  // ↳ Definiert die Eigenschaft Skew vom Typ int
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Raised {get;init;}  // ↳ Definiert die Eigenschaft Raised vom Typ bool
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int ExtraRows {get;init;}  // ↳ Definiert die Eigenschaft ExtraRows vom Typ int
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Cultivar {get;init;}  // ↳ Definiert die Eigenschaft Cultivar vom Typ string?
+    public const int Limit=24;  // ↳ Initialisiert Limit mit 24
+    public bool Beds=>Kind=="bed";  // ↳ Beds liefert Kind=="bed"
+    public bool Lane=>Kind is "path" or "fence";  // ↳ Lane liefert Kind is "path" or "fence"
+    public bool Valid=>(Cultivar==null||Kind=="apple"&&Valley.Library.Varieties.ContainsKey(Cultivar))&&Points is {Length:>0 and <=1024}&&Points.All(c=>c.Inside)  // ↳ Valid liefert (Cultivar==null||Kind=="apple"&&Valley…
+        &&Site.FitsStyle(Kind,Skew,ExtraRows)&&(Beds||Spec.Buildable.Contains(Kind))&&(Lane||Beds||Points.Length==1)  // ↳ Ergänzt die Deklaration von Valid
+        &&(Style is >=0 and <=3||Beds&&(Style==(int)PlotStyle.Marks||BedOutline.Individual((PlotStyle)Style)&&new BedOutline((PlotStyle)Style,Points,Direction).Problem==""))  // ↳ Ergänzt die Deklaration von Valid
+        &&(Style!=3||(Beds||Lane)&&PlotContour.Problem(Points,Beds)=="")  // ↳ Ergänzt die Deklaration von Valid
+        &&Direction is >=0 and <4&&Width is >=1 and <=5  // ↳ Ergänzt die Deklaration von Valid
+        &&(Kind=="path"||Width==1&&!Paved)&&Modules is >=1 and <=3&&(Kind is "shed" or "pond"||Modules==1)  // ↳ Ergänzt die Deklaration von Valid
+        &&RowGap is >=0 and <=4&&BedGap is >=0 and <=4&&(!Raised||Beds);  // ↳ Ergänzt die Deklaration von Valid
+    public Blueprint? MoveTo(Cell anchor,int turns){  // ↳ Definiert MoveTo mit Rückgabetyp Blueprint?
+        if(!Valid||!anchor.Inside)return null;  // ↳ Liefert null, falls !Valid||!anchor.Inside
+        int n=(turns%4+4)%4;  // ↳ Initialisiert n mit (turns%4+4)%4
+        Cell Convert(Cell c){  // ↳ Definiert die lokale Funktion Convert
+            int x=c.X-Points[0].X,z=c.Z-Points[0].Z;  // ↳ Legt x, z vom Typ int an
+            for(int i=0;i<n;i++)(x,z)=(-z,x);  // ↳ Wiederholt den Schritt, solange i<n
+            return anchor.Offset(x,z);  // ↳ Liefert anchor.Offset(x,z)
+        }  // ↳ Ende von Convert
+        var copy=this with{Points=Points.Select(Convert).ToArray(),Direction=(Direction+n)%4,Across=Across^(Beds&&n%2!=0)};  // ↳ Initialisiert copy mit eine Kopie von this mit angepassten Werten
+        return copy.Valid?copy:null;  // ↳ Liefert je nach copy.Valid entweder copy oder null
+    }  // ↳ Ende von MoveTo
+}  // ↳ Ende von Blueprint
+public sealed partial class Valley  // ↳ Definiert die Klasse Valley
+{  // ↳ Beginn von Valley
+    public int PhaseCount=>S.Plans?.Count??0;  // ↳ PhaseCount liefert S.Plans?.Count oder ersatzweise 0
+    public Blueprint? Phase(int index)=>index>=0&&index<PhaseCount?S.Plans![index] with{Points=S.Plans[index].Points.ToArray()}:null;  // ↳ Phase liefert je nach index>=0&&index<PhaseCoun… entweder S.Plans![index]… oder null
+    public Result SavePhase(Blueprint plan){  // ↳ Definiert SavePhase mit Rückgabetyp Result
+        if(!plan.Valid)return Result.No("Entwurf außerhalb der Karte oder zu viele Zeichenpunkte.");  // ↳ Liefert Result.No("Entwurf außerhalb der Karte…, falls !plan.Valid
+        if(PhaseCount>=Blueprint.Limit)return Result.No("Zuerst eine ältere Bauphase löschen.");  // ↳ Liefert Result.No("Zuerst eine ältere Bauphase…, falls PhaseCount>=Blueprint.Limit
+        (S.Plans??=[]).Add(plan with{Points=plan.Points.ToArray()});  // ↳ Ergänzt plan with{Points=plan.Points… in (S.Plans??=[])
+        return Result.Yes($"Phase {PhaseCount} vorgemerkt. Bau und Bezahlung erst nach Bestätigung.");  // ↳ Liefert Result.Yes($"Phase {PhaseCount} vorgemerkt…
+    }  // ↳ Ende von SavePhase
+    public Result RemovePhase(int index){  // ↳ Definiert RemovePhase mit Rückgabetyp Result
+        if(index<0||index>=PhaseCount)return Result.No("Bauphase fehlt.");  // ↳ Liefert Result.No("Bauphase fehlt."), falls index<0||index>=PhaseCount
+        S.Plans!.RemoveAt(index);  // ↳ Ruft S.Plans!.RemoveAt mit index auf
+        if(PhaseCount==0)S.Plans=null;  // ↳ Setzt S.Plans auf null, falls PhaseCount==0
+        return Result.Yes("Vormerkung entfernt. Der Hof bleibt unverändert.");  // ↳ Liefert Result.Yes("Vormerkung entfernt. Der Hof…
+    }  // ↳ Ende von RemovePhase
+}  // ↳ Ende von Valley

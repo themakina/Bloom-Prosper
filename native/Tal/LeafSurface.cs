@@ -1,75 +1,75 @@
-using Bloom;
-using Godot;
+using Bloom;  // ↳ Importiert Bloom
+using Godot;  // ↳ Importiert Godot
 
-namespace Tal;
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 // Diagnostic inputs are read from the same ledger as the water book. They
 // affect leaf tissue only, never the number, grade or availability of goods.
-[Flags]
-internal enum LeafState { Healthy=0, Dry=1, Saline=2, Hungry=4, Cold=8, Exposed=16, Pods=32, Seed=64, Glass=128, Individuals=256 }
+[Flags]  // ↳ Definiert die Aufzählung LeafState
+internal enum LeafState { Healthy=0, Dry=1, Saline=2, Hungry=4, Cold=8, Exposed=16, Pods=32, Seed=64, Glass=128, Individuals=256 }  // ↳ Ergänzt die Deklaration von LeafState
 
-public static partial class Crops
-{
-    internal static LeafState Condition(Valley v,Tile bed,bool sheltered)
-    {
-        if(bed.Crop.Length==0)return LeafState.Healthy;
-        var state=sheltered?LeafState.Glass:LeafState.Healthy;
-        if(v.History(bed)?.Shoots!=null)state|=LeafState.Individuals;
-        if(!bed.Ready&&!v.Game.Wet(bed))state|=LeafState.Dry;
-        if(v.F.Options.Nutrients&&bed.Soil.Deficit)state|=LeafState.Hungry;
-        if(v.Diary.SiteEffects){
-            if(!bed.Ready&&v.S.Water.Quality is {} w&&WaterValues.CropLimit(bed.Crop) is {} limit&&w.SoilEc(bed.Id)>limit)
-                state|=LeafState.Saline;
-            if(bed.Exposure>=2)state|=LeafState.Exposed;
-            var botany=Valley.Atlas.Profiles[bed.Crop];
-            if(bed.Exposure>0&&!sheltered&&v.F.Season==3&&botany.Added&&botany.Climate=="warm")
-                state|=LeafState.Cold;
-        }
-        if(bed.Ripening!=0)state|=bed.Ripening==1?LeafState.Pods:LeafState.Seed;
-        return state;
-    }
+public static partial class Crops  // ↳ Definiert die Klasse Crops
+{  // ↳ Beginn von Crops
+    internal static LeafState Condition(Valley v,Tile bed,bool sheltered)  // ↳ Definiert Condition mit Rückgabetyp LeafState
+    {  // ↳ Beginn von Condition
+        if(bed.Crop.Length==0)return LeafState.Healthy;  // ↳ Liefert LeafState.Healthy, falls bed.Crop.Length==0
+        var state=sheltered?LeafState.Glass:LeafState.Healthy;  // ↳ Initialisiert state mit je nach sheltered entweder LeafState.Glass oder LeafState.Healthy
+        if(v.History(bed)?.Shoots!=null)state|=LeafState.Individuals;  // ↳ Aktualisiert state über |= mit LeafState.Individuals, falls v.History(bed)?.Shoots!=null
+        if(!bed.Ready&&!v.Game.Wet(bed))state|=LeafState.Dry;  // ↳ Aktualisiert state über |= mit LeafState.Dry, falls !bed.Ready&&!v.Game.Wet(bed)
+        if(v.F.Options.Nutrients&&bed.Soil.Deficit)state|=LeafState.Hungry;  // ↳ Aktualisiert state über |= mit LeafState.Hungry, falls v.F.Options.Nutrients&&bed.Soil.Deficit
+        if(v.Diary.SiteEffects){  // ↳ Führt den Zweig aus, wenn v.Diary.SiteEffects
+            if(!bed.Ready&&v.S.Water.Quality is {} w&&WaterValues.CropLimit(bed.Crop) is {} limit&&w.SoilEc(bed.Id)>limit)  // ↳ Aktualisiert state über |= mit LeafState.Saline, falls !bed.Ready&&v.S.Water.Quality is {}…
+                state|=LeafState.Saline;  // ↳ Aktualisiert state über |= mit LeafState.Saline
+            if(bed.Exposure>=2)state|=LeafState.Exposed;  // ↳ Aktualisiert state über |= mit LeafState.Exposed, falls bed.Exposure>=2
+            var botany=Valley.Atlas.Profiles[bed.Crop];  // ↳ Initialisiert botany mit Valley.Atlas.Profiles[bed.Crop]
+            if(bed.Exposure>0&&!sheltered&&v.F.Season==3&&botany.Added&&botany.Climate=="warm")  // ↳ Aktualisiert state über |= mit LeafState.Cold, falls bed.Exposure>0&&!sheltered&&v.F.Season=…
+                state|=LeafState.Cold;  // ↳ Aktualisiert state über |= mit LeafState.Cold
+        }  // ↳ Ende von Bedingung v.Diary.SiteEffects
+        if(bed.Ripening!=0)state|=bed.Ripening==1?LeafState.Pods:LeafState.Seed;  // ↳ Aktualisiert state über |= mit bed.Ripening==1?LeafState…, falls bed.Ripening!=0
+        return state;  // ↳ Liefert state
+    }  // ↳ Ende von Condition
 
-    static readonly Dictionary<LeafState,ShaderMaterial> styles=[];
-    static Shader? lamina,individual;
-    static Vector4 air=new(.48f,0,0,0);
-    static Material Leaves()=>Surface(LeafState.Healthy);
-    static ShaderMaterial Surface(LeafState state)
-    {
-        if(styles.TryGetValue(state,out var cached))return cached;
-        float Bit(LeafState flag)=>(state&flag)==0?0:1;
-        bool tracked=state.HasFlag(LeafState.Individuals);
-        var shader=tracked
-            ?individual??=new Shader{Code=LeafCode.Replace("shader_type spatial;","shader_type spatial;\n#define INDIVIDUAL\n")}
-            :lamina??=new Shader{Code=LeafCode};
-        var finish=new ShaderMaterial{Shader=shader};
-        if(tracked)finish.SetShaderParameter("members",PlantSignals.Members());
-        WindField.Bind(finish);
-        LeafPrint.Bind(finish);
-        finish.SetShaderParameter("vascular",Venation.Atlas());
-        finish.SetShaderParameter("signs",PlantSignals.Sheet());
-        finish.SetShaderParameter("dry_salt_food_cold",new Vector4(Bit(LeafState.Dry),Bit(LeafState.Saline),
-            Bit(LeafState.Hungry),Bit(LeafState.Cold)));
-        finish.SetShaderParameter("damage_seed_shelter",new Vector3(Bit(LeafState.Exposed),
-            .45f*Bit(LeafState.Pods)+Bit(LeafState.Seed),Bit(LeafState.Glass)));
-        finish.SetShaderParameter("air",air);
-        styles.Add(state,finish);
-        return finish;
-    }
+    static readonly Dictionary<LeafState,ShaderMaterial> styles=[];  // ↳ Initialisiert styles mit []
+    static Shader? lamina,individual;  // ↳ Legt lamina, individual vom Typ Shader? an
+    static Vector4 air=new(.48f,0,0,0);  // ↳ Initialisiert air mit eine neue Instanz mit (.48f,0,0,0)
+    static Material Leaves()=>Surface(LeafState.Healthy);  // ↳ Leaves liefert Surface(LeafState.Healthy)
+    static ShaderMaterial Surface(LeafState state)  // ↳ Definiert Surface mit Rückgabetyp ShaderMaterial
+    {  // ↳ Beginn von Surface
+        if(styles.TryGetValue(state,out var cached))return cached;  // ↳ Liefert cached, falls styles.TryGetValue(state,out var cached)
+        float Bit(LeafState flag)=>(state&flag)==0?0:1;  // ↳ Definiert die lokale Funktion Bit
+        bool tracked=state.HasFlag(LeafState.Individuals);  // ↳ Initialisiert tracked mit state.HasFlag(LeafState.Individuals)
+        var shader=tracked  // ↳ Initialisiert shader mit je nach tracked entweder individual??=new… oder lamina??=new…
+            ?individual??=new Shader{Code=LeafCode.Replace("shader_type spatial;","shader_type spatial;\n#define INDIVIDUAL\n")}  // ↳ Ergänzt den Wert für shader
+            :lamina??=new Shader{Code=LeafCode};  // ↳ Ergänzt den Wert für shader
+        var finish=new ShaderMaterial{Shader=shader};  // ↳ Initialisiert finish mit ein neues Objekt vom Typ ShaderMaterial
+        if(tracked)finish.SetShaderParameter("members",PlantSignals.Members());  // ↳ Ruft finish.SetShaderParameter auf, falls tracked
+        WindField.Bind(finish);  // ↳ Ruft WindField.Bind mit finish auf
+        LeafPrint.Bind(finish);  // ↳ Ruft LeafPrint.Bind mit finish auf
+        finish.SetShaderParameter("vascular",Venation.Atlas());  // ↳ Ruft finish.SetShaderParameter auf
+        finish.SetShaderParameter("signs",PlantSignals.Sheet());  // ↳ Ruft finish.SetShaderParameter auf
+        finish.SetShaderParameter("dry_salt_food_cold",new Vector4(Bit(LeafState.Dry),Bit(LeafState.Saline),  // ↳ Ruft finish.SetShaderParameter auf
+            Bit(LeafState.Hungry),Bit(LeafState.Cold)));  // ↳ Übergibt Bit(LeafState.Hungry)
+        finish.SetShaderParameter("damage_seed_shelter",new Vector3(Bit(LeafState.Exposed),  // ↳ Ruft finish.SetShaderParameter auf
+            .45f*Bit(LeafState.Pods)+Bit(LeafState.Seed),Bit(LeafState.Glass)));  // ↳ Übergibt .45f*Bit(LeafState.Pods)+Bit(LeafState…
+        finish.SetShaderParameter("air",air);  // ↳ Ruft finish.SetShaderParameter auf
+        styles.Add(state,finish);  // ↳ Ergänzt state in styles
+        return finish;  // ↳ Liefert finish
+    }  // ↳ Ende von Surface
 
     // One update per weather step for each shared material. No per-plant tick.
-    internal static void Breeze(Vector4 next)
-    {
-        if(air==next)return;
-        air=next;
-        foreach(var material in styles.Values)material.SetShaderParameter("air",air);
-        OrchardTree.Breeze(air);
-    }
+    internal static void Breeze(Vector4 next)  // ↳ Definiert die Aktion Breeze
+    {  // ↳ Beginn von Breeze
+        if(air==next)return;  // ↳ Beendet den Aufruf, falls air==next
+        air=next;  // ↳ Setzt air auf next
+        foreach(var material in styles.Values)material.SetShaderParameter("air",air);  // ↳ Verarbeitet jedes material aus styles.Values
+        OrchardTree.Breeze(air);  // ↳ Ruft OrchardTree.Breeze mit air auf
+    }  // ↳ Ende von Breeze
 
-    internal static void Dress(MeshInstance3D plant,LeafState state)
-    {
-        var mat=Surface(state);
-        if(plant.MaterialOverride!=mat)plant.MaterialOverride=mat;
-    }
+    internal static void Dress(MeshInstance3D plant,LeafState state)  // ↳ Definiert die Aktion Dress
+    {  // ↳ Beginn von Dress
+        var mat=Surface(state);  // ↳ Initialisiert mat mit Surface(state)
+        if(plant.MaterialOverride!=mat)plant.MaterialOverride=mat;  // ↳ Setzt plant.MaterialOverride auf mat, falls plant.MaterialOverride!=mat
+    }  // ↳ Ende von Dress
 
     // UV = transverse distance to midrib, longitudinal position.
     // UV2 = organ kind and flexibility. All geometry is opaque and two-sided.
@@ -417,5 +417,5 @@ public static partial class Crops
             ROUGHNESS=gloss;
             SPECULAR=(skin?.37:.143)+.16*wet;
         }
-        """;
-}
+        """;  // ↳ Ergänzt das Feld LeafCode
+}  // ↳ Ende von Crops

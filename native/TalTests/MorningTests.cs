@@ -1,189 +1,189 @@
-using Bloom;
-using Tal;
-using System.Diagnostics;
+using Bloom;  // ↳ Importiert Bloom
+using Tal;  // ↳ Importiert Tal
+using System.Diagnostics;  // ↳ Importiert System.Diagnostics
 
-static class MorningTests
-{
-    static void Check(bool ok,string detail){
-        if(!ok)throw new InvalidOperationException("Morgenrunde · "+detail);
-    }
-    static void Accept(Result r)=>Check(r.Ok,r.Message);
-    static void Drain(Valley v){
-        for(int i=0;i<30000&&v.Busy;i++)v.Advance(.05);
-        Check(!v.Busy,"Auftrag nicht abgeschlossen");
-    }
-    static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));
-    static Valley Sow(int count=3){
-        var v=Valley.Create(263);
-        for(int i=0;i<count;i++)Accept(v.Order("hoe",new(2*i,0)));
-        Drain(v);
-        foreach(var b in v.F.Tiles)Accept(v.Order("sow",v.By(b.Id)!.At,"radish"));
-        Drain(v);
-        return v;
-    }
-    static void ExactWater(){
-        var v=Sow();
-        var beds=v.F.Tiles;
-        beds[0].Soil.Moisture=3;beds[1].Soil.Moisture=16;beds[2].Soil.Moisture=34;
-        var settings=new CareSettings(Keep:68);
-        var before=ValleyStore.Encode(v);
-        var p=v.PlanMorning(settings);
-        Check(p.Block==""&&p.Water==4m&&p.Supply==72&&p.Refill==1&&p.Stops.Count==2&&
-            p.Beds.Select(b=>b.Litres).SequenceEqual(new[]{0m,2.9m,1.1m}),"Wasserverteilung 2,9 + 1,1 l");
-        Check(!v.StartMorning(v.PlanMorning(settings with{Keep=72})).Ok&&
-            !v.SaveMorningSettings(settings with{Keep=.001m}).Ok&&
-            !v.StartMorning(v.PlanMorning(settings,[beds[0].Id,-1])).Ok&&
-            !v.StartMorning(Reload(v).PlanMorning(settings)).Ok&&
-            before.SequenceEqual(ValleyStore.Encode(v)),"Vorschau, fremde Welt oder Ablehnung schreibt Daten");
-        Accept(v.SaveMorningSettings(settings));
-        v=Reload(v);
-        Check(v.MorningSettings==settings&&!v.Busy,"Profil enthält Arbeit");
-        p=v.PlanMorning(v.MorningSettings);
-        double walked=v.Player.Metres;
-        Accept(v.StartMorning(p));
-        Check(!v.StartMorning(p).Ok&&!v.PlanMorning(settings).Stops.Any(),"zweiter Start");
-        v.Advance(.15);v=Reload(v);Drain(v);
-        Check(v.S.Water.Total==4&&v.S.Water.Can+v.S.Water.Well==68&&
-            v.F.Tiles.Select(t=>t.Soil.Moisture).SequenceEqual(new[]{3,45,45})&&
-            Math.Abs(v.Player.Metres-walked-p.Metres)<1e-5,"Wassersaldo oder Restweg");
-        var extra=v.PlanMorning(new(CareWater.Auffüllen,Keep:62.6m));
-        Check(extra.Water==5.4m&&extra.Beds[0].Litres==5.4m,"Teilreserve");
-        Accept(v.StartMorning(extra));Drain(v);
-        Check(v.F.Tiles[0].Soil.Moisture==57&&v.S.Water.Total==9.4m,"Zehntelliter");
-        var bad=Reload(v);bad.Diary.Morning=new((CareWater)54);
-        try{ValleyStore.Encode(bad);Check(false,"ungültiges Profil gespeichert");}catch(InvalidDataException){}
-        Console.WriteLine("OK MORGEN Wasser · 4,0 l für zwei Beete, 68 l Rest, Teileinsatz 5,4 l, Profil, Weg und Neuladen");
-    }
-    static void StaleRound(){
-        var start=ValleyStore.Encode(Sow());
-        void Reject(string reason,Action<Valley> change){
-            var v=ValleyStore.Decode(start);
-            var settings=new CareSettings();
-            var plan=v.PlanMorning(settings);
-            Check(plan.Block==""&&plan.Water>0&&plan.Stops.Count>1,"Ausgangsrunde");
-            double time=v.F.Minutes;
-            change(v);
-            var before=ValleyStore.Encode(v);
-            Check(v.F.Minutes==time&&!v.Busy,"Prüfung ohne Zeitfortschritt oder Fremdauftrag");
-            for(int i=0;i<2;i++)
-                Check(!v.StartMorning(plan).Ok&&!v.Busy&&v.Player.Jobs.Count==0&&
-                    ValleyStore.Encode(v).SequenceEqual(before),"Veraltete Runde bucht Arbeit · "+reason);
-            var fresh=v.PlanMorning(settings);
-            decimal water=v.S.Water.Total;
-            Accept(v.StartMorning(fresh));Drain(v);
-            Check(Reload(v).S.Water.Total==water+fresh.Water,"Neue Runde · "+reason);
-        }
-        Reject("Wegenetz",v=>Accept(v.Build("path",new(0,3))));
-        Reject("Brunnen",v=>v.S.Water.Well-=1);
-        Reject("Lagerplatz",v=>{
-            v.F.Bag["apple"][1]++;
-            v.S.Lots.Add(new(v.F.Next++,"apple",1,1,v.F.Day,v.F.Day+Valley.ShelfLife("apple")-1));
-        });
-        Console.WriteLine("OK MORGEN Bestätigung · Weg, Wasser und Lager getrennt geändert, je zwei Ablehnungen ohne Buchung und neue Runde");
-    }
+static class MorningTests  // ↳ Definiert die Klasse MorningTests
+{  // ↳ Beginn von MorningTests
+    static void Check(bool ok,string detail){  // ↳ Definiert die Aktion Check
+        if(!ok)throw new InvalidOperationException("Morgenrunde · "+detail);  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !ok
+    }  // ↳ Ende von Check
+    static void Accept(Result r)=>Check(r.Ok,r.Message);  // ↳ Accept liefert Check(r.Ok,r.Message)
+    static void Drain(Valley v){  // ↳ Definiert die Aktion Drain
+        for(int i=0;i<30000&&v.Busy;i++)v.Advance(.05);  // ↳ Wiederholt den Schritt, solange i<30000&&v.Busy
+        Check(!v.Busy,"Auftrag nicht abgeschlossen");  // ↳ Prüft „Auftrag nicht abgeschlossen“
+    }  // ↳ Ende von Drain
+    static Valley Reload(Valley v)=>ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Reload liefert ValleyStore.Decode(ValleyStore.Encode(v))
+    static Valley Sow(int count=3){  // ↳ Definiert Sow mit Rückgabetyp Valley
+        var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
+        for(int i=0;i<count;i++)Accept(v.Order("hoe",new(2*i,0)));  // ↳ Wiederholt den Schritt, solange i<count
+        Drain(v);  // ↳ Ruft Drain mit v auf
+        foreach(var b in v.F.Tiles)Accept(v.Order("sow",v.By(b.Id)!.At,"radish"));  // ↳ Verarbeitet jedes b aus v.F.Tiles
+        Drain(v);  // ↳ Ruft Drain mit v auf
+        return v;  // ↳ Liefert v
+    }  // ↳ Ende von Sow
+    static void ExactWater(){  // ↳ Definiert die Aktion ExactWater
+        var v=Sow();  // ↳ Initialisiert v mit Sow()
+        var beds=v.F.Tiles;  // ↳ Initialisiert beds mit v.F.Tiles
+        beds[0].Soil.Moisture=3;beds[1].Soil.Moisture=16;beds[2].Soil.Moisture=34;  // ↳ Setzt beds[0].Soil.Moisture auf 3
+        var settings=new CareSettings(Keep:68);  // ↳ Initialisiert settings mit ein neues Objekt vom Typ CareSettings
+        var before=ValleyStore.Encode(v);  // ↳ Initialisiert before mit ValleyStore.Encode(v)
+        var p=v.PlanMorning(settings);  // ↳ Initialisiert p mit v.PlanMorning(settings)
+        Check(p.Block==""&&p.Water==4m&&p.Supply==72&&p.Refill==1&&p.Stops.Count==2&&  // ↳ Prüft „Wasserverteilung 2,9 + 1,1 l“
+            p.Beds.Select(b=>b.Litres).SequenceEqual(new[]{0m,2.9m,1.1m}),"Wasserverteilung 2,9 + 1,1 l");  // ↳ Ruft SequenceEqual mit new[]{0m,2.9m,1.1m} auf
+        Check(!v.StartMorning(v.PlanMorning(settings with{Keep=72})).Ok&&  // ↳ Prüft „Vorschau, fremde Welt oder Ablehnung schreibt Daten“
+            !v.SaveMorningSettings(settings with{Keep=.001m}).Ok&&  // ↳ Ergänzt die Argumente von Check
+            !v.StartMorning(v.PlanMorning(settings,[beds[0].Id,-1])).Ok&&  // ↳ Ergänzt die Argumente von Check
+            !v.StartMorning(Reload(v).PlanMorning(settings)).Ok&&  // ↳ Ergänzt die Argumente von Check
+            before.SequenceEqual(ValleyStore.Encode(v)),"Vorschau, fremde Welt oder Ablehnung schreibt Daten");  // ↳ Ruft before.SequenceEqual mit ValleyStore.Encode(v) auf
+        Accept(v.SaveMorningSettings(settings));  // ↳ Prüft den Erfolg von v.SaveMorningSettings(settings)
+        v=Reload(v);  // ↳ Setzt v auf Reload(v)
+        Check(v.MorningSettings==settings&&!v.Busy,"Profil enthält Arbeit");  // ↳ Prüft „Profil enthält Arbeit“
+        p=v.PlanMorning(v.MorningSettings);  // ↳ Setzt p auf v.PlanMorning(v.MorningSettings)
+        double walked=v.Player.Metres;  // ↳ Initialisiert walked mit v.Player.Metres
+        Accept(v.StartMorning(p));  // ↳ Prüft den Erfolg von v.StartMorning(p)
+        Check(!v.StartMorning(p).Ok&&!v.PlanMorning(settings).Stops.Any(),"zweiter Start");  // ↳ Prüft „zweiter Start“
+        v.Advance(.15);v=Reload(v);Drain(v);  // ↳ Rückt die Simulation um .15 vor
+        Check(v.S.Water.Total==4&&v.S.Water.Can+v.S.Water.Well==68&&  // ↳ Prüft „Wassersaldo oder Restweg“
+            v.F.Tiles.Select(t=>t.Soil.Moisture).SequenceEqual(new[]{3,45,45})&&  // ↳ Ruft SequenceEqual mit new[]{3,45,45} auf
+            Math.Abs(v.Player.Metres-walked-p.Metres)<1e-5,"Wassersaldo oder Restweg");  // ↳ Verknüpft die Teilausdrücke mit <
+        var extra=v.PlanMorning(new(CareWater.Auffüllen,Keep:62.6m));  // ↳ Initialisiert extra mit v.PlanMorning(new(CareWater.Auffüllen…
+        Check(extra.Water==5.4m&&extra.Beds[0].Litres==5.4m,"Teilreserve");  // ↳ Prüft „Teilreserve“
+        Accept(v.StartMorning(extra));Drain(v);  // ↳ Prüft den Erfolg von v.StartMorning(extra)
+        Check(v.F.Tiles[0].Soil.Moisture==57&&v.S.Water.Total==9.4m,"Zehntelliter");  // ↳ Prüft „Zehntelliter“
+        var bad=Reload(v);bad.Diary.Morning=new((CareWater)54);  // ↳ Initialisiert bad mit Reload(v)
+        try{ValleyStore.Encode(bad);Check(false,"ungültiges Profil gespeichert");}catch(InvalidDataException){}  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
+        Console.WriteLine("OK MORGEN Wasser · 4,0 l für zwei Beete, 68 l Rest, Teileinsatz 5,4 l, Profil, Weg und Neuladen");  // ↳ Gibt "OK MORGEN Wasser · 4,0 l für… aus
+    }  // ↳ Ende von ExactWater
+    static void StaleRound(){  // ↳ Definiert die Aktion StaleRound
+        var start=ValleyStore.Encode(Sow());  // ↳ Initialisiert start mit ValleyStore.Encode(Sow())
+        void Reject(string reason,Action<Valley> change){  // ↳ Definiert die lokale Funktion Reject
+            var v=ValleyStore.Decode(start);  // ↳ Initialisiert v mit ValleyStore.Decode(start)
+            var settings=new CareSettings();  // ↳ Initialisiert settings mit ein neues Objekt vom Typ CareSettings
+            var plan=v.PlanMorning(settings);  // ↳ Initialisiert plan mit v.PlanMorning(settings)
+            Check(plan.Block==""&&plan.Water>0&&plan.Stops.Count>1,"Ausgangsrunde");  // ↳ Prüft „Ausgangsrunde“
+            double time=v.F.Minutes;  // ↳ Initialisiert time mit v.F.Minutes
+            change(v);  // ↳ Ruft change mit v auf
+            var before=ValleyStore.Encode(v);  // ↳ Initialisiert before mit ValleyStore.Encode(v)
+            Check(v.F.Minutes==time&&!v.Busy,"Prüfung ohne Zeitfortschritt oder Fremdauftrag");  // ↳ Prüft „Prüfung ohne Zeitfortschritt oder Fremdauftrag“
+            for(int i=0;i<2;i++)  // ↳ Wiederholt den Schritt, solange i<2
+                Check(!v.StartMorning(plan).Ok&&!v.Busy&&v.Player.Jobs.Count==0&&  // ↳ Prüft !v.StartMorning(plan).Ok&&!v…
+                    ValleyStore.Encode(v).SequenceEqual(before),"Veraltete Runde bucht Arbeit · "+reason);  // ↳ Ruft SequenceEqual mit before auf
+            var fresh=v.PlanMorning(settings);  // ↳ Initialisiert fresh mit v.PlanMorning(settings)
+            decimal water=v.S.Water.Total;  // ↳ Initialisiert water mit v.S.Water.Total
+            Accept(v.StartMorning(fresh));Drain(v);  // ↳ Prüft den Erfolg von v.StartMorning(fresh)
+            Check(Reload(v).S.Water.Total==water+fresh.Water,"Neue Runde · "+reason);  // ↳ Prüft Reload(v).S.Water.Total==water…
+        }  // ↳ Ende von Reject
+        Reject("Wegenetz",v=>Accept(v.Build("path",new(0,3))));  // ↳ Ruft Reject auf
+        Reject("Brunnen",v=>v.S.Water.Well-=1);  // ↳ Ruft Reject auf
+        Reject("Lagerplatz",v=>{  // ↳ Ruft Reject auf
+            v.F.Bag["apple"][1]++;  // ↳ Erhöht v.F.Bag["apple"][1] um eins
+            v.S.Lots.Add(new(v.F.Next++,"apple",1,1,v.F.Day,v.F.Day+Valley.ShelfLife("apple")-1));  // ↳ Ergänzt new(v.F.Next++,"apple",1,1,v.F… in v.S.Lots
+        });  // ↳ Ende von anonyme Funktion
+        Console.WriteLine("OK MORGEN Bestätigung · Weg, Wasser und Lager getrennt geändert, je zwei Ablehnungen ohne Buchung und neue Runde");  // ↳ Gibt "OK MORGEN Bestätigung · Weg,… aus
+    }  // ↳ Ende von StaleRound
 
-    internal static void LastSlot(){
-        var v=Sow(2);
-        for(int i=0;i<6&&v.F.Tiles.Any(b=>!b.Ready);i++){
-            foreach(var b in v.F.Tiles.Where(b=>!v.Game.Wet(b)&&!b.Ready))
-                Accept(v.Order("water",v.By(b.Id)!.At));
-            Drain(v);Accept(v.Finish());
-        }
-        Check(v.F.Tiles.All(t=>t.Ready&&v.Game.HarvestUnits(t)==1),"Zwei einzelne erntereife Radieschen");
+    internal static void LastSlot(){  // ↳ Definiert die Aktion LastSlot
+        var v=Sow(2);  // ↳ Initialisiert v mit Sow(2)
+        for(int i=0;i<6&&v.F.Tiles.Any(b=>!b.Ready);i++){  // ↳ Wiederholt den Schritt, solange i<6&&v.F.Tiles.Any(b=>!b.Ready)
+            foreach(var b in v.F.Tiles.Where(b=>!v.Game.Wet(b)&&!b.Ready))  // ↳ Verarbeitet jedes b aus v.F.Tiles.Where(b=>!v.Game.Wet(b)&&!b…
+                Accept(v.Order("water",v.By(b.Id)!.At));  // ↳ Prüft den Erfolg von v.Order("water",v.By(b.Id)!.At)
+            Drain(v);Accept(v.Finish());  // ↳ Ruft Drain mit v auf
+        }  // ↳ Ende von Zählschleife
+        Check(v.F.Tiles.All(t=>t.Ready&&v.Game.HarvestUnits(t)==1),"Zwei einzelne erntereife Radieschen");  // ↳ Prüft „Zwei einzelne erntereife Radieschen“
         // Use the ordinary two stores. Produce in the basket occupies a slot
         // immediately, whereas a paid bag of compost never uses a produce slot.
-        int n=v.Capacity-v.Stock-1,bag=v.F.Free(true);
-        v.F.Bag["apple"][1]+=bag;v.F.House["apple"][1]+=n-bag;
-        for(int i=0;i<n;i++)v.S.Lots.Add(new(v.F.Next++,"apple",1,1,v.F.Day,v.F.Day+Valley.ShelfLife("apple")-1));
-        v=Reload(v);
-        int stock=v.InStore("compost");
-        Accept(v.Hire());Accept(v.Checkout(v.QuoteBasket([new("compost",1)])));
-        Accept(v.CollectGoods(staff:true));
-        var settings=new CareSettings(Harvest:CareHarvest.Alles);
-        var plan=v.PlanMorning(settings);
-        var ideas=v.MorningIdeas(plan,MorningPriority.Garden);
-        Check(v.Helper.Jobs.Count==2&&plan.Space==1&&plan.Harvest==1&&ideas.Count==1,"Letzter Lagerplatz");
-        Accept(v.StartStep(ideas[0]));
-        for(int i=0;i<2000&&v.InHand==0;i++)v.Advance(.0125);
-        Check(v.InHand==1&&v.Stock==v.Capacity&&v.Player.Jobs.First().Tool=="deliver","Letzte Lieferung im Korb");
-        v=Reload(v);
-        var frozen=ValleyStore.Encode(v);
-        Check(!v.StartStep(ideas[0]).Ok&&!v.StartMorning(plan).Ok&&frozen.SequenceEqual(ValleyStore.Encode(v)),
-            "Keine weitere Annahme mit voller Rückladung");
-        Drain(v);v=Reload(v);
-        Check(v.InHand==0&&v.InStore("compost")==stock+1&&v.PendingPurchase==null&&v.Stock==v.Capacity&&
-            v.F.Tiles.Count(b=>b.Ready)==1&&v.PlanMorning(settings).Harvest==0,"Ware und Ernte am Ziel");
-        Console.WriteLine("OK LAGERFACH · letzter Ernteplatz neben Miras Lieferung, Rückweg geladen, zweites Beet bleibt stehen");
-    }
+        int n=v.Capacity-v.Stock-1,bag=v.F.Free(true);  // ↳ Legt n, bag vom Typ int an
+        v.F.Bag["apple"][1]+=bag;v.F.House["apple"][1]+=n-bag;  // ↳ Ergänzt v.F.Bag["apple"][1] um bag
+        for(int i=0;i<n;i++)v.S.Lots.Add(new(v.F.Next++,"apple",1,1,v.F.Day,v.F.Day+Valley.ShelfLife("apple")-1));  // ↳ Wiederholt den Schritt, solange i<n
+        v=Reload(v);  // ↳ Setzt v auf Reload(v)
+        int stock=v.InStore("compost");  // ↳ Initialisiert stock mit v.InStore("compost")
+        Accept(v.Hire());Accept(v.Checkout(v.QuoteBasket([new("compost",1)])));  // ↳ Prüft den Erfolg von v.Hire()
+        Accept(v.CollectGoods(staff:true));  // ↳ Prüft den Erfolg von v.CollectGoods(staff:true)
+        var settings=new CareSettings(Harvest:CareHarvest.Alles);  // ↳ Initialisiert settings mit ein neues Objekt vom Typ CareSettings
+        var plan=v.PlanMorning(settings);  // ↳ Initialisiert plan mit v.PlanMorning(settings)
+        var ideas=v.MorningIdeas(plan,MorningPriority.Garden);  // ↳ Initialisiert ideas mit v.MorningIdeas(plan,MorningPriority.Garden…
+        Check(v.Helper.Jobs.Count==2&&plan.Space==1&&plan.Harvest==1&&ideas.Count==1,"Letzter Lagerplatz");  // ↳ Prüft „Letzter Lagerplatz“
+        Accept(v.StartStep(ideas[0]));  // ↳ Prüft den Erfolg von v.StartStep(ideas[0])
+        for(int i=0;i<2000&&v.InHand==0;i++)v.Advance(.0125);  // ↳ Wiederholt den Schritt, solange i<2000&&v.InHand==0
+        Check(v.InHand==1&&v.Stock==v.Capacity&&v.Player.Jobs.First().Tool=="deliver","Letzte Lieferung im Korb");  // ↳ Prüft „Letzte Lieferung im Korb“
+        v=Reload(v);  // ↳ Setzt v auf Reload(v)
+        var frozen=ValleyStore.Encode(v);  // ↳ Initialisiert frozen mit ValleyStore.Encode(v)
+        Check(!v.StartStep(ideas[0]).Ok&&!v.StartMorning(plan).Ok&&frozen.SequenceEqual(ValleyStore.Encode(v)),  // ↳ Prüft „Keine weitere Annahme mit voller Rückladung“
+            "Keine weitere Annahme mit voller Rückladung");  // ↳ Übergibt "Keine weitere Annahme mit voller…
+        Drain(v);v=Reload(v);  // ↳ Ruft Drain mit v auf
+        Check(v.InHand==0&&v.InStore("compost")==stock+1&&v.PendingPurchase==null&&v.Stock==v.Capacity&&  // ↳ Prüft „Ware und Ernte am Ziel“
+            v.F.Tiles.Count(b=>b.Ready)==1&&v.PlanMorning(settings).Harvest==0,"Ware und Ernte am Ziel");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Console.WriteLine("OK LAGERFACH · letzter Ernteplatz neben Miras Lieferung, Rückweg geladen, zweites Beet bleibt stehen");  // ↳ Gibt "OK LAGERFACH · letzter… aus
+    }  // ↳ Ende von LastSlot
 
-    static void Preferences(){
-        var v=Sow();var beds=v.F.Tiles;
-        var first=beds[0];var second=beds[1];
-        first.Weed=true;first.Soil.N=0;
-        v.F.Items["compost"]=1;
-        var settings=new CareSettings(Compost:CareCompost.Mangel);
-        var q=v.PlanMorning(settings,skip:[second.Id]);
-        Check(q.Water==9&&q.Compost==1&&q.Beds[0].Weed&&q.Stops.Count==4,"Mischrunde");
-        v.F.Items["compost"]=0;
-        var original=ValleyStore.Encode(v);
-        Check(!v.StartMorning(q).Ok&&original.SequenceEqual(ValleyStore.Encode(v)),"veralteter Vorrat");
-        v.F.Items["compost"]=1;
-        Accept(v.StartMorning(q));
-        for(int i=0;i<2000&&v.S.Water.Total==0;i++)v.Advance(.05);
-        v.Cancel();v.Advance(1);v=Reload(v);
-        Check(v.F.Items["compost"]==1&&v.S.Water.Total==4.5m&&v.F.Tiles[0].Weed,"Teilarbeit bei Abbruch");
-        var only=v.PlanMorning(settings,[first.Id,first.Id]);
-        Check(only.Compost==1&&only.Water==0&&only.Stops.Count==2,"fehlende Pflege");
-        Accept(v.StartMorning(only));Drain(v);
-        Check(!v.F.Tiles[0].Weed&&v.F.Tiles[0].Feed&&v.F.Tiles[0].Soil.N==40&&
-            v.F.Items["compost"]==0&&v.F.Tiles[1].Soil.Moisture==0,"Kompost und Handarbeit");
-        Accept(v.BeginTrial(second.Id,beds[2].Id,TrialQuestion.Irrigation));
-        Check(v.PlanMorning(settings).Stops.Count==0&&v.PlanMorning(settings with{IncludeTrials=true}).Water==9,"Versuchsschutz");
-        v.F.Forecast="rain";Accept(v.Finish());
-        Check(v.PlanMorning(settings with{IncludeTrials=true}).Water==0,"Regen ignoriert");
-        Console.WriteLine("OK MORGEN Pflege · Teilfläche, Unkraut, Nährstoffmangel, Abbruch, Versuchsschutz, Regen und Ablehnung ohne Buchung");
-    }
-    static void Market(){
-        var v=Valley.Create(263);
-        Accept(v.Checkout(v.QuoteBasket([new("pea",1),new("compost",1)])));
-        Accept(v.CollectGoods());Drain(v);v=Reload(v);
-        Check(v.F.Money==18.50m&&v.FreeSeed("pea")==1,"Einkauf");
-        v.StudyCourse("morning");
-        Accept(v.Order("hoe",new(0,0)));Drain(v);
-        Accept(v.Order("sow",new(0,0),"pea"));Drain(v);
-        Check(v.CheckLesson(),"Saat fehlt");
-        var settings=new CareSettings(Compost:CareCompost.Alle,Harvest:CareHarvest.HülsenSchonen);
-        int days=0;
-        while(!v.F.Tiles[0].Ready&&days++<16){
-            var plan=v.PlanMorning(settings);
-            if(plan.Stops.Count>0){Accept(v.StartMorning(plan));Drain(v);}
-            if(days==1)Check(v.CheckLesson(),"Startbeleg");
-            v.F.Forecast="sun";
-            Accept(v.StartRest(v.F.Day+1,390));v=Reload(v);v.Advance(2000/Valley.ClockRate);
-            Check(v.F.Minutes==390&&!v.Resting,"Weckzeit");
-        }
-        Check(v.F.Tiles[0].Ready&&v.CheckLesson()&&v.PlanMorning(settings).Harvest==0,"Hülsen schützen");
-        var seed=Reload(v);
-        for(int n=0;n<2;n++)Accept(seed.Finish());
-        Accept(seed.Order("save_seed",new(0,0)));Drain(seed);
-        Check(seed.FreeSeed("pea")==2&&seed.SeedLines("pea").Single().Seeds==2&&seed.Stock==0,"Saat und Ware gleichzeitig");
-        var pick=v.PlanMorning(settings with{Harvest=CareHarvest.Alles});
-        Check(pick.Trips>0&&pick.Harvest>0&&v.Stock==0,"Rückweg");
-        Accept(v.StartMorning(pick));
-        for(int i=0;i<2000&&v.InHand==0;i++)v.Advance(.05);
-        Check(v.InHand==pick.Harvest&&!v.CheckLesson(),"Ware zu früh verfügbar");
-        v=Reload(v);Drain(v);
-        Check(v.CheckLesson()&&v.Stock==pick.Harvest&&v.F.Money==18.5m,"Hauslager");
-        var sales=v.CompareSales(new(0,Valley.Village,v.LoadLimit));
-        var deal=sales.Options.First(d=>d.CounterSale!=null);
-        Accept(v.TakeSale(deal));
-        Check(!v.TakeSale(deal).Ok&&v.F.Money==18.50m,"vorzeitige Zahlung");
-        v.Advance(.3);v=Reload(v);Drain(v);
-        Check(v.F.Money==18.50m+deal.Value&&v.Stock==0&&v.CheckLesson()&&v.Lesson==null,"Verkauf oder Lernweg");
-        Check(Reload(v).F.Money==v.F.Money,"Umsatz nach Laden");
-        Console.WriteLine($"OK MORGEN Weg · 32,00 € → 18,50 € → {Euro.Show(v.F.Money)}, Erbse nach {days} Nächten, alternativ eigene Saat, Einzelzahlung");
-    }
-    public static void Run(){
-        ExactWater();StaleRound();Preferences();Market();
-    }
-}
+    static void Preferences(){  // ↳ Definiert die Aktion Preferences
+        var v=Sow();var beds=v.F.Tiles;  // ↳ Initialisiert v mit Sow()
+        var first=beds[0];var second=beds[1];  // ↳ Initialisiert first mit beds[0]
+        first.Weed=true;first.Soil.N=0;  // ↳ Setzt first.Weed auf true
+        v.F.Items["compost"]=1;  // ↳ Setzt v.F.Items["compost"] auf 1
+        var settings=new CareSettings(Compost:CareCompost.Mangel);  // ↳ Initialisiert settings mit ein neues Objekt vom Typ CareSettings
+        var q=v.PlanMorning(settings,skip:[second.Id]);  // ↳ Initialisiert q mit v.PlanMorning(settings,skip:[second.Id])
+        Check(q.Water==9&&q.Compost==1&&q.Beds[0].Weed&&q.Stops.Count==4,"Mischrunde");  // ↳ Prüft „Mischrunde“
+        v.F.Items["compost"]=0;  // ↳ Setzt v.F.Items["compost"] auf 0
+        var original=ValleyStore.Encode(v);  // ↳ Initialisiert original mit ValleyStore.Encode(v)
+        Check(!v.StartMorning(q).Ok&&original.SequenceEqual(ValleyStore.Encode(v)),"veralteter Vorrat");  // ↳ Prüft „veralteter Vorrat“
+        v.F.Items["compost"]=1;  // ↳ Setzt v.F.Items["compost"] auf 1
+        Accept(v.StartMorning(q));  // ↳ Prüft den Erfolg von v.StartMorning(q)
+        for(int i=0;i<2000&&v.S.Water.Total==0;i++)v.Advance(.05);  // ↳ Wiederholt den Schritt, solange i<2000&&v.S.Water.Total==0
+        v.Cancel();v.Advance(1);v=Reload(v);  // ↳ Ruft v.Cancel auf
+        Check(v.F.Items["compost"]==1&&v.S.Water.Total==4.5m&&v.F.Tiles[0].Weed,"Teilarbeit bei Abbruch");  // ↳ Prüft „Teilarbeit bei Abbruch“
+        var only=v.PlanMorning(settings,[first.Id,first.Id]);  // ↳ Initialisiert only mit v.PlanMorning(settings,[first.Id,first.Id]…
+        Check(only.Compost==1&&only.Water==0&&only.Stops.Count==2,"fehlende Pflege");  // ↳ Prüft „fehlende Pflege“
+        Accept(v.StartMorning(only));Drain(v);  // ↳ Prüft den Erfolg von v.StartMorning(only)
+        Check(!v.F.Tiles[0].Weed&&v.F.Tiles[0].Feed&&v.F.Tiles[0].Soil.N==40&&  // ↳ Prüft „Kompost und Handarbeit“
+            v.F.Items["compost"]==0&&v.F.Tiles[1].Soil.Moisture==0,"Kompost und Handarbeit");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Accept(v.BeginTrial(second.Id,beds[2].Id,TrialQuestion.Irrigation));  // ↳ Prüft den Erfolg von v.BeginTrial(second.Id,beds[2]…
+        Check(v.PlanMorning(settings).Stops.Count==0&&v.PlanMorning(settings with{IncludeTrials=true}).Water==9,"Versuchsschutz");  // ↳ Prüft „Versuchsschutz“
+        v.F.Forecast="rain";Accept(v.Finish());  // ↳ Setzt v.F.Forecast auf "rain"
+        Check(v.PlanMorning(settings with{IncludeTrials=true}).Water==0,"Regen ignoriert");  // ↳ Prüft „Regen ignoriert“
+        Console.WriteLine("OK MORGEN Pflege · Teilfläche, Unkraut, Nährstoffmangel, Abbruch, Versuchsschutz, Regen und Ablehnung ohne Buchung");  // ↳ Gibt "OK MORGEN Pflege · Teilfläche,… aus
+    }  // ↳ Ende von Preferences
+    static void Market(){  // ↳ Definiert die Aktion Market
+        var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
+        Accept(v.Checkout(v.QuoteBasket([new("pea",1),new("compost",1)])));  // ↳ Prüft den Erfolg von v.Checkout(v.QuoteBasket([new…
+        Accept(v.CollectGoods());Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.CollectGoods()
+        Check(v.F.Money==18.50m&&v.FreeSeed("pea")==1,"Einkauf");  // ↳ Prüft „Einkauf“
+        v.StudyCourse("morning");  // ↳ Ruft v.StudyCourse mit "morning" auf
+        Accept(v.Order("hoe",new(0,0)));Drain(v);  // ↳ Prüft den Erfolg von v.Order("hoe",new(0,0))
+        Accept(v.Order("sow",new(0,0),"pea"));Drain(v);  // ↳ Prüft den Erfolg von v.Order("sow",new(0,0),"pea")
+        Check(v.CheckLesson(),"Saat fehlt");  // ↳ Prüft „Saat fehlt“
+        var settings=new CareSettings(Compost:CareCompost.Alle,Harvest:CareHarvest.HülsenSchonen);  // ↳ Initialisiert settings mit ein neues Objekt vom Typ CareSettings
+        int days=0;  // ↳ Initialisiert days mit 0
+        while(!v.F.Tiles[0].Ready&&days++<16){  // ↳ Wiederholt den Block, solange !v.F.Tiles[0].Ready&&days++<16
+            var plan=v.PlanMorning(settings);  // ↳ Initialisiert plan mit v.PlanMorning(settings)
+            if(plan.Stops.Count>0){Accept(v.StartMorning(plan));Drain(v);}  // ↳ Führt den Zweig aus, wenn plan.Stops.Count>0
+            if(days==1)Check(v.CheckLesson(),"Startbeleg");  // ↳ Prüft „Startbeleg“, falls days==1
+            v.F.Forecast="sun";  // ↳ Setzt v.F.Forecast auf "sun"
+            Accept(v.StartRest(v.F.Day+1,390));v=Reload(v);v.Advance(2000/Valley.ClockRate);  // ↳ Prüft den Erfolg von v.StartRest(v.F.Day+1,390)
+            Check(v.F.Minutes==390&&!v.Resting,"Weckzeit");  // ↳ Prüft „Weckzeit“
+        }  // ↳ Ende von while-Schleife
+        Check(v.F.Tiles[0].Ready&&v.CheckLesson()&&v.PlanMorning(settings).Harvest==0,"Hülsen schützen");  // ↳ Prüft „Hülsen schützen“
+        var seed=Reload(v);  // ↳ Initialisiert seed mit Reload(v)
+        for(int n=0;n<2;n++)Accept(seed.Finish());  // ↳ Wiederholt den Schritt, solange n<2
+        Accept(seed.Order("save_seed",new(0,0)));Drain(seed);  // ↳ Prüft den Erfolg von seed.Order("save_seed",new(0,0))
+        Check(seed.FreeSeed("pea")==2&&seed.SeedLines("pea").Single().Seeds==2&&seed.Stock==0,"Saat und Ware gleichzeitig");  // ↳ Prüft „Saat und Ware gleichzeitig“
+        var pick=v.PlanMorning(settings with{Harvest=CareHarvest.Alles});  // ↳ Initialisiert pick mit v.PlanMorning(settings with{Harvest…
+        Check(pick.Trips>0&&pick.Harvest>0&&v.Stock==0,"Rückweg");  // ↳ Prüft „Rückweg“
+        Accept(v.StartMorning(pick));  // ↳ Prüft den Erfolg von v.StartMorning(pick)
+        for(int i=0;i<2000&&v.InHand==0;i++)v.Advance(.05);  // ↳ Wiederholt den Schritt, solange i<2000&&v.InHand==0
+        Check(v.InHand==pick.Harvest&&!v.CheckLesson(),"Ware zu früh verfügbar");  // ↳ Prüft „Ware zu früh verfügbar“
+        v=Reload(v);Drain(v);  // ↳ Setzt v auf Reload(v)
+        Check(v.CheckLesson()&&v.Stock==pick.Harvest&&v.F.Money==18.5m,"Hauslager");  // ↳ Prüft „Hauslager“
+        var sales=v.CompareSales(new(0,Valley.Village,v.LoadLimit));  // ↳ Initialisiert sales mit v.CompareSales(new(0,Valley.Village,v…
+        var deal=sales.Options.First(d=>d.CounterSale!=null);  // ↳ Initialisiert deal mit sales.Options.First(d=>d.CounterSale!=null…
+        Accept(v.TakeSale(deal));  // ↳ Prüft den Erfolg von v.TakeSale(deal)
+        Check(!v.TakeSale(deal).Ok&&v.F.Money==18.50m,"vorzeitige Zahlung");  // ↳ Prüft „vorzeitige Zahlung“
+        v.Advance(.3);v=Reload(v);Drain(v);  // ↳ Rückt die Simulation um .3 vor
+        Check(v.F.Money==18.50m+deal.Value&&v.Stock==0&&v.CheckLesson()&&v.Lesson==null,"Verkauf oder Lernweg");  // ↳ Prüft „Verkauf oder Lernweg“
+        Check(Reload(v).F.Money==v.F.Money,"Umsatz nach Laden");  // ↳ Prüft „Umsatz nach Laden“
+        Console.WriteLine($"OK MORGEN Weg · 32,00 € → 18,50 € → {Euro.Show(v.F.Money)}, Erbse nach {days} Nächten, alternativ eigene Saat, Einzelzahlung");  // ↳ Gibt $"OK MORGEN Weg · 32,00 € → 18… aus
+    }  // ↳ Ende von Market
+    public static void Run(){  // ↳ Definiert die Aktion Run
+        ExactWater();StaleRound();Preferences();Market();  // ↳ Ruft ExactWater auf
+    }  // ↳ Ende von Run
+}  // ↳ Ende von MorningTests

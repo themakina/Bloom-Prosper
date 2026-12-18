@@ -1,157 +1,157 @@
-using Godot;
-namespace Tal;
+using Godot;  // ↳ Importiert Godot
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public partial class Hud
-{
-    internal void AuditSheet(){
-        if(!Explaining||articles.Count!=Explanation.All.Count)throw new InvalidOperationException("Anleitung fehlt");
-        var bounds=hits.Select(b=>(b.rect,b.label)).Concat(fields.Where(f=>live.Contains(f.Key))
-            .Select(f=>(rect:f.Value.GetGlobalRect(),label:f.Key))).ToList();
-        for(int i=0;i<bounds.Count;i++){
-            var (rect,label)=bounds[i];
-            if(!new Rect2(CentreOffset,new(1600,900)).Encloses(rect))throw new InvalidOperationException("Außerhalb · "+label);
-            foreach(var next in bounds.Skip(i+1))
-                if(rect.Intersects(next.rect))throw new InvalidOperationException("Überlagerung · "+label+" / "+next.label);
-        }
-        foreach(var t in hints)if(!t.allowed&&string.IsNullOrWhiteSpace(t.tip))throw new InvalidOperationException("Sperrgrund fehlt · "+t.label);
-        if(guideTab==4&&readingsIndex!=null){
-            if(readingsIndex.DistinctBy(x=>x.Id).Count()!=readingsIndex.Length||
-               readingsIndex.Any(x=>x.Id.Length>128||string.IsNullOrWhiteSpace(x.Title)))
-                throw new InvalidOperationException("Ungültiges Suchziel");
-        }
-    }
-    internal int KnowledgeCount=>readingsIndex?.Length??0;
-    internal bool ShowingReason=>reasonIndex>=0&&FocusedHint()!="";
-    internal bool FixedTip=>pinText!="";
-    internal void AuditMarket(){
-        var a=hits.Single(x=>x.label=="Markt besuchen");
-        var b=hits.Single(x=>x.label=="Fachmarkt und Abholung");
-        if(a.rect.Intersects(b.rect))throw new InvalidOperationException("Marktziel verdeckt");
-    }
-}
-public partial class Main
-{
-    IEnumerable<int> GuidanceChecks(){
-        LoadWorld(Valley.Create(263));Open("");yield return 0;
-        var before=ValleyStore.Encode(V);
-        foreach(var o in V.Possibilities()){
-            phase="Anleitung "+o.Key;
-            Ui.Explain(o.Key);yield return 0;Ui.AuditSheet();
-            Hit("Folgen prüfen");yield return 0;Ui.AuditSheet();
-            Must(Frozen&&Ui.GuideTopic==o.Key&&Ui.HasAction("Entscheidung öffnen")&&Ui.HasAction("Alternative öffnen"),phase);
-            KeyPress(Key.Escape);yield return 0;
-        }
-        Must(ValleyStore.Encode(V).SequenceEqual(before),"Lesen änderte den Hof");
-        GD.Print("OK ANLEITUNGEN 3D · ",Explanation.All.Count," Themen mit Voraussetzungen, Kosten, Wirkung und Alternative · unveränderter Hof");
-        Ui.Explain("dispatch");yield return 0;Hit("Werkzeug öffnen");yield return 0;
-        Must(Panel=="freight"&&Ui.HasAction("Tour anpassen"),"Absatz ohne Ware");
-        Hit("Prüfen");yield return 0;
-        Must(Ui.Widget<OptionButton>("qc.grade").Visible,"Prüfplan fehlt");
-        Hit("Absatz");yield return 0;
-        Must(Ui.HasAction("Tour anpassen")&&ValleyStore.Encode(V).SequenceEqual(before),"Absatz und Prüfplan getrennt öffnen");
-        Open("");yield return 0;
-        KeyPress(Key.K,true);yield return 0;Ui.AuditSheet();
-        int count=Ui.KnowledgeCount;Must(count>700,"Index unvollständig");
-        for(int kind=1;kind<=10;kind++){Choose("knowledge.kind",kind);yield return 0;Ui.AuditSheet();}
-        Choose("knowledge.kind",2);yield return 0;
-        var search=Ui.Widget<LineEdit>("knowledge.find");
-        search.GrabFocus();search.Text="Leitfaehigket";search.EmitSignal(LineEdit.SignalName.TextChanged,search.Text);yield return 0;
-        Hit("Wissen term/Leitfähigkeit EC");yield return 0;Hit("Wissen merken");yield return 0;
-        Hit("Wissen vergleichen");yield return 0;Ui.AuditSheet();
-        Hit("Wissen öffnen");yield return 0;Ui.AuditSheet();
-        Must(Ui.GuideTopic=="mixture"&&Ui.HasAction("Begriff erklärt"),"Begriffsziel");
-        Hit("Wissen");yield return 0;Choose("knowledge.kind",10);yield return 0;
-        Hit("Wissen term/Leitfähigkeit EC");yield return 0;
-        Choose("knowledge.kind",9);yield return 0;Must(Ui.HasAction("Wissen term/Leitfähigkeit EC"),"Favorit");
-        Hit("Alle anzeigen");yield return 0;Choose("knowledge.kind",7);yield return 0;Hit("Wissen key/find");yield return 0;
-        Hit("Wissen öffnen");yield return 0;
-        Must(Panel=="desk"&&Bindings[Mapping].Id=="find","Tastaturziel");
-        Open("");yield return 0;KeyPress(Key.K,true);yield return 0;Choose("knowledge.kind",5);yield return 0;
-        Hit("Wissen öffnen");yield return 0;
-        Must(Panel=="shop"&&V.Cart==null&&V.PendingPurchase==null&&V.F.Money==32,"Unbeabsichtigter Einkauf");
-        GD.Print("OK WISSEN 3D · ",count," Ziele · zehn Filter, Schreibfehler, Vergleich, Favorit, Verlauf, Tasten und Fachmarkt");
-        Context(V.Market,new(1530,825));yield return 0;Ui.AuditMarket();
-        Hit("Objekthilfe");yield return 0;Ui.AuditSheet();Hit("Hilfe schließen");yield return 0;
-        Must(Panel=="context"&&Target==V.Market,"Rückkehr zur Auswahl");
-        Hit("Fachmarkt und Abholung");yield return 0;
-        KeyPress(Key.F8);yield return 0;Must(Ui.ShowingReason,"Fokus auf Sperrgrund");
-        QaInput=true;_Input(new InputEventKey{Keycode=Key.F1,Pressed=true,ShiftPressed=true});QaInput=false;
-        yield return 0;Must(Ui.FixedTip&&!Ui.Explaining,"Fixierte Kurzinfo");
-        KeyPress(Key.Enter);yield return 0;Ui.AuditSheet();KeyPress(Key.Escape);yield return 0;
-        Must(Panel=="shop"&&V.F.Money==32&&V.PendingPurchase==null,"Sperre umgangen");
-        Hit("Rat im Menü");yield return 0;Must(!Ui.FixedTip,"Kurzinfo lösen");
-        Open("");yield return 0;Hit("Hilfe");yield return 0;Hit("Hofrat");yield return 0;Ui.AuditSheet();
-        Hit("Hinweis verstanden");yield return 0;Hit("Hinweise anpassen");yield return 0;Ui.AuditSheet();
-        Hit("Hinweise Geld");yield return 0;
-        var loaded=ValleyStore.Decode(ValleyStore.Encode(V)).HelpState.Shelf;
-        Must(loaded.Silent.Contains(AdviceGroup.Geld)&&loaded.Understood.Count==1&&loaded.Bookmarks.Contains("term/Leitfähigkeit EC"),"Hinweise nach Laden");
-        Hit("Hofrat zurücksetzen");yield return 0;Must(V.HelpState.Shelf.Silent.Count==0&&V.HelpState.Shelf.Understood.Count==0,"Kategorien zurücksetzen");
-        KeyPress(Key.Escape);yield return 0;
-        GD.Print("OK SPERRGRÜNDE 3D · Marktziele getrennt, Objekt, F8, Fixieren, Enter ohne Kauf, Hofrat, Ausblenden, Laden und Zurücksetzen");
-        Hit("Hilfe");yield return 0;Hit("Lernwege");yield return 0;Hit("Kurse weiter");yield return 0;Hit("Kurse weiter");yield return 0;
-        Hit("Lernweg orientation");yield return 0;Ui.LessonTick();
-        World.Zoom(new Vector2(700,400),.84f);Ui.LessonTick();yield return 0;
-        Must(V.HelpState.Steps["orientation"]==1,"Kameraabstand");
-        World.Yaw+=.15f;Ui.LessonTick();yield return 0;Must(V.Lesson==null,"Drehung");
-        GD.Print("OK EINSTIEG 3D · freiwilliger Kamerakurs erkennt Zoom und Drehung");
-        LoadWorld(Valley.Create(263));Open("");yield return 0;
-    }
-}
+public partial class Hud  // ↳ Definiert die Klasse Hud
+{  // ↳ Beginn von Hud
+    internal void AuditSheet(){  // ↳ Definiert die Aktion AuditSheet
+        if(!Explaining||articles.Count!=Explanation.All.Count)throw new InvalidOperationException("Anleitung fehlt");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Explaining||articles.Count!=Explanation…
+        var bounds=hits.Select(b=>(b.rect,b.label)).Concat(fields.Where(f=>live.Contains(f.Key))  // ↳ Initialisiert bounds mit eine Liste aus hits.Select(b=>(b.rect,b.label)).Concat…
+            .Select(f=>(rect:f.Value.GetGlobalRect(),label:f.Key))).ToList();  // ↳ Ergänzt die Argumente von fields.Where(f=>live…
+        for(int i=0;i<bounds.Count;i++){  // ↳ Wiederholt den Schritt, solange i<bounds.Count
+            var (rect,label)=bounds[i];  // ↳ Setzt var (rect,label) auf bounds[i]
+            if(!new Rect2(CentreOffset,new(1600,900)).Encloses(rect))throw new InvalidOperationException("Außerhalb · "+label);  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !new Rect2(CentreOffset,new(1600,900))…
+            foreach(var next in bounds.Skip(i+1))  // ↳ Verarbeitet jedes next aus bounds.Skip(i+1)
+                if(rect.Intersects(next.rect))throw new InvalidOperationException("Überlagerung · "+label+" / "+next.label);  // ↳ Bricht mit new InvalidOperationException… ab, falls rect.Intersects(next.rect)
+        }  // ↳ Ende von Zählschleife
+        foreach(var t in hints)if(!t.allowed&&string.IsNullOrWhiteSpace(t.tip))throw new InvalidOperationException("Sperrgrund fehlt · "+t.label);  // ↳ Verarbeitet jedes t aus hints
+        if(guideTab==4&&readingsIndex!=null){  // ↳ Führt den Zweig aus, wenn guideTab==4&&readingsIndex!=null
+            if(readingsIndex.DistinctBy(x=>x.Id).Count()!=readingsIndex.Length||  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls readingsIndex.DistinctBy(x=>x.Id).Count(…
+               readingsIndex.Any(x=>x.Id.Length>128||string.IsNullOrWhiteSpace(x.Title)))  // ↳ Ruft readingsIndex.Any auf
+                throw new InvalidOperationException("Ungültiges Suchziel");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab
+        }  // ↳ Ende von Bedingung guideTab==4&&readingsIndex!=null
+    }  // ↳ Ende von AuditSheet
+    internal int KnowledgeCount=>readingsIndex?.Length??0;  // ↳ KnowledgeCount liefert readingsIndex?… oder ersatzweise 0
+    internal bool ShowingReason=>reasonIndex>=0&&FocusedHint()!="";  // ↳ ShowingReason liefert reasonIndex>=0&&FocusedHint()!=""
+    internal bool FixedTip=>pinText!="";  // ↳ FixedTip liefert pinText!=""
+    internal void AuditMarket(){  // ↳ Definiert die Aktion AuditMarket
+        var a=hits.Single(x=>x.label=="Markt besuchen");  // ↳ Initialisiert a mit den eindeutigen Treffer aus hits
+        var b=hits.Single(x=>x.label=="Fachmarkt und Abholung");  // ↳ Initialisiert b mit den eindeutigen Treffer aus hits
+        if(a.rect.Intersects(b.rect))throw new InvalidOperationException("Marktziel verdeckt");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls a.rect.Intersects(b.rect)
+    }  // ↳ Ende von AuditMarket
+}  // ↳ Ende von Hud
+public partial class Main  // ↳ Definiert die Klasse Main
+{  // ↳ Beginn von Main
+    IEnumerable<int> GuidanceChecks(){  // ↳ Definiert GuidanceChecks mit Rückgabetyp IEnumerable<int>
+        LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
+        var before=ValleyStore.Encode(V);  // ↳ Initialisiert before mit ValleyStore.Encode(V)
+        foreach(var o in V.Possibilities()){  // ↳ Verarbeitet jedes o aus V.Possibilities()
+            phase="Anleitung "+o.Key;  // ↳ Setzt phase auf "Anleitung "+o.Key
+            Ui.Explain(o.Key);yield return 0;Ui.AuditSheet();  // ↳ Ruft Ui.Explain mit o.Key auf
+            Hit("Folgen prüfen");yield return 0;Ui.AuditSheet();  // ↳ Löst „Folgen prüfen“ im Test aus
+            Must(Frozen&&Ui.GuideTopic==o.Key&&Ui.HasAction("Entscheidung öffnen")&&Ui.HasAction("Alternative öffnen"),phase);  // ↳ Prüft Frozen&&Ui.GuideTopic==o.Key&&Ui…
+            KeyPress(Key.Escape);yield return 0;  // ↳ Ruft KeyPress mit Key.Escape auf
+        }  // ↳ Ende von Schleife über V.Possibilities()
+        Must(ValleyStore.Encode(V).SequenceEqual(before),"Lesen änderte den Hof");  // ↳ Prüft „Lesen änderte den Hof“
+        GD.Print("OK ANLEITUNGEN 3D · ",Explanation.All.Count," Themen mit Voraussetzungen, Kosten, Wirkung und Alternative · unveränderter Hof");  // ↳ Gibt „OK ANLEITUNGEN 3D · “ aus
+        Ui.Explain("dispatch");yield return 0;Hit("Werkzeug öffnen");yield return 0;  // ↳ Ruft Ui.Explain mit "dispatch" auf
+        Must(Panel=="freight"&&Ui.HasAction("Tour anpassen"),"Absatz ohne Ware");  // ↳ Prüft „Absatz ohne Ware“
+        Hit("Prüfen");yield return 0;  // ↳ Löst „Prüfen“ im Test aus
+        Must(Ui.Widget<OptionButton>("qc.grade").Visible,"Prüfplan fehlt");  // ↳ Prüft „Prüfplan fehlt“
+        Hit("Absatz");yield return 0;  // ↳ Löst „Absatz“ im Test aus
+        Must(Ui.HasAction("Tour anpassen")&&ValleyStore.Encode(V).SequenceEqual(before),"Absatz und Prüfplan getrennt öffnen");  // ↳ Prüft „Absatz und Prüfplan getrennt öffnen“
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        KeyPress(Key.K,true);yield return 0;Ui.AuditSheet();  // ↳ Ruft KeyPress auf
+        int count=Ui.KnowledgeCount;Must(count>700,"Index unvollständig");  // ↳ Initialisiert count mit Ui.KnowledgeCount
+        for(int kind=1;kind<=10;kind++){Choose("knowledge.kind",kind);yield return 0;Ui.AuditSheet();}  // ↳ Wiederholt den Schritt, solange kind<=10
+        Choose("knowledge.kind",2);yield return 0;  // ↳ Ruft Choose auf
+        var search=Ui.Widget<LineEdit>("knowledge.find");  // ↳ Initialisiert search mit Ui.Widget<LineEdit>("knowledge.find")
+        search.GrabFocus();search.Text="Leitfaehigket";search.EmitSignal(LineEdit.SignalName.TextChanged,search.Text);yield return 0;  // ↳ Ruft search.GrabFocus auf
+        Hit("Wissen term/Leitfähigkeit EC");yield return 0;Hit("Wissen merken");yield return 0;  // ↳ Löst „Wissen term/Leitfähigkeit EC“ im Test aus
+        Hit("Wissen vergleichen");yield return 0;Ui.AuditSheet();  // ↳ Löst „Wissen vergleichen“ im Test aus
+        Hit("Wissen öffnen");yield return 0;Ui.AuditSheet();  // ↳ Löst „Wissen öffnen“ im Test aus
+        Must(Ui.GuideTopic=="mixture"&&Ui.HasAction("Begriff erklärt"),"Begriffsziel");  // ↳ Prüft „Begriffsziel“
+        Hit("Wissen");yield return 0;Choose("knowledge.kind",10);yield return 0;  // ↳ Löst „Wissen“ im Test aus
+        Hit("Wissen term/Leitfähigkeit EC");yield return 0;  // ↳ Löst „Wissen term/Leitfähigkeit EC“ im Test aus
+        Choose("knowledge.kind",9);yield return 0;Must(Ui.HasAction("Wissen term/Leitfähigkeit EC"),"Favorit");  // ↳ Ruft Choose auf
+        Hit("Alle anzeigen");yield return 0;Choose("knowledge.kind",7);yield return 0;Hit("Wissen key/find");yield return 0;  // ↳ Löst „Alle anzeigen“ im Test aus
+        Hit("Wissen öffnen");yield return 0;  // ↳ Löst „Wissen öffnen“ im Test aus
+        Must(Panel=="desk"&&Bindings[Mapping].Id=="find","Tastaturziel");  // ↳ Prüft „Tastaturziel“
+        Open("");yield return 0;KeyPress(Key.K,true);yield return 0;Choose("knowledge.kind",5);yield return 0;  // ↳ Ruft Open mit "" auf
+        Hit("Wissen öffnen");yield return 0;  // ↳ Löst „Wissen öffnen“ im Test aus
+        Must(Panel=="shop"&&V.Cart==null&&V.PendingPurchase==null&&V.F.Money==32,"Unbeabsichtigter Einkauf");  // ↳ Prüft „Unbeabsichtigter Einkauf“
+        GD.Print("OK WISSEN 3D · ",count," Ziele · zehn Filter, Schreibfehler, Vergleich, Favorit, Verlauf, Tasten und Fachmarkt");  // ↳ Gibt „OK WISSEN 3D · “ aus
+        Context(V.Market,new(1530,825));yield return 0;Ui.AuditMarket();  // ↳ Ruft Context auf
+        Hit("Objekthilfe");yield return 0;Ui.AuditSheet();Hit("Hilfe schließen");yield return 0;  // ↳ Löst „Objekthilfe“ im Test aus
+        Must(Panel=="context"&&Target==V.Market,"Rückkehr zur Auswahl");  // ↳ Prüft „Rückkehr zur Auswahl“
+        Hit("Fachmarkt und Abholung");yield return 0;  // ↳ Löst „Fachmarkt und Abholung“ im Test aus
+        KeyPress(Key.F8);yield return 0;Must(Ui.ShowingReason,"Fokus auf Sperrgrund");  // ↳ Ruft KeyPress mit Key.F8 auf
+        QaInput=true;_Input(new InputEventKey{Keycode=Key.F1,Pressed=true,ShiftPressed=true});QaInput=false;  // ↳ Setzt QaInput auf true
+        yield return 0;Must(Ui.FixedTip&&!Ui.Explaining,"Fixierte Kurzinfo");  // ↳ Gibt 0 als nächsten Wert aus
+        KeyPress(Key.Enter);yield return 0;Ui.AuditSheet();KeyPress(Key.Escape);yield return 0;  // ↳ Ruft KeyPress mit Key.Enter auf
+        Must(Panel=="shop"&&V.F.Money==32&&V.PendingPurchase==null,"Sperre umgangen");  // ↳ Prüft „Sperre umgangen“
+        Hit("Rat im Menü");yield return 0;Must(!Ui.FixedTip,"Kurzinfo lösen");  // ↳ Löst „Rat im Menü“ im Test aus
+        Open("");yield return 0;Hit("Hilfe");yield return 0;Hit("Hofrat");yield return 0;Ui.AuditSheet();  // ↳ Ruft Open mit "" auf
+        Hit("Hinweis verstanden");yield return 0;Hit("Hinweise anpassen");yield return 0;Ui.AuditSheet();  // ↳ Löst „Hinweis verstanden“ im Test aus
+        Hit("Hinweise Geld");yield return 0;  // ↳ Löst „Hinweise Geld“ im Test aus
+        var loaded=ValleyStore.Decode(ValleyStore.Encode(V)).HelpState.Shelf;  // ↳ Initialisiert loaded mit ValleyStore.Decode(ValleyStore.Encode(V))…
+        Must(loaded.Silent.Contains(AdviceGroup.Geld)&&loaded.Understood.Count==1&&loaded.Bookmarks.Contains("term/Leitfähigkeit EC"),"Hinweise nach Laden");  // ↳ Prüft „Hinweise nach Laden“
+        Hit("Hofrat zurücksetzen");yield return 0;Must(V.HelpState.Shelf.Silent.Count==0&&V.HelpState.Shelf.Understood.Count==0,"Kategorien zurücksetzen");  // ↳ Löst „Hofrat zurücksetzen“ im Test aus
+        KeyPress(Key.Escape);yield return 0;  // ↳ Ruft KeyPress mit Key.Escape auf
+        GD.Print("OK SPERRGRÜNDE 3D · Marktziele getrennt, Objekt, F8, Fixieren, Enter ohne Kauf, Hofrat, Ausblenden, Laden und Zurücksetzen");  // ↳ Gibt "OK SPERRGRÜNDE 3D · Marktziele… aus
+        Hit("Hilfe");yield return 0;Hit("Lernwege");yield return 0;Hit("Kurse weiter");yield return 0;Hit("Kurse weiter");yield return 0;  // ↳ Löst „Hilfe“ im Test aus
+        Hit("Lernweg orientation");yield return 0;Ui.LessonTick();  // ↳ Löst „Lernweg orientation“ im Test aus
+        World.Zoom(new Vector2(700,400),.84f);Ui.LessonTick();yield return 0;  // ↳ Ruft World.Zoom auf
+        Must(V.HelpState.Steps["orientation"]==1,"Kameraabstand");  // ↳ Prüft „Kameraabstand“
+        World.Yaw+=.15f;Ui.LessonTick();yield return 0;Must(V.Lesson==null,"Drehung");  // ↳ Ergänzt World.Yaw um .15f
+        GD.Print("OK EINSTIEG 3D · freiwilliger Kamerakurs erkennt Zoom und Drehung");  // ↳ Gibt "OK EINSTIEG 3D · freiwilliger… aus
+        LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
+    }  // ↳ Ende von GuidanceChecks
+}  // ↳ Ende von Main
 
-public partial class Hud
-{
-    internal int AuditLive(HashSet<string> states){
-        int count=0;
-        foreach(var row in hints.Where(h=>!h.allowed)){
-            count++;
-            if(string.IsNullOrWhiteSpace(row.tip))states.Add(App.Panel+" · leerer Grund · "+row.label);
-        }
-        foreach(var key in live){
-            var field=fields[key];
-            if(string.IsNullOrWhiteSpace(field.TooltipText))states.Add(App.Panel+" · leeres Feld · "+key);
-            if(!new Rect2(Vector2.Zero,ScreenSize).Encloses(field.GetGlobalRect()))states.Add(App.Panel+" · Feld außerhalb · "+key);
-        }
-        return count;
-    }
-}
+public partial class Hud  // ↳ Definiert die Klasse Hud
+{  // ↳ Beginn von Hud
+    internal int AuditLive(HashSet<string> states){  // ↳ Definiert AuditLive mit Rückgabetyp int
+        int count=0;  // ↳ Initialisiert count mit 0
+        foreach(var row in hints.Where(h=>!h.allowed)){  // ↳ Verarbeitet jedes row aus hints.Where(h=>!h.allowed)
+            count++;  // ↳ Erhöht count um eins
+            if(string.IsNullOrWhiteSpace(row.tip))states.Add(App.Panel+" · leerer Grund · "+row.label);  // ↳ Ergänzt App.Panel+" · leerer Grund · "… in states, falls string.IsNullOrWhiteSpace(row.tip)
+        }  // ↳ Ende von Schleife über hints.Where(h=>!h.allowed)
+        foreach(var key in live){  // ↳ Verarbeitet jedes key aus live
+            var field=fields[key];  // ↳ Initialisiert field mit fields[key]
+            if(string.IsNullOrWhiteSpace(field.TooltipText))states.Add(App.Panel+" · leeres Feld · "+key);  // ↳ Ergänzt App.Panel+" · leeres Feld · "… in states, falls string.IsNullOrWhiteSpace(field…
+            if(!new Rect2(Vector2.Zero,ScreenSize).Encloses(field.GetGlobalRect()))states.Add(App.Panel+" · Feld außerhalb · "+key);  // ↳ Ergänzt App.Panel+" · Feld außerhalb · "… in states, falls !new Rect2(Vector2.Zero,ScreenSize)…
+        }  // ↳ Ende von Schleife über live
+        return count;  // ↳ Liefert count
+    }  // ↳ Ende von AuditLive
+}  // ↳ Ende von Hud
 
-public partial class Main
-{
-    IEnumerable<int> FullHelp(){
-        int total=0,disabled=0;
-        HashSet<string> states=[];
-        foreach(bool developed in new[]{false,true}){
-            var world=developed?Example():Valley.Create(263);
-            LoadWorld(world);Open("");yield return 0;
-            int day=V.F.Day;decimal money=V.F.Money;
-            Desk.Text=developed?120:90;Desk.Size=developed?113:80;Desk.Contrast=developed;
-            foreach(var key in Explanation.All.Keys){
-                Open("");yield return 0;
-                phase="Hilfe "+key;
-                Ui.Explain(key);yield return 0;Ui.AuditSheet();
-                Hit("Folgen prüfen");yield return 0;Ui.AuditSheet();
-                Hit("Entscheidung öffnen");yield return 0;
-                Must(!Ui.Explaining&&V.F.Money==money&&V.F.Day==day,"Kosten oder Tageswechsel "+key);
-                disabled+=Ui.AuditLive(states);
-                KeyPress(Key.F1);yield return 0;
-                Must(Ui.Explaining&&Explanation.All.ContainsKey(Ui.GuideTopic),"Hilfe fehlt "+key);
-                Ui.AuditSheet();KeyPress(Key.Escape);yield return 0;
-                total++;
-            }
-            Open("");yield return 0;
-            foreach(var b in V.S.Sites.GroupBy(s=>(s.Kind,s.Owner==0)).Select(g=>g.First()).ToList()){
-                Context(b,new(1576,860));yield return 0;
-                Hit("Objekthilfe");yield return 0;Ui.AuditSheet();
-                KeyPress(Key.Escape);yield return 0;
-                Must(Target==b&&Panel=="context","Falsches Objekt "+b.Kind);
-                Open("");yield return 0;
-            }
-            KeyPress(Key.K,true);yield return 0;Ui.AuditSheet();
-            GD.Print("Hof ",developed?"Schaugarten":"Neustart"," · ",Ui.KnowledgeCount," Ziele · ",Desk.Text,"% Schrift · ",Desk.Size,"% Fenster");
-            KeyPress(Key.Escape);yield return 0;
-        }
-        foreach(string issue in states)GD.Print("PRÜFEN ",issue);
-        Must(states.Count==0&&total==Explanation.All.Count*2,"Unvollständige Hilfeziele");
-        GD.Print("OK HILFEZIELE · ",total," Einstiege · ",disabled," gesperrte Schaltflächen bei Aufruf · zwei Schrift- und Fenstergrößen");
-    }
-}
+public partial class Main  // ↳ Definiert die Klasse Main
+{  // ↳ Beginn von Main
+    IEnumerable<int> FullHelp(){  // ↳ Definiert FullHelp mit Rückgabetyp IEnumerable<int>
+        int total=0,disabled=0;  // ↳ Legt total, disabled vom Typ int an
+        HashSet<string> states=[];  // ↳ Initialisiert states mit []
+        foreach(bool developed in new[]{false,true}){  // ↳ Verarbeitet jedes developed aus new[]{false,true}
+            var world=developed?Example():Valley.Create(263);  // ↳ Initialisiert world mit je nach developed entweder Example() oder Valley.Create(263…
+            LoadWorld(world);Open("");yield return 0;  // ↳ Ruft LoadWorld mit world auf
+            int day=V.F.Day;decimal money=V.F.Money;  // ↳ Initialisiert day mit V.F.Day
+            Desk.Text=developed?120:90;Desk.Size=developed?113:80;Desk.Contrast=developed;  // ↳ Setzt Desk.Text auf je nach developed entweder 120 oder 90
+            foreach(var key in Explanation.All.Keys){  // ↳ Verarbeitet jedes key aus Explanation.All.Keys
+                Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+                phase="Hilfe "+key;  // ↳ Setzt phase auf "Hilfe "+key
+                Ui.Explain(key);yield return 0;Ui.AuditSheet();  // ↳ Ruft Ui.Explain mit key auf
+                Hit("Folgen prüfen");yield return 0;Ui.AuditSheet();  // ↳ Löst „Folgen prüfen“ im Test aus
+                Hit("Entscheidung öffnen");yield return 0;  // ↳ Löst „Entscheidung öffnen“ im Test aus
+                Must(!Ui.Explaining&&V.F.Money==money&&V.F.Day==day,"Kosten oder Tageswechsel "+key);  // ↳ Prüft !Ui.Explaining&&V.F.Money=…
+                disabled+=Ui.AuditLive(states);  // ↳ Ergänzt disabled um Ui.AuditLive(states)
+                KeyPress(Key.F1);yield return 0;  // ↳ Ruft KeyPress mit Key.F1 auf
+                Must(Ui.Explaining&&Explanation.All.ContainsKey(Ui.GuideTopic),"Hilfe fehlt "+key);  // ↳ Prüft Ui.Explaining&&Explanation.All…
+                Ui.AuditSheet();KeyPress(Key.Escape);yield return 0;  // ↳ Ruft Ui.AuditSheet auf
+                total++;  // ↳ Erhöht total um eins
+            }  // ↳ Ende von Schleife über Explanation.All.Keys
+            Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+            foreach(var b in V.S.Sites.GroupBy(s=>(s.Kind,s.Owner==0)).Select(g=>g.First()).ToList()){  // ↳ Verarbeitet jedes b aus V.S.Sites.GroupBy(s=>(s.Kind,s.Owner==0))…
+                Context(b,new(1576,860));yield return 0;  // ↳ Ruft Context auf
+                Hit("Objekthilfe");yield return 0;Ui.AuditSheet();  // ↳ Löst „Objekthilfe“ im Test aus
+                KeyPress(Key.Escape);yield return 0;  // ↳ Ruft KeyPress mit Key.Escape auf
+                Must(Target==b&&Panel=="context","Falsches Objekt "+b.Kind);  // ↳ Prüft Target==b&&Panel=="context"
+                Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+            }  // ↳ Ende von Schleife über V.S.Sites.GroupBy(s=>(s.Kind…
+            KeyPress(Key.K,true);yield return 0;Ui.AuditSheet();  // ↳ Ruft KeyPress auf
+            GD.Print("Hof ",developed?"Schaugarten":"Neustart"," · ",Ui.KnowledgeCount," Ziele · ",Desk.Text,"% Schrift · ",Desk.Size,"% Fenster");  // ↳ Gibt „Hof “ aus
+            KeyPress(Key.Escape);yield return 0;  // ↳ Ruft KeyPress mit Key.Escape auf
+        }  // ↳ Ende von Schleife über new[]{false,true}
+        foreach(string issue in states)GD.Print("PRÜFEN ",issue);  // ↳ Verarbeitet jedes issue aus states
+        Must(states.Count==0&&total==Explanation.All.Count*2,"Unvollständige Hilfeziele");  // ↳ Prüft „Unvollständige Hilfeziele“
+        GD.Print("OK HILFEZIELE · ",total," Einstiege · ",disabled," gesperrte Schaltflächen bei Aufruf · zwei Schrift- und Fenstergrößen");  // ↳ Gibt „OK HILFEZIELE · “ aus
+    }  // ↳ Ende von FullHelp
+}  // ↳ Ende von Main

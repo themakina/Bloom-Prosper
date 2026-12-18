@@ -1,154 +1,154 @@
-using Godot;
-using System.Text.Json;
-namespace Tal;
+using Godot;  // ↳ Importiert Godot
+using System.Text.Json;  // ↳ Importiert System.Text.Json
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public sealed class Desk
-{
-    public int Size{get;set;}=100;
-    public bool ColourAssist{get;set;}
-    public bool CompactNav{get;set;}
-    public int HudSize{get;set;}=100;
-    public int Text{get;set;}=100;
-    public int Opacity{get;set;}=100;
-    public int Overlay{get;set;}=100;
-    public float X{get;set;}=1186;
-    public float Y{get;set;}=116;
-    public bool Contrast{get;set;}
-    public bool Still{get;set;}
-    public int Travel{get;set;}=100;
-    public int ZoomRate{get;set;}=100;
-    public bool FlipX{get;set;}
-    public bool FlipY{get;set;}
-    public bool FlipZoom{get;set;}
-    public bool FastEase{get;set;}
-    public bool Pinned{get;set;}
-    public bool Quiet{get;set;}
-    public int Dock{get;set;}=1;
-    public string Favourite{get;set;}="terrain";
-    public Dictionary<string,long> Keys{get;set;}=new();
-    public void Clamp(){
-        HudSize=Math.Clamp(HudSize,80,100);
-        Size=Math.Clamp(Size,80,113);Text=Math.Clamp(Text,90,120);
-        Opacity=Math.Clamp(Opacity,75,100);Overlay=Math.Clamp(Overlay,20,100);
-        Travel=Math.Clamp(Travel,30,180);ZoomRate=Math.Clamp(ZoomRate,25,200);
-        Dock=Math.Clamp(Dock,-1,1);Keys??=new();
-        if(!float.IsFinite(X+Y)){X=1186;Y=116;}
-    }
-}
+public sealed class Desk  // ↳ Definiert die Klasse Desk
+{  // ↳ Beginn von Desk
+    public int Size{get;set;}=100;  // ↳ Definiert die Eigenschaft Size vom Typ int
+    public bool ColourAssist{get;set;}  // ↳ Definiert die Eigenschaft ColourAssist vom Typ bool
+    public bool CompactNav{get;set;}  // ↳ Definiert die Eigenschaft CompactNav vom Typ bool
+    public int HudSize{get;set;}=100;  // ↳ Definiert die Eigenschaft HudSize vom Typ int
+    public int Text{get;set;}=100;  // ↳ Definiert die Eigenschaft Text vom Typ int
+    public int Opacity{get;set;}=100;  // ↳ Definiert die Eigenschaft Opacity vom Typ int
+    public int Overlay{get;set;}=100;  // ↳ Definiert die Eigenschaft Overlay vom Typ int
+    public float X{get;set;}=1186;  // ↳ Definiert die Eigenschaft X vom Typ float
+    public float Y{get;set;}=116;  // ↳ Definiert die Eigenschaft Y vom Typ float
+    public bool Contrast{get;set;}  // ↳ Definiert die Eigenschaft Contrast vom Typ bool
+    public bool Still{get;set;}  // ↳ Definiert die Eigenschaft Still vom Typ bool
+    public int Travel{get;set;}=100;  // ↳ Definiert die Eigenschaft Travel vom Typ int
+    public int ZoomRate{get;set;}=100;  // ↳ Definiert die Eigenschaft ZoomRate vom Typ int
+    public bool FlipX{get;set;}  // ↳ Definiert die Eigenschaft FlipX vom Typ bool
+    public bool FlipY{get;set;}  // ↳ Definiert die Eigenschaft FlipY vom Typ bool
+    public bool FlipZoom{get;set;}  // ↳ Definiert die Eigenschaft FlipZoom vom Typ bool
+    public bool FastEase{get;set;}  // ↳ Definiert die Eigenschaft FastEase vom Typ bool
+    public bool Pinned{get;set;}  // ↳ Definiert die Eigenschaft Pinned vom Typ bool
+    public bool Quiet{get;set;}  // ↳ Definiert die Eigenschaft Quiet vom Typ bool
+    public int Dock{get;set;}=1;  // ↳ Definiert die Eigenschaft Dock vom Typ int
+    public string Favourite{get;set;}="terrain";  // ↳ Definiert die Eigenschaft Favourite vom Typ string
+    public Dictionary<string,long> Keys{get;set;}=new();  // ↳ Definiert die Eigenschaft Keys vom Typ Dictionary<string,long>
+    public void Clamp(){  // ↳ Definiert die Aktion Clamp
+        HudSize=Math.Clamp(HudSize,80,100);  // ↳ Setzt HudSize auf den begrenzten Wert aus (HudSize,80,100)
+        Size=Math.Clamp(Size,80,113);Text=Math.Clamp(Text,90,120);  // ↳ Setzt Size auf den begrenzten Wert aus (Size,80,113)
+        Opacity=Math.Clamp(Opacity,75,100);Overlay=Math.Clamp(Overlay,20,100);  // ↳ Setzt Opacity auf den begrenzten Wert aus (Opacity,75,100)
+        Travel=Math.Clamp(Travel,30,180);ZoomRate=Math.Clamp(ZoomRate,25,200);  // ↳ Setzt Travel auf den begrenzten Wert aus (Travel,30,180)
+        Dock=Math.Clamp(Dock,-1,1);Keys??=new();  // ↳ Setzt Dock auf den begrenzten Wert aus (Dock,-1,1)
+        if(!float.IsFinite(X+Y)){X=1186;Y=116;}  // ↳ Führt den Zweig aus, wenn !float.IsFinite(X+Y)
+    }  // ↳ Ende von Clamp
+}  // ↳ Ende von Desk
 
-public partial class Main
-{
-    internal Desk Desk=new();
-    int layoutSlot;
-    string DeskFile=>Testing?System.IO.Path.Combine(QaDir,"Oberflaeche.cfg"):"user://Oberflaeche.cfg";
-    internal void GetDesk(int i){
-        layoutSlot=i;
-        var cfg=new ConfigFile();
-        if(cfg.Load(DeskFile)==Error.Ok){
-            try{Desk=JsonSerializer.Deserialize<Desk>(cfg.GetValue("Layout","profil"+i,"{}").AsString())??new();}
-            catch(JsonException){Desk=new();}
-        }else Desk=new();
-        Desk.Clamp();Ui.Unfold();
-    }
-    internal void PersistDesk(){
-        var cfg=new ConfigFile();cfg.Load(DeskFile);
-        cfg.SetValue("Layout","aktiv",layoutSlot);
-        cfg.SetValue("Layout","profil"+layoutSlot,JsonSerializer.Serialize(Desk));
-        if(cfg.Save(DeskFile)!=Error.Ok)Tell("Fensterprofil konnte nicht gespeichert werden.");
-    }
-    internal int DeskSlot=>layoutSlot;
-    internal void InitDesk(){
-        var cfg=new ConfigFile();
-        if(cfg.Load(DeskFile)==Error.Ok)GetDesk(Math.Clamp(cfg.GetValue("Layout","aktiv",0).AsInt32(),0,1));
-    }
-}
+public partial class Main  // ↳ Definiert die Klasse Main
+{  // ↳ Beginn von Main
+    internal Desk Desk=new();  // ↳ Initialisiert Desk mit eine neue Instanz mit ()
+    int layoutSlot;  // ↳ Legt layoutSlot vom Typ int an
+    string DeskFile=>Testing?System.IO.Path.Combine(QaDir,"Oberflaeche.cfg"):"user://Oberflaeche.cfg";  // ↳ DeskFile liefert je nach Testing entweder System.IO.Path… oder "user://Oberflaec…
+    internal void GetDesk(int i){  // ↳ Definiert die Aktion GetDesk
+        layoutSlot=i;  // ↳ Setzt layoutSlot auf i
+        var cfg=new ConfigFile();  // ↳ Initialisiert cfg mit ein neues Objekt vom Typ ConfigFile
+        if(cfg.Load(DeskFile)==Error.Ok){  // ↳ Führt den Zweig aus, wenn cfg.Load(DeskFile)==Error.Ok
+            try{Desk=JsonSerializer.Deserialize<Desk>(cfg.GetValue("Layout","profil"+i,"{}").AsString())??new();}  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
+            catch(JsonException){Desk=new();}  // ↳ Behandelt JsonException
+        }else Desk=new();  // ↳ Ende von Bedingung cfg.Load(DeskFile)==Error.Ok
+        Desk.Clamp();Ui.Unfold();  // ↳ Ruft Desk.Clamp auf
+    }  // ↳ Ende von GetDesk
+    internal void PersistDesk(){  // ↳ Definiert die Aktion PersistDesk
+        var cfg=new ConfigFile();cfg.Load(DeskFile);  // ↳ Initialisiert cfg mit ein neues Objekt vom Typ ConfigFile
+        cfg.SetValue("Layout","aktiv",layoutSlot);  // ↳ Ruft cfg.SetValue auf
+        cfg.SetValue("Layout","profil"+layoutSlot,JsonSerializer.Serialize(Desk));  // ↳ Ruft cfg.SetValue auf
+        if(cfg.Save(DeskFile)!=Error.Ok)Tell("Fensterprofil konnte nicht gespeichert werden.");  // ↳ Ruft Tell auf, falls cfg.Save(DeskFile)!=Error.Ok
+    }  // ↳ Ende von PersistDesk
+    internal int DeskSlot=>layoutSlot;  // ↳ DeskSlot liefert layoutSlot
+    internal void InitDesk(){  // ↳ Definiert die Aktion InitDesk
+        var cfg=new ConfigFile();  // ↳ Initialisiert cfg mit ein neues Objekt vom Typ ConfigFile
+        if(cfg.Load(DeskFile)==Error.Ok)GetDesk(Math.Clamp(cfg.GetValue("Layout","aktiv",0).AsInt32(),0,1));  // ↳ Ruft GetDesk auf, falls cfg.Load(DeskFile)==Error.Ok
+    }  // ↳ Ende von InitDesk
+}  // ↳ Ende von Main
 
-public partial class Hud
-{
-    static bool IsSide(string panel)=>panel is "retreat" or "morning" or "hall" or "camera" or "info" or "terrain" or "build" or "garden" or "seeds" or "land" or "zones" or "station" or "find" or "paper" or "inbox" or "jobs" or "route" or "supply" or "waterplan";
-    bool side,folded,grab,resize;
-    internal bool CameraCaptured=>grab||resize||GetViewport().GuiGetFocusOwner() is Godot.Range range&&range.IsVisibleInTree();
-    Rect2 panelRect;
-    Vector2 panelOrigin,startDrag,startPanel;
-    float panelScale=1,fade=1;
-    int startScale,hitStart,deadStart;
+public partial class Hud  // ↳ Definiert die Klasse Hud
+{  // ↳ Beginn von Hud
+    static bool IsSide(string panel)=>panel is "retreat" or "morning" or "hall" or "camera" or "info" or "terrain" or "build" or "garden" or "seeds" or "land" or "zones" or "station" or "find" or "paper" or "inbox" or "jobs" or "route" or "supply" or "waterplan";  // ↳ IsSide liefert panel is "retreat" or "morning" or "hall"…
+    bool side,folded,grab,resize;  // ↳ Legt side, folded, grab, resize vom Typ bool an
+    internal bool CameraCaptured=>grab||resize||GetViewport().GuiGetFocusOwner() is Godot.Range range&&range.IsVisibleInTree();  // ↳ CameraCaptured liefert grab||resize||GetViewport()…
+    Rect2 panelRect;  // ↳ Legt panelRect vom Typ Rect2 an
+    Vector2 panelOrigin,startDrag,startPanel;  // ↳ Legt panelOrigin, startDrag, startPanel vom Typ Vector2 an
+    float panelScale=1,fade=1;  // ↳ Legt panelScale, fade vom Typ float an
+    int startScale,hitStart,deadStart;  // ↳ Legt startScale, hitStart, deadStart vom Typ int an
 
-    string lastPanel="";
-    Desk StylePrefs=>App.Desk;
-    internal bool InPanel=>IsSide(App.Panel);
-    internal void Unfold(){folded=false;grab=resize=false;lastPanel="";}
-    internal Vector2 ToScreen(Vector2 p)=>panelOrigin+(p-new Vector2(Right,116))*panelScale;
-    Rect2 Project(Rect2 r)=>new(ToScreen(r.Position),r.Size*panelScale);
-    internal void TickUi(float dt){
-        if(App.Panel!=lastPanel){folded=false;fade=0;lastPanel=App.Panel;grab=resize=false;}
-        fade=StylePrefs.Still?1:Math.Min(1,fade+dt/Botanical.EnterTime);
-        AdvanceInk(dt);UpdateHover(dt);LessonTick();
-    }
-    bool StartPanel(){
-        if(!InPanel)return false;
-        side=true;hitStart=hits.Count;deadStart=dead.Count;
-        var s=StylePrefs;
-        panelScale=s.Size*.01f;
-        float x=s.Dock==1?ScreenSize.X-26-388*panelScale:s.Dock==-1?24:s.X;
-        float y=s.Dock!=0?116:s.Y;
-        panelOrigin=new(Math.Clamp(x,10,ScreenSize.X-10-388*panelScale),Math.Clamp(y,102,ScreenSize.Y-130-590*panelScale));
-        DrawSetTransform(panelOrigin-new Vector2(Right,116)*panelScale,0,Vector2.One*panelScale);
-        if(folded){
-            Card(Right,116,388,67,Pine);
-            T(PanelTitle(),Left,150,190,20,Milk);
-            Button(1410,129,117,41,"Öffnen",()=>folded=false,true);
-            Button(1532,129,34,41,"×",()=>App.Open(""),dark:true);
-        }
-        return folded;
-    }
-    string PanelTitle()=>App.Panel switch{
-        "hall"=>"Fachmarkt","camera"=>"Kamera","station"=>"Regenstation","info"=>App.Target?.Spec.Name??"Auswahl","terrain"=>"Gelände","seeds"=>"Saatgut",
-        "nature"=>"Vegetation","retreat"=>"Sitzplatz","morning"=>"Morgenrunde","waterplan"=>"Gießkanne","garden"=>"Garten","build"=>"Bauplanung","find"=>"Suche","inbox"=>"Nachrichten","paper"=>"Der Talbote","jobs"=>"Arbeitsplan","route"=>"Gartenroute",
-        "supply"=>"Lager","zones"=>"Zonen",_=>"Grundstück"
-    };
-    void FinishPanel(){
-        if(!side)return;
-        if(!folded){
+    string lastPanel="";  // ↳ Initialisiert lastPanel mit ""
+    Desk StylePrefs=>App.Desk;  // ↳ StylePrefs liefert App.Desk
+    internal bool InPanel=>IsSide(App.Panel);  // ↳ InPanel liefert IsSide(App.Panel)
+    internal void Unfold(){folded=false;grab=resize=false;lastPanel="";}  // ↳ Definiert die Aktion Unfold
+    internal Vector2 ToScreen(Vector2 p)=>panelOrigin+(p-new Vector2(Right,116))*panelScale;  // ↳ ToScreen liefert panelOrigin+(p-new Vector2(Right,116)…
+    Rect2 Project(Rect2 r)=>new(ToScreen(r.Position),r.Size*panelScale);  // ↳ Project liefert eine neue Instanz mit (ToScreen(r.Position),r.Size*panelScale)
+    internal void TickUi(float dt){  // ↳ Definiert die Aktion TickUi
+        if(App.Panel!=lastPanel){folded=false;fade=0;lastPanel=App.Panel;grab=resize=false;}  // ↳ Führt den Zweig aus, wenn App.Panel!=lastPanel
+        fade=StylePrefs.Still?1:Math.Min(1,fade+dt/Botanical.EnterTime);  // ↳ Setzt fade auf je nach StylePrefs.Still entweder 1 oder Math.Min(1,fade…
+        AdvanceInk(dt);UpdateHover(dt);LessonTick();  // ↳ Ruft AdvanceInk mit dt auf
+    }  // ↳ Ende von TickUi
+    bool StartPanel(){  // ↳ Definiert StartPanel mit Rückgabetyp bool
+        if(!InPanel)return false;  // ↳ Liefert false, falls !InPanel
+        side=true;hitStart=hits.Count;deadStart=dead.Count;  // ↳ Setzt side auf true
+        var s=StylePrefs;  // ↳ Initialisiert s mit StylePrefs
+        panelScale=s.Size*.01f;  // ↳ Setzt panelScale auf s.Size*.01f
+        float x=s.Dock==1?ScreenSize.X-26-388*panelScale:s.Dock==-1?24:s.X;  // ↳ Initialisiert x mit je nach s.Dock==1 entweder ScreenSize… oder s.Dock==-1?24:s.X
+        float y=s.Dock!=0?116:s.Y;  // ↳ Initialisiert y mit je nach s.Dock!=0 entweder 116 oder s.Y
+        panelOrigin=new(Math.Clamp(x,10,ScreenSize.X-10-388*panelScale),Math.Clamp(y,102,ScreenSize.Y-130-590*panelScale));  // ↳ Setzt panelOrigin auf eine neue Instanz mit (Math.Clamp(x,10,ScreenSize…
+        DrawSetTransform(panelOrigin-new Vector2(Right,116)*panelScale,0,Vector2.One*panelScale);  // ↳ Ruft DrawSetTransform auf
+        if(folded){  // ↳ Führt den Zweig aus, wenn folded
+            Card(Right,116,388,67,Pine);  // ↳ Ruft Card auf
+            T(PanelTitle(),Left,150,190,20,Milk);  // ↳ Ruft T auf
+            Button(1410,129,117,41,"Öffnen",()=>folded=false,true);  // ↳ Bietet „Öffnen“ als Aktion an
+            Button(1532,129,34,41,"×",()=>App.Open(""),dark:true);  // ↳ Bietet „×“ als Aktion an
+        }  // ↳ Ende von Bedingung folded
+        return folded;  // ↳ Liefert folded
+    }  // ↳ Ende von StartPanel
+    string PanelTitle()=>App.Panel switch{  // ↳ PanelTitle liefert den passenden Fall für App.Panel
+        "hall"=>"Fachmarkt","camera"=>"Kamera","station"=>"Regenstation","info"=>App.Target?.Spec.Name??"Auswahl","terrain"=>"Gelände","seeds"=>"Saatgut",  // ↳ Für "hall" gilt "Fachmarkt"
+        "nature"=>"Vegetation","retreat"=>"Sitzplatz","morning"=>"Morgenrunde","waterplan"=>"Gießkanne","garden"=>"Garten","build"=>"Bauplanung","find"=>"Suche","inbox"=>"Nachrichten","paper"=>"Der Talbote","jobs"=>"Arbeitsplan","route"=>"Gartenroute",  // ↳ Für "nature" gilt "Vegetation"
+        "supply"=>"Lager","zones"=>"Zonen",_=>"Grundstück"  // ↳ Für "supply" gilt "Lager"
+    };  // ↳ Ende von PanelTitle
+    void FinishPanel(){  // ↳ Definiert die Aktion FinishPanel
+        if(!side)return;  // ↳ Beendet den Aufruf, falls !side
+        if(!folded){  // ↳ Führt den Zweig aus, wenn !folded
             // Fensterleiste: Halten, Einklappen und Schließen in einer Reihe über dem Titel.
-            Button(1472,127,38,32,"–",()=>folded=true,size:21,control:"Einklappen");
-            SwitchButton(1396,127,70,32,StylePrefs.Pinned?"Fixiert":"Halten",()=>{
-                StylePrefs.Pinned=!StylePrefs.Pinned;App.PersistDesk();
-            },StylePrefs.Pinned,size:13,control:"Anheften");
-            for(int i=0;i<3;i++)DrawLine(new(Left+i*6,124),new(Left+i*6,130),Fade,2,true);
-        }
-        if(dead.Count>deadStart){
-            panelRect=Project(dead[deadStart]);
-            if(!folded){
-                var corner=dead[deadStart].End;
-                for(int i=6;i<18;i+=5)DrawLine(corner-new Vector2(i+6,6),corner-new Vector2(6,i+6),Fade,1.6f,true);
-                if(fade<1)Box(Right,116,388,dead[deadStart].Size.Y,new Color(Ink,(1-fade)*.34f),15);
-            }
-        }
-        for(int i=hitStart;i<hits.Count;i++)hits[i]=(Project(hits[i].rect),hits[i].handler,hits[i].label);
-        for(int i=deadStart;i<dead.Count;i++)dead[i]=Project(dead[i]);
-        DrawSetTransform(Vector2.Zero,0,Vector2.One);side=false;
-    }
+            Button(1472,127,38,32,"–",()=>folded=true,size:21,control:"Einklappen");  // ↳ Bietet „–“ als Aktion an
+            SwitchButton(1396,127,70,32,StylePrefs.Pinned?"Fixiert":"Halten",()=>{  // ↳ Ruft SwitchButton auf
+                StylePrefs.Pinned=!StylePrefs.Pinned;App.PersistDesk();  // ↳ Setzt StylePrefs.Pinned auf !StylePrefs.Pinned
+            },StylePrefs.Pinned,size:13,control:"Anheften");  // ↳ Ende von anonyme Funktion
+            for(int i=0;i<3;i++)DrawLine(new(Left+i*6,124),new(Left+i*6,130),Fade,2,true);  // ↳ Wiederholt den Schritt, solange i<3
+        }  // ↳ Ende von Bedingung !folded
+        if(dead.Count>deadStart){  // ↳ Führt den Zweig aus, wenn dead.Count>deadStart
+            panelRect=Project(dead[deadStart]);  // ↳ Setzt panelRect auf Project(dead[deadStart])
+            if(!folded){  // ↳ Führt den Zweig aus, wenn !folded
+                var corner=dead[deadStart].End;  // ↳ Initialisiert corner mit dead[deadStart].End
+                for(int i=6;i<18;i+=5)DrawLine(corner-new Vector2(i+6,6),corner-new Vector2(6,i+6),Fade,1.6f,true);  // ↳ Wiederholt den Schritt, solange i<18
+                if(fade<1)Box(Right,116,388,dead[deadStart].Size.Y,new Color(Ink,(1-fade)*.34f),15);  // ↳ Ruft Box auf, falls fade<1
+            }  // ↳ Ende von Bedingung !folded
+        }  // ↳ Ende von Bedingung dead.Count>deadStart
+        for(int i=hitStart;i<hits.Count;i++)hits[i]=(Project(hits[i].rect),hits[i].handler,hits[i].label);  // ↳ Wiederholt den Schritt, solange i<hits.Count
+        for(int i=deadStart;i<dead.Count;i++)dead[i]=Project(dead[i]);  // ↳ Wiederholt den Schritt, solange i<dead.Count
+        DrawSetTransform(Vector2.Zero,0,Vector2.One);side=false;  // ↳ Ruft DrawSetTransform auf
+    }  // ↳ Ende von FinishPanel
 
-    internal bool WindowEvent(InputEvent input){
-        if(!InPanel)return false;
-        if(input is InputEventMouseMotion move&&(grab||resize)){
-            var delta=move.Position-startDrag;
-            if(resize)StylePrefs.Size=Math.Clamp(startScale+(int)Math.Round(delta.Y/5.5),80,113);
-            else {StylePrefs.X=startPanel.X+delta.X;StylePrefs.Y=startPanel.Y+delta.Y;StylePrefs.Dock=0;}
-            QueueRedraw();return true;
-        }
-        if(input is not InputEventMouseButton m||m.ButtonIndex!=MouseButton.Left)return false;
-        if(!m.Pressed){
-            if(!grab&&!resize)return false;
-            if(grab&&panelOrigin.X<36)StylePrefs.Dock=-1;
-            if(grab&&panelOrigin.X+388*panelScale>ScreenSize.X-36)StylePrefs.Dock=1;
-            grab=resize=false;App.PersistDesk();return true;
-        }
-        if(!panelRect.HasPoint(m.Position)||StylePrefs.Pinned||FieldAt(m.Position)||hits.Any(h=>h.rect.HasPoint(m.Position)))return false;
-        var local=(m.Position-panelOrigin)/panelScale;
-        resize=!folded&&local.X>358&&m.Position.Y>panelRect.End.Y-30*panelScale;
-        grab=!resize&&local.Y<88;
-        if(grab||resize){startDrag=m.Position;startPanel=panelOrigin;startScale=StylePrefs.Size;return true;}
-        return false;
-    }
-}
+    internal bool WindowEvent(InputEvent input){  // ↳ Definiert WindowEvent mit Rückgabetyp bool
+        if(!InPanel)return false;  // ↳ Liefert false, falls !InPanel
+        if(input is InputEventMouseMotion move&&(grab||resize)){  // ↳ Führt den Zweig aus, wenn input is InputEventMouseMotion move&&…
+            var delta=move.Position-startDrag;  // ↳ Initialisiert delta mit move.Position-startDrag
+            if(resize)StylePrefs.Size=Math.Clamp(startScale+(int)Math.Round(delta.Y/5.5),80,113);  // ↳ Setzt StylePrefs.Size auf den begrenzten Wert aus (startScale+(int)Math.Round(delta.Y/5.5)…, falls resize
+            else {StylePrefs.X=startPanel.X+delta.X;StylePrefs.Y=startPanel.Y+delta.Y;StylePrefs.Dock=0;}  // ↳ Führt den Alternativzweig aus
+            QueueRedraw();return true;  // ↳ Ruft QueueRedraw auf
+        }  // ↳ Ende von Bedingung input is InputEventMouseMotion…
+        if(input is not InputEventMouseButton m||m.ButtonIndex!=MouseButton.Left)return false;  // ↳ Liefert false, falls input is not InputEventMouseButton m||m…
+        if(!m.Pressed){  // ↳ Führt den Zweig aus, wenn !m.Pressed
+            if(!grab&&!resize)return false;  // ↳ Liefert false, falls !grab&&!resize
+            if(grab&&panelOrigin.X<36)StylePrefs.Dock=-1;  // ↳ Setzt StylePrefs.Dock auf -1, falls grab&&panelOrigin.X<36
+            if(grab&&panelOrigin.X+388*panelScale>ScreenSize.X-36)StylePrefs.Dock=1;  // ↳ Setzt StylePrefs.Dock auf 1, falls grab&&panelOrigin.X+388*panelScale>Scree…
+            grab=resize=false;App.PersistDesk();return true;  // ↳ Setzt grab auf resize=false
+        }  // ↳ Ende von Bedingung !m.Pressed
+        if(!panelRect.HasPoint(m.Position)||StylePrefs.Pinned||FieldAt(m.Position)||hits.Any(h=>h.rect.HasPoint(m.Position)))return false;  // ↳ Liefert false, falls !panelRect.HasPoint(m.Position…
+        var local=(m.Position-panelOrigin)/panelScale;  // ↳ Initialisiert local mit (m.Position-panelOrigin)/panelScale
+        resize=!folded&&local.X>358&&m.Position.Y>panelRect.End.Y-30*panelScale;  // ↳ Setzt resize auf !folded&&local.X>358&&m.Position…
+        grab=!resize&&local.Y<88;  // ↳ Setzt grab auf !resize&&local.Y<88
+        if(grab||resize){startDrag=m.Position;startPanel=panelOrigin;startScale=StylePrefs.Size;return true;}  // ↳ Führt den Zweig aus, wenn grab||resize
+        return false;  // ↳ Liefert false
+    }  // ↳ Ende von WindowEvent
+}  // ↳ Ende von Hud

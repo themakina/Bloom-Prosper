@@ -1,153 +1,153 @@
-using Bloom;
-using static Bloom.Result;
+using Bloom;  // ↳ Importiert Bloom
+using static Bloom.Result;  // ↳ Importiert Bloom.Result
 
-namespace Tal;
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public sealed partial class Valley
-{
-    internal static bool GardenWork(string tool)=>tool is "mow" or "prune" or "nurse" or "uproot";
+public sealed partial class Valley  // ↳ Definiert die Klasse Valley
+{  // ↳ Beginn von Valley
+    internal static bool GardenWork(string tool)=>tool is "mow" or "prune" or "nurse" or "uproot";  // ↳ GardenWork liefert tool is "mow" or "prune" or "nurse" or…
 
-    public int SincePruning(int id)=>Diary.Nature?.Pruned.GetValueOrDefault(id) is >0 and var day?F.Day-day:-1;
+    public int SincePruning(int id)=>Diary.Nature?.Pruned.GetValueOrDefault(id) is >0 and var day?F.Day-day:-1;  // ↳ SincePruning liefert je nach Diary.Nature?.Pruned… entweder F.Day-day oder -1
 
-    public Result CanTend(string tool,Cell p)
-    {
-        if(!p.Inside||Land(p)?.Owner!=0)return No("Auf dem eigenen Grundstück arbeiten.");
-        if(tool=="mow"){
-            if(!MeadowAllowed(p))return No("Wähle eine freie Wiesenfläche abseits der Eingänge.");
-            int area=CuttingArea(p).Count();
-            return area==0?No("Die Wiese ist schon kurz. Einige Tage nachwachsen lassen."):
-                Yes($"{area} m² kürzen. Blüten fallen aus, Schnittgut wird zu Humus.");
-        }
-        var site=At(p);
-        if(site==null||site.Owner!=0)return No("Wähle einen eigenen Baum oder ein bepflanztes Beet.");
-        if(tool=="prune"){
-            if(site.Kind!="apple"||Fruit(site.Id) is not {} t)return No("Ein eigener Apfelbaum ist erforderlich.");
-            if(t.Stage<2)return No("Ab sechs feuchten Wachstumstagen ist die Krone groß genug.");
-            if(t.Fruit>0)return No("Erst alle reifen Früchte pflücken.");
-            if(SincePruning(t.Id) is >=0 and <6)return No("Sechs Tage zwischen zwei Schnitten abwarten.");
-            return Yes("Krone lichten. Weniger Schatten und Windschutz bis zum Neuaustrieb.");
-        }
-        if(tool=="uproot"){
-            if(!site.Grows||F.Find(site.Id) is not {Crop.Length:>0} plant)return No("Auf diesem Beet wächst keine Kultur.");
-            if(Diary.Trials?.OpenAt(site.Id)!=null)return No("Beende zuerst den Beetvergleich.");
-            return Yes($"{plant.Definition.Name} mit Wurzeln entfernen. Keine Ernte oder Saat zurück. Das Beet bleibt.");
-        }
-        if(tool!="nurse"||!site.Grows||F.Find(site.Id) is not {Crop.Length:>0} bed)
-            return No("Ein bepflanztes Beet ist erforderlich.");
-        if(History(bed) is not {} r||r.Infection+r.Insects+r.Stress<1)
-            return No("Keine Belastung oder befallenen Blätter gefunden.");
-        return Yes("Schädlinge ablesen und befallene Triebe entfernen. Alte Schäden bleiben sichtbar.");
-    }
+    public Result CanTend(string tool,Cell p)  // ↳ Definiert CanTend mit Rückgabetyp Result
+    {  // ↳ Beginn von CanTend
+        if(!p.Inside||Land(p)?.Owner!=0)return No("Auf dem eigenen Grundstück arbeiten.");  // ↳ Meldet die Ablehnung „Auf dem eigenen Grundstück arbeiten.“, falls !p.Inside||Land(p)?.Owner!=0
+        if(tool=="mow"){  // ↳ Führt den Zweig aus, wenn tool=="mow"
+            if(!MeadowAllowed(p))return No("Wähle eine freie Wiesenfläche abseits der Eingänge.");  // ↳ Meldet die Ablehnung „Wähle eine freie Wiesenfläche abseits der Eingänge.“, falls !MeadowAllowed(p)
+            int area=CuttingArea(p).Count();  // ↳ Initialisiert area mit CuttingArea(p).Count()
+            return area==0?No("Die Wiese ist schon kurz. Einige Tage nachwachsen lassen."):  // ↳ Liefert je nach area==0 entweder No("Die Wiese ist… oder Yes($"{area} m²…
+                Yes($"{area} m² kürzen. Blüten fallen aus, Schnittgut wird zu Humus.");  // ↳ Ruft Yes auf
+        }  // ↳ Ende von Bedingung tool=="mow"
+        var site=At(p);  // ↳ Initialisiert site mit At(p)
+        if(site==null||site.Owner!=0)return No("Wähle einen eigenen Baum oder ein bepflanztes Beet.");  // ↳ Meldet die Ablehnung „Wähle einen eigenen Baum oder ein bepflanztes Beet.“, falls site==null||site.Owner!=0
+        if(tool=="prune"){  // ↳ Führt den Zweig aus, wenn tool=="prune"
+            if(site.Kind!="apple"||Fruit(site.Id) is not {} t)return No("Ein eigener Apfelbaum ist erforderlich.");  // ↳ Meldet die Ablehnung „Ein eigener Apfelbaum ist erforderlich.“, falls site.Kind!="apple"||Fruit(site.Id) is…
+            if(t.Stage<2)return No("Ab sechs feuchten Wachstumstagen ist die Krone groß genug.");  // ↳ Meldet die Ablehnung „Ab sechs feuchten Wachstumstagen ist die Krone groß genug.“, falls t.Stage<2
+            if(t.Fruit>0)return No("Erst alle reifen Früchte pflücken.");  // ↳ Meldet die Ablehnung „Erst alle reifen Früchte pflücken.“, falls t.Fruit>0
+            if(SincePruning(t.Id) is >=0 and <6)return No("Sechs Tage zwischen zwei Schnitten abwarten.");  // ↳ Meldet die Ablehnung „Sechs Tage zwischen zwei Schnitten abwarten.“, falls SincePruning(t.Id) is >=0 and <6
+            return Yes("Krone lichten. Weniger Schatten und Windschutz bis zum Neuaustrieb.");  // ↳ Ruft Yes auf
+        }  // ↳ Ende von Bedingung tool=="prune"
+        if(tool=="uproot"){  // ↳ Führt den Zweig aus, wenn tool=="uproot"
+            if(!site.Grows||F.Find(site.Id) is not {Crop.Length:>0} plant)return No("Auf diesem Beet wächst keine Kultur.");  // ↳ Meldet die Ablehnung „Auf diesem Beet wächst keine Kultur.“, falls !site.Grows||F.Find(site.Id) is not…
+            if(Diary.Trials?.OpenAt(site.Id)!=null)return No("Beende zuerst den Beetvergleich.");  // ↳ Meldet die Ablehnung „Beende zuerst den Beetvergleich.“, falls Diary.Trials?.OpenAt(site.Id)!=null
+            return Yes($"{plant.Definition.Name} mit Wurzeln entfernen. Keine Ernte oder Saat zurück. Das Beet bleibt.");  // ↳ Ruft Yes auf
+        }  // ↳ Ende von Bedingung tool=="uproot"
+        if(tool!="nurse"||!site.Grows||F.Find(site.Id) is not {Crop.Length:>0} bed)  // ↳ Meldet die Ablehnung „Ein bepflanztes Beet ist erforderlich.“, falls tool!="nurse"||!site.Grows||F.Find(site…
+            return No("Ein bepflanztes Beet ist erforderlich.");  // ↳ Meldet die Ablehnung „Ein bepflanztes Beet ist erforderlich.“
+        if(History(bed) is not {} r||r.Infection+r.Insects+r.Stress<1)  // ↳ Meldet die Ablehnung „Keine Belastung oder befallenen Blätter gefunden.“, falls History(bed) is not {} r||r.Infection+r…
+            return No("Keine Belastung oder befallenen Blätter gefunden.");  // ↳ Meldet die Ablehnung „Keine Belastung oder befallenen Blätter gefunden.“
+        return Yes("Schädlinge ablesen und befallene Triebe entfernen. Alte Schäden bleiben sichtbar.");  // ↳ Ruft Yes auf
+    }  // ↳ Ende von CanTend
 
     // A bit represents one square metre within arm's reach. Zero is reserved
     // for the original single mowing job from the vegetation inspector.
-    static int CutBit(Cell goal,Cell point)=>1<<((point.Z-goal.Z+1)*3+point.X-goal.X+1);
-    public static IEnumerable<Cell> MowingSquares(TaskOrder task){
-        if(task.Tool!="mow")yield break;
-        for(int i=0;i<9;i++)if((task.Cut&(1<<i))!=0)
-            yield return task.Goal.Offset(i%3-1,i/3-1);
-    }
+    static int CutBit(Cell goal,Cell point)=>1<<((point.Z-goal.Z+1)*3+point.X-goal.X+1);  // ↳ CutBit liefert 1<<((point.Z-goal.Z+1)*3+point.X-goal.X+1)
+    public static IEnumerable<Cell> MowingSquares(TaskOrder task){  // ↳ Definiert MowingSquares mit Rückgabetyp IEnumerable<Cell>
+        if(task.Tool!="mow")yield break;  // ↳ Beendet die Folge, falls task.Tool!="mow"
+        for(int i=0;i<9;i++)if((task.Cut&(1<<i))!=0)  // ↳ Wiederholt den Schritt, solange i<9
+            yield return task.Goal.Offset(i%3-1,i/3-1);  // ↳ Gibt task.Goal.Offset(i%3-1,i/3-1) als nächsten Wert aus
+    }  // ↳ Ende von MowingSquares
 
-    public IEnumerable<Cell> Lawn(Cell start,Cell end){
-        if(!start.Inside||!end.Inside)yield break;
-        int dx=end.X<start.X?-1:1,dz=end.Z<start.Z?-1:1;
-        for(int z=0;z<=Math.Abs(end.Z-start.Z);z++)
-            for(int x=0;x<=Math.Abs(end.X-start.X);x++){
-                var cell=start.Offset(x*dx,z*dz);
-                if(MeadowAllowed(cell)&&FloraAt(cell).Cuttable)yield return cell;
-            }
-    }
+    public IEnumerable<Cell> Lawn(Cell start,Cell end){  // ↳ Definiert Lawn mit Rückgabetyp IEnumerable<Cell>
+        if(!start.Inside||!end.Inside)yield break;  // ↳ Beendet die Folge, falls !start.Inside||!end.Inside
+        int dx=end.X<start.X?-1:1,dz=end.Z<start.Z?-1:1;  // ↳ Legt dx, dz vom Typ int an
+        for(int z=0;z<=Math.Abs(end.Z-start.Z);z++)  // ↳ Wiederholt den Schritt, solange z<=Math.Abs(end.Z-start.Z)
+            for(int x=0;x<=Math.Abs(end.X-start.X);x++){  // ↳ Wiederholt den Schritt, solange x<=Math.Abs(end.X-start.X)
+                var cell=start.Offset(x*dx,z*dz);  // ↳ Initialisiert cell mit start.Offset(x*dx,z*dz)
+                if(MeadowAllowed(cell)&&FloraAt(cell).Cuttable)yield return cell;  // ↳ Gibt cell als nächsten Wert aus, falls MeadowAllowed(cell)&&FloraAt(cell)…
+            }  // ↳ Ende von Zählschleife
+    }  // ↳ Ende von Lawn
 
-    Result MowLawn(Cell start,Cell end){
-        return MowMarked(Lawn(start,end).ToArray(),start,end);
-    }
+    Result MowLawn(Cell start,Cell end){  // ↳ Definiert MowLawn mit Rückgabetyp Result
+        return MowMarked(Lawn(start,end).ToArray(),start,end);  // ↳ Liefert MowMarked(Lawn(start,end).ToArray(),start…
+    }  // ↳ Ende von MowLawn
 
-    public Result MowBrush(IEnumerable<Cell> cells){
-        var squares=cells.Distinct().Where(p=>MeadowAllowed(p)&&FloraAt(p).Cuttable).ToArray();
-        if(squares.Length==0)return No("Zeichne auf der eigenen hohen Wiese.");
-        return MowMarked(squares,new(squares.Min(p=>p.X),squares.Min(p=>p.Z)),new(squares.Max(p=>p.X),squares.Max(p=>p.Z)));
-    }
+    public Result MowBrush(IEnumerable<Cell> cells){  // ↳ Übernimmt nur die markierten Wiesenmeter. Getrennte Pinselstriche bleiben getrennt.
+        var squares=cells.Distinct().Where(p=>MeadowAllowed(p)&&FloraAt(p).Cuttable).ToArray();  // ↳ Initialisiert squares mit ein Array aus cells.Distinct().Where(p=>MeadowAllowed(p…
+        if(squares.Length==0)return No("Zeichne auf der eigenen hohen Wiese.");  // ↳ Meldet die Ablehnung „Zeichne auf der eigenen hohen Wiese.“, falls squares.Length==0
+        return MowMarked(squares,new(squares.Min(p=>p.X),squares.Min(p=>p.Z)),new(squares.Max(p=>p.X),squares.Max(p=>p.Z)));  // ↳ Liefert MowMarked(squares,new(squares.Min(p=>p.X)…
+    }  // ↳ Ende von MowBrush
 
-    Result MowMarked(Cell[] squares,Cell start,Cell end){
-        if(Busy||Trip?.Actor==0)return No("Zuerst den laufenden Auftrag abschließen.");
-        if(squares.Length==0)return No("Wähle hohes Gras auf der eigenen freien Wiese.");
-        int dx=end.X<start.X?-1:1,dz=end.Z<start.Z?-1:1;
-        var blocks=squares.GroupBy(p=>(X:Math.Abs(p.X-start.X)/3,Z:Math.Abs(p.Z-start.Z)/3))
-            .OrderBy(b=>b.Key.Z).ThenBy(b=>b.Key.X*(b.Key.Z%2==0?1:-1));
-        var pending=new List<TaskOrder>();
-        var at=Player.Next??Player.At;
-        foreach(var block in blocks){
-            var centre=start.Offset((block.Key.X*3+1)*dx,(block.Key.Z*3+1)*dz);
-            var uncut=block.ToList();
-            while(uncut.Count>0){
+    Result MowMarked(Cell[] squares,Cell start,Cell end){  // ↳ Definiert MowMarked mit Rückgabetyp Result
+        if(Busy||Trip?.Actor==0)return No("Zuerst den laufenden Auftrag abschließen.");  // ↳ Meldet die Ablehnung „Zuerst den laufenden Auftrag abschließen.“, falls Busy||Trip?.Actor==0
+        if(squares.Length==0)return No("Wähle hohes Gras auf der eigenen freien Wiese.");  // ↳ Meldet die Ablehnung „Wähle hohes Gras auf der eigenen freien Wiese.“, falls squares.Length==0
+        int dx=end.X<start.X?-1:1,dz=end.Z<start.Z?-1:1;  // ↳ Legt dx, dz vom Typ int an
+        var blocks=squares.GroupBy(p=>(X:Math.Abs(p.X-start.X)/3,Z:Math.Abs(p.Z-start.Z)/3))  // ↳ Initialisiert blocks mit squares.GroupBy(p=>(X:Math.Abs(p.X-start.X…
+            .OrderBy(b=>b.Key.Z).ThenBy(b=>b.Key.X*(b.Key.Z%2==0?1:-1));  // ↳ Ergänzt die Argumente von squares.GroupBy(p=>(X:Math…
+        var pending=new List<TaskOrder>();  // ↳ Initialisiert pending mit ein neues Objekt vom Typ List<TaskOrder>
+        var at=Player.Next??Player.At;  // ↳ Initialisiert at mit Player.Next oder ersatzweise Player.At
+        foreach(var block in blocks){  // ↳ Verarbeitet jedes block aus blocks
+            var centre=start.Offset((block.Key.X*3+1)*dx,(block.Key.Z*3+1)*dz);  // ↳ Initialisiert centre mit start.Offset((block.Key.X*3+1)*dx,(block…
+            var uncut=block.ToList();  // ↳ Initialisiert uncut mit eine Liste aus block
+            while(uncut.Count>0){  // ↳ Wiederholt den Block, solange uncut.Count>0
                 // If the centre is a bed, a gate, or outside the parcel, work
                 // from the closest selected lawn square and split the pass.
-                var goal=uncut.MinBy(p=>Math.Abs(p.X-centre.X)+Math.Abs(p.Z-centre.Z));
-                if(!Map.Free(goal)||Map.Find(at,goal)==null)return No("Ein Teil der Wiese ist nicht erreichbar.");
-                int mask=0;
-                for(int i=uncut.Count-1;i>=0;i--){
-                    var p=uncut[i];
-                    if(Math.Abs(p.X-goal.X)>1||Math.Abs(p.Z-goal.Z)>1)continue;
-                    mask|=CutBit(goal,p);
-                    uncut.RemoveAt(i);
-                }
-                pending.Add(new TaskOrder("mow",goal){Cut=mask});
-                if(pending.Count>WorkLimit)return No("Mehr als 128 Mähstopps. Wähle eine kleinere Fläche.");
-                at=goal;
-            }
-        }
-        Player.Jobs.AddRange(pending);
-        Revision++;
-        return Yes($"Rasen mähen   ·   {squares.Length} m²   ·   Schnittgut bleibt als Mulch liegen.");
-    }
+                var goal=uncut.MinBy(p=>Math.Abs(p.X-centre.X)+Math.Abs(p.Z-centre.Z));  // ↳ Initialisiert goal mit uncut.MinBy(p=>Math.Abs(p.X-centre.X)+Math…
+                if(!Map.Free(goal)||Map.Find(at,goal)==null)return No("Ein Teil der Wiese ist nicht erreichbar.");  // ↳ Meldet die Ablehnung „Ein Teil der Wiese ist nicht erreichbar.“, falls !Map.Free(goal)||Map.Find(at,goal)==null
+                int mask=0;  // ↳ Initialisiert mask mit 0
+                for(int i=uncut.Count-1;i>=0;i--){  // ↳ Wiederholt den Schritt, solange i>=0
+                    var p=uncut[i];  // ↳ Initialisiert p mit uncut[i]
+                    if(Math.Abs(p.X-goal.X)>1||Math.Abs(p.Z-goal.Z)>1)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls Math.Abs(p.X-goal.X)>1||Math.Abs(p…
+                    mask|=CutBit(goal,p);  // ↳ Aktualisiert mask über |= mit CutBit(goal,p)
+                    uncut.RemoveAt(i);  // ↳ Ruft uncut.RemoveAt mit i auf
+                }  // ↳ Ende von Zählschleife
+                pending.Add(new TaskOrder("mow",goal){Cut=mask});  // ↳ Ergänzt new TaskOrder("mow",goal){Cut… in pending
+                if(pending.Count>WorkLimit)return No("Mehr als 128 Mähstopps. Wähle eine kleinere Fläche.");  // ↳ Meldet die Ablehnung „Mehr als 128 Mähstopps. Wähle eine kleinere Fläche.“, falls pending.Count>WorkLimit
+                at=goal;  // ↳ Setzt at auf goal
+            }  // ↳ Ende von while-Schleife
+        }  // ↳ Ende von Schleife über blocks
+        Player.Jobs.AddRange(pending);  // ↳ Ruft Player.Jobs.AddRange mit pending auf
+        Revision++;  // ↳ Erhöht Revision um eins
+        return Yes($"Rasen mähen   ·   {squares.Length} m²   ·   Schnittgut bleibt als Mulch liegen.");  // ↳ Ruft Yes auf
+    }  // ↳ Ende von MowMarked
 
-    internal bool ValidMowing(IReadOnlyList<TaskOrder> jobs){
-        if(jobs.Count>WorkLimit)return false;
-        HashSet<Cell> marked=[];
-        foreach(var task in jobs){
-            if(task.Cut is <1 or >511||(task.Cut&16)==0||
-               task!=new TaskOrder("mow",task.Goal){Cut=task.Cut}||
-               !MeadowAllowed(task.Goal)||!Map.Free(task.Goal))return false;
-            foreach(var p in MowingSquares(task))if(!marked.Add(p)||!MeadowAllowed(p))return false;
-        }
-        return true;
-    }
+    internal bool ValidMowing(IReadOnlyList<TaskOrder> jobs){  // ↳ Definiert ValidMowing mit Rückgabetyp bool
+        if(jobs.Count>WorkLimit)return false;  // ↳ Liefert false, falls jobs.Count>WorkLimit
+        HashSet<Cell> marked=[];  // ↳ Initialisiert marked mit []
+        foreach(var task in jobs){  // ↳ Verarbeitet jedes task aus jobs
+            if(task.Cut is <1 or >511||(task.Cut&16)==0||  // ↳ Liefert false, falls task.Cut is <1 or >511||(task.Cut&16)=…
+               task!=new TaskOrder("mow",task.Goal){Cut=task.Cut}||  // ↳ Verknüpft die Teilausdrücke mit !=
+               !MeadowAllowed(task.Goal)||!Map.Free(task.Goal))return false;  // ↳ Ergänzt die Bedingung task.Cut is <1 or >511||(task.Cut&16)==0||…
+            foreach(var p in MowingSquares(task))if(!marked.Add(p)||!MeadowAllowed(p))return false;  // ↳ Verarbeitet jedes p aus MowingSquares(task)
+        }  // ↳ Ende von Schleife über jobs
+        return true;  // ↳ Liefert true
+    }  // ↳ Ende von ValidMowing
 
-    internal bool ValidGardenWork(TaskOrder j)
-    {
-        if(j.Tool=="mow")return j==new TaskOrder("mow",j.Goal)&&j.Goal.Inside&&Land(j.Goal)?.Owner==0&&Map.Free(j.Goal);
-        if(By(j.Id) is not {Owner:0} b)return false;
-        if(j.Tool=="uproot")return b.Grows&&F.Find(j.Id) is {Crop.Length:>0} plant&&
-            j==new TaskOrder("uproot",b.Door,b.Id,plant.Crop);
-        if(j!=new TaskOrder(j.Tool,b.Door,b.Id))return false;
-        return j.Tool=="nurse"?b.Grows:j.Tool=="prune"&&b.Kind=="apple";
-    }
+    internal bool ValidGardenWork(TaskOrder j)  // ↳ Definiert ValidGardenWork mit Rückgabetyp bool
+    {  // ↳ Beginn von ValidGardenWork
+        if(j.Tool=="mow")return j==new TaskOrder("mow",j.Goal)&&j.Goal.Inside&&Land(j.Goal)?.Owner==0&&Map.Free(j.Goal);  // ↳ Liefert j==new TaskOrder("mow",j.Goal)&&j.Goal…, falls j.Tool=="mow"
+        if(By(j.Id) is not {Owner:0} b)return false;  // ↳ Liefert false, falls By(j.Id) is not {Owner:0} b
+        if(j.Tool=="uproot")return b.Grows&&F.Find(j.Id) is {Crop.Length:>0} plant&&  // ↳ Liefert b.Grows&&F.Find(j.Id) is {Crop.Length:>0}…, falls j.Tool=="uproot"
+            j==new TaskOrder("uproot",b.Door,b.Id,plant.Crop);  // ↳ Verknüpft die Teilausdrücke mit ==
+        if(j!=new TaskOrder(j.Tool,b.Door,b.Id))return false;  // ↳ Liefert false, falls j!=new TaskOrder(j.Tool,b.Door,b.Id)
+        return j.Tool=="nurse"?b.Grows:j.Tool=="prune"&&b.Kind=="apple";  // ↳ Liefert je nach j.Tool=="nurse" entweder b.Grows oder j.Tool=="prune"&&…
+    }  // ↳ Ende von ValidGardenWork
 
-    Result FinishGardenWork(TaskOrder j)
-    {
-        var at=j.Tool=="mow"?j.Goal:By(j.Id)?.At??j.Goal;
-        var check=CanTend(j.Tool,at);
-        if(!check.Ok)return check;
-        if(j.Tool=="mow")return j.Cut==0?CutGrass(at):CutSelection(at,j.Cut);
-        if(j.Tool=="prune"){
-            EnvironmentBook().Pruned[j.Id]=F.Day;
-            climate=null;
-            return Yes("Apfelbaum ausgelichtet · die Krone treibt nach.");
-        }
-        if(j.Tool=="uproot"){
-            var t=F.Find(j.Id)!;
-            if(t.Crop!=j.K)return No("Die Kultur hat sich geändert.");
-            var name=t.Definition.Name;
-            ClearPlant(t);
-            Stubble(t);
-            climate=null;
-            return Yes($"{name} entfernt. Das Beet ist frei für die Aussaat.");
-        }
-        var r=History(F.Find(j.Id)!)!;
-        r.Record(new(F.Day,"nurse"));
-        r.Infection=Math.Max(0,r.Infection-54);r.Insects=Math.Max(0,r.Insects-63);
-        r.Stress=Math.Max(0,r.Stress-13);
-        r.Vigor=Math.Min(100-r.Scar/3,r.Vigor+6);
-        return Yes("Pflanze gepflegt · bei anhaltender Nässe und Enge ist neuer Befall möglich.");
-    }
-}
+    Result FinishGardenWork(TaskOrder j)  // ↳ Definiert FinishGardenWork mit Rückgabetyp Result
+    {  // ↳ Beginn von FinishGardenWork
+        var at=j.Tool=="mow"?j.Goal:By(j.Id)?.At??j.Goal;  // ↳ Initialisiert at mit je nach j.Tool=="mow" entweder j.Goal oder By(j.Id)?.At??j…
+        var check=CanTend(j.Tool,at);  // ↳ Initialisiert check mit CanTend(j.Tool,at)
+        if(!check.Ok)return check;  // ↳ Liefert check, falls !check.Ok
+        if(j.Tool=="mow")return j.Cut==0?CutGrass(at):CutSelection(at,j.Cut);  // ↳ Liefert je nach j.Cut==0 entweder CutGrass(at) oder CutSelection(at,j…, falls j.Tool=="mow"
+        if(j.Tool=="prune"){  // ↳ Führt den Zweig aus, wenn j.Tool=="prune"
+            EnvironmentBook().Pruned[j.Id]=F.Day;  // ↳ Setzt EnvironmentBook().Pruned[j.Id] auf F.Day
+            climate=null;  // ↳ Setzt climate auf null
+            return Yes("Apfelbaum ausgelichtet · die Krone treibt nach.");  // ↳ Meldet den Erfolg „Apfelbaum ausgelichtet · die Krone treibt nach.“
+        }  // ↳ Ende von Bedingung j.Tool=="prune"
+        if(j.Tool=="uproot"){  // ↳ Führt den Zweig aus, wenn j.Tool=="uproot"
+            var t=F.Find(j.Id)!;  // ↳ Initialisiert t mit F.Find(j.Id)!
+            if(t.Crop!=j.K)return No("Die Kultur hat sich geändert.");  // ↳ Meldet die Ablehnung „Die Kultur hat sich geändert.“, falls t.Crop!=j.K
+            var name=t.Definition.Name;  // ↳ Initialisiert name mit t.Definition.Name
+            ClearPlant(t);  // ↳ Ruft ClearPlant mit t auf
+            Stubble(t);  // ↳ Ruft Stubble mit t auf
+            climate=null;  // ↳ Setzt climate auf null
+            return Yes($"{name} entfernt. Das Beet ist frei für die Aussaat.");  // ↳ Ruft Yes auf
+        }  // ↳ Ende von Bedingung j.Tool=="uproot"
+        var r=History(F.Find(j.Id)!)!;  // ↳ Initialisiert r mit History(F.Find(j.Id)!)!
+        r.Record(new(F.Day,"nurse"));  // ↳ Ruft r.Record mit new(F.Day,"nurse") auf
+        r.Infection=Math.Max(0,r.Infection-54);r.Insects=Math.Max(0,r.Insects-63);  // ↳ Setzt r.Infection auf den größeren Wert aus (0,r.Infection-54)
+        r.Stress=Math.Max(0,r.Stress-13);  // ↳ Setzt r.Stress auf den größeren Wert aus (0,r.Stress-13)
+        r.Vigor=Math.Min(100-r.Scar/3,r.Vigor+6);  // ↳ Setzt r.Vigor auf den kleineren Wert aus (100-r.Scar/3,r.Vigor+6)
+        return Yes("Pflanze gepflegt · bei anhaltender Nässe und Enge ist neuer Befall möglich.");  // ↳ Ruft Yes auf
+    }  // ↳ Ende von FinishGardenWork
+}  // ↳ Ende von Valley

@@ -1,397 +1,397 @@
-using Godot;
-using Bloom;
-namespace Tal;
+using Godot;  // ↳ Importiert Godot
+using Bloom;  // ↳ Importiert Bloom
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public partial class Main
-{
+public partial class Main  // ↳ Definiert die Klasse Main
+{  // ↳ Beginn von Main
     // From the choice of a seed lot over sowing, flowering, crossing and seed
     // saving to sowing a named variety again after loading. The steps use the
     // controls of the seed menu, the bed panel and the seed bank.
-    IEnumerable<int> BreedingChecks(){
-        if(!Testing)throw new InvalidOperationException("Nur im isolierten Testhof.");
-        phase="Saatgutbank";
-        void Work(Result r){Must(r.Ok,r.Message);Drain();}
-        void GrowDay(){
-            foreach(var t in V.F.Tiles.Where(t=>t.Crop!=""&&!t.Ready)){
-                var c=V.By(t.Id)!.At;
-                if(t.Weed)Work(V.Order("weed",c));
-                if(V.S.Water.Can+V.S.Water.Well>0&&V.S.Water.Need(t)>0)Work(V.Order("water",c));
-            }
-            var night=V.Finish();Must(night.Ok,night.Message);
-        }
-        string pea=Valley.Content.Goods["pea"].Name;
-        int days=Valley.Content.Goods["pea"].Days;
-        Cell[] cells=[new(-2,0),new(0,0),new(2,0)];
-        Tile Bed(int n)=>V.F.Find(V.At(cells[n])!.Id)!;
-        int Nights(Strain s)=>days-1-Genome.Head(s.Score(Trait.Pace),false);
+    IEnumerable<int> BreedingChecks(){  // ↳ Definiert BreedingChecks mit Rückgabetyp IEnumerable<int>
+        if(!Testing)throw new InvalidOperationException("Nur im isolierten Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
+        phase="Saatgutbank";  // ↳ Setzt phase auf "Saatgutbank"
+        void Work(Result r){Must(r.Ok,r.Message);Drain();}  // ↳ Definiert die lokale Funktion Work
+        void GrowDay(){  // ↳ Definiert die lokale Funktion GrowDay
+            foreach(var t in V.F.Tiles.Where(t=>t.Crop!=""&&!t.Ready)){  // ↳ Verarbeitet jedes t aus V.F.Tiles.Where(t=>t.Crop!=""&&!t.Ready)
+                var c=V.By(t.Id)!.At;  // ↳ Initialisiert c mit V.By(t.Id)!.At
+                if(t.Weed)Work(V.Order("weed",c));  // ↳ Ruft Work mit V.Order("weed",c) auf, falls t.Weed
+                if(V.S.Water.Can+V.S.Water.Well>0&&V.S.Water.Need(t)>0)Work(V.Order("water",c));  // ↳ Ruft Work mit V.Order("water",c) auf, falls V.S.Water.Can+V.S.Water.Well>0&&V.S…
+            }  // ↳ Ende von Schleife über V.F.Tiles.Where(t=>t.Crop!…
+            var night=V.Finish();Must(night.Ok,night.Message);  // ↳ Initialisiert night mit V.Finish()
+        }  // ↳ Ende von GrowDay
+        string pea=Valley.Content.Goods["pea"].Name;  // ↳ Initialisiert pea mit Valley.Content.Goods["pea"].Name
+        int days=Valley.Content.Goods["pea"].Days;  // ↳ Initialisiert days mit Valley.Content.Goods["pea"].Days
+        Cell[] cells=[new(-2,0),new(0,0),new(2,0)];  // ↳ Initialisiert cells mit [new(-2,0),new(0,0),new(2,0)]
+        Tile Bed(int n)=>V.F.Find(V.At(cells[n])!.Id)!;  // ↳ Definiert die lokale Funktion Bed
+        int Nights(Strain s)=>days-1-Genome.Head(s.Score(Trait.Pace),false);  // ↳ Definiert die lokale Funktion Nights
         // Steps of the course "Eine eigene Sorte züchten" that real progress has met so far.
-        int Lessons(){while(V.CheckLesson()){}return V.HelpState.Steps.GetValueOrDefault("breed");}
-        IEnumerable<int> SeedMenu(){
-            Open("");yield return 0;
-            Hit("Saatgut");yield return 0;
-            for(int i=0;i<4&&!Ui.HasAction(pea);i++){Hit("Saat weiter");yield return 0;}
-            Hit(pea);yield return 0;
-            World.Focus(new(0,0,1),20);World.Pitch=.9f;World.Yaw=0;World.Camera(V,0,true);
-            yield return 0;yield return 0;
-        }
-        IEnumerable<int> Sow(int bed,int line){
-            foreach(var f in SeedMenu())yield return f;
-            Hit("Saatgutbank");yield return 0;
-            Hit("Saatposten "+line);yield return 0;
-            if(V.ChosenSeed("pea")!=line){Hit("Saat wählen");yield return 0;}
-            Must(V.ChosenSeed("pea")==line&&Ui.SeedBankView.Line==line,"Saatposten gewählt");
-            Hit("Zur Aussaat");yield return 0;
-            Must(Panel=="seeds"&&Tool=="sow"&&Crop=="pea"&&Ui.HasAction("Saatgutbank"),"Von der Saatgutbank ins Saatmenü");
-            Plot(cells[bed].X,cells[bed].Z);Drain();yield return 0;
-            Must(Bed(bed).Crop=="pea"&&(V.History(Bed(bed))?.Line??0)==line,"Aussaat aus dem gewählten Posten");
-        }
+        int Lessons(){while(V.CheckLesson()){}return V.HelpState.Steps.GetValueOrDefault("breed");}  // ↳ Definiert die lokale Funktion Lessons
+        IEnumerable<int> SeedMenu(){  // ↳ Definiert die lokale Funktion SeedMenu
+            Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+            Hit("Saatgut");yield return 0;  // ↳ Löst „Saatgut“ im Test aus
+            for(int i=0;i<4&&!Ui.HasAction(pea);i++){Hit("Saat weiter");yield return 0;}  // ↳ Wiederholt den Schritt, solange i<4&&!Ui.HasAction(pea)
+            Hit(pea);yield return 0;  // ↳ Ruft Hit mit pea auf
+            World.Focus(new(0,0,1),20);World.Pitch=.9f;World.Yaw=0;World.Camera(V,0,true);  // ↳ Ruft World.Focus auf
+            yield return 0;yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
+        }  // ↳ Ende von SeedMenu
+        IEnumerable<int> Sow(int bed,int line){  // ↳ Definiert die lokale Funktion Sow
+            foreach(var f in SeedMenu())yield return f;  // ↳ Verarbeitet jedes f aus SeedMenu()
+            Hit("Saatgutbank");yield return 0;  // ↳ Löst „Saatgutbank“ im Test aus
+            Hit("Saatposten "+line);yield return 0;  // ↳ Ruft Hit mit "Saatposten "+line auf
+            if(V.ChosenSeed("pea")!=line){Hit("Saat wählen");yield return 0;}  // ↳ Führt den Zweig aus, wenn V.ChosenSeed("pea")!=line
+            Must(V.ChosenSeed("pea")==line&&Ui.SeedBankView.Line==line,"Saatposten gewählt");  // ↳ Prüft „Saatposten gewählt“
+            Hit("Zur Aussaat");yield return 0;  // ↳ Löst „Zur Aussaat“ im Test aus
+            Must(Panel=="seeds"&&Tool=="sow"&&Crop=="pea"&&Ui.HasAction("Saatgutbank"),"Von der Saatgutbank ins Saatmenü");  // ↳ Prüft „Von der Saatgutbank ins Saatmenü“
+            Plot(cells[bed].X,cells[bed].Z);Drain();yield return 0;  // ↳ Ruft Plot auf
+            Must(Bed(bed).Crop=="pea"&&(V.History(Bed(bed))?.Line??0)==line,"Aussaat aus dem gewählten Posten");  // ↳ Prüft „Aussaat aus dem gewählten Posten“
+        }  // ↳ Ende von Sow
 
-        LoadWorld(Valley.Create(263));V.F.Money=500;V.StudyCourse("breed");yield return 0;
-        foreach(var c in cells)Work(V.Order("hoe",c));
-        for(int i=0;i<3;i++)Work(V.Buy("pea"));
-        foreach(var f in SeedMenu())yield return f;
-        var before=ValleyStore.Encode(V);
-        Hit("Saatgutbank");yield return 0;
-        Must(Frozen&&Panel=="seedbank"&&Ui.SeedBankView is {Crop:"pea",Line:0,Tab:0},"Saatgutbank pausiert und zeigt Handelssaat");
-        Must(Ui.HasAction("Saatposten 0")&&!Ui.HasAction("Sorte benennen")&&Ui.BlockReason("Sorte benennen").Contains("Handelssaat"),"Handelssaat ohne Sortennamen");
-        int regions=Ui.AuditPremium();
-        Hit("Zucht Stammbaum");yield return 0;regions+=Ui.AuditPremium();
-        Hit("Zucht Zuchthistorie");yield return 0;regions+=Ui.AuditPremium();
-        Hit("Zucht Kreuzen");yield return 0;regions+=Ui.AuditPremium();
-        Must(!Ui.HasAction("Kreuzen")&&Ui.BlockReason("Kreuzen").Contains(pea),"Kreuzen ohne Beet gesperrt");
-        KeyPress(Key.F1);yield return 0;
-        Must(Ui.Explaining&&Ui.GuideTopic=="breeding","Hilfe zur Saatgutbank");
-        KeyPress(Key.Escape);yield return 0;
-        Must(Panel=="seedbank"&&before.SequenceEqual(ValleyStore.Encode(V)),"Nachschlagen ändert den Hof nicht");
-        foreach(var f in Sow(0,0))yield return f;
-        foreach(var f in Sow(1,0))yield return f;
-        Must(V.StrainOf(Bed(0)).Trade&&V.TradeStock("pea")==1&&V.BreedingRecord().Lines==0,"Handelssaat auf zwei Beeten");
-        Must(Lessons()==0&&V.Lesson?.Topic=="seed","Lernweg wartet auf die erste eigene Saat");
+        LoadWorld(Valley.Create(263));V.F.Money=500;V.StudyCourse("breed");yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
+        foreach(var c in cells)Work(V.Order("hoe",c));  // ↳ Verarbeitet jedes c aus cells
+        for(int i=0;i<3;i++)Work(V.Buy("pea"));  // ↳ Wiederholt den Schritt, solange i<3
+        foreach(var f in SeedMenu())yield return f;  // ↳ Verarbeitet jedes f aus SeedMenu()
+        var before=ValleyStore.Encode(V);  // ↳ Initialisiert before mit ValleyStore.Encode(V)
+        Hit("Saatgutbank");yield return 0;  // ↳ Löst „Saatgutbank“ im Test aus
+        Must(Frozen&&Panel=="seedbank"&&Ui.SeedBankView is {Crop:"pea",Line:0,Tab:0},"Saatgutbank pausiert und zeigt Handelssaat");  // ↳ Prüft „Saatgutbank pausiert und zeigt Handelssaat“
+        Must(Ui.HasAction("Saatposten 0")&&!Ui.HasAction("Sorte benennen")&&Ui.BlockReason("Sorte benennen").Contains("Handelssaat"),"Handelssaat ohne Sortennamen");  // ↳ Prüft „Handelssaat ohne Sortennamen“
+        int regions=Ui.AuditPremium();  // ↳ Initialisiert regions mit Ui.AuditPremium()
+        Hit("Zucht Stammbaum");yield return 0;regions+=Ui.AuditPremium();  // ↳ Löst „Zucht Stammbaum“ im Test aus
+        Hit("Zucht Zuchthistorie");yield return 0;regions+=Ui.AuditPremium();  // ↳ Löst „Zucht Zuchthistorie“ im Test aus
+        Hit("Zucht Kreuzen");yield return 0;regions+=Ui.AuditPremium();  // ↳ Löst „Zucht Kreuzen“ im Test aus
+        Must(!Ui.HasAction("Kreuzen")&&Ui.BlockReason("Kreuzen").Contains(pea),"Kreuzen ohne Beet gesperrt");  // ↳ Prüft „Kreuzen ohne Beet gesperrt“
+        KeyPress(Key.F1);yield return 0;  // ↳ Ruft KeyPress mit Key.F1 auf
+        Must(Ui.Explaining&&Ui.GuideTopic=="breeding","Hilfe zur Saatgutbank");  // ↳ Prüft „Hilfe zur Saatgutbank“
+        KeyPress(Key.Escape);yield return 0;  // ↳ Ruft KeyPress mit Key.Escape auf
+        Must(Panel=="seedbank"&&before.SequenceEqual(ValleyStore.Encode(V)),"Nachschlagen ändert den Hof nicht");  // ↳ Prüft „Nachschlagen ändert den Hof nicht“
+        foreach(var f in Sow(0,0))yield return f;  // ↳ Verarbeitet jedes f aus Sow(0,0)
+        foreach(var f in Sow(1,0))yield return f;  // ↳ Verarbeitet jedes f aus Sow(1,0)
+        Must(V.StrainOf(Bed(0)).Trade&&V.TradeStock("pea")==1&&V.BreedingRecord().Lines==0,"Handelssaat auf zwei Beeten");  // ↳ Prüft „Handelssaat auf zwei Beeten“
+        Must(Lessons()==0&&V.Lesson?.Topic=="seed","Lernweg wartet auf die erste eigene Saat");  // ↳ Prüft „Lernweg wartet auf die erste eigene Saat“
 
-        phase="Eigene Saat";
-        for(int i=0;i<days+6&&!Bed(0).Ready;i++)GrowDay();
-        Must(Bed(0).Ready&&Bed(1).Ready,"Erntereife");
-        Inspect(Bed(0).Id,false);yield return 0;
-        Must(Ui.HasAction("Zuchtbuch")&&!Ui.HasAction("Saat gewinnen"),"Sorte am Beet sichtbar, Saat noch nicht samenreif");
-        for(int i=0;i<3&&Bed(0).Ripening<2;i++)GrowDay();
-        for(int n=0;n<2;n++){
-            Inspect(Bed(n).Id,false);yield return 0;
-            Hit("Saat gewinnen");Drain();yield return 0;
-        }
-        var lines=V.SeedLines("pea").OrderBy(l=>l.Id).ToArray();
-        Must(lines.Length==2&&lines.All(l=>l is {Generation:1,Filial:2,Seeds:>0,Crossbred:false})&&Bed(0).Crop==""&&V.Stock==0,"Zwei Linien aus Selbstung");
-        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
-        lines=V.SeedLines("pea").OrderBy(l=>l.Id).ToArray();
-        Must(lines.Length==2&&V.OwnSeed("pea")==lines.Sum(l=>l.Seeds)&&V.Possibilities().Single(o=>o.Key=="breeding").Ready,"Saatgutbank nach dem Laden");
-        Must(Lessons()==1,"Lernweg erkennt die eigene Saat nach dem Laden");
+        phase="Eigene Saat";  // ↳ Setzt phase auf "Eigene Saat"
+        for(int i=0;i<days+6&&!Bed(0).Ready;i++)GrowDay();  // ↳ Wiederholt den Schritt, solange i<days+6&&!Bed(0).Ready
+        Must(Bed(0).Ready&&Bed(1).Ready,"Erntereife");  // ↳ Prüft „Erntereife“
+        Inspect(Bed(0).Id,false);yield return 0;  // ↳ Ruft Inspect auf
+        Must(Ui.HasAction("Zuchtbuch")&&!Ui.HasAction("Saat gewinnen"),"Sorte am Beet sichtbar, Saat noch nicht samenreif");  // ↳ Prüft „Sorte am Beet sichtbar, Saat noch nicht samenreif“
+        for(int i=0;i<3&&Bed(0).Ripening<2;i++)GrowDay();  // ↳ Wiederholt den Schritt, solange i<3&&Bed(0).Ripening<2
+        for(int n=0;n<2;n++){  // ↳ Wiederholt den Schritt, solange n<2
+            Inspect(Bed(n).Id,false);yield return 0;  // ↳ Ruft Inspect auf
+            Hit("Saat gewinnen");Drain();yield return 0;  // ↳ Löst „Saat gewinnen“ im Test aus
+        }  // ↳ Ende von Zählschleife
+        var lines=V.SeedLines("pea").OrderBy(l=>l.Id).ToArray();  // ↳ Initialisiert lines mit ein Array aus V.SeedLines("pea").OrderBy(l=>l.Id)
+        Must(lines.Length==2&&lines.All(l=>l is {Generation:1,Filial:2,Seeds:>0,Crossbred:false})&&Bed(0).Crop==""&&V.Stock==0,"Zwei Linien aus Selbstung");  // ↳ Prüft „Zwei Linien aus Selbstung“
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ruft LoadWorld auf
+        lines=V.SeedLines("pea").OrderBy(l=>l.Id).ToArray();  // ↳ Setzt lines auf ein Array aus V.SeedLines("pea").OrderBy(l=>l.Id)
+        Must(lines.Length==2&&V.OwnSeed("pea")==lines.Sum(l=>l.Seeds)&&V.Possibilities().Single(o=>o.Key=="breeding").Ready,"Saatgutbank nach dem Laden");  // ↳ Prüft „Saatgutbank nach dem Laden“
+        Must(Lessons()==1,"Lernweg erkennt die eigene Saat nach dem Laden");  // ↳ Prüft „Lernweg erkennt die eigene Saat nach dem Laden“
 
-        phase="Wiederanbau";
+        phase="Wiederanbau";  // ↳ Setzt phase auf "Wiederanbau"
         // The slower line is sown first, so that both flower on the same day.
-        var mother=lines.OrderByDescending(Nights).ThenBy(l=>l.Id).First();
-        var father=lines.Single(l=>l!=mother);
-        int stock=mother.Seeds;
-        foreach(var f in SeedMenu())yield return f;
-        Hit("Saatgutbank");yield return 0;
-        Must(Ui.SeedBankView.Line==0,"Ohne Wahl kommt Handelssaat zuerst");
-        Hit("Saatposten "+mother.Id);yield return 0;
-        Must(mother.Stability>=SeedBank.NameStability||!Ui.HasAction("Sorte benennen")&&Ui.BlockReason("Sorte benennen").Contains("Stabilität"),"Junge Linie noch ohne Namen");
-        Hit("Zucht Stammbaum");yield return 0;regions+=Ui.AuditPremium();
-        Must(Ui.HasAction("Ahn "+mother.Dam),"Stammbaum nennt die Handelssaat als Mutter");
-        Hit("Zucht Zuchthistorie");yield return 0;regions+=Ui.AuditPremium();
-        Choose("seedbank.scope",1);yield return 0;
-        Must(Ui.HasAction("Zuchtnotiz "+father.Id),"Zuchthistorie des ganzen Hofs");
-        Hit("Zucht Merkmale");yield return 0;regions+=Ui.AuditPremium();
-        foreach(var f in Sow(0,mother.Id))yield return f;
-        Must(mother.Seeds==stock-1&&mother.Sown==1,"Saatposten um eine Portion kleiner");
-        Must(Lessons()==3,"Lernweg erkennt Postenwahl und Aussaat der eigenen Linie");
-        for(int i=Nights(mother)-Nights(father);i>0;i--)GrowDay();
-        foreach(var f in Sow(1,father.Id))yield return f;
-        GD.Print("OK ZUCHTBANK 3D · Saatgutbank aus dem Saatmenü, Sperrgründe an Handelssaat und junger Linie, Postenwahl, Aussaat, zwei Linien aus eigener Saat, ",
-            "Speichern und Laden, Wiederanbau aus dem gewählten Saatposten, Stammbaum und Zuchthistorie · ",regions," Bedienflächen ohne Überlagerung");
-        regions=0;
+        var mother=lines.OrderByDescending(Nights).ThenBy(l=>l.Id).First();  // ↳ Initialisiert mother mit lines.OrderByDescending(Nights).ThenBy(l…
+        var father=lines.Single(l=>l!=mother);  // ↳ Initialisiert father mit den eindeutigen Treffer aus lines
+        int stock=mother.Seeds;  // ↳ Initialisiert stock mit mother.Seeds
+        foreach(var f in SeedMenu())yield return f;  // ↳ Verarbeitet jedes f aus SeedMenu()
+        Hit("Saatgutbank");yield return 0;  // ↳ Löst „Saatgutbank“ im Test aus
+        Must(Ui.SeedBankView.Line==0,"Ohne Wahl kommt Handelssaat zuerst");  // ↳ Prüft „Ohne Wahl kommt Handelssaat zuerst“
+        Hit("Saatposten "+mother.Id);yield return 0;  // ↳ Ruft Hit auf
+        Must(mother.Stability>=SeedBank.NameStability||!Ui.HasAction("Sorte benennen")&&Ui.BlockReason("Sorte benennen").Contains("Stabilität"),"Junge Linie noch ohne Namen");  // ↳ Prüft „Junge Linie noch ohne Namen“
+        Hit("Zucht Stammbaum");yield return 0;regions+=Ui.AuditPremium();  // ↳ Löst „Zucht Stammbaum“ im Test aus
+        Must(Ui.HasAction("Ahn "+mother.Dam),"Stammbaum nennt die Handelssaat als Mutter");  // ↳ Prüft „Stammbaum nennt die Handelssaat als Mutter“
+        Hit("Zucht Zuchthistorie");yield return 0;regions+=Ui.AuditPremium();  // ↳ Löst „Zucht Zuchthistorie“ im Test aus
+        Choose("seedbank.scope",1);yield return 0;  // ↳ Ruft Choose auf
+        Must(Ui.HasAction("Zuchtnotiz "+father.Id),"Zuchthistorie des ganzen Hofs");  // ↳ Prüft „Zuchthistorie des ganzen Hofs“
+        Hit("Zucht Merkmale");yield return 0;regions+=Ui.AuditPremium();  // ↳ Löst „Zucht Merkmale“ im Test aus
+        foreach(var f in Sow(0,mother.Id))yield return f;  // ↳ Verarbeitet jedes f aus Sow(0,mother.Id)
+        Must(mother.Seeds==stock-1&&mother.Sown==1,"Saatposten um eine Portion kleiner");  // ↳ Prüft „Saatposten um eine Portion kleiner“
+        Must(Lessons()==3,"Lernweg erkennt Postenwahl und Aussaat der eigenen Linie");  // ↳ Prüft „Lernweg erkennt Postenwahl und Aussaat der eigenen Linie“
+        for(int i=Nights(mother)-Nights(father);i>0;i--)GrowDay();  // ↳ Wiederholt den Schritt, solange i>0
+        foreach(var f in Sow(1,father.Id))yield return f;  // ↳ Verarbeitet jedes f aus Sow(1,father.Id)
+        GD.Print("OK ZUCHTBANK 3D · Saatgutbank aus dem Saatmenü, Sperrgründe an Handelssaat und junger Linie, Postenwahl, Aussaat, zwei Linien aus eigener Saat, ",  // ↳ Gibt "OK ZUCHTBANK 3D · Saatgutbank… aus
+            "Speichern und Laden, Wiederanbau aus dem gewählten Saatposten, Stammbaum und Zuchthistorie · ",regions," Bedienflächen ohne Überlagerung");  // ↳ Übergibt "Speichern und Laden, Wiederanbau aus dem…
+        regions=0;  // ↳ Setzt regions auf 0
 
-        phase="Kreuzung";
-        for(int i=0;i<days+4&&!V.InBloom(Bed(0));i++)GrowDay();
-        Must(V.InBloom(Bed(0))&&V.InBloom(Bed(1)),"Beide Linien blühen am selben Tag");
-        Inspect(Bed(0).Id,false);yield return 0;
-        Hit("Kreuzung planen");yield return 0;
-        Must(Panel=="seedbank"&&Ui.SeedBankView is {Tab:3}&&Ui.SeedBankView.Mother==Bed(0).Id&&
-            !Ui.HasAction("Kreuzen")&&Ui.BlockReason("Kreuzen").Contains("Pollenspender"),"Kreuzung wartet auf den Pollenspender");
-        Hit("Pollenbeet "+Bed(1).Id);yield return 0;regions+=Ui.AuditPremium();
-        Hit("Kreuzen");Drain();yield return 0;
-        Must(Panel==""&&V.PollenOf(Bed(0))==father,"Blüten bestäubt");
-        Must(Lessons()==4,"Lernweg erkennt die Kreuzung");
-        Inspect(Bed(0).Id,false);yield return 0;
-        Must(!Ui.HasAction("Kreuzung planen"),"Bestäubtes Beet nicht erneut kreuzen");
-        for(int i=0;i<5&&!(Bed(0).Ready&&Bed(0).Ripening==2);i++)GrowDay();
-        Inspect(Bed(0).Id,false);yield return 0;
-        Hit("Saat gewinnen");Drain();yield return 0;
-        var cross=V.SeedLines("pea").First();
-        Must(cross is {Crossbred:true,Filial:1,Generation:2}&&cross.Dam==mother.Id&&cross.Sire==father.Id,"Kreuzungslinie mit Mutter und Vater");
-        Work(V.Order("harvest",V.By(Bed(1).Id)!.At));
-        Must(V.S.Lots.FirstOrDefault(l=>l.K=="pea"&&l.Line==father.Id) is {} crop&&V.TraitsOf(crop)?.Line==father.Id,"Erntecharge trägt die Linie");
-        GD.Print("OK KREUZUNG 3D · gemeinsamer Blühtag zweier Linien, Kreuzung vom Beet aus geplant, Sperrgrund ohne Pollenspender, Elternvergleich, Blüten bestäubt, ",
-            "Kreuzungssaat mit Mutter ",V.StrainName(mother)," und Vater ",V.StrainName(father),", Erntecharge trägt die Linie · ",regions," Bedienflächen ohne Überlagerung");
-        regions=0;
+        phase="Kreuzung";  // ↳ Setzt phase auf "Kreuzung"
+        for(int i=0;i<days+4&&!V.InBloom(Bed(0));i++)GrowDay();  // ↳ Wiederholt den Schritt, solange i<days+4&&!V.InBloom(Bed(0))
+        Must(V.InBloom(Bed(0))&&V.InBloom(Bed(1)),"Beide Linien blühen am selben Tag");  // ↳ Prüft „Beide Linien blühen am selben Tag“
+        Inspect(Bed(0).Id,false);yield return 0;  // ↳ Ruft Inspect auf
+        Hit("Kreuzung planen");yield return 0;  // ↳ Löst „Kreuzung planen“ im Test aus
+        Must(Panel=="seedbank"&&Ui.SeedBankView is {Tab:3}&&Ui.SeedBankView.Mother==Bed(0).Id&&  // ↳ Prüft „Kreuzung wartet auf den Pollenspender“
+            !Ui.HasAction("Kreuzen")&&Ui.BlockReason("Kreuzen").Contains("Pollenspender"),"Kreuzung wartet auf den Pollenspender");  // ↳ Ergänzt die Argumente von Must
+        Hit("Pollenbeet "+Bed(1).Id);yield return 0;regions+=Ui.AuditPremium();  // ↳ Ruft Hit auf
+        Hit("Kreuzen");Drain();yield return 0;  // ↳ Löst „Kreuzen“ im Test aus
+        Must(Panel==""&&V.PollenOf(Bed(0))==father,"Blüten bestäubt");  // ↳ Prüft „Blüten bestäubt“
+        Must(Lessons()==4,"Lernweg erkennt die Kreuzung");  // ↳ Prüft „Lernweg erkennt die Kreuzung“
+        Inspect(Bed(0).Id,false);yield return 0;  // ↳ Ruft Inspect auf
+        Must(!Ui.HasAction("Kreuzung planen"),"Bestäubtes Beet nicht erneut kreuzen");  // ↳ Prüft „Bestäubtes Beet nicht erneut kreuzen“
+        for(int i=0;i<5&&!(Bed(0).Ready&&Bed(0).Ripening==2);i++)GrowDay();  // ↳ Wiederholt den Schritt, solange i<5&&!(Bed(0).Ready&&Bed(0).Ripening==2)
+        Inspect(Bed(0).Id,false);yield return 0;  // ↳ Ruft Inspect auf
+        Hit("Saat gewinnen");Drain();yield return 0;  // ↳ Löst „Saat gewinnen“ im Test aus
+        var cross=V.SeedLines("pea").First();  // ↳ Initialisiert cross mit V.SeedLines("pea").First()
+        Must(cross is {Crossbred:true,Filial:1,Generation:2}&&cross.Dam==mother.Id&&cross.Sire==father.Id,"Kreuzungslinie mit Mutter und Vater");  // ↳ Prüft „Kreuzungslinie mit Mutter und Vater“
+        Work(V.Order("harvest",V.By(Bed(1).Id)!.At));  // ↳ Ruft Work auf
+        Must(V.S.Lots.FirstOrDefault(l=>l.K=="pea"&&l.Line==father.Id) is {} crop&&V.TraitsOf(crop)?.Line==father.Id,"Erntecharge trägt die Linie");  // ↳ Prüft „Erntecharge trägt die Linie“
+        GD.Print("OK KREUZUNG 3D · gemeinsamer Blühtag zweier Linien, Kreuzung vom Beet aus geplant, Sperrgrund ohne Pollenspender, Elternvergleich, Blüten bestäubt, ",  // ↳ Gibt "OK KREUZUNG 3D · gemeinsamer… aus
+            "Kreuzungssaat mit Mutter ",V.StrainName(mother)," und Vater ",V.StrainName(father),", Erntecharge trägt die Linie · ",regions," Bedienflächen ohne Überlagerung");  // ↳ Übergibt "Kreuzungssaat mit Mutter "
+        regions=0;  // ↳ Setzt regions auf 0
 
-        phase="Hofsorte";
+        phase="Hofsorte";  // ↳ Setzt phase auf "Hofsorte"
         // Several more generations would only repeat the same steps. A stable line is prepared for the name.
-        var bank=V.Diary.Bank!;
-        int genes=0;
-        int[] alleles=[2,2,2,1,2,0,2,1,0,2];
-        for(int i=0;i<Genome.Loci;i++)genes=Genome.With(genes,i,alleles[i]);
-        var stable=new Strain{Id=bank.Next++,Crop="pea",Genes=genes,Dam=cross.Id,Generation=cross.Generation+1,Filial=2,
-            Born=V.F.Day,Last=V.F.Day,Bed=Bed(0).Id,Seeds=2,Grade=2,Saved=2};
-        bank.Lines.Add(stable);bank.Bred++;bank.Rare++;bank.Top=Math.Max(bank.Top,stable.Generation);V.F.Seeds["pea"]+=2;
-        Must(stable.Stability==SeedBank.NameStability&&stable.Rarity==2,"Vorbereitete stabile Linie");
-        foreach(var f in SeedMenu())yield return f;
-        Hit("Saatgutbank");yield return 0;
-        Hit("Saatposten "+stable.Id);yield return 0;
-        Must(!Ui.HasAction("Sorte benennen")&&Ui.BlockReason("Sorte benennen").Contains("Namen"),"Ohne Namen gesperrt");
-        Hit("Namensvorschlag");yield return 0;
-        Hit("Sorte benennen");yield return 0;
-        Must(stable.Name=="Reiche Schneeblüte"&&V.BreedingRecord().Named==1,"Vorgeschlagener Sortenname");
-        var field=Ui.Widget<LineEdit>("seedbank.name");
-        field.Text="Hofglück";field.EmitSignal(LineEdit.SignalName.TextChanged,"Hofglück");yield return 0;
-        Hit("Sorte benennen");yield return 0;regions+=Ui.AuditPremium();
-        Must(stable.Name=="Hofglück"&&V.BreedingRecord().Named==1,"Umbenennen zählt nicht doppelt");
-        Must(Lessons()==5&&V.Lesson==null,"Lernweg mit dem Sortennamen abgeschlossen");
-        Hit("Saat wählen");yield return 0;
-        Must(V.ChosenSeed("pea")==stable.Id,"Hofsorte für die Aussaat gewählt");
-        int crossId=cross.Id,motherId=mother.Id,fatherId=father.Id;
-        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
-        var named=V.SeedLines("pea").Single(l=>l.Name=="Hofglück");
-        Must(V.ChosenSeed("pea")==named.Id&&V.Line(crossId) is {Crossbred:true}&&V.BreedingRecord() is {Lines:4,Crosses:1,Named:1},"Zuchtbuch nach dem Laden");
-        foreach(var f in Sow(2,named.Id))yield return f;
-        Must(named.Seeds==1&&V.StrainName(V.StrainOf(Bed(2)))=="„Hofglück“","Hofsorte nach dem Laden erneut angebaut");
-        Inspect(Bed(2).Id,false);yield return 0;
-        Hit("Zuchtbuch");yield return 0;
-        Must(Panel=="seedbank"&&Ui.SeedBankView.Line==named.Id,"Vom Beet ins Zuchtbuch");
-        Hit("Zucht Stammbaum");yield return 0;regions+=Ui.AuditPremium();
-        Hit("Ahn "+crossId);yield return 0;
-        Must(Ui.SeedBankView.Line==crossId&&Ui.HasAction("Ahn "+motherId)&&Ui.HasAction("Ahn "+fatherId),"Stammbaum bis zu Mutter und Vater der Kreuzung");
+        var bank=V.Diary.Bank!;  // ↳ Initialisiert bank mit V.Diary.Bank!
+        int genes=0;  // ↳ Initialisiert genes mit 0
+        int[] alleles=[2,2,2,1,2,0,2,1,0,2];  // ↳ Initialisiert alleles mit [2,2,2,1,2,0,2,1,0,2]
+        for(int i=0;i<Genome.Loci;i++)genes=Genome.With(genes,i,alleles[i]);  // ↳ Wiederholt den Schritt, solange i<Genome.Loci
+        var stable=new Strain{Id=bank.Next++,Crop="pea",Genes=genes,Dam=cross.Id,Generation=cross.Generation+1,Filial=2,  // ↳ Initialisiert stable mit ein neues Objekt vom Typ Strain
+            Born=V.F.Day,Last=V.F.Day,Bed=Bed(0).Id,Seeds=2,Grade=2,Saved=2};  // ↳ Setzt Born auf V.F.Day
+        bank.Lines.Add(stable);bank.Bred++;bank.Rare++;bank.Top=Math.Max(bank.Top,stable.Generation);V.F.Seeds["pea"]+=2;  // ↳ Ergänzt stable in bank.Lines
+        Must(stable.Stability==SeedBank.NameStability&&stable.Rarity==2,"Vorbereitete stabile Linie");  // ↳ Prüft „Vorbereitete stabile Linie“
+        foreach(var f in SeedMenu())yield return f;  // ↳ Verarbeitet jedes f aus SeedMenu()
+        Hit("Saatgutbank");yield return 0;  // ↳ Löst „Saatgutbank“ im Test aus
+        Hit("Saatposten "+stable.Id);yield return 0;  // ↳ Ruft Hit auf
+        Must(!Ui.HasAction("Sorte benennen")&&Ui.BlockReason("Sorte benennen").Contains("Namen"),"Ohne Namen gesperrt");  // ↳ Prüft „Ohne Namen gesperrt“
+        Hit("Namensvorschlag");yield return 0;  // ↳ Löst „Namensvorschlag“ im Test aus
+        Hit("Sorte benennen");yield return 0;  // ↳ Löst „Sorte benennen“ im Test aus
+        Must(stable.Name=="Reiche Schneeblüte"&&V.BreedingRecord().Named==1,"Vorgeschlagener Sortenname");  // ↳ Prüft „Vorgeschlagener Sortenname“
+        var field=Ui.Widget<LineEdit>("seedbank.name");  // ↳ Initialisiert field mit Ui.Widget<LineEdit>("seedbank.name")
+        field.Text="Hofglück";field.EmitSignal(LineEdit.SignalName.TextChanged,"Hofglück");yield return 0;  // ↳ Setzt field.Text auf "Hofglück"
+        Hit("Sorte benennen");yield return 0;regions+=Ui.AuditPremium();  // ↳ Löst „Sorte benennen“ im Test aus
+        Must(stable.Name=="Hofglück"&&V.BreedingRecord().Named==1,"Umbenennen zählt nicht doppelt");  // ↳ Prüft „Umbenennen zählt nicht doppelt“
+        Must(Lessons()==5&&V.Lesson==null,"Lernweg mit dem Sortennamen abgeschlossen");  // ↳ Prüft „Lernweg mit dem Sortennamen abgeschlossen“
+        Hit("Saat wählen");yield return 0;  // ↳ Löst „Saat wählen“ im Test aus
+        Must(V.ChosenSeed("pea")==stable.Id,"Hofsorte für die Aussaat gewählt");  // ↳ Prüft „Hofsorte für die Aussaat gewählt“
+        int crossId=cross.Id,motherId=mother.Id,fatherId=father.Id;  // ↳ Legt crossId, motherId, fatherId vom Typ int an
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ruft LoadWorld auf
+        var named=V.SeedLines("pea").Single(l=>l.Name=="Hofglück");  // ↳ Initialisiert named mit den eindeutigen Treffer aus V.SeedLines("pea")
+        Must(V.ChosenSeed("pea")==named.Id&&V.Line(crossId) is {Crossbred:true}&&V.BreedingRecord() is {Lines:4,Crosses:1,Named:1},"Zuchtbuch nach dem Laden");  // ↳ Prüft „Zuchtbuch nach dem Laden“
+        foreach(var f in Sow(2,named.Id))yield return f;  // ↳ Verarbeitet jedes f aus Sow(2,named.Id)
+        Must(named.Seeds==1&&V.StrainName(V.StrainOf(Bed(2)))=="„Hofglück“","Hofsorte nach dem Laden erneut angebaut");  // ↳ Prüft „Hofsorte nach dem Laden erneut angebaut“
+        Inspect(Bed(2).Id,false);yield return 0;  // ↳ Ruft Inspect auf
+        Hit("Zuchtbuch");yield return 0;  // ↳ Löst „Zuchtbuch“ im Test aus
+        Must(Panel=="seedbank"&&Ui.SeedBankView.Line==named.Id,"Vom Beet ins Zuchtbuch");  // ↳ Prüft „Vom Beet ins Zuchtbuch“
+        Hit("Zucht Stammbaum");yield return 0;regions+=Ui.AuditPremium();  // ↳ Löst „Zucht Stammbaum“ im Test aus
+        Hit("Ahn "+crossId);yield return 0;  // ↳ Ruft Hit mit "Ahn "+crossId auf
+        Must(Ui.SeedBankView.Line==crossId&&Ui.HasAction("Ahn "+motherId)&&Ui.HasAction("Ahn "+fatherId),"Stammbaum bis zu Mutter und Vater der Kreuzung");  // ↳ Prüft „Stammbaum bis zu Mutter und Vater der Kreuzung“
 
-        phase="Merkmalswirkung";
+        phase="Merkmalswirkung";  // ↳ Setzt phase auf "Merkmalswirkung"
         // The named variety carries the top level of yield. Its bed gives one piece more than the spacing forecast.
-        Open("");yield return 0;
-        for(int i=0;i<days+6&&!Bed(2).Ready;i++)GrowDay();
-        int plain=Planting.For(Bed(2)).Yield,units=V.Game.HarvestUnits(Bed(2)),held=V.Stock;
-        Must(Bed(2).Ready&&named.Score(Trait.Yield)==4&&V.LineYield(Bed(2))==1&&units==plain+1,"Ertragreiche Hofsorte trägt mehr als die Abstandsprognose");
-        Hit("Ernten");yield return 0;
-        Plot(cells[2].X,cells[2].Z);Drain();yield return 0;
-        Must(V.Stock==held+units&&V.S.Lots.Any(l=>l.K=="pea"&&l.Line==named.Id)&&named.Picked==units,"Ernte der Hofsorte mit Mehrertrag im Lager");
-        GD.Print("OK HOFSORTE 3D · Namensvorschlag, Umbenennen ohne Doppelzählung, Postenwahl, Speichern und Laden, Hofsorte erneut im Beet, vom Beet ins Zuchtbuch, ",
-            "Stammbaum bis zu den Eltern der Kreuzung, Ernte ",units," statt ",plain," Stück durch die Erbanlage Ertrag, Lernweg in fünf Schritten erfüllt · ",regions," Bedienflächen ohne Überlagerung");
-        regions=0;
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        for(int i=0;i<days+6&&!Bed(2).Ready;i++)GrowDay();  // ↳ Wiederholt den Schritt, solange i<days+6&&!Bed(2).Ready
+        int plain=Planting.For(Bed(2)).Yield,units=V.Game.HarvestUnits(Bed(2)),held=V.Stock;  // ↳ Legt plain, units, held vom Typ int an
+        Must(Bed(2).Ready&&named.Score(Trait.Yield)==4&&V.LineYield(Bed(2))==1&&units==plain+1,"Ertragreiche Hofsorte trägt mehr als die Abstandsprognose");  // ↳ Prüft „Ertragreiche Hofsorte trägt mehr als die Abstandsprognose“
+        Hit("Ernten");yield return 0;  // ↳ Löst „Ernten“ im Test aus
+        Plot(cells[2].X,cells[2].Z);Drain();yield return 0;  // ↳ Ruft Plot auf
+        Must(V.Stock==held+units&&V.S.Lots.Any(l=>l.K=="pea"&&l.Line==named.Id)&&named.Picked==units,"Ernte der Hofsorte mit Mehrertrag im Lager");  // ↳ Prüft „Ernte der Hofsorte mit Mehrertrag im Lager“
+        GD.Print("OK HOFSORTE 3D · Namensvorschlag, Umbenennen ohne Doppelzählung, Postenwahl, Speichern und Laden, Hofsorte erneut im Beet, vom Beet ins Zuchtbuch, ",  // ↳ Gibt "OK HOFSORTE 3D ·… aus
+            "Stammbaum bis zu den Eltern der Kreuzung, Ernte ",units," statt ",plain," Stück durch die Erbanlage Ertrag, Lernweg in fünf Schritten erfüllt · ",regions," Bedienflächen ohne Überlagerung");  // ↳ Übergibt "Stammbaum bis zu den Eltern der Kreuzung,…
+        regions=0;  // ↳ Setzt regions auf 0
 
-        phase="Trockensorte";
+        phase="Trockensorte";  // ↳ Setzt phase auf "Trockensorte"
         // Two beds carry the same four stress days of a dry spell: trade seed and a very hardy line.
         // The check sets the stress days itself. Counting them in real weather belongs to the drought chain.
-        LoadWorld(Valley.Create(263));V.F.Money=500;yield return 0;
-        foreach(var c in cells.Take(2))Work(V.Order("hoe",c));
-        Work(V.Buy("pea"));
-        var book=V.Diary.Bank??=new();
-        int hardy=0;
-        int[] robust=[1,1,1,1,1,1,2,2,1,1];
-        for(int i=0;i<Genome.Loci;i++)hardy=Genome.With(hardy,i,robust[i]);
-        var tough=new Strain{Id=book.Next+1,Crop="pea",Genes=hardy,Dam=book.Next,Generation=1,Filial=2,Born=V.F.Day,Last=V.F.Day,Seeds=1,Grade=1,Saved=1};
-        book.Next+=2;book.Lines.Add(tough);book.Bred++;book.Top=Math.Max(book.Top,1);V.F.Seeds["pea"]+=1;
-        int toughId=tough.Id;
-        Must(tough.Score(Trait.Hardiness)==4&&tough.Score(Trait.Yield)==2&&tough.Score(Trait.Pace)==2,"Vorbereitete sehr robuste Linie");
-        foreach(var f in Sow(0,0))yield return f;
-        foreach(var f in Sow(1,toughId))yield return f;
-        Open("");yield return 0;
-        for(int i=0;i<days+6&&!(Bed(0).Ready&&Bed(1).Ready);i++)GrowDay();
-        int fair=V.Game.Grade(Bed(0)),sturdy=V.Game.Grade(Bed(1)),pieces=V.Game.HarvestUnits(Bed(0));
-        Must(Bed(0).Ready&&Bed(1).Ready&&fair==sturdy&&fair>=1&&pieces==V.Game.HarvestUnits(Bed(1))&&V.S.Dry is {Rule:1},"Gleiche Ausgangslage unter der Regel Leicht");
-        foreach(int n in new[]{0,1})V.History(Bed(n))!.Thirst=4;
-        Must(V.DryToll(Bed(0))==(0,-1)&&V.DryToll(Bed(1))==(0,0)&&V.Game.Grade(Bed(0))==fair-1&&V.Game.Grade(Bed(1))==sturdy,
-            "Vier Stresstage: Handelssaat verliert die Güte, die robuste Linie nicht");
-        var chain=V.DroughtChain().Links;
-        Must(chain.Single(l=>l.Key=="grade").Cause.Contains("Robuste eigene Linien")&&chain.All(Ui.ChainFits),"Wirkungskette nennt die Linien ungekürzt");
-        Inspect(Bed(1).Id,false);yield return 0;
-        Hit("Zuchtbuch");yield return 0;
-        Must(Panel=="seedbank"&&Ui.SeedBankView is {Tab:0} view&&view.Line==toughId&&Ui.HasAction("Beet der Linie "+Bed(1).Id),"Vom Beet zur Linie");
-        Must(Ui.SeedBankNote==$"Beet {Bed(1).Id}: Trockenstress 4 Tage, zählt bei dieser Linie wie 2."&&Ui.SeedBankNoteFits,"Zählung der Linie in der Saatgutbank · "+Ui.SeedBankNote);
-        Must(Ui.TraitEffectMisfits.Length==0&&Genome.Effect(Trait.Hardiness,4)=="Belastung −30 %, hält zwei Nächte länger stand",
-            "Wirkung jeder Merkmalsstufe ungekürzt · "+string.Join(" · ",Ui.TraitEffectMisfits));
-        regions+=Ui.AuditPremium();
-        Hit("Saatposten 0");yield return 0;
-        Must(Ui.SeedBankNote==$"Beet {Bed(0).Id}: Trockenstress 4 Tage."&&Ui.SeedBankNoteFits,"Handelssaat zählt jeden Tag · "+Ui.SeedBankNote);
-        regions+=Ui.AuditPremium();
+        LoadWorld(Valley.Create(263));V.F.Money=500;yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
+        foreach(var c in cells.Take(2))Work(V.Order("hoe",c));  // ↳ Verarbeitet jedes c aus cells.Take(2)
+        Work(V.Buy("pea"));  // ↳ Ruft Work mit V.Buy("pea") auf
+        var book=V.Diary.Bank??=new();  // ↳ Initialisiert book mit V.Diary.Bank??=new()
+        int hardy=0;  // ↳ Initialisiert hardy mit 0
+        int[] robust=[1,1,1,1,1,1,2,2,1,1];  // ↳ Initialisiert robust mit [1,1,1,1,1,1,2,2,1,1]
+        for(int i=0;i<Genome.Loci;i++)hardy=Genome.With(hardy,i,robust[i]);  // ↳ Wiederholt den Schritt, solange i<Genome.Loci
+        var tough=new Strain{Id=book.Next+1,Crop="pea",Genes=hardy,Dam=book.Next,Generation=1,Filial=2,Born=V.F.Day,Last=V.F.Day,Seeds=1,Grade=1,Saved=1};  // ↳ Initialisiert tough mit ein neues Objekt vom Typ Strain
+        book.Next+=2;book.Lines.Add(tough);book.Bred++;book.Top=Math.Max(book.Top,1);V.F.Seeds["pea"]+=1;  // ↳ Ergänzt book.Next um 2
+        int toughId=tough.Id;  // ↳ Initialisiert toughId mit tough.Id
+        Must(tough.Score(Trait.Hardiness)==4&&tough.Score(Trait.Yield)==2&&tough.Score(Trait.Pace)==2,"Vorbereitete sehr robuste Linie");  // ↳ Prüft „Vorbereitete sehr robuste Linie“
+        foreach(var f in Sow(0,0))yield return f;  // ↳ Verarbeitet jedes f aus Sow(0,0)
+        foreach(var f in Sow(1,toughId))yield return f;  // ↳ Verarbeitet jedes f aus Sow(1,toughId)
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        for(int i=0;i<days+6&&!(Bed(0).Ready&&Bed(1).Ready);i++)GrowDay();  // ↳ Wiederholt den Schritt, solange i<days+6&&!(Bed(0).Ready&&Bed(1).Ready)
+        int fair=V.Game.Grade(Bed(0)),sturdy=V.Game.Grade(Bed(1)),pieces=V.Game.HarvestUnits(Bed(0));  // ↳ Legt fair, sturdy, pieces vom Typ int an
+        Must(Bed(0).Ready&&Bed(1).Ready&&fair==sturdy&&fair>=1&&pieces==V.Game.HarvestUnits(Bed(1))&&V.S.Dry is {Rule:1},"Gleiche Ausgangslage unter der Regel Leicht");  // ↳ Prüft „Gleiche Ausgangslage unter der Regel Leicht“
+        foreach(int n in new[]{0,1})V.History(Bed(n))!.Thirst=4;  // ↳ Verarbeitet jedes n aus new[]{0,1}
+        Must(V.DryToll(Bed(0))==(0,-1)&&V.DryToll(Bed(1))==(0,0)&&V.Game.Grade(Bed(0))==fair-1&&V.Game.Grade(Bed(1))==sturdy,  // ↳ Prüft V.DryToll(Bed(0))==(0,-1)&&V…
+            "Vier Stresstage: Handelssaat verliert die Güte, die robuste Linie nicht");  // ↳ Übergibt "Vier Stresstage: Handelssaat verliert die…
+        var chain=V.DroughtChain().Links;  // ↳ Initialisiert chain mit V.DroughtChain().Links
+        Must(chain.Single(l=>l.Key=="grade").Cause.Contains("Robuste eigene Linien")&&chain.All(Ui.ChainFits),"Wirkungskette nennt die Linien ungekürzt");  // ↳ Prüft „Wirkungskette nennt die Linien ungekürzt“
+        Inspect(Bed(1).Id,false);yield return 0;  // ↳ Ruft Inspect auf
+        Hit("Zuchtbuch");yield return 0;  // ↳ Löst „Zuchtbuch“ im Test aus
+        Must(Panel=="seedbank"&&Ui.SeedBankView is {Tab:0} view&&view.Line==toughId&&Ui.HasAction("Beet der Linie "+Bed(1).Id),"Vom Beet zur Linie");  // ↳ Prüft „Vom Beet zur Linie“
+        Must(Ui.SeedBankNote==$"Beet {Bed(1).Id}: Trockenstress 4 Tage, zählt bei dieser Linie wie 2."&&Ui.SeedBankNoteFits,"Zählung der Linie in der Saatgutbank · "+Ui.SeedBankNote);  // ↳ Prüft Ui.SeedBankNote==$"Beet {Bed(1)…
+        Must(Ui.TraitEffectMisfits.Length==0&&Genome.Effect(Trait.Hardiness,4)=="Belastung −30 %, hält zwei Nächte länger stand",  // ↳ Prüft Ui.TraitEffectMisfits.Length=…
+            "Wirkung jeder Merkmalsstufe ungekürzt · "+string.Join(" · ",Ui.TraitEffectMisfits));  // ↳ Übergibt "Wirkung jeder Merkmalsstufe ungekürzt · "…
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Hit("Saatposten 0");yield return 0;  // ↳ Löst „Saatposten 0“ im Test aus
+        Must(Ui.SeedBankNote==$"Beet {Bed(0).Id}: Trockenstress 4 Tage."&&Ui.SeedBankNoteFits,"Handelssaat zählt jeden Tag · "+Ui.SeedBankNote);  // ↳ Prüft Ui.SeedBankNote==$"Beet {Bed(0)…
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
         // Rot nights of a wet spell follow the same rule. The check sets them itself, the wet chain counts them in real weather.
-        V.History(Bed(1))!.Thirst=0;
-        foreach(int n in new[]{0,1})V.History(Bed(n))!.Rot=2;
-        Must(V.S.Wet is {Rule:1}&&V.WetToll(Bed(0))==(0,-1)&&V.WetToll(Bed(1))==(0,0),"Zwei Fäulnisnächte: Handelssaat verliert die Güte, die robuste Linie nicht");
-        var wet=V.WetChain().Links;
-        Must(wet.Single(l=>l.Key=="grade").Cause.Contains("Robuste eigene Linien")&&wet.All(Ui.ChainFits),"Dauerregenkette nennt die Linien ungekürzt");
-        Ui.OpenNature(V.By(Bed(1).Id)!);yield return 0;
-        Hit("Natur Pflanzenverlauf");yield return 0;
-        Must(Ui.PlantFigures.EndsWith("Fäulnis 2 Nächte (zählt nicht)")&&Ui.PlantFiguresFit,"Pflanzenverlauf nennt die Zählung der Linie · "+Ui.PlantFigures);
-        regions+=Ui.AuditPremium();
-        Ui.OpenSeedBank(bed:Bed(1).Id);yield return 0;
-        Must(Ui.SeedBankNote==$"Beet {Bed(1).Id}: Fäulnis 2 Nächte, zählt bei dieser Linie nicht."&&Ui.SeedBankNoteFits,"Fäulnis in der Saatgutbank · "+Ui.SeedBankNote);
-        regions+=Ui.AuditPremium();
+        V.History(Bed(1))!.Thirst=0;  // ↳ Setzt V.History(Bed(1))!.Thirst auf 0
+        foreach(int n in new[]{0,1})V.History(Bed(n))!.Rot=2;  // ↳ Verarbeitet jedes n aus new[]{0,1}
+        Must(V.S.Wet is {Rule:1}&&V.WetToll(Bed(0))==(0,-1)&&V.WetToll(Bed(1))==(0,0),"Zwei Fäulnisnächte: Handelssaat verliert die Güte, die robuste Linie nicht");  // ↳ Prüft V.S.Wet is {Rule:1}&&V.WetToll…
+        var wet=V.WetChain().Links;  // ↳ Initialisiert wet mit V.WetChain().Links
+        Must(wet.Single(l=>l.Key=="grade").Cause.Contains("Robuste eigene Linien")&&wet.All(Ui.ChainFits),"Dauerregenkette nennt die Linien ungekürzt");  // ↳ Prüft „Dauerregenkette nennt die Linien ungekürzt“
+        Ui.OpenNature(V.By(Bed(1).Id)!);yield return 0;  // ↳ Ruft Ui.OpenNature mit V.By(Bed(1).Id)! auf
+        Hit("Natur Pflanzenverlauf");yield return 0;  // ↳ Löst „Natur Pflanzenverlauf“ im Test aus
+        Must(Ui.PlantFigures.EndsWith("Fäulnis 2 Nächte (zählt nicht)")&&Ui.PlantFiguresFit,"Pflanzenverlauf nennt die Zählung der Linie · "+Ui.PlantFigures);  // ↳ Prüft Ui.PlantFigures.EndsWith…
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Ui.OpenSeedBank(bed:Bed(1).Id);yield return 0;  // ↳ Ruft Ui.OpenSeedBank mit Bed(1).Id auf
+        Must(Ui.SeedBankNote==$"Beet {Bed(1).Id}: Fäulnis 2 Nächte, zählt bei dieser Linie nicht."&&Ui.SeedBankNoteFits,"Fäulnis in der Saatgutbank · "+Ui.SeedBankNote);  // ↳ Prüft Ui.SeedBankNote==$"Beet {Bed(1)…
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
         // Both counts on one stand: the figures line keeps both and is never cut.
-        V.History(Bed(1))!.Thirst=4;
-        Ui.OpenNature(V.By(Bed(1).Id)!);yield return 0;
-        Hit("Natur Pflanzenverlauf");yield return 0;
-        string both=Ui.PlantFigures;
-        Must(both.Contains("Trockenstress 4 Tage")&&both.Contains("Fäulnis 2 Nächte")&&Ui.PlantFiguresFit,"Pflanzenverlauf mit beiden Zählungen ungekürzt · "+both);
+        V.History(Bed(1))!.Thirst=4;  // ↳ Setzt V.History(Bed(1))!.Thirst auf 4
+        Ui.OpenNature(V.By(Bed(1).Id)!);yield return 0;  // ↳ Ruft Ui.OpenNature mit V.By(Bed(1).Id)! auf
+        Hit("Natur Pflanzenverlauf");yield return 0;  // ↳ Löst „Natur Pflanzenverlauf“ im Test aus
+        string both=Ui.PlantFigures;  // ↳ Initialisiert both mit Ui.PlantFigures
+        Must(both.Contains("Trockenstress 4 Tage")&&both.Contains("Fäulnis 2 Nächte")&&Ui.PlantFiguresFit,"Pflanzenverlauf mit beiden Zählungen ungekürzt · "+both);  // ↳ Prüft both.Contains("Trockenstress 4…
         // The wind layer of the same window: the windload of the line bed carries the firmness of its line.
-        Ui.OpenNature(V.By(Bed(1).Id)!);yield return 0;
-        Hit("Klima Wind");yield return 0;
-        var lineWind=Ui.CropDay.GetValueOrDefault();
-        Ui.OpenNature(V.By(Bed(0).Id)!);yield return 0;
-        var tradeWind=Ui.CropDay.GetValueOrDefault();
-        Must(Ui.CropDay!=null&&lineWind==V.WindLoadOn(Bed(1))&&tradeWind==V.WindLoadOn(Bed(0))&&
-             Math.Abs(V.LineFirmness(Bed(1))-1.08f)<1e-6&&V.LineFirmness(Bed(0))==1,"Windlast der Linie im Standortfenster");
-        regions+=Ui.AuditPremium();
-        Hit("Klima Sonne");yield return 0;
-        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
-        Must(V.DryRule==1&&V.History(Bed(1))!.Thirst==4&&V.DryToll(Bed(1))==(0,0)&&V.DryToll(Bed(0))==(0,-1)&&
-             V.History(Bed(1))!.Rot==2&&V.WetToll(Bed(1))==(0,0)&&V.WetToll(Bed(0))==(0,-1),"Stresstage, Fäulnisnächte und Folgen nach dem Laden");
-        Open("");yield return 0;
-        Hit("Ernten");yield return 0;
-        Plot(cells[0].X,cells[0].Z);Drain();yield return 0;
-        Plot(cells[1].X,cells[1].Z);Drain();yield return 0;
-        var poor=V.S.Lots.Single(l=>l.K=="pea"&&l.Line==0);var good=V.S.Lots.Single(l=>l.K=="pea"&&l.Line==toughId);
-        Must(poor.N==pieces&&good.N==pieces&&poor.Q==fair-1&&good.Q==sturdy,"Ernte beider Beete");
-        GD.Print("OK TROCKENSORTE 3D · zwei Beete mit je vier Stresstagen und zwei Fäulnisnächten, Handelssaat verliert eine Güteklasse, die sehr robuste Linie hält sie, ",
-            "Zählung der Linie in Saatgutbank, Pflanzenverlauf und beiden Wirkungsketten, Windlast der Linie im Standortfenster, Wirkung aller Merkmalsstufen ungekürzt, Speichern und Laden, Ernte in Güte ",Valley.Content.Quality[poor.Q]," neben Güte ",Valley.Content.Quality[good.Q]," · ",regions," Bedienflächen ohne Überlagerung");
-        regions=0;
+        Ui.OpenNature(V.By(Bed(1).Id)!);yield return 0;  // ↳ Ruft Ui.OpenNature mit V.By(Bed(1).Id)! auf
+        Hit("Klima Wind");yield return 0;  // ↳ Löst „Klima Wind“ im Test aus
+        var lineWind=Ui.CropDay.GetValueOrDefault();  // ↳ Initialisiert lineWind mit Ui.CropDay.GetValueOrDefault()
+        Ui.OpenNature(V.By(Bed(0).Id)!);yield return 0;  // ↳ Ruft Ui.OpenNature mit V.By(Bed(0).Id)! auf
+        var tradeWind=Ui.CropDay.GetValueOrDefault();  // ↳ Initialisiert tradeWind mit Ui.CropDay.GetValueOrDefault()
+        Must(Ui.CropDay!=null&&lineWind==V.WindLoadOn(Bed(1))&&tradeWind==V.WindLoadOn(Bed(0))&&  // ↳ Prüft „Windlast der Linie im Standortfenster“
+             Math.Abs(V.LineFirmness(Bed(1))-1.08f)<1e-6&&V.LineFirmness(Bed(0))==1,"Windlast der Linie im Standortfenster");  // ↳ Verknüpft die Teilausdrücke mit <
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Hit("Klima Sonne");yield return 0;  // ↳ Löst „Klima Sonne“ im Test aus
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ruft LoadWorld auf
+        Must(V.DryRule==1&&V.History(Bed(1))!.Thirst==4&&V.DryToll(Bed(1))==(0,0)&&V.DryToll(Bed(0))==(0,-1)&&  // ↳ Prüft „Stresstage, Fäulnisnächte und Folgen nach dem Laden“
+             V.History(Bed(1))!.Rot==2&&V.WetToll(Bed(1))==(0,0)&&V.WetToll(Bed(0))==(0,-1),"Stresstage, Fäulnisnächte und Folgen nach dem Laden");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        Hit("Ernten");yield return 0;  // ↳ Löst „Ernten“ im Test aus
+        Plot(cells[0].X,cells[0].Z);Drain();yield return 0;  // ↳ Ruft Plot auf
+        Plot(cells[1].X,cells[1].Z);Drain();yield return 0;  // ↳ Ruft Plot auf
+        var poor=V.S.Lots.Single(l=>l.K=="pea"&&l.Line==0);var good=V.S.Lots.Single(l=>l.K=="pea"&&l.Line==toughId);  // ↳ Initialisiert poor mit den eindeutigen Treffer aus V.S.Lots
+        Must(poor.N==pieces&&good.N==pieces&&poor.Q==fair-1&&good.Q==sturdy,"Ernte beider Beete");  // ↳ Prüft „Ernte beider Beete“
+        GD.Print("OK TROCKENSORTE 3D · zwei Beete mit je vier Stresstagen und zwei Fäulnisnächten, Handelssaat verliert eine Güteklasse, die sehr robuste Linie hält sie, ",  // ↳ Gibt "OK TROCKENSORTE 3D · zwei Beete… aus
+            "Zählung der Linie in Saatgutbank, Pflanzenverlauf und beiden Wirkungsketten, Windlast der Linie im Standortfenster, Wirkung aller Merkmalsstufen ungekürzt, Speichern und Laden, Ernte in Güte ",Valley.Content.Quality[poor.Q]," neben Güte ",Valley.Content.Quality[good.Q]," · ",regions," Bedienflächen ohne Überlagerung");  // ↳ Übergibt "Zählung der Linie in Saatgutbank,…
+        regions=0;  // ↳ Setzt regions auf 0
 
-        phase="Sortenversuch";
+        phase="Sortenversuch";  // ↳ Setzt phase auf "Sortenversuch"
         // Two beds with trade seed and one with a prepared line of top yield and pace. The bed comparison
         // of the farm book asks for the variety and writes its result into the breeding history of the line.
-        LoadWorld(Valley.Create(263));V.F.Money=500;yield return 0;
-        foreach(var c in cells)Work(V.Order("hoe",c));
-        for(int i=0;i<2;i++)Work(V.Buy("pea"));
-        var shelf=V.Diary.Bank??=new();
-        int swift=0;
-        int[] best=[2,2,1,1,2,2,1,1,1,1];
-        for(int i=0;i<Genome.Loci;i++)swift=Genome.With(swift,i,best[i]);
-        var champion=new Strain{Id=shelf.Next+1,Crop="pea",Genes=swift,Dam=shelf.Next,Generation=1,Filial=2,Born=V.F.Day,Last=V.F.Day,Seeds=1,Grade=1,Saved=1};
-        shelf.Next+=2;shelf.Lines.Add(champion);shelf.Bred++;shelf.Top=Math.Max(shelf.Top,1);V.F.Seeds["pea"]+=1;
-        int championId=champion.Id;
-        Must(champion.Score(Trait.Yield)==4&&champion.Score(Trait.Pace)==4&&champion.Score(Trait.Hardiness)==2,"Vorbereitete ertragreiche und schnelle Linie");
-        foreach(var f in Sow(0,0))yield return f;
-        foreach(var f in Sow(1,0))yield return f;
-        foreach(var f in Sow(2,championId))yield return f;
-        Open("ledger");yield return 0;Hit("Beetvergleich");yield return 0;
-        Must(Ui.HasAction("Beobachtung starten")&&V.VarietyPair() is {} offer&&offer.A.Id==Bed(0).Id&&offer.B.Id==Bed(2).Id,"Beetvergleich offen, Paar mit verschiedener Saat erkannt");
-        Choose("trial.topic",3);yield return 0;
-        Must(Ui.HasAction("Beobachtung starten"),"Frage Sorte wählt die Linie neben Handelssaat vor");
-        regions+=Ui.AuditPremium();
-        Choose("trial.B",0);yield return 0;
-        Must(!Ui.HasAction("Beobachtung starten")&&Ui.BlockReason("Beobachtung starten").Contains("zwei verschiedene Saatposten"),
-            "Sperrgrund bei gleicher Saat · "+Ui.BlockReason("Beobachtung starten"));
-        regions+=Ui.AuditPremium();
-        Choose("trial.B",1);yield return 0;
-        Must(Ui.HasAction("Beobachtung starten"),"Linie neben Handelssaat wählbar");
-        var idle=ValleyStore.Encode(V);
-        Hit("Beobachtung starten");yield return 0;
-        var study=V.Diary.Trials!.Runs.Single();
-        Must(study.Question==TrialQuestion.Variety&&study.A.Id==Bed(0).Id&&study.B.Id==Bed(2).Id&&study.A.Line==0&&study.B.Line==championId&&
-            study.B.Lead==1&&study.SameStart&&V.F.Money==500-2*V.Game.PurchasePrice("pea",1)&&!idle.SequenceEqual(ValleyStore.Encode(V)),"Sortenversuch gestartet, ohne Buchung");
-        Must(Ui.HasAction("Zuchtbuch")&&Ui.HasAction("Beide auf Karte")&&!Ui.HasAction("Wasserbuch"),"Laufender Versuch führt ins Zuchtbuch");
-        regions+=Ui.AuditPremium();
-        Open("");yield return 0;
-        for(int i=0;i<days+6&&!(Bed(0).Ready&&Bed(2).Ready);i++)GrowDay();
-        Must(Bed(0).Ready&&Bed(2).Ready,"Beide Versuchsbeete erntereif");
-        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
-        Open("");yield return 0;
-        Hit("Ernten");yield return 0;
-        Plot(cells[2].X,cells[2].Z);Drain();yield return 0;
-        Plot(cells[0].X,cells[0].Z);Drain();yield return 0;
-        study=V.Diary.Trials!.Runs.Single();
-        Must(study.Completed&&study.B.Harvest!.Units==study.A.Harvest!.Units+1&&study.A.Ripe==days&&study.B.Ripe==days-1,
-            $"Ergebnis nach dem Laden · {study.A.Harvest?.Units}/{study.B.Harvest?.Units} Stück · reif nach {study.A.Ripe}/{study.B.Ripe}");
-        Open("ledger");yield return 0;Hit("Beetvergleich");yield return 0;
-        Must(Ui.HasAction("Kosten vergleichen")&&Ui.HasAction("Zuchtbuch"),"Abgeschlossener Versuch im Hofbuch");
-        regions+=Ui.AuditPremium();
-        Hit("Zuchtbuch");yield return 0;
-        var verdict=V.BreedingLog(championId).Single(n=>n.Kind==BreedingEvent.Trial);
-        Must(Panel=="seedbank"&&Ui.SeedBankView is {Tab:2} history&&history.Line==championId&&Ui.SeedBankLogFits,"Vom Versuch in die Zuchthistorie der Linie");
-        Must(verdict.Text=="Versuch gegen Handelssaat: +1 Stück, 1 Nacht früher reif"&&V.BreedingRecord().Trials==1,"Ergebnis in der Zuchthistorie · "+verdict.Text);
-        regions+=Ui.AuditPremium();
-        GD.Print("OK SORTENVERSUCH 3D · Beetvergleich mit der Frage Sorte, Sperrgrund bei gleicher Saat, Linie neben Handelssaat, Speichern und Laden, Ernte ",
-            study.B.Harvest!.Units," statt ",study.A.Harvest!.Units," Stück, reif nach ",study.B.Ripe," statt ",study.A.Ripe," Nächten, Ergebnis in der Zuchthistorie · ",regions," Bedienflächen ohne Überlagerung");
-        regions=0;
+        LoadWorld(Valley.Create(263));V.F.Money=500;yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
+        foreach(var c in cells)Work(V.Order("hoe",c));  // ↳ Verarbeitet jedes c aus cells
+        for(int i=0;i<2;i++)Work(V.Buy("pea"));  // ↳ Wiederholt den Schritt, solange i<2
+        var shelf=V.Diary.Bank??=new();  // ↳ Initialisiert shelf mit V.Diary.Bank??=new()
+        int swift=0;  // ↳ Initialisiert swift mit 0
+        int[] best=[2,2,1,1,2,2,1,1,1,1];  // ↳ Initialisiert best mit [2,2,1,1,2,2,1,1,1,1]
+        for(int i=0;i<Genome.Loci;i++)swift=Genome.With(swift,i,best[i]);  // ↳ Wiederholt den Schritt, solange i<Genome.Loci
+        var champion=new Strain{Id=shelf.Next+1,Crop="pea",Genes=swift,Dam=shelf.Next,Generation=1,Filial=2,Born=V.F.Day,Last=V.F.Day,Seeds=1,Grade=1,Saved=1};  // ↳ Initialisiert champion mit ein neues Objekt vom Typ Strain
+        shelf.Next+=2;shelf.Lines.Add(champion);shelf.Bred++;shelf.Top=Math.Max(shelf.Top,1);V.F.Seeds["pea"]+=1;  // ↳ Ergänzt shelf.Next um 2
+        int championId=champion.Id;  // ↳ Initialisiert championId mit champion.Id
+        Must(champion.Score(Trait.Yield)==4&&champion.Score(Trait.Pace)==4&&champion.Score(Trait.Hardiness)==2,"Vorbereitete ertragreiche und schnelle Linie");  // ↳ Prüft „Vorbereitete ertragreiche und schnelle Linie“
+        foreach(var f in Sow(0,0))yield return f;  // ↳ Verarbeitet jedes f aus Sow(0,0)
+        foreach(var f in Sow(1,0))yield return f;  // ↳ Verarbeitet jedes f aus Sow(1,0)
+        foreach(var f in Sow(2,championId))yield return f;  // ↳ Verarbeitet jedes f aus Sow(2,championId)
+        Open("ledger");yield return 0;Hit("Beetvergleich");yield return 0;  // ↳ Ruft Open mit "ledger" auf
+        Must(Ui.HasAction("Beobachtung starten")&&V.VarietyPair() is {} offer&&offer.A.Id==Bed(0).Id&&offer.B.Id==Bed(2).Id,"Beetvergleich offen, Paar mit verschiedener Saat erkannt");  // ↳ Prüft „Beetvergleich offen, Paar mit verschiedener Saat erkannt“
+        Choose("trial.topic",3);yield return 0;  // ↳ Ruft Choose auf
+        Must(Ui.HasAction("Beobachtung starten"),"Frage Sorte wählt die Linie neben Handelssaat vor");  // ↳ Prüft „Frage Sorte wählt die Linie neben Handelssaat vor“
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Choose("trial.B",0);yield return 0;  // ↳ Ruft Choose auf
+        Must(!Ui.HasAction("Beobachtung starten")&&Ui.BlockReason("Beobachtung starten").Contains("zwei verschiedene Saatposten"),  // ↳ Prüft !Ui.HasAction("Beobachtung…
+            "Sperrgrund bei gleicher Saat · "+Ui.BlockReason("Beobachtung starten"));  // ↳ Übergibt "Sperrgrund bei gleicher Saat · "+Ui…
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Choose("trial.B",1);yield return 0;  // ↳ Ruft Choose auf
+        Must(Ui.HasAction("Beobachtung starten"),"Linie neben Handelssaat wählbar");  // ↳ Prüft „Linie neben Handelssaat wählbar“
+        var idle=ValleyStore.Encode(V);  // ↳ Initialisiert idle mit ValleyStore.Encode(V)
+        Hit("Beobachtung starten");yield return 0;  // ↳ Löst „Beobachtung starten“ im Test aus
+        var study=V.Diary.Trials!.Runs.Single();  // ↳ Initialisiert study mit den eindeutigen Treffer aus V.Diary.Trials!.Runs
+        Must(study.Question==TrialQuestion.Variety&&study.A.Id==Bed(0).Id&&study.B.Id==Bed(2).Id&&study.A.Line==0&&study.B.Line==championId&&  // ↳ Prüft „Sortenversuch gestartet, ohne Buchung“
+            study.B.Lead==1&&study.SameStart&&V.F.Money==500-2*V.Game.PurchasePrice("pea",1)&&!idle.SequenceEqual(ValleyStore.Encode(V)),"Sortenversuch gestartet, ohne Buchung");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Must(Ui.HasAction("Zuchtbuch")&&Ui.HasAction("Beide auf Karte")&&!Ui.HasAction("Wasserbuch"),"Laufender Versuch führt ins Zuchtbuch");  // ↳ Prüft „Laufender Versuch führt ins Zuchtbuch“
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        for(int i=0;i<days+6&&!(Bed(0).Ready&&Bed(2).Ready);i++)GrowDay();  // ↳ Wiederholt den Schritt, solange i<days+6&&!(Bed(0).Ready&&Bed(2).Ready)
+        Must(Bed(0).Ready&&Bed(2).Ready,"Beide Versuchsbeete erntereif");  // ↳ Prüft „Beide Versuchsbeete erntereif“
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ruft LoadWorld auf
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        Hit("Ernten");yield return 0;  // ↳ Löst „Ernten“ im Test aus
+        Plot(cells[2].X,cells[2].Z);Drain();yield return 0;  // ↳ Ruft Plot auf
+        Plot(cells[0].X,cells[0].Z);Drain();yield return 0;  // ↳ Ruft Plot auf
+        study=V.Diary.Trials!.Runs.Single();  // ↳ Setzt study auf den eindeutigen Treffer aus V.Diary.Trials!.Runs
+        Must(study.Completed&&study.B.Harvest!.Units==study.A.Harvest!.Units+1&&study.A.Ripe==days&&study.B.Ripe==days-1,  // ↳ Prüft study.Completed&&study.B…
+            $"Ergebnis nach dem Laden · {study.A.Harvest?.Units}/{study.B.Harvest?.Units} Stück · reif nach {study.A.Ripe}/{study.B.Ripe}");  // ↳ Übergibt $"Ergebnis nach dem Laden · {study.A…
+        Open("ledger");yield return 0;Hit("Beetvergleich");yield return 0;  // ↳ Ruft Open mit "ledger" auf
+        Must(Ui.HasAction("Kosten vergleichen")&&Ui.HasAction("Zuchtbuch"),"Abgeschlossener Versuch im Hofbuch");  // ↳ Prüft „Abgeschlossener Versuch im Hofbuch“
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Hit("Zuchtbuch");yield return 0;  // ↳ Löst „Zuchtbuch“ im Test aus
+        var verdict=V.BreedingLog(championId).Single(n=>n.Kind==BreedingEvent.Trial);  // ↳ Initialisiert verdict mit den eindeutigen Treffer aus V.BreedingLog(championId)
+        Must(Panel=="seedbank"&&Ui.SeedBankView is {Tab:2} history&&history.Line==championId&&Ui.SeedBankLogFits,"Vom Versuch in die Zuchthistorie der Linie");  // ↳ Prüft „Vom Versuch in die Zuchthistorie der Linie“
+        Must(verdict.Text=="Versuch gegen Handelssaat: +1 Stück, 1 Nacht früher reif"&&V.BreedingRecord().Trials==1,"Ergebnis in der Zuchthistorie · "+verdict.Text);  // ↳ Prüft verdict.Text=="Versuch gegen…
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        GD.Print("OK SORTENVERSUCH 3D · Beetvergleich mit der Frage Sorte, Sperrgrund bei gleicher Saat, Linie neben Handelssaat, Speichern und Laden, Ernte ",  // ↳ Gibt "OK SORTENVERSUCH 3D ·… aus
+            study.B.Harvest!.Units," statt ",study.A.Harvest!.Units," Stück, reif nach ",study.B.Ripe," statt ",study.A.Ripe," Nächten, Ergebnis in der Zuchthistorie · ",regions," Bedienflächen ohne Überlagerung");  // ↳ Übergibt study.B.Harvest!.Units
+        regions=0;  // ↳ Setzt regions auf 0
 
-        phase="Auslese";
+        phase="Auslese";  // ↳ Setzt phase auf "Auslese"
         // Selection is chosen in the seed bank, costs one seed portion and names itself in the bed card and the breeding book.
-        LoadWorld(Valley.Create(263));V.F.Money=500;yield return 0;
-        foreach(var c in cells.Take(2))Work(V.Order("hoe",c));
-        for(int i=0;i<2;i++)Work(V.Buy("pea"));
-        foreach(var f in Sow(0,0))yield return f;
-        foreach(var f in Sow(1,0))yield return f;
-        foreach(var f in SeedMenu())yield return f;
-        Hit("Saatgutbank");yield return 0;
-        Must(Ui.SeedBankCaption=="ERBANLAGEN   ·   WERDEN VERERBT"&&Ui.ControlTip("Auslese Ertrag").Contains("eine Saatportion weniger"),"Auslese wählbar · "+Ui.ControlTip("Auslese Ertrag"));
-        Hit("Auslese Widerstandskraft");yield return 0;
-        Must(V.Selection("pea")==Trait.Hardiness&&Ui.SeedBankCaption=="ERBANLAGEN   ·   AUSLESE WIDERSTAND"&&Ui.SeedBankCaptionFits,"Auslese auf Widerstandskraft · "+Ui.SeedBankCaption);
-        Hit("Auslese Ertrag");yield return 0;
-        Must(V.Selection("pea")==Trait.Yield&&Ui.SeedBankCaption=="ERBANLAGEN   ·   AUSLESE ERTRAG"&&Ui.SeedBankCaptionFits&&Ui.ControlTip("Auslese Ertrag").Contains("aufheben"),"Auslese auf Ertrag");
-        regions+=Ui.AuditPremium();
-        for(int i=0;i<days+6&&!Bed(0).Ready;i++)GrowDay();
-        for(int i=0;i<3&&Bed(0).Ripening<2;i++)GrowDay();
-        int seeds=V.Game.HarvestUnits(Bed(0));
-        Must(seeds>=2&&Bed(1).Ripening==2,"Samenreife beider Beete");
-        Inspect(Bed(0).Id,false);yield return 0;
-        Must(Ui.ControlTip("Saat gewinnen").Contains($"dafür {seeds-1} statt {seeds} Saatportionen"),"Beetkarte nennt die Auslese · "+Ui.ControlTip("Saat gewinnen"));
-        Hit("Saat gewinnen");Drain();yield return 0;
-        var picked=V.SeedLines("pea").Single();
-        Must(picked.Selected==1+(int)Trait.Yield&&picked.Seeds==seeds-1&&V.S.Journal.Any(x=>x.Contains("Auslese Ertrag unter 3 Nachkommen")),"Saat mit Auslese · "+V.S.Journal.FirstOrDefault());
-        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
-        Must(V.Selection("pea")==Trait.Yield&&V.Line(picked.Id)!.Selected==1+(int)Trait.Yield,"Auslese nach dem Laden");
-        foreach(var f in SeedMenu())yield return f;
-        Hit("Saatgutbank");yield return 0;
-        Hit("Saatposten "+picked.Id);yield return 0;
-        Hit("Zucht Zuchthistorie");yield return 0;
-        Must(V.BreedingLog(picked.Id).Any(n=>n.Text.StartsWith("Neue Linie (Auslese Ertrag)"))&&Ui.SeedBankLogFits,"Zuchthistorie nennt die Auslese");
-        regions+=Ui.AuditPremium();
-        Hit("Zucht Merkmale");yield return 0;
-        Hit("Auslese Ertrag");yield return 0;
-        Must(V.Selection("pea")==null&&Ui.SeedBankCaption=="ERBANLAGEN   ·   WERDEN VERERBT","Auslese aufgehoben");
-        Inspect(Bed(1).Id,false);yield return 0;
-        int second=V.Game.HarvestUnits(Bed(1));
-        Must(!Ui.ControlTip("Saat gewinnen").Contains("Auslese"),"Ohne Auslese die volle Saat");
-        Hit("Saat gewinnen");Drain();yield return 0;
-        Must(V.OwnSeed("pea")==seeds-1+second&&Bed(1).Crop=="","Zweites Beet bringt die volle Saat");
-        GD.Print("OK AUSLESE 3D · Auslese in der Saatgutbank gewählt und gewechselt, Beetkarte nennt ",seeds-1," statt ",seeds," Saatportionen, ",
-            "neue Linie mit Auslese Ertrag, Speichern und Laden, Zuchthistorie, Auslese aufgehoben, zweites Beet mit voller Saat · ",regions," Bedienflächen ohne Überlagerung");
+        LoadWorld(Valley.Create(263));V.F.Money=500;yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
+        foreach(var c in cells.Take(2))Work(V.Order("hoe",c));  // ↳ Verarbeitet jedes c aus cells.Take(2)
+        for(int i=0;i<2;i++)Work(V.Buy("pea"));  // ↳ Wiederholt den Schritt, solange i<2
+        foreach(var f in Sow(0,0))yield return f;  // ↳ Verarbeitet jedes f aus Sow(0,0)
+        foreach(var f in Sow(1,0))yield return f;  // ↳ Verarbeitet jedes f aus Sow(1,0)
+        foreach(var f in SeedMenu())yield return f;  // ↳ Verarbeitet jedes f aus SeedMenu()
+        Hit("Saatgutbank");yield return 0;  // ↳ Löst „Saatgutbank“ im Test aus
+        Must(Ui.SeedBankCaption=="ERBANLAGEN   ·   WERDEN VERERBT"&&Ui.ControlTip("Auslese Ertrag").Contains("eine Saatportion weniger"),"Auslese wählbar · "+Ui.ControlTip("Auslese Ertrag"));  // ↳ Prüft Ui.SeedBankCaption=="ERBANLAGEN…
+        Hit("Auslese Widerstandskraft");yield return 0;  // ↳ Löst „Auslese Widerstandskraft“ im Test aus
+        Must(V.Selection("pea")==Trait.Hardiness&&Ui.SeedBankCaption=="ERBANLAGEN   ·   AUSLESE WIDERSTAND"&&Ui.SeedBankCaptionFits,"Auslese auf Widerstandskraft · "+Ui.SeedBankCaption);  // ↳ Prüft V.Selection("pea")==Trait…
+        Hit("Auslese Ertrag");yield return 0;  // ↳ Löst „Auslese Ertrag“ im Test aus
+        Must(V.Selection("pea")==Trait.Yield&&Ui.SeedBankCaption=="ERBANLAGEN   ·   AUSLESE ERTRAG"&&Ui.SeedBankCaptionFits&&Ui.ControlTip("Auslese Ertrag").Contains("aufheben"),"Auslese auf Ertrag");  // ↳ Prüft „Auslese auf Ertrag“
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        for(int i=0;i<days+6&&!Bed(0).Ready;i++)GrowDay();  // ↳ Wiederholt den Schritt, solange i<days+6&&!Bed(0).Ready
+        for(int i=0;i<3&&Bed(0).Ripening<2;i++)GrowDay();  // ↳ Wiederholt den Schritt, solange i<3&&Bed(0).Ripening<2
+        int seeds=V.Game.HarvestUnits(Bed(0));  // ↳ Initialisiert seeds mit V.Game.HarvestUnits(Bed(0))
+        Must(seeds>=2&&Bed(1).Ripening==2,"Samenreife beider Beete");  // ↳ Prüft „Samenreife beider Beete“
+        Inspect(Bed(0).Id,false);yield return 0;  // ↳ Ruft Inspect auf
+        Must(Ui.ControlTip("Saat gewinnen").Contains($"dafür {seeds-1} statt {seeds} Saatportionen"),"Beetkarte nennt die Auslese · "+Ui.ControlTip("Saat gewinnen"));  // ↳ Prüft Ui.ControlTip("Saat gewinnen")…
+        Hit("Saat gewinnen");Drain();yield return 0;  // ↳ Löst „Saat gewinnen“ im Test aus
+        var picked=V.SeedLines("pea").Single();  // ↳ Initialisiert picked mit den eindeutigen Treffer aus V.SeedLines("pea")
+        Must(picked.Selected==1+(int)Trait.Yield&&picked.Seeds==seeds-1&&V.S.Journal.Any(x=>x.Contains("Auslese Ertrag unter 3 Nachkommen")),"Saat mit Auslese · "+V.S.Journal.FirstOrDefault());  // ↳ Prüft picked.Selected==1+(int)Trait…
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ruft LoadWorld auf
+        Must(V.Selection("pea")==Trait.Yield&&V.Line(picked.Id)!.Selected==1+(int)Trait.Yield,"Auslese nach dem Laden");  // ↳ Prüft „Auslese nach dem Laden“
+        foreach(var f in SeedMenu())yield return f;  // ↳ Verarbeitet jedes f aus SeedMenu()
+        Hit("Saatgutbank");yield return 0;  // ↳ Löst „Saatgutbank“ im Test aus
+        Hit("Saatposten "+picked.Id);yield return 0;  // ↳ Ruft Hit auf
+        Hit("Zucht Zuchthistorie");yield return 0;  // ↳ Löst „Zucht Zuchthistorie“ im Test aus
+        Must(V.BreedingLog(picked.Id).Any(n=>n.Text.StartsWith("Neue Linie (Auslese Ertrag)"))&&Ui.SeedBankLogFits,"Zuchthistorie nennt die Auslese");  // ↳ Prüft „Zuchthistorie nennt die Auslese“
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Hit("Zucht Merkmale");yield return 0;  // ↳ Löst „Zucht Merkmale“ im Test aus
+        Hit("Auslese Ertrag");yield return 0;  // ↳ Löst „Auslese Ertrag“ im Test aus
+        Must(V.Selection("pea")==null&&Ui.SeedBankCaption=="ERBANLAGEN   ·   WERDEN VERERBT","Auslese aufgehoben");  // ↳ Prüft „Auslese aufgehoben“
+        Inspect(Bed(1).Id,false);yield return 0;  // ↳ Ruft Inspect auf
+        int second=V.Game.HarvestUnits(Bed(1));  // ↳ Initialisiert second mit V.Game.HarvestUnits(Bed(1))
+        Must(!Ui.ControlTip("Saat gewinnen").Contains("Auslese"),"Ohne Auslese die volle Saat");  // ↳ Prüft „Ohne Auslese die volle Saat“
+        Hit("Saat gewinnen");Drain();yield return 0;  // ↳ Löst „Saat gewinnen“ im Test aus
+        Must(V.OwnSeed("pea")==seeds-1+second&&Bed(1).Crop=="","Zweites Beet bringt die volle Saat");  // ↳ Prüft „Zweites Beet bringt die volle Saat“
+        GD.Print("OK AUSLESE 3D · Auslese in der Saatgutbank gewählt und gewechselt, Beetkarte nennt ",seeds-1," statt ",seeds," Saatportionen, ",  // ↳ Gibt "OK AUSLESE 3D · Auslese in der… aus
+            "neue Linie mit Auslese Ertrag, Speichern und Laden, Zuchthistorie, Auslese aufgehoben, zweites Beet mit voller Saat · ",regions," Bedienflächen ohne Überlagerung");  // ↳ Übergibt "neue Linie mit Auslese Ertrag, Speichern…
 
-        phase="Geschmack";
+        phase="Geschmack";  // ↳ Setzt phase auf "Geschmack"
         // A lot of a line with fine taste earns its share on the door round. The loading slip names it,
         // the trade seed lot of the same grade beside it keeps number and shelf life.
-        LoadWorld(Valley.Create(263));yield return 0;
-        var pantry=V.Diary.Bank??=new();
-        int sweet=0;
-        int[] fine=[1,1,2,2,1,1,1,1,1,1];
-        for(int i=0;i<Genome.Loci;i++)sweet=Genome.With(sweet,i,fine[i]);
-        var tasty=new Strain{Id=pantry.Next+1,Crop="pea",Genes=sweet,Dam=pantry.Next,Generation=1,Filial=2,Born=V.F.Day,Last=V.F.Day,Saved=1};
-        pantry.Next+=2;pantry.Lines.Add(tasty);pantry.Bred++;pantry.Top=Math.Max(pantry.Top,1);
-        int own=V.F.Next++,trade=V.F.Next++,keep=V.F.Day+Valley.ShelfLife("pea")-1;
-        V.F.Bag["pea"][1]+=2;
-        V.S.Lots.Add(new(own,"pea",1,1,V.F.Day,keep){Line=tasty.Id});
-        V.S.Lots.Add(new(trade,"pea",1,1,V.F.Day,keep));
-        Must(tasty.Score(Trait.Taste)==4&&V.TastePercent(V.FindLot(own)!)==10&&V.TastePercent(V.FindLot(trade)!)==0,"Vorbereitete Linie mit feinem Geschmack");
-        Open("shop");yield return 0;Hit("Lieferungen");yield return 0;yield return 0;
-        Must(Panel=="freight"&&Ui.SlipNotes.Contains("Geschmack +10 %")&&Ui.SlipNotes.Contains($"#{trade}   ·   bis Tag {keep}")&&Ui.SlipNotesFit,
-            "Ladeschein nennt den Geschmack · "+string.Join(" | ",Ui.SlipNotes));
-        regions=Ui.AuditPremium();
-        decimal cash=V.F.Money;
-        Hit("Dorfrunde starten");yield return 0;
-        Must(V.Trip!=null,"Dorfrunde gestartet · "+V.Message);
-        var tour=V.Trip!;
-        decimal due=tour.Lines.Sum(l=>l.Value);
-        Must(tour.Lines.Count==2&&tour.Lines.Any(l=>l.Lot==own),"Dorfrunde mit beiden Chargen");
-        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
-        Drain();yield return 0;
-        Must(V.Trip==null&&V.F.Money==cash+due&&V.FindLot(own)==null&&V.FindLot(trade)==null,"Verkauf zum Preis des Ladescheins");
-        GD.Print("OK GESCHMACK 3D · Ladeschein nennt „Geschmack +10 %“ für die eigene Linie, Handelssaat daneben mit Nummer und Haltbarkeit, ",
-            "Dorfrunde gestartet, Speichern und Laden unterwegs, Kasse +",Euro.Show(due)," wie geplant · ",regions," Bedienflächen ohne Überlagerung");
-        LoadWorld(Valley.Create(263));yield return 0;
-    }
-}
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
+        var pantry=V.Diary.Bank??=new();  // ↳ Initialisiert pantry mit V.Diary.Bank??=new()
+        int sweet=0;  // ↳ Initialisiert sweet mit 0
+        int[] fine=[1,1,2,2,1,1,1,1,1,1];  // ↳ Initialisiert fine mit [1,1,2,2,1,1,1,1,1,1]
+        for(int i=0;i<Genome.Loci;i++)sweet=Genome.With(sweet,i,fine[i]);  // ↳ Wiederholt den Schritt, solange i<Genome.Loci
+        var tasty=new Strain{Id=pantry.Next+1,Crop="pea",Genes=sweet,Dam=pantry.Next,Generation=1,Filial=2,Born=V.F.Day,Last=V.F.Day,Saved=1};  // ↳ Initialisiert tasty mit ein neues Objekt vom Typ Strain
+        pantry.Next+=2;pantry.Lines.Add(tasty);pantry.Bred++;pantry.Top=Math.Max(pantry.Top,1);  // ↳ Ergänzt pantry.Next um 2
+        int own=V.F.Next++,trade=V.F.Next++,keep=V.F.Day+Valley.ShelfLife("pea")-1;  // ↳ Legt own, trade, keep vom Typ int an
+        V.F.Bag["pea"][1]+=2;  // ↳ Ergänzt V.F.Bag["pea"][1] um 2
+        V.S.Lots.Add(new(own,"pea",1,1,V.F.Day,keep){Line=tasty.Id});  // ↳ Ergänzt new(own,"pea",1,1,V.F.Day,keep… in V.S.Lots
+        V.S.Lots.Add(new(trade,"pea",1,1,V.F.Day,keep));  // ↳ Ergänzt new(trade,"pea",1,1,V.F.Day,keep… in V.S.Lots
+        Must(tasty.Score(Trait.Taste)==4&&V.TastePercent(V.FindLot(own)!)==10&&V.TastePercent(V.FindLot(trade)!)==0,"Vorbereitete Linie mit feinem Geschmack");  // ↳ Prüft „Vorbereitete Linie mit feinem Geschmack“
+        Open("shop");yield return 0;Hit("Lieferungen");yield return 0;yield return 0;  // ↳ Ruft Open mit "shop" auf
+        Must(Panel=="freight"&&Ui.SlipNotes.Contains("Geschmack +10 %")&&Ui.SlipNotes.Contains($"#{trade}   ·   bis Tag {keep}")&&Ui.SlipNotesFit,  // ↳ Prüft Panel=="freight"&&Ui.SlipNotes…
+            "Ladeschein nennt den Geschmack · "+string.Join(" | ",Ui.SlipNotes));  // ↳ Übergibt "Ladeschein nennt den Geschmack · "+string…
+        regions=Ui.AuditPremium();  // ↳ Setzt regions auf Ui.AuditPremium()
+        decimal cash=V.F.Money;  // ↳ Initialisiert cash mit V.F.Money
+        Hit("Dorfrunde starten");yield return 0;  // ↳ Löst „Dorfrunde starten“ im Test aus
+        Must(V.Trip!=null,"Dorfrunde gestartet · "+V.Message);  // ↳ Prüft V.Trip!=null
+        var tour=V.Trip!;  // ↳ Initialisiert tour mit V.Trip!
+        decimal due=tour.Lines.Sum(l=>l.Value);  // ↳ Initialisiert due mit die Summe für tour.Lines
+        Must(tour.Lines.Count==2&&tour.Lines.Any(l=>l.Lot==own),"Dorfrunde mit beiden Chargen");  // ↳ Prüft „Dorfrunde mit beiden Chargen“
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ruft LoadWorld auf
+        Drain();yield return 0;  // ↳ Ruft Drain auf
+        Must(V.Trip==null&&V.F.Money==cash+due&&V.FindLot(own)==null&&V.FindLot(trade)==null,"Verkauf zum Preis des Ladescheins");  // ↳ Prüft „Verkauf zum Preis des Ladescheins“
+        GD.Print("OK GESCHMACK 3D · Ladeschein nennt „Geschmack +10 %“ für die eigene Linie, Handelssaat daneben mit Nummer und Haltbarkeit, ",  // ↳ Gibt "OK GESCHMACK 3D · Ladeschein… aus
+            "Dorfrunde gestartet, Speichern und Laden unterwegs, Kasse +",Euro.Show(due)," wie geplant · ",regions," Bedienflächen ohne Überlagerung");  // ↳ Übergibt "Dorfrunde gestartet, Speichern und Laden…
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
+    }  // ↳ Ende von BreedingChecks
+}  // ↳ Ende von Main

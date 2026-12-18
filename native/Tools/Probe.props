@@ -1,0 +1,9 @@
+<Project>
+  <!-- Import aus den sechs gleich aufgebauten Konsolenproben. Der Pfad gilt relativ zum jeweiligen Projekt. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../TalCore/Tal.Core.csproj" />
+  </ItemGroup>
+</Project>

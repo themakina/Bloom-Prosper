@@ -1,217 +1,217 @@
-using System.Net;
-using System.Text;
-using System.Text.Json;
-using System.Diagnostics;
-using System.Security.Cryptography;
-using Bloom;
+using System.Net;  // ↳ Importiert System.Net
+using System.Text;  // ↳ Importiert System.Text
+using System.Text.Json;  // ↳ Importiert System.Text.Json
+using System.Diagnostics;  // ↳ Importiert System.Diagnostics
+using System.Security.Cryptography;  // ↳ Importiert System.Security.Cryptography
+using Bloom;  // ↳ Importiert Bloom
 
-namespace Tal;
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public enum InferenceProfile { Cpu, Hybrid, Gpu }
+public enum InferenceProfile { Cpu, Hybrid, Gpu }  // ↳ Definiert die Aufzählung InferenceProfile
 // The player owns the server and model. Only the loopback port and a restricted model name
 // are configurable. Connection details are device preferences, never read from a save.
-public sealed record ModelEndpoint(bool Enabled=false,int Port=8080,string Name="qwen4-35b-a3b",
-    InferenceProfile Profile=InferenceProfile.Cpu,int Seconds=60,int ReserveMb=512,int VideoLimitMb=4096)
-{
-    public bool Valid()=>Port is >=1024 and <=65535&&Name is {Length:>0 and <=96}&&
-        Name.All(c=>char.IsAsciiLetterOrDigit(c)||c is '-' or '.' or '_' or '/' or ':')&&!Name.Contains("..")&&
-        Seconds is >=1 and <=60&&Enum.IsDefined(Profile)&&ReserveMb is >=128 and <=16384&&VideoLimitMb is >=128 and <=65536;
-}
-public readonly record struct MachineLoad(double Cpu,long SpareMb,long? VideoMb=null,double? Graphics=null)
-{
-    public static MachineLoad Local(double cpu=0,long? video=null,double? graphics=null){
-        var m=GC.GetGCMemoryInfo();
-        var available=m.TotalAvailableMemoryBytes-GC.GetTotalMemory(false);
-        if(m.MemoryLoadBytes>0&&m.HighMemoryLoadThresholdBytes>0)
-            available=Math.Min(available,m.HighMemoryLoadThresholdBytes-m.MemoryLoadBytes);
-        return new(cpu,Math.Max(0,available>>20),video,graphics);
-    }
+public sealed record ModelEndpoint(bool Enabled=false,int Port=8080,string Name="qwen4-35b-a3b",  // ↳ Definiert den Datensatz ModelEndpoint
+    InferenceProfile Profile=InferenceProfile.Cpu,int Seconds=60,int ReserveMb=512,int VideoLimitMb=4096)  // ↳ Übernimmt Profile vom Typ InferenceProfile
+{  // ↳ Beginn von ModelEndpoint
+    public bool Valid()=>Port is >=1024 and <=65535&&Name is {Length:>0 and <=96}&&  // ↳ Valid liefert Port is >=1024 and <=65535&&Name is…
+        Name.All(c=>char.IsAsciiLetterOrDigit(c)||c is '-' or '.' or '_' or '/' or ':')&&!Name.Contains("..")&&  // ↳ Ruft Name.All auf
+        Seconds is >=1 and <=60&&Enum.IsDefined(Profile)&&ReserveMb is >=128 and <=16384&&VideoLimitMb is >=128 and <=65536;  // ↳ Ergänzt die Deklaration von Valid
+}  // ↳ Ende von ModelEndpoint
+public readonly record struct MachineLoad(double Cpu,long SpareMb,long? VideoMb=null,double? Graphics=null)  // ↳ Definiert den Datensatz MachineLoad
+{  // ↳ Beginn von MachineLoad
+    public static MachineLoad Local(double cpu=0,long? video=null,double? graphics=null){  // ↳ Definiert Local mit Rückgabetyp MachineLoad
+        var m=GC.GetGCMemoryInfo();  // ↳ Initialisiert m mit GC.GetGCMemoryInfo()
+        var available=m.TotalAvailableMemoryBytes-GC.GetTotalMemory(false);  // ↳ Initialisiert available mit m.TotalAvailableMemoryBytes-GC…
+        if(m.MemoryLoadBytes>0&&m.HighMemoryLoadThresholdBytes>0)  // ↳ Setzt available auf den kleineren Wert aus (available,m.HighMemoryLoadThresholdBytes-…, falls m.MemoryLoadBytes>0&&m…
+            available=Math.Min(available,m.HighMemoryLoadThresholdBytes-m.MemoryLoadBytes);  // ↳ Setzt available auf den kleineren Wert aus (available,m.HighMemoryLoadThresholdBytes-…
+        return new(cpu,Math.Max(0,available>>20),video,graphics);  // ↳ Liefert eine neue Instanz mit (cpu,Math.Max(0,available>>20),video…
+    }  // ↳ Ende von Local
     // Why this load admits no local request right now, in the player's words. Empty if it does.
-    public string Limit(ModelEndpoint ep)=>!ep.Valid()||!double.IsFinite(Cpu)?"Geräteprofil ungültig":
-        SpareMb<ep.ReserveMb?$"Arbeitsspeicher knapp · {SpareMb} MiB frei, Reserve {ep.ReserveMb} MiB":
-        Cpu>=.96?"Prozessor ausgelastet":
-        ep.Profile==InferenceProfile.Cpu?"":
-        VideoMb>=ep.VideoLimitMb?$"Grafikspeicher des Spiels über {ep.VideoLimitMb} MiB":
-        Graphics>=.93?"Grafikkarte ausgelastet":"";
-    public int Budget(ModelEndpoint ep,ModelTier level){
-        if(Limit(ep)!="")return 0;
-        int tokens=level switch{ModelTier.Small=>320,ModelTier.Balanced=>512,_=>768};
-        if(Cpu>.75||SpareMb<ep.ReserveMb*2||Graphics>.75||VideoMb>ep.VideoLimitMb*.8)tokens=Math.Min(tokens,320);
-        return tokens;
-    }
-}
-public enum ReplyKind { Native, Local, Cached, Inactive, Budget, Busy, TimedOut, Error, Invalid, Stale }
-public sealed record MindAnswer(long Ticket,string Choice,string Tone,ReplyKind Kind)
-{
-    public bool FromModel=>Kind is ReplyKind.Local or ReplyKind.Cached;
-    public string Status=>Kind switch{
-        ReplyKind.Local=>"Lokales Modell · geprüft",ReplyKind.Cached=>"Geprüfte lokale Antwort erneut verwendet",
-        ReplyKind.Budget=>(Reason==""?"Rechenbudget erreicht":Reason)+" · klassische Auswertung",
-        ReplyKind.TimedOut=>"Zeitlimit · klassische Auswertung",ReplyKind.Busy=>"Warteschlange voll · klassische Auswertung",
-        ReplyKind.Error=>"Lokaler Dienst nicht erreichbar · klassische Auswertung",
-        ReplyKind.Invalid=>"Antwort unzulässig · klassische Auswertung",ReplyKind.Stale=>"Angebot abgelaufen · bitte neu anfragen",
-        ReplyKind.Inactive=>"Modell aus · klassische Auswertung",_=>"Klassische Auswertung"};
+    public string Limit(ModelEndpoint ep)=>!ep.Valid()||!double.IsFinite(Cpu)?"Geräteprofil ungültig":  // ↳ Limit liefert je nach !ep.Valid()||!double… entweder "Geräteprofil… oder SpareMb<ep…
+        SpareMb<ep.ReserveMb?$"Arbeitsspeicher knapp · {SpareMb} MiB frei, Reserve {ep.ReserveMb} MiB":  // ↳ Verknüpft die Teilausdrücke mit <
+        Cpu>=.96?"Prozessor ausgelastet":  // ↳ Verknüpft die Teilausdrücke mit >=
+        ep.Profile==InferenceProfile.Cpu?"":  // ↳ Verknüpft die Teilausdrücke mit ==
+        VideoMb>=ep.VideoLimitMb?$"Grafikspeicher des Spiels über {ep.VideoLimitMb} MiB":  // ↳ Verknüpft die Teilausdrücke mit >=
+        Graphics>=.93?"Grafikkarte ausgelastet":"";  // ↳ Verknüpft die Teilausdrücke mit >=
+    public int Budget(ModelEndpoint ep,ModelTier level){  // ↳ Definiert Budget mit Rückgabetyp int
+        if(Limit(ep)!="")return 0;  // ↳ Liefert 0, falls Limit(ep)!=""
+        int tokens=level switch{ModelTier.Small=>320,ModelTier.Balanced=>512,_=>768};  // ↳ Initialisiert tokens mit den passenden Fall für level
+        if(Cpu>.75||SpareMb<ep.ReserveMb*2||Graphics>.75||VideoMb>ep.VideoLimitMb*.8)tokens=Math.Min(tokens,320);  // ↳ Setzt tokens auf den kleineren Wert aus (tokens,320), falls Cpu>.75||SpareMb<ep.ReserveMb*2||Graphic…
+        return tokens;  // ↳ Liefert tokens
+    }  // ↳ Ende von Budget
+}  // ↳ Ende von MachineLoad
+public enum ReplyKind { Native, Local, Cached, Inactive, Budget, Busy, TimedOut, Error, Invalid, Stale }  // ↳ Definiert die Aufzählung ReplyKind
+public sealed record MindAnswer(long Ticket,string Choice,string Tone,ReplyKind Kind)  // ↳ Definiert den Datensatz MindAnswer
+{  // ↳ Beginn von MindAnswer
+    public bool FromModel=>Kind is ReplyKind.Local or ReplyKind.Cached;  // ↳ FromModel liefert Kind is ReplyKind.Local or ReplyKind…
+    public string Status=>Kind switch{  // ↳ Status liefert den passenden Fall für Kind
+        ReplyKind.Local=>"Lokales Modell · geprüft",ReplyKind.Cached=>"Geprüfte lokale Antwort erneut verwendet",  // ↳ Für ReplyKind.Local gilt "Lokales Modell · geprüft"
+        ReplyKind.Budget=>(Reason==""?"Rechenbudget erreicht":Reason)+" · klassische Auswertung",  // ↳ Für ReplyKind.Budget gilt (Reason==""?"Rechenbudget erreicht":Reason…
+        ReplyKind.TimedOut=>"Zeitlimit · klassische Auswertung",ReplyKind.Busy=>"Warteschlange voll · klassische Auswertung",  // ↳ Für ReplyKind.TimedOut gilt "Zeitlimit · klassische Auswertung"
+        ReplyKind.Error=>"Lokaler Dienst nicht erreichbar · klassische Auswertung",  // ↳ Für ReplyKind.Error gilt "Lokaler Dienst nicht erreichbar ·…
+        ReplyKind.Invalid=>"Antwort unzulässig · klassische Auswertung",ReplyKind.Stale=>"Angebot abgelaufen · bitte neu anfragen",  // ↳ Für ReplyKind.Invalid gilt "Antwort unzulässig · klassische…
+        ReplyKind.Inactive=>"Modell aus · klassische Auswertung",_=>"Klassische Auswertung"};  // ↳ Für ReplyKind.Inactive gilt "Modell aus · klassische Auswertung"
     // Which limit of the device kept the request from the model.
-    public string Reason {get;init;}="";
-    internal Guid Session {get;init;}
-    internal string State {get;init;}="";
-    internal string Canonical {get;init;}="";
-}
-public sealed record ModelQuery(string Context,string[] Ids,int Tokens,int Priority,ModelEndpoint Device)
-{
-    internal string Action {get;init;}="";
-    internal string Brief {get;init;}="";
-}
-public interface ILocalInference
-{
-    Task<string> Complete(ModelQuery request,CancellationToken cancellation);
-}
-public sealed class LoopbackChat : ILocalInference
-{
-    const int Limit=16*1024;
-    static readonly HttpClient http=new(new HttpClientHandler{AllowAutoRedirect=false,UseProxy=false,UseCookies=false}){
-        Timeout=Timeout.InfiniteTimeSpan,MaxResponseContentBufferSize=Limit
-    };
+    public string Reason {get;init;}="";  // ↳ Definiert die Eigenschaft Reason vom Typ string
+    internal Guid Session {get;init;}  // ↳ Definiert die Eigenschaft Session vom Typ Guid
+    internal string State {get;init;}="";  // ↳ Definiert die Eigenschaft State vom Typ string
+    internal string Canonical {get;init;}="";  // ↳ Definiert die Eigenschaft Canonical vom Typ string
+}  // ↳ Ende von MindAnswer
+public sealed record ModelQuery(string Context,string[] Ids,int Tokens,int Priority,ModelEndpoint Device)  // ↳ Definiert den Datensatz ModelQuery
+{  // ↳ Beginn von ModelQuery
+    internal string Action {get;init;}="";  // ↳ Definiert die Eigenschaft Action vom Typ string
+    internal string Brief {get;init;}="";  // ↳ Definiert die Eigenschaft Brief vom Typ string
+}  // ↳ Ende von ModelQuery
+public interface ILocalInference  // ↳ Definiert die Schnittstelle ILocalInference
+{  // ↳ Beginn von ILocalInference
+    Task<string> Complete(ModelQuery request,CancellationToken cancellation);  // ↳ Definiert Complete mit Rückgabetyp Task<string>
+}  // ↳ Ende von ILocalInference
+public sealed class LoopbackChat : ILocalInference  // ↳ Definiert die Klasse LoopbackChat mit ILocalInference
+{  // ↳ Beginn von LoopbackChat
+    const int Limit=16*1024;  // ↳ Initialisiert Limit mit 16*1024
+    static readonly HttpClient http=new(new HttpClientHandler{AllowAutoRedirect=false,UseProxy=false,UseCookies=false}){  // ↳ Initialisiert http mit eine neue Instanz mit (new HttpClientHandler{AllowAutoRedirect…
+        Timeout=Timeout.InfiniteTimeSpan,MaxResponseContentBufferSize=Limit  // ↳ Setzt Timeout auf Timeout.InfiniteTimeSpan
+    };  // ↳ Ende von Anfangswerte
     // The schema permits line breaks and indentation, and models use them unless asked not to.
     // Every token of the answer costs about half a second on a 12B model without a graphics card.
-    static string Instruction(string action,string brief){
-        const string output=" Wähle genau einen Schlüssel aus choices. Antworte in einer Zeile ohne Leerzeichen, nur als JSON mit choice und tone.";
-        if(brief!="")return brief+output;
-        return action switch{
-            "botany.bed"=>"Berate am Beet passend zur Frage. Prüfe Standort, Feuchte und letzte Pflege. Bei Nässe kein Wasser. Ändere keine Mengen."+output,
-            "creative.seat"=>"Wähle die passendste geprüfte Sitzplatzvorschau nach Wunsch, Schatten, Preis, Material und Weg."+output,
-            "priority.morning"=>"Welcher erste Schritt passt zur Priorität? Beachte Fristen, Verderb, Trockenheit, Wetter und Wege."+output,
-            _=>"Wähle genau eine erlaubte Option passend zum Ziel. Bei market.counter vertrittst du den Haushalt und schonst dessen Budget. Bei botany.route beachte Trockenheit und Wegzeit. Bei dynamics.outing beachte Wetter und Abwechslung. Antworte in einer Zeile ohne Leerzeichen, nur als JSON mit choice und tone."
-        };
-    }
-    public async Task<string> Complete(ModelQuery q,CancellationToken token){
-        if(!q.Device.Enabled||!q.Device.Valid()||OperatingSystem.IsBrowser())throw new InvalidOperationException();
-        var url=new Uri($"http://127.0.0.1:{q.Device.Port}/v1/chat/completions");
-        var schema=new { type="object",properties=new {
-            choice=new {type="string",@enum=q.Ids},
-            tone=new {type="string",@enum=new[]{"warm","direct","careful"}}},
-            required=new[]{"choice","tone"},additionalProperties=false };
-        var payload=new{
-            model=q.Device.Name,stream=false,temperature=0,max_tokens=Math.Clamp(q.Tokens/8,40,96),
-            messages=new[]{
-                new {role="system",content=Instruction(q.Action,q.Brief)},
-                new {role="user",content=q.Context}},
-            chat_template_kwargs=new {enable_thinking=false},
-            response_format=new{type="json_schema",json_schema=new{name="bloom_choice",strict=true,schema}}};
-        using var req=new HttpRequestMessage(HttpMethod.Post,url){Content=new StringContent(JsonSerializer.Serialize(payload),Encoding.UTF8,"application/json")};
-        using var response=await http.SendAsync(req,HttpCompletionOption.ResponseHeadersRead,token).ConfigureAwait(false);
-        response.EnsureSuccessStatusCode();
-        if(response.Content.Headers.ContentLength>Limit)throw new InvalidDataException();
-        using var body=await response.Content.ReadAsStreamAsync(token).ConfigureAwait(false);
-        var buffer=new byte[Limit+1];int size=0;
-        while(size<=Limit){
-            int count=await body.ReadAsync(buffer.AsMemory(size),token).ConfigureAwait(false);
-            if(count==0)break;
-            size+=count;
-        }
-        if(size>Limit)throw new InvalidDataException();
-        using var doc=JsonDocument.Parse(buffer.AsMemory(0,size),new(){MaxDepth=12});
-        static JsonElement Object(JsonElement entry){
-            if(entry.ValueKind!=JsonValueKind.Object)throw new InvalidDataException();
-            var fields=new HashSet<string>();
-            foreach(var field in entry.EnumerateObject())if(!fields.Add(field.Name))throw new InvalidDataException();
-            return entry;
-        }
-        var list=Object(doc.RootElement).GetProperty("choices");
-        if(list.ValueKind!=JsonValueKind.Array||list.GetArrayLength()!=1)throw new InvalidDataException();
-        var item=Object(list[0]);
-        if(item.TryGetProperty("finish_reason",out var finish)&&
-            (finish.ValueKind!=JsonValueKind.String||finish.GetString() is not ("stop" or "tool_calls")))
-            throw new InvalidDataException();
-        var message=Object(item.GetProperty("message"));
-        if(message.TryGetProperty("role",out var role)&&
-            (role.ValueKind!=JsonValueKind.String||role.GetString()!="assistant"))throw new InvalidDataException();
-        if(message.TryGetProperty("refusal",out var refusal)&&refusal.ValueKind!=JsonValueKind.Null)
-            throw new InvalidDataException();
-        if(message.TryGetProperty("tool_calls",out var calls)&&calls.ValueKind!=JsonValueKind.Null){
-            if(calls.ValueKind!=JsonValueKind.Array||calls.GetArrayLength()!=1||
-                message.TryGetProperty("content",out var other)&&other.ValueKind!=JsonValueKind.Null&&
-                (other.ValueKind!=JsonValueKind.String||!string.IsNullOrWhiteSpace(other.GetString())))throw new InvalidDataException();
-            var fn=Object(Object(calls[0]).GetProperty("function"));
-            if(fn.GetProperty("name").GetString()!="bloom_choice")throw new InvalidDataException();
-            return fn.GetProperty("arguments").GetString()??"";
-        }
-        if(finish.ValueKind==JsonValueKind.String&&finish.GetString()=="tool_calls")throw new InvalidDataException();
-        return message.GetProperty("content").GetString()??"";
-    }
-}
+    static string Instruction(string action,string brief){  // ↳ Definiert Instruction mit Rückgabetyp string
+        const string output=" Wähle genau einen Schlüssel aus choices. Antworte in einer Zeile ohne Leerzeichen, nur als JSON mit choice und tone.";  // ↳ Initialisiert output mit " Wähle genau einen Schlüssel aus choices.…
+        if(brief!="")return brief+output;  // ↳ Liefert brief+output, falls brief!=""
+        return action switch{  // ↳ Liefert den passenden Fall für action
+            "botany.bed"=>"Berate am Beet passend zur Frage. Prüfe Standort, Feuchte und letzte Pflege. Bei Nässe kein Wasser. Ändere keine Mengen."+output,  // ↳ Für "botany.bed" gilt "Berate am Beet passend zur Frage. Prüfe…
+            "creative.seat"=>"Wähle die passendste geprüfte Sitzplatzvorschau nach Wunsch, Schatten, Preis, Material und Weg."+output,  // ↳ Für "creative.seat" gilt "Wähle die passendste geprüfte…
+            "priority.morning"=>"Welcher erste Schritt passt zur Priorität? Beachte Fristen, Verderb, Trockenheit, Wetter und Wege."+output,  // ↳ Für "priority.morning" gilt "Welcher erste Schritt passt zur…
+            _=>"Wähle genau eine erlaubte Option passend zum Ziel. Bei market.counter vertrittst du den Haushalt und schonst dessen Budget. Bei botany.route beachte Trockenheit und Wegzeit. Bei dynamics.outing beachte Wetter und Abwechslung. Antworte in einer Zeile ohne Leerzeichen, nur als JSON mit choice und tone."  // ↳ Für _ gilt "Wähle genau eine erlaubte Option passend…
+        };  // ↳ Ende von Instruction
+    }  // ↳ Ende von Instruction
+    public async Task<string> Complete(ModelQuery q,CancellationToken token){  // ↳ Definiert Complete mit Rückgabetyp Task<string>
+        if(!q.Device.Enabled||!q.Device.Valid()||OperatingSystem.IsBrowser())throw new InvalidOperationException();  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !q.Device.Enabled||!q.Device.Valid(…
+        var url=new Uri($"http://127.0.0.1:{q.Device.Port}/v1/chat/completions");  // ↳ Initialisiert url mit ein neues Objekt vom Typ Uri
+        var schema=new { type="object",properties=new {  // ↳ Initialisiert schema mit new { type="object",properties=new {…
+            choice=new {type="string",@enum=q.Ids},  // ↳ Ergänzt den Wert für schema
+            tone=new {type="string",@enum=new[]{"warm","direct","careful"}}},  // ↳ Ergänzt den Wert für schema
+            required=new[]{"choice","tone"},additionalProperties=false };  // ↳ Ergänzt den Wert für schema
+        var payload=new{  // ↳ Initialisiert payload mit new{ model=q.Device.Name,stream=false…
+            model=q.Device.Name,stream=false,temperature=0,max_tokens=Math.Clamp(q.Tokens/8,40,96),  // ↳ Ergänzt den Wert für payload
+            messages=new[]{  // ↳ Ergänzt den Wert für payload
+                new {role="system",content=Instruction(q.Action,q.Brief)},  // ↳ Ergänzt den Wert für payload
+                new {role="user",content=q.Context}},  // ↳ Ergänzt den Wert für payload
+            chat_template_kwargs=new {enable_thinking=false},  // ↳ Ergänzt den Wert für payload
+            response_format=new{type="json_schema",json_schema=new{name="bloom_choice",strict=true,schema}}};  // ↳ Ergänzt den Wert für payload
+        using var req=new HttpRequestMessage(HttpMethod.Post,url){Content=new StringContent(JsonSerializer.Serialize(payload),Encoding.UTF8,"application/json")};  // ↳ Initialisiert req mit ein neues Objekt vom Typ HttpRequestMessage
+        using var response=await http.SendAsync(req,HttpCompletionOption.ResponseHeadersRead,token).ConfigureAwait(false);  // ↳ Initialisiert response mit await http.SendAsync(req…
+        response.EnsureSuccessStatusCode();  // ↳ Ruft response.EnsureSuccessStatusCode auf
+        if(response.Content.Headers.ContentLength>Limit)throw new InvalidDataException();  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls response.Content.Headers…
+        using var body=await response.Content.ReadAsStreamAsync(token).ConfigureAwait(false);  // ↳ Initialisiert body mit await response.Content.ReadAsStreamAsync…
+        var buffer=new byte[Limit+1];int size=0;  // ↳ Initialisiert buffer mit new byte[Limit+1]
+        while(size<=Limit){  // ↳ Wiederholt den Block, solange size<=Limit
+            int count=await body.ReadAsync(buffer.AsMemory(size),token).ConfigureAwait(false);  // ↳ Initialisiert count mit await body.ReadAsync(buffer.AsMemory(size)…
+            if(count==0)break;  // ↳ Verlässt den aktuellen Fall oder die Schleife, falls count==0
+            size+=count;  // ↳ Ergänzt size um count
+        }  // ↳ Ende von while-Schleife
+        if(size>Limit)throw new InvalidDataException();  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls size>Limit
+        using var doc=JsonDocument.Parse(buffer.AsMemory(0,size),new(){MaxDepth=12});  // ↳ Initialisiert doc mit JsonDocument.Parse(buffer.AsMemory(0,size)…
+        static JsonElement Object(JsonElement entry){  // ↳ Definiert die lokale Funktion Object
+            if(entry.ValueKind!=JsonValueKind.Object)throw new InvalidDataException();  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls entry.ValueKind!=JsonValueKind.Object
+            var fields=new HashSet<string>();  // ↳ Initialisiert fields mit ein neues Objekt vom Typ HashSet<string>
+            foreach(var field in entry.EnumerateObject())if(!fields.Add(field.Name))throw new InvalidDataException();  // ↳ Verarbeitet jedes field aus entry.EnumerateObject()
+            return entry;  // ↳ Liefert entry
+        }  // ↳ Ende von Object
+        var list=Object(doc.RootElement).GetProperty("choices");  // ↳ Initialisiert list mit Object(doc.RootElement).GetProperty…
+        if(list.ValueKind!=JsonValueKind.Array||list.GetArrayLength()!=1)throw new InvalidDataException();  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls list.ValueKind!=JsonValueKind…
+        var item=Object(list[0]);  // ↳ Initialisiert item mit Object(list[0])
+        if(item.TryGetProperty("finish_reason",out var finish)&&  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls item.TryGetProperty("finish_reason",out…
+            (finish.ValueKind!=JsonValueKind.String||finish.GetString() is not ("stop" or "tool_calls")))  // ↳ Ergänzt die Bedingung item.TryGetProperty("finish_reason",out…
+            throw new InvalidDataException();  // ↳ Lehnt die Eingabe mit InvalidDataException ab
+        var message=Object(item.GetProperty("message"));  // ↳ Initialisiert message mit Object(item.GetProperty("message"))
+        if(message.TryGetProperty("role",out var role)&&  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls message.TryGetProperty("role",out var…
+            (role.ValueKind!=JsonValueKind.String||role.GetString()!="assistant"))throw new InvalidDataException();  // ↳ Ergänzt die Bedingung message.TryGetProperty("role",out var role…
+        if(message.TryGetProperty("refusal",out var refusal)&&refusal.ValueKind!=JsonValueKind.Null)  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls message.TryGetProperty("refusal",out var…
+            throw new InvalidDataException();  // ↳ Lehnt die Eingabe mit InvalidDataException ab
+        if(message.TryGetProperty("tool_calls",out var calls)&&calls.ValueKind!=JsonValueKind.Null){  // ↳ Führt den Zweig aus, wenn message.TryGetProperty("tool_calls",out…
+            if(calls.ValueKind!=JsonValueKind.Array||calls.GetArrayLength()!=1||  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls calls.ValueKind!=JsonValueKind…
+                message.TryGetProperty("content",out var other)&&other.ValueKind!=JsonValueKind.Null&&  // ↳ Verknüpft die Teilausdrücke mit &&
+                (other.ValueKind!=JsonValueKind.String||!string.IsNullOrWhiteSpace(other.GetString())))throw new InvalidDataException();  // ↳ Ergänzt die Bedingung calls.ValueKind!=JsonValueKind…
+            var fn=Object(Object(calls[0]).GetProperty("function"));  // ↳ Initialisiert fn mit Object(Object(calls[0]).GetProperty…
+            if(fn.GetProperty("name").GetString()!="bloom_choice")throw new InvalidDataException();  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls fn.GetProperty("name").GetString()!…
+            return fn.GetProperty("arguments").GetString()??"";  // ↳ Liefert fn.GetProperty… oder ersatzweise ""
+        }  // ↳ Ende von Bedingung message.TryGetProperty…
+        if(finish.ValueKind==JsonValueKind.String&&finish.GetString()=="tool_calls")throw new InvalidDataException();  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls finish.ValueKind==JsonValueKind…
+        return message.GetProperty("content").GetString()??"";  // ↳ Liefert message.GetProperty… oder ersatzweise ""
+    }  // ↳ Ende von Complete
+}  // ↳ Ende von LoopbackChat
 
 // Only bounded immutable data enters the service. The queue, shared client and one worker
 // outlive a menu. The cache key includes a non-persisted world nonce and the actor.
-public sealed class MindService
-{
-    public const int Capacity=16;
-    readonly ILocalInference provider;
-    readonly object gate=new();
-    readonly PriorityQueue<Work,(int,long)> pending=new();
-    readonly Dictionary<string,(long At,string Choice,string Tone)> cache=[];
-    bool running;
-    long sequence;
-    public int Waiting {get{lock(gate)return pending.Count;}}
-    public static MindService Shared {get;}=new(new LoopbackChat());
-    public MindService(ILocalInference client)=>provider=client;
-    sealed record Work(ModelQuery Request,string Key,MindAnswer Native,CancellationToken Cancellation,
-        TaskCompletionSource<MindAnswer> Completion,long Started);
-    static MindAnswer Local(MindAnswer fallback,string id,string tone,ReplyKind kind)=>fallback with{
-        Choice=id,Tone=tone,Kind=kind,Canonical=id+"/"+tone};
-    internal Task<MindAnswer> Enqueue(ModelQuery q,Guid session,int actor,MindAnswer native,CancellationToken token){
-        var raw=Encoding.UTF8.GetBytes($"{session}/{actor}/{native.State}/{q.Device}/{q.Tokens}/{q.Context}");
-        string key=Convert.ToHexString(SHA256.HashData(raw));
-        lock(gate){
-            if(cache.TryGetValue(key,out var hit)&&Stopwatch.GetElapsedTime(hit.At).TotalSeconds<40&&q.Ids.Contains(hit.Choice))
-                return Task.FromResult(Local(native,hit.Choice,hit.Tone,ReplyKind.Cached));
-            if(pending.Count>=Capacity)return Task.FromResult(native with{Kind=ReplyKind.Busy});
-            TaskCompletionSource<MindAnswer> completion=new(TaskCreationOptions.RunContinuationsAsynchronously);
-            pending.Enqueue(new(q,key,native,token,completion,Stopwatch.GetTimestamp()),(-q.Priority,sequence++));
-            if(!running){running=true;_ = Task.Run(Serve);}
-            return completion.Task;
-        }
-    }
-    async Task Serve(){
-        while(true){
-            Work work;
-            lock(gate){
-                if(pending.Count==0){running=false;return;}
-                work=pending.Dequeue();
-            }
-            var result=work.Native;
-            try{
-                var remaining=TimeSpan.FromSeconds(work.Request.Device.Seconds)-Stopwatch.GetElapsedTime(work.Started);
-                if(remaining<=TimeSpan.Zero||work.Cancellation.IsCancellationRequested)throw new OperationCanceledException();
-                using var limit=CancellationTokenSource.CreateLinkedTokenSource(work.Cancellation);
-                limit.CancelAfter(remaining);
-                var text=await provider.Complete(work.Request,limit.Token).WaitAsync(limit.Token).ConfigureAwait(false);
-                limit.Token.ThrowIfCancellationRequested();
-                if(TryDecode(text,work.Request.Ids,out var id,out var tone)){
-                    result=Local(result,id,tone,ReplyKind.Local);
-                    lock(gate){
-                        if(cache.Count>=128)cache.Remove(cache.MinBy(x=>x.Value.At).Key);
-                        cache[work.Key]=(Stopwatch.GetTimestamp(),id,tone);
-                    }
-                }else result=result with{Kind=ReplyKind.Invalid};
-            }catch(OperationCanceledException){result=result with{Kind=ReplyKind.TimedOut};}
-            catch(Exception e) when(e is not OutOfMemoryException){
-                result=result with{Kind=e is JsonException or InvalidDataException or KeyNotFoundException?ReplyKind.Invalid:ReplyKind.Error};
-            }
-            work.Completion.TrySetResult(result);
-        }
-    }
-    internal static bool TryDecode(string text,string[] allowed,out string choice,out string tone){
-        choice=tone="";
-        if(text is not {Length:>0 and <=384})return false;
-        try{
-            using var doc=JsonDocument.Parse(text,new(){MaxDepth=3});
-            var root=doc.RootElement;
-            if(root.ValueKind!=JsonValueKind.Object||root.EnumerateObject().Count()!=2||
-               !root.TryGetProperty("choice",out var c)||c.ValueKind!=JsonValueKind.String||
-               !root.TryGetProperty("tone",out var t)||t.ValueKind!=JsonValueKind.String)return false;
-            choice=c.GetString()!;tone=t.GetString()!;
-            return allowed.Contains(choice)&&tone is "warm" or "direct" or "careful";
-        }catch(JsonException){return false;}
-    }
-}
+public sealed class MindService  // ↳ Definiert die Klasse MindService
+{  // ↳ Beginn von MindService
+    public const int Capacity=16;  // ↳ Initialisiert Capacity mit 16
+    readonly ILocalInference provider;  // ↳ Legt provider vom Typ ILocalInference an
+    readonly object gate=new();  // ↳ Initialisiert gate mit eine neue Instanz mit ()
+    readonly PriorityQueue<Work,(int,long)> pending=new();  // ↳ Initialisiert pending mit eine neue Instanz mit ()
+    readonly Dictionary<string,(long At,string Choice,string Tone)> cache=[];  // ↳ Initialisiert cache mit []
+    bool running;  // ↳ Legt running vom Typ bool an
+    long sequence;  // ↳ Legt sequence vom Typ long an
+    public int Waiting {get{lock(gate)return pending.Count;}}  // ↳ Definiert die Eigenschaft Waiting vom Typ int
+    public static MindService Shared {get;}=new(new LoopbackChat());  // ↳ Definiert die Eigenschaft Shared vom Typ MindService
+    public MindService(ILocalInference client)=>provider=client;  // ↳ Initialisiert eine Instanz von MindService
+    sealed record Work(ModelQuery Request,string Key,MindAnswer Native,CancellationToken Cancellation,  // ↳ Definiert den Datensatz Work
+        TaskCompletionSource<MindAnswer> Completion,long Started);  // ↳ Übernimmt Completion vom Typ TaskCompletionSource<MindAnswer>
+    static MindAnswer Local(MindAnswer fallback,string id,string tone,ReplyKind kind)=>fallback with{  // ↳ Local liefert eine Kopie von fallback mit angepassten Werten
+        Choice=id,Tone=tone,Kind=kind,Canonical=id+"/"+tone};  // ↳ Setzt Choice auf id
+    internal Task<MindAnswer> Enqueue(ModelQuery q,Guid session,int actor,MindAnswer native,CancellationToken token){  // ↳ Definiert Enqueue mit Rückgabetyp Task<MindAnswer>
+        var raw=Encoding.UTF8.GetBytes($"{session}/{actor}/{native.State}/{q.Device}/{q.Tokens}/{q.Context}");  // ↳ Initialisiert raw mit Encoding.UTF8.GetBytes…
+        string key=Convert.ToHexString(SHA256.HashData(raw));  // ↳ Initialisiert key mit Convert.ToHexString(SHA256.HashData(raw))
+        lock(gate){  // ↳ Schützt den Zugriff über gate
+            if(cache.TryGetValue(key,out var hit)&&Stopwatch.GetElapsedTime(hit.At).TotalSeconds<40&&q.Ids.Contains(hit.Choice))  // ↳ Liefert Task.FromResult(Local(native,hit.Choice…, falls cache.TryGetValue(key,out var hit…
+                return Task.FromResult(Local(native,hit.Choice,hit.Tone,ReplyKind.Cached));  // ↳ Liefert Task.FromResult(Local(native,hit.Choice…
+            if(pending.Count>=Capacity)return Task.FromResult(native with{Kind=ReplyKind.Busy});  // ↳ Liefert Task.FromResult(native with{Kind=ReplyKind…, falls pending.Count>=Capacity
+            TaskCompletionSource<MindAnswer> completion=new(TaskCreationOptions.RunContinuationsAsynchronously);  // ↳ Initialisiert completion mit eine neue Instanz mit (TaskCreationOptions.RunContinuationsAsync…
+            pending.Enqueue(new(q,key,native,token,completion,Stopwatch.GetTimestamp()),(-q.Priority,sequence++));  // ↳ Ruft pending.Enqueue auf
+            if(!running){running=true;_ = Task.Run(Serve);}  // ↳ Führt den Zweig aus, wenn !running
+            return completion.Task;  // ↳ Liefert completion.Task
+        }  // ↳ Ende von gesperrter Abschnitt
+    }  // ↳ Ende von Enqueue
+    async Task Serve(){  // ↳ Definiert Serve mit Rückgabetyp Task
+        while(true){  // ↳ Wiederholt den Block, solange true
+            Work work;  // ↳ Legt work vom Typ Work an
+            lock(gate){  // ↳ Schützt den Zugriff über gate
+                if(pending.Count==0){running=false;return;}  // ↳ Führt den Zweig aus, wenn pending.Count==0
+                work=pending.Dequeue();  // ↳ Setzt work auf pending.Dequeue()
+            }  // ↳ Ende von gesperrter Abschnitt
+            var result=work.Native;  // ↳ Initialisiert result mit work.Native
+            try{  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
+                var remaining=TimeSpan.FromSeconds(work.Request.Device.Seconds)-Stopwatch.GetElapsedTime(work.Started);  // ↳ Initialisiert remaining mit TimeSpan.FromSeconds(work.Request.Device…
+                if(remaining<=TimeSpan.Zero||work.Cancellation.IsCancellationRequested)throw new OperationCanceledException();  // ↳ Lehnt die Eingabe mit OperationCanceledException ab, falls remaining<=TimeSpan.Zero||work…
+                using var limit=CancellationTokenSource.CreateLinkedTokenSource(work.Cancellation);  // ↳ Initialisiert limit mit CancellationTokenSource…
+                limit.CancelAfter(remaining);  // ↳ Ruft limit.CancelAfter mit remaining auf
+                var text=await provider.Complete(work.Request,limit.Token).WaitAsync(limit.Token).ConfigureAwait(false);  // ↳ Initialisiert text mit await provider.Complete(work.Request,limit…
+                limit.Token.ThrowIfCancellationRequested();  // ↳ Ruft limit.Token.ThrowIfCancellationRequested auf
+                if(TryDecode(text,work.Request.Ids,out var id,out var tone)){  // ↳ Führt den Zweig aus, wenn TryDecode(text,work.Request.Ids,out var…
+                    result=Local(result,id,tone,ReplyKind.Local);  // ↳ Setzt result auf Local(result,id,tone,ReplyKind.Local)
+                    lock(gate){  // ↳ Schützt den Zugriff über gate
+                        if(cache.Count>=128)cache.Remove(cache.MinBy(x=>x.Value.At).Key);  // ↳ Entfernt cache.MinBy(x=>x.Value.At).Key aus cache, falls cache.Count>=128
+                        cache[work.Key]=(Stopwatch.GetTimestamp(),id,tone);  // ↳ Setzt cache[work.Key] auf (Stopwatch.GetTimestamp(),id,tone)
+                    }  // ↳ Ende von gesperrter Abschnitt
+                }else result=result with{Kind=ReplyKind.Invalid};  // ↳ Ende von Bedingung TryDecode(text,work.Request.Ids…
+            }catch(OperationCanceledException){result=result with{Kind=ReplyKind.TimedOut};}  // ↳ Ende von geschützter Abschnitt
+            catch(Exception e) when(e is not OutOfMemoryException){  // ↳ Behandelt Exception
+                result=result with{Kind=e is JsonException or InvalidDataException or KeyNotFoundException?ReplyKind.Invalid:ReplyKind.Error};  // ↳ Setzt result auf eine Kopie von result mit angepassten Werten
+            }  // ↳ Ende von Fehlerbehandlung
+            work.Completion.TrySetResult(result);  // ↳ Ruft work.Completion.TrySetResult mit result auf
+        }  // ↳ Ende von while-Schleife
+    }  // ↳ Ende von Serve
+    internal static bool TryDecode(string text,string[] allowed,out string choice,out string tone){  // ↳ Definiert TryDecode mit Rückgabetyp bool
+        choice=tone="";  // ↳ Setzt choice auf tone=""
+        if(text is not {Length:>0 and <=384})return false;  // ↳ Liefert false, falls text is not {Length:>0 and <=384}
+        try{  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
+            using var doc=JsonDocument.Parse(text,new(){MaxDepth=3});  // ↳ Initialisiert doc mit JsonDocument.Parse(text,new(){MaxDepth=3})
+            var root=doc.RootElement;  // ↳ Initialisiert root mit doc.RootElement
+            if(root.ValueKind!=JsonValueKind.Object||root.EnumerateObject().Count()!=2||  // ↳ Liefert false, falls root.ValueKind!=JsonValueKind…
+               !root.TryGetProperty("choice",out var c)||c.ValueKind!=JsonValueKind.String||  // ↳ Ergänzt die Bedingung root.ValueKind!=JsonValueKind.Object||root…
+               !root.TryGetProperty("tone",out var t)||t.ValueKind!=JsonValueKind.String)return false;  // ↳ Ergänzt die Bedingung root.ValueKind!=JsonValueKind.Object||root…
+            choice=c.GetString()!;tone=t.GetString()!;  // ↳ Setzt choice auf c.GetString()!
+            return allowed.Contains(choice)&&tone is "warm" or "direct" or "careful";  // ↳ Liefert allowed.Contains(choice)&&tone is "warm"…
+        }catch(JsonException){return false;}  // ↳ Ende von geschützter Abschnitt
+    }  // ↳ Ende von TryDecode
+}  // ↳ Ende von MindService

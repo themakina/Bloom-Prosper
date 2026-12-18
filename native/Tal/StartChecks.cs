@@ -1,580 +1,580 @@
-using Godot;
-using Bloom;
-namespace Tal;
+using Godot;  // ↳ Importiert Godot
+using Bloom;  // ↳ Importiert Bloom
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public partial class Hud
-{
+public partial class Hud  // ↳ Definiert die Klasse Hud
+{  // ↳ Beginn von Hud
     // Für Spielproben: Sperrgrund oder Kurzinfo einer Schaltfläche im letzten Bild.
-    internal string TipFor(string label)=>hints.LastOrDefault(h=>h.label==label).tip??"";
-    internal bool Locked(string label)=>hints.Any(h=>h.label==label&&!h.allowed);
-    internal Bulletin? Shown=>announcement;
-    internal string CardPath=>announcement?.Path??"";
-}
+    internal string TipFor(string label)=>hints.LastOrDefault(h=>h.label==label).tip??"";  // ↳ TipFor liefert hints.LastOrDefault… oder ersatzweise ""
+    internal bool Locked(string label)=>hints.Any(h=>h.label==label&&!h.allowed);  // ↳ Locked liefert ob es einen Treffer in hints gibt
+    internal Bulletin? Shown=>announcement;  // ↳ Shown liefert announcement
+    internal string CardPath=>announcement?.Path??"";  // ↳ CardPath liefert announcement?.Path oder ersatzweise ""
+}  // ↳ Ende von Hud
 
-public partial class Main
-{
+public partial class Main  // ↳ Definiert die Klasse Main
+{  // ↳ Beginn von Main
     // Klick in die Welt wie mit der Maus. Ein verdecktes Ziel gilt als Fehler.
-    void Tap(Vector2 p){
-        QaInput=true;
-        Must(!Ui.Covered(p),"Ziel in der Welt verdeckt "+p);
-        _Input(new InputEventMouseButton{Position=p,ButtonIndex=MouseButton.Left,Pressed=true});
-        _Input(new InputEventMouseButton{Position=p,ButtonIndex=MouseButton.Left,Pressed=false});
-        QaInput=false;
-    }
+    void Tap(Vector2 p){  // ↳ Definiert die Aktion Tap
+        QaInput=true;  // ↳ Setzt QaInput auf true
+        Must(!Ui.Covered(p),"Ziel in der Welt verdeckt "+p);  // ↳ Prüft !Ui.Covered(p)
+        _Input(new InputEventMouseButton{Position=p,ButtonIndex=MouseButton.Left,Pressed=true});  // ↳ Ruft _Input auf
+        _Input(new InputEventMouseButton{Position=p,ButtonIndex=MouseButton.Left,Pressed=false});  // ↳ Ruft _Input auf
+        QaInput=false;  // ↳ Setzt QaInput auf false
+    }  // ↳ Ende von Tap
     // Die Zeit vergeht wie im Spiel, mit Meldungen, Morgengruß und Beobachtung des Hofs.
-    void PassTime(){
-        for(int i=0;i<20000&&(V.Busy||V.Resting);i++)Simulate(.1f);
-        Must(!V.Busy&&!V.Resting,"Arbeit hängt");
-    }
-    Vector2 OnScreen(Vector3 place)=>World.Eye.UnprojectPosition(World.OnGround(place));
+    void PassTime(){  // ↳ Definiert die Aktion PassTime
+        for(int i=0;i<20000&&(V.Busy||V.Resting);i++)Simulate(.1f);  // ↳ Wiederholt den Schritt, solange i<20000&&(V.Busy||V.Resting)
+        Must(!V.Busy&&!V.Resting,"Arbeit hängt");  // ↳ Prüft „Arbeit hängt“
+    }  // ↳ Ende von PassTime
+    Vector2 OnScreen(Vector3 place)=>World.Eye.UnprojectPosition(World.OnGround(place));  // ↳ OnScreen liefert World.Eye.UnprojectPosition(World.OnGround…
 
     // Der Qualitätsmaßstab: Ein neuer Spieler erreicht ohne Anleitung von außen den ersten Verkauf.
     // Die Probe klickt im geführten Teil ausschließlich, was das Spiel selbst markiert.
-    IEnumerable<int> StartChecks(){
-        if(!Testing)throw new InvalidOperationException("Nur im isolierten Testhof.");
-        phase="Einstieg";
-        LoadWorld(Valley.Create(263));Open("");yield return 0;yield return 0;
-        var untouched=ValleyStore.Encode(V);
-        Must(Ui.HasAction("Einstieg zeigen")&&Ui.HasAction("Einstieg frei")&&Ui.HasAction("Lernwege")&&!Ui.HasAction("Nächster Schritt")&&
-            Ui.Pointer.Kind==Hud.AimKind.None&&Ui.StartLine=="","Begrüßung auf dem leeren Hof");
-        int regions=Ui.AuditPremium();
-        Must(untouched.SequenceEqual(ValleyStore.Encode(V)),"Begrüßung verändert den Hof");
+    IEnumerable<int> StartChecks(){  // ↳ Definiert StartChecks mit Rückgabetyp IEnumerable<int>
+        if(!Testing)throw new InvalidOperationException("Nur im isolierten Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
+        phase="Einstieg";  // ↳ Setzt phase auf "Einstieg"
+        LoadWorld(Valley.Create(263));Open("");yield return 0;yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
+        var untouched=ValleyStore.Encode(V);  // ↳ Initialisiert untouched mit ValleyStore.Encode(V)
+        Must(Ui.HasAction("Einstieg zeigen")&&Ui.HasAction("Einstieg frei")&&Ui.HasAction("Lernwege")&&!Ui.HasAction("Nächster Schritt")&&  // ↳ Prüft „Begrüßung auf dem leeren Hof“
+            Ui.Pointer.Kind==Hud.AimKind.None&&Ui.StartLine=="","Begrüßung auf dem leeren Hof");  // ↳ Verknüpft die Teilausdrücke mit ==
+        int regions=Ui.AuditPremium();  // ↳ Initialisiert regions mit Ui.AuditPremium()
+        Must(untouched.SequenceEqual(ValleyStore.Encode(V)),"Begrüßung verändert den Hof");  // ↳ Prüft „Begrüßung verändert den Hof“
 
         // Das Wohnhaus nennt den fehlenden Schritt und führt zum Tagesplan.
-        Inspect(V.Home.Id,false);yield return 0;yield return 0;
-        Must(Ui.Locked("Haus Verkauf")&&Ui.TipFor("Haus Verkauf").Contains("Ernte zuerst")&&Ui.HasAction("Haus Ausruhen"),"Wohnhaus erklärt den gesperrten Verkauf");
-        regions+=Ui.AuditPremium();
-        Hit("Haus Ausruhen");yield return 0;
-        Must(Panel=="day"&&!V.Resting&&V.F.Day==1,"Ausruhen am Haus öffnet nur den Tagesplan");
-        Open("");yield return 0;yield return 0;
+        Inspect(V.Home.Id,false);yield return 0;yield return 0;  // ↳ Ruft Inspect auf
+        Must(Ui.Locked("Haus Verkauf")&&Ui.TipFor("Haus Verkauf").Contains("Ernte zuerst")&&Ui.HasAction("Haus Ausruhen"),"Wohnhaus erklärt den gesperrten Verkauf");  // ↳ Prüft „Wohnhaus erklärt den gesperrten Verkauf“
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Hit("Haus Ausruhen");yield return 0;  // ↳ Löst „Haus Ausruhen“ im Test aus
+        Must(Panel=="day"&&!V.Resting&&V.F.Day==1,"Ausruhen am Haus öffnet nur den Tagesplan");  // ↳ Prüft „Ausruhen am Haus öffnet nur den Tagesplan“
+        Open("");yield return 0;yield return 0;  // ↳ Ruft Open mit "" auf
 
         // Frei spielen: keine Markierungen, aber der nächste Schritt bleibt lesbar.
-        Hit("Einstieg frei");yield return 0;yield return 0;
-        Must(V.HelpState.Course==""&&V.Lesson==null&&!Ui.HasAction("Einstieg frei")&&Ui.HasAction("Nächster Schritt")&&Ui.HasAction("Einstieg zeigen")&&
-            Ui.StartLine==V.NextStep().Title&&Ui.Pointer.Kind==Hud.AimKind.None,"Frei spielen behält den nächsten Schritt");
-        regions+=Ui.AuditPremium();
-        var meadow=V.BedSpot() ?? throw new InvalidOperationException("Keine freie Wiese am Haus");
-        var grass=OnScreen(new(meadow.X+1,0,meadow.Z+1));
-        Hit("Ernten");yield return 0;yield return 0;
-        Must(Ui.StartLine=="Lege dein erstes Beet an","Falsches Werkzeug behält den Hinweis");
-        Tap(grass);yield return 0;
-        Must(Note.Contains("„Beete“")&&!V.Busy,"Ernten auf der Wiese nennt den Weg");
-        Must(News.Any(n=>n is {Kind:BulletinKind.Warning,Read:true}&&n.Text.Contains("„Beete“"))&&News.All(n=>n.Read),"Abgelehnter Klick zählt als ungelesene Meldung");
-        NoteTime=0;yield return 0;yield return 0;
-        Hit("Nächster Schritt");yield return 0;yield return 0;
-        Must(Tool=="hoe"&&Draft==null&&!V.Busy&&V.F.Money==32&&V.F.Tiles.Count==0,"Der Einstieg wählt nur das Werkzeug");
-        Tap(grass);yield return 0;yield return 0;
-        Hit("Beete anlegen");yield return 0;
-        Must(V.Busy&&V.F.Tiles.Count==0,"Beet bestätigt");
-        PassTime();NoteTime=0;yield return 0;yield return 0;
-        Must(V.F.Tiles.Count==1&&Tool=="hoe"&&Ui.StartLine=="Säe auf dem freien Beet aus"&&Ui.HasAction("Nächster Schritt"),"Nach der Arbeit folgt der nächste Hinweis");
-        regions+=Ui.AuditPremium();
-        var bed=V.F.Tiles[0];
-        var soil=OnScreen(WorldView.Locate(V.By(bed.Id)!));
-        Hit("Ernten");yield return 0;yield return 0;
-        Tap(soil);yield return 0;
-        Must(Note.Contains("„Saatgut“")&&!V.Busy,"Ernten auf dem leeren Beet nennt die Aussaat");
-        NoteTime=0;yield return 0;yield return 0;
-        Hit("Nächster Schritt");yield return 0;yield return 0;
-        Must(Panel=="seeds"&&!V.Busy&&bed.Crop=="","Der Einstieg sät nicht selbst");
-        var beforeBank=ValleyStore.Encode(V);
-        Hit("Saatgutbank");yield return 0;yield return 0;
-        Must(Panel=="seedbank"&&Valley.SeedCrop(Ui.SeedBankView.Crop),"Saatgutbank aus dem Saatmenü");
-        int seedTabs=0;
-        foreach(string tab in new[]{"Merkmale","Stammbaum","Zuchthistorie","Kreuzen"}){
-            Hit("Zucht "+tab);yield return 0;yield return 0;
-            Must(Ui.SeedBankView.Tab==seedTabs++,"Angezeigte Zuchtseite "+tab);
-            Ui.AuditPremium();
-        }
-        Hit("Zur Aussaat");yield return 0;yield return 0;
-        Must(Panel=="seeds"&&beforeBank.SequenceEqual(ValleyStore.Encode(V)),"Saat ansehen und zurück ohne Buchung");
-        GD.Print("OK SAATGUTBANK 3D · Saatmenü, Merkmale, Stammbaum, Historie, Kreuzen und Rückkehr · unveränderter Hof");
-        Must(Valley.SeedCrop(Crop)&&Ui.HasAction(Valley.Content.Goods[Crop].Name),"Gewählte Saat bleibt sichtbar");
-        for(int page=0;page<CropsList.Length&&!Ui.HasAction("Radieschen")&&Ui.HasAction("Saat zurück");page++){
-            Hit("Saat zurück");yield return 0;yield return 0;
-        }
-        string tip=Ui.TipFor("Radieschen");
-        Must(tip.Contains("reif nach 2 Nächten")&&tip.Contains("Bodenfeuchte")&&tip.Contains("Saatportionen frei"),"Kurzinfo der Saatzeile · "+tip);
-        Hit("Radieschen");yield return 0;yield return 0;
-        Tap(soil);yield return 0;
-        Must(V.Busy,"Aussaat");
-        PassTime();NoteTime=0;Open("");
-        yield return 0;yield return 0;
+        Hit("Einstieg frei");yield return 0;yield return 0;  // ↳ Löst „Einstieg frei“ im Test aus
+        Must(V.HelpState.Course==""&&V.Lesson==null&&!Ui.HasAction("Einstieg frei")&&Ui.HasAction("Nächster Schritt")&&Ui.HasAction("Einstieg zeigen")&&  // ↳ Prüft „Frei spielen behält den nächsten Schritt“
+            Ui.StartLine==V.NextStep().Title&&Ui.Pointer.Kind==Hud.AimKind.None,"Frei spielen behält den nächsten Schritt");  // ↳ Verknüpft die Teilausdrücke mit ==
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        var meadow=V.BedSpot() ?? throw new InvalidOperationException("Keine freie Wiese am Haus");  // ↳ Initialisiert meadow mit V.BedSpot() oder ersatzweise throw new InvalidOpe…
+        var grass=OnScreen(new(meadow.X+1,0,meadow.Z+1));  // ↳ Initialisiert grass mit OnScreen(new(meadow.X+1,0,meadow.Z+1))
+        Hit("Ernten");yield return 0;yield return 0;  // ↳ Löst „Ernten“ im Test aus
+        Must(Ui.StartLine=="Lege dein erstes Beet an","Falsches Werkzeug behält den Hinweis");  // ↳ Prüft „Falsches Werkzeug behält den Hinweis“
+        Tap(grass);yield return 0;  // ↳ Ruft Tap mit grass auf
+        Must(Note.Contains("„Beete“")&&!V.Busy,"Ernten auf der Wiese nennt den Weg");  // ↳ Prüft „Ernten auf der Wiese nennt den Weg“
+        Must(News.Any(n=>n is {Kind:BulletinKind.Warning,Read:true}&&n.Text.Contains("„Beete“"))&&News.All(n=>n.Read),"Abgelehnter Klick zählt als ungelesene Meldung");  // ↳ Prüft „Abgelehnter Klick zählt als ungelesene Meldung“
+        NoteTime=0;yield return 0;yield return 0;  // ↳ Setzt NoteTime auf 0
+        Hit("Nächster Schritt");yield return 0;yield return 0;  // ↳ Löst „Nächster Schritt“ im Test aus
+        Must(Tool=="hoe"&&Draft==null&&!V.Busy&&V.F.Money==32&&V.F.Tiles.Count==0,"Der Einstieg wählt nur das Werkzeug");  // ↳ Prüft „Der Einstieg wählt nur das Werkzeug“
+        Tap(grass);yield return 0;yield return 0;  // ↳ Ruft Tap mit grass auf
+        Hit("Beete anlegen");yield return 0;  // ↳ Löst „Beete anlegen“ im Test aus
+        Must(V.Busy&&V.F.Tiles.Count==0,"Beet bestätigt");  // ↳ Prüft „Beet bestätigt“
+        PassTime();NoteTime=0;yield return 0;yield return 0;  // ↳ Ruft PassTime auf
+        Must(V.F.Tiles.Count==1&&Tool=="hoe"&&Ui.StartLine=="Säe auf dem freien Beet aus"&&Ui.HasAction("Nächster Schritt"),"Nach der Arbeit folgt der nächste Hinweis");  // ↳ Prüft „Nach der Arbeit folgt der nächste Hinweis“
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        var bed=V.F.Tiles[0];  // ↳ Initialisiert bed mit V.F.Tiles[0]
+        var soil=OnScreen(WorldView.Locate(V.By(bed.Id)!));  // ↳ Initialisiert soil mit OnScreen(WorldView.Locate(V.By(bed.Id)!))
+        Hit("Ernten");yield return 0;yield return 0;  // ↳ Löst „Ernten“ im Test aus
+        Tap(soil);yield return 0;  // ↳ Ruft Tap mit soil auf
+        Must(Note.Contains("„Saatgut“")&&!V.Busy,"Ernten auf dem leeren Beet nennt die Aussaat");  // ↳ Prüft „Ernten auf dem leeren Beet nennt die Aussaat“
+        NoteTime=0;yield return 0;yield return 0;  // ↳ Setzt NoteTime auf 0
+        Hit("Nächster Schritt");yield return 0;yield return 0;  // ↳ Löst „Nächster Schritt“ im Test aus
+        Must(Panel=="seeds"&&!V.Busy&&bed.Crop=="","Der Einstieg sät nicht selbst");  // ↳ Prüft „Der Einstieg sät nicht selbst“
+        var beforeBank=ValleyStore.Encode(V);  // ↳ Initialisiert beforeBank mit ValleyStore.Encode(V)
+        Hit("Saatgutbank");yield return 0;yield return 0;  // ↳ Löst „Saatgutbank“ im Test aus
+        Must(Panel=="seedbank"&&Valley.SeedCrop(Ui.SeedBankView.Crop),"Saatgutbank aus dem Saatmenü");  // ↳ Prüft „Saatgutbank aus dem Saatmenü“
+        int seedTabs=0;  // ↳ Initialisiert seedTabs mit 0
+        foreach(string tab in new[]{"Merkmale","Stammbaum","Zuchthistorie","Kreuzen"}){  // ↳ Verarbeitet jedes tab aus new[]{"Merkmale","Stammbaum"…
+            Hit("Zucht "+tab);yield return 0;yield return 0;  // ↳ Ruft Hit mit "Zucht "+tab auf
+            Must(Ui.SeedBankView.Tab==seedTabs++,"Angezeigte Zuchtseite "+tab);  // ↳ Prüft Ui.SeedBankView.Tab==seedTabs++
+            Ui.AuditPremium();  // ↳ Ruft Ui.AuditPremium auf
+        }  // ↳ Ende von Schleife über new[]{"Merkmale","Stammbaum"…
+        Hit("Zur Aussaat");yield return 0;yield return 0;  // ↳ Löst „Zur Aussaat“ im Test aus
+        Must(Panel=="seeds"&&beforeBank.SequenceEqual(ValleyStore.Encode(V)),"Saat ansehen und zurück ohne Buchung");  // ↳ Prüft „Saat ansehen und zurück ohne Buchung“
+        GD.Print("OK SAATGUTBANK 3D · Saatmenü, Merkmale, Stammbaum, Historie, Kreuzen und Rückkehr · unveränderter Hof");  // ↳ Gibt "OK SAATGUTBANK 3D · Saatmenü,… aus
+        Must(Valley.SeedCrop(Crop)&&Ui.HasAction(Valley.Content.Goods[Crop].Name),"Gewählte Saat bleibt sichtbar");  // ↳ Prüft „Gewählte Saat bleibt sichtbar“
+        for(int page=0;page<CropsList.Length&&!Ui.HasAction("Radieschen")&&Ui.HasAction("Saat zurück");page++){  // ↳ Wiederholt den Schritt, solange page<CropsList.Length&&!Ui.HasAction…
+            Hit("Saat zurück");yield return 0;yield return 0;  // ↳ Löst „Saat zurück“ im Test aus
+        }  // ↳ Ende von Zählschleife
+        string tip=Ui.TipFor("Radieschen");  // ↳ Initialisiert tip mit Ui.TipFor("Radieschen")
+        Must(tip.Contains("reif nach 2 Nächten")&&tip.Contains("Bodenfeuchte")&&tip.Contains("Saatportionen frei"),"Kurzinfo der Saatzeile · "+tip);  // ↳ Prüft tip.Contains("reif nach 2…
+        Hit("Radieschen");yield return 0;yield return 0;  // ↳ Löst „Radieschen“ im Test aus
+        Tap(soil);yield return 0;  // ↳ Ruft Tap mit soil auf
+        Must(V.Busy,"Aussaat");  // ↳ Prüft „Aussaat“
+        PassTime();NoteTime=0;Open("");  // ↳ Ruft PassTime auf
+        yield return 0;yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
         // Die Freischaltung „Aussäen“ wartete hinter dem Werkzeug. Jetzt ist das Beet belegt und sie entfällt.
-        Must(News.Any(n=>n is {Kind:BulletinKind.Discovery,Path:"sow"})&&Ui.CardPath=="water"&&Ui.HasAction("Meldung ansehen")&&
-            Ui.StartLine=="Radieschen braucht Wasser","Erledigte Freischaltung bleibt stehen · "+Ui.CardPath);
-        regions+=Ui.AuditPremium();
-        Hit("Nächster Schritt");yield return 0;yield return 0;
-        Must(Tool=="water"&&!V.Busy,"Der Einstieg gießt nicht selbst");
-        Tap(soil);yield return 0;
-        PassTime();NoteTime=0;Open("");
-        yield return 0;yield return 0;
+        Must(News.Any(n=>n is {Kind:BulletinKind.Discovery,Path:"sow"})&&Ui.CardPath=="water"&&Ui.HasAction("Meldung ansehen")&&  // ↳ Prüft News.Any(n=>n is…
+            Ui.StartLine=="Radieschen braucht Wasser","Erledigte Freischaltung bleibt stehen · "+Ui.CardPath);  // ↳ Verknüpft die Teilausdrücke mit ==
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Hit("Nächster Schritt");yield return 0;yield return 0;  // ↳ Löst „Nächster Schritt“ im Test aus
+        Must(Tool=="water"&&!V.Busy,"Der Einstieg gießt nicht selbst");  // ↳ Prüft „Der Einstieg gießt nicht selbst“
+        Tap(soil);yield return 0;  // ↳ Ruft Tap mit soil auf
+        PassTime();NoteTime=0;Open("");  // ↳ Ruft PassTime auf
+        yield return 0;yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
         // Gegossen ist gegossen. Eine andere, noch gültige Karte darf folgen.
-        Must(Ui.CardPath is not ("water" or "sow")&&(Ui.Shown is not {} left||V.StillCurrent(left))&&Ui.StartLine=="Radieschen wächst","Erledigte Gießmeldung bleibt stehen · "+Ui.CardPath);
-        Hit("Nächster Schritt");yield return 0;
-        Must(Panel=="day"&&!V.Resting&&V.F.Day==1&&V.F.Money==32,"Der Einstieg beginnt keine Nacht");
+        Must(Ui.CardPath is not ("water" or "sow")&&(Ui.Shown is not {} left||V.StillCurrent(left))&&Ui.StartLine=="Radieschen wächst","Erledigte Gießmeldung bleibt stehen · "+Ui.CardPath);  // ↳ Prüft Ui.CardPath is not ("water" or…
+        Hit("Nächster Schritt");yield return 0;  // ↳ Löst „Nächster Schritt“ im Test aus
+        Must(Panel=="day"&&!V.Resting&&V.F.Day==1&&V.F.Money==32,"Der Einstieg beginnt keine Nacht");  // ↳ Prüft „Der Einstieg beginnt keine Nacht“
         // Ein zweites Beet nebenher: Solange gearbeitet wird, gibt es nichts anzuklicken. Danach ist das neue Beet an der Reihe.
-        Open("");yield return 0;yield return 0;
-        var second=V.BedSpot() ?? throw new InvalidOperationException("Keine zweite freie Wiese am Haus");
-        Hit("Beete");yield return 0;yield return 0;
-        Tap(OnScreen(new(second.X+1,0,second.Z+1)));yield return 0;yield return 0;
-        Hit("Beete anlegen");yield return 0;
-        Open("");NoteTime=0;yield return 0;yield return 0;
-        Must(V.Busy&&Ui.StartLine==V.Player.Name+" arbeitet noch"&&!Ui.HasAction("Nächster Schritt"),"Laufende Arbeit ohne Wartehinweis · "+Ui.StartLine);
-        PassTime();NoteTime=0;yield return 0;yield return 0;
-        Must(V.F.Tiles.Count==2&&Ui.StartLine=="Säe auf dem freien Beet aus"&&Ui.HasAction("Nächster Schritt"),"Zweites Beet ohne Hinweis · "+Ui.StartLine);
+        Open("");yield return 0;yield return 0;  // ↳ Ruft Open mit "" auf
+        var second=V.BedSpot() ?? throw new InvalidOperationException("Keine zweite freie Wiese am Haus");  // ↳ Initialisiert second mit V.BedSpot() oder ersatzweise throw new InvalidOpe…
+        Hit("Beete");yield return 0;yield return 0;  // ↳ Löst „Beete“ im Test aus
+        Tap(OnScreen(new(second.X+1,0,second.Z+1)));yield return 0;yield return 0;  // ↳ Ruft Tap auf
+        Hit("Beete anlegen");yield return 0;  // ↳ Löst „Beete anlegen“ im Test aus
+        Open("");NoteTime=0;yield return 0;yield return 0;  // ↳ Ruft Open mit "" auf
+        Must(V.Busy&&Ui.StartLine==V.Player.Name+" arbeitet noch"&&!Ui.HasAction("Nächster Schritt"),"Laufende Arbeit ohne Wartehinweis · "+Ui.StartLine);  // ↳ Prüft V.Busy&&Ui.StartLine==V.Player…
+        PassTime();NoteTime=0;yield return 0;yield return 0;  // ↳ Ruft PassTime auf
+        Must(V.F.Tiles.Count==2&&Ui.StartLine=="Säe auf dem freien Beet aus"&&Ui.HasAction("Nächster Schritt"),"Zweites Beet ohne Hinweis · "+Ui.StartLine);  // ↳ Prüft V.F.Tiles.Count==2&&Ui.StartLine…
 
         // Geführt: Die Probe kennt nur den Zeiger. Sie weiß nichts über Werkzeuge, Fenster oder Reihenfolge.
-        LoadWorld(Valley.Create(263));Open("");yield return 0;yield return 0;
-        Hit("Einstieg zeigen");yield return 0;yield return 0;
-        Must(Ui.FirstSaleGuided&&V.F.Money==32&&!V.Busy&&V.F.Tiles.Count==0&&Ui.Pointer is {Kind:Hud.AimKind.Control,Label:"Beete"}&&Ui.PointerBounds.HasArea(),
-            "Lernweg markiert die erste Schaltfläche");
-        regions+=Ui.AuditPremium();
+        LoadWorld(Valley.Create(263));Open("");yield return 0;yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
+        Hit("Einstieg zeigen");yield return 0;yield return 0;  // ↳ Löst „Einstieg zeigen“ im Test aus
+        Must(Ui.FirstSaleGuided&&V.F.Money==32&&!V.Busy&&V.F.Tiles.Count==0&&Ui.Pointer is {Kind:Hud.AimKind.Control,Label:"Beete"}&&Ui.PointerBounds.HasArea(),  // ↳ Prüft „Lernweg markiert die erste Schaltfläche“
+            "Lernweg markiert die erste Schaltfläche");  // ↳ Übergibt "Lernweg markiert die erste Schaltfläche"
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
         // Ein fremdes Fenster verdeckt das Ziel. Dann zeigt der Zeiger auf dessen Schließen.
-        Open("help");yield return 0;yield return 0;
-        Must(Ui.PointerBounds.HasArea()&&Ui.Click(Ui.PointerBounds.GetCenter()),"Zeiger im fremden Fenster");
-        yield return 0;yield return 0;
-        Must(Panel==""&&Ui.Pointer.Label=="Beete","Fremdes Fenster über den Zeiger geschlossen");
-        int clicks=0,waits=0;
-        bool house=false;
-        var path=new List<string>();
-        var kinds=new HashSet<Hud.AimKind>();
-        for(int guard=0;guard<160&&!V.HasSold;guard++){
-            Must(V.F.Money==32,"Die Führung hat gebucht");
-            var step=V.NextStep();
-            if(!house&&step.Stage==StartStage.Stock){
-                house=true;
-                Inspect(V.Home.Id,false);yield return 0;yield return 0;
-                Must(Ui.HasAction("Haus Verkauf")&&!Ui.Locked("Haus Verkauf")&&Ui.Pointer.Label=="Handel","Wohnhaus bietet den Verkauf an");
-                regions+=Ui.AuditPremium();
-            }
-            var aim=Ui.Pointer;
-            if(aim.Kind==Hud.AimKind.None){
-                Must(V.Busy||V.Resting,"Kein Ziel ohne laufende Arbeit · "+step.Stage);
+        Open("help");yield return 0;yield return 0;  // ↳ Ruft Open mit "help" auf
+        Must(Ui.PointerBounds.HasArea()&&Ui.Click(Ui.PointerBounds.GetCenter()),"Zeiger im fremden Fenster");  // ↳ Prüft „Zeiger im fremden Fenster“
+        yield return 0;yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
+        Must(Panel==""&&Ui.Pointer.Label=="Beete","Fremdes Fenster über den Zeiger geschlossen");  // ↳ Prüft „Fremdes Fenster über den Zeiger geschlossen“
+        int clicks=0,waits=0;  // ↳ Legt clicks, waits vom Typ int an
+        bool house=false;  // ↳ Initialisiert house mit false
+        var path=new List<string>();  // ↳ Initialisiert path mit ein neues Objekt vom Typ List<string>
+        var kinds=new HashSet<Hud.AimKind>();  // ↳ Initialisiert kinds mit ein neues Objekt vom Typ HashSet<Hud.AimKind>
+        for(int guard=0;guard<160&&!V.HasSold;guard++){  // ↳ Wiederholt den Schritt, solange guard<160&&!V.HasSold
+            Must(V.F.Money==32,"Die Führung hat gebucht");  // ↳ Prüft „Die Führung hat gebucht“
+            var step=V.NextStep();  // ↳ Initialisiert step mit V.NextStep()
+            if(!house&&step.Stage==StartStage.Stock){  // ↳ Führt den Zweig aus, wenn !house&&step.Stage==StartStage.Stock
+                house=true;  // ↳ Setzt house auf true
+                Inspect(V.Home.Id,false);yield return 0;yield return 0;  // ↳ Ruft Inspect auf
+                Must(Ui.HasAction("Haus Verkauf")&&!Ui.Locked("Haus Verkauf")&&Ui.Pointer.Label=="Handel","Wohnhaus bietet den Verkauf an");  // ↳ Prüft „Wohnhaus bietet den Verkauf an“
+                regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+            }  // ↳ Ende von Bedingung !house&&step.Stage==StartStage…
+            var aim=Ui.Pointer;  // ↳ Initialisiert aim mit Ui.Pointer
+            if(aim.Kind==Hud.AimKind.None){  // ↳ Führt den Zweig aus, wenn aim.Kind==Hud.AimKind.None
+                Must(V.Busy||V.Resting,"Kein Ziel ohne laufende Arbeit · "+step.Stage);  // ↳ Prüft V.Busy||V.Resting
                 // Die Rückmeldung weicht nach wenigen Sekunden. Dann steht an ihrer Stelle, worauf man wartet.
-                NoteTime=0;yield return 0;yield return 0;
-                Must(V.Resting||Ui.StartLine==V.NextStep().Title,"Wartezeit ohne Erklärung · "+V.NextStep().Stage+" · "+Ui.StartLine);
-                waits++;PassTime();NoteTime=0;yield return 0;yield return 0;
-                continue;
-            }
-            var box=Ui.PointerBounds;
-            string name=aim.Kind switch{Hud.AimKind.Control=>aim.Label,Hud.AimKind.Bed=>"Beet",_=>"Wiese"};
-            Must(box.HasArea()&&aim.Caption!="","Ziel ohne Lage · "+name);
+                NoteTime=0;yield return 0;yield return 0;  // ↳ Setzt NoteTime auf 0
+                Must(V.Resting||Ui.StartLine==V.NextStep().Title,"Wartezeit ohne Erklärung · "+V.NextStep().Stage+" · "+Ui.StartLine);  // ↳ Prüft V.Resting||Ui.StartLine==V…
+                waits++;PassTime();NoteTime=0;yield return 0;yield return 0;  // ↳ Erhöht waits um eins
+                continue;  // ↳ Wechselt zum nächsten Durchlauf
+            }  // ↳ Ende von Bedingung aim.Kind==Hud.AimKind.None
+            var box=Ui.PointerBounds;  // ↳ Initialisiert box mit Ui.PointerBounds
+            string name=aim.Kind switch{Hud.AimKind.Control=>aim.Label,Hud.AimKind.Bed=>"Beet",_=>"Wiese"};  // ↳ Initialisiert name mit den passenden Fall für aim.Kind
+            Must(box.HasArea()&&aim.Caption!="","Ziel ohne Lage · "+name);  // ↳ Prüft box.HasArea()&&aim.Caption!=""
             // Die Schaltfläche trägt dieselbe Aufmerksamkeitsmarke wie in jedem anderen Fenster.
-            if(aim.Kind==Hud.AimKind.Control&&Ui.HasAction(aim.Label))Must((Ui.ModeOf(aim.Label)&FaceMode.Attention)!=0,"Markierte Schaltfläche ohne Aufmerksamkeitsmarke · "+name);
-            if(aim.Kind==Hud.AimKind.Control)Must(Ui.Click(box.GetCenter()),"Markierte Schaltfläche reagiert nicht · "+name);
-            else Tap(box.GetCenter());
-            clicks++;path.Add(name);kinds.Add(aim.Kind);
-            yield return 0;yield return 0;
-        }
-        Must(V.HasSold&&V.F.Money>32&&house&&kinds.Count==3&&waits>=4,"Kein Erlös über die markierten Ziele");
+            if(aim.Kind==Hud.AimKind.Control&&Ui.HasAction(aim.Label))Must((Ui.ModeOf(aim.Label)&FaceMode.Attention)!=0,"Markierte Schaltfläche ohne Aufmerksamkeitsmarke · "+name);  // ↳ Prüft (Ui.ModeOf(aim.Label)&FaceMode…, falls aim.Kind==Hud.AimKind.Control&&Ui…
+            if(aim.Kind==Hud.AimKind.Control)Must(Ui.Click(box.GetCenter()),"Markierte Schaltfläche reagiert nicht · "+name);  // ↳ Prüft Ui.Click(box.GetCenter()), falls aim.Kind==Hud.AimKind.Control
+            else Tap(box.GetCenter());  // ↳ Führt den Alternativzweig aus
+            clicks++;path.Add(name);kinds.Add(aim.Kind);  // ↳ Erhöht clicks um eins
+            yield return 0;yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
+        }  // ↳ Ende von Zählschleife
+        Must(V.HasSold&&V.F.Money>32&&house&&kinds.Count==3&&waits>=4,"Kein Erlös über die markierten Ziele");  // ↳ Prüft „Kein Erlös über die markierten Ziele“
         // Im Verlauf stehen alle Handgriffe. Ungelesen ist nur, was der Hof von sich aus meldet.
-        int unread=News.Count(n=>!n.Read);
-        Must(News.Count(n=>n.Kind==BulletinKind.Farm)>=8&&News.Where(n=>!n.Read).All(n=>n.Kind is not (BulletinKind.Farm or BulletinKind.Warning))&&unread is >0 and <=8,
-            "Eigene Rückmeldungen füllen den Zähler · "+unread);
-        for(int i=0;i<12&&V.Lesson!=null;i++)yield return 0;
-        NoteTime=0;yield return 0;yield return 0;
-        var done=V.HelpState;
-        Must(V.Lesson==null&&done.Steps["start"]==Valley.Courses["start"].Steps.Length&&done.Progress("start").Skipped==0,"Lernweg endet nicht mit dem Erlös");
+        int unread=News.Count(n=>!n.Read);  // ↳ Initialisiert unread mit News.Count(n=>!n.Read)
+        Must(News.Count(n=>n.Kind==BulletinKind.Farm)>=8&&News.Where(n=>!n.Read).All(n=>n.Kind is not (BulletinKind.Farm or BulletinKind.Warning))&&unread is >0 and <=8,  // ↳ Prüft News.Count(n=>n.Kind=…
+            "Eigene Rückmeldungen füllen den Zähler · "+unread);  // ↳ Übergibt "Eigene Rückmeldungen füllen den Zähler ·…
+        for(int i=0;i<12&&V.Lesson!=null;i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<12&&V.Lesson!=null
+        NoteTime=0;yield return 0;yield return 0;  // ↳ Setzt NoteTime auf 0
+        var done=V.HelpState;  // ↳ Initialisiert done mit V.HelpState
+        Must(V.Lesson==null&&done.Steps["start"]==Valley.Courses["start"].Steps.Length&&done.Progress("start").Skipped==0,"Lernweg endet nicht mit dem Erlös");  // ↳ Prüft „Lernweg endet nicht mit dem Erlös“
         // Die Karte nennt das nächste Ziel selbst. Solange sie steht, schweigt die Zeile darunter.
-        Must(Ui.Celebrating&&Ui.HasAction("Erfolg Weg")&&Ui.HasAction("Erfolg Beete")&&Ui.HasAction("Erfolg Möglichkeiten")&&Ui.HasAction("Erfolg schließen")&&
-            Ui.Pointer.Kind==Hud.AimKind.None&&!Ui.HasAction("Nächster Schritt")&&Ui.CardPath is not ("sow" or "water" or "stock"),"Erfolgskarte nach dem ersten Verkauf · "+Ui.CardPath);
-        regions+=Ui.AuditPremium();
-        decimal earned=V.F.Money-32;
-        GD.Print($"OK ERSTVERKAUF 3D · {clicks} Klicks nur auf markierte Ziele · {string.Join(" › ",path)} · Erlös {Euro.Show(earned)} · {regions} Bedienziele ohne Überlagerung · {unread} ungelesene Meldungen · ",
-            "Begrüßung, freier Einstieg, Sperrgründe, Kurzinfos, erledigte Karten und Erfolgskarte");
-        foreach(var frame in GrowthChecks())yield return frame;
-    }
+        Must(Ui.Celebrating&&Ui.HasAction("Erfolg Weg")&&Ui.HasAction("Erfolg Beete")&&Ui.HasAction("Erfolg Möglichkeiten")&&Ui.HasAction("Erfolg schließen")&&  // ↳ Prüft Ui.Celebrating&&Ui.HasAction…
+            Ui.Pointer.Kind==Hud.AimKind.None&&!Ui.HasAction("Nächster Schritt")&&Ui.CardPath is not ("sow" or "water" or "stock"),"Erfolgskarte nach dem ersten Verkauf · "+Ui.CardPath);  // ↳ Verknüpft die Teilausdrücke mit ==
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        decimal earned=V.F.Money-32;  // ↳ Initialisiert earned mit V.F.Money-32
+        GD.Print($"OK ERSTVERKAUF 3D · {clicks} Klicks nur auf markierte Ziele · {string.Join(" › ",path)} · Erlös {Euro.Show(earned)} · {regions} Bedienziele ohne Überlagerung · {unread} ungelesene Meldungen · ",  // ↳ Gibt $"OK ERSTVERKAUF 3D · {clicks}… aus
+            "Begrüßung, freier Einstieg, Sperrgründe, Kurzinfos, erledigte Karten und Erfolgskarte");  // ↳ Übergibt "Begrüßung, freier Einstieg, Sperrgründe,…
+        foreach(var frame in GrowthChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus GrowthChecks()
+    }  // ↳ Ende von StartChecks
 
     // Dritter Abschnitt: Der Hof läuft. Die Zeile nennt, was heute ansteht. Ihr Knopf wählt das Werkzeug oder öffnet das Fenster, mehr nicht.
-    IEnumerable<int> RoutineChecks(){
-        phase="Hofalltag";
-        int regions=0;
-        var seen=new List<StartStage>();
+    IEnumerable<int> RoutineChecks(){  // ↳ Definiert RoutineChecks mit Rückgabetyp IEnumerable<int>
+        phase="Hofalltag";  // ↳ Setzt phase auf "Hofalltag"
+        int regions=0;  // ↳ Initialisiert regions mit 0
+        var seen=new List<StartStage>();  // ↳ Initialisiert seen mit ein neues Objekt vom Typ List<StartStage>
         // Die Zeile holt die Auskunft höchstens viermal je Sekunde neu. Ein Bild der Probe zählt 0,2 Sekunden.
         // Nach einem Eingriff von außen wartet die Probe darum einige Bilder.
-        IEnumerable<int> Calm(){NoteTime=0;Open("");SwitchTool("look");for(int i=0;i<4;i++)yield return 0;}
+        IEnumerable<int> Calm(){NoteTime=0;Open("");SwitchTool("look");for(int i=0;i<4;i++)yield return 0;}  // ↳ Definiert die lokale Funktion Calm
         // Prüft die Zeile zum Schritt der Auskunft und einmal je Stufe, wohin ihr Knopf führt.
-        IEnumerable<int> Line(StartStep step,bool again=false){
-            Must(Ui.StartLine==step.Title&&Ui.Pointer.Kind==Hud.AimKind.None,"Zeile im Hofalltag · "+step.Stage+" · "+step.Title+" · "+Ui.StartLine);
-            if(step.Waiting){Must(!Ui.HasAction("Nächster Schritt"),"Wartezeile mit Knopf · "+step.Stage);yield break;}
-            Must(Ui.StartHead=="HEUTE AM HOF"&&Ui.HasAction("Nächster Schritt")&&Ui.HasAction("Schritt ausblenden")&&!Ui.HasAction("Einstieg zeigen")&&
-                Ui.TipFor("Nächster Schritt")==step.Detail,"Kopf, Knöpfe und Kurzinfo der Zeile · "+step.Stage+" · "+Ui.StartHead);
-            if(seen.Contains(step.Stage)&&!again)yield break;
-            if(!seen.Contains(step.Stage))seen.Add(step.Stage);
-            regions+=Ui.AuditPremium();
-            decimal cash=V.F.Money;
-            var order=V.PendingPurchase;
-            Hit("Nächster Schritt");yield return 0;yield return 0;
-            Must(V.F.Money==cash&&!V.Busy&&!V.Resting&&V.PendingPurchase==order,"Die Zeile handelt selbst · "+step.Stage);
-            Must(step.Stage switch{
-                StartStage.Ripe=>Tool=="harvest",
-                StartStage.Water=>Tool=="water",
-                StartStage.Weed=>Tool=="weed",
-                StartStage.Bed=>Tool=="hoe",
-                StartStage.Seed=>Panel=="seeds",
-                StartStage.Stock or StartStage.SeedShop or StartStage.Pickup or StartStage.Fodder=>Panel=="shop",
-                StartStage.Grow or StartStage.Tomorrow or StartStage.DryWell=>Panel=="day",
-                StartStage.Coop or StartStage.Eggs=>Panel=="flock"&&Target?.Id==step.Site,
-                StartStage.Bank=>Panel=="ledger",
-                _=>false},"Ziel der Zeile · "+step.Stage+" · "+Panel+" "+Tool);
-            if(step.Stage is StartStage.Fodder or StartStage.SeedShop&&step.Item!="")
-                Must(Ui.HasAction("Fachmarkt bezahlen")&&Ui.HasAction("Position "+step.Item),"Entwurf im Fachmarkt · "+step.Item);
-            regions+=Ui.AuditPremium();
-        }
+        IEnumerable<int> Line(StartStep step,bool again=false){  // ↳ Definiert die lokale Funktion Line
+            Must(Ui.StartLine==step.Title&&Ui.Pointer.Kind==Hud.AimKind.None,"Zeile im Hofalltag · "+step.Stage+" · "+step.Title+" · "+Ui.StartLine);  // ↳ Prüft Ui.StartLine==step.Title&&Ui…
+            if(step.Waiting){Must(!Ui.HasAction("Nächster Schritt"),"Wartezeile mit Knopf · "+step.Stage);yield break;}  // ↳ Führt den Zweig aus, wenn step.Waiting
+            Must(Ui.StartHead=="HEUTE AM HOF"&&Ui.HasAction("Nächster Schritt")&&Ui.HasAction("Schritt ausblenden")&&!Ui.HasAction("Einstieg zeigen")&&  // ↳ Prüft Ui.StartHead=="HEUTE AM HOF"&&Ui…
+                Ui.TipFor("Nächster Schritt")==step.Detail,"Kopf, Knöpfe und Kurzinfo der Zeile · "+step.Stage+" · "+Ui.StartHead);  // ↳ Verknüpft die Teilausdrücke mit ==
+            if(seen.Contains(step.Stage)&&!again)yield break;  // ↳ Beendet die Folge, falls seen.Contains(step.Stage)&&!again
+            if(!seen.Contains(step.Stage))seen.Add(step.Stage);  // ↳ Ergänzt step.Stage in seen, falls !seen.Contains(step.Stage)
+            regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+            decimal cash=V.F.Money;  // ↳ Initialisiert cash mit V.F.Money
+            var order=V.PendingPurchase;  // ↳ Initialisiert order mit V.PendingPurchase
+            Hit("Nächster Schritt");yield return 0;yield return 0;  // ↳ Löst „Nächster Schritt“ im Test aus
+            Must(V.F.Money==cash&&!V.Busy&&!V.Resting&&V.PendingPurchase==order,"Die Zeile handelt selbst · "+step.Stage);  // ↳ Prüft V.F.Money==cash&&!V.Busy&&!V…
+            Must(step.Stage switch{  // ↳ Prüft step.Stage switch{ StartStage…
+                StartStage.Ripe=>Tool=="harvest",  // ↳ Für StartStage.Ripe gilt Tool=="harvest"
+                StartStage.Water=>Tool=="water",  // ↳ Für StartStage.Water gilt Tool=="water"
+                StartStage.Weed=>Tool=="weed",  // ↳ Für StartStage.Weed gilt Tool=="weed"
+                StartStage.Bed=>Tool=="hoe",  // ↳ Für StartStage.Bed gilt Tool=="hoe"
+                StartStage.Seed=>Panel=="seeds",  // ↳ Für StartStage.Seed gilt Panel=="seeds"
+                StartStage.Stock or StartStage.SeedShop or StartStage.Pickup or StartStage.Fodder=>Panel=="shop",  // ↳ Für StartStage.Stock or… gilt Panel=="shop"
+                StartStage.Grow or StartStage.Tomorrow or StartStage.DryWell=>Panel=="day",  // ↳ Für StartStage.Grow or… gilt Panel=="day"
+                StartStage.Coop or StartStage.Eggs=>Panel=="flock"&&Target?.Id==step.Site,  // ↳ Für StartStage.Coop or… gilt Panel=="flock"&&Target?.Id==step.Site
+                StartStage.Bank=>Panel=="ledger",  // ↳ Für StartStage.Bank gilt Panel=="ledger"
+                _=>false},"Ziel der Zeile · "+step.Stage+" · "+Panel+" "+Tool);  // ↳ Für _ gilt false
+            if(step.Stage is StartStage.Fodder or StartStage.SeedShop&&step.Item!="")  // ↳ Prüft Ui.HasAction("Fachmarkt…, falls step.Stage is StartStage.Fodder or…
+                Must(Ui.HasAction("Fachmarkt bezahlen")&&Ui.HasAction("Position "+step.Item),"Entwurf im Fachmarkt · "+step.Item);  // ↳ Prüft Ui.HasAction("Fachmarkt…
+            regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        }  // ↳ Ende von Line
         // Alltag ohne Eingriff, bis jede Arbeit einmal an der Reihe war: säen, gießen, ruhen, ernten, verkaufen.
-        StartStage[] daily=[StartStage.Seed,StartStage.Water,StartStage.Grow,StartStage.Ripe,StartStage.Stock];
-        int first=V.F.Day;
-        for(int guard=0;guard<160&&V.F.Day<first+12&&!daily.All(seen.Contains);guard++){
-            foreach(var frame in Calm())yield return frame;
-            var step=V.NextStep();
-            foreach(var frame in Line(step))yield return frame;
-            Open("");SwitchTool("look");
-            Obey(step);
-        }
-        Must(daily.All(seen.Contains),$"Alltag bis Tag {V.F.Day} ohne {string.Join(", ",daily.Where(d=>!seen.Contains(d)))} · {string.Join(" › ",seen)}");
-        int days=V.F.Day-first;
-        for(int guard=0;guard<40&&V.NextStep().Tool!="rest";guard++)Obey(V.NextStep());
-        foreach(var frame in Calm())yield return frame;
-        var quiet=V.NextStep();
-        Must(quiet is {Stage:StartStage.Grow,Title:"Für heute ist alles versorgt"}&&Ui.StartLine==quiet.Title,"Ruhiger Tag · "+quiet.Stage+" · "+Ui.StartLine);
+        StartStage[] daily=[StartStage.Seed,StartStage.Water,StartStage.Grow,StartStage.Ripe,StartStage.Stock];  // ↳ Initialisiert daily mit [StartStage.Seed,StartStage.Water…
+        int first=V.F.Day;  // ↳ Initialisiert first mit V.F.Day
+        for(int guard=0;guard<160&&V.F.Day<first+12&&!daily.All(seen.Contains);guard++){  // ↳ Wiederholt den Schritt, solange guard<160&&V.F.Day<first+12&&!daily.All…
+            foreach(var frame in Calm())yield return frame;  // ↳ Verarbeitet jedes frame aus Calm()
+            var step=V.NextStep();  // ↳ Initialisiert step mit V.NextStep()
+            foreach(var frame in Line(step))yield return frame;  // ↳ Verarbeitet jedes frame aus Line(step)
+            Open("");SwitchTool("look");  // ↳ Ruft Open mit "" auf
+            Obey(step);  // ↳ Ruft Obey mit step auf
+        }  // ↳ Ende von Zählschleife
+        Must(daily.All(seen.Contains),$"Alltag bis Tag {V.F.Day} ohne {string.Join(", ",daily.Where(d=>!seen.Contains(d)))} · {string.Join(" › ",seen)}");  // ↳ Prüft daily.All(seen.Contains)
+        int days=V.F.Day-first;  // ↳ Initialisiert days mit V.F.Day-first
+        for(int guard=0;guard<40&&V.NextStep().Tool!="rest";guard++)Obey(V.NextStep());  // ↳ Wiederholt den Schritt, solange guard<40&&V.NextStep().Tool!="rest"
+        foreach(var frame in Calm())yield return frame;  // ↳ Verarbeitet jedes frame aus Calm()
+        var quiet=V.NextStep();  // ↳ Initialisiert quiet mit V.NextStep()
+        Must(quiet is {Stage:StartStage.Grow,Title:"Für heute ist alles versorgt"}&&Ui.StartLine==quiet.Title,"Ruhiger Tag · "+quiet.Stage+" · "+Ui.StartLine);  // ↳ Prüft quiet is {Stage:StartStage.Grow…
         // Leerlauf: Die Zeile fragt den Hof nicht in jedem Bild. 60 Bilder der Probe sind 12 Sekunden.
-        int asked=Ui.LineRefreshes;
-        long idle=0;
-        for(int i=0;i<60;i++){yield return 0;idle=Math.Max(idle,Ui.DrawBytes);}
-        asked=Ui.LineRefreshes-asked;
-        Must(asked is >=1 and <=48,"Auskünfte in 12 Sekunden · "+asked);
+        int asked=Ui.LineRefreshes;  // ↳ Initialisiert asked mit Ui.LineRefreshes
+        long idle=0;  // ↳ Initialisiert idle mit 0
+        for(int i=0;i<60;i++){yield return 0;idle=Math.Max(idle,Ui.DrawBytes);}  // ↳ Wiederholt den Schritt, solange i<60
+        asked=Ui.LineRefreshes-asked;  // ↳ Setzt asked auf Ui.LineRefreshes-asked
+        Must(asked is >=1 and <=48,"Auskünfte in 12 Sekunden · "+asked);  // ↳ Prüft asked is >=1 and <=48
         // Mit gewähltem Werkzeug weicht die Zeile dem Hinweis zum Werkzeug.
-        SwitchTool("water");yield return 0;yield return 0;
-        Must(Ui.StartLine==""&&!Ui.HasAction("Nächster Schritt"),"Zeile neben einem gewählten Werkzeug");
+        SwitchTool("water");yield return 0;yield return 0;  // ↳ Ruft SwitchTool mit "water" auf
+        Must(Ui.StartLine==""&&!Ui.HasAction("Nächster Schritt"),"Zeile neben einem gewählten Werkzeug");  // ↳ Prüft „Zeile neben einem gewählten Werkzeug“
 
         // Unkraut: Die Zeile wählt „Jäten“ und zeigt das Beet. Gejätet wird mit dem eigenen Klick.
-        var bed=V.F.Tiles.First(t=>t.Crop!=""&&!t.Ready);
-        bed.Weed=true;
-        foreach(var frame in Calm())yield return frame;
-        var weeds=V.NextStep();
-        Must(weeds is {Stage:StartStage.Weed,Title:"Unkraut auf einem Beet"}&&weeds.Site==bed.Id,"Unkraut in der Auskunft · "+weeds.Stage);
-        foreach(var frame in Line(weeds,true))yield return frame;
+        var bed=V.F.Tiles.First(t=>t.Crop!=""&&!t.Ready);  // ↳ Initialisiert bed mit V.F.Tiles.First(t=>t.Crop!=""&&!t.Ready)
+        bed.Weed=true;  // ↳ Setzt bed.Weed auf true
+        foreach(var frame in Calm())yield return frame;  // ↳ Verarbeitet jedes frame aus Calm()
+        var weeds=V.NextStep();  // ↳ Initialisiert weeds mit V.NextStep()
+        Must(weeds is {Stage:StartStage.Weed,Title:"Unkraut auf einem Beet"}&&weeds.Site==bed.Id,"Unkraut in der Auskunft · "+weeds.Stage);  // ↳ Prüft weeds is {Stage:StartStage.Weed…
+        foreach(var frame in Line(weeds,true))yield return frame;  // ↳ Verarbeitet jedes frame aus Line(weeds,true)
         // Lag das Beet außerhalb des Bildes, holt die Zeile es heran. Die Probe wartet, bis die Kamera steht.
-        Vector2 spot=default;
-        var screen=GetViewport().GetVisibleRect().Size;
-        var safe=new Rect2(screen.X*.06f,screen.Y*.2f,screen.X*.88f,screen.Y*.62f);
-        for(int i=0,still=0;i<900&&still<6;i++){
-            yield return 0;
-            var now=OnScreen(WorldView.Locate(V.By(bed.Id)!));
-            still=now.DistanceTo(spot)<.25f&&safe.HasPoint(now)?still+1:0;
-            spot=now;
-        }
-        Must(Tool=="weed"&&safe.HasPoint(spot),$"Beet nach dem Knopf der Zeile nicht im Bild · {spot} · {Tool}");
-        Tap(spot);yield return 0;
-        Must(V.Busy&&V.Player.Jobs.Any(j=>j.Tool=="weed"&&j.Id==bed.Id),$"Jäten mit dem eigenen Klick · {Tool} · {Panel} · {spot} · {V.Message}");
-        PassTime();
-        foreach(var frame in Calm())yield return frame;
-        Must(!bed.Weed&&Ui.StartLine==quiet.Title,"Nach dem Jäten · "+Ui.StartLine);
+        Vector2 spot=default;  // ↳ Initialisiert spot mit default
+        var screen=GetViewport().GetVisibleRect().Size;  // ↳ Initialisiert screen mit GetViewport().GetVisibleRect().Size
+        var safe=new Rect2(screen.X*.06f,screen.Y*.2f,screen.X*.88f,screen.Y*.62f);  // ↳ Initialisiert safe mit ein neues Objekt vom Typ Rect2
+        for(int i=0,still=0;i<900&&still<6;i++){  // ↳ Wiederholt den Schritt, solange i<900&&still<6
+            yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
+            var now=OnScreen(WorldView.Locate(V.By(bed.Id)!));  // ↳ Initialisiert now mit OnScreen(WorldView.Locate(V.By(bed.Id)!))
+            still=now.DistanceTo(spot)<.25f&&safe.HasPoint(now)?still+1:0;  // ↳ Setzt still auf je nach now.DistanceTo(spot)<… entweder still+1 oder 0
+            spot=now;  // ↳ Setzt spot auf now
+        }  // ↳ Ende von Zählschleife
+        Must(Tool=="weed"&&safe.HasPoint(spot),$"Beet nach dem Knopf der Zeile nicht im Bild · {spot} · {Tool}");  // ↳ Prüft Tool=="weed"&&safe.HasPoint(spot…
+        Tap(spot);yield return 0;  // ↳ Ruft Tap mit spot auf
+        Must(V.Busy&&V.Player.Jobs.Any(j=>j.Tool=="weed"&&j.Id==bed.Id),$"Jäten mit dem eigenen Klick · {Tool} · {Panel} · {spot} · {V.Message}");  // ↳ Prüft V.Busy&&V.Player.Jobs.Any(j=>j…
+        PassTime();  // ↳ Ruft PassTime auf
+        foreach(var frame in Calm())yield return frame;  // ↳ Verarbeitet jedes frame aus Calm()
+        Must(!bed.Weed&&Ui.StartLine==quiet.Title,"Nach dem Jäten · "+Ui.StartLine);  // ↳ Prüft !bed.Weed&&Ui.StartLine==quiet…
 
         // Stall: Die Zeile öffnet den Stall, sobald sich dort etwas auffüllen lässt. Fehlt das Futter am Hof, liegt es als Entwurf im Fachmarkt.
-        decimal purse=V.F.Money;
-        V.F.Money=400;
-        Must(new Cell[]{new(4,1),new(-9,0),new(9,7),new(-8,7),new(12,-4)}.Any(p=>V.Build("coop",p).Ok),"Kein Platz für den Stall");
-        int coop=V.S.Flocks.Single().Id;
-        Must(V.Poultry(coop,"hen").Ok,"Henne zieht nicht ein");
-        PassTime();
-        V.F.Items["wheat"]=0;
-        foreach(var frame in Calm())yield return frame;
-        var care=V.NextStep();
-        Must(care is {Stage:StartStage.Coop,Title:"Im Stall fehlen Futter und Wasser"}&&care.Site==coop,"Stall in der Auskunft · "+care.Stage+" · "+care.Title);
-        foreach(var frame in Line(care,true))yield return frame;
-        Open("");SwitchTool("look");
-        Obey(care);
-        foreach(var frame in Calm())yield return frame;
-        var fodder=V.NextStep();
-        Must(fodder is {Stage:StartStage.Fodder,Item:"wheat",Units:1},"Futterkauf in der Auskunft · "+fodder.Stage);
-        foreach(var frame in Line(fodder,true))yield return frame;
+        decimal purse=V.F.Money;  // ↳ Initialisiert purse mit V.F.Money
+        V.F.Money=400;  // ↳ Setzt V.F.Money auf 400
+        Must(new Cell[]{new(4,1),new(-9,0),new(9,7),new(-8,7),new(12,-4)}.Any(p=>V.Build("coop",p).Ok),"Kein Platz für den Stall");  // ↳ Prüft „Kein Platz für den Stall“
+        int coop=V.S.Flocks.Single().Id;  // ↳ Initialisiert coop mit V.S.Flocks.Single().Id
+        Must(V.Poultry(coop,"hen").Ok,"Henne zieht nicht ein");  // ↳ Prüft „Henne zieht nicht ein“
+        PassTime();  // ↳ Ruft PassTime auf
+        V.F.Items["wheat"]=0;  // ↳ Setzt V.F.Items["wheat"] auf 0
+        foreach(var frame in Calm())yield return frame;  // ↳ Verarbeitet jedes frame aus Calm()
+        var care=V.NextStep();  // ↳ Initialisiert care mit V.NextStep()
+        Must(care is {Stage:StartStage.Coop,Title:"Im Stall fehlen Futter und Wasser"}&&care.Site==coop,"Stall in der Auskunft · "+care.Stage+" · "+care.Title);  // ↳ Prüft care is {Stage:StartStage.Coop…
+        foreach(var frame in Line(care,true))yield return frame;  // ↳ Verarbeitet jedes frame aus Line(care,true)
+        Open("");SwitchTool("look");  // ↳ Ruft Open mit "" auf
+        Obey(care);  // ↳ Ruft Obey mit care auf
+        foreach(var frame in Calm())yield return frame;  // ↳ Verarbeitet jedes frame aus Calm()
+        var fodder=V.NextStep();  // ↳ Initialisiert fodder mit V.NextStep()
+        Must(fodder is {Stage:StartStage.Fodder,Item:"wheat",Units:1},"Futterkauf in der Auskunft · "+fodder.Stage);  // ↳ Prüft fodder is {Stage:StartStage…
+        foreach(var frame in Line(fodder,true))yield return frame;  // ↳ Verarbeitet jedes frame aus Line(fodder,true)
         // Lässt sich im Stall nichts auffüllen, weicht die Zeile vor der Nachtruhe dem Hinweis auf den Stall.
-        var able=ValleyStore.Encode(V);
-        V.F.Money=0;
-        foreach(var frame in Calm())yield return frame;
-        Must(V.NextStep().Tool=="rest"&&Ui.StartLine==""&&!Ui.HasAction("Nächster Schritt"),"Nachtruhe trotz unversorgtem Stall · "+V.NextStep().Stage+" · "+Ui.StartLine);
-        LoadWorld(ValleyStore.Decode(able));
-        for(int guard=0;guard<12&&V.NextStep().Tool!="rest";guard++)Obey(V.NextStep());
-        Must(V.S.Flocks[0] is {Feed:1,Water:1}&&V.F.Items["wheat"]==0,"Stall über die Auskunft versorgt");
+        var able=ValleyStore.Encode(V);  // ↳ Initialisiert able mit ValleyStore.Encode(V)
+        V.F.Money=0;  // ↳ Setzt V.F.Money auf 0
+        foreach(var frame in Calm())yield return frame;  // ↳ Verarbeitet jedes frame aus Calm()
+        Must(V.NextStep().Tool=="rest"&&Ui.StartLine==""&&!Ui.HasAction("Nächster Schritt"),"Nachtruhe trotz unversorgtem Stall · "+V.NextStep().Stage+" · "+Ui.StartLine);  // ↳ Prüft V.NextStep().Tool=="rest"&&Ui…
+        LoadWorld(ValleyStore.Decode(able));  // ↳ Ruft LoadWorld auf
+        for(int guard=0;guard<12&&V.NextStep().Tool!="rest";guard++)Obey(V.NextStep());  // ↳ Wiederholt den Schritt, solange guard<12&&V.NextStep().Tool!="rest"
+        Must(V.S.Flocks[0] is {Feed:1,Water:1}&&V.F.Items["wheat"]==0,"Stall über die Auskunft versorgt");  // ↳ Prüft „Stall über die Auskunft versorgt“
         // Nach der versorgten Nacht liegt ein Ei im Nest. Erst wird der Stall versorgt, dann nennt die Zeile das Ei. Im Stall führt „Eier sammeln“.
-        V.F.Items["wheat"]=4;
-        Obey(V.NextStep());
-        Must(V.S.Flocks[0] is {Eggs.Count:1,Feed:0,Water:0},"Kein Ei nach der versorgten Nacht");
-        for(int guard=0;guard<24&&V.NextStep().Stage!=StartStage.Eggs;guard++){
-            Must(V.NextStep().Tool!="rest","Nachtruhe vor dem Ei im Nest · "+V.NextStep().Title);
-            Obey(V.NextStep());
-        }
-        foreach(var frame in Calm())yield return frame;
-        var nest=V.NextStep();
-        Must(nest is {Stage:StartStage.Eggs,Title:"Im Nest liegt ein Ei"}&&nest.Site==coop&&V.S.Flocks[0] is {Feed:1,Water:1},"Ei in der Auskunft · "+nest.Stage+" · "+nest.Title);
-        foreach(var frame in Line(nest,true))yield return frame;
-        Must(Ui.HasAction("Eier sammeln")&&Ui.RoleOf("Eier sammeln")==FaceRole.Primary,"Eier sammeln führt im Stall nicht · "+Ui.RoleOf("Eier sammeln"));
-        Hit("Eier sammeln");yield return 0;
-        Must(V.Busy&&V.Player.Jobs.Any(j=>j.Tool=="hen_collect"),"Eier sammeln mit dem eigenen Klick · "+V.Message);
-        PassTime();
-        foreach(var frame in Calm())yield return frame;
-        Must(V.S.Flocks[0].Eggs.Count==0&&V.AvailableStock("egg",0)+V.AvailableStock("egg",1)+V.AvailableStock("egg",2)==1&&V.NextStep().Stage!=StartStage.Eggs,
-            "Ei nach dem Sammeln · "+V.NextStep().Stage);
+        V.F.Items["wheat"]=4;  // ↳ Setzt V.F.Items["wheat"] auf 4
+        Obey(V.NextStep());  // ↳ Ruft Obey mit V.NextStep() auf
+        Must(V.S.Flocks[0] is {Eggs.Count:1,Feed:0,Water:0},"Kein Ei nach der versorgten Nacht");  // ↳ Prüft „Kein Ei nach der versorgten Nacht“
+        for(int guard=0;guard<24&&V.NextStep().Stage!=StartStage.Eggs;guard++){  // ↳ Wiederholt den Schritt, solange guard<24&&V.NextStep().Stage!=StartStage…
+            Must(V.NextStep().Tool!="rest","Nachtruhe vor dem Ei im Nest · "+V.NextStep().Title);  // ↳ Prüft V.NextStep().Tool!="rest"
+            Obey(V.NextStep());  // ↳ Ruft Obey mit V.NextStep() auf
+        }  // ↳ Ende von Zählschleife
+        foreach(var frame in Calm())yield return frame;  // ↳ Verarbeitet jedes frame aus Calm()
+        var nest=V.NextStep();  // ↳ Initialisiert nest mit V.NextStep()
+        Must(nest is {Stage:StartStage.Eggs,Title:"Im Nest liegt ein Ei"}&&nest.Site==coop&&V.S.Flocks[0] is {Feed:1,Water:1},"Ei in der Auskunft · "+nest.Stage+" · "+nest.Title);  // ↳ Prüft nest is {Stage:StartStage.Eggs…
+        foreach(var frame in Line(nest,true))yield return frame;  // ↳ Verarbeitet jedes frame aus Line(nest,true)
+        Must(Ui.HasAction("Eier sammeln")&&Ui.RoleOf("Eier sammeln")==FaceRole.Primary,"Eier sammeln führt im Stall nicht · "+Ui.RoleOf("Eier sammeln"));  // ↳ Prüft Ui.HasAction("Eier sammeln")&&Ui…
+        Hit("Eier sammeln");yield return 0;  // ↳ Löst „Eier sammeln“ im Test aus
+        Must(V.Busy&&V.Player.Jobs.Any(j=>j.Tool=="hen_collect"),"Eier sammeln mit dem eigenen Klick · "+V.Message);  // ↳ Prüft V.Busy&&V.Player.Jobs.Any(j=>j…
+        PassTime();  // ↳ Ruft PassTime auf
+        foreach(var frame in Calm())yield return frame;  // ↳ Verarbeitet jedes frame aus Calm()
+        Must(V.S.Flocks[0].Eggs.Count==0&&V.AvailableStock("egg",0)+V.AvailableStock("egg",1)+V.AvailableStock("egg",2)==1&&V.NextStep().Stage!=StartStage.Eggs,  // ↳ Prüft V.S.Flocks[0].Eggs.Count==0&&V…
+            "Ei nach dem Sammeln · "+V.NextStep().Stage);  // ↳ Übergibt "Ei nach dem Sammeln · "+V.NextStep()…
 
         // Apfelbaum: Die Zeile nennt trockene Wurzeln und reife Äpfel, wählt das Werkzeug und holt den Baum ins Bild.
         // Gegossen und gepflückt wird mit dem eigenen Klick auf den Baum.
-        for(int guard=0;guard<24&&V.NextStep().Tool!="rest";guard++)Obey(V.NextStep());
-        decimal held=V.F.Money;
-        V.F.Money=400;
-        var yard=V.By(V.F.Tiles[0].Id)!.At;
-        var plots=from dx in Enumerable.Range(-6,13) from dz in Enumerable.Range(-6,13) let cell=new Cell(yard.X+dx,yard.Z+dz) orderby Math.Abs(dx)+Math.Abs(dz) select cell;
-        Must(plots.Any(p=>V.Build("apple",p).Ok),"Kein Platz für den Apfelbaum");
-        PassTime();
-        V.F.Money=held;
-        var tree=V.S.Trees.Single();
-        if(V.F.Weather=="rain")V.F.Weather="sun";
+        for(int guard=0;guard<24&&V.NextStep().Tool!="rest";guard++)Obey(V.NextStep());  // ↳ Wiederholt den Schritt, solange guard<24&&V.NextStep().Tool!="rest"
+        decimal held=V.F.Money;  // ↳ Initialisiert held mit V.F.Money
+        V.F.Money=400;  // ↳ Setzt V.F.Money auf 400
+        var yard=V.By(V.F.Tiles[0].Id)!.At;  // ↳ Initialisiert yard mit V.By(V.F.Tiles[0].Id)!.At
+        var plots=from dx in Enumerable.Range(-6,13) from dz in Enumerable.Range(-6,13) let cell=new Cell(yard.X+dx,yard.Z+dz) orderby Math.Abs(dx)+Math.Abs(dz) select cell;  // ↳ Initialisiert plots mit from dx in Enumerable.Range(-6,13) from dz…
+        Must(plots.Any(p=>V.Build("apple",p).Ok),"Kein Platz für den Apfelbaum");  // ↳ Prüft „Kein Platz für den Apfelbaum“
+        PassTime();  // ↳ Ruft PassTime auf
+        V.F.Money=held;  // ↳ Setzt V.F.Money auf held
+        var tree=V.S.Trees.Single();  // ↳ Initialisiert tree mit den eindeutigen Treffer aus V.S.Trees
+        if(V.F.Weather=="rain")V.F.Weather="sun";  // ↳ Setzt V.F.Weather auf "sun", falls V.F.Weather=="rain"
         // Wartet, bis der Baum nach dem Knopf der Zeile ruhig im Bild steht, und klickt ihn an.
-        IEnumerable<int> Reach(string tool){
-            spot=default;
-            for(int i=0,still=0;i<900&&still<6;i++){
-                yield return 0;
-                var now=OnScreen(WorldView.Locate(V.By(tree.Id)!));
-                still=now.DistanceTo(spot)<.25f&&safe.HasPoint(now)?still+1:0;
-                spot=now;
-            }
-            Must(Tool==tool&&safe.HasPoint(spot),$"Baum nach dem Knopf der Zeile nicht im Bild · {spot} · {Tool}");
-            Tap(spot);yield return 0;
-        }
-        tree.Moisture=0;
-        foreach(var frame in Calm())yield return frame;
-        var roots=V.NextStep();
-        Must(roots is {Stage:StartStage.Water,Title:"Der Apfelbaum braucht Wasser"}&&roots.Site==tree.Id,"Trockener Baum in der Auskunft · "+roots.Stage+" · "+roots.Title);
-        foreach(var frame in Line(roots,true))yield return frame;
-        foreach(var frame in Reach("water"))yield return frame;
-        Must(V.Busy&&V.Player.Jobs.Any(j=>j.Tool=="roots"&&j.Id==tree.Id),$"Baum gießen mit dem eigenen Klick · {Tool} · {Panel} · {spot} · {V.Message}");
-        PassTime();
-        Must(tree.Moisture>0&&V.NextStep().Site!=tree.Id,"Nach dem Gießen des Baums · "+V.NextStep().Title);
+        IEnumerable<int> Reach(string tool){  // ↳ Definiert die lokale Funktion Reach
+            spot=default;  // ↳ Setzt spot auf default
+            for(int i=0,still=0;i<900&&still<6;i++){  // ↳ Wiederholt den Schritt, solange i<900&&still<6
+                yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
+                var now=OnScreen(WorldView.Locate(V.By(tree.Id)!));  // ↳ Initialisiert now mit OnScreen(WorldView.Locate(V.By(tree.Id)!))
+                still=now.DistanceTo(spot)<.25f&&safe.HasPoint(now)?still+1:0;  // ↳ Setzt still auf je nach now.DistanceTo(spot)<… entweder still+1 oder 0
+                spot=now;  // ↳ Setzt spot auf now
+            }  // ↳ Ende von Zählschleife
+            Must(Tool==tool&&safe.HasPoint(spot),$"Baum nach dem Knopf der Zeile nicht im Bild · {spot} · {Tool}");  // ↳ Prüft Tool==tool&&safe.HasPoint(spot)
+            Tap(spot);yield return 0;  // ↳ Ruft Tap mit spot auf
+        }  // ↳ Ende von Reach
+        tree.Moisture=0;  // ↳ Setzt tree.Moisture auf 0
+        foreach(var frame in Calm())yield return frame;  // ↳ Verarbeitet jedes frame aus Calm()
+        var roots=V.NextStep();  // ↳ Initialisiert roots mit V.NextStep()
+        Must(roots is {Stage:StartStage.Water,Title:"Der Apfelbaum braucht Wasser"}&&roots.Site==tree.Id,"Trockener Baum in der Auskunft · "+roots.Stage+" · "+roots.Title);  // ↳ Prüft roots is {Stage:StartStage.Water…
+        foreach(var frame in Line(roots,true))yield return frame;  // ↳ Verarbeitet jedes frame aus Line(roots,true)
+        foreach(var frame in Reach("water"))yield return frame;  // ↳ Verarbeitet jedes frame aus Reach("water")
+        Must(V.Busy&&V.Player.Jobs.Any(j=>j.Tool=="roots"&&j.Id==tree.Id),$"Baum gießen mit dem eigenen Klick · {Tool} · {Panel} · {spot} · {V.Message}");  // ↳ Prüft V.Busy&&V.Player.Jobs.Any(j=>j…
+        PassTime();  // ↳ Ruft PassTime auf
+        Must(tree.Moisture>0&&V.NextStep().Site!=tree.Id,"Nach dem Gießen des Baums · "+V.NextStep().Title);  // ↳ Prüft tree.Moisture>0&&V.NextStep()…
         // Ein Baum trägt frühestens nach neun Nächten. Bis Tag 10 folgt der Hof weiter der Auskunft.
-        for(int guard=0;guard<300&&(V.F.Day<10||V.NextStep().Tool!="rest");guard++)Obey(V.NextStep());
-        Must(V.F.Day>=10,"Hof zu jung für einen tragenden Baum · Tag "+V.F.Day);
-        tree.Days=9;tree.Fruit=4;tree.RipeDay=V.F.Day-2;
-        foreach(var frame in Calm())yield return frame;
-        var apples=V.NextStep();
-        Must(apples is {Stage:StartStage.Ripe,Title:"Der Apfelbaum trägt 4 reife Äpfel"}&&apples.Site==tree.Id&&apples.Detail.EndsWith("In 4 Tagen fallen die Äpfel vom Baum."),
-            "Reife Äpfel in der Auskunft · "+apples.Stage+" · "+apples.Title);
-        foreach(var frame in Line(apples,true))yield return frame;
-        foreach(var frame in Reach("harvest"))yield return frame;
-        Must(V.Busy&&V.Player.Jobs.Any(j=>j.Tool=="pick"&&j.Id==tree.Id),$"Äpfel pflücken mit dem eigenen Klick · {Tool} · {Panel} · {spot} · {V.Message}");
-        PassTime();
-        foreach(var frame in Calm())yield return frame;
-        Must(tree.Fruit==0&&V.F.Amount("apple")==4&&V.NextStep().Site!=tree.Id,"Nach dem Pflücken · "+V.NextStep().Title);
+        for(int guard=0;guard<300&&(V.F.Day<10||V.NextStep().Tool!="rest");guard++)Obey(V.NextStep());  // ↳ Wiederholt den Schritt, solange guard<300&&(V.F.Day<10||V.NextStep().Tool!…
+        Must(V.F.Day>=10,"Hof zu jung für einen tragenden Baum · Tag "+V.F.Day);  // ↳ Prüft V.F.Day>=10
+        tree.Days=9;tree.Fruit=4;tree.RipeDay=V.F.Day-2;  // ↳ Setzt tree.Days auf 9
+        foreach(var frame in Calm())yield return frame;  // ↳ Verarbeitet jedes frame aus Calm()
+        var apples=V.NextStep();  // ↳ Initialisiert apples mit V.NextStep()
+        Must(apples is {Stage:StartStage.Ripe,Title:"Der Apfelbaum trägt 4 reife Äpfel"}&&apples.Site==tree.Id&&apples.Detail.EndsWith("In 4 Tagen fallen die Äpfel vom Baum."),  // ↳ Prüft apples is {Stage:StartStage.Ripe…
+            "Reife Äpfel in der Auskunft · "+apples.Stage+" · "+apples.Title);  // ↳ Übergibt "Reife Äpfel in der Auskunft · "+apples…
+        foreach(var frame in Line(apples,true))yield return frame;  // ↳ Verarbeitet jedes frame aus Line(apples,true)
+        foreach(var frame in Reach("harvest"))yield return frame;  // ↳ Verarbeitet jedes frame aus Reach("harvest")
+        Must(V.Busy&&V.Player.Jobs.Any(j=>j.Tool=="pick"&&j.Id==tree.Id),$"Äpfel pflücken mit dem eigenen Klick · {Tool} · {Panel} · {spot} · {V.Message}");  // ↳ Prüft V.Busy&&V.Player.Jobs.Any(j=>j…
+        PassTime();  // ↳ Ruft PassTime auf
+        foreach(var frame in Calm())yield return frame;  // ↳ Verarbeitet jedes frame aus Calm()
+        Must(tree.Fruit==0&&V.F.Amount("apple")==4&&V.NextStep().Site!=tree.Id,"Nach dem Pflücken · "+V.NextStep().Title);  // ↳ Prüft tree.Fruit==0&&V.F.Amount…
 
         // Rate: Zwei Tage vor der Fälligkeit und ohne Deckung steht sie vor der Nachtruhe. Die Zeile öffnet die Hofkasse.
-        Must(V.SetMoneyRules(new(CreditRisk.Normal,true,false)).Ok&&V.AcceptFinance(V.FinancePlan(CreditAction.Borrow,25,2)).Ok,"Kredit");
-        var loan=V.Bank.Loan!;
-        for(int guard=0;guard<300&&(V.F.Day<loan.Due-2||V.NextStep().Tool!="rest");guard++)Obey(V.NextStep());
-        Must(V.F.Day==loan.Due-2&&V.Bank.Loan==loan,"Zwei Tage vor der Rate");
-        V.F.Money=loan.Next.Total-3;
-        foreach(var frame in Calm())yield return frame;
-        var rate=V.NextStep();
-        Must(rate is {Stage:StartStage.Bank,Title:"Für die Rate fehlen 3,00 €"},"Rate in der Auskunft · "+rate.Stage+" · "+rate.Title);
-        foreach(var frame in Line(rate,true))yield return frame;
-        Must(V.Bank.Loan==loan&&V.F.Money==loan.Next.Total-3,"Die Zeile zahlt keine Rate");
+        Must(V.SetMoneyRules(new(CreditRisk.Normal,true,false)).Ok&&V.AcceptFinance(V.FinancePlan(CreditAction.Borrow,25,2)).Ok,"Kredit");  // ↳ Prüft „Kredit“
+        var loan=V.Bank.Loan!;  // ↳ Initialisiert loan mit V.Bank.Loan!
+        for(int guard=0;guard<300&&(V.F.Day<loan.Due-2||V.NextStep().Tool!="rest");guard++)Obey(V.NextStep());  // ↳ Wiederholt den Schritt, solange guard<300&&(V.F.Day<loan.Due-2||V.NextStep…
+        Must(V.F.Day==loan.Due-2&&V.Bank.Loan==loan,"Zwei Tage vor der Rate");  // ↳ Prüft „Zwei Tage vor der Rate“
+        V.F.Money=loan.Next.Total-3;  // ↳ Setzt V.F.Money auf loan.Next.Total-3
+        foreach(var frame in Calm())yield return frame;  // ↳ Verarbeitet jedes frame aus Calm()
+        var rate=V.NextStep();  // ↳ Initialisiert rate mit V.NextStep()
+        Must(rate is {Stage:StartStage.Bank,Title:"Für die Rate fehlen 3,00 €"},"Rate in der Auskunft · "+rate.Stage+" · "+rate.Title);  // ↳ Prüft rate is {Stage:StartStage.Bank…
+        foreach(var frame in Line(rate,true))yield return frame;  // ↳ Verarbeitet jedes frame aus Line(rate,true)
+        Must(V.Bank.Loan==loan&&V.F.Money==loan.Next.Total-3,"Die Zeile zahlt keine Rate");  // ↳ Prüft „Die Zeile zahlt keine Rate“
 
         // Gespeichert und geladen. Danach lässt sich die Zeile abschalten und wieder einschalten. Experten sehen sie nicht.
-        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));
-        foreach(var frame in Calm())yield return frame;
-        Must(V.NextStep()==rate&&Ui.StartLine==rate.Title&&Ui.StartHead=="HEUTE AM HOF","Zeile nach dem Laden · "+Ui.StartLine);
-        Hit("Schritt ausblenden");yield return 0;
-        Must(!V.HelpState.Prompt&&Note.Contains("Unterstützung"),"Zeile im Hofalltag abschalten");
-        foreach(var frame in Calm())yield return frame;
-        Must(Ui.StartLine==""&&!Ui.HasAction("Nächster Schritt"),"Abgeschaltete Zeile im Hofalltag");
-        UpdateGuidance(()=>V.ConfigureGuide(V.HelpState with{Prompt=true,Level=HelpLevel.Experte}));
-        foreach(var frame in Calm())yield return frame;
-        Must(Ui.StartLine==""&&!Ui.HasAction("Nächster Schritt"),"Zeile für Experten");
-        UpdateGuidance(()=>V.ConfigureGuide(V.HelpState with{Level=HelpLevel.Standard}));
-        foreach(var frame in Calm())yield return frame;
-        Must(Ui.StartLine==rate.Title&&Ui.HasAction("Nächster Schritt"),"Zeile wieder eingeschaltet · "+Ui.StartLine);
-        GD.Print($"OK HOFALLTAG 3D · {seen.Count} Zeilen mit eigenem Ziel · {string.Join(" › ",seen)} · {regions} Bedienziele ohne Überlagerung · ",
-            $"{days} Tage Alltag ohne Eingriff, Kasse danach {Euro.Show(purse)} · Leerlauf höchstens {idle} Bytes je Bild, {asked} Auskünfte in 12 Sekunden · ",
-            "die Zeile wählt Werkzeuge und öffnet Fenster, gejätet, gefüttert, gesammelt, gekauft und gezahlt wird nur mit dem eigenen Klick · ",
-            "Apfelbaum mit trockenen Wurzeln und reifen Äpfeln: gegossen und gepflückt mit dem eigenen Klick auf den Baum · Speichern und Laden, abschaltbar, nicht für Experten");
-    }
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));  // ↳ Ruft LoadWorld auf
+        foreach(var frame in Calm())yield return frame;  // ↳ Verarbeitet jedes frame aus Calm()
+        Must(V.NextStep()==rate&&Ui.StartLine==rate.Title&&Ui.StartHead=="HEUTE AM HOF","Zeile nach dem Laden · "+Ui.StartLine);  // ↳ Prüft V.NextStep()==rate&&Ui.StartLine…
+        Hit("Schritt ausblenden");yield return 0;  // ↳ Löst „Schritt ausblenden“ im Test aus
+        Must(!V.HelpState.Prompt&&Note.Contains("Unterstützung"),"Zeile im Hofalltag abschalten");  // ↳ Prüft „Zeile im Hofalltag abschalten“
+        foreach(var frame in Calm())yield return frame;  // ↳ Verarbeitet jedes frame aus Calm()
+        Must(Ui.StartLine==""&&!Ui.HasAction("Nächster Schritt"),"Abgeschaltete Zeile im Hofalltag");  // ↳ Prüft „Abgeschaltete Zeile im Hofalltag“
+        UpdateGuidance(()=>V.ConfigureGuide(V.HelpState with{Prompt=true,Level=HelpLevel.Experte}));  // ↳ Ruft UpdateGuidance auf
+        foreach(var frame in Calm())yield return frame;  // ↳ Verarbeitet jedes frame aus Calm()
+        Must(Ui.StartLine==""&&!Ui.HasAction("Nächster Schritt"),"Zeile für Experten");  // ↳ Prüft „Zeile für Experten“
+        UpdateGuidance(()=>V.ConfigureGuide(V.HelpState with{Level=HelpLevel.Standard}));  // ↳ Ruft UpdateGuidance auf
+        foreach(var frame in Calm())yield return frame;  // ↳ Verarbeitet jedes frame aus Calm()
+        Must(Ui.StartLine==rate.Title&&Ui.HasAction("Nächster Schritt"),"Zeile wieder eingeschaltet · "+Ui.StartLine);  // ↳ Prüft Ui.StartLine==rate.Title&&Ui…
+        GD.Print($"OK HOFALLTAG 3D · {seen.Count} Zeilen mit eigenem Ziel · {string.Join(" › ",seen)} · {regions} Bedienziele ohne Überlagerung · ",  // ↳ Gibt $"OK HOFALLTAG 3D · {seen.Count}… aus
+            $"{days} Tage Alltag ohne Eingriff, Kasse danach {Euro.Show(purse)} · Leerlauf höchstens {idle} Bytes je Bild, {asked} Auskünfte in 12 Sekunden · ",  // ↳ Übergibt $"{days} Tage Alltag ohne Eingriff, Kasse…
+            "die Zeile wählt Werkzeuge und öffnet Fenster, gejätet, gefüttert, gesammelt, gekauft und gezahlt wird nur mit dem eigenen Klick · ",  // ↳ Übergibt "die Zeile wählt Werkzeuge und öffnet…
+            "Apfelbaum mit trockenen Wurzeln und reifen Äpfeln: gegossen und gepflückt mit dem eigenen Klick auf den Baum · Speichern und Laden, abschaltbar, nicht für Experten");  // ↳ Übergibt "Apfelbaum mit trockenen Wurzeln und…
+    }  // ↳ Ende von RoutineChecks
 
     // Spielt ohne Oberfläche weiter: führt wie ein Spieler den Befehl aus, den die Auskunft nennt, und wartet die Arbeit ab.
-    void Obey(StartStep step){
-        Trade Sale(){
-            var lot=V.S.Lots.Where(l=>V.Uncommitted(l)>0).OrderBy(l=>l.Until).First();
-            return V.Offer(V.Market.Id,lot.K,lot.Q,Math.Min(V.AvailableStock(lot.K,lot.Q),V.TransportLimit(false))) ?? throw new InvalidOperationException("Kein Angebot am Dorfmarkt");
-        }
+    void Obey(StartStep step){  // ↳ Definiert die Aktion Obey
+        Trade Sale(){  // ↳ Definiert die lokale Funktion Sale
+            var lot=V.S.Lots.Where(l=>V.Uncommitted(l)>0).OrderBy(l=>l.Until).First();  // ↳ Initialisiert lot mit V.S.Lots.Where(l=>V.Uncommitted(l)>0)…
+            return V.Offer(V.Market.Id,lot.K,lot.Q,Math.Min(V.AvailableStock(lot.K,lot.Q),V.TransportLimit(false))) ?? throw new InvalidOperationException("Kein Angebot am Dorfmarkt");  // ↳ Liefert V.Offer(V.Market.Id… oder ersatzweise throw new InvalidOpe…
+        }  // ↳ Ende von Sale
         // Im Stall erledigt der Spieler den einen Handgriff, den das Fenster hervorhebt. Der Stall nimmt je Gang eine Arbeit an.
-        Bloom.Result Care(){
-            var flock=V.S.Flocks.Single(f=>f.Id==step.Site);
-            if(step.Stage==StartStage.Eggs)return V.Poultry(flock.Id,"collect");
-            if(flock.Feed<flock.Need&&V.F.Items["wheat"]>=flock.Need-flock.Feed)return V.Poultry(flock.Id,"feed");
-            if(flock.Water<flock.Need&&V.S.Water.Can+V.S.Water.Well>=flock.Need-flock.Water)return V.Poultry(flock.Id,"water");
-            return Bloom.Result.No("Im Stall ließ sich nichts auffüllen.");
-        }
-        var result=step.Tool switch{
-            "hoe"=>V.Order("hoe",V.BedSpot() ?? throw new InvalidOperationException("Keine freie Wiese am Haus")),
-            "sow"=>V.Order("sow",V.By(step.Site)!.At,V.F.Seeds.Keys.First(k=>Valley.Content.Crop(k)&&V.FreeSeed(k)>0)),
-            "water" or "harvest" or "weed"=>V.Order(step.Tool,V.By(step.Site)!.At),
-            "rest"=>V.Finish(),
-            "coop"=>Care(),
-            "shop" when step.Stage==StartStage.Stock=>V.Ship(Sale()),
-            "shop" when step.Stage==StartStage.Pickup=>V.CollectGoods(),
-            "shop" when step.Item!=""=>V.Checkout(V.QuoteBasket([new(step.Item,step.Units)])),
-            "shop" when step is {Stage:StartStage.SeedShop,Item:""}=>V.Game.Gift(),
-            ""=>Bloom.Result.Yes(""),
-            _=>throw new InvalidOperationException("Die Probe kennt den Schritt nicht · "+step.Stage)
-        };
-        Must(result.Ok,"Befehl abgelehnt · "+step.Stage+" · "+result.Message);
-        PassTime();
-    }
+        Bloom.Result Care(){  // ↳ Definiert die lokale Funktion Care
+            var flock=V.S.Flocks.Single(f=>f.Id==step.Site);  // ↳ Initialisiert flock mit den eindeutigen Treffer aus V.S.Flocks
+            if(step.Stage==StartStage.Eggs)return V.Poultry(flock.Id,"collect");  // ↳ Liefert V.Poultry(flock.Id,"collect"), falls step.Stage==StartStage.Eggs
+            if(flock.Feed<flock.Need&&V.F.Items["wheat"]>=flock.Need-flock.Feed)return V.Poultry(flock.Id,"feed");  // ↳ Liefert V.Poultry(flock.Id,"feed"), falls flock.Feed<flock.Need&&V.F.Items["wheat"…
+            if(flock.Water<flock.Need&&V.S.Water.Can+V.S.Water.Well>=flock.Need-flock.Water)return V.Poultry(flock.Id,"water");  // ↳ Liefert V.Poultry(flock.Id,"water"), falls flock.Water<flock.Need&&V.S.Water.Can+V…
+            return Bloom.Result.No("Im Stall ließ sich nichts auffüllen.");  // ↳ Liefert Bloom.Result.No("Im Stall ließ sich nichts…
+        }  // ↳ Ende von Care
+        var result=step.Tool switch{  // ↳ Initialisiert result mit den passenden Fall für step.Tool
+            "hoe"=>V.Order("hoe",V.BedSpot() ?? throw new InvalidOperationException("Keine freie Wiese am Haus")),  // ↳ Für "hoe" gilt V.Order("hoe",V.BedSpot() ?? throw new…
+            "sow"=>V.Order("sow",V.By(step.Site)!.At,V.F.Seeds.Keys.First(k=>Valley.Content.Crop(k)&&V.FreeSeed(k)>0)),  // ↳ Für "sow" gilt V.Order("sow",V.By(step.Site)!.At,V.F…
+            "water" or "harvest" or "weed"=>V.Order(step.Tool,V.By(step.Site)!.At),  // ↳ Für "water" or "harvest" or… gilt V.Order(step.Tool,V.By(step.Site)!.At)
+            "rest"=>V.Finish(),  // ↳ Für "rest" gilt V.Finish()
+            "coop"=>Care(),  // ↳ Für "coop" gilt Care()
+            "shop" when step.Stage==StartStage.Stock=>V.Ship(Sale()),  // ↳ Für "shop" gilt V.Ship(Sale())
+            "shop" when step.Stage==StartStage.Pickup=>V.CollectGoods(),  // ↳ Für "shop" gilt V.CollectGoods()
+            "shop" when step.Item!=""=>V.Checkout(V.QuoteBasket([new(step.Item,step.Units)])),  // ↳ Für "shop" gilt V.Checkout(V.QuoteBasket([new(step.Item…
+            "shop" when step is {Stage:StartStage.SeedShop,Item:""}=>V.Game.Gift(),  // ↳ Für "shop" gilt V.Game.Gift()
+            ""=>Bloom.Result.Yes(""),  // ↳ Für "" gilt Bloom.Result.Yes("")
+            _=>throw new InvalidOperationException("Die Probe kennt den Schritt nicht · "+step.Stage)  // ↳ Für _ gilt throw new InvalidOperationException("Die…
+        };  // ↳ Ende von Obey
+        Must(result.Ok,"Befehl abgelehnt · "+step.Stage+" · "+result.Message);  // ↳ Prüft result.Ok
+        PassTime();  // ↳ Ruft PassTime auf
+    }  // ↳ Ende von Obey
 
     // Zweiter Abschnitt: Vom ersten Verkauf zum laufenden Hof. Geführt klickt die Probe wieder nur, was das Spiel markiert.
     // Geld bewegt sich dabei allein durch den eigenen Klick auf „Direkt bestellen“ und durch den Verkauf.
-    IEnumerable<int> GrowthChecks(){
-        phase="Hofaufbau";
-        decimal start=V.F.Money;
-        Must(Ui.Celebrating&&V.HasSold&&!V.Established&&V.HelpState.Course=="start","Ausgangslage nach dem ersten Verkauf");
-        Hit("Erfolg Weg");yield return 0;yield return 0;
-        Must(Ui.StartGuided&&!Ui.FirstSaleGuided&&V.HelpState.Course=="grow"&&!Ui.Celebrating&&!Ui.HasAction("Erfolg Weg")&&Ui.Pointer is {Kind:Hud.AimKind.Control,Label:"Beete"}&&
-            V.F.Money==start&&!V.Busy&&V.F.Tiles.Count==1,"Erfolgskarte startet den zweiten Lernweg");
-        int regions=Ui.AuditPremium();
-        int clicks=0,waits=0,shown=0;
-        decimal spent=0;
-        bool fetched=false,away=false;
-        var path=new List<string>();
-        for(int guard=0;guard<400&&!V.Established;guard++){
-            var step=V.NextStep();
-            var aim=Ui.Pointer;
-            if(aim.Kind==Hud.AimKind.None||!Ui.PointerBounds.HasArea()){
+    IEnumerable<int> GrowthChecks(){  // ↳ Definiert GrowthChecks mit Rückgabetyp IEnumerable<int>
+        phase="Hofaufbau";  // ↳ Setzt phase auf "Hofaufbau"
+        decimal start=V.F.Money;  // ↳ Initialisiert start mit V.F.Money
+        Must(Ui.Celebrating&&V.HasSold&&!V.Established&&V.HelpState.Course=="start","Ausgangslage nach dem ersten Verkauf");  // ↳ Prüft „Ausgangslage nach dem ersten Verkauf“
+        Hit("Erfolg Weg");yield return 0;yield return 0;  // ↳ Löst „Erfolg Weg“ im Test aus
+        Must(Ui.StartGuided&&!Ui.FirstSaleGuided&&V.HelpState.Course=="grow"&&!Ui.Celebrating&&!Ui.HasAction("Erfolg Weg")&&Ui.Pointer is {Kind:Hud.AimKind.Control,Label:"Beete"}&&  // ↳ Prüft „Erfolgskarte startet den zweiten Lernweg“
+            V.F.Money==start&&!V.Busy&&V.F.Tiles.Count==1,"Erfolgskarte startet den zweiten Lernweg");  // ↳ Verknüpft die Teilausdrücke mit ==
+        int regions=Ui.AuditPremium();  // ↳ Initialisiert regions mit Ui.AuditPremium()
+        int clicks=0,waits=0,shown=0;  // ↳ Legt clicks, waits, shown vom Typ int an
+        decimal spent=0;  // ↳ Initialisiert spent mit 0
+        bool fetched=false,away=false;  // ↳ Legt fetched, away vom Typ bool an
+        var path=new List<string>();  // ↳ Initialisiert path mit ein neues Objekt vom Typ List<string>
+        for(int guard=0;guard<400&&!V.Established;guard++){  // ↳ Wiederholt den Schritt, solange guard<400&&!V.Established
+            var step=V.NextStep();  // ↳ Initialisiert step mit V.NextStep()
+            var aim=Ui.Pointer;  // ↳ Initialisiert aim mit Ui.Pointer
+            if(aim.Kind==Hud.AimKind.None||!Ui.PointerBounds.HasArea()){  // ↳ Führt den Zweig aus, wenn aim.Kind==Hud.AimKind.None||!Ui…
                 // Ein Beet außerhalb des Bildes oder unter der Hinweiszeile: Die Zeile bietet an, es zu zeigen.
-                if(Ui.PointerHidden){
+                if(Ui.PointerHidden){  // ↳ Führt den Zweig aus, wenn Ui.PointerHidden
                     // Eine frische Rückmeldung steht kurz an derselben Stelle. Danach folgt das Angebot.
-                    NoteTime=0;yield return 0;yield return 0;
-                    Must(Ui.HasAction("Ziel zeigen")&&Ui.StartLine==step.Title,"Verdecktes Ziel ohne Angebot · "+step.Stage);
-                    Hit("Ziel zeigen");shown++;
-                    for(int i=0;i<240&&(Ui.PointerHidden||!Ui.PointerBounds.HasArea());i++)yield return 0;
-                    Must(!Ui.PointerHidden&&Ui.PointerBounds.HasArea(),"Ziel bleibt außerhalb des Bildes · "+step.Stage);
-                    continue;
-                }
-                Must(V.Busy||V.Resting,"Kein Ziel ohne laufende Arbeit · "+step.Stage+" · "+Panel);
-                NoteTime=0;yield return 0;yield return 0;
-                Must(V.Resting||Ui.StartLine==V.NextStep().Title,"Wartezeit ohne Erklärung · "+V.NextStep().Stage+" · "+Ui.StartLine);
-                if(step.Stage==StartStage.PickupWork){fetched=true;Must(V.PendingPurchase is {Carrier:0}&&!V.HasBought,"Abholung läuft nicht");}
-                waits++;PassTime();NoteTime=0;yield return 0;yield return 0;
-                continue;
-            }
+                    NoteTime=0;yield return 0;yield return 0;  // ↳ Setzt NoteTime auf 0
+                    Must(Ui.HasAction("Ziel zeigen")&&Ui.StartLine==step.Title,"Verdecktes Ziel ohne Angebot · "+step.Stage);  // ↳ Prüft Ui.HasAction("Ziel zeigen")&&Ui…
+                    Hit("Ziel zeigen");shown++;  // ↳ Löst „Ziel zeigen“ im Test aus
+                    for(int i=0;i<240&&(Ui.PointerHidden||!Ui.PointerBounds.HasArea());i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<240&&(Ui.PointerHidden||!Ui…
+                    Must(!Ui.PointerHidden&&Ui.PointerBounds.HasArea(),"Ziel bleibt außerhalb des Bildes · "+step.Stage);  // ↳ Prüft !Ui.PointerHidden&&Ui…
+                    continue;  // ↳ Wechselt zum nächsten Durchlauf
+                }  // ↳ Ende von Bedingung Ui.PointerHidden
+                Must(V.Busy||V.Resting,"Kein Ziel ohne laufende Arbeit · "+step.Stage+" · "+Panel);  // ↳ Prüft V.Busy||V.Resting
+                NoteTime=0;yield return 0;yield return 0;  // ↳ Setzt NoteTime auf 0
+                Must(V.Resting||Ui.StartLine==V.NextStep().Title,"Wartezeit ohne Erklärung · "+V.NextStep().Stage+" · "+Ui.StartLine);  // ↳ Prüft V.Resting||Ui.StartLine==V…
+                if(step.Stage==StartStage.PickupWork){fetched=true;Must(V.PendingPurchase is {Carrier:0}&&!V.HasBought,"Abholung läuft nicht");}  // ↳ Führt den Zweig aus, wenn step.Stage==StartStage.PickupWork
+                waits++;PassTime();NoteTime=0;yield return 0;yield return 0;  // ↳ Erhöht waits um eins
+                continue;  // ↳ Wechselt zum nächsten Durchlauf
+            }  // ↳ Ende von Bedingung aim.Kind==Hud.AimKind.None||!Ui…
             // Einmal schaut die Probe weg: Das markierte Beet liegt dann außerhalb des Bildes.
-            if(!away&&aim.Kind==Hud.AimKind.Bed){
-                away=true;
-                World.Focus(WorldView.Locate(V.Market),25);
-                for(int i=0;i<240&&!Ui.PointerHidden;i++)yield return 0;
-                Must(Ui.PointerHidden&&!Ui.PointerBounds.HasArea(),"Beet außerhalb des Bildes bleibt markiert");
-                continue;
-            }
-            var box=Ui.PointerBounds;
-            string name=aim.Kind switch{Hud.AimKind.Control=>aim.Label,Hud.AimKind.Bed=>"Beet",_=>"Wiese"};
-            Must(aim.Caption!="","Ziel ohne Beschriftung · "+name);
-            decimal cash=V.F.Money;
-            if(aim.Kind==Hud.AimKind.Control&&Ui.HasAction(aim.Label))Must((Ui.ModeOf(aim.Label)&FaceMode.Attention)!=0,"Markierte Schaltfläche ohne Aufmerksamkeitsmarke · "+name);
-            if(aim.Kind==Hud.AimKind.Control)Must(Ui.Click(box.GetCenter()),"Markierte Schaltfläche reagiert nicht · "+name);
-            else Tap(box.GetCenter());
-            clicks++;
-            if(path.Count==0||path[^1]!=name)path.Add(name);
-            yield return 0;yield return 0;
-            if(name=="Fachmarkt bezahlen"){
-                spent+=cash-V.F.Money;
-                Must(spent>0&&V.PendingPurchase is {FromShop:true,Carrier:<0}&&!V.HasBought,"Bezahlung im Fachmarkt");
-                regions+=Ui.AuditPremium();
-            }else Must(V.F.Money==cash,"Die Führung hat gebucht · "+name);
-            if(name=="Einkauf radish")Must(Panel=="shop"&&V.PendingPurchase==null&&Ui.Pointer.Label=="Fachmarkt bezahlen","Der Preis öffnet nur den Fachmarkt");
-        }
-        Must(V.Established&&spent>0&&fetched&&shown>0&&V.HasBought&&V.F.Tiles.Count>=Valley.StarterBeds&&V.F.Stats["sold"]>=Valley.StarterSales&&waits>=5,"Kein laufender Hof über die markierten Ziele");
-        foreach(string must in new[]{"Beete","Wiese","Beete anlegen","Saatgut","Beet","Handel","Einkauf radish","Fachmarkt bezahlen","Abholung starten","Ausruhen","Ernten","Zum Markt bringen"})
-            Must(path.Contains(must),"Weg ohne "+must+" · "+string.Join(" › ",path));
-        for(int i=0;i<12&&V.Lesson!=null;i++)yield return 0;
-        NoteTime=0;yield return 0;yield return 0;
-        var done=V.HelpState;
-        Must(V.Lesson==null&&done.Steps["grow"]==Valley.Courses["grow"].Steps.Length&&done.Progress("grow").Skipped==0,"Zweiter Lernweg endet nicht mit dem laufenden Hof");
-        Must(Ui.Celebrating&&Ui.HasAction("Aufbau Chronik")&&Ui.HasAction("Aufbau Möglichkeiten")&&Ui.HasAction("Aufbau Lernwege")&&Ui.HasAction("Aufbau schließen")&&
-            !Ui.HasAction("Erfolg Weg")&&Ui.Pointer.Kind==Hud.AimKind.None&&!Ui.HasAction("Nächster Schritt"),"Karte zum laufenden Hof");
-        regions+=Ui.AuditPremium();
-        decimal settled=V.F.Money;
-        int day=V.F.Day;
-        Hit("Aufbau Chronik");yield return 0;yield return 0;
-        Must(Panel=="ledger"&&!Ui.Celebrating&&V.F.Money==settled,"Karte öffnet die Hofchronik");
-        Open("");NoteTime=0;yield return 0;yield return 0;
+            if(!away&&aim.Kind==Hud.AimKind.Bed){  // ↳ Führt den Zweig aus, wenn !away&&aim.Kind==Hud.AimKind.Bed
+                away=true;  // ↳ Setzt away auf true
+                World.Focus(WorldView.Locate(V.Market),25);  // ↳ Ruft World.Focus auf
+                for(int i=0;i<240&&!Ui.PointerHidden;i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<240&&!Ui.PointerHidden
+                Must(Ui.PointerHidden&&!Ui.PointerBounds.HasArea(),"Beet außerhalb des Bildes bleibt markiert");  // ↳ Prüft „Beet außerhalb des Bildes bleibt markiert“
+                continue;  // ↳ Wechselt zum nächsten Durchlauf
+            }  // ↳ Ende von Bedingung !away&&aim.Kind==Hud.AimKind.Bed
+            var box=Ui.PointerBounds;  // ↳ Initialisiert box mit Ui.PointerBounds
+            string name=aim.Kind switch{Hud.AimKind.Control=>aim.Label,Hud.AimKind.Bed=>"Beet",_=>"Wiese"};  // ↳ Initialisiert name mit den passenden Fall für aim.Kind
+            Must(aim.Caption!="","Ziel ohne Beschriftung · "+name);  // ↳ Prüft aim.Caption!=""
+            decimal cash=V.F.Money;  // ↳ Initialisiert cash mit V.F.Money
+            if(aim.Kind==Hud.AimKind.Control&&Ui.HasAction(aim.Label))Must((Ui.ModeOf(aim.Label)&FaceMode.Attention)!=0,"Markierte Schaltfläche ohne Aufmerksamkeitsmarke · "+name);  // ↳ Prüft (Ui.ModeOf(aim.Label)&FaceMode…, falls aim.Kind==Hud.AimKind.Control&&Ui…
+            if(aim.Kind==Hud.AimKind.Control)Must(Ui.Click(box.GetCenter()),"Markierte Schaltfläche reagiert nicht · "+name);  // ↳ Prüft Ui.Click(box.GetCenter()), falls aim.Kind==Hud.AimKind.Control
+            else Tap(box.GetCenter());  // ↳ Führt den Alternativzweig aus
+            clicks++;  // ↳ Erhöht clicks um eins
+            if(path.Count==0||path[^1]!=name)path.Add(name);  // ↳ Ergänzt name in path, falls path.Count==0||path[^1]!=name
+            yield return 0;yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
+            if(name=="Fachmarkt bezahlen"){  // ↳ Führt den Zweig aus, wenn name=="Fachmarkt bezahlen"
+                spent+=cash-V.F.Money;  // ↳ Ergänzt spent um cash-V.F.Money
+                Must(spent>0&&V.PendingPurchase is {FromShop:true,Carrier:<0}&&!V.HasBought,"Bezahlung im Fachmarkt");  // ↳ Prüft „Bezahlung im Fachmarkt“
+                regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+            }else Must(V.F.Money==cash,"Die Führung hat gebucht · "+name);  // ↳ Ende von Bedingung name=="Fachmarkt bezahlen"
+            if(name=="Einkauf radish")Must(Panel=="shop"&&V.PendingPurchase==null&&Ui.Pointer.Label=="Fachmarkt bezahlen","Der Preis öffnet nur den Fachmarkt");  // ↳ Prüft „Der Preis öffnet nur den Fachmarkt“, falls name=="Einkauf radish"
+        }  // ↳ Ende von Zählschleife
+        Must(V.Established&&spent>0&&fetched&&shown>0&&V.HasBought&&V.F.Tiles.Count>=Valley.StarterBeds&&V.F.Stats["sold"]>=Valley.StarterSales&&waits>=5,"Kein laufender Hof über die markierten Ziele");  // ↳ Prüft „Kein laufender Hof über die markierten Ziele“
+        foreach(string must in new[]{"Beete","Wiese","Beete anlegen","Saatgut","Beet","Handel","Einkauf radish","Fachmarkt bezahlen","Abholung starten","Ausruhen","Ernten","Zum Markt bringen"})  // ↳ Verarbeitet jedes must aus new[]{"Beete","Wiese","Beete anlegen"…
+            Must(path.Contains(must),"Weg ohne "+must+" · "+string.Join(" › ",path));  // ↳ Prüft path.Contains(must)
+        for(int i=0;i<12&&V.Lesson!=null;i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<12&&V.Lesson!=null
+        NoteTime=0;yield return 0;yield return 0;  // ↳ Setzt NoteTime auf 0
+        var done=V.HelpState;  // ↳ Initialisiert done mit V.HelpState
+        Must(V.Lesson==null&&done.Steps["grow"]==Valley.Courses["grow"].Steps.Length&&done.Progress("grow").Skipped==0,"Zweiter Lernweg endet nicht mit dem laufenden Hof");  // ↳ Prüft „Zweiter Lernweg endet nicht mit dem laufenden Hof“
+        Must(Ui.Celebrating&&Ui.HasAction("Aufbau Chronik")&&Ui.HasAction("Aufbau Möglichkeiten")&&Ui.HasAction("Aufbau Lernwege")&&Ui.HasAction("Aufbau schließen")&&  // ↳ Prüft „Karte zum laufenden Hof“
+            !Ui.HasAction("Erfolg Weg")&&Ui.Pointer.Kind==Hud.AimKind.None&&!Ui.HasAction("Nächster Schritt"),"Karte zum laufenden Hof");  // ↳ Ergänzt die Argumente von Must
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        decimal settled=V.F.Money;  // ↳ Initialisiert settled mit V.F.Money
+        int day=V.F.Day;  // ↳ Initialisiert day mit V.F.Day
+        Hit("Aufbau Chronik");yield return 0;yield return 0;  // ↳ Löst „Aufbau Chronik“ im Test aus
+        Must(Panel=="ledger"&&!Ui.Celebrating&&V.F.Money==settled,"Karte öffnet die Hofchronik");  // ↳ Prüft „Karte öffnet die Hofchronik“
+        Open("");NoteTime=0;yield return 0;yield return 0;  // ↳ Ruft Open mit "" auf
         // Der Zeiger endet mit dem Hofaufbau. Die Zeile bleibt und nennt, was heute am Hof ansteht.
-        var today=V.NextStep();
-        Must(!Ui.Celebrating&&!Ui.HasAction("Aufbau Chronik")&&Ui.Pointer.Kind==Hud.AimKind.None&&!Ui.StartGuided&&Ui.StartLine==today.Title&&
-            (today.Waiting||Ui.StartHead=="HEUTE AM HOF"&&Ui.HasAction("Nächster Schritt")),"Zeile nach dem Hofaufbau · "+Ui.StartHead+" · "+Ui.StartLine);
+        var today=V.NextStep();  // ↳ Initialisiert today mit V.NextStep()
+        Must(!Ui.Celebrating&&!Ui.HasAction("Aufbau Chronik")&&Ui.Pointer.Kind==Hud.AimKind.None&&!Ui.StartGuided&&Ui.StartLine==today.Title&&  // ↳ Prüft !Ui.Celebrating&&!Ui.HasAction…
+            (today.Waiting||Ui.StartHead=="HEUTE AM HOF"&&Ui.HasAction("Nächster Schritt")),"Zeile nach dem Hofaufbau · "+Ui.StartHead+" · "+Ui.StartLine);  // ↳ Ergänzt die Argumente von Must
         // Gespeichert und geladen: Der Hof gilt weiter als eingespielt, die Karte kehrt nicht zurück, die Zeile nennt denselben Schritt.
-        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;yield return 0;
-        Must(V.Established&&!Ui.Celebrating&&V.NextStep()==today&&Ui.StartLine==today.Title,"Laufender Hof nach dem Laden · "+Ui.StartLine);
-        foreach(var frame in RoutineChecks())yield return frame;
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;yield return 0;  // ↳ Ruft LoadWorld auf
+        Must(V.Established&&!Ui.Celebrating&&V.NextStep()==today&&Ui.StartLine==today.Title,"Laufender Hof nach dem Laden · "+Ui.StartLine);  // ↳ Prüft V.Established&&!Ui…
+        foreach(var frame in RoutineChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus RoutineChecks()
 
         // Frei gespielt: Ohne Lernweg führt die Zeile durch denselben Abschnitt. Sie wählt Werkzeuge und öffnet Fenster, mehr nicht.
-        LoadWorld(Valley.Create(263));Open("");yield return 0;yield return 0;
-        Hit("Einstieg frei");yield return 0;yield return 0;
-        for(int guard=0;guard<60&&!V.HasSold;guard++)Obey(V.NextStep());
-        Must(V.HasSold&&V.HelpState.Course=="","Freier Hof ohne ersten Verkauf");
-        NoteTime=0;yield return 0;yield return 0;
-        Must(Ui.Celebrating&&!Ui.HasAction("Nächster Schritt")&&Ui.StartLine=="","Erfolgskarte im freien Spiel");
-        Hit("Erfolg schließen");yield return 0;yield return 0;
-        Must(!Ui.Celebrating&&Ui.StartLine=="Lege 2 weitere Beete an"&&Ui.StartHead=="BEETE 1/3   ·   EINKAUF 0/1   ·   VERKAUFT 1/4"&&
-            Ui.HasAction("Nächster Schritt")&&Ui.HasAction("Einstieg zeigen")&&Ui.HasAction("Schritt ausblenden")&&Ui.Pointer.Kind==Hud.AimKind.None,
-            "Zeile nach dem ersten Verkauf · "+Ui.StartLine+" · "+Ui.StartHead);
-        regions+=Ui.AuditPremium();
-        decimal free=V.F.Money;
-        Hit("Nächster Schritt");yield return 0;yield return 0;
-        Must(Tool=="hoe"&&Draft==null&&!V.Busy&&V.F.Tiles.Count==1&&V.F.Money==free,"Die Zeile legt kein Beet an");
-        Open("");SwitchTool("look");yield return 0;yield return 0;
-        for(int guard=0;guard<60&&V.NextStep().Stage!=StartStage.Buy;guard++)Obey(V.NextStep());
-        var buy=V.NextStep();
-        NoteTime=0;Open("");SwitchTool("look");yield return 0;yield return 0;
-        Must(buy is {Stage:StartStage.Buy,Item:"radish"}&&Ui.StartLine=="Kaufe Saatgut nach"&&Ui.StartHead=="✓ BEETE   ·   EINKAUF 0/1   ·   VERKAUFT 1/4"&&Ui.HasAction("Nächster Schritt"),
-            "Zeile zum Einkauf · "+buy.Stage+" · "+Ui.StartLine+" · "+Ui.StartHead);
+        LoadWorld(Valley.Create(263));Open("");yield return 0;yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
+        Hit("Einstieg frei");yield return 0;yield return 0;  // ↳ Löst „Einstieg frei“ im Test aus
+        for(int guard=0;guard<60&&!V.HasSold;guard++)Obey(V.NextStep());  // ↳ Wiederholt den Schritt, solange guard<60&&!V.HasSold
+        Must(V.HasSold&&V.HelpState.Course=="","Freier Hof ohne ersten Verkauf");  // ↳ Prüft „Freier Hof ohne ersten Verkauf“
+        NoteTime=0;yield return 0;yield return 0;  // ↳ Setzt NoteTime auf 0
+        Must(Ui.Celebrating&&!Ui.HasAction("Nächster Schritt")&&Ui.StartLine=="","Erfolgskarte im freien Spiel");  // ↳ Prüft „Erfolgskarte im freien Spiel“
+        Hit("Erfolg schließen");yield return 0;yield return 0;  // ↳ Löst „Erfolg schließen“ im Test aus
+        Must(!Ui.Celebrating&&Ui.StartLine=="Lege 2 weitere Beete an"&&Ui.StartHead=="BEETE 1/3   ·   EINKAUF 0/1   ·   VERKAUFT 1/4"&&  // ↳ Prüft !Ui.Celebrating&&Ui.StartLine=…
+            Ui.HasAction("Nächster Schritt")&&Ui.HasAction("Einstieg zeigen")&&Ui.HasAction("Schritt ausblenden")&&Ui.Pointer.Kind==Hud.AimKind.None,  // ↳ Ruft Ui.HasAction mit "Nächster Schritt" auf
+            "Zeile nach dem ersten Verkauf · "+Ui.StartLine+" · "+Ui.StartHead);  // ↳ Übergibt "Zeile nach dem ersten Verkauf · "+Ui…
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        decimal free=V.F.Money;  // ↳ Initialisiert free mit V.F.Money
+        Hit("Nächster Schritt");yield return 0;yield return 0;  // ↳ Löst „Nächster Schritt“ im Test aus
+        Must(Tool=="hoe"&&Draft==null&&!V.Busy&&V.F.Tiles.Count==1&&V.F.Money==free,"Die Zeile legt kein Beet an");  // ↳ Prüft „Die Zeile legt kein Beet an“
+        Open("");SwitchTool("look");yield return 0;yield return 0;  // ↳ Ruft Open mit "" auf
+        for(int guard=0;guard<60&&V.NextStep().Stage!=StartStage.Buy;guard++)Obey(V.NextStep());  // ↳ Wiederholt den Schritt, solange guard<60&&V.NextStep().Stage!=StartStage…
+        var buy=V.NextStep();  // ↳ Initialisiert buy mit V.NextStep()
+        NoteTime=0;Open("");SwitchTool("look");yield return 0;yield return 0;  // ↳ Setzt NoteTime auf 0
+        Must(buy is {Stage:StartStage.Buy,Item:"radish"}&&Ui.StartLine=="Kaufe Saatgut nach"&&Ui.StartHead=="✓ BEETE   ·   EINKAUF 0/1   ·   VERKAUFT 1/4"&&Ui.HasAction("Nächster Schritt"),  // ↳ Prüft buy is {Stage:StartStage.Buy…
+            "Zeile zum Einkauf · "+buy.Stage+" · "+Ui.StartLine+" · "+Ui.StartHead);  // ↳ Übergibt "Zeile zum Einkauf · "+buy.Stage+" · "+Ui…
         // Knappe Kasse: Die Zeile legt nur auf die Liste, was sich bezahlen lässt. „Direkt bestellen“ bleibt damit frei.
-        var roomy=ValleyStore.Encode(V);
-        foreach(string key in V.F.Seeds.Keys.ToList())V.F.Seeds[key]=0;
-        V.F.Money=V.ShelfPrice("radish",2);
-        var scant=V.NextStep();
-        yield return 0;yield return 0;
-        Must(scant is {Stage:StartStage.Buy,Item:"radish",Units:2}&&V.F.Tiles.Count==Valley.StarterBeds&&Ui.HasAction("Nächster Schritt"),
-            "Kaufmenge bei knapper Kasse · "+scant.Stage+" · "+scant.Units);
-        Hit("Nächster Schritt");yield return 0;yield return 0;
-        Must(Panel=="shop"&&Ui.HasAction("Fachmarkt bezahlen")&&Ui.HasAction("Position radish")&&V.PendingPurchase==null,"Entwurf über der Kasse");
-        Hit("Fachmarkt bezahlen");yield return 0;yield return 0;
-        Must(V.PendingPurchase is {FromShop:true} small&&small.Total()==scant.Units&&V.F.Money==0,"Bestellung bei knapper Kasse");
-        LoadWorld(ValleyStore.Decode(roomy));Open("");SwitchTool("look");
-        NoteTime=0;yield return 0;yield return 0;
-        Must(V.NextStep()==buy&&V.PendingPurchase==null&&Ui.StartLine=="Kaufe Saatgut nach"&&Ui.HasAction("Nächster Schritt"),"Stand nach der Kassenprobe · "+Ui.StartLine);
-        free=V.F.Money;
-        Hit("Nächster Schritt");yield return 0;yield return 0;
-        Must(Panel=="shop"&&Ui.HasAction("Fachmarkt bezahlen")&&Ui.HasAction("Position radish")&&V.PendingPurchase==null&&V.F.Money==free&&!V.Busy,"Die Zeile kauft nicht selbst");
-        regions+=Ui.AuditPremium();
-        Hit("Fachmarkt bezahlen");yield return 0;yield return 0;
-        Must(V.PendingPurchase is {FromShop:true,Carrier:<0} order&&order.Total()==buy.Units&&V.F.Money<free&&Ui.HasAction("Abholung starten"),"Bezahlen mit dem eigenen Klick");
-        Must(News.First(n=>n.Text.StartsWith("Bezahlt ·")) is {Kind:BulletinKind.Market,Read:true},"Eigene Bezahlung zählt als ungelesene Meldung");
+        var roomy=ValleyStore.Encode(V);  // ↳ Initialisiert roomy mit ValleyStore.Encode(V)
+        foreach(string key in V.F.Seeds.Keys.ToList())V.F.Seeds[key]=0;  // ↳ Verarbeitet jedes key aus V.F.Seeds.Keys.ToList()
+        V.F.Money=V.ShelfPrice("radish",2);  // ↳ Setzt V.F.Money auf V.ShelfPrice("radish",2)
+        var scant=V.NextStep();  // ↳ Initialisiert scant mit V.NextStep()
+        yield return 0;yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
+        Must(scant is {Stage:StartStage.Buy,Item:"radish",Units:2}&&V.F.Tiles.Count==Valley.StarterBeds&&Ui.HasAction("Nächster Schritt"),  // ↳ Prüft scant is {Stage:StartStage.Buy…
+            "Kaufmenge bei knapper Kasse · "+scant.Stage+" · "+scant.Units);  // ↳ Übergibt "Kaufmenge bei knapper Kasse · "+scant…
+        Hit("Nächster Schritt");yield return 0;yield return 0;  // ↳ Löst „Nächster Schritt“ im Test aus
+        Must(Panel=="shop"&&Ui.HasAction("Fachmarkt bezahlen")&&Ui.HasAction("Position radish")&&V.PendingPurchase==null,"Entwurf über der Kasse");  // ↳ Prüft „Entwurf über der Kasse“
+        Hit("Fachmarkt bezahlen");yield return 0;yield return 0;  // ↳ Löst „Fachmarkt bezahlen“ im Test aus
+        Must(V.PendingPurchase is {FromShop:true} small&&small.Total()==scant.Units&&V.F.Money==0,"Bestellung bei knapper Kasse");  // ↳ Prüft „Bestellung bei knapper Kasse“
+        LoadWorld(ValleyStore.Decode(roomy));Open("");SwitchTool("look");  // ↳ Ruft LoadWorld auf
+        NoteTime=0;yield return 0;yield return 0;  // ↳ Setzt NoteTime auf 0
+        Must(V.NextStep()==buy&&V.PendingPurchase==null&&Ui.StartLine=="Kaufe Saatgut nach"&&Ui.HasAction("Nächster Schritt"),"Stand nach der Kassenprobe · "+Ui.StartLine);  // ↳ Prüft V.NextStep()==buy&&V…
+        free=V.F.Money;  // ↳ Setzt free auf V.F.Money
+        Hit("Nächster Schritt");yield return 0;yield return 0;  // ↳ Löst „Nächster Schritt“ im Test aus
+        Must(Panel=="shop"&&Ui.HasAction("Fachmarkt bezahlen")&&Ui.HasAction("Position radish")&&V.PendingPurchase==null&&V.F.Money==free&&!V.Busy,"Die Zeile kauft nicht selbst");  // ↳ Prüft „Die Zeile kauft nicht selbst“
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Hit("Fachmarkt bezahlen");yield return 0;yield return 0;  // ↳ Löst „Fachmarkt bezahlen“ im Test aus
+        Must(V.PendingPurchase is {FromShop:true,Carrier:<0} order&&order.Total()==buy.Units&&V.F.Money<free&&Ui.HasAction("Abholung starten"),"Bezahlen mit dem eigenen Klick");  // ↳ Prüft „Bezahlen mit dem eigenen Klick“
+        Must(News.First(n=>n.Text.StartsWith("Bezahlt ·")) is {Kind:BulletinKind.Market,Read:true},"Eigene Bezahlung zählt als ungelesene Meldung");  // ↳ Prüft „Eigene Bezahlung zählt als ungelesene Meldung“
         // Mit bezahlter Ware gespeichert und geladen: Die Zeile führt weiter zur Abholung.
-        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;yield return 0;
-        Must(V.PendingPurchase!=null&&!Ui.Celebrating&&Ui.StartLine=="Hole deinen Einkauf ab"&&Ui.HasAction("Nächster Schritt"),"Abholung nach dem Laden · "+Ui.StartLine);
-        Hit("Nächster Schritt");yield return 0;yield return 0;
-        Must(Panel=="shop"&&Ui.HasAction("Abholung starten")&&V.PendingPurchase is {Carrier:<0}&&!V.Busy,"Die Zeile startet keine Abholung");
-        Hit("Abholung starten");yield return 0;
-        NoteTime=0;yield return 0;yield return 0;
-        Must(V.Busy&&Panel==""&&Ui.StartLine==V.Player.Name+" holt den Einkauf"&&!Ui.HasAction("Nächster Schritt"),"Abholung ohne Wartehinweis · "+Ui.StartLine);
-        PassTime();NoteTime=0;yield return 0;yield return 0;
-        Must(V.HasBought&&V.PendingPurchase==null&&Ui.StartHead.StartsWith("✓ BEETE   ·   ✓ EINKAUF"),"Einkauf am Haus · "+Ui.StartHead);
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;yield return 0;  // ↳ Ruft LoadWorld auf
+        Must(V.PendingPurchase!=null&&!Ui.Celebrating&&Ui.StartLine=="Hole deinen Einkauf ab"&&Ui.HasAction("Nächster Schritt"),"Abholung nach dem Laden · "+Ui.StartLine);  // ↳ Prüft V.PendingPurchase!=null&&!Ui…
+        Hit("Nächster Schritt");yield return 0;yield return 0;  // ↳ Löst „Nächster Schritt“ im Test aus
+        Must(Panel=="shop"&&Ui.HasAction("Abholung starten")&&V.PendingPurchase is {Carrier:<0}&&!V.Busy,"Die Zeile startet keine Abholung");  // ↳ Prüft „Die Zeile startet keine Abholung“
+        Hit("Abholung starten");yield return 0;  // ↳ Löst „Abholung starten“ im Test aus
+        NoteTime=0;yield return 0;yield return 0;  // ↳ Setzt NoteTime auf 0
+        Must(V.Busy&&Panel==""&&Ui.StartLine==V.Player.Name+" holt den Einkauf"&&!Ui.HasAction("Nächster Schritt"),"Abholung ohne Wartehinweis · "+Ui.StartLine);  // ↳ Prüft V.Busy&&Panel==""&&Ui.StartLine=…
+        PassTime();NoteTime=0;yield return 0;yield return 0;  // ↳ Ruft PassTime auf
+        Must(V.HasBought&&V.PendingPurchase==null&&Ui.StartHead.StartsWith("✓ BEETE   ·   ✓ EINKAUF"),"Einkauf am Haus · "+Ui.StartHead);  // ↳ Prüft V.HasBought&&V.PendingPurchase=…
         // Die Zeile lässt sich abschalten. Der Hinweis nennt, wo sie wieder eingeschaltet wird, und die Wahl bleibt im Spielstand.
-        Hit("Schritt ausblenden");yield return 0;
-        Must(!V.HelpState.Prompt&&Note.Contains("Unterstützung")&&ValleyStore.Decode(ValleyStore.Encode(V)).HelpState is {Prompt:false,Level:HelpLevel.Individuell},"Zeile abschalten");
-        NoteTime=0;yield return 0;yield return 0;
-        Must(Ui.StartLine==""&&!Ui.HasAction("Nächster Schritt")&&!Ui.HasAction("Schritt ausblenden"),"Abgeschaltete Zeile bleibt stehen");
-        UpdateGuidance(()=>V.ConfigureGuide(V.HelpState with{Prompt=true}));yield return 0;yield return 0;
-        Must(Ui.HasAction("Nächster Schritt")&&Ui.StartLine==V.NextStep().Title,"Zeile wieder eingeschaltet");
-        GD.Print($"OK HOFAUFBAU 3D · {clicks} Klicks nur auf markierte Ziele · {string.Join(" › ",path)} · verdecktes Beet {shown}-mal gezeigt · Einkauf {Euro.Show(spent)} · ",
-            $"Kasse {Euro.Show(start)} → {Euro.Show(settled)} an Tag {day} · {regions} Bedienziele ohne Überlagerung · ",
-            "zweiter Lernweg, Karte zum laufenden Hof, freie Zeile mit Zielen, Fachmarkt und Abholung nur als Fenster, Kaufmenge bei knapper Kasse, Speichern und Laden, Zeile abschaltbar");
-    }
-}
+        Hit("Schritt ausblenden");yield return 0;  // ↳ Löst „Schritt ausblenden“ im Test aus
+        Must(!V.HelpState.Prompt&&Note.Contains("Unterstützung")&&ValleyStore.Decode(ValleyStore.Encode(V)).HelpState is {Prompt:false,Level:HelpLevel.Individuell},"Zeile abschalten");  // ↳ Prüft „Zeile abschalten“
+        NoteTime=0;yield return 0;yield return 0;  // ↳ Setzt NoteTime auf 0
+        Must(Ui.StartLine==""&&!Ui.HasAction("Nächster Schritt")&&!Ui.HasAction("Schritt ausblenden"),"Abgeschaltete Zeile bleibt stehen");  // ↳ Prüft „Abgeschaltete Zeile bleibt stehen“
+        UpdateGuidance(()=>V.ConfigureGuide(V.HelpState with{Prompt=true}));yield return 0;yield return 0;  // ↳ Ruft UpdateGuidance auf
+        Must(Ui.HasAction("Nächster Schritt")&&Ui.StartLine==V.NextStep().Title,"Zeile wieder eingeschaltet");  // ↳ Prüft „Zeile wieder eingeschaltet“
+        GD.Print($"OK HOFAUFBAU 3D · {clicks} Klicks nur auf markierte Ziele · {string.Join(" › ",path)} · verdecktes Beet {shown}-mal gezeigt · Einkauf {Euro.Show(spent)} · ",  // ↳ Gibt $"OK HOFAUFBAU 3D · {clicks}… aus
+            $"Kasse {Euro.Show(start)} → {Euro.Show(settled)} an Tag {day} · {regions} Bedienziele ohne Überlagerung · ",  // ↳ Übergibt $"Kasse {Euro.Show(start)} → {Euro.Show…
+            "zweiter Lernweg, Karte zum laufenden Hof, freie Zeile mit Zielen, Fachmarkt und Abholung nur als Fenster, Kaufmenge bei knapper Kasse, Speichern und Laden, Zeile abschaltbar");  // ↳ Übergibt "zweiter Lernweg, Karte zum laufenden Hof,…
+    }  // ↳ Ende von GrowthChecks
+}  // ↳ Ende von Main

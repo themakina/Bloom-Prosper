@@ -1,112 +1,112 @@
-"""Bloom Studio. Audit the source names, edit a copy and run the real simulator in isolation."""
-import argparse, csv, io, json, re, shutil, subprocess as sp, tempfile
-from pathlib import Path
-from decimal import Decimal
-ROOT = Path(__file__).resolve().parents[2]
-DOC = ROOT / 'docs/Weitental2'
-SRC = ROOT / 'native/TalCore/Flora'
-OUT = DOC / 'Pflanzenbestand.tsv'
+"""Bloom Studio. Audit the source names, edit a copy and run the real simulator in isolation."""  # ↳ Ergänzt den aktuellen Ausdruck um """Bloom Studio. Audit the source…
+import argparse, csv, io, json, re, shutil, subprocess as sp, tempfile  # ↳ Bindet argparse, csv, io, json, re, shutil, subprocess… ein.
+from pathlib import Path  # ↳ Bindet pathlib import Path ein.
+from decimal import Decimal  # ↳ Bindet decimal import Decimal ein.
+ROOT = Path(__file__).resolve().parents[2]  # ↳ Setzt ROOT auf Path(__file__).resolve().parents[2…
+DOC = ROOT / 'docs/Weitental2'  # ↳ Setzt DOC auf ROOT / 'docs/Weitental2'
+SRC = ROOT / 'native/TalCore/Flora'  # ↳ Setzt SRC auf ROOT / 'native/TalCore/Flora'
+OUT = DOC / 'Pflanzenbestand.tsv'  # ↳ Setzt OUT auf DOC / 'Pflanzenbestand.tsv'
 
-def require(cond, msg):
-    if not cond:
-        raise ValueError(msg)
+def require(cond, msg):  # ↳ Definiert die Funktion require
+    if not cond:  # ↳ Prüft die Bedingung not cond
+        raise ValueError(msg)  # ↳ Bricht mit ValueError(msg) ab.
 
-def records(name):
-    with (SRC/(name+'.psv')).open(encoding='utf-8') as f:
-        rows = list(csv.reader(f, delimiter='|'))
-    items = {r[0]:r[1:] for r in rows[1:]}
-    require(all(len(r)==len(rows[0]) and r[0] for r in rows) and len(items)==len(rows)-1, name)
-    return items
+def records(name):  # ↳ Definiert die Funktion records
+    with (SRC/(name+'.psv')).open(encoding='utf-8') as f:  # ↳ Begrenzt die Lebensdauer von (SRC/(name+'.psv')).open(encoding='utf-8') as f
+        rows = list(csv.reader(f, delimiter='|'))  # ↳ Setzt rows auf list(csv.reader(f, delimiter='|'))
+    items = {r[0]:r[1:] for r in rows[1:]}  # ↳ Setzt items auf {r[0]:r[1:] for r in rows[1:]}
+    require(all(len(r)==len(rows[0]) and r[0] for r in rows) and len(items)==len(rows)-1, name)  # ↳ Prüft die Voraussetzung all(len(r)==len(rows[0]) and r[0] for r in…
+    return items  # ↳ Liefert items
 
-def table():
-    raw = (DOC/'BOTANIK_AUFTRAG.md').read_text(encoding='utf-8').split('\n## 2.')[0]
-    groups = re.findall(r'^### [A-Z]\s*\n(.+)\.$',raw,re.M)
-    requested = [label for g in groups for label in g.split(', ')] + re.findall(r'^- (.+)$',raw,re.M)
-    names, taxa, sources = map(records,['Namen','Taxa','Belege'])
-    require(len(names)==len(requested)==231 and all(names[f'FL-{i:03d}'][0]==label for i,label in enumerate(requested,1)), 'Originalwortlaut oder ID abweichend')
-    catalog = json.loads((SRC/'Kulturen.json').read_text(encoding='utf-8'))
-    crops = {p['ref']:p for p in catalog['crops']}
-    require(len(crops)==len(catalog['crops']) and crops.keys()<=names.keys(),'Profilbezug')
-    stream=io.StringIO()
-    write=csv.writer(stream,delimiter='\t',lineterminator='\n').writerow
-    write('ID|Originalname|Gruppe|Taxon|Familie|Wissenschaftlicher Name|Rang|Suchnamen|Hinweis|Warnung|Stand der Quellen|Referenzen|Schema|Ausgabe|Spielprofil|Grafik|Prüfung|Produkt|Änderungspfad'.split('|'))
-    for code,(name,taxon,rank,alt,note,danger,evidence) in names.items():
-        group,family,latin=taxa[taxon]
-        p=crops.get(code,{})
-        new=bool(p.get('good'))
-        links=[sources[k][0] for k in evidence.split(',')]
-        require(not p or (evidence!='auftrag' and group=='Pflanze' and (not danger or code=='FL-025')), 'Sperre '+code)
-        state='Zuordnung vorläufig' if evidence=='auftrag' else 'Quellenbezug zum Namen oder Hinweis, fachliche Detailprüfung offen'
-        visual=p.get('model','Bestand' if p else 'Kein Anbaumodell')
-        test='Kulturfolge und Spielprobe' if new else 'Bestandsprofil' if p else 'Index und Anbausperre'
-        write([code,name,group,taxon,family,latin,rank,alt,note,danger,state,' · '.join(links),catalog['schema'],catalog['edition'],
-               p.get('key','Nur Lexikon'),visual,test,p.get('process',{}).get('name',''),'git log -S '+code+' -- native/TalCore/Flora'])
-    return stream.getvalue()
+def table():  # ↳ Definiert die Funktion table
+    raw = (DOC/'BOTANIK_AUFTRAG.md').read_text(encoding='utf-8').split('\n## 2.')[0]  # ↳ Setzt raw auf (DOC/'BOTANIK_AUFTRAG.md').read_te…
+    groups = re.findall(r'^### [A-Z]\s*\n(.+)\.$',raw,re.M)  # ↳ Setzt groups auf re.findall(r'^###…
+    requested = [label for g in groups for label in g.split(', ')] + re.findall(r'^- (.+)$',raw,re.M)  # ↳ Setzt requested auf [label for g in groups for label…
+    names, taxa, sources = map(records,['Namen','Taxa','Belege'])  # ↳ Ergänzt table um names, taxa, sources =…
+    require(len(names)==len(requested)==231 and all(names[f'FL-{i:03d}'][0]==label for i,label in enumerate(requested,1)), 'Originalwortlaut oder ID abweichend')  # ↳ Prüft die Voraussetzung len(names)==len(requested)==231 and…
+    catalog = json.loads((SRC/'Kulturen.json').read_text(encoding='utf-8'))  # ↳ Setzt catalog auf json.loads((SRC/'Kulturen.json').r…
+    crops = {p['ref']:p for p in catalog['crops']}  # ↳ Setzt crops auf {p['ref']:p for p in…
+    require(len(crops)==len(catalog['crops']) and crops.keys()<=names.keys(),'Profilbezug')  # ↳ Prüft die Voraussetzung len(crops)==len(catalog['crops']) and…
+    stream=io.StringIO()  # ↳ Setzt stream auf io.StringIO()
+    write=csv.writer(stream,delimiter='\t',lineterminator='\n').writerow  # ↳ Setzt write auf csv.writer(stream,delimiter='\t',l…
+    write('ID|Originalname|Gruppe|Taxon|Familie|Wissenschaftlicher Name|Rang|Suchnamen|Hinweis|Warnung|Stand der Quellen|Referenzen|Schema|Ausgabe|Spielprofil|Grafik|Prüfung|Produkt|Änderungspfad'.split('|'))  # ↳ Ruft write auf.
+    for code,(name,taxon,rank,alt,note,danger,evidence) in names.items():  # ↳ Steuert die Schleife mit code,(name,taxon,rank,alt,note,danger,evidence)…
+        group,family,latin=taxa[taxon]  # ↳ Ergänzt table um group,family,latin=taxa[taxon]
+        p=crops.get(code,{})  # ↳ Setzt p auf crops.get(code,{})
+        new=bool(p.get('good'))  # ↳ Setzt new auf bool(p.get('good'))
+        links=[sources[k][0] for k in evidence.split(',')]  # ↳ Setzt links auf [sources[k][0] for k in…
+        require(not p or (evidence!='auftrag' and group=='Pflanze' and (not danger or code=='FL-025')), 'Sperre '+code)  # ↳ Prüft die Voraussetzung not p or (evidence!='auftrag' and…
+        state='Zuordnung vorläufig' if evidence=='auftrag' else 'Quellenbezug zum Namen oder Hinweis, fachliche Detailprüfung offen'  # ↳ Setzt state auf 'Zuordnung vorläufig' if…
+        visual=p.get('model','Bestand' if p else 'Kein Anbaumodell')  # ↳ Setzt visual auf p.get('model','Bestand' if p else…
+        test='Kulturfolge und Spielprobe' if new else 'Bestandsprofil' if p else 'Index und Anbausperre'  # ↳ Setzt test auf 'Kulturfolge und Spielprobe' if…
+        write([code,name,group,taxon,family,latin,rank,alt,note,danger,state,' · '.join(links),catalog['schema'],catalog['edition'],  # ↳ Ruft write auf.
+               p.get('key','Nur Lexikon'),visual,test,p.get('process',{}).get('name',''),'git log -S '+code+' -- native/TalCore/Flora'])  # ↳ Ruft p.get auf.
+    return stream.getvalue()  # ↳ Liefert stream.getvalue()
 
-def draft(doc, edits):
-    bounds={'good.seed':(Decimal('0.01'),200),'good.base':(Decimal('0.01'),200),
-            'good.across':(2,6),'good.rows':(2,6),'good.days':(2,40),'good.water':(1,80),
-            'good.yield':(1,4),'good.n':(1,60),'good.p':(1,60),'good.k':(1,60),
-            'height':(5,1000),'root':(1,3),'peak':(1,80),'emergence':(1,80),'keep':(1,90)}
-    profiles = {p['key']:p for p in doc['crops'] if 'good' in p}
-    for key,field,text in edits:
-        require(key in profiles and field in bounds, 'Unbekannte Kultur oder Feld')
-        number=Decimal(text.replace(',','.'))
-        lo,hi=bounds[field]
-        money=field in ('good.seed','good.base')
-        require(number.is_finite() and lo<=number<=hi and number==number.quantize(Decimal('.01') if money else Decimal('1')),field+' außerhalb des Bereichs oder zu viele Stellen')
-        p=profiles[key]
-        target=p['good'] if field.startswith('good.') else p
-        target[field.split('.')[-1]]=float(number) if money else int(number)
-    for p in profiles.values():
-        g=p['good']
-        require(p['emergence']<=g['water']<=p['peak'] and g['regrow']<g['days'],'Wachstumsfolge '+p['key'])
-    return doc
+def draft(doc, edits):  # ↳ Definiert die Funktion draft
+    bounds={'good.seed':(Decimal('0.01'),200),'good.base':(Decimal('0.01'),200),  # ↳ Setzt bounds auf {'good.seed':(Decimal('0.01'),200)…
+            'good.across':(2,6),'good.rows':(2,6),'good.days':(2,40),'good.water':(1,80),  # ↳ Legt den Eintrag good.across fest.
+            'good.yield':(1,4),'good.n':(1,60),'good.p':(1,60),'good.k':(1,60),  # ↳ Legt den Eintrag good.yield fest.
+            'height':(5,1000),'root':(1,3),'peak':(1,80),'emergence':(1,80),'keep':(1,90)}  # ↳ Legt den Eintrag height fest.
+    profiles = {p['key']:p for p in doc['crops'] if 'good' in p}  # ↳ Setzt profiles auf {p['key']:p for p in doc['crops']…
+    for key,field,text in edits:  # ↳ Steuert die Schleife mit key,field,text in edits
+        require(key in profiles and field in bounds, 'Unbekannte Kultur oder Feld')  # ↳ Prüft die Voraussetzung key in profiles and field in bounds…
+        number=Decimal(text.replace(',','.'))  # ↳ Setzt number auf Decimal(text.replace(',','.'))
+        lo,hi=bounds[field]  # ↳ Ergänzt draft um lo,hi=bounds[field]
+        money=field in ('good.seed','good.base')  # ↳ Setzt money auf field in ('good.seed','good.base')
+        require(number.is_finite() and lo<=number<=hi and number==number.quantize(Decimal('.01') if money else Decimal('1')),field+' außerhalb des Bereichs oder zu viele Stellen')  # ↳ Prüft die Voraussetzung number.is_finite() and lo<=number<=hi and…
+        p=profiles[key]  # ↳ Setzt p auf profiles[key]
+        target=p['good'] if field.startswith('good.') else p  # ↳ Setzt target auf p['good'] if…
+        target[field.split('.')[-1]]=float(number) if money else int(number)  # ↳ Ergänzt draft um target[field.split('.')[-1]]=float(n…
+    for p in profiles.values():  # ↳ Steuert die Schleife mit p in profiles.values()
+        g=p['good']  # ↳ Setzt g auf p['good']
+        require(p['emergence']<=g['water']<=p['peak'] and g['regrow']<g['days'],'Wachstumsfolge '+p['key'])  # ↳ Prüft die Voraussetzung p['emergence']<=g['water']<=p['peak'] and…
+    return doc  # ↳ Liefert doc
 
-def trial(doc):
+def trial(doc):  # ↳ Definiert die Funktion trial
     # No edits to the live content, .NET build products or save files.
-    with tempfile.TemporaryDirectory() as d:
-        path=Path(d)
-        shutil.copy(ROOT/'native/Directory.Build.props',path)
-        for folder in ('Core','TalCore','TalTests'):
-            shutil.copytree(ROOT/'native'/folder,path/folder,ignore=shutil.ignore_patterns('bin','obj'))
-        (path/'TalCore/Flora/Kulturen.json').write_text(json.dumps(doc,ensure_ascii=False,indent=2),encoding='utf-8')
-        sp.run(['dotnet','build','TalTests','-c','Release','-m:1','-v:q','-p:UseSharedCompilation=false'],cwd=path,check=True)
-        log=sp.check_output(['dotnet','TalTests/bin/Release/net11.0/Tal.Tests.dll','--flora-years','1'],cwd=path,text=True)
-        results=[json.loads(line) for line in log.splitlines()]
-        require(len(results)==11 and all(r['loads']==1 for r in results),'Jahresprobe')
-        for r in results:
-            print(r['crop'],r['units'],'Stück',r['litres'],'l',f"{r['balance']:.2f}",'EUR')
+    with tempfile.TemporaryDirectory() as d:  # ↳ Begrenzt die Lebensdauer von tempfile.TemporaryDirectory() as d
+        path=Path(d)  # ↳ Setzt path auf Path(d)
+        shutil.copy(ROOT/'native/Directory.Build.props',path)  # ↳ Ruft shutil.copy auf.
+        for folder in ('Core','TalCore','TalTests'):  # ↳ Steuert die Schleife mit folder in ('Core','TalCore','TalTests')
+            shutil.copytree(ROOT/'native'/folder,path/folder,ignore=shutil.ignore_patterns('bin','obj'))  # ↳ Ruft shutil.copytree auf.
+        (path/'TalCore/Flora/Kulturen.json').write_text(json.dumps(doc,ensure_ascii=False,indent=2),encoding='utf-8')  # ↳ Ergänzt trial um (path/'TalCore/Flora/Kulturen.json')…
+        sp.run(['dotnet','build','TalTests','-c','Release','-m:1','-v:q','-p:UseSharedCompilation=false'],cwd=path,check=True)  # ↳ Ruft sp.run auf.
+        log=sp.check_output(['dotnet','TalTests/bin/Release/net11.0/Tal.Tests.dll','--flora-years','1'],cwd=path,text=True)  # ↳ Setzt log auf sp.check_output(['dotnet','TalTest…
+        results=[json.loads(line) for line in log.splitlines()]  # ↳ Setzt results auf [json.loads(line) for line in…
+        require(len(results)==11 and all(r['loads']==1 for r in results),'Jahresprobe')  # ↳ Prüft die Voraussetzung len(results)==11 and all(r['loads']==1 for r in…
+        for r in results:  # ↳ Steuert die Schleife mit r in results
+            print(r['crop'],r['units'],'Stück',r['litres'],'l',f"{r['balance']:.2f}",'EUR')  # ↳ Gibt r['crop'],r['units'],'Stück',r['litres'],'l',f"{… aus.
 
-def main():
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--check',action='store_true',help='Daten und TSV vergleichen')
-    parser.add_argument('--export',action='store_true',help='Prüftabelle neu erzeugen')
-    parser.add_argument('--set',nargs=3,action='append',metavar=('KULTUR','FELD','WERT'))
-    parser.add_argument('--draft',type=Path,help='Neue JSON-Datei nach erfolgreichem Probelauf')
-    args=parser.parse_args()
-    require(bool(args.set)==bool(args.draft),'--set benötigt --draft und umgekehrt')
-    require(not (args.export and args.check),'Getrennt exportieren und prüfen')
-    lines=table()
-    if args.export:
-        OUT.write_bytes(lines.encode('utf-8'))
-    else:
-        require(OUT.read_text(encoding='utf-8')==lines,'Prüftabelle neu erzeugen')
-    print('OK Botanik · alle 231 Originalnamen, Quellbezüge, Freigaben und Taxonverweise')
-    raw=(SRC/'Kulturen.json').read_text(encoding='utf-8')
-    for edit in [('bean','good.seed','0,001'),('bean','good.across','3.5'),('pea','good.water','1'),('FL-230','root','1')]:
-        try:
-            draft(json.loads(raw),[edit])
-        except ValueError:
-            continue
-        raise RuntimeError('Unzulässige Änderung akzeptiert')
-    if args.draft:
-        require(not args.draft.exists() and not args.draft.resolve().is_relative_to(SRC.resolve()),'Neue Datei außerhalb Flora angeben')
-        doc=draft(json.loads(raw),args.set)
-        trial(doc)
-        with args.draft.open('x',encoding='utf-8') as target:
-            json.dump(doc,target,ensure_ascii=False,indent=2)
-            target.write('\n')
+def main():  # ↳ Definiert die Funktion main
+    parser=argparse.ArgumentParser(description=__doc__)  # ↳ Setzt parser auf argparse.ArgumentParser(descriptio…
+    parser.add_argument('--check',action='store_true',help='Daten und TSV vergleichen')  # ↳ Ruft parser.add_argument auf.
+    parser.add_argument('--export',action='store_true',help='Prüftabelle neu erzeugen')  # ↳ Ruft parser.add_argument auf.
+    parser.add_argument('--set',nargs=3,action='append',metavar=('KULTUR','FELD','WERT'))  # ↳ Ruft parser.add_argument auf.
+    parser.add_argument('--draft',type=Path,help='Neue JSON-Datei nach erfolgreichem Probelauf')  # ↳ Ruft parser.add_argument auf.
+    args=parser.parse_args()  # ↳ Setzt args auf parser.parse_args()
+    require(bool(args.set)==bool(args.draft),'--set benötigt --draft und umgekehrt')  # ↳ Prüft die Voraussetzung bool(args.set)==bool(args.draft),'--set…
+    require(not (args.export and args.check),'Getrennt exportieren und prüfen')  # ↳ Prüft die Voraussetzung not (args.export and args.check),'Getrennt…
+    lines=table()  # ↳ Setzt lines auf table()
+    if args.export:  # ↳ Prüft die Bedingung args.export
+        OUT.write_bytes(lines.encode('utf-8'))  # ↳ Ruft OUT.write_bytes auf.
+    else:  # ↳ Verarbeitet den übrigen Fall.
+        require(OUT.read_text(encoding='utf-8')==lines,'Prüftabelle neu erzeugen')  # ↳ Prüft die Voraussetzung OUT.read_text(encoding='utf-8')==lines,'Prüftabe…
+    print('OK Botanik · alle 231 Originalnamen, Quellbezüge, Freigaben und Taxonverweise')  # ↳ Gibt 'OK Botanik · alle 231 Originalnamen… aus.
+    raw=(SRC/'Kulturen.json').read_text(encoding='utf-8')  # ↳ Setzt raw auf (SRC/'Kulturen.json').read_text(en…
+    for edit in [('bean','good.seed','0,001'),('bean','good.across','3.5'),('pea','good.water','1'),('FL-230','root','1')]:  # ↳ Steuert die Schleife mit edit in…
+        try:  # ↳ Beginnt einen Abschnitt mit Fehlerbehandlung.
+            draft(json.loads(raw),[edit])  # ↳ Ruft draft auf.
+        except ValueError:  # ↳ Behandelt einen Fehler im vorhergehenden Abschnitt.
+            continue  # ↳ Springt zum nächsten Durchlauf.
+        raise RuntimeError('Unzulässige Änderung akzeptiert')  # ↳ Bricht mit RuntimeError('Unzulässige Änderung akzeptiert') ab.
+    if args.draft:  # ↳ Prüft die Bedingung args.draft
+        require(not args.draft.exists() and not args.draft.resolve().is_relative_to(SRC.resolve()),'Neue Datei außerhalb Flora angeben')  # ↳ Prüft die Voraussetzung not args.draft.exists() and not…
+        doc=draft(json.loads(raw),args.set)  # ↳ Setzt doc auf draft(json.loads(raw),args.set)
+        trial(doc)  # ↳ Ruft trial auf.
+        with args.draft.open('x',encoding='utf-8') as target:  # ↳ Begrenzt die Lebensdauer von args.draft.open('x',encoding='utf-8') as target
+            json.dump(doc,target,ensure_ascii=False,indent=2)  # ↳ Ruft json.dump auf.
+            target.write('\n')  # ↳ Ruft target.write auf.
 
-if __name__=='__main__':
-    main()
+if __name__=='__main__':  # ↳ Prüft die Bedingung __name__=='__main__'
+    main()  # ↳ Ruft main auf.

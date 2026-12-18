@@ -1,336 +1,336 @@
-using Godot;
-using Bloom;
-namespace Tal;
+using Godot;  // ↳ Importiert Godot
+using Bloom;  // ↳ Importiert Bloom
+namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public partial class Hud
-{
+public partial class Hud  // ↳ Definiert die Klasse Hud
+{  // ↳ Beginn von Hud
     // A guide is a temporary view. The open panel, selected object and drafts survive Back.
-    string guideTopic="",guideNote="";
-    readonly Stack<string> guideTrail=[];
-    Dictionary<string,Opportunity> articles=[];
-    int guideTab,coursePage;
-    internal bool Explaining=>guideTopic!="";
-    internal string GuideTopic=>guideTopic;
-    readonly List<(Rect2 bounds,string label,bool allowed,string? tip)> hints=[];
-    static readonly string[] guideTabs=["Anleitung","Lernwege","Begriffe","Unterstützung","Wissen","Hofrat"];
-    string ContextTopic(){
-        string? named=App.Target?.Kind;
-        if(App.Panel is "info" or "context"&&F.Tiles.Find(t=>t.Id==App.Selected) is {} plot)
-            return plot.Crop==""?"sow":plot.Ready?"harvest":S.Water.Need(plot)>0?"water":plot.Weed?"weed":"book";
-        return App.Panel switch{
-            "hall"=>hallTab switch{2=>"checkout",3 when V.PendingPurchase==null&&S.Retail?.LastSlip!=null=>"receipt",3=>"pickup",4=>"shopping_route",_=>"shopping_walk"},
-            "seeds" when planningSeed=>"seed_plan",
-            "shop" when materialSite>0=>"construction",
-            "shop" when shopping=>V.PendingPurchase==null?"supplies":"pickup",
-            "shop"=>"sale","help" when waterBook=>waterPage switch{1=>"probe",2=>"soil",3=>"balance",_=>"mixture"},
-            "help" when journey&&Explanation.All.ContainsKey(journeyKey)=>journeyKey,
-            "camera"=>"camera","find"=>"search","graphics"=>"graphics","options" or "desk"=>"settings",
-            "build"=>App.Plan switch{"pot"=>"pots","path" or "fence"=>"paths","lamp"=>"lighting",_ when Explanation.All.ContainsKey(App.Plan)=>App.Plan,_=>"construction"},
-            "nature"=>"nature","morning"=>"morning","jobs" or "route"=>"work","zones"=>"zones","supply"=>"inventory","garden"=>"garden","seeds"=>"sow",
-            "station"=>"pump","waterplan"=>"water","farm"=>"work","staff"=>"crew","day"=>"rest","profiles"=>"saving",
-            "village"=>"village","land"=>"land","terrain"=>"earth","flock"=>"coop",
-            "fishery"=>named=="lake"?"lake":"pond","catalog"=>"atlas","flora"=>"book","seedbank"=>"breeding",
-            "preserves"=>"kitchen","ledger"=>reviewTab switch{1=>"history",2=>"night",3=>"bank",4=>"trial",ChronicleTab=>"chronicle",ChainTab=>"chain",EnterpriseTab=>"enterprise",_=>"history"},
-            "freight"=>routePage switch{1 or 9=>"cool",2 or 8=>"stock",3=>"slips",4=>"buyers",5=>"recycle",6=>"plans",7=>"dispatch",_=>"routes"},
-            "inbox"=>"post","paper"=>"paper",
-            "help"=>"basics","context" or "info"=>named switch{
-                "yard"=>"construction","pot"=>"pots","well"=>"water","market"=>"shopping_walk",
-                "hut"=>"inventory","house" or "inn"=>"buyers","shed"=>"shed","lamp" or "lantern"=>"lighting","path" or "fence"=>"paths","wood" or "border"=>"book","bed"=>"sow",
-                _ when named!=null&&Explanation.All.ContainsKey(named)=>named,_=>"basics"},
-            _=>App.Tool switch{"hoe"=>"garden","feed" or "sow" or "weed" or "harvest" or "water"=>App.Tool,_=>"basics"}
-        };
-    }
-    internal void ResetGuide(){
-        guideTopic=guideNote="";
-        ClearReadings();counsel=null;advicePage=0;customize=false;guideTab=0;glossQuery="";termKey="";termPage=0;articles.Clear();guideTrail.Clear();ClearCursor();hoverAge=0;
-    }
-    internal void Explain(string key="",int tab=0,string note=""){
-        if(App.MustChoose||App.Field.Visible||App.Listening)return;
-        if(!Explaining){
-            hits.Clear();articles=V.Possibilities().ToDictionary(x=>x.Key);
-            guideTrail.Clear();guideNote=note;
-            coursePage=Math.Max(0,Array.IndexOf(Valley.Courses.Keys.ToArray(),V.HelpState.Course))/8;
-        }
-        if(key=="")key=ContextTopic();
-        if(!articles.TryGetValue(key,out var article))throw new InvalidOperationException("Hilfethema fehlt · "+key);
-        if(Explaining&&key!=guideTopic&&guideTrail.Count<24)guideTrail.Push(guideTopic);
-        guideTab=tab;guideTopic=key;ClearCursor();
-        if(tab==6){
-            decision=CurrentCosts(key);outcome=Projection(key);
-            remedy=NextFor(guideTrail.Count==0&&guideNote!=""?guideNote:article.Block,key);
-            if(remedy==key)remedy=Explanation.All[key].First;
-        }DismissEdit();QueueRedraw();
-    }
-    void CloseGuide(){
-        hits.Clear();DismissEdit();ResetGuide();QueueRedraw();
-    }
-    void GoToTopic(string key){
-        CloseGuide();
-        if(key=="shopping_walk"&&V.Cart!=null){EnterHall();return;}
-        Launch(key);
-    }
-    internal bool GuideInput(InputEvent e){
-        if(!Explaining){
-            if(e is InputEventKey{Pressed:true,Echo:false} k0&&!App.Listening&&!App.Field.Visible&&!App.MustChoose&&!App.Drawing&&!V.Resting){
-                if(k0.Keycode==Key.F8){FocusReason(k0.ShiftPressed);}
-                else if(k0.Keycode==Key.F1){
-                    string tip=FocusedHint();
-                    if(k0.ShiftPressed&&tip!=""){pinKey=HintTopic();pinText=tip;QueueRedraw();}
-                    else Explain(HintTopic(),tip==""?0:6,tip);
-                }else if(k0.CtrlPressed&&k0.Keycode==Key.K)Explain("",4);
-                else if(reasonIndex>=0&&k0.Keycode is Key.Enter or Key.Space)Explain(HintTopic(),6,FocusedHint());
-                else if(reasonIndex>=0&&k0.Keycode==Key.Escape)ClearCursor();
-                else return false;
-                GetViewport().SetInputAsHandled();return true;
-            }
-            return false;
-        }
-        if(guideTab is 2 or 4){
+    string guideTopic="",guideNote="";  // ↳ Legt guideTopic, guideNote vom Typ string an
+    readonly Stack<string> guideTrail=[];  // ↳ Initialisiert guideTrail mit []
+    Dictionary<string,Opportunity> articles=[];  // ↳ Initialisiert articles mit []
+    int guideTab,coursePage;  // ↳ Legt guideTab, coursePage vom Typ int an
+    internal bool Explaining=>guideTopic!="";  // ↳ Explaining liefert guideTopic!=""
+    internal string GuideTopic=>guideTopic;  // ↳ GuideTopic liefert guideTopic
+    readonly List<(Rect2 bounds,string label,bool allowed,string? tip)> hints=[];  // ↳ Initialisiert hints mit []
+    static readonly string[] guideTabs=["Anleitung","Lernwege","Begriffe","Unterstützung","Wissen","Hofrat"];  // ↳ Initialisiert guideTabs mit ["Anleitung","Lernwege","Begriffe"…
+    string ContextTopic(){  // ↳ Definiert ContextTopic mit Rückgabetyp string
+        string? named=App.Target?.Kind;  // ↳ Initialisiert named mit App.Target?.Kind
+        if(App.Panel is "info" or "context"&&F.Tiles.Find(t=>t.Id==App.Selected) is {} plot)  // ↳ Liefert je nach plot.Crop=="" entweder "sow" oder plot.Ready?"harve…, falls App.Panel is "info" or "context"&&F…
+            return plot.Crop==""?"sow":plot.Ready?"harvest":S.Water.Need(plot)>0?"water":plot.Weed?"weed":"book";  // ↳ Liefert je nach plot.Crop=="" entweder "sow" oder plot.Ready?"harve…
+        return App.Panel switch{  // ↳ Liefert den passenden Fall für App.Panel
+            "hall"=>hallTab switch{2=>"checkout",3 when V.PendingPurchase==null&&S.Retail?.LastSlip!=null=>"receipt",3=>"pickup",4=>"shopping_route",_=>"shopping_walk"},  // ↳ Für "hall" gilt den passenden Fall für hallTab
+            "seeds" when planningSeed=>"seed_plan",  // ↳ Für "seeds" gilt "seed_plan"
+            "shop" when materialSite>0=>"construction",  // ↳ Für "shop" gilt "construction"
+            "shop" when shopping=>V.PendingPurchase==null?"supplies":"pickup",  // ↳ Für "shop" gilt je nach V.PendingPurchase==null entweder "supplies" oder "pickup"
+            "shop"=>"sale","help" when waterBook=>waterPage switch{1=>"probe",2=>"soil",3=>"balance",_=>"mixture"},  // ↳ Für "shop" gilt "sale"
+            "help" when journey&&Explanation.All.ContainsKey(journeyKey)=>journeyKey,  // ↳ Für "help" gilt journeyKey
+            "camera"=>"camera","find"=>"search","graphics"=>"graphics","options" or "desk"=>"settings",  // ↳ Für "camera" gilt "camera"
+            "build"=>App.Plan switch{"pot"=>"pots","path" or "fence"=>"paths","lamp"=>"lighting",_ when Explanation.All.ContainsKey(App.Plan)=>App.Plan,_=>"construction"},  // ↳ Für "build" gilt den passenden Fall für App.Plan
+            "nature"=>"nature","morning"=>"morning","jobs" or "route"=>"work","zones"=>"zones","supply"=>"inventory","garden"=>"garden","seeds"=>"sow",  // ↳ Für "nature" gilt "nature"
+            "station"=>"pump","waterplan"=>"water","farm"=>"work","staff"=>"crew","day"=>"rest","profiles"=>"saving",  // ↳ Für "station" gilt "pump"
+            "village"=>"village","land"=>"land","terrain"=>"earth","flock"=>"coop",  // ↳ Für "village" gilt "village"
+            "fishery"=>named=="lake"?"lake":"pond","catalog"=>"atlas","flora"=>"book","seedbank"=>"breeding",  // ↳ Für "fishery" gilt je nach named=="lake" entweder "lake" oder "pond"
+            "preserves"=>"kitchen","ledger"=>reviewTab switch{1=>"history",2=>"night",3=>"bank",4=>"trial",ChronicleTab=>"chronicle",ChainTab=>"chain",EnterpriseTab=>"enterprise",_=>"history"},  // ↳ Für "preserves" gilt "kitchen"
+            "freight"=>routePage switch{1 or 9=>"cool",2 or 8=>"stock",3=>"slips",4=>"buyers",5=>"recycle",6=>"plans",7=>"dispatch",_=>"routes"},  // ↳ Für "freight" gilt den passenden Fall für routePage
+            "inbox"=>"post","paper"=>"paper",  // ↳ Für "inbox" gilt "post"
+            "help"=>"basics","context" or "info"=>named switch{  // ↳ Für "help" gilt "basics"
+                "yard"=>"construction","pot"=>"pots","well"=>"water","market"=>"shopping_walk",  // ↳ Für "yard" gilt "construction"
+                "hut"=>"inventory","house" or "inn"=>"buyers","shed"=>"shed","lamp" or "lantern"=>"lighting","path" or "fence"=>"paths","wood" or "border"=>"book","bed"=>"sow",  // ↳ Für "hut" gilt "inventory"
+                _ when named!=null&&Explanation.All.ContainsKey(named)=>named,_=>"basics"},  // ↳ Für _ gilt named
+            _=>App.Tool switch{"hoe"=>"garden","feed" or "sow" or "weed" or "harvest" or "water"=>App.Tool,_=>"basics"}  // ↳ Für _ gilt den passenden Fall für App.Tool
+        };  // ↳ Ende von ContextTopic
+    }  // ↳ Ende von ContextTopic
+    internal void ResetGuide(){  // ↳ Definiert die Aktion ResetGuide
+        guideTopic=guideNote="";  // ↳ Setzt guideTopic auf guideNote=""
+        ClearReadings();counsel=null;advicePage=0;customize=false;guideTab=0;glossQuery="";termKey="";termPage=0;articles.Clear();guideTrail.Clear();ClearCursor();hoverAge=0;  // ↳ Ruft ClearReadings auf
+    }  // ↳ Ende von ResetGuide
+    internal void Explain(string key="",int tab=0,string note=""){  // ↳ Definiert die Aktion Explain
+        if(App.MustChoose||App.Field.Visible||App.Listening)return;  // ↳ Beendet den Aufruf, falls App.MustChoose||App.Field.Visible||App…
+        if(!Explaining){  // ↳ Führt den Zweig aus, wenn !Explaining
+            hits.Clear();articles=V.Possibilities().ToDictionary(x=>x.Key);  // ↳ Leert hits
+            guideTrail.Clear();guideNote=note;  // ↳ Leert guideTrail
+            coursePage=Math.Max(0,Array.IndexOf(Valley.Courses.Keys.ToArray(),V.HelpState.Course))/8;  // ↳ Setzt coursePage auf Math.Max(0,Array.IndexOf(Valley.Courses…
+        }  // ↳ Ende von Bedingung !Explaining
+        if(key=="")key=ContextTopic();  // ↳ Setzt key auf ContextTopic(), falls key==""
+        if(!articles.TryGetValue(key,out var article))throw new InvalidOperationException("Hilfethema fehlt · "+key);  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !articles.TryGetValue(key,out var…
+        if(Explaining&&key!=guideTopic&&guideTrail.Count<24)guideTrail.Push(guideTopic);  // ↳ Legt guideTopic auf guideTrail, falls Explaining&&key!=guideTopic&&guideTrail…
+        guideTab=tab;guideTopic=key;ClearCursor();  // ↳ Setzt guideTab auf tab
+        if(tab==6){  // ↳ Führt den Zweig aus, wenn tab==6
+            decision=CurrentCosts(key);outcome=Projection(key);  // ↳ Setzt decision auf CurrentCosts(key)
+            remedy=NextFor(guideTrail.Count==0&&guideNote!=""?guideNote:article.Block,key);  // ↳ Setzt remedy auf NextFor(guideTrail.Count==0&&guideNote!…
+            if(remedy==key)remedy=Explanation.All[key].First;  // ↳ Setzt remedy auf Explanation.All[key].First, falls remedy==key
+        }DismissEdit();QueueRedraw();  // ↳ Ende von Bedingung tab==6
+    }  // ↳ Ende von Explain
+    void CloseGuide(){  // ↳ Definiert die Aktion CloseGuide
+        hits.Clear();DismissEdit();ResetGuide();QueueRedraw();  // ↳ Leert hits
+    }  // ↳ Ende von CloseGuide
+    void GoToTopic(string key){  // ↳ Definiert die Aktion GoToTopic
+        CloseGuide();  // ↳ Ruft CloseGuide auf
+        if(key=="shopping_walk"&&V.Cart!=null){EnterHall();return;}  // ↳ Führt den Zweig aus, wenn key=="shopping_walk"&&V.Cart!=null
+        Launch(key);  // ↳ Ruft Launch mit key auf
+    }  // ↳ Ende von GoToTopic
+    internal bool GuideInput(InputEvent e){  // ↳ Definiert GuideInput mit Rückgabetyp bool
+        if(!Explaining){  // ↳ Führt den Zweig aus, wenn !Explaining
+            if(e is InputEventKey{Pressed:true,Echo:false} k0&&!App.Listening&&!App.Field.Visible&&!App.MustChoose&&!App.Drawing&&!V.Resting){  // ↳ Führt den Zweig aus, wenn e is InputEventKey{Pressed:true…
+                if(k0.Keycode==Key.F8){FocusReason(k0.ShiftPressed);}  // ↳ Führt den Zweig aus, wenn k0.Keycode==Key.F8
+                else if(k0.Keycode==Key.F1){  // ↳ Sonst gilt die Bedingung k0.Keycode==Key.F1
+                    string tip=FocusedHint();  // ↳ Initialisiert tip mit FocusedHint()
+                    if(k0.ShiftPressed&&tip!=""){pinKey=HintTopic();pinText=tip;QueueRedraw();}  // ↳ Führt den Zweig aus, wenn k0.ShiftPressed&&tip!=""
+                    else Explain(HintTopic(),tip==""?0:6,tip);  // ↳ Führt den Alternativzweig aus
+                }else if(k0.CtrlPressed&&k0.Keycode==Key.K)Explain("",4);  // ↳ Ende von Bedingung k0.Keycode==Key.F1
+                else if(reasonIndex>=0&&k0.Keycode is Key.Enter or Key.Space)Explain(HintTopic(),6,FocusedHint());  // ↳ Sonst gilt die Bedingung reasonIndex>=0&&k0.Keycode is Key.Enter or…
+                else if(reasonIndex>=0&&k0.Keycode==Key.Escape)ClearCursor();  // ↳ Sonst gilt die Bedingung reasonIndex>=0&&k0.Keycode==Key.Escape
+                else return false;  // ↳ Führt den Alternativzweig aus
+                GetViewport().SetInputAsHandled();return true;  // ↳ Ruft GetViewport().SetInputAsHandled auf
+            }  // ↳ Ende von Bedingung e is InputEventKey{Pressed:true…
+            return false;  // ↳ Liefert false
+        }  // ↳ Ende von Bedingung !Explaining
+        if(guideTab is 2 or 4){  // ↳ Führt den Zweig aus, wenn guideTab is 2 or 4
             // Let the focused Godot editor handle text. The main world has already yielded
             // input to this sheet, including pointer events over its clear/search buttons.
-            if(e is InputEventMouse mouse&&FieldAt(mouse.Position))return true;
-            if(Editing&&e is InputEventKey edit&&edit.Keycode is not (Key.F1 or Key.Escape or Key.F6))return true;
-            if(e is InputEventMouseButton{Pressed:true})DismissEdit();
-        }
-        if(e is InputEventKey k&&k.Pressed&&!k.Echo){
-            if(k.Keycode is Key.Escape or Key.F1)CloseGuide();
-            else if(k.CtrlPressed&&k.Keycode==Key.K){DismissEdit();guideTab=4;}
-            else if(k.Keycode==Key.Backspace&&!Editing){if(guideTab!=0)guideTab=0;else if(guideTrail.Count>0)guideTopic=guideTrail.Pop();else CloseGuide();}
-            else KeyboardAction(k);
-        }
-        if(e is InputEventMouseButton{Pressed:true} m){
-            if(m.ButtonIndex==MouseButton.Left){ClearCursor();Click(m.Position);}
-            if(m.ButtonIndex==MouseButton.Right)CloseGuide();
-        }
-        GetViewport().SetInputAsHandled();return true;
-    }
-    internal void LessonTick(){
-        if(V.HelpState.Course!="orientation"){lessonDistance=lessonYaw=null;}
-        if(Explaining||App.MustChoose||V.HelpState.Course=="")return;
-        if(V.HelpState.Course=="orientation"){
-            lessonDistance??=View.Distance;lessonYaw??=View.Yaw;
-            if(V.HelpState.Course=="orientation"&&V.HelpState.Steps["orientation"]==0)lessonYaw=View.Yaw;
-        }
-        string view=App.Panel switch{
-            "" when V.HelpState.Course=="orientation"&&V.HelpState.Steps["orientation"]==0&&Math.Abs(View.Distance-lessonDistance.GetValueOrDefault())>.1f=>"camera",
-            "" when V.HelpState.Course=="orientation"&&V.HelpState.Steps["orientation"]==1&&Math.Abs(View.Yaw-lessonYaw.GetValueOrDefault())>.04f=>"turn",
-            "freight" when routePage==1=>"cold","freight" when routePage==6=>"plans",
-            "ledger" when reviewTab==1=>"history",
-            "seeds" when planningSeed=>"seed_demand",
-            "ledger" when reviewTab==3&&financeView==FinanceView.Rules=>"rules",
-            "ledger" when reviewTab==3&&financeView==FinanceView.Plan=>"instalments",
-            "ledger" when reviewTab==2=>"night",_=>""
-        };
-        bool progressed=view!=""&&V.VisitGuideView(view);
-        if(progressed)App.GuidanceChanged();
-        if((progressed||App.EvaluateCourse())&&V.Lesson==null){
-            string key=V.HelpState.Course;
-            App.Tell((V.HelpState.Progress(key).Skipped==0?"Lernweg abgeschlossen":"Mit Lücken beendet")+" · "+Valley.Courses[key].Name);
-        }
-    }
-    (string key,string title) Advice(){
-        if(V.PendingPurchase is {} p){
-            if(p.OnBoard>0)return ("pickup",$"{p.OnBoard} Stück unterwegs · Verfügbarkeit nach dem Entladen");
-            return ("pickup",$"{p.Total()-p.Delivered} Stück bezahlt · Abholung prüfen");
-        }
-        if(ShoppingNow)return ("shopping_route","Die Regale werden besucht · Bezahlung erst an der Kasse");
-        if(V.Cart?.Lines.Count>0)return ("checkout","Ware reserviert · Summe und Heimweg prüfen");
-        if(V.CreditWarning() is {} bill)return ("bank",bill);
-        if(DueToday>0)return ("night",$"{DueToday} Stück heute fällig · Verkauf oder Küche prüfen");
-        if(V.Capacity-V.Stock<=3)return ("inventory",$"Nur {V.Capacity-V.Stock} Plätze frei · Vorräte prüfen");
-        if(MissingCare>0)return ("coop","Versorgung prüfen · im Stall fehlt Futter oder Wasser");
-        var saline=V.SaltyBed();
-        if(saline!=null)return ("soil",Valley.Content.Goods[saline.Crop].Name+" · Salzbelastung prüfen");
-        if(V.UrgentPlant() is {} hurt&&AllowAdvice("nature"))return ("nature",$"Belastung am Beet {hurt.Id} · Standort und Pflege prüfen");
-        if(F.Tiles.Any(t=>t.Ready))return ("harvest","Erntereif · Lagerplatz und Wege prüfen");
-        if(F.Tiles.Count==0)return ("garden","Erstes Beet anlegen · auf eigener Wiese beginnen");
-        if(F.Tiles.Any(t=>t.Crop==""))return ("sow","Freie Beete · Kultur und Saatbedarf vergleichen");
-        if(F.Tiles.Any(t=>S.Water.Need(t)>0))return ("water","Wasserbedarf · zuerst die Feuchte prüfen");
-        if(V.Stock>0)return ("sale","Ernte eingelagert · Preis und Käufer vergleichen");
-        return ("work","Arbeit und Wege prüfen");
-    }
-    string ShortContext(string key){
-        if(App.Panel is "shop" or "hall" or "build"&&Investment() is >0 and {} amount){
-            string warning=F.Money<amount?"Guthaben reicht nicht":F.Money-amount<V.RequiredCash?"Nächste Rate gefährdet":"Danach "+Euro.Show(F.Money-amount);
-            return $"{Euro.Show(amount)}   ·   {warning}   ›";
-        }
-        return Explanation.All[key].Steps.Split(". ")[0];
-    }
-    static readonly float[] RibbonCuts=[220.5f,1107.5f,1332.5f];
-    void GuideRibbon(){
-        if(App.MustChoose||App.Field.Visible||App.Photo)return;
-        var h=V.HelpState;
-        if(App.Panel is "graphics" or "profiles" or "shop" or "desk" or "flock" or "fishery" or "preserves" or "catalog" or "freight" or "flora" or "seedbank" or "farm" or "staff" or "day" or "village" or "ledger" or "help" or "options"){
-            var k=ContextTopic();
+            if(e is InputEventMouse mouse&&FieldAt(mouse.Position))return true;  // ↳ Liefert true, falls e is InputEventMouse mouse&&FieldAt…
+            if(Editing&&e is InputEventKey edit&&edit.Keycode is not (Key.F1 or Key.Escape or Key.F6))return true;  // ↳ Liefert true, falls Editing&&e is InputEventKey edit&&edit…
+            if(e is InputEventMouseButton{Pressed:true})DismissEdit();  // ↳ Ruft DismissEdit auf, falls e is InputEventMouseButton{Pressed:true}
+        }  // ↳ Ende von Bedingung guideTab is 2 or 4
+        if(e is InputEventKey k&&k.Pressed&&!k.Echo){  // ↳ Führt den Zweig aus, wenn e is InputEventKey k&&k.Pressed&&!k.Echo
+            if(k.Keycode is Key.Escape or Key.F1)CloseGuide();  // ↳ Ruft CloseGuide auf, falls k.Keycode is Key.Escape or Key.F1
+            else if(k.CtrlPressed&&k.Keycode==Key.K){DismissEdit();guideTab=4;}  // ↳ Sonst gilt die Bedingung k.CtrlPressed&&k.Keycode==Key.K
+            else if(k.Keycode==Key.Backspace&&!Editing){if(guideTab!=0)guideTab=0;else if(guideTrail.Count>0)guideTopic=guideTrail.Pop();else CloseGuide();}  // ↳ Sonst gilt die Bedingung k.Keycode==Key.Backspace&&!Editing
+            else KeyboardAction(k);  // ↳ Führt den Alternativzweig aus
+        }  // ↳ Ende von Bedingung e is InputEventKey k&&k…
+        if(e is InputEventMouseButton{Pressed:true} m){  // ↳ Führt den Zweig aus, wenn e is InputEventMouseButton{Pressed:true}…
+            if(m.ButtonIndex==MouseButton.Left){ClearCursor();Click(m.Position);}  // ↳ Führt den Zweig aus, wenn m.ButtonIndex==MouseButton.Left
+            if(m.ButtonIndex==MouseButton.Right)CloseGuide();  // ↳ Ruft CloseGuide auf, falls m.ButtonIndex==MouseButton.Right
+        }  // ↳ Ende von Bedingung e is InputEventMouseButton{Press…
+        GetViewport().SetInputAsHandled();return true;  // ↳ Ruft GetViewport().SetInputAsHandled auf
+    }  // ↳ Ende von GuideInput
+    internal void LessonTick(){  // ↳ Definiert die Aktion LessonTick
+        if(V.HelpState.Course!="orientation"){lessonDistance=lessonYaw=null;}  // ↳ Führt den Zweig aus, wenn V.HelpState.Course!="orientation"
+        if(Explaining||App.MustChoose||V.HelpState.Course=="")return;  // ↳ Beendet den Aufruf, falls Explaining||App.MustChoose||V.HelpState…
+        if(V.HelpState.Course=="orientation"){  // ↳ Führt den Zweig aus, wenn V.HelpState.Course=="orientation"
+            lessonDistance??=View.Distance;lessonYaw??=View.Yaw;  // ↳ Setzt lessonDistance nur dann auf View.Distance, wenn der Wert fehlt
+            if(V.HelpState.Course=="orientation"&&V.HelpState.Steps["orientation"]==0)lessonYaw=View.Yaw;  // ↳ Setzt lessonYaw auf View.Yaw, falls V.HelpState.Course=="orientation"&&V…
+        }  // ↳ Ende von Bedingung V.HelpState.Course=…
+        string view=App.Panel switch{  // ↳ Initialisiert view mit den passenden Fall für App.Panel
+            "" when V.HelpState.Course=="orientation"&&V.HelpState.Steps["orientation"]==0&&Math.Abs(View.Distance-lessonDistance.GetValueOrDefault())>.1f=>"camera",  // ↳ Für "" gilt "camera"
+            "" when V.HelpState.Course=="orientation"&&V.HelpState.Steps["orientation"]==1&&Math.Abs(View.Yaw-lessonYaw.GetValueOrDefault())>.04f=>"turn",  // ↳ Für "" gilt "turn"
+            "freight" when routePage==1=>"cold","freight" when routePage==6=>"plans",  // ↳ Für "freight" gilt "cold"
+            "ledger" when reviewTab==1=>"history",  // ↳ Für "ledger" gilt "history"
+            "seeds" when planningSeed=>"seed_demand",  // ↳ Für "seeds" gilt "seed_demand"
+            "ledger" when reviewTab==3&&financeView==FinanceView.Rules=>"rules",  // ↳ Für "ledger" gilt "rules"
+            "ledger" when reviewTab==3&&financeView==FinanceView.Plan=>"instalments",  // ↳ Für "ledger" gilt "instalments"
+            "ledger" when reviewTab==2=>"night",_=>""  // ↳ Für "ledger" gilt "night"
+        };  // ↳ Ende von LessonTick
+        bool progressed=view!=""&&V.VisitGuideView(view);  // ↳ Initialisiert progressed mit view!=""&&V.VisitGuideView(view)
+        if(progressed)App.GuidanceChanged();  // ↳ Ruft App.GuidanceChanged auf, falls progressed
+        if((progressed||App.EvaluateCourse())&&V.Lesson==null){  // ↳ Führt den Zweig aus, wenn (progressed||App.EvaluateCourse())&&V…
+            string key=V.HelpState.Course;  // ↳ Initialisiert key mit V.HelpState.Course
+            App.Tell((V.HelpState.Progress(key).Skipped==0?"Lernweg abgeschlossen":"Mit Lücken beendet")+" · "+Valley.Courses[key].Name);  // ↳ Ruft App.Tell auf
+        }  // ↳ Ende von Bedingung (progressed||App.EvaluateCourse(…
+    }  // ↳ Ende von LessonTick
+    (string key,string title) Advice(){  // ↳ Definiert Advice mit Rückgabetyp (string key,string title)
+        if(V.PendingPurchase is {} p){  // ↳ Führt den Zweig aus, wenn V.PendingPurchase is {} p
+            if(p.OnBoard>0)return ("pickup",$"{p.OnBoard} Stück unterwegs · Verfügbarkeit nach dem Entladen");  // ↳ Liefert ("pickup",$"{p.OnBoard} Stück unterwegs ·…, falls p.OnBoard>0
+            return ("pickup",$"{p.Total()-p.Delivered} Stück bezahlt · Abholung prüfen");  // ↳ Liefert ("pickup",$"{p.Total()-p.Delivered} Stück…
+        }  // ↳ Ende von Bedingung V.PendingPurchase is {} p
+        if(ShoppingNow)return ("shopping_route","Die Regale werden besucht · Bezahlung erst an der Kasse");  // ↳ Liefert ("shopping_route","Die Regale werden…, falls ShoppingNow
+        if(V.Cart?.Lines.Count>0)return ("checkout","Ware reserviert · Summe und Heimweg prüfen");  // ↳ Liefert ("checkout","Ware reserviert · Summe und…, falls V.Cart?.Lines.Count>0
+        if(V.CreditWarning() is {} bill)return ("bank",bill);  // ↳ Liefert ("bank",bill), falls V.CreditWarning() is {} bill
+        if(DueToday>0)return ("night",$"{DueToday} Stück heute fällig · Verkauf oder Küche prüfen");  // ↳ Liefert ("night",$"{DueToday} Stück heute fällig ·…, falls DueToday>0
+        if(V.Capacity-V.Stock<=3)return ("inventory",$"Nur {V.Capacity-V.Stock} Plätze frei · Vorräte prüfen");  // ↳ Liefert ("inventory",$"Nur {V.Capacity-V.Stock}…, falls V.Capacity-V.Stock<=3
+        if(MissingCare>0)return ("coop","Versorgung prüfen · im Stall fehlt Futter oder Wasser");  // ↳ Liefert ("coop","Versorgung prüfen · im Stall…, falls MissingCare>0
+        var saline=V.SaltyBed();  // ↳ Initialisiert saline mit V.SaltyBed()
+        if(saline!=null)return ("soil",Valley.Content.Goods[saline.Crop].Name+" · Salzbelastung prüfen");  // ↳ Liefert ("soil",Valley.Content.Goods[saline.Crop]…, falls saline!=null
+        if(V.UrgentPlant() is {} hurt&&AllowAdvice("nature"))return ("nature",$"Belastung am Beet {hurt.Id} · Standort und Pflege prüfen");  // ↳ Liefert ("nature",$"Belastung am Beet {hurt.Id} ·…, falls V.UrgentPlant() is {} hurt&&AllowAdvice…
+        if(F.Tiles.Any(t=>t.Ready))return ("harvest","Erntereif · Lagerplatz und Wege prüfen");  // ↳ Liefert ("harvest","Erntereif · Lagerplatz und…, falls F.Tiles.Any(t=>t.Ready)
+        if(F.Tiles.Count==0)return ("garden","Erstes Beet anlegen · auf eigener Wiese beginnen");  // ↳ Liefert ("garden","Erstes Beet anlegen · auf…, falls F.Tiles.Count==0
+        if(F.Tiles.Any(t=>t.Crop==""))return ("sow","Freie Beete · Kultur und Saatbedarf vergleichen");  // ↳ Liefert ("sow","Freie Beete · Kultur und…, falls F.Tiles.Any(t=>t.Crop=="")
+        if(F.Tiles.Any(t=>S.Water.Need(t)>0))return ("water","Wasserbedarf · zuerst die Feuchte prüfen");  // ↳ Liefert ("water","Wasserbedarf · zuerst die…, falls F.Tiles.Any(t=>S.Water.Need(t)>0)
+        if(V.Stock>0)return ("sale","Ernte eingelagert · Preis und Käufer vergleichen");  // ↳ Liefert ("sale","Ernte eingelagert · Preis und…, falls V.Stock>0
+        return ("work","Arbeit und Wege prüfen");  // ↳ Liefert ("work","Arbeit und Wege prüfen")
+    }  // ↳ Ende von Advice
+    string ShortContext(string key){  // ↳ Definiert ShortContext mit Rückgabetyp string
+        if(App.Panel is "shop" or "hall" or "build"&&Investment() is >0 and {} amount){  // ↳ Führt den Zweig aus, wenn App.Panel is "shop" or "hall" or…
+            string warning=F.Money<amount?"Guthaben reicht nicht":F.Money-amount<V.RequiredCash?"Nächste Rate gefährdet":"Danach "+Euro.Show(F.Money-amount);  // ↳ Initialisiert warning mit je nach F.Money<amount entweder "Guthaben reicht… oder F.Money-amount<V…
+            return $"{Euro.Show(amount)}   ·   {warning}   ›";  // ↳ Liefert $"{Euro.Show(amount)} · {warning} ›"
+        }  // ↳ Ende von Bedingung App.Panel is "shop" or "hall" or…
+        return Explanation.All[key].Steps.Split(". ")[0];  // ↳ Liefert Explanation.All[key].Steps.Split(". ")[0]
+    }  // ↳ Ende von ShortContext
+    static readonly float[] RibbonCuts=[220.5f,1107.5f,1332.5f];  // ↳ Initialisiert RibbonCuts mit [220.5f,1107.5f,1332.5f]
+    void GuideRibbon(){  // ↳ Definiert die Aktion GuideRibbon
+        if(App.MustChoose||App.Field.Visible||App.Photo)return;  // ↳ Beendet den Aufruf, falls App.MustChoose||App.Field.Visible||App…
+        var h=V.HelpState;  // ↳ Initialisiert h mit V.HelpState
+        if(App.Panel is "graphics" or "profiles" or "shop" or "desk" or "flock" or "fishery" or "preserves" or "catalog" or "freight" or "flora" or "seedbank" or "farm" or "staff" or "day" or "village" or "ledger" or "help" or "options"){  // ↳ Führt den Zweig aus, wenn App.Panel is "graphics" or "profiles" or…
+            var k=ContextTopic();  // ↳ Initialisiert k mit ContextTopic()
             // Unter einem Fenster steht ein einziger ruhiger Streifen statt einzelner Platten: links die
             // Hilfe, in der Mitte der nächste Schritt, rechts Wissen und Hofrat. Feine Striche trennen sie.
-            void Strip(float x,float w,string title,Action run,string id,int size=16)=>
-                FaceButton(FaceRole.Flat,new(x,853,w,38),title,run,false,true,size,id,null);
-            if(App.NoteTime<=0){
-                Card(24,853,1550,38,Pine,12);
-                foreach(float cut in RibbonCuts)DrawLine(new(cut,862),new(cut,882),new Color(Botanical.Edge,.5f),1);
-                string captionText=pinText!=""?pinText:ShortContext(k);
-                if(V.Lesson==null&&(h.Prompt||pinText!=""))Strip(227,874,captionText,()=>Explain(pinText!=""?pinKey:k,6,pinText),"Hier mehr erfahren",15);
-                Strip(1113,213,"Wissen   Strg + K",()=>Explain(k,4),"Wissen suchen");
-                Strip(1338,236,pinText!=""?"Kurzinfo lösen":"Hofrat",()=>{if(pinText!="")pinText="";else Explain(k,5);},"Rat im Menü");
-            }else Card(24,853,190,38,Pine,12);
-            Strip(24,190,"?   Hier helfen   F1",()=>Explain(k),"Kontexthilfe");
-            if(App.NoteTime<=0&&V.Lesson is {} step)Strip(227,635,"Lernweg   ·   "+step.Task,()=>Explain(step.Topic),"Lernschritt",15);
-            return;
-        }
-        if(App.NoteTime>0&&View.InCloseUp||InPanel&&panelRect.Intersects(new Rect2(576,116,553,51)))return;
-        if(App.Panel=="context")return;
+            void Strip(float x,float w,string title,Action run,string id,int size=16)=>  // ↳ Definiert die lokale Funktion Strip
+                FaceButton(FaceRole.Flat,new(x,853,w,38),title,run,false,true,size,id,null);  // ↳ Ruft FaceButton auf
+            if(App.NoteTime<=0){  // ↳ Führt den Zweig aus, wenn App.NoteTime<=0
+                Card(24,853,1550,38,Pine,12);  // ↳ Ruft Card auf
+                foreach(float cut in RibbonCuts)DrawLine(new(cut,862),new(cut,882),new Color(Botanical.Edge,.5f),1);  // ↳ Verarbeitet jedes cut aus RibbonCuts
+                string captionText=pinText!=""?pinText:ShortContext(k);  // ↳ Initialisiert captionText mit je nach pinText!="" entweder pinText oder ShortContext(k)
+                if(V.Lesson==null&&(h.Prompt||pinText!=""))Strip(227,874,captionText,()=>Explain(pinText!=""?pinKey:k,6,pinText),"Hier mehr erfahren",15);  // ↳ Ruft Strip auf, falls V.Lesson==null&&(h.Prompt||pinText!="")
+                Strip(1113,213,"Wissen   Strg + K",()=>Explain(k,4),"Wissen suchen");  // ↳ Ruft Strip auf
+                Strip(1338,236,pinText!=""?"Kurzinfo lösen":"Hofrat",()=>{if(pinText!="")pinText="";else Explain(k,5);},"Rat im Menü");  // ↳ Ruft Strip auf
+            }else Card(24,853,190,38,Pine,12);  // ↳ Ende von Bedingung App.NoteTime<=0
+            Strip(24,190,"?   Hier helfen   F1",()=>Explain(k),"Kontexthilfe");  // ↳ Ruft Strip auf
+            if(App.NoteTime<=0&&V.Lesson is {} step)Strip(227,635,"Lernweg   ·   "+step.Task,()=>Explain(step.Topic),"Lernschritt",15);  // ↳ Ruft Strip auf, falls App.NoteTime<=0&&V.Lesson is {} step
+            return;  // ↳ Beendet den Aufruf
+        }  // ↳ Ende von Bedingung App.Panel is "graphics" or…
+        if(App.NoteTime>0&&View.InCloseUp||InPanel&&panelRect.Intersects(new Rect2(576,116,553,51)))return;  // ↳ Beendet den Aufruf, falls App.NoteTime>0&&View…
+        if(App.Panel=="context")return;  // ↳ Beendet den Aufruf, falls App.Panel=="context"
         // Morgengruß und Erfolgskarte stehen an derselben Stelle wie das Band.
-        if(App.WakeTime>0&&App.Panel==""&&App.Tool=="look"&&!V.Busy||Celebrating)return;
-        if(pinText!=""){
-            Button(577,118,499,45,pinText,()=>Explain(pinKey,6,pinText),false,true,true,16,"Fixierte Kurzinfo");
-            Button(1083,118,48,45,"×",()=>pinText="",false,true,true,19,"Kurzinfo lösen");return;
-        }
+        if(App.WakeTime>0&&App.Panel==""&&App.Tool=="look"&&!V.Busy||Celebrating)return;  // ↳ Beendet den Aufruf, falls App.WakeTime>0&&App.Panel==""&&App.Tool=…
+        if(pinText!=""){  // ↳ Führt den Zweig aus, wenn pinText!=""
+            Button(577,118,499,45,pinText,()=>Explain(pinKey,6,pinText),false,true,true,16,"Fixierte Kurzinfo");  // ↳ Bietet „Fixierte Kurzinfo“ als Aktion an
+            Button(1083,118,48,45,"×",()=>pinText="",false,true,true,19,"Kurzinfo lösen");return;  // ↳ Bietet „×“ als Aktion an
+        }  // ↳ Ende von Bedingung pinText!=""
         // Auf dem leeren Hof geht die Begrüßung jedem anderen Hinweis vor.
-        if(WelcomeDue){WelcomeCard();return;}
-        string caption,key;
-        if(h.Course!=""){
-            var c=Valley.Courses[h.Course];int n=h.Steps[h.Course];
-            if(V.Lesson is not {} l){
-                string state=h.Progress(h.Course).Skipped==0?"✓   ":"Mit Lücken   ·   ";
-                Button(577,118,450,45,state+c.Name+"   ›",()=>Explain("",1),false,true,true,16,"Lernschritt");
-                Button(1034,118,56,45,"×",()=>App.UpdateGuidance(()=>V.StudyCourse("")),false,true,true,19,"Lernweg ausblenden");return;
-            }
-            caption=$"{n+1}/{c.Steps.Length}   ·   "+l.Task;key=l.Topic;
-        }else if(h.Pinned!=""){key=h.Pinned;caption="Angeheftet    ·    "+Explanation.All[key].Tags.Split(' ')[0]+"    ›";}
-        else if(InPanel&&!App.Drawing&&h.Prompt&&h.Level!=HelpLevel.Experte){
-            key=ContextTopic();
-            string title=App.Panel=="inbox"?"Hofrat   ·   Dringlichkeit und Lösungen":App.Panel=="info"?"Objekthilfe   ·   Zustand und nächste Schritte":ShortContext(key);
-            Button(577,118,553,45,"?   "+title+"    F1",()=>Explain(key,App.Panel=="inbox"?5:App.Panel is "info" or "build"||App.Panel=="hall"&&hallTab==2?6:0),false,true,true,16,"Kontexthilfe");return;
-        }else if(h.Prompt&&h.Level==HelpLevel.Einsteiger&&ContextTopic()!="basics"){
-            key=ContextTopic();caption=Explanation.All[key].Steps.Split(". ")[0]+" ›";
-        }else if(h.Advice&&(h.Level==HelpLevel.Einsteiger||V.CreditWarning()!=null||V.PendingPurchase!=null||V.Stock>=V.Capacity-3||DueToday>0)){
-            (key,caption)=Advice();
-        }else if(h.Prompt&&F.Tiles.Count==0&&F.Day==1&&h.Read.Count==0&&h.Steps.Count==0&&App.Panel==""&&!App.Drawing&&App.Tool=="look"){
-            Button(577,118,317,45,"Erste Schritte   ·   Lernweg wählen",()=>Explain("basics",1),false,true,true,17,"Lernwege");return;
-        }else return;
-        if(h.Course==""&&h.Pinned==""&&!AllowAdvice(key))return;
-        Button(577,118,511,45,caption,()=>Explain(key,h.Course==""&&h.Pinned==""&&h.Advice?5:0),false,true,true,16,"Lernschritt");
-        Button(1094,118,41,45,"×",()=>{
-            if(h.Course!="")App.UpdateGuidance(()=>V.StudyCourse(""));
-            else if(h.Pinned!="")Prefs(h with{Pinned=""});
-            else Explain(key,3);
-        },false,true,true,19,"Hinweis bearbeiten");
-    }
-    bool AllowAdvice(string key){
-        var shelf=V.HelpState.Library;
-        return shelf==null||!shelf.Understood.Contains(key)&&!shelf.Silent.Contains(key switch{
-            "bank" or "history"=>AdviceGroup.Geld,"stock" or "sale" or "inventory" or "night"=>AdviceGroup.Vorrat,
-            "pickup" or "shopping_route" or "checkout"=>AdviceGroup.Transport,"mixture" or "soil"=>AdviceGroup.Wasser,
-            "water" or "coop" or "harvest" or "nature"=>AdviceGroup.Pflege,_=>AdviceGroup.Entdecken
-        });
-    }
-    void Prefs(GuidanceOptions h)=>App.UpdateGuidance(()=>V.ConfigureGuide(h));
-    void GuideSheet(){
-        hitStart=0;
-        Card(144,66,1312,768,Milk,23);
-        T("WEGWEISER     /     "+S.Name,184,106,213,16,Green);
-        T("Hilfe am Hof",184,147,211,29,Ink,false,true);
-        for(int i=0;i<guideTabs.Length;i++){
-            int tab=i;
-            TabButton(406+136*i,102,129,45,guideTabs[i],()=>{guideTab=tab;ClearCursor();DismissEdit();},guideTab==tab,size:16);
-        }
-        LinkButton(1225,102,205,45,"Zurück ins Spiel   Esc",CloseGuide,false,true,true,16,"Hilfe schließen");
-        DrawLine(new(184,184),new(1416,184),Line,2);
-        var h=V.HelpState;
-        if(guideTab==0)GuideArticle(articles[guideTopic],h);
-        if(guideTab==1)GuideCourses(h);
-        if(guideTab==2)GuideGlossary();
-        if(guideTab==3)GuideSettings(h);
-        if(guideTab==4)Knowledge(h);
-        if(guideTab==5)AdviceBoard(h);
-        if(guideTab==6)DecisionCard(articles[guideTopic]);
-    }
-    void GuideArticle(Opportunity e,GuidanceOptions h){
-        var info=Explanation.All[e.Key];
-        T(e.Title,184,227,426,28,Ink,false,true);
-        Button(627,205,263,45,"Kosten und Folgen   ›",()=>Explain(e.Key,6),size:17,control:"Folgen prüfen");
-        T(e.Planned?"GEPLANT":e.Ready?"JETZT VERFÜGBAR":"VORAUSSETZUNG FEHLT",185,271,731,16,e.Ready?Green:Rust);
-        Hint(e.Detail,185,313,699,Ink,18,24);
-        T("SO GEHT’S",185,410,699,16,Green);
-        Hint(info.Steps,185,446,699,Ink,18,23);
-        T("FOLGEN UND ALTERNATIVEN",185,558,699,16,Green);
-        Hint(info.Risk,185,594,699,Ink,18,23);
-        var a=Advice();
-        Box(928,206,488,466,Pine,18);
-        T("DEIN HOF     ·     "+Euro.Show(F.Money),954,241,436,16,Mint);
-        Hint(e.Reason,954,279,430,Milk,19,24);
-        string why=guideNote!=""&&guideTrail.Count==0?guideNote:e.Block!=""?e.Block:
-            e.Key=="mixture"?$"Messkosten je Probe · {Euro.Show(Valley.ProbeFee(false))} oder {Euro.Show(Valley.ProbeFee(true))} im Labor.":
-            e.Key=="checkout"&&V.Cart!=null?"Guthaben nach Zahlung · "+Euro.Show(F.Money-V.TillQuote().Cost):
-            e.Key=="seed_plan"?SeedContext():
-            e.Key=="shopping_route"&&V.Cart!=null?$"Im Wagen · {V.Cart.Lines.Sum(l=>l.Units)} Stück. Die Route ergänzt nur die fehlenden Mengen.":
-            e.Key=="bank"?FinanceContext():
-            e.Key=="supplies"||e.Key=="shopping_walk"?$"{Valley.RangeGoods.Count} Artikel. Die Auswahl im Katalog kostet nichts.":
-            "Der Sprung öffnet die passende Ansicht. Über Aufträge und Ausgaben entscheidest du dort.";
-        Hint(why,954,352,430,Ochre,17,22);
-        Button(953,458,438,53,e.Link+"     ›",()=>GoToTopic(e.Key),true,true,true,19,"Werkzeug öffnen");
-        T("DAZU PASSEND",954,545,430,15,Mint);
-        foreach(var (id,y) in new[]{(info.First,568),(info.Second,617)})
-            Button(953,y,438,40,articles[id].Title+"    ›",()=>Explain(id),false,true,true,16,"Weiterlesen "+id);
-        if(h.Advice)Button(184,684,705,42,"Hofrat   ·   "+(AllowAdvice(a.key)?a.title:"Hinweise prüfen")+"    ›",()=>Explain(a.key,5),size:16,control:"Hofrat im Wegweiser");
-        else T("Hofrat ausgeblendet · unter Unterstützung wieder aktivierbar",184,706,705,16,Fade);
-        if(guideTrail.Count>0)Button(930,684,223,42,"‹   Voriges Thema",()=>{guideTopic=guideTrail.Pop();ClearCursor();},size:16,control:"Voriges Thema");
-        Button(1165,684,251,42,"Alle Themen durchsuchen",()=>{CloseGuide();OpenJourney(e.Key);},size:16,control:"Themen durchsuchen");
-        bool pinned=h.Pinned==e.Key,star=h.Stars.Contains(e.Key);
-        SwitchButton(184,748,232,48,pinned?"Hinweis lösen":"Hinweis anheften",()=>Prefs(h with{Pinned=pinned?"":e.Key}),pinned,control:"Text anheften");
-        SwitchButton(430,748,210,48,star?"Favorit lösen":"Favorit merken",()=>App.UpdateGuidance(()=>V.StudyTopic(e.Key,true)),star,control:"Thema merken");
-        SwitchButton(654,748,237,48,h.Read.Contains(e.Key)?"Als gelesen markiert":"Als gelesen merken",()=>App.UpdateGuidance(()=>V.StudyTopic(e.Key)),h.Read.Contains(e.Key),control:"Gelesen");
-        Button(929,748,219,48,"Pflanzenbuch",()=>GoToTopic("book"));
-        Button(1162,748,254,48,"Hofatlas",()=>GoToTopic("atlas"));
-    }
-    void GuideCourses(GuidanceOptions h){
-        T("Lerne im eigenen Spielstand",184,226,802,27,Ink,false,true);
-        T("Vorhandene Ausstattung zählt mit. Du führst Aktionen selbst aus. Übersprungene Schritte bleiben markiert.",184,265,1210,17,Fade);
-        int pages=(Valley.Courses.Count+7)/8;
-        PageButton(987,202,120,40,"Zurück",()=>coursePage--,false,coursePage>0,size:16,control:"Kurse zurück",advice:coursePage==0?"Das ist die erste Seite.":"Vorige Lernwege anzeigen.");
-        T($"{coursePage+1} / {pages}",1117,223,155,17,Ink,true);
-        PageButton(1287,202,129,40,"Weiter",()=>coursePage++,false,coursePage+1<pages,size:16,control:"Kurse weiter",advice:coursePage+1==pages?"Das ist die letzte Seite.":"Weitere Lernwege anzeigen.");
-        int i=0;
-        foreach(var (key,c) in Valley.Courses.Skip(coursePage*8).Take(8)){
-            int n=h.Steps.GetValueOrDefault(key);
-            bool playing=h.Course==key,done=n>=c.Steps.Length;
-            int x=184+(i%2)*620,y=301+(i/2)*108;i++;
-            Box(x,y,608,98,playing?Pine:new Color("e7efeb"),12);
-            T(c.Name,x+16,y+25,336,19,playing?Milk:Ink,false,true);
-            T($"{n} / {c.Steps.Length}",x+348,y+25,70,15,playing?Mint:Green);
-            int omitted=System.Numerics.BitOperations.PopCount((uint)h.Progress(key).Skipped);
-            T(done?omitted==0?"Alle Schritte erreicht":$"{omitted} übersprungen · zum Üben wiederholen":c.Steps[n].Task,x+16,y+68,576,16,playing?Mint:Ink);
-            Button(x+421,y+10,171,38,done?"Wiederholen":playing?"Pausieren":n==0?"Starten":"Fortsetzen",()=>{
-                lessonDistance=lessonYaw=null;App.UpdateGuidance(()=>V.StudyCourse(playing&&!done?"":key,done));CloseGuide();
-            },false,true,playing,16,"Lernweg "+key);
-        }
-        if(V.Lesson is {} active){
-            Button(184,751,277,46,"Schritt erklären",()=>Explain(active.Topic),true,size:17);
-            Button(473,751,319,46,"Schritt überspringen",()=>App.UpdateGuidance(()=>V.SkipLesson()),size:17,control:"Schritt überspringen");
-            Button(804,751,265,46,"Von vorn üben",()=>App.UpdateGuidance(()=>V.StudyCourse(h.Course,true)),size:17);
-            Button(1081,751,328,46,"Lernweg pausieren",()=>App.UpdateGuidance(()=>V.StudyCourse("")),size:17);
-        }else T("Du kannst jederzeit zu einem anderen Lernweg wechseln. Dein Fortschritt bleibt im Spielstand gespeichert.",184,774,1220,17,Fade);
-    }
-    void GuideSettings(GuidanceOptions h){
-        T("Wie viel Hilfe möchtest du?",184,226,900,27,Ink,false,true);
-        T("Diese Auswahl gilt nur für die Bedienung dieses Hofs. Zeit, Preise und Spielregeln bleiben gleich.",184,267,1199,18,Fade);
-        foreach(var level in Enum.GetValues<HelpLevel>()){
-            ChoiceButton(184+310*(int)level,306,295,49,level.ToString(),()=>Prefs(level==HelpLevel.Individuell?h with{Level=level}:
-                h with{Level=level,Tips=level!=HelpLevel.Experte,Advice=level!=HelpLevel.Experte,Prompt=level!=HelpLevel.Experte}),h.Level==level);
-        }
-        T("Einsteiger sehen zusätzliche Schritte. Standard zeigt wichtige Hinweise. Experten fragen mit F1 nach.",184,394,1207,18,Ink);
-        void Option(int row,string title,string hint,bool enabled,GuidanceOptions next){
-            int y=437+row*72;
-            SwitchButton(184,y,385,46,title+(enabled?"   ·   An":"   ·   Aus"),()=>Prefs(next with{Level=HelpLevel.Individuell}),enabled,size:17,control:title);
-            T(hint,598,y+22,812,17,Ink);
-        }
-        Option(0,"Kurzinfos","Hinweise für Maus und Tastaturfokus. Sperrgründe bleiben sichtbar.",h.Tips,h with{Tips=!h.Tips});
-        Option(1,"Hofrat","Handlungsvorschläge zu Vorräten, Versorgung und Zahlungen.",h.Advice,h with{Advice=!h.Advice});
-        Option(2,"Einstieg","Angebot eines freiwilligen Lernwegs und die Zeile mit dem nächsten Schritt über der Werkzeugleiste.",h.Prompt,h with{Prompt=!h.Prompt});
-        Button(184,699,362,49,"Hilfestufe zurücksetzen",()=>{counsel=null;advicePage=0;Prefs(h with{Level=HelpLevel.Standard,Tips=true,Advice=true,Prompt=true,Library=h.Library is {} l?l with{Silent=[],Understood=[]}:null});});
-        Button(563,699,402,49,"Kategorien der Hofpost",()=>{CloseGuide();OpenJourney("",true);});
-        Button(983,699,424,49,"Schrift, Kontrast und Tasten",()=>GoToTopic("settings"));
-        T("F6 Fokus   ·   Tab wechseln   ·   F8 Sperrgründe   ·   Umschalt + F1 fixieren   ·   Strg + K Wissen   ·   Rücktaste zurück   ·   Esc schließen",184,791,1222,16,Fade);
-    }
-}
+        if(WelcomeDue){WelcomeCard();return;}  // ↳ Führt den Zweig aus, wenn WelcomeDue
+        string caption,key;  // ↳ Legt caption, key vom Typ string an
+        if(h.Course!=""){  // ↳ Führt den Zweig aus, wenn h.Course!=""
+            var c=Valley.Courses[h.Course];int n=h.Steps[h.Course];  // ↳ Initialisiert c mit Valley.Courses[h.Course]
+            if(V.Lesson is not {} l){  // ↳ Führt den Zweig aus, wenn V.Lesson is not {} l
+                string state=h.Progress(h.Course).Skipped==0?"✓   ":"Mit Lücken   ·   ";  // ↳ Initialisiert state mit je nach h.Progress(h.Course)… entweder "✓ " oder "Mit Lücken · "
+                Button(577,118,450,45,state+c.Name+"   ›",()=>Explain("",1),false,true,true,16,"Lernschritt");  // ↳ Bietet „Lernschritt“ als Aktion an
+                Button(1034,118,56,45,"×",()=>App.UpdateGuidance(()=>V.StudyCourse("")),false,true,true,19,"Lernweg ausblenden");return;  // ↳ Bietet „×“ als Aktion an
+            }  // ↳ Ende von Bedingung V.Lesson is not {} l
+            caption=$"{n+1}/{c.Steps.Length}   ·   "+l.Task;key=l.Topic;  // ↳ Setzt caption auf $"{n+1}/{c.Steps.Length} · "+l.Task
+        }else if(h.Pinned!=""){key=h.Pinned;caption="Angeheftet    ·    "+Explanation.All[key].Tags.Split(' ')[0]+"    ›";}  // ↳ Ende von Bedingung h.Course!=""
+        else if(InPanel&&!App.Drawing&&h.Prompt&&h.Level!=HelpLevel.Experte){  // ↳ Sonst gilt die Bedingung InPanel&&!App.Drawing&&h.Prompt&&h.Level!…
+            key=ContextTopic();  // ↳ Setzt key auf ContextTopic()
+            string title=App.Panel=="inbox"?"Hofrat   ·   Dringlichkeit und Lösungen":App.Panel=="info"?"Objekthilfe   ·   Zustand und nächste Schritte":ShortContext(key);  // ↳ Initialisiert title mit je nach App.Panel=="inbox" entweder "Hofrat ·… oder App.Panel=…
+            Button(577,118,553,45,"?   "+title+"    F1",()=>Explain(key,App.Panel=="inbox"?5:App.Panel is "info" or "build"||App.Panel=="hall"&&hallTab==2?6:0),false,true,true,16,"Kontexthilfe");return;  // ↳ Bietet „Kontexthilfe“ als Aktion an
+        }else if(h.Prompt&&h.Level==HelpLevel.Einsteiger&&ContextTopic()!="basics"){  // ↳ Ende von Bedingung InPanel&&!App.Drawing&&h…
+            key=ContextTopic();caption=Explanation.All[key].Steps.Split(". ")[0]+" ›";  // ↳ Setzt key auf ContextTopic()
+        }else if(h.Advice&&(h.Level==HelpLevel.Einsteiger||V.CreditWarning()!=null||V.PendingPurchase!=null||V.Stock>=V.Capacity-3||DueToday>0)){  // ↳ Ende von Bedingung h.Prompt&&h.Level==HelpLevel…
+            (key,caption)=Advice();  // ↳ Setzt (key,caption) auf Advice()
+        }else if(h.Prompt&&F.Tiles.Count==0&&F.Day==1&&h.Read.Count==0&&h.Steps.Count==0&&App.Panel==""&&!App.Drawing&&App.Tool=="look"){  // ↳ Ende von Bedingung h.Advice&&(h.Level==HelpLevel…
+            Button(577,118,317,45,"Erste Schritte   ·   Lernweg wählen",()=>Explain("basics",1),false,true,true,17,"Lernwege");return;  // ↳ Bietet „Erste Schritte  ·  Lernweg wählen“ als Aktion an
+        }else return;  // ↳ Ende von Bedingung h.Prompt&&F.Tiles.Count==0&&F…
+        if(h.Course==""&&h.Pinned==""&&!AllowAdvice(key))return;  // ↳ Beendet den Aufruf, falls h.Course==""&&h.Pinned==""&&!AllowAdvice…
+        Button(577,118,511,45,caption,()=>Explain(key,h.Course==""&&h.Pinned==""&&h.Advice?5:0),false,true,true,16,"Lernschritt");  // ↳ Bietet „Lernschritt“ als Aktion an
+        Button(1094,118,41,45,"×",()=>{  // ↳ Bietet „×“ als Aktion an
+            if(h.Course!="")App.UpdateGuidance(()=>V.StudyCourse(""));  // ↳ Ruft App.UpdateGuidance mit ()=>V.StudyCourse("") auf, falls h.Course!=""
+            else if(h.Pinned!="")Prefs(h with{Pinned=""});  // ↳ Sonst gilt die Bedingung h.Pinned!=""
+            else Explain(key,3);  // ↳ Führt den Alternativzweig aus
+        },false,true,true,19,"Hinweis bearbeiten");  // ↳ Ende von anonyme Funktion
+    }  // ↳ Ende von GuideRibbon
+    bool AllowAdvice(string key){  // ↳ Definiert AllowAdvice mit Rückgabetyp bool
+        var shelf=V.HelpState.Library;  // ↳ Initialisiert shelf mit V.HelpState.Library
+        return shelf==null||!shelf.Understood.Contains(key)&&!shelf.Silent.Contains(key switch{  // ↳ Liefert shelf==null||!shelf.Understood.Contains…
+            "bank" or "history"=>AdviceGroup.Geld,"stock" or "sale" or "inventory" or "night"=>AdviceGroup.Vorrat,  // ↳ Für "bank" or "history" gilt AdviceGroup.Geld
+            "pickup" or "shopping_route" or "checkout"=>AdviceGroup.Transport,"mixture" or "soil"=>AdviceGroup.Wasser,  // ↳ Für "pickup" or "shopping_rout… gilt AdviceGroup.Transport
+            "water" or "coop" or "harvest" or "nature"=>AdviceGroup.Pflege,_=>AdviceGroup.Entdecken  // ↳ Für "water" or "coop" or… gilt AdviceGroup.Pflege
+        });  // ↳ Ende von AllowAdvice
+    }  // ↳ Ende von AllowAdvice
+    void Prefs(GuidanceOptions h)=>App.UpdateGuidance(()=>V.ConfigureGuide(h));  // ↳ Prefs liefert App.UpdateGuidance(()=>V.ConfigureGuide(h)…
+    void GuideSheet(){  // ↳ Definiert die Aktion GuideSheet
+        hitStart=0;  // ↳ Setzt hitStart auf 0
+        Card(144,66,1312,768,Milk,23);  // ↳ Ruft Card auf
+        T("WEGWEISER     /     "+S.Name,184,106,213,16,Green);  // ↳ Ruft T auf
+        T("Hilfe am Hof",184,147,211,29,Ink,false,true);  // ↳ Zeichnet den Text „Hilfe am Hof“
+        for(int i=0;i<guideTabs.Length;i++){  // ↳ Wiederholt den Schritt, solange i<guideTabs.Length
+            int tab=i;  // ↳ Initialisiert tab mit i
+            TabButton(406+136*i,102,129,45,guideTabs[i],()=>{guideTab=tab;ClearCursor();DismissEdit();},guideTab==tab,size:16);  // ↳ Ruft TabButton auf
+        }  // ↳ Ende von Zählschleife
+        LinkButton(1225,102,205,45,"Zurück ins Spiel   Esc",CloseGuide,false,true,true,16,"Hilfe schließen");  // ↳ Ruft LinkButton auf
+        DrawLine(new(184,184),new(1416,184),Line,2);  // ↳ Ruft DrawLine auf
+        var h=V.HelpState;  // ↳ Initialisiert h mit V.HelpState
+        if(guideTab==0)GuideArticle(articles[guideTopic],h);  // ↳ Ruft GuideArticle auf, falls guideTab==0
+        if(guideTab==1)GuideCourses(h);  // ↳ Ruft GuideCourses mit h auf, falls guideTab==1
+        if(guideTab==2)GuideGlossary();  // ↳ Ruft GuideGlossary auf, falls guideTab==2
+        if(guideTab==3)GuideSettings(h);  // ↳ Ruft GuideSettings mit h auf, falls guideTab==3
+        if(guideTab==4)Knowledge(h);  // ↳ Ruft Knowledge mit h auf, falls guideTab==4
+        if(guideTab==5)AdviceBoard(h);  // ↳ Ruft AdviceBoard mit h auf, falls guideTab==5
+        if(guideTab==6)DecisionCard(articles[guideTopic]);  // ↳ Ruft DecisionCard mit articles[guideTopic] auf, falls guideTab==6
+    }  // ↳ Ende von GuideSheet
+    void GuideArticle(Opportunity e,GuidanceOptions h){  // ↳ Definiert die Aktion GuideArticle
+        var info=Explanation.All[e.Key];  // ↳ Initialisiert info mit Explanation.All[e.Key]
+        T(e.Title,184,227,426,28,Ink,false,true);  // ↳ Ruft T auf
+        Button(627,205,263,45,"Kosten und Folgen   ›",()=>Explain(e.Key,6),size:17,control:"Folgen prüfen");  // ↳ Bietet „Kosten und Folgen  ›“ als Aktion an
+        T(e.Planned?"GEPLANT":e.Ready?"JETZT VERFÜGBAR":"VORAUSSETZUNG FEHLT",185,271,731,16,e.Ready?Green:Rust);  // ↳ Ruft T auf
+        Hint(e.Detail,185,313,699,Ink,18,24);  // ↳ Ruft Hint auf
+        T("SO GEHT’S",185,410,699,16,Green);  // ↳ Zeichnet den Text „SO GEHT’S“
+        Hint(info.Steps,185,446,699,Ink,18,23);  // ↳ Ruft Hint auf
+        T("FOLGEN UND ALTERNATIVEN",185,558,699,16,Green);  // ↳ Zeichnet den Text „FOLGEN UND ALTERNATIVEN“
+        Hint(info.Risk,185,594,699,Ink,18,23);  // ↳ Ruft Hint auf
+        var a=Advice();  // ↳ Initialisiert a mit Advice()
+        Box(928,206,488,466,Pine,18);  // ↳ Ruft Box auf
+        T("DEIN HOF     ·     "+Euro.Show(F.Money),954,241,436,16,Mint);  // ↳ Ruft T auf
+        Hint(e.Reason,954,279,430,Milk,19,24);  // ↳ Ruft Hint auf
+        string why=guideNote!=""&&guideTrail.Count==0?guideNote:e.Block!=""?e.Block:  // ↳ Initialisiert why mit je nach guideNote!=""&&guideTrail… entweder guideNote oder e.Block!=""?e…
+            e.Key=="mixture"?$"Messkosten je Probe · {Euro.Show(Valley.ProbeFee(false))} oder {Euro.Show(Valley.ProbeFee(true))} im Labor.":  // ↳ Verknüpft die Teilausdrücke mit ==
+            e.Key=="checkout"&&V.Cart!=null?"Guthaben nach Zahlung · "+Euro.Show(F.Money-V.TillQuote().Cost):  // ↳ Verknüpft die Teilausdrücke mit &&
+            e.Key=="seed_plan"?SeedContext():  // ↳ Verknüpft die Teilausdrücke mit ==
+            e.Key=="shopping_route"&&V.Cart!=null?$"Im Wagen · {V.Cart.Lines.Sum(l=>l.Units)} Stück. Die Route ergänzt nur die fehlenden Mengen.":  // ↳ Verknüpft die Teilausdrücke mit &&
+            e.Key=="bank"?FinanceContext():  // ↳ Verknüpft die Teilausdrücke mit ==
+            e.Key=="supplies"||e.Key=="shopping_walk"?$"{Valley.RangeGoods.Count} Artikel. Die Auswahl im Katalog kostet nichts.":  // ↳ Verknüpft die Teilausdrücke mit ||
+            "Der Sprung öffnet die passende Ansicht. Über Aufträge und Ausgaben entscheidest du dort.";  // ↳ Ergänzt den Wert für why
+        Hint(why,954,352,430,Ochre,17,22);  // ↳ Ruft Hint auf
+        Button(953,458,438,53,e.Link+"     ›",()=>GoToTopic(e.Key),true,true,true,19,"Werkzeug öffnen");  // ↳ Bietet „Werkzeug öffnen“ als Aktion an
+        T("DAZU PASSEND",954,545,430,15,Mint);  // ↳ Zeichnet den Text „DAZU PASSEND“
+        foreach(var (id,y) in new[]{(info.First,568),(info.Second,617)})  // ↳ Setzt GuideArticle fort
+            Button(953,y,438,40,articles[id].Title+"    ›",()=>Explain(id),false,true,true,16,"Weiterlesen "+id);  // ↳ Ruft Button auf
+        if(h.Advice)Button(184,684,705,42,"Hofrat   ·   "+(AllowAdvice(a.key)?a.title:"Hinweise prüfen")+"    ›",()=>Explain(a.key,5),size:16,control:"Hofrat im Wegweiser");  // ↳ Bietet „Hofrat im Wegweiser“ als Aktion an, falls h.Advice
+        else T("Hofrat ausgeblendet · unter Unterstützung wieder aktivierbar",184,706,705,16,Fade);  // ↳ Führt den Alternativzweig aus
+        if(guideTrail.Count>0)Button(930,684,223,42,"‹   Voriges Thema",()=>{guideTopic=guideTrail.Pop();ClearCursor();},size:16,control:"Voriges Thema");  // ↳ Bietet „‹  Voriges Thema“ als Aktion an, falls guideTrail.Count>0
+        Button(1165,684,251,42,"Alle Themen durchsuchen",()=>{CloseGuide();OpenJourney(e.Key);},size:16,control:"Themen durchsuchen");  // ↳ Bietet „Alle Themen durchsuchen“ als Aktion an
+        bool pinned=h.Pinned==e.Key,star=h.Stars.Contains(e.Key);  // ↳ Legt pinned, star vom Typ bool an
+        SwitchButton(184,748,232,48,pinned?"Hinweis lösen":"Hinweis anheften",()=>Prefs(h with{Pinned=pinned?"":e.Key}),pinned,control:"Text anheften");  // ↳ Ruft SwitchButton auf
+        SwitchButton(430,748,210,48,star?"Favorit lösen":"Favorit merken",()=>App.UpdateGuidance(()=>V.StudyTopic(e.Key,true)),star,control:"Thema merken");  // ↳ Ruft SwitchButton auf
+        SwitchButton(654,748,237,48,h.Read.Contains(e.Key)?"Als gelesen markiert":"Als gelesen merken",()=>App.UpdateGuidance(()=>V.StudyTopic(e.Key)),h.Read.Contains(e.Key),control:"Gelesen");  // ↳ Ruft SwitchButton auf
+        Button(929,748,219,48,"Pflanzenbuch",()=>GoToTopic("book"));  // ↳ Bietet „Pflanzenbuch“ als Aktion an
+        Button(1162,748,254,48,"Hofatlas",()=>GoToTopic("atlas"));  // ↳ Bietet „Hofatlas“ als Aktion an
+    }  // ↳ Ende von GuideArticle
+    void GuideCourses(GuidanceOptions h){  // ↳ Definiert die Aktion GuideCourses
+        T("Lerne im eigenen Spielstand",184,226,802,27,Ink,false,true);  // ↳ Zeichnet den Text „Lerne im eigenen Spielstand“
+        T("Vorhandene Ausstattung zählt mit. Du führst Aktionen selbst aus. Übersprungene Schritte bleiben markiert.",184,265,1210,17,Fade);  // ↳ Ruft T auf
+        int pages=(Valley.Courses.Count+7)/8;  // ↳ Initialisiert pages mit (Valley.Courses.Count+7)/8
+        PageButton(987,202,120,40,"Zurück",()=>coursePage--,false,coursePage>0,size:16,control:"Kurse zurück",advice:coursePage==0?"Das ist die erste Seite.":"Vorige Lernwege anzeigen.");  // ↳ Ruft PageButton auf
+        T($"{coursePage+1} / {pages}",1117,223,155,17,Ink,true);  // ↳ Ruft T auf
+        PageButton(1287,202,129,40,"Weiter",()=>coursePage++,false,coursePage+1<pages,size:16,control:"Kurse weiter",advice:coursePage+1==pages?"Das ist die letzte Seite.":"Weitere Lernwege anzeigen.");  // ↳ Ruft PageButton auf
+        int i=0;  // ↳ Initialisiert i mit 0
+        foreach(var (key,c) in Valley.Courses.Skip(coursePage*8).Take(8)){  // ↳ Setzt GuideCourses fort
+            int n=h.Steps.GetValueOrDefault(key);  // ↳ Initialisiert n mit h.Steps.GetValueOrDefault(key)
+            bool playing=h.Course==key,done=n>=c.Steps.Length;  // ↳ Legt playing, done vom Typ bool an
+            int x=184+(i%2)*620,y=301+(i/2)*108;i++;  // ↳ Legt x, y vom Typ int an
+            Box(x,y,608,98,playing?Pine:new Color("e7efeb"),12);  // ↳ Ruft Box auf
+            T(c.Name,x+16,y+25,336,19,playing?Milk:Ink,false,true);  // ↳ Ruft T auf
+            T($"{n} / {c.Steps.Length}",x+348,y+25,70,15,playing?Mint:Green);  // ↳ Ruft T auf
+            int omitted=System.Numerics.BitOperations.PopCount((uint)h.Progress(key).Skipped);  // ↳ Initialisiert omitted mit System.Numerics.BitOperations.PopCount(…
+            T(done?omitted==0?"Alle Schritte erreicht":$"{omitted} übersprungen · zum Üben wiederholen":c.Steps[n].Task,x+16,y+68,576,16,playing?Mint:Ink);  // ↳ Ruft T auf
+            Button(x+421,y+10,171,38,done?"Wiederholen":playing?"Pausieren":n==0?"Starten":"Fortsetzen",()=>{  // ↳ Ruft Button auf
+                lessonDistance=lessonYaw=null;App.UpdateGuidance(()=>V.StudyCourse(playing&&!done?"":key,done));CloseGuide();  // ↳ Setzt lessonDistance auf lessonYaw=null
+            },false,true,playing,16,"Lernweg "+key);  // ↳ Ende von anonyme Funktion
+        }  // ↳ Ende von GuideCourses
+        if(V.Lesson is {} active){  // ↳ Führt den Zweig aus, wenn V.Lesson is {} active
+            Button(184,751,277,46,"Schritt erklären",()=>Explain(active.Topic),true,size:17);  // ↳ Bietet „Schritt erklären“ als Aktion an
+            Button(473,751,319,46,"Schritt überspringen",()=>App.UpdateGuidance(()=>V.SkipLesson()),size:17,control:"Schritt überspringen");  // ↳ Bietet „Schritt überspringen“ als Aktion an
+            Button(804,751,265,46,"Von vorn üben",()=>App.UpdateGuidance(()=>V.StudyCourse(h.Course,true)),size:17);  // ↳ Bietet „Von vorn üben“ als Aktion an
+            Button(1081,751,328,46,"Lernweg pausieren",()=>App.UpdateGuidance(()=>V.StudyCourse("")),size:17);  // ↳ Bietet „Lernweg pausieren“ als Aktion an
+        }else T("Du kannst jederzeit zu einem anderen Lernweg wechseln. Dein Fortschritt bleibt im Spielstand gespeichert.",184,774,1220,17,Fade);  // ↳ Ende von Bedingung V.Lesson is {} active
+    }  // ↳ Ende von GuideCourses
+    void GuideSettings(GuidanceOptions h){  // ↳ Definiert die Aktion GuideSettings
+        T("Wie viel Hilfe möchtest du?",184,226,900,27,Ink,false,true);  // ↳ Zeichnet den Text „Wie viel Hilfe möchtest du?“
+        T("Diese Auswahl gilt nur für die Bedienung dieses Hofs. Zeit, Preise und Spielregeln bleiben gleich.",184,267,1199,18,Fade);  // ↳ Ruft T auf
+        foreach(var level in Enum.GetValues<HelpLevel>()){  // ↳ Verarbeitet jedes level aus Enum.GetValues<HelpLevel>()
+            ChoiceButton(184+310*(int)level,306,295,49,level.ToString(),()=>Prefs(level==HelpLevel.Individuell?h with{Level=level}:  // ↳ Ruft ChoiceButton auf
+                h with{Level=level,Tips=level!=HelpLevel.Experte,Advice=level!=HelpLevel.Experte,Prompt=level!=HelpLevel.Experte}),h.Level==level);  // ↳ Ergänzt die Argumente von Prefs
+        }  // ↳ Ende von Schleife über Enum.GetValues<HelpLevel>()
+        T("Einsteiger sehen zusätzliche Schritte. Standard zeigt wichtige Hinweise. Experten fragen mit F1 nach.",184,394,1207,18,Ink);  // ↳ Ruft T auf
+        void Option(int row,string title,string hint,bool enabled,GuidanceOptions next){  // ↳ Definiert die lokale Funktion Option
+            int y=437+row*72;  // ↳ Initialisiert y mit 437+row*72
+            SwitchButton(184,y,385,46,title+(enabled?"   ·   An":"   ·   Aus"),()=>Prefs(next with{Level=HelpLevel.Individuell}),enabled,size:17,control:title);  // ↳ Ruft SwitchButton auf
+            T(hint,598,y+22,812,17,Ink);  // ↳ Ruft T auf
+        }  // ↳ Ende von Option
+        Option(0,"Kurzinfos","Hinweise für Maus und Tastaturfokus. Sperrgründe bleiben sichtbar.",h.Tips,h with{Tips=!h.Tips});  // ↳ Ruft Option auf
+        Option(1,"Hofrat","Handlungsvorschläge zu Vorräten, Versorgung und Zahlungen.",h.Advice,h with{Advice=!h.Advice});  // ↳ Ruft Option auf
+        Option(2,"Einstieg","Angebot eines freiwilligen Lernwegs und die Zeile mit dem nächsten Schritt über der Werkzeugleiste.",h.Prompt,h with{Prompt=!h.Prompt});  // ↳ Ruft Option auf
+        Button(184,699,362,49,"Hilfestufe zurücksetzen",()=>{counsel=null;advicePage=0;Prefs(h with{Level=HelpLevel.Standard,Tips=true,Advice=true,Prompt=true,Library=h.Library is {} l?l with{Silent=[],Understood=[]}:null});});  // ↳ Bietet „Hilfestufe zurücksetzen“ als Aktion an
+        Button(563,699,402,49,"Kategorien der Hofpost",()=>{CloseGuide();OpenJourney("",true);});  // ↳ Bietet „Kategorien der Hofpost“ als Aktion an
+        Button(983,699,424,49,"Schrift, Kontrast und Tasten",()=>GoToTopic("settings"));  // ↳ Bietet „Schrift, Kontrast und Tasten“ als Aktion an
+        T("F6 Fokus   ·   Tab wechseln   ·   F8 Sperrgründe   ·   Umschalt + F1 fixieren   ·   Strg + K Wissen   ·   Rücktaste zurück   ·   Esc schließen",184,791,1222,16,Fade);  // ↳ Ruft T auf
+    }  // ↳ Ende von GuideSettings
+}  // ↳ Ende von Hud
