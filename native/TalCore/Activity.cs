@@ -665,7 +665,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         FruitNight();  // ↳ Ruft FruitNight auf
         UpdateGarden();  // ↳ Ruft UpdateGarden auf
         string cover=CoverNight();  // ↳ Initialisiert cover mit CoverNight()
-        VegetationNight();  // ↳ Ruft VegetationNight auf
+        VegetationNight();  // ↳ Ruft VegetationNight auf.
+        SettleBees();  // ↳ Schließt nach der Bestäubung die Nistplatzsuche vor dem neuen Bewuchs ab.
         LandscapeNight();  // ↳ Ruft LandscapeNight auf
         SettleSnow();  // ↳ Ruft SettleSnow auf
         string bank=CloseCredit();  // ↳ Initialisiert bank mit CloseCredit()
