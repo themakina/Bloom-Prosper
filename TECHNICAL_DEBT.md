@@ -17,7 +17,8 @@ Der [Windows-Verbundtest](docs/Weitental2/Tests31/Verbund-Windows.txt) prüft Pr
 - `SpinBox.Suffix` ist veraltet und bleibt vorerst, weil `SpinBox.Format` Nachkommastellen anders anzeigt (Controls.cs).
 - Der Zielrahmen `net11.0` steht in 27 Pfadangaben aktiver Skripte und Anleitungen. Ein späterer Wechsel muss alle Stellen ändern, `abhaengigkeiten.py` findet jede vergessene. Die Laufzeitprobe des Windows-Pakets liest die Hauptversion seit dem zehnten Lauf nach 1.1.0.0 aus dem Zielframework.
 - Release-Prüfsummen prüft die Pipeline noch nicht. Zuerst muss die Ursache abweichender Prüfsummen zwischen Archivprotokoll und veröffentlichtem Windows-Paket geklärt sein. Die Pipeline braucht je Auftrag rund sieben Minuten und läuft bei Pull Request und Merge doppelt.
-- Die Browser-Vorschau (vorschau/app/Live.csproj) baut weiter mit .NET 8, dessen Support am 10. November 2026 endete, und hat NuGetAudit ausgeschaltet.
+- Die Browser-Vorschau nennt die Zahl der Waren im Fachmarkt fest in `vorschau/tests/flow.mjs` und `integration.mjs` (187). Ändert sich das Sortiment, meldet der Auftrag Vorschau der Prüfung auf GitHub den Unterschied, bis beide Zahlen angepasst sind. So fiel der Bau der Vorschau seit den neuen Kulturen am 17.12. unbemerkt aus.
+- Die Browserprüfung der Vorschau läuft nur in Chromium ohne Grafikkarte (SwiftShader). Firefox, Safari und echte Grafikkarten sind nicht geprüft, ebenso kein Bildvergleich zwischen Three.js 0.177.0 und 0.187.0.
 - Szenen und Ressourcen sind noch im Format von 4.5 gespeichert. Godot 4.8 liest sie, schreibt beim nächsten Speichern im Editor aber größere Änderungen.
 
 ## Balance-Messung
