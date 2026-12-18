@@ -229,6 +229,12 @@ PROBE_TYPES.update(Beetrahmen='Spiel',Beetkern='Kern',Beetspiel='Spiel')
 EVIDENCE.update(Beetrahmen='Vollständiger Linux-Client ohne Bildausgabe',
                 Beetkern='Gartenprobe im Linux-Kern',Beetspiel='Gartenprobe im Linux-Client ohne Bildausgabe')
 
+# BP-015.01: paved farm lanes and the separately batched village surface.
+LOG.update(Hofplatten='Hofplatten-Linux',Dorfstein='Hofplatten-Garten-Linux')
+PROBE_TYPES.update(Hofplatten='Spiel',Dorfstein='Spiel')
+EVIDENCE.update(Hofplatten='Vollständiger Linux-Client ohne Bildausgabe',
+                Dorfstein='Gartenprobe im Linux-Client ohne Bildausgabe')
+
 def proof_map(root, text, strict=False):
     result={}
     for code,src,test,kind,marker,method in rows(text):

@@ -1,17 +1,17 @@
 # Registerprüfung · 1.2.0.0 · 2026-12-18
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...597fb9dbc653daa286d14fed149f0478559dfb347e5ceca6654ca3ed21fec307) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/2739746dca83c997dcaa91c6a0a1cdb61ee1286834940f60b728c24291d445fa) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.2.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...c26ea85c9f45655cd74483d6f59e4d9c33907f715dfc79588af445881f7252ea) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/b7f22e72339a2ce08e8f5b5caeca78fa18b042be214429414f3d37e0b440a4d3) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.2.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 456 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 1.1.0.0 | 1.2.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 7344 |
+| Roslyn-Einträge | 4231 | 7350 |
 | Eigene Unterfunktions-IDs | 168 | 318 |
 | Themen mit eigener Untergliederung | 59 | 73 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · Verschiebung 3, geändert 514, neu 3119, nicht zugeordnet 6, verschoben und geändert 11, Überarbeitet 36. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · Verschiebung 11, geändert 514, neu 3125, nicht zugeordnet 6, verschoben und geändert 11, Überarbeitet 38. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -21,7 +21,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 |---|---:|---:|---:|---|
 | Hud | 396 / 746 | 88 | 123 / 147 | [Tal.Hud.PoultryWindow(Site)](native/Tal/FlockWindow.cs) |
 | Valley | 551 / 1271 | 104 | 95 / 218 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
-| Main | 113 / 118 | 17 | 45 / 48 | [Tal.Main.HandleKey(InputEventKey)](native/Tal/Main.cs) |
+| Main | 113 / 119 | 17 | 45 / 48 | [Tal.Main.HandleKey(InputEventKey)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
 
@@ -133,6 +133,7 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 - Die [Langzeitprobe mit Wetterverlusten unter Linux](https://github.com/themakina/Bloom-Prosper/blob/0372a9c1a311b930666d73795daba94cdeb93945c217d3ca18c0318902901631/docs/Weitental2/Tests31/Langzeitprobe-Linux.txt) ändert nur das Messwerkzeug native/Tools/Langzeit (BP-117). Das Protokoll enthält den vollständigen Kern- und Clientlauf und alle Hilfeziele auf dem Spielcode d32bfba mit denselben Erfolgsmeldungen wie der Lauf davor.
 - BP-101.09 ist für [Gras und Farn in der Ferne unter Linux](https://github.com/themakina/Bloom-Prosper/blob/0088545ceae3718b80a561278bb5f06f27458a1efe7847ff233c35200d58e101/docs/Weitental2/Tests31/Alphaabdeckung-Linux.txt) im Client ohne Bildausgabe geprüft. Das Protokoll enthält den vollständigen Kern- und Clientlauf und alle Hilfeziele auf dem Spielcode dfec2b0 mit der neuen Clientprobe `OK ALPHAABDECKUNG` und sonst denselben Erfolgsmeldungen wie der Lauf davor. Die Probe liest die importierten Gras- und Farnmasken und vergleicht ihre Deckung beim Alphatest je Mip-Stufe. Das Bild ist nur unter Compatibility mit Softwaredarstellung verglichen. Grafikkarte und Forward+ fehlen, unter Windows startet nur die Prüfpipeline das Paket ohne Grafikkarte.
 - BP-030.01 verbindet den [Linux-Lauf mit Kern, Client und Hilfezielen](https://github.com/themakina/Bloom-Prosper/blob/2739746dca83c997dcaa91c6a0a1cdb61ee1286834940f60b728c24291d445fa/docs/Weitental2/Tests31/Hochbeete-Linux.txt) mit den [Gartenproben](https://github.com/themakina/Bloom-Prosper/blob/2739746dca83c997dcaa91c6a0a1cdb61ee1286834940f60b728c24291d445fa/docs/Weitental2/Tests31/Hochbeete-Garten-Linux.txt) auf 597fb9d. Geprüft sind Anlage, gespeicherte Planung, kostenloser Umbau in beide Richtungen, Erhalt der Kultur, Unkrautchance, Wasserprognose und Tageswechsel. BP-006.01 und BP-035.01 verwenden den neuen Nachweis zu Standhöhe und Auswahl. Sichtprüfung auf einer Grafikkarte und Windows sind offen.
+- BP-015.01 ist durch den [Plattenvergleich mit 1.024 Kombinationen](https://github.com/themakina/Bloom-Prosper/blob/b7f22e72339a2ce08e8f5b5caeca78fa18b042be214429414f3d37e0b440a4d3/docs/Weitental2/Tests31/Hofplatten-Linux.txt), die [Probe zu Dorfpflaster und Kies](https://github.com/themakina/Bloom-Prosper/blob/b7f22e72339a2ce08e8f5b5caeca78fa18b042be214429414f3d37e0b440a4d3/docs/Weitental2/Tests31/Hofplatten-Garten-Linux.txt) und die [Gartenprobe mit Forward+-Shadern](https://github.com/themakina/Bloom-Prosper/blob/b7f22e72339a2ce08e8f5b5caeca78fa18b042be214429414f3d37e0b440a4d3/docs/Weitental2/Tests31/Hofplatten-Forward-Linux.txt) auf Spielcode c26ea85 belegt. Alle Läufe erfolgten unter Linux ohne Bildausgabe.
 - BP-035.01 und BP-006.01 enthalten technische Grafikproben. BP-117.06 führt Bildzeiten und Ortswechsel auf dem Legion 5, BP-118.01 den Neustart der Windows-EXE. Die Teilproben ersetzen keine Sichtprüfung oder persönliche Bedienung. Die historischen Qualitätsnotizen bleiben beim damaligen Stand.
 
 - Fünf doppelte Verweise in BP-031, 091, 102, 104 und 117 entfernt. Drei verschobene Validierungsverweise unter BP-083 und 111 führen zu SnapshotRules. Sieben wiederverwendete Protokollzeilen werden über Schlüssel referenziert. Die Landhausprobe liegt in CameraChecks.

@@ -222,7 +222,8 @@ kanne6|Tal/WaterMotion.cs|Tal/GardenChecks.cs|Morgenspiel|OK KANNENVOLUMEN ·|Vo
 brause6|Tal/WaterMotion.cs|Tal/GardenChecks.cs|Morgenspiel|OK GIESSBRAUSE ·|VolumeChecks
 blick6|Tal/ReferenceFarm.cs|Tal/GardenChecks.cs|Morgenspiel|OK GLASBLICK ·|GlassSight
 saum6|Tal/MeadowForms.cs|Tal/GardenChecks.cs|Morgenspiel|OK WIESENSAUM ·|GroundChecks
-stein6|Tal/Lanes.cs|Tal/GardenChecks.cs|Morgenspiel|OK PFLASTERRELIEF ·|GroundChecks
+stein6|Tal/Lanes.cs|Tal/GardenChecks.cs|Dorfstein|OK PFLASTERRELIEF ·|GroundChecks
+hofplatten31|Tal/Lanes.cs|Tal/ArtChecks.cs|Hofplatten|OK HOFPLATTEN ·|FlagstoneChecks
 bauteile6|Tal/MaterialWindow.cs|Tal/GardenChecks.cs|Morgenspiel|OK BAUVERGLEICH ·|SharedMaterials
 heute6|Tal/TodayPanel.cs|Tal/GardenChecks.cs|Morgenspiel|OK LIEFERMORGEN ·|DeliveryMorning
 reaktion6|Tal/PlantCounsel.cs|Tal/ResponseChecks.cs|Morgenspiel|OK BEDIENUNG ·|ResponseChecks

@@ -55,6 +55,10 @@ Der [Windows-Verbundtest](docs/Weitental2/Tests31/Verbund-Windows.txt) prüft Pr
 
 Die Linux-Proben prüfen die Modellgeometrie, die Höhe beim Gehen und die Zeigerauswahl ohne Bildausgabe. Offen bleiben der Vergleich der Holzrahmen im Schaugarten mit dem Zielbild, sichtbare Fußkontakte an den Ecken, Lesbarkeit der Beetauswahl bei verschiedenen Fenstergrößen und der Aufwand auf der Grafikkarte. Bei einem Vergleich über mehrere Anbauzyklen die eingesparten Jätgänge und den zusätzlichen Wasserbedarf je Kultur festhalten. Der kostenlose Umbau ist eine erste Balanceentscheidung.
 
+## Wie wirkt der Plattenweg nach Regen?
+
+Der [Prüflauf für Hofplatten](docs/Weitental2/TESTING.md#hofplatten-und-weganschlüsse-unter-linux) prüft Geometrie und gemeinsame Materialien. Die zusätzliche Messung mit Bildausgabe vergleicht dieselben Stellen bei zwei Feuchtestufen. Wind, Beleuchtung und der Kamerawinkel beeinflussen die Bildwerte. Vor der Abnahme mit Forward+ und Compatibility Fugen an diagonalen Anschlüssen, Übergänge zum Kies und das Abtrocknen aus Spielabstand vergleichen. Bildzeit und Speicherverbrauch auf dem Zielgerät messen.
+
 ## Vor der nächsten Grafikfreigabe
 
 - **BP-021 und BP-103.** Die [Linux-Probe zu Goldlicht und Schieferdächern](docs/Weitental2/Tests31/Gartenlicht-Linux.txt) deckt den Goldanteil im Tages- und Jahreslauf, die Dachhaut und einen Darstellungslauf ohne Grafikkarte ab. Die Sichtprüfung unter Windows fehlt. Prüfen, ob der Goldton am Morgen als Farbfilter auffällt, ob Pfützen bei tiefer Sonne zu hell wirken und ob die Schieferreihen aus der Nähe zu gleichmäßig sind. Mit **Farbkorrektur → Neutral** entfällt der Goldton.
