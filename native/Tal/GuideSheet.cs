@@ -37,7 +37,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 "yard"=>"construction","pot"=>"pots","well"=>"water","market"=>"shopping_walk",  // ↳ Für "yard" gilt "construction"
                 "hut"=>"inventory","house" or "inn"=>"buyers","shed"=>"shed","lamp" or "lantern"=>"lighting","path" or "fence"=>"paths","wood" or "border"=>"book","bed"=>"sow",  // ↳ Für "hut" gilt "inventory"
                 _ when named!=null&&Explanation.All.ContainsKey(named)=>named,_=>"basics"},  // ↳ Für _ gilt named
-            _=>App.Tool switch{"hoe"=>"garden","feed" or "sow" or "weed" or "harvest" or "water"=>App.Tool,_=>"basics"}  // ↳ Für _ gilt den passenden Fall für App.Tool
+            _=>App.Tool switch{"hoe"=>"garden","mow" or "mowbrush"=>"nature","feed" or "sow" or "weed" or "harvest" or "water"=>App.Tool,_=>"basics"}  // ↳ Ergänzt GuideSheet um _=>App.Tool…
         };  // ↳ Ende von ContextTopic
     }  // ↳ Ende von ContextTopic
     internal void ResetGuide(){  // ↳ Definiert die Aktion ResetGuide
@@ -247,6 +247,19 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(guideTab==5)AdviceBoard(h);  // ↳ Ruft AdviceBoard mit h auf, falls guideTab==5
         if(guideTab==6)DecisionCard(articles[guideTopic]);  // ↳ Ruft DecisionCard mit articles[guideTopic] auf, falls guideTab==6
     }  // ↳ Ende von GuideSheet
+    internal (string Steps,string Risk) ToolHelp(string key){  // ↳ Erklärt zuerst das aktive Werkzeug und die Folgen der nächsten Handlung.
+        var info=Explanation.All[key];  // ↳ Ermittelt info für GuideSheet.
+        if(key=="nature"&&App.Tool is "mow" or "mowbrush")  // ↳ Prüft die Bedingung (key=="nature"&&App.Tool is "mow" or "mowbrush")
+            return ("Wähle Pinsel und ziehe mit der linken Maustaste über hohes Gras. Strg + Mausrad ändert die Breite. Umschalt radiert. Jetzt mähen startet die Arbeit.",  // ↳ Liefert ("Wähle Pinsel und ziehe mit der linken…
+                "Blühsaum lässt einen Meter Wiese um Beete stehen. Diese Stellen leuchten gold. Der Radierer ändert nur den Entwurf.");  // ↳ Ergänzt GuideSheet um "Blühsaum lässt einen Meter Wiese…
+        if(key=="paths"&&App.Radial)  // ↳ Prüft die Bedingung (key=="paths"&&App.Radial)
+            return ("Ziehe vom Anfang zum Ende. Der Radius bestimmt die Biegung. R wechselt die Seite. Wähle Breite und Belag, dann Strecke bauen.",  // ↳ Liefert ("Ziehe vom Anfang zum Ende. Der Radius…
+                "Für 8 m Abstand brauchst du mindestens 4 m Radius. Ein größerer Radius macht den Bogen flacher. Nur die neue Wegfläche kostet Geld.");  // ↳ Ergänzt GuideSheet um "Für 8 m Abstand brauchst du…
+        if(App.Tool=="build"&&Site.Rotatable(App.Plan)&&key==ContextTopic())  // ↳ Prüft die Bedingung (App.Tool=="build"&&Site.Rotatable(App.Plan)&&ke…
+            return ("Wähle Frei und klicke auf die Wiese. Strg + Pfeil verschiebt die Mitte um 1 cm. Gib den Winkel ein oder ziehe den goldenen Griff.",  // ↳ Liefert ("Wähle Frei und klicke auf die Wiese. Strg +…
+                "Die Linie zeigt den Zugang. Bei Rot versetze den Entwurf oder drehe den Eingang zur freien Wiese. Vormerken kostet nichts.");  // ↳ Ergänzt GuideSheet um "Die Linie zeigt den Zugang. Bei…
+        return (info.Steps,info.Risk);  // ↳ Liefert (info.Steps,info.Risk)
+    }  // ↳ Ende von GuideSheet
     void GuideArticle(Opportunity e,GuidanceOptions h){  // ↳ Definiert die Aktion GuideArticle
         var info=Explanation.All[e.Key];  // ↳ Initialisiert info mit Explanation.All[e.Key]
         T(e.Title,184,227,426,28,Ink,false,true);  // ↳ Ruft T auf
@@ -254,9 +267,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T(e.Planned?"GEPLANT":e.Ready?"JETZT VERFÜGBAR":"VORAUSSETZUNG FEHLT",185,271,731,16,e.Ready?Green:Rust);  // ↳ Ruft T auf
         Hint(e.Detail,185,313,699,Ink,18,24);  // ↳ Ruft Hint auf
         T("SO GEHT’S",185,410,699,16,Green);  // ↳ Zeichnet den Text „SO GEHT’S“
-        Hint(info.Steps,185,446,699,Ink,18,23);  // ↳ Ruft Hint auf
+        var help=ToolHelp(e.Key);  // ↳ Ermittelt help für GuideArticle.
+        Hint(help.Steps,185,446,699,Ink,18,23);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
         T("FOLGEN UND ALTERNATIVEN",185,558,699,16,Green);  // ↳ Zeichnet den Text „FOLGEN UND ALTERNATIVEN“
-        Hint(info.Risk,185,594,699,Ink,18,23);  // ↳ Ruft Hint auf
+        Hint(help.Risk,185,594,699,Ink,18,23);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
         var a=Advice();  // ↳ Initialisiert a mit Advice()
         Box(928,206,488,466,Pine,18);  // ↳ Ruft Box auf
         T("DEIN HOF     ·     "+Euro.Show(F.Money),954,241,436,16,Mint);  // ↳ Ruft T auf

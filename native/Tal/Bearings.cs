@@ -15,6 +15,57 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(result.Ok&&proposal!=null)Recall(proposal);  // ↳ Ruft Recall mit proposal auf, falls result.Ok&&proposal!=null
         Tell(result.Message);  // ↳ Ruft Tell mit result.Message auf
     }  // ↳ Ende von PlanWalk
+    internal FinePoint? Pivot;  // ↳ Hält die freie Position bis zur Bestätigung des Baus.
+    internal bool FreeLocation=>Tool=="build"&&Site.Rotatable(Plan)&&Pivot!=null;  // ↳ Beschränkt freie Drehpunkte auf die drehbaren Bauobjekte.
+    internal void Precision(bool enabled){  // ↳ Wechselt zwischen freiem Drehpunkt und Platzierung im Raster.
+        if(!Site.Rotatable(Plan))return;  // ↳ Prüft die Bedingung (!Site.Rotatable(Plan))return;
+        if(!enabled)Pivot=null;  // ↳ Prüft die Bedingung (!enabled)Pivot=null;
+        else if(Anchor is Cell a){  // ↳ Prüft die Bedingung (Anchor is Cell a)
+            var site=Proposed(a);  // ↳ Ermittelt site für Precision.
+            LocateAt((int)Math.Round(site.X*100),(int)Math.Round(site.Z*100));  // ↳ Ruft LocateAt auf.
+        }else Pivot=new(50,50);  // ↳ Wechselt zum Alternativzweig.
+        NoteTime=0;RefreshSite();  // ↳ Setzt NoteTime auf 0;RefreshSite();
+    }  // ↳ Ende von Precision
+    void LocateAt(int x,int z){  // ↳ Wechselt beim Verschieben über den Zellenrand auch das Ankerfeld.
+        var (cell,point)=FinePoint.Split(x,z);  // ↳ Ermittelt (cell,point) für LocateAt.
+        if(!cell.Inside)return;  // ↳ Prüft die Bedingung (!cell.Inside)return;
+        Anchor=cell;Pivot=point;NoteTime=0;  // ↳ Setzt Anchor auf cell;Pivot=point;NoteTime=0;
+        RefreshSite();  // ↳ Ruft RefreshSite auf.
+    }  // ↳ Ende von LocateAt
+    internal void Nudge(int dx,int dz){  // ↳ Verschiebt die Mitte zentimetergenau und prüft den Zugang erneut.
+        if(!FreeLocation||Anchor is not Cell a||Pivot is not FinePoint point)return;  // ↳ Prüft die Bedingung (!FreeLocation||Anchor is not Cell a||Pivot is…
+        LocateAt(a.X*100+point.X+dx,a.Z*100+point.Z+dz);  // ↳ Ruft LocateAt auf.
+    }  // ↳ Ende von Nudge
+    bool FineKey(InputEventKey key){  // ↳ Behandelt die Pfeiltasten nur für den fixierten freien Entwurf.
+        if(!key.CtrlPressed||!FreeLocation||Anchor==null||Ui.Editing||Ui.HasCursor)return false;  // ↳ Prüft die Bedingung (!key.CtrlPressed||!FreeLocation||Anchor==null||…
+        int n=key.ShiftPressed?10:1;  // ↳ Setzt n auf key.ShiftPressed?10:1;
+        switch(key.Keycode){  // ↳ Ruft switch auf.
+            case Key.Left:Nudge(-n,0);break;  // ↳ Ergänzt FineKey um case Key.Left:Nudge(-n,0);break;
+            case Key.Right:Nudge(n,0);break;  // ↳ Ergänzt FineKey um case Key.Right:Nudge(n,0);break;
+            case Key.Up:Nudge(0,-n);break;  // ↳ Ergänzt FineKey um case Key.Up:Nudge(0,-n);break;
+            case Key.Down:Nudge(0,n);break;  // ↳ Ergänzt FineKey um case Key.Down:Nudge(0,n);break;
+            default:return false;  // ↳ Legt den Eintrag default fest.
+        }  // ↳ Ende von FineKey
+        GetViewport().SetInputAsHandled();return true;  // ↳ Ruft GetViewport auf.
+    }  // ↳ Ende von FineKey
+    (Cell Cell,FinePoint Point)? FineGround(Vector2 position){  // ↳ Überträgt den Treffer auf dem Gelände in ganzzahlige Zentimeter.
+        if(World.Ground(position) is not {} p)return null;  // ↳ Prüft die Bedingung (World.Ground(position) is not {} p)return null;
+        var q=FinePoint.Split(Mathf.RoundToInt(p.X*100),Mathf.RoundToInt(p.Z*100));  // ↳ Ermittelt q für FineKey.
+        return q.Cell.Inside?q:null;  // ↳ Liefert q.Cell.Inside?q:null
+    }  // ↳ Ende von FineKey
+    Cell? BuildingHover(Vector2 position){  // ↳ Folgt dem Mauszeiger bis zum Festlegen des Drehpunkts.
+        if(!FreeLocation||Anchor!=null||Ui.Covered(position))return ToCell(position);  // ↳ Prüft die Bedingung (!FreeLocation||Anchor!=null||Ui.Covered(positio…
+        if(FineGround(position) is not {} q)return null;  // ↳ Prüft die Bedingung (FineGround(position) is not {} q)return null;
+        Pivot=q.Point;  // ↳ Setzt Pivot auf q.Point;
+        return q.Cell;  // ↳ Liefert q.Cell
+    }  // ↳ Ende von BuildingHover
+    void ChooseLocation(Vector2 position,Cell start,Cell end,bool ctrl){  // ↳ Übernimmt beim Loslassen den genauen Bodenpunkt, auch bei Strg und Klick.
+        if(Tool=="build"&&Site.Rotatable(Plan)&&(FreeLocation||ctrl)){  // ↳ Prüft die Bedingung (Tool=="build"&&Site.Rotatable(Plan)&&(FreeLocat…
+            if(FineGround(position) is not {} q)return;  // ↳ Prüft die Bedingung (FineGround(position) is not {} q)return;
+            Pivot=q.Point;end=q.Cell;  // ↳ Setzt Pivot auf q.Point;end=q.Cell;
+        }  // ↳ Ende von ChooseLocation
+        Use(start,end);  // ↳ Ruft Use auf.
+    }  // ↳ Ende von ChooseLocation
     internal int Fine,DepthRows=1;  // ↳ Legt Fine, DepthRows vom Typ int an
     internal int Bearing=>PlanTurn*90+Fine;  // ↳ Bearing liefert PlanTurn*90+Fine
     internal List<Cell>? Approach;  // ↳ Legt Approach vom Typ List<Cell>? an
@@ -30,7 +81,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
     internal void BeginMove(Site b){  // ↳ Definiert die Aktion BeginMove
         SwitchTool("build");  // ↳ Ruft SwitchTool mit "build" auf
         if(b.Display!=null)PotKey=b.Display;  // ↳ Setzt PotKey auf b.Display, falls b.Display!=null
-        Plan=b.Kind;Moving=b.Id;PlanTurn=b.Dir;Fine=b.Skew;  // ↳ Setzt Plan auf b.Kind
+        Plan=b.Kind;Moving=b.Id;PlanTurn=b.Dir;Fine=b.Skew;Pivot=b.Pivot;  // ↳ Setzt Plan auf b.Kind;Moving=b.Id;PlanTurn=b.Dir;…
         Bays=b.Bays;DepthRows=b.Rows;Anchor=b.Anchor;NoteTime=0;  // ↳ Setzt Bays auf b.Bays
         RefreshSite();  // ↳ Ruft RefreshSite auf
     }  // ↳ Ende von BeginMove
@@ -39,7 +90,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var b=Proposed(a);  // ↳ Initialisiert b mit Proposed(a)
         float angle=Mathf.DegToRad(Bearing);  // ↳ Initialisiert angle mit Mathf.DegToRad(Bearing)
         float reach=b.Depth*.5f+1.85f;  // ↳ Initialisiert reach mit b.Depth*.5f+1.85f
-        Vector3 p=World.OnGround(new(a.X+.5f-Mathf.Sin(angle)*reach,0,a.Z+.5f+Mathf.Cos(angle)*reach));  // ↳ Initialisiert p mit World.OnGround(new(a.X+.5f-Mathf.Sin(angle…
+        Vector3 p=World.OnGround(new((float)b.X-Mathf.Sin(angle)*reach,0,(float)b.Z+Mathf.Cos(angle)*reach));  // ↳ Ergänzt BeginMove um Vector3…
         if(World.Eye.IsPositionBehind(p))return null;  // ↳ Liefert null, falls World.Eye.IsPositionBehind(p)
         return World.Eye.UnprojectPosition(p);  // ↳ Liefert World.Eye.UnprojectPosition(p)
     }  // ↳ Ende von TurnHandle
@@ -61,7 +112,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
             bool ok=false;  // ↳ Initialisiert ok mit false
             var p=cursor.Position;  // ↳ Initialisiert p mit cursor.Position
             if(Anchor is Cell a&&!Ui.Covered(p)&&World.Ground(p) is {} target){  // ↳ Führt den Zweig aus, wenn Anchor is Cell a&&!Ui.Covered(p)&&World…
-                double dx=target.X-a.X-.5,dz=target.Z-a.Z-.5;  // ↳ Legt dx, dz vom Typ double an
+                var site=Proposed(a);  // ↳ Ermittelt site für TurnInput.
+                double dx=target.X-site.X,dz=target.Z-site.Z;  // ↳ Setzt dx auf target.X-site.X,dz=target.Z-site.Z…
                 ok=dx*dx+dz*dz>.25;  // ↳ Setzt ok auf dx*dx+dz*dz>.25
                 turned|=turnFrom.DistanceTo(p)>3;  // ↳ Aktualisiert turned über |= mit turnFrom.DistanceTo(p)>3
                 if(ok&&turned)TurnTo((int)Math.Round(Math.Atan2(-dx,dz)*180/Math.PI));  // ↳ Ruft TurnTo auf, falls ok&&turned
