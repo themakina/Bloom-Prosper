@@ -14,6 +14,8 @@ namespace Tal;
 // (SaveBasket). Das kostet nichts, gekauft wird erst im Fachmarkt.
 // Trifft der Auslöser eines offenen Vorschlags nicht mehr zu (Beet gegossen, abgeerntet, Brunnen oder Saatvorrat wieder
 // über der Grenze), führt die Bestätigung nichts aus, und zur nächsten vollen Stunde entfällt er mit Eintrag im Verlauf.
+// Ist das Lager voll, schlägt eine Regel vor, die Ware mit dem meisten freien Vorrat in der eigenen Küche einzukochen
+// (Prepare) oder auf dem Markt zum selben Preis wie von Hand zu verkaufen (Offer, Ship). Selbst handelt sie dabei nie.
 public sealed class FarmRule
 {
     public string Id{get;set;}="";
@@ -45,13 +47,18 @@ public sealed record RuleRun(int Day,int Minute,string Rule,string Text,int Site
 }
 
 // Offener Vorschlag einer Regel. Er gilt bis zum Abend des Tages, an dem die Regel ihn gemacht hat.
-// Person nennt bei einer Vertretung die fehlende Person, sonst steht dort nichts.
+// Person nennt bei einer Vertretung die fehlende Person, sonst steht dort nichts. Beim vollen Lager ist Site die Küche
+// (cook) oder der Markt (sell).
 public sealed record RuleOffer(string Rule,int Day,int Minute,string Action,int Site,int Litres,decimal Cost,string Text)
 {
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Person{get;init;}
-    // Einkaufsliste: Artikel des Fachmarkts (Saatgut) und Stückzahl.
+    // Einkaufsliste: Artikel des Fachmarkts (Saatgut) und Stückzahl. Einkochen: Rezept und verbrauchte Zutaten.
+    // Verkauf: Ware und Stückzahl.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Item{get;init;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Units{get;init;}
+    // Einkochen und Verkauf: Güte der Ware. Verkauf: Erlös, den der Markt beim Vorschlag zahlt.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Grade{get;init;}
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal Price{get;init;}
 }
 
 public sealed class RuleBook
@@ -66,8 +73,15 @@ public sealed class RuleBook
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public List<RuleOffer>? Offers{get;set;}
 
     public static readonly string[] Modes=["ask","auto"];
-    // Handlung je Auslöser. Lager, Kasse und Vertrag melden nur.
-    public static string? ActionOf(string trigger)=>trigger switch{"dry"=>"water","seeds"=>"list","ripe"=>"harvest","well"=>"delivery","absent"=>"cover",_=>null};
+    // Handlung je Auslöser. Kasse und Vertrag melden nur. Das volle Lager schafft Platz (room) durch Einkochen oder Verkauf.
+    public static string? ActionOf(string trigger)=>trigger switch{"dry"=>"water","seeds"=>"list","ripe"=>"harvest","well"=>"delivery","absent"=>"cover",
+        "store"=>"room",_=>null};
+    // Handlung eines Vorschlags zu diesem Auslöser.
+    public static bool Acts(string trigger,string action)=>trigger=="store"?action is "cook" or "sell":ActionOf(trigger)==action;
+    // Einkochen und Verkauf schlägt eine Regel nur vor. Ausführen bestätigt der Spieler selbst.
+    public static bool AskOnly(string trigger)=>trigger=="store";
+    public const int MaxUnits=999;
+    public const decimal MaxPrice=100_000;
     // Handlungen, die Geld kosten. Nur für sie lohnt ein Kostenlimit über 0 €.
     public static bool Paid(string trigger)=>trigger is "well" or "absent";
 
@@ -85,18 +99,24 @@ public sealed class RuleBook
             ids.Distinct().Count()==ids.Count&&
             book.Rules.All(r=>Triggers.Contains(r.Trigger)&&Number(r.Id) is var n&&n>=1&&n<book.Next&&
                 r.Limit>=Range(r.Trigger).Min&&r.Limit<=Range(r.Trigger).Max&&r.Daily is >=1 and <=3&&
-                (r.Mode==null||Modes.Contains(r.Mode)&&ActionOf(r.Trigger)!=null)&&r.Budget is >=0 and <=MaxBudget&&(r.Mode=="auto"||r.Budget==0))&&
+                (r.Mode==null||Modes.Contains(r.Mode)&&ActionOf(r.Trigger)!=null&&!(r.Mode=="auto"&&AskOnly(r.Trigger)))&&r.Budget is >=0 and <=MaxBudget&&(r.Mode=="auto"||r.Budget==0))&&
             book.Log.All(e=>e.Day>=1&&e.Day<=s.Farm.Day&&e.Minute is >=0 and <1440&&e.Text.Length is >0 and <=512&&e.Site>=0&&
                 Number(e.Rule) is var n&&n>=1&&n<book.Next&&e.Act is null or "ask" or "auto" or "yes" or "no"&&
                 (e.Deed==null||e.Deed.Length is >0 and <=200)&&e.Spent>=0&&e.Spent<=MaxBudget&&Euro.Valid(e.Spent))&&
             (book.Offers==null||book.Offers.Count is >0 and <=MaxOffers&&
                 book.Offers.Select(o=>(o.Action,o.Site,o.Person)).Distinct().Count()==book.Offers.Count&&
-                book.Offers.All(o=>book.Rules.Any(r=>r.Id==o.Rule&&r.Mode!=null&&ActionOf(r.Trigger)==o.Action)&&
+                book.Offers.All(o=>book.Rules.Any(r=>r.Id==o.Rule&&r.Mode!=null&&Acts(r.Trigger,o.Action))&&
                     o.Day>=1&&o.Day<=s.Farm.Day&&o.Minute is >=0 and <1440&&o.Site>=0&&
                     o.Litres is >=0 and <=Irrigation.Quota&&(o.Action=="delivery")==(o.Litres>0)&&
                     (o.Action=="cover")==(o.Person is {Length:>0 and <=40})&&
-                    (o.Action=="list"?o.Item!=null&&Valley.RangeGoods.TryGetValue(o.Item,out var item)&&item.Kind==SupplyKind.Saatgut&&
-                        o.Units>=1&&o.Units<=item.Shelf:o.Item==null&&o.Units==0)&&
+                    (o.Action switch{
+                        "list"=>o.Item!=null&&Valley.RangeGoods.TryGetValue(o.Item,out var item)&&item.Kind==SupplyKind.Saatgut&&
+                            o.Units>=1&&o.Units<=item.Shelf&&o.Grade==0&&o.Price==0,
+                        "cook"=>o.Item!=null&&Valley.Content.Recipe(o.Item)&&o.Units==Valley.Content.Goods[o.Item].Count&&
+                            o.Cost==Valley.Content.Goods[o.Item].Cost&&o.Grade is >=0 and <=2&&o.Price==0,
+                        "sell"=>o.Item!=null&&Valley.Produce(o.Item)&&o.Units is >=1 and <=MaxUnits&&o.Grade is >=0 and <=2&&
+                            o.Price>0&&o.Price<=MaxPrice&&Euro.Valid(o.Price)&&o.Cost==0,
+                        _=>o.Item==null&&o.Units==0&&o.Grade==0&&o.Price==0})&&
                     o.Cost>=0&&o.Cost<=MaxBudget&&Euro.Valid(o.Cost)&&o.Text.Length is >0 and <=200))&&
             book.Log.Zip(book.Log.Skip(1)).All(p=>(p.First.Day,p.First.Minute).CompareTo((p.Second.Day,p.Second.Minute))<=0);
     }
@@ -112,7 +132,7 @@ public sealed partial class Valley
     // Was eine Regel mit diesem Auslöser tun kann, für Fenster und Hinweise.
     public static string ActionName(string trigger)=>RuleBook.ActionOf(trigger) switch{
         "water"=>"Beet gießen","harvest"=>"Beet ernten","delivery"=>"Wasser liefern lassen","cover"=>"Vertretung buchen",
-        "list"=>"Saat auf die Einkaufsliste",_=>""};
+        "list"=>"Saat auf die Einkaufsliste","room"=>"Einkochen oder verkaufen",_=>""};
 
     public static string RuleTitle(FarmRule r)=>r.Trigger switch{
         "dry"=>$"Beet unter {r.Limit} % Feuchte",
@@ -129,6 +149,7 @@ public sealed partial class Valley
     static string? ModeBlock(string trigger,string? mode,int budget)=>
         mode!=null&&!RuleBook.Modes.Contains(mode)?"Diese Arbeitsweise kennt der Hof nicht.":
         mode!=null&&RuleBook.ActionOf(trigger)==null?"Für diesen Auslöser gibt es noch keine Handlung. Die Regel meldet sich nur.":
+        mode=="auto"&&RuleBook.AskOnly(trigger)?"Einkochen und Verkauf schlägt die Regel nur vor. Ausführen bestätigst du selbst.":
         budget<0||budget>RuleBook.MaxBudget?$"Das Kostenlimit liegt zwischen 0 und {RuleBook.MaxBudget} € am Tag.":
         mode!="auto"&&budget!=0?"Ein Kostenlimit gilt nur, wenn die Regel selbst handelt.":null;
 
@@ -225,9 +246,25 @@ public sealed partial class Valley
                 int seeds=F.Seeds.Values.Sum();
                 return seeds>=rule.Limit?$"Im Vorrat liegen inzwischen {seeds} Samen, die Grenze ist {rule.Limit}.":null;
             }
+            case "cook":case "sell":{
+                int share=StoreShare();
+                if(share<rule.Limit)return $"Das Lager ist inzwischen zu {share} % belegt, die Grenze ist {rule.Limit} %.";
+                if(o.Item is not {} item)return null;
+                if(o.Action=="cook"){
+                    if(By(o.Site) is not {Kind:"kitchen",Owner:0})return "Die Küche gehört nicht mehr zum Hof.";
+                    var g=Content.Goods[item];
+                    int have=FreeIngredient(g.Input,o.Grade);
+                    return have<o.Units?$"Für {g.Name} liegen nur noch {have} × {Content.Goods[g.Input].Name} frei.":null;
+                }
+                int free=AvailableStock(item,o.Grade);
+                if(free<o.Units)return $"Frei liegen nur noch {free} × {Content.Goods[item].Name} in Güte {Content.Quality[o.Grade]}.";
+                decimal now=Game.Value(item,o.Grade,o.Units);
+                return now!=o.Price?$"Der Markt zahlt inzwischen {Euro.Show(now)} statt {Euro.Show(o.Price)}.":null;
+            }
             default:return null;
         }
     }
+    int StoreShare()=>Capacity>0?Stock*100/Capacity:100;
 
     // Die Handlung einer Regel zum Befund. null, wenn heute nichts zu tun ist, etwa weil der Brunnen nichts mehr fasst.
     RuleOffer? RulePlan(FarmRule rule,int site,string? person,int minute){
@@ -255,8 +292,51 @@ public sealed partial class Valley
                 if((S.Retail?.List.Find(l=>l.Key==k)?.Units??0)>=units)return null;
                 return new(rule.Id,F.Day,minute,"list",0,0,0,$"{units} × {article.Name} auf die Einkaufsliste"){Item=k,Units=units};
             }
+            case "room":{
+                // Die Ware mit dem meisten freien Vorrat: in einer eigenen Küche einkochen, sonst auf dem Markt verkaufen,
+                // so viel wie ein Gang trägt, zum Preis wie von Hand. Kauft dort niemand zu diesem Preis, bleibt es bei der Meldung.
+                if(RoomGood() is not {} pick)return null;
+                var (k,q,free)=pick;
+                var name=Content.Goods[k].Name;
+                if(CookPlan(k,q) is {} cook){
+                    var (kitchen,recipe)=cook;
+                    var g=Content.Goods[recipe];
+                    return new(rule.Id,F.Day,minute,"cook",kitchen,0,g.Cost,
+                        $"{g.Count} × {name} in Güte {Content.Quality[q]} zu {g.Name} einkochen für {Euro.Show(g.Cost)}"){Item=recipe,Grade=q,Units=g.Count};
+                }
+                int n=Math.Min(free,TransportLimit(false));
+                decimal price=Game.Value(k,q,n);
+                if(n<1||price<=0||price>RuleBook.MaxPrice||!Buyers.Any(b=>b.Wallet>=price))return null;
+                return new(rule.Id,F.Day,minute,"sell",Market.Id,0,0,
+                    $"{n} × {name} in Güte {Content.Quality[q]} auf dem Markt verkaufen für {Euro.Show(price)}"){Item=k,Grade=q,Units=n,Price=price};
+            }
             default:return null;
         }
+    }
+    // Ware mit dem meisten freien Vorrat am Haus, bei Gleichstand nach Schlüssel und Güte. Ware, die ein laufender
+    // Liefervertrag in seiner Güte oder besser braucht, und Ware, die schon am Herd gebunden ist, bleiben liegen.
+    (string K,int Q,int Free)? RoomGood(){
+        (string K,int Q,int Free)? best=null;
+        foreach(var key in S.Lots.Where(l=>l.Store==0).Select(l=>l.K).Distinct().Order(StringComparer.Ordinal))
+            for(int q=0;q<=2;q++){
+                if(!Produce(key)||IngredientHeld(key,q)||S.Deal is {} d&&d.K==key&&q>=d.Grade)continue;
+                int free=AvailableStock(key,q);
+                if(free>(best?.Free??0))best=(key,q,free);
+            }
+        return best;
+    }
+    // Eigene Küche mit freiem Platz und ein Rezept für diese Ware: dieselben Bedingungen wie beim Einkochen von Hand
+    // (CheckCooking). Ob der Hof gerade beschäftigt ist, prüft erst das Bestätigen.
+    (int Kitchen,string Recipe)? CookPlan(string k,int q){
+        foreach(var w in S.Workshops.OrderBy(w=>w.Id)){
+            if(By(w.Id) is not {Kind:"kitchen",Owner:0})continue;
+            foreach(var recipe in Content.Goods.Where(e=>e.Value.Count>0&&e.Value.Input==k).Select(e=>e.Key).Order(StringComparer.Ordinal)){
+                var g=Content.Goods[recipe];
+                var c=CheckCooking(w.Id,recipe,q);
+                if(c.Slots>0&&c.Free>=g.Count&&c.Shortfall==0&&c.Water>=PotWater&&MissingPackage(recipe)==null)return (w.Id,recipe);
+            }
+        }
+        return null;
     }
     Result RunOffer(RuleOffer o){
         switch(o.Action){
@@ -280,6 +360,20 @@ public sealed partial class Valley
                 var rows=(S.Retail?.List??[]).Where(l=>l.Key!=k).Append(new(k,o.Units)).ToList();
                 var saved=SaveBasket(rows);
                 return saved.Ok?Yes($"{o.Units} × {article.Name} steht auf der Einkaufsliste."):saved;
+            }
+            case "cook":
+                if(o.Item==null||By(o.Site) is not {Kind:"kitchen",Owner:0})return No("Die Küche gehört nicht mehr zum Hof.");
+                return Prepare(o.Site,o.Item,o.Grade);
+            case "sell":{
+                // Derselbe Verkauf wie von Hand. Zahlt der Markt inzwischen anderes, wird nichts verkauft.
+                if(o.Item==null)return No("Diese Ware gibt es nicht mehr.");
+                var name=Content.Goods[o.Item].Name;
+                if(Offer(o.Site,o.Item,o.Grade,o.Units) is not {} t)
+                    return No(Player.Jobs.Count>0||Player.Next!=null?"Schließe zuerst deine Arbeit ab.":
+                        $"Auf dem Markt nimmt gerade niemand {o.Units} × {name} für {Euro.Show(o.Price)}. Der Vorschlag bleibt bis zum Abend offen.");
+                if(t.Units!=o.Units||t.Price!=o.Price)
+                    return No($"Der Markt zahlt inzwischen {Euro.Show(t.Price)} für {t.Units} × {name}. Der Vorschlag entfällt zur nächsten vollen Stunde.");
+                return Ship(t);
             }
             default:return No("Diese Handlung kennt der Hof nicht.");
         }
@@ -387,7 +481,7 @@ public sealed partial class Valley
                 return ($"Regel: Im Brunnen stehen noch {Measures.Show(well,Unit.Litre)}, unter {rule.Limit} l.",0,BulletinKind.Warning,null);
             }
             case "store":{
-                int room=Capacity,share=room>0?Stock*100/room:100;
+                int share=StoreShare();
                 if(share<rule.Limit)return null;
                 return ($"Regel: Das Lager ist zu {share} % belegt, Grenze {rule.Limit} %.",0,BulletinKind.Supply,null);
             }
