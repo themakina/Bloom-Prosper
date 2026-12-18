@@ -3,6 +3,12 @@
   <TargetFramework>net11.0</TargetFramework>
   <EnableDynamicLoading>true</EnableDynamicLoading>
   <RootNamespace>Tal</RootNamespace>
+  <!-- NuGet-Sperrdateien mit SHA-512 je Paket, Wiederherstellung nur im gesperrten Modus. GodotSharpEditor gehört nur zu
+       Debug, deshalb haben ExportDebug und ExportRelease (mit win-x64) eine eigene Datei. Neu erzeugen nach einem
+       Paketwechsel mit native/Tools/abhaengigkeiten.py und der Option sperrdateien (siehe docs/Hofgarten/ABHAENGIGKEITEN.md). -->
+  <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  <RestoreLockedMode>true</RestoreLockedMode>
+  <NuGetLockFilePath Condition="'$(Configuration)' != 'Debug'">packages.export.lock.json</NuGetLockFilePath>
  </PropertyGroup>
  <ItemGroup><ProjectReference Include="../TalCore/Tal.Core.csproj"/></ItemGroup>
  <ItemGroup><EmbeddedResource Include="Schaugarten.bloomtal" LogicalName="Tal.Schaugarten" /></ItemGroup>
