@@ -19,6 +19,8 @@ Du startest mit 32 €, einem Haus, einem Brunnen und Saatgut. Für die erste Er
 
 **In Entwicklung** · Wenn Wasser knapp ist, lohnt sich ein ebenerdiges Beet. Wenn du weniger jäten möchtest, probiere ein [Hochbeet](docs/Weitental2/SPIELTIPPS.md#welches-beet-passt-zu-meinem-hof). Du kannst später kostenlos wechseln.
 
+**In Entwicklung** · Im Schaugarten kannst du den [Kiesweg und die neuen Steinplatten](docs/Weitental2/SPIELTIPPS.md#welcher-weg-passt-zu-meinem-hof) direkt vergleichen.
+
 Öffne **Hilfe → Lernwege → Vom Beet zur Ernte**. Klicke auf den aktuellen Schritt, um die Anleitung zu lesen. Du kannst einen Kurs pausieren oder überspringen und später wiederholen. **F1 → Unterstützung** passt die Hilfe an deinen Hof an. Preise, Zeit und Schwierigkeit bleiben gleich.
 
 ## Im Fachmarkt einkaufen

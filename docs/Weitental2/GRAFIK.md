@@ -51,7 +51,7 @@ Der [Katalog](../../native/Tal/Haven/Katalog.psv) enthält die Originalquelle, C
 | Wiese und Unterwuchs | Grasnarbe mit leafy_grass bis 2K, einzelne Halme, Klee, Mohn, Salbei, Margeriten und vier Farnformen. Mahd verändert den Bestand. | Weitere Wildkräuter nach Standort. |
 | Erde, Kompost, Mulch und Sand | Feuchter Auslauf mit mud_forest, Bodenrelief, dunkle Gießstelle, Laub, Humus, Schnittgut und sandiges Ufer. | Eigene Fotosätze für Kompost und Mulch. |
 | Stein und Kies | Moosiger Fels, Schotter, Ufersteine und Teichgrund. | Kleine Steine sind teilweise modelliert und eingefärbt. |
-| Straßen, Wege und Plätze | Asphalt an der Anlieferung, Kopfsteinpflaster im Dorf, Kies und Platten auf dem Hof. Pfützen reagieren auf die Nässe. | Kein dauerhaft ausgefahrener Straßenbelag. |
+| Straßen, Wege und Plätze | Asphalt an der Anlieferung, Kopfsteinpflaster im Dorf, Kies und Platten auf dem Hof. In Entwicklung sind [unregelmäßige Hofplatten](SPIELTIPPS.md#welcher-weg-passt-zu-meinem-hof) mit Moos, Restnässe und Spiegelungen. | Kein dauerhaft ausgefahrener Straßenbelag. Bildabnahme auf Zielhardware offen. |
 | Holz und Beete | Holzmaserung mit rough_wood bis 2K, verwitterte Bretter, Schalung, Pfosten und offene Innenkanten zwischen Beeten. | Abnutzung einzelner Zaunfelder. |
 | Gebäude | Klinker, Putz, rotes Holz, Stein, gewölbte Ziegel, Schiefer und Metall. Bautag und Feuchte prägen Alterung und Bewuchs. | Keine getrennte Geschichte für jedes Bauteil. |
 | Gewächshaus | Metallprofile, bewegliche Tür und Dachflügel. Die eigene Glasberechnung kombiniert Tau, Regen, Innenansicht und Spiegelung. | Brechung und Umgebungsspiegelung bleiben Näherungen. |

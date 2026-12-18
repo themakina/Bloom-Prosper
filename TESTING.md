@@ -57,6 +57,20 @@ BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -
 5. **Prüfungen.** `git fetch origin --tags`, dann `python3 -B native/Tools/registry.py`, die Befehle unter [Register pflegen](#register-pflegen), `python3 -B native/Tools/dokulinks.py` und `python3 -B native/Tools/projektstand.py`. Auf einem Arbeitszweig bleibt nur der Hinweis, dass der Arbeitsstand von einem sauberen `main` abweicht.
 6. **Integration.** Immer nur eine Änderung zur Zeit nach `main` zusammenführen. Bringt `main` inzwischen Spielcode eines anderen Pakets, `main` einarbeiten und ab Schritt 1 mit einem neuen Protokollnamen wiederholen. Reine Textänderungen aus `main` lassen den Lauf gültig. Die Versionsnummer bleibt bis zum nächsten Windows-Lauf 1.0.0.0, Neuerungen stehen im Änderungsverlauf unter „Nächste Version · In Entwicklung“.
 
+## Licht und Pflaster im Schaugarten messen
+
+Für Änderungen an Hofwegen, Beeten oder Licht den Godot-Client mit Bildausgabe starten. Der Linux-Auftrag führt diese Probe bei Änderungen an den im Workflow genannten Dateien in Pull Requests und bei manuellem Start aus. Auf Linux mit Xvfb und Software-OpenGL nach dem Build und Import so wiederholen.
+
+```sh
+LIBGL_ALWAYS_SOFTWARE=1 BLOOM_TAL_QA=$(mktemp -d) xvfb-run -a "$GODOT" --path native/Tal --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy --windowed --resolution 836x470 --disable-vsync --fixed-fps 60 -- --tal-bench --tal-weglicht --darstellung=5
+```
+
+- **GARTENLICHT** misst nach 16 Bildern im Schaugarten an Tag 74 um 07:38 Uhr die Helligkeit des Bildes sowie drei RGB-Bänder in der Bildmitte bei Ultra+.
+- **WEGLICHT** vergleicht 451 Punkte über zwei Meter Pflaster bei 75 und 0 % Freilandfeuchte. Mindestens ein Messpunkt muss in einem Farbkanal um mehr als 8 von 255 abweichen. Die Probe ändert die Feuchte nur im isolierten Testhof.
+- **WEGPROFIL** nennt die Zeichenaufrufe und Primitive der gesamten Nahansicht für jedes der sechs Profile. Für Aussagen über Bildzeit und Spielbarkeit auf einer Grafikkarte bleibt eine Messung auf dem Zielgerät erforderlich.
+
+Mit `--headless --rendering-method forward_plus` und `-- --tal-bench --tal-regen` prüft die ergänzende Gartenprobe denselben Quellstand ohne Bildausgabe. Die Probe behält nur Zahlen. Die [Bildziele und Grenzen des Vergleichs](docs/Weitental2/MODERNISIERUNG.md#bildvergleich-und-himmelsnebel) gelten weiterhin.
+
 ## Prüfung auf GitHub
 
 Der Workflow [Prüfung](.github/workflows/pruefung.yml) läuft bei jedem Pull Request nach `main`, nach jedem Merge und von Hand. Drei Aufträge laufen parallel. **Linux** prüft das [Abhängigkeitsregister](docs/Hofgarten/ABHAENGIGKEITEN.md), stellt beide NuGet-Paketmengen des Spiels im gesperrten Modus wieder her und bricht bei bekannten Schwachstellen ab mittlerer Schwere ab. Danach laufen die Befehle unter [Register pflegen](#register-pflegen), `dokulinks.py` und `projektstand.py`, der vollständige Kernlauf und die Clientproben ohne Bildausgabe mit allen Hilfezielen wie in `einzelnachweis.sh`. **Windows** holt Godot und die Exportvorlagen mit `native/Tools/godot_holen.py --vorlagen`, baut das Paket mit `Build-Weitental.ps1 -Gezielt`, prüft es mit `check_package.py --compare` und startet das entpackte Spiel mit `Spieltest.ps1` samt Altstand aus [Fixtures](native/TalTests/Fixtures). Nach einem Fehler zeigt der Lauf die Protokolle des Spielstarts. **Vorschau** erstellt die [Browser-Vorschau](vorschau/README.md) mit `vorschau/build.py` samt ihren Proben in Node.js und spielt sie mit der [Browserprüfung](vorschau/README.md#vorschau-im-browser-prüfen) in Chromium. Ändert sich die Zahl der Waren im Fachmarkt, passt dieselbe Änderung die Zahl in `vorschau/tests/flow.mjs` und `vorschau/tests/integration.mjs` an. Auf `main` bricht jeder Befund von `projektstand.py` den Lauf ab, bis auf den fehlenden Tag einer Version, die auf `main` vorbereitet und noch nicht veröffentlicht ist. Er erscheint als Hinweis. Der Workflow schreibt nichts ins Repository, lädt nichts hoch und legt weder Tags noch Releases an.
