@@ -502,3 +502,4 @@ ressourcen31|TalCore/ResourceRegister.cs|TalTests/ContentTests.cs|Ressourcenkern
 baumobst31|TalCore/Packaging.cs|TalTests/ContentTests.cs|Baumobstkern|OK Baumobst in der Hofküche ·|Run
 tageslaenge31|TalCore/Activity.cs|TalTests/ClockTests.cs|Tageskern|OK TAGESLÄNGE ·|DayLength
 tagesspiel31|Tal/Main.cs|Tal/InteractionChecks.cs|Tagesspiel|OK Ausruhen ·|InteractionChecks
+abhaengig|Tools/abhaengigkeiten.py|Tools/abhaengigkeiten.py|Werkzeugkette|OK Abhängigkeiten ·|
