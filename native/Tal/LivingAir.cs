@@ -146,7 +146,7 @@ internal sealed class LivingAir
                 if(v.F.Season!=0)continue;
                 at.Y+=2.68f;
             }else if(site.Kind=="bed"&&beds.GetValueOrDefault(site.Id) is {Age:>0} t&&WorldView.PhaseOf(t)>=2){
-                at.Y+=Math.Clamp(Valley.Atlas.Profiles[t.Crop].Height*.01f,.23f,1.73f)*.75f;
+                at.Y+=Architecture.BedLift(site)+Math.Clamp(Valley.Atlas.Profiles[t.Crop].Height*.01f,.23f,1.73f)*.75f;
             }else if(site.Kind=="pot"||site.Kind=="border")at.Y+=.64f;
             else continue;
             Add(2,at,site.Id);
