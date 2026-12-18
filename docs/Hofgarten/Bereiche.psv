@@ -308,3 +308,4 @@
 091|Kerntest|native/TalTests|CauseTests
 091 106|Client|native/Tal|CausesWindow
 091|Clienttest|native/Tal|CausesChecks
+015 017 140|Kern|native/TalCore|CircularWalk
