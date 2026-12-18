@@ -64,7 +64,7 @@ public partial class Hud
         Row(303,"supply","Lager",App.Shortcut("supply"),"Schnell supply",openSupply,App.Panel=="supply");
         Row(352,"jobs","Arbeit",App.Shortcut("jobs"),"Schnell jobs",openJobs,App.Panel=="jobs");
         DrawLine(new(34,385),new(w+2,385),new Color(Edge,.5f),1);
-        Row(418,"more","Mehr",Key.None,"Mehr",openMore,more||App.Tool=="mow",info:"Suche, Nachrichten, Gelände, Rasen und weitere Werkzeuge.");
+        Row(418,"more","Mehr",Key.None,"Mehr",openMore,more||App.Tool is "mow" or "mowbrush",info:"Suche, Nachrichten, Gelände, Rasen und weitere Werkzeuge.");
         int unread=App.News.Count(n=>!n.Read);
         if(unread>0)Badge(small?74:166,400,unread);
     }
@@ -108,8 +108,8 @@ public partial class Hud
             // Ungelesene Entdeckungen sind kein gewählter Bereich. Sie bitten um Aufmerksamkeit.
             if(App.News.Any(n=>!n.Read&&n.Kind==BulletinKind.Discovery))Attend("Möglichkeiten");
             Link("unlock","Möglichkeiten","Möglichkeiten",()=>OpenJourney());
-            Link("mow","Rasen mähen","Rasen mähen",()=>App.SwitchTool(App.Tool=="mow"?"look":"mow"),App.Tool=="mow",
-                help:"Quadrat anklicken oder Fläche ziehen. Mäht nur freien eigenen Rasen. Esc beendet die Auswahl.");
+            Link("mow","Rasen mähen","Rasen mähen",()=>App.SwitchTool(App.Tool is "mow" or "mowbrush"?"look":"mow"),App.Tool is "mow" or "mowbrush",
+                help:"Rechteck ziehen oder Pinsel für freie Striche wählen. Mäht nur eigenen Rasen. Esc beendet die Auswahl.");
             Link("land","Gelände","Gelände",()=>App.StartMenu("terrain"),App.Tool=="terrain","terrain");
             Link("rain","Regenstation","Regenstation",()=>App.StartMenu("station"),App.Panel=="station","station");
             Link("home","Betrieb","Hofverwaltung",()=>App.Open("farm"),key:"farm");

@@ -10,14 +10,14 @@ public sealed partial record Site
     public int Degrees=>Dir*90+Skew;
     public int Rows=>ExtraRows+1;
     public int Modules=>Bays*Rows;
-    public int Width=>Spec.Width*Bays-Basin;
-    public int Depth=>Basin==0?Spec.Depth*Rows:4;
+    public int Width=>Form?.Width??Spec.Width*Bays-Basin;
+    public int Depth=>Form?.Depth??(Basin==0?Spec.Depth*Rows:4);
     public bool Angled=>Skew!=0;
     public static bool Rotatable(string kind)=>kind is "shed" or "glass" or "stand" or "kitchen" or "coop" or "pump" or "pond" or "terrace";
     public static bool FitsStyle(string kind,int skew,int extraRows)=>
         (skew==0||skew is >0 and <90&&Rotatable(kind))&&
         (extraRows==0||extraRows is 1 or 2&&kind=="shed");
-    public Cell Anchor=>Angled?At:At.Offset(W/2,D/2);
+    public Cell Anchor=>Form!=null||Angled?At:At.Offset(W/2,D/2);
     public Site Centred(Cell anchor)=>this with {At=Angled?anchor:anchor.Offset(-W/2,-D/2)};
     public Footprint Shape=>new(this);
 }

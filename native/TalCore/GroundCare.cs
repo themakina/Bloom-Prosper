@@ -5,7 +5,7 @@ namespace Tal;
 
 public sealed partial class Valley
 {
-    internal static bool GardenWork(string tool)=>tool is "mow" or "prune" or "nurse";
+    internal static bool GardenWork(string tool)=>tool is "mow" or "prune" or "nurse" or "uproot";
 
     public int SincePruning(int id)=>Diary.Nature?.Pruned.GetValueOrDefault(id) is >0 and var day?F.Day-day:-1;
 
@@ -26,6 +26,11 @@ public sealed partial class Valley
             if(t.Fruit>0)return No("Erst alle reifen Früchte pflücken.");
             if(SincePruning(t.Id) is >=0 and <6)return No("Sechs Tage zwischen zwei Schnitten abwarten.");
             return Yes("Krone lichten. Weniger Schatten und Windschutz bis zum Neuaustrieb.");
+        }
+        if(tool=="uproot"){
+            if(!site.Grows||F.Find(site.Id) is not {Crop.Length:>0} plant)return No("Auf diesem Beet wächst keine Kultur.");
+            if(Diary.Trials?.OpenAt(site.Id)!=null)return No("Beende zuerst den Beetvergleich.");
+            return Yes($"{plant.Definition.Name} mit Wurzeln entfernen. Keine Ernte oder Saat zurück. Das Beet bleibt.");
         }
         if(tool!="nurse"||!site.Grows||F.Find(site.Id) is not {Crop.Length:>0} bed)
             return No("Ein bepflanztes Beet ist erforderlich.");
@@ -54,8 +59,17 @@ public sealed partial class Valley
     }
 
     Result MowLawn(Cell start,Cell end){
+        return MowMarked(Lawn(start,end).ToArray(),start,end);
+    }
+
+    public Result MowBrush(IEnumerable<Cell> cells){
+        var squares=cells.Distinct().Where(p=>MeadowAllowed(p)&&FloraAt(p).Cuttable).ToArray();
+        if(squares.Length==0)return No("Zeichne auf der eigenen hohen Wiese.");
+        return MowMarked(squares,new(squares.Min(p=>p.X),squares.Min(p=>p.Z)),new(squares.Max(p=>p.X),squares.Max(p=>p.Z)));
+    }
+
+    Result MowMarked(Cell[] squares,Cell start,Cell end){
         if(Busy||Trip?.Actor==0)return No("Zuerst den laufenden Auftrag abschließen.");
-        var squares=Lawn(start,end).ToArray();
         if(squares.Length==0)return No("Wähle hohes Gras auf der eigenen freien Wiese.");
         int dx=end.X<start.X?-1:1,dz=end.Z<start.Z?-1:1;
         var blocks=squares.GroupBy(p=>(X:Math.Abs(p.X-start.X)/3,Z:Math.Abs(p.Z-start.Z)/3))
@@ -102,7 +116,10 @@ public sealed partial class Valley
     internal bool ValidGardenWork(TaskOrder j)
     {
         if(j.Tool=="mow")return j==new TaskOrder("mow",j.Goal)&&j.Goal.Inside&&Land(j.Goal)?.Owner==0&&Map.Free(j.Goal);
-        if(By(j.Id) is not {Owner:0} b||j!=new TaskOrder(j.Tool,b.Door,b.Id))return false;
+        if(By(j.Id) is not {Owner:0} b)return false;
+        if(j.Tool=="uproot")return b.Grows&&F.Find(j.Id) is {Crop.Length:>0} plant&&
+            j==new TaskOrder("uproot",b.Door,b.Id,plant.Crop);
+        if(j!=new TaskOrder(j.Tool,b.Door,b.Id))return false;
         return j.Tool=="nurse"?b.Grows:j.Tool=="prune"&&b.Kind=="apple";
     }
 
@@ -116,6 +133,15 @@ public sealed partial class Valley
             EnvironmentBook().Pruned[j.Id]=F.Day;
             climate=null;
             return Yes("Apfelbaum ausgelichtet · die Krone treibt nach.");
+        }
+        if(j.Tool=="uproot"){
+            var t=F.Find(j.Id)!;
+            if(t.Crop!=j.K)return No("Die Kultur hat sich geändert.");
+            var name=t.Definition.Name;
+            ClearPlant(t);
+            Stubble(t);
+            climate=null;
+            return Yes($"{name} entfernt. Das Beet ist frei für die Aussaat.");
         }
         var r=History(F.Find(j.Id)!)!;
         r.Record(new(F.Day,"nurse"));

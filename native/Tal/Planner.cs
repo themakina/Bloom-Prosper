@@ -171,6 +171,7 @@ public partial class Hud
         if(App.Drawing&&App.Draft!=null){SketchMarks();if(App.Nodes)DrawPoints();}
         if((App.Anchor!=null||!Covered(GetLocalMousePosition()))&&App.placement is Cell c&&App.Draft==null){
             if(App.Tool=="mow")LawnMark(c);
+            else if(App.Tool=="mowbrush")SketchMarks();
             else if(App.Tool=="terrain"){}
             else if(App.Tool=="build"){
                 var b=App.Proposed(c);
@@ -198,11 +199,12 @@ public partial class Hud
                 Outline(at,White,.08f);
             }
         }
-        if(App.Tool=="mow"&&!View.InCloseUp&&V.Player.Jobs.FirstOrDefault() is {Tool:"mow"} next)
+        if(App.Tool is "mow" or "mowbrush"&&!View.InCloseUp&&V.Player.Jobs.FirstOrDefault() is {Tool:"mow"} next)
             foreach(var p in Valley.MowingSquares(next))Boundary(p.X,p.Z,1,1,Ochre,.07f,1.4f,.12f);
         if((App.Tool=="hoe"||App.Tool=="look"&&!View.InCloseUp)&&App.Panel is not ("retreat" or "morning" or "route"))
             foreach(var pending in V.Player.Jobs.Where(j=>j.Tool=="hoe"))
-                Boundary(pending.Goal.X,pending.Goal.Z,2,2,Ochre,.18f,1.7f,pending.Raised?Architecture.FieldLift+.13f:.13f);
+                if(pending.Form is {} form)MarkForm(form,Ochre,.18f,1.7f,pending.Raised);
+                else Boundary(pending.Goal.X,pending.Goal.Z,2,2,Ochre,.18f,1.7f,pending.Raised?Architecture.FieldLift+.13f:.13f);
     }
 
     void PersonMarkers(){
@@ -447,10 +449,10 @@ public partial class Hud
         bool bredBed=b.Owner==0&&b.Grows&&tile is {Crop.Length:>0}&&Valley.SeedCrop(tile.Crop);
         bool outdoor=b.Kind=="bed"&&b.Owner==0;
         string heading=outdoor?(b.Raised?"Hochbeet":"Ebenerdig"):V.Owner(b.Owner);
-        Side($"{heading}   /   {b.W*b.D} m²   ·   {b.Id}",tile is {Crop.Length:>0}?Valley.Content.Goods[tile.Crop].Name:b.Pavers?"Pflasterweg":b.Kind=="apple"?Valley.FruitName(b.Cultivar):b.Spec.Name,(bredBed?593:543)+(outdoor?50:0));
+        Side($"{heading}   /   {b.Area:0.##} m²   ·   {b.Id}",tile is {Crop.Length:>0}?Valley.Content.Goods[tile.Crop].Name:b.Pavers?"Pflasterweg":b.Kind=="apple"?Valley.FruitName(b.Cultivar):b.Spec.Name,(bredBed?593:543)+(outdoor||tile!=null&&Bloom.Game.PerennialHerb(tile.Crop)?50:0));
         if(tile is {Crop.Length:>0}){
             var p=Planting.For(tile);
-            T(p.Plants==1?"Einzelpflanze":$"{p.Plants} Plätze   ·   {p.PitchCm} × {p.RowCm} cm",Left,235,tile.Crop==""?Span:186,17,Green);
+            T(p.Plants==1?"Einzelpflanze":b.Form!=null?$"{p.Plants} Plätze in der Kontur":$"{p.Plants} Plätze   ·   {p.PitchCm} × {p.RowCm} cm",Left,235,tile.Crop==""?Span:186,17,Green);
             int units=V.Game.HarvestUnits(tile),bred=V.LineYield(tile);
             // A line with a low yield level is no care problem: name the cause instead of asking for compost.
             bool lean=units<p.Yield&&bred<0&&units-bred>=p.Yield;
@@ -466,7 +468,7 @@ public partial class Hud
         }else if(b.Kind=="shed")Hint($"{b.Width} × {b.Depth} m   ·   {b.Degrees}°   ·   {40*b.Modules} Lagerplätze",Left,236,Span,Green);
         else Hint(b.Pavers?"Pflaster verkürzt den Arbeitsweg. Tempo 2,85 m/s.":b.Spec.Benefit,Left,236,Span,Fade);
         if(b.Grows&&tile!=null){
-            string status=tile.Crop==""?"Frei für die Aussaat":tile.Ready?"Erntereif":$"{Flora.Profiles[tile.Crop].Stage(tile)}   ·   {tile.Age} / {tile.Definition.Days} Tage";
+            string status=tile.Crop==""?"Frei für die Aussaat":Bloom.Game.PerennialHerb(tile.Crop)&&tile.Ready? $"Schnittreif · {tile.Definition.Regrow} Nächte bis zur Ernte":tile.Round>0&&!tile.Ready?$"Austrieb · noch {tile.Definition.Days-tile.Age} Wachstumsnächte":tile.Ready?"Erntereif":$"{Flora.Profiles[tile.Crop].Stage(tile)}   ·   {tile.Age} / {tile.Definition.Days} Tage";
             T(status,Left,302,Span,22,Green,false,true);
             Meter(Left,318,Span,tile.Crop==""?0:(double)tile.Age/Valley.Content.Goods[tile.Crop].Days,Green);
             T($"Feuchte   {V.Game.Moisture(tile)} %    ·    N {tile.Soil.N}    P {tile.Soil.P}    K {tile.Soil.K}",Left,342,Span,17,Ink);
@@ -628,13 +630,29 @@ public partial class Hud
         if(b.Owner==0&&b.Kind is not ("hut" or "well")){
             if(b.Kind is not ("bed" or "wood" or "apple"))Button(Left,602,169,40,b.Kind=="pond"?"Umbauen":"Versetzen",()=>App.BeginMove(b),
                 blocked:(b.Kind!="pond"||V.PoolAt(b.Id)!.Total==0)?null:"Gib vor dem Umbau die Fische ab.");
-            RiskButton(Left+177,602,170,40,App.RemovePrompt?"Bestätigen":b.Kind=="pot"?"Einlagern":"Abbauen",()=>{
+            if(tile is {Crop.Length:>0}&&b.Grows){
+                bool armed=App.UprootTarget==b.Id;
+                RiskButton(Left+177,602,170,40,armed?"Ja, entfernen":"Kultur entfernen",()=>{
+                    if(!armed){
+                        App.UprootTarget=b.Id;
+                        App.Tell("Mit Wurzeln entfernen? Keine Ernte oder Saat zurück. Das Beet bleibt.");
+                        return;
+                    }
+                    App.UprootTarget=0;
+                    if(App.Act(V.Order("uproot",b.At)))App.Open("");
+                },armed,size:16,control:armed?"Entfernen bestätigen":"Kultur entfernen",advice:"Auch vor der Reife möglich. Das Beet bleibt erhalten.");
+            }else RiskButton(Left+177,602,170,40,App.RemovePrompt?"Bestätigen":b.Kind=="pot"?"Einlagern":"Abbauen",()=>{
                 if(!App.RemovePrompt){App.RemovePrompt=true;return;}
                 if(App.Act(V.Dismantle(b.Id),true))App.Open("");
             },App.RemovePrompt);
         }
+        bool perennial=tile!=null&&Bloom.Game.PerennialHerb(tile.Crop)&&b.Owner==0;
+        if(perennial){
+            Deed(b,"cutback",Left,652,170,40,false,15,"Zurückschneiden");
+            if(!outdoor)T("Wurzeln bleiben",Left+181,672,166,15,Green);
+        }
         if(outdoor){
-            Button(Left,bredBed?702:652,Span,40,b.Raised?"Wieder ebenerdig anlegen":"Zum Hochbeet umbauen",()=>{
+            Button(Left+(perennial?177:0),bredBed?702:652,perennial?170:Span,40,perennial?(b.Raised?"Ebenerdig":"Zum Hochbeet"):b.Raised?"Wieder ebenerdig anlegen":"Zum Hochbeet umbauen",()=>{
                 if(!App.Act(V.ChangeBed(b.Id,!b.Raised),true))return;
                 App.RemovePrompt=false;
                 View.UpdateBedFocus(V.By(b.Id)!);

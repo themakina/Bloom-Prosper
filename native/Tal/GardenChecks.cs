@@ -302,6 +302,67 @@ public partial class Main
         GD.Print($"OK GIESSSTRAHL · 0,25 / 5,75 l · {few.drops} / {many.drops} Tropfen · Radius {few.radius:0.00} / {many.radius:0.00} m · beide abgebrochen");
     }
 
+    IEnumerable<int> FormChecks()
+    {
+        foreach(var style in new[]{PlotStyle.Oval,PlotStyle.Triangle,PlotStyle.Polygon}){
+            LoadWorld(Valley.Create(263));yield return 0;
+            Hit("Beete");yield return 0;
+            Hit(style==PlotStyle.Oval?"Rund / Oval":style==PlotStyle.Triangle?"Dreieck":"Freiform");yield return 0;
+            Hit("Hochbeet");yield return 0;
+            Draft=style==PlotStyle.Polygon?[new(0,0),new(4,0),new(4,1),new(1,1),new(1,4),new(0,4)]:[new(0,0),new(3,3)];
+            UpdateDraft();yield return 0;
+            Must(BedPreview?.Ready.Count==1&&BedPreview.Form?.Style==style,"Einzelbeet in der Vorschau");
+            Hit("Vormerken");yield return 0;
+            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
+            Hit("Beete");yield return 0;Hit("Phase öffnen");yield return 0;
+            Hit("Beete anlegen");Drain();yield return 0;
+            var site=V.S.Sites.Single(b=>b.Kind=="bed");
+            var form=site.Form!;
+            Must(site.Raised&&form.Style==style&&World.Contact(.12f,.12f)<
+                (style==PlotStyle.Polygon?.43f:.2f),"Beetform und Randkontakt");
+            int id=site.Id;
+            Must(V.Buy("chive").Ok&&V.Order("sow",site.At,"chive").Ok,"Schnittlauch säen");Drain();
+            var plant=V.F.Find(id)!;
+            plant.Age=plant.Definition.Days;plant.Round=plant.Definition.Cycles-1;
+            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;
+            var mesh=World.CropLayer(id);
+            using var batch=mesh.SurfaceGetArrays(0);
+            var pivots=System.Runtime.InteropServices.MemoryMarshal.Cast<byte,Half>(
+                batch[(int)Mesh.ArrayType.Custom0].AsByteArray().AsSpan()).ToArray();
+            var roots=new HashSet<Vector2>();
+            for(int i=0;i<pivots.Length;i+=2)roots.Add(new((float)pivots[i]+form.Centre.X,(float)pivots[i+1]+form.Centre.Y));
+            Must(roots.Count==Bloom.Planting.For(plant).Plants&&roots.All(p=>form.Contains(p.X,p.Y)&&World.Contact(p.X,p.Y)>.24f),
+                "Wurzeln und Höhe im freien Hochbeet");
+            Inspect(id,true);yield return 0;
+            Hit("Zurückschneiden");Drain();yield return 0;
+            Must(V.F.Find(id) is {Crop:"chive",Ready:false},"Austrieb nach Klick");
+            Inspect(id,true);yield return 0;Hit("Kultur entfernen");yield return 0;
+            Must(!V.Busy,"Entfernung erst nach Bestätigung");
+            Hit("Entfernen bestätigen");Drain();yield return 0;
+            Must(V.F.Find(id) is {Crop:""}&&V.By(id)?.Form?.Style==style,"Form nach Entfernen");
+        }
+        GD.Print("OK BEETKONTUR · Kreis, Dreieck und L als einzelne Hochbeete, Vorschau, Vorlage laden, Wurzeln, Höhenkontakt, Schnitt und bestätigtes Entfernen");
+        LoadWorld(Valley.Create(263));yield return 0;
+        World.Focus(new(2,0,1),20);World.Pitch=.87f;World.Yaw=0;World.Camera(V,0,true);yield return 0;
+        Hit("Beete");yield return 0;Hit("Pinsel");yield return 0;
+        Plot(0,0,2,0);yield return 0;Plot(4,2);yield return 0;
+        Must(BedPreview?.Ready.Count==3,"Zwei getrennte Beetstriche");
+        Plot(4,2);yield return 0;
+        Must(BedPreview?.Ready.Count==2,"Stelle aus dem Beetpinsel nehmen");
+        StepPoint(false);yield return 0;
+        Hit("Beete anlegen");Drain();yield return 0;
+        Must(V.F.Tiles.Count==3&&V.At(new(2,2))==null,"Keine ungewollte Verbindung");
+        LoadWorld(Valley.Create(263));yield return 0;
+        World.Focus(new(2,0,1),20);World.Pitch=.87f;World.Yaw=0;World.Camera(V,0,true);yield return 0;
+        Hit("Mehr");yield return 0;Hit("Rasen mähen");yield return 0;Hit("Mähpinsel");yield return 0;
+        Plot(0,0,2,0);yield return 0;Plot(2,2);yield return 0;
+        Must(!V.Busy&&Draft?.Count==4,"Mähvorschau");
+        Hit("Jetzt mähen");yield return 0;
+        Must(V.Player.Jobs.SelectMany(Valley.MowingSquares).ToHashSet().SetEquals([new(0,0),new(1,0),new(2,0),new(2,2)]),"Mähauftrag");
+        Drain();
+        GD.Print("OK PINSELWAHL · zwei getrennte Striche, Abwahl, Rücknahme, drei Beete und vier markierte Quadratmeter Wiese");
+    }
+
     IEnumerable<int> BedStyleChecks()
     {
         LoadWorld(Valley.Create(263));
@@ -330,6 +391,7 @@ public partial class Main
 
     IEnumerable<int> RainMorningChecks()
     {
+        foreach(var frame in FormChecks())yield return frame;
         foreach(var frame in BedStyleChecks())yield return frame;
         MeasuredFlowChecks();
         LoadWorld(Example());

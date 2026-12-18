@@ -9,7 +9,7 @@ public partial class Main
     void Stash(){
         if(Draft==null&&Anchor==null&&Selection==null&&
             !(Station!=null&&Station!=V.CurrentStation()))return;
-        var held=(Panel,Tool,Moving,Plan,PlanTurn,Fine,Bays,DepthRows,PathWidth,Trace,Layout,Aligned,RowGap,BedGap,Across,Pavers);
+        var held=(Panel,Tool,Moving,Plan,PlanTurn,Fine,Bays,DepthRows,PathWidth,Trace,Layout,Aligned,RowGap,BedGap,Across,Pavers,RaisedBeds);
         var settings=(EarthMode,EarthStep,EarthRadius,TargetLevel,Selection,Station,Anchor);
         var path=Draft?.ToList();
         ResumeDraft=()=>{
@@ -18,7 +18,7 @@ public partial class Main
             }
             ResumeDraft=null;
             Open(held.Panel);
-            (Panel,Tool,Moving,Plan,PlanTurn,Fine,Bays,DepthRows,PathWidth,Trace,Layout,Aligned,RowGap,BedGap,Across,Pavers)=held;
+            (Panel,Tool,Moving,Plan,PlanTurn,Fine,Bays,DepthRows,PathWidth,Trace,Layout,Aligned,RowGap,BedGap,Across,Pavers,RaisedBeds)=held;
             (EarthMode,EarthStep,EarthRadius,TargetLevel,Selection,Station,Anchor)=settings;
             if(Selection!=null)UpdateEarth(Selection);
             if(Drawing){Draft=path;UpdateDraft();}

@@ -287,7 +287,7 @@ public static partial class Crops
             return mesh;
         }
 
-        float Height(float x,float z)=>Topsoil(x,z,variant);
+        float Height(float x,float z)=>Stations==null?Topsoil(x,z,variant):GardenHeight(x,z,variant);
         V SoilPoint(float x,float z)=>new(x,Height(x,z),z);
         // The same seed displaces a plant and its hollow. Keep row spacing
         // plausible even on the widest/most densely planted beds.
@@ -429,7 +429,8 @@ public static partial class Crops
         {
             flexibility=.043f;
             for(int i=0;i<9;i++){
-                var p=SoilPoint(Rand(-.74f,.74f),Rand(-.8f,.8f))-Up*.016f;
+                var at=Stations?[i]??new Vector2(Rand(-.74f,.74f),Rand(-.8f,.8f));
+                var p=SoilPoint(at.X,at.Y)-Up*.016f;
                 roots.Add((positions.Count,p));
                 var tip=p+Dir(i)*.047f+Up*Rand(.18f,.39f);
                 Stalk(p,tip,.008f,.003f,new("8b8b31"));
@@ -572,7 +573,7 @@ public static partial class Crops
             for(int j=0;j<deep;j++)for(int i=0;i<across;i++){
                 // Changing the previous plant's geometry must never move its neighbours.
                 random=new Random(1451+variant*751+i*67+j*13);
-                var station=Station(i,j,across,deep);
+                var station=Stations?[j*across+i]??Station(i,j,across,deep);
                 var p=SoilPoint(station.X,station.Y)-Up*.033f;
                 float s=(stage switch{1=>.26f,2=>.655f,3=>.875f,_=>1})*Rand(.89f,1.083f);
                 float a=Rand(0,Tau);
@@ -914,7 +915,7 @@ public static partial class Crops
             float radius=Rand(.198f,.269f)*s*(stage==4?1:.56f),h=radius*Rand(.75f,.91f);
             var center=p+(socket-p+axis*(radius+.056f*s)).LimitLength(.74f/spanScale);
             var basePoint=p+(center-p)*spanScale;
-            center.Y=p.Y+(Topsoil(basePoint.X,basePoint.Z,variant)-p.Y)/riseScale+h*.94f;
+            center.Y=p.Y+(Height(basePoint.X,basePoint.Z)-p.Y)/riseScale+h*.94f;
             var nub=center+Up*(h*.794f);
             var tip=nub+(Up*.061f-axis*.049f)*s;
             var neck=center-axis*(radius*1.09f)+Up*h*.58f;

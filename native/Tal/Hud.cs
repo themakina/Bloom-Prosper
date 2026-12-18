@@ -183,7 +183,19 @@ public partial class Hud:Control
         }
         StaffStrip(!V.Busy?721:(V.Player.Jobs.Count>0&&V.Helper.Jobs.Count>0?624:698)-48);
         if(TodayReturn())return;
-        if(App.NoteTime>0&&App.Note!=""){
+        if(App.Tool is "mow" or "mowbrush"){
+            bool brush=App.Tool=="mowbrush";
+            Card(416,687,753,74,Pine,15);
+            ChoiceButton(426,700,110,43,"Rechteck",()=>App.SwitchTool("mow"),!brush,dark:true,size:16,control:"Mährechteck");
+            ChoiceButton(541,700,108,43,"Pinsel",()=>App.SwitchTool("mowbrush"),brush,dark:true,size:16,control:"Mähpinsel");
+            string help=brush?"Ziehen ergänzt. Umschalt entfernt.":"Klicken oder Fläche ziehen.";
+            string hint=brush?$"{App.RoadPreview.Count} m² · Strg + Z zurück":"Schnittgut bleibt als Mulch.";
+            if(App.NoteTime>0&&App.Note!="")Hint(App.Note,664,704,336,Milk,15,19);
+            else{T(help,664,708,336,16,Milk);T(hint,664,735,336,16,Sub);}
+            if(brush)Button(1000,700,156,43,"Jetzt mähen",App.ConfirmStroke,
+                blocked:App.Draft==null?"Markiere zuerst hohes Gras.":V.Busy?"Warte, bis die Arbeit beendet ist.":null,primary:true,size:16);
+            else T("Esc beendet",1000,725,156,16,Sub,true);
+        }else if(App.NoteTime>0&&App.Note!=""){
             int top=View.InCloseUp&&ScreenSize.Y<940?116:704;
             Toast(new(421,top,763,54),App.Note,App.NoteFailed);
         }else if(StartTip()){}
@@ -192,7 +204,6 @@ public partial class Hud:Control
             // Texte mit Werten entstehen nur, wenn sich der Wert ändert. Die Zeile steht in jedem Bild.
             int missing=MissingCare,due=DueToday;
             string tip=App.Tool switch{
-                "mow"=>"Klick für 1 m²   ·   Fläche ziehen zum Mähen   ·   Schnittgut wird Mulch   ·   Esc",
                 "terrain"=>"Fläche ziehen   ·   Vorschau prüfen   ·   Auftrag bestätigen   ·   Esc verwirft",
                 "zones"=>"Beete anklicken oder Auswahl ziehen. Erneut wählen entfernt sie aus der Auswahl.",
                 "hoe"=>"Auf eigener Wiese ziehen   ·   2 × 2 m je Beet   ·   Rechtsklick beendet",

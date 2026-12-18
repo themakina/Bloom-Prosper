@@ -158,6 +158,11 @@ public sealed partial class Valley
     internal bool SeedReady(Tile t)=>SeedCrop(t.Crop)&&t.Ready&&t.Ripening==2&&F.Seeds[t.Crop]<100_000_000;
     // The seed carrier gives as many portions as it would have borne units.
     // Each run is one family: a new line, or more seed of a line that breeds true.
+    static void ClearPlant(Tile t){
+        t.Last=t.Crop;t.Crop="";t.Round=t.Age=t.Density=t.Ripening=t.Exposure=t.Care=0;
+        t.Water=t.Feed=t.Weed=t.Soil.Deficit=false;
+    }
+
     Result TakeSeed(Tile t){
         if(!SeedReady(t))return No("Kein ausgereiftes Saatgut.");
         if(!BookRoom(true))return No(BookFull);
@@ -179,8 +184,7 @@ public sealed partial class Valley
             Note(BreedingEvent.Mutation,line.Id);
             AddNotice($"{StrainTitle(line)} · spontane Mutation im Saatgut. Merkmale in der Saatgutbank prüfen.",BulletinKind.Harvest,t.Id,"breeding");
         }
-        t.Last=key;t.Crop="";t.Round=t.Age=t.Density=t.Ripening=t.Exposure=t.Care=0;
-        t.Water=t.Feed=t.Weed=t.Soil.Deficit=false;
+        ClearPlant(t);
         Revision++;
         string family=fresh?$"Neue {StrainName(line)} aus {(line.Crossbred?"Kreuzung":"Selbstung")}"+
             (choice is {} chosen?$", Auslese {TraitShort(chosen)} unter {Genome.Choice} Nachkommen":"")+$" · {Brief(line)}":

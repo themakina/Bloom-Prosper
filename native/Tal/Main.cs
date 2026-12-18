@@ -153,7 +153,7 @@ public partial class Main:Node3D
         Ui.ResetGuide();Crop="radish";Ui.ResetBook();Selection=null;shownEarth=null;EarthQuote=null;EarthStep=2;EarthRadius=TargetLevel=0;EarthMode="raise";
         Sapling=null;PhaseIndex=0;Trace=TraceMode.Straight;Layout=PlotStyle.Rectangle;Aligned=true;Density=0;PathWidth=Bays=DepthRows=1;Fine=0;turnStart=null;Across=Pavers=RaisedBeds=false;BedGap=RowGap=0;Plan="stand";PlanTurn=0;
         IrrigationGoal=100;IrrigationLitres=null;ResumeDraft=null;Ui.ForgetAnnouncements();v.BeginObserving();Ui.InvalidateSearch();Station=null;Ui.Unfold();Ui.ResetPoultry();V=v;lastPreview=null;World=new(){IndividualSquare=Testing&&OS.GetCmdlineUserArgs().Contains("--tal-einzeln")};AddChild(World);World.Build(v);World.ApplyVisuals(Graphics);previousSignal=v.Signals;
-        padDrag=pan=orbit=pressWorld=false;ResetDrawing();Panel="";Tool="look";Selected=Moving=0;PlotKey=null;Drag=null;Staff=false;Paused=false;Overlay="";
+        padDrag=pan=orbit=pressWorld=false;ResetDrawing();Panel="";Tool="look";Selected=Moving=UprootTarget=0;PlotKey=null;Drag=null;Staff=false;Paused=false;Overlay="";
         GardenPreview=false;BackupPreview=null;Creating=RemovePrompt=ReloadPrompt=false;Field.Visible=Seed.Visible=false;
         WakeMinute=420;Tomorrow=true;Speed=1;sinceSave=0;loaded=true;dirty=true;NoteTime=WakeTime=0;
     }
@@ -189,7 +189,7 @@ public partial class Main:Node3D
         if(Panel=="desk"){Listening=false;PersistDesk();}
         if(Panel=="hall"&&which!=Panel)World.Centre.Mark(V.Hall,null,"");
         if(which!=Panel){Stash();Ui.OnMenuChanged();}
-        EmptyPrompt=false;
+        EmptyPrompt=false;UprootTarget=0;
         if(which=="station"){Station=V.CurrentStation();Selected=Station?.Site??0;}else Station=null;
         Selection=null;UpdateEarth(null);Ui.DismissEdit();Ui.Unfold();Ui.ResetPoultry();Ui.ResetFishing();Panel=which;RemovePrompt=ReloadPrompt=false;Creating=false;PendingSlot=0;Field.Visible=Seed.Visible=false;
         ResetDrawing();padDrag=orbit=pan=false;
@@ -213,6 +213,7 @@ public partial class Main:Node3D
         Open(t=="sow"?"seeds":t=="build"?"build":t=="hoe"?"garden":t=="water"?"waterplan":"");
         Tool=t;PlanTurn=Fine=0;Moving=0;
     }
+    internal int UprootTarget;
     internal bool NoteFailed;
     internal int NoteSerial;
     internal void Tell(string value){NoteFailed=false;NoteSerial++;Note=value.Replace("Münzen","€");NoteTime=4.3f;}
@@ -424,6 +425,8 @@ public partial class Main:Node3D
         if(Tool=="look"&&World.MarketPick(p) is {} kiosk)return kiosk;
         if(World.Ground(p) is not {} hit)return null;
         Cell cell=new(Mathf.FloorToInt(hit.X),Mathf.FloorToInt(hit.Z));
+        if(Tool is "look" or "sow" or "water" or "weed" or "feed" or "harvest" or "zones"&&
+            V.At(cell)?.Form is {} form&&!form.Contains(hit.X,hit.Z))return null;
         return cell.Inside?cell:null;
     }
     internal Site Proposed(Cell cell){
@@ -518,7 +521,7 @@ public partial class Main:Node3D
         }
         if(Field.Visible||RemovePrompt||ReloadPrompt||GardenPreview||BackupPreview!=null||MustChoose)return;
         if(Nodes&&k.Keycode==Key.Delete){RemovePoint();return;}
-        if(Nodes&&k.CtrlPressed&&k.Keycode==Key.Y&&HasRedo){StepPoint(true);return;}
+        if((Nodes||Brush)&&k.CtrlPressed&&k.Keycode==Key.Y&&HasRedo){StepPoint(true);return;}
         if(k.CtrlPressed&&k.Keycode==Key.Z){if(Drawing)UndoDrawing();else CancelDrawing();return;}
         if(k.CtrlPressed&&k.Keycode==Key.Y){if(redo!=null)RevisePlan();else ResumeDraft?.Invoke();return;}
         if(k.Keycode==Key.Enter){
@@ -539,7 +542,10 @@ public partial class Main:Node3D
             case Key.F9:RequestLoad(Slot);break;
             case Key.F1:Ui.Explain();break;
             case Key.Space:Paused=!Paused;break;
-            case Key.R:PlanTurn=(PlanTurn+1)%4;RefreshSite();break;
+            case Key.R:
+                if(SingleBed&&Draft!=null)ShiftPlan(Draft[0],1);
+                else{PlanTurn=(PlanTurn+1)%4;RefreshSite();}
+                break;
             case Key.Key1:SpeedMode(1);break;
             case Key.Key2:SpeedMode(2);break;
             case Key.Key3:SpeedMode(4);break;
@@ -550,6 +556,7 @@ public partial class Main:Node3D
     void HandlePointer(InputEventMouseButton m){
         if(m.ButtonIndex==MouseButton.Left&&!m.Pressed){
             if(pressWorld&&Drag is Cell from&&ToCell(m.Position) is Cell to&&!Ui.Covered(m.Position)){if(!Greet(m.Position,to))Use(from,to);}
+            else if(pressWorld&&Brush){Drag=null;interrupted=eraseStroke=false;samples.Clear();UpdateDraft();}
             else if(pressWorld&&Drawing)ResetDrawing();
             pressWorld=false;Drag=null;return;
         }
@@ -580,7 +587,7 @@ public partial class Main:Node3D
             if(Nodes){BeginPoint(m.Position);return;}
             Drag=ToCell(m.Position);pressWorld=Drag!=null;
             if(pressWorld&&(Drawing||Tool=="zones")){
-                interrupted=false;Draft=null;redo=null;
+                interrupted=false;if(!Brush)Draft=null;eraseStroke=Brush&&m.ShiftPressed;redo=null;
                 NoteTime=0;lastStroke=null;samples.Clear();Sample(Drag,false);
             }
         }

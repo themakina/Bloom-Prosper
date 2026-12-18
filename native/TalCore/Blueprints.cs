@@ -16,7 +16,8 @@ public sealed record Blueprint(string Kind,Cell[] Points,int Style=0,int Directi
     public bool Lane=>Kind is "path" or "fence";
     public bool Valid=>(Cultivar==null||Kind=="apple"&&Valley.Library.Varieties.ContainsKey(Cultivar))&&Points is {Length:>0 and <=1024}&&Points.All(c=>c.Inside)
         &&Site.FitsStyle(Kind,Skew,ExtraRows)&&(Beds||Spec.Buildable.Contains(Kind))&&(Lane||Beds||Points.Length==1)
-        &&Style is >=0 and <=3&&(Style!=3||(Beds||Lane)&&PlotContour.Problem(Points,Beds)=="")
+        &&(Style is >=0 and <=3||Beds&&(Style==(int)PlotStyle.Marks||BedOutline.Individual((PlotStyle)Style)&&new BedOutline((PlotStyle)Style,Points,Direction).Problem==""))
+        &&(Style!=3||(Beds||Lane)&&PlotContour.Problem(Points,Beds)=="")
         &&Direction is >=0 and <4&&Width is >=1 and <=5
         &&(Kind=="path"||Width==1&&!Paved)&&Modules is >=1 and <=3&&(Kind is "shed" or "pond"||Modules==1)
         &&RowGap is >=0 and <=4&&BedGap is >=0 and <=4&&(!Raised||Beds);

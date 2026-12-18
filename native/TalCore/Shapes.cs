@@ -1,7 +1,7 @@
 namespace Tal;
 
 // Brush coordinates always refer to actual metre cells, including on the negative side of the farm.
-public enum PlotStyle { Rectangle, Stroke, Outline, Corners }
+public enum PlotStyle { Rectangle, Stroke, Outline, Corners, Marks, Oval, Triangle, Polygon }
 public static class Shapes
 {
     static IEnumerable<Cell> Segment(Cell from,Cell to)
@@ -47,7 +47,8 @@ public static class Shapes
     // Copy the contour before closing it. Repainting must not mutate the input stream.
     public static HashSet<Cell> Coverage(IReadOnlyList<Cell> points,PlotStyle style){
         if(points.Count==0||points.Any(p=>!p.Inside)||!Enum.IsDefined(style))return [];
-        if(style==PlotStyle.Corners)return []; // Corner plans belong to Beds, not brush selection.
+        if(style==PlotStyle.Corners||BedOutline.Individual(style))return [];
+        if(style==PlotStyle.Marks)return points.ToHashSet(); // Corner plans belong to Beds, not brush selection.
         var ring=points.ToList();
         HashSet<Cell> blocks=[];
         if(style==PlotStyle.Rectangle){
@@ -83,6 +84,7 @@ public static class Shapes
         int sx=2+(across?rowGap:bedGap),sz=2+(across?bedGap:rowGap);
         int ox=align?0:points[0].X,oz=align?0:points[0].Z;
         if(style==PlotStyle.Corners)return PlotContour.Fill(points,sx,sz,ox,oz);
+        if(BedOutline.Individual(style))return [];
         var ring=new List<Cell>();
         foreach(var p in points){
             Cell q=new((int)Math.Floor((p.X-ox)/(double)sx),(int)Math.Floor((p.Z-oz)/(double)sz));
@@ -101,7 +103,8 @@ public static class Shapes
 
 public sealed record BedDraft(List<Cell> Ready,List<Cell> Skipped,string Hint)
 {
-    public int Area=>4*Ready.Count;
+    public BedOutline? Form {get;init;}
+    public double Area=>Form?.Area??4*Ready.Count;
 }
 
 public sealed partial class Valley
@@ -113,9 +116,9 @@ public sealed partial class Valley
         var blocked=S.Sites.SelectMany(b=>b.Cells()).ToHashSet();
         blocked.UnionWith(S.Sites.Where(b=>b.Entrance).Select(b=>b.Door));
         foreach(var j in Player.Jobs.Where(j=>j.Tool=="hoe"))
-            blocked.UnionWith(new Site(0,"bed",j.Goal,0,0).Cells());
+            blocked.UnionWith(j.BedSite(0).Cells());
         var owned=S.Land.Where(p=>p.Owner==0).Select(p=>p.Key).ToHashSet();
-        bool other=Player.Jobs.Any(j=>j.Tool is "cook" or "jar" or "plant" or "earth"||j.Tool.StartsWith("hen_",StringComparison.Ordinal));
+        bool other=Player.Jobs.Any(j=>GardenWork(j.Tool)||j.Tool is "cook" or "jar" or "plant" or "earth"||j.Tool.StartsWith("hen_",StringComparison.Ordinal));
         var origin=Home.Door;
         string why="";
         foreach(var p in cells.Distinct()){
@@ -134,8 +137,26 @@ public sealed partial class Valley
         return new(ready,skipped,why);
     }
 
-    public Bloom.Result PrepareBeds(IReadOnlyList<Cell> points,PlotStyle style,bool align=true,int rowGap=0,int bedGap=0,bool across=false,bool raised=false)
+    public BedDraft InspectForm(BedOutline form){
+        if(form.Problem!="")return new([],[],form.Problem);
+        var site=new Site(0,"bed",form.Anchor,0,0){Form=form};
+        string hint=Busy?"Schließe zuerst die laufenden Arbeiten ab.":"";
+        if(hint==""){
+            var check=CheckSite(site);
+            if(!check.Ok)hint=check.Message;
+        }
+        return hint==""?new([site.At],[],""){Form=form}:new([], [site.At],hint){Form=form};
+    }
+
+    public Bloom.Result PrepareBeds(IReadOnlyList<Cell> points,PlotStyle style,bool align=true,int rowGap=0,int bedGap=0,bool across=false,bool raised=false,int turn=0)
     {
+        if(BedOutline.Individual(style)){
+            var form=new BedOutline(style,points.ToArray(),turn);
+            var draft=InspectForm(form);
+            if(draft.Ready.Count!=1)return Bloom.Result.No(draft.Hint);
+            Player.Jobs.Add(new("hoe",form.Anchor){Raised=raised,Form=form});
+            return Bloom.Result.Yes($"Ein Beet mit {form.Area:0.##} m² geplant.");
+        }
         if(style==PlotStyle.Corners&&PlotContour.Problem(points,true) is {Length:>0} error)return Bloom.Result.No(error);
         var plan=InspectBeds(Shapes.Beds(points,style,align,rowGap,bedGap,across));
         if(plan.Ready.Count==0)return Bloom.Result.No(plan.Hint==""?"Zeichne auf der Wiese.":plan.Hint);

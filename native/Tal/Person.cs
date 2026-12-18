@@ -592,6 +592,7 @@ public partial class Person : Node3D
     public void Pose(float seconds,float walkMetres,string action,float workProgress,string product="")
     {
         if(hips==null)return;
+        if(action=="uproot")action="weed";
         float dt=seconds-priorTime;
         bool reset=priorTime<0||dt<0;
         bool carryingCan=action is "carry_can" or "hold_can";

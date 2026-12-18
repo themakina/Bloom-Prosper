@@ -4,7 +4,7 @@ namespace Tal;
 
 public partial class Main
 {
-    internal bool Nodes=>Tool=="hoe"?Layout==PlotStyle.Corners:LaneTool&&Trace==TraceMode.Polyline;
+    internal bool Nodes=>Tool=="hoe"?Layout is PlotStyle.Corners or PlotStyle.Polygon:LaneTool&&Trace==TraceMode.Polyline;
     internal int SelectedPoint=-1;
     readonly record struct PointEdit(Cell[] Cells,int Selected);
     readonly List<PointEdit> undoPoints=[],redoPoints=[];
@@ -33,7 +33,7 @@ public partial class Main
     }
     internal void StepPoint(bool forward){
         var from=forward?redoPoints:undoPoints;
-        if(!Nodes||from.Count==0)return;
+        if(!(Nodes||Brush)||from.Count==0)return;
         PushPoint(forward?undoPoints:redoPoints,Snapshot());
         var state=from[^1];from.RemoveAt(from.Count-1);RestorePoints(state);
     }
