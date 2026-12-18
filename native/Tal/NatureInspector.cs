@@ -20,9 +20,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // the reference hour that decides about strain and storm damage.
     internal WindLoad? CropWind {get;private set;}  // ↳ Definiert die Eigenschaft CropWind vom Typ WindLoad?
     internal WindLoad? CropDay {get;private set;}  // ↳ Definiert die Eigenschaft CropDay vom Typ WindLoad?
-    // What the air does with light things at the chosen field and the way
-    // it takes them within ten seconds: the stream of pollen, dust and
-    // leaves in the picture and of leaves and seeds at night.
+    // Die Windkarte zeigt den Weg der nächsten zehn Sekunden. Derselben Strömung
+    // folgen Laub und Staub im Bild sowie Laub und Samen in der Nacht.
     internal AirCargo? SelectedCargo {get;private set;}  // ↳ Definiert die Eigenschaft SelectedCargo vom Typ AirCargo?
     readonly List<(float X,float Z)> trail=[];  // ↳ Initialisiert trail mit []
     internal IReadOnlyList<(float X,float Z)> CargoTrail=>trail;  // ↳ CargoTrail liefert trail

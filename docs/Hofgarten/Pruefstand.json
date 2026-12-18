@@ -1004,19 +1004,27 @@
           "platform": "Linux"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "56abf6582a3c5905de914debf8f9eed9379ff29e3864f6b8e49e44fd2bb7081f",
+      "results": "63f347d8284c7c306305ab3dc1b8025ee6e98bd690c47431fe934d6a9c69d921",
+      "supplement": [
+        "Freigabe-1.3-Linux.txt"
+      ],
+      "parallel": {
+        "Freigabe-1.3-Linux.txt": {
+          "code": "4fca0f9ac6584acccfab705b06c5f97ecd6749fa89c8bc086e7846c05b0e6acb",
+          "results": "1b6148074c3ab11696ccfaa91c5a1a44a2a480b11820aa7cd2e6e683f41b2a82",
+          "platform": "Linux"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "56abf6582a3c5905de914debf8f9eed9379ff29e3864f6b8e49e44fd2bb7081f",
-  "results": "63f347d8284c7c306305ab3dc1b8025ee6e98bd690c47431fe934d6a9c69d921",
+  "code": "b0e96b8c770399c91a310e306cab5eca2f6372898a1f895cb2ca6d245dc6607a",
+  "results": "48a3803065a0751faeb0e5826343980f7a07551242a24dd4b8c7151e44c26565",
   "supplement": [
-    "Freigabe-1.3-Linux.txt"
-  ],
-  "parallel": {
-    "Freigabe-1.3-Linux.txt": {
-      "code": "4fca0f9ac6584acccfab705b06c5f97ecd6749fa89c8bc086e7846c05b0e6acb",
-      "results": "1b6148074c3ab11696ccfaa91c5a1a44a2a480b11820aa7cd2e6e683f41b2a82",
-      "platform": "Linux"
-    }
-  }
+    "WieseOhnePollendreiecke-Linux.txt"
+  ]
 }
