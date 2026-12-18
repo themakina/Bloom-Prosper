@@ -1,0 +1,259 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 610768b9..125b3ffc 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -9,4 +9,6 @@
+ **In Entwicklung auf main** · Die veröffentlichte Windows-Version 1.3.0.0 bleibt unverändert.
+ 
++- **Beete und Rasen malen.** Ziehe freie Striche mit veränderlicher Breite, radiere Stellen wieder aus und lasse beim Mähen auf Wunsch einen Blühsaum um deine Beete stehen. [So funktioniert der Pinsel](docs/Weitental2/SPIELTIPPS.md#wie-male-ich-ein-beet-oder-eine-mähspur).
++
+ - **Freie Sicht auf die Wiese.** Die kleinen goldenen Dreiecke, die im Frühling und Sommer über den Blüten schwebten, entfallen auf allen Grafikstufen. Wildbienen und Falter fliegen weiter. Bestäubung und Ernte bleiben gleich.
+ 
+diff --git a/PROJECT_STATUS.md b/PROJECT_STATUS.md
+index 133b93ae..d26a861a 100644
+--- a/PROJECT_STATUS.md
++++ b/PROJECT_STATUS.md
+@@ -13,4 +13,6 @@
+ ## Wo weiterarbeiten?
+ 
++**Freies Gestalten auf main** · [Bedienung](docs/Weitental2/SPIELTIPPS.md#wie-male-ich-ein-beet-oder-eine-mähspur) · [Vergleich und Prüfziele](docs/Weitental2/GESTALTUNG.md) · [Linux-Lauf](docs/Weitental2/Tests31/GartenpinselOval-Linux.txt). Der Rundpinsel ersetzt den Rechteckstart für Beete und Rasen. Der bisherige Beetstempel heißt Gruppen. Der Download bleibt bei 1.3.0.0.
++
+ **Schnelleinstieg** · Die alten Spielprojekte und ihre Berichte liegen im [Git-Archiv](Historie/Dokumentation/README.md). [Am Beispiel eines Beets](docs/Entwicklung/Einstieg.md) vom Dateipfad zur Prüfung gehen. [Dateiverzeichnis](docs/Entwicklung/Dateien.tsv) und `python3 -B native/Tools/quellblick.py --oeffnen` zeigen Zuständigkeit, identische Inhalte und Zeilenhinweise.
+ 
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 0f40a8a2..31ba142a 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -11,4 +11,6 @@ Seit 1.0.0.0 kannst du [Personal einstellen](docs/Weitental2/SPIELTIPPS.md#perso
+ ## Nächste Ziele für Grafik und Spielgefühl
+ 
++[Gestalten im Garten](docs/Weitental2/GESTALTUNG.md) · Freie Striche und Blühsaum auf main sind der erste Schritt. Als Nächstes folgen Kreiswege und die genaue Lage drehbarer Objekte. Lage, Preis, Zugang und Ladezustand gemeinsam prüfen.
++
+ Der [Sommergarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) ist spielbar. Es gibt vier Wuchsvarianten je Beetkultur. Im Schaugarten lassen sich Wiese und Beet unter Glas nach Regen direkt vergleichen. Im Freiland stehen alle drei Leitkulturen erntereif im Blickfeld.
+ 
+diff --git a/TECHNICAL_DEBT.md b/TECHNICAL_DEBT.md
+index 97573c61..5811c1d7 100644
+--- a/TECHNICAL_DEBT.md
++++ b/TECHNICAL_DEBT.md
+@@ -5,4 +5,6 @@
+ ## Welche Übergaben sind noch offen?
+ 
++- BP-030.02 und BP-046.03 · Der Rundpinsel belegt Wiesenmeter. Eine Aussparung in einem Beet kann mehrere getrennt zu pflegende Teile erzeugen. Lange Ränder, hohe Auflösung, kleine Fenster und Erkennbarkeit des Radierers auf echter Hardware prüfen.
++
+ - [Zeilenhinweise](docs/Entwicklung/Einstieg.md#hinweise-am-code-pflegen) sind teilweise automatisch formuliert. Vor allem bei mehrteiligen Zeilen, eingebettetem Code und komplexen Bedingungen müssen Änderungen an Aussage, Einheiten und Nebenwirkungen fachlich geprüft werden. Der Dateicheck erkennt fehlende Texte und Formatfehler. Er erkennt keine veraltete fachliche Erklärung.
+ 
+diff --git a/WEITENTAL.md b/WEITENTAL.md
+index 6d2dd33e..013399f7 100644
+--- a/WEITENTAL.md
++++ b/WEITENTAL.md
+@@ -12,4 +12,6 @@ Du startest mit 32 €, einem Haus, einem Brunnen und Saatgut. Für die erste Er
+ ## Das erste Beet anlegen
+ 
++**In Entwicklung auf main** · Beim Öffnen von **Beete** ist der [Pinsel](docs/Weitental2/SPIELTIPPS.md#wie-male-ich-ein-beet-oder-eine-mähspur) aktiv. Ziehe mit der linken Maustaste ein kleines L und bestätige mit **Beete anlegen**. Für die folgenden Schritte der Windows-Version 1.3.0.0 wähle auf main zuerst **Rechteck**.
++
+ **Seit 1.0.0.0** begrüßt dich ein neuer Hof mit einer Karte. **Weg zeigen** markiert bis zum ersten Verkauf jeweils die nächste Schaltfläche, die Wiese oder das Beet. Du führst jeden Schritt selbst aus und kannst mit **×** pausieren. Mit **Frei spielen** entfallen die Markierungen. Über der Werkzeugleiste steht dann der nächste Schritt. [Wie geht es nach dem ersten Verkauf weiter?](#nach-dem-ersten-verkauf)
+ 
+diff --git a/docs/Hofgarten/Funktionen.psv b/docs/Hofgarten/Funktionen.psv
+index e4ecd8a7..84bcc973 100644
+--- a/docs/Hofgarten/Funktionen.psv
++++ b/docs/Hofgarten/Funktionen.psv
+@@ -35,5 +35,5 @@
+ 025.11|Ausfälle mit Vorschlag zur Umplanung|S|Personal → Team → Person, die heute oder morgen fehlt → „Vertretung“|Fehlt eine Person mit festem Vertrag heute oder morgen in ihrer Schicht, weil sie krank, im Urlaub oder auf Fortbildung ist, schlägt das Fenster Personal eine Aushilfe auf Abruf als Vertretung vor: zuerst die Aushilfe, die die meisten Aufgaben der fehlenden Person kann, dann die günstigere. Die Vertretung übernimmt die Schichtzeit mit höchstens sechs Stunden, am selben Tag nur den Rest ab jetzt, wenn noch zwei Stunden bleiben. Ein Klick bucht sie wie eine Schicht auf Abruf, der Lohn wird erst beim Schichtbeginn gebucht. Ist die Zeit schon mit einer Aushilfe besetzt, gibt es keinen zweiten Vorschlag, auch nach dem Laden. Ohne freie Aushilfe nennt das Fenster den Grund. Meldet sich jemand krank, nennt die Hofpost den Vorschlag gleich mit. Fehlende und vertretende Person erhalten am Ausfalltag je genau einen Lohn. Wer im Dienst ist, bleibt mit „Überstunde“ eine Stunde länger, höchstens zwei Stunden am Tag, bis 22:00 Uhr und bis zehn Stunden Schicht. Der Lohn mit 25 % Zuschlag wird sofort unter Löhne gebucht, die Zufriedenheit sinkt um zwei Punkte, bei Ausdauernden um einen. Bleibt eine halbe Stunde vor Schichtende dringende Arbeit offen, also Arbeit mit Stufe Hoch oder höher für diese Person, schlägt die Hofpost einmal am Tag eine Überstunde mit Preis vor, wenn sie erlaubt und bezahlbar ist, auch nach dem Laden nur einmal.|Vertretung durch Angestellte mit festem Vertrag an freien Tagen (getauschte Diensttage), Verschiebung von Aufträgen, Saisonkräfte und Vertretungsregeln fehlen. Vorgeschlagen wird nur eine Aushilfe für heute und morgen und gebucht nur auf Klick, Überstunden bucht nur der Spieler. Ein Ausfall mitten in der Schicht kommt im Spiel nicht vor, Krankheit beginnt über Nacht. Unter Windows persönlich spielen|024 064 071|TalCore/Roster:MissedShift TalCore/Roster:CoverFor TalCore/Roster:CoverNote TalCore/Roster:StandIn TalCore/Roster:Overtime TalCore/Roster:OvertimeBlock TalCore/Roster:UrgeOvertime TalCore/Roster:UrgentFor TalCore/Roster:StaffNight TalCore/Workforce:BookShift Tal/StaffWindow:StaffWindow|personalvertretung31 personalvertretungspiel31 ueberstundevorschlag31|D B|–
+ 030.01|Beetart wählen und bepflanzte Beete umbauen|S|Beete → Ebenerdig oder Hochbeet → Beete anlegen. Eigenes Freilandbeet auswählen → Zum Hochbeet umbauen oder Wieder ebenerdig anlegen|Bauart bleibt in Entwurf, Auftrag und Spielstand erhalten. Ein kostenloser Umbau erhält Kultur, Boden und Beetnummer. Bei Wachstum im Hochbeet halbiert sich die Chance auf neues Unkraut. Mit Wasserreserve sinkt die Feuchte dabei nachts um bis zu fünf zusätzliche Prozentpunkte. Ohne Unkraut entfällt der Vorteil. Die 26 cm höhere Krume, der Rahmen und die Auswahl folgen der Bauart.|Kein Umbau unter Glas oder während laufender Arbeiten. Bild und Fußkontakt am Rand mit Grafikkarte sowie Wasserbedarf und Jätgänge über mehrere Ernten prüfen.|006 017 024 032 039 042 101 103|TalCore/Shapes:PrepareBeds TalCore/Shapes:ChangeBed TalCore/Activity:Complete Core/Cultivation:WeedChance Core/Cultivation:NightMoisture TalCore/SiteOutlook:Outlook Tal/SketchPanel:GardenPanel Tal/Planner:Info Tal/Conservatory:BedEdges Tal/Conservatory:EdgeBoards Tal/WorldView:Pick Tal/WorkView:WalkingHeight|hochbeet31 beetart31 bed30 beetrand7|B W D|–
+-030.02|Freie Beete und Gruppen zeichnen|S|Beete → Rund / Oval, Dreieck oder Freiform → Beete anlegen. Für Gruppen den Pinsel verwenden.|Kreise, Ellipsen und einfache Vielecke mit Einbuchtungen bilden je ein Beet mit eigenem Rand, Höhe und Wurzeln. Drehen und Eckpunkte bearbeiten. Pinselstriche lassen sich abwählen, zurücknehmen und wiederholen.|Meterweise Eckpunkte, keine Kreuzungen oder Löcher. Der Bau reserviert auch angeschnittene Zellen. Sichtprobe am Rand offen.|017 031 035 101 140|TalCore/Shapes:PrepareBeds TalCore/BedOutline:Contains Tal/FreeBeds:FreeBed Tal/SketchPanel:GardenPanel|freibeet31 kontur31 pinsel31|B D|–
++030.02|Freie Beete und Gruppen zeichnen|S|Beete → Pinsel → Beete anlegen. Gruppen für einzelne Standardbeete, Oval, Dreieck und Freiform für eine Kontur.|Strichbreite 1 bis 9 m. Malen, Radieren, Rücknahme, Abbruch, Vorlagen und Aufträge. Zusammenhängende Flächen bilden Beete mit abgerundeten Ecken. Lücken und Inseln bleiben erhalten. Um Innenlöcher entstehen mehrere Beete.|Wiesenmeter bleiben die kleinste belegte Einheit. Bis zu 1.024 m² und 128 Aufträge. Extrem lange Ränder und hohe Bildlast auf Zielhardware prüfen.|017 031 035 101 140|TalCore/Shapes:PrepareBeds TalCore/BedOutline:Contains Tal/FreeBeds:FreeBed Tal/SketchPanel:GardenPanel TalCore/FieldBrush:Sweep TalCore/FieldBrush:InspectPaint Tal/Sketch:FinishBrush Tal/SketchPanel:BrushRing|freibeet31 kontur31 pinsel31 malen31|B D|–
+ 031.01|Pflanzmuster auswählen|T|Saatpalette → Abstand|Reihenmuster verändern Saatbedarf und Konkurrenz. Die tatsächliche Teilfläche bestimmt die Zahl der Wurzeln und den Grundertrag.|Freie Einzelpositionen getrennt von den vier Mustern prüfen|030 040|Core/Planting:For Core/Planting:On|spacing flaeche31|W|–
+ 031.02|Saatpackungen kalkulieren|S|Beet auswählen → Saatbedarf → Markt|Packungsbedarf unter Anrechnung geplanter Portionen. Je Bereich auf ganze Portionen aufrunden.|Bei Doppelplanung nur ungebundene Saat anrechnen|065 139|TalCore/SeedDemand:PlanSeed Tal/SeedShopping:SeedDemandPanel Core/Planting:On|seedplan list mischkultur31|E|TalCore/Flora/Kulturen.json
+@@ -81,6 +81,6 @@
+ 045.01|Geschütztes Pflanzenklima|T|Gewächshaus mit Freiland vergleichen|Glas verändert Wind, Wärme, Regen und Bestäubung. Pflanzen bleiben im Inneren sichtbar.|Belüftung, Verglasung und Wärmespeicher einzeln bedienbar machen|046 103|TalCore/Microclimate:At TalCore/PlantResponse:InspectPlant|land27 leaf27|W|–
+ 046.01|Mikroklima im Tageslauf|S|Vegetation → Standort → Feld wählen|Wandernder Schatten, Tageslicht, Luft und Boden, Hang, Gewässer, Gebäude, versiegelte Flächen und Windschutz beeinflussen das Standortprofil. Der Tageswind am Standort stammt aus dem örtlichen Windfeld mit Umströmung, Düsen, Stau und Nachlauf.|Lokale Sensoren und anhaltende Kaltluftsenken|040 103 106|TalCore/Microclimate:At TalCore/Microclimate:Shaded TalCore/Airflow:WindAt Tal/NatureInspector:ClimateMap|nature27 land27 sun27 windkern31 stroemung31|W|–
+-046.02|Bestäubung und Pflanzenvielfalt|T|Blühflächen nahe Fruchtkulturen erhalten|Vielfalt, Blüten, Witterung und Glas bestimmen die Bestäubungschance. Ein guter Ansatz erhält Ertrag und kann die Güte verbessern.|Bestäuberpopulationen als eigene Tiere führen|032 052|TalCore/PlantResponse:InspectPlant TalCore/PlantResponse:VegetationNight|plant27|E|–
+-046.03|Mähen und Nachwachsen|S|Mehr → Rasen mähen oder Suche mit L|Die Vorschau zählt zugängliche eigene Wiese. Die Figur mäht mit beiden Händen in Bahnen mit höchstens neun Feldern je Halt. Abbruch lässt vollendete Abschnitte stehen. Speichern erhält den Zuschnitt. Schnittgut, Nachwuchs, Blüten und Farne folgen dem Zustand der Wiese. Der Pinsel markiert einzelne Wiesenmeter, auch in getrennten Strichen mit Lücken. Umschalt entfernt Punkte.|Mähgut bergen oder zur Heuernte weiterleiten|023 048|TalCore/Succession:CuttingArea TalCore/Succession:CutGrass Tal/NatureInspector:CareButton TalCore/GroundCare:Lawn TalCore/GroundCare:MowLawn TalCore/GroundCare:MowBrush|land27 air27 rasen7 mahd7 narbe31 maehpinsel31 pinsel31|D W|–
++046.02|Bestäubung und Pflanzenvielfalt|T|Blühflächen nahe Fruchtkulturen erhalten|Vielfalt, Blüten, Witterung und Glas bestimmen die Bestäubungschance. Ein guter Ansatz erhält Ertrag und kann die Güte verbessern. Beim Mähen erhält Blühsaum das vorhandene Gras und die Blüten direkt um eigene Beete.|Bestäuberpopulationen als eigene Tiere führen|032 052|TalCore/PlantResponse:InspectPlant TalCore/PlantResponse:VegetationNight|plant27 saum31|E|–
++046.03|Mähen und Nachwachsen|S|Mehr → Rasen mähen oder Suche mit L → optional Blühsaum → Jetzt mähen|Breite, Malen, Radierer und Strichkorrektur wie beim Beet. Vorschau und Mähauftrag prüfen dieselbe Spur und den Zugang. Gold markiert den wahlweise geschützten Rand um eigene Beete. Die Figur arbeitet bis zu neun Felder je Halt ab. Abbruch lässt Vollendetes stehen, das Schnittgut bleibt als Mulch. Das Rechteck bleibt ein Sofortauftrag.|Mähgut bergen oder zur Heuernte weiterleiten|023 048|TalCore/Succession:CuttingArea TalCore/Succession:CutGrass Tal/NatureInspector:CareButton TalCore/GroundCare:Lawn TalCore/GroundCare:MowLawn TalCore/GroundCare:MowBrush TalCore/GroundCare:InspectMowing TalCore/GroundCare:BrushPlan|land27 air27 rasen7 mahd7 narbe31 maehpinsel31 pinsel31 rund31 saum31|D W|–
+ 046.04|Ausbreitung von Gras, Moos und Wildblumen|T|Spielregeln → Ausbreitung → Wiese ruhen lassen|Nachbarn, Wind, Gewässer und Stallnähe beeinflussen die Verteilung innerhalb der Parzelle. Feuchte fördert Moos. Samen folgen der Luft an ihrem Ort, in böigen Nächten wandert liegendes Laub in den Windschatten (103.10).|Einzelsamen an Tieren und mit Wasser transportieren, Unkrautarten differenzieren|040 050|TalCore/Succession:LandscapeNight Tal/WildGrowth:RefreshBrush TalCore/AirCargo:Step TalCore/AirCargo:LeafDrift|land27 years27 air27 luftfracht31|D W|–
+ 046.05|Junggehölze und Verwilderung|T|Eigene ungenutzte Flächen über mehrere Jahre beobachten|Jungwuchs an Saatquellen und freien Stellen. Grundgrenzen, Durchgänge, Belag, Schnitt und Nutzung begrenzen das Wachstum.|Ausgewachsene Wildbäume und frei wachsende Heckenkörper|010 014 015|TalCore/Succession:LandscapeNight Tal/WildGrowth:Sucker|years27 air27|D W|–
+@@ -227,5 +227,5 @@
+ 136.07|Geführter erster Verkauf|S|Neuer Hof → Begrüßung → Weg zeigen|Die Begrüßung nennt das erste Ziel und bietet Weg zeigen, Frei spielen und alle Lernwege an. Der Lernweg Dein erster Verkauf markiert jeweils die nächste Schaltfläche, die Wiese oder das Beet, auch im Tagesplan und im Handel, und nennt Wartezeiten. Die markierte Schaltfläche trägt die gemeinsame Aufmerksamkeitsmarke aller Fenster. Aus einem anderen Fenster führt der Zeiger über Schließen zurück. Jeden Schritt löst der Spieler selbst aus. Nach dem ersten Erlös nennt eine Karte das nächste Ziel und bietet den Lernweg Dein Hof wächst an. Ein früherer Erlös zählt beim Wiederholen nicht.|Eine Person ohne Vorwissen den ersten Verkauf unter Windows spielen lassen und jede Stockung festhalten. Zeiger bei gedrehter Kamera und verdecktem Beet sichten|065 105 137|TalCore/FirstSale:NextStep TalCore/FirstSale:BedSpot TalCore/Walkthrough:StudyCourse Tal/StartGuide:ResolveAim Tal/StartGuide:StartPointer Tal/StartGuide:WelcomeCard Tal/StartGuide:SaleCard|erstverkauf31 einstieg3d31|B D|–
+ 136.08|Nächster Schritt aus der Spiellage|S|Hofansicht → Zeile Nächster Schritt über der Werkzeugleiste|Bis der Hof läuft, leitet der Kern den nächsten Schritt aus dem Spielstand ab: Beet, Saat, Wasser, Nachtruhe, Ernte und Verkauf, dazu laufende Arbeit, leerer Brunnen mit Hinweis auf die Wasserlieferung, fehlendes Saatgut und Arbeit von Angestellten. Die Schaltfläche wählt nur das Werkzeug oder öffnet das Fenster. Abgelehnte Klicks der sechs Werkzeuge nennen den Grund und, wo es einen gibt, den fehlenden Schritt. Sie ändern den Spielstand nicht. Die Aussaat auf ein belegtes Beet nennt die Kultur, die dort wächst. Saatzeilen nennen Reifezeit, Feuchtebedarf und Vorrat. Der Hausinspektor bietet Ausruhen und Verkauf an und begründet die Sperre.|Bauablehnung Die ganze Fläche muss dir gehören um den Weg zur eigenen Wiese ergänzen. Ablehnungen in Fenstern außerhalb der Werkzeugleiste sichten|042 065 134|TalCore/FirstSale:Working TalCore/FirstSale:Unripe Tal/StartGuide:StartTip Tal/StartGuide:EnterStep Tal/Planner:Seeds Tal/Planner:Info|erstverkauf31 einstieg3d31|B D|–
+-136.09|Hofaufbau nach dem ersten Verkauf|S|Erster Verkauf → Karte → Weg zeigen oder Zeile Nächster Schritt|Nach dem ersten Verkauf nennt die Zeile drei Ziele mit ihrem Stand: drei Beete, ein abgeholter Einkauf im Fachmarkt und vier verkaufte Stück. Der Kern leitet daraus Hofausbau, Aussaat, Gießen und Ernte mehrerer Beete, Saatkauf, Abholung und Wartezeiten ab. Vorgemerkte Beete nennt er nicht erneut. Der Lernweg Dein Hof wächst markiert jeweils die nächste Schaltfläche, auch in Handel und im Fachmarkt bis zur Abholung. Geld kostet nur der eigene Klick auf Direkt bestellen. Die empfohlene Kaufmenge richtet sich nach Regalbestand und Kasse. Am Ziel führt die Karte Dein Hof läuft zu Hofchronik, Möglichkeiten und Lernwegen. Die Zeile lässt sich ausblenden und in der Hilfe wieder einschalten.|Eine Person ohne Vorwissen vom ersten Verkauf bis zum laufenden Hof unter Windows spielen lassen. Einkauf über den Rundgang durch die Markthalle und Abholung durch Mira in die Führung aufnehmen. Ziele für Höfe prüfen, die unter zwölf Verkäufen ein Beet entfernen|065 090 137|TalCore/FarmGrowth:GrowthGoals TalCore/FirstSale:Supply TalCore/FirstSale:Portions TalCore/FirstSale:Waiting TalCore/FirstSale:Fetching Tal/StartGuide:Purchase Tal/StartGuide:Trade Tal/StartGuide:GoalLine Tal/StartGuide:HideCoach|hofaufbau31 hofaufbau3d31|B D|–
++136.09|Hofaufbau nach dem ersten Verkauf|S|Erster Verkauf → Karte → Weg zeigen oder Zeile Nächster Schritt|Nach dem ersten Verkauf nennt die Zeile drei Ziele mit ihrem Stand: drei Beete, ein abgeholter Einkauf im Fachmarkt und vier verkaufte Stück. Der Kern leitet daraus Hofausbau, Aussaat, Gießen und Ernte mehrerer Beete, Saatkauf, Abholung und Wartezeiten ab. Vorgemerkte Beete nennt er nicht erneut. Der Lernweg Dein Hof wächst markiert jeweils die nächste Schaltfläche, auch in Handel und im Fachmarkt bis zur Abholung. Geld kostet nur der eigene Klick auf Direkt bestellen. Die empfohlene Kaufmenge richtet sich nach Regalbestand und Kasse. Am Ziel führt die Karte Dein Hof läuft zu Hofchronik, Möglichkeiten und Lernwegen. Die Zeile lässt sich ausblenden und in der Hilfe wieder einschalten. Weitere getrennte Pinselbeete können während der reinen Beetarbeit folgen. Überlappungen bleiben gesperrt.|Eine Person ohne Vorwissen vom ersten Verkauf bis zum laufenden Hof unter Windows spielen lassen. Einkauf über den Rundgang durch die Markthalle und Abholung durch Mira in die Führung aufnehmen. Ziele für Höfe prüfen, die unter zwölf Verkäufen ein Beet entfernen|065 090 137|TalCore/FarmGrowth:GrowthGoals TalCore/FirstSale:Supply TalCore/FirstSale:Portions TalCore/FirstSale:Waiting TalCore/FirstSale:Fetching Tal/StartGuide:Purchase Tal/StartGuide:Trade Tal/StartGuide:GoalLine Tal/StartGuide:HideCoach TalCore/Shapes:InspectForm|hofaufbau31 hofaufbau3d31|B D|–
+ 136.10|Heute am Hof auf dem laufenden Hof|S|Laufender Hof → Zeile Heute am Hof über der Werkzeugleiste|Läuft der Hof, nennt dieselbe Auskunft, was heute ansteht, in fester Rangfolge: Beete, die heute Nacht ohne Vlies erfrieren und die Vlies retten kann, reife Beete, reife Äpfel mit der Frist bis zum Fallen, Ware vor dem Verderb und fehlender Lagerplatz, Gießen von Beeten und Apfelbäumen mit trockenen Wurzeln, Stall, Eier im Nest, Unkraut, freie Beete, Abholung, Saat- und Futterkauf, Ware ohne Eile, eine Rate ohne Deckung und die Nachtruhe mit der nächsten Ernte. Eigene Arbeit hält weitere Vorschläge nicht auf. Was Mira oder Angestellte im Dienst übernehmen, was die Regenstation in der Nacht gießt und was schon eingeplant ist, nennt die Auskunft nicht erneut. Der Stall erscheint nur, wenn sich dort etwas auffüllen oder einsammeln lässt und die eigene Figur frei ist, sonst der Futterkauf. Die Zeile steht im Leerlauf, weicht dem Tageshinweis, wenn sie nur die Nachtruhe nennt, und folgt dem Schalter Einstieg und der Hilfestufe. Die Schaltfläche wählt das Werkzeug oder öffnet Stall, Hofkasse, Fachmarkt mit Entwurf und bei Frost die Wirkungskette beim Vlies. Die Auskunft verändert den Spielstand nicht und wird höchstens viermal je Sekunde neu berechnet.|Eine Person ohne Vorwissen mehrere Tage auf dem laufenden Hof unter Windows spielen lassen und festhalten, ob die Rangfolge trägt. Trockenperiode, Dauerregen, Lieferzusagen, Kundengebote, Küche, Kühlung, Teich und Gewächshaus anschließen. Zeile und Hinweisband des Hofrats auf Doppelungen sichten|025 034 042 050 065 072 137|TalCore/FarmDay:DayStep TalCore/FarmDay:Delegated TalCore/FarmDay:Takes TalCore/FarmDay:Weedy TalCore/FarmDay:Tending TalCore/FarmDay:Sprinkled TalCore/FarmDay:TreeLeft TalCore/FarmDay:CoopLeft TalCore/FarmDay:Fodder Tal/StartGuide:DayLine Tal/StartGuide:ToolName Tal/StartGuide:NextLine|hofalltag31 hofalltag3d31|B D|–
+ 137.01|Entdeckungen und Hofpost|T|Möglichkeiten und Nachrichten öffnen|Voraussetzungen, nächste Schritte und gespeicherte Entdeckungen. Kategorien steuern Wiederholungen und Hinweise. Neue Hinweise öffnen das passende Ziel oder bleiben mit Später ungelesen. Beim Laden wird keine Warteschlange erneut abgespielt. Karten zu neuen Möglichkeiten und Hofprüfungen entfallen, sobald ihr Anlass erledigt ist, die Karte zur ersten Aussaat nach der ersten Aussaat. Hinweise auf durstige und erntereife Beete, heute fällige Ware und die erste Aussaat gelten als gelesen, sobald die Lage vorbei ist, und bleiben im Verlauf. Eigene Rückmeldungen, die eigene Bezahlung im Fachmarkt und abgelehnte Klicks stehen als gelesen im Verlauf.|Alle Spielmechaniken auf Spoiler und sinnvolle Ersthinweise prüfen. Mit einer Person ohne Vorwissen prüfen, ob die bis Tag 5 gesammelten Meldungen stören|091 136|TalCore/Opportunities:Entries TalCore/Counsel:Discovery TalCore/Counsel:Remember Tal/BulletinCard:Announce Tal/BulletinCard:BulletinCard TalCore/FirstSale:StillCurrent TalCore/Guidance:AddNotice TalCore/Guidance:Settle|advisor26 notice hof31 erstverkauf31 einstieg3d31|D|–
+diff --git a/docs/Hofgarten/Nachweise.psv b/docs/Hofgarten/Nachweise.psv
+index 20f0b9cc..00a9205b 100644
+--- a/docs/Hofgarten/Nachweise.psv
++++ b/docs/Hofgarten/Nachweise.psv
+@@ -12,5 +12,5 @@ route|TalCore/WayMap.cs|TalTests/WayTests.cs|Kern|OK Wege|Run
+ beds|TalCore/Shapes.cs|TalTests/ShapeTests.cs|Kern|OK Beetplanung|Run
+ hochbeet31|TalCore/Shapes.cs|TalTests/GardenAdviceTests.cs|Beetkern|OK HOCHBEET ·|RaisedBeds
+-beetart31|Tal/SketchPanel.cs|Tal/GardenChecks.cs|Beetspiel|OK BEETART ·|BedStyleChecks
++beetart31|Tal/SketchPanel.cs|Tal/GardenChecks.cs|Pinselspiel|OK BEETART ·|BedStyleChecks
+ grow|TalCore/Activity.cs|TalTests/PlayTests.cs|Kern|OK Reihenbeete|Run
+ zone|TalCore/Zone.cs|TalTests/ZoneTests.cs|Kern|OK Beetgruppen|Run
+@@ -131,5 +131,5 @@ leaf27|Tal/LeafGeometry.cs|Tal/ArtChecks.cs|Spiel|OK BLATTPROBE ·|SpecimenCheck
+ forms30|Tal/Crops.cs|Tal/ArtChecks.cs|Spiel|OK BEETVARIANTEN ·|CropVariantChecks
+ shoots30|Tal/PlantForms.cs|Tal/ArtChecks.cs|Spiel|OK FRUCHTTRIEBE ·|FoliageChecks
+-bed30|Tal/WorldView.cs|Tal/GardenChecks.cs|Beetspiel|OK BEETSTAND ·|BedPlacementChecks
++bed30|Tal/WorldView.cs|Tal/GardenChecks.cs|Pinselspiel|OK BEETSTAND ·|BedPlacementChecks
+ summer30|Tal/ReferenceFarm.cs|Tal/GardenChecks.cs|Bild|OK SOMMERLICHT ·|GardenViews
+ detail30|Tal/LeafGeometry.cs|Tal/ArtChecks.cs|Bild|OK DETAILANSICHT ·|DetailChecks
+@@ -230,6 +230,10 @@ freibeet31|TalCore/BedOutline.cs|TalTests/ShapeTests.cs|Formkern|OK FREIBEETE ·
+ kraut31|Core/Cultivation.cs|TalTests/HabitatTests.cs|Formkern|OK SCHNITTKRÄUTER ·|CutTests
+ maehpinsel31|TalCore/GroundCare.cs|TalTests/HabitatTests.cs|Formkern|OK MÄHPINSEL ·|CutTests
+-kontur31|Tal/FreeBeds.cs|Tal/GardenChecks.cs|Formspiel|OK BEETKONTUR ·|FormChecks
+-pinsel31|Tal/Sketch.cs|Tal/GardenChecks.cs|Formspiel|OK PINSELWAHL ·|FormChecks
++kontur31|Tal/FreeBeds.cs|Tal/GardenChecks.cs|Pinselspiel|OK BEETKONTUR ·|FormChecks
++pinsel31|Tal/Sketch.cs|Tal/GardenChecks.cs|Pinselspiel|OK PINSELWAHL ·|FormChecks
++
++malen31|TalCore/FieldBrush.cs|Tal/SketchChecks.cs|Pinselspiel|OK MALEN ·|PaintChecks
++rund31|Tal/Sketch.cs|Tal/SketchChecks.cs|Pinselspiel|OK RUNDPINSEL ·|PaintChecks
++saum31|TalCore/GroundCare.cs|Tal/SketchChecks.cs|Pinselspiel|OK BLÜHSAUM ·|PaintChecks
+ mischkultur31|TalCore/BedSections.cs|TalTests/ShapeTests.cs|Mischkern|OK MISCHKULTUR ·|MixedPlanting
+ flaeche31|Core/Planting.cs|Tal/GardenChecks.cs|Mischspiel|OK BEETFLÄCHE ·|FormChecks
+@@ -284,9 +288,9 @@ botanik31|Tal/Botany.cs|Tal/ArtChecks.cs|Spiel|OK BOTANIK ·|CheckOrgans
+ narbe31|Tal/Sod.cs|Tal/WeatherChecks.cs|Spiel|OK GRASNARBE ·|SceneryChecks
+ erstverkauf31|TalCore/FirstSale.cs|TalTests/StartTests.cs|Einstiegkern|OK ERSTER VERKAUF ·|Run
+-einstieg3d31|Tal/StartGuide.cs|Tal/StartChecks.cs|Einstiegspiel|OK ERSTVERKAUF 3D ·|StartChecks
++einstieg3d31|Tal/StartGuide.cs|Tal/StartChecks.cs|Pinselspiel|OK ERSTVERKAUF 3D ·|StartChecks
+ hofaufbau31|TalCore/FarmGrowth.cs|TalTests/StartTests.cs|Einstiegkern|OK HOFAUFBAU ·|Run
+-hofaufbau3d31|Tal/StartGuide.cs|Tal/StartChecks.cs|Einstiegspiel|OK HOFAUFBAU 3D ·|GrowthChecks
++hofaufbau3d31|Tal/StartGuide.cs|Tal/StartChecks.cs|Pinselspiel|OK HOFAUFBAU 3D ·|GrowthChecks
+ hofalltag31|TalCore/FarmDay.cs|TalTests/StartTests.cs|Einstiegkern|OK HOFALLTAG ·|Run
+-hofalltag3d31|Tal/StartGuide.cs|Tal/StartChecks.cs|Einstiegspiel|OK HOFALLTAG 3D ·|RoutineChecks
++hofalltag3d31|Tal/StartGuide.cs|Tal/StartChecks.cs|Pinselspiel|OK HOFALLTAG 3D ·|RoutineChecks
+ kette31|TalCore/DrySpell.cs|TalTests/ChainTests.cs|Kettenkern|OK WIRKUNGSKETTE ·|Links
+ kettejahre31|TalCore/DrySpell.cs|TalTests/ChainTests.cs|Kettenkern|OK WIRKUNGSKETTE JAHRE ·|Years
+diff --git a/docs/Hofgarten/Pruefbericht.md b/docs/Hofgarten/Pruefbericht.md
+index 9c4e8f71..db32375a 100644
+--- a/docs/Hofgarten/Pruefbericht.md
++++ b/docs/Hofgarten/Pruefbericht.md
+@@ -1,4 +1,6 @@
+ ## Befunde und Grenzen
+ 
++- BP-030.02, BP-046.03, BP-136.09 · [Freies Malen auf dem Hof](https://github.com/themakina/Bloom-Prosper/blob/465effe77149a2968b4c188772873a1d92dfd1b8f070f3cd0144b58803c2986a/docs/Weitental2/Tests31/GartenpinselOval-Linux.txt) mit ae4e8a27. Aufträge, Flächen, Laden und geführter Verkauf im Spiel geprüft. Persönliche Sichtprüfung und Bedienbeurteilung offen.
++
+ - BP-103.05 und BP-103.10 · [Wiese ohne goldene Pollendreiecke](https://github.com/themakina/Bloom-Prosper/blob/08d6b5e717665eafda10096138f2cd58bf9163557c200031f069c5090c7dcd3e/docs/Weitental2/Tests31/WieseOhnePollendreiecke-Linux.txt) auf 476c5ef2. Auf der höchsten Grafikstufe enthält die Prüfszene 83 statt 683 Luftdetails. Wildbienen und Falter bleiben erhalten. Die Prüfung umfasst vier Stufen, die Windkarte und den unveränderten Speicherstand. Eine persönliche Sichtprüfung steht aus.
+ 
+diff --git a/docs/Hofgarten/Pruefstand.json b/docs/Hofgarten/Pruefstand.json
+index 51b8d3d6..1c655387 100644
+--- a/docs/Hofgarten/Pruefstand.json
++++ b/docs/Hofgarten/Pruefstand.json
+@@ -1020,11 +1020,19 @@
+         }
+       }
++    },
++    {
++      "platform": "Linux",
++      "code": "476c5ef2ae836e7599c5c83e15c193b2d9820d3181e8280a6aa36ccfc345e3d0",
++      "results": "08d6b5e717665eafda10096138f2cd58bf9163557c200031f069c5090c7dcd3e",
++      "supplement": [
++        "WieseOhnePollendreiecke-Linux.txt"
++      ]
+     }
+   ],
+   "platform": "Linux",
+-  "code": "476c5ef2ae836e7599c5c83e15c193b2d9820d3181e8280a6aa36ccfc345e3d0",
+-  "results": "08d6b5e717665eafda10096138f2cd58bf9163557c200031f069c5090c7dcd3e",
++  "code": "ae4e8a27e0a252f258180e5e1ce32e4d5ec57f47f9980e82c78e243348daec48",
++  "results": "465effe77149a2968b4c188772873a1d92dfd1b8f070f3cd0144b58803c2986a",
+   "supplement": [
+-    "WieseOhnePollendreiecke-Linux.txt"
++    "GartenpinselOval-Linux.txt"
+   ]
+ }
+diff --git a/docs/Hofgarten/Signaturen.psv b/docs/Hofgarten/Signaturen.psv
+index 5bd7e0d7..e433ccda 100644
+--- a/docs/Hofgarten/Signaturen.psv
++++ b/docs/Hofgarten/Signaturen.psv
+@@ -1,5 +1,5 @@
+ # Pfad alt|Symbol alt|Hash alt|Pfad neu|Symbol neu|Hash neu|Prüfentscheidung
+ # Die zuletzt geprüften SurfaceSet-Paare gehören zum Vergleich 0.2.0.28 auf 0.2.0.29 und bleiben in release-0.2.0.29 erhalten.
+-native/Tal/Access.cs|Tal.Hud.QuickBar()|8D5E8A2873F307B6E2CF5BC298DAD0FAECDBF66F56CD7062B3C93F1793C5A377|native/Tal/Navigation.cs|Tal.Hud.SecondaryNavigation()|13D4C82B577640DA87A410A2AC0B8B6F2A0AB701CCD78DB56171C9483A694ED9|Die vorhandene Navigation öffnet die Pinselauswahl für Wiese und Beet.
++native/Tal/Access.cs|Tal.Hud.QuickBar()|8D5E8A2873F307B6E2CF5BC298DAD0FAECDBF66F56CD7062B3C93F1793C5A377|native/Tal/Navigation.cs|Tal.Hud.SecondaryNavigation()|29A377136683301A95E232708698288468DCEFD5113B3FF973DC5248F944F214|Mehr und die Werkzeugleiste öffnen den Rundpinsel. Der Rechteckmodus bleibt wählbar.
+ native/Tal/ArtChecks.cs|Tal.Crops.CheckSockets(string,int,int)|06F41037209C9F6D5C156196B1C035D20D22AD51D2DB172B029E96451252F2DD|native/Tal/ArtChecks.cs|Tal.Crops.CheckSockets(string,int,int,bool)|7B05DD00E0D9E0264D82B6F8E2F39B2644301D880BF95A15FA061788B0583B8C|Die Ansatzprüfung berücksichtigt die zusätzliche Wuchsform unter Glas einschließlich der zugehörigen Teilnetze.
+ native/Tal/ArtChecks.cs|Tal.Crops.Geometry.CheckSockets(string,int)|1856FE9EB4E4E0960D83CA46BF59A27E24C221B55D0C2AA635DC38DE29B15482|native/Tal/ArtChecks.cs|Tal.Crops.Geometry.CheckSockets(string,int,bool)|46E34F86715D12554D7547D1AB955DFD19DF598F7D6B53D14A2EB7987BE95049|Die Ansatzprüfung berücksichtigt die zusätzliche Wuchsform unter Glas einschließlich der zugehörigen Teilnetze.
+@@ -39,5 +39,5 @@ native/Tal/TrialView.cs|Tal.Architecture.PlotMarker(char,bool)|DA9C02878E0B61B08
+ native/Tal/WorkView.cs|Tal.WorldView.Contact(float,float)|D295BAF468E3997A52B95F2322C85A890D89D4AF4E7F6AA4130F567BFD40A3C0|native/Tal/WorkView.cs|Tal.WorldView.Contact(float,float,bool)|3F3C7FFD15CEA266C8DAFC9FD370B5EB91665B905BA8832D78CFB5CAC36762BB|Höhe und Bodenkontakt berücksichtigen den inneren Verlauf der Beetkontur und die Außenkante.
+ native/Tal/WorkView.cs|Tal.WorldView.Contact(float,float).P(int,int)|041A2CC42889D8A177B691BCBE3C7DB369DE6552620F2DA5A48BCB81EC456BF8|native/Tal/WorkView.cs|Tal.WorldView.Contact(float,float,bool).P(int,int)|041A2CC42889D8A177B691BCBE3C7DB369DE6552620F2DA5A48BCB81EC456BF8|Die Höhe der Wege wird unverändert aus der Laufgeschwindigkeit abgeleitet.
+-native/TalCore/Shapes.cs|Tal.Valley.PrepareBeds(IReadOnlyList < Cell >,PlotStyle,bool,int,int,bool)|3E044217B26855BE2A0D135AB856756D2A6FD6A513B4322B43BCC8D84094B024|native/TalCore/Shapes.cs|Tal.Valley.PrepareBeds(IReadOnlyList < Cell >,PlotStyle,bool,int,int,bool,bool,int)|9AACE1FE25F3AF175D13A25EF1AD2788D9DFDF2D166627C58EA729144586EF8C|Die Drehung ergänzt die Formwahl. Die bisherigen Gruppen behalten ihre Bauart und Abstände.
++native/TalCore/Shapes.cs|Tal.Valley.PrepareBeds(IReadOnlyList < Cell >,PlotStyle,bool,int,int,bool)|3E044217B26855BE2A0D135AB856756D2A6FD6A513B4322B43BCC8D84094B024|native/TalCore/Shapes.cs|Tal.Valley.PrepareBeds(IReadOnlyList < Cell >,PlotStyle,bool,int,int,bool,bool,int)|DDE417C882098FA78997505EE80DC0913D0012EF313C42D5F6D79B5D70CACE88|Der Pinsel verzweigt vor der Gruppenberechnung zur Prüfung der einzelnen Flächen. Drehung und Gruppenabstände bleiben für die bisherigen Formen erhalten.
+ native/Tal/Lanes.cs|Tal.Lanes.Geometry.Dress(int,bool)|46A3AFADD17EC35B2F6613D201ACECF7536779A34C84236EC628C1AAF0B93B4C|native/Tal/Lanes.cs|Tal.Lanes.Geometry.Dress(int,bool,int)|7F4E774F2611779C34090C2A7DBD639197FD6516FE95427DBE4636D861312C22|Die Deckschicht nutzt das Muster für eigene Hofplatten. Dorfpflaster und Kies behalten ihre bisherigen Formen.
+ native/Tal/Lanes.cs|Tal.Lanes.Geometry.Dress(int,bool).Height(float,float)|F4659B372B388BF66241CB5BFB57A870FA5DCE5387A241BAD7771A3B9612F0D2|native/Tal/Lanes.cs|Tal.Lanes.Geometry.Dress(int,bool,int).Height(float,float)|F4659B372B388BF66241CB5BFB57A870FA5DCE5387A241BAD7771A3B9612F0D2|Die zusätzliche Musterwahl ändert nur die Signatur der umgebenden Methode. Die Berechnung bleibt gleich.
+diff --git a/docs/Weitental2/SPIELTIPPS.md b/docs/Weitental2/SPIELTIPPS.md
+index f908c30b..5a8dd95c 100644
+--- a/docs/Weitental2/SPIELTIPPS.md
++++ b/docs/Weitental2/SPIELTIPPS.md
+@@ -111,4 +111,19 @@ Angenommen, nach einer Wachstumsnacht ohne Regen bleiben im ebenerdigen Beet 40
+ Ältere Spielstände behalten ihre ebenerdigen Freilandbeete. In einem neu gestarteten **Schaugarten** kannst du beide Bauarten nebeneinander ansehen. Unter Glas bleibt die bisherige Einfassung.
+ 
++### Wie male ich ein Beet oder eine Mähspur?
++
++**In Entwicklung auf main** · Öffne **Beete** oder **Mehr → Rasen mähen**. Du hast sofort einen Pinsel in der Hand. Im Windows-Download 1.3.0.0 gilt noch die bisherige Bedienung.
++
++1. Halte die linke Maustaste und zeichne ein L. Hebe ab und male mit etwas Abstand einen zweiten Strich. Die Lücke bleibt frei. Beim Übermalen bleibt die Markierung bestehen.
++2. **Strg + Mausrad** macht die Spitze schmaler oder breiter. Du kannst auch im Beetfenster die **Breite** wählen oder beim Mähen **−** und **+** drücken. Die fünf Größen reichen von 1 bis 9 m.
++3. Halte **Umschalt** oder wähle **Radierer**, um nur die Markierung zu entfernen. **Strg + Z** nimmt den letzten Strich zurück, **Strg + Y** stellt ihn wieder her. Lass die Taste auf der Wiese los. Bei einem Abbruch über einem Fenster bleiben frühere Striche erhalten.
++4. Prüfe die Fläche und bestätige mit **Beete anlegen** oder **Jetzt mähen**. Auch **Enter** startet den Auftrag. Die Figur arbeitet die Fläche ab. Beim Mähen mit **Rechteck** beginnt die Arbeit sofort nach dem Loslassen.
++
++**Ein Beet oder mehrere?** Verbundene Striche ergeben eine bepflanzbare Fläche mit abgerundeten Außenkanten. Inseln bleiben getrennt. Rund um ein ausgespartes Loch entstehen mehrere Beete, die du einzeln bepflanzt. Die kleinste Einheit ist ein Wiesenmeter. Für einzelne 2 × 2 m große Beete wähle **Gruppen**.
++
++**Warum bleibt eine Stelle rot?** Auch ein Eingang oder ein bereits geplanter Platz kann im Weg sein. Radiere die Überschneidung aus. Bei einem gesperrten Beet startet der ganze gemalte Auftrag erst nach der Korrektur.
++
++**Wie behalte ich Blüten?** Aktiviere beim Mähen **Blühsaum**. Gold zeigt, wo ein Meter Wiese um deine Beete stehen bleibt. Der Saum schützt vorhandene Blüten. Er pflanzt keine neuen. Für einen schmalen Pfad durch diesen Streifen schalte die Option aus und male die Spur selbst.
++
+ ### Wie lege ich ein rundes oder frei geformtes Beet an?
+ 
+@@ -117,9 +132,9 @@ Angenommen, nach einer Wachstumsnacht ohne Regen bleiben im ebenerdigen Beet 40
+ | Form | Bedienung |
+ | --- | --- |
+-| **Rund / Oval** | Ziehe Breite und Höhe auf. Bei gleichen Maßen entsteht ein Kreis. |
++| **Rund / Oval** (auf main **Oval**) | Ziehe Breite und Höhe auf. Bei gleichen Maßen entsteht ein Kreis. |
+ | **Dreieck** | Ziehe von der Spitzenseite zur Grundseite. Mit **R** oder **+90°** drehst du den Entwurf. |
+ | **Freiform** | Setze mindestens drei Ecken. Die letzte Kante schließt sich automatisch. Ziehe Ecken, nutze das Plus an einer Kante oder entferne eine Ecke mit **Entf**. Die Kanten dürfen sich nicht kreuzen. |
+ 
+-Für ein L setze sechs Ecken. Lass auf der Innenseite genug freie Meter für deinen [Weg](#welcher-weg-passt-zu-meinem-hof). Wähle **Ebenerdig** oder **Hochbeet** und bestätige mit **Beete anlegen**. Für mehrere Standardbeete in einer Gruppe stehen **Rechteck**, **Pinsel**, **Umriss** und **Punkte** zur Verfügung.
++Für ein L setze sechs Ecken. Lass auf der Innenseite genug freie Meter für deinen [Weg](#welcher-weg-passt-zu-meinem-hof). Wähle **Ebenerdig** oder **Hochbeet** und bestätige mit **Beete anlegen**. Für mehrere Standardbeete in einer Gruppe stehen **Rechteck**, **Pinsel** (auf main **Gruppen**), **Umriss** und **Punkte** zur Verfügung.
+ 
+ ### Wie pflanze ich mehrere Kulturen in ein Beet?
+@@ -144,7 +159,9 @@ Eine trockene Fläche speichert 2,5 l je m². Ein bereits feuchter Boden braucht
+ ### Wie schneide ich Kräuter und mähe freie Flächen?
+ 
++Auf main kannst du den [Pinsel und den Blühsaum](#wie-male-ich-ein-beet-oder-eine-mähspur) direkt im Mähwerkzeug ausprobieren.
++
+ **Seit 1.3.0.0** · Klicke auf reifen **Schnittlauch**, **Lavendel** oder **Pfefferminze** und wähle **Zurückschneiden**. Das Schnittgut zählt als Ernte. Versorge das Beet weiter, damit die Pflanze aus den Wurzeln erneut austreibt. Das geht auch beim letzten regulären Erntedurchgang. Die normale Aktion **Ernten** räumt die Kultur nach dem letzten Durchgang. Über **Kultur entfernen → Ja, entfernen** räumst du auch unreife Pflanzen ohne Ernte und ohne Saatgutrückgabe. Das Beet bleibt bestehen.
+ 
+-Für die Wiese öffne **Mehr → Rasen mähen → Pinsel**. Ziehe über die gewünschten Quadratmeter und lass die Taste zwischen getrennten Strichen los. Das Gras dazwischen bleibt stehen. Ein erneuter Klick nimmt eine Stelle heraus, **Umschalt + Ziehen** löscht mehrere. Mit **Strg + Z** und **Strg + Y** kannst du Striche zurücknehmen und wiederholen. Erst **Jetzt mähen** oder **Eingabe** startet die Arbeit. Beete und fremde Grundstücke bleiben geschützt. Unter **Beete → Pinsel** gelten dieselben Zeichenregeln für Gruppen aus 2 × 2 m großen Beeten. Bestätige dort mit **Beete anlegen**.
++**Windows 1.3.0.0** · Für die Wiese öffne **Mehr → Rasen mähen → Pinsel**. Ziehe über die gewünschten Quadratmeter und lass die Taste zwischen getrennten Strichen los. Das Gras dazwischen bleibt stehen. Ein erneuter Klick nimmt eine Stelle heraus, **Umschalt + Ziehen** löscht mehrere. Mit **Strg + Z** und **Strg + Y** kannst du Striche zurücknehmen und wiederholen. Erst **Jetzt mähen** oder **Eingabe** startet die Arbeit. Beete und fremde Grundstücke bleiben geschützt. Unter **Beete → Pinsel** gelten dieselben Zeichenregeln für Gruppen aus 2 × 2 m großen Beeten. Bestätige dort mit **Beete anlegen**.
+ 
+ ### Welche Pflanzdichte passt zum Beet?
+diff --git a/docs/Weitental2/TESTING.md b/docs/Weitental2/TESTING.md
+index 0040dd33..232200f4 100644
+--- a/docs/Weitental2/TESTING.md
++++ b/docs/Weitental2/TESTING.md
+@@ -1,4 +1,12 @@
+ # 1.3.0.0 · Freie Beete, Mischkultur und Rückgaben
+ 
++## Rundpinsel und Blühsaum auf main
++
++**In Entwicklung** · [Spielcode ae4e8a27](https://github.com/themakina/Bloom-Prosper/commit/ae4e8a27e0a252f258180e5e1ce32e4d5ec57f47f9980e82c78e243348daec48) · [Linux-Protokoll](Tests31/GartenpinselOval-Linux.txt) · [Vergleich der Bauwerkzeuge](GESTALTUNG.md). Die neue Eingabeprobe scheiterte auf dem bisherigen Stand schon am L über acht Wiesenmeter. Das alte Muster wählte zunächst ausdrücklich den Gruppenstempel. Diese Bedienart bleibt unter **Gruppen**.
++
++Mit `--tal-check --tal-gestalten` den Pinsel auf Hof 263 prüfen. Das L lässt die Mitte frei. Eine radierte Lücke trennt die Inseln. Übermalen, Abbruch, Rücknahme, Vorlage, Laden im Auftrag, Aussaat und erneutes Laden gehören zur Probe. Eine belegte zweite Stelle darf keine erste Teilbuchung auslösen. Vom 13 m² großen Mähkreis bleiben nach dem Radieren 12 m². Ein zusätzlicher Versuch lässt Gras und Blüten neben dem Beet stehen. Die Einstiegshilfe führt über weitere Beetaufträge bis zum laufenden Hof.
++
++Die [OpenGL-Probe](https://github.com/themakina/Bloom-Prosper/actions/runs/50406683632) unter Mesa llvmpipe bestätigte das L und den gemähten Ring vor der anschließenden Kürzung des Knopfs für Ovale. Im letzten Lauf prüft die Formatprobe den Knopf **Oval** bei drei Fenstergrößen und jeweils drei Skalierungen. Die persönliche Sichtprüfung und die Beurteilung des Spielgefühls stehen aus.
++
+ ## Wiese ohne Pollendreiecke auf main
+ 
+diff --git a/native/Tools/register3d.py b/native/Tools/register3d.py
+index 79591534..325559f8 100644
+--- a/native/Tools/register3d.py
++++ b/native/Tools/register3d.py
+@@ -261,4 +261,8 @@ PROBE_TYPES.update(Luftspiel='Spiel')  # ↳ Die Proben prüfen den Godot-Client
+ EVIDENCE.update(Luftspiel='Umgebungsdetails im Linux-Client ohne Bildausgabe')  # ↳ Trennt die automatisierte Prüfung der Szene von einer Sichtprüfung.
+ 
++LOG.update(Pinselspiel='GartenpinselOval-Linux')  # ↳ Bindet die Pinselproben an den geprüften Spielcode.
++PROBE_TYPES.update(Pinselspiel='Spiel')  # ↳ Kennzeichnet die Proben über die Eingabe des Clients.
++EVIDENCE.update(Pinselspiel='Gartenpinsel und Anleitung im Linux-Client ohne Bildausgabe')  # ↳ Trennt die Eingabeprobe von der Sichtprüfung.
++
+ def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
+     result={}  # ↳ Setzt result auf {}

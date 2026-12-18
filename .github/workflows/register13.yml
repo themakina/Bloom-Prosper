@@ -1,45 +1,63 @@
-# Kurze Probe der echten Spielszene im Kompatibilitätsrenderer, ohne Bildaufnahme.
-name: Gartenpinsel und Mähspur unter OpenGL
+# Einmaliger Abgleich der geprüften Änderungen im Spiel.
+# Nur der Prüfzweig erhält das bestätigte Register. Keine Änderung von main oder Tags.
+name: Nachweis und Spielhilfe für Beete und Rasen abgleichen
 on:
   push:
     branches: [codex/register-13]
 permissions:
-  contents: read
+  contents: write
 jobs:
-  spielwelt:
+  register:
     if: github.repository == 'themakina/Bloom-Prosper'
     runs-on: ubuntu-latest
-    timeout-minutes: 22
-    env:
-      STAND: 'c46183c36a24a8169de1ba1a7715e773c7467ad80874f1a078980c02a3039b6e'
-      LIBGL_ALWAYS_SOFTWARE: '1'
+    timeout-minutes: 18
     defaults:
       run:
         shell: bash
+    env:
+      STAND: '465effe77149a2968b4c188772873a1d92dfd1b8f070f3cd0144b58803c2986a'
+      SOLL: '0bfaf78494750503e56194ac25d032b33276b3b334dbeb7110c3be59acaadc88'
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
     steps:
-      - name: Geprüften Spielcode holen
+      - name: Geprüften Spielstand mit vollständiger Historie holen
         run: |
-          git clone --branch codex/freies-gestalten "https://github.com/$GITHUB_REPOSITORY.git" src
+          git clone --branch codex/register-13 "https://github.com/$GITHUB_REPOSITORY.git" src
           cd src
+          git show "$GITHUB_SHA:register.diff" > ../register.diff
+          git merge-base --is-ancestor "$STAND" "$GITHUB_SHA"
           git checkout --detach "$STAND"
-          test "$(git rev-parse HEAD)" = "$STAND"
+          git apply --index ../register.diff
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
         with:
           dotnet-version: 11.0.x
-      - name: Gartenpinsel und Mähspur mit echten Mausereignissen prüfen
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.15.3'
+      - name: Register, Dateiverzeichnis und Spielhilfe unabhängig prüfen
         working-directory: src
         run: |
-          set -euo pipefail
-          python3 -B native/Tools/godot_holen.py "$RUNNER_TEMP/godot" | tee "$RUNNER_TEMP/godot.txt"
-          GODOT=$(sed -n 's/^GODOT=//p' "$RUNNER_TEMP/godot.txt")
-          dotnet build native/Tal -m:1 -v:q
-          "$GODOT" --headless --path native/Tal --import
-          log="$RUNNER_TEMP/wiese.log"
-          BLOOM_TAL_QA=$(mktemp -d) timeout 720 xvfb-run -a "$GODOT" --path native/Tal \
-            --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy \
-            --windowed --resolution 1280x720 --disable-vsync --fixed-fps 60 \
-            -- --tal-check --tal-gestalten 2>&1 | tee "$log"
-          if grep -E '^(ERROR|FEHLER|SHADER ERROR|Unhandled exception|SCRIPT ERROR)' "$log"; then exit 1; fi
-          grep -q 'Mesa.*llvmpipe' "$log"
-          grep -q '^OK RUNDPINSEL ·' "$log"
+          python3 -B native/Tools/registry.py
+          git add -u
+          git add docs/Hofgarten/Methoden-*.tsv
+          python3 -B native/Tools/quellblick.py --index
+          git add docs/Entwicklung/Dateien.tsv
+          python3 -B native/Tools/check_registry.py
+          python3 -B native/Tools/dokulinks.py
+          git diff --cached --check
+          git diff --cached --stat
+          echo "Dateibaum $(git write-tree)"
+          test "$(git write-tree)" = "$SOLL"
+      - name: Bestätigtes Register auf dem Prüfzweig sichern
+        working-directory: src
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(git write-tree)" = "$SOLL"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Pinsel, Blühsaum und den geführten Einstieg in Spielhilfe und Register belegen"
+          test "$(git rev-parse HEAD^{tree})" = "$SOLL"
+          git log -1 --format='%H %T %P %ct'
+          gh auth setup-git
+          git push origin HEAD:refs/heads/codex/freies-gestalten
 
