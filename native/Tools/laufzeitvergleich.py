@@ -6,8 +6,9 @@ des Projekts und mit net8.0 und C# 12 aus denselben Quellen. Die net8.0-Fassung 
 unter jeder gefundenen Laufzeit ab .NET 8 (`dotnet exec --fx-version`), die Zielfassung unter der
 neuesten Laufzeit ihrer Hauptversion. Verglichen wird die Prüfsumme des Spielstands ohne Kompression
 (`state`): Gleiche Eingaben müssen auf jeder Laufzeit denselben Spielstand ergeben. Die Prüfsumme der
-Spielstanddatei (`sha256`) enthält den Brotli-Strom und darf je Laufzeit abweichen. Dazu kommen
-Median und Spannweite der Rechenzeit sowie der höchste Arbeitsspeicher je Laufzeit.
+Spielstanddatei (`sha256`, Spalte Datei) enthält den Brotli-Strom und darf je Laufzeit abweichen. Dazu
+kommen Median und Spannweite der Rechenzeit (Summe der fünf Höfe), die Dauer des ganzen Prozesses und
+der höchste Arbeitsspeicher je Laufzeit.
 
     python3 -B native/Tools/laufzeitvergleich.py --dotnet /usr/lib/dotnet --dotnet /home/user/tools/dotnet11 \\
         [--jahre 50] [--wiederholungen 3] [--commit HEAD]
@@ -125,16 +126,19 @@ def main():
             for name, wurzel, version, dll in varianten:
                 messung[name].append(lauf(wurzel, version, dll, args.jahre))
         stand, dateien = {}, set()
-        print("Fassung | Rechenzeit Median (Spanne) | Prozess | Arbeitsspeicher | Spielstand")
+        print("Fassung | Rechenzeit Median (Spanne) | Prozess | Arbeitsspeicher | Spielstand | Datei")
         for name, laeufe in messung.items():
             rechnen = [sum(h["elapsedMs"] for h in hoefe) / 1000 for hoefe, _, _ in laeufe]
             zustaende = {tuple(h["state"] for h in hoefe) for hoefe, _, _ in laeufe}
+            datei = {tuple(h["sha256"] for h in hoefe) for hoefe, _, _ in laeufe}
             dateien |= {h["sha256"] for hoefe, _, _ in laeufe for h in hoefe}
             stand[name] = zustaende
             kurz = hashlib.sha256("".join(next(iter(zustaende))).encode()).hexdigest()[:12]
+            kurzdatei = hashlib.sha256("".join(next(iter(datei))).encode()).hexdigest()[:12]
             print(f"{name} | {statistics.median(rechnen):.1f} s ({min(rechnen):.1f}–{max(rechnen):.1f}) | "
                   f"{statistics.median(w for _, w, _ in laeufe):.1f} s | {max(s for _, _, s in laeufe):.0f} MiB | "
-                  f"{kurz}{'' if len(zustaende) == 1 else ' · wechselnd'}")
+                  f"{kurz}{'' if len(zustaende) == 1 else ' · wechselnd'} | "
+                  f"{kurzdatei}{'' if len(datei) == 1 else ' · wechselnd'}")
         alle = set().union(*stand.values())
         hoefe = len(next(iter(alle)))
         if len(alle) == 1:
