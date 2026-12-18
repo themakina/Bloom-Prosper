@@ -133,6 +133,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(tomorrow&&SupplyNews() is {} supply)Note(supply,BulletinKind.Market,"supplies",Market.Id);  // ↳ Ruft Note auf, falls tomorrow&&SupplyNews() is {} supply
         if(tomorrow)foreach(var offer in OfferNews())Note(offer,BulletinKind.Market,"supplies",Market.Id);  // ↳ Führt den Zweig aus, wenn tomorrow
         if(tomorrow)foreach(var held in PreorderNews())Note(held,BulletinKind.Market,"supplies",Market.Id);  // ↳ Führt den Zweig aus, wenn tomorrow
+        if(tomorrow)foreach(var last in ReturnNews())Note(last,BulletinKind.Market,"receipt",Market.Id);  // ↳ Führt den Zweig aus, wenn tomorrow
         if(tomorrow&&CreditWarning() is {} credit)Note(credit,BulletinKind.Warning,"bank");  // ↳ Ruft Note auf, falls tomorrow&&CreditWarning() is {} credit
         if(tomorrow&&ShowNotice() is {} show)Note(show,BulletinKind.Honour,"chronicle");  // ↳ Ruft Note auf, falls tomorrow&&ShowNotice() is {} show
         if(S.Chronicle is {} annals){  // ↳ Führt den Zweig aus, wenn S.Chronicle is {} annals

@@ -139,6 +139,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     void RestockRetail(){  // ↳ Definiert die Aktion RestockRetail
         if(S.Retail is not {} shop)return;  // ↳ Beendet den Aufruf, falls S.Retail is not {} shop
+        ExpireReceipts(shop);  // ↳ Ruft ExpireReceipts mit shop auf
         var road=shop.Incoming??[];  // ↳ Initialisiert road mit shop.Incoming oder ersatzweise []
         // Every night the retailer orders what the racks lack and what is not on the road yet.
         foreach(var (key,stock) in shop.Shelves.OrderBy(p=>p.Key,StringComparer.Ordinal)){  // ↳ Setzt RestockRetail fort

@@ -8,6 +8,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     string useItem="";  // ↳ Initialisiert useItem mit ""
     string rackKey="pea",compareRack="";  // ↳ Legt rackKey, compareRack vom Typ string an
     bool singleJourney;  // ↳ Legt singleJourney vom Typ bool an
+    // BP-065.23 · An der Ausgabe die Waren und Mengen für den Rückweg festlegen.
+    bool returnDesk;  // ↳ Legt returnDesk vom Typ bool an
+    int returnPage;  // ↳ Legt returnPage vom Typ int an
+    readonly Dictionary<string,int> returnPick=[];  // ↳ Initialisiert returnPick mit []
+    (int Rev,Cell At,Cell? Next,bool Busy,string Picks,SupplyOffer? Offer,HaulEstimate? Path)? returnDraft;  // ↳ Legt returnDraft vom Typ (int Rev,Cell At,Cell? Next,bool Busy… an
     Valley? walkSession;  // ↳ Legt walkSession vom Typ Valley? an
     static readonly string[] hallSteps=["Wagen","Regal","Kasse","Ausgabe","Route"];  // ↳ Initialisiert hallSteps mit ["Wagen","Regal","Kasse","Ausgabe","Route"…
     bool Walking=>V.Player.Next!=null||V.Player.Jobs.Count>0;  // ↳ Walking liefert V.Player.Next!=null||V.Player.Jobs.Count>0
@@ -17,6 +22,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         editLimit=null;singleJourney=false;splitTour=false;tourPhase=V.Cart?.NextOnly??false;  // ↳ Setzt editLimit auf null
         cartTarget=V.Cart?.Yard??0;routeCache=null;markStop=null;  // ↳ Setzt cartTarget auf V.Cart?.Yard oder ersatzweise 0
         guideTour=false;useItem="";  // ↳ Setzt guideTour auf false
+        returnDesk=false;returnPage=0;returnPick.Clear();returnDraft=null;  // ↳ Setzt returnDesk auf false
     }  // ↳ Ende von BeginVisit
     void EnterHall(string key="",int yard=0){  // ↳ Definiert die Aktion EnterHall
         BeginVisit();  // ↳ Ruft BeginVisit auf
@@ -204,7 +210,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         foreach(var l in lines.Skip(cartPage*3).Take(3)){  // ↳ Verarbeitet jedes l aus lines.Skip(cartPage*3).Take(3)
             int width=pages>1?289:Span;  // ↳ Initialisiert width mit je nach pages>1 entweder 289 oder Span
             bool delivered=hallTab==3&&V.PendingPurchase==null;  // ↳ Initialisiert delivered mit hallTab==3&&V.PendingPurchase==null
-            ChoiceButton(Left,y,width,35,$"{l.Units} × {Valley.RangeGoods[l.Key].Name}     {Euro.Show(l.Price)}",()=>{  // ↳ Ruft ChoiceButton auf
+            // Hoftransporte und Rückgaben erzeugen keinen eigenen Kaufpreis.
+            ChoiceButton(Left,y,width,35,$"{l.Units} × {Valley.RangeGoods[l.Key].Name}"+(l.Price==0?"":"     "+Euro.Show(l.Price)),()=>{  // ↳ Ruft ChoiceButton auf
                 if(delivered)useItem=l.Key;else ShowBay(l.Key);  // ↳ Setzt useItem auf l.Key, falls delivered
             },delivered&&l.Key==useItem,size:15,control:"Wagenposten "+l.Key,advice:delivered?"Zeigt die Verwendung der Ware am Hof.":"Zeigt das Regal im Markt.");  // ↳ Ende von anonyme Funktion
             y+=40;  // ↳ Ergänzt y um 40
@@ -220,12 +227,18 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void DockPanel(){  // ↳ Definiert die Aktion DockPanel
         var o=V.PendingPurchase;  // ↳ Initialisiert o mit V.PendingPurchase
         if(o==null){  // ↳ Führt den Zweig aus, wenn o==null
+            if(returnDesk){ReturnPanel();return;}  // ↳ Führt den Zweig aus, wenn returnDesk
             if(S.Retail?.LastSlip is {} r){  // ↳ Führt den Zweig aus, wenn S.Retail?.LastSlip is {} r
                 T($"Letzter Beleg   ·   Tag {r.Day}    ·    {Euro.Show(r.Lines.Sum(l=>l.Price))}",Left,286,Span,19,Ink);  // ↳ Ruft T auf
                 if(!r.Lines.Any(l=>l.Key==useItem))useItem=r.Lines[0].Key;  // ↳ Setzt useItem auf r.Lines[0].Key, falls !r.Lines.Any(l=>l.Key==useItem)
                 LinesPanel(r.Lines,325);  // ↳ Ruft LinesPanel auf
                 var use=Valley.RangeGoods[useItem];  // ↳ Initialisiert use mit Valley.RangeGoods[useItem]
-                Hint("Entladen · "+use.Name+" · "+use.Use,Left,460,Span,Green,15,17);  // ↳ Ruft Hint auf
+                var back=V.Returnables();  // ↳ Initialisiert back mit V.Returnables()
+                if(back.Count>0){  // ↳ Führt den Zweig aus, wenn back.Count>0
+                    T($"Rückgabe unbenutzter Vorräte bis Tag {back[0].Until}",Left,466,Span,15,Green);  // ↳ Ruft T auf
+                    Button(Left,481,Span,41,"Ware zurückgeben",()=>{returnDesk=true;returnPage=0;returnPick.Clear();returnDraft=null;},size:17,control:"Rückgabe",  // ↳ Bietet „Ware zurückgeben“ als Aktion an
+                        advice:$"Saatgut, Gläser, Kompost und Futter gehen binnen {Valley.ReturnDays} Tagen zum bezahlten Preis zurück.");  // ↳ Übergibt $"Saatgut, Gläser, Kompost und Futter…
+                }else Hint((r.Returned?"Ein Teil dieses Einkaufs ging an den Fachmarkt zurück. ":"")+"Entladen · "+use.Name+" · "+use.Use,Left,460,Span,Green,15,17);  // ↳ Ende von Bedingung back.Count>0
                 Button(Left,534,Span,43,"Beleg als neue Liste öffnen",()=>{  // ↳ Bietet „Beleg als neue Liste öffnen“ als Aktion an
                     OpenStore();shoppingList=r.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList();RefreshCart();  // ↳ Ruft OpenStore auf
                 },control:"Nachbestellen");  // ↳ Ende von anonyme Funktion
@@ -235,10 +248,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }else Hint("Hier werden bezahlte Einkäufe verladen. Nimm dir zuerst einen Wagen am Eingang.",Left,303,Span,Fade);  // ↳ Ende von Bedingung S.Retail?.LastSlip is {} r
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung o==null
+        bool giving=o.Leg==CargoLeg.Back;  // ↳ Initialisiert giving mit o.Leg==CargoLeg.Back
         T(V.JourneyName(o.Leg,o.Yard),Left,281,Span,19,Ink,false,true);  // ↳ Ruft T auf
-        T($"Beleg   ·   Tag {o.Day}   ·   {Euro.Show(o.Lines.Sum(l=>l.Price))}",Left,310,Span,16,Green);  // ↳ Ruft T auf
+        T(giving?$"Rückgabe · Tag {o.Day} · "+(o.OnBoard>0?Euro.Show(V.RefundOnBoard)+" bei Abgabe":"Geld bei Abgabe"):  // ↳ Ruft T auf
+            $"Beleg   ·   Tag {o.Day}   ·   {Euro.Show(o.Lines.Sum(l=>l.Price))}",Left,310,Span,16,Green);  // ↳ Ergänzt die Argumente von T
         LinesPanel(o.Lines,325);  // ↳ Ruft LinesPanel auf
-        T($"{o.Total()-o.Delivered-o.OnBoard} bereit   ·   {o.OnBoard} unterwegs   ·   {o.Delivered} entladen",Left,469,Span,16,Ink);  // ↳ Ruft T auf
+        T($"{o.Total()-o.Delivered-o.OnBoard} bereit   ·   {o.OnBoard} unterwegs   ·   {o.Delivered} {(giving?"abgegeben":"entladen")}",Left,469,Span,16,Ink);  // ↳ Ruft T auf
         int delivered=o.Delivered;  // ↳ Initialisiert delivered mit o.Delivered
         if(o.Carrier>=0){  // ↳ Führt den Zweig aus, wenn o.Carrier>=0
             int who=o.Carrier,onBoard=o.OnBoard;  // ↳ Legt who, onBoard vom Typ int an
@@ -246,11 +261,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             bool waiting=onBoard==0;  // ↳ Initialisiert waiting mit onBoard==0
             Hint(o.Courier?"Mira liefert die bezahlte Handladung. Die Fahrt endet am Ziel.":  // ↳ Ruft Hint auf
                 waiting?name+" · Bis zur Verladung kann die Fahrt neu zugeteilt werden.":  // ↳ Ergänzt die Argumente von Hint
-                name+(o.Repeat?" · Weitere Fahrten folgen automatisch.":" · Die Ladung wird noch entladen. Der Rest wartet hier."),  // ↳ Verknüpft die Teilausdrücke mit +
+                name+(o.Repeat?" · Weitere Fahrten folgen automatisch.":giving?" · Die Ladung wird noch abgegeben. Der Rest wartet im Hauslager.":" · Die Ladung wird noch entladen. Der Rest wartet hier."),  // ↳ Verknüpft die Teilausdrücke mit +
                 Left,501,Span,Fade,16,19);  // ↳ Übergibt Left
-            Button(Left,553,Span,39,waiting&&!o.Courier?"Abholung freigeben":"Weitere Fahrten stoppen",  // ↳ Bietet „Fahrten pausieren“ als Aktion an
+            Button(Left,553,Span,39,waiting&&!o.Courier?giving?"Rückgabe freigeben":"Abholung freigeben":"Weitere Fahrten stoppen",  // ↳ Bietet „Fahrten pausieren“ als Aktion an
                 ()=>App.Act(V.PausePickup(o,delivered,who,onBoard)),  // ↳ Übergibt ()=>App.Act(V.PausePickup(o,delivered,who…
-                blocked:!o.Courier&&(waiting||o.Repeat)?null:"Die laufende Ladung wird noch entladen.",  // ↳ Übergibt !o.Courier&&(waiting||o.Repeat)?null:"Die…
+                blocked:!o.Courier&&(waiting||o.Repeat)?null:giving?"Die laufende Ladung wird noch abgegeben.":"Die laufende Ladung wird noch entladen.",  // ↳ Übergibt !o.Courier&&(waiting||o.Repeat…
                 size:16,control:"Fahrten pausieren");  // ↳ Übergibt 16
             Button(Left,598,Span,35,"Zum Transport",()=>View.Track(S.People[who]),true,size:16);  // ↳ Bietet „Zum Transport“ als Aktion an
             return;  // ↳ Beendet den Aufruf
@@ -264,7 +279,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Alternativzweig
         SwitchButton(Left,543,168,37,singleJourney?"Nur eine Fahrt":"Alle Fahrten",()=>singleJourney=!singleJourney,  // ↳ Ruft SwitchButton auf
             blocked:(route.Loads.Length>1)?null:"Alles passt in eine einzige Fahrt.",on:singleJourney,size:16);  // ↳ Übergibt (route.Loads.Length>1)?null:"Alles passt…
-        Button(Left+177,543,170,37,"Transport planen",()=>OpenStore(),size:16);  // ↳ Bietet „Transport planen“ als Aktion an
+        if(giving)CancelButton(Left+177,543,170,37,"Rückgabe beenden",()=>App.Act(V.EndTransfer()),size:16,control:"Rückgabe beenden",  // ↳ Ruft CancelButton auf, falls giving
+            advice:"Die restlichen Wege entfallen. Was noch im Hauslager liegt, bleibt dort und kann später wieder zurückgehen.");  // ↳ Übergibt "Die restlichen Wege entfallen. Was noch…
+        else Button(Left+177,543,170,37,"Transport planen",()=>OpenStore(),size:16);  // ↳ Führt den Alternativzweig aus
         int n=V.CourierUnits;  // ↳ Initialisiert n mit V.CourierUnits
         if(n>0)Button(Left+172,590,175,42,$"Mira · {n} Stk. · 3,50 €",()=>{  // ↳ Bietet „Einzellieferung“ als Aktion an, falls n>0
             if(App.Act(V.BookCourier(o,delivered),true))View.Track(V.Helper);  // ↳ Ruft View.Track mit V.Helper auf, falls App.Act(V.BookCourier(o,delivered),true)
@@ -274,11 +291,72 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Button(Left+172,590,175,42,$"Mira · {4-S.Trips} Wege",()=>{  // ↳ Bietet „Mira ab Rampe“ als Aktion an
                 if(App.Act(V.AssignPickup(o,delivered,true,!singleJourney),true))View.Track(V.Helper);  // ↳ Ruft View.Track mit V.Helper auf, falls App.Act(V.AssignPickup(o,delivered,true…
             },enabled:free,size:15,control:"Mira ab Rampe",  // ↳ Ende von anonyme Funktion
-                advice:free?"In der gebuchten Schicht abholen lassen.":"Kein Weg in dieser Schicht frei.");  // ↳ Übergibt free?"In der gebuchten Schicht abholen…
+                advice:!free?"Kein Weg in dieser Schicht frei.":giving?"In der gebuchten Schicht zum Markt bringen lassen.":"In der gebuchten Schicht abholen lassen.");  // ↳ Übergibt !free?"Kein Weg in dieser Schicht frei…
         }  // ↳ Ende von Bedingung V.Shift
-        Button(Left,590,n>0||V.Shift?165:Span,42,"Selbst verladen",()=>{  // ↳ Bietet „Selbst verladen“ als Aktion an
+        Button(Left,590,n>0||V.Shift?165:Span,42,!giving?"Selbst verladen":n>0||V.Shift?"Selbst bringen":"Selbst zurückbringen",()=>{  // ↳ Bietet „Ab Rampe“ als Aktion an
             if(App.Act(V.AssignPickup(o,delivered,false,!singleJourney),true))View.Track(V.Player);  // ↳ Ruft View.Track mit V.Player auf, falls App.Act(V.AssignPickup(o,delivered,false…
-        },true,route.Block=="",size:17,control:"Ab Rampe",advice:route.Block!=""?route.Block:"Arbeitszeit für Hinweg, Verladung, Heimweg und Entladung einplanen.");  // ↳ Ende von anonyme Funktion
+        },true,route.Block=="",size:17,control:"Ab Rampe",advice:route.Block!=""?route.Block:giving?"Arbeitszeit für den Weg zum Hauslager, die Verladung und den Weg zum Markt einplanen.":  // ↳ Ende von anonyme Funktion
+            "Arbeitszeit für Hinweg, Verladung, Heimweg und Entladung einplanen.");  // ↳ Ergänzt die Argumente von Button
+    }  // ↳ Ende von DockPanel
+    // BP-065.23 · Die Ausgabe liest die gültigen Belege und fragt die Erstattung beim Kern ab.
+    void SetReturn(string key,int units){  // ↳ Definiert die Aktion SetReturn
+        if(units<=0)returnPick.Remove(key);else returnPick[key]=units;  // ↳ Entfernt key aus returnPick, falls units<=0
+    }  // ↳ Ende von SetReturn
+    (SupplyOffer? Offer,HaulEstimate? Path) ReturnDraft(IReadOnlyList<ReturnRow> rows){  // ↳ Definiert ReturnDraft mit Rückgabetyp (SupplyOffer? Offer,HaulEstimate? Path)
+        var picks=rows.Where(r=>returnPick.GetValueOrDefault(r.Key)>0).Select(r=>new BasketLine(r.Key,returnPick[r.Key])).ToList();  // ↳ Initialisiert picks mit eine Liste aus rows.Where(r=>returnPick.GetValueOrDefault…
+        string sign=string.Join("|",picks.Select(l=>l.Key+":"+l.Units));  // ↳ Initialisiert sign mit string.Join("|",picks.Select(l=>l.Key+":"…
+        if(returnDraft is {} d&&d.Rev==V.Revision&&d.At==V.Player.At&&d.Next==V.Player.Next&&d.Busy==Walking&&d.Picks==sign)return (d.Offer,d.Path);  // ↳ Liefert (d.Offer,d.Path), falls returnDraft is {} d&&d.Rev==V…
+        var offer=picks.Count==0?null:V.QuoteReturn(picks);  // ↳ Initialisiert offer mit je nach picks.Count==0 entweder null oder V.QuoteReturn…
+        var path=offer is {Block:""}?V.EstimateHaul(offer,false):null;  // ↳ Initialisiert path mit je nach offer is {Block:""} entweder V.EstimateHaul… oder null
+        returnDraft=(V.Revision,V.Player.At,V.Player.Next,Walking,sign,offer,path);  // ↳ Setzt returnDraft auf (V.Revision,V.Player.At,V.Player.Next…
+        return (offer,path);  // ↳ Liefert (offer,path)
+    }  // ↳ Ende von ReturnDraft
+    internal string[] ReturnLines()=>[..V.Returnables().Select(r=>$"{Valley.RangeGoods[r.Key].Name} · {returnPick.GetValueOrDefault(r.Key)} von {r.Units} · bis Tag {r.Until}")];  // ↳ ReturnLines liefert [..V.Returnables().Select(r=>$"{Valley…
+    internal bool ReturnDeskOpen=>returnDesk&&hallTab==3&&App.Panel=="hall";  // ↳ ReturnDeskOpen liefert returnDesk&&hallTab==3&&App.Panel=="hall"
+    void ReturnPanel(){  // ↳ Definiert die Aktion ReturnPanel
+        var rows=V.Returnables();  // ↳ Initialisiert rows mit V.Returnables()
+        T("Rückgabe an den Markt",Left,283,258,19,Ink,false,true);  // ↳ Zeichnet den Text „Rückgabe an den Markt“
+        Button(Left+267,261,80,30,"Beleg",()=>returnDesk=false,size:15,control:"Rückgabe schließen",advice:"Zurück zum letzten Beleg.");  // ↳ Bietet „Beleg“ als Aktion an
+        Hint($"Unbenutzte Vorräte nimmt der Markt {Valley.ReturnDays} Tage lang zum bezahlten Preis zurück.",Left,311,Span,Fade,15,17);  // ↳ Ruft Hint auf
+        foreach(string gone in returnPick.Keys.Where(k=>!rows.Any(r=>r.Key==k)).ToArray())returnPick.Remove(gone);  // ↳ Verarbeitet jedes gone aus returnPick.Keys.Where(k=>!rows.Any(r=>r…
+        int pages=Math.Max(1,(rows.Count+3)/4);  // ↳ Initialisiert pages mit den größeren Wert aus (1,(rows.Count+3)/4)
+        returnPage=Math.Clamp(returnPage,0,pages-1);  // ↳ Setzt returnPage auf den begrenzten Wert aus (returnPage,0,pages-1)
+        int y=349;  // ↳ Initialisiert y mit 349
+        foreach(var r in rows.Skip(returnPage*4).Take(4)){  // ↳ Verarbeitet jedes r aus rows.Skip(returnPage*4).Take(4)
+            string key=r.Key;int most=r.Units;  // ↳ Initialisiert key mit r.Key
+            int pick=Math.Min(returnPick.GetValueOrDefault(key),most);  // ↳ Initialisiert pick mit den kleineren Wert aus (returnPick.GetValueOrDefault(key),most)
+            SetReturn(key,pick);  // ↳ Ruft SetReturn auf
+            T(Valley.RangeGoods[key].Name,Left,y+14,198,16,Ink);  // ↳ Ruft T auf
+            T(most==0?$"bis Tag {r.Until} · nichts frei":$"bis Tag {r.Until} · höchstens {most}",Left,y+32,198,15,most==0?Rust:Fade);  // ↳ Ruft T auf
+            Button(Left+204,y,40,36,"−",()=>SetReturn(key,pick-1),blocked:pick>0?null:"Von diesem Artikel ist nichts gewählt.",control:"Rückgabe weniger "+key);  // ↳ Bietet „−“ als Aktion an
+            Button(Left+249,y,50,36,pick.ToString(),()=>SetReturn(key,pick==most?0:most),blocked:most>0?null:"Nichts davon liegt unverbraucht und frei im Hauslager.",size:16,  // ↳ Bietet „Wechselt zwischen allem und nichts.“ als Aktion an
+                control:"Rückgabe alle "+key,advice:"Wechselt zwischen allem und nichts.");  // ↳ Übergibt "Rückgabe alle "+key
+            Button(Left+304,y,43,36,"+",()=>SetReturn(key,pick+1),blocked:pick<most?null:most==0?"Nichts davon liegt unverbraucht und frei im Hauslager.":  // ↳ Bietet „+“ als Aktion an
+                "Mehr steht nicht auf dem Beleg oder liegt nicht frei im Hauslager.",control:"Rückgabe mehr "+key);  // ↳ Ergänzt die Argumente von Button
+            y+=41;  // ↳ Ergänzt y um 41
+        }  // ↳ Ende von Schleife über rows.Skip(returnPage*4).Take…
+        if(rows.Count==0)Hint("Zurzeit steht nichts auf einem Beleg der letzten Tage.",Left,366,Span,Fade,16,19);  // ↳ Zeigt den Hinweis „Zurzeit steht nichts auf einem Beleg der letzten Tage.“, falls rows.Count==0
+        if(pages>1){  // ↳ Führt den Zweig aus, wenn pages>1
+            Button(Left+267,513,36,28,"‹",()=>returnPage--,blocked:returnPage>0?null:"Du bist am Anfang der Liste.",control:"Rückgabe zurück");  // ↳ Bietet „‹“ als Aktion an
+            Button(Left+311,513,36,28,"›",()=>returnPage++,blocked:returnPage+1<pages?null:"Es gibt keine weiteren Einträge.",control:"Rückgabe weiter");  // ↳ Bietet „›“ als Aktion an
+        }  // ↳ Ende von Bedingung pages>1
+        var (offer,path)=ReturnDraft(rows);  // ↳ Setzt var (offer,path) auf ReturnDraft(rows)
+        string block=offer==null?"Wähle mit + die Ware, die zurückgehen soll.":offer.Block!=""?offer.Block:path!.Block;  // ↳ Initialisiert block mit je nach offer==null entweder "Wähle mit + die… oder offer.Block!…
+        T(offer==null?"Noch nichts gewählt":offer.Block!=""?"Rückgabe prüfen":$"{offer.Lines.Sum(l=>l.Units)} Stück   ·   Erstattung {Euro.Show(offer.Cost)}",Left,532,pages>1?258:Span,17,Ink);  // ↳ Ruft T auf
+        if(offer!=null&&block!="")Hint(block,Left,554,Span,Rust,15,17);  // ↳ Ruft Hint auf, falls offer!=null&&block!=""
+        else if(path!=null)Hint($"{(path.Loads.Length==1?"1 Fahrt":path.Loads.Length+" Fahrten")} · {Metric(path.Metres)} m · ca. {Math.Ceiling(path.Minutes)} Min. · Geld bei Abgabe",Left,554,Span,Green,15,17);  // ↳ Sonst gilt die Bedingung path!=null
+        else Hint("Das Geld kommt bei der Abgabe am Markt.",Left,554,Span,Fade,15,17);  // ↳ Führt den Alternativzweig aus
+        bool crew=V.Shift;  // ↳ Initialisiert crew mit V.Shift
+        if(crew){  // ↳ Führt den Zweig aus, wenn crew
+            bool free=S.Trips<4&&V.Helper.Jobs.Count==0&&V.Helper.Next==null;  // ↳ Initialisiert free mit S.Trips<4&&V.Helper.Jobs.Count==0&&V…
+            Button(Left+172,590,175,42,$"Mira · {4-S.Trips} Wege",()=>{  // ↳ Bietet „Rückgabe mit Mira“ als Aktion an
+                if(App.Act(V.StartReturn(offer!,true),true)){returnDesk=false;returnPick.Clear();View.Track(V.Helper);}  // ↳ Führt den Zweig aus, wenn App.Act(V.StartReturn(offer!,true),true)
+            },false,free&&offer is {Block:""},size:15,control:"Rückgabe mit Mira",  // ↳ Ende von anonyme Funktion
+                advice:offer is not {Block:""}?block:free?"Mira bringt die Ware in der gebuchten Schicht zum Markt.":"Kein Weg in dieser Schicht frei.");  // ↳ Übergibt offer is not {Block:""}?block:free?"Mira…
+        }  // ↳ Ende von Bedingung crew
+        Button(Left,590,crew?165:Span,42,crew?"Selbst bringen":"Selbst zurückbringen",()=>{  // ↳ Bietet „Rückgabe starten“ als Aktion an
+            if(App.Act(V.StartReturn(offer!),true)){returnDesk=false;returnPick.Clear();View.Track(V.Player);}  // ↳ Führt den Zweig aus, wenn App.Act(V.StartReturn(offer!),true)
+        },true,block=="",size:17,control:"Rückgabe starten",advice:block!=""?block:"Du holst die Ware im Hauslager und gibst sie am Fachmarkt ab. Das Geld kommt bei der Abgabe.");  // ↳ Ende von anonyme Funktion
     }  // ↳ Ende von DockPanel
     (CollectOrder Order,int Rev,Cell At,Cell? Next,bool Busy,HaulEstimate Path)? dockRoute;  // ↳ Legt dockRoute vom Typ (CollectOrder Order,int Rev,Cell At,Cell?… an
     HaulEstimate CachedRoute(CollectOrder o){  // ↳ Definiert CachedRoute mit Rückgabetyp HaulEstimate
