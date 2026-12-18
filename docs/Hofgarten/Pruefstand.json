@@ -808,12 +808,20 @@
       "supplement": [
         "Werkzeugkette-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "13ef090880a42c86344ff6cf3cba09ec4cdc741bfed7ac3e79328ce6af7e0d47",
+      "results": "685edc91169606b8035906f7931a97685c03c71c725ecba5f9385691c2801255",
+      "supplement": [
+        "Freigabe-1.2-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "13ef090880a42c86344ff6cf3cba09ec4cdc741bfed7ac3e79328ce6af7e0d47",
-  "results": "685edc91169606b8035906f7931a97685c03c71c725ecba5f9385691c2801255",
+  "code": "4864703873647d7f9d542ecf386f5c11ef6e9256378a7c98fffde89c25813ef3",
+  "results": "c6a2d55a67bda64d4390f3654fa5ad0cfc1dab1f00968ff67ac291736c521a53",
   "supplement": [
-    "Freigabe-1.2-Linux.txt"
+    "Zahlenformat-Linux.txt"
   ]
 }
