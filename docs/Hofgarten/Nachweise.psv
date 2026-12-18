@@ -503,3 +503,4 @@ baumobst31|TalCore/Packaging.cs|TalTests/ContentTests.cs|Baumobstkern|OK Baumobs
 tageslaenge31|TalCore/Activity.cs|TalTests/ClockTests.cs|Tageskern|OK TAGESLÄNGE ·|DayLength
 tagesspiel31|Tal/Main.cs|Tal/InteractionChecks.cs|Tagesspiel|OK Ausruhen ·|InteractionChecks
 abhaengig|Tools/abhaengigkeiten.py|Tools/abhaengigkeiten.py|Werkzeugkette|OK Abhängigkeiten ·|
+dezimal|Core/Decimals.cs|TalTests/DecimalTests.cs|Dezimalkern|OK Dezimalumrechnung ·|Run

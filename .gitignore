@@ -8,6 +8,7 @@ dist/
 *.user
 *.tmp
 __pycache__/
+node_modules/
 
 # Lokale Einstellungen, Zugangsdaten und externe Modellgewichte
 .env

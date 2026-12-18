@@ -168,7 +168,7 @@ public partial class Hud
             DrawCircle(pt,13,j==0?Ice:Ochre);
             T((++j).ToString(),pt.X-12,pt.Y,24,16,Ink,true);
         }
-        T($"{Measures.Show((decimal)p.Metres,Unit.Metre)}   ·   ca. {Math.Ceiling(p.Budget)} Min.",1031,222,370,23,Milk,false,true);
+        T($"{Measures.Show(Decimals.From(p.Metres),Unit.Metre)}   ·   ca. {Math.Ceiling(p.Budget)} Min.",1031,222,370,23,Milk,false,true);
         T(p.Value>0?Euro.Show(p.Value,true):"Lagerwechsel",1031,261,356,24,Ochre,false,true);
         for(int i=0;i<p.Legs.Count;i++){
             var leg=p.Legs[i];

@@ -119,8 +119,8 @@ public partial class Hud
         if(working){
             var worker=View.Actor(V.Player);
             bool applied=View.Applied;
-            decimal poured=applied?(wet-View.WetStart)*.1m:Math.Round((decimal)worker.AppliedLitres,2);
-            decimal can=applied?S.Water.Can:Math.Round((decimal)worker.RenderedLitres,2);
+            decimal poured=applied?(wet-View.WetStart)*.1m:Math.Round(Decimals.From(worker.AppliedLitres),2);
+            decimal can=applied?S.Water.Can:Math.Round(Decimals.From(worker.RenderedLitres),2);
             T(applied?name+" gegossen":name+" gießen",14,18,168,18,Milk,false,true);
             T("Kanne "+Litres(can),186,18,122,16,Ice,false,false,true);
             string state=applied?$"{Measures.Number(View.WetStart,Unit.Percent)} → {Measures.Show(wet,Unit.Percent)}   ·   +{Litres(poured)}":

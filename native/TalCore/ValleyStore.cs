@@ -268,13 +268,22 @@ public sealed class ValleyStore
         Recovered = false;
     }
 
+    static byte[] Raw(Valley valley)
+    {
+        Validate(valley.S);
+        var snapshot = new Snapshot(valley.S, valley.S.People.Select(p => p.Road.ToArray()).ToArray());
+        return JsonSerializer.SerializeToUtf8Bytes(snapshot, Data.Json);
+    }
+
+    // SHA-256 of the uncompressed state. The file digest also covers the Brotli stream, which
+    // differs between runtime versions, so only this one compares states across .NET versions.
+    public static string StateDigest(Valley valley) => Convert.ToHexString(SHA256.HashData(Raw(valley)));
+
     public static byte[] Encode(Valley valley)
     {
         try
         {
-            Validate(valley.S);
-            var snapshot = new Snapshot(valley.S, valley.S.People.Select(p => p.Road.ToArray()).ToArray());
-            byte[] raw = JsonSerializer.SerializeToUtf8Bytes(snapshot, Data.Json);
+            byte[] raw = Raw(valley);
             Require(raw.Length <= MaxRaw, "Datenmenge");
             var buffer = new byte[Header + BrotliEncoder.GetMaxCompressedLength(raw.Length) + Digest];
             Magic.CopyTo(buffer);

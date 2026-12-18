@@ -225,7 +225,7 @@ public partial class Hud
         Button(568,785,65,39,"›",()=>Move(1),control:"Nächste Fläche");
     }
 
-    static string Speed(float speed)=>Measures.Show((decimal)speed,Unit.MetresPerSecond);
+    static string Speed(float speed)=>Measures.Show(Decimals.From(speed),Unit.MetresPerSecond);
 
     // Straw for dry ground, deep blue for soaked ground.
     internal static Color MoistureTint(int wet)=>new Color("e2c27a").Lerp(new("1f5873"),Math.Clamp(wet/100f,0,1));
@@ -284,7 +284,7 @@ public partial class Hud
         float dx=c.Path.X-from.X-.5f,dz=c.Path.Z-from.Z-.5f;
         int towards=((int)MathF.Round(MathF.Atan2(dx,-dz)*180/MathF.PI)+360)%360;
         var note=new List<string>{c.Trapped?c.Air.Character==AirCharacter.Eddy?"Leichtes kreist hier im Wirbel":"Leichtes kommt hier kaum voran":
-            $"In 10 s trägt die Luft Leichtes {Measures.Show((decimal)MathF.Round(c.Path.Length),Unit.Metre)} nach {Wind.Compass(towards)}"};
+            $"In 10 s trägt die Luft Leichtes {Measures.Show(Decimals.From(MathF.Round(c.Path.Length)),Unit.Metre)} nach {Wind.Compass(towards)}"};
         if(c.Litter>=Valley.LitterSeen)note.Add(c.LeavesMove?"Laub fliegt auf":$"Laub liegt bis Böen von {Speed(ClimateGrid.LeafGust)}");
         if(c.Dust>0)note.Add(c.DustRises?"Staub steigt auf":$"Staub ab Böen von {Speed(ClimateGrid.DustGust)}");
         return string.Join("   ·   ",note);

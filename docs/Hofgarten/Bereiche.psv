@@ -5,7 +5,7 @@
 113|Kern|native/Core|Models catalog.json
 032 040|Kern|native/Core|Cultivation
 080 083|Kern|native/Core|Director
-069 122|Kern|native/Core|Euro Measures
+069 122|Kern|native/Core|Euro Measures Decimals
 013|Kern|native/Core|Geometry
 031|Kern|native/Core|Planting
 112|Altkern|native/Core|Profiles
@@ -167,6 +167,7 @@
 130|Kerntest|native/TalTests|PaletteTests PrecisionTests
 032|Kerntest|native/TalTests|PlayTests
 069|Kerntest|native/TalTests|PriceTests
+069 122 118|Kerntest|native/TalTests|DecimalTests
 121|Kerntest|native/TalTests|Program
 043|Kerntest|native/TalTests|RainTests WaterBookTests
 067|Kerntest|native/TalTests|RequestTests

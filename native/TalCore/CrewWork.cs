@@ -386,7 +386,7 @@ public sealed partial class Valley
         if(end+home>w.Until)
             return Refuse($"Das dauert bis etwa {Clock((int)Math.Ceiling(end+home))} Uhr. Die Schicht von {first} endet um {Clock(w.Until)} Uhr.","time");
         if(StaffImplement(w,job) is {} card)kit+=$" · {card.Name} +{card.Implement!.Percent} %";
-        return new(w.Name,true,"",start,end,Euro.Round(w.Rate*(decimal)((end-start)/60)),kit);
+        return new(w.Name,true,"",start,end,Euro.Round(w.Rate*Decimals.From((end-start)/60)),kit);
     }
     public Result AssignStaff(string key,string tool,int siteId){
         var q=QuoteStaff(key,tool,siteId);
@@ -642,7 +642,7 @@ public sealed partial class Valley
             // Fetching water belongs to the watering that follows.
             double minutes=Math.Max(0,F.Minutes-w.Began);
             w.Busy+=minutes;w.Began=F.Minutes;
-            decimal amount=Euro.Round(w.Rate*(decimal)minutes/60m);
+            decimal amount=Euro.Round(w.Rate*Decimals.From(minutes)/60m);
             if(amount>0&&j.Tool!="deliver")LabourDone(j.Id,amount);
             else if(amount>0&&sources.Length>0)
                 foreach(var part in sources.GroupBy(x=>x))LabourDone(part.Key,Euro.Round(amount*part.Count()/sources.Length));

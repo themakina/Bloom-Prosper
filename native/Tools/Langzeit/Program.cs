@@ -20,7 +20,7 @@ foreach(var (seed,density,feed) in new[]{(263u,-1,false),(263u,0,false),(263u,1,
     decimal low=v.F.Money;
     int rounds=0;
     double walking=0;
-    int weeds=0,compost=0,losses=0,forecast=0;
+    int weeds=0,compost=0,losses=0,forecast=0,weather=0;
     int days=years*4*v.F.Options.Length, harvest=0,sold=0,trips=0,loads=0;
     decimal initial=v.Buyers.Sum(b=>b.Wallet),funds=0,expense=0,income=0;
     var snapshots=new List<int>();
@@ -38,9 +38,15 @@ foreach(var (seed,density,feed) in new[]{(263u,-1,false),(263u,0,false),(263u,1,
     for(int i=0;i<days;i++){
         var bed=v.F.Tiles.Single();
         if(bed.Ready){
+            // Since the weather chains (BP-103) drought, rot, frost and hail may cost units after sowing.
+            // The harvest is the sowing forecast less the stronger of these losses and matches the
+            // projection the game shows for the ripe bed.
+            int toll=Math.Max(Math.Max(v.DryToll(bed).Missing,v.WetToll(bed).Missing),Math.Max(v.FrostToll(bed).Missing,v.HailToll(bed).Missing));
+            int projected=v.Game.HarvestUnits(bed);
             Work(v.Order("harvest",at));
             var lot=v.S.Lots.Single();
-            Require(lot.N==forecast,"Abweichung von der Ertragsprognose");
+            Require(lot.N==projected&&lot.N==Math.Max(1,forecast-toll),"Abweichung von der Ertragsprognose");
+            weather+=forecast-lot.N;
             if(density>0&&lot.N<2)losses++;
             harvest+=lot.N;
             var t=v.Offer(v.Market.Id,lot.K,lot.Q,lot.N)??throw new InvalidOperationException("Kein Käufer");
@@ -107,8 +113,11 @@ foreach(var (seed,density,feed) in new[]{(263u,-1,false),(263u,0,false),(263u,1,
         Console.WriteLine(JsonSerializer.Serialize(new{seed,density,feed,years,target,rounds,walking,water=v.S.Water.Total,sold,cash=v.F.Money,loads}));
         continue;
     }
+    // sha256 covers the save file with its Brotli stream, state only the uncompressed state.
+    // Across .NET versions only state is comparable (see docs/Weitental2/MODERNISIERUNG.md).
     var sha256=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(ValleyStore.Encode(v)));
-    Console.WriteLine(JsonSerializer.Serialize(new{low,sha256,checkpoints,seed,density,feed,compost,weeds,losses,years,days,sold,trips,expense,income,
+    var state=ValleyStore.StateDigest(v);
+    Console.WriteLine(JsonSerializer.Serialize(new{low,sha256,state,checkpoints,seed,density,feed,compost,weeds,losses,weather,years,days,sold,trips,expense,income,
         cash=v.F.Money,external=funds,water=v.S.Water.Total,loads,saveMin=snapshots.Min(),
         saveMax=snapshots.Max(),saveLast=snapshots[^1],elapsedMs=watch.ElapsedMilliseconds}));
 }
