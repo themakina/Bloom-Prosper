@@ -112,6 +112,7 @@
 050 051|Kern|native/TalCore|Flock
 064|Kern|native/TalCore|Freight
 032|Kern|native/TalCore|GardenDiary Habitat Succession PlantResponse Individuals PlantGuidance
+046|Kern|native/TalCore|WildBees
 032 034 046|Kern|native/TalCore|GroundCare
 032 103 106|Kern|native/TalCore|Microclimate Airflow
 032 046 103|Kern|native/TalCore|PlantMechanics
@@ -216,6 +217,9 @@
 064|Client|native/Tal|LoadComparison
 065 021|Client|native/Tal|MaterialWindow
 070|Client|native/Tal|RecipeWindow
+070|Client|native/Tal|KitchenPlanWindow
+070|Kern|native/TalCore|KitchenPlan
+070 034|Clienttest|native/Tal|KitchenPlanChecks
 137 136|Kern|native/TalCore|Counsel Readiness
 064|Kern|native/TalCore|DispatchAdvice
 068|Kerntest|native/TalTests|CoolingTrials

@@ -365,7 +365,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"Bedarf   ·   ab {Planting.For(bed!).Water} % Bodenfeuchte   /   {profile.Hours} h Licht   /   {profile.Low} bis {profile.High} °C",671,477,778,19,Green,false,true);  // ↳ Ruft T auf
             T($"{source}   ·   "+(S.Water.Quality is {} q?$"ECe {q.SoilEc(bed!.Id):0.00} dS/m":"ECe unbekannt"),671,511,771,17,Ink);  // ↳ Ruft T auf
             T($"Bestäubung {reading.Pollination} / 100   ·   Wurzelnachbarn {reading.Neighbours}   ·   Dichte {bed!.Density:+0;-0;0}",671,542,773,17,Ink);  // ↳ Ruft T auf
-            if(showWind){  // ↳ Führt den Zweig aus, wenn showWind
+            if(reading.Range.Flowers){  // ↳ Prüft die Bedingung (reading.Range.Flowers)
+                string text=V.F.Season==3?"Winterruhe":!V.FlyingDay?"Heute kein Flug bei diesem Wetter":reading.Site.Glass?"Unter Glas bleiben die Wildbienen draußen":  // ↳ Ergänzt Measure um string…
+                    bed!.Ready?"Früchte reif":bed.Age*2<bed.Definition.Days?"Noch keine Blüten":$"Besuche am Beet {V.BeeFlights().Count(v=>v.Bed==bed.Id)} · bis zu 9 Punkte durch Besuche";  // ↳ Ergänzt Measure um bed!.Ready?"Früchte…
+                T($"Wildbienen am Hof {V.BeeCount} · {text}",671,604,774,16,Green);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
+            }  // ↳ Ende von Measure
+            if(showWind){  // ↳ Prüft die Bedingung (showWind)
                 // Strain and storm are decided by the day's value at 14:00.
                 var day=V.WindLoadOn(bed!);  // ↳ Initialisiert day mit V.WindLoadOn(bed!)
                 CropDay=day;  // ↳ Setzt CropDay auf day
@@ -384,6 +389,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             bool tree=site?.Kind=="apple";  // ↳ Initialisiert tree mit site?.Kind=="apple"
             string why=tree?"Der Schnitt verkleinert die Krone und lässt mehr Licht durch. Er ist erst nach der Ernte möglich. Der Baum wächst sechs Tage nach.":  // ↳ Initialisiert why mit je nach tree entweder "Der Schnitt… oder "Klicke auf eine…
                 "Klicke auf eine freie Stelle der eigenen Wiese. Mähen kürzt bis zu neun Felder. Blüten und Gehölze gehen zurück. Das Schnittgut zersetzt sich zu Humus. Wärme und Regen beschleunigen das Nachwachsen.";  // ↳ Ergänzt den Wert für why
+            if(!tree){  // ↳ Prüft die Bedingung (!tree)
+                int near=V.BeeFlights().Count(v=>Math.Abs(v.Flower.X-sampleCell.X)<=3&&Math.Abs(v.Flower.Z-sampleCell.Z)<=3);  // ↳ Setzt near auf V.BeeFlights().Count(v=>Math.Abs(v…
+                why=$"Wildbienen am Hof {V.BeeCount} · {near} Besuche im Umkreis. Blühsaum im Mähpinsel erhält Futter und Nistplätze. Beim Mähen sinken Gras und Blüten, das Schnittgut wird zu Humus.";  // ↳ Setzt why auf $"Wildbienen am Hof {V.BeeCount}…
+            }  // ↳ Ende von Measure
             Hint(why,671,599,764,Ink,18,25);  // ↳ Ruft Hint auf
             CareButton(tree?"prune":"mow",tree?site!.At:sampleCell);  // ↳ Ruft CareButton auf
         }  // ↳ Ende von Alternativzweig
