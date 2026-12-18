@@ -135,7 +135,8 @@ verschoben und geändert	native/Tal/Access.cs	Tal.Hud.ContextMenu()	native/Tal/W
 geändert	native/Tal/Access.cs	Tal.Hud.Finder()	native/Tal/Access.cs	Tal.Hud.Finder()	99	–	BP-133 BP-134	Fachvergleich offen
 neu	–	–	native/Tal/AirCargoChecks.cs	Tal.Main.FieldIndex(Cell)	9	–	BP-103 BP-046 BP-106	Fachvergleich offen
 neu	–	–	native/Tal/AirCargoChecks.cs	Tal.Main.FieldOf(int)	10	–	BP-103 BP-046 BP-106	Fachvergleich offen
-neu	–	–	native/Tal/AirCargoChecks.cs	Tal.Main.AirCargoChecks()	12	–	BP-103 BP-046 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/AirCargoChecks.cs	Tal.Main.WildBeeChecks()	12	–	BP-103 BP-046 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/AirCargoChecks.cs	Tal.Main.AirCargoChecks()	68	–	BP-103 BP-046 BP-106	Fachvergleich offen
 geändert	native/Tal/Architecture.cs	Tal.Architecture.Builder.Panel(Coat,Color,Vector3,Vector3,Vector3,Vector3,Vector3 ?,float)	native/Tal/Architecture.cs	Tal.Architecture.Builder.Panel(Coat,Color,Vector3,Vector3,Vector3,Vector3,Vector3 ?,float)	144	–	BP-021	Fachvergleich offen
 geändert	native/Tal/Architecture.cs	Tal.Architecture.Builder.Panel(Coat,Color,Vector3,Vector3,Vector3,Vector3,Vector3 ?,float).UV(Vector3,Vector2)	native/Tal/Architecture.cs	Tal.Architecture.Builder.Panel(Coat,Color,Vector3,Vector3,Vector3,Vector3,Vector3 ?,float).UV(Vector3,Vector2)	162	–	BP-021	Fachvergleich offen
 geändert	native/Tal/Architecture.cs	Tal.Architecture.Builder.Roof(float,float,float,float,Color,bool,bool,bool)	native/Tal/Architecture.cs	Tal.Architecture.Builder.Roof(float,float,float,float,Color,bool,bool,bool)	224	–	BP-021	Fachvergleich offen
@@ -386,11 +387,12 @@ neu	–	–	native/Tal/DeviceWindow.cs	Tal.Hud.ForgetAmends()	42	–	BP-081 BP-1
 neu	–	–	native/Tal/DeviceWindow.cs	Tal.Hud.AskAmends(int)	45	–	BP-081 BP-132	Fachvergleich offen
 neu	–	–	native/Tal/DeviceWindow.cs	Tal.Hud.PollAmends()	55	–	BP-081 BP-132	Fachvergleich offen
 neu	–	–	native/Tal/DeviceWindow.cs	Tal.Hud.SettleAmends()	62	–	BP-081 BP-132	Fachvergleich offen
-neu	–	–	native/Tal/EnterpriseChecks.cs	Tal.Main.EnterpriseChecks()	10	–	BP-071 BP-069 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/EnterpriseChecks.cs	Tal.Main.EnterpriseChecks().Page(string,int)	16	–	BP-071 BP-069 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/EnterpriseChecks.cs	Tal.Main.EnterpriseChecks().Balanced(string)	19	–	BP-071 BP-069 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/EnterpriseChecks.cs	Tal.Main.EnterpriseChecks().Statements()	27	–	BP-071 BP-069 BP-066	Fachvergleich offen
-neu	–	–	native/Tal/EnterpriseChecks.cs	Tal.Main.EnterpriseChecks().Outlook(string)	31	–	BP-071 BP-069 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/EnterpriseChecks.cs	Tal.Main.RepaymentChecks()	10	–	BP-071 BP-069 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/EnterpriseChecks.cs	Tal.Main.EnterpriseChecks()	43	–	BP-071 BP-069 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/EnterpriseChecks.cs	Tal.Main.EnterpriseChecks().Page(string,int)	49	–	BP-071 BP-069 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/EnterpriseChecks.cs	Tal.Main.EnterpriseChecks().Balanced(string)	52	–	BP-071 BP-069 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/EnterpriseChecks.cs	Tal.Main.EnterpriseChecks().Statements()	60	–	BP-071 BP-069 BP-066	Fachvergleich offen
+neu	–	–	native/Tal/EnterpriseChecks.cs	Tal.Main.EnterpriseChecks().Outlook(string)	64	–	BP-071 BP-069 BP-066	Fachvergleich offen
 neu	–	–	native/Tal/EnterpriseWindow.cs	Tal.Hud.EnterpriseView	12	–	BP-071 BP-069	Fachvergleich offen
 neu	–	–	native/Tal/EnterpriseWindow.cs	Tal.Hud.ResetEnterprise()	19	–	BP-071 BP-069	Fachvergleich offen
 neu	–	–	native/Tal/EnterpriseWindow.cs	Tal.Hud.OpenEnterprise(int,string)	22	–	BP-071 BP-069	Fachvergleich offen
@@ -630,11 +632,12 @@ geändert	native/Tal/FieldMap.cs	Tal.Hud.FieldMarks().Pointer(string,TrialRow,Co
 neu	–	–	native/Tal/FinanceWindow.cs	Tal.Hud.OpenCover()	20	–	BP-072 BP-007	Fachvergleich offen
 geändert	native/Tal/FinanceWindow.cs	Tal.Hud.FinanceWindow()	native/Tal/FinanceWindow.cs	Tal.Hud.FinanceWindow()	31	–	BP-072 BP-007	Fachvergleich offen
 geändert	native/Tal/FinanceWindow.cs	Tal.Hud.FinanceWindow().Tab(int,string,FinanceView)	native/Tal/FinanceWindow.cs	Tal.Hud.FinanceWindow().Tab(int,string,FinanceView)	34	–	BP-072 BP-007	Fachvergleich offen
-geändert	native/Tal/FinanceWindow.cs	Tal.Hud.CreditRules(Financing)	native/Tal/FinanceWindow.cs	Tal.Hud.CreditRules(Financing)	75	–	BP-072 BP-007	Fachvergleich offen
-geändert	native/Tal/FinanceWindow.cs	Tal.Hud.RatePreview(Financing)	native/Tal/FinanceWindow.cs	Tal.Hud.RatePreview(Financing)	109	–	BP-072 BP-007	Fachvergleich offen
-geändert	native/Tal/FinanceWindow.cs	Tal.Hud.PartsOffers()	native/Tal/FinanceWindow.cs	Tal.Hud.PartsOffers()	204	–	BP-072 BP-007	Fachvergleich offen
-neu	–	–	native/Tal/FinanceWindow.cs	Tal.Hud.CoverView	176	–	BP-072 BP-007	Fachvergleich offen
-neu	–	–	native/Tal/FinanceWindow.cs	Tal.Hud.CoverPage()	177	–	BP-072 BP-007	Fachvergleich offen
+geändert	native/Tal/FinanceWindow.cs	Tal.Hud.CreditRules(Financing)	native/Tal/FinanceWindow.cs	Tal.Hud.CreditRules(Financing)	88	–	BP-072 BP-007	Fachvergleich offen
+neu	–	–	native/Tal/FinanceWindow.cs	Tal.Hud.RepaymentExample(Financing)	75	–	BP-072 BP-007	Fachvergleich offen
+geändert	native/Tal/FinanceWindow.cs	Tal.Hud.RatePreview(Financing)	native/Tal/FinanceWindow.cs	Tal.Hud.RatePreview(Financing)	122	–	BP-072 BP-007	Fachvergleich offen
+geändert	native/Tal/FinanceWindow.cs	Tal.Hud.PartsOffers()	native/Tal/FinanceWindow.cs	Tal.Hud.PartsOffers()	217	–	BP-072 BP-007	Fachvergleich offen
+neu	–	–	native/Tal/FinanceWindow.cs	Tal.Hud.CoverView	189	–	BP-072 BP-007	Fachvergleich offen
+neu	–	–	native/Tal/FinanceWindow.cs	Tal.Hud.CoverPage()	190	–	BP-072 BP-007	Fachvergleich offen
 geändert	native/Tal/FishingWindow.cs	Tal.Hud.FishingWindow(Site)	native/Tal/FishingWindow.cs	Tal.Hud.FishingWindow(Site)	44	–	BP-047	Fachvergleich offen
 geändert	native/Tal/FishingWindow.cs	Tal.Hud.FishingWindow(Site).Task(string,string,int)	native/Tal/FishingWindow.cs	Tal.Hud.FishingWindow(Site).Task(string,string,int)	105	–	BP-047	Fachvergleich offen
 geändert	native/Tal/FlockWindow.cs	Tal.Hud.PoultryWindow(Site)	native/Tal/FlockWindow.cs	Tal.Hud.PoultryWindow(Site)	12	–	BP-050 BP-051	Fachvergleich offen
@@ -725,10 +728,10 @@ verschoben und geändert	native/Tal/Hud.cs	Tal.Hud.Mini().P(double,double)	nativ
 verschoben und geändert	native/Tal/Hud.cs	Tal.Hud.Mini().Segment(Cell)	native/Tal/Atlas.cs	Tal.Hud.Mini().Segment(Cell)	107	–	BP-105 BP-106 BP-130 BP-134	Fachvergleich offen
 verschoben und geändert	native/Tal/Hud.cs	Tal.Hud.Navigation()	native/Tal/Navigation.cs	Tal.Hud.Navigation()	42	–	BP-105 BP-106 BP-130 BP-134	Fachvergleich offen
 geändert	native/Tal/Hud.cs	Tal.Hud.Status()	native/Tal/Hud.cs	Tal.Hud.Status()	132	–	BP-105 BP-132	Fachvergleich offen
-neu	–	–	native/Tal/Hud.cs	Tal.Hud.Paint()	250	–	BP-105 BP-132	Fachvergleich offen
-geändert	native/Tal/Hud.cs	Tal.Hud._Draw()	native/Tal/Hud.cs	Tal.Hud._Draw()	244	–	BP-105 BP-132	Fachvergleich offen
-neu	–	–	native/Tal/Hud.cs	Tal.Hud.FollowId(int)	321	–	BP-105 BP-132	Fachvergleich offen
-neu	–	–	native/Tal/Hud.cs	Tal.Hud.FollowTitle(Agent,string)	322	–	BP-105 BP-132	Fachvergleich offen
+neu	–	–	native/Tal/Hud.cs	Tal.Hud.Paint()	255	–	BP-105 BP-132	Fachvergleich offen
+geändert	native/Tal/Hud.cs	Tal.Hud._Draw()	native/Tal/Hud.cs	Tal.Hud._Draw()	249	–	BP-105 BP-132	Fachvergleich offen
+neu	–	–	native/Tal/Hud.cs	Tal.Hud.FollowId(int)	326	–	BP-105 BP-132	Fachvergleich offen
+neu	–	–	native/Tal/Hud.cs	Tal.Hud.FollowTitle(Agent,string)	327	–	BP-105 BP-132	Fachvergleich offen
 geändert	native/Tal/InspectionWindow.cs	Tal.Hud.InspectionWindow()	native/Tal/InspectionWindow.cs	Tal.Hud.InspectionWindow()	25	–	BP-063	Fachvergleich offen
 neu	–	–	native/Tal/IntelligenceWindow.cs	Tal.Hud.ModuleFace.ctor(Assistance [  ],bool,bool,string,string,int)	14	–	BP-081 BP-132	Fachvergleich offen
 neu	–	–	native/Tal/IntelligenceWindow.cs	Tal.Hud.Face(string)	17	–	BP-081 BP-132	Fachvergleich offen
@@ -794,13 +797,13 @@ geändert	native/Tal/LivingAir.cs	Tal.LivingAir.Build(Node3D)	native/Tal/LivingA
 neu	–	–	native/Tal/LivingAir.cs	Tal.LivingAir.Shows(int)	31	–	BP-103	Fachvergleich offen
 neu	–	–	native/Tal/LivingAir.cs	Tal.LivingAir.Node(int)	32	–	BP-103	Fachvergleich offen
 geändert	native/Tal/LivingAir.cs	Tal.LivingAir.Insect(int)	native/Tal/LivingAir.cs	Tal.LivingAir.Insect(int)	58	–	BP-103	Fachvergleich offen
-geändert	native/Tal/LivingAir.cs	Tal.LivingAir.Place(Valley)	native/Tal/LivingAir.cs	Tal.LivingAir.Place(Valley)	116	–	BP-103	Fachvergleich offen
-geändert	native/Tal/LivingAir.cs	Tal.LivingAir.Place(Valley).Add(int,V,int)	native/Tal/LivingAir.cs	Tal.LivingAir.Place(Valley).Add(int,V,int)	123	–	BP-103	Fachvergleich offen
-geändert	native/Tal/LivingAir.cs	Tal.LivingAir.Show(int,string,float)	native/Tal/LivingAir.cs	Tal.LivingAir.Show(int,string,float)	221	–	BP-103	Fachvergleich offen
-neu	–	–	native/Tal/LivingAir.cs	Tal.LivingAir.Conditions(float,float,bool)	166	–	BP-103	Fachvergleich offen
-neu	–	–	native/Tal/LivingAir.cs	Tal.LivingAir.Ground(ReadOnlySpan < byte >,int,Vector2)	170	–	BP-103	Fachvergleich offen
-neu	–	–	native/Tal/LivingAir.cs	Tal.LivingAir.Seats(int)	177	–	BP-103	Fachvergleich offen
-neu	–	–	native/Tal/LivingAir.cs	Tal.LivingAir.Seat(int,int)	179	–	BP-103	Fachvergleich offen
+geändert	native/Tal/LivingAir.cs	Tal.LivingAir.Place(Valley)	native/Tal/LivingAir.cs	Tal.LivingAir.Place(Valley)	117	–	BP-103	Fachvergleich offen
+geändert	native/Tal/LivingAir.cs	Tal.LivingAir.Place(Valley).Add(int,V,int)	native/Tal/LivingAir.cs	Tal.LivingAir.Place(Valley).Add(int,V,int)	125	–	BP-103	Fachvergleich offen
+geändert	native/Tal/LivingAir.cs	Tal.LivingAir.Show(int,string,float)	native/Tal/LivingAir.cs	Tal.LivingAir.Show(int,string,float)	232	–	BP-103	Fachvergleich offen
+neu	–	–	native/Tal/LivingAir.cs	Tal.LivingAir.Conditions(float,float,bool)	177	–	BP-103	Fachvergleich offen
+neu	–	–	native/Tal/LivingAir.cs	Tal.LivingAir.Ground(ReadOnlySpan < byte >,int,Vector2)	181	–	BP-103	Fachvergleich offen
+neu	–	–	native/Tal/LivingAir.cs	Tal.LivingAir.Seats(int)	188	–	BP-103	Fachvergleich offen
+neu	–	–	native/Tal/LivingAir.cs	Tal.LivingAir.Seat(int,int)	190	–	BP-103	Fachvergleich offen
 geändert	native/Tal/LotWindow.cs	Tal.Hud.Logbook()	native/Tal/LotWindow.cs	Tal.Hud.Logbook()	8	–	BP-063	Fachvergleich offen
 geändert	native/Tal/LotWindow.cs	Tal.Hud.StockDetail(Lot)	native/Tal/LotWindow.cs	Tal.Hud.StockDetail(Lot)	70	–	BP-063	Fachvergleich offen
 geändert	native/Tal/LotWindow.cs	Tal.Hud.Customers()	native/Tal/LotWindow.cs	Tal.Hud.Customers()	99	–	BP-063	Fachvergleich offen
@@ -998,7 +1001,7 @@ geändert	native/Tal/PlantSignals.cs	Tal.PlantSignals.Sample(Valley,Tile,Site)	n
 neu	–	–	native/Tal/PlantSignals.cs	Tal.PlantSignals.Lodged(Site)	63	–	BP-103	Fachvergleich offen
 geändert	native/Tal/Playthrough.cs	Tal.Main.BundledRuntime()	native/Tal/Playthrough.cs	Tal.Main.BundledRuntime()	43	–	BP-003 BP-117	Fachvergleich offen
 geändert	native/Tal/Playthrough.cs	Tal.Main.Play()	native/Tal/Playthrough.cs	Tal.Main.Play()	88	–	BP-003 BP-117	Fachvergleich offen
-geändert	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	365	–	BP-003 BP-117	Fachvergleich offen
+geändert	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	369	–	BP-003 BP-117	Fachvergleich offen
 neu	–	–	native/Tal/PremiumChecks.cs	Tal.Hud.AuditPremium()	6	–	BP-103 BP-105 BP-106 BP-142	Fachvergleich offen
 neu	–	–	native/Tal/PremiumChecks.cs	Tal.WorldView.Lodged(Site)	26	–	BP-103 BP-105 BP-106 BP-142	Fachvergleich offen
 neu	–	–	native/Tal/PremiumChecks.cs	Tal.Main.PremiumChecks()	31	–	BP-103 BP-105 BP-106 BP-142	Fachvergleich offen
@@ -2594,8 +2597,9 @@ neu	–	–	native/TalCore/Guidance.cs	Tal.Valley.Passing(Bulletin)	159	–	BP-1
 neu	–	–	native/TalCore/Guidance.cs	Tal.Valley.Settle()	161	–	BP-137	Fachvergleich offen
 geändert	native/TalCore/Habitat.cs	Tal.CareNote.Valid(int,int)	native/TalCore/Habitat.cs	Tal.CareNote.Valid(int,int)	44	–	BP-032	Fachvergleich offen
 geändert	native/TalCore/Habitat.cs	Tal.PlantHistory.Valid(int)	native/TalCore/Habitat.cs	Tal.PlantHistory.Valid(int)	93	–	BP-032	Fachvergleich offen
-geändert	native/TalCore/Habitat.cs	Tal.Valley.RememberSeed(Tile)	native/TalCore/Habitat.cs	Tal.Valley.RememberSeed(Tile)	162	–	BP-032	Fachvergleich offen
-geändert	native/TalCore/Habitat.cs	Tal.Valley.Stubble(Tile)	native/TalCore/Habitat.cs	Tal.Valley.Stubble(Tile)	188	–	BP-032	Fachvergleich offen
+geändert	native/TalCore/Habitat.cs	Tal.Habitat.Valid(State)	native/TalCore/Habitat.cs	Tal.Habitat.Valid(State)	119	–	BP-032	Fachvergleich offen
+geändert	native/TalCore/Habitat.cs	Tal.Valley.RememberSeed(Tile)	native/TalCore/Habitat.cs	Tal.Valley.RememberSeed(Tile)	164	–	BP-032	Fachvergleich offen
+geändert	native/TalCore/Habitat.cs	Tal.Valley.Stubble(Tile)	native/TalCore/Habitat.cs	Tal.Valley.Stubble(Tile)	190	–	BP-032	Fachvergleich offen
 geändert	native/TalCore/Hauling.cs	Tal.Valley.TransportLimit(bool)	native/TalCore/Hauling.cs	Tal.Valley.TransportLimit(bool)	10	–	BP-060 BP-061	Fachvergleich offen
 geändert	native/TalCore/Hauling.cs	Tal.Valley.BuyBarrow()	native/TalCore/Hauling.cs	Tal.Valley.BuyBarrow()	60	–	BP-060 BP-061	Fachvergleich offen
 geändert	native/TalCore/Hauling.cs	Tal.Valley.AfterHarvest(TaskOrder,int,bool)	native/TalCore/Hauling.cs	Tal.Valley.AfterHarvest(TaskOrder,int,bool)	73	–	BP-060 BP-061	Fachvergleich offen
@@ -2879,8 +2883,11 @@ neu	–	–	native/TalCore/PlantMechanics.cs	Tal.Valley.LayOver(Tile,PlantHistor
 geändert	native/TalCore/PlantResponse.cs	Tal.Valley.Response(Tile)	native/TalCore/PlantResponse.cs	Tal.Valley.Response(Tile)	25	–	BP-032	Fachvergleich offen
 geändert	native/TalCore/PlantResponse.cs	Tal.Valley.InspectPlant(Tile)	native/TalCore/PlantResponse.cs	Tal.Valley.InspectPlant(Tile)	50	–	BP-032	Fachvergleich offen
 neu	–	–	native/TalCore/PlantResponse.cs	Tal.Valley.DamageGrade(Tile,int)	46	–	BP-032	Fachvergleich offen
-geändert	native/TalCore/PlantResponse.cs	Tal.Valley.EvaporationLoss(Tile,BedSample)	native/TalCore/PlantResponse.cs	Tal.Valley.EvaporationLoss(Tile,BedSample)	115	–	BP-032	Fachvergleich offen
-geändert	native/TalCore/PlantResponse.cs	Tal.Valley.VegetationNight()	native/TalCore/PlantResponse.cs	Tal.Valley.VegetationNight()	128	–	BP-032	Fachvergleich offen
+neu	–	–	native/TalCore/PlantResponse.cs	Tal.Valley.ReadPlant(Tile,IReadOnlyList < BeeVisit > ?)	51	–	BP-032	Fachvergleich offen
+nicht zugeordnet	native/TalCore/PlantResponse.cs	Tal.Valley.InspectPlant(Tile).Risk(Injury,int)	–	–	56	Tal.Valley.ReadPlant(Tile,IReadOnlyList < BeeVisit > ?).Risk(Injury,int)	BP-032	Fachvergleich offen
+neu	–	–	native/TalCore/PlantResponse.cs	Tal.Valley.ReadPlant(Tile,IReadOnlyList < BeeVisit > ?).Risk(Injury,int)	71	–	BP-032	Fachvergleich offen
+geändert	native/TalCore/PlantResponse.cs	Tal.Valley.EvaporationLoss(Tile,BedSample)	native/TalCore/PlantResponse.cs	Tal.Valley.EvaporationLoss(Tile,BedSample)	118	–	BP-032	Fachvergleich offen
+geändert	native/TalCore/PlantResponse.cs	Tal.Valley.VegetationNight()	native/TalCore/PlantResponse.cs	Tal.Valley.VegetationNight()	131	–	BP-032	Fachvergleich offen
 neu	–	–	native/TalCore/PlantTriage.cs	Tal.BedCase.ctor(int,string,int,Injury,int,int,string,string,string)	9	–	BP-091 BP-032	Fachvergleich offen
 neu	–	–	native/TalCore/PlantTriage.cs	Tal.Valley.PlantCases(int)	13	–	BP-091 BP-032	Fachvergleich offen
 neu	–	–	native/TalCore/PlantTriage.cs	Tal.PlantTriage.Name(string)	40	–	BP-091 BP-032	Fachvergleich offen
@@ -3377,6 +3384,21 @@ neu	–	–	native/TalCore/WetSpell.cs	Tal.Valley.ChainHeadline()	277	–	BP-103
 neu	–	–	native/TalCore/WetSpell.cs	Tal.Valley.ChainHeadline().Weight(int,int,int)	280	–	BP-103 BP-042 BP-032 BP-066 BP-091	Fachvergleich offen
 neu	–	–	native/TalCore/WetSpell.cs	Tal.Valley.WetNotice()	289	–	BP-103 BP-042 BP-032 BP-066 BP-091	Fachvergleich offen
 neu	–	–	native/TalCore/WetSpell.cs	Tal.Valley.WetChain()	302	–	BP-103 BP-042 BP-032 BP-066 BP-091	Fachvergleich offen
+neu	–	–	native/TalCore/WildBees.cs	Tal.WildBee.ctor(Cell,int,int,int)	5	–	BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/WildBees.cs	Tal.WildBee.Valid	7	–	BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/WildBees.cs	Tal.BeeVisit.ctor(Cell,Cell,int)	9	–	BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/WildBees.cs	Tal.Valley.Distance2(Cell,Cell)	14	–	BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/WildBees.cs	Tal.Valley.Residents	16	–	BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/WildBees.cs	Tal.Valley.BeeCount	17	–	BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/WildBees.cs	Tal.Valley.FlyingDay	18	–	BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/WildBees.cs	Tal.Valley.Blooming(Cell)	19	–	BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/WildBees.cs	Tal.Valley.Shelter(Cell)	20	–	BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/WildBees.cs	Tal.Valley.Nearby(Cell,int)	21	–	BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/WildBees.cs	Tal.Valley.BeeFlights()	28	–	BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/WildBees.cs	Tal.Valley.BeeBonus(int)	63	–	BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/WildBees.cs	Tal.Valley.NestCount(IEnumerable < Cell >)	64	–	BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/WildBees.cs	Tal.Valley.SettleBees()	71	–	BP-046	Fachvergleich offen
+neu	–	–	native/TalCore/WildBees.cs	Tal.Valley.SettleBees().Room(Cell,int)	78	–	BP-046	Fachvergleich offen
 neu	–	–	native/TalCore/Workforce.cs	Tal.Applicant.ctor(string,string,string,int [  ],decimal,string,Contract,string)	10	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
 neu	–	–	native/TalCore/Workforce.cs	Tal.Applicant.Male.get	13	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
 neu	–	–	native/TalCore/Workforce.cs	Tal.Applicant.Male.init	13	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
@@ -4122,7 +4144,7 @@ Verschiebung	native/Tal/WorldView.cs	Tal.WorldView.Pick(Valley,Vector2).Consider
 Überarbeitet	native/Tal/NatureRules.cs	Tal.Hud.RulesPage().Set(HabitatSettings)	native/Tal/NatureRules.cs	Tal.Hud.RulesPage().Set(HabitatSettings,Func < Result > ?)	94	–	BP-106	Die Zeilen und Vorgaben der Spielregel-Seite stellen die Regeln Trockenperioden und Dauerregen mit. Der Kern setzt die Wetterregel zuerst. Lehnt er sie ab, bleiben auch die Vegetationsregeln stehen. Ohne die zusätzliche Angabe bleiben beide Wetterregeln unverändert.
 Überarbeitet	native/TalCore/Activity.cs	Tal.Valley.StageTask(List < TaskOrder >,string,Cell,string,int,int,decimal ?)	native/TalCore/Activity.cs	Tal.Valley.StageTask(List < TaskOrder >,string,Cell,string,int,int,decimal ?,int)	132	–	BP-024 BP-032 BP-065 BP-030	Geplante Aufträge übernehmen die berechneten Saatportionen der jeweiligen Teilfläche.
 Überarbeitet	native/TalCore/Guidance.cs	Tal.Valley.Milestones.ctor(HashSet < string >,int,int,int,int)	native/TalCore/Guidance.cs	Tal.Valley.Milestones.ctor(HashSet < string >,int,int,int,int,int,int,int)	79	–	BP-137	Die Hofpost vergleicht auch die Anzahl bereits gemeldeter Auszeichnungen, Jahresseiten und Einreichungen zur Dorfschau.
-Überarbeitet	native/TalCore/Habitat.cs	Tal.Valley.StartCrop(Tile)	native/TalCore/Habitat.cs	Tal.Valley.StartCrop(Tile,int)	172	–	BP-032	Beginn der Kultur mit gebundener Saatgutlinie. Null steht für Handelssaat.
+Überarbeitet	native/TalCore/Habitat.cs	Tal.Valley.StartCrop(Tile)	native/TalCore/Habitat.cs	Tal.Valley.StartCrop(Tile,int)	174	–	BP-032	Beginn der Kultur mit gebundener Saatgutlinie. Null steht für Handelssaat.
 Überarbeitet	native/TalCore/LocalReasoning.cs	Tal.LoopbackChat.Instruction(string)	native/TalCore/LocalReasoning.cs	Tal.LoopbackChat.Instruction(string,string)	77	–	BP-081 BP-084	Die lokale Anweisung erhält die begrenzte Fachaufgabe zusammen mit der Aktionskennung und verlangt eine einzeilige Antwort.
 Überarbeitet	native/Core/Trading.cs	Bloom.Game.BookMoney(string,decimal)	native/Core/Trading.cs	Bloom.Game.BookMoney(string,decimal,string,int)	32	–	BP-065 BP-050	Die eine Buchungsstelle nimmt Kostenträger und Menge als optionale Angaben mit und meldet jede Buchung an den Beobachter der Betriebsrechnung. Konto, Betrag und Kasse werden wie bisher gebucht.
 Überarbeitet	native/TalCore/Valley.cs	Tal.Valley.Pay(string,decimal)	native/TalCore/Enterprise.cs	Tal.Valley.Pay(string,decimal,string,int,int)	335	–	BP-071 BP-069 BP-122 BP-072	Die Hülle der Buchungsstelle liegt bei der Betriebsrechnung und reicht Kostenträger, Menge und Ort weiter. Prüfung der Zahlung und Buchung bleiben unverändert.
