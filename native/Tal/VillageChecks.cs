@@ -53,7 +53,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende von Schleife über homes
         Must(V.Buyers.All(x=>!World.Outdoors(x.Id)),"Keine Doppelgänger");  // ↳ Prüft „Keine Doppelgänger“
         var before=ValleyStore.Encode(V);  // ↳ Initialisiert before mit ValleyStore.Encode(V)
-        Hit("Karte");yield return 0;Hit(V.S.Village);yield return 0;yield return 0;  // ↳ Löst „Karte“ im Test aus
+        Hit("Karte");yield return 0;Hit("Karte Ansicht");yield return 0;Hit(V.S.Village);yield return 0;yield return 0;  // ↳ Wählt das Dorf über den Reiter Ansicht der Karte.
         Must(Target==V.Market&&Panel=="info","Ortsname");  // ↳ Prüft „Ortsname“
         Hit("Haus Hanna");yield return 0;yield return 0;  // ↳ Löst „Haus Hanna“ im Test aus
         Must(Target?.Kind=="inn","Gasthof wählen");  // ↳ Prüft „Gasthof wählen“
@@ -71,11 +71,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Audio.UpdateSound(V,.1f,false,false);V.Advance(320/Valley.ClockRate);yield return 0;yield return 0;  // ↳ Ruft Audio.UpdateSound auf
         Must(Audio.HeardSteps==contacts,"Stumm");  // ↳ Prüft „Stumm“
         Must(V.Buyers.All(a=>World.Outdoors(a.Id)&&V.Companion(a)!=null),"Paarweise Begegnung");  // ↳ Prüft „Paarweise Begegnung“
-        Hit("Karte");yield return 0;Hit(V.S.Village);yield return 0;yield return 0;Shot("village-street");  // ↳ Löst „Karte“ im Test aus
+        Hit("Karte");yield return 0;Hit("Karte Ansicht");yield return 0;Hit(V.S.Village);yield return 0;yield return 0;Shot("village-street");  // ↳ Wählt das Dorf über den Reiter Ansicht der Karte.
         Hit("Haus Jonas");yield return 0;yield return 0;Shot("village-guest");  // ↳ Löst „Haus Jonas“ im Test aus
         Hit("Jonas folgen");yield return 0;  // ↳ Löst „Jonas folgen“ im Test aus
         Must(World.Tracking(V.S.People[3]),"Kamera auf Jonas");  // ↳ Prüft „Kamera auf Jonas“
-        Hit("Karte");yield return 0;Hit(V.S.Village);yield return 0;  // ↳ Löst „Karte“ im Test aus
+        Hit("Karte");yield return 0;Hit("Karte Ansicht");yield return 0;Hit(V.S.Village);yield return 0;  // ↳ Wählt das Dorf über den Reiter Ansicht der Karte.
         Hit("Waren anbieten");yield return 0;  // ↳ Löst „Waren anbieten“ im Test aus
         Must(Panel=="shop"&&OfferId==V.Market.Id,"Marktangebot");  // ↳ Prüft „Marktangebot“
         Open("");V.S.Lights=false;V.Advance(492/Valley.ClockRate);yield return 0;  // ↳ Ruft Open mit "" auf

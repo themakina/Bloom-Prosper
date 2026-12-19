@@ -383,7 +383,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
                 Open("");yield return 0;  // ↳ Schließt den Kochplan vor den übrigen Fensterproben.
                 LoadWorld(Example());World.MorningView(V);  // ↳ Ruft LoadWorld mit Example() auf
                 foreach(int frame in Look(3))yield return frame;  // ↳ Verarbeitet jedes frame aus Look(3)
-                Hit("Karte");foreach(int frame in Look(1))yield return frame;Hit("Karte");yield return 0;  // ↳ Löst „Karte“ im Test aus
+                Hit("Karte");foreach(int frame in Look(1))yield return frame;  // ↳ Öffnet die Kartenebenen in jeder Fenster- und Schriftgröße.
+                foreach(int frame in Pages())yield return frame;  // ↳ Prüft beide Kartenreiter und kehrt zu den Ebenen zurück.
+                Hit("Karte");yield return 0;  // ↳ Schließt das Menü ohne Auslösen eines Kartenziels.
                 Hit("Mehr");foreach(int frame in Look(1))yield return frame;Hit("Mehr");yield return 0;  // ↳ Löst „Mehr“ im Test aus
                 foreach(var tool in new[]{"Gießen","Saatgut","Beete","Bauen","Land"}){  // ↳ Verarbeitet jedes tool aus new[]{"Gießen","Saatgut","Beete","Bauen"…
                     Hit(tool);foreach(int frame in Look())yield return frame;  // ↳ Ruft Hit auf.

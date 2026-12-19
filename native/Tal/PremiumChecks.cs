@@ -123,9 +123,27 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Mehr");yield return 0;  // ↳ Löst „Mehr“ im Test aus
         Desk.HudSize=80;Desk.CompactNav=Desk.Still=Desk.ColourAssist=Desk.Contrast=true;  // ↳ Setzt Desk.HudSize auf 80
         Desk.Size=113;Desk.Text=115;Desk.Dock=-1;  // ↳ Setzt Desk.Size auf 113
-        Hit("Karte");yield return 0;regions+=Ui.AuditPremium();  // ↳ Löst „Karte“ im Test aus
-        Hit("Wasser");yield return 0;  // ↳ Löst „Wasser“ im Test aus
-        Must(Overlay=="water","Kartenebene");  // ↳ Prüft „Kartenebene“
+        Hit("Karte");yield return 0;regions+=Ui.AuditPremium();  // ↳ Kontrolliert die schmale Navigation bei größerer Schrift.
+        Must(Ui.RoleOf("Karte Ebenen")==FaceRole.Tab&&(Ui.ModeOf("Karte Ebenen")&FaceMode.Selected)!=0&&  // ↳ Öffnen zeigt die Kartenebenen als gewählten Reiter.
+             Ui.HasAction("Wasser")&&Ui.HasAction("Reife")&&Ui.HasAction("Zonen")&&Ui.HasAction("Vegetation")&&!Ui.HasAction("Kameramenü"),"Ebenen der Karte");  // ↳ Ausgeblendete Kameraziele dürfen keinen Klick erhalten.
+        Hit("Wasser");yield return 0;  // ↳ Aktiviert die Bodenfeuchte vor dem Wechsel der Liste.
+        Must(Overlay=="water","Kartenebene");  // ↳ Stellt eine sichtbare Kartenebene sicher.
+        var view=(World.Target,World.Distance,World.Yaw,World.Pitch,World.Follow,Selected);  // ↳ Merkt den Blick auf den Hof samt Auswahl.
+        Hit("Karte");yield return 0;Hit("Karte Ansicht");yield return 0;regions+=Ui.AuditPremium();  // ↳ Wechselt die Seite per Mausklick.
+        Must(!Ui.HasCursor&&Ui.RoleOf("Karte Ansicht")==FaceRole.Tab&&(Ui.ModeOf("Karte Ansicht")&FaceMode.Selected)!=0&&  // ↳ Die Maus erzwingt keinen Tastaturfokus.
+             Ui.HasAction("Übersicht")&&Ui.HasAction(V.S.Village)&&Ui.HasAction("Figur verfolgen")&&Ui.HasAction("Kameramenü")&&!Ui.HasAction("Wasser"),"Ansicht der Karte");  // ↳ Nur die vier Kameraziele sind dort bedienbar.
+        Hit("Karte Ebenen");yield return 0;  // ↳ Die aktive Bodenfeuchte muss beim Zurückwechseln noch markiert sein.
+        Must(!Ui.HasCursor&&Overlay=="water"&&(Ui.ModeOf("Wasser")&FaceMode.Selected)!=0&&  // ↳ Prüft Auswahl und Kartenebene gemeinsam.
+             view==(World.Target,World.Distance,World.Yaw,World.Pitch,World.Follow,Selected),"Kartenblick nach Reiterwechsel");  // ↳ Kein Sprung und keine Kamerafahrt beim Blättern.
+        KeyPress(Key.Escape);yield return 0;  // ↳ Schließt nur die Karte.
+        KeyPress(Key.F6);  // ↳ Erreicht den Kartenaufruf über den normalen Tastaturweg.
+        for(int i=0;i<Ui.Faces.Count&&Ui.FocusName!="Karte";i++)KeyPress(Key.Tab);  // ↳ Verwendet die sichtbare Reihenfolge.
+        Must(Ui.FocusName=="Karte","Karte per Tastatur");KeyPress(Key.Enter);yield return 0;  // ↳ Öffnet die Karte ohne Maus.
+        Must(Ui.FocusName=="Karte Ebenen","Fokus beim Kartenaufruf");KeyPress(Key.Right);KeyPress(Key.Space);yield return 0;  // ↳ Aktiviert Ansicht mit der Leertaste.
+        Must(Ui.FocusName=="Karte Ansicht"&&Ui.HasAction("Kameramenü"),"Fokus auf Ansicht");KeyPress(Key.Left);KeyPress(Key.Enter);yield return 0;  // ↳ Wechselt mit Enter zurück.
+        Must(Ui.FocusName=="Karte Ebenen"&&Overlay=="water","Fokus auf Ebenen");KeyPress(Key.Escape);yield return 0;  // ↳ Löst den Fokus beim Schließen.
+        Must(!Ui.HasCursor&&!Ui.HasAction("Karte Ansicht")&&Panel==""&&Overlay=="water","Karte unabhängig von der Ebene schließen");  // ↳ Verhindert Durchgriff auf das Pausenmenü.
+        GD.Print("OK KARTENREITER · Ebenen und Ansicht, Maus, Tastatur, Blick und Bodenfeuchte erhalten");  // ↳ Belegt beide Wege durch das Kartenmenü.
         Overlay="";Hit("Schnell supply");yield return 0;regions+=Ui.AuditPremium();  // ↳ Setzt Overlay auf ""
         Hit("Einklappen");yield return 0;regions+=Ui.AuditPremium();  // ↳ Löst „Einklappen“ im Test aus
         Open("");Desk=new();yield return 0;  // ↳ Ruft Open mit "" auf

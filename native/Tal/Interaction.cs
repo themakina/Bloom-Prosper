@@ -263,7 +263,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(key.Keycode is Key.Enter or Key.Space){  // ↳ Führt den Zweig aus, wenn key.Keycode is Key.Enter or Key.Space
             if(cursor>=0&&cursor<n){  // ↳ Führt den Zweig aus, wenn cursor>=0&&cursor<n
                 Acknowledge(hits[cursor].rect);var id=hits[cursor].label;var run=hits[cursor].handler;ClearCursor();hits.Clear();  // ↳ Ruft Acknowledge mit hits[cursor].rect auf
-                run();if(id is "Mehr" or "Karte"&&flyout!="")enterList=true;QueueRedraw();  // ↳ Ruft run auf
+                run();  // ↳ Eine Aktion kann das Menü öffnen, schließen oder nur die Kartenliste wechseln.
+                if(flyout!=""&&id is "Mehr" or "Karte" or "Karte Ebenen" or "Karte Ansicht")enterList=true;  // ↳ Nach Enter oder Leertaste im offenen Menü weiterblättern.
+                QueueRedraw();  // ↳ Zeichnet die neuen Ziele vor der nächsten Eingabe.
             }  // ↳ Ende von Bedingung cursor>=0&&cursor<n
             return true;  // ↳ Liefert true
         }  // ↳ Ende von Bedingung key.Keycode is Key.Enter or Key…
