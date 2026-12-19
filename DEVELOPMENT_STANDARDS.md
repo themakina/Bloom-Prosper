@@ -43,6 +43,14 @@ Nach jedem abgeschlossenen Paket räumt die Projektleitung die zugehörigen Arbe
 4. **Verzeichnisse aktuell halten.** Freie, saubere Arbeitskopien mit `git worktree remove` entfernen. Auch unversionierte und ignorierte Dateien prüfen. Veraltete Kopien, temporäre Exporte und ersetzte Build-Ausgaben nach dem Vergleich aufräumen. Für versionierte Dateien vorher Aufrufer, Links, Paketinhalt und Tests kontrollieren. Persönliche Spielstände, benötigte Testhöfe, Originalquellen, Lizenzen und Nachweise schützen. Die letzte geprüfte Sicherung behalten.
 5. **Abschluss kontrollieren.** Arbeitsverzeichnis und Dateiverzeichnis mit dem aktuellen Stand abgleichen. Geänderte Verweise und erzeugte Übersichten prüfen. Im zugehörigen Pull Request oder bei der Übergabe kurz nennen, was entfernt wurde und welche offenen Stände bleiben.
 
+### Dateien zusammenführen und Verweise pflegen
+
+Lege für denselben Inhalt eine führende Quelle fest. Prüfe vor dem Zusammenführen, welche Anleitungen, Funktionen und Sonderfälle nur an einer der Stellen vorhanden sind. Übernimm sie, prüfe die Wirkung und entferne erst dann die entbehrliche Kopie. Geladene Ressourcen, Lizenzen, Originalaufträge, Roadmap, Master-Konzept, Anforderungsregister und erforderliche Prüfbelege bleiben erhalten.
+
+- Bei Umbenennung oder Löschung gleichzeitig Aufrufer, Paketlisten, Szenen, Ressourcen, Prüfwerkzeuge, Registerquellen und Links einschließlich Sprungzielen aktualisieren. Auch zusammengesetzte Pfade und Verweise über Godot-Kennungen prüfen.
+- Verwende innerhalb des Projekts relative Links. Belege abgeschlossene Prüfungen mit dem konkreten Commit oder Quell-Tag. Ersetze Links auf kurzlebige Arbeitszweige vor deren Entfernung. Übernimm Archivverweise erst nach dem Vergleich der Originaldateien.
+- Erzeuge das Dateiverzeichnis nach dem Vormerken mit `python3 -B native/Tools/quellblick.py --index` und prüfe es mit `--check`. Prüfe die Dokumentation mit `python3 -B native/Tools/dokulinks.py` und die Registerausgaben nach [Prüfablauf](TESTING.md). Teste betroffene Spielwege und den tatsächlichen Paketinhalt.
+
 ## Abgleich bei jeder Änderung
 
 Gilt für jede Änderung, auch für kleine Fehlerkorrekturen, Zahlenwerte, KI, Daten und Inhalte, Bedienung, Grafik und Ton, Refactorings, Tests, Dokumentation und Veröffentlichungen. Vor dem ersten Eingriff feststellen, was erhalten bleiben muss, und vor der Übergabe die tatsächlichen Änderungen erneut mit den Vorgaben vergleichen. Der Abschnitt ergänzt die beiden Abläufe oben.

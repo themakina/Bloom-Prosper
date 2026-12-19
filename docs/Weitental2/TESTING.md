@@ -287,7 +287,7 @@ Der [Spielcode der Freigabe](https://github.com/themakina/Bloom-Prosper/commit/0
 
 - **Offen** · Das Paket 1.0.0.0 wurde unter Windows nicht gestartet. Spieltest.ps1, die Grafikprobe mit einer Grafikkarte, eine Hörprobe und die persönliche Spielabnahme fehlen. Alle seit 0.2.0.30 hinzugekommenen Teile sind nur unter Linux automatisch geprüft.
 
-## Was kam nach 1.0.0.0 hinzu?
+## Wo ist der aktuelle Prüflauf dokumentiert?
 
 Der jüngste Lauf ist unter [Stuhlfarben und Lieferfristen](#stuhlfarben-und-lieferfristen) dokumentiert.
 

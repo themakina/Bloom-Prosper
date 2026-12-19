@@ -4,7 +4,7 @@
 
 ## Welcher Stand gilt?
 
-- **Entwicklung.** Arbeitsbasis ist [main](https://github.com/themakina/Bloom-Prosper/commits/main/). Das [Godot-Projekt](native/Tal/project.godot) nutzt [TalCore](native/TalCore) und [Bloom.Core](native/Core). Für die Zuständigkeiten gelten [Architektur](ARCHITECTURE.md), [Projektanweisungen](AGENTS.md) und [Entwicklungsstandard](DEVELOPMENT_STANDARDS.md).
+- **In Entwicklung auf main.** Arbeitsbasis ist [main](https://github.com/themakina/Bloom-Prosper/commits/main/). Das [Godot-Projekt](native/Tal/project.godot) nutzt [TalCore](native/TalCore) und [Bloom.Core](native/Core). Für die Zuständigkeiten gelten [Architektur](ARCHITECTURE.md), [Projektanweisungen](AGENTS.md) und [Entwicklungsstandard](DEVELOPMENT_STANDARDS.md).
 - **Spielbare Ausgabe.** [Windows-Download und Prüfsumme](https://github.com/themakina/Bloom-Prosper/releases/latest) · [Spieltipps](docs/Weitental2/SPIELTIPPS.md). Für den Inhalt des Pakets gilt der veröffentlichte Quell-Tag. Die Arbeiten an der nächsten Ausgabe können darüber hinausgehen.
 - **Prüfstand 1.3.0.0.** Der [vollständige Linux-Lauf](docs/Weitental2/Tests31/Freigabe-1.3-Linux.txt) und das [Windows-Paket](docs/Weitental2/Freigaben/Windows-1.3.0.0.txt) beruhen auf [demselben Spielcode](https://github.com/themakina/Bloom-Prosper/commit/4fca0f9ac6584acccfab705b06c5f97ecd6749fa89c8bc086e7846c05b0e6acb). Die [Prüfübersicht](docs/Weitental2/TESTING.md) trennt die automatischen Prüfungen von der persönlichen Spielabnahme. Alle Prüfläufe stehen im [Prüfstand](docs/Hofgarten/Pruefstand.json).
 

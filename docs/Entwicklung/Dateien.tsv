@@ -8,7 +8,6 @@ ARCHITECTURE.md	Quelle	Projekt	–	–	UTF-8	–
 Anforderungsregister.html	Erzeugt	Projekt	–	–	UTF-8	–
 BESTANDSSCHUTZ.md	Quelle	Projekt	–	–	UTF-8	–
 BUILD_WINDOWS.md	Quelle	Projekt	–	–	UTF-8	–
-CHANGELOG.md	Quelle	Projekt	–	–	UTF-8	–
 CLAUDE.md	Quelle	Projekt	–	–	UTF-8	–
 CODE_QUALITY.md	Quelle	Projekt	–	–	UTF-8	–
 DEVELOPMENT_STANDARDS.md	Quelle	Projekt	–	–	UTF-8	–
@@ -25,6 +24,7 @@ README.md	Quelle	Projekt	–	–	UTF-8	–
 REGISTRY_AUDIT.md	Erzeugt	Projekt	–	–	UTF-8	–
 ROADMAP.md	Quelle	Projekt	–	–	UTF-8	–
 SECURITY.md	Quelle	Projekt	–	–	UTF-8	–
+SPIELUMFANG.md	Quelle	Projekt	–	–	UTF-8	–
 TECHNICAL_DEBT.md	Quelle	Projekt	–	–	UTF-8	–
 TESTING.md	Quelle	Projekt	–	–	UTF-8	–
 WEITENTAL.md	Quelle	Projekt	–	–	UTF-8	–
@@ -112,8 +112,6 @@ docs/Hofgarten/Textgruppen.psv	Quelle	Funktionsregister	–	–	UTF-8	–
 docs/Hofgarten/UI-Auftraege.psv	Quelle	Funktionsregister	–	–	UTF-8	–
 docs/Hofgarten/register-test.cjs	Quelle	Funktionsregister	–	–	Quelltext	–
 docs/README.md	Quelle	Dokumentation	–	–	UTF-8	–
-docs/Sonnenhof-0.2.0.png	Ressource	Dokumentation	–	–	Dateikennung	–
-docs/Talbote-0.2.0.png	Ressource	Dokumentation	–	–	Dateikennung	–
 docs/Weitental2/ARCHITECTURE.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/BOTANIK.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
 docs/Weitental2/BOTANIK_AUFTRAG.md	Quelle	Spielhilfe und Fachtexte	–	–	UTF-8	–
@@ -444,7 +442,6 @@ native/Licenses/Godot-COPYRIGHT.txt	Ressource	Lizenznachweis	–	–	UTF-8	–
 native/Licenses/Godot-LICENSE.txt	Ressource	Lizenznachweis	–	–	UTF-8	–
 native/Licenses/Nunito-Lizenz.txt	Ressource	Lizenznachweis	–	–	UTF-8	–
 native/Licenses/Poly-Haven.txt	Ressource	Lizenznachweis	–	–	UTF-8	–
-native/SPIELSTART.txt	Quelle	Projekt und Start	–	–	UTF-8	–
 native/Tal/Access.cs	Quelle	Godot-Client	Client	BP-133 BP-134	Quelltext	–
 native/Tal/Access.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/AirCargoChecks.cs	Quelle	Godot-Client	Clienttest	BP-103 BP-046 BP-106	Quelltext	–

@@ -26,4 +26,20 @@ Im vollständigen Git-Klon kann ein zweiter Arbeitsordner den früheren Stand au
 git worktree add --detach ../Bloom-Archiv 35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432
 ```
 
-Der [Änderungsverlauf](../../CHANGELOG.md) verweist auf die jeweiligen Versionsberichte. Die Vergleichsdaten für Betriebsrechnung, Zeitmessung und Wegprüfung, die [alten Ladeproben](../../tests/fixtures), der [Archivschutz](../../docs/Hofgarten/Archiv/README.md) und die [aktuelle Prüfkette](../../docs/Hofgarten/Pruefstand.json) bleiben im aktiven Projekt.
+Die Vergleichsdaten für Betriebsrechnung, Zeitmessung und Wegprüfung, die [alten Ladeproben](../../tests/fixtures), der [Archivschutz](../../docs/Hofgarten/Archiv/README.md) und die [aktuelle Prüfkette](../../docs/Hofgarten/Pruefstand.json) bleiben im aktiven Projekt.
+
+<details>
+<summary>Frühere Dateinamen nachschlagen</summary>
+
+| Bisher im Hauptordner | Heutiges Ziel |
+| --- | --- |
+| `AI_ARCHITECTURE.md`, `AI_TESTING.md` | [Spielwelt](../../docs/Entwicklung/Spielwelt.md) und [KI-Prüfungen](../../docs/Entwicklung/KI-Pruefungen.md) |
+| `ASSET_GUIDE.md`, `SAVE_FORMAT.md` | [Gestaltung](../../docs/Entwicklung/Gestaltung.md) und [Spielstände](../../docs/Entwicklung/Spielstaende.md) |
+| `CONTENT_LIBRARY.md`, `BLOOM_STUDIO.md` | [Kataloge](../../docs/Entwicklung/Kataloge.md) und [Bearbeitung](../../docs/Entwicklung/Kataloge.md#bloom-studio) |
+| `EVENT_SYSTEM.md`, `NPC_BEHAVIOR.md`, `WORLD_SIMULATION.md`, `AI_BALANCING.md`, `PROCEDURAL_GENERATION.md` | [Dorfleben im Sonnenhof](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/Historie/Dokumentation/Dorfleben.md) |
+| `PERFORMANCE.md`, `BENCHMARKS.md` | [Frühere Messwerte](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/Historie/Dokumentation/Leistung.md) |
+| `GAME_DESIGN.md`, `DESIGN_DECISIONS.md` | [Spielidee und Entscheidungen](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/Historie/Dokumentation/Spielidee.md) |
+| `MIGRATION.md`, `MODDING.md` | [Datenübernahme](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/Historie/Dokumentation/Uebernahme.md) |
+| `SONNENHOF.md` | [Anleitung zur 2D-Ausgabe](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/Historie/Dokumentation/Sonnenhof.md) |
+
+</details>
