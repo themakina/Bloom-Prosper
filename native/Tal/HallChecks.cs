@@ -13,6 +13,45 @@ public partial class Main  // ↳ Definiert die Klasse Main
             _Input(new InputEventMouseButton{Position=cursor,ButtonIndex=MouseButton.Left,Pressed=down});  // ↳ Ruft _Input auf
         QaInput=false;  // ↳ Setzt QaInput auf false
     }  // ↳ Ende von PressObject
+    IEnumerable<int> MixedDockChecks(){  // ↳ Die Bestellung am Regal eingeben und am Schalter zwischen zwei Personen teilen.
+        var farm=Valley.Create(263);farm.F.Money=200;  // ↳ Schicht und Einkauf sind gedeckt.
+        LoadWorld(farm);Open("");yield return 0;  // ↳ Am eigenen Hof beginnen.
+        Must(V.Hire().Ok,"Miras Schicht buchen");  // ↳ Eine Schichtfahrt darf den Einkauf nicht erneut belasten.
+        Hit("Markthalle");Drain();yield return 0;  // ↳ Zur Wagenstation gehen.
+        Hit("Wagen Einkaufswagen");yield return 0;  // ↳ Die Waren passen gemeinsam in den Marktwagen.
+        Ui.MarketObject(V.Hall.Bay("compost").Shelf,true);yield return 0;  // ↳ Das echte Kompostregal öffnen.
+        Ui.Widget<SpinBox>("hall.count.number").Value=3;yield return 0;  // ↳ Drei Säcke über das Mengenfeld wählen.
+        Hit("Einpacken");Drain();yield return 0;  // ↳ Die erste Position in den Wagen legen.
+        Ui.MarketObject(V.Hall.Bay("pea").Shelf,true);yield return 0;  // ↳ Eine Portion Saatgut dazu nehmen.
+        Hit("Einpacken");Drain();yield return 0;  // ↳ Die zweite Position einpacken.
+        Hit("Gang 2");yield return 0;Hit("Kassenweg");Drain();yield return 0;  // ↳ Den Wagen zur Kasse bringen.
+        var bill=V.TillQuote();decimal cash=V.F.Money-bill.Cost;  // ↳ Nur einmal für alle vier Stücke bezahlen.
+        Hit("An der Kasse bezahlen");yield return 0;  // ↳ Nach Zahlung wird die Ausgabe angezeigt.
+        void CheckLine(string key,int ready,int moving,int done){  // ↳ Die angezeigten Spalten gegen die erwartete Teilmenge prüfen.
+            var order=V.PendingPurchase!;  // ↳ Nach jedem Laden die aktuelle Bestellung lesen.
+            Must(Ui.HasAction("Wagenposten "+key)&&Hud.DockAmounts(order,order.Lines.Single(l=>l.Key==key))==(ready,moving,done),"Warenausgabe "+key);  // ↳ Keine falschen Mengen auf der anderen Belegzeile.
+        }  // ↳ Ende des Positionsvergleichs.
+        CheckLine("compost",3,0,0);CheckLine("pea",1,0,0);  // ↳ Beide Artikel warten bezahlt am Schalter.
+        Hit("Alle Fahrten");yield return 0;Must(Ui.HasAction("Nur eine Fahrt"),"Einzelweg wählen");  // ↳ Den Folgetransport ausdrücklich offenlassen.
+        Hit("Ab Rampe");yield return 0;  // ↳ Die erste Ladung von Hand übernehmen.
+        Must(Ui.PickupNote(V.PendingPurchase!).StartsWith("Du holst 2 Stück"),"Eigene Ladung benennen");  // ↳ Keine vier Stück versprechen.
+        for(int i=0;i<800&&V.PendingPurchase is {OnBoard:0};i++)V.Advance(.05/Valley.ClockRate);  // ↳ Bis zur Verladung gehen.
+        yield return 0;CheckLine("compost",1,2,0);CheckLine("pea",1,0,0);  // ↳ Die Saat bleibt an der Rampe.
+        Drain();LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));  // ↳ Mit zwei entladenen Säcken neu starten.
+        Ui.MarketObject(V.Hall.Dock,true);yield return 0;  // ↳ Den offenen Rest an der Ausgabe wiederfinden.
+        CheckLine("compost",1,0,2);CheckLine("pea",1,0,0);  // ↳ Keine frühzeitige Saatbuchung.
+        Hit("Mira ab Rampe");yield return 0;  // ↳ Die bezahlte Restmenge an Mira übergeben.
+        Must(Ui.PickupNote(V.PendingPurchase!).StartsWith("Mira holt 2 Stück"),"Miras Ladung benennen");  // ↳ Nur den verbleibenden Weg ankündigen.
+        for(int i=0;i<5000&&V.PendingPurchase is {OnBoard:0};i++)V.Advance(.05/Valley.ClockRate);  // ↳ Mira geht von ihrem Standort zur Rampe.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Ui.MarketObject(V.Hall.Dock,true);yield return 0;  // ↳ Auch mit der Mischladung unterwegs laden.
+        CheckLine("compost",0,1,2);CheckLine("pea",0,1,0);  // ↳ Von jedem Artikel trägt Mira genau ein Stück.
+        Must(V.InStore("pea")==0&&V.InStore("compost")==2&&V.F.Money==cash&&!Ui.HasAction("Ab Rampe"),"Kein Zugriff vor Entladung");  // ↳ Der Hof kann die Restmenge nicht nochmals abholen.
+        Drain();yield return 0;  // ↳ Bis zur Entladung am Haus weitergehen.
+        Must(V.PendingPurchase==null&&V.InStore("pea")==1&&V.InStore("compost")==3&&V.F.Money==cash&&V.S.Trips==1&&  // ↳ Ein Kassenvorgang und genau eine Fahrt durch Mira.
+            V.S.Retail!.LastSlip!.Lines.SequenceEqual(bill.Lines)&&Ui.HasAction("Nachbestellen"),"Gemischter Beleg nach der letzten Fahrt");  // ↳ Aus dem vollständigen Beleg weiterarbeiten können.
+        GD.Print("OK MISCHRAMPE 3D · drei Kompostbeutel und Erbsensaat über Regal und Kasse · Einzelweg, Miras Restladung, Laden und vollständiger Beleg");  // ↳ Den Bedienweg unabhängig vom Kerntest melden.
+    }  // ↳ Ende der geteilten Abholung.
+
     IEnumerable<int> HallChecks(){  // ↳ Definiert HallChecks mit Rückgabetyp IEnumerable<int>
         phase="Wegweiser";  // ↳ Setzt phase auf "Wegweiser"
         LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
@@ -495,6 +534,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Act(V.Order("hoe",new(0,0)));Drain();Act(V.Order("sow",new(0,0),"pea",-2));Drain();Act(V.Order("feed",new(0,0)));Drain();  // ↳ Ruft Act auf
         Must(V.F.Tiles.Single() is {Crop:"pea",Feed:true}&&V.InStore("compost")==0&&V.InStore("pea")==0,"Verwendung am Beet");  // ↳ Prüft „Verwendung am Beet“
         GD.Print("OK MARKTHALLE 3D · Weg, Schiebetür, Dachschnitt, Regalprojektion, Korb, Rückgabe, Kasse, Rampe, Transport, Laden, Saat und Kompost");  // ↳ Gibt "OK MARKTHALLE 3D · Weg,… aus
+        foreach(var frame in MixedDockChecks())yield return frame;  // ↳ Danach den gemischten Einkauf mit einzeln gewählter Fahrt abholen.
         LoadWorld(Valley.Create(884));Open("");yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(884) auf
         V.F.Money=200;Hit("Bauen");yield return 0;Hit(Spec.All["shed"].Name);yield return 0;  // ↳ Setzt V.F.Money auf 200
         var cell=new Cell(0,3);Use(cell,cell);yield return 0;Hit("Eigenbau");yield return 0;  // ↳ Initialisiert cell mit ein neues Objekt vom Typ Cell
