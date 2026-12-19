@@ -56,6 +56,30 @@ internal static class ReasoningTests  // ↳ Definiert die Klasse ReasoningTests
             return Release.Task;  // ↳ Keine echte Modellverbindung
         }  // ↳ Ende des simulierten Aufrufs
     }  // ↳ Ende des Anbieters
+    static async Task WithdrawSale(){  // ↳ Trennt widerrufene Beratung und bereits von Hand bestätigten Verkauf.
+        foreach(bool changed in new[]{false,true})foreach(bool cancel in new[]{false,true}){  // ↳ Verbindet Preisbindung und Handabbruch in vier unabhängigen Höfen.
+            var (v,ask)=Context();var policy=new ModulePolicy(Assistance.Decision);  // ↳ Verwendet die reguläre Preisprobe mit drei Äpfeln.
+            Require(v.ConfigureMind("market",policy).Ok,"Marktfreigabe");  // ↳ Erlaubt die erste und die wartende Frage.
+            var held=new HeldService();var service=new MindService(held);  // ↳ Der vorhandene Prüfdienst liefert trotz Widerruf erst später eine Antwort.
+            Task<MindAnswer> Ask(BloomTicket ticket)=>v.Brain.AskLocal(ticket,new(true),Free,service:service);  // ↳ Nutzt den lokalen Auftragsweg ohne Modellserver.
+            var old=v.Brain.Prepare(ask)!;var active=Ask(old);  // ↳ Startet die erste Beratung.
+            await held.Started.Task.WaitAsync(TimeSpan.FromSeconds(5));  // ↳ Wartet auf den Versand statt auf eine feste Verzögerung.
+            var queued=Ask(v.Brain.Prepare(ask)!);  // ↳ Die zweite Frage muss auf den belegten Dienst warten.
+            var manual=v.Brain.Prepare(ask)!;var cash=v.F.Money;var wallet=v.S.People[ask.Actor].Wallet;  // ↳ Verwendet eine eigenständige Handwahl im selben Hof.
+            Require(service.Waiting==1&&v.Brain.Commit(manual,manual.Selected).Ok&&v.Busy,"Handwahl während der Marktberatung");  // ↳ Reserviert die Ware vor dem Widerruf.
+            Require(v.ConfigureMind("market",new(Assistance.Off)).Ok&&v.ConfigureMind("market",policy).Ok,"Marktrecht zurücknehmen und neu erteilen");  // ↳ Die damalige Freigabe darf nicht wieder aufleben.
+            var answers=await Task.WhenAll(active,queued).WaitAsync(TimeSpan.FromSeconds(5));  // ↳ Beide Abbrüche müssen ohne Antwort des Anbieters abschließen.
+            Require(answers.All(x=>x.Kind==ReplyKind.Cancelled)&&service.Waiting==0&&held.Calls==1,"Kein zweiter Versand nach Widerruf");  // ↳ Die wartende Frage erreicht den Dienst niemals.
+            var saved=ValleyStore.Encode(v);  // ↳ Die manuell erteilte Zusage muss weiter speicherbar sein.
+            held.Release.SetResult(JsonSerializer.Serialize(new{choice=old.Selected,tone="warm"}));  // ↳ Liefert erst nach erneuter Freigabe eine formal zulässige Antwort.
+            Require(!v.Brain.ApplyAnswer(old,answers[0]).Ok&&!v.Brain.Commit(old,old.Selected).Ok&&saved.SequenceEqual(ValleyStore.Encode(v)),  // ↳ Verbietet jede späte Übernahme und doppelte Zusage.
+                "Veralteter Marktauftrag");  // ↳ Kennzeichnet die Ablehnung vor der Abrechnung.
+            Require(v.S.Intelligence?.Pending?.Total==manual.Pick!.Total&&v.F.Money==cash&&v.S.People[ask.Actor].Wallet==wallet&&  // ↳ Die Ware bleibt reserviert und beide Geldbestände unverändert.
+                v.AvailableStock(ask.Item,ask.Grade)==2,"Zusage ohne vorzeitige Zahlung");  // ↳ Von drei Äpfeln bleibt genau einer gebunden.
+            CheckSaleEnd(v,ask,changed,cancel);  // ↳ Prüft Lieferung oder Rückgabe, beide Geldbestände und den einzigen Gesprächsabschluss.
+        }  // ↳ Ende der vier Varianten.
+        Console.WriteLine("OK MARKTWIDERRUF · je ein Versand und zwei Abbrüche, Handzusage nach Laden, nur unveränderte Lieferung bezahlt, drei Rückgaben ohne Erlös");  // ↳ Belegt ausschließlich den Weg über den Prüfdienst.
+    }  // ↳ Ende der kombinierten Marktprobe.
     static async Task ServiceTiming(){  // ↳ Prüft die Messung einschließlich der Wartezeit nach einem Abbruch
         var held=new HeldService();var service=new MindService(held);  // ↳ Verwendet die reguläre Warteschlange
         var session=Guid.NewGuid();  // ↳ Alle Anfragen gehören demselben isolierten Testhof
@@ -103,6 +127,7 @@ internal static class ReasoningTests  // ↳ Definiert die Klasse ReasoningTests
     }  // ↳ Ende der Abbruchprobe
     public static async Task Run(){  // ↳ Definiert Run mit Rückgabetyp Task
         await ServiceTiming();  // ↳ Prüft die belegte Übergangszeit auch nach dem Abbruch einer laufenden Anfrage
+        await WithdrawSale();  // ↳ Prüft Widerruf bei einer gleichzeitig bestätigten Marktlieferung.
         await PendingCancellation();  // ↳ Prüft die Freigabe bei Abbruch vor dem übrigen Modelllauf
         var (v,a)=Context();  // ↳ Setzt var (v,a) auf Context()
         var client=new Echo();  // ↳ Initialisiert client mit ein neues Objekt vom Typ Echo
