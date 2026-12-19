@@ -50,7 +50,30 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende der vier Etatgrenzen.
         GD.Print("OK TEILMENGE 3D · 0 bis 3 Stück · Auswahl ohne Buchung · Freigabe, Laden, Rest und Gegenkonto");  // ↳ Bestätigt die Bedienfolge.
     }  // ↳ Ende der Marktprobe.
+    IEnumerable<int> RemainderChecks(){  // ↳ Prüft die Entscheidung zwischen einer kleinen Runde und einer größeren Auswahl.
+        phase="Teilladung im Tourplan";  // ↳ Ordnet mögliche Bedienfehler der Vorschau zu.
+        var farm=Valley.Create(263);  // ↳ Beginnt mit allen vier Haushalten.
+        farm.F.Bag["carrot"][1]=6;  // ↳ Die Ware füllt eine Handladung.
+        for(int i=0;i<6;i++)farm.S.Lots.Add(new(farm.F.Next++,"carrot",1,1,1,Valley.ShelfLife("carrot")));  // ↳ Jeder Zugang erhält seine eigene Herkunft.
+        farm.S.People[2].Wallet=farm.PlanFreight(new(0,Valley.Village,1,Mask:1)).Value;  // ↳ Die erste Tür kann genau ein Stück abnehmen.
+        LoadWorld(farm);yield return 0;  // ↳ Erneuert auch den vorherigen Entwurf.
+        Open("shop");yield return 0;Hit("Lieferungen");yield return 0;  // ↳ Der Handelsweg führt direkt zur Planung.
+        var before=ValleyStore.Encode(V);  // ↳ Der Vergleich darf weder reservieren noch verkaufen.
+        foreach(int id in new[]{3,4,5}){  // ↳ Schränkt die Vorschau auf eine Tür ein.
+            Ui.Widget<CheckButton>("tour.b"+id).ButtonPressed=false;yield return 0;  // ↳ Verwendet dieselben Schalter wie im Spiel.
+        }  // ↳ Ende der Haushaltswahl.
+        Must(Ui.TourLimitNote=="Kaufkraft begrenzt · 5 Stück übrig"&&Ui.HasAction("Dorfrunde starten"),"Begründete, freigabefähige Teilladung");  // ↳ Der Ladeschein nennt keine einzelnen Geldbeträge.
+        Ui.AuditPremium();Hit("Alle Haushalte prüfen");yield return 0;yield return 0;  // ↳ Aktiviert die übrigen Haushalte ohne die Fahrt zu starten.
+        Must(Ui.TourLimitNote==""&&!Ui.HasAction("Alle Haushalte prüfen")&&Enumerable.Range(2,4).All(i=>Ui.Widget<CheckButton>("tour.b"+i).ButtonPressed)&&  // ↳ Nach der Erweiterung entfällt der alte Hinweis.
+            before.SequenceEqual(ValleyStore.Encode(V)),"Geänderte Auswahl ohne Reservierung");  // ↳ Der gesamte Hof bleibt unverändert.
+        Hit("Dorfrunde starten");yield return 0;  // ↳ Erst die ausdrückliche Bestätigung vergibt die Fahrt.
+        Must(V.Trip is {Units:6},"Sechs Stück für die erweiterte Auswahl");  // ↳ Die alte Teilmenge darf nicht übernommen werden.
+        Drain();yield return 0;  // ↳ Wartet alle tatsächlichen Übergaben ab.
+        Must(V.Trip==null&&V.Stock==0,"Ware nach der Dorfrunde vollständig abgesetzt");  // ↳ Kontrolliert den realen Abgang.
+        GD.Print("OK TEILLADUNG 3D · fünf Stück übrig, Haushalte erweitern, sechs Stück erst nach Freigabe ausliefern");  // ↳ Bestätigt die vollständige Bedienfolge.
+    }  // ↳ Ende der Bedienprobe für Teilladungen.
     IEnumerable<int> ShopChecks(){  // ↳ Definiert ShopChecks mit Rückgabetyp IEnumerable<int>
+        foreach(var frame in RemainderChecks())yield return frame;  // ↳ Prüft die alternative Abnahme über die Dorfrunde.
         foreach(var frame in SmallerMarketChecks())yield return frame;  // ↳ Prüft den Weg zur Teilmenge vor dem Fachmarkteinkauf.
         foreach(var frame in SeedReturnChecks())yield return frame;  // ↳ Prüft zunächst die unterbrochene Aussaat.
         phase="Fachmarkt";  // ↳ Setzt phase auf "Fachmarkt"

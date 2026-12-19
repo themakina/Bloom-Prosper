@@ -5,9 +5,11 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public sealed record Shipment(int Source,int Target,int Limit,bool Staff=false,int Lot=0,int Mask=15,bool Revenue=false,bool Fastest=true);  // ↳ Definiert den Datensatz Shipment
 public sealed record ParcelLine(int Lot,int N,int Person,decimal Value);  // ↳ Definiert den Datensatz ParcelLine
 public sealed record FreightLeg(int Site,int Person,List<Cell> Path,double Metres,double Minutes);  // ↳ Definiert den Datensatz FreightLeg
+public sealed record SaleRemainder(int Units,FreightBlock Cause);  // ↳ Beschreibt die freie Restmenge einer möglichen Dorfrunde ohne einzelne Geldbörsen.
 public sealed record Manifest(Shipment Options,List<ParcelLine> Lines,List<FreightLeg> Legs,string Reason)  // ↳ Definiert den Datensatz Manifest
 {  // ↳ Beginn von Manifest
     public FreightBlock Block {get;init;}  // ↳ Definiert die Eigenschaft Block vom Typ FreightBlock
+    public SaleRemainder? Remainder {get;init;}  // ↳ Eine begrenzte Abnahme ist ein Hinweis und keine Sperre für den Auftrag.
     public bool CanStart=>Reason==""&&Lines.Count>0;  // ↳ CanStart liefert Reason==""&&Lines.Count>0
     public int Count=>Lines.Sum(x=>x.N);  // ↳ Count liefert die Summe für Lines
     public decimal Value=>Lines.Sum(x=>x.Value);  // ↳ Value liefert die Summe für Lines
@@ -123,9 +125,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var selected=new List<ParcelLine>();  // ↳ Initialisiert selected mit ein neues Objekt vom Typ List<ParcelLine>
         var wallets=Buyers.ToDictionary(p=>p.Id,p=>p.Wallet);  // ↳ Initialisiert wallets mit Buyers.ToDictionary(p=>p.Id,p=>p.Wallet)
         var left=Buyers.ToDictionary(p=>p.Id,p=>(mask&(1<<(p.Id-2)))==0?0:Demand(p.Id));  // ↳ Initialisiert left mit Buyers.ToDictionary(p=>p.Id,p=>(mask&(1<<…
+        int need=left.Values.Sum(),free=0;  // ↳ Nur die ausgewählten Haushalte zählen zum offenen Bedarf.
         Dictionary<string,int> counts=[];  // ↳ Initialisiert counts mit []
         foreach(var lot in choices){  // ↳ Verarbeitet jedes lot aus choices
-            int remaining=Math.Min(limit,Uncommitted(lot));  // ↳ Initialisiert remaining mit den kleineren Wert aus (limit,Uncommitted(lot))
+            int ready=Uncommitted(lot);  // ↳ Zählt je Charge nur die ungebundene Menge der aktuellen Auswahl.
+            free+=ready;  // ↳ Behält für eine nicht volle Dorfrunde den Bestand vor der geplanten Fahrt.
+            if(sale&&need==0)continue;  // ↳ Nach gedecktem Bedarf nur noch die übrige freie Ware mitzählen.
+            int remaining=Math.Min(limit,ready);  // ↳ Die Ladung bleibt durch die gewählte Menge begrenzt.
             if(!sale){  // ↳ Führt den Zweig aus, wenn !sale
                 selected.Add(new(lot.Id,remaining,0,0));limit-=remaining;  // ↳ Ergänzt new(lot.Id,remaining,0,0) in selected
             }else{  // ↳ Ende von Bedingung !sale
@@ -136,15 +142,15 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     if(amount<=0)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls amount<=0
                     decimal value=PriceAtDoor(lot,id,offset,amount);  // ↳ Initialisiert value mit PriceAtDoor(lot,id,offset,amount)
                     selected.Add(new(lot.Id,amount,id,value));  // ↳ Ergänzt new(lot.Id,amount,id,value) in selected
-                    wallets[id]-=value;left[id]-=amount;offset+=amount;limit-=amount;remaining-=amount;  // ↳ Zieht value von wallets[id] ab
+                    wallets[id]-=value;left[id]-=amount;need-=amount;offset+=amount;limit-=amount;remaining-=amount;  // ↳ Mindert Bedarf, Etat und freie Plätze mit derselben geplanten Menge.
                     if(remaining==0)break;  // ↳ Verlässt den aktuellen Fall oder die Schleife, falls remaining==0
                 }  // ↳ Ende von Schleife über left.Keys.OrderByDescending…
                 counts[lot.K]=offset;  // ↳ Setzt counts[lot.K] auf offset
             }  // ↳ Ende von Alternativzweig
-            if(limit==0||sale&&left.Values.Sum()==0)break;  // ↳ Verlässt den aktuellen Fall oder die Schleife, falls limit==0||sale&&left.Values.Sum()==0
+            if(limit==0)break;  // ↳ Bei erreichter Wunschmenge ist keine Erklärung für eine Teilladung nötig.
         }  // ↳ Ende von Schleife über choices
         if(selected.Count==0){  // ↳ Führt den Zweig aus, wenn selected.Count==0
-            var issue=LoadingIssue(options,left.Values.Sum());  // ↳ Initialisiert issue mit LoadingIssue(options,left.Values.Sum())
+            var issue=LoadingIssue(options,need);  // ↳ Ermittelt die Ursache für eine vollständig leere Ladung.
             return Blocked(issue.Message,issue.Block);  // ↳ Liefert Blocked(issue.Message,issue.Block)
         }  // ↳ Ende von Bedingung selected.Count==0
         var pickup=shared?.Pickup??Drive(worker.At,start.Door,start.Id,0,Duration("packrun"));  // ↳ Initialisiert pickup mit shared?.Pickup oder ersatzweise Drive(worker.At…
@@ -176,6 +182,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Schleife über Permute(people)
         if(best==null)return Blocked("Das Budget reicht für diese Zusammenstellung nicht.",FreightBlock.Budget);  // ↳ Liefert Blocked("Das Budget reicht für diese…, falls best==null
         if(F.Minutes+best.Budget>=1440-1e-8)return best with{Block=FreightBlock.Late,Reason="Die Zusagen gelten bis Mitternacht. Versuche eine kürzere Runde."};  // ↳ Liefert eine Kopie von best mit angepassten Werten, falls F.Minutes+best.Budget>=1440-1e-8
+        if(limit>0&&free>best.Count){  // ↳ Weder geringe Verfügbarkeit noch eine kleine Wunschmenge sind fehlende Kaufkraft.
+            var cause=need==0?FreightBlock.Demand:FreightBlock.Budget;  // ↳ Bei offenem Bedarf scheiterte die Zuteilung weiterer freier Ware am Preis.
+            return best with{Remainder=new(free-best.Count,cause)};  // ↳ Der Hinweis ändert weder die Ladung noch die Freigabe.
+        }  // ↳ Ende der Teilladungsprüfung.
         return best;  // ↳ Liefert best
     }  // ↳ Ende von QuoteFreight
     public Result Send(Manifest expected){  // ↳ Definiert Send mit Rückgabetyp Result
