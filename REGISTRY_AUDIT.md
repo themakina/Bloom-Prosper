@@ -1,17 +1,17 @@
 # Registerprüfung · 1.3.0.0 · 2026-12-18
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...2ccafb9ebce0041fda7e8377a87d34e6cb5e9f4107a258a97e6a8a77ef7948e3) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/ee6fca44640affa55514c56a0b990fe4e5e92911e5d5b30f2d32386e10f48a76) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.3.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...293e3f250b6e6aca1a7361a4bd668973ed3d226ae80dc1e4a8cbbb3e85880b99) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/4f40b6013a240b639a279ac0b6a67dc3568e1ab0043befb5dcfb808840b3cae4) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.3.0.0.tsv)
 
-Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 472 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
+Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 475 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 1.2.0.0 | 1.3.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 7603 |
+| Roslyn-Einträge | 4231 | 7636 |
 | Eigene Unterfunktions-IDs | 168 | 323 |
 | Themen mit eigener Untergliederung | 59 | 73 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 624, neu 3480, nicht zugeordnet 1, verschoben und geändert 11, Überarbeitet 50. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 633, neu 3513, nicht zugeordnet 1, verschoben und geändert 11, Überarbeitet 50. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -21,7 +21,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 |---|---:|---:|---:|---|
 | Hud | 396 / 774 | 92 | 123 / 169 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
 | Valley | 551 / 1343 | 112 | 95 / 221 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
-| Main | 113 / 135 | 17 | 45 / 55 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
+| Main | 113 / 137 | 17 | 45 / 60 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
 
@@ -39,6 +39,8 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 10. **BP-121 · Dauerhafter Mechanik-Audit** · Die weiteren Themen fachlich teilen, ältere Belege neu bewerten und die noch offenen Bedienwege einzeln durchspielen.
 
 ## Befunde und Grenzen
+
+- BP-014, BP-015.01, BP-017.01, BP-021.02 und BP-022 · [Freies Bauen](https://github.com/themakina/Bloom-Prosper/blob/4f40b6013a240b639a279ac0b6a67dc3568e1ab0043befb5dcfb808840b3cae4/docs/Weitental2/Tests31/Freibau-Linux.txt) prüft gemeinsame Kanten, Schutz der Türen, die Lage zweier Stände nach dem Laden sowie freie und eingerastete Wegenden. [Früherer Spielstand und gedrehte Konturen](https://github.com/themakina/Bloom-Prosper/actions/runs/50495677773). Kreuzungen und der Rundpinsel nutzen weiter Meterfelder. Persönliche Sichtprüfung und Leistung auf Zielhardware offen.
 
 - BP-031.01, BP-031.03, BP-032.03 und BP-136.01 · [Wurzelraum](https://github.com/themakina/Bloom-Prosper/blob/ee6fca44640affa55514c56a0b990fe4e5e92911e5d5b30f2d32386e10f48a76/docs/Weitental2/Tests31/Wurzelraum-Linux.txt) mit 2ccafb9e. Zwei Abstände bei gleicher Versorgung, Mangel und abgeschalteter Regel, Tageswechsel, abgestorbene Wurzel, Standortvorschlag, Rücknahme und Laden. Die Suche ist örtlich begrenzt. Bei benachbarten Kulturen bleibt die Konkurrenz auf Beetebene. [Unabhängige Gegenrechnung für 30 Kulturen](https://github.com/themakina/Bloom-Prosper/actions/runs/50490330536).
 

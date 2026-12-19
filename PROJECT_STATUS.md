@@ -26,7 +26,7 @@
 
 **Wildbienen und Hofkasse auf main** · [Nistplätze beim Mähen](docs/Weitental2/SPIELTIPPS.md#wie-helfe-ich-den-wildbienen) und [Regeln bei Zahlungsrückstand](docs/Weitental2/SPIELTIPPS.md#was-passiert-wenn-ich-eine-rate-verpasse) sind im [Linux-Lauf](docs/Weitental2/Tests31/Gartenleben-Linux.txt) geprüft. Die Windows-Version 1.3.0.0 bleibt unverändert.
 
-**Bauen auf main** · [Radius und freie Mitte](docs/Weitental2/SPIELTIPPS.md#wie-zeichne-ich-einen-kreisweg) · [Linux-Lauf](docs/Weitental2/Tests31/Bauplanung-Linux.txt). Öffne im aktiven Werkzeug F1. Die Hilfe kehrt zum Entwurf zurück. Das Windows-Paket bleibt bei 1.3.0.0.
+**Bauen auf main** · [Wand an Wand platzieren](docs/Weitental2/SPIELTIPPS.md#wie-platziere-ich-den-hofstand-frei) und [Wege frei ziehen](docs/Weitental2/SPIELTIPPS.md#wie-baue-ich-einen-weg-ohne-raster). Raster bleibt bei Einzelbauten und Geraden wählbar. Grundstück und Türzugang gelten weiter. [Linux-Prüfung](docs/Weitental2/Tests31/Freibau-Linux.txt) · Windows-Download weiterhin 1.3.0.0.
 
 **Freies Gestalten auf main** · [Bedienung](docs/Weitental2/SPIELTIPPS.md#wie-male-ich-ein-beet-oder-eine-mähspur) · [Vergleich und Prüfziele](docs/Weitental2/GESTALTUNG.md) · [Linux-Lauf](docs/Weitental2/Tests31/GartenpinselOval-Linux.txt). Der Rundpinsel ersetzt den Rechteckstart für Beete und Rasen. Der bisherige Beetstempel heißt Gruppen. Der Download bleibt bei 1.3.0.0.
 
