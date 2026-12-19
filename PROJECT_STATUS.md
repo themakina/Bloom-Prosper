@@ -12,6 +12,8 @@
 
 ## Wo weiterarbeiten?
 
+**Wurzelraum auf main** · Beim [Versetzen](docs/Weitental2/SPIELTIPPS.md#wie-viel-platz-brauchen-die-wurzeln) macht die Vorschau Konkurrenz bei Nährstoffmangel sichtbar. Der [Vergleich von 16 Einzelpflanzen](https://github.com/themakina/Bloom-Prosper/blob/34fb347596400fbf317b67201d3ad71507b689d424ad8f89f58b5fdb7fa82bb5/docs/Weitental2/Tests31/Wurzelraum-Linux.txt) deckt zwei Abstände und drei Versorgungslagen ab. Zur persönlichen Prüfung stehen große, schmale Pinselbeete und die Grenzen zwischen zwei Kulturen aus. Windows-Paket 1.3.0.0 bleibt unverändert.
+
 **Erntetage auf main** · [Ernteplan im Hofbuch](docs/Weitental2/SPIELTIPPS.md#wann-kann-ich-welches-beet-ernten). [Zwölf Beete an drei Reifetagen](https://github.com/themakina/Bloom-Prosper/blob/be66bdf63b4a401e2e306d1a1077db5b99e51039eb825e81ebf82fa2b48e6b0b/docs/Weitental2/Tests31/Ernteplan-Linux.txt) mit Rückweg aus den Ursachen, Laden und aktualisiertem Plan nach der Ernte. Persönliche Prüfung bei Wachstumspausen offen.
 
 **Insektenflug auf main** · [Flugraum am Beet](https://github.com/themakina/Bloom-Prosper/blob/1acfe4735d0127fcf8a1263e736636434d40d35eec9effb1bd59a935b70616d0/docs/Weitental2/Tests31/Flugraum-Linux.txt) mit Zaunbau und Rückbau, gedrehtem Schuppen, L-Beet und gleichbleibender Bestäubung. Die goldenen Pollen bleiben entfernt.

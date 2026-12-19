@@ -12,7 +12,7 @@
 
 - BP-131.01 und BP-134.01 · Der Bauvergleich betrachtet jeweils ein Gebäude. Die geteilten Vorräte lassen sich erst bei abgesteckten Baustellen zusammen prüfen. Transportkosten und Wegzeiten hängen von der späteren Bestellung ab. Weitere technische Umbauten einzeln prüfen.
 
-- BP-031.01 und BP-031.03 · Freie Pflanzplätze im Beet sind auf Zentimeter einstellbar. Lokales Klima und Boden nutzen weiter Meterfelder. Bei sehr großen Beeten die Lesbarkeit der einzelnen Punkte und die Leistung der Karte beurteilen.
+- BP-031.01 und BP-031.03 · Der Wurzelraum folgt den einzelnen Positionen innerhalb derselben Aussaat. Je Pflanze zählt nur die größte Überschneidung. Zwischen verschiedenen Beeten gilt weiter die Nachbarschaft der Bestände. Der Boden hat einen gemeinsamen Nährstoffvorrat je Beet, Licht und Wind folgen Meterfeldern. Die Platzsuche prüft 24 Richtungen in 2-cm-Schritten bis zu zwei ausgewachsenen Wurzelbreiten. Ein erfolgloser Vorschlag schließt freie Stellen weiter weg oder zwischen den Stichproben nicht aus. Lesbarkeit und Suchdauer bei sehr großen freien Beeten prüfen.
 
 - BP-070.01 und BP-034.04 · Der Kochplan vergleicht freie Vorräte für einen Küchenbesuch. Verständlichkeit bei sehr vielen kleinen Ernten derselben Güte und bei belegtem Herd prüfen.
 
