@@ -47,6 +47,32 @@ def verify(log, folder):  # ↳ Ein vorhandenes Protokoll nur lesen und Änderun
     return result.stdout.strip(), len(required) * 2, end  # ↳ Erfolg erst nach sämtlichen Prüfungen des gewählten Modus melden.
 
 
+def supplemental(regular, additional):
+    """Erhalte die komplette Ausgabe. Markiere nur Wiederholungen aus einem früheren Lauf."""
+    def marker(line):
+        return line.partition(' · ')[0]
+
+    names = {marker(line) for line in regular if line.startswith('OK ')}
+    check(any(line.startswith('OK ') for line in additional), 'Zusatzlauf ohne Erfolgsmeldung')
+    check(not any(line.lstrip().startswith(('ERROR', 'SCRIPT ERROR', 'FEHLER', 'Unhandled exception')) for line in additional),
+          'Fehler im Zusatzlauf')
+    return [('Wiederholung · ' if line.startswith('OK ') and marker(line) in names else '') + line
+            for line in additional]
+
+
+def supplemental_checks():
+    primary = ['OK GARTEN · 2 Beete', 'OK HOF · fertig']
+    extra = ['Aufruf', 'OK GARTEN · 3 Beete', 'OK GARTEN 3D · sichtbar', 'OK NEU · a', 'OK NEU · b']
+    check(supplemental(primary, extra) == ['Aufruf', 'Wiederholung · OK GARTEN · 3 Beete', *extra[2:]],
+          'Wiederholung, ähnliche Meldung oder Dublette innerhalb eines Laufs falsch zugeordnet')
+    for bad in (['Nur Aufruf'], ['OK GARTEN · 4 Beete', '  SCRIPT ERROR: Gegenprobe']):
+        try:
+            supplemental(primary, bad)
+        except RuntimeError:
+            continue
+        raise RuntimeError('Ungültiger Zusatzlauf akzeptiert')
+
+
 def require_save(path):  # ↳ Nur eine wirklich gespeicherte Datei darf für die Wiederaufnahme zählen.
     check(path.is_file() and not path.is_symlink() and path.stat().st_size > 0, 'Der Spielstand unterwegs fehlt')  # ↳ Keine künstliche Ersatzdatei anlegen.
 
@@ -128,7 +154,13 @@ if __name__ == '__main__':  # ↳ Bestehende Logdatei oder echten Godot-Lauf wä
     source = parser.add_mutually_exclusive_group(required=True)  # ↳ Genau eine Datenquelle zulassen.
     source.add_argument('godot', type=Path, nargs='?')  # ↳ Bisherigen Aufruf mit dem Linux-Programm erhalten.
     source.add_argument('--protokoll', type=Path)  # ↳ Bereits aufgezeichnete Spielproben ohne Neubau prüfen.
-    args = parser.parse_args()  # ↳ Nur gültige Aufrufvarianten ausführen.
+    source.add_argument('--zusatzlauf', nargs=2, type=Path, metavar=('BISHER', 'ZUSATZ'))  # ↳ Ergänzt das unveränderte Vollprotokoll nach der Pflichtprüfung.
+    args = parser.parse_args()
+    supplemental_checks()
+    if args.zusatzlauf:
+        data = [path.read_text(encoding='utf-8-sig').splitlines() for path in args.zusatzlauf]
+        print(*supplemental(*data), sep='\n')
+        sys.exit(0)  # ↳ Nur gültige Aufrufvarianten ausführen.
     check(sys.platform.startswith('linux'), 'Unter Windows Spieltest.ps1 neben der EXE ausführen.')  # ↳ Die echte Paketprüfung bleibt verbindlich.
     with tempfile.TemporaryDirectory(prefix='Hof Probe ') as temp:  # ↳ Keine gespeicherten Höfe des Spielers verwenden.
         if args.protokoll:  # ↳ Gegenproben auf Basis vorhandener Nachweise.

@@ -41,6 +41,31 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende der Preisprüfung.
         return smallerQuote;  // ↳ Die Freigabe erfolgt weiterhin über den normalen Marktverkauf.
     }  // ↳ Ende der Teilmengenprüfung.
+    internal string ShopDealStock {get;private set;}="";  // ↳ Sichtbare Deckung der nächsten Abholung, ohne Buchung oder Reservierung.
+    void ReviewShopDeal(){  // ↳ Behält beim Nachschlagen eine bewusst gekürzte Ladung und den eingegebenen Preis bei.
+        var farm=V;int amount=App.Amount,stand=App.OfferId;var offerKey=askFor;string price=asking;  // ↳ Nur die Eingabe merken, kein Angebot übernehmen.
+        ShowOverview("deal");DealByEvening=true;  // ↳ Öffnet den bereits vorhandenen Vertragsplan für den einzelnen Abend.
+        detailReturn=(farm,"Zum Handel",()=>{  // ↳ Die allgemeine Menüsteuerung verwirft den Rückweg bei einem anderen Ziel.
+            App.Open("shop");App.Amount=amount;App.OfferId=stand;  // ↳ Der Handel prüft Verfügbarkeit und Tragkraft erneut.
+            askFor=offerKey;asking=price;  // ↳ Bei gewechselter Ware oder anderem Stand löscht der Handel den alten Wunschpreis.
+        });  // ↳ Die Auswahl löst keinen Verkauf aus.
+    }  // ↳ Ende des Sprungs zum Liefervertrag.
+    void ShopDeal(SupplyDeal d,int units){  // ↳ Vergleicht nur den ausgewählten Verkauf mit dem nächsten Vertragsabend.
+        var (stock,after,reduced)=V.DealSale(chosen,grade,units);  // ↳ Nutzt die echten freien Chargen in der Reihenfolge des Versands.
+        string when=d.Next==F.Day?"Heute Abend":$"Tag {d.Next} abends";  // ↳ Auch bei Teilabholung bleibt das vereinbarte Soll sichtbar.
+        T($"{when}   ·   {d.Units} × {Product(d.K)}",212,155,417,18,Ink,false,true);  // ↳ Zeigt Menge und Ware unabhängig von der aktuellen Auswahl.
+        T(DealMinimum(d.Grade)+"   ·   ohne künftige Ernte",212,182,417,16,Fade);  // ↳ Die Ernteprognose steht nur im Vertragsplan.
+        ShopDealStock=$"Bis dahin haltbar im Haus   ·   {stock} frei";  // ↳ Enthält weder fremde Reservierungen noch vorzeitig verderbende Ware.
+        T(ShopDealStock,640,155,353,16,Ink);  // ↳ Der freie Bestand ist keine automatische Sperre.
+        int gap=Math.Max(0,d.Units-after);  // ↳ Fehlmenge ohne weitere Einlagerungen.
+        string outlook=after<stock?$"Nach Verkauf {after}":"Für diesen Abend";  // ↳ Eine andere Kultur oder zu geringe Güte verändert die Deckung nicht.
+        string state=gap==0?"reicht aus":gap==1?"1 fehlt":$"{gap} fehlen";  // ↳ Nennt die noch fehlende Menge in Stück.
+        T($"{outlook}   ·   {state}",640,182,353,16,gap>0?Rust:Green);  // ↳ Der Hinweis löst keine Strafe aus.
+        if(reduced>0)Button(1001,147,178,43,$"Auf {reduced} kürzen",()=>App.Amount=reduced,size:16,control:"Verkaufsmenge kürzen",  // ↳ Ändert nur die Auswahl für Markt und Stand.
+            advice:"So bleibt die Deckung für diesen Abend erhalten. Prüfe spätere Termine im Vertrag.");  // ↳ Die Kürzung schützt keine späteren Zusagen.
+        NoticeLink(1189,147,201,43,"Vertrag prüfen",ReviewShopDeal,gap>0,size:16,  // ↳ Öffnet die laufende Zusage direkt in der Ansicht je Abend.
+            control:"Vorrat zum Vertrag",advice:"Prüfe alle Termine mit der erwarteten Ernte vor dem Verkauf.");  // ↳ Der Vertrag zeigt den aktuellen Stand ohne den unverbindlichen Verkauf.
+    }  // ↳ Ende der Vorratsanzeige.
     void Shop(){  // ↳ Definiert die Aktion Shop
         if(flowers!=null){FlowerWindow();return;}
         if(talk!=null){TalkWindow();return;}  // ↳ Führt den Zweig aus, wenn talk!=null
@@ -54,21 +79,22 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             App.Staff=staff;  // ↳ Setzt App.Staff auf staff
             App.Amount=V.TransportLimit(staff);  // ↳ Setzt App.Amount auf V.TransportLimit(staff)
         }  // ↳ Ende von SelectSeller
-        Modal(176,100,1248,697,$"{S.Village}     /     Tag {F.Day}     /     {Euro.Show(F.Money)}","Handel & Vorräte");  // ↳ Ruft Modal auf
-        ReturnButton(1081,102);  // ↳ Führt vom Vorrat zum zuvor gewählten Erntetag zurück.
+        int lift=V.Deal==null?0:64;  // ↳ Schafft nur bei laufender Zusage Raum über den unveränderten Warenlisten.
+        Modal(176,100-lift,1248,697+lift,$"{S.Village}     /     Tag {F.Day}     /     {Euro.Show(F.Money)}","Handel & Vorräte");  // ↳ Ruft Modal auf
+        ReturnButton(1081,102-lift);  // ↳ Führt vom Vorrat zum zuvor gewählten Erntetag zurück.
         bool showFlowers=S.Bouquet!=null||grade>=0&&Valley.CutFlower(chosen);
         string villageTitle=showFlowers?"Dorfhandel":F.World.Open==null?"Dorfhandel   ·   Preise":"Dorfhandel   ·   Anfrage";
-        NoticeLink(1021,141,showFlowers?149:289,41,villageTitle,()=>App.Open("village"),F.World.Open!=null,control:"Dorfhandel");
-        if(showFlowers)NoticeLink(1180,141,130,41,"Floristik",OpenFlowers,control:"Floristik",
+        NoticeLink(1021,141-lift,showFlowers?149:289,41,villageTitle,()=>App.Open("village"),F.World.Open!=null,control:"Dorfhandel");  // ↳ Rückt mit dem Fenstertitel über den Lieferbedarf.
+        if(showFlowers)NoticeLink(1180,141-lift,130,41,"Floristik",OpenFlowers,control:"Floristik",  // ↳ Hält den Zugang zur Floristik auf gleicher Höhe.
             advice:S.Bouquet==null?"Drei gleichwertige Stiele zum Strauß binden.":"Deinen Strauß prüfen, verkaufen oder lösen.");
         Button(211,214,78,36,"‹",()=>shopSeedPage--,  // ↳ Bietet „‹“ als Aktion an
             blocked:(shopSeedPage>0)?null:"Du bist am Anfang der Liste.",size:21,control:"Sortiment zurück");  // ↳ Übergibt (shopSeedPage>0)?null:"Du bist am Anfang…
         T($"Saatgut   {shopSeedPage+1} / {(Main.CropsList.Length+SeedRows-1)/SeedRows}",294,232,140,19,Ink,true,true);  // ↳ Ruft T auf
         Button(440,214,76,36,"›",()=>shopSeedPage++,  // ↳ Bietet „›“ als Aktion an
             blocked:((shopSeedPage+1)*SeedRows<Main.CropsList.Length)?null:"Es gibt keine weiteren Einträge.",size:21,control:"Sortiment weiter");  // ↳ Übergibt ((shopSeedPage+1)*SeedRows<Main.CropsList…
-        LinkButton(560,141,140,41,V.PendingPurchase==null?"Fachmarkt":V.Returning?"Rückgabe":"Abholung",()=>OpenStore(),false,control:"Fachmarkt");  // ↳ Ruft LinkButton auf
-        LinkButton(712,141,160,41,"Pflanzenbuch",()=>OpenPlant(Flora.Profiles[App.Crop].Ref));  // ↳ Ruft LinkButton auf
-        LinkButton(884,141,120,41,"Hofatlas",()=>OpenCatalog("sort.discovery"),false);  // ↳ Ruft LinkButton auf
+        LinkButton(560,141-lift,140,41,V.PendingPurchase==null?"Fachmarkt":V.Returning?"Rückgabe":"Abholung",()=>OpenStore(),false,control:"Fachmarkt");  // ↳ Ruft LinkButton auf
+        LinkButton(712,141-lift,160,41,"Pflanzenbuch",()=>OpenPlant(Flora.Profiles[App.Crop].Ref));  // ↳ Ruft LinkButton auf
+        LinkButton(884,141-lift,120,41,"Hofatlas",()=>OpenCatalog("sort.discovery"),false);  // ↳ Ruft LinkButton auf
         int i=0;  // ↳ Initialisiert i mit 0
         foreach(var key in Main.CropsList.Skip(shopSeedPage*SeedRows).Take(SeedRows).Append("compost")){  // ↳ Verarbeitet jedes key aus Main.CropsList.Skip(shopSeedPage*SeedRows)…
             int y=256+i++*39;  // ↳ Initialisiert y mit 256+i++*39
@@ -94,6 +120,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         NoticeLink(747,214,158,37,V.DueRoutes>0?$"Lieferungen · {V.DueRoutes}":"Lieferungen",()=>OpenFreight(),V.DueRoutes>0,control:"Lieferungen");  // ↳ Ruft NoticeLink auf
         var groups=SaleGroups();  // ↳ Die Vorauswahl und die Liste benutzen dieselbe Reihenfolge.
         if(grade>=0&&groups.All(g=>g.Key!=(chosen,grade))&&groups.Count>0){chosen=groups[0].Key.K;grade=groups[0].Key.Q;}  // ↳ Bei fehlender Beetkultur keine andere Ware anbieten.
+        ShopDealStock="";  // ↳ Nach Vertragsende bleibt kein Hinweis des vorherigen Besuchs stehen.
+        if(V.Deal is {} contract){  // ↳ Zeigt den Bedarf auch bei leerem Lager und einer fremden Auswahl.
+            int availableHere=grade>=0&&chosen==contract.K?Math.Min(V.FreeForSale(chosen,grade),V.TransportLimit(App.Staff)):0;  // ↳ Nur die heute auswählbare Menge prüfen.
+            ShopDeal(contract,availableHere>0?Math.Clamp(App.Amount,1,availableHere):0);  // ↳ Der Regler darunter verwendet dieselben Grenzen.
+        }  // ↳ Ohne Zusage bleibt die bisherige Darstellung erhalten.
         lotPage=Math.Clamp(lotPage,0,Math.Max(0,(groups.Count-1)/5));  // ↳ Setzt lotPage auf den begrenzten Wert aus (lotPage,0,Math.Max(0,(groups.Count-1)/5))
         i=0;  // ↳ Setzt i auf 0
         foreach(var group in groups.Skip(lotPage*5).Take(5)){  // ↳ Verarbeitet jedes group aus groups.Skip(lotPage*5).Take(5)

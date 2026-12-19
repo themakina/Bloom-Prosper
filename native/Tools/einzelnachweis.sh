@@ -5,7 +5,7 @@
 # bekommt einen neuen Namen. Ablauf und Regeln: TESTING.md, Abschnitt "Prüflauf nach einer Änderung am Spiel".
 #
 # Aufruf: GODOT=/pfad/zu/Godot_v4.8-stable_mono_linux.x86_64 \
-#         bash native/Tools/einzelnachweis.sh . <Name-Linux.txt> "<eine Zeile: was der Lauf zeigt und was offen ist>"
+#         bash native/Tools/einzelnachweis.sh . <Name-Linux.txt> "<eine Zeile mit Ergebnis und Grenzen>" [Zusatzproben]
 #         (sauberer Arbeitsbaum, .NET 11 SDK, Godot 4.8 .NET mit importiertem Projekt native/Tal, PowerShell 7)
 #
 # Danach in dieser Reihenfolge:
@@ -22,18 +22,49 @@ test -n "$GODOT" && test -x "$GODOT" || { echo "GODOT auf die ausführbare Datei
 command -v pwsh >/dev/null || { echo "PowerShell 7 für die Spielproben fehlt"; exit 1; }  # ↳ Vor den langen Prüfläufen auf die benötigte PowerShell hinweisen.
 test -z "$(git status --porcelain)" || { echo "Arbeitsbaum nicht sauber"; exit 1; }  # ↳ Ergänzt den aktuellen Ausdruck um test -z "$(git status --porcelain)"…
 OUT=docs/Weitental2/Tests31  # ↳ Setzt OUT auf docs/Weitental2/Tests31
-case "$NAME" in *-Linux.txt) ;; *) echo "Name muss auf -Linux.txt enden"; exit 1;; esac  # ↳ Ergänzt den aktuellen Ausdruck um case "$NAME" in *-Linux.txt) ;; *)…
+[[ "$NAME" =~ ^[[:alnum:]][[:alnum:]_.-]*-Linux[.]txt$ ]] || { echo "Nur einen Dateinamen mit Endung -Linux.txt angeben."; exit 1; }
+[[ "$NOTE" != *$'\n'* && "$NOTE" != *$'\r'* ]] || { echo "Beschreibung auf eine Zeile begrenzen."; exit 1; }
+shift 3
+declare -A requested=()
+for probe in "$@"; do
+  case "$probe" in
+    --regen|--mind|--geraeteprobe|--enterprise|--preiswege|--preisschutz|--regeln|--tal-regen|--tal-mind|--tal-kauf|--tal-betrieb|--tal-regeln|--wege) ;;
+    *) echo "Unbekannte Zusatzprobe $probe"; exit 1 ;;
+  esac
+  [[ ! -v requested[$probe] ]] || { echo "Doppelte Zusatzprobe $probe"; exit 1; }
+  requested[$probe]=1
+done
 test ! -e "$OUT/$NAME" || { echo "$OUT/$NAME gibt es schon. Ein vorhandenes Protokoll darf nicht neu geschrieben werden, wähle einen neuen Namen."; exit 1; }  # ↳ Ergänzt den aktuellen Ausdruck um test ! -e "$OUT/$NAME" || { echo…
 CODE=$(git rev-parse HEAD)  # ↳ Setzt CODE auf $(git rev-parse HEAD)
 HEAD1="Bloom & Prosper $(python3 -c "import json;print(json.load(open('docs/Hofgarten/Pruefstand.json'))['version'])") · $(date -u +%d.%m.%Y) · Linux x64 · .NET SDK $(dotnet --version)"  # ↳ Setzt HEAD1 auf "Bloom & Prosper $(python3 -c…
 W=$(mktemp -d)  # ↳ Setzt W auf $(mktemp -d)
 fail(){ echo "ABBRUCH: $*" >&2; exit 1; }  # ↳ Ruft fail auf.
-clean(){ ! grep -E '^(ERROR|FEHLER|Unhandled exception|SCRIPT ERROR)' "$1" >/dev/null || fail "Fehlerzeile in $1"; }  # ↳ Ruft clean auf.
+clean(){ ! grep -E '^[[:space:]]*(ERROR|FEHLER|Unhandled exception|SCRIPT ERROR)' "$1" >/dev/null || fail "Fehlerzeile in $1"; }  # ↳ Ruft clean auf.
 build(){ dotnet build "$@" > "$W/build.txt" 2>&1 || { cat "$W/build.txt"; fail "Build $*"; }; grep -E '^\s+[0-9]+ (Warning|Error)\(s\)' "$W/build.txt"; }  # ↳ Ruft build auf.
 kern(){ dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll "$@" > "$W/kern.txt" 2>&1 || { tail -20 "$W/kern.txt"; fail "Kern $*"; }; clean "$W/kern.txt"; grep '^OK ' "$W/kern.txt"; }  # ↳ Ruft kern auf.
 abhaengig(){ python3 -B native/Tools/abhaengigkeiten.py > "$W/abh.txt" 2>&1 || { cat "$W/abh.txt" >&2; fail "Abhängigkeiten"; }; cat "$W/abh.txt"; }  # ↳ Ruft abhaengig auf.
-spiel(){ BLOOM_TAL_QA=$(mktemp -d) timeout 900 "$GODOT" --headless --path native/Tal --fixed-fps 60 -- "$@" > "$W/spiel.txt" 2>&1 || { tail -20 "$W/spiel.txt"; fail "Spiel $*"; }; clean "$W/spiel.txt"; grep -E '^(Godot Engine|OK )' "$W/spiel.txt"; }  # ↳ Ruft spiel auf.
-# Fresh compile of both projects so that the log belongs to this commit.
+spiel(){ BLOOM_TAL_QA=$(mktemp -d "$W/hof.XXXXXX") timeout 900 "$GODOT" --headless --path native/Tal --fixed-fps 60 -- "$@" > "$W/spiel.txt" 2>&1 || { tail -20 "$W/spiel.txt"; fail "Spiel $*"; }; clean "$W/spiel.txt"; grep -E '^(Godot Engine|OK )' "$W/spiel.txt"; }  # ↳ Ruft spiel auf.
+# Jede Zusatzprobe nutzt denselben Build und muss für sich fehlerfrei sein.
+extra(){
+  local task="$1"
+  case "$task" in
+    --wege)
+      echo 'dotnet run --project native/Tools/Wegprobe -c Release'
+      dotnet run --project native/Tools/Wegprobe -c Release > "$W/wege.txt" 2>&1 || { tail -20 "$W/wege.txt"; fail "Wegprobe"; }
+      clean "$W/wege.txt"
+      grep '^OK Wegprobe ' "$W/wege.txt" ;;
+    --tal-*)
+      local mode=--tal-check
+      if [[ "$task" == --tal-regen ]]; then mode=--tal-bench; fi
+      echo 'BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 --' "$mode" "$task"
+      spiel "$mode" "$task"
+      grep -q '^OK ' "$W/spiel.txt" || fail "Keine Erfolgsmeldung für $task" ;;
+    *)
+      echo 'dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll' "$task"
+      kern "$task" ;;
+  esac
+}
+# Frischer Build für den geprüften Commit.
 rm -rf native/TalTests/bin native/TalTests/obj native/TalCore/bin native/TalCore/obj native/Tal/.godot/mono/temp  # ↳ Ergänzt den aktuellen Ausdruck um rm -rf native/TalTests/bin…
 {  # ↳ Beginn von Block oder Ausdruck
   echo "$HEAD1"; echo "Spielcode $CODE"  # ↳ Gibt "$HEAD1"; echo "Spielcode $CODE" aus.
@@ -52,8 +83,15 @@ rm -rf native/TalTests/bin native/TalTests/obj native/TalCore/bin native/TalCore
   build native/Tal -m:1 -v:q  # ↳ Ergänzt den aktuellen Ausdruck um build native/Tal -m:1 -v:q
   spiel --tal-check  # ↳ Ergänzt den aktuellen Ausdruck um spiel --tal-check
   pwsh -NoProfile -File native/TalTests/Test-Weitental.ps1 -Spielprotokoll "$W/spiel.txt" || fail "Pflichtproben beim Spielbeginn"  # ↳ Vor dem Überschreiben des Protokolls die gemeinsamen Paketmarker prüfen.
-  # Third run since PR 10 (Zucht-Linux.txt): all help targets, one OK line, about 15 s.
+  # Derselbe Hofzustand darf auf beiden Schriftgrößen keine Hilfefehler erzeugen.
   spiel --tal-check --tal-hilfeziele  # ↳ Ergänzt den aktuellen Ausdruck um spiel --tal-check --tal-hilfeziele
 } > "$W/$NAME"  # ↳ Ergänzt den aktuellen Ausdruck um } > "$W/$NAME"
-cp "$W/$NAME" "$OUT/$NAME"  # ↳ Ergänzt den aktuellen Ausdruck um cp "$W/$NAME" "$OUT/$NAME"
+for probe in "$@"; do
+  extra "$probe" > "$W/zusatz.txt"
+  python3 -B native/Tools/spieltest_probe.py --zusatzlauf "$W/$NAME" "$W/zusatz.txt" >> "$W/$NAME"
+done
+test "$(git rev-parse HEAD)" = "$CODE" && test -z "$(git status --porcelain)" || fail "Geänderter Stand während des Prüflaufs"
+# Niemals einen anderen, inzwischen beendeten Lauf überschreiben.
+(set -o noclobber; cat "$W/$NAME" > "$OUT/$NAME")
+rm -rf -- "$W"
 echo "Nachweis geschrieben für $CODE"; wc -l "$OUT/$NAME"  # ↳ Gibt "Nachweis geschrieben für $CODE"; wc -l… aus.

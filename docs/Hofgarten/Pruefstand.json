@@ -1343,19 +1343,27 @@
           "results": "3aed868bef577fe665395029de1adc259bafefdc0a3f753e32f9c78d43fae134"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "767fb2af8b044488bb7cec2ac870b69f05efb5bb2d6056306e52626d077d2324",
+      "results": "36d25b4787cc28d36705fb99d08fc49ec223b52191f8f6e84e3dea25a5316dac",
+      "supplement": [
+        "Farbwahl-Linux.txt"
+      ],
+      "parallel": {
+        "Farbwahl-Linux.txt": {
+          "platform": "Linux",
+          "code": "5cd9480d7178e1ee4a679cf603b244d2b136107f6402e0fa367037dae3a8b7a8",
+          "results": "895f4ef2aa2527c24b96eb7e299b24e20fed55dea635fb47c5505936ec84f473"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "767fb2af8b044488bb7cec2ac870b69f05efb5bb2d6056306e52626d077d2324",
-  "results": "36d25b4787cc28d36705fb99d08fc49ec223b52191f8f6e84e3dea25a5316dac",
+  "code": "d7da80ac2d04f55125bc160758864366bcef33eba14ff05589ac9879834e872f",
+  "results": "df834ab914685beb07a86831e5ba4705e5ce6b096b870370159d4c12980d9eae",
   "supplement": [
-    "Farbwahl-Linux.txt"
-  ],
-  "parallel": {
-    "Farbwahl-Linux.txt": {
-      "platform": "Linux",
-      "code": "5cd9480d7178e1ee4a679cf603b244d2b136107f6402e0fa367037dae3a8b7a8",
-      "results": "895f4ef2aa2527c24b96eb7e299b24e20fed55dea635fb47c5505936ec84f473"
-    }
-  }
+    "Hofbedarf-Linux.txt"
+  ]
 }

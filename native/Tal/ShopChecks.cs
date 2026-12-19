@@ -85,6 +85,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
         decimal balance=V.F.Money;LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ladestand und Zahlung müssen bestehen bleiben.
         Crop="radish";Density=0;SwitchTool("sow");yield return 0;Hit("Saatplan öffnen");yield return 0;  // ↳ Eine fremde Saatwahl darf den Merkzettel nicht ersetzen.
         Must(V.ReviewSowing().Demand is {Free:1,Ordered:6,Missing:0}&&!Ui.HasAction("Aussaat freigeben")&&!Ui.HasAction("Saatliste prüfen"),"Teilabholung vor Freigabe");  // ↳ Weder neu bestellen noch vorzeitig säen.
+        var partial=ValleyStore.Encode(V);  // ↳ Behält die bisherige Probe mit freier Fläche als unabhängige Fortsetzung.
+        foreach(var frame in OccupiedSeedChecks(left,right,balance))yield return frame;  // ↳ Prüft die gleiche Bestellung mit belegtem Ziel.
+        LoadWorld(ValleyStore.Decode(partial));yield return 0;  // ↳ Kehrt zum unberührten Zwischenstand nach der ersten Fahrt zurück.
+        SwitchTool("sow");yield return 0;Hit("Saatplan öffnen");yield return 0;  // ↳ Setzt die reguläre Abholung über den bekannten Weg fort.
         Hit("Transport und Ausgabe");yield return 0;  // ↳ Öffnet den Fachmarkt über den gemerkten Saatplan.
         Must(Ui.HasAction("Nutzung bulk.pea")&&Ui.HasAction("Abholung starten"),"Noch offene Sechserpackung im Fachmarkt");  // ↳ Die Einzelportion ist bereits am Hof.
         Hit("Nutzung bulk.pea");yield return 0;  // ↳ Der Artikel muss unmittelbar zum richtigen Bereich zurückführen.
@@ -96,6 +100,31 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.F.Find(right) is {Crop:"pea",Density:1}&&V.F.Find(left)?.Crop==""&&V.FreeSeed("pea")==1&&V.F.Money==balance,"Teilabholung und Saatrest");  // ↳ Die freie Einzelportion bleibt am Hof.
         GD.Print("OK SAATREST 3D · Einzelportion am Hof, offene Sechserpackung, Rückweg, zweite Abholung, zweimal geladen und nur rechts gesät");  // ↳ Kennzeichnet die vollständige Rückkehr.
     }  // ↳ Ende der Probe nach Teilabholung.
+    IEnumerable<int> OccupiedSeedChecks(int left,int right,decimal balance){  // ↳ Verbindet die Teilabholung mit einer zwischenzeitlich anderen Kultur.
+        phase="Belegter Saatplan";Open("");  // ↳ Verlässt den Merkzettel ohne Freigabe.
+        V.F.Seeds["radish"]=6;  // ↳ Stellt Saat für die konkurrierende Nutzung des großen Bereichs bereit.
+        Must(V.Order("sow",V.By(right)!.At,"radish",0).Ok,"Andere Kultur auf der gemerkten Fläche");Drain();  // ↳ Belegt das rechte Beet vor der zweiten Abholung.
+        var occupied=ValleyStore.Encode(V);  // ↳ Sichert die offene Bestellung zusammen mit der neuen Kultur.
+        LoadWorld(ValleyStore.Decode(occupied));yield return 0;SwitchTool("sow");yield return 0;Hit("Saatplan öffnen");yield return 0;  // ↳ Prüft den Weg nach dem Laden.
+        Must(V.ReviewSowing().Block.Contains("belegt")&&!Ui.HasAction("Aussaat freigeben")&&!Ui.HasAction("Saatliste prüfen"),"Belegtes Ziel sperrt Kauf und Aussaat");  // ↳ Nur die bezahlte Abholung bleibt sinnvoll.
+        Must(V.OrderedSeed("pea")==6&&V.OrderedSeed("radish")==0&&V.OrderedSeed("compost")==0,"Restmenge ohne fremde Artikel");  // ↳ Rechnet nur die offene Erbsenpackung in Saatportionen um.
+        Must(Ui.HasAction("Transport und Ausgabe"),"Bezahlte Saat bei belegter Fläche unerreichbar");  // ↳ Die Sperre der Fläche darf den Weg zur Ausgabe nicht abschneiden.
+        Hit("Transport und Ausgabe");yield return 0;Hit("Nutzung bulk.pea");yield return 0;  // ↳ Folgt der noch offenen Sechserpackung zurück zum Saatplan.
+        Must(Selected==right&&Crop=="pea"&&Density==1&&V.F.Money==balance&&!V.Busy&&!Ui.HasAction("Aussaat freigeben"),"Rückkehr zur belegten Fläche ohne Auftrag");  // ↳ Kein Ersatzbeet und keine zweite Zahlung.
+        LoadWorld(Valley.Create(264));yield return 0;SwitchTool("sow");yield return 0;  // ↳ Ein anderer Hof darf die Auswahl nicht erben.
+        Must(V.Diary.Sowing==null&&V.PendingPurchase==null&&Selected==0&&!Ui.HasAction("Saatplan öffnen")&&!Ui.HasAction("Transport und Ausgabe"),"Kein Saatplan auf fremdem Hof");  // ↳ Verlangt die hofeigene Auswahl.
+        LoadWorld(ValleyStore.Decode(occupied));yield return 0;SwitchTool("sow");yield return 0;Hit("Saatplan öffnen");yield return 0;  // ↳ Lädt wieder den Hof mit dem belegten Ziel.
+        Hit("Transport und Ausgabe");yield return 0;Hit("Abholung starten");Drain();yield return 0;  // ↳ Erst dieser ausdrückliche Auftrag holt die Restmenge ab.
+        SwitchTool("sow");yield return 0;Hit("Saatplan öffnen");yield return 0;  // ↳ Der ursprüngliche Bereich bleibt trotz vollständiger Lieferung belegt.
+        Must(!Ui.HasAction("Transport und Ausgabe")&&!Ui.HasAction("Aussaat freigeben")&&V.FreeSeed("pea")==7&&V.F.Find(left)!.Crop=="","Keine automatische Ersatzfläche");  // ↳ Bezahlt und geliefert bedeutet keine Aussaat.
+        Hit("Anderes Beet wählen");yield return 0;  // ↳ Verlässt den gesperrten Saatplan über den Weg zur Auswahl.
+        Must(Tool=="look"&&Panel==""&&Crop=="pea"&&Density==1&&V.Diary.Sowing?.Site==right&&!V.Busy,"Beetwechsel wartet auf eine ausdrückliche Auswahl");  // ↳ Der nächste Klick löst keine Aussaat aus.
+        Inspect(left,true);yield return 0;Hit("Saatgut wählen");yield return 0;Hit("Saatgut nachkaufen");yield return 0;  // ↳ Wählt den freien Bereich ausdrücklich mit der gemerkten Kultur.
+        Must(V.Diary.Sowing is {Crop:"pea",Density:1} plan&&plan.Site==left&&V.ReviewSowing().Demand?.Required==2&&!V.Busy,"Neuer Flächenbedarf mit altem Abstand");  // ↳ Die kleinere Teilfläche braucht zwei Portionen.
+        Hit("Aussaat freigeben");Drain();yield return 0;  // ↳ Erteilt den neuen Auftrag erst nach der Prüfung.
+        Must(V.F.Find(right)?.Crop=="radish"&&V.F.Find(left) is {Crop:"pea",Density:1}&&V.FreeSeed("pea")==5&&V.F.Money==balance&&V.PendingPurchase==null,"Bereich neu gewählt und einmal bezahlt");  // ↳ Prüft Saatverbrauch, Belegung und Kasse.
+        GD.Print("OK SAATUMWEG 3D · belegtes Ziel, Restabholung, Hofwechsel und freie Teilfläche erst nach neuer Wahl mit gemerktem Abstand gesät");  // ↳ Belegt die gesonderte Fortsetzung mit aktivem Flächenschutz.
+    }  // ↳ Ende der Probe zur belegten Teilfläche.
     IEnumerable<int> SmallerMarketChecks(){  // ↳ Prüft die Auswahl im echten Handelsfenster vor der Freigabe.
         phase="Teilmenge am Dorfmarkt";  // ↳ Ordnet mögliche Bedienfehler dem richtigen Fenster zu.
         foreach(int n in new[]{0,3,1,2}){  // ↳ Prüft fehlenden, vollen und knapp ausreichenden Etat.

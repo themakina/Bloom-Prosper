@@ -45,7 +45,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var region=F.World;  // ↳ Initialisiert region mit F.World
         var o=region.Open;  // ↳ Initialisiert o mit region.Open
         Modal(200,88,1200,708,$"{S.Village}     /     Tag {F.Day}     /     {Euro.Show(F.Money)}","Dorfhandel");  // ↳ Ruft Modal auf
-        LinkButton(926,124,187,42,"Zum Handel",()=>App.Open("shop"));  // ↳ Ruft LinkButton auf
+        LinkButton(926,124,187,42,"Zum Handel",detailReturn is {} link&&link.Farm==V?link.Back:()=>App.Open("shop"));  // ↳ Nach der Vorratsprüfung die gekürzte Menge erhalten, sonst wie gewohnt den Handel öffnen.
         LinkButton(1128,124,170,42,"Hofbuch",()=>App.Open("ledger"));  // ↳ Ruft LinkButton auf
         DrawLine(new(804,218),new(804,762),Line,1.5f);  // ↳ Ruft DrawLine auf
         ChoiceButton(235,211,118,41,"Anfragen",()=>dealView=false,!dealView,control:"Kaufanfragen");  // ↳ Ruft ChoiceButton auf

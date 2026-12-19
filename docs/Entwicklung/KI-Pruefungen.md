@@ -86,6 +86,14 @@ Zweimal laufen Pflanzenrat, Sitzplatz und Morgenrunde mit festen Beispielen. Das
 
 Der Test mit `--geraeteprobe` prüft 1.399, 1.400 und 1.401 ms. Für die echte Fensterprobe zusätzlich zu `--tal-check --tal-modell=8091:gemma-4-e2b-it` den Schalter `--tal-geraeteprobe` angeben. Die [Ergebnisse](../Weitental2/Tests31/Geraeteprofil-Linux.txt) trennen den kontrollierten Test von der CPU-Messung mit dem unten beschriebenen Server unter Linux. Werte unter paralleler Testlast sind keine Prognose für einen anderen Rechner.
 
+Im [Test mit kontrolliertem Dienst](../Weitental2/Tests31/Hofbedarf-Linux.txt) endet die erste Anfrage bei einem Dienstlimit von einer Sekunde. Bei 60 Sekunden im Profil bleiben für den Prüfauftrag sechs Sekunden einschließlich Wartezeit. Nach drei gültigen verspäteten Antworten und einer Zeitüberschreitung zeigt F1 den Abbruchgrund. Die Teilreihe liefert keine Empfehlung. F1 startet keine weitere Anfrage.
+
+### Wie wird der Median gemessen?
+
+Bei einer geraden Anzahl zählt der Mittelwert der beiden mittleren sortierten Werte, sonst der mittlere Messwert. Erst die Anzeige rundet. **OK MESSMEDIAN** prüft ohne Modell die Reihen 1/4, 1/4/10 und 1/2/3/8/9/10 mit 2,5 s, 4,0 s und 5,5 s. Bei 420 und 421 Spielminuten ergibt sich 420,5.
+
+Für den Vergleich alter Messprotokolle gilt eine Einschränkung. Bei **OK ECHTMODELL 3D** mit fünf Vergleichen und einem Gespräch stand der vierte Wert der sortierten Sechserreihe für den Median. Die beiden gemeinsam gemessenen Tagesentscheide zählen separat. Auch ältere Ausgaben von **OK EINGABE**, Zeitprobe des Grundspiels und Balance wählten bei gerader Anzahl den oberen mittleren Wert. Ohne Einzelwerte lässt sich der Median nicht nachrechnen. Die Rangwerte p50, p95 und p99 bleiben unverändert.
+
 ### Vergleich mit laufender Vorschau
 
 [Spielcode a7476e1a](https://github.com/themakina/Bloom-Prosper/commit/a7476e1a87478987e935c8e19fb05dc1cd3c28a7cbe36c0f07bce50f84d3a59c) · Linux, CPU, Gemma 4 E2B im unten beschriebenen kleinen Profil auf Port 8091. Parallel lief die Chromium-Probe mit Softwaregrafik. Beim Gerätebenchmark blieb keine der sechs Antworten unter der Frist von 1,4 Sekunden. Die Empfehlung war daher die klassische Auswahl oder ein kleineres Modell. Die acht regulären Anfragen im Spiel hatten eigene Fristen. Die Tagesnachfrage fiel einmal auf die klassische Entscheidung zurück. Im getrennten Kernlauf mit längeren Fristen waren alle 28 Antworten formal gültig und die vier fachlichen Referenzentscheidungen korrekt. Die übrigen Antworten haben keinen allgemeinen Richtigkeitsnachweis. Die Ergebnisse sind keine Messung auf einem Windows-Laptop.

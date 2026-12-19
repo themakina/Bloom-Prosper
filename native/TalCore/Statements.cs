@@ -24,6 +24,8 @@ public sealed record EarningsReport(int From,int To,decimal Revenue,decimal Othe
     decimal Losses,decimal IdleLabour,AmountLine[] Running,decimal Depreciation,decimal Disposal,decimal Interest,  // ↳ Übernimmt Losses vom Typ decimal
     decimal Invested,decimal StockChange,decimal Funding,decimal CashChange,decimal Cash)  // ↳ Übernimmt Invested vom Typ decimal
 {  // ↳ Beginn von EarningsReport
+    public int? FarmSquareMetres{get;init;}  // ↳ Eigene Grundstücke einschließlich Gebäuden und Wegen bei gleichbleibender Hoffläche.
+    public decimal? ResultPerSquareMetre=>FarmSquareMetres is >0?Result/FarmSquareMetres:null;  // ↳ Teilt das Periodenergebnis vor jeder Anzeigerundung und lässt eine fehlende Fläche offen.
     public decimal Goods=>CostOfSales.Sum(x=>x.Amount);  // ↳ Goods liefert die Summe für CostOfSales
     public decimal Contribution=>Revenue-Goods-Wage;  // ↳ Contribution liefert Revenue-Goods-Wage
     public decimal Overheads=>Running.Sum(x=>x.Amount);  // ↳ Overheads liefert die Summe für Running
@@ -100,9 +102,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int first=FirstBookDay(days);  // ↳ Initialisiert first mit FirstBookDay(days)
         decimal revenue=0,other=0,labour=0,assigned=0,wage=0,losses=0,wear=0,disposal=0,interest=0,invested=0,stocked=0,gone=0,funding=0,cash=0;  // ↳ Legt revenue, other, labour, assigned, wage, losses, wear, disposal, interest, invested, stocked, gone, funding, cash vom Typ decimal an
         Dictionary<string,decimal> goods=[],running=[];  // ↳ Legt goods, running vom Typ Dictionary<string,decimal> an
+        bool stableArea=true;  // ↳ Ein Kauf ohne genaue Uhrzeit verhindert die zeitanteilige Zuordnung im ganzen gewählten Zeitraum.
         for(int day=first;day<=F.Day;day++){  // ↳ Wiederholt den Schritt, solange day<=F.Day
             var log=LogOf(day);  // ↳ Initialisiert log mit LogOf(day)
             var row=CostRow(day,false);  // ↳ Initialisiert row mit CostRow(day,false)
+            if(log==null||log.Expense.ContainsKey("Grundstücke")||row?.Invested.ContainsKey("Grundstücke")==true)stableArea=false;  // ↳ Fehlende Tagesbücher und Grundstückskäufe getrennt vom Ergebnis prüfen.
             if(log!=null){  // ↳ Führt den Zweig aus, wenn log!=null
                 foreach(var (name,value) in log.Income)  // ↳ Setzt Earnings fort
                     if(SalesAccounts.Contains(name))revenue+=value;else other+=value;  // ↳ Ergänzt revenue um value, falls SalesAccounts.Contains(name)
@@ -130,8 +134,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Zählschleife
         AmountLine[] Rows(Dictionary<string,decimal> values)=>values.Where(p=>p.Value!=0).Select(p=>new AmountLine(p.Key,p.Value))  // ↳ Definiert die lokale Funktion Rows
             .OrderByDescending(x=>x.Amount).ThenBy(x=>x.Name,StringComparer.Ordinal).ToArray();  // ↳ Ergänzt die Argumente von values.Where(p=>p.Value!=0)…
+        int parcels=S.Land.Count(p=>p.Owner==0);  // ↳ Mehrere Käufe eines Tages können in einer einzigen Anlagenzeile stehen.
+        bool earlierLand=false;  // ↳ Die kostenlose Startparzelle braucht keinen Kaufbeleg.
+        foreach(var asset in Books.Assets)if(asset.Kind=="land"){  // ↳ Nur Grundstücke verändern die Hoffläche, nicht das Anlegen oder Teilen von Beeten.
+            if(asset.Day>=first)stableArea=false;else earlierLand=true;  // ↳ Auch bei einer übernommenen Eröffnungsbilanz ist die frühere Nutzungsdauer unbekannt.
+        }  // ↳ Ende der Prüfung der Grundstückszugänge.
+        int? area=stableArea&&parcels>0&&earlierLand==(parcels>1)?parcels*ParcelArea:null;  // ↳ Erweiterte Höfe brauchen einen früheren Grundstücksnachweis.
         return new(first,F.Day,revenue,other,Rows(goods),wage,losses,labour-assigned-wage,Rows(running),wear,disposal,interest,  // ↳ Liefert eine neue Instanz mit (first,F.Day,revenue,other,Rows(goods)…
-            invested,stocked-gone,funding,cash,F.Money);  // ↳ Übergibt invested
+            invested,stocked-gone,funding,cash,F.Money){FarmSquareMetres=area};  // ↳ Verknüpft das Ergebnis und die belegbare Hoffläche derselben Periode.
     }  // ↳ Ende von Earnings
 
     public BalanceSheet Balance(){  // ↳ Definiert Balance mit Rückgabetyp BalanceSheet

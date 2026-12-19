@@ -293,7 +293,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         string F(double s)=>s.ToString("0.0",System.Globalization.CultureInfo.InvariantCulture);  // ↳ Definiert die lokale Funktion F
         GD.Print($"OK ECHTMODELL 3D · {name} · Port {port} · Geräteprofil im Fenster gespeichert und zurückgenommen · {gate.Replace("   ·   "," · ")} · {asked} Anfragen aus den Spielfenstern, "+  // ↳ Gibt $"OK ECHTMODELL 3D · {name} ·… aus
             $"{local} vom Modell beantwortet, {changed} anders als die Kernregel, {fallen.Count} Rückfall{(fallen.Count>0?" ("+string.Join(", ",fallen)+")":"")} · "+  // ↳ Ergänzt die Argumente von GD.Print
-            $"zwei Tagesentscheide in {F(dawnSeconds)} s neben dem laufenden Spiel · Vergleiche und Gespräch Median {F(sorted[sorted.Length/2])} s, Maximum {F(sorted[^1])} s · "+  // ↳ Ergänzt die Argumente von GD.Print
+            $"zwei Tagesentscheide in {F(dawnSeconds)} s neben dem laufenden Spiel · Vergleiche und Gespräch Median {F(Measures.MedianOfSorted(sorted))} s, Maximum {F(sorted[^1])} s · "+  // ↳ Mittelt bei sechs Einzelzeiten den dritten und vierten Wert und weist das Maximum getrennt aus.
             $"Beetprognose {care}, Verkaufstour {Euro.Show(quoted)} nach Laden, Aussprache {answer.Choice} · Kasse, Lager, Protokoll und Spielstand stimmen");  // ↳ Ergänzt die Argumente von GD.Print
     }  // ↳ Ende von MindLiveChecks
 }  // ↳ Ende von Main

@@ -64,6 +64,14 @@ dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --regen
 BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-bench --tal-regen
 ```
 
+Du kannst Zusatzproben direkt an den vollständigen Linux-Lauf anhängen. Der nächste Aufruf ist ein Beispiel für Garten und Spielhilfe.
+
+```sh
+bash native/Tools/einzelnachweis.sh . Gartenhilfe-Linux.txt "Garten und Hilfeziele unter Linux, Windows offen." --regen --tal-regen --wege
+```
+
+Für den Kern sind `--regen`, `--mind`, `--geraeteprobe`, `--enterprise`, `--preiswege`, `--preisschutz` und `--regeln` verfügbar. Der Client kennt `--tal-regen`, `--tal-mind`, `--tal-kauf`, `--tal-betrieb` und `--tal-regeln`. Mit `--wege` vergleichst du auch die Hilfeziele nach dem Laden. Jede Probe darf nur einmal in der Liste stehen. Das Skript prüft zuerst die Pflichtmeldungen im unveränderten Vollprotokoll. Zusätzliche Ergebnisse bleiben vollständig lesbar. Meldungen, deren Kennung bereits in einem vorigen Lauf vorkommt, erhalten den Zusatz „Wiederholung“. Doppelte Meldungen innerhalb derselben Probe bleiben für die Registerprüfung sichtbar.
+
 1. **Spielcode.** Den aktuellen Stand von `main` einarbeiten und den Spielcode committen. Dieser Commit ist der `code` des Laufs.
 2. **Protokoll.** Im sauberen Arbeitsbaum `bash native/Tools/einzelnachweis.sh . <Name>-Linux.txt "<Beschreibung>"` ausführen. Das Skript prüft zuerst das [Abhängigkeitsregister](docs/Hofgarten/ABHAENGIGKEITEN.md), übersetzt frisch und schreibt den vollständigen Kernlauf, den vollständigen Clientlauf und alle Hilfeziele nach `docs/Weitental2/Tests31`. Einen vorhandenen Namen lehnt es ab. Das Protokoll allein committen, dieser Commit ist `results`.
 3. **Prüfstand und Belege.** `python3 -B native/Tools/pruefstand_eintragen.py . <code> <results> <Name>-Linux.txt` verschiebt den bisherigen Lauf ins Archiv und trägt den neuen ein. In [register3d.py](native/Tools/register3d.py) unter `LOG` die Belegarten des Pakets auf das neue Protokoll stellen. Neue Belegarten kommen in `PROBE_TYPES` und `EVIDENCE`, neue Belege mit eindeutigem Schlüssel in die [Nachweise](docs/Hofgarten/Nachweise.psv).

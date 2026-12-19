@@ -203,7 +203,7 @@ internal static class RealModelTests  // ↳ Definiert die Klasse RealModelTests
     static string Short(string label)=>label.Split(" · ")[0];  // ↳ Short liefert label.Split(" · ")[0]
     static double Median(IEnumerable<double> values){  // ↳ Definiert Median mit Rückgabetyp double
         var list=values.OrderBy(x=>x).ToArray();  // ↳ Initialisiert list mit ein Array aus values.OrderBy(x=>x)
-        return list.Length==0?0:list.Length%2==1?list[list.Length/2]:(list[list.Length/2-1]+list[list.Length/2])/2;  // ↳ Liefert je nach list.Length==0 entweder 0 oder list.Length%2=…
+        return list.Length==0?0:Measures.MedianOfSorted(list);  // ↳ Nutzt im Kern dieselbe Medianregel wie im Spielfenster und behält die bisherige Leerfallanzeige.
     }  // ↳ Ende von Median
 
     static async Task Matrix(ModelEndpoint device,bool brief){  // ↳ Definiert Matrix mit Rückgabetyp Task

@@ -1,17 +1,17 @@
 # Registerprüfung · 1.3.0.0 · 2026-12-18
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...767fb2af8b044488bb7cec2ac870b69f05efb5bb2d6056306e52626d077d2324) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/36d25b4787cc28d36705fb99d08fc49ec223b52191f8f6e84e3dea25a5316dac) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.3.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...d7da80ac2d04f55125bc160758864366bcef33eba14ff05589ac9879834e872f) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/df834ab914685beb07a86831e5ba4705e5ce6b096b870370159d4c12980d9eae) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.3.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 490 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.3.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 8362 |
+| Roslyn-Einträge | 4231 | 8383 |
 | Eigene Unterfunktions-IDs | 168 | 707 |
 | Themen mit eigener Untergliederung | 59 | 92 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 689, neu 4260, nicht zugeordnet 22, verschoben und geändert 11, Überarbeitet 51. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 691, neu 4281, nicht zugeordnet 22, verschoben und geändert 11, Überarbeitet 51. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,8 +19,8 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 836 | 95 | 123 / 194 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 1431 | 115 | 95 / 223 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Hud | 396 / 838 | 95 | 123 / 194 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
+| Valley | 551 / 1433 | 115 | 95 / 223 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 137 | 17 | 45 / 60 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -39,6 +39,8 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 10. **BP-121 · Dauerhafter Mechanik-Audit** · Die weiteren Themen fachlich teilen, ältere Belege neu bewerten und die noch offenen Bedienwege einzeln durchspielen.
 
 ## Befunde und Grenzen
+
+- [Hoffläche, Vertragsvorrat, Saatplan und Gerätehilfe](https://github.com/themakina/Bloom-Prosper/blob/df834ab914685beb07a86831e5ba4705e5ce6b096b870370159d4c12980d9eae/docs/Weitental2/Tests31/Hofbedarf-Linux.txt) · Bei Zukauf entfällt der Quotient für den betroffenen Zeitraum. Die Verkaufsvorschau schützt auf Wunsch den nächsten Abend. Belegte Saatziele lassen bezahlte Restmengen erreichbar. F1 erklärt den Abbruch der Geräteprobe. Testdienst und Rechenprobe belegen keine echte Modelllaufzeit.
 
 - [Farben, Sitzplatzwahl und sichere Zusagen](https://github.com/themakina/Bloom-Prosper/blob/895f4ef2aa2527c24b96eb7e299b24e20fed55dea635fb47c5505936ec84f473/docs/Weitental2/Tests31/Farbwahl-Linux.txt) · Linux, Spielcode `5cd9480d7178` · integriert in `767fb2af8b04`. Die zuletzt bezahlten Farbtöne bleiben bis zum Laden nach Objektteil getrennt. Die Sitzplatzprüfung behält die zweite Lage und respektiert eine eigene Wahl. Die Erntefrist schließt den noch nötigen Brunnenweg ein. Änderungen beider Verkaufsbelege nach Versand oder Laden verhindern die Auszahlung. Plausible gemeinsame Änderungen vor dem ersten Laden bleiben bei fehlenden historischen Daten offen. Die Sitzplatzprobe verwendet einen Prüfdienst. Windows und persönliche Sichtprüfung bleiben gesonderte Abnahmen.
 

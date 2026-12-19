@@ -12,6 +12,8 @@ internal static class DeviceBenchmarkTests  // ↳ Prüft die Geräteprobe ohne 
         public readonly ConcurrentQueue<string> Calls = new();  // ↳ Zählt nur tatsächlich beim Dienst eingegangene Aufträge.
         public readonly TaskCompletionSource Started = new(TaskCreationOptions.RunContinuationsAsynchronously);  // ↳ Signalisiert den Beginn eines laufenden Auftrags.
         public readonly TaskCompletionSource Stopped = new(TaskCreationOptions.RunContinuationsAsynchronously);  // ↳ Bestätigt den Abbruch im Dienst.
+        public int TimeoutAt;  // ↳ Bricht genau die gewählte Dienstfrage mit einem simulierten Zeitlimit ab.
+        public int RequestLimit;  // ↳ Hält nur die technische Grenze des letzten Testaufrufs fest.
         public int InvalidAt;  // ↳ Mischt eine einzelne unzulässige Auswahl unter gültige Antworten
         public bool Invalid, Offline, Hold;  // ↳ Simuliert eine unzulässige Wahl, einen Dienstausfall oder einen wartenden Auftrag.
         long now;  // ↳ Startet die Messuhr bei null Millisekunden.
@@ -19,6 +21,8 @@ internal static class DeviceBenchmarkTests  // ↳ Prüft die Geräteprobe ohne 
         public async Task<string> Complete(ModelQuery request, CancellationToken token)  // ↳ Ersetzt allein den Modellserver, der echte Dienst prüft die Antwort.
         {  // ↳ Beginn einer einzelnen Testantwort.
             Calls.Enqueue(request.Action);  // ↳ Hält die Reihenfolge der Modellaufträge fest.
+            RequestLimit=request.Device.Seconds;  // ↳ Vergleicht die im Auftrag verwendete Frist mit der Anzeige.
+            if(Calls.Count==TimeoutAt)throw new OperationCanceledException();  // ↳ Simuliert ein Zeitlimit ohne Benutzerabbruch und ohne echte Modelllast.
             Started.TrySetResult();  // ↳ Erlaubt einen gezielten Abbruch erst nach Auftragsbeginn.
             if (Hold)  // ↳ Hält den Auftrag bis zur Weitergabe des Abbruchs offen.
             {  // ↳ Beginn des wartenden Auftrags.
@@ -53,6 +57,10 @@ internal static class DeviceBenchmarkTests  // ↳ Prüft die Geräteprobe ohne 
     }  // ↳ Ende der simulierten Bildfolge.
     public static async Task Run()  // ↳ Prüft Tempo, Cache, fehlerhafte Antworten und den sicheren Abbruch.
     {  // ↳ Beginn der Geräteprüfung.
+        static string Seconds(params double[] values)=>FormattableString.Invariant($"{Bloom.Measures.MedianOfSorted(values):0.0} s");  // ↳ Prüft die auf eine Nachkommastelle gerundete Ausgabe der sortierten Modellzeiten.
+        Check(Seconds(1,4)=="2.5 s"&&Seconds(1,4,10)=="4.0 s"&&Seconds(1,2,3,8,9,10)=="5.5 s","Median der Antwortzeiten");  // ↳ Unterscheidet beide Mittelwerte von der bloßen Wahl des oberen Nachbarn.
+        Check(Bloom.Measures.MedianOfSorted(new[]{420m,421m})==420.5m,"Halbe Spielminute");  // ↳ Verhindert einen Ganzzahlverlust im Weltenvergleich.
+        Console.WriteLine("OK MESSMEDIAN · 2, 3 und 6 Antwortzeiten, gerade Reihen mit beiden mittleren Werten, halbe Spielminute");  // ↳ Belegt ausschließlich die Berechnung ohne Modellaufruf.
         Check(DeviceBenchmark.DeadlineMs == 1400, "Grenzwert muss 1400 ms betragen");  // ↳ Hält die vereinbarte Frist unabhängig von der Implementierung fest.
         var fast = new Probe(1399);  // ↳ Alle sechs Antworten liegen eine Millisekunde unter der Frist.
         var service = new MindService(fast);  // ↳ Nutzt denselben Antwortspeicher für zwei vollständige Durchläufe.
@@ -70,6 +78,8 @@ internal static class DeviceBenchmarkTests  // ↳ Prüft die Geräteprobe ohne 
         async Task Compare(ModelEndpoint profile,Probe serviceProbe,string expected,bool offer){  // ↳ Prüft die Beobachtung unabhängig vom Tempo des Prüfgeräts
             var test=new DeviceBenchmark(profile,new MindService(serviceProbe),serviceProbe.Clock);  // ↳ Der Prüfstand gibt Zeiten vor und verwendet keine Modellgewichte
             await Finish(test,serviceProbe,Free);  // ↳ Beendet genau die freiwillig gestartete Reihe
+            Check(test.Advice.Contains("Gartenhilfe · 3 s")==offer&&test.Advice.Length<=145,"Befundbezogene Hilfe · "+test.Advice);  // ↳ Nur ein vollständiger gültiger Vergleich erklärt die freiwillige längere Wahl.
+            if(serviceProbe.Invalid||serviceProbe.InvalidAt>0)Check(test.Advice.Contains("Optionen")&&test.Advice.Contains("Klassisch"),"Ungültig ist kein Fristfehler");  // ↳ Keine Warteempfehlung bei fehlerhafter Auswahl.
             Check(serviceProbe.Calls.Count==6&&test.Summary.Length<=115&&test.Summary.Contains(expected)&&  // ↳ Keine siebte Anfrage und keine unvollständige Anzeige
                 test.Summary.Contains("3 s wählen, speichern und neu testen")==offer,test.Summary);  // ↳ Die Wahl bleibt beim Spieler
         }  // ↳ Ende des Fristvergleichs
@@ -94,11 +104,20 @@ internal static class DeviceBenchmarkTests  // ↳ Prüft die Geräteprobe ohne 
         var early=new DeviceBenchmark(longer with{Seconds=1},new MindService(strict),strict.Clock);  // ↳ Ein kürzeres Dienstlimit bleibt trotz längerer Fensterfrist verbindlich
         await Finish(early,strict,Free);  // ↳ Wartet nur auf das eingestellte Dienstlimit
         Check(strict.Calls.Count==1&&early.Summary.Contains("Zeitlimit des Dienstes")&&!early.Summary.Contains("3 s wählen"),"Dienstlimit vor längerer Fensterfrist");  // ↳ Schließt eine ungewollte Verlängerung des lokalen Aufrufs aus
+        Check(early.Advice.Contains("1 s")&&early.Advice.Contains("Klassisch")&&strict.RequestLimit==1,"Kurzes Dienstlimit in F1");  // ↳ Eine echte abgelaufene Dienstfrist erklärt das gespeicherte kürzere Limit.
+        var partly=new Probe(2100){TimeoutAt=4};  // ↳ Drei gültige, aber für 1,4 Sekunden zu späte Antworten vor dem Ausfall.
+        var interrupted=new DeviceBenchmark(Device,new MindService(partly),partly.Clock);  // ↳ Das gespeicherte Profil erlaubt deutlich mehr als sechs Sekunden.
+        await Finish(interrupted,partly,Free);  // ↳ Der vierte Versuch beendet die Messung sofort.
+        Check(partly.Calls.Count==4&&partly.RequestLimit==6&&interrupted.Summary.Contains("0 von 4 rechtzeitig")&&  // ↳ Trennt einen Teillauf von einer vollständigen Reihe.
+            interrupted.Summary.Contains("Zeitlimit des Dienstes (6 s)")&&interrupted.Summary.Length<=115&&interrupted.Advice.Contains("Warteschlange")&&  // ↳ Die tatsächliche Höchstfrist der Probe ist sichtbar.
+            !interrupted.Advice.Contains("3 s")&&!interrupted.Summary.Contains("3 s wählen")&&Device.Seconds==60,"Keine Hochrechnung einer Teilmessung");  // ↳ Drei mögliche Treffer genügen ohne vollständige Messung nicht.
+        Console.WriteLine("OK TEILPROBE · drei verspätete Antworten vor Dienstzeitlimit, 6 s im Test, 60 s gespeichert, kein Rat zur Verlängerung");  // ↳ Dokumentiert die kontrollierte Teilmessung.
         Console.WriteLine("OK GARTENFRIST · Altprofil 1,4 s, Wahl 3 s, 2999/3000/3001 ms, Dienstlimit bleibt wirksam");  // ↳ Markiert die freiwillige längere Gartenhilfe
         async Task Blocked(Probe probe, ModelEndpoint device, MachineLoad load, int calls, string reason)  // ↳ Prüft den ersten Sperrgrund und die Zahl der erreichten Aufträge.
         {  // ↳ Beginn einer Fehlerprobe.
             var test = new DeviceBenchmark(device, new MindService(probe), probe.Clock);  // ↳ Isoliert jeden Fehler von früheren Antworten.
             await Finish(test, probe, load);  // ↳ Wartet auf den erklärten Abbruch.
+            if(probe.Offline)Check(test.Advice.Contains("Port")&&test.Advice.Contains("Klassisch")&&!test.Advice.Contains("3 s"),"Verbindungsfehler ohne Fristrat");  // ↳ Der ausgefallene Dienst braucht eine andere Abhilfe als ein langsames Modell.
             Check(probe.Calls.Count == calls && test.Summary.Contains(reason)&&!test.Summary.Contains("3 s wählen"), reason + " · " + test.Summary);  // ↳ Verlangt den richtigen Grund ohne unnötige Folgeanfrage.
         }  // ↳ Ende der Fehlerprobe.
         await Blocked(new Probe { Invalid = true }, Device, Free, 6, "6 ungültig");  // ↳ Verwirft eine formal lesbare Antwort mit fremder Auswahl.
