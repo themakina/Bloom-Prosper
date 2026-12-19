@@ -1143,12 +1143,20 @@
       "supplement": [
         "Nachbarpreis-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "3f1399e5b5f9f6b42c038721e3c3131a708af4533df57c3c84932aa83e996aa0",
+      "results": "82109a763b3d09f85bf3082917265a8d342dff3d967fc127cc73e20c595b3b5f",
+      "supplement": [
+        "Preisbindung-Dienst-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "3f1399e5b5f9f6b42c038721e3c3131a708af4533df57c3c84932aa83e996aa0",
-  "results": "82109a763b3d09f85bf3082917265a8d342dff3d967fc127cc73e20c595b3b5f",
+  "code": "73692e4e1ca2777426f4ec6c3bd08d167a8e34adb6abf9c8c7da93479734f40a",
+  "results": "e3c0b6f39b68ab8f4fc9a9b78bafd3f0038865140df4acac7a709030878840b1",
   "supplement": [
-    "Preisbindung-Dienst-Linux.txt"
+    "Modellreserve-Linux.txt"
   ]
 }
