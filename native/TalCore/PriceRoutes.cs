@@ -8,6 +8,33 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // die Dorfrunde mit mehreren Stücken DoorRoundParts.
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
+    public IReadOnlyList<IReadOnlyList<PricePart>> BasketParts(SupplyOffer? expected){  // ↳ Erklärt eine noch gültige Direktbestellung im Fachmarkt.
+        if(expected is not {InHall:false,Block:"",Lines.Length:>0,Leg:CargoLeg.Shopping or CargoLeg.Direct}||  // ↳ Vorbestellung, Rückgabe und Transport sind keine Bestellung zum heutigen Regalpreis.
+            expected.Lines.Length>RangeGoods.Count||expected.Lines.Any(l=>l==null))return [];  // ↳ Ungültige Belegzeilen dürfen keine Preisangaben erzeugen.
+        var request=expected.Lines.Select(l=>new BasketLine(l.Key,l.Units));  // ↳ Übernimmt nur Artikel und Anzahl in der angezeigten Reihenfolge.
+        var current=expected.Leg==CargoLeg.Direct?QuoteForSite(expected.Yard,request,expected.Reserve):QuoteBasket(request);  // ↳ Prüft dieselben Mengen, Verfügbarkeiten und Rücklagen wie beim Bezahlen.
+        if(!SameManifest(current,expected))return [];  // ↳ Auch eine Abweichung um einen Cent oder eine vertauschte Preiszuordnung verwirft die ganze Erklärung.
+        var result=new List<IReadOnlyList<PricePart>>(current.Lines.Length);  // ↳ Jeder Posten behält seine eigenen Rundungsgrenzen.
+        foreach(var line in current.Lines){  // ↳ Erläutert nur die tatsächlich im Warenkorb enthaltenen Mengen.
+            bool bulk=RangeGoods[line.Key].Kind==SupplyKind.Großpackungen;  // ↳ Die Sechserpackung enthält bereits den Rabatt für sechs Portionen.
+            int units=bulk?6*line.Units:line.Units;  // ↳ Für den Ausgangswert zählen die einzelnen Portionen.
+            decimal unit=ListPrice(SeedOf(line.Key),1),list=ListPrice(line.Key,line.Units);  // ↳ Nutzt sowohl den regulären Einzelpreis als auch die bestehende Staffel je Position.
+            List<(string Label,decimal Price)> steps=[($"{units} × {Euro.Show(unit)}"+(bulk?" einzeln":""),unit*units),  // ↳ Beginnt vor jedem Abzug.
+                (bulk?"Mengenrabatt je Sechserpack":"Mengenrabatt",list)];  // ↳ Der Rabatt für zwei Packungen wird aus zweimal sechs Portionen berechnet.
+            if(BargainFor(line.Key) is {} b)steps.Add(($"{(b.Clearance?"Saisonschluss":"Angebot")} −{b.Percent} %",line.Price));  // ↳ Nur die wirksame Aktion mindert den bereits gestaffelten Preis.
+            result.Add(RouteParts(steps));  // ↳ Zeigt Differenzen in Cent und lässt wirkungslose Schritte weg.
+        }  // ↳ Ende der Warenkorbpositionen.
+        return result;  // ↳ Ändert weder Regal, Einkaufsliste noch Kasse.
+    }  // ↳ Ende der Fachmarktaufschlüsselung.
+
+    public IReadOnlyList<IReadOnlyList<PricePart>> MarketParts(Trade expected){  // ↳ Erklärt jede Einheit einer noch möglichen Dorfmarktfahrt.
+        if(expected.Stall!=Market.Id||expected.Request!=0||expected.K==null||  // ↳ Festpreisaufträge und Hofstand folgen eigenen Preiswegen.
+            Offer(Market.Id,expected.K,expected.Q,expected.Units,expected.Staff)!=expected)return [];  // ↳ Prüft freie Ware, Käufer, Weg und Betrag wie vor dem Versand.
+        var pieces=new List<IReadOnlyList<PricePart>>(expected.Units);  // ↳ Das geprüfte Angebot begrenzt die Liste auf eine Ladung.
+        for(int i=0;i<expected.Units;i++)pieces.Add(RouteParts(Game.PriceSteps(expected.K,expected.Q,i).ToList()));  // ↳ Die früheren Stücke dieser Fahrt zählen wie in Game.Value.
+        return pieces;  // ↳ Lässt die Ware und beide Konten unberührt.
+    }  // ↳ Ende der Marktaufschlüsselung.
+
     // Bei Anfragen, Aufträgen und Lieferverträgen rechnet ValleyDirector.RewardFor
     // den Aufschlag des Abnehmers und die Beziehung auf den Marktpreis der Güte. Erst der gerundete Stückpreis wird vervielfacht.
     public IReadOnlyList<PricePart> RewardParts(string k,int n,int grade,string buyer,int relations){  // ↳ Definiert RewardParts mit Rückgabetyp IReadOnlyList<PricePart>
@@ -28,8 +55,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     // Der angebotene Liefervertrag (DealQuote) zum heutigen Tag. Ein laufender Vertrag behält seinen Preis
     // aus dem Tag der Unterschrift und wird hier nicht neu gerechnet.
-    public IReadOnlyList<PricePart> DealQuoteParts(string k){  // ↳ Definiert DealQuoteParts mit Rückgabetyp IReadOnlyList<PricePart>
-        var terms=DealQuote(k);  // ↳ Initialisiert terms mit DealQuote(k)
+    public IReadOnlyList<PricePart> DealQuoteParts(string k)=>DealQuoteParts(k,DealCycle.Standard);  // ↳ Behält den bisherigen Preisvergleich für die Standardfolge.
+    public IReadOnlyList<PricePart> DealQuoteParts(string k,DealCycle schedule){  // ↳ Definiert DealQuoteParts mit Rückgabetyp IReadOnlyList<PricePart>
+        var terms=DealQuote(k,schedule);  // ↳ Zerlegt dieselbe Preisrechnung wie bei der gewählten Terminfolge.
         return terms.Buyer==""?[]:RewardParts(k,terms.Units,terms.Grade,terms.Buyer,F.World.Relations.GetValueOrDefault(terms.Buyer));  // ↳ Liefert je nach terms.Buyer=="" entweder [] oder RewardParts(k…
     }  // ↳ Ende von DealQuoteParts
 

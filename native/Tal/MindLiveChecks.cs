@@ -5,10 +5,19 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Hud  // ↳ Stellt für die Spielprobe nur technische Merkmale der letzten Auswahl bereit
 {  // ↳ Beginn des flüchtigen Testergebnisses
-    internal (string Action,int Count,ReplyKind Kind,long Elapsed,string Pick)? GardenResult;  // ↳ Enthält weder Freitext noch Spielstand oder Modellantwort
+    ModelTiming? opinionTiming;  // ↳ Bleibt außerhalb der Spielprobe leer
+    internal readonly record struct GardenSample(string Action,int Count,ReplyKind Kind,long Elapsed,string Pick,ModelTimes Times,string Route,bool? MatchesNative);  // ↳ Speichert ausschließlich technische Merkmale
+    internal GardenSample? GardenResult;  // ↳ Behält nur die letzte abgeschlossene Anfrage
     internal int GardenFinished {get;private set;}  // ↳ Erlaubt die Gegenprobe auf genau einen Abschluss pro Fensteranfrage
-    void FinishGarden(BloomTicket ticket,ReplyKind kind,long now,string pick=""){  // ↳ Erfasst nur den für die Oberfläche endgültigen Ausgang
-        GardenResult=(ticket.Spec.Id,ticket.State.Options.Count,kind,now-opinionStarted,pick);  // ↳ Misst die Abholzeit unabhängig von der eingestellten Grenze
+    void FinishGarden(BloomTicket ticket,Task<MindAnswer> job,ReplyKind kind,long now,string pick=""){  // ↳ Erfasst nur den für die Oberfläche endgültigen Ausgang
+        var times=opinionTiming?.Read()??default;  // ↳ Trennt die Ablesung vom weiteren Verlauf einer verspäteten Antwort
+        var answer=job.IsCompletedSuccessfully?job.Result:null;  // ↳ Wartet auch nach einem Widerruf nicht auf den Anbieter
+        string route=times.Sent?"Dienst":times.WaitMs.HasValue?"Vor Versand beendet":answer?.Kind switch{  // ↳ Ein verworfener Treffer bleibt auch bei veraltetem Hof ein Treffer
+            ReplyKind.Cached=>"Zwischenspeicher",ReplyKind.Busy=>"Warteschlange voll",  // ↳ Beides löst keinen Dienstaufruf aus
+            ReplyKind.Budget=>opinionTiming?.Resource??"Rechenbudget",  // ↳ Gibt bei einer Lastsperre nur die technische Ressource aus
+            _=>"Ohne Einreihung"};  // ↳ Der Ausgang nennt fehlende Freigabe, Abschaltung oder Rücknahme
+        opinionTiming=null;  // ↳ Kein Folgeauftrag übernimmt die Zeiten der alten Anfrage
+        GardenResult=new(ticket.Spec.Id,ticket.State.Options.Count,kind,now-opinionStarted,pick,times,route,pick==""?null:pick==ticket.State.Native);  // ↳ Misst die Abholzeit unabhängig von der eingestellten Grenze
         GardenFinished++;  // ↳ Zählt die Abmeldung des Dienstes nach einem Zeitlimit nicht erneut
     }  // ↳ Ende der Probe ohne Änderung des Spielstands
 }  // ↳ Ende der Testangaben
@@ -40,7 +49,15 @@ public partial class Main  // ↳ Definiert die Klasse Main
                 "Manuelle Hilfe ohne Buchung · "+action);  // ↳ Benennt den betroffenen Weg
             Must((result.Elapsed<DeviceBenchmark.GardenLimit(Ui.Endpoint)||result.Kind==ReplyKind.TimedOut)&&  // ↳ Nach der gespeicherten Frist darf keine Auswahl mehr übernommen werden
                 (result.Kind is ReplyKind.Local or ReplyKind.Cached)==(result.Pick!=""),"Nur rechtzeitige geprüfte Auswahl · "+action);  // ↳ Trennt bestätigte Vorschläge von allen Rückfällen
-            GD.Print($"GARTENMODELL · {action} · {result.Count} Optionen · {result.Kind} · Abholung {result.Elapsed} ms · Auswahl {(result.Pick==""?"keine":result.Pick)} · keine Buchung");  // ↳ Protokolliert nur technische Kennungen und Zeiten
+            var times=result.Times;  // ↳ Beobachtet den tatsächlichen Versand getrennt von der Antwort
+            Must((!times.Sent||times.WaitMs>=0)&&(times.Sent||times.ServiceMs==null)&&  // ↳ Ohne Übergabe darf keine Dienstzeit erscheinen
+                (result.Kind!=ReplyKind.Local||times.Sent&&times.ServiceMs>=0)&&  // ↳ Eine übernommene lokale Antwort verlangt beide Messpunkte
+                (result.Kind is not (ReplyKind.Cached or ReplyKind.Budget or ReplyKind.Busy or ReplyKind.Inactive or ReplyKind.Native)||times==default),  // ↳ Ein Vorabentscheid bleibt ohne Versand
+                "Messpunkte der Gartenhilfe · "+action);  // ↳ Verhindert eine scheinbar erfolgreiche Messung ohne Dienst
+            static string Ms(double? value)=>value is double ms?FormattableString.Invariant($"{ms:0.000} ms"):"–";  // ↳ Trennt fehlende Zeiten von kurzen Aufrufen unabhängig von der Systemsprache
+            string comparison=result.MatchesNative switch{true=>"gleich",false=>"abweichend",null=>"–"};  // ↳ Ohne geprüfte Empfehlung bleibt der Vergleich offen
+            GD.Print($"GARTENMODELL · {action} · {result.Count} Optionen · {result.Kind} · Abholung {result.Elapsed} ms · Auswahl {(result.Pick==""?"keine":result.Pick)} · keine Buchung"+  // ↳ Genau eine Zeile pro abgeschlossener Anfrage
+                $" · Versand {(times.Sent?"ja":"nein")} · Wartezeit {Ms(times.WaitMs)} · Dienstzeit {Ms(times.ServiceMs)} · {result.Route} · Kernwahl {comparison}");  // ↳ Enthält weder Freitext noch Rohantwort
         }  // ↳ Ende einer Messung
         void Profile(string module){  // ↳ Gibt nur Vorschläge für den aktuellen Testhof frei
             Paused=true;  // ↳ Vermeidet Änderungen durch eine laufende Hofuhr
@@ -209,7 +226,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             foreach(int frame in Desk("Tagesplanung"))yield return frame;  // ↳ Verarbeitet jedes frame aus Desk("Tagesplanung")
             var cash=V.F.Money;int stock=V.Stock,lines=V.Brain.Trail.Count;  // ↳ Initialisiert cash mit V.F.Money
             Hit(label);yield return 0;  // ↳ Ruft Hit mit label auf
-            foreach(int frame in Await(()=>Ui.PlanPending,label))yield return frame;  // ↳ Verarbeitet jedes frame aus Await(()=>Ui.PlanPending,label)
+            foreach(int frame in Await(()=>Ui.SuggestionPending,label))yield return frame;  // ↳ Verarbeitet jedes frame aus Await(()=>Ui.SuggestionPending,label)
             Must(Ui.Proposal is {Available:true} offer&&offer.Spec.Id==key&&offer.State.Options.Count(o=>o.Id==offer.Selected)==1,  // ↳ Prüft Ui.Proposal is {Available:true}…
                 label+" · "+Ui.Proposal?.State.Block+" · "+Ui.PlanNote);  // ↳ Übergibt label+" · "+Ui.Proposal?.State.Block+" · "…
             ticket=Ui.Proposal!;picked=ticket.Selected;  // ↳ Setzt ticket auf Ui.Proposal!

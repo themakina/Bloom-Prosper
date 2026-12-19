@@ -26,6 +26,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     // Für Spielproben: Was im letzten Bild markiert war und wo es auf dem Bildschirm liegt.
     internal Aim Pointer=>Unmarked?default:aim;  // ↳ Pointer liefert je nach Unmarked entweder default oder aim
+    internal Rect2 ControlBubble{get;private set;}  // ↳ Die Formatprobe sieht auch die Sprechblase unter dem markierten Knopf.
     internal Rect2 PointerBounds=>Unmarked?default:aimBounds;  // ↳ PointerBounds liefert je nach Unmarked entweder default oder aimBounds
     internal string StartLine=>Unmarked?"":startLine;  // ↳ StartLine liefert je nach Unmarked entweder "" oder startLine
     internal string StartHead=>Unmarked?"":startHead;  // ↳ StartHead liefert je nach Unmarked entweder "" oder startHead
@@ -287,6 +288,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         float y=up?target.Position.Y-h-15:target.End.Y+15;  // ↳ Initialisiert y mit je nach up entweder target.Position… oder target.End.Y+15
         // Eine frische Rückmeldung behält ihren Platz. Die Markierung bleibt sichtbar.
         if(App.NoteTime>0&&App.Note!=""&&(App.Panel==""||InPanel)&&new Rect2(x,y,w,h).Intersects(ToastArea))return;  // ↳ Beendet den Aufruf, falls App.NoteTime>0&&App.Note!=""&&(App.Panel…
+        if(aim.Kind==AimKind.Control)ControlBubble=new(x,y,w,h);  // ↳ Erfasst das tatsächlich gezeichnete Feld nach der Prüfung auf frische Rückmeldungen.
         float cx=Math.Clamp(target.GetCenter().X,x+18,x+w-18);  // ↳ Initialisiert cx mit den begrenzten Wert aus (target.GetCenter().X,x+18,x+w-18)
         DrawColoredPolygon([new(cx-10,up?y+h-2:y+2),new(cx+10,up?y+h-2:y+2),new(cx,up?y+h+10:y-10)],Ochre);  // ↳ Ruft DrawColoredPolygon auf
         Box(x,y,w,h,Ochre,12,true);  // ↳ Ruft Box auf
@@ -294,6 +296,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von Bubble
     // Schaltflächen sind erst am Ende des Bildes bekannt. Darum liegt ihr Zeiger ganz oben.
     void StartPointer(){  // ↳ Definiert die Aktion StartPointer
+        ControlBubble=default;  // ↳ Ein ausgeblendeter Hinweis darf keine alte Fläche zurücklassen.
         aimPulse=(aimPulse+elapsed)%1000;  // ↳ Setzt aimPulse auf (aimPulse+elapsed)%1000
         if(!aimFresh){aim=ResolveAim();aimHidden=false;aimBounds=default;}  // ↳ Führt den Zweig aus, wenn !aimFresh
         aimFresh=false;  // ↳ Setzt aimFresh auf false

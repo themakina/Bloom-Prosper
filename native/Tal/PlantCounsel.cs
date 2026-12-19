@@ -21,9 +21,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von ManualNotice
 
     void ForgetOpinion(bool collected=false){  // ↳ Trennt einen manuellen Abbruch vom regulären Abholen einer Antwort
-        if(App.Testing&&!collected&&opinion is {} pending&&opinionJob!=null)  // ↳ Ein bereits beendeter Vorgang wird beim Schließen nicht erneut erfasst
-            FinishGarden(pending,ReplyKind.Cancelled,System.Environment.TickCount64);  // ↳ Erfasst Themenwechsel, Schließen und Laden als bewusste Rücknahme
-        opinionStop?.Cancel();opinionStop?.Dispose();opinionStop=null;  // ↳ Setzt ForgetOpinion fort
+        opinionStop?.Cancel();opinionStop?.Dispose();opinionStop=null;  // ↳ Schließt vor der Messung einen nachträglichen Versand aus
+        if(App.Testing&&!collected&&opinion is {} pending&&opinionJob is {} job)  // ↳ Ein bereits beendeter Vorgang wird beim Schließen nicht erneut erfasst
+            FinishGarden(pending,job,ReplyKind.Cancelled,System.Environment.TickCount64);  // ↳ Erfasst Themenwechsel, Schließen und Laden als bewusste Rücknahme
         opinion=null;opinionJob=null;showOpinion=null;opinionText="";  // ↳ Setzt opinion auf null
     }  // ↳ Ende von ForgetOpinion
     void RequestOpinion(Intention ask,Action<OptionNote> present){  // ↳ Definiert die Aktion RequestOpinion
@@ -35,7 +35,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         opinionStarted=System.Environment.TickCount64;  // ↳ Erfasst den Start vor Lastprüfung, Warteschlange und Dienstaufruf
         opinionDeadline=opinionStarted+DeviceBenchmark.GardenLimit(Device);  // ↳ Bindet nur die drei ausdrücklich angefragten Gartenhilfen an die gespeicherte Wahl
         opinionText="Lokale Anfrage läuft · du kannst sofort selbst wählen.";  // ↳ Setzt opinionText auf "Lokale Anfrage läuft · du kannst sofort…
-        opinionJob=V.Brain.AskLocal(ticket,Device,probeLoad??LocalLoad(),opinionStop.Token,probeService);  // ↳ Setzt opinionJob auf V.Brain.AskLocal(ticket,Device…
+        opinionTiming=App.Testing?new():null;  // ↳ Nur die isolierte Spielprobe beobachtet den einzelnen Dienstaufruf
+        opinionJob=AskForWindow(ticket,opinionStop.Token,opinionTiming);  // ↳ Gibt nur in der isolierten Probe die Zeitmessung des Fensters weiter
         PollOpinion();  // ↳ Ruft PollOpinion auf
     }  // ↳ Ende von RequestOpinion
     void PollOpinion(){  // ↳ Definiert die Aktion PollOpinion
@@ -57,7 +58,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(App.Testing){  // ↳ Erfasst das Ergebnis erst nach Prüfung und Anzeige im jeweiligen Fenster
             var kind=late?ReplyKind.TimedOut:!job.IsCompletedSuccessfully?ReplyKind.Error:job.Result.Kind;  // ↳ Späte Antworten dürfen nicht als übernommen zählen
             if(pick==""&&kind is ReplyKind.Local or ReplyKind.Cached)kind=ReplyKind.Stale;  // ↳ Die Lage hat sich vor der Übernahme geändert
-            FinishGarden(ticket,kind,now,pick);  // ↳ Zählt die Abholung einmal unabhängig vom anschließenden Schließen
+            FinishGarden(ticket,job,kind,now,pick);  // ↳ Zählt die Abholung einmal unabhängig vom anschließenden Schließen
         }  // ↳ Ende der Messung ohne Einfluss auf den Hof
         QueueRedraw();  // ↳ Ruft QueueRedraw auf
     }  // ↳ Ende von PollOpinion

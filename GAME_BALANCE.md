@@ -81,6 +81,20 @@ Jede Zeile verwendet separat den siebten sortierten Wert. Das ergibt keine Einze
 
 Die Geldbörsen der vier Haushalte dieses Hofs lassen sich gegenrechnen. 708 € zu Beginn, 14.323 € von außerhalb und 265,11 € aus dem Ort abzüglich 15.174,23 € für Hofkäufe ergeben 121,88 €. Es gab keine zusätzlichen auswärtigen Käufer. Die Endkasse enthält die Investitionen. Die Probe ändert weder Löhne noch Verkaufspreise. Vor der nächsten Ausbaustufe müssen Abnahme, Arbeitszeit und Verderb zusammen betrachtet werden.
 
+### Was bringen Teilverkäufe?
+
+[Die Vergleichsprobe](native/TalTests/BalanceTrials.cs) startet jede der zwölf Welten zweimal mit bytegleichem Hof. Die zweite Variante nimmt bei fehlender Kaufkraft je Listeneintrag eine bezahlbare Teilmenge an. Der Vergleich auf [29e28cbf](https://github.com/themakina/Bloom-Prosper/commit/29e28cbff115c7d8c292313b6a7974be222e7efdbd48b49862bbc484ed7964b6) ist mit `dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --balance-teilmengen 12 168` im Release-Build wiederholbar.
+
+| Summe aller zwölf Höfe nach drei Jahren | Ganze Charge | Teilmenge bei Bedarf |
+|---|---:|---:|
+| Geerntet | 11.323 | 11.351 |
+| Verkauft | 10.106 | 10.077 |
+| Verdorben | 882 | 976 |
+| Restbestand | 335 | 298 |
+| Umsatz | 179.847,57 € | 179.787,04 € |
+
+1.441 Teilverkäufe betrafen 1.671 Stück. Der tägliche Arbeitsaufwand stieg in allen zwölf Höfen. In zehn Welten stieg auch der Verderb, in einer blieb er gleich und in einer sank er. In zwei Welten wurde ein Gewächshaus weniger gebaut. Die Folgeentscheidungen und Ernten können deshalb auseinanderlaufen. In sechs Fällen war die Endkasse höher, in sechs geringer. Einzelne Verkäufe können sich lohnen. Eine pauschale Automatik lässt sich aus dieser Probe nicht begründen.
+
 **Stufe 2: Land wird mit jedem Zukauf teurer (seit 1.1.0.0).** Die erste Zukauffläche kostet weiter ihren Grundpreis aus dem Seed, jede weitere je bereits zugekaufter Fläche die Hälfte des Grundpreises mehr (`Valley.LandPrice`, `Valley.LandStep` = 0,5). Das folgt den Vorbildern, in denen große Ausbauten deutlich teurer werden als der erste. Wer klein bleibt, merkt davon nichts. Gemessen mit `--balance 12 112`, Variante Landkauf, acht Beete:
 
 | Aufschlag je Zukauf | Alle sieben Flächen gekauft | Kaufpreis zusammen | Kasse nach zwei Jahren |

@@ -64,22 +64,25 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         RangeField("seed.plots","Beete",Left,267,Span,desiredBeds,1,Valley.SeedPlanBeds,n=>desiredBeds=n);  // ↳ Ruft RangeField auf
         T($"{d.Beds} Bereiche   ·   {d.Required} Portionen benötigt",Left,323,Span,17,Ink);  // ↳ Ruft T auf
         T($"{d.Free} frei   ·   {d.Ordered} bezahlt   ·   {d.Basket} im Wagen",Left,352,Span,16,Green);  // ↳ Ruft T auf
-        T($"Noch zu besorgen   ·   {d.Missing} Portionen",Left,383,Span,19,Ink,false,true);  // ↳ Ruft T auf
+        T(d.Preordered>0?$"{d.Preordered} vorbestellt · {d.Missing} fehlen":$"Noch zu besorgen   ·   {d.Missing} Portionen",Left,383,Span,d.Preordered>0?16:19,Ink,false,true);  // ↳ Ruft T auf
         string mix=string.Join(" + ",d.Target.Select(l=>l.Units+(l.Key==key?" einzeln":" Sechserpack")));  // ↳ Initialisiert mix mit string.Join(" + ",d.Target.Select(l=>l…
         if(mix!=""){  // ↳ Führt den Zweig aus, wenn mix!=""
             T($"{mix}   ·   {Euro.Show(d.Price)}",Left,414,Span,17,Green);  // ↳ Ruft T auf
             T(d.LoosePrice is decimal only?$"Ohne neue Großpackung   ·   {Euro.Show(only)}":"Zu wenige Einzelportionen am Regal.",Left,441,Span,15,Fade);  // ↳ Ruft T auf
-        }else T(d.Ordered>0?"Bereits bezahlt. Erst entladen.":d.Missing==0?"Vorrat reicht aus.":"Noch keine passende Packung.",Left,418,Span,16,Green);  // ↳ Ende von Bedingung mix!=""
+        }else T(d.Free>=d.Required?"Vorrat reicht aus.":d.Ordered>0?"Bezahlte Saat erst entladen.":d.Preordered>0?"Lieferplan vor dem Kauf prüfen.":"Noch keine passende Packung.",Left,418,Span,16,Green);  // ↳ Ende von Bedingung mix!=""
         string detail=d.Uncovered>0?$"{d.Uncovered} Portionen bleiben offen. {V.RestockNote(key)}".TrimEnd():  // ↳ Initialisiert detail mit je nach d.Uncovered>0 entweder $"{d.Uncovered}… oder d.Beds>d…
             d.Beds>d.OpenBeds?$"Für diesen Plan fehlen noch {d.Beds-d.OpenBeds} freie Beete. Du kannst im Voraus einkaufen.":  // ↳ Verknüpft die Teilausdrücke mit >
             d.Price>F.Money?$"Dir fehlen {Euro.Show(d.Price-F.Money)} allein für diese Sorte. Du kannst die Liste trotzdem planen.":  // ↳ Verknüpft die Teilausdrücke mit >
             "Die Liste übernimmt die Menge für diese Sorte samt Wageninhalt. Andere Artikel bleiben erhalten.";  // ↳ Ergänzt den Wert für detail
         Hint(detail,Left,473,Span,d.Uncovered>0||d.Price>F.Money?Rust:Fade,15,18);  // ↳ Ruft Hint auf
         if(V.PendingPurchase!=null)Button(Left,540,Span,42,V.Returning?"Rückgabe ansehen":"Bezahlte Lieferung ansehen",()=>Launch("pickup"),true);  // ↳ Ruft Button auf, falls V.PendingPurchase!=null
-        else if(d.Missing>0&&d.Target.Length>0)Button(Left,540,Span,42,"Einkaufsliste prüfen",()=>{  // ↳ Sonst gilt die Bedingung d.Missing>0&&d.Target.Length>0
-            SeedBasket(key,d);  // ↳ Überträgt nur den Entwurf zur Prüfung.
+        else if(d.Missing>d.Uncovered&&d.Target.Length>0)Button(Left,540,Span,42,"Einkaufsliste prüfen",()=>{  // ↳ Sonst gilt die Bedingung d.Missing>0&&d.Target.Length>0
+            var now=V.PlanSeed(key,App.Density,desiredBeds);  // ↳ Prüft die aktuelle Teilmenge auch nach Lieferung oder Storno.
+            if(now.Missing>now.Uncovered&&V.PendingPurchase==null)SeedBasket(key,now);  // ↳ Überträgt nur tatsächlich zusätzlich benötigte Packungen.
+            else App.Tell("Der Saatbedarf hat sich geändert. Bitte erneut prüfen.");  // ↳ Ersetzt keine Einkaufsliste mit einem überholten Bedarf.
         },true,control:"Saatliste prüfen",advice:"Öffnet einen Entwurf. Die gespeicherte Liste ändert sich erst beim Speichern.");  // ↳ Ende von anonyme Funktion
         else if(d.Basket>0)Button(Left,540,Span,42,"Wagen an der Kasse prüfen",()=>Launch("checkout"),true);  // ↳ Sonst gilt die Bedingung d.Basket>0
+        else if(d.Free<d.Required&&(d.Preordered>0||d.Uncovered>0))Button(Left,540,Span,42,"Lieferplan prüfen",()=>{OpenStore();supplyBoard=true;},true);  // ↳ Die Vorbestellung bleibt bis zur Zahlung eine Zusage.
         else if(d.OpenBeds==0)Button(Left,540,Span,42,"Beet planen",()=>App.SwitchTool("hoe"),true);  // ↳ Sonst gilt die Bedingung d.OpenBeds==0
         else Button(Left,540,Span,42,"Zur Aussaat",()=>planningSeed=false,true);  // ↳ Führt den Alternativzweig aus
         Button(Left,593,168,39,"Handel öffnen",()=>{  // ↳ Bietet „Handel öffnen“ als Aktion an

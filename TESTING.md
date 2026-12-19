@@ -8,6 +8,12 @@ Nach `git fetch origin --tags` zeigt `python3 -B native/Tools/projektstand.py` d
 
 Die [Dateiprüfung](docs/Entwicklung/Einstieg.md#dateiverzeichnis-aktuell-halten) läuft mit `python3 -B native/Tools/quellblick.py --check`. Sie liest jeden Git-Pfad, meldet Formatfehler, prüft die Vollständigkeit der Leseansicht und vergleicht den versionierten Index. `python3 -B native/Tools/Betriebsvergleich/bericht.py --check` reproduziert die frühere HTML-Ausgabe und prüft ihre Rechenwege.
 
+### Prüfgeschichte und Archivimport vergleichen
+
+`python3 -B native/Tools/check_bestand.py` nach dem Registerlauf vergleicht auch die Abstammung an einer echten Verzweigung mit Git. Die Archivprobe verwendet zwei kleine temporäre SHA-1-Bestände. Der echte Import weist die künstliche Basis ab. Nur für die folgenden Funktionsproben gilt im Testprozess die lokale Testbasis. Das Produktionswerkzeug behält die festgelegte historische Kennung.
+
+Im Linux-Vergleich auf `5e4a5491` enthielt der Prüfstand 130 archivierte Läufe. Fünf abwechselnde Paare mit `GIT_TRACE2_EVENT` und denselben Arbeitsdateien lieferten identische Ausgaben von `projektstand.py`. Eine gemeinsame Abfrage der Vorgänger senkte die Zahl der Git-Prozessstarts je Prüfung von 822 auf 199. Die Mediane unter wechselnder Hintergrundlast waren 6,40 und 2,34 Sekunden. Die Messung gilt nur für den Standvergleich.
+
 ## Katalogänderungen prüfen
 
 Nach `dotnet build native/TalTests -m:1 -c Release` vergleicht `python3 -B native/Tools/inhalte.py check` alle 32 Kataloge und die erzeugten Dateien mit dem Spielkern. `python3 -B native/Tools/inhalte.py audit` prüft fehlerhafte Eingaben und eine isolierte Kopie. Beide Befehle laufen auch im Linux-Auftrag. [Daten bearbeiten und neu erzeugen](docs/Entwicklung/Kataloge.md#bloom-studio).
@@ -26,7 +32,9 @@ Die öffentliche GitHub-Darstellung bei breiter und schmaler Ansicht prüfen. Au
 2. Den betroffenen Spielablauf prüfen und Ergebnisse dem tatsächlichen Code-Commit zuordnen. [Prüfstand](docs/Hofgarten/Pruefstand.json) erst nach den zugehörigen Prüfungen aktualisieren. Spätere Änderungen am Spiel können die Nachweise absichtlich ungültig machen.
 3. Bei geänderten Quellen mit `python3 -B native/Tools/registry.py --require-logs` neu erzeugen. Generierte Markdown-, HTML- und TSV-Ausgaben gemeinsam prüfen und versionieren. Keine Statuskorrekturen nur in den Ausgaben.
 
-Im vollständigen Checkout mit Python, .NET SDK und Node.js prüfen. Jeden Fehler vor dem nächsten Schritt untersuchen.
+Im vollständigen Checkout mit Python, .NET SDK und Node.js dient `python3 -B native/Tools/projektstand.py --paket` als gemeinsamer Einstieg. Der Aufruf prüft nacheinander Register, HTML, öffentliche Links im Projekt, Dateiverzeichnis, Betriebsvergleich und Projektstand. Er hält beim ersten Befehlsfehler an. Für den sauberen Stand auf main zusätzlich `--streng` verwenden. Spielproben, Windows-Paket, neue Registerausgaben und die externe Downloadprüfung bleiben getrennte Schritte.
+
+Für die gezielte Wiederholung der ersten drei Prüfungen stehen die Einzelbefehle zur Verfügung.
 
 ```sh
 python3 -B native/Tools/registry.py --check
