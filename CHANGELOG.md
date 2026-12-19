@@ -8,6 +8,8 @@
 
 **In Entwicklung auf main** · Die veröffentlichte Windows-Version 1.3.0.0 bleibt unverändert.
 
+Beim Feilschen am Hofstand prüft der Spielkern jetzt den Weg vom ersten Gebot bis zur Auszahlung nach dem Laden. Preise und Gesprächsfenster bleiben gleich.
+
 - **Wand an Wand bauen.** Setze einen [Hofstand](docs/Weitental2/SPIELTIPPS.md#wie-platziere-ich-den-hofstand-frei) direkt neben den anderen. Das Spiel prüft, ob sich ihre Grundrisse wirklich überschneiden. Leuchten und Kübel folgen ebenfalls deinem Klick.
 - **Wege frei ziehen.** Bestimme Anfang und Ende von [Geraden](docs/Weitental2/SPIELTIPPS.md#wie-baue-ich-einen-weg-ohne-raster) und [Kreisbögen](docs/Weitental2/SPIELTIPPS.md#wie-zeichne-ich-einen-kreisweg) auf einen Zentimeter genau. Bei Geraden kannst du im Entwurf zum Raster wechseln und den Preis vergleichen.
 

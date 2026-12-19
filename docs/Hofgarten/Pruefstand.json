@@ -1127,12 +1127,20 @@
       "supplement": [
         "Wurzelraum-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "3679b32769c18cc94f273b2e4457fba0302ca0d6a5112c30762302d0330e3295",
+      "results": "586ed23ca1be7e8214b417e2fc2da854a8628432872ae893d8811de1d3c7f72e",
+      "supplement": [
+        "Freibau-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "3679b32769c18cc94f273b2e4457fba0302ca0d6a5112c30762302d0330e3295",
-  "results": "586ed23ca1be7e8214b417e2fc2da854a8628432872ae893d8811de1d3c7f72e",
+  "code": "aa9644d34e7913afebd0053abd6dc9c221db0c72326b47ad1119079cccf203f1",
+  "results": "f9ff540cfdfafcc4a9e67aa6f1de2ca5ea40abc87d7d83b523ef2a9c9c5eabce",
   "supplement": [
-    "Freibau-Linux.txt"
+    "Nachbarpreis-Linux.txt"
   ]
 }
