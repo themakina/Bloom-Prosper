@@ -47,7 +47,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Alternativzweig
         Button(Left,555,171,38,justPhase?"Schritt montieren":"Montieren",()=>App.Act(V.Assemble(id,!justPhase),true),true,q.Block==""&&!Walking&&V.PendingPurchase?.Yard!=id,size:16,control:"Montieren",advice:q.Block!=""?q.Block:Walking?"Die Person ist noch beschäftigt.":V.PendingPurchase?.Yard==id?"Erst die offene Lieferung entladen.":"Verbraucht die bereitliegenden Teile am Bauplatz.");  // ↳ Bietet „Montieren“ als Aktion an
         Button(Left+178,555,169,38,"Schritt lösen",()=>App.Act(V.Assemble(id,false,true),true),false,q.Step>0&&!Walking&&V.PendingPurchase?.Yard!=id,size:16,advice:q.Step==0?"Hier wurde noch kein Schritt montiert.":"Beende vor dem Lösen die laufende Arbeit und Lieferung.");  // ↳ Bietet „Schritt lösen“ als Aktion an
-        T($"Vorteil {Euro.Show(q.Saving)}",Left,616,163,15,Green);  // ↳ Ruft T auf
+        Button(Left,600,169,34,"Bauvergleich",()=>ShowBuildReview(site,justPhase),size:16,control:"Bauvergleich",advice:$"Vorteil {Euro.Show(q.Saving)}. Zeigt Bauzeit und fehlende Teile bis zum nächsten Schritt oder bis zum Ende.");  // ↳ Zeigt „Bauvergleich“ mit der zugehörigen Bedienaktion.
         Button(Left+177,600,170,34,"Material prüfen",()=>OpenMaterials(id),q.Block!="",size:16,advice:"Bedarf, Zulauf und Budget prüfen. Erst die Kasse löst einen Kauf aus.");  // ↳ Bietet „Material prüfen“ als Aktion an
         Button(Left,641,169,38,"Zentrieren",()=>App.Focus(site),size:16);  // ↳ Bietet „Zentrieren“ als Aktion an
         RiskButton(Left+177,641,170,38,App.RemovePrompt?"Ja, auflösen":"Plan auflösen",()=>{  // ↳ Ruft RiskButton auf
