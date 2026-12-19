@@ -59,7 +59,7 @@ internal static class DeviceBenchmarkTests  // ↳ Prüft die Geräteprobe ohne 
         {  // ↳ Beginn eines vollständigen Durchlaufs.
             var test = new DeviceBenchmark(Device, service, fast.Clock);  // ↳ Startet eine neue Geräteprobe mit demselben Dienst.
             await Finish(test, fast, Free);  // ↳ Führt beide Runden vollständig aus.
-            Check(test.Summary.Contains("6 von 6 rechtzeitig · max. 1399 ms · Profil für Gartenhilfen geeignet"), test.Summary);  // ↳ Verlangt sechs rechtzeitige, gültige Antworten.
+            Check(test.Summary.Length<=115&&test.Summary.Contains("6 von 6 rechtzeitig · max. 1399 ms · Im Test schnell genug · im Spiel kann es länger dauern"), test.Summary);  // ↳ Verlangt sechs rechtzeitige, gültige Antworten.
             Check(fast.Calls.SequenceEqual(Enumerable.Range(0, pass * 2).SelectMany(_ => Round)), "Cache oder falsche Aufgabenfolge");  // ↳ Jede Wiederholung muss den Dienst tatsächlich erreichen.
         }  // ↳ Ende der Wiederholungsprobe.
         var edge = new Probe(1399, 1400, 1401);  // ↳ Je Runde liegt eine Antwort vor, eine auf und eine nach der Grenze.

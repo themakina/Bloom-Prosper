@@ -89,9 +89,28 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var sample=new ScriptedMind(_=>null);  // ↳ Trennt die Geräteprobe von den späteren Tagesentscheidungen.
         Ui.UseProbe(sample,new MachineLoad(.1,4096,512,.1));  // ↳ Simuliert sechs Antworten ohne Verbindung zum Gerät.
         var untouched=ValleyStore.Encode(V);  // ↳ Vergleicht den vollständigen Hof vor und nach der Messung.
-        Hit("Benchmark starten");yield return 0;  // ↳ Startet über das Gerätefenster.
-        for(int frame=0;frame<900&&Ui.HasAction("Test abbrechen");frame++)yield return 0;  // ↳ Wartet begrenzt auf alle Rückgaben.
+        IEnumerable<int> MeasureProfile(){  // ↳ Startet jede vollständige Messung über denselben sichtbaren Knopf
+            Hit("Benchmark starten");yield return 0;  // ↳ Wartet zunächst auf die erste Anzeige
+            for(int frame=0;frame<900&&Ui.HasAction("Test abbrechen");frame++)yield return 0;  // ↳ Die sechs Antworten dürfen einzeln eintreffen
+        }  // ↳ Ende des Bedienwegs
+        foreach(int frame in MeasureProfile())yield return frame;  // ↳ Startet über das Gerätefenster.
         Must(sample.Calls==6&&Ui.BenchmarkNote.Contains("von 6")&&untouched.SequenceEqual(ValleyStore.Encode(V)),"Geräteprobe ohne Änderung am Hof · "+Ui.BenchmarkNote);  // ↳ Prüft alle Antworten und den unveränderten Spielstand.
+        var report=Ui.BenchmarkNote;  // ↳ Behält die tatsächlich gezeigte Zusammenfassung vor der Hilfe
+        Must(report.Contains("6 von 6 rechtzeitig")&&report.Contains("im Spiel kann es länger dauern"),"Testtempo ohne Zusage für den Hof");  // ↳ Nur die festen Beispiele waren schnell genug
+        Shot("geraeteprobe");  // ↳ Erlaubt die Sichtprüfung der Empfehlung am unteren Rand des Kartenfelds
+        Ui.Widget<OptionButton>("model.garden").GrabFocus();KeyPress(Key.F1);yield return 0;yield return 0;  // ↳ Auch mit Feldfokus muss F1 die Geräteanleitung erreichen
+        var help=Ui.ToolHelp("settings");  // ↳ Prüft die im geöffneten Artikel verwendeten Texte
+        Must(Ui.Explaining&&Ui.GuideTopic=="settings"&&Ui.HasAction("Geräteprofil anzeigen")&&  // ↳ Verlangt die Anleitung des aktiven Reiters
+            help.Steps.Contains("CPU, GPU oder Hybrid")&&help.Steps.Contains("kleineres Modell")&&  // ↳ Verbindet die Lastprüfung mit einem konkreten Ausweg
+            help.Risk.Contains("Dienstlimit")&&help.Risk.Contains("Warteschlange")&&help.Risk.Contains("1,4 s oder 3 s")&&  // ↳ Trennt die Gerätefrist von der Wartezeit im Garten
+            help.Risk.Contains("sofort selbst wählen"),"Gerätehilfe mit freier Handbedienung");  // ↳ Die Empfehlung hindert keine eigene Auswahl
+        Ui.AuditSheet();Shot("geraetehilfe");  // ↳ Prüft alle Schaltflächen auf Überlagerungen
+        Hit("Geräteprofil anzeigen");yield return 0;yield return 0;  // ↳ Kehrt zum unveränderten Gerät zurück
+        Must(!Ui.Explaining&&Ui.BenchmarkNote==report&&sample.Calls==6,"Hilfe verändert die Probe");  // ↳ Eine Erklärung startet keine neue Messung
+        Choose("model.hardware",2);yield return 0;  // ↳ Wechselt nur den Entwurf auf GPU
+        Must(Ui.Endpoint.Profile==InferenceProfile.Cpu&&Ui.BenchmarkNote==""&&!Ui.HasAction("Benchmark starten"),"Kein CPU-Ergebnis für GPU");  // ↳ Die gespeicherte Auswahl bleibt wirksam
+        Choose("model.hardware",0);yield return 0;  // ↳ Kehrt zum ursprünglichen Profil zurück
+        Must(Ui.BenchmarkNote==""&&Ui.HasAction("Benchmark starten")&&sample.Calls==6,"Keine alte Empfehlung nach Rückkehr zum CPU-Profil");  // ↳ Zurückwechseln erzeugt keine Messung
         Ui.UseLoad(new(0,0));  // ↳ Unterschreitet die Speicherreserve.
         Hit("Benchmark starten");yield return 0;  // ↳ Versucht eine zweite Messung mit gesperrtem Speicher.
         Must(sample.Calls==6&&Ui.BenchmarkNote.Contains("Arbeitsspeicher"),"Keine Testfrage bei RAM-Sperre");  // ↳ Die Sperre verhindert schon die erste Anfrage.
@@ -102,17 +121,25 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(!Ui.Endpoint.LongerGardenAdvice&&!Ui.HasAction("Benchmark starten")&&Ui.BenchmarkNote==""&&Ui.GardenFieldFits,"Entwurf ohne alten Messwert");  // ↳ Ein früheres Ergebnis darf nicht für das neue Profil erscheinen
         Hit("Geräteprofil speichern");yield return 0;  // ↳ Bestätigt die Wartezeit über den vorgesehenen Bedienweg
         Must(Ui.Endpoint.LongerGardenAdvice&&Ui.StoredGardenLimit==3000&&Ui.HasAction("Benchmark starten"),"3 Sekunden nach Speichern");  // ↳ Liest das gespeicherte Prüfprofil erneut ein
-        Hit("Benchmark starten");yield return 0;  // ↳ Prüft denselben Testdienst mit der neuen Grenze
-        for(int frame=0;frame<900&&Ui.HasAction("Test abbrechen");frame++)yield return 0;  // ↳ Wartet über Spielbilder ohne den Dienst zu blockieren
+        foreach(int frame in MeasureProfile())yield return frame;  // ↳ Prüft denselben Testdienst mit der neuen Grenze
         Must(sample.Calls==12&&Ui.BenchmarkNote.Contains("Unter 3 s")&&untouched.SequenceEqual(ValleyStore.Encode(V)),"Getrennte Messung für 3 Sekunden");  // ↳ Prüft sechs frische Fragen und einen unveränderten Hof
         Choose("model.garden",0);yield return 0;  // ↳ Stellt die ursprüngliche Wartezeit im Entwurf wieder her
         Must(Ui.Endpoint.LongerGardenAdvice&&Ui.BenchmarkNote==""&&!Ui.HasAction("Benchmark starten"),"Rücksetzen erst nach Bestätigung");  // ↳ Der vorige Bericht verschwindet auch beim Rückwechsel
+        Choose("model.garden",1);yield return 0;  // ↳ Stellt den gespeicherten Entwurf ohne erneute Freigabe wieder her
+        foreach(int frame in MeasureProfile())yield return frame;  // ↳ Erzeugt ein frisches Ergebnis vor dem Modellwechsel
+        Must(sample.Calls==18&&Ui.BenchmarkNote.Contains("6 von 6 rechtzeitig"),"Ausgangsmessung zum Modellwechsel");  // ↳ Ein leerer Bericht würde den folgenden Test entwerten
+        Choose("model.profile",2);yield return 0;  // ↳ Wählt nur im Entwurf ein anderes Modell
+        Must(Ui.BenchmarkNote==""&&!Ui.HasAction("Benchmark starten"),"Keine Empfehlung für ein anderes Modell");  // ↳ Der alte Erfolg darf nicht zum neuen Modell wandern
+        Choose("model.profile",0);yield return 0;  // ↳ Stellt das ursprüngliche Modell wieder her
+        Must(Ui.BenchmarkNote==""&&Ui.HasAction("Benchmark starten")&&sample.Calls==18&&untouched.SequenceEqual(ValleyStore.Encode(V)),"Gerätewechsel ohne Hofänderung");  // ↳ Kein Start durch bloße Auswahl
+        Choose("model.garden",0);yield return 0;  // ↳ Setzt die Wartezeit wieder auf den Standard
+        GD.Print("OK GERÄTEHILFE · F1, Dienstlimit und Gartenfrist, eigene Wahl, Testtempo ohne Garantie, Hardware- und Modellwechsel ohne Altbefund");  // ↳ Trennt den Gerätenachweis von echter Inferenz
         Ui.Widget<CheckButton>("model.enabled").ButtonPressed=false;yield return 0;  // ↳ Nimmt die Testfreigabe zusammen mit der längeren Frist zurück
         Hit("Geräteprofil speichern");yield return 0;  // ↳ Speichert das deaktivierte Profil in der isolierten Prüfablage
         Must(!Ui.Endpoint.Enabled&&Ui.StoredGardenLimit==1400&&!Ui.HasAction("Benchmark starten"),"Standard ohne Modellzugriff");  // ↳ Verhindert einen nachträglichen Versand
         GD.Print($"OK FRISTWAHL · {GetWindow().Size.X} × {GetWindow().Size.Y} · 1,4 s und 3 s, erst nach Speichern, getrennte Ergebnisse, Rücksetzen und Widerruf");  // ↳ Nennt die tatsächlich geprüfte Fenstergröße
         Ui.UseProbe(mind,new MachineLoad(.1,4096,512,.1));  // ↳ Stellt den ursprünglichen Anbieter wieder her.
-        GD.Print("OK PROFILPROBE · sechs Antworten · Hof unverändert · RAM-Sperre ohne Anfrage");  // ↳ Kennzeichnet die kontrollierte Fensterprobe.
+        GD.Print("OK PROFILPROBE · je sechs Antworten · Hof unverändert · RAM-Sperre ohne Anfrage");  // ↳ Kennzeichnet die kontrollierte Fensterprobe.
         Hit("Bereiche");yield return 0;  // ↳ Löst „Bereiche“ im Test aus
         foreach(string id in new[]{"economy","world"}){  // ↳ Verarbeitet jedes id aus new[]{"economy","world"}
             foreach(int frame in Module(BloomDirectory.Modules[id].Name,id))yield return frame;  // ↳ Verarbeitet jedes frame aus Module(BloomDirectory.Modules[id].Name,id)
