@@ -9,7 +9,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
     readonly record struct ModelGrowth(string? Crop,int? Density,int Stage,bool? Weed,int Season,string? Cultivar,  // ↳ Liest den Bewuchs, ohne das veränderliche Beet zu speichern.
         int? TreeStage,int? Fruit,int Rings,int Cut);  // ↳ Fruchtansatz, Zuwachs und Rückschnitt ändern den Baum unabhängig voneinander.
     readonly record struct ModelState(ModelShape Shape,ModelGrowth Growth,int Stock,string Product,int Compost,bool Reeds,  // ↳ Trennt die sichtbaren Vorräte von der Vegetation.
-        HouseFinish? Finish,string? Flowers,int Stems,char Arm,string? Details);  // ↳ Lasur, Vase, Versuchsmarke und variable Listen ergänzen die feste Form.
+        HouseFinish? Finish,ChairFinish? Chairs,string? Flowers,int Stems,char Arm,string? Details);  // ↳ Bezahlte Wand- und Stuhlfarben bleiben getrennt von Vase, Versuchsmarke und Listen.
     sealed class ModelSnapshot(ModelState state){  // ↳ Nur ein neues Modell benötigt eine dauerhafte Kopie des Zustands.
         public bool Matches(in ModelState next)=>state==next;  // ↳ Vergleicht alle Werte ohne Textbildung oder alleinigen Hashvergleich.
     }  // ↳ Die Kamera liest im Register weiterhin nur zwei Referenzen.
@@ -318,7 +318,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             }  // ↳ Ende von Bedingung b.Kind=="market"&&v.S.Retail is…
             char arm=markedPlots.GetValueOrDefault(b.Id);  // ↳ Initialisiert arm mit markedPlots.GetValueOrDefault(b.Id)
             var key=new ModelState(shape,growth,stock,b.Id==sale?.Id?sale.K:"",compost,b.Kind=="pond"&&v.PoolAt(b.Id)?.Reeds==true,  // ↳ Aktualisiert auch Ware und Schilf bei gleichem Standort.
-                b.Kind=="hut"?v.S.Finish:null,flowers,stems,arm,details);  // ↳ Die kurzfristige Lasurvorschau bleibt getrennt vom bezahlten Anstrich.
+                b.Kind=="hut"?v.S.Finish:null,b.Chairs,flowers,stems,arm,details);  // ↳ Die kurzfristige Farbvorschau bleibt getrennt vom bezahlten Anstrich.
             if(view.TryGetValue(b.Id,out var old)){  // ↳ Führt den Zweig aus, wenn view.TryGetValue(b.Id,out var old)
                 if(old.state.Matches(key)){  // ↳ Der Bodenzustand kann sich auch ohne Austausch der Modellknoten ändern.
                     if(bed!=null&&stage>0)Tissue(v,bed,b.Kind=="glass");  // ↳ Ruft Tissue auf, falls bed!=null&&stage>0
@@ -341,6 +341,8 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
                 "lake" or "pond"=>PoolView.Create(b,v.PoolAt(b.Id)!.Reeds),  // ↳ Für "lake" or "pond" gilt PoolView.Create(b,v.PoolAt(b.Id)!.Reeds)
                 _=>Architecture.Model(b.Kind,stock,b.Id==sale?.Id?sale.K:"")  // ↳ Für _ gilt Architecture.Model(b.Kind,stock,b.Id=…
             };  // ↳ Ende von Schleife über sites
+            if(b.Kind=="terrace"&&(chairPreview?.Before.Id==b.Id?chairPreview.Preview:b.Chairs) is {} chairs)  // ↳ Die Vorschau übersteht den Modellwechsel nur am gewählten Tisch.
+                ((MeshInstance3D)model).Mesh=Architecture.PaintedTerrace(stock,chairs);  // ↳ Erhält Drehung, Untergrund und den Platz der Vase.
             if(flowers!=null)model.AddChild(Architecture.TableVase(flowers,stems));  // ↳ Zeigt nur die tatsächlich aufgestellten frischen Stiele.
             if(b.Kind=="shed"&&stock>9)rotors[b.Id]=Architecture.Fan(model,b);  // ↳ Setzt rotors[b.Id] auf Architecture.Fan(model,b), falls b.Kind=="shed"&&stock>9
             if(b.Kind=="hut"&&(finishPreview??v.S.Finish) is {} boards)((MeshInstance3D)model).Mesh=Architecture.PaintedHome(v.AddressOf(b),boards);  // ↳ Lädt die gespeicherte Lasur oder die laufende Vorschau nach dem Modellaufbau.

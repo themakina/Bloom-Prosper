@@ -170,7 +170,7 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
         float floor=Math.Max(0,Landscape.Height(eye.X,eye.Z,v.S.Seed))+Rise(eye.X,eye.Z)+minimum;  // ↳ Initialisiert floor mit Math.Max(0,Landscape.Height(eye.X,eye.Z,v…
         // Roof clearance is a constraint on the eye only. It never writes back into
         // the desired orbit or pans the farm sideways when passing a chimney.
-        foreach(var site in v.S.Sites){  // ↳ Verarbeitet jedes site aus v.S.Sites
+        if(!UnderParasol(eye))foreach(var site in v.S.Sites){  // ↳ Beim Gestalten unter dem Schirm würde die Dachhöhe den Stuhl vollständig verdecken.
             if(!site.Solid||site.Kind is "wood" or "apple")continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !site.Solid||site.Kind is "wood" or…
             // A greenhouse faded for inspection no longer forces the camera
             // above its ridge. The other roofs still constrain the orbit.
