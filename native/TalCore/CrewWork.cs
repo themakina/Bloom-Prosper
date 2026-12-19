@@ -316,7 +316,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         !StaffTools.Contains(tool)||By(siteId) is not {} site||(tool=="sow"?PlannedSowing(siteId):StaffJob(tool,site)) is not {} job?  // ↳ Verknüpft die Teilausdrücke mit ||
             new(w.Name,false,"Diese Aufgabe ist erledigt oder nicht mehr offen.",0,0,0,""){Code="task"}:  // ↳ Ergänzt die Deklaration von QuoteStaff
         QuoteStaff(w,job);  // ↳ Ruft QuoteStaff auf
-    StaffQuote QuoteStaff(Worker w,TaskOrder job){  // ↳ Definiert QuoteStaff mit Rückgabetyp StaffQuote
+    StaffQuote QuoteStaff(Worker w,TaskOrder job,double? atMinute=null){  // ↳ Bei automatischer Folgearbeit fällt die Zusage auf das genaue Ende der vorigen Arbeit.
         string first=w.Name.Split(' ')[0],tool=job.Tool;  // ↳ Legt first, tool vom Typ string an
         int siteId=job.Id;  // ↳ Initialisiert siteId mit job.Id
         StaffQuote Refuse(string why,string code)=>new(w.Name,false,why,0,0,0,""){Code=code};  // ↳ Definiert die lokale Funktion Refuse
@@ -326,7 +326,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(level<need.Level)  // ↳ Liefert Refuse($"{Label(tool)} verlangt {FieldName…, falls level<need.Level
             return Refuse($"{Label(tool)} verlangt {FieldName(need.Field)} Stufe {need.Level} ({LevelNames[need.Level]}). {first} hat Stufe {level} ({LevelNames[level]}). Eine Fortbildung hilft.","skill");  // ↳ Liefert Refuse($"{Label(tool)} verlangt {FieldName…
         if(!w.OnDuty)return Refuse($"{first} ist nicht im Dienst · {StaffStatus(w)}.","duty");  // ↳ Liefert Refuse($"{first} ist nicht im Dienst ·…, falls !w.OnDuty
-        if(F.Minutes>=w.Until)return Refuse($"Die Schicht von {first} endet gerade.","time");  // ↳ Liefert Refuse($"Die Schicht von {first} endet…, falls F.Minutes>=w.Until
+        if((atMinute??F.Minutes)>=w.Until)return Refuse($"Die Schicht von {first} endet gerade.","time");  // ↳ Nach Ende der Schicht gibt es keine neue Arbeit.
         // A planned sowing changes hands exactly as it was placed, as long as the owner has not begun it.
         if(tool=="sow"&&Player.Jobs.Contains(job)){  // ↳ Führt den Zweig aus, wenn tool=="sow"&&Player.Jobs.Contains(job)
             if(Player.Jobs[0]==job&&Player.Work>0)return Refuse("Mit dieser Aussaat hast du schon begonnen.","taken");  // ↳ Liefert Refuse("Mit dieser Aussaat hast du schon…, falls Player.Jobs[0]==job&&Player.Work>0
@@ -334,7 +334,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }else if(Player.Jobs.Any(j=>SameWork(j,tool,siteId)))return Refuse(CoopJob(tool)?"Diese Stallarbeit hast du selbst eingeplant.":"Dieses Ziel hast du selbst eingeplant.","taken");  // ↳ Ende von Bedingung tool=="sow"&&Player.Jobs…
         if(StaffReservation(tool,siteId,employedOnly:true) is {} hold)  // ↳ Die Kanne wird im Angebot separat mit Rückgabezeit und Eigengebrauch geprüft.
             return Refuse(hold.Who==w?"Bereits vorgemerkt.":$"{hold.Who.Name} ist hier bereits eingeteilt.","taken");  // ↳ Eigene Vormerkung und fremde Belegung unterscheiden.
-        var (at,start,carried)=Projection(w);  // ↳ Setzt var (at,start,carried) auf Projection(w)
+        var (at,start,carried)=Projection(w);  // ↳ Die vorhandene Projektion berücksichtigt laufende Wege und Beladung.
+        if(atMinute is {} earliest)start=Math.Max(start,earliest);  // ↳ Eine gerade beendete Tätigkeit gibt die Person erst jetzt frei.
         string kit="von Hand";  // ↳ Initialisiert kit mit "von Hand"
         if(CanJob(tool)){  // ↳ Führt den Zweig aus, wenn CanJob(tool)
             if(PlayerUsesCan)return Refuse("Die Gießkanne ist bei dir im Einsatz. Schließe deine Wasseraufträge ab oder brich sie ab.","can");  // ↳ Liefert Refuse("Die Gießkanne ist bei dir im…, falls PlayerUsesCan
@@ -477,9 +478,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(text!=""&&!Notices.Any(n=>n.Day==F.Day&&n.Site==f.Id&&n.Text==text))AddNotice(text,BulletinKind.Warning,f.Id,"crew");  // ↳ Ruft AddNotice auf, falls text!=""&&!Notices.Any(n=>n.Day==F…
         }  // ↳ Ende von Schleife über S.Flocks
     }  // ↳ Ende von StableShort
-    void Dispatch(Worker w){  // ↳ Definiert die Aktion Dispatch
+    void Dispatch(Worker w,double? atMinute=null){  // ↳ Nur die automatische Vergabe im laufenden Teilschritt benötigt eine abweichende Startminute.
         var a=w.Body;  // ↳ Initialisiert a mit w.Body
-        if(!w.Auto||!w.OnDuty||F.Minutes>=w.Until||a.Jobs.Count>0)return;  // ↳ Beendet den Aufruf, falls !w.Auto||!w.OnDuty||F.Minutes>=w…
+        if(!w.Auto||!w.OnDuty||(atMinute??F.Minutes)>=w.Until||a.Jobs.Count>0)return;  // ↳ Der nächste Auftrag beginnt spätestens innerhalb der laufenden Schicht.
         StableShort(w);  // ↳ Ruft StableShort mit w auf
         var at=a.Next??a.At;  // ↳ Initialisiert at mit a.Next oder ersatzweise a.At
         // The highest level first, by the person's own level where one is set. Within a level animals come before crops,
@@ -489,8 +490,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             .OrderBy(t=>RankFor(w,t)).ThenBy(t=>Array.IndexOf(StaffOrder,t.Tool))  // ↳ Ergänzt die Argumente von OpenStaffTasks().Where(t=>t…
             .ThenBy(t=>By(t.Site)!.Door is var d?Math.Max(Math.Abs(d.X-at.X),Math.Abs(d.Z-at.Z)):0).ThenBy(t=>t.Site)){  // ↳ Ergänzt die Argumente von OpenStaffTasks().Where(t=>t…
             var job=StaffJob(task.Tool,By(task.Site)!);  // ↳ Initialisiert job mit StaffJob(task.Tool,By(task.Site)!)
-            if(!QuoteStaff(w,job).Ok)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !QuoteStaff(w,job).Ok
-            Enlist(w,job);  // ↳ Ruft Enlist auf
+            if(!QuoteStaff(w,job,atMinute).Ok)continue;  // ↳ Der verbleibende Zeitrahmen muss auch zum tatsächlichen Beginn reichen.
+            Enlist(w,job);  // ↳ Beginnt die automatisch gewählte Tätigkeit.
+            w.Began=atMinute??F.Minutes;  // ↳ Trennt die Kosten des Folgeauftrags vom abgeschlossenen Auftrag.
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Schleife über OpenStaffTasks().Where(t=>t…
     }  // ↳ Ende von Dispatch
@@ -542,22 +544,24 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         StepMira();  // ↳ Ruft StepMira auf
         if(S.Staff is not {} book||book.Crew.Count==0)return;  // ↳ Beendet den Aufruf, falls S.Staff is not {} book||book.Crew.Count=…
         AdoptStaff();  // ↳ Ruft AdoptStaff auf
-        bool look=(int)(F.Minutes/5)!=(int)((F.Minutes+dt*ClockRate)/5);  // ↳ Initialisiert look mit (int)(F.Minutes/5)!=(int)((F.Minutes…
+        double endMinute=F.Minutes+dt*ClockRate;  // ↳ Das Zeitfenster gehört allen Angestellten in derselben Länge.
+        bool look=(int)((F.Minutes+1e-8)/5)!=(int)((endMinute+1e-8)/5);  // ↳ Die nächste Suche nach Aufgaben fällt auf die volle fünfte Minute.
         if(look)AgeTasks();  // ↳ Ruft AgeTasks auf, falls look
         List<Worker>? started=null;  // ↳ Initialisiert started mit null
         foreach(var w in book.Crew){  // ↳ Verarbeitet jedes w aus book.Crew
             if(w.Left)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls w.Left
-            if(!w.OnDuty&&w.Seen<F.Day&&PlannedShift(w,F.Day) is {} plan&&F.Minutes>=plan.Start){  // ↳ Führt den Zweig aus, wenn !w.OnDuty&&w.Seen<F.Day&&PlannedShift(w…
+            if(!w.OnDuty&&w.Seen<F.Day&&PlannedShift(w,F.Day) is {} plan&&F.Minutes+1e-8>=plan.Start){  // ↳ Beginnt die heutige Schicht genau einmal ab ihrer Startminute.
                 BeginShift(w,plan);  // ↳ Ruft BeginShift auf
                 if(w.OnDuty)(started??=[]).Add(w);  // ↳ Ergänzt w in (started??=[]), falls w.OnDuty
-            }  // ↳ Ende von Bedingung !w.OnDuty&&w.Seen<F…
+            }  // ↳ Ende des Schichtantritts.
             if(!w.OnDuty)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !w.OnDuty
-            bool closing=F.Minutes>=w.Until;  // ↳ Initialisiert closing mit F.Minutes>=w.Until
+            bool closing=F.Minutes+1e-8>=w.Until;  // ↳ Ein Rundungsrest verlängert die vereinbarte Schicht nicht.
             if(closing)CloseShift(w);  // ↳ Ruft CloseShift mit w auf, falls closing
             if(!w.OnDuty)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !w.OnDuty
-            if(!closing&&look&&w.Body.Jobs.Count==0&&w.Body.Next==null)Dispatch(w);  // ↳ Ruft Dispatch mit w auf, falls !closing&&look&&w.Body.Jobs.Count==0&&w…
+            bool idle=!closing&&look&&w.Body.Jobs.Count==0&&w.Body.Next==null;  // ↳ Eine bisher freie Person beginnt erst an der nächsten Prüfminute.
             if(!closing&&look)UrgeOvertime(w);  // ↳ Prüft vor Schichtende, ob ein einmaliger Hinweis zu dringender Arbeit sinnvoll ist.
-            StepWorker(w,dt);  // ↳ Ruft StepWorker auf
+            StepWorker(w,dt,endMinute);  // ↳ Rechnet Arbeitsende und Restzeit auf derselben Uhr wie den Hinweg.
+            if(idle)Dispatch(w,endMinute);  // ↳ Bei der regelmäßigen Suche darf keine Arbeit rückwirkend beginnen.
             Settle(w);  // ↳ Ruft Settle mit w auf
         }  // ↳ Ende von Schleife über book.Crew
         if(started!=null)Delegate(started);  // ↳ Ruft Delegate mit started auf, falls started!=null
@@ -588,7 +592,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     void Drop(Worker w){  // ↳ Definiert die Aktion Drop
         w.Body.Jobs.RemoveAt(0);w.Body.Work=0;w.Way.Clear();w.Began=F.Minutes;Revision++;  // ↳ Ruft w.Body.Jobs.RemoveAt mit 0 auf
     }  // ↳ Ende von Drop
-    void StepWorker(Worker w,double dt){  // ↳ Definiert die Aktion StepWorker
+    void StepWorker(Worker w,double dt,double endMinute){  // ↳ Die Endminute bleibt bei jedem Wegstück und jeder Teilaufgabe unverändert.
         var a=w.Body;  // ↳ Initialisiert a mit w.Body
         if(a.Next is Cell next){  // ↳ Führt den Zweig aus, wenn a.Next is Cell next
             double t=Map.Cost(a.At,next),used=Math.Min(dt,(1-a.Alpha)*t);  // ↳ Legt t, used vom Typ double an
@@ -601,7 +605,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(a.Jobs.Count==0)return;  // ↳ Beendet den Aufruf, falls a.Jobs.Count==0
         var j=a.Jobs[0];  // ↳ Initialisiert j mit a.Jobs[0]
         if(w.Load!=null&&!LoadJob(j.Tool)&&j.Tool!="deliver"){  // ↳ Führt den Zweig aus, wenn w.Load!=null&&!LoadJob(j.Tool)&&j.Tool!…
-            a.Jobs.Insert(0,HomeRun());w.Way.Clear();a.Work=0;return;  // ↳ Ruft a.Jobs.Insert auf
+            a.Jobs.Insert(0,HomeRun());w.Way.Clear();a.Work=0;  // ↳ Eine mitgeführte Ernte geht vor der nächsten Arbeit zum Haus.
+            if(dt>1e-8)StepWorker(w,dt,endMinute);  // ↳ Das Einreihen des Heimwegs verbraucht selbst keine Zeit.
+            return;  // ↳ Die anschließende Tätigkeit bleibt hinten in der Liste.
         }  // ↳ Ende von Bedingung w.Load!=null&&!LoadJob(j.Tool…
         if(StaffTools.Contains(j.Tool)&&a.Work==0){  // ↳ Führt den Zweig aus, wenn StaffTools.Contains(j.Tool)&&a.Work==0
             // Checked on the way and once more before the first move of the hand.
@@ -613,7 +619,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(!open){Drop(w);return;}  // ↳ Führt den Zweig aus, wenn !open
         }  // ↳ Ende von Bedingung StaffTools.Contains(j.Tool)&&a…
         if(j.Tool is "water" or "roots" or "hen_water"&&S.Water.Well>0&&S.Water.Can<Math.Min(S.Water.LitresPerCan,StaffWater(j))){  // ↳ Führt den Zweig aus, wenn j.Tool is "water" or "roots" or…
-            a.Jobs.Insert(0,new("fill",Well.Door,Well.Id));w.Way.Clear();a.Work=0;return;  // ↳ Ruft a.Jobs.Insert auf
+            a.Jobs.Insert(0,new("fill",Well.Door,Well.Id));w.Way.Clear();a.Work=0;  // ↳ Der Weg zum Brunnen gehört zur anstehenden Bewässerung.
+            if(dt>1e-8)StepWorker(w,dt,endMinute);  // ↳ Beginnt den Weg ohne Leerlauf bis zum folgenden Bild.
+            return;  // ↳ Die Bewässerung bleibt hinter dem Füllen eingereiht.
         }  // ↳ Ende von Bedingung j.Tool is "water" or "roots" or…
         if(a.At!=j.Goal){  // ↳ Führt den Zweig aus, wenn a.At!=j.Goal
             if(w.Way.Count==0){  // ↳ Führt den Zweig aus, wenn w.Way.Count==0
@@ -626,11 +634,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 w.Way=route;  // ↳ Setzt w.Way auf route
             }  // ↳ Ende von Bedingung w.Way.Count==0
             a.Next=w.Way[0];w.Way.RemoveAt(0);  // ↳ Setzt a.Next auf w.Way[0]
-            if(dt>1e-8)StepWorker(w,dt);  // ↳ Ruft StepWorker auf, falls dt>1e-8
+            if(dt>1e-8)StepWorker(w,dt,endMinute);  // ↳ Behält beim Wechsel des Wegstücks nur die unverbrauchte Zeit.
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung a.At!=j.Goal
-        a.Work+=dt*StaffRate(w,j);  // ↳ Ergänzt a.Work um dt*StaffRate(w,j)
-        if(a.Work+1e-8<Length(j))return;  // ↳ Beendet den Aufruf, falls a.Work+1e-8<Length(j)
+        double rate=StaffRate(w,j),needed=Math.Max(0,Length(j)-a.Work)/rate;  // ↳ Die noch offene Arbeit bestimmt den tatsächlichen Zeitbedarf.
+        double usedHere=Math.Min(dt,needed);  // ↳ Ein kurzer Rest des Auftrags darf den übrigen Bildschritt nicht belegen.
+        a.Work+=usedHere*rate;dt-=usedHere;  // ↳ Nur der Rest steht für die Folgearbeit zur Verfügung.
+        if(a.Work+1e-8<Length(j))return;  // ↳ Erst die vollständige Tätigkeit wird abgerechnet.
+        double finished=endMinute-dt*ClockRate;  // ↳ Bezieht sämtliche bereits gegangenen Wege ein.
         int previous=S.Lots.Count,health=F.Health;  // ↳ Legt previous, health vom Typ int an
         var sources=j.Tool=="deliver"&&w.Load!=null?w.Load.Select(id=>FindLot(id)?.Source??0).ToArray():[];  // ↳ Initialisiert sources mit je nach j.Tool=="deliver"&&w… entweder w.Load.Select(id… oder []
         bool crossed=j.Tool=="harvest"&&F.Find(j.Id) is {} pods&&PollenOf(pods)!=null;  // ↳ Initialisiert crossed mit j.Tool=="harvest"&&F.Find(j.Id) is {}…
@@ -654,17 +665,17 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }else if(j.Tool=="deliver"&&MayWheel(w))Train(w,"trade");  // ↳ Ende von Bedingung result.Ok&&StaffTools.Contains(j…
         if(j.Tool!="fill"){  // ↳ Führt den Zweig aus, wenn j.Tool!="fill"
             // Fetching water belongs to the watering that follows.
-            double minutes=Math.Max(0,F.Minutes-w.Began);  // ↳ Initialisiert minutes mit den größeren Wert aus (0,F.Minutes-w.Began)
-            w.Busy+=minutes;w.Began=F.Minutes;  // ↳ Ergänzt w.Busy um minutes
+            double minutes=Math.Max(0,finished-w.Began);  // ↳ Der Lohnanteil umfasst die abgeschlossene Tätigkeit bis zu ihrer letzten Teilminute.
+            w.Busy+=minutes;w.Began=finished;  // ↳ Die nächste Arbeit beginnt frühestens am tatsächlichen Ende dieser Tätigkeit.
             decimal amount=Euro.Round(w.Rate*Decimals.From(minutes)/60m);  // ↳ Initialisiert amount mit den gerundeten Wert aus (w.Rate*Decimals.From(minutes)/60m)
             if(amount>0&&j.Tool!="deliver")LabourDone(j.Id,amount);  // ↳ Ruft LabourDone auf, falls amount>0&&j.Tool!="deliver"
             else if(amount>0&&sources.Length>0)  // ↳ Sonst gilt die Bedingung amount>0&&sources.Length>0
                 foreach(var part in sources.GroupBy(x=>x))LabourDone(part.Key,Euro.Round(amount*part.Count()/sources.Length));  // ↳ Verarbeitet jedes part aus sources.GroupBy(x=>x)
         }  // ↳ Ende von Bedingung j.Tool!="fill"
         if(!result.Ok&&CanJob(j.Tool))a.Jobs.RemoveAll(x=>CanJob(x.Tool));  // ↳ Ruft a.Jobs.RemoveAll mit x=>CanJob(x.Tool) auf, falls !result.Ok&&CanJob(j.Tool)
-        if(a.Jobs.Count>0)return;  // ↳ Beendet den Aufruf, falls a.Jobs.Count>0
-        if(F.Minutes<w.Until)Dispatch(w);  // ↳ Ruft Dispatch mit w auf, falls F.Minutes<w.Until
-        if(a.Jobs.Count==0&&w.Load!=null)a.Jobs.Add(HomeRun());  // ↳ Ergänzt HomeRun() in a.Jobs, falls a.Jobs.Count==0&&w.Load!=null
+        if(a.Jobs.Count==0&&finished<w.Until)Dispatch(w,finished);  // ↳ Die nächste Arbeit muss noch vollständig in die Schicht passen.
+        if(a.Jobs.Count==0&&w.Load!=null)a.Jobs.Add(HomeRun());  // ↳ Auch nach Schichtende muss eine mitgeführte Ernte ins Haus.
+        if(dt>1e-8&&a.Jobs.Count>0)StepWorker(w,dt,endMinute);  // ↳ Setzt einen eingereihten Auftrag im selben Teilschritt ohne doppelte Arbeitszeit fort.
     }  // ↳ Ende von StepWorker
     // After the end of the shift a step that has begun may end and goods still go home.
     void CloseShift(Worker w){  // ↳ Definiert die Aktion CloseShift
