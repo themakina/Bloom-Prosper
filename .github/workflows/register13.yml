@@ -1,84 +1,102 @@
-name: Spielhilfe für Ernteplan auf main und bestehenden Windows-Download prüfen
+name: Sicherung und Ausgangsprobe für den Pflanzabstand
 on:
   push:
     branches: [codex/register-13]
 permissions:
   contents: read
-env:
-  TAG: 'release-1.3.0.0'
-  STAND: '33a11ca1a872a4aa418c800727fd261705a238b12976e6fc6cffa0cceac08ce2'
 jobs:
-  seiten:
+  basis:
     if: github.repository == 'themakina/Bloom-Prosper'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Geprüfte Abhängigkeiten aus dem Projekt holen
-        run: |
-          git clone --single-branch --branch main "https://github.com/$GITHUB_REPOSITORY.git" src
-          test "$(git -C src rev-parse HEAD)" = "$STAND"
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
-        with:
-          node-version: '26.15.1'
-      - name: Lesbarkeit, Sprungziele und Download in Chromium bei 390 und 1440 Pixeln
-        working-directory: src/vorschau/browser
-        run: |
-          set -euo pipefail
-          npm ci --ignore-scripts --no-audit --no-fund
-          npx playwright install --only-shell chromium
-          node --input-type=module <<'JS'
-          import assert from 'node:assert/strict'
-          import { chromium } from 'playwright'
-          const base = 'https://github.com/' + process.env.GITHUB_REPOSITORY
-          const browser = await chromium.launch()
-          try {
-            const page = await browser.newPage({ locale: 'de-DE' })
-            for (const [file,heading] of [['README.md','Bloom & Prosper'],['WEITENTAL.md','Vom ersten Beet zum Hofstand'],['docs/Weitental2/GESTALTUNG.md','Wie wird aus einer Wiese mein eigener Garten?'],['docs/Weitental2/SPIELTIPPS.md','Spieltipps für Hof und Garten'],['CHANGELOG.md','Was ist neu in Bloom & Prosper?']]) {
-              const res = await page.goto(base+'/blob/main/'+file, { waitUntil: 'domcontentloaded' })
-              assert.equal(res.status(),200)
-              const article = page.locator('article.markdown-body').first()
-              await article.waitFor({state:'visible', timeout:40000})
-              assert.equal((await article.locator('h1').first().innerText()).trim(),heading)
-              assert.ok((await article.innerText()).includes(file.endsWith('GESTALTUNG.md')?'Cities':file.endsWith('SPIELTIPPS.md')?'Wann kann ich welches Beet ernten?':'1.3.0.0'))
-              for (const width of [390,1440]) {
-                await page.setViewportSize({width,height:900})
-                await page.evaluate(() => document.fonts.ready)
-                await page.evaluate(() => new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
-                const view=await article.evaluate(node => ({
-                  textWidth: node.clientWidth,
-                  scrollWidth: node.scrollWidth,
-                  font: parseFloat(getComputedStyle(node.querySelector('p')).fontSize),
-                  headings: node.querySelectorAll('h2').length,
-                  download: !!node.querySelector('a[href$="/releases/latest"]'),
-                  navigation: Array.from(node.querySelectorAll('a[href]')).some(a=>a.href.includes('WEITENTAL.md')),
-                  brokenAnchors: Array.from(node.querySelectorAll('a[href^="#"]:not(.anchor)')).filter(a=>{
-                    const id=decodeURIComponent(a.hash.slice(1))
-                    return id && !document.getElementById(id) && !document.getElementById('user-content-'+id)
-                  }).map(a=>a.hash)
-                }))
-                console.log(file, width, JSON.stringify(view))
-                assert.ok(view.textWidth>180 && view.textWidth<=width && view.scrollWidth<=view.textWidth+2 && view.font>=14 && view.headings>1)
-                if (file==='README.md') assert.ok(view.download && view.navigation)
-                assert.deepEqual(view.brokenAnchors,[])
-              }
-            }
-          } finally {
-            await browser.close()
-          }
-          JS
-  verweise:
-    if: github.repository == 'themakina/Bloom-Prosper'
-    runs-on: ubuntu-latest
-    timeout-minutes: 18
-    steps:
-      - name: Externe Ziele und unveränderte Windows-Prüfsumme nach der Übernahme
+    timeout-minutes: 16
+    defaults:
+      run:
         shell: bash
+    steps:
+      - name: Öffentliche Entwicklungszweige und Tags sichern
         run: |
           set -euo pipefail
-          git clone --branch main "https://github.com/$GITHUB_REPOSITORY.git" src
-          cd src
-          test "$(git rev-parse HEAD)" = "$STAND"
-          test "$(git rev-parse "refs/tags/$TAG")" = "e8cfc39e30be8b5e71a7fe981ff9d439fb7db3d6172190e0481195c62f0dd3ec"
-          python3 -u -B native/Tools/dokulinks.py --extern --download
-
-
+          git clone --bare "https://github.com/$GITHUB_REPOSITORY.git" quelle.git
+          git -C quelle.git fsck --full --no-dangling
+          test "$(git -C quelle.git rev-parse main)" = '33a11ca1a872a4aa418c800727fd261705a238b12976e6fc6cffa0cceac08ce2'
+          test "$(git -C quelle.git rev-parse main^{tree})" = '6249059167ada95237c8a5f09bcb1658009ccce485b0475a57be3e9b212119f9'
+          test "$(git -C quelle.git rev-parse refs/tags/release-1.3.0.0)" = 'e8cfc39e30be8b5e71a7fe981ff9d439fb7db3d6172190e0481195c62f0dd3ec'
+          git -C quelle.git bundle create "$PWD/Stand.bundle" --branches --tags HEAD
+          git -C quelle.git bundle verify "$PWD/Stand.bundle" > Bestand.txt
+          git -C quelle.git ls-tree -r main > Dateien.txt
+          git -C quelle.git show-ref > Verweise.txt
+          git clone --branch main Stand.bundle src
+          git -C src ls-tree -r HEAD | cmp - Dateien.txt
+          git -C src status -sb
+          sha256sum Stand.bundle > Sicherung.sha256
+          split -d -b 78M Stand.bundle stand-
+          sha256sum stand-* | tee Teile.sha256
+          cat Sicherung.sha256
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: Bestand
+          retention-days: 1
+          path: |
+            Bestand.txt
+            Dateien.txt
+            Verweise.txt
+            Sicherung.sha256
+            Teile.sha256
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: Stand-00
+          path: stand-00
+          if-no-files-found: ignore
+          compression-level: 0
+          retention-days: 1
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: Stand-01
+          path: stand-01
+          if-no-files-found: ignore
+          compression-level: 0
+          retention-days: 1
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: Stand-02
+          path: stand-02
+          if-no-files-found: ignore
+          compression-level: 0
+          retention-days: 1
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: Stand-03
+          path: stand-03
+          if-no-files-found: ignore
+          compression-level: 0
+          retention-days: 1
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: Stand-04
+          path: stand-04
+          if-no-files-found: ignore
+          compression-level: 0
+          retention-days: 1
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: Stand-05
+          path: stand-05
+          if-no-files-found: ignore
+          compression-level: 0
+          retention-days: 1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: 11.0.x
+      - name: Pflanzen und Ertragsbalance vor der Änderung
+        working-directory: src
+        run: |
+          set -euo pipefail
+          python3 -B native/Tools/projektstand.py --streng
+          dotnet build native/TalTests -m:1 -c Release -v:q
+          dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --balance 12 56
+          dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --gartenform
+          python3 -B native/Tools/godot_holen.py "$RUNNER_TEMP/godot" | tee "$RUNNER_TEMP/editor.txt"
+          GODOT=$(sed -n 's/^GODOT=//p' "$RUNNER_TEMP/editor.txt")
+          dotnet build native/Tal -m:1 -v:q
+          "$GODOT" --headless --path native/Tal --import
+          BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-pflanzplatz
