@@ -3,13 +3,15 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
-    enum FinanceView { Plan, Rules, Sell, Cover }  // ↳ Definiert die Aufzählung FinanceView
-    FinanceView financeView;  // ↳ Legt financeView vom Typ FinanceView an
+    enum FinanceView { Plan, Rules, Sell, Cover, Cash }  // ↳ Der Kassenstand ist eine eigene lesende Ansicht.
+    FinanceView financeView,cashOrigin;  // ↳ Merkt den Reiter, dessen Vorschau beim Blick auf den Kassenstand erhalten bleibt.
+    bool showClaims;  // ↳ Trennt die Belege von Abschluss und Kündigung der Police.
     decimal creditAmount=15;  // ↳ Initialisiert creditAmount mit 15
     int creditWeeks=4,repayPage,partsPage;  // ↳ Legt creditWeeks, repayPage, partsPage vom Typ int an
     MoneyRules terms=new();  // ↳ Initialisiert terms mit eine neue Instanz mit ()
     CreditPlan? contract;  // ↳ Legt contract vom Typ CreditPlan? an
     SalvageOffer? chosenOffer;  // ↳ Legt chosenOffer vom Typ SalvageOffer? an
+    internal string CashEstimate {get;private set;}="";  // ↳ Die Spielprobe liest die tatsächlich angezeigte Schätzung.
     decimal cooling;  // ↳ Legt cooling vom Typ decimal an
     readonly string[] riskNames=["Aus","Sanft","Normal","Streng"];  // ↳ Initialisiert riskNames mit ["Aus","Sanft","Normal","Streng"]
 
@@ -22,55 +24,77 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         FinanceSection(FinanceView.Cover);  // ↳ Ruft FinanceSection mit FinanceView.Cover auf
     }  // ↳ Ende von OpenCover
     void FinanceSection(FinanceView view){  // ↳ Definiert die Aktion FinanceSection
-        financeView=view;terms=V.Bank.Rules;  // ↳ Setzt financeView auf view
-        contract=null;chosenOffer=null;repayPage=partsPage=0;  // ↳ Setzt contract auf null
+        financeView=view;terms=V.Bank.Rules;showClaims=false;  // ↳ Öffnet die gewählte Seite mit den aktuellen Regeln und der Police vor den Belegen.
+        contract=null;chosenOffer=null;repayPage=partsPage=claimPage=0;  // ↳ Verwirft alte Angebote und setzt die drei Seitenzähler zurück.
         creditAmount=Math.Clamp(creditAmount,5,Math.Max(5,V.CreditLimit()));  // ↳ Setzt creditAmount auf den begrenzten Wert aus (creditAmount,5,Math.Max(5,V.CreditLimit()…
         cooling=V.ForecastNight().Cost;  // ↳ Setzt cooling auf V.ForecastNight().Cost
         cashReview=null;nightReview=null;  // ↳ Setzt cashReview auf null
     }  // ↳ Ende von FinanceSection
-    void FinanceWindow(){  // ↳ Definiert die Aktion FinanceWindow
-        Modal(123,51,1354,766,$"{S.Village}     /     Tag {F.Day}     /     Pause","Hofkasse");  // ↳ Ruft Modal auf
-        ReturnButton(1081,58);  // ↳ Ruft ReturnButton auf
-        void Tab(int x,string name,FinanceView section)=>  // ↳ Definiert die lokale Funktion Tab
-            TabButton(x,96,155,42,name,()=>FinanceSection(section),section==financeView,size:16);  // ↳ Ruft TabButton auf
-        Tab(530,"Ratenplan",FinanceView.Plan);  // ↳ Ruft Tab auf
-        Tab(693,"Bauteilverkauf",FinanceView.Sell);  // ↳ Ruft Tab auf
-        Tab(856,"Kreditregeln",FinanceView.Rules);  // ↳ Ruft Tab auf
-        Tab(1019,"Versicherung",FinanceView.Cover);  // ↳ Ruft Tab auf
-        LinkButton(1182,96,150,42,"Zum Hofbuch",()=>OpenReview(0),size:16);  // ↳ Ruft LinkButton auf
-        var bank=V.Bank;  // ↳ Initialisiert bank mit V.Bank
-        var loan=bank.Loan;  // ↳ Initialisiert loan mit bank.Loan
-        Box(155,183,347,537,Pine,18);  // ↳ Ruft Box auf
-        T("VERFÜGBAR",178,217,294,16,Sub);  // ↳ Zeichnet den Text „VERFÜGBAR“
-        T(Euro.Show(F.Money),178,257,300,32,Milk,false,true);  // ↳ Ruft T auf
-        void Row(int y,string label,decimal value){  // ↳ Definiert die lokale Funktion Row
-            T(label,178,y,158,17,Sub);T(Euro.Show(value),341,y,139,17,Milk,false,false,true);  // ↳ Ruft T auf
-        }  // ↳ Ende von Row
-        Row(307,"Restkapital",loan?.Principal??0);  // ↳ Ruft Row auf
-        Row(340,"Bezahlte Zinsen",bank.Interest);  // ↳ Ruft Row auf
-        Row(373,"Getilgt",bank.Repaid);  // ↳ Ruft Row auf
-        Row(406,"Freier Fonds",bank.Funds);  // ↳ Ruft Row auf
-        T("HEUTE NACHT   ·   SCHÄTZUNG",178,460,302,15,Ochre);  // ↳ Zeichnet den Text „HEUTE NACHT  ·  SCHÄTZUNG“
-        Row(495,"Kühlung",cooling);  // ↳ Ruft Row auf
-        decimal premium=V.CoverTonight;  // ↳ Initialisiert premium mit V.CoverTonight
-        Row(528,"Versicherung",premium);  // ↳ Ruft Row auf
-        decimal after=F.Money-cooling-premium;  // ↳ Initialisiert after mit F.Money-cooling-premium
-        decimal payment=loan==null||loan.Due>F.Day?0:loan.Crisis==0?loan.Next.Total:  // ↳ Initialisiert payment mit je nach loan==null||loan.Due>F… entweder 0 oder loan.Crisis=…
-            Math.Min(loan.Balance,Euro.Round(Math.Max(0,after-Financing.ProtectedCash)/2));  // ↳ Ruft Math.Min auf
-        Row(561,loan?.Crisis>0?"Sanierung":"Fällige Rate",payment);  // ↳ Ruft Row auf
-        bool shortfall=payment>after||after<0;  // ↳ Initialisiert shortfall mit payment>after||after<0
-        Row(594,shortfall?"Fehlbetrag":"Restkasse",Math.Abs(after-payment));  // ↳ Ruft Row auf
-        Hint(after<0?"Der Beitrag ist nicht gedeckt. Die Police endet heute Nacht ohne Schulden.":shortfall?"Die Rate bleibt offen. Verkaufe Ware, prüfe die Laufzeit oder biete Bauteile an.":  // ↳ Ruft Hint auf
-            "Ohne weitere Käufe und Einnahmen. Kühlung und Versicherung werden zuerst abgerechnet.",178,638,296,shortfall?Coral:Sub,16,22);  // ↳ Ergänzt die Argumente von Hint
-        Button(155,738,166,45,"Vorräte",()=>App.Open("supply"));  // ↳ Bietet „Vorräte“ als Aktion an
-        Button(331,738,171,45,"Kühlkosten",()=>OpenReview(2));  // ↳ Bietet „Kühlkosten“ als Aktion an
-        switch(financeView){  // ↳ Wählt den Fall für financeView
-            case FinanceView.Rules:CreditRules(bank);break;  // ↳ Behandelt den Wert FinanceView.Rules
-            case FinanceView.Plan:RatePreview(bank);break;  // ↳ Behandelt den Wert FinanceView.Plan
-            case FinanceView.Sell:PartsOffers();break;  // ↳ Behandelt den Wert FinanceView.Sell
-            case FinanceView.Cover:CoverPage();break;  // ↳ Behandelt den Wert FinanceView.Cover
-        }  // ↳ Ende von Fallunterscheidung für financeView
+    void FinanceTab(FinanceView view){  // ↳ Beim Nachschlagen und Zurückkehren bleibt die unterbrochene Auswahl bestehen.
+        if(view==financeView)return;  // ↳ Ein Klick auf den offenen Reiter verwirft keinen Entwurf.
+        if(view==FinanceView.Cash){cashOrigin=financeView;financeView=view;}  // ↳ Hält auch den gewählten Ratenplan und die Regelvorschau fest.
+        else if(financeView==FinanceView.Cash&&view==cashOrigin)financeView=view;  // ↳ Die Ansicht allein bestätigt weder Kredit noch Verkauf.
+        else FinanceSection(view);  // ↳ Beim Wechsel zu einer anderen Aufgabe endet die Vorschau wie bisher.
+    }  // ↳ Ende von FinanceTab
+    void FinanceWindow(){  // ↳ Legt die Hofkasse am rechten Rand ab und lässt die Karte links frei.
+        EndBlock();  // ↳ Beendet die mittige Ausrichtung des Hofbuchs vor der ersten Schaltfläche.
+        BeginBlock(new(ScreenSize.X-1496-30,CentreOffset.Y));  // ↳ Die rechte Fensterkante bei 1496 hält auch im Breitbild 30 Punkte Abstand.
+        Modal(516,10,980,800,$"{S.Village}     /     Tag {F.Day}     /     Pause","Hofkasse");  // ↳ Hält unter der Kasse Platz für Meldungen und die Hilfe frei.
+        ReturnButton(1134,18);  // ↳ Behält den Rückweg zur aufrufenden Detailseite oberhalb der Beträge.
+        void Tab(int x,int width,string name,FinanceView section)=>  // ↳ Gibt längeren Beschriftungen mehr Raum.
+            TabButton(x,125,width,43,name,()=>FinanceTab(section),section==financeView,size:16);  // ↳ Verwendet die gemeinsame Reitersteuerung.
+        Tab(546,146,"Kassenstand",FinanceView.Cash);  // ↳ Stellt Kreditstand und Nachtkosten nebeneinander.
+        Tab(698,126,"Ratenplan",FinanceView.Plan);  // ↳ Zeigt das Angebot oder den laufenden Vertrag.
+        Tab(830,163,"Bauteilverkauf",FinanceView.Sell);  // ↳ Öffnet die Restwertangebote.
+        Tab(999,153,"Kreditregeln",FinanceView.Rules);  // ↳ Behält den Einstieg für Höfe ohne Kreditrahmen.
+        Tab(1158,163,"Versicherung",FinanceView.Cover);  // ↳ Führt zu Police und Belegen.
+        LinkButton(1327,125,139,43,"Zum Hofbuch",()=>OpenReview(0),size:16);  // ↳ Führt ins übergeordnete Hofbuch.
+        var bank=V.Bank;  // ↳ Liest den gebuchten Kreditstand unabhängig von Entwürfen.
+        var loan=bank.Loan;  // ↳ Nur die laufende Finanzierung ist für heute Nacht relevant.
+        decimal premium=V.CoverTonight;  // ↳ Prüft die aktuelle Police auch nach Abschluss oder Kündigung.
+        decimal after=F.Money-cooling-premium;  // ↳ Zieht die geschätzte Kühlung und den Beitrag vor der Rate ab.
+        decimal payment=loan==null||loan.Due>F.Day?0:loan.Crisis==0?loan.Next.Total:  // ↳ Berücksichtigt nur heute fällige Zahlungen.
+            Math.Min(loan.Balance,Euro.Round(Math.Max(0,after-Financing.ProtectedCash)/2));  // ↳ Begrenzt die Sanierung auf Restschuld und verfügbaren Anteil.
+        bool shortfall=payment>after||after<0;  // ↳ Kennzeichnet die voraussichtliche Lücke auch außerhalb der Kassenansicht.
+        string label=shortfall?"Fehlbetrag":"Restkasse";  // ↳ Zeigt einen ungedeckten Betrag ausdrücklich als Fehlbetrag.
+        decimal balance=Math.Abs(after-payment);  // ↳ Kopf und Nachtübersicht verwenden denselben Betrag.
+        T($"Verfügbar   {Euro.Show(F.Money)}",768,82,306,18,Ink);  // ↳ Lässt die heutige Kasse auf allen Reitern sichtbar.
+        CashEstimate=$"{label} geschätzt   {Euro.Show(balance)}";  // ↳ Zeigt sowohl Restkasse als auch Fehlbetrag mit Centwert.
+        T(CashEstimate,1080,82,381,17,shortfall?Rust:Green,false,false,true);  // ↳ Warnt vor einer Lücke, bevor der Spieler eine Zahlung bestätigt.
+        switch(financeView){  // ↳ Baut nur die sichtbare Seite auf.
+            case FinanceView.Cash:CashPosition(bank,premium,payment,label,balance,shortfall);break;  // ↳ Erklärt die Kopfbeträge ohne Buchung.
+            case FinanceView.Rules:CreditRules(bank);break;  // ↳ Zeigt Kreditregeln und Rückzahlungsbeispiel.
+            case FinanceView.Plan:RatePreview(bank);break;  // ↳ Öffnet den Ratenplan.
+            case FinanceView.Sell:PartsOffers();break;  // ↳ Öffnet den Bauteilverkauf.
+            case FinanceView.Cover:CoverPage();break;  // ↳ Öffnet die Versicherungsseiten.
+        }  // ↳ Ende der Seitenwahl
+        EndBlock();  // ↳ Überträgt die Trefferflächen einschließlich Betrag und Schaltern an den rechten Rand.
+        BeginBlock(CentreOffset);  // ↳ Meldungen und Hilfe bleiben zentriert.
     }  // ↳ Ende von FinanceWindow
+
+    void CashPosition(Financing bank,decimal premium,decimal payment,string label,decimal balance,bool shortfall){  // ↳ Vergleicht gebuchte Werte mit der erwarteten Nacht.
+        T("Kassenstand und nächste Zahlungen",546,210,910,27,Ink,false,true);  // ↳ Ordnet die beiden Übersichten zeitlich ein.
+        Box(546,257,450,335,Pine,18);  // ↳ Fasst die bereits gebuchten Finanzwerte zusammen.
+        Box(1016,257,450,335,Pine,18);  // ↳ Trennt die Schätzung vom tatsächlichen Stand.
+        void Row(int x,int y,string name,decimal value){  // ↳ Richtet die Geldbeträge beider Spalten rechtsbündig aus.
+            T(name,x,y,185,17,Sub);  // ↳ Benennt den Posten.
+            T(Euro.Show(value),x+188,y,212,18,Milk,false,false,true);  // ↳ Zeigt auch große Kassenwerte mit Centbetrag.
+        }  // ↳ Ende von Row
+        T("KREDIT UND FONDS",571,302,400,17,Ochre);  // ↳ Trennt Kreditbeträge vom verfügbaren Bargeld im Kopf.
+        Row(571,365,"Restkapital",bank.Loan?.Principal??0);  // ↳ Zeigt das noch offene Kapital.
+        Row(571,420,"Bezahlte Zinsen",bank.Interest);  // ↳ Nennt die bislang gezahlten Zinsen.
+        Row(571,475,"Getilgt",bank.Repaid);  // ↳ Zeigt die bisherigen Tilgungen.
+        Row(571,544,"Freier Fonds",bank.Funds);  // ↳ Nennt die verfügbaren Mittel des Fonds.
+        T("HEUTE NACHT   ·   SCHÄTZUNG",1041,302,400,17,Ochre);  // ↳ Kennzeichnet die Beträge als Vorausschau.
+        Row(1041,365,"Kühlung",cooling);  // ↳ Zeigt die Kosten der geplanten Kühlung.
+        Row(1041,420,"Versicherung",premium);  // ↳ Nennt den Beitrag der aktuellen Police.
+        Row(1041,475,bank.Loan?.Crisis>0?"Sanierung":"Fällige Rate",payment);  // ↳ Erklärt den heute fälligen Kreditanteil.
+        Row(1041,544,label,balance);  // ↳ Übernimmt Restkasse oder Fehlbetrag aus dem Kopf.
+        Hint(F.Money<cooling+premium?"Der Beitrag ist nicht gedeckt. Die Police endet heute Nacht ohne Schulden.":shortfall?"Die Rate bleibt offen. Verkaufe Ware, prüfe die Laufzeit oder biete Bauteile an.":  // ↳ Unterscheidet einen fehlenden Beitrag von einer offenen Rate.
+            "Ohne weitere Käufe und Einnahmen. Kühlung und Versicherung werden zuerst abgerechnet.",546,635,910,shortfall?Rust:Fade,18,24);  // ↳ Erläutert die Grenzen der Schätzung.
+        Button(546,714,212,48,"Vorräte",()=>App.Open("supply"));  // ↳ Öffnet den verfügbaren Bestand.
+        Button(774,714,212,48,"Kühlkosten",()=>OpenReview(2));  // ↳ Führt zur Nachtplanung im Hofbuch.
+    }  // ↳ Ende von CashPosition
 
     internal (string Rate,string Result) RepaymentExample(Financing bank){  // ↳ Erklärt die erste Rate und die Folgen der gewählten Regeln ohne einen Vertrag anzulegen.
         var loan=bank.Loan??new FarmLoan(F.Day,F.Day+7,terms.BaseLimit,terms.BaseLimit,2,terms.Rate);  // ↳ Verwendet für das Beispiel dieselbe Ratenrechnung wie für den aktiven Kredit.
@@ -184,34 +208,41 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Schleife über rows.Skip(repayPage*5).Take…
     }  // ↳ Ende von ScheduleRows
 
-    int coverClaims;  // ↳ Legt coverClaims vom Typ int an
-    // Read by the client probe: the insurance page is open and lists this many claims.
+    int coverClaims,claimPage;  // ↳ Zählt die sichtbaren Fälle und die Seite der gespeicherten Schadensbelege.
+    const int ClaimsPerPage=3;  // ↳ Hält auch für mehrzeilige Erklärungen genug Platz vor.
     internal (bool Open,int Claims) CoverView=>(App.Panel=="ledger"&&reviewTab==3&&financeView==FinanceView.Cover,coverClaims);  // ↳ CoverView liefert (App.Panel=="ledger"&&reviewTab=…
     void CoverPage(){  // ↳ Definiert die Aktion CoverPage
         var c=V.Cover;  // ↳ Initialisiert c mit V.Cover
         coverClaims=0;  // ↳ Setzt coverClaims auf 0
-        T("Ernteversicherung gegen Trockenheit und Staunässe",546,208,875,26,Ink,false,true);  // ↳ Zeichnet den Text „Ernteversicherung gegen Trockenheit und Staunässe“
-        Hint($"Freiwillig. Versichert sind Beete im Freiland, die du nach Vertragsbeginn säst. Der Beitrag je Nacht ist ein Anteil am Grundpreis der geplanten Ernte, gegen Staunässe je nach Boden und Drainage. Nach der Ernte erstattet die Police {Measures.Number(CropCover.Share*100,Unit.Percent)} % des belegten Schadens durch Trockenheit oder Fäulnis zum Grundpreis.",546,251,850,Fade,17,23);  // ↳ Ruft Hint auf
-        string state=c is {Running:true}?$"Police seit Tag {c.Since}   ·   {V.CoveredBeds} {(V.CoveredBeds==1?"Beet":"Beete")} versichert":  // ↳ Initialisiert state mit je nach c is {Running:true} entweder $"Police seit Tag… oder c is {Ended:>0}?$…
-            c is {Ended:>0}?$"Police beendet an Tag {c.Ended}":"Keine Police";  // ↳ Ergänzt den Wert für state
-        T(state,546,348,846,20,c is {Running:true}?Green:Ink);  // ↳ Ruft T auf
-        string[] labels=["Beitrag","Heute Nacht","Beiträge gesamt","Erstattet gesamt"];  // ↳ Initialisiert labels mit ["Beitrag","Heute Nacht","Beiträge gesamt"…
-        string[] values=[V.CoverRates(),Euro.Show(V.CoverTonight),Euro.Show(c?.Premiums??0),Euro.Show(c?.Claims??0)];  // ↳ Initialisiert values mit [V.CoverRates(),Euro.Show(V.CoverTonight)…
-        for(int i=0;i<4;i++){  // ↳ Wiederholt den Schritt, solange i<4
-            T(labels[i],546+i*217,393,199,16,Fade);  // ↳ Ruft T auf
-            T(values[i],546+i*217,423,199,i==0?16:19,Ink);  // ↳ Ruft T auf
-        }  // ↳ Ende von Zählschleife
-        T(c is {Cases:>0}?$"SCHADENSBELEGE   ·   {c.Cases} {(c.Cases==1?"Fall":"Fälle")}":"SCHADENSBELEGE",546,474,846,15,Ochre);  // ↳ Ruft T auf
-        int y=505;  // ↳ Initialisiert y mit 505
-        if(c is not {Recent.Count:>0})Hint("Noch kein Schaden belegt. Er entsteht, wenn ein versichertes Beet in trockenen Tagen nicht genug Wasser bekommt oder bei Dauerregen im Wasser steht. Die Ernte zeigt ihn mit fehlenden Stück und geringerer Güte.",546,y,850,Ink,17,23);  // ↳ Ruft Hint auf, falls c is not {Recent.Count:>0}
-        else foreach(var claim in c.Recent.AsEnumerable().Reverse().Take(3)){  // ↳ Führt den Alternativzweig aus
-            Hint(V.ExplainClaim(claim),546,y,850,Ink,17,23);  // ↳ Ruft Hint auf
-            y+=58;coverClaims++;  // ↳ Ergänzt y um 58
-        }  // ↳ Ende von Schleife über c.Recent.AsEnumerable()…
-        if(c is {Running:true})Button(546,702,330,47,"Police beenden",()=>App.Act(V.EndCover(),true),  // ↳ Bietet „Police beenden“ als Aktion an, falls c is {Running:true}
-            advice:"Beiträge und Erstattungen enden ab heute Nacht. Ein neuer Vertrag gilt nur für neue Aussaaten.");  // ↳ Übergibt "Beiträge und Erstattungen enden ab heute…
-        else ConfirmButton(546,702,330,47,"Police abschließen",()=>App.Act(V.TakeCover(),true),blocked:V.CoverBlock(),primary:true);  // ↳ Führt den Alternativzweig aus
-        T($"Trockenperioden {Valley.DryRuleNames[V.DryRule]}   ·   Dauerregen {Valley.DryRuleNames[V.WetRule]}",890,727,500,17,Fade);  // ↳ Ruft T auf
+        TabButton(546,193,166,43,"Police",()=>showClaims=false,!showClaims);  // ↳ Zeigt Vertragsbedingungen und die verfügbare Aktion.
+        TabButton(723,193,235,43,"Schadensbelege",()=>showClaims=true,showClaims);  // ↳ Trennt die Belege von der Schaltfläche zum Beenden.
+        string state=c is {Running:true}?$"Police seit Tag {c.Since}   ·   {V.CoveredBeds} {(V.CoveredBeds==1?"Beet":"Beete")} versichert":  // ↳ Hält den Versicherungsstand auf beiden Seiten sichtbar.
+            c is {Ended:>0}?$"Police beendet an Tag {c.Ended}":"Keine Police";  // ↳ Unterscheidet beendete und fehlende Verträge.
+        T(state,976,214,484,17,c is {Running:true}?Green:Ink,false,false,true);  // ↳ Nennt die Laufzeit neben den beiden Reitern.
+        string[] labels=["Beitrag","Heute Nacht","Beiträge gesamt","Erstattet gesamt"];  // ↳ Trennt Satz, nächste Zahlung und bisherige Beträge.
+        string[] values=[V.CoverRates(),Euro.Show(V.CoverTonight),Euro.Show(c?.Premiums??0),Euro.Show(c?.Claims??0)];  // ↳ Liest die gebuchten Versicherungswerte.
+        for(int i=0;i<4;i++){  // ↳ Hält beide Ansichten der Police vergleichbar.
+            T(labels[i],546+i*230,288,221,16,Fade);  // ↳ Beschriftet die jeweilige Summe.
+            T(values[i],546+i*230,321,221,i==0?16:19,Ink);  // ↳ Zeigt Rate oder Betrag.
+        }  // ↳ Ende der Versicherungswerte
+        if(showClaims){  // ↳ Der Belegblick ermöglicht keine Vertragsänderung.
+            int stored=c?.Recent.Count??0;  // ↳ Trennt die gespeicherten Einzelbelege von der Gesamtzahl aller Schäden.
+            claimPage=Math.Min(claimPage,Math.Max(0,stored-1)/ClaimsPerPage);  // ↳ Verhindert leere Folgeseiten.
+            PageBar("Schadensbelege",546,375,910,stored,claimPage,ClaimsPerPage,n=>claimPage=n);  // ↳ Erreicht über die gemeinsame Seitenauswahl jeden gespeicherten Fall.
+            if(c is {Cases:>0})T($"{c.Cases} {(c.Cases==1?"Fall":"Fälle")} insgesamt   ·   {stored} gespeichert",796,391,490,16,Fade);  // ↳ Die Summen oben umfassen auch ältere Fälle ohne Einzelbeleg.
+            if(c is not {Recent.Count:>0})Hint("Noch kein Schaden belegt. Ein versichertes Beet kann bei Trockenheit oder Staunässe an Ertrag oder Güte verlieren. Der Beleg entsteht bei der Ernte.",546,460,900,Ink,18,25);  // ↳ Erklärt, wann die ersten Belege erscheinen.
+            else foreach(var claim in c.Recent.AsEnumerable().Reverse().Skip(claimPage*ClaimsPerPage).Take(ClaimsPerPage)){  // ↳ Beginnt mit dem neuesten Schaden und zeigt pro Seite bis zu drei Fälle.
+                Hint(V.ExplainClaim(claim),546,455+105*coverClaims,910,Ink,17,24);  // ↳ Reserviert je Fall Platz für vier Zeilen.
+                coverClaims++;  // ↳ Zählt nur tatsächlich sichtbare Belege.
+            }  // ↳ Ende der Belegliste
+            return;  // ↳ Verhindert die gleichzeitige Anzeige von Belegen und Kündigung.
+        }  // ↳ Ende der Belegansicht
+        T("Ernteversicherung gegen Trockenheit und Staunässe",546,391,910,25,Ink,false,true);  // ↳ Benennt die beiden versicherten Risiken.
+        Hint($"Freiwillig. Versichert sind Beete im Freiland, die du nach Vertragsbeginn säst. Der Beitrag je Nacht ist ein Anteil am Grundpreis der geplanten Ernte, gegen Staunässe je nach Boden und Drainage. Nach der Ernte erstattet die Police {Measures.Number(CropCover.Share*100,Unit.Percent)} % des belegten Schadens durch Trockenheit oder Fäulnis zum Grundpreis.",546,453,900,Fade,18,26);  // ↳ Zeigt Voraussetzungen und Erstattung vor dem Vertragsabschluss.
+        T($"Trockenperioden {Valley.DryRuleNames[V.DryRule]}   ·   Dauerregen {Valley.DryRuleNames[V.WetRule]}",546,638,900,18,Ink);  // ↳ Ordnet die Police den aktuellen Wetterregeln zu.
+        if(c is {Running:true})Button(546,702,330,47,"Police beenden",()=>App.Act(V.EndCover(),true),  // ↳ Bietet bei aktiver Police die Kündigung an.
+            advice:"Beiträge und Erstattungen enden ab heute Nacht. Ein neuer Vertrag gilt nur für neue Aussaaten.");  // ↳ Erklärt die Folgen einer Kündigung.
+        else ConfirmButton(546,702,330,47,"Police abschließen",()=>App.Act(V.TakeCover(),true),blocked:V.CoverBlock(),primary:true);  // ↳ Verwendet die bestehende Abschlussprüfung.
     }  // ↳ Ende von CoverPage
 
     void PartsOffers(){  // ↳ Definiert die Aktion PartsOffers

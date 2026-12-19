@@ -206,6 +206,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.Explaining&&Ui.GuideTopic=="enterprise","Kontexthilfe des Betriebs");Ui.AuditSheet();Shot("betrieb-hilfe");  // ↳ Prüft „Kontexthilfe des Betriebs“
         KeyPress(Key.Escape);yield return 0;  // ↳ Ruft KeyPress mit Key.Escape auf
         Hit("Hofkasse");yield return 0;  // ↳ Löst „Hofkasse“ im Test aus
+        Must(Ui.RoleOf("Kassenstand")==FaceRole.Tab&&!Ui.HasAction("Kühlkosten"),"Hofkasse mit eigenem Kassenreiter");  // ↳ Prüft den Wechsel aus der Betriebsrechnung.
+        Hit("Kassenstand");yield return 0;controls+=Ui.AuditPremium();  // ↳ Öffnet die Nachtkosten über ihren eigenen Reiter.
         Must(Panel=="ledger"&&Ui.HasAction("Kühlkosten")&&!Ui.HasAction("Anlagen"),"Weg zur Hofkasse");  // ↳ Prüft „Weg zur Hofkasse“
         Hit("Zum Hofbuch");yield return 0;Hit("Betrieb");yield return 0;  // ↳ Löst „Zum Hofbuch“ im Test aus
         Hit("Zeitvergleich");yield return 0;  // ↳ Löst „Zeitvergleich“ im Test aus
@@ -387,6 +389,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Treffer Versicherungspolice");yield return 0;  // ↳ Löst „Treffer Versicherungspolice“ im Test aus
         Must(Panel=="ledger"&&Ui.CoverView is {Open:true,Claims:0}&&Ui.HasAction("Police abschließen")&&!V.Insured&&V.CoverBlock()==null,"Hofsuche führt zur Ernteversicherung");  // ↳ Prüft „Hofsuche führt zur Ernteversicherung“
         Ui.AuditPremium();Shot("kasse-versicherung-leer");  // ↳ Ruft Ui.AuditPremium auf
+        Hit("Schadensbelege");yield return 0;  // ↳ Wechselt vor dem ersten Vertrag zum leeren Belegblick.
+        Must(Ui.CoverView is {Open:true,Claims:0}&&!Ui.HasAction("Police abschließen")&&!V.Insured,"Belege schließen keine Police ab");  // ↳ Bestätigt die Trennung von Vertrag und Belegen.
+        Hit("Police");yield return 0;  // ↳ Kehrt zum geprüften Angebot zurück.
         Hit("Police abschließen");yield return 0;  // ↳ Löst „Police abschließen“ im Test aus
         Must(V.Cover is {Running:true} policy&&policy.Since==V.F.Day&&Ui.HasAction("Police beenden")&&!Ui.HasAction("Police abschließen"),"Police über die Hofkasse abgeschlossen");  // ↳ Prüft „Police über die Hofkasse abgeschlossen“
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
@@ -414,6 +419,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         int cases=V.Cover!.Cases;  // ↳ Initialisiert cases mit V.Cover!.Cases
         Balanced("mit Ernteversicherung");  // ↳ Ruft Balanced auf
         Open("ledger");yield return 0;Hit("Hofkasse");yield return 0;Hit("Versicherung");yield return 0;  // ↳ Ruft Open mit "ledger" auf
+        Must(Ui.HasAction("Police beenden")&&Ui.CoverView.Claims==0,"Police und Schadensbelege getrennt");  // ↳ Zählt nur tatsächlich angezeigte Belege.
+        Hit("Schadensbelege");yield return 0;  // ↳ Öffnet die echten Fälle nach der Ernte.
+        Must(!Ui.HasAction("Police beenden")&&V.Insured,"Die Belegansicht bietet keine Kündigung an");  // ↳ Die bereits abgeschlossene Police bleibt wirksam.
         Must(Ui.CoverView.Open&&Ui.CoverView.Claims==cases,"Schadensbelege in der Hofkasse");  // ↳ Prüft „Schadensbelege in der Hofkasse“
         Ui.AuditPremium();Shot("kasse-versicherung");  // ↳ Ruft Ui.AuditPremium auf
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
@@ -422,6 +430,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var held=V;Load(3);yield return 0;ObserveHof();  // ↳ Initialisiert held mit V
         Must(V!=held&&!Store.Recovered&&Statements()==insured&&ValleyStore.Encode(V).SequenceEqual(ValleyStore.Encode(held))&&V.Cover is {Running:true} reloaded&&reloaded.Cases==cases,"Police nach dem Laden");  // ↳ Prüft „Police nach dem Laden“
         Open("ledger");yield return 0;Hit("Hofkasse");yield return 0;Hit("Versicherung");yield return 0;  // ↳ Ruft Open mit "ledger" auf
+        Hit("Schadensbelege");yield return 0;  // ↳ Kontrolliert dieselben Erstattungen nach Laden über den regulären Bedienweg.
         Must(Ui.CoverView.Open&&Ui.CoverView.Claims==cases,"Hofkasse nach dem Laden");  // ↳ Prüft „Hofkasse nach dem Laden“
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
         GD.Print("OK ERNTEVERSICHERUNG KASSE · Hofsuche führt zur Police · Abschluss in der Hofkasse · ",Euro.Show(premium)," Beitrag je Nacht für 2 Beete wie angekündigt · ",  // ↳ Gibt "OK ERNTEVERSICHERUNG KASSE ·… aus
@@ -508,6 +517,23 @@ public partial class Main  // ↳ Definiert die Klasse Main
             " Tagen wie im Kern · ",Euro.Show(pay)," Lohn, ",Euro.Show(atFarm)," bei dir und ",Euro.Show(atShop)," im Fachmarkt in 7 Tagen · Nachfrage im Dorf für ",  // ↳ Übergibt " Tagen wie im Kern · "
             goods.Count," Waren wie im Kern · Erklärung des Aufschlags im Fenster · Preisaufschlüsselung auf den Cent · Planen wählt ",V.S.People[wanted].Name,", die Dorfrunde bringt ",round.Count," Stück für ",Euro.Show(delivered),  // ↳ Übergibt goods.Count
             " und steht als Ausgabe im Buch · Ansehen ändert nichts · gespeichert und geladen");  // ↳ Übergibt " und steht als Ausgabe im Buch · Ansehen…
+
+        // Reine Blätterprobe an einer verworfenen Kopie. Nur die beiden echten Ernten oben werden gebucht und gespeichert.
+        var claimExample=held.Cover!.Recent.Last();  // ↳ Verwendet einen echten Schadensbeleg als Vorlage für eine volle Liste.
+        var pageSample=ValleyStore.Decode(ValleyStore.Encode(held));  // ↳ Lässt die geladene Kasse und die gespeicherten Originalbelege unberührt.
+        pageSample.Cover!.Recent=Enumerable.Range(1,CropCover.Records).Select(n=>claimExample with{Bed=n}).ToList();  // ↳ Füllt für die reine Anzeigeprobe alle acht verfügbaren Plätze.
+        pageSample.Cover.Cases=CropCover.Records;  // ↳ Setzt die Fallzahl des Anzeigeaufbaus.
+        LoadWorld(pageSample);Open("ledger");yield return 0;  // ↳ Lädt den getrennten Aufbau nur zum Blättern.
+        Hit("Hofkasse");yield return 0;Hit("Versicherung");yield return 0;Hit("Schadensbelege");yield return 0;  // ↳ Benutzt die sichtbaren Reiter.
+        Must(Ui.CoverView.Claims==3&&!Ui.HasAction("Schadensbelege zurück"),"Erste Seite der Belege");  // ↳ Am Anfang gibt es keine vorige Seite.
+        Hit("Schadensbelege weiter");yield return 0;Ui.AuditPremium();  // ↳ Prüft die erreichbaren Pfeile auf der mittleren Seite.
+        Must(Ui.CoverView.Claims==3,"Mittlere Seite der Belege");  // ↳ Auch die zweite Seite ist voll.
+        Hit("Schadensbelege weiter");yield return 0;  // ↳ Öffnet die beiden ältesten Einzelbelege.
+        Must(Ui.CoverView.Claims==2&&!Ui.HasAction("Schadensbelege weiter"),"Letzte Seite der Belege");  // ↳ Schließt eine leere vierte Seite aus.
+        Hit("Schadensbelege zurück");yield return 0;  // ↳ Blättert zur vollen mittleren Seite zurück.
+        Must(Ui.CoverView.Claims==3&&V.F.Money==held.F.Money&&V.Insured,"Belege lesen ändert weder Police noch Geld");  // ↳ Der reine Blick auf Belege löst keine Zahlung aus.
+        Open("");yield return 0;  // ↳ Verlässt den Anzeigeaufbau ohne Speicherung.
+        GD.Print("OK SCHADENSBELEGE · Anzeigeprobe mit 8 Einträgen · 3, 3 und 2 · vor und zurück ohne Buchung");  // ↳ Trennt die volle Anzeigeliste vom echten Vertragstest.
 
         // The show garden predates the books. It receives an opening balance and keeps its accounts in play.
         phase="Betrieb Altstand";  // ↳ Setzt phase auf "Betrieb Altstand"

@@ -84,6 +84,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var viewport=new Rect2(Vector2.Zero,ScreenSize).Grow(.5f);  // ↳ Initialisiert viewport mit new Rect2(Vector2.Zero,ScreenSize).Grow(…
         var bounds=hits.Select(b=>(b.rect,b.label)).Concat(fields.Where(f=>live.Contains(f.Key))  // ↳ Initialisiert bounds mit eine Liste aus hits.Select(b=>(b.rect,b.label)).Concat…
             .Select(f=>(rect:f.Value.GetGlobalRect(),label:f.Key))).ToList();  // ↳ Ergänzt die Argumente von fields.Where(f=>live…
+        if(App.Panel=="ledger"&&reviewTab==3&&!Explaining&&sheet==null){  // ↳ Prüft die echte Karte der Hofkasse in allen getesteten Fensterformaten.
+            if(WindowCard() is not {} till||till.Size!=new Vector2(980,800)||Math.Abs(till.End.X-ScreenSize.X+30)>.5f||!viewport.Encloses(till))  // ↳ Fordert einen schmalen rechten Rand und eine freie linke Kartenfläche.
+                faceIssues.Add($"Hofkasse falsch ausgerichtet · {WindowCard()} bei {ScreenSize}");  // ↳ Nennt Größe und Lage für die Fehlersuche.
+            else if(ToastShown&&(ToastRect.Intersects(till)||Math.Abs(ToastRect.GetCenter().X-ScreenSize.X/2)>.5f))  // ↳ Die Meldung bleibt mittig außerhalb der Kasse.
+                faceIssues.Add($"Meldung an der Hofkasse · {ToastRect} neben {till}");  // ↳ Zeigt einen falschen Versatz oder eine Überdeckung an.
+        }  // ↳ Ende der Ausrichtungsprobe für die Hofkasse
         if(bounds.Count==0)faceIssues.Add("Bedienung fehlt · "+view);  // ↳ Ergänzt "Bedienung fehlt · "+view in faceIssues, falls bounds.Count==0
         for(int i=0;i<bounds.Count;i++){  // ↳ Wiederholt den Schritt, solange i<bounds.Count
             var (rect,label)=bounds[i];  // ↳ Setzt var (rect,label) auf bounds[i]
@@ -416,6 +422,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
                     if(Ui.HasAction(link)){  // ↳ Führt den Zweig aus, wenn Ui.HasAction(link)
                         Hit(link);foreach(int frame in Look())yield return frame;  // ↳ Ruft Hit mit link auf
                         foreach(int frame in Pages())yield return frame;  // ↳ Verarbeitet jedes frame aus Pages()
+                        if(link=="Hofkasse"){  // ↳ Prüft die zweite Ebene der Versicherung ebenfalls mit allen Schriftgrößen.
+                            Hit("Versicherung");yield return 0;  // ↳ Öffnet die unveränderte Einstiegsseite zum Vertragsabschluss.
+                            Hit("Schadensbelege");foreach(int frame in Look())yield return frame;  // ↳ Kontrolliert den Belegblick mit Meldung und ohne verdeckte Ziele.
+                            Hit("Police");foreach(int frame in Look())yield return frame;  // ↳ Kehrt zum Versicherungsangebot zurück.
+                        }  // ↳ Ende der Versicherungsprobe
                         // Ein geöffneter Vergleich der Tagesplanung mit Alternativen und Bestätigung.
                         if(link=="Bloom Intelligence"&&Ui.HasAction("Tagesplanung")){  // ↳ Führt den Zweig aus, wenn link=="Bloom Intelligence"&&Ui.HasAction…
                             Hit("Tagesplanung");yield return 0;  // ↳ Löst „Tagesplanung“ im Test aus
