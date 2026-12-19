@@ -70,7 +70,7 @@ internal sealed class GroundContact : IDisposable  // ↳ Definiert die Klasse G
     }  // ↳ Ende von Kernel
     static int Cell(float coordinate)=>Mathf.FloorToInt((coordinate+36)*Scale);  // ↳ Cell liefert Mathf.FloorToInt((coordinate+36)*Scale)
     internal int At(Vector3 p)=>shade[Cell(p.X)+Cell(p.Z)*Side];  // ↳ At liefert shade[Cell(p.X)+Cell(p.Z)*Side]
-    internal void Update(Dictionary<int,(Node3D model,string state)> view,ShaderMaterial soil)  // ↳ Definiert die Aktion Update
+    internal void Update<TState>(Dictionary<int,(Node3D model,TState state)> view,ShaderMaterial soil)  // ↳ Berechnet Bodenkontakt ausschließlich aus den sichtbaren Modellen.
     {  // ↳ Beginn von Update
         int count=0;  // ↳ Initialisiert count mit 0
         bool dirty=mask==null;  // ↳ Initialisiert dirty mit mask==null

@@ -4,7 +4,16 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView mit Node3D
 {  // ↳ Beginn von WorldView
-    readonly Dictionary<int,(Node3D model,string state)> view=[];  // ↳ Initialisiert view mit []
+    readonly record struct ModelShape(Cell At,int Dir,int Skew,FinePoint? Pivot,int Extension,int ExtraRows,bool Pavers,  // ↳ Hält Position, Drehung und Ausbau als Werte fest.
+        CircularWalk? Arc,bool Raised,int Mask,BedSlice? Slice,double? Area);  // ↳ Auch Wegbogen, Anschlusskanten und Teilflächen prägen das Modell.
+    readonly record struct ModelGrowth(string? Crop,int? Density,int Stage,bool? Weed,int Season,string? Cultivar,  // ↳ Liest den Bewuchs, ohne das veränderliche Beet zu speichern.
+        int? TreeStage,int? Fruit,int Rings,int Cut);  // ↳ Fruchtansatz, Zuwachs und Rückschnitt ändern den Baum unabhängig voneinander.
+    readonly record struct ModelState(ModelShape Shape,ModelGrowth Growth,int Stock,string Product,int Compost,bool Reeds,  // ↳ Trennt die sichtbaren Vorräte von der Vegetation.
+        HouseFinish? Finish,string? Flowers,int Stems,char Arm,string? Details);  // ↳ Lasur, Vase, Versuchsmarke und variable Listen ergänzen die feste Form.
+    sealed class ModelSnapshot(ModelState state){  // ↳ Nur ein neues Modell benötigt eine dauerhafte Kopie des Zustands.
+        public bool Matches(in ModelState next)=>state==next;  // ↳ Vergleicht alle Werte ohne Textbildung oder alleinigen Hashvergleich.
+    }  // ↳ Die Kamera liest im Register weiterhin nur zwei Referenzen.
+    readonly Dictionary<int,(Node3D model,ModelSnapshot state)> view=[];  // ↳ Verknüpft sichtbares Modell und zugehörigen Zustand für dieselbe Lebensdauer.
     readonly List<Person> people=[];  // ↳ Initialisiert people mit []
     readonly Dictionary<int,Architecture.Interior> interiors=[];  // ↳ Initialisiert interiors mit []
     internal bool Outdoors(int id)=>people[id].Visible;  // ↳ Outdoors liefert people[id].Visible
@@ -289,34 +298,36 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             int cut=orchard==null?-1:v.SincePruning(b.Id);  // ↳ Initialisiert cut mit je nach orchard==null entweder -1 oder v.SincePruning(b…
             if(cut>=6)cut=-1;  // ↳ Setzt cut auf -1, falls cut>=6
             int mask=b.Form!=null?0:b.Grows?Architecture.BedEdges(b,bedSurface):LinkMask(b,lanes);  // ↳ Initialisiert mask mit je nach b.Form!=null entweder 0 oder b.Grows?Architect…
-            bool terrace=b.Kind=="terrace";int stems=0;  // ↳ Nur die Terrasse hat eine bewegliche Vase.
-            var flowers=terrace?v.TableFlowers(b.Id,out stems):null;  // ↳ Der Kern entscheidet über Sichtbarkeit und frische Stiele.
-            string key=terrace?$"t:{b.At.X}:{b.At.Z}:{b.Degrees}:{b.Pivot?.X}:{b.Pivot?.Z}:{stock}:{flowers}:{stems}":  // ↳ Für Tische genügen Standort, Drehung, Saisonvariante und Blumen.
-                $"{(b.Kind=="hut"?v.Bin==null?0:v.Bin.Ready?3:v.Bin.Running?2:1:0)}:{(b.Kind=="pond"&&v.PoolAt(b.Id)?.Reeds==true)}:{b.Extension}:{b.ExtraRows}:{b.Skew}:{b.Pivot}:{b.Pavers}:{b.Arc}:{b.Raised}:{mask}:{(b.Kind is "wood" or "apple" or "pot"?v.F.Season:0)}:{b.Cultivar}:{orchard?.Stage}:{orchard?.Fruit}:{b.At}:{b.Dir}:{bed?.Crop}:{bed?.Density}:{stage}:{bed?.Weed}:{stock}:{(b.Id==sale?.Id?sale.K:"")}";  // ↳ Die übrigen Modelle behalten ihre bisherigen Zustandsmerkmale.
-            if(b.Kind=="hut"&&v.S.Finish is {} finish)key+=":"+finish;
-            if(b.Form!=null)key+=$":{b.Form.Slice}:{b.Form.Area}";  // ↳ Ergänzt key um $":{b.Form.Slice}:{b.Form…, falls b.Form!=null
+            int stems=0;  // ↳ Nur eine aufgestellte Vase hat sichtbare Stiele.
+            var flowers=b.Kind=="terrace"?v.TableFlowers(b.Id,out stems):null;  // ↳ Der Kern bestimmt Art und frische Restmenge.
+            var shape=new ModelShape(b.At,b.Dir,b.Skew,b.Pivot,b.Extension,b.ExtraRows,b.Pavers,  // ↳ Verwendet Zellwerte und Zentimeter direkt.
+                b.Arc,b.Raised,mask,b.Form?.Slice,b.Form?.Area);  // ↳ Friert auch die gemeinsame Beetkante für den nächsten Vergleich ein.
+            var growth=new ModelGrowth(bed?.Crop,bed?.Density,stage,bed?.Weed,b.Kind is "wood" or "apple" or "pot"?v.F.Season:0,  // ↳ Nur saisonabhängige Pflanzen wechseln das Modell zur Jahreszeit.
+                b.Cultivar,orchard?.Stage,orchard?.Fruit,rings,cut);  // ↳ Nimmt die aktuellen Baumwerte vor dem nächsten Wachstum auf.
+            int compost=b.Kind=="hut"&&v.Bin is {} binState?binState.Ready?3:binState.Running?2:1:0;  // ↳ Unterscheidet fehlenden, leeren, laufenden und fertigen Kompost.
+            string? details=null;  // ↳ Nur Listen mit wechselnder Länge benötigen eine eigene Darstellung.
             var offsets=bed==null?null:v.History(bed)?.Positions;  // ↳ Ermittelt offsets für Refresh.
-            if(offsets!=null)key+=":w"+string.Join(":",offsets.Select(p=>$"{p.Key},{p.Value.East},{p.Value.South}"));  // ↳ Erneuert nach einer Verschiebung nur das betroffene Beet.
-            if(orchard!=null)key+=$":{rings}:{cut}";  // ↳ Ergänzt key um $":{rings}:{cut}", falls orchard!=null
+            if(offsets!=null)details=":w"+string.Join(":",offsets.Select(p=>$"{p.Key},{p.Value.East},{p.Value.South}"));  // ↳ Vermerkt Reihenfolge und Lage der versetzten Pflanzen.
             if(b.Kind=="yard"){  // ↳ Führt den Zweig aus, wenn b.Kind=="yard"
                 var plan=v.ConstructionPlan(b);  // ↳ Initialisiert plan mit v.ConstructionPlan(b)
-                key+=$":yard:{plan.Step}:{string.Join(",",plan.Parts.Select(p=>p.Staged))}";  // ↳ Ergänzt key um $":yard:{plan.Step}:{string…
+                details=$":yard:{plan.Step}:{string.Join(",",plan.Parts.Select(p=>p.Staged))}";  // ↳ Hält Bauschritt und bereitgestellte Teile fest.
             }  // ↳ Ende von Bedingung b.Kind=="yard"
             if(b.Kind=="market"&&v.S.Retail is {} shop){  // ↳ Führt den Zweig aus, wenn b.Kind=="market"&&v.S.Retail is {} shop
-                key+=":"+string.Join(',',shop.Shelves.Select(p=>v.OnShelf(p.Key)));  // ↳ Ergänzt key um ":"+string.Join(',',shop…
-                if(shop.Order is {} o)key+=":"+ (o.Total()-o.Delivered-o.OnBoard);  // ↳ Ergänzt key um ":"+ (o.Total()-o.Delivered-o…, falls shop.Order is {} o
+                details=":"+string.Join(',',shop.Shelves.Select(p=>v.OnShelf(p.Key)));  // ↳ Liest alle sichtbaren Regalbestände in ihrer bisherigen Reihenfolge.
+                if(shop.Order is {} o)details+=":"+ (o.Total()-o.Delivered-o.OnBoard);  // ↳ Ergänzt die noch nicht abgeholte Menge.
             }  // ↳ Ende von Bedingung b.Kind=="market"&&v.S.Retail is…
             char arm=markedPlots.GetValueOrDefault(b.Id);  // ↳ Initialisiert arm mit markedPlots.GetValueOrDefault(b.Id)
-            if(arm!=default)key+=":"+arm;  // ↳ Ergänzt key um ":"+arm, falls arm!=default
+            var key=new ModelState(shape,growth,stock,b.Id==sale?.Id?sale.K:"",compost,b.Kind=="pond"&&v.PoolAt(b.Id)?.Reeds==true,  // ↳ Aktualisiert auch Ware und Schilf bei gleichem Standort.
+                b.Kind=="hut"?v.S.Finish:null,flowers,stems,arm,details);  // ↳ Die kurzfristige Lasurvorschau bleibt getrennt vom bezahlten Anstrich.
             if(view.TryGetValue(b.Id,out var old)){  // ↳ Führt den Zweig aus, wenn view.TryGetValue(b.Id,out var old)
-                if(old.state==key){  // ↳ Führt den Zweig aus, wenn old.state==key
+                if(old.state.Matches(key)){  // ↳ Der Bodenzustand kann sich auch ohne Austausch der Modellknoten ändern.
                     if(bed!=null&&stage>0)Tissue(v,bed,b.Kind=="glass");  // ↳ Ruft Tissue auf, falls bed!=null&&stage>0
                     if(bed!=null&&topsoils.TryGetValue(b.Id,out var cover)&&cover.precise!=precise){  // ↳ Führt den Zweig aus, wenn bed!=null&&topsoils.TryGetValue(b.Id,out…
                         cover.node.MaterialOverride=Crops.FieldSkin(moisture);  // ↳ Setzt cover.node.MaterialOverride auf Crops.FieldSkin(moisture)
                         topsoils[b.Id]=(cover.node,moisture,precise);  // ↳ Setzt topsoils[b.Id] auf (cover.node,moisture,precise)
                     }  // ↳ Ende von Bedingung bed!=null&&topsoils.TryGetValue…
                     continue;  // ↳ Wechselt zum nächsten Durchlauf
-                }  // ↳ Ende von Bedingung old.state==key
+                }  // ↳ Feuchte und Pflanzengewebe bleiben unabhängig vom Modellwechsel.
                 topsoils.Remove(b.Id);  // ↳ Entfernt b.Id aus topsoils
                 old.model.QueueFree();  // ↳ Merkt old.model zum Freigeben vor
             }  // ↳ Ende von Bedingung view.TryGetValue(b.Id,out var…
@@ -361,7 +372,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             }  // ↳ Ende von Bedingung bed!=null
             model.Position=OnGround(Locate(b));  // ↳ Setzt model.Position auf OnGround(Locate(b))
             if(b.Kind is not ("path" or "fence"))model.RotationDegrees=new(0,-b.Degrees,0);  // ↳ Setzt model.RotationDegrees auf eine neue Instanz mit (0,-b.Degrees,0), falls b.Kind is not ("path" or "fence")
-            AddChild(model);view[b.Id]=(model,key);  // ↳ Hängt model in den Szenenbaum ein
+            AddChild(model);view[b.Id]=(model,new ModelSnapshot(key));  // ↳ Speichert den neuen Zustand erst mit dem fertig aufgebauten Modell.
         }  // ↳ Ende von Schleife über sites
         land.GroundShadows(view);  // ↳ Ruft land.GroundShadows mit view auf
         if(localMirrors)Mirrors.Update(v,view);  // ↳ Ruft Mirrors.Update auf, falls localMirrors
