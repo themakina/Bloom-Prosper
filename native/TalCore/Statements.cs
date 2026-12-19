@@ -32,6 +32,7 @@ public sealed record BalanceSheet(decimal Cash,decimal Supplies,decimal Growing,
     public decimal Assets=>Fixed.Sum(x=>x.Amount);  // ↳ Assets liefert die Summe für Fixed
     public decimal Total=>Cash+Supplies+Growing+Goods+Assets;  // ↳ Total liefert Cash+Supplies+Growing+Goods+Assets
     public decimal Equity=>Total-Debt;  // ↳ Equity liefert Total-Debt
+    public decimal? EquityPercent=>Total>0?100m*Equity/Total:null;  // ↳ Bezieht das Eigenkapital auf die Bilanzsumme und erhält auch negative Anteile.
 }  // ↳ Ende von BalanceSheet
 public sealed record AssetLine(string Kind,string Name,int Day,decimal Cost,decimal Worn,int Life,int Left,int Site)  // ↳ Definiert den Datensatz AssetLine
 {  // ↳ Beginn von AssetLine

@@ -7,6 +7,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     int enterpriseTab,enterpriseSpan=7,productPage,assetPage,enterpriseShown,enterpriseReasons;  // ↳ Legt enterpriseTab, enterpriseSpan, productPage, assetPage, enterpriseShown, enterpriseReasons vom Typ int an
+    internal string EnterpriseEquity {get;private set;}="";  // ↳ Die Bedienprobe liest die tatsächlich angezeigte Eigenkapitalquote.
     internal string EnterpriseSpoilage {get;private set;}="";  // ↳ Hält den sichtbaren Anteil für die Bedienprobe bereit.
     string productChoice="";  // ↳ Initialisiert productChoice mit ""
     // Read by the client probe. Rows are the listed products or assets, Reasons the sentences shown for the chosen product.
@@ -222,6 +223,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             ry=Paragraph("Geld, das ohne Buchung in die Kasse kam oder sie verließ.",1028,ry,400,Fade,14,19)+6;  // ↳ Setzt ry auf Paragraph("Geld, das ohne Buchung in die…
         }  // ↳ Ende von Bedingung b.Unexplained!=0
         Capital("Eigenkapital heute",Euro.Show(b.Equity),b.Equity<0?Rust:Green);  // ↳ Ruft Capital auf
+        EnterpriseEquity=b.EquityPercent switch{  // ↳ Erst für die Anzeige auf eine Nachkommastelle runden.
+            null=>"Nicht berechenbar",  // ↳ Ohne Vermögen gibt es keine Bezugsgröße.
+            >0 and <0.1m=>"< 0,1 %",  // ↳ Kleine positive Anteile bleiben von null unterscheidbar.
+            <0 and >-0.1m=>"> −0,1 %",  // ↳ Eine geringe Unterdeckung behält ihr Vorzeichen.
+            >99.9m and <100=>"> 99,9 %",  // ↳ Bei noch offenem Kredit keine vollständige Eigenfinanzierung anzeigen.
+            decimal share=>share.ToString("0.#",System.Globalization.CultureInfo.GetCultureInfo("de-DE"))+" %"  // ↳ Verwendet dieselbe Schreibweise wie die Produktkennzahlen.
+        };  // ↳ Ende der Quotendarstellung.
+        Capital("Eigenkapitalquote",EnterpriseEquity,b.Equity<0?Rust:Ink);  // ↳ Zeigt den Anteil direkt unter dem aktuellen Eigenkapital.
+        T("Eigenkapital heute ÷ Summe Vermögen",1028,505,397,15,Fade);  // ↳ Beide Beträge stehen in derselben Bilanz.
         T("Summe Kapital",1028,536,250,18,Ink,false,true);  // ↳ Zeichnet den Text „Summe Kapital“
         T(Euro.Show(b.Equity+b.Debt),1282,536,143,18,Ink,false,true,true);  // ↳ Ruft T auf
         void List(int x,string title,IReadOnlyList<AmountLine> rows,string empty){  // ↳ Definiert die lokale Funktion List

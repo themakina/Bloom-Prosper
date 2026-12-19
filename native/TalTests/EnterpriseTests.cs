@@ -583,6 +583,12 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         Do(v.AcceptFinance(v.FinancePlan(CreditAction.Borrow,20,2)));  // ↳ Ruft Do auf
         var funded=v.Balance();  // ↳ Initialisiert funded mit v.Balance()
         Check(funded is {Debt:20,Cash:52,Unexplained:0,Earned:0}&&v.Earnings(1) is {Funding:20,Result:0,CashChange:20},"Kredit ist Geld und Schuld, kein Ertrag");  // ↳ Prüft „Kredit ist Geld und Schuld, kein Ertrag“
+        var empty=funded with{Cash=0,Supplies=0,Debt=0,Opening=0};  // ↳ Stellt eine Bilanz ohne Vermögen oder Schulden gegenüber.
+        var deficit=empty with{Cash=8,Debt=10,Earned=-2};  // ↳ Auch bei echter Unterdeckung bleibt die Bezugsgröße positiv.
+        Check(empty.EquityPercent==null&&deficit.EquityPercent==-25&&  // ↳ Keine Division durch null und keine Begrenzung auf positive Quoten.
+            funded.Total==82&&funded.Equity==62&&funded.EquityPercent==6200m/82m&&  // ↳ Die reguläre Kreditaufnahme verändert die Finanzierungsanteile.
+            Reload(v).Balance().EquityPercent==funded.EquityPercent,"Eigenkapitalquote nach Auszahlung und Laden");  // ↳ Der Spielstand benötigt kein zusätzliches Feld.
+        Console.WriteLine("OK EIGENKAPITALQUOTE · 62 € von 82 € nach Kredit und Laden · Unterdeckung −25 % · ohne Vermögen nicht berechenbar");  // ↳ Bestätigt die drei Rechenfälle.
         decimal five=v.Game.PurchasePrice("radish",5);  // ↳ Initialisiert five mit v.Game.PurchasePrice("radish",5)
         Do(v.Buy("radish",5));  // ↳ Ruft Do mit v.Buy("radish",5) auf
         var q=v.QuoteBasket([new("compost",1)]);  // ↳ Initialisiert q mit v.QuoteBasket([new("compost",1)])
