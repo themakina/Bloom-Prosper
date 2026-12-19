@@ -293,7 +293,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return t;  // ↳ Liefert t
     }  // ↳ Ende von PathSeconds
     // Where and when the present list of jobs ends. Goods always go home before other work.
-    (Cell At,double Minute,int Carried) Projection(Worker w){  // ↳ Definiert Projection mit Rückgabetyp (Cell At,double Minute,int Carried)
+    bool NeedsStaffFill(decimal can,decimal well,decimal need)=>well>0&&can<Math.Min(S.Water.LitresPerCan,need);  // ↳ Planung und Arbeitsbeginn verwenden dieselbe Schwelle für den Brunnenweg.
+    (Cell At,double Minute,int Carried,decimal Can,decimal Well) Projection(Worker w){  // ↳ Gibt auch den Wasserstand nach den bereits eingereihten Arbeiten zurück.
+        decimal can=S.Water.Can,well=S.Water.Well;  // ↳ Rechnet nur mit lokalen Mengen und verändert keine Reservierung.
         var a=w.Body;var at=a.Next??a.At;  // ↳ Initialisiert a mit w.Body
         double t=F.Minutes+(a.Next is Cell step?(1-a.Alpha)*Map.Cost(a.At,step)*ClockRate:0);  // ↳ Initialisiert t mit F.Minutes+(a.Next is Cell step?(1-a.Alpha…
         int carried=LoadUnits(w),limit=StaffLimit(w);  // ↳ Legt carried, limit vom Typ int an
@@ -303,12 +305,25 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         for(int i=0;i<a.Jobs.Count;i++){  // ↳ Wiederholt den Schritt, solange i<a.Jobs.Count
             var j=a.Jobs[i];  // ↳ Initialisiert j mit a.Jobs[i]
             if(carried>0&&!LoadJob(j.Tool)&&j.Tool!="deliver"){Walk(Home.Door);t+=StoreSeconds(w)*ClockRate;carried=0;}  // ↳ Führt den Zweig aus, wenn carried>0&&!LoadJob(j.Tool)&&j.Tool!…
+            if(CanJob(j.Tool)){  // ↳ Berücksichtigt den Wasservorrat für alle weiteren Aufträge.
+                decimal need=StaffWater(j);  // ↳ Nutzt die bereits vereinbarte Gabe für Beet, Baum oder Stall.
+                if(j.Tool=="fill"||NeedsStaffFill(can,well,need)){  // ↳ Auch ein bereits begonnener Füllauftrag verändert den späteren Vorrat.
+                    if(j.Tool!="fill"){  // ↳ Nur der noch nicht eingereihte Umweg fehlt in der Liste.
+                        Walk(Well.Door);  // ↳ Startet am tatsächlichen Ende des vorherigen Wegs.
+                        t+=Duration("fill")*ClockRate;  // ↳ Füllen hat keinen persönlichen Zeitaufschlag.
+                    }  // ↳ Ein expliziter Füllauftrag folgt unten mit seiner verbleibenden Arbeitszeit.
+                    decimal draw=Math.Min(well,S.Water.LitresPerCan-can);  // ↳ Füllt höchstens bis zur Kapazität der Kanne.
+                    well-=draw;can+=draw;  // ↳ Überträgt dieselbe Menge aus dem Brunnen in die Kanne.
+                }  // ↳ Ende des geplanten Füllens.
+                decimal give=Math.Min(can,need);  // ↳ Personal gibt höchstens eine Kanne pro Arbeitsgang.
+                can-=j.Tool=="roots"?decimal.Floor(give):give;  // ↳ Baumwurzeln nehmen nur volle Liter an.
+            }  // ↳ Ende der Wasserplanung.
             Walk(j.Goal);  // ↳ Ruft Walk mit j.Goal auf
             t+=Math.Max(0,Length(j)-(i==0?a.Work:0))/StaffRate(w,j)*ClockRate;  // ↳ Ergänzt t um Math.Max(0,Length(j)-(i==0?a…
             if(LoadJob(j.Tool))carried+=StaffLoad(j,carried,limit);  // ↳ Ergänzt carried um StaffLoad(j,carried,limit), falls LoadJob(j.Tool)
             if(j.Tool=="deliver")carried=0;  // ↳ Setzt carried auf 0, falls j.Tool=="deliver"
         }  // ↳ Ende von Zählschleife
-        return (at,t,carried);  // ↳ Liefert (at,t,carried)
+        return (at,t,carried,can,well);  // ↳ Übergibt den Stand, an den eine zusätzliche Aufgabe anschließt.
     }  // ↳ Ende von Projection
 
     // Qualification, availability, double assignment, equipment, vehicle, path and time, in this order.
@@ -335,7 +350,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }else if(Player.Jobs.Any(j=>SameWork(j,tool,siteId)))return Refuse(CoopJob(tool)?"Diese Stallarbeit hast du selbst eingeplant.":"Dieses Ziel hast du selbst eingeplant.","taken");  // ↳ Ende von Bedingung tool=="sow"&&Player.Jobs…
         if(StaffReservation(tool,siteId,employedOnly:true) is {} hold)  // ↳ Die Kanne wird im Angebot separat mit Rückgabezeit und Eigengebrauch geprüft.
             return Refuse(hold.Who==w?"Bereits vorgemerkt.":$"{hold.Who.Name} ist hier bereits eingeteilt.","taken");  // ↳ Eigene Vormerkung und fremde Belegung unterscheiden.
-        var (at,start,carried)=Projection(w);  // ↳ Die vorhandene Projektion berücksichtigt laufende Wege und Beladung.
+        var (at,start,carried,can,well)=Projection(w);  // ↳ Nutzt für die zusätzliche Aufgabe den verbleibenden Vorrat.
         if(atMinute is {} earliest)start=Math.Max(start,earliest);  // ↳ Eine gerade beendete Tätigkeit gibt die Person erst jetzt frei.
         string kit="von Hand";  // ↳ Initialisiert kit mit "von Hand"
         if(CanJob(tool)){  // ↳ Führt den Zweig aus, wenn CanJob(tool)
@@ -381,9 +396,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Bedingung carried>0
         if(Map.Find(at,job.Goal) is not {} path)return Refuse("Kein Zugang zu diesem Ziel.","path");  // ↳ Liefert Refuse("Kein Zugang zu diesem Ziel."…, falls Map.Find(at,job.Goal) is not {} path
         double seconds=PathSeconds(at,path);  // ↳ Initialisiert seconds mit PathSeconds(at,path)
-        if(CanJob(tool)&&S.Water.Can<StaffWater(job)&&S.Water.Well>0){  // ↳ Führt den Zweig aus, wenn CanJob(tool)&&S.Water.Can<StaffWater(job…
+        if(CanJob(tool)&&NeedsStaffFill(can,well,StaffWater(job))){  // ↳ Plant den nächsten Brunnenweg erst nach Verbrauch der vorherigen Gaben.
             if(Map.Find(at,Well.Door) is not {} there||Map.Find(Well.Door,job.Goal) is not {} back)return Refuse("Kein Zugang zum Brunnen.","path");  // ↳ Liefert Refuse("Kein Zugang zum Brunnen.","path"), falls Map.Find(at,Well.Door) is not {}…
-            seconds=PathSeconds(at,there)+1+PathSeconds(Well.Door,back);  // ↳ Setzt seconds auf PathSeconds(at,there)+1+PathSeconds(Well…
+            seconds=PathSeconds(at,there)+Duration("fill")+PathSeconds(Well.Door,back);  // ↳ Verwendet dieselbe Fülldauer wie die laufende Arbeit.
         }  // ↳ Ende von Bedingung CanJob(tool)&&S.Water…
         double end=start+(seconds+Length(job)/StaffRate(w,job))*ClockRate,home=0;  // ↳ Legt end, home vom Typ double an
         if(LoadJob(tool)){  // ↳ Führt den Zweig aus, wenn LoadJob(tool)
@@ -619,7 +634,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 "Die Saat aus diesem Posten ist nicht mehr vorrätig.":"Das Beet ist nicht mehr frei."),BulletinKind.Warning,j.Id,"crew");  // ↳ Ergänzt die Argumente von AddNotice
             if(!open){Drop(w);return;}  // ↳ Führt den Zweig aus, wenn !open
         }  // ↳ Ende von Bedingung StaffTools.Contains(j.Tool)&&a…
-        if(j.Tool is "water" or "roots" or "hen_water"&&S.Water.Well>0&&S.Water.Can<Math.Min(S.Water.LitresPerCan,StaffWater(j))){  // ↳ Führt den Zweig aus, wenn j.Tool is "water" or "roots" or…
+        if(j.Tool is "water" or "roots" or "hen_water"&&NeedsStaffFill(S.Water.Can,S.Water.Well,StaffWater(j))){  // ↳ Entscheidet am Ausführungstag mit dem wirklichen Vorrat.
             a.Jobs.Insert(0,new("fill",Well.Door,Well.Id));w.Way.Clear();a.Work=0;  // ↳ Der Weg zum Brunnen gehört zur anstehenden Bewässerung.
             if(dt>1e-8)StepWorker(w,dt,endMinute);  // ↳ Beginnt den Weg ohne Leerlauf bis zum folgenden Bild.
             return;  // ↳ Die Bewässerung bleibt hinter dem Füllen eingereiht.
