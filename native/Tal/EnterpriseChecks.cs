@@ -533,7 +533,26 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.DealTimeLine.Contains("Zeit knapp")&&!V.Busy,"Kurz vor Mitternacht warnen, keinen Auftrag starten");  // ↳ Zeigt die Zeitwarnung ohne Reservierung.
         Ui.AuditPremium();AddTomato();Open("village");yield return 0;  // ↳ Eine weitere freie Charge ersetzt den Weg.
         Must(Ui.DealTimeLine==""&&V.Deal is {Done:0,Missed:0},"Ausreichender Vorrat entfernt den Zeithinweis vor der Abholung");  // ↳ Der Termin bleibt offen.
-        GD.Print("OK LIEFERVERTRAG IM SPIEL · Zeit knapp vor Mitternacht, Entwarnung durch Lagerware · Ein Reststück verfällt vor Woche zwei · Wasserrisiko vor und nach Zusage, nach Gießen behoben · Bedingungen und Machbarkeit im Dorfhandel, erste Lücke von Woche 1 auf 2 verschoben, Vertrag einmal geschlossen, Regelprüfung der Bedienflächen, Speichern und Laden · offene Wochen 3 und 4, erste Lücke in Woche 3");  // ↳ Bestätigt den verbleibenden Wochenplan im geladenen Dorfhandel.
+        LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Bereitet die Frostprobe mit einer eigenen Farm vor.
+        Must(V.SetChainRules(0,0,1).Ok,"Frostregel für den Vertragsvergleich");  // ↳ Trennt die heutige Frostwirkung von weiteren Wetterfolgen.
+        for(int i=1;i<=56;i++){V.F.Forecast=i==56?"sun":i%3==0?"rain":"cloud";Must(V.Finish().Ok,"Zweiter Frühling im Dorfhandel");}  // ↳ Lässt die Schonzeit regulär enden.
+        V.F.Money=400;V.F.Seeds["tomato"]++;  // ↳ Die Bedingungen entsprechen der Gegenprobe im Kern.
+        Must(Act(V.Order("hoe",new(0,0))),"Frostprobe Beet");Drain();  // ↳ Bereitet ein Freilandbeet vor.
+        Must(Act(V.Order("sow",new(0,0),"tomato")),"Frostprobe Saat");Drain();  // ↳ Sät die Vertragsware aus.
+        var coldBed=V.F.Tiles.Single();coldBed.Age=coldBed.Definition.Days-Valley.DealLead;  // ↳ Die Reife fällt genau auf den ersten Abholabend.
+        coldBed.Water=false;coldBed.Soil.SetMoisture(0);  // ↳ Dieselbe Ernte ist durch Wassermangel und Kälte gefährdet.
+        var coldDeal=V.DealQuote("tomato");  // ↳ Verwendet die echte Liefermenge des Abnehmers.
+        for(int i=1;i<coldDeal.Units;i++)AddTomato();  // ↳ Genau ein benötigtes Stück ist noch auf dem Beet.
+        Open("village");yield return 0;Hit("Liefervertrag");yield return 0;Ui.ChartGood("tomato");yield return 0;  // ↳ Öffnet das unverbindliche Angebot.
+        Must(Ui.DealRows[0] is {WarnWater:true,WarnFrost:true,NightRisk:1}&&Ui.DealHarvestNote.Contains("F Frost")&&Ui.DealHarvestNote.Contains("W Wassermangel"),"Gemeinsames Risiko für dasselbe Stück");  // ↳ Der Plan zählt die zwei Ursachen nur einmal.
+        Ui.AuditPremium();Hit("Liefervertrag schließen");yield return 0;  // ↳ Die Warnung verhindert keine freiwillige Zusage.
+        Open("");yield return 0;Must(Act(V.Order("water",new(0,0))),"Frostbeet gießen");Drain();  // ↳ Eine echte Pflegehandlung beseitigt nur das Wasserrisiko.
+        Open("village");yield return 0;Hit("Liefervertrag");yield return 0;  // ↳ Der Vertrag zeigt den neuen Zustand desselben Beets.
+        Must(Ui.DealRows[0] is {WarnWater:false,WarnFrost:true,NightRisk:1}&&Ui.DealHarvestNote.Contains("Frostrisiko heute Nacht"),"Frost bleibt nach Gießen bestehen");  // ↳ Kein Wetterversprechen für spätere Nächte.
+        Must(V.Overview().Single(l=>l.Key=="freight").Cause.Contains("Frost"),"Gleiche Frostwarnung im Hofbuch");  // ↳ Der Sprung zum Vertrag erklärt dieselbe Gefahr.
+        AddTomato();Open("village");yield return 0;  // ↳ Die letzte freie Lagereinheit ersetzt die Ernte.
+        Must(Ui.DealRows.All(w=>w.NightRisk==0)&&Ui.DealHarvestNote.Contains("Einlagerung"),"Passende Ersatzware hebt die Warnung auf");  // ↳ Der tatsächliche Frost auf dem Beet löst keine pauschale Warnung aus.
+        GD.Print("OK LIEFERVERTRAG IM SPIEL · Frost und Wasser für dasselbe Stück, Entwarnung durch Ersatzware · Zeit knapp vor Mitternacht, Entwarnung durch Lagerware · Ein Reststück verfällt vor Woche zwei · Wasserrisiko vor und nach Zusage, nach Gießen behoben · Bedingungen und Machbarkeit im Dorfhandel, erste Lücke von Woche 1 auf 2 verschoben, Vertrag einmal geschlossen, Regelprüfung der Bedienflächen, Speichern und Laden · offene Wochen 3 und 4, erste Lücke in Woche 3");  // ↳ Bestätigt den verbleibenden Wochenplan im geladenen Dorfhandel.
         LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
     }  // ↳ Ende von EnterpriseChecks
 }  // ↳ Ende von Main
