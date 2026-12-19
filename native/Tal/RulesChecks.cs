@@ -148,6 +148,28 @@ public partial class Main  // ↳ Definiert die Klasse Main
             V.F.Money==till&&V.Deal.Done==0,"Fehlende Vertragsware gemeldet");  // ↳ Verknüpft die Teilausdrücke mit ==
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
 
+        var expiring=Valley.Create(263);expiring.F.Money=200;  // ↳ Die Ware ist heute vollständig da, hält aber nicht bis zur Abholung.
+        const string crop="tomato";int until=Valley.ShelfLife(crop);  // ↳ Ab Tag eins endet die normale Haltbarkeit an diesem Tag.
+        int wanted=expiring.DealQuote(crop).Units;  // ↳ Die echte vereinbarte Menge vorhalten.
+        for(int i=0;i<wanted;i++){  // ↳ Freie Hauschargen in der geforderten Güte.
+            expiring.F.Bag[crop][1]++;  // ↳ Jede Tomate im Haus wird durch eine Charge belegt.
+            expiring.S.Lots.Add(new(expiring.F.Next++,crop,1,1,1,until));  // ↳ Kein Lagerplatz und kein Stück werden doppelt gezählt.
+        }  // ↳ Ende der ersten Ernte.
+        while(expiring.F.Day<until+1-Valley.DealLead)Must(expiring.Finish().Ok,"Tag vor Vertragsbeginn");  // ↳ Die Abholung liegt genau einen Tag nach dem Verfall.
+        Must(expiring.SignDeal(expiring.DealQuote(crop,new(1,7))).Ok&&expiring.Finish().Ok,"Zwei Tage bis zum Verfallstermin im Vertrag");  // ↳ Den regulären Vorlauf der Regel erreichen.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(expiring)));yield return 0;  // ↳ Die Haltbarkeit muss auch nach Laden gelten.
+        Ui.OpenRules();yield return 0;yield return 0;Hit("Regeln Neue Regel");yield return 0;  // ↳ Über das Fenster eine reine Meldung anlegen.
+        Hit("Regel Vertrag");yield return 0;Hit("Regel anlegen");yield return 0;yield return 0;  // ↳ Den vorgeschlagenen Vorlauf von zwei Tagen übernehmen.
+        Open("");yield return 0;for(int i=0;i<31;i++)V.Advance(2/Valley.ClockRate);  // ↳ Die nächste volle Stunde löst die echte Regel aus.
+        Must(V.DealStock(crop,1)==wanted&&V.RuleLog.Count==1&&V.RuleLog.Single().Text.Contains($"Bis Tag {until+1} halten ohne weitere Kühlung 0 von {wanted}"),  // ↳ Geprüft wird die terminbezogene Meldung trotz vollständig vorhandenem Vorrat.
+            "Haltbarkeit vor dem Abholabend in der Vertragsregel");  // ↳ Der Tagesbestand allein darf den Hinweis nicht unterdrücken.
+        var contractView=ValleyStore.Encode(V);Ui.OpenOverview();yield return 0;yield return 0;  // ↳ Ohne weitere Buchung zum Fristenplan wechseln.
+        Hit("Übersicht Lieferungen");yield return 0;yield return 0;Hit("Vertrag je Abend");yield return 0;  // ↳ Der Sprung führt zur selben fehlenden Lieferung.
+        Must(Ui.DealByEvening&&Ui.DealRows.Single().Evening.Missing==wanted&&contractView.SequenceEqual(ValleyStore.Encode(V)),  // ↳ Der Hinweis verändert weder Waren, Vertrag noch Geld.
+            "Abendplan und Vorwarnung stimmen nach Laden überein");  // ↳ Kein Unterschied zwischen Regel und Spielansicht.
+        regions+=Ui.AuditPremium();Open("");yield return 0;  // ↳ Abschließend die Bedienflächen des Vertragssprungs kontrollieren.
+        GD.Print("OK VERTRAGSFRISCHE IM SPIEL · 6 im Haus, 0 bis zum Abholabend haltbar · Regel im Fenster, volle Stunde, Sprung zum Abendplan");  // ↳ Kennzeichnet die vollständige Bedienprobe.
+
         // Saatvorrat mit Vorschlag: Ein Beet Radieschen und weniger als 10 Samen. Die Regel schlägt Radieschen für die
         // Einkaufsliste vor, „Ausführen“ schreibt sie dorthin, gekauft wird erst im Fachmarkt.
         var garden=Valley.Create(263);garden.F.Money=200;  // ↳ Initialisiert garden mit Valley.Create(263)
