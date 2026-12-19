@@ -566,3 +566,14 @@ fachziele|TalTests/RealModelTests.cs|TalTests/RealModelTests.cs|Geraetekern|OK M
 anfragefest|TalCore/Requests.cs|TalTests/PriceTests.cs|Geraetekern|OK Anfragebindung ·|ChangedRequest
 personalbeet|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Geraetekern|OK PERSONAL Erste Schicht ·|FirstShift
 stallparallel|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Geraetekern|OK PERSONAL Stallrunde ·|StableRound
+sortierkern|TalCore/BloomContent.cs|TalTests/ContentTests.cs|Sortimentkern|OK SORTIMENT ·|Run
+sortieratlas|Tal/ContentWindow.cs|Tal/ContentChecks.cs|Sortimentspiel|OK HOFATLAS ·|ContentChecks
+sortierflora|TalCore/PlantAtlas.cs|TalTests/BotanyTests.cs|Sortimentkern|OK Pflanzenbuch ·|Index
+sortierwerk|TalCore/Activity.cs|TalTests/HallTests.cs|Sortimentkern|OK GARTENGERÄTE ·|GardenTools
+sortierhalle|TalCore/MarketHall.cs|TalTests/HallTests.cs|Sortimentkern|OK ANBAU ·|Extend
+tagfertig|TalCore/DecisionMemory.cs|TalTests/WorldDecisionTests.cs|Sortimentkern|OK TAGESABSCHLUSS ·|DailyFallback
+feldarbeit|TalCore/Activity.cs|TalTests/HallTests.cs|Nutzenkern|OK FELDWERKZEUGE ·|FieldTools
+feldregal|TalCore/MarketHall.cs|TalTests/HallTests.cs|Nutzenkern|OK ANBAU ·|Extend
+grundsaat|TalCore/BloomContent.cs|TalTests/ContentTests.cs|Nutzenkern|OK GRUNDKULTUREN ·|BaseSeeds
+grundfenster|Tal/ContentWindow.cs|Tal/ContentChecks.cs|Nutzenspiel|OK GRUNDKULTUR 3D ·|BaseSeedChecks
+atlaswerte|Tal/ContentWindow.cs|Tal/ContentChecks.cs|Nutzenspiel|OK MESSHILFEN ·|ReadingChecks

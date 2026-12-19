@@ -83,3 +83,47 @@ hitch = Pritsche · width = 1.8 · kw = 40 · price = 7800
 **Siehe auch** [Regionaler Maschinendienst](firma.md#firma.service)
 
 **Belege** [ktbl](Quellen.md#ktbl)
+
+<a id="geraet.futter"></a>
+## Geflügelfutterautomat
+
+geraet.futter · Hühnerstall · Katalogisiert
+
+Vorratsbehälter mit nachrutschendem Futter. Trockene Aufstellung und regelmäßige Reinigung bleiben nötig.
+
+**Siehe auch** [Haushuhn](tier.md#tier.huhn)
+
+**Belege** [handelgeraetfutter](Quellen.md#handelgeraetfutter)
+
+<a id="geraet.traenke"></a>
+## Geflügeltränke
+
+geraet.traenke · Hühnerstall · Katalogisiert
+
+Ein Vorrat hält die Tränkrinne gefüllt. Wasserstand und Sauberkeit müssen getrennt kontrolliert werden.
+
+**Siehe auch** [Haushuhn](tier.md#tier.huhn) · [Weidetränke](netz.md#netz.trog)
+
+**Belege** [handelgeraettraenke](Quellen.md#handelgeraettraenke)
+
+<a id="geraet.schlamm"></a>
+## Teichschlammsauger
+
+geraet.schlamm · Teichpflege · Katalogisiert
+
+Entfernt Ablagerungen am Grund. Beim abschnittsweisen Arbeiten bleiben Rückzugsräume im Teich erhalten.
+
+**Siehe auch** [Teichkescher](werk.md#werk.kescher)
+
+**Belege** [handelgeraetschlamm](Quellen.md#handelgeraetschlamm)
+
+<a id="geraet.presse"></a>
+## Obstpresse mit Korb
+
+geraet.presse · Verarbeitung · Katalogisiert
+
+Zerkleinertes Obst kommt in den Presskorb. Saft und Trester verlassen die Presse auf getrennten Wegen.
+
+**Siehe auch** [Mosterei](bau.md#bau.presse) · [Saftflasche](pack.md#pack.saft)
+
+**Belege** [handelgeraetpresse](Quellen.md#handelgeraetpresse)

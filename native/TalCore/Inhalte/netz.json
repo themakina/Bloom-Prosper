@@ -133,6 +133,90 @@
       ],
       "source": "spiel",
       "description": "Speicherinhalt in kWh getrennt von Ladeleistung in kW verwalten."
+    },
+    {
+      "id": "netz.sammler",
+      "name": "Regensammler",
+      "section": "Regenwasser",
+      "links": [
+        "modul.trauf",
+        "netz.speicher"
+      ],
+      "source": "handelnetzsammler",
+      "description": "Ein Abzweig am Fallrohr leitet Dachwasser in einen Behälter. Für volle Speicher muss ein Überlauf frei bleiben."
+    },
+    {
+      "id": "netz.fasspumpe",
+      "name": "Regenfasspumpe",
+      "section": "Regenwasser",
+      "links": [
+        "netz.speicher",
+        "netz.akku"
+      ],
+      "source": "handelnetzfasspumpe",
+      "description": "Eine kleine Pumpe fördert Wasser aus dem Fass. Förderhöhe und Druck am Schlauch bestimmen, welche Verbraucher versorgt werden können."
+    },
+    {
+      "id": "netz.sickerrohr",
+      "name": "Dränrohr",
+      "section": "Entwässerung",
+      "links": [
+        "netz.schacht"
+      ],
+      "source": "handelnetzsickerrohr",
+      "description": "Öffnungen im Rohr nehmen Sickerwasser auf. Ohne geeigneten Ablauf lässt sich Staunässe damit allein nicht beheben."
+    },
+    {
+      "id": "netz.schacht",
+      "name": "Versickerungsschacht",
+      "section": "Entwässerung",
+      "links": [
+        "netz.sickerrohr"
+      ],
+      "source": "handelnetzschacht",
+      "description": "Ein unterirdischer Hohlraum nimmt Zufluss vorübergehend auf. Bodeneignung, Grundwasserabstand und örtliche Vorgaben begrenzen den Einsatz."
+    },
+    {
+      "id": "netz.teichluft",
+      "name": "Teichbelüfter",
+      "section": "Teichtechnik",
+      "links": [
+        "wild.frosch"
+      ],
+      "source": "handelnetzteichluft",
+      "description": "Luftblasen bewegen das Wasser und fördern den Gasaustausch. Die Pumpe benötigt eine Stromversorgung."
+    },
+    {
+      "id": "netz.eisfrei",
+      "name": "Eisfreihalter",
+      "section": "Teichtechnik",
+      "links": [
+        "netz.teichluft"
+      ],
+      "source": "handelnetzeisfrei",
+      "description": "Eine örtlich offene Stelle ermöglicht im Winter Gasaustausch. Der übrige Teich kann gefroren bleiben."
+    },
+    {
+      "id": "netz.verteiler",
+      "name": "Wasserverteiler",
+      "section": "Bewässerung",
+      "links": [
+        "netz.ventil",
+        "netz.tropf"
+      ],
+      "source": "handelnetzverteiler",
+      "description": "Versorgt mehrere Bewässerungsbereiche nacheinander. Durchfluss und Mindestdruck je Strang prüfen."
+    },
+    {
+      "id": "netz.baumsack",
+      "name": "Bewässerungssack",
+      "section": "Baumpflege",
+      "links": [
+        "FL-004",
+        "netz.tropf"
+      ],
+      "source": "handelnetzbaumsack",
+      "description": "Gibt Wasser über kleine Öffnungen am Stammfuß ab. Bei größeren Bäumen auch den äußeren Wurzelbereich berücksichtigen."
     }
   ]
 }

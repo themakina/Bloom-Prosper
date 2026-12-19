@@ -4,6 +4,12 @@
 
 Die Abschnitte dokumentieren Entscheidungen im jeweiligen Entwicklungsstand. Frühere Ausbauschritte und Vorschläge dienen der Nachverfolgung. Den aktuellen Funktionsumfang zeigt das Register.
 
+## Nutzen neuer Gegenstände und Pflanzen
+
+Vor der Aufnahme ins Spiel braucht jede Ergänzung einen nachvollziehbaren Zweck und eine überprüfbare Folge. Dazu gehören Arbeitszeit, Verbrauch, verbleibende Fläche, Ertrag und Sicherheit ebenso wie Orientierung, Sichtschutz oder die Gestaltung eines Aufenthaltsorts. Eine neue Farbe oder Packungsgröße darf eine bestehende Funktion nutzen. Sie braucht keine erfundene Leistungssteigerung. Eine reine Auskunft muss zur Simulation passen und den Hof unverändert lassen.
+
+Der [Sortimentsabgleich](../Entwicklung/Sortiment.md) verbindet Karten, Spielhandlungen und Abnahmefälle. Ein Eintrag im Pflanzenbuch allein gibt keine Sorte zum Anbau frei. Wirkung, Aufwand und Grenzen werden gemeinsam mit dem Bedienweg geprüft. Die vorhandenen BP-Prioritäten und Abhängigkeiten gelten weiter.
+
 ## 1.0.0.0 · Wirkungsketten zwischen den Mechaniken
 
 Seit 1.0.0.0 greifen Wetter, Wasser, Pflanzen, Markt und Kundschaft erstmals als geschlossene Kette ineinander. Auslöser ist eine längere Zeit ohne Niederschlag. Die zwölf Glieder stehen in fester Reihenfolge: Trockenperiode, Wasservorrat, Verdunstung, Bewässerungskosten, Pflanzenstress, Erntequalität, Erntemenge, Marktangebot, Marktpreise, Kundenzufriedenheit, Rentabilität und Geschäftsbeziehungen. [So spielt sich die Kette](SPIELTIPPS.md#was-tun-wenn-es-lange-nicht-regnet).

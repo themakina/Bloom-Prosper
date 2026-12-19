@@ -107,6 +107,86 @@
       ],
       "source": "spiel",
       "description": "Vom Lieferbetrieb bezogener Ansatz mit eigener Chargen-ID und Verfallsdatum."
+    },
+    {
+      "id": "saat.schatten",
+      "name": "Schattenrasen",
+      "section": "Rasenmischung",
+      "links": [
+        "saat.nachsaat"
+      ],
+      "source": "handelsaatschatten",
+      "description": "Mischung für lichtärmere Stellen. Dichten Dauerschatten und Wurzeldruck können Gräser nur begrenzt ausgleichen."
+    },
+    {
+      "id": "saat.sport",
+      "name": "Spielrasen",
+      "section": "Rasenmischung",
+      "links": [
+        "saat.nachsaat"
+      ],
+      "source": "handelsaatsport",
+      "description": "Belastbare Gräser für häufig begangene Flächen. Junge Saat muss vor der ersten Nutzung anwachsen."
+    },
+    {
+      "id": "saat.nachsaat",
+      "name": "Rasennachsaat",
+      "section": "Rasenmischung",
+      "links": [
+        "werk.laub"
+      ],
+      "source": "handelsaatnachsaat",
+      "description": "Schließt Lücken in einer vorhandenen Grasnarbe. Bodenkontakt und gleichmäßige Feuchte unterstützen die Keimung."
+    },
+    {
+      "id": "saat.falter",
+      "name": "Schmetterlingswiese",
+      "section": "Blühmischung",
+      "links": [
+        "tier.biene"
+      ],
+      "source": "handelsaatfalter",
+      "description": "Unterschiedliche Blütezeiten verlängern das Nahrungsangebot. Für Raupen sind auch passende Futterpflanzen wichtig."
+    },
+    {
+      "id": "saat.micro",
+      "name": "Microgreens-Mischung",
+      "section": "Anzucht",
+      "links": [
+        "werk.anzuchtschale"
+      ],
+      "source": "handelsaatmicro",
+      "description": "Junge Keimlinge aus dichter Aussaat werden früh geschnitten. Nur dafür geeignetes Saatgut verwenden."
+    },
+    {
+      "id": "saat.oel",
+      "name": "Ölrettich zur Gründüngung",
+      "section": "Gründüngung",
+      "links": [
+        "mittel.kompost"
+      ],
+      "source": "handelsaatoel",
+      "description": "Die kräftige Wurzel erschließt tiefere Schichten. In der Fruchtfolge die Verwandtschaft mit Kohl berücksichtigen."
+    },
+    {
+      "id": "saat.inkarnat",
+      "name": "Inkarnatklee zur Gründüngung",
+      "section": "Gründüngung",
+      "links": [
+        "tier.biene"
+      ],
+      "source": "handelsaatinkarnat",
+      "description": "Blühender Klee liefert Nektar. Knöllchenbakterien ermöglichen die Bindung von Luftstickstoff."
+    },
+    {
+      "id": "saat.lupine",
+      "name": "Lupinen-Wicken-Mischung",
+      "section": "Gründüngung",
+      "links": [
+        "mittel.kompost"
+      ],
+      "source": "handelsaatlupine",
+      "description": "Zwei Leguminosen als Zwischenfrucht. Anbaupausen zu anderen Hülsenfrüchten einplanen."
     }
   ]
 }

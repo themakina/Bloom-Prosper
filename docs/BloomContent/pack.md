@@ -47,7 +47,7 @@ ml = 700 · price = 1.15 · bottle = True
 
 **Datenbezüge** [Behälterglas](stoff.md#stoff.glas)
 
-**Siehe auch** [Behälterglas](stoff.md#stoff.glas) · [Apfelsaft](rezept.md#rezept.apfelsaft)
+**Siehe auch** [Behälterglas](stoff.md#stoff.glas) · [Obstpresse mit Korb](geraet.md#geraet.presse) · [Apfelsaft](rezept.md#rezept.apfelsaft)
 
 **Belege** [spiel](Quellen.md#spiel) · JarIcon · 700 ml · native/TalTests/ContentTests.cs · Kauf, Verbrauch und Rückbau saft
 

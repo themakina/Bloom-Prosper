@@ -46,7 +46,7 @@ bau.presse · Verarbeitung · Katalogisiert
 
 Anlieferung, Pressraum und Flaschenlager getrennt bemessen.
 
-**Siehe auch** [Sortiertisch](innen.md#innen.tisch) · [Verbrauchszähler](netz.md#netz.zaehler)
+**Siehe auch** [Sortiertisch](innen.md#innen.tisch) · [Verbrauchszähler](netz.md#netz.zaehler) · [Obstpresse mit Korb](geraet.md#geraet.presse)
 
 **Belege** [spiel](Quellen.md#spiel)
 
@@ -234,6 +234,6 @@ bau.glass · Planbar · Katalogisiert · Datenstruktur vollständig · Simulatio
 
 Ein Tag Vorsprung. Unter Glas ist auch bei Regen Bewässerung nötig. Grundpreis 138,00 €
 
-**Siehe auch** [Anzuchtsubstrat](mittel.md#mittel.substrat)
+**Siehe auch** [Anzuchtsubstrat](mittel.md#mittel.substrat) · [Automatischer Fensteröffner](modul.md#modul.fenster) · [Stegplatte](stoff.md#stoff.steg)
 
 **Belege** [spiel](Quellen.md#spiel) · WorldView · glass

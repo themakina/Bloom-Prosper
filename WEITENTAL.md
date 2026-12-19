@@ -36,6 +36,8 @@ Fehlt Saatgut? Öffne **Saatgut → Bedarf & Einkauf**. Prüfe den Packungsvorsc
 3. Packe zum Beispiel Erbsen und Kompost ein. Prüfe den Gesamtpreis an der Kasse und bestätige den Einkauf.
 4. Wähle **Ausgabe → Selbst verladen**. Nach dem Entladen am Hof führt dich die Saatzeile im Beleg zur Aussaat.
 
+**In Entwicklung auf main** · [Sieben Werkzeuge](docs/Weitental2/SPIELTIPPS.md#was-bringen-die-neuen-werkzeuge) beschleunigen nach dem Entladen jeweils eine Arbeit auf deinem Hof.
+
 [Mehrere Regale ansteuern oder direkt bestellen](docs/Weitental2/SPIELTIPPS.md#einkauf-und-lieferung)
 
 **Seit 1.0.0.0** kaufen auch die Haushalte aus dem Dorf im Fachmarkt ein. Ist die Kasse besetzt, stellt sich deine Figur hinten an und rückt von selbst auf. Nachschub kommt je nach Lieferant nach einem bis drei Tagen. Der **Lieferplan** im Katalog zeigt Lieferzeiten, Engpässe und Ware unterwegs. **Seit 1.1.0.0** zeigt er auch die Angebotstage der Lieferanten, und reduzierte Artikel tragen ein Schild mit dem Nachlass. Mehr als im Regal steht, bestellst du am Artikel vor und bezahlst erst bei der Abholung. [Wer kauft noch im Fachmarkt, wann kommt Nachschub und wann lohnt sich der Einkauf?](docs/Weitental2/SPIELTIPPS.md#einkauf-und-lieferung)

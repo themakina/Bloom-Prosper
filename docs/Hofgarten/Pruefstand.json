@@ -1183,12 +1183,28 @@
       "supplement": [
         "Geraeteprofil-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "f5b858a7e34ce1ea3e9cd8e668858b3027b0d68febb8c0cdc3d8fb9c288f162b",
+      "results": "c23fd4289083fbfe6d3404f77b9738dc51071fa9328e07ecf2857753231652d0",
+      "supplement": [
+        "Morgenvertrag-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "f5b858a7e34ce1ea3e9cd8e668858b3027b0d68febb8c0cdc3d8fb9c288f162b",
-  "results": "c23fd4289083fbfe6d3404f77b9738dc51071fa9328e07ecf2857753231652d0",
+  "code": "408a419f68e07376b36454ca99f0269cf3f4c8ec696f10bc303f94862715d742",
+  "results": "ebb07b685b157f70dc086d8376732d19b6c4226c4553ab56648c0bd89136c29e",
   "supplement": [
-    "Morgenvertrag-Linux.txt"
-  ]
+    "Sortiment-Linux.txt",
+    "Sortimentsnutzen-Linux.txt"
+  ],
+  "parallel": {
+    "Sortiment-Linux.txt": {
+      "platform": "Linux",
+      "code": "f1c48b5f51779fa46636fd6f669d22d4f7e96ca83893754eab213cb0ed957222",
+      "results": "557d84809609780a725f32e51fe97545d79fd2ea48d7a03705549d4b74d8a976"
+    }
+  }
 }
