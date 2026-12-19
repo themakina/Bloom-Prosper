@@ -46,7 +46,7 @@ public sealed class DeviceBenchmark(ModelEndpoint device,MindService service,Fun
             if(kind==ReplyKind.Invalid)invalid++;  // ↳ Trennt unbrauchbare Antworten von gültigen, aber zu späten Entscheidungen.
             else if(elapsed>=0&&elapsed<GardenLimit(device))timely++;  // ↳ Auf der gewählten Grenze ist das Ergebnis bereits zu spät
             if(finished==Total){  // ↳ Bewertet ausschließlich vollständig beantwortete Messreihen.
-                string advice=timely==Total?"Profil für Gartenhilfen geeignet":"Kleineres Modell oder klassische Auswahl empfohlen";  // ↳ Empfiehlt das Profil nur bei sechs rechtzeitigen Antworten.
+                string advice=timely==Total?"Im Test schnell genug · im Spiel kann es länger dauern":"Kleineres Modell oder klassische Auswahl empfohlen";  // ↳ Beschränkt ein positives Ergebnis auf die gemessenen Testfragen.
                 if(invalid>0)advice=$"{invalid} ungültig · klassisch spielen";  // ↳ Eine ungültige Auswahl lässt keinen Schluss auf die nötige Hardware zu.
                 End($"max. {slowest} ms · {advice}");  // ↳ Nennt die langsamste Antwort und einen passenden nächsten Schritt.
             }  // ↳ Ende der Empfehlung.

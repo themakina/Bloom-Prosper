@@ -79,6 +79,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 else if(k0.Keycode==Key.F1){  // ↳ Sonst gilt die Bedingung k0.Keycode==Key.F1
                     string tip=FocusedHint();  // ↳ Initialisiert tip mit FocusedHint()
                     if(k0.ShiftPressed&&tip!=""){pinKey=HintTopic();pinText=tip;QueueRedraw();}  // ↳ Führt den Zweig aus, wenn k0.ShiftPressed&&tip!=""
+                    else if(DeviceHelp)Explain("settings",0,tip);  // ↳ Auch mit Feldfokus erklärt F1 die beiden Zeitgrenzen und zeigt den Feldhinweis
                     else Explain(HintTopic(),tip==""?0:6,tip);  // ↳ Führt den Alternativzweig aus
                 }else if(k0.CtrlPressed&&k0.Keycode==Key.K)Explain("",4);  // ↳ Ende von Bedingung k0.Keycode==Key.F1
                 else if(reasonIndex>=0&&k0.Keycode is Key.Enter or Key.Space)Explain(HintTopic(),6,FocusedHint());  // ↳ Sonst gilt die Bedingung reasonIndex>=0&&k0.Keycode is Key.Enter or…
@@ -253,6 +254,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von GuideSheet
     internal (string Steps,string Risk) ToolHelp(string key){  // ↳ Erklärt zuerst das aktive Werkzeug und die Folgen der nächsten Handlung.
         var info=Explanation.All[key];  // ↳ Ermittelt info für GuideSheet.
+        if(key=="settings"&&DeviceHelp)  // ↳ Lässt die allgemeine Bedienhilfe außerhalb des Gerätefensters unverändert
+            return ("Wähle CPU, GPU oder Hybrid passend zum laufenden Dienst. Das Profil prüft nur die Last. Speichere und teste. Ist der Dienst zu langsam, probiere ein kleineres Modell.",  // ↳ Die Auswahl verlagert keine Berechnung auf die Grafikkarte
+                "Das Dienstlimit zählt die Warteschlange mit. Die Gartenhilfe wartet 1,4 s oder 3 s. Die frühere Grenze gilt. Du kannst sofort selbst wählen.");  // ↳ Die eigene Entscheidung bleibt auch während der Beratung frei
         if(key=="harvest"&&App.Panel=="ledger"&&reviewTab==HarvestCalendarTab)  // ↳ Beschreibt die Prognose getrennt vom Erntewerkzeug.
             return ("Wähle links den frühesten Erntetag. Über Zum Beet gelangst du zur Pflanze. Unter Ursachen siehst du, wie Güte und Menge entstehen. Blättere bei vielen Beeten weiter.",  // ↳ Erklärt Auswahl, Blättern und den direkten Weg zum Beet.
                 "Jedes Beet steht einmal im Plan. Es zählt die nächste Ernte. Fehlendes Wasser oder eine Wachstumspause können den Termin verschieben.");  // ↳ Verhindert eine Verwechslung der Prognose mit einer fest zugesagten Lieferung.
@@ -288,9 +292,18 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von GuideSheet
     void GuideArticle(Opportunity e,GuidanceOptions h){  // ↳ Definiert die Aktion GuideArticle
         var info=Explanation.All[e.Key];  // ↳ Initialisiert info mit Explanation.All[e.Key]
-        T(e.Title,184,227,426,28,Ink,false,true);  // ↳ Ruft T auf
-        Button(627,205,263,45,"Kosten und Folgen   ›",()=>Explain(e.Key,6),size:17,control:"Folgen prüfen");  // ↳ Bietet „Kosten und Folgen  ›“ als Aktion an
-        T(e.Planned?"GEPLANT":e.Ready?"JETZT VERFÜGBAR":"VORAUSSETZUNG FEHLT",185,271,731,16,e.Ready?Green:Rust);  // ↳ Ruft T auf
+        bool profile=e.Key=="settings"&&DeviceHelp;  // ↳ Nur die geöffnete Gerätehilfe erhält die konkreten Profilwerte
+        if(profile)e=e with{Title="Lokales Modell",  // ↳ Verwendet dieselbe Hilfeansicht wie die übrigen Werkzeuge
+            Detail="Der Benchmark prüft sechs feste Fragen ohne Hofdaten. Auch bei 6 von 6 kann eine Antwort im Spiel zu spät sein. Ob der Rat fachlich passt, prüfst du selbst.",  // ↳ Trennt die Zeitprobe von der fachlichen Bewertung
+            Reason=$"Gespeichert · Dienstlimit {Device.Seconds} s · Gartenhilfe {DeviceBenchmark.GardenTime(Device)}"};  // ↳ Ein ungespeicherter Entwurf gilt noch nicht
+        T(e.Title,184,227,426,28,Ink,false,true);  // ↳ Benennt die aktuelle Anleitung
+        if(profile){  // ↳ Kehrt zum unveränderten Geräteentwurf zurück
+            Button(627,205,263,45,"Zum Geräteprofil   ›",CloseGuide,size:17,control:"Geräteprofil anzeigen");  // ↳ Schließt nur die Hilfe
+            T(Device.Enabled?"AM GERÄT ERLAUBT · BEREICHE SEPARAT FREIGEBEN":"LOKALE ANFRAGEN AM GERÄT AUS",185,271,731,16,Green);  // ↳ Zeigt die gespeicherte Freigabe unabhängig von der Testempfehlung
+        }else{  // ↳ Behält für die anderen Themen den Weg zur Folgenansicht
+            Button(627,205,263,45,"Kosten und Folgen   ›",()=>Explain(e.Key,6),size:17,control:"Folgen prüfen");  // ↳ Bietet „Kosten und Folgen  ›“ als Aktion an
+            T(e.Planned?"GEPLANT":e.Ready?"JETZT VERFÜGBAR":"VORAUSSETZUNG FEHLT",185,271,731,16,e.Ready?Green:Rust);  // ↳ Ruft T auf
+        }  // ↳ Ende der Kopfzeile
         Hint(e.Detail,185,313,699,Ink,18,24);  // ↳ Ruft Hint auf
         T("SO GEHT’S",185,410,699,16,Green);  // ↳ Zeichnet den Text „SO GEHT’S“
         var help=ToolHelp(e.Key);  // ↳ Ermittelt help für GuideArticle.
