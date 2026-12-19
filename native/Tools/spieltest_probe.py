@@ -1,4 +1,5 @@
 """Prüft die gemeinsamen Spielproben unter Linux. Der Windows-Paketlauf bleibt separat."""
+from collections import Counter  # ↳ Unterscheidet einzelne Wiederholungen von Dubletten im selben Lauf.
 import argparse  # ↳ Vorhandenes Protokoll oder echten Linux-Client wählen.
 import os  # ↳ Nur dem Testprozess ein eigenes Hofverzeichnis geben.
 from pathlib import Path  # ↳ Pfade unabhängig vom Aufrufort bestimmen.
@@ -49,11 +50,17 @@ def verify(log, folder):  # ↳ Ein vorhandenes Protokoll nur lesen und Änderun
 
 def supplemental(regular, additional):
     """Erhalte die komplette Ausgabe. Markiere nur Wiederholungen aus einem früheren Lauf."""
-    def marker(line):
-        return line.partition(' · ')[0]
+    previous = [line for line in regular if line.startswith('OK ')]  # ↳ Zählt ausschließlich die unmarkierten Originale.
+    groups = Counter(line.partition(' · ')[0] for line in previous)  # ↳ Dieselbe Messung kann etwa für mehrere Kulturen vorliegen.
 
-    names = {marker(line) for line in regular if line.startswith('OK ')}
-    check(any(line.startswith('OK ') for line in additional), 'Zusatzlauf ohne Erfolgsmeldung')
+    def marker(line):  # ↳ Bei mehrfacher Kennung gehört die Variante zum Vergleich.
+        name, sep, detail = line.partition(' · ')  # ↳ Trennt etwa BEETDECKUNG von der geprüften Kultur.
+        return name + sep + detail.partition(' · ')[0] if groups[name] > 1 else name  # ↳ Einzelmeldungen behalten ihre bisherige Kennung.
+
+    names = {marker(line) for line in previous}  # ↳ Die Hauptprobe bleibt unverändert.
+    counts = Counter(marker(line) for line in additional if line.startswith('OK '))  # ↳ Zählt im Zusatzlauf unabhängig vom bisherigen Protokoll.
+    check(counts, 'Zusatzlauf ohne Erfolgsmeldung')  # ↳ Verwirft Zusatzläufe ohne Bestätigung.
+    names.difference_update(key for key, count in counts.items() if count > 1)  # ↳ Mehrfach gemeldete Kennungen bleiben für die Registerprüfung sichtbar.
     check(not any(line.lstrip().startswith(('ERROR', 'SCRIPT ERROR', 'FEHLER', 'Unhandled exception')) for line in additional),
           'Fehler im Zusatzlauf')
     return [('Wiederholung · ' if line.startswith('OK ') and marker(line) in names else '') + line
@@ -65,6 +72,12 @@ def supplemental_checks():
     extra = ['Aufruf', 'OK GARTEN · 3 Beete', 'OK GARTEN 3D · sichtbar', 'OK NEU · a', 'OK NEU · b']
     check(supplemental(primary, extra) == ['Aufruf', 'Wiederholung · OK GARTEN · 3 Beete', *extra[2:]],
           'Wiederholung, ähnliche Meldung oder Dublette innerhalb eines Laufs falsch zugeordnet')
+    repeated = ['OK GARTEN · links', 'OK GARTEN · rechts']  # ↳ Beide Meldungen haben auch im Hauptlauf einen gleichnamigen Vorgänger.
+    check(supplemental(primary, repeated) == repeated, 'Dublette aus einem Zusatzlauf verdeckt')  # ↳ Schließt eine fälschliche Einzelbestätigung aus.
+    crops = ['OK BEETDECKUNG · tomato · 16', 'OK BEETDECKUNG · lettuce · 64']  # ↳ Zwei echte Varianten dürfen getrennt wiederkehren.
+    check(supplemental(crops, crops) == ['Wiederholung · ' + line for line in crops], 'Varianten als Dublette gewertet')  # ↳ Ordnet jede Kultur einzeln zu.
+    duplicate = [crops[0], crops[0]]  # ↳ Dieselbe Kultur wurde versehentlich zweimal geprüft.
+    check(supplemental(crops, duplicate) == duplicate, 'Doppelte Kultur verdeckt')  # ↳ Eine fehlende Variante darf den Fehler nicht ausgleichen.
     for bad in (['Nur Aufruf'], ['OK GARTEN · 4 Beete', '  SCRIPT ERROR: Gegenprobe']):
         try:
             supplemental(primary, bad)

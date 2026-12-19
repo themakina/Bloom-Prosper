@@ -4628,8 +4628,9 @@ neu	–	–	native/TalTests/HouseFinishTests.cs	HouseFinishTests.Invalid(Valley,
 neu	–	–	native/TalTests/HouseFinishTests.cs	HouseFinishTests.Transfer()	12	–	BP-018 BP-021	Fachvergleich offen
 neu	–	–	native/TalTests/HouseFinishTests.cs	HouseFinishTests.Transfer().Quote(HouseSide,int)	16	–	BP-018 BP-021	Fachvergleich offen
 neu	–	–	native/TalTests/HouseFinishTests.cs	HouseFinishTests.Run()	34	–	BP-018 BP-021	Fachvergleich offen
-geändert	native/TalTests/IntelligenceTests.cs	IntelligenceTests.Run()	native/TalTests/IntelligenceTests.cs	IntelligenceTests.Run()	40	–	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Fachvergleich offen
-neu	–	–	native/TalTests/IntelligenceTests.cs	IntelligenceTests.ChangedBid()	24	–	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Fachvergleich offen
+geändert	native/TalTests/IntelligenceTests.cs	IntelligenceTests.Run()	native/TalTests/IntelligenceTests.cs	IntelligenceTests.Run()	55	–	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Fachvergleich offen
+neu	–	–	native/TalTests/IntelligenceTests.cs	IntelligenceTests.CheckSaleEnd(Valley,Intention,bool,bool)	24	–	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Fachvergleich offen
+neu	–	–	native/TalTests/IntelligenceTests.cs	IntelligenceTests.ChangedBid()	47	–	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Fachvergleich offen
 neu	–	–	native/TalTests/LogicAudit.cs	Tal.LogicAudit.Trial.ctor(uint,int)	12	–	BP-121 BP-110 BP-025 BP-065	Fachvergleich offen
 neu	–	–	native/TalTests/LogicAudit.cs	Tal.LogicAudit.Trial.Note(string,string)	34	–	BP-121 BP-110 BP-025 BP-065	Fachvergleich offen
 neu	–	–	native/TalTests/LogicAudit.cs	Tal.LogicAudit.Raw(Valley)	42	–	BP-121 BP-110 BP-025 BP-065	Fachvergleich offen
@@ -4857,13 +4858,15 @@ neu	–	–	native/TalTests/RealModelTests.cs	RealModelTests.Fallbacks(ModelEndp
 neu	–	–	native/TalTests/RealModelTests.cs	RealModelTests.Days(ModelEndpoint,int)	299	–	BP-080 BP-081 BP-083 BP-086 BP-091	Fachvergleich offen
 neu	–	–	native/TalTests/RealModelTests.cs	RealModelTests.Run(string,int,int,bool)	344	–	BP-080 BP-081 BP-083 BP-086 BP-091	Fachvergleich offen
 geändert	native/TalTests/ReasoningTests.cs	ReasoningTests.Echo.Complete(ModelQuery,CancellationToken)	native/TalTests/ReasoningTests.cs	ReasoningTests.Echo.Complete(ModelQuery,CancellationToken)	16	–	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Fachvergleich offen
-geändert	native/TalTests/ReasoningTests.cs	ReasoningTests.Run()	native/TalTests/ReasoningTests.cs	ReasoningTests.Run()	104	–	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Fachvergleich offen
+geändert	native/TalTests/ReasoningTests.cs	ReasoningTests.Run()	native/TalTests/ReasoningTests.cs	ReasoningTests.Run()	128	–	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Fachvergleich offen
 neu	–	–	native/TalTests/ReasoningTests.cs	ReasoningTests.HeldService.Complete(ModelQuery,CancellationToken)	54	–	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Fachvergleich offen
-neu	–	–	native/TalTests/ReasoningTests.cs	ReasoningTests.ServiceTiming()	59	–	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Fachvergleich offen
-neu	–	–	native/TalTests/ReasoningTests.cs	ReasoningTests.ServiceTiming().Ask(int,ModelTiming,int,CancellationToken)	62	–	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Fachvergleich offen
-neu	–	–	native/TalTests/ReasoningTests.cs	ReasoningTests.PendingCancellation()	81	–	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Fachvergleich offen
-neu	–	–	native/TalTests/ReasoningTests.cs	ReasoningTests.PendingCancellation().Ask(int,CancellationToken)	86	–	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Fachvergleich offen
-neu	–	–	native/TalTests/ReasoningTests.cs	ReasoningTests.Run().Held(ModelEndpoint,MachineLoad,string)	132	–	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Fachvergleich offen
+neu	–	–	native/TalTests/ReasoningTests.cs	ReasoningTests.WithdrawSale()	59	–	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Fachvergleich offen
+neu	–	–	native/TalTests/ReasoningTests.cs	ReasoningTests.WithdrawSale().Ask(BloomTicket)	64	–	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Fachvergleich offen
+neu	–	–	native/TalTests/ReasoningTests.cs	ReasoningTests.ServiceTiming()	83	–	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Fachvergleich offen
+neu	–	–	native/TalTests/ReasoningTests.cs	ReasoningTests.ServiceTiming().Ask(int,ModelTiming,int,CancellationToken)	86	–	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Fachvergleich offen
+neu	–	–	native/TalTests/ReasoningTests.cs	ReasoningTests.PendingCancellation()	105	–	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Fachvergleich offen
+neu	–	–	native/TalTests/ReasoningTests.cs	ReasoningTests.PendingCancellation().Ask(int,CancellationToken)	110	–	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Fachvergleich offen
+neu	–	–	native/TalTests/ReasoningTests.cs	ReasoningTests.Run().Held(ModelEndpoint,MachineLoad,string)	157	–	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Fachvergleich offen
 geändert	native/TalTests/RequestTests.cs	RequestTests.RecurringTrade()	native/TalTests/RequestTests.cs	RequestTests.RecurringTrade()	42	–	BP-067	Fachvergleich offen
 neu	–	–	native/TalTests/RuleTests.cs	RuleTests.Check(bool,string)	10	–	BP-079 BP-066	Fachvergleich offen
 neu	–	–	native/TalTests/RuleTests.cs	RuleTests.Work(Valley,Result)	11	–	BP-079 BP-066	Fachvergleich offen

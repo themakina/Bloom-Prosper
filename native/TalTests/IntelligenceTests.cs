@@ -21,19 +21,34 @@ internal static class IntelligenceTests  // ↳ Definiert die Klasse Intelligenc
         try{ValleyStore.Encode(v);}catch(InvalidDataException){return;}  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
         throw new Exception("Beschädigte Erinnerung akzeptiert");  // ↳ Lehnt die Eingabe mit Exception ab
     }  // ↳ Ende von Reject
+    internal static void CheckSaleEnd(Valley v,Intention ask,bool changed,bool cancel){  // ↳ Vergleicht dieselbe Preisbindung mit und ohne offenen Modellauftrag.
+        var pending=v.S.Intelligence!.Pending!;  // ↳ Nur die ursprüngliche Zusage bestimmt Erlös und Erinnerung.
+        decimal cash=v.F.Money,wallet=v.S.People[ask.Actor].Wallet;  // ↳ Merkt beide Geldbestände vor Laden und Übergabe.
+        v=Reload(v);  // ↳ Setzt die Lieferung in einer neuen Sitzung fort.
+        Require(v.S.Intelligence!.Pending==pending,"Zusage nach Laden");  // ↳ Das Laden darf das Gebot weder ersetzen noch erledigen.
+        if(changed){  // ↳ Verändert beide Aufträge, ohne das im Gespräch zugesagte Gebot anzutasten.
+            var jobs=v.Player.Jobs;var buyer=v.S.People[ask.Actor];  // ↳ Die Preisänderung betrifft beide Aufträge.
+            decimal lower=pending.Unit-.01m;  // ↳ Ein Cent weniger liegt weiterhin innerhalb des Budgets.
+            jobs[^1]=jobs[^1] with{UnitPrice=lower};buyer.Jobs[0]=buyer.Jobs[0] with{UnitPrice=lower};  // ↳ Der gespeicherte Gesprächspreis bleibt unverändert.
+            Reject(v);  // ↳ Widersprüchliche Aufträge dürfen nicht gespeichert werden.
+        }  // ↳ Die unveränderte Lieferung bleibt als Gegenprobe zulässig.
+        if(cancel)v.Cancel();  // ↳ Trennt den Handabbruch von der Rückgabe am Stand.
+        Drain(v);v=Reload(v);  // ↳ Prüft die endgültige Abrechnung auch nach erneutem Laden.
+        bool sold=!changed&&!cancel;  // ↳ Nur die unveränderte, abgeschlossene Übergabe zählt als Verkauf.
+        decimal paid=sold?pending.Total:0;  // ↳ Ein Preiswunsch oder abgebrochenes Gebot ist kein Erlös.
+        var outcome=sold?ConversationEnd.Delivered:ConversationEnd.Cancelled;  // ↳ Unterscheidet die beiden endgültigen Gesprächsausgänge.
+        Require(v.S.Intelligence!.Pending==null&&v.Experience(ask.Actor) is {Refusals:0} memory&&memory.Paid==paid&&  // ↳ Keine offene Zusage oder irrtümliche Ablehnung nach dem Abschluss.
+            memory.Sales==(sold?1:0)&&memory.Interrupted==(sold?0:1)&&memory.Recent.Single()==(pending with{Outcome=outcome}),  // ↳ Verlangt genau einen Abschluss mit dem ursprünglich vereinbarten Preis.
+            "Gesprächsabschluss · "+outcome);  // ↳ Nennt den erwarteten Ausgang bei fehlerhafter Erinnerung.
+        Require(v.F.Money==cash+paid&&v.S.People[ask.Actor].Wallet==wallet-paid&&v.AvailableStock(ask.Item,ask.Grade)==(sold?2:3),  // ↳ Zählt beide Geldbestände und die frei verfügbare Ware.
+            "Übergabe und Zahlung · "+outcome);  // ↳ Zeigt fehlende oder doppelte Buchungen an.
+        if(!sold)Require(v.Brain.Prepare(ask) is {Available:true},"Erneute Verhandlung nach Rückgabe ohne Zahlung");  // ↳ Eine zurückgenommene Zusage sperrt kein neues Gespräch.
+    }  // ↳ Ende der gemeinsamen Abrechnungsprobe.
     static void ChangedBid(){  // ↳ Eine abgewiesene Preisänderung darf keine Gesprächszusage festhalten.
         foreach(bool cancel in new[]{false,true}){  // ↳ Prüft die Rückgabe am Stand und den Abbruch vor dem Beladen.
             var (v,ask)=Context();var ticket=v.Brain.Prepare(ask)!;  // ↳ Nutzt das klassische Gebot und dessen tatsächliche Preisgrenze.
             Require(v.Brain.Commit(ticket,ticket.Selected).Ok,"Verhandlung für die Rückgabe");  // ↳ Bindet genau eine Zusage an die Ware.
-            v=Reload(v);var pending=v.S.Intelligence!.Pending!;  // ↳ Die ursprüngliche Entscheidung bleibt auch nach dem Laden maßgeblich.
-            var jobs=v.Player.Jobs;var buyer=v.S.People[ask.Actor];  // ↳ Die Preisänderung betrifft beide Aufträge.
-            decimal cash=v.F.Money,wallet=buyer.Wallet,lower=pending.Unit-.01m;  // ↳ Ein Cent weniger liegt weiterhin innerhalb des Budgets.
-            jobs[^1]=jobs[^1] with{UnitPrice=lower};buyer.Jobs[0]=buyer.Jobs[0] with{UnitPrice=lower};  // ↳ Der gespeicherte Gesprächspreis bleibt unverändert.
-            Reject(v);if(cancel)v.Cancel();Drain(v);  // ↳ Speichern abweisen und die Ware regulär freigeben.
-            Require(v.S.Intelligence.Pending==null&&v.Experience(ask.Actor) is {Interrupted:1,Sales:0,Refusals:0,Paid:0} memory&&  // ↳ Nur der Abbruch gehört ins Gedächtnis.
-                memory.Recent.Single()==(pending with{Outcome=ConversationEnd.Cancelled}),"Ursprüngliches Gebot nicht als Abbruch abgeschlossen");  // ↳ Der niedrigere Betrag darf nicht übernommen werden.
-            v=Reload(v);Require(v.F.Money==cash&&v.S.People[ask.Actor].Wallet==wallet&&v.AvailableStock(ask.Item,ask.Grade)==3&&  // ↳ Nach dem Abbruch ist der Hof wieder speicherbar.
-                v.Brain.Prepare(ask) is {Available:true},"Erneute Verhandlung nach Rückgabe ohne Zahlung");  // ↳ Ein neues Preisgespräch ist wieder möglich.
+            CheckSaleEnd(v,ask,true,cancel);  // ↳ Prüft die Rückgabe auch ohne konkurrierende Modellaufträge.
         }  // ↳ Beide Abbruchwege geben die ursprüngliche Zusage frei.
         Console.WriteLine("OK GEBOTSABBRUCH · geänderter Stückpreis nach Laden, Rückgabe und Abbruch ohne Zahlung, ursprüngliches Gebot und neues Gespräch");  // ↳ Kennzeichnet die Preisbindungsprobe.
     }  // ↳ Ende der Probe zur Gesprächszusage.
