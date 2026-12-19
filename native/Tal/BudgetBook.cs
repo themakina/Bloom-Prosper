@@ -71,7 +71,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         DrawLine(new(820,y-13),new(1414,y-13),Line,1);  // ↳ Ruft DrawLine auf
         T("Preis an der Haustür",826,y,380,15,Ink,false,true);  // ↳ Zeichnet den Text „Preis an der Haustür“
         T(Euro.Show(parts.Sum(x=>x.Amount)),1220,y,188,15,Green,false,true,true);  // ↳ Ruft T auf
-        if(y<640)Hint("Jedes weitere Stück der Dorfrunde kostet etwas weniger, weil das Angebot am Markt mit jedem Stück steigt.",826,y+34,582,Fade,14,19);  // ↳ Ruft Hint auf, falls y<640
+        if(y<640)Hint("Wenn das Angebot steigt, kann der Marktpreis für weitere Stücke der Dorfrunde sinken. Der Mengenabschlag beträgt höchstens 45 %.",826,y+34,582,Fade,14,19);  // ↳ Ab der Untergrenze und bei ausgeschaltetem Markt bleibt der Stückpreis gleich.
     }  // ↳ Ende von PriceBreakdown
     void BudgetBook(){  // ↳ Definiert die Aktion BudgetBook
         int id=budgetHousehold is >=2 and <=5?budgetHousehold:2;  // ↳ Initialisiert id mit je nach budgetHousehold is >=2… entweder budgetHousehold oder 2
