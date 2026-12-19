@@ -10,7 +10,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     CancellationTokenSource? opinionStop;  // ↳ Legt opinionStop vom Typ CancellationTokenSource? an
     Action<OptionNote>? showOpinion;  // ↳ Legt showOpinion vom Typ Action<OptionNote>? an
     string opinionText="";  // ↳ Initialisiert opinionText mit ""
-    long opinionDeadline;  // ↳ Legt opinionDeadline vom Typ long an
+    long opinionStarted,opinionDeadline;  // ↳ Trennt den tatsächlichen Start von der gewählten Abholfrist
     string ManualNotice{  // ↳ Definiert die Eigenschaft ManualNotice vom Typ string
         get{  // ↳ Ergänzt die Deklaration von ManualNotice
             int separator=opinionText.IndexOf('·');  // ↳ Initialisiert separator mit opinionText.IndexOf('·')
@@ -32,7 +32,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             opinionText="Klassische Auswahl · keine Modellfreigabe";return;  // ↳ Setzt opinionText auf "Klassische Auswahl · keine…
         }  // ↳ Ende von Bedingung V.Brain.Prepare(ask) is not…
         opinion=ticket;opinionStop=new();showOpinion=present;  // ↳ Setzt opinion auf ticket
-        opinionDeadline=System.Environment.TickCount64+DeviceBenchmark.DeadlineMs;  // ↳ Nutzt dieselbe Frist wie die Messung im Gerätefenster.
+        opinionStarted=System.Environment.TickCount64;  // ↳ Erfasst den Start vor Lastprüfung, Warteschlange und Dienstaufruf
+        opinionDeadline=opinionStarted+DeviceBenchmark.GardenLimit(Device);  // ↳ Bindet nur die drei ausdrücklich angefragten Gartenhilfen an die gespeicherte Wahl
         opinionText="Lokale Anfrage läuft · du kannst sofort selbst wählen.";  // ↳ Setzt opinionText auf "Lokale Anfrage läuft · du kannst sofort…
         opinionJob=V.Brain.AskLocal(ticket,Device,probeLoad??LocalLoad(),opinionStop.Token,probeService);  // ↳ Setzt opinionJob auf V.Brain.AskLocal(ticket,Device…
         PollOpinion();  // ↳ Ruft PollOpinion auf
