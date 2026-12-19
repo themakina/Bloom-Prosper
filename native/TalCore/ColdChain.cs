@@ -190,7 +190,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Alternativzweig
     }  // ↳ Ende von Receipt
     void SaleReceipt(Agent seller,TaskOrder job,decimal price){  // ↳ Definiert die Aktion SaleReceipt
-        if(job.Request==0){  // ↳ Führt den Zweig aus, wenn job.Request==0
+        if(seller==Player&&S.Bouquet is {Phase:BouquetPhase.Transit}){
+            // Der Haushalt stellt Schnittblumen auf. Sie füllen keinen Speisevorrat.
+            S.Bouquet=null;
+        }else if(job.Request==0){
             ReceiveFood(job.Buyer,seller.Dispatch!.GroupBy(x=>x).Select(g=>(FindLot(g.Key)!,g.Count())),!job.Direct);  // ↳ Ruft ReceiveFood auf
         }  // ↳ Ende von Bedingung job.Request==0
         Receipt(job.Request>0?"Anfrage":By(job.Id)!.Kind=="stand"?"Hofstand":"Markt",job.Id,job.Buyer,seller.Id,price,  // ↳ Ruft Receipt auf

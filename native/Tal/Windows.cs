@@ -42,6 +42,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         return smallerQuote;  // ↳ Die Freigabe erfolgt weiterhin über den normalen Marktverkauf.
     }  // ↳ Ende der Teilmengenprüfung.
     void Shop(){  // ↳ Definiert die Aktion Shop
+        if(flowers!=null){FlowerWindow();return;}
         if(talk!=null){TalkWindow();return;}  // ↳ Führt den Zweig aus, wenn talk!=null
         if(materialSite>0&&V.By(materialSite) is {Kind:"yard"} yard){MaterialWindow(yard);return;}  // ↳ Führt den Zweig aus, wenn materialSite>0&&V.By(materialSite) is…
         if(shopping){StoreWindow();return;}  // ↳ Führt den Zweig aus, wenn shopping
@@ -54,7 +55,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von SelectSeller
         Modal(176,100,1248,697,$"{S.Village}     /     Tag {F.Day}     /     {Euro.Show(F.Money)}","Handel & Vorräte");  // ↳ Ruft Modal auf
         ReturnButton(1081,102);  // ↳ Führt vom Vorrat zum zuvor gewählten Erntetag zurück.
-        NoticeLink(1021,141,289,41,F.World.Open==null?"Dorfhandel   ·   Preise":"Dorfhandel   ·   Anfrage",()=>App.Open("village"),F.World.Open!=null,control:"Dorfhandel");  // ↳ Ruft NoticeLink auf
+        bool showFlowers=S.Bouquet!=null||grade>=0&&Valley.CutFlower(chosen);
+        string villageTitle=showFlowers?"Dorfhandel":F.World.Open==null?"Dorfhandel   ·   Preise":"Dorfhandel   ·   Anfrage";
+        NoticeLink(1021,141,showFlowers?149:289,41,villageTitle,()=>App.Open("village"),F.World.Open!=null,control:"Dorfhandel");
+        if(showFlowers)NoticeLink(1180,141,130,41,"Floristik",OpenFlowers,control:"Floristik",
+            advice:S.Bouquet==null?"Drei gleichwertige Stiele zum Strauß binden.":"Deinen Strauß prüfen, verkaufen oder lösen.");
         Button(211,214,78,36,"‹",()=>shopSeedPage--,  // ↳ Bietet „‹“ als Aktion an
             blocked:(shopSeedPage>0)?null:"Du bist am Anfang der Liste.",size:21,control:"Sortiment zurück");  // ↳ Übergibt (shopSeedPage>0)?null:"Du bist am Anfang…
         T($"Saatgut   {shopSeedPage+1} / {(Main.CropsList.Length+SeedRows-1)/SeedRows}",294,232,140,19,Ink,true,true);  // ↳ Ruft T auf
@@ -167,6 +172,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 Hint($"Charge #{held.Id} ist seit Tag {held.HeldSince} gesperrt. Die Haltbarkeit läuft weiter. Prüfe den Bestand vor einem Verkauf.",976,552,368,Sub,18,26);  // ↳ Ruft Hint auf
                 Button(953,692,415,48,"Sperre prüfen",()=>OpenInspection(held.Id),true);return;  // ↳ Bietet „Sperre prüfen“ als Aktion an
             }  // ↳ Ende von Bedingung held!=null
+            if(S.Bouquet is {} bouquet&&bouquet.K==chosen&&bouquet.Q==grade){
+                T("Strauß reserviert",954,504,413,25,Milk,true,true);
+                Hint("Drei Stiele gehören zum Strauß. Unter Floristik kannst du sie prüfen und nach dem Binden verkaufen oder wieder lösen.",976,552,368,Sub,18,26);
+                return;
+            }
             T("Ware gebunden",954,504,413,25,Milk,true,true);  // ↳ Zeichnet den Text „Ware gebunden“
             Hint(V.IngredientHeld(chosen,grade)?"Diese Güte ist für die Küche oder einen Imbiss vorgemerkt.":"Die Ware ist unterwegs, gekühlt oder reserviert. Unter Lieferungen kannst du den Lagerort prüfen und direkt aus der Kühlzelle verkaufen.",976,552,368,Sub,18,26);  // ↳ Den Grund für die fehlende Verfügbarkeit erklären.
             Button(953,692,415,48,"Zum Chargenlager",()=>OpenFreight(2),true);  // ↳ Bietet „Zum Chargenlager“ als Aktion an

@@ -50,7 +50,42 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende der vier Etatgrenzen.
         GD.Print("OK TEILMENGE 3D · 0 bis 3 Stück · Auswahl ohne Buchung · Freigabe, Laden, Rest und Gegenkonto");  // ↳ Bestätigt die Bedienfolge.
     }  // ↳ Ende der Marktprobe.
+    IEnumerable<int> FlowerChecks(){
+        phase="Floristik";
+        var farm=Valley.Create(263);
+        farm.F.Money=250;
+        Must(farm.Build("stand",new Cell(0,5)).Ok,"Eigener Hofstand");
+        foreach(var buyer in farm.Buyers)buyer.Wallet=200;
+        const string key="sunflower";
+        farm.F.House[key][1]=3;
+        for(int i=0;i<3;i++)farm.S.Lots.Add(new(farm.F.Next++,key,1,1,1,Valley.ShelfLife(key)));
+        LoadWorld(farm);yield return 0;
+        var before=ValleyStore.Encode(V);
+        Open("shop");yield return 0;Hit("Charge sunflower 1");yield return 0;
+        int controls=Ui.AuditPremium();
+        Hit("Floristik");yield return 0;yield return 0;
+        controls+=Ui.AuditPremium();
+        Must(Ui.HasAction("Strauß binden")&&before.SequenceEqual(ValleyStore.Encode(V)),"Vorschau frei");
+        KeyPress(Key.Escape);yield return 0;
+        Must(Panel=="shop"&&Ui.HasAction("Floristik")&&before.SequenceEqual(ValleyStore.Encode(V)),"Zurück zur Auswahl");
+        Hit("Floristik");yield return 0;Hit("Strauß binden");yield return 0;
+        Must(V.S.Bouquet is {Phase:BouquetPhase.Binding}&&V.FreeForSale(key,1)==0,"Alle Stiele reserviert");
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Drain();yield return 0;
+        Must(V.S.Bouquet is {Phase:BouquetPhase.Bound},"Auftrag nach Laden ausgeführt");
+        Open("shop");yield return 0;Hit("Floristik");yield return 0;yield return 0;
+        controls+=Ui.AuditPremium();
+        int stall=V.S.Sites.Single(site=>site.Kind=="stand").Id;
+        var quote=V.BouquetOffer(stall)!;
+        Must(quote!=null&&Ui.HasAction("Strauß verkaufen")&&Ui.HasAction("Strauß lösen"),"Verkauf oder Freigabe");
+        decimal money=V.F.Money;
+        Hit("Strauß verkaufen");yield return 0;
+        Must(V.S.Bouquet is {Phase:BouquetPhase.Transit}&&money==V.F.Money,"Kein Vorschuss");
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Drain();yield return 0;
+        Must(V.S.Bouquet==null&&V.Stock==0&&V.F.Money==money+quote!.Price&&V.Pantry(quote.Buyer)==0,"Blumen bezahlt und nicht verzehrt");
+        GD.Print($"OK FLORISTIK 3D · drei Sonnenblumen, Vorschau, Esc, Binden und Verkauf nach Laden, {controls} Bedienflächen");
+    }
     IEnumerable<int> ShopChecks(){  // ↳ Definiert ShopChecks mit Rückgabetyp IEnumerable<int>
+        foreach(var frame in FlowerChecks())yield return frame;
         foreach(var frame in SmallerMarketChecks())yield return frame;  // ↳ Prüft den Weg zur Teilmenge vor dem Fachmarkteinkauf.
         foreach(var frame in SeedReturnChecks())yield return frame;  // ↳ Prüft zunächst die unterbrochene Aussaat.
         phase="Fachmarkt";  // ↳ Setzt phase auf "Fachmarkt"

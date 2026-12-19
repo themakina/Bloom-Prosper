@@ -84,6 +84,7 @@ public sealed record Lot(int Id,string K,int Q,int N,int Day,int Until){  // ↳
 }  // ↳ Ende von Lot
 public sealed class State  // ↳ Definiert die Klasse State
 {  // ↳ Beginn von State
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Bouquet? Bouquet;  // ↳ Referenziert die reservierten Stiele ohne zweite Bestandsführung.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public ContainerStock? Packs;  // ↳ Legt Packs vom Typ ContainerStock? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public RetailLedger? Retail;  // ↳ Legt Retail vom Typ RetailLedger? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull),JsonConverter(typeof(SortedNumbers))] public HashSet<int>? Disconnected;  // ↳ Legt Disconnected vom Typ HashSet<int>? an
