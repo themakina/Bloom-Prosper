@@ -34,7 +34,7 @@ public static class ChainTests  // ↳ Definiert die Klasse ChainTests
     {  // ↳ Beginn von Run
         Untouched();  // ↳ Ruft Untouched auf
         Links();  // ↳ Ruft Links auf
-        Years(2,[263,9331],false);  // ↳ Ruft Years auf
+        Years(2,[263,9331,1],false);  // ↳ Ruft Years auf
     }  // ↳ Ende von Run
 
     // Lesen, Vorschau und Beschreibung dürfen weder ein Hauptbuch anlegen noch den Spielstand ändern.
