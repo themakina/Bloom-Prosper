@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]  # ↳ Setzt ROOT auf Path(__file__).
 REPO = "themakina/Bloom-Prosper"  # ↳ Setzt REPO auf "themakina/Bloom-Prosper"
 PUBLIC = f"https://github.com/{REPO}"  # ↳ Setzt PUBLIC auf f"https://github.com/{REPO}"
 PAGES = ("README.md", "WEITENTAL.md", "docs/Weitental2/SPIELTIPPS.md",  # ↳ Setzt PAGES auf ("README.md", "WEITENTAL.md"…
-         "vorschau/README.md", "CHANGELOG.md", "PROJECT_STATUS.md", "ROADMAP.md",  # ↳ Ergänzt den aktuellen Ausdruck um "vorschau/README.md"…
+         "vorschau/README.md", "SPIELUMFANG.md", "PROJECT_STATUS.md", "ROADMAP.md",  # ↳ Ergänzt den aktuellen Ausdruck um "vorschau/README.md"…
          "BUILD_WINDOWS.md", "TESTING.md", "ARCHITECTURE.md", "BESTANDSSCHUTZ.md",  # ↳ Ergänzt den aktuellen Ausdruck um "BUILD_WINDOWS.md", "TESTING.md"…
          "AGENTS.md", "DEVELOPMENT_STANDARDS.md", "docs/Weitental2/GRAFIK.md",  # ↳ Ergänzt den aktuellen Ausdruck um "AGENTS.md"…
          "docs/Weitental2/TESTING.md", "docs/Weitental2/FRISCHE.md",  # ↳ Ergänzt den aktuellen Ausdruck um "docs/Weitental2/TESTING.md"…
@@ -77,6 +77,25 @@ def archive_paths():  # ↳ Stellt vorhandene Dateien und Verzeichnisse der frü
     return set(listing.decode().split('\0'))  # ↳ Behält Leerzeichen und Umlaute in den Pfaden bei.
 
 
+def check_overview(rows, version):  # ↳ Bindet die gesamte Spielerübersicht an eine veröffentlichte Windows-Ausgabe.
+    if rows[:2] != ["# Bloom & Prosper von A bis Z", ""]:  # ↳ Verlangt den festen Seitentitel mit Leerzeile.
+        yield 1, "Titel der Spielerübersicht fehlt oder weicht ab"  # ↳ Zeigt die fehlerhafte Einstiegszeile.
+    if (not re.fullmatch(r"\d+(?:\.\d+){3}", version) or len(rows) < 3  # ↳ Prüft die vierteilige Freigabenummer.
+            or rows[2] != f"**Windows x64 · {version}**"  # ↳ Vergleicht die Ausgabe mit dem Prüfstand.
+            or sum(row.startswith("**Windows x64") for row in rows) != 1):  # ↳ Verhindert widersprüchliche zweite Versionszeilen.
+        yield 3, "Genau eine Windows-Ausgabe erwartet · " + version  # ↳ Nennt die erwartete Veröffentlichung.
+    if len(rows) < 4 or PUBLIC + "/releases/latest" not in {md for md, _ in LINK.findall(rows[3])}:  # ↳ Prüft den Download direkt unter der Ausgabe.
+        yield 4, "Link zur aktuellen Windows-Version fehlt"  # ↳ Meldet auch abweichende Linkziele.
+
+
+def check_development(version):  # ↳ Verlangt die Kennzeichnung nur für eine laufende Weiterentwicklung.
+    status = [row for _, row in lines(ROOT / "PROJECT_STATUS.md")]  # ↳ Ignoriert Beispiele in Codeblöcken.
+    if not any(row.startswith(f"- **Prüfstand {version}.**") for row in status):  # ↳ Vergleicht die Entwicklungsversion mit dem Projektstand.
+        raise ValueError("Prüfstand der Entwicklung fehlt im Projektstand")  # ↳ Meldet eine fehlende oder falsche Version.
+    if not any(re.match(r"^- \*\*In Entwicklung\b", row) for row in status):  # ↳ Prüft den hervorgehobenen Eintrag zur Weiterentwicklung.
+        raise ValueError("Weiterentwicklung im Projektstand nicht gekennzeichnet")  # ↳ Verhindert eine Verwechslung mit der Freigabe.
+
+
 def check_page(path, *, public=True):  # ↳ Definiert die Funktion check_page
     if not path.is_file():  # ↳ Prüft die Bedingung not path.is_file()
         yield 0, "Seite fehlt"  # ↳ Gibt den nächsten Wert zurück und hält den Durchlauf offen.
@@ -84,7 +103,11 @@ def check_page(path, *, public=True):  # ↳ Definiert die Funktion check_page
     seen = set()  # ↳ Setzt seen auf set()
     links = set()  # ↳ Setzt links auf set()
     level = titles = 0  # ↳ Setzt level auf titles = 0
-    version = None  # ↳ Setzt version auf None
+    version = None  # ↳ Nur die Spielerübersicht beschreibt durchgehend dieselbe Freigabe.
+    if path == ROOT / "SPIELUMFANG.md":  # ↳ Prüft auch den Einstieg vor dem ersten Buchstaben.
+        stand = json.loads((ROOT / "docs/Hofgarten/Pruefstand.json").read_text(encoding="utf-8"))  # ↳ Funktioniert auch im Quellarchiv ohne Git.
+        version = stand.get("published", stand["version"])  # ↳ Unterscheidet veröffentlichte Ausgabe und Entwicklung.
+        yield from check_overview(path.read_text(encoding="utf-8").splitlines(), version)  # ↳ Prüft die tatsächlichen ersten vier Zeilen.
     for number, line in lines(path):  # ↳ Steuert die Schleife mit number, line in lines(path)
         match = HEADING.match(line)  # ↳ Setzt match auf HEADING.match(line)
         if public and match:  # ↳ Prüft die Bedingung public and match
@@ -96,8 +119,6 @@ def check_page(path, *, public=True):  # ↳ Definiert die Funktion check_page
             if anchor(title) in seen:  # ↳ Prüft die Bedingung anchor(title) in seen
                 yield number, "Doppelte Überschrift " + title  # ↳ Gibt den nächsten Wert zurück und hält den Durchlauf offen.
             seen.add(anchor(title))  # ↳ Ruft seen.add auf.
-            if path.name == "CHANGELOG.md" and depth == 2:  # ↳ Prüft die Bedingung path.name == "CHANGELOG.md" and depth == 2
-                version = title.split(" ")[0]  # ↳ Setzt version auf title.split(" ")[0]
         for image in re.findall(r"<img\b[^>]+>", line, re.I):  # ↳ Steuert die Schleife mit image in re.findall(r"<img\b[^>]+>", line, re.I)
             if public and not re.search(r'\balt="[^"]*"', image):  # ↳ Prüft die Bedingung public and not re.search(r'\balt="[^"]*"'…
                 yield number, "Alternativtext der Grafik fehlt"  # ↳ Gibt den nächsten Wert zurück und hält den Durchlauf offen.
@@ -105,9 +126,13 @@ def check_page(path, *, public=True):  # ↳ Definiert die Funktion check_page
             link = md or img  # ↳ Setzt link auf md or img
             links.add(md)  # ↳ Ruft links.add auf.
             url = urlsplit(link)  # ↳ Setzt url auf urlsplit(link)
-            report = re.search(r"(?:TESTING-|/release-)(\d+(?:\.\d+){2,3})(?:\.md|/|$)", url.path)  # ↳ Setzt report auf re.search(r"(?:TESTING-|/release-)…
-            if version and report and version != report[1]:  # ↳ Prüft die Bedingung version and report and version != report[1]
-                yield number, "Falsche Version im Nachweis " + link  # ↳ Gibt den nächsten Wert zurück und hält den Durchlauf offen.
+            if version:  # ↳ Bindet Links in allen Buchstaben an die Ausgabe aus dem Prüfstand.
+                route = unquote(url.path)  # ↳ Prüft auch maskierte Pfadbestandteile.
+                reports = re.findall(r"(?:TESTING-|/release-|/Windows-)(\d+(?:\.\d+){2,3})(?=\.md|\.txt|/|$)", route)  # ↳ Erfasst Tags, Testseiten und Paketnachweise.
+                if any(numbered != version for numbered in reports):  # ↳ Prüft auch Kombinationen mehrerer Versionsangaben.
+                    yield number, "Falsche Version im Nachweis " + link  # ↳ Zeigt das abweichende Ziel.
+                elif url.netloc and route.endswith("/docs/Weitental2/TESTING.md") and not reports:  # ↳ Verhindert Verweise auf den veränderlichen Prüfstand über einen Zweignamen.
+                    yield number, "Prüfstand der jeweiligen Version verlinken"  # ↳ Verlangt denselben Versionsbezug wie bei relativen Links.
             if (ROOT/'.git').exists() and url.netloc=='github.com':  # ↳ Überprüft feste Archivlinks ohne Netz in jedem vollständigen Klon.
                 for kind in ('blob','tree'):  # ↳ Erfasst einzelne Dokumente ebenso wie frühere Unterordner.
                     prefix=f'/{REPO}/{kind}/{ARCHIVE_2D}/'  # ↳ Begrenzt die Prüfung auf das dokumentierte Archiv.
@@ -149,14 +174,6 @@ def external_links():  # ↳ Definiert die Funktion external_links
 
 def windows_links():  # ↳ Definiert die Funktion windows_links
     """Vergleicht nur veröffentlichte Windows-Ausgaben, keine reinen Quell-Tags."""  # ↳ Ergänzt windows_links um """Vergleicht nur veröffentlichte…
-    sections = {}  # ↳ Setzt sections auf {}
-    links = set()  # ↳ Setzt links auf set()
-    for _, row in lines(ROOT / "CHANGELOG.md"):  # ↳ Steuert die Schleife mit _, row in lines(ROOT / "CHANGELOG.md")
-        heading = HEADING.match(row)  # ↳ Setzt heading auf HEADING.match(row)
-        if heading and heading[1] == "##":  # ↳ Prüft die Bedingung heading and heading[1] == "##"
-            links = sections.setdefault(heading[2].split()[0], set())  # ↳ Setzt links auf sections.setdefault(heading[2].spl…
-        links.update(md.split("#", 1)[0] for md, _ in LINK.findall(row) if md)  # ↳ Ruft links.update auf.
-
     page = 1  # ↳ Setzt page auf 1
     while True:  # ↳ Steuert die Schleife mit True
         with open_public(f"https://api.github.com/repos/{REPO}/releases?per_page=100&page={page}") as response:  # ↳ Begrenzt die Lebensdauer von open_public(f"https://api.github.com/repos/{REPO…
@@ -170,14 +187,22 @@ def windows_links():  # ↳ Definiert die Funktion windows_links
             if name not in (release.get("body") or "") and not any(  # ↳ Prüft die Bedingung name not in (release.get("body") or "") and not…
                     asset["name"] == name for asset in release.get("assets", [])):  # ↳ Ergänzt windows_links um asset["name"] == name for asset in…
                 continue  # ↳ Springt zum nächsten Durchlauf.
-            links = sections.get(version, set())  # ↳ Setzt links auf sections.get(version, set())
-            base = f"{PUBLIC}/blob/{tag}/"  # ↳ Setzt base auf f"{PUBLIC}/blob/{tag}/"
-            if f"{PUBLIC}/releases/tag/{tag}" not in links:  # ↳ Prüft die Bedingung f"{PUBLIC}/releases/tag/{tag}" not in links
-                yield version, "Downloadseite fehlt"  # ↳ Gibt den nächsten Wert zurück und hält den Durchlauf offen.
-            if base + "docs/Weitental2/TESTING.md" not in links:  # ↳ Prüft die Bedingung base + "docs/Weitental2/TESTING.md" not in links
-                yield version, "Versionsgebundener Prüfstand fehlt"  # ↳ Gibt den nächsten Wert zurück und hält den Durchlauf offen.
-            if not links.intersection({base + "WEITENTAL.md", base + "docs/Weitental2/SPIELTIPPS.md"}):  # ↳ Prüft die Bedingung not links.intersection({base + "WEITENTAL.md"…
-                yield version, "Spielanleitung dieser Ausgabe fehlt"  # ↳ Gibt den nächsten Wert zurück und hält den Durchlauf offen.
+            if not re.fullmatch(r"\d+(?:\.\d+){3}", version):  # ↳ Prüft den Tag vor dem Zugriff auf den Quellbaum.
+                yield tag, "Ungültige Windows-Version"  # ↳ Weist unklare Downloadnamen zurück.
+                continue  # ↳ Überspringt nur die bereits beanstandete Angabe.
+            if release["html_url"] != f"{PUBLIC}/releases/tag/{tag}":  # ↳ Vergleicht die echte Downloadseite aus den Versionsmetadaten.
+                yield tag, "Downloadseite fehlt oder gehört zu einer anderen Ausgabe"  # ↳ Nennt den betroffenen Tag.
+            try:  # ↳ Verwendet die Dateien der damaligen Ausgabe unabhängig von heutigen Einstiegsseiten.
+                tree = subprocess.check_output(  # ↳ Liest den vollständigen Dateibaum des Quell-Tags.
+                    ["git", "ls-tree", "-rz", "--name-only", "refs/tags/" + tag], cwd=ROOT, stderr=subprocess.PIPE)  # ↳ Schließt eine gleichnamige Arbeitsverzweigung aus.
+            except subprocess.CalledProcessError:  # ↳ Ein fehlender Tag ist keine erfolgreiche Prüfung.
+                yield tag, "Quell-Tag fehlt oder ist nicht lesbar"  # ↳ Meldet den Fehler je Veröffentlichung.
+                continue  # ↳ Prüft die übrigen Ausgaben weiter.
+            files = set(tree.decode().split("\0"))  # ↳ Vergleicht vollständige Dateinamen.
+            if "docs/Weitental2/TESTING.md" not in files:  # ↳ Verlangt den Prüfstand der jeweiligen Ausgabe.
+                yield tag, "Versionsgebundener Prüfstand fehlt"  # ↳ Ordnet die Lücke dem Tag zu.
+            if not files.intersection({"WEITENTAL.md", "docs/Weitental2/SPIELTIPPS.md"}):  # ↳ Berücksichtigt beide bisherigen Anleitungen.
+                yield tag, "Spielanleitung dieser Ausgabe fehlt"  # ↳ Markiert Ausgaben ohne Hilfe.
         if len(releases) < 100:  # ↳ Prüft die Bedingung len(releases) < 100
             break  # ↳ Beendet die Schleife oder Fallunterscheidung.
         page += 1  # ↳ Aktualisiert page über += mit 1
@@ -207,9 +232,8 @@ def published_proof(current):  # ↳ Definiert die Funktion published_proof
 
     if number(published) >= number(version) or current["previous"] != published:  # ↳ Prüft die Bedingung number(published) >= number(version) or…
         raise ValueError("Der Entwicklungsstand muss auf der angegebenen Veröffentlichung aufbauen")  # ↳ Bricht mit ValueError("Der Entwicklungsstand muss auf der… ab.
-    changes = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8").split("\n## ", 2)  # ↳ Setzt changes auf (ROOT /…
-    if (len(changes) < 2 or not changes[1].startswith(version + " ")  # ↳ Prüft die Bedingung (len(changes) < 2 or not…
-            or "\n**In Entwicklung**" not in changes[1] or git("tag", "--list", "release-" + version)):  # ↳ Ergänzt number um or "\n**In Entwicklung**" not in…
+    check_development(version)  # ↳ Prüft den höheren Entwicklungsstand getrennt von der Spielerübersicht.
+    if git("tag", "--list", "release-" + version):  # ↳ Eine bereits veröffentlichte Ausgabe darf nicht als kommende Version gelten.
         raise ValueError("Kennzeichnung als Entwicklungsstand und Quell-Tags widersprechen sich")  # ↳ Bricht mit ValueError("Kennzeichnung als Entwicklungsstand… ab.
     release = rev("refs/tags/release-" + published)  # ↳ Setzt release auf rev("refs/tags/release-" +…
     if git("merge-base", release, rev(current["base"])).decode().strip() != release:  # ↳ Prüft die Bedingung git("merge-base", release…
@@ -227,8 +251,8 @@ def continued_proof(current):  # ↳ Definiert die Funktion continued_proof
     """Nach einer Freigabe ohne Versionssprung gilt der Prüfstand im Quell-Tag als veröffentlicht.
 
     Neue Linux-Läufe kommen in dieselbe Kette, bis ein Windows-Lauf die nächste Version eröffnet.
-    Der Freigabelauf bleibt dabei im Archiv, der Paketnachweis unverändert, und der Änderungsverlauf
-    nennt die Weiterentwicklung über der veröffentlichten Version."""  # ↳ Ergänzt continued_proof um nennt die Weiterentwicklung über…
+    Der Freigabelauf bleibt dabei im Archiv, der Paketnachweis unverändert, und der Projektstand
+    kennzeichnet die Weiterentwicklung."""  # ↳ Trennt die Freigabe vom anschließenden Projektstand.
     from bestand import git, rev  # ↳ Bindet bestand import git, rev ein.
 
     version = current["version"]  # ↳ Setzt version auf current["version"]
@@ -247,10 +271,7 @@ def continued_proof(current):  # ↳ Definiert die Funktion continued_proof
     if (proof["base"] != current["base"] or proof.get("baseline") != current.get("baseline")  # ↳ Prüft die Bedingung (proof["base"] != current["base"] or…
             or run not in [{key: kept.get(key) for key in keys} for kept in current.get("archives", [])]):  # ↳ Ergänzt continued_proof um or run not in [{key: kept.get(key)…
         raise ValueError("Freigabelauf fehlt im fortgeführten Prüfstand")  # ↳ Bricht mit ValueError("Freigabelauf fehlt im fortgeführten… ab.
-    changes = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8").split("\n## ", 2)  # ↳ Setzt changes auf (ROOT /…
-    if (len(changes) < 3 or re.match(r"\d+(?:\.\d+){3} ", changes[1])  # ↳ Prüft die Bedingung (len(changes) < 3 or re.match(r"\d+(?:\.\d+){3}…
-            or "In Entwicklung" not in changes[1] or not changes[2].startswith(version + " ")):  # ↳ Ergänzt continued_proof um or "In Entwicklung" not in…
-        raise ValueError("Weiterentwicklung nach der Freigabe ist im Änderungsverlauf nicht gekennzeichnet")  # ↳ Bricht mit ValueError("Weiterentwicklung nach der Freigabe… ab.
+    check_development(version)  # ↳ Auch ohne Versionssprung muss die Weiterentwicklung erkennbar bleiben.
     archive = archive_path(proof)  # ↳ Vergleicht den zur veröffentlichten Version gehörenden Nachweis mit dem Quell-Tag.
     if git("show", release + ":" + archive).decode("utf-8") != (ROOT / archive).read_text(encoding="utf-8"):  # ↳ Prüft die Bedingung git("show", release + ":" +…
         raise ValueError("Paketnachweis seit der Veröffentlichung geändert")  # ↳ Bricht mit ValueError("Paketnachweis seit der… ab.
@@ -318,7 +339,7 @@ def main():  # ↳ Definiert die Funktion main
     if args.extern:  # ↳ Prüft die Bedingung args.extern
         try:  # ↳ Beginnt einen Abschnitt mit Fehlerbehandlung.
             for version, reason in windows_links():  # ↳ Steuert die Schleife mit version, reason in windows_links()
-                print("CHANGELOG.md ·", version, reason)  # ↳ Gibt "CHANGELOG.md ·", version, reason aus.
+                print("GitHub-Veröffentlichung ·", version, reason)  # ↳ Nennt den betroffenen Quell-Tag mit Befund.
                 failed = True  # ↳ Setzt failed auf True
         except (OSError, ValueError, KeyError, TypeError) as error:  # ↳ Behandelt einen Fehler im vorhergehenden Abschnitt.
             print("GitHub-Veröffentlichungen prüfen ·", error)  # ↳ Gibt "GitHub-Veröffentlichungen prüfen ·", error aus.

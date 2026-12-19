@@ -157,7 +157,7 @@ rejects(lambda:connect(main,None,[r[:3]+['unknown.action'] if r[3]=='botany.rout
 print(f'OK KI-REGISTER · {total} Einzelzuordnungen, neue BP, Dubletten und unbekannte Aktionen geprüft')  # ↳ Gibt f'OK KI-REGISTER · {total} Einzelzuordnungen… aus.
 
 from arbeitsplan import STAND  # ↳ Bindet arbeitsplan import STAND ein.
-from dokulinks import archive_path, published_proof  # ↳ Prüft die Zuordnung zwischen Freigabe und Paketnachweis.
+from dokulinks import PUBLIC, archive_path, check_overview, published_proof  # ↳ Prüft die Zuordnung zwischen Freigabe und Paketnachweis.
 require(archive_path(dict(version='1.2.0.0',report='Tests31/'))=='Tests31/Windows-Archiv.txt','Älterer Paketnachweis')  # ↳ Verlangt den bisherigen Pfad für frühere Stände.
 require(archive_path(dict(version='1.3.0.0'))=='docs/Weitental2/Freigaben/Windows-1.3.0.0.txt','Paket je Version')  # ↳ Verlangt einen eigenen Nachweis ab 1.3.
 rejects(lambda:archive_path(dict(version='../falsch')))  # ↳ Ungültige Versionsangaben dürfen keinen Dateipfad ergeben.
@@ -165,6 +165,12 @@ rejects(lambda:archive_path(dict(version='../falsch')))  # ↳ Ungültige Versio
 public=published_proof(STAND)  # ↳ Setzt public auf published_proof(STAND)
 require(public['version']==STAND.get('published',STAND['version']),'Öffentlicher Prüfstand')  # ↳ Prüft die Voraussetzung public['version']==STAND.get('published',STAND['…
 require(published_proof(public)==public,'Freigegebener Prüfstand')  # ↳ Prüft die Voraussetzung published_proof(public)==public,'Freigegebener…
+overview=['# Bloom & Prosper von A bis Z','',f"**Windows x64 · {public['version']}**",  # ↳ Beschreibt die freigegebene Ausgabe auch bei höherer Entwicklungsversion.
+          f'[Windows]({PUBLIC}/releases/latest)']  # ↳ Bindet den Einstieg an die jeweils aktuelle Downloadseite.
+require(not list(check_overview(overview,public['version'])),'Einstieg der Spielerübersicht')  # ↳ Prüft die gültige Kombination.
+for broken in [overview[1:],overview[:2]+['**Windows x64 · falsch**',overview[3]],  # ↳ Entfernt den Titel oder verfälscht die Versionszeile.
+               overview[:3],overview+[overview[2]],overview[:3]+[f'[Windows]({PUBLIC}/releases)']]:  # ↳ Prüft fehlenden Download, doppelte Ausgabe und falsches Ziel.
+    require(list(check_overview(broken,public['version'])),'Ungültige Spielerübersicht akzeptiert')  # ↳ Erwartet für jeden Fehler einen Befund.
 invalid=[dict(STAND,published='falsch'),dict(STAND,published='999.0.0.0',previous='999.0.0.0'),  # ↳ Setzt invalid auf [dict(STAND,published='falsch'),di…
          dict(STAND,published='0.0.0.1',previous='0.0.0.2')]  # ↳ Ruft dict auf.
 # Weiterentwicklung nach einer Freigabe ohne Versionssprung: Der Freigabelauf bleibt in derselben Kette.
