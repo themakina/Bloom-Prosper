@@ -20,6 +20,7 @@ Lies zuerst den [Projektstand](../PROJECT_STATUS.md) und die [Projektregeln](../
 | Idee und Spielregeln | [Master-Konzept](Weitental2/MASTER_CONCEPT.md) · [Spielbalance](../GAME_BALANCE.md) |
 | Code und Datenmodell | [Zuständigkeiten](../ARCHITECTURE.md) · [Fachmodelle](Weitental2/ARCHITECTURE.md) · [Godot-Projekt](../native/Tal/project.godot) |
 | Bedienung und Darstellung | [Oberfläche](Weitental2/UI_STANDARD.md) · [Gestaltung](Entwicklung/Gestaltung.md) · [Grafik und Messung](Weitental2/GRAFIK.md) |
+| Bauen und Alltag | [Haus, Garten und Hofleben](Entwicklung/Hofleben.md) · [Sortimentsnutzen](Entwicklung/Sortiment.md) |
 | Inhalte und Werkzeuge | [Kataloge und Bloom Studio](Entwicklung/Kataloge.md) · [Quellen](BloomContent/Quellen.md) |
 | Spielwelt und lokale KI | [Architektur](Entwicklung/Spielwelt.md) · [Prüfungen](Entwicklung/KI-Pruefungen.md) · [Zuordnung je Funktion](Hofgarten/KI.tsv) |
 | Spielstände | [Format und Kompatibilität](Entwicklung/Spielstaende.md) · [Sicherheit](../SECURITY.md) |

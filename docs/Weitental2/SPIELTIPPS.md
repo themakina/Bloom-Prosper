@@ -12,6 +12,12 @@
 | Den Betrieb führen | [Dorfhandel](#im-dorf-handeln) · [Personal](#personal-einstellen-und-einplanen) · [Aushilfe und Hofkasse](#einen-ausbau-bezahlen) · [Gewinn und Verlust](#was-verdient-der-hof) · [Hofchronik und Stammkunden](#hofchronik-ansehen-und-stammkunden) · [Dorfschau](#dorfschau-und-schausiegel) · [Schwerpunkte](#schwerpunkte-des-hofs) |
 | Den Tag planen | [Tagesplanung](#den-tag-planen) · [Sprachmodell](#lokales-sprachmodell-einrichten) |
 
+## Vom Saatplan zum Verkauf
+
+Wähle am leeren Beet **Saatgut wählen** und lege Kultur, Teilfläche und Abstand fest. Über **Bedarf & Einkauf** prüfst du die Einkaufsliste. Gehe nach Kasse und Abholung unter **Saatgut** auf **Zum Saatplan**. Das Spiel merkt sich eine Fläche. Prüfe vor **Aussaat freigeben**, ob sie noch frei ist und die abgeholten Portionen reichen. Die Rückkehr allein löst keinen Auftrag aus.
+
+Vom Beet aus findest du im Handel die freie Ernte der passenden Kultur und Güte im gesamten Hauslager. Auch Ware anderer Beete kann dazugehören. Bei einem Liefervertrag zählt jede Woche für sich. Fehlen in Woche zwei zehn Stück, hilft eine große Ernte in Woche vier für diesen Termin nicht mehr.
+
 ## Den Sommergarten erkunden
 
 Mit **F2 → Schaugarten testen** öffnest du die Auswahl der freien Speicherplätze. Wähle zum Beispiel **Auf Platz 1**, wenn dieser Platz frei ist. Du kannst den Hof ganz normal weiterspielen.

@@ -527,7 +527,13 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         if (v.S.Staff is not { } book) return;  // ↳ Ohne Personal gibt es keine konkurrierende Personalbelegung.
         var holders = new Dictionary<(int Site, string Work), string>();  // ↳ Pro Beet oder Baum gilt eine Sperre, im Stall je Tätigkeit.
         var staff = new HashSet<string>();  // ↳ Zählt jede beschäftigte Person nur einmal.
-        string? can = null, wheel = null;  // ↳ Erfasst Werkzeug und Fahrzeug getrennt.
+        int hand = v.F.Up["bag"] == 0 ? Valley.HandLimit : Valley.BasketLimit;  // ↳ Ohne Karre zählt nur der eigene Korb oder die Hand.
+        int payload = v.S.Lots.Where(l => v.S.Payload?.Contains(l.Id) == true).Sum(l => l.N);  // ↳ Die Ernte je Charge in Stück zählen.
+        bool needsWheel = payload > hand || v.Player.Dispatch?.Count > hand ||  // ↳ Eine große Marktlieferung bindet die Karre schon vor dem Abholen.
+            v.Trip is { Actor: 0 } trip && trip.Lines.Sum(l => l.N) > hand ||  // ↳ Nur die eigene Tour belegt das Fahrzeug.
+            v.PendingPurchase is { Carrier: 0 } order && order.Capacity > hand;  // ↳ Der Einkauf hält die vereinbarte Tragkraft über mehrere Wege.
+        string? can = null, wheel = needsWheel ? v.Player.Name : null;  // ↳ Eine kleine eigene Handladung darf neben der Personalkarre bestehen.
+        var crates = new HashSet<int>();  // ↳ Jede Personalcharge gehört bis zur Übergabe genau einer Kiste.
         void Count(string name, List<TaskOrder> jobs, bool owner)  // ↳ Wertet eine gemeinsame Auftragsliste aus.
         {  // ↳ Beginn der Zählung je Person.
             if (jobs.Any(j => j.Tool is "water" or "roots" or "fill" or "hen_water" or "store" || Valley.WaterWork(j.Tool)))  // ↳ Mehrere Wasseraufträge derselben Person brauchen nur eine Kanne.
@@ -549,6 +555,16 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
             if (!w.OnDuty && w.Body.Jobs.Count == 0 && !w.Wheel && w.Load == null) continue;  // ↳ Überspringt freie Personen ohne Arbeit und Ladung.
             if (!staff.Add(w.Key)) run.Note("P0 Person doppelt im Dienst", w.Key);  // ↳ Verhindert zwei aktive Einträge für dieselbe Person.
             if (!w.OnDuty || w.From > Math.Ceiling(v.F.Minutes) || w.Paid != v.F.Day || w.Seen != v.F.Day) run.Note("P0 Belegung ohne gültigen Dienst", w.Name);  // ↳ Bei einem verspäteten Schichtbeginn zählt die angebrochene Minute wie bei der Lohnabrechnung aufgerundet.
+            if (w.Load is { } load)  // ↳ Die Ernte bleibt auf dem ganzen Rückweg gebunden.
+                foreach (int id in load)  // ↳ Eine Kiste enthält vollständige Chargen.
+                    if (!crates.Add(id) || v.FindLot(id) is not { Store: 0, HeldSince: 0 } || v.Carried(id) ||  // ↳ Keine zweite Kiste, Kühlung, Sperre oder eigene Ernteladung.
+                        v.Player.Dispatch?.Contains(id) == true || v.Helper.Dispatch?.Contains(id) == true || v.Trip?.Lines.Any(l => l.Lot == id) == true)  // ↳ Auch eine Teilmenge darf noch nicht auf einen anderen Weg.
+                        run.Note("P0 Personalcharge nicht eindeutig", $"{w.Name} · Charge {id}");  // ↳ Die normale Freimenge ist bei einer getragenen Charge immer null.
+            if (w.OnDuty && v.F.Minutes >= w.Until + 1 &&  // ↳ SendHome rundet ab. Erst nach dieser Minute ist die Schicht sicher verarbeitet.
+                (w.Body.Jobs.Count > 1 || w.Body.Jobs.FirstOrDefault() is { } jobAfter &&  // ↳ Nur der angefangene Arbeitsschritt oder der Rückweg bleibt.
+                    (jobAfter.Tool == "deliver" ? w.Load == null || jobAfter.Goal != v.Home.Door : w.Body.Work <= 0) ||  // ↳ Eine Einlagerung braucht Ware und das Haus als Ziel.
+                 w.Load != null && w.Body.Jobs.Count == 0))  // ↳ Eine Ladung ohne Folgeauftrag bleibt unterwegs liegen.
+                run.Note("P0 Auftrag nach Dienstende", w.Name);  // ↳ Gemeldet wird die betroffene Person.
             if (w.Wheel)  // ↳ Die Karre bleibt auch während der Rückfahrt belegt.
             {  // ↳ Beginn der Fahrzeugprüfung.
                 if (wheel != null) run.Note("P0 Schubkarre doppelt vergeben", $"{wheel} und {w.Name}");  // ↳ Prüft jede zweite Belegung unabhängig vom angezeigten Besitzer.
@@ -564,6 +580,82 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
             }  // ↳ Ende der Zuständigkeitsprüfung.
         }  // ↳ Ende der Personalprüfung.
     }  // ↳ Ende der Belegungsprüfung.
+
+    static List<string> ReturnCases(byte[] start)  // ↳ Nur eine Karre für Hof und Personal, auch beim Schichtende.
+    {  // ↳ Die Reihenfolge der beiden Vergaben wechseln.
+        var run = new Trial(263, 0) { Day = 1, Last = "Eigene Marktlieferung", V = ValleyStore.Decode(start) };  // ↳ Dienstbeginn aus der Belegungsprobe.
+        var v = run.V;  // ↳ Jede Verzweigung benutzt einen eigenen Spielstand.
+        Worker Enno() => v.Employee("enno")!;  // ↳ Nach dem Laden die neue Person abfragen.
+        void Accept(Result result)  // ↳ Den echten Auftrag ausführen.
+        {  // ↳ Fehler im Aufbau sofort erklären.
+            if (!result.Ok) throw new InvalidOperationException("Rücktransport · " + result.Message);  // ↳ Keine stille Ausweichhandlung.
+        }  // ↳ Ende der Auftragsprüfung.
+        void Until(Func<bool> done)  // ↳ Die Übergänge in kleinen Spielminuten verfolgen.
+        {  // ↳ Auch auf dem Weg jeden Schritt prüfen.
+            for (int i = 0; i < 3600 && !done(); i++)  // ↳ Nach spätestens drei Spielstunden abbrechen.
+            {  // ↳ Dieselben Regeln wie im Zufallshof.
+                v.Advance(.05 / Valley.ClockRate);  // ↳ Einen kurzen Schritt gehen.
+                Reservations(run);  // ↳ Belegung und Restaufträge prüfen.
+                Goods(run);  // ↳ Bestände gegen die einzelnen Chargen halten.
+            }  // ↳ Ende der Schrittfolge.
+            if (!done()) throw new InvalidOperationException("Rücktransport hängt · " + run.Last);  // ↳ Ein fehlender Übergang ist ein Fehler.
+        }  // ↳ Ende der Wartezeit.
+        void Fault(string kind, Action<Valley, Worker> change)  // ↳ Nur eine Kopie des laufenden Wegs beschädigen.
+        {  // ↳ Den passenden Befund verlangen.
+            var test = new Trial(263, 0) { V = FarmFixtures.Reload(v) };  // ↳ Vor dem Eingriff muss die Ladung speicherbar sein.
+            change(test.V, test.V.Employee("enno")!);  // ↳ Einen einzelnen Konflikt herstellen.
+            Reservations(test);  // ↳ Ohne erneuten Speicheraufruf prüfen.
+            if (!test.Findings.Any(f => f.StartsWith("P0 " + kind + " ·"))) run.Note("P0 Rücktransportprüfung übersieht Fehler", kind);  // ↳ Andere Befunde reichen nicht.
+        }  // ↳ Ende der Gegenprobe.
+        foreach (var t in v.F.Tiles) { t.Age = t.Definition.Days; t.Soil.Moisture = 100; }  // ↳ Zwei reife Radieschen und eine Erbse bereitstellen.
+        int[] beds = v.F.Tiles.Select(t => t.Id).ToArray();  // ↳ Die Flächen über das Laden hinweg vergleichen.
+        int marketLoad = Valley.HandLimit + 1;  // ↳ Genau ein Stück mehr als von Hand.
+        FarmFixtures.Stock(v, "carrot", marketLoad);  // ↳ Sieben verkäufliche Einzelchargen für den Markt bereitstellen.
+        var ready = ValleyStore.Encode(v);  // ↳ Ab hier zählt nur die Reihenfolge der Vergabe.
+        var offer = v.Offer(v.Market.Id, "carrot", 1, marketLoad) ?? throw new InvalidOperationException("Marktangebot fehlt");  // ↳ Die freie Karre ermöglicht die ganze Menge.
+        Accept(v.Ship(offer));  // ↳ Zuerst fährt der Hof zum Markt.
+        Accept(v.AssignStaff("enno", "harvest", beds[0]));  // ↳ Enno kann daneben die Kiste benutzen.
+        run.V = v = FarmFixtures.Reload(v);  // ↳ Beide Aufträge bleiben bestehen.
+        Reservations(run);  // ↳ Die Kiste darf keinen Fahrzeugkonflikt melden.
+        if (v.Player.Dispatch?.Count != marketLoad || Enno().Wheel) run.Note("P0 Fahrzeug trotz Marktlieferung vergeben", "Kiste genügt");  // ↳ Die große Lieferung bleibt beim Hof.
+        Fault("Schubkarre doppelt vergeben", (_, w) => w.Wheel = true);  // ↳ Eine zweite Karre für die Ernte vortäuschen.
+        run.V = v = ValleyStore.Decode(ready);  // ↳ Jetzt die Ernte zuerst einteilen.
+        run.Last = "Laufende Ernte";  // ↳ Gegenrichtung prüfen.
+        foreach (int id in beds) Accept(v.AssignStaff("enno", "harvest", id));  // ↳ Ein laufender Auftrag und ein unbegonnener Rest sollen unterscheidbar sein.
+        string before = Raw(v);  // ↳ Ein altes Gebot darf keine Reservierung hinterlassen.
+        if (v.Ship(offer).Ok || Raw(v) != before || v.Offer(v.Market.Id, "carrot", 1, marketLoad)?.Units != Valley.HandLimit)  // ↳ Nur die Handmenge lässt sich noch neu anbieten.
+            run.Note("P0 Fahrzeug trotz Personalernte vergeben", "Veraltetes Angebot");  // ↳ Eine kleinere Menge muss neu ausgewählt werden.
+        Until(() => Enno().Load is { Count: 1 } && Enno().Body.Work > 0 && Enno().Body.Jobs[0].Id == beds[1]);  // ↳ Die zweite Ernte ist begonnen.
+        decimal cash = v.F.Money;  // ↳ Beide Schichten sind schon bezahlt.
+        Accept(v.SendHome("enno"));  // ↳ Die erste Ernte ist unterwegs, die dritte bleibt stehen.
+        run.V = v = FarmFixtures.Reload(v);  // ↳ Noch vor dem ersten Schließschritt laden.
+        run.Last = "Rückweg";  // ↳ Den Heimweg mit beiden Chargen erreichen.
+        Until(() => Enno().Body.Next != null && Enno().Body.Jobs is [{ Tool: "deliver" }] && v.F.Minutes >= Enno().Until + 1);  // ↳ Wirkliche Bewegung nach der Schicht.
+        var moving = ValleyStore.Encode(v);  // ↳ Über den Neustart dieselben Chargen und den Weg behalten.
+        run.V = v = ValleyStore.Decode(moving);  // ↳ Mitten auf dem Rückweg erneut laden.
+        var lots = v.S.Lots.Where(l => l.K == "radish").ToArray();  // ↳ Beide Ernten anhand ihrer Quelle unterscheiden.
+        if (!ValleyStore.Encode(v).SequenceEqual(moving) || !lots.Select(l => l.Source).SequenceEqual(beds.Take(2)) ||  // ↳ Der dritte Auftrag ist entfallen.
+            Enno().Load is not { } cargo || !cargo.SequenceEqual(lots.Select(l => l.Id)) || lots.Any(l => v.FreeForSale(l) != 0) ||  // ↳ Keine Ladung unterwegs verkaufen.
+            !Enno().Wheel || v.LoadLimit != Valley.HandLimit || v.Stock != marketLoad + 2) run.Note("P0 Rückweg nach Laden geändert", "Ladung, Herkunft oder Karre");  // ↳ Jede Ernte einmal zählen.
+        var parallel = new Trial(263, 0) { V = ValleyStore.Decode(moving), Last = "Eigene Handladung" };  // ↳ Mit einer Kopie die Gegenrichtung tatsächlich ausführen.
+        var farm = parallel.V;  // ↳ Auf dem ursprünglichen Hof bleibt die Bilanz bis zur Einlagerung unverändert.
+        if (farm.Offer(farm.Market.Id, "carrot", 1, marketLoad) is not { Units: Valley.HandLimit } small || !farm.Ship(small).Ok)  // ↳ Für sechs Möhren braucht der Hof die Karre nicht.
+            run.Note("P0 Handtransport neben Rückweg blockiert", "Markt");  // ↳ Eine echte Handladung muss möglich bleiben.
+        parallel.V = FarmFixtures.Reload(farm);  // ↳ Auch mit beiden Transporten speichern und laden.
+        Reservations(parallel);  // ↳ Handladung und Karre dürfen gleichzeitig unterwegs sein.
+        Goods(parallel);  // ↳ Die Ladungen beanspruchen getrennte Ware.
+        run.Findings.AddRange(parallel.Findings);  // ↳ Befunde aus dem Nebenlauf im selben Ergebnis melden.
+        Fault("Personalcharge nicht eindeutig", (farm, w) => farm.Player.Dispatch = [w.Load![0]]);  // ↳ Eine getragene Charge zugleich für den Markt verplanen.
+        Fault("Auftrag nach Dienstende", (_, w) => w.Body.Jobs.Clear());  // ↳ Die Ladung ohne Rückweg stehen lassen.
+        Fault("Auftrag nach Dienstende", (farm, w) => w.Body.Jobs.Add(new("harvest", farm.By(beds[2])!.Door, beds[2])));  // ↳ Einen noch offenen Auftrag wieder anhängen.
+        run.Last = "Einlagerung";  // ↳ Der reguläre Weg endet am Haus.
+        Until(() => !Enno().OnDuty);  // ↳ Einmal einlagern und die Schicht schließen.
+        if (v.F.Money != cash || v.Payroll.Count != 2 || v.StaffTotals.Tasks != 2 || !v.F.Find(beds[2])!.Ready ||  // ↳ Kein weiterer Lohn und keine dritte Ernte.
+            Enno().Load != null || v.WheelHolder != null || v.LoadLimit != Valley.BarrowLimit || v.Offer(v.Market.Id, "carrot", 1, marketLoad)?.Units != marketLoad ||  // ↳ Der Hof bekommt die volle Tragkraft zurück.
+            v.Stock != marketLoad + 2 || lots.Any(l => v.FindLot(l.Id) != l || v.FreeForSale(l) != 1)) run.Note("P0 Rücktransport falsch verbucht", "Bestand, Lohn oder Karre");  // ↳ Beide Stücke einzeln freigegeben.
+        if (run.Findings.Count == 0) Console.WriteLine("OK DIENSTENDE · Markt und Personal in beiden Reihenfolgen · zwei Ernten eingelagert, dritte offen · Laden auf dem Rückweg · vier Gegenproben");  // ↳ Eigener Nachweis für die Logikprüfung.
+        return run.Findings;  // ↳ Die bestehende Auswertung entscheidet über den Lauf.
+    }  // ↳ Ende der Rücktransportprobe.
 
     static List<string> ReservationCases()  // ↳ Prüft konkurrierende Aufträge mit echten Befehlen und gezielt beschädigten Kopien.
     {  // ↳ Beginn der Gegenprobe.
@@ -601,6 +693,37 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         Reservations(run);  // ↳ Eine volle Minute bis zum abgerechneten Beginn ist hier nicht erforderlich.
         v.Advance(1 / Valley.ClockRate);  // ↳ Plant die eigentlichen Aufträge erst nach dem abgerechneten Beginn.
         decimal cash = v.F.Money, water = v.S.Water.Can;  // ↳ Merkt die tatsächlichen Bestände vor dem Verteilen.
+        var start = v;  // ↳ Bewahrt den Hof vor der ersten Reservierung für die bisherigen Gegenproben auf.
+        var initial = ValleyStore.Encode(start);  // ↳ Dienstbeginn vor der ersten Vergabe sichern.
+        run.V = v = ValleyStore.Decode(initial);  // ↳ Ändert die Zuständigkeit nur auf einer Kopie.
+        run.Findings.AddRange(ReturnCases(initial));  // ↳ Zwei getrennte Abläufe starten mit denselben drei Beeten und zwei bezahlten Schichten.
+        int watering = 1 << Array.IndexOf(Valley.StaffTools, "water");  // ↳ Beschränkt die automatische Auswahl auf die beiden trockenen Beete.
+        run.Last = "Zuständigkeit";  // ↳ Trennt die Auswahl nach Aufgabenfeld von der direkten Vergabe im Befund.
+        Accept(v.SetDuties("tomke", 0, true));  // ↳ Tomke ist selbstständig, aber für kein Aufgabenfeld eingeteilt.
+        Accept(v.SetDuties("enno", watering, false));  // ↳ Enno ist fürs Gießen eingeteilt, wartet aber auf eine Zuteilung.
+        run.V = v = ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Verwendet die tatsächlich geladenen Einstellungen bei der nächsten Auswahl.
+        v.Advance((5.1 - v.F.Minutes % 5) / Valley.ClockRate);  // ↳ Überschreitet die nächste automatische Vergabe um eine Zehntelminute.
+        if (v.Crew.Any(w => w.Body.Jobs.Count != 0) || v.CanHolder != null || v.S.Water.Can != water)  // ↳ Weder das Aufgabenfeld allein noch die selbstständige Arbeitsweise reicht zum Gießen.
+            run.Note("P0 Ungewollte Selbstvergabe", "Gießdienst ohne Freigabe");  // ↳ Meldet eine vorzeitige Reservierung oder einen Wasserverbrauch.
+        Accept(v.AssignStaff("tomke", "water", beds[0].Id));  // ↳ Die qualifizierte Tomke darf trotz fehlender automatischer Zuständigkeit direkt gießen.
+        Accept(v.SetDuties("enno", watering, true));  // ↳ Erlaubt Enno die selbstständige Auswahl, ohne Tomkes Auftrag zu ändern.
+        run.V = v = ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Eine manuelle Vergabe außerhalb der Zuständigkeit muss gültig bleiben.
+        Reservations(run);  // ↳ Zählt auch die manuelle Belegung und prüft die Qualifikation unabhängig von der Aufgabenmaske.
+        foreach (var (site, reason) in new[] { (beds[0].Id, "taken"), (beds[1].Id, "can") })  // ↳ Am ersten Beet fehlt das freie Ziel, am zweiten ausschließlich die Kanne.
+        {  // ↳ Vergleicht für beide Sperrgründe Vorschau und tatsächliche Ablehnung.
+            string state = Raw(v);  // ↳ Bezieht sämtliche Auftragslisten, Vorräte und Wege vor dem Versuch ein.
+            var quote = v.QuoteStaff("enno", "water", site);  // ↳ Fragt nach dem konkreten Hindernis für Enno.
+            var refused = v.AssignStaff("enno", "water", site);  // ↳ Versucht die konkurrierende Vergabe auch bei gesperrter Vorschau.
+            if (quote.Ok || quote.Code != reason || refused.Ok || refused.Message != quote.Reason || Raw(v) != state)  // ↳ Verlangt denselben Grund und einen unveränderten Hof.
+                run.Note("P0 Konkurrenz nach Aufgabenwechsel", reason);  // ↳ Unterscheidet eine doppelte Beetvergabe von einer zweiten Kanne.
+        }  // ↳ Ende der konkurrierenden Versuche.
+        Accept(v.StopStaff("tomke"));  // ↳ Gibt Beet und Kanne vor Arbeitsbeginn frei.
+        v.Advance((5.1 - v.F.Minutes % 5) / Valley.ClockRate);  // ↳ Lässt Enno bei der nächsten Auswahl selbst einen freien Auftrag übernehmen.
+        if (v.CanHolder?.Key != "enno" || v.Employee("enno")!.Body.Jobs.Count(j => j.Tool == "water") != 1)  // ↳ Ein möglicher Gang zum Brunnen ist kein zweiter Gießauftrag.
+            run.Note("P0 Fehlende Selbstvergabe", "Enno nach Freigabe der Kanne");  // ↳ Erkennt eine weiterhin blockierte oder wirkungslose Zuständigkeit.
+        Reservations(run);  // ↳ Die erneut vergebene Kanne darf genau einer Person gehören.
+        run.V = v = start;  // ↳ Führt die bisherigen Gegenproben mit ihrem unveränderten Ausgangsstand aus.
+        run.Last = "Vergabe";  // ↳ Ordnet folgende Befunde wieder der ursprünglichen Schicht zu.
         Accept(v.AssignStaff("tomke", "water", beds[0].Id));  // ↳ Reserviert das erste Beet und die Kanne.
         string before = Raw(v);  // ↳ Erfasst den Hof vor der Konkurrenz um Ziel und Werkzeug.
         if (v.AssignStaff("enno", "water", beds[0].Id).Ok || Raw(v) != before || v.AssignStaff("enno", "water", beds[1].Id).Ok || Raw(v) != before)  // ↳ Am zweiten Beet ist nur noch die Kanne belegt.
@@ -1374,7 +1497,7 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         findings.AddRange(minds); findings.AddRange(shortfall); findings.AddRange(farm); findings.AddRange(legacy);  // ↳ Ruft findings.AddRange mit minds auf
         var serious = findings.Where(f => !f.StartsWith("P3")).ToList();  // ↳ Initialisiert serious mit eine Liste aus findings.Where(f => !f.StartsWith("P3"))
         if (serious.Count > 0) throw new InvalidOperationException("Logikprüfung · " + string.Join(" | ", serious));  // ↳ Bricht mit new InvalidOperationException… ab, falls serious.Count > 0
-        Console.WriteLine($"OK LOGIKPRÜFUNG · 5 Zufallshöfe, einer mit Personal im Dienst, einer mit Vertrag, Regeln und Versicherung · {steps} Schritte · {done} ausgeführt · {crew} Personalaufträge und Übergaben · {paper} Verträge, Regelvorschläge und Policen · {refused} abgelehnt ohne Nebenwirkung · {saves} Speicherstände geladen und weitergespielt · {Asked} Auskünfte zum nächsten Schritt ohne Nebenwirkung, {Daily} davon auf dem laufenden Hof · {days} Tagesabschlüsse ohne Geld ohne Buchung · gleicher Startwert gleicher Verlauf · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal, auch in der Ernteversicherung · jede Ware nach jedem Schritt in genau einer Charge und nie doppelt verplant · Angestellte nie krank, in Fortbildung, im Urlaub oder gegangen im Dienst, höchstens eine Tagesplanung · Personal, Gießkanne, Schubkarre und Arbeitsziele nach Laden, Abbruch, Neuvergabe und Schichtwechsel mit neun Gegenproben · {mindSummary} · {shortSummary} · {farmSummary} · {legacySummary} · {findings.Count} Hinweise P3");  // ↳ Gibt $"OK LOGIKPRÜFUNG · 5… aus
+        Console.WriteLine($"OK LOGIKPRÜFUNG · 5 Zufallshöfe, einer mit Personal im Dienst, einer mit Vertrag, Regeln und Versicherung · {steps} Schritte · {done} ausgeführt · {crew} Personalaufträge und Übergaben · {paper} Verträge, Regelvorschläge und Policen · {refused} abgelehnt ohne Nebenwirkung · {saves} Speicherstände geladen und weitergespielt · {Asked} Auskünfte zum nächsten Schritt ohne Nebenwirkung, {Daily} davon auf dem laufenden Hof · {days} Tagesabschlüsse ohne Geld ohne Buchung · gleicher Startwert gleicher Verlauf · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal, auch in der Ernteversicherung · jede Ware nach jedem Schritt in genau einer Charge und nie doppelt verplant · Angestellte nie krank, in Fortbildung, im Urlaub oder gegangen im Dienst, höchstens eine Tagesplanung · Personal, Gießkanne, Schubkarre und Arbeitsziele nach Laden, Abbruch, Neuvergabe und Schichtwechsel mit neun Gegenproben · Gießdienst nach Aufgabenwechsel · manuelle Vergabe, automatische Auswahl und exklusive Kanne · {mindSummary} · {shortSummary} · {farmSummary} · {legacySummary} · {findings.Count} Hinweise P3");  // ↳ Bestätigt nach dem Gesamtlauf auch die getrennte Prüfung der manuellen und automatischen Vergabe.
     }  // ↳ Ende von Check
 
     public static void Frames(uint seed, double horizon)  // ↳ Definiert die Aktion Frames

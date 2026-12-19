@@ -6,7 +6,10 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // the kernel's own stress, infestation and harvest forecast. The chosen bed is treated with
 // the same quoted job as in the plant advice, or only watched when no job applies.
 // Tool names the treatment the bed needs. Block says why it cannot start at this moment.
-public sealed record BedCase(int Id,string Crop,int Score,Injury Causes,int Stress,int Missing,string Tool,string Finding,string Block="");  // ↳ Definiert den Datensatz BedCase
+public sealed record BedCase(int Id,string Crop,int Score,Injury Causes,int Stress,int Missing,string Tool,string Finding,string Block="")  // ↳ Bündelt den Befund und die passende Arbeit für ein Beet
+{  // ↳ Beginn des Sprechstundenbefunds
+    public bool StressKnown {get;init;}=true;  // ↳ Trennt fehlende Pflanzendaten von einem belegten Stresswert null
+}  // ↳ Ende des Sprechstundenbefunds
 
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
@@ -15,10 +18,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         foreach(var t in F.Tiles){  // ↳ Verarbeitet jedes t aus F.Tiles
             if(t.Crop==""||By(t.Id) is not {Owner:0,Grows:true})continue;  // ↳ Wechselt zum nächsten Durchlauf, falls t.Crop==""||By(t.Id) is not {Owner:0…
             var record=History(t);  // ↳ Initialisiert record mit History(t)
-            var sample=InspectPlant(t);  // ↳ Initialisiert sample mit InspectPlant(t)
+            var sample=BedFindings(t);  // ↳ Liest dieselben Ursachen wie der Pflanzenrat
             int pests=Nature.Infestation>0?Math.Max(record?.Insects??0,record?.Infection??0):0;  // ↳ Initialisiert pests mit je nach Nature.Infestation>0 entweder Math.Max(record?… oder 0
             int score=(record?.Stress??0)+pests+(record?.Delayed==true?12:0)+sample.Burden+(Nature.Damage>0?record?.Missing??0:0);  // ↳ Initialisiert score mit (record?.Stress??0)+pests+(record?.Delayed…
-            if(sample.Causes!=Injury.None||score>=25)found.Add((t,score,sample.Causes,record));  // ↳ Ergänzt (t,score,sample.Causes,record) in found, falls sample.Causes!=Injury.None||score>=25
+            var current=sample.Causes;  // ↳ Bezieht die Staunässe des heutigen Tages unabhängig von der Länge der Pflanzenhistorie ein
+            if(current!=Injury.None||score>=25)found.Add((t,score,current,record));  // ↳ Führt jedes Beet einmal und behält die berechnete Belastung für die Reihenfolge bei
         }  // ↳ Ende von Schleife über F.Tiles
         var list=new List<BedCase>();  // ↳ Initialisiert list mit ein neues Objekt vom Typ List<BedCase>
         foreach(var (bed,score,causes,record) in found.OrderByDescending(x=>x.score).ThenBy(x=>x.bed.Id).Take(Math.Clamp(limit,1,6))){  // ↳ Setzt PlantCases fort
@@ -28,7 +32,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             string tool=thirsty?"water":job?.Tool??"watch";  // ↳ Initialisiert tool mit je nach thirsty entweder "water" oder job?.Tool??"watch…
             string block=thirsty?(advice!.CanPour?"":advice.Block==""?"Derzeit nicht möglich.":advice.Block):job?.Block??"";  // ↳ Initialisiert block mit je nach thirsty entweder (advice!… oder job?.Block??""
             list.Add(new(bed.Id,bed.Crop,score,causes,record?.Stress??0,Nature.Damage>0?record?.Missing??0:0,tool,  // ↳ Ergänzt new(bed.Id,bed.Crop,score,causes… in list
-                PlantGuidance.Diagnosis(causes,record),block));  // ↳ Übergibt PlantGuidance.Diagnosis(causes,record)
+                PlantGuidance.Diagnosis(causes,record),block){StressKnown=record!=null});  // ↳ Ohne Pflanzenakte ist der Stresswert für die Auskunft unbekannt
         }  // ↳ Ende von PlantCases
         return list;  // ↳ Liefert list
     }  // ↳ Ende von PlantCases
@@ -45,7 +49,8 @@ public sealed class PlantTriage:IBloomAdapter  // ↳ Definiert die Klasse Plant
         ["health","climate","resources","memory"],Priority:7){Own=true,  // ↳ Übergibt ["health","climate","resources","memory"]
         Brief="Du bist die Pflanzensprechstunde des Hofes. Wähle das Beet, das zuerst behandelt wird. Wäge Stress, Befall, drohenden Ernteverlust und die mögliche Behandlung ab. Ein Beet ohne Behandlung wird nur beobachtet."};  // ↳ Setzt Brief auf "Du bist die Pflanzensprechstunde des…
     static OptionNote Note(BedCase c)=>new("b"+c.Id,  // ↳ Note liefert eine neue Instanz mit ("b"+c.Id, $"{Valley.Content.Goods[c.Crop]…
-        $"{Valley.Content.Goods[c.Crop].Name} Beet {c.Id} · {PlantGuidance.DamageNames(c.Causes)} · Stress {c.Stress}"+  // ↳ Übergibt $"{Valley.Content.Goods[c.Crop].Name} Beet…
+        $"{Valley.Content.Goods[c.Crop].Name} Beet {c.Id} · {PlantGuidance.DamageNames(c.Causes)} · Stress "+  // ↳ Benennt die tatsächlich beobachteten Belastungen
+        (c.StressKnown?c.Stress.ToString():"unbekannt")+  // ↳ Gibt bei fehlender Akte keine erfundene Null an Oberfläche oder Modell weiter
         (c.Missing>0?$" · Ernte −{c.Missing}":"")+" · "+Name(c.Tool)+(c.Block==""?"":" · derzeit nicht möglich")){Kind=c.Tool};  // ↳ Ergänzt die Deklaration von Note
     public Snapshot Read(Valley v,Intention i){  // ↳ Definiert Read mit Rückgabetyp Snapshot
         if(i.Actor!=0)return Snapshot.Refuse("Kein Zugriff auf die Pflanzensprechstunde.","Hofleitung erforderlich.");  // ↳ Liefert Snapshot.Refuse("Kein Zugriff auf die…, falls i.Actor!=0

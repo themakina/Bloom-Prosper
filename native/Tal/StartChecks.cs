@@ -32,6 +32,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
     // Die Probe klickt im geführten Teil ausschließlich, was das Spiel selbst markiert.
     IEnumerable<int> StartChecks(){  // ↳ Definiert StartChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im isolierten Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
+        foreach(var frame in BrushGuideChecks())yield return frame;  // ↳ Prüft die Korrektur eines Pinselentwurfs auf einem eigenen Hof.
         phase="Einstieg";  // ↳ Setzt phase auf "Einstieg"
         LoadWorld(Valley.Create(263));Open("");yield return 0;yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
         var untouched=ValleyStore.Encode(V);  // ↳ Initialisiert untouched mit ValleyStore.Encode(V)
@@ -185,6 +186,43 @@ public partial class Main  // ↳ Definiert die Klasse Main
             "Begrüßung, freier Einstieg, Sperrgründe, Kurzinfos, erledigte Karten und Erfolgskarte");  // ↳ Übergibt "Begrüßung, freier Einstieg, Sperrgründe,…
         foreach(var frame in GrowthChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus GrowthChecks()
     }  // ↳ Ende von StartChecks
+
+    IEnumerable<int> BrushGuideChecks(){  // ↳ Folgt bei einer gesperrten Fläche der tatsächlichen Bedienung im Lernweg.
+        LoadWorld(Valley.Create(263));Open("");yield return 0;yield return 0;  // ↳ Beginnt vor dem ersten Beet mit der Begrüßung.
+        Hit("Einstieg zeigen");yield return 0;yield return 0;  // ↳ Schaltet die Führung bis zum ersten Verkauf ein.
+        Must(V.Build("path",new(2,0)).Ok,"Kiesweg für die Pinselprobe");  // ↳ Legt ein belegtes Feld mitten in die spätere Spur.
+        World.Focus(new(2,0,1),20);World.Pitch=.87f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Hält beide Inseln außerhalb der Menüflächen.
+        Hit("Beete");yield return 0;yield return 0;  // ↳ Öffnet den Pinsel auf dem unbestellten Hof.
+        var money=V.F.Money;  // ↳ Der Weg ist bezahlt und alle folgenden Entwürfe müssen kostenlos bleiben.
+        void Blocked(int ready){  // ↳ Die Sperre gilt auch dann, wenn eine getrennte Insel frei wäre.
+            Must(BedPreview is {Skipped.Count:1} plan&&plan.Ready.Count==ready&&Ui.Locked("Beete anlegen")&&  // ↳ Vergleicht tatsächliche Inseln und gesperrte Bestätigung.
+                Ui.TipFor("Beete anlegen").Contains("Kiesweg"),"Gesperrter Pinsel nennt den Kiesweg");  // ↳ Fordert den konkreten Grund direkt am gesperrten Knopf.
+            Must(Ui.Pointer is {Label:"Radierer"}&&Ui.PointerBounds.HasArea()&&Ui.Pointer.Caption.Contains("Radier"),  // ↳ Prüft Hilfetext und klickbares Ziel unabhängig vom Sperrgrund.
+                "Lernweg führt zum Radierer bei "+ready+" freien Inseln");  // ↳ Nennt im Fehlerfall den geprüften Zustand.
+        }  // ↳ Ende der gemeinsamen Gegenprobe.
+        SketchInput(new(0,0),new(4,0));yield return 0;yield return 0;  // ↳ Eine einzige Insel schneidet den Weg und ist vollständig gesperrt.
+        Blocked(0);  // ↳ Noch kein Beet ist bereit.
+        Plot(0,3);yield return 0;yield return 0;  // ↳ Eine zweite Insel liegt ganz auf freier Wiese.
+        Blocked(1);  // ↳ Auch die freie Insel darf nicht allein beauftragt werden.
+        Must(Ui.Click(Ui.PointerBounds.GetCenter()),"Radierer über den Zeiger wählen");yield return 0;yield return 0;  // ↳ Klickt die markierte Schaltfläche wie im Lernweg.
+        Must(Eraser&&Ui.Pointer.Caption.Contains("Radiere"),"Hinweis zum Ausradieren am Weg");  // ↳ Der aktive Radierer braucht einen Auftrag auf der Fläche.
+        Plot(2,0);yield return 0;yield return 0;  // ↳ Entfernt nur den belegten Meter aus dem Entwurf.
+        Must(BedPreview is {Ready.Count:3,Skipped.Count:0}&&Ui.Pointer.Label=="Beete anlegen"&&!Ui.Locked("Beete anlegen"),  // ↳ Die beiden Hälften und die freie Insel sind jetzt zulässig.
+            "Pinsel nach dem Radieren bestätigen");  // ↳ Die Hilfe muss selbst wieder zur Bestätigung wechseln.
+        SketchInput(new(0,0),new(4,0));yield return 0;  // ↳ Radiert beide Hälften neben dem Weg.
+        Plot(0,3);yield return 0;yield return 0;  // ↳ Entfernt auch die letzte freie Insel.
+        Must(Draft==null&&Eraser&&Ui.Pointer.Label=="Malen","Leerer Radierer verweist auf Malen");  // ↳ Ein Klick auf eine Wiese würde jetzt noch kein Beet zeichnen.
+        Hit("Malen");yield return 0;yield return 0;  // ↳ Kehrt über die markierte Taste zum Zeichnen zurück.
+        Must(Ui.Pointer.Kind==Hud.AimKind.Meadow,"Malen führt zur freien Wiese");  // ↳ Erst der aktive Pinsel bekommt ein Ziel in der Welt.
+        Plot(0,3);yield return 0;yield return 0;  // ↳ Beginnt einen neuen Entwurf ohne Sperre.
+        Must(Ui.Pointer.Label=="Beete anlegen"&&!Ui.Locked("Beete anlegen"),"Freie Wiese direkt bestätigen");  // ↳ Prüft die freie Fläche unabhängig vom Radieren.
+        Hit("Rechteck");yield return 0;yield return 0;  // ↳ Verwirft den Pinselentwurf ohne Auftrag.
+        Must(!Eraser&&Draft==null&&Ui.Pointer.Kind==Hud.AimKind.Meadow,"Rechteck führt zurück auf die Wiese");  // ↳ Verhindert einen alten Hinweis auf den Radierer.
+        Plot(0,2);yield return 0;yield return 0;  // ↳ Wählt ein freies Rechteck neben dem Weg.
+        Must(Ui.Pointer.Label=="Beete anlegen"&&!Ui.Locked("Beete anlegen")&&!V.Busy&&V.F.Tiles.Count==0&&V.F.Money==money,  // ↳ Kein Lernschritt darf den Bau selbst auslösen.
+            "Freies Rechteck ohne automatische Buchung");  // ↳ Die Entscheidung bleibt bei der spielenden Person.
+        GD.Print("OK PINSEL LERNWEG 3D · Kiesweg, ganz und teilweise gesperrt, Radierer, freie Inseln, Rechteck ohne Auftrag");  // ↳ Markiert die erfolgreich abgeschlossene Bedienprobe.
+    }  // ↳ Ende von BrushGuideChecks.
 
     // Dritter Abschnitt: Der Hof läuft. Die Zeile nennt, was heute ansteht. Ihr Knopf wählt das Werkzeug oder öffnet das Fenster, mehr nicht.
     IEnumerable<int> RoutineChecks(){  // ↳ Definiert RoutineChecks mit Rückgabetyp IEnumerable<int>

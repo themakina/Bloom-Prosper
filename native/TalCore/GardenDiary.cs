@@ -17,8 +17,10 @@ public sealed class GardenDiary  // ↳ Definiert die Klasse GardenDiary
     public Dictionary<string,Picking> Picks=[];  // ↳ Initialisiert Picks mit []
     public Dictionary<string,int> OwnSeeds=[];  // ↳ Initialisiert OwnSeeds mit []
     // Breeding book and seed lots of own lines. Null until the first own seed or cross.
-    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]  // ↳ Legt Bank vom Typ SeedBank? an
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]  // ↳ Lässt eine nicht angelegte Saatgutbank weiterhin aus.
     public SeedBank? Bank;  // ↳ Ergänzt das Feld Bank
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]  // ↳ Alte Spielstände ohne Entwurf behalten ihre bisherige Feldfolge.
+    public SeedDraft? Sowing;  // ↳ Merkt einen unverbindlichen Aussaatwunsch über Einkauf und Laden hinweg.
 }  // ↳ Ende von GardenDiary
 // Scenario, not a reservation. The same declining marginal prices as a
 // single village sale apply. Quality, buyer, travel and later days remain open.
@@ -63,6 +65,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(d.Nature!=null&&!d.Nature.Valid(s))throw new InvalidDataException("Vegetationsdaten beschädigt.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls d.Nature!=null&&!d.Nature.Valid(s)
         if(d.Morning is {Valid:false})throw new InvalidDataException("Ungültiges Profil für die Morgenrunde.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls d.Morning is {Valid:false}
         if(d.Trials!=null&&!d.Trials.Valid(s))throw new InvalidDataException("Versuchsarchiv ungültig.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls d.Trials!=null&&!d.Trials.Valid(s)
+        if(d.Sowing is {} plan&&!plan.Valid(s.Farm.Next))throw new InvalidDataException("Ungültiger Aussaatentwurf.");  // ↳ Eine später vereinte oder belegte Fläche bleibt als gesperrter Entwurf lesbar.
         if(d.Bank==null?!SeedBank.Unused(s):!d.Bank.Valid(s))throw new InvalidDataException("Zuchtbuch oder Saatgutbank beschädigt.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls d.Bank==null?!SeedBank.Unused(s):!d.Bank…
         if(d.Since<1||d.Since>s.Farm.Day||d.Stars.Count!=d.Stars.Distinct().Count()||  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls d.Since<1||d.Since>s.Farm.Day||d.Stars…
             !d.Stars.All(Atlas.Names.ContainsKey)||d.Notes.Any(n=>!Atlas.Names.ContainsKey(n.Key)||n.Value!=SafeNote(n.Value)||n.Value.Length==0)||  // ↳ Ergänzt die Bedingung d.Since<1||d.Since>s.Farm.Day||d.Stars…

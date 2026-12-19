@@ -190,6 +190,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(Panel=="hall"&&which!=Panel)World.Centre.Mark(V.Hall,null,"");  // ↳ Ruft World.Centre.Mark auf, falls Panel=="hall"&&which!=Panel
         if(which!=Panel){Stash();Ui.OnMenuChanged();}  // ↳ Führt den Zweig aus, wenn which!=Panel
         EmptyPrompt=false;UprootTarget=0;  // ↳ Setzt EmptyPrompt auf false
+        if(which=="shop"&&Panel!="shop")Ui.SelectHarvest(Panel is "info" or "context"?Selected:0);  // ↳ Die Beetkultur vor dem Zurücksetzen der Auswahl an den Handel übergeben.
         if(which=="station"){Station=V.CurrentStation();Selected=Station?.Site??0;}else Station=null;  // ↳ Führt den Zweig aus, wenn which=="station"
         Selection=null;UpdateEarth(null);Ui.DismissEdit();Ui.Unfold();Ui.ResetPoultry();Ui.ResetFishing();Panel=which;RemovePrompt=ReloadPrompt=false;Creating=false;PendingSlot=0;Field.Visible=Seed.Visible=false;  // ↳ Setzt Selection auf null
         ResetDrawing();padDrag=orbit=pan=false;  // ↳ Ruft ResetDrawing auf

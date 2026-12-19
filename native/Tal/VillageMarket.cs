@@ -12,6 +12,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     bool dealView;  // ↳ Legt dealView vom Typ bool an
     (Valley world,int rev,int day,int index)? dealStamp;  // ↳ Legt dealStamp vom Typ (Valley world,int rev,int day,int index)? an
     DealTerms? dealQuote;  // ↳ Legt dealQuote vom Typ DealTerms? an
+    internal string DealRiskLine {get;private set;}="";  // ↳ Hält die zuletzt im Vertragsfenster gezeigte Frist für die Bedienprobe bereit.
     internal bool DealView=>dealView;  // ↳ DealView liefert dealView
     // For the probes: the good the price chart and the contract offer show.
     internal void ChartGood(string k){chartIndex=Math.Max(0,Array.IndexOf(products,k));dealStamp=null;}  // ↳ Definiert die Aktion ChartGood
@@ -36,7 +37,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(dealView)DealCard();  // ↳ Ruft DealCard auf, falls dealView
         else if(o!=null)RequestCard(o);  // ↳ Sonst gilt die Bedingung o!=null
         else {  // ↳ Führt den Alternativzweig aus
-            Box(235,270,533,419,Pine,18);  // ↳ Ruft Box auf
+            DealRiskLine="";  // ↳ Verwirft die vorige Warnung beim Wechsel von Ware oder Vertrag.
+        Box(235,270,533,419,Pine,18);  // ↳ Ruft Box auf
             Icon(products[chartIndex],292,334,70);  // ↳ Ruft Icon auf
             T(F.Options.Opportunities?"Keine offene Anfrage":"Neue Anfragen pausieren",350,318,395,24,Milk,false,true);  // ↳ Ruft T auf
             T("Interesse an "+productNames[chartIndex],350,354,384,18,Sub);  // ↳ Ruft T auf
@@ -67,6 +69,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     // BP-066.06 · Liefervertrag: Bedingungen und Machbarkeit vor der Annahme, danach Stand der Lieferungen.
     void DealCard(){  // ↳ Definiert die Aktion DealCard
+        DealRiskLine="";  // ↳ Verwirft die vorige Warnung beim Wechsel von Ware oder Vertrag.
         Box(235,270,533,419,Pine,18);  // ↳ Ruft Box auf
         if(V.Deal is {} d){  // ↳ Führt den Zweig aus, wenn V.Deal is {} d
             string name=Valley.Content.Buyers[d.Buyer].Name;  // ↳ Initialisiert name mit Valley.Content.Buyers[d.Buyer].Name
@@ -91,13 +94,24 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Hint(q.Block+" Wähle rechts eine andere Ware.",263,410,475,Milk,18,26);  // ↳ Ruft Hint auf
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung q.Buyer==""
-        T($"{Valley.Content.Buyers[q.Buyer].Name}   ·   {q.Units} × {productNames[chartIndex]}",350,318,395,22,Milk,false,true);  // ↳ Ruft T auf
-        T($"je Woche, Güte {Valley.Content.Quality[q.Grade]} oder besser",350,354,395,18,Sub);  // ↳ Ruft T auf
-        Hint($"{Euro.Show(q.Price)} je Lieferung, {Valley.DealWeeks} Lieferungen ab Tag {q.First}. Strafe {Euro.Show(q.Penalty)} je fehlende Lieferung, "+  // ↳ Ruft Hint auf
-            $"Bonus {Euro.Show(q.Bonus)} nach allen {Valley.DealWeeks}.",263,410,475,Milk,18,26);  // ↳ Ergänzt die Argumente von Hint
-        T("Machbarkeit   ·   "+q.Outlook,263,500,475,18,q.Outlook=="Realistisch"?Green:q.Outlook=="Knapp"?Ochre:Rust);  // ↳ Ruft T auf
-        Hint($"Im Haus liegen {q.Stock} Stück, bis Tag {q.Last} reifen auf den Beeten {q.Growing}. Verlangt sind {q.Need}.",263,534,475,Sub,17,23);  // ↳ Ruft Hint auf
-        Button(235,622,533,51,$"Vertrag schließen   ·   {Euro.Show(q.Price)} je Woche",()=>{if(App.Act(V.SignDeal(q)))dealStamp=null;},  // ↳ Bietet „Liefervertrag schließen“ als Aktion an
+        T($"{Valley.Content.Buyers[q.Buyer].Name}   ·   {q.Units} × {productNames[chartIndex]}",350,313,395,22,Milk,false,true);  // ↳ Zeigt Abnehmer und wöchentliche Menge neben der Ware.
+        T($"je Woche, Güte {Valley.Content.Quality[q.Grade]} oder besser",350,345,395,18,Sub);  // ↳ Nennt die Mindestgüte für jede Lieferung.
+        T($"{Valley.DealWeeks} Lieferungen zu je {Euro.Show(q.Price)}   ·   Bonus {Euro.Show(q.Bonus)} für alle",263,381,475,17,Milk);  // ↳ Hält den Bonus an die vollständige Lieferung gebunden.
+        T($"Strafe je ausgefallener Lieferung {Euro.Show(q.Penalty)}",263,405,475,17,Milk);  // ↳ Nur ein tatsächlicher Ausfall kostet Geld.
+        DealRiskLine=q.FirstGap is {} gap?$"{q.Outlook}   ·   Erste Lücke in Woche {gap.Week}   ·   Tag {gap.Day}":$"{q.Outlook}   ·   Alle Fristen voraussichtlich gedeckt";  // ↳ Nennt auch eine Lücke, die eine spätere Ernte rechnerisch ausgleicht.
+        T(DealRiskLine,263,434,475,18,q.FirstGap==null?Milk:Ochre);  // ↳ Kennzeichnet das Risiko zusätzlich zur Farbe in Worten.
+        void Row(int y,string day,string stock,string harvest,string wanted,string balance,Color ink){  // ↳ Verwendet dieselben Spaltengrenzen für Kopfzeile und alle vier Termine.
+            T(day,263,y,100,16,ink);  // ↳ Hält den Abholtag in der ersten Spalte.
+            T(stock,367,y,94,16,ink,right:true);  // ↳ Zählt nur nutzbare Stücke aus dem Haus.
+            T(harvest,465,y,94,16,ink,right:true);  // ↳ Weist den Anteil aus erwarteter Ernte getrennt aus.
+            T(wanted,563,y,76,16,ink,right:true);  // ↳ Zeigt die geforderte Gesamtmenge bis zum Abholtag.
+            T(balance,643,y,95,16,ink,right:true);  // ↳ Ein Minus zeigt den kumulierten Fehlbestand.
+        }  // ↳ Ende der Tabellenzeile.
+        Row(464,"Bis Tag","Lager","Ernte*","Soll","Saldo",Sub);  // ↳ Alle Spalten beziehen sich auf die Summe bis zum jeweiligen Abend.
+        foreach(var week in q.Weeks)  // ↳ Zeigt alle Fristen vor dem verbindlichen Abschluss.
+            Row(464+week.Week*23,$"{week.Day}",$"{week.Stock}",$"{week.Growing}",$"{week.Required}",$"{week.Balance:+0;-0;0}",week.Balance<0?Ochre:Milk);  // ↳ Die letzte Zeile endet oberhalb des Erntehinweises.
+        T("* Schätzung bei rechtzeitiger Ernte und Einlagerung.",263,592,475,16,Sub);  // ↳ Verspricht weder Ertrag noch verfügbare Arbeitszeit.
+        Button(235,622,533,51,$"Vertrag schließen   ·   {Euro.Show(q.Price)} je Woche",()=>{dealStamp=null;App.Act(V.SignDeal(q));},  // ↳ Baut nach einer geänderten Vorschau auch bei Ablehnung die Wochenliste neu auf.
             blocked:q.Ok?null:q.Block,primary:true,control:"Liefervertrag schließen",advice:"Vier Lieferungen im Abstand einer Woche zum festen Preis.");  // ↳ Übergibt q.Ok?null:q.Block
     }  // ↳ Ende von DealCard
 
