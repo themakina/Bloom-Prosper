@@ -123,11 +123,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Box(546,498,899,285,Leaf,14);  // ↳ Ruft Box auf
         T(pick.Name+"   ·   "+SpanName(enterpriseSpan),566,528,540,21,Ink,false,true);  // ↳ Ruft T auf
         int line=560;  // ↳ Initialisiert line mit 560
-        foreach(string sentence in V.ExplainProduct(pick.K,enterpriseSpan)){  // ↳ Verarbeitet jedes sentence aus V.ExplainProduct(pick.K,enterpriseSpan)
+        foreach(string sentence in Valley.ExplainResult(pick)){  // ↳ Verwendet exakt die ausgewählte Produktzeile der sichtbaren Tabelle.
             if(line>752)break;  // ↳ Verlässt den aktuellen Fall oder die Schleife, falls line>752
             line=Paragraph(sentence,566,line,540,sentence.Contains("bringt Verlust")?Rust:sentence.Contains("bringt Gewinn")?Green:Ink,15,20)+3;  // ↳ Setzt line auf Paragraph(sentence,566,line,540,sentence…
             enterpriseReasons++;  // ↳ Erhöht enterpriseReasons um eins
-        }  // ↳ Ende von Schleife über V.ExplainProduct(pick.K…
+        }  // ↳ Ende der Erklärung zur gewählten Produktzeile.
         T("VERKAUF + VERDERB · "+SpanName(enterpriseSpan).ToUpperInvariant(),1136,528,290,14,Green);  // ↳ Benennt die Bezugsmenge und den ausgewählten Zeitraum.
         EnterpriseSpoilage=pick.SpoilagePercent is {} share?  // ↳ Nur protokollierte Stückzahlen der gewählten Ware verwenden.
             $"Verdorben {pick.Lost} von {pick.SoldOrSpoiled} · {share.ToString("0.#",System.Globalization.CultureInfo.GetCultureInfo("de-DE"))} %":  // ↳ Macht die Berechnung direkt nachprüfbar.

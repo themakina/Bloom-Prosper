@@ -63,6 +63,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             Player.Road.Clear();  // ↳ Leert Player.Road
             Player.Work=0;  // ↳ Setzt Player.Work auf 0
         }  // ↳ Ende von Bedingung first!=jobs.FirstOrDefault()
+        for(int i=0;i<jobs.Count;i++){  // ↳ Auch hinter einem Füllweg kann eine begonnene Wassergabe stehen.
+            if(jobs[i] is not {Tool:"water",PourLeft:>0} pour||F.Find(pour.Id) is not {} bed)continue;  // ↳ Nur bereits abgemessene Restmengen sind an das alte Feuchteziel gebunden.
+            decimal reachable=Irrigation.After(bed,pour.PourLeft);  // ↳ Nach dem nächtlichen Verbrauch zählt der tatsächliche Bodenstand.
+            if(reachable<pour.PourGoal)jobs[i]=pour with{PourGoal=reachable};  // ↳ Keine verdunstete Feuchte nachschenken und den laufenden Weg behalten.
+        }  // ↳ Unbegonnene Aufträge berechnen ihren Bedarf wie bisher erst am Beet.
         SecureLoad();  // ↳ Ruft SecureLoad auf
         return count;  // ↳ Liefert count
     }  // ↳ Ende von RecheckJobs

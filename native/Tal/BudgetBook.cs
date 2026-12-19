@@ -7,6 +7,8 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // heute von jeder Ware kaufen würde. Die Seite liest nur das Haushaltsbuch des Kerns und bucht nichts.
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
+    bool comparingBudget;  // ↳ Wechselt zwischen Tagesliste und Vergleich, auch wenn ein anderer Haushalt gewählt wird.
+    internal BudgetComparison? ShownBudget {get;private set;}  // ↳ Hält nur die zuletzt gezeichneten Werte für die Bedienprobe bereit.
     int budgetHousehold=2,demandPage,budgetRows,demandRows;  // ↳ Legt budgetHousehold, demandPage, budgetRows, demandRows vom Typ int an
     Valley? demandOf;  // ↳ Legt demandOf vom Typ Valley? an
     (int Revision,int Day,decimal Money,int Minute) demandKey;  // ↳ Legt demandKey vom Typ (int Revision,int Day,decimal Money,int… an
@@ -24,6 +26,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     void OpenBudget(int household=0){  // ↳ Definiert die Aktion OpenBudget
         if(household is >=2 and <=5)budgetHousehold=household;  // ↳ Setzt budgetHousehold auf household, falls household is >=2 and <=5
+        comparingBudget=false;  // ↳ Jeder neue Einstieg beginnt mit den einzelnen Buchungstagen.
         demandPage=0;  // ↳ Setzt demandPage auf 0
         if(App.Panel=="freight")FreightTab(11);else OpenFreight(11);  // ↳ Ruft FreightTab mit 11 auf, falls App.Panel=="freight"
     }  // ↳ Ende von OpenBudget
@@ -73,24 +76,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T(Euro.Show(parts.Sum(x=>x.Amount)),1220,y,188,15,Green,false,true,true);  // ↳ Ruft T auf
         if(y<640)Hint("Wenn das Angebot steigt, kann der Marktpreis für weitere Stücke der Dorfrunde sinken. Der Mengenabschlag beträgt höchstens 45 %.",826,y+34,582,Fade,14,19);  // ↳ Ab der Untergrenze und bei ausgeschaltetem Markt bleibt der Stückpreis gleich.
     }  // ↳ Ende von PriceBreakdown
-    void BudgetBook(){  // ↳ Definiert die Aktion BudgetBook
-        int id=budgetHousehold is >=2 and <=5?budgetHousehold:2;  // ↳ Initialisiert id mit je nach budgetHousehold is >=2… entweder budgetHousehold oder 2
-        var a=S.People[id];  // ↳ Initialisiert a mit S.People[id]
-        T("Haushaltsbuch",170,210,560,25,Ink,false,true);  // ↳ Zeichnet den Text „Haushaltsbuch“
-        Button(1115,188,312,43,"Zu den Haushalten",()=>FreightTab(4),control:"Zu den Haushalten");  // ↳ Bietet „Zu den Haushalten“ als Aktion an
-        foreach(var b in V.Buyers){  // ↳ Verarbeitet jedes b aus V.Buyers
-            int bid=b.Id;  // ↳ Initialisiert bid mit b.Id
-            TabButton(170+156*(bid-2),240,150,40,b.Name,()=>{budgetHousehold=bid;demandPage=0;},budgetHousehold==bid,size:16,control:"Haushaltsbuch "+bid);  // ↳ Ruft TabButton auf
-        }  // ↳ Ende von Schleife über V.Buyers
-
-        // Seven days of the household.
-        Box(170,296,618,486,Leaf,14);  // ↳ Ruft Box auf
-        T($"{a.Name}   /   {Valley.Occupation(id)}",190,330,390,19,Ink,false,true);  // ↳ Ruft T auf
-        T("Etat "+Euro.Show(a.Wallet),586,330,182,19,Green,false,true,true);  // ↳ Ruft T auf
+    void BudgetDays(int id){  // ↳ Zeichnet die Tagesliste und erklärt den Aufschlag für den gewählten Haushalt.
         string[] heads=["Tag","Lohn","bei dir","Fachmarkt","Etat"];  // ↳ Initialisiert heads mit ["Tag","Lohn","bei dir","Fachmarkt","Etat"…
         int[] hx=[190,350,450,555,665],hw=[150,90,95,100,103];  // ↳ Legt hx, hw vom Typ int[] an
         for(int i=0;i<heads.Length;i++)T(heads[i],hx[i],368,hw[i],14,Fade,false,false,i>0);  // ↳ Wiederholt den Schritt, solange i<heads.Length
-        var days=V.BudgetOf(id).Where(e=>e.Day>F.Day-HouseholdBook.Week).ToArray();  // ↳ Initialisiert days mit ein Array aus V.BudgetOf(id).Where(e=>e.Day>F…
+        var (days,week,explanation)=V.BudgetPage(id);  // ↳ Verwendet dieselbe Abfrage für Tagesliste, Summe und Erläuterung.
         budgetRows=days.Length;  // ↳ Setzt budgetRows auf days.Length
         int y=398;  // ↳ Initialisiert y mit 398
         foreach(var d in days){  // ↳ Verarbeitet jedes d aus days
@@ -103,7 +93,6 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             y+=28;  // ↳ Ergänzt y um 28
         }  // ↳ Ende von Schleife über days
         if(days.Length>0){  // ↳ Führt den Zweig aus, wenn days.Length>0
-            var week=V.BudgetWeek(id);  // ↳ Initialisiert week mit V.BudgetWeek(id)
             DrawLine(new(184,y-14),new(774,y-14),Line,1);  // ↳ Ruft DrawLine auf
             T(week.Day==1?"1 Tag":$"{week.Day} Tage",hx[0],y,hw[0],15,Green,false,true);  // ↳ Ruft T auf
             T(Euro.Show(week.Income),hx[1],y,hw[1],15,Green,false,true,true);  // ↳ Ruft T auf
@@ -111,9 +100,58 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(Euro.Show(week.Shop),hx[3],y,hw[3],15,Green,false,true,true);  // ↳ Ruft T auf
             y+=28;  // ↳ Ergänzt y um 28
         }  // ↳ Ende von Bedingung days.Length>0
-        Hint(V.ExplainBudget(id),190,Math.Max(y+16,420),578,Fade,15,20);  // ↳ Ruft Hint auf
+        Hint(explanation,190,Math.Max(y+16,420),578,Fade,15,20);  // ↳ Ruft Hint auf
         var door=ShownDoor(id);  // ↳ Initialisiert door mit ShownDoor(id)
         Hint(door.Text,190,door.Top,578,Fade,14,DoorLine);  // ↳ Ruft Hint auf
+    }  // ↳ Ende der Tagesliste.
+    void BudgetWeeks(int id){  // ↳ Zeigt getrennte Buchzeiträume und einen Ausblick ohne weitere Käufe.
+        var view=V.CompareBudget(id);  // ↳ Bezieht Etat und Vorrat gemeinsam aus der laufenden Partie.
+        ShownBudget=view;budgetRows=view.Current.Day;  // ↳ Merkt den sichtbaren Vergleich einschließlich der belegten Tage.
+        T("Gebuchte Tage",190,368,190,15,Fade);  // ↳ Macht erkennbar, dass frühe Wochen noch unvollständig sind.
+        T($"Davor · {view.Previous.Day}/7",388,368,170,15,Fade,false,false,true);  // ↳ Nennt die erfassten Tage des vorherigen Fensters.
+        T($"Bis heute · {view.Current.Day}/7",568,368,200,15,Fade,false,false,true);  // ↳ Bezieht den noch laufenden Tag ein.
+        int y=398;  // ↳ Beginnt die Geldbewegungen unter den Zeiträumen.
+        void Row(string title,Func<BudgetDay,decimal> amount,bool change=false){  // ↳ Verwendet dieselbe Kennzahl in beiden Spalten.
+            string Value(BudgetDay w)=>w.Day==0?"–":change?Cash(amount(w)):Euro.Show(amount(w));  // ↳ Fehlt das Buch ganz, erscheint ein Strich anstelle einer erfundenen Null.
+            DrawLine(new(184,y-14),new(774,y-14),Line,1);  // ↳ Trennt die Positionen über beide Zeiträume.
+            T(title,190,y,190,15,Ink);  // ↳ Benennt die jeweilige Buchungsart.
+            T(Value(view.Previous),388,y,170,15,Fade,false,false,true);  // ↳ Richtet den vorigen Wert am rechten Spaltenrand aus.
+            T(Value(view.Current),568,y,200,15,Ink,false,false,true);  // ↳ Zeigt den derzeit gebuchten Wert daneben.
+            y+=28;  // ↳ Rückt um eine Tabellenzeile weiter.
+        }  // ↳ Ende der Vergleichszeile.
+        Row("Anfangsetat",w=>w.Opening);  // ↳ Beginnt vor der ersten belegten Lohnzahlung.
+        Row("Lohn aus Hofausbau",w=>w.Local);  // ↳ Trennt die am Hof finanzierten Anteile ab.
+        Row("Lohn von auswärts",w=>w.External);  // ↳ Zeigt nur den tatsächlich gutgeschriebenen Auswärtslohn.
+        Row("Bei dir ausgegeben",w=>w.Farm);  // ↳ Zeigt Käufe beim Hof.
+        Row("Im Fachmarkt",w=>w.Shop);  // ↳ Zeigt getrennt die Zahlungen an der Fachmarktkasse.
+        Row("Änderung des Etats",w=>w.Closing-w.Opening,true);  // ↳ Zeigt das Vorzeichen, ohne die Differenz als Sparbetrag zu deuten.
+        Row("Endetat",w=>w.Closing);  // ↳ Schließt mit dem Etat nach den erfassten Bewegungen.
+        T("Je sieben Tage. Heute läuft noch. Ein Strich bedeutet fehlende Einträge.",190,602,578,14,Fade);  // ↳ Warnt vor dem Vergleich ungleicher Beobachtungszeiten.
+        DrawLine(new(184,626),new(774,626),Line,1);  // ↳ Trennt gebuchte Werte von der bedingten Vorschau.
+        T("Morgen ohne weitere Geschäfte oder Ausbau",190,650,578,18,Green,false,true);  // ↳ Bindet die Vorschau an die heutige Ausgangslage.
+        T($"Etat {Euro.Show(view.MorningWallet)} nach {Euro.Show(view.Pay.Paid)} Lohn · Grenze {Euro.Show(HouseholdBook.Purse)}",190,683,578,15,Ink);  // ↳ Zeigt den tatsächlichen Spielraum bis zur Etatgrenze.
+        T($"Vorrat heute {view.Stock} Stück · Verbrauch {view.Used} · Verderb {view.Expired}",190,714,578,15,Ink);  // ↳ Trennt Essen vom Verfall der Reste.
+        T($"Vorrat morgen {view.MorningStock} Stück · Platz für {Valley.CupboardSize-view.MorningStock} weitere",190,745,578,15,Ink);  // ↳ Beschreibt die Lagergrenze ohne Kaufzusage.
+    }  // ↳ Ende des Wochenvergleichs.
+    void BudgetBook(){  // ↳ Definiert die Aktion BudgetBook
+        int id=budgetHousehold is >=2 and <=5?budgetHousehold:2;  // ↳ Initialisiert id mit je nach budgetHousehold is >=2… entweder budgetHousehold oder 2
+        var a=S.People[id];  // ↳ Initialisiert a mit S.People[id]
+        T("Haushaltsbuch",170,210,350,25,Ink,false,true);  // ↳ Hält neben dem Titel den Platz für den Rückweg frei.
+        ReturnButton(532,194);  // ↳ Bietet bei Einstieg vom Hofstand den Weg zurück zu den Kundengeboten an.
+        string switchLabel=comparingBudget?"Tagesliste":"Wochenvergleich";  // ↳ Beschriftet den Wechsel mit seiner Zielansicht.
+        Button(806,188,295,43,switchLabel,()=>comparingBudget=!comparingBudget,control:switchLabel);  // ↳ Wechselt allein die linke Buchseite.
+        Button(1115,188,312,43,"Zu den Haushalten",()=>FreightTab(4),control:"Zu den Haushalten");  // ↳ Bietet „Zu den Haushalten“ als Aktion an
+        foreach(var b in V.Buyers){  // ↳ Verarbeitet jedes b aus V.Buyers
+            int bid=b.Id;  // ↳ Initialisiert bid mit b.Id
+            TabButton(170+156*(bid-2),240,150,40,b.Name,()=>{budgetHousehold=bid;demandPage=0;},budgetHousehold==bid,size:16,control:"Haushaltsbuch "+bid);  // ↳ Ruft TabButton auf
+        }  // ↳ Ende von Schleife über V.Buyers
+
+        // Seven days of the household.
+        Box(170,296,618,486,Leaf,14);  // ↳ Ruft Box auf
+        T($"{a.Name}   /   {Valley.Occupation(id)}",190,330,390,19,Ink,false,true);  // ↳ Ruft T auf
+        T("Etat "+Euro.Show(a.Wallet),586,330,182,19,Green,false,true,true);  // ↳ Ruft T auf
+        ShownBudget=null;  // ↳ Entfernt den zuletzt gezeigten Vergleich beim Zurückschalten.
+        if(comparingBudget)BudgetWeeks(id);else BudgetDays(id);  // ↳ Erhält rechts den direkten Zugang zu Nachfrage und Tourplanung.
 
         // What the village would buy today.
         Box(806,240,622,542,Leaf,14);  // ↳ Ruft Box auf

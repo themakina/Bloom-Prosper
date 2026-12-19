@@ -468,7 +468,18 @@ static class RuleTests  // ↳ Definiert die Klasse RuleTests
         close=v.Finish();Check(close.Ok,close.Message);v=Reload(v);  // ↳ Setzt close auf v.Finish()
         v.CheckRules();  // ↳ Ruft v.CheckRules auf
         Check(v.Deal!.Next-v.F.Day==1&&v.DealStock(k,q.Grade)>=q.Units&&Today(v)==0,"Mit genug Ware still");  // ↳ Prüft „Mit genug Ware still“
-        return "fehlende Vertragsware zwei Tage vor der Lieferung gemeldet, ohne Buchung, mit genug Ware still";  // ↳ Liefert "fehlende Vertragsware zwei Tage vor der…
+        var daily=Valley.Create(263);  // ↳ Dieselbe Regel muss auch aufeinanderfolgende Abholabende unterscheiden.
+        Check(daily.AddRule("deal",0).Ok,"Warnung am Abholtag");  // ↳ Auch bei täglicher Lieferung zählt erst der fällige Termin.
+        var first=daily.DealQuote(k,new(2,1));  // ↳ Die erste Lieferung kann noch aus dem heutigen Vorrat bedient werden.
+        FarmFixtures.Stock(daily,k,first.Units);  // ↳ Ein einziger Termin ist im Lager gedeckt.
+        Check(daily.SignDeal(daily.DealQuote(k,first.Schedule)).Ok,"Zwei aufeinanderfolgende Abholungen");  // ↳ Nimmt die aktualisierte Vorschau nach Einlagerung an.
+        while(daily.F.Day<first.First)Check(daily.Finish().Ok,"Tage vor der ersten Abholung");  // ↳ Im Vorlauf ist noch nichts fällig.
+        Check(daily.CheckRules()==0&&daily.RuleLog.Count==0&&daily.Finish().Ok,"Erste Abholung ohne Warnung");  // ↳ Vorhandene Ware vermeidet die erste Meldung.
+        daily=Reload(daily);daily.CheckRules();daily.CheckRules();  // ↳ Auch die erneute Prüfung darf keine zweite Meldung erzeugen.
+        Check(daily.Deal is {Done:1} active&&active.Next==daily.F.Day&&daily.RuleLog.Count==1&&daily.RuleLog[0].Day==first.Last&&  // ↳ Nur der zweite Abend ist ungedeckt.
+            daily.RuleLog[0].Text.Contains("heute Abend")&&daily.Finish().Ok,"Warnung am zweiten Abholabend");  // ↳ Der Hinweis lässt den echten Abschluss unverändert zu.
+        Check(daily.Deal==null&&daily.CheckRules()==0&&daily.RuleLog.Count==1,"Keine Warnung nach Ablauf");  // ↳ Ab morgen ist keine Lieferzusage mehr offen.
+        return "fehlende Vertragsware zwei Tage vorher und bei täglicher Abholung am zweiten Abend gemeldet, ohne Buchung, mit genug Ware still";  // ↳ Hält den Vergleich mit der täglichen Folge fest.
     }  // ↳ Ende von Deal
     static Valley Night(Valley v){Check(v.Finish().Ok,"Nacht");v.FlushNotes();return Reload(v);}  // ↳ Definiert Night mit Rückgabetyp Valley
     // Bis zur nächsten vollen Stunde. Danach hat jede Regel genau einmal geprüft.

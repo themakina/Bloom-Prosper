@@ -5,7 +5,37 @@ static class VillageTests  // ↳ Definiert die Klasse VillageTests
     static void Check(bool ok,string detail){  // ↳ Definiert die Aktion Check
         if(!ok)throw new InvalidOperationException("Ortsprobe · "+detail);  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !ok
     }  // ↳ Ende von Check
+    internal static void VisitFrames(){  // ↳ BP-024.06 · Vergleicht echte Aufbrüche im Dorf bei gleichem Zeitfortschritt.
+        static bool Near(double a,double b)=>Math.Abs(a-b)<1e-6;  // ↳ Verwendet dieselbe Rundungsgrenze wie die Bildratenprobe.
+        var reference=Valley.Create(6);  // ↳ Bei diesem Hof fällt der Heimweg vom Markt unmittelbar nach Minute 450 an.
+        double[] frames=[1,1d/15,1d/60];  // ↳ Prüft ganze Sekunden sowie zwei Bildraten gegen einen ungeteilten Aufruf.
+        var farms=frames.Select(_=>Valley.Create(6)).ToArray();  // ↳ Die Höfe starten mit demselben Tagesplan.
+        double elapsed=0;  // ↳ Alle Zeitangaben beziehen sich auf den unveränderten Start an Tag eins um sieben Uhr.
+        foreach(double stop in new[]{30.25,31.25,35.25,600,1019.75,1020.25}){  // ↳ Erfasst Pause, Rückweg, Ankunft und beide Seiten der Mitternacht.
+            reference.Advance(stop-elapsed);  // ↳ Der Vergleichshof erhält den gesamten Abschnitt auf einmal.
+            var visitor=reference.S.People[2];  // ↳ Der erste Haushalt hat am Markt einen Weg von mehr als acht Metern hinter sich.
+            if(stop==30.25)Check(visitor.Next==null&&visitor.Rest is >0 and <.5&&visitor.Metres>8&&!reference.Indoors(visitor),"Marktpause vor dem Heimweg");  // ↳ Der letzte Pausenanteil darf nicht verloren gehen.
+            if(stop==31.25)Check(visitor.Next!=null&&visitor.Alpha>0&&visitor.Rest==0,"Heimweg begonnen");  // ↳ Eine zusätzliche Pause darf den Haushalt nicht festhalten.
+            if(stop==35.25)Check(reference.Indoors(visitor),"Zu Hause angekommen");  // ↳ Schließt eine bloß stehen gebliebene Vergleichsfigur aus.
+            for(int i=0;i<frames.Length;i++){  // ↳ Jeder Vergleich beginnt am selben vorausgehenden Kontrollpunkt.
+                var v=farms[i];  // ↳ Die Höfe laufen ohne Rücksetzen bis über den Tageswechsel.
+                for(double left=stop-elapsed;left>1e-9;){  // ↳ Begrenzt auch den letzten Bildschritt auf genau denselben Zeitpunkt.
+                    double step=Math.Min(left,frames[i]);v.Advance(step);left-=step;  // ↳ Verwendet den normalen Spieleinstieg ohne Zeitkorrektur.
+                }  // ↳ Ende dieses Zeitabschnitts.
+                Check(v.F.Day==(stop<1020?1:2)&&Near(v.F.Minutes,(420+stop)%1440)&&Near(v.F.Played,stop),"Spielzeit oder Tageslänge verändert");  // ↳ Erwartet weiterhin eine Spielminute je Sekunde.
+                foreach(var a in v.S.People.Skip(2)){  // ↳ Prüft alle vier Haushalte, auch wenn gerade niemand einkauft.
+                    var b=reference.S.People[a.Id];  // ↳ Vergleicht denselben Haushalt zur selben Uhrzeit.
+                    Check(a.At==b.At&&a.Next==b.Next&&Near(a.Alpha,b.Alpha)&&Near(a.Metres,b.Metres)&&Near(a.Rest,b.Rest)&&  // ↳ Position, zurückgelegter Weg und Ruhezeit müssen übereinstimmen.
+                        a.Road.SequenceEqual(b.Road)&&a.Jobs.SequenceEqual(b.Jobs),$"Besuch {a.Id} nach {stop} s bei Schritt {frames[i]} s");  // ↳ Auch der verbleibende Weg muss gleich sein.
+                }  // ↳ Ende des Haushaltsvergleichs.
+                if(stop==30.25)farms[i]=Reload(v);  // ↳ Setzt einen unterbrochenen Aufenthalt nach dem Laden fort.
+            }  // ↳ Ende der Bildschritte.
+            elapsed=stop;  // ↳ Hält die bereits verstrichene Spielzeit fest.
+        }  // ↳ Ende der sechs Kontrollpunkte.
+        Console.WriteLine("OK DORFBESUCHE · vier Haushalte · Marktpause, Laden, Heimweg und Mitternacht bei ganzen Abschnitten, 1 s, 1/15 s und 1/60 s · gleiche Wege und Ruhezeiten");  // ↳ Nennt die tatsächlich geprüften Spielzustände.
+    }  // ↳ Ende der Bildratenprobe für Dorfbesuche.
     public static void Run(){  // ↳ Definiert die Aktion Run
+        VisitFrames();  // ↳ Sichert die Besuchszeiten auch in der vollständigen Ortsprobe.
         byte[] previous=File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Fixtures","Markt0209.bloomtal"));  // ↳ Initialisiert previous mit File.ReadAllBytes(Path.Combine(AppContext…
         var old=ValleyStore.Decode(previous);  // ↳ Initialisiert old mit ValleyStore.Decode(previous)
         Check(old.S.VillageEdition==0&&old.Selling&&old.F.Money==32&&old.S.Sites.All(b=>b.Kind is not ("border" or "lantern")),"Ortsstand aus 0.2.0.9");  // ↳ Prüft „Ortsstand aus 0.2.0.9“

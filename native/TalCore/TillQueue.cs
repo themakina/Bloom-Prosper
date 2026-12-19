@@ -105,7 +105,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         LeaveLine(guest.Who);  // ↳ Ruft LeaveLine mit guest.Who auf
         Revision++;  // ↳ Erhöht Revision um eins
     }  // ↳ Ende von EndGuestVisit
-    void HallTick(double dt){  // ↳ Definiert die Aktion HallTick
+    void HallTick(Span<double> atStop){  // ↳ Verwendet die verbleibende Zeit je Gast statt eines gemeinsamen Bildschritts.
         if(S.Retail is not {} shop||shop.Guests==null&&shop.Line==null&&!PlayerQueues)return;  // ↳ Beendet den Aufruf, falls S.Retail is not {} shop||shop.Guests=…
         if(shop.Guests is {} guests){  // ↳ Führt den Zweig aus, wenn shop.Guests is {} guests
             for(int i=guests.Count-1;i>=0;i--){  // ↳ Wiederholt den Schritt, solange i>=0
@@ -118,7 +118,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 if(g.Paying||g.Leaving||a.Next!=null||a.Jobs.Count>0||a.At!=Hall.Bay(g.Wanted[g.Stop]).Access)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls g.Paying||g.Leaving||a.Next!=null||a…
                 TakeFromRack(a,g,g.Wanted[g.Stop]);  // ↳ Ruft TakeFromRack auf
                 if(++g.Stop==g.Wanted.Length&&g.Basket.Count==0)g.Stop++;  // ↳ Erhöht g.Stop um eins, falls ++g.Stop==g.Wanted.Length&&g.Basket…
-                a.Rest=RackSeconds;Revision++;  // ↳ Setzt a.Rest auf RackSeconds
+                a.Rest=RackSeconds-atStop[a.Id];Revision++;  // ↳ Die Bedienzeit am Regal beginnt direkt bei der Ankunft.
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Bedingung shop.Guests is {} guests
         // Whoever walks off, pays or is called away gives up the place. The next customer moves up.
@@ -143,13 +143,19 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(line[0]!=0){  // ↳ Führt den Zweig aus, wenn line[0]!=0
             var a=S.People[line[0]];var g=GuestOf(a.Id)!;  // ↳ Initialisiert a mit S.People[line[0]]
             if(a.Next!=null||a.Jobs.Count>0||a.At!=LineCell(0))return;  // ↳ Beendet den Aufruf, falls a.Next!=null||a.Jobs.Count>0||a.At!…
-            g.Served+=dt;  // ↳ Ergänzt g.Served um dt
-            if(g.Served>=TillTime(g))PayGuest(shop,a,g);  // ↳ Ruft PayGuest auf, falls g.Served>=TillTime(g)
+            g.Served+=atStop[a.Id];  // ↳ Der Weg zur Kasse zählt nicht als Bedienung.
+            double left=Math.Min(atStop[a.Id],g.Served-TillTime(g));  // ↳ Auch bei einem geladenen Kassenstand bleibt höchstens die Zeit dieses Schritts übrig.
+            if(left>=-1e-8){  // ↳ Eine volle Bedienzeit löst genau eine Zahlung aus.
+                PayGuest(shop,a,g);  // ↳ Rechnet den Korb vor dem Aufbruch ab.
+                if(left>1e-8)Step(a,left,F.Minutes,atStop);  // ↳ Nutzt nur die nach dem Bezahlen verbleibende Zeit für den Heimweg.
+            }  // ↳ Ende der Bedienung.
         }else if(AtTill(Player)&&line.Count>1&&GuestOf(line[1]) is {} next){  // ↳ Ende von Bedingung line[0]!=0
             // A household behind an undecided customer waits for a while and then leaves without the goods.
-            next.Waited+=dt;  // ↳ Ergänzt next.Waited um dt
-            if(next.Waited<TillPatience)return;  // ↳ Beendet den Aufruf, falls next.Waited<TillPatience
-            ReturnBasket(next);  // ↳ Ruft ReturnBasket mit next auf
+            next.Waited+=atStop[next.Who];  // ↳ Erst das tatsächliche Anstehen verbraucht Geduld.
+            double left=Math.Min(atStop[next.Who],next.Waited-TillPatience);  // ↳ Bestimmt das Ende der Geduld innerhalb der tatsächlichen Wartezeit.
+            if(left< -1e-8)return;  // ↳ Vor dem Ende der Geduld bleibt der Warenkorb reserviert.
+            ReturnBasket(next);  // ↳ Gibt bei Abbruch den gesamten Warenkorb wieder frei.
+            if(left>1e-8)Step(S.People[next.Who],left,F.Minutes,atStop);  // ↳ Der Heimweg beginnt auch nach einem Abbruch ohne zusätzliches Bild.
             Say($"{S.People[next.Who].Name} wartet nicht länger und geht ohne Einkauf.");  // ↳ Ruft Say auf
         }  // ↳ Ende von Bedingung AtTill(Player)&&line…
     }  // ↳ Ende von HallTick

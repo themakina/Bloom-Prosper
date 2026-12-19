@@ -25,7 +25,7 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
     // The game thread snapshots the permitted facts, then releases the world. The model
     // cannot address other actors or propose a new amount, target, route or action.
     public Task<MindAnswer> AskLocal(BloomTicket ticket,ModelEndpoint device,MachineLoad load,  // ↳ Definiert AskLocal mit Rückgabetyp Task<MindAnswer>
-        CancellationToken token=default,MindService? service=null)  // ↳ Übernimmt token vom Typ CancellationToken
+        CancellationToken token=default,MindService? service=null,ModelTiming? timing=null)  // ↳ Übernimmt token vom Typ CancellationToken
     {  // ↳ Beginn von AskLocal
         var native=new MindAnswer(ticket.Code,ticket.State.Native,"direct",ReplyKind.Native){  // ↳ Initialisiert native mit ein neues Objekt vom Typ MindAnswer
             Session=Session,State=ticket.Seal};  // ↳ Setzt Session auf Session
@@ -35,7 +35,11 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
         if(policy.Mode<Assistance.Analysis||policy.Permission<Authority.Propose||ticket.Spec.Right==Authority.Read)return Fallback(ReplyKind.Native);  // ↳ Liefert Fallback(ReplyKind.Native), falls policy.Mode<Assistance.Analysis||policy…
         if(!device.Enabled||!device.Valid()||OperatingSystem.IsBrowser())return Fallback(ReplyKind.Inactive);  // ↳ Liefert Fallback(ReplyKind.Inactive), falls !device.Enabled||!device.Valid(…
         int budget=load.Budget(device,policy.Tier);  // ↳ Initialisiert budget mit load.Budget(device,policy.Tier)
-        if(budget==0)return Task.FromResult(native with{Kind=ReplyKind.Budget,Reason=load.Limit(device)});  // ↳ Liefert Task.FromResult(native with{Kind=ReplyKind…, falls budget==0
+        if(budget==0){  // ↳ Die Lastsperre greift schon vor der Einreihung
+            var limit=load.Restriction(device);  // ↳ Trennt den festen Namen der Ressource von der Anzeige für das Gerät
+            if(timing!=null)timing.Resource=limit.Resource;  // ↳ Übernimmt weder Gerätewerte noch Freitext
+            return Task.FromResult(native with{Kind=ReplyKind.Budget,Reason=limit.Message});  // ↳ Erhält die bisherige Begründung im Fenster
+        }  // ↳ Ende der Lastsperre
         if(token.IsCancellationRequested)return Fallback(ReplyKind.Cancelled);  // ↳ Ein vor dem Versand zurückgezogener Auftrag scheitert nicht am Rechenbudget
         var ids=ticket.State.Options.Select(o=>o.Id).ToArray();  // ↳ Initialisiert ids mit ein Array aus ticket.State.Options.Select(o=>o.Id)
         var input=ticket.Ask;  // ↳ Initialisiert input mit ticket.Ask
@@ -56,7 +60,7 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
         if(Encoding.UTF8.GetByteCount(context)>budget*2)  // ↳ Liefert Task.FromResult(native with{Kind=ReplyKind…, falls Encoding.UTF8.GetByteCount(context…
             return Task.FromResult(native with{Kind=ReplyKind.Budget,Reason="Auftrag größer als das Rechenbudget"});  // ↳ Liefert Task.FromResult(native with{Kind=ReplyKind…
         return (service??MindService.Shared).Enqueue(new(context,ids,budget,ticket.Spec.Priority,device){Action=ticket.Spec.Id,Brief=ticket.Spec.Brief},  // ↳ Liefert (service??MindService.Shared).Enqueue(new…
-            Session,input.Actor,native,token);  // ↳ Übergibt Session
+            Session,input.Actor,native,token,timing:timing);  // ↳ Übergibt Session
     }  // ↳ Ende von AskLocal
     public Result ApplyAnswer(BloomTicket ticket,MindAnswer answer){  // ↳ Definiert ApplyAnswer mit Rückgabetyp Result
         if(answer.Session!=Session||answer.State!=ticket.Seal||answer.Ticket!=ticket.Code||answer.Kind==ReplyKind.Stale||  // ↳ Liefert Result.No("Fremde oder veraltete Antwort."…, falls answer.Session!=Session||answer.State!…

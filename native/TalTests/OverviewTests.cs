@@ -78,7 +78,7 @@ static class OverviewTests  // ↳ Definiert die Klasse OverviewTests
         var risk=weeks.FirstOrDefault(w=>w.Stock+w.Growing<w.Required)??weeks.FirstOrDefault(w=>w.Stock<w.Required);  // ↳ Ermittelt die erste gefährdete Zeile unabhängig vom ausgegebenen Saldo.
         if(risk==null)return line.Target=="freight"&&line.Level==(v.ShortageOn(v.F.Day)!=null?1:0)&&  // ↳ Ohne Warnung bleibt der bisherige Lieferplan erreichbar.
             line.Value==transit+(v.Deal!=null?$", Vertragslieferung an Tag {v.Deal.Next}":"")&&line.Cause.EndsWith('.');  // ↳ Bezieht die nächste gedeckte Vertragslieferung ein.
-        return line.Value.StartsWith(transit,StringComparison.Ordinal)&&line.Value.Contains($"Woche {risk.Week}, Tag {risk.Day}")&&line.Target=="deal"&&  // ↳ Prüft die Zuordnung zum richtigen Abholabend.
+        return line.Value.StartsWith(transit,StringComparison.Ordinal)&&line.Value.Contains($"{(v.Deal!.Schedule.Weekly?"Woche":"Termin")} {risk.Week}, Tag {risk.Day}")&&line.Target=="deal"&&  // ↳ Prüft die Zuordnung zum richtigen Abholabend.
             line.Level==(risk.Balance<0&&risk.Day<=v.F.Day+Valley.DealLead?2:1)&&line.Cause.Contains($"{risk.Required}")&&  // ↳ Nur eine bald fällige ungedeckte Menge ist wichtig.
             (risk.Balance<0?line.Cause.Contains($"{-risk.Balance} von {risk.Required} fehlen"):line.Cause.Contains("einlagern"));  // ↳ Meldet die fehlende Menge oder die nötige Ernte.
     }  // ↳ Ende der Lieferzeile.
@@ -133,7 +133,7 @@ static class OverviewTests  // ↳ Definiert die Klasse OverviewTests
         FarmFixtures.Stock(pantry,"jam",jam.Need);  // ↳ Deckt sämtliche Abholabende aus dem Haus.
         Check(pantry.SignDeal(pantry.DealQuote("jam")).Ok,"Vertrag mit haltbarem Lager");  // ↳ Verwendet die aktuelle Vorschau nach dem Einlagern.
         var safe=pantry.Overview().Single(l=>l.Key=="freight");  // ↳ Bei voller Abdeckung hat der Lieferplan wieder Vorrang.
-        Check(safe.Target=="freight"&&safe.Level==0&&safe.Cause.Contains("alle offenen Vertragswochen"),"Vertrag vollständig gedeckt");  // ↳ Vermeidet eine Warnung ohne Lücke.
+        Check(safe.Target=="freight"&&safe.Level==0&&safe.Cause.Contains("alle offenen Abholungen"),"Vertrag vollständig gedeckt");  // ↳ Vermeidet eine Warnung ohne Lücke.
         Same(pantry,"mit vollständiger Deckung");  // ↳ Auch die ruhige Ansicht bleibt beim Laden erhalten.
         var last=Valley.Create(263);  // ↳ Verwendet einen eigenen Vertrag, dessen letzte Woche auf die Ernte angewiesen ist.
         last.F.Money=200;  // ↳ Hält den Hof nach den ersten drei Ausfällen zahlungsfähig.
@@ -300,6 +300,11 @@ static class OverviewTests  // ↳ Definiert die Klasse OverviewTests
         var lines=v.Overview();  // ↳ Initialisiert lines mit v.Overview()
         var team=Team();looks+=team.looks;  // ↳ Initialisiert team mit Team()
         var ripe=Ripening();looks+=ripe.looks;  // ↳ Initialisiert ripe mit Ripening()
+        var shortDeal=Valley.Create(263);var terms=shortDeal.DealQuote("tomato",new(3,2));  // ↳ Drei kurze Abstände dürfen nicht als Wochen erscheinen.
+        FarmFixtures.Stock(shortDeal,"tomato",terms.Units);Check(shortDeal.SignDeal(shortDeal.DealQuote("tomato",terms.Schedule)).Ok,"Kurzer Vertrag");  // ↳ Nur die erste Lieferung ist gedeckt.
+        var freight=shortDeal.Overview().Single(l=>l.Key=="freight");  // ↳ Der nächste Engpass gehört zum zweiten Abholtermin.
+        Check(freight.Value.Contains($"Termin 2, Tag {terms.First+2}")&&FreightLine(shortDeal,freight),"Lieferabstand in der Übersicht");  // ↳ Gleiche Ware darf nicht zweimal zur Deckung beitragen.
+        Same(shortDeal,"mit kurzem Lieferabstand");  // ↳ Das Hofbuch bleibt nach dem Laden konsistent.
         string deal=SupplyContract();  // ↳ Initialisiert deal mit SupplyContract()
         var garden=FarmFixtures.RadishGarden(g=>Work(g,Result.Yes("Beetauftrag angenommen")));  // ↳ Drei echte Beete teilen sich denselben Platz.
         int offset=0;foreach(var bed in garden.F.Tiles)bed.Age=bed.Definition.Days-offset++;  // ↳ Eine Ernte je Tag.
