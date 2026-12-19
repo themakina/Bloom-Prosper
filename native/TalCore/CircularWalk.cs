@@ -112,7 +112,7 @@ public sealed record CircularWalk(Cell Start,Cell End,int Radius,int Width,bool 
 
     // Schneide jedes schmale Wegstück an Feldgrenzen. Teilabriss entfernt nur
     // das ausgewählte Stück. Nachbarfelder haben an der Naht die gleiche Höhe.
-    static void Cut(Draft surface,Corner[] strip){  // ↳ Zerlegt einen Wegstreifen an den Grenzen der berührten Felder.
+    void Cut(Draft surface,Corner[] strip){  // ↳ Behält beim Zerlegen die Koordinatenart dieses Wegs bei.
         var lo=strip.Select(p=>p.At).Aggregate(Vector2.Min);  // ↳ Ermittelt lo für Cut.
         var hi=strip.Select(p=>p.At).Aggregate(Vector2.Max);  // ↳ Ermittelt hi für Cut.
         for(int z=(int)Math.Floor(lo.Y);z<hi.Y;z++)  // ↳ Steuert die Schleife mit int z=(int)Math.Floor(lo.Y);z<hi.Y;z++)
@@ -131,7 +131,7 @@ public sealed record CircularWalk(Cell Start,Cell End,int Radius,int Width,bool 
                 list.Add(Array.AsReadOnly(poly));  // ↳ Ruft list.Add auf.
             }  // ↳ Ende von Cut
     }  // ↳ Ende von Cut
-    static Corner[] Clip(Corner[] polygon,bool across,int boundary,bool greater){  // ↳ Schneidet eine Kontur an einer Feldkante und erhält das Höhenprofil.
+    Corner[] Clip(Corner[] polygon,bool across,int boundary,bool greater){  // ↳ Begrenzt neue Wegenden und lässt die Flächen alter Speicherstände unverändert.
         if(polygon.Length==0)return [];  // ↳ Prüft die Bedingung (polygon.Length==0)return [];
         float Delta(Corner c)=>((across?c.At.X:c.At.Y)-boundary)*(greater?1:-1);  // ↳ Deklariert float Delta
         var prev=polygon[^1];float a=Delta(prev);  // ↳ Ermittelt prev für Delta.
