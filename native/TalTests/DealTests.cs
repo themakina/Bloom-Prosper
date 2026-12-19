@@ -191,7 +191,77 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         }  // ↳ Ende der drei Varianten.
     }  // ↳ Ende der Abholprobe.
 
+    static void PickupProof(){  // ↳ Den tatsächlichen Leser mit einzeln geänderten Vertragsfeldern prüfen.
+        const string k="radish";  // ↳ Vier Lieferungen mit überschaubarer Stückzahl.
+        var v=Valley.Create(263);  // ↳ Jede Variante beginnt mit derselben Unterschrift.
+        var q=v.DealQuote(k);  // ↳ Alle Beträge aus dem normalen Angebot beziehen.
+        Good(v.SignDeal(q));  // ↳ Die erste Abholung liegt noch in der Zukunft.
+        static byte[] Changed(Valley farm,Action<SupplyDeal> change){  // ↳ Nur eine Kopie des Vertrages ändern und alle echten Tagesbücher erhalten.
+            string Text(SupplyDeal d)=>System.Text.Json.JsonSerializer.Serialize(d,Data.Json);  // ↳ Das bestehende Speicherformat verwenden.
+            var raw=ValleyStore.Encode(farm);  // ↳ Erst vom gültigen Hof ausgehen.
+            var copy=ValleyStore.Decode(raw).Deal!;  // ↳ Unabhängige Belegliste und Zähler laden.
+            change(copy);  // ↳ Den jeweiligen Widerspruch erzeugen.
+            return MigrationTests.Edit(raw,Text(farm.Deal!),Text(copy),"BPTAL02\n");  // ↳ Die fachliche Ladeprüfung erreichen.
+        }  // ↳ Ende der Kopie.
+        static void Deny(Valley farm,Action<SupplyDeal> change,string why){  // ↳ Nur der erwartete Vertragsfehler belegt die Gegenprobe.
+            var bytes=Changed(farm,change);  // ↳ Vor dem Versuch die Änderung überprüfen lassen.
+            try{ValleyStore.Decode(bytes);}  // ↳ Der echte Ladevorgang muss den Widerspruch erkennen.
+            catch(InvalidDataException e)when(e.Message.Contains("(Liefervertrag)")){return;}  // ↳ Andere Lesefehler dürfen die Probe nicht bestehen.
+            throw new Exception("Abholung trotz Widerspruch · "+why);  // ↳ Die genaue Lücke benennen.
+        }  // ↳ Ende der Leseprobe.
+        static void Reprice(SupplyDeal d,decimal basis){  // ↳ Alle abhängigen Felder zusammen mit einer falschen Preisgrundlage ändern.
+            var rate=d.Rate!;  // ↳ Den tatsächlichen Käufer und den gebundenen Aufschlag beibehalten.
+            decimal unit=ValleyDirector.RewardFor(Euro.Round(basis),1,Valley.Content.Buyers[d.Buyer],rate.Relations);  // ↳ Die normale Vertragsgüte und die gemeinsame Stückrechnung verwenden.
+            d.Rate=rate with{Basis=basis,Unit=unit};d.Price=unit*d.Units;  // ↳ Auch der ausgerechnete Betrag soll zum falschen Ansatz passen.
+            d.Penalty=Euro.Round(d.Price*Valley.DealPenaltyShare);d.Bonus=Euro.Round(d.Price*Valley.DealWeeks*Valley.DealBonusShare);  // ↳ Keine Ablehnung wegen veralteter Folgepreise.
+        }  // ↳ Ende der gemeinsamen Preisänderung.
+        Deny(v,d=>Reprice(d,Valley.Content.Goods[k].Base),"Grundpreis statt Saisonpreis");  // ↳ Der Markt war bei der Unterschrift eingeschaltet.
+        var flat=Valley.Create(263);flat.F.Options.Market=false;  // ↳ Bei deaktiviertem Markt ist genau dieser Grundpreis zulässig.
+        Good(flat.SignDeal(flat.DealQuote(k)));flat.F.Options.Market=true;  // ↳ Eine spätere Änderung darf den Preis nicht neu bestimmen.
+        Check(Reload(flat).Deal!.Rate is {Market:false,Gap:0},"Grundpreis bei später aktiviertem Markt");  // ↳ Erhalten bleibt der Schalter des Abschlusstages.
+        Deny(flat,d=>Reprice(d,v.Deal!.Rate!.Basis),"Saisonpreis ohne Markt");  // ↳ Der heutige Markt kann den damaligen Grundpreis nicht verdrängen.
+        var rain=Valley.Create(263);rain.F.Forecast="rain";Good(rain.Finish());  // ↳ Den Regentag ohne regionalen Engpass erreichen.
+        Good(rain.SignDeal(rain.DealQuote("lettuce")));  // ↳ Salat hatte früher einen eigenen Regenaufschlag.
+        Check(Reload(rain).Deal!.Rate is {Market:true,Gap:0},"Regen ohne Knappheit");  // ↳ Ohne Engpass ist keine zusätzliche Marktprämie belegt.
+        Deny(rain,d=>Reprice(d,d.Rate!.Basis*1.12m),"Regenprämie im Neuvertrag");  // ↳ Ein erfundener Engpass darf den früheren Aufschlag nicht verdecken.
+        var wet=Valley.Create(263);Good(wet.SetChainRules(0,2,0));  // ↳ Bei Dauerregen kann eine tatsächliche Knappheit entstehen.
+        for(int i=0;i<5;i++){wet.F.Forecast="rain";Good(wet.Finish());}  // ↳ Die Versorgungslücke über den regulären Tageswechsel erreichen.
+        int gap=wet.Scarcity("lettuce");Good(wet.SignDeal(wet.DealQuote("lettuce")));  // ↳ Den Markt bei Vertragsabschluss festhalten.
+        Check(gap>0&&Reload(wet).Deal!.Rate!.Gap==gap,"Echte Knappheit im Vertrag");  // ↳ Die zulässige Prämie für einen realen Engpass bleibt erhalten.
+        Deny(wet,d=>d.Rate=d.Rate! with{Gap=0},"Knappheitsbeleg gelöscht");  // ↳ Der Kurs darf bei gleicher Nachfrage nicht einfach ohne seine Grundlage weiterlaufen.
+        var legacy=ValleyStore.Decode(Changed(v,d=>d.Rate=null));  // ↳ Frühere Verträge haben weder Preisbeleg noch Wochenbelege.
+        var priced=ValleyStore.Decode(Changed(v,d=>d.Rate=d.Rate! with{Market=null}));  // ↳ Auch das Zwischenformat mit Preisbeleg ohne Wochenbelege prüfen.
+        foreach(var farm in new[]{v,legacy,priced}){  // ↳ Derselbe Termin gilt auch für beide früheren Festzusagen.
+            Deny(farm,d=>{d.Done=3;d.Next+=3*Valley.DealEvery;},"Drei Wochen vor dem ersten Termin");  // ↳ Ein einziger echter Abend reicht nicht zum Bonus.
+            var current=Reload(farm);  // ↳ Alle Versuche unabhängig voneinander fortsetzen.
+            Until(ref current,q.First);  // ↳ Der heutige Termin bleibt bis zum Abend offen.
+            var paid=Reload(current);  // ↳ Derselbe Abend mit vorrätiger Ware muss für beide Vertragsarten buchbar sein.
+            Supply(paid,k,q.Units,1);Good(paid.Finish());paid=Reload(paid);  // ↳ Die fällige Menge im Haus bereitstellen und tatsächlich abholen lassen.
+            Check(paid.Deal is {Done:1,Missed:0}&&Booked(paid,"Lieferungen",true)==q.Price,"Bezahlte erste Woche");  // ↳ Altverträge brauchen keinen nachträglichen Beleg.
+            if(paid.Deal!.Rate?.Market!=null){  // ↳ Bei neuen Abschlüssen müssen Einzelmengen und Gutschriften unverändert bleiben.
+                var receipt=paid.Deal.Pickups!.Single();  // ↳ Den echten Beleg der ersten Lieferung verwenden.
+                Deny(paid,d=>d.Pickups=d.Pickups!.SetItem(0,receipt with{Units=q.Units-1}),"Teillieferung");  // ↳ Die letzte fehlende Einheit darf nicht zählen.
+                Deny(paid,d=>d.Pickups=d.Pickups!.SetItem(0,receipt with{Paid=q.Price+.01m}),"Zahlung um einen Cent verändert");  // ↳ Der gebuchte Betrag bleibt centgenau gebunden.
+            }  // ↳ Ende der bezahlten Variante.
+            current.F.Money=1.23m;  // ↳ Die erste Strafe ist durch die tatsächlich verfügbare Kasse begrenzt.
+            Good(current.Finish());current=Reload(current);  // ↳ Der fehlende Vorrat führt zur ersten verpassten Lieferung.
+            Check(current.Deal is {Done:0,Missed:1}&&Booked(current,"Vertragsstrafe",false)==1.23m,"Teilstrafe");  // ↳ Die Teilstrafe ist trotzdem ein Ausfall.
+            Deny(current,d=>{d.Done=1;d.Missed=0;},"Ausfall als Erfolg");  // ↳ Der nächste Termin bleibt beim Tausch unverändert.
+            if(current.Deal!.Rate?.Market==null){Check(current.Deal.Pickups==null,"Keine erfundenen Altbelege");continue;}  // ↳ Für Altverträge liefern nur die Tagesbücher Grenzen.
+            var slip=new DealPickup(q.First,0,0,1.23m);  // ↳ Der erste echte Beleg muss der Teilstrafe entsprechen.
+            Check(current.Deal.Pickups is [var one]&&one==slip,"Abholbeleg bei knapper Kasse");  // ↳ Kein Stück und keine Auszahlung beim Ausfall.
+            Deny(current,d=>d.Pickups=null,"Fehlender Beleg");  // ↳ Ohne den fälligen Beleg darf der Neuvertrag nicht fortgesetzt werden.
+            Deny(current,d=>d.Pickups=d.Pickups!.Add(slip),"Doppelter Beleg");  // ↳ Dieselbe Woche bleibt einmalig.
+            Deny(current,d=>d.Pickups=d.Pickups!.SetItem(0,slip with{Day=q.First+1}),"Abholtag");  // ↳ Ein verschobener Tag zählt nicht.
+            Deny(current,d=>d.Pickups=d.Pickups!.SetItem(0,slip with{Fee=0}),"Teilstrafe fehlt");  // ↳ Die bezahlte Strafe steht unabhängig im Tagesbuch.
+            Deny(current,d=>{d.Done=1;d.Missed=0;d.Pickups=d.Pickups!.SetItem(0,new(q.First,q.Units,q.Price,0));},"Erfundene Abholung samt Beleg");  // ↳ Der richtige Vertragspreis beweist keine Lieferung.
+            current.Deal.Pickups=null;Reject(current);  // ↳ Auch im laufenden Spiel bleibt der Abholbeleg fest.
+            Check(!current.Finish().Ok,"Tagesabschluss ohne Beleg");  // ↳ Der Austausch wird vor einer weiteren Abrechnung gestoppt.
+        }  // ↳ Ende des Vergleichs mit dem Altvertrag.
+    }  // ↳ Ende der Abholgegenproben.
+
     public static void Run(){  // ↳ Definiert die Aktion Run
+        PickupProof();  // ↳ Die Belege getrennt von der fachlichen Vierwochenprobe prüfen.
         Expiry();  // ↳ Prüft die Haltbarkeit vor der nächsten Abholung.
         HarvestTime();  // ↳ Prüft Hinweg, Arbeit und Rücktransport am Abholtag.
         MidnightPickup();  // ↳ Vergleicht den freien Bestand mit der tatsächlich ausgelieferten Güte am Tageswechsel.
@@ -256,10 +326,14 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         for(int week=0;week<4;week++){  // ↳ Wiederholt den Schritt, solange week<4
             Until(ref v,again.First+7*week);  // ↳ Ruft Until auf
             Supply(v,k,again.Units,1);  // ↳ Ruft Supply auf
-            Good(v.Finish());v=Reload(v);  // ↳ Ruft Good mit v.Finish() auf
+            if(week==3)v.Advance((1440-v.F.Minutes+.1)/Valley.ClockRate);  // ↳ Den letzten Termin über die laufende Uhr statt über den Tagesabschluss abrechnen.
+            else Good(v.Finish());  // ↳ Die ersten drei Abende bleiben manuelle Abschlüsse.
+            v=Reload(v);  // ↳ Die gespeicherten Abholungen bis zum Bonus weiterverwenden.
+            if(week<3)Check(v.Deal!.Pickups is {} slips&&slips.Count==week+1&&slips[week]==new DealPickup(v.F.Day-1,again.Units,again.Price,0),"Bezahlte Woche "+(week+1));  // ↳ Nur die abgerechneten Wochen bleiben bis zur vierten Abholung erhalten.
         }  // ↳ Ende von Zählschleife
         Check(v.Deal==null&&Booked(v,"Vertragsbonus",true)==again.Bonus&&Booked(v,"Lieferungen",true)==again.Price&&  // ↳ Prüft „Bonus nach vier Lieferungen“
             v.F.World.Memory[^1].Contains("erfüllt"),"Bonus nach vier Lieferungen");  // ↳ Sucht "erfüllt" in v.F.World.Memory[^1]
+        Console.WriteLine("OK ABHOLBELEGE · Markt bei Abschluss, Regentag und belegter Engpass · kein Vorgriff und kein vertauschter Ausfall bei beiden Altformaten und bei Neuabschluss · 1,23 € Teilstrafe · drei Wochenbelege · vierte Abholung mit und ohne Bonus");  // ↳ Erst nach den beiden vollständigen Vertragsverläufen bestätigen.
         Console.WriteLine($"OK LIEFERVERTRAG · {again.Units} × Tomate je Woche für {Euro.Show(q.Price)} · Machbarkeit aus Lager und Beeten · Wasserbedarf am Stichtag trotz Morgenregen · zwei Reststücke vor Woche zwei verdorben · Ernte und Rückweg vor Mitternacht · Fristen 0, −10, −20, 0 · erste Lücke Woche 2 · überholte Deckung ohne Buchung abgewiesen · Güte, Verderb und konkurrierende Reservierungen · Mitternacht mit Imbiss, Ersatz und Abbruch · "+  // ↳ Bestätigt die Fristenprobe und den Schutz des Eigenverbrauchs am Abholabend.
             $"Abholung in niedrigster passender Güte · Strafe {Euro.Show(q.Penalty)} bei fehlender Lieferung · Bonus nach vier Lieferungen · "+  // ↳ Ergänzt die Argumente von Console.WriteLine
             "Speichern, Laden und fünf gefälschte Stände · Restplan nach Lieferung und Ausfall nur für Woche 3 und 4");  // ↳ Bestätigt die offenen Fristen auch nach dem Laden.

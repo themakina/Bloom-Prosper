@@ -1,3 +1,4 @@
+using System.Collections.Immutable;  // ↳ Bereits abgerechnete Wochen können nicht nachträglich in der Liste überschrieben werden.
 using System.Text.Json.Serialization;  // ↳ Lässt ältere Verträge ohne Beleg unverändert.
 using Bloom;  // ↳ Importiert Bloom
 using static Bloom.Result;  // ↳ Importiert Bloom.Result
@@ -11,13 +12,18 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // bleiben davon getrennt. Menge, Laufzeit, Vorlauf, Strafe und Bonus sind Spielannahmen.
 // Der bei der Unterschrift geltende Marktansatz und der damalige Kundenaufschlag bleiben unabhängig
 // von späteren Tagespreisen und weiteren Lieferungen erhalten. Die Zusage gilt für den einzelnen Artikel.
-public sealed record DealRate(string Buyer,string K,int Grade,int Signed,decimal Basis,int Relations,decimal Unit);  // ↳ Bewahrt den vereinbarten Stückpreis samt seinen Grundlagen.
+public sealed record DealRate(string Buyer,string K,int Grade,int Signed,decimal Basis,int Relations,decimal Unit){  // ↳ Bewahrt den vereinbarten Stückpreis samt seinen Grundlagen.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public bool? Market {get;init;}  // ↳ Ohne Angabe gilt der frühere Festpreisbeleg vor Einführung der Abholnachweise.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Gap {get;init;}  // ↳ Die tatsächliche Knappheit bei Unterschrift von einem früheren Regenzuschlag unterscheiden.
+}  // ↳ Ende des Preisbelegs.
+public readonly record struct DealPickup(int Day,int Units,decimal Paid,decimal Fee);  // ↳ Hält die tatsächlich abgeholte Menge, Auszahlung und einbehaltene Strafe getrennt fest.
 
 public sealed class SupplyDeal  // ↳ Definiert die Klasse SupplyDeal
 {  // ↳ Beginn von SupplyDeal
     public string Buyer="",K="";  // ↳ Legt Buyer, K vom Typ string an
     public int Units,Grade=1,Signed,Next,Done,Missed;  // ↳ Legt Units, Grade, Signed, Next, Done, Missed vom Typ int an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public DealRate? Rate;  // ↳ Vor diesem Beleg vereinbarte Preise bleiben Festpreise.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public ImmutableList<DealPickup>? Pickups;  // ↳ Nur für abgeschlossene Wochen eines noch laufenden Neuvertrags.
     public decimal Price,Penalty,Bonus;  // ↳ Legt Price, Penalty, Bonus vom Typ decimal an
 }  // ↳ Ende von SupplyDeal
 
@@ -49,10 +55,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public const int DealWeeks=4,DealEvery=7,DealLead=3;  // ↳ Legt DealWeeks, DealEvery, DealLead vom Typ int an
     public const decimal DealPenaltyShare=.25m,DealBonusShare=.1m;  // ↳ Legt DealPenaltyShare, DealBonusShare vom Typ decimal an
     readonly record struct DealStamp(string Buyer,string K,int Units,int Grade,int Signed,int Next,int Done,int Missed,  // ↳ Bindet Vertrag und bereits abgerechnete Termine an diesen Hof.
-        decimal Price,decimal Penalty,decimal Bonus,DealRate? Rate);  // ↳ Vergleicht auch bei früheren Verträgen alle Festbeträge.
+        decimal Price,decimal Penalty,decimal Bonus,DealRate? Rate,ImmutableList<DealPickup>? Pickups);  // ↳ Bindet neben den Festbeträgen die unveränderlichen Abholbelege.
     DealStamp? confirmedDeal;  // ↳ Wird nur beim Laden, bei Unterschrift und nach regulärer Abrechnung gesetzt.
     DealStamp? DealState()=>S.Deal is {} d?new(d.Buyer,d.K,d.Units,d.Grade,d.Signed,d.Next,d.Done,d.Missed,  // ↳ Liest den Vertrag ohne Änderung an Ware und Geld.
-        d.Price,d.Penalty,d.Bonus,d.Rate):null;  // ↳ Ohne Vertrag gibt es keine Bindung.
+        d.Price,d.Penalty,d.Bonus,d.Rate,d.Pickups):null;  // ↳ Beim Austausch der Belegliste verliert die Abrechnung ihre Freigabe.
     internal bool DealIntact=>confirmedDeal==DealState();  // ↳ Eine gemeinsame Änderung der Felder darf die ursprüngliche Zusage nicht ersetzen.
     public SupplyDeal? Deal=>S.Deal;  // ↳ Deal liefert S.Deal
 
@@ -172,7 +178,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         S.Deal=new(){Buyer=now.Buyer,K=now.K,Units=now.Units,Grade=now.Grade,Signed=F.Day,Next=now.First,  // ↳ Setzt S.Deal auf eine neue Instanz mit ()
             Price=now.Price,Penalty=now.Penalty,Bonus=now.Bonus,  // ↳ Fixiert die erneut geprüften Beträge.
             Rate=new(now.Buyer,now.K,now.Grade,F.Day,Game.MarketBasis(now.K),F.World.Relations.GetValueOrDefault(now.Buyer),  // ↳ Hält den tatsächlichen Kurs vor Güte und Aufschlag fest.
-                now.Price/now.Units)};  // ↳ Die Zusage rundet vor der Multiplikation mit der Stückzahl.
+                now.Price/now.Units){Market=F.Options.Market,Gap=F.Options.Market?Scarcity(now.K):0}};  // ↳ Ab diesem Abschluss ist zu jeder abgerechneten Woche ein Einzelbeleg erforderlich.
         confirmedDeal=DealState();  // ↳ Schützt die neue Zusage bis zum nächsten regulären Termin.
         string name=Content.Buyers[now.Buyer].Name;  // ↳ Initialisiert name mit Content.Buyers[now.Buyer].Name
         ValleyDirector.Note(F.World,$"Tag {F.Day}: Liefervertrag mit {name} über {DealWeeks} × {now.Units} {Content.Goods[now.K].Name}.");  // ↳ Ruft ValleyDirector.Note auf
@@ -193,16 +199,19 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende der Auswahl für die vollständige Wochenlieferung.
         var items=ids.GroupBy(id=>id).Select(g=>(lot:S.Lots.First(l=>l.Id==g.Key),n:g.Count())).ToArray();  // ↳ Initialisiert items mit ein Array aus ids.GroupBy(id=>id).Select(g=>(lot:S.Lots…
         var parts=items.GroupBy(x=>x.lot.Q).Select(g=>(g.Key,g.Sum(x=>x.n))).ToArray();  // ↳ Initialisiert parts mit ein Array aus items.GroupBy(x=>x.lot.Q).Select(g=>(g.Key…
+        DealPickup pickup;  // ↳ Erst die echte Buchung ergibt den Beleg für diese Woche.
         if(ids.Count==d.Units&&Game.BookDelivery(d.K,parts,d.Price).Ok){  // ↳ Führt den Zweig aus, wenn ids.Count==d.Units&&Game.BookDelivery(d…
             Receipt("Anfrage",Home.Id,Courier(new(){Buyer=d.Buyer}).Id,0,d.Price,items);  // ↳ Ruft Receipt auf
             Consume(ids);  // ↳ Ruft Consume mit ids auf
             d.Done++;  // ↳ Erhöht d.Done um eins
+            pickup=new(F.Day,ids.Count,d.Price,0);  // ↳ Nur die abgerechnete und ausgebuchte Ware zählt als Lieferung.
             ValleyDirector.Note(w,$"Tag {F.Day}: {name} holt {d.Units} × {good} ab ({Euro.Show(d.Price)}).");  // ↳ Ruft ValleyDirector.Note auf
             F.Log.Events.Add($"Liefervertrag · {name} holt {d.Units} × {good} ab   ·   +{Euro.Show(d.Price)}");  // ↳ Ergänzt $"Liefervertrag · {name} holt {d… in F.Log.Events
         }else{  // ↳ Ende von Bedingung ids.Count==d.Units&&Game…
             decimal fee=Math.Min(d.Penalty,F.Money);  // ↳ Initialisiert fee mit den kleineren Wert aus (d.Penalty,F.Money)
             if(fee>0)Pay("Vertragsstrafe",fee,d.K);  // ↳ Ruft Pay auf, falls fee>0
             d.Missed++;  // ↳ Erhöht d.Missed um eins
+            pickup=new(F.Day,0,0,fee);  // ↳ Auch ein Ausfall bei leerer Kasse hinterlässt einen Beleg.
             ValleyDirector.Note(w,$"Tag {F.Day}: Lieferung an {name} fehlt, Vertragsstrafe {Euro.Show(fee)}.");  // ↳ Ruft ValleyDirector.Note auf
             F.Log.Events.Add($"Liefervertrag · Es fehlen {d.Units-ids.Count} × {good} für {name}   ·   Strafe −{Euro.Show(fee)}");  // ↳ Ergänzt $"Liefervertrag · Es fehlen {d… in F.Log.Events
         }  // ↳ Ende von Alternativzweig
@@ -213,10 +222,31 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             ValleyDirector.Note(w,kept?$"Tag {F.Day}: Liefervertrag mit {name} erfüllt, Bonus {Euro.Show(d.Bonus)}.":  // ↳ Ruft ValleyDirector.Note auf
                 $"Tag {F.Day}: Liefervertrag mit {name} beendet, {d.Missed} von {DealWeeks} Lieferungen fehlten.");  // ↳ Ergänzt die Argumente von ValleyDirector.Note
             S.Deal=null;  // ↳ Setzt S.Deal auf null
-        }  // ↳ Ende von Bedingung d.Done+d.Missed>=DealWeeks
+        }else if(d.Rate?.Market!=null)d.Pickups=(d.Pickups??ImmutableList<DealPickup>.Empty).Add(pickup);  // ↳ Maximal drei Wochen bis zum Vertragsende, keine nachträglichen Belege für Altverträge.
         confirmedDeal=DealState();  // ↳ Erst die wirksame Abrechnung bindet den neuen Fortschritt.
         Revision++;  // ↳ Erhöht Revision um eins
     }  // ↳ Ende von DealsAtDusk
+
+    static bool ValidPickups(Farm farm,SupplyDeal d){  // ↳ Den Fortschritt getrennt vom Preis gegen die fälligen Termine und Tagesbücher prüfen.
+        int closed=d.Done+d.Missed,fulfilled=0;  // ↳ Die Zahl bestätigter Lieferungen unabhängig vom Vertragszähler ermitteln.
+        bool needsSlips=d.Rate?.Market!=null&&closed>0;  // ↳ Vor der ersten Abholung und bei Altverträgen bleibt die Liste aus.
+        if(needsSlips?d.Pickups?.Count!=closed:d.Pickups!=null)return false;  // ↳ Für jeden abgelaufenen neuen Termin genau einen Beleg verlangen.
+        for(int i=0;i<closed;i++){  // ↳ Die Reihenfolge ist fest und beginnt nach dem Vorlauf.
+            int due=d.Signed+DealLead+i*DealEvery,age=farm.Day-due;  // ↳ Auf den Abschluss des jeweiligen Abholabends zugreifen.
+            if(age<1||age>farm.Reports.Count)return false;  // ↳ Heute oder später fällige Wochen können noch nicht abgerechnet sein.
+            var log=farm.Reports[^age].Log;  // ↳ Die Speicherprüfung sichert bereits die lückenlose Reihenfolge der Tagesbücher.
+            decimal fee=log.Expense.GetValueOrDefault("Vertragsstrafe");  // ↳ Nur dieser eine Vertrag kann an diesem Abend eine Strafe auslösen.
+            if(fee>d.Penalty)return false;  // ↳ Bei knapper Kasse kann die tatsächliche Strafe kleiner oder null sein.
+            bool possible=fee==0&&log.Income.GetValueOrDefault("Lieferungen")>=d.Price&&log.Sales.GetValueOrDefault(d.K)>=d.Units;  // ↳ Eine Anfrage oder ein zusätzlicher Verkauf darf die Tagessummen erhöhen.
+            if(d.Pickups==null){if(possible)fulfilled++;continue;}  // ↳ Alte Tagesbücher liefern nur eine Obergrenze für Erfolge.
+            var slip=d.Pickups[i];  // ↳ Beim neuen Vertrag zählt die belegte Abholung und nicht die Summe fremder Verkäufe.
+            if(slip.Day!=due||slip.Fee!=fee)return false;  // ↳ Vertauschte Wochen und abweichende Strafen ablehnen.
+            if(slip.Units==0&&slip.Paid==0)continue;  // ↳ Ohne Übergabe und Auszahlung bleibt es ein Ausfall.
+            if(!possible||slip.Units!=d.Units||slip.Paid!=d.Price)return false;  // ↳ Weder Teilmengen noch abweichende Gutschriften erfüllen eine Woche.
+            fulfilled++;  // ↳ Erst jetzt trägt der Beleg zum Bonus bei.
+        }  // ↳ Ende der abgeschlossenen Termine.
+        return needsSlips?d.Done==fulfilled:d.Done<=fulfilled;  // ↳ Bei neuen Abschlüssen muss jede einzelne Erfolgsmeldung belegt sein.
+    }  // ↳ Ende der Abholprüfung.
 
     internal static bool ValidDeal(State s,int day){  // ↳ Definiert ValidDeal mit Rückgabetyp bool
         if(s.Deal is not {} d)return true;  // ↳ Liefert true, falls s.Deal is not {} d
@@ -227,12 +257,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(age>DealLead+(DealWeeks-1)*DealEvery||age>s.Farm.Reports.Count||  // ↳ Schützt den Zugriff auf die damalige Jahreszeit.
                 (rate.Buyer,rate.K,rate.Grade,rate.Signed)!=(d.Buyer,d.K,d.Grade,d.Signed)||d.Grade!=1||  // ↳ Die aktuell ausgegebenen Verträge verlangen normale Güte.
                 rate.Relations<0||rate.Relations>s.Farm.World.Relations.GetValueOrDefault(d.Buyer)||  // ↳ Nachträgliche Aufträge erhöhen den damaligen Aufschlag nicht.
-                rate.Basis is <=0 or >500||!PossibleOpening(s.Farm,d.K,age,rate.Basis)||  // ↳ Nutzt die gemeinsame Marktprüfung für den Tag der Zusage.
+                rate.Basis is <=0 or >500||!PossibleOpening(s.Farm,d.K,age,rate.Basis,rate.Market,rate.Gap)||  // ↳ Nutzt die gemeinsame Marktprüfung für den Tag der Zusage.
                 rate.Unit!=ValleyDirector.RewardFor(Game.GradedPrice(rate.Basis,d.Grade),1,b,rate.Relations)||  // ↳ Ermittelt den gebundenen Stückpreis aus dem ursprünglichen Ansatz.
                 d.Price!=rate.Unit*d.Units)return false;  // ↳ Erkennt gemeinsam veränderte Preise, Strafen und Boni vor dem Laden.
         }  // ↳ Ende der Belegprüfung.
         return d.Units==b.Limit*2&&d.Grade is >=0 and <=2&&d.Done+d.Missed<DealWeeks&&  // ↳ Liefert d.Units==b.Limit*2&&d.Grade is >=0 and <…
-            d.Signed>=1&&d.Next==d.Signed+DealLead+(d.Done+d.Missed)*DealEvery&&d.Next>=day&&  // ↳ Verknüpft die Teilausdrücke mit >=
+            d.Next==d.Signed+DealLead+(d.Done+d.Missed)*DealEvery&&d.Next>=day&&ValidPickups(s.Farm,d)&&  // ↳ Der nächste Termin ist offen und alle früheren müssen wirklich vorbei sein.
             d.Price>0&&Euro.Valid(d.Price*DealWeeks)&&d.Penalty==Euro.Round(d.Price*DealPenaltyShare)&&  // ↳ Verknüpft die Teilausdrücke mit >
             d.Bonus==Euro.Round(d.Price*DealWeeks*DealBonusShare);  // ↳ Verknüpft die Teilausdrücke mit ==
     }  // ↳ Ende von ValidDeal
