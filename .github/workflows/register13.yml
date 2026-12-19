@@ -1,102 +1,101 @@
-name: Sicherung und Ausgangsprobe für den Pflanzabstand
+name: Wurzelraum und Standortsuche im Beet
 on:
   push:
     branches: [codex/register-13]
 permissions:
   contents: read
 jobs:
-  basis:
+  nachweis:
     if: github.repository == 'themakina/Bloom-Prosper'
     runs-on: ubuntu-latest
-    timeout-minutes: 16
+    timeout-minutes: 35
+    env:
+      STAND: '4dc047ff5b0e789bf956e0d9a2da09648a38cdc082517438b195f00dd7a44196'
+      LIBGL_ALWAYS_SOFTWARE: '1'
     defaults:
       run:
         shell: bash
     steps:
-      - name: Öffentliche Entwicklungszweige und Tags sichern
+      - name: Exakten Stand und Historie holen
         run: |
-          set -euo pipefail
-          git clone --bare "https://github.com/$GITHUB_REPOSITORY.git" quelle.git
-          git -C quelle.git fsck --full --no-dangling
-          test "$(git -C quelle.git rev-parse main)" = 'cd2f0048f571bc27a68aa2fb54b77ba0803bc995ca7dc1acbd446c73d2d9d8ac'
-          test "$(git -C quelle.git rev-parse main^{tree})" = '6249059167ada95237c8a5f09bcb1658009ccce485b0475a57be3e9b212119f9'
-          test "$(git -C quelle.git rev-parse refs/tags/release-1.3.0.0)" = '5792c325e23ccd52c063627c7156358fb1bf5cdcbdb9e3e4a684120c984d46a2'
-          git -C quelle.git bundle create "$PWD/Stand.bundle" --branches --tags HEAD
-          git -C quelle.git bundle verify "$PWD/Stand.bundle" > Bestand.txt
-          git -C quelle.git ls-tree -r main > Dateien.txt
-          git -C quelle.git show-ref > Verweise.txt
-          git clone --branch main Stand.bundle src
-          git -C src ls-tree -r HEAD | cmp - Dateien.txt
-          git -C src status -sb
-          sha256sum Stand.bundle > Sicherung.sha256
-          split -d -b 78M Stand.bundle stand-
-          sha256sum stand-* | tee Teile.sha256
-          cat Sicherung.sha256
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: Bestand
-          retention-days: 1
-          path: |
-            Bestand.txt
-            Dateien.txt
-            Verweise.txt
-            Sicherung.sha256
-            Teile.sha256
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: Stand-00
-          path: stand-00
-          if-no-files-found: ignore
-          compression-level: 0
-          retention-days: 1
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: Stand-01
-          path: stand-01
-          if-no-files-found: ignore
-          compression-level: 0
-          retention-days: 1
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: Stand-02
-          path: stand-02
-          if-no-files-found: ignore
-          compression-level: 0
-          retention-days: 1
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: Stand-03
-          path: stand-03
-          if-no-files-found: ignore
-          compression-level: 0
-          retention-days: 1
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: Stand-04
-          path: stand-04
-          if-no-files-found: ignore
-          compression-level: 0
-          retention-days: 1
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: Stand-05
-          path: stand-05
-          if-no-files-found: ignore
-          compression-level: 0
-          retention-days: 1
+          git clone --branch codex/wurzelraum-im-beet "https://github.com/$GITHUB_REPOSITORY.git" src
+          test "$(git -C src rev-parse HEAD)" = "$STAND"
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
         with:
           dotnet-version: 11.0.x
-      - name: Pflanzen und Ertragsbalance vor der Änderung
+      - name: Godot und Spiel bauen
         working-directory: src
         run: |
           set -euo pipefail
-          python3 -B native/Tools/projektstand.py --streng
-          dotnet build native/TalTests -m:1 -c Release -v:q
-          dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --balance 12 56
-          dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --gartenform
           python3 -B native/Tools/godot_holen.py "$RUNNER_TEMP/godot" | tee "$RUNNER_TEMP/editor.txt"
           GODOT=$(sed -n 's/^GODOT=//p' "$RUNNER_TEMP/editor.txt")
+          echo "GODOT=$GODOT" >> "$GITHUB_ENV"
           dotnet build native/Tal -m:1 -v:q
           "$GODOT" --headless --path native/Tal --import
-          BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-pflanzplatz
+      - name: Einzelpflanzen, Bedienelemente und erneuter Austrieb
+        working-directory: src
+        run: |
+          set -euo pipefail
+          for test in pflanzplatz schalter huelsen; do
+            log="$RUNNER_TEMP/$test.log"
+            BLOOM_TAL_QA=$(mktemp -d) timeout 720 "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-"$test" 2>&1 | tee "$log"
+            if grep -E '^(ERROR|FEHLER|SHADER ERROR|Unhandled exception|SCRIPT ERROR)' "$log"; then exit 1; fi
+          done
+          grep -q '^OK WURZELRAUM ·' "$RUNNER_TEMP/pflanzplatz.log"
+      - name: Vollständiges Kernspiel mit Hilfezielen und Prüfprotokoll
+        working-directory: src
+        run: |
+          set -euo pipefail
+          bash native/Tools/einzelnachweis.sh . Wurzelraum-Linux.txt "Wurzelraum, Platzsuche und Einzelwachstum bei Nährstoffmangel. Persönliche Sichtprüfung und Windows separat."
+          file=docs/Weitental2/Tests31/Wurzelraum-Linux.txt
+          grep -c '^OK ' "$file"
+          grep -E '^(OK WURZELRAUM ·|OK PFLANZPLATZ ·|OK HILFEZIELE|Spielcode )' "$file"
+          grep -q '^OK WURZELRAUM ·' "$file"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: Nachweis
+          path: src/docs/Weitental2/Tests31/Wurzelraum-Linux.txt
+          retention-days: 1
+          if-no-files-found: error
+      - name: Vergleich mit den bisherigen acht Spielweisen
+        working-directory: src
+        run: |
+          set -euo pipefail
+          dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --balance 12 56
+          dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --gartenform
+  spielwelt:
+    if: github.repository == 'themakina/Bloom-Prosper'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      STAND: '4dc047ff5b0e789bf956e0d9a2da09648a38cdc082517438b195f00dd7a44196'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Exakten Stand und Historie holen
+        run: |
+          git clone --branch codex/wurzelraum-im-beet "https://github.com/$GITHUB_REPOSITORY.git" src
+          test "$(git -C src rev-parse HEAD)" = "$STAND"
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: 11.0.x
+      - name: Godot und Spiel bauen
+        working-directory: src
+        run: |
+          set -euo pipefail
+          python3 -B native/Tools/godot_holen.py "$RUNNER_TEMP/godot" | tee "$RUNNER_TEMP/editor.txt"
+          GODOT=$(sed -n 's/^GODOT=//p' "$RUNNER_TEMP/editor.txt")
+          echo "GODOT=$GODOT" >> "$GITHUB_ENV"
+          dotnet build native/Tal -m:1 -v:q
+          "$GODOT" --headless --path native/Tal --import
+      - name: Platzwahl und Rücknahme unter OpenGL ohne Aufnahme
+        working-directory: src
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/spielwelt.log"
+          BLOOM_TAL_QA=$(mktemp -d) timeout 720 xvfb-run -a "$GODOT" --path native/Tal --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy --windowed --resolution 1280x720 --disable-vsync --fixed-fps 60 -- --tal-check --tal-pflanzplatz 2>&1 | tee "$log"
+          if grep -E '^(ERROR|FEHLER|SHADER ERROR|Unhandled exception|SCRIPT ERROR)' "$log"; then exit 1; fi
+          grep -q 'Mesa.*llvmpipe' "$log"
+          grep -q '^OK WURZELRAUM ·' "$log"

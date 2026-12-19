@@ -51,8 +51,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string status=s.Dead?$"Zersetzung {s.Decay} %":$"Wuchs {s.Height} %";  // ↳ Initialisiert status mit je nach s.Dead entweder $"Zersetzung {s… oder $"Wuchs {s…
         T($"Nr. {selectedShoot+1}    ·    {status}    /    Stress {s.Stress}    /    Gewebeschaden {s.Necrosis} von 100",682,550,761,18,Milk,false,true);  // ↳ Ruft T auf
         T($"Wurzel {p.X} / {p.Z}    ·    {m.SunHours:0.0} h Licht    ·    {m.Breeze:0.0} m/s Wind    ·    {m.GroundTemperature:0.0} °C Boden",682,579,762,17,Mint);  // ↳ Ruft T auf
-        T($"{n-gone} von {n} leben    ·    Ernteprognose {V.Game.HarvestUnits(t)} Stück    ·    Narben bleiben nach der Erholung.",682,606,762,16,Sub);  // ↳ Ruft T auf
-        var reading=V.InspectPlant(t);  // ↳ Initialisiert reading mit V.InspectPlant(t)
+        var reading=V.InspectPlant(t);  // ↳ Verwendet dieselbe Standortprüfung für Empfehlung und Diagnose.
+        string advice="Narben bleiben nach der Erholung.";  // ↳ Behält den allgemeinen Hinweis bei ausreichender Versorgung bei.
+        if(!s.Dead&&!t.Ready&&place is {Kind:"bed",Owner:0}&&reading.Causes.HasFlag(Injury.Nutrition)){  // ↳ Bietet eine konkrete Reaktion bei Nährstoffmangel im eigenen Beet an.
+            var roots=V.RootOverlap(t,selectedShoot,V.PlantPlaces(t));  // ↳ Prüft die aktuell ausgewählte Pflanze am gespeicherten Platz.
+            if(roots.Previous>0)advice=$"Wurzeln mit Nr. {roots.Nearest+1} geteilt. Versetzen → Mehr Platz.";  // ↳ Nennt die betroffene Nachbarpflanze und den Weg zur Vorschau.
+        }  // ↳ Ende der individuellen Empfehlung.
+        T($"{n-gone} von {n} leben    ·    Ernteprognose {V.Game.HarvestUnits(t)} Stück    ·    {advice}",682,606,762,16,Sub);  // ↳ Zeigt die Empfehlung unter den Messwerten.
+
         string help=r?.Shoots==null?"Ab dem ersten Tageswechsel siehst du individuelle Messwerte. Jeder Platz beginnt mit 100 %.":  // ↳ Initialisiert help mit je nach r?.Shoots==null entweder "Ab dem ersten… oder s.Dead?"Abgestorb…
             s.Dead?"Abgestorben. Das Gewebe wird zu Humus. Schäden im Beet durch "+DamageNames(r.Scars)+". Die übrigen Pflanzen weiter versorgen.":  // ↳ Ergänzt den Wert für help
             Diagnosis(reading.Causes,r);  // ↳ Ruft Diagnosis auf
