@@ -50,6 +50,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var forecast=Forecast();  // ↳ Initialisiert forecast mit Forecast()
         if(forecast.Short is {} low)  // ↳ Ergänzt new("cash","Zahlungsfähigkeit"… in lines, falls forecast.Short is {} low
             lines.Add(new("cash","Zahlungsfähigkeit",Euro.Show(F.Money),3,  // ↳ Ergänzt new("cash","Zahlungsfähigkeit"… in lines
+                forecast.MissedPickup>0?$"Bei Lieferausfall heute bis {Euro.Show(forecast.MissedPickup)} Strafe. Ohne Vertragserlös fehlen an Tag {low.Day} dann {Euro.Show(-low.Low)}.":  // ↳ Eine drohende Vertragsstrafe bleibt als bedingte Zahlung erkennbar.
                 $"Die Kassenprognose sieht die Kasse an Tag {low.Day} mit {Euro.Show(low.Low)} im Minus.","finance"));  // ↳ Übergibt $"Die Kassenprognose sieht die Kasse an…
         else  // ↳ Führt den Alternativzweig aus
             lines.Add(new("cash","Zahlungsfähigkeit",Euro.Show(F.Money),0,  // ↳ Ergänzt new("cash","Zahlungsfähigkeit"… in lines

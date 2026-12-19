@@ -13,6 +13,8 @@ public sealed record ForecastDay(int Day,decimal Wages,decimal Instalment,decima
 public sealed record MoneyForecast(int Day,decimal Cash,int StockUnits,decimal Stock,decimal StockCost,bool Recovery,  // ↳ Definiert den Datensatz MoneyForecast
     IReadOnlyList<ForecastDay> Days)  // ↳ Übernimmt Days vom Typ IReadOnlyList<ForecastDay>
 {  // ↳ Beginn von MoneyForecast
+    public decimal MissedPickup {get;init;}  // ↳ Heutiges Ausfallrisiko ohne weitere Verkäufe, getrennt von den festen Zahlungen.
+    public decimal MissedAfterSale {get;init;}  // ↳ Beim Verkauf aller Vorräte kann die vor der Abholung verfügbare Kasse höher sein.
     public int Last=>Days[^1].Day;  // ↳ Last liefert Days[^1].Day
     public decimal Wages=>Days.Sum(d=>d.Wages);  // ↳ Wages liefert die Summe für Days
     public decimal Instalments=>Days.Sum(d=>d.Instalment);  // ↳ Instalments liefert die Summe für Days
@@ -31,7 +33,7 @@ public sealed record MoneyForecast(int Day,decimal Cash,int StockUnits,decimal S
     // The first evening on which the planned payments exceed the cash if nothing is sold until then.
     public ForecastDay? Short=>Days.FirstOrDefault(d=>d.Low<0);  // ↳ Short liefert den ersten Treffer oder den Standardwert aus Days
     // Result of the period if store and harvest sell at today's market price.
-    public decimal Result=>Stock-StockCost+Harvest-HarvestCost-Wages-Cooling-Cover-Interest-Depreciation;  // ↳ Result liefert Stock-StockCost+Harvest-HarvestCost-Wages-…
+    public decimal Result=>Stock-StockCost+Harvest-HarvestCost-Wages-Cooling-Cover-Interest-Depreciation-MissedAfterSale;  // ↳ Result liefert Stock-StockCost+Harvest-HarvestCost-Wages-…
 }  // ↳ Ende von MoneyForecast
 // What a night expected of the evening of the day it opened, and of the evening six days later.
 public sealed record ForecastNote(int Day,decimal Low,decimal High,decimal Fixed,decimal WeekLow,decimal WeekHigh);  // ↳ Definiert den Datensatz ForecastNote
@@ -118,7 +120,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Schleife über S.Lots
         var list=new List<ForecastDay>(days);  // ↳ Initialisiert list mit ein neues Objekt vom Typ List<ForecastDay>
-        decimal low=F.Money,high=F.Money+worth;  // ↳ Legt low, high vom Typ decimal an
+        decimal low=F.Money,high=F.Money+worth,missed=0,afterSale=0;  // ↳ Legt low, high vom Typ decimal an
         for(int day=today;day<=last;day++){  // ↳ Wiederholt den Schritt, solange day<=last
             decimal wages=Crew.Sum(w=>WageDue(w,day))+MiraDue(day);  // ↳ Initialisiert wages mit Crew.Sum(w=>WageDue(w,day))+MiraDue(day)
             var beds=ripe.Where(x=>x.Day==day).ToArray();  // ↳ Initialisiert beds mit ein Array aus ripe.Where(x=>x.Day==day)
@@ -127,6 +129,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             decimal cost=beds.Sum(x=>book.Centres.GetValueOrDefault(x.Bed.Id)?.Value??0);  // ↳ Initialisiert cost mit die Summe für beds
             decimal wear=book.Assets.Sum(a=>a.Worn(day)-a.Worn(day-1));  // ↳ Initialisiert wear mit die Summe für book.Assets
             decimal cover=insured.Where(x=>day<x.Until).Sum(x=>x.Premium);  // ↳ Initialisiert cover mit die Summe für insured.Where(x=>day<x.Until)
+            if(day==today){  // ↳ Nur der aktuelle Abholabend hat einen überprüfbaren Hausbestand.
+                missed=MissedPickupRisk(low-wages-night);  // ↳ Der Vertrag wird nach der Kühlung und vor Police und Kredit abgerechnet.
+                afterSale=MissedPickupRisk(high+harvest-wages-night,true);  // ↳ Beim Verkauf zum Marktpreis bleibt keine zusätzliche Ernte zur Nachlieferung.
+                low-=missed;high-=afterSale;  // ↳ Setzt das Ausfallrisiko einmalig an, ohne einen festen Ausgabeposten zu erfinden.
+            }  // ↳ Ende der heutigen Risikoschätzung
             low-=wages+night+cover;high+=harvest-wages-night-cover;  // ↳ Zieht wages+night+cover von low ab
             var due=recovery?Recover(low,ref lowCarry,ref lowDebt):  // ↳ Initialisiert due mit je nach recovery entweder Recover(low,ref… oder (Principal:dues…
                 (Principal:dues.Where(d=>d.Day==day).Sum(d=>d.Principal),Interest:dues.Where(d=>d.Day==day).Sum(d=>d.Interest));  // ↳ Ergänzt den Wert für due
@@ -134,7 +141,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             low-=due.Principal+due.Interest;high-=top.Principal+top.Interest;  // ↳ Zieht due.Principal+due.Interest von low ab
             list.Add(new(day,wages,due.Principal,due.Interest,night,cover,beds.Length,beds.Sum(x=>x.Units),harvest,cost,expiring[day-today],wear,low,high));  // ↳ Ergänzt new(day,wages,due.Principal,due… in list
         }  // ↳ Ende von Zählschleife
-        return new(today,F.Money,stored,worth,held,recovery,list);  // ↳ Liefert eine neue Instanz mit (today,F.Money,stored,worth,held,recovery…
+        return new(today,F.Money,stored,worth,held,recovery,list){MissedPickup=missed,MissedAfterSale=afterSale};  // ↳ Liefert eine neue Instanz mit (today,F.Money,stored,worth,held,recovery…
     }  // ↳ Ende von Forecast
 
     static string Pieces(int n)=>$"{n} Stück";  // ↳ Pieces liefert $"{n} Stück"
@@ -143,6 +150,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public IReadOnlyList<string> ExplainForecast(MoneyForecast f){  // ↳ Definiert ExplainForecast mit Rückgabetyp IReadOnlyList<string>
         List<string> text=[];  // ↳ Initialisiert text mit []
         string until=$"Tag {f.Last}",span=f.Days.Count==1?"des Tages":$"der {f.Days.Count} Tage";  // ↳ Legt until, span vom Typ string an
+        if(f.MissedAfterSale>0)text.Add($"Heutige Vertragsstrafe bei jetzigem Vorrat {Euro.Show(f.MissedPickup)}, bei komplettem Abverkauf {Euro.Show(f.MissedAfterSale)}. Ohne mögliche Vertragserlöse, auch aus Teilmengen.");  // ↳ Zeigt die Annahme auch bei einer sonst vollen Erklärungsspalte zuerst.
         if(f.Recovery)text.Add($"Der Hof ist in der Sanierung. Die Bank nimmt jeden Abend die Hälfte der Kasse über {Euro.Show(Financing.ProtectedCash)}, bis der Kredit getilgt ist.");  // ↳ Ergänzt $"Der Hof ist in der Sanierung.… in text, falls f.Recovery
         if(f.Fixed==0)text.Add($"Bis {until} stehen keine festen Zahlungen an.");  // ↳ Ergänzt $"Bis {until} stehen keine… in text, falls f.Fixed==0
         else{  // ↳ Führt den Alternativzweig aus

@@ -52,7 +52,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var bank=V.Bank;  // ↳ Liest den gebuchten Kreditstand unabhängig von Entwürfen.
         var loan=bank.Loan;  // ↳ Nur die laufende Finanzierung ist für heute Nacht relevant.
         decimal premium=V.CoverTonight;  // ↳ Prüft die aktuelle Police auch nach Abschluss oder Kündigung.
-        decimal after=F.Money-cooling-premium;  // ↳ Zieht die geschätzte Kühlung und den Beitrag vor der Rate ab.
+        decimal risk=V.MissedPickupRisk(F.Money-cooling);  // ↳ Der heutige Abholabend liegt zwischen Kühlung und Versicherungsbeitrag.
+        decimal after=F.Money-cooling-risk-premium;  // ↳ Zieht die geschätzte Kühlung und den Beitrag vor der Rate ab.
         decimal payment=loan==null||loan.Due>F.Day?0:loan.Crisis==0?loan.Next.Total:  // ↳ Berücksichtigt nur heute fällige Zahlungen.
             Math.Min(loan.Balance,Euro.Round(Math.Max(0,after-Financing.ProtectedCash)/2));  // ↳ Begrenzt die Sanierung auf Restschuld und verfügbaren Anteil.
         bool shortfall=payment>after||after<0;  // ↳ Kennzeichnet die voraussichtliche Lücke auch außerhalb der Kassenansicht.
@@ -62,7 +63,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         CashEstimate=$"{label} geschätzt   {Euro.Show(balance)}";  // ↳ Zeigt sowohl Restkasse als auch Fehlbetrag mit Centwert.
         T(CashEstimate,1080,82,381,17,shortfall?Rust:Green,false,false,true);  // ↳ Warnt vor einer Lücke, bevor der Spieler eine Zahlung bestätigt.
         switch(financeView){  // ↳ Baut nur die sichtbare Seite auf.
-            case FinanceView.Cash:CashPosition(bank,premium,payment,label,balance,shortfall);break;  // ↳ Erklärt die Kopfbeträge ohne Buchung.
+            case FinanceView.Cash:CashPosition(bank,premium,payment,label,balance,shortfall,risk);break;  // ↳ Erklärt die Kopfbeträge ohne Buchung.
             case FinanceView.Rules:CreditRules(bank);break;  // ↳ Zeigt Kreditregeln und Rückzahlungsbeispiel.
             case FinanceView.Plan:RatePreview(bank);break;  // ↳ Öffnet den Ratenplan.
             case FinanceView.Sell:PartsOffers();break;  // ↳ Öffnet den Bauteilverkauf.
@@ -72,7 +73,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         BeginBlock(CentreOffset);  // ↳ Meldungen und Hilfe bleiben zentriert.
     }  // ↳ Ende von FinanceWindow
 
-    void CashPosition(Financing bank,decimal premium,decimal payment,string label,decimal balance,bool shortfall){  // ↳ Vergleicht gebuchte Werte mit der erwarteten Nacht.
+    void CashPosition(Financing bank,decimal premium,decimal payment,string label,decimal balance,bool shortfall,decimal risk){  // ↳ Vergleicht gebuchte Werte mit der erwarteten Nacht.
         T("Kassenstand und nächste Zahlungen",546,210,910,27,Ink,false,true);  // ↳ Ordnet die beiden Übersichten zeitlich ein.
         Box(546,257,450,335,Pine,18);  // ↳ Fasst die bereits gebuchten Finanzwerte zusammen.
         Box(1016,257,450,335,Pine,18);  // ↳ Trennt die Schätzung vom tatsächlichen Stand.
@@ -90,7 +91,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Row(1041,420,"Versicherung",premium);  // ↳ Nennt den Beitrag der aktuellen Police.
         Row(1041,475,bank.Loan?.Crisis>0?"Sanierung":"Fällige Rate",payment);  // ↳ Erklärt den heute fälligen Kreditanteil.
         Row(1041,544,label,balance);  // ↳ Übernimmt Restkasse oder Fehlbetrag aus dem Kopf.
-        Hint(F.Money<cooling+premium?"Der Beitrag ist nicht gedeckt. Die Police endet heute Nacht ohne Schulden.":shortfall?"Die Rate bleibt offen. Verkaufe Ware, prüfe die Laufzeit oder biete Bauteile an.":  // ↳ Unterscheidet einen fehlenden Beitrag von einer offenen Rate.
+        if(risk>0)Hint($"Bei heutigem Vorrat sind {Euro.Show(risk)} Vertragsstrafe eingerechnet. Mögliche Erlöse aus einer Teilabholung bleiben offen.",546,635,910,Rust,18,24);  // ↳ Erklärt den bedingten Abzug ohne automatische Buchung.
+        else Hint(F.Money<cooling+premium?"Der Beitrag ist nicht gedeckt. Die Police endet heute Nacht ohne Schulden.":shortfall?"Die Rate bleibt offen. Verkaufe Ware, prüfe die Laufzeit oder biete Bauteile an.":  // ↳ Unterscheidet einen fehlenden Beitrag von einer offenen Rate.
             "Ohne weitere Käufe und Einnahmen. Kühlung und Versicherung werden zuerst abgerechnet.",546,635,910,shortfall?Rust:Fade,18,24);  // ↳ Erläutert die Grenzen der Schätzung.
         Button(546,714,212,48,"Vorräte",()=>App.Open("supply"));  // ↳ Öffnet den verfügbaren Bestand.
         Button(774,714,212,48,"Kühlkosten",()=>OpenReview(2));  // ↳ Führt zur Nachtplanung im Hofbuch.
