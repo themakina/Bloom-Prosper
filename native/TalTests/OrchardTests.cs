@@ -8,6 +8,26 @@ internal static class OrchardTests  // ↳ Definiert die Klasse OrchardTests
     static void Work(Valley v){  // ↳ Definiert die Aktion Work
         v.Advance(100);Check(!v.Busy,"Aufträge blockiert");  // ↳ Rückt die Simulation um 100 vor
     }  // ↳ Ende von Work
+    static void RootWater(Valley orchard){  // ↳ Prüft die kleinste ausführbare Wassergabe im automatischen Dienst.
+        var shift=FarmFixtures.Reload(orchard);  // ↳ Bewahrt den ursprünglichen Obsthof für die Ernteprobe.
+        shift.S.Trees.Single().Moisture=0;  // ↳ Die Wurzeln bleiben auch nach einem Liter noch durstig.
+        Ok(shift.Engage("tomke",Contract.Aushilfe));  // ↳ Stellt eine Kraft mit Gartenpflege ein.
+        Ok(shift.SetDuties("tomke",1<<Array.IndexOf(Valley.StaffTools,"roots"),true));  // ↳ Lässt nur die Wurzelpflege selbstständig anlaufen.
+        Ok(shift.BookShift("tomke",shift.F.Day,300,120));  // ↳ Bucht zwei Stunden, damit das Dienstende keine Wiederholung verdeckt.
+        foreach(var (can,well) in new[]{(.50m,0m),(.50m,.49m),(.50m,.50m),(1.50m,0m)}){  // ↳ Prüft Rest, Untergrenze, gemeinsames Auffüllen und Rest nach der Gabe.
+            var v=FarmFixtures.Reload(shift);  // ↳ Startet jede Variante mit demselben Dienstplan.
+            v.S.Water.Can=can;v.S.Water.Well=well;  // ↳ Gibt nur die beiden verfügbaren Mengen vor.
+            int litres=can+well>=1?1:0;  // ↳ Von den vorgegebenen Vorräten lässt sich höchstens ein ganzer Liter geben.
+            v.Advance(60/Valley.ClockRate);  // ↳ Lässt eine Spielstunde mit automatischer Auftragswahl vergehen.
+            v=FarmFixtures.Reload(v);  // ↳ Prüft nach dem Laden auch die Freigabe der Kanne.
+            var worker=v.Employee("tomke")!;  // ↳ Liest die Kraft im fortgesetzten Dienst.
+            Check(worker.OnDuty&&worker.Body.Jobs.Count==0&&v.CanHolder==null&&v.StaffTotals.Tasks==litres&&  // ↳ Kein Folgeauftrag darf die Kanne für einen Rest blockieren.
+                (litres==0?worker.Busy==0:worker.Busy>0)&&v.S.Trees.Single().Moisture==litres&&  // ↳ Nur eine wirksame Gabe kostet Arbeitszeit.
+                v.S.Water.Total==litres&&v.S.Water.Can+v.S.Water.Well==can+well-litres,  // ↳ Erhält jeden Rest in Kanne und Brunnen.
+                $"Wurzelpflege mit {can} l in der Kanne und {well} l im Brunnen");  // ↳ Nennt den genauen Grenzfall.
+        }  // ↳ Ende der vier Vorratsproben.
+        Console.WriteLine("OK WURZELPFLEGE · unter 1 l kein Leerlaufauftrag · zwei halbe Liter gemeinsam genutzt · Rest und Kanne nach Laden frei");  // ↳ Kennzeichnet die Personalprobe am Baum.
+    }  // ↳ Ende der Probe zur Wurzelpflege.
     public static void Run(){  // ↳ Definiert die Aktion Run
         var v=Valley.Create(151,"Oskar",true);  // ↳ Initialisiert v mit Valley.Create(151,"Oskar",true)
         var original=ValleyStore.Encode(v);  // ↳ Initialisiert original mit ValleyStore.Encode(v)
@@ -20,6 +40,7 @@ internal static class OrchardTests  // ↳ Definiert die Klasse OrchardTests
         Check(v.F.Money==32&&v.At(tree)==null,"Abbruch");  // ↳ Prüft „Abbruch“
         Ok(v.Build("apple",tree));v.Advance(.31);v=ValleyStore.Decode(ValleyStore.Encode(v));Work(v);  // ↳ Ruft Ok mit v.Build("apple",tree) auf
         Check(v.F.Money==8&&v.S.Trees.Count==1,"Pflanzen und Speichern");  // ↳ Prüft „Pflanzen und Speichern“
+        RootWater(v);  // ↳ Prüft den ersten Baum auch im automatischen Dienst.
         var first=v.S.Trees.Single();  // ↳ Initialisiert first mit den eindeutigen Treffer aus v.S.Trees
         Check(!v.Build("apple",tree.Offset(2,0)).Ok&&!v.Build("apple",pair).Ok,"Abstandsregel und Kosten");  // ↳ Prüft „Abstandsregel und Kosten“
         for(int i=1;i<=16;i++){  // ↳ Wiederholt den Schritt, solange i<=16
