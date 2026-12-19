@@ -23,7 +23,10 @@ public sealed class DeviceBenchmark(ModelEndpoint device,MindService service,Fun
     public bool NeedsLoad=>!Done&&pending==null;  // ↳ Fordert Messwerte nur vor einem neuen Auftrag an.
     public bool Done {get;private set;}  // ↳ Verhindert weitere Aufträge nach Abschluss oder Abbruch.
     public string Summary {get;private set;}="Probe bereit";  // ↳ Zeigt Fortschritt, Empfehlung oder Sperrgrund ohne Eingabedaten.
-    void End(string note){  // ↳ Beendet die Messung mit den tatsächlich abgeschlossenen Versuchen.
+    int TestSeconds=>Math.Min(device.Seconds,6);  // ↳ Verwendet dieselbe Dienstgrenze für den Prüfauftrag und die Erklärung.
+    public string Advice {get;private set;}="";  // ↳ Gehört nur zum aktuellen Prüflauf und wird nie ins Profil geschrieben.
+    void End(string note,string advice=""){  // ↳ Beendet die Messung mit den tatsächlich abgeschlossenen Versuchen.
+        Advice=advice;  // ↳ Die Gerätehilfe darf erst nach dem Abschluss eine Auswertung anbieten.
         Done=true;  // ↳ Auch spätere Antworten ändern das Ergebnis nicht mehr.
         pending=null;  // ↳ Gibt die Referenz auf eine laufende oder abgeschlossene Anfrage frei.
         string counts=finished==0?"Keine abgeschlossene Probe":$"{timely} von {finished} rechtzeitig";  // ↳ Zählt vorab gesperrte Anfragen nicht mit.
@@ -41,8 +44,16 @@ public sealed class DeviceBenchmark(ModelEndpoint device,MindService service,Fun
             if(kind==ReplyKind.Cancelled){End("Abgebrochen");return;}  // ↳ Zählt eine vor dem Versand zurückgezogene Frage nicht als abgeschlossenen Modellversuch
             if(kind==ReplyKind.Busy){End("Warteschlange voll · später erneut prüfen");return;}  // ↳ Unterscheidet fehlende Warteplätze vom Abbruch
             finished++;  // ↳ Erfasst auch ungültige Antworten, Ausfälle und Zeitüberschreitungen.
-            if(kind==ReplyKind.TimedOut){End("Zeitlimit des Dienstes · kleineres Modell testen");return;}  // ↳ Unterscheidet das Dienstlimit von einer verspäteten gültigen Antwort.
-            if(kind is not (ReplyKind.Local or ReplyKind.Invalid)){End("Dienst nicht erreichbar · Start und Port prüfen");return;}  // ↳ Bewertet ohne lokale Antwort keine Modellgeschwindigkeit.
+            if(kind==ReplyKind.TimedOut){  // ↳ Eine abgelaufene Dienstfrist liefert keinen gültigen Zeitvergleich.
+                End($"Zeitlimit des Dienstes ({TestSeconds} s) · Test beendet · selbst wählen",  // ↳ Zeigt die wirksame Grenze auch bei einem längeren gespeicherten Dienstlimit.
+                    $"Das Testlimit von {TestSeconds} s zählt die Warteschlange mit. Teste bei weniger Last oder wähle unter Bereiche den Modus Klassisch.");  // ↳ Nennt die Handwahl und einen freiwilligen neuen Lauf ohne automatische Wiederholung.
+                return;  // ↳ Keine weiteren Aufträge an einen überlasteten Dienst.
+            }  // ↳ Ende der Fristprüfung.
+            if(kind is not (ReplyKind.Local or ReplyKind.Invalid)){  // ↳ Eine fehlende Verbindung ist keine verspätete gültige Antwort.
+                End("Dienst nicht erreichbar · Start und Port prüfen",  // ↳ Trennt die Verbindung vom Dienstzeitlimit.
+                    "Prüfe, ob der lokale Dienst läuft und ob Modellname und Port stimmen. Unter Bereiche kannst du Klassisch wählen.");  // ↳ Zeigt die Ausweichmöglichkeit ohne erneuten Aufruf.
+                return;  // ↳ Der nächste Versuch braucht einen bewussten Start.
+            }  // ↳ Ende der Verbindungsprüfung.
             slowest=Math.Max(slowest,elapsed);  // ↳ Misst die Wartezeit auch bei einer unzulässigen Antwort.
             if(kind==ReplyKind.Invalid)invalid++;  // ↳ Trennt unbrauchbare Antworten von gültigen, aber zu späten Entscheidungen.
             else if(elapsed>=0){  // ↳ Vergleicht ausschließlich vollständige, gültige Antworten dieser Probe
@@ -50,11 +61,16 @@ public sealed class DeviceBenchmark(ModelEndpoint device,MindService service,Fun
                 if(elapsed<LongerDeadlineMs)underThree++;  // ↳ Auch bei der längeren Frist ist eine Antwort genau auf der Grenze zu spät
             }  // ↳ Ende der getrennten Zählung
             if(finished==Total){  // ↳ Bewertet ausschließlich vollständig beantwortete Messreihen.
-                string advice=timely==Total?"Im Test schnell genug · im Spiel kann es länger dauern":"Kleineres Modell oder klassische Auswahl empfohlen";  // ↳ Beschränkt ein positives Ergebnis auf die gemessenen Testfragen.
-                if(invalid>0)advice=$"{invalid} ungültig · klassisch spielen";  // ↳ Eine ungültige Auswahl lässt keinen Schluss auf die nötige Hardware zu.
-                else if(!device.LongerGardenAdvice&&device.Seconds*1000>=LongerDeadlineMs&&underThree>timely)  // ↳ Nur eine tatsächlich beobachtete Verbesserung bei ausreichendem Dienstlimit rechtfertigt den Hinweis
-                    advice=$"{underThree} von {Total} unter 3 s · 3 s wählen, speichern und neu testen";  // ↳ Ändert weder die Einstellung noch den laufenden Test
-                End($"max. {slowest} ms · {advice}");  // ↳ Nennt die langsamste Antwort und einen passenden nächsten Schritt.
+                string note=timely==Total?"Im Test schnell genug · im Spiel kann es länger dauern":"Kleineres Modell oder klassische Auswahl empfohlen";  // ↳ Beschränkt ein positives Ergebnis auf die gemessenen Testfragen.
+                string help=timely==Total?"":"Für die Gartenhilfe kamen Antworten zu spät. Wähle unter Bereiche den Modus Klassisch oder teste ein kleineres Modell.";  // ↳ Unterscheidet verspätete gültige Antworten von einer abgebrochenen Messreihe.
+                if(invalid>0){  // ↳ Ungültige Antworten verhindern eine Empfehlung zur längeren Wartezeit.
+                    note=$"{invalid} ungültig · klassisch spielen";  // ↳ Trennt Antwortfehler vom Tempo.
+                    help="Die Antwort passte nicht zu den erlaubten Optionen. Prüfe das Modell oder wähle unter Bereiche den Modus Klassisch.";  // ↳ Mehr Wartezeit behebt keinen Formatfehler.
+                }else if(!device.LongerGardenAdvice&&device.Seconds*1000>=LongerDeadlineMs&&underThree>timely){  // ↳ Nur ein beobachteter Vorteil bei ausreichendem Dienstlimit rechtfertigt den Hinweis.
+                    note=$"{underThree} von {Total} unter 3 s · 3 s wählen, speichern und neu testen";  // ↳ Die Wahl bleibt ausdrücklich beim Spieler.
+                    help="Mit 3 s wären mehr Antworten rechtzeitig gewesen. Wähle Gartenhilfe · 3 s und speichere oder bleibe bei der eigenen Wahl.";  // ↳ Nennt den genauen Weg, ohne die Gerätewahl oder den Hof zu ändern.
+                }  // ↳ Ende des Vergleichs der beiden Fristen.
+                End($"max. {slowest} ms · {note}",help);  // ↳ Verknüpft den Befund mit der passenden Hilfe für diesen Test.
             }  // ↳ Ende der Empfehlung.
             return;  // ↳ Beginnt die nächste Messung frühestens im nächsten Bild.
         }  // ↳ Ende der Antwortverarbeitung.
@@ -65,7 +81,7 @@ public sealed class DeviceBenchmark(ModelEndpoint device,MindService service,Fun
         using var sample=JsonDocument.Parse(context);  // ↳ Entnimmt der Aufgabe genau die darin enthaltenen Kennungen.
         string action=sample.RootElement.GetProperty("action").GetString()!;  // ↳ Wählt dieselbe Dienstanweisung wie der zugehörige Gartenhelfer.
         var ids=sample.RootElement.GetProperty("choices").EnumerateObject().Select(x=>x.Name).ToArray();  // ↳ Beschränkt den Dienst auf die drei angebotenen Alternativen.
-        var query=new ModelQuery(context,ids,budget,0,device with{Seconds=Math.Min(device.Seconds,6)}){Action=action};  // ↳ Gibt Spielanfragen Vorrang und begrenzt die Wartezeit einschließlich Warteschlange.
+        var query=new ModelQuery(context,ids,budget,0,device with{Seconds=TestSeconds}){Action=action};  // ↳ Gibt Spielanfragen Vorrang und begrenzt die Wartezeit einschließlich Warteschlange.
         var fallback=new MindAnswer(finished+1,ids[0],"direct",ReplyKind.Native);  // ↳ Verwendet die erste Beispielwahl ausschließlich als Rückfall ohne Spielbefehl.
         Summary=$"Unter {GardenTime(device)} · Probe {finished+1} von {Total}";  // ↳ Zeigt die bereits gespeicherte Frist auch während der Messung
         started=Now;  // ↳ Beginn der Frist wie bei einer Anfrage aus der Oberfläche.

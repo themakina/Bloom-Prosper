@@ -295,7 +295,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var info=Explanation.All[e.Key];  // ↳ Initialisiert info mit Explanation.All[e.Key]
         bool profile=e.Key=="settings"&&DeviceHelp;  // ↳ Nur die geöffnete Gerätehilfe erhält die konkreten Profilwerte
         if(profile)e=e with{Title="Lokales Modell",  // ↳ Verwendet dieselbe Hilfeansicht wie die übrigen Werkzeuge
-            Detail="Der Benchmark prüft sechs feste Fragen ohne Hofdaten. Auch bei 6 von 6 kann eine Antwort im Spiel zu spät sein. Ob der Rat fachlich passt, prüfst du selbst.",  // ↳ Trennt die Zeitprobe von der fachlichen Bewertung
+            Detail=ProfileAdvice!=""?"Test ohne Hofdaten. "+ProfileAdvice:  // ↳ Zeigt den aktuellen Befund links und erhält rechts die Hilfe zum gewählten Eingabefeld.
+                "Der Benchmark prüft sechs feste Fragen ohne Hofdaten. Auch bei 6 von 6 kann eine Antwort im Spiel zu spät sein. Ob der Rat fachlich passt, prüfst du selbst.",  // ↳ Trennt die Zeitprobe von der fachlichen Bewertung
             Reason=$"Gespeichert · Dienstlimit {Device.Seconds} s · Gartenhilfe {DeviceBenchmark.GardenTime(Device)}"};  // ↳ Ein ungespeicherter Entwurf gilt noch nicht
         T(e.Title,184,227,426,28,Ink,false,true);  // ↳ Benennt die aktuelle Anleitung
         if(profile){  // ↳ Kehrt zum unveränderten Geräteentwurf zurück

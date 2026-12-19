@@ -116,6 +116,6 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }finally{RenderingServer.FramePostDraw-=Drawn;}  // ↳ Ende von geschützter Abschnitt
         Must(samples.Count==handlers.Count&&samples.Count>=10&&samples.All(double.IsFinite),"Messpunkte bis Zeichenschluss");  // ↳ Prüft „Messpunkte bis Zeichenschluss“
         samples.Sort();handlers.Sort();  // ↳ Ruft samples.Sort auf
-        GD.Print($"OK EINGABE · {samples.Count} synthetische Klicks, Median bis Rückkehr {handlers[handlers.Count/2]:0.00} ms, bis FramePostDraw {samples[samples.Count/2]:0.00} ms, Maximum {samples[^1]:0.00} ms");  // ↳ Gibt $"OK EINGABE · {samples.Count}… aus
+        GD.Print($"OK EINGABE · {samples.Count} synthetische Klicks, Median bis Rückkehr {Measures.MedianOfSorted(handlers):0.00} ms, bis FramePostDraw {Measures.MedianOfSorted(samples):0.00} ms, Maximum {samples[^1]:0.00} ms");  // ↳ Berechnet beide Mediane aus den jeweils sortierten Zeiten bis Rückkehr und bis Zeichenschluss.
     }  // ↳ Ende von ResponseChecks
 }  // ↳ Ende von Main

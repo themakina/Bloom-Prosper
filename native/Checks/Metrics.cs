@@ -10,7 +10,7 @@ public static class Metrics  // ↳ Definiert die Klasse Metrics
             long start=Stopwatch.GetTimestamp();action();  // ↳ Initialisiert start mit Stopwatch.GetTimestamp()
             values[i]=Stopwatch.GetElapsedTime(start).TotalMilliseconds;  // ↳ Setzt values[i] auf Stopwatch.GetElapsedTime(start)…
         }  // ↳ Ende von Zählschleife
-        Array.Sort(values);return values[n/2];  // ↳ Ruft Array.Sort mit values auf
+        Array.Sort(values);return Measures.MedianOfSorted(values);  // ↳ Mittelt bei 30 oder 100 Wiederholungen die beiden mittleren Laufzeiten.
     }  // ↳ Ende von Measure
     public static void Run()  // ↳ Definiert die Aktion Run
     {  // ↳ Beginn von Run

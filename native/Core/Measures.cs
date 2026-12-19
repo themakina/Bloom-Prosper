@@ -5,6 +5,13 @@ namespace Bloom;  // ↳ Ordnet die Typen dem Namensraum Bloom zu
 public enum Unit { Kilogram, Litre, Metre, SquareMetre, CubicMetre, Hour, KilowattHour, Celsius, MetresPerSecond, Euro, Percent }  // ↳ Definiert die Aufzählung Unit
 public static class Measures  // ↳ Definiert die Klasse Measures
 {  // ↳ Beginn von Measures
+    public static T MedianOfSorted<T>(IReadOnlyList<T> sorted) where T:System.Numerics.IFloatingPoint<T>{  // ↳ Erwartet aufsteigend sortierte Messwerte und erhält auch halbe Minuten oder Cent.
+        if(sorted.Count==0)throw new ArgumentException("Für den Median fehlt eine Messung.",nameof(sorted));  // ↳ Eine leere Reihe ist keine gemessene Null.
+        int middle=sorted.Count/2;  // ↳ Bei gerader Anzahl bezeichnet der Index den oberen der beiden mittleren Werte.
+        if(sorted.Count%2!=0)return sorted[middle];  // ↳ Bei ungerader Anzahl steht genau ein Wert in der Mitte.
+        return (sorted[middle-1]+sorted[middle])/T.CreateChecked(2);  // ↳ Mittelt beide Nachbarn vor der Rundung in der jeweiligen Ausgabe.
+    }  // ↳ Ende der gemeinsamen Medianberechnung.
+
     static readonly CultureInfo German=CultureInfo.GetCultureInfo("de-DE");  // ↳ Initialisiert German mit CultureInfo.GetCultureInfo("de-DE")
     static (string Suffix,int Digits) Scale(Unit unit)=>unit switch {  // ↳ Scale liefert den passenden Fall für unit
         Unit.Kilogram=>("kg",3), Unit.Litre=>("l",2), Unit.Metre=>("m",2), Unit.SquareMetre=>("m²",2),  // ↳ Für Unit.Kilogram gilt ("kg",3)
