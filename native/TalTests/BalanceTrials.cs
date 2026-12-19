@@ -11,7 +11,8 @@ using System.Text.Json;  // ↳ Importiert System.Text.Json
 internal static class BalanceTrials  // ↳ Definiert die Klasse BalanceTrials
 {  // ↳ Beginn von BalanceTrials
     public sealed record Pace(uint Seed,int FirstSale,decimal Week1,decimal Week2,decimal Season1,decimal Season2,  // ↳ Definiert den Datensatz Pace
-        int Upgrade,int Beds,int Harvests,int Sold,int Lost,int Stalled,decimal Minimum,decimal End,int WorkMinutes,int LatestEnd,int WeatherLost,int Parcels=0,decimal LandSpent=0,int AllLand=0,int Units=0,long Neighbours=0,int Revised=0,int GoalsDone=0,int AllGoals=0,int Idle=0,decimal Unspent=0);  // ↳ Übernimmt Upgrade vom Typ int
+        int Upgrade,int Beds,int Harvests,int Sold,int Lost,int Stalled,decimal Minimum,decimal End,int WorkMinutes,int LatestEnd,int WeatherLost,int Parcels=0,decimal LandSpent=0,int AllLand=0,int Units=0,long Neighbours=0,int Revised=0,int GoalsDone=0,int AllGoals=0,int Idle=0,decimal Unspent=0,  // ↳ Erfasst Zeit, Geld, Mengen und Ziele derselben Welt.
+        decimal[]? Turnover=null,int Spoiled=0,int Glass=0,int Points=0,int Rank=0,decimal GlassSpent=0);  // ↳ Vergleicht Jahresumsätze, Verluste, Häuser und Ansehen.
 
     // World decisions in the mode "Täglich automatisch" (Bloom Economy, World, Dynamics). world 1: the core decides
     // every morning, as without a model. world 2: a stand-in for a local model that picks against the player wherever
@@ -29,10 +30,12 @@ internal static class BalanceTrials  // ↳ Definiert die Klasse BalanceTrials
     // Goals of a growing farm (BP-094.08): the basket, one of each farm building with a use, and every parcel for sale.
     static readonly string[] GoalKinds=["stand","shed","pump","glass","coop","kitchen","pond"];  // ↳ Initialisiert GoalKinds mit ["stand","shed","pump","glass","coop"…
 
+    const int GlassGoal=12;  // ↳ Die Messvariante betreibt höchstens zwölf Gewächshäuser.
+
     // expand: the player also buys the cheapest adjacent parcel whenever 40 € stay in the till afterwards.
     // careless: the player waters only every second day and never weeds or feeds the beds.
-    public static Pace Play(uint seed,int days=56,int maxBeds=8,Action<Valley>? setup=null,bool expand=false,bool careless=false,int world=0,bool grow=false){  // ↳ Definiert Play mit Rückgabetyp Pace
-        expand|=grow;  // ↳ Aktualisiert expand über |= mit grow
+    public static Pace Play(uint seed,int days=56,int maxBeds=8,Action<Valley>? setup=null,bool expand=false,bool careless=false,int world=0,bool grow=false,bool glass=false){  // ↳ Simuliert die gewählte Strategie ohne zusätzliche Spielregeln.
+        grow|=glass;expand|=grow;  // ↳ Ausbau schließt Wachstum und den Kauf angrenzender Parzellen ein.
         var v=Valley.Create(seed);  // ↳ Initialisiert v mit Valley.Create(seed)
         setup?.Invoke(v);  // ↳ Setzt Play fort
         if(world>0)foreach(var module in WorldModules)Require(v.ConfigureMind(module,new(Assistance.Autonomous)).Ok,"KI-Einstellung "+module);  // ↳ Führt den Zweig aus, wenn world>0
@@ -41,11 +44,22 @@ internal static class BalanceTrials  // ↳ Definiert die Klasse BalanceTrials
         int revised=0;  // ↳ Initialisiert revised mit 0
         var built=new HashSet<string>();  // ↳ Initialisiert built mit ein neues Objekt vom Typ HashSet<string>
         int goalsDone=0,allGoals=0,idle=0,boughtThisSeason=0;  // ↳ Legt goalsDone, allGoals, idle, boughtThisSeason vom Typ int an
-        int OpenGoals()=>(v.F.Up["bag"]==0?1:0)+GoalKinds.Count(k=>!built.Contains(k))+v.S.Land.Count(p=>p.Owner==-1);  // ↳ Definiert die lokale Funktion OpenGoals
+        decimal glassSpent=0;  // ↳ Summiert die tatsächlich bezahlten Gewächshäuser der Ausbauprobe.
+        var houses=new List<int>();  // ↳ Nur in der Ausbauprobe werden die Gewächshäuser bewirtschaftet.
+        bool soldOut=true;  // ↳ Vor der ersten Auswertung ist der Ausbau zulässig.
+        int OpenGoals()=>(v.F.Up["bag"]==0?1:0)+GoalKinds.Count(k=>!built.Contains(k))+v.S.Land.Count(p=>p.Owner==-1)+  // ↳ Zählt noch offene feste Ziele und Grundstücke.
+            (glass&&built.Contains("glass")&&soldOut&&houses.Count<GlassGoal?1:0);  // ↳ Berücksichtigt ein weiteres Haus nur bei geringem Verderb.
         bool Place(string kind){  // ↳ Definiert die lokale Funktion Place
             for(int i=0;i<3600;i++){  // ↳ Wiederholt den Schritt, solange i<3600
                 var c=new Cell(i%60-30,i/60-30);  // ↳ Initialisiert c mit ein neues Objekt vom Typ Cell
-                if(v.CheckSite(new Site(0,kind,c,0,0)).Ok&&v.Build(kind,c).Ok)return true;  // ↳ Liefert true, falls v.CheckSite(new Site(0,kind,c,0,0))…
+                if(!v.CheckSite(new Site(0,kind,c,0,0)).Ok)continue;  // ↳ Prüft die Fläche ohne Buchung.
+                decimal before=v.F.Money;  // ↳ Erfasst die Kasse vor dem Bau.
+                if(!v.Build(kind,c).Ok)continue;  // ↳ Nur tatsächlich errichtete Gebäude zählen.
+                Require(before-v.F.Money==Spec.All[kind].Price&&v.F.Money>=40,"Baukosten und Rücklage "+kind);  // ↳ Prüft Ausgaben und Restkasse getrennt.
+                if(kind=="glass"&&glass){  // ↳ Verknüpft die Kosten mit dem wirklich errichteten Gewächshaus.
+                    houses.Add(v.At(c)!.Id);glassSpent+=before-v.F.Money;  // ↳ Erfasst die konkrete Fläche und ihre Zahlung.
+                }  // ↳ Ende der Gebäudebuchung.
+                return true;  // ↳ Beendet die Platzsuche.
             }  // ↳ Ende von Zählschleife
             return false;  // ↳ Liefert false
         }  // ↳ Ende von Place
@@ -80,42 +94,55 @@ internal static class BalanceTrials  // ↳ Definiert die Klasse BalanceTrials
         // Units lost to drought, wet spells and late frost. The ledgers count per episode, so a drop starts a new one.
         int weather=0,lastLoss=0;  // ↳ Legt weather, lastLoss vom Typ int an
         int LossNow()=>(v.S.Dry?.Lost??0)+(v.S.Wet?.Lost??0)+(v.S.Frost?.Lost??0);  // ↳ Definiert die lokale Funktion LossNow
+        var turnover=new decimal[(days+55)/56];  // ↳ Ordnet den Umsatz auch für angebrochene Jahre zu.
+        int seasonHarvest=0,seasonSpoiled=0,spoiledBefore=0,today=0;  // ↳ Vergleicht Verderb und tatsächliche Ernte je Jahreszeit.
+        void Tend(Cell pos,int id,int i,List<string> ranked){  // ↳ Pflegt Freiland und Gewächshaus mit derselben Arbeitsfolge.
+            var bed=v.F.Tiles.FirstOrDefault(t=>t.Id==id);  // ↳ Sucht die Fläche über ihre dauerhafte Nummer.
+            if(bed==null)return;  // ↳ Überspringt eine fehlende Fläche.
+            if(bed.Ready){  // ↳ Zählt nur die tatsächlich im Bestand angekommene Ernte.
+                int before=v.Stock;  // ↳ Trennt bereits vorhandene Ware von der neuen Ernte.
+                if(Try(v.Order("harvest",pos))&&v.Stock>before){  // ↳ Ausgefallene Arbeiten liefern keine Ware.
+                    harvests++;seasonHarvest+=v.Stock-before;  // ↳ Erfasst Vorgänge und Stückzahl getrennt.
+                }  // ↳ Ende der Erntebuchung.
+            }  // ↳ Ende der Reifeprüfung.
+            if(bed.Crop==""&&ranked.Count>0){  // ↳ Führt den Zweig aus, wenn bed.Crop==""&&ranked.Count>0
+                bool sown=false;  // ↳ Initialisiert sown mit false
+                // Die drei besten Kulturen abwechseln, um das Angebot zu verteilen.
+                foreach(var k in ranked.Skip(i%Math.Min(3,ranked.Count)).Concat(ranked)){  // ↳ Verarbeitet jedes k aus ranked.Skip(i%Math.Min(3,ranked.Count))…
+                    if(v.F.Seeds[k]==0&&v.F.Money>=v.Game.Cost(k))Try(v.Buy(k));  // ↳ Ruft Try mit v.Buy(k) auf, falls v.F.Seeds[k]==0&&v.F.Money>=v.Game.Cost…
+                    if(v.F.Seeds[k]>0&&Try(v.Order("sow",pos,k))){sown=true;break;}  // ↳ Führt den Zweig aus, wenn v.F.Seeds[k]>0&&Try(v.Order("sow",pos,k)…
+                }  // ↳ Ende der Kulturwahl.
+                if(!sown)stalled++;  // ↳ Erhöht stalled um eins, falls !sown
+            }  // ↳ Ende der Aussaat.
+            if(bed.Crop!=""&&careless){  // ↳ Führt den Zweig aus, wenn bed.Crop!=""&&careless
+                if(today%2==0&&!v.Game.Wet(bed))Try(v.Order("water",pos));  // ↳ Die nachlässige Variante gießt nur jeden zweiten Tag.
+            }else if(bed.Crop!=""){  // ↳ Ende von Bedingung bed.Crop!=""&&careless
+                if(bed.Weed)Try(v.Order("weed",pos));  // ↳ Ruft Try mit v.Order("weed",pos) auf, falls bed.Weed
+                if(!bed.Feed&&Math.Min(bed.Soil.N,Math.Min(bed.Soil.P,bed.Soil.K))<14){  // ↳ Führt den Zweig aus, wenn !bed.Feed&&Math.Min(bed.Soil.N,Math.Min…
+                    if(v.F.Items["compost"]==0&&v.F.Money>=v.Game.Cost("compost")+10)Try(v.Buy("compost"));  // ↳ Ruft Try mit v.Buy("compost") auf, falls v.F.Items["compost"]==0&&v.F.Money>=v…
+                    if(v.F.Items["compost"]>0)Try(v.Order("feed",pos));  // ↳ Ruft Try mit v.Order("feed",pos) auf, falls v.F.Items["compost"]>0
+                }  // ↳ Ende der Düngung.
+                if(!v.Game.Wet(bed))Try(v.Order("water",pos));  // ↳ Ruft Try mit v.Order("water",pos) auf, falls !v.Game.Wet(bed)
+            }  // ↳ Ende der Pflege.
+        }  // ↳ Ende der gemeinsamen Pflege.
         for(int day=1;day<=days;day++){  // ↳ Wiederholt den Schritt, solange day<=days
             if(v.F.Day!=day)break;  // ↳ Verlässt den aktuellen Fall oder die Schleife, falls v.F.Day!=day
+            today=day;  // ↳ Hält den aktuellen Pflegetag fest.
             // Upgrade threshold: the large basket, the first upgrade of the 3D farm (the 2D catalog's backpack is not sold there).
             if(upgrade==0&&v.F.Money>=Valley.BasketCost)upgrade=day;  // ↳ Setzt upgrade auf day, falls upgrade==0&&v.F.Money>=Valley.BasketCost
             if(beds.Count<maxBeds&&v.F.Money>=25+12*beds.Count)Dig();  // ↳ Ruft Dig auf, falls beds.Count<maxBeds&&v.F.Money>=25…
             int season=v.F.Season;  // ↳ Initialisiert season mit v.F.Season
             var ranked=v.F.Tiles.Count==0?[]:Valley.Content.Goods.Keys.Where(k=>Valley.Content.Crop(k)&&Valley.Content.Goods[k].Season.Contains(season))  // ↳ Initialisiert ranked mit je nach v.F.Tiles.Count==0 entweder [] oder Valley.Content…
                 .OrderByDescending(PerDay).ToList();  // ↳ Ergänzt die Argumente von Valley.Content.Goods.Keys…
-            for(int i=0;i<beds.Count;i++){  // ↳ Wiederholt den Schritt, solange i<beds.Count
-                var pos=beds[i];  // ↳ Initialisiert pos mit beds[i]
-                var bed=v.F.Tiles.FirstOrDefault(t=>t.Id==ids[i]);  // ↳ Initialisiert bed mit den ersten Treffer oder den Standardwert aus v.F.Tiles
-                if(bed==null)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls bed==null
-                if(bed.Ready&&Try(v.Order("harvest",pos)))harvests++;  // ↳ Erhöht harvests um eins, falls bed.Ready&&Try(v.Order("harvest",pos))
-                if(bed.Crop==""&&ranked.Count>0){  // ↳ Führt den Zweig aus, wenn bed.Crop==""&&ranked.Count>0
-                    bool sown=false;  // ↳ Initialisiert sown mit false
-                    // Spread beds over the three best crops like a player who avoids flooding one market.
-                    foreach(var k in ranked.Skip(i%Math.Min(3,ranked.Count)).Concat(ranked)){  // ↳ Verarbeitet jedes k aus ranked.Skip(i%Math.Min(3,ranked.Count))…
-                        if(v.F.Seeds[k]==0&&v.F.Money>=v.Game.Cost(k))Try(v.Buy(k));  // ↳ Ruft Try mit v.Buy(k) auf, falls v.F.Seeds[k]==0&&v.F.Money>=v.Game.Cost…
-                        if(v.F.Seeds[k]>0&&Try(v.Order("sow",pos,k))){sown=true;break;}  // ↳ Führt den Zweig aus, wenn v.F.Seeds[k]>0&&Try(v.Order("sow",pos,k)…
-                    }  // ↳ Ende von Schleife über ranked.Skip(i%Math.Min(3…
-                    if(!sown)stalled++;  // ↳ Erhöht stalled um eins, falls !sown
-                }  // ↳ Ende von Bedingung bed.Crop==""&&ranked.Count>0
-                if(bed.Crop!=""&&careless){  // ↳ Führt den Zweig aus, wenn bed.Crop!=""&&careless
-                    if(day%2==0&&!v.Game.Wet(bed))Try(v.Order("water",pos));  // ↳ Ruft Try mit v.Order("water",pos) auf, falls day%2==0&&!v.Game.Wet(bed)
-                }else if(bed.Crop!=""){  // ↳ Ende von Bedingung bed.Crop!=""&&careless
-                    if(bed.Weed)Try(v.Order("weed",pos));  // ↳ Ruft Try mit v.Order("weed",pos) auf, falls bed.Weed
-                    if(!bed.Feed&&Math.Min(bed.Soil.N,Math.Min(bed.Soil.P,bed.Soil.K))<14){  // ↳ Führt den Zweig aus, wenn !bed.Feed&&Math.Min(bed.Soil.N,Math.Min…
-                        if(v.F.Items["compost"]==0&&v.F.Money>=v.Game.Cost("compost")+10)Try(v.Buy("compost"));  // ↳ Ruft Try mit v.Buy("compost") auf, falls v.F.Items["compost"]==0&&v.F.Money>=v…
-                        if(v.F.Items["compost"]>0)Try(v.Order("feed",pos));  // ↳ Ruft Try mit v.Order("feed",pos) auf, falls v.F.Items["compost"]>0
-                    }  // ↳ Ende von Bedingung !bed.Feed&&Math.Min(bed.Soil.N…
-                    if(!v.Game.Wet(bed))Try(v.Order("water",pos));  // ↳ Ruft Try mit v.Order("water",pos) auf, falls !v.Game.Wet(bed)
-                }  // ↳ Ende von Bedingung bed.Crop!=""
+            for(int i=0;i<beds.Count;i++)Tend(beds[i],ids[i],i,ranked);  // ↳ Bewirtschaftet die Beete nach Jahreszeit.
+            if(houses.Count>0){  // ↳ Für jedes bewirtschaftete Gewächshaus gilt die freie Kulturwahl.
+                var any=Valley.Content.Goods.Keys.Where(Valley.Content.Crop).OrderByDescending(PerDay).ToList();  // ↳ Ordnet alle Kulturen nach dem erwarteten Tagesertrag.
+                for(int i=0;i<houses.Count&&v.F.Day==day;i++)Tend(v.By(houses[i])!.At,houses[i],i,any);  // ↳ Berücksichtigt den Tageswechsel auch unter Glas.
             }  // ↳ Ende von Zählschleife
             foreach(var lot in v.S.Lots.ToArray()){  // ↳ Verarbeitet jedes lot aus v.S.Lots.ToArray()
                 var offer=v.Offer(v.Market.Id,lot.K,lot.Q,lot.N);  // ↳ Initialisiert offer mit v.Offer(v.Market.Id,lot.K,lot.Q,lot.N)
-                if(offer!=null&&Try(v.Ship(offer)))sold+=lot.N;  // ↳ Ergänzt sold um lot.N, falls offer!=null&&Try(v.Ship(offer))
+                int before=v.Stock;  // ↳ Ein Angebot kann kleiner als die ursprüngliche Charge sein.
+                if(offer!=null&&Try(v.Ship(offer)))sold+=before-v.Stock;  // ↳ Zählt den tatsächlichen Abgang.
             }  // ↳ Ende von Schleife über v.S.Lots.ToArray()
             if(firstSale==0&&v.F.Log.Gain>0)firstSale=day;  // ↳ Setzt firstSale auf day, falls firstSale==0&&v.F.Log.Gain>0
             if(expand&&v.F.Day==day&&v.S.Land.Where(p=>p.Owner==-1&&v.Adjacent(p)).OrderBy(v.LandPrice).FirstOrDefault() is {} plot&&  // ↳ Führt den Zweig aus, wenn expand&&v.F.Day==day&&v.S.Land.Where(p…
@@ -131,11 +158,16 @@ internal static class BalanceTrials  // ↳ Definiert die Klasse BalanceTrials
                     if(built.Contains(kind)||v.F.Money<Spec.All[kind].Price+40)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls built.Contains(kind)||v.F.Money<Spec.All…
                     if(Place(kind)){built.Add(kind);goalsDone++;boughtThisSeason++;}  // ↳ Führt den Zweig aus, wenn Place(kind)
                 }  // ↳ Ende von Schleife über GoalKinds
+                if(glass&&built.Contains("glass")&&soldOut&&houses.Count<GlassGoal&&boughtThisSeason==0&&  // ↳ Prüft die vorige Jahreszeit und begrenzt zusätzliche Bauten.
+                   v.F.Money>=Spec.All["glass"].Price+40&&Place("glass")){  // ↳ Nach dem Bau müssen mindestens vierzig Euro verfügbar bleiben.
+                    goalsDone++;boughtThisSeason++;  // ↳ Erfasst das zusätzliche Haus und dessen Ausbauziel.
+                }  // ↳ Ende der Erweiterung.
                 if(allGoals==0&&OpenGoals()==0)allGoals=day;  // ↳ Setzt allGoals auf day, falls allGoals==0&&OpenGoals()==0
             }  // ↳ Ende von Bedingung grow&&v.F.Day==day
             if(v.F.Day!=day)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls v.F.Day!=day
             // Clock time the plain player is done with the day (7:00 = 420 minutes).
             used.Add((int)Math.Round(v.F.Minutes));  // ↳ Ergänzt (int)Math.Round(v.F.Minutes) in used
+            turnover[(day-1)/56]+=v.F.Log.Gain;  // ↳ Ordnet die Einnahmen dem laufenden Spieljahr zu.
             Require(v.Finish().Ok,"Tagesabschluss");  // ↳ Prüft „Tagesabschluss“
             // The core has booked its morning decisions. A model may revise each of them once.
             while(service!=null&&v.Brain.NextDaily() is {} ticket){  // ↳ Wiederholt den Block, solange service!=null&&v.Brain.NextDaily() is {}…
@@ -151,12 +183,19 @@ internal static class BalanceTrials  // ↳ Definiert die Klasse BalanceTrials
             if(day==14)s1=v.F.Money;  // ↳ Setzt s1 auf v.F.Money, falls day==14
             if(day==28)s2=v.F.Money;  // ↳ Setzt s2 auf v.F.Money, falls day==28
             // A season without a purchase and without an open goal left is a season without a goal.
-            if(grow&&day%14==0){if(boughtThisSeason==0&&OpenGoals()==0)idle++;boughtThisSeason=0;}  // ↳ Führt den Zweig aus, wenn grow&&day%14==0
+            if(grow&&day%14==0){  // ↳ Bewertet jeweils vierzehn abgeschlossene Tage.
+                seasonSpoiled=v.S.Spoiled-spoiledBefore;spoiledBefore=v.S.Spoiled;  // ↳ Ermittelt den neu eingetretenen Verderb.
+                soldOut=seasonSpoiled*20<=Math.Max(seasonHarvest,1);seasonHarvest=0;  // ↳ Erlaubt höchstens ein verdorbenes Stück je zwanzig geernteten Einheiten.
+                if(boughtThisSeason==0&&OpenGoals()==0)idle++;boughtThisSeason=0;  // ↳ Zählt Jahreszeiten ohne Kauf und ohne offenes Ziel.
+            }  // ↳ Ende der Auswertung einer Jahreszeit.
         }  // ↳ Ende von Zählschleife
+        if(glass)Require(v.Diary.Picks.Values.Sum(x=>x.Units)==sold+v.S.Spoiled+v.Stock,"Ernte, Absatz, Verderb und Bestand");  // ↳ Prüft die Mengenbilanz der Ausbauprobe.
+        var fame=v.Standing();  // ↳ Übernimmt die tatsächliche Hofwertung.
         var order=used.OrderBy(x=>x).ToArray();  // ↳ Initialisiert order mit ein Array aus used.OrderBy(x=>x)
         return new(seed,firstSale,w1,w2,s1,s2,upgrade,beds.Count,harvests,sold,v.S.Flow?.Lost??0,stalled,minimum,v.F.Money,  // ↳ Liefert eine neue Instanz mit (seed,firstSale,w1,w2,s1,s2,upgrade,beds…
             order.Length==0?0:order[order.Length/2]-420,order.Length==0?0:order[^1],weather,parcels,landSpent,allLand,  // ↳ Übergibt order.Length==0?0:order[order.Length/2…
-            v.Diary.Picks.Values.Sum(x=>x.Units),v.Neighbours.Sum(f=>f.Units),revised,goalsDone+parcels,allGoals,idle,v.F.Money);  // ↳ Übergibt v.Diary.Picks.Values.Sum(x=>x.Units)
+            v.Diary.Picks.Values.Sum(x=>x.Units),v.Neighbours.Sum(f=>f.Units),revised,goalsDone+parcels,allGoals,idle,v.F.Money,  // ↳ Verknüpft die Erntemengen mit dem erreichten Ausbau.
+            turnover,v.S.Spoiled,houses.Count,fame.Points,fame.Rank,glassSpent);  // ↳ Übernimmt die Messwerte für den Vergleich der Varianten.
     }  // ↳ Ende von Play
 
     // Variants change only the starting state of the probe, never the game rules.
@@ -172,18 +211,21 @@ internal static class BalanceTrials  // ↳ Definiert die Klasse BalanceTrials
     public static void Run(int worlds,int days){  // ↳ Definiert die Aktion Run
         foreach(var (name,setup,expand,careless,world) in Variants)Run(worlds,days,name,setup,expand,careless,world);  // ↳ Setzt Run fort
         Run(worlds,days,"Wachstum",null,true,false,0,true);  // ↳ Ruft Run auf
+        Run(worlds,days,"Ausbau",null,true,false,0,true,true);  // ↳ Misst zusätzlich die Nutzung eigener Gewächshäuser.
     }  // ↳ Ende von Run
-    static void Run(int worlds,int days,string variant,Action<Valley>? setup,bool expand,bool careless,int world,bool grow=false){  // ↳ Definiert die Aktion Run
+    static void Run(int worlds,int days,string variant,Action<Valley>? setup,bool expand,bool careless,int world,bool grow=false,bool glass=false){  // ↳ Führt jede Variante mit denselben Startwerten aus.
         var all=new List<Pace>();  // ↳ Initialisiert all mit ein neues Objekt vom Typ List<Pace>
         for(int s=0;s<worlds;s++){  // ↳ Wiederholt den Schritt, solange s<worlds
             uint seed=unchecked(263u+2654435761u*(uint)s);  // ↳ Initialisiert seed mit unchecked(263u+2654435761u*(uint)s)
-            var p=Play(seed,days,8,setup,expand,careless,world,grow);all.Add(p);  // ↳ Initialisiert p mit Play(seed,days,8,setup,expand,careless…
+            var p=Play(seed,days,8,setup,expand,careless,world,grow,glass);all.Add(p);  // ↳ Spielt die gewählte Strategie bis zum Messende.
         }  // ↳ Ende von Zählschleife
         static string Clock(int m)=>$"{m/60}:{m%60:00}";  // ↳ Definiert die lokale Funktion Clock
         static decimal Median(IEnumerable<decimal> xs){var a=xs.OrderBy(x=>x).ToArray();return a.Length==0?0:a[a.Length/2];}  // ↳ Definiert die lokale Funktion Median
         Console.WriteLine($"BALANCE {variant} · {worlds} Welten · {days} Tage · erster Verkauf Tag {Median(all.Select(p=>(decimal)p.FirstSale))} · Woche 1 {Median(all.Select(p=>p.Week1))} € · Tag 28 {Median(all.Select(p=>p.Season2))} € · Ende {Median(all.Select(p=>p.End))} € · erster Ausbau bezahlbar Tag {Median(all.Select(p=>(decimal)p.Upgrade))} · tiefster Stand {Median(all.Select(p=>p.Minimum))} € · Ernten {Median(all.Select(p=>(decimal)p.Harvests))} mit {Median(all.Select(p=>(decimal)p.Units))} Stück · Tag 14 {Median(all.Select(p=>p.Week2))} € · Arbeitszeit je Tag {Median(all.Select(p=>(decimal)p.WorkMinutes))} min · spätester Feierabend {Clock((int)Median(all.Select(p=>(decimal)p.LatestEnd)))} Uhr · Wetterverlust {Median(all.Select(p=>(decimal)p.WeatherLost))} Stück (höchstens {all.Max(p=>p.WeatherLost)}) · Beete {Median(all.Select(p=>(decimal)p.Beds))} · Leerlauf {Median(all.Select(p=>(decimal)p.Stalled))}"+  // ↳ Gibt $"BALANCE {variant} · {worlds}… aus
             (world>0?$" · Nachbarlieferungen {Median(all.Select(p=>(decimal)p.Neighbours))} Stück · Modell änderte {Median(all.Select(p=>(decimal)p.Revised))} Entscheidungen":"")+  // ↳ Ergänzt die Argumente von Console.WriteLine
-            (grow?$" · Ziele erreicht {Median(all.Select(p=>(decimal)p.GoalsDone))} · alle Ziele Tag {Median(all.Select(p=>(decimal)(p.AllGoals==0?days+1:p.AllGoals)))} · Jahreszeiten ohne Ziel {Median(all.Select(p=>(decimal)p.Idle))} von {days/14} · Kasse ohne Verwendung {Median(all.Select(p=>p.Unspent))} €":"")+  // ↳ Ergänzt die Argumente von Console.WriteLine
+            (grow?$" · Ziele erreicht {Median(all.Select(p=>(decimal)p.GoalsDone))} · alle Ziele Tag {Median(all.Select(p=>(decimal)(p.AllGoals==0?days+1:p.AllGoals)))} · Jahreszeiten ohne Ziel {Median(all.Select(p=>(decimal)p.Idle))} von {days/14} · Kasse ohne Verwendung {Median(all.Select(p=>p.Unspent))} €"+  // ↳ Fasst Investitionen und Leerlauf zusammen.
+                $" · Umsatz je Jahr {string.Join(" / ",Enumerable.Range(0,(days+55)/56).Select(y=>Median(all.Select(p=>p.Turnover![y]))+" €"))} · verdorben {Median(all.Select(p=>(decimal)p.Spoiled))} Stück · Ansehen {Median(all.Select(p=>(decimal)p.Points))} (Rang {Median(all.Select(p=>(decimal)p.Rank+1))})":"")+  // ↳ Vergleicht Umsatz, Verluste und Ansehen der Höfe.
+            (glass?$" · Gewächshäuser {Median(all.Select(p=>(decimal)p.Glass))} (höchstens {all.Max(p=>p.Glass)}) · Baukosten {Median(all.Select(p=>p.GlassSpent))} €":"")+  // ↳ Zeigt die bewirtschafteten Häuser und deren Baukosten.
             (expand?$" · Parzellen {Median(all.Select(p=>(decimal)p.Parcels))} für {Median(all.Select(p=>p.LandSpent))} € · alle gekauft Tag {Median(all.Select(p=>(decimal)(p.AllLand==0?days+1:p.AllLand)))}":""));  // ↳ Ergänzt die Argumente von Console.WriteLine
     }  // ↳ Ende von Run
 }  // ↳ Ende von BalanceTrials
