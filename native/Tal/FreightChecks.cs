@@ -3,9 +3,41 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
+    IEnumerable<int> SlipPriceChecks(){  // ↳ Spielt eine Dorfrunde mit zwei Apfelchargen über die tatsächlichen Fenster.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Beginnt mit leerem Lager und unveränderten Haushaltsbudgets.
+        foreach(int q in new[]{2,0}){  // ↳ Liefert zwei Güten derselben Ware.
+            V.F.Bag["apple"][q]=3;  // ↳ Legt drei Stück dieser Güte bereit.
+            V.S.Lots.Add(new(V.F.Next++,"apple",q,3,V.F.Day,V.F.Day+Valley.ShelfLife("apple")-1));  // ↳ Bildet zwei eigenständige Chargen.
+        }  // ↳ Ende der Vorbereitung.
+        Open("shop");yield return 0;Hit("Lieferungen");yield return 0;yield return 0;  // ↳ Öffnet den Ladeschein der automatisch zusammengestellten Runde.
+        var before=ValleyStore.Encode(V);  // ↳ Sichert den Stand vor der ersten Einsicht.
+        var plan=V.PlanFreight(new(0,Valley.Village,6));  // ↳ Vergleicht die Fenster mit der regulären Planung des Spielkerns.
+        Must(plan.CanStart&&plan.Count==6&&plan.Lines.Count is >=2 and <=4,"Sechs Äpfel auf dem Ladeschein");  // ↳ Verlangt mindestens zwei abrechenbare Posten.
+        int controls=Ui.AuditPremium();  // ↳ Prüft, dass alle Preisschaltflächen frei liegen.
+        Hit("Ladescheinpreis 1");yield return 0;yield return 0;  // ↳ Öffnet die erste Berechnung.
+        Must(Ui.SlipPriceView.Count>0&&!Ui.HasAction("Dorfrunde starten"),"Keine Zusage in der Preiserklärung");  // ↳ Die Ansicht bleibt unverbindlich.
+        Ui.Widget<HSlider>("tour.limit").Value=1;yield return 0;yield return 0;  // ↳ Verändert die Menge bei geöffneter Ansicht.
+        Must(Ui.SlipPriceView.Count==0&&!Ui.HasAction("Ladescheinpreis 2"),"Alte Rechnung nach Mengenwechsel verworfen");  // ↳ Die alte Auswahl darf nicht auf die neue Runde übergehen.
+        Ui.Widget<HSlider>("tour.limit").Value=6;yield return 0;yield return 0;  // ↳ Stellt die vollständige Bestellung wieder her.
+        decimal sum=0,cash=V.F.Money;  // ↳ Addiert die angezeigten Posten unabhängig von der späteren Buchung.
+        for(int i=0;i<plan.Lines.Count;i++){  // ↳ Prüft auch die späteren Übergaben der Ware.
+            Hit("Ladescheinpreis "+(i+1));yield return 0;yield return 0;  // ↳ Öffnet genau den gewünschten Posten.
+            controls+=Ui.AuditPremium();  // ↳ Prüft Rückweg und weiterhin verfügbare Planfelder.
+            decimal amount=Ui.SlipPriceView.Sum(p=>p.Amount);  // ↳ Addiert die im Fenster verwendeten Centbeträge.
+            Must(amount==plan.Lines[i].Value,"Posten stimmt mit der Lieferung überein");sum+=amount;  // ↳ Rechnet nur den jeweiligen Anteil an.
+            Hit("Zum Ladeschein");yield return 0;  // ↳ Kehrt zur unveränderten Runde zurück.
+        }  // ↳ Ende der einzelnen Preisansichten.
+        Must(before.SequenceEqual(ValleyStore.Encode(V)),"Ladescheinpreis ohne Buchung");  // ↳ Schließt Reservierung, Bezahlung und Lageränderung aus.
+        Hit("Dorfrunde starten");yield return 0;  // ↳ Startet erst jetzt die geprüfte Lieferung.
+        Must(V.Trip!=null&&V.F.Money==cash,"Kein Erlös vor der Übergabe");  // ↳ Erwartet die reservierte, unbezahlte Ladung.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();  // ↳ Führt die Runde nach dem Laden aus.
+        Must(V.Trip==null&&V.Stock==0&&V.F.Money==cash+sum,"Alle Posten nach Laden genau einmal bezahlt");  // ↳ Prüft Erlös und Restbestand gegen die Anzeige.
+        GD.Print("OK LADESCHEINPREIS 3D · ",plan.Lines.Count," Posten, Auswahl nach Mengenwechsel verworfen, ",Bloom.Euro.Show(sum)," nach Laden bezahlt, ",controls," Bedienflächen ohne Überlagerung");  // ↳ Meldet die tatsächlich gelieferten Posten.
+    }  // ↳ Ende der Bedienprobe zum Ladeschein.
     IEnumerable<int> FreightChecks(){  // ↳ Definiert FreightChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
         phase="Lieferungen";  // ↳ Setzt phase auf "Lieferungen"
+        foreach(int frame in SlipPriceChecks())yield return frame;  // ↳ Prüft die geplante Preisrechnung vor dem bisherigen Ablauf.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
         var start=ValleyStore.Encode(V);  // ↳ Initialisiert start mit ValleyStore.Encode(V)
         Open("shop");yield return 0;Hit("Lieferungen");yield return 0;yield return 0;  // ↳ Ruft Open mit "shop" auf

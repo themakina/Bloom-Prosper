@@ -9,6 +9,19 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     Shipment draft=new(0,Valley.Village,6);  // ↳ Initialisiert draft mit eine neue Instanz mit (0,Valley.Village,6)
     Manifest? cachedTour;  // ↳ Legt cachedTour vom Typ Manifest? an
     (Valley valley,int revision,Shipment ask)? quoted;  // ↳ Legt quoted vom Typ (Valley valley,int revision,Shipment ask)? an
+    int slipIndex;  // ↳ Behält die tatsächliche Position des gewählten Postens einschließlich der vorherigen Seiten.
+    IReadOnlyList<PricePart> slipRows=[];  // ↳ Zeigt Preisanteile nur für die unveränderte Tour.
+    internal IReadOnlyList<PricePart> SlipPriceView=>slipRows;  // ↳ Stellt der Bedienprobe die sichtbare Rechnung zur Verfügung.
+    void ShowSlipPrice(Manifest plan){  // ↳ Erklärt eine tatsächliche Teilmenge in der geplanten Reihenfolge.
+        var line=plan.Lines[slipIndex];var item=V.FindLot(line.Lot)!;  // ↳ Verwendet die angeklickte Charge des Ladescheins.
+        T($"Posten {slipIndex+1}   ·   {S.People[line.Person].Name}",635,211,510,23,Ink,false,true);  // ↳ Verknüpft den Preis mit dem empfangenden Haushalt.
+        LinkButton(1157,190,258,44,"Zum Ladeschein",()=>slipRows=[]);  // ↳ Erhält Seite und Auswahl, ohne die Runde zu starten.
+        T($"{line.N} × {Product(item.K)}   ·   Charge #{item.Id}   ·   Güte {Valley.Content.Quality[item.Q]}",635,251,785,18,Fade);  // ↳ Zeigt Menge, Ware und Herkunft der Preisbasis.
+        int y=DrawPriceRows(slipRows,635,288,785,22);  // ↳ Nutzt die Preiszeilen von Stand und Gespräch auch für die Lieferung.
+        T("Bei Übergabe für diesen Posten",641,y+7,545,19,Ink,false,true);  // ↳ Unterscheidet den Teilbetrag vom gesamten Tourerlös.
+        T(Euro.Show(line.Value),1220,y+7,194,19,Green,false,true,true);  // ↳ Übernimmt genau die ausgewählte Zeile des Ladescheins.
+        Hint("Für den Mengenabschlag zählt jedes Stück derselben Ware in der Reihenfolge der Tour, auch aus anderen Chargen oder für andere Haushalte.",641,y+45,765,Fade,16,21);  // ↳ Erklärt die Zählung über mehrere Halte hinweg.
+    }  // ↳ Ende der Preisansicht für den Ladeschein.
     static string Product(string key)=>Valley.Content.Goods[key].Name;  // ↳ Product liefert Valley.Content.Goods[key].Name
     // Loading slip, second column: number and shelf life of a lot, or the taste share of an own line on the door round.
     readonly string[] slipNotes=["","","",""];  // ↳ Initialisiert slipNotes mit ["","","",""]
@@ -22,6 +35,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         cachedTour=null;quoted=null;originalLoad=null;FreightTab(panel);App.Open("freight");  // ↳ Setzt cachedTour auf null
     }  // ↳ Ende von OpenFreight
     void FreightTab(int panel){  // ↳ Definiert die Aktion FreightTab
+        slipRows=[];  // ↳ Kehrt beim Reiterwechsel zur Tourübersicht zurück.
         detailReturn=null;  // ↳ Setzt detailReturn auf null
         if(panel is 3 or 4 or 6 or 7 or 8 or 11)originalLoad=null;  // ↳ Setzt originalLoad auf null, falls panel is 3 or 4 or 6 or 7 or 8 or 11
         if(panel==6){  // ↳ Führt den Zweig aus, wenn panel==6
@@ -106,8 +120,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             else Button(170,727,424,43,"Kühlung einstellen",()=>{fridge=draft.Target>0?draft.Target:draft.Source;FreightTab(1);});  // ↳ Führt den Alternativzweig aus
         }  // ↳ Ende von Alternativzweig
         var key=(V,V.Revision,draft);  // ↳ Initialisiert key mit (V,V.Revision,draft)
-        if(quoted!=key){cachedTour=V.PlanFreight(draft);quoted=key;runPage=0;}  // ↳ Führt den Zweig aus, wenn quoted!=key
+        if(quoted!=key){cachedTour=V.PlanFreight(draft);quoted=key;runPage=0;slipRows=[];}  // ↳ Verwirft bei einer neuen Ladung oder Reihenfolge die vorherige Erklärung.
         var p=cachedTour!;  // ↳ Initialisiert p mit cachedTour!
+        if(slipRows.Count>0){ShowSlipPrice(p);return;}  // ↳ Blendet während der Erklärung Karte und Versandknopf aus.
         Box(626,189,805,289,Pine,18);  // ↳ Ruft Box auf
         if(V.Trip is {} busy){  // ↳ Führt den Zweig aus, wenn V.Trip is {} busy
             var actor=S.People[busy.Actor];  // ↳ Initialisiert actor mit S.People[busy.Actor]
@@ -127,6 +142,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         int row=0;  // ↳ Initialisiert row mit 0
         Array.Fill(slipNotes,"");  // ↳ Ruft Array.Fill auf
         foreach(var line in p.Lines.Skip(runPage*4).Take(4)){  // ↳ Verarbeitet jedes line aus p.Lines.Skip(runPage*4).Take(4)
+            int index=runPage*4+row;  // ↳ Merkt den vollständigen Zeilenindex vor dem Wechsel zur nächsten Ware.
             int y=537+41*row;  // ↳ Initialisiert y mit 537+41*row
             var item=V.FindLot(line.Lot)!;  // ↳ Initialisiert item mit V.FindLot(line.Lot)!
             Box(634,y,787,37,new("e6eee6"),9);  // ↳ Ruft Box auf
@@ -134,7 +150,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"{line.N} × {Product(item.K)}",679,y+18,218,17,Ink);  // ↳ Ruft T auf
             T(slipNotes[row++]=SlipNote(item,sale),901,y+18,178,16,Green);  // ↳ Ruft T auf
             T(sale?S.People[line.Person].Name:V.DepotName(draft.Target),1081,y+18,190,17,Ink);  // ↳ Ruft T auf
-            T(sale?Euro.Show(line.Value):"Umlagern",1277,y+18,126,17,Green,false,false,true);  // ↳ Ruft T auf
+            if(sale&&p.CanStart)LinkButton(1274,y+1,144,35,Euro.Show(line.Value)+" ›",()=>{  // ↳ Öffnet nur für eine tatsächlich mögliche Lieferung die Rechnung.
+                slipIndex=index;slipRows=V.FreightPriceParts(p,index);  // ↳ Prüft vor der Anzeige den aktuellen Plan und die echte Reihenfolge.
+                if(slipRows.Count==0)quoted=null;  // ↳ Verlangt bei einer überholten Auswahl eine neue Tourvorschau.
+            },size:16,control:"Ladescheinpreis "+(index+1),advice:"Zeigt die Preisanteile und den Mengenabschlag für diesen Posten.");  // ↳ Ordnet jedem Posten eine eindeutige Bedienfläche zu.
+            else T(sale?Euro.Show(line.Value):"Umlagern",1277,y+18,126,17,Green,false,false,true);  // ↳ Lässt gesperrte Lieferungen und Umlagerungen unverändert.
         }  // ↳ Ende von Schleife über p.Lines.Skip(runPage*4).Take…
         if(!p.CanStart){  // ↳ Führt den Zweig aus, wenn !p.CanStart
             Hint(p.Reason,636,725,448,Rust,17,21);  // ↳ Ruft Hint auf
