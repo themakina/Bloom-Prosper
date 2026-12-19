@@ -4,9 +4,11 @@ import ast  # ↳ Bindet ast ein.
 import collections  # ↳ Bindet collections ein.
 import json  # ↳ Bindet json ein.
 from pathlib import Path  # ↳ Bindet pathlib import Path ein.
+import posixpath  # ↳ Git und glTF verwenden Schrägstriche auf allen Plattformen.
 import re  # ↳ Bindet re ein.
 import subprocess  # ↳ Bindet subprocess ein.
 import sys  # ↳ Bindet sys ein.
+from urllib.parse import unquote, urlsplit  # ↳ Zerlegt lokale Modellverweise ohne Netzwerkzugriff.
 import webbrowser  # ↳ Bindet webbrowser ein.
 from xml.etree import ElementTree  # ↳ Bindet xml.etree import ElementTree ein.
 
@@ -103,8 +105,61 @@ def area(name):  # ↳ Definiert die Funktion area
     return next((label for prefix,label in GROUPS if name.startswith(prefix)), 'Projekt')  # ↳ Liefert next((label for prefix,label in GROUPS if…
 
 
-def checked(path, data):  # ↳ Definiert die Funktion checked
-    suffix = path.suffix  # ↳ Setzt suffix auf path.suffix
+def godot_partner(name, text, paths, project, uids):  # ↳ Ordnet jede vorhandene Begleitdatei ihrem versionierten Original zu.
+    original, kind = name.rsplit('.',1)  # ↳ Entfernt nur die Endung der Begleitdatei.
+    if original not in paths:  # ↳ Eine rein lokale Kopie reicht in einer frischen Arbeitskopie nicht aus.
+        raise ValueError('Godot-Original fehlt im Git-Bestand '+original)  # ↳ Nennt auch bei verwaisten Skriptkennungen die erwartete Datei.
+    if kind=='import':  # ↳ Eine Importdatei darf nicht auf ein anderes vorhandenes Bild zeigen.
+        fields = collections.defaultdict(list)  # ↳ Bewahrt doppelte Einträge für die Prüfung auf.
+        for key, value in re.findall(r'^[ \t]*(uid|source_file)[ \t]*=(.*)$',text,re.M):  # ↳ Liest die verwendeten Godot-Felder ohne Zugriff auf den Editor.
+            fields[key].append(value.strip())  # ↳ Akzeptiert auch Windows-Zeilenenden und Abstände am Gleichheitszeichen.
+        source = 'res://'+original.removeprefix(project)  # ↳ Godot bezieht die Pfade auf den Projektordner.
+        if fields['source_file']!=['"'+source+'"']:  # ↳ Verlangt genau die zum Namen passende Quelle.
+            raise ValueError('Godot-Import erwartet genau eine Quelle '+source)  # ↳ Meldet fehlende und widersprüchliche Einträge.
+        if len(fields['uid'])!=1 or not re.fullmatch(r'"[^"]+"',fields['uid'][0]):  # ↳ Schließt fehlende und doppelte Deklarationen aus.
+            raise ValueError('Godot-Import ohne eindeutige ID')  # ↳ Der Dateiname erscheint im Prüfbericht.
+        uid = fields['uid'][0][1:-1]  # ↳ Entfernt die Anführungszeichen vor dem gemeinsamen Vergleich.
+    else:  # ↳ Skripte ohne versionierte Begleitdatei bleiben zulässig.
+        uid = text.strip()  # ↳ Die separate Kennungsdatei enthält nur die ID.
+    if not re.fullmatch(r'uid://[a-z0-9]+',uid):  # ↳ Wendet dieselbe Formatkontrolle auf beide Quellen an.
+        raise ValueError('Godot-ID')  # ↳ Die Dateiprüfung ergänzt den betroffenen Pfad.
+    if uid in uids:  # ↳ Schließt Überschneidungen zwischen Import- und Skriptkennungen ein.
+        raise ValueError(f'Godot-ID {uid} bereits in {uids[uid]}')  # ↳ Zeigt beide Seiten der Kollision.
+    uids[uid] = name  # ↳ Die Zuordnung gilt nur für den laufenden Prüfdurchgang.
+
+
+def model_links(name, doc, paths, project):  # ↳ Prüft die externen Puffer und Bildquellen eines glTF-Modells.
+    for group in ('buffers','images'):  # ↳ Eingebettete Bilddaten können auf einen Pufferabschnitt zeigen.
+        items = doc.get(group,[]) if isinstance(doc,dict) else None  # ↳ Beide Listen sind optional.
+        if not isinstance(items,list) or not all(isinstance(item,dict) for item in items):  # ↳ Erkennt beschädigte Einträge vor der Pfadauswertung.
+            raise ValueError('Ungültige glTF-Liste '+group)  # ↳ Der übrige Git-Bestand wird trotzdem geprüft.
+        for item in items:  # ↳ Prüft jeden lokalen Bild- oder Pufferverweis.
+            if group=='images' and 'bufferView' in item and 'uri' not in item:  # ↳ Dieses Bild benötigt keine separate Datei.
+                continue  # ↳ Der zugehörige Puffer wird bereits oben geprüft.
+            uri = item.get('uri')  # ↳ Externe Quellen benötigen einen nichtleeren Verweis.
+            if not isinstance(uri,str) or not uri:  # ↳ Behandelt beschädigte Verweise als normalen Prüffehler.
+                raise ValueError('glTF-Verweis fehlt in '+group)  # ↳ Verortet die Lücke in der Bild- oder Pufferliste.
+            ref = urlsplit(uri)  # ↳ Hier wird kein Link geöffnet.
+            if ref.scheme=='data':  # ↳ Daten direkt im Modell brauchen keinen Eintrag in Git.
+                continue  # ↳ Für eingebettete Daten gilt kein Dateipfad.
+            local = unquote(ref.path,errors='strict')  # ↳ Löst auch Leerzeichen und kodierte Pfadbestandteile vor dem Vergleich auf.
+            target = posixpath.normpath(posixpath.join(posixpath.dirname(name),local))  # ↳ Relative Unterordner beziehen sich auf das Modell.
+            if (ref.scheme or ref.netloc or not local or '\\' in local or target not in paths or  # ↳ Prüft auch unter Windows die exakte Schreibweise aus Git.
+                    not target.startswith(project)):  # ↳ Verhindert Verweise aus dem exportierbaren Projekt heraus.
+                raise ValueError('Kein lokales glTF-Ziel im Git-Bestand '+uri)  # ↳ Fremde Quellen werden nicht heruntergeladen.
+            asset = (ROOT/target).resolve()  # ↳ Prüft nach dem Git-Abgleich auch das tatsächliche Ziel im Arbeitsbaum.
+            if not asset.is_relative_to(ROOT/project) or not asset.is_file():  # ↳ Auch umgeleitete Unterordner müssen im Projekt bleiben.
+                raise ValueError('glTF-Datei fehlt im Projekt '+uri)  # ↳ Gibt bei einer fehlenden Datei zusätzlich das betroffene Modell an.
+            if group=='buffers' and asset.stat().st_size != item.get('byteLength'):  # ↳ Vergleicht die Größe des versionierten Puffers mit dem Modell.
+                raise ValueError('Abweichender Modellpuffer '+uri)  # ↳ Erkennt abgeschnittene oder ausgetauschte Daten.
+
+
+def checked(path, data, paths, projects):  # ↳ Nutzt den bereits einmal eingelesenen Git-Bestand.
+    suffix = path.suffix  # ↳ Wählt die zum Dateityp passende Prüfung.
+    name = path.relative_to(ROOT).as_posix()  # ↳ Vergleicht Dateipfade in der Schreibweise des Index.
+    project = next((root for root in projects if name.startswith(root)),None)  # ↳ Das nächstgelegene versionierte Godot-Projekt bestimmt den Geltungsbereich.
+    if project is not None and suffix in {'.jpg','.webp','.hdr','.ttf','.gltf'} and name+'.import' not in paths:  # ↳ Die importierten Ressourcen des Spiels benötigen ihre Einstellungen.
+        raise ValueError('Godot-Import fehlt im Git-Bestand '+name+'.import')  # ↳ Prüft auch die Gegenrichtung vom Original zum Import.
     if not data:  # ↳ Prüft die Bedingung not data
         raise ValueError('Leere Datei')  # ↳ Bricht mit ValueError('Leere Datei') ab.
     if suffix in MAGIC:  # ↳ Prüft die Bedingung suffix in MAGIC
@@ -117,13 +172,7 @@ def checked(path, data):  # ↳ Definiert die Funktion checked
     if suffix in {'.json','.gltf'}:  # ↳ Prüft die Bedingung suffix in {'.json','.gltf'}
         doc = json.loads(text)  # ↳ Setzt doc auf json.loads(text)
         if suffix == '.gltf':  # ↳ Prüft die Bedingung suffix == '.gltf'
-            for buf in doc.get('buffers',[]):  # ↳ Steuert die Schleife mit buf in doc.get('buffers',[])
-                uri = buf.get('uri','')  # ↳ Setzt uri auf buf.get('uri','')
-                if uri.startswith('data:') or not uri:  # ↳ Prüft die Bedingung uri.startswith('data:') or not uri
-                    continue  # ↳ Springt zum nächsten Durchlauf.
-                target = (path.parent/uri).resolve()  # ↳ Setzt target auf (path.parent/uri).resolve()
-                if not target.is_relative_to(ROOT) or target.stat().st_size != buf['byteLength']:  # ↳ Prüft die Bedingung not target.is_relative_to(ROOT) or…
-                    raise ValueError('Abweichender Modellpuffer '+uri)  # ↳ Bricht mit ValueError('Abweichender Modellpuffer '+uri) ab.
+            model_links(name,doc,paths,project or '')  # ↳ Prüft Modellbilder und Puffer einschließlich der externen Dateigrößen.
         return 'glTF und Puffer' if suffix == '.gltf' else 'JSON'  # ↳ Liefert 'glTF und Puffer' if suffix == '.gltf' else…
     if suffix == '.jsonl':  # ↳ Prüft die Bedingung suffix == '.jsonl'
         for line in text.splitlines():  # ↳ Steuert die Schleife mit line in text.splitlines()
@@ -136,22 +185,19 @@ def checked(path, data):  # ↳ Definiert die Funktion checked
     if suffix == '.py':  # ↳ Prüft die Bedingung suffix == '.py'
         ast.parse(text,filename=str(path))  # ↳ Ruft ast.parse auf.
         return 'Python-Syntax'  # ↳ Liefert 'Python-Syntax'
-    if suffix == '.import':  # ↳ Prüft die Bedingung suffix == '.import'
-        for ref in re.findall(r'^source_file="res://([^"]+)"',text,re.M):  # ↳ Steuert die Schleife mit ref in…
-            project = next((p for p in path.parents if (p/'project.godot').exists()),None)  # ↳ Setzt project auf next((p for p in path.parents if…
-            if project is None or not (project/ref).is_file():  # ↳ Prüft die Bedingung project is None or not (project/ref).is_file()
-                raise ValueError('Godot-Original fehlt '+ref)  # ↳ Bricht mit ValueError('Godot-Original fehlt '+ref) ab.
-        return 'Godot-Original'  # ↳ Liefert 'Godot-Original'
-    if suffix == '.uid':  # ↳ Prüft die Bedingung suffix == '.uid'
-        if not re.fullmatch(r'uid://[a-z0-9]+',text.strip()):  # ↳ Prüft die Bedingung not…
-            raise ValueError('Godot-ID')  # ↳ Bricht mit ValueError('Godot-ID') ab.
-        return 'Godot-ID'  # ↳ Liefert 'Godot-ID'
+    if suffix in {'.import','.uid'}:  # ↳ Godot-Kennungen sind über beide Arten von Begleitdateien eindeutig.
+        if project is None:  # ↳ Lokale, nicht versionierte Projektdateien können keine Referenz begründen.
+            raise ValueError('Godot-Projekt fehlt im Git-Bestand')  # ↳ Kein Zugriff auf Verzeichnisse außerhalb des Projekts.
+        godot_partner(name,text,paths,project,projects[project])  # ↳ Prüft die Zuordnung ohne Aufruf des Editors.
+        return 'Godot-Original' if suffix=='.import' else 'Godot-ID'  # ↳ Der Dateiindex behält seine bestehenden Bezeichnungen.
     return 'Quelltext' if suffix in CODE else 'UTF-8'  # ↳ Liefert 'Quelltext' if suffix in CODE else 'UTF-8'
 
 
 def read_index():  # ↳ Definiert die Funktion read_index
     """Verwendet Dateinamen aus Git und folgt keinen Verweisen aus Nutzdaten."""  # ↳ Ergänzt read_index um """Verwendet Dateinamen aus Git und…
     paths = inventory()  # ↳ Setzt paths auf inventory()
+    roots = [p.removesuffix('project.godot') for p in paths if posixpath.basename(p)=='project.godot']  # ↳ Ermittelt Godot-Projekte aus Git statt aus lokalen Dateien.
+    projects = {p:{} for p in sorted(roots,key=len,reverse=True)}  # ↳ Führt die Kennungen pro Projekt und prüft tiefere Ordner zuerst.
     files = areas()  # ↳ Setzt files auf areas()
     identical = collections.defaultdict(list)  # ↳ Setzt identical auf collections.defaultdict(list)
     for name, blob in paths.items():  # ↳ Steuert die Schleife mit name, blob in paths.items()
@@ -166,7 +212,7 @@ def read_index():  # ↳ Definiert die Funktion read_index
             if p.is_symlink() or not p.resolve().is_relative_to(ROOT) or not p.is_file():  # ↳ Prüft die Bedingung p.is_symlink() or not…
                 raise ValueError('Kein regulärer Pfad im Repository')  # ↳ Bricht mit ValueError('Kein regulärer Pfad im Repository') ab.
             data = p.read_bytes()  # ↳ Setzt data auf p.read_bytes()
-            test = checked(p, data)  # ↳ Setzt test auf checked(p, data)
+            test = checked(p, data, paths, projects)  # ↳ Verbindet die Einzelprüfung mit dem gemeinsamen Git-Bestand.
         except (ValueError, OSError, SyntaxError, ElementTree.ParseError) as problem:  # ↳ Behandelt einen Fehler im vorhergehenden Abschnitt.
             failures.append(f'{name} · {problem}')  # ↳ Ruft failures.append auf.
             continue  # ↳ Springt zum nächsten Durchlauf.
