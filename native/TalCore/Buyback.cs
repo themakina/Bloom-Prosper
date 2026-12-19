@@ -14,6 +14,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // normal dismantling rules and the same finite wallets as food purchases.
     public static bool Recoverable(Site site)=>site.Owner==0&&  // ↳ Recoverable liefert site.Owner==0&& site.Kind is "stand" or…
         site.Kind is "stand" or "shed" or "pump" or "coop" or "kitchen" or "glass" or "lamp";  // ↳ Ergänzt die Deklaration von Recoverable
+    internal static decimal CheapestParts(decimal list,int pieces)=>list*(100-MaxReductionFor(SupplyKind.Bauteile))/100-pieces*.005m;  // ↳ Rechnet vorsichtig mit dem größten Bauteilnachlass und bis zu einem halben Cent Abrundung je Stück.
+    internal static bool SalvageGain(string kind,decimal parts,int pieces)=>CheapestParts(parts,pieces)<=RecoveryPrice(kind,Spec.All[kind].Price);  // ↳ Prüft, ob der Rückkauf die günstigsten Materialkosten erreichen könnte.
     internal static decimal RecoveryPrice(string kind,decimal price)=>  // ↳ RecoveryPrice liefert den gerundeten Wert aus (price*(kind switch{"pump" or "lamp"=>.60m…
         Euro.Round(price*(kind switch{"pump" or "lamp"=>.60m,"glass" or "kitchen"=>.40m,_=>.50m}));  // ↳ Ruft Euro.Round auf
     public SalvageOffer Buyback(int id){  // ↳ Definiert Buyback mit Rückgabetyp SalvageOffer
