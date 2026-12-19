@@ -88,6 +88,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     // BP-066.06 · Liefervertrag: Bedingungen und Machbarkeit vor der Annahme, danach Stand der Lieferungen.
     static string DealFrequency(DealCycle cycle)=>cycle.Count==1?"Einmalig":dealIntervals[cycle.Every-1];  // ↳ Für eine einzelne Abholung gibt es keinen künstlichen Abstand.
+    internal string DealSummary {get;private set;}="";  // ↳ Sichtbare Terminzahl und Preisgrenze im Angebot oder im laufenden Vertrag.
+    internal string DealPlanNote {get;private set;}="";  // ↳ Trennt die Aussage der Vorschau vom Beleg einer bereits erfolgten Zahlung.
     internal string DealPayment {get;private set;}="";  // ↳ Prüft die sichtbare Entgeltregel im echten Fenster.
     void DealConditions(){  // ↳ Eigene Wahl vor der Unterschrift und feste Bedingungen des laufenden Vertrags.
         var d=V.Deal;  // ↳ Bei aktiven Verträgen gilt auch nach dem Wechsel der Preiskurve ausschließlich die Zusage.
@@ -96,9 +98,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         int units=d?.Units??dealQuote!.Units;  // ↳ Alle Beiträge beziehen sich auf das Soll eines einzelnen Termins.
         T("Bei Fehlmenge",841,590,194,20,Ink,false,true);  // ↳ Kennzeichnet die Vertragswahl.
         if(d==null)Choice("deal.partial",1039,570,320,dealOptions,partial?1:0,i=>{draftPartial=i==1;DealByEvening=true;},  // ↳ Die Abendansicht zeigt die Wirkung sofort für alle offenen Termine.
-            "Teilmenge zum vereinbarten Stückpreis. Auch ein unvollständiger Termin kostet die vereinbarte Strafe.");  // ↳ Vor der Auswahl auf den möglichen Nachteil hinweisen.
+            "Bei Teilabholung gilt der Stückpreis. Die Strafe ist auf die Kasse vor der Abholung begrenzt.");  // ↳ Vor der Auswahl auf den möglichen Nachteil hinweisen.
         else T(partial?"Teilmenge vereinbart":"Nur vollständig",1039,590,320,19,Green,false,true,true);  // ↳ Die Regel ist nach Unterschrift fest.
-        DealPayment=partial?$"Je abgeholtem Stück {Euro.Show(price/units)}. Der Rest entfällt.":  // ↳ Keine Nachforderung des fehlenden Anteils.
+        DealPayment=partial?$"Je abgeholtem Stück {Euro.Show(price/units)}. Keine Nachlieferung.":  // ↳ Keine Nachforderung des fehlenden Anteils.
             "Keine Abholung. Die Ware bleibt im Haus.";  // ↳ Bei der Vollregel entsteht bei einer Lücke kein Erlös.
         T(DealPayment,841,637,518,17,Ink);  // ↳ Die Entscheidung zwischen Erlös und zurückbehaltener Ware bleibt sichtbar.
         T($"Je Fehltermin einmal bis {Euro.Show(penalty)} Strafe.",841,664,518,17,Ink);  // ↳ Auch bei einer Teilmenge fällt nur die vereinbarte einzelne Strafe an.
@@ -107,7 +109,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(d?.Pickups is {Count:>0} list&&partial){  // ↳ Im laufenden Vertrag den jüngsten Beleg ausweisen.
             var last=list[^1];  // ↳ Die Buchungen stammen aus dem geladenen Nachweis.
             T($"Tag {last.Day} · {last.Units}/{units} Stück · +{Euro.Show(last.Paid)} · −{Euro.Show(last.Fee)}",841,748,518,17,Green);  // ↳ Erlös und gezahlte Strafe bleiben als zwei Beträge erkennbar.
-        }else T("Bei Buchungsgrenze keine Übergabe oder Strafe.",841,748,518,17,Fade);  // ↳ Ein technischer Ausfall kostet keine Ware.
+        }else T("Am Buchungslimit entfallen Abholung und Strafe.",841,748,518,17,Fade);  // ↳ Ein technischer Ausfall kostet keine Ware.
     }  // ↳ Ende der Bedingungen.
     void DealChoices(){  // ↳ Ändert nur das noch unverbindliche Angebot.
         Choice("deal.count",517,212,134,dealCounts,draftCycle.Count-1,i=>{  // ↳ Wählt zwischen einem und vier Abholabenden.
@@ -129,9 +131,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Icon(d.K,292,334,70);  // ↳ Zeigt die vereinbarte Ware.
             T($"{name}   ·   {d.Units} × {Valley.Content.Goods[d.K].Name}",350,313,395,22,Milk,false,true);  // ↳ Zeigt die Menge je Abholung.
             T($"{DealFrequency(d.Schedule)} · Güte {Valley.Content.Quality[d.Grade]} oder besser",350,345,395,18,Sub);  // ↳ Zeigt die vertragliche Mindestgüte.
-            string count=d.AllowPartial?$"{d.Done} voll · {d.Shortfalls} zu wenig · {d.Blocked} gesperrt":  // ↳ Unvollständige Termine und technische Ausfälle separat ausweisen.
+            string count=d.AllowPartial?$"{d.Done} voll · {d.Shortfalls} mit Lücke"+(d.Blocked>0?$" · {d.Blocked} gesperrt":""):  // ↳ Unvollständige Termine und technische Ausfälle separat ausweisen.
                 d.Blocked==0?$"{d.Done} geliefert   ·   {d.Missed} verpasst":$"{d.Done} geliefert · {d.Shortfalls}× zu wenig · {d.Blocked}× Limit";  // ↳ Eine geblockte Zahlung ist keine unvollständige Lieferung.
-            T($"{count}   ·   je {Euro.Show(d.Price)}",263,381,475,17,Milk);  // ↳ Den vereinbarten Preis auch nach einem ausgefallenen Termin zeigen.
+            DealSummary=d.AllowPartial?$"{count} · bis {Euro.Show(d.Price)}":$"{count}   ·   je {Euro.Show(d.Price)}";  // ↳ Bei Teilabholung ist die volle Rate der Höchstbetrag vor Bonus und Strafe.
+            T(DealSummary,263,381,475,17,Milk);  // ↳ Der Zähler bezieht sich auf Termine, der Beleg rechts auf Stücke.
             string bonus=d.Missed==0?$"Bonus {Euro.Show(d.Bonus)}"+(d.Schedule.Count==1?"":$" für alle {d.Schedule.Count}"):"Bonus entfallen";  // ↳ Nach einer verpassten Lieferung ist der Bonus nicht mehr erreichbar.
             T($"Strafe bei Fehlmenge {Euro.Show(d.Penalty)}   ·   {bonus}",263,405,475,17,Milk);  // ↳ Eine volle Kasse allein löst keine Strafe aus.
             DealTable(d.Schedule,d.Schedule.Count==1?"Einmalig":$"{d.Schedule.Label(d.Done+d.Missed+1)} von {d.Schedule.Count}");  // ↳ Zeigt nur die offenen Termine und die erste Lücke im verbleibenden Plan.
@@ -164,8 +167,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T($"{Valley.Content.Buyers[q.Buyer].Name}   ·   {q.Units} × {productNames[chartIndex]}",350,313,395,22,Milk,false,true);  // ↳ Zeigt Abnehmer und Menge je Abholung neben der Ware.
         T($"{DealFrequency(q.Schedule)} · Güte {Valley.Content.Quality[q.Grade]} oder besser",350,345,395,18,Sub);  // ↳ Nennt die Mindestgüte für jede Lieferung.
         bool once=q.Schedule.Count==1;  // ↳ Einzelabholung und wiederkehrende Raten sind vor der Zusage unterscheidbar.
-        T(once?$"Abholung an Tag {q.First} für {Euro.Show(q.Price)} · Bonus {Euro.Show(q.Bonus)}":  // ↳ Bei einem einzigen Termin wird der Bonus bereits an diesem Abend fällig.
-            $"{q.Schedule.Count} Lieferungen zu je {Euro.Show(q.Price)} · Bonus {Euro.Show(q.Bonus)} für alle",263,381,475,17,Milk);  // ↳ Hält den Bonus an die vollständige Lieferung gebunden.
+        DealSummary=q.AllowPartial?(once?$"Tag {q.First} · bis {Euro.Show(q.Price)}":$"{q.Schedule.Count} Termine · je bis {Euro.Show(q.Price)}")  // ↳ Der volle Lieferpreis wird bei einer Teilmenge nicht versprochen.
+            +$" · Bonus {Euro.Show(q.Bonus)}":  // ↳ Der Bonus bleibt getrennt vom möglichen Erlös einer Abholung.
+            once?$"Abholung an Tag {q.First} für {Euro.Show(q.Price)} · Bonus {Euro.Show(q.Bonus)}":  // ↳ Bei einem einzigen Termin wird der Bonus bereits an diesem Abend fällig.
+            $"{q.Schedule.Count} Lieferungen zu je {Euro.Show(q.Price)} · Bonus {Euro.Show(q.Bonus)} für alle";  // ↳ Hält den Bonus an die vollständige Lieferung gebunden.
+        T(DealSummary,263,381,475,17,Milk);  // ↳ Vor der Unterschrift stehen Erlös und Bonus zusammen im Angebot.
         T($"Strafe bei Fehlmenge je Termin {Euro.Show(q.Penalty)}",263,405,475,17,Milk);  // ↳ Die Buchungsgrenze führt nicht zu einer Vertragsstrafe.
         DealTable(q.Schedule,q.Outlook);  // ↳ Verwendet schon vor Vertragsabschluss dieselben Spalten und Warnungen.
         Button(235,622,533,51,q.AllowPartial?$"Vertrag schließen · {Euro.Show(q.Price/q.Units)} je Stück":  // ↳ Der volle Lieferpreis ist bei Teilmengen kein garantierter Erlös.
@@ -208,8 +214,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         DealHarvestNote=mixed?"* Risiko heute Nacht · F Frost, W Wassermangel.":frost?"* Schätzung · Klammer zeigt Frostrisiko heute Nacht.":  // ↳ Spätere Nächte werden nicht vorausgesagt.
             exposed?"* Schätzung · Klammer zeigt Risiko ohne Wasser heute.":"* Ernte geschätzt · Zeit für Einlagerung bleibt offen.";  // ↳ Ohne heutige Bewässerung fehlt mindestens eine Wachstumsnacht.
         T(DealHarvestNote,263,581,475,16,exposed?Ochre:Sub);  // ↳ Die Ernte bleibt eine Prognose.
-        string rule=DealRows[0].Evening.AllowPartial?"Teilmenge bezahlt. Bei Fehlmenge droht Strafe.":"Nur volle Mengen. Bei einer Lücke bleibt die Ware.";  // ↳ Je nach Klausel ändern sich auch die Bestände der Folgeabende.
-        T(DealByEvening?rule:"Verfall je Zeitraum vor Abholung ohne weitere Kühlung.",263,601,475,16,Sub);  // ↳ Verspricht weder Ertrag noch verfügbare Arbeitszeit.
+        string rule=DealRows[0].Evening.AllowPartial?"Teilmenge möglich. Bei Fehlmenge droht Strafe.":"Nur volle Mengen. Bei einer Lücke bleibt die Ware.";  // ↳ Je nach Klausel ändern sich auch die Bestände der Folgeabende.
+        DealPlanNote=DealByEvening?rule:"Verfall je Zeitraum vor Abholung ohne weitere Kühlung.";  // ↳ Am Einzelabend bleibt die Abholung bis zum Stichtag eine Möglichkeit.
+        T(DealPlanNote,263,601,475,16,Sub);  // ↳ Verspricht weder Ertrag noch verfügbare Arbeitszeit.
     }  // ↳ Ende der gemeinsamen Fristenanzeige.
 
     void RequestCard(Offer o){  // ↳ Definiert die Aktion RequestCard

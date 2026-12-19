@@ -75,8 +75,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(choice.Visible&&choice.Selected==0&&Fits(choice)&&Ui.DealPayment.Contains("bleibt im Haus")&&Ui.DealRows[0].Evening.ExpectedPickup==0,"Nur vollständig als Vorgabe");  // ↳ Auch bei großer Schrift muss die Auswahl passen.
         Choose("deal.partial",1);yield return 0;Ui.AuditPremium();  // ↳ Die Umschaltung öffnet die einzelnen Abholabende.
         Must(Ui.DealByEvening&&Ui.DealRows[0].Evening.ExpectedPickup==3&&Ui.DealRows[1].Evening.Stock==0&&  // ↳ Der zweite Termin kann nicht auf die drei Tomaten zurückgreifen.
+            Ui.DealPlanNote.Contains("Teilmenge möglich")&&Ui.DealSummary.Contains("je bis "+Euro.Show(request.Price))&&  // ↳ Die Vorschau darf weder eine Zahlung bestätigen noch die volle Rate versprechen.
             Ui.DealPayment.Contains(Euro.Show(request.Price/request.Units))&&unsigned.SequenceEqual(ValleyStore.Encode(V)),"Unverbindliche Teilmenge mit Stückpreis");  // ↳ Der angezeigte Preis gilt pro Stück.
-        Choose("deal.partial",0);yield return 0;Must(Ui.DealRows[0].Evening.ExpectedPickup==0,"Rückkehr zur Vollregel");  // ↳ Die Wahl bleibt bis zur Zusage umkehrbar.
+        Choose("deal.partial",0);yield return 0;Must(Ui.DealPlanNote.Contains("Nur volle Mengen")&&Ui.DealRows[0].Evening.ExpectedPickup==0,"Rückkehr zur Vollregel");  // ↳ Die Wahl bleibt bis zur Zusage umkehrbar.
         Choose("deal.partial",1);yield return 0;Hit("Liefervertrag schließen");yield return 0;  // ↳ Erst dieser Schritt bindet die gewählte Variante.
         Must(!choice.Visible&&V.Deal is {AllowPartial:true,Rate.AllowPartial:true},"Teilabholung nach Abschluss fest");  // ↳ Eine bestehende Zusage lässt sich nicht umstellen.
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Das aktive Angebot muss mit dem unterschriebenen Stückpreis zurückkehren.
@@ -85,6 +86,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         LoadWorld(ValleyStore.Decode(snapshot));yield return 0;Open("village");yield return 0;  // ↳ Die letzte Teilzahlung wird aus dem gespeicherten Beleg ausgewiesen.
         if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}  // ↳ Die Wahl bleibt auch beim erneuten Öffnen bindend.
         Must(V.Deal is {Done:0,Missed:1,Pickups:[{Units:3}]}&&V.F.Money==200+paid-request.Penalty&&  // ↳ Nur der Teilbetrag und die einmalige Strafe verändern die Kasse.
+            Ui.DealSummary.Contains("1 mit Lücke")&&Ui.DealSummary.Contains("bis "+Euro.Show(request.Price))&&  // ↳ Ein unvollständiger Termin ist von den drei fehlenden Stücken zu unterscheiden.
             Ui.DealRows.Single().Evening is {AllowPartial:true,Missing:6}&&snapshot.SequenceEqual(ValleyStore.Encode(V)),"Beleg nach Laden ohne Nachforderung");  // ↳ Der letzte Abend fordert nur die neu zugesagte Menge.
         Ui.AuditPremium();  // ↳ Auch der feste Beleg darf keine andere Bedienfläche überlagern.
         GD.Print("OK TEILABHOLUNG IM SPIEL · nur vollständig voreingestellt · Stückpreis und Rückwahl · drei von sechs übergeben · nach Laden eine Strafe, kein Nachholen");  // ↳ Belegt die tatsächliche Entscheidung und ihren Ausgang.
