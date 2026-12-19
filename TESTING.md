@@ -8,6 +8,12 @@ Nach `git fetch origin --tags` zeigt `python3 -B native/Tools/projektstand.py` d
 
 Die [Dateiprüfung](docs/Entwicklung/Einstieg.md#dateiverzeichnis-aktuell-halten) läuft mit `python3 -B native/Tools/quellblick.py --check`. Sie liest jeden Git-Pfad, meldet Formatfehler, prüft die Vollständigkeit der Leseansicht und vergleicht den versionierten Index. `python3 -B native/Tools/Betriebsvergleich/bericht.py --check` reproduziert die frühere HTML-Ausgabe und prüft ihre Rechenwege.
 
+### Prüfgeschichte und Archivimport vergleichen
+
+`python3 -B native/Tools/check_bestand.py` nach dem Registerlauf vergleicht auch die Abstammung an einer echten Verzweigung mit Git. Die Archivprobe verwendet zwei kleine temporäre SHA-1-Bestände. Der echte Import weist die künstliche Basis ab. Nur für die folgenden Funktionsproben gilt im Testprozess die lokale Testbasis. Das Produktionswerkzeug behält die festgelegte historische Kennung.
+
+Im Linux-Vergleich auf `5e4a5491` enthielt der Prüfstand 130 archivierte Läufe. Fünf abwechselnde Paare mit `GIT_TRACE2_EVENT` und denselben Arbeitsdateien lieferten identische Ausgaben von `projektstand.py`. Eine gemeinsame Abfrage der Vorgänger senkte die Zahl der Git-Prozessstarts je Prüfung von 822 auf 199. Die Mediane unter wechselnder Hintergrundlast waren 6,40 und 2,34 Sekunden. Die Messung gilt nur für den Standvergleich.
+
 ## Katalogänderungen prüfen
 
 Nach `dotnet build native/TalTests -m:1 -c Release` vergleicht `python3 -B native/Tools/inhalte.py check` alle 32 Kataloge und die erzeugten Dateien mit dem Spielkern. `python3 -B native/Tools/inhalte.py audit` prüft fehlerhafte Eingaben und eine isolierte Kopie. Beide Befehle laufen auch im Linux-Auftrag. [Daten bearbeiten und neu erzeugen](docs/Entwicklung/Kataloge.md#bloom-studio).

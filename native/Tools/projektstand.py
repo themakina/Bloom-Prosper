@@ -75,11 +75,11 @@ def inspect():  # ↳ Definiert die Funktion inspect
     earlier = [STAND["baseline"], *STAND.get("archives", [])] if "baseline" in STAND else []  # ↳ Setzt earlier auf [STAND["baseline"]…
     chain[1:1] = [run[key] for run in earlier for key in ("code", "results")]  # ↳ Setzt chain[1:1] auf [run[key] for run in earlier for…
     for ref in chain[:-1]:  # ↳ Steuert die Schleife mit ref in chain[:-1]
-        if not history.valid(ref):  # ↳ Prüft die Bedingung not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}"…
+        if not history.valid(ref):
             raise ValueError("Ungültiger Commit im Prüfstand")  # ↳ Bricht mit ValueError("Ungültiger Commit im Prüfstand") ab.
     print(f"Spielcode {code[:12]} · Ergebnisse {results[:12]} · {STAND['report']}")  # ↳ Gibt f"Spielcode {code[:12]} · Ergebnisse… aus.
     for start, end in zip(chain, chain[1:]):  # ↳ Steuert die Schleife mit start, end in zip(chain, chain[1:])
-        if not history.ancestor(start, end):  # ↳ Prüft die Bedingung git("merge-base", start, end).decode().strip()…
+        if not history.ancestor(start, end):
             issues.append(f"{start[:12]} ist kein Vorfahr von {end[:12]}")  # ↳ Ruft issues.append auf.
     public = published_proof(STAND)  # ↳ Setzt public auf published_proof(STAND)
     published = public["version"]  # ↳ Setzt published auf public["version"]
@@ -91,9 +91,9 @@ def inspect():  # ↳ Definiert die Funktion inspect
     if git("tag", "--list", "release-" + published):  # ↳ Prüft die Bedingung git("tag", "--list", "release-" + published)
         release = rev(tag)  # ↳ Setzt release auf rev(tag)
         print("Quell-Tag", tag, release[:12])  # ↳ Gibt "Quell-Tag", tag, release[:12] aus.
-        if not history.ancestor(public["results"], release):  # ↳ Prüft die Bedingung git("merge-base", public["results"]…
+        if not history.ancestor(public["results"], release):
             issues.append("Quell-Tag enthält den Ergebnisstand nicht")  # ↳ Ruft issues.append auf.
-        if not history.ancestor(release, head):  # ↳ Prüft die Bedingung git("merge-base", release…
+        if not history.ancestor(release, head):
             issues.append("Quell-Tag liegt außerhalb der aktuellen Entwicklungslinie")  # ↳ Ruft issues.append auf.
         elif release != head:  # ↳ Prüft die Bedingung release != head
             count = git("rev-list", "--count", release + ".." + head).decode().strip()  # ↳ Setzt count auf git("rev-list", "--count"…
@@ -124,8 +124,8 @@ def inspect():  # ↳ Definiert die Funktion inspect
                 # A sibling branch has no ordering relative to the earlier batch.
                 # Require the actual log and both commits to belong to the joint history.
                 for start, end in [(origin["code"], origin["results"]), (origin["results"], run["results"])]:  # ↳ Steuert die Schleife mit start, end in [(origin["code"]…
-                    if (not history.valid(start)  # ↳ Prüft die Bedingung (not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}"…
-                            or not history.ancestor(start, end)):  # ↳ Ergänzt inspect um or git("merge-base", start…
+                    if (not history.valid(start)
+                            or not history.ancestor(start, end)):
                         issues.append("Abweichende Herkunft · " + path)  # ↳ Ruft issues.append auf.
                 if git("rev-parse", origin["results"] + ":" + path) != git("rev-parse", run["results"] + ":" + path):  # ↳ Prüft die Bedingung git("rev-parse", origin["results"] + ":" +…
                     issues.append("Abweichender Inhalt · " + path)  # ↳ Ruft issues.append auf.

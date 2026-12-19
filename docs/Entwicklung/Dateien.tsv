@@ -1588,7 +1588,6 @@ native/Tools/Betriebsvergleich/stil.css	Quelle	Entwicklungswerkzeug	–	BP-115	U
 native/Tools/Betriebsvergleich/vergleich.js	Quelle	Entwicklungswerkzeug	–	BP-115	Quelltext	–
 native/Tools/Blender/Gartenformen.blend	Ressource	Entwicklungswerkzeug	Asset	BP-101 BP-114	Binärbestand	–
 native/Tools/Blender/pflanzen.py	Quelle	Entwicklungswerkzeug	Asset	BP-101 BP-114	Python-Syntax	–
-native/Tools/Dezimalwechsel-0209.tsv	Referenz	Entwicklungswerkzeug	–	BP-115	UTF-8	–
 native/Tools/Klangprobe/Klangprobe.csproj	Quelle	Entwicklungswerkzeug	–	BP-115	Projekt-XML	–
 native/Tools/Klangprobe/Program.cs	Quelle	Entwicklungswerkzeug	Labor	BP-104	Quelltext	–
 native/Tools/Langzeit/Langzeit.csproj	Quelle	Entwicklungswerkzeug	–	BP-115	Projekt-XML	–
@@ -1598,13 +1597,14 @@ native/Tools/Lieferprobe/Program.cs	Quelle	Entwicklungswerkzeug	Labor	BP-117	Que
 native/Tools/Methoden/GuideAudit.cs	Quelle	Entwicklungswerkzeug	Prüfwerkzeug	BP-115	Quelltext	–
 native/Tools/Methoden/Methoden.csproj	Quelle	Entwicklungswerkzeug	–	BP-115	Projekt-XML	–
 native/Tools/Methoden/Program.cs	Quelle	Entwicklungswerkzeug	Prüfwerkzeug	BP-115	Quelltext	–
+native/Tools/Methoden/Referenzen/Dezimalwechsel-0209.tsv	Referenz	Entwicklungswerkzeug	–	BP-115	UTF-8	–
+native/Tools/Methoden/Referenzen/Ortswechsel-0210.tsv	Referenz	Entwicklungswerkzeug	–	BP-115	UTF-8	–
+native/Tools/Methoden/Referenzen/Pruefwechsel-0219.tsv	Referenz	Entwicklungswerkzeug	–	BP-115	UTF-8	–
+native/Tools/Methoden/Referenzen/Pruefwechsel-0221.tsv	Referenz	Entwicklungswerkzeug	–	BP-115	UTF-8	–
+native/Tools/Methoden/Referenzen/Pruefwechsel-0222.tsv	Referenz	Entwicklungswerkzeug	–	BP-115	UTF-8	–
 native/Tools/Methoden/Structure.cs	Quelle	Entwicklungswerkzeug	Prüfwerkzeug	BP-115	Quelltext	–
 native/Tools/Methoden/Zeilen.cs	Quelle	Entwicklungswerkzeug	Prüfwerkzeug	BP-115	Quelltext	–
-native/Tools/Ortswechsel-0210.tsv	Referenz	Entwicklungswerkzeug	–	BP-115	UTF-8	–
 native/Tools/Probe.props	Quelle	Entwicklungswerkzeug	Prüfwerkzeug	BP-115	Projekt-XML	–
-native/Tools/Pruefwechsel-0219.tsv	Referenz	Entwicklungswerkzeug	–	BP-115	UTF-8	–
-native/Tools/Pruefwechsel-0221.tsv	Referenz	Entwicklungswerkzeug	–	BP-115	UTF-8	–
-native/Tools/Pruefwechsel-0222.tsv	Referenz	Entwicklungswerkzeug	–	BP-115	UTF-8	–
 native/Tools/Teichlabor/Program.cs	Quelle	Entwicklungswerkzeug	Labor	BP-117	Quelltext	–
 native/Tools/Teichlabor/Teichlabor.csproj	Quelle	Entwicklungswerkzeug	–	BP-115	Projekt-XML	–
 native/Tools/Wegprobe/Program.cs	Quelle	Entwicklungswerkzeug	Wegprobe	BP-137 BP-117	Quelltext	–

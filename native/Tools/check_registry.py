@@ -99,8 +99,20 @@ print('OK Qualität · 30 technische und 41 grafische Abschnitte · 3 Fehlerfäl
 # Fehlerproben bleiben im Speicher. Keine Schreibzugriffe auf Originaldaten.
 from funktionsaudit import parts, textgroups  # ↳ Bindet funktionsaudit import parts, textgroups ein.
 from register3d import normal, proof_map  # ↳ Bindet register3d import normal, proof_map ein.
-from arbeitsplan import DIR, Index, areas, code_paths  # ↳ Bindet arbeitsplan import DIR, Index, areas, code_paths ein.
+from arbeitsplan import DIR, Index, areas, code_paths, focus  # ↳ Bindet arbeitsplan import DIR, Index, areas, code_paths ein.
 sub=list(records(DIR/'Funktionen.psv'))  # ↳ Setzt sub auf list(records(DIR/'Funktionen.psv')…
+# Der Kurzweg soll keine Prüfungen des übergeordneten Bereichs als eigenen Beleg ausgeben.
+from contextlib import redirect_stdout
+from io import StringIO
+for status in ('G','S','T'):
+    task=next(row for row in sub if row[2]==status)
+    with redirect_stdout(StringIO()) as buffer:
+        focus('BP-'+task[0])
+    result=buffer.getvalue()
+    require(task[1] in result and task[5] in result and ('Quelle · native/' in result)==(task[7]!='–')
+            and (' · native/' in result)==(task[7]!='–' or task[8]!='–' or task[10]!='–'),'Fokus '+task[0])
+rejects(lambda:focus('999.999'))
+print('OK Fokus · geplante, spielbare, teilweise und unbekannte Teilfunktion')
 ev=proof_map(ROOT,proof)  # ↳ Setzt ev auf proof_map(ROOT,proof)
 by={r['id'][3:]:r for r in main}  # ↳ Setzt by auf {r['id'][3:]:r for r in main}
 def probe(field,value):  # ↳ Definiert die Funktion probe
