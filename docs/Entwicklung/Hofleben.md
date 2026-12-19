@@ -2,7 +2,7 @@
 
 [Anforderungsregister](../../FEATURE_REGISTRY.md) · [Roadmap](../../ROADMAP.md) · [Spielwelt](Spielwelt.md) · [Gestaltung](Gestaltung.md)
 
-**Planungsstand nach #118** · Gartenarbeit bleibt allein, manuell und offline möglich. Die folgenden Stufen ordnen den Ausbau innerhalb des Themas. Sie ändern weder die P0-Reihenfolge noch die [priorisierten Spielproben](../Hofgarten/Prioritaeten.psv). Für den Einzelhof gelten weiterhin eine Hoffigur und eine Kasse. Persönliche Ziele, Besuche und Familienentwicklung bleiben freiwillige Erweiterungen zur Prüfung.
+**Planung für Hofleben und Berufe** · Gartenarbeit bleibt allein, manuell und offline möglich. Die folgenden Stufen ordnen den Ausbau innerhalb des Themas. Sie ändern weder die P0-Reihenfolge noch die [priorisierten Spielproben](../Hofgarten/Prioritaeten.psv). Für den Einzelhof gelten weiterhin eine Hoffigur und eine Kasse. Persönliche Ziele, Besuche und Familienentwicklung bleiben freiwillige Erweiterungen zur Prüfung.
 
 ## Was bereits vorhanden ist
 
@@ -99,3 +99,54 @@ Die BP-Verweise bezeichnen fachliche Anschlüsse. Erst bei Auswahl eines Vorschl
 2. **Aufstellen und laden.** Den Strauß in der Vase auf dem Tisch aus Abschnitt 9 platzieren. Nach dem Laden Materialverbrauch, Standort und verbleibende Haltbarkeit mit dem Zustand vor dem Speichern vergleichen.
 3. **Zwei Ausgänge vergleichen.** Aus demselben Spielstand verkaufen oder bei freigegebenen Besuchen verschenken. Der abgegebene Strauß verschwindet vom Tisch. Besitz, Kasse und gegebenenfalls die Erinnerung der Beteiligten je Ausgang prüfen. Ohne Besuchssystem genügen für die erste Probe Vase und Verkauf.
 4. **Später einen Kurs erproben.** Bei Freigabe der Vorschläge 10.3 und 10.13 die Lernzeit und Raumfreigabe mit der Teilnehmerabrechnung aus 10.14 verbinden. Prüfen, ob Leitung, Plätze, Material und Einnahmen für denselben Zeitraum zusammenpassen.
+
+## Selbstständig arbeiten und Aufgaben teilen
+
+**Planung, noch keine spielbaren Berufe.** Alle 18 [Berufsprofile](../Hofgarten/Funktionen.psv) können als Nebenberuf beginnen. Ein einzelner Samstagsauftrag lässt die Arbeit von Montag bis Freitag bestehen. Niemand muss dazu den bisherigen Beruf aufgeben, einen Laden bauen oder Personal einstellen. Wer pausiert, sieht offene Zusagen weiter. Bei der Übernahme durch eine andere Person bleiben Erfahrung, Eigentum und Vollmacht getrennt.
+
+### Ein Strauß zum Hochzeitstag
+
+1. **Erster Verkauf.** BP-035.04 nutzt den vorhandenen Hofstand. Stiele schneiden, Haltbarkeit, Farbe und Güte prüfen, binden, verpacken und einmal verkaufen. Zwei frische Blumen machen eine dritte ältere Blume nicht wieder frisch. Der erste Verkauf braucht keine Medaille und kein Sprachmodell.
+2. **Nach Vorlage binden.** BP-035.54 speichert Form und Stückliste. Sieben freie Zweige reichen für zwei Sträuße mit je drei Zweigen. Eine Vorlage reserviert nichts. Ist die dritte Farbe ausgegangen, braucht der Ersatz die Zustimmung der Kundin. Mit BP-073.02 kann die letzte Vase einzeln oder im Set verkauft werden.
+3. **Auftrag prüfen.** BP-074.01 verlangt bis morgen Sonnenblumen, schließt rote Rosen aus und setzt 45 € als Obergrenze. Ein gelbes Band ist erwünscht. Ohne Band darf die Übergabe gelingen, bei 46 € oder einer roten Rose scheitert sie. Bestand, Anzahlung, Restzahlung und Frische einmal unmittelbar nach Zusage und einmal nach Fertigstellung laden und mit dem durchgehenden Ablauf vergleichen.
+4. **In andere Arbeiten übertragen.** BP-067.04 prüft dieselbe Auftragsfolge mit Topfpflanze und Gartenpflege. Der erste Auftrag bindet Ware, der zweite Zeit und Zutritt. In allen Fällen nennt der Entwurf die fehlende Menge und bietet eine erreichbare Abhilfe. Bei zwölf Gestecken mit zehn verfügbaren Leihgefäßen müssen vor der Zusage zwei fehlen. Erst eine wirksame Rückgabe macht die Gefäße wieder frei.
+
+### Wie eine Schicht ohne die Spielfigur funktioniert
+
+Unter BP-058.12 und BP-067.03 sind Laden, Werkstatt und Hofstand kombinierbar. Der begehbare Fachmarkt ersetzt keinen eigenen Betrieb. An einem weiteren Standort muss die Ware tatsächlich eintreffen. Die Raumplanung prüft Anschlüsse, Laufwege, Theke, Zugang und private Wohnbereiche. BP-025.03, BP-025.07, BP-025.11 bis BP-025.13 und BP-057 verwenden den bestehenden Dienstplan, die Qualifikationen und die Lohnbuchungen.
+
+- Am Auftrag stehen **Selbst übernehmen**, **Einmal zuweisen** und **Dauerhaft delegieren** zur Auswahl. Frühester Beginn und Schichtkonflikte sind vor der Freigabe sichtbar. Während die Spielfigur erntet, bindet eine Mitarbeiterin drei Sträuße, eine zweite verkauft zwei davon. Nach Ladenschluss und Laden bleiben ein Strauß, zwei Verkäufe und die tatsächlichen Material- und Lohnkosten.
+- Personalwechsel erfolgen am nächsten sicheren Arbeitsschritt. Die erste Person wird erst nach der Übergabe frei. Restzeit, bereits verbrauchte Ware und bisherige Arbeit bleiben erhalten. Eine Vertretung braucht die passende Qualifikation und Erlaubnis. Bei Ausfall stehen Eigenübernahme, Terminänderung oder eingeschränkte Öffnung zur Wahl.
+- Bei laufender Spielzeit kann eine Schichtleitung ohne die Spielfigur Routineaufgaben verteilen. Übersteigt der Einkauf das Limit, bleibt er offen und die anderen Aufträge laufen weiter. Für Rabatte und Zusagen gelten eigene Grenzen. Dringende Entscheidungen rechtzeitig vorlegen, Routineergebnisse im Tagesabschluss sammeln.
+- Am selben Nachmittag kann eine Person nur eine Kasse betreuen. BP-115.03 prüft den Konflikt zwischen Hofcafé und Blumenladen vor der Zusage. Andere Schichtzeiten oder eine bestätigte Vertretung geben die zweite Kasse frei.
+
+### Welche Entscheidung jeder Beruf ergänzt
+
+| Register | Beruf und Spielprobe |
+|---|---|
+| BP-074.01 | Floristik · einen persönlichen Strauß oder einen Veranstaltungsauftrag mit Leihgefäßen zusagen |
+| BP-074.02 | Gärtner in der Gärtnerei – Jungpflanzen auf Bestellung ziehen |
+| BP-074.03 | Landschaftsgärtner – Gartenpflege auf fremdem Grund ausführen |
+| BP-074.04 | Imker in der Honigmanufaktur – Honig nach Herkunft abfüllen |
+| BP-074.05 | Bäcker in der Backstube – Brot für den Öffnungstag planen |
+| BP-074.06 | Konditor – eine Torte nach Kundenwunsch liefern |
+| BP-074.07 | Gastronom im Restaurant – einen Tisch gemeinsam abrechnen |
+| BP-074.08 | Barista im Hofcafé – Getränke vor Ort und zum Mitnehmen anbieten |
+| BP-074.09 | Winzer auf dem Weingut – eine Lese auf Saft und Wein aufteilen |
+| BP-074.10 | Käser in der Hofkäserei – einen gereiften Laib nach Gewicht verkaufen |
+| BP-074.11 | Tischler in der Möbelwerkstatt – einen Maßschrank montieren |
+| BP-074.12 | Töpfer im Keramikatelier – eine Vase für die Floristik brennen |
+| BP-074.13 | Schneider im Modeatelier – eine Arbeitsschürze anpassen und reparieren |
+| BP-074.14 | Seifenhersteller im Naturkosmetikladen – ein duftfreies Set zusammenstellen |
+| BP-074.15 | Dekorateur im Veranstaltungsservice – einen Festplatz ausstatten und räumen |
+| BP-074.16 | Gemüsehändler im Obst- und Gemüseladen – eine saisonale Abokiste packen |
+| BP-074.17 | Tierzüchter – eine nachgezogene Henne verantwortlich vermitteln |
+| BP-074.18 | Hotelier in der Landpension – Zimmer und Frühstück getrennt buchen |
+
+### Gemeinsame Bedienung und Abnahme
+
+**Ein Auftrag, ein Kalender.** BP-105, BP-130, BP-131, BP-134, BP-139 und BP-142 prüfen den Einstieg am Objekt. Die Liste beginnt mit heute fälligen Aufträgen, fehlendem Material und abholbereiter Ware. Bei der Gestaltung bleiben Preis, Menge und Frist sichtbar. Farben erscheinen auch als Text. Maus und Tastatur müssen nach dem Abbruch zur bisherigen Auswahl zurückführen. Mehrere Berufe nutzen dieselbe Liste.
+
+**Kosten und Einkommen.** BP-066.05, BP-066.07, BP-071.01, BP-071.02, BP-071.05 und BP-071.06 trennen Kalkulation, tatsächliche Buchung und private Entnahme. Material, Verpackung, Arbeit, Energie und Transport sind aufklappbar. Nur ausgeführte Arbeit bringt der ausführenden Person Erfahrung. BP-094.03 und BP-094.05 erhalten die bisherigen Stammkunden und Auszeichnungen. Die Balanceprobe BP-094.08 soll über drei Jahre je Saison Stand, Blumenladen und Mischbetrieb mit gleichem Start vergleichen. Umsatz, Deckungsbeitrag nach Personalkosten, Arbeitszeit, Verderb, Verpflichtungen und verfügbare Mittel zeigen, ob sich ein Hauptberuf lohnt. Der kleine manuelle Hof bleibt ein eigener Vergleichsfall.
+
+**Bloom Intelligence.** Klassische Regeln tragen den gesamten Auftrag. Budget, Ausschlüsse, Besitz, Bewertung und Geld liegen bei den bestehenden Fachbefehlen. Die optionale Gesprächsvariante nutzt nur zulässige Fakten und Erinnerungen der beteiligten Person. Ein identischer Auftrag muss ohne Modell, mit gültigem Vorschlag, bei Zeitüberschreitung und bei ungültiger Antwort nach derselben Spielerentscheidung zur selben Abnahme und Buchung führen. Die Zuordnung in [KI.psv](../Hofgarten/KI.psv) enthält für die neuen Profile keine aktive Modellaktion.

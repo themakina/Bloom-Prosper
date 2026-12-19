@@ -27,6 +27,8 @@ Die [Planung für Haus und Hofleben](docs/Entwicklung/Hofleben.md) ergänzt die 
 
 Ultra+ darf auf leistungsfähigen Rechnern mehr Speicher und Rechenzeit für sichtbar bessere Darstellung nutzen. BP-101.04 und BP-117.06 prüfen die Bildzeiten und den Speicherverbrauch bei identischer Simulation. Das Geräteprofil für die lokale KI wird getrennt beurteilt.
 
+Die [18 Berufsprofile](docs/Entwicklung/Hofleben.md#selbstständig-arbeiten-und-aufgaben-teilen) bleiben Planung. In diesem Bereich beginnt die Abnahme mit einem eigenen Strauß am vorhandenen Hofstand. Dann folgen die Bestellung zum Hochzeitstag, der Vergleich mit einer Topfpflanze und einem Gartenpflegeauftrag sowie der Dreijahresvergleich von Stand, Laden und Mischbetrieb. Einzelaufträge, Nebenberuf und der Betrieb durch Angestellte verwenden dieselben Schichten und Buchungen. Die P0-Arbeit und die zehn priorisierten Spielproben behalten ihre Reihenfolge.
+
 ## In welcher Reihenfolge wird der Hof weiterentwickelt?
 
 Zuerst werden die [teilweise spielbaren Funktionen](Anforderungsregister.html) in diesen Bereichen weitergeführt. Die Beispiele zeigen, woran sich die nächste Verbesserung im Spiel prüfen lässt.
