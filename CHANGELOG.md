@@ -8,6 +8,9 @@
 
 **In Entwicklung auf main** · Die veröffentlichte Windows-Version 1.3.0.0 bleibt unverändert.
 
+- **Wand an Wand bauen.** Setze einen [Hofstand](docs/Weitental2/SPIELTIPPS.md#wie-platziere-ich-den-hofstand-frei) direkt neben den anderen. Das Spiel prüft, ob sich ihre Grundrisse wirklich überschneiden. Leuchten und Kübel folgen ebenfalls deinem Klick.
+- **Wege frei ziehen.** Bestimme Anfang und Ende von [Geraden](docs/Weitental2/SPIELTIPPS.md#wie-baue-ich-einen-weg-ohne-raster) und [Kreisbögen](docs/Weitental2/SPIELTIPPS.md#wie-zeichne-ich-einen-kreisweg) auf einen Zentimeter genau. Bei Geraden kannst du im Entwurf zum Raster wechseln und den Preis vergleichen.
+
 - **Pflanzen einzeln versetzen.** Wähle im [Bestand](docs/Weitental2/SPIELTIPPS.md#wie-kann-ich-eine-einzelne-pflanze-versetzen) eine Pflanze aus und klicke in die Beetkarte. Die Vorschau sagt dir, wie viel Platz bis zur nächsten Pflanze bleibt. Mit F1 erreichst du Hilfe zur Karte und zum Kochplan. Bei Erbsen und Buschbohnen siehst du, welche Ernte ansteht.
 
 - **Wie viel Platz braucht die Pflanze?** Beim Versetzen siehst du, wo sich die [Wurzeln überschneiden](docs/Weitental2/SPIELTIPPS.md#wie-viel-platz-brauchen-die-wurzeln). **Mehr Platz** schlägt einen anderen Standort vor. Fehlen Nährstoffe, profitieren eng stehende Pflanzen von mehr Abstand.

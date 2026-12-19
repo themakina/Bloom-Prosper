@@ -1,5 +1,11 @@
 # Spielregeln und Balance
 
+## Wie teuer ist ein frei gezogener Weg?
+
+**In Entwicklung auf main** · Neue [Geraden und Radiuswege](docs/Weitental2/SPIELTIPPS.md#wie-baue-ich-einen-weg-ohne-raster) kosten pro Quadratmeter 1 € für Kies oder 3 € für Pflaster. Ein neuer gerader Weg mit 3 m in Ost- und 4 m in Südrichtung ist 5 m lang. Bei einem Meter Breite kostet das Pflaster 15 €. Mit **Rücknahme** direkt nach dem Bau erhältst du den Kaufpreis zurück. Bereits belegte Wegfelder werden ausgelassen.
+
+Im [Vergleich](docs/Weitental2/Tests31/Freibau-Linux.txt) kosten zwei aneinandergrenzende Hofstände je 68 €. Eine abgelehnte Überschneidung kostet nichts.
+
 ## Wurzelraum bei knapper Versorgung
 
 Im Entwicklungsstand wächst der Durchmesser der Wurzelzone von 70 % bis zur vollen Breite. Beim Wiederaustrieb bleibt sie ausgewachsen. Die volle Breite beträgt bei flachen, mittleren und tiefen Wurzeln 90 %, 85 % oder 80 % des engeren normalen Reihen- oder Pflanzabstands. Die Dichte ändert die Positionen, der Platzbedarf bleibt an die Kultur gebunden.
