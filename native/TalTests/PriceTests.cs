@@ -339,6 +339,21 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         }  // ↳ Ende der sechs Lieferungen.
         Console.WriteLine($"OK ÜBERANGEBOT · 33 und 15 Punkte Lücke, Salat +67 %, 18 Stück in sechs Fahrten, {Euro.Show(total)} · überholter Preis ({Euro.Show(Due(15,67))} statt {Euro.Show(Due(15,49))}) und Doppelversand abgewiesen, Kassen und Chargen vor und nach Laden geprüft");  // ↳ Meldet die unabhängig nachgerechnete Summe.
     }  // ↳ Ende der überlagerten Angebotsprobe.
+    static void StandRounding(){  // ↳ Prüft die sichtbaren Preisanteile unabhängig von der Annahme eines Gebots.
+        var v=Valley.Create(263);v.F.Money=200;  // ↳ Beginnt auf einem Hof mit Geld für den Stand.
+        Check(v.Build("stand",new Cell(0,5)).Ok,"Hofstand für die Centprobe");  // ↳ Baut einen erreichbaren Verkaufsstand.
+        int stand=v.S.Sites.Single(b=>b.Kind=="stand").Id;  // ↳ Wählt den gebauten Stand.
+        Stock(v,"apple",3);  // ↳ Legt drei Äpfel der mittleren Güte bereit.
+        var buyer=v.Buyers.First();buyer.Wallet=3.23m;  // ↳ Drei gleiche Stückpreise dürfen den Etat von 3,23 € nicht übersteigen.
+        foreach(int supply in new[]{0,15}){  // ↳ Vergleicht eine echte Mengenstaffel mit der bereits erreichten Untergrenze.
+            v.F.Market["apple"].Supply=supply;  // ↳ Verändert nur die vor dem Verkauf angebotene Menge.
+            var rows=v.StandBidParts(stand,"apple",1,3,buyer.Id);  // ↳ Fragt das durchschnittliche Gebot je Stück ab.
+            Check(rows.Count(p=>p.Label.StartsWith("Mengenabschlag"))==(supply==0?1:0),"Mengenabschlag nur einmal und nur bei Wirkung");  // ↳ Die Untergrenze darf keinen weiteren Abschlag vortäuschen.
+            Check(rows[^2].Label=="Etat des Haushalts"&&rows.Take(rows.Count-1).Sum(p=>p.Amount)==1.08m&&  // ↳ Der rechnerische Durchschnitt ergibt kaufmännisch gerundet 1,08 €.
+                rows[^1] is {Label:"Abrundung je Stück",Amount:-.01m}&&rows.Sum(p=>p.Amount)*3==3.21m,"Etat und Abrundung getrennt");  // ↳ Erst die Abrundung ergibt das bezahlbare Gebot von 1,07 €.
+        }  // ↳ Ende der beiden Angebotslagen.
+        Console.WriteLine("OK GEBOTSRUNDUNG · 3,23 € Etat, 1,08 € im Schnitt, ein Cent Abrundung, 3 × 1,07 € · kein weiterer Mengenabschlag an der Untergrenze");  // ↳ Nennt die unabhängig geprüften Centbeträge.
+    }  // ↳ Ende der Rundungsprobe.
     internal static void Routes(){  // ↳ Definiert die Aktion Routes
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         Check(v.S.Lots.Count==0,"Frischer Hof ohne Chargen");  // ↳ Prüft „Frischer Hof ohne Chargen“
@@ -378,6 +393,7 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         }  // ↳ Ende von Schleife über goods
         Check(graded==0&&bundled==0,"Stückpreis bei Güte oder Menge abweichend");  // ↳ Jeder Unterschied zur Stückrechnung ist ein Fehler.
         Archive();RegionalSupply();RainCommitments();  // ↳ Prüft das Angebot und die Abwärtskompatibilität vor den Festpreisen.
+        StandRounding();  // ↳ Prüft die Centanzeige des Haushaltsgebots.
         OverlappingSupply();  // ↳ Verbindet die Angebotsrechnung mit der Prüfung unveränderter Kassen und Bestände.
         LockedPrices();  // ↳ Prüft die Preisbindung bei einem Wechsel der Rundung.
         Check(snap.SequenceEqual(ValleyStore.Encode(v)),"Preisvergleich hat gebucht");  // ↳ Prüft „Preisvergleich hat gebucht“

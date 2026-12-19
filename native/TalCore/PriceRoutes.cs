@@ -41,7 +41,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(bid==null||Buyers.FirstOrDefault(a=>a.Id==person) is not {} buyer)return [];  // ↳ Liefert [], falls bid==null||Buyers.FirstOrDefault(a=>a.Id…
         var steps=Game.PriceSteps(k,q).ToList();  // ↳ Initialisiert steps mit eine Liste aus Game.PriceSteps(k,q)
         decimal market=Game.Value(k,q,n);  // ↳ Initialisiert market mit Game.Value(k,q,n)
-        if(n>1)steps.Add(($"{n} Stück, jedes weitere günstiger",market/n));  // ↳ Ergänzt ($"{n} Stück, jedes weitere… in steps, falls n>1
+        if(n>1)steps.Add(($"Mengenabschlag im Schnitt bei {n} Stück",market/n));  // ↳ Nennt die Differenz zum ersten Stück nur bei einem tatsächlichen Abschlag.
         int basic=bid.BidPoints-bid.DemandBoost-bid.Trust-bid.Loyal-bid.Seal-bid.Focus,points=0;  // ↳ Legt basic, points vom Typ int an
         foreach(var (label,add) in new[]{("Frische, Vorliebe, Bedarf und Weg",basic-100),("Nachfrage heute",bid.DemandBoost),  // ↳ Setzt StandBidParts fort
             ("Vertrauen",bid.Trust),("Kundenbuch",bid.Loyal),("Schausiegel",bid.Seal),("Schwerpunkt",bid.Focus)}){  // ↳ Setzt StandBidParts fort
@@ -52,11 +52,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         decimal value=Euro.Round(market*bid.BidPoints/100);  // ↳ Initialisiert value mit den gerundeten Wert aus (market*bid.BidPoints/100)
         if(buyer.Wallet<value)steps.Add(("Etat des Haushalts",buyer.Wallet/n));  // ↳ Ergänzt ("Etat des Haushalts",buyer… in steps, falls buyer.Wallet<value
         if(Math.Min(value,buyer.Wallet)/n>StandPricing.MaxUnit)steps.Add(($"Höchstpreis {Euro.Show(StandPricing.MaxUnit)}",StandPricing.MaxUnit));  // ↳ Ergänzt ($"Höchstpreis {Euro.Show… in steps, falls Math.Min(value,buyer.Wallet…
-        steps[^1]=(steps[^1].Label,bid.Limit);  // ↳ Setzt steps[^1] auf (steps[^1].Label,bid.Limit)
+        if(Euro.Round(steps[^1].Price)!=bid.Limit)steps.Add(("Abrundung je Stück",bid.Limit));  // ↳ Zeigt den Cent, der sonst fälschlich dem letzten Aufschlag oder dem Etat zugerechnet würde.
+        else steps[^1]=(steps[^1].Label,bid.Limit);  // ↳ Beendet die Aufschlüsselung auf dem verbindlichen Centbetrag des Haushalts.
         return RouteParts(steps);  // ↳ Liefert RouteParts(steps)
     }  // ↳ Ende von StandBidParts
 
-    // Die Dorfrunde verkauft einem Haushalt oft mehrere Stücke, und jedes weitere Stück der Runde kostet weniger
+    // Die Dorfrunde verkauft einem Haushalt oft mehrere Stücke, der Preis kann bis zur Mengenuntergrenze fallen
     // (PriceAtDoor ab den schon verkauften Stücken, offset). Erst die Zeilen eines Stücks aus DoorPriceParts, dann die
     // übrigen Stücke zum Preis des ersten, zuletzt der fallende Grenzpreis. Die Summe ist der Betrag dieses Halts,
     // wie ihn DoorShares für die Dorfrunde vorhersagt (dieselbe Charge, dieselbe Rundung je Stück).
