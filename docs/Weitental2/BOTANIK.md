@@ -4,25 +4,46 @@
 
 ## Arten, Kulturformen und Sorten
 
-**In Entwicklung auf main** · Das Buch umfasst 340 Namen, darunter 331 Pflanzenbegriffe, acht Pilze und eine Flechte. Die 108 Ergänzungen ab FL-233 unterscheiden Arten und Kulturformen. So findest du Blumenkohl und Wirsing getrennt, obwohl beide zu *Brassica oleracea* gehören. Über [Sorten im Hofatlas](SPIELTIPPS.md#welche-sorten-kann-ich-anbauen) siehst du, was bereits spielbar ist. Ein Handelsname allein belegt weder Anbauwerte noch die Eignung zum Verzehr.
+Unter **Saatgut → Pflanzenbuch** findest du die Anbaudaten, Ernten und eigenen Notizen deines Hofs. **Im Spiel** zeigt Kulturen mit Spielprofil. Über **Alle anzeigen** kannst du auch Namen, Verwandtschaft und Warnhinweise zu reinen Nachschlageeinträgen prüfen. **Merken** legt einen Favoriten an. Mit **Vergleich merken** stellst du zwei Kulturen gegenüber.
+
+In der [Windows-Version 1.3.0.0](https://github.com/themakina/Bloom-Prosper/releases/tag/release-1.3.0.0) und im Entwicklungsstand kannst du **30 Beetkulturen** anbauen. Daneben gibt es sechs Obstarten mit neun Sorten. Bei **Erbse und Buschbohne** kannst du eigene Linien züchten.
+
+**In Entwicklung** · Im [Hofatlas unter Sorten](SPIELTIPPS.md#welche-sorten-kann-ich-anbauen) findest du zusätzlich 148 Saatgutnamen. Bei 58 davon öffnet **Saatgut der Grundkultur** eine von 20 spielbaren Kulturen. Bei Harzfeuer F1 gelangst du zur Tomatensaat. Du kaufst dabei die Grundkultur mit ihren üblichen Spielwerten. Bei Vertus 2 führt **Pflanze im Buch ansehen** zum Wirsing, der bisher nur im Katalog steht. Blumenkohl und Wirsing teilen die Art *Brassica oleracea*, haben aber getrennte Einträge.
 
 ## Die Obstwiese
 
-Die [vier Varianten des Kulturapfels](../Entwicklung/Kataloge.md) erweitern den früheren allgemeinen Baum. Diese Sorten erscheinen im Hofatlas und ändern die 231 historischen Namensbegriffe des Pflanzenbuchs nicht. Gleiche Sorten teilen sich keinen Fremdpollenbonus. Bramley kann ihn erhalten. Der Abstand allein entscheidet den Bonus nicht. Bei der Wahl zählen auch Alter, Lagerdauer, mögliche Frischverkäufe und die freie Küche. Die Daten bilden spielerische Zeiträume ab. Weitere Unterlagen, Krankheitsdruck, Insektenflug, individuelle Veredelung und regionale Bewährung bleiben Forschungs- und Ausbauaufgaben.
+Öffne **Handel → Hofatlas → Obstsorten**. Im Entwicklungsstand heißt die Seite **Sorten**. Vergleiche vor dem Pflanzen den Preis, die Zeit bis zur ersten Ernte, den Ernteabstand und die Haltbarkeit der Früchte. Neben vier Apfelsorten gibt es je eine Sorte für Quitte, Zwetschge, Aprikose, Pfirsich und Granatapfel.
+
+Für einen Fremdpollenbonus beim Apfel brauchst du eine andere, passende Spendersorte in höchstens acht Metern Abstand. Die Blühgruppen dürfen höchstens eine Stufe auseinanderliegen. James Grieve kann Discovery bestäuben. Bramley’s Seedling kann Pollen empfangen, aber keinen Bonus als Spender vermitteln. Plane bei kurzer Lagerdauer den Verkauf oder einen freien Platz in der [Einkochküche](SPIELTIPPS.md#wie-plane-ich-die-obstwiese) ein.
+
+Die [Sortendaten](../../native/TalCore/Inhalte/sort.json) und die [Regeln für Obstbäume](../../native/TalCore/Orchard.cs) verwenden Spielzeiträume. Weitere Unterlagen für die Veredelung, individuelle Veredelungen, Krankheitsdruck am Baum, Insektenflug und regionale Bewährung brauchen eigene Nachweise.
 
 ## Die erste Entscheidung am Beet
 
-Öffne **Saatgut → Pflanzenbuch**, suche „Beta vulgaris“ und merke Mangold zum Vergleich. Mangold trägt bei guter Versorgung drei Ernten. Rote Bete beansprucht das Beet bis zur ersten Ernte länger, ist danach aber im Spiel zwölf Tage haltbar und lässt sich einkochen. Beide gehören zur selben Art. Beim Wechsel zwischen diesen Formen entsteht kein Fruchtfolgebonus.
+Suche „Beta vulgaris“, wähle bei Mangold **Vergleich merken** und öffne Rote Bete. Mangold liefert bei guter Versorgung drei Ernten. Rote Bete braucht bis zur ersten Ernte einen Wachstumstag länger, hält danach im Spiel zwölf Tage und lässt sich einkochen. Beide gehören derselben Art an. Der Wechsel zwischen ihnen bringt keinen Fruchtfolgebonus.
 
-Wähle die Dichte und öffne **Kosten und Erlös**. Das Buch rechnet die erste volle Ernte zum heutigen Dorfpreis abzüglich der Saat für das gewählte Muster. Jedes weitere Stück berücksichtigt die zusätzliche Marktmenge. Enger Anbau setzt ohne Pflegebonus bei Güte B an, sonst bei A. Der Vergleich lässt Nachschnitt, Wege, Dünger, Engpässe der Käufer und Ernteausfälle offen. Er verändert den Zustand des Hofes nicht. Erst **Saat kaufen** bucht Geld. Bereits vorhandene Saat lässt sich direkt über **Aussaat** einsetzen.
+Wähle die [Pflanzdichte](SPIELTIPPS.md#welche-pflanzdichte-passt-zum-beet) und öffne **Kosten und Erlös**. Das Buch berechnet eine volle erste Ernte auf der Standardfläche von 4 m² zum heutigen Dorfpreis und zieht die Saatkosten ab. Der Stückpreis berücksichtigt die Menge, die du zusätzlich auf den Markt bringst. Die Vorschau setzt bei enger Saat Güte B an, sonst A. Nachschnitt, Wege, Dünger, Käuferbudget und Ernteausfälle bleiben offen. **Saat kaufen** öffnet den Handel. Die Zahlung erfolgt an der Kasse. Mit vorhandener Saat kannst du direkt **Aussaat** wählen.
 
-Erbse und Buschbohne bieten eine zweite Entscheidung. Nach der Reife kann man ernten oder zwei Nächte warten und im Inspektor eine Portion Saat gewinnen. Der Arbeitsauftrag räumt das Beet. Die Portion lässt sich wieder aussäen. Die wirtschaftliche Gegenleistung ist der entgangene Verkauf und die längere Belegung des Beets. Kreuzung, vererbte Merkmale, unterschiedliche Saatqualität und Saatguthandel zwischen Höfen sind noch offen.
+**Eigene Saat oder Frischernte** · Lass reife Hülsen von Erbse oder Buschbohne zwei Nächte stehen. Gewinnst du dann Saat, räumst du das Beet und verzichtest auf den Verkauf der Frischernte. Ohne Auslese erhältst du so viele Saatportionen, wie das Beet Erntestücke getragen hätte. Die Saatgüte hängt von der Pflege der Mutterpflanze ab und gilt für diesen Posten. Die vererbten Merkmale der Linie bleiben davon getrennt.
+
+**Eine Linie züchten** · Am Tag vor der Reife kannst du zwei blühende Beete derselben Art mit unterschiedlichen Linien kreuzen. Gewinne anschließend Saat am Mutterbeet. Bei einer Frischernte geht die Kreuzung verloren. In der [Saatgutbank](SPIELTIPPS.md#wie-züchte-ich-eine-eigene-sorte) vergleichst du Ertrag, Geschmack, Wuchstempo und Widerstandskraft, verfolgst den Stammbaum und legst ein Merkmal für die Auslese fest. Wenn die Auslese greift, kostet sie eine Saatportion. Ab 80 % Stabilität kannst du die Sorte benennen. Bei 100 % bleibt die Linie im Nachbau ohne Kreuzung sortenecht. Mit einem [Beetvergleich](SPIELTIPPS.md#wie-züchte-ich-eine-eigene-sorte) kannst du die Ernte neben Handelssaat prüfen.
 
 ## Welchen Zahlen kann man welche Bedeutung geben?
 
-Das Spiel kennt 231 deutsche Ausgangsbegriffe. Davon entfallen 222 auf Pflanzen, acht auf Pilze und einer auf eine Flechte. Die 209 Zuordnungen enthalten Arten, Gattungen und bewusst offene Sammelbegriffe. Es gibt 18 Beetkulturen und einen Apfelbaum. Die verbleibenden 212 Begriffe sind Such- und Nachschlageeinträge. Ein Alias, ein Kultivar und ein Name in einer anderen Sprache erhöhen die Artenzahl nicht. Das langfristige Ziel bleibt bei mindestens 300–500 Pflanzenarten und 1.000–3.000 Sorten.
+| Katalog und Spiel | Windows 1.3.0.0 | Entwicklung |
+| --- | ---: | ---: |
+| Namen im Pflanzenbuch | 232 | 340 |
+| Davon Pflanzenbegriffe | 223 | 331 |
+| Davon Pilze und Flechten | 8 und 1 | 8 und 1 |
+| Zugeordnete Taxa einschließlich Gattungen und Sammelbegriffe | 210 | 276 |
+| Namen mit eigenem Spielprofil | 36 | 36 |
+| Namen nur zum Nachschlagen | 196 | 304 |
+| Sortenkarten im Hofatlas | 9 | 157 |
+| Davon Obstsorten mit eigener Spielmechanik | 9 | 9 |
 
-Die Quelle V08 ist Orientierung für den Gesamtauftrag. Der [Quellenindex](../../native/TalCore/Flora/Belege.psv) verweist auf eigenständig geprüfte ergänzende Belege. Für 82 Begriffe gibt es einen Bezug zu einer Fachquelle, dem deutschen Artenverzeichnis oder einem Warnhinweis. Ein solcher Bezug belegt immer nur den jeweiligen Aspekt. 149 weitere Zuordnungen bleiben Vormerkungen mit dem Verweis „auftrag“. Vor einer Freigabe müssen insbesondere die genaue Art, Verwechslungsrisiken, Standort und Nutzung geprüft werden. Der Katalog ist keine Bestimmungshilfe oder Anleitung zur realen Verwendung.
+Die [Namensliste der Windows-Version](https://github.com/themakina/Bloom-Prosper/blob/release-1.3.0.0/native/TalCore/Flora/Namen.psv) reicht bis FL-232. Die [Entwicklungsliste](../../native/TalCore/Flora/Namen.psv) ergänzt 108 Einträge ab FL-233. Mehrere Namen oder Kulturformen können zum selben [Taxon](../../native/TalCore/Flora/Taxa.psv) gehören. Sortenkarten im Hofatlas und auf dem Hof gezüchtete Linien werden getrennt gezählt. Der [Botanikauftrag, Abschnitt 13](BOTANIK_AUFTRAG.md#13-langfristige-inhaltsziele-erweitern), nennt als langfristiges Ziel 300–500 Pflanzenarten und 1.000–3.000 reale oder plausibel modellierte Sorten.
+
+**Quellen und Grenzen** · Die Enzyklopädie V08 dient als Ausgangspunkt für die Recherche. Von den 340 Namen der Entwicklung haben 195 einen ergänzenden Bezug im [Quellenindex](../../native/TalCore/Flora/Belege.psv). Für die übrigen 145 steht im Feld Beleg noch „auftrag“. Ein Handelsangebot belegt beispielsweise einen Namen, liefert aber allein keine verlässlichen Anbauwerte. Vor der Freigabe müssen Art, Verwechslungsrisiken, Standort und Nutzung fachlich geprüft werden. Der Katalog eignet sich weder zur Bestimmung noch als Empfehlung zum Verzehr. Eine fehlende Warnung ist keine Freigabe.
 
 | Frage | Entscheidung im Spiel | Beleg und Grenze |
 | --- | --- | --- |
@@ -34,23 +55,25 @@ Die Quelle V08 ist Orientierung für den Gesamtauftrag. Der [Quellenindex](../..
 
 ## Biologie und Spielwerte
 
-- Die [Profile](../../native/TalCore/Flora/Kulturen.json) definieren für neue Kulturen maximalen Modellhöhenwert in cm, eine von drei relativen Wurzelzonen, Lichtverträglichkeit, Klimagruppe, Nutzung, Wachstumstage, Schnittfolge, Haltbarkeit, Waren- und Küchenzuordnung. Die Zeiten sind komprimiert. Sie gelten für den Spielkalender mit standardmäßig 14 Tagen je Jahreszeit.
-- Mindestfeuchte und N, P, K sind Werte auf der Spielskala 0–100. Für die zehn neuen Kulturen ändern sich Feuchtebedarf und Entnahme zwischen Aussaat, Wachstum und letztem Wachstumsschritt vor der Reife. Die Stufen sind keine gemessenen Feldkapazitäten. Hohe Dichte fordert zwei Saatportionen. Einzelexemplare wachsen auf einem vollständigen Beet und haben einen Ertrag von einer Spieleinheit je Ernte.
-- Bei Sonne kann ein ausreichend hoher Nachbar südlich des Beets Schatten spenden. Das kann bei kühleliebenden Kulturen im Sommer helfen. Bei lichtbedürftigen Kulturen ist Beschattung selbst ein Risiko. Zwei dichte Nachbarbeete mit ähnlichem Wurzelraum konkurrieren bei aktiver Nährstoffregel. Eine kalte Jahreszeit belastet wärmebedürftige Kulturen. Getestet wird vor dem Wachstum aus demselben Tageszustand. Zwei belastete, ausreichend feuchte Wachstumstage senken die Güte um eine Stufe. Die Wirkung kann im Buch abgeschaltet werden. Bereits reife Ernten behalten ihre Güte.
-- Das Glasdach schirmt in dieser Fassung die neuen Standortabzüge und den direkten Regen ab. Die Bewässerung bleibt erforderlich. Die alten Kulturen behalten ihre Bedarfsregeln und können Beschattung verursachen. Die Kalenderanzeige ist eine Spielorientierung. Es gibt weder freie Erträge durch Nachbarschaft noch einen pauschalen Stickstoffzuschlag für Erbsen. Tatsächlicher Austausch unterirdischer Wasser- und Nährstoffvorräte, Krankheiten, Staunässe, Bestäubungsnetz und Vererbung bleiben eigene Prüfziele.
-- Alle vier neuen Rezepte benötigen zwei Stück einer Güte, 2 l Wasser, Kosten und Platz am Herd. Bete, Erbsen, Buschbohnen und Zucchini konkurrieren mit dem frischen Verkauf. Der jeweils älteste passende Bestand hat Vorrang. Arbeit, Abholung, Transport, Verfall und Bezahlung folgen den regulären Hofregeln.
+- **Fläche und Dichte** · Die [Kulturprofile](../../native/TalCore/Flora/Kulturen.json) beschreiben unter anderem Höhe, Wurzelzone, Lichtverträglichkeit, Klima und Nutzung. Die [Pflanzmuster](../../native/Core/Planting.cs) legen Plätze, Portionen und Grundbedarf fest. Auf 4 m² braucht enge Saat zwei Portionen, das Einzelexemplar eine. Bei [Mischkulturen](SPIELTIPPS.md#wie-pflanze-ich-mehrere-kulturen-in-ein-beet) zählt die tatsächliche Fläche je Teil und der Saatbedarf wird je Teil aufgerundet.
+- **Boden und Wasser** · Mindestfeuchte und Nährstoffvorräte für Stickstoff, Phosphor und Kalium verwenden eine Spielskala von 0 bis 100. Bei Kulturen mit eigenen Keim- und Spitzenwerten verändert sich die erforderliche Feuchte während des Wachstums. Eine trockene Fläche fasst im Spiel 2,5 Liter je Quadratmeter. Unter Glas fällt der direkte Regen aus. Das [Wasserbuch](SPIELTIPPS.md#wann-muss-ich-trotz-regen-gießen) zeigt bei einer Probe den pH-Wert des Gießwassers. Der pH-Wert des Bodens bleibt ein eigenes Entwicklungsziel.
+- **Standort** · Die Option **Standortstress berücksichtigen** schaltet im Pflanzenbuch die [Standortregeln](../../native/TalCore/GardenDiary.cs) für die betreffenden Kulturprofile ein oder aus. Ein hoher Nachbar im Süden kann an sonnigen Sommertagen kühleliebende Kulturen schützen und lichtbedürftigen schaden. Bei eingeschalteter Nährstoffregel konkurrieren dicht gesäte Nachbarn mit gleichem Wurzelraum. Zwei Belastungsstufen kosten eine Gütestufe. Das Glasdach schirmt diese Nachbar- und Jahreszeiteffekte ab. Wasserqualität und weitere Schadensregeln werden getrennt geprüft.
+- **Wachstum und Pflege** · Der [Pflanzenverlauf](../../WEITENTAL.md#hängende-blätter-untersuchen) trennt akuten Stress von bleibenden Schäden. Bei aktivierter Regel **Schädlinge & Pilze** kannst du mit **Pflanzen pflegen** Befall und Stress verringern. Die [Standortberechnung](../../native/TalCore/PlantResponse.cs) berücksichtigt auch nasse Wurzeln und Bestäubung. Zwischen benachbarten Beeten werden keine unterirdischen Vorräte übertragen. Ein Beet mit Erbsen erhält keinen pauschalen Stickstoffbonus.
+- **Ernte und Nutzung** · Eine Jahreszeit dauert im Standardkalender 14 Spieltage. Bei [Schnittkräutern](SPIELTIPPS.md#wie-schneide-ich-kräuter-und-mähe-freie-flächen) kannst du Schnittlauch, Lavendel und Pfefferminze nach der Ernte erneut austreiben lassen. Für Bete im Glas, Erbsensuppe, Bohnen im Glas und Zucchinirelish konkurriert die Küche mit dem Frischverkauf. Ein Ansatz braucht zwei Stück derselben Güte, zwei Liter Wasser, Geld und Platz am Herd. Für Rezepte mit Gebinde muss auch das passende Leergut bereitstehen.
+
+Die [Kulturprofile der Windows-Version](https://github.com/themakina/Bloom-Prosper/tree/release-1.3.0.0/native/TalCore/Flora) sind im Quellstand der Veröffentlichung festgeschrieben. Die [Linux-Spielproben der Entwicklung](Tests31/Kompostwege-Linux.txt) dokumentieren unter anderem Pflanzenbuch, Saatgutbank, Sortenversuch, Mischkultur und die Zuordnung der Saatgutkarten. Für die neu hinzugekommenen Inhalte steht die Windows-Abnahme noch aus.
 
 ## Bindende Zuordnung und offene Arbeit
 
-Der [Originalauftrag](BOTANIK_AUFTRAG.md) bleibt im Wortlaut erhalten. Seine Einzelpunkte konkretisieren die bestehenden BP-Themen. Die Tabelle ersetzt keine Tests.
+Der [Originalauftrag](BOTANIK_AUFTRAG.md) bleibt im Wortlaut erhalten. Die Tabelle ordnet seine 15 Abschnitte den bestehenden BP-Themen zu. Status, Abhängigkeiten, Bedienwege und Prüfungen der Teilfunktionen stehen im [Funktionsregister](../Hofgarten/Funktionen.psv).
 
 | Abschnitt | Fachliche Zuständigkeit | Nächste Abnahme |
 | --- | --- | --- |
 | 1, 2 und 13 | BP-035, 036, 114 | Taxa und vorläufige Bezeichnungen fachlich prüfen. Unterarten, Varietäten, Sorten und Herkünfte verlustfrei zuordnen. Pilze und Flechten separat halten. |
 | 3 | BP-032, 034, 035, 040–042 | Bedarfswerte, Keimung, Standort und Lebenszyklen je Art nachweisen. Herkunft, pH, Wurzeltiefe, Klima, Vermehrungsform und Pflege unbekannt lassen, bis belastbare Daten vorliegen. |
-| 4 und 5 | BP-030–035, 045, 101, 117 | Freie Positionen und Winkel, Reichweite, Kübel, Spaliere, weitere Anbausysteme und Einzelzustände. Vergleich von Bestandssimulation und Detailansicht mit identischer Erntebilanz. |
+| 4 und 5 | BP-030–035, 045, 101, 117 | Über freie Beetformen und Teilflächen hinaus einzelne Positionen und Winkel, Reichweite, Kübel, Spaliere, weitere Anbausysteme und Einzelzustände prüfen. Vergleich von Bestandssimulation und Detailansicht mit identischer Erntebilanz. |
 | 6 und 7 | BP-040–046 | Ressourcenbilanz je Nachbar, Bestäuber und natürliche Gegenspieler, Schadensverlauf, Prävention und abschaltbare Komplexität. |
-| 8 | BP-032, 038, 039 | Fortpflanzung nach Art und Eignung zulassen, inkompatible Kreuzungen ablehnen. Generationen, Stammbäume, Stabilisierung, Saatbank und Lizenzen trennen. |
+| 8 | BP-032, 038, 039 | Die belegte Zucht von Erbse und Buschbohne auf weitere geeignete Kulturen ausweiten. Inkompatible Kreuzungen abweisen. Stammbaum, Stabilität und Saatposten beim Laden erhalten. Saatguthandel und Sortenlizenzen gesondert prüfen (BP-038.11). |
 | 9 | BP-063, 065, 066, 070 | Artikel nur nach realem Rohstoffeinsatz liefern. Weitere Ketten für Öl, Fasern, Getränke, Handwerk und Baumschulware nach dem gleichen Prüfstandard. |
 | 10 | BP-101, 117, 142 | Wuchsform, Stress, Wetter, Saisonwechsel, Schnitt und LOD bei großen Beständen und auf echten Zielgeräten abnehmen. |
 | 11 | BP-037, 091, 134, 136, 138, 139 | Fachübergreifende Querverweise, Sorten, Herbarium, interaktiver Saatkalender und eigene Entdeckungen ergänzen. |
@@ -59,7 +82,7 @@ Der [Originalauftrag](BOTANIK_AUFTRAG.md) bleibt im Wortlaut erhalten. Seine Ein
 
 ## Inhalte prüfen und Varianten erproben
 
-Quelle sind die versionierten Dateien unter [Flora](../../native/TalCore/Flora/). Das [Verzeichnis](Pflanzenbestand.tsv) verbindet Namen, Taxa, Quellen, Spielprofile, Grafik- und Teststatus. Änderungen lassen sich mit der FL-ID in der Git-Historie verfolgen. Schema und Ausgabe gelten für diesen Katalog gemeinsam. Die gespeicherten Hofdaten enthalten nur Schlüssel und veränderliche Zustände.
+Quelle sind die versionierten Dateien unter [Flora](../../native/TalCore/Flora/). Das [Verzeichnis](Pflanzenbestand.tsv) verbindet Namen, Taxa, Quellen, Spielprofile, Grafik- und Teststatus. Änderungen lassen sich mit der FL-ID in der Git-Historie verfolgen. Das Werkzeug gleicht die 231 Namen des Originalauftrags in fester Reihenfolge mit FL-001 bis FL-231 ab. Weitere Namen benötigen einen Beleg und eine fortlaufende ID. Die gespeicherten Hofdaten enthalten nur Schlüssel und veränderliche Zustände.
 
 ~~~sh
 python3 -B native/Tools/pflanzen.py --check
