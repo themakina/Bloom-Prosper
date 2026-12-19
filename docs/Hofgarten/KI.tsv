@@ -448,3 +448,308 @@ BP-004.01	Längere Spieltage	engine	Bloom Engine	Kein Modellauftrag	–
 BP-069.01	Euro-Beträge unabhängig von der .NET-Version	development	Bloom Development Center	Kein Modellauftrag	–
 BP-023.01	Gießbrause und Baumsäge einsetzen	units	Mengen und Maße	Kein Modellauftrag	–
 BP-036.01	Pflanzennamen und Handelsformen nachschlagen	botany	Bloom Botany	Kein Modellauftrag	–
+BP-013.02	Dränschicht vom Oberboden trennen	space	Bloom Space	Geplant	–
+BP-013.03	Versickerungsschacht im Höhenplan prüfen	space	Bloom Space	Geplant	–
+BP-014.01	Durchfahrt bei teilweise geöffnetem Tor prüfen	objects	Bloom Objects	Geplant	–
+BP-014.02	Zimmertüren bis zur Montage sperren	objects	Bloom Objects	Geplant	–
+BP-015.02	Bordstein an der Einfahrt absenken	space	Bloom Space	Geplant	–
+BP-015.03	Frisch verfugte Wege absperren	space	Bloom Space	Geplant	–
+BP-015.04	Kieswaben in Fahrspuren verlegen	space	Bloom Space	Geplant	–
+BP-015.05	Rasengitter nach Fahrspuren begrünen	space	Bloom Space	Geplant	–
+BP-015.06	Pflasterfugen abschnittsweise freikratzen	space	Bloom Space	Geplant	–
+BP-016.01	Durchsicht am Sitzplatz verändern	objects	Bloom Objects	Geplant	–
+BP-016.02	Gemeinsame Pfosten an Zaunecken erhalten	objects	Bloom Objects	Geplant	–
+BP-016.03	Schwenkbereich eines Gartentors freihalten	objects	Bloom Objects	Geplant	–
+BP-016.04	Weidetore nach dem Durchgang verriegeln	objects	Bloom Objects	Geplant	–
+BP-016.05	Zaun auf einer Stützkante befestigen	objects	Bloom Objects	Geplant	–
+BP-017.05	Angebrochene Schindelpakete nutzen	objects	Bloom Objects	Geplant	–
+BP-017.06	Balken nach Schnittliste beschaffen	objects	Bloom Objects	Geplant	–
+BP-018.01	Kapuzinerkresse als Rand oder Sichtschutz führen	objects	Bloom Objects	Geplant	–
+BP-018.02	Fensterbänke für Pflanzgefäße nachrüsten	objects	Bloom Objects	Geplant	–
+BP-018.03	Laufrichtung der Terrassendielen wählen	objects	Bloom Objects	Geplant	–
+BP-018.04	Pergola auf vorhandene Stützen setzen	objects	Bloom Objects	Geplant	–
+BP-018.05	Beetkanten aus Reststücken zusammensetzen	objects	Bloom Objects	Geplant	–
+BP-018.06	Ausläufer durch eine Wurzelsperre begrenzen	objects	Bloom Objects	Geplant	–
+BP-021.10	Dachlüftung gegen Vogeleinflug sichern	engine	Bloom Engine	Geplant	–
+BP-021.11	Arbeitskleidung am Eingang ablegen	engine	Bloom Engine	Geplant	–
+BP-021.12	Arbeitslicht in Regale einlassen	engine	Bloom Engine	Geplant	–
+BP-021.13	Arbeitsplatten nach Maß einpassen	engine	Bloom Engine	Geplant	–
+BP-021.14	Blechbahnen nach Windschaden wechseln	engine	Bloom Engine	Geplant	–
+BP-021.15	Dachrinne abschnittsweise freiräumen	engine	Bloom Engine	Geplant	–
+BP-021.16	Fliegengitter vor der Hofküche einpassen	engine	Bloom Engine	Geplant	–
+BP-021.17	Gespiegelte Dachverbinder planen	engine	Bloom Engine	Geplant	–
+BP-021.18	Holzfassade in trockenen Zeitfenstern streichen	engine	Bloom Engine	Geplant	–
+BP-021.19	Innenputz nach Untergrund planen	engine	Bloom Engine	Geplant	–
+BP-021.20	Lüftungsöffnungen mit Lochblech sichern	engine	Bloom Engine	Geplant	–
+BP-021.21	Schalungssteine lagenweise verfüllen	engine	Bloom Engine	Geplant	–
+BP-021.22	Schuppen auf einzelne Auflager stellen	engine	Bloom Engine	Geplant	–
+BP-021.23	Türanschlag mit einem Stopper begrenzen	engine	Bloom Engine	Geplant	–
+BP-021.24	Türöffnungen mit Sturz überspannen	engine	Bloom Engine	Geplant	–
+BP-022.02	Bordschwellen mit mobilen Rampen überqueren	botany	Bloom Botany	Geplant	–
+BP-023.02	Feldwerkzeuge gezielt einsetzen	units	Mengen und Maße	Kein Modellauftrag	–
+BP-023.03	Plattenstreifen in Serie schneiden	units	Mengen und Maße	Geplant	–
+BP-023.04	Werkstücke zum Ausbessern einspannen	units	Mengen und Maße	Geplant	–
+BP-023.05	Lockere Blechverbindungen erneuern	units	Mengen und Maße	Geplant	–
+BP-023.06	Schlauchschäden lokal ausbessern	units	Mengen und Maße	Geplant	–
+BP-023.07	Schneide am Schleifstein erhalten	units	Mengen und Maße	Geplant	–
+BP-023.08	Blumenzwiebeln mit Tiefenanschlag setzen	units	Mengen und Maße	Geplant	–
+BP-023.09	Pfahlwurzeln zwischen Kulturen ausstechen	units	Mengen und Maße	Geplant	–
+BP-025.14	Trinkstation für entfernte Arbeitsgruppen	workforce	Bloom Workforce	Geplant	–
+BP-025.15	Knieschutz für lange Beetarbeiten	workforce	Bloom Workforce	Geplant	–
+BP-025.16	Stirnlampen für frühe Kontrollgänge	workforce	Bloom Workforce	Geplant	–
+BP-025.17	Wechsel von Werkstatt zu Küche	workforce	Bloom Workforce	Geplant	–
+BP-030.03	Hochbeet vor dem Befüllen von unten sichern	botany	Bloom Botany	Geplant	–
+BP-031.05	Saatband für mehrere Salatreihen zuschneiden	botany	Bloom Botany	Geplant	–
+BP-031.06	Pflanzlöcher vor dem Setzen vorbereiten	botany	Bloom Botany	Geplant	–
+BP-031.07	Saatscheiben an den Topfdurchmesser anpassen	botany	Bloom Botany	Geplant	–
+BP-031.08	Saatbänder an bestehenden Keimstellen ausrichten	botany	Bloom Botany	Geplant	–
+BP-031.09	Klettergemüse auf freie Rankfelder verteilen	botany	Bloom Botany	Geplant	–
+BP-031.10	Tomaten nach verfügbarem Topfraum setzen	botany	Bloom Botany	Geplant	–
+BP-031.11	Wurzelgemüse nach dem Aufgang vereinzeln	botany	Bloom Botany	Geplant	–
+BP-032.18	Verflochtene Keimlinge behutsam trennen	botany	Bloom Botany	Geplant	–
+BP-032.19	Gartenmelde für eigene Saat auszeichnen	botany	Bloom Botany	Geplant	–
+BP-032.20	Kresse in derselben Schale erneut anziehen	botany	Bloom Botany	Geplant	–
+BP-032.21	Quelltabletten vor der Aussaat wässern	botany	Bloom Botany	Geplant	–
+BP-032.22	Gekauften Kerbel schrittweise ans Freiland gewöhnen	botany	Bloom Botany	Geplant	–
+BP-032.23	Keimlinge in freie Anzuchtplätze verteilen	botany	Bloom Botany	Geplant	–
+BP-032.24	Pflanzenbinder bei zunehmender Stängeldicke lockern	botany	Bloom Botany	Geplant	–
+BP-032.25	Kürbisse einzeln für die Küche vormerken	botany	Bloom Botany	Geplant	–
+BP-032.26	Küchenkräuter oberhalb eines Blattpaars schneiden	botany	Bloom Botany	Geplant	–
+BP-034.08	Rhabarber für das Folgejahr schonen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-034.09	Spargeldämme nach dem Stechen schließen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-034.10	Schnittknoblauch durch Teilung vermehren	lifecycle	Bloom Lifecycle	Geplant	–
+BP-034.11	Schnittlauch abschnittsweise ernten	lifecycle	Bloom Lifecycle	Geplant	–
+BP-034.12	Spargelsaison für den Reservenaufbau beenden	lifecycle	Bloom Lifecycle	Geplant	–
+BP-034.13	Fallobst sammeln und aussortieren	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.06	Rankenden Malabarspinat aufleiten	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.07	Kichererbsen frisch oder trocken ernten	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.08	Blattsenf nach Blattgröße schneiden	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.09	Tomatillos nach der Hülle pflücken	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.10	Keimgrün einer Mischung in Etappen schneiden	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.11	Brunnenkresse am Wasserlauf anbauen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.12	Blumenkohl vor dem Auflockern schneiden	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.13	Wirsing nach Kopfgewicht zusammenstellen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.14	Okraschoten in mehreren Durchgängen pflücken	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.15	Palmkohl von unten abernten	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.16	Erdbeerspinat als Blattgemüse oder Ziermaterial nutzen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.17	Winterportulak als Lückenfüller im Tunnel säen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.18	Kahle Rasenstellen gezielt nachsäen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.19	Ostergras auf einen Markttermin vorziehen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.20	Bohnenkraut als Topf oder Zweige verkaufen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.21	Löwenmäulchen für hohe Gestecke sortieren	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.22	Duftwicken für die Floristik getrennt bündeln	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.23	Zinnien aus Farbmischungen gezielt zusammenstellen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.24	Schleierkraut als Beiwerk aufteilen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.25	Sonnenblumen nach Vasenöffnung auswählen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.26	Kornblumen hängend trocknen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.27	Pflücksalat mit erhaltenem Herz nachernten	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.28	Gewürzfrüchte vor dem Ausfallen auffangen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.29	Kräuterbunde nach Stiellänge binden	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.30	Blattsalate nach bestelltem Anteil mischen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.31	Paprika nach gewünschtem Reifestand pflücken	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.32	Gemüseköpfe nach dem Putzen abrechnen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.33	Gurken für passende Gläser sortieren	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.34	Hülsen und ausgelöste Kerne getrennt wiegen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.35	Lange Wurzeln vor der Ernte lockern	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.36	Gemüsestiele nach nutzbarer Länge portionieren	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.37	Ölkürbiskerne für Saat und Verarbeitung trennen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.38	Artischocken als Knospe oder Blüte nutzen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.39	Zucchini nach Größenfenstern ernten	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.40	Druckempfindliche Früchte einlagig packen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.41	Chililose nach belegter Schärfe trennen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.42	Wassermelonen vor dem Transport einzeln wiegen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.43	Maiskolben nach Verwendungszweck abreifen lassen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.44	Kirschtomaten als Rispe oder einzeln verkaufen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.45	Salatherzen für den Frischverkauf freilegen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.46	Duftkräuter nach Erntezeit getrennt trocknen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.47	Blattspreiten und Stiele getrennt verwerten	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.48	Blühende Jungpflanzen für den Abholtag auswählen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.49	Blütenköpfe nach Durchmesser ins Gesteck setzen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.50	Schnittblumen für einen Bindetermin staffeln	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.51	Knollen und Rüben nach Durchmesser ernten	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.52	Rasen unter Baumkronen ansäen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-035.53	Spielrasen für den Durchgang freigeben	lifecycle	Bloom Lifecycle	Geplant	–
+BP-036.02	Vom Sortennamen zur Saat der Grundkultur	botany	Bloom Botany	Kein Modellauftrag	–
+BP-038.18	Unterlage und Tomatensorte getrennt weiterführen	genetics	Bloom Genetics	Geplant	–
+BP-038.19	Feuerbohnenblüten vor Fremdpollen schützen	genetics	Bloom Genetics	Geplant	–
+BP-038.20	Kürbissaat je Mutterfrucht getrennt gewinnen	genetics	Bloom Genetics	Geplant	–
+BP-038.21	Paprikalinien anhand von Geschwistergruppen auswählen	genetics	Bloom Genetics	Geplant	–
+BP-038.22	Blütezeiten von Stangenbohnen für eine Kreuzung abstimmen	genetics	Bloom Genetics	Geplant	–
+BP-038.23	Zuckererbsen in eine Elternlinie zurückkreuzen	genetics	Bloom Genetics	Geplant	–
+BP-038.24	Buschbohnensaat mit einer Stichprobe testen	genetics	Bloom Genetics	Geplant	–
+BP-038.25	Buschbohnen als getrennte Sicherheitsreserve lagern	genetics	Bloom Genetics	Geplant	–
+BP-038.26	Handelssaat als Vergleich für den Tomatennachbau zurückhalten	genetics	Bloom Genetics	Geplant	–
+BP-038.27	Maisreihen durch zeitversetzte Blüte trennen	genetics	Bloom Genetics	Geplant	–
+BP-039.03	Perlitanteile in Anzuchtschalen vergleichen	research	Bloom Research	Geplant	–
+BP-039.04	Substratstruktur über mehrere Gießgänge prüfen	research	Bloom Research	Geplant	–
+BP-040.03	Freilandwerte im Hofatlas vergleichen	resources	Bloom Resources	Kein Modellauftrag	–
+BP-040.04	Romanesco in die Kohlpause einrechnen	resources	Bloom Resources	Geplant	–
+BP-040.05	Ölrettich vor einer Kohlkultur ersetzen	resources	Bloom Resources	Geplant	–
+BP-040.06	Kohlpausen nach Beetumbau erhalten	resources	Bloom Resources	Geplant	–
+BP-040.07	Bentonit auf sandige Teilflächen begrenzen	resources	Bloom Resources	Geplant	–
+BP-040.08	Bodenkruste nach der Reihenbreite bearbeiten	resources	Bloom Resources	Geplant	–
+BP-040.09	Bodenproben zu einer Messfläche zusammenfassen	resources	Bloom Resources	Geplant	–
+BP-040.10	Kalkbedarf nach Folgekultur abgrenzen	resources	Bloom Resources	Geplant	–
+BP-040.11	Pflanzfenster in Mulchfolie schneiden	resources	Bloom Resources	Geplant	–
+BP-040.12	Verdichtete Zwischenreihen einzeln lockern	resources	Bloom Resources	Geplant	–
+BP-041.03	Inkarnatklee bis zur Blüte stehen lassen	resources	Bloom Resources	Geplant	–
+BP-041.04	Lupinen und Wicken bei Ausfällen getrennt bilanzieren	resources	Bloom Resources	Geplant	–
+BP-041.05	Serradella auf einer Zwischenfläche halten	resources	Bloom Resources	Geplant	–
+BP-041.06	Rotklee über mehrere Schnitte nutzen	resources	Bloom Resources	Geplant	–
+BP-041.07	Phacelia vor der Selbstaussaat räumen	resources	Bloom Resources	Geplant	–
+BP-041.08	Leguminosen vor der Einarbeitung auf Knöllchen prüfen	resources	Bloom Resources	Geplant	–
+BP-041.09	Stickstoff aus Hornspänen zeitversetzt einplanen	resources	Bloom Resources	Geplant	–
+BP-042.07	Kübelfeuchte unter der Kokosscheibe prüfen	resources	Bloom Resources	Geplant	–
+BP-042.08	Wasser und Nährlösung in Hydrokultur getrennt ergänzen	resources	Bloom Resources	Geplant	–
+BP-042.09	Schlauchwagen am Brunnen	resources	Bloom Resources	Geplant	–
+BP-042.10	Brause ohne Wasserverlust wechseln	resources	Bloom Resources	Geplant	–
+BP-042.11	Jungbäume langsam versorgen	resources	Bloom Resources	Geplant	–
+BP-043.06	Beregnungsbreite am Beet einstellen	resources	Bloom Resources	Geplant	–
+BP-043.07	Druck vor dem Tropfschlauch begrenzen	resources	Bloom Resources	Geplant	–
+BP-043.08	Tropfer am Hang ausgleichen	resources	Bloom Resources	Geplant	–
+BP-043.09	Perlschlauch unter Mulch verlegen	resources	Bloom Resources	Geplant	–
+BP-043.10	Gießkreise nacheinander schalten	resources	Bloom Resources	Geplant	–
+BP-043.11	Fasspumpe mit Wechselakku betreiben	resources	Bloom Resources	Geplant	–
+BP-043.12	Leitungen vor Frost entleeren	resources	Bloom Resources	Geplant	–
+BP-043.13	Dachwasser nach dem ersten Schwall sammeln	resources	Bloom Resources	Geplant	–
+BP-043.14	Laub aus dem Fallrohrfilter entfernen	resources	Bloom Resources	Geplant	–
+BP-043.15	Wassertests nach Messbereich auswählen	resources	Bloom Resources	Geplant	–
+BP-043.16	Leitwert der Rückläufe vergleichen	resources	Bloom Resources	Geplant	–
+BP-044.01	Steigleitung gegen Rücklauf sichern	networks	Bloom Networks	Geplant	–
+BP-044.02	Schacht an den Untergrund anpassen	networks	Bloom Networks	Geplant	–
+BP-044.03	Dränwasser getrennt auffangen	networks	Bloom Networks	Geplant	–
+BP-044.04	Filterpatrone nach Belastung wechseln	networks	Bloom Networks	Geplant	–
+BP-044.05	Neigungswinkel der Solarmodule ändern	networks	Bloom Networks	Geplant	–
+BP-044.06	Verschattung vor einer Solarmontage prüfen	networks	Bloom Networks	Geplant	–
+BP-044.07	Wechselrichter auf Ertragsspitzen auslegen	networks	Bloom Networks	Geplant	–
+BP-044.08	Akkureserve für die Nacht sichern	networks	Bloom Networks	Geplant	–
+BP-044.09	Solarstrom für den Abend speichern	networks	Bloom Networks	Geplant	–
+BP-044.10	Teichpumpe direkt mit Sonne betreiben	networks	Bloom Networks	Geplant	–
+BP-044.11	Dachwasser vor Wartung umleiten	networks	Bloom Networks	Geplant	–
+BP-044.12	Fallrohr nach Nennweite anschließen	networks	Bloom Networks	Geplant	–
+BP-044.13	Solarmodule auf Ziegeldächern nachrüsten	networks	Bloom Networks	Geplant	–
+BP-044.14	Steckplätze an Arbeitsstationen zuweisen	networks	Bloom Networks	Geplant	–
+BP-044.15	Verschattete Solarmodule einzeln prüfen	networks	Bloom Networks	Geplant	–
+BP-044.16	Versickerungsboxen in Reihe schalten	networks	Bloom Networks	Geplant	–
+BP-045.02	Anzuchthauben je Schale lüften	climate	Bloom Atmosphere	Geplant	–
+BP-045.03	Späte Fruchtansätze unter Schutz ausreifen lassen	climate	Bloom Atmosphere	Geplant	–
+BP-045.04	Heizwasser im Gewächshaus prüfen	climate	Bloom Atmosphere	Geplant	–
+BP-045.05	Anzuchtschalen von unten wärmen	climate	Bloom Atmosphere	Geplant	–
+BP-045.06	Dachfenster ohne Motor öffnen	climate	Bloom Atmosphere	Geplant	–
+BP-045.07	Teilflächen im Glashaus beschatten	climate	Bloom Atmosphere	Geplant	–
+BP-045.08	Anzuchtkammer mit Stegplatten abtrennen	climate	Bloom Atmosphere	Geplant	–
+BP-045.09	Feuchtenest durch Umluft auflösen	climate	Bloom Atmosphere	Geplant	–
+BP-045.10	Kondenswasser bei geschlossenen Fenstern sammeln	climate	Bloom Atmosphere	Geplant	–
+BP-045.11	Anzucht über eine Kapillarmatte versorgen	climate	Bloom Atmosphere	Geplant	–
+BP-045.12	Pflanzenlicht bis zur Tageslichtmenge ergänzen	climate	Bloom Atmosphere	Geplant	–
+BP-045.13	Beide Dachseiten getrennt entwässern	climate	Bloom Atmosphere	Geplant	–
+BP-045.14	Stegplatten im Gewächshaus nachrüsten	climate	Bloom Atmosphere	Geplant	–
+BP-045.15	Frühbeet bei Sonne rechtzeitig öffnen	climate	Bloom Atmosphere	Geplant	–
+BP-046.08	Schmetterlingswiesen abschnittsweise mähen	ecology	Bloom Ecology	Geplant	–
+BP-046.09	Blühlücken in einer Staudenpflanzung schließen	ecology	Bloom Ecology	Geplant	–
+BP-046.10	Klappertopf mit geeigneten Wirtspflanzen ansiedeln	ecology	Bloom Ecology	Geplant	–
+BP-046.11	Aussamende Zierpflanzen an der Beetgrenze eindämmen	ecology	Bloom Ecology	Geplant	–
+BP-046.12	Apfelwicklerflug mit frischem Lockstoff beobachten	ecology	Bloom Ecology	Geplant	–
+BP-046.13	Belegte Niströhren über den Winter erhalten	ecology	Bloom Ecology	Geplant	–
+BP-046.14	Blattbrücken am Schneckenzaun entfernen	ecology	Bloom Ecology	Geplant	–
+BP-046.15	Einflug zum Fledermauskasten nachts abdunkeln	ecology	Bloom Ecology	Geplant	–
+BP-046.16	Fänge auf Gelbtafeln nach Beobachtungszeit vergleichen	ecology	Bloom Ecology	Geplant	–
+BP-046.17	Kulturschutznetz zur Bestäubung öffnen	ecology	Bloom Ecology	Geplant	–
+BP-046.18	Landeplätze in einer Insektentränke freihalten	ecology	Bloom Ecology	Geplant	–
+BP-046.19	Mähwege um belegte Igelquartiere führen	ecology	Bloom Ecology	Geplant	–
+BP-046.20	Nisthilfe aus austauschbaren Einsätzen bauen	ecology	Bloom Ecology	Geplant	–
+BP-046.21	Nistkasten nach Einflugöffnung auswählen	ecology	Bloom Ecology	Geplant	–
+BP-046.22	Stalleinflug für Rauchschwalben offen halten	ecology	Bloom Ecology	Geplant	–
+BP-046.23	Umwege über Obstbaumstützen unterbrechen	ecology	Bloom Ecology	Geplant	–
+BP-046.24	Vogelbad nach starker Nutzung reinigen	ecology	Bloom Ecology	Geplant	–
+BP-046.25	Windschutz für Falter an Blühstreifen platzieren	ecology	Bloom Ecology	Geplant	–
+BP-046.26	Winterfutter auf mehrere Vogelspender aufteilen	ecology	Bloom Ecology	Geplant	–
+BP-046.27	Zugefrorene Vogeltränken im Winter versorgen	ecology	Bloom Ecology	Geplant	–
+BP-047.02	Teichgrund gegen Steine polstern	population	Bloom Population	Geplant	–
+BP-047.03	Ein Leck in der Teichfolie flicken	population	Bloom Population	Geplant	–
+BP-047.04	Ufer bis zum Anwachsen befestigen	population	Bloom Population	Geplant	–
+BP-047.05	Pflanzkörbe nach Wassertiefe versetzen	population	Bloom Population	Geplant	–
+BP-047.06	Laub vor dem Absinken abschöpfen	population	Bloom Population	Geplant	–
+BP-047.07	Oberflächenreiniger in Windrichtung setzen	population	Bloom Population	Geplant	–
+BP-047.08	Schlamm nur abschnittsweise absaugen	population	Bloom Population	Geplant	–
+BP-047.09	Warme Nächte mit Belüftung überbrücken	population	Bloom Population	Geplant	–
+BP-047.10	Gasaustausch unter der Eisdecke erhalten	population	Bloom Population	Geplant	–
+BP-047.11	Futter nach Wassertemperatur dosieren	population	Bloom Population	Geplant	–
+BP-048.03	Futterreste in der Wurmkiste prüfen	recycling	Reststoffe	Geplant	–
+BP-048.04	Herbstlaub zwischen Winterquartier und Rotte aufteilen	recycling	Reststoffe	Geplant	–
+BP-048.05	Reifen Kompost direkt in die Schubkarre sieben	recycling	Reststoffe	Geplant	–
+BP-050.04	Futter nach dem Verbrauch nachrutschen lassen	population	Bloom Population	Geplant	–
+BP-050.05	Geflügelauslauf zwischen Weideabschnitten wechseln	population	Bloom Population	Geplant	–
+BP-051.02	Belegte Brutnester vom Eiersammeln ausnehmen	population	Bloom Population	Geplant	–
+BP-052.04	Heuvorrat auf überwinternde Tiergruppen verteilen	population	Bloom Population	Geplant	–
+BP-053.01	Nasse Einstreu im Stall gezielt ersetzen	quality	Bloom Quality	Geplant	–
+BP-053.02	Nutzbare Auslauffläche im Gehege nachmessen	quality	Bloom Quality	Geplant	–
+BP-053.03	Tränkrinne bei gefülltem Tank reinigen	quality	Bloom Quality	Geplant	–
+BP-062.06	Treppenweg mit Sackkarre	logistics	Bloom Logistics	Geplant	–
+BP-062.07	Rückfracht mit Faltkisten	logistics	Bloom Logistics	Geplant	–
+BP-062.08	Gurtreihenfolge bei Teillieferung	logistics	Bloom Logistics	Geplant	–
+BP-062.09	Loses Schnittgut unter Netz	logistics	Bloom Logistics	Geplant	–
+BP-062.10	Mobile Rampen mitführen	logistics	Bloom Logistics	Geplant	–
+BP-062.11	Paletten vor der Abfahrt bereitstellen	logistics	Bloom Logistics	Geplant	–
+BP-062.12	Beladene Rückfahrt gesondert prüfen	logistics	Bloom Logistics	Geplant	–
+BP-062.13	Tragehilfe für Steinplatten reservieren	logistics	Bloom Logistics	Geplant	–
+BP-065.26	Wechselgeld für den Markt abzweigen	market	Bloom Market	Geplant	–
+BP-065.27	Marktstand gegen Regen schützen	market	Bloom Market	Geplant	–
+BP-065.28	Preistafeln an Jungpflanzen aktualisieren	market	Bloom Market	Geplant	–
+BP-067.01	Versandkartons nach Kontrolle neu versiegeln	market	Bloom Market	Geplant	–
+BP-067.02	Frostschutz für Pflanzenlieferungen	market	Bloom Market	Geplant	–
+BP-068.03	Lagerzwiebeln vor dem Einräumen abtrocknen	trace	Herkunft	Geplant	–
+BP-068.04	Stromkosten eines Geräts einzeln messen	trace	Herkunft	Geplant	–
+BP-068.05	Ernte unter einem Übergangsdach lagern	trace	Herkunft	Geplant	–
+BP-068.06	Lagerplätze über dem Arbeitstisch schaffen	trace	Herkunft	Geplant	–
+BP-068.07	Regalfächer für hohe Kisten umbauen	trace	Herkunft	Geplant	–
+BP-068.08	Fachlast im Schwerlastregal	trace	Herkunft	Geplant	–
+BP-068.09	Feuchtemessung an Lagerplätzen	trace	Herkunft	Geplant	–
+BP-068.10	Entfeuchter mit Verbrauchsvorrat	trace	Herkunft	Geplant	–
+BP-068.11	Kühlakkus zwischen Touren wechseln	trace	Herkunft	Geplant	–
+BP-068.12	Stapelboxen für Kleinteile	trace	Herkunft	Geplant	–
+BP-070.02	Obst in Pressgängen aufteilen	production	Bloom Production	Geplant	–
+BP-070.03	Grobe Fruchtrückstände aus Saft filtern	production	Bloom Production	Geplant	–
+BP-070.04	Flaschen für Wiederbefüllung bürsten	production	Bloom Production	Geplant	–
+BP-070.05	Abfüllverluste mit Trichter begrenzen	production	Bloom Production	Geplant	–
+BP-070.06	Gläser in Etappen entnehmen	production	Bloom Production	Geplant	–
+BP-073.01	Geschenkpakete nach Nettogewicht füllen	production	Bloom Production	Geplant	–
+BP-075.01	Reifendruck vor der Tour prüfen	machines	Geräte	Geplant	–
+BP-075.02	Starthilfe aus dem Fuhrpark	machines	Geräte	Geplant	–
+BP-075.03	Wintervorrat für Scheibenwäsche	machines	Geräte	Geplant	–
+BP-076.01	Altöl getrennt sammeln und abgeben	machines	Geräte	Geplant	–
+BP-076.02	Drehmomentschlüssel zur Reparatur wählen	machines	Geräte	Geplant	–
+BP-076.03	Klappwerkbank im Durchgang nutzen	machines	Geräte	Geplant	–
+BP-076.04	Schwere Teile mit dem Seilzug umsetzen	machines	Geräte	Geplant	–
+BP-076.05	Werkstattwagen zu Außeneinsätzen schicken	machines	Geräte	Geplant	–
+BP-076.06	Werkstücke im Schraubstock ausrichten	machines	Geräte	Geplant	–
+BP-076.07	Werkzeuge an feste Haken hängen	machines	Geräte	Geplant	–
+BP-076.08	Schmierstellen nach Einsatz pflegen	machines	Geräte	Geplant	–
+BP-076.09	Altöl bis zur Abholung sammeln	machines	Geräte	Geplant	–
+BP-076.10	Unterstellböcke in der Werkstatt teilen	machines	Geräte	Geplant	–
+BP-076.11	Mobiler Werkzeugkoffer für Feldreparaturen	machines	Geräte	Geplant	–
+BP-078.01	Mietzeit für Bautrockner	machines	Geräte	Geplant	–
+BP-078.02	Passenden Bohraufsatz reservieren	machines	Geräte	Geplant	–
+BP-078.03	Schutzmatte zum Verdichten	machines	Geräte	Geplant	–
+BP-078.04	Gerüstmiete je Fassadenabschnitt	machines	Geräte	Geplant	–
+BP-078.05	Verstopfte Leitung selbst freilegen	machines	Geräte	Geplant	–
+BP-078.06	Rückgabe mit Reinigungswahl	machines	Geräte	Geplant	–
+BP-078.07	Grasnarbe vor Umbau versetzen	machines	Geräte	Geplant	–
+BP-078.08	Überfluteten Schacht leer pumpen	machines	Geräte	Geplant	–
+BP-078.09	Schnittgut vor der Häckslermiete sortieren	machines	Geräte	Geplant	–
+BP-079.03	Feuchtefühler mit zwei Schaltschwellen betreiben	automation	Bloom Automation	Geplant	–
+BP-079.04	Regner bei einsetzendem Regen sperren	automation	Bloom Automation	Geplant	–
+BP-079.05	Sturmschutz am Dachfenster einrichten	automation	Bloom Automation	Geplant	–
+BP-079.06	Pumpen gegen Trockenlauf absichern	automation	Bloom Automation	Geplant	–
+BP-079.07	Leckalarm am Lagerboden auslösen	automation	Bloom Automation	Geplant	–
+BP-079.08	Bewässerungszeit in kurze Gaben teilen	automation	Bloom Automation	Geplant	–
+BP-079.09	Frostwächter mit Stromgrenze koppeln	automation	Bloom Automation	Geplant	–
+BP-079.10	Arbeitslicht mit Nachlauf schalten	automation	Bloom Automation	Geplant	–
+BP-089.01	Verladebereich absperren	risk	Bloom Risk	Geplant	–
+BP-089.02	Gehörschutz für das Häckselteam	risk	Bloom Risk	Geplant	–
+BP-089.03	Warnwesten für die Dämmerung	risk	Bloom Risk	Geplant	–
+BP-089.04	Feuerlöscher im Fahrzeug mitführen	risk	Bloom Risk	Geplant	–
+BP-103.14	Regenschatten am Gebäude messen	climate	Bloom Atmosphere	Geplant	–
+BP-103.15	Bodentemperatur in Saattiefe prüfen	climate	Bloom Atmosphere	Geplant	–
+BP-103.16	Tauwetter durch Schneeräumen vorbereiten	climate	Bloom Atmosphere	Geplant	–
+BP-103.17	Lokale Vorhersagen gegen Messwerte prüfen	climate	Bloom Atmosphere	Geplant	–

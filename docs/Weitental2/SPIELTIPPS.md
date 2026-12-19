@@ -463,11 +463,15 @@ So kommst du gut durch Guss und Hagel:
 
 ### Welche Sorten kann ich anbauen?
 
-**In Entwicklung auf main** · Öffne **Handel → Hofatlas → Sorten**. Suche nach „Vertus 2“ und wähle **Pflanze im Buch ansehen**. Das Pflanzenbuch öffnet den Wirsing. Der Filter **Nur im Spiel** blendet reine Katalogeinträge aus. Es bleiben neun Obstsorten mit eigener Spielmechanik. Die 148 neuen Saatgutnamen dienen zum Nachschlagen. Im Beet kannst du weiterhin 30 Kulturen anbauen.
+**In Entwicklung auf main** · Öffne **Handel → Hofatlas → Sorten**. Suche nach „Vertus 2“ und wähle **Pflanze im Buch ansehen**. Das Pflanzenbuch öffnet den Wirsing. Der Filter **Nur im Spiel** blendet reine Katalogeinträge aus. Es bleiben neun Obstsorten mit eigener Spielmechanik. Bei 58 der 148 neuen Saatgutnamen findest du **Saatgut der Grundkultur**. Bei Harzfeuer F1 öffnet sich die Tomatensaat. Dein Einkaufsentwurf bleibt erhalten. Du kaufst damit keine besondere Zuchtlinie. Im Beet kannst du weiterhin 30 Kulturen anbauen.
 
 ### Was bringen die neuen Werkzeuge?
 
 **In Entwicklung auf main** · Im Fachmarkt nach „Gießbrause“ oder „Baumsäge“ suchen, bezahlen, abholen und am Hof entladen. Die feine Gießbrause kostet 5,75 € und erhöht das Arbeitstempo beim Beetgießen um 16 %. Die Wassermenge bleibt gleich. Die Baumsäge kostet 18,50 € und erhöht das Tempo beim Kronenschnitt um 24 %. Der nächste Schnitt muss weiterhin warten. Für beide zusammen bleiben bei 32 € Startgeld vor Lieferkosten 7,75 €.
+
+Auch Grabegabel beim Räumen (+22 %), Rundsichel beim Mähen (+19 %), Bestäubungspinsel beim Kreuzen (+17 %), Gärtnermesser bei der Saatgewinnung (+18 %) und Pflegepinzette bei der Pflege (+15 %) erhöhen dein Arbeitstempo. Die Prozentwerte beziehen sich auf die Arbeitsrate. Die Erntemenge steigt dadurch nicht automatisch.
+
+**Standort prüfen** · Suche im Hofatlas nach dem Bodenthermometer, dem Bodenfeuchtemesser oder dem Regenmesser. Wechsle zwischen deinen Freilandbeeten und öffne die Standortkarte. Du brauchst dafür kein Gerät zu kaufen. Die Wasserprobe misst den pH-Wert des Gießwassers. Der Boden-pH bleibt offen.
 
 ### Wie plane ich die Obstwiese?
 

@@ -299,6 +299,9 @@ EVIDENCE.update(Wurzelraum='Wurzelraum, Platzsuche und Wuchs bei Nährstoffmange
 LOG.update(Sortimentkern="Sortiment-Linux",Sortimentspiel="Sortiment-Linux")  # ↳ Ordnet Sortiment, Kauf und Tagesabschluss dem gemeinsamen Lauf zu.
 PROBE_TYPES.update(Sortimentkern="Kern",Sortimentspiel="Spiel")  # ↳ Trennt den Katalogtest vom geöffneten Hofatlas.
 EVIDENCE.update(Sortimentkern="Kataloge, Werkzeuge, Regalorte und Tagesabschluss im Linux-Kern",Sortimentspiel="Hofatlas und Pflanzenbuch im Linux-Spiel")  # ↳ Unterscheidet die beiden Prüfebenen.
+LOG.update(Nutzenkern="Sortimentsnutzen-Linux",Nutzenspiel="Sortimentsnutzen-Linux")  # ↳ Sichert den gemeinsamen Stand von Geräten, Saatzugang und Messwerten.
+PROBE_TYPES.update(Nutzenkern="Kern",Nutzenspiel="Spiel")  # ↳ Trennt die Arbeitsraten von den Bedienwegen.
+EVIDENCE.update(Nutzenkern="Fünf Feldwerkzeuge, feste Regalorte und Saatzugänge",Nutzenspiel="Hofatlas mit Standortwerten und Saatkauf im Fachmarkt")  # ↳ Benennt die Reichweite der beiden Proben.
 LOG.update(Geraetekern="Geraeteprofil-Linux",Geraetespiel="Geraeteprofil-Linux")  # ↳ Ordnet beide Geräteproben demselben Linux-Lauf zu.
 PROBE_TYPES.update(Geraetekern="Kern",Geraetespiel="Spiel")  # ↳ Trennt die Grenzwerte von der Bedienung.
 EVIDENCE.update(Geraetekern="Zeitgrenze, Dienstfehler und Speicherreserve mit Prüfuhr",Geraetespiel="Benchmark im Gerätefenster mit kontrollierten Antworten")  # ↳ Beschreibt die Messungen ohne echten Server.

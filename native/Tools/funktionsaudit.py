@@ -91,12 +91,16 @@ def parts(source,by,evidence,index=None):  # ↳ Definiert die Funktion parts
 def parent(r,children):  # ↳ Definiert die Funktion parent
     # The declared scope is an upper bound. Never promote a parent through a single passing child.
     values=Counter(c['state'] for c in children)  # ↳ Setzt values auf Counter(c['state'] for c in…
+    bestand=bool(children and set(values)=={STATES['G']} and r['line'] and r['state'] in ('Teilumfang','Spielbarer Umfang'))  # ↳ Trennt den belegten Bestand von ausschließlich geplanten Ergänzungen.
     if children:  # ↳ Prüft die Bedingung children
-        if set(values)<={STATES['G'],STATES['H']}:  # ↳ Prüft die Bedingung set(values)<={STATES['G'],STATES['H']}
+        if bestand:  # ↳ Erhält den Themenbeleg auch bei einer ersten geplanten Erweiterung.
+            r['state']='Teilumfang'  # ↳ Gibt keine der noch offenen Teilfunktionen frei.
+        elif set(values)<={STATES['G'],STATES['H']}:  # ↳ Prüft die Bedingung set(values)<={STATES['G'],STATES['H']}
             r['state']='Geplant' if STATES['G'] in values else 'Altstand'  # ↳ Setzt r['state'] auf 'Geplant' if STATES['G'] in…
         elif len(values)>1 or STATES['S'] not in values or r['state']!='Spielbarer Umfang':  # ↳ Prüft die Bedingung len(values)>1 or STATES['S'] not in values or…
             r['state']='Teilumfang'  # ↳ Setzt r['state'] auf 'Teilumfang'
         r['summary']=' · '.join(f'{v} × {k}' for k,v in values.items())  # ↳ Setzt r['summary'] auf ' · '.join(f'{v} × {k}' for k,v…
+        if bestand:r['summary']='Themenprobe zum Bestand · '+r['summary']  # ↳ Weist den vorhandenen Umfang getrennt von den offenen Aufgaben aus.
     else:  # ↳ Verarbeitet den übrigen Fall.
         r['summary']='Themenprüfung, fachliche Zerlegung offen'  # ↳ Setzt r['summary'] auf 'Themenprüfung, fachliche…
     r['children']=children  # ↳ Setzt r['children'] auf children
@@ -104,7 +108,7 @@ def parent(r,children):  # ↳ Definiert die Funktion parent
     axes=dict.fromkeys(AXES,OPEN)  # ↳ Setzt axes auf dict.fromkeys(AXES,OPEN)
     axes['Anforderung']='Ersetzt' if r['state']=='Ersetzt' else 'Erfasst'  # ↳ Setzt axes['Anforderung'] auf 'Ersetzt' if…
     axes['Implementierung']=r['state']  # ↳ Setzt axes['Implementierung'] auf r['state']
-    if children:  # ↳ Prüft die Bedingung children
+    if children and not bestand:  # ↳ Wertet geplante Zusätze nicht als Ersatz für die Themenprobe.
         for k in AXES[2:]:  # ↳ Steuert die Schleife mit k in AXES[2:]
             hits=sum(c['axes'][k]!=OPEN for c in children)  # ↳ Setzt hits auf sum(c['axes'][k]!=OPEN for c in…
             if hits:  # ↳ Prüft die Bedingung hits

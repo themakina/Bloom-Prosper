@@ -36,7 +36,7 @@ Fehlt Saatgut? Öffne **Saatgut → Bedarf & Einkauf**. Prüfe den Packungsvorsc
 3. Packe zum Beispiel Erbsen und Kompost ein. Prüfe den Gesamtpreis an der Kasse und bestätige den Einkauf.
 4. Wähle **Ausgabe → Selbst verladen**. Nach dem Entladen am Hof führt dich die Saatzeile im Beleg zur Aussaat.
 
-**In Entwicklung auf main** · Die [Gießbrause und die Baumsäge](docs/Weitental2/SPIELTIPPS.md#was-bringen-die-neuen-werkzeuge) beschleunigen nach dem Entladen zwei Arbeiten auf deinem Hof.
+**In Entwicklung auf main** · [Sieben Werkzeuge](docs/Weitental2/SPIELTIPPS.md#was-bringen-die-neuen-werkzeuge) beschleunigen nach dem Entladen jeweils eine Arbeit auf deinem Hof.
 
 [Mehrere Regale ansteuern oder direkt bestellen](docs/Weitental2/SPIELTIPPS.md#einkauf-und-lieferung)
 

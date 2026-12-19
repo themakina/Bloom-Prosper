@@ -89,8 +89,8 @@ native/Tal/ColdWindow.cs	Client	BP-068	5	–
 native/Tal/CompostWindow.cs	Client	BP-041	1	–
 native/Tal/Conservatory.cs	Client	BP-021 BP-030	32	–
 native/Tal/ConstructionPanel.cs	Client	BP-017 BP-021	1	–
-native/Tal/ContentChecks.cs	Clienttest	BP-139	2	–
-native/Tal/ContentWindow.cs	Client	BP-139 BP-114	12	–
+native/Tal/ContentChecks.cs	Clienttest	BP-139	6	–
+native/Tal/ContentWindow.cs	Client	BP-139 BP-114	18	–
 native/Tal/Controls.cs	Client	BP-130 BP-105	29	–
 native/Tal/CoolingComparison.cs	Client	BP-068	2	–
 native/Tal/Courtyard.cs	Client	BP-101 BP-046 BP-103	5	–
@@ -480,7 +480,7 @@ native/TalTests/CauseTests.cs	Kerntest	BP-091	3	–
 native/TalTests/ChainTests.cs	Kerntest	BP-103 BP-042 BP-032 BP-066 BP-091	26	–
 native/TalTests/ChronicleTests.cs	Kerntest	BP-090 BP-094 BP-111	34	–
 native/TalTests/ClockTests.cs	Kerntest	BP-004	15	–
-native/TalTests/ContentTests.cs	Kerntest	BP-114	16	–
+native/TalTests/ContentTests.cs	Kerntest	BP-114	17	–
 native/TalTests/ContinuityTests.cs	Kerntest	BP-111	3	–
 native/TalTests/ContourTests.cs	Kerntest	BP-030 BP-031 BP-042	2	–
 native/TalTests/CoolingTrials.cs	Kerntest	BP-068	2	–
@@ -508,7 +508,7 @@ native/TalTests/GardenTrials.cs	Kerntest	BP-040	6	–
 native/TalTests/GardenYears.cs	Kerntest	BP-117	3	–
 native/TalTests/GuideTests.cs	Kerntest	BP-137	7	–
 native/TalTests/HabitatTests.cs	Kerntest	BP-034 BP-103 BP-106 BP-046	29	–
-native/TalTests/HallTests.cs	Kerntest	BP-065 BP-062 BP-111	40	–
+native/TalTests/HallTests.cs	Kerntest	BP-065 BP-062 BP-111	42	–
 native/TalTests/HaulTests.cs	Kerntest	BP-060 BP-061	12	–
 native/TalTests/HeatTests.cs	Kerntest	BP-103 BP-032 BP-091	5	–
 native/TalTests/IntegrityTests.cs	Kerntest	BP-110	6	–
