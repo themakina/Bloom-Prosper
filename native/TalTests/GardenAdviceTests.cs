@@ -97,6 +97,44 @@ static class GardenAdviceTests  // ↳ Definiert die Klasse GardenAdviceTests
         Console.WriteLine("OK LICHTWUCHS · neun Sonnenstände je Beet, beide historischen Neigungswerte auf derselben Stufe");  // ↳ Gibt "OK LICHTWUCHS · neun… aus
     }  // ↳ Ende von MorningLight
 
+    static void MixedCare(){  // ↳ Verfolgt einen Mehrfachbefund bis zur letzten verfügbaren Portion Kompost
+        var v=FarmFixtures.RadishGarden(Drain);  // ↳ Legt drei echte Radieschenbeete an
+        v.Diary.Nature!.Settings=HabitatSettings.Active;  // ↳ Wertet auch Schädlinge aus
+        var bed=v.F.Tiles.First();  // ↳ Wählt das trockenste Beet
+        var other=v.F.Tiles.Skip(1).First();  // ↳ Das zweite Beet konkurriert um dieselbe Portion
+        foreach(var b in v.F.Tiles)b.Soil.SetMoisture(65);  // ↳ Trennt den Wassermangel vom Nährstoffbedarf
+        bed.Soil.SetMoisture(10);  // ↳ Nur am ersten Beet fehlt jetzt Wasser
+        bed.Soil.N=other.Soil.N=0;  // ↳ Belegt einen Mangel an beiden Standorten
+        var record=v.History(bed)!;  // ↳ Nutzt die beim Säen angelegte Pflanzenakte
+        record.Insects=51;record.Stress=70;  // ↳ Der Befall macht den Pflegefall auch für den Hofrat dringend
+        v.F.Items["compost"]=1;  // ↳ Beide Vorschauen teilen sich eine Portion
+        BedCase Case()=>v.PlantCases().Single(c=>c.Id==bed.Id);  // ↳ Prüft die Sprechstunde unabhängig von der Rangfolge
+        var dry=v.ConsultBed(bed.Id)!;  // ↳ Bezieht die manuelle Gießvorschau
+        var hint=v.PlantAdvice()!;  // ↳ Vergleicht das nächste Ziel des Hofrats
+        Check(dry.CanPour&&Case().Tool=="water"&&hint.Alternative=="water"&&hint.Action.Contains("Gieße")&&hint.Action==dry.Next,  // ↳ Verlangt denselben ersten Schritt in allen drei Beratungen
+            "Trockenheit vor Blattpflege · "+hint.Action);  // ↳ Zeigt den widersprüchlichen Rat im Fehlerfall
+        Check(v.ConfirmPour(dry).Ok,"Wasser zuerst");  // ↳ Bestätigt genau die fehlende Menge
+        Drain(v);  // ↳ Wartet auf die ausgeführte Wassergabe
+        var care=v.ConsultBed(bed.Id)!;  // ↳ Prüft jetzt den verbleibenden Befall
+        Check(Case().Tool=="nurse"&&v.ConfirmBedWork(care).Ok&&!v.ConfirmBedWork(care).Ok,"Befall vor Kompost");  // ↳ Erlaubt nur eine bestätigte Blattpflege
+        Drain(v);  // ↳ Erst die tatsächliche Wirkung darf den nächsten Schritt freigeben
+        var feed=v.ConsultBed(bed.Id)!;  // ↳ Ermittelt die verfügbare Düngung nach der Blattpflege
+        var rival=v.ConsultBed(other.Id)!;  // ↳ Hält eine konkurrierende Vorschau ohne Reservierung fest
+        var ticket=v.Brain.Prepare(new(PlantTriage.Key,0))!;  // ↳ Bereitet die Behandlung über die Sprechstunde vor
+        Check(record.Insects==0&&feed.FollowUp is {Tool:"feed",Block:""}&&rival.FollowUp is {Tool:"feed",Block:""}&&  // ↳ Prüft die beiden Einzelangebote
+            Case().Tool=="feed"&&ticket.Selected=="b"+bed.Id&&ticket.Pick!.Label.Contains("Kompost")&&v.F.Items["compost"]==1,  // ↳ Die Vorschau nennt die Kosten und verbraucht nichts
+            "Kompost nach Blattpflege · "+feed.Next);  // ↳ Meldet eine fehlende Behandlung
+        Check(v.Brain.Commit(ticket,ticket.Selected).Ok&&!v.ConfirmBedWork(feed).Ok&&!v.ConfirmBedWork(rival).Ok&&  // ↳ Sperrt den Parallelauftrag und die zweite Bestätigung
+            v.Player.Jobs.Single().Tool=="feed"&&v.F.Items["compost"]==1,"Eine Düngung unterwegs");  // ↳ Der Verbrauch erfolgt erst am Beet
+        Drain(v);  // ↳ Wartet auf die Buchung der einzigen Portion
+        Check(bed.Feed&&bed.Soil.N==40&&!Case().Causes.HasFlag(Injury.Nutrition)&&record.Care?.Tool=="feed"&&  // ↳ Prüft Wirkung und Pflegeeintrag am Ziel
+            v.F.Items["compost"]==0&&!other.Feed&&other.Soil.N==0&&!v.ConfirmBedWork(rival).Ok,"Kompost einmal wirksam");  // ↳ Das zweite Beet erhält keine kostenlose Gabe
+        var loaded=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Erneuert die Prüfung nach dem Laden
+        Check(loaded.ConsultBed(other.Id)!.FollowUp is {Tool:"feed"} blocked&&blocked.Block.Contains("Kompost fehlt")&&  // ↳ Verlangt den Sperrgrund direkt am Beet
+            loaded.PlantCases().Single(c=>c.Id==other.Id).Block==blocked.Block&&!loaded.Busy,"Restbestand nach Laden");  // ↳ Die Sprechstunde muss dieselbe Sperre anzeigen
+        Console.WriteLine("OK PFLEGEFOLGE · Gießen vor Blattpflege, dann Kompost, zwei Beete und eine Portion, keine Doppelbuchung, Restbestand nach Laden");  // ↳ Kennzeichnet den Mehrfachbefund im Prüflauf
+    }  // ↳ Ende der konkurrierenden Pflegeaufträge
+
     static void LeafSymptoms(){  // ↳ Prüft die sichtbare Auskunft und die erlaubten Schritte der beiden Botanikberatungen
         var v=Valley.Create(263);  // ↳ Beginnt mit einem unveränderten Hof
         for(int day=0;day<4;day++){  // ↳ Baut die Nässe vor der Aussaat über echte Regentage auf
@@ -498,6 +536,7 @@ static class GardenAdviceTests  // ↳ Definiert die Klasse GardenAdviceTests
 
     internal static async Task Run(){  // ↳ Definiert Run mit Rückgabetyp Task
         HallTests.MaterialChecks();SharedStock();  // ↳ Ruft HallTests.MaterialChecks auf
+        MixedCare();  // ↳ Prüft die Pflegefolge bei knappem Vorrat
         LeafSymptoms();  // ↳ Vergleicht dieselbe Frage bei Trockenheit, Staunässe und fehlendem Verlauf
         RaisedBeds();OwnFarm();await Rain();  // ↳ Ruft RaisedBeds auf
         Console.WriteLine("OK BEETFRAGEN · fünf Themen, Kulturwechsel und unklare Frage, letzte Wassergabe nach dem Jäten");  // ↳ Gibt "OK BEETFRAGEN · fünf Themen,… aus
