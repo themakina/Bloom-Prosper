@@ -14,7 +14,10 @@ public sealed record ReturnRow(string Key,int Units,int Open,int Until,decimal R
 
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
-    public const int ReturnDays=3,MaxReceipts=96;  // ↳ Legt ReturnDays, MaxReceipts vom Typ int an
+    public const int ReturnDays=3;  // ↳ Kauftag und drei Folgetage zählen für die Rückgabe.
+    static readonly Lazy<int> ReceiptCapacity=new(()=>(ReturnDays+1)*(RangeGoods.Values.Sum(p=>p.Shelf)+MaxPreorders));  // ↳ Jedes Regalstück darf einen eigenen Beleg haben, dazu kommen die Vorbestellungen pro Tag.
+    public static int MaxReceipts=>ReceiptCapacity.Value;  // ↳ Teilt die Schutzgrenze zwischen Kauf und Laden.
+    static int ReturnLimit(SupplyItem item)=>(ReturnDays+1)*(item.Shelf+PreorderLimit(item));  // ↳ Eine Rückfahrt kann Käufe aller gültigen Tage bündeln.
     public const string ReturnAccount="Rückgabe";  // ↳ Initialisiert ReturnAccount mit "Rückgabe"
     static readonly IReadOnlyList<ReturnRow> NoReturns=[];  // ↳ Initialisiert NoReturns mit []
     public bool Returning=>PendingPurchase is {Leg:CargoLeg.Back};  // ↳ Unterscheidet die Rückgabe von einer Abholung beim Fachmarkt.
@@ -29,9 +32,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     void KeepReceipt(RetailLedger shop,IEnumerable<ReceiptLine> lines){  // ↳ Definiert die Aktion KeepReceipt
         foreach(var l in lines){  // ↳ Verarbeitet jedes l aus lines
             if(!Returnable(l.Key))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !Returnable(l.Key)
-            var list=shop.Recent??=[];  // ↳ Initialisiert list mit shop.Recent??=[]
+            var list=shop.Recent??=[];  // ↳ Einzelne Kaufpreise für die Rückrechnung von Mengenrabatten getrennt lassen.
             list.Add(new(F.Day,l.Key,l.Units,l.Price));  // ↳ Ergänzt new(F.Day,l.Key,l.Units,l.Price) in list
-            if(list.Count>MaxReceipts)list.RemoveAt(0);  // ↳ Ruft list.RemoveAt mit 0 auf, falls list.Count>MaxReceipts
         }  // ↳ Ende von Schleife über lines
     }  // ↳ Ende von KeepReceipt
     // In der nächtlichen Lieferung aus SupplyChain.cs die abgelaufenen Belege aussortieren.
@@ -106,7 +108,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public SupplyOffer QuoteReturn(IEnumerable<BasketLine> requested){  // ↳ Definiert QuoteReturn mit Rückgabetyp SupplyOffer
         SupplyOffer Refuse(string why)=>new([],0,0,0,why){Leg=CargoLeg.Back};  // ↳ Definiert die lokale Funktion Refuse
         var rows=(requested??[]).Take(RangeGoods.Count+1).ToList();  // ↳ Initialisiert rows mit eine Liste aus (requested??[]).Take(RangeGoods.Count+1)
-        if(rows.Count==0||!BasketValid(rows,true))return Refuse("Wähle Ware und Menge für die Rückgabe.");  // ↳ Liefert Refuse("Wähle Ware und Menge für die…, falls rows.Count==0||!BasketValid(rows,true)
+        if(rows.Count==0||!BasketValid(rows,returning:true))return Refuse("Wähle Ware und Menge für die Rückgabe.");  // ↳ Liefert Refuse("Wähle Ware und Menge für die…, falls rows.Count==0||!BasketValid(rows,returning:true)
         if(PendingPurchase!=null)return Refuse(Returning?"Die laufende Rückgabe zuerst abschließen oder beenden.":"Erst die offene Lieferung abschließen.");  // ↳ Liefert Refuse(Returning?"Die laufende Rückgabe…, falls PendingPurchase!=null
         decimal refund=0;List<Bought> receipts=[];  // ↳ Bindet die Vorschau an die ausgewählten Kaufbelege.
         foreach(var row in rows){  // ↳ Verarbeitet jedes row aus rows
