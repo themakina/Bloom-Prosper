@@ -55,6 +55,41 @@ Die folgenden Punkte sind Prüffragen für weitere Durchläufe. Der Status je Fu
 | Lesbarkeit und Eingabegeräte | Die Hauptaktion mit Maus und Tastatur erkennen und ohne unbeabsichtigten Kauf erreichen. | 16:9, breites Format, große Schrift, Tastaturfokus, gesperrte Aktion, Abbruch und Doppelklick prüfen. |
 | Leistung und Spielgefühl | Bei einem großen Hof ohne stockende Eingabe und verwirrende Meldungsfolgen gestalten. | Bildzeiten und Treffer bei langen Strichen messen. Neue Spielerinnen und Spieler beobachten, ohne Tipps vorwegzunehmen. |
 
+## Welche Formen blieben bei den Gegenproben erhalten?
+
+Ergänzende lokale Messung am [Spielcode 9a053d1f](https://github.com/themakina/Bloom-Prosper/commit/9a053d1f02ec8235ec25daba3210ca6da7ac18a04dfa213c98f7753844a84fc9), mit der kompilierten Spiellogik unter Linux. Diese Gegenprobe ergänzt den [Spieltest](TESTING.md). Sie ist kein visueller Test und kein eigener Freigabelauf.
+
+| Frage | Eingaben für die Gegenprobe | Ergebnis |
+|---|---|---|
+| Bleibt die Wiese im ausgesparten Teil eines Beets stehen? | Auf 4 × 4 m die Konturen aller 65.535 nicht leeren Muster berechnen. Für jede Feldmitte die Zahl der enthaltenden Konturen bestimmen. | Jede ausgewählte Mitte lag genau einmal innen. Jede ausgesparte Mitte lag außerhalb. Die Wirkung beim Mähen prüft der Spieltest getrennt. |
+| Kann ein schneller Strich Lücken lassen? | Vom Ursprung zu jeder der 2.401 Positionen von −24 bis +24 auf beiden Achsen und zurück. Auch alle fünf Pinselbreiten einzeln prüfen. | Der Rückweg traf dieselben Felder in umgekehrter Reihenfolge. Die Schritte grenzten jeweils an einer Seite an. |
+| Welche Gebäude lassen sich frei drehen? | Hofstand, Geräteschuppen, Gewächshaus, Hühnerstall, Einkochküche, Regenstation, Fischteich und Gartenterrasse bei jedem ganzzahligen Winkel von 0 bis 359 Grad. Fünf Drehpunkte über die Nullgrenze verteilt. | In den 14.400 Lagen blieb die Mitte erhalten und der eigene Grundriss ließ das Türfeld frei. Ein weiteres Gebäude kann den Zugang weiterhin blockieren. |
+| Stimmen die Preise auf beiden Bogenseiten? | 180 Endpunkt- und Breitenkombinationen ab Feld (−6, −4) auf beiden Seiten prüfen. Für jeden Bogen Länge mal Breite mal Quadratmeterpreis mit der Summe der Einzelpreise für Kies und Pflaster vergleichen. | Alle 360 Gesamtpreise je Belag stimmten auf den Cent. Eine geometrische Rundungsgrenze bleibt offen. |
+
+### Wie verändert die Pflege den Erntetag?
+
+Zwei Durchläufe beginnen auf demselben Hof mit dem Startwert 263. In der ersten Variante ein ovales Beet auf einer Fläche von 6 × 6 m anlegen. Für die zweite Variante mit dem Pinsel im gleichen Feld ein L mit zwei je drei Meter breiten Schenkeln malen. Die gerundeten Außenkanten ergeben rund 26,77 m². In beiden Durchläufen die nötigen Saatportionen nachkaufen und Radieschen säen. Den Hof direkt danach speichern.
+
+- Eine Nacht ohne Gießen verschiebt den ersten Termin in beiden Varianten von Tag 3 auf Tag 4.
+- Den gespeicherten Hof laden und bei Bedarf gießen. Die sieben Radieschen sind an Tag 3 reif. Beim Ernten die erste Ladung von sechs Stück im Handkorb speichern. Der [Ernteplan](SPIELTIPPS.md#wann-kann-ich-welches-beet-ernten) zeigt nach dem Laden für dieses Beet noch ein Stück. Nach der zweiten Lieferung liegen sieben im Lager und der Ernteplan ist leer.
+- Bei 22 Abfragen im Kern blieben die Spielstandsdaten vor und nach dem Blick in den Ernteplan gleich. Die getrennte [Fensterprobe](TESTING.md#alle-anstehenden-ernten-im-hofbuch-auf-main) verwendet zwölf Beete mit vorgegebenen Wachstumsaltern.
+
+### Welche Hilfe trägt durch den ersten Tag?
+
+Die automatische Probe mit `--tal-check --tal-einstieg` erreichte den ersten Verkauf mit 15 Klicks auf markierte Ziele. Eine zweite Probe führte mit 23 Klicks zum weiteren Hofaufbau. Mit `--tal-ux` wurden 71 Hilfethemen auf Voraussetzungen, Kosten, Wirkung und Alternativen geprüft. Der Fenstertest mit `--tal-schalter` erfasste 31.560 Bedienziele in 36 Ansichten bei drei Skalierungen und drei Fensterformaten. Für den nächsten persönlichen Test ist wichtig, an welchen Stellen jemand die Markierungen übersehen oder die nächste Handlung falsch verstehen kann.
+
+Die zusätzliche [Logikprüfung](TESTING.md) mit `--logik 10 750 263` lief über 7.500 Schritte auf zehn Höfen, 310 Speicherstände und 389 Tageswechsel. Acht Hinweise der Klasse P3 betrafen Unterschiede je nach Bildrate, darunter Ruhezeiten, Arbeitsbeginn und Centanteile beim Arbeitslohn. Der Vergleich mit `--logik-bildrate` über jeweils 600 Sekunden für die Startwerte 268, 299, 330 und 361 ergab dieselben acht Meldungen [vor dem Umbau](https://github.com/themakina/Bloom-Prosper/commit/e1097c7fd3d532dfb6326e3b96ec935a8924a15b09b1035b43f7c87c07bf61a8). BP-024.06 bleibt offen.
+
+### Wo liegen die Grenzen der Gestaltung?
+
+**BP-015.01 · Rundung am Weg**
+
+Beim Bogen von (−6, −4) nach (11, 9) mit 11 m Radius, 4 m Breite und der ersten Bogenseite lagen zwei von insgesamt 783.885 geprüften Eckpunkten knapp außerhalb ihres Felds. Beim Schnitt an der zweiten Achse wurde aus 13 m rechnerisch 12,999999 m. Eine getrennte Gegenrechnung begrenzte den Zwischenpunkt auf die beiden Endpunkte der Kante. Die belegten Felder und die Preise je Feld blieben für alle 360 Bögen gleich. Die größte Abweichung eines Flächenanteils lag unter 0,000000071 m². Vor einer Änderung alte gespeicherte Wege und Teilrückbau vergleichen.
+
+**BP-031.03 · Reichweite der Wurzeln**
+
+Beim Versetzen wird der Abstand zum Nachbarn in Zentimetern angezeigt. Im selben Meterfeld behalten die Pflanzen dieselben Wetterwerte. Wie sehr ihre Wurzeln dort um Nährstoffe konkurrieren, ist noch offen. Für die spätere Gegenprobe zwei gleich versorgte Beete mit derselben Sorte anlegen. Nur in einem Beet die Pflanzen im gleichen Feld zusammenrücken. Den Wuchs nach dem Tageswechsel bei knappen und bei ausreichenden Vorräten vergleichen. Bei abgeschalteter Nährstoffregel darf aus Nährstoffmangel kein zusätzlicher Nachteil entstehen.
+
 ## Was zählt als erledigt?
 
 Auf main kannst du den [Pinsel](SPIELTIPPS.md#wie-male-ich-ein-beet-oder-eine-mähspur), den [Radius](SPIELTIPPS.md#wie-zeichne-ich-einen-kreisweg) und die [freie Mitte](SPIELTIPPS.md#wie-platziere-ich-den-hofstand-frei) ausprobieren. Eine spielende Person muss Lesbarkeit, Genauigkeit und Spielgefühl noch beurteilen.

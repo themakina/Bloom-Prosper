@@ -12,6 +12,8 @@
 
 ## Wo weiterarbeiten?
 
+**Erntetage auf main** · [Ernteplan im Hofbuch](docs/Weitental2/SPIELTIPPS.md#wann-kann-ich-welches-beet-ernten). [Zwölf Beete an drei Reifetagen](https://github.com/themakina/Bloom-Prosper/blob/c2c4b0626ac08afd8ff930a744cca8862f9867fc63163e4dea39acfc4aee0644/docs/Weitental2/Tests31/Ernteplan-Linux.txt) mit Rückweg aus den Ursachen, Laden und aktualisiertem Plan nach der Ernte. Persönliche Prüfung bei Wachstumspausen offen.
+
 **Insektenflug auf main** · [Flugraum am Beet](https://github.com/themakina/Bloom-Prosper/blob/b1ce897dbdd7c296214a0359ebf28ede12bb547f38d0056a3d0cb30f048d246a/docs/Weitental2/Tests31/Flugraum-Linux.txt) mit Zaunbau und Rückbau, gedrehtem Schuppen, L-Beet und gleichbleibender Bestäubung. Die goldenen Pollen bleiben entfernt.
 
 **Bauvergleich auf main** · [Material und Zeit](docs/Weitental2/SPIELTIPPS.md#lohnt-sich-der-eigenbau) für alle sechs Gebäude mit Eigenbau. [Spielprobe](https://github.com/themakina/Bloom-Prosper/blob/b912fddd2e891ed688e1ef901b083a1653a4bcc3b430864aed3fc820b0c732d1/docs/Weitental2/Tests31/Bauvergleich-Linux.txt) mit einem Hofstand von der Planung bis zum letzten Montageschritt. Persönliche Prüfung der Bedienung und der übrigen technischen Einbauten steht aus.

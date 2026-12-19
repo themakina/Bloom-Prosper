@@ -259,6 +259,7 @@ docs/Weitental2/Tests31/Dezimalumrechnung-Linux.txt	Referenz	Prüfprotokoll und 
 docs/Weitental2/Tests31/Dorfschau-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Ehrungen-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Einstieg-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Ernteplan-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Erntereife-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Fachmarkt-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Fensterordnung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -664,6 +665,8 @@ native/Tal/HandContact.cs	Quelle	Godot-Client	Client	BP-102	Quelltext	–
 native/Tal/HandContact.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/Handles.cs	Quelle	Godot-Client	Client	BP-140 BP-017 BP-030	Quelltext	–
 native/Tal/Handles.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/HarvestCalendarChecks.cs	Quelle	Godot-Client	Clienttest	BP-106 BP-091	Quelltext	–
+native/Tal/HarvestCalendarWindow.cs	Quelle	Godot-Client	Client	BP-106 BP-091	Quelltext	–
 native/Tal/HarvestChecks.cs	Quelle	Godot-Client	Clienttest	BP-060	Quelltext	–
 native/Tal/HarvestChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/HarvestPanel.cs	Quelle	Godot-Client	Client	BP-060 BP-061	Quelltext	–

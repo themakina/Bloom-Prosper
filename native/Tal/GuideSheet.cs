@@ -30,7 +30,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "station"=>"pump","waterplan"=>"water","farm"=>"work","staff"=>"crew","day"=>"rest","profiles"=>"saving",  // ↳ Für "station" gilt "pump"
             "village"=>"village","land"=>"land","terrain"=>"earth","flock"=>"coop",  // ↳ Für "village" gilt "village"
             "fishery"=>named=="lake"?"lake":"pond","catalog"=>"atlas","flora"=>"book","seedbank"=>"breeding",  // ↳ Für "fishery" gilt je nach named=="lake" entweder "lake" oder "pond"
-            "preserves"=>"kitchen","ledger"=>reviewTab switch{1=>"history",2=>"night",3=>"bank",4=>"trial",ChronicleTab=>"chronicle",ChainTab=>"chain",EnterpriseTab=>"enterprise",_=>"history"},  // ↳ Für "preserves" gilt "kitchen"
+            "preserves"=>"kitchen","ledger"=>reviewTab switch{HarvestCalendarTab=>"harvest",1=>"history",2=>"night",3=>"bank",4=>"trial",ChronicleTab=>"chronicle",ChainTab=>"chain",EnterpriseTab=>"enterprise",_=>"history"},  // ↳ Verknüpft den Ernteplan mit der Erntehilfe und bewahrt die Hilfethemen der anderen Hofbuchseiten.
             "freight"=>routePage switch{1 or 9=>"cool",2 or 8=>"stock",3=>"slips",4=>"buyers",5=>"recycle",6=>"plans",7=>"dispatch",_=>"routes"},  // ↳ Für "freight" gilt den passenden Fall für routePage
             "inbox"=>"post","paper"=>"paper",  // ↳ Für "inbox" gilt "post"
             "help"=>"basics","context" or "info"=>named switch{  // ↳ Für "help" gilt "basics"
@@ -251,6 +251,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von GuideSheet
     internal (string Steps,string Risk) ToolHelp(string key){  // ↳ Erklärt zuerst das aktive Werkzeug und die Folgen der nächsten Handlung.
         var info=Explanation.All[key];  // ↳ Ermittelt info für GuideSheet.
+        if(key=="harvest"&&App.Panel=="ledger"&&reviewTab==HarvestCalendarTab)  // ↳ Beschreibt die Prognose getrennt vom Erntewerkzeug.
+            return ("Wähle links den frühesten Erntetag. Über Zum Beet gelangst du zur Pflanze. Unter Ursachen siehst du, wie Güte und Menge entstehen. Blättere bei vielen Beeten weiter.",  // ↳ Erklärt Auswahl, Blättern und den direkten Weg zum Beet.
+                "Jedes Beet steht einmal im Plan. Es zählt die nächste Ernte. Fehlendes Wasser oder eine Wachstumspause können den Termin verschieben.");  // ↳ Verhindert eine Verwechslung der Prognose mit einer fest zugesagten Lieferung.
         if(key=="cool")  // ↳ Unterscheidet sofort bezahlte Schuppentechnik vom Einkauf einzelner Bauteile.
             return ($"Pro Schuppenfeld passt eine Kühlzelle für {Euro.Show(Valley.Cooler.Price)}. Ein Solardach für {Euro.Show(Valley.Cooler.Solar)} setzt eine Zelle voraus.",  // ↳ Bezieht die Preise aus denselben Vorgaben wie der Kauf.
                 "Der Einbau erfolgt sofort, ohne zusätzliche Bauteile. Das Dach senkt den Netzbedarf bei Sonne. Ein knappes Stromlimit kann die Kühlung stoppen.");  // ↳ Erklärt Einbau und laufendes Stromrisiko.
