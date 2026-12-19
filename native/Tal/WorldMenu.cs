@@ -253,7 +253,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 "hut" or "shed"=>()=>App.Open("supply"),  // ↳ Für "hut" or "shed" gilt ()=>App.Open("supply")
                 "well"=>OpenWellSupply,  // ↳ Für "well" gilt OpenWellSupply
                 _ when cross=>()=>OpenSeedBank(bed:b.Id),  // ↳ Für _ gilt ()=>OpenSeedBank(bed:b.Id)
-                _ when b.Grows=>()=>App.SwitchTool("sow"),  // ↳ Für _ gilt ()=>App.SwitchTool("sow")
+                _ when b.Grows=>()=>ChooseSeedsAt(b),  // ↳ Nimmt die gewählte Teilfläche in die Saatwahl mit.
                 _=>()=>App.Open("jobs")  // ↳ Für _ gilt ()=>App.Open("jobs")
             },size:16,control:link,advice:link switch{  // ↳ Ende von Alternativzweig
                 WellLink=>"Prüfe den Morgenvorrat, die Trockenperiode und die heute lieferbare Wassermenge.",  // ↳ Für WellLink gilt "Prüfe den Morgenvorrat, die…

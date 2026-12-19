@@ -11,7 +11,25 @@ public partial class Main  // ↳ Definiert die Klasse Main
         World.Follow=false;  // ↳ Setzt World.Follow auf false
         if(back!=""){Open(back);yield return 0;}  // ↳ Führt den Zweig aus, wenn back!=""
     }  // ↳ Ende von SettleAndCarry
+    IEnumerable<int> SeedReturnChecks(){  // ↳ Prüft die Rückkehr über die tatsächlichen Schaltflächen nach einem Einkauf.
+        phase="Saatplan";LoadWorld(Valley.Create(263));V.F.Money=500;yield return 0;  // ↳ Verwendet einen eigenen Testhof.
+        Must(V.PrepareBeds([new(0,0),new(4,0),new(4,4),new(0,4)],PlotStyle.Polygon).Ok,"Beet anlegen");Drain();  // ↳ Bereitet zwei unterschiedlich große Bereiche vor.
+        int left=V.At(new(0,0))!.Id;Must(V.SplitBed(left,false,1).Ok,"Beet teilen");  // ↳ Der kleinere Bereich erhält die erste Kennung.
+        int right=V.At(new(3,0))!.Id;Crop="pea";Density=1;Inspect(right,true);yield return 0;  // ↳ Wählt den großen Bereich und das enge Muster.
+        Hit("Saatgut wählen");yield return 0;Hit("Saatgut nachkaufen");yield return 0;  // ↳ Merkt den Bereich über den Beetinspektor.
+        Must(V.Diary.Sowing?.Site==right&&!Ui.HasAction("Aussaat freigeben"),"Keine Saat am Hof");  // ↳ Ohne Vorrat darf kein Auftrag entstehen.
+        Hit("Saatliste prüfen");yield return 0;  // ↳ Öffnet den passenden Sechserpack ohne Kauf.
+        Must(V.PendingPurchase==null&&V.InStore("pea")==0,"Liste ist kein Auftrag");  // ↳ Kontrolliert den unverbindlichen Einkaufsentwurf.
+        foreach(var frame in SettleAndCarry())yield return frame;  // ↳ Bezahlt über die Kasse und holt die Saat ab.
+        decimal balance=V.F.Money;LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Startet nach der Entladung neu.
+        Crop="radish";Density=0;SwitchTool("sow");yield return 0;Hit("Saatplan öffnen");yield return 0;  // ↳ Ein abweichender Menüzustand muss dem gemerkten Entwurf weichen.
+        Must(Crop=="pea"&&Density==1&&Selected==right&&V.FreeSeed("pea")==6&&!V.Busy,"Rückkehr zur Teilfläche");  // ↳ Nur die Vorschau ist aktiv.
+        Hit("Aussaat freigeben");Drain();yield return 0;  // ↳ Gibt einmal den Auftrag für die ausgesuchte Teilfläche.
+        Must(V.F.Find(right) is {Crop:"pea",Density:1}&&V.F.Find(left)?.Crop==""&&V.F.Money==balance&&V.Diary.Sowing==null,"Bereich und Kassenstand");  // ↳ Lässt die Nachbarfläche frei.
+        GD.Print("OK SAATPLAN 3D · Bereich wählen, Sechserpack prüfen, bezahlen, abholen, laden, Saatplan öffnen und nur rechts dicht säen");  // ↳ Meldet die vollständige Bedienfolge.
+    }  // ↳ Ende der Bedienprobe.
     IEnumerable<int> ShopChecks(){  // ↳ Definiert ShopChecks mit Rückgabetyp IEnumerable<int>
+        foreach(var frame in SeedReturnChecks())yield return frame;  // ↳ Prüft zunächst die unterbrochene Aussaat.
         phase="Fachmarkt";  // ↳ Setzt phase auf "Fachmarkt"
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
         Inspect(V.Market.Id,true);yield return 0;  // ↳ Ruft Inspect auf

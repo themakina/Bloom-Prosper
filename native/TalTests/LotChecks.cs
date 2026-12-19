@@ -2,7 +2,48 @@ using Tal;  // ↳ Importiert Tal
 
 public static partial class LogisticsTests  // ↳ Definiert die Klasse LogisticsTests
 {  // ↳ Beginn von LogisticsTests
+    static void SaleAcrossBeds(){  // ↳ Zwei echte Ernten und eine Charge ohne Beetherkunft bis zur Übergabe verfolgen.
+        var v=Valley.Create(263);  // ↳ Gleicher Hof wie bei der Probe zum ersten Verkauf.
+        Cell[] beds=[new(0,0),new(3,0)];  // ↳ Zwei getrennte Anbauflächen mit derselben Kultur.
+        foreach(var at in beds){  // ↳ Beide Ernten über die üblichen Arbeitsschritte gewinnen.
+            Work(v,v.Order("hoe",at));  // ↳ Eigenes Beet anlegen.
+            Work(v,v.Order("sow",at,"radish"));  // ↳ Dieselbe Kultur in beiden Beeten säen.
+            Work(v,v.Order("water",at));  // ↳ Gleiche Versorgung sicherstellen.
+        }  // ↳ Ende der Vorbereitung.
+        int bed=v.At(beds[1])!.Id;  // ↳ Vom zweiten Beet aus wird später der Handel geöffnet.
+        Check(v.SaleFromBed(bed)==("radish",-1),"Noch keine Ernte für das ausgewählte Beet");  // ↳ Ungeerntete Ware darf kein Angebot ergeben.
+        Yes(v.Finish());Yes(v.Finish());  // ↳ Bis zur Erntereife warten.
+        foreach(var at in beds)Work(v,v.Order("harvest",at));  // ↳ Beide Ernten ins Haus bringen.
+        var first=v.S.Lots.Single(l=>l.Source==v.At(beds[0])!.Id);  // ↳ Die erste Ernte ist dem anderen Beet zugeordnet.
+        var second=v.S.Lots.Single(l=>l.Source==bed);  // ↳ Die zweite Ernte ist die betrachtete Fläche.
+        Check(first.Q==second.Q&&first.N==1&&second.N==1,"Vergleichbare Ernten");  // ↳ Nur gleiche Güten dürfen zusammen angeboten werden.
+        int q=first.Q,id=v.F.Next++;  // ↳ Eine zusätzliche Altcharge mit derselben Güte einspielen.
+        v.F.Bag[first.K][q]+=4;  // ↳ Die physische Menge muss der Summe der Chargen entsprechen.
+        v.S.Lots.Add(new(id,first.K,q,2,first.Day,first.Until));  // ↳ Zwei unbekannte Stücke für eine Teillieferung.
+        int other=v.F.Next++;  // ↳ Ein weiteres Los getrennt prüfen.
+        v.S.Lots.Add(new(other,first.K,q,2,first.Day,first.Until));  // ↳ Auch dieser Posten hat keinen Herkunftsnachweis.
+        Yes(v.CommitReview(v.PlanReview(other,1)));  // ↳ Ein Stück der Altcharge sperren.
+        v=Reload(v);  // ↳ Sperre und Herkunft nach dem Laden prüfen.
+        Check(v.SaleFromBed(bed)==(first.K,q)&&v.FreeForSale(first.K,q)==5&&v.S.Lots.Sum(v.FreeForSale)==5,"Hausauswahl aus zwei Beeten und Teilfreigabe");  // ↳ Die Beetwahl grenzt nur die Ware und Güte ein.
+        Check(!v.InspectLot(v.FindLot(id)!,new(0,0,true)).Traced,"Altcharge ohne Beleg");  // ↳ Das Öffnen des Handels erzeugt keinen Herkunftsnachweis.
+        var sale=v.Offer(v.Market.Id,first.K,q,3)!;  // ↳ Beide bekannten Ernten und ein Stück aus dem unbekannten Posten wählen.
+        Yes(v.Ship(sale));  // ↳ Erst dieser Schritt reserviert die Menge.
+        Until(v,()=>v.Player.Next!=null&&v.Player.Jobs[0].Tool=="sell");  // ↳ Auf dem tatsächlichen Weg zum Markt speichern.
+        v=Reload(v);  // ↳ Die Teilmenge bleibt auch im geladenen Stand gebunden.
+        Check(v.Player.Dispatch!.SequenceEqual(new[]{first.Id,second.Id,id})&&v.FreeForSale(first.K,q)==2,"Ladung oder freie Restmenge geändert");  // ↳ Gesperrte und unterwegs befindliche Stücke ausnehmen.
+        Until(v,()=>!v.Busy);  // ↳ Die Übergabe abwarten.
+        v=Reload(v);  // ↳ Die Herkunft nach dem Abgang am Beleg kontrollieren.
+        var parts=v.Ledger.Receipts.Single().Goods;  // ↳ Ein gemeinsamer Verkauf mit drei Teilposten.
+        Check(parts.Length==3&&parts.All(p=>p.N==1)&&parts.Single(p=>p.Lot==first.Id).Source==first.Source&&  // ↳ Der erste Posten stammt vom anderen Beet.
+            parts.Single(p=>p.Lot==second.Id).Source==bed&&parts.Single(p=>p.Lot==id).Source==0,"Falscher Ursprung im Verkaufsbeleg");  // ↳ Der unbekannte Anteil erhält keine Beetherkunft.
+        Check(v.SaleFromBed(bed)==(first.K,q)&&v.S.Lots.All(l=>l.Source==0)&&v.Stock==3&&v.FreeForSale(first.K,q)==2&&  // ↳ Die Vorfrucht findet nur die passende Warengruppe, auch wenn am Haus keine Beetherkunft mehr belegt ist.
+            v.S.Lots.Single(l=>l.HeldSince>0).N==1,"Altware bleibt ohne Zuordnung zum geräumten Beet");  // ↳ Die gesperrte Menge darf nicht erneut angeboten werden.
+        Yes(v.Refresh("snack"));  // ↳ Ein vorgemerkter Imbiss bindet diese Güte.
+        Check(v.FreeForSale(first.K,q)==0&&v.S.Lots.Sum(v.FreeForSale)==0,"Imbiss trotz Vormerkung verkäuflich");  // ↳ Einzelanzeige und Hausvorrat berücksichtigen denselben Vorbehalt.
+        Console.WriteLine("OK BEETVERKAUF · 2 Beete, 4 ohne Beleg, 1 gesperrt, 3 unterwegs, 2 frei · Beleg nach Laden ohne erfundene Herkunft");  // ↳ Kennzeichnet die vollständige Probe.
+    }  // ↳ Ende der Verkaufsprobe.
     public static void LotChecks(){  // ↳ Definiert die Aktion LotChecks
+        SaleAcrossBeds();  // ↳ Startet die Prüfung des Übergangs vom Beet in den Handel.
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         int a=Supply(v,"apple",5,"sort.discovery");  // ↳ Initialisiert a mit Supply(v,"apple",5,"sort.discovery")
         var old=v.S.Lots.Single();  // ↳ Initialisiert old mit den eindeutigen Treffer aus v.S.Lots
@@ -51,6 +92,7 @@ public static partial class LogisticsTests  // ↳ Definiert die Klasse Logistic
             w.S.Lots[0]=w.S.Lots[0] with{HeldSince=w.F.Day};  // ↳ Setzt w.S.Lots[0] auf eine Kopie von w.S.Lots[0] mit angepassten Werten
         });  // ↳ Ende von anonyme Funktion
         Until(v,()=>!v.Busy);v=Reload(v);  // ↳ Ruft Until auf
+        Check(v.FreeForSale("apple",1)==1&&v.S.Lots.Sum(v.FreeForSale)==2,"Kühlware zählt zum freien Hausbestand");  // ↳ Drei umgelagerte Äpfel bleiben der Kühlzelle vorbehalten.
         var again=v.ReviewExceptions();  // ↳ Initialisiert again mit v.ReviewExceptions()
         Check(again.Length==3,"Umlagerung und Kühlraum");  // ↳ Prüft „Umlagerung und Kühlraum“
         Yes(v.HoldExceptions(again));  // ↳ Ruft Yes auf
@@ -71,7 +113,8 @@ public static partial class LogisticsTests  // ↳ Definiert die Klasse Logistic
         Check(!v.Prepare(k,"apfelmus",1).Ok,"keine gesperrte Zutat");  // ↳ Prüft „keine gesperrte Zutat“
         int free=v.S.Lots.Single(l=>l.HeldSince!=0).Id;  // ↳ Initialisiert free mit v.S.Lots.Single(l=>l.HeldSince!=0).Id
         Yes(v.CommitReview(v.PlanReview(free,1)));  // ↳ Ruft Yes auf
-        Yes(v.Prepare(k,"apfelmus",1));  // ↳ Ruft Yes auf
+        Yes(v.Prepare(k,"apfelmus",1));  // ↳ Die Küchenarbeit belegt diese Güte bis zum Abschluss.
+        Check(v.FreeForSale("apple",1)==0&&v.S.Lots.Sum(v.FreeForSale)==0&&v.Offer(v.Market.Id,"apple",1,1)==null,"Keine freie Küchenware im Handel");  // ↳ Warenanzeige und Angebot müssen dieselbe Sperre beachten.
         Check(!v.CommitReview(v.PlanReview(a,1)).Ok,"laufende Verarbeitung geschützt");  // ↳ Prüft „laufende Verarbeitung geschützt“
         Until(v,()=>!v.Busy);  // ↳ Ruft Until auf
         Yes(v.Finish());Work(v,v.FetchJar(k,v.F.Kitchen.Single().Id));  // ↳ Ruft Yes mit v.Finish() auf

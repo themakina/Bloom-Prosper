@@ -27,7 +27,60 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
     static decimal Booked(Valley v,string account,bool income)=>  // ↳ Booked liefert (income?v.F.Reports[^1].Log.Income:v.F…
         (income?v.F.Reports[^1].Log.Income:v.F.Reports[^1].Log.Expense).GetValueOrDefault(account);  // ↳ Ruft GetValueOrDefault mit account auf
 
+    static void Deadlines(){  // ↳ BP-066.06 prüft die vier Termine unabhängig von der tatsächlich ausgeführten Abendabrechnung.
+        const string k="tomato";  // ↳ Für Tomaten gibt es ein reguläres Angebot und eine kurze Haltbarkeit.
+        var v=Valley.Create(263);  // ↳ Hält den Prüfhof von den anschließenden Vertragsabschlüssen getrennt.
+        var terms=v.DealQuote(k);  // ↳ Entnimmt der Vorschau nur den realen ersten Termin und die Wochenmenge.
+        var before=ValleyStore.Encode(v);  // ↳ Die Prognose darf weder Kosten noch Reservierungen auslösen.
+        DealWeek[] Plan(params Valley.DealSupply[] lots)=>Valley.DealSchedule(4,10,1,lots);  // ↳ Prüft vier feste Zehnerlieferungen an den Tagen 4, 11, 18 und 25.
+        var late=Plan(new(1,4,1,10),new(25,29,1,30,true));  // ↳ Die erste Lieferung hält genau bis zur Abholung, die übrigen Stücke reifen erst am letzten Abend.
+        Check(late.Select(w=>w.Day).SequenceEqual([4,11,18,25])&&late.Select(w=>w.Stock+w.Growing).SequenceEqual([10,10,10,40])&&  // ↳ Eine bereits verwendete Charge zählt einmal in der kumulierten Menge.
+            late.Select(w=>w.Balance).SequenceEqual([0,-10,-20,0])&&(terms with{Weeks=late}).FirstGap is {Week:2,Day:11},"Erste Lücke in Woche 2 trotz gedeckter Gesamtsumme");  // ↳ Eine späte Ernte heilt die verpassten Fristen nicht rückwirkend.
+        var full=Plan(new(1,25,2,10),new(1,4,1,10),new(11,11,1,10,true),new(18,18,1,10,true));  // ↳ Die beste lange haltbare Charge muss für den letzten Abend übrig bleiben.
+        Check(full.All(w=>w.Balance>=0)&&full[^1] is {Stock:20,Growing:20,Balance:0}&&(terms with{Weeks=full}).FirstGap==null,"Volle Deckung aus Lager und rechtzeitiger Ernte");  // ↳ Falsche Reihenfolge oder doppelte Entnahme verändert die Deckung.
+        var weak=Plan(new(1,25,0,40),new(1,3,2,10),new(5,9,1,10,true),new(26,30,1,40,true));  // ↳ Mindergüte, Verderb vor Abholung, Verderb zwischen Fristen und Ernte nach Vertragsende.
+        Check(weak.All(w=>w.Stock==0&&w.Growing==0),"Güte und Haltbarkeit für jeden einzelnen Abholabend");  // ↳ Keine dieser Quellen darf eine Frist abdecken.
+        var split=Plan(new Valley.DealSupply(1,11,1,25));  // ↳ Eine große Charge reicht für zwei Abholungen, nur der Rest verdirbt.
+        Check(split.Select(w=>w.Stock).SequenceEqual([25,25,20,20]),"Nur der ungenutzte Rest verfällt");  // ↳ Die zwanzig zugeteilten Stücke bleiben auch später im kumulierten Vergleich erhalten.
+        Check(before.SequenceEqual(ValleyStore.Encode(v))&&v.Deal==null,"Prognose ohne automatische Strafe oder Vertrag");  // ↳ Eine fehlende Prognosemenge ist keine Zahlungsanweisung.
+        var pantry=Valley.Create(263);  // ↳ Vergleicht zwei reguläre Angebote mit jeweils der gesamten Vertragsmenge im Haus.
+        Stock(pantry,"jam",pantry.DealQuote("jam").Need);  // ↳ Konfitüre hält ohne Kühlung über alle vier Abholabende.
+        Stock(pantry,k,terms.Need);  // ↳ Die gleich große Tomatenlieferung ist vor dem zweiten Termin verdorben.
+        pantry=Reload(pantry);  // ↳ Verwendet nur Chargen, die auch die Speicherprüfung akzeptiert.
+        Check(pantry.DealQuote("jam") is {Outlook:"Realistisch",FirstGap:null}&&pantry.DealQuote(k) is {Outlook:not "Realistisch",FirstGap.Week:2},"Volles Lager genügt nur bei passender Haltbarkeit");  // ↳ Eine hohe Gesamtmenge darf einen späteren Ausfall nicht verdecken.
+        Supply(v,k,terms.Units,1);  // ↳ Befüllt das Haus mit genau einer Lieferung.
+        var offer=v.Offer(v.Market.Id,k,1,1)??throw new Exception("Testverkauf fehlt");  // ↳ Nutzt eine echte Verkaufstour als konkurrierenden Anspruch.
+        Good(v.Ship(offer));  // ↳ Bindet ein Stück aus der ersten Charge.
+        v=Reload(v);  // ↳ Prüft die Reservierung auch nach einem Spielstandswechsel.
+        before=ValleyStore.Encode(v);  // ↳ Schließt Änderungen an Waren, Kasse und Aufgaben durch die Neuprüfung aus.
+        var reserved=v.DealQuote(k);  // ↳ Bewertet den tatsächlichen Hof einschließlich des laufenden Verkaufs.
+        Check(reserved.FirstGap is {Week:1,Balance:-1}&&reserved.Stock==terms.Units-1&&before.SequenceEqual(ValleyStore.Encode(v)),"Verkauf und Vertrag teilen kein Stück");  // ↳ Vergleicht die Restmenge mit dem unabhängigen Anfangsbestand.
+        v.Cancel();  // ↳ Gibt die Ware vor dem Abtransport wieder frei.
+        Check(v.DealQuote(k).FirstGap is {Week:2},"Nach Abbruch reicht das Lager genau für Woche eins");  // ↳ Verlangt die Freigabe und schließt Doppelzählung in Woche zwei aus.
+        before=ValleyStore.Encode(v);  // ↳ Nach dem Abbruch reicht das Lager bereits für die erste Frist.
+        Check(!v.SignDeal(reserved).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Veraltete Fristvorschau nach Freigabe der Ware");  // ↳ Geänderte Deckung verlangt vor dem Vertrag eine neue Bestätigung.
+        v.Advance(200/Valley.ClockRate);  // ↳ Ermöglicht einen geplanten Imbiss derselben Güte.
+        Good(v.Refresh("snack"));  // ↳ Bindet die Güte nach den Regeln für Eigenverbrauch.
+        Check(v.DealQuote(k).Stock==0,"Für Verpflegung gebundene Güte fehlt im Angebot");  // ↳ Die Vorschau darf den gleichen Bestand nicht noch einmal zusagen.
+        v=Valley.Create(263);  // ↳ Ein weiteres Angebot verwendet ein echtes Tomatenbeet ohne Lagerbestand.
+        v.F.Seeds[k]++;  // ↳ Stellt eine Saatportion für den kontrollierten Vergleich bereit.
+        void Work(Result order){  // ↳ Begrenzt die Wartezeit für beide Aufträge auf je eine Spielstunde.
+            Good(order);  // ↳ Bricht bei einem abgelehnten Auftrag mit der Begründung aus dem Spiel ab.
+            for(int minute=0;minute<60&&v.Busy;minute++)v.Advance(1/Valley.ClockRate);  // ↳ Prüft die Fertigstellung nach jeder Spielminute.
+            Check(!v.Busy,"Auftrag für das Vertragsbeet dauert länger als eine Stunde");  // ↳ Verhindert eine endlose Wartezeit bei einem festhängenden Auftrag.
+        }  // ↳ Ende der Warteprobe.
+        Work(v.Order("hoe",new(0,0)));  // ↳ Legt über den Spielbefehl ein Beet an.
+        Work(v.Order("sow",new(0,0),k));  // ↳ Sät die Vertragsware mit den tatsächlichen Kulturwerten.
+        var bed=v.F.Tiles.Single();  // ↳ Vergleicht dasselbe Beet mit einem Tag Unterschied bei der Reife.
+        bed.Age=bed.Definition.Days-Valley.DealLead-1;  // ↳ Die früheste Ernte liegt einen Tag nach der ersten Frist.
+        Check(v.DealQuote(k).Weeks[0].Growing==0,"Reife nach der Frist zählt nicht vorzeitig");  // ↳ Schließt die vorgezogene Anrechnung aus.
+        bed.Age++;  // ↳ Lässt die Ernte genau am ersten Abholtag reifen.
+        var early=v.DealQuote(k).Weeks[0];  // ↳ Prüft die Trennung von erwarteter Reife und sicher eingelagerten Stücken.
+        Check(early.Stock==0&&early.Growing>0&&early.Growing==v.Game.HarvestUnits(bed),"Pünktliche Ernte bleibt eine Schätzung");  // ↳ Die Reifeschätzung verändert den Hausbestand nicht.
+    }  // ↳ Ende der vier Wochenproben.
+
     public static void Run(){  // ↳ Definiert die Aktion Run
+        Deadlines();  // ↳ Prüft die unverbindliche Vorschau vor den echten Zahlungen und Abholungen.
         const string k="tomato";  // ↳ Initialisiert k mit "tomato"
         var v=Valley.Create(263);v.F.Money=200;  // ↳ Initialisiert v mit Valley.Create(263)
         Check(!v.DealQuote("nichts").Ok&&v.DealQuote("nichts").Block=="Unbekannte Ware.","unbekannte Ware");  // ↳ Prüft „unbekannte Ware“
@@ -91,7 +144,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         }  // ↳ Ende von Zählschleife
         Check(v.Deal==null&&Booked(v,"Vertragsbonus",true)==again.Bonus&&Booked(v,"Lieferungen",true)==again.Price&&  // ↳ Prüft „Bonus nach vier Lieferungen“
             v.F.World.Memory[^1].Contains("erfüllt"),"Bonus nach vier Lieferungen");  // ↳ Sucht "erfüllt" in v.F.World.Memory[^1]
-        Console.WriteLine($"OK LIEFERVERTRAG · {again.Units} × Tomate je Woche für {Euro.Show(q.Price)} · Machbarkeit aus Lager und Beeten · "+  // ↳ Gibt $"OK LIEFERVERTRAG · {again… aus
+        Console.WriteLine($"OK LIEFERVERTRAG · {again.Units} × Tomate je Woche für {Euro.Show(q.Price)} · Machbarkeit aus Lager und Beeten · Fristen 0, −10, −20, 0 · erste Lücke Woche 2 · überholte Deckung ohne Buchung abgewiesen · Güte, Verderb und konkurrierende Reservierungen · "+  // ↳ Bestätigt die Fristenprobe und die tatsächlich abgerechneten Lieferungen getrennt.
             $"Abholung in niedrigster passender Güte · Strafe {Euro.Show(q.Penalty)} bei fehlender Lieferung · Bonus nach vier Lieferungen · "+  // ↳ Ergänzt die Argumente von Console.WriteLine
             "Speichern, Laden und fünf gefälschte Stände");  // ↳ Ergänzt die Argumente von Console.WriteLine
     }  // ↳ Ende von Run

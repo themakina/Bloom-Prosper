@@ -14,6 +14,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         $"Tag {loan.Due} · Rate {Euro.Show(loan.Next.Total)}, davon Zinsen {Euro.Show(loan.Next.Interest)}. Aktuell danach {Euro.Show(F.Money-loan.Next.Total)}.":  // ↳ Ergänzt die Deklaration von FinanceContext
         "Kein laufender Kredit. Vor einem Kauf auch laufende Kosten und offene Bestellungen prüfen.";  // ↳ Ergänzt die Deklaration von FinanceContext
     string SeedContext(){  // ↳ Definiert SeedContext mit Rückgabetyp string
+        if(planningSeed&&V.Diary.Sowing is {} plan&&plan.Site==seedArea){  // ↳ Die Hilfe muss sich auf denselben Bereich wie der sichtbare Saatplan beziehen.
+            var review=V.ReviewSowing();  // ↳ Prüft die aktuelle Belegung auch im Wegweiser.
+            return review.Demand is {} need?$"Bereich {plan.Site} · {Valley.Content.Goods[plan.Crop].Name} · {need.Required} benötigt, {need.Free} frei, {need.Ordered} bezahlt, {need.Basket} im Wagen, {review.Preordered} vorbestellt. Es fehlen {need.Missing}.":review.Block;  // ↳ Trennt ausstehende Lieferung und verfügbaren Vorrat.
+        }  // ↳ Ende des flächenbezogenen Hinweises.
         var d=V.PlanSeed(App.Crop,App.Density,planningSeed?desiredBeds:1);  // ↳ Initialisiert d mit V.PlanSeed(App.Crop,App.Density…
         return $"{Valley.Content.Goods[App.Crop].Name} · {d.Required} Portionen benötigt, {d.Free} frei, {d.Ordered} bezahlt, {d.Basket} im Wagen. Es fehlen {d.Missing}.";  // ↳ Liefert $"{Valley.Content.Goods[App.Crop].Name} ·…
     }  // ↳ Ende von SeedContext

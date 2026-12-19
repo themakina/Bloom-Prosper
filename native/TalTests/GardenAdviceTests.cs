@@ -97,6 +97,53 @@ static class GardenAdviceTests  // ↳ Definiert die Klasse GardenAdviceTests
         Console.WriteLine("OK LICHTWUCHS · neun Sonnenstände je Beet, beide historischen Neigungswerte auf derselben Stufe");  // ↳ Gibt "OK LICHTWUCHS · neun… aus
     }  // ↳ Ende von MorningLight
 
+    static void LeafSymptoms(){  // ↳ Prüft die sichtbare Auskunft und die erlaubten Schritte der beiden Botanikberatungen
+        var v=Valley.Create(263);  // ↳ Beginnt mit einem unveränderten Hof
+        for(int day=0;day<4;day++){  // ↳ Baut die Nässe vor der Aussaat über echte Regentage auf
+            v.F.Forecast="rain";  // ↳ Gibt nur das Wetter des Folgetags vor
+            Check(v.Finish().Ok,"Regentag vor der Pflanzung");  // ↳ Lässt die Wetterregeln die Nässe bestimmen
+        }  // ↳ Ende der Regentage
+        var at=new Cell(0,0);  // ↳ Hält den Standort für alle Vergleiche fest
+        Check(v.Order("hoe",at).Ok,"Freilandbeet für den Blattvergleich");  // ↳ Legt ein eigenes Beet an
+        Drain(v);  // ↳ Wartet auf den Abschluss der Bodenarbeit
+        Check(v.Order("sow",at,"radish").Ok,"Radieschen für den Blattvergleich");  // ↳ Verwendet dieselbe Kultur und dasselbe Alter
+        Drain(v);  // ↳ Wartet auf die fertige Aussaat
+        var bed=v.F.Tiles.Single();  // ↳ Die Kultur hat noch keine Tagesmessung
+        const string question="Warum hängen die Blätter?";  // ↳ Das Blattbild gibt keine Ursache vor
+        BedAdvice Read(){  // ↳ Nutzt denselben Themenweg wie die Frage am Beet
+            var advice=v.ConsultBed(bed.Id)!;  // ↳ Liest die aktuelle Pflegevorschau
+            var topic=advice.ReadQuestion(question).Topic;  // ↳ Ordnet die sichtbaren Symptome ein
+            Check(topic==BedTopic.Symptoms&&advice.Explain(topic).Finding==advice.Cause,"Blattfrage führt zum Befund");  // ↳ Prüft die tatsächlich angezeigte Antwort
+            return advice;  // ↳ Gibt die bestätigungsfreie Vorschau zurück
+        }  // ↳ Ende des Fragewegs
+        var ask=new Intention("botany.bed",0,bed.Id);  // ↳ Prüft zusätzlich die erlaubten Angebote für den lokalen Rat
+        bed.Soil.SetMoisture(15);  // ↳ Setzt einen trockenen Messwert am selben Standort
+        var dry=Read();  // ↳ Merkt sich die alte Vorschau für den späteren Zustandswechsel
+        Check(dry.CanPour&&dry.Cause.Contains("zu wenig Wasser")&&v.PlantCases().Single().Tool=="water"&&  // ↳ Nur die trockene Pflanze braucht eine Gabe
+            v.Brain.Prepare(ask)!.State.Options.Any(x=>x.Id=="water"),"Trockenheit in beiden Beratungen");  // ↳ Auch die Auswahl enthält Wasser
+        bed.Soil.SetMoisture(96);  // ↳ Simuliert ein gesättigtes Beet ohne vorherige Tagesmessung der neuen Kultur
+        Check(v.Waterlogged(bed)&&!v.InspectPlant(bed).Causes.HasFlag(Injury.WetRoots),"Staunässe vor dem ersten Tagesbefund");  // ↳ Trennt die aktuelle Witterung vom historischen Wurzelbefund
+        var before=ValleyStore.Encode(v);  // ↳ Sichert die Werte vor der reinen Auskunft
+        var wet=Read();  // ↳ Dieselbe Frage braucht jetzt eine andere Antwort
+        Check(!wet.CanPour&&wet.Cause.Contains("Staunässe")&&wet.Next.Contains("Nicht gießen")&&!v.ConfirmPour(dry).Ok,"Staunässe statt Gießen · "+wet.Cause);  // ↳ Verwirft auch den überholten Gießvorschlag
+        var found=v.PlantCases().Single();  // ↳ Liest den Befund der Sprechstunde
+        Check(found.Causes.HasFlag(Injury.WetRoots)&&found.Tool!="water"&&v.Brain.Prepare(ask)!.State.Options.All(x=>x.Id!="water")&&  // ↳ Beide Wege sperren Gießen
+            v.Brain.Prepare(new(PlantTriage.Key,0))!.Pick!.Label.Contains("Staunässe"),"Nässe im Beet und in der Sprechstunde");  // ↳ Auch die geprüfte Auswahl nennt den Befund
+        Check(before.SequenceEqual(ValleyStore.Encode(v))&&ValleyStore.Decode(before).ConsultBed(bed.Id)!.Cause==wet.Cause,"Auskunft ohne Buchung und nach Laden gleich");  // ↳ Ändert weder Hof noch Wasserbilanz
+        var old=ValleyStore.Decode(before);  // ↳ Prüft zusätzlich einen Hof ohne überlieferte Pflanzenakte
+        old.Diary.Nature!.Beds.Remove(bed.Id);  // ↳ Entfernt nur die optionale Akte, die heutige Bodenfeuchte bleibt erhalten
+        old=ValleyStore.Decode(ValleyStore.Encode(old));  // ↳ Verwendet einen vom Spiel akzeptierten Stand ohne Verlauf
+        Check(old.ConsultBed(bed.Id)!.Trend.Contains("fehlt")&&old.Brain.Prepare(new(PlantTriage.Key,0))!.Pick!.Label.Contains("Stress unbekannt"),  // ↳ Ohne Akte weder früheren Messwert noch Stress null behaupten
+            "Unbekannter Verlauf und unbekannter Stress nach Laden");  // ↳ Prüft die fehlenden Angaben unabhängig von der aktuellen Nässe
+        bed.Soil.SetMoisture(92.9m);  // ↳ Unterschreitet die Grenze für Staunässe knapp
+        var normal=Read();  // ↳ Verlangt keine Diagnose allein aus dem Blattbild
+        Check(!normal.CanPour&&normal.Cause.Contains("Eine eindeutige Ursache")&&normal.Trend.Contains("fehlt")&&  // ↳ Keine erfundene Tagesmessung am Tag der Aussaat
+            !v.PlantCases().Any(c=>c.Causes.HasFlag(Injury.WetRoots)),"Keine Staunässe unter der Schwelle");  // ↳ Lässt andere belegte Befunde zu
+        bed.Soil.SetMoisture(93);  // ↳ Erreicht genau die Schwelle für die Staunässeprüfung
+        Check(Read().Cause.Contains("Staunässe")&&v.SetWetRule(0).Ok&&!Read().Cause.Contains("Staunässe"),"Nässe nur mit passender Regel");  // ↳ Hohe Feuchte allein belegt bei der jungen Kultur noch keinen Wurzelschaden
+        Console.WriteLine("OK BLATTBEFUND · gleiches Blattbild, Trockenheit, Staunässe, fehlender Verlauf, unbekannter Stress, Sprechstunde und Laden");  // ↳ Kennzeichnet die abgeschlossene Probe
+    }  // ↳ Ende des Blattvergleichs
+
     static async Task Rain(){  // ↳ Definiert Rain mit Rückgabetyp Task
         var v=ValleyStore.Decode(File.ReadAllBytes("native/Tal/Schaugarten.bloomtal"));  // ↳ Initialisiert v mit ValleyStore.Decode(File.ReadAllBytes…
         int id=v.S.Sites.Single(b=>b.Kind=="glass").Id;  // ↳ Initialisiert id mit v.S.Sites.Single(b=>b.Kind=="glass").Id
@@ -437,6 +484,7 @@ static class GardenAdviceTests  // ↳ Definiert die Klasse GardenAdviceTests
 
     internal static async Task Run(){  // ↳ Definiert Run mit Rückgabetyp Task
         HallTests.MaterialChecks();SharedStock();  // ↳ Ruft HallTests.MaterialChecks auf
+        LeafSymptoms();  // ↳ Vergleicht dieselbe Frage bei Trockenheit, Staunässe und fehlendem Verlauf
         RaisedBeds();OwnFarm();await Rain();  // ↳ Ruft RaisedBeds auf
         Console.WriteLine("OK BEETFRAGEN · fünf Themen, Kulturwechsel und unklare Frage, letzte Wassergabe nach dem Jäten");  // ↳ Gibt "OK BEETFRAGEN · fünf Themen,… aus
         await Seats();await Today();  // ↳ Setzt Run fort

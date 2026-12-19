@@ -17,11 +17,19 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(close)Button(x+w-76,y+26,48,46,"×",()=>App.Open(""),size:25);  // ↳ Bietet „×“ als Aktion an, falls close
         DrawLine(new(x+30,y+102),new(x+w-30,y+102),Line,1.5f);  // ↳ Ruft DrawLine auf
     }  // ↳ Ende von Modal
+    List<IGrouping<(string K,int Q),Lot>> SaleGroups()=>S.Lots.GroupBy(l=>(l.K,l.Q))  // ↳ Eine Zeile je Ware und Güte über alle Herkunftsorte.
+        .OrderBy(g=>g.Min(x=>x.Until)).ThenBy(g=>g.Key.K).ToList();  // ↳ Die zuerst fälligen Gruppen stehen oben.
+    internal void SelectHarvest(int bed){  // ↳ Die Auswahl betrifft alle freien Hauschargen derselben Ware und Güte.
+        if(bed!=0&&V.SaleFromBed(bed) is {} selection){  // ↳ Die Ladefolge bleibt von der betrachteten Fläche unabhängig.
+            (chosen,grade)=selection;  // ↳ Auch eine fehlende Ernte bleibt bis zur manuellen Auswahl sichtbar.
+            lotPage=SaleGroups().FindIndex(g=>g.Key==selection)/5;  // ↳ Zur gleichen Seite wie bei der Auswahl aus dem Vorrat springen.
+        }else if(grade<0){chosen="";grade=0;}  // ↳ Einen leeren Beetbezug beim nächsten normalen Öffnen verwerfen.
+    }  // ↳ Ende der Vorauswahl.
     void Shop(){  // ↳ Definiert die Aktion Shop
         if(talk!=null){TalkWindow();return;}  // ↳ Führt den Zweig aus, wenn talk!=null
         if(materialSite>0&&V.By(materialSite) is {Kind:"yard"} yard){MaterialWindow(yard);return;}  // ↳ Führt den Zweig aus, wenn materialSite>0&&V.By(materialSite) is…
         if(shopping){StoreWindow();return;}  // ↳ Führt den Zweig aus, wenn shopping
-        if(compareAt!=0&&V.By(compareAt) is {Kind:"stand",Owner:0} focus&&V.AvailableStock(chosen,grade)>0){  // ↳ Führt den Zweig aus, wenn compareAt!=0&&V.By(compareAt) is…
+        if(compareAt!=0&&V.By(compareAt) is {Kind:"stand",Owner:0} focus&&V.FreeForSale(chosen,grade)>0){  // ↳ Nur eine verkaufbare Gruppe für den Gebotsvergleich übernehmen.
             CompareOffers(focus);return;  // ↳ Ruft CompareOffers mit focus auf
         }  // ↳ Ende von Bedingung compareAt!=0&&V.By(compareAt) is…
         void SelectSeller(bool staff){  // ↳ Definiert die lokale Funktion SelectSeller
@@ -61,8 +69,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         DrawLine(new(530,228),new(530,765),Line,2);  // ↳ Ruft DrawLine auf
         T($"Vorrat   {V.Stock} / {V.Capacity}",558,234,185,20,Ink,false,true);  // ↳ Ruft T auf
         NoticeLink(747,214,158,37,V.DueRoutes>0?$"Lieferungen · {V.DueRoutes}":"Lieferungen",()=>OpenFreight(),V.DueRoutes>0,control:"Lieferungen");  // ↳ Ruft NoticeLink auf
-        var groups=S.Lots.GroupBy(l=>(l.K,l.Q)).OrderBy(g=>g.Min(x=>x.Until)).ThenBy(g=>g.Key.K).ToList();  // ↳ Initialisiert groups mit eine Liste aus S.Lots.GroupBy(l=>(l.K,l.Q)).OrderBy(g=>g…
-        if(groups.All(g=>g.Key!=(chosen,grade))&&groups.Count>0){chosen=groups[0].Key.K;grade=groups[0].Key.Q;}  // ↳ Führt den Zweig aus, wenn groups.All(g=>g.Key!=(chosen,grade)…
+        var groups=SaleGroups();  // ↳ Die Vorauswahl und die Liste benutzen dieselbe Reihenfolge.
+        if(grade>=0&&groups.All(g=>g.Key!=(chosen,grade))&&groups.Count>0){chosen=groups[0].Key.K;grade=groups[0].Key.Q;}  // ↳ Bei fehlender Beetkultur keine andere Ware anbieten.
         lotPage=Math.Clamp(lotPage,0,Math.Max(0,(groups.Count-1)/5));  // ↳ Setzt lotPage auf den begrenzten Wert aus (lotPage,0,Math.Max(0,(groups.Count-1)/5))
         i=0;  // ↳ Setzt i auf 0
         foreach(var group in groups.Skip(lotPage*5).Take(5)){  // ↳ Verarbeitet jedes group aus groups.Skip(lotPage*5).Take(5)
@@ -72,9 +80,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             var ink=RowFace(new(552,y,354,60),"Charge "+key+" "+q,()=>{chosen=key;grade=q;App.Amount=V.TransportLimit(App.Staff);},selected);  // ↳ Initialisiert ink mit RowFace(new(552,y,354,60),"Charge "+key+"…
             Icon(key,586,y+30,45);  // ↳ Ruft Icon auf
             T(Valley.Content.Goods[key].Name+"  ·  "+Valley.Content.Quality[q],619,y+18,212,18,ink);  // ↳ Ruft T auf
-            int days=group.Min(x=>x.Until)-F.Day,total=group.Sum(x=>x.N),atHome=V.AvailableStock(key,q);  // ↳ Legt days, total, atHome vom Typ int an
+            int days=group.Min(x=>x.Until)-F.Day,total=group.Sum(x=>x.N),atHome=group.Sum(V.FreeForSale);  // ↳ Zwischen Gesamtbestand und verfügbarem Hausbestand unterscheiden.
             string due=days==0?"Heute fällig":days==1?"Morgen fällig":$"In {days} Tagen fällig";  // ↳ Initialisiert due mit je nach days==0 entweder "Heute fällig" oder days==1?"Morgen…
-            if(group.MinBy(x=>x.Until)?.Cultivar is {} cultivar)due+="   ·   "+Valley.FruitName(cultivar);  // ↳ Ergänzt due um " · "+Valley.FruitName…, falls group.MinBy(x=>x.Until)?.Cultivar is {}…
+            if(group.First().Cultivar is {} cultivar&&group.All(l=>l.Cultivar==cultivar))due+="   ·   "+Valley.FruitName(cultivar);  // ↳ Eine Sorte nur für eine vollständig sortenreine Gruppe nennen.
             int blocked=group.Where(l=>l.HeldSince>0).Sum(l=>l.N);  // ↳ Initialisiert blocked mit die Summe für group.Where(l=>l.HeldSince>0)
             if(blocked>0)due=$"{atHome} frei   ·   {blocked} gesperrt";  // ↳ Setzt due auf $"{atHome} frei · {blocked} gesperrt", falls blocked>0
             else if(atHome<total)due+=$"   ·   {total-atHome} gebunden";  // ↳ Sonst gilt die Bedingung atHome<total
@@ -125,10 +133,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Hint("Von Haus und Kühlraum aus sind auch Dorfrunden möglich. Bezahlt wird bei der Übergabe.",954,572,385,Milk,19,27);  // ↳ Ruft Hint auf
             Button(953,692,415,48,"Dorfmarkt ansehen",()=>{App.Open("");App.Focus(V.Market);},true);return;  // ↳ Bietet „Dorfmarkt ansehen“ als Aktion an
         }  // ↳ Ende von Bedingung groups.Count==0
-        int available=V.AvailableStock(chosen,grade),limit=Math.Min(available,V.TransportLimit(App.Staff));  // ↳ Legt available, limit vom Typ int an
+        if(grade<0){  // ↳ Vom Beet ohne passenden Bestand aus keine andere Ware stillschweigend anbieten.
+            App.Amount=0;  // ↳ Erst ein Klick auf eine bestehende Vorratsgruppe wählt eine Menge.
+            T(Product(chosen),953,430,415,24,Milk,true,true);  // ↳ Die auf dem Beet gewählte Kultur bleibt erkennbar.
+            Hint("Noch kein Vorrat dieser Kultur. Wähle eine andere Ware aus der Liste oder bringe die Ernte ins Haus.",976,488,368,Sub,18,26);  // ↳ Die Ernte auf dem Beet zählt nicht zum Lager.
+            return;  // ↳ Ohne Ware kein Gebot.
+        }  // ↳ Ende der leeren Auswahl.
+        int available=V.FreeForSale(chosen,grade),limit=Math.Min(available,V.TransportLimit(App.Staff));  // ↳ Dieselbe Sperre beachten wie beim tatsächlichen Angebot.
+        T($"{Product(chosen)} · {Valley.Content.Quality[grade]} · {available} frei im ganzen Hauslager",953,409,415,16,Sub);  // ↳ Den Umfang bei jeder Menge sichtbar halten, ohne ein bestimmtes Beet zu versprechen.
         if(limit<=0){  // ↳ Führt den Zweig aus, wenn limit<=0
             App.Amount=0;  // ↳ Setzt App.Amount auf 0
-            Icon(chosen,1160,425,78);  // ↳ Ruft Icon auf
+            Icon(chosen,1160,454,60);  // ↳ Unter der Mengenangabe bleibt die gesperrte Ware sichtbar.
             var held=S.Lots.FirstOrDefault(l=>l.K==chosen&&l.Q==grade&&l.HeldSince>0);  // ↳ Initialisiert held mit den ersten Treffer oder den Standardwert aus S.Lots
             if(held!=null){  // ↳ Führt den Zweig aus, wenn held!=null
                 T("Qualitätssperre",954,504,413,25,Milk,true,true);  // ↳ Zeichnet den Text „Qualitätssperre“
@@ -136,7 +151,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 Button(953,692,415,48,"Sperre prüfen",()=>OpenInspection(held.Id),true);return;  // ↳ Bietet „Sperre prüfen“ als Aktion an
             }  // ↳ Ende von Bedingung held!=null
             T("Ware gebunden",954,504,413,25,Milk,true,true);  // ↳ Zeichnet den Text „Ware gebunden“
-            Hint("Die Ware ist unterwegs, gekühlt oder reserviert. Unter Lieferungen kannst du den Lagerort prüfen und direkt aus der Kühlzelle verkaufen.",976,552,368,Sub,18,26);  // ↳ Ruft Hint auf
+            Hint(V.IngredientHeld(chosen,grade)?"Diese Güte ist für die Küche oder einen Imbiss vorgemerkt.":"Die Ware ist unterwegs, gekühlt oder reserviert. Unter Lieferungen kannst du den Lagerort prüfen und direkt aus der Kühlzelle verkaufen.",976,552,368,Sub,18,26);  // ↳ Den Grund für die fehlende Verfügbarkeit erklären.
             Button(953,692,415,48,"Zum Chargenlager",()=>OpenFreight(2),true);  // ↳ Bietet „Zum Chargenlager“ als Aktion an
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung limit<=0
@@ -191,7 +206,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(!custom?"Auto   ·   Regionalabnahme mit 10 % Aufschlag":bid==null?"Persönliches Angebot an einen Haushalt":$"{S.People[bid.Person].Name}   ·   {bid.Units} Bedarf   ·   {bid.Fresh} % Frische   ·   {Euro.Show(bid.Limit)}/St.",954,745,413,16,Sub);  // ↳ Ruft T auf
         }else{  // ↳ Ende von Bedingung stall!=null
             T(App.Staff?"Miras Zeit umfasst auch den Weg vom Dorf zum Haus.":"Zeiten bis zur Zahlung inkl. Abholung am Haus.",954,715,409,16,Sub);  // ↳ Ruft T auf
-            T("Die älteste passende Charge geht zuerst.",954,740,409,16,Sub);  // ↳ Zeichnet den Text „Die älteste passende Charge geht zuerst.“
+            T("Zuerst gehen freie Stücke mit kürzester Frist.",954,740,409,16,Sub);  // ↳ Die Reihenfolge folgt der Haltbarkeit, bei Gleichstand der Chargennummer.
         }  // ↳ Ende von Alternativzweig
     }  // ↳ Ende von Shop
     void Day()=>RestWindow();  // ↳ Day liefert RestWindow()

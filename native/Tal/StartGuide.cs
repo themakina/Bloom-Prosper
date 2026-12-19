@@ -101,6 +101,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         switch(step.Stage){  // ↳ Wählt den Fall für step.Stage
             case StartStage.Bed:case StartStage.Expand:  // ↳ Behandelt den Wert StartStage.Bed
                 if(tool!="hoe")return Press("Beete","Klicke auf „Beete“");  // ↳ Liefert Press("Beete","Klicke auf „Beete“"), falls tool!="hoe"
+                if(App.PaintBed&&App.Drag==null){  // ↳ Erst nach dem Loslassen steht fest, welche Pinselinseln gesperrt sind.
+                    if(App.Draft!=null&&App.BedPreview is {Skipped.Count:>0})  // ↳ Schon eine gesperrte Insel verhindert den gesamten Auftrag. Der Bauplan nennt den Grund.
+                        return Press("Radierer",App.Eraser?"Radiere nur die gesperrten Stellen aus":"Wähle den Radierer für gesperrte Stellen");  // ↳ Erhält freie Striche und überlässt die Korrektur der spielenden Person.
+                    if(App.Draft==null&&App.Eraser)return Press("Malen","Wähle Malen für dein Beet");  // ↳ Nach dem letzten gelöschten Punkt würde ein Klick auf die Wiese weiter radieren.
+                }  // ↳ Andere Zeichenformen dürfen weiterhin nur die freien Beete bestätigen.
                 if(App.Draft!=null&&App.BedPreview is {Ready.Count:>0} draft&&(!App.PaintBed||draft.Skipped.Count==0))return Press("Beete anlegen",App.BedPreview.Ready.Count==1?"Bestätige das Beet":"Bestätige die Beete",true);  // ↳ Prüft die Bedingung (App.Draft!=null&&App.BedPreview is…
                 if(App.Drag!=null||App.Draft!=null)return default;  // ↳ Liefert default, falls App.Drag!=null||App.Draft!=null
                 return FreeMeadow() is {} spot?new(AimKind.Meadow,Caption:"Klicke hier auf die Wiese",Spot:spot):default;  // ↳ Liefert je nach FreeMeadow() is {} spot entweder new(AimKind… oder default

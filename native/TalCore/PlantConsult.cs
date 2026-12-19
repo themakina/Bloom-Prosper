@@ -105,6 +105,9 @@ public sealed record BedAdvice(int Id,string Crop,string Stamp,string Observatio
 
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
+    Injury BedFindings(Tile bed,BedSample sample)=>Waterlogged(bed,sample.Water)  // ↳ Prüft die aktuelle Staunässe auch vor der ersten Tagesmessung der Kultur
+        ?sample.Causes|Injury.WetRoots:sample.Causes;  // ↳ Ergänzt nur den Beratungsbefund und bewahrt frühere Hinweise auf nasse Wurzeln
+
     // A draft never reserves water. The regular job still draws and pours at the actual stops.
     public BedAdvice? ConsultBed(int id,decimal? litres=null)  // ↳ Definiert ConsultBed mit Rückgabetyp BedAdvice?
     {  // ↳ Beginn von ConsultBed
@@ -130,11 +133,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             history?.Days.LastOrDefault() is {} prior  // ↳ Ergänzt den Wert für trend
             ?$"Feuchte an Tag {prior.Day} bei der Tagesmessung {prior.Water} %, jetzt {wet} %."  // ↳ Ergänzt den Wert für trend
             :"Für den Vergleich fehlt noch die erste Tagesmessung.";  // ↳ Ergänzt den Wert für trend
-        var flags=sample.Causes;  // ↳ Initialisiert flags mit sample.Causes
+        var flags=BedFindings(bed,sample);  // ↳ Nutzt denselben Nässebefund wie die Sprechstunde
         string why=bed.Ready?"Die Pflanze ist erntereif. Ältere Blätter können jetzt nachgeben.":  // ↳ Initialisiert why mit je nach bed.Ready entweder "Die Pflanze ist… oder gap>0?place.Kind=…
             gap>0?place.Kind=="glass"?"Trockenstress ist wahrscheinlich. Auch nach Regen bleibt das Beet unter Glas auf seine eigene Wasserreserve angewiesen.":  // ↳ Verknüpft die Teilausdrücke mit >
                 "Die Wurzeln finden zu wenig Wasser. Dadurch können die Blätter an Spannung verlieren.":  // ↳ Ergänzt den Wert für why
-            flags.HasFlag(Injury.WetRoots)?"Bei dieser Nässe kann den Wurzeln Sauerstoff fehlen. Der Boden entwässert nur langsam.":  // ↳ Ruft flags.HasFlag mit Injury.WetRoots auf
+            flags.HasFlag(Injury.WetRoots)?"Bei Staunässe kann den Wurzeln Sauerstoff fehlen. Dadurch können die Blätter hängen.":  // ↳ Erklärt den Messbefund, ohne bereits eingetretenen Wurzelschaden zu behaupten
             flags.HasFlag(Injury.Heat)?"Bei der gemessenen Hitze können Blätter auch in feuchter Erde vorübergehend hängen.":  // ↳ Ruft flags.HasFlag mit Injury.Heat auf
             flags.HasFlag(Injury.Insects)||flags.HasFlag(Injury.Mildew)?"Fraß oder Pilzbefall könnte die Pflanze schwächen. Prüfe auch die Blattunterseiten.":  // ↳ Verknüpft die Teilausdrücke mit ||
             flags!=0?PlantGuidance.Diagnosis(flags,history):  // ↳ Verknüpft die Teilausdrücke mit !=

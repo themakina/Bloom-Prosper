@@ -601,6 +601,35 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         Reservations(run);  // ↳ Eine volle Minute bis zum abgerechneten Beginn ist hier nicht erforderlich.
         v.Advance(1 / Valley.ClockRate);  // ↳ Plant die eigentlichen Aufträge erst nach dem abgerechneten Beginn.
         decimal cash = v.F.Money, water = v.S.Water.Can;  // ↳ Merkt die tatsächlichen Bestände vor dem Verteilen.
+        var start = v;  // ↳ Bewahrt den Hof vor der ersten Reservierung für die bisherigen Gegenproben auf.
+        run.V = v = ValleyStore.Decode(ValleyStore.Encode(start));  // ↳ Ändert die Zuständigkeit nur auf einer Kopie.
+        int watering = 1 << Array.IndexOf(Valley.StaffTools, "water");  // ↳ Beschränkt die automatische Auswahl auf die beiden trockenen Beete.
+        run.Last = "Zuständigkeit";  // ↳ Trennt die Auswahl nach Aufgabenfeld von der direkten Vergabe im Befund.
+        Accept(v.SetDuties("tomke", 0, true));  // ↳ Tomke ist selbstständig, aber für kein Aufgabenfeld eingeteilt.
+        Accept(v.SetDuties("enno", watering, false));  // ↳ Enno ist fürs Gießen eingeteilt, wartet aber auf eine Zuteilung.
+        run.V = v = ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Verwendet die tatsächlich geladenen Einstellungen bei der nächsten Auswahl.
+        v.Advance((5.1 - v.F.Minutes % 5) / Valley.ClockRate);  // ↳ Überschreitet die nächste automatische Vergabe um eine Zehntelminute.
+        if (v.Crew.Any(w => w.Body.Jobs.Count != 0) || v.CanHolder != null || v.S.Water.Can != water)  // ↳ Weder das Aufgabenfeld allein noch die selbstständige Arbeitsweise reicht zum Gießen.
+            run.Note("P0 Ungewollte Selbstvergabe", "Gießdienst ohne Freigabe");  // ↳ Meldet eine vorzeitige Reservierung oder einen Wasserverbrauch.
+        Accept(v.AssignStaff("tomke", "water", beds[0].Id));  // ↳ Die qualifizierte Tomke darf trotz fehlender automatischer Zuständigkeit direkt gießen.
+        Accept(v.SetDuties("enno", watering, true));  // ↳ Erlaubt Enno die selbstständige Auswahl, ohne Tomkes Auftrag zu ändern.
+        run.V = v = ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Eine manuelle Vergabe außerhalb der Zuständigkeit muss gültig bleiben.
+        Reservations(run);  // ↳ Zählt auch die manuelle Belegung und prüft die Qualifikation unabhängig von der Aufgabenmaske.
+        foreach (var (site, reason) in new[] { (beds[0].Id, "taken"), (beds[1].Id, "can") })  // ↳ Am ersten Beet fehlt das freie Ziel, am zweiten ausschließlich die Kanne.
+        {  // ↳ Vergleicht für beide Sperrgründe Vorschau und tatsächliche Ablehnung.
+            string state = Raw(v);  // ↳ Bezieht sämtliche Auftragslisten, Vorräte und Wege vor dem Versuch ein.
+            var quote = v.QuoteStaff("enno", "water", site);  // ↳ Fragt nach dem konkreten Hindernis für Enno.
+            var refused = v.AssignStaff("enno", "water", site);  // ↳ Versucht die konkurrierende Vergabe auch bei gesperrter Vorschau.
+            if (quote.Ok || quote.Code != reason || refused.Ok || refused.Message != quote.Reason || Raw(v) != state)  // ↳ Verlangt denselben Grund und einen unveränderten Hof.
+                run.Note("P0 Konkurrenz nach Aufgabenwechsel", reason);  // ↳ Unterscheidet eine doppelte Beetvergabe von einer zweiten Kanne.
+        }  // ↳ Ende der konkurrierenden Versuche.
+        Accept(v.StopStaff("tomke"));  // ↳ Gibt Beet und Kanne vor Arbeitsbeginn frei.
+        v.Advance((5.1 - v.F.Minutes % 5) / Valley.ClockRate);  // ↳ Lässt Enno bei der nächsten Auswahl selbst einen freien Auftrag übernehmen.
+        if (v.CanHolder?.Key != "enno" || v.Employee("enno")!.Body.Jobs.Count(j => j.Tool == "water") != 1)  // ↳ Ein möglicher Gang zum Brunnen ist kein zweiter Gießauftrag.
+            run.Note("P0 Fehlende Selbstvergabe", "Enno nach Freigabe der Kanne");  // ↳ Erkennt eine weiterhin blockierte oder wirkungslose Zuständigkeit.
+        Reservations(run);  // ↳ Die erneut vergebene Kanne darf genau einer Person gehören.
+        run.V = v = start;  // ↳ Führt die bisherigen Gegenproben mit ihrem unveränderten Ausgangsstand aus.
+        run.Last = "Vergabe";  // ↳ Ordnet folgende Befunde wieder der ursprünglichen Schicht zu.
         Accept(v.AssignStaff("tomke", "water", beds[0].Id));  // ↳ Reserviert das erste Beet und die Kanne.
         string before = Raw(v);  // ↳ Erfasst den Hof vor der Konkurrenz um Ziel und Werkzeug.
         if (v.AssignStaff("enno", "water", beds[0].Id).Ok || Raw(v) != before || v.AssignStaff("enno", "water", beds[1].Id).Ok || Raw(v) != before)  // ↳ Am zweiten Beet ist nur noch die Kanne belegt.
@@ -1374,7 +1403,7 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         findings.AddRange(minds); findings.AddRange(shortfall); findings.AddRange(farm); findings.AddRange(legacy);  // ↳ Ruft findings.AddRange mit minds auf
         var serious = findings.Where(f => !f.StartsWith("P3")).ToList();  // ↳ Initialisiert serious mit eine Liste aus findings.Where(f => !f.StartsWith("P3"))
         if (serious.Count > 0) throw new InvalidOperationException("Logikprüfung · " + string.Join(" | ", serious));  // ↳ Bricht mit new InvalidOperationException… ab, falls serious.Count > 0
-        Console.WriteLine($"OK LOGIKPRÜFUNG · 5 Zufallshöfe, einer mit Personal im Dienst, einer mit Vertrag, Regeln und Versicherung · {steps} Schritte · {done} ausgeführt · {crew} Personalaufträge und Übergaben · {paper} Verträge, Regelvorschläge und Policen · {refused} abgelehnt ohne Nebenwirkung · {saves} Speicherstände geladen und weitergespielt · {Asked} Auskünfte zum nächsten Schritt ohne Nebenwirkung, {Daily} davon auf dem laufenden Hof · {days} Tagesabschlüsse ohne Geld ohne Buchung · gleicher Startwert gleicher Verlauf · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal, auch in der Ernteversicherung · jede Ware nach jedem Schritt in genau einer Charge und nie doppelt verplant · Angestellte nie krank, in Fortbildung, im Urlaub oder gegangen im Dienst, höchstens eine Tagesplanung · Personal, Gießkanne, Schubkarre und Arbeitsziele nach Laden, Abbruch, Neuvergabe und Schichtwechsel mit neun Gegenproben · {mindSummary} · {shortSummary} · {farmSummary} · {legacySummary} · {findings.Count} Hinweise P3");  // ↳ Gibt $"OK LOGIKPRÜFUNG · 5… aus
+        Console.WriteLine($"OK LOGIKPRÜFUNG · 5 Zufallshöfe, einer mit Personal im Dienst, einer mit Vertrag, Regeln und Versicherung · {steps} Schritte · {done} ausgeführt · {crew} Personalaufträge und Übergaben · {paper} Verträge, Regelvorschläge und Policen · {refused} abgelehnt ohne Nebenwirkung · {saves} Speicherstände geladen und weitergespielt · {Asked} Auskünfte zum nächsten Schritt ohne Nebenwirkung, {Daily} davon auf dem laufenden Hof · {days} Tagesabschlüsse ohne Geld ohne Buchung · gleicher Startwert gleicher Verlauf · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal, auch in der Ernteversicherung · jede Ware nach jedem Schritt in genau einer Charge und nie doppelt verplant · Angestellte nie krank, in Fortbildung, im Urlaub oder gegangen im Dienst, höchstens eine Tagesplanung · Personal, Gießkanne, Schubkarre und Arbeitsziele nach Laden, Abbruch, Neuvergabe und Schichtwechsel mit neun Gegenproben · Gießdienst nach Aufgabenwechsel · manuelle Vergabe, automatische Auswahl und exklusive Kanne · {mindSummary} · {shortSummary} · {farmSummary} · {legacySummary} · {findings.Count} Hinweise P3");  // ↳ Bestätigt nach dem Gesamtlauf auch die getrennte Prüfung der manuellen und automatischen Vergabe.
     }  // ↳ Ende von Check
 
     public static void Frames(uint seed, double horizon)  // ↳ Definiert die Aktion Frames

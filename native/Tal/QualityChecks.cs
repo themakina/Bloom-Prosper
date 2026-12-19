@@ -217,7 +217,33 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(!V.BulletinEnabled(BulletinKind.Supply)&&V.S.Guide?.Chime==false,"Persönliche Post");  // ↳ Prüft „Persönliche Post“
         GD.Print("OK HOFWEGE · Sperrgrund → Beet → Post → Laden → Saat → Suche → Gießen · Schuppenplanung ohne Kauf · Meldungseinstellungen gespeichert");  // ↳ Gibt "OK HOFWEGE · Sperrgrund → Beet… aus
     }  // ↳ Ende von JourneyChecks
+    IEnumerable<int> BedSaleChecks(){  // ↳ Prüft die sichtbare Auswahl vom Beet bis zum Markt.
+        phase="Beet und freie Hausware";  // ↳ Eigene Testwelt ohne Verbindung zum regulären Spielstand.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Vorherige Warenwahl zurücksetzen.
+        var at=new Cell(0,0);  // ↳ Die Kultur wird zunächst nur auf dem Beet vorhanden sein.
+        Must(V.Order("hoe",at).Ok,"Beet anlegen");Drain();  // ↳ Beet über einen regulären Auftrag herstellen.
+        Must(V.Order("sow",at,"radish").Ok,"Aussaat");Drain();  // ↳ Ernteziel vor dem ersten Wechsel festlegen.
+        Must(V.Order("water",at).Ok,"Gießen");Drain();  // ↳ Bis zur Reife mit Wasser versorgen.
+        Must(V.Finish().Ok&&V.Finish().Ok,"Wachstum");  // ↳ Die Ernte steht noch auf dem Beet.
+        int bed=V.At(at)!.Id;  // ↳ Die Prüfung kehrt nach der Ernte zum selben Beet zurück.
+        V.F.Bag["apple"][1]++;  // ↳ Einen anderen Hausbestand ohne Beetherkunft als Gegenprobe hinzufügen.
+        V.S.Lots.Add(new(V.F.Next++,"apple",1,1,V.F.Day,V.F.Day+Valley.ShelfLife("apple")-1));  // ↳ Dieses Stück darf nicht automatisch an die Stelle der Beetkultur treten.
+        Open("info");Selected=bed;yield return 0;  // ↳ Ausgangspunkt ist die Beetansicht.
+        Hit("Handel");yield return 0;  // ↳ Verkaufsfenster über die normale Schaltfläche öffnen.
+        Must(!Ui.HasAction("Zum Markt bringen")&&Amount==0,"Fremde Ware statt fehlender Ernte");  // ↳ Keine unbemerkte Auswahl des Apfels.
+        Hit("Charge apple 1");yield return 0;  // ↳ Eine bewusste andere Auswahl bleibt möglich.
+        Must(Ui.HasAction("Zum Markt bringen"),"Manuelle Warenwahl");  // ↳ Eine leere Beetwahl darf den Handel nicht sperren.
+        Open("");Must(V.Order("harvest",at).Ok,"Ernte");Drain();  // ↳ Erst nach der Rückkehr liegt die Ware im Haus.
+        var lot=V.S.Lots.Single(l=>l.Source==bed);  // ↳ Den tatsächlichen Ursprungsbeleg festhalten.
+        Open("info");Selected=bed;yield return 0;  // ↳ Das Beet ist nun abgeerntet.
+        Hit("Handel");yield return 0;  // ↳ Die ehemalige Apfelauswahl muss der Beetkultur weichen.
+        Hit("Zum Markt bringen");yield return 0;  // ↳ Die Ware tatsächlich verladen und verkaufen.
+        Must(V.Player.Dispatch is {Count:1} ids&&ids[0]==lot.Id,"Falsche Ladung");Drain();  // ↳ Genau die gewählte Ware folgt dem Verkaufsweg.
+        Must(V.S.Flow!.Receipts.Single().Goods.Single().Source==bed&&V.S.Lots.Single().K=="apple","Beleg und Restbestand");  // ↳ Der Apfel bleibt liegen.
+        GD.Print("OK BEETWAHL · ohne Ernte kein Fremdangebot · manuelle Auswahl · nach Ernte vom Beet zum Markt mit Beleg");  // ↳ Bestätigt den geprüften Bedienweg.
+    }  // ↳ Ende der Bedienprobe.
     IEnumerable<int> InspectionChecks(){  // ↳ Definiert InspectionChecks mit Rückgabetyp IEnumerable<int>
+        foreach(var frame in BedSaleChecks())yield return frame;  // ↳ Vor dem Sperrtest die Auswahl aus der Beetansicht prüfen.
         phase="Ernte bis Qualitätsprüfung";  // ↳ Setzt phase auf "Ernte bis Qualitätsprüfung"
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
         var at=new Cell(0,0);  // ↳ Initialisiert at mit ein neues Objekt vom Typ Cell
