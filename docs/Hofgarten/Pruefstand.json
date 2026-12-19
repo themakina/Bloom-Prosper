@@ -1183,6 +1183,14 @@
       "supplement": [
         "Geraeteprofil-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "69f02b39ec5c601185354ffd2061cf62af982e3fbc2d8829431151b8283a57b1",
+      "results": "5b0f3d064c5aae1017db266ad4c9433298bceb0d8c779cbcbfbd49dd8b0d93e3",
+      "supplement": [
+        "Morgenvertrag-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",

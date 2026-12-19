@@ -6,6 +6,10 @@
 
 Die Fachmarktprobe prüft 189 Regalplätze in vier Drehungen. Ein Kauf für 24,25 € wird vor Abholung und nach dem Entladen neu geladen. Ein Liter am Beet bleibt ein Liter. Die Schnittpause bleibt wirksam. Im Modelltest werden Zeitlimit, Dienstausfall und ungültige Auswahl bei zwei Tagesentscheidungen simuliert. Ein fremder Hof, ein veralteter Vorschlag und eine Vorschau dürfen keinen Abschluss auslösen.
 
+## Morgenvertrag
+
+[Spielcode 69f02b39](https://github.com/themakina/Bloom-Prosper/commit/69f02b39ec5c601185354ffd2061cf62af982e3fbc2d8829431151b8283a57b1) · [Linux-Protokoll](Tests31/Morgenvertrag-Linux.txt). Der Windows-Lauf deckte eine unzulässige nachträgliche Friständerung in der Testvorbereitung auf. Die Morgenrunde vergleicht die beiden Fälligkeiten auf getrennten Höfen. Kern, Spiel und Zusatzlauf `--regen` unter Linux bestanden.
+
 ## Geräteprofil und Aufträge
 
 [Spielcode c8ddf0d0](https://github.com/themakina/Bloom-Prosper/commit/c8ddf0d0eeb451fd7b97974d12e568d3c7b255e83347f0060f5fb4d3792009fd) · [Linux-Protokoll](Tests31/Geraeteprofil-Linux.txt) · Der Kern prüft die [Geräteempfehlung](../Entwicklung/KI-Pruefungen.md#benchmark-im-gerätefenster) mit Prüfuhr und die Folgen beider Referenzentscheidungen. Die Fensterprobe nutzt einen kontrollierten Anbieter und vergleicht den Hof byteweise. Nach einem Zeitlimit wartet die nächste Anfrage innerhalb ihrer eigenen Frist auf die tatsächliche Freigabe. Die Gegenprobe hält den ersten Aufruf nach dem Abbruch noch 150 ms aktiv.
