@@ -332,6 +332,10 @@ EVIDENCE.update(Farbkern="Erntefrist nach Bewässerung, Schichtende, Verkaufsbel
 LOG.update(Bedarfkern="Hofbedarf-Linux",Bedarfspiel="Hofbedarf-Linux")  # ↳ Bindet neue Nachweise an diesen Lauf.
 PROBE_TYPES.update(Bedarfkern="Kern",Bedarfspiel="Spiel")  # ↳ Trennt Fachregeln und Bedienung.
 EVIDENCE.update(Bedarfkern="Hoffläche, Vorrat zum nächsten Abholabend, Dienstfrist und Median.",Bedarfspiel="Ergebnisfenster, Verkaufsmenge, Rückweg zur Saat und F1 zur Geräteprobe.")  # ↳ Beschreibt die belegten Fälle.
+LOG.update(Marktzusagekern="Marktzusage-Linux")  # ↳ Bindet den gemeinsamen Fall an den vollständigen Linux-Lauf.
+PROBE_TYPES.update(Marktzusagekern="Kern")  # ↳ Ordnet die Beratung mit Prüfdienst dem Kern zu.
+EVIDENCE.update(Marktzusagekern="Widerruf der Marktberatung während einer manuell zugesagten Lieferung")  # ↳ Trennt die Modellfreigabe von der bereits bestätigten Lieferung.
+
 LOG.update(Schirmkern="Gartenschirm-Linux",Schirmspiel="Gartenschirm-Linux")  # ↳ Bindet neue Nachweise an diesen Lauf.
 PROBE_TYPES.update(Schirmkern="Kern",Schirmspiel="Spiel")  # ↳ Trennt Fachregeln und Bedienung.
 EVIDENCE.update(Schirmkern="Schirmfarben, Gießkanne, abgebrochenes Gebot und Widerruf einer Gartenberatung",Schirmspiel="Stoff und Mast an zwei Terrassen sowie Wunschpreis, Gebot und Erlös je Gespräch")  # ↳ Beschreibt die belegten Fälle.

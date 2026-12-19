@@ -729,3 +729,4 @@ erloes134|Tal/DeviceWindow.cs|Tal/MindChecks.cs|Schirmspiel|OK GEBOTSRÜCKBLICK 
 widerruf134|TalCore/FieldAdvisor.cs|TalTests/GardenAdviceTests.cs|Schirmkern|OK GARTENWIDERRUF ·|WithdrawGarden
 schirm134|TalCore/ChairFinish.cs|TalTests/ChairFinishTests.cs|Schirmkern|OK SCHIRMFARBE ·|ParasolFinish
 schirmui134|Tal/ChairFinishView.cs|Tal/ChairChecks.cs|Schirmspiel|OK SCHIRMFARBE 3D ·|ParasolChecks
+marktwiderruf135|TalCore/ModelAdvice.cs|TalTests/ReasoningTests.cs|Marktzusagekern|OK MARKTWIDERRUF ·|WithdrawSale

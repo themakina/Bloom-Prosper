@@ -1366,12 +1366,20 @@
       "supplement": [
         "Hofbedarf-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "fbd349bd323f2838ff679ccd19fa8e2fcbd2f1c27f78ef07a0dbb48cbc043889",
+      "results": "923ca60344a82d3d43f2b2d6b877cf1acdf5822f04a0e29c6a274baf6804e036",
+      "supplement": [
+        "Gartenschirm-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "fbd349bd323f2838ff679ccd19fa8e2fcbd2f1c27f78ef07a0dbb48cbc043889",
-  "results": "923ca60344a82d3d43f2b2d6b877cf1acdf5822f04a0e29c6a274baf6804e036",
+  "code": "b91b21e3529a885ef3863b6f6a6c913397d8d8a8956fd461842231443717829b",
+  "results": "72c806272ba70a76a55127bde47f679bcf442fc08f8dbf4eda9d83a15f41c204",
   "supplement": [
-    "Gartenschirm-Linux.txt"
+    "Marktzusage-Linux.txt"
   ]
 }

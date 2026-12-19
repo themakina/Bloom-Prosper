@@ -80,6 +80,10 @@ Eine tatsächliche Änderung unter **Esc → Bloom Intelligence → Bereiche** e
 
 **BP-082.03** · Im [Lauf mit Prüfdienst](../Weitental2/Tests31/Gartenschirm-Linux.txt) lässt unverändertes Speichern beide Fragen bestehen. Nach Aus und Rückkehr zur Analyse meldet **OK GARTENWIDERRUF** zwei Abbrüche bei einer Übermittlung. Erst eine neue Beratung erreicht den Dienst erneut. Die Antwort bucht nichts. Modelllaufzeit, Tages- und Wochenbudgets sowie die sechste Stufe Empfehlung bleiben gesondert zu prüfen.
 
+### Was geschieht nach Widerruf der Marktberatung mit einer bestätigten Lieferung?
+
+**BP-082.03** · Die Freigabe für eine Modellfrage und der bereits von Hand bestätigte Verkauf sind getrennt. Beim Widerruf bleiben die zugesagten Äpfel reserviert. Die Rückkehr zur vorherigen Einstellung erteilt den alten Fragen keine neue Freigabe. Die [vier Fälle nach dem Laden](../Weitental2/TESTING.md#marktberatung-widerrufen-und-lieferzusage-prüfen) prüfen die Übergabe mit und ohne Abbruch und Preisänderung. Der gesteuerte Prüfdienst erhält jeweils eine Anfrage. Die wartende zweite Frage wird vor dem Versand entfernt.
+
 ## Tagesentscheidung nach einem Ausfall
 
 Unter paralleler Last erreichte eine Rückfrage das Zeitlimit. Nach dem Laden kam dieselbe Tagesfrage erneut. Der [Folgetest](../Weitental2/Tests31/Sortiment-Linux.txt) stellt Zeitlimit, Dienstausfall und ungültige Auswahl für Nachfrage und Nachbarplan nach. Ein gültiger Tagesauftrag schließt die schon gebuchte Kernentscheidung mit der vorhandenen Markierung ab. Ein anderer Hof, die Vorschau oder eine überholte Anfrage dürfen das nicht. Die Steuerung von Ausflügen bleibt davon getrennt.
