@@ -1,5 +1,7 @@
 ## Befunde und Grenzen
 
+- BP-031.01, BP-031.03, BP-032.03 und BP-136.01 · [Wurzelraum](https://github.com/themakina/Bloom-Prosper/blob/34fb347596400fbf317b67201d3ad71507b689d424ad8f89f58b5fdb7fa82bb5/docs/Weitental2/Tests31/Wurzelraum-Linux.txt) mit 4dc047ff. Zwei Abstände bei gleicher Versorgung, Mangel und abgeschalteter Regel, Tageswechsel, abgestorbene Wurzel, Standortvorschlag, Rücknahme und Laden. Die Suche ist örtlich begrenzt. Bei benachbarten Kulturen bleibt die Konkurrenz auf Beetebene. [Unabhängige Gegenrechnung für 30 Kulturen](https://github.com/themakina/Bloom-Prosper/actions/runs/50490330536).
+
 - BP-106.02 und BP-091.07 · [Ernteplan](https://github.com/themakina/Bloom-Prosper/blob/be66bdf63b4a401e2e306d1a1077db5b99e51039eb825e81ebf82fa2b48e6b0b/docs/Weitental2/Tests31/Ernteplan-Linux.txt) auf Spielcode ce8e8409. Der Tag ist die frühestmögliche Reife. Vergleich von Menge, Güte und Reifetag je Beet, einschließlich einer Auswahl außerhalb der ersten zehn Ursachen. Prognose für Preise und Nachfrage sowie persönliche Abnahme offen.
 
 - BP-103.05 und BP-046.02 · [Flugraum](https://github.com/themakina/Bloom-Prosper/blob/1acfe4735d0127fcf8a1263e736636434d40d35eec9effb1bd59a935b70616d0/docs/Weitental2/Tests31/Flugraum-Linux.txt) auf Spielcode 30166c46. Abstände am Zaun und am gedrehten Schuppen. Die Besuche auf dem Hof und ihre Wirkung bleiben gleich. Persönlicher Sichtvergleich steht aus.

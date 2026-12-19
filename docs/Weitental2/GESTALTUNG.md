@@ -88,7 +88,9 @@ Beim Bogen von (−6, −4) nach (11, 9) mit 11 m Radius, 4 m Breite und der ers
 
 **BP-031.03 · Reichweite der Wurzeln**
 
-Beim Versetzen wird der Abstand zum Nachbarn in Zentimetern angezeigt. Im selben Meterfeld behalten die Pflanzen dieselben Wetterwerte. Wie sehr ihre Wurzeln dort um Nährstoffe konkurrieren, ist noch offen. Für die spätere Gegenprobe zwei gleich versorgte Beete mit derselben Sorte anlegen. Nur in einem Beet die Pflanzen im gleichen Feld zusammenrücken. Den Wuchs nach dem Tageswechsel bei knappen und bei ausreichenden Vorräten vergleichen. Bei abgeschalteter Nährstoffregel darf aus Nährstoffmangel kein zusätzlicher Nachteil entstehen.
+Die [Vorschau](SPIELTIPPS.md#wie-viel-platz-brauchen-die-wurzeln) nutzt dieselben Positionen und dieselbe Berechnung wie der Tageswechsel. Im Test bleiben 16 Radieschen im selben Beet. Nur die zweite Pflanze steht einmal 16 cm und einmal 50 cm von der ersten entfernt. Beide Plätze liegen im gleichen Meterfeld. Bei knappem Stickstoff und 24 % Überschneidung bekommen nur die beiden engen Nachbarn vier zusätzliche Stresspunkte und bleiben kleiner. Bei gutem Boden oder ausgeschalteter Regel stimmen alle 16 Pflanzen überein.
+
+Die Suche bewegt zunächst nur das Kreuz. Für die persönliche Spielprobe ein verwinkeltes Beet malen und mit **Mehr Platz** am Rand nach einem Platz suchen. Prüfen, ob man die Wirkung der beiden Ringe und den Unterschied zwischen Mindestabstand und Platz bis zur Ernte ohne Anleitung erkennt.
 
 ## Was zählt als erledigt?
 

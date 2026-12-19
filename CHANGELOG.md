@@ -10,6 +10,8 @@
 
 - **Pflanzen einzeln versetzen.** Wähle im [Bestand](docs/Weitental2/SPIELTIPPS.md#wie-kann-ich-eine-einzelne-pflanze-versetzen) eine Pflanze aus und klicke in die Beetkarte. Die Vorschau sagt dir, wie viel Platz bis zur nächsten Pflanze bleibt. Mit F1 erreichst du Hilfe zur Karte und zum Kochplan. Bei Erbsen und Buschbohnen siehst du, welche Ernte ansteht.
 
+- **Wie viel Platz braucht die Pflanze?** Beim Versetzen siehst du, wo sich die [Wurzeln überschneiden](docs/Weitental2/SPIELTIPPS.md#wie-viel-platz-brauchen-die-wurzeln). **Mehr Platz** schlägt einen anderen Standort vor. Fehlen Nährstoffe, profitieren eng stehende Pflanzen von mehr Abstand.
+
 - **Was kostet mich der Eigenbau?** Der [Bauvergleich](docs/Weitental2/SPIELTIPPS.md#lohnt-sich-der-eigenbau) zeigt vor der Platzwahl, was du für den nächsten Schritt oder das ganze Gebäude brauchst. An der Baustelle kannst du daraus direkt den Einkauf prüfen.
 
 - **Mehr Platz für Flügel.** [Wildbienen und Falter](docs/Weitental2/SPIELTIPPS.md#was-trägt-der-wind-mit-sich) fliegen an Gebäuden und Zäunen engere Bögen. Bei einem L-förmigen Beet bleibt ihr Ziel auf dem bepflanzten Schenkel.
