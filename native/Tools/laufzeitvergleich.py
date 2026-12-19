@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
 """Gleichlauf und Rechenzeit der Spielsimulation unter mehreren .NET-Laufzeiten (nur Linux).
 
-Die Langzeitprobe (native/Tools/Langzeit) entsteht aus einem Commit zweimal: mit dem Zielframework
-des Projekts und mit net8.0 und C# 12 aus denselben Quellen. Die net8.0-Fassung läuft unverändert
-unter jeder gefundenen Laufzeit ab .NET 8 (`dotnet exec --fx-version`), die Zielfassung unter der
-neuesten Laufzeit ihrer Hauptversion. Verglichen wird die Prüfsumme des Spielstands ohne Kompression
+Die Langzeitprobe (native/Tools/Langzeit) läuft aus demselben Commit über `dotnet exec --fx-version`
+auf allen angegebenen stabilen Laufzeiten ab .NET 8. Erreichen alle das Projektziel, genügt eine DLL.
+Für ältere Laufzeiten oder mit --net8 entsteht zusätzlich die historische Fassung für net8.0 mit C# 12.
+Sie läuft auf allen Versionen, die Projektfassung zusätzlich auf dem neuesten Patch ihrer Hauptversion.
+Verglichen wird die Prüfsumme des Spielstands ohne Kompression
 (`state`): Gleiche Eingaben müssen auf jeder Laufzeit denselben Spielstand ergeben. Die Prüfsumme der
 Spielstanddatei (`sha256`, Spalte Datei) enthält den Brotli-Strom und darf je Laufzeit abweichen. Dazu
 kommen Median und Spannweite der Rechenzeit (Summe der fünf Höfe), die Dauer des ganzen Prozesses und
 der höchste Arbeitsspeicher je Laufzeit.
 
     python3 -B native/Tools/laufzeitvergleich.py --dotnet /usr/lib/dotnet --dotnet /home/user/tools/dotnet11 \\
-        [--jahre 50] [--wiederholungen 3] [--commit HEAD]
+        [--jahre 50] [--wiederholungen 3] [--commit HEAD] [--net8]
 
-Gebaut wird mit dem `dotnet` im Pfad, das zur global.json passt. Nutzt der Quellstand Sprachmittel
-nach C# 12, lässt sich die net8.0-Fassung nicht übersetzen, das Werkzeug bricht dann mit Hinweis ab.
+Gebaut wird mit dem `dotnet` im Pfad, das zur global.json passt. Benötigt der Quellstand neuere
+Sprachmittel oder APIs, bricht ein angeforderter net8.0-Vergleich ohne Ersatzmessung ab.
 Exit 0 bei Gleichlauf, 1 bei abweichendem Spielstand, 2 bei Bau- oder Laufzeitfehlern.
 """  # ↳ Ergänzt den aktuellen Ausdruck um """
 import argparse  # ↳ Bindet argparse ein.
@@ -62,16 +63,21 @@ def bauen(quelle, ausgabe):  # ↳ Definiert die Funktion bauen
 
 def laufzeiten(wurzeln):  # ↳ Definiert die Funktion laufzeiten
     gefunden = []  # ↳ Setzt gefunden auf []
-    for wurzel in wurzeln:  # ↳ Steuert die Schleife mit wurzel in wurzeln
-        r = subprocess.run([str(Path(wurzel) / "dotnet"), "--list-runtimes"], capture_output=True, text=True,  # ↳ Setzt r auf subprocess.run([str(Path(wurzel)…
-                           env=dict(UMGEBUNG, DOTNET_ROOT=wurzel))  # ↳ Setzt env auf dict(UMGEBUNG…
+    for wurzel in dict.fromkeys(str(Path(w).resolve()) for w in wurzeln):  # ↳ Zählt doppelte Pfade und symbolische Verweise nur einmal.
+        vorher = len(gefunden)  # ↳ Jeder angegebene Ort muss selbst eine brauchbare Laufzeit enthalten.
+        r = subprocess.run([str(Path(wurzel) / "dotnet"), "--list-runtimes"], capture_output=True, text=True,  # ↳ Fragt ausschließlich diese Installation ab.
+                           env=dict(UMGEBUNG, DOTNET_ROOT=wurzel))  # ↳ Bindet die Anfrage an die angegebene Wurzel.
+        if r.returncode:  # ↳ Verwirft unvollständige Ausgaben des Hosts.
+            fehler(f"Laufzeiten unter {wurzel} nicht lesbar · {r.stderr.strip()}")  # ↳ Meldet die betroffene Installation.
         for zeile in r.stdout.splitlines():  # ↳ Steuert die Schleife mit zeile in r.stdout.splitlines()
             m = re.match(r"Microsoft\.NETCore\.App (\d+)\.(\d+)\.(\d+) \[", zeile)  # ↳ Setzt m auf re.match(r"Microsoft\.NETCore\.App…
             if m and int(m.group(1)) >= 8:  # ↳ Prüft die Bedingung m and int(m.group(1)) >= 8
                 gefunden.append((wurzel, f"{m.group(1)}.{m.group(2)}.{m.group(3)}"))  # ↳ Ruft gefunden.append auf.
-    if not gefunden:  # ↳ Prüft die Bedingung not gefunden
-        fehler("Keine Laufzeit ab .NET 8 unter " + ", ".join(wurzeln))  # ↳ Ruft fehler auf.
-    return sorted(set(gefunden), key=lambda x: tuple(int(t) for t in x[1].split(".")))  # ↳ Liefert sorted(set(gefunden), key=lambda x:…
+        if len(gefunden) == vorher:  # ↳ Eine zweite gültige Wurzel darf fehlende Versionen hier nicht verdecken.
+            fehler(f"Keine stabile Laufzeit ab .NET 8 unter {wurzel}")  # ↳ Verhindert einen unvollständigen Vergleich.
+    if len({v for _, v in gefunden}) < 2:  # ↳ Verschiedene Verzeichnisse derselben Version sind kein Laufzeitvergleich.
+        fehler("Mindestens zwei verschiedene stabile Laufzeitversionen ab .NET 8 erforderlich.")  # ↳ Verhindert einen Scheinerfolg.
+    return sorted(gefunden, key=lambda x: tuple(int(t) for t in x[1].split(".")))  # ↳ Ordnet Hauptversionen und Patchstände numerisch.
 
 
 def lauf(wurzel, version, dll, jahre):  # ↳ Definiert die Funktion lauf
@@ -87,44 +93,70 @@ def lauf(wurzel, version, dll, jahre):  # ↳ Definiert die Funktion lauf
     if prozess.returncode:  # ↳ Prüft die Bedingung prozess.returncode
         fehler(f"Langzeitprobe unter {version} endete mit {prozess.returncode}\n" + "\n".join(text.splitlines()[-10:]))  # ↳ Ruft fehler auf.
     hoefe = [json.loads(z) for z in text.splitlines() if z.startswith("{")]  # ↳ Setzt hoefe auf [json.loads(z) for z in…
-    if not hoefe or any("state" not in h for h in hoefe):  # ↳ Prüft die Bedingung not hoefe or any("state" not in h for h in…
-        fehler("Die Langzeitprobe meldet keine Prüfsumme des Spielstands (state).")  # ↳ Ruft fehler auf.
+    if len(hoefe) != 5 or any(h.get("years") != jahre or h.get("loads") != jahre for h in hoefe):  # ↳ Jeder Hof muss alle Jahreswechsel samt Laden abschließen.
+        fehler(f"Unvollständige Langzeitprobe unter {version} · fünf Höfe mit je {jahre} Ladeproben erwartet.")  # ↳ Auch zwei gleich kurze Ausgaben gelten nicht als Gleichlauf.
+    for hof in hoefe:  # ↳ Prüft die Eingaben für Zeitmessung und Prüfsummenvergleich.
+        if type(hof.get("elapsedMs")) is not int or hof["elapsedMs"] < 0:  # ↳ Die Probe misst ganze Millisekunden.
+            fehler(f"Ungültige Rechenzeit unter {version}.")  # ↳ Berechnet keine Kennzahlen aus fehlenden Zeiten.
+        for wert in (hof.get("state"), hof.get("sha256")):  # ↳ Prüft Zustand und Datei getrennt.
+            if not isinstance(wert, str) or not re.fullmatch(r"[a-fA-F0-9]{64}", wert):  # ↳ Beide Prüfsummen müssen vollständig vorliegen.
+                fehler(f"Fehlende oder ungültige Prüfsumme unter {version}.")  # ↳ Verwirft beschädigte Protokolle vor dem Vergleich.
     # ru_maxrss steht unter Linux in KiB.
     return hoefe, wand, nutzung.ru_maxrss / 1024  # ↳ Liefert hoefe, wand, nutzung.ru_maxrss / 1024
 
 
 def main():  # ↳ Definiert die Funktion main
-    teile = argparse.ArgumentParser(description=__doc__.split("\n")[0])  # ↳ Setzt teile auf argparse.ArgumentParser(descriptio…
+    teile = argparse.ArgumentParser(description=__doc__.split("\n")[0], allow_abbrev=False)  # ↳ Verlangt vollständige Schalter für die Wahl des Vergleichs.
     teile.add_argument("--dotnet", action="append", required=True, help="Wurzel einer .NET-Installation, mehrfach")  # ↳ Ruft teile.add_argument auf.
     teile.add_argument("--jahre", type=int, default=50)  # ↳ Ruft teile.add_argument auf.
     teile.add_argument("--wiederholungen", type=int, default=3)  # ↳ Ruft teile.add_argument auf.
+    teile.add_argument("--net8", action="store_true", help="Zusätzlich die historische net8.0-Fassung prüfen")  # ↳ Verlangt den alten Vergleich auch auf neueren Laufzeiten.
     teile.add_argument("--commit", default="HEAD")  # ↳ Ruft teile.add_argument auf.
     args = teile.parse_args()  # ↳ Setzt args auf teile.parse_args()
     if not hasattr(os, "wait4"):  # ↳ Prüft die Bedingung not hasattr(os, "wait4")
         fehler("Das Werkzeug misst den Arbeitsspeicher über wait4 und läuft nur unter Linux.")  # ↳ Ruft fehler auf.
-    commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", args.commit], check=True, capture_output=True,  # ↳ Setzt commit auf subprocess.run(["git", "-C"…
-                            text=True).stdout.strip()  # ↳ Setzt text auf True).stdout.strip()
-    with tempfile.TemporaryDirectory(prefix="laufzeitvergleich-") as tmp:  # ↳ Begrenzt die Lebensdauer von tempfile.TemporaryDirectory(prefix="laufzeitverg…
-        tmp = Path(tmp)  # ↳ Setzt tmp auf Path(tmp)
-        ziel, alt = tmp / "ziel", tmp / "net8"  # ↳ Ergänzt main um ziel, alt = tmp / "ziel", tmp /…
-        for ordner in (ziel, alt):  # ↳ Steuert die Schleife mit ordner in (ziel, alt)
-            auspacken(commit, ordner)  # ↳ Ruft auspacken auf.
-        props = alt / "native/Directory.Build.props"  # ↳ Setzt props auf alt /…
-        text = props.read_text(encoding="utf-8")  # ↳ Setzt text auf props.read_text(encoding="utf-8")
+    if not 1 <= args.jahre <= 100 or args.wiederholungen < 1:  # ↳ Übernimmt die Jahrgrenzen der Langzeitprobe und verlangt eine Messung.
+        fehler("Erwartet werden 1 bis 100 Jahre und mindestens eine Wiederholung.")  # ↳ Stoppt vor dem Bauen.
+    revision = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--verify", "--end-of-options",  # ↳ Prüft eine einzige Revision ohne weitere Git-Optionen.
+                               args.commit + "^{commit}"], capture_output=True, text=True)  # ↳ Löst auch beschriftete Tags zum Commit auf.
+    if revision.returncode:  # ↳ Zweige und Tags müssen lokal vorhanden sein.
+        fehler("Kein gültiger lokaler Commit für " + args.commit)  # ↳ Meldet den eingegebenen Stand.
+    commit = revision.stdout.strip()  # ↳ Verwendet dieselbe Kennung für beide Auszüge.
+    gefunden = laufzeiten(args.dotnet)  # ↳ Prüft die Laufzeiten vor dem ersten Bau.
+    with tempfile.TemporaryDirectory(prefix="laufzeitvergleich-") as tmp:  # ↳ Entfernt alle Vergleichsausgaben beim Verlassen.
+        tmp = Path(tmp)  # ↳ Begrenzt die Ausgaben auf den temporären Ordner.
+        ziel = tmp / "ziel"  # ↳ Bewahrt die unveränderten Quellen des Projektziels.
+        auspacken(commit, ziel)  # ↳ Entnimmt nur die für die Langzeitprobe benötigten Dateien.
+        props = Path("native/Directory.Build.props")  # ↳ Beide Auszüge haben denselben relativen Pfad.
+        text = (ziel / props).read_text(encoding="utf-8")  # ↳ Liest die Einstellungen ohne Änderung am Arbeitsbaum.
         m = re.search(r"<TargetFramework>net(\d+)\.0</TargetFramework>", text)  # ↳ Setzt m auf re.search(r"<TargetFramework>net(\…
         if not m:  # ↳ Prüft die Bedingung not m
             fehler("Zielframework in native/Directory.Build.props nicht gefunden.")  # ↳ Ruft fehler auf.
         haupt = int(m.group(1))  # ↳ Setzt haupt auf int(m.group(1))
-        props.write_text(re.sub(r"<LangVersion>\d+</LangVersion>", "<LangVersion>12</LangVersion>",  # ↳ Ruft props.write_text auf.
-                                text.replace(m.group(0), "<TargetFramework>net8.0</TargetFramework>")), encoding="utf-8")  # ↳ Ruft text.replace auf.
-        dll_ziel, dll_alt = bauen(ziel, tmp / "aus-ziel"), bauen(alt, tmp / "aus-net8")  # ↳ Ergänzt main um dll_ziel, dll_alt = bauen(ziel, tmp…
-        gefunden = laufzeiten(args.dotnet)  # ↳ Setzt gefunden auf laufzeiten(args.dotnet)
-        varianten = [(f"net8.0 unter {v}", w, v, dll_alt) for w, v in gefunden]  # ↳ Setzt varianten auf [(f"net8.0 unter {v}", w, v…
-        eigene = [x for x in gefunden if x[1].split(".")[0] == str(haupt)]  # ↳ Setzt eigene auf [x for x in gefunden if…
-        if eigene:  # ↳ Prüft die Bedingung eigene
-            varianten.append((f"net{haupt}.0 unter {eigene[-1][1]}", eigene[-1][0], eigene[-1][1], dll_ziel))  # ↳ Ruft varianten.append auf.
-        print(f"Commit {commit[:12]} · {args.jahre} Jahre · {args.wiederholungen} Wiederholungen · "  # ↳ Gibt f"Commit {commit[:12]} · {args.jahre} Jahre ·… aus.
-              f"{len(varianten)} Fassungen, abwechselnd")  # ↳ Ergänzt main um f"{len(varianten)} Fassungen…
+        net8 = args.net8 or int(gefunden[0][1].split(".")[0]) < haupt  # ↳ Sobald eine ältere Laufzeit mitläuft, brauchen alle dieselbe ältere DLL.
+        referenz = "net8.0" if net8 else f"net{haupt}.0"  # ↳ Nennt die tatsächlich verwendete Fassung.
+        print(f"Vergleich mit {referenz} auf allen Laufzeiten" + (" und zusätzlicher Projektfassung" if net8 else ""), flush=True)  # ↳ Legt die Auswahl schon vor dem Bau offen.
+        dll = bauen(ziel, tmp / "aus-ziel")  # ↳ Ohne ältere Laufzeit reicht die unveränderte Projektfassung für alle Messungen.
+        gegenprobe = []  # ↳ Merkt die zusätzliche Projektmessung für den historischen Vergleich vor.
+        if net8:  # ↳ Erhält den historischen Vergleich ohne stillen Wechsel nach einem Baufehler.
+            eigene = [(w, v) for w, v in gefunden if v.startswith(f"{haupt}.")]  # ↳ Sucht die Zielversion für die zusätzliche Gegenprobe.
+            if not eigene:  # ↳ Kein Erfolg ohne die angekündigte Projektmessung.
+                fehler(f"Die zusätzliche Projektfassung verlangt eine Laufzeit der Hauptversion {haupt}.")  # ↳ Benennt die fehlende Laufzeit.
+            wurzel, version = eigene[-1]  # ↳ Nimmt wie bisher den neuesten Patch der Zielversion.
+            gegenprobe.append((f"Projekt net{haupt}.0 unter {version}", wurzel, version, dll))  # ↳ Hält die Zielmessung selbst bei gleichem Framework getrennt.
+            alt = tmp / "net8"  # ↳ Ändert nur den zweiten temporären Auszug.
+            auspacken(commit, alt)  # ↳ Nutzt denselben Stand ohne Ausgaben des ersten Baus.
+            acht = text.replace(m.group(0), "<TargetFramework>net8.0</TargetFramework>")  # ↳ Stellt die frühere Referenz her.
+            acht, ersetzt = re.subn(r"<LangVersion>\d+</LangVersion>", "<LangVersion>12</LangVersion>", acht)  # ↳ Verlangt C# 12 in der Vergleichskopie.
+            if ersetzt != 1:  # ↳ Verhindert eine unbemerkte Abweichung von der historischen Sprachfassung.
+                fehler("Sprachversion in native/Directory.Build.props nicht eindeutig.")  # ↳ Die Referenz muss reproduzierbar bleiben.
+            (alt / props).write_text(acht, encoding="utf-8")  # ↳ Behält alle übrigen Einstellungen bei.
+            dll = bauen(alt, tmp / "aus-net8")  # ↳ Scheitert bei fehlenden APIs oder neuerer Syntax.
+        varianten = [(f"{referenz} unter {v} · Laufzeit {i}", w, v, dll)  # ↳ Trennt auch gleichlautende Versionen an mehreren Installationsorten.
+                     for i, (w, v) in enumerate(gefunden, 1)] + gegenprobe  # ↳ Misst die Projektgegenprobe zuletzt.
+        print(f"Commit {commit[:12]} · {args.jahre} {'Jahr' if args.jahre == 1 else 'Jahre'} · "  # ↳ Nennt Commit und Dauer je Hof.
+              f"{args.wiederholungen} {'Wiederholung' if args.wiederholungen == 1 else 'Wiederholungen'} · "  # ↳ Nennt die tatsächlich geplanten Durchgänge.
+              f"{len(varianten)} Varianten, abwechselnd")  # ↳ Zählt die gemessenen Paare aus DLL und Laufzeit.
         messung = {name: [] for name, *_ in varianten}  # ↳ Setzt messung auf {name: [] for name, *_ in…
         for _ in range(args.wiederholungen):  # ↳ Steuert die Schleife mit _ in range(args.wiederholungen)
             for name, wurzel, version, dll in varianten:  # ↳ Steuert die Schleife mit name, wurzel, version, dll in varianten
@@ -147,7 +179,7 @@ def main():  # ↳ Definiert die Funktion main
         hoefe = len(next(iter(alle)))  # ↳ Setzt hoefe auf len(next(iter(alle)))
         if len(alle) == 1:  # ↳ Prüft die Bedingung len(alle) == 1
             print(f"Gleichlauf · ja · {hoefe} Höfe je Lauf, {sum(len(x) for x in messung.values())} Läufe mit demselben "  # ↳ Gibt f"Gleichlauf · ja · {hoefe} Höfe je Lauf… aus.
-                  f"Spielstand · {len(dateien)} verschiedene Dateiprüfsummen durch Brotli")  # ↳ Ergänzt main um f"Spielstand · {len(dateien)}…
+                  f"Spielstand · {len(dateien)} verschiedene Dateiprüfsummen einschließlich Brotli")  # ↳ Die Dateiprüfsummen zählen auch Unterschiede in der Kompression.
             return 0  # ↳ Liefert 0
         print("Gleichlauf · nein · abweichender Spielstand in " +  # ↳ Gibt "Gleichlauf · nein · abweichender Spielstand in… aus.
               ", ".join(name for name, z in stand.items() if z != stand[varianten[0][0]]))  # ↳ Ergänzt main um ", ".join(name for name, z in…
@@ -155,4 +187,7 @@ def main():  # ↳ Definiert die Funktion main
 
 
 if __name__ == "__main__":  # ↳ Prüft die Bedingung __name__ == "__main__"
-    sys.exit(main())  # ↳ Ruft sys.exit auf.
+    try:  # ↳ Übersetzt fehlende Programme und unvollständige Archive in den dokumentierten Fehlercode.
+        sys.exit(main())  # ↳ Bewahrt Gleichlauf und fachliche Abweichungen als eigene Ergebnisse.
+    except (OSError, subprocess.CalledProcessError, json.JSONDecodeError) as exc:  # ↳ Erfasst fehlende Programme, Git-Pfade und beschädigte Protokolle.
+        fehler(f"Vergleich nicht möglich · {exc}")  # ↳ Meldet den Auslöser ohne eine leere Messreihe zu werten.
