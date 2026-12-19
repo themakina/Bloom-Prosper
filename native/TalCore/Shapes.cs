@@ -171,8 +171,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public Bloom.Result ChangeBed(int id,bool raised){  // ↳ Definiert ChangeBed mit Rückgabetyp Bloom.Result
         int index=S.Sites.FindIndex(b=>b.Id==id&&b.Owner==0&&b.Kind=="bed");  // ↳ Initialisiert index mit S.Sites.FindIndex(b=>b.Id==id&&b.Owner=…
         if(index<0||F.Find(id)==null)return Bloom.Result.No("Wähle ein eigenes Freilandbeet.");  // ↳ Liefert Bloom.Result.No("Wähle ein eigenes…, falls index<0||F.Find(id)==null
-        if(Busy)return Bloom.Result.No("Schließe zuerst die laufenden Arbeiten ab.");  // ↳ Liefert Bloom.Result.No("Schließe zuerst die…, falls Busy
-        var bed=S.Sites[index];  // ↳ Initialisiert bed mit S.Sites[index]
+        var bed=S.Sites[index];  // ↳ Der Rahmen gehört allen Bereichen dieser Beetnummer.
+        if(Busy||S.Sites.Any(part=>part.BedNumber==bed.BedNumber&&AssignedWorker(part.Id)!=null))  // ↳ Personal kann auch auf einem anderen Teil desselben Beets eingeteilt sein.
+            return Bloom.Result.No("Schließe zuerst die laufenden Arbeiten ab.");  // ↳ Lässt die gemeinsame Bauart und alle Aufträge bestehen.
         if(bed.Raised==raised)return Bloom.Result.No("Das Beet hat diese Bauart bereits.");  // ↳ Liefert Bloom.Result.No("Das Beet hat diese Bauart…, falls bed.Raised==raised
         // The footprint, route, crop, trial and water history all retain their IDs.
         for(int i=0;i<S.Sites.Count;i++)if(S.Sites[i].BedNumber==bed.BedNumber)S.Sites[i]=S.Sites[i] with{Raised=raised};  // ↳ Wiederholt den Schritt, solange i<S.Sites.Count
