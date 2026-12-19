@@ -319,3 +319,5 @@
 017 021 131 134|Kern|native/TalCore|BuildReview
 017 021 131 134|Client|native/Tal|BuildReviewWindow
 017 021 131 134|Clienttest|native/Tal|BuildReviewChecks
+106 091|Client|native/Tal|HarvestCalendarWindow
+106 091|Clienttest|native/Tal|HarvestCalendarChecks
