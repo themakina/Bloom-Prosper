@@ -3,6 +3,73 @@ using Tal;  // ↳ Importiert Tal
 public static class ShapeTests  // ↳ Definiert die Klasse ShapeTests
 {  // ↳ Beginn von ShapeTests
     static void Check(bool yes,string fact){if(!yes)throw new Exception("Planung · "+fact);}  // ↳ Definiert die Aktion Check
+    static void PointSeeds(){  // ↳ Verfolgt eine selbst gewählte Teilbelegung von der Vorschau bis zur Ernte.
+        var v=Valley.Create(263);  // ↳ Verwendet dieselbe Wetterfolge für die gesamte Prüfung.
+        void Complete(){  // ↳ Lässt die Figur alle Wege und Arbeiten tatsächlich ausführen.
+            for(int i=0;i<8000&&v.Busy;i++)v.Advance(.1);  // ↳ Begrenzt die Wartezeit bei fehlerhafter Wegfindung.
+            Check(!v.Busy,"Auftrag für die Punktsaat hängt");  // ↳ Prüft die fertige Arbeit.
+        }  // ↳ Ende von Complete
+        static void Reject(byte[] source,Action<Valley> change,string reason){  // ↳ Verändert für jeden Gegenfall eine neue Kopie des gültigen Stands.
+            var bad=ValleyStore.Decode(source);change(bad);  // ↳ Vermeidet gegenseitige Einflüsse der Fehlerfälle.
+            try{ValleyStore.Encode(bad);}catch(InvalidDataException){return;}  // ↳ Erwartet die fachliche Ablehnung vor dem Schreiben.
+            throw new Exception("Ungültige Punktsaat angenommen · "+reason);  // ↳ Meldet das fehlende Prüfkriterium.
+        }  // ↳ Ende von Reject
+        Cell[] rim=[new(0,0),new(400,0),new(400,200),new(0,200)];  // ↳ Erst auf acht Quadratmetern tragen Radieschen bei voller Belegung zwei Ernteeinheiten.
+        Check(v.PrepareBeds(rim,PlotStyle.InkBed).Ok,"Freies Beet zur Punktsaat");Complete();  // ↳ Erstellt das Beet über die normale Auftragsfolge.
+        var site=v.S.Sites.Single(s=>s.Kind=="bed");int id=site.Id;  // ↳ Verwendet die stabile Beetkennung auch nach dem Laden.
+        PlantOffset[] points=[new(-73,-61),new(27,39),new(68,-49)];  // ↳ Drei unterschiedliche Orte abseits der Standardreihen.
+        const string crop="radish";int seeds=v.F.Seeds[crop];  // ↳ Vergleicht Vorrat und Reservierung getrennt.
+        var empty=ValleyStore.Encode(v);  // ↳ Hält den Zustand vor jeder Vorschau fest.
+        Check(v.CheckSowPoints(id,crop,[points[0]]).Ok&&v.CheckSowPoints(id,crop,points).Ok,"Eine Pflanze oder Teilbelegung möglich");  // ↳ Die Auswahl muss keine volle Reihe ergeben.
+        var all=(from z in new[]{-75,-25,25,75} from x in new[]{-175,-125,-75,-25,25,75,125,175} select new PlantOffset(x,z)).ToArray();  // ↳ Verteilt die ganze Normalbelegung mit sicheren Abständen.
+        Check(v.CheckSowPoints(id,crop,all).Ok&&!v.CheckSowPoints(id,crop,[..all,new(0,0)]).Ok,"Obergrenze der freien Wahl");  // ↳ Auch ein geometrisch freier weiterer Platz darf die Beetkapazität nicht erhöhen.
+        Check(!v.DistributeSeeds(id,crop,0,out _).Ok&&!v.DistributeSeeds(id,crop,all.Length+1,out _).Ok,"Unzulässige Anzahl nicht still ändern");  // ↳ Weder null noch Überbelegung darf eine andere Anzahl ergeben.
+        foreach(int count in new[]{1,3,all.Length}){  // ↳ Vergleicht Einzelwahl, Teilbelegung und volle Kapazität.
+            Check(v.DistributeSeeds(id,crop,count,out var auto).Ok&&auto.Length==count&&auto.Distinct().Count()==count&&v.CheckSowPoints(id,crop,auto).Ok,"Verteilung passt zum Beet und Auftrag");  // ↳ Auch die selbsttätige Verteilung unterliegt der normalen Lageprüfung.
+            Check(v.DistributeSeeds(id,crop,count,out var again).Ok&&auto.SequenceEqual(again),"Wiederholbare Punkte in derselben Reihenfolge");  // ↳ Vorschauen verbrauchen keinen Zufallswert.
+        }  // ↳ Ende der Anzahlprobe
+        PlantOffset[][] invalid=[[],[points[0],points[0]],[new(0,0),new(1,1)],[new(199,0)],[new(202,0)],[new(int.MaxValue,0)]];  // ↳ Deckt Leere, Überlagerung, Abstand und Beetgrenze ab.
+        foreach(var bad in invalid)Check(!v.CheckSowPoints(id,crop,bad).Ok&&!v.SowPoints(id,crop,bad).Ok,"Ungültige Punktlage blockiert");  // ↳ Vorschau und Ausführung müssen gleich entscheiden.
+        Check(ValleyStore.Encode(v).SequenceEqual(empty),"Punktvorschau und Ablehnungen ohne Buchung");  // ↳ Prüft auch den unveränderten Zufallsstand.
+        var chosen=points.ToArray();  // ↳ Übergibt bewusst ein veränderliches Eingabefeld.
+        Check(v.SowPoints(id,crop,chosen).Ok,"Punktsaat beauftragt");chosen[0]=chosen[1];  // ↳ Simuliert eine spätere Änderung im geöffneten Werkzeug.
+        var order=v.Player.Jobs.Single();  // ↳ Die drei Punkte ergeben genau einen Spielerauftrag.
+        Check(order.SeedPoints!.SequenceEqual(points)&&order.SeedUnits==1&&v.FreeSeed(crop)==seeds-1&&v.F.Seeds[crop]==seeds,"Unabhängige Auswahl und eine Reservierung");  // ↳ Keine vorzeitige Ausgabe.
+        v.Advance(.1);var pending=ValleyStore.Encode(v);  // ↳ Unterbricht einen bereits begonnenen Auftrag.
+        Reject(pending,b=>b.Player.Jobs[0]=order with{SeedUnits=2},"Portionen");  // ↳ Verhindert Mehrverbrauch durch eine falsche Mengenangabe.
+        Reject(pending,b=>b.Player.Jobs[0]=order with{Density=1},"Dichte");  // ↳ Schließt eine zweite Berechnung über Reihenabstände aus.
+        Reject(pending,b=>b.Player.Jobs[0]=order with{SeedPoints=null},"fehlende Auswahl");  // ↳ Ein laufender Auftrag darf nicht zur Reihensaat werden.
+        Reject(pending,b=>b.Player.Jobs[0]=order with{SeedPoints=points[..2]},"gekürzte Auswahl");  // ↳ Prüft die unabhängig gespeicherte Zahl der Pflanzen.
+        Reject(pending,b=>b.Helper.Jobs.Add(order),"fremder Auftrag");  // ↳ Nur die Spielfigur darf diese konkrete Auswahl ausführen.
+        Reject(pending,b=>b.Player.Jobs[0]=order with{SeedPoints=[points[0],points[0],points[2]]},"Doppelpunkt");  // ↳ Verhindert eine ungültige Ausführung nach dem Laden.
+        v=ValleyStore.Decode(pending);v.Cancel();  // ↳ Bricht den geladenen Auftrag ausdrücklich ab.
+        Check(!v.Busy&&v.F.Find(id)!.Crop==""&&v.FreeSeed(crop)==seeds,"Abbruch gibt die Portion ohne Aussaat frei");  // ↳ Prüft das leere Beet und den vollständigen Vorrat.
+        Check(v.SowPoints(id,crop,points).Ok,"Neue Prüfung nach Abbruch");  // ↳ Erlaubt einen neuen Auftrag auf derselben Fläche.
+        v=ValleyStore.Decode(ValleyStore.Encode(v));Complete();  // ↳ Führt ausschließlich die zweite Wahl aus.
+        var planted=ValleyStore.Encode(v);v=ValleyStore.Decode(planted);  // ↳ Prüft die fertige Kultur unabhängig vom Arbeitsauftrag.
+        var tile=v.F.Find(id)!;  // ↳ Holt den Bestand aus dem geladenen Hof.
+        Check(tile.Crop==crop&&tile.SpotCount==3&&v.F.Seeds[crop]==seeds-1&&v.PlantPlaces(tile).SequenceEqual(points.Select(p=>p.Metres)),"Drei beständige Orte und einmaliger Saatverbrauch");  // ↳ Verifiziert alle Pflanzorte in ihrer Auswahlreihenfolge.
+        Reject(planted,b=>b.F.Find(id)!.SpotCount=0,"gelöschte Punktzahl");  // ↳ Die bei der Aussaat gespeicherte Belegung muss weiterhin übereinstimmen.
+        Reject(planted,b=>b.Diary.Nature=null,"fehlende Pflanzengeschichte");  // ↳ Ohne Standorte wäre nur eine falsche Reihenbelegung möglich.
+        Reject(planted,b=>b.History(b.F.Find(id)!)!.Positions!.Remove(1),"fehlender Punkt");  // ↳ Verlangt eine vollständige Zuordnung.
+        Reject(planted,b=>b.History(b.F.Find(id)!)!.Positions![1]=points[0],"doppelte Wurzel");  // ↳ Schützt die belegten Abstände auch im fertigen Beet.
+        Reject(planted,b=>b.History(b.F.Find(id)!)!.Shoots=new byte[16],"falsche Anzahl Pflanzenzustände");  // ↳ Verhindert vier gespeicherte Zustände für drei Pflanzen.
+        var full=Bloom.Planting.For(tile.Definition).On(tile.SquareMetres);  // ↳ Ermittelt die Vergleichsernte einer vollständigen Normalbelegung.
+        int limit=Math.Max(1,full.Yield*points.Length/full.Plants);  // ↳ Leitet die Grenze unabhängig von der Berechnung für Teilbelegung ab.
+        Check(Bloom.Planting.For(tile).Yield==limit&&limit<full.Yield,$"Ernte nach tatsächlicher Belegung begrenzt · {full.Yield} bei {full.Plants}, {Bloom.Planting.For(tile).Yield} statt {limit} bei {points.Length}");  // ↳ Schließt die volle Flächenernte aus.
+        for(int day=0;day<20&&!tile.Ready;day++){  // ↳ Nutzt reguläres Wachstum statt das Alter vorzugeben.
+            if(!v.Game.Wet(tile)&&v.S.Water.Need(tile)>0){var water=v.Order("water",site.At);Check(water.Ok,"Teilbelegung gießen · "+water.Message);Complete();}  // ↳ Verhindert Trockenstress während der Wachstumsprobe.
+            Check(v.Finish().Ok,"Wachstumsnacht der Punktsaat");  // ↳ Berechnet auch den individuellen Pflanzenzustand.
+            v=ValleyStore.Decode(ValleyStore.Encode(v));tile=v.F.Find(id)!;  // ↳ Wiederholt die Prüfung nach jeder Nacht am geladenen Bestand.
+            Check(v.History(tile)?.Shoots?.Length==12&&v.PlantPlaces(tile).SequenceEqual(points.Select(p=>p.Metres)),"Drei Pflanzenzustände mit bleibenden Wurzeln");  // ↳ Vier Zustandswerte gehören jeweils zu einer Pflanze.
+        }  // ↳ Ende der Wachstumsphase
+        int units=v.Game.HarvestUnits(tile),stock=v.Stock;  // ↳ Berücksichtigt den tatsächlichen Standort bei der Erntemenge.
+        Check(tile.Ready&&units>=1&&units<=limit&&v.Order("harvest",site.At).Ok,"Reife Teilernte abholen");Complete();  // ↳ Lässt die begrenzte Menge ins Lager bringen.
+        v=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Prüft den geräumten Bestand nach erneutem Laden.
+        Check(v.Stock==stock+units&&v.F.Find(id) is {Crop:"",SpotCount:0}&&v.F.Seeds[crop]==seeds-1,"Begrenzte Ernte ohne Restbelegung und Doppelverbrauch");  // ↳ Das Beet steht wieder für eine neue Kultur frei.
+        Console.WriteLine("OK PUNKTERNTE · Abbruch, Auftrag, sichere Punktlage, Wachstum und anteilige Ernte nach Laden");  // ↳ Meldet den vollständigen Kernweg.
+    }  // ↳ Ende von PointSeeds
+
     static void InkBeds(){  // ↳ Prüft die freien Konturen ohne Umweg über eine Maske oder das Meterraster.
         var v=Valley.Create(263);  // ↳ Beginnt mit einem freien Hof und vier Saatportionen Radieschen.
         var before=ValleyStore.Encode(v);  // ↳ Prüft später alle Ablehnungen gegen dieselben Ausgangsdaten.
@@ -94,6 +161,7 @@ public static class ShapeTests  // ↳ Definiert die Klasse ShapeTests
         Console.WriteLine("OK FEINPINSEL · 10 cm, 50 bis 4.096 Pixel, getrennte Inseln, Bodenbelegung, Laden und zwei Radieschen");  // ↳ Meldet nur die vollständig bestandene Probe.
     }  // ↳ Ende der Probe zur feinen Beetspur.
     internal static void FreeBeds(){  // ↳ Definiert die Aktion FreeBeds
+        PointSeeds();  // ↳ Prüft die begrenzte Ernte nach freier Einzelwahl.
         InkBeds();  // ↳ Prüft freie Konturen im gezielten und im vollständigen Kernlauf.
         FineBeds();  // ↳ Prüft feine Beetspuren auch im gezielten Lauf für Gartenformen.
         Cell[] corners=[new(0,0),new(6,0),new(6,2),new(2,2),new(2,6),new(0,6)];  // ↳ Initialisiert corners mit [new(0,0),new(6,0),new(6,2),new(2,2),new(2…

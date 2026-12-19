@@ -41,7 +41,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Employees take it on only when the owner hands it over. Its seed stays reserved while they hold it.
     IEnumerable<TaskOrder> StaffSowing=>S.Staff?.Crew.SelectMany(w=>w.Body.Jobs).Where(j=>j.Tool=="sow")??[];  // ↳ StaffSowing liefert S.Staff?.Crew… oder ersatzweise []
     TaskOrder? PlannedSowing(int site)=>Player.Jobs.Find(j=>j.Tool=="sow"&&j.Id==site)??StaffSowing.FirstOrDefault(j=>j.Id==site);  // ↳ PlannedSowing liefert Player.Jobs.Find(j… oder ersatzweise StaffSowing…
-    bool SowOpen(TaskOrder j)=>By(j.Id) is {Owner:0,Grows:true} site&&site.Door==j.Goal&&F.Find(j.Id) is {Crop:""}&&SeedAtHand(j);  // ↳ SowOpen liefert By(j.Id) is {Owner:0,Grows:true}…
+    bool SowOpen(TaskOrder j)=>j.SeedPoints==null&&j.SpotCount==0&&By(j.Id) is {Owner:0,Grows:true} site&&  // ↳ Punktsaat bleibt ein persönlicher Auftrag.
+        site.Door==j.Goal&&F.Find(j.Id) is {Crop:""}&&SeedAtHand(j);  // ↳ Für Reihen bleiben Ziel, Beet und Saatposten verbindlich.
     static string Beds(IReadOnlyList<int> ids)=>ids.Count==1?$"Beet {ids[0]}":$"den Beeten {string.Join(", ",ids)}";  // ↳ Beds liefert je nach ids.Count==1 entweder $"Beet {ids[0]}" oder $"den Beeten…
     public Worker? CanHolder=>S.Staff?.Crew.Find(w=>w.Body.Jobs.Any(j=>CanJob(j.Tool)));  // ↳ CanHolder liefert S.Staff?.Crew.Find(w=>w.Body.Jobs.Any(j…
     string? StaffCanBlock=>StaffClaim("fill",null,Player.Jobs);  // ↳ Bei eigenen Wasseraufträgen ohne Beet dieselbe Sperre und Rückmeldung wie am Brunnen verwenden.
@@ -246,7 +247,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 list.Add(new(tool,site.Id,StaffJobTitle(job),units,Claimant(tool,site.Id)){Kept=Kept(tool,site),Rank=rank,Why=why});  // ↳ Ergänzt new(tool,site.Id,StaffJobTitle… in list
             }  // ↳ Ende von Schleife über S.Sites.Where(s=>s.Owner=…
         // Planned sowings, the owner's own and those already handed over. Only the owner places them.
-        foreach(var j in Player.Jobs.Concat(StaffSowing).Where(j=>j.Tool=="sow"&&By(j.Id) is {Owner:0}).OrderBy(j=>j.Id))  // ↳ Verarbeitet jedes j aus Player.Jobs.Concat(StaffSowing).Where(j=>j…
+        foreach(var j in Player.Jobs.Concat(StaffSowing).Where(j=>j.Tool=="sow"&&j.SeedPoints==null&&By(j.Id) is {Owner:0}).OrderBy(j=>j.Id))  // ↳ In der Personalliste stehen nur übertragbare Aussaaten.
             list.Add(new("sow",j.Id,StaffJobTitle(j),0,Claimant("sow",j.Id)));  // ↳ Ergänzt new("sow",j.Id,StaffJobTitle(j)… in list
         // The most urgent first. The sort is stable, so the order of before holds within a level.
         return S.Staff is null or {Ranks:null,Pins:null,Waits:null}?list:list.OrderBy(t=>t.Rank).ToList();  // ↳ Liefert je nach S.Staff is null or… entweder list oder list.OrderBy(t=>t…
@@ -339,6 +340,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         string first=w.Name.Split(' ')[0],tool=job.Tool;  // ↳ Legt first, tool vom Typ string an
         int siteId=job.Id;  // ↳ Initialisiert siteId mit job.Id
         StaffQuote Refuse(string why,string code)=>new(w.Name,false,why,0,0,0,""){Code=code};  // ↳ Definiert die lokale Funktion Refuse
+        if(job.SeedPoints!=null||job.SpotCount!=0)return Refuse("Deine Punktsaat bleibt bei dir.","taken");  // ↳ Einzeln gewählte Pflanzstellen gehen auch bei direkter Zuteilung nicht ans Personal.
         if(!StaffJobOpen(job))return Refuse("Diese Aufgabe ist erledigt oder nicht mehr offen.","task");  // ↳ Liefert Refuse("Diese Aufgabe ist erledigt oder…, falls !StaffJobOpen(job)
         var need=Demand(tool);  // ↳ Initialisiert need mit Demand(tool)
         int level=Level(w,need.Field);  // ↳ Initialisiert level mit Level(w,need.Field)
@@ -436,7 +438,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var original=mine.ToList();  // ↳ Initialisiert original mit eine Liste aus mine
         var head=original.FirstOrDefault();  // ↳ Initialisiert head mit den ersten Treffer oder den Standardwert aus original
         bool begun=Player.Work>0;  // ↳ Initialisiert begun mit Player.Work>0
-        var offered=original.Skip(begun?1:0).Where(j=>StaffTools.Contains(j.Tool)).ToList();  // ↳ Initialisiert offered mit eine Liste aus original.Skip(begun?1:0).Where(j…
+        var offered=original.Skip(begun?1:0).Where(j=>StaffTools.Contains(j.Tool)&&j.SeedPoints==null).ToList();  // ↳ Hält Punktsaat und ihre Reservierung auch während einer Sammelübergabe beim Spieler.
         if(offered.Count==0)return No("In deiner Auftragsliste steht keine Arbeit, die Personal übernehmen kann.");  // ↳ Ruft No auf, falls offered.Count==0
         bool Spare(TaskOrder j)=>j.Tool=="fill"&&!(begun&&j==head);  // ↳ Definiert die lokale Funktion Spare
         // Take them out first, so that the watering can and the claim on each bed can change hands.
@@ -590,7 +592,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // so a reload never hands the same plan out twice.
     void Delegate(List<Worker> started){  // ↳ Definiert die Aktion Delegate
         if(Foreman is not {OnDuty:true} lead||F.Minutes>=lead.Until)return;  // ↳ Beendet den Aufruf, falls Foreman is not {OnDuty:true} lead||F…
-        bool Open(TaskOrder j)=>StaffTools.Contains(j.Tool);  // ↳ Definiert die lokale Funktion Open
+        bool Open(TaskOrder j)=>StaffTools.Contains(j.Tool)&&j.SeedPoints==null;  // ↳ Die Vorarbeit bezieht persönliche Punktsaat nicht in die automatische Verteilung ein.
         if(!Player.Jobs.Any(Open))return;  // ↳ Beendet den Aufruf, falls !Player.Jobs.Any(Open)
         var crew=(started.Contains(lead)?Crew.ToList():started).Where(w=>w.OnDuty&&F.Minutes<w.Until)  // ↳ Initialisiert crew mit eine Liste aus (started.Contains(lead)?Crew.ToList(…
             .OrderBy(w=>w==lead).ThenByDescending(w=>w.Until).ThenBy(w=>w.Key).ToList();  // ↳ Ergänzt die Argumente von (started.Contains(lead)?Crew…

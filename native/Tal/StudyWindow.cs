@@ -21,6 +21,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         referenceNames=references.Select(TrialName).ToArray();  // ↳ Setzt referenceNames auf ein Array aus references.Select(TrialName)
         SelectReference(0);  // ↳ Ruft SelectReference mit 0 auf
     }  // ↳ Ende von OpenStudies
+    static string TrialSpacing(Planting layout,int spots)=>spots>0?(spots==1?"1 Pflanzpunkt":$"{spots} Pflanzpunkte"):  // ↳ Frei gewählte Orte haben keinen gemeinsamen Reihenabstand.
+        $"{layout.PitchCm} × {layout.RowCm} cm";  // ↳ Die bisherigen Abstandswerte gelten für Reihen.
     static string TrialName(Tile t)=>$"{t.Definition.Name}   ·   Beet {t.Id}   ·   {t.X}, {t.Y} m";  // ↳ TrialName liefert $"{t.Definition.Name} · Beet {t.Id} · {t…
     void SelectReference(int i){  // ↳ Definiert die Aktion SelectReference
         studyA=i;studyB=0;  // ↳ Setzt studyA auf i
@@ -66,7 +68,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(label,x+24,381,554,20,Green,false,true);  // ↳ Ruft T auf
             Choice("trial."+label[0],x+22,407,568,options,idx,change,"Nur wachsende Beete derselben Kultur.");  // ↳ Ruft Choice auf
             var pattern=Planting.For(t);  // ↳ Initialisiert pattern mit Planting.For(t)
-            T($"{t.Age} Wachstumstage   ·   {pattern.PitchCm} × {pattern.RowCm} cm   ·   {pattern.Portions} × Saat",x+23,489,563,18,Ink);  // ↳ Ruft T auf
+            T($"{t.Age} Wachstumstage  ·  {TrialSpacing(pattern,t.SpotCount)}  ·  {pattern.Portions} × Saat",x+23,489,563,18,Ink);  // ↳ Zeigt vor dem Start nur die wirklich belegten Plätze und verbrauchten Portionen.
             T($"Feuchte {t.Soil.Moisture} %   ·   N {t.Soil.N}   ·   P {t.Soil.P}   ·   K {t.Soil.K}",x+23,533,562,17,Ink);  // ↳ Ruft T auf
             // Since lines differ in yield and pace, every comparison names the seed of its beds.
             if(Valley.SeedCrop(t.Crop)){  // ↳ Führt den Zweig aus, wenn Valley.SeedCrop(t.Crop)
@@ -123,13 +125,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string crop=Valley.Content.Goods[trial.Crop].Name;  // ↳ Initialisiert crop mit Valley.Content.Goods[trial.Crop].Name
         T($"{questions[(int)trial.Question]}    /    {crop}    /    Tag {trial.Day} bis "+(trial.Running?"heute":trial.Closed),166,202,1229,24,Ink,false,true);  // ↳ Ruft T auf
         void Plot(int x,string heading,TrialRow r,decimal value){  // ↳ Definiert die lokale Funktion Plot
-            var pattern=Planting.For(Valley.Content.Goods[trial.Crop],r.Density);  // ↳ Initialisiert pattern mit Planting.For(Valley.Content.Goods[trial…
+            var pattern=r.Layout(trial.Crop);  // ↳ Auch abgeschlossene Versuche zeigen die damalige Belegung des Felds.
             var harvest=r.Harvest;  // ↳ Initialisiert harvest mit r.Harvest
             bool available=V.By(r.Id)!=null;  // ↳ Initialisiert available mit V.By(r.Id)!=null
             Box(x,244,616,334,Pine,16);  // ↳ Ruft Box auf
             string seed=V.TrialSeed(trial,r);  // ↳ Initialisiert seed mit V.TrialSeed(trial,r)
             T($"{heading}   /   Beet {r.Id}   ·   "+(r.Roof?"unter Glas":"Freiland")+(seed==""?"":"   ·   "+seed),x+22,280,562,21,Milk,false,true);  // ↳ Ruft T auf
-            T($"Start   ·   Alter {r.Age} Tage   ·   {r.StartMoisture} % feucht   ·   {pattern.PitchCm} × {pattern.RowCm} cm",x+22,320,565,17,Sub);  // ↳ Ruft T auf
+            T($"Start  ·  {r.Age} Tage  ·  {r.StartMoisture} % feucht  ·  {TrialSpacing(pattern,r.SpotCount)}",x+22,320,565,17,Sub);  // ↳ Anzahl der gesetzten Punkte statt angenommener Reihenabstände.
             T($"{pattern.Portions} × Saat    ·    N {r.N}   P {r.P}   K {r.K}    ·    "+(r.Fed?"gedüngt":"ohne Dünger"),x+22,351,561,17,Sub);  // ↳ Ruft T auf
             T($"{Litres(r.Water)} gegossen   ·   davon {Litres(r.Automatic)} automatisch",x+22,388,564,18,Milk);  // ↳ Ruft T auf
             T(r.Untraced>0?$"{Litres(r.Untraced)} ohne Herkunft · Salzfracht unvollständig":$"{Fixed(r.Salt,3)} g Salze aus Gießwasser",x+22,417,564,16,Ice);  // ↳ Ruft T auf
@@ -146,14 +148,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             int units=b.Harvest!.Units-a.Harvest!.Units;  // ↳ Initialisiert units mit b.Harvest!.Units-a.Harvest!.Units
             string detail=trial.Question switch{  // ↳ Initialisiert detail mit den passenden Fall für trial.Question
                 TrialQuestion.Irrigation=>Fixed(b.Water-a.Water,1)+" l Gießwasser",  // ↳ Für TrialQuestion.Irrigation gilt Fixed(b.Water-a.Water,1)+" l Gießwasser"
-                TrialQuestion.Spacing=>(Planting.For(Valley.Content.Goods[trial.Crop],b.Density).Portions-Planting.For(Valley.Content.Goods[trial.Crop],a.Density).Portions)+" Saatportionen",  // ↳ Für TrialQuestion.Spacing gilt (Planting.For(Valley.Content.Goods[trial…
+                TrialQuestion.Spacing=>(b.Layout(trial.Crop).Portions-a.Layout(trial.Crop).Portions)+" × Saat",  // ↳ Vergleicht die wirklich benötigten Portionen beider Flächen.
                 TrialQuestion.Variety=>a.Ripe>0&&b.Ripe>0?$"{b.Ripe-a.Ripe} {(Math.Abs(b.Ripe-a.Ripe)==1?"Nacht":"Nächte")} bis zur Reife":"Reife nicht erfasst",  // ↳ Für TrialQuestion.Variety gilt je nach a.Ripe>0&&b.Ripe>0 entweder $"{b.Ripe-a.Ripe}… oder "Reife nicht…
                 _=>(b.DryDays-a.DryDays)+" Trockentage"  // ↳ Für _ gilt (b.DryDays-a.DryDays)+" Trockentage"
             };  // ↳ Ende von Bedingung trial.Completed
             message=$"B minus A    ·    {units} Stück    ·    {detail}    ·    {Euro.Show(trial.ValueB-trial.ValueA,true)} geschätzte Wertdifferenz an Tag {trial.Closed}. Beide Werte zum gleichen Dorfpreis, vor Kosten und ohne Verkauf.";  // ↳ Setzt message auf $"B minus A · {units} Stück · {detail} ·…
         }else message=trial.Running?"Beide Flächen wie gewünscht pflegen und ernten. Der Vergleich aktualisiert sich während der Arbeit. Du kannst jederzeit pausieren oder eine andere Tätigkeit wählen.":"Beobachtung ohne vollständiges Erntepaar beendet. Teilergebnisse bleiben zur Einsicht erhalten.";  // ↳ Ende von Bedingung trial.Completed
         Hint(message,168,621,1217,Ink,18,25);  // ↳ Ruft Hint auf
-        T(trial.SameStart?"Ein einzelner Versuch belegt noch keine Ursache. Wetter und Pflege können sich unterscheiden.":  // ↳ Ruft T auf
+        T(trial.A.SpotCount>0||trial.B.SpotCount>0?"Punktsaat im Vergleich. Beachte Pflanzenzahl, tatsächliche Abstände und Beetfläche bei der Auswertung.":  // ↳ Selbst gleiche Punktzahlen belegen keine übereinstimmenden Abstände.
+            trial.SameStart?"Ein einzelner Versuch belegt noch keine Ursache. Wetter und Pflege können sich unterscheiden.":  // ↳ Auch bei übereinstimmenden Startwerten können weitere Einflüsse wirken.
             !trial.SameSeed&&trial.Question!=TrialQuestion.Variety?"Die Beete tragen verschiedene Saat. Ihre Erbanlagen können das Ergebnis dieser Frage überlagern.":  // ↳ Verknüpft die Teilausdrücke mit &&
             "Abweichende Ausgangsbedingungen. Prüfe Alter, Boden und Abstand vor der Auswertung.",168,680,1212,16,Fade);  // ↳ Ergänzt die Argumente von T
         // A variety trial leads on to the book of its line, every other question to the water it measured.

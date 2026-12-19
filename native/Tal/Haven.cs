@@ -9,10 +9,10 @@ internal static partial class Haven  // ↳ Definiert die Klasse Haven
 {  // ↳ Beginn von Haven
     internal sealed record Entry(string Type,string Medium,string Use,string Setting,string Id,string[] Maps)  // ↳ Definiert den Datensatz Entry
     {  // ↳ Beginn von Entry
-        public string Channel(string role,bool high=false){  // ↳ Definiert Channel mit Rückgabetyp string
-            var choices=Maps.Where(m=>m.StartsWith(role+"_",StringComparison.Ordinal)).ToArray();  // ↳ Initialisiert choices mit ein Array aus Maps.Where(m=>m.StartsWith(role+"_"…
-            if(choices.Length==0)throw new InvalidDataException($"Karte fehlt {Id}/{role}");  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls choices.Length==0
-            return $"res://Surfaces/{Id}_{(high?choices[^1]:choices[0])}.jpg";  // ↳ Liefert $"res://Surfaces/{Id}_{(high?choices[^1…
+        public string Channel(string role,int scale=0){  // ↳ Wählt die Grundkarte oder eine ausdrücklich geforderte Auflösung.
+            var map=Maps.FirstOrDefault(m=>scale==0?m.StartsWith(role+"_",StringComparison.Ordinal):m==$"{role}_{scale}k");  // ↳ Weitere Auflösungen ändern die Wahl einer festen Stufe nicht.
+            if(map==null)throw new InvalidDataException($"Karte fehlt {Id}/{role} (Stufe {scale})");  // ↳ Meldet eine Lücke im Materialkatalog.
+            return $"res://Surfaces/{Id}_{map}.jpg";  // ↳ Verwendet die katalogisierte Datei.
         }  // ↳ Ende von Channel
         public string Panorama=>$"res://Haven/Sky/{Id}_{Maps.Single()}.hdr";  // ↳ Panorama liefert $"res://Haven/Sky/{Id}_{Maps.Single()}…
     }  // ↳ Ende von Entry
@@ -48,7 +48,7 @@ internal static partial class Haven  // ↳ Definiert die Klasse Haven
     // are attached in pairs only after both requests are complete.
     sealed class DetailPair(Entry entry)  // ↳ Definiert die Klasse DetailPair
     {  // ↳ Beginn von DetailPair
-        readonly MapFamily maps=new(entry.Channel("diff",true),entry.Channel("nor_gl",true));  // ↳ Initialisiert maps mit eine neue Instanz mit (entry.Channel("diff",true),entry.Channel…
+        readonly MapFamily maps=new(entry.Channel("diff",2),entry.Channel("nor_gl",2));  // ↳ Initialisiert maps mit eine neue Instanz mit (entry.Channel("diff",2),entry.Channel…
         readonly List<(WeakReference<ShaderMaterial> Target,string Slot)> bindings=[];  // ↳ Initialisiert bindings mit []
         void Apply(ShaderMaterial target,string slot){  // ↳ Definiert die Aktion Apply
             var basic=SurfaceSet.Load(entry.Id);  // ↳ Initialisiert basic mit SurfaceSet.Load(entry.Id)

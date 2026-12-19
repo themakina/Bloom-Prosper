@@ -54,6 +54,14 @@ Test("Acht Arten mit allen Erntezyklen, Wassermangel und Boden",()=>{  // ↳ Ru
         Check(t.Crop==""&&g.S.Amount(k)==c.Yield*c.Cycles&&t.Soil.N<70,k);  // ↳ Prüft t.Crop==""&&g.S.Amount(k)==c…
     }  // ↳ Ende von anonyme Funktion
 });  // ↳ Ende von anonyme Funktion
+Test("Pflanzenzahl im Kernformat",()=>{  // ↳ Schützt das eigenständige Profilformat ohne Tal-Koordinaten.
+    var farm=new Game().S;var bed=farm.Find(11)!;  // ↳ Nutzt das bepflanzte Startbeet und die unveränderten Katalogdaten.
+    bed.SpotCount=1;Check(Saves.Decode(Saves.Encode(farm)).Find(11)!.SpotCount==1,"Ein gültiger Pflanzpunkt");  // ↳ Erhält die tatsächlich belegte Zahl beim Laden.
+    foreach(int wrong in new[]{-1,int.MaxValue}){  // ↳ Beide Grenzverletzungen müssen schon bei der Prüfung auffallen.
+        bed.SpotCount=wrong;Reject(()=>Saves.Validate(farm));  // ↳ Kein ungültiger Wert darf bis zur Wachstumsregel gelangen.
+    }  // ↳ Ende der ungültigen Zahlen.
+    bed.SpotCount=1;bed.Density=1;Reject(()=>Saves.Validate(farm));  // ↳ Punktsaat darf keinen zusätzlichen Dichtebonus erhalten.
+});  // ↳ Ende der unabhängigen Kernprobe.
 Test("Saat, Gruppe und Rückgängig nach einem Neustart",()=>{  // ↳ Ruft Test auf
     var g=new Game();int[] ids=[11,12,13];  // ↳ Initialisiert g mit ein neues Objekt vom Typ Game
     Atomic(g,()=>g.Move(ids,new(-78,0)));  // ↳ Ruft Atomic auf

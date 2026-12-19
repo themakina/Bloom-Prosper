@@ -4,6 +4,21 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
+    void CheckSoilSet(int scale){  // ↳ Prüft die ausgewählte Auflösung an sämtlichen Feuchtestufen der Beete.
+        var soil=Crops.Loam;  // ↳ Ermittelt den tatsächlich verwendeten Satz.
+        void Check(string slot,string role,Texture2D? map,int size){  // ↳ Vergleicht Karte, Format und Shaderbindung unabhängig von der Reihenfolge des Ladevorgangs.
+            string path=$"res://Surfaces/farm_soil_{role}_{size}k.jpg";  // ↳ Erwartet die konkrete Aufnahme des jeweiligen Kanals.
+            Must(map!=null&&map.ResourcePath==path&&map.GetWidth()==size*1024&&map.GetHeight()==size*1024,"Bodenkarte "+path);  // ↳ Schließt vertauschte gleich große Karten aus.
+            for(int i=0;i<=100;i++)  // ↳ Prüft auch bereits vor dem Wechsel erzeugte Materialien.
+                Must(Crops.FieldSkin(i).GetShaderParameter("soil_"+slot).As<Texture2D>()==map,$"Bodenbindung {slot} bei {i} Prozent");  // ↳ Keine Feuchtestufe darf eine frühere Karte behalten.
+        }  // ↳ Ende der Kanalprüfung
+        int extra=scale==4?4:1;  // ↳ Hoch nutzt die Grundkarten für Rauheit, Abschattung und Relief.
+        Check("colour","diff",soil.Colour,scale);  // ↳ Prüft die Farbe.
+        Check("normal","nor_gl",soil.Normal,scale);  // ↳ Prüft die Normalen.
+        Check("rough","rough",soil.Roughness,extra);  // ↳ Prüft die Rauheit.
+        Check("occlusion","ao",soil.Occlusion,extra);  // ↳ Prüft die Abschattung.
+        Check("relief","disp",soil.Height,extra);  // ↳ Prüft das Höhenprofil.
+    }  // ↳ Ende von CheckSoilSet
     IEnumerable<int> GraphicsChecks()  // ↳ Definiert GraphicsChecks mit Rückgabetyp IEnumerable<int>
     {  // ↳ Beginn von GraphicsChecks
         SolarChecks();  // ↳ Ruft SolarChecks auf
@@ -51,16 +66,23 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Must(World.DepthPass==(level!=0&&!Graphics.ScaledGl),"Profil und Tiefenkopie "+level);  // ↳ Prüft World.DepthPass==(level!…
             Must(ValleyStore.Encode(V).SequenceEqual(before),"Grafik änderte den Hof");  // ↳ Prüft „Grafik änderte den Hof“
         }  // ↳ Ende von Schleife über VisualSettings.DisplayOrder
-        for(int i=0;i<60&&Crops.Loam.Height?.GetWidth()!=4096;i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<60&&Crops.Loam.Height?.GetWidth()!=4096
-        Must(Crops.Loam.Colour.GetWidth()==2048&&Crops.Loam.Normal.GetWidth()==2048&&  // ↳ Prüft „Ultra+ Bodenauflösung“
-            Crops.FieldSkin(76).GetShaderParameter("soil_relief").As<Texture2D>().GetWidth()==4096,"Ultra+ Bodenauflösung");  // ↳ Verknüpft die Teilausdrücke mit ==
+        for(int i=0;i<300&&Crops.SoilPending;i++)yield return 0;  // ↳ Wartet auf beide Kartensätze einschließlich der 4K-Dateien.
+        Must(!Crops.SoilPending,"Bodenkarten vollständig geladen");  // ↳ Verlangt den Abschluss innerhalb der Prüffrist.
+        CheckSoilSet(4);  // ↳ Prüft den kompletten Bodensatz auf der höchsten Stufe.
         for(int i=0;i<144&&!Haven.Fine;i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<144&&!Haven.Fine
         Must(Haven.Fine&&Lanes.GravelDetail(2048),"2K-Wiese, Laub, Rinde, Holz, Auslauf und Schotter");  // ↳ Prüft „2K-Wiese, Laub, Rinde, Holz, Auslauf und Schotter“
-        Crops.SoilQuality(2,2);  // ↳ Ruft Crops.SoilQuality auf
-        Must(Crops.Loam.Colour.GetWidth()==2048&&Crops.Loam.Height?.GetWidth()==1024,  // ↳ Prüft „Ausschließlich die 4K-Karte freigeben“
-            "Ausschließlich die 4K-Karte freigeben");  // ↳ Übergibt "Ausschließlich die 4K-Karte freigeben"
-        Crops.SoilQuality(3,3); // Return to medium before the request can complete.  // ↳ Ruft Crops.SoilQuality auf
-        Hit("Grafik 1");yield return 0;  // ↳ Löst „Grafik 1“ im Test aus
+        Crops.SoilQuality(2,2);  // ↳ Schaltet auf Hoch zurück.
+        CheckSoilSet(2);  // ↳ Prüft, dass alle fünf großen Karten ersetzt wurden.
+        Crops.SoilQuality(3,2);  // ↳ Nur die Texturstufe ist maximal.
+        CheckSoilSet(2);  // ↳ Ohne höchste Detailstufe bleibt es bei Hoch.
+        Crops.SoilQuality(2,3);  // ↳ Nur die Detailstufe ist maximal.
+        CheckSoilSet(2);  // ↳ Auch diese Wahl fordert kein 4K-Material an.
+        Crops.SoilQuality(3,3);  // ↳ Fordert erneut alle fünf Karten an.
+        Hit("Grafik 1");yield return 0;  // ↳ Wechselt vor dem nächsten Abruf auf Mittel zurück.
+        CheckSoilSet(1);  // ↳ Schon die erste Darstellung muss alle Grundkarten verwenden.
+        for(int i=0;i<300&&Crops.SoilPending;i++)yield return 0;  // ↳ Lässt noch laufende Ladevorgänge abschließen.
+        Must(!Crops.SoilPending,"Bodenanfragen nach dem Wechsel beendet");  // ↳ Verhindert einen Erfolg vor einer möglichen verspäteten Übernahme.
+        CheckSoilSet(1);  // ↳ Prüft nach dem Abschluss erneut sämtliche Bindungen.
         Must(!Haven.Fine&&Lanes.GravelDetail(1024),"Nahkarten freigegeben");  // ↳ Prüft „Nahkarten freigegeben“
         Must(Crops.Loam==SurfaceSet.Load("farm_soil")&&  // ↳ Prüft „Standardkarten nach Profilwechsel“
             Crops.FieldSkin(76).GetShaderParameter("soil_relief").As<Texture2D>().GetWidth()==1024,  // ↳ Verknüpft die Teilausdrücke mit ==
@@ -71,6 +93,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             GD.Print("OK HIMMELSKARTEN · BPTC, drei HDR-Karten, gemeinsames Licht und Spiegelungen");  // ↳ Gibt "OK HIMMELSKARTEN · BPTC, drei… aus
         }  // ↳ Ende von Bedingung WorldView.PanoramaSupport
         GD.Print("OK BODENKARTEN · 2K Farbe und Normalen, 4K Höhenprofil, zurück zu 1K");  // ↳ Gibt "OK BODENKARTEN · 2K Farbe und… aus
+        GD.Print("OK BODENDETAIL · 5 Karten gemeinsam in 4K · Profilwechsel ohne Restbindung");  // ↳ Bestätigt die vollständige Umschaltung an allen Beeten.
         var defaults=Graphics.Copy();  // ↳ Initialisiert defaults mit Graphics.Copy()
         for(int i=0;i<defaults.Length;i++)  // ↳ Wiederholt den Schritt, solange i<defaults.Length
         {  // ↳ Beginn von Zählschleife

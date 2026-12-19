@@ -53,6 +53,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             "roots"=>Fruit(j.Id) is not {Moisture:<4},  // ↳ Für "roots" gilt Fruit(j.Id) is not {Moisture:<4}
             "pick"=>Fruit(j.Id) is not {Fruit:>0},  // ↳ Für "pick" gilt Fruit(j.Id) is not {Fruit:>0}
             "cook" or "jar"=>!ValidKitchen(j),  // ↳ Für "cook" or "jar" gilt !ValidKitchen(j)
+            "dandelion"=>!ValidGardenWork(j),  // ↳ Schnee oder veränderter Bewuchs können die Ernte vor der Ankunft verhindern.
             "snack"=>!ValidBreak(j),  // ↳ Für "snack" gilt !ValidBreak(j)
             _=>j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal)&&!ValidPoultry(j)  // ↳ Für _ gilt j.Tool.StartsWith("fish_",StringComparison…
         };  // ↳ Ende von Obsolete

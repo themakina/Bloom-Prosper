@@ -26,7 +26,12 @@ public sealed class Desk  // ↳ Definiert die Klasse Desk
     public int Dock{get;set;}=1;  // ↳ Definiert die Eigenschaft Dock vom Typ int
     public string Favourite{get;set;}="terrain";  // ↳ Definiert die Eigenschaft Favourite vom Typ string
     public Dictionary<string,long> Keys{get;set;}=new();  // ↳ Definiert die Eigenschaft Keys vom Typ Dictionary<string,long>
+    public int RowDensity{get;set;}  // ↳ Wählt für neue Reihensaaten dieses Profils die normale Dichte, wenn kein Wert gespeichert ist.
+    public Dictionary<string,int> SeedOverrides{get;set;}=new();  // ↳ Speichert nur ausdrücklich abweichend gewählte Kulturen.
+    public int SeedDensity(string crop)=>SeedOverrides.GetValueOrDefault(crop,RowDensity);  // ↳ Eine persönliche Kulturvorgabe hat Vorrang vor der gemeinsamen Einstellung.
     public void Clamp(){  // ↳ Definiert die Aktion Clamp
+        if(RowDensity is < -1 or >1)RowDensity=0;  // ↳ Ungültige Profildaten führen zur normalen Aussaat.
+        SeedOverrides=(SeedOverrides??new()).Where(p=>p.Value is >=-1 and <=1&&Valley.Content.Crop(p.Key)).ToDictionary();  // ↳ Übernimmt nur vorhandene Kulturen und zulässige Reihenmuster.
         HudSize=Math.Clamp(HudSize,80,100);  // ↳ Setzt HudSize auf den begrenzten Wert aus (HudSize,80,100)
         Size=Math.Clamp(Size,80,113);Text=Math.Clamp(Text,90,120);  // ↳ Setzt Size auf den begrenzten Wert aus (Size,80,113)
         Opacity=Math.Clamp(Opacity,75,100);Overlay=Math.Clamp(Overlay,20,100);  // ↳ Setzt Opacity auf den begrenzten Wert aus (Opacity,75,100)

@@ -5,8 +5,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Landscape  // ↳ Definiert die Klasse Landscape
 {  // ↳ Beginn von Landscape
-    // Place a shorter layer on the open side of a boundary. Scan only when
-    // occupied cells or the terrain change. The alpha channel is water only.
+    // Nur kurze Gräser folgen Kanten. Blüten stehen unabhängig von Wegen und Beeten auf freien Wiesenmetern.
     uint borderSeed;  // ↳ Legt borderSeed vom Typ uint an
     MultiMesh fringeMesh=null!;  // ↳ Initialisiert fringeMesh mit null!
     const int Lavender=4;  // ↳ Initialisiert Lavender mit 4
@@ -45,53 +44,29 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
             if(mask[i]!=nextMask[i]||mask[i+1]!=nextMask[i+1]||mask[i+2]!=nextMask[i+2])return true;  // ↳ Liefert true, falls mask[i]!=nextMask[i]||mask[i+1]!…
         return false;  // ↳ Liefert false
     }  // ↳ Ende von EdgesChanged
+    void ScatterFlowers(int x,int z){  // ↳ Bestimmt je Wiesenmeter eine dauerhafte Wurzelposition unabhängig von angrenzenden Bauten.
+        if(density<1||!flowersHere[Index(x,z)])return;  // ↳ Hält gemähte Zellen und die kleinste Detailstufe frei von großen Blüten.
+        float share=density switch{1=>.036f,2=>.056f,_=>.078f};  // ↳ Höhere Dichten ergänzen Gruppen ohne bestehende Wurzeln zu verschieben.
+        uint seed=borderSeed+467;  // ↳ Verwendet eine eigene Folge für Blüten statt der Nachbarschaft des Grasrands.
+        float pick=Hash(x,z,seed);  // ↳ Gibt jeder Position eine feste Rangfolge für alle Darstellungsstufen.
+        if(pick>=share*1.8f)return;  // ↳ Berechnet das Umgebungsrauschen nur an möglichen Wuchsstellen.
+        float patch=Noise(x*.214f,z*.214f,seed+7);  // ↳ Wechselt zwischen lockeren Flecken und nahezu blütenfreien Wiesen.
+        if(pick>=share*(.2f+1.6f*Ramp(.25f,.75f,patch)))return;  // ↳ Lässt auch innerhalb günstiger Flecken unregelmäßige Abstände.
+        int species=(int)(Hash(x,z,seed+13)*wildflowers.Length);  // ↳ Mischt alle fünf Wiesenformen nach ihrem dauerhaften Standort.
+        float px=x+.21f+.58f*Hash(x,z,seed+19),pz=z+.21f+.58f*Hash(x,z,seed+23);  // ↳ Löst die Wurzeln von der Gittermitte und hält sie in derselben Mähzelle.
+        float size=.64f+.39f*Hash(x,z,seed+29),rise=size*(.81f+.45f*Hash(x,z,seed+31));  // ↳ Variiert Wuchs und Höhe von Gruppe zu Gruppe.
+        var spin=new Basis(Up,Hash(x,z,seed+37)*Tau).Scaled(new(size,rise,size));  // ↳ Vermeidet gleich ausgerichtete Blütenstände.
+        wildflowers[species].Poses.Add(new(spin,new(px,(float)(shown?.Sample(px,pz)??0),pz)));  // ↳ Folgt beim Versetzen des Bodens der tatsächlichen Geländehöhe.
+    }  // ↳ Ende der Wiesenverteilung.
     void GrowEdges(){  // ↳ Definiert die Aktion GrowEdges
         if(fringeMesh==null)return;  // ↳ Beendet den Aufruf, falls fringeMesh==null
         List<Transform3D> tufts=[];  // ↳ Initialisiert tufts mit []
         foreach(var group in wildflowers)group.Poses.Clear();  // ↳ Verarbeitet jedes group aus wildflowers
-        bool drift;  // ↳ Legt drift vom Typ bool an
         void Run(int x,int z,int dx,int dz){  // ↳ Definiert die lokale Funktion Run
             if(OpenCell(x+dx,z+dz))return;  // ↳ Beendet den Aufruf, falls OpenCell(x+dx,z+dz)
             uint key=borderSeed+(uint)((dx+2*dz+3)*79);  // ↳ Initialisiert key mit borderSeed+(uint)((dx+2*dz+3)*79)
             float strength=Hash(x,z,key+13);  // ↳ Initialisiert strength mit Hash(x,z,key+13)
-            // Follow the open side of existing beds and walls. The path mask
-            // has priority at every doorway. Denser profiles add smaller companions.
-            int neighbour=Index(x+dx,z+dz);  // ↳ Initialisiert neighbour mit Index(x+dx,z+dz)
-            if((nextMask[neighbour]==0||strength>.68f)&&strength>.15f&&density>0){  // ↳ Führt den Zweig aus, wenn (nextMask[neighbour]==0||strength>.68f…
-                float tint=Noise(x*.274f,z*.274f,key+53)+.29f*(Hash(x,z,key+29)-.5f);  // ↳ Initialisiert tint mit Noise(x*.274f,z*.274f,key+53)+.29f*(Hash(x…
-                int form=tint<.302f?0:tint<.582f?1:2;  // ↳ Initialisiert form mit je nach tint<.302f entweder 0 oder tint<.582f?1:2
-                int groups=1+(density>=2&&strength>.39f?1:0)+(density==3&&strength>.64f?1:0);  // ↳ Initialisiert groups mit 1+(density>=2&&strength>.39f?1:0)+(density…
-                for(int j=0;j<groups;j++){  // ↳ Wiederholt den Schritt, solange j<groups
-                    float along=(Hash(x,z,key+(uint)j+19)*.33f-.31f)+j*.186f;  // ↳ Initialisiert along mit (Hash(x,z,key+(uint)j+19)*.33f-.31f)+j*…
-                    float offset=.113f+Hash(x,z,key+(uint)j+27)*.178f;  // ↳ Initialisiert offset mit .113f+Hash(x,z,key+(uint)j+27)*.178f
-                    float px=x+.5f+dx*offset+dz*along,pz=z+.5f+dz*offset-dx*along;  // ↳ Legt px, pz vom Typ float an
-                    float size=(.76f+.48f*Hash(x,z,key+(uint)j+29))*(j==0?1:.73f);  // ↳ Initialisiert size mit (.76f+.48f*Hash(x,z,key+(uint)j+29))*(j=…
-                    float rise=(.791f+.87f*strength)*size;  // ↳ Initialisiert rise mit (.791f+.87f*strength)*size
-                    var spin=new Basis(Up,Hash(x,z,key+(uint)j+31)*Tau).Scaled(new(size,rise,size));  // ↳ Initialisiert spin mit new Basis(Up,Hash(x,z,key+(uint)j+31)*Tau)…
-                    int group=j>0&&strength>.57f?(form+1)%3:form;  // ↳ Initialisiert group mit je nach j>0&&strength>.57f entweder (form+1)%3 oder form
-                    if(group==1&&Hash(x,z,key+59)>.49f)group=3;  // ↳ Setzt group auf 3, falls group==1&&Hash(x,z,key+59)>.49f
-                    wildflowers[group].Poses.Add(new(spin,new(px,(float)(shown?.Sample(px,pz)??0),pz)));  // ↳ Ergänzt new(spin,new(px,(float)(shown?… in wildflowers[group].Poses
-                }  // ↳ Ende von Zählschleife
-                // One outer patch per free cell, even where several borders
-                // meet. Coarse noise repeats the colour along the verge. The
-                // extra row faces the meadow, away from the path or bed.
-                if(!drift&&strength>.37f){  // ↳ Führt den Zweig aus, wenn !drift&&strength>.37f
-                    drift=true;  // ↳ Setzt drift auf true
-                    float hue=Noise(x*.21f,z*.21f,borderSeed+167);  // ↳ Initialisiert hue mit Noise(x*.21f,z*.21f,borderSeed+167)
-                    int accent=hue<.36f?0:hue>.64f?1:Lavender;  // ↳ Initialisiert accent mit je nach hue<.36f entweder 0 oder hue>.64f?1:Lavend…
-                    int companions=density>=2&&strength>.72f?2:1;  // ↳ Initialisiert companions mit je nach density>=2&&strength>.72f entweder 2 oder 1
-                    for(int j=0;j<companions;j++){  // ↳ Wiederholt den Schritt, solange j<companions
-                        uint k=key+83+(uint)j*7;  // ↳ Initialisiert k mit key+83+(uint)j*7
-                        float along=(j==0?1:-1)*(.167f+.117f*Hash(x,z,k));  // ↳ Initialisiert along mit (j==0?1:-1)*(.167f+.117f*Hash(x,z,k))
-                        float offset=-.12f+.135f*Hash(x,z,k+1);  // ↳ Initialisiert offset mit -.12f+.135f*Hash(x,z,k+1)
-                        float px=x+.5f+dx*offset+dz*along,pz=z+.5f+dz*offset-dx*along;  // ↳ Legt px, pz vom Typ float an
-                        float size=(j==0?.79f:.61f)+.21f*Hash(x,z,k+2);  // ↳ Initialisiert size mit (j==0?.79f:.61f)+.21f*Hash(x,z,k+2)
-                        var spin=new Basis(Up,Hash(x,z,k+3)*Tau).Scaled(new(size,size*(.86f+.36f*strength),size));  // ↳ Initialisiert spin mit new Basis(Up,Hash(x,z,k+3)*Tau).Scaled(new…
-                        int species=j==0?accent:hue<.5f?1:0;  // ↳ Initialisiert species mit je nach j==0 entweder accent oder hue<.5f?1:0
-                        wildflowers[species].Poses.Add(new(spin,new(px,(float)(shown?.Sample(px,pz)??0),pz)));  // ↳ Ergänzt new(spin,new(px,(float)(shown?… in wildflowers[species]…
-                    }  // ↳ Ende von Zählschleife
-                }  // ↳ Ende von Bedingung !drift&&strength>.37f
-            }  // ↳ Ende von Bedingung (nextMask[neighbour]=…
+            // Nur niedrige Gräser schließen die offene Kante zum Nachbarfeld.
             int steps=density switch{0=>1,1=>2,2=>3,_=>4};  // ↳ Initialisiert steps mit den passenden Fall für density
             for(int i=0;i<steps;i++){  // ↳ Wiederholt den Schritt, solange i<steps
                 uint k=key+(uint)(i*11);  // ↳ Initialisiert k mit key+(uint)(i*11)
@@ -108,7 +83,7 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
         }  // ↳ Ende von Run
         for(int z=-Border;z<Border;z++)for(int x=-Border;x<Border;x++){  // ↳ Wiederholt den Schritt, solange z<Border
             if(!OpenCell(x,z))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !OpenCell(x,z)
-            drift=false;  // ↳ Setzt drift auf false
+            ScatterFlowers(x,z);  // ↳ Prüft die Wiese einmal pro freiem Meter vor der Suche nach Grasrändern.
             Run(x,z,-1,0);Run(x,z,1,0);Run(x,z,0,-1);Run(x,z,0,1);  // ↳ Ruft Run auf
         }  // ↳ Ende von Zählschleife
         if(fringeMesh.InstanceCount<tufts.Count)fringeMesh.InstanceCount=tufts.Count+128;  // ↳ Setzt fringeMesh.InstanceCount auf tufts.Count+128, falls fringeMesh.InstanceCount<tufts.Count

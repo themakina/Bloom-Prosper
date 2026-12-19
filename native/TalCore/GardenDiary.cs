@@ -63,6 +63,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     internal static void CheckDiary(State s){  // ↳ Definiert die Aktion CheckDiary
         var d=s.Diary!;  // ↳ Initialisiert d mit s.Diary!
         if(d.Nature!=null&&!d.Nature.Valid(s))throw new InvalidDataException("Vegetationsdaten beschädigt.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls d.Nature!=null&&!d.Nature.Valid(s)
+        if(s.Farm.Tiles.Any(t=>t.SpotCount!=0&&d.Nature?.Beds.ContainsKey(t.Id)!=true))  // ↳ Frei gesetzte Pflanzen benötigen auch dann einen Verlauf, wenn der übrige Hof keine Naturdaten hat.
+            throw new InvalidDataException("Setzpunkte im Pflanzenverlauf fehlen.");  // ↳ Verhindert unbemerkten Ersatz durch Standardreihen.
         if(d.Morning is {Valid:false})throw new InvalidDataException("Ungültiges Profil für die Morgenrunde.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls d.Morning is {Valid:false}
         if(d.Trials!=null&&!d.Trials.Valid(s))throw new InvalidDataException("Versuchsarchiv ungültig.");  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls d.Trials!=null&&!d.Trials.Valid(s)
         if(d.Sowing is {} plan&&!plan.Valid(s.Farm.Next))throw new InvalidDataException("Ungültiger Aussaatentwurf.");  // ↳ Eine später vereinte oder belegte Fläche bleibt als gesperrter Entwurf lesbar.
@@ -163,6 +165,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // The seed carrier gives as many portions as it would have borne units.
     // Each run is one family: a new line, or more seed of a line that breeds true.
     static void ClearPlant(Tile t){  // ↳ Definiert die Aktion ClearPlant
+        t.SpotCount=0;  // ↳ Räumt beim Umbruch und bei der Saatguternte auch die frühere Punktanzahl ab.
         t.Last=t.Crop;t.Crop="";t.RemainingCrop=t.PickedCrop=0;t.Round=t.Age=t.Density=t.Ripening=t.Exposure=t.Care=0;  // ↳ Setzt t.Last auf t.Crop
         t.Water=t.Feed=t.Weed=t.Soil.Deficit=false;  // ↳ Setzt t.Water auf t.Feed=t.Weed=t.Soil.Deficit=false
     }  // ↳ Ende von ClearPlant

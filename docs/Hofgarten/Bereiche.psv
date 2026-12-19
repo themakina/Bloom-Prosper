@@ -62,6 +62,8 @@
 102|Client|native/Tal|Person Wardrobe FieldMotion HandContact WaterMotion
 102 035 030|Client|native/Tal|WorkView
 031 024 030|Client|native/Tal|Planner
+031|Client|native/Tal|PointSeeds SeedDensity
+046 101|Client|native/Tal|Dandelions
 037|Client|native/Tal|PlantBook
 006|Szenario|native/Tal|Schaugarten.bloomtal
 006 030|Szenario|native/Tal|ReferenceFarm
@@ -224,9 +226,9 @@
 070|Client|native/Tal|RecipeWindow
 070|Client|native/Tal|KitchenPlanWindow
 070|Kern|native/TalCore|KitchenPlan
-031|Kern|native/TalCore|PlantPlaces RootSpace
+031|Kern|native/TalCore|PlantPlaces RootSpace PointSowing
 031|Client|native/Tal|PlantPlaceWindow
-031 032|Clienttest|native/Tal|PlantPlaceChecks RootSpaceChecks
+031 032|Clienttest|native/Tal|PlantPlaceChecks RootSpaceChecks PointSeedChecks
 070 034|Clienttest|native/Tal|KitchenPlanChecks
 137 136|Kern|native/TalCore|Counsel Readiness
 064|Kern|native/TalCore|DispatchAdvice

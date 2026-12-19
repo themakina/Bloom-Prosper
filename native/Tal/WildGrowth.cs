@@ -125,6 +125,7 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
     {  // ↳ Beginn von RefreshBrush
         coverDay=v.CoverRevision;  // ↳ Setzt coverDay auf v.CoverRevision
         RefreshFerns(v);  // ↳ Ruft RefreshFerns mit v auf
+        RefreshDandelions(v);  // ↳ Gleicht alle sammelbaren Löwenzahnrosetten auch bei niedriger Grasdichte ab.
         foreach(var group in thickets.Values)group.Poses.Clear();  // ↳ Verarbeitet jedes group aus thickets.Values
         if(v.Diary.Nature?.Land is {} field){  // ↳ Führt den Zweig aus, wenn v.Diary.Nature?.Land is {} field
             for(int i=0;i<Span*Span;i++){  // ↳ Wiederholt den Schritt, solange i<Span*Span

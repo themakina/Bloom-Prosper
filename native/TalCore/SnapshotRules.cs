@@ -86,7 +86,12 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                 (s.Water.Reserve == 0 && s.Water.Program==null || s.Sites.Any(x => x.Kind == "pump")), "Regenstation");  // ↳ Ergänzt die Argumente von Require
         Require(s.Plans==null||s.Plans.Count is >0 and <=Blueprint.Limit&&s.Plans.All(item=>item is {Valid:true}),"Bauphasen");  // ↳ Prüft „Bauphasen“
         Require(Valley.ValidSections(s),"Vollständige Mischbeete");  // ↳ Prüft „Vollständige Mischbeete“
-        foreach(var t in f.Tiles)t.SquareMetres=sites[t.Id].Form?.Area??4;  // ↳ Verarbeitet jedes t aus f.Tiles
+        foreach(var t in f.Tiles){  // ↳ Prüft die Punktzahl vor allen Berechnungen mit dem geladenen Pflanzmuster.
+            var site=sites[t.Id];t.SquareMetres=site.Form?.Area??4;  // ↳ Die Beetkontur gibt die tatsächliche Fläche vor.
+            Require(t.SpotCount==0||t.SpotCount>0&&site is {Kind:"bed",Owner:0}&&t.Density==0&&Valley.Content.Crop(t.Crop)&&  // ↳ Leere Beete, fremde Flächen und Gewächshäuser tragen keine Punktsaat.
+                t.SpotCount<=Planting.For(Valley.Content.Goods[t.Crop]).On(t.SquareMetres).Plants&&  // ↳ Ermittelt die Höchstzahl vor der Bindung des geladenen Hofkatalogs.
+                s.Diary?.Nature?.Beds.GetValueOrDefault(t.Id)?.Positions?.Count==t.SpotCount,"Punktsaat im Beet");  // ↳ Jeder gesetzte Punkt braucht einen gespeicherten Wurzelort.
+        }  // ↳ Anschließend können auch die Pflanzenchroniken sicher geprüft werden.
         ValidateFarm(f, s, sites);  // ↳ Ruft ValidateFarm auf
 
         var valley = new Valley(s, applyWeather: loading);  // ↳ Initialisiert valley mit ein neues Objekt vom Typ Valley
@@ -162,7 +167,8 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                     t.Soil.P is >= 0 and <= 100 && t.Soil.K is >= 0 and <= 100 &&  // ↳ Ergänzt die Argumente von Require
                     t.Soil.ValidMoisture, "Beet und Boden");  // ↳ Ergänzt die Argumente von Require
             Require(t.RemainingCrop==0&&t.PickedCrop==0||t.SquareMetres>4&&book.Crop(t.Crop)&&t.Age>=book.Goods[t.Crop].Days&&  // ↳ Prüft „Teilernten“
-                t.RemainingCrop>0&&t.PickedCrop>0&&(long)t.RemainingCrop+t.PickedCrop<=Planting.For(book.Goods[t.Crop],1).On(t.SquareMetres).Yield+Valley.YieldRoom(t.Crop),"Teilernten");  // ↳ Verknüpft die Teilausdrücke mit >
+                t.RemainingCrop>0&&t.PickedCrop>0&&(long)t.RemainingCrop+t.PickedCrop<=  // ↳ Bereits geerntete und noch stehende Mengen teilen sich dieselbe Obergrenze.
+                Planting.For(book.Goods[t.Crop],t.SpotCount>0?0:1).On(t.SquareMetres).WithSpots(t.SpotCount).Yield+Valley.YieldRoom(t.Crop),"Teilernten");  // ↳ Bei Punktsaat begrenzen die tatsächlich gesetzten Pflanzen die Teilernte.
             Require(t.Exposure is >=0 and <=2&&(t.Crop!=""||t.Exposure==0),"Standortbelastung");  // ↳ Prüft „Standortbelastung“
             Require(Planting.Valid(t.Density) && (t.Crop!=""||t.Density==0),"Pflanzabstand");  // ↳ Prüft „Pflanzabstand“
             Require(t.Crop == "" ? t.Age == 0 && t.Round == 0 : book.Crop(t.Crop) &&  // ↳ Prüft „Kultur“
@@ -261,6 +267,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
             Require(a.Jobs.All(j=>!j.RegionalPrice||j.Request==0&&(i<2?j.Tool=="sell"&&j.Cents:j.Tool=="meet"&&v.Trip==null)),"Regionale Preiszusage");  // ↳ Lässt die neue Preisart nur für die beiden Seiten eines Centverkaufs zu.
             Require(a.Jobs.All(j=>j.TreeSpot==null||i==0&&j.Tool=="plant"),"Baumstandort ohne Pflanzauftrag");  // ↳ Nur die eigene Pflanzung darf einen Stammort tragen.
             Require(a.Jobs.All(j=>j.SeedUnits==0||j.Tool=="sow"&&j.SeedUnits>0),"Saatmenge");  // ↳ Prüft „Saatmenge“
+            Require(a.Jobs.All(j=>j.SeedPoints==null&&j.SpotCount==0||i==0&&v.ValidPointOrder(j)),"Punktsaat im Auftrag");  // ↳ Auch vor Sonderfällen wie Lieferung oder Besuch sind fremde Pflanzpunkte unzulässig.
             Require(a.Jobs.All(j=>!j.CutBack||i==0&&j.Tool=="harvest"&&Bloom.Game.PerennialHerb(j.K)&&v.F.Find(j.Id)?.Crop==j.K),"Rückschnitt");  // ↳ Prüft „Rückschnitt“
             Require(a.Jobs.All(j=>j.Form==null||i==0&&j.Tool=="hoe"&&j.Form.Slice==null&&BedOutline.Individual(j.Form.Style)&&j.BedSite(0).ValidBays),"Beetkontur");  // ↳ Prüft „Beetkontur“
             Require(a.Jobs.All(j=>j.Cut==0||i==0&&j.Tool=="mow"),"Mähbereich");  // ↳ Prüft „Mähbereich“

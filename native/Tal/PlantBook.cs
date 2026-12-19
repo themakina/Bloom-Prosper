@@ -23,10 +23,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     List<FloraEntry> floraRows=[];  // ↳ Initialisiert floraRows mit []
     static readonly string[] kinds=["Alle Einträge","Im Spiel","Gemerkte Einträge","Meine Ernten","Giftwarnungen","Pilze","Flechten","Mit Rezept"];  // ↳ Initialisiert kinds mit ["Alle Einträge","Im Spiel","Gemerkte…
     static readonly string[] climates=["Jedes Klima","warm","mild","kühl"];  // ↳ Initialisiert climates mit ["Jedes Klima","warm","mild","kühl"]
-    static readonly string[] densityChoices=["Weit · weniger Wasser, mehr Jäten","Normal · nach Pflanzenart","Eng · mehr Saat und Arbeit","Einzelexemplar · ein Platz"];  // ↳ Initialisiert densityChoices mit ["Weit · weniger Wasser, mehr Jäten"…
+    static readonly string[] densityChoices=["Weit · weniger Wasser, mehr Jäten","Normal · nach Pflanzenart","Eng · mehr Saat und Arbeit","Einzeln · je 4 m²"];  // ↳ Initialisiert densityChoices mit ["Weit · weniger Wasser, mehr Jäten"…
     void DensityChoice(float x,float y,float width){  // ↳ Definiert die Aktion DensityChoice
         Choice("density",x,y,width,densityChoices,App.Density==-2?3:App.Density+1,  // ↳ Ruft Choice auf
-            i=>App.Density=i==3?-2:i-1,"Eine Portion je Beet, bei enger Saat zwei. Einzelpflanzen brauchen weniger Boden und Wasser, bleiben aber bei einer Ertragseinheit.");  // ↳ Übergibt i=>App.Density=i==3?-2:i-1
+            i=>App.Density=i==3?-2:i-1,"Die Werte beziehen sich auf 4 m². Die tatsächliche Beetfläche bestimmt Pflanzenzahl und Saatmenge.");  // ↳ Übergibt i=>App.Density=i==3?-2:i-1
     }  // ↳ Ende von DensityChoice
     internal void ResetBook(){  // ↳ Definiert die Aktion ResetBook
         ResetCatalog();ResetFilters(1);ResetSeedBank();seedPage=shopSeedPage=0;compareKey="";  // ↳ Ruft ResetCatalog auf
@@ -194,7 +194,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(pattern.Plants==1?"Ein Platz im Beet":$"{pattern.Plants} Plätze    ·    {pattern.PitchCm} × {pattern.RowCm} cm",996,389,402,18,Ink,true,true);  // ↳ Ruft T auf
             if(budget)Estimate(key);  // ↳ Ruft Estimate mit key auf, falls budget
             else{  // ↳ Führt den Alternativzweig aus
-            int start=p.Added?(p.Emergence*(100+25*App.Density)+50)/100:pattern.Water;  // ↳ Initialisiert start mit je nach p.Added entweder (p.Emergence*(100… oder pattern.Water
+            int start=Planting.StartWater(g,App.Density);  // ↳ Initialisiert start mit je nach p.Added entweder (p.Emergence*(100… oder pattern.Water
             int peak=p.Added?(p.Peak*(100+25*App.Density)+50)/100:pattern.Water;  // ↳ Initialisiert peak mit je nach p.Added entweder (p.Peak*(100… oder pattern.Water
             T($"Mindestfeuchte   {start} › {pattern.Water} › {peak} %    ·    N {pattern.N}   P {pattern.P}   K {pattern.K} je Wachstumstag",655,432,759,18,Ink);  // ↳ Ruft T auf
             T($"Erste Ernte nach {g.Days} Tagen    ·    {g.Cycles} × bis {pattern.Yield} Stück    ·    {Valley.ShelfLife(key)} Tage frisch",655,461,762,18,Ink);  // ↳ Ruft T auf

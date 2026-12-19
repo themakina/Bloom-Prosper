@@ -30,7 +30,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         load.Air.Gust>=load.Lodge?"über der Kippgrenze":load.Level switch{  // ↳ Verknüpft die Teilausdrücke mit >=
             WindStrain.Strained=>"biegt sich stark",WindStrain.Swaying=>"wiegt sich",_=>"steht ruhig"};  // ↳ Für WindStrain.Strained gilt "biegt sich stark"
     readonly Site?[] occupants=new Site?[24*24];  // ↳ Initialisiert occupants mit new Site?[24*24]
-    (ClimateGrid? Climate,Cell District,string Weather) climateSource;  // ↳ Legt climateSource vom Typ (ClimateGrid? Climate,Cell District,string… an
+    readonly bool[] meadowFlowers=new bool[24*24];  // ↳ Speichert die Löwenzahnorte der aktuellen Karte ohne erneute Suche beim Überfahren.
+    (ClimateGrid? Climate,Cell District,string Weather,int Season,int Cover) climateSource;  // ↳ Der Schnitt verändert auch ohne Wetterwechsel die Fundorte.
     // Whatever grows is asked how exposed it stands, so it is left out as
     // an obstacle. Walls stay: a house shows its calm interior.
     static int Exposed(Site? site)=>site is {Grows:true} or {Kind:"apple" or "wood" or "pot"}?site.Id:0;  // ↳ Exposed liefert je nach site is {Grows:true} or… entweder site.Id oder 0
@@ -94,12 +95,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Zählschleife
         var grid=V.Climate;  // ↳ Initialisiert grid mit V.Climate
         var wind=V.Airflow;  // ↳ Initialisiert wind mit V.Airflow
-        bool refresh=climateSource!=(grid,district,F.Weather);  // ↳ Initialisiert refresh mit climateSource!=(grid,district,F.Weather)
-        if(refresh){  // ↳ Führt den Zweig aus, wenn refresh
-            climateSource=(grid,district,F.Weather);  // ↳ Setzt climateSource auf (grid,district,F.Weather)
+        var source=(grid,district,F.Weather,F.Season,V.CoverRevision);  // ↳ Bezieht Ernte, Mahd und Pflanzenwachstum in die Kartengültigkeit ein.
+        bool refresh=climateSource!=source;  // ↳ Die pausierte Ansicht verwendet die vorhandenen Messwerte weiter.
+        if(refresh){  // ↳ Prüft die Felder einmal je Kartenstand.
+            climateSource=source;  // ↳ Bindet alle Werte an dieselbe Fläche und denselben Bewuchs.
             for(int i=0;i<576;i++){  // ↳ Wiederholt den Schritt, solange i<576
                 var p=new Cell(x0+i%24,z0+i/24);  // ↳ Initialisiert p mit ein neues Objekt vom Typ Cell
                 var at=occupants[i]=V.At(p);  // ↳ Initialisiert at mit occupants[i]=V.At(p)
+                meadowFlowers[i]=at==null&&V.DandelionAt(p);  // ↳ Bestimmt die Fundorte gemeinsam mit den übrigen Messwerten.
                 micro[i]=grid.At(p,at?.Id??0,at?.Kind=="glass");  // ↳ Setzt micro[i] auf grid.At(p,at?.Id??0,at?.Kind=="glass")
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Bedingung refresh
@@ -139,6 +142,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             DrawRect(new(x,y,19,19),tint);  // ↳ Ruft DrawRect auf
             if(site?.Grows==true)DrawCircle(new(x+9,y+9),3,Milk);  // ↳ Ruft DrawCircle auf, falls site?.Grows==true
             else if(site?.Kind is "wood" or "apple")DrawCircle(new(x+9,y+9),5,Mint,false,1.6f);  // ↳ Sonst gilt die Bedingung site?.Kind is "wood" or "apple"
+            if(climateLayer==3&&meadowFlowers[i]){  // ↳ Markiert nur auf der Bewuchskarte die tatsächlich vorhandenen Pflanzen.
+                DrawCircle(new(x+9,y+9),5,Pine);  // ↳ Sichert den Kontrast auch auf hellem Untergrund.
+                DrawCircle(new(x+9,y+9),3.5f,Botanical.Gold);  // ↳ Der goldene Kern bezeichnet genau eine Pflanze auf diesem Meter.
+            }  // ↳ Ende der Löwenzahnmarkierung.
             if(site==null&&green.Tracks>94&&climateLayer!=1)DrawLine(new(x+4,y+5),new(x+14,y+14),Pine,2);  // ↳ Ruft DrawLine auf, falls site==null&&green.Tracks>94&&climateLaye…
         }  // ↳ Ende von Zählschleife
         if(climateLayer==1){  // ↳ Führt den Zweig aus, wenn climateLayer==1
@@ -204,18 +211,20 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(Hot(map)){  // ↳ Führt den Zweig aus, wenn Hot(map)
             int i=MapIndex(screenMap,GetLocalMousePosition());  // ↳ Initialisiert i mit MapIndex(screenMap,GetLocalMousePosition()…
             var metric=micro[i];  // ↳ Initialisiert metric mit micro[i]
-            var ground=V.FloraAt(new(x0+i%24,z0+i/24));  // ↳ Initialisiert ground mit V.FloraAt(new(x0+i%24,z0+i/24))
-            string name=occupants[i]?.Spec.Name??"Wiese";  // ↳ Initialisiert name mit occupants[i]?.Spec… oder ersatzweise "Wiese"
+            var hovered=new Cell(x0+i%24,z0+i/24);  // ↳ Ordnet den Zeiger dem Bodenmeter der Karte zu.
+            var ground=V.FloraAt(hovered);  // ↳ Ordnet die Bodenwerte demselben Ort zu.
+            string name=occupants[i]?.Spec.Name??(meadowFlowers[i]?"Löwenzahn":"Wiese");  // ↳ Benennt den Löwenzahn nur an seinem tatsächlichen Standort.
             valueAtPointer=climateLayer==1  // ↳ Setzt valueAtPointer auf je nach climateLayer==1 entweder $"{name} · aus… oder climateLayer=…
                 ? $"{name}   ·   aus {air[i].FromCompass} ({air[i].FromDegrees}°)   ·   {Speed(air[i].Speed)}   ·   Böen bis {Speed(air[i].Gust)}   ·   {AirNote(air[i])}"  // ↳ Vervollständigt die Zuweisung an valueAtPointer
-                : climateLayer==5?$"{name}   ·   "+(V.GroundMoisture(new(x0+i%24,z0+i/24)) is int m?$"Boden {m} % feucht":"kein offener Boden")  // ↳ Vervollständigt die Zuweisung an valueAtPointer
+                : climateLayer==5?$"{name}   ·   "+(V.GroundMoisture(hovered) is int m?$"Boden {m} % feucht":"kein offener Boden")  // ↳ Vervollständigt die Zuweisung an valueAtPointer
                 : $"{name}   ·   {metric.SunHours:0.0} h   ·   {Speed(air[i].Speed)}   ·   {metric.Temperature:0.0} °C   ·   Höhe {ground.Height*100/168} %";  // ↳ Vervollständigt die Zuweisung an valueAtPointer
         }  // ↳ Ende von Bedingung Hot(map)
         if(climateLayer==1){  // ↳ Führt den Zweig aus, wenn climateLayer==1
             T("Norden oben   ·   Pfeile folgen der Luft am Ort   ·   Gold = Düse",140,733,492,16,Ink);  // ↳ Ruft T auf
             T("Kringel = Wirbel   ·   Dunkel 0 bis hell ≥ 10 m/s   ·   1 m je Feld",140,761,492,16,Fade);  // ↳ Ruft T auf
         }else{  // ↳ Ende von Bedingung climateLayer==1
-            T("● Beet     ○ Baum     ╲ Trittspur     □ Auswahl",140,733,492,16,Ink);  // ↳ Zeichnet den Text „● Beet   ○ Baum   ╲ Trittspur   □ Auswahl“
+            T(climateLayer==3?"● Beet   ○ Baum   ╲ Trittspur   □ Auswahl   Gold = Löwenzahn":  // ↳ Ergänzt die Legende nur auf der Ebene Bewuchs.
+                "● Beet     ○ Baum     ╲ Trittspur     □ Auswahl",140,733,492,16,Ink);  // ↳ Die übrigen Ebenen behalten die bisherige Legende.
             T(climateLayer==5?"Hell trocken → blau nass    ·    Bodenfeuchte heute    ·    1 m je Feld":  // ↳ Ruft T auf
                 "Dunkel → hell    ·    "+captions[climateLayer]+"    ·    1 m je Feld",140,761,492,16,Fade);  // ↳ Verknüpft die Teilausdrücke mit +
         }  // ↳ Ende von Alternativzweig
@@ -309,7 +318,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var soil=V.FloraAt(sampleCell);  // ↳ Initialisiert soil mit V.FloraAt(sampleCell)
         var sky=SunPosition.At(F.Season,F.Date,F.Options.Length,(float)F.Minutes/60);  // ↳ Initialisiert sky mit SunPosition.At(F.Season,F.Date,F.Options…
         bool shade=V.Climate.Shaded(sampleCell,sky,site?.Id??0);  // ↳ Initialisiert shade mit V.Climate.Shaded(sampleCell,sky,site?…
-        string name=planted?Valley.Content.Goods[bed!.Crop].Name:site?.Spec.Name??"Wiese";  // ↳ Initialisiert name mit je nach planted entweder Valley.Content… oder site?.Spec…
+        string name=planted?Valley.Content.Goods[bed!.Crop].Name:site?.Spec.Name??(V.DandelionAt(sampleCell)?"Löwenzahn":"Wiese");  // ↳ Benennt den Löwenzahn nur an seinem tatsächlichen Standort.
         bool showWind=climateLayer==1;  // ↳ Initialisiert showWind mit climateLayer==1
         T($"{name}   ·   {sampleCell.X} / {sampleCell.Z}",669,191,showWind?355:553,25,Ink,false,true);  // ↳ Ruft T auf
         if(showWind){  // ↳ Führt den Zweig aus, wenn showWind
@@ -399,9 +408,20 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 why=$"Wildbienen am Hof {V.BeeCount} · {near} Besuche im Umkreis. Blühsaum im Mähpinsel erhält Futter und Nistplätze. Beim Mähen sinken Gras und Blüten, das Schnittgut wird zu Humus.";  // ↳ Setzt why auf $"Wildbienen am Hof {V.BeeCount}…
             }  // ↳ Ende von Measure
             Hint(why,671,599,764,Ink,18,25);  // ↳ Ruft Hint auf
+            if(site==null&&V.MeadowAllowed(sampleCell))DandelionButton(sampleCell);  // ↳ Hält den zweiten Handgriff auf der eigenen freien Wiese bereit.
             CareButton(tree?"prune":"mow",tree?site!.At:sampleCell);  // ↳ Ruft CareButton auf
         }  // ↳ Ende von Alternativzweig
     }  // ↳ Ende von ClimatePage
+
+    void DandelionButton(Cell where){  // ↳ Zeigt Pflücken und direkten Verzehr getrennt von der großflächigen Mahd.
+        var check=V.CanTend("dandelion",where);  // ↳ Der Kern prüft Pflanze, Hunger und Zugang für die ausgewählte Zelle.
+        string? reason=check.Ok?null:check.Message;  // ↳ Auch laufende Arbeiten und Besuche prüft der Kern.
+        const string label="Löwenzahn pflücken";  // ↳ Hält die Beschriftung auch bei einem gesperrten Auftrag stabil.
+        Button(669,670,239,43,label,()=>{  // ↳ Bindet den Auftrag an das bei der Anzeige geprüfte Feld.
+            if(App.Act(V.Order("dandelion",where)))App.Open("");  // ↳ Erst ein angenommener Auftrag schließt die Standortansicht.
+        },blocked:reason,size:17,control:label,advice:check.Message);  // ↳ Erläutert die Wirkung oder den konkreten Sperrgrund.
+        Hint(check.Message,923,677,533,reason==null?Green:Rust,16,20);  // ↳ Macht den sofortigen Verzehr bereits vor dem Klick deutlich.
+    }  // ↳ Ende von DandelionButton.
 
     void CareButton(string tool,Cell where)  // ↳ Definiert die Aktion CareButton
     {  // ↳ Beginn von CareButton

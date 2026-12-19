@@ -93,6 +93,7 @@ public sealed class Tile : Target  // ↳ Definiert die Klasse Tile mit Target
 {  // ↳ Beginn von Tile
     public string Kind="bed", Crop="", Last="", Plan="";  // ↳ Legt Kind, Crop, Last, Plan vom Typ string an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Density;  // ↳ Legt Density vom Typ int an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int SpotCount;  // ↳ Nur die Punktsaat speichert eine eigene Pflanzenzahl. Null steht für das bisherige Reihenmuster.
     public int Age, Round, Care;  // ↳ Legt Age, Round, Care vom Typ int an
     // The spatial game rebuilds this value from the saved outline before validation.
     [JsonIgnore] public double SquareMetres=4;  // ↳ Initialisiert SquareMetres mit 4

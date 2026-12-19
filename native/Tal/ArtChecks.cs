@@ -243,6 +243,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
                     $"Karte fehlt, doppelt oder falsches Maß {texture.ResourcePath} · {texture.GetWidth()} × {texture.GetHeight()}");  // ↳ Übergibt $"Karte fehlt, doppelt oder falsches Maß…
             }  // ↳ Ende von Schleife über new[]{set.Colour,set…
         }  // ↳ Ende von Schleife über Skins
+        Must(Crops.NearSoil.Length==7&&Crops.NearSoil.Count(path=>path.EndsWith("_4k.jpg"))==5,"Sieben zusätzliche Bodenkarten");  // ↳ Erfasst beide Nahkarten und alle fünf Karten der höchsten Auflösung.
         foreach(string path in Crops.NearSoil){  // ↳ Verarbeitet jedes path aus Crops.NearSoil
             var texture=GD.Load<Texture2D>(path);  // ↳ Initialisiert texture mit GD.Load<Texture2D>(path)
             int size=path.EndsWith("_4k.jpg")?4096:2048;  // ↳ Initialisiert size mit je nach path.EndsWith("_4k.jpg") entweder 4096 oder 2048
@@ -266,8 +267,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
             &&Haven.Get("Stein","Boden","Halle")!=Haven.Get("Stein","Boden","Dorf")  // ↳ Ergänzt die Argumente von Must
             &&Haven.Get("Metall","Regal")==Haven.Get("Metall"),"Witterung, Standort und Rückfall");  // ↳ Ergänzt die Argumente von Must
         GD.Print("OK MATERIALKATALOG · 30 Textursätze, sieben Modelle, drei Himmelskarten und kontextabhängige Auswahl");  // ↳ Gibt "OK MATERIALKATALOG · 30… aus
-        Must(files.Count==124&&files.Count(x=>x.EndsWith("_2k.jpg"))==32&&  // ↳ Prüft „Nahmaterialien und Fugen“
-            files.Count(x=>x.EndsWith("_4k.jpg"))==1,"Nahmaterialien und Fugen");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Must(files.Count==128&&files.Count(x=>x.EndsWith("_2k.jpg"))==32&&  // ↳ Prüft „Nahmaterialien und Fugen“
+            files.Count(x=>x.EndsWith("_4k.jpg"))==5,"Nahmaterialien und Fugen");  // ↳ Verknüpft die Teilausdrücke mit ==
         var plot=new Site(1,"bed",new(0,0),0,0);  // ↳ Initialisiert plot mit ein neues Objekt vom Typ Site
         var sidePlot=new Site(2,"bed",new(2,0),0,0);  // ↳ Initialisiert sidePlot mit ein neues Objekt vom Typ Site
         var garden=sidePlot.Cells().ToDictionary(c=>c,c=>sidePlot);  // ↳ Initialisiert garden mit sidePlot.Cells().ToDictionary(c=>c,c…
@@ -328,7 +329,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var ground=Crops.FieldSkin(76);  // ↳ Initialisiert ground mit Crops.FieldSkin(76)
         Must(ground.GetShaderParameter("organic_normal").As<Texture2D>()==SurfaceSet.Load("brown_mud_leaves_01").Normal&&  // ↳ Prüft „Bodenrelief und Humus“
             ground.GetShaderParameter("soil_relief").As<Texture2D>()==Crops.Loam.Height&&  // ↳ Verknüpft die Teilausdrücke mit ==
-            ground.GetShaderParameter("soil_occlusion").As<Texture2D>()==SurfaceSet.Load("farm_soil").Occlusion&&  // ↳ Verknüpft die Teilausdrücke mit ==
+            ground.GetShaderParameter("soil_occlusion").As<Texture2D>()==Crops.Loam.Occlusion&&  // ↳ Verknüpft die Teilausdrücke mit ==
             ground.GetShaderParameter("living_soil").As<ImageTexture>()==WindField.Soil(),"Bodenrelief und Humus");  // ↳ Verknüpft die Teilausdrücke mit ==
         using(var veins=Venation.Atlas().GetImage()){  // ↳ Begrenzt die Lebensdauer von var veins=Venation.Atlas().GetImage()
             Must(veins.HasMipmaps()&&veins.GetSize()==new Vector2I(512,1024)&&ReferenceEquals(Venation.Atlas(),Venation.Atlas()),"Blattrelief");  // ↳ Prüft „Blattrelief“
