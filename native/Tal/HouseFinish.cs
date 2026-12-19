@@ -29,7 +29,10 @@ public partial class WorldView  // ↳ Zeigt den Entwurf unmittelbar am Haus in 
         finishPreview=draft;  // ↳ Ein zwischenzeitlicher Neuaufbau des Hauses behält den Entwurf.
         var house=valley.Home;  // ↳ Wählt die echte Hofadresse und damit das richtige ursprüngliche Rot.
         ((MeshInstance3D)view[house.Id].model).Mesh=Architecture.PaintedHome(valley.AddressOf(house),draft??valley.S.Finish);  // ↳ Alle Anbauten und der Standort bleiben erhalten.
-        if(draft!=null||beforeStain is not {} saved)return;  // ↳ Solange die Ansicht offen ist, bleibt der Blick auf der gewählten Wand.
+        if(draft==null)ReturnFromStain();  // ↳ Verlässt die Hausvorschau nach Abbruch oder Zahlung.
+    }  // ↳ Schließt die Darstellung der Hauswand ab.
+    void ReturnFromStain(){  // ↳ Beide Gestaltungsansichten teilen denselben Rückweg.
+        if(beforeStain is not {} saved)return;  // ↳ Ohne Ausgangsansicht ist keine Kamerafahrt nötig.
         Focus(saved.point,saved.distance);Pitch=saved.pitch;Yaw=saved.yaw;  // ↳ Abbruch und Auftrag führen zum vorigen Ausschnitt zurück.
         tracked=saved.actor;facadeHeight=saved.height;closeBed=saved.bed;beforeWork=saved.work;beforeStain=null;  // ↳ Stellt auch den vorherigen Verfolgungsmodus wieder her.
     }  // ↳ Ende der Vorschau.
@@ -37,6 +40,8 @@ public partial class WorldView  // ↳ Zeigt den Entwurf unmittelbar am Haus in 
 
 public partial class Hud  // ↳ Nutzt Tastatur, Skalierung und Sperrgründe des Hausinspektors.
 {  // ↳ Beginn der Gestaltungsansicht.
+    bool Designing=>stain!=null||chairPaint!=null;  // ↳ Die beiden Vorschauen schließen einander aus.
+    ChairPart? sampledPart;  // ↳ Die Pipette darf nur auf gleichartige Stuhlteile übertragen.
     StainOffer? stain;  // ↳ Die Vorschau enthält das Angebot, das beim Bestätigen erneut geprüft wird.
     static readonly HouseSide[] houseSides=[HouseSide.Eingang,HouseSide.Rückseite,HouseSide.Links,HouseSide.Rechts];  // ↳ Zeigt gegenüberliegende Wände paarweise.
     int? sampledWood;  // ↳ Die Pipette merkt genau einen Farbwert für den aktuellen Besuch am Haus.
@@ -51,20 +56,25 @@ public partial class Hud  // ↳ Nutzt Tastatur, Skalierung und Sperrgründe des
         stainDirty=true;  // ↳ Zeichnet die neueste Auswahl beim nächsten Bild auch bei fehlendem Geld.
     }  // ↳ Ende der Farbauswahl.
     internal bool CloseStain(){  // ↳ Verwirft einen Entwurf beim Abbruch oder Wechsel der Ansicht.
-        if(stain==null)return false;  // ↳ Lässt die übrigen Handgriffe des Hauses unverändert.
-        stain=null;sampledWood=null;mixWood=stainDirty=false;View.ShowStain(null);ClearCursor();return true;  // ↳ Zeigt wieder die gespeicherten Wandfarben.
+        if(!Designing)return false;  // ↳ Lässt Esc außerhalb der Gestaltung seine bisherige Funktion.
+        if(chairPaint!=null)View.ShowChair(null);else View.ShowStain(null);  // ↳ Setzt nur den ausgewählten Gegenstand zurück.
+        stain=null;chairPaint=null;sampledWood=null;sampledPart=null;mixWood=stainDirty=false;ClearCursor();return true;  // ↳ Leert auch die Pipette beim Verlassen.
+    }  // ↳ Beendet den Entwurf.
+    void ChooseRgb(int rgb){  // ↳ Leitet Farbfeld, Mischung und Pipette über dieselbe Vorschau.
+        if(chairPaint is {} c){chairPaint=V.QuoteChair(c.Before,c.Number,c.Part,rgb);stainDirty=true;}  // ↳ Prüft die konkrete Oberfläche neu.
+        else if(stain is {} wall)ChooseStain(wall.Side,WoodTone.Gemischt,rgb);  // ↳ Behält die Einordnung bekannter Wandfarben bei.
     }  // ↳ Ende des Abbruchs.
     void MixChannel(int shift,int value){  // ↳ Überschreibt genau einen Kanal der aktuellen Mischung.
-        if(stain is not {} current||!mixWood||value is <0 or >255)return;  // ↳ Beachtet nur sichtbare, gültige Eingaben.
-        int rgb=current.Preview.Sample(current.Side,V.AddressOf(V.Home).Finish);  // ↳ Verwendet auch im selben Bild bereits geänderte Kanäle.
-        ChooseStain(current.Side,WoodTone.Gemischt,(rgb&~(255<<shift))|(value<<shift));  // ↳ Der Kern erkennt identische Farbfelder und den ursprünglichen Rotton.
+        if(!Designing||!mixWood||value is <0 or >255)return;  // ↳ Bindet die Regler an den offenen Entwurf.
+        int rgb=chairPaint?.Rgb??stain!.Preview.Sample(stain.Side,V.AddressOf(V.Home).Finish);  // ↳ Liest für schnelle Änderungen immer den letzten Mischstand.
+        ChooseRgb((rgb&~(255<<shift))|(value<<shift));  // ↳ Ändert nur den ausgewählten Farbkanal.
     }  // ↳ Ende der Mischung.
     void WoodSample(float x,float y,int rgb){  // ↳ Zeigt im Kontrastmodus unveränderte Pigmentwerte.
         DrawCircle(new(x,y),10,Botanical.Brass,true,-1,true);  // ↳ Hebt sehr dunkle und sehr helle Töne vom Hintergrund ab.
         DrawCircle(new(x,y),8,Architecture.BoardTone(rgb),true,-1,true);  // ↳ Verwendet dieselbe Farbe wie das Haus vor der Beleuchtung.
     }  // ↳ Ende des Farbmusters.
-    void StainColours(StainOffer plan,int variant,int rgb){  // ↳ Farbfelder und Regler bearbeiten nur die ausgewählte Seite.
-        TabButton(Left,303,169,36,"Farbfelder",()=>mixWood=false,!mixWood,size:16,control:"Lasur Farbfelder",advice:"Zeigt die sechs festen Farben des Hauses.");  // ↳ Bewahrt beim Wechsel die laufende Mischung.
+    void StainColours(int original,int old,int rgb){  // ↳ Beide Ansichten teilen Farbfelder, Regler, Vergleich und Pipette.
+        TabButton(Left,303,169,36,"Farbfelder",()=>mixWood=false,!mixWood,size:16,control:"Lasur Farbfelder",advice:"Zeigt den Originalton und fünf weitere Farben.");  // ↳ Bewahrt beim Wechsel die laufende Mischung.
         TabButton(Left+177,303,169,36,"Frei mischen",()=>mixWood=true,mixWood,size:16,control:"Lasur mischen",advice:"Mische Rot, Grün und Blau von 0 bis 255. Rechts kannst du Zahlen eingeben.");  // ↳ Auch mit der Tastatur erreichbar.
         if(mixWood){  // ↳ Alle drei Farbanteile erlauben sowohl Ziehen als auch eine genaue Zahl.
             RangeField("lasur.rot","Rot",Left,346,Span,rgb>>16,0,255,n=>MixChannel(16,n));  // ↳ Oberste acht Bit.
@@ -72,15 +82,16 @@ public partial class Hud  // ↳ Nutzt Tastatur, Skalierung und Sperrgründe des
             RangeField("lasur.blau","Blau",Left,430,Span,rgb&255,0,255,n=>MixChannel(0,n));  // ↳ Unterste acht Bit.
         }else for(int i=0;i<HouseFinish.Presets.Length;i++){  // ↳ Nennt die voreingestellten Farben zusätzlich zum Farbmuster.
             var tone=HouseFinish.Presets[i];float x=Left+i%2*177,y=346+i/2*42;  // ↳ Unveränderte Reihenfolge der bisherigen sechs Töne.
-            ChoiceButton(x,y,169,36,tone.ToString(),()=>ChooseStain(plan.Side,tone),plan.Tone==tone,size:16,control:"Lasur "+tone,advice:"Probiere den Farbton am Haus aus. Erst die Bestätigung kostet Geld.");  // ↳ Gleiche Eingabe für Maus und Tastatur.
-            WoodSample(x+20,y+18,HouseFinish.Pigment(variant,tone));  // ↳ Auch das Original gehört zur genauen Hausvariante.
+            int colour=tone==WoodTone.Original?original:HouseFinish.Pigment(0,tone);  // ↳ Nur der Ausgangston hängt vom Bauteil ab.
+            ChoiceButton(x,y,169,36,tone.ToString(),()=>ChooseRgb(colour),rgb==colour,size:16,control:"Lasur "+tone,advice:"Probiere den Farbton am gewählten Teil aus. Erst die Bestätigung kostet Geld.");  // ↳ Färbt ausschließlich die aktive Vorschau.
+            WoodSample(x+20,y+18,colour);  // ↳ Zeigt den unbelichteten Grundton.
         }  // ↳ Ende der Palette.
-        int old=plan.Before.Sample(plan.Side,variant);  // ↳ Liest den bezahlten Stand unabhängig von der aktuellen Vorschau.
+        string? blocked=sampledWood==null?"Nimm mit der Pipette zuerst einen Farbton auf.":sampledPart!=chairPaint?.Part?$"Wähle am anderen Stuhl ebenfalls {sampledPart}.":null;  // ↳ Kein Wechsel zwischen Lack und Holzlasur.
         WoodSample(Left+12,486,old);T($"Alt  #{old:X6}",Left+30,486,138,15,Fade);  // ↳ Die bisherige Mischung bleibt nachvollziehbar.
         WoodSample(Left+188,486,rgb);T($"Neu  #{rgb:X6}",Left+206,486,141,15,Ink);  // ↳ Die Kennung kann ohne Farberkennung verglichen werden.
-        Button(Left,505,169,37,"Pipette",()=>sampledWood=rgb,size:16,control:"Lasur aufnehmen",advice:"Merkt die aktuelle Vorschau ohne Licht und Schatten. Wähle danach eine andere Hausseite und dort Übertragen.");  // ↳ Die Aufnahme selbst verändert keine Wand.
-        Button(Left+177,505,169,37,"Übertragen",()=>ChooseStain(plan.Side,WoodTone.Gemischt,sampledWood),blocked:sampledWood==null?"Nimm mit der Pipette zuerst einen Farbton auf.":null,size:15,control:"Lasur übertragen",  // ↳ Erst ein ausdrücklicher Klick legt die Probe auf die Zielseite.
-            advice:$"Zeigt #{sampledWood:X6} nur als Vorschau auf dieser Wand. Erst Jetzt lasieren erteilt den Auftrag.");  // ↳ Der Preis richtet sich nach der Zielwand.
+        Button(Left,505,169,37,"Pipette",()=>{sampledWood=rgb;sampledPart=chairPaint?.Part;},size:16,control:"Lasur aufnehmen",advice:"Merkt den Grundton ohne Licht und Schatten. Wähle eine weitere gleichartige Fläche und dort Übertragen.");  // ↳ Merkt sich auch einen offenen Entwurf.
+        Button(Left+177,505,169,37,"Übertragen",()=>{if(sampledPart==chairPaint?.Part&&sampledWood is {} value)ChooseRgb(value);},blocked:blocked,size:15,control:"Lasur übertragen",  // ↳ Erfordert eine ausdrücklich gewählte passende Fläche.
+            advice:$"Zeigt #{sampledWood:X6} nur als Vorschau. Erst die Bestätigung erteilt den Auftrag.");  // ↳ Trennt die Übernahme von der endgültigen Zahlung.
         if(sampledWood is {} sample)WoodSample(Left+195,523,sample);  // ↳ Die Pipette zeigt auf einen Blick, welcher Farbton gespeichert ist.
     }  // ↳ Ende der Farbwahl.
     void StainPanel(Site home){  // ↳ Die Vorschau bleibt im bestehenden Seitenfenster.
@@ -92,7 +103,7 @@ public partial class Hud  // ↳ Nutzt Tastatur, Skalierung und Sperrgründe des
             ChoiceButton(Left+i%2*177,218+i/2*41,169,35,side.ToString(),()=>SelectWall(side),plan.Side==side,size:16,control:"Hausseite "+side,advice:"Zeigt die bisherige Lasur dieser Wand. Links und rechts gelten beim Blick auf den Eingang.");  // ↳ Kein Auftrag beim Wechsel der Blickrichtung.
         }  // ↳ Ende der Wandwahl.
         int variant=V.AddressOf(home).Finish;  // ↳ Das Originalfeld verwendet den tatsächlichen Farbton des Hofs.
-        StainColours(plan,variant,plan.Rgb??HouseFinish.Pigment(variant,plan.Tone));  // ↳ Die Regler zeigen den Grundton und keine Schattenfarbe.
+        StainColours(HouseFinish.Pigment(variant,WoodTone.Original),plan.Before.Sample(plan.Side,variant),plan.Rgb??HouseFinish.Pigment(variant,plan.Tone));  // ↳ Übergibt die drei Vergleichswerte für die gewählte Wand.
         var q=V.QuoteStain(home.Id,plan.Side,plan.Tone,plan.Rgb);  // ↳ Prüft die Kasse auch während der Vorschau.
         var de=CultureInfo.GetCultureInfo("de-DE");  // ↳ Mengen erhalten ein Dezimalkomma und die dazugehörige Einheit.
         T($"{q.Area.ToString("0.00",de)} m²   ·   {q.Litres.ToString("0.0",de)} l Lasur   ·   {Euro.Show(q.Price)}",Left,565,Span,17,Ink);  // ↳ Nennt Zielfläche, Materialmenge und Gesamtpreis.

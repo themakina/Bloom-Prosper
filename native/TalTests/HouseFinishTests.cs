@@ -32,9 +32,10 @@ static class HouseFinishTests  // ↳ BP-018.07 betrifft zunächst nur die feste
         Console.WriteLine("OK LASURPIPETTE · RGB, Originalton, vier Farbgrenzen, freie Wahl, Zielmenge, Fehlbetrag, Einzelzahlung und Laden");  // ↳ Eigenständiger Nachweis für die Erweiterung.
     }  // ↳ Ende der Übertragungsprobe.
     public static void Run(){  // ↳ Führt Vorschau, Abrechnung und Wiederaufnahme zusammen aus.
+        ChairFinishTests.Run();  // ↳ Prüft auch die beiden Stühle im gemeinsamen Gestaltungswerkzeug.
         Transfer();  // ↳ Freie Mischungen ergänzen die bisherige Prüfung fester Farbfelder.
         var old=ValleyStore.Decode(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Fixtures","Hof0215.bloomtal")));  // ↳ Nutzt einen tatsächlich früher gespeicherten Hof.
-        Check(old.S.Finish==null&&Reload(old).HomeFinish.Original,"Althof ohne Sonderfarben");  // ↳ Ein alter Hof behält seine Bauvariante.
+        Check(old.S.Finish==null&&old.S.Sites.All(s=>s.Chairs==null)&&Reload(old).HomeFinish.Original,"Althof ohne Sonderfarben");  // ↳ Ein alter Hof behält seine Bauvariante.
         var v=Valley.Create(263);int id=v.Home.Id,other=v.S.Sites.First(s=>s.Kind=="house").Id;  // ↳ Unterscheidet das eigene Haus vom Nachbargebäude.
         var original=ValleyStore.Encode(v);int revision=v.Revision;  // ↳ Die Formatprüfung erfasst auch Lager und Buchungen.
         var entrance=v.QuoteStain(id,HouseSide.Eingang,WoodTone.Honig);  // ↳ Einmal vorn lasieren.

@@ -283,6 +283,8 @@ public partial class Main  // ↳ Verbindet die Weltprüfung mit den sichtbaren 
             for(int i=0;i<4;i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<4
             Must(GetWindow().Size==format,"Fenster "+GetWindow().Size+" statt "+format);  // ↳ Prüft GetWindow().Size==format
         }  // ↳ Ende von Bedingung OS.GetCmdlineUserArgs()…
+        if(!OS.GetCmdlineUserArgs().Contains("--tal-lasur"))foreach(int moment in ChairChecks())yield return moment;  // ↳ Prüft die getrennten Stuhlteile auch im Weltlauf.
+        if(OS.GetCmdlineUserArgs().Contains("--tal-stuhl"))yield break;  // ↳ Ermöglicht den gezielten Möbeltest.
         foreach(int moment in StainChecks())yield return moment;  // ↳ Prüft die Holzlasur am echten Landhaus vor den weiteren Weltaktionen.
         if(OS.GetCmdlineUserArgs().Contains("--tal-lasur"))yield break;  // ↳ Ermöglicht die einzelne Formatprobe mit der vorhandenen Fensterwahl.
         ModelChecks();phase="Welt";  // ↳ Prüft die Wiederverwendung vor den Bedienwegen des Schaugartens.

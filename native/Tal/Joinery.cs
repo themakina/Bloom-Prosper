@@ -8,6 +8,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
     const float TableTop=BoardMiddle+BoardDepth*.5f;  // ↳ Tassen und Vase stehen auf der Oberseite der Tischleisten.
     internal static readonly Vector3 TerraceTable=new(.14f,TerraceDeck,.073f);  // ↳ Die Sitzgruppe steht leicht versetzt auf dem Pflaster.
     internal static readonly Vector2 TerraceChair=new(-.792f,.055f);  // ↳ Der benutzbare Stuhl liegt links vom Tisch.
+    internal static readonly Vector2 OtherChair=new(.806f,-.078f);  // ↳ Der zweite Platz ist ebenfalls relativ zur Tischmitte festgelegt.
     internal static readonly Basis TerraceChairBasis=new(Vector3.Up,1.77f);  // ↳ Stuhl und Figur haben stets dieselbe Drehung.
     const float SeatMiddle=.439f,SeatDepth=.022f;  // ↳ Die Sitzfläche steigt zu ihren Rändern an.
     internal const float TerraceSeatTop=SeatMiddle+SeatDepth*.5f+.002f;  // ↳ Lässt zwei Millimeter Luft über der mittleren Leiste.
@@ -76,12 +77,12 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Lath
 
-        void BistroSeat(float x,float z,Basis turn,Color metal)  // ↳ Baut den Stuhl im vorgegebenen Bezugssystem.
+        void BistroSeat(Vector2 place,Basis turn,Color metal,Color seat)  // ↳ Die Farben gelten nur für diesen Aufruf am Tisch.
         {  // ↳ Beginn von BistroSeat
             var previous=basis;var anchor=origin;  // ↳ Initialisiert previous mit basis
-            origin+=basis*(X*x+Z*z);  // ↳ Ergänzt origin um basis*(X*x+Z*z)
+            origin+=basis*(X*place.X+Z*place.Y);  // ↳ Nutzt dieselbe Ortsangabe wie die Nahansicht.
             basis*=turn;  // ↳ Übernimmt die Drehung relativ zum Tisch.
-            Color wood=new("b78454");  // ↳ Initialisiert wood mit eine neue Instanz mit ("b78454")
+            Color wood=BoardTone(ChairFinish.Original.SeatOne);  // ↳ Die Rückenlehne behält ihre eigene Holzfarbe.
             foreach(int side in new[]{-1,1}){  // ↳ Verarbeitet jedes side aus new[]{-1,1}
                 var at=X*(.211f*side);  // ↳ Initialisiert at mit X*(.211f*side)
                 var front=at+Z*.187f;  // ↳ Initialisiert front mit at+Z*.187f
@@ -100,7 +101,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             for(int i=0;i<7;i++){  // ↳ Wiederholt den Schritt, solange i<7
                 float v=i/6f;  // ↳ Initialisiert v mit i/6f
                 var p=Y*(SeatMiddle+.017f*Mathf.Pow(2*v-1,2))+Z*((v-.5f)*.38f);  // ↳ Wölbt den Sitz zu den Rändern hin.
-                Lath(p,X*.474f,Z*.056f,SeatDepth,Vary(wood));  // ↳ Bezieht die Leistenstärke aus der Sitzgeometrie.
+                Lath(p,X*.474f,Z*.056f,SeatDepth,Vary(seat));  // ↳ Nur die sieben Sitzlatten erhalten die Lasur mit ihrer bisherigen Holzstruktur.
             }  // ↳ Ende von Zählschleife
             for(int j=0;j<4;j++){  // ↳ Wiederholt den Schritt, solange j<4
                 var p=Y*(.607f+.075f*j)-Z*(.181f+.0165f*j);  // ↳ Initialisiert p mit Y*(.607f+.075f*j)-Z*(.181f+.0165f*j)
@@ -235,17 +236,17 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Parasol
 
-        public void Terrace(int variant)  // ↳ Definiert die Aktion Terrace
+        public void Terrace(int variant,ChairFinish? chairs=null)  // ↳ Der gemeinsame Bauplan enthält die unveränderten Stühle.
         {  // ↳ Beginn von Terrace
             int season=variant/3;  // ↳ Initialisiert season mit variant/3
             var colour=new Color(new[]{"32786f","a45639","4e647e"}[variant%3]);  // ↳ Initialisiert colour mit ein neues Objekt vom Typ Color
-            var frame=new Color("304947");  // ↳ Initialisiert frame mit ein neues Objekt vom Typ Color
+            var frame=BoardTone(ChairFinish.Original.FrameOne);chairs??=ChairFinish.Original;  // ↳ Der Tisch bleibt unabhängig von den beiden Gestellen.
             Box(0,-.015f,0,TerraceSpan.X-.03f,.116f,TerraceSpan.Y-.04f,new("766751"),Coat.Mineral);  // ↳ Rückt den Sockel leicht von den Außenkanten ab.
             PatioFlags();  // ↳ Ruft PatioFlags auf
             origin=TerraceTable;  // ↳ Setzt origin auf TerraceTable
             BistroTable(frame);  // ↳ Ruft BistroTable mit frame auf
-            BistroSeat(TerraceChair.X,TerraceChair.Y,TerraceChairBasis,frame);  // ↳ Übernimmt die Sitzrichtung der Figur.
-            BistroSeat(.806f,-.078f,new Basis(Y,-1.38f),frame);  // ↳ Richtet den zweiten Stuhl zur Tischmitte aus.
+            BistroSeat(TerraceChair,TerraceChairBasis,BoardTone(chairs.FrameOne),BoardTone(chairs.SeatOne));  // ↳ Der Platz für die Pause behält seine Stellung.
+            BistroSeat(OtherChair,new Basis(Y,-1.38f),BoardTone(chairs.FrameTwo),BoardTone(chairs.SeatTwo));  // ↳ Der zweite Stuhl erhält eigene Farben ohne Wirkung auf den ersten.
             Parasol(colour);  // ↳ Ruft Parasol mit colour auf
             Face();  // ↳ Ruft Face auf
             TerraceFlowers(season,colour);  // ↳ Ruft TerraceFlowers auf
