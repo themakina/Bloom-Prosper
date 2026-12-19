@@ -369,6 +369,18 @@ public partial class Main  // ↳ Definiert die Klasse Main
             foreach(int frame in UseFormat(format))yield return frame;  // ↳ Verarbeitet jedes frame aus UseFormat(format)
             foreach(var (hud,size,text,still) in scales){  // ↳ Setzt FaceChecks fort
                 Desk=new(){HudSize=hud,Size=size,Text=text,Still=still,Contrast=still,CompactNav=still};  // ↳ Setzt Desk auf eine neue Instanz mit ()
+                LoadWorld(Valley.Create(263));yield return 0;  // ↳ Beginnt die zusätzlichen Fensterproben mit identischem Hof bei jeder Skalierung.
+                V.F.Money=500;  // ↳ Stellt im Test ausreichend Geld für die Küchenausstattung bereit.
+                Must(V.Build("kitchen",new(4,3)).Ok&&V.PrepareBeds([new(0,0)],PlotStyle.Marks).Ok,"Herd und Beet im Fenstertest");Drain();  // ↳ Baut den Herd und lässt die Figur das Prüfbeet vorbereiten.
+                Must(V.Order("sow",new(0,0),"radish").Ok,"Saat für die Pflanzkarte");Drain();yield return 0;  // ↳ Sät die Radieschen und wartet auf die Anzeige im Bestand.
+                Ui.OpenNature(V.At(new(0,0)));yield return 0;  // ↳ Öffnet die Vegetationsansicht am vorbereiteten Beet.
+                Hit("Natur Bestand");foreach(int frame in Look())yield return frame;  // ↳ Prüft die Schaltflächen bei der Pflanzenauswahl.
+                Hit("Pflanze versetzen");foreach(int frame in Look())yield return frame;  // ↳ Prüft die Karte mit den beiden Zentimeterfeldern.
+                Must(Ui.ClickPlotPoint(new(48.8f,-122))&&Ui.ProposedRoot==new PlantOffset(20,-50),"Pflanzkarte bei jeder Skalierung");yield return 0;  // ↳ Prüft die gleiche Position bei drei Fensterbreiten und drei Schriftgrößen.
+                Open("preserves");Selected=V.S.Workshops.Single().Id;foreach(int frame in Look())yield return frame;  // ↳ Wechselt zum gebauten Herd und prüft das Küchenfenster.
+                Hit("Rezept prüfen jam");foreach(int frame in Look())yield return frame;  // ↳ Prüft die zusätzliche Planungsaktion im Rezept.
+                Hit("Rezept einplanen");foreach(int frame in Look())yield return frame;  // ↳ Prüft die gemeinsame Liste im jeweiligen Fensterformat.
+                Open("");yield return 0;  // ↳ Schließt den Kochplan vor den übrigen Fensterproben.
                 LoadWorld(Example());World.MorningView(V);  // ↳ Ruft LoadWorld mit Example() auf
                 foreach(int frame in Look(3))yield return frame;  // ↳ Verarbeitet jedes frame aus Look(3)
                 Hit("Karte");foreach(int frame in Look(1))yield return frame;Hit("Karte");yield return 0;  // ↳ Löst „Karte“ im Test aus

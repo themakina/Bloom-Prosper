@@ -7,7 +7,9 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
     internal static float GardenHeight(float x,float z,int variant)=>  // ↳ GardenHeight liefert Topsoil(x-2*MathF.Floor((x+1)*.5f)…
         Topsoil(x-2*MathF.Floor((x+1)*.5f),z-2*MathF.Floor((z+1)*.5f),variant);  // ↳ Ruft Topsoil auf
 
-    internal static Node3D FreeBed(BedOutline form,string key,int stage,bool weeds,int variant,int density,bool raised)  // ↳ Definiert FreeBed mit Rückgabetyp Node3D
+    internal static Node3D FreeBed(BedOutline form,string key,int stage,bool weeds,int variant,int density,bool raised)=>  // ↳ Definiert die Aktion FreeBed.
+        PlantedOutline(form,key,stage,weeds,variant,density,raised,null);  // ↳ Behält ohne eigene Plätze die automatische Verteilung in der Kontur.
+    internal static Node3D PlantedOutline(BedOutline form,string key,int stage,bool weeds,int variant,int density,bool raised,Vector2[]? placed)  // ↳ Definiert die Aktion PlantedOutline.
     {  // ↳ Beginn von FreeBed
         var bed=new Node3D{Name="Beet"};  // ↳ Initialisiert bed mit ein neues Objekt vom Typ Node3D
         var rim=form.Rim.Select(p=>new Vector2(p.X-form.Centre.X,p.Y-form.Centre.Y)).ToArray();  // ↳ Initialisiert rim mit ein Array aus form.Rim.Select(p=>new Vector2(p.X-form…
@@ -21,7 +23,7 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
         }  // ↳ Ende von Bedingung weeds
         if(stage>0){  // ↳ Führt den Zweig aus, wenn stage>0
             var pattern=Bloom.Planting.For(Valley.Content.Goods[key],density).On(form.Area);  // ↳ Initialisiert pattern mit Bloom.Planting.For(Valley.Content.Goods…
-            var shape=new Geometry(variant){Field=form,Stations=form.Roots(pattern.Plants).Select(p=>  // ↳ Initialisiert shape mit ein neues Objekt vom Typ Geometry
+            var shape=new Geometry(variant){Field=form,Stations=placed??form.Roots(pattern.Plants).Select(p=>  // ↳ Verwendet die angepassten Punkte oder die ursprünglichen Reihen innerhalb des Beetrands.
                 new Vector2(p.X-form.Centre.X,p.Y-form.Centre.Y)).ToArray()};  // ↳ Ergänzt die Argumente von form.Roots(pattern.Plants)…
             bed.AddChild(new MeshInstance3D{Name="Kultur",Mesh=shape.Grow(key,stage,pattern.Across,pattern.Rows),ExtraCullMargin=.12f});  // ↳ Hängt new MeshInstance3D{Name="Kultur"… in den Szenenbaum ein
         }  // ↳ Ende von Bedingung stage>0
