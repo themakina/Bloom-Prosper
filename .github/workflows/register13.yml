@@ -38,6 +38,10 @@ jobs:
           if(!create.Ok)throw new Exception(create.Message);
           for(int i=0;i<120&&farm.Busy;i++)farm.Advance(.5/Valley.ClockRate);
           if(farm.Busy)throw new Exception("Testbeet nicht angelegt");
+          var sow=farm.Order("sow",new(0,0),"radish",0);
+          if(!sow.Ok)throw new Exception(sow.Message);
+          for(int i=0;i<120&&farm.Busy;i++)farm.Advance(.5/Valley.ClockRate);
+          if(farm.Busy)throw new Exception("Testaussaat nicht beendet");
           var bed=farm.F.Tiles.Single();
           var pressure=typeof(Valley).GetMethod("RootPressure",BindingFlags.NonPublic|BindingFlags.Instance)!;
           var crops=Valley.Content.Goods.Keys.Where(Valley.Content.Crop).ToArray();
@@ -87,7 +91,8 @@ jobs:
         run: |
           set -euo pipefail
           cp -a src/native "$RUNNER_TEMP/gegenprobe"
-          cp -a probe "$RUNNER_TEMP/kontrolle"
+          mkdir "$RUNNER_TEMP/kontrolle"
+          cp probe/{Probe.csproj,Program.cs} "$RUNNER_TEMP/kontrolle/"
           cd "$RUNNER_TEMP/kontrolle"
           sed -i 's|../src/native/|../gegenprobe/|' Probe.csproj
           sed -i 's/share\*16/share*24/' ../gegenprobe/TalCore/RootSpace.cs
