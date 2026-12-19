@@ -65,7 +65,7 @@ public partial class Hud{  // ↳ Teilt den Farbmischer mit der bestehenden Haus
         Hint(blocked??$"Stuhl {q.Number} · {q.Part}. Der Preis enthält Arbeit und {material}.",Left,619,Span,blocked==null?Fade:Rust,16,20);  // ↳ Der Dienst braucht keine eigene Lagerware.
         Button(Left,688,138,41,"Abbrechen",()=>CloseStain(),size:16,control:"Lasur abbrechen",advice:"Verwirft den Entwurf und leert die Pipette.");  // ↳ Stellt die bezahlten Farben wieder her.
         Button(Left+146,688,201,41,"Jetzt streichen",()=>{  // ↳ Nur hier kann der Auftrag Geld kosten.
-            if(chairPaint==plan&&App.Act(V.ApplyChair(q),true))CloseStain();  // ↳ Schließt das Werkzeug nach erfolgreicher Einzelzahlung.
+            if(chairPaint==plan&&App.Act(V.ApplyChair(q),true))FinishPaint(q.Rgb);  // ↳ Merkt die bezahlte Farbe nur für diese Art von Stuhlteil und schließt die Vorschau.
         },blocked,primary:true,size:16,control:"Stuhl beauftragen",advice:"Bezahlt nur das gewählte Teil. Der Lagerbestand bleibt unverändert.");  // ↳ Handelt nie für den anderen Stuhl.
     }  // ↳ Schließt die Terrassenansicht ab.
 }  // ↳ Die Bedienung verändert weder Pausenzeit noch Sitzposition.
