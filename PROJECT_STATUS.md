@@ -12,6 +12,8 @@
 
 ## Wo weiterarbeiten?
 
+**Freie Pflanzplätze auf main** · [Bestand und Beetkarte](docs/Weitental2/SPIELTIPPS.md#wie-kann-ich-eine-einzelne-pflanze-versetzen) sind mit vier Saatmustern und einem gemalten Beet im [Linux-Lauf](docs/Weitental2/Tests31/Pflanzplatz-Linux.txt) geprüft. Die veröffentlichte ZIP bleibt bei 1.3.0.0.
+
 **Küche auf main** · [Kochplan](docs/Weitental2/SPIELTIPPS.md#reichen-die-äpfel-für-mus-und-saft) und Zwetschgenernte bis zum Glas im [Linux-Lauf](docs/Weitental2/Tests31/Kochplan-Linux.txt) geprüft. Die veröffentlichte ZIP bleibt bei 1.3.0.0.
 
 **Wildbienen und Hofkasse auf main** · [Nistplätze beim Mähen](docs/Weitental2/SPIELTIPPS.md#wie-helfe-ich-den-wildbienen) und [Regeln bei Zahlungsrückstand](docs/Weitental2/SPIELTIPPS.md#was-passiert-wenn-ich-eine-rate-verpasse) sind im [Linux-Lauf](docs/Weitental2/Tests31/Gartenleben-Linux.txt) geprüft. Die Windows-Version 1.3.0.0 bleibt unverändert.
