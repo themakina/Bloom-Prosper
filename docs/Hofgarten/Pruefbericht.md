@@ -1,5 +1,9 @@
 ## Befunde und Grenzen
 
+- **Planungsabgleich für Berufe und Personal.** BP-035.54, BP-058.12, BP-067.03, BP-067.04, BP-073.02 und BP-074.01 bis BP-074.18 ergänzen 23 geplante Teilfunktionen. Die [gemeinsamen Gegenproben](https://github.com/themakina/Bloom-Prosper/blob/main/docs/Entwicklung/Hofleben.md#selbstständig-arbeiten-und-aufgaben-teilen) sind Abnahmekriterien. Es gibt dazu noch keine Laufzeitabnahme und keine neue Modellaktion.
+
+- [Verkaufsmenge und Gießreserve](https://github.com/themakina/Bloom-Prosper/blob/c6ca4936ee2d5c99ebe43d09583503dd17b03e548bb6496e95cfaa141df72f71/docs/Weitental2/Tests31/Hofausbau-Linux.txt) · BP-115.03 prüft die Preiswege auf drei Höfen. BP-042.02 und BP-066.03 bieten wählbare Teilmengen. BP-106.02 trennt gefährdete Ernte und fehlende Lieferung. BP-081.03 prüft die Freigabe der Warteplätze. Die Ausbauprobe zu BP-094.08 ist ein gesonderter Vergleich.
+
 - [Frostschutz und offene Lieferwochen](https://github.com/themakina/Bloom-Prosper/blob/01b7c810312a59fc28bff149c2a48209593788ba41a6ed899d5da67458a04c1b/docs/Weitental2/Tests31/Frostregel-Linux.txt) · BP-079.01 prüft die automatische Teildeckung bei nur einer Meldung. BP-066.06 zeigt nach Lieferung und Ausfall nur die noch offenen Wochen. BP-115.03 prüft Fahrzeuge, Tagesende und gespeicherte Anfragen. BP-024.04 und BP-091.04 prüfen konkurrierende Beetpflege. Keine persönliche Abnahme.
 
 - [Rücktransport und Reservierungen](https://github.com/themakina/Bloom-Prosper/blob/03fa5bd9d8af67bb8242aac1fee55a0e5164eb9da46e55fd9d7d56114e7fc959/docs/Weitental2/Tests31/Hofschutz-Linux.txt) · BP-115.03 prüft vorzeitiges Dienstende, BP-066.07 sechs Marktfahrten bei überlagerten Lieferlücken. BP-066.06 schützt den Imbiss um Mitternacht. BP-031.02 weist einen überholten Plan ab. BP-091.02 und BP-091.05 unterscheiden fehlende Akte und aktuelle Nässe. Das planmäßige Schichtende mit Ladung und die persönliche Spielprobe bleiben offen.

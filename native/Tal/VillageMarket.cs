@@ -125,7 +125,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void DealTable(string status){  // ↳ Zeichnet die kumulierten Mengen ab dem ersten angezeigten Abholtag.
         var gap=DealRows.FirstOrDefault(w=>w.Balance<0);  // ↳ Prüft ausschließlich die noch ausstehenden Fristen.
         DealRiskLine=gap!=null?$"{status}   ·   Erste Lücke in Woche {gap.Week}   ·   Tag {gap.Day}":$"{status}   ·   Alle Fristen voraussichtlich gedeckt";  // ↳ Eine späte Ernte hebt eine frühere Lücke nicht auf.
-        T(DealRiskLine,263,434,475,18,gap==null?Milk:Ochre);  // ↳ Kennzeichnet das Risiko zusätzlich zur Farbe in Worten.
+        var night=DealRows.FirstOrDefault(w=>w.NightRisk>0);  // ↳ Eine rechnerische Deckung ist bei gefährdeter Ernte weiterhin bedingt.
+        if(gap==null&&night!=null)DealRiskLine=$"Ernte gefährdet   ·   Woche {night.Week}   ·   Tag {night.Day}";  // ↳ Nennt die erste betroffene Frist, ohne eine sichere Lücke zu behaupten.
+        T(DealRiskLine,263,434,475,18,gap==null&&night==null?Milk:Ochre);  // ↳ Kennzeichnet das Risiko zusätzlich zur Farbe in Worten.
         void Row(int y,string day,string stock,string harvest,string wanted,string balance,string expiring,Color ink){  // ↳ Verwendet dieselben Spaltengrenzen für Kopfzeile und alle vier Termine.
             T(day,263,y,60,16,ink);  // ↳ Hält den Abholtag in der ersten Spalte.
             T(stock,327,y,68,16,ink,right:true);  // ↳ Zählt nur nutzbare Stücke aus dem Haus.
@@ -136,11 +138,18 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende der Tabellenzeile.
         Row(464,"Bis Tag","Lager","Ernte*","Soll","Saldo","Verfall",Sub);  // ↳ Der Verfall bezieht sich auf das einzelne Intervall, der Saldo auf alle offenen Wochen bis zu diesem Tag.
         int y=464;  // ↳ Beginnt auch in späteren Vertragswochen direkt unter der Kopfzeile.
+        bool frost=DealRows.Any(w=>w.WarnFrost),mixed=frost&&DealRows.Any(w=>w.WarnWater);  // ↳ Bei verschiedenen Ursachen kennzeichnet jede Zeile ihr eigenes Risiko.
+        string Harvest(DealWeek week){  // ↳ Die Klammer nennt eine einzige gemeinsame Risikomenge.
+            if(week.NightRisk==0)return $"{week.Growing}";  // ↳ Ohne zusätzlichen Ausfall entfällt die Kennzeichnung.
+            string mark=mixed?(week.WarnFrost?"F":"")+(week.WarnWater?"W":""):"";  // ↳ Nur die in dieser Zeile wirksamen Ursachen erhalten ein Kürzel.
+            return $"{week.Growing} (−{week.NightRisk}{mark})";  // ↳ Frost und Wasser können dieselben Stücke betreffen.
+        }  // ↳ Ende der Ernteangabe.
         foreach(var week in DealRows)  // ↳ Führt bereits abgerechnete Wochen nicht wieder auf.
-            Row(y+=23,$"{week.Day}",$"{week.Stock}",week.WaterRisk>0?$"{week.Growing} (−{week.WaterRisk})":$"{week.Growing}",$"{week.Required}",$"{week.Balance:+0;-0;0}",$"{week.Expiring}",week.Balance<0?Ochre:Milk);  // ↳ Die letzte Zeile endet oberhalb des Erntehinweises.
-        bool dry=DealRows.Any(w=>w.WaterRisk>0);  // ↳ Nur gefährdete Termine tragen einen Klammerwert.
-        DealHarvestNote=dry?"* Schätzung · Klammer zeigt Risiko ohne Wasser heute.":"* Schätzung bei rechtzeitiger Ernte und Einlagerung.";  // ↳ Ohne heutige Bewässerung fehlt mindestens eine Wachstumsnacht.
-        T(DealHarvestNote,263,581,475,16,dry?Ochre:Sub);  // ↳ Die Ernte bleibt eine Prognose.
+            Row(y+=23,$"{week.Day}",$"{week.Stock}",Harvest(week),$"{week.Required}",$"{week.Balance:+0;-0;0}",$"{week.Expiring}",week.Balance<0?Ochre:Milk);  // ↳ Die letzte Zeile endet oberhalb des Erntehinweises.
+        bool exposed=night!=null;  // ↳ Nur gefährdete Termine tragen einen Klammerwert.
+        DealHarvestNote=mixed?"* Risiko heute Nacht · F Frost, W Wassermangel.":frost?"* Schätzung · Klammer zeigt Frostrisiko heute Nacht.":  // ↳ Spätere Nächte werden nicht vorausgesagt.
+            exposed?"* Schätzung · Klammer zeigt Risiko ohne Wasser heute.":"* Schätzung bei rechtzeitiger Ernte und Einlagerung.";  // ↳ Ohne heutige Bewässerung fehlt mindestens eine Wachstumsnacht.
+        T(DealHarvestNote,263,581,475,16,exposed?Ochre:Sub);  // ↳ Die Ernte bleibt eine Prognose.
         T("Verfall je Zeitraum vor Abholung ohne weitere Kühlung.",263,601,475,16,Sub);  // ↳ Verspricht weder Ertrag noch verfügbare Arbeitszeit.
     }  // ↳ Ende der gemeinsamen Fristenanzeige.
 

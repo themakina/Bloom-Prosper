@@ -33,7 +33,45 @@ public static partial class LogisticsTests  // ↳ Definiert die Klasse Logistic
         }  // ↳ Ende von Zählschleife
         Console.WriteLine("OK KÜHLVERGLEICH · zwei Schuppen, drei Stufen, Grenze auf einen Cent, Kassenfolge, Nacht und Neuladen");  // ↳ Gibt "OK KÜHLVERGLEICH · zwei… aus
     }  // ↳ Ende von CoolingChoices
+    static void PartialDelivery(){  // ↳ Prüft die Restmenge einer möglichen Dorfrunde mit den echten Planungsregeln.
+        var v=Valley.Create(263);  // ↳ Beginnt vor jedem Einkauf des Tages.
+        FarmFixtures.Stock(v,"carrot",6);  // ↳ Sechs einzelne Chargen gleicher Güte sind frei verfügbar.
+        var single=new Shipment(0,Valley.Village,6,Mask:1);  // ↳ Zunächst nur die erste Haustür besuchen.
+        int need=v.Demand(2);  // ↳ Bestimmt den heutigen Bedarf unabhängig von den Preisen.
+        var full=v.PlanFreight(single);  // ↳ Im Ausgangszustand genügt das Geld für den ganzen Bedarf.
+        Check(need is >0 and <6&&full.CanStart&&full.Count==need&&full.Remainder==new SaleRemainder(6-need,FreightBlock.Demand),"Bedarf trotz weiterer Ware gedeckt");  // ↳ Eine Teilladung bleibt freigabefähig.
+        var first=v.PlanFreight(single with{Limit=1});  // ↳ Eine bewusst begrenzte Menge ist keine Kaufkraftgrenze.
+        Check(first is {CanStart:true,Count:1,Remainder:null},"Eigene Mengengrenze");  // ↳ Der Hinweis entfällt bei erfüllter Wunschmenge.
+        v.S.People[2].Wallet=first.Value;  // ↳ Das Geld reicht genau für ein Stück an der ersten Tür.
+        v=Reload(v);  // ↳ Die lokale Planung nach dem Laden neu ermitteln.
+        var before=ValleyStore.Encode(v);  // ↳ Buchungen und Reservierungen vor den Vorschauen festhalten.
+        var small=v.PlanFreight(single);  // ↳ Der Preis begrenzt die Ladung vor dem Bedarf.
+        Check(small is {CanStart:true,Count:1,Block:FreightBlock.None}&&small.Remainder==new SaleRemainder(5,FreightBlock.Budget),"Preis lässt fünf freie Stück zurück");  // ↳ Der Engpass ist keine Startsperre.
+        var focus=v.PlanFreight(single with{Lot=v.S.Lots[0].Id});  // ↳ Die freie Menge einer Einzelcharge getrennt prüfen.
+        Check(focus is {Count:1,Remainder:null},"Andere Chargen zählen nicht zur Auswahl");  // ↳ Keine Restwarnung für außerhalb der Auswahl liegende Ware.
+        var all=v.PlanFreight(single with{Mask=15});  // ↳ Andere Haushalte können die übrige Ware abnehmen.
+        Check(all is {CanStart:true,Count:6,Remainder:null}&&before.SequenceEqual(ValleyStore.Encode(v)),"Neue Auswahl ohne Buchung");  // ↳ Die zusätzliche Abnahme braucht eine eigene Bestätigung.
+        var dear=Reload(v);  // ↳ Hält Haushalt, Bedarf und Kassenstand für dieselbe Ware konstant.
+        dear.F.Market["carrot"].Interest=1.18;  // ↳ Prüft die obere reguläre Marktnachfrage im getrennten Testhof.
+        var dearState=ValleyStore.Encode(dear);  // ↳ Der alte Preis darf keinen Auftrag mehr auslösen.
+        Check(dear.Demand(2)==need&&dear.PlanFreight(single).Block==FreightBlock.Budget&&!dear.Send(small).Ok&&  // ↳ Für die bisherige Güte reicht der gleiche Etat nun nicht mehr.
+            dearState.SequenceEqual(ValleyStore.Encode(dear)),"Preiswechsel ohne ungewollte Freigabe");  // ↳ Eine Ablehnung bucht keine Ware.
+        FarmFixtures.Stock(dear,"carrot",1,quality:0);  // ↳ Nur eine günstigere Güte kommt hinzu.
+        var substitute=dear.PlanFreight(single with{Revenue=true});  // ↳ Prüft die teurere Ware zuerst und lässt die günstigere als Ersatz zu.
+        Check(substitute is {CanStart:true,Count:1,Remainder.Units:6}&&dear.FindLot(substitute.Lines.Single().Lot)?.Q==0&&  // ↳ Die sechs ursprünglichen Stücke bleiben im Lager.
+            substitute.Value<first.Value&&dear.Demand(2)==need,"Günstigere Güte bei gleichem Bedarf");  // ↳ Die Alternative muss aus dem bisherigen Etat bezahlbar sein.
+        Work(dear,dear.Send(substitute));dear=Reload(dear);  // ↳ Bestätigt die Alternative und lädt nach der Bezahlung.
+        Check(dear.Stock==6&&dear.FreeForSale("carrot",1)==6&&dear.S.People[2].Wallet==first.Value-substitute.Value&&  // ↳ Prüft die Restware und den verbleibenden Etat.
+            dear.Pantry(2)==1&&dear.Demand(2)==need-1,"Ersatzkauf, Vorrat und Tagesbedarf");  // ↳ Der Kauf geht einmal in den tatsächlichen Vorrat ein.
+        var held=Reload(v);  // ↳ Sperrt eine Charge nur in der Gegenprobe.
+        Yes(held.CommitReview(held.PlanReview(held.S.Lots[^1].Id,1)));  // ↳ Eine echte Prüfsperre verhindert die Verladung.
+        Check(held.PlanFreight(single).Remainder==new SaleRemainder(4,FreightBlock.Budget),"Gesperrte Ware aus dem Rest ausgeschlossen");  // ↳ Nur freie Stücke gehören zum Hinweis.
+        Work(v,v.Send(small));v=Reload(v);  // ↳ Die kleinere Möglichkeit bleibt trotz weiterer Vorschauen ausführbar.
+        Check(v.Stock==5&&v.S.People[2].Wallet==0&&v.BudgetOf(2).Single().Farm==small.Value,"Tatsächlicher Rest und Gegenkonto");  // ↳ Die angezeigte Menge muss dem späteren Lager entsprechen.
+        Console.WriteLine("OK TEILLADUNG · Bedarf, Kaufkraft, teurere Ware abgelehnt, günstigere Güte geliefert, freie Restmenge nach Laden");  // ↳ Bestätigt die unterschiedlichen Gründe.
+    }  // ↳ Ende der Teilladungsprobe.
     static void DispatchChoices(){  // ↳ Definiert die Aktion DispatchChoices
+        PartialDelivery();  // ↳ Prüft zunächst mögliche Fahrten mit begrenzter Abnahmemenge.
         var v=Valley.Create(263);v.F.Money=500;  // ↳ Initialisiert v mit Valley.Create(263)
         var sale=new Shipment(0,Valley.Village,3);  // ↳ Initialisiert sale mit ein neues Objekt vom Typ Shipment
         Check(v.PlanFreight(sale).Block==FreightBlock.Stock&&v.OtherLoads(sale).Length==0,"Keine Ware erfinden");  // ↳ Prüft „Keine Ware erfinden“

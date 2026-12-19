@@ -66,6 +66,21 @@ internal static class DeviceBenchmarkTests  // ↳ Prüft die Geräteprobe ohne 
         var boundary = new DeviceBenchmark(Device, new MindService(edge), edge.Clock);  // ↳ Misst beide Runden mit der künstlichen Uhr.
         await Finish(boundary, edge, Free);  // ↳ Lässt auch die verspäteten, aber gültigen Aufträge abschließen.
         Check(edge.Calls.Count == 6 && boundary.Summary.Contains("2 von 6 rechtzeitig · max. 1401 ms · Kleineres Modell oder klassische Auswahl empfohlen"), boundary.Summary);  // ↳ Genau 1400 Millisekunden zählen bereits als verspätet.
+        var legacy=JsonSerializer.Deserialize<ModelEndpoint>("""{"Enabled":true,"Port":8091,"Name":"gemma-4-e2b-it","Seconds":2}""")!;  // ↳ Liest ein Geräteprofil ohne neue Gartenoption
+        Check(legacy.Valid()&&!legacy.LongerGardenAdvice&&DeviceBenchmark.GardenLimit(legacy)==1400,"Altprofil bleibt kurz");  // ↳ Verlangt unverändertes Verhalten nach dem Laden älterer Einstellungen
+        var longer=Device with{LongerGardenAdvice=true};  // ↳ Simuliert eine bewusste längere Wahl
+        Check(JsonSerializer.Deserialize<ModelEndpoint>(JsonSerializer.Serialize(longer))==longer&&DeviceBenchmark.GardenLimit(longer)==3000,  // ↳ Verlangt dieselbe Frist nach dem erneuten Laden
+            "Gespeicherte Wartezeit");  // ↳ Benennt den Vergleich bei einem Fehler
+        var later=new Probe(2999,3000,3001);  // ↳ Vergleicht eine Abholung vor, auf und nach der längeren Frist
+        var extended=new DeviceBenchmark(longer,new MindService(later),later.Clock);  // ↳ Verwendet dieselbe Warteschlange wie bei der Standardprobe
+        await Finish(extended,later,Free);  // ↳ Holt alle sechs Ergebnisse mit der Prüfuhr ab
+        Check(later.Calls.Count==6&&extended.Summary.Contains("Unter 3 s · 2 von 6 rechtzeitig · max. 3001 ms")&&  // ↳ Verlangt die aktive Grenze auch im Bericht
+            boundary.Summary.Contains("Unter 1,4 s")&&extended.Summary.Length<=115,"Zeitangaben · "+extended.Summary);  // ↳ Hält beide Berichte klar unterscheidbar
+        var strict=new Probe{Hold=true};  // ↳ Simuliert einen Dienst, der erst auf Abbruch reagiert
+        var early=new DeviceBenchmark(longer with{Seconds=1},new MindService(strict),strict.Clock);  // ↳ Ein kürzeres Dienstlimit bleibt trotz längerer Fensterfrist verbindlich
+        await Finish(early,strict,Free);  // ↳ Wartet nur auf das eingestellte Dienstlimit
+        Check(strict.Calls.Count==1&&early.Summary.Contains("Zeitlimit"),"Dienstlimit vor längerer Fensterfrist");  // ↳ Schließt eine ungewollte Verlängerung des lokalen Aufrufs aus
+        Console.WriteLine("OK GARTENFRIST · Altprofil 1,4 s, Wahl 3 s, 2999/3000/3001 ms, Dienstlimit bleibt wirksam");  // ↳ Markiert die freiwillige längere Gartenhilfe
         async Task Blocked(Probe probe, ModelEndpoint device, MachineLoad load, int calls, string reason)  // ↳ Prüft den ersten Sperrgrund und die Zahl der erreichten Aufträge.
         {  // ↳ Beginn einer Fehlerprobe.
             var test = new DeviceBenchmark(device, new MindService(probe), probe.Clock);  // ↳ Isoliert jeden Fehler von früheren Antworten.

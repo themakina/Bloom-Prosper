@@ -28,6 +28,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von OpenStore
     decimal quotedMoney=-1;  // ↳ Initialisiert quotedMoney mit -1
     void RefreshCart(){  // ↳ Definiert die Aktion RefreshCart
+        basketRows=[];  // ↳ Eine neue Warenkorbberechnung verwirft alle früheren Preisanteile.
         quoteDay=F.Day;  // ↳ Setzt quoteDay auf F.Day
         quotedMoney=F.Money;  // ↳ Setzt quotedMoney auf F.Money
         checkout=V.PendingPurchase!=null?null:deliverySite>0?V.QuoteForSite(deliverySite,shoppingList,orderReserve):V.QuoteBasket(shoppingList);  // ↳ Setzt checkout auf je nach V.PendingPurchase!=null entweder null oder deliverySite>0?V…
@@ -52,6 +53,46 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Box(x,y,w,20,Ochre,10);  // ↳ Ruft Box auf
         T(text,x+7,y+10,w-14,13,Ink,true);  // ↳ Ruft T auf
     }  // ↳ Ende von OfferPill
+    IReadOnlyList<IReadOnlyList<PricePart>> basketRows=[];  // ↳ Speichert nur die beim Öffnen geprüften Positionspreise.
+    int basketIndex,basketRevision;  // ↳ Die gewählte Position gilt nur für den unveränderten Hofzustand.
+    internal (int Units,decimal Price,decimal Total) BasketPriceView=>basketRows.Count==0||checkout==null?default:  // ↳ Ohne geprüfte Position erscheint kein Preis.
+        (checkout.Lines[basketIndex].Units,basketRows[basketIndex].Sum(p=>p.Amount),checkout.Cost);  // ↳ Stellt der Bedienprobe die angezeigte Menge und beide Beträge bereit.
+    void ExplainBasket(SupplyOffer quote){  // ↳ Zeigt die ausgewählte Position der Einkaufsliste mit den tatsächlich übernommenen Mengen.
+        basketRows=V.BasketParts(quote);  // ↳ Prüft die vollständige Bestellung vor der Anzeige.
+        if(basketRows.Count==0){RefreshCart();return;}  // ↳ Keine überholten Angaben bei geänderter Lieferfähigkeit.
+        basketIndex=Math.Max(0,Array.FindIndex(quote.Lines,l=>l.Key==product));  // ↳ Beginnt beim gewählten Artikel oder der ersten Position.
+        basketRevision=V.Revision;  // ↳ Ein späterer Zustandswechsel erfordert eine neue Prüfung.
+    }  // ↳ Ende der Auswahl.
+    void BasketPrices(SupplyOffer quote){  // ↳ Trennt die Preisprüfung von der verbindlichen Bestellung.
+        Modal(176,100,1248,697,$"Fachmarkt   /   Tag {F.Day}   /   {Euro.Show(F.Money)}","Preise im Warenkorb");  // ↳ Behält Kasse und Angebotstag im Blick.
+        LinkButton(1034,141,278,41,"Zurück zum Warenkorb",()=>basketRows=[]);  // ↳ Übernimmt weder neue Mengen noch einen Kauf.
+        const int perPage=6;  // ↳ Lässt Platz für die Summe über alle Seiten.
+        int page=basketIndex/perPage;  // ↳ Auch eine Auswahl auf einer späteren Seite öffnet den richtigen Abschnitt.
+        PageBar("Positionen",212,238,505,basketRows.Count,page,perPage,n=>basketIndex=n*perPage);  // ↳ Blättert ausschließlich in der Erklärung.
+        for(int i=page*perPage;i<Math.Min(basketRows.Count,(page+1)*perPage);i++){  // ↳ Übernimmt die Reihenfolge der Direktbestellung.
+            int index=i,y=290+i%perPage*54;var line=quote.Lines[i];  // ↳ Verknüpft die Bedienfläche mit genau einer Position.
+            var ink=RowFace(new(212,y,505,48),"Preisposition "+line.Key,()=>basketIndex=index,i==basketIndex);  // ↳ Die Einkaufsliste bleibt beim Umschalten unverändert.
+            T($"{line.Units} × {Valley.RangeGoods[line.Key].Name}",222,y+24,330,17,ink);  // ↳ Nutzt die übernommene Stückzahl und den Namen aus dem Fachmarkt.
+            T(Euro.Show(line.Price),554,y+24,153,17,ink,false,true,true);  // ↳ Vergleicht die Positionen zum tatsächlichen Endpreis.
+        }  // ↳ Ende der Positionsliste.
+        var view=BasketPriceView;var selected=quote.Lines[basketIndex];  // ↳ Greift für Einzelrechnung und Gesamtsumme auf dieselbe Bestellung zu.
+        T(Valley.RangeGoods[selected.Key].Name,769,254,598,22,Green,false,true);  // ↳ Zeigt die im Warenkorb gewählte Ware.
+        int bottom=DrawPriceRows(basketRows[basketIndex],769,323,598,43);  // ↳ Stellt regulären Preis, wirksame Staffel und Angebot als Centdifferenzen dar.
+        T($"Preis für {view.Units} Stück",775,bottom+9,374,19,Ink,false,true);  // ↳ Die Summe gilt für die ganze Position.
+        T(Euro.Show(view.Price),1167,bottom+9,194,19,Green,false,true,true);  // ↳ Summiert die sichtbaren Zeilen.
+        string note=Valley.RangeGoods[selected.Key].Kind switch{  // ↳ Erklärt nur die für diesen Artikel passende Preisregel.
+            SupplyKind.Großpackungen=>"Der Mengenrabatt gilt je Sechserpack. Mehrere Packungen werden dafür getrennt gerechnet.",  // ↳ Vermeidet die Erwartung einer zweiten Staffel ab zehn Einzelportionen.
+            SupplyKind.Saatgut or SupplyKind.Küche=>"Für die Mengenstaffel zählt nur dieser Artikel. Ein Angebot gilt auf den Preis nach der Staffel.",  // ↳ Erklärt den Ansatz je Position.
+            _=>"Für diesen Artikel gilt keine Mengenstaffel."  // ↳ Trennt den Stückpreis vom möglichen Tagesangebot.
+        };  // ↳ Ende der Hinweise zur Staffel.
+        Hint(note,769,519,593,Fade,17,24);  // ↳ Die Beträge selbst stammen ausschließlich aus der geprüften Bestellung.
+        if(V.Off(selected.Key)>0)T(V.OfferNote(selected.Key),769,608,594,16,Green);  // ↳ Zeigt die Frist der wirksamen Aktion aus dem Angebotskalender.
+        DrawLine(new(212,644),new(1367,644),Line,2);  // ↳ Trennt die Rechnung eines Artikels vom Gesamtpreis.
+        T($"Gesamter Warenkorb   ·   {basketRows.Count} {(basketRows.Count==1?"Position":"Positionen")}",212,681,780,21,Ink,false,true);  // ↳ Zählt auch die Positionen auf weiteren Seiten.
+        T(Euro.Show(view.Total),1080,681,287,23,Green,false,true,true);  // ↳ Übernimmt die Freigabesumme der Kasse.
+        T("Hier zählen nur Mengen auf der Liste. Erst „Direkt bestellen“ löst den Kauf aus.",212,735,1141,18,Fade);  // ↳ Erklärt den Unterschied zwischen Auswahl, Übernahme und Bezahlung.
+    }  // ↳ Ende der Fachmarktrechnung.
+
     void StoreWindow(){  // ↳ Definiert die Aktion StoreWindow
         // Offer days begin and end overnight, so a quote from yesterday is worked out again.
         if(quoteDay!=F.Day)RefreshCart();  // ↳ Ruft RefreshCart auf, falls quoteDay!=F.Day
@@ -61,6 +102,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var paid=order!=null;  // ↳ Initialisiert paid mit order!=null
         // Das Angebot folgt der Kasse, damit Sperre, Kosten und Ausweg am Auslöser stimmen.
         if(quotedMoney!=F.Money){quotedMoney=F.Money;RefreshCart();}  // ↳ Führt den Zweig aus, wenn quotedMoney!=F.Money
+        if(basketRows.Count>0&&basketRevision!=V.Revision)RefreshCart();  // ↳ Eine Änderung von Bestand oder Auftrag schließt die alte Rechnung.
+        if(basketRows.Count>0&&checkout!=null){BasketPrices(checkout);return;}  // ↳ Während der Vorschau sind Bezahlen und Mengenänderungen ausgeblendet.
         Modal(90,50,1420,800,$"{S.Village}     /     Dorfplatz     /     {Euro.Show(F.Money)}",paid?"Transport & Ausgabe":deliverySite>0?"Material für Baustelle "+deliverySite:"Garten & Hof   ·   Fachmarkt");  // ↳ Ruft Modal auf
         // Der Lieferplan ist eine zweite Ansicht des Katalogs und deshalb ein Umschalter wie „Am Hof“.
         SwitchButton(616,85,166,42,"Lieferplan",()=>supplyBoard=!supplyBoard,supplyBoard,size:16,control:"Lieferplan",  // ↳ Ruft SwitchButton auf
@@ -357,6 +400,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         int pages=Math.Max(1,(receipt.Length+3)/4);  // ↳ Initialisiert pages mit den größeren Wert aus (1,(receipt.Length+3)/4)
         basketPage=Math.Min(basketPage,pages-1);  // ↳ Setzt basketPage auf den kleineren Wert aus (basketPage,pages-1)
         T(giving?"RÜCKGABE   /   ZUM MARKT":paid?"BEZAHLT   /   ABHOLUNG":"WARENKORB",1062,188,234,16,Green);  // ↳ Ruft T auf
+        if(!paid&&checkout is {Block:"",Lines.Length:>0} quote)  // ↳ Nur eine aktuell bestellbare Liste hat eine überprüfbare Rechnung.
+            LinkButton(1183,170,111,36,"Preise",()=>ExplainBasket(quote),size:16,control:"Warenkorbpreise",advice:"Zeigt je Listenposition den Einzelpreis, den Mengenrabatt und das wirksame Angebot.");  // ↳ Der Verweis neben der Überschrift gilt für die übernommenen Mengen.
         Button(1301,170,69,36,"‹",()=>basketPage--,  // ↳ Bietet „‹“ als Aktion an
             blocked:(basketPage>0)?null:"Du bist am Anfang der Liste.");  // ↳ Übergibt (basketPage>0)?null:"Du bist am Anfang der…
         Button(1381,170,69,36,"›",()=>basketPage++,  // ↳ Bietet „›“ als Aktion an

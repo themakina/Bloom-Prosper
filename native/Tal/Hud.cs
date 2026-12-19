@@ -258,6 +258,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
     }  // ↳ Ende von _Draw
     void Paint(){  // ↳ Definiert die Aktion Paint
         if(App==null||App.V==null||Body==null)return;  // ↳ Beendet den Aufruf, falls App==null||App.V==null||Body==null
+        var previous=FocusedCareControl();  // ↳ Sichert die aktuelle Tastaturwahl vor dem Neuaufbau der Trefferflächen.
         paper.Clear();hits.Clear();dead.Clear();live.Clear();hints.Clear();clippedAtPointer=valueAtPointer="";BeginFaces();  // ↳ Leert paper
         if(sheet!=null){  // ↳ Führt den Zweig aus, wenn sheet!=null
             ShadeWorld();BeginBlock(CentreOffset);ProductView(sheet);EndBlock();HideUnused();HoverTip();DrawCursor();return;  // ↳ Ruft ShadeWorld auf
@@ -321,6 +322,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
         FinishPanel();HideUnused();LiveMeter();  // ↳ Ruft FinishPanel auf
         if(App.Panel!=""&&!InPanel&&App.Panel!="context"){BeginBlock(CentreOffset);GuideRibbon();EndBlock();}  // ↳ Führt den Zweig aus, wenn App.Panel!=""&&!InPanel&&App.Panel!…
         else {GuideRibbon();BulletinCard();ObjectReading();SecondaryNavigation();}  // ↳ Führt den Alternativzweig aus
+        RestoreCareFocus(previous);  // ↳ Aktualisiert den Fokus, bevor Hinweis und Ring gezeichnet werden.
         StartPointer();HoverTip();DrawCursor();  // ↳ Ruft StartPointer auf
     }  // ↳ Ende von Paint
     // Feste Texte der Folgezeilen, je Person und Aufgabe einmal gebildet statt in jedem Bild.

@@ -1,8 +1,100 @@
 using Godot;  // ↳ Importiert Godot
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
+public partial class Hud  // ↳ Verwendet dieselbe Trefferfläche wie beim Spielen.
+{  // ↳ Der Prüfpunkt liegt in der aktiven Schaltfläche.
+    internal bool RegionalQuotes(Trade? market,Trade? regional)=>market!=null&&regional!=null&&marketQuote==market&&localQuote==regional&&  // ↳ Vergleicht beide sichtbaren Angebote einschließlich Käufer und Weg.
+        standBids.Count==0&&personal.Count==0&&StandAccount==null&&StandLoss==0;  // ↳ Weder alte Gebote noch eine frühere Verlustwarnung bleiben zurück.
+    internal Vector2 StandAccountPoint=>hits.Single(h=>h.label=="Kosten und Absatz").rect.GetCenter();  // ↳ Unabhängig von Fensterrand und Skalierung.
+}  // ↳ Der Klick selbst folgt über die Spieleingabe.
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
+    IEnumerable<int> StandPriceChecks(){  // ↳ Verfolgt echten Saatkauf, Anbau, Absage und Verkauf bis zum Beleg im Spiel.
+        LoadWorld(Valley.Create(263));yield return 0;V.F.Money=200;  // ↳ Finanziert den Prüfstand und die erste Saat.
+        const string k="lettuce";  // ↳ Im Startpaket ist kein Salatsaatgut.
+        void Do(Bloom.Result r){Must(r.Ok,r.Message);Drain();}  // ↳ Wartet jeden Arbeitsschritt bis zum Abschluss ab.
+        Do(V.Build("stand",new(0,5)));Do(V.Area("hoe",new(-4,0),new(0,0)));  // ↳ Legt drei Beete vor dem Stand an.
+        Do(V.Checkout(V.QuoteBasket([new(k,3)])));Do(V.CollectGoods());  // ↳ Die Kosten entstehen an der echten Kasse.
+        foreach(var b in V.F.Tiles)Do(V.Order("sow",V.By(b.Id)!.At,k));  // ↳ Bestellt jedes Beet mit einer gekauften Portion.
+        for(int i=0;i<8&&V.F.Tiles.Any(b=>!b.Ready);i++){  // ↳ Pflegt die Pflanzen bis zur Reife.
+            foreach(var b in V.F.Tiles.Where(b=>!b.Ready)){  // ↳ Reife Ware benötigt keine weitere Pflege.
+                var at=V.By(b.Id)!.At;  // ↳ Die Arbeit findet am jeweiligen Beet statt.
+                if(b.Weed)Do(V.Order("weed",at));  // ↳ Entfernt aufkommendes Unkraut.
+                if(!V.Game.Wet(b))Do(V.Order("water",at));  // ↳ Bewässert bei Bedarf.
+            }  // ↳ Alle Beete sind versorgt.
+            Do(V.Finish());  // ↳ Wachstum folgt der Tagesabrechnung.
+        }  // ↳ Zu lange Reife lässt die folgende Ernte scheitern.
+        foreach(var b in V.F.Tiles)Do(V.Order("harvest",V.By(b.Id)!.At));  // ↳ Übernimmt die bezahlte Saat in die Erntekosten.
+        int q=V.S.Lots.GroupBy(l=>l.Q).MaxBy(g=>g.Sum(l=>l.N))!.Key;  // ↳ Vergleicht Stücke derselben Güte.
+        int stall=V.S.Sites.Single(s=>s.Kind=="stand").Id;  // ↳ Verwendet den gebauten Stand.
+        decimal cost=V.ListPrice(k,1),cash=V.F.Money;  // ↳ Hält den unabhängigen Saatpreis und den Kassenstand fest.
+        Open("shop");yield return 0;Hit("Charge "+k+" "+q);yield return 0;yield return 0;  // ↳ Wählt die frisch geerntete Ware.
+        Ui.Widget<HSlider>("quantity").Value=1;yield return 0;yield return 0;  // ↳ Beginnt mit einem Kopf.
+        void Price(string key,string text){var field=Ui.Widget<LineEdit>(key);field.Text=text;field.EmitSignal(LineEdit.SignalName.TextChanged,text);}  // ↳ Nutzt das Eingabesignal des sichtbaren Preisfeldes.
+        var pristine=ValleyStore.Encode(V);  // ↳ Ein Blick in die Kalkulation darf keine Buchung auslösen.
+        Price("stand-price","0,01");yield return 0;yield return 0;  // ↳ Gibt absichtlich einen Preis unter den Kosten ein.
+        Must(Ui.StandLoss==cost-.01m&&Ui.HasAction("Vor Ort verkaufen"),"Verlustwarnung ohne Verbot");  // ↳ Der eigene Preis bleibt möglich.
+        Hit("Auto");yield return 0;yield return 0;  // ↳ Wechselt vom Verlustangebot zur Regionalabnahme.
+        foreach(int n in new[]{2,1}){  // ↳ Auch ein Mengenwechsel braucht im Automatikmodus keine Haushaltsliste.
+            Ui.Widget<HSlider>("quantity").Value=n;yield return 0;yield return 0;  // ↳ Ändert die Zahl der angebotenen Salatköpfe.
+            Must(Ui.RegionalQuotes(V.Offer(V.Market.Id,k,q,n),V.Offer(stall,k,q,n)),"Beide Regionalangebote ohne Haushaltsliste");  // ↳ Prüft die vollständigen Angebote gegen die Fachrechnung.
+        }  // ↳ Die Menge entspricht wieder der ursprünglichen Wahl.
+        Price("stand-price","0,01");yield return 0;yield return 0;  // ↳ Ruft nach der Rückkehr zur Preiswahl wieder die Kosten auf.
+        Must(Ui.StandLoss==cost-.01m&&pristine.SequenceEqual(ValleyStore.Encode(V)),"Verlust nach Automatik ohne Buchung");  // ↳ Der Wechsel verändert weder Kasse noch Bestand.
+        GD.Print("OK REGIONALABNAHME 3D · Auto nach Verlust, zwei Mengen, beide Angebote unverändert, keine Haushaltsliste, zurück zum eigenen Preis");  // ↳ Belegt den kurzen Weg und die Rückkehr zur vollständigen Rechnung.
+        Hit("Kundengebote");yield return 0;yield return 0;  // ↳ Übernimmt den eigenen Preis in den Vergleich.
+        int controls=Ui.AuditPremium();var point=Ui.StandAccountPoint;  // ↳ Prüft die neue Fläche in der Gebotsliste.
+        MouseAt(point);MouseAt(point,false);yield return 0;yield return 0;  // ↳ Öffnet die Kosten per Mausklick.
+        Must(Ui.HasAction("Alle Gebote")&&Ui.StandAccount is {Sales.Count:0,Declined.Count:0},"Leere Absatzliste");  // ↳ Die Auskunft zählt nicht als Geschäft.
+        controls+=Ui.AuditPremium();  // ↳ Prüft die geöffnete Ansicht auf Überlagerungen.
+        Ui.Widget<HSlider>("bids.amount").Value=2;yield return 0;yield return 0;  // ↳ Ändert die Menge in der Rechnung.
+        Must(Ui.StandLoss==2*(cost-.01m),"Zwei Köpfe unter Kosten");  // ↳ Verwendet die neue Menge.
+        Price("bids.price","3,555");yield return 0;yield return 0;  // ↳ Ein Preis mit drei Nachkommastellen ist ungültig.
+        Must(Ui.StandLoss==0,"Alte Warnung verworfen");  // ↳ Die ungültige Eingabe gilt nicht als Nullangebot.
+        Ui.Widget<HSlider>("bids.amount").Value=1;Price("bids.price","0,01");yield return 0;yield return 0;  // ↳ Wählt erneut einen Kopf.
+        Hit("Alle Gebote");yield return 0;yield return 0;  // ↳ Kehrt zu den eigentlichen Angeboten zurück.
+        int buyer=V.Bids(stall,k,q,1,.01m).First(b=>b.Accepts).Person;  // ↳ Verhandelt mit einem kaufbereiten Haushalt.
+        Must(pristine.SequenceEqual(ValleyStore.Encode(V)),"Absatzvorschau ohne Wirkung");  // ↳ Auch die Erinnerung bleibt unangetastet.
+        Hit("Verhandeln "+buyer);yield return 0;Hit("Absagen");yield return 0;yield return 0;  // ↳ Erst die ausdrückliche Ablehnung zählt.
+        Must(Ui.StandAccount is {Sales.Count:0,Declined.Count:1}&&V.F.Money==cash,"Gemerkte Absage ohne Verkauf");  // ↳ Zeigt die neue Erinnerung sofort an.
+        Hit("Zusage "+buyer);yield return 0;  // ↳ Liefert anschließend zum selbst gesetzten Preis.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();  // ↳ Vollendet die Übergabe nach dem Laden.
+        Open("shop");yield return 0;Hit("Charge "+k+" "+q);yield return 0;yield return 0;  // ↳ Ruft die Belege bei der verbleibenden Ware auf.
+        Hit("Kundengebote");yield return 0;Hit("Kosten und Absatz");yield return 0;yield return 0;  // ↳ Öffnet den aktualisierten Verlauf.
+        Must(Ui.StandAccount is {Sales.Count:1,Declined.Count:1} view&&view.Sales[0].Cost==cost&&view.Sales[0].Value==.01m&&V.F.Money==cash+.01m,"Absage und abgerechneter Verkauf getrennt");  // ↳ Gleicht Erlös und Herstellkosten mit dem tatsächlichen Geschäft ab.
+        controls+=Ui.AuditPremium();Open("");  // ↳ Prüft auch die gefüllte Ansicht.
+        GD.Print("OK STANDKOSTEN 3D · Salat, Mausklick, Mengenwechsel, ungültiger Preis, eine Absage, 0,01 € Erlös nach Laden, ",controls," Bedienflächen ohne Überlagerung");  // ↳ Kennzeichnet die vollständige Spielprobe.
+    }  // ↳ Der nächste Fall beginnt mit einem neuen Hof.
+    IEnumerable<int> MarketPriceChecks(){  // ↳ Bedient den Dorfmarkt in der Handelskarte.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Startet ohne frühere Marktlieferung.
+        foreach(int q in new[]{0,2}){  // ↳ Hält zwei klar unterscheidbare Güten derselben Ware vor.
+            int units=q==2?6:2;  // ↳ Die bessere Güte belegt zwei Seiten der Preisliste.
+            V.F.Bag["apple"][q]=units;  // ↳ Spiegelt die Menge im Hausbestand.
+            V.S.Lots.Add(new(V.F.Next++,"apple",q,units,V.F.Day,V.F.Day+Valley.ShelfLife("apple")-1));  // ↳ Legt eine gültige Charge pro Güte an.
+        }  // ↳ Ende der Vorbereitung.
+        var before=ValleyStore.Encode(V);  // ↳ Prüft Öffnen, Blättern und den Wechsel der Auswahl auf Nebenwirkungen.
+        Open("shop");yield return 0;Hit("Charge apple 0");yield return 0;yield return 0;  // ↳ Beginnt mit der niedrigen Güte.
+        Hit("Marktpreis erklären");yield return 0;yield return 0;  // ↳ Öffnet die Erklärung über die bestehende Marktkarte.
+        Must(Ui.MarketPriceView==(2,4.80m,9.45m)&&!Ui.HasAction("Zum Markt bringen"),"Güteabschlag ohne Versand");  // ↳ Die Ansicht enthält keine ausführbare Zusage.
+        Hit("Zurück zum Handel");yield return 0;Hit("Charge apple 2");yield return 0;yield return 0;  // ↳ Wählt sechs Stück der höheren Güte.
+        int controls=Ui.AuditPremium();  // ↳ Prüft auch den neuen Verweis auf der Handelskarte.
+        Hit("Marktpreis erklären");yield return 0;yield return 0;  // ↳ Öffnet die neue Rechnung.
+        controls+=Ui.AuditPremium();Hit("Einzelpreise weiter");yield return 0;yield return 0;  // ↳ Blättert zur letzten Einheit dieser Fahrt.
+        Must(Ui.MarketPriceView==(6,6.80m,44.70m)&&Ui.HasAction("Marktstück 6"),"Sechstes Stück mit Mengenabschlag");  // ↳ 8,10 Euro mal 84 Prozent auf volle Cent.
+        Hit("Zurück zum Handel");yield return 0;yield return 0;  // ↳ Wechselt zurück zur Mengenauswahl.
+        Ui.Widget<HSlider>("quantity").Value=3;yield return 0;yield return 0;  // ↳ Reduziert die Lieferung ohne die Güte zu wechseln.
+        Hit("Marktpreis erklären");yield return 0;yield return 0;Hit("Marktstück 3");yield return 0;yield return 0;  // ↳ Wählt das letzte Stück der Teilmenge.
+        Must(Ui.MarketPriceView==(3,7.58m,23.52m)&&!Ui.HasAction("Marktstück 4")&&before.SequenceEqual(ValleyStore.Encode(V)),"Nur drei Stück und keine Buchung");  // ↳ Kein alter Seitenstand und keine Reservierung.
+        Must(V.CommitReview(V.PlanReview(V.S.Lots.Single(l=>l.Q==2).Id,4)).Ok,"Vier Äpfel sperren");yield return 0;yield return 0;  // ↳ Eine geänderte Freigabe überholt die sichtbare Rechnung.
+        Must(Ui.MarketPriceView.Count==0&&Amount==2&&Ui.HasAction("Marktpreis erklären"),"Geändertes Angebot neu berechnen");  // ↳ Der Handel begrenzt die Menge auf die verfügbaren Stücke.
+        Hit("Marktpreis erklären");yield return 0;yield return 0;Hit("Marktstück 2");yield return 0;yield return 0;  // ↳ Prüft die korrigierte Auswahl vor dem Verkauf.
+        Must(!Ui.HasAction("Marktstück 3")&&Ui.MarketPriceView==(2,7.84m,15.94m),"Zwei freie Äpfel");  // ↳ Alte Einzelpreise dürfen nicht mitlaufen.
+        Hit("Zurück zum Handel");yield return 0;yield return 0;decimal cash=V.F.Money;  // ↳ Erst von der Handelskarte aus wird der Versand ausgelöst.
+        Hit("Zum Markt bringen");yield return 0;Must(V.Selling&&V.F.Money==cash,"Erst bei Übergabe bezahlt");  // ↳ Die Abholung bindet die Ware.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();  // ↳ Beendet die gebuchte Fahrt nach dem Laden.
+        Must(!V.Selling&&V.F.Money==cash+15.94m&&V.Stock==6&&V.FreeForSale("apple",2)==0,"Nur die ausgewählte Güte und Menge geliefert");  // ↳ Die vier gesperrten und zwei anderen Äpfel bleiben liegen.
+        GD.Print("OK DORFMARKTPREIS 3D · Zwei Güten, Stück 6, Auswahl 3, nach Sperre 2 Stück für 15,94 € nach Laden, ",controls," Bedienflächen ohne Überlagerung");  // ↳ Belegt den Weg über die Handelskarte.
+    }  // ↳ Ende der Dorfmarktprobe.
     IEnumerable<int> SlipPriceChecks(){  // ↳ Spielt eine Dorfrunde mit zwei Apfelchargen über die tatsächlichen Fenster.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Beginnt mit leerem Lager und unveränderten Haushaltsbudgets.
         foreach(int q in new[]{2,0}){  // ↳ Liefert zwei Güten derselben Ware.
@@ -37,6 +129,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
     IEnumerable<int> FreightChecks(){  // ↳ Definiert FreightChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
         phase="Lieferungen";  // ↳ Setzt phase auf "Lieferungen"
+        foreach(int frame in StandPriceChecks())yield return frame;  // ↳ Prüft die Kosten vor dem Vergleich mit dem Dorfmarkt.
+        foreach(int frame in MarketPriceChecks())yield return frame;  // ↳ Prüft die direkte Marktlieferung vor der Dorfrunde.
         foreach(int frame in SlipPriceChecks())yield return frame;  // ↳ Prüft die geplante Preisrechnung vor dem bisherigen Ablauf.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
         var start=ValleyStore.Encode(V);  // ↳ Initialisiert start mit ValleyStore.Encode(V)

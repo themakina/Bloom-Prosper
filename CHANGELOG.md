@@ -6,6 +6,10 @@
 
 ## Nächste Version · In Entwicklung
 
+- Am Dorfmarkt kannst du eine kleinere Menge auswählen, wenn die ganze Lieferung für alle Haushalte zu teuer ist. Am Hofstand erklärt ein Klick auf das Gebot, wie Menge und Geldbeutel den Stückpreis begrenzen.
+- Vor einer Gießrunde siehst du, wie viele Beete das freie Wasser versorgt und welche offen bleiben. Im Hofbuch erkennst du, welche Lieferung heute Wasser braucht.
+- Bei einer gemischten Abholung siehst du für jeden Artikel, was noch wartet, unterwegs ist und bereits angekommen ist.
+
 - Unter **Hofbuch → Übersicht → Regeln** kannst du Frost melden lassen, Vlies vorschlagen lassen oder den Hof bis zum Tagesbudget selbst schützen lassen.
 - Auch nach der Unterschrift siehst du die verbleibenden Lieferwochen mit Bestand, erwarteter Ernte und der ersten Lücke.
 - Die Morgenrunde verteilt knappes Wasser zuerst auf freie Beete. Die Pflanzensprechstunde bietet bei Nährstoffmangel Kompost an und zeigt beim Beetwechsel, was noch fehlt.
