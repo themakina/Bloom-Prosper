@@ -406,7 +406,7 @@ native/TalCore/Midnight.cs	Kern	BP-004 BP-069	3	–
 native/TalCore/ModelAdvice.cs	Kern	BP-081 BP-084	4	–
 native/TalCore/MorningIdeas.cs	Kern	BP-024 BP-032 BP-080	23	–
 native/TalCore/MorningRound.cs	Kern	BP-024 BP-042	35	–
-native/TalCore/NeighbourBid.cs	Kern	BP-085 BP-065	11	–
+native/TalCore/NeighbourBid.cs	Kern	BP-085 BP-065	13	–
 native/TalCore/NeighbourFarms.cs	Kern	BP-080 BP-086 BP-065	18	–
 native/TalCore/Neighbourhood.cs	Kern	BP-058 BP-080	21	–
 native/TalCore/Nursery.cs	Kern	BP-018 BP-065	11	–
@@ -524,7 +524,7 @@ native/TalTests/PaletteTests.cs	Kerntest	BP-130	2	–
 native/TalTests/PlacementTests.cs	Kerntest	BP-014	3	–
 native/TalTests/PlayTests.cs	Kerntest	BP-032	14	–
 native/TalTests/PrecisionTests.cs	Kerntest	BP-130	5	–
-native/TalTests/PriceTests.cs	Kerntest	BP-069	6	–
+native/TalTests/PriceTests.cs	Kerntest	BP-069	7	–
 native/TalTests/Program.cs	Kerntest	BP-121	1	–
 native/TalTests/ProvisionTests.cs	Kerntest	BP-065 BP-062	6	–
 native/TalTests/RainTests.cs	Kerntest	BP-043	5	–

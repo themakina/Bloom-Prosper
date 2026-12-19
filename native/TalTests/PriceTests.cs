@@ -70,6 +70,30 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
     // (ValleyDirector.RewardFor) nehmen den Preis der mittleren Güte, rechnen die Güte erst nach dem
     // Runden auf und runden die ganze Menge einmal. Die Probe zählt diese Abweichungen, statt sie zu
     // verbergen. Die gemeinsame Rechnung soll sie auf null bringen, ohne laufende Verträge zu ändern.
+    static void Negotiation(){  // ↳ Prüft die Gebote gegen die unabhängige Übergabe und beide Geldbestände.
+        var (v,ask)=IntelligenceTests.Context();  // ↳ Startet mit drei Äpfeln und einem erreichbaren Haushalt.
+        var adapter=new NeighbourBid();  // ↳ Nutzt den Adapter der echten Verhandlung.
+        var before=ValleyStore.Encode(v);  // ↳ Sichert den vollständigen Hof vor der Vorschau.
+        var pair=ask with{Count=2,Ask=.01m};  // ↳ Fordert eine Einigung für zwei Stück zum Mindestpreis.
+        var parts=adapter.Parts(v,pair,"match");  // ↳ Schlüsselt die direkte Einigung auf.
+        Check(parts.Sum(x=>x.Amount)==.02m&&parts.Any(x=>x.Label=="Wunschpreis"),"Wunschpreis für zwei Äpfel");  // ↳ Prüft die Begrenzung vor der Mengenrechnung.
+        Check(adapter.Parts(v,ask,"fremd").Count==0&&adapter.Parts(v,ask with{Count=4},"middle").Count==0,"Kein Scheinangebot");  // ↳ Verwirft unbekannte Optionen und fehlende Ware.
+        var ticket=v.Brain.Prepare(ask)!;  // ↳ Öffnet das Gespräch ohne Zusage.
+        for(int round=0;round<3;round++){  // ↳ Vergleicht jede Variante in allen drei Runden.
+            foreach(var option in ticket.State.Options){  // ↳ Bezieht auch vorsichtige und hohe Gebote ein.
+                var rows=adapter.Parts(v,ticket.Ask,option.Id);  // ↳ Liest die aktuellen Preiszeilen der Variante.
+                Check(rows.Sum(x=>x.Amount)==option.Total&&rows.All(x=>Euro.Round(x.Amount)==x.Amount),"Verhandlung auf den Cent");  // ↳ Verlangt Centbeträge und eine exakte Summe.
+            }  // ↳ Ende des Variantenvergleichs.
+            if(round<2)ticket=v.Brain.Counter(ticket,ask.Ask)!;  // ↳ Fordert bei unverändert hohem Wunschpreis die nächste Runde an.
+        }  // ↳ Ende der Verhandlung.
+        Check(ValleyStore.Encode(v).SequenceEqual(before),"Preisgespräch ohne Buchung");  // ↳ Erfasst auch versteckte Änderungen an Bestand und Reservierungen.
+        var amount=adapter.Parts(v,ticket.Ask,ticket.Selected).Sum(x=>x.Amount);  // ↳ Bildet den Sollbetrag ausschließlich aus den Preiszeilen.
+        decimal cash=v.F.Money,wallet=v.S.People[ask.Actor].Wallet;  // ↳ Merkt sich beide Konten vor dem Versand.
+        Check(v.Brain.Commit(ticket,ticket.Selected).Ok&&!v.Brain.Commit(ticket,ticket.Selected).Ok,"Einmalige Zusage");  // ↳ Schließt eine doppelte Annahme aus.
+        v=Reload(v);  // ↳ Lädt den Hof mit laufender Lieferung.
+        for(int n=0;n<7000&&v.Busy;n++)v.Advance(1/Valley.ClockRate);  // ↳ Wartet in Spielminuten bis zur Übergabe.
+        Check(!v.Busy&&v.Stock==2&&v.F.Money==cash+amount&&v.S.People[ask.Actor].Wallet==wallet-amount,"Auszahlung nach Laden");  // ↳ Vergleicht Menge, Erlös und Gegenbuchung.
+    }  // ↳ Ende der Prüfung für Nachbargebote.
     internal static void Routes(){  // ↳ Definiert die Aktion Routes
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         Check(v.S.Lots.Count==0,"Frischer Hof ohne Chargen");  // ↳ Prüft „Frischer Hof ohne Chargen“
@@ -137,6 +161,8 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
             }  // ↳ Ende von Schleife über fx.DoorShares(k)
         }  // ↳ Ende von Schleife über goods
         Check(falling>0&&before.SequenceEqual(ValleyStore.Encode(fx)),"Aufschlüsselung der Dorfrunde ohne fallenden Grenzpreis oder hat gebucht");  // ↳ Prüft falling>0&&before.SequenceEqual…
+        Negotiation();  // ↳ Schließt die Nachbarverhandlung bis zur Auszahlung ein.
+        Console.WriteLine("OK Nachbarpreis · drei Runden, Wunschpreis, Menge, Laden und Gegenbuchung");  // ↳ Belegt die geprüften Grenzen der Vorschau.
         Console.WriteLine($"OK Preiswege · {goods.Count} Waren, drei Güten, {Valley.Content.Buyers.Count} Abnehmer · Markt und Haustür aus demselben Stückpreis, "+  // ↳ Gibt $"OK Preiswege · {goods.Count}… aus
             $"Aufschlüsselungen auf den Cent, auch {parted} für Aufträge, {deals} Lieferverträge, {standParts} Gebote am Hofstand und {stops} Halte der Dorfrunde, {falling} davon mit fallendem Grenzpreis, nichts gebucht · Aufträge und Verträge: Güte in {graded} von {cases} Fällen erst nach dem Runden, "+  // ↳ Ergänzt die Argumente von Console.WriteLine
             $"bis {Euro.Show(worst)}, Vertragsmenge in {bundled} von {bundles} Fällen einmal statt je Stück gerundet, bis {Euro.Show(worstBundle)}");  // ↳ Ergänzt die Argumente von Console.WriteLine

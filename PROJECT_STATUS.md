@@ -12,6 +12,8 @@
 
 ## Wo weiterarbeiten?
 
+**Nachbargebote · BP-066.07** · [Spielcode 9f816044](https://github.com/themakina/Bloom-Prosper/commit/9f816044b0556a4bff14e06f15a250aa96933cd3030d7dc6a3f8920048856e7d) und [Linux-Probe](docs/Weitental2/Tests31/Nachbarpreis-Linux.txt) decken drei Verhandlungsrunden, Menge und Auszahlung ab. Als Nächstes die Rundung für neue Preise vereinheitlichen und bestehende Vertragswerte schützen. Die Anzeige der Preiszeilen ist offen.
+
 **Wurzelraum auf main** · Beim [Versetzen](docs/Weitental2/SPIELTIPPS.md#wie-viel-platz-brauchen-die-wurzeln) macht die Vorschau Konkurrenz bei Nährstoffmangel sichtbar. Der [Vergleich von 16 Einzelpflanzen](https://github.com/themakina/Bloom-Prosper/blob/ee6fca44640affa55514c56a0b990fe4e5e92911e5d5b30f2d32386e10f48a76/docs/Weitental2/Tests31/Wurzelraum-Linux.txt) deckt zwei Abstände und drei Versorgungslagen ab. Zur persönlichen Prüfung stehen große, schmale Pinselbeete und die Grenzen zwischen zwei Kulturen aus. Windows-Paket 1.3.0.0 bleibt unverändert.
 
 **Erntetage auf main** · [Ernteplan im Hofbuch](docs/Weitental2/SPIELTIPPS.md#wann-kann-ich-welches-beet-ernten). [Zwölf Beete an drei Reifetagen](https://github.com/themakina/Bloom-Prosper/blob/c2c4b0626ac08afd8ff930a744cca8862f9867fc63163e4dea39acfc4aee0644/docs/Weitental2/Tests31/Ernteplan-Linux.txt) mit Rückweg aus den Ursachen, Laden und aktualisiertem Plan nach der Ernte. Persönliche Prüfung bei Wachstumspausen offen.
