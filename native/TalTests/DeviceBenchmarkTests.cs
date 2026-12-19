@@ -1,0 +1,92 @@
+using System.Collections.Concurrent;  // ↳ Protokolliert Modellaufrufe sicher über die Grenzen der Arbeitsthreads hinweg.
+using System.Text.Json;  // ↳ Kodiert die zulässige Testantwort im Format des lokalen Dienstes.
+using Tal;  // ↳ Verwendet dieselbe Geräteprobe und Warteschlange wie der Spielclient.
+
+internal static class DeviceBenchmarkTests  // ↳ Prüft die Geräteprobe ohne installierten Modellserver.
+{  // ↳ Beginn der deterministischen Geräteproben.
+    static readonly ModelEndpoint Device = new(true);  // ↳ Aktiviert die Modellabfrage ausschließlich beim Testdienst.
+    static readonly MachineLoad Free = new(.1, 4096);  // ↳ Lässt dem Dienst ausreichend freien Speicher.
+    static readonly string[] Round = ["botany.bed", "creative.seat", "priority.morning"];  // ↳ Erwartet je Runde Beet, Sitzplatz und Tagesplanung.
+    sealed class Probe(params int[] times) : ILocalInference  // ↳ Trennt die vorgegebene Messdauer vom tatsächlichen Tempo des Testrechners.
+    {  // ↳ Beginn des lokalen Testdienstes.
+        public readonly ConcurrentQueue<string> Calls = new();  // ↳ Zählt nur tatsächlich beim Dienst eingegangene Aufträge.
+        public readonly TaskCompletionSource Started = new(TaskCreationOptions.RunContinuationsAsynchronously);  // ↳ Signalisiert den Beginn eines laufenden Auftrags.
+        public readonly TaskCompletionSource Stopped = new(TaskCreationOptions.RunContinuationsAsynchronously);  // ↳ Bestätigt den Abbruch im Dienst.
+        public bool Invalid, Offline, Hold;  // ↳ Simuliert eine unzulässige Wahl, einen Dienstausfall oder einen wartenden Auftrag.
+        long now;  // ↳ Startet die Messuhr bei null Millisekunden.
+        public long Clock() => Interlocked.Read(ref now);  // ↳ Liest die Messuhr aus dem aufrufenden Thread.
+        public async Task<string> Complete(ModelQuery request, CancellationToken token)  // ↳ Ersetzt allein den Modellserver, der echte Dienst prüft die Antwort.
+        {  // ↳ Beginn einer einzelnen Testantwort.
+            Calls.Enqueue(request.Action);  // ↳ Hält die Reihenfolge der Modellaufträge fest.
+            Started.TrySetResult();  // ↳ Erlaubt einen gezielten Abbruch erst nach Auftragsbeginn.
+            if (Hold)  // ↳ Hält den Auftrag bis zur Weitergabe des Abbruchs offen.
+            {  // ↳ Beginn des wartenden Auftrags.
+                try { await Task.Delay(Timeout.Infinite, token); }  // ↳ Wartet ohne eigenen Arbeitsthread auf den Abbruch.
+                catch (OperationCanceledException)  // ↳ Bestätigt den tatsächlich angekommenen Abbruch im Dienst.
+                {  // ↳ Beginn der Abbruchbehandlung.
+                    Stopped.TrySetResult();  // ↳ Weckt die wartende Gegenprobe auf.
+                    throw;  // ↳ Überlässt dem echten Dienst die Auswertung.
+                }  // ↳ Ende der Abbruchbehandlung.
+            }  // ↳ Ende des wartenden Auftrags.
+            if (Offline) throw new HttpRequestException("Testdienst getrennt");  // ↳ Simuliert einen Verbindungsfehler ohne Netzwerkzugriff.
+            if (times.Length > 0) Interlocked.Add(ref now, times[(Calls.Count - 1) % times.Length]);  // ↳ Verbraucht nur die für diese Antwort vorgesehene Messzeit.
+            return JsonSerializer.Serialize(new { choice = Invalid ? "unbekannt" : request.Ids[0], tone = "direct" });  // ↳ Wählt eine echte Option oder absichtlich einen fremden Schlüssel.
+        }  // ↳ Ende der Testantwort.
+    }  // ↳ Ende des Testdienstes.
+    static void Check(bool ok, string detail)  // ↳ Kennzeichnet jede Abweichung als Fehler der Geräteprobe.
+    {  // ↳ Beginn der Auswertung.
+        if (!ok) throw new InvalidOperationException("Geräteprobe · " + detail);  // ↳ Bricht den Test mit der betroffenen Bedingung ab.
+    }  // ↳ Ende der Auswertung.
+    static async Task Finish(DeviceBenchmark test, Probe provider, MachineLoad load, CancellationToken token = default)  // ↳ Ruft die Probe wie der Client wiederholt auf.
+    {  // ↳ Beginn der simulierten Bildfolge.
+        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(5));  // ↳ Begrenzt die Wartezeit unabhängig von der simulierten Messuhr.
+        while (!test.Done)  // ↳ Wartet auch bei blockierter oder abgebrochener Anfrage auf einen Endzustand.
+        {  // ↳ Beginn eines Bildes.
+            test.Poll(load, token);  // ↳ Startet eine Anfrage oder wertet das vorliegende Ergebnis aus.
+            if (!test.Done) await Task.Delay(1, limit.Token);  // ↳ Gibt der asynchronen Dienstwarteschlange Zeit zum Antworten.
+        }  // ↳ Ende der Bildfolge.
+        var summary = test.Summary;  // ↳ Merkt sich das abgeschlossene Ergebnis.
+        int calls = provider.Calls.Count;  // ↳ Erfasst die bisherige Zahl echter Dienstaufrufe.
+        test.Poll(Free, CancellationToken.None);  // ↳ Simuliert ein weiteres Bild mit wieder verfügbaren Ressourcen.
+        Check(test.Done && test.Summary == summary && provider.Calls.Count == calls, "Abgeschlossene Messung startet erneut");  // ↳ Ein Abschluss bleibt endgültig.
+    }  // ↳ Ende der simulierten Bildfolge.
+    public static async Task Run()  // ↳ Prüft Tempo, Cache, fehlerhafte Antworten und den sicheren Abbruch.
+    {  // ↳ Beginn der Geräteprüfung.
+        Check(DeviceBenchmark.DeadlineMs == 1400, "Grenzwert muss 1400 ms betragen");  // ↳ Hält die vereinbarte Frist unabhängig von der Implementierung fest.
+        var fast = new Probe(1399);  // ↳ Alle sechs Antworten liegen eine Millisekunde unter der Frist.
+        var service = new MindService(fast);  // ↳ Nutzt denselben Antwortspeicher für zwei vollständige Durchläufe.
+        for (int pass = 1; pass <= 2; pass++)  // ↳ Erkennt auch Cachetreffer aus einem früheren Durchlauf.
+        {  // ↳ Beginn eines vollständigen Durchlaufs.
+            var test = new DeviceBenchmark(Device, service, fast.Clock);  // ↳ Startet eine neue Geräteprobe mit demselben Dienst.
+            await Finish(test, fast, Free);  // ↳ Führt beide Runden vollständig aus.
+            Check(test.Summary.Contains("6 von 6 rechtzeitig · max. 1399 ms · Profil für Gartenhilfen geeignet"), test.Summary);  // ↳ Verlangt sechs rechtzeitige, gültige Antworten.
+            Check(fast.Calls.SequenceEqual(Enumerable.Range(0, pass * 2).SelectMany(_ => Round)), "Cache oder falsche Aufgabenfolge");  // ↳ Jede Wiederholung muss den Dienst tatsächlich erreichen.
+        }  // ↳ Ende der Wiederholungsprobe.
+        var edge = new Probe(1399, 1400, 1401);  // ↳ Je Runde liegt eine Antwort vor, eine auf und eine nach der Grenze.
+        var boundary = new DeviceBenchmark(Device, new MindService(edge), edge.Clock);  // ↳ Misst beide Runden mit der künstlichen Uhr.
+        await Finish(boundary, edge, Free);  // ↳ Lässt auch die verspäteten, aber gültigen Aufträge abschließen.
+        Check(edge.Calls.Count == 6 && boundary.Summary.Contains("2 von 6 rechtzeitig · max. 1401 ms · Kleineres Modell oder klassische Auswahl empfohlen"), boundary.Summary);  // ↳ Genau 1400 Millisekunden zählen bereits als verspätet.
+        async Task Blocked(Probe probe, ModelEndpoint device, MachineLoad load, int calls, string reason)  // ↳ Prüft den ersten Sperrgrund und die Zahl der erreichten Aufträge.
+        {  // ↳ Beginn einer Fehlerprobe.
+            var test = new DeviceBenchmark(device, new MindService(probe), probe.Clock);  // ↳ Isoliert jeden Fehler von früheren Antworten.
+            await Finish(test, probe, load);  // ↳ Wartet auf den erklärten Abbruch.
+            Check(probe.Calls.Count == calls && test.Summary.Contains(reason), reason + " · " + test.Summary);  // ↳ Verlangt den richtigen Grund ohne unnötige Folgeanfrage.
+        }  // ↳ Ende der Fehlerprobe.
+        await Blocked(new Probe { Invalid = true }, Device, Free, 6, "6 ungültig");  // ↳ Verwirft eine formal lesbare Antwort mit fremder Auswahl.
+        await Blocked(new Probe { Offline = true }, Device, Free, 1, "Dienst");  // ↳ Ein nicht erreichbarer Dienst beendet die Messung sofort.
+        await Blocked(new Probe(), Device, Free with { SpareMb = Device.ReserveMb - 1 }, 0, "Arbeitsspeicher knapp");  // ↳ Eine fehlende MiB Reserve verhindert jeden Dienstaufruf.
+        await Blocked(new Probe(), Device with { Enabled = false }, Free, 0, "Modell aus");  // ↳ Ohne Freigabe verlässt keine Anfrage die Probe.
+        using var cancel = new CancellationTokenSource();  // ↳ Steuert einen Abbruch während der ersten Modellantwort.
+        var waiting = new Probe { Hold = true };  // ↳ Wartet im Testdienst auf das Abbruchsignal.
+        var active = new DeviceBenchmark(Device, new MindService(waiting), waiting.Clock);  // ↳ Verwendet das echte Weiterreichen des Abbruchsignals.
+        active.Poll(Free, cancel.Token);  // ↳ Startet die Anfrage ohne auf ihre Rückkehr zu warten.
+        await waiting.Started.Task.WaitAsync(TimeSpan.FromSeconds(5));  // ↳ Schließt einen bloßen Abbruch vor dem Start aus.
+        active.Poll(Free, cancel.Token);  // ↳ Simuliert ein weiteres Bild während der laufenden Anfrage.
+        Check(!active.Done && waiting.Calls.Count == 1, "Laufende Probe");  // ↳ Für die offene Antwort darf kein zweiter Auftrag beginnen.
+        cancel.Cancel();  // ↳ Bricht die Messung mit laufender Anfrage ab.
+        await Finish(active, waiting, Free, cancel.Token);  // ↳ Prüft den Abschluss im nächsten Bild.
+        await waiting.Stopped.Task.WaitAsync(TimeSpan.FromSeconds(5));  // ↳ Verlangt die tatsächliche Weitergabe des Abbruchs an den Dienst.
+        Check(waiting.Calls.Count == 1 && active.Summary.Contains("Abgebrochen"), active.Summary);  // ↳ Unterscheidet den gewünschten Abbruch von einem Dienstausfall.
+        Console.WriteLine("OK GERÄTEPROBE · Testdienst, drei Aufgaben in zwei Runden, kein Cachetreffer, 1399/1400/1401 ms, ungültige Auswahl, Dienstausfall, Speichergrenze, Modell aus und Abbruch");  // ↳ Kennzeichnet künstliche Messzeiten ausdrücklich als Testdienst.
+    }  // ↳ Ende der Geräteprüfung.
+}  // ↳ Ende der Kernproben für das lokale Gerät.

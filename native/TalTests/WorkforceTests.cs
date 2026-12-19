@@ -68,6 +68,10 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
             "Wegweiser und Handgriff dürfen die reservierte Kanne nicht erneut vergeben");  // ↳ Übergibt "Wegweiser und Handgriff dürfen die…
         var weeding=v.Order("weed",v.By(enno.Body.Jobs[0].Id)!.At);  // ↳ Initialisiert weeding mit v.Order("weed",v.By(enno.Body.Jobs[0].Id)!…
         Check(!weeding.Ok&&weeding.Message.Contains("Enno Brandt ist hier bereits eingeteilt"),"Doppelte Vergabe am Beet");  // ↳ Prüft „Doppelte Vergabe am Beet“
+        var conflict=Reload(v);  // ↳ Prüft die Belegung in einer eigenen Kopie mit beiden laufenden Schichten.
+        conflict.Player.Jobs.Add(enno.Body.Jobs.Single());  // ↳ Trägt Ennos Jätauftrag zusätzlich beim Hofbesitzer ein.
+        try{ValleyStore.Encode(conflict);Check(false,"Doppeltes Beet im Spielstand angenommen");}  // ↳ Auch die gemeinsame Speicherprüfung muss die Doppelvergabe abweisen.
+        catch(InvalidDataException e) when(e.Message.Contains("Personal, Schicht oder Lohnzettel")){}  // ↳ Akzeptiert nur die Ablehnung durch die Personalprüfung.
         var open=v.OpenStaffTasks();  // ↳ Initialisiert open mit v.OpenStaffTasks()
         Check(open.Count==8&&open.Count(t=>t.Holder=="Tomke Harms")==1&&open.Count(t=>t.Holder=="Enno Brandt")==2&&  // ↳ Prüft „Offene Aufgaben und Angebot“
             v.QuoteStaff("enno","feed",other).Reason.Contains("nicht mehr offen")&&  // ↳ Sucht "nicht mehr offen" in v.QuoteStaff("enno"…
@@ -644,6 +648,8 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
             v.QuoteStaff("kalle","hen_feed",coop) is {Ok:true,Kit:"Hühnerfutter",Cost:>0} offer&&offer.Start>=v.F.Minutes&&offer.End>offer.Start&&  // ↳ Ruft v.QuoteStaff auf
             v.QuoteStaff("kalle","hen_collect",coop) is {Ok:true,Kit:"Erntekiste"},"Angebot für Futter und Eier");  // ↳ Ruft v.QuoteStaff auf
         Accept(v.Poultry(coop,"care"));  // ↳ Prüft den Erfolg von v.Poultry(coop,"care")
+        var parallel=Reload(v);  // ↳ Lädt zwei rechtmäßige Tätigkeiten am selben Stall.
+        Check(parallel.Player.Jobs.Single().Tool=="hen_care"&&parallel.Employee("kalle")!.Body.Jobs.Single().Tool=="hen_water","Stallpflege und Tränke bleiben getrennt");  // ↳ Die Tränke sperrt die Stallpflege auch nach dem Laden nicht.
         Check(v.OpenStaffTasks().Single(t=>t.Tool=="hen_care").Holder=="Du","Pflege beim Hofbesitzer");  // ↳ Prüft „Pflege beim Hofbesitzer“
         Drain(v);  // ↳ Ruft Drain mit v auf
         Check(flock is {Cared:true,Joy:72},"Eigene Stallpflege neben dem Personal");  // ↳ Prüft „Eigene Stallpflege neben dem Personal“
