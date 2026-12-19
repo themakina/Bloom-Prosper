@@ -290,6 +290,8 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             if(cut>=6)cut=-1;  // ↳ Setzt cut auf -1, falls cut>=6
             int mask=b.Form!=null?0:b.Grows?Architecture.BedEdges(b,bedSurface):LinkMask(b,lanes);  // ↳ Initialisiert mask mit je nach b.Form!=null entweder 0 oder b.Grows?Architect…
             string key=$"{(b.Kind=="hut"?v.Bin==null?0:v.Bin.Ready?3:v.Bin.Running?2:1:0)}:{(b.Kind=="pond"&&v.PoolAt(b.Id)?.Reeds==true)}:{b.Extension}:{b.ExtraRows}:{b.Skew}:{b.Pivot}:{b.Pavers}:{b.Arc}:{b.Raised}:{mask}:{(b.Kind is "wood" or "apple" or "pot"?v.F.Season:0)}:{b.Cultivar}:{orchard?.Stage}:{orchard?.Fruit}:{b.At}:{b.Dir}:{bed?.Crop}:{bed?.Density}:{stage}:{bed?.Weed}:{stock}:{(b.Id==sale?.Id?sale.K:"")}";  // ↳ Ergänzt Refresh um string…
+            var flowers=b.Kind=="terrace"?v.TableFlowers(b.Id):null;  // ↳ Nur die jeweilige Terrasse fragt bei einer Hofänderung nach dem Strauß.
+            if(flowers!=null)key+=":vase:"+flowers;  // ↳ Aufstellen, Wechsel und Abholen aktualisieren gezielt dieses Tischmodell.
             if(b.Form!=null)key+=$":{b.Form.Slice}:{b.Form.Area}";  // ↳ Ergänzt key um $":{b.Form.Slice}:{b.Form…, falls b.Form!=null
             var offsets=bed==null?null:v.History(bed)?.Positions;  // ↳ Ermittelt offsets für Refresh.
             if(offsets!=null)key+=":w"+string.Join(":",offsets.Select(p=>$"{p.Key},{p.Value.East},{p.Value.South}"));  // ↳ Erneuert nach einer Verschiebung nur das betroffene Beet.
@@ -326,6 +328,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
                 "lake" or "pond"=>PoolView.Create(b,v.PoolAt(b.Id)!.Reeds),  // ↳ Für "lake" or "pond" gilt PoolView.Create(b,v.PoolAt(b.Id)!.Reeds)
                 _=>Architecture.Model(b.Kind,stock,b.Id==sale?.Id?sale.K:"")  // ↳ Für _ gilt Architecture.Model(b.Kind,stock,b.Id=…
             };  // ↳ Ende von Schleife über sites
+            if(flowers!=null)model.AddChild(Architecture.TableVase(flowers));  // ↳ Der Tisch trägt seine Vase auch bei Drehung und auf erhöhtem Gelände.
             if(b.Kind=="shed"&&stock>9)rotors[b.Id]=Architecture.Fan(model,b);  // ↳ Setzt rotors[b.Id] auf Architecture.Fan(model,b), falls b.Kind=="shed"&&stock>9
             if(b.Kind=="hut"&&v.Bin is {} bin)Architecture.AddComposter(model,bin);  // ↳ Ruft Architecture.AddComposter auf, falls b.Kind=="hut"&&v.Bin is {} bin
             if(home)Frontage((MeshInstance3D)model,b,v.AddressOf(b));  // ↳ Ruft Frontage auf, falls home

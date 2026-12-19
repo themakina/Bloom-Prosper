@@ -285,6 +285,10 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                 continue;  // ↳ Wechselt zum nächsten Durchlauf
             }  // ↳ Ende von Bedingung i >= 2
 
+            if(a.Jobs.Exists(j=>Valley.VaseJob(j.Tool))){
+                Require(i==0,"Fremder Transport einer Vase");  // ↳ ValidBouquet prüft die genaue Folge und alle Chargen.
+                continue;
+            }
             if(a.Jobs.Any(j=>j.Tool=="tie")){
                 Require(i==0&&v.S.Bouquet?.Phase==BouquetPhase.Binding,"Bindearbeit ohne Strauß");
                 continue;

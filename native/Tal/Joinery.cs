@@ -3,6 +3,16 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public static partial class Architecture  // ↳ Definiert die Klasse Architecture
 {  // ↳ Beginn von Architecture
+    static ArrayMesh? lavenderVase,sunflowerVase;  // ↳ Zwei wiederverwendbare Formen genügen für alle Tischfarben und Jahreszeiten.
+    internal static MeshInstance3D TableVase(string flower){  // ↳ Jede Terrasse erhält einen eigenen Knoten mit dem gemeinsamen Netz der Blumenart.
+        var mesh=flower switch{  // ↳ Form und Färbung folgen den tatsächlich aufgestellten Schnittblumen.
+            "lavender"=>lavenderVase??=new Builder().FlowerVase(false),  // ↳ Baut die schmalen Ähren erst beim ersten Lavendelstrauß.
+            "sunflower"=>sunflowerVase??=new Builder().FlowerVase(true),  // ↳ Die breiten Blütenkörbe brauchen einen größeren Vasenhals.
+            _=>throw new ArgumentOutOfRangeException(nameof(flower))  // ↳ Unbekannte Arten dürfen nicht wie eine andere Blume aussehen.
+        };  // ↳ Das gemeinsame Netz enthält keine Weltkoordinaten.
+        return new(){Name="Vase",Mesh=mesh,Position=TerraceTable+new Vector3(0,.741f,-.258f)};  // ↳ Steht auf der dritten Leiste hinter dem Mast, zwischen den beiden Tassen.
+    }  // ↳ Die Drehung des Tisches übernimmt der übergeordnete Terrassenknoten.
+
     sealed partial class Builder  // ↳ Definiert die Klasse Builder
     {  // ↳ Beginn von Builder
         // Local section in metres. A repeated ring gives a crisp change of
@@ -122,6 +132,62 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                 for(int i=0;i<10;i++)Turn(Loop(i*.31416f),Loop((i+1)*.31416f),.004f,.004f,glaze,Coat.Stoneware,6,false);  // ↳ Wiederholt den Schritt, solange i<10
             }  // ↳ Ende von Schleife über new[]{-1,1}
         }  // ↳ Ende von BistroTable
+
+        public ArrayMesh FlowerVase(bool sunflower){  // ↳ Formt glasierte Keramik mit Standring, Bauch und nach innen gezogener Öffnung.
+            float neck=sunflower?.035f:.025f;  // ↳ Der Rand bleibt bei beiden Arten frei von den drei Stielen.
+            Wheel(Vector3.Zero,new("397875"),Coat.Stoneware,20,(0,.004f),(.036f,.004f),(.038f,0),(.045f,0),  // ↳ Der Boden ist innerhalb des aufliegenden Rings leicht gewölbt.
+                (.046f,.008f),(.059f,.033f),(.064f,.066f),(.057f,.104f),(neck,.136f),  // ↳ Der breite Bauch gibt dem Strauß optisch Halt.
+                (neck,.168f),(neck+.005f,.172f),(neck+.004f,.178f),(neck-.004f,.178f),  // ↳ Die Lippe läuft über die obere Kante nach innen.
+                (neck-.005f,.17f),(neck-.005f,.134f),(0,.128f));  // ↳ Der Blick von oben endet im Inneren der Vase.
+            Wheel(Vector3.Zero,chalk,Coat.Stoneware,20,(neck,.145f),(neck+.001f,.147f),(neck+.001f,.155f),(neck,.157f));  // ↳ Ein heller Ring greift die helle Tasse auf.
+            for(int i=0;i<3;i++){  // ↳ Der gebundene Strauß zeigt genau drei getrennte Stiele.
+                float angle=.38f+i*Mathf.Tau/3;  // ↳ Fächert die Stiele seitlich auf.
+                var outwards=X*Mathf.Sin(angle)+Z*Mathf.Cos(angle);  // ↳ Jede Blüte erhält eine eigene Blickrichtung.
+                var foot=outwards*.01f+Y*.129f;  // ↳ Der untere Abschnitt liegt innerhalb der Öffnung.
+                var bend=outwards*.013f+Y*.181f;  // ↳ Erst oberhalb der Lippe öffnet sich der Strauß.
+                var top=outwards*(sunflower?.076f:.064f)+Y*(.33f+.032f*i);  // ↳ Die vorderste Blüte bleibt etwas niedriger.
+                float r=sunflower?.005f:.002f;  // ↳ Sonnenblumen haben kräftigere Stängel.
+                var green=sunflower?new Color("60803d"):new Color("71937c");  // ↳ Übernimmt die Blattfarben der Kulturen im Beet.
+                Turn(foot,bend,r,r,green,Coat.Linen,7,false);  // ↳ Der matte Stiel läuft bis zur Mündung.
+                Turn(bend,top,r,r*.79f,green,Coat.Linen,7,false);  // ↳ Der obere Abschnitt trägt Blätter und Blüten.
+                for(int j=0;j<(sunflower?2:4);j++){  // ↳ Unter den Blüten stehen breite oder paarweise schmale Blätter.
+                    var start=bend.Lerp(top,.17f+(sunflower?j*.24f:j/2*.19f));  // ↳ Lavendel trägt gegenständige Blattpaare.
+                    var side=outwards.Rotated(Y,(j%2==0?1:-1)*.99f);  // ↳ Vermeidet Überschneidungen zwischen benachbarten Stielen.
+                    var end=start+side*(sunflower?.079f:.046f)+Y*(sunflower?-.019f:.037f);  // ↳ Breite Blätter hängen leicht über den Vasenrand.
+                    Lamina(start,end,Y+outwards*.28f,sunflower?.032f:.006f,Vary(green),false);  // ↳ Nutzt Blattadern und Windbewegung der Terrassenstauden.
+                }  // ↳ Die Blattpaare enden unter dem Blütenstand.
+                if(sunflower)SunflowerHead(top,outwards,angle);  // ↳ Die drei Körbe zeigen nach außen und leicht nach oben.
+                else LavenderEar(top,(top-bend).Normalized(),angle);  // ↳ Lavendel setzt die Richtung seines Stiels fort.
+            }  // ↳ Alle drei Stiele teilen die Oberflächen desselben Netzes.
+            return Finish();  // ↳ Erzeugt die drei Materialflächen nur beim ersten Aufstellen je Art.
+        }  // ↳ Die Vase und ihr Inhalt werden gemeinsam abgenommen.
+
+        void SunflowerHead(Vector3 top,Vector3 outwards,float phase){  // ↳ Legt einen dunklen Samenkorb zwischen goldene Zungenblüten.
+            var face=(outwards+Y*.66f).Normalized();  // ↳ Der Korb neigt sich seitlich zum Betrachter auf der jeweiligen Tischseite.
+            var across=face.Cross(Y).Normalized();  // ↳ Die Blütenblätter wachsen radial zur geneigten Achse.
+            for(int i=0;i<19;i++){  // ↳ Abwechselnd etwas längere und kürzere Blütenblätter.
+                var spoke=across.Rotated(face,phase+i*Mathf.Tau/19);  // ↳ Dreht die Blätter in der Korbebene.
+                var tip=top+spoke*Rand(.056f,.068f)+face*Rand(.003f,.019f);  // ↳ Eine leichte Wölbung öffnet die Blüten.
+                Lamina(top+spoke*.014f,tip,face,.0095f,Vary(i%2==0?new("ffc52d"):new("ee9b16")),true);  // ↳ Das Licht fällt auch durch die Rückseite.
+            }  // ↳ Der Kern deckt die Ansätze der Blütenblätter ab.
+            Turn(top-face*.009f,top+face*.007f,.013f,.026f,new("788039"),Coat.Linen,14);  // ↳ Das grüne Körbchen umfasst die Rückseite.
+            Turn(top+face*.007f,top+face*.013f,.026f,.022f,new("9b571d"),Coat.Linen,14,false);  // ↳ Die äußeren Röhrenblüten bilden einen warmen Rand.
+            Turn(top+face*.013f,top+face*.017f,.022f,.016f,new("52331f"),Coat.Linen,14);  // ↳ Die dunkle Mitte liegt vor den gelben Blättern.
+        }  // ↳ Ein einzelner Blütenkopf je Stiel.
+
+        void LavenderEar(Vector3 tip,Vector3 axis,float phase){  // ↳ Fünf violette Blütenquirle verjüngen sich zur Spitze.
+            var side=axis.Cross(Z).Normalized();  // ↳ Leitet die Quirle aus der jeweiligen Stielrichtung ab.
+            for(int i=0;i<5;i++){  // ↳ Die untersten Blüten öffnen sich am weitesten.
+                var basePoint=tip-axis*(.068f-.016f*i);  // ↳ Ein kurzes Stielstück bleibt zwischen den Quirlen sichtbar.
+                var violet=Vary(new Color("8861bb"));  // ↳ Greift den Ton des blühenden Lavendels auf.
+                Turn(basePoint,basePoint+axis*.012f,.006f,.004f,violet,Coat.Linen,6);  // ↳ Die Kelche sitzen direkt am Stiel.
+                for(int j=0;j<3;j++){  // ↳ Drei Lippenblüten öffnen sich auf wechselnden Seiten.
+                    var ray=side.Rotated(axis,phase+i*.87f+j*Mathf.Tau/3);  // ↳ Versetzt die Blüten des nächsten Quirls.
+                    var end=basePoint+axis*.018f+ray*(.016f-.0018f*i);  // ↳ Die obersten Knospen liegen enger an.
+                    Lamina(basePoint+ray*.004f,end,ray,.0055f,violet.Lerp(chalk,Rand(.06f,.28f)),true);  // ↳ Helle Spitzen heben sich aus den dunkleren Kelchen.
+                }  // ↳ Alle Lippen eines Quirls teilen sich einen kurzen Kelch.
+            }  // ↳ Der letzte Quirl überragt das Ende des Stiels.
+        }  // ↳ Ende der Lavendelähre.
 
         void Parasol(Color canvas)  // ↳ Definiert die Aktion Parasol
         {  // ↳ Beginn von Parasol

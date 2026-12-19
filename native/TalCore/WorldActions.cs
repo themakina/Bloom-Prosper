@@ -62,6 +62,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         WorldAction Blocked(string reason)=>new(handle.Key,handle.Label,false,reason,"",handle.Needs,0,0,handle.Money,0,false);  // ↳ Definiert die lokale Funktion Blocked
         if(handle.Guard?.Invoke() is {} refusal)return Blocked(refusal);  // ↳ Liefert Blocked(refusal), falls handle.Guard?.Invoke() is {} refusal
         var kept=Player.Jobs.ToArray();  // ↳ Initialisiert kept mit ein Array aus Player.Jobs
+        var flowers=S.Bouquet;  // ↳ Auch die reservierte Terrasse gehört nur zur Vorschau.
         int revision=Revision;  // ↳ Initialisiert revision mit Revision
         bool stroll=Strolling;  // ↳ Initialisiert stroll mit Strolling
         if(stroll)Player.Jobs.Clear();  // ↳ Leert Player.Jobs, falls stroll
@@ -70,7 +71,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             result=handle.Plan();  // ↳ Setzt result auf handle.Plan()
             queued=Player.Jobs.Skip(stroll?0:kept.Length).ToArray();  // ↳ Setzt queued auf ein Array aus Player.Jobs.Skip(stroll?0:kept.Length)
         }finally{  // ↳ Ende von geschützter Abschnitt
-            Player.Jobs.Clear();Player.Jobs.AddRange(kept);Revision=revision;  // ↳ Leert Player.Jobs
+            Player.Jobs.Clear();Player.Jobs.AddRange(kept);Revision=revision;S.Bouquet=flowers;  // ↳ Leert Player.Jobs
         }  // ↳ Ende von Aufräumarbeiten
         if(!result.Ok)return Blocked(result.Message);  // ↳ Liefert Blocked(result.Message), falls !result.Ok
         var from=stroll||kept.Length==0?Player.Next??Player.At:kept[^1].Goal;  // ↳ Initialisiert from mit je nach stroll||kept.Length==0 entweder Player.Next??Play… oder kept[^1].Goal
@@ -166,6 +167,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             }else if(b.Kind=="terrace"){  // ↳ Ende von Bedingung b.Kind=="hut"
                 yield return new("sit",Label("sit"),()=>Pause(b.Id),  // ↳ Gibt new("sit",Label("sit"),()=>Pause(b.Id), ()… als nächsten Wert aus
                     ()=>$"Müdigkeit −{Percent(Math.Min(S.Body.Fatigue,PauseRelief))} % nach {PauseMinutes} Minuten"){Lead=true};  // ↳ Übergibt ()=>$"Müdigkeit −{Percent(Math.Min(S.Body…
+                if(S.Bouquet?.Phase==BouquetPhase.Bound)
+                    yield return new("vase_set",Label("vase_set"),()=>PlaceBouquet(b.Id),()=>"Strauß aus dem Haus auf den Tisch stellen. Die Haltbarkeit bleibt gleich.");
+                if(S.Bouquet?.Phase==BouquetPhase.Vase&&HoldsVase(b.Id))
+                    yield return new("vase_collect",Label("vase_collect"),()=>CollectBouquet(b.Id),()=>"Die frischen Stiele kommen zurück ins Haus.");
             }  // ↳ Ende von Bedingung b.Kind=="terrace"
         }  // ↳ Ende von Bedingung b.Owner==0
         yield return new("walk","Hingehen",()=>Approach(b) is {} goal?Order("walk",goal):No("Kein freier Platz am Objekt."),  // ↳ Gibt new("walk","Hingehen",()=>Approach(b) is… als nächsten Wert aus
