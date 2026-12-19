@@ -65,6 +65,29 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Vertrag Gesamtplan");yield return 0;  // ↳ Zurück zum kumulierten Soll.
         Must(!Ui.DealByEvening&&state.SequenceEqual(ValleyStore.Encode(V)),"Beide Ansichten bleiben ohne Buchung");  // ↳ Die laufende Zusage bleibt unverändert.
         GD.Print("OK ABHOLABENDE IM SPIEL · Gesamtplan und Einzelabende vor und nach Zusage · zweite Abholung trotz Saldo −6 · Laden ohne Buchung");  // ↳ Belegt die Bedienwege des Vertragsplans.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Die Teilmenge muss ausdrücklich vor dem Abschluss gewählt werden.
+        V.F.Money=200;var request=V.DealQuote("tomato",new(2,1),true);  // ↳ Nur drei der sechs zugesagten Tomaten liegen im Haus.
+        V.F.Bag[request.K][1]+=3;  // ↳ Die freie Menge hält bis zum ersten Abend.
+        for(int i=0;i<3;i++)V.S.Lots.Add(new(V.F.Next++,request.K,1,1,V.F.Day,V.F.Day+Valley.ShelfLife(request.K)-1));  // ↳ Dieselben drei Stücke dürfen am Folgeabend nicht ein zweites Mal zählen.
+        Open("village");yield return 0;if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}  // ↳ Wieder über das normale Vertragsfenster einsteigen.
+        Ui.ChartGood(request.K);yield return 0;Choose("deal.count",1);yield return 0;Choose("deal.interval",0);yield return 0;  // ↳ Zwei Termine mit einem Tag Abstand.
+        var choice=Ui.Widget<OptionButton>("deal.partial");var unsigned=ValleyStore.Encode(V);  // ↳ Die Wahl erfolgt vor jeder Buchung.
+        Must(choice.Visible&&choice.Selected==0&&Fits(choice)&&Ui.DealPayment.Contains("bleibt im Haus")&&Ui.DealRows[0].Evening.ExpectedPickup==0,"Nur vollständig als Vorgabe");  // ↳ Auch bei großer Schrift muss die Auswahl passen.
+        Choose("deal.partial",1);yield return 0;Ui.AuditPremium();  // ↳ Die Umschaltung öffnet die einzelnen Abholabende.
+        Must(Ui.DealByEvening&&Ui.DealRows[0].Evening.ExpectedPickup==3&&Ui.DealRows[1].Evening.Stock==0&&  // ↳ Der zweite Termin kann nicht auf die drei Tomaten zurückgreifen.
+            Ui.DealPayment.Contains(Euro.Show(request.Price/request.Units))&&unsigned.SequenceEqual(ValleyStore.Encode(V)),"Unverbindliche Teilmenge mit Stückpreis");  // ↳ Der angezeigte Preis gilt pro Stück.
+        Choose("deal.partial",0);yield return 0;Must(Ui.DealRows[0].Evening.ExpectedPickup==0,"Rückkehr zur Vollregel");  // ↳ Die Wahl bleibt bis zur Zusage umkehrbar.
+        Choose("deal.partial",1);yield return 0;Hit("Liefervertrag schließen");yield return 0;  // ↳ Erst dieser Schritt bindet die gewählte Variante.
+        Must(!choice.Visible&&V.Deal is {AllowPartial:true,Rate.AllowPartial:true},"Teilabholung nach Abschluss fest");  // ↳ Eine bestehende Zusage lässt sich nicht umstellen.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Das aktive Angebot muss mit dem unterschriebenen Stückpreis zurückkehren.
+        while(V.F.Day<=request.First)Must(V.Finish().Ok,"Tag bis zur Teilabholung");  // ↳ Die tatsächliche Teilmenge am ersten Termin abholen.
+        var paid=3*request.Price/request.Units;var snapshot=ValleyStore.Encode(V);  // ↳ Verkaufserlös unabhängig von der Kasse berechnen.
+        LoadWorld(ValleyStore.Decode(snapshot));yield return 0;Open("village");yield return 0;  // ↳ Die letzte Teilzahlung wird aus dem gespeicherten Beleg ausgewiesen.
+        if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}  // ↳ Die Wahl bleibt auch beim erneuten Öffnen bindend.
+        Must(V.Deal is {Done:0,Missed:1,Pickups:[{Units:3}]}&&V.F.Money==200+paid-request.Penalty&&  // ↳ Nur der Teilbetrag und die einmalige Strafe verändern die Kasse.
+            Ui.DealRows.Single().Evening is {AllowPartial:true,Missing:6}&&snapshot.SequenceEqual(ValleyStore.Encode(V)),"Beleg nach Laden ohne Nachforderung");  // ↳ Der letzte Abend fordert nur die neu zugesagte Menge.
+        Ui.AuditPremium();  // ↳ Auch der feste Beleg darf keine andere Bedienfläche überlagern.
+        GD.Print("OK TEILABHOLUNG IM SPIEL · nur vollständig voreingestellt · Stückpreis und Rückwahl · drei von sechs übergeben · nach Laden eine Strafe, kein Nachholen");  // ↳ Belegt die tatsächliche Entscheidung und ihren Ausgang.
         GD.Print("OK VERTRAGSWAHL IM SPIEL · vier Wochen voreingestellt · Einzelabholung mit Bonus · drei Termine alle zwei Tage · nach Laden zur Lücke bei Termin 2");  // ↳ Dokumentiert die geprüften Auswahlwege.
     }  // ↳ Ende der Vertragswahlprobe.
     IEnumerable<int> RepaymentChecks(){  // ↳ Vergleicht identische Schulden und die Rückkehr zur Kreditfähigkeit mit und ohne Verfahren.
