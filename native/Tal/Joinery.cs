@@ -201,9 +201,9 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             }  // ↳ Der letzte Quirl überragt das Ende des Stiels.
         }  // ↳ Ende der Lavendelähre.
 
-        void Parasol(Color canvas)  // ↳ Definiert die Aktion Parasol
+        void Parasol(Color canvas,Color pole)  // ↳ Schirmstoff und Holzschaft haben getrennte Grundfarben.
         {  // ↳ Beginn von Parasol
-            Turn(Y*.09f,Y*2.42f,.024f,.02f,timber,Coat.Joinery,16);  // ↳ Ruft Turn auf
+            Turn(Y*.09f,Y*2.42f,.024f,.02f,pole,Coat.Joinery,16);  // ↳ Der Farbauftrag betrifft nur den verjüngten Holzschaft.
             Turn(Y*1.87f,Y*1.946f,.035f,.032f,brass);  // ↳ Ruft Turn auf
             Wheel(Y*2.375f,brass,Coat.Iron,16,(.064f,0),(.064f,.018f),(.031f,.027f),(.023f,.063f),(0,.07f));  // ↳ Ruft Wheel auf
             const int ribs=10;  // ↳ Initialisiert ribs mit 10
@@ -239,7 +239,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
         public void Terrace(int variant,ChairFinish? chairs=null)  // ↳ Der gemeinsame Bauplan enthält die unveränderten Stühle.
         {  // ↳ Beginn von Terrace
             int season=variant/3;  // ↳ Initialisiert season mit variant/3
-            var colour=new Color(new[]{"32786f","a45639","4e647e"}[variant%3]);  // ↳ Initialisiert colour mit ein neues Objekt vom Typ Color
+            var colour=BoardTone(ChairFinish.OriginalCloth(variant));  // ↳ Schirm und Pflanzen beginnen mit der bisherigen Grundfarbe des Modells.
             var frame=BoardTone(ChairFinish.Original.FrameOne);chairs??=ChairFinish.Original;  // ↳ Der Tisch bleibt unabhängig von den beiden Gestellen.
             Box(0,-.015f,0,TerraceSpan.X-.03f,.116f,TerraceSpan.Y-.04f,new("766751"),Coat.Mineral);  // ↳ Rückt den Sockel leicht von den Außenkanten ab.
             PatioFlags();  // ↳ Ruft PatioFlags auf
@@ -247,7 +247,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             BistroTable(frame);  // ↳ Ruft BistroTable mit frame auf
             BistroSeat(TerraceChair,TerraceChairBasis,BoardTone(chairs.FrameOne),BoardTone(chairs.SeatOne));  // ↳ Der Platz für die Pause behält seine Stellung.
             BistroSeat(OtherChair,new Basis(Y,-1.38f),BoardTone(chairs.FrameTwo),BoardTone(chairs.SeatTwo));  // ↳ Der zweite Stuhl erhält eigene Farben ohne Wirkung auf den ersten.
-            Parasol(colour);  // ↳ Ruft Parasol mit colour auf
+            Parasol(chairs.Cloth is {} fabric?BoardTone(fabric):colour,BoardTone(chairs.Pole??ChairFinish.OriginalPole));  // ↳ Die neuen Farben gelten nur am Schirm, die Blumen behalten das ursprüngliche Farbschema.
             Face();  // ↳ Ruft Face auf
             TerraceFlowers(season,colour);  // ↳ Ruft TerraceFlowers auf
             Hortensia(new(1.603f,TerraceDeck,.878f),season,true);  // ↳ Setzt die rechte Hortensie auf die Pflasterhöhe.

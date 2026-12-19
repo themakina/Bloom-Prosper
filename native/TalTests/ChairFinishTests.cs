@@ -8,7 +8,41 @@ static class ChairFinishTests{  // ↳ Trennt die Möbelprobe von den Hauswände
         try{SnapshotRules.Validate(v.S,loading:true);}catch(InvalidDataException){return;}  // ↳ Eine ungültige Zuordnung darf nicht geladen werden.
         Check(false,"Ungültige Stuhlfarben angenommen");  // ↳ Markiert fehlende Ladeprüfungen.
     }  // ↳ Beendet die Negativprobe.
+    static void ParasolFinish(){  // ↳ Prüft die neuen Teilaufträge unabhängig von der Anzeige und von der bisherigen Stuhlprobe.
+        var v=Valley.Create(263);v.F.Money=500;int id=v.F.Next;  // ↳ Startet ohne besondere Oberflächen oder Freigaben.
+        Check(v.Build("terrace",new(3,-4),1).Ok&&v.Build("terrace",new(-7,6)).Ok,"Zwei Schirme");  // ↳ Die Nachbarterrasse bleibt unverändert.
+        Site Table()=>v.By(id)!;  // ↳ Liest nach jedem Laden und Bezahlen die tatsächliche Instanz.
+        const int shade=ChairFinish.Parasol,blue=0x346daa;  // ↳ Verwendet dieselbe Mischung wie die Bedienprobe.
+        const ChairPart cloth=ChairPart.Stoff,pole=ChairPart.Mast;  // ↳ Der Schirm hat genau zwei färbbare Teile.
+        ChairOffer Quote(ChairPart part,int rgb)=>v.QuoteChair(Table(),shade,part,rgb);  // ↳ Die Vorschau richtet sich an den vorhandenen Tisch.
+        var cash=v.F.Money;int stock=v.Stock;  // ↳ Geld und Vorrat sind vor dem ersten Auftrag bekannt.
+        int original=(id%3) switch{0=>0x32786f,1=>0xa45639,_=>0x4e647e};  // ↳ Prüft die bis zum Ausbau verwendete Farbfolge am tatsächlichen Objekt.
+        Check(!Quote(cloth,original).Ready&&!Quote(pole,0x805438).Ready&&Reload(v).By(id)!.Chairs==null,"Unbehandelter Schirm ohne Zukauf");  // ↳ Die ursprüngliche Einrichtung verlangt keine Zahlung.
+        Check(!v.QuoteChair(Table(),1,cloth,blue).Ready&&!Quote(ChairPart.Gestell,blue).Ready&&!v.QuoteChair(v.Home,shade,pole,blue).Ready,"Teil und Objekt müssen passen");  // ↳ Falsche Kombinationen dürfen keine Fläche erhalten.
+        var fabric=Quote(cloth,blue);var stale=Quote(pole,0);  // ↳ Beide Angebote gehen vom unbehandelten Schirm aus.
+        Check(fabric is {Ready:true,Area:2.80m,Ml:350,Price:3.78m}&&fabric.Preview==new ChairFinish{Cloth=blue},"Fünf Stoffbahnen mit Volant");  // ↳ Prüft Material und Arbeitsanteil vor jeder Buchung.
+        Check(!v.ApplyChair(fabric with{Area=1}).Ok&&!v.ApplyChair(fabric with{Ml=340}).Ok&&!v.ApplyChair(fabric with{Price=3.77m}).Ok&&Table().Chairs==null&&v.F.Money==cash,"Geänderte Stoffabrechnung");  // ↳ Jede manipulierte Größe wird einzeln abgewiesen.
+        v.F.Money=3.77m;Check(!v.ApplyChair(fabric).Ok&&v.F.Money==3.77m,"Ein Cent fehlt");v.F.Money=cash;  // ↳ Prüft die aktuelle Kasse nach der Vorschau.
+        var pause=Reload(v);pause.S.Body=pause.S.Body with{Fatigue=40};  // ↳ Ermöglicht einen echten Pausenauftrag am Tisch.
+        Check(pause.Pause(id).Ok&&!pause.ApplyChair(fabric).Ok&&Reload(pause).By(id)!.Chairs==null&&pause.F.Money==cash,"Keine Farbe während der Sitzpause");  // ↳ Auch ein passendes Angebot wartet auf den freien Platz.
+        Check(v.ApplyChair(fabric).Ok&&!v.ApplyChair(fabric).Ok&&!v.ApplyChair(stale).Ok&&!Quote(cloth,blue).Ready,"Ein Stoffauftrag, keine alte Mastfreigabe");  // ↳ Die zweite Oberfläche braucht eine neue Vorschau.
+        v=Reload(v);Check(Table().Chairs==fabric.Preview&&v.F.Money==cash-3.78m,"Nur die Stoffbahnen bezahlt");  // ↳ Auch ein Schirm ohne Stuhlanstrich wird gespeichert.
+        var mast=Quote(pole,0);  // ↳ Schwarz ist ein zulässiger Grundton.
+        Check(mast is {Ready:true,Area:.32m,Ml:40,Price:.43m}&&v.ApplyChair(mast).Ok,"Holzschaft mit 40 ml Lasur");  // ↳ Der Preis enthält keine zweite Stoffzahlung.
+        var both=new ChairFinish{Cloth=blue,Pole=0};  // ↳ Die Stühle behalten die bisherigen Grundtöne.
+        v=Reload(v);Check(Table().Chairs==both&&v.By(id+1)!.Chairs==null&&v.Stock==stock&&v.F.Money==cash-4.21m,"Eine Terrasse ohne Lagerabgang");  // ↳ Die Nachbarinstanz und der gesamte Vorrat bleiben erhalten.
+        Reject(v,Table() with{Chairs=both with{Cloth=original}});Reject(v,Table() with{Chairs=both with{Pole=0x805438}});  // ↳ Rückkehr zur Ausgangsfarbe entfernt das jeweilige Zusatzfeld.
+        Reject(v,Table() with{Chairs=both with{Cloth=-1}});Reject(v,Table() with{Chairs=both with{Pole=0x1000000}});  // ↳ Unzulässige RGB-Werte dürfen nicht geladen werden.
+        Reject(v,v.Home with{Chairs=both});Check(!v.BuildSite(Table() with{Chairs=fabric.Preview},id).Ok,"Kein kostenloser Schirm durch Bauplan");  // ↳ Eine fremde Art und ein gefälschter Umbau scheitern.
+        var restore=Quote(cloth,original);  // ↳ Diese Vorschau gehört nur zur bisherigen Ausrichtung.
+        Check(v.BuildSite(Table() with{At=new(5,-3),Dir=0,Skew=22},id).Ok&&!v.ApplyChair(restore).Ok&&Reload(v).By(id)!.Chairs==both,"Bezahlter Schirm nach Drehung");  // ↳ Ein versetzter Tisch behält die Farben und verwirft veraltete Angebote.
+        Check(v.ApplyChair(Quote(cloth,original)).Ok&&Reload(v).By(id)!.Chairs==new ChairFinish{Pole=0},"Nur Stoff zurückgesetzt");  // ↳ Der schwarze Mast bleibt unabhängig.
+        Check(v.ApplyChair(Quote(pole,0x805438)).Ok&&Reload(v).By(id)!.Chairs==null&&v.F.Money==cash-8.42m,"Original ohne Zusatzfelder");  // ↳ Jeder Rückauftrag kostet einmal den jeweiligen Preis.
+        Check(v.ApplyChair(Quote(cloth,blue)).Ok&&v.Dismantle(id).Ok&&v.Build("terrace",new(3,-4),1).Ok&&Reload(v).S.Sites.All(t=>t.Chairs==null),"Neuer Tisch mit eigenem Schirm");  // ↳ Der frühere Anstrich wird bei einem Neukauf nicht vererbt.
+        Console.WriteLine("OK SCHIRMFARBE · 2,80 m² Stoff für 3,78 €, 0,32 m² Mast für 0,43 €, Einzelauftrag, Pause, Rücknahme zum Original, Laden und Abbau");  // ↳ Kennzeichnet die vollständige Fachprobe.
+    }  // ↳ Ende der Schirmprüfung.
     public static void Run(){  // ↳ Prüft zwei Tische mit insgesamt vier Stühlen.
+        ParasolFinish();  // ↳ Prüft den eigenen Schirmweg auch im gemeinsamen Kernlauf.
         const ChairPart wood=ChairPart.Sitzfläche,metal=ChairPart.Gestell;const int blue=0x346daa;  // ↳ Vergleicht Rohfarben statt Bildschirmwerte.
         var v=Valley.Create(263);v.F.Money=500;  // ↳ Finanziert die beiden Bauten nur im Prüfstand.
         int id=v.F.Next;Check(v.Build("terrace",new(3,-4),1).Ok&&v.Build("terrace",new(-7,6)).Ok,"Aufbau");  // ↳ Nutzt zwei bestehende Bauplätze.

@@ -48,12 +48,13 @@ public partial class Hud  // ↳ Nutzt Tastatur, Skalierung und Sperrgründe des
     enum ColourTab { Farbfelder, Mischen, Zuletzt }  // ↳ Beide Gestaltungsfenster verwenden dieselben drei Ansichten.
     ColourTab colourTab;  // ↳ Die Auswahl verändert weder Farbton noch Zahlung.
     bool stainDirty;  // ↳ Zeichnet die Vorschau bei einer tatsächlichen Farbänderung neu.
-    readonly List<int> wallColours=[],seatColours=[],frameColours=[];  // ↳ Trennt die bezahlten Farbtöne nach Flächenart im geladenen Hof.
+    readonly List<int> wallColours=[],seatColours=[],frameColours=[],clothColours=[],poleColours=[];  // ↳ Trennt die bezahlten Farbtöne nach Flächenart im geladenen Hof.
     List<int> RecentPaint=>chairPaint?.Part switch{  // ↳ Die Auswahl der Fläche bestimmt die angebotenen Töne.
-        ChairPart.Sitzfläche=>seatColours,ChairPart.Gestell=>frameColours,_=>wallColours  // ↳ Zeigt an der Hauswand weder Sitzlasur noch Gestelllack.
+        ChairPart.Sitzfläche=>seatColours,ChairPart.Gestell=>frameColours,  // ↳ Stühle behalten getrennte Listen für Holz und Metall.
+        ChairPart.Stoff=>clothColours,ChairPart.Mast=>poleColours,_=>wallColours  // ↳ Zeigt die letzten Stofftöne, Mastlasuren oder Wandfarben am passenden Teil.
     };  // ↳ Ende der Flächenauswahl.
     internal void ForgetPaint(){  // ↳ Beim Laden bleiben die bezahlten Anstriche im Hof, die Auswahlhilfe beginnt leer.
-        wallColours.Clear();seatColours.Clear();frameColours.Clear();  // ↳ Verhindert auch die Übernahme aus einem anderen Spielstand.
+        wallColours.Clear();seatColours.Clear();frameColours.Clear();clothColours.Clear();poleColours.Clear();  // ↳ Verhindert auch die Übernahme aus einem anderen Spielstand.
     }  // ↳ Ende der Sitzung.
     void FinishPaint(int rgb){  // ↳ Nur eine erfolgreiche Zahlung erreicht diese Stelle.
         var list=RecentPaint;  // ↳ Bestimmt die Art vor dem Schließen des Entwurfs.
@@ -112,7 +113,7 @@ public partial class Hud  // ↳ Nutzt Tastatur, Skalierung und Sperrgründe des
             ChoiceButton(x,y,169,36,tone.ToString(),()=>ChooseRgb(colour),rgb==colour,size:16,control:"Lasur "+tone,advice:"Probiere den Farbton am gewählten Teil aus. Erst die Bestätigung kostet Geld.");  // ↳ Färbt ausschließlich die aktive Vorschau.
             WoodSample(x+20,y+18,colour);  // ↳ Zeigt den unbelichteten Grundton.
         }  // ↳ Ende der Palette.
-        string? blocked=sampledWood==null?"Nimm mit der Pipette zuerst einen Farbton auf.":sampledPart!=chairPaint?.Part?$"Wähle am anderen Stuhl ebenfalls {sampledPart}.":null;  // ↳ Kein Wechsel zwischen Lack und Holzlasur.
+        string? blocked=sampledWood==null?"Nimm mit der Pipette zuerst einen Farbton auf.":sampledPart!=chairPaint?.Part?$"Wähle wieder das Teil „{sampledPart}“.":null;  // ↳ Die Pipette darf nur gleichartige Teile übernehmen.
         WoodSample(Left+12,486,old);T($"Alt  #{old:X6}",Left+30,486,138,15,Fade);  // ↳ Die bisherige Mischung bleibt nachvollziehbar.
         WoodSample(Left+188,486,rgb);T($"Neu  #{rgb:X6}",Left+206,486,141,15,Ink);  // ↳ Die Kennung kann ohne Farberkennung verglichen werden.
         Button(Left,505,169,37,"Pipette",()=>{sampledWood=rgb;sampledPart=chairPaint?.Part;},size:16,control:"Lasur aufnehmen",advice:"Merkt den Grundton ohne Licht und Schatten. Wähle eine weitere gleichartige Fläche und dort Übertragen.");  // ↳ Merkt sich auch einen offenen Entwurf.
