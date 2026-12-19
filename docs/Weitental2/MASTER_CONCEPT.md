@@ -36,7 +36,9 @@ Die Gartenansicht soll Entscheidungen erleichtern. Vorrat, Pflanzenzustand und l
 
 **Ausbauziel für das Hofleben.** Die [Lebenssimulation](../Entwicklung/Hofleben.md#lebenssimulation) soll freiwillige Tätigkeiten mit vorhandenen Ressourcen verbinden. Für einen Strauß zählen die tatsächlich verfügbaren Schnittblumen. Ein Café braucht erreichbare Plätze und eine Ferienwohnung wird erst nach der Reinigung wieder frei.
 
-Der Garten bleibt auch ohne Besuche, Lebensziele oder Sprachmodell vollständig spielbar. Die [Planung für Bau und Hofleben](../Entwicklung/Hofleben.md) sieht zwei unabhängig gestaltbare Stühle auf einer bestehenden Terrasse vor. Sie führt über selbst gezeichnete Räume und eine nachvollziehbare Wasserbilanz beim Baden zu freiwilligen gemeinsamen Aktivitäten. Die Einrichtung entscheidet über die tatsächliche Nutzung eines Raums. Ein privates Erlebnis ändert keine geschäftliche Preiszusage. Ältere Höfe behalten Eigentum, Kasse und laufende Aufträge.
+Der Garten bleibt auch ohne Besuche, Lebensziele oder Sprachmodell vollständig spielbar. Auf der Terrasse kannst du zwei Stühle einzeln färben und einen eigenen Strauß auf den Tisch stellen. Die [Planung für Bau und Hofleben](../Entwicklung/Hofleben.md) führt von frei beweglichen Möbeln und selbst gezeichneten Räumen bis zur Wasserbilanz beim Baden und zu gemeinsamen Aktivitäten. Die Einrichtung entscheidet über die tatsächliche Nutzung eines Raums. Ein privates Erlebnis ändert keine geschäftliche Preiszusage. Ältere Höfe behalten Eigentum, Kasse und laufende Aufträge.
+
+**Berufe und Personal.** Die [18 geplanten Berufsprofile](../Entwicklung/Hofleben.md#selbstständig-arbeiten-und-aufgaben-teilen) verbinden eigene Arbeit, nebenberufliche Aufträge und die Übergabe an qualifiziertes Personal. Ein Beispiel ist der Strauß zum Hochzeitstag. Für den Auftrag zählen der zugesagte Termin, verfügbare Blumen, Arbeitszeit und der Weg zur Übergabe. Das Binden und Verkaufen eigener Sträuße ist bereits spielbar.
 
 [Zur Übersicht](#orientierung)
 
