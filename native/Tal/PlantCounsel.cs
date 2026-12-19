@@ -37,7 +37,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von RequestOpinion
     void PollOpinion(){  // ↳ Definiert die Aktion PollOpinion
         if(opinionJob is not {} job||opinion is not {} ticket)return;  // ↳ Beendet den Aufruf, falls opinionJob is not {} job||opinion is not…
-        bool late=System.Environment.TickCount64>=opinionDeadline;  // ↳ Initialisiert late mit System.Environment.TickCount64>…
+        long now=System.Environment.TickCount64;  // ↳ Nutzt denselben Abholzeitpunkt für Frist und Spielprobe
+        bool late=now>=opinionDeadline;  // ↳ Verwirft auch exakt auf der Frist abgeholte Antworten
         if(!late&&!job.IsCompleted)return;  // ↳ Beendet den Aufruf, falls !late&&!job.IsCompleted
         var show=showOpinion;  // ↳ Initialisiert show mit showOpinion
         ForgetOpinion();  // ↳ Ruft ForgetOpinion auf
@@ -49,6 +50,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             opinionText="Lokale Empfehlung · "+choice.Label;  // ↳ Setzt opinionText auf "Lokale Empfehlung · "+choice.Label
             show?.Invoke(choice);  // ↳ Setzt PollOpinion fort
         }  // ↳ Ende von Bedingung !late&&job.IsCompletedSuccessful…
+        if(App.Testing){  // ↳ Erfasst das Ergebnis erst nach Prüfung und Anzeige im jeweiligen Fenster
+            var kind=late?ReplyKind.TimedOut:!job.IsCompletedSuccessfully?ReplyKind.Error:job.Result.Kind;  // ↳ Späte Antworten dürfen nicht als übernommen zählen
+            string pick=opinionText.StartsWith("Lokale Empfehlung · ",StringComparison.Ordinal)?job.Result.Choice:"";  // ↳ Merkt nur eine tatsächlich vorgemerkte Auswahl
+            if(pick==""&&kind is ReplyKind.Local or ReplyKind.Cached)kind=ReplyKind.Stale;  // ↳ Die Lage hat sich vor der Übernahme geändert
+            GardenResult=(ticket.Spec.Id,ticket.State.Options.Count,kind,now-opinionDeadline+DeviceBenchmark.DeadlineMs,pick);  // ↳ Hält den Zeitraum von der Einreihung bis zum Abholen fest
+        }  // ↳ Ende der Messung ohne Einfluss auf den Hof
         QueueRedraw();  // ↳ Ruft QueueRedraw auf
     }  // ↳ Ende von PollOpinion
 
