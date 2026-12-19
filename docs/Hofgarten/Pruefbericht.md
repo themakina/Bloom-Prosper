@@ -2,6 +2,8 @@
 
 - BP-023, BP-036, BP-065.16, BP-115.05 und BP-139.01 · [Sortiment und Tagesabschluss](https://github.com/themakina/Bloom-Prosper/blob/557d84809609780a725f32e51fe97545d79fd2ea48d7a03705549d4b74d8a976/docs/Weitental2/Tests31/Sortiment-Linux.txt) · 905 Karten, 205 mit Spielbezug. Zwei neue Werkzeuge, sechs Gegenproben zu Tagesfragen für BP-080.03 und BP-086.01. Der Sortimentsabgleich erteilt keine fachliche Freigabe für Pflanzenprofile.
 
+- BP-115.03 und BP-024.05 · [Morgenvertrag](https://github.com/themakina/Bloom-Prosper/blob/c23fd4289083fbfe6d3404f77b9738dc51071fa9328e07ecf2857753231652d0/docs/Weitental2/Tests31/Morgenvertrag-Linux.txt) prüft verschiedene Fristen ohne nachträglichen Eingriff in einen laufenden Vertrag.
+
 - BP-081.01, BP-081.03, BP-084.01, BP-115.03 und BP-066.07 · [Benchmark und Aufträge](https://github.com/themakina/Bloom-Prosper/blob/8436eba23c673fb515fea3cc1defdcf4745a4ddef055280c9e9b29d8a67e2ea1/docs/Weitental2/Tests31/Geraeteprofil-Linux.txt) · Die Geräteprobe prüft die Reaktionszeit. Zwei fachliche Referenzen prüfen Folgen. Die Preisbindung gilt ab Ausgabe oder Laden. Doppelte Arbeit am Beet ist von unterschiedlichen Stallaufgaben getrennt.
 
 - BP-115.06 und BP-081.01 · [Werkzeugstand](https://github.com/themakina/Bloom-Prosper/blob/e39f2907092ac0d163c0e948291e0cfc463e5ce32ea5c5051dbe5b680b2b7d32/docs/Weitental2/Tests31/Werkzeugstand-Linux.txt) · Linux-Lauf mit SDK 11.0.101. Der gesonderte CPU-Test mit echtem Modell belegt keine Windows- oder GPU-Laufzeiten.
