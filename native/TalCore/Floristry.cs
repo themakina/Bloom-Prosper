@@ -177,6 +177,7 @@ public sealed partial class Valley
         if(S.Bouquet is not {} b)return !moving&&!Player.Jobs.Exists(j=>j.Tool=="tie");
         if(b.A<=0||b.B<0||b.C<0||b.B==0&&b.C!=0)return false;
         if(!CutFlower(b.K)||b.Q is <0 or >2||b.Day<1||b.Day>F.Day)return false;
+        if(b.Day==F.Day&&b.Length<Bouquet.Size)return false;  // ↳ Vor dem ersten Tagesabschluss seit dem Binden kann noch kein Stiel verwelkt sein.
         foreach(int id in b.Stems()){
             if(FindLot(id) is not {Store:0,HeldSince:0} l||l.K!=b.K||l.Q!=b.Q||l.Day>b.Day||l.Until<F.Day||
                 Carried(id)||CrewCarries(id)||Uncommitted(l)<0)return false;
