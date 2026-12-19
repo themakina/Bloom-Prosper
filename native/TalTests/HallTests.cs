@@ -121,6 +121,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         MixedPickup();  // ↳ Zwei selbst getragene Säcke und die bezahlte Restmenge für Mira prüfen.
         ResumePurchase();  // ↳ Ruft ResumePurchase auf
         SeasonalRange();  // ↳ Ruft SeasonalRange auf
+        ShopperClock();  // ↳ Prüft den Einkauf vor den Konkurrenzfällen.
         VillageShoppers();  // ↳ Ruft VillageShoppers auf
         TillQueue();  // ↳ Ruft TillQueue auf
         VillageDays();  // ↳ Ruft VillageDays auf
@@ -426,6 +427,27 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Check(v.F.Minutes<620&&v.OnShelf(key)==1&&v.VillageTakings==0&&v.HallGuests.Count==0,"letzter Posten vor dem Dorfeinkauf");  // ↳ Prüft „letzter Posten vor dem Dorfeinkauf“
         return (v,who,key);  // ↳ Liefert (v,who,key)
     }  // ↳ Ende von LastPack
+    static void ShopperClock(){  // ↳ BP-024.06 · Vergleicht denselben Einkauf ab Beginn des Regalwegs bis nach der Heimkehr.
+        var (v,who,key)=LastPack();v.F.Minutes=629.49;  // ↳ Der erste Haushalt kann genau eine Packung kaufen.
+        Check(v.GuestOf(who)==null,"Kein vorzeitiger Aufbruch");  // ↳ Der geplante Beginn fällt absichtlich mitten in einen Teilschritt.
+        decimal wallet=v.S.People[who].Wallet,price=v.ShelfPrice(key,1);  // ↳ Der Käufer muss genau eine Packung bezahlen.
+        foreach(double frame in new[]{1d/15,1d/60}){  // ↳ Beide Bildraten beginnen am selben gespeicherten Hof.
+            var expected=Reload(v);var actual=Reload(v);bool served=false;  // ↳ Die Referenz durchläuft jeden Kontrollabschnitt in einem Aufruf.
+            for(int i=0;i<500&&(i<2||expected.GuestOf(who)!=null);i++){  // ↳ Begrenzt den Vergleich auf höchstens 185 Spielminuten.
+                expected.Advance(.37);  // ↳ Die Kontrollpunkte liegen bewusst zwischen den Bildgrenzen.
+                for(double left=.37;left>1e-9;){double dt=Math.Min(frame,left);actual.Advance(dt);left-=dt;}  // ↳ Verwendet die exakt gleiche verstrichene Zeit.
+                var a=actual.S.People[who];var b=expected.S.People[who];  // ↳ Prüft die Position auch während Regalweg und Rückweg.
+                var guest=actual.GuestOf(who);var other=expected.GuestOf(who);  // ↳ Ein abweichender Zahlungszeitpunkt würde den laufenden Halt verändern.
+                Check(guest?.Stop==other?.Stop&&Math.Abs((guest?.Served??0)-(other?.Served??0))<1e-6&&  // ↳ Am Band zählt die tatsächliche Bedienzeit ohne Hinweg.
+                    a.At==b.At&&a.Next==b.Next&&Math.Abs(a.Alpha-b.Alpha)<1e-6&&Math.Abs(a.Rest-b.Rest)<1e-6&&  // ↳ Vergleicht Ankunft, Regalpause und Heimweg.
+                    a.Wallet==b.Wallet&&actual.VillageTakings==expected.VillageTakings,$"Dorfeinkauf nach {(i+1)*.37} s bei Schritt {frame} s");  // ↳ Auch die Buchung muss im gleichen Zeitabschnitt liegen.
+                if(!served&&guest is {Served:>0}){served=true;actual=Reload(actual);}  // ↳ Prüft das Fortsetzen einer begonnenen Kassierung nach dem Laden.
+            }  // ↳ Ende der Kontrollabschnitte.
+            Check(served&&actual.GuestOf(who)==null&&actual.Indoors(actual.S.People[who])&&actual.VillageBought(key)==1&&  // ↳ Die Probe muss die Kasse und die Heimkehr wirklich erreicht haben.
+                actual.VillageTakings==price&&actual.S.People[who].Wallet==wallet-price,"Eine Zahlung und eine Heimkehr");  // ↳ Weder das Laden noch weitere Bilder verdoppeln den Verkauf.
+        }  // ↳ Ende der beiden Bildraten.
+        Console.WriteLine("OK REGALZEIT · Regalweg, Bedienzeit, Laden an der Kasse und Rückweg bei 1/15 s und 1/60 s · genau eine Zahlung");  // ↳ Belegt die durchgehende Zeitrechnung am Fachmarkt.
+    }  // ↳ Ende der Zeitprobe im Fachmarkt.
     static void VillageShoppers(){  // ↳ Definiert die Aktion VillageShoppers
         var (v,who,key)=LastPack();  // ↳ Setzt var (v,who,key) auf LastPack()
         var rack=v.Hall.Bay(key).Access;  // ↳ Initialisiert rack mit v.Hall.Bay(key).Access
