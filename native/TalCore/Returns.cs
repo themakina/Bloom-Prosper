@@ -185,7 +185,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             stock.Sold-=line.Units;stock.Received-=line.Units;stock.Income-=line.Price;shop.Capital-=line.Price;  // ↳ Zieht line.Units von stock.Sold ab
             int surplus=stock.Restocked-stock.Sold-stock.Village;  // ↳ Initialisiert surplus mit stock.Restocked-stock.Sold-stock.Village
             if(surplus>0){  // ↳ Führt den Zweig aus, wenn surplus>0
-                decimal wholesale=Euro.Round(ListPrice(line.Key,1)*.65m)*surplus;  // ↳ Initialisiert wholesale mit Euro.Round(ListPrice(line.Key,1)*.65m…
+                decimal wholesale=SupplierUnitCost(line.Key)*surplus;  // ↳ Verwendet den gerundeten Stückpreis des Lieferanten.
                 stock.Restocked-=surplus;stock.Cost-=wholesale;shop.Capital+=wholesale;  // ↳ Zieht surplus von stock.Restocked ab
             }  // ↳ Ende von Bedingung surplus>0
             TrimRoad(shop,line.Key,OpenNeedOf(stock));  // ↳ Ruft TrimRoad auf
