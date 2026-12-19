@@ -1203,6 +1203,67 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         }  // ↳ Ende von Households
         Console.WriteLine($"OK HAUSHALTSBUCH · Lohn am Morgen wie der Lohnzettel · erster Haushalt {first.Units} Stück für {Euro.Show(first.Value)} wie vorhergesagt · Dorfrunde {plan.Count} Stück für {Euro.Show(plan.Value)} in Menge und Preisspanne der Nachfrage im Dorf · Ausgaben bei dir im Buch der Haushalte und als Einnahme des Hofes · {rounds} Dorfrunden in 16 Tagen · 14 Tage je Haushalt, Buch und Geldbörse nach jedem Morgen gleich · Aufschlag an der Haustür je Haushalt in Worten, {loyalDoors} mit Stufe im Kundenbuch und {focusDoors} mit Schwerpunkt nachgeprüft · {priced} Preisaufschlüsselungen auf den Cent · volle Geldbörse ohne Lohn · Etat zu klein benannt · älterer Spielstand beginnt sein Buch · 8 beschädigte Bücher abgelehnt");  // ↳ Gibt $"OK HAUSHALTSBUCH · Lohn am… aus
     }  // ↳ Ende von Households
+    static void HouseholdPeriods(){  // ↳ Stimmt vier Wochen mit realer Dorfrunde, Ladenkasse und vier verschiedenen Verbrauchsmengen ab.
+        var v=Valley.Create(263);  // ↳ Startet ohne Änderungen an Geldbörsen oder Lohnsätzen.
+        const string key="radish";  // ↳ Verwendet eine einzige Ware, damit alle Abgänge zugeordnet werden können.
+        var entries=new List<BudgetDay>();  // ↳ Bewahrt für die Gegenprobe auch die aus dem Buch gerollten Tage auf.
+        Check(v.CompareBudget(2) is {Current.Day:0,Previous.Day:0}&&v.S.Budgets==null,"Vergleich ohne Einträge");  // ↳ Das Lesen eines neuen Hofes darf kein Buch anlegen.
+        Do(v.Build("lamp",new(-6,5)));  // ↳ Finanziert einen echten lokalen Lohnanteil.
+        Do(v.SaveBasket([new BasketLine("compost",1)]));  // ↳ Aktiviert die Fachmarktbesuche des Dorfes ohne Kauf des Hofes.
+        int sold=0,used=0,expired=0;  // ↳ Zählt Waren unabhängig von den Summenzählern der Simulation.
+        for(int day=1;day<=28;day++){  // ↳ Bewegt beide Fenster zweimal über die Länge des gespeicherten Buchs.
+            var morning=v.Buyers.ToDictionary(a=>a.Id,a=>(a.Wallet,Stock:v.Pantry(a.Id)));  // ↳ Hält die Anfangswerte vor allen Einkäufen fest.
+            decimal till=v.VillageTakings;  // ↳ Merkt den Kassenstand des Fachmarkts vor den beiden Besuchen.
+            if(day%7!=0)while(v.F.Bag[key][1]<12){  // ↳ Füllt an sechs Tagen jeder Woche den Testbestand auf zwölf Stück.
+                v.F.Bag[key][1]++;  // ↳ Legt für jedes Stück eine eigene Testpartie im Rucksack an.
+                int until=day+(day%2==0?0:Valley.ShelfLife(key)-1);  // ↳ Wechselt zwischen heute ablaufender und frischer Ware.
+                v.S.Lots.Add(new(v.F.Next++,key,1,1,day,until));  // ↳ Bindet jedes Stück an sein Haltbarkeitsdatum.
+            }  // ↳ Ende der Testlieferung.
+            int before=v.Stock;  // ↳ Misst den gesamten Hofbestand vor der Fahrt.
+            var plan=v.PlanFreight(new(0,Valley.Village,v.LoadLimit));  // ↳ Lässt die Tour selbst die Käufer und Mengen wählen.
+            if(plan.CanStart)Work(v,v.Send(plan));  // ↳ Verwendet ausschließlich die reguläre Auslieferung.
+            Check(before-v.Stock==(plan.CanStart?plan.Count:0),"Hofabgang der Dorfrunde");  // ↳ Gleicht den Verkäuferbestand unmittelbar nach Abschluss ab.
+            sold+=before-v.Stock;  // ↳ Summiert nur tatsächlich abgegangene Stücke.
+            foreach(int slot in Valley.VillageShoppingTimes){  // ↳ Berücksichtigt den Vormittags- und den Nachmittagsbesuch.
+                Check(v.F.Minutes<slot,"Fahrt vor dem Ladenbesuch");  // ↳ Verhindert eine rückwärts laufende Testuhr.
+                v.F.Minutes=slot-1;v.Advance(150);  // ↳ Überspringt nur die Wartezeit und lässt die Kundschaft selbst einkaufen.
+            }  // ↳ Ende der Ladenbesuche.
+            var preview=v.Buyers.ToDictionary(a=>a.Id,a=>v.CompareBudget(a.Id));  // ↳ Friert die unveränderte Lage vor dem Tagesabschluss ein.
+            foreach(var a in v.Buyers){  // ↳ Prüft die Geld- und Warenwege je Haushalt einzeln.
+                int id=a.Id;var start=morning[id];  // ↳ Bezieht sich auf den Morgen nach Lohnzahlung.
+                var lines=plan.Lines.Where(l=>plan.CanStart&&l.Person==id).ToArray();  // ↳ Trennt die Quittungen der tatsächlich bedienten Käufer.
+                decimal paid=lines.Sum(l=>l.Value),shop=start.Wallet-a.Wallet-paid;  // ↳ Ermittelt den Fachmarktbetrag unabhängig vom Haushaltsbuch.
+                int stock=start.Stock+lines.Sum(l=>l.N);  // ↳ Addiert die Lieferungen zum Vorrat des Morgens.
+                Check(shop>=0&&a.Wallet>=0&&stock==v.Pantry(id),"Kaufkraft und Vorrat nach den Käufen");  // ↳ Verwirft Überziehung und fehlende Ware.
+                var bill=v.BudgetOf(id).SingleOrDefault(e=>e.Day==day);  // ↳ Der erste Tag ohne Käufe kann noch unbelegt sein.
+                if(bill!=null){  // ↳ Nimmt nur belegte Tage in die Vergleichssummen auf.
+                    Check(bill.Farm==paid&&bill.Shop==shop&&bill.Closing==a.Wallet&&bill.Opening+bill.Income==start.Wallet,"Tagesbuch und Geldbörse");  // ↳ Gleicht beide Bezugswege mit dem Endbestand ab.
+                    entries.Add(bill);  // ↳ Sichert die Werte vor dem späteren Herausfallen aus dem Buch.
+                }else Check(day==1&&shop+paid==0,"fehlender Buchtag");  // ↳ Lässt keine stillen Lücken bei stattgefundenen Käufen zu.
+                var view=preview[id];  // ↳ Vergleicht beide Zeiträume getrennt mit den gesammelten Tageszeilen.
+                void Period(BudgetDay shown,int end){  // ↳ Prüft die Kalendergrenzen auch bei kurzen und leeren Zeiträumen.
+                    var days=entries.Where(e=>e.Household==id&&e.Day>=end-6&&e.Day<=end).ToArray();  // ↳ Springt bei fehlenden Buchungen nicht über die Kalendergrenze.
+                    Check(shown.Day==days.Length&&shown.Household==id&&shown.Opening==(days.FirstOrDefault()?.Opening??0)&&  // ↳ Prüft Zahl der Einträge, Haushalt und Anfangsetat.
+                        shown.Local==days.Sum(e=>e.Local)&&shown.External==days.Sum(e=>e.External)&&shown.Farm==days.Sum(e=>e.Farm)&&  // ↳ Prüft getrennte Lohnquellen und Hofausgaben.
+                        shown.Shop==days.Sum(e=>e.Shop)&&shown.Closing==(days.LastOrDefault()?.Closing??0),"Siebentagesfenster");  // ↳ Vergleicht Fachmarkt und den letzten nachgewiesenen Etat.
+                }  // ↳ Ende der Gegenrechnung.
+                Period(view.Current,day);Period(view.Previous,day-7);  // ↳ Schließt eine Doppelzählung des Grenztags aus.
+                Check(view.Stock==stock&&view.Used==Math.Min(stock,v.Consumption(id)),"Verbrauch vor dem Nachtwechsel");  // ↳ Prüft die begrenzte Mahlzeit pro Haushalt.
+                used+=view.Used;expired+=view.Expired;  // ↳ Sammelt die Vorschauen für den Abgleich mit den tatsächlichen Verlusten.
+            }  // ↳ Ende der Haushaltsprüfung.
+            var today=entries.Where(e=>e.Day==day).ToArray();  // ↳ Grenzt die Abrechnung auf die aktuelle Nacht ein.
+            Check(today.Sum(e=>e.Shop)==v.VillageTakings-till&&today.Sum(e=>e.Farm)==v.F.Log.Income.Values.Sum(),"Kassen der beiden Verkäufer");  // ↳ Prüft die Zahlungen auf der Verkäuferseite.
+            Do(v.Finish());v=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Schließt den Tag ab und lädt jede Nacht neu.
+            foreach(var a in v.Buyers){  // ↳ Vergleicht die Vorausschau mit der gespeicherten Wirklichkeit.
+                var view=preview[a.Id];  // ↳ Liest die Werte des Vorabends.
+                Check(a.LastPay==view.Pay&&a.Wallet==view.MorningWallet&&v.Pantry(a.Id)==view.MorningStock,"Morgen nach dem Laden");  // ↳ Verlangt übereinstimmenden Lohn, Etat und Restvorrat.
+            }  // ↳ Ende der Morgenkontrolle.
+            Check(v.S.Flow is {} flow&&flow.Purchases==sold&&flow.Used==used&&flow.Discarded==expired&&flow.Forwarded==0,"Warenbuch der Haushalte");  // ↳ Prüft echte Verbräuche und Abgänge nach jeder Nacht.
+        }  // ↳ Ende der vier Wochen.
+        int rest=v.Buyers.Sum(a=>v.Pantry(a.Id));  // ↳ Zählt den verbleibenden Vorrat auf dem neuen Morgen.
+        Check(used>0&&expired>0&&rest>0&&sold==used+expired+rest&&entries.Any(e=>e.Local>0)&&v.VillageTakings>0,"vollständige Mehrperiodenprobe");  // ↳ Verlangt tatsächlich belegte Waren- und Geldbewegungen.
+        Console.WriteLine($"OK WOCHENVERGLEICH · 28 Tage, vier Haushalte · Ausbau {Euro.Show(entries.Sum(e=>e.Local))} · auswärts {Euro.Show(entries.Sum(e=>e.External))} · Hof {Euro.Show(entries.Sum(e=>e.Farm))} · Fachmarkt {Euro.Show(v.VillageTakings)} · {sold} geliefert, {used} verzehrt, {expired} verdorben, {rest} übrig · 28-mal geladen");  // ↳ Meldet ausschließlich Summen über das gesamte Dorf.
+    }  // ↳ Ende der Mehrperiodenprobe.
     public static void Run(){  // ↳ Definiert die Aktion Run
         FirstRadish();  // ↳ Ruft FirstRadish auf
         Twin();  // ↳ Ruft Twin auf
@@ -1219,5 +1280,6 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         ForecastLimits();  // ↳ Ruft ForecastLimits auf
         Cover();  // ↳ Ruft Cover auf
         Households();  // ↳ Ruft Households auf
+        HouseholdPeriods();  // ↳ Prüft vier Wochen mit beiden Verkaufswegen und echten Mahlzeiten.
     }  // ↳ Ende von Run
 }  // ↳ Ende von EnterpriseTests

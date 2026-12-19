@@ -328,6 +328,14 @@ public partial class Main  // ↳ Definiert die Klasse Main
             listed+=days;pay+=sums.Income;atFarm+=sums.Farm;atShop+=sums.Shop;  // ↳ Ergänzt listed um days
             if(wanted==0&&V.Demand(b.Id)>0)wanted=b.Id;  // ↳ Setzt wanted auf b.Id, falls wanted==0&&V.Demand(b.Id)>0
         }  // ↳ Ende von Schleife über V.Buyers
+        Hit("Wochenvergleich");yield return 0;  // ↳ Öffnet den Vergleich über die sichtbare Schaltfläche.
+        foreach(var b in V.Buyers){  // ↳ Wechselt mit offenem Vergleich alle vier Haushalte durch.
+            Hit("Haushaltsbuch "+b.Id);yield return 0;  // ↳ Wählt den Haushalt wie in der Tagesliste.
+            Must(Ui.ShownBudget==V.CompareBudget(b.Id)&&Ui.HasAction("Buch liefern "+b.Id),"Zeitvergleich und Lieferweg im Haushaltsbuch");  // ↳ Prüft die gezeichneten Werte und die weiter erreichbare Tourplanung.
+            Ui.AuditPremium();  // ↳ Prüft die sichtbaren Bedienelemente der Vergleichsseite auf Kollisionen.
+        }  // ↳ Ende der vier Vergleiche.
+        Hit("Tagesliste");yield return 0;  // ↳ Kehrt zu den Einzelbuchungen zurück.
+        Must(Ui.ShownBudget==null&&Ui.BudgetView.Days==7,"Tagesliste nach Wochenvergleich");  // ↳ Schließt eine stehen gebliebene Vorschau aus.
         Must(V.VillageDemand().Sum(g=>g.Units)==goods.Sum(g=>g.Units)&&goods.All(g=>g.Units==g.Shares.Sum(s=>s.Units)),"Nachfrage im Dorf wie im Kern");  // ↳ Prüft „Nachfrage im Dorf wie im Kern“
         // Die Erklärung des Aufschlags bleibt bei jeder Länge im Fenster: Bis drei Zeilen steht sie unten, längere rücken hinauf.
         string longest=string.Join(" ",Enumerable.Repeat("Schausiegel und Schwerpunkt geben je Ware bis zu 14 % dazu.",5));  // ↳ Initialisiert longest mit string.Join(" ",Enumerable.Repeat…
@@ -372,6 +380,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         budgetSearch.GrabFocus();budgetSearch.Text="Haushaltsbuch";budgetSearch.EmitSignal(LineEdit.SignalName.TextChanged,budgetSearch.Text);yield return 0;  // ↳ Ruft budgetSearch.GrabFocus auf
         Hit("Treffer Haushaltsbuch");yield return 0;  // ↳ Löst „Treffer Haushaltsbuch“ im Test aus
         Must(Ui.BudgetView is {Open:true,Days:HouseholdBook.Week} again&&again.Household==wanted,"Haushaltsbuch nach dem Laden geöffnet");  // ↳ Prüft „Haushaltsbuch nach dem Laden geöffnet“
+        Hit("Wochenvergleich");yield return 0;  // ↳ Öffnet den Wochenvergleich erneut nach Dorfrunde und Laden.
+        Must(Ui.ShownBudget==V.CompareBudget(wanted)&&Ui.ShownBudget.Current.Closing==purse-delivered,"Wochenvergleich nach dem Laden");  // ↳ Verlangt den geänderten Etat genau des belieferten Haushalts.
+        GD.Print("OK WOCHENVERGLEICH FENSTER · vier Haushalte, Tagesliste, Dorfrunde und erneutes Laden");  // ↳ Meldet die erfolgreiche Bedienfolge separat.
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
         GD.Print("OK HAUSHALTSBUCH FENSTER · Hofsuche unter Etat und Reiter Haushalte führen hinein · ",V.Buyers.Count()," Haushalte mit ",listed,  // ↳ Gibt "OK HAUSHALTSBUCH FENSTER ·… aus
             " Tagen wie im Kern · ",Euro.Show(pay)," Lohn, ",Euro.Show(atFarm)," bei dir und ",Euro.Show(atShop)," im Fachmarkt in 7 Tagen · Nachfrage im Dorf für ",  // ↳ Übergibt " Tagen wie im Kern · "
