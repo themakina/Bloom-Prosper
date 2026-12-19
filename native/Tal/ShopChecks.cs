@@ -28,6 +28,27 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.F.Find(right) is {Crop:"pea",Density:1}&&V.F.Find(left)?.Crop==""&&V.F.Money==balance&&V.Diary.Sowing==null,"Bereich und Kassenstand");  // ↳ Lässt die Nachbarfläche frei.
         GD.Print("OK SAATPLAN 3D · Bereich wählen, Sechserpack prüfen, bezahlen, abholen, laden, Saatplan öffnen und nur rechts dicht säen");  // ↳ Meldet die vollständige Bedienfolge.
     }  // ↳ Ende der Bedienprobe.
+    IEnumerable<int> SeedPartChecks(){  // ↳ Prüft die Rückkehr über den Nutzungslink der noch ausstehenden Packung.
+        phase="Saat nach Teilabholung";LoadWorld(Valley.Create(263));V.F.Money=500;yield return 0;  // ↳ Verwendet einen eigenen Hof ohne gespeicherte Liste.
+        Must(V.PrepareBeds([new(0,0),new(4,0),new(4,4),new(0,4)],PlotStyle.Polygon).Ok,"Beet für zwei Fahrten");Drain();  // ↳ Bereitet die Teilfläche vor.
+        int left=V.At(new(0,0))!.Id;Must(V.SplitBed(left,false,1).Ok,"Teilung vor dem Einkauf");  // ↳ Links bleibt die kleinere Fläche frei.
+        int right=V.At(new(3,0))!.Id;Must(V.RememberSowing(right,"pea",1).Ok,"Dichte Aussaat merken");  // ↳ Der rechte Bereich braucht sechs Portionen.
+        var bill=V.QuoteBasket([new("pea",1),new("compost",3),new("bulk.pea",1)]);  // ↳ Die Handladung trennt Einzelportion und Großpackung.
+        Must(V.Checkout(bill).Ok&&V.CollectGoods(repeat:false).Ok,"Erste Ladung abholen");Drain();  // ↳ Die zweite Ladung wartet bezahlt am Markt.
+        decimal balance=V.F.Money;LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ladestand und Zahlung müssen bestehen bleiben.
+        Crop="radish";Density=0;SwitchTool("sow");yield return 0;Hit("Saatplan öffnen");yield return 0;  // ↳ Eine fremde Saatwahl darf den Merkzettel nicht ersetzen.
+        Must(V.ReviewSowing().Demand is {Free:1,Ordered:6,Missing:0}&&!Ui.HasAction("Aussaat freigeben")&&!Ui.HasAction("Saatliste prüfen"),"Teilabholung vor Freigabe");  // ↳ Weder neu bestellen noch vorzeitig säen.
+        Hit("Transport und Ausgabe");yield return 0;  // ↳ Öffnet den Fachmarkt über den gemerkten Saatplan.
+        Must(Ui.HasAction("Nutzung bulk.pea")&&Ui.HasAction("Abholung starten"),"Noch offene Sechserpackung im Fachmarkt");  // ↳ Die Einzelportion ist bereits am Hof.
+        Hit("Nutzung bulk.pea");yield return 0;  // ↳ Der Artikel muss unmittelbar zum richtigen Bereich zurückführen.
+        Must(Selected==right&&Crop=="pea"&&Density==1&&V.F.Money==balance&&!V.Busy,"Rückweg ohne neue Zahlung oder Fahrt");  // ↳ Die Auswahl allein löst keine Buchung aus.
+        Hit("Transport und Ausgabe");yield return 0;Hit("Abholung starten");Drain();yield return 0;  // ↳ Erst jetzt wird die Restabholung freigegeben.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;SwitchTool("sow");yield return 0;Hit("Saatplan öffnen");yield return 0;  // ↳ Nach dem zweiten Laden gibt es keine offene Fracht mehr.
+        Must(V.PendingPurchase==null&&!Ui.HasAction("Transport und Ausgabe")&&V.FreeSeed("pea")==7,"Lieferung abgeschlossen");  // ↳ Veraltete Transportwege dürfen nicht angeboten werden.
+        Hit("Aussaat freigeben");Drain();yield return 0;  // ↳ Der Handgriff beansprucht sechs Portionen im gewählten Bereich.
+        Must(V.F.Find(right) is {Crop:"pea",Density:1}&&V.F.Find(left)?.Crop==""&&V.FreeSeed("pea")==1&&V.F.Money==balance,"Teilabholung und Saatrest");  // ↳ Die freie Einzelportion bleibt am Hof.
+        GD.Print("OK SAATREST 3D · Einzelportion am Hof, offene Sechserpackung, Rückweg, zweite Abholung, zweimal geladen und nur rechts gesät");  // ↳ Kennzeichnet die vollständige Rückkehr.
+    }  // ↳ Ende der Probe nach Teilabholung.
     IEnumerable<int> SmallerMarketChecks(){  // ↳ Prüft die Auswahl im echten Handelsfenster vor der Freigabe.
         phase="Teilmenge am Dorfmarkt";  // ↳ Ordnet mögliche Bedienfehler dem richtigen Fenster zu.
         foreach(int n in new[]{0,3,1,2}){  // ↳ Prüft fehlenden, vollen und knapp ausreichenden Etat.
@@ -75,6 +96,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
     IEnumerable<int> ShopChecks(){  // ↳ Definiert ShopChecks mit Rückgabetyp IEnumerable<int>
         foreach(var frame in RemainderChecks())yield return frame;  // ↳ Prüft die alternative Abnahme über die Dorfrunde.
         foreach(var frame in SmallerMarketChecks())yield return frame;  // ↳ Prüft den Weg zur Teilmenge vor dem Fachmarkteinkauf.
+        foreach(var frame in SeedPartChecks())yield return frame;  // ↳ Prüft den Rückweg bei gemischten Packungen.
         foreach(var frame in SeedReturnChecks())yield return frame;  // ↳ Prüft zunächst die unterbrochene Aussaat.
         phase="Fachmarkt";  // ↳ Setzt phase auf "Fachmarkt"
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
