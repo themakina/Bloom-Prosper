@@ -221,7 +221,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     SeatDesign? QuoteSeat(string key,Site seat,SeatRequest request,out WayMap? roads){  // ↳ Definiert QuoteSeat mit Rückgabetyp SeatDesign?
         roads=null;  // ↳ Setzt roads auf null
-        if(!request.Valid||!request.Includes(key)||seat.Kind!="terrace"||seat.Owner!=0||seat.Id!=F.Next||!seat.ValidBays||seat.Angled)return null;  // ↳ Liefert null, falls !request.Valid||!request.Includes(key…
+        if(!request.Valid||!request.Includes(key)||seat.Kind!="terrace"||seat.Owner!=0||seat.Chairs!=null||seat.Id!=F.Next||!seat.ValidBays||seat.Angled)return null;  // ↳ Liefert null, falls !request.Valid||!request.Includes(key…
         Cell door=seat.Door;  // ↳ Initialisiert door mit seat.Door
         (int dx,int dz)=seat.Dir switch{0=>(0,1),1=>(-1,0),2=>(0,-1),_=>(1,0)};  // ↳ Setzt (int dx,int dz) auf den passenden Fall für seat.Dir
         List<Site> parts=[seat];  // ↳ Initialisiert parts mit [seat]
