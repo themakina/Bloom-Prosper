@@ -19,7 +19,7 @@ public static class MigrationTests  // ↳ Definiert die Klasse MigrationTests
     }  // ↳ Ende von Reject
 
     // Repack with a valid checksum to exercise the format check independently of bit-rot detection.
-    static byte[] Edit(byte[] save, string find, string replacement, string magic = "BPTAL01\n")  // ↳ Definiert Edit mit Rückgabetyp byte[]
+    internal static byte[] Edit(byte[] save, string find, string replacement, string magic = "BPTAL01\n")  // ↳ Ersetzt ein Testfeld und erneuert die Prüfsumme für die Ladeproben.
     {  // ↳ Beginn von Edit
         using var source = new MemoryStream(save, 12, save.Length - 44);  // ↳ Initialisiert source mit ein neues Objekt vom Typ MemoryStream
         using var text = new StreamReader(new BrotliStream(source, CompressionMode.Decompress));  // ↳ Initialisiert text mit ein neues Objekt vom Typ StreamReader
