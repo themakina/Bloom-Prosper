@@ -105,6 +105,15 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         for(int q=grade;q<=2;q++)n+=FreeForSale(k,q);  // ↳ Zeigt im laufenden Vertrag nur die für den Verkauf freien Güten an.
         return n;  // ↳ Liefert n
     }  // ↳ Ende von DealStock
+    public (int Stock,int After,int Reduced) DealSale(string key,int grade,int units){  // ↳ Vergleicht den freien Hausvorrat vor und nach der gewählten Verkaufsmenge am nächsten Abholabend.
+        if(Deal is not {} d)return default;  // ↳ Kein Liefervertrag bindet die Auswahl.
+        int stock=S.Lots.Where(l=>l.K==d.K&&l.Q>=d.Grade&&l.Until>=d.Next).Sum(FreeForSale);  // ↳ Nur heute freie und bis einschließlich zum Termin haltbare Ware zählt.
+        if(key!=d.K||grade<d.Grade||grade>2||units<=0||IngredientHeld(key,grade))return (stock,stock,0);  // ↳ Keine geeignete Ware verlässt das Haus.
+        var selected=Allocate(key,grade,Math.Min(units,BarrowLimit));  // ↳ Nimmt wie Ship zuerst die Chargen mit der kürzesten Restfrist.
+        int after=stock-selected.Count(id=>FindLot(id)!.Until>=d.Next);  // ↳ Früher verderbende Stücke fehlen am Abholabend ohnehin.
+        int risk=Math.Max(0,Math.Min(d.Units,stock)-after);  // ↳ Trennt die zusätzliche Lücke von einer bereits offenen Menge.
+        return (stock,after,risk>0?selected.Count-risk:0);  // ↳ Bei Bedarf bleibt nur der verkäufliche Teil ohne weitere Lücke für diesen Termin.
+    }  // ↳ Die Vorschau reserviert und bucht nichts.
     // What the beds with this crop yield by the given day in the grade or better.
     public int DealGrowing(string k,int grade,int until)=>  // ↳ Die Ernteauskunft verwendet dieselben Beete wie die Fristen und der heutige Arbeitsweg.
         DealBeds(k).Where(t=>RipeDay(t)<=until&&Game.Grade(t)>=grade).Sum(t=>Game.HarvestUnits(t));  // ↳ Nur rechtzeitige Reife und passende Güte zählen.

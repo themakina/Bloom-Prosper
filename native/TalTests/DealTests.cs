@@ -126,6 +126,25 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         Console.WriteLine("OK ABHOLABENDE · vier Tomaten bleiben im Haus · zwei reifen nach · sechs abgeholt trotz Saldo −6 · eine Strafe, kein Bonus");  // ↳ Belegt Liefermenge und Ausfall getrennt.
     }  // ↳ Ende der Probe für zwei aufeinanderfolgende Abende.
 
+    static void SaleCoverage(){  // ↳ Prüft die ausgewählte Ladung gegen die wirkliche Abholung nach dem Verkauf.
+        const string k="tomato";var v=Valley.Create(263);  // ↳ Zwei ältere Stücke halten nicht bis zur zweiten Lieferung.
+        int gap=Valley.ShelfLife(k)-Valley.DealLead;  // ↳ Die zweite Abholung folgt am Tag nach dem Verfall der ersten Charge.
+        Supply(v,k,v.DealQuote(k).Units+2,1);var q=v.DealQuote(k,new(3,gap));Good(v.SignDeal(q));  // ↳ Der erste Termin verbraucht genau die erste Vertragsmenge.
+        Until(ref v,q.First+gap-1);  // ↳ Einen Tag vor der zweiten Frist neue Ware hinzufügen.
+        int old=v.DealStock(k,1);Check(old==2,"Heute noch zwei ältere Stücke");  // ↳ Beide dürfen heute noch verkauft werden.
+        Supply(v,k,q.Units,1);Supply(v,k,1,2);Supply(v,k,1,0);  // ↳ Ein Stück über Soll und ein für den Vertrag ungeeignetes Stück.
+        int n=q.Units+1;  // ↳ Für morgen geeignete Menge.
+        var saved=ValleyStore.Encode(v);v=ValleyStore.Decode(saved);  // ↳ Die Anzeige muss ohne neuen Auftrag auch nach dem Laden stimmen.
+        Check(v.DealSale(k,0,1)==(n,n,0)&&v.DealSale("radish",1,3)==(n,n,0),"Mindergüte und andere Ware");  // ↳ Keine falsche Warnung für fremde Ware.
+        Check(v.DealSale(k,1,old+2)==(n,n-2,old+1)&&v.RemainingDealWeeks()[0].Evening.Stock==n&&  // ↳ Vergleicht Vorrat und reduzierte Fahrt mit dem Vertragsplan.
+            saved.SequenceEqual(ValleyStore.Encode(v)),"Vorschau mindert den Vorrat nicht");  // ↳ Keine stille Reservierung.
+        var offer=v.Offer(v.Market.Id,k,1,old+1)!;Good(v.Ship(offer));  // ↳ Verschickt genau den ohne zusätzliche Lücke zulässigen Teil.
+        Check(v.DealSale(k,1,1)==(q.Units,q.Units-1,0),"Unterwegs nicht erneut mitzählen");  // ↳ Die Reservierung wirkt vor der Übergabe.
+        for(int i=0;i<1000&&v.Busy;i++)v.Advance(1/Valley.ClockRate);  // ↳ Verkauft die ausgewählten Stücke wirklich.
+        Until(ref v,q.First+gap+1);  // ↳ Lässt die zweite Lieferung abbuchen.
+        Check(v.Deal is {Done:2,Missed:0}&&Booked(v,"Lieferungen",true)==q.Price,"Zweite Lieferung trotz Verkauf bezahlt");  // ↳ Belegt die Deckung auf dem Tageskonto.
+        Console.WriteLine("OK VERTRAGSVORRAT · Güte und Haltbarkeit, Verkaufsvorschau, freie Restmenge nach Versand und zweite Abholung");  // ↳ Meldet den durchgespielten Weg.
+    }  // ↳ Ende der Probe zum nächsten Abholabend.
     static void Expiry(){  // ↳ Vergleicht die Restmenge im Plan mit dem tatsächlichen Verderb nach der Abholung.
         const string k="tomato";var v=Valley.Create(263);  // ↳ Eine Tomatencharge hält bis kurz nach dem ersten Liefertermin.
         int units=v.DealQuote(k).Units;Supply(v,k,units+2,1);  // ↳ Die erste Lieferung lässt zwei Stück übrig.
@@ -601,6 +620,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         LimitedPickup(DealCycle.Standard);  // ↳ Vollständige Abholungen an den Buchungsgrenzen prüfen.
         PartialPickups();  // ↳ Freiwillige Teilabholung und alte Vollregel getrennt prüfen.
         PickupProof();  // ↳ Die Belege getrennt von der fachlichen Vierwochenprobe prüfen.
+        SaleCoverage();  // ↳ Vergleicht den Handelsvorrat mit dem nächsten Vertragsabend.
         Expiry();  // ↳ Prüft die Haltbarkeit vor der nächsten Abholung.
         FrostNight();  // ↳ Prüft die heutige Frostgefahr gegen einen Hof ohne Frostwirkung.
         Evenings();  // ↳ Die Abrechnung eines Abends folgt seinem eigenen Soll.
