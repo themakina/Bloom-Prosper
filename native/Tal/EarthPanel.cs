@@ -130,7 +130,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             blocked:(App.Selection!=null)?null:"Markiere zuerst eine Fläche auf der Karte.",size:16);  // ↳ Übergibt (App.Selection!=null)?null:"Markiere…
         Button(Left+105,632,242,44,"Auftrag   ·   "+Euro.Show(q?.Price??0),App.StartEarth,  // ↳ Bietet „Erdarbeiten beginnen“ als Aktion an
             blocked:(!V.Busy&&funds&&App.Selection!=null&&q?.Ok==true)?null:V.Busy?"Warte auf das Ende der Arbeit.":!funds?"Der Zukauf übersteigt dein Guthaben. Verkleinere die Fläche.":q?.Message??"Markiere eine Fläche.",primary:true,size:18,control:"Erdarbeiten beginnen");  // ↳ Übergibt (!V.Busy&&funds&&App.Selection!=null&&q?…
-        Button(Left,687,Span,39,"Erde malen   ·   10-cm-Pinsel",App.StartFineBed,size:16,control:"Erde malen",  // ↳ Führt direkt zum feinen Beetpinsel.
+        Button(Left,680,Span,39,"Erde malen   ·   10-cm-Pinsel",App.StartFineBed,size:16,control:"Erde malen",  // ↳ Führt direkt zum feinen Beetpinsel.
             advice:"Male echte Pflanzerde für die Aussaat. Die Geländehöhe bleibt dabei gleich.");  // ↳ Grenzt das Anlegen eines Beets von Erdarbeiten ab.
     }  // ↳ Ende von EarthPanel
 }  // ↳ Ende von Hud
