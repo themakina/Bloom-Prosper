@@ -5,12 +5,14 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     string flyout="";  // ↳ Initialisiert flyout mit ""
+    bool mapView;  // ↳ Zeigt im Kartenmenü die Kameraführung statt der Ebenen.
     bool enterList;  // ↳ Legt enterList vom Typ bool an
     Rect2 navArea,menuArea;  // ↳ Legt navArea, menuArea vom Typ Rect2 an
     float menuAge;  // ↳ Legt menuAge vom Typ float an
     void OpenList(string page){  // ↳ Definiert die Aktion OpenList
         enterList=HasCursor&&flyout!=page;  // ↳ Setzt enterList auf HasCursor&&flyout!=page
         flyout=flyout==page?"":page;  // ↳ Setzt flyout auf je nach flyout==page entweder "" oder page
+        mapView=false;  // ↳ Beim Öffnen bleiben Bodenfeuchte, Reife, Zonen und Vegetation direkt erreichbar.
         menuAge=0;ClearCursor();QueueRedraw();  // ↳ Setzt menuAge auf 0
     }  // ↳ Ende von OpenList
     void CloseList(){flyout="";enterList=false;menuArea=default;}  // ↳ Definiert die Aktion CloseList
@@ -74,7 +76,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         float z=HudZoom;  // ↳ Initialisiert z mit HudZoom
         float x=navArea.End.X/HudZoom+11;  // ↳ Initialisiert x mit navArea.End.X/HudZoom+11
         bool map=flyout=="map";  // ↳ Initialisiert map mit flyout=="map"
-        int h=map?374:502;  // ↳ Initialisiert h mit je nach map entweder 374 oder 502
+        int h=map?242:502;  // ↳ Vier Einträge und eine Reiterzeile lassen die Legende unter dem Menü frei.
         int top=map?158:180;  // ↳ Initialisiert top mit je nach map entweder 158 oder 180
         var start=new Vector2(x,top)*z;  // ↳ Initialisiert start mit new Vector2(x,top)*z
         if(InPanel&&panelRect.Intersects(new(start,new Vector2(296,h)*z)))  // ↳ Setzt start.X auf den kleineren Wert aus (ScreenSize.X-303*z,panelRect.End.X+10), falls InPanel&&panelRect.Intersects(new(start…
@@ -93,15 +95,22 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             y+=44;  // ↳ Ergänzt y um 44
         }  // ↳ Ende von Link
         void Layer(string id)=>App.Overlay=App.Overlay==id?"":id;  // ↳ Definiert die lokale Funktion Layer
-        if(map){  // ↳ Führt den Zweig aus, wenn map
-            Link("map","Übersicht","Übersicht",App.Overview,key:"overview",help:"Zum gesamten Tal herauszoomen.");  // ↳ Ruft Link auf
-            Link("drop","Bodenfeuchte","Wasser",()=>Layer("water"),App.Overlay=="water",help:"Freie Wiese mit den Beeten vergleichen.");  // ↳ Ruft Link auf
-            Link("crop","Reife","Reife",()=>Layer("ready"),App.Overlay=="ready",help:"Reifegrad und Erntereife auf der Karte ablesen.");  // ↳ Ruft Link auf
-            Link("layers","Zonen","Zonen",()=>App.StartMenu("zones"),App.Panel=="zones","zones");  // ↳ Ruft Link auf
-            Link("leaf","Vegetation","Vegetation",()=>OpenNature(),help:"Standort, Licht, Wind und Pflanzen prüfen.");  // ↳ Ruft Link auf
-            Link("pin",S.Village,S.Village,()=>App.Inspect(V.Market.Id,true),help:"Zum Marktplatz springen.");  // ↳ Ruft Link auf
-            Link("people",View.InCloseUp?"Zurück":View.Follow?"Lösen":"Folgen","Figur verfolgen",View.ToggleFollow,View.Follow,"track");  // ↳ Ruft Link auf
-            Link("camera","Kamera","Kameramenü",()=>App.StartMenu("camera"),App.Panel=="camera","camera");  // ↳ Ruft Link auf
+        if(map){  // ↳ Nur die Karte erhält eine zweite Ansicht. Das Menü „Mehr“ bleibt unverändert.
+            void SwitchPage(bool view){mapView=view;ClearCursor();}  // ↳ Ein Mausklick überträgt keinen alten Fokus auf ein neues Ziel.
+            TabButton(10,y,135,40,"Ebenen",()=>SwitchPage(false),!mapView,control:"Karte Ebenen",advice:"Bodenfeuchte, Reife, Zonen und Vegetation anzeigen.");  // ↳ Wechselt die Liste ohne Eingriff in die Karte.
+            TabButton(151,y,135,40,"Ansicht",()=>SwitchPage(true),mapView,control:"Karte Ansicht",advice:"Das Tal überblicken, zum Dorf springen oder die Kamera führen.");  // ↳ Hält Ortswechsel und Kamera zusammen.
+            y+=48;  // ↳ Trennt die Reiter von den vier wählbaren Zielen.
+            if(!mapView){  // ↳ Die gewählte Kartenebene bleibt beim Blättern aktiv.
+                Link("drop","Bodenfeuchte","Wasser",()=>Layer("water"),App.Overlay=="water",help:"Freie Wiese mit den Beeten vergleichen.");  // ↳ Ruft Link auf
+                Link("crop","Reife","Reife",()=>Layer("ready"),App.Overlay=="ready",help:"Reifegrad und Erntereife auf der Karte ablesen.");  // ↳ Ruft Link auf
+                Link("layers","Zonen","Zonen",()=>App.StartMenu("zones"),App.Panel=="zones","zones");  // ↳ Ruft Link auf
+                Link("leaf","Vegetation","Vegetation",()=>OpenNature(),help:"Standort, Licht, Wind und Pflanzen prüfen.");  // ↳ Ruft Link auf
+            }else{  // ↳ Erst die einzelne Aktion verändert den Blick oder öffnet ein Fenster.
+                Link("map","Übersicht","Übersicht",App.Overview,key:"overview",help:"Zum gesamten Tal herauszoomen.");  // ↳ Ruft Link auf
+                Link("pin",S.Village,S.Village,()=>App.Inspect(V.Market.Id,true),help:"Zum Marktplatz springen.");  // ↳ Ruft Link auf
+                Link("people",View.InCloseUp?"Zurück":View.Follow?"Lösen":"Folgen","Figur verfolgen",View.ToggleFollow,View.Follow,"track");  // ↳ Ruft Link auf
+                Link("camera","Kamera","Kameramenü",()=>App.StartMenu("camera"),App.Panel=="camera","camera");  // ↳ Ruft Link auf
+            }  // ↳ Ende der Kartenansicht.
         }else{  // ↳ Ende von Bedingung map
             Link("find","Hof durchsuchen","Schnell find",()=>App.StartMenu("find"),App.Panel=="find","find");  // ↳ Ruft Link auf
             Link("post","Nachrichten","Schnell inbox",()=>App.StartMenu("inbox"),App.Panel=="inbox","inbox");  // ↳ Ruft Link auf
@@ -122,7 +131,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             else Link("settings","Bedienung","Bedienung",()=>App.Open("desk"),key:"desk");  // ↳ Führt den Alternativzweig aus
         }  // ↳ Ende von Alternativzweig
         if(!StylePrefs.Still&&menuAge<1)Box(0,0,r.Size.X,h,new Color(Ink,.39f*(1-menuAge)),17);  // ↳ Ruft Box auf, falls !StylePrefs.Still&&menuAge<1
-        if(enterList){cursor=firstHit;keyboardMenu=App.Panel;enterList=false;}  // ↳ Führt den Zweig aus, wenn enterList
+        if(enterList){cursor=firstHit+(map&&mapView?1:0);keyboardMenu=App.Panel;enterList=false;}  // ↳ Bei Tastatureingabe den gewählten Reiter oder den ersten Eintrag von „Mehr“ fokussieren.
         EndBlock();  // ↳ Ruft EndBlock auf
     }  // ↳ Ende von SecondaryNavigation
     void MapLegend(){  // ↳ Definiert die Aktion MapLegend

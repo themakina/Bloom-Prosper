@@ -14,6 +14,17 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Grafik");yield return 0;  // ↳ Löst „Grafik“ im Test aus
         Must(Panel=="graphics","Grafikfenster");  // ↳ Prüft „Grafikfenster“
         Shot("grafikmenu");  // ↳ Ruft Shot mit "grafikmenu" auf
+        KeyPress(Key.F6);  // ↳ Der Wechsel muss ohne Maus aus der Tastaturfolge möglich sein.
+        for(int i=0;i<Ui.Faces.Count&&Ui.FocusName!="Bildseiten 1";i++)KeyPress(Key.Tab);  // ↳ Erreicht den zweiten Reiter über das sichtbare Fenster.
+        Must(Ui.FocusName=="Bildseiten 1","Bildreiter erreichbar");  // ↳ Verhindert eine versehentliche andere Aktion.
+        KeyPress(Key.Enter);yield return 0;yield return 0;  // ↳ Wechselt die Seite und wartet auf die neu gezeichneten Ziele.
+        Must(Ui.FocusName=="Bildseiten 1","Enter hält den aktiven Reiter");  // ↳ Bisher ging der Fokus nach dem Wechsel verloren.
+        KeyPress(Key.Right);Must(Ui.FocusName=="Bildseiten 2","Nächster Reiter ohne erneutes F6");  // ↳ Setzt die Pfeilfolge am richtigen Ziel fort.
+        KeyPress(Key.Space);yield return 0;yield return 0;  // ↳ Die Leertaste aktiviert den Reiter wie Enter.
+        Must(Ui.FocusName=="Bildseiten 2"&&ValleyStore.Encode(V).SequenceEqual(before),"Reiterwechsel ohne Hofänderung");  // ↳ Prüft Fokus und unveränderten Hof zusammen.
+        KeyPress(Key.Escape);yield return 0;Must(!Ui.HasCursor&&Panel=="graphics","Esc löst zuerst den Fokus");  // ↳ Das Fenster bleibt für die anschließende Grafikprobe offen.
+        Hit("Bildseiten 0");yield return 0;  // ↳ Stellt die Eingangsseite für die Prüfung aller Grafikoptionen wieder her.
+        GD.Print("OK REITERFOKUS · F6, Tab, Enter, Pfeil, Leertaste und Esc");  // ↳ Belegt die durchgehende Tastaturfolge im Client.
         var previous=Crops.Topcoat(0);  // ↳ Initialisiert previous mit Crops.Topcoat(0)
         for(int n=1;n<=10;n++){  // ↳ Wiederholt den Schritt, solange n<=10
             var wetter=Crops.Topcoat(n);  // ↳ Initialisiert wetter mit Crops.Topcoat(n)

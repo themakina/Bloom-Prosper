@@ -100,6 +100,31 @@ public partial class Main  // ↳ Definiert die Klasse Main
 
     // The eight modules through the game's own windows: settings, the day's decisions of the
     // valley, the comparisons of the farm, a conversation after a broken promise and the memory.
+    IEnumerable<int> DeviceTabs(){  // ↳ Prüft die Geräteunterreiter mit einem absichtlich noch offenen Auftrag.
+        var saved=Ui.Endpoint;var before=ValleyStore.Encode(V);  // ↳ Ein Seitenwechsel darf weder Geräteprofil noch Hof ändern.
+        var pending=new AnswerProbe(System.Environment.CurrentManagedThreadId);  // ↳ Die Antwort bleibt bis zum Abbruch aus.
+        Ui.UseProbe(pending,new MachineLoad(.1,4096,512,.1));  // ↳ Der Prüfdienst benötigt kein externes Modell.
+        var name=Ui.Widget<LineEdit>("model.name");  // ↳ Verfolgt das tatsächliche Eingabefeld beim Wechsel.
+        Must(name.Visible&&!Ui.HasAction("Benchmark starten"),"Verbindung zuerst");  // ↳ Keine unbemerkte Testfreigabe auf der Verbindungsseite.
+        int controls=Ui.AuditPremium();  // ↳ Prüft Fenstergrenzen und Überlagerungen der Verbindung.
+        Hit("Leistung und Test");yield return 0;  // ↳ Öffnet ausschließlich die Leistungseinstellungen.
+        Must(!name.Visible&&Ui.GardenFieldFits&&Ui.HasAction("Benchmark starten")&&!pending.Started,"Leistungsseite ohne automatischen Versand");  // ↳ Inaktive Felder verdecken keine Bedienelemente.
+        controls+=Ui.AuditPremium();  // ↳ Prüft auch die Platzverhältnisse mit CPU-Profil.
+        Hit("Benchmark starten");yield return 0;  // ↳ Nur die ausdrückliche Auswahl darf den Dienst erreichen.
+        for(int i=0;i<120&&!pending.Started;i++){OS.DelayMsec(1);yield return 0;}  // ↳ Wartet auf den ersten Versand im Hintergrund.
+        Hit("Leistung und Test");yield return 0;Hit("Lokales Modell");yield return 0;  // ↳ Beide aktiven Reiter erneut anklicken.
+        Must(pending.Started&&!pending.Stopped&&Ui.HasAction("Test abbrechen"),"Laufende Prüfung bei wiederholter Auswahl");  // ↳ Ein unveränderter Reiter ist kein Abbruch.
+        Hit("Verbindung");yield return 0;  // ↳ Der tatsächliche Wechsel nimmt die laufende Prüfung zurück.
+        for(int i=0;i<120&&!pending.Stopped;i++){OS.DelayMsec(1);yield return 0;}  // ↳ Wartet auf den beobachteten Abbruch des Prüfdienstes.
+        Must(pending.Stopped&&name.Visible&&!Ui.Widget<OptionButton>("model.garden").Visible&&Ui.BenchmarkNote=="","Test bei Wechsel beendet");  // ↳ Weder Prüfauftrag noch unsichtbare Eingabefelder bleiben aktiv.
+        Hit("Leistung und Test");yield return 0;Choose("model.hardware",2);yield return 0;  // ↳ Blendet die zusätzliche Grafikgrenze im Entwurf ein.
+        controls+=Ui.AuditPremium();  // ↳ Prüft auch die Fläche der Grafikspeichergrenze.
+        Hit("Verbindung");yield return 0;Hit("Leistung und Test");yield return 0;  // ↳ Die Hardwarewahl gilt erst nach dem Speichern.
+        Must(Ui.Widget<OptionButton>("model.hardware").Selected==2&&Ui.Widget<SpinBox>("model.video.number").Visible&&  // ↳ Der GPU-Entwurf übersteht den Wechsel.
+            Ui.Endpoint==saved&&!Ui.HasAction("Benchmark starten")&&before.SequenceEqual(ValleyStore.Encode(V)),"Geräteentwurf ohne Buchung");  // ↳ Weder gespeicherte Freigaben noch der Hof wurden verändert.
+        Choose("model.hardware",0);yield return 0;  // ↳ Ermöglicht die anschließende Messung des unveränderten CPU-Profils.
+        GD.Print($"OK GERÄTEREITER · Verbindung, Leistung und Test, laufenden Test beim Wechsel abgebrochen, Entwurf erhalten, {controls} Bedienflächen ohne Überlagerung");  // ↳ Belegt die Bedienwege ohne Modellgewichte.
+    }  // ↳ Ende der Unterreiterprobe.
     IEnumerable<int> MindDeskChecks(){  // ↳ Definiert MindDeskChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
         phase="KI-Module";  // ↳ Setzt phase auf "KI-Module"
@@ -120,6 +145,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         // The device tab says whether a request would leave now.
         Hit("Lokales Modell");yield return 0;  // ↳ Löst „Lokales Modell“ im Test aus
         Must(Ui.GateText.StartsWith("Jetzt möglich   ·   4096 MiB Arbeitsspeicher frei",StringComparison.Ordinal),"Lastprüfung frei · "+Ui.GateText);  // ↳ Prüft Ui.GateText.StartsWith("Jetzt…
+        foreach(int frame in DeviceTabs())yield return frame;  // ↳ Wechselt vom Verbindungsreiter zur Prüfung und zurück.
         var sample=new ScriptedMind(_=>null);  // ↳ Trennt die Geräteprobe von den späteren Tagesentscheidungen.
         long testMs=1399;  // ↳ Die erste Reihe endet knapp innerhalb der Standardfrist
         Ui.UseProbe(sample,new MachineLoad(.1,4096,512,.1),()=>testMs*sample.Calls);  // ↳ Simuliert sechs Antworten ohne Verbindung zum Gerät.
@@ -136,12 +162,12 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Ui.Widget<OptionButton>("model.garden").GrabFocus();KeyPress(Key.F1);yield return 0;yield return 0;  // ↳ Auch mit Feldfokus muss F1 die Geräteanleitung erreichen
         var help=Ui.ToolHelp("settings");  // ↳ Prüft die im geöffneten Artikel verwendeten Texte
         Must(Ui.Explaining&&Ui.GuideTopic=="settings"&&Ui.HasAction("Geräteprofil anzeigen")&&  // ↳ Verlangt die Anleitung des aktiven Reiters
-            help.Steps.Contains("CPU, GPU oder Hybrid")&&help.Steps.Contains("kleineres Modell")&&  // ↳ Verbindet die Lastprüfung mit einem konkreten Ausweg
+            help.Steps.Contains("Leistung und Test")&&help.Steps.Contains("CPU, GPU oder Hybrid")&&help.Steps.Contains("kleineres Modell")&&  // ↳ Verbindet die Lastprüfung mit einem konkreten Ausweg
             help.Risk.Contains("Dienstlimit")&&help.Risk.Contains("Warteschlange")&&help.Risk.Contains("1,4 s oder 3 s")&&  // ↳ Trennt die Gerätefrist von der Wartezeit im Garten
             help.Risk.Contains("sofort selbst wählen"),"Gerätehilfe mit freier Handbedienung");  // ↳ Die Empfehlung hindert keine eigene Auswahl
         Ui.AuditSheet();Shot("geraetehilfe");  // ↳ Prüft alle Schaltflächen auf Überlagerungen
         Hit("Geräteprofil anzeigen");yield return 0;yield return 0;  // ↳ Kehrt zum unveränderten Gerät zurück
-        Must(!Ui.Explaining&&Ui.BenchmarkNote==report&&sample.Calls==6,"Hilfe verändert die Probe");  // ↳ Eine Erklärung startet keine neue Messung
+        Must(!Ui.Explaining&&Ui.GardenFieldFits&&Ui.BenchmarkNote==report&&sample.Calls==6,"Hilfe verändert die Probe");  // ↳ Eine Erklärung startet keine neue Messung
         Choose("model.hardware",2);yield return 0;  // ↳ Wechselt nur den Entwurf auf GPU
         Must(Ui.Endpoint.Profile==InferenceProfile.Cpu&&Ui.BenchmarkNote==""&&!Ui.HasAction("Benchmark starten"),"Kein CPU-Ergebnis für GPU");  // ↳ Die gespeicherte Auswahl bleibt wirksam
         Choose("model.hardware",0);yield return 0;  // ↳ Kehrt zum ursprünglichen Profil zurück
@@ -182,15 +208,20 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Choose("model.garden",1);yield return 0;  // ↳ Stellt den gespeicherten Entwurf ohne erneute Freigabe wieder her
         foreach(int frame in MeasureProfile())yield return frame;  // ↳ Erzeugt ein frisches Ergebnis vor dem Modellwechsel
         Must(sample.Calls==24&&Ui.BenchmarkNote.Contains("6 von 6 rechtzeitig"),"Ausgangsmessung zum Modellwechsel");  // ↳ Ein leerer Bericht würde den folgenden Test entwerten
+        Hit("Verbindung");yield return 0;  // ↳ Nur ein laufender Test endet beim Wechsel.
+        Must(Ui.BenchmarkNote.Contains("6 von 6 rechtzeitig")&&!Ui.HasAction("Benchmark starten"),"Befund bis zur Profiländerung erhalten");  // ↳ Die abgeschlossene Probe behält ihren Bezug zum gespeicherten Gerät.
         Choose("model.profile",2);yield return 0;  // ↳ Wählt nur im Entwurf ein anderes Modell
         Must(Ui.BenchmarkNote==""&&!Ui.HasAction("Benchmark starten"),"Keine Empfehlung für ein anderes Modell");  // ↳ Der alte Erfolg darf nicht zum neuen Modell wandern
         Choose("model.profile",0);yield return 0;  // ↳ Stellt das ursprüngliche Modell wieder her
+        Hit("Leistung und Test");yield return 0;  // ↳ Nur hier kann eine neue Prüfung starten.
         Must(Ui.BenchmarkNote==""&&Ui.HasAction("Benchmark starten")&&sample.Calls==24&&untouched.SequenceEqual(ValleyStore.Encode(V)),"Gerätewechsel ohne Hofänderung");  // ↳ Kein Start durch bloße Auswahl
         Choose("model.garden",0);yield return 0;  // ↳ Setzt die Wartezeit wieder auf den Standard
         GD.Print("OK WARTEZEITRAT · Prüfuhr mit 2000 ms, 0 von 6 unter 1,4 s, erst nach Wahl und Speichern 6 von 6 unter 3 s");  // ↳ Trennt die vorgegebene Zeit von echten Messwerten
         GD.Print("OK GERÄTEHILFE · F1, Dienstlimit und Gartenfrist, eigene Wahl, Testtempo ohne Garantie, Hardware- und Modellwechsel ohne Altbefund");  // ↳ Trennt den Gerätenachweis von echter Inferenz
+        Hit("Verbindung");yield return 0;  // ↳ Nimmt die Freigabe über das sichtbare Feld zurück.
         Ui.Widget<CheckButton>("model.enabled").ButtonPressed=false;yield return 0;  // ↳ Nimmt die Testfreigabe zusammen mit der längeren Frist zurück
         Hit("Geräteprofil speichern");yield return 0;  // ↳ Speichert das deaktivierte Profil in der isolierten Prüfablage
+        Hit("Leistung und Test");yield return 0;  // ↳ Kontrolliert die Sperre am Ort des Prüfauftrags.
         Must(!Ui.Endpoint.Enabled&&Ui.StoredGardenLimit==1400&&!Ui.HasAction("Benchmark starten"),"Standard ohne Modellzugriff");  // ↳ Verhindert einen nachträglichen Versand
         GD.Print($"OK FRISTWAHL · {GetWindow().Size.X} × {GetWindow().Size.Y} · 1,4 s und 3 s, erst nach Speichern, getrennte Ergebnisse, Rücksetzen und Widerruf");  // ↳ Nennt die tatsächlich geprüfte Fenstergröße
         Ui.UseProbe(mind,new MachineLoad(.1,4096,512,.1));  // ↳ Stellt den ursprünglichen Anbieter wieder her.
@@ -246,6 +277,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.Proposal!.State.Options.Count==3&&Ui.Proposal.Selected=="b"+cases[0].Id&&Ui.HasAction("Wählen b"+cases[1].Id)&&  // ↳ Prüft „Befunde mit eigener Wahl“
             !Ui.HasAction("Wählen b"+cases[0].Id),"Befunde mit eigener Wahl");  // ↳ Ergänzt die Argumente von Must
         Hit("Wählen b"+cases[1].Id);yield return 0;  // ↳ Ruft Hit mit "Wählen b"+cases[1].Id auf
+        Hit("Tagesplanung");yield return 0;  // ↳ Die eigene Beetwahl darf beim erneuten Klick auf den aktiven Reiter nicht verloren gehen.
         Must(Ui.Proposal.Selected=="b"+cases[1].Id&&Ui.HasAction("Behandlung starten"),"Zweites Beet gewählt · "+Ui.PlanNote);  // ↳ Prüft Ui.Proposal.Selected=="b"+cases…
         decimal wet=V.Game.ExactMoisture(V.F.Find(cases[1].Id)!);  // ↳ Initialisiert wet mit V.Game.ExactMoisture(V.F.Find(cases[1].Id…
         Hit("Behandlung starten");yield return 0;  // ↳ Löst „Behandlung starten“ im Test aus

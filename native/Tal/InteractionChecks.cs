@@ -136,7 +136,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Inspect(V.At(new(0,0))!.Id,false);yield return 0;Hit("Karte");yield return 0;Hit("Wasser");  // ↳ Ruft Inspect auf
         foreach(var f in Hold(14))yield return f;  // ↳ Verarbeitet jedes f aus Hold(14)
         Must(Overlay=="water"&&Target?.Kind=="bed"&&V.S.Water.OpenGround==100,"Regenkarte");  // ↳ Prüft „Regenkarte“
-        Shot("rain");Hit("Karte");yield return 0;Hit("Wasser");yield return 0;  // ↳ Ruft Shot mit "rain" auf
+        Shot("rain");Hit("Karte");yield return 0;Hit("Karte Ansicht");yield return 0;  // ↳ Öffnet die Kameraauswahl mit angezeigter Regenkarte.
+        Must(Target==V.At(new(0,0))&&Overlay=="water"&&Panel=="info","Beet neben der Kartenansicht");  // ↳ Beim Blättern bleibt der Beetinspektor an seinem Ziel.
+        Hit("Karte Ebenen");yield return 0;Hit("Wasser");yield return 0;  // ↳ Schaltet die Bodenfeuchte über den ursprünglichen Weg wieder aus.
         KeyPress(Key.V);yield return 0;Hit("Standort planen");yield return 0;Plot(4,4);yield return 0;  // ↳ Ruft KeyPress mit Key.V auf
         Hit("Platzieren");yield return 0;Must(Target?.Kind=="pump","Pumpenkauf");  // ↳ Löst „Platzieren“ im Test aus
         Hit("Programm und Wartung");yield return 0;  // ↳ Löst „Programm und Wartung“ im Test aus

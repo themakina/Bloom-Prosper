@@ -89,6 +89,44 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
         CheckParasolMesh(fabric,World.ChairMesh(id),false);  // ↳ Die geladenen Farben stimmen auch am sichtbaren Modell.
         GD.Print($"OK SCHIRMFARBE 3D · {GetWindow().Size} · {targets} Ziele · Stoff, Volant, Holzschaft, Kamera, Pipette, Abbruch, Einzelzahlung und Laden");  // ↳ Separater Nachweis im gemeinsamen Terrassenlauf.
     }  // ↳ Ende der Bedienprobe.
+    IEnumerable<int> PauseChairChecks(int id){  // ↳ Prüft die Sitzwahl nach dem echten Farbauftrag an der versetzten Terrasse.
+        Site Table()=>V.By(id)!;var before=Table().ChairColours;var cash=V.F.Money;  // ↳ Behält die vorhandenen Stuhl- und Schirmfarben als Gegenprobe.
+        Inspect(id,false);yield return 0;Ui.AuditFaces();  // ↳ Öffnet die Platzwahl mit großer Schrift.
+        var node=World.RefreshModels(V)[id];  // ↳ Merkt den Modellknoten vor dem Wechsel ohne Anstrich.
+        Hit("Pausenplatz 2");yield return 0;  // ↳ Bestätigt den gegenüberliegenden Stuhl im Objektfenster.
+        Must(Table().ChairColours==(before with{SecondChair=true})&&V.By(id+3)!.Chairs==null&&V.F.Money==cash&&!V.Busy,"Nur der gewählte Platz wechselt");  // ↳ Die Auswahl beginnt keine Pause.
+        Must(World.RefreshModels(V)[id]==node,"Platzwahl ohne Modellwechsel");  // ↳ Die Auswahl verändert kein Bauteil.
+        Open("");V.S.Body=V.S.Body with{Fatigue=40};  // ↳ Nutzt eine regulär mögliche Pause.
+        Must(V.Perform(id,"sit").Ok,"Sitzpause vormerken");Inspect(id,false);yield return 0;  // ↳ Öffnet dieselbe Ansicht während des Anmarschs.
+        Must(!Ui.HasAction("Pausenplatz 1")&&!Ui.HasAction("Pausenplatz 2")&&Ui.Faces.Count(f=>f.Id.StartsWith("Pausenplatz ")&&(f.Mode&(FaceMode.Disabled|FaceMode.Locked))!=0)==2,"Beide Stühle sichtbar gesperrt");  // ↳ Keine Umschaltung auf dem Hinweg.
+        Ui.AuditFaces();Open("");  // ↳ Setzt die Probe ohne modales Fenster fort.
+        double length=Valley.Length(V.Player.Jobs.Single());  // ↳ Leitet alle Schritte aus der realen Auftragsdauer ab.
+        void AdvanceTo(double part){  // ↳ Lässt die Figur selbst laufen und aufstehen.
+            for(int i=0;i<8000&&V.Player.Work<length*part;i++)V.Advance(.02);  // ↳ Ändert weder Position noch Arbeitsfortschritt von Hand.
+            Must(V.Player.At==Table().Door&&V.Player.Work>=length*part,"Pausenfortschritt "+part);  // ↳ Auch die logische Position muss stimmen.
+        }  // ↳ Beendet die begrenzte Wartephase.
+        var frame=new Basis(Vector3.Up,Mathf.DegToRad(-Table().Degrees));var facing=frame*Architecture.OtherChairBasis;  // ↳ Vergleicht mit der Ausrichtung des realen zweiten Stuhls.
+        var chair=(WorldView.ChairCentre(Table(),2) with{Y=0})-facing.Z*.04f;  // ↳ Der Sitz liegt leicht hinter der Brettmitte.
+        void CheckWalk(bool back){  // ↳ Prüft die gezeichnete Figur auf dem Weg zwischen Stuhl und Eingang.
+            var actor=World.Actor(V.Player);var door=WorldView.Locate(V.Player);var point=actor.Position with{Y=0};  // ↳ Die Füße bewegen sich unabhängig von der Bodenhöhe.
+            var side=chair+facing.X*.56f;var toward=(side-door).Normalized();  // ↳ Der zweite Platz hat die Tür auf der anderen Seite der Lehne.
+            Must((side-chair).Dot(frame.Z)>.5f&&!actor.Seated&&point.DistanceTo(door.Lerp(side,.5f))<.09f&&actor.Basis.Z.Dot(back?-toward:toward)>.97f,"Schritt an der Türseite · Rückweg "+back);  // ↳ Die Figur darf den Tisch nicht kreuzen.
+        }  // ↳ Antritt und Abkehr müssen spiegelbildlich ausfallen.
+        void CheckPose(){  // ↳ Liest die tatsächlichen Gelenke und den gezeichneten Platz.
+            var actor=World.Actor(V.Player);float deck=World.Rise((float)Table().X,(float)Table().Z)+Architecture.TerraceTable.Y;  // ↳ Verwendet die Höhe des Terrassenpflasters.
+            Must(actor.Seated&&(actor.Position with{Y=0}).DistanceTo(chair)<.02f&&actor.Basis.Z.Dot(facing.Z)>.99f,"Auf Stuhl 2 mit Blick zum Tisch");  // ↳ Am ersten Stuhl wären Ort und Blickrichtung falsch.
+            Must(Math.Abs(actor.Position.Y+actor.HipHeight-deck-Architecture.TerraceSeatTop-.085f)<.02f&&Math.Abs(actor.BootSole(0).Y-deck)<.025f&&Math.Abs(actor.BootSole(1).Y-deck)<.025f,"Sitzhöhe und Bodenkontakt");  // ↳ Stellt beide Schuhe auf das Pflaster.
+        }  // ↳ Verwendet vor und nach dem Laden dieselben Maße.
+        AdvanceTo(.0425);for(int i=0;i<12;i++)yield return 0;CheckWalk(false);  // ↳ Halber Weg zwischen Zugang und Stuhl.
+        AdvanceTo(.5);for(int i=0;i<12;i++)yield return 0;CheckPose();  // ↳ Kontrolliert die Pose in der Mitte der Pause.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Paused=true;Open("");  // ↳ Erzeugt Figur und Terrasse neu.
+        for(int i=0;i<12;i++)yield return 0;CheckPose();  // ↳ Ein gespeicherter Platz darf nicht zum ersten Stuhl springen.
+        AdvanceTo(.9575);for(int i=0;i<12;i++)yield return 0;CheckWalk(true);  // ↳ Der Blick führt zurück zur Tür.
+        Drain();yield return 0;Must(!World.Actor(V.Player).Seated&&V.Player.At==Table().Door&&V.S.Body.Fatigue<35,"Erholt am Zugang");  // ↳ Der gewöhnliche Auftrag schließt einmal ab.
+        Inspect(id,false);yield return 0;Hit("Pausenplatz 1");yield return 0;  // ↳ Der beendete Auftrag gibt die Auswahl wieder frei.
+        Must(Table().ChairColours==before&&V.F.Money==cash,"Ursprünglicher Platz mit allen Farben");  // ↳ Kein weiterer Farbauftrag wurde ausgelöst.
+        GD.Print("OK PAUSENPLATZ 3D · Stuhl 2, zwei Terrassen, 22° Drehung, Antritt, Sperre, Sitzhöhe, Laden, Abkehr und Rückwahl ohne Modellwechsel");  // ↳ Trennt die Belegung von der Materialprüfung.
+    }  // ↳ Beendet die Bedienprobe der Platzwahl.
     IEnumerable<int> ChairChecks(){  // ↳ Verbindet Farbauswahl, Übertragung, Abbruch und Laden.
         phase="Stühle";var saved=Desk;Desk=new(){HudSize=100,Size=113,Text=120,Still=true,Contrast=true,CompactNav=true,ColourAssist=true};  // ↳ Nutzt die Vergrößerung der Hausprobe.
         try{  // ↳ Stellt die persönlichen Anzeigeeinstellungen auch nach einem Fehler wieder her.
@@ -151,6 +189,7 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
             Hit("Lasur abbrechen");yield return 0;  // ↳ Gibt die Ansicht an den Inspektor zurück.
             GD.Print("OK FARBVERLAUF STUHL · vier Töne, Reihenfolge, Wiederwahl, Materialgrenze, Pause und Einzelpreis");  // ↳ Meldet die abgeschlossene Bedienprobe.
             foreach(int frame in ParasolChecks(id))yield return frame;  // ↳ Prüft den Schirm auf dem bereits gedrehten und gestrichenen Terrassentisch.
+            foreach(int frame in PauseChairChecks(id))yield return frame;  // ↳ Nutzt die fertig gestaltete und erneut geladene Terrasse.
             var found=Ui.FaceIssues.Except(issues).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Untersucht Beschriftungen und Bedienflächen.
             GD.Print($"OK STUHLFARBEN 3D · {GetWindow().Size} · {targets} Ziele · zwei Tische, getrennte Teile, Pipette, Abbruch, 2,17 €, Modellwechsel und 22° nach Laden");  // ↳ Kennzeichnet den erfolgreich geprüften Ablauf.
         }finally{Desk=saved;Paused=false;}  // ↳ Gibt die Anzeige und die Simulation an den nächsten Lauf zurück.

@@ -3,6 +3,13 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Hud  // ↳ Kontrolliert die Angebotszeilen mit der geladenen Spielschrift.
 {  // ↳ Beginn der Regalprüfung.
+    internal int AuditStorePane(string tab){  // ↳ Misst den echten Fensterrahmen und die sichtbaren Reiter.
+        if(WindowCard() is not {} card||card.Size.X>980||card.Position.X-CentreOffset.X<540)throw new InvalidOperationException("Fachmarkt verdeckt zu viel Karte · "+tab);  // ↳ Links bleibt mindestens ein Drittel des Grundlayouts frei.
+        if(clipped.Count!=0)throw new InvalidOperationException("Gekürzte Fachmarktziele · "+string.Join(", ",clipped));  // ↳ Große Schrift muss auch auf dynamischen Reiterbeschriftungen passen.
+        var selected=Faces.Where(f=>f.Role==FaceRole.Tab&&f.Mode.HasFlag(FaceMode.Selected)).Select(f=>f.Id);  // ↳ Vergleicht die sichtbaren Reitermarkierungen mit dem bedienten Ziel.
+        if(tab!=""&&!selected.SequenceEqual([tab]))throw new InvalidOperationException("Reitermarkierung · "+tab+" · "+string.Join(", ",selected));  // ↳ Pro Aufgabe ist genau ein Reiter aktiv.
+        return AuditPremium();  // ↳ Alle Eingabefelder und Trefferflächen müssen erreichbar bleiben.
+    }  // ↳ Die allgemeine Überlagerungsprüfung bleibt zusätzlich aktiv.
     internal (string State,string Detail) CheckShelfOption(){  // ↳ Nutzt den aktuell angezeigten Regalplan.
         var text=ShelfOption(ShownShelf??throw new InvalidOperationException("Regalansicht fehlt."));  // ↳ Keine Berechnung für ein verdecktes Fenster.
         if(StylePrefs.Text!=120||Body.GetHeight(19)>30||Body.GetStringSize(text.State,fontSize:19).X>894||Body.GetStringSize(text.Detail,fontSize:19).X>894)  // ↳ Die Schriftgröße ist auf 16 plus drei Punkte begrenzt.
@@ -44,8 +51,15 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var ready=Ui.CheckShelfOption();decimal money=V.F.Money;  // ↳ Hält den Geldstand vor der Zahlung fest.
         Must(V.PreorderOf("compost") is {Ready:true} p&&ready.State.Contains("abholbereit bis Tag "+p.Until)&&ready.State.Contains(amount)&&  // ↳ Die Haltefrist beginnt am echten Liefertag.
             ready.Detail.Contains(saved)&&V.ShelfPrice("compost",20)>request.Price&&V.OnShelf("compost")==16,"Regal aufgefüllt und Angebotspreis erhalten");  // ↳ Die zwanzig Beutel an der Ausgabe kommen nicht ins Regal.
+        Hit("Vorbestellungen");yield return 0;yield return 0;  // ↳ Trennt den Lieferstand vom bestätigten Auftrag.
+        Ui.AuditStorePane("Vorbestellungen");  // ↳ Auch mit großer Schrift bleiben Zahlungs- und Stornotasten getrennt.
         Hit("Vorbestellung bezahlen");yield return 0;  // ↳ Bucht den bestätigten Preis.
+        Must(Ui.HasAction("Abholung starten")&&!Ui.Shows("Vorbestellungen"),"Nach Zahlung erscheint die Abholung");  // ↳ Der leere Auftragsreiter darf nicht stehen bleiben.
+        Must(Ui.RoleOf("Abholung starten")==FaceRole.Primary&&Ui.RoleOf("Vorbestellen")==FaceRole.Secondary,  // ↳ Der verbliebene Mengenentwurf darf die bezahlte Abholung nicht verdrängen.
+            "Abholung vor erneuter Vorbestellung");  // ↳ Die Bestellung über Regalgröße bleibt als Nebenhandlung verfügbar.
+        Hit("Regal & Nachschub");yield return 0;  // ↳ Prüft die bereits bezahlte Menge erneut im Regalvergleich.
         Must(Ui.CheckShelfOption().State.Contains("Bezahlt · 20 Stück")&&V.F.Money==money-request.Price&&V.Preorders.Count==0,"Zahlung einmalig");  // ↳ Eine bezahlte Bestellung ist keine Anfrage.
+        Hit("Marktkorb");yield return 0;  // ↳ Kehrt zum belegten Transport zurück.
         Hit("Abholung starten");Drain();yield return 0;  // ↳ Holt die Bestellung vollständig ab.
         Must(V.PendingPurchase==null&&V.InStore("compost")==22&&V.OnShelf("compost")==16,"Getrennte Bestände nach Abholung");  // ↳ Beide Lieferwege enden an ihrem tatsächlichen Ziel.
         Desk.Text=previous;GD.Print($"OK REGALVERGLEICH 3D · 14 im Regal, 2 nachgeliefert, 20 vorbestellt zu {amount}, {saved} unter Liste, 22 gewünscht, Abholung und Schrift 120 %");  // ↳ Stellt die ursprüngliche Schriftgröße wieder her.
@@ -203,7 +217,41 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.Trip==null&&V.Stock==0,"Ware nach der Dorfrunde vollständig abgesetzt");  // ↳ Kontrolliert den realen Abgang.
         GD.Print("OK TEILLADUNG 3D · fünf Stück übrig, Haushalte erweitern, sechs Stück erst nach Freigabe ausliefern");  // ↳ Bestätigt die vollständige Bedienfolge.
     }  // ↳ Ende der Bedienprobe für Teilladungen.
+    IEnumerable<int> StoreTabChecks(){  // ↳ Prüft die sichtbaren Reiter und echte Rückwege mit großer Schrift.
+        phase="Fachmarktreiter";int previous=Desk.Text;Desk.Text=120;  // ↳ Belastet den verfügbaren Platz im Dialog.
+        LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Beginnt ohne Waren im Korb.
+        Hit("Handel");yield return 0;Hit("Fachmarkt");yield return 0;Hit("Weiter");yield return 0;  // ↳ Wählt die zweite Katalogseite.
+        string[] VisibleItems()=>Ui.Faces.Where(f=>f.Id.StartsWith("Artikel ")&&f.Hit>=0).Select(f=>f.Id).ToArray();  // ↳ Vergleicht die tatsächlich erreichbaren Treffer.
+        var page=VisibleItems();int targets=Ui.AuditStorePane("Marktartikel");  // ↳ Misst Fenster und Treffer statt nur den Reiterzustand.
+        Must(page.Length>=7&&!Ui.Shows("Fachmarkt bezahlen")&&!Ui.Shows("Vorbestellungen"),"Nur Katalog und gültige Reiter");  // ↳ Ohne Auftrag erscheint kein leerer Vorbestellreiter.
+        Hit("Lieferplan");yield return 0;Hit("Marktartikel");yield return 0;  // ↳ Verändert dabei weder Sortierung noch Seite.
+        Must(page.SequenceEqual(VisibleItems()),"Katalogseite nach Rückkehr");  // ↳ Eine Rückkehr zur ersten Seite wäre hier falsch.
+        var search=Ui.Widget<LineEdit>("retail.search");  // ↳ Nutzt das Suchfeld wie im Spiel.
+        search.Text="Erbse";search.EmitSignal(LineEdit.SignalName.TextChanged,search.Text);yield return 0;  // ↳ Schränkt die Liste auf Erbsen ein.
+        Hit("Artikel pea");yield return 0;Hit("Auf die Liste");yield return 0;  // ↳ Merkt eine Einzelportion als Entwurf.
+        Ui.Widget<HSlider>("retail.count").Value=3;yield return 0;  // ↳ Die abweichende Wunschmenge bleibt unverbindlich.
+        var before=ValleyStore.Encode(V);  // ↳ Vergleicht den vollständigen Hof vor und nach den Reiterwechseln.
+        Hit("Marktkorb");yield return 0;yield return 0;targets+=Ui.AuditStorePane("Marktkorb");  // ↳ Prüft die Mengenkarte neben dem Beleg.
+        Must(!search.Visible&&Ui.HasAction("Position pea")&&Ui.HasAction("Fachmarkt bezahlen")&&!Ui.HasAction("Artikel pea"),"Nur Kasse aktiv");  // ↳ Kein unsichtbarer Suchtreffer empfängt Eingaben.
+        Hit("Lieferplan");yield return 0;yield return 0;targets+=Ui.AuditStorePane("Lieferplan");  // ↳ Prüft die Lieferantenansicht ohne Kassenspalte.
+        Must(!Ui.Shows("Fachmarkt bezahlen")&&!Ui.Shows("Auf die Liste")&&!Ui.Shows("Position pea"),"Keine verdeckte Buchung");  // ↳ Weder Entwurf noch Kauf sind im Lieferplan anklickbar.
+        Hit("Regal & Nachschub");yield return 0;  // ↳ Die Vorschau gehört zum gewählten Artikel.
+        Must(Ui.ShownShelf==V.PlanShelf("pea",3),"Entwurf für den Nachschub");  // ↳ Die Anfrage berücksichtigt die offene Mengenwahl.
+        Hit("Zurück zum Artikel");yield return 0;yield return 0;  // ↳ Öffnet wieder dieselbe Suche.
+        Must(search.Visible&&search.Text=="Erbse"&&Ui.Widget<HSlider>("retail.count").Value==3&&before.SequenceEqual(ValleyStore.Encode(V)),"Suche, Entwurf und Hof unverändert");  // ↳ Prüft auch die fehlende Buchung.
+        Hit("Marktkorb");yield return 0;Hit("Warenkorbpreise");yield return 0;  // ↳ Erklärt nur die gespeicherte Menge.
+        Must(Ui.BasketPriceView.Units==1,"Offene Mengenwahl wurde nicht übernommen");  // ↳ Keine automatische Mengenübernahme.
+        KeyPress(Key.K,true);yield return 0;Choose("knowledge.kind",5);yield return 0;  // ↳ Öffnet Wissen aus der Preisansicht.
+        var query=Ui.Widget<LineEdit>("knowledge.find");query.Text="Leuchtenbausatz";query.EmitSignal(LineEdit.SignalName.TextChanged,query.Text);yield return 0;  // ↳ Sucht einen anderen Artikel.
+        Hit("Wissen shop/lamp");yield return 0;Hit("Wissen öffnen");yield return 0;yield return 0;  // ↳ Führt aus dem Wissen zum wirklichen Treffer.
+        Must(Ui.HasAction("Artikel lamp")&&Ui.HasAction("Auf die Liste")&&!Ui.Shows("Zurück zum Warenkorb"),"Wissensziel im Katalog");  // ↳ Der alte Preisdialog darf das Ziel nicht verdecken.
+        Hit("Marktkorb");yield return 0;  // ↳ Kehrt zum ursprünglichen Entwurf zurück.
+        Must(Ui.HasAction("Position pea")&&!Ui.Shows("Position lamp")&&V.PendingPurchase==null&&V.F.Money==32,"Wissen wahrt die Liste");  // ↳ Das Nachschlagen legt keine Ware in den Korb.
+        Desk.Text=previous;Open("");yield return 0;  // ↳ Übergibt die alte Schriftgröße an die Folgeproben.
+        GD.Print($"OK FACHMARKTREITER 3D · 970 Breite, {targets} Ziele, Seite, Suche, Mengenentwurf, Wissen und Warenkorb ohne Kauf");  // ↳ Meldet die geprüften Wege.
+    }  // ↳ Schließt den unabhängigen Reiterwechsel ab.
     IEnumerable<int> ShopChecks(){  // ↳ Definiert ShopChecks mit Rückgabetyp IEnumerable<int>
+        foreach(int frame in StoreTabChecks())yield return frame;  // ↳ Prüft die Navigation vor den fachlichen Einkaufswegen.
         foreach(var frame in FlowerChecks())yield return frame;
         foreach(var frame in RemainderChecks())yield return frame;  // ↳ Prüft die alternative Abnahme über die Dorfrunde.
         foreach(var frame in SmallerMarketChecks())yield return frame;  // ↳ Prüft den Weg zur Teilmenge vor dem Fachmarkteinkauf.
@@ -221,6 +269,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.InStore("pea")==0&&V.F.Money==32&&V.S.Retail!.Stars.Contains("pea"),"Nur Liste");  // ↳ Prüft „Nur Liste“
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ruft LoadWorld auf
         Hit("Handel");yield return 0;Hit("Fachmarkt");yield return 0;  // ↳ Löst „Handel“ im Test aus
+        Hit("Marktkorb");yield return 0;  // ↳ Zeigt die gespeicherte Liste nach dem Laden.
         Hit("Position pea");yield return 0;Hit("Fachmarkt bezahlen");yield return 0;  // ↳ Löst „Position pea“ im Test aus
         decimal balance=V.F.Money;  // ↳ Initialisiert balance mit V.F.Money
         World.Display(V,0,true);  // ↳ Ruft World.Display auf
@@ -261,13 +310,14 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var v=Valley.Create(263);v.F.Money=200;  // ↳ Genug Guthaben auch für den Wechsel der Rabattstufe.
         Must(v.SaveBasket([new("carrot",5),new("lamp",1)]).Ok,"Fünf Portionen für die Preisprüfung");  // ↳ Nur die erste der beiden Positionen erreicht die Mengenstaffel.
         LoadWorld(v);yield return 0;Hit("Handel");yield return 0;Hit("Fachmarkt");yield return 0;yield return 0;  // ↳ Öffnet die gespeicherte Liste über den Handel.
+        Hit("Marktkorb");yield return 0;yield return 0;  // ↳ Prüft den jeweiligen Warenkorb im eigenen Reiter.
         Must(Ui.HasAction("Position carrot")&&Ui.HasAction("Fachmarkt bezahlen"),"Bestellbare Menge liegt im Warenkorb");  // ↳ Trennt den fehlenden Preisweg von einer Kaufsperre.
         Must(Ui.HasAction("Warenkorbpreise"),"Staffel und Angebotsabzug vor dem Kauf erklären");  // ↳ Die Gesamtsumme allein begründet noch keinen Abzug.
         var before=ValleyStore.Encode(V);  // ↳ Vor dem Kauf dürfen weder Ware noch Geld abgehen.
         int controls=Ui.AuditPremium();  // ↳ Der Preisverweis muss neben der Seitenauswahl erreichbar sein.
         Hit("Warenkorbpreise");yield return 0;yield return 0;  // ↳ Öffnet die erste Position.
         Must(Ui.BasketPriceView==(5,33.25m,44.45m)&&!Ui.HasAction("Fachmarkt bezahlen"),"Fünferstaffel und Bausatz ohne Kauf");  // ↳ Beide Preise zusammen ergeben den angezeigten Warenkorb.
-        controls+=Ui.AuditPremium();Hit("Preisposition lamp");yield return 0;  // ↳ Die Auswahl wechselt ohne Änderung der Liste.
+        controls+=Ui.AuditStorePane("");Hit("Preisposition lamp");yield return 0;  // ↳ Die Auswahl wechselt ohne Änderung der Liste.
         Must(Ui.BasketPriceView==(1,11.20m,44.45m),"Leuchte ohne Saatrabatt");  // ↳ Keine Übertragung der Preisstaffel auf einen anderen Artikel.
         Hit("Zurück zum Warenkorb");yield return 0;yield return 0;  // ↳ Die ursprüngliche Produktauswahl bleibt erhalten.
         Ui.Widget<HSlider>("retail.count").Value=10;yield return 0;yield return 0;  // ↳ Ändert zunächst nur die noch unbestätigte Menge.
@@ -282,12 +332,14 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Fachmarkt bezahlen");yield return 0;  // ↳ Bezahlt nur über die ursprüngliche Bestellaktion.
         Must(V.F.Money==125.80m&&V.PendingPurchase?.Lines.Sum(l=>l.Price)==74.20m&&!Ui.HasAction("Warenkorbpreise"),"Genau die bestätigte Liste bezahlt");  // ↳ Der bezahlte Beleg wird nicht mit heutigen Preisen neu erklärt.
         LoadWorld(Valley.Create(263));yield return 0;Hit("Handel");yield return 0;Hit("Fachmarkt");yield return 0;  // ↳ Prüft den leeren Start ohne Übernahme alter Einzelpreise.
+        Hit("Marktkorb");yield return 0;yield return 0;  // ↳ Prüft den jeweiligen Warenkorb im eigenen Reiter.
         Must(!Ui.HasAction("Warenkorbpreise")&&!Ui.HasAction("Fachmarkt bezahlen"),"Leerer Warenkorb ohne Bestellpreis");  // ↳ Kein Zugriff auf die vorige Liste.
         v=Valley.Create(263);v.F.Money=500;  // ↳ Öffnet eine mehrseitige Einkaufsliste am Vortag des ersten Saatangebots.
         var deal=Enumerable.Range(1,40).Select(v.OfferOfWindow).First(o=>o is {Supplier.Key:"saat"})!;  // ↳ Nutzt den bestehenden Kalender ohne eine Aktion zu erfinden.
         while(v.F.Day<deal.From-1)Must(v.Finish().Ok,"Tag vor dem Saatangebot");  // ↳ Erreicht den letzten Tag zum regulären Listenpreis.
         Must(v.SaveBasket([new("radish",1),new("lettuce",1),new("tomato",1),new("berry",1),new("pumpkin",1),new("lavender",1),new("carrot",5)]).Ok,"Sieben Preispositionen");  // ↳ Die letzte Position kombiniert beide Rabattarten.
         LoadWorld(v);yield return 0;Hit("Handel");yield return 0;Hit("Fachmarkt");yield return 0;  // ↳ Wählt die identische Liste vor und nach dem Angebot.
+        Hit("Marktkorb");yield return 0;yield return 0;  // ↳ Prüft den jeweiligen Warenkorb im eigenen Reiter.
         Hit("Warenkorbpreise");yield return 0;yield return 0;controls+=Ui.AuditPremium();  // ↳ Prüft die zusätzlichen Flächen zum Blättern.
         Hit("Positionen weiter");yield return 0;Must(Ui.BasketPriceView.Price==33.25m,"Fünferstaffel vor Angebotsbeginn");  // ↳ Die zweite Seite enthält die fünf Saatportionen.
         Must(V.Finish().Ok,"Wechsel zum Angebotstag");ObserveHof();yield return 0;yield return 0;  // ↳ Eine offene Erklärung muss nach Mitternacht verfallen.

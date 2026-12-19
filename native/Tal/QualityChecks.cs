@@ -283,6 +283,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Ui.DismissEdit();Hit("credit.amount.plus");yield return 0;  // ↳ Ruft Ui.DismissEdit auf
         Hit("2 Wochen");yield return 0;Hit("Angebot prüfen");yield return 0;  // ↳ Löst „2 Wochen“ im Test aus
         Must(V.F.Money==32&&Ui.HasAction("Kredit verbindlich aufnehmen"),"keine Buchung bei Vorschau");  // ↳ Prüft „keine Buchung bei Vorschau“
+        Hit("Kassenstand");yield return 0;  // ↳ Sieht die Nachtkosten zwischen Angebot und verbindlicher Bestätigung nach.
+        Ui.AuditPremium();  // ↳ Kontrolliert die getrennten Ziele in der schmalen Kasse.
+        Must(V.Bank.Loan==null&&V.F.Money==32&&Ui.HasAction("Vorräte")&&Ui.HasAction("Kühlkosten")&&!Ui.HasAction("Kredit verbindlich aufnehmen"),"Kassenstand ohne Auszahlung oder verdeckte Bestätigung");  // ↳ Der lesende Reiter zeigt nur die beiden Auswege.
+        Hit("Ratenplan");yield return 0;  // ↳ Kehrt zur unterbrochenen Prüfung zurück.
+        Must(V.Bank.Loan==null&&V.F.Money==32&&Ui.HasAction("Kredit verbindlich aufnehmen"),"Kreditentwurf nach Rückkehr");  // ↳ Erst der folgende bewusste Klick darf die Auszahlung starten.
         Hit("Kredit verbindlich aufnehmen");yield return 0;  // ↳ Löst „Kredit verbindlich aufnehmen“ im Test aus
         Must(V.Bank.Loan?.Principal==24&&V.F.Money==56,"Auszahlung");  // ↳ Prüft „Auszahlung“
         Open("");  // ↳ Ruft Open mit "" auf
@@ -291,8 +296,13 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.F.Money==0&&V.Bank.Loan?.Due==8,"Zahlungsrückstand");  // ↳ Prüft „Zahlungsrückstand“
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ruft LoadWorld auf
         Open("paper");yield return 0;Hit("Hofkasse prüfen");yield return 0;  // ↳ Ruft Open mit "paper" auf
+        Hit("Kassenstand");yield return 0;  // ↳ Prüft den Nachtbedarf nach Laden des überfälligen Vertrags.
+        Must(Ui.CashEstimate=="Fehlbetrag geschätzt   12,24 €"&&V.F.Money==0,"Fehlende Rate im Kassenstand");  // ↳ Zwölf Euro Tilgung und vierundzwanzig Cent Zinsen bleiben ungedeckt.
+        Hit("Ratenplan");yield return 0;  // ↳ Kehrt ohne automatische Zahlung zur Stundung zurück.
+        Must(Ui.CashEstimate=="Fehlbetrag geschätzt   12,24 €","Warnung auch im Ratenplan");  // ↳ Der Wechsel darf die ungedeckte Rate nicht verstecken.
         Hit("Stunden");yield return 0;Hit("Änderung bestätigen");yield return 0;  // ↳ Löst „Stunden“ im Test aus
         Hit("Strecken");yield return 0;Hit("Änderung bestätigen");yield return 0;  // ↳ Löst „Strecken“ im Test aus
+        Must(Ui.CashEstimate=="Restkasse geschätzt   0,00 €","Keine offene Rate nach Stundung");  // ↳ Der Kopf berücksichtigt die neue Fälligkeit sofort.
         Must(V.Bank.Loan is {Due:16,Weeks:4}&&V.Bank.Loan.Next.Total==6.48m,"Gestundete Zinsen");  // ↳ Prüft „Gestundete Zinsen“
         Hit("Bauteilverkauf");yield return 0;  // ↳ Löst „Bauteilverkauf“ im Test aus
         int site=V.S.Sites.First(b=>b.Kind=="lamp").Id;  // ↳ Initialisiert site mit V.S.Sites.First(b=>b.Kind=="lamp").Id
@@ -303,6 +313,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Zum Hofbuch");yield return 0;  // ↳ Löst „Zum Hofbuch“ im Test aus
         Open("");while(V.F.Day<=16)Must(V.Finish().Ok,"Rate");  // ↳ Ruft Open mit "" auf
         Must(V.F.Money==1.92m&&V.Bank.Loan!.Principal==18,"Automatik nach Verkauf");  // ↳ Prüft „Automatik nach Verkauf“
+        GD.Print("OK KASSENSTAND · Vorschau ohne Auszahlung · 12,24 € Fehlbetrag nach Laden · nach Stundung heute keine Rate");  // ↳ Meldet die Gegenprobe erst nach erfolgreichem Kreditweg.
         GD.Print("OK HOFKASSE · 24,00 € · Vorwarnung · Rückstand · Stundung · 6,48 € · Rückbau · 1,92 € Restkasse");  // ↳ Gibt "OK HOFKASSE · 24,00 € ·… aus
         yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
     }  // ↳ Ende von CreditChecks

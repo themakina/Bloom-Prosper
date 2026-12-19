@@ -73,7 +73,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von HarvestOutlook
     void ShowProduct(SupplyItem item){  // ↳ Definiert die Aktion ShowProduct
         CloseGuide();  // ↳ Ruft CloseGuide auf
-        if(App.Panel!="shop"||!shopping)OpenStore();  // ↳ Ruft OpenStore auf, falls App.Panel!="shop"||!shopping
+        if(App.Panel!="shop"||!shopping)OpenStore(pane:StorePane.Articles);else SelectStorePane(StorePane.Articles);  // ↳ Öffnet den Treffer auch aus der Lieferansicht oder Preisprüfung im Artikelreiter.
         storedOnly=starsOnly=listedOnly=false;storeGroup=storePage=0;  // ↳ Setzt storedOnly auf starsOnly=listedOnly=false
         storeOrder=0;product=item.Key;storeSearch=item.Name;storeQty=shoppingList.FirstOrDefault(l=>l.Key==product)?.Units??1;  // ↳ Setzt storeOrder auf 0
     }  // ↳ Ende von ShowProduct

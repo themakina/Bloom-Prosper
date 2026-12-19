@@ -111,6 +111,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         else ModuleWindow();  // ↳ Führt den Alternativzweig aus
     }  // ↳ Ende von IntelligenceWindow
     void OpenMindTab(int tab){  // ↳ Definiert die Aktion OpenMindTab
+        if(mindTab==tab)return;  // ↳ Ein weiterer Klick auf den offenen Reiter erhält laufende Prüfungen und eigene Planentscheidungen.
+        devicePerformance=false;  // ↳ Nach einem echten Hauptwechsel beginnt das Gerätefenster wieder bei der Verbindung.
         StopBenchmark();  // ↳ Verwirft die Messung beim Tabwechsel.
         ClearPlanner();ForgetAmends();mindTab=tab;forgetPrompt=false;forgetHabit="";  // ↳ Ruft ClearPlanner auf
     }  // ↳ Ende von OpenMindTab

@@ -232,10 +232,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
+    (string Panel,string Id)? pendingTab;  // ↳ Merkt einen mit der Tastatur gewählten Reiter bis zum nächsten Bild.
     int cursor=-1;  // ↳ Initialisiert cursor mit -1
     string keyboardMenu="";  // ↳ Initialisiert keyboardMenu mit ""
     internal bool HasCursor=>cursor>=0&&App.Panel==keyboardMenu;  // ↳ HasCursor liefert cursor>=0&&App.Panel==keyboardMenu
-    internal void ClearCursor(){cursor=reasonIndex=-1;visibleTip=null;}  // ↳ Definiert die Aktion ClearCursor
+    internal void ClearCursor(){pendingTab=null;cursor=reasonIndex=-1;visibleTip=null;}  // ↳ Definiert die Aktion ClearCursor
     FaceInfo? FocusedCareControl(){  // ↳ Merkt vor dem Neuzeichnen die tatsächliche Wahl statt nur ihrer Position in der Liste.
         if(!HasCursor||App.Panel is not ("info" or "context" or "garden" or "nature"))return null;  // ↳ Nur die Garten- und Pflegeansichten können hier ihr Angebot wechseln.
         foreach(var face in faces)if(face.Hit==cursor)return face;  // ↳ Rolle und Kennung unterscheiden Werkzeugleiste und gleichnamigen Handgriff.
@@ -262,8 +263,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(key.Keycode==Key.Escape){ClearCursor();return true;}  // ↳ Führt den Zweig aus, wenn key.Keycode==Key.Escape
         if(key.Keycode is Key.Enter or Key.Space){  // ↳ Führt den Zweig aus, wenn key.Keycode is Key.Enter or Key.Space
             if(cursor>=0&&cursor<n){  // ↳ Führt den Zweig aus, wenn cursor>=0&&cursor<n
+                bool tab=flyout==""&&RoleAt(cursor)==FaceRole.Tab;  // ↳ Kartenmenü und normale Aktionen haben eine eigene Fokusfolge.
+                string panel=App.Panel;  // ↳ Ein anderes Fenster darf keine Auswahl übernehmen.
                 Acknowledge(hits[cursor].rect);var id=hits[cursor].label;var run=hits[cursor].handler;ClearCursor();hits.Clear();  // ↳ Ruft Acknowledge mit hits[cursor].rect auf
-                run();if(id is "Mehr" or "Karte"&&flyout!="")enterList=true;QueueRedraw();  // ↳ Ruft run auf
+                run();  // ↳ Eine Aktion kann das Menü öffnen, schließen oder nur die Kartenliste wechseln.
+                if(tab&&panel==App.Panel)pendingTab=(panel,id);  // ↳ Der alte Trefferindex kann jetzt auf eine ganz andere Handlung zeigen.
+                if(flyout!=""&&id is "Mehr" or "Karte" or "Karte Ebenen" or "Karte Ansicht")enterList=true;  // ↳ Nach Enter oder Leertaste im offenen Menü weiterblättern.
+                QueueRedraw();  // ↳ Zeichnet die neuen Ziele vor der nächsten Eingabe.
             }  // ↳ Ende von Bedingung cursor>=0&&cursor<n
             return true;  // ↳ Liefert true
         }  // ↳ Ende von Bedingung key.Keycode is Key.Enter or Key…
@@ -274,6 +280,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         keyboardMenu=App.Panel;return true;  // ↳ Setzt keyboardMenu auf App.Panel
     }  // ↳ Ende von KeyboardAction
     void DrawCursor(){  // ↳ Definiert die Aktion DrawCursor
+        if(pendingTab is {} tab){  // ↳ Erst nach Aufbau der sichtbaren Seite stehen die gültigen Treffer fest.
+            pendingTab=null;  // ↳ Ein verschwundener Reiter bleibt auch bei späterer Rückkehr abgewählt.
+            if(tab.Panel==App.Panel&&!Editing)foreach(var face in faces){  // ↳ Ein Texteingabefeld behält Vorrang.
+                if(face.Role!=FaceRole.Tab||face.Id!=tab.Id||face.Hit<0||(face.Mode&FaceMode.Selected)==0)continue;  // ↳ Nur die tatsächlich gewählte Seite darf den Fokus zurückbekommen.
+                cursor=face.Hit;keyboardMenu=tab.Panel;break;  // ↳ Die nächste Tab- oder Pfeiltaste geht von dieser Seite aus weiter.
+            }  // ↳ Beendet die Suche im aktuellen Fenster.
+        }  // ↳ Mauswechsel und gewöhnliche Aktionen behalten ihr bisheriges Verhalten.
         if(!HasCursor||cursor>=hits.Count){cursor=-1;return;}  // ↳ Führt den Zweig aus, wenn !HasCursor||cursor>=hits.Count
         // Fokus liegt als heller Ring außen um die Form. Die Auswahl bleibt innen als
         // Platte und Messingmarke sichtbar, beide Zustände sind zugleich lesbar.

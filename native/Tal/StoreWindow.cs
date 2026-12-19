@@ -11,17 +11,22 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     static readonly string[] aisles=["Alle Abteilungen",..Enum.GetNames<SupplyKind>()];  // ↳ Initialisiert aisles mit ["Alle Abteilungen",..Enum…
     SupplyOffer? checkout;  // ↳ Legt checkout vom Typ SupplyOffer? an
     HaulEstimate? haul;  // ↳ Legt haul vom Typ HaulEstimate? an
-    bool storedOnly,supplyBoard;  // ↳ Legt storedOnly, supplyBoard vom Typ bool an
+    bool storedOnly;  // ↳ Filtert im Artikelreiter nach den eigenen Vorräten.
+    enum StorePane { Articles, Basket, Supply, Preorders }  // ↳ Hält genau einen Fachmarktreiter aktiv.
+    StorePane storePane;  // ↳ Bleibt beim Blick auf eine Preisaufschlüsselung erhalten.
+    void SelectStorePane(StorePane pane){  // ↳ Wechselt die Ansicht ohne Kauf, Mengenänderung oder neue Suche.
+        storePane=pane;shelfDetails=false;ShownShelf=null;basketRows=[];  // ↳ Beendet nur die geöffneten Detailansichten.
+    }  // ↳ Die Liste und die Artikelwahl gehören allen Reitern gemeinsam.
     bool shelfDetails;  // ↳ Wechselt innerhalb des Lieferplans zwischen Lieferanten und ausgewähltem Artikel.
     internal ShelfPlan? ShownShelf {get;private set;}  // ↳ Hält den sichtbaren Artikelvergleich für die Bedienprobe bereit.
     int deliverySite,quoteDay;  // ↳ Legt deliverySite, quoteDay vom Typ int an
-    void OpenStore(string key="",int quantity=1){  // ↳ Definiert die Aktion OpenStore
-        shelfDetails=false;ShownShelf=null;  // ↳ Verwirft die Artikelansicht des vorherigen Besuchs.
-        materialSite=0;orderReserve=0;deliverySite=0;storedOnly=supplyBoard=false;  // ↳ Setzt materialSite auf 0
+    void OpenStore(string key="",int quantity=1,StorePane? pane=null){  // ↳ Öffnet die Suche oder übernimmt einen vorbereiteten Einkauf.
+        SelectStorePane(pane??(key!=""||V.PendingPurchase!=null?StorePane.Basket:StorePane.Articles));  // ↳ Zeigt fertige Entwürfe und offene Transporte direkt beim Beleg.
+        materialSite=0;orderReserve=0;deliverySite=0;storedOnly=false;  // ↳ Setzt Bauziel, Rücklage und Lagerfilter bei einem neuen Aufruf zurück.
         App.Open("shop");shopping=true;staffPickup=oneLoad=listedOnly=starsOnly=false;  // ↳ Ruft App.Open mit "shop" auf
         storeSearch="";storePage=storeGroup=basketPage=storeOrder=0;  // ↳ Setzt storeSearch auf ""
         shoppingList=[..S.Retail?.List??[]];  // ↳ Setzt shoppingList auf [..S.Retail?.List??[]]
-        product=key!=""?key:shoppingList.FirstOrDefault()?.Key??"radish";  // ↳ Setzt product auf je nach key!="" entweder key oder shoppingList…
+        product=key!=""?key:V.PendingPurchase?.Lines.FirstOrDefault()?.Key??shoppingList.FirstOrDefault()?.Key??"radish";  // ↳ Zeigt bei der Abholung zunächst die erste bezahlte Position.
         storeQty=key==""?shoppingList.Find(r=>r.Key==product)?.Units??1:Math.Clamp(quantity,1,Valley.RangeGoods[product].Shelf);  // ↳ Setzt storeQty auf je nach key=="" entweder shoppingList.Find… oder Math.Clamp…
         if(key!=""&&V.PendingPurchase==null)SetLine(key,storeQty);  // ↳ Ruft SetLine auf, falls key!=""&&V.PendingPurchase==null
         else RefreshCart();  // ↳ Führt den Alternativzweig aus
@@ -64,36 +69,36 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         basketRevision=V.Revision;  // ↳ Ein späterer Zustandswechsel erfordert eine neue Prüfung.
     }  // ↳ Ende der Auswahl.
     void BasketPrices(SupplyOffer quote){  // ↳ Trennt die Preisprüfung von der verbindlichen Bestellung.
-        Modal(176,100,1248,697,$"Fachmarkt   /   Tag {F.Day}   /   {Euro.Show(F.Money)}","Preise im Warenkorb");  // ↳ Behält Kasse und Angebotstag im Blick.
-        LinkButton(1034,141,278,41,"Zurück zum Warenkorb",()=>basketRows=[]);  // ↳ Übernimmt weder neue Mengen noch einen Kauf.
-        const int perPage=6;  // ↳ Lässt Platz für die Summe über alle Seiten.
-        int page=basketIndex/perPage;  // ↳ Auch eine Auswahl auf einer späteren Seite öffnet den richtigen Abschnitt.
-        PageBar("Positionen",212,238,505,basketRows.Count,page,perPage,n=>basketIndex=n*perPage);  // ↳ Blättert ausschließlich in der Erklärung.
-        for(int i=page*perPage;i<Math.Min(basketRows.Count,(page+1)*perPage);i++){  // ↳ Übernimmt die Reihenfolge der Direktbestellung.
-            int index=i,y=290+i%perPage*54;var line=quote.Lines[i];  // ↳ Verknüpft die Bedienfläche mit genau einer Position.
-            var ink=RowFace(new(212,y,505,48),"Preisposition "+line.Key,()=>basketIndex=index,i==basketIndex);  // ↳ Die Einkaufsliste bleibt beim Umschalten unverändert.
-            T($"{line.Units} × {Valley.RangeGoods[line.Key].Name}",222,y+24,330,17,ink);  // ↳ Nutzt die übernommene Stückzahl und den Namen aus dem Fachmarkt.
-            T(Euro.Show(line.Price),554,y+24,153,17,ink,false,true,true);  // ↳ Vergleicht die Positionen zum tatsächlichen Endpreis.
-        }  // ↳ Ende der Positionsliste.
-        var view=BasketPriceView;var selected=quote.Lines[basketIndex];  // ↳ Greift für Einzelrechnung und Gesamtsumme auf dieselbe Bestellung zu.
-        T(Valley.RangeGoods[selected.Key].Name,769,254,598,22,Green,false,true);  // ↳ Zeigt die im Warenkorb gewählte Ware.
-        int bottom=DrawPriceRows(basketRows[basketIndex],769,323,598,43);  // ↳ Stellt regulären Preis, wirksame Staffel und Angebot als Centdifferenzen dar.
-        T($"Preis für {view.Units} Stück",775,bottom+9,374,19,Ink,false,true);  // ↳ Die Summe gilt für die ganze Position.
-        T(Euro.Show(view.Price),1167,bottom+9,194,19,Green,false,true,true);  // ↳ Summiert die sichtbaren Zeilen.
+        Modal(570,100,970,697,$"Fachmarkt   /   Tag {F.Day}   /   {Euro.Show(F.Money)}","Preise im Warenkorb");  // ↳ Auch die Preisprüfung lässt den linken Kartenbereich frei.
+        LinkButton(1120,141,298,41,"Zurück zum Warenkorb",()=>basketRows=[]);  // ↳ Kehrt zum unveränderten Entwurf zurück.
+        const int perPage=6;  // ↳ Behält sechs Preispositionen je Seite.
+        int page=basketIndex/perPage;  // ↳ Öffnet die Seite der gewählten Position.
+        PageBar("Positionen",605,238,356,basketRows.Count,page,perPage,n=>basketIndex=n*perPage);  // ↳ Blättert innerhalb der tatsächlich gelisteten Positionen.
+        for(int i=page*perPage;i<Math.Min(basketRows.Count,(page+1)*perPage);i++){  // ↳ Zeigt die sichtbaren Positionen neben der Rechnung.
+            int index=i,y=290+i%perPage*54;var line=quote.Lines[i];  // ↳ Bindet den Preis an die jeweilige Zeile.
+            var ink=RowFace(new(605,y,356,48),"Preisposition "+line.Key,()=>basketIndex=index,i==basketIndex);  // ↳ Wählt nur die Preisansicht.
+            T($"{line.Units} × {Valley.RangeGoods[line.Key].Name}",615,y+24,214,16,ink);  // ↳ Behält Menge und Artikelname zusammen.
+            T(Euro.Show(line.Price),831,y+24,120,16,ink,false,true,true);  // ↳ Stellt den Positionspreis rechtsbündig dar.
+        }  // ↳ Schließt die Positionsauswahl.
+        var view=BasketPriceView;var selected=quote.Lines[basketIndex];  // ↳ Verwendet dieselbe ausgewählte Zeile für Betrag und Erklärung.
+        T(Valley.RangeGoods[selected.Key].Name,988,254,518,22,Green,false,true);  // ↳ Nennt den gewählten Artikel über den Preisbestandteilen.
+        int bottom=DrawPriceRows(basketRows[basketIndex],988,323,518,43);  // ↳ Zeigt die unveränderte Preiszerlegung rechts neben der Liste.
+        T($"Preis für {view.Units} Stück",994,bottom+9,300,19,Ink,false,true);  // ↳ Bezieht den Preis auf die gespeicherte Menge.
+        T(Euro.Show(view.Price),1306,bottom+9,194,19,Green,false,true,true);  // ↳ Ordnet die Summe der Betragsspalte zu.
         string note=Valley.RangeGoods[selected.Key].Kind switch{  // ↳ Erklärt nur die für diesen Artikel passende Preisregel.
             SupplyKind.Großpackungen=>"Der Mengenrabatt gilt je Sechserpack. Mehrere Packungen werden dafür getrennt gerechnet.",  // ↳ Vermeidet die Erwartung einer zweiten Staffel ab zehn Einzelportionen.
             SupplyKind.Saatgut or SupplyKind.Küche=>"Für die Mengenstaffel zählt nur dieser Artikel. Ein Angebot gilt auf den Preis nach der Staffel.",  // ↳ Erklärt den Ansatz je Position.
             _=>"Für diesen Artikel gilt keine Mengenstaffel."  // ↳ Trennt den Stückpreis vom möglichen Tagesangebot.
         };  // ↳ Ende der Hinweise zur Staffel.
-        Hint(note,769,519,593,Fade,17,24);  // ↳ Die Beträge selbst stammen ausschließlich aus der geprüften Bestellung.
-        if(V.Off(selected.Key)>0)T(V.OfferNote(selected.Key),769,608,594,16,Green);  // ↳ Zeigt die Frist der wirksamen Aktion aus dem Angebotskalender.
-        DrawLine(new(212,644),new(1367,644),Line,2);  // ↳ Trennt die Rechnung eines Artikels vom Gesamtpreis.
-        T($"Gesamter Warenkorb   ·   {basketRows.Count} {(basketRows.Count==1?"Position":"Positionen")}",212,681,780,21,Ink,false,true);  // ↳ Zählt auch die Positionen auf weiteren Seiten.
-        T(Euro.Show(view.Total),1080,681,287,23,Green,false,true,true);  // ↳ Übernimmt die Freigabesumme der Kasse.
-        T("Hier zählen nur Mengen auf der Liste. Erst „Direkt bestellen“ löst den Kauf aus.",212,735,1141,18,Fade);  // ↳ Erklärt den Unterschied zwischen Auswahl, Übernahme und Bezahlung.
+        Hint(note,988,519,518,Fade,17,24);  // ↳ Erklärt den Rabatt unter dem Einzelpreis.
+        if(V.Off(selected.Key)>0)T(V.OfferNote(selected.Key),988,608,518,16,Green);  // ↳ Ergänzt das gültige Angebot.
+        DrawLine(new(605,644),new(1506,644),Line,2);  // ↳ Trennt Einzelposition und Gesamtbetrag.
+        T($"Gesamter Warenkorb   ·   {basketRows.Count} {(basketRows.Count==1?"Position":"Positionen")}",605,681,601,21,Ink,false,true);  // ↳ Nennt die Anzahl der Positionen.
+        T(Euro.Show(view.Total),1219,681,287,23,Green,false,true,true);  // ↳ Zeigt die Gesamtsumme am rechten Rand.
+        T("Hier zählen nur Mengen auf der Liste. Erst „Direkt bestellen“ löst den Kauf aus.",605,735,901,18,Fade);  // ↳ Erklärt die getrennte Freigabe des Einkaufs.
     }  // ↳ Ende der Fachmarktrechnung.
 
-    void StoreWindow(){  // ↳ Definiert die Aktion StoreWindow
+    void StoreWindow(){  // ↳ Zeigt ausschließlich die gewählte Fachmarktaufgabe.
         // Offer days begin and end overnight, so a quote from yesterday is worked out again.
         if(quoteDay!=F.Day)RefreshCart();  // ↳ Ruft RefreshCart auf, falls quoteDay!=F.Day
         offerPills.Clear();  // ↳ Leert offerPills
@@ -101,38 +106,51 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var active=order?.Carrier>=0;  // ↳ Initialisiert active mit order?.Carrier>=0
         var paid=order!=null;  // ↳ Initialisiert paid mit order!=null
         // Das Angebot folgt der Kasse, damit Sperre, Kosten und Ausweg am Auslöser stimmen.
-        if(quotedMoney!=F.Money){quotedMoney=F.Money;RefreshCart();}  // ↳ Führt den Zweig aus, wenn quotedMoney!=F.Money
+        if(quotedMoney!=F.Money||paid!=(checkout==null))RefreshCart();  // ↳ Aktualisiert den Entwurf bei Kassenwechsel und beim Ende einer Abholung.
         if(basketRows.Count>0&&basketRevision!=V.Revision)RefreshCart();  // ↳ Eine Änderung von Bestand oder Auftrag schließt die alte Rechnung.
         if(basketRows.Count>0&&checkout!=null){BasketPrices(checkout);return;}  // ↳ Während der Vorschau sind Bezahlen und Mengenänderungen ausgeblendet.
-        Modal(90,50,1420,800,$"{S.Village}     /     Dorfplatz     /     {Euro.Show(F.Money)}",paid?"Transport & Ausgabe":deliverySite>0?"Material für Baustelle "+deliverySite:"Garten & Hof   ·   Fachmarkt");  // ↳ Ruft Modal auf
-        // Der Lieferplan ist eine zweite Ansicht des Katalogs und deshalb ein Umschalter wie „Am Hof“.
-        SwitchButton(616,85,166,42,"Lieferplan",()=>supplyBoard=!supplyBoard,supplyBoard,size:16,control:"Lieferplan",  // ↳ Ruft SwitchButton auf
-            advice:"Wer beliefert welche Abteilung, wie lange dauert es und was ist unterwegs?");  // ↳ Übergibt "Wer beliefert welche Abteilung, wie lange…
-        SwitchButton(799,85,166,42,"Am Hof",()=>{storedOnly=!storedOnly;storePage=0;},storedOnly,size:16,control:"Auf Lager");  // ↳ Ruft SwitchButton auf
-        LinkButton(982,85,191,42,"Zum Regal   ↗",()=>{  // ↳ Ruft LinkButton auf
-            if(!paid&&deliverySite==0&&!App.Act(V.SaveBasket(shoppingList)))return;  // ↳ Beendet den Aufruf, falls !paid&&deliverySite==0&&!App.Act(V…
-            shopping=false;BeginVisit();cartTarget=deliverySite;tourPhase=false;guideTour=false;EnterHall(product,deliverySite);  // ↳ Setzt shopping auf false
-        },size:16,advice:deliverySite==0?"Merkt deine Liste und zeigt das Regal in der Welt. Nimmt nichts aus dem Regal.":"Sieh dir das Regal zu deinem Bauprojekt an.");  // ↳ Ende von anonyme Funktion
-        LinkButton(1189,85,191,42,"Handel & Vorräte",()=>{  // ↳ Wechselt vom Fachmarkt in den Handel.
-            atlasDraft=true;shopping=false;  // ↳ Hält den offenen Entwurf für einen direkten Weg über den Hofatlas bereit.
-        },size:16);  // ↳ Ende des Rückwegs in den Handel.
-        if(supplyBoard){  // ↳ Führt den Zweig aus, wenn supplyBoard
-            SupplyBoardView();  // ↳ Ruft SupplyBoardView auf
-            // BP-065.22 · Pre-orders take the place of the basket here. A paid order is collected first.
-            if(order==null&&deliverySite==0&&V.Preorders.Count>0)PreorderPanel(key=>{supplyBoard=false;Select(key);});  // ↳ Ruft PreorderPanel auf, falls order==null&&deliverySite==0&&V…
-            else StoreReceipt(order,active,key=>{supplyBoard=false;Select(key);});  // ↳ Führt den Alternativzweig aus
-            return;  // ↳ Beendet den Aufruf
-        }  // ↳ Ende von Bedingung supplyBoard
-        shelfDetails=false;ShownShelf=null;  // ↳ Auch nach dem direkten Rückweg zum Katalog startet der Lieferplan mit der Übersicht.
-        SearchField("retail.search",125,171,234,storeSearch,s=>{storeSearch=s;storePage=0;},"Artikel oder Verwendung");  // ↳ Ruft SearchField auf
-        Choice("retail.section",368,171,202,aisles,storeGroup,n=>{storeGroup=n;storePage=0;},"Artikel nach Einsatzbereich auswählen.");  // ↳ Ruft Choice auf
-        Choice("retail.order",580,171,164,["Name","Preis ↑","Preis ↓","Bestand","Zuletzt","Angebote"],storeOrder,n=>{storeOrder=n;storePage=0;},"Produktliste sortieren. „Angebote“ stellt reduzierte Artikel nach vorn.");  // ↳ Ruft Choice auf
-        SwitchButton(754,171,131,38,"Favoriten",()=>{starsOnly=!starsOnly;storePage=0;},starsOnly,size:16);  // ↳ Ruft SwitchButton auf
-        SwitchButton(896,171,131,38,"Auf Liste",()=>{listedOnly=!listedOnly;storePage=0;},listedOnly,size:16);  // ↳ Ruft SwitchButton auf
+        bool preorders=!paid&&deliverySite==0&&V.Preorders.Count>0;  // ↳ Baustellen und laufende Transporte behalten ihre bisherige Ausgaberegel.
+        if(storePane==StorePane.Preorders&&!preorders)SelectStorePane(paid?StorePane.Basket:StorePane.Articles);  // ↳ Verlässt eine bezahlte, gestrichene oder abgelaufene Vorbestellung.
+        StoreHeader(order,preorders);  // ↳ Baut die Navigation einmal für alle Fachmarktansichten auf.
+        if(storePane==StorePane.Supply){SupplyBoardView();return;}  // ↳ Lieferanten und Nachschub brauchen keine zweite Kassenspalte.
+        if(storePane==StorePane.Articles)StoreArticles();  // ↳ Nur die Artikelsuche braucht Filter und Trefferliste.
+        else LinkButton(630,170,396,40,"Regal & Nachschub",()=>{SelectStorePane(StorePane.Supply);shelfDetails=true;},size:17);  // ↳ Prüft die Verfügbarkeit des ausgewählten Artikels ohne Bestellung.
+        StoreItem(paid,storePane==StorePane.Articles?480:0);  // ↳ Stellt dieselbe Mengenkarte rechts neben Treffer oder links neben den Beleg.
+        if(storePane==StorePane.Preorders)PreorderPanel(key=>{SelectStorePane(StorePane.Articles);SelectStoreItem(key);});  // ↳ Springt vom Auftrag zurück zum Artikel.
+        if(storePane==StorePane.Basket)StoreReceipt(order,active,SelectStoreItem);  // ↳ Erlaubt Bezahlen und Transport ausschließlich am sichtbaren Beleg.
+    }  // ↳ Verdeckte Reiter hinterlassen keine Bedienelemente.
+    void StoreHeader(CollectOrder? order,bool preorders){  // ↳ Reserviert links zusammenhängende Kartenfläche.
+        Card(570,50,970,800,Milk,22);  // ↳ Verwendet dieselbe Breite wie die Preisansicht.
+        string title=deliverySite>0?"Material für Baustelle "+deliverySite:"Fachmarkt";  // ↳ Hält ein abweichendes Lieferziel im Blick.
+        T($"{S.Village}   ·   Dorfplatz   ·   {Euro.Show(F.Money)}",605,70,451,15,Green);  // ↳ Zeigt Ort und verfügbare Kasse auf allen Reitern.
+        T(title,605,98,451,25,Ink,false,true);  // ↳ Trennt den Fenstertitel von den Reitern.
+        LinkButton(1070,65,161,42,"Zum Regal   ↗",()=>{  // ↳ Behält den direkten Wechsel zur begehbaren Halle.
+            if(order==null&&deliverySite==0&&!App.Act(V.SaveBasket(shoppingList)))return;  // ↳ Merkt einen persönlichen Entwurf vor dem Ortswechsel.
+            shopping=false;BeginVisit();cartTarget=deliverySite;tourPhase=false;guideTour=false;EnterHall(product,deliverySite);  // ↳ Steuert das Regal des ausgewählten Artikels an.
+        },size:16,advice:deliverySite==0?"Merkt deine Liste und zeigt das Regal in der Welt. Nimmt nichts aus dem Regal.":"Sieh dir das Regal zu deinem Bauprojekt an.");  // ↳ Unterscheidet persönliche Liste und Bauprojekt.
+        LinkButton(1242,65,205,42,"Handel & Vorräte",()=>{atlasDraft=true;shopping=false;},size:16);  // ↳ Erhält den Rückweg über den Hofatlas.
+        Button(1464,64,48,46,"×",()=>App.Open(""),size:25);  // ↳ Schließt wie die anderen Dialoge ohne Buchung.
+        TabButton(605,117,127,40,"Artikel",()=>SelectStorePane(StorePane.Articles),storePane==StorePane.Articles,size:16,control:"Marktartikel");  // ↳ Kehrt zur unveränderten Suche zurück.
+        string cart=order!=null?(V.Returning?"Rückgabe":"Abholung"):shoppingList.Count==0?"Warenkorb":$"Warenkorb ({shoppingList.Count}) · {Euro.Show(checkout!.Cost)}";  // ↳ Zählt Positionen und übernimmt ausschließlich die Summe des bestehenden Angebots.
+        TabButton(740,117,285,40,cart,()=>SelectStorePane(StorePane.Basket),storePane==StorePane.Basket,size:16,control:"Marktkorb");  // ↳ Behält dieselbe Zielkennung bei Zahlung und Abholung.
+        TabButton(1033,117,143,40,"Lieferplan",()=>SelectStorePane(StorePane.Supply),storePane==StorePane.Supply,size:16,control:"Lieferplan",  // ↳ Führt zu Lieferanten und zur Vorschau am Regal.
+            advice:"Wer beliefert welche Abteilung, wie lange dauert es und was ist unterwegs?");  // ↳ Erklärt den Inhalt des Lieferplans.
+        if(preorders)TabButton(1184,117,195,40,"Vorbestellungen",()=>SelectStorePane(StorePane.Preorders),storePane==StorePane.Preorders,size:16);  // ↳ Die eigene Abholung wartet getrennt vom allgemeinen Nachschub.
+        if(storePane==StorePane.Articles)SwitchButton(1387,117,119,40,"Am Hof",()=>{storedOnly=!storedOnly;storePage=0;},storedOnly,size:16,control:"Auf Lager");  // ↳ Filtert nur die sichtbare Artikelliste.
+    }  // ↳ Der Bereich unterhalb der Reiter bleibt für die jeweilige Aufgabe frei.
+    bool StoreStar(string key)=>S.Retail?.Stars.Contains(key)==true;  // ↳ Trefferliste und Mengenkarte verwenden dieselben Favoriten.
+    void SelectStoreItem(string key){  // ↳ Übernimmt einen Artikel aus Suche, Beleg oder Vorbestellung.
+        product=key;V.Remember("shop/"+key);storeQty=shoppingList.Find(l=>l.Key==key)?.Units??1;  // ↳ Eine bereits gelistete Menge hat Vorrang.
+    }  // ↳ Ein bloßer Reiterwechsel wählt den Artikel nicht neu.
+    void StoreArticles(){  // ↳ Verarbeitet Suche, Sortierung und Seiten nur bei sichtbarer Trefferliste.
+        SearchField("retail.search",605,171,234,storeSearch,s=>{storeSearch=s;storePage=0;},"Artikel oder Verwendung");  // ↳ Startet jede geänderte Suche auf der ersten Seite.
+        Choice("retail.section",848,171,202,aisles,storeGroup,n=>{storeGroup=n;storePage=0;},"Artikel nach Einsatzbereich auswählen.");  // ↳ Grenzt die Treffer auf eine Abteilung ein.
+        Choice("retail.order",1060,171,164,["Name","Preis ↑","Preis ↓","Bestand","Zuletzt","Angebote"],storeOrder,n=>{storeOrder=n;storePage=0;},"Produktliste sortieren. „Angebote“ stellt reduzierte Artikel nach vorn.");  // ↳ Sortiert die Treffer und beginnt wieder auf Seite eins.
+        SwitchButton(1234,171,131,38,"Favoriten",()=>{starsOnly=!starsOnly;storePage=0;},starsOnly,size:16);  // ↳ Schränkt die Liste auf gemerkte Artikel ein.
+        SwitchButton(1376,171,131,38,"Auf Liste",()=>{listedOnly=!listedOnly;storePage=0;},listedOnly,size:16);  // ↳ Zeigt auf Wunsch nur den aktuellen Listenentwurf.
         var terms=DiscoverySearch.Prepare(storeSearch);  // ↳ Initialisiert terms mit DiscoverySearch.Prepare(storeSearch)
-        bool Star(string key)=>S.Retail?.Stars.Contains(key)==true;  // ↳ Definiert die lokale Funktion Star
         var found=Valley.RangeGoods.Values.Where(p=>  // ↳ Initialisiert found mit Valley.RangeGoods.Values.Where(p=>…
-            (!storedOnly||V.InStore(p.Key)>0)&&(storeGroup==0||(int)p.Kind+1==storeGroup)&&(!starsOnly||Star(p.Key))&&  // ↳ Verknüpft die Teilausdrücke mit &&
+            (!storedOnly||V.InStore(p.Key)>0)&&(storeGroup==0||(int)p.Kind+1==storeGroup)&&(!starsOnly||StoreStar(p.Key))&&  // ↳ Verknüpft die Teilausdrücke mit &&
             (!listedOnly||shoppingList.Any(l=>l.Key==p.Key))&&  // ↳ Ergänzt die Argumente von Valley.RangeGoods.Values…
             (terms.Length==0||DiscoverySearch.Rank(DiscoverySearch.Normalize(p.Name),DiscoverySearch.Normalize(p.Name+" "+p.Kind+" "+p.Use+" "+V.ShopTerms(p)),terms)>=0))  // ↳ Ergänzt die Argumente von Valley.RangeGoods.Values…
             .OrderBy(p=>p.Name,StringComparer.CurrentCulture);  // ↳ Ergänzt die Argumente von Valley.RangeGoods.Values…
@@ -144,97 +162,98 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             4=>found.Where(p=>recent.Contains("shop/"+p.Key)).OrderBy(p=>recent.IndexOf("shop/"+p.Key)),  // ↳ Für 4 gilt found.Where(p=>recent.Contains("shop/"+p…
             5=>found.OrderByDescending(p=>V.InSeason(p.Key)?V.Off(p.Key):0),  // ↳ Für 5 gilt found.OrderByDescending(p=>V.InSeason(p…
             _=>found.AsEnumerable()  // ↳ Für _ gilt found.AsEnumerable()
-        }).ToArray();  // ↳ Ende von StoreWindow
+        }).ToArray();  // ↳ Behält für gleiche Sortierwerte die Namensreihenfolge bei.
         const int rows=7;  // ↳ Initialisiert rows mit 7
         int pages=Math.Max(1,(matches.Length+rows-1)/rows);  // ↳ Initialisiert pages mit den größeren Wert aus (1,(matches.Length+rows-1)/rows)
         storePage=Math.Min(storePage,pages-1);  // ↳ Setzt storePage auf den kleineren Wert aus (storePage,pages-1)
-        void Select(string key){product=key;V.Remember("shop/"+key);storeQty=shoppingList.Find(l=>l.Key==key)?.Units??1;}  // ↳ Definiert die lokale Funktion Select
-        T("ARTIKEL",127,245,237,14,Fade);  // ↳ Zeichnet den Text „ARTIKEL“
-        T("REGAL   /   HOF",361,245,149,14,Fade);  // ↳ Zeichnet den Text „REGAL  /  HOF“
-        T("STÜCK",503,245,92,14,Fade,false,false,true);  // ↳ Zeichnet den Text „STÜCK“
+        T("ARTIKEL",607,245,237,14,Fade);  // ↳ Richtet die Artikelüberschrift über den Treffern aus.
+        T("REGAL   /   HOF",841,245,149,14,Fade);  // ↳ Stellt die beiden Bestände nebeneinander.
+        T("STÜCK",983,245,92,14,Fade,false,false,true);  // ↳ Kennzeichnet den Preis pro Stück.
         int y=267;  // ↳ Initialisiert y mit 267
         foreach(var p in matches.Skip(storePage*rows).Take(rows)){  // ↳ Verarbeitet jedes p aus matches.Skip(storePage*rows).Take(rows)
             bool selected=p.Key==product;  // ↳ Initialisiert selected mit p.Key==product
             // Zeilen einer Liste: flach, die Auswahl trägt Fläche und Messingmarke.
-            if(y>267)DrawLine(new(137,y-4),new(593,y-4),new Color(Edge,.34f),1);  // ↳ Ruft DrawLine auf, falls y>267
-            var col=RowFace(new(125,y,480,56),"Artikel "+p.Key,()=>Select(p.Key),selected);  // ↳ Initialisiert col mit RowFace(new(125,y,480,56),"Artikel "+p.Key…
-            Icon(ProductIcon(p),152,y+27,36);  // ↳ Ruft Icon auf
-            T((Star(p.Key)?"●  ":"")+p.Name,182,y+18,172,16,col,false,true);  // ↳ Ruft T auf
-            T(p.Kind.ToString(),182,y+39,172,14,Sub);  // ↳ Ruft T auf
-            T($"{(V.InSeason(p.Key)?V.OnShelf(p.Key):"–")}    /    {V.InStore(p.Key)}",365,y+28,127,17,col);  // ↳ Ruft T auf
+            if(y>267)DrawLine(new(617,y-4),new(1073,y-4),new Color(Edge,.34f),1);  // ↳ Trennt die sichtbaren Treffer ohne zusätzliche Rahmen.
+            var col=RowFace(new(605,y,480,56),"Artikel "+p.Key,()=>SelectStoreItem(p.Key),selected);  // ↳ Behält beim Wechsel die gewählte Zeile farblich markiert.
+            Icon(ProductIcon(p),632,y+27,36);  // ↳ Setzt das Warensymbol an den Zeilenanfang.
+            T((StoreStar(p.Key)?"●  ":"")+p.Name,662,y+18,172,16,col,false,true);  // ↳ Markiert Favoriten neben ihrem Namen.
+            T(p.Kind.ToString(),662,y+39,172,14,Sub);  // ↳ Nennt die Abteilung unter dem Artikelnamen.
+            T($"{(V.InSeason(p.Key)?V.OnShelf(p.Key):"–")}    /    {V.InStore(p.Key)}",845,y+28,127,17,col);  // ↳ Vergleicht Regalbestand und eigenen Vorrat.
             bool reduced=V.Off(p.Key)>0&&V.InSeason(p.Key);  // ↳ Initialisiert reduced mit V.Off(p.Key)>0&&V.InSeason(p.Key)
-            T(Euro.Show(V.ShelfPrice(p.Key,1)),488,y+(reduced?18:28),105,17,col,false,false,true);  // ↳ Ruft T auf
-            if(reduced)OfferPill(V.OfferTag(p.Key),537,y+30,56);  // ↳ Ruft OfferPill auf, falls reduced
+            T(Euro.Show(V.ShelfPrice(p.Key,1)),968,y+(reduced?18:28),105,17,col,false,false,true);  // ↳ Lässt bei einem Angebot Platz für den Nachlass.
+            if(reduced)OfferPill(V.OfferTag(p.Key),1017,y+30,56);  // ↳ Ergänzt das Angebotszeichen unter dem Preis.
             y+=64;  // ↳ Ergänzt y um 64
         }  // ↳ Ende von Schleife über matches.Skip(storePage*rows)…
-        if(matches.Length==0)Hint("Keine passenden Artikel. Entferne einen Filter oder wähle eine andere Abteilung.",132,301,411,Fade,19);  // ↳ Ruft Hint auf, falls matches.Length==0
-        PageButton(125,731,87,41,"Zurück",()=>storePage--,  // ↳ Ruft PageButton auf
+        if(matches.Length==0)Hint("Keine passenden Artikel. Entferne einen Filter oder wähle eine andere Abteilung.",612,301,411,Fade,19);  // ↳ Zeigt einen Ausweg bei einer leeren Suche.
+        PageButton(605,731,87,41,"Zurück",()=>storePage--,  // ↳ Blättert zur vorherigen Trefferseite.
             blocked:(storePage>0)?null:"Du bist am Anfang der Liste.",size:16);  // ↳ Übergibt (storePage>0)?null:"Du bist am Anfang der…
-        T($"{storePage+1} / {pages}    ·    {matches.Length} Artikel",217,752,284,17,Ink,true);  // ↳ Ruft T auf
-        PageButton(510,731,95,41,"Weiter",()=>storePage++,  // ↳ Ruft PageButton auf
+        T($"{storePage+1} / {pages}    ·    {matches.Length} Artikel",697,752,284,17,Ink,true);  // ↳ Zeigt Seitenstand und Trefferzahl unter der Liste.
+        PageButton(990,731,95,41,"Weiter",()=>storePage++,  // ↳ Blättert zur nächsten Trefferseite.
             blocked:(storePage+1<pages)?null:"Es gibt keine weiteren Einträge.",size:16);  // ↳ Übergibt (storePage+1<pages)?null:"Es gibt keine…
+    }  // ↳ Beendet die Artikelliste vor der gemeinsam genutzten Mengenkarte.
+    void StoreItem(bool paid,int dx){  // ↳ Verschiebt alle Schaltflächen und Mengenfelder gemeinsam mit der Karte.
         var item=Valley.RangeGoods[product];  // ↳ Initialisiert item mit Valley.RangeGoods[product]
-        Box(630,232,396,466,Pine,19);  // ↳ Ruft Box auf
-        Icon(ProductIcon(item),686,287,79);  // ↳ Ruft Icon auf
-        SheetLink(new(643,243,92,87),"shop/"+product);  // ↳ Ruft SheetLink auf
-        T(item.Name,743,277,267,21,Milk,false,true);  // ↳ Ruft T auf
-        T(V.InSeason(product)?$"{V.OnShelf(product)} im Regal   ·   {V.InStore(product)} am Hof":  // ↳ Ruft T auf
-            $"Außerhalb der Saison   ·   {V.InStore(product)} am Hof",743,306,267,16,Sub);  // ↳ Ergänzt die Argumente von T
+        Box(dx+630,232,396,466,Pine,19);  // ↳ Ordnet den dunklen Kartenhintergrund der sichtbaren Spalte zu.
+        Icon(ProductIcon(item),dx+686,287,79);  // ↳ Zeigt das Symbol des ausgewählten Artikels.
+        SheetLink(new(dx+643,243,92,87),"shop/"+product);  // ↳ Verschiebt den Aufruf des Produktblatts mit dem Symbol.
+        T(item.Name,dx+743,277,267,21,Milk,false,true);  // ↳ Nennt den gewählten Artikel rechts vom Symbol.
+        T(V.InSeason(product)?$"{V.OnShelf(product)} im Regal   ·   {V.InStore(product)} am Hof":  // ↳ Vergleicht Regal und Hof bei saisonal verfügbarer Ware.
+            $"Außerhalb der Saison   ·   {V.InStore(product)} am Hof",dx+743,306,267,16,Sub);  // ↳ Zeigt außerhalb der Saison weiter den eigenen Vorrat.
         if(V.InSeason(product)){  // ↳ Führt den Zweig aus, wenn V.InSeason(product)
             var outlook=V.Outlook(product);  // ↳ Initialisiert outlook mit V.Outlook(product)
-            T(V.SupplyText(outlook),743,328,267,15,outlook.Gap!=null||outlook.Snow?Ochre:Sub);  // ↳ Leitet Text und Warnfarbe aus ein und derselben Lieferauskunft ab.
+            T(V.SupplyText(outlook),dx+743,328,267,15,outlook.Gap!=null||outlook.Snow?Ochre:Sub);  // ↳ Leitet Text und Warnfarbe aus ein und derselben Lieferauskunft ab.
         }  // ↳ Ende von Bedingung V.InSeason(product)
         bool onOffer=V.Off(product)>0&&V.InSeason(product);  // ↳ Initialisiert onOffer mit V.Off(product)>0&&V.InSeason(product)
         if(onOffer){  // ↳ Führt den Zweig aus, wenn onOffer
             string tag=$"{V.OfferTag(product)}   ·   {V.OfferNote(product)}";  // ↳ Initialisiert tag mit $"{V.OfferTag(product)} · {V.OfferNote…
-            OfferPill(tag,743,239,Math.Min(267,Body.GetStringSize(tag,fontSize:13).X+30));  // ↳ Ruft OfferPill auf
+            OfferPill(tag,dx+743,239,Math.Min(267,Body.GetStringSize(tag,fontSize:13).X+30));  // ↳ Belässt den Angebotszeitraum über dem Artikelnamen.
         }  // ↳ Ende von Bedingung onOffer
-        Hint(V.InSeason(product)?item.Use:V.SeasonBlock(product),654,350,346,Milk,17,23);  // ↳ Ruft Hint auf
-        T($"{Metric(item.Grams/1000d)} kg   ·   {Metric(item.Millilitres/1000d)} l je Packung",654,425,355,17,Sub);  // ↳ Ruft T auf
+        Hint(V.InSeason(product)?item.Use:V.SeasonBlock(product),dx+654,350,346,Milk,17,23);  // ↳ Erklärt Verwendung oder saisonale Einschränkung.
+        T($"{Metric(item.Grams/1000d)} kg   ·   {Metric(item.Millilitres/1000d)} l je Packung",dx+654,425,355,17,Sub);  // ↳ Nennt Gewicht und Volumen für die Transportplanung.
         // BP-065.22 · The rack holds item.Shelf. More than that comes as a pre-order from the supplier.
         int most=deliverySite==0?Math.Max(item.Shelf,Valley.PreorderLimit(item)):item.Shelf;  // ↳ Initialisiert most mit je nach deliverySite==0 entweder Math.Max(item… oder item.Shelf
         storeQty=Math.Min(storeQty,most);  // ↳ Setzt storeQty auf den kleineren Wert aus (storeQty,most)
         bool beyond=storeQty>item.Shelf;  // ↳ Initialisiert beyond mit storeQty>item.Shelf
-        RangeField("retail.count","Stück",654,451,347,storeQty,1,most,n=>storeQty=n,dark:true);  // ↳ Ruft RangeField auf
+        RangeField("retail.count","Stück",dx+654,451,347,storeQty,1,most,n=>storeQty=n,dark:true);  // ↳ Behält die offene Menge beim Wechsel der Kartenseite.
         decimal price=V.ShelfPrice(product,storeQty);  // ↳ Initialisiert price mit V.ShelfPrice(product,storeQty)
         decimal saved=V.ShelfPrice(product,1)*storeQty-price;  // ↳ Initialisiert saved mit V.ShelfPrice(product,1)*storeQty-price
-        T($"{Euro.Show(price)}   ·   "+(onOffer?$"statt {Euro.Show(V.ListPrice(product,storeQty))}":saved>0?$"{Euro.Show(saved)} gespart":item.Kind==SupplyKind.Saatgut?"Rabatt ab 5 und 10":item.Kind==SupplyKind.Küche?"Rabatt ab 6":"Stückpreis"),654,520,352,17,onOffer?Ochre:Milk);  // ↳ Ruft T auf
+        T($"{Euro.Show(price)}   ·   "+(onOffer?$"statt {Euro.Show(V.ListPrice(product,storeQty))}":saved>0?$"{Euro.Show(saved)} gespart":item.Kind==SupplyKind.Saatgut?"Rabatt ab 5 und 10":item.Kind==SupplyKind.Küche?"Rabatt ab 6":"Stückpreis"),dx+654,520,352,17,onOffer?Ochre:Milk);  // ↳ Vergleicht den aktuellen Mengenpreis mit Staffel oder Angebot.
         int listed=shoppingList.Find(l=>l.Key==product)?.Units??0;  // ↳ Initialisiert listed mit shoppingList.Find(l… oder ersatzweise 0
         bool replace=listed>0;  // ↳ Initialisiert replace mit listed>0
         // Eine Haupthandlung je Zustand: Solange Artikel oder Menge noch nicht auf der Liste
-        // stehen, ist es das Übernehmen. Stimmt die Liste, ist es das Bezahlen rechts.
-        unlisted=!paid&&listed!=storeQty;  // ↳ Setzt unlisted auf !paid&&listed!=storeQty
+        // stehen, ist es das Übernehmen. Stimmt die Liste, lässt sie sich im Warenkorb bezahlen.
+        unlisted=!paid&&listed!=storeQty;  // ↳ Ein abweichender Mengenentwurf zählt noch nicht zum Warenkorb.
         // Steht die gewählte Menge schon auf der Liste, zeigt die Schaltfläche das als erledigt.
-        if(beyond)FaceButton(FaceRole.Secondary,new(654,550,346,45),replace?"Menge übernehmen":"Auf die Einkaufsliste",Nothing,false,false,17,"Auf die Liste",  // ↳ Ruft FaceButton auf, falls beyond
+        if(beyond)FaceButton(FaceRole.Secondary,new(dx+654,550,346,45),replace?"Menge übernehmen":"Auf die Einkaufsliste",Nothing,false,false,17,"Auf die Liste",  // ↳ Sperrt die Aufnahme von Mengen über der Regalgröße.
             $"Das Regal fasst {item.Shelf} Stück. Größere Mengen bestellst du darunter vor.");  // ↳ Übergibt $"Das Regal fasst {item.Shelf} Stück.…
-        else if(!paid&&!unlisted)DoneButton(654,550,346,45,$"✓   {listed} Stück auf der Liste","Diese Menge steht bereits auf der Liste. Ändere die Stückzahl, um sie zu übernehmen.",17,"Auf die Liste");  // ↳ Sonst gilt die Bedingung !paid&&!unlisted
-        else FaceButton(unlisted?FaceRole.Primary:FaceRole.Secondary,new(654,550,346,45),replace?"Menge übernehmen":"Auf die Einkaufsliste",()=>SetLine(product,storeQty),  // ↳ Führt den Alternativzweig aus
+        else if(!paid&&!unlisted)DoneButton(dx+654,550,346,45,$"✓   {listed} Stück auf der Liste","Diese Menge steht bereits auf der Liste. Ändere die Stückzahl, um sie zu übernehmen.",17,"Auf die Liste");  // ↳ Bestätigt die bereits gemerkte Menge ohne zweiten Eintrag.
+        else FaceButton(unlisted&&storePane!=StorePane.Preorders?FaceRole.Primary:FaceRole.Secondary,new(dx+654,550,346,45),replace?"Menge übernehmen":"Auf die Einkaufsliste",()=>SetLine(product,storeQty),  // ↳ Im Auftragsreiter bleibt die Zahlung der Vorbestellung die einzige Haupthandlung.
             false,!paid,17,"Auf die Liste",paid?"Hole zuerst die bezahlte Bestellung ab.":  // ↳ Übergibt false
             replace?"Übernimmt die gewählte Stückzahl auf die Liste. Kein Kauf.":"Setzt den Artikel auf die Liste. Kein Kauf und keine Reservierung.");  // ↳ Ergänzt die Argumente von FaceButton
-        Button(654,609,182,41,Star(product)?"Favorit lösen":"Favorit merken",()=>App.Act(V.StarProduct(product)),false,true,true,16,"Artikel merken");  // ↳ Bietet „Artikel merken“ als Aktion an
-        Button(846,609,154,41,"Entfernen",()=>SetLine(product,0),  // ↳ Bietet „Entfernen“ als Aktion an
+        Button(dx+654,609,182,41,StoreStar(product)?"Favorit lösen":"Favorit merken",()=>App.Act(V.StarProduct(product)),false,true,true,16,"Artikel merken");  // ↳ Ändert nur den Favoritenstatus des Artikels.
+        Button(dx+846,609,154,41,"Entfernen",()=>SetLine(product,0),  // ↳ Entfernt die Zeile aus dem Entwurf und berechnet die Summe neu.
             blocked:(replace&&!paid)?null:paid?"Der Einkauf ist bereits bezahlt.":"Der Artikel steht nicht auf der Liste.",dark:true,size:16,control:"Artikel entfernen");  // ↳ Übergibt (replace&&!paid)?null:paid?"Der Einkauf…
         // BP-065.22 · What the rack lacks today can be pre-ordered. The row takes the place of the note.
         var booked=deliverySite==0?V.PreorderOf(product):null;  // ↳ Initialisiert booked mit je nach deliverySite==0 entweder V.PreorderOf… oder null
         var wish=deliverySite==0&&booked==null&&Valley.PreorderLimit(item)>0&&storeQty>V.OnDisplay(product)?V.QuotePreorder(product,storeQty):null;  // ↳ Initialisiert wish mit je nach deliverySite==0&&booked=… entweder V.QuotePreorder… oder null
         // Out of season the row only appears when the supplier can deliver into the coming season.
         if(wish is {Block:not ""}&&!V.InSeason(product))wish=null;  // ↳ Setzt wish auf null, falls wish is {Block:not ""}&&!V.InSeason…
-        if(booked!=null)  // ↳ Bietet „Vorbestellung ansehen“ als Aktion an, falls booked!=null
-            Button(654,656,346,32,booked.Ready?"Vorbestellung abholbereit":"Vorbestellt   ·   Lieferung "+V.DayName(booked.Due),()=>supplyBoard=true,  // ↳ Bietet „Vorbestellung ansehen“ als Aktion an
-                false,true,true,15,"Vorbestellung ansehen",V.PreorderLine(booked)+". Bezahlen oder streichen im Lieferplan.");  // ↳ Übergibt false
+        if(booked!=null&&(paid||storePane==StorePane.Preorders))T($"Vorbestellt · {booked.Units} Stück · {Euro.Show(booked.Price)}",dx+649,677,356,15,Sub);  // ↳ Nennt den gebundenen Betrag ohne erneute Bestellung oder Link zum aktiven Reiter.
+        else if(booked!=null)  // ↳ Zeigt eine vorhandene Zusage ohne erneute Bestellung.
+            Button(dx+654,656,346,32,booked.Ready?"Vorbestellung abholbereit":"Vorbestellt   ·   Lieferung "+V.DayName(booked.Due),()=>SelectStorePane(StorePane.Preorders),  // ↳ Wechselt von der Artikelkarte zum offenen Auftrag.
+                false,true,true,15,"Vorbestellung ansehen",V.PreorderLine(booked)+". Bezahlen oder streichen unter „Vorbestellungen“.");  // ↳ Erklärt den richtigen Reiter für Zahlung und Storno.
         else if(wish!=null)  // ↳ Sonst gilt die Bedingung wish!=null
-            FaceButton(beyond&&wish.Block==""?FaceRole.Primary:FaceRole.Secondary,new(654,656,346,32),  // ↳ Ruft FaceButton auf
+            FaceButton(!paid&&storePane!=StorePane.Preorders&&beyond&&wish.Block==""?FaceRole.Primary:FaceRole.Secondary,new(dx+654,656,346,32),  // ↳ Hält eine weitere Anfrage neben der Abholzahlung zurückhaltend.
                 wish.Block==""?"Vorbestellen   ·   Lieferung "+V.DayName(wish.Day):"Vorbestellen",()=>App.Act(V.PlacePreorder(wish),true),  // ↳ Übergibt wish.Block==""?"Vorbestellen · Lieferung "…
                 false,wish.Block=="",15,"Vorbestellen",wish.Block!=""?wish.Block:  // ↳ Übergibt false
                 $"{Valley.SupplierOf(product).The} bringt {wish.Units} Stück {V.DayName(wish.Day)} an die Ausgabe. Du zahlst {Euro.Show(wish.Price)} erst bei der Abholung.");  // ↳ Ergänzt die Argumente von FaceButton
-        else T(paid?"Beleg bleibt bis zur letzten Entladung erhalten.":"Die Liste reserviert keine Ware.",649,677,356,15,Sub);  // ↳ Führt den Alternativzweig aus
-        SupplyLink(product,650,693,354,true);  // ↳ Ruft SupplyLink auf
-        if(deliverySite==0)Button(630,731,204,41,"Liste speichern",()=>App.Act(V.SaveBasket(shoppingList)),false,!paid,size:16,advice:paid?"Schließe die Lieferung zuerst ab.":"Merkt die Liste im Hof. Kein Kauf und keine Reservierung.");  // ↳ Bietet „Liste speichern“ als Aktion an, falls deliverySite==0
-        else Button(630,731,204,41,"Zum Bauplan",()=>App.Inspect(deliverySite,true),size:16,advice:"Die persönliche Liste bleibt unverändert.");  // ↳ Führt den Alternativzweig aus
-        RiskButton(847,731,179,41,"Liste leeren",()=>{shoppingList.Clear();basketPage=0;RefreshCart();},  // ↳ Ruft RiskButton auf
+        else T(paid?"Beleg bleibt bis zur letzten Entladung erhalten.":"Die Liste reserviert keine Ware.",dx+649,677,356,15,Sub);  // ↳ Erklärt Belegbindung und unverbindliche Liste.
+        SupplyLink(product,dx+650,693,354,true);  // ↳ Behält den Weg zur Verwendung des Artikels auf beiden Seiten.
+        if(deliverySite==0)Button(dx+630,731,204,41,"Liste speichern",()=>App.Act(V.SaveBasket(shoppingList)),false,!paid,size:16,advice:paid?"Schließe die Lieferung zuerst ab.":"Merkt die Liste im Hof. Kein Kauf und keine Reservierung.");  // ↳ Speichert die persönliche Liste ohne Bestellung.
+        else Button(dx+630,731,204,41,"Zum Bauplan",()=>App.Inspect(deliverySite,true),size:16,advice:"Die persönliche Liste bleibt unverändert.");  // ↳ Führt bei Baustellen zurück zum zugehörigen Bauplan.
+        RiskButton(dx+847,731,179,41,"Liste leeren",()=>{shoppingList.Clear();basketPage=0;RefreshCart();},  // ↳ Leert den Entwurf und kehrt mit aktualisierter Summe auf die erste Seite zurück.
             blocked:(!paid&&shoppingList.Count>0)?null:paid?"Der Einkauf ist bereits bezahlt.":"Deine Einkaufsliste ist leer.",size:16);  // ↳ Übergibt (!paid&&shoppingList.Count>0…
-        StoreReceipt(order,active,Select);  // ↳ Ruft StoreReceipt auf
-    }  // ↳ Ende von StoreWindow
+    }  // ↳ Beendet die gemeinsame Artikelkarte.
     // Kurzangaben am Auslöser „Direkt bestellen“ aus dem geprüften Angebot und der Kasse.
     bool unlisted;  // ↳ Legt unlisted vom Typ bool an
     SupplyOffer? payFor;  // ↳ Legt payFor vom Typ SupplyOffer? an
@@ -247,7 +266,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         foreach(var l in q.Lines)units+=l.Units;  // ↳ Verarbeitet jedes l aus q.Lines
         bool empty=q.Lines.Length==0,poor=F.Money<q.Cost,blocked=q.Block!="";  // ↳ Legt empty, poor, blocked vom Typ bool an
         string? way=null;  // ↳ Initialisiert way mit null
-        if(empty)way="Links einen Artikel wählen und auf die Einkaufsliste setzen.";  // ↳ Setzt way auf "Links einen Artikel wählen und auf die…, falls empty
+        if(empty)way="Unter „Artikel“ eine Ware wählen und auf die Einkaufsliste setzen.";  // ↳ Verweist vom leeren Warenkorb zur Artikelsuche.
         else if(blocked){  // ↳ Sonst gilt die Bedingung blocked
             var scarce=q.Lines.FirstOrDefault(l=>V.InSeason(l.Key)&&V.OnShelf(l.Key)<l.Units);  // ↳ Initialisiert scarce mit den ersten Treffer oder den Standardwert aus q.Lines
             // Der Ausweg nennt den echten Liefertermin des Händlers statt einer festen Zeit.
@@ -340,70 +359,70 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var item=Valley.RangeGoods[product];  // ↳ Verwendet die Auswahl aus dem Katalog auch bei einer noch nicht übernommenen Menge.
         var plan=V.PlanShelf(product,storeQty);ShownShelf=plan;  // ↳ Liest den aktuellen Stand neu, ohne eine Einkaufsliste zu schreiben.
         var d=plan.Delivery;  // ↳ Verwendet den Liefertermin der bestehenden Nachschubplanung.
-        Box(125,233,437,252,Leaf,14);Box(575,233,451,252,Leaf,14);  // ↳ Trennt die Verfügbarkeit heute vom Nachbestellbedarf des Markts.
-        T("Regal heute",147,263,390,21,Ink,false,true);  // ↳ Benennt die gegenwärtige Regalbelegung.
-        T("Nachbestellung",597,263,408,21,Ink,false,true);  // ↳ Benennt die Aufteilung der fehlenden Packungen.
+        Box(605,233,437,252,Leaf,14);Box(1055,233,451,252,Leaf,14);  // ↳ Trennt die Verfügbarkeit heute vom Nachbestellbedarf des Markts.
+        T("Regal heute",627,263,390,21,Ink,false,true);  // ↳ Benennt die gegenwärtige Regalbelegung.
+        T("Nachbestellung",1077,263,408,21,Ink,false,true);  // ↳ Benennt die Aufteilung der fehlenden Packungen.
         void Value(int x,int y,string caption,int number){  // ↳ Stellt alle Packungsmengen bündig neben ihren Bezeichnungen dar.
             T(caption,x,y,303,16,Ink);  // ↳ Benennt die Menge ohne Abkürzungen.
             T(number.ToString(),x+309,y,82,17,Green,false,true,true);  // ↳ Zeigt auch echte Nullbestände an.
         }  // ↳ Ende der Mengenzeile.
-        Value(147,302,"Plätze für diesen Artikel",item.Shelf);  // ↳ Die Grenze gilt je Artikel und ist keine gemeinsame Lagerfläche.
-        Value(147,338,"In deinem Wagen",plan.Cart);  // ↳ Hält den unbezahlten Anteil des Hofs fest.
-        Value(147,374,"In Körben der Kundschaft",plan.Baskets);  // ↳ Verwendet nur die Gesamtmenge noch nicht bezahlter Einkäufe.
-        Value(147,410,"Im Regal",plan.Free);  // ↳ Zählt die vorhandenen Stücke auch außerhalb der Verkaufssaison.
-        Value(147,451,"Heute im Verkauf",plan.Available);  // ↳ Schließt saisonal gesperrte Artikel aus.
-        Value(597,302,"Noch aufzufüllen",d.Missing);  // ↳ Fasst die drei folgenden, getrennten Mengen zusammen.
-        Value(597,338,"Davon unterwegs",d.OnOrder);  // ↳ Nennt nur die bereits bestellten Stücke.
-        Value(597,374,"Heute Nacht geplant",d.Tonight);  // ↳ Berücksichtigt den bereits unterwegs befindlichen Teil.
-        Value(597,410,"Später noch zu bestellen",d.Later);  // ↳ Zeigt den offenen Rest nach der nächsten Nacht.
-        Value(597,451,"Höchstens je Nacht",item.Refill);  // ↳ Erklärt den Grund für mehrere Teillieferungen.
-        T(d.Next==0?"Kein Nachschub ausstehend":$"Erster Nachschub voraussichtlich {V.DayName(d.Next)} · Tag {d.Next} · {d.Units} Stück",127,518,894,20,Ink,false,true);  // ↳ Beschreibt die erste Teilmenge, ohne sie erneut auf die offenen Bestellungen zu schlagen.
+        Value(627,302,"Plätze für diesen Artikel",item.Shelf);  // ↳ Die Grenze gilt je Artikel und ist keine gemeinsame Lagerfläche.
+        Value(627,338,"In deinem Wagen",plan.Cart);  // ↳ Hält den unbezahlten Anteil des Hofs fest.
+        Value(627,374,"In Körben der Kundschaft",plan.Baskets);  // ↳ Verwendet nur die Gesamtmenge noch nicht bezahlter Einkäufe.
+        Value(627,410,"Im Regal",plan.Free);  // ↳ Zählt die vorhandenen Stücke auch außerhalb der Verkaufssaison.
+        Value(627,451,"Heute im Verkauf",plan.Available);  // ↳ Schließt saisonal gesperrte Artikel aus.
+        Value(1077,302,"Noch aufzufüllen",d.Missing);  // ↳ Fasst die drei folgenden, getrennten Mengen zusammen.
+        Value(1077,338,"Davon unterwegs",d.OnOrder);  // ↳ Nennt nur die bereits bestellten Stücke.
+        Value(1077,374,"Heute Nacht geplant",d.Tonight);  // ↳ Berücksichtigt den bereits unterwegs befindlichen Teil.
+        Value(1077,410,"Später noch zu bestellen",d.Later);  // ↳ Zeigt den offenen Rest nach der nächsten Nacht.
+        Value(1077,451,"Höchstens je Nacht",item.Refill);  // ↳ Erklärt den Grund für mehrere Teillieferungen.
+        T(d.Next==0?"Kein Nachschub ausstehend":$"Erster Nachschub voraussichtlich {V.DayName(d.Next)} · Tag {d.Next} · {d.Units} Stück",607,518,894,20,Ink,false,true);  // ↳ Beschreibt die erste Teilmenge, ohne sie erneut auf die offenen Bestellungen zu schlagen.
         string status=d.Next==0?"":!plan.NextInSeason?" Am Liefertag außerhalb der Saison.":  // ↳ Eine Anlieferung allein löst keine Saisonfreigabe aus.
             plan.Shortfall==1?" Nach der ersten Lieferung fehlt ein Stück.":plan.Shortfall>1?$" Nach der ersten Lieferung fehlen {plan.Shortfall} Stück.":  // ↳ Benennt die Restlücke nach dem ersten Termin.
             plan.Wanted>plan.Available?" Mit dem ersten Nachschub würde die Menge reichen.":"";  // ↳ Bereits vorhandene Mengen brauchen keine Lieferzusage.
-        T($"Wunsch {plan.Wanted} · heute kaufbar {plan.Available}.{status}",127,557,894,16,Ink);  // ↳ Vergleicht die ausgewählte Menge statt einer möglicherweise abweichenden Liste.
+        T($"Wunsch {plan.Wanted} · heute kaufbar {plan.Available}.{status}",607,557,894,16,Ink);  // ↳ Vergleicht die ausgewählte Menge statt einer möglicherweise abweichenden Liste.
         string reason=d.Gap is {} gap&&d.Next>gap.Until?$"Engpass bis Tag {gap.Until}. ":d.Snow?"Schnee kann die Lieferung verzögern. ":"";  // ↳ Nennt angekündigte Verzögerungen aus der Lieferplanung.
         string offer=plan.OfferEnds?$"Das heutige Angebot endet an Tag {plan.OfferUntil} vor der Lieferung.":  // ↳ Warnt vor dem Ablauf eines für diesen Artikel geltenden Nachlasses.
             !plan.InSeason?V.SeasonBlock(product):V.OfferNote(product);  // ↳ Erklärt gegebenenfalls den heutigen Sortimentswechsel oder das Angebotsende.
-        Hint(reason+offer,127,594,894,plan.OfferEnds||!plan.InSeason||reason!=""?Rust:Green,16,20);  // ↳ Hält Angebotsdatum und Lieferdatum getrennt.
+        Hint(reason+offer,607,594,894,plan.OfferEnds||!plan.InSeason||reason!=""?Rust:Green,16,20);  // ↳ Hält Angebotsdatum und Lieferdatum getrennt.
         var option=ShelfOption(plan);  // ↳ Die Warenausgabe bleibt vom Nachschub ins Regal getrennt.
-        T(option.State,127,640,894,16,Ink);  // ↳ Kennzeichnet Anfrage, Zusage, Sperre oder bereits bezahlte Ware.
-        T(option.Detail,127,670,894,16,Green);  // ↳ Zeigt Vergleich oder Restmenge in einer eigenen Zeile.
+        T(option.State,607,640,894,16,Ink);  // ↳ Kennzeichnet Anfrage, Zusage, Sperre oder bereits bezahlte Ware.
+        T(option.Detail,607,670,894,16,Green);  // ↳ Zeigt Vergleich oder Restmenge in einer eigenen Zeile.
         string note=S.Retail==null?"Dorfbesuche starten etwa mit dem Speichern der Einkaufsliste.":  // ↳ Erklärt den bisher unbenutzten Fachmarkt.
             "Ware in Körben wird erst nach Bezahlung nachbestellt.";  // ↳ Stellt den Unterschied zwischen Warenkorb und Nachbestellung klar.
-        Hint(note+" Vorschau ohne weitere Käufe oder Rückgaben. Keine Reservierung.",127,700,894,Fade,14,21);  // ↳ Nur die Vorschau ist unverbindlich.
-        LinkButton(125,741,325,42,"Zurück zum Artikel",()=>supplyBoard=false);  // ↳ Erhält Artikel, Wunschmenge, Liste und Filter beim Rückweg.
-        T(d.Supplier.Name,470,762,534,17,Fade,false,false,true);  // ↳ Nennt den zuständigen Lieferanten des ausgewählten Artikels.
+        Hint(note+" Vorschau ohne weitere Käufe oder Rückgaben. Keine Reservierung.",607,700,894,Fade,14,21);  // ↳ Nur die Vorschau ist unverbindlich.
+        LinkButton(605,741,325,42,"Zurück zum Artikel",()=>SelectStorePane(StorePane.Articles));  // ↳ Kehrt ohne Mengenänderung in die Artikelsuche zurück.
+        T(d.Supplier.Name,950,762,534,17,Fade,false,false,true);  // ↳ Nennt den zuständigen Lieferanten des ausgewählten Artikels.
     }  // ↳ Ende der Artikeldetails.
     void SupplyBoardView(){  // ↳ Definiert die Aktion SupplyBoardView
         ShownShelf=null;  // ↳ Verwirft beim Zurückschalten den zuvor sichtbaren Regalstand.
         string target=shelfDetails?"Alle Lieferanten":"Regal & Nachschub";  // ↳ Benennt die jeweils erreichbare Gegenseite.
-        LinkButton(125,170,287,40,target,()=>shelfDetails=!shelfDetails,control:target);  // ↳ Wechselt nur links zwischen Artikel und Lieferanten.
-        T(Valley.RangeGoods[product].Name,430,190,595,18,Ink,false,true);  // ↳ Zeigt, welcher Artikel aus dem Katalog geprüft wird.
-        if(shelfDetails){ShelfDetails();return;}  // ↳ Lässt Warenkorb und persönliche Vorbestellungen rechts unverändert.
-        T("LIEFERANT",145,245,200,14,Fade);  // ↳ Zeichnet den Text „LIEFERANT“
-        T("ABTEILUNGEN",352,245,280,14,Fade);  // ↳ Zeichnet den Text „ABTEILUNGEN“
-        T("STAND",640,245,196,14,Fade);  // ↳ Zeichnet den Text „STAND“
-        T("NACHSCHUB",806,245,206,14,Fade,false,false,true);  // ↳ Zeichnet den Text „NACHSCHUB“
+        LinkButton(605,170,287,40,target,()=>shelfDetails=!shelfDetails,control:target);  // ↳ Wechselt im Lieferplan zwischen Lieferanten und ausgewähltem Regal.
+        T(Valley.RangeGoods[product].Name,910,190,595,18,Ink,false,true);  // ↳ Zeigt, welcher Artikel aus dem Katalog geprüft wird.
+        if(shelfDetails){ShelfDetails();return;}  // ↳ Die Detailansicht ersetzt die Tabelle der Lieferanten.
+        T("LIEFERANT",625,245,200,14,Fade);  // ↳ Zeichnet den Text „LIEFERANT“
+        T("ABTEILUNGEN",832,245,280,14,Fade);  // ↳ Zeichnet den Text „ABTEILUNGEN“
+        T("STAND",1120,245,196,14,Fade);  // ↳ Zeichnet den Text „STAND“
+        T("NACHSCHUB",1286,245,206,14,Fade,false,false,true);  // ↳ Zeichnet den Text „NACHSCHUB“
         int y=262;  // ↳ Initialisiert y mit 262
         foreach(var row in V.SupplyBoard()){  // ↳ Verarbeitet jedes row aus V.SupplyBoard()
             var from=row.Supplier;  // ↳ Initialisiert from mit row.Supplier
             // A supplier with an offer opens its first reduced department, otherwise its first one.
             var first=row.Deal is {} deal&&deal.From<=F.Day?V.LeadingKinds(deal).DefaultIfEmpty(from.Kinds[0]).First():from.Kinds[0];  // ↳ Initialisiert first mit je nach row.Deal is {} deal&&deal… entweder V.LeadingKinds… oder from.Kinds[0]
-            RowCard(new(125,y,901,46),"Lieferant "+from.Key,()=>{supplyBoard=false;storeGroup=(int)first+1;storePage=0;},  // ↳ Ruft RowCard auf
+            RowCard(new(605,y,901,46),"Lieferant "+from.Key,()=>{SelectStorePane(StorePane.Articles);storeGroup=(int)first+1;storePage=0;},  // ↳ Zeigt die gewählte Abteilung im Artikelreiter.
                 tip:$"Zeigt die Abteilung {first} im Katalog.");  // ↳ Übergibt $"Zeigt die Abteilung {first} im Katalog."
-            T(from.Name,145,y+23,200,17,Ink,false,true);  // ↳ Ruft T auf
-            T(from.Range,352,y+23,280,15,Fade);  // ↳ Ruft T auf
-            T(row.Status,640,y+23,196,16,row.Gap!=null||row.Snow?Rust:Green);  // ↳ Ruft T auf
-            T(SupplyBoardNext(row),806,y+23,206,16,Ink,false,false,true);  // ↳ Ruft T auf
+            T(from.Name,625,y+23,200,17,Ink,false,true);  // ↳ Nennt den Lieferanten in der gewählten Zeile.
+            T(from.Range,832,y+23,280,15,Fade);  // ↳ Ordnet dem Lieferanten seine Abteilungen zu.
+            T(row.Status,1120,y+23,196,16,row.Gap!=null||row.Snow?Rust:Green);  // ↳ Hebt Schnee und Lieferengpässe farblich hervor.
+            T(SupplyBoardNext(row),1286,y+23,206,16,Ink,false,false,true);  // ↳ Zeigt den nächsten Liefertermin am rechten Rand.
             y+=52;  // ↳ Ergänzt y um 52
         }  // ↳ Ende von Schleife über V.SupplyBoard()
-        T("ANGEBOTE",127,640,300,14,Fade);  // ↳ Zeichnet den Text „ANGEBOTE“
-        Hint(SupplyBoardOffers(),127,661,890,Ink,16,20);  // ↳ Ruft Hint auf
-        T("UNTERWEGS",127,706,300,14,Fade);  // ↳ Zeichnet den Text „UNTERWEGS“
-        if(SupplyBoardDocked() is {Length:>0} docked)T("Heute früh geliefert: "+docked,437,706,580,14,Fade,false,false,true);  // ↳ Ruft T auf, falls SupplyBoardDocked() is {Length:>0}…
-        T(SupplyBoardRoad(),127,727,890,16,Ink);  // ↳ Ruft T auf
-        Hint("Schnee hält jede Lieferung einen Tag auf. Ab der zweiten Jahreszeit hat in jeder Jahreszeit ein Lieferant für einige Tage einen Engpass, das Postfach kündigt ihn zwei Tage vorher an. Angebotstage dauern drei Tage, vor dem Sortimentswechsel räumen die Gärtnereien zwei Tage lang.",127,752,890,Fade,15,19);  // ↳ Ruft Hint auf
+        T("ANGEBOTE",607,640,300,14,Fade);  // ↳ Zeichnet den Text „ANGEBOTE“
+        Hint(SupplyBoardOffers(),607,661,890,Ink,16,20);  // ↳ Fasst aktuelle und kommende Angebote unter der Tabelle zusammen.
+        T("UNTERWEGS",607,706,300,14,Fade);  // ↳ Zeichnet den Text „UNTERWEGS“
+        if(SupplyBoardDocked() is {Length:>0} docked)T("Heute früh geliefert: "+docked,917,706,580,14,Fade,false,false,true);  // ↳ Nennt die heute bereits eingetroffenen Lieferanten.
+        T(SupplyBoardRoad(),607,727,890,16,Ink);  // ↳ Zeigt ausstehende Lieferungen nach Tagen geordnet.
+        Hint("Schnee hält jede Lieferung einen Tag auf. Ab der zweiten Jahreszeit hat in jeder Jahreszeit ein Lieferant für einige Tage einen Engpass, das Postfach kündigt ihn zwei Tage vorher an. Angebotstage dauern drei Tage, vor dem Sortimentswechsel räumen die Gärtnereien zwei Tage lang.",607,752,890,Fade,15,19);  // ↳ Erklärt die Folgen von Schnee, Engpässen und Saisonwechsel.
     }  // ↳ Ende von SupplyBoardView
     void PlantFromShelf(string key){  // ↳ Definiert die Aktion PlantFromShelf
         if(V.InStore(key)<1){App.Tell("Erst die Ware am Haus abladen.");return;}  // ↳ Führt den Zweig aus, wenn V.InStore(key)<1
@@ -436,7 +455,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(!giving)T(Euro.Show(l.Price),1311,y+19,128,16,ink,false,true,true);  // ↳ Ruft T auf, falls !giving
             y+=42;  // ↳ Ergänzt y um 42
         }  // ↳ Ende von Schleife über receipt.Skip(4*basketPage)…
-        if(receipt.Length==0)Hint("Wähle links einen Artikel aus und setze ihn mit der gewünschten Stückzahl auf deine Liste.",1062,258,379,Fade,18,24);  // ↳ Ruft Hint auf, falls receipt.Length==0
+        if(receipt.Length==0)Hint("Wähle unter „Artikel“ eine Ware und setze sie mit der gewünschten Stückzahl auf deine Liste.",1062,258,379,Fade,18,24);  // ↳ Leitet vom leeren Warenkorb zum Artikelreiter.
         if(paid){  // ↳ Führt den Zweig aus, wenn paid
             T(giving?$"{order!.Total()-order.Delivered-order.OnBoard} im Lager   ·   {order.OnBoard} unterwegs   ·   {order.Delivered} abgegeben":  // ↳ Ruft T auf
                 $"{order!.Total()-order.Delivered-order.OnBoard} bereit   ·   {order.OnBoard} unterwegs   ·   {order.Delivered} am Hof",1061,417,388,17,Green,false,true);  // ↳ Ergänzt die Argumente von T

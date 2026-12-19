@@ -336,6 +336,10 @@ LOG.update(Marktzusagekern="Marktzusage-Linux")  # ↳ Bindet den gemeinsamen Fa
 PROBE_TYPES.update(Marktzusagekern="Kern")  # ↳ Ordnet die Beratung mit Prüfdienst dem Kern zu.
 EVIDENCE.update(Marktzusagekern="Widerruf der Marktberatung während einer manuell zugesagten Lieferung")  # ↳ Trennt die Modellfreigabe von der bereits bestätigten Lieferung.
 
+LOG.update(Reiterspiel="Freigabe-1.4-Linux",Reiterkern="Freigabe-1.4-Linux")  # ↳ Bindet die neuen Nachweise an die vollständige Freigabeprüfung.
+PROBE_TYPES.update(Reiterspiel="Spiel",Reiterkern="Kern")  # ↳ Trennt die Sitzplatzregel von der Bedienung im Spiel.
+EVIDENCE.update(Reiterspiel="Reiter für Karte, Fachmarkt, Hofkasse und Gerät, Tastaturfokus und Sitzwahl",Reiterkern="Pausenplatz an zwei Terrassen und Schutz während der Pause")  # ↳ Beschreibt die belegten Fälle.
+
 LOG.update(Schirmkern="Gartenschirm-Linux",Schirmspiel="Gartenschirm-Linux")  # ↳ Bindet neue Nachweise an diesen Lauf.
 PROBE_TYPES.update(Schirmkern="Kern",Schirmspiel="Spiel")  # ↳ Trennt Fachregeln und Bedienung.
 EVIDENCE.update(Schirmkern="Schirmfarben, Gießkanne, abgebrochenes Gebot und Widerruf einer Gartenberatung",Schirmspiel="Stoff und Mast an zwei Terrassen sowie Wunschpreis, Gebot und Erlös je Gespräch")  # ↳ Beschreibt die belegten Fälle.

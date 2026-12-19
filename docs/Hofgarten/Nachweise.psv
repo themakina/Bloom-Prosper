@@ -730,3 +730,11 @@ widerruf134|TalCore/FieldAdvisor.cs|TalTests/GardenAdviceTests.cs|Schirmkern|OK 
 schirm134|TalCore/ChairFinish.cs|TalTests/ChairFinishTests.cs|Schirmkern|OK SCHIRMFARBE ·|ParasolFinish
 schirmui134|Tal/ChairFinishView.cs|Tal/ChairChecks.cs|Schirmspiel|OK SCHIRMFARBE 3D ·|ParasolChecks
 marktwiderruf135|TalCore/ModelAdvice.cs|TalTests/ReasoningTests.cs|Marktzusagekern|OK MARKTWIDERRUF ·|WithdrawSale
+karte136|Tal/Navigation.cs|Tal/PremiumChecks.cs|Reiterspiel|OK KARTENREITER ·|PremiumChecks
+geraet136|Tal/DeviceWindow.cs|Tal/MindDeskChecks.cs|Reiterspiel|OK GERÄTEREITER ·|DeviceTabs
+fokus136|Tal/Interaction.cs|Tal/VisualChecks.cs|Reiterspiel|OK REITERFOKUS ·|GraphicsChecks
+markt136|Tal/StoreWindow.cs|Tal/ShopChecks.cs|Reiterspiel|OK FACHMARKTREITER 3D ·|StoreTabChecks
+kasse136|Tal/FinanceWindow.cs|Tal/QualityChecks.cs|Reiterspiel|OK KASSENSTAND ·|CreditChecks
+police136|Tal/FinanceWindow.cs|Tal/EnterpriseChecks.cs|Reiterspiel|OK SCHADENSBELEGE ·|EnterpriseChecks
+pausenkern136|TalCore/ChairFinish.cs|TalTests/ChairFinishTests.cs|Reiterkern|OK PAUSENPLATZ ·|PauseChair
+pausensitz136|Tal/SeatMotion.cs|Tal/ChairChecks.cs|Reiterspiel|OK PAUSENPLATZ 3D ·|PauseChairChecks

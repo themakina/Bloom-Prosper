@@ -23,6 +23,8 @@ Seit 1.0.0.0. Alle Schaltflächen des 3D-Spiels entstehen in `native/Tal/Faces.c
 | Kontext | `ContextButton` | Handlung an einem Objekt der Welt | Wie die Nebenhandlung |
 | Symbol und Menge | `Button(…, "×")`, `"+"`, `"−"`, `"‹"`, `"›"`, `SymbolButton` | Schließen und schrittweise ändern | Eigenes Zeichen statt Text |
 
+**Reiter und Platz für die Karte.** In einem Fenster bleibt nur der gewählte Inhalt sichtbar und bedienbar. Unterseiten eines Fachbereichs teilen sich Auswahl, Filter und noch gültige Eingaben. Ein Reiterwechsel löst keinen Kauf und keinen Auftrag aus. Eine gesperrte Aktion erklärt den Grund auf der sichtbaren Seite. In einem Dialog behält ein per Eingabe oder Leertaste gewählter Reiter seinen Fokus anhand der Kennung. Im Kartenmenü springt der Fokus in die gewählte Liste. Prüfe die Wege mit F6, Pfeilen, Tab und Esc sowie nach erneuter Auswahl des aktiven Reiters.
+
 **Zustände.** Zeiger, gedrückt, ausgewählt, Tastaturfokus, deaktiviert, gesperrt, Verarbeitung, Erfolg, Fehler, neu und Aufmerksamkeit entstehen zentral. Der Fokus ist ein äußerer Elfenbeinring und bleibt neben einer Auswahl sichtbar. Jeder Zustand trägt zusätzlich zur Farbe eine Form, einen Rahmen oder ein Zeichen.
 
 - **Gesperrt** · `blocked:"Grund"` übergeben. Die Schaltfläche zeigt ein Schloss, der Klick nennt den Grund und F8 springt zu ihr. Sie zählt nicht als ausführbare Handlung.

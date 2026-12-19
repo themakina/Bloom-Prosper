@@ -574,8 +574,25 @@ public partial class Main  // ↳ Definiert die Klasse Main
 
     // Zweiter Abschnitt: Vom ersten Verkauf zum laufenden Hof. Geführt klickt die Probe wieder nur, was das Spiel markiert.
     // Geld bewegt sich dabei allein durch den eigenen Klick auf „Direkt bestellen“ und durch den Verkauf.
+    IEnumerable<int> StoreGuideChecks(byte[] saved){  // ↳ Prüft manuelle Umwege unabhängig vom vollständig geführten Lauf.
+        LoadWorld(ValleyStore.Decode(saved));Open("");yield return 0;yield return 0;  // ↳ Lädt den Hof unmittelbar vor dem Lernwegkauf.
+        decimal cash=V.F.Money;  // ↳ Kein Reiterwechsel darf Geld bewegen.
+        Hit("Handel");yield return 0;Hit("Einkauf radish");yield return 0;yield return 0;  // ↳ Erstellt den Saatentwurf erneut im geladenen Lernweg.
+        Must(Ui.Pointer.Label=="Fachmarkt bezahlen","Kaufziel nach dem Laden");  // ↳ Der Entwurf startet bei der Freigabe.
+        Hit("Lieferplan");yield return 0;yield return 0;  // ↳ Verlässt die Kasse vor der Zahlung.
+        Must(Ui.Pointer.Label=="Marktkorb"&&Ui.HasAction("Marktkorb")&&!Ui.HasAction("Fachmarkt bezahlen"),"Lernweg zeigt zum Warenkorb");  // ↳ Keine Markierung auf einem verdeckten Ziel.
+        Hit("Marktkorb");yield return 0;Hit("Warenkorbpreise");yield return 0;yield return 0;  // ↳ Prüft auch die Preisaufschlüsselung.
+        Must(Ui.Pointer.Label=="Zurück zum Warenkorb"&&V.F.Money==cash,"Lernweg verlässt die Preisansicht ohne Zahlung");  // ↳ Nur der Rückweg ist sinnvoll.
+        Hit("Zurück zum Warenkorb");yield return 0;Hit("Fachmarkt bezahlen");yield return 0;  // ↳ Bezahlt erst nach dem Rücksprung zum Beleg.
+        Hit("Marktartikel");yield return 0;yield return 0;  // ↳ Öffnet die Suche statt des bezahlten Belegs.
+        Must(Ui.Pointer.Label=="Marktkorb"&&Ui.HasAction("Marktkorb")&&!Ui.HasAction("Abholung starten"),"Lernweg zeigt zur Abholung");  // ↳ Keine vorzeitige Transportfreigabe.
+        Hit("Marktkorb");yield return 0;yield return 0;  // ↳ Der nächste geführte Klick öffnet den Beleg.
+        Must(Ui.Pointer.Label=="Abholung starten"&&Ui.HasAction("Abholung starten")&&V.PendingPurchase is {Carrier:<0}&&V.F.Money<cash,"Bezahlte Ware wartet an der Ausgabe");  // ↳ Die Freigabe zum Transport erfolgt separat.
+        GD.Print("OK MARKTWEG 3D · geladener Lernweg, Lieferplan, Preise, Warenkorb, Zahlung und Abholung");  // ↳ Trennt die manuellen Umwege von der Klickzahl des geführten Laufs.
+    }  // ↳ Verändert den ursprünglich geprüften Lernweg nicht.
     IEnumerable<int> GrowthChecks(){  // ↳ Definiert GrowthChecks mit Rückgabetyp IEnumerable<int>
         phase="Hofaufbau";  // ↳ Setzt phase auf "Hofaufbau"
+        byte[]? storeLesson=null;  // ↳ Sichert später die Ausgangslage für die getrennte Reiterprobe.
         decimal start=V.F.Money;  // ↳ Initialisiert start mit V.F.Money
         Must(Ui.Celebrating&&V.HasSold&&!V.Established&&V.HelpState.Course=="start","Ausgangslage nach dem ersten Verkauf");  // ↳ Prüft „Ausgangslage nach dem ersten Verkauf“
         Hit("Erfolg Weg");yield return 0;yield return 0;  // ↳ Löst „Erfolg Weg“ im Test aus
@@ -630,6 +647,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
                 Must(spent>0&&V.PendingPurchase is {FromShop:true,Carrier:<0}&&!V.HasBought,"Bezahlung im Fachmarkt");  // ↳ Prüft „Bezahlung im Fachmarkt“
                 regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
             }else Must(V.F.Money==cash,"Die Führung hat gebucht · "+name);  // ↳ Ende von Bedingung name=="Fachmarkt bezahlen"
+            if(name=="Einkauf radish")storeLesson=ValleyStore.Encode(V);  // ↳ Hält den Lernweg vor der ersten echten Zahlung fest.
             if(name=="Einkauf radish")Must(Panel=="shop"&&V.PendingPurchase==null&&Ui.Pointer.Label=="Fachmarkt bezahlen","Der Preis öffnet nur den Fachmarkt");  // ↳ Prüft „Der Preis öffnet nur den Fachmarkt“, falls name=="Einkauf radish"
         }  // ↳ Ende von Zählschleife
         Must(V.Established&&spent>0&&fetched&&shown>0&&V.HasBought&&V.F.Tiles.Count>=Valley.StarterBeds&&V.F.Stats["sold"]>=Valley.StarterSales&&waits>=5,"Kein laufender Hof über die markierten Ziele");  // ↳ Prüft „Kein laufender Hof über die markierten Ziele“
@@ -655,6 +673,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;yield return 0;  // ↳ Ruft LoadWorld auf
         Must(V.Established&&!Ui.Celebrating&&V.NextStep()==today&&Ui.StartLine==today.Title,"Laufender Hof nach dem Laden · "+Ui.StartLine);  // ↳ Prüft V.Established&&!Ui…
         foreach(var frame in RoutineChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus RoutineChecks()
+        foreach(var frame in StoreGuideChecks(storeLesson!))yield return frame;  // ↳ Lädt erst nach der Prüfung aller markierten Ziele den früheren Kaufzeitpunkt.
 
         // Frei gespielt: Ohne Lernweg führt die Zeile durch denselben Abschnitt. Sie wählt Werkzeuge und öffnet Fenster, mehr nicht.
         LoadWorld(Valley.Create(263));Open("");yield return 0;yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf

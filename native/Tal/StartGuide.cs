@@ -78,7 +78,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     Aim Purchase(string item){  // ↳ Definiert Purchase mit Rückgabetyp Aim
         string name=Valley.Content.Goods[item].Name;  // ↳ Initialisiert name mit Valley.Content.Goods[item].Name
         if(App.Panel=="shop"&&shopping){  // ↳ Führt den Zweig aus, wenn App.Panel=="shop"&&shopping
-            if(shoppingList.Any(l=>l.Key==item))return Press("Fachmarkt bezahlen","Bezahle mit „Direkt bestellen“",true,true);  // ↳ Liefert Press("Fachmarkt bezahlen","Bezahle mit…, falls shoppingList.Any(l=>l.Key==item)
+            if(basketRows.Count>0)return Press("Zurück zum Warenkorb","Prüfe deinen Warenkorb",inside:true);  // ↳ Verlässt die Preisaufschlüsselung vor der Kaufempfehlung.
+            if(shoppingList.Any(l=>l.Key==item))return storePane==StorePane.Basket?Press("Fachmarkt bezahlen","Bezahle mit „Direkt bestellen“",true,true):Press("Marktkorb","Öffne den Warenkorb",inside:true);  // ↳ Verweist nur bei sichtbarem Beleg auf die Kasse.
+            if(storePane!=StorePane.Articles&&storePane!=StorePane.Basket)return Press("Marktartikel","Öffne die Artikelsuche",inside:true);  // ↳ Führt aus Lieferplan oder Vorbestellungen zum Produkt zurück.
             return product==item?Press("Auf die Liste","Lege "+name+" auf die Liste",inside:true):Press("Handel & Vorräte","Zurück zur Saatliste",inside:true);  // ↳ Liefert je nach product==item entweder Press("Auf die… oder Press("Handel &…
         }  // ↳ Ende von Bedingung App.Panel=="shop"&&shopping
         int index=Array.IndexOf(Main.CropsList,item);  // ↳ Initialisiert index mit Array.IndexOf(Main.CropsList,item)
@@ -139,7 +141,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             case StartStage.Pickup:  // ↳ Behandelt den Wert StartStage.Pickup
                 if(panel!="shop")return Press("Handel","Klicke auf „Handel“");  // ↳ Liefert Press("Handel","Klicke auf „Handel“"), falls panel!="shop"
                 if(!shopping)return Press("Fachmarkt","Öffne die Abholung",inside:TradeShown);  // ↳ Liefert Press("Fachmarkt","Öffne die Abholung"…, falls !shopping
-                if(staffPickup)return Press("Selbst abholen","Wähle „Selbst abholen“",inside:true);  // ↳ Liefert Press("Selbst abholen","Wähle „Selbst…, falls staffPickup
+                if(storePane!=StorePane.Basket)return Press("Marktkorb","Öffne die Abholung",inside:true);  // ↳ Zeigt den Abholreiter vor dem eigentlichen Start.
+                if(staffPickup)return Press("Selbst abholen","Wähle „Selbst abholen“",inside:true);  // ↳ Wechselt bei ausgewählter Hilfe zur eigenen Abholung.
                 return Press("Abholung starten","Starte die Abholung",true,true);  // ↳ Liefert Press("Abholung starten","Starte die…
             case StartStage.Water:  // ↳ Behandelt den Wert StartStage.Water
                 if(tool!="water")return Press("Gießen","Klicke auf „Gießen“");  // ↳ Liefert Press("Gießen","Klicke auf „Gießen“"), falls tool!="water"

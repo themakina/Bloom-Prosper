@@ -62,7 +62,7 @@ public partial class Hud{  // ↳ Teilt den Farbmischer mit der bestehenden Haus
         Side($"Vorschau · #{site.Id}",shade?"Schirm gestalten":"Stuhl gestalten",630);  // ↳ Zeigt die gerade gewählte Art.
         for(int i=0;i<2;i++){  // ↳ Die Stuhlwahl bleibt mit beiden Teilen erreichbar.
             int number=i+1;  // ↳ Bindet jede Nummer einzeln an die Schaltfläche.
-            ChoiceButton(Left+i*118,218,110,35,"Stuhl "+number,()=>SelectChair(site,number,shade?ChairPart.Sitzfläche:plan.Part),number==plan.Number,size:16,control:"Stuhl "+number,advice:number==1?"Zeigt den Pausenplatz. Ein Wechsel verwirft den Entwurf.":"Zeigt den gegenüberliegenden Stuhl. Ein Wechsel verwirft den Entwurf.");  // ↳ Beim Wechsel vom Schirm beginnt die Wahl am Sitz.
+            ChoiceButton(Left+i*118,218,110,35,"Stuhl "+number,()=>SelectChair(site,number,shade?ChairPart.Sitzfläche:plan.Part),number==plan.Number,size:16,control:"Stuhl "+number,advice:number==(site.ChairColours.SecondChair==true?2:1)?"Zeigt den Pausenplatz. Ein Wechsel verwirft den Entwurf.":"Zeigt den gegenüberliegenden Stuhl. Ein Wechsel verwirft den Entwurf.");  // ↳ Beim Wechsel vom Schirm beginnt die Wahl am Sitz.
         }  // ↳ Ende der Stuhlwahl.
         ChoiceButton(Left+236,218,110,35,"Schirm",()=>SelectChair(site,ChairFinish.Parasol,shade?plan.Part:ChairPart.Stoff),shade,size:16,control:"Schirm",advice:"Zeigt die farbigen Stoffbahnen oder den Holzmast am gewählten Tisch.");  // ↳ Nimmt keinen Ton von einem Stuhl mit.
         void Surface(float x,ChairPart part,string advice){  // ↳ Die zweite Reihe zeigt genau die beiden möglichen Oberflächen.
