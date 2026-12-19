@@ -116,13 +116,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return $"Nachschub {DayName(o.Next)} · {o.Units} Stück.";  // ↳ Liefert $"Nachschub {DayName(o.Next)} · {o.Units}…
     }  // ↳ Ende von RestockNote
     // The short form for the catalogue: who delivers the article and when the rack is filled again.
-    public string SupplyLine(string key){  // ↳ Definiert SupplyLine mit Rückgabetyp string
-        var o=Outlook(key);  // ↳ Initialisiert o mit Outlook(key)
+    public string SupplyLine(string key)=>SupplyText(Outlook(key));  // ↳ Holt den Lieferstand nur bei direkter Abfrage über die Artikelkennung.
+    public string SupplyText(SupplyOutlook o){  // ↳ Formatiert den bereits ermittelten Lieferstand für den Katalog.
         if(o.Next==0)return o.Supplier.Name+" · "+(o.Gap is {} ahead?ahead.From<=F.Day?$"Engpass bis Tag {ahead.Until}":$"Engpass ab Tag {ahead.From}":  // ↳ Liefert o.Supplier.Name+" · "+(o.Gap is {}…, falls o.Next==0
             o.Supplier.Days==1?"liefert über Nacht":$"liefert in {o.Supplier.Days} Tagen");  // ↳ Verknüpft die Teilausdrücke mit ==
         if(o.Gap is {} gap&&o.Next>gap.Until)return $"Engpass · Nachschub {DayName(o.Next)}";  // ↳ Liefert $"Engpass · Nachschub {DayName(o.Next)}", falls o.Gap is {} gap&&o.Next>gap.Until
         return o.Snow?$"Schnee · Nachschub {DayName(o.Next)}":$"Nachschub {DayName(o.Next)} · {o.Units} Stück";  // ↳ Liefert je nach o.Snow entweder $"Schnee ·… oder $"Nachschub…
-    }  // ↳ Ende von SupplyLine
+    }  // ↳ Ende des Lieferhinweises.
     // The delivery board of the garden centre, one row per supplier. Next includes tonight's order.
     public IEnumerable<SupplyRow> SupplyBoard(){  // ↳ Definiert SupplyBoard mit Rückgabetyp IEnumerable<SupplyRow>
         var ahead=ShortageAhead;  // ↳ Initialisiert ahead mit ShortageAhead

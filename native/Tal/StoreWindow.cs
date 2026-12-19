@@ -139,7 +139,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             $"Außerhalb der Saison   ·   {V.InStore(product)} am Hof",743,306,267,16,Sub);  // ↳ Ergänzt die Argumente von T
         if(V.InSeason(product)){  // ↳ Führt den Zweig aus, wenn V.InSeason(product)
             var outlook=V.Outlook(product);  // ↳ Initialisiert outlook mit V.Outlook(product)
-            T(V.SupplyLine(product),743,328,267,15,outlook.Gap!=null||outlook.Snow?Ochre:Sub);  // ↳ Ruft T auf
+            T(V.SupplyText(outlook),743,328,267,15,outlook.Gap!=null||outlook.Snow?Ochre:Sub);  // ↳ Leitet Text und Warnfarbe aus ein und derselben Lieferauskunft ab.
         }  // ↳ Ende von Bedingung V.InSeason(product)
         bool onOffer=V.Off(product)>0&&V.InSeason(product);  // ↳ Initialisiert onOffer mit V.Off(product)>0&&V.InSeason(product)
         if(onOffer){  // ↳ Führt den Zweig aus, wenn onOffer

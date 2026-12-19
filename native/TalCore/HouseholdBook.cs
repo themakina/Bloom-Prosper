@@ -96,24 +96,32 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     public IReadOnlyList<BudgetDay> BudgetOf(int id)=>S.Budgets?.Entries.Where(e=>e.Household==id).ToArray()??[];  // ↳ BudgetOf liefert S.Budgets?.Entries… oder ersatzweise []
     // Summen der letzten sieben Tage einschließlich heute.
-    public BudgetDay BudgetWeek(int id)=>BudgetPeriod(id,F.Day);  // ↳ Behält für die Tagesliste das Fenster bis einschließlich heute bei.
-    BudgetDay BudgetPeriod(int id,int end){  // ↳ Verschiebt die Siebentagesgrenze nach Kalendertag, auch bei lückenhaften Altständen.
-        var days=BudgetOf(id).Where(e=>e.Day>end-HouseholdBook.Week&&e.Day<=end).ToArray();  // ↳ Zählt nur belegte Tage im jeweiligen Fenster.
-        return new(days.Length,id,days.FirstOrDefault()?.Opening??0,days.Sum(e=>e.Local),days.Sum(e=>e.External),  // ↳ Liefert eine neue Instanz mit (days.Length,id,days.FirstOrDefault()?…
-            days.Sum(e=>e.Farm),days.Sum(e=>e.Shop));  // ↳ Übergibt days.Sum(e=>e.Farm)
+    BudgetDay[] BudgetDays(int id,int end)=>S.Budgets?.Entries.Where(e=>e.Household==id&&e.Day>end-HouseholdBook.Week&&e.Day<=end).ToArray()??[];  // ↳ Liest nur die belegten Tage des Haushalts im gewünschten Kalenderfenster.
+    static BudgetDay BudgetTotal(int id,BudgetDay[] days){  // ↳ Berechnet alle vier Beträge in einem Durchgang über die gewählten Tage.
+        decimal local=0,external=0,farm=0,shop=0;  // ↳ Hält beide Lohnquellen und beide Einkaufswege getrennt.
+        foreach(var day in days){  // ↳ Behält die Reihenfolge der Buchungen bei.
+            local+=day.Local;external+=day.External;farm+=day.Farm;shop+=day.Shop;  // ↳ Übernimmt die tatsächlich verbuchten Centbeträge.
+        }  // ↳ Ende der Tagessummen.
+        return new(days.Length,id,days.FirstOrDefault()?.Opening??0,local,external,farm,shop);  // ↳ Beginnt vor der ersten belegten Zahlung.
     }  // ↳ Ende der Zeitraumsumme.
+    public BudgetDay BudgetWeek(int id)=>BudgetTotal(id,BudgetDays(id,F.Day));  // ↳ Liest die aktuelle Woche bei jeder Einzelabfrage neu.
+    public (BudgetDay[] Days,BudgetDay Total,string Text) BudgetPage(int id){  // ↳ Liefert Liste, Summe und Erklärung desselben Abrufs ohne gespeicherten Zwischenstand.
+        var days=BudgetDays(id,F.Day);  // ↳ Wählt die sichtbaren Buchungstage einmal aus.
+        var total=BudgetTotal(id,days);  // ↳ Bildet die Summe genau dieser Zeilen.
+        return (days,total,BudgetText(id,total));  // ↳ Verwendet dieselben Beträge im erläuternden Text.
+    }  // ↳ Ende der Tagesliste.
     PaySlip ExpectedPay(int id)=>Income(id,F.Day,S.People[id].Wallet,F.Log.Expense.GetValueOrDefault(ConstructionAccount));  // ↳ Rechnet wie beim Tageswechsel mit den bis jetzt bezahlten Hofausbauten.
     public BudgetComparison CompareBudget(int id){  // ↳ Liest beide Zeiträume und die heute bereits gekauften Lebensmittel.
         if(id is <2 or >5)throw new ArgumentOutOfRangeException(nameof(id));  // ↳ Begrenzt die Vorschau auf die vier Käuferhaushalte.
         int stock=Pantry(id),used=Math.Min(Consumption(id),stock);  // ↳ Die Mahlzeit bleibt auf den vorhandenen Vorrat begrenzt.
         int due=S.Flow?.Food.Where(g=>g.Household==id&&g.Until<=F.Day).Sum(g=>g.N)??0;  // ↳ Ermittelt ohne Anlage eines Warenbuchs die heute auslaufenden Partien.
-        return new(BudgetWeek(id),BudgetPeriod(id,F.Day-HouseholdBook.Week),ExpectedPay(id),stock,used,Math.Max(0,due-used));  // ↳ Wie bei der Mahlzeit werden die ältesten Stücke zuerst verbraucht.
+        return new(BudgetWeek(id),BudgetTotal(id,BudgetDays(id,F.Day-HouseholdBook.Week)),ExpectedPay(id),stock,used,Math.Max(0,due-used));  // ↳ Wie bei der Mahlzeit werden die ältesten Stücke zuerst verbraucht.
     }  // ↳ Ende der Haushaltsvorschau.
     // Lohn von auswärts gibt es an fünf von sieben Abenden, wie in Income.
     public static bool PayDay(int id,int day)=>(day+id)%7<5;  // ↳ PayDay liefert (day+id)%7<5
-    public string ExplainBudget(int id){  // ↳ Definiert ExplainBudget mit Rückgabetyp string
-        if(id is <2 or >5)return "";  // ↳ Liefert "", falls id is <2 or >5
-        var week=BudgetWeek(id);  // ↳ Initialisiert week mit BudgetWeek(id)
+    public string ExplainBudget(int id)=>BudgetText(id,BudgetWeek(id));  // ↳ Ermittelt ohne Tagesliste die aktuelle Wochensumme für den Text.
+    string BudgetText(int id,BudgetDay week){  // ↳ Formuliert den Bericht aus dem übergebenen Zeitraum.
+        if(id is <2 or >5)return "";  // ↳ Zeigt nur für die vier Haushalte eine Erklärung.
         string days=week.Day==1?"Heute":$"In {week.Day} Tagen";  // ↳ Initialisiert days mit je nach week.Day==1 entweder "Heute" oder $"In {week.Day}…
         string earned=week.Day==0?"Noch keine Einträge im Haushaltsbuch.":  // ↳ Initialisiert earned mit je nach week.Day==0 entweder "Noch keine… oder $"{days} {(week…
             $"{days} {(week.Income>0?$"{Euro.Show(week.Income)} Lohn":"kein Lohn")}, {Euro.Show(week.Farm)} bei dir und {Euro.Show(week.Shop)} im Fachmarkt ausgegeben.";  // ↳ Ergänzt den Wert für earned
@@ -121,7 +129,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         string tonight=pay.Before==HouseholdBook.Purse?"Der Etat ist voll. Ohne weitere Ausgaben kommt morgen kein Lohn hinzu.":  // ↳ Erklärt die Obergrenze unabhängig vom Wochentag.
             $"Nach jetzigem Stand kommen morgen {Euro.Show(pay.Local)} aus dem Hofausbau und {Euro.Show(pay.External)} von auswärts hinzu.";  // ↳ Trennt die bedingten Zuflüsse nach ihrer Herkunft.
         return $"{earned} {tonight}";  // ↳ Liefert $"{earned} {tonight}"
-    }  // ↳ Ende von ExplainBudget
+    }  // ↳ Ende der Etatserklärung.
 
     // Woraus sich der Aufschlag an der Haustür zusammensetzt: Lieblingsware 18 %, andere Ware 4 %, dazu
     // Vertrauen aus der Knappheit und die Stufe im Kundenbuch. Genannt werden die Lieblingswaren unter

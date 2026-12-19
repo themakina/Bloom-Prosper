@@ -80,7 +80,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string[] heads=["Tag","Lohn","bei dir","Fachmarkt","Etat"];  // ↳ Initialisiert heads mit ["Tag","Lohn","bei dir","Fachmarkt","Etat"…
         int[] hx=[190,350,450,555,665],hw=[150,90,95,100,103];  // ↳ Legt hx, hw vom Typ int[] an
         for(int i=0;i<heads.Length;i++)T(heads[i],hx[i],368,hw[i],14,Fade,false,false,i>0);  // ↳ Wiederholt den Schritt, solange i<heads.Length
-        var days=V.BudgetOf(id).Where(e=>e.Day>F.Day-HouseholdBook.Week).ToArray();  // ↳ Initialisiert days mit ein Array aus V.BudgetOf(id).Where(e=>e.Day>F…
+        var (days,week,explanation)=V.BudgetPage(id);  // ↳ Verwendet dieselbe Abfrage für Tagesliste, Summe und Erläuterung.
         budgetRows=days.Length;  // ↳ Setzt budgetRows auf days.Length
         int y=398;  // ↳ Initialisiert y mit 398
         foreach(var d in days){  // ↳ Verarbeitet jedes d aus days
@@ -93,7 +93,6 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             y+=28;  // ↳ Ergänzt y um 28
         }  // ↳ Ende von Schleife über days
         if(days.Length>0){  // ↳ Führt den Zweig aus, wenn days.Length>0
-            var week=V.BudgetWeek(id);  // ↳ Initialisiert week mit V.BudgetWeek(id)
             DrawLine(new(184,y-14),new(774,y-14),Line,1);  // ↳ Ruft DrawLine auf
             T(week.Day==1?"1 Tag":$"{week.Day} Tage",hx[0],y,hw[0],15,Green,false,true);  // ↳ Ruft T auf
             T(Euro.Show(week.Income),hx[1],y,hw[1],15,Green,false,true,true);  // ↳ Ruft T auf
@@ -101,7 +100,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(Euro.Show(week.Shop),hx[3],y,hw[3],15,Green,false,true,true);  // ↳ Ruft T auf
             y+=28;  // ↳ Ergänzt y um 28
         }  // ↳ Ende von Bedingung days.Length>0
-        Hint(V.ExplainBudget(id),190,Math.Max(y+16,420),578,Fade,15,20);  // ↳ Ruft Hint auf
+        Hint(explanation,190,Math.Max(y+16,420),578,Fade,15,20);  // ↳ Ruft Hint auf
         var door=ShownDoor(id);  // ↳ Initialisiert door mit ShownDoor(id)
         Hint(door.Text,190,door.Top,578,Fade,14,DoorLine);  // ↳ Ruft Hint auf
     }  // ↳ Ende der Tagesliste.

@@ -1247,6 +1247,9 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
                         shown.Local==days.Sum(e=>e.Local)&&shown.External==days.Sum(e=>e.External)&&shown.Farm==days.Sum(e=>e.Farm)&&  // ↳ Prüft getrennte Lohnquellen und Hofausgaben.
                         shown.Shop==days.Sum(e=>e.Shop)&&shown.Closing==(days.LastOrDefault()?.Closing??0),"Siebentagesfenster");  // ↳ Vergleicht Fachmarkt und den letzten nachgewiesenen Etat.
                 }  // ↳ Ende der Gegenrechnung.
+                var page=v.BudgetPage(id);  // ↳ Prüft die für dieselbe Tagesliste zusammengefasste Abfrage.
+                Check(page.Total==view.Current&&page.Text==v.ExplainBudget(id)&&page.Days.SequenceEqual(entries.Where(e=>e.Household==id&&e.Day>day-7)),  // ↳ Verlangt gleiche Beträge, Erklärungen und einzelne Buchungen in richtiger Reihenfolge.
+                    "Tagesliste und Wochenvergleich nach Käufen und Laden");  // ↳ Kennzeichnet Abweichungen zwischen den Ansichten.
                 Period(view.Current,day);Period(view.Previous,day-7);  // ↳ Schließt eine Doppelzählung des Grenztags aus.
                 Check(view.Stock==stock&&view.Used==Math.Min(stock,v.Consumption(id)),"Verbrauch vor dem Nachtwechsel");  // ↳ Prüft die begrenzte Mahlzeit pro Haushalt.
                 used+=view.Used;expired+=view.Expired;  // ↳ Sammelt die Vorschauen für den Abgleich mit den tatsächlichen Verlusten.
@@ -1264,6 +1267,29 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         Check(used>0&&expired>0&&rest>0&&sold==used+expired+rest&&entries.Any(e=>e.Local>0)&&v.VillageTakings>0,"vollständige Mehrperiodenprobe");  // ↳ Verlangt tatsächlich belegte Waren- und Geldbewegungen.
         Console.WriteLine($"OK WOCHENVERGLEICH · 28 Tage, vier Haushalte · Ausbau {Euro.Show(entries.Sum(e=>e.Local))} · auswärts {Euro.Show(entries.Sum(e=>e.External))} · Hof {Euro.Show(entries.Sum(e=>e.Farm))} · Fachmarkt {Euro.Show(v.VillageTakings)} · {sold} geliefert, {used} verzehrt, {expired} verdorben, {rest} übrig · 28-mal geladen");  // ↳ Meldet ausschließlich Summen über das gesamte Dorf.
     }  // ↳ Ende der Mehrperiodenprobe.
+    static void StatementViews(){  // ↳ Vergleicht die wiederverwendeten Abfragen auf demselben Hof und nach einem Wechsel des Spielstands.
+        var v=Valley.Create(263);v.F.Money=500;  // ↳ Legt einen Testhof mit ausreichend Geld für den Fachmarkt an.
+        Do(v.Checkout(v.QuoteBasket([new("lamp",3),new("pea",1)])));  // ↳ Erzeugt einen geplanten Nachschub mit zwei unterschiedlichen Lieferzeiten.
+        foreach(var (key,cost) in new[]{("radish",.33m),("pea",.53m),("radish",.47m)}){  // ↳ Mischt zwei Kostenpositionen derselben Ware mit einem zweiten Produkt.
+            Stock(v,key,1);  // ↳ Legt je ein Stück mit eigener Herkunft an.
+            v.Books.Lots[v.S.Lots[^1].Origin]=new CostPool{K=key,Parts={[Valley.SeedPart]=cost}};  // ↳ Ordnet der jeweiligen Charge ihren Centbetrag zu.
+            v.Books.Opening+=cost;  // ↳ Berücksichtigt den eingebrachten Vorrat im Anfangsvermögen.
+        }  // ↳ Ende der Testbestände.
+        Stock(v,"radish",1);Stock(v,"carrot",1);  // ↳ Fügt eine weitere Teilmenge und eine Ware ohne eigene Kostenzeile hinzu.
+        var saved=ValleyStore.Encode(v);  // ↳ Hält den Ausgangshof unverändert für die Wiederholung fest.
+        foreach(var farm in new[]{v,ValleyStore.Decode(saved),Valley.Create(263),ValleyStore.Decode(saved)}){  // ↳ Wechselt zwischen Höfen mit gleichem Startwert und Kalendertag.
+            var raw=ValleyStore.Encode(farm);  // ↳ Prüft die vollständige Partie vor und nach den Abfragen.
+            foreach(int days in new[]{0,1,7,28,Valley.BookWindow}){  // ↳ Prüft alle gebräuchlichen Zeiträume und die gesamte Buchführung.
+                var rows=farm.ProductResults(days);  // ↳ Liest die Produktliste einmal für die Tabellenansicht.
+                if(farm.S.Lots.Count==0)Check(rows.Count==0,"Leerer Hof ohne alte Produktwerte");  // ↳ Verhindert übernommene Lagerwerte vom vorherigen Hof.
+                else Check(rows.Count==2&&rows[0] is {K:"radish",Stored:3,StoredCost:.80m}&&rows[1] is {K:"pea",Stored:1,StoredCost:.53m},"Mengen, Kosten und Reihenfolge der Produktzeilen");  // ↳ Verlangt die handgerechneten Mengen und Centbeträge.
+                foreach(var row in rows)Check(Valley.ExplainResult(row).SequenceEqual(farm.ExplainProduct(row.K,days)),"Erklärung der sichtbaren Zeile");  // ↳ Vergleicht den vollständigen Text mit der Einzelabfrage.
+            }  // ↳ Ende der Zeiträume.
+            foreach(string key in new[]{"lamp","pea","radish"})Check(farm.SupplyText(farm.Outlook(key))==farm.SupplyLine(key),"Lieferhinweis aus demselben Ausblick");  // ↳ Prüft volle Regale und beide Lieferzeiten.
+            Check(raw.SequenceEqual(ValleyStore.Encode(farm)),"Abfragen verändern den Hof");  // ↳ Verlangt ohne jede Buchung identische Speicherbytes.
+        }  // ↳ Ende des Hofwechsels.
+        Console.WriteLine("OK BETRIEBSABFRAGEN · fünf Zeiträume, drei Radieschen zu 0,80 € und eine Erbse zu 0,53 €, gleiche Erklärungen und Lieferhinweise nach Hofwechsel");  // ↳ Meldet die Prüfung der gemeinsamen Werte.
+    }  // ↳ Ende der Abfrageprobe.
     public static void Run(){  // ↳ Definiert die Aktion Run
         FirstRadish();  // ↳ Ruft FirstRadish auf
         Twin();  // ↳ Ruft Twin auf
@@ -1280,6 +1306,7 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         ForecastLimits();  // ↳ Ruft ForecastLimits auf
         Cover();  // ↳ Ruft Cover auf
         Households();  // ↳ Ruft Households auf
+        StatementViews();  // ↳ Prüft Lagerwerte und Erklärungen unabhängig von der Reihenfolge der geöffneten Höfe.
         HouseholdPeriods();  // ↳ Prüft vier Wochen mit beiden Verkaufswegen und echten Mahlzeiten.
     }  // ↳ Ende von Run
 }  // ↳ Ende von EnterpriseTests

@@ -71,11 +71,23 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 foreach(var (k,line) in row.Products)  // ↳ Setzt ProductResults fort
                     Merge(k,line,line.Wage+(row==open?pending.GetValueOrDefault(k):0));  // ↳ Ruft Merge auf
         }  // ↳ Ende von Alternativzweig
-        foreach(var pool in book.Lots.Values)if(Produce(pool.K))LineOf(sums,pool.K);  // ↳ Verarbeitet jedes pool aus book.Lots.Values
-        return sums.Select(p=>new ProductResult(p.Key,ProductName(p.Key),p.Value.Sold,p.Value.Revenue,  // ↳ Liefert eine Liste aus sums.Select(p=>new ProductResult(p.Key…
-                p.Value.Parts.Select(x=>new AmountLine(x.Key,x.Value)).OrderByDescending(x=>x.Amount).ThenBy(x=>x.Name,StringComparer.Ordinal).ToArray(),  // ↳ Übergibt p.Value.Parts.Select(x=>new AmountLine(x…
-                p.Value.Wage,p.Value.Lost,p.Value.Loss,p.Value.Own,p.Value.OwnCost,  // ↳ Übergibt p.Value.Wage
-                S.Lots.Where(l=>l.K==p.Key).Sum(l=>l.N),book.Lots.Values.Where(x=>x.K==p.Key).Sum(x=>x.Value)))  // ↳ Übergibt S.Lots.Where(l=>l.K==p.Key).Sum(l=>l.N)
+        Dictionary<string,(int Units,decimal Cost)> stock=new(sums.Count,StringComparer.Ordinal);  // ↳ Hält die Lagerwerte nur für diese Abfrage und diesen Hof.
+        foreach(var pool in book.Lots.Values){  // ↳ Erfasst jeden Kostenträger einmal, auch wenn seine Charge auf mehrere Lager verteilt ist.
+            if(!Produce(pool.K))continue;  // ↳ Behält die bisherige Auswahl an Erzeugnissen bei.
+            LineOf(sums,pool.K);  // ↳ Zeigt eingelagerte Produkte auch ohne Umsatz im Zeitraum.
+            stock[pool.K]=(0,stock.GetValueOrDefault(pool.K).Cost+pool.Value);  // ↳ Summiert die ungerundeten Buchwerte in der Reihenfolge des Kostenbuchs.
+        }  // ↳ Ende der Lagerwerte.
+        foreach(var lot in S.Lots){  // ↳ Zählt jede physische Teilmenge einmal statt das Lager für jedes Produkt erneut zu durchsuchen.
+            if(!sums.ContainsKey(lot.K))continue;  // ↳ Alte Bestände ohne Kosten- oder Produktzeile erzeugen weiterhin keine neue Zeile.
+            var held=stock.GetValueOrDefault(lot.K);  // ↳ Behält vorhandene Kosten auch bei weiteren Teilchargen bei.
+            stock[lot.K]=(checked(held.Units+lot.N),held.Cost);  // ↳ Addiert Stückzahlen wie die bisherige geprüfte Mengensumme.
+        }  // ↳ Ende der Bestandszählung.
+        return sums.Select(p=>{  // ↳ Verbindet die unveränderten Erlöse und Kostenanteile mit den gesammelten Lagerwerten.
+            var held=stock.GetValueOrDefault(p.Key);  // ↳ Verwendet für vollständig verkaufte Ware null Stück und null Lagerkosten.
+            return new ProductResult(p.Key,ProductName(p.Key),p.Value.Sold,p.Value.Revenue,  // ↳ Behält Produktkennung und Umsatz des Zeitraums bei.
+                p.Value.Parts.Select(x=>new AmountLine(x.Key,x.Value)).OrderByDescending(x=>x.Amount).ThenBy(x=>x.Name,StringComparer.Ordinal).ToArray(),  // ↳ Sortiert die Kostenposten weiterhin nach Betrag und Name.
+                p.Value.Wage,p.Value.Lost,p.Value.Loss,p.Value.Own,p.Value.OwnCost,held.Units,held.Cost);  // ↳ Ergänzt die Zahlen des Zeitraums um die aktuellen Stück- und Geldbestände.
+        })  // ↳ Die Reihenfolge der ausgewiesenen Produkte bleibt unverändert.
             .OrderByDescending(r=>r.Revenue).ThenByDescending(r=>r.StoredCost).ThenBy(r=>r.Name,StringComparer.Ordinal).ToList();  // ↳ Ergänzt die Argumente von sums.Select(p=>new…
     }  // ↳ Ende von ProductResults
     public ProductResult? ProductResultOf(string k,int days=0)=>ProductResults(days).FirstOrDefault(r=>r.K==k);  // ↳ ProductResultOf liefert den ersten Treffer oder den Standardwert aus ProductResults(days)
@@ -152,9 +164,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         .OrderByDescending(x=>x.Amount).ThenBy(x=>x.Name,StringComparer.Ordinal).ToList();  // ↳ Ergänzt die Argumente von Books.Inputs.Where(p=>p…
 
     // Plain sentences from the booked figures. The same text serves the Hofbuch and the tests.
-    public IReadOnlyList<string> ExplainProduct(string k,int days=0){  // ↳ Definiert ExplainProduct mit Rückgabetyp IReadOnlyList<string>
-        List<string> text=[];  // ↳ Initialisiert text mit []
-        if(ProductResultOf(k,days) is not {} r||!r.Active&&r.Stored==0){  // ↳ Führt den Zweig aus, wenn ProductResultOf(k,days) is not {} r||!r…
+    public IReadOnlyList<string> ExplainProduct(string k,int days=0)=>ExplainResult(ProductResultOf(k,days));  // ↳ Ermittelt ohne vorliegende Produktzeile weiterhin den aktuellen Zeitraum.
+    public static IReadOnlyList<string> ExplainResult(ProductResult? r){  // ↳ Erklärt eine bereits ermittelte Zeile ohne die gesamte Betriebsrechnung zu wiederholen.
+        List<string> text=[];  // ↳ Sammelt die Erklärungen für genau dieses Ergebnis.
+        if(r==null||!r.Active&&r.Stored==0){  // ↳ Meldet fehlende oder leere Produktzeilen wie bisher.
             text.Add("Für dieses Produkt gibt es im Zeitraum noch keine Buchung.");  // ↳ Ergänzt "Für dieses Produkt gibt es im… in text
             return text;  // ↳ Liefert text
         }  // ↳ Ende von Bedingung ProductResultOf(k,days) is not…
@@ -179,7 +192,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(r.Own>0)text.Add($"Selbst verbraucht oder zur Dorfschau gegeben: {r.Own} Stück mit {Euro.Show(r.OwnCost)} Herstellkosten.");  // ↳ Ergänzt $"Selbst verbraucht oder zur… in text, falls r.Own>0
         if(r.Stored>0)text.Add($"Im Lager: {r.Stored} Stück mit {Euro.Show(r.StoredCost)} Herstellkosten.");  // ↳ Ergänzt $"Im Lager: {r.Stored} Stück mit… in text, falls r.Stored>0
         return text;  // ↳ Liefert text
-    }  // ↳ Ende von ExplainProduct
+    }  // ↳ Ende der Erklärung zur Produktzeile.
 
     static bool SoundAmount(decimal value)=>value>=0&&value<=1_000_000_000_000m&&value==Euro.Round(value);  // ↳ SoundAmount liefert value>=0&&value<=1_000_000_000_000m&&value…
     static bool SoundTotal(decimal value)=>Math.Abs(value)<=1_000_000_000_000m&&value==Euro.Round(value);  // ↳ SoundTotal liefert Math.Abs(value)<=1_000_000_000_000m&&value…
