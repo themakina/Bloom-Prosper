@@ -15,15 +15,20 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal string DailyNote=>dailyNote;  // ↳ DailyNote liefert dailyNote
     internal bool DailyPending=>dailyJob!=null;  // ↳ DailyPending liefert dailyJob!=null
 
+    void StopDaily(){  // ↳ Hofwechsel und Gerätewiderruf trennen dieselbe offene Tagesrückfrage vom Spiel.
+        using var stop=dailyStop;  // ↳ Gibt die Quelle nach dem Abbruch wieder frei.
+        dailyStop=null;dailyJob=null;dailyTicket=null;dailyNote="";  // ↳ Auch eine bereits eingetroffene, noch nicht abgeholte Antwort darf den Kernentscheid nicht ersetzen.
+        stop?.Cancel();  // ↳ Nimmt eine wartende Anfrage zurück oder signalisiert dem laufenden Dienst den Abbruch.
+    }  // ↳ Ende der Rücknahme ohne Änderung am Hof.
+
     // The kernel has already decided at daybreak. A released local model may revise each
     // daily decision once while the game goes on. Nothing waits for its answer.
     void PollDaily(){  // ↳ Definiert die Aktion PollDaily
         if(dailyWorld!=V){  // ↳ Führt den Zweig aus, wenn dailyWorld!=V
-            dailyStop?.Cancel();dailyStop?.Dispose();dailyStop=null;  // ↳ Setzt PollDaily fort
-            dailyJob=null;dailyTicket=null;dailyWorld=V;dailyNote="";  // ↳ Setzt dailyJob auf null
+            StopDaily();dailyWorld=V;  // ↳ Der neue Hof übernimmt weder die fremde Antwort noch den alten Hinweis.
         }  // ↳ Ende von Bedingung dailyWorld!=V
         if(dailyJob==null){  // ↳ Führt den Zweig aus, wenn dailyJob==null
-            if(V.S.Intelligence==null||V.Resting||!Device.Enabled&&probeService==null)return;  // ↳ Beendet den Aufruf, falls V.S.Intelligence==null||V…
+            if(V.S.Intelligence==null||V.Resting||!Device.Enabled)return;  // ↳ Auch der Prüfdienst benötigt die gespeicherte Freigabe am Gerät.
             if(V.Brain.NextDaily() is not {} ticket)return;  // ↳ Beendet den Aufruf, falls V.Brain.NextDaily() is not {} ticket
             dailyTicket=ticket;dailyStop=new();  // ↳ Setzt dailyTicket auf ticket
             dailyNote="Lokales Modell prüft   ·   "+DecisionNames.Title(ticket.Spec.Id);  // ↳ Setzt dailyNote auf "Lokales Modell prüft · "+DecisionNames…
