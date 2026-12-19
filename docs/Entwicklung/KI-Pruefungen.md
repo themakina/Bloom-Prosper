@@ -74,6 +74,12 @@ Vor jedem Dienststart den Dateicache älterer Modelldateien leeren, sonst zählt
 
 Die Probe spielt zehn Klicks mit einem kontrollierten Dienst durch. Nach einer ungültigen oder verspäteten Antwort entsteht kein Auftrag. Eine gültige Wahl markiert nur einen Vorschlag. Bei ausbleibender Antwort zeichnet das Spiel fünf Bilder während der Zeitgrenze. Danach lässt sich die Wassermenge manuell ändern und das Fenster ohne Buchung schließen. Die beobachteten Bildzeiten gelten ausschließlich für diese Softwaregrafik. Ein echtes Modell wurde dabei nicht geladen.
 
+### Was passiert nach dem Widerruf einer Gartenberatung?
+
+Eine tatsächliche Änderung unter **Esc → Bloom Intelligence → Bereiche** entwertet ausstehende Modellfreigaben des Hofs. Die Gartenberatung entfernt wartende Fragen vor dem Versand und signalisiert einer laufenden Anfrage den Abbruch. Bereits versandte Daten kann sie nicht zurückholen. Ein externer Dienst kann noch weiterarbeiten. Das Zurückschalten zur vorigen Einstellung erteilt den alten Fragen keine neue Freigabe. Die Geräteprobe ohne Hofdaten bleibt unabhängig.
+
+**BP-082.03** · Im [Lauf mit Prüfdienst](../Weitental2/Tests31/Gartenschirm-Linux.txt) lässt unverändertes Speichern beide Fragen bestehen. Nach Aus und Rückkehr zur Analyse meldet **OK GARTENWIDERRUF** zwei Abbrüche bei einer Übermittlung. Erst eine neue Beratung erreicht den Dienst erneut. Die Antwort bucht nichts. Modelllaufzeit, Tages- und Wochenbudgets sowie die sechste Stufe Empfehlung bleiben gesondert zu prüfen.
+
 ## Tagesentscheidung nach einem Ausfall
 
 Unter paralleler Last erreichte eine Rückfrage das Zeitlimit. Nach dem Laden kam dieselbe Tagesfrage erneut. Der [Folgetest](../Weitental2/Tests31/Sortiment-Linux.txt) stellt Zeitlimit, Dienstausfall und ungültige Auswahl für Nachfrage und Nachbarplan nach. Ein gültiger Tagesauftrag schließt die schon gebuchte Kernentscheidung mit der vorhandenen Markierung ab. Ein anderer Hof, die Vorschau oder eine überholte Anfrage dürfen das nicht. Die Steuerung von Ausflügen bleibt davon getrennt.
