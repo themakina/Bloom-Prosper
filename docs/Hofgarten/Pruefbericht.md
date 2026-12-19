@@ -1,5 +1,7 @@
 ## Befunde und Grenzen
 
+- [Haus und Stühle in der Spielhilfe](https://github.com/themakina/Bloom-Prosper/blob/d63d8f78f3cfbc9ffcc3bb54d11b0befd3c8db7141d146171aa23899b16c8d32/docs/Weitental2/Tests31/Hilfewege-Linux.txt) · Linux, Spielcode `e6eb8229e64b`. Die Wegprobe bestätigt 1.679 Hilfeeinträge auf 23 Höfen und die Ziele der beiden Gestaltungswerkzeuge. Keine persönliche Sichtprüfung.
+
 - [Stuhlfarben und Lieferfristen](https://github.com/themakina/Bloom-Prosper/blob/ea2725fbf6223a7cb600fb9a2c697b183b115fe861855d68d973808e74bb9a1a/docs/Weitental2/Tests31/Stuhlfarben-Linux.txt) · Linux, Spielcode `28c68242c963`, integriert in `d2d8482234af`. Die Stuhlfarben bleiben nach Drehung, Versetzen und Laden getrennt. Die Teilabholung rechnet nur übergebene Stücke ab. Die Vertragsregel warnt auch bei ausreichendem Bestand, der vor dem Termin verdirbt. Die Prüfung ohne Bildausgabe lässt die Sichtkontrolle unter Windows offen.
 
 - [Blumen am Gartentisch und Lasur am Haus](https://github.com/themakina/Bloom-Prosper/blob/1de731270b9f78b10295a7f98157e999c1ee15c1e2c14db0dcb07ee0a48a9869/docs/Weitental2/Tests31/Gartenwahl-Linux.txt) · BP-035.04, BP-021.09 und BP-018.07 prüfen Strauß, Terrasse und einzelne Holzseiten mit alten und neuen Höfen. BP-111.02 prüft den Saatplan nach Teilabholung. Die Abnahme eigener Stühle und verputzter Wände bleibt offen.

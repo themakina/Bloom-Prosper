@@ -1305,19 +1305,27 @@
           "results": "1de731270b9f78b10295a7f98157e999c1ee15c1e2c14db0dcb07ee0a48a9869"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "d2d8482234af2f3b8cab78536199aadf5c9eb11798fc0b129355a9801d0c14aa",
+      "results": "a0a0ed5e3752d2a20a195ca23b2c81e9fc38a8062c7e682e95815ce6ac860315",
+      "supplement": [
+        "Stuhlfarben-Linux.txt"
+      ],
+      "parallel": {
+        "Stuhlfarben-Linux.txt": {
+          "platform": "Linux",
+          "code": "28c68242c963cee645a62e623999ca7cd64d294af20f96236154adf97fff9f12",
+          "results": "ea2725fbf6223a7cb600fb9a2c697b183b115fe861855d68d973808e74bb9a1a"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "d2d8482234af2f3b8cab78536199aadf5c9eb11798fc0b129355a9801d0c14aa",
-  "results": "a0a0ed5e3752d2a20a195ca23b2c81e9fc38a8062c7e682e95815ce6ac860315",
+  "code": "e6eb8229e64b53e204827878f523e6b866a892e4a1d06a12a83dd99ef90d466c",
+  "results": "d63d8f78f3cfbc9ffcc3bb54d11b0befd3c8db7141d146171aa23899b16c8d32",
   "supplement": [
-    "Stuhlfarben-Linux.txt"
-  ],
-  "parallel": {
-    "Stuhlfarben-Linux.txt": {
-      "platform": "Linux",
-      "code": "28c68242c963cee645a62e623999ca7cd64d294af20f96236154adf97fff9f12",
-      "results": "ea2725fbf6223a7cb600fb9a2c697b183b115fe861855d68d973808e74bb9a1a"
-    }
-  }
+    "Hilfewege-Linux.txt"
+  ]
 }
