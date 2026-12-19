@@ -1,5 +1,20 @@
 # Spielregeln und Balance
 
+## Wie wirkt Regen auf den Marktpreis?
+
+**In Entwicklung auf main** · Wenn es regnet und die Liefermenge gleich bleibt, bekommst du für Kopfsalat und Erdbeeren bei sonst gleichen Bedingungen denselben Marktpreis wie bei Sonne. Auch Hagel allein löst keinen Aufschlag aus. Führt Dauerregen, Trockenheit oder Spätfrost zu einem Engpass im Tal, steigt der Preis je nach betroffener Ware.
+
+Die [Preisprobe](native/TalTests/PriceTests.cs) vergleicht den zweiten Tag bei Startwert 263, normaler Güte und einem Regentag ohne Lieferlücke. Die Beträge gelten für das erste Stück vor weiteren Verkäufen oder Lieferungen.
+
+| Ware | Neuer Marktpreis | Frühere Rechnung mit 12 % Regenaufschlag |
+| --- | ---: | ---: |
+| Kopfsalat | 16,17 € | 18,11 € |
+| Erdbeere | 18,62 € | 20,85 € |
+
+Bereits vereinbarte Preise bleiben gültig. So zahlt der Dorfmarkt für einen früher zugesagten Kopfsalat weiterhin 18,11 €. Auch das damalige Höchstgebot von 23,72 € am Hofstand bleibt nach dem Laden erhalten.
+
+**Regionales Angebot** · Eigene Verkäufe und Lieferungen der Nachbarhöfe erhöhen die angebotene Menge. Jedes weitere Stück senkt den Mengenfaktor um 3,2 Prozentpunkte bis auf 55 %. Bei vier Stücken beträgt er 87,2 %. Bei einem Knappheitsaufschlag von 15 % für diese Ware ergibt sich ein gemeinsamer Faktor von 0,872 × 1,15 = 1,0028. Die [Preisrechnung](native/Core/Trading.cs) berücksichtigt den Engpass einmal und rundet den Marktpreis nach der Güte je Stück auf Cent. Bei festen Marktpreisen zählen nur Grundpreis und Güte.
+
 ## Wie teuer ist ein frei gezogener Weg?
 
 **In Entwicklung auf main** · Neue [Geraden und Radiuswege](docs/Weitental2/SPIELTIPPS.md#wie-baue-ich-einen-weg-ohne-raster) kosten pro Quadratmeter 1 € für Kies oder 3 € für Pflaster. Ein neuer gerader Weg mit 3 m in Ost- und 4 m in Südrichtung ist 5 m lang. Bei einem Meter Breite kostet das Pflaster 15 €. Mit **Rücknahme** direkt nach dem Bau erhältst du den Kaufpreis zurück. Bereits belegte Wegfelder werden ausgelassen.
@@ -137,6 +152,8 @@ Die Kosten und Zutaten werden vor dem Einstellen vollständig geprüft und dann 
 Bei festen Preisen bringen drei A-Tomaten zusammen 39 Münzen. Ein A-Glas Soße bringt 56, nach Abzug der vier Münzen für das Einkochen bleiben 52. Das sind 13 Münzen mehr als beim direkten Verkauf. Die einmalige Einrichtung hat sich unter diesen Annahmen nach sieben Gläsern bezahlt gemacht. Bei dynamischen Preisen ändern Angebot und Saison den Vergleich.
 
 ## Markt
+
+> Historische Münzrechnung. Für die laufende 3D-Fassung gilt die [Preisrechnung mit regionalem Angebot](#wie-wirkt-regen-auf-den-marktpreis).
 
 Jede Ware hat einen eigenen Angebotswert S und eine Nachfrage N. Zu Beginn gelten S = 0 und N = 1. Im dynamischen Modus wird der Stückpreis kaufmännisch gerundet, mindestens eine Münze.
 

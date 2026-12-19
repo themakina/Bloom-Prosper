@@ -1,5 +1,7 @@
 ## Befunde und Grenzen
 
+- [Hofplanung unter Linux](https://github.com/themakina/Bloom-Prosper/blob/6273d8af60dc36a47d288843a69c8fdf244e3fcef9784db7f791c8717d3f9bc3/docs/Weitental2/Tests31/Hofplanung-Linux.txt) · BP-115.03 prüft die manuelle Zuteilung, BP-066.07 das regionale Angebot und alte Zusagen. BP-066.06 warnt trotz vollständiger Endmenge in Woche zwei. BP-031.02, BP-064.03 und BP-136.08 prüfen Saatplan, Hausbestand und Lernweg. BP-032.13 nutzt den aktuellen Feuchtewert. Keine persönliche Abnahme. Eine beidseitig entfernte Kennzeichnung der neuen Preisregel ist vor dem Laden von einem Altstand ohne diese Angabe nicht zu unterscheiden.
+
 - BP-023.02, BP-036.02, BP-040.03 und BP-065.16 · [Nutzungsprobe](https://github.com/themakina/Bloom-Prosper/blob/ebb07b685b157f70dc086d8376732d19b6c4226c4553ab56648c0bd89136c29e/docs/Weitental2/Tests31/Sortimentsnutzen-Linux.txt) für fünf Feldwerkzeuge, 194 Artikel, 58 Verweise zum Saatkauf sowie drei Standortwerte im Hofatlas. Keine sorteneigene Anbaufreigabe, keine Boden-pH-Messung.
 
 - BP-023, BP-036, BP-065.16, BP-115.05 und BP-139.01 · [Sortiment und Tagesabschluss](https://github.com/themakina/Bloom-Prosper/blob/557d84809609780a725f32e51fe97545d79fd2ea48d7a03705549d4b74d8a976/docs/Weitental2/Tests31/Sortiment-Linux.txt) · 905 Karten, 205 mit Spielbezug. Zwei neue Werkzeuge, sechs Gegenproben zu Tagesfragen für BP-080.03 und BP-086.01. Der Sortimentsabgleich erteilt keine fachliche Freigabe für Pflanzenprofile.
