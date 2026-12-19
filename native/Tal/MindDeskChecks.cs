@@ -150,11 +150,19 @@ public partial class Main  // ↳ Definiert die Klasse Main
         long testMs=1399;  // ↳ Die erste Reihe endet knapp innerhalb der Standardfrist
         Ui.UseProbe(sample,new MachineLoad(.1,4096,512,.1),()=>testMs*sample.Calls);  // ↳ Simuliert sechs Antworten ohne Verbindung zum Gerät.
         var untouched=ValleyStore.Encode(V);  // ↳ Vergleicht den vollständigen Hof vor und nach der Messung.
-        IEnumerable<int> MeasureProfile(){  // ↳ Startet jede vollständige Messung über denselben sichtbaren Knopf
+        IEnumerable<int> MeasureProfile(bool focusCancel=false){  // ↳ Prüft die Tastaturwahl beim ersten vollständigen Lauf.
             Hit("Benchmark starten");yield return 0;  // ↳ Wartet zunächst auf die erste Anzeige
+            if(focusCancel){  // ↳ Nutzt für den Fokuswechsel die sechs Antworten des lokalen Prüfdienstes.
+                Ui.ClearCursor();KeyPress(Key.F6);  // ↳ Beginnt die Tastaturwahl ohne vorherige Position.
+                for(int i=0;i<Ui.Faces.Count&&Ui.FocusName!="Test abbrechen";i++)KeyPress(Key.Tab);  // ↳ Folgt der Reihenfolge im Gerätefenster.
+                Must(Ui.FocusName=="Test abbrechen","Abbruch über Tab erreichbar");  // ↳ Die gewählte Aktion verschwindet beim Abschluss.
+            }  // ↳ Danach geht der Test ohne weitere Eingabe zu Ende.
             for(int frame=0;frame<900&&Ui.HasAction("Test abbrechen");frame++)yield return 0;  // ↳ Die sechs Antworten dürfen einzeln eintreffen
         }  // ↳ Ende des Bedienwegs
-        foreach(int frame in MeasureProfile())yield return frame;  // ↳ Startet über das Gerätefenster.
+        foreach(int frame in MeasureProfile(true))yield return frame;  // ↳ Lässt die Geräteprüfung mit markiertem Abbruch enden.
+        bool released=!Ui.HasCursor&&Ui.HasAction("Benchmark starten");  // ↳ Der neue Knopf darf die alte Auswahl nicht erben.
+        KeyPress(Key.Enter);yield return 0;yield return 0;  // ↳ Prüft das Verhalten einer verspäteten Bestätigung.
+        Must(released&&Ui.HasAction("Benchmark starten")&&sample.Calls==6,"Eingabe nach Testende startet keine neue Geräteprüfung");  // ↳ Schließt auch einen noch anlaufenden zweiten Test aus.
         Must(sample.Calls==6&&Ui.BenchmarkNote.Contains("von 6")&&untouched.SequenceEqual(ValleyStore.Encode(V)),"Geräteprobe ohne Änderung am Hof · "+Ui.BenchmarkNote);  // ↳ Prüft alle Antworten und den unveränderten Spielstand.
         var report=Ui.BenchmarkNote;  // ↳ Behält die tatsächlich gezeigte Zusammenfassung vor der Hilfe
         Must(report.Contains("6 von 6 rechtzeitig")&&report.Contains("im Spiel kann es länger dauern"),"Testtempo ohne Zusage für den Hof");  // ↳ Nur die festen Beispiele waren schnell genug
