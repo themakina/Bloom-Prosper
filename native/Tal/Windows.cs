@@ -25,6 +25,22 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             lotPage=SaleGroups().FindIndex(g=>g.Key==selection)/5;  // ↳ Zur gleichen Seite wie bei der Auswahl aus dem Vorrat springen.
         }else if(grade<0){chosen="";grade=0;}  // ↳ Einen leeren Beetbezug beim nächsten normalen Öffnen verwerfen.
     }  // ↳ Ende der Vorauswahl.
+    (Valley valley,int revision,string key,int quality,int amount,bool staff)? smallerKey;  // ↳ Merkt sich die letzte Auswahl auch ohne passendes Angebot.
+    Trade? smallerQuote;  // ↳ Die Teilmenge bleibt eine unverbindliche Vorschau.
+    Trade? SmallerMarketQuote(){  // ↳ Prüft die größte bezahlbare Menge für den Dorfmarkt.
+        var key=(V,V.Revision,chosen,grade,App.Amount,App.Staff);  // ↳ Wechselt beim Laden, bei Bestandsänderungen oder einer neuen Auswahl.
+        if(smallerKey==key)return smallerQuote;  // ↳ Wiederverwendet das Ergebnis beim Zeichnen.
+        smallerKey=key;smallerQuote=null;  // ↳ Verwirft das Angebot der vorherigen Auswahl.
+        decimal budget=V.Buyers.Max(a=>a.Wallet);  // ↳ Nur ein Haushalt kann die gesamte Lieferung übernehmen.
+        decimal price=0;  // ↳ Ermittelt die Grenze mit denselben Stückpreisen wie der Dorfmarkt.
+        for(int i=0;i<App.Amount;i++){  // ↳ Die gewählte Menge ist bereits auf die Traglast begrenzt.
+            price+=V.Game.Price(chosen,grade,i);  // ↳ Berücksichtigt den Mengenabschlag für jedes zusätzliche Stück.
+            if(price<=budget)continue;  // ↳ Bei ausreichendem Etat weiter bis zur gewählten Menge prüfen.
+            if(i>0)smallerQuote=V.Offer(V.Market.Id,chosen,grade,i,App.Staff);  // ↳ Nur einmal Weg, Käufer und Verfügbarkeit ermitteln.
+            break;  // ↳ Ist schon ein Stück zu teuer, bleibt der Vorschlag leer.
+        }  // ↳ Ende der Preisprüfung.
+        return smallerQuote;  // ↳ Die Freigabe erfolgt weiterhin über den normalen Marktverkauf.
+    }  // ↳ Ende der Teilmengenprüfung.
     void Shop(){  // ↳ Definiert die Aktion Shop
         if(talk!=null){TalkWindow();return;}  // ↳ Führt den Zweig aus, wenn talk!=null
         if(materialSite>0&&V.By(materialSite) is {Kind:"yard"} yard){MaterialWindow(yard);return;}  // ↳ Führt den Zweig aus, wenn materialSite>0&&V.By(materialSite) is…
@@ -190,6 +206,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 Button(953,y+68,415,42,village?"Zum Markt bringen":"Vor Ort verkaufen",()=>{  // ↳ Ruft Button auf
                     if(App.Act(V.Ship(offer))){App.Open("");View.Track(offer.Staff?V.Helper:V.Player);}  // ↳ Führt den Zweig aus, wenn App.Act(V.Ship(offer))
                 },village==marketLeads,true,true);  // ↳ Ende von anonyme Funktion
+            }else if(village&&App.Amount>1&&SmallerMarketQuote() is {} part){  // ↳ Eine kleinere Marktabnahme nur für frei verfügbare Ware anbieten.
+                T($"Etat reicht für {part.Units} Stück · {available-part.Units} bleiben frei",954,y+48,410,17,Sub);  // ↳ Zeigt den freien Rest nach einem möglichen Verkauf.
+                Button(953,y+68,415,42,$"{part.Units} Stück für {Euro.Show(part.Price)} auswählen",()=>App.Amount=part.Units,  // ↳ Ändert nur die Auswahl und lässt beide Verkaufswege neu berechnen.
+                    dark:true,control:"Teilmenge wählen",advice:"Kein Haushalt kann die ganze Menge bezahlen. Prüfe die kleinere Menge vor dem Verkauf.");  // ↳ Erst die anschließende Bestätigung startet den Transport.
             }else{  // ↳ Ende von Bedingung offer!=null
                 var seller=App.Staff?V.Helper:V.Player;  // ↳ Initialisiert seller mit je nach App.Staff entweder V.Helper oder V.Player
                 string reason=!village&&custom&&!valid?"Bitte einen Preis wie 3,50 eingeben.":  // ↳ Initialisiert reason mit je nach !village&&custom&&!valid entweder "Bitte einen… oder !village&&custom&…
