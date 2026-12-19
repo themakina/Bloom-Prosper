@@ -1,9 +1,62 @@
 ﻿# Optionaler Funktionstest für das entpackte Windows-Spiel. Keine Leistungsmessung.
 [CmdletBinding()]  # ↳ Ergänzt den aktuellen Ausdruck um [CmdletBinding()]
-param([ValidateRange(1,3600)][int]$TimeoutSeconds = 120, [string]$Referenz29, [switch]$Grafik)  # ↳ Legt Eingabeparameter für den Aufruf fest.
+param([ValidateRange(1,3600)][int]$TimeoutSeconds = 120, [string]$Referenz29, [switch]$Grafik, [ValidateNotNullOrEmpty()][string]$Spielprotokoll, [ValidateNotNullOrEmpty()][string]$Neustartprotokoll)  # ↳ Legt Eingabeparameter für den Aufruf fest.
 
 Set-StrictMode -Version 2.0  # ↳ Ergänzt den aktuellen Ausdruck um Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'  # ↳ Setzt $ErrorActionPreference auf 'Stop'
+$spielbeginn = 'OK WEITENTAL · Klickfolge · Handstart · Brunnen · Garten · Markt · Speicherung auf dem Weg'  # ↳ Gleiche Abschlussmeldung im Paket und beim Linux-Lauf.
+$fehlermuster = '^\s*(?:FEHLER\b|(?:(?:SCRIPT|SHADER) )?ERROR:|Unhandled exception)'  # ↳ Fehler in Protokoll und Ausgabeströmen erkennen.
+# Seed 263 aus Playthrough.cs. Verkauf einer Radieschenernte erhöht die Kasse von 32,00 auf 43,26 Euro.
+$neustart = @(  # ↳ Ergänzt Invoke-ValleyCheck um $neustart = @(
+    'OK WEITENTAL NEUSTART · Übergabe einmal · 43.26 €'  # ↳ Ergänzt Invoke-ValleyCheck um 'OK WEITENTAL NEUSTART · Übergabe…
+    'OK WEITENTAL NEUSTART · Übergabe einmal · 43,26 €'  # ↳ Ergänzt Invoke-ValleyCheck um 'OK WEITENTAL NEUSTART · Übergabe…
+)  # ↳ Ergänzt Invoke-ValleyCheck um ) -Resume
+function Confirm-Abschluss([string]$Log, [string[]]$Expected, [string]$Prefix, [string[]]$Streams = @()) {  # ↳ Paketlauf und lokale Protokolle müssen exakt dieselbe Abschlussprüfung bestehen.
+    $markers = 0  # ↳ Setzt $markers auf 0
+    $observed = $null  # ↳ Setzt $observed auf $null
+    foreach ($path in (@($log) + $Streams)) {  # ↳ Steuert die Schleife mit $path in @($log, $outPath, $errPath))
+        foreach ($line in [IO.File]::ReadLines($path, [Text.Encoding]::UTF8)) {  # ↳ Steuert die Schleife mit $line in [IO.File]::ReadLines($path…
+            if ($line -match $fehlermuster) {  # ↳ Prüft die Bedingung ($line -match…
+                throw "Fehler im Protokoll. $path"  # ↳ Bricht mit "Fehler im Protokoll. $path" ab.
+            }  # ↳ Ende von Invoke-ValleyCheck
+            if ($path -eq $log -and $line.StartsWith($prefix, [StringComparison]::Ordinal)) {  # ↳ Prüft die Bedingung ($path -eq $log -and $line.StartsWith($prefix…
+                # Die erlaubten Meldungen berücksichtigen beide lokalen Dezimalzeichen.
+                if ([Array]::IndexOf($Expected, $line) -lt 0) {  # ↳ Prüft die Bedingung ([Array]::IndexOf($Expected, $line) -lt 0)
+                    throw "Unerwartete Abschlussmeldung. $log"  # ↳ Bricht mit "Unerwartete Abschlussmeldung. $log" ab.
+                }  # ↳ Ende von Invoke-ValleyCheck
+                $markers++  # ↳ Ergänzt Invoke-ValleyCheck um $markers++
+                $observed = $line  # ↳ Setzt $observed auf $line
+            }  # ↳ Ende von Invoke-ValleyCheck
+        }  # ↳ Ende von Invoke-ValleyCheck
+    }  # ↳ Ende von Invoke-ValleyCheck
+    if ($markers -ne 1) { throw "Genau eine passende Abschlussmeldung erwartet. $log" }  # ↳ Prüft die Bedingung ($markers -ne 1) { throw "Genau eine passende…
+    return $observed  # ↳ Erst nach Ausschluss von Fehlern und Mehrfachmeldungen zurückgeben.
+}  # ↳ Ende der Abschlussprüfung.
+function Confirm-Spielproben([string]$Log) {  # ↳ Nur der reguläre Spielbeginn liefert alle Pflichtproben.
+    $required = @('ABSATZWEGE', 'ÜBERBLICK', 'GEBOTE', 'KOMPOST', 'KOMPOSTWEGE', 'PLANBUCH', 'FRISCHE')  # ↳ Gemeinsame Namen für Linux und Windows.
+    $lines = [IO.File]::ReadAllLines($Log, [Text.Encoding]::UTF8)  # ↳ Das Original einschließlich möglicher Fehlerzeilen lesen.
+    foreach ($name in $required) {  # ↳ Jede vorgeschriebene Probe separat zählen.
+        $prefix = "OK $name · "  # ↳ Der Trenner unterscheidet KOMPOST von KOMPOSTWEGE und KOMPOSTWAHL.
+        $hits = 0  # ↳ Nur exakt geschriebene Marker zählen.
+        foreach ($line in $lines) {  # ↳ Wiederholungen auch mit unterschiedlichem Resttext erkennen.
+            if ($line.StartsWith($prefix, [StringComparison]::Ordinal)) { $hits++ }  # ↳ Großschreibung und Trennzeichen beibehalten.
+        }  # ↳ Ende der Zählung.
+        if ($hits -ne 1) { throw "Spielprobe $name fehlt oder ist doppelt. Treffer $hits. $Log" }  # ↳ Die fehlerhafte Probe benennen.
+    }  # ↳ Ende der Pflichtproben.
+    Write-Output ("{0} Spielproben bestätigt · {1}" -f $required.Count, ($required -join ', '))  # ↳ Gegenproben können die Namen direkt übernehmen.
+}  # ↳ Ende der gemeinsamen Prüfung.
+if ($PSBoundParameters.ContainsKey('Spielprotokoll') -or $PSBoundParameters.ContainsKey('Neustartprotokoll')) {  # ↳ Linux prüft das bestehende Protokoll ohne Windows-Start.
+    if ([Environment]::OSVersion.Platform -ne [PlatformID]::Unix -or -not $IsLinux -or $PSBoundParameters.Count -ne 1) { throw 'Die Protokollvorprüfung ist nur einzeln unter Linux möglich.' }  # ↳ Den Windows-Paketlauf niemals verkürzen.
+    if ($Spielprotokoll) {  # ↳ Der erste Start enthält alle Pflichtmarker.
+        $log = (Resolve-Path -LiteralPath $Spielprotokoll -ErrorAction Stop).ProviderPath  # ↳ Auch relative Pfade und Leerzeichen zulassen.
+        [void](Confirm-Abschluss $log $spielbeginn 'OK WEITENTAL')  # ↳ Nur einen regulär beendeten Lauf akzeptieren.
+        Confirm-Spielproben $log  # ↳ Dieselbe Liste wie für das Windows-Spiel anwenden.
+    } else {  # ↳ Der Neustart hat eine eigene Abschlussmeldung mit genauer Summe.
+        $log = (Resolve-Path -LiteralPath $Neustartprotokoll -ErrorAction Stop).ProviderPath  # ↳ Die zweite Aufzeichnung getrennt lesen.
+        Confirm-Abschluss $log $neustart 'OK WEITENTAL'  # ↳ Genau eine Übergabe und den richtigen Betrag verlangen.
+    }  # ↳ Ende der Linux-Vorprüfung.
+    return  # ↳ Die Vorprüfung bestätigt weder Paketlaufzeit noch Grafik oder Neustart.
+}  # ↳ Im normalen Modus bleibt die Paketprüfung vollständig.
 $exe = Join-Path $PSScriptRoot 'BloomAndProsper.exe'  # ↳ Setzt $exe auf Join-Path $PSScriptRoot…
 if (-not [IO.File]::Exists($exe)) {  # ↳ Prüft die Bedingung (-not [IO.File]::Exists($exe))
     throw 'Spieltest.ps1 muss im Spielordner neben BloomAndProsper.exe liegen.'  # ↳ Bricht mit 'Spieltest.ps1 muss im Spielordner neben… ab.
@@ -90,24 +143,7 @@ function Invoke-ValleyCheck([string]$Stage, [string[]]$Expected, [switch]$Resume
 
     if (-not [IO.File]::Exists($log)) { throw "Godot-Protokoll fehlt. $log" }  # ↳ Prüft die Bedingung (-not [IO.File]::Exists($log)) { throw…
     $prefix = if ($Render) { 'OK GRAFIK · ' } else { 'OK WEITENTAL' }  # ↳ Setzt $prefix auf if ($Render) { 'OK GRAFIK · ' }…
-    $markers = 0  # ↳ Setzt $markers auf 0
-    $observed = $null  # ↳ Setzt $observed auf $null
-    foreach ($path in @($log, $outPath, $errPath)) {  # ↳ Steuert die Schleife mit $path in @($log, $outPath, $errPath))
-        foreach ($line in [IO.File]::ReadLines($path, [Text.Encoding]::UTF8)) {  # ↳ Steuert die Schleife mit $line in [IO.File]::ReadLines($path…
-            if ($line -match '^\s*(?:FEHLER\b|(?:(?:SCRIPT|SHADER) )?ERROR:|Unhandled exception)') {  # ↳ Prüft die Bedingung ($line -match…
-                throw "Fehler im Protokoll. $path"  # ↳ Bricht mit "Fehler im Protokoll. $path" ab.
-            }  # ↳ Ende von Invoke-ValleyCheck
-            if ($path -eq $log -and $line.StartsWith($prefix, [StringComparison]::Ordinal)) {  # ↳ Prüft die Bedingung ($path -eq $log -and $line.StartsWith($prefix…
-                # Godot uses the local decimal separator when printing the amount.
-                if ([Array]::IndexOf($Expected, $line) -lt 0) {  # ↳ Prüft die Bedingung ([Array]::IndexOf($Expected, $line) -lt 0)
-                    throw "Unerwartete Abschlussmeldung. $log"  # ↳ Bricht mit "Unerwartete Abschlussmeldung. $log" ab.
-                }  # ↳ Ende von Invoke-ValleyCheck
-                $markers++  # ↳ Ergänzt Invoke-ValleyCheck um $markers++
-                $observed = $line  # ↳ Setzt $observed auf $line
-            }  # ↳ Ende von Invoke-ValleyCheck
-        }  # ↳ Ende von Invoke-ValleyCheck
-    }  # ↳ Ende von Invoke-ValleyCheck
-    if ($markers -ne 1) { throw "Genau eine passende Abschlussmeldung erwartet. $log" }  # ↳ Prüft die Bedingung ($markers -ne 1) { throw "Genau eine passende…
+    $observed = Confirm-Abschluss $log $Expected $prefix @($outPath, $errPath)  # ↳ Nur die Logdatei zählt, Fehler aller drei Ausgaben brechen ab.
     $runtime = @([IO.File]::ReadAllLines($log, [Text.Encoding]::UTF8) | Where-Object { $_ -like 'OK PAKETLAUFZEIT · *' })  # ↳ Setzt $runtime auf @([IO.File]::ReadAllLines($log…
     if ($runtime.Count -ne 1) { throw "Paketlaufzeit nicht bestätigt. $log" }  # ↳ Prüft die Bedingung ($runtime.Count -ne 1) { throw "Paketlaufzeit…
     Write-Output $runtime[0]  # ↳ Ergänzt Invoke-ValleyCheck um Write-Output $runtime[0]
@@ -121,31 +157,17 @@ function Invoke-ValleyCheck([string]$Stage, [string[]]$Expected, [switch]$Resume
         if (-not ($records -match 'OpenGL .*Compatibility')) { throw "Compatibility fehlt. $log" }  # ↳ Prüft die Bedingung (-not ($records -match 'OpenGL…
     }  # ↳ Ende von Invoke-ValleyCheck
     elseif (-not $Resume -and -not $Altstand) {  # ↳ Prüft die Bedingung (-not $Resume -and -not $Altstand)
-        $required = @('ABSATZWEGE', 'ÜBERBLICK', 'GEBOTE', 'KOMPOST', 'PLANBUCH', 'FRISCHE')  # ↳ Setzt $required auf @('ABSATZWEGE', 'ÜBERBLICK'…
-        $lines = [IO.File]::ReadAllLines($log, [Text.Encoding]::UTF8)  # ↳ Setzt $lines auf [IO.File]::ReadAllLines($log…
-        foreach ($name in $required) {  # ↳ Steuert die Schleife mit $name in $required)
-            $prefix = "OK $name · "  # ↳ Setzt $prefix auf "OK $name · "
-            $hits = 0  # ↳ Setzt $hits auf 0
-            foreach ($line in $lines) {  # ↳ Steuert die Schleife mit $line in $lines)
-                if ($line.StartsWith($prefix, [StringComparison]::Ordinal)) { $hits++ }  # ↳ Prüft die Bedingung ($line.StartsWith($prefix…
-            }  # ↳ Ende von Invoke-ValleyCheck
-            if ($hits -ne 1) { throw "Spielprobe $name fehlt oder ist doppelt. $log" }  # ↳ Prüft die Bedingung ($hits -ne 1) { throw "Spielprobe $name fehlt…
-        }  # ↳ Ende von Invoke-ValleyCheck
-        Write-Output 'Sechs Liefer- und Lagertests erfolgreich.'  # ↳ Ergänzt Invoke-ValleyCheck um Write-Output 'Sechs Liefer- und…
+        Confirm-Spielproben $log  # ↳ Dieselben Spielproben wie im Linux-Protokoll verlangen.
     }  # ↳ Ende von Invoke-ValleyCheck
     Write-Output $observed  # ↳ Ergänzt Invoke-ValleyCheck um Write-Output $observed
 }  # ↳ Ende von Invoke-ValleyCheck
 
-Invoke-ValleyCheck 'Spielbeginn' 'OK WEITENTAL · Klickfolge · Handstart · Brunnen · Garten · Markt · Speicherung auf dem Weg'  # ↳ Ergänzt Invoke-ValleyCheck um Invoke-ValleyCheck 'Spielbeginn'…
+Invoke-ValleyCheck 'Spielbeginn' $spielbeginn  # ↳ Ergänzt Invoke-ValleyCheck um Invoke-ValleyCheck 'Spielbeginn'…
 $save = Join-Path (Join-Path $root 'isolated') 'Tal-3.bloomtal'  # ↳ Setzt $save auf Join-Path (Join-Path $root…
 if (-not [IO.File]::Exists($save) -or [IO.FileInfo]::new($save).Length -eq 0) {  # ↳ Prüft die Bedingung (-not [IO.File]::Exists($save) -or…
     throw "Der Spielstand unterwegs fehlt. $save"  # ↳ Bricht mit "Der Spielstand unterwegs fehlt. $save" ab.
 }  # ↳ Ende von Invoke-ValleyCheck
-# Seed 263 aus Playthrough.cs. Verkauf einer Radieschenernte erhöht die Kasse von 32,00 auf 43,26 Euro.
-Invoke-ValleyCheck 'Neustart' @(  # ↳ Ergänzt Invoke-ValleyCheck um Invoke-ValleyCheck 'Neustart' @(
-    'OK WEITENTAL NEUSTART · Übergabe einmal · 43.26 €'  # ↳ Ergänzt Invoke-ValleyCheck um 'OK WEITENTAL NEUSTART · Übergabe…
-    'OK WEITENTAL NEUSTART · Übergabe einmal · 43,26 €'  # ↳ Ergänzt Invoke-ValleyCheck um 'OK WEITENTAL NEUSTART · Übergabe…
-) -Resume  # ↳ Ergänzt Invoke-ValleyCheck um ) -Resume
+Invoke-ValleyCheck 'Neustart' $neustart -Resume  # ↳ Beide lokalen Schreibweisen des Erlöses zulassen.
 Write-Output 'Beide Funktionstests erfolgreich.'  # ↳ Ergänzt Invoke-ValleyCheck um Write-Output 'Beide Funktionstests…
 
 if ($Grafik) {  # ↳ Prüft die Bedingung ($Grafik)

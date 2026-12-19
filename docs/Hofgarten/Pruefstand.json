@@ -1239,12 +1239,41 @@
       "supplement": [
         "Hofausbau-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "5e4a5491fef956c3a07effd5075ee3e84d522872f2133c384e80e9a3fbbe14e7",
+      "results": "2e373d7a31fe655bcbf19fd4de3dca4b32e416668dfba6f5cbbf5ec598cd47a6",
+      "supplement": [
+        "Vertragsbeleg-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "56e318e06b9ca35a9f8ff504e46e9fb7b7ff186f80a3d92097a220f79d458e4d",
+      "results": "c1c683a1e2bff7577bfcece416a8471fcb3216614f763fec7504a8c2bfcbf244",
+      "supplement": [
+        "Regalgruppen-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "5e4a5491fef956c3a07effd5075ee3e84d522872f2133c384e80e9a3fbbe14e7",
-  "results": "2e373d7a31fe655bcbf19fd4de3dca4b32e416668dfba6f5cbbf5ec598cd47a6",
+  "code": "366bcffd74aea0e91cf3a41e7bf0ee294e89e62b6cc5ce58989999d710d1ebc3",
+  "results": "72708f0895b186fb923fcd32f308d00343de04433294e42378f0380c74c4b759",
   "supplement": [
-    "Vertragsbeleg-Linux.txt"
-  ]
+    "Betriebsplanung-Linux.txt",
+    "Liefertermine-Linux.txt"
+  ],
+  "parallel": {
+    "Liefertermine-Linux.txt": {
+      "platform": "Linux",
+      "code": "edc51439359bfdaa2712f0867ad23f444177eb93d55cc8a9b33f94031f08ca74",
+      "results": "7833e0daf8cfeffc393f27f3681892b5d3274af1ce89b835d970ab2821bce64b"
+    },
+    "Betriebsplanung-Linux.txt": {
+      "platform": "Linux",
+      "code": "d484ac5a72d85decba5a4a673876efa9a120ba76fb671a52cf5568fa2005c54f",
+      "results": "f116c35f5d32893e812862a1cd3914955e283e79ebc253122ceb88df3649da70"
+    }
+  }
 }
