@@ -18,7 +18,7 @@
 
 - BP-046.02 und BP-103.05 · Die Bestäubung hängt vom Hofzustand ab. Auf großen Grundstücken die Verteilung von Nistplätzen und Flugzielen über mehrere Jahre beobachten. Die Flugbahn an Mauern und unter Dachüberständen im Spiel prüfen.
 
-- BP-015.01 und BP-021.02 · Kreiswege und freie Gebäudemitten reservieren weiterhin alle berührten Meterfelder. Übergänge zwischen schon vorhandenen Wegen und Radien sowie Eingänge an dicht bebauten Stellen in der Spielwelt prüfen.
+- BP-015.01, BP-021.02 und BP-022 · Gerade und kreisförmige Wege prüfen an freien Gebäuden den tatsächlich gezeichneten Rand. Kreuzungen, Rückbau und das Tempo der Figuren beziehen sich weiterhin auf Wegfelder. Im selben Feld lässt sich ein zweites Teilstück noch nicht ergänzen. Engstellen und Übergänge zur Markthalle mit Ladung prüfen.
 
 - BP-030.02 und BP-046.03 · Der Rundpinsel belegt Wiesenmeter. Eine Aussparung in einem Beet kann mehrere getrennt zu pflegende Teile erzeugen. Lange Ränder, hohe Auflösung, kleine Fenster und Erkennbarkeit des Radierers auf echter Hardware prüfen.
 

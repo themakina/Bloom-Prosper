@@ -296,6 +296,10 @@ LOG.update(Wurzelraum='Wurzelraum-Linux')  # ↳ Bindet die Wurzelprobe an den S
 PROBE_TYPES.update(Wurzelraum='Spiel')  # ↳ Die Probe versetzt eine Pflanze in der geöffneten Spielwelt.
 EVIDENCE.update(Wurzelraum='Wurzelraum, Platzsuche und Wuchs bei Nährstoffmangel unter Linux')  # ↳ Unterscheidet den Vergleich der Paare von der bisherigen Positionsprobe.
 
+LOG.update(Freibau='Freibau-Linux',Baukanten='Freibau-Linux')  # ↳ Ordnet Mausbedienung und geometrische Grenzproben demselben Spielstand zu.
+PROBE_TYPES.update(Freibau='Spiel',Baukanten='Kern')  # ↳ Unterscheidet den Durchlauf im Spiel von der Kernprüfung.
+EVIDENCE.update(Freibau='Bauen und Wege mit freien Mauspunkten im Linux-Spiel',Baukanten='Konturen, Zugang und Laden im Linux-Kern')  # ↳ Zeigt die Reichweite der beiden Belege im Register.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

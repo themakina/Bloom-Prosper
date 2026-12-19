@@ -264,6 +264,7 @@ docs/Weitental2/Tests31/Erntereife-Linux.txt	Referenz	Prüfprotokoll und Messdat
 docs/Weitental2/Tests31/Fachmarkt-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Fensterordnung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Flugraum-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Freibau-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Freigabe-1.1-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Freigabe-1.2-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Freigabe-1.3-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -638,6 +639,7 @@ native/Tal/ForecastPage.cs	Quelle	Godot-Client	Client	BP-071 BP-069	Quelltext	�
 native/Tal/ForecastPage.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/FreeBeds.cs	Quelle	Godot-Client	Client	BP-030 BP-031 BP-101 BP-035	Quelltext	–
 native/Tal/FreeBeds.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/FreeBuildChecks.cs	Quelle	Godot-Client	Clienttest	BP-014	Quelltext	–
 native/Tal/FreightChecks.cs	Quelle	Godot-Client	Clienttest	BP-064 BP-068	Quelltext	–
 native/Tal/FreightChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/FreightWindow.cs	Quelle	Godot-Client	Client	BP-064	Quelltext	–
@@ -1398,6 +1400,7 @@ native/TalCore/Opportunities.cs	Quelle	Hofsimulation	Kern	BP-137	Quelltext	–
 native/TalCore/Orchard.cs	Quelle	Hofsimulation	Kern	BP-034	Quelltext	–
 native/TalCore/Packaging.cs	Quelle	Hofsimulation	Kern	BP-073	Quelltext	–
 native/TalCore/Personal.psv	Quelle	Hofsimulation	Kern	BP-025 BP-024 BP-057 BP-064	UTF-8	–
+native/TalCore/Placement.cs	Quelle	Hofsimulation	Kern	BP-014	Quelltext	–
 native/TalCore/PlantAtlas.cs	Quelle	Hofsimulation	Katalog	BP-036 BP-035	Quelltext	–
 native/TalCore/PlantConsult.cs	Quelle	Hofsimulation	Kern	BP-032 BP-042 BP-080 BP-134	Quelltext	–
 native/TalCore/PlantGuidance.cs	Quelle	Hofsimulation	Kern	BP-032	Quelltext	–
@@ -1513,6 +1516,7 @@ native/TalTests/MorningTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-
 native/TalTests/OrchardTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-034	Quelltext	–
 native/TalTests/OverviewTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-106 BP-071 BP-025	Quelltext	–
 native/TalTests/PaletteTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-130	Quelltext	–
+native/TalTests/PlacementTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-014	Quelltext	–
 native/TalTests/PlayTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-032	Quelltext	–
 native/TalTests/PrecisionTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-130	Quelltext	–
 native/TalTests/PriceTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-069	Quelltext	–
