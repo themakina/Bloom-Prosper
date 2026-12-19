@@ -1,17 +1,17 @@
 # Registerprüfung · 1.3.0.0 · 2026-12-18
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...342829034db5595043a787fcff2ba8d692409669aeefaf43b9cfc188c8d6886c) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/8436eba23c673fb515fea3cc1defdcf4745a4ddef055280c9e9b29d8a67e2ea1) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.3.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...f1c48b5f51779fa46636fd6f669d22d4f7e96ca83893754eab213cb0ed957222) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/557d84809609780a725f32e51fe97545d79fd2ea48d7a03705549d4b74d8a976) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.3.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 477 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 1.2.0.0 | 1.3.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 7680 |
-| Eigene Unterfunktions-IDs | 168 | 323 |
-| Themen mit eigener Untergliederung | 59 | 73 |
+| Roslyn-Einträge | 4231 | 7688 |
+| Eigene Unterfunktions-IDs | 168 | 325 |
+| Themen mit eigener Untergliederung | 59 | 75 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 646, neu 3559, nicht zugeordnet 3, verschoben und geändert 11, Überarbeitet 51. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 650, neu 3567, nicht zugeordnet 3, verschoben und geändert 11, Überarbeitet 51. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -20,7 +20,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
 | Hud | 396 / 777 | 92 | 123 / 169 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 1344 | 112 | 95 / 222 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Valley | 551 / 1345 | 112 | 95 / 222 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 137 | 17 | 45 / 60 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -39,6 +39,8 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 10. **BP-121 · Dauerhafter Mechanik-Audit** · Die weiteren Themen fachlich teilen, ältere Belege neu bewerten und die noch offenen Bedienwege einzeln durchspielen.
 
 ## Befunde und Grenzen
+
+- BP-023, BP-036, BP-065.16, BP-115.05 und BP-139.01 · [Sortiment und Tagesabschluss](https://github.com/themakina/Bloom-Prosper/blob/557d84809609780a725f32e51fe97545d79fd2ea48d7a03705549d4b74d8a976/docs/Weitental2/Tests31/Sortiment-Linux.txt) · 905 Karten, 205 mit Spielbezug. Zwei neue Werkzeuge, sechs Gegenproben zu Tagesfragen für BP-080.03 und BP-086.01. Der Sortimentsabgleich erteilt keine fachliche Freigabe für Pflanzenprofile.
 
 - BP-081.01, BP-081.03, BP-084.01, BP-115.03 und BP-066.07 · [Benchmark und Aufträge](https://github.com/themakina/Bloom-Prosper/blob/8436eba23c673fb515fea3cc1defdcf4745a4ddef055280c9e9b29d8a67e2ea1/docs/Weitental2/Tests31/Geraeteprofil-Linux.txt) · Die Geräteprobe prüft die Reaktionszeit. Zwei fachliche Referenzen prüfen Folgen. Die Preisbindung gilt ab Ausgabe oder Laden. Doppelte Arbeit am Beet ist von unterschiedlichen Stallaufgaben getrennt.
 

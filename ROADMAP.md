@@ -178,27 +178,29 @@ Berats Auftrag „Ressourcen, Artenvielfalt und funktionale Spielintegration“ 
 
 **Vorhandenes Gerüst.** Jede Ressource ist eine Karte in `Valley.Library` (`native/TalCore/BloomContent.cs`, Daten in `native/TalCore/Inhalte/*.json`, Pflanzennamen in `native/TalCore/Flora/Namen.psv`) mit Verweisen, Abhängigkeiten, Quelle und Stand. Die zehn Stände in `BloomContent.Stages` decken sieben der acht Zustände aus dem Auftrag ab: Katalogisiert, Fachlich überprüft (fachliches Profil), Datenstruktur vollständig, Simulationslogik integriert, Grafisch umgesetzt, Spielerisch nutzbar und Getestet (funktional geprüft). Das Ressourcenregister (`native/TalCore/ResourceRegister.cs`, BP-115.05) baut auf diesen Karten auf und legt kein zweites Register an. „Vollständig integriert“ ist dort eine spielbare Karte mit Beleg ohne offene Lücke. Eine Ware braucht dazu eine Herkunft (Anbau, Hofküche, Tierhaltung oder Teich) und einen Absatz (Markt, Abnehmer oder Verarbeitung). „Spielerisch nutzbar“ setzt heute nur `BloomContent.Live`.
 
-**Integrationsquote.** `OK RESSOURCENREGISTER` im Kernlauf zählt 570 Karten in 32 Gruppen, davon 203 spielbar, also 35 Prozent, und 17 vollständig integriert. Alle 57 Waren des Spiels haben Herkunft und Absatz, 10 Waren stehen nur im Katalog. Die Seiten unter `docs/BloomContent/` sind ein eingefrorener Stand von 0.2.0.23 und gehören zum Freigabenachweis (`native/Tools/freigabe.py` liest `Katalog.json`). Sie werden deshalb nicht neu erzeugt, die Zahlen hier stammen aus dem Kern.
+**In Entwicklung** · Der [Sortimentsabgleich](docs/Entwicklung/Kataloge.md#sortimentsabgleich) umfasst Pflanzen, Saatgut, Handgeräte, Baustoffe und Mietgeräte. Anbau, Materialeinsatz und Vermietung benötigen jeweils eigene Fachproben. Gießbrause und Baumsäge sind nach dem Entladen verwendbar.
+
+**Integrationsquote.** `OK RESSOURCENREGISTER` im Kernlauf zählt 905 Karten in 32 Gruppen, davon 205 mit Spielbezug, also rund 23 Prozent, und 17 vollständig integriert. Alle 57 Waren des Spiels haben Herkunft und Absatz, 10 Waren stehen nur im Katalog. Die Seiten unter `docs/BloomContent/` sind ein eingefrorener Stand von 0.2.0.23 und gehören zum Freigabenachweis (`native/Tools/freigabe.py` liest `Katalog.json`). Sie werden deshalb nicht neu erzeugt, die Zahlen hier stammen aus dem Kern.
 
 | Gruppe | Karten | spielbar | nur katalogisiert (Auswahl) |
 |---|---:|---:|---|
-| Waren und Produkte | 65 | 55 | Schurwolle, Wollgarn, Blütenhonig, Bienenwachs, Stabkerze, Ziegenmilch, Ziegenfrischkäse, Wiesenstrauß, Weidenruten, Weidenkorb |
-| Pflanzenarten | 223 | 36 | 187 Namen ohne Anbauprofil, darunter Chili, Paprika, Rose, Löwenzahn, Heidelbeere, Aubergine, Artischocke |
-| Saatgut und Pflanzmaterial | 40 | 31 | Edelreis, Apfelunterlage, Saatband, Pflanzkartoffel, Blühsaum-Mischung, Beerensteckling, Blumenzwiebel |
-| Rezepte | 20 | 16 | Wolle verspinnen, Kerze ziehen, Frischkäse herstellen, Korb flechten |
+| Waren und Produkte | 67 | 57 | Schurwolle, Wollgarn, Blütenhonig, Bienenwachs, Stabkerze, Ziegenmilch, Ziegenfrischkäse, Wiesenstrauß, Weidenruten, Weidenkorb |
+| Pflanzenarten | 331 | 36 | 295 Namen ohne Anbauprofil, darunter Chili, Paprika, Rose, Löwenzahn, Heidelbeere, Aubergine, Artischocke |
+| Saatgut und Pflanzmaterial | 48 | 31 | Edelreis, Apfelunterlage, Saatband, Pflanzkartoffel, Blühsaum-Mischung, Beerensteckling, Blumenzwiebel |
+| Rezepte | 22 | 18 | Wolle verspinnen, Kerze ziehen, Frischkäse herstellen, Korb flechten |
 | Gebäudetypen | 22 | 14 | Offenstall, Maschinenhalle, Kühlhaus, Mosterei, Folientunnel |
-| Handwerkzeuge und Geräte | 13 | 9 | Bypass-Schere, Obstbaumleiter, Plattformwaage, Bodenfeuchtemesser |
-| Pflanzensorten | 9 | 9 | |
-| Infrastruktur | 15 | 6 | Tropfschlauch, Bodenfühler, Weidetränke, Batteriespeicher |
+| Handwerkzeuge und Geräte | 33 | 11 | Bypass-Schere, Obstbaumleiter, Plattformwaage, Bodenfeuchtemesser |
+| Pflanzensorten | 157 | 9 | 148 Saatgutnamen, darunter Vertus 2 und Vittoria |
+| Infrastruktur | 23 | 6 | Tropfschlauch, Bodenfühler, Weidetränke, Batteriespeicher |
 | Dekoration und Landschaft | 12 | 4 | Feldhecke, Trockenmauer, Nisthilfe für Wildbienen, Starenkasten, Pflanzkübel |
 | Unternehmenstypen | 9 | 4 | Bäckerei, Agrarlabor, Kühlspedition, Baumschule |
-| Gebäudemodule | 8 | 4 | Traufrinne, Holzfassade, Streifenfundament, Laderampe |
+| Gebäudemodule | 18 | 4 | Traufrinne, Holzfassade, Streifenfundament, Laderampe |
 | Verpackungen | 8 | 3 | Erntekiste, Versandkarton, Kartoffelsack, Mehrwegflasche |
-| Materialien und Oberflächen | 8 | 3 | Ortbeton, Klinker, Wellpappe, Sackleinen |
+| Materialien und Oberflächen | 20 | 3 | Ortbeton, Klinker, Wellpappe, Sackleinen |
 | Nutz- und Haustiere | 8 | 3 | Hausziege, Hausrind, Hausschaf, Hofhund, Honigbiene (spielbar: Haushuhn, Karpfen, Schleie) |
-| Betriebsmittel | 7 | 1 | Wiesenheu, Mineraldünger, Holzhäcksel, Anzuchtsubstrat, Pflanzpfahl, Diesel (spielbar: Reifkompost) |
-| Dienstleistungen und Verträge | 6 | 1 | Standplatzmiete, Leergutrücknahme, Herkunftsprüfung, Bodenanalyse |
-| 16 weitere Gruppen | 93 | 0 | Forschung, Möbel, Pilze, Ereignisse, Berufe, Anbaugeräte, Maschinen, Regionen, Wildtiere und Bodenleben, Arbeitskleidung, Krankheiten und Schädlinge, Gartenstile, Personen, Tierrassen, Ton und Animation, Flechten |
+| Betriebsmittel | 18 | 1 | Wiesenheu, Mineraldünger, Holzhäcksel, Anzuchtsubstrat, Pflanzpfahl, Diesel (spielbar: Reifkompost) |
+| Dienstleistungen und Verträge | 12 | 1 | Standplatzmiete, Leergutrücknahme, Herkunftsprüfung, Bodenanalyse |
+| 16 weitere Gruppen | 97 | 0 | Forschung, Möbel, Pilze, Ereignisse, Berufe, Anbaugeräte, Maschinen, Regionen, Wildtiere und Bodenleben, Arbeitskleidung, Krankheiten und Schädlinge, Gartenstile, Personen, Tierrassen, Ton und Animation, Flechten |
 
 Der Katalog unterschätzt einzelne Karten: Blütenfrost (Krankheiten und Schädlinge) und Spätfrostwarnung (Ereignisse) wirken seit der Spätfrostkette (BP-103.12) im Spiel, ihre Karten stehen aber auf „Katalogisiert“. Die 96 Topfpflanzen aus `native/TalCore/Gartencenter.json` (darunter Rose, Pflaume, Heidelbeere, Lavendel) sind Ware des Gartencenters und keine eigenen Karten.
 

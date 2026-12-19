@@ -2,6 +2,10 @@
 
 [Master](MASTER_CONCEPT.md) · [Auftrag mit allen 15 Abschnitten](BOTANIK_AUFTRAG.md) · [Namens- und Quellenverzeichnis](Pflanzenbestand.tsv) · [Probeläufe](TESTING.md) · [Anforderungsregister](../../FEATURE_REGISTRY.md)
 
+## Arten, Kulturformen und Sorten
+
+**In Entwicklung auf main** · Das Buch umfasst 340 Namen, darunter 331 Pflanzenbegriffe, acht Pilze und eine Flechte. Die 108 Ergänzungen ab FL-233 unterscheiden Arten und Kulturformen. So findest du Blumenkohl und Wirsing getrennt, obwohl beide zu *Brassica oleracea* gehören. Über [Sorten im Hofatlas](SPIELTIPPS.md#welche-sorten-kann-ich-anbauen) siehst du, was bereits spielbar ist. Ein Handelsname allein belegt weder Anbauwerte noch die Eignung zum Verzehr.
+
 ## Die Obstwiese
 
 Die [vier Varianten des Kulturapfels](../Entwicklung/Kataloge.md) erweitern den früheren allgemeinen Baum. Diese Sorten erscheinen im Hofatlas und ändern die 231 historischen Namensbegriffe des Pflanzenbuchs nicht. Gleiche Sorten teilen sich keinen Fremdpollenbonus. Bramley kann ihn erhalten. Der Abstand allein entscheidet den Bonus nicht. Bei der Wahl zählen auch Alter, Lagerdauer, mögliche Frischverkäufe und die freie Küche. Die Daten bilden spielerische Zeiträume ab. Weitere Unterlagen, Krankheitsdruck, Insektenflug, individuelle Veredelung und regionale Bewährung bleiben Forschungs- und Ausbauaufgaben.

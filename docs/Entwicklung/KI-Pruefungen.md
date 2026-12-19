@@ -74,6 +74,10 @@ Vor jedem Dienststart den Dateicache älterer Modelldateien leeren, sonst zählt
 
 Die Probe spielt zehn Klicks mit einem kontrollierten Dienst durch. Nach einer ungültigen oder verspäteten Antwort entsteht kein Auftrag. Eine gültige Wahl markiert nur einen Vorschlag. Bei ausbleibender Antwort zeichnet das Spiel fünf Bilder während der Zeitgrenze. Danach lässt sich die Wassermenge manuell ändern und das Fenster ohne Buchung schließen. Die beobachteten Bildzeiten gelten ausschließlich für diese Softwaregrafik. Ein echtes Modell wurde dabei nicht geladen.
 
+## Tagesentscheidung nach einem Ausfall
+
+Unter paralleler Last erreichte eine Rückfrage das Zeitlimit. Nach dem Laden kam dieselbe Tagesfrage erneut. Der [Folgetest](../Weitental2/Tests31/Sortiment-Linux.txt) stellt Zeitlimit, Dienstausfall und ungültige Auswahl für Nachfrage und Nachbarplan nach. Ein gültiger Tagesauftrag schließt die schon gebuchte Kernentscheidung mit der vorhandenen Markierung ab. Ein anderer Hof, die Vorschau oder eine überholte Anfrage dürfen das nicht. Die Steuerung von Ausflügen bleibt davon getrennt.
+
 ## Benchmark im Gerätefenster
 
 **In Entwicklung** · In **Esc → Bloom Intelligence → Lokales Modell** den laufenden lokalen Dienst einstellen, Anfragen erlauben, **Geräteprofil speichern** und **Benchmark starten**. Die Option **Test abbrechen** beendet die Probe. Beim Profilwechsel, Tabwechsel oder Schließen verfällt das Ergebnis. Weder Modell noch Spielregeln werden automatisch gewechselt.

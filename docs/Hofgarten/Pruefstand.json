@@ -1175,12 +1175,20 @@
       "supplement": [
         "Werkzeugstand-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "342829034db5595043a787fcff2ba8d692409669aeefaf43b9cfc188c8d6886c",
+      "results": "8436eba23c673fb515fea3cc1defdcf4745a4ddef055280c9e9b29d8a67e2ea1",
+      "supplement": [
+        "Geraeteprofil-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "342829034db5595043a787fcff2ba8d692409669aeefaf43b9cfc188c8d6886c",
-  "results": "8436eba23c673fb515fea3cc1defdcf4745a4ddef055280c9e9b29d8a67e2ea1",
+  "code": "f1c48b5f51779fa46636fd6f669d22d4f7e96ca83893754eab213cb0ed957222",
+  "results": "557d84809609780a725f32e51fe97545d79fd2ea48d7a03705549d4b74d8a976",
   "supplement": [
-    "Geraeteprofil-Linux.txt"
+    "Sortiment-Linux.txt"
   ]
 }
