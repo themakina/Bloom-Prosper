@@ -1,9 +1,9 @@
-name: Register, Hilfe und Bestand für den Wurzelraum unabhängig prüfen
+name: Abgenommenes Register für den Wurzelraum auf dem Arbeitszweig sichern
 on:
   push:
     branches: [codex/register-13]
 permissions:
-  contents: read
+  contents: write
 jobs:
   register:
     if: github.repository == 'themakina/Bloom-Prosper'
@@ -15,6 +15,7 @@ jobs:
     env:
       STAND: '34fb347596400fbf317b67201d3ad71507b689d424ad8f89f58b5fdb7fa82bb5'
       EINGABE: 'b408b14d46e10be79e11b89624da37ba784a901d2a5b202dca9f31b2ecab2196'
+      SOLL: '08893869534a25455ef5e7823de6ad3d06eb67f9585333ff8f5ced415306121c'
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
     steps:
       - name: Geprüften Spielstand mit vollständiger Historie holen
@@ -61,17 +62,25 @@ jobs:
           python3 -B native/Tools/Betriebsvergleich/bericht.py --check
           git diff --exit-code
           test "$(git write-tree)" = "$(cat ../baum.txt)"
-      - name: Aktuellen Spielcode mit dem Ausgangsstand abgleichen
+      - name: Bestätigtes Register auf dem Prüfzweig sichern
         working-directory: src
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          python3 -B native/Tools/bestand.py --base cd2f0048f571bc27a68aa2fb54b77ba0803bc995ca7dc1acbd446c73d2d9d8ac --head 4dc047ff5b0e789bf956e0d9a2da09648a38cdc082517438b195f00dd7a44196 --out "$RUNNER_TEMP/Bestand"
-          git diff --binary --full-index "$EINGABE" "$(git write-tree)" > ../register-ausgaben.diff
+          test "$(git write-tree)" = "$SOLL"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Wurzelraum, Platzsuche und Einzelwachstum mit Spielhilfe und Prüfstand belegen"
+          test "$(git rev-parse HEAD^{tree})" = "$SOLL"
+          git log -1 --format='%H %T %P %ct'
+          test "$(git rev-parse HEAD^)" = "$STAND"
+          git bundle create ../Register.bundle HEAD "^$STAND"
+          git bundle verify ../Register.bundle
+          gh auth setup-git
+          git push origin HEAD:refs/heads/codex/wurzelraum-im-beet
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: Ausgaben
-          path: |
-            register-ausgaben.diff
-            baum.txt
+          name: Register
+          path: Register.bundle
           if-no-files-found: error
           retention-days: 1
