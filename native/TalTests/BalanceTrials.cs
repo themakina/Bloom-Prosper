@@ -12,7 +12,8 @@ internal static class BalanceTrials  // ↳ Definiert die Klasse BalanceTrials
 {  // ↳ Beginn von BalanceTrials
     public sealed record Pace(uint Seed,int FirstSale,decimal Week1,decimal Week2,decimal Season1,decimal Season2,  // ↳ Definiert den Datensatz Pace
         int Upgrade,int Beds,int Harvests,int Sold,int Lost,int Stalled,decimal Minimum,decimal End,int WorkMinutes,int LatestEnd,int WeatherLost,int Parcels=0,decimal LandSpent=0,int AllLand=0,int Units=0,long Neighbours=0,int Revised=0,int GoalsDone=0,int AllGoals=0,int Idle=0,decimal Unspent=0,  // ↳ Erfasst Zeit, Geld, Mengen und Ziele derselben Welt.
-        decimal[]? Turnover=null,int Spoiled=0,int Glass=0,int Points=0,int Rank=0,decimal GlassSpent=0);  // ↳ Vergleicht Jahresumsätze, Verluste, Häuser und Ansehen.
+        decimal[]? Turnover=null,int Spoiled=0,int Glass=0,int Points=0,int Rank=0,decimal GlassSpent=0,  // ↳ Behält die bisherigen Kennzahlen der Ausbauprobe bei.
+        int Stock=0,int PartSales=0,int PartUnits=0,decimal PartRevenue=0);  // ↳ Erfasst den Restbestand sowie Zahl, Menge und Umsatz der Teilverkäufe.
 
     // World decisions in the mode "Täglich automatisch" (Bloom Economy, World, Dynamics). world 1: the core decides
     // every morning, as without a model. world 2: a stand-in for a local model that picks against the player wherever
@@ -34,7 +35,7 @@ internal static class BalanceTrials  // ↳ Definiert die Klasse BalanceTrials
 
     // expand: the player also buys the cheapest adjacent parcel whenever 40 € stay in the till afterwards.
     // careless: the player waters only every second day and never weeds or feeds the beds.
-    public static Pace Play(uint seed,int days=56,int maxBeds=8,Action<Valley>? setup=null,bool expand=false,bool careless=false,int world=0,bool grow=false,bool glass=false){  // ↳ Simuliert die gewählte Strategie ohne zusätzliche Spielregeln.
+    public static Pace Play(uint seed,int days=56,int maxBeds=8,Action<Valley>? setup=null,bool expand=false,bool careless=false,int world=0,bool grow=false,bool glass=false,bool allowParts=false){  // ↳ Simuliert die gewählte Strategie ohne zusätzliche Spielregeln.
         grow|=glass;expand|=grow;  // ↳ Ausbau schließt Wachstum und den Kauf angrenzender Parzellen ein.
         var v=Valley.Create(seed);  // ↳ Initialisiert v mit Valley.Create(seed)
         setup?.Invoke(v);  // ↳ Setzt Play fort
@@ -87,6 +88,7 @@ internal static class BalanceTrials  // ↳ Definiert die Klasse BalanceTrials
             return (double)(g.Base*g.Yield*g.Cycles-g.Seed)/Math.Max(1,span);  // ↳ Liefert (double)(g.Base*g.Yield*g.Cycles-g.Seed…
         }  // ↳ Ende von PerDay
         Dig();Dig();  // ↳ Ruft Dig auf
+        int partSales=0,partUnits=0;decimal partRevenue=0;  // ↳ Trennt tatsächlich abgeschlossene Teilverkäufe vom gesamten Absatz.
         int firstSale=0,upgrade=0,harvests=0,sold=0,stalled=0;  // ↳ Legt firstSale, upgrade, harvests, sold, stalled vom Typ int an
         decimal w1=0,w2=0,s1=0,s2=0,minimum=v.F.Money,landSpent=0;  // ↳ Legt w1, w2, s1, s2, minimum, landSpent vom Typ decimal an
         int parcels=0,allLand=0;  // ↳ Legt parcels, allLand vom Typ int an
@@ -141,8 +143,25 @@ internal static class BalanceTrials  // ↳ Definiert die Klasse BalanceTrials
             }  // ↳ Ende von Zählschleife
             foreach(var lot in v.S.Lots.ToArray()){  // ↳ Verarbeitet jedes lot aus v.S.Lots.ToArray()
                 var offer=v.Offer(v.Market.Id,lot.K,lot.Q,lot.N);  // ↳ Initialisiert offer mit v.Offer(v.Market.Id,lot.K,lot.Q,lot.N)
-                int before=v.Stock;  // ↳ Ein Angebot kann kleiner als die ursprüngliche Charge sein.
-                if(offer!=null&&Try(v.Ship(offer)))sold+=before-v.Stock;  // ↳ Zählt den tatsächlichen Abgang.
+                if(offer!=null){  // ↳ Bei einem regulären Angebot handeln beide Varianten gleich.
+                    int before=v.Stock;  // ↳ Die Marktmenge kann kleiner als die ursprüngliche Charge sein.
+                    if(Try(v.Ship(offer)))sold+=before-v.Stock;  // ↳ Zählt den tatsächlichen Abgang.
+                    continue;  // ↳ Keine zweite Fahrt für denselben Listeneintrag einplanen.
+                }  // ↳ Ende des bisherigen Verkaufswegs.
+                if(!allowParts||lot.N<2)continue;  // ↳ Die Gegenprobe ändert nur den Umgang mit abgelehnten Mehrstückangeboten.
+                int free=v.FreeForSale(lot.K,lot.Q);  // ↳ Abgänge aus vorherigen Fahrten derselben Güte berücksichtigen.
+                int wanted=Math.Min(lot.N,Math.Min(free,v.TransportLimit(false)));  // ↳ Wie im Verkaufsfenster auf freie Menge und Traglast begrenzen.
+                decimal budget=v.Buyers.Max(a=>a.Wallet);  // ↳ Es muss ein einzelner Haushalt bezahlen können.
+                if(wanted<2||v.Game.Value(lot.K,lot.Q,wanted)<=budget)continue;  // ↳ Keine Teilfahrt bei anderem Ablehnungsgrund.
+                int count=wanted-1;  // ↳ Die größtmögliche Teilmenge unabhängig von der Anzeige von oben suchen.
+                while(count>0&&v.Game.Value(lot.K,lot.Q,count)>budget)count--;  // ↳ Die Preisstaffel bei jeder Menge neu anwenden.
+                if(count==0||v.Offer(v.Market.Id,lot.K,lot.Q,count) is not {} part)continue;  // ↳ Auch Weg und Käufer müssen tatsächlich verfügbar sein.
+                var buyer=v.S.People[part.Buyer];  // ↳ Das Gegenkonto der konkreten Abnahme verfolgen.
+                decimal cash=v.F.Money,wallet=buyer.Wallet;  // ↳ Beide Geldbestände unmittelbar vor der Fahrt sichern.
+                Require(part.Units==count&&Try(v.Ship(part)),"Teilmenge zum Markt bringen");  // ↳ Verwendet die reguläre Freigabe und wartet die Übergabe ab.
+                Require(v.FreeForSale(lot.K,lot.Q)==free-count&&v.F.Money==cash+part.Price&&  // ↳ Die übrige Ware muss frei bleiben und der Erlös eingehen.
+                    buyer.Wallet==wallet-part.Price,"Teilmenge, Rest und Gegenkonto");  // ↳ Prüft die Zahlung unabhängig von der Hofkasse.
+                sold+=count;partSales++;partUnits+=count;partRevenue+=part.Price;  // ↳ Erst nach erfolgter Übergabe erfassen.
             }  // ↳ Ende von Schleife über v.S.Lots.ToArray()
             if(firstSale==0&&v.F.Log.Gain>0)firstSale=day;  // ↳ Setzt firstSale auf day, falls firstSale==0&&v.F.Log.Gain>0
             if(expand&&v.F.Day==day&&v.S.Land.Where(p=>p.Owner==-1&&v.Adjacent(p)).OrderBy(v.LandPrice).FirstOrDefault() is {} plot&&  // ↳ Führt den Zweig aus, wenn expand&&v.F.Day==day&&v.S.Land.Where(p…
@@ -195,7 +214,7 @@ internal static class BalanceTrials  // ↳ Definiert die Klasse BalanceTrials
         return new(seed,firstSale,w1,w2,s1,s2,upgrade,beds.Count,harvests,sold,v.S.Flow?.Lost??0,stalled,minimum,v.F.Money,  // ↳ Liefert eine neue Instanz mit (seed,firstSale,w1,w2,s1,s2,upgrade,beds…
             order.Length==0?0:order[order.Length/2]-420,order.Length==0?0:order[^1],weather,parcels,landSpent,allLand,  // ↳ Übergibt order.Length==0?0:order[order.Length/2…
             v.Diary.Picks.Values.Sum(x=>x.Units),v.Neighbours.Sum(f=>f.Units),revised,goalsDone+parcels,allGoals,idle,v.F.Money,  // ↳ Verknüpft die Erntemengen mit dem erreichten Ausbau.
-            turnover,v.S.Spoiled,houses.Count,fame.Points,fame.Rank,glassSpent);  // ↳ Übernimmt die Messwerte für den Vergleich der Varianten.
+            turnover,v.S.Spoiled,houses.Count,fame.Points,fame.Rank,glassSpent,v.Stock,partSales,partUnits,partRevenue);  // ↳ Übernimmt die Messwerte für den Vergleich der Varianten.
     }  // ↳ Ende von Play
 
     // Variants change only the starting state of the probe, never the game rules.
@@ -208,6 +227,29 @@ internal static class BalanceTrials  // ↳ Definiert die Klasse BalanceTrials
         ("Talgeschehen",null,false,false,1),  // ↳ Ergänzt das Feld Variants
         ("Talgeschehen mit Gegenmodell",null,false,false,2),  // ↳ Ergänzt das Feld Variants
     ];  // ↳ Ergänzt das Feld Variants
+    static uint WorldSeed(int index)=>unchecked(263u+2654435761u*(uint)index);  // ↳ Nutzt in allen Reihen dieselbe reproduzierbare Weltfolge.
+    public static void CompareParts(int worlds,int days){  // ↳ Misst nur das Ausbaupaar, ohne die reguläre Balanceprobe zu verlängern.
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(worlds);  // ↳ Eine leere Reihe kann keine Wirkung belegen.
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(days);  // ↳ Mindestens einen Spieltag beobachten.
+        int sales=0,units=0,less=0,equal=0;  // ↳ Vergleicht die Richtung des Verderbs paarweise je Welt.
+        string Summary(Pace p)=>  // ↳ Getrennte Endwerte zeigen auch spätere Folgen unterschiedlicher Investitionen.
+            $"{p.Glass} Häuser für {p.GlassSpent:F2} € · {p.Units} geerntet · {p.Sold} verkauft · {p.Spoiled} verdorben · {p.Stock} Rest"+  // ↳ Alle Einheiten müssen am Ende erklärt sein.
+            $" · Umsatz {p.Turnover!.Sum():F2} € · Kasse {p.End:F2} € · Arbeit {p.WorkMinutes} min pro Tag im Median";  // ↳ Umsätze nicht mit der Kasse gleichsetzen.
+        for(int i=0;i<worlds;i++){  // ↳ Beide Strategien nacheinander am gleichen Startwert spielen.
+            uint seed=WorldSeed(i);byte[] start=[];  // ↳ Nur die Ausgangslage des aktuellen Paares vorhalten.
+            var full=Play(seed,days,setup:v=>start=ValleyStore.Encode(v),glass:true);  // ↳ Zuerst die bisherige Ausbauvariante messen.
+            var split=Play(seed,days,setup:v=>{  // ↳ Bis zur ersten bewussten Teilfreigabe gilt dieselbe Strategie.
+                if(!start.SequenceEqual(ValleyStore.Encode(v)))throw new InvalidOperationException($"Abweichender Start {seed}");  // ↳ Die Ausgangslage bytegenau prüfen.
+            },glass:true,allowParts:true);  // ↳ Nur die zweite Spielweise nimmt kleinere Marktangebote an.
+            if(split.PartSales==0&&(!full.Turnover!.SequenceEqual(split.Turnover!)||  // ↳ Ohne Eingriff müssen alle Jahresumsätze centgenau übereinstimmen.
+                full!=(split with{Turnover=full.Turnover})))throw new InvalidOperationException($"Abweichung ohne Teilverkauf {seed}");  // ↳ Vergleicht auch alle übrigen Kennzahlen, unabhängig von der Textausgabe.
+            sales+=split.PartSales;units+=split.PartUnits;  // ↳ Die Zahl realer Übergaben und Stücke getrennt zählen.
+            if(split.Spoiled<full.Spoiled)less++;else if(split.Spoiled==full.Spoiled)equal++;  // ↳ Auch unveränderten oder höheren Verderb zulassen.
+            Console.WriteLine($"AUSBAU {seed} · {days} Tage · {Summary(full)}");  // ↳ Gibt die Referenz für diese Welt aus.
+            Console.WriteLine($"TEILMENGEN {seed} · {split.PartSales} Teilverkäufe mit {split.PartUnits} Stück für {split.PartRevenue:F2} € · {Summary(split)}");  // ↳ Der Teilumsatz ist im Gesamtumsatz enthalten.
+        }  // ↳ Ende der paarweisen Messung.
+        Console.WriteLine($"OK AUSBAUVERGLEICH · {worlds} {(worlds==1?"Welt":"Welten")} · {sales} Teilverkäufe mit {units} Stück · Verderb in {less} geringer, {equal} gleich, {worlds-less-equal} höher");  // ↳ Vermeidet die Behauptung, Teilverkäufe würden stets weniger Verderb bewirken.
+    }  // ↳ Ende der Teilmengenprobe.
     public static void Run(int worlds,int days){  // ↳ Definiert die Aktion Run
         foreach(var (name,setup,expand,careless,world) in Variants)Run(worlds,days,name,setup,expand,careless,world);  // ↳ Setzt Run fort
         Run(worlds,days,"Wachstum",null,true,false,0,true);  // ↳ Ruft Run auf
@@ -216,7 +258,7 @@ internal static class BalanceTrials  // ↳ Definiert die Klasse BalanceTrials
     static void Run(int worlds,int days,string variant,Action<Valley>? setup,bool expand,bool careless,int world,bool grow=false,bool glass=false){  // ↳ Führt jede Variante mit denselben Startwerten aus.
         var all=new List<Pace>();  // ↳ Initialisiert all mit ein neues Objekt vom Typ List<Pace>
         for(int s=0;s<worlds;s++){  // ↳ Wiederholt den Schritt, solange s<worlds
-            uint seed=unchecked(263u+2654435761u*(uint)s);  // ↳ Initialisiert seed mit unchecked(263u+2654435761u*(uint)s)
+            uint seed=WorldSeed(s);  // ↳ Startet aus derselben Weltfolge wie der Teilmengenvergleich.
             var p=Play(seed,days,8,setup,expand,careless,world,grow,glass);all.Add(p);  // ↳ Spielt die gewählte Strategie bis zum Messende.
         }  // ↳ Ende von Zählschleife
         static string Clock(int m)=>$"{m/60}:{m%60:00}";  // ↳ Definiert die lokale Funktion Clock

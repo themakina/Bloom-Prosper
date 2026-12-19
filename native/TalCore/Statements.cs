@@ -13,6 +13,8 @@ public sealed record ProductResult(string K,string Name,int Sold,decimal Revenue
     public decimal UnitCost=>Sold==0?0:Euro.Round((Cost+Wage)/Sold);  // ↳ UnitCost liefert je nach Sold==0 entweder 0 oder Euro.Round((Cost…
     public decimal UnitMargin=>Sold==0?0:Euro.Round(Margin/Sold);  // ↳ UnitMargin liefert je nach Sold==0 entweder 0 oder Euro.Round…
     public int Percent=>Revenue<=0?0:(int)Math.Round(Margin*100/Revenue);  // ↳ Percent liefert je nach Revenue<=0 entweder 0 oder (int)Math.Round…
+    public long SoldOrSpoiled=>(long)Sold+Lost;  // ↳ Nur Verkäufe und abgelaufene Chargen im Buchungszeitraum bilden die Bezugsmenge.
+    public decimal? SpoilagePercent=>SoldOrSpoiled==0?null:decimal.Round(100m*Lost/SoldOrSpoiled,1,MidpointRounding.AwayFromZero);  // ↳ Ohne passende Buchung ist die Quote nicht berechenbar.
     public bool Active=>Sold>0||Lost>0||Own>0||Revenue>0||Loss>0;  // ↳ Active liefert Sold>0||Lost>0||Own>0||Revenue>0||Loss>0
 }  // ↳ Ende von ProductResult
 public sealed record EarningsReport(int From,int To,decimal Revenue,decimal Other,AmountLine[] CostOfSales,decimal Wage,  // ↳ Definiert den Datensatz EarningsReport
@@ -30,6 +32,7 @@ public sealed record BalanceSheet(decimal Cash,decimal Supplies,decimal Growing,
     public decimal Assets=>Fixed.Sum(x=>x.Amount);  // ↳ Assets liefert die Summe für Fixed
     public decimal Total=>Cash+Supplies+Growing+Goods+Assets;  // ↳ Total liefert Cash+Supplies+Growing+Goods+Assets
     public decimal Equity=>Total-Debt;  // ↳ Equity liefert Total-Debt
+    public decimal? EquityPercent=>Total>0?100m*Equity/Total:null;  // ↳ Bezieht das Eigenkapital auf die Bilanzsumme und erhält auch negative Anteile.
 }  // ↳ Ende von BalanceSheet
 public sealed record AssetLine(string Kind,string Name,int Day,decimal Cost,decimal Worn,int Life,int Left,int Site)  // ↳ Definiert den Datensatz AssetLine
 {  // ↳ Beginn von AssetLine
