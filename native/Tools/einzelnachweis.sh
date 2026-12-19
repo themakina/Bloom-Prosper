@@ -20,7 +20,13 @@ REPO="$1"; NAME="$2"; NOTE="$3"; cd "$REPO"  # ↳ Setzt REPO auf "$1"; NAME="$2
 GODOT="${GODOT:-}"  # ↳ Setzt GODOT auf "${GODOT:-}"
 test -n "$GODOT" && test -x "$GODOT" || { echo "GODOT auf die ausführbare Datei von Godot 4.8 .NET setzen (jetzt: '${GODOT}')"; exit 1; }  # ↳ Ergänzt den aktuellen Ausdruck um test -n "$GODOT" && test -x…
 command -v pwsh >/dev/null || { echo "PowerShell 7 für die Spielproben fehlt"; exit 1; }  # ↳ Vor den langen Prüfläufen auf die benötigte PowerShell hinweisen.
-test -z "$(git status --porcelain)" || { echo "Arbeitsbaum nicht sauber"; exit 1; }  # ↳ Ergänzt den aktuellen Ausdruck um test -z "$(git status --porcelain)"…
+CODE=$(git rev-parse --verify HEAD)  # ↳ Bindet den Lauf schon vor der ersten Statusprüfung an den ausgewählten Commit.
+unveraendert(){  # ↳ Gilt vor dem Neubau und unmittelbar vor der Ausgabe.
+  local zustand  # ↳ Die Zuweisung getrennt prüfen, damit ein Git-Fehler nicht als leerer Status gilt.
+  zustand=$(git status --porcelain --untracked-files=normal) || return 1  # ↳ Neue Dateien zählen auch bei ausgeblendeter Statusanzeige.
+  [[ -z "$zustand" && "$(git rev-parse --verify HEAD)" == "$CODE" ]]  # ↳ Erfasst auch einen Wechsel von HEAD während der Statusabfrage.
+}  # ↳ Ende des Standvergleichs.
+unveraendert || { echo "Arbeitsbaum nicht sauber oder Git-Stand nicht bestätigt"; exit 1; }  # ↳ Ohne geprüfte Basis keine Build-Ausgaben anfassen.
 OUT=docs/Weitental2/Tests31  # ↳ Setzt OUT auf docs/Weitental2/Tests31
 [[ "$NAME" =~ ^[[:alnum:]][[:alnum:]_.-]*-Linux[.]txt$ ]] || { echo "Nur einen Dateinamen mit Endung -Linux.txt angeben."; exit 1; }
 [[ "$NOTE" != *$'\n'* && "$NOTE" != *$'\r'* ]] || { echo "Beschreibung auf eine Zeile begrenzen."; exit 1; }
@@ -35,7 +41,6 @@ for probe in "$@"; do
   requested[$probe]=1
 done
 test ! -e "$OUT/$NAME" || { echo "$OUT/$NAME gibt es schon. Ein vorhandenes Protokoll darf nicht neu geschrieben werden, wähle einen neuen Namen."; exit 1; }  # ↳ Ergänzt den aktuellen Ausdruck um test ! -e "$OUT/$NAME" || { echo…
-CODE=$(git rev-parse HEAD)  # ↳ Setzt CODE auf $(git rev-parse HEAD)
 HEAD1="Bloom & Prosper $(python3 -c "import json;print(json.load(open('docs/Hofgarten/Pruefstand.json'))['version'])") · $(date -u +%d.%m.%Y) · Linux x64 · .NET SDK $(dotnet --version)"  # ↳ Setzt HEAD1 auf "Bloom & Prosper $(python3 -c…
 W=$(mktemp -d)  # ↳ Setzt W auf $(mktemp -d)
 fail(){ echo "ABBRUCH: $*" >&2; exit 1; }  # ↳ Ruft fail auf.
@@ -85,12 +90,13 @@ rm -rf native/TalTests/bin native/TalTests/obj native/TalCore/bin native/TalCore
   pwsh -NoProfile -File native/TalTests/Test-Weitental.ps1 -Spielprotokoll "$W/spiel.txt" || fail "Pflichtproben beim Spielbeginn"  # ↳ Vor dem Überschreiben des Protokolls die gemeinsamen Paketmarker prüfen.
   # Derselbe Hofzustand darf auf beiden Schriftgrößen keine Hilfefehler erzeugen.
   spiel --tal-check --tal-hilfeziele  # ↳ Ergänzt den aktuellen Ausdruck um spiel --tal-check --tal-hilfeziele
+  [[ "$(grep -c '^OK HILFEZIELE · ' "$W/spiel.txt")" == 1 ]] || fail "Hilfeziele fehlen oder sind doppelt"  # ↳ Die Startzeile der Engine allein belegt keinen Durchlauf.
 } > "$W/$NAME"  # ↳ Ergänzt den aktuellen Ausdruck um } > "$W/$NAME"
 for probe in "$@"; do
   extra "$probe" > "$W/zusatz.txt"
   python3 -B native/Tools/spieltest_probe.py --zusatzlauf "$W/$NAME" "$W/zusatz.txt" >> "$W/$NAME"
 done
-test "$(git rev-parse HEAD)" = "$CODE" && test -z "$(git status --porcelain)" || fail "Geänderter Stand während des Prüflaufs"
+unveraendert || fail "Git-Stand geändert oder nicht prüfbar"  # ↳ Veröffentlicht nur einen Nachweis zum geprüften Commit.
 # Niemals einen anderen, inzwischen beendeten Lauf überschreiben.
 (set -o noclobber; cat "$W/$NAME" > "$OUT/$NAME")
 rm -rf -- "$W"
