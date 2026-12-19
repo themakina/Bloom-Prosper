@@ -594,3 +594,13 @@ abholung10|TalCore/Deals.cs|TalTests/DealTests.cs|Schutzkern|OK LIEFERVERTRAG ·
 wechsel10|TalCore/SeedDemand.cs|TalTests/HallTests.cs|Schutzkern|OK SAATPLANWECHSEL ·|ResumeSowing
 rat10|TalCore/PlantGuidance.cs|TalTests/GardenAdviceTests.cs|Schutzkern|OK HOFRAT NÄSSE ·|LeafSymptoms
 akte10|Tal/NatureRules.cs|Tal/MindDeskChecks.cs|Schutzspiel|OK PFLANZENAKTE ·|MindDeskChecks
+frost120|TalCore/FarmRules.cs|TalTests/RuleTests.cs|Frostplankern|OK BETRIEBSREGELN ·|Frost
+frostfenster120|Tal/RulesWindow.cs|Tal/RulesChecks.cs|Frostplanspiel|OK BETRIEBSREGELN IM HOFBUCH ·|RulesChecks
+schicht120|TalCore/Workforce.cs|TalTests/LogicAudit.cs|Frostplankern|OK SCHICHTENDE ·|PlannedReturn
+karre120|TalCore/Hauling.cs|TalTests/LotChecks.cs|Frostplankern|OK FAHRZEUGKONFLIKTE ·|WheelConflicts
+morgen120|TalCore/MorningRound.cs|TalTests/MorningTests.cs|Frostplankern|OK MORGEN Belegung ·|SharedBeds
+kurs120|TalCore/Requests.cs|TalTests/PriceTests.cs|Frostplankern|OK ANFRAGEKURS ·|SavedRequest
+vertrag120|TalCore/Deals.cs|TalTests/DealTests.cs|Frostplankern|OK LIEFERVERTRAG ·|Remaining
+handel120|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Frostplanspiel|OK LIEFERVERTRAG IM SPIEL ·|EnterpriseChecks
+pflege120|TalCore/PlantConsult.cs|TalTests/GardenAdviceTests.cs|Frostplankern|OK PFLEGEFOLGE ·|MixedCare
+kompost120|Tal/DayPlanner.cs|Tal/MindDeskChecks.cs|Frostplanspiel|OK KOMPOSTWAHL ·|MindDeskChecks

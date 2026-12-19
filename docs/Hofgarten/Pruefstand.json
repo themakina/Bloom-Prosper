@@ -1215,12 +1215,20 @@
       "supplement": [
         "Hofplanung-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "c0b68a47d64064c459eec94bff474cc862f87f329cfc4bd9a733041be85a432c",
+      "results": "a308424e2aa913d5253dd02d79df809a11c7e64ffe537fdba229b766d6ec8d1b",
+      "supplement": [
+        "Hofschutz-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "c0b68a47d64064c459eec94bff474cc862f87f329cfc4bd9a733041be85a432c",
-  "results": "a308424e2aa913d5253dd02d79df809a11c7e64ffe537fdba229b766d6ec8d1b",
+  "code": "8ed64b0add8d9448bec699e9cc0903f8fede14811b67dff675e54570b6f843e1",
+  "results": "e64ddfee917d0e1927004075ea866a96031d5b4acacafcf971c56081a03517bf",
   "supplement": [
-    "Hofschutz-Linux.txt"
+    "Frostregel-Linux.txt"
   ]
 }
