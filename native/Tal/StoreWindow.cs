@@ -293,7 +293,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(V.InStore(key)<1){App.Tell("Erst die Ware am Haus abladen.");return;}  // ↳ Führt den Zweig aus, wenn V.InStore(key)<1
         App.SwitchTool("build");  // ↳ Ruft App.SwitchTool mit "build" auf
         App.Bays=App.DepthRows=1;App.Fine=App.PlanTurn=0;  // ↳ Setzt App.Bays auf App.DepthRows=1
-        if(Valley.Potted(key)){App.Plan="pot";App.PotKey=key;}  // ↳ Führt den Zweig aus, wenn Valley.Potted(key)
+        if(Valley.Potted(key)){App.Plan="pot";App.PotKey=key;App.Pivot=new(50,50);}  // ↳ Setzt einen Kübel ab dem ersten Klick frei auf die Wiese.
         else{App.Plan="apple";App.Sapling=key;}  // ↳ Führt den Alternativzweig aus
         App.GoHome();App.RefreshSite();  // ↳ Ruft App.GoHome auf
     }  // ↳ Ende von PlantFromShelf

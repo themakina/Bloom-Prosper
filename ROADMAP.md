@@ -4,6 +4,21 @@
 
 Wer eine Aufgabe übernimmt, findet im [Einstieg für die Entwicklung](docs/Entwicklung/Einstieg.md) die zuständigen Dateien und Prüfwege. Die [technischen Risiken](TECHNICAL_DEBT.md) halten offene Abnahmen und Grenzen der automatischen Prüfungen fest.
 
+## In welcher Reihenfolge wird der Hof weiterentwickelt?
+
+Zuerst werden die [teilweise spielbaren Funktionen](Anforderungsregister.html) in diesen Bereichen weitergeführt. Die Beispiele zeigen, woran sich die nächste Verbesserung im Spiel prüfen lässt.
+
+| Reihenfolge | Bereich | Nächste Probe |
+|---|---|---|
+| 1 | Freies Bauen und Gestalten | Zwei Stände nebeneinanderstellen, einen Weg an der Wand entlangziehen und die Kreuzung umbauen. BP-015.01 und BP-021.02 |
+| 2 | Bedienung und Hilfe | Am gewählten Objekt erkennen, welches Material fehlt, wie lange der Umbau dauert und was er kostet. BP-131.01 und BP-134.01 |
+| 3 | Pflanzenwelt | Geschädigte Blätter auch bei niedriger Grafik erkennen und eine passende Pflege wählen. BP-032.07 und BP-032.12 |
+| 4 | Natur | Die Ausbreitung von Wildblumen nach der Mahd und an feuchten Stellen verfolgen. BP-046.04 |
+| 5 | Leben im Tal | Die Nachfrage einzelner Haushalte und die Anbauentscheidung eines Nachbarbetriebs über mehrere Tage vergleichen. BP-066.03 und BP-086.01 |
+| 6 | Wirtschaft | Bei einem Verkauf sehen, welche Kosten und Zuschläge den Preis verändern. BP-066.05 |
+| 7 | Personal | Nach einer Schicht den Lohn je Produkt und die übrige bezahlte Zeit nachvollziehen. BP-071.06 |
+| 8 | Grafik | Bei der Gartenarbeit Hände am Werkzeug und den Stand der Figur mit schwerer Last am Hang prüfen. BP-102.01 und BP-102.02 |
+
 ## Vom trockenen Beet bis zur Abrechnung
 
 Mit dem [Kochplan](docs/Weitental2/SPIELTIPPS.md#reichen-die-äpfel-für-mus-und-saft) auf main lassen sich drei Rezepte vor dem Verbrauch vergleichen. Als Nächstes Zutaten aus mehreren kleinen Ernten, Abholtermine und Verkaufspreise über ein Hofjahr beobachten.
@@ -11,6 +26,8 @@ Mit dem [Kochplan](docs/Weitental2/SPIELTIPPS.md#reichen-die-äpfel-für-mus-und
 Seit 1.0.0.0 kannst du [Personal einstellen](docs/Weitental2/SPIELTIPPS.md#personal-einstellen-und-einplanen), das im Dienst gießt, jätet und erntet. **Seit 1.1.0.0** versorgen Angestellte mit Tierpflege auch die [Hühnerställe](docs/Weitental2/SPIELTIPPS.md#stallarbeit-abgeben) und übernehmen deine [geplante Aussaat](docs/Weitental2/SPIELTIPPS.md#aussaat-übergeben). Wer die [Tagesplanung](docs/Weitental2/SPIELTIPPS.md#tagesplanung-abgeben) führt, verteilt deine geplanten Aufträge zu Schichtbeginn. Mira bucht der Hof auf Wunsch an [festen Tagen](docs/Weitental2/SPIELTIPPS.md#mira-an-festen-tagen). Fällt jemand aus, schlägt das Fenster Personal eine [Vertretung](docs/Weitental2/SPIELTIPPS.md#vertretung-bei-ausfall) vor. Unter **Vorrang** legst du fest, welche [Arbeit zuerst](docs/Weitental2/SPIELTIPPS.md#vorrang-der-arbeit) dran ist. Als Nächstes sollen sie Verkauf und Lieferfahrten übernehmen. Mira soll dann einen Vertrag wie alle anderen bekommen. [Offene Übergaben](TECHNICAL_DEBT.md#welche-übergaben-sind-noch-offen)
 
 ## Nächste Ziele für Grafik und Spielgefühl
+
+Die [freien Wegenden](docs/Weitental2/SPIELTIPPS.md#wie-baue-ich-einen-weg-ohne-raster) an Kreuzungen und Hofeinfahrten verbinden. Als Nächstes sollen sich mehrere Wegstücke innerhalb eines Meters ergänzen und beim Rückbau getrennt auswählen lassen. Die bisherigen Vorlagen und deren Preise dabei erhalten.
 
 Die [Wurzelringe](docs/Weitental2/SPIELTIPPS.md#wie-viel-platz-brauchen-die-wurzeln) in einem großen, schmalen Pinselbeet und an der Grenze zweier Kulturen ausprobieren. Lässt sich der gestrichelte Nachbarring auch am Rand gut erkennen? Kann man den Mindestabstand und den Platzbedarf bei Reife beim ersten Versuch unterscheiden?
 

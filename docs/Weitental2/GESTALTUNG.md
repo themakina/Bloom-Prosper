@@ -55,6 +55,23 @@ Die folgenden Punkte sind Prüffragen für weitere Durchläufe. Der Status je Fu
 | Lesbarkeit und Eingabegeräte | Die Hauptaktion mit Maus und Tastatur erkennen und ohne unbeabsichtigten Kauf erreichen. | 16:9, breites Format, große Schrift, Tastaturfokus, gesperrte Aktion, Abbruch und Doppelklick prüfen. |
 | Leistung und Spielgefühl | Bei einem großen Hof ohne stockende Eingabe und verwirrende Meldungsfolgen gestalten. | Bildzeiten und Treffer bei langen Strichen messen. Neue Spielerinnen und Spieler beobachten, ohne Tipps vorwegzunehmen. |
 
+## Wann dürfen sich zwei Bauflächen berühren?
+
+Auf dem Hof mit Startwert 263 steht der erste Hofstand bei 0,20 m Ost und 3,35 m Süd. Seine rechte Wand liegt bei 1,70 m Ost. Der zweite Stand ist ebenfalls 3 m breit. Mit der Mitte bei 3,20 m Ost berühren sich die Wände. Drei Meterfelder gehören dann zu beiden Umrissen.
+
+| Abstand der Wände | [Ausgangsprobe](https://github.com/themakina/Bloom-Prosper/actions/runs/50493511675) | [Neue Bauprobe](https://github.com/themakina/Bloom-Prosper/actions/runs/50495656555) |
+|---|---|---|
+| 1 cm Überschneidung | gesperrt | gesperrt, keine Kosten |
+| Kante an Kante | gesperrt | beide Stände erreichbar |
+| 1 cm oder 9 cm Luft | gesperrt | frei |
+| 49 cm oder 50 cm Luft | frei | frei |
+
+Die [Prüfung der Grundrisse](../../native/TalCore/Placement.cs) vergleicht bei zwei rechteckigen Gebäuden beide Achsen beider Umrisse. Bei einzelnen gezeichneten Beeten und freien Wegen zählt die sichtbare Kontur am Gebäude. Figuren brauchen 25 cm Abstand zur Wand. Bei der um 29 Grad gedrehten Wandecke bleiben zwei benachbarte Standorte frei. Der direkte Schritt ist in beiden Richtungen versperrt, die Figur nimmt den Umweg. Der Zugang zur Tür und die Grundstücksgrenzen bleiben geschützt.
+
+Die [Gegenprobe](https://github.com/themakina/Bloom-Prosper/actions/runs/50495677773) dreht acht Bautypen in ganzen Gradschritten. Für jede Drehung wird an beiden Achsen je ein knapp getrennter und ein knapp überlappender Nachbar geprüft. Das ergibt 11.520 Paare. Auf derselben Wiese entsteht einmal der Weg zuerst, einmal der Stand. Bei 1,85 m Süd lässt sich der Weg in beiden Reihenfolgen bauen. Bei 1,90 m Süd liegt er in der Wand. Der jeweils zweite Auftrag wird ohne Buchung abgewiesen.
+
+**Grenzen** · Der [Rundpinsel](SPIELTIPPS.md#wie-male-ich-ein-beet-oder-eine-mähspur) arbeitet weiterhin mit Wiesenmetern. Das Wegnetz verwendet begehbare Mittelpunkte. Die Kontur einer frei gezeichneten Strecke kann näher an einer Wand liegen, als eine Person dort laufen kann. Zwei Wegstücke im selben Feld werden beim Ausbau als vorhandener Belag behandelt.
+
 ## Welche Formen blieben bei den Gegenproben erhalten?
 
 Ergänzende lokale Messung am [Spielcode 9a053d1f](https://github.com/themakina/Bloom-Prosper/commit/9a053d1f02ec8235ec25daba3210ca6da7ac18a04dfa213c98f7753844a84fc9), mit der kompilierten Spiellogik unter Linux. Diese Gegenprobe ergänzt den [Spieltest](TESTING.md). Sie ist kein visueller Test und kein eigener Freigabelauf.
@@ -84,7 +101,7 @@ Die zusätzliche [Logikprüfung](TESTING.md) mit `--logik 10 750 263` lief über
 
 **BP-015.01 · Rundung am Weg**
 
-Beim Bogen von (−6, −4) nach (11, 9) mit 11 m Radius, 4 m Breite und der ersten Bogenseite lagen zwei von insgesamt 783.885 geprüften Eckpunkten knapp außerhalb ihres Felds. Beim Schnitt an der zweiten Achse wurde aus 13 m rechnerisch 12,999999 m. Eine getrennte Gegenrechnung begrenzte den Zwischenpunkt auf die beiden Endpunkte der Kante. Die belegten Felder und die Preise je Feld blieben für alle 360 Bögen gleich. Die größte Abweichung eines Flächenanteils lag unter 0,000000071 m². Vor einer Änderung alte gespeicherte Wege und Teilrückbau vergleichen.
+Beim Bogen von (−6, −4) nach (11, 9) mit 11 m Radius, 4 m Breite und der ersten Bogenseite lagen zwei von insgesamt 783.885 geprüften Eckpunkten knapp außerhalb ihres Felds. Beim Schnitt an der zweiten Achse wurde aus 13 m rechnerisch 12,999999 m. Eine getrennte Gegenrechnung begrenzte den Zwischenpunkt auf die beiden Endpunkte der Kante. Die belegten Felder und die Preise je Feld blieben für alle 360 Bögen gleich. Die größte Abweichung eines Flächenanteils lag unter 0,000000071 m². Wege mit frei gewählten Enden begrenzen jetzt den Schnittpunkt auf das Segment. Bisherige Kreiswege zwischen zwei Feldmitten behalten beim Laden ihre bisherige Berechnung. Für diese alten Wege bleibt der Vergleich mit Teilrückbau offen.
 
 **BP-031.03 · Reichweite der Wurzeln**
 

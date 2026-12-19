@@ -4,7 +4,8 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // Zentimeter ab der nordwestlichen Ecke der Ankerzelle, unabhängig vom Drehwinkel.
 public readonly record struct FinePoint(int X,int Z)  // ↳ Bewahrt die genaue Lage innerhalb eines Meters in ganzen Zentimetern.
 {  // ↳ Beginn von Footprint
-    internal bool ValidFor(string kind)=>Site.Rotatable(kind)&&X is >=0 and <100&&Z is >=0 and <100;  // ↳ Lässt nur Drehpunkte der dafür vorgesehenen Gebäude zu.
+    internal bool ValidFor(string kind)=>Site.FreePosition(kind)&&InCell;  // ↳ Nur frei platzierbare Typen tragen einen versetzten Mittelpunkt.
+    internal bool InCell=>X is >=0 and <100&&Z is >=0 and <100;  // ↳ Der nächste volle Meter gehört bereits zur Nachbarzelle.
     public static (Cell Cell,FinePoint Point) Split(int x,int z){  // ↳ Teilt Zentimeter auch westlich und nördlich der Kartenmitte korrekt auf.
         int left=(int)Math.Floor(x/100d),top=(int)Math.Floor(z/100d);  // ↳ Setzt left auf (int)Math.Floor(x/100d),top=(int)M…
         return (new(left,top),new(x-100*left,z-100*top));  // ↳ Liefert (new(left,top),new(x-100*left,z-100*top))
@@ -36,7 +37,7 @@ public sealed partial record Site  // ↳ Definiert den Datensatz Site
 // Occupancy is conservative: reserve a metre cell iff the interiors intersect.
 // The separating axes are the world axes and both building axes. Exact contact
 // at a corner or an edge does not occupy a second cell.
-public readonly struct Footprint  // ↳ Definiert die Wertstruktur Footprint
+public readonly partial struct Footprint  // ↳ Teilt Lage, Sichtkontur und Überschneidungsprüfung zwischen beiden Dateien.
 {  // ↳ Beginn von Footprint
     static readonly (double C,double S)[] Axes=Enumerable.Range(0,360)  // ↳ Initialisiert Axes mit ein Array aus Enumerable.Range(0,360) .Select(i=>(Math…
         .Select(i=>(Math.Round(Math.Cos(i*Math.PI/180),12),Math.Round(Math.Sin(i*Math.PI/180),12))).ToArray();  // ↳ Ergänzt die Argumente von Enumerable.Range(0,360)…
