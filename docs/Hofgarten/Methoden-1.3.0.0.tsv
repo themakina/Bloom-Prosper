@@ -2893,6 +2893,13 @@ geändert	native/TalCore/ModelAdvice.cs	Tal.BloomHub.ApplyAnswer(BloomTicket,Min
 geändert	native/TalCore/MorningRound.cs	Tal.MorningRound.MorningRound(Valley,CareSettings,List < BedCare >,IReadOnlyList < GardenStop >,string)	native/TalCore/MorningRound.cs	Tal.MorningRound.MorningRound(Valley,CareSettings,List < BedCare >,IReadOnlyList < GardenStop >,string)	51	–	BP-024 BP-042	Fachvergleich offen
 geändert	native/TalCore/MorningRound.cs	Tal.Valley.Distribute(List < BedCare >,CareWater,decimal)	native/TalCore/MorningRound.cs	Tal.Valley.Distribute(List < BedCare >,CareWater,decimal)	86	–	BP-024 BP-042	Fachvergleich offen
 geändert	native/TalCore/MorningRound.cs	Tal.Valley.PlanMorning(CareSettings,IEnumerable < int > ?,IEnumerable < int > ?)	native/TalCore/MorningRound.cs	Tal.Valley.PlanMorning(CareSettings,IEnumerable < int > ?,IEnumerable < int > ?)	104	–	BP-024 BP-042	Fachvergleich offen
+geändert	native/TalCore/NeighbourBid.cs	Tal.NeighbourBid.Read(Valley,Intention)	native/TalCore/NeighbourBid.cs	Tal.NeighbourBid.Read(Valley,Intention)	20	–	BP-085 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourBid.cs	Tal.NeighbourBid.Parts(Valley,Intention,string)	21	–	BP-085 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourBid.cs	Tal.NeighbourBid.Quote(Valley,Intention,string ?,List < PricePart > ?)	27	–	BP-085 BP-065	Fachvergleich offen
+nicht zugeordnet	native/TalCore/NeighbourBid.cs	Tal.NeighbourBid.Read(Valley,Intention).Price(int)	–	–	41	–	BP-085 BP-065	Fachvergleich offen
+nicht zugeordnet	native/TalCore/NeighbourBid.cs	Tal.NeighbourBid.Read(Valley,Intention).Offer(string,decimal)	–	–	47	–	BP-085 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourBid.cs	Tal.NeighbourBid.Quote(Valley,Intention,string ?,List < PricePart > ?).Price(int)	48	–	BP-085 BP-065	Fachvergleich offen
+neu	–	–	native/TalCore/NeighbourBid.cs	Tal.NeighbourBid.Quote(Valley,Intention,string ?,List < PricePart > ?).Offer(string,( decimal Offer , decimal Unit ))	54	–	BP-085 BP-065	Fachvergleich offen
 neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.FarmPlan.ctor(string,int,int,int,bool)	9	–	BP-080 BP-086 BP-065	Fachvergleich offen
 neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.FarmPlan.Valid(int)	11	–	BP-080 BP-086 BP-065	Fachvergleich offen
 neu	–	–	native/TalCore/NeighbourFarms.cs	Tal.NeighbourFarm.Valid(List < NeighbourFarm >,int)	23	–	BP-080 BP-086 BP-065	Fachvergleich offen
@@ -3995,8 +4002,9 @@ neu	–	–	native/TalTests/PlacementTests.cs	PlacementTests.Stand(int,int)	8	�
 neu	–	–	native/TalTests/PlacementTests.cs	PlacementTests.Run()	12	–	BP-014	Fachvergleich offen
 geändert	native/TalTests/PlayTests.cs	Tal.PlayTests.Play(uint,bool)	native/TalTests/PlayTests.cs	Tal.PlayTests.Play(uint,bool)	51	–	BP-032	Fachvergleich offen
 geändert	native/TalTests/PlayTests.cs	Tal.PlayTests.Play(uint,bool).Balance()	native/TalTests/PlayTests.cs	Tal.PlayTests.Play(uint,bool).Balance()	67	–	BP-032	Fachvergleich offen
-geändert	native/TalTests/PriceTests.cs	PriceTests.Run()	native/TalTests/PriceTests.cs	PriceTests.Run()	144	–	BP-069	Fachvergleich offen
-neu	–	–	native/TalTests/PriceTests.cs	PriceTests.Routes()	73	–	BP-069	Fachvergleich offen
+geändert	native/TalTests/PriceTests.cs	PriceTests.Run()	native/TalTests/PriceTests.cs	PriceTests.Run()	170	–	BP-069	Fachvergleich offen
+neu	–	–	native/TalTests/PriceTests.cs	PriceTests.Negotiation()	73	–	BP-069	Fachvergleich offen
+neu	–	–	native/TalTests/PriceTests.cs	PriceTests.Routes()	97	–	BP-069	Fachvergleich offen
 geändert	native/TalTests/Program.cs	<Main>$	native/TalTests/Program.cs	<Main>$	2	–	BP-121	Fachvergleich offen
 neu	–	–	native/TalTests/RealModelTests.cs	RealModelTests.Call.ctor(string,string,string,double,string,string)	14	–	BP-080 BP-081 BP-083 BP-086 BP-091	Fachvergleich offen
 neu	–	–	native/TalTests/RealModelTests.cs	RealModelTests.Recorder.ctor(ILocalInference)	15	–	BP-080 BP-081 BP-083 BP-086 BP-091	Fachvergleich offen

@@ -1,5 +1,7 @@
 ## Befunde und Grenzen
 
+- BP-066.07 · [Nachbargebote](https://github.com/themakina/Bloom-Prosper/blob/f9ff540cfdfafcc4a9e67aa6f1de2ca5ea40abc87d7d83b523ef2a9c9c5eabce/docs/Weitental2/Tests31/Nachbarpreis-Linux.txt) · Vorschau ohne Buchung, Gegenkonto nach Laden und einmalige Auszahlung geprüft. Preiszeilen in der Oberfläche und einheitliche Rundung offen.
+
 - BP-014, BP-015.01, BP-017.01, BP-021.02 und BP-022 · [Freies Bauen](https://github.com/themakina/Bloom-Prosper/blob/586ed23ca1be7e8214b417e2fc2da854a8628432872ae893d8811de1d3c7f72e/docs/Weitental2/Tests31/Freibau-Linux.txt) prüft gemeinsame Kanten, Schutz der Türen, die Lage zweier Stände nach dem Laden sowie freie und eingerastete Wegenden. [Früherer Spielstand und gedrehte Konturen](https://github.com/themakina/Bloom-Prosper/actions/runs/50495677773). Kreuzungen und der Rundpinsel nutzen weiter Meterfelder. Persönliche Sichtprüfung und Leistung auf Zielhardware offen.
 
 - BP-031.01, BP-031.03, BP-032.03 und BP-136.01 · [Wurzelraum](https://github.com/themakina/Bloom-Prosper/blob/34fb347596400fbf317b67201d3ad71507b689d424ad8f89f58b5fdb7fa82bb5/docs/Weitental2/Tests31/Wurzelraum-Linux.txt) mit 4dc047ff. Zwei Abstände bei gleicher Versorgung, Mangel und abgeschalteter Regel, Tageswechsel, abgestorbene Wurzel, Standortvorschlag, Rücknahme und Laden. Die Suche ist örtlich begrenzt. Bei benachbarten Kulturen bleibt die Konkurrenz auf Beetebene. [Unabhängige Gegenrechnung für 30 Kulturen](https://github.com/themakina/Bloom-Prosper/actions/runs/50490330536).
