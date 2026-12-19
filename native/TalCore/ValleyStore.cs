@@ -236,7 +236,11 @@ public sealed class ValleyStore  // ↳ Definiert die Klasse ValleyStore
     {  // ↳ Beginn von Inspect
         string file = FileName(slot);  // ↳ Initialisiert file mit FileName(slot)
         using var guard = Lock(file);  // ↳ Initialisiert guard mit Lock(file)
-        var bytes = Read(backup ? file + ".bak" : file);  // ↳ Initialisiert bytes mit Read(backup ? file + ".bak" : file)
+        return Describe(slot, Read(backup ? file + ".bak" : file), backup);  // ↳ Behält die Vorschau einer einzelnen Sicherung bei.
+    }  // ↳ Gibt die Sperre nach dem Lesen frei.
+
+    static Overview Describe(int slot, byte[] bytes, bool backup)  // ↳ Name und Kennung beziehen sich auf dieselben Daten.
+    {  // ↳ Liest auch die unterstützten Altstände.
         var v = Decode(bytes);  // ↳ Initialisiert v mit Decode(bytes)
         return new(slot, v.S.Name, v.S.Village, v.F.Day, (int)v.F.Minutes, v.F.Money,  // ↳ Liefert eine neue Instanz mit (slot, v.S.Name, v.S.Village, v.F.Day,…
             v.Stock, v.Player.Jobs.Count + v.Helper.Jobs.Count, Identify(bytes, backup).Digest);  // ↳ Übergibt v.Stock
@@ -258,10 +262,42 @@ public sealed class ValleyStore  // ↳ Definiert die Klasse ValleyStore
         CreateLocked(target, destination, Encode(copy));  // ↳ Ruft CreateLocked auf
     }  // ↳ Ende von CopyBackup
 
-    public void Delete(int slot)  // ↳ Definiert die Aktion Delete
-    {  // ↳ Beginn von Delete
-        string file = FileName(slot);  // ↳ Initialisiert file mit FileName(slot)
-        using var guard = Lock(file);  // ↳ Initialisiert guard mit Lock(file)
+    public sealed record SlotPreview(int Slot, Overview? Main, string? Primary, string? Backup, bool MatchesLoaded);  // ↳ Eine fehlende Datei hat keine Kennung.
+
+    static string? FileDigest(string path)  // ↳ Auch beschädigte Dateien vor einem Austausch schützen.
+    {  // ↳ Liest ohne Speicherbelegung in Dateigröße.
+        try  // ↳ Nur eine fehlende Datei gilt als leer.
+        {  // ↳ Zugriffsfehler verhindern eine unvollständige Vorschau.
+            using var stream = File.OpenRead(path);  // ↳ Hält die Datei während der Prüfung offen.
+            return Convert.ToHexString(SHA256.HashData(stream));  // ↳ Verwendet dieselbe Kennung wie beim Laden.
+        }  // ↳ Gibt die Datei frei.
+        catch (FileNotFoundException) { return null; }  // ↳ Bemerkt auch eine erst nach der Anzeige entstandene Datei.
+    }  // ↳ Ende der Dateiprüfung.
+
+    public SlotPreview PreviewSlot(int slot)  // ↳ Bindet die Profilzeile an beide Dateien unter einer Sperre.
+    {  // ↳ Die Vorschau verändert die Schreibberechtigung der Sitzung nicht.
+        string file = FileName(slot);  // ↳ Prüft die Platznummer.
+        using var guard = Lock(file);  // ↳ Schützt die gemeinsame Momentaufnahme.
+        Overview? main = null;  // ↳ Eine alleinige Sicherung bleibt zugänglich.
+        if (File.Exists(file))  // ↳ Ermittelt den sichtbaren Hof ohne ihn zu laden.
+        {  // ↳ Auch ein beschädigter Stand bleibt nach ausdrücklicher Bestätigung löschbar.
+            try { main = Describe(slot, Read(file), false); }  // ↳ Verwendet die gelesenen Bytes für Anzeige und Kennung.
+            catch (InvalidDataException) { }  // ↳ Eine ungültige Hauptdatei wird unten als Rohdatei geprüft.
+        }  // ↳ Andere Lesefehler stoppen die Vorschau.
+        string? primary = main?.Digest ?? FileDigest(file), backup = FileDigest(file + ".bak");  // ↳ Bezieht auch die Sicherung ein.
+        bool current = seen.TryGetValue(slot, out var old) && (old.Backup  // ↳ Vergleicht den aktiven Hof mit seiner zuletzt geladenen Fassung.
+            ? main == null && backup == old.Digest : primary == old.Digest);  // ↳ Eine neue Hauptdatei ersetzt auch eine geladene Sicherung.
+        return new(slot, main, primary, backup, current);  // ↳ Behält die Kennungen bis zur Bestätigung.
+    }  // ↳ Ende der Platzvorschau.
+
+    public void Delete(SlotPreview preview)  // ↳ Löscht ausschließlich den in der Profilansicht gewählten Dateistand.
+    {  // ↳ Weder Datum noch Name reichen für die Freigabe.
+        int slot = preview.Slot;  // ↳ Ziel und Dateikennungen gehören zusammen.
+        string file = FileName(slot);  // ↳ Begrenzt das Ziel auf die drei Spielstände.
+        using var guard = Lock(file);  // ↳ Kein anderer Spielprozess kann zwischen Prüfung und Löschen speichern.
+        if ((preview.Primary == null && preview.Backup == null) ||  // ↳ Ein freier Platz ist kein Löschziel.
+            FileDigest(file) != preview.Primary || FileDigest(file + ".bak") != preview.Backup)  // ↳ Prüft beide vor dem ersten Eingriff.
+            throw new IOException("Spielstand oder Sicherung geändert. Bitte den Platz erneut prüfen.");  // ↳ Lässt bei Konflikten beide Dateien bestehen.
         File.Delete(file + ".bak");  // ↳ Ruft File.Delete mit file + ".bak" auf
         File.Delete(file);  // ↳ Ruft File.Delete mit file auf
         seen.Remove(slot);  // ↳ Entfernt slot aus seen

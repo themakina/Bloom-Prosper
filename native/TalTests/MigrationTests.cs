@@ -91,9 +91,9 @@ public static class MigrationTests  // ↳ Definiert die Klasse MigrationTests
             Check(ValleyStore.Encode(karl).SequenceEqual(File.ReadAllBytes(FileAt(dest, 3))), "Hauptstand bevorzugt");  // ↳ Prüft „Hauptstand bevorzugt“
             File.WriteAllBytes(FileAt(dest, 3), broken);  // ↳ Ruft File.WriteAllBytes auf
             Check(store.Load(3).Selling && store.Recovered, "Übernommene Sicherung verwendbar");  // ↳ Prüft „Übernommene Sicherung verwendbar“
-            store.Delete(1);  // ↳ Ruft store.Delete mit 1 auf
-            store.Delete(2);  // ↳ Ruft store.Delete mit 2 auf
-            store.Delete(3);  // ↳ Ruft store.Delete mit 3 auf
+            store.Delete(store.PreviewSlot(1));  // ↳ Löscht die gerade geprüfte Fassung von Platz 1.
+            store.Delete(store.PreviewSlot(2));  // ↳ Löscht die gerade geprüfte Fassung von Platz 2.
+            store.Delete(store.PreviewSlot(3));  // ↳ Löscht die gerade geprüfte Fassung von Platz 3.
             Check(ValleyStore.ImportFirstRun(old, dest) == "" && !Enumerable.Range(1, 3).Any(store.Exists),  // ↳ Prüft „Gelöschte Höfe bleiben gelöscht“
                   "Gelöschte Höfe bleiben gelöscht");  // ↳ Übergibt "Gelöschte Höfe bleiben gelöscht"
             Check(Directory.GetFiles(old).Length == original.Count &&  // ↳ Prüft „Altdaten unverändert“
@@ -105,7 +105,7 @@ public static class MigrationTests  // ↳ Definiert die Klasse MigrationTests
             Check(ValleyStore.ImportFirstRun(old, existing) == "" &&  // ↳ Prüft „Beschädigten Bestand schützen“
                   File.ReadAllBytes(FileAt(existing, 1)).SequenceEqual(broken) && !protectedStore.Exists(2),  // ↳ Ruft SequenceEqual mit broken auf
                   "Beschädigten Bestand schützen");  // ↳ Übergibt "Beschädigten Bestand schützen"
-            protectedStore.Delete(1);  // ↳ Ruft protectedStore.Delete mit 1 auf
+            protectedStore.Delete(protectedStore.PreviewSlot(1));  // ↳ Löscht die gerade geprüfte Fassung von Platz 1.
             Check(ValleyStore.ImportFirstRun(old, existing) == "" && !protectedStore.Exists(1),  // ↳ Prüft „Kein verzögerter Import“
                   "Kein verzögerter Import");  // ↳ Übergibt "Kein verzögerter Import"
 

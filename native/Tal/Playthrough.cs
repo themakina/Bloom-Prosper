@@ -129,6 +129,15 @@ public partial class Main  // ↳ Definiert die Klasse Main
             GD.Print("OK LADEN · F9 · Tastenschutz · Abbruch · bestätigtes Neuladen");  // ↳ Gibt "OK LADEN · F9 · Tastenschutz ·… aus
             Hit("Spielstände");yield return 0;Hit("Löschen 1");yield return 0;  // ↳ Löst „Spielstände“ im Test aus
             Hit("Abbrechen");yield return 0;Must(Store.Exists(1),"Abbruch");  // ↳ Löst „Abbrechen“ im Test aus
+            Hit("Löschen 1");yield return 0;  // ↳ Lässt die Rückfrage im ersten Fenster offen.
+            var otherStore=new ValleyStore(System.IO.Path.Combine(QaDir,"isolated"));  // ↳ Öffnet denselben Testordner unabhängig.
+            otherStore.Delete(otherStore.PreviewSlot(1));  // ↳ Das zweite Fenster räumt den bisherigen Platz.
+            var replacement=Valley.Create(812);otherStore.Create(1,replacement);  // ↳ Belegt denselben Platz mit einem anderen Hof.
+            replacement.ToggleLights();otherStore.Save(1,replacement);  // ↳ Erzeugt zusätzlich eine eigene Sicherung.
+            var fresh=otherStore.PreviewSlot(1);  // ↳ Vergleicht beide Dateien nach der alten Bestätigung.
+            Hit("Dauerhaft löschen");yield return 0;  // ↳ Bestätigt die überholte Rückfrage.
+            Must(!RemovePrompt&&Panel=="profiles"&&Slot==2&&otherStore.PreviewSlot(1)==fresh,"Ersetzter Platz bleibt erhalten");  // ↳ Kein Verlust, keine offene Freigabe.
+            GD.Print("OK LÖSCHRÜCKFRAGE · anderer Hof mit Sicherung bleibt nach alter Bestätigung erhalten");  // ↳ Belegt den Bedienweg über die Profilansicht.
             Hit("Löschen 1");yield return 0;Hit("Dauerhaft löschen");yield return 0;  // ↳ Löst „Löschen 1“ im Test aus
             Must(!Store.Exists(1)&&Store.Exists(2)&&Store.Exists(3)&&V.S.Male,"Spielstand löschen");  // ↳ Prüft „Spielstand löschen“
             Hit("Sicherung 3");yield return 0;  // ↳ Löst „Sicherung 3“ im Test aus
@@ -136,8 +145,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Hit("Auf Platz 1 kopieren");yield return 0;  // ↳ Löst „Auf Platz 1 kopieren“ im Test aus
             Must(BackupPreview==null&&Slot==2&&Store.Exists(1)&&V.Player.Name=="Karl","Sicherung als Kopie");  // ↳ Prüft „Sicherung als Kopie“
             Hit("Löschen 1");yield return 0;Hit("Dauerhaft löschen");yield return 0;  // ↳ Löst „Löschen 1“ im Test aus
+            V.Remember("shop/radish");V.AddNotice("Hinweis zur Hofkopie",BulletinKind.Warning,read:true);  // ↳ Beide Änderungen stehen noch vor dem regulären Speichern aus.
             Hit("Kopie 1");yield return 0;  // ↳ Löst „Kopie 1“ im Test aus
-            Must(Slot==1&&Store.Load(1).Player.Name=="Karl"&&Store.Exists(2),"Getrennt weiterspielen");  // ↳ Prüft „Getrennt weiterspielen“
+            var immediate=Store.Load(1);  // ↳ Prüft die Kopie unmittelbar vor jeder weiteren Speicherung.
+            Must(immediate.HelpState.Shelf.Recent.Contains("shop/radish")&&immediate.Notices.Any(n=>n.Text=="Hinweis zur Hofkopie"),"Notizen in der ersten Kopie");  // ↳ Kein späteres Speichern darf den Test verdecken.
+            Must(Slot==1&&immediate.Player.Name=="Karl"&&Store.Exists(2),"Getrennt weiterspielen");  // ↳ Prüft „Getrennt weiterspielen“
             Hit("Laden 2");yield return 0;Must(Slot==2,"Original weiterführen");  // ↳ Löst „Laden 2“ im Test aus
             Open("profiles");yield return 0;Hit("Löschen 1");yield return 0;Hit("Dauerhaft löschen");yield return 0;  // ↳ Ruft Open mit "profiles" auf
             GD.Print("OK HOFKOPIE · Vorschau, Sicherung, freier Platz, Original und Rückkehr");  // ↳ Gibt "OK HOFKOPIE · Vorschau,… aus
