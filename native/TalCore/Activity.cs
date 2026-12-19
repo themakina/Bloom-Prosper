@@ -142,12 +142,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // all refills and returns. Standalone commands still check their own path.
     // Einzelaufträge erlauben weder weitere Werkzeugaktionen noch nachträglich angehängte Beetflächen.
     bool ExclusiveVisit(List<TaskOrder> jobs)=>Trip?.Actor==0||jobs.Any(j=>GardenWork(j.Tool)||j.Tool=="switch_site"||ShelfJob(j.Tool)||AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||VaseJob(j.Tool)||j.Tool is "tie" or "rest" or "drink" or "meal" or "snack" or "sit" or "cook" or "jar" or "plant" or "earth" or "blend" or "sift"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal));
-    Result StageTask(List<TaskOrder> jobs,string tool,Cell at,string key,int density,int target,decimal? dose,int mate=0,IReadOnlyList<PlantOffset>? points=null){  // ↳ Prüft einen einzelnen Auftrag samt optionalen Pflanzpunkten vor der Aufnahme in die Arbeitsliste.
+    Result StageTask(List<TaskOrder> jobs,string tool,Cell at,string key,int density,int target,decimal? dose,int mate=0,  // ↳ Prüft einen einzelnen Arbeitsauftrag vor der Aufnahme in die Arbeitsliste.
+        IReadOnlyList<PlantOffset>? points=null,(Site Site,Tile Tile)? section=null){  // ↳ Für eine geplante Mischsaat können Ziel und Fläche schon vor der Teilung geprüft werden.
+        if(section.HasValue&&(tool!="sow"||points==null||ReferenceEquals(jobs,Player.Jobs)))return No("Erst die Mischkultur gemeinsam bestätigen.");  // ↳ Vorläufige Teilflächen gelten ausschließlich in einer getrennten Prüfliste für Punktsaat.
         if(ExclusiveVisit(jobs))
             return No("Erst den aktuellen Besuch abschließen.");  // ↳ Meldet die Ablehnung „Erst den aktuellen Besuch abschließen.“
         if(jobs.Count>=WorkLimit)return No("Erst die Auftragsliste abarbeiten.");  // ↳ Meldet die Ablehnung „Erst die Auftragsliste abarbeiten.“, falls jobs.Count>=WorkLimit
         if(!at.Inside&&(tool!="walk"||!Hall.Contains(at)))return No("Außerhalb der Region.");  // ↳ Meldet die Ablehnung „Außerhalb der Region.“, falls !at.Inside&&(tool!="walk"||!Hall…
-        var obj=At(at);  // ↳ Initialisiert obj mit At(at)
+        var obj=section?.Site??At(at);  // ↳ Prüft bei der Mischsaat den künftigen Anker, sonst das tatsächlich angeklickte Objekt.
         bool cutBack=tool=="cutback";  // ↳ Initialisiert cutBack mit tool=="cutback"
         if(cutBack){  // ↳ Führt den Zweig aus, wenn cutBack
             if(obj is not {Grows:true,Owner:0}||F.Find(obj.Id) is not {} herb||!Bloom.Game.PerennialHerb(herb.Crop))  // ↳ Meldet die Ablehnung „Nur Schnittlauch, Lavendel oder Minze zurückschneiden.“, falls obj is not {Grows:true,Owner:0}||F.Find…
@@ -186,7 +188,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 if(Pump==null)return No("Baue zuerst eine Regenstation.");  // ↳ Meldet die Ablehnung „Baue zuerst eine Regenstation.“, falls Pump==null
                 job=new(tool,Pump.Door,Pump.Id);break;  // ↳ Setzt job auf eine neue Instanz mit (tool,Pump.Door,Pump.Id)
             default:  // ↳ Behandelt alle übrigen Werte
-                if(obj==null||!obj.Grows||obj.Owner!=0||F.Find(obj.Id) is not {} bed)return No("Wähle ein Beet oder Gewächshaus.");  // ↳ Meldet die Ablehnung „Wähle ein Beet oder Gewächshaus.“, falls obj==null||!obj.Grows||obj.Owner!=0||F…
+                if(obj==null||!obj.Grows||obj.Owner!=0||(section?.Tile??F.Find(obj.Id)) is not {} bed)return No("Wähle ein Beet oder Gewächshaus.");  // ↳ Berechnet den Saatbedarf für die Teilfläche statt für das gesamte Ursprungsbeet.
                 if(jobs.Any(j=>j.Id==obj.Id&&(j.Tool=="save_seed"||tool=="save_seed")))return No("Beet bereits verplant.");  // ↳ Meldet die Ablehnung „Beet bereits verplant.“, falls jobs.Any(j=>j.Id==obj.Id&&(j.Tool=…
                 int source=0,seedUnits=0;  // ↳ Nur die Aussaat reserviert einen Saatposten und gegebenenfalls eine eigene Portionszahl.
                 switch(tool){  // ↳ Wählt den Fall für tool

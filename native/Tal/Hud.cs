@@ -132,10 +132,11 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
     (string,string?) sowTip;  // ↳ Legt sowTip vom Typ (string,string?) an
     (int,string?) careTip,dueTip;  // ↳ Legt careTip, dueTip vom Typ (int,string?) an
     void Status(){  // ↳ Definiert die Aktion Status
+        if(App.Panel==""&&App.Tool is "weed" or "feed" or "harvest"&&!V.Busy&&App.Drag==null)CareButton(1000,654,161,true);  // ↳ Auch ohne gespeicherte Zone gemeinsam planen.
         if(App.Panel=="morning"){  // ↳ Führt den Zweig aus, wenn App.Panel=="morning"
             if(careTab==3&&App.NoteTime<=0&&ViewedStep is {} step){TodayStatus(step);return;}  // ↳ Führt den Zweig aus, wenn careTab==3&&App.NoteTime<=0&&ViewedStep…
             Card(421,704,763,54,Pine,15);  // ↳ Ruft Card auf
-            T(App.NoteTime>0?App.Note:"Planung pausiert die Uhr   ·   Nummer anklicken für Beetdetails",438,731,729,18,Milk,true);  // ↳ Ruft T auf
+            T(App.NoteTime>0?App.Note:PickingCare?"Klick markiert   ·   Umschalt + Klick entfernt   ·   Strg + Z zurück":"Planung pausiert die Uhr   ·   Nummer anklicken für Beetdetails",438,731,729,18,Milk,true);  // ↳ Ruft T auf
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung App.Panel=="morning"
         if(App.Panel=="route"){  // ↳ Führt den Zweig aus, wenn App.Panel=="route"
@@ -219,6 +220,10 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
         }else if(App.Tool=="feed"&&App.Panel==""&&App.Drag==null&&App.Hover is {} cell&&!Covered(MouseAt)&&CompostHint(cell) is {} compost){  // ↳ Bei einem Einzelziel hat die konkrete Kompostvorschau Vorrang.
             Card(421,704,763,54,Pine,14);Hint(compost,437,720,731,Milk,15,21);  // ↳ Zwei Zeilen bieten Platz für den Weg oder einen ausführlichen Sperrgrund.
         }else if(Designing)return;  // ↳ Hält die Gestaltungsansicht frei von überlagerten Hinweisen.
+        else if(App.PointSeedsActive){  // ↳ Weder Ziehen noch direkter Beetauftrag gelten für Punktpläne.
+            Card(447,712,706,46,Pine,14);  // ↳ Gleiche Position wie der allgemeine Werkzeughinweis.
+            T(App.SeedByCount?"Anzahl wählen   ·   Verteilen   ·   Vorschau prüfen":"Klick setzt einen Punkt   ·   Umschalt + Klick entfernt   ·   Strg + Z zurück",464,735,672,17,Milk,true);  // ↳ Das gewählte Verfahren erklären.
+        }  // ↳ Ende der Saatvorschau.
         else if(StartTip()){}  // ↳ Zeigt den nächsten Schritt nach der Rückkehr zur Hofarbeit.
         else if(App.Drawing){SketchStatus();}  // ↳ Sonst gilt die Bedingung App.Drawing
         else if(App.Panel is not ("land" or "build" or "waterplan")&&(App.Tool!="look"||App.Panel!=""||MissingCare+DueToday>0||F.Tiles.Count==0)){  // ↳ Sonst gilt die Bedingung App.Panel is not ("land" or "build" or…

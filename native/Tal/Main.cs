@@ -572,6 +572,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung k.Keycode==Key.Escape
         if(Field.Visible||RemovePrompt||ReloadPrompt||GardenPreview||BackupPreview!=null||MustChoose)return;  // ↳ Beendet den Aufruf, falls Field.Visible||RemovePrompt||ReloadPromp…
+        if(Ui.PickingCare&&k.CtrlPressed&&k.Keycode==Key.Z){Ui.UndoCarePoint();return;}  // ↳ Nur den letzten markierten Pflegebereich entfernen.
         if(PointSeedsActive&&k.CtrlPressed&&k.Keycode==Key.Z){UndoPointSeed();return;}  // ↳ Entfernt nur den letzten Punkt der offenen Aussaat.
         if(Nodes&&k.Keycode==Key.Delete){RemovePoint();return;}  // ↳ Führt den Zweig aus, wenn Nodes&&k.Keycode==Key.Delete
         if(pressWorld&&(Brush||Tool=="terrain")&&k.Keycode is Key.Z or Key.Y or Key.Enter)return;  // ↳ Die vorherige Auswahl nicht während des Zeichnens ausführen.
@@ -612,6 +613,11 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
 
     void HandlePointer(InputEventMouseButton m){  // ↳ Definiert die Aktion HandlePointer
         if(m.ButtonIndex==MouseButton.Left&&!m.Pressed){  // ↳ Führt den Zweig aus, wenn m.ButtonIndex==MouseButton.Left&&!m…
+            if(Ui.PickingCare&&pressWorld){  // ↳ Der Entwurf bleibt von den Direktwerkzeugen getrennt.
+                pressWorld=false;Drag=null;  // ↳ Keine zweite Flächenaktion auslösen.
+                if(!Ui.Covered(m.Position))Ui.CareClick(m.Position,m.ShiftPressed);  // ↳ Loslassen über dem Fenster verwirft den Klick.
+                return;  // ↳ Nur die Vorschau wird geändert.
+            }  // ↳ Ende der Pflegeauswahl.
             if(PointSeedsActive&&pressWorld){  // ↳ Der Saatklick darf nicht zusätzlich die normale Flächenaussaat auslösen.
                 pressWorld=false;Drag=null;  // ↳ Beendet die Geste auch beim Loslassen über der Karte.
                 if(!Ui.Covered(m.Position))PointSeedClick(m.Position,m.ShiftPressed);  // ↳ Über einem Fenster entsteht kein versteckter Pflanzpunkt.
@@ -642,6 +648,9 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         }  // ↳ Ende von Bedingung m.ButtonIndex==MouseButton.Right
         if(!m.Pressed)return;  // ↳ Beendet den Aufruf, falls !m.Pressed
         if(m.ButtonIndex==MouseButton.Left&&Ui.Click(m.Position,m.DoubleClick)){if(Sound)Audio.Click();GetViewport().SetInputAsHandled();return;}  // ↳ Führt den Zweig aus, wenn m.ButtonIndex==MouseButton.Left&&Ui…
+        if(Ui.PickingCare&&m.ButtonIndex==MouseButton.Left){  // ↳ Nur ein Klick aus der Kartenfläche darf ein Pflegeziel setzen.
+            pressWorld=!m.DoubleClick&&!Ui.Covered(m.Position);Drag=null;return;  // ↳ Ein Doppelklick darf den ersten Punkt nicht wieder abwählen.
+        }  // ↳ Ende der Kartenprüfung.
         if(Ui.Covered(m.Position)||Panel is "nature" or "retreat" or "morning" or "route" or "day" or "profiles" or "options" or "help" or "village" or "ledger" or "shop" or "flock" or "fishery" or "preserves" or "flora" or "seedbank" or "catalog" or "freight" or "farm" or "staff" or "desk")return;  // ↳ Beendet den Aufruf, falls Ui.Covered(m.Position)||Panel is…
         if(m.ButtonIndex==MouseButton.Left&&Ui.CompareBed(m.Position))return;  // ↳ Im Dichtevergleich wählt ein Klick ausschließlich die Bezugsfläche.
         if(Panel=="context"){Open("");return;}  // ↳ Führt den Zweig aus, wenn Panel=="context"

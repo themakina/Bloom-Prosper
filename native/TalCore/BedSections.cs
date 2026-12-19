@@ -133,7 +133,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(parts.Length!=2||S.Sites.Count>=Cell.Count)return No("Wähle zwei zusammenhängende Bereiche mit je mindestens 0,5 m².");  // ↳ Ruft No auf, falls parts.Length!=2||S.Sites.Count>=Cell…
         if(!Map.Connected(Home.Door,parts.Select(p=>p.Anchor)))return No("Beide Bereiche müssen erreichbar sein.");  // ↳ Vermeidet Teilflächen, die vom Hof aus nicht mehr erreichbar sind.
         var first=site with{At=parts[0].Anchor,Form=parts[0]};  // ↳ Initialisiert first mit eine Kopie von site mit angepassten Werten
-        var second=site with{Id=F.Next++,At=parts[1].Anchor,Form=parts[1]};  // ↳ Nur der neue Teil erhält eine neue ID. Bestehende Verweise auf den ersten bleiben gültig.
+        if(F.Next>=999_999_999)return No("Keine weitere Beetkennung verfügbar.");  // ↳ Die nächste freie Nummer muss nach der Teilung im Speicherbereich bleiben.
+        var second=site with{Id=F.Next,At=parts[1].Anchor,Form=parts[1]};  // ↳ Verwendet dieselbe vorläufige Kennung wie die beiden geplanten Saataufträge.
+        if(!first.ValidBays||!second.ValidBays)return No("Die Teilbereiche passen nicht zur Lage des Beets.");  // ↳ Unzulässige Formen dürfen keine Kennung oder Bodenwerte verändern.
+        F.Next++;  // ↳ Nur die zweite Fläche erhält jetzt eine neue Kennung.
         var t=F.Find(id)!;  // ↳ Initialisiert t mit F.Find(id)!
         var other=t.At(new(second.At.X,second.At.Z));  // ↳ Initialisiert other mit t.At(new(second.At.X,second.At.Z))
         other.Id=second.Id;other.SquareMetres=second.Area;  // ↳ Setzt other.Id auf second.Id

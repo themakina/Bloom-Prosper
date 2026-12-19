@@ -6,7 +6,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     bool dosing,individual;  // ↳ Legt dosing, individual vom Typ bool an
     static string Litres(decimal amount)=>Measures.Show(amount,Unit.Litre);  // ↳ Litres liefert Measures.Show(amount,Unit.Litre)
     void WaterTool(){  // ↳ Definiert die Aktion WaterTool
-        Side("Garten   /   Handarbeit","Gießkanne",557);  // ↳ Ruft Side auf
+        Side("Garten   /   Handarbeit","Gießkanne",593);  // ↳ Ruft Side auf
         var w=S.Water;  // ↳ Initialisiert w mit S.Water
         int target=App.IrrigationGoal;  // ↳ Initialisiert target mit App.IrrigationGoal
         decimal? dose=App.IrrigationLitres;  // ↳ Initialisiert dose mit App.IrrigationLitres
@@ -44,6 +44,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(GardenRun.Suitable(V))Button(Left,528,Span,43,"Gartenroute prüfen",PlanGarden,true,size:17);  // ↳ Bietet „Gartenroute prüfen“ als Aktion an, falls GardenRun.Suitable(V)
         else Button(Left,528,Span,43,"Morgenrunde planen",()=>OpenMorning(),true,size:17,  // ↳ Führt den Alternativzweig aus
             advice:"Prüfe den Wasserbedarf aller Beete. Die Runde hat ein eigenes Gießziel.");  // ↳ Übergibt "Prüfe den Wasserbedarf aller Beete. Die…
+        CareButton(Left,636,Span);  // ↳ Die Punktauswahl gießt im Rahmen der Morgenrunde nach Bedarf.
         Button(Left,584,Span,43,"Wasserbuch · Mischen & Prüfen",()=>OpenWater(),size:17,control:"Wasserbuch");  // ↳ Bietet „Wasserbuch · Mischen & Prüfen“ als Aktion an
     }  // ↳ Ende von WaterTool
 
