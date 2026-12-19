@@ -1032,11 +1032,13 @@ neu	–	–	native/Tal/PlantPlaceChecks.cs	Tal.Main.PodStageChecks()	25	–	BP-0
 neu	–	–	native/Tal/PlantPlaceChecks.cs	Tal.Main.PodStageChecks().Work(Result)	31	–	BP-031 BP-032	Fachvergleich offen
 neu	–	–	native/Tal/PlantPlaceChecks.cs	Tal.Main.PodStageChecks().Bed()	37	–	BP-031 BP-032	Fachvergleich offen
 neu	–	–	native/Tal/PlantPlaceChecks.cs	Tal.Main.PlantPlaceChecks()	69	–	BP-031 BP-032	Fachvergleich offen
-neu	–	–	native/Tal/PlantPlaceWindow.cs	Tal.Hud.ProposedRoot	10	–	BP-031	Fachvergleich offen
-neu	–	–	native/Tal/PlantPlaceWindow.cs	Tal.Hud.OpenPlantPlace(Tile)	11	–	BP-031	Fachvergleich offen
-neu	–	–	native/Tal/PlantPlaceWindow.cs	Tal.Hud.PickRoot(Vector2,Rect2,float)	15	–	BP-031	Fachvergleich offen
-neu	–	–	native/Tal/PlantPlaceWindow.cs	Tal.Hud.PlantPlaceWindow(Site,Tile)	17	–	BP-031	Fachvergleich offen
-neu	–	–	native/Tal/PlantPlaceWindow.cs	Tal.Hud.PlantPlaceWindow(Site,Tile).Project(Point2)	28	–	BP-031	Fachvergleich offen
+neu	–	–	native/Tal/PlantPlaceWindow.cs	Tal.Hud.AimRoot(PlantOffset)	11	–	BP-031	Fachvergleich offen
+neu	–	–	native/Tal/PlantPlaceWindow.cs	Tal.Hud.RootRing(Vector2,float,Rect2,Color,bool)	15	–	BP-031	Fachvergleich offen
+neu	–	–	native/Tal/PlantPlaceWindow.cs	Tal.Hud.ProposedRoot	24	–	BP-031	Fachvergleich offen
+neu	–	–	native/Tal/PlantPlaceWindow.cs	Tal.Hud.OpenPlantPlace(Tile)	25	–	BP-031	Fachvergleich offen
+neu	–	–	native/Tal/PlantPlaceWindow.cs	Tal.Hud.PickRoot(Vector2,Rect2,float)	29	–	BP-031	Fachvergleich offen
+neu	–	–	native/Tal/PlantPlaceWindow.cs	Tal.Hud.PlantPlaceWindow(Site,Tile)	31	–	BP-031	Fachvergleich offen
+neu	–	–	native/Tal/PlantPlaceWindow.cs	Tal.Hud.PlantPlaceWindow(Site,Tile).Project(Point2)	43	–	BP-031	Fachvergleich offen
 neu	–	–	native/Tal/PlantSignals.cs	Tal.PlantSignals.Index(Cell)	13	–	BP-103	Fachvergleich offen
 neu	–	–	native/Tal/PlantSignals.cs	Tal.PlantSignals.Index(Site)	14	–	BP-103	Fachvergleich offen
 geändert	native/Tal/PlantSignals.cs	Tal.PlantSignals.Probe(Site,int)	native/Tal/PlantSignals.cs	Tal.PlantSignals.Probe(Site,int)	26	–	BP-103	Fachvergleich offen
@@ -1077,6 +1079,8 @@ geändert	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Build(Node3D)	native/Tal/Ridge
 geändert	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Place(Valley,Dictionary < int , ( Node3D model , string state ) >)	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Place(Valley,Dictionary < int , ( Node3D model , string state ) >)	39	–	BP-103 BP-101	Fachvergleich offen
 geändert	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Show(int,int,string,float,float)	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.Show(int,int,string,float,float)	79	–	BP-103 BP-101	Fachvergleich offen
 neu	–	–	native/Tal/RidgeBirds.cs	Tal.RidgeBirds.OverRun(Transform3D)	70	–	BP-103 BP-101	Fachvergleich offen
+neu	–	–	native/Tal/RootSpaceChecks.cs	Tal.Main.RootSpaceChecks()	7	–	BP-031 BP-032	Fachvergleich offen
+neu	–	–	native/Tal/RootSpaceChecks.cs	Tal.Main.RootSpaceChecks().Night(bool,bool,bool)	24	–	BP-031 BP-032	Fachvergleich offen
 geändert	native/Tal/RouteBookWindow.cs	Tal.Hud.PlanBook()	native/Tal/RouteBookWindow.cs	Tal.Hud.PlanBook()	11	–	BP-024 BP-042	Fachvergleich offen
 neu	–	–	native/Tal/RulesChecks.cs	Tal.Main.RulesChecks()	12	–	BP-079	Fachvergleich offen
 neu	–	–	native/Tal/RulesChecks.cs	Tal.Main.RulesChecks().Fill(Valley)	206	–	BP-079	Fachvergleich offen
@@ -3061,6 +3065,14 @@ neu	–	–	native/TalCore/Returns.cs	Tal.Valley.TakeBack(RetailLedger)	178	–	
 neu	–	–	native/TalCore/Returns.cs	Tal.Valley.TrimRoad(RetailLedger,string,int)	197	–	BP-065 BP-062	Fachvergleich offen
 neu	–	–	native/TalCore/Returns.cs	Tal.Valley.ReturnNews()	209	–	BP-065 BP-062	Fachvergleich offen
 neu	–	–	native/TalCore/Returns.cs	Tal.Valley.ValidReturns(RetailLedger)	214	–	BP-065 BP-062	Fachvergleich offen
+neu	–	–	native/TalCore/RootSpace.cs	Tal.RootContact.ctor(int,int,int,int,int,int,bool)	7	–	BP-031	Fachvergleich offen
+neu	–	–	native/TalCore/RootSpace.cs	Tal.Valley.NutrientShortage(Tile,Planting)	11	–	BP-031	Fachvergleich offen
+neu	–	–	native/TalCore/RootSpace.cs	Tal.Valley.RootDiameters(Tile)	13	–	BP-031	Fachvergleich offen
+neu	–	–	native/TalCore/RootSpace.cs	Tal.Valley.SharedVolume(float,int)	20	–	BP-031	Fachvergleich offen
+neu	–	–	native/TalCore/RootSpace.cs	Tal.Valley.RootOverlap(Tile,int,Vector2 [  ],PlantOffset ?)	25	–	BP-031	Fachvergleich offen
+neu	–	–	native/TalCore/RootSpace.cs	Tal.Valley.MoreRoom(Tile,int,PlantOffset)	42	–	BP-031	Fachvergleich offen
+neu	–	–	native/TalCore/RootSpace.cs	Tal.Valley.MoreRoom(Tile,int,PlantOffset).Gap(Vector2)	52	–	BP-031	Fachvergleich offen
+neu	–	–	native/TalCore/RootSpace.cs	Tal.Valley.RootPressure(Tile,byte [  ])	76	–	BP-031	Fachvergleich offen
 neu	–	–	native/TalCore/Roster.cs	Tal.ShiftPlan.ctor(int,int,string)	5	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
 neu	–	–	native/TalCore/Roster.cs	Tal.CoverPlan.ctor(string,string,int,int,int,decimal,string)	7	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
 neu	–	–	native/TalCore/Roster.cs	Tal.Valley.Absent(Worker,int)	12	–	BP-025 BP-024 BP-057 BP-064	Fachvergleich offen
