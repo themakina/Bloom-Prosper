@@ -163,6 +163,14 @@ internal static class ReasoningTests  // ↳ Definiert die Klasse ReasoningTests
         await Held(ep with{Profile=InferenceProfile.Hybrid},Free with{Graphics=.95},"Grafikkarte ausgelastet");  // ↳ Setzt Run fort
         await Held(ep,Free with{SpareMb=1},"Arbeitsspeicher knapp · 1 MiB frei, Reserve 512 MiB");  // ↳ Setzt Run fort
         Require(Free.Limit(ep)==""&&(Free with{VideoMb=6000,Graphics=.99}).Limit(ep)==""&&Free.Limit(ep with{Port=80})=="Geräteprofil ungültig","Freie Last und CPU-Profil ohne Grafikgrenze");  // ↳ Prüft „Freie Last und CPU-Profil ohne Grafikgrenze“
+        var video=Free with{VideoMb=3500};var graphics=Free with{Graphics=.8};  // ↳ Beide Lasten liegen unter der Sperre und über der Schwelle für kürzere Anfragen.
+        foreach(var profile in Enum.GetValues<InferenceProfile>()){  // ↳ Prüft die weiche Begrenzung für alle drei Geräteprofile.
+            var device=ep with{Profile=profile};int expected=profile==InferenceProfile.Cpu?512:320;  // ↳ Nur der CPU-Betrieb bleibt unabhängig von der Grafikauslastung.
+            Require(Free.Budget(device,ModelTier.Balanced)==512&&video.Budget(device,ModelTier.Balanced)==expected&&  // ↳ Der ausgeblendete VRAM-Regler darf das CPU-Budget nicht reduzieren.
+                graphics.Budget(device,ModelTier.Balanced)==expected&&(Free with{Cpu=.8}).Budget(device,ModelTier.Balanced)==320,  // ↳ Hohe Prozessorlast reduziert weiterhin jedes Profil.
+                "Kontextbudget "+profile);  // ↳ Grenzt einen Fehler auf die betroffene Betriebsart ein.
+        }  // ↳ Ende des Profilvergleichs.
+        Console.WriteLine("OK GRAFIKBUDGET · CPU trotz hoher Grafiklast 512, Hybrid und GPU 320, bei hoher Prozessorlast alle 320");  // ↳ Messwerte aus dem kontrollierten Lastprofil ohne Gerätezugriff.
         client.Wrong=false;client.Pause=1300;client.CleanupMs=150;  // ↳ Setzt client.Wrong auf false
         Require((await other.Brain.AskLocal(clone,ep with{Seconds=1},Free,service:service)).Kind==ReplyKind.TimedOut,"Zeitlimit");  // ↳ Prüft „Zeitlimit“
         client.Pause=8;client.Hold=new(TaskCreationOptions.RunContinuationsAsynchronously);  // ↳ Setzt client.Pause auf 8
