@@ -87,15 +87,28 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Open("ledger");yield return 0;  // ↳ Ruft Open mit "ledger" auf
         Ui.OpenOverview();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenOverview auf
         var freight=V.Overview().Single(l=>l.Key=="freight");  // ↳ Initialisiert freight mit den eindeutigen Treffer aus V.Overview()
-        Must(freight.Level==2&&freight.Target=="deal"&&freight.Cause.StartsWith("Für die Vertragslieferung in ",StringComparison.Ordinal)&&  // ↳ Prüft freight.Level==2&&freight.Target…
-            Ui.HasAction("Übersicht Lieferungen"),"Gefährdete Vertragslieferung: "+freight.Cause);  // ↳ Ruft Ui.HasAction auf
-        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
-        Hit("Übersicht Lieferungen");yield return 0;yield return 0;  // ↳ Löst „Übersicht Lieferungen“ im Test aus
-        Must(Panel=="village"&&Ui.DealView,"Zum Liefervertrag");  // ↳ Prüft „Zum Liefervertrag“
+        var d=V.Deal!;  // ↳ Verwendet die echte Liefermenge des abgeschlossenen Tomatenvertrags.
+        Must(freight.Level==2&&freight.Target=="deal"&&freight.Value.Contains($"Woche 1, Tag {d.Next}")&&  // ↳ Zeigt die unmittelbar fehlende Lieferung als wichtig.
+            freight.Cause.Contains($"{d.Units} von {d.Units} fehlen")&&Ui.HasAction("Übersicht Lieferungen"),"Gefährdete Vertragslieferung · "+freight.Cause);  // ↳ Prüft die konkrete Fehlmenge und den zugehörigen Sprung.
+        regions+=Ui.AuditPremium();  // ↳ Prüft die Bedienflächen der Übersicht mit Vertragswarnung.
+        Hit("Übersicht Lieferungen");yield return 0;yield return 0;  // ↳ Öffnet die laufende Wochenliste über die Lieferzeile.
+        Must(Panel=="village"&&Ui.DealView&&Ui.DealRiskLine.Contains("Erste Lücke in Woche 1"),"Zum ersten gefährdeten Abholabend");  // ↳ Der Dorfhandel muss denselben Termin zeigen.
+        Open("");yield return 0;  // ↳ Kehrt vor dem Einlagern zum Hof zurück.
+        for(int i=0;i<d.Units;i++){  // ↳ Hält genau die erste Lieferung bereit.
+            V.F.Bag[d.K][d.Grade]++;  // ↳ Ergänzt die Bestandsmenge für die richtige Güte.
+            V.S.Lots.Add(new(V.F.Next++,d.K,d.Grade,1,V.F.Day,V.F.Day+Valley.ShelfLife(d.K)-1));  // ↳ Verwendet die reguläre Haltbarkeit jeder Tomate.
+        }  // ↳ Ende der ersten Wochenmenge.
+        Ui.OpenOverview();yield return 0;yield return 0;  // ↳ Öffnet die aktualisierte Betriebsübersicht.
+        freight=V.Overview().Single(l=>l.Key=="freight");  // ↳ Liest die gefährdete Folgewoche in derselben Zeile.
+        Must(freight.Level==1&&freight.Target=="deal"&&freight.Value.Contains($"Woche 2, Tag {d.Next+Valley.DealEvery}")&&  // ↳ Trotz voller erster Lieferung bleibt die spätere Lücke sichtbar.
+            freight.Cause.Contains($"{d.Units} von {2*d.Units} fehlen"),"Fehlmenge in Woche zwei · "+freight.Cause);  // ↳ Der Hausbestand darf nur einer Lieferung zugerechnet werden.
+        Hit("Übersicht Lieferungen");yield return 0;yield return 0;  // ↳ Verfolgt die spätere Warnung bis zur offenen Woche.
+        Must(Panel=="village"&&Ui.DealView&&Ui.DealRiskLine.Contains("Erste Lücke in Woche 2")&&  // ↳ Vergleicht das Sprungziel mit der Warnung im Hofbuch.
+            Ui.DealRows[1].Balance==-d.Units&&Ui.DealRows[1].Day==d.Next+Valley.DealEvery,"Gleicher Fehlbestand am zweiten Abholabend");  // ↳ Prüft Tag und Saldo in der gezeichneten Tabelle.
         Hit("Kaufanfragen");yield return 0;yield return 0;  // ↳ Löst „Kaufanfragen“ im Test aus
         Must(!Ui.DealView,"Zurück zu den Anfragen");  // ↳ Prüft „Zurück zu den Anfragen“
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
-        GD.Print($"OK BETRIEBSÜBERSICHT IM HOFBUCH · {lines.Count} Zeilen · {reached} Ziele erreicht · {jumps} Sprünge zum Beet · Sprung zur fehlenden Person · Lieferungen zum Lieferplan im Fachmarkt · Sprung zum gefährdeten Liefervertrag · Lesen ohne Wirkung · {regions} Bedienflächen geprüft");  // ↳ Gibt $"OK BETRIEBSÜBERSICHT IM… aus
+        GD.Print($"OK BETRIEBSÜBERSICHT IM HOFBUCH · {lines.Count} Zeilen · {reached} Ziele erreicht · {jumps} Sprünge zum Beet · Sprung zur fehlenden Person · Lieferungen zum Lieferplan im Fachmarkt · Sprung zum gefährdeten Liefervertrag · gleiche Fehlmenge in Woche 2 im Hofbuch und Dorfhandel · Lesen ohne Wirkung · {regions} Bedienflächen geprüft");  // ↳ Gibt $"OK BETRIEBSÜBERSICHT IM… aus
         foreach(int frame in HarvestCalendarChecks())yield return frame;  // ↳ Prüft nach den bisherigen Sprüngen den Mehrtagesplan bis zur ersten Ernte.
     }  // ↳ Ende von OverviewChecks
 }  // ↳ Ende von Main
