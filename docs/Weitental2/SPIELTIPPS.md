@@ -937,6 +937,10 @@ Mit **Pipette** merkst du dir den aktuellen Ton. Das geht auch beim Ausprobieren
 
 Beispiel mit dem Mischton aus 52 Rot, 109 Grün und 170 Blau. Am Eingang kosten 9,11 m² mit 1,2 l Lasur 12,54 €. Am rechten Giebel kosten 10,27 m² mit 1,3 l zusätzlich 13,93 €. Für beide Aufträge zusammen sind das 26,47 €. Die Lasur ist bei diesem Direktauftrag im Preis enthalten. Es wird keine Ware aus dem Lager abgebucht.
 
+**Stühle färben** · Wähle deine Gartenterrasse und **Gestalten**. **Stuhl 1** ist dein Pausenplatz, **Stuhl 2** steht gegenüber. Für die **Sitzfläche** aus sieben Holzlatten zahlst du 0,73 €, für das **Gestell** 0,71 €. Arbeit und Material sind enthalten. Die Lehne bleibt unverändert. Wähle ein Farbfeld oder **Frei mischen**. Erst **Jetzt streichen** bezahlt das gewählte Teil.
+
+**Denselben Ton übernehmen** · Mit der **Pipette** kannst du auch einen Entwurf aufnehmen. Wähle am anderen Stuhl dasselbe Teil und dann **Übertragen**. Prüfe den Preis und bestätige den zweiten Anstrich separat. **Abbrechen** oder Esc verwerfen den Entwurf und leeren die Pipette. Mit **Original** kannst du einen bezahlten Anstrich gegen die üblichen Kosten zurücksetzen.
+
 ### Wie male ich ein Beet oder eine Mähspur?
 
 Öffne **Beete** oder **Mehr → Rasen mähen**. Du hast sofort einen Pinsel in der Hand.
@@ -1106,7 +1110,13 @@ Die erste Abholung ist drei Tage nach deiner Zusage. Schließt du an Tag 10 für
 
 **Wie viel wird wirklich abgeholt?** Vergleiche **Gesamtplan** und **Je Abend**. Eine Lücke von zwei Stück bei einer Lieferung von sechs lässt vier im Haus. Werden am nächsten Tag zwei weitere reif, können alle sechs beim zweiten Termin abgeholt werden. Die frühere Lücke bleibt im Gesamtsaldo sichtbar.
 
-**Was verdiene ich?** Pro Abholung vereinbarst du die doppelte Anfragemenge in Güte A oder Premium zum heutigen festen Anfragepreis. Der Betrieb holt die Ware abends am Hof ab und zahlt sofort. Bei vollständiger Erfüllung bekommst du am letzten Abend zusätzlich 10 % des Vertragswerts. Bei einem Einzeltermin kannst du den Bonus schon an diesem Abend verdienen. Reicht die Menge nicht, bleibt die Ware am Hof. Die Strafe beträgt ein Viertel des Lieferpreises, soweit die Kasse reicht. Kann der Hof bei vollständiger Ware den Betrag einschließlich eines fälligen Bonus wegen einer Buchungsgrenze nicht verbuchen, entfällt diese Abholung ohne Warenabgang und ohne Strafe. Der Bonus für vollständige Erfüllung entfällt in beiden Fällen. Es kann immer nur ein Vertrag laufen. Kaufanfragen bleiben unabhängig.
+Öffne **J → Dorfhandel → Liefervertrag → Bei Fehlmenge**. **Nur vollständig** ist voreingestellt und gilt auch für früher geschlossene Verträge. Mit **Teilmenge zulassen** verkaufst du die verfügbaren Stücke zum vereinbarten Stückpreis. Vergleiche vor der Unterschrift die einzelnen Abende. Danach ist deine Wahl verbindlich.
+
+Du brauchst heute und morgen je sechs Tomaten. Vier liegen im Haus und halten bis morgen. Morgen kommen zwei dazu. Bei **Nur vollständig** kannst du morgen alle sechs liefern. Bei Teilabholung gibst du heute vier und morgen zwei ab. So kann an beiden Abenden eine Strafe anfallen.
+
+**Reicht die Haltbarkeit?** Aktiviere unter **Hofbuch → Übersicht → Regeln** die Regel **Vertrag**. Sie warnt zur vollen Stunde, wenn zu wenig freie Ware in passender Güte bis zum nächsten Abholabend hält. Sechs Tomaten im Haus helfen dir wenig, wenn alle vorher verderben. Öffne aus der Meldung den Abendplan und prüfe die erwartete Ernte getrennt.
+
+**Was verdiene ich?** Pro Abholung vereinbarst du die doppelte Anfragemenge in Güte A oder Premium zum heutigen festen Anfragepreis. Der Betrieb holt die Ware abends am Hof ab und zahlt sofort. Bei vollständiger Erfüllung bekommst du am letzten Abend zusätzlich 10 % des Vertragswerts. Bei einem Einzeltermin kannst du den Bonus schon an diesem Abend verdienen. Bei „Nur vollständig“ bleibt eine zu kleine Menge am Hof. Bei beiden Einstellungen kostet dich jeder unvollständige Termin ein Viertel des vollen Lieferpreises, höchstens so viel, wie vor der Übergabe in der Kasse liegt. Kann der Hof den Betrag einschließlich eines fälligen Bonus wegen einer Buchungsgrenze nicht verbuchen, entfällt diese Abholung ohne Warenabgang und ohne Strafe. Der Bonus für vollständige Erfüllung entfällt in beiden Fällen. Es kann immer nur ein Vertrag laufen. Kaufanfragen bleiben unabhängig.
 
 ### Offene Lieferwochen lesen
 

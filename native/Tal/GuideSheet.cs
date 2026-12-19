@@ -14,6 +14,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     readonly List<(Rect2 bounds,string label,bool allowed,string? tip)> hints=[];  // ↳ Initialisiert hints mit []
     static readonly string[] guideTabs=["Anleitung","Lernwege","Begriffe","Unterstützung","Wissen","Hofrat"];  // ↳ Initialisiert guideTabs mit ["Anleitung","Lernwege","Begriffe"…
     string ContextTopic(){  // ↳ Definiert ContextTopic mit Rückgabetyp string
+        if(chairPaint!=null)return "stuhl";  // ↳ F1 erklärt die gewählte Oberfläche statt der Hauswand.
         if(stain!=null)return "lasur";  // ↳ F1 erklärt die ausgewählte Wand und den Direktauftrag.
         string? named=App.Target?.Kind;  // ↳ Initialisiert named mit App.Target?.Kind
         if(App.Panel is "info" or "context"&&F.Tiles.Find(t=>t.Id==App.Selected) is {} plot)  // ↳ Liefert je nach plot.Crop=="" entweder "sow" oder plot.Ready?"harve…, falls App.Panel is "info" or "context"&&F…

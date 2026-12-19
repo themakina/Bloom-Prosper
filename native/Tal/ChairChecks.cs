@@ -1,0 +1,67 @@
+using Godot;  // ↳ Prüft Geometrie, Farben und die tatsächlichen Schaltflächen.
+namespace Tal;  // ↳ Nutzt den bestehenden Weltprüflauf.
+
+public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedrehten Tisch.
+    void CheckChairMesh(Mesh original,Mesh painted,int number,bool seat){  // ↳ Vergleicht jede Fläche mit dem sichtbaren Ursprungsmodell.
+        Must(original!=painted&&original.GetSurfaceCount()==painted.GetSurfaceCount(),"Eigene Stuhlgestaltung ohne zusätzliche Materialgruppen");  // ↳ Gemeinsame Vorlagen dürfen sich nicht ändern.
+        int layers=0,changes=0;float low=10,high=0;  // ↳ Erfasst die Grenzen der tatsächlich geänderten Sitz- oder Gestellpunkte.
+        for(int i=0;i<original.GetSurfaceCount();i++){  // ↳ Prüft auch Schirm, Tisch, Beschläge und Pflanzen.
+            Must(original.SurfaceGetMaterial(i)==painted.SurfaceGetMaterial(i),"Material der Terrasse");  // ↳ Erhält Holz und Metall.
+            using var a=original.SurfaceGetArrays(i);using var b=painted.SurfaceGetArrays(i);  // ↳ Vergleicht die echten Daten beider Geometrien.
+            var points=a[(int)Mesh.ArrayType.Vertex].AsVector3Array();  // ↳ Die ursprünglichen Positionen bestimmen den gewählten Platz.
+            Must(points.SequenceEqual(b[(int)Mesh.ArrayType.Vertex].AsVector3Array())&&a[(int)Mesh.ArrayType.TexUV].AsVector2Array().SequenceEqual(b[(int)Mesh.ArrayType.TexUV].AsVector2Array()),"Geometrie und Texturlage am Tisch");  // ↳ Auch die Holzmaserung bleibt erhalten.
+            var before=a[(int)Mesh.ArrayType.Color].AsColorArray();var after=b[(int)Mesh.ArrayType.Color].AsColorArray();  // ↳ Nur Farbtöne dürfen abweichen.
+            if(before.SequenceEqual(after))continue;  // ↳ Überspringt vollständig unveränderte Materialien.
+            layers++;  // ↳ Nur ein Material darf sich ändern.
+            for(int j=0;j<before.Length;j++){  // ↳ Prüft jeden veränderten Punkt einzeln.
+                if(before[j]==after[j])continue;  // ↳ Die nicht gewählte Fläche ist kein Treffer.
+                var p=points[j]-Architecture.TerraceTable;var at=number==1?Architecture.TerraceChair:Architecture.OtherChair;  // ↳ Bestimmt die Abweichung zur Stuhlmitte.
+                Must(new Vector2(p.X-at.X,p.Z-at.Y).Length()<.39f,"Farbwechsel außerhalb von Stuhl "+number);  // ↳ Erkennt Übergriffe auf Tisch und Nachbarstuhl.
+                low=Math.Min(low,p.Y);high=Math.Max(high,p.Y);changes++;  // ↳ Misst die Höhe unabhängig von der Tischdrehung.
+            }  // ↳ Beendet die Punktprüfung.
+        }  // ↳ Schließt den Modellvergleich ab.
+        Must(layers==1&&changes>90&&(seat?low>.42f&&high<.48f:low<.03f&&high>.85f),"Nur gewählte Oberfläche · "+layers+" / "+changes+" / "+low+" / "+high);  // ↳ Die Sitzlatten reichen niemals bis zur Lehne.
+    }  // ↳ Beendet die unabhängige Geometrieprobe.
+    IEnumerable<int> ChairChecks(){  // ↳ Verbindet Farbauswahl, Übertragung, Abbruch und Laden.
+        phase="Stühle";var saved=Desk;Desk=new(){HudSize=100,Size=113,Text=120,Still=true,Contrast=true,CompactNav=true,ColourAssist=true};  // ↳ Nutzt die Vergrößerung der Hausprobe.
+        try{  // ↳ Stellt die persönlichen Anzeigeeinstellungen auch nach einem Fehler wieder her.
+            var v=Valley.Create(263);v.F.Money=500;int id=v.F.Next;  // ↳ Beginnt mit einem Hof ohne individuelle Möbel.
+            Must(v.Build("terrace",new(3,-4),1).Ok&&v.Build("path",new(0,0)).Ok&&v.Build("path",new(1,0)).Ok&&v.Build("terrace",new(-7,6)).Ok,"Zwei gleiche Sitzgruppen");  // ↳ Der Abstand von drei Kennungen nutzt dasselbe Ausgangsmodell.
+            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(v)));Open("");Paused=true;yield return 0;yield return 0;  // ↳ Lädt einen bisherigen Hof ohne Stuhlfarben.
+            Site Seat()=>V.By(id)!;var cash=V.F.Money;var original=World.ChairMesh(id);var issues=Ui.FaceIssues.ToHashSet();int targets=0;  // ↳ Sichert Kasse, Geometrie und bestehende Hinweise.
+            var nodes=World.RefreshModels(V);Must(World.ChairMesh(id+3)==original,"Gemeinsames Ausgangsmodell");  // ↳ Macht fehlerhafte Farbänderungen am dritten und vierten Stuhl sichtbar.
+            void Visible(int n){  // ↳ Prüft die tatsächlich von der Kamera wiedergegebene Sitzmitte.
+                World.Camera(V,0,true);var p=World.OnGround(WorldView.ChairCentre(Seat(),n))+Vector3.Up*.52f;  // ↳ Bezieht Gelände und Terrassendrehung ein.
+                Must(World.Eye.Position.Y-p.Y<1.28f,"Blick unter dem Schirm · Stuhl "+n);  // ↳ Eine Projektion auf freie Bildpunkte allein erkennt einen verdeckenden Schirm nicht.
+                var pixel=World.Eye.UnprojectPosition(p);Must(GetViewport().GetVisibleRect().HasPoint(pixel)&&!Ui.Covered(pixel),"Stuhl verdeckt · "+n+" · "+pixel);  // ↳ Auch ein vergrößertes Fenster lässt die Fläche frei.
+            }  // ↳ Beendet die Sichtprobe.
+            Inspect(id,false);yield return 0;Hit("Stühle gestalten");yield return 0;Hit("Lasur mischen");yield return 0;  // ↳ Der Einstieg gilt dem ersten Sitz.
+            Ui.Widget<HSlider>("lasur.rot").Value=52;Ui.Widget<SpinBox>("lasur.gruen.number").Value=109;Ui.Widget<HSlider>("lasur.blau").Value=170;  // ↳ Nutzt dieselbe freie Mischung wie an der Hauswand.
+            yield return 0;yield return 0;Visible(1);CheckChairMesh(original,World.ChairMesh(id),1,true);targets+=Ui.AuditFaces();  // ↳ Prüft die erste Sitzfläche und alle bedienbaren Ziele.
+            yield return 0;yield return 0;Shot("stuhl-sitz");Hit("Lasur aufnehmen");yield return 0;Hit("Stuhl Gestell");yield return 0;  // ↳ Die Pipette enthält ausschließlich die Holzfarbe.
+            Must(!Ui.HasAction("Lasur übertragen")&&World.ChairMesh(id)==original,"Keine Sitzlasur auf Metall");  // ↳ Der Teilwechsel verwirft den ersten Entwurf.
+            Hit("Stuhl 2");yield return 0;Hit("Stuhl Sitzfläche");yield return 0;Hit("Lasur übertragen");yield return 0;yield return 0;  // ↳ Erfordert die ausdrückliche Auswahl des zweiten Sitzes.
+            Visible(2);CheckChairMesh(original,World.ChairMesh(id),2,true);  // ↳ Der erste Sitz und die Gestelle bleiben im Original.
+            Must(Seat().Chairs==null&&V.F.Money==cash&&World.ChairMesh(id+3)==original&&World.RefreshModels(V)[id]==nodes[id],"Entwurf ohne Buchung und ohne Knotenwechsel");  // ↳ Auch die benachbarte Terrasse bleibt unverändert.
+            KeyPress(Key.F1);yield return 0;Must(Ui.Explaining&&Ui.GuideTopic=="stuhl","Stuhlhilfe");KeyPress(Key.Escape);yield return 0;  // ↳ Die Hilfe bezieht sich auf das gewählte Teil.
+            Hit("Lasur abbrechen");yield return 0;Must(Seat().Chairs==null&&V.F.Money==cash&&World.ChairMesh(id)==original,"Abbruch des übertragenen Entwurfs");  // ↳ Verwirft beide vorläufigen Sitzfarben.
+            Hit("Stühle gestalten");yield return 0;Must(!Ui.HasAction("Lasur übertragen"),"Pipette nach Abbruch leer");  // ↳ Ein neuer Auftrag beginnt ohne frühere Übernahme.
+            Hit("Lasur Fjord");yield return 0;Hit("Stuhl beauftragen");yield return 0;yield return 0;  // ↳ Bezahlt nur die Sitzfläche von Stuhl eins.
+            var paid=World.ChairMesh(id);CheckChairMesh(original,paid,1,true);var after=World.RefreshModels(V);  // ↳ Vergleicht die reale Instanz nach dem Auftrag.
+            Must(after[id]!=nodes[id]&&after[id+3]==nodes[id+3]&&Seat().Chairs==new ChairFinish(SeatOne:0x3c7183)&&V.F.Money==cash-.73m,"Nur die ausgewählte Terrasse erneuert");  // ↳ Prüft den Modellwechsel mit dem neuen Zustandsvergleich.
+            Hit("Stühle gestalten");yield return 0;Hit("Lasur aufnehmen");yield return 0;Hit("Stuhl 2");yield return 0;Hit("Lasur übertragen");yield return 0;  // ↳ Übernimmt die bezahlte Farbe ohne Beleuchtung.
+            CheckChairMesh(paid,World.ChairMesh(id),2,true);Hit("Stuhl beauftragen");yield return 0;yield return 0;  // ↳ Die zweite Freigabe betrifft nur Stuhl zwei.
+            var pair=World.ChairMesh(id);Hit("Stühle gestalten");yield return 0;Must(!Ui.HasAction("Stuhl beauftragen"),"Gleicher Ton bleibt gesperrt");  // ↳ Keine Doppelzahlung.
+            Hit("Stuhl 2");yield return 0;Hit("Stuhl Gestell");yield return 0;Hit("Lasur Kreide");yield return 0;yield return 0;  // ↳ Nur der zweite Metallrahmen erhält den hellen Lack.
+            Visible(2);targets+=Ui.AuditFaces();CheckChairMesh(pair,World.ChairMesh(id),2,false);yield return 0;yield return 0;Shot("stuhl-gestell");  // ↳ Prüft Sitz und Metall unabhängig.
+            Hit("Stuhl beauftragen");yield return 0;yield return 0;Open("");  // ↳ Bezahlt den Lack getrennt von den beiden Lasuren.
+            Must(V.BuildSite(Seat() with{At=new(5,-3),Dir=0,Skew=22},id).Ok,"Terrasse schräg versetzen");  // ↳ Beide Plätze folgen der Drehung.
+            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Paused=true;yield return 0;yield return 0;  // ↳ Öffnet den tatsächlich bezahlten Stand erneut.
+            Must(Seat().Degrees==22&&Seat().Chairs==new ChairFinish(SeatOne:0x3c7183,SeatTwo:0x3c7183,FrameTwo:0xe6dac4)&&V.F.Money==cash-2.17m&&World.ChairMesh(id+3)==original,"Drei Aufträge und unangetastete Nachbarn nach Laden");  // ↳ Der dritte und vierte Stuhl blieben unverändert.
+            CheckChairMesh(pair,World.ChairMesh(id),2,false);Inspect(id,false);yield return 0;Hit("Stühle gestalten");yield return 0;Visible(1);  // ↳ Prüft die Instanz in der schrägen Aufstellung.
+            Hit("Lasur Honig");yield return 0;KeyPress(Key.Escape);yield return 0;CheckChairMesh(pair,World.ChairMesh(id),2,false);  // ↳ Esc verwirft auch nach Laden ausschließlich den Entwurf.
+            var found=Ui.FaceIssues.Except(issues).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Untersucht Beschriftungen und Bedienflächen.
+            GD.Print($"OK STUHLFARBEN 3D · {GetWindow().Size} · {targets} Ziele · zwei Tische, getrennte Teile, Pipette, Abbruch, 2,17 €, Modellwechsel und 22° nach Laden");  // ↳ Kennzeichnet den erfolgreich geprüften Ablauf.
+        }finally{Desk=saved;Paused=false;}  // ↳ Gibt die Anzeige und die Simulation an den nächsten Lauf zurück.
+    }  // ↳ Schließt die Stuhlprobe ab.
+}  // ↳ Beendet die Erweiterung des Weltprüflaufs.

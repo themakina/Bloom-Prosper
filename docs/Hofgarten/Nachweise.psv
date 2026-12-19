@@ -691,3 +691,9 @@ abendeui125|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Gartentischspiel|OK ABH
 beleg125|TalCore/Preorders.cs|TalTests/HallTests.cs|Gartentischkern|OK BELEGBINDUNG ·|RepeatRequests
 modell125|Tal/WorldView.cs|Tal/WorldChecks.cs|Gartentischspiel|OK MODELLWECHSEL ·|ModelChecks
 lieferant125|TalCore/SupplyChain.cs|TalTests/HallTests.cs|Gartentischkern|OK LIEFERANTENPREIS ·|SupplierPrices
+stuhl126|TalCore/ChairFinish.cs|TalTests/ChairFinishTests.cs|Stuhlkern|OK STUHLFARBEN ·|Run
+stuhlui126|Tal/ChairFinishView.cs|Tal/ChairChecks.cs|Stuhlspiel|OK STUHLFARBEN 3D ·|ChairChecks
+teil126|TalCore/Deals.cs|TalTests/DealTests.cs|Stuhlkern|OK TEILABHOLUNG ·|PartialPickups
+teilui126|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Stuhlspiel|OK TEILABHOLUNG IM SPIEL ·|DealCycleChecks
+frist126|TalCore/FarmRules.cs|TalTests/RuleTests.cs|Stuhlkern|OK VERTRAGSFRISCHE ·|ContractFreshness
+fristui126|Tal/RulesWindow.cs|Tal/RulesChecks.cs|Stuhlspiel|OK VERTRAGSFRISCHE IM SPIEL ·|RulesChecks

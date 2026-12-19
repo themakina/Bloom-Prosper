@@ -96,6 +96,7 @@ static class RuleTests  // ↳ Definiert die Klasse RuleTests
 
         string acts=Actions();  // ↳ Initialisiert acts mit Actions()
         string cover=Cover();  // ↳ Initialisiert cover mit Cover()
+        ContractFreshness();  // ↳ Freie Hausware muss auch an der tatsächlichen Frist noch haltbar sein.
         string deal=Deal();  // ↳ Initialisiert deal mit Deal()
         string day=FullDay();  // ↳ Initialisiert day mit FullDay()
         string list=SeedList();  // ↳ Initialisiert list mit SeedList()
@@ -434,6 +435,49 @@ static class RuleTests  // ↳ Definiert die Klasse RuleTests
     // Liefervertrag (BP-066.06): Die Regel meldet die nächste Lieferung, sobald sie in höchstens so vielen Tagen fällig ist
     // und der freie Vorrat in der Vertragsgüte nicht reicht. Ohne Vertrag, zu früh und mit genug Ware bleibt sie still.
     // Sie meldet nur und bucht nichts: Kasse, Vorrat und Vertrag bleiben unberührt.
+    static void ContractFreshness(){  // ↳ Die Grenze zwischen letzter haltbarer und erster zu später Abholung im laufenden Spiel prüfen.
+        const string k="tomato";int until=Valley.ShelfLife(k);  // ↳ Eine Ernte an Tag eins ist einschließlich dieser Frist haltbar.
+        Valley Prepare(int extra,bool cold=false){  // ↳ Beide Abende verwenden die gleiche Ware und die echte vorlaufende Vertragsfrist.
+            var v=Valley.Create(263);v.F.Money=900;int n=v.DealQuote(k).Units;  // ↳ Genug Geld für eine Kühlzelle oder die ungekürzte Ausfallstrafe.
+            Stock(v,k,n);  // ↳ Freie, nach Güte geeignete Hausware.
+            int depot=0;  // ↳ Nur für die Gegenprobe wird die Ernte tatsächlich gekühlt.
+            if(cold){  // ↳ Die haltbare Ware ist erst nach der Rückfahrt wieder für die Abholung frei.
+                Check(v.Build("shed",new(4,3)).Ok,"Kühllager für Vertragsware");depot=v.At(new(4,3))!.Id;  // ↳ Die vorhandene Logistik verwendet einen eigenen Lagerort.
+                Check(v.Install(depot).Ok&&v.ConfigureCold(depot,2,200).Ok,"Aktive Kühlzelle");  // ↳ Tatsächlich gekaufte Kühlung für mehrere Nächte.
+                Work(v,v.Send(v.PlanFreight(new(0,depot,n))));  // ↳ Vollständige Menge ins Außenlager bringen.
+            }  // ↳ Ende der Kühlvorbereitung.
+            while(v.F.Day<until+extra-Valley.DealLead)v=Night(v);  // ↳ Der Abholtermin fällt auf die Haltbarkeitsgrenze oder einen Tag später.
+            Check(v.SignDeal(v.DealQuote(k,new(1,7))).Ok,"Vertrag mit fester Frist");v=Night(v);  // ↳ Die Regel wird zwei Tage vorher geprüft.
+            Check(v.Deal!.Next==until+extra&&v.Deal.Next-v.F.Day==2,"Gleicher Vorlauf vor beiden Terminen");  // ↳ Unterschiedliche Hinweise dürfen nur von der haltbaren Menge abhängen.
+            if(cold){  // ↳ Ohne tatsächlichen Rückweg ist der Vorrat trotz verlängerter Haltbarkeit nicht im Haus.
+                Check(v.RemainingDealWeeks().Single().Evening.Stock==0&&v.Stored(depot)==n,"Kühlzelle ist kein Hausbestand");  // ↳ Keine vorweggenommene Umlagerung.
+                Work(v,v.Send(v.PlanFreight(new(depot,0,n))));  // ↳ Erst die abgeschlossene Fahrt macht die längere Haltbarkeit nutzbar.
+            }  // ↳ Ende der Rückfahrt.
+            Check(v.AddRule("deal",2).Ok&&v.DealStock(k,1)==n,"Freier Bestand heute");return Reload(v);  // ↳ Bei gleicher Anzahl heute hängt die Antwort vom Abend ab.
+        }  // ↳ Ende der gemeinsamen Hofvorbereitung.
+        var timely=Prepare(0);var late=Prepare(1);var cooled=Prepare(1,true);  // ↳ Normale, überzogene und durch echte Kühlung gerettete Frist.
+        Check(timely.CheckRules()==0&&cooled.CheckRules()==0,"Am letzten haltbaren Abend und nach erfolgreicher Kühlung still");  // ↳ Haltbar bis einschließlich Abholung gilt als gedeckt.
+        int need=late.Deal!.Units;decimal cash=late.F.Money,fee=late.Deal.Penalty;  // ↳ Die Warnung selbst darf keine Strafe buchen.
+        var spare=Reload(late);Stock(spare,k,need,2);  // ↳ Ein freier Posten besserer Güte kann die alternde Ware ersetzen.
+        Check(spare.CheckRules()==0,"Frischer Ersatz höherer Güte deckt den Termin");  // ↳ Keine Meldung trotz erwarteten Verderbs eines anderen Postens.
+        var sale=spare.Offer(spare.Market.Id,k,2,1)??throw new Exception("Testverkauf fehlt");  // ↳ Einen einzigen der frischen Artikel für einen anderen Abnehmer reservieren.
+        Check(spare.Ship(sale).Ok&&spare.CheckRules()==1&&spare.RemainingDealWeeks()[0].Evening.Missing==1,"Reservierte Ersatzware deckt den Abend nicht");  // ↳ Keine doppelte Verplanung innerhalb der Vertragsregel.
+        var growing=Reload(late);growing.F.Seeds[k]++;  // ↳ Eine mögliche Ernte verringert die sichere Hauslücke erst nach Rückkehr.
+        Work(growing,growing.Order("hoe",new(0,0)));Work(growing,growing.Order("sow",new(0,0),k));  // ↳ Eigenes Beet statt einer zweiten künstlichen Lagerbuchung.
+        var bed=growing.F.Tiles.Single();bed.Age=bed.Definition.Days-1;bed.Soil.Moisture=100;  // ↳ Frühe Reife vor der vereinbarten Abholung.
+        Check(growing.CheckRules()==1&&growing.RuleLog.Single().Text.Contains("Erwartete Ernte"),"Ernte als ungesicherte Aussicht");  // ↳ Die noch stehende Kultur ersetzt keine freie Charge.
+        NextHour(late);late=Reload(late);NextHour(late);  // ↳ Die stündliche Prüfung darf nach Laden nicht zweimal melden.
+        Check(late.RuleLog is [{Act:null,Spent:0} entry]&&entry.Text.Contains($"Bis Tag {until+1} halten ohne weitere Kühlung 0 von {need}")&&  // ↳ Grund und Bezugsfrist sind im Regelverlauf nachlesbar.
+            late.F.Money==cash&&late.DealStock(k,1)==need&&late.Deal is {Done:0,Missed:0},"Warnung trotz vollem Haus ohne Reservierung oder Abbuchung");  // ↳ Die Betriebsregel ist ein reiner Hinweis.
+        foreach(var farm in new[]{timely,late,cooled}){  // ↳ Den tatsächlichen Abend abwarten, statt eine Zahlung aus dem Plan zu berechnen.
+            while(farm.Deal!=null)Check(farm.Finish().Ok,"Tagesabschluss für Fristprobe");  // ↳ Jeweils nur ein vereinbarter Termin.
+            var log=farm.F.Reports[^1].Log;  // ↳ Nur das Tagesbuch belegt eine tatsächliche Abholung.
+            Check(log.Expense.GetValueOrDefault("Vertragsstrafe")== (farm==late?fee:0)&&log.Sales.GetValueOrDefault(k)==(farm==late?0:need),  // ↳ Die Strafe betrifft ausschließlich die zu späte ungekühlte Ware.
+                "Abholung entspricht der Vorwarnung");  // ↳ Der letzte haltbare und der gekühlte Posten wurden vollständig übernommen.
+        }  // ↳ Ende der Gegenprüfung mit tatsächlichen Abholungen.
+        Console.WriteLine("OK VERTRAGSFRISCHE · letzte haltbare Nacht, Verfall, Kühlfahrt, höhere Güte, Reservierung, Ernteprognose und Laden bis zur Abholung");  // ↳ Kennzeichnet die Fristprüfung der Betriebsregel.
+    }  // ↳ Ende der Haltbarkeitsprobe.
+
     static string Deal(){  // ↳ Definiert Deal mit Rückgabetyp string
         const string k="tomato";  // ↳ Initialisiert k mit "tomato"
         var v=Valley.Create(263);v.F.Money=200;  // ↳ Initialisiert v mit Valley.Create(263)

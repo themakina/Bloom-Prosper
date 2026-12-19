@@ -1,17 +1,17 @@
 # Registerprüfung · 1.3.0.0 · 2026-12-18
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...4bff044a5a92554da94bc730215c09f6041c6dee5cdb28891e212f98ffb1e4b6) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/258569c7c1ae32bac100101cdf977cb69400fbbf519feadcea52de83287ee479) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.3.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...d2d8482234af2f3b8cab78536199aadf5c9eb11798fc0b129355a9801d0c14aa) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/a0a0ed5e3752d2a20a195ca23b2c81e9fc38a8062c7e682e95815ce6ac860315) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.3.0.0.tsv)
 
-Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 486 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
+Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 490 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 1.2.0.0 | 1.3.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 8273 |
+| Roslyn-Einträge | 4231 | 8329 |
 | Eigene Unterfunktions-IDs | 168 | 707 |
 | Themen mit eigener Untergliederung | 59 | 92 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 685, neu 4170, nicht zugeordnet 21, verschoben und geändert 11, Überarbeitet 51. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 685, neu 4227, nicht zugeordnet 22, verschoben und geändert 11, Überarbeitet 51. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,8 +19,8 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 828 | 94 | 123 / 190 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 1425 | 114 | 95 / 223 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Hud | 396 / 832 | 95 | 123 / 194 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
+| Valley | 551 / 1428 | 115 | 95 / 223 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 137 | 17 | 45 / 60 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -39,6 +39,8 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 10. **BP-121 · Dauerhafter Mechanik-Audit** · Die weiteren Themen fachlich teilen, ältere Belege neu bewerten und die noch offenen Bedienwege einzeln durchspielen.
 
 ## Befunde und Grenzen
+
+- [Stuhlfarben und Lieferfristen](https://github.com/themakina/Bloom-Prosper/blob/ea2725fbf6223a7cb600fb9a2c697b183b115fe861855d68d973808e74bb9a1a/docs/Weitental2/Tests31/Stuhlfarben-Linux.txt) · Linux, Spielcode `28c68242c963`, integriert in `d2d8482234af`. Die Stuhlfarben bleiben nach Drehung, Versetzen und Laden getrennt. Die Teilabholung rechnet nur übergebene Stücke ab. Die Vertragsregel warnt auch bei ausreichendem Bestand, der vor dem Termin verdirbt. Die Prüfung ohne Bildausgabe lässt die Sichtkontrolle unter Windows offen.
 
 - [Blumen am Gartentisch und Lasur am Haus](https://github.com/themakina/Bloom-Prosper/blob/1de731270b9f78b10295a7f98157e999c1ee15c1e2c14db0dcb07ee0a48a9869/docs/Weitental2/Tests31/Gartenwahl-Linux.txt) · BP-035.04, BP-021.09 und BP-018.07 prüfen Strauß, Terrasse und einzelne Holzseiten mit alten und neuen Höfen. BP-111.02 prüft den Saatplan nach Teilabholung. Die Abnahme eigener Stühle und verputzter Wände bleibt offen.
 
