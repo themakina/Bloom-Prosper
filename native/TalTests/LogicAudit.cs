@@ -519,11 +519,127 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         return notes;  // ↳ Liefert notes
     }  // ↳ Ende von DutiesCases
 
+    // BP-115.03: Jede wirksame Belegung aus den Auftragslisten zählen. Eine Anzeige des ersten
+    // Besitzers würde eine zweite Vergabe verdecken. Eine laufende Übergabe darf die Schicht überziehen.
+    static void Reservations(Trial run)  // ↳ Prüft die Belegung nach jedem Schritt, auch zwischen Speicherproben.
+    {  // ↳ Beginn der unabhängigen Zählung.
+        var v = run.V;  // ↳ Liest den aktuellen Hof einschließlich der zuletzt geladenen Aufträge.
+        if (v.S.Staff is not { } book) return;  // ↳ Ohne Personal gibt es keine konkurrierende Personalbelegung.
+        var holders = new Dictionary<(int Site, string Work), string>();  // ↳ Pro Beet oder Baum gilt eine Sperre, im Stall je Tätigkeit.
+        var staff = new HashSet<string>();  // ↳ Zählt jede beschäftigte Person nur einmal.
+        string? can = null, wheel = null;  // ↳ Erfasst Werkzeug und Fahrzeug getrennt.
+        void Count(string name, List<TaskOrder> jobs, bool owner)  // ↳ Wertet eine gemeinsame Auftragsliste aus.
+        {  // ↳ Beginn der Zählung je Person.
+            if (jobs.Any(j => j.Tool is "water" or "roots" or "fill" or "hen_water" or "store" || Valley.WaterWork(j.Tool)))  // ↳ Mehrere Wasseraufträge derselben Person brauchen nur eine Kanne.
+            {  // ↳ Prüft den Anspruch auf die Gießkanne.
+                if (can != null) run.Note("P0 Gießkanne doppelt vergeben", $"{can} und {name}");  // ↳ Meldet die beiden konkurrierenden Personen.
+                can = name;  // ↳ Merkt den letzten Anspruch.
+            }  // ↳ Ende der Geräteprüfung.
+            foreach (var job in jobs.Where(j => Valley.StaffTools.Contains(j.Tool)))  // ↳ Wege, Brunnen und Einlagerungen blockieren keine Anbaufläche.
+            {  // ↳ Beginn der Zielprüfung.
+                var key = (job.Id, Valley.CoopJob(job.Tool) ? job.Tool : "Anbaufläche");  // ↳ Fasst unterschiedliche Arbeiten am selben Beet oder Baum zusammen.
+                if (!holders.TryAdd(key, name) && !owner) run.Note("P0 Arbeitsziel doppelt vergeben", $"{key} bei {holders[key]} und {name}");  // ↳ Der Spieler darf mehrere eigene Schritte am selben Ziel einplanen.
+            }  // ↳ Ende der Zielprüfung.
+        }  // ↳ Ende der Zählung je Person.
+        Count(v.Player.Name, v.Player.Jobs, true);  // ↳ Erfasst die eigenen Reservierungen vor denen der Angestellten.
+        foreach (var w in book.Crew)  // ↳ Prüft auch zurückgebliebene Aufträge nach einem Weggang.
+        {  // ↳ Beginn der Personalprüfung.
+            if (!w.OnDuty && w.Body.Jobs.Count == 0 && !w.Wheel && w.Load == null) continue;  // ↳ Überspringt freie Personen ohne Arbeit und Ladung.
+            if (!staff.Add(w.Key)) run.Note("P0 Person doppelt im Dienst", w.Key);  // ↳ Verhindert zwei aktive Einträge für dieselbe Person.
+            if (!w.OnDuty || w.From > v.F.Minutes || w.Paid != v.F.Day || w.Seen != v.F.Day) run.Note("P0 Belegung ohne gültigen Dienst", w.Name);  // ↳ Dienstbeginn, heutige Einteilung und Bezahlung müssen stimmen.
+            if (w.Wheel)  // ↳ Die Karre bleibt auch während der Rückfahrt belegt.
+            {  // ↳ Beginn der Fahrzeugprüfung.
+                if (wheel != null) run.Note("P0 Schubkarre doppelt vergeben", $"{wheel} und {w.Name}");  // ↳ Prüft jede zweite Belegung unabhängig vom angezeigten Besitzer.
+                wheel = w.Name;  // ↳ Merkt den aktuellen Besitzer.
+                if (!v.HasBarrow || !Valley.MayWheel(w) || w.Load == null && !w.Body.Jobs.Any(j => j.Tool is "harvest" or "pick" or "hen_collect" or "deliver"))  // ↳ Die Karre braucht Besitz, Berechtigung und Transportzweck.
+                    run.Note("P0 Schubkarre ohne berechtigten Transport", w.Name);  // ↳ Erkennt zurückgebliebene Fahrzeugreservierungen.
+            }  // ↳ Ende der Fahrzeugprüfung.
+            Count(w.Name, w.Body.Jobs, false);  // ↳ Vergleicht Kanne und Arbeitsziele mit allen früheren Ansprüchen.
+            foreach (var job in w.Body.Jobs.Where(j => Valley.StaffTools.Contains(j.Tool)))  // ↳ Prüft für jeden Fachauftrag die erforderliche Ausbildung.
+            {  // ↳ Beginn der Zuständigkeitsprüfung.
+                var need = Valley.Demand(job.Tool);  // ↳ Auch manuell übertragene Arbeit verlangt die fachliche Mindeststufe.
+                if (Valley.Level(w, need.Field) < need.Level) run.Note("P0 Auftrag ohne Qualifikation", $"{w.Name} · {job.Tool}");  // ↳ Der Automatikfilter entscheidet nicht über manuelle Aufträge.
+            }  // ↳ Ende der Zuständigkeitsprüfung.
+        }  // ↳ Ende der Personalprüfung.
+    }  // ↳ Ende der Belegungsprüfung.
+
+    static List<string> ReservationCases()  // ↳ Prüft konkurrierende Aufträge mit echten Befehlen und gezielt beschädigten Kopien.
+    {  // ↳ Beginn der Gegenprobe.
+        var run = new Trial(263, 0) { Day = 1, Last = "Vergabe" };  // ↳ Verwendet einen eigenen Hof für zwei Aushilfen.
+        var v = run.V;  // ↳ Arbeitet bis zum Laden am ursprünglichen Hof.
+        v.F.Money = 300;  // ↳ Deckt Karre und beide Schichten.
+        void Accept(Result result)  // ↳ Ein fehlgeschlagener Aufbau darf den Prüffall nicht still überspringen.
+        {  // ↳ Beginn der Befehlsprüfung.
+            if (!result.Ok) throw new InvalidOperationException("Belegungsprobe · " + result.Message);  // ↳ Gibt bei Ablehnung den Grund aus dem Spiel aus.
+        }  // ↳ Ende der Befehlsprüfung.
+        void Wait(Func<bool> waiting)  // ↳ Wartet höchstens sechs Spielstunden.
+        {  // ↳ Beginn des begrenzten Zeitfortschritts.
+            for (int i = 0; i < 360 && waiting(); i++) v.Advance(1 / Valley.ClockRate);  // ↳ Geht je Schritt eine Spielminute weiter.
+            if (waiting()) throw new InvalidOperationException("Belegungsprobe · Auftrag oder Schicht hängt");  // ↳ Meldet einen ausbleibenden Übergang.
+        }  // ↳ Ende des Zeitfortschritts.
+        Accept(v.BuyBarrow());  // ↳ Kauft das einzige Fahrzeug vor Beginn der Arbeit.
+        for (int x = 0; x < 6; x += 2) Accept(v.Order("hoe", new(x, 0)));  // ↳ Legt drei getrennte Beete an.
+        Wait(() => v.Busy);  // ↳ Wartet auf alle drei Flächen.
+        foreach (var bed in v.F.Tiles) Accept(v.Order("sow", v.By(bed.Id)!.At, "radish"));  // ↳ Nutzt den Saatvorrat des Starthofs.
+        Wait(() => v.Busy);  // ↳ Wartet auf den Abschluss der Aussaat.
+        var beds = v.F.Tiles.ToArray();  // ↳ Hält die drei Ziele für den späteren Vergleich fest.
+        beds[0].Soil.Moisture = beds[1].Soil.Moisture = 10;  // ↳ Schafft zwei unabhängige Gießaufträge.
+        beds[2].Age = beds[2].Definition.Days;  // ↳ Macht das dritte Beet erntereif.
+        foreach (var key in new[] { "enno", "tomke" })  // ↳ Teilt zwei Personen ohne automatische Arbeitswahl ein.
+        {  // ↳ Beginn der Dienstplanung.
+            Accept(v.Engage(key, Contract.Aushilfe));  // ↳ Schließt den Vertrag ab.
+            Accept(v.SetDuties(key, v.Employee(key)!.Duties, false));  // ↳ Behält die Qualifikation und plant von Hand.
+            Accept(v.BookShift(key, v.F.Day, 300, 180));  // ↳ Bucht drei Stunden Dienst.
+        }  // ↳ Ende der Dienstplanung.
+        Wait(() => v.Crew.Any(w => !w.OnDuty));  // ↳ Wartet auf beide Lohnbuchungen.
+        decimal cash = v.F.Money, water = v.S.Water.Can;  // ↳ Merkt die tatsächlichen Bestände vor dem Verteilen.
+        Accept(v.AssignStaff("tomke", "water", beds[0].Id));  // ↳ Reserviert das erste Beet und die Kanne.
+        string before = Raw(v);  // ↳ Erfasst den Hof vor der Konkurrenz um Ziel und Werkzeug.
+        if (v.AssignStaff("enno", "water", beds[0].Id).Ok || Raw(v) != before || v.AssignStaff("enno", "water", beds[1].Id).Ok || Raw(v) != before)  // ↳ Am zweiten Beet ist nur noch die Kanne belegt.
+            run.Note("P0 Ablehnung hinterlässt Belegung", "Gießauftrag");  // ↳ Meldet jede unerwartete Änderung an Auftragslisten oder Beständen.
+        Accept(v.AssignStaff("tomke", "water", beds[1].Id));  // ↳ Dieselbe Person darf die Kanne zweimal nacheinander einsetzen.
+        Accept(v.AssignStaff("enno", "harvest", beds[2].Id));  // ↳ Belegt gleichzeitig die Schubkarre am dritten Beet.
+        Reservations(run);  // ↳ Verlangt einen widerspruchsfreien Ausgangsstand.
+        var saved = ValleyStore.Encode(v);  // ↳ Sichert die Verteilung vor dem ersten Arbeitsschritt.
+        void Fault(string kind, Action<Valley, Worker, Worker> change)  // ↳ Jede Gegenprobe erhält einen eigenen geladenen Hof.
+        {  // ↳ Beginn der isolierten Fehlereinfügung.
+            var test = new Trial(263, 0) { V = ValleyStore.Decode(saved) };  // ↳ Lädt den gültigen Stand unabhängig von anderen Gegenproben.
+            change(test.V, test.V.Employee("tomke")!, test.V.Employee("enno")!);  // ↳ Ändert nur die Kopie.
+            Reservations(test);  // ↳ Verzichtet nach dem Eingriff bewusst auf die Speicherprüfung.
+            if (!test.Findings.Any(f => f.StartsWith("P0 " + kind + " ·"))) run.Note("P0 Belegungsprüfung übersieht Fehler", kind);  // ↳ Erwartet genau die betroffene Regel.
+        }  // ↳ Ende der isolierten Fehlereinfügung.
+        Fault("Person doppelt im Dienst", (farm, a, _) => farm.S.Staff!.Crew.Add(a));  // ↳ Trägt dieselbe Person zweimal ein.
+        Fault("Belegung ohne gültigen Dienst", (_, a, _) => a.Until = 0);  // ↳ Lässt die Aufträge nach Dienstende liegen.
+        Fault("Auftrag ohne Qualifikation", (_, a, _) => a.Skill["care"] = 0);  // ↳ Entzieht die erforderliche Pflegestufe.
+        Fault("Arbeitsziel doppelt vergeben", (farm, a, _) => farm.Player.Jobs.Add(a.Body.Jobs[0] with { Tool = "weed" }));  // ↳ Plant eine andere Tätigkeit am bereits belegten Beet ein.
+        Fault("Gießkanne doppelt vergeben", (farm, _, b) => b.Body.Jobs.Add(new("fill", farm.Well.Door, farm.Well.Id)));  // ↳ Plant das Füllen parallel zum Gießen.
+        Fault("Schubkarre doppelt vergeben", (_, a, _) => a.Wheel = true);  // ↳ Gibt die bereits vergebene Karre ein zweites Mal aus.
+        Fault("Schubkarre ohne berechtigten Transport", (farm, _, _) => farm.S.Barrow = false);  // ↳ Entfernt das Fahrzeug bei aktiver Belegung.
+        run.V = v = ValleyStore.Decode(saved);  // ↳ Setzt die Probe am unveränderten Speicherstand fort.
+        run.Last = "Laden";  // ↳ Ordnet mögliche Befunde dem Laden zu.
+        Reservations(run);  // ↳ Zählt die aus dem Spielstand wiederhergestellten Reservierungen.
+        if (!v.Employee("enno")!.Wheel || v.Employee("tomke")!.Body.Jobs.Count != 2) run.Note("P0 Belegung nach Laden verloren", "Karre oder Gießaufträge");  // ↳ Prüft auch den Verlust einer wirksamen Belegung.
+        Accept(v.StopStaff("tomke"));  // ↳ Gibt beide Beete und die Kanne vor Beginn frei.
+        Accept(v.StopStaff("enno"));  // ↳ Gibt die Schubkarre vor der Ernte frei.
+        Accept(v.AssignStaff("enno", "water", beds[0].Id));  // ↳ Überträgt das freigegebene Ziel samt Kanne.
+        run.Last = "Umplanung";  // ↳ Ordnet mögliche Befunde der Neuvergabe zu.
+        Reservations(run);  // ↳ Prüft die Freigabe und erneute Vergabe.
+        Accept(v.SendHome("enno"));  // ↳ Beendet die Schicht vor dem ersten Gießschritt.
+        Wait(() => v.Employee("enno")!.OnDuty);  // ↳ Wartet auf die tatsächliche Abmeldung.
+        Accept(v.AssignStaff("tomke", "water", beds[0].Id));  // ↳ Übernimmt dasselbe Beet nach Ennos Schicht.
+        run.Last = "Schichtwechsel";  // ↳ Ordnet mögliche Befunde der Übergabe zu.
+        Reservations(run);  // ↳ Prüft den neuen Inhaber nach dem Dienstende.
+        if (v.F.Money != cash || v.S.Water.Can != water || v.Stock != 0 || v.Payroll.Count != 2 || v.Crew.Any(w => w.Wheel))  // ↳ Vergleicht Kasse, Wasser, Ernte, Löhne und Karre unabhängig von der Anzeige.
+            run.Note("P0 Bilanz nach Umplanung", "Auftrag vor Arbeitsbeginn abgebrochen");  // ↳ Meldet unberechtigten Verbrauch und hängen gebliebene Reservierungen.
+        return run.Findings;  // ↳ Gibt sämtliche Befunde an Kurzprüfung und ausführlichen Logiklauf weiter.
+    }  // ↳ Ende der Gegenprobe.
+
     static void Integrity(Trial run)  // ↳ Definiert die Aktion Integrity
     {  // ↳ Beginn von Integrity
         var v = run.V;  // ↳ Initialisiert v mit run.V
         Goods(run);  // ↳ Ruft Goods mit run auf
         Duties(run);  // ↳ Ruft Duties mit run auf
+        Reservations(run);  // ↳ Zählt alle wirksamen Belegungen nach diesem Schritt.
         if (v.S.Deal is { } d)  // ↳ Führt den Zweig aus, wenn v.S.Deal is { } d
         {  // ↳ Beginn von Bedingung v.S.Deal is { } d
             var terms = (d.Buyer, d.K, d.Units, d.Grade, d.Price, d.Penalty, d.Bonus);  // ↳ Initialisiert terms mit (d.Buyer, d.K, d.Units, d.Grade, d.Price,…
@@ -1238,6 +1354,7 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         findings.AddRange(Cases());  // ↳ Ruft findings.AddRange mit Cases() auf
         findings.AddRange(GoodsCases());  // ↳ Ruft findings.AddRange mit GoodsCases() auf
         findings.AddRange(DutiesCases());  // ↳ Ruft findings.AddRange mit DutiesCases() auf
+        findings.AddRange(ReservationCases());  // ↳ Prüft Neuvergabe, Dienstende und gezielte Doppelbelegungen.
         findings.AddRange(SaltOnce());  // ↳ Ruft findings.AddRange mit SaltOnce() auf
         findings.AddRange(InsuredOnce());  // ↳ Ruft findings.AddRange mit InsuredOnce() auf
         var (minds, mindSummary) = Minds(8);  // ↳ Setzt var (minds, mindSummary) auf Minds(8)
@@ -1247,7 +1364,7 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         findings.AddRange(minds); findings.AddRange(shortfall); findings.AddRange(farm); findings.AddRange(legacy);  // ↳ Ruft findings.AddRange mit minds auf
         var serious = findings.Where(f => !f.StartsWith("P3")).ToList();  // ↳ Initialisiert serious mit eine Liste aus findings.Where(f => !f.StartsWith("P3"))
         if (serious.Count > 0) throw new InvalidOperationException("Logikprüfung · " + string.Join(" | ", serious));  // ↳ Bricht mit new InvalidOperationException… ab, falls serious.Count > 0
-        Console.WriteLine($"OK LOGIKPRÜFUNG · 5 Zufallshöfe, einer mit Personal im Dienst, einer mit Vertrag, Regeln und Versicherung · {steps} Schritte · {done} ausgeführt · {crew} Personalaufträge und Übergaben · {paper} Verträge, Regelvorschläge und Policen · {refused} abgelehnt ohne Nebenwirkung · {saves} Speicherstände geladen und weitergespielt · {Asked} Auskünfte zum nächsten Schritt ohne Nebenwirkung, {Daily} davon auf dem laufenden Hof · {days} Tagesabschlüsse ohne Geld ohne Buchung · gleicher Startwert gleicher Verlauf · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal, auch in der Ernteversicherung · jede Ware nach jedem Schritt in genau einer Charge und nie doppelt verplant · Angestellte nie krank, in Fortbildung, im Urlaub oder gegangen im Dienst, höchstens eine Tagesplanung · {mindSummary} · {shortSummary} · {farmSummary} · {legacySummary} · {findings.Count} Hinweise P3");  // ↳ Gibt $"OK LOGIKPRÜFUNG · 5… aus
+        Console.WriteLine($"OK LOGIKPRÜFUNG · 5 Zufallshöfe, einer mit Personal im Dienst, einer mit Vertrag, Regeln und Versicherung · {steps} Schritte · {done} ausgeführt · {crew} Personalaufträge und Übergaben · {paper} Verträge, Regelvorschläge und Policen · {refused} abgelehnt ohne Nebenwirkung · {saves} Speicherstände geladen und weitergespielt · {Asked} Auskünfte zum nächsten Schritt ohne Nebenwirkung, {Daily} davon auf dem laufenden Hof · {days} Tagesabschlüsse ohne Geld ohne Buchung · gleicher Startwert gleicher Verlauf · Bildrate 600 s bis 1/60 s gleiche Kasse und Bestände · Abbau unter Personalauftrag · Salz kostet die Güte einmal, auch in der Ernteversicherung · jede Ware nach jedem Schritt in genau einer Charge und nie doppelt verplant · Angestellte nie krank, in Fortbildung, im Urlaub oder gegangen im Dienst, höchstens eine Tagesplanung · Personal, Gießkanne, Schubkarre und Arbeitsziele nach Laden, Abbruch, Neuvergabe und Schichtwechsel mit sieben Gegenproben · {mindSummary} · {shortSummary} · {farmSummary} · {legacySummary} · {findings.Count} Hinweise P3");  // ↳ Gibt $"OK LOGIKPRÜFUNG · 5… aus
     }  // ↳ Ende von Check
 
     public static void Frames(uint seed, double horizon)  // ↳ Definiert die Aktion Frames
@@ -1274,6 +1391,7 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         findings.AddRange(Cases());  // ↳ Ruft findings.AddRange mit Cases() auf
         findings.AddRange(GoodsCases());  // ↳ Ruft findings.AddRange mit GoodsCases() auf
         findings.AddRange(DutiesCases());  // ↳ Ruft findings.AddRange mit DutiesCases() auf
+        findings.AddRange(ReservationCases());  // ↳ Prüft Neuvergabe, Dienstende und gezielte Doppelbelegungen.
         findings.AddRange(SaltOnce());  // ↳ Ruft findings.AddRange mit SaltOnce() auf
         findings.AddRange(InsuredOnce());  // ↳ Ruft findings.AddRange mit InsuredOnce() auf
         foreach (var (notes, summary) in new[] { Minds(8), Shortfall(), BigFarm(7), Legacy(100) })  // ↳ Setzt Run fort
