@@ -204,14 +204,20 @@ public partial class Main  // ↳ Definiert die Klasse Main
         yield return 0;yield return 0;Shot("komposter");  // ↳ Gibt 0 als nächsten Wert aus
         Open("");  // ↳ Ruft Open mit "" auf
         LoadWorld(Valley.Create(263));yield return 0;V.F.Money=200;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
+        Must(V.Build("stand",new(7,7)).Ok,"Erster Stand für den Wechsel");  // ↳ Ein zweiter Stand macht ein versehentliches Zurücksetzen der Auswahl sichtbar.
         Must(V.Build("stand",new(0,5)).Ok,"Hofstand");  // ↳ Prüft „Hofstand“
         V.F.Bag["apple"][1]+=3;V.S.Lots.Add(new(V.F.Next++,"apple",1,3,V.F.Day,V.F.Day+Valley.ShelfLife("apple")-1));  // ↳ Ergänzt V.F.Bag["apple"][1] um 3
-        int stall=V.S.Sites.Single(x=>x.Kind=="stand").Id;  // ↳ Initialisiert stall mit V.S.Sites.Single(x=>x.Kind=="stand").Id
-        Open("shop");yield return 0;Hit("Kundengebote");yield return 0;  // ↳ Ruft Open mit "shop" auf
+        int stall=V.S.Sites.Last(x=>x.Kind=="stand").Id;  // ↳ Prüft die Rückkehr zum zweiten eigenen Stand.
+        Open("shop");yield return 0;Hit("Wechsel");yield return 0;Hit("Kundengebote");yield return 0;  // ↳ Wählt im Handel ausdrücklich den zweiten Stand aus.
         Ui.Widget<HSlider>("bids.amount").Value=2;yield return 0;yield return 0;  // ↳ Wählt zwei Stück für einen echten Mengenabschlag.
         var pristine=ValleyStore.Encode(V);  // ↳ Hält den Zustand vor aller Einsicht in die Rechnung fest.
         var pair=V.Bids(stall,"apple",1,2,0).First(b=>b.Accepts);  // ↳ Wählt den ersten Haushalt mit Bedarf für zwei Äpfel.
         int offerControls=Ui.AuditPremium();  // ↳ Prüft die zusätzlichen Flächen der Preisübersicht.
+        Hit("Gebotsbuch "+pair.Person);yield return 0;  // ↳ Folgt dem Namen eines Haushalts aus der Gebotsliste.
+        Must(Ui.BudgetView.Open&&Ui.BudgetView.Household==pair.Person,"Haushalt direkt aus den Kundengeboten");  // ↳ Verlangt das Buch des ausgewählten Bieters.
+        offerControls+=Ui.AuditPremium();  // ↳ Prüft den Platz für den Rückweg zwischen Titel und Wochenvergleich.
+        Hit("Zurück zu den Geboten");yield return 0;yield return 0;  // ↳ Kehrt zum unverbindlichen Vergleich zurück.
+        Must(Panel=="shop"&&OfferId==stall&&Amount==2&&Ui.Widget<LineEdit>("bids.price").Text==""&&pristine.SequenceEqual(ValleyStore.Encode(V)),"Menge und Einzelgebot nach Buchansicht");  // ↳ Schließt eine Buchung oder eine neue Preisvorgabe aus.
         Hit("Gebot erklären "+pair.Person);yield return 0;yield return 0;  // ↳ Öffnet die Stückrechnung dieses Haushalts.
         offerControls+=Ui.AuditPremium();  // ↳ Prüft die Rückkehr aus der Erklärung auf Überlagerungen.
         Must(Ui.BidView==(pair.Person,2,pair.Limit,2*pair.Limit)&&!Ui.HasAction("Zusage "+pair.Person),"Gebotszeilen und Menge ohne Zusage");  // ↳ Die tatsächlichen Zeilen müssen die Gebotsgrenze ergeben.
@@ -230,7 +236,18 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var selected=V.Bids(stall,"apple",1,1,3.50m).Last(b=>b.Accepts);  // ↳ Initialisiert selected mit V.Bids(stall,"apple",1,1,3.50m).Last(b=>b…
         Hit("Gebot erklären "+selected.Person);yield return 0;yield return 0;  // ↳ Öffnet die Rechnung mit einem eigenen Stückpreis.
         Must(Ui.BidView==(selected.Person,1,selected.Limit,3.50m)&&preview.SequenceEqual(ValleyStore.Encode(V)),"Eigener Preis und Gebotsgrenze getrennt");  // ↳ Verlangt die tatsächliche Vorgabe als Summe und die Haushaltsgrenze als Erklärung.
+        Hit("Buch zum Gebot");yield return 0;  // ↳ Steigt aus der aufgeschlüsselten Preisrechnung mit eigenem Stückpreis ein.
+        Must(Ui.BudgetView.Open&&Ui.BudgetView.Household==selected.Person,"Buch zur Preisrechnung");  // ↳ Prüft die Zuordnung auch beim zweiten Bieter.
+        Hit("Wochenvergleich");yield return 0;  // ↳ Prüft den Wochenvergleich für einen Hof ohne bisherige Käufe.
+        Must(Ui.ShownBudget is {Current.Day:0,Previous.Day:0},"Leeres Buch vor der ersten Zusage");  // ↳ Schließt erfundene Buchungstage aus.
+        Hit("Zurück zu den Geboten");yield return 0;yield return 0;  // ↳ Kehrt unmittelbar in die Stückpreisrechnung zurück.
+        Must(Ui.BidView==(selected.Person,1,selected.Limit,3.50m)&&Ui.Widget<LineEdit>("bids.price").Text=="3,50"&&  // ↳ Prüft Menge, Gebotsgrenze, eigenen Preis und Eingabetext.
+            !Ui.HasAction("Zusage "+selected.Person)&&preview.SequenceEqual(ValleyStore.Encode(V)),"Preisrechnung nach Wochenvergleich ohne Zusage");  // ↳ Verlangt die richtige Detailseite und einen unveränderten Hof.
+        GD.Print("OK GEBOT UND HAUSHALTSBUCH · zwei Stück automatisch, eigener Stückpreis 3,50 € über den Wochenvergleich erhalten, keine Buchung");  // ↳ Meldet beide Wege in das Haushaltsbuch und zurück.
         Hit("Alle Gebote");yield return 0;  // ↳ Kehrt ohne Änderung der Eingabe zum Versand zurück.
+        Hit("Zurück zum Handel");yield return 0;yield return 0;  // ↳ Prüft auch die gewöhnliche Handelsansicht nach der Rückkehr.
+        Must(OfferId==stall&&Amount==1&&Ui.Widget<LineEdit>("stand-price").Text=="3,50","Stand und Preis im Handel erhalten");  // ↳ Verhindert einen stillen Wechsel auf den ersten Stand oder den automatischen Preis.
+        Hit("Kundengebote");yield return 0;  // ↳ Kehrt für die tatsächliche Zusage zur selben Auswahl zurück.
         var before=V.S.People[selected.Person].Wallet;  // ↳ Initialisiert before mit V.S.People[selected.Person].Wallet
         var cash=V.F.Money;  // ↳ Initialisiert cash mit V.F.Money
         Shot("kundenpreise");  // ↳ Ruft Shot mit "kundenpreise" auf

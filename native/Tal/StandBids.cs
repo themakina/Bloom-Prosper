@@ -24,9 +24,24 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         DrawLine(new(x,y-step/2),new(x+width,y-step/2),Line,2);  // ↳ Trennt die Summe von ihren Bestandteilen.
         return y;  // ↳ Liefert die Position für Gebotsgrenze oder vereinbarte Summe.
     }  // ↳ Ende der gemeinsamen Preisanzeige.
+    void BidBudget(int person){  // ↳ Merkt für die Rückkehr nur die Auswahl, kein bindendes Angebot.
+        var farm=V;int stand=compareAt,detail=explainedBid,amount=App.Amount,quality=grade;  // ↳ Hält Hof, Stand, Preisseite und Menge der gewählten Güte fest.
+        string item=chosen,price=asking;bool staff=App.Staff;  // ↳ Behält die genaue Preiseingabe und die Wahl der Transportperson.
+        OpenBudget(person);  // ↳ Öffnet das Buch des angeklickten Haushalts ohne Kauf oder Zusage.
+        detailReturn=(farm,"Zurück zu den Geboten",()=>{  // ↳ Nutzt den bestehenden Rückweg, der beim Verlassen der Seite verfällt.
+            if(V!=farm||V.By(stand) is not {Kind:"stand",Owner:0} stall||V.FreeForSale(item,quality)<=0)return;  // ↳ Prüft die Partie, den Hofstand und den freien Bestand erneut.
+            App.Open("shop");App.OfferId=compareAt=stand;chosen=item;grade=quality;  // ↳ Stellt nach dem Menüwechsel Ware und Stand für Vergleich und Handel wieder her.
+            App.Staff=staff&&V.Shift&&S.Trips<4;  // ↳ Lässt die Helferin nur bei weiterhin möglicher Fahrt ausgewählt.
+            App.Amount=Math.Min(amount,Math.Min(V.TransportLimit(App.Staff),V.FreeForSale(item,quality)));  // ↳ Begrenzt die frühere Auswahl auf die jetzige Ladung.
+            askFor=(V,stand,item,quality);asking=price;  // ↳ Bindet die Preiseingabe wieder an denselben Stand und dieselbe Ware.
+            decimal unit=0;bool valid=string.IsNullOrWhiteSpace(price)||Euro.TryUnit(price,out unit);  // ↳ Ungültige Eingaben bleiben gesperrt.
+            QuoteMarket(stall,valid,unit);explainedBid=detail;  // ↳ Berechnet alle Gebote frisch und öffnet gegebenenfalls wieder die ursprüngliche Preisrechnung.
+        });  // ↳ Ende des Rückwegs.
+    }  // ↳ Ende des Einstiegs aus den Kundengeboten.
     void ShowBidPrice(Site stall,StandBid bid){  // ↳ Erklärt das vorhandene Haushaltsgebot ohne neue Preisberechnung oder Zusage.
         bidRows??=V.StandBidParts(stall.Id,chosen,grade,App.Amount,bid.Person);  // ↳ Verwendet dieselben Preisanteile wie das Gespräch.
-        T($"Gebot von {S.People[bid.Person].Name} je Stück",620,205,565,23,Ink,false,true);  // ↳ Ordnet die Rechnung dem ausgewählten Haushalt zu.
+        T($"Gebot von {S.People[bid.Person].Name} je Stück",620,205,355,23,Ink,false,true);  // ↳ Lässt rechts Platz für das zugehörige Haushaltsbuch.
+        LinkButton(984,186,202,42,"Haushaltsbuch",()=>BidBudget(bid.Person),control:"Buch zum Gebot");  // ↳ Verbindet die Preisrechnung direkt mit Etat und Vorrat.
         LinkButton(1200,186,225,42,"Alle Gebote",()=>explainedBid=0);  // ↳ Kehrt ohne Änderung der Menge und des Wunschpreises zurück.
         T($"{Product(chosen)}   ·   {App.Amount} Stück   ·   Güte {Valley.Content.Quality[grade]}",620,250,800,18,Fade);  // ↳ Zeigt Menge und Güte der aktuellen Auswahl.
         int y=DrawPriceRows(bidRows,620,294,800,25);  // ↳ Verwendet dieselbe Preisansicht wie das Gespräch.
@@ -117,7 +132,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             decimal price=auto?bid.Limit:unit;  // ↳ Initialisiert price mit je nach auto entweder bid.Limit oder unit
             var offer=personal.GetValueOrDefault(bid.Person);  // ↳ Initialisiert offer mit personal.GetValueOrDefault(bid.Person)
             Box(619,y,808,116,new("e4eee7"),15);  // ↳ Ruft Box auf
-            T($"{a.Name}   ·   {Valley.Occupation(a.Id)}",638,y+25,326,21,Ink,false,true);  // ↳ Ruft T auf
+            LinkButton(628,y+6,321,39,$"{a.Name} · {Valley.Occupation(a.Id)}",()=>BidBudget(a.Id),size:17,control:"Gebotsbuch "+a.Id,advice:"Haushaltsbuch mit Etat, Vorrat und Wochenvergleich öffnen.");  // ↳ Der Name führt ohne Umweg zum Buch genau dieses Haushalts.
             LinkButton(961,y+6,205,39,$"Gebot {Euro.Show(bid.Limit)} / St. ›",()=>explainedBid=bid.Person,size:16,  // ↳ Öffnet die Stückrechnung dieses Haushalts ohne Versand.
                 control:"Gebot erklären "+bid.Person,advice:"Zeigt die Preisbestandteile und die Summe für die gewählte Menge.");  // ↳ Gibt jeder erklärbaren Preisgrenze einen eindeutigen Bediennamen.
             string effect=bid.Trust==0&&bid.DemandBoost==0?"":$"   ·   Nachfrage +{bid.DemandBoost}   ·   Vertrauen {bid.Trust:+0;-0;0}";  // ↳ Initialisiert effect mit je nach bid.Trust==0&&bid… entweder "" oder $" · Nachfrage…

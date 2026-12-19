@@ -137,7 +137,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void BudgetBook(){  // ↳ Definiert die Aktion BudgetBook
         int id=budgetHousehold is >=2 and <=5?budgetHousehold:2;  // ↳ Initialisiert id mit je nach budgetHousehold is >=2… entweder budgetHousehold oder 2
         var a=S.People[id];  // ↳ Initialisiert a mit S.People[id]
-        T("Haushaltsbuch",170,210,560,25,Ink,false,true);  // ↳ Zeichnet den Text „Haushaltsbuch“
+        T("Haushaltsbuch",170,210,350,25,Ink,false,true);  // ↳ Hält neben dem Titel den Platz für den Rückweg frei.
+        ReturnButton(532,194);  // ↳ Bietet bei Einstieg vom Hofstand den Weg zurück zu den Kundengeboten an.
         string switchLabel=comparingBudget?"Tagesliste":"Wochenvergleich";  // ↳ Beschriftet den Wechsel mit seiner Zielansicht.
         Button(806,188,295,43,switchLabel,()=>comparingBudget=!comparingBudget,control:switchLabel);  // ↳ Wechselt allein die linke Buchseite.
         Button(1115,188,312,43,"Zu den Haushalten",()=>FreightTab(4),control:"Zu den Haushalten");  // ↳ Bietet „Zu den Haushalten“ als Aktion an
