@@ -246,6 +246,9 @@ vergleich31|Tal/FinanceWindow.cs|Tal/EnterpriseChecks.cs|Hoflebenspiel|OK REGELV
 kochplan31|TalCore/KitchenPlan.cs|Tal/KitchenPlanChecks.cs|Kochspiel|OK KOCHPLAN ·|KitchenPlanChecks
 obsternte31|Tal/KitchenWindow.cs|Tal/KitchenPlanChecks.cs|Kochspiel|OK OBSTERNTE ·|PlumKitchenChecks
 kochen31|Tal/RecipeWindow.cs|Tal/ContentChecks.cs|Kochspiel|OK REZEPT 3D ·|ContentChecks
+
+pflanzplatz31|TalCore/PlantPlaces.cs|Tal/PlantPlaceChecks.cs|Pflanzspiel|OK PFLANZPLATZ ·|PlantPlaceChecks
+huelsen31|Tal/PlantForms.cs|Tal/PlantPlaceChecks.cs|Pflanzspiel|OK HÜLSEN ·|PodStageChecks
 mischkultur31|TalCore/BedSections.cs|TalTests/ShapeTests.cs|Mischkern|OK MISCHKULTUR ·|MixedPlanting
 flaeche31|Core/Planting.cs|Tal/GardenChecks.cs|Mischspiel|OK BEETFLÄCHE ·|FormChecks
 mischbeet31|TalCore/BedSections.cs|Tal/GardenChecks.cs|Mischspiel|OK MISCHBEET ·|FormChecks

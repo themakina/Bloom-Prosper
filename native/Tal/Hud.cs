@@ -35,12 +35,14 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
     // noch einmal aus. Er bucht nicht doppelt und erreicht weder eine Schaltfläche,
     // die inzwischen an dieselbe Stelle gerückt ist, noch die Welt dahinter.
     bool pressOnHud;  // ↳ Legt pressOnHud vom Typ bool an
+    Vector2 hitPoint;  // ↳ Merkt den auslösenden Klick in den Koordinaten der Bedienoberfläche.
     internal bool Click(Vector2 p,bool repeat=false){  // ↳ Definiert Click mit Rückgabetyp bool
         for(int i=hits.Count-1;i>=0;i--)if(!(InPanel&&panelRect.HasPoint(p)&&i<hitStart)&&hits[i].rect.HasPoint(p)){  // ↳ Wiederholt den Schritt, solange i>=0
             var hit=hits[i];var role=RoleAt(i);  // ↳ Initialisiert hit mit hits[i]
             if(repeat&&pressOnHud&&(hit.label!=lastLabel||Guarded(role))){Acknowledge(hit.rect);return true;}  // ↳ Führt den Zweig aus, wenn repeat&&pressOnHud&&(hit.label!…
             Acknowledge(hit.rect);lastLabel=hit.label;pressOnHud=true;  // ↳ Ruft Acknowledge mit hit.rect auf
             int serial=App.NoteSerial;  // ↳ Initialisiert serial mit App.NoteSerial
+            hitPoint=p;  // ↳ Der aktuelle Treffer bleibt auch dann genau, wenn die Maus vor dem nächsten Bild weiterzieht.
             hits.Clear();hit.handler();  // ↳ Leert hits
             if(App.NoteSerial!=serial&&role!=null&&(App.NoteFailed||role is not (FaceRole.Tool or FaceRole.Navigation or FaceRole.Tab or FaceRole.Flat)))  // ↳ Ruft Echo auf, falls App.NoteSerial!=serial&&role!=null&&(App…
                 Echo(hit.label,App.NoteFailed);  // ↳ Ruft Echo auf
