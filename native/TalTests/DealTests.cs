@@ -34,7 +34,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         var q=v.DealQuote(k);  // ↳ Initialisiert q mit v.DealQuote(k)
         var buyer=Valley.Content.Buyers[q.Buyer];  // ↳ Initialisiert buyer mit Valley.Content.Buyers[q.Buyer]
         Check(q.Ok&&q.Units==buyer.Limit*2&&q.Grade==1&&q.First==v.F.Day+Valley.DealLead&&q.Need==4*q.Units&&  // ↳ Prüft „Angebot ohne Ware“
-            q.Price==ValleyDirector.RewardFor(v.Game.Price(k),q.Units,1,buyer,0)&&q.Penalty==Euro.Round(q.Price/4)&&  // ↳ Verknüpft die Teilausdrücke mit ==
+            q.Price==Euro.Round(v.Game.Price(k,q.Grade)*(100+buyer.Premium)/100)*q.Units&&q.Penalty==Euro.Round(q.Price/4)&&  // ↳ Prüft den vereinbarten Stückpreis und die daraus folgende Strafe unabhängig vom Angebot.
             q.Bonus==Euro.Round(q.Price*.4m)&&q.Stock==0&&q.Growing==0&&q.Outlook=="Unrealistisch","Angebot ohne Ware");  // ↳ Verknüpft die Teilausdrücke mit ==
         Supply(v,k,q.Units,1);  // ↳ Ruft Supply auf
         Check(v.DealQuote(k) is {Stock:var s1,Outlook:"Unrealistisch"}&&s1==q.Units,"eine Woche im Lager reicht nicht");  // ↳ Prüft „eine Woche im Lager reicht nicht“
