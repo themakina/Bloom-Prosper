@@ -60,8 +60,70 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von AuditPerson
 }  // ↳ Ende von Hud
 
-public partial class Main  // ↳ Definiert die Klasse Main
-{  // ↳ Beginn von Main
+public partial class WorldView  // ↳ Prüft den echten Tisch im aktuellen Szenenbaum.
+{  // ↳ Der alte Tisch kann noch auf seine Freigabe am Bildende warten.
+    internal MeshInstance3D? VaseAt(int id)=>view[id].model.GetNodeOrNull<MeshInstance3D>("Vase");  // ↳ Liest ausschließlich das Kind des aktiven Modells.
+}  // ↳ Das Prüffenster legt keine eigenen Vasen an.
+
+public partial class Main  // ↳ Verbindet die Weltprüfung mit den sichtbaren Bedienelementen.
+{  // ↳ Die folgenden Schritte laufen im normalen Bildwechsel.
+    IEnumerable<int> VaseMenu(int id,string key){  // ↳ Bedient die Tischkarte per Mausklick.
+        var before=ValleyStore.Encode(V);  // ↳ Die Vorschau darf keinen Transport auslösen.
+        var entries=V.ActionsAt(id,Crop,Density);  // ↳ Ermittelt die aktuell verfügbaren Handlungen.
+        var action=entries.Single(a=>a.Key==key);  // ↳ Erwartet genau eine passende Zeile.
+        Context(V.By(id)!,GetViewport().GetVisibleRect().Size*.5f);yield return 0;  // ↳ Zeigt die Karte in der Mitte des Fensters.
+        Ui.AuditWorldMenu(entries,action.Label);  // ↳ Prüft Fläche, Hilfstext und Sperren aller Einträge.
+        Must(action.Ready&&before.SequenceEqual(ValleyStore.Encode(V)),action.Label+" ohne Vorabbuchung");  // ↳ Erst der Klick darf den Weg beginnen.
+        Mouse(Ui.MenuPoint(action.Label));yield return 0;  // ↳ Trifft die tatsächliche Schaltfläche.
+    }  // ↳ Die aufrufende Probe prüft den Zeitpunkt des Modellwechsels.
+
+    IEnumerable<int> VaseChecks(){  // ↳ Verfolgt beide Arten vom Haus zum Tisch bis zum letzten Stiel.
+        Mesh? first=null;  // ↳ Unterscheidet die beiden vollständigen Sträuße.
+        foreach(string flower in new[]{"sunflower","lavender"}){  // ↳ Verwendet für jede Art denselben Hof.
+            phase="Tischvase · "+flower;  // ↳ Ordnet einen Fehler der richtigen Art zu.
+            var farm=Example();var seat=farm.S.Sites.Single(b=>b.Kind=="terrace"&&b.Owner==0);  // ↳ Der Schaugarten hat einen erreichbaren Terrassentisch.
+            farm.F.House[flower][1]=Bouquet.Size;  // ↳ Drei Stiele gleicher Güte liegen im Haus.
+            for(int i=0;i<Bouquet.Size;i++){  // ↳ Je ein Stiel erreicht pro Nacht das Ende seiner Lagerfrist.
+                int until=farm.F.Day+i;  // ↳ Der erste ist noch heute frisch.
+                farm.S.Lots.Add(new(farm.F.Next++,flower,1,1,until-Valley.ShelfLife(flower)+1,until));  // ↳ Leitet den Erntetag aus der echten Haltbarkeit ab.
+            }  // ↳ Die weitere Alterung übernimmt der normale Tageswechsel.
+            LoadWorld(farm);Open("");Paused=true;yield return 0;  // ↳ Stoppt die Uhr während der Vorschau.
+            var plan=V.PlanBouquet(flower,1,out var reason);  // ↳ Ermittelt die tatsächlichen Chargen.
+            Must(plan!=null&&V.TieBouquet(plan).Ok,"Binden · "+reason);Drain();yield return 0;  // ↳ Beendet die Arbeit am Haus.
+            foreach(var step in VaseMenu(seat.Id,"vase_set"))yield return step;  // ↳ Bestellt die Vase am Terrassentisch.
+            Must(V.S.Bouquet?.Phase==BouquetPhase.Fetching&&World.VaseAt(seat.Id)==null,"Keine Vase vor der Ankunft");  // ↳ Das Abholen im Haus schmückt den Tisch noch nicht.
+            Drain();yield return 0;  // ↳ Erreicht den Tisch.
+            var anchor=World.OnGround(WorldView.Locate(seat))+new Basis(Vector3.Up,Mathf.DegToRad(-seat.Degrees))*(Architecture.TerraceTable+new Vector3(0,.741f,-.258f));  // ↳ Prüft die bekannte Auflage unabhängig vom Modellaufbau.
+            int previous=int.MaxValue;  // ↳ Jeder verdorbene Stiel muss sichtbare Geometrie verlieren.
+            for(int count=Bouquet.Size;count>0;count--){  // ↳ Prüft auch beide Teilmengen.
+                var vase=World.VaseAt(seat.Id)!;  // ↳ Liest den aktuell sichtbaren Knoten.
+                Must(vase!=null&&vase.IsVisibleInTree()&&vase.GlobalPosition.DistanceTo(anchor)<.001f&&V.TableFlowers(seat.Id,out int n)==flower&&n==count,"Vase auf der dritten Tischleiste · "+count);  // ↳ Vergleicht Weltposition und frischen Bestand.
+                var mesh=vase!.Mesh;int corners=mesh.GetFaces().Length;  // ↳ Zählt die tatsächlichen Dreiecksecken.
+                Must(corners>0&&corners<previous,"Weniger Stiele im Modell · "+count);previous=corners;  // ↳ Ein bloßer Textwechsel reicht nicht.
+                if(count==Bouquet.Size){  // ↳ Nur die volle Vase wird in beiden Varianten neu geladen.
+                    Must(mesh!=first,"Eigene Form je Blumenart");first=mesh;  // ↳ Vergleicht die Netze für beide Blütenarten.
+                    var old=vase.GetInstanceId();  // ↳ Ein neuer Tisch benötigt einen eigenen Knoten.
+                    LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");Paused=true;yield return 0;  // ↳ Lädt den tatsächlichen Spielstand.
+                    Must(World.VaseAt(seat.Id) is {} shown&&shown.GetInstanceId()!=old&&shown.Mesh==mesh,"Eigener Vasenknoten mit gemeinsamem Netz nach Laden");  // ↳ Die Netzressource bleibt erhalten.
+                }  // ↳ Die nachfolgenden Nächte laufen im geladenen Hof.
+                if(count>1){Must(V.Finish().Ok,"Tagesabschluss mit Vase");yield return 0;}  // ↳ Entfernt nur den jeweils ältesten Stiel.
+            }  // ↳ Ein frischer Stiel steht noch auf dem Tisch.
+            if(flower=="lavender"){  // ↳ Prüft das vollständige Verwelken ohne Abholung.
+                Must(V.Finish().Ok,"Letzte Nacht");yield return 0;  // ↳ Lässt auch den letzten Stiel altern.
+                Must(V.S.Bouquet==null&&World.VaseAt(seat.Id)==null&&V.FreeForSale(flower,1)==0,"Nach Ablauf weder Vase noch Ware");  // ↳ Keine leere Vase und keine Gutschrift.
+                continue;  // ↳ Die zweite Variante prüft den Rückweg.
+            }  // ↳ Die Sonnenblume wird rechtzeitig abgeholt.
+            foreach(var step in VaseMenu(seat.Id,"vase_collect"))yield return step;  // ↳ Löst die Abholung am Tisch aus.
+            Must(V.S.Bouquet?.Phase==BouquetPhase.Collecting&&World.VaseAt(seat.Id)!=null,"Vase bleibt bis zur Abholung");  // ↳ Der Klick allein leert den Tisch noch nicht.
+            for(int i=0;i<5000&&V.S.Bouquet?.Phase==BouquetPhase.Collecting;i++)V.Advance(.05);  // ↳ Hält auf dem Rückweg vor der Einlagerung an.
+            yield return 0;  // ↳ Lässt das Weltmodell nachziehen.
+            Must(V.S.Bouquet?.Phase==BouquetPhase.Returning&&World.VaseAt(seat.Id)==null&&V.FreeForSale(flower,1)==0,"Tisch leer, Ware unterwegs");  // ↳ Die Blume ist noch nicht im Haus verfügbar.
+            Drain();yield return 0;  // ↳ Schließt den Rückweg ab.
+            Must(V.S.Bouquet==null&&V.FreeForSale(flower,1)==1&&World.VaseAt(seat.Id)==null,"Ein frischer Stiel im Haus");  // ↳ Genau der letzte Stiel darf wieder verkauft werden.
+        }  // ↳ Beide Arten enden mit freiem Tisch.
+        GD.Print("OK TISCHVASE 3D · Sonnenblume und Lavendel, Mausklicks, Tischkontakt, Laden, getrennte Knoten, gemeinsame Netze, 3/2/1 Stiele, Abholung und Ablauf");  // ↳ Belegt den vollständigen Prüfweg.
+    }  // ↳ Die nächste Weltprobe lädt ihren eigenen Hof.
+
     void Mouse(Vector2 p,MouseButton button=MouseButton.Left){MouseAt(p,true,button);MouseAt(p,false,button);}  // ↳ Definiert die Aktion Mouse
     double Clock=>V.F.Day*1440d+V.F.Minutes;  // ↳ Clock liefert V.F.Day*1440d+V.F.Minutes
     IEnumerable<int> CompostChecks(){  // ↳ Vergleicht denselben Mischbestand auf allen drei Bedienwegen.
@@ -423,6 +485,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit(Hud.WellLink);yield return 0;  // ↳ Ruft Hit mit Hud.WellLink auf
         Must(Panel=="help"&&Ui.HasAction("Zum Wasserbuch"),"Brunnen öffnet die Wasserlieferung");  // ↳ Prüft „Brunnen öffnet die Wasserlieferung“
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        foreach(var frameStep in VaseChecks())yield return frameStep;  // ↳ Prüft die Tischdekoration vor dem Wechsel zum Mischbeet.
         foreach(var frameStep in CompostChecks())yield return frameStep;  // ↳ Prüft die Einzelpflege vor der nächsten unabhängigen Hofprobe.
         foreach(var careFrame in NursingChecks())yield return careFrame;  // ↳ Prüft die Behandlung unabhängig von der Kompostgabe.
         // Peas flower one night before they are ripe. Only an own flowering bed that is not pollinated

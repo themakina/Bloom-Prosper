@@ -14,9 +14,10 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
         // Form a continuous bed of mortar, then lay the top courses up to the
         // existing furniture contact plane. All bevels use the same stone set.
         void PatioFlags(){  // ↳ Definiert die Aktion PatioFlags
-            Box(0,.048f,0,3.958f,.012f,2.947f,new("574e44"),Coat.Mineral);  // ↳ Ruft Box auf
+            var paving=TerraceSpan-new Vector2(.042f,.053f);  // ↳ Lässt ringsum einen schmalen Rand am Sockel frei.
+            Box(0,.048f,0,paving.X,.012f,paving.Y,new("574e44"),Coat.Mineral);  // ↳ Füllt die Fugen zwischen den Steinen.
             const int rows=7,cols=8;  // ↳ Legt rows, cols vom Typ int an
-            const float dx=3.958f/cols,dz=2.947f/rows;  // ↳ Legt dx, dz vom Typ float an
+            float dx=paving.X/cols,dz=paving.Y/rows;  // ↳ Teilt die gepflasterte Fläche gleichmäßig auf.
             Span<Vector3> face=stackalloc Vector3[4];  // ↳ Initialisiert face mit stackalloc Vector3[4]
             for(int j=0;j<rows;j++){  // ↳ Wiederholt den Schritt, solange j<rows
                 float shift=(j%2)*.5f;  // ↳ Initialisiert shift mit (j%2)*.5f
@@ -28,7 +29,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                     Span<Vector3> corners=[-X*w-Z*d,X*w-Z*d,X*w+Z*d,-X*w+Z*d];  // ↳ Initialisiert corners mit [-X*w-Z*d,X*w-Z*d,X*w+Z*d,-X*w+Z*d]
                     for(int n=0;n<4;n++){  // ↳ Wiederholt den Schritt, solange n<4
                         var p=corners[n];  // ↳ Initialisiert p mit corners[n]
-                        face[n]=centre+p+Y*.076f-p.Normalized()*Rand(.006f,.012f);  // ↳ Setzt face[n] auf centre+p+Y*.076f-p.Normalized()*Rand(.006f…
+                        face[n]=centre+p+Y*TerraceDeck-p.Normalized()*Rand(.006f,.012f);  // ↳ Schließt die Steinkanten auf Höhe der Sitzgruppe ab.
                     }  // ↳ Ende von Zählschleife
                     Panel(Coat.Flagstone,colour,Y,face[0],face[1],face[2],face[3]);  // ↳ Ruft Panel auf
                     for(int n=0;n<4;n++){  // ↳ Wiederholt den Schritt, solange n<4
