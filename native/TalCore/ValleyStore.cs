@@ -270,6 +270,7 @@ public sealed class ValleyStore  // ↳ Definiert die Klasse ValleyStore
 
     static byte[] Raw(Valley valley)  // ↳ Definiert Raw mit Rückgabetyp byte[]
     {  // ↳ Beginn von Raw
+        Require(valley.RequestIntact,"Anfrage seit Ausgabe oder Laden verändert");  // ↳ Verhindert, dass eine gemeinsame Änderung von Preis und Grundlage beim Speichern zur neuen Zusage wird.
         Validate(valley.S);  // ↳ Ruft Validate mit valley.S auf
         var snapshot = new Snapshot(valley.S, valley.S.People.Select(p => p.Road.ToArray()).ToArray());  // ↳ Initialisiert snapshot mit ein neues Objekt vom Typ Snapshot
         return JsonSerializer.SerializeToUtf8Bytes(snapshot, Data.Json);  // ↳ Liefert JsonSerializer.SerializeToUtf8Bytes…

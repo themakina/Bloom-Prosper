@@ -74,6 +74,20 @@ Vor jedem Dienststart den Dateicache älterer Modelldateien leeren, sonst zählt
 
 Die Probe spielt zehn Klicks mit einem kontrollierten Dienst durch. Nach einer ungültigen oder verspäteten Antwort entsteht kein Auftrag. Eine gültige Wahl markiert nur einen Vorschlag. Bei ausbleibender Antwort zeichnet das Spiel fünf Bilder während der Zeitgrenze. Danach lässt sich die Wassermenge manuell ändern und das Fenster ohne Buchung schließen. Die beobachteten Bildzeiten gelten ausschließlich für diese Softwaregrafik. Ein echtes Modell wurde dabei nicht geladen.
 
+## Benchmark im Gerätefenster
+
+**In Entwicklung** · In **Esc → Bloom Intelligence → Lokales Modell** den laufenden lokalen Dienst einstellen, Anfragen erlauben, **Geräteprofil speichern** und **Benchmark starten**. Die Option **Test abbrechen** beendet die Probe. Beim Profilwechsel, Tabwechsel oder Schließen verfällt das Ergebnis. Weder Modell noch Spielregeln werden automatisch gewechselt.
+
+Zweimal laufen Pflanzenrat, Sitzplatz und Morgenrunde mit festen Beispielen. Das Spiel überträgt keine Daten aus dem geöffneten Hof. Es prüft die Last vor jeder Anfrage und verwendet die gemeinsame Warteschlange ohne den Antwortspeicher des Spiels. Ein serverseitiger Zwischenspeicher ist möglich. Gemessen wird bis zum Abholen im Spielbild. Für sechs gültige Antworten unter jeweils 1.400 ms empfiehlt das Spiel das getestete Profil. Sonst zeigt es eine Alternative oder den konkreten Sperrgrund. Ungültige Antworten werden getrennt gezählt. Pro Versuch gelten höchstens sechs Sekunden, bei kleinerem Profilwert dessen Frist. Die Messung im Menü ersetzt weder den Vergleich aller installierten Modelle noch einen Dauertest bei laufender Simulation.
+
+Der Test mit `--geraeteprobe` prüft 1.399, 1.400 und 1.401 ms. Für die echte Fensterprobe zusätzlich zu `--tal-check --tal-modell=8091:gemma-4-e2b-it` den Schalter `--tal-geraeteprobe` angeben. Die [Ergebnisse](../Weitental2/Tests31/Geraeteprofil-Linux.txt) trennen den kontrollierten Test von der CPU-Messung mit dem unten beschriebenen Server unter Linux. Werte unter paralleler Testlast sind keine Prognose für einen anderen Rechner.
+
+### Wie wird fachliche Richtigkeit geprüft?
+
+Die Vollprüfung verlangt die Rettung von sechs am selben Tag fälligen Beeren und das Gießen dreier trockener Beete ohne angekündigten Regen. Die frühere Probe mit zwei Beeren erlaubte zwei gleichwertige Wege. Der Test führt jede Alternative im eigenen Hof aus und prüft das Ergebnis. Im Modelllauf müssen beide Pflichtfälle in beiden Kontextgrößen gelingen. Bei persönlichen Vorlieben zählen Abweichungen separat. Fehlende Antworten im Kurzlauf bleiben offen.
+
+Bei der Sitzplatzprobe endete die Ausgabe für Abendlicht nach 64 Token ohne Auswahl. Ein präziserer Auftrag brachte die Leuchte bei drei Wiederholungen mit 40 bzw. 64 Token Budget zurück. Für den kurzen Weg wählte das Modell den nächsten Platz. Beim Wunsch nach Schatten erhielt ein Platz mit 33 % Schatten den Vorzug vor einem mit 44 %. Die fachliche Rangfolge weiterer Wünsche bleibt zu prüfen.
+
 ## Gemma 4 E2B unter Linux
 
 Die [Spielversion f6fd8a1d](https://github.com/themakina/Bloom-Prosper/commit/f6fd8a1dcec9e40997ff0a802e04212d2223f3d109687542ce092a2e52b73f57) lief im Linux-Container auf AMD EPYC 9V45 mit einem Limit von vier CPUs und 16 GiB RAM, ohne Hardware-GPU. Gemma 4 E2B IT UD-Q4_K_XL (3.184.496.736 Byte) lief mit llama.cpp b13368 (7b923e60a). Start im Modellordner mit umbenannter GGUF-Datei für diese Probe.
@@ -93,7 +107,7 @@ Eine separate, temporäre C#-Probe rief im unveränderten Kern dreimal abwechsel
 | `creative.seat` | 0/3 | 4.337 ms | 0/3 |
 | `priority.morning` | 3/3 | 2.406 ms | 0/3 |
 
-Schon vor dem Abholen im Spiel waren alle neun Aufrufe zu spät. Die drei ungültigen Sitzplatzantworten sind gesondert zu untersuchen. Aus drei Versuchen je Aufgabe lässt sich keine belastbare Aussage zur Verteilung oder zu anderen Geräten ableiten.
+Schon vor dem Abholen im Spiel waren alle neun Aufrufe zu spät. Die spätere Gegenprobe steht im Abschnitt [Benchmark im Gerätefenster](#benchmark-im-gerätefenster). Aus drei Versuchen je Aufgabe lässt sich keine belastbare Aussage zur Verteilung oder zu anderen Geräten ableiten.
 
 ## Wie oft erreicht ein Modellvorschlag das Spiel rechtzeitig?
 

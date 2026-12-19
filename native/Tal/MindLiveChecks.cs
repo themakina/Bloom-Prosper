@@ -52,6 +52,17 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(gate.StartsWith("Jetzt möglich",StringComparison.Ordinal)||gate.StartsWith("Jetzt gesperrt",StringComparison.Ordinal),"Lastprüfung im Gerätefenster · "+gate);  // ↳ Prüft gate.StartsWith("Jetzt möglich"…
 
         // Modes: the valley decides every day by itself, the farm's comparisons and the household let the model choose.
+        if(OS.GetCmdlineUserArgs().Contains("--tal-geraeteprobe")){  // ↳ Sendet die sechs zusätzlichen Aufgaben nur auf ausdrücklichen Testaufruf.
+            var beforeProbe=ValleyStore.Encode(V);  // ↳ Sichert den Vergleichswert des Testhofs.
+            var probeTime=Stopwatch.StartNew();  // ↳ Begrenzt die Wartezeit unabhängig vom Spieltempo.
+            Hit("Benchmark starten");yield return 0;  // ↳ Verwendet den gespeicherten lokalen Dienst.
+            while(Ui.HasAction("Test abbrechen")){  // ↳ Wartet über die regulären Spielbilder.
+                Must(probeTime.Elapsed.TotalSeconds<50,"Geräteprobe hängt");  // ↳ Lässt Spielraum über den sechs Dienstfristen.
+                OS.DelayMsec(16);yield return 0;  // ↳ Ermöglicht einen Bildwechsel und das Abholen der Antwort.
+            }  // ↳ Ende der Wartezeit
+            Must(Ui.BenchmarkNote!=""&&beforeProbe.SequenceEqual(ValleyStore.Encode(V)),"Geräteprobe ohne Änderung am Hof");  // ↳ Verlangt einen Befund und unveränderte Spieldaten.
+            GD.Print("OK GERÄTEFENSTER · "+Ui.BenchmarkNote);  // ↳ Meldet nur die Empfehlung ohne Rohantworten.
+        }  // ↳ Ende der optionalen Messung.
         Hit("Bereiche");yield return 0;  // ↳ Löst „Bereiche“ im Test aus
         foreach(string id in new[]{"economy","world"}){  // ↳ Verarbeitet jedes id aus new[]{"economy","world"}
             foreach(int frame in Module(BloomDirectory.Modules[id].Name,id))yield return frame;  // ↳ Verarbeitet jedes frame aus Module(BloomDirectory.Modules[id].Name,id)

@@ -227,7 +227,7 @@ static class GardenAdviceTests  // ↳ Definiert die Klasse GardenAdviceTests
             !v.Brain.Prepare(ask with{Ask=67.99m})!.Available&&  // ↳ Ergänzt die Argumente von Check
             !v.Brain.Prepare(ask with{Count=(int)SeatOmit.Lamp})!.Available&&  // ↳ Ergänzt die Argumente von Check
             !v.Brain.Prepare(ask with{Item="sonstiges"})!.Available,"Nur vollständiger Entwurf");  // ↳ Ergänzt die Argumente von Check
-        await GardenLoopback.Probe(v,ticket,"Sitzplatz","Leuchte und Pflaster");  // ↳ Setzt Evening fort
+        await GardenLoopback.Probe(v,ticket,"Sitzplatz passend zum Wunsch. Abendlicht braucht eine Leuchte.","Leuchte und Pflaster");  // ↳ Setzt Evening fort
         var paid=v.SeatOptions(both)[0];  // ↳ Initialisiert paid mit v.SeatOptions(both)[0]
         Check(paid is {Key:"litpath",Price:68,Parts.Count:4}&&paid.Shade>0&&  // ↳ Prüft „Geänderte Verfügbarkeit“
             v.Checkout(v.QuoteBasket([new("lamp",1)])).Ok&&!v.BuildSeat(paid).Ok&&v.CollectGoods().Ok,"Geänderte Verfügbarkeit");  // ↳ Ruft v.Checkout auf
@@ -312,7 +312,8 @@ static class GardenAdviceTests  // ↳ Definiert die Klasse GardenAdviceTests
     static async Task Today(){  // ↳ Definiert Today mit Rückgabetyp Task
         var v=RequestTests.FirstHarvest();  // ↳ Initialisiert v mit RequestTests.FirstHarvest()
         var request=v.F.World.Open!;  // ↳ Initialisiert request mit v.F.World.Open!
-        request.Until=v.F.Day;  // ↳ Setzt request.Until auf v.F.Day
+        request.Until=v.F.Day;  // ↳ Stellt vor dem Start des Testhofs eine heute fällige Lieferung her.
+        v=new Valley(v.S);  // ↳ Bindet die erste Prüfsituation an ihre eigenen Konditionen.
         Check(v.Area("hoe",new(2,0),new(6,0)).Ok,"Weitere Beete");Drain(v);  // ↳ Prüft „Weitere Beete“
         Check(v.Buy("radish").Ok,"Saatgut für das vierte Beet");Drain(v);  // ↳ Prüft „Saatgut für das vierte Beet“
         Check(v.Order("fill",v.Well.At).Ok,"Kanne vor der Runde füllen");Drain(v);  // ↳ Prüft „Kanne vor der Runde füllen“
@@ -350,13 +351,15 @@ static class GardenAdviceTests  // ↳ Definiert die Klasse GardenAdviceTests
             Math.Abs(dispatch.Metres-dispatch.Stops.Sum(s=>s.Metres))<.001,"Weg über Haus und Markt");  // ↳ Verknüpft die Teilausdrücke mit <
         int stock=v.S.Lots.FindIndex(l=>l.K==request.K&&l.Q==request.Grade&&l.Store==0);  // ↳ Initialisiert stock mit v.S.Lots.FindIndex(l=>l.K==request.K&&l.Q=…
         var original=v.S.Lots[stock];  // ↳ Initialisiert original mit v.S.Lots[stock]
-        request.Until=v.F.Day+2;  // ↳ Setzt request.Until auf v.F.Day+2
-        v.S.Lots[stock]=original with{Until=v.F.Day};  // ↳ Setzt v.S.Lots[stock] auf eine Kopie von original mit angepassten Werten
-        var soon=v.MorningIdeas(v.PlanMorning(options),MorningPriority.Urgent)[0];  // ↳ Initialisiert soon mit v.MorningIdeas(v.PlanMorning(options)…
-        Check(soon.Delivery&&soon.Reason.Contains("Ware bis heute"),"Haltbarkeit vor Lieferfrist");  // ↳ Prüft „Haltbarkeit vor Lieferfrist“
-        v.S.Lots[stock]=original with{Until=v.F.Day+1};  // ↳ Setzt v.S.Lots[stock] auf eine Kopie von original mit angepassten Werten
-        Check(!v.StartStep(soon).Ok&&!v.Busy,"Warenwechsel erfordert neue Zusage");  // ↳ Prüft „Warenwechsel erfordert neue Zusage“
-        v.S.Lots[stock]=original;request.Until=v.F.Day;  // ↳ Setzt v.S.Lots[stock] auf original
+        request.Until=v.F.Day+2;  // ↳ Die zweite Situation gibt der Ware eine kürzere Frist als der Lieferung.
+        Check(v.RequestQuote()==null,"Fristwechsel in derselben Sitzung abweisen");  // ↳ Verlangt die Sperre auch bei unverändertem Geldbetrag.
+        var later=new Valley(v.S);  // ↳ Stellt den abweichenden Vertrag nur in einer eigenen Sitzung bereit.
+        later.S.Lots[stock]=original with{Until=later.F.Day};  // ↳ Die Ware ist nur heute lieferbar.
+        var soon=later.MorningIdeas(later.PlanMorning(options),MorningPriority.Urgent)[0];  // ↳ Bestimmt die Priorität aus dem zweiten Vertrag.
+        Check(soon.Delivery&&soon.Reason.Contains("Ware bis heute"),"Haltbarkeit vor Lieferfrist");  // ↳ Vergleicht Warenfrist und Zieltermin.
+        later.S.Lots[stock]=original with{Until=later.F.Day+1};  // ↳ Verändert die Ware nach der Planung.
+        Check(!later.StartStep(soon).Ok&&!later.Busy,"Warenwechsel erfordert neue Zusage");  // ↳ Verlangt eine neue Planung.
+        v.S.Lots[stock]=original;request.Until=v.F.Day;  // ↳ Stellt den ursprünglichen Vertrag und die unveränderte Charge wieder her.
         var preferred=garden.Select(x=>x.Key).Reverse().ToArray();  // ↳ Initialisiert preferred mit ein Array aus garden.Select(x=>x.Key).Reverse()
         var chosen=v.MorningIdeas(all,MorningPriority.Urgent,preferred);  // ↳ Initialisiert chosen mit v.MorningIdeas(all,MorningPriority.Urgent…
         Check(chosen.Select(x=>x.Key).SequenceEqual(preferred)&&chosen.All(x=>x.Stops.Count>0),  // ↳ Prüft „Manuelle Reihenfolge bei neuer Dringlichkeit“

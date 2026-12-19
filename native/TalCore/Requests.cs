@@ -22,7 +22,18 @@ public sealed partial class Valley : IBuyerDelivery  // ↳ Definiert die Klasse
         return Yes(F.Options.Opportunities?"Ab morgen sind neue Anfragen möglich.":  // ↳ Ruft Yes auf
             "Neue Anfragen pausiert. Laufende Angebote bleiben gültig.");  // ↳ Ergänzt die Argumente von Yes
     }  // ↳ Ende von ToggleRequests
-    public Trade? RequestQuote(bool staff=false)=>F.World.Open is {} o?  // ↳ RequestQuote liefert je nach F.World.Open is {} o entweder Quote(Market.Id,o… oder null
+    // Eine laufende Sitzung kennt die ursprüngliche Zusage auch dann, wenn sich Kurs und Betrag
+    // gemeinsam ändern. Beim Laden sind nur die unabhängig geprüften Daten des Spielstands verfügbar.
+    readonly record struct RequestTerms(int Id,string Buyer,string Item,int Grade,int Units,int Until,bool Cents,decimal Reward,decimal? Basis);  // ↳ Hält die Bedingungen nach Erteilung oder Laden als unveränderliche Kopie.
+    RequestTerms? issuedRequest;  // ↳ Gehört nur zu diesem Hof und wird nicht in den Spielstand geschrieben.
+    RequestTerms? CurrentTerms(){  // ↳ Liest die aktuelle Anfrage und die Preisgrundlage ihres Ausgabetags.
+        if(F.World.Open is not {} o)return null;  // ↳ Für einen Hof ohne Anfrage ist keine Preisbindung nötig.
+        int age=F.Day-(o.Until-2);  // ↳ Die Anfrage gilt ab Erteilung für drei Kalendertage.
+        decimal? basis=age is >=0 and <=2&&F.Reports.Count>age?F.Reports[^(age+1)].RequestBasis:null;  // ↳ Bei älteren Abschlüssen bleibt die ungerundete Grundlage leer.
+        return new(o.Id,o.Buyer,o.K,o.Grade,o.N,o.Until,o.Cents,o.Reward,basis);  // ↳ Vergleicht Werte unabhängig von den veränderlichen Daten der Anfrage.
+    }  // ↳ Ende der Erfassung der Vertragsbedingungen.
+    internal bool RequestIntact=>issuedRequest==CurrentTerms();  // ↳ Vergleicht die aktiven Bedingungen auch nach dem Tageswechsel und erkennt eine erneut eingesetzte alte Anfrage.
+    public Trade? RequestQuote(bool staff=false)=>F.World.Open is {} o&&RequestIntact?  // ↳ Verhindert eine neue Reservierung zu nachträglich veränderten Bedingungen.
         Quote(Market.Id,o.K,o.Grade,o.N,staff,o):null;  // ↳ Ruft Quote auf
 
     internal bool MatchesRequest(TaskOrder job)=>F.World.Open is {} o&&job.Request==o.Id&&  // ↳ MatchesRequest liefert F.World.Open is {} o&&job.Request==o.Id&&…
@@ -30,6 +41,7 @@ public sealed partial class Valley : IBuyerDelivery  // ↳ Definiert die Klasse
         job.Buyer==Courier(o).Id;  // ↳ Verknüpft die Teilausdrücke mit ==
 
     public bool AtCounter(Offer offer){  // ↳ Definiert AtCounter mit Rückgabetyp bool
+        if(!RequestIntact)return false;  // ↳ Stoppt eine nach dem Versand geänderte Zusage vor dem Waren- und Geldtransfer.
         var courier=Courier(offer);  // ↳ Initialisiert courier mit Courier(offer)
         var seller=Helper.Jobs.FirstOrDefault()?.Request==offer.Id?Helper:Player;  // ↳ Initialisiert seller mit je nach Helper.Jobs.FirstOrDefaul… entweder Helper oder Player
         return seller.Jobs.FirstOrDefault() is {Tool:"sell"} job&&MatchesRequest(job)&&  // ↳ Liefert seller.Jobs.FirstOrDefault() is…

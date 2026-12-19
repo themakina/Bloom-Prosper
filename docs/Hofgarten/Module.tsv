@@ -100,7 +100,7 @@ native/Tal/DayPlanner.cs	Client	BP-085 BP-065 BP-080	9	–
 native/Tal/Daylight.cs	Client	BP-103	9	–
 native/Tal/DecisionGuide.cs	Client	BP-136 BP-138	11	–
 native/Tal/DetailReturn.cs	Client	BP-136 BP-138	4	–
-native/Tal/DeviceWindow.cs	Client	BP-081 BP-132	6	–
+native/Tal/DeviceWindow.cs	Client	BP-081 BP-132	10	–
 native/Tal/EarthChecks.cs	Clienttest	BP-013	1	–
 native/Tal/EarthPanel.cs	Client	BP-013	10	–
 native/Tal/EnterpriseChecks.cs	Clienttest	BP-071 BP-069 BP-066	6	–
@@ -315,6 +315,7 @@ native/TalCore/CropCover.cs	Kern	BP-072 BP-007	28	–
 native/TalCore/Deals.cs	Kern	BP-066 BP-071	12	–
 native/TalCore/DecisionMemory.cs	Kern	BP-083 BP-085 BP-058	19	–
 native/TalCore/DemandPulse.cs	Kern	BP-080 BP-086 BP-065	13	–
+native/TalCore/DeviceBenchmark.cs	Kern	BP-081 BP-084	10	–
 native/TalCore/DiscoverySearch.cs	Kern	BP-138	11	–
 native/TalCore/DispatchAdvice.cs	Kern	BP-064	4	–
 native/TalCore/DispatchPlanner.cs	Kern	BP-064 BP-080	6	–
@@ -398,7 +399,7 @@ native/TalCore/Klang/Songbook.cs	Kern	BP-104	71	–
 native/TalCore/Klang/Synth.cs	Kern	BP-104	31	–
 native/TalCore/LinearBuild.cs	Kern	BP-015 BP-016	8	–
 native/TalCore/LivingWorld.cs	Kern	BP-080 BP-032 BP-022	14	–
-native/TalCore/LocalReasoning.cs	Kern	BP-081 BP-084	34	–
+native/TalCore/LocalReasoning.cs	Kern	BP-081 BP-084	35	–
 native/TalCore/LotReview.cs	Kern	BP-063	20	–
 native/TalCore/MarketHall.cs	Kern	BP-065 BP-062	29	–
 native/TalCore/Microclimate.cs	Kern	BP-032 BP-103 BP-106	28	–
@@ -431,7 +432,7 @@ native/TalCore/Reconciliation.cs	Kern	BP-083 BP-085 BP-058	7	–
 native/TalCore/Recycling.cs	Kern	BP-041	19	–
 native/TalCore/Regalplan.psv	Kern	BP-065 BP-062	0	–
 native/TalCore/RepeatedRoutes.cs	Kern	BP-024 BP-042	13	–
-native/TalCore/Requests.cs	Kern	BP-067 BP-088	8	–
+native/TalCore/Requests.cs	Kern	BP-067 BP-088	11	–
 native/TalCore/ResourceRegister.cs	Kern	BP-115 BP-037	10	–
 native/TalCore/Rest.cs	Kern	BP-004 BP-056	17	–
 native/TalCore/Returns.cs	Kern	BP-065 BP-062	24	–
@@ -486,6 +487,7 @@ native/TalTests/CoolingTrials.cs	Kerntest	BP-068	2	–
 native/TalTests/CounselTests.cs	Kerntest	BP-137	4	–
 native/TalTests/DealTests.cs	Kerntest	BP-066	7	–
 native/TalTests/DecimalTests.cs	Kerntest	BP-069 BP-122 BP-118	7	–
+native/TalTests/DeviceBenchmarkTests.cs	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	7	–
 native/TalTests/DispatchTests.cs	Kerntest	BP-064	13	–
 native/TalTests/DownpourTests.cs	Kerntest	BP-103 BP-032 BP-091	10	–
 native/TalTests/EnterpriseTests.cs	Kerntest	BP-071 BP-069 BP-122 BP-025 BP-066	43	–
@@ -524,11 +526,11 @@ native/TalTests/PaletteTests.cs	Kerntest	BP-130	2	–
 native/TalTests/PlacementTests.cs	Kerntest	BP-014	3	–
 native/TalTests/PlayTests.cs	Kerntest	BP-032	14	–
 native/TalTests/PrecisionTests.cs	Kerntest	BP-130	5	–
-native/TalTests/PriceTests.cs	Kerntest	BP-069	9	–
+native/TalTests/PriceTests.cs	Kerntest	BP-069	10	–
 native/TalTests/Program.cs	Kerntest	BP-121	1	–
 native/TalTests/ProvisionTests.cs	Kerntest	BP-065 BP-062	6	–
 native/TalTests/RainTests.cs	Kerntest	BP-043	5	–
-native/TalTests/RealModelTests.cs	Kerntest	BP-080 BP-081 BP-083 BP-086 BP-091	22	–
+native/TalTests/RealModelTests.cs	Kerntest	BP-080 BP-081 BP-083 BP-086 BP-091	26	–
 native/TalTests/ReasoningTests.cs	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	4	–
 native/TalTests/RequestTests.cs	Kerntest	BP-067	8	–
 native/TalTests/RouteTrials.cs	Kerntest	BP-060 BP-061	11	–

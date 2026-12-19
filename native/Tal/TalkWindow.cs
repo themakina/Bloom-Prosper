@@ -26,6 +26,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         PollTalk();  // ↳ Ruft PollTalk auf
     }  // ↳ Ende von StartRound
     internal void PollTalk(){  // ↳ Definiert die Aktion PollTalk
+        PollBenchmark();  // ↳ Holt die Testantwort im selben Bild wie reguläre Anfragen ab.
         PollOpinion();PollAmends();PollDaily();  // ↳ Ruft PollOpinion auf
         if(suggestion is not {IsCompleted:true} job||talk==null&&dayProposal==null)return;  // ↳ Beendet den Aufruf, falls suggestion is not {IsCompleted:true}…
         CancelTurn();  // ↳ Ruft CancelTurn auf
@@ -44,6 +45,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         QueueRedraw();  // ↳ Ruft QueueRedraw auf
     }  // ↳ Ende von PollTalk
     void CloseMind(){  // ↳ Definiert die Aktion CloseMind
+        StopBenchmark();  // ↳ Schließt auch die laufende Geräteprüfung.
         ForgetOpinion();ForgetAmends();bedDraft=null;ClearPlanner();talk=null;mindOpen=false;forgetPrompt=false;amendsText=forgetHabit="";  // ↳ Ruft ForgetOpinion auf
     }  // ↳ Ende von CloseMind
     internal bool BackFromMind(){  // ↳ Definiert BackFromMind mit Rückgabetyp bool

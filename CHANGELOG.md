@@ -8,6 +8,10 @@
 
 **In Entwicklung auf main** · Die veröffentlichte Windows-Version 1.3.0.0 bleibt unverändert.
 
+Der neue Benchmark für Bloom Intelligence prüft das gespeicherte Profil mit sechs lokalen Testfragen. Er empfiehlt ein Profil nur bei sechs gültigen Antworten unter je 1,4 Sekunden. Der Sitzplatzauftrag erklärt den Wunsch nach Abendlicht genauer.
+
+Dorfanfragen behalten Preis und Grundlage ab Ausgabe oder Laden. Beim Speichern und Laden kann eine Beetarbeit nicht gleichzeitig dir und einer angestellten Person gehören. Verschiedene Arbeiten am selben Hühnerstall bleiben möglich.
+
 Der optionale lokale Modelldienst nutzt jetzt llama.cpp 1.2.0. Schon vorhandene, geprüfte Modelldateien bleiben nutzbar. Beim Wechsel der Serverversion muss nur das fehlende CPU-Archiv geladen werden.
 
 Neue Anfragen und Lieferverträge rechnen mit dem gerundeten Stückpreis der geforderten Güte. Die vereinbarten Preise in älteren Spielständen bleiben erhalten. Die [Anleitung zum ersten Verkauf](WEITENTAL.md#die-erste-ernte-verkaufen) zeigt jetzt zuerst den kurzen Weg zum Markt.

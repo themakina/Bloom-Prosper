@@ -5,7 +5,8 @@ if(args.Contains("--regen")){GardenAdviceTests.Run().GetAwaiter().GetResult();re
 if(args is ["--summer-garden",var sourceGarden,var targetGarden]){ShowGarden.Extend(sourceGarden,targetGarden);return;}  // ↳ Führt den Zweig aus, wenn args is ["--summer-garden",var…
 if(args is ["--local-model",var modelName,var port]){ReasoningTests.External(modelName,int.Parse(port)).GetAwaiter().GetResult();return;}  // ↳ Führt den Zweig aus, wenn args is ["--local-model",var modelName…
 if(args is ["--real-model",var realName,var realPort,..var realRest]){RealModelTests.Run(realName,int.Parse(realPort),realRest.Length>0?int.Parse(realRest[0]):3,realRest is [_,"kurz"]).GetAwaiter().GetResult();return;}  // ↳ Führt den Zweig aus, wenn args is ["--real-model",var realName,var…
-if(args.Contains("--mind")){IntelligenceTests.Run();WorldMindTests.Run();ReasoningTests.Run().GetAwaiter().GetResult();WorldDecisionTests.Run().GetAwaiter().GetResult();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--mind")
+if(args is ["--geraeteprobe"]){DeviceBenchmarkTests.Run().GetAwaiter().GetResult();return;}  // ↳ Prüft die Geräteempfehlung getrennt vom Volltest.
+if(args.Contains("--mind")){RealModelTests.CheckReferences();IntelligenceTests.Run();WorldMindTests.Run();ReasoningTests.Run().GetAwaiter().GetResult();WorldDecisionTests.Run().GetAwaiter().GetResult();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--mind")
 if(args is ["--logik-bildrate",var paceSeed,var paceSeconds]){LogicAudit.Frames(uint.Parse(paceSeed),double.Parse(paceSeconds,System.Globalization.CultureInfo.InvariantCulture));return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-bildrate",var paceSeed…
 if(args is ["--logik-schichten",..var layerRest]){Console.WriteLine(LogicAudit.StressLayers(layerRest.Length>0?layerRest[0]:"tomato"));return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-schichten",..var…
 if(args is ["--logik-ki",..var mindRest]){var (mindNotes,mindSummary)=LogicAudit.Minds(mindRest.Length>0?int.Parse(mindRest[0]):8);foreach(var n in mindNotes)Console.WriteLine("BEFUND "+n);Console.WriteLine(mindSummary);return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-ki",..var mindRest]
@@ -79,6 +80,9 @@ MorningTests.Run();  // ↳ Ruft MorningTests.Run auf
 WorkforceTests.Run();  // ↳ Ruft WorkforceTests.Run auf
 HabitatTests.Run();  // ↳ Ruft HabitatTests.Run auf
 IntelligenceTests.Run();WorldMindTests.Run();  // ↳ Ruft IntelligenceTests.Run auf
+RealModelTests.CheckReferences();  // ↳ Prüft die Wirkung aller Alternativen vor der Modellmessung.
+DeviceBenchmarkTests.Run().GetAwaiter().GetResult();  // ↳ Prüft Grenzzeit, Sperren und Abbruch ohne Modelldienst.
+
 ReasoningTests.Run().GetAwaiter().GetResult();  // ↳ Ruft GetResult auf
 WorldDecisionTests.Run().GetAwaiter().GetResult();  // ↳ Ruft GetResult auf
 LogisticsTests.Run();  // ↳ Ruft LogisticsTests.Run auf

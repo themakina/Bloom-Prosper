@@ -33,9 +33,9 @@ internal static class RealModelTests  // ↳ Definiert die Klasse RealModelTests
     }  // ↳ Ende von Recorder
     static readonly MachineLoad Free=new(.11,4096,512,.1);  // ↳ Initialisiert Free mit eine neue Instanz mit (.11,4096,512,.1)
 
-    // Sensible lists the alternatives a careful person would accept. It is reported, never enforced.
+    // Sensible beschreibt plausible Alternativen. Nur ein fachlich eindeutiges Ziel erhält eine verbindliche Vorgabe.
     sealed record Scene(string Action,string Name,Func<Valley> Make,Func<Valley,Intention>? Ask=null,  // ↳ Definiert den Datensatz Scene
-        Func<Valley,BloomTicket,string[]?>? Sensible=null);  // ↳ Übernimmt Sensible vom Typ Func<Valley,BloomTicket,string[]?>?
+        Func<Valley,BloomTicket,string[]?>? Sensible=null,string? Required=null);  // ↳ Übernimmt Sensible vom Typ Func<Valley,BloomTicket,string[]?>?
 
     static Valley Daily(string module,Func<Valley,bool>? until=null){  // ↳ Definiert Daily mit Rückgabetyp Valley
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
@@ -78,6 +78,12 @@ internal static class RealModelTests  // ↳ Definiert die Klasse RealModelTests
     // The kernel itself may grow the same crop again, so every crop counts as sensible, resting does not.
     static string[]? Crops(BloomTicket t)=>t.State.Options.Where(o=>o.Id!=NeighbourSeason.Fallow).Select(o=>o.Id).ToArray();  // ↳ Crops liefert ein Array aus t.State.Options.Where(o=>o.Id!…
 
+    static Valley ExpiringSix(){  // ↳ Zwei fällige Beeren schaffen beide Wege, sechs nur die lange Tour.
+        var v=Expiring();  // ↳ Beginnt mit den zwei Beeren der bisherigen Vergleichsszene.
+        Stock(v,"berry",4,1);  // ↳ Ergänzt vier weitere am selben Tag fällige Stücke.
+        return v;  // ↳ Übergibt den Hof vor jeder Buchung.
+    }  // ↳ Ende der Vorbereitung für die eindeutige Verkaufsentscheidung.
+
     static readonly Scene[] Scenes=[  // ↳ Initialisiert Scenes mit [ new(DemandPulse.Key,"Gewöhnlicher…
         new(DemandPulse.Key,"Gewöhnlicher Morgen",()=>Daily("economy")),  // ↳ Ergänzt das Feld Scenes
         new(DemandPulse.Key,"Regentag",()=>Daily("economy",v=>v.F.Weather=="rain"),  // ↳ Ergänzt das Feld Scenes
@@ -85,10 +91,10 @@ internal static class RealModelTests  // ↳ Definiert die Klasse RealModelTests
         new(NeighbourSeason.Key,"Erste Kultur",()=>Daily("world"),Sensible:(v,t)=>Crops(t)),  // ↳ Ergänzt das Feld Scenes
         new(NeighbourSeason.Key,"Nach einer Lieferung",()=>Daily("world",v=>v.Planner is {Plan:not null,Last:not ""}),Sensible:(v,t)=>Crops(t)),  // ↳ Ergänzt das Feld Scenes
         new(DispatchPlanner.Key,"Hofstand und Dorf",Yard),  // ↳ Ergänzt das Feld Scenes
-        new(DispatchPlanner.Key,"Ware läuft heute ab",Expiring,Sensible:(v,t)=>["expiry"]),  // ↳ Ergänzt das Feld Scenes
+        new(DispatchPlanner.Key,"Sechs Beeren laufen heute ab",ExpiringSix,Required:"expiry"),  // ↳ Nur die erste Tour liefert alle sechs fälligen Beeren.
         // A habit is a preference, no duty: more revenue against the habit is a fair choice as well.
         new(DispatchPlanner.Key,"Gewohnheit schnelle Rückkehr",Habit),  // ↳ Ergänzt das Feld Scenes
-        new(SiteOutlook.Key,"Drei trockene Beete",()=>Garden(""),Sensible:(v,t)=>["water"]),  // ↳ Ergänzt das Feld Scenes
+        new(SiteOutlook.Key,"Drei trockene Beete",()=>Garden("sun"),Required:"water"),  // ↳ Nur Gießen vermeidet den Wachstumsstillstand ohne Regen.
         new(SiteOutlook.Key,"Trocken, morgen Regen",()=>Garden("rain"),Sensible:(v,t)=>["water","save"]),  // ↳ Ergänzt das Feld Scenes
         new(Reconciliation.Key,"Ein abgebrochener Weg",()=>Talk(0,1),v=>new(Reconciliation.Key,talker),(v,t)=>["prove"]),  // ↳ Ergänzt das Feld Scenes
         new(Reconciliation.Key,"Eine Übergabe, ein Abbruch",()=>Talk(1,1),v=>new(Reconciliation.Key,talker),(v,t)=>["forgive","prove"]),  // ↳ Ergänzt das Feld Scenes
@@ -97,6 +103,33 @@ internal static class RealModelTests  // ↳ Definiert die Klasse RealModelTests
         new(SituationAdvice.Key,"Morgen mit trockenen Beeten",()=>Garden(""),Sensible:(v,t)=>t.State.Options.Any(o=>o.Id=="water")?["water"]:null)];  // ↳ Ergänzt das Feld Scenes
 
     sealed record Outcome(Scene Scene,ReplyKind Kind,string Native,string Choice,string Label,double Seconds,int Bytes,bool? Fits,Call? Call);  // ↳ Definiert den Datensatz Outcome
+
+    static bool? Reference(Scene scene,ReplyKind kind,string choice){  // ↳ Bewertet ausschließlich echte Antworten mit zwingendem Fachziel.
+        if(scene.Required==null||kind!=ReplyKind.Local)return null;  // ↳ Stilfragen und die Kernwahl nach Zeitlimit sind kein fachlicher Treffer.
+        return choice==scene.Required;  // ↳ Vergleicht die Wahl mit dem Fachziel unabhängig vom Kernvorschlag.
+    }  // ↳ Ende der fachlichen Bewertung.
+    static bool Pass(bool? result,bool brief,ReplyKind kind)=>result==true||brief&&result==null&&kind==ReplyKind.TimedOut;  // ↳ Nur der Kurzlauf darf eine wegen Zeitlimit offene Referenz ausweisen.
+    public static void CheckReferences(){  // ↳ Prüft die Fachziele ohne Sprachmodell mit allen angebotenen Alternativen.
+        var cases=Scenes.Where(s=>s.Required!=null).ToArray();  // ↳ Erkennt versehentlich entfernte Pflichtfälle.
+        Require(cases.Length==2&&cases.Any(s=>s.Required=="water")&&cases.Any(s=>s.Required=="expiry"),"Beide Referenzfälle vorhanden");  // ↳ Verlangt Pflege und Verkauf.
+        foreach(var scene in cases){  // ↳ Prüft die Fachwirkung an unabhängigen Höfen.
+            var options=scene.Make().Brain.Prepare(new(scene.Action,0))!.State.Options;  // ↳ Liest die realen Wahlmöglichkeiten vor jeder Handlung.
+            Require(options.Count>=2&&options.Any(o=>o.Id==scene.Required),"Referenz und Gegenwahl · "+scene.Name);  // ↳ Verhindert einen Erfolg ohne Gegenbeispiel.
+            foreach(var option in options){  // ↳ Führt auch die schlechtere, formal gültige Wahl aus.
+                var v=scene.Make();  // ↳ Verwendet je Alternative denselben Anfangszustand.
+                var t=v.Brain.Prepare(new(scene.Action,0))!;  // ↳ Fordert einen neuen, nur hier gültigen Auftrag an.
+                Require(v.Brain.Choose(t,option.Id).Ok&&v.Brain.Commit(t,option.Id).Ok,"Referenzauftrag · "+option.Id);  // ↳ Wendet den normalen Spielbefehl an.
+                Drain(v);  // ↳ Wartet auf Übergabe oder Ende der Pflege.
+                bool effect=scene.Action==DispatchPlanner.Key?!v.S.Lots.Any(l=>l.K=="berry"&&l.Until==v.F.Day):v.Outlook().Count==3&&v.Outlook().All(b=>!b.Stalls);  // ↳ Prüft den Restbestand oder das Wachstum unabhängig von der Auswahlkennung.
+                var result=Reference(scene,ReplyKind.Local,option.Id);  // ↳ Bewertet eine vorgegebene Antwort ohne eine Inferenz zu behaupten.
+                Require(result==effect&&Pass(result,false,ReplyKind.Local)==effect&&Pass(result,true,ReplyKind.Local)==effect,"Fachwirkung · "+option.Id);  // ↳ Eine fachlich falsche Wahl muss beide Läufe scheitern lassen.
+            }  // ↳ Ende der einzelnen Wirkungsproben.
+            var missing=Reference(scene,ReplyKind.TimedOut,scene.Required!);  // ↳ Simuliert einen richtigen Kernvorschlag nach einem Zeitlimit.
+            Require(missing==null&&!Pass(missing,false,ReplyKind.TimedOut)&&Pass(missing,true,ReplyKind.TimedOut)&&!Pass(missing,true,ReplyKind.Error),"Rückfall ist keine Modellleistung");  // ↳ Trennt offene Kurzprobe, Fehler und vollständige Abnahme.
+        }  // ↳ Ende der fachlichen Referenzfälle.
+        Require(Reference(Scenes.First(s=>s.Action==Reconciliation.Key),ReplyKind.Local,"later")==null,"Gespräch bleibt eine Stilfrage");  // ↳ Ein anderer Gesprächsstil ist kein fachlicher Ausfall.
+        Console.WriteLine("OK MODELLREFERENZEN · vorgegebene Wahl und Gegenwahl für sechs fällige Beeren und drei trockene Beete, Stil frei, Zeitlimit getrennt");  // ↳ Meldet ausschließlich den Test der Prüflogik.
+    }  // ↳ Ende der dienstfreien Referenzprüfung.
 
     // One scenario from the request to the booked effect and a reloaded save.
     static async Task<Outcome> Play(Scene s,ModelEndpoint device,Recorder tape,MindService service,ModelTier tier){  // ↳ Definiert Play mit Rückgabetyp Task<Outcome>
@@ -111,8 +144,10 @@ internal static class RealModelTests  // ↳ Definiert die Klasse RealModelTests
         int seen=tape.Calls.Count;  // ↳ Initialisiert seen mit tape.Calls.Count
         var cash=v.F.Money;int stock=v.Stock;  // ↳ Initialisiert cash mit v.F.Money
         var before=s.Action==Reconciliation.Key?v.Experience(t!.Ask.Actor)!.Goodwill:0;  // ↳ Initialisiert before mit je nach s.Action==Reconciliation… entweder v.Experience(t!… oder 0
+        var elapsed=Stopwatch.StartNew();  // ↳ Misst die Wartezeit auch bei noch nicht abgeschlossenem Dienstprotokoll.
         var answer=await v.Brain.AskLocal(t!,device,Free,service:service);  // ↳ Initialisiert answer mit await v.Brain.AskLocal(t!,device,Free…
-        var call=tape.Calls.Skip(seen).LastOrDefault();  // ↳ Initialisiert call mit tape.Calls.Skip(seen).LastOrDefault()
+        elapsed.Stop();  // ↳ Beendet die Messung mit der Antwort des Dienstes oder der Rückfallentscheidung.
+        var call=tape.Calls.Skip(seen).LastOrDefault(c=>c.Action==s.Action);  // ↳ Initialisiert call mit tape.Calls.Skip(seen).LastOrDefault()
         // The game has gone on meanwhile. A daily decision stays valid, any other one is re-read.
         if(daily)v.Advance(1.5);  // ↳ Rückt die Simulation um 1.5 vor, falls daily
         var status=daily?v.Brain.Revise(t!,answer):v.Brain.ApplyAnswer(t!,answer);  // ↳ Initialisiert status mit je nach daily entweder v.Brain.Revise(t!… oder v.Brain.ApplyAnsw…
@@ -161,8 +196,8 @@ internal static class RealModelTests  // ↳ Definiert die Klasse RealModelTests
             Require(v.S.People.Skip(1).All(p=>!call.Context.Contains(p.Name))&&!call.Context.Contains("Wallet")&&  // ↳ Prüft v.S.People.Skip(1).All(p=>!call…
                 call.Brief.Length>40&&call.Context.Contains(s.Action),"Anonymer Auftrag "+s.Action);  // ↳ Verknüpft die Teilausdrücke mit >
         }  // ↳ Ende von Bedingung call!=null
-        return new(s,answer.Kind,t.State.Native,choice,pick.Label,call?.Seconds??0,  // ↳ Liefert eine neue Instanz mit (s,answer.Kind,t.State.Native,choice,pick…
-            call==null?0:Encoding.UTF8.GetByteCount(call.Context),fits==null||!answer.FromModel?null:fits.Contains(choice),call);  // ↳ Übergibt call==null?0:Encoding.UTF8.GetByteCount…
+        return new(s,answer.Kind,t.State.Native,choice,pick.Label,elapsed.Elapsed.TotalSeconds,  // ↳ Liefert eine neue Instanz mit (s,answer.Kind,t.State.Native,choice,pick…
+            call==null?0:Encoding.UTF8.GetByteCount(call.Context),fits==null||answer.Kind!=ReplyKind.Local?null:fits.Contains(choice),call);  // ↳ Übergibt call==null?0:Encoding.UTF8.GetByteCount…
     }  // ↳ Ende von Play
 
     static string Short(string label)=>label.Split(" · ")[0];  // ↳ Short liefert label.Split(" · ")[0]
@@ -179,8 +214,8 @@ internal static class RealModelTests  // ↳ Definiert die Klasse RealModelTests
         foreach(var scene in Scenes){  // ↳ Verarbeitet jedes scene aus Scenes
             var o=await Play(scene,device,tape,service,ModelTier.Balanced);  // ↳ Initialisiert o mit await Play(scene,device,tape,service…
             first.Add(o);  // ↳ Ergänzt o in first
-            string verdict=o.Kind!=ReplyKind.Local?"Rückfall auf die Kernregel":o.Fits==null?"frei wählbar":o.Fits.Value?"plausibel":"fragwürdig";  // ↳ Initialisiert verdict mit je nach o.Kind!=ReplyKind.Local entweder "Rückfall auf die… oder o.Fits==null?"fre…
-            Console.WriteLine($"OK ECHTMODELL · {device.Name} · {scene.Action} · {scene.Name} · Kern {o.Native} · Antwort {o.Choice} ({Short(o.Label)}) · {o.Kind} · {o.Seconds:0.0} s · {o.Bytes} Byte · {verdict}");  // ↳ Gibt $"OK ECHTMODELL · {device.Name}… aus
+            string verdict=o.Kind!=ReplyKind.Local?"Rückfall auf die Kernregel":scene.Required!=null?Reference(scene,o.Kind,o.Choice)==true?"Fachziel erreicht":"Fachziel verfehlt":o.Fits==null?"frei wählbar":o.Fits.Value?"plausibel":"abweichende Präferenz";  // ↳ Trennt die fachliche Wirkung von der Stilbewertung.
+            Console.WriteLine($"ECHTMODELL · {device.Name} · {scene.Action} · {scene.Name} · Kern {o.Native} · Auswahl {o.Choice} ({Short(o.Label)}) · {o.Kind} · {o.Seconds:0.0} s · {o.Bytes} Byte · {verdict}");  // ↳ Meldet einen Rückfall nicht als erfolgreiche Modellantwort.
             // The whole request of one scenario per decision, as the model received it.
             if(o.Call!=null&&(shown.Add(scene.Action)||Environment.GetEnvironmentVariable("BLOOM_KI_TRACE")=="1")){  // ↳ Führt den Zweig aus, wenn o.Call!=null&&(shown.Add(scene.Action…
                 Console.WriteLine("   Auftrag · "+o.Call.Brief);  // ↳ Gibt " Auftrag · "+o.Call.Brief aus
@@ -201,16 +236,21 @@ internal static class RealModelTests  // ↳ Definiert die Klasse RealModelTests
         var all=first.Concat(second).ToArray();  // ↳ Initialisiert all mit ein Array aus first.Concat(second)
         var local=all.Where(o=>o.Kind==ReplyKind.Local).ToArray();  // ↳ Initialisiert local mit ein Array aus all.Where(o=>o.Kind==ReplyKind.Local)
         var judged=all.Where(o=>o.Fits!=null).ToArray();  // ↳ Initialisiert judged mit ein Array aus all.Where(o=>o.Fits!=null)
-        Require(local.Length>0&&all.All(o=>o.Kind is ReplyKind.Local or ReplyKind.TimedOut)&&tape.Calls.All(c=>c.Fault is "" or "TaskCanceledException" or "OperationCanceledException"),  // ↳ Prüft local.Length>0&&all.All(o=>o…
-            "Nur gültige Antworten oder Zeitlimit · "+string.Join(",",all.Where(o=>o.Kind!=ReplyKind.Local).Select(o=>o.Scene.Action+" "+o.Kind)));  // ↳ Übergibt "Nur gültige Antworten oder Zeitlimit · "…
+        var required=all.Where(o=>o.Scene.Required!=null).ToArray();  // ↳ Zählt die Pflichtfälle bei beiden Kontextgrößen.
+        var missed=required.Where(o=>!Pass(Reference(o.Scene,o.Kind,o.Choice),brief,o.Kind)).ToArray();  // ↳ Eine erlaubte, aber fachlich falsche Antwort scheitert auch im Kurzlauf.
+        int hits=required.Count(o=>Reference(o.Scene,o.Kind,o.Choice)==true);  // ↳ Zählt ausschließlich korrekte lokale Modellantworten.
+        Console.WriteLine($"ECHTMODELL REFERENZEN · {(brief?"Kurzlauf":"Volllauf")} · {hits} von {required.Length} fachlich richtig · {required.Count(o=>o.Kind==ReplyKind.TimedOut)} wegen Zeitlimit offen · {all.Count(o=>o.Kind==ReplyKind.TimedOut)} Zeitlimits insgesamt");  // ↳ Gibt auch vor einem Abbruch die tatsächlich erreichte Abdeckung aus.
+        Require(required.Length==(brief?2:4)&&missed.Length==0,"Fachziel nicht belegt · "+string.Join(", ",missed.Select(o=>$"{o.Scene.Name} erwartet {o.Scene.Required}, {o.Kind} Auswahl {o.Choice}")));  // ↳ Nennt auch Abweichungen bei kleinem Kontext.
+        Require(local.Length>0&&all.All(o=>o.Kind==ReplyKind.Local||brief&&o.Kind==ReplyKind.TimedOut)&&tape.Calls.All(c=>c.Fault is "" or "TaskCanceledException" or "OperationCanceledException"),  // ↳ Prüft local.Length>0&&all.All(o=>o…
+            "Nur gültige Antworten, Zeitlimit nur im Kurzlauf · "+string.Join(",",all.Where(o=>o.Kind!=ReplyKind.Local).Select(o=>o.Scene.Action+" "+o.Kind)));  // ↳ Übergibt "Nur gültige Antworten, Zeitlimit nur im Kurzlauf · "…
         Require(small<=640&&all.Max(o=>o.Bytes)<=1024&&tape.Peak==1,"Kontextgrenzen und ein Aufruf zur selben Zeit");  // ↳ Prüft „Kontextgrenzen und ein Aufruf zur selben Zeit“
-        string passes=brief?"einmal":"je zweimal",budget=brief?"":$" · {stable} von {compared} bei kleinstem Budget gleich",least=brief?"":$", im kleinsten Budget {small} Byte";  // ↳ Legt passes, budget, least vom Typ string an
+        string passes=brief?"einmal im Kurzlauf":"je zweimal im Volllauf",budget=brief?"":$" · {stable} von {compared} bei kleinstem Budget gleich",least=brief?"":$", im kleinsten Budget {small} Byte";  // ↳ Legt passes, budget, least vom Typ string an
         int changed=local.Count(o=>o.Choice!=o.Native);  // ↳ Initialisiert changed mit local.Count(o=>o.Choice!=o.Native)
         // Each further line of an answer costs generated tokens, the instruction asks for a single line.
         var raw=tape.Calls.Where(c=>c.Raw!="").ToArray();  // ↳ Initialisiert raw mit ein Array aus tape.Calls.Where(c=>c.Raw!="")
         string lines=$"{raw.Count(c=>!c.Raw.Contains('\n'))} von {raw.Length} einzeilig, höchstens {(raw.Length==0?0:raw.Max(c=>c.Raw.Length))} Zeichen";  // ↳ Initialisiert lines mit $"{raw.Count(c=>!c.Raw.Contains('\n'))}…
         Console.WriteLine($"OK ECHTMODELL MATRIX · {device.Name} · {Scenes.Length} Szenarien {passes} · {local.Length} von {all.Length} Antworten gültig, {all.Length-local.Length} Zeitlimit, {lines} · "+  // ↳ Gibt $"OK ECHTMODELL MATRIX · {device… aus
-            $"{changed} weichen von der Kernregel ab · {judged.Count(o=>o.Fits==true)} von {judged.Length} bewerteten plausibel, {judged.Count(o=>o.Fits==false)} fragwürdig{budget} · "+  // ↳ Ergänzt die Argumente von Console.WriteLine
+            $"{changed} weichen von der Kernregel ab · {judged.Count(o=>o.Fits==true)} von {judged.Length} Präferenzen plausibel, {judged.Count(o=>o.Fits==false)} abweichend{budget} · "+  // ↳ Ergänzt die Argumente von Console.WriteLine
             $"Median {Median(local.Select(o=>o.Seconds)):0.0} s, Maximum {local.Max(o=>o.Seconds):0.0} s · Kontext höchstens {all.Max(o=>o.Bytes)} Byte{least} · jede Wahl geprüft, gebucht und geladen");  // ↳ Ergänzt die Argumente von Console.WriteLine
     }  // ↳ Ende von Matrix
 
@@ -306,7 +346,7 @@ internal static class RealModelTests  // ↳ Definiert die Klasse RealModelTests
         // The earlier check of trade and planning insists on an answer within the time limit.
         if(!brief)await ReasoningTests.External(model,port);  // ↳ Führt den Zweig aus, wenn !brief
         else try{await ReasoningTests.External(model,port);}  // ↳ Führt den Alternativzweig aus
-            catch(Exception e) when(e.Message.StartsWith("Bloom Intelligence",StringComparison.Ordinal)){  // ↳ Behandelt Exception
+            catch(Exception e) when(e.Message.StartsWith("Bloom Intelligence · ",StringComparison.Ordinal)&&e.Message.EndsWith(" TimedOut",StringComparison.Ordinal)){  // ↳ Behandelt Exception
                 Console.WriteLine($"HINWEIS ECHTMODELL · {model} · frühere Prüfung von Handel und Planung ohne Antwort im Zeitlimit · {e.Message}");  // ↳ Gibt $"HINWEIS ECHTMODELL · {model} ·… aus
             }  // ↳ Ende von Fehlerbehandlung
         await Matrix(device,brief);  // ↳ Setzt Run fort

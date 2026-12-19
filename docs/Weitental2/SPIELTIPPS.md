@@ -915,6 +915,8 @@ Jedes Beet erscheint einmal mit der nächsten Ernte. Von einer angefangenen Ernt
 
 Du kannst auch ohne Sprachmodell verhandeln, Ausflüge planen und Pflegewege vergleichen. Dann schlägt das Spiel selbst vor. Wenn du das Modell nutzen möchtest, findest du die Installationsschritte unter [Start und Download](../../native/TalTests/SPIELSTART.txt).
 
+**In Entwicklung auf main** · Starte den lokalen Dienst. Öffne **Esc → Bloom Intelligence → Lokales Modell**. Erlaube lokale Anfragen, speichere das Geräteprofil und wähle **Benchmark starten**. Sechs Testfragen prüfen, ob dein aktuelles Modell rechtzeitig eine erlaubte Antwort liefert. Bei einer langsameren Antwort kannst du das kleinere Profil testen oder klassisch spielen. **Test abbrechen** beendet die Probe. Dein Hof und die Einstellungen bleiben unverändert.
+
 **Bei 16 GB Arbeitsspeicher** kannst du mit `-Profil Klein` gezielt Gemma 4 E2B wählen, damit mehr Platz für die Spielwelt bleibt. Für einen zweiten Rechner den Ordner `Lokale-Modelle` neben das passende Startskript kopieren. Mit `.\Start-Modell.ps1 -Profil Klein -Pruefen` prüfst du die Dateien ohne Download. Bei einer neuen Serverversion kann ein neues CPU-Archiv nötig sein. Bereits passende Modellgewichte bleiben verwendbar.
 
 Im Spiel ist der lokale Dienst anfangs aus. Nach dem Start des Servers die Kennung und den Port im Reiter **Lokales Modell** abgleichen und speichern. Unter **Bereiche** bei **Bloom Market**, **Bloom Dynamics** oder **Bloom Botany** die gewünschte Freigabe wählen. Analyse zeigt eine Empfehlung. Entscheidung lässt das Modell eine geprüfte Option wählen. Die Zusage bleibt bei dir. Die Freigabegrenze am Markt gilt für ein einzelnes Gebot.

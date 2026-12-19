@@ -4,6 +4,30 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
+    DeviceBenchmark? benchmark;  // ↳ Behält nur die aktuelle Probe im Gerätefenster.
+    CancellationTokenSource? benchmarkStop;  // ↳ Bricht auch eine laufende lokale Anfrage ab.
+    internal string BenchmarkNote=>benchmark?.Summary??"";  // ↳ Zeigt Fortschritt oder Empfehlung für das gespeicherte Profil.
+    void StopBenchmark(){  // ↳ Verwirft veraltete Empfehlungen und gibt die Abbruchquelle frei.
+        benchmarkStop?.Cancel();  // ↳ Benachrichtigt Dienst und Warteschlange.
+        benchmarkStop?.Dispose();  // ↳ Gibt die Quelle nach dem Abbruch frei.
+        benchmarkStop=null;benchmark=null;  // ↳ Verspätete Ergebnisse erreichen die Anzeige nicht mehr.
+    }  // ↳ Ende von StopBenchmark
+    void StartBenchmark(){  // ↳ Nur der bewusste Start mit gespeichertem Profil löst Anfragen aus.
+        if(OperatingSystem.IsBrowser()||!Device.Enabled||!Device.Valid()||draftDevice!=Device)return;  // ↳ Verlangt lokale Freigabe und unveränderte Einstellungen.
+        StopBenchmark();  // ↳ Entfernt den alten Befund vor einer Wiederholung.
+        benchmarkStop=new();  // ↳ Erzeugt ein unabhängiges Abbruchsignal.
+        benchmark=new(Device,probeService??MindService.Shared);  // ↳ Verwendet die gemeinsame Warteschlange ohne Hofdaten.
+        PollBenchmark();  // ↳ Prüft die Last vor der ersten Anfrage.
+    }  // ↳ Ende von StartBenchmark
+    void PollBenchmark(){  // ↳ Prüft die Rückgabe ohne auf den Dienst zu warten.
+        if(benchmark is not {} run)return;  // ↳ Außerhalb der Probe entstehen keine Lastabfragen.
+        if(!mindOpen||mindTab!=1||draftDevice!=Device){StopBenchmark();return;}  // ↳ Ein Profilwechsel entwertet den Befund.
+        if(run.Done||benchmarkStop==null)return;  // ↳ Die Empfehlung bleibt bis zum Wechsel sichtbar.
+        string prior=run.Summary;  // ↳ Zeichnet Fortschritt nur bei einer Änderung neu.
+        run.Poll(run.NeedsLoad?probeLoad??LocalLoad():default,benchmarkStop.Token);  // ↳ Schließt die Wartezeit bis zu diesem Bild ein.
+        if(run.Summary!=prior)QueueRedraw();  // ↳ Aktualisiert den Hinweis und die Schaltfläche.
+    }  // ↳ Ende von PollBenchmark
+
     void DeviceWindow(){  // ↳ Definiert die Aktion DeviceWindow
         T("Auf diesem Rechner",158,273,540,26,Ink,false,true);  // ↳ Zeichnet den Text „Auf diesem Rechner“
         if(OperatingSystem.IsBrowser()){  // ↳ Führt den Zweig aus, wenn OperatingSystem.IsBrowser()
@@ -27,11 +51,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T("Lokales Sprachmodell",773,306,612,26,Milk,false,true);  // ↳ Zeichnet den Text „Lokales Sprachmodell“
         Hint("1. Starte den lokalen Dienst über Start-Modell.ps1 im Windows-Paket. Gewichte separat beziehen. Das Spiel lädt kein Modell herunter.",773,369,614,Sub,18,25);  // ↳ Ruft Hint auf
         Hint("2. Namen und Port abgleichen, Anfragen erlauben und speichern. Unter Bereiche den Modus Entscheidung und die gewünschte Freigabe wählen.",773,471,614,Sub,18,25);  // ↳ Ruft Hint auf
-        Hint("Nur nötige Fakten und zulässige Optionen gehen an den lokalen Dienst. Bei Fehlern oder hoher Last greifen klassische Regeln. Speichergrenzen gelten für messbare Spielwerte.",773,573,614,Sub,17,24);  // ↳ Ruft Hint auf
+        Hint(benchmark==null||e!=Device?"Benchmark für Gartenhilfen · sechs lokale Testfragen ohne Hofdaten. Ziel je Antwort unter 1,4 Sekunden. Einstellungen bleiben erhalten.":BenchmarkNote,773,573,614,Sub,17,24);  // ↳ Ruft Hint auf
         // With a released model the window says whether a request would leave now, and which limit holds it back.
         if(Device.Enabled&&e==Device&&GateNote() is var gate)T(gate,773,655,611,16,gate.StartsWith("Jetzt gesperrt",StringComparison.Ordinal)?Ochre:Mint);  // ↳ Ruft T auf, falls Device.Enabled&&e==Device&&GateNote() is…
         T(!e.Valid()?"Bitte gültigen Modellnamen und Port eingeben.":e!=Device?"Änderungen noch nicht gespeichert":deviceStatus,773,686,611,17,Ochre);  // ↳ Ruft T auf
-        Button(773,724,629,52,"Geräteprofil speichern",SaveDevice,blocked:e.Valid()?null:"Modellname mit Buchstaben, Ziffern und - _ . / : eingeben.",primary:true);  // ↳ Bietet „Geräteprofil speichern“ als Aktion an
+        Button(773,724,322,52,"Geräteprofil speichern",SaveDevice,blocked:e.Valid()?null:"Modellname mit Buchstaben, Ziffern und - _ . / : eingeben.",primary:true);  // ↳ Bietet „Geräteprofil speichern“ als Aktion an
+        if(benchmark is {Done:false})Button(1109,724,293,52,"Test abbrechen",StopBenchmark,dark:true);  // ↳ Erlaubt einen Abbruch während jeder Anfrage.
+        else Button(1109,724,293,52,"Benchmark starten",StartBenchmark,dark:true,  // ↳ Misst nur den tatsächlich eingestellten Dienst.
+            blocked:e!=Device||!Device.Enabled||!Device.Valid()?"Lokale Anfragen zulassen und das Geräteprofil speichern.":null,  // ↳ Erklärt die notwendige Gerätefreigabe.
+            advice:"Prüft Tempo und gültige Auswahl, keine fachliche Bewertung. Der Dienst muss laufen.");  // ↳ Grenzt die Aussage der Probe ein.
     }  // ↳ Ende von DeviceWindow
     // Bloom Social. The household answers a request to talk things over, natively or through the local model.
     BloomTicket? amends;  // ↳ Legt amends vom Typ BloomTicket? an
