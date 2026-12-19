@@ -10,7 +10,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(seller.Dispatch is not {} reserved)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls seller.Dispatch is not {} reserved
             var sale=seller.Jobs.Find(j=>j.Tool=="sell");  // ↳ Initialisiert sale mit seller.Jobs.Find(j=>j.Tool=="sell")
             if(sale!=null){  // ↳ Führt den Zweig aus, wenn sale!=null
-                if(reserved.Any(expired.Contains)||sale.Request!=0&&F.World.Open?.Until<=F.Day){  // ↳ Führt den Zweig aus, wenn reserved.Any(expired.Contains)||sale…
+                if(!SaleIntact||reserved.Any(expired.Contains)||sale.Request!=0&&F.World.Open?.Until<=F.Day){  // ↳ Bricht geänderte Zusagen, verdorbene Lieferungen und abgelaufene Anfragen vor dem Tageswechsel ab.
                     Halt(seller==Helper,false);  // ↳ Ruft Halt auf
                 }else if(sale.Request==0&&sale.Agreed==0){  // ↳ Ende von Bedingung reserved.Any(expired.Contains…
                     // A change in the spot price must not rewrite a buyer's accepted quote.
@@ -18,6 +18,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     seller.Jobs[seller.Jobs.IndexOf(sale)]=sale with{Agreed=value};  // ↳ Setzt seller.Jobs[seller.Jobs… auf eine Kopie von sale mit angepassten Werten
                     var buyer=S.People[sale.Buyer];  // ↳ Initialisiert buyer mit S.People[sale.Buyer]
                     buyer.Jobs[0]=buyer.Jobs[0] with{Agreed=value};  // ↳ Setzt buyer.Jobs[0] auf eine Kopie von buyer.Jobs[0] mit angepassten Werten
+                    confirmedSale=CurrentSale();  // ↳ Nur die unveränderte Zusage darf zum Festpreis des Vortags werden.
                 }  // ↳ Ende von Bedingung sale.Request==0&&sale.Agreed==0
             }  // ↳ Ende von Bedingung sale!=null
             if(seller.Jobs.FirstOrDefault() is not {Tool:"return"} back)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls seller.Jobs.FirstOrDefault() is not…
