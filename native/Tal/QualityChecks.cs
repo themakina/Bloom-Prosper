@@ -313,6 +313,15 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Zum Hofbuch");yield return 0;  // ↳ Löst „Zum Hofbuch“ im Test aus
         Open("");while(V.F.Day<=16)Must(V.Finish().Ok,"Rate");  // ↳ Ruft Open mit "" auf
         Must(V.F.Money==1.92m&&V.Bank.Loan!.Principal==18,"Automatik nach Verkauf");  // ↳ Prüft „Automatik nach Verkauf“
+        var concurrent=Valley.Create(263);  // ↳ Bereitet unabhängig vom vorherigen Kredit einen Ratentag mit Lieferausfall vor.
+        Must(concurrent.SetMoneyRules(new(CreditRisk.Normal,true,true)).Ok&&concurrent.AcceptFinance(concurrent.FinancePlan(CreditAction.Borrow,24m,2)).Ok,"Kredit für gleichzeitige Fälligkeit");  // ↳ Die erste Rate ist an Tag acht fällig.
+        Must(concurrent.SignDeal(concurrent.DealQuote("radish",new(2,4))).Ok,"Abholung am Ratentag");  // ↳ Die erste versäumte Abholung reduziert das Guthaben.
+        while(concurrent.F.Day<8)Must(concurrent.Finish().Ok,"Tagesabschluss vor dem Ratentag");  // ↳ Erreicht den zweiten Termin ohne weitere Ausgaben.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(concurrent)));yield return 0;  // ↳ Prüft Kasse und aktive Zusagen nach dem Laden.
+        Open("ledger");yield return 0;Hit("Hofkasse");yield return 0;Hit("Kassenstand");yield return 0;  // ↳ Öffnet die Nachtübersicht im Spiel.
+        Must(Ui.CashEstimate=="Fehlbetrag geschätzt   12,24 €"&&V.F.Money==25.70m&&V.Bank.Loan?.Due==8,"Vertragsrisiko vor der Rate ohne Vorabbuchung");  // ↳ Trotz ausreichender aktueller Kasse ist die heutige Rate gefährdet.
+        Ui.AuditPremium();Open("");yield return 0;  // ↳ Kontrolliert die Bedienflächen und schließt die Vorschau.
+        GD.Print("OK VERTRAGSKASSE IM SPIEL · 25,70 € vorhanden · 12,24 € Fehlbetrag bei Lieferausfall nach Laden");  // ↳ Belegt das Zusammenspiel im tatsächlichen Bedienweg.
         GD.Print("OK KASSENSTAND · Vorschau ohne Auszahlung · 12,24 € Fehlbetrag nach Laden · nach Stundung heute keine Rate");  // ↳ Meldet die Gegenprobe erst nach erfolgreichem Kreditweg.
         GD.Print("OK HOFKASSE · 24,00 € · Vorwarnung · Rückstand · Stundung · 6,48 € · Rückbau · 1,92 € Restkasse");  // ↳ Gibt "OK HOFKASSE · 24,00 € ·… aus
         yield return 0;  // ↳ Gibt 0 als nächsten Wert aus

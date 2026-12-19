@@ -613,7 +613,34 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         if(cycle==DealCycle.Standard)Console.WriteLine("OK ABHOLGRENZE · 30 Fälle mit acht Radieschen für Einzelabholung, zwei tägliche und vier wöchentliche Termine · kein Warenabgang und keine Strafe bei Buchungsgrenze · Bonus und Preis gemeinsam bis zum letzten Cent · Mitternacht und Laden");  // ↳ Den Grenztest getrennt vom allgemeinen Vertragsablauf belegen.
     }  // ↳ Ende der Zahlungsgrenzen.
 
+    static void MissedBeforeRepayment(){  // ↳ Prüft die reale Reihenfolge von Vertragsausfall und Kreditrate am selben Abend.
+        var v=Valley.Create(263);  // ↳ Nimmt die ursprüngliche Hofkasse ohne Geldzuschuss.
+        Good(v.SetMoneyRules(new(CreditRisk.Normal,true,true)));  // ↳ Aktiviert die gewöhnliche Verzinsung mit Sanierung.
+        Good(v.AcceptFinance(v.FinancePlan(CreditAction.Borrow,24m,2)));  // ↳ Die erste Rate wird am achten Tag fällig.
+        var offer=v.DealQuote("radish",new(2,4));Good(v.SignDeal(offer));  // ↳ Der zweite Abholtermin fällt auf den Ratentag.
+        Until(ref v,7);  // ↳ Lässt die erste Abholung mangels Ware verstreichen.
+        Check(v.Forecast().MissedPickup==0,"Kein vorzeitiger Abzug für morgen");  // ↳ Ein Plansaldo stellt keine heutige Vertragsstrafe dar.
+        Until(ref v,8);  // ↳ Lädt den Hof am tatsächlichen Abholtag neu.
+        var original=ValleyStore.Encode(v);var forecast=v.Forecast();  // ↳ Hält den Zustand vor der reinen Anzeigeprobe fest.
+        Check(v.F.Money==25.70m&&offer.Penalty==30.30m&&forecast is {MissedPickup:25.70m,MissedAfterSale:25.70m,Fixed:12.24m,Low:-12.24m,High:-12.24m},"Strafe bis zur Kasse vor der Rate");  // ↳ Trennt den bedingten Strafabzug von der festen Rate.
+        Check(forecast.Short?.Day==8&&v.Overview().Single(l=>l.Key=="cash") is {Level:3} warning&&warning.Cause.Contains("Lieferausfall")&&v.ExplainForecast(forecast).First().Contains("25,70 €"),"Ursache der Deckungslücke");  // ↳ Dieselbe Warnung erreicht Übersicht und Prognose.
+        Check(original.SequenceEqual(ValleyStore.Encode(v)),"Vorschau bucht nichts");  // ↳ Die tatsächliche Strafe bleibt dem Tagesabschluss vorbehalten.
+        var safe=ValleyStore.Decode(original);Supply(safe,offer.K,offer.Units,0);  // ↳ Unterhalb der vereinbarten Güte bleibt die Lücke bestehen.
+        Check(safe.Forecast().MissedPickup==25.70m,"Unzureichende Güte schützt die Rate nicht");  // ↳ Nur geeignete Ware kann den Ausfall verhindern.
+        Supply(safe,offer.K,offer.Units,2);  // ↳ Ergänzt genügend freie Ware höherer Güte.
+        Check(safe.Forecast().MissedPickup==0&&safe.Forecast().MissedAfterSale==offer.Penalty&&safe.Forecast().Short==null,"Freier Ersatzbestand hebt die Warnung auf");  // ↳ Der ältere Fehltermin erzeugt keine neue Strafe.
+        Good(safe.Finish());Check(Booked(safe,"Vertragsstrafe",false)==0&&safe.Bank.Loan?.Principal==12,"Lieferung und Rate gedeckt");  // ↳ Kontrolliert die echte Zahlung im gedeckten Fall.
+        Good(v.Finish());Check(v.F.Money==0&&v.Bank.Loan is {Principal:24,Due:8}&&Booked(v,"Vertragsstrafe",false)==25.70m,"Ohne Ersatzware bleibt die Rate offen");  // ↳ Die Kasse kann ohne Überziehung nur die Strafe tragen.
+        var part=Valley.Create(263);Good(part.SignDeal(part.DealQuote("radish",new(1,7),true)));  // ↳ Vergleicht eine vereinbarte Teilabholung.
+        Until(ref part,4);Supply(part,"radish",3,1);  // ↳ Drei Radieschen ergeben mehr als die Strafe des unvollständigen Termins.
+        var estimate=part.Forecast();decimal price=part.Deal!.Rate!.Unit*3;  // ↳ Die Untergrenze verspricht keinen noch offenen Erlös.
+        Check(estimate.MissedPickup==30.30m&&estimate.MissedAfterSale==30.30m&&estimate.Low==part.F.Money-30.30m&&estimate.High==estimate.Low+estimate.Stock,"Strafe auch bei Teilübergabe und Abverkauf");  // ↳ Nur der Marktwert geht in die Verkaufsvariante ein.
+        Good(part.Finish());Check(Booked(part,"Vertragsstrafe",false)==estimate.MissedPickup&&Booked(part,"Lieferungen",true)==price&&part.F.Money==estimate.Low+price,"Teilabholung bezahlt erst nach tatsächlicher Übergabe");  // ↳ Rechnet die beiden Buchungen unabhängig gegen.
+        Console.WriteLine("OK VERTRAGSKASSE · 25,70 € Ausfallrisiko vor 12,24 € Rate · Tag 8 nach Laden · Entwarnung durch Ersatzware");  // ↳ Kennzeichnet die Gegenprobe beider Tagesabschlüsse.
+    }  // ↳ Ende von MissedBeforeRepayment
+
     public static void Run(){  // ↳ Definiert die Aktion Run
+        MissedBeforeRepayment();  // ↳ Prüft gleichzeitig fällige Lieferung und Rate.
         MinimumGrade();  // ↳ Prüft die Gütewahl vor dem Standardablauf.
         Cycles();  // ↳ Prüft die echte Auswahl und Auszahlung vor dem Belegvergleich.
         LimitedPickup(new(1,7));LimitedPickup(new(2,1));  // ↳ Prüft die letzte Bonuszahlung auch bei einer oder zwei Abholungen.

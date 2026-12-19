@@ -105,6 +105,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         for(int q=grade;q<=2;q++)n+=FreeForSale(k,q);  // ↳ Zeigt im laufenden Vertrag nur die für den Verkauf freien Güten an.
         return n;  // ↳ Liefert n
     }  // ↳ Ende von DealStock
+    static decimal MissedDealFee(SupplyDeal deal,decimal cash)=>Math.Min(deal.Penalty,Math.Max(0,cash));  // ↳ Deckelt Vorschau und tatsächliche Strafe mit der Kasse unmittelbar vor der Abholung.
+    public decimal MissedPickupRisk(decimal cash,bool sold=false){  // ↳ Schätzt nur die heutige Strafe, ohne einen möglichen Erlös zu versprechen.
+        if(Deal is not {} d||d.Next!=F.Day||!DealIntact)return 0;  // ↳ Zukünftige Fehlmengen und alte Plansalden lösen keinen Vorabzug aus.
+        int free=sold?0:DealStock(d.K,d.Grade);  // ↳ Nach vollständigem Abverkauf fehlt auch die zuvor freie Ware.
+        if(free>=d.Units)return 0;  // ↳ Auch bei Teilübergabe gilt die vereinbarte Strafe für die fehlende Menge.
+        return MissedDealFee(d,cash);  // ↳ Die Vorschau verändert weder Bestand noch Kasse.
+    }  // ↳ Ende von MissedPickupRisk
     public (int Stock,int After,int Reduced) DealSale(string key,int grade,int units){  // ↳ Vergleicht den freien Hausvorrat vor und nach der gewählten Verkaufsmenge am nächsten Abholabend.
         if(Deal is not {} d)return default;  // ↳ Kein Liefervertrag bindet die Auswahl.
         int stock=S.Lots.Where(l=>l.K==d.K&&l.Q>=d.Grade&&l.Until>=d.Next).Sum(FreeForSale);  // ↳ Nur heute freie und bis einschließlich zum Termin haltbare Ware zählt.
@@ -288,7 +295,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         DealPickup pickup;  // ↳ Erst die echte Buchung ergibt den Beleg für diesen Termin.
         bool full=ids.Count==d.Units;  // ↳ Nur die komplette Übergabe erfüllt den Termin.
         DealBefore? before=d.AllowPartial?new(ids.Count,F.Money,F.Log.Sales.GetValueOrDefault(d.K),F.Log.Income.GetValueOrDefault("Lieferungen")):null;  // ↳ Getrennt von anderen Verkäufen und vor dem Erlös festhalten.
-        decimal fee=full?0:Math.Min(d.Penalty,F.Money);  // ↳ Die Strafe bleibt auf das vor der Übergabe verfügbare Geld begrenzt.
+        decimal fee=full?0:MissedDealFee(d,F.Money);  // ↳ Die Strafe bleibt auf das vor der Übergabe verfügbare Geld begrenzt.
         decimal amount=full?d.Price:d.AllowPartial?d.Rate!.Unit*ids.Count:0;  // ↳ Ausschließlich der unterschriebene Stückpreis gilt für eine Teilmenge.
         decimal due=amount+(full&&d.Done+1==d.Schedule.Count?d.Bonus:0);  // ↳ Ein Bonus ist nur bei lückenlos erfülltem Vertrag möglich.
         bool fits=Euro.Valid(F.Money+due)&&Euro.Valid(F.Record["gain"]+F.Log.Gain+due);  // ↳ Auch eine spätere Strafe darf keine zu große Gutschrift verdecken.
