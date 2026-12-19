@@ -24,7 +24,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(!mindOpen||mindTab!=1||draftDevice!=Device){StopBenchmark();return;}  // ↳ Ein Profilwechsel entwertet den Befund.
         if(run.Done||benchmarkStop==null)return;  // ↳ Die Empfehlung bleibt bis zum Wechsel sichtbar.
         string prior=run.Summary;  // ↳ Zeichnet Fortschritt nur bei einer Änderung neu.
-        run.Poll(run.NeedsLoad?probeLoad??LocalLoad():default,benchmarkStop.Token);  // ↳ Schließt die Wartezeit bis zu diesem Bild ein.
+        run.Poll(run.NeedsLoad?LocalLoad():default,benchmarkStop.Token);  // ↳ Schließt die Wartezeit bis zu diesem Bild ein.
         if(run.Summary!=prior)QueueRedraw();  // ↳ Aktualisiert den Hinweis und die Schaltfläche.
     }  // ↳ Ende von PollBenchmark
 
@@ -83,7 +83,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         amends=ticket;  // ↳ Setzt amends auf ticket
         if(V.Policy("relations").Mode<Assistance.Decision){SettleAmends();return;}  // ↳ Führt den Zweig aus, wenn V.Policy("relations").Mode<Assistance…
         amendsStop=new();  // ↳ Setzt amendsStop auf eine neue Instanz mit ()
-        amendsJob=V.Brain.AskLocal(ticket,Device,probeLoad??LocalLoad(),amendsStop.Token,probeService);  // ↳ Setzt amendsJob auf V.Brain.AskLocal(ticket,Device…
+        amendsJob=AskForWindow(ticket,amendsStop.Token);  // ↳ Begrenzt die Entscheidung auf die freigegebene Aussprache
         PollAmends();  // ↳ Ruft PollAmends auf
     }  // ↳ Ende von AskAmends
     void PollAmends(){  // ↳ Definiert die Aktion PollAmends
