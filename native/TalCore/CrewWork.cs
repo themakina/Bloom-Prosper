@@ -250,21 +250,27 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     // Why the owner cannot take this work at this place right now because of the staff. Null while nothing stands in the way.
     public string? StaffBlock(string tool,int site)=>StaffClaim(tool,By(site),Player.Jobs);  // ↳ StaffBlock liefert StaffClaim(tool,By(site),Player.Jobs)
-    // Who of the staff holds this piece of work.
-    public Worker? StaffHolder(string tool,int site)=>  // ↳ StaffHolder liefert S.Staff?.Crew.Find(w=>w.Body.Jobs.Any(j…
-        S.Staff?.Crew.Find(w=>w.Body.Jobs.Any(j=>StaffTools.Contains(j.Tool)&&SameWork(j,tool,site)));  // ↳ Ergänzt die Deklaration von StaffHolder
-    // One actor per bed or tree, one user of the watering can, and no bag of compost promised twice.
-    string? StaffClaim(string tool,Site? obj,List<TaskOrder> jobs){  // ↳ Definiert StaffClaim mit Rückgabetyp string?
-        if(S.Staff is not {} book||tool=="walk")return null;  // ↳ Liefert null, falls S.Staff is not {} book||tool=="walk"
-        foreach(var w in book.Crew){  // ↳ Verarbeitet jedes w aus book.Crew
-            var list=w.Body.Jobs;  // ↳ Initialisiert list mit w.Body.Jobs
-            if(list.Count==0)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls list.Count==0
-            if(obj!=null&&list.Find(j=>StaffTools.Contains(j.Tool)&&SameWork(j,tool,obj.Id)) is {} claim)  // ↳ Liefert je nach CoopJob(tool) entweder $"{w.Name} ist… oder $"{w.Name} ist…, falls obj!=null&&list.Find(j=>StaffTools…
-                return CoopJob(tool)?$"{w.Name} ist für diese Stallarbeit bereits eingeteilt ({Label(claim.Tool)}). Stoppe den Auftrag im Fenster Personal, wenn du sie selbst erledigen willst.":  // ↳ Liefert je nach CoopJob(tool) entweder $"{w.Name} ist… oder $"{w.Name} ist…
-                    $"{w.Name} ist hier bereits eingeteilt ({Label(claim.Tool)}). Stoppe den Auftrag im Fenster Personal oder wähle ein anderes Ziel.";  // ↳ Vervollständigt den Rückgabewert von StaffClaim
-            if(tool is "water" or "roots" or "fill" or "store" or "hen_water"&&list.Find(j=>CanJob(j.Tool)) is {} watering)  // ↳ Liefert $"Die Gießkanne ist für {w.Name}…, falls tool is "water" or "roots" or "fill" or…
-                return $"Die Gießkanne ist für {w.Name} reserviert ({StaffJobTitle(watering)}). Stoppe den Auftrag im Fenster Personal oder warte, bis er erledigt ist.";  // ↳ Liefert $"Die Gießkanne ist für {w.Name}…
-        }  // ↳ Ende von Schleife über book.Crew
+    public Worker? StaffHolder(string tool,int site)=>StaffReservation(tool,site)?.Who;  // ↳ In der Aufgabenliste zählt nur die tatsächliche Belegung des Ziels.
+    (Worker Who,TaskOrder Job,bool Can)? StaffReservation(string tool,int? site,bool checkCan=false,bool employedOnly=false){  // ↳ Dieselbe Suche für Aufgabenliste, eigene Aufträge und Personalangebote verwenden.
+        if(S.Staff is not {} book)return null;  // ↳ Ohne Personal gibt es keine fremde Belegung.
+        foreach(var w in book.Crew){  // ↳ Die Reihenfolge der Kräfte bestimmt den ersten Sperrgrund für die Hofperson.
+            if(employedOnly&&w.Left)continue;  // ↳ Angebote wie bisher nur gegen noch beschäftigte Kräfte prüfen.
+            TaskOrder? watering=null;  // ↳ Pro Person erst alle Zielbelegungen prüfen, dabei die erste Kannenreservierung merken.
+            foreach(var job in w.Body.Jobs){  // ↳ Die Auftragsliste dieser Kraft nur einmal durchlaufen.
+                if(site is {} id&&SameWork(job,tool,id)&&StaffTools.Contains(job.Tool))return(w,job,false);  // ↳ Beet oder Baum gemeinsam sperren, im Stall nur dieselbe Tätigkeit.
+                if(checkCan&&watering==null&&CanJob(job.Tool))watering=job;  // ↳ Auch ein Füllweg kann die Kanne belegen.
+            }  // ↳ Ein später eingereihter Zielauftrag derselben Person hat weiterhin Vorrang.
+            if(watering!=null)return(w,watering,true);  // ↳ Die Kanne dieser Kraft geht den Aufträgen der nächsten Kraft vor.
+        }  // ↳ Ende der Personalbelegung.
+        return null;  // ↳ Weder das Ziel noch ein angefragtes Gerät ist belegt.
+    }  // ↳ Ende der gemeinsamen Belegungssuche.
+    string? StaffClaim(string tool,Site? obj,List<TaskOrder> jobs){  // ↳ Bei eigenen Aufträgen nach der Belegung weiterhin das Material prüfen.
+        if(S.Staff is not {} book||tool=="walk")return null;  // ↳ Ein Gehweg belegt keine fremde Arbeit.
+        if(StaffReservation(tool,obj?.Id,checkCan:CanJob(tool)||tool=="store") is {} hold){  // ↳ Neben den Gießaufträgen benötigt auch das Umfüllen die Kanne.
+            if(hold.Can)return $"Die Gießkanne ist für {hold.Who.Name} reserviert ({StaffJobTitle(hold.Job)}). Stoppe den Auftrag im Fenster Personal oder warte, bis er erledigt ist.";  // ↳ Die Arbeit nennen, die die Kanne bindet.
+            return CoopJob(tool)?$"{hold.Who.Name} ist für diese Stallarbeit bereits eingeteilt ({Label(hold.Job.Tool)}). Stoppe den Auftrag im Fenster Personal, wenn du sie selbst erledigen willst.":  // ↳ Im Stall bleiben andere Tätigkeiten frei.
+                $"{hold.Who.Name} ist hier bereits eingeteilt ({Label(hold.Job.Tool)}). Stoppe den Auftrag im Fenster Personal oder wähle ein anderes Ziel.";  // ↳ Für Beet oder Baum ein alternatives Ziel anbieten.
+        }  // ↳ Ende der Sperrgründe durch Personal oder Kanne.
         if(tool=="feed"){  // ↳ Führt den Zweig aus, wenn tool=="feed"
             int held=book.Crew.Sum(w=>w.Body.Jobs.Count(j=>j.Tool=="feed")),mine=jobs.Count(j=>j.Tool=="feed");  // ↳ Legt held, mine vom Typ int an
             if(held>0&&F.Items["compost"]>mine&&F.Items["compost"]-held<=mine)  // ↳ Liefert "Der letzte Kompost ist für das Personal…, falls held>0&&F.Items["compost"]>mine&&F.Items…
@@ -326,9 +332,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(Player.Jobs[0]==job&&Player.Work>0)return Refuse("Mit dieser Aussaat hast du schon begonnen.","taken");  // ↳ Liefert Refuse("Mit dieser Aussaat hast du schon…, falls Player.Jobs[0]==job&&Player.Work>0
             if(Player.Jobs.Count(j=>SameWork(j,tool,siteId))>1)return Refuse("An diesem Beet stehen weitere Aufträge von dir. Ein Beet bleibt in einer Hand.","taken");  // ↳ Liefert Refuse("An diesem Beet stehen weitere…, falls Player.Jobs.Count(j=>SameWork(j,tool…
         }else if(Player.Jobs.Any(j=>SameWork(j,tool,siteId)))return Refuse(CoopJob(tool)?"Diese Stallarbeit hast du selbst eingeplant.":"Dieses Ziel hast du selbst eingeplant.","taken");  // ↳ Ende von Bedingung tool=="sow"&&Player.Jobs…
-        foreach(var other in Crew)  // ↳ Verarbeitet jedes other aus Crew
-            if(other.Body.Jobs.Any(j=>StaffTools.Contains(j.Tool)&&SameWork(j,tool,siteId)))  // ↳ Liefert Refuse(other==w?"Bereits vorgemerkt…, falls other.Body.Jobs.Any(j=>StaffTools…
-                return Refuse(other==w?"Bereits vorgemerkt.":$"{other.Name} ist hier bereits eingeteilt.","taken");  // ↳ Liefert Refuse(other==w?"Bereits vorgemerkt…
+        if(StaffReservation(tool,siteId,employedOnly:true) is {} hold)  // ↳ Die Kanne wird im Angebot separat mit Rückgabezeit und Eigengebrauch geprüft.
+            return Refuse(hold.Who==w?"Bereits vorgemerkt.":$"{hold.Who.Name} ist hier bereits eingeteilt.","taken");  // ↳ Eigene Vormerkung und fremde Belegung unterscheiden.
         var (at,start,carried)=Projection(w);  // ↳ Setzt var (at,start,carried) auf Projection(w)
         string kit="von Hand";  // ↳ Initialisiert kit mit "von Hand"
         if(CanJob(tool)){  // ↳ Führt den Zweig aus, wenn CanJob(tool)
