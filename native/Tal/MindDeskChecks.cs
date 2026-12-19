@@ -65,6 +65,39 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.Widget<OptionButton>("mind.module").ItemCount==1&&BloomDirectory.Modules[id].Name==name,"Bereich "+name);  // ↳ Prüft Ui.Widget<OptionButton>("mind…
     }  // ↳ Ende von Module
 
+    IEnumerable<int> SeatRetry(){  // ↳ Verfolgt einen erneuten Wunsch auf der zweiten Lage bis zum Abbruch und zur eigenen Wahl.
+        LoadWorld(Valley.Create(263));V.F.Money=180;Paused=true;  // ↳ Stellt alle drei bezahlbaren Sitzplätze auf dem freien Prüfhof bereit.
+        Must(V.ConfigureMind("creative",new(Assistance.Analysis,Permission:Authority.Propose)).Ok,"Sitzplatzberatung freigeben");  // ↳ Erlaubt nur die Beratung.
+        var before=ValleyStore.Encode(V);  // ↳ Die Vorschau darf weder Material noch Geld buchen.
+        SwitchTool("build");yield return 0;Hit("Gartenterrasse");yield return 0;Hit("Sitzplatz gestalten");yield return 0;  // ↳ Öffnet den regulären Weg zur Gestaltung.
+        Hit("Weitere Lage");yield return 0;Hit("Sitzplatz paved");yield return 0;  // ↳ Wählt eine andere Lage und ein vom Standard abweichendes Zubehör.
+        var manual=World.Target;  // ↳ Merkt sich den gewählten Standort im Gelände.
+        var wait=new AnswerProbe(System.Environment.CurrentManagedThreadId);  // ↳ Lässt die erste Beratung absichtlich unbeantwortet.
+        Ui.UseProbe(wait,new MachineLoad(.1,4096,512,.1));  // ↳ Vermeidet externe Anfragen und zufällige Lastsperren.
+        int count=Ui.GardenFinished;  // ↳ Zählt Abschlüsse unabhängig von vorherigen Gartenproben.
+        Hit("Wunsch prüfen");yield return 0;  // ↳ Die Prüfung soll die gezeigte Variante nur nach einer gültigen Empfehlung wechseln.
+        Must(World.SeatModels==3&&World.Target.IsEqualApprox(manual)&&Ui.HasAction("Vorige Lage"),"Wiederholung verwirft Lage oder Pflaster");  // ↳ Erkennt das Zurückspringen zur ersten Lage noch vor der Antwort.
+        Must(Ui.WaitingForOpinion&&!Ui.HasAction("Wunsch prüfen")&&Ui.HasAction("Sitzplatz light"),"Keine Doppelanfrage bei freier Handwahl");  // ↳ Nur die laufende Prüfung ist vor erneutem Start geschützt.
+        for(int i=0;i<200&&Ui.WaitingForOpinion;i++){OS.DelayMsec(16);yield return 0;}  // ↳ Wartet höchstens bis zur regulären Frist und einigen zusätzlichen Bildern.
+        yield return 0;  // ↳ Lässt die Schaltfläche für den nächsten Versuch neu zeichnen.
+        Must(wait.Started&&Ui.GardenFinished==count+1&&Ui.GardenResult is {Kind:ReplyKind.TimedOut,Action:"creative.seat"}&&  // ↳ Verlangt exakt einen Fristablauf nach tatsächlichem Aufruf.
+            Ui.HasAction("Wunsch prüfen")&&World.SeatModels==3&&World.Target.IsEqualApprox(manual),"Zeitlimit mit alter Wahl");  // ↳ Die bisherige Vorschau und eine freiwillige Wiederholung bleiben verfügbar.
+        var retry=new AnswerProbe(System.Environment.CurrentManagedThreadId);  // ↳ Hält die erneute Antwort bis nach der Handwahl zurück.
+        Ui.UseProbe(retry,new MachineLoad(.1,4096,512,.1));Hit("Wunsch prüfen");yield return 0;  // ↳ Startet eine neue Prüfung nur auf ausdrücklichen Klick.
+        for(int i=0;i<100&&!retry.Started;i++){OS.DelayMsec(1);yield return 0;}  // ↳ Wartet begrenzt auf den Prüfauftrag.
+        Must(retry.Started&&Ui.WaitingForOpinion,"Erneute Anfrage gestartet");  // ↳ Kein Erfolg allein durch die alte Zeitüberschreitung.
+        Hit("Sitzplatz light");yield return 0;retry.Choose("plain");yield return 0;yield return 0;  // ↳ Der verspätete Standardentwurf darf die neue Wahl nicht ersetzen.
+        Must(Ui.GardenFinished==count+2&&Ui.GardenResult is {Kind:ReplyKind.Cancelled}&&World.SeatModels==2&&Ui.HasAction("Vorige Lage"),"Handwahl vor verspäteter Antwort");  // ↳ Abbruch und Zeitlimit bleiben getrennt.
+        var valid=new ScriptedMind(_=>"paved");  // ↳ Gibt bei einer neuen Prüfung eine rechtzeitige und passende Antwort zurück.
+        Ui.UseProbe(valid,new MachineLoad(.1,4096,512,.1));Hit("Wunsch prüfen");yield return 0;  // ↳ Fordert nach der Handwahl erneut einen ausdrücklichen Vorschlag an.
+        for(int i=0;i<100&&Ui.WaitingForOpinion;i++){OS.DelayMsec(1);yield return 0;}  // ↳ Gibt der asynchronen Auswahl Gelegenheit zur Rückkehr.
+        Must(valid.Calls==1&&Ui.GardenFinished==count+3&&Ui.GardenResult is {Kind:ReplyKind.Local,Pick:"paved"}&&  // ↳ Eine zulässige Antwort darf die Ausstattung vorschlagen.
+            World.SeatModels==3&&World.Target.IsEqualApprox(manual),"Empfehlung auf derselben Lage");  // ↳ Die Empfehlung muss sich auf die tatsächlich angezeigte Lage beziehen.
+        Hit("Entwurf verwerfen");yield return 0;Ui.EndProbe();  // ↳ Verlässt die Vorschau ohne Kauf und stellt den regulären Dienst wieder her.
+        Must(World.SeatModels==0&&before.SequenceEqual(ValleyStore.Encode(V)),"Wiederholte Prüfung ohne Baukosten");  // ↳ Vergleicht den vollständigen Spielstand.
+        GD.Print("OK SITZWIEDERHOLUNG · zweite Lage und Pflaster nach Zeitlimit, freie Handwahl, keine Doppelanfrage und keine Buchung");  // ↳ Kennzeichnet den bestandenen Bedienweg.
+    }  // ↳ Ende der Sitzplatzprobe.
+
     // The eight modules through the game's own windows: settings, the day's decisions of the
     // valley, the comparisons of the farm, a conversation after a broken promise and the memory.
     IEnumerable<int> MindDeskChecks(){  // ↳ Definiert MindDeskChecks mit Rückgabetyp IEnumerable<int>
@@ -335,6 +368,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(!Ui.WaitingForOpinion&&Ui.GardenFinished==finished+1&&Ui.GardenResult is {Kind:ReplyKind.Cancelled,Pick:"",Times:{Sent:true,WaitMs:>=0,ServiceMs:null}}&&!V.Busy,  // ↳ Die alte Anfrage endet genau einmal und ohne Auswahl
             "Abbruch beim Laden nur einmal zählen");  // ↳ Nennt die relevante Grenze beim Scheitern
         Ui.EndProbe();  // ↳ Trennt den synthetischen Dienst wieder vom Spiel
+        foreach(var frame in SeatRetry())yield return frame;  // ↳ Prüft die Wiederholung im Sitzplatzfenster mit einem getrennten Prüfhof.
         GD.Print("OK HOFABBRUCH · geladener Hof ohne späte Wahl, ein Widerruf und keine zusätzliche Zeitüberschreitung");  // ↳ Belegt den Abbruch im laufenden Spiel
         GD.Print("OK PFLANZENAKTE · Pflanzenverlauf mit und ohne gespeicherte Werte, keine erfundenen Messungen");  // ↳ Meldet die erfolgreiche Fensterprüfung
         GD.Print($"OK KI-MODULE 3D · Einstellungen für Economy, World, Social und Advisor, Lastprüfung im Gerätefenster mit Sperrgrund, Kernentscheid am Morgen, {mind.Calls} Modellantworten, Tagesnachfrage zurückgenommen, Pflanzensprechstunde, Beetprognose, Verkaufstour {Euro.Show(quoted)} nach Laden, Protokoll nach dem Laden erhalten, Hofrat, Aussprache vertagt, Gewohnheit vergessen");  // ↳ Gibt $"OK KI-MODULE 3D ·… aus
