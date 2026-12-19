@@ -64,12 +64,7 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         Check(!Measures.TryRead("0,123",Unit.Litre,out _)&&!Measures.TryRead("-2",Unit.Kilogram,out _),"Genauigkeit");  // ↳ Prüft „Genauigkeit“
         Console.WriteLine("OK Haushalte · 31 Abschlüsse, Arbeitstage, lokale Anteile und Budgetgrenze · sieben Maßeinheiten");  // ↳ Gibt "OK Haushalte · 31 Abschlüsse,… aus
     }  // ↳ Ende von Budgets
-    // BP-066.07, Messprobe vor der gemeinsamen Preisrechnung: dieselbe Ware auf allen Verkaufswegen.
-    // Markt und Haustür gehen vom Stückpreis der Güte aus (Game.Price) und runden je Stück; ihre
-    // Aufschlüsselungen ergeben den gezahlten Betrag auf den Cent. Aufträge und Lieferverträge
-    // (ValleyDirector.RewardFor) nehmen den Preis der mittleren Güte, rechnen die Güte erst nach dem
-    // Runden auf und runden die ganze Menge einmal. Die Probe zählt diese Abweichungen, statt sie zu
-    // verbergen. Die gemeinsame Rechnung soll sie auf null bringen, ohne laufende Verträge zu ändern.
+    // BP-066.07 · Vom Stückpreis der Güte über den Aufschlag bis zur Auszahlung.
     static void Negotiation(){  // ↳ Prüft die Gebote gegen die unabhängige Übergabe und beide Geldbestände.
         var (v,ask)=IntelligenceTests.Context();  // ↳ Startet mit drei Äpfeln und einem erreichbaren Haushalt.
         var adapter=new NeighbourBid();  // ↳ Nutzt den Adapter der echten Verhandlung.
@@ -94,6 +89,49 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         for(int n=0;n<7000&&v.Busy;n++)v.Advance(1/Valley.ClockRate);  // ↳ Wartet in Spielminuten bis zur Übergabe.
         Check(!v.Busy&&v.Stock==2&&v.F.Money==cash+amount&&v.S.People[ask.Actor].Wallet==wallet-amount,"Auszahlung nach Laden");  // ↳ Vergleicht Menge, Erlös und Gegenbuchung.
     }  // ↳ Ende der Prüfung für Nachbargebote.
+    static void LockedPrices(){  // ↳ Vergleicht dieselbe Anfrage nach alter und neuer Rundung am Hof mit Startwert 263.
+        var v=Valley.Create(263);v.F.Money=200;  // ↳ Stellt den Hof vor der ersten Lieferung bereit.
+        const string k="radish";  // ↳ Die früheren Vertrags- und Anfragebeträge stammen vom Hof vor der Umstellung.
+        var quote=v.DealQuote(k);  // ↳ Liest den heutigen Preis für acht Radieschen.
+        Check(quote.Price==121.20m&&v.SignDeal(quote).Ok,"Vertrag zum Stückpreis");  // ↳ Prüft acht Stück zu je 15,15 €.
+        for(int i=0;i<3;i++){  // ↳ Legt drei einzeln nachverfolgbare Premiumradieschen ein.
+            v.F.Bag[k][2]++;  // ↳ Verbucht die Ware im Testbestand.
+            v.S.Lots.Add(new(v.F.Next++,k,2,1,v.F.Day,v.F.Day+Valley.ShelfLife(k)-1));  // ↳ Ordnet jedem Stück seine eigene Charge zu.
+        }  // ↳ Ende der Testernte.
+        Check(v.Finish().Ok&&v.F.World.Open is {N:3,Grade:2,Reward:65.97m},"Drei Stück zu je 21,99 €");  // ↳ Prüft die echte Anfrage nach der Nacht.
+        void Reject(Action<Valley> alter){  // ↳ Prüft einen einzelnen Eingriff in einem unabhängigen Hof.
+            var bad=Reload(v);alter(bad);  // ↳ Verändert die Kopie nach dem Laden.
+            try{ValleyStore.Encode(bad);}catch(InvalidDataException){return;}  // ↳ Nur eine abgelehnte Speicherung ist zulässig.
+            throw new Exception("Abweichende Preisgrundlage akzeptiert");  // ↳ Meldet eine unerkannte Preisänderung.
+        }  // ↳ Ende der Gegenprobe.
+        Reject(x=>x.F.World.Open!.Reward=66m);  // ↳ Der frühere Gesamtpreis darf keine neue Anfrage ersetzen.
+        Reject(x=>x.F.Reports[^1].RequestBasis+=.01m);  // ↳ Der ungerundete Kurs muss zur Tagesänderung passen.
+        Reject(x=>x.F.Reports[^1].RequestBasis=null);  // ↳ Die alte Rechnung darf den neuen Preis nicht bestätigen.
+        var old=Reload(v);  // ↳ Bildet den vor der Änderung gespeicherten Hof mit denselben Waren nach.
+        old.F.Reports[^1].RequestBasis=null;  // ↳ Frühere Abschlüsse enthalten nur den gerundeten Normalpreis.
+        old.F.World.Open!.Reward=66m;  // ↳ Bewahrt den ursprünglichen Gesamtpreis der drei Radieschen.
+        var deal=old.Deal!;  // ↳ Setzt auch die laufende Lieferung auf die früheren Festbeträge.
+        deal.Price=121.23m;deal.Penalty=30.31m;deal.Bonus=48.49m;  // ↳ Übernimmt die drei Werte vor der Rundungsänderung.
+        var bytes=ValleyStore.Encode(old);  // ↳ Speichert den früheren Hof ohne neues Zusatzfeld.
+        old=ValleyStore.Decode(bytes);  // ↳ Liest die gebundenen Beträge zurück.
+        Check(bytes.SequenceEqual(ValleyStore.Encode(old))&&old.Deal is {Price:121.23m,Penalty:30.31m,Bonus:48.49m},"Altvertrag unverändert");  // ↳ Verlangt einen bytegleichen Hof mit den alten Vertragswerten.
+        foreach(var (farm,price,fixedPrice) in new[]{(old,66m,121.23m),(v,65.97m,121.20m)}){  // ↳ Verfolgt beide Vereinbarungen bis zur Auszahlung.
+            Check(farm.Finish().Ok,"Tageswechsel mit Anfrage");  // ↳ Ändert den Tageskurs, während die Anfrage offen ist.
+            var next=Reload(farm);  // ↳ Prüft die Anfrage gegen den Abschluss ihres ursprünglichen Ausgabetags.
+            decimal cash=next.F.Money,wallet=next.F.World.Wallet["mill"];  // ↳ Hält beide Konten vor dem Verkauf fest.
+            Check(next.RequestQuote() is {} offer&&offer.Price==price&&next.Ship(offer).Ok,"Gebundener Anfragepreis");  // ↳ Sendet die drei Radieschen zum vereinbarten Preis ab.
+            for(int n=0;n<1000&&next.Busy;n++)next.Advance(1/Valley.ClockRate);  // ↳ Wartet in Spielminuten auf die Übergabe.
+            Check(!next.Busy&&next.F.World.Open==null&&next.F.Money==cash+price&&next.F.World.Wallet["mill"]==wallet-price,"Preisbindung bis zur Auszahlung");  // ↳ Prüft Erlös und gleich hohe Gegenbuchung.
+            while(next.F.Day<quote.First)Check(next.Finish().Ok,"Tag vor der Lieferung");  // ↳ Wartet auf den ersten Vertragstermin.
+            for(int i=0;i<quote.Units;i++){  // ↳ Stellt die vertragliche Menge in der Mindestgüte bereit.
+                next.F.Bag[k][1]++;  // ↳ Zählt ein Stück für die Lieferung.
+                next.S.Lots.Add(new(next.F.Next++,k,1,1,next.F.Day,next.F.Day+Valley.ShelfLife(k)-1));  // ↳ Führt jede Einheit als frische Charge.
+            }  // ↳ Ende der Liefermenge.
+            next=Reload(next);  // ↳ Lädt den gebundenen Vertrag unmittelbar vor der Abrechnung erneut.
+            Check(next.Finish().Ok&&next.F.Reports[^1].Log.Income.GetValueOrDefault("Lieferungen")==fixedPrice,"Vertrag zum Festpreis bezahlt");  // ↳ Verlangt den jeweils zugesagten Preis in der Tagesbilanz.
+        }  // ↳ Ende beider Zahlungswege.
+        Console.WriteLine("OK Preisbindung · 66,00 € und 65,97 € nach Tagwechsel und Laden bezahlt, Altvertrag 121,23 €, Neuvertrag 121,20 €, drei Gegenproben");  // ↳ Dokumentiert alte und neue Festpreise.
+    }  // ↳ Ende der Prüfung gebundener Preise.
     internal static void Routes(){  // ↳ Definiert die Aktion Routes
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         Check(v.S.Lots.Count==0,"Frischer Hof ohne Chargen");  // ↳ Prüft „Frischer Hof ohne Chargen“
@@ -106,7 +144,7 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
                 Check(v.Game.PriceSteps(k,q)[^1].Price==unit,"Aufschlüsselung am Markt "+k);  // ↳ Prüft v.Game.PriceSteps(k,q)[^1].Price…
                 foreach(var (id,b) in Valley.Content.Buyers){  // ↳ Setzt Routes fort
                     cases++;  // ↳ Erhöht cases um eins
-                    decimal piece=Euro.Round(unit*(100+b.Premium)/100m),reward=ValleyDirector.RewardFor(v.Game.Price(k),1,q,b,0);  // ↳ Legt piece, reward vom Typ decimal an
+                    decimal piece=Euro.Round(unit*(100+b.Premium)/100m),reward=ValleyDirector.RewardFor(unit,1,b,0);  // ↳ Berechnet den Betrag unabhängig vom Preisweg aus dem Marktpreis der Güte.
                     if(reward!=piece){graded++;worst=Math.Max(worst,Math.Abs(reward-piece));}  // ↳ Führt den Zweig aus, wenn reward!=piece
                     var parts=v.RewardParts(k,1,q,id,0);  // ↳ Initialisiert parts mit v.RewardParts(k,1,q,id,0)
                     Check(parts.Count>0&&parts.Sum(x=>x.Amount)==reward,"Aufschlüsselung des Auftrags "+k);  // ↳ Prüft parts.Count>0&&parts.Sum(x=>x…
@@ -120,10 +158,10 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
             }  // ↳ Ende von Zählschleife
             foreach(var (id,b) in Valley.Content.Buyers){  // ↳ Setzt Routes fort
                 int n=b.Limit*2;bundles++;  // ↳ Initialisiert n mit b.Limit*2
-                decimal each=ValleyDirector.RewardFor(v.Game.Price(k),1,1,b,0)*n,once=ValleyDirector.RewardFor(v.Game.Price(k),n,1,b,0);  // ↳ Legt each, once vom Typ decimal an
+                decimal each=Euro.Round(v.Game.Price(k,1)*(100+b.Premium)/100)*n,once=ValleyDirector.RewardFor(v.Game.Price(k,1),n,b,0);  // ↳ Vergleicht die Vertragsmenge mit dem Vielfachen eines einzeln gerundeten Stücks.
                 if(each!=once){bundled++;worstBundle=Math.Max(worstBundle,Math.Abs(each-once));}  // ↳ Führt den Zweig aus, wenn each!=once
                 Check(v.RewardParts(k,n,1,id,0).Sum(x=>x.Amount)==once,"Aufschlüsselung der Vertragsmenge "+k);  // ↳ Prüft v.RewardParts(k,n,1,id,0).Sum(x…
-                Check(v.RewardParts(k,n,2,id,12).Sum(x=>x.Amount)==ValleyDirector.RewardFor(v.Game.Price(k),n,2,b,12),"Aufschlüsselung mit Beziehung "+k);  // ↳ Prüft v.RewardParts(k,n,2,id,12).Sum(x…
+                Check(v.RewardParts(k,n,2,id,12).Sum(x=>x.Amount)==Euro.Round(v.Game.Price(k,2)*(110+b.Premium)/100)*n,"Aufschlüsselung mit Beziehung "+k);  // ↳ Prüft die Deckelung der Beziehung bei zehn Punkten mit Premiumware.
                 parted+=2;  // ↳ Ergänzt parted um 2
             }  // ↳ Ende von Schleife über goods
             if(v.DealQuote(k) is {Buyer:not ""} quote){  // ↳ Führt den Zweig aus, wenn v.DealQuote(k) is {Buyer:not ""} quote
@@ -131,6 +169,8 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
                 deals++;  // ↳ Erhöht deals um eins
             }  // ↳ Ende von Bedingung v.DealQuote(k) is {Buyer:not ""}…
         }  // ↳ Ende von Schleife über goods
+        Check(graded==0&&bundled==0,"Stückpreis bei Güte oder Menge abweichend");  // ↳ Jeder Unterschied zur Stückrechnung ist ein Fehler.
+        LockedPrices();  // ↳ Prüft die Preisbindung bei einem Wechsel der Rundung.
         Check(snap.SequenceEqual(ValleyStore.Encode(v)),"Preisvergleich hat gebucht");  // ↳ Prüft „Preisvergleich hat gebucht“
         var fx=ValleyStore.Decode(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Fixtures","Ernte0207.bloomtal")));  // ↳ Initialisiert fx mit ValleyStore.Decode(File.ReadAllBytes(Path…
         fx.F.Money=180.01m;  // ↳ Setzt fx.F.Money auf 180.01m
@@ -164,8 +204,8 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         Negotiation();  // ↳ Schließt die Nachbarverhandlung bis zur Auszahlung ein.
         Console.WriteLine("OK Nachbarpreis · drei Runden, Wunschpreis, Menge, Laden und Gegenbuchung");  // ↳ Belegt die geprüften Grenzen der Vorschau.
         Console.WriteLine($"OK Preiswege · {goods.Count} Waren, drei Güten, {Valley.Content.Buyers.Count} Abnehmer · Markt und Haustür aus demselben Stückpreis, "+  // ↳ Gibt $"OK Preiswege · {goods.Count}… aus
-            $"Aufschlüsselungen auf den Cent, auch {parted} für Aufträge, {deals} Lieferverträge, {standParts} Gebote am Hofstand und {stops} Halte der Dorfrunde, {falling} davon mit fallendem Grenzpreis, nichts gebucht · Aufträge und Verträge: Güte in {graded} von {cases} Fällen erst nach dem Runden, "+  // ↳ Ergänzt die Argumente von Console.WriteLine
-            $"bis {Euro.Show(worst)}, Vertragsmenge in {bundled} von {bundles} Fällen einmal statt je Stück gerundet, bis {Euro.Show(worstBundle)}");  // ↳ Ergänzt die Argumente von Console.WriteLine
+            $"Aufschlüsselungen auf den Cent, auch {parted} für Aufträge, {deals} Lieferverträge, {standParts} Gebote am Hofstand und {stops} Halte der Dorfrunde, {falling} davon mit fallendem Grenzpreis, nichts gebucht · "+  // ↳ Zählt die geprüften Preiswege.
+            $"Abweichungen vom Stückpreis bei Güte {graded}/{cases} bis {Euro.Show(worst)}, bei Menge {bundled}/{bundles} bis {Euro.Show(worstBundle)}");  // ↳ Nennt Abweichungen zur unabhängigen Rechnung.
     }  // ↳ Ende von Routes
     public static void Run(){  // ↳ Definiert die Aktion Run
         Archive();Pricing();Budgets();Routes();  // ↳ Ruft Archive auf

@@ -48,7 +48,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(DealBuyer(k) is not {} id)return Refuse("Für diese Ware schließt im Dorf niemand einen Vertrag.");  // ↳ Liefert Refuse("Für diese Ware schließt im Dorf…, falls DealBuyer(k) is not {} id
         var b=Content.Buyers[id];  // ↳ Initialisiert b mit Content.Buyers[id]
         int units=b.Limit*2,grade=1,first=F.Day+DealLead,last=first+(DealWeeks-1)*DealEvery;  // ↳ Legt units, grade, first, last vom Typ int an
-        decimal price=ValleyDirector.RewardFor(Game.Price(k),units,grade,b,F.World.Relations.GetValueOrDefault(id));  // ↳ Initialisiert price mit ValleyDirector.RewardFor(Game.Price(k)…
+        decimal price=ValleyDirector.RewardFor(Game.Price(k,grade),units,b,F.World.Relations.GetValueOrDefault(id));  // ↳ Setzt den gerundeten Stückpreis der Mindestgüte für jede Einheit der Lieferung an.
         decimal penalty=Euro.Round(price*DealPenaltyShare),bonus=Euro.Round(price*DealWeeks*DealBonusShare);  // ↳ Legt penalty, bonus vom Typ decimal an
         int need=units*DealWeeks,stock=DealStock(k,grade),growing=DealGrowing(k,grade,last),early=stock+DealGrowing(k,grade,first);  // ↳ Legt need, stock, growing, early vom Typ int an
         string outlook=early<units?"Unrealistisch":stock+growing>=need?"Realistisch":stock+growing>=need/2?"Knapp":"Unrealistisch";  // ↳ Initialisiert outlook mit je nach early<units entweder "Unrealistisch" oder stock+growing>…

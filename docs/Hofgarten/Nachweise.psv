@@ -515,6 +515,7 @@ menues31|Tal/Windows.cs|Tal/FaceChecks.cs|Schalterspiel|OK RUHIGE MENÜS ·|Calm
 fenster31|Tal/Windows.cs|Tal/FaceChecks.cs|Schalterspiel|OK RUHIGE FENSTER ·|CalmWindowChecks
 logik31|TalTests/LogicAudit.cs|TalTests/LogicAudit.cs|Logikkern|OK LOGIKPRÜFUNG ·|Check
 nachbarpreis|TalCore/NeighbourBid.cs|TalTests/PriceTests.cs|Preiskern|OK Nachbarpreis ·|Negotiation
+preisbindung|TalCore/Requests.cs|TalTests/PriceTests.cs|Preiskern|OK Preisbindung ·|LockedPrices
 preisweg31|TalCore/PriceRoutes.cs|TalTests/PriceTests.cs|Preiskern|OK Preiswege ·|Routes
 startprofil|TalTests/Start-Modell.ps1|TalTests/Startprofil-Test.ps1|Startskript|OK STARTPROFIL ·|
 antwortklein31|TalCore/LocalReasoning.cs|TalTests/RealModelTests.cs|Antwortkern|OK ECHTMODELL MATRIX · gemma-4-e2b-it ·|Matrix

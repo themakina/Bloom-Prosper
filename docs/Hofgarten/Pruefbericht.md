@@ -1,5 +1,7 @@
 ## Befunde und Grenzen
 
+- BP-066.07 und BP-115.03 · [Preisbindung und Dienst](https://github.com/themakina/Bloom-Prosper/blob/82109a763b3d09f85bf3082917265a8d342dff3d967fc127cc73e20c595b3b5f/docs/Weitental2/Tests31/Preisbindung-Dienst-Linux.txt) · Neue Stückpreise, Altzusagen und neun Gegenproben zu Belegungen. Regionale Versorgung und Szenario I bleiben offen.
+
 - BP-066.07 · [Nachbargebote](https://github.com/themakina/Bloom-Prosper/blob/3bef10f23a04f790873a53f9e3c71384b16578e6d6aca58acb2c8c7a0fec49a9/docs/Weitental2/Tests31/Nachbarpreis-Linux.txt) · Vorschau ohne Buchung, Gegenkonto nach Laden und einmalige Auszahlung geprüft. Preiszeilen in der Oberfläche und einheitliche Rundung offen.
 
 - BP-014, BP-015.01, BP-017.01, BP-021.02 und BP-022 · [Freies Bauen](https://github.com/themakina/Bloom-Prosper/blob/4f40b6013a240b639a279ac0b6a67dc3568e1ab0043befb5dcfb808840b3cae4/docs/Weitental2/Tests31/Freibau-Linux.txt) prüft gemeinsame Kanten, Schutz der Türen, die Lage zweier Stände nach dem Laden sowie freie und eingerastete Wegenden. [Früherer Spielstand und gedrehte Konturen](https://github.com/themakina/Bloom-Prosper/actions/runs/50495677773). Kreuzungen und der Rundpinsel nutzen weiter Meterfelder. Persönliche Sichtprüfung und Leistung auf Zielhardware offen.

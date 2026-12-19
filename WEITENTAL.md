@@ -54,7 +54,9 @@ Unter Glas bleibt der Boden auch bei Regen auf Bewässerung angewiesen. [Mehr zu
 
 ## Die erste Ernte verkaufen
 
-Sobald die Ernte im Haus liegt, öffne **Handel → Lieferungen → Chargen → Vergleichen**. Vergleiche Menge, Erlös und Dauer der Fahrt. Mit **Nur diese Ladung** legst du die Ware fest. **Auftrag erteilen** startet die Lieferung.
+Sobald die Ernte im Haus liegt, öffne **Handel** und wähle **Zum Markt bringen**. Die Zahlung erhältst du bei der Übergabe.
+
+**Eine bestimmte Ladung auswählen** · Öffne **Handel → Lieferungen → Chargen → Vergleichen**. Vergleiche Menge, Erlös und Dauer der Fahrt. Mit **Nur diese Ladung** legst du die Ware fest. **Auftrag erteilen** startet die Lieferung.
 
 ### Am eigenen Hofstand verhandeln
 

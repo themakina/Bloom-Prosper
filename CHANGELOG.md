@@ -8,6 +8,8 @@
 
 **In Entwicklung auf main** · Die veröffentlichte Windows-Version 1.3.0.0 bleibt unverändert.
 
+Neue Anfragen und Lieferverträge rechnen mit dem gerundeten Stückpreis der geforderten Güte. Die vereinbarten Preise in älteren Spielständen bleiben erhalten. Die [Anleitung zum ersten Verkauf](WEITENTAL.md#die-erste-ernte-verkaufen) zeigt jetzt zuerst den kurzen Weg zum Markt.
+
 Beim Feilschen am Hofstand prüft der Spielkern jetzt den Weg vom ersten Gebot bis zur Auszahlung nach dem Laden. Preise und Gesprächsfenster bleiben gleich.
 
 - **Wand an Wand bauen.** Setze einen [Hofstand](docs/Weitental2/SPIELTIPPS.md#wie-platziere-ich-den-hofstand-frei) direkt neben den anderen. Das Spiel prüft, ob sich ihre Grundrisse wirklich überschneiden. Leuchten und Kübel folgen ebenfalls deinem Klick.
