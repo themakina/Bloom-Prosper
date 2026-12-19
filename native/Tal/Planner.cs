@@ -274,8 +274,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string[] tools=["sow","water","weed","feed","harvest"];  // ↳ Initialisiert tools mit ["sow","water","weed","feed","harvest"]
         for(int i=0;i<tools.Length;i++){  // ↳ Wiederholt den Schritt, solange i<tools.Length
             string tool=tools[i];  // ↳ Initialisiert tool mit tools[i]
-            Button(Left+178*(i%2),460+i/2*47,168,41,Valley.Label(tool),()=>App.Act(V.GroupOrder(App.GroupId,tool,App.Density)),  // ↳ Ruft Button auf
-                blocked:(saved)?null:"Speichere die Beetgruppe vor dem gemeinsamen Auftrag.");  // ↳ Übergibt (saved)?null:"Speichere die Beetgruppe vor…
+            Button(Left+178*(i%2),460+i/2*47,168,41,Valley.Label(tool),()=>{  // ↳ Öffnet bei Gießaufträgen zuerst die Verbrauchsvorschau für die gespeicherte Zone.
+                if(tool=="water")OpenMorning(App.GroupIds,new(CareWater.Auffüllen,Weed:false,Keep:V.MorningSettings.Keep,IncludeTrials:V.MorningSettings.IncludeTrials));  // ↳ Plant nur das Gießen unter Beachtung von Rücklage und Versuchsschutz.
+                else App.Act(V.GroupOrder(App.GroupId,tool,App.Density));  // ↳ Alle anderen Gruppenaufträge behalten ihren bisherigen Bedienweg.
+            },  // ↳ Ende der Werkzeugwahl.
+                blocked:(saved)?null:"Speichere die Beetgruppe vor dem gemeinsamen Auftrag.",control:tool=="water"?"Zone gießen":null);  // ↳ Übergibt (saved)?null:"Speichere die Beetgruppe vor…
         }  // ↳ Ende von Zählschleife
         Button(Left+178,554,168,41,"Anzeigen",()=>{  // ↳ Bietet „Anzeigen“ als Aktion an
             View.Focus(new((float)beds.Average(t=>t.X)+1,0,(float)beds.Average(t=>t.Y)+1),31);View.Pitch=.93f;  // ↳ Ruft View.Focus auf
