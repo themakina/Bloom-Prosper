@@ -35,7 +35,7 @@ public sealed partial class Valley{  // ↳ Nutzt dieselbe Kasse wie die Hauslas
     static decimal FrameSurface(){  // ↳ Verwendet die Außenflächen aus BistroSeat ohne Füße, Verbindungsstifte und verdeckte Stirnflächen.
         static double Tube(double height,double depth,double a,double b)=>Math.PI*(a+b)*Math.Sqrt(height*height+depth*depth+(a-b)*(a-b));  // ↳ Mantel eines geraden oder verjüngten Stabs in Quadratmetern.
         double side=Tube(.421,.354,.014,.013)+Tube(.421,.355,.014,.014)+Tube(.464,.102,.014,.013)+Tube(0,.360,.015,.014);  // ↳ Zwei Beine, Lehnenträger und Sitzträger auf einer Seite.
-        return Euro.Round((decimal)(2*side+Tube(0,.380,.010,.010)));  // ↳ Die Querstrebe zwischen den beiden Seiten zählt einmal.
+        return Euro.Round(Decimals.From(2*side+Tube(0,.380,.010,.010)));  // ↳ Die Querstrebe zwischen den beiden Seiten zählt einmal.
     }  // ↳ Rundet erst die Gesamtfläche.
     public ChairOffer QuoteChair(Site seat,int number,ChairPart part,int rgb){  // ↳ Nur der gegenwärtige eigene Tisch ist ein zulässiges Ziel.
         ChairOffer Stop(string reason)=>new(seat,number,part,rgb,0,0,0,reason);  // ↳ Sperrt unzulässige Vorschläge ohne Betrag.
