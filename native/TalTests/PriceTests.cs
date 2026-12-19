@@ -319,7 +319,7 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         RainStand();  // ↳ Prüft zusätzlich eine alte Direktzusage oberhalb der neuen Preisgrenze.
         Console.WriteLine("OK REGENZUSAGE · alter Kopfsalatpreis 18,11 €, neuer Preis 16,17 €, Laden und Gegenbuchung, einseitiger Wechsel abgewiesen");  // ↳ Meldet die gesicherten Vertragsbeträge.
     }  // ↳ Ende der Altstandsprobe.
-    static void RainStand(){  // ↳ Bildet das am alten Stand bf8fbe57 vereinbarte Höchstgebot nach.
+    static void RainStand(){  // ↳ Prüft ein vor der Umstellung fest zugesagtes Höchstgebot.
         var v=Valley.Create(263);v.F.Money=200;v.F.Forecast="rain";  // ↳ Verwendet dieselben Bedingungen wie beim alten Standverkauf.
         Check(v.Finish().Ok&&v.Build("stand",new Cell(0,5)).Ok,"Hofstand am Regentag");  // ↳ Baut den Hofstand am ursprünglichen Standort.
         const string k="lettuce";const int customer=3;const decimal agreed=23.72m;  // ↳ Jonas hatte für ein Stück Kopfsalat 23,72 Euro geboten.

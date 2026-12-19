@@ -2,488 +2,120 @@ BLOOM & PROSPER   /   DEINE WELT, DEIN HOF
 Version 1.3.0.0 • Windows x64 • 18. Dezember 2026
 
 Entpacke den ganzen Ordner. Starte BloomAndProsper.exe neben der PCK-Datei
-und dem Datenordner. Du bewirtschaftest einen Hof. Alles, was du anbaust,
-baust und kaufst, bleibt in deiner zusammenhängenden Welt.
+und dem Datenordner. Du brauchst weder SDK noch Browser, Konto, Internet
+oder Sprachmodell. Starte möglichst nur eine Instanz.
 
-Grafik und Leistung
-Die EXE startet mit Compatibility. Für eine leistungsfähige Grafikkarte
-mit Vulkan kannst du stattdessen Forward-Plus.cmd starten. Dann stehen
-zusätzlich Raumlicht, Licht im Nebel und FSR zur Verfügung. Der nächste
-Start über die EXE nutzt wieder Compatibility. Wähle im Grafikmenü
-zunächst „Mittel“. „Ultra+“ zeichnet die 3D-Welt mit 120 % Auflösung.
+1   Losspielen und speichern
+2   Kamera, Fenster und Tastenkürzel
+3   Beete anlegen, pflegen und ernten
+4   Einkaufen, lagern und verkaufen
+5   Den Hof ausbauen, Tiere halten und einkochen
+6   Für die nächste Freigabe
+7   Grafik, Ton und Leistung
+8   Bloom Intelligence und lokales Modell
 
-Blätter und Früchte im Sommergarten
-Mit F2 und „Schaugarten testen“ kannst du auf einem freien Platz die
-Tomaten und Erdbeeren aus der Nähe ansehen. Mit F10 hältst du die Zeit
-an. Die Blattstellung bleibt beim Reifen erhalten. Für die Ernte gilt
-die Anzeige am Beet. Die Zahl der sichtbaren Früchte ist kein Ertrag.
+1   Losspielen und speichern
+============================
 
-Hilfe direkt im Spiel
-Im Arbeitsplan öffnet „Morgenrunde“ eine Vorschau für die Beetpflege.
-Prüfe die Rücklage und die Wege, bevor du den Auftrag erteilst.
-Mit „Hilfe“ oder F1 siehst du die Schritte im aktuellen Menü. Esc bringt dich
-zurück. Unter „Lernwege“ kannst du 21 Abläufe im eigenen Hof begleiten
+Deine erste Ernte
+-----------------
+
+„Weg zeigen“ markiert den nächsten Schritt. Mit × pausierst du die Führung,
+mit „Frei spielen“ arbeitest du ohne Markierungen. F1 → Unterstützung →
+Einstieg schaltet die Hilfe wieder ein.
+
+1. Du startest mit 32 €, einem Haus, Brunnen und Saatgut. Wähle „Beete“ und
+   ziehe auf ebener Wiese neben dem Haus ein kleines Rechteck auf. Bestätige
+   mit „Beete anlegen“. Mit 3 beschleunigst du die Arbeit.
+
+2. Wähle unter „Saatgut“ die Radieschen und ziehe über die fertigen Beete.
+   Prüfe unter „Wasser“ die Feuchte. Markiere mit „Gießen“ die trockenen
+   Beete. Deine Figur füllt die Kanne am Brunnen und kehrt zurück.
+
+3. Wähle „Ausruhen“ bis morgen. Prüfe am zweiten Tag erneut die Feuchte.
+   Nach zwei Wachstumstagen kannst du die Radieschen ernten.
+
+4. Die Figur bringt die Ernte zum Haus. Wähle im Handel eine eingelagerte
+   Charge und den Dorfmarkt. Die Kamera folgt der Figur. Bei Übergabe
+   bekommst du das Geld. Am eigenen Hofstand kommen Kunden zu dir.
+
+5. Mit H blickst du zurück auf den Hof. Folgeaufträge starten am aktuellen
+   Standort. Fehlt Geld für Saatgut, gibt es im Handel täglich zwei
+   Radieschensamen.
+
+Den Schaugarten erkunden
+------------------------
+
+Mit F2 → Schaugarten testen spielst du auf einem freien Platz im
+Sommergarten mit Obstbäumen, Terrasse, Regenstation und Hühnerstall. Am
+Pegel erkennst du den Vorrat. Vergleiche unter „Wasser“ die Wiese mit der
+Tomate unter Glas. Das Dach hält den Regen ab.
+
+Mit F10 hältst du die Zeit an und blendest die Bedienung aus. Zoome zu
+Tomaten und Erdbeeren. Die Blattstellung bleibt beim Reifen erhalten. Für
+die Ernte zählt die Anzeige am Beet. Die sichtbaren Früchte lassen sich
+nicht einzeln pflücken. Esc oder F10 bringt dich zurück.
+
+Hilfe im Spiel
+--------------
+
+Mit „Hilfe“ oder F1 siehst du die Schritte im aktuellen Menü. Esc bringt
+dich zurück. Unter „Lernwege“ kannst du 25 Abläufe im eigenen Hof begleiten
 lassen. Ein Klick auf den aktuellen Schritt erklärt dir den nächsten Weg.
-Der Reiter „Begriffe“ erklärt Fachwörter und springt ins passende Menü.
-Ein übersprungener Schritt bleibt als Lücke sichtbar. Mit „Von vorn üben“
-kannst du einen Lernweg erneut starten. Das ändert keine Spielregeln.
-Unter „Unterstützung“ bestimmst du, wie viele Hinweise du sehen möchtest.
-Die Möglichkeiten-Suche findet Anleitungen, Favoriten und Voraussetzungen.
+Der Reiter „Begriffe“ erklärt Fachwörter und springt ins passende Menü. Ein
+übersprungener Schritt bleibt als Lücke sichtbar. Mit „Von vorn üben“ kannst
+du einen Lernweg erneut starten. Das ändert keine Spielregeln. Unter
+„Unterstützung“ bestimmst du, wie viele Hinweise du sehen möchtest. Die
+Möglichkeiten-Suche findet Anleitungen, Favoriten und Voraussetzungen.
 
-Neu in 0.2.0.27
-Wähle „Vegetation“ und klicke in die Standortkarte. Vergleiche ein Beet
-im Schatten mit einem sonnigen Platz. „Pflanzenverlauf“ zeigt die letzten
-zwölf Tage. Unter „Bestand“ siehst du die einzelnen Pflanzen. Hängen die
-Blätter, prüfe vor dem Gießen die Bodenfeuchte und die letzte Wassergabe.
-Wähle „Rasen mähen“ und klicke für einen Quadratmeter oder ziehe eine
-Fläche auf deiner Wiese auf. Die Figur arbeitet in Bahnen. Stopp lässt
-fertige Stücke kurz. Das Schnittgut bleibt als Mulch. Beim Speichern
-bleiben auch die übrigen Bahnen erhalten. Apfelbäume kannst du nach der
-Ernte schneiden. „Spielregeln“ passt die Umweltfolgen je Hof an.
-Die Grafikeinstellungen verändern weder den Ertrag noch das Wetter.
-
-Neu in 0.2.0.26
 Unter „Wissen“ oder Strg + K findest du Funktionen, Produkte, Objekte und
-Tasten. Vergleiche zwei Treffer oder merke sie als Favoriten. F8 springt
-zu gesperrten Aktionen. F1 erklärt die Auswahl. Umschalt + F1 hält einen
+Tasten. Vergleiche zwei Treffer oder merke sie als Favoriten. F8 springt zu
+gesperrten Aktionen. F1 erklärt die Auswahl. Umschalt + F1 hält einen
 Hinweis fest. Unter „Hofrat“ wählst du Empfehlungen und ihre Kategorien.
 
-Neu in 0.2.0.25
-Unter Handel → Lieferungen → Kühltechnik wählst du einen Schuppen mit
-Kühlzelle. „Stufen vergleichen“ zeigt, wie viele Stücke heute einen Tag
-gewinnen. Teste das Stromlimit und prüfe die Wirkung auf spätere Schuppen.
-Nur „Einstellungen übernehmen“ speichert diesen Entwurf. Die normalen
-Regler in der Kühltechnik wirken weiterhin sofort. Abgerechnet wird nachts.
+„Möglichkeiten“ führt dich direkt zur passenden Tätigkeit. Die Hofpost merkt
+sich Neuigkeiten und gelesene Hinweise. J → Der Talbote öffnet die
+Morgenausgabe und führt zum Beet, das der Hofrat empfiehlt.
 
-Bei einer gesperrten Fahrt zeigt „Alternativen prüfen“ mögliche Touren.
-Wähle eine davon, prüfe die Ladung oder lade den vorigen Entwurf. Erst
-„Umlagern“ oder „Dorfrunde starten“ schickt jemanden los. „Platz schaffen“
-bereitet in einer vollen Zelle die Rückfahrt ins Hoflager vor.
-Aus Hofkasse und Wasserbuch führt die Schaltfläche oben zum Ausgangspunkt
-zurück. Auch von der Zutatencharge gelangst du wieder zum Rezept.
+Den Hof speichern und wechseln
+------------------------------
 
-Seit 0.2.0.24
-An der Baustelle öffnet „Material prüfen“ den Bedarf für einen Schritt oder
-den Gesamtbau. Wähle die Rücklage und prüfe den Bestellentwurf. Die Rücklage
-gilt für diese Direktbestellung. Abholung und Marktwagen bleiben getrennt.
-In der Einkochküche zeigt „Prüfen“ pro Güte, welche Ware am Haus frei ist.
-Von dort erreichst du Chargen, Gebinde, Wasserbuch und Hofkasse.
-Am Komposter führen fehlendes Geld, Reste oder Wasser zur passenden Hilfe.
+Über Spielstände oder F2 kannst du deinen Namen ändern und Bäuerin oder
+Bauer wählen. Die drei Speicherplätze sind für getrennte Spielverläufe.
+Wähle für „Neues Spiel“ einen freien Platz. Zum Erweitern deines Hofs
+bleibst du im Spiel. Löschen entfernt den gewählten Spielstand und seine
+Sicherung. Zum Wechseln den anderen Platz laden. Beim Neuladen mit F9 oder
+über den aktiven Platz entscheidest du, ob Änderungen verworfen werden.
 
-Zum ersten Einkauf
-Klicke links oben auf „Markt besuchen“. Folge der Figur durch den Eingang
-und leih dir an der Wagenstation einen Korb. Klicke ein Regal an oder nutze
-„Katalog & Suche“ und „Zum Regal“. Wähle die Menge und „Einpacken“.
-Über „Kasse“ gehst du zur Kasse und bestätigst dort die Zahlung.
-„Ausgabe“ zeigt Gewicht und Fahrt. Dort lädst du selbst oder beauftragst
-Mira für eine Handladung. Erst nach der Entladung ist die Ware verfügbar.
-Für den nächsten Besuch findest du den letzten Beleg unter „Ausgabe“.
+Windows speichert deine Höfe hier
+%APPDATA%\BloomAndProsper_Weitental_2\Welten
 
-Mehrere Regale in einem Gang
-Lege im Katalog Artikel auf die Liste. „Liste speichern & Route ansehen“
-führt zur Wagenstation. Gehe hin, leihe einen passenden Wagen und prüfe
-die Route. Du kannst ein Limit setzen, nur einen Teil kaufen oder den
-Wagen wechseln. „Rest prüfen“ zeigt je Artikel, was fehlt und warum.
-Ziehe wichtige Posten an den Anfang deiner Liste. Fehlt etwa die Küche,
-kannst du sie planen oder zunächst die anderen Waren mitnehmen.
-Ein Lieferauftrag wird getrennt bezahlt.
-Nach dem Start geht die Figur zu den Regalen und wartet an der Kasse.
-Ein Stopp lässt die eingepackte Ware im Wagen. Über „Route“ geht es weiter.
-An der Kasse prüfst du den Betrag. Erst nach deiner Bestätigung zahlst du.
-
-Saatgut passend planen
-Öffne unter „Saatgut“ die Ansicht „Bedarf & Einkauf“. Wähle die Beetanzahl
-oder alle freien Beete. Die Liste berücksichtigt Saatvorrat, Lieferungen
-und den Wagen. Nach der Entladung führt die Saatzeile im Beleg zur Aussaat.
-
-Im Hauslager findest du gelieferte Kübel und Jungbäume über „Am Hof“.
-Platziere den ausgewählten Artikel über „Im Garten platzieren“.
-Kübel dienen der Gestaltung. Für die Obsternte wähle einen Apfeljungbaum.
-Die schnellere Direktbestellung im Handel nutzt den Dorfplatz zur Abholung.
-
-Im Baumenü setzt „Eigenbau“ eine kostenlose Baustelle. Öffne dort die
-Bestellliste oder besuche das Regal. Nur passende Baustoffe können direkt
-zur Baustelle. Mit „Vom Hof“ holst du Material aus dem Hauslager.
-„Montieren“ führt so viele Schritte aus, wie das gelieferte Material zulässt.
-
-Wo fange ich an?
-„Möglichkeiten“ zeigt, was jetzt geht, was noch fehlt und wohin du
-springen kannst. Die Hofpost merkt sich Neuigkeiten und gelesene Hinweise.
-Für eine erste Ernte kannst du direkt Beete anlegen und Radieschen säen.
-
-Zwei Beete vergleichen
-Säe dieselbe Kultur zweimal aus. Öffne im Hofbuch den Beetvergleich,
-wähle die beiden Beete und starte vor der Reife. Unter Gießen kannst
-du z. B. 0,25 oder 5,75 l eingeben. Punkt und Komma funktionieren beide.
-Das freiwillige Wasserbuch am Brunnen erfasst neue Füllungen und Proben.
-Nach der Ernte siehst du einen geschätzten Wert, verkauft ist noch nichts.
-
-Im Handel findest du unter Lieferungen den Prüfplan für deine Chargen.
-Eine gesperrte Menge kann weiterhin verderben. Im Hofbuch kannst du
-über die Hofkasse einen Kreditrahmen aktivieren. Am Anfang ist er aus.
-Prüfe vor der Zusage die Raten und deine laufenden Verpflichtungen.
-
-Schaugarten als freiwillige Alternative
-Über F2 und Schaugarten testen kannst du einen bereits erspielten Garten
-auf einem freien Platz weiterspielen. Der normale Start bleibt Handarbeit.
-Im Sommergarten stehen Obstbäume, eine Regenstation und ein Hühnerstall.
-Die Gartenterrasse findest du auch im eigenen Hof unter Bauen. Schirm,
-Beet und Sitzgruppe lassen sich gemeinsam drehen und versetzen.
-Die Möbel sind Dekoration. Die Regenstation zeigt den Vorrat am Pegel.
-
-Bild und Leistung
-Im Menü öffnet Grafik und Leistung sechs Profile. Ändere die Details einzeln
-oder wähle das Profil erneut, um seine Vorgaben wiederherzustellen. F3
-startet den Monitor. Nach 100 Bildern gibt es einen 1 %-Tiefwert. Mit F7
-speicherst du bis zu 600 Bildzeiten. Messordner öffnen findest du im
-Grafikmenü. Die Grafik beeinflusst keine Spielregeln.
-
-Ton und Musik
-Im Menü öffnet Ton und Musik fünf Regler für Gesamt, Musik, Umgebung,
-Arbeit und Hinweise. Beim Verstellen hörst du ein Beispiel. Die Musik
-lässt sich dort einzeln abschalten. Zu jeder Jahreszeit gehören zwei
-Stücke, dazwischen bleibt es eine Weile still. Der Ton beeinflusst
-keine Spielregeln.
-
-Deine erste Dorfrunde
-----------------------
-Beginne mit einem Beet. Lockere den Boden mit der Hacke, säe Radieschen
-und gieße bei Bedarf. Die Figur geht mit der Kanne zum Brunnen. Nach der
-Ernte trägst du die Ware zum Haus. Dafür reicht der kleine Korb.
-
-Wähle Handel, Lieferungen und dann Chargen. Wähle eine Ernte und klicke
-auf „Vergleichen“. Du kannst auch unter „Tour planen“ mehrere Produkte
-mischen und über „Absatz vergleichen“ nach passenden Abnehmern suchen.
-Probiere den höchsten Erlös, einen kurzen Weg und „Heute fällig zuerst“.
-Mit „Nur diese Ladung“ vergleichst du die gleichen Stücke aus den gleichen
-Chargen. Gib bei Bedarf Mindestmenge und verfügbare Spielminuten an.
-Die angezeigte Dauer reicht bis zur letzten Übergabe, ohne Rückweg.
-
-Prüfe die Käufer und bestätige den Auftrag. Du bekommst an jeder Haustür
-die vereinbarte Zahlung. Ein Abbruch nach der ersten Übergabe lässt den
-Erlös auf deinem Konto. Die restliche Ladung wird zurückgebracht.
-Prüfe anschließend „Belege“ und „Haushalte“. Du siehst, woher die Ware
-kam und wie viel die Menschen noch zu Hause haben.
-
-Wiederkehrende Runden kannst du als Plan merken. Wähle dazu automatisch
-gemischte Ware. Die Erinnerung folgt deinem Intervall. Jeder Auftrag
-braucht erneut Ware, Zeit, einen Abnehmer und deine Bestätigung.
-
-Über Nacht
-----------
-Öffne vor dem Ausruhen die Nachtvorschau. Wähle einen Vorrat, dessen
-Haltbarkeit heute endet. Du kannst ihn noch abholen oder ausliefern.
-Wenn du größere Mengen sammelst, kannst du einen Geräteschuppen bauen.
-Wähle „Kühltechnik“, rüste eine Zelle nach, wähle Leistung und Tageslimit.
-Bring die Ware mit einer eigenen Tour dorthin. Am Haus bleibt sie ungekühlt.
-Ein Solardach kann die Stromkosten je nach Wetter senken. Eine Kühlzelle
-hilft nicht jeder Ware und kann die Haltbarkeit nur begrenzt verlängern.
-
-Für pflanzliche Reste im Hoflager kannst du am Wohnhaus für 19,90 €
-einen Komposter kaufen. Vier gesammelte Stücke mit zwei Litern Wasser
-ansetzen, reifen lassen, sieben und den Kompost im Beet verwenden.
-Fisch, Eier und fertige Gläser gehören nicht in die Sammelbox.
-
-Im Hofbuch über J siehst du im Zeitvergleich abgeschlossene Zeiträume.
-Deine heutigen Einnahmen und Ausgaben stehen im Tagesbuch. Du kannst
-dauerhaft ohne Kühlung, Solar, Schuppen, Hofstand oder Aushilfe spielen.
-
-Der Hofatlas und die Obstwiese
--------------------------------
-Öffne Handel und dann Hofatlas. Wähle eine Sorte und dann den Pflanzort.
-Plane mindestens 4 m Abstand ein. Ein geeigneter, mindestens sechs
-Wachstumstage alter Pollenspender innerhalb von 8 m erhöht den Ertrag.
-Gieße junge Bäume am Brunnen mit der Kanne. Bei Regen entfällt der Gang.
-Discovery trägt früh und hält nur drei Tage. Verkaufe die Äpfel frisch
-oder baue später eine Einkochküche. Dort öffnet „Apfelernte“ die Rezepte.
-Ein Klick auf das Gebinde führt zum Einkauf. Sechs gleiche Stücke bringen
-10 % Rabatt. Die Küche verbraucht das Gebinde erst am Herd. Ein Stern
-zeigt die höhere Güte bei passender sortenreiner Ernte an.
-
-Im Hofatlas trennt der Filter „Nur im Spiel“ spielbare Inhalte von
-Katalogstudien. Die fiktiven Maschinen sind zum Vergleichen vorgesehen.
-
-Das Pflanzenbuch
-----------------
-Öffne „Saatgut“ oder „Handel“ und dann „Pflanzenbuch“. Der Filter „Im Spiel“
-zeigt die 18 Beetkulturen und den Apfelbaum. „Alle anzeigen“ öffnet auch
-die Nachschlageeinträge. Die Suche versteht zum Beispiel „Beta vulgaris“.
-Merke Mangold zum Vergleich und wähle Rote Bete. Vergleiche Nachschnitt,
-Reife, Mindestfeuchte und den Erlös der ersten Ernte bei heutiger Marktlage.
-Im Buch kannst du dir für jeden Eintrag eine eigene Notiz speichern.
-
-Für den ersten Versuch reichen ein freies Beet und eine Portion Erbsen.
-Wähle „Einzelexemplar“ oder ein Reihenmuster, kaufe die angezeigte Menge
-und klicke auf „Aussaat“. Halte die Erde feucht. Klicke zur Ernte auf das
-Beet. Lässt du Erbsen oder Buschbohnen zwei weitere Nächte stehen, kannst
-du stattdessen eine Portion Saatgut gewinnen. Die Figur räumt das Beet.
-
-In der Einkochküche wechselt „Gartenernte“ zwischen zwei Rezeptseiten.
-Je zwei Stück derselben Güte können ein Glas ergeben. Kontrolliere vorher
-Wasser, Kosten und Preisunterschied zur frischen Ware. Alle Mengen und
-Zeiten sind Spielwerte. Das Buch ist keine Bestimmungs- oder Verzehrhilfe.
-
-Vom Teich zum Markt
--------------------
-Öffne mit K den Betrieb. Ein neuer Ort hat einen öffentlichen Dorfsee.
-Bei einem älteren Spielstand kannst du dort „Dorfsee ergänzen …“ wählen.
-Die Gemeinde sucht erst nach deiner Bestätigung eine freie Fläche.
-Kein Platz oder gerade jemand im Weg? Das Dorf bleibt unverändert.
-
-Öffne „Am Dorfsee angeln“. Die Angel kostet einmalig 16,50 €. Klicke
-auf Karpfen oder Schleie und stelle die Menge ein. Erst am Steg zahlst
-du 2,50 € für die Tageskarte und 0,65 € Köder je Fisch. Am Dorfsee darfst
-du insgesamt zwei Fische pro Tag mitnehmen. Zwei Alttiere je Art bleiben.
-Sind die Bestände klein, brauchen die Jungtiere einige Tage für den Nachwuchs.
-
-Die Figur bringt den Fang ins Haus. Verkaufe ihn bis einschließlich morgen
-über M am Markt oder am eigenen Hofstand. In der Einkochküche verarbeitest
-du ihn mit 2 l Wasser zu Karpfenfond oder Schleie in Aspik. Hole fertige
-Gläser ab. Das Haltbarkeitsdatum läuft schon ab Fertigstellung.
-
-Für die eigene Zucht wähle B → Fischteich. Breite und Winkel sind anpassbar.
-Der Preis enthält die Erstfüllung. Setze Jungfische über die Teichansicht ein.
-Mit mindestens zwei erwachsenen Tieren einer Art und einem freien Platz kannst
-du Nachwuchs bekommen. Schilf erleichtert die Pflege und beansprucht Platz.
-Am eigenen Teich benötigst du keine Tageskarte. Setze einen Teich erst um,
-wenn er leer ist. Die Abgabe des gesamten Besatzes bringt kein Geld.
-
-Erntewege
----------
-Ziehe mit „Ernten“ über reife Beete. U öffnet den Arbeitsplan.
-„Gartenroute“ hält das Spiel an. Die gestrichelten Wege führen
-zum Haus. Bei mehreren Ladungen wechsle links mit den Pfeilen
-zwischen den Touren. „Nur Tour … zeigen“ blendet die übrigen aus.
-Ein Klick auf den großen Korb oder die Schubkarre zeigt dir, was
-der Kauf bei genau dieser Reihenfolge bringen würde. Kaufen kannst
-du später im Handel. „Meine Ausrüstung zeigen“ beendet den Vergleich.
-Ist das Lager zu knapp, wähle „Nur passende Ernten“ und prüfe den
-Entwurf. Bestätige mit „Übernehmen“. Der Rest bleibt am Beet.
-Die Planung schätzt Zeit und Platz mit dem heutigen Bestand.
-Ein Tageswechsel oder ein laufender Verkauf kann das Ergebnis ändern.
-
-Gießen mit der Hand
--------------------
-Wähle „Gießen“. „Nach Bedarf“ bringt trockene Beete auf die nötige
-Feuchte für Art, Abstand und Wachstumsphase. „Voll gießen“ legt Vorrat
-an. Dazwischen wählst du dein Ziel am Regler oder per Zahl. Die Kanne
-gibt ganze Liter ab. In der Nähe zeigt jedes trockene Beet die Menge.
-Die Vorgabe gilt für neue Aufträge mit diesem Werkzeug. Das Laden eines
-Hofs setzt das Werkzeug auf „Voll gießen“. Offene Aufträge behalten ihr Ziel.
-
-Unter „Gartenroute“ und „Gießmenge“ kannst du einzelne oder alle offenen
-Beete ändern. Bei Wassermangel schlägt „Sparrunde planen“ für reine,
-noch nicht begonnene Beet-Gießrunden innerhalb des Tages möglichst viele
-vollständige Gaben vor. Prüfe, welche Beete übrig bleiben. Ausgelassene
-Beete bei Bedarf neu beauftragen. Wurzelwasser für Bäume bleibt separat.
-
-Gartenroute und Nahansicht
+Ausruhen, essen und trinken
 ---------------------------
-Ziehe mit „Beete“ eine Fläche auf und bestätige „Beete anlegen“.
-Drücke U für den Arbeitsplan. Bei offenen Gartenarbeiten hält der
-Knopf „Gartenroute“ die Zeit an. Wähle eine Nummer im Gelände. Mit
-„Früher“ oder „Später“ tauschst du gleichartige Arbeiten. „Auslassen“
-streicht ein Ziel im Entwurf. Die angefangene Arbeit bleibt geschützt.
-„Kürzere Route suchen“ vergleicht den Zeitbedarf und berücksichtigt
-Wege, Steigungen und das Nachfüllen der Kanne. Bei knappem Wasser
-kannst du die Reihenfolge selbst setzen. Erst „Übernehmen“ ändert
-den Auftrag. Esc schließt die Vorschau ohne Änderung.
 
-Klicke beim Arbeiten unten links auf den Namen oder im Arbeitsplan
-auf „Nahansicht“. Die Kamera folgt der Figur. Drehe mit Q und E und
-kehre mit F zum vorigen Blick zurück. Frei bewegen löst die Kamera.
+Oben rechts „Ausruhen“ öffnen, heute oder morgen wählen und am Regler die
+Aufstehzeit einstellen. Die Tasten − und + ändern sie um fünf Minuten. Die
+Vorschau berücksichtigt den Heimweg. Während der Ruhe beschleunigt die Zeit.
+Esc oder „Aufstehen“ beendet sie vorzeitig. F5 sichert auch mit gestelltem
+Wecker. Während der Ruhe hält die Leertaste die Uhr an.
 
-Bauen und erweitern
--------------------
-Wähle unter „Bauen“ ein Gebäude und klicke seinen Standort an. Ziehe
-den goldenen Griff oder gib den Winkel genau ein. R dreht um 90 Grad.
-Die Linie führt vom Haus zum Eingang. Erst der Auftrag kostet Geld.
-Mit „Vormerken“ sicherst du einen Entwurf auch ohne ausreichendes Budget.
-Klicke einen Schuppen an und wähle „Lager ausbauen“. Ändere Breite oder
-Tiefe. Pro zusätzlichem Feld erhältst du für 85 € weitere 40 Lagerplätze.
-Mit „Tor ausrichten“ setzt du die Tür an den bisherigen Zugang. Wähle
-am Gebäude „Zuweg planen“ für einen Wegvorschlag vom Haus. Passe ihn
-bei Bedarf an und bestätige erst dann den Bau.
+Im Ruhefenster kannst du den Weg zum Brunnen zum Trinken (1 l) oder zum Haus
+zum Essen beauftragen. Eigene Ernte verbraucht eine freie Portion Obst oder
+Gemüse, eine gekaufte Mahlzeit kostet 3 €. Bei Hunger, Durst oder Müdigkeit
+über 75 % dauert Handarbeit im Garten etwas länger. Du kannst jederzeit
+weiterspielen.
 
-Ein Nachmittag im Dorf
-----------------------
-Klicke links oben auf den Ortsnamen. Im Dorfmarkt zeigt jeder Name ein
-Wohnhaus, den Einkaufsetat und die aktuelle Tätigkeit. Über „Folgen“
-kannst du die Person begleiten. F beendet die Verfolgung. H führt zum Hof.
-Um die Mittagszeit triffst du oft mehrere Nachbarn vor dem Gasthof.
-Eine Marktübergabe hat immer Vorrang vor einem privaten Spaziergang.
+Die Uhr läuft auch ohne Schlaf über Mitternacht hinaus. Arbeiten laufen
+weiter. Der Tageswechsel prüft Wachstum, Stall, Küche, Verderb und
+Dorfhandel. Die Pflanzen brauchen auch nachts Wasser. Ab Mitternacht gelten
+die neuen Tagespreise. Ein Nickerchen am selben Tag ändert weder Wetter noch
+Marktpreise.
 
-Deine Spielstände behalten ihre Wege und die Anordnung der Grundstücke.
-Für einen neuen gepflasterten Dorfplatz mit Pflanzbeeten und drei
-Straßenleuchten kannst du einen freien Spielstand verwenden.
+2   Kamera, Fenster und Tastenkürzel
+====================================
 
-Auf dem Hof
------------
-C öffnet die Kamera. Wähle eine Ansicht oder stelle den Blickwinkel
-genau ein. Drehe mit Umschalt + Rad, neige mit Alt + Rad. Ziehe bei
-gedrücktem Mausrad oder mit Alt + Linksklick. Am Touchpad kannst du
-mit zwei Fingern scrollen und mit der Spreizgeste zoomen, sofern der
-Treiber Gesten weitergibt. Unter F4 kannst du die Tasten anpassen.
-„Steuerung & Touchpad“ bietet eigene Geschwindigkeiten und Achsen.
-
-Wenn ein Entwurf noch zu teuer ist, nutze „Vormerken“. Öffne ihn später
-wieder und verschiebe oder drehe ihn. Beete, Wege, Zäune und Gebäude
-lassen sich in Etappen planen. Erst die Ausführung bindet Mittel.
-
-Beim Saatgutkauf gibt es ab fünf Portionen einer Sorte 5 % und ab zehn
-10 % Mengenrabatt. Am eigenen Hofstand kannst du einen Stückpreis wie
-3,50 eingeben. Unter „Kundengebote“ siehst du, wer deine Menge zu dem
-Preis kaufen will. Bedarf, Weg, Vorliebe, Frische und Budget entscheiden.
-Beim automatischen Regionalverkauf gilt am Stand weiter der Zuschlag
-von 10 %. Im Dorf siehst du, woher das Geld der Haushalte kommt.
-
-Bei enger Saat kann Nährstoffmangel den Mehrertrag kosten. Prüfe ein
-bepflanztes Beet vor der Reife. Kompost hilft bei knappen Vorräten.
-Weite Abstände sparen Wasser, lassen aber mehr Raum für Unkraut.
-
-Die optionale Station dosiert fein bis zur fehlenden Bodenfeuchte.
-Die Handkanne unterstützt ganze Liter und Gaben auf 0,01 l genau.
-
-Ausruhen und aufstehen
-----------------------
-Oben rechts „Ausruhen“ öffnen, heute oder morgen wählen und am Regler
-die Aufstehzeit einstellen. Die Tasten − und + ändern sie um fünf Minuten.
-Die Vorschau berücksichtigt den Heimweg. Während der Ruhe beschleunigt
-die Zeit. Esc oder „Aufstehen“ beendet sie vorzeitig. F5 sichert auch
-mit gestelltem Wecker. Während der Ruhe hält die Leertaste die Uhr an.
-
-In der Nacht brauchen die Pflanzen weiterhin ausreichend Wasser. Bei
-Mitternacht werden Wachstum, Stall, Küche, Verderb und Dorfhandel geprüft.
-Ein Nickerchen am selben Tag ändert weder Wetter noch Marktpreise.
-
-Im Ruhefenster kannst du den Weg zum Brunnen zum Trinken (1 l) oder zum
-Haus zum Essen beauftragen. Eigene Ernte verbraucht eine freie Portion
-Obst oder Gemüse, eine gekaufte Mahlzeit kostet 3 €. Bei Hunger, Durst
-oder Müdigkeit über 75 % dauert Handarbeit im Garten etwas länger.
-Du kannst jederzeit weiterspielen.
-
-Dorfhandel
----------------------------
-Mit J öffnest du das Hofbuch. Wähle „Dorfhandel“. Du erreichst das
-Fenster auch im Handel und über den Talboten. Bei einem älteren Spielstand
-schaltest du dort „Neue Anfragen“ ein. Neue Höfe starten mit Anfragen.
-
-Wähle rechts eine Ware. Die Kurve zeigt bis zu 28 Schlusskurse der Güte A
-und den heutigen Einzelpreis. Fahre für Tageswerte über die Kurve.
-Solange kein Angebot offen ist, siehst du, wer die Ware sucht. Nach der
-Ernte muss sie bis zum nächsten Morgen im Haus und noch haltbar sein.
-
-Eine Anfrage nennt Güte, Menge und Festpreis. Vergleiche mit dem freien
-Verkauf. Die Figur oder die im Handel gebuchte Aushilfe Mira holen die
-Ware am Haus ab. Bezahlt wird erst bei Übergabe am Dorfmarkt. Die Schicht
-kostet 18 € für bis zu vier Wege. Du kannst auch ohne Strafe abwarten.
-
-Die erste Ernte
----------------
-1. Du beginnst mit 32 €, einem Häuschen, Brunnen und wenigen Samen.
-   Wähle Beete und ziehe eine Reihe über die freie Wiese neben dem Haus.
-   Bestätige mit „Beete anlegen“. Warte, bis die Figur fertig ist. Mit 3 beschleunigst du die Arbeit.
-2. Unter Saatgut Radieschen auswählen. Über deine Beete ziehen.
-   Wähle Gießen und markiere dieselben Beete. Die Figur geht zum Brunnen,
-   füllt die Kanne und läuft zurück. Bei Regen reicht das Wetter.
-3. Über „Ausruhen“ bis morgen schlafen. Am zweiten Tag die Feuchtigkeit
-   kontrollieren. Nach zwei Wachstumstagen kannst du ernten.
-4. Nach der Ernte bringt deine Figur die Ware zum Haus. Über Handel
-   eine eingelagerte Charge wählen und zum Dorfmarkt bringen lassen.
-   Die Kamera folgt der Figur. Bezahlt wird bei der Übergabe.
-   Mit einem Hofstand kommen Kundinnen und Kunden auf dein Grundstück.
-5. Mit H zurück zum Hof blicken. Folgeaufträge starten am aktuellen Standort.
-   Kein Saatgeld mehr? Unter Handel gibt es täglich zwei Radieschensamen.
-
-So zeichnest du auf der Wiese
------------------------------
-Mit „Punkte“ kannst du Beete, Wege und Zäune in mehreren Schritten planen.
-Klicke auf die Wiese. Ziehe einen Punkt, um eine Ecke zu versetzen. Ein
-Plus teilt eine Kante, wenn darauf noch ein Meterpunkt Platz hat. Entf
-löscht den gewählten Punkt. Strg + Z und Strg + Y ändern je einen Schritt.
-Lässt du über einem Fenster los, bleibt der vorherige Entwurf erhalten.
-
-Beetflächen schließen sich automatisch. Die gemessene Fläche kann größer
-als die bepflanzbare sein. Es passen nur ganze Beete mit 2 × 2 m hinein.
-Bei Wegen zeigt die Linie die Länge an. Bezahlt werden nur neu belegte
-Quadratmeter. „Vormerken“ speichert auch ohne Geld. Erst mit Bestätigung
-bestellst du Handarbeit oder bezahlst die Strecke.
-
-Alternativ wählst du bei Beeten Rechteck, Pinsel oder Umriss. Halte die linke
-Maustaste gedrückt und ziehe die Form. Der Umriss schließt sich beim
-Loslassen. Grün steht für mögliche Beete, Rot für ausgelassene Stellen.
-Mit „Metergenau“ bestimmst du den Beginn der 2 × 2 m großen Beete selbst.
-
-Kiesweg und Holzzaun bieten auch Gerade, Kurve oder Freihand.
-Für eine Kurve zuerst vom Anfang zum Ende ziehen und loslassen. Forme
-dann den Bogen mit der Maus und bestätige ihn mit einem Klick. Esc
-verwirft den Entwurf. Bestätige mit „Strecke bauen“. Wähle 1 bis 5 m
-Breite, Kies für 1 €/m² oder Pflaster für 3 €/m². Rot bedeutet,
-dass die gesamte Strecke abgelehnt wird. Bereits verlegter Kies an
-einer Kreuzung kostet nichts. Direkt nach dem Bau erstattet Strg + Z
-im Weg- oder Zaunwerkzeug die letzte unveränderte Strecke. Nach dem
-Neuladen, einem neuen Tag oder weiteren Käufen ist das nicht mehr möglich.
-
-Ernte und Transport
--------------------
-Klicke unten links auf einen laufenden Auftrag, um der Person zu folgen.
-Eine zusammenhängende Ernte füllt den Korb, bevor die Figur zum Haus geht.
-Der kleine Korb fasst 6 Stück, der große für 45 € fasst 14 Stück.
-Die Schubkarre für 135 € trägt 24 Stück und ist auch direkt erhältlich.
-Mira nutzt die Körbe. Die Minikarte zeigt die laufende Transportstrecke.
-
-Zum Hofstand oder Dorfmarkt holst du die Ware am Haus ab. Die Ware
-ist ab Auftragserteilung reserviert. Bei Stopp nach Abholung bringt die
-Person die Ware zuerst zurück. Die Rückgabe kannst du nicht abbrechen.
-Auch Kochtöpfe können nur frei verfügbare Zutaten verwenden.
-
-Den Hof ausbauen
-----------------
-Mit G oder über Betrieb (K) und „Hof erweitern“ siehst du die verfügbaren
-Nachbarflächen. Klicke neben dein Land und prüfe Preis, Fläche und Restgeld.
-Jeder Kauf vergrößert deinen Hof um 576 m². Die bisherige Unterkunft,
-dein Brunnen, die Vorräte und die Kasse bleiben erhalten. Du erhältst
-keine vorgefertigten Gebäude. Auf dieser Karte sind sieben Zukäufe möglich.
-Das Dorf besitzt sein eigenes Land und bleibt über dieselbe Karte erreichbar.
-
-Zonen speichert markierte Beete. Weitere Klicks ergänzen oder entfernen
-Beete aus der Auswahl. Die Schaltfläche mit der Pflanze wechselt die Sorte.
-Erst die Zone speichern, dann Aussaat, Wasser, Pflege oder Ernte beauftragen.
-Der Plan wiederholt sich nicht von selbst.
-
-Bauen zeigt Modell, Platzbedarf, Kosten und bei Gebäuden den Eingang.
-R dreht das Modell. Ein Klick merkt den Standort vor. Die gelbe Schaltfläche
-bestätigt. Den Schuppen planst du mit 1 bis 3 Modulen zu 85 €. Wegeverbindungen
-beschleunigen die Arbeit. Per Auswahl kannst du gekaufte Gebäude versetzen
-oder entfernen. Beim Abbau erfolgt keine Rückzahlung.
-
-Die Regenstation sammelt ab dem nächsten Regentag Wasser. Außerdem kannst
-du eine Kanne am Brunnen füllen und in den Tank leeren. Der Sensor versorgt
-erreichbare Beete im angezeigten Radius vor dem Wachstum. Für Obstbäume
-gießt du die Wurzeln selbst. Obst wächst im Sommer und Herbst. Zwei ältere
-Apfelbäume im Abstand von 4 bis 8 m verbessern den Ertrag. Die Früchte
-rechtzeitig pflücken. Auch geerntete Ware kann verderben.
-
-Eier und Eingemachtes
---------------------
-K öffnet deine Betriebsübersicht. Hier planst du Hühnerställe und Küchen.
-Lege den Standort so fest, dass du den Eingang zu Fuß erreichen kannst.
-
-• Ein Stall für 96 € ist zunächst leer. Eine Henne kostet 26 €. Kaufe
-  Weizen und gib den Tieren vor Mitternacht Futter und Wasser. Je zwei
-  Tiere brauchen eine Portion und einen Liter, aufgerundet. Ein Hahn ist
-  nur für Nachwuchs nötig. Zum Brüten ein befruchtetes Ei einsetzen und
-  drei Nächte für Versorgung sorgen. Ein Küken wächst in sieben versorgten
-  Nächten heran. Sammle die Eier rechtzeitig ein. Im Nest altern sie auch.
-• Mit der Einkochküche für 124 € kannst du Erdbeeren oder Tomaten gleicher
-  Güte verarbeiten. Jedes Glas braucht zwei Liter Wasser. Die Küche zeigt
-  den Preisvergleich mit dem Rohverkauf für heute. Fertige Gläser abholen
-  und über den Handel anbieten. Die Haltbarkeit läuft schon ab Fertigstellung.
-
-Steuerung
----------
 Linke Maustaste      Wählen, gehen, anlegen oder aufziehen
-Rechte Maustaste     Werkzeug schließen, sonst zum Verschieben ziehen
+Rechte Maustaste     Werkzeug schließen, Handgriffe öffnen oder ziehen
 Mausrad              Zum Zeiger zoomen
 Mittlere Maustaste   Drehen und neigen
 WASD, Q / E, Pfeile  Kamera verschieben, drehen und neigen
@@ -491,138 +123,763 @@ H, F, Tab            Hof, Figur folgen, Kartenübersicht
 B, R, G, Z           Bauen, drehen, Land ansehen, Zonen
 M, J, K              Handel, Hofbuch, Betriebsübersicht
 Leertaste, 1 / 2 / 3 Pause, einfaches, doppeltes, vierfaches Tempo
-F1, F2, F5, F9       Hilfe, Profile und Figur, speichern, zuletzt laden
+F1, F2, F5, F9       Hilfe, Spielstände und Figur, speichern, zuletzt laden
 F11, Esc             Vollbild, zurück zum Spielmenü
+U, N, I, V, X        Arbeitsplan, Meldungen, Lager, Regenstation, Personal
+C, T                 Kamera, Erdarbeiten
 
-Die Uhr läuft von 23:59 auf 00:00 weiter. Ein neuer Tag beginnt auch
-ohne Schlaf. Mit der Leertaste pausierst du jederzeit. In der Nacht
-laufen die Arbeiten weiter. Nach Mitternacht gelten die neuen Tagespreise.
-Kamera, Ton und Lichtautomatik lassen sich im Menü umschalten.
+C öffnet die Kamera. Wähle eine Ansicht oder stelle den Blickwinkel ein.
+Drehe mit Umschalt + Rad, neige mit Alt + Rad. Ziehe mit der mittleren
+Maustaste zum Drehen oder mit Alt + Linksklick zum Verschieben. Am Touchpad
+kannst du mit zwei Fingern scrollen und mit der Spreizgeste zoomen, sofern
+der Treiber Gesten weitergibt. Unter „Steuerung & Touchpad“ stellst du
+Geschwindigkeiten und Achsen ein.
 
-Lokaler Ordner unter Windows
-%APPDATA%\BloomAndProsper_Weitental_2\Welten
+Klicke beim Arbeiten unten links auf den Namen oder im Arbeitsplan auf
+„Nahansicht“. Die Kamera folgt der Figur. Drehe mit Q und E und kehre mit F
+zum vorigen Blick zurück. Frei bewegen löst die Kamera.
 
-Über Spielstände oder F2 kannst du deinen Namen ändern und Bäuerin oder
-Bauer wählen. Die drei Speicherplätze sind für getrennte Spielverläufe.
-„Neues Spiel“ startet neu. Zum Erweitern deines Hofs bleibst du im Spiel.
-Löschen entfernt den gewählten Spielstand und seine Sicherung.
-Zum Wechseln den anderen Platz laden. Beim Neuladen mit F9
-oder über den aktiven Platz entscheidest du, ob Änderungen verworfen werden.
-Starte möglichst nur eine Instanz. Das Spiel ist ein Entwicklungsstand.
+Strg + F oder L durchsucht den Hof. Probiere „Raphanus“ oder „Pumpe“. Mit I
+öffnest du das Lager. Wähle eine Charge, den Verkaufsweg und die Menge.
 
-Spieltest.ps1 ist eine freiwillige technische Funktionsprüfung.
-Die EXE startet ohne dieses Skript. Für das Spiel sind weder SDK noch
-Browser, Konten, Netzverbindung oder Sprachmodell notwendig.
+N zeigt die Meldungen seit dem Laden. Rechtsklick mit dem Auswahlwerkzeug
+öffnet die Handgriffe am Objekt. Ein Doppelklick zentriert die Kamera.
 
-Dein Gelände
-------------
-Mit T oder über Bauen öffnest du die Erdarbeiten. Wähle eine Stufe und
-ziehe auf freier Wiese eine Fläche auf. Erst der Auftrag startet die Arbeit.
-Grün markiert Aufschüttung, Gold den Abtrag. Halte Platz für Böschungen frei.
+Ziehe ein Seitenfenster am Titel und docke es links oder rechts an. Mit der
+rechten unteren Ecke veränderst du die Größe. „Halten“ fixiert die Position,
+„–“ klappt das Fenster ein. Im Spielmenü unter Bedienung oder mit F4
+verwaltest du zwei Profile, die Tastenbelegung, die Schriftgröße und den
+Kontrast. F6 wechselt den Fokus der Schaltflächen. Tab oder Pfeiltasten
+wechseln weiter, Eingabe aktiviert und Esc beendet den Fokus. Bei den
+Reglern lässt sich rechts der exakte Zahlenwert eintippen.
+
+3   Beete anlegen, pflegen und ernten
+=====================================
+
+Flächen und Zonen zeichnen
+--------------------------
+
+Mit „Punkte“ kannst du Beete, Wege und Zäune in mehreren Schritten planen.
+Klicke auf die Wiese. Ziehe einen Punkt, um eine Ecke zu versetzen. Ein Plus
+teilt eine Kante, wenn darauf noch ein Meterpunkt Platz hat. Entf löscht den
+gewählten Punkt. Strg + Z und Strg + Y ändern je einen Schritt. Lässt du
+über einem Fenster los, bleibt der vorherige Entwurf erhalten.
+
+Bei Beetgruppen schließen sich die Flächen automatisch. Nur ganze Beete mit
+2 × 2 m passen hinein. Die bepflanzbare Fläche kann kleiner als die
+gemessene sein. Wähle Rechteck, Pinsel oder Umriss und ziehe mit der linken
+Maustaste. Beim Loslassen schließt sich der Umriss. Grün steht für mögliche
+Beete, Rot für ausgelassene Stellen. „Metergenau“ legt den Beginn fest.
+
+Für ein einzelnes Beet ziehst du ein Oval auf oder wählst das Dreieck. R
+dreht um 90°. Für eine Freiform setze mindestens drei Ecken ohne sich
+kreuzende Kanten. Wähle „Ebenerdig“ oder „Hochbeet“. Hochbeete sparen
+Jätarbeit, ebenerdige Beete Wasser.
+
+Öffne am leeren Freilandbeet „Mischkultur“ und teile es waagerecht oder
+senkrecht. Beide Teile brauchen je mindestens 0,5 m² und eigene Meterfelder.
+Pflege und Ernte gelten nur für den gewählten Teil. „Alle Bereiche vereinen“
+setzt leere Teilflächen voraus.
+
+Unter Z markierst du Beete mit Rechteck, Pinsel oder Freihandkontur. Weitere
+Klicks ergänzen oder entfernen Beete. Die Schaltfläche mit der Pflanze
+wechselt die Sorte. Speichere die Zone und beauftrage dann Aussaat, Wasser,
+Pflege oder Ernte. Aufträge wiederholen sich nicht von selbst.
+
+Kultur, Abstand und Saatgut wählen
+----------------------------------
+
+Öffne unter „Saatgut“ oder „Handel“ das Pflanzenbuch. „Im Spiel“ zeigt die
+30 Beetkulturen und den Apfelbaum, „Alle anzeigen“ auch die
+Nachschlageeinträge. Die Suche versteht zum Beispiel „Beta vulgaris“. Merke
+Mangold zum Vergleich und wähle Rote Bete. Vergleiche Nachschnitt, Reife,
+Mindestfeuchte und den Erlös der ersten Ernte bei heutiger Marktlage. Im
+Buch kannst du dir für jeden Eintrag eine eigene Notiz speichern.
+
+„Saatgut“ zeigt pro Beet die Abstände in und zwischen den Reihen. Weite
+Abstände sparen Wasser und lassen mehr Raum für Unkraut. „Eng“ braucht bei
+einem Standardbeet zwei Portionen und verringert die Güte. Nährstoffmangel
+kann den Mehrertrag kosten. Prüfe das Beet vor der Reife und gib bei Bedarf
+Kompost. Die Dichte gilt auch für neue Zonenaufträge. Das Muster am
+Mauszeiger ist eine Vorschau. Die Figur verbraucht die Saat erst vor Ort.
+
+Für den ersten Versuch reichen ein freies Beet und eine Portion Erbsen.
+Wähle „Einzelexemplar“ oder ein Reihenmuster, kaufe die angezeigte Menge und
+klicke auf „Aussaat“. Halte die Erde feucht. Klicke zur Ernte auf das Beet.
+Lässt du Erbsen oder Buschbohnen zwei weitere Nächte stehen, kannst du
+stattdessen eine Portion Saatgut gewinnen. Die Figur räumt das Beet.
+
+In der Saatgutbank kannst du Erbsen und Buschbohnen über mehrere
+Generationen auslesen, kreuzen und eine stabile Hofsorte benennen. Für den
+Vergleich mit Handelssaat säe beide am selben Tag mit gleichem Abstand aus.
+
+Standort und Pflege vergleichen
+-------------------------------
+
+Wähle „Vegetation“ und klicke in die Standortkarte. Vergleiche ein Beet im
+Schatten mit einem sonnigen Platz. „Pflanzenverlauf“ zeigt die letzten zwölf
+Tage. Unter „Bestand“ siehst du die einzelnen Pflanzen.
+
+Hängen die Blätter, prüfe Bodenfeuchte und letzte Wassergabe. Unter
+„Spielregeln“ passt du die Umweltfolgen je Hof an.
+
+Säe dieselbe Kultur zweimal aus. Wähle im Hofbuch → Beetvergleich die beiden
+Beete vor der Reife. Vergleiche Bewässerung, Abstand, Standort oder Sorte.
+Nach der Ernte siehst du einen geschätzten Wert. Der Vergleich verkauft
+nichts.
+
+Gießen und Wasser sparen
+------------------------
+
+Regen füllt die Bodenreserve der offenen Beete und der Wiese am Morgen auf
+100 %. Pflanzen nutzen die Feuchte beim Wachsen. Auf unbepflanztem Boden
+bleiben nach dem ersten trockenen Tageswechsel 75 % übrig. Neue Beete
+übernehmen die Feuchte der Wiese. „Wasser“ zeigt die Werte auf der Karte.
+Unter Glas gießt du von Hand oder mit einer Regenstation in Reichweite.
+
+Wähle „Gießen“. „Nach Bedarf“ bringt trockene Beete auf die nötige Feuchte
+für Art, Abstand und Wachstumsphase. „Voll gießen“ legt Vorrat an.
+Dazwischen wählst du dein Ziel am Regler oder per Zahl. Dabei rundet die
+Kanne auf ganze Liter auf. „Exakt bis Bedarf“ dosiert auf 0,01 l genau.
+Unter „Liter je Beet“ gibst du bis zu 10 l ein, etwa 0,25 oder 5,75 l. Punkt
+und Komma funktionieren beide. Das freiwillige Wasserbuch am Brunnen erfasst
+Füllungen und Proben.
+
+In der Nähe zeigt jedes trockene Beet die Menge. Die Vorgabe gilt für neue
+Aufträge mit diesem Werkzeug. Das Laden eines Hofs setzt das Werkzeug auf
+„Voll gießen“. Offene Aufträge behalten ihr Ziel.
+
+Unter „Gartenroute“ und „Gießmenge“ kannst du einzelne oder alle offenen
+Beete ändern. Bei Wassermangel schlägt „Sparrunde planen“ für reine, noch
+nicht begonnene Beet-Gießrunden innerhalb des Tages möglichst viele
+vollständige Gaben vor. Prüfe, welche Beete übrig bleiben. Ausgelassene
+Beete bei Bedarf neu beauftragen. Wurzelwasser für Bäume bleibt separat.
+
+V öffnet die Regenstation. Nach dem Kauf kannst du Bewässerungspläne
+speichern. Ab dem nächsten Regentag sammelt die Station bis zu 24 l je
+Regentag im 60-l-Tank. Du kannst auch die Kanne am Brunnen füllen und in den
+Tank leeren. Der Sensor versorgt Beete im angezeigten Radius vor dem
+Wachstum bis zur nötigen Feuchte. Obstbäume gießt du selbst an den Wurzeln.
+Nach 240 l senkt ein fälliger Filter das Tageslimit auf höchstens 30 l. Der
+Wechsel kostet 8 €.
+
+Arbeitsplan und Erntewege
+-------------------------
+
+Im Arbeitsplan öffnet „Morgenrunde“ eine Vorschau für die Beetpflege. Prüfe
+die Rücklage und die Wege, bevor du den Auftrag erteilst.
+
+Drücke U und öffne bei offenen Arbeiten die „Gartenroute“. Die Uhr hält an.
+Wähle eine Nummer im Gelände. Mit „Früher“ oder „Später“ tauschst du
+gleichartige Arbeiten. „Auslassen“ entfernt ein Ziel aus dem Entwurf. Das
+begonnene Ziel bleibt fest. „Kürzere Route suchen“ berücksichtigt Wege,
+Steigungen und das Nachfüllen der Kanne. Bei knappem Wasser kannst du die
+Reihenfolge selbst setzen. Erst „Übernehmen“ ändert den Auftrag. Esc
+verwirft den Entwurf.
+
+Ziehe mit „Ernten“ über reife Beete. In der Gartenroute führen die
+gestrichelten Wege zum Haus. Bei mehreren Ladungen wechsle links mit den
+Pfeilen zwischen den Touren. „Nur Tour … zeigen“ blendet die übrigen aus.
+Ein Klick auf den großen Korb oder die Schubkarre zeigt dir, was der Kauf
+bei genau dieser Reihenfolge bringen würde. Kaufen kannst du später im
+Handel. „Meine Ausrüstung zeigen“ beendet den Vergleich. Ist das Lager zu
+knapp, wähle „Nur passende Ernten“ und prüfe den Entwurf. Bestätige mit
+„Übernehmen“. Der Rest bleibt am Beet. Die Planung schätzt Zeit und Platz
+mit dem heutigen Bestand. Ein Tageswechsel oder ein laufender Verkauf kann
+das Ergebnis ändern.
+
+Klicke unten links auf einen laufenden Auftrag, um der Person zu folgen.
+Eine zusammenhängende Ernte füllt den Korb, bevor die Figur zum Haus geht.
+Der kleine Korb fasst 6 Stück, der große für 45 € fasst 14 Stück. Die
+Schubkarre für 135 € trägt 24 Stück und ist auch direkt erhältlich. Die
+Verkaufshilfe nutzt die Körbe. Die Minikarte zeigt die laufende
+Transportstrecke.
+
+4   Einkaufen, lagern und verkaufen
+===================================
+
+Im Fachmarkt einkaufen
+----------------------
+
+Klicke links oben auf „Markt besuchen“. Folge der Figur durch den Eingang
+und leih dir an der Wagenstation einen Korb. Klicke ein Regal an oder nutze
+„Katalog & Suche“ und „Zum Regal“. Wähle die Menge und „Einpacken“. Über
+„Kasse“ gehst du zur Kasse und bestätigst dort die Zahlung. „Ausgabe“ zeigt
+Gewicht und Fahrt. Dort lädst du selbst oder beauftragst die Verkaufshilfe
+für eine Handladung. Erst nach der Entladung ist die Ware verfügbar. Für den
+nächsten Besuch findest du den letzten Beleg unter „Ausgabe“.
+
+Lege im Katalog Artikel auf die Liste. „Liste speichern & Route ansehen“
+führt zur Wagenstation. Gehe hin, leihe einen passenden Wagen und prüfe die
+Route. Du kannst ein Limit setzen, nur einen Teil kaufen oder den Wagen
+wechseln. „Rest prüfen“ zeigt je Artikel, was fehlt und warum. Ziehe
+wichtige Posten an den Anfang deiner Liste. Fehlt etwa die Küche, kannst du
+sie planen oder zunächst die anderen Waren mitnehmen. Ein Lieferauftrag wird
+getrennt bezahlt. Nach dem Start geht die Figur zu den Regalen und wartet an
+der Kasse. Ein Stopp lässt die eingepackte Ware im Wagen. Über „Route“ geht
+es weiter. An der Kasse prüfst du den Betrag. Erst nach deiner Bestätigung
+zahlst du.
+
+Öffne unter „Saatgut“ die Ansicht „Bedarf & Einkauf“. Wähle die Beetanzahl
+oder alle freien Beete. Die Liste berücksichtigt Saatvorrat, Lieferungen und
+den Wagen. Nach der Entladung führt die Saatzeile im Beleg zur Aussaat.
+
+Ab fünf Portionen Saatgut einer Sorte erhältst du 5 % Mengenrabatt, ab zehn
+10 %.
+
+Im Hauslager findest du gelieferte Kübel und Jungbäume über „Am Hof“.
+Platziere den ausgewählten Artikel über „Im Garten platzieren“. Kübel dienen
+der Gestaltung. Für die Obsternte wähle einen Apfeljungbaum. Die schnellere
+Direktbestellung im Handel nutzt den Dorfplatz zur Abholung.
+
+Lager, Nachtvorschau und Kühlung
+--------------------------------
+
+Im Handel findest du unter Lieferungen den Prüfplan für deine Chargen. Auch
+gesperrte Mengen können verderben. Öffne vor dem Ausruhen die Nachtvorschau.
+Wähle einen Vorrat, dessen Haltbarkeit heute endet. Du kannst ihn noch
+abholen oder ausliefern. Wenn du größere Mengen sammelst, kannst du einen
+Geräteschuppen bauen. Wähle „Kühltechnik“, rüste eine Zelle nach, wähle
+Leistung und Tageslimit. Bring die Ware mit einer eigenen Tour dorthin. Am
+Haus bleibt sie ungekühlt. Ein Solardach kann die Stromkosten je nach Wetter
+senken. Eine Kühlzelle hilft nicht jeder Ware und kann die Haltbarkeit nur
+begrenzt verlängern.
+
+Unter Handel → Lieferungen → Kühltechnik wählst du einen Schuppen mit
+Kühlzelle. „Stufen vergleichen“ zeigt, wie viele Stücke heute einen Tag
+gewinnen. Teste das Stromlimit und prüfe die Wirkung auf spätere Schuppen.
+Nur „Einstellungen übernehmen“ speichert diesen Entwurf. Die normalen Regler
+in der Kühltechnik wirken weiterhin sofort. Abgerechnet wird nachts.
+
+Bei einer gesperrten Fahrt zeigt „Alternativen prüfen“ mögliche Touren.
+Wähle eine davon, prüfe die Ladung oder lade den vorigen Entwurf. Erst
+„Umlagern“ oder „Dorfrunde starten“ schickt jemanden los. „Platz schaffen“
+bereitet in einer vollen Zelle die Rückfahrt ins Hoflager vor.
+
+Dorf und Hofstand
+-----------------
+
+Klicke links oben auf den Ortsnamen. Im Dorfmarkt zeigt jeder Name ein
+Wohnhaus, den Einkaufsetat und die aktuelle Tätigkeit. Über „Folgen“ kannst
+du die Person begleiten. F beendet die Verfolgung. H führt zum Hof. Um die
+Mittagszeit triffst du oft mehrere Nachbarn vor dem Gasthof. Eine
+Marktübergabe hat immer Vorrang vor einem privaten Spaziergang.
+
+Wege und Grundstücke gehören zum jeweiligen Spielstand. Auf einem freien
+Platz kannst du einen Hof mit gepflastertem Dorfplatz, Pflanzbeeten und drei
+Straßenleuchten beginnen.
+
+Mit J öffnest du das Hofbuch. Wähle „Dorfhandel“. Du erreichst das Fenster
+auch im Handel und über den Talboten. „Neue Anfragen“ schaltet Angebote ein
+oder aus. Neue Höfe starten mit Anfragen.
+
+Wähle rechts eine Ware. Die Kurve zeigt bis zu 28 Schlusskurse der Güte A
+und den heutigen Einzelpreis. Fahre für Tageswerte über die Kurve. Solange
+kein Angebot offen ist, siehst du, wer die Ware sucht. Für eine Anfrage muss
+sie am nächsten Morgen noch haltbar im Haus liegen.
+
+Eine Anfrage nennt Güte, Menge und Festpreis. Vergleiche mit dem freien
+Verkauf. Deine Figur oder die im Handel gebuchte Aushilfe holt die Ware am
+Haus ab. Bezahlt wird erst bei Übergabe am Dorfmarkt. Die Schicht kostet 18
+€ für bis zu vier Wege. Du kannst auch ohne Strafe abwarten.
+
+Zum Hofstand oder Dorfmarkt holst du die Ware am Haus ab. Die Ware ist ab
+Auftragserteilung reserviert. Bei Stopp nach Abholung bringt die Person die
+Ware zuerst zurück. Die Rückgabe kannst du nicht abbrechen. Auch Kochtöpfe
+können nur frei verfügbare Zutaten verwenden.
+
+Am eigenen Hofstand kannst du einen Stückpreis wie 3,50 eingeben. Unter
+„Kundengebote“ siehst du, wer deine Menge zu dem Preis kaufen will. Bedarf,
+Weg, Vorliebe, Frische und Budget entscheiden. Beim automatischen
+Regionalverkauf gilt am Stand weiter der Zuschlag von 10 %. Im Dorf siehst
+du, woher das Geld der Haushalte kommt.
+
+Verkaufstour von Haus zu Haus
+-----------------------------
+
+Wähle Handel, Lieferungen und dann Chargen. Wähle eine Ernte und klicke auf
+„Vergleichen“. Du kannst auch unter „Tour planen“ mehrere Produkte mischen
+und über „Absatz vergleichen“ nach passenden Abnehmern suchen. Probiere den
+höchsten Erlös, einen kurzen Weg und „Heute fällig zuerst“. Mit „Nur diese
+Ladung“ vergleichst du die gleichen Stücke aus den gleichen Chargen. Gib bei
+Bedarf Mindestmenge und verfügbare Spielminuten an. Die angezeigte Dauer
+reicht bis zur letzten Übergabe, ohne Rückweg.
+
+Prüfe die Käufer und bestätige den Auftrag. Du bekommst an jeder Haustür die
+vereinbarte Zahlung. Ein Abbruch nach der ersten Übergabe lässt den Erlös
+auf deinem Konto. Die restliche Ladung wird zurückgebracht. Prüfe
+anschließend „Belege“ und „Haushalte“. Du siehst, woher die Ware kommt und
+wie viel die Menschen noch zu Hause haben.
+
+Wiederkehrende Runden kannst du als Plan merken. Wähle dazu automatisch
+gemischte Ware. Die Erinnerung folgt deinem Intervall. Jeder Auftrag braucht
+erneut Ware, Zeit, einen Abnehmer und deine Bestätigung.
+
+Liefervertrag und Hofkasse
+--------------------------
+
+Öffne J → Dorfhandel → Liefervertrag. Für eine gesuchte Ware kannst du dich
+zu vier wöchentlichen Lieferungen zum Festpreis verpflichten. Die erste
+Abholung ist drei Tage nach Abschluss. Prüfe je Termin die vereinbarte Menge
+in Güte A oder besser. Halte dafür genügend freie Ware im Haus bereit. Die
+Vorschau bindet keinen Bestand.
+
+Bei vollständiger Erfüllung bekommst du 10 % des Vertragswerts als Bonus.
+Bei Fehlmenge droht je ausgefallenem Termin eine Strafe von 25 % des
+Lieferpreises für diesen Termin. Eine offene Kaufanfrage kannst du dagegen
+ohne Strafe verstreichen lassen.
+
+Unter J → Hofkasse kannst du einen Kreditrahmen aktivieren. Am Anfang ist er
+aus. Prüfe vor der Zusage die Raten und deine laufenden Verpflichtungen.
+
+Im Hofbuch über J siehst du im Zeitvergleich abgeschlossene Zeiträume. Deine
+heutigen Einnahmen und Ausgaben stehen im Tagesbuch. Du kannst dauerhaft
+ohne Kühlung, Solar, Schuppen, Hofstand oder Aushilfe spielen.
+
+Personal und Aufgaben
+---------------------
+
+Mit X vergleichst du sechs Bewerbungen. Bis zu drei Personen können auf
+Abruf oder mit festem Vertrag arbeiten. Plane unter „Team“ die Schicht,
+wähle die Zuständigkeiten und prüfe den Lohn. Unter „Aufgaben“ kannst du
+einzelne Arbeiten zuteilen. „Vorrang“ legt fest, was zuerst ansteht. Die
+Verkaufshilfe buchst du separat.
+
+5   Den Hof ausbauen, Tiere halten und einkochen
+================================================
+
+Land und Gelände
+----------------
+
+Mit G oder über Betrieb (K) und „Hof erweitern“ siehst du die verfügbaren
+Nachbarflächen. Klicke neben dein Land und prüfe Preis, Fläche und Restgeld.
+Jeder Kauf vergrößert deinen Hof um 576 m². Die bisherige Unterkunft, dein
+Brunnen, die Vorräte und die Kasse bleiben erhalten. Du erhältst keine
+vorgefertigten Gebäude. Auf dieser Karte sind sieben Zukäufe möglich. Das
+Dorf besitzt sein eigenes Land und bleibt über dieselbe Karte erreichbar.
+
+Mit T oder über Bauen öffnest du die Erdarbeiten. Wähle eine Stufe und ziehe
+auf freier Wiese eine Fläche auf. Erst der Auftrag startet die Arbeit. Grün
+markiert Aufschüttung, Gold den Abtrag. Halte Platz für Böschungen frei.
 Einebnen nimmt die Höhe am Startpunkt. Nullhöhe setzt die Auswahl auf 0 m.
 Abgetragene Erde steht auf dem ganzen Hof zur Verfügung. Fehlende Erde
-kostet je angefangene 0,5 m³ 2 €. Die Abbuchung erfolgt beim Abschluss.
-Bis dahin kannst du mit Stopp abbrechen. Kieswege folgen der Neigung.
-Beete und Gebäude benötigen eine ebene Fläche.
+kostet je angefangene 0,5 m³ 2 €. Die Abbuchung erfolgt beim Abschluss. Bis
+dahin kannst du mit Stopp abbrechen. Kieswege folgen der Neigung. Beete und
+Gebäude benötigen eine ebene Fläche.
 
-Fenster und Werkzeuge
----------------------
-Strg + F oder L durchsucht den Hof. Probiere „Raphanus“ oder „Pumpe“.
-Mit I öffnest du das Lager. Wähle eine Charge, den Verkaufsweg und die Menge.
-U zeigt Aufträge, N die Meldungen seit dem Laden, V die Regenstation.
-Du kannst erst nach dem Kauf Bewässerungspläne speichern. Prüfe den
-Wasservorrat. Nach 240 l reduziert ein fälliger Filter das Tageslimit
-auf höchstens 30 l. Der Wechsel kostet 8 €.
-
-Rechtsklick auf ein Objekt zeigt passende Aktionen. Ein Doppelklick
-zentriert die Kamera. Im Zonenwerkzeug kannst du Beete mit dem Rechteck,
-einem Pinsel oder einer Freihandkontur auswählen und abwählen.
-
-Ziehe ein Seitenfenster am Titel und docke es links oder rechts an.
-Mit der rechten unteren Ecke veränderst du die Größe. „Halten“ fixiert
-die Position, „–“ klappt das Fenster ein. Im Spielmenü unter Bedienung
-oder mit F4 verwaltest du zwei Profile, die Schriftgröße und den Kontrast.
-F6 wechselt den Fokus der Schaltflächen. Tab oder Pfeiltasten wechseln
-weiter, Eingabe aktiviert und Esc beendet den Fokus.
-Bei den Reglern lässt sich rechts der exakte Zahlenwert eintippen.
-
-Außerhalb von „Punkte“ verwirft Strg + Z den ganzen Entwurf. Strg + Y
-stellt ihn wieder her. Beim Fensterwechsel kannst du den letzten
-unbestätigten Entwurf in dieser Sitzung mit „Entwurf fortsetzen“ öffnen.
-Beim Laden gehen solche unverbindlichen Skizzen verloren.
-
-Regen und Boden
----------------
-Regen füllt die Bodenreserve der offenen Beete und der Wiese am Morgen
-auf 100 %. Du brauchst draußen an diesem Tag keine Gießkanne. Pflanzen
-nutzen die Feuchte beim Wachsen. Auf unbepflanztem Boden bleiben nach
-dem ersten trockenen Tageswechsel 75 % übrig. Auch neue Beete übernehmen
-die Feuchte der Wiese. „Wasser“ zeigt die Werte direkt auf der Karte.
-
-Unter Glas bleibt der Boden vor Regen geschützt. Gieße dort bei Bedarf
-von Hand oder nutze eine gekaufte Regenstation in Reichweite. Ein Regentag
-liefert der Station bis zu 24 l, höchstens bis zur Tankgrenze von 60 l.
-
-Neu in 0.2.0.7
+Wege und Zäune
 --------------
-Saatgut zeigt pro Beet die Abstände in und zwischen den Reihen. Weit spart
-Wasser, Eng braucht zwei Portionen und verringert die Güte. Die gewählte
-Dichte gilt auch für neue Aufträge über Zonen. Das Muster am Mauszeiger
-ist eine Vorschau. Die Figur verbraucht das Saatgut erst vor Ort.
-J öffnet das Hofbuch. Über „Der Talbote“ liest du die letzte Morgenausgabe
-und erreichst das vom Hofrat empfohlene Beet. F10 blendet die Bedienung aus
-und pausiert. Die Kamera bleibt aktiv. Esc oder F10 kehrt zum Hof zurück.
 
-Optionale Leistungsmessung
-In PowerShell im entpackten Ordner .\Bildvergleich.ps1 ausführen.
+Kiesweg und Holzzaun bieten auch Gerade, Kurve oder Freihand. Für eine Kurve
+zuerst vom Anfang zum Ende ziehen und loslassen. Forme dann den Bogen mit
+der Maus und bestätige ihn mit einem Klick. Esc verwirft den Entwurf.
+Bestätige mit „Strecke bauen“. Wähle 1 bis 5 m Breite, Kies für 1 €/m² oder
+Pflaster für 3 €/m². Rot bedeutet, dass die gesamte Strecke abgelehnt wird.
+Bereits verlegter Kies an einer Kreuzung kostet nichts. Direkt nach dem Bau
+erstattet Strg + Z im Weg- oder Zaunwerkzeug die letzte unveränderte
+Strecke. Nach dem Neuladen, einem neuen Tag oder weiteren Käufen ist das
+nicht mehr möglich.
+
+Bei Wegen zeigt die Linie die Länge. Nur neu belegte Quadratmeter kosten
+Geld. Am Brunnen und an Wirtschaftsgebäuden führt „Zuweg planen“ zum
+Wegvorschlag vom Haus. Passe ihn an und bestätige erst dann den Bau. Auf
+Wegen kommst du schneller voran.
+
+Gebäude planen
+--------------
+
+„Bauen“ zeigt Modell, Platzbedarf, Kosten und Eingang. Klicke den Standort
+an. Ziehe den goldenen Griff oder gib den Winkel genau ein. R dreht um 90°.
+Die Linie führt vom Haus zum Eingang. Die gelbe Schaltfläche bestätigt. Erst
+der Auftrag kostet Geld. Mit „Vormerken“ sicherst du Beete, Wege, Zäune und
+Gebäude auch bei knapper Kasse für später. Du kannst einen Entwurf erneut
+öffnen, verschieben oder drehen.
+
+Bei einem Entwurf ohne Punkte oder Pinsel verwirft Strg + Z den ganzen
+Entwurf. Strg + Y stellt ihn wieder her. Beim Fensterwechsel kannst du den
+letzten unbestätigten Entwurf in dieser Sitzung mit „Entwurf fortsetzen“
+öffnen. Beim Laden gehen solche unverbindlichen Skizzen verloren.
+
+Über die Auswahl kannst du gekaufte Gebäude versetzen oder entfernen. Ein
+normaler Abbau erstattet nichts. Prüfe für verkäufliche Bauteile den
+Restwert in der Hofkasse.
+
+Plane den Schuppen mit ein bis drei Modulen zu je 85 €. Klicke ihn an und
+wähle „Lager ausbauen“. Ändere Breite oder Tiefe. Pro zusätzlichem Feld
+erhältst du für 85 € weitere 40 Lagerplätze. „Tor ausrichten“ setzt die Tür
+an den bisherigen Zugang.
+
+Im Baumenü setzt „Eigenbau“ eine kostenlose Baustelle. Öffne dort die
+Bestellliste oder besuche das Regal. Nur passende Baustoffe können direkt
+zur Baustelle. Mit „Vom Hof“ holst du Material aus dem Hauslager.
+„Montieren“ führt so viele Schritte aus, wie das gelieferte Material
+zulässt.
+
+An der Baustelle öffnet „Material prüfen“ den Bedarf für einen Schritt oder
+den Gesamtbau. Wähle die Rücklage und prüfe den Bestellentwurf. Die Rücklage
+gilt für diese Direktbestellung. Abholung und Marktwagen bleiben getrennt.
+
+Terrasse und Rasen
+------------------
+
+Wähle B → Gartenterrasse und halte den Zugang frei. Schirm, Beet und
+Sitzgruppe lassen sich gemeinsam drehen und versetzen. Mit Rechtsklick →
+Pause machen ruht sich deine Figur am Tisch 30 Minuten aus. Regen und Schnee
+verhindern die Pause.
+
+Mit „Rasen mähen“ schneidest du einen Quadratmeter oder eine ganze Fläche.
+Die Figur arbeitet in Bahnen. Bei Stopp bleiben fertige Stücke kurz. Das
+Schnittgut bleibt als Mulch. Beim Speichern bleiben auch die offenen Bahnen
+erhalten.
+
+Obstbäume pflanzen
+------------------
+
+Öffne Handel → Hofatlas. „Nur im Spiel“ trennt Spielinhalte von
+Katalogstudien. Die fiktiven Maschinen dienen dem Vergleich. Wähle eine
+Obstsorte und dann den Pflanzort. Plane mindestens 4 m Abstand ein. Ein
+geeigneter, mindestens sechs Wachstumstage alter Pollenspender innerhalb von
+8 m erhöht den Ertrag. Gieße junge Bäume mit der Kanne. Bei Regen entfällt
+der Gang. Obst wächst im Sommer und Herbst. Discovery trägt früh und hält
+nur drei Tage. Pflücke rechtzeitig. Apfelbäume kannst du nach der Ernte
+schneiden.
+
+Hühner versorgen
+----------------
+
+K öffnet deine Betriebsübersicht. Hier planst du Hühnerställe und Küchen.
+Lege den Standort so fest, dass du den Eingang zu Fuß erreichen kannst.
+
+Ein Stall für 96 € ist zunächst leer. Eine Henne kostet 26 €. Kaufe Weizen
+und gib den Tieren vor Mitternacht Futter und Wasser. Je zwei Tiere brauchen
+eine Portion und einen Liter, aufgerundet. Ein Hahn ist nur für Nachwuchs
+nötig. Zum Brüten ein befruchtetes Ei einsetzen und drei Nächte für
+Versorgung sorgen. Ein Küken wächst in sieben versorgten Nächten heran.
+Sammle die Eier rechtzeitig ein. Im Nest altern sie auch.
+
+Angeln und Fische züchten
+-------------------------
+
+Öffne mit K den Betrieb. Fehlt der öffentliche Dorfsee, wähle „Dorfsee
+ergänzen …“. Die Gemeinde sucht nach deiner Bestätigung eine freie Fläche.
+Fehlt Platz oder steht jemand im Weg, bleibt das Dorf unverändert.
+
+Öffne „Am Dorfsee angeln“. Die Angel kostet einmalig 16,50 €. Klicke auf
+Karpfen oder Schleie und stelle die Menge ein. Erst am Steg zahlst du 2,50 €
+für die Tageskarte und 0,65 € Köder je Fisch. Am Dorfsee darfst du insgesamt
+zwei Fische pro Tag mitnehmen. Zwei Alttiere je Art bleiben. Sind die
+Bestände klein, brauchen die Jungtiere einige Tage für den Nachwuchs.
+
+Die Figur bringt den Fang ins Haus. Verkaufe ihn bis einschließlich morgen
+über M am Markt oder am eigenen Hofstand. In der Einkochküche verarbeitest
+du ihn mit 2 l Wasser zu Karpfenfond oder Schleie in Aspik. Hole fertige
+Gläser ab. Das Haltbarkeitsdatum läuft schon ab Fertigstellung.
+
+Für die eigene Zucht wähle B → Fischteich. Breite und Winkel sind anpassbar.
+Der Preis enthält die Erstfüllung. Setze Jungfische über die Teichansicht
+ein. Mit mindestens zwei erwachsenen Tieren einer Art und einem freien Platz
+kannst du Nachwuchs bekommen. Schilf erleichtert die Pflege und beansprucht
+Platz. Am eigenen Teich benötigst du keine Tageskarte. Setze einen Teich
+erst um, wenn er leer ist. Die Abgabe des gesamten Besatzes bringt kein
+Geld.
+
+Einkochen und Kompost ansetzen
+------------------------------
+
+Die Einkochküche kostet 124 €. Mit „Gartenernte“ blätterst du durch die
+Rezeptseiten. Für Erdbeeren und Tomaten gleicher Güte wählst du „Klassiker“.
+Prüfe pro Güte die freie Ware am Haus über „Prüfen“. Dort erreichst du
+Chargen, Gebinde, Wasserbuch und Hofkasse. Die Schaltfläche oben führt
+zurück zum Ausgangspunkt, auch von der Zutatencharge zum Rezept.
+
+Unter „Obsternte“ findest du die Rezepte für Äpfel, Zwetschgen und Quitten.
+Ein Stern zeigt die höhere Güte bei passender sortenreiner Ernte. Klicke für
+den Einkauf auf das Gebinde. Sechs gleiche Stücke bringen 10 % Rabatt. Die
+Küche verbraucht das Gebinde erst am Herd. Jedes Glas braucht zwei Liter
+Wasser. Vergleiche die Kosten mit dem heutigen Rohverkauf. Hole fertige
+Gläser ab und biete sie im Handel an. Die Haltbarkeit läuft ab
+Fertigstellung.
+
+Alle Mengen und Zeiten sind Spielwerte. Das Pflanzenbuch ist keine
+Bestimmungs- oder Verzehrhilfe.
+
+Für pflanzliche Reste im Hoflager kannst du am Wohnhaus für 19,90 € einen
+Komposter kaufen. Vier gesammelte Stücke mit zwei Litern Wasser ansetzen,
+reifen lassen, sieben und den Kompost im Beet verwenden. Fisch, Eier und
+fertige Gläser gehören nicht in die Sammelbox. Am Komposter führen fehlendes
+Geld, Reste oder Wasser zur passenden Hilfe.
+
+Zum Düngen wählst du ein Beet mit dem Werkzeug oder dem Rechtsklickmenü.
+
+6   Für die nächste Freigabe
+============================
+
+Diese Spielwege sind für die nächste Windows-Freigabe vorgesehen.
+
+Liefertermine festlegen
+-----------------------
+
+Öffne J → Dorfhandel → Liefervertrag. Wähle einen bis vier Termine. Bei
+mehreren Abholungen kannst du den Abstand auf einen bis sieben Tage setzen.
+Die Vorgabe ist viermal im Wochenabstand. „Gesamtplan“ zeigt den Saldo bis
+zum gewählten Tag, „Je Abend“ den Bedarf für jeden offenen Termin. Eine
+Lücke in der Vorschau löst keine Zahlung aus.
+
+Prüfe vor der Unterschrift „Bei Fehlmenge“. Bei „Nur vollständig“ bleibt die
+Ware im Haus, wenn die Menge nicht reicht. Mit „Teilmenge zulassen“ bekommst
+du für jedes abgeholte Stück den vereinbarten Stückpreis. Die Wahl gilt für
+den ganzen Vertrag.
+
+In beiden Fällen kostet schon ein fehlendes Stück den Bonus. Für jeden
+unvollständigen Termin fällt die vereinbarte Strafe einmal an, höchstens bis
+zum Kassenstand vor der Abholung. Es gibt keine Nachlieferung. Am
+Buchungslimit entfallen Abholung und Strafe.
+
+Beispiel für zwei Abende mit je sechs Tomaten. Vier liegen im Haus und
+halten bis morgen. Morgen kommen zwei dazu. Mit „Nur vollständig“ lieferst
+du morgen alle sechs. Mit „Teilmenge zulassen“ gibst du heute vier und
+morgen zwei ab. Dann droht an beiden Abenden eine Strafe.
+
+Lager, Ernte und Fristen prüfen
+-------------------------------
+
+J → Übersicht → Ernteplan zeigt den Platzbedarf vor der Abholung. Öffne den
+Vorrat und kehre zum gewählten Tag zurück. Die Lieferzeile in der Übersicht
+führt zur ersten offenen Lücke. Prüfe freien Hausbestand und erwartete Ernte
+getrennt. Ware, die bis zum Abholtag hält, zählt noch mit.
+
+Unter Übersicht → Regeln warnt „Vertrag“ zur vollen Stunde vor fehlender
+haltbarer Ware in passender Güte. Öffne aus der Meldung den Abendplan. Prüfe
+Wasser, Wetter und am Abholtag den Zeitbedarf für Ernte, Heimweg und
+Entladen bis Mitternacht. Fehlt eine verlässliche Route, prüfe die offenen
+Arbeiten. Die Vorschau schickt niemanden los.
+
+Verkaufspreis und Kosten nachvollziehen
+---------------------------------------
+
+Reicht das Budget am Dorfmarkt nur für einen Teil der Ware, prüfe Menge,
+Erlös und Restbestand. Bestätige mit „Zum Markt bringen“. Am Hofstand führt
+das Gebot je Stück zur Preisrechnung. „Alle Gebote“ führt zurück. Im
+Gespräch wähle „Preis erklären“, dann „Zum Gespräch“. Auf der Dorfrunde
+öffnet der Betrag im Ladeschein die Rechnung. Verkauftes derselben Ware
+zählt auch über mehrere Güten zum Mengenabschlag.
+
+J → Betrieb → Produkte → Warum? zeigt den Anteil verdorbener Stücke an
+verkaufter und verdorbener Ware. Die Bilanz zeigt die Eigenkapitalquote.
+Prüfe unter Hofkasse → Normal die Folgen von Stundung, Verlängerung und
+Insolvenz mit Sanierung. „Regeln speichern“ nimmt keinen Kredit auf.
+
+Den Tisch mit Blumen schmücken
+------------------------------
+
+Wähle im Handel Lavendel oder Sonnenblume aus dem Haus und öffne
+„Floristik“. Prüfe die drei zuerst fälligen freien Stiele derselben Sorte
+und Güte. „Strauß binden“ reserviert sie. Am Haus braucht deine Figur dafür
+vier Minuten Grundzeit.
+
+Klicke mit der rechten Maustaste auf die Gartenterrasse und wähle „Strauß
+aufstellen“. Du kannst am Tisch sitzen. Jeder Stiel verwelkt an seinem
+eigenen Tag. Wähle vor einem Umbau „Strauß zurückholen“. Bleiben weniger als
+drei Stiele, stehen sie im Haus wieder einzeln zur Verfügung.
+
+Für einen vollständigen Strauß im Haus öffne erneut Handel → Floristik.
+Prüfe Gebot, Weg und Dauer zum Hofstand. Bei Übergabe bekommst du das Geld,
+bei Abbruch bringt die Figur die Blumen zurück. „Strauß lösen“ gibt die
+Stiele einzeln frei. Das Erntedatum bleibt erhalten.
+
+Stühle streichen und Hauswände lasieren
+---------------------------------------
+
+Wähle an deiner Gartenterrasse „Gestalten“. Stuhl 1 ist dein Pausenplatz,
+Stuhl 2 steht gegenüber. Wähle die Sitzfläche mit sieben Holzlatten für 0,73
+€ oder das Gestell für 0,71 €. Die Lehne bleibt unverändert. „Jetzt
+streichen“ bezahlt Arbeit und Material für das gewählte Teil. „Original“
+setzt den Anstrich gegen die üblichen Kosten zurück.
+
+Am Landhaus wählst du unter „Gestalten“ eine Wand. Prüfe Fläche, Lasurmenge
+und Preis. Mit „Jetzt lasieren“ bezahlst du nur diese Seite. Die Lasur ist
+enthalten. Ein unveränderter Farbton löst keinen Auftrag aus.
+
+Für Wand und Stuhl gibt es Farbfelder und „Frei mischen“. Stelle Rot, Grün
+und Blau von 0 bis 255 ein. Die Pipette nimmt auch einen Entwurf auf. Wähle
+eine zweite Wand oder dasselbe Teil am anderen Stuhl. Klicke „Übertragen“
+und bestätige den zweiten Auftrag separat. „Abbrechen“ verwirft den Entwurf
+und leert die Pipette.
+
+Beete malen und Pflanzen versetzen
+----------------------------------
+
+Bei „Beete“ und „Mehr → Rasen mähen“ malst du mit der linken Maustaste
+mehrere Striche. Strg + Mausrad ändert die Breite von 1 bis 9 m. Umschalt
+oder „Radierer“ entfernt Markierungen. Strg + Z und Strg + Y gelten je
+Strich. Für einzelne 2 × 2 m große Beete wähle „Gruppen“. Bestätige mit
+„Beete anlegen“, „Jetzt mähen“ oder Eingabe. Beim Mähen mit Rechteck beginnt
+die Arbeit beim Loslassen.
+
+„Blühsaum“ lässt einen Meter Wiese um Beete stehen. Spare weitere Nistplätze
+mit dem Radierer aus. Unter Vegetation → Bestand → Versetzen kannst du eine
+wachsende Freilandpflanze im Beet verschieben. Wähle den Platz auf der Karte
+oder über Ost und Süd in Zentimetern. Prüfe Randabstand, Wurzelraum und den
+Vorschlag „Mehr Platz“. „Platz übernehmen“ erhält Alter und Schäden.
+
+In der Morgenrunde prüfst du mit „Teilmenge prüfen“, für welche Beete das
+Wasser nach Abzug der Rücklage reicht. „Offenes Beet zeigen“ führt zu
+ausgelassenen Flächen. „Teilmenge starten“ erteilt den Auftrag. Unter
+Übersicht → Regeln → Frost kannst du für gefährdete Freilandbeete
+Schutzvlies vorschlagen oder im Tagesbudget auflegen lassen. Es kostet 3 €
+pro Beet.
+
+Saatplan, Werkzeuge und Küche
+-----------------------------
+
+Am leeren Beet führt „Saatgut wählen“ zu Kultur, Teilfläche und Abstand.
+Unter „Bedarf & Einkauf“ prüfst du die Bestellung. Nach Abholung und
+Entladung führt Saatgut → Zum Saatplan zur Fläche. Prüfe sie erneut vor
+„Aussaat freigeben“. Vom Beet aus findest du auch passende Ernte der
+gewählten Güte im gesamten Hauslager.
+
+Unter Handel → Hofatlas → Sorten führt „Pflanze im Buch ansehen“ zur
+passenden Art. „Saatgut der Grundkultur“ öffnet bei eindeutiger Zuordnung
+die normale Saat. Du erwirbst damit keine besondere Zuchtlinie.
+
+Suche im Fachmarkt nach Gießbrause, Baumsäge, Grabegabel, Rundsichel,
+Bestäubungspinsel, Gärtnermesser oder Pflegepinzette. Nach dem Entladen geht
+die passende Arbeit schneller. Die Brause spart Zeit beim Gießen, die nötige
+Wassermenge bleibt gleich.
+
+Wähle am Beet „Düngen“ im Inspektor oder prüfe die Kompostgabe in der
+Pflanzensprechstunde. Achte bei Mischkulturen auf die gewählte Teilfläche.
+
+In der Einkochküche kannst du unter „Prüfen“ bis zu drei Rezepte einplanen.
+„Höher“ ändert die Reihenfolge. Prüfe, welche Zutaten, Gebinde und
+Herdplätze fehlen. „Erstes Rezept prüfen“ führt zum Einzelrezept. Der Plan
+reserviert nichts und endet beim Verlassen der Küche. Mit „Ansetzen“
+beauftragst du die Arbeit. Erst am Herd fallen Kosten an.
+
+Genau bauen und Angebote vergleichen
+------------------------------------
+
+Bauen → Kiesweg → Gerade erlaubt in „Frei“ zentimetergenaue Endpunkte. Bei
+„Radius“ wechselt R die Bogenseite. Ein größerer Radius macht den Bogen
+flacher. Am Gebäude versetzt Strg + Pfeil den Drehpunkt um 1 cm, mit
+Umschalt um 10 cm. „Raster“ rastet wieder ein. „Frei“ oder Strg + Klick löst
+die Bindung.
+
+Öffne am Hofstand oder Schuppen „Bauvergleich“. Vergleiche den Sofortauftrag
+mit Material und Montagezeit im Eigenbau. „Nächster Schritt“ und „Gesamter
+Rest“ berücksichtigen Vorräte und Zulauf. „Zurück zum Grundriss“ behält Lage
+und Drehung. „Material prüfen“ führt an der Baustelle zur Bestellung.
+
+7   Grafik, Ton und Leistung
+============================
+
+Die EXE startet mit Compatibility. Für eine leistungsfähige Grafikkarte mit
+Vulkan kannst du stattdessen Forward-Plus.cmd starten. Dann stehen
+zusätzlich Raumlicht, Licht im Nebel und FSR zur Verfügung. Der nächste
+Start über die EXE nutzt wieder Compatibility. Wähle im Grafikmenü zunächst
+„Mittel“. „Ultra+“ zeichnet die 3D-Welt mit 120 % Auflösung.
+
+„Grafik und Leistung“ bietet sechs Profile. Ändere Details einzeln oder
+wähle ein Profil erneut, um seine Vorgaben wiederherzustellen. F3 startet
+den Monitor. Nach 100 Bildern siehst du den 1 %-Tiefwert. Mit F7 speicherst
+du bis zu 600 Bildzeiten. „Messordner öffnen“ findest du im Grafikmenü. Die
+Grafik beeinflusst weder Wetter noch Ertrag.
+
+Kamera, Ton und Lichtautomatik lassen sich im Menü umschalten. „Ton und
+Musik“ bietet fünf Regler für Gesamt, Musik, Umgebung, Arbeit und Hinweise.
+Beim Verstellen hörst du ein Beispiel. Die Musik lässt sich dort einzeln
+abschalten. Zu jeder Jahreszeit gehören zwei Stücke, dazwischen bleibt es
+eine Weile still. Der Ton beeinflusst keine Spielregeln.
+
+Freiwillige technische Prüfungen
+--------------------------------
+
+Spieltest.ps1 prüft die Spielfunktionen. Die EXE startet auch ohne dieses
+Skript. Für einen Bildvergleich öffne PowerShell im entpackten Ordner und
+starte .\Bildvergleich.ps1.
+
 Das Skript misst Mittel und Hoch bei 1920 × 1080 ohne VSync und Bildlimit.
 Der Lauf arbeitet in einem neuen Ordner unter Dokumente. Du erhältst
-Vergleich.csv, isolierte Teststände und je 100 Bildzeiten pro Ort und Profil.
-Die Messung speichert keine Fotos oder Videos.
-Alle sechs Profile in PowerShell mit dem folgenden Parameter wählen
--Profile Niedrig,Mittel,Hoch,'Sehr hoch',Ultra,'Ultra+'
-Ein Grafiktreiber-Rückfall bricht den Vergleich ab. Bei Problemen zuerst
-die Auflösung und die Protokolle im angegebenen Verzeichnis prüfen.
+Vergleich.csv, isolierte Teststände und je 100 Bildzeiten pro Ort und
+Profil. Die Messung speichert keine Fotos oder Videos.
 
-Bloom Intelligence (optional, anfangs aus)
+Für alle sechs Profile gib den folgenden Parameter mit an.
+
+-Profile Niedrig,Mittel,Hoch,'Sehr hoch',Ultra,'Ultra+'
+
+Ein Grafiktreiber-Rückfall bricht den Vergleich ab. Bei Problemen zuerst die
+Auflösung und die Protokolle im angegebenen Verzeichnis prüfen.
+
+8   Bloom Intelligence und lokales Modell
+=========================================
+
 Esc → Bloom Intelligence → Tagesplanung vergleicht Pflege, Beetprognose,
-Verkaufstour, Pflanzensprechstunde, Hofrat und Dorfleben. Talgeschehen zeigt
-Tagesnachfrage, Nachbarbetriebe, die letzten Entscheidungen und die
-Gewohnheiten des Hofes. Unter Gespräche einen Haushalt um eine Aussprache
-bitten. Am eigenen Hofstand über Handel → Kundengebote → Verhandeln ein
-Gespräch führen. Alles ist ohne Sprachmodell spielbar. Dann schlägt der
-Spielkern selbst vor.
-Für das lokale Modell Windows PowerShell im entpackten Ordner öffnen.
-Mit -Herunterladen lädt das Skript fehlende Dateien von GitHub und Hugging Face.
-Vorhandene Dateien werden vor dem Start geprüft. Auch bei einer neuen Version
-des CPU-Servers bleibt eine passende Modelldatei nutzbar. Ohne Netz kannst du
-den vollständigen Ordner Lokale-Modelle vom anderen Rechner neben das Skript
-kopieren und dasselbe Profil ohne -Herunterladen starten.
+Verkaufstour, Pflanzensprechstunde, Hofrat und Dorfleben. „Talgeschehen“
+zeigt Tagesnachfrage, Nachbarbetriebe, die letzten Entscheidungen und die
+Gewohnheiten des Hofes. Unter „Gespräche“ kannst du einen Haushalt um eine
+Aussprache bitten. Am Hofstand führt Handel → Kundengebote → Verhandeln zum
+Gespräch. Ohne Sprachmodell liefert der Spielkern die Vorschläge.
+
+Den lokalen Dienst einrichten
+-----------------------------
+
+Das lokale Modell ist optional und anfangs aus. Öffne Windows PowerShell im
+entpackten Ordner. Mit dem folgenden Befehl lädt das Skript fehlende Dateien
+von GitHub und Hugging Face und prüft vorhandene Dateien vor dem Start.
+
   .\Start-Modell.ps1 -Herunterladen
-Das Skript wählt das Modell nach dem Arbeitsspeicher. Ab 16 GB lädt es
-Gemma 4 12B (rund 7 GB). Auf einem Linux-Testrechner mit 16 GB und vier
-Prozessorkernen dauerte eine Antwort neben dem laufenden Spiel meist rund
-eine halbe Minute. Das Spiel läuft währenddessen weiter. Ab 48 GB lädt es
-Qwen4-35B-A3B (rund 35,2 GB), auf kleineren Rechnern Gemma 4 E2B (rund
-3,2 GB). Dieses kleine Modell antwortete auf dem Testrechner nach etwa zwei
-Sekunden. Mit -Profil Klein, -Profil Gemma4 oder -Profil Qwen4 wählst du
-selbst. Ist der Rechner für das gewählte Modell zu klein, hält das Skript vor
-dem Download an, weil das Spiel dort jede Anfrage sperren würde. Mit
--Trotzdem startet es dennoch.
-Für weniger Speicherbedarf neben der 3D-Welt gezielt das kleine Profil wählen.
+
+Eine passende Modelldatei bleibt beim Wechsel des CPU-Servers nutzbar. Ohne
+Netz kannst du den vollständigen Ordner Lokale-Modelle vom anderen Rechner
+neben das Skript kopieren und dasselbe Profil ohne -Herunterladen starten.
+
+Die Automatik verwendet den gemeldeten Arbeitsspeicher. Unter 12 GiB wählt
+sie Gemma 4 E2B, ab 12 GiB Gemma 4 12B, ab 44 GiB Qwen4-35B-A3B. Bei
+unbekanntem Arbeitsspeicher wählt sie Gemma 4 12B. Mit -Profil Klein,
+-Profil Gemma4 oder -Profil Qwen4 wählst du selbst.
+
+Bei zu wenig erkanntem Arbeitsspeicher hält der CPU-Start vor dem Download
+an. Mit -Trotzdem kannst du den Start erzwingen. Im GPU- und Hybridbetrieb
+erscheint eine Warnung. Diese beiden Betriebsarten brauchen einen eigenen
+Server. Mit 16 GB Arbeitsspeicher und 6 GB Grafikspeicher kannst du zuerst
+Gemma 4 E2B auf der CPU testen. Die Automatik rechnet den Grafikspeicher
+nicht hinzu. Eine Messung auf dieser Windows-Hardware steht noch aus.
+
+Wenn du neben der 3D-Welt Speicher sparen möchtest, lade das kleine Profil.
+
   .\Start-Modell.ps1 -Profil Klein -Herunterladen
-Zum Prüfen ohne Start oder Download und danach zum Spielen ohne Netz genügen
+
+Mit dem ersten Befehl prüfst du das Profil ohne Start oder Download. Mit dem
+zweiten startest du es auch ohne Netz.
+
   .\Start-Modell.ps1 -Profil Klein -Pruefen
   .\Start-Modell.ps1 -Profil Klein
-Später denselben Befehl ohne -Herunterladen starten. Das Fenster offen lassen.
-Das Skript nennt am Ende das Modell, das im Spiel zu wählen ist.
+
+Lass das Fenster offen. Das Skript nennt dir das Modell für die Auswahl im
+Spiel. Strg + C beendet den Dienst.
+
 Ein eigener kompatibler Server ist über -Server und -Betrieb Hybrid oder GPU
 möglich. Wer llama-server ohne dieses Skript startet, ergänzt --cache-ram 0.
 Sonst wächst sein Speicherbedarf mit jeder Anfrage, bis das Spiel Anfragen
-sperrt. Modell und Port 8080 im Reiter Lokales Modell abgleichen, Anfragen
-erlauben, speichern. Danach steht dort „Jetzt möglich“ oder „Jetzt gesperrt“
-mit der Grenze, die eine Anfrage gerade verhindert. Unter Bereiche beim
-gewünschten Bereich Entscheidung wählen, bei Bloom Economy und Bloom World
-Täglich automatisch. Das Modell wählt nur unter Vorschlägen, die der
-Spielkern geprüft hat.
-Das Spiel läuft ohne Modelldienst. Strg+C beendet den lokalen Dienst.
+sperrt.
+
+Freigabe und Test im Spiel
+--------------------------
+
+Gleiche unter Esc → Bloom Intelligence → Lokales Modell die Modellkennung
+und den Port mit dem Startfenster ab. Die Vorgabe ist Port 8080. Erlaube
+lokale Anfragen und bestätige mit „Geräteprofil speichern“. „Jetzt möglich“
+oder „Jetzt gesperrt“ zeigt, ob eine Anfrage möglich ist und welche Grenze
+sie gegebenenfalls verhindert.
+
+Wähle unter „Bereiche“ für den gewünschten Bereich „Entscheidung“, bei Bloom
+Economy und Bloom World „Täglich automatisch“. Das Modell wählt nur unter
+geprüften Vorschlägen des Spielkerns.
+
+Für die nächste Freigabe ist ein freiwilliger Test vorgesehen. Mit
+„Benchmark starten“ kannst du bis zu sechs feste Beispiele ohne Hofdaten
+prüfen. „Test abbrechen“ beendet die Probe. Falls das Spiel einen Vergleich
+empfiehlt, wähle „Gartenhilfe · 3 s“, speichere und teste erneut. Die
+Standardfrist von 1,4 Sekunden ändert sich erst mit deiner Bestätigung. Die
+längere Frist gilt für Pflanzenrat, Sitzplatz und Morgenrunde. F1 erklärt
+die Zeitgrenzen. Du kannst jederzeit selbst entscheiden.
