@@ -2,7 +2,7 @@
 
 [Startseite](README.md) · [Spieltipps nach Thema](docs/Weitental2/SPIELTIPPS.md) · [Spielumfang A–Z](SPIELUMFANG.md)
 
-Diese Anleitung gilt für [Windows 1.3.0.0](https://github.com/themakina/Bloom-Prosper/releases/latest). Zusätzliche Bedienwege findest du unter [In Entwicklung](docs/Weitental2/SPIELTIPPS.md#in-entwicklung).
+Diese Anleitung gilt für [Windows 1.4.0.0](https://github.com/themakina/Bloom-Prosper/releases/latest). Den schnellen Weg zu einzelnen Aufgaben findest du im [Spielumfang von A bis Z](SPIELUMFANG.md).
 
 Du startest mit 32 €, einem Haus, einem Brunnen und sechs Portionen Saatgut. Insgesamt kannst du 30 Kulturen auf Beeten anbauen. Für die erste Ernte kannst du direkt auf dem Hof bleiben. Alternativ führt dich der [Rundgang im Schaugarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) auf einen bereits ausgebauten Hof.
 
@@ -20,7 +20,7 @@ Unter **F2 → Neues Spiel** wählst du einen freien der drei Speicherplätze, d
 
 Auf einem neuen Hof zeigt dir eine Karte den Einstieg. **Weg zeigen** markiert bis zum ersten Verkauf jeweils die nächste Schaltfläche, die Wiese oder das Beet. Du führst jeden Schritt selbst aus und kannst mit **×** pausieren. Mit **Frei spielen** entfallen die Markierungen. Über der Werkzeugleiste steht dann der nächste Schritt. [Wie geht es nach dem ersten Verkauf weiter?](#nach-dem-ersten-verkauf)
 
-1. Wähle **Beete** und ziehe auf einer ebenen, freien Fläche ein kleines Rechteck auf. Prüfe die Vorschau und bestätige mit **Beete anlegen**.
+1. Öffne **Beete**. Male mit dem [Pinsel](docs/Weitental2/SPIELTIPPS.md#wie-male-ich-ein-beet-oder-eine-mähspur) eine kleine Fläche auf der freien Wiese. Für gleichmäßige Beete wechsle zu **Rechteck**. Prüfe die Vorschau und bestätige mit **Beete anlegen**.
 2. Öffne **Saatgut** und wähle eine Kultur, für die du Saat hast. Prüfe den Bedarf für das Beet. Unter [Pflanzdichte](docs/Weitental2/SPIELTIPPS.md#welche-pflanzdichte-passt-zum-beet) erfährst du, wie sich **Weit**, **Normal**, **Eng** und **Einzelexemplar** unterscheiden.
 3. Prüfe unter **Wasser** die Bodenfeuchte. Gieße bei Bedarf. Mit **K** siehst du später, welche Beete trocken oder erntereif sind.
 
@@ -128,8 +128,10 @@ Mit **X** kannst du bis zu drei Angestellte einstellen, die im Dienst gießen, j
 
 **J → Betrieb** zeigt, was jedes Erzeugnis gekostet und eingebracht hat, dazu Ergebnis, Bilanz und Anlagen. Die **Prognose** zeigt dir Kasse und Ergebnis der nächsten sieben Tage. [Was verdient der Hof?](docs/Weitental2/SPIELTIPPS.md#was-verdient-der-hof) Du findest eine freiwillige [Ernteversicherung gegen Trockenschaden](docs/Weitental2/SPIELTIPPS.md#was-tun-wenn-es-lange-nicht-regnet) unter **J → Hofkasse → Versicherung**.
 
-## In Entwicklung
+## Ideen für deinen Hof
 
-Im Entwicklungsstand startet **Beete** mit dem [Pinsel](docs/Weitental2/SPIELTIPPS.md#wie-male-ich-ein-beet-oder-eine-mähspur). Wähle **Rechteck**, um die Schritte aus dieser Anleitung zu verwenden. Im Fachmarkt findest du [sieben zusätzliche Werkzeuge](docs/Weitental2/SPIELTIPPS.md#was-bringen-die-neuen-werkzeuge), die nach dem Entladen jeweils eine Arbeit beschleunigen.
+- **Zeit sparen.** Im Fachmarkt findest du [sieben Werkzeuge](docs/Weitental2/SPIELTIPPS.md#was-bringen-die-neuen-werkzeuge), die nach dem Entladen unterschiedliche Arbeiten beschleunigen.
+- **Eine Terrasse einrichten.** Mische unter **Gestalten** eine Farbe für die Sitzfläche. Mit der Pipette übernimmst du den Ton für den zweiten Stuhl. [Einen Strauß für den Gartentisch binden](docs/Weitental2/SPIELTIPPS.md#den-gartentisch-decken-und-das-haus-gestalten).
+- **Die nächste Abholung planen.** Prüfe unter **J → Dorfhandel → Liefervertrag** Mindestgüte, Preis und Abholtage. Vergleiche die haltbare Ware im Haus mit der erwarteten Ernte. [Lieferfristen und Teilmengen prüfen](docs/Weitental2/SPIELTIPPS.md#abholtermine-im-liefervertrag).
 
 [Zurück zur Startseite](README.md) · [Alle Spieltipps](docs/Weitental2/SPIELTIPPS.md) · [Windows-Download](https://github.com/themakina/Bloom-Prosper/releases/latest)

@@ -29,7 +29,7 @@ Lies zuerst den [Projektstand](../PROJECT_STATUS.md) und die [Projektregeln](../
 
 ## Was ist der verbindliche Stand?
 
-Das [Funktionsregister](../FEATURE_REGISTRY.md) und die [durchsuchbare HTML-Ausgabe](../Anforderungsregister.html) zeigen denselben Bestand. Für eine Änderung bearbeitest du die Quellen. Die [Anleitung zur Registerpflege](../TESTING.md#register-pflegen) beschreibt die Prüfungen und die erneute Ausgabe.
+Das [Funktionsregister](../FEATURE_REGISTRY.md) und die [durchsuchbare HTML-Ausgabe](../Anforderungsregister.html) zeigen denselben Bestand. Lade die HTML-Datei über die Download-Schaltfläche herunter und öffne sie lokal im Browser. Für eine Änderung bearbeitest du die Quellen. Die [Anleitung zur Registerpflege](../TESTING.md#register-pflegen) beschreibt die Prüfungen und die erneute Ausgabe.
 
 - [Anforderungen](Hofgarten/Anforderungen.psv) · [Teilfunktionen](Hofgarten/Funktionen.psv) · [Nachweise](Hofgarten/Nachweise.psv)
 - [Prüfstand je Commit](Hofgarten/Pruefstand.json) · [Prüfbericht](Hofgarten/Pruefbericht.md) · [Stand der Übertragung](../MIGRATION_MATRIX.md)
