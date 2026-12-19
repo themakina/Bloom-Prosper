@@ -181,6 +181,48 @@ for case in invalid:  # ↳ Steuert die Schleife mit case in invalid
     rejects(lambda:published_proof(case))  # ↳ Ruft rejects auf.
 print('OK Veröffentlichung ·',public['version'],f'· Zuordnung und {len(invalid)} Gegenproben')  # ↳ Gibt 'OK Veröffentlichung ·',public['version'],f'·… aus.
 
+def check_release_history():
+    """Prüft am echten Übergang 1.2 → 1.3 beide Formen der Weiterentwicklung ohne neue Tags."""
+    import json
+    from unittest.mock import patch
+    from bestand import git, rev  # ↳ Beide Freigaben müssen im vollständigen Git-Stand vorhanden sein.
+
+    origin = rev('refs/tags/release-1.2.0.0')
+    source = ':docs/Hofgarten/Pruefstand.json'
+    proof = json.loads(git('show', origin + source))  # ↳ Der archivierte Freigabelauf wird unmittelbar aus dem Tag gelesen.
+    later = json.loads(git('show', 'refs/tags/release-1.3.0.0' + source))
+    old = proof['version']
+    for version in (old, '999.0.0.1'):
+        case = dict(later, version=version, published=old)  # ↳ Nur die Entwicklungsnummer wechselt, die Prüfkette bleibt gleich.
+        status = [(1, f'- **Prüfstand {version}.**'), (2, '- **In Entwicklung auf main.**')]
+        with patch('dokulinks.lines', return_value=status):  # ↳ Nur die zwei Statuszeilen simulieren, alle Git- und Paketprüfungen bleiben echt.
+            require(published_proof(case) == proof, 'Freigabe vor der Fortsetzung')
+            kept = case['archives']
+            cutoff = len(proof['archives'])  # ↳ Hinter dem letzten Altlauf muss exakt die veröffentlichte Prüfung folgen.
+            wrong = deepcopy(kept)
+            entry = next(r for r in wrong[:cutoff] if r.get('parallel'))
+            entry.pop('parallel')  # ↳ Selbst bei unveränderten Protokollnamen muss die parallele Herkunft erhalten bleiben.
+            broken = [
+                dict(case, archives=kept[:cutoff] + kept[cutoff+1:]),
+                dict(case, archives=[kept[1], kept[0], *kept[2:]]),
+                dict(case, archives=kept + [kept[cutoff]]),
+                dict(case, archives=wrong),
+                dict(case, baseline=dict(case['baseline'], code=case['code'])),
+                dict(case, report='anderer/'),
+                dict(case, base=case['code']),
+                dict(case, code=proof['code']),
+            ]
+            for damaged in broken:
+                rejects(lambda: published_proof(damaged))  # ↳ Kein beschädigter Übergang darf die öffentliche Freigabe bestätigen.
+            if version != old:
+                new = dict(case, base=origin, archives=[])  # ↳ Eine neue Kette darf direkt beim Vorgänger beginnen.
+                new.pop('baseline')
+                require(published_proof(new) == proof, 'Eigene Kette nach Freigabe')
+    print('OK Freigabekette · Fortsetzung mit und ohne Versionssprung, neue Basis und 16 Gegenproben')
+
+
+check_release_history()
+
 from arbeitsplan import paired_changes  # ↳ Prüft explizit dokumentierte Zusammenführungen ohne das Spiel zu starten.
 
 def check_shared_methods():  # ↳ Stellt zwei gleichartige Proben einer gemeinsamen Nachfolgerin gegenüber.
