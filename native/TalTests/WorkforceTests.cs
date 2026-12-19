@@ -32,6 +32,21 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
     }  // ↳ Ende von Farm
     static Cell At(Valley v,int bed)=>v.By(v.F.Tiles[bed].Id)!.At;  // ↳ At liefert v.By(v.F.Tiles[bed].Id)!.At
 
+    static void ClaimOrder(Valley original){  // ↳ Zwei echte Auftragslisten trennen die Belegung eines Beetes von der Reservierung der Kanne.
+        var v=Reload(original);  // ↳ Die übrige Schichtprobe ohne den zusätzlichen Auftrag weiterführen.
+        int enno=v.Employee("enno")!.Body.Jobs.Single().Id;  // ↳ Der zweite Mitarbeiter jätet auf einem trockenen Beet.
+        int free=v.F.Tiles.Single(t=>t.Weed&&v.StaffHolder("weed",t.Id)==null).Id;  // ↳ Ein weiteres Beet kann Tomke nach dem Gießen übernehmen.
+        Accept(v.AssignStaff("tomke","weed",free));  // ↳ Die Kanne steht jetzt vor der späteren Beetbelegung in derselben Liste.
+        var before=ValleyStore.Encode(v);v=ValleyStore.Decode(before);  // ↳ Die Auskünfte mit der gespeicherten Reihenfolge abfragen.
+        Check(v.StaffHolder("water",free)?.Key=="tomke"&&v.StaffBlock("water",free)?.Contains("hier bereits eingeteilt (Jäten)") is true&&  // ↳ Bei derselben Person hat das Ziel Vorrang vor der früher aufgeführten Kanne.
+            v.QuoteStaff("enno","water",free) is {Code:"taken",Ok:false,Reason:"Tomke Harms ist hier bereits eingeteilt."},"Ziel vor Kanne");  // ↳ Auch das Angebot muss die aktuelle Zuständigkeit nennen.
+        Check(v.StaffHolder("water",enno)?.Key=="enno"&&v.StaffBlock("water",enno)?.StartsWith("Die Gießkanne ist für Tomke Harms reserviert") is true&&  // ↳ Die erste Kraft sperrt die Kanne für die Hofperson, das Beet gehört weiterhin Enno.
+            v.QuoteStaff("tomke","water",enno) is {Code:"taken",Ok:false,Reason:"Enno Brandt ist hier bereits eingeteilt."},"Reihenfolge der Kräfte");  // ↳ Bei der Vergabe an Tomke ist allein das fremde Ziel ausschlaggebend.
+        Check(v.StaffBlock("store",-1)?.Contains("Gießkanne") is true&&v.StaffBlock("walk",enno)==null&&  // ↳ Auch ohne Beet braucht das Umfüllen die Kanne, ein Weg bleibt dagegen frei.
+            !v.Order("water",v.By(free)!.At).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Auskünfte und Ablehnung ohne Nebenwirkung");  // ↳ Erst ein erfolgreicher Auftrag darf den gespeicherten Hof ändern.
+        Console.WriteLine("OK PERSONAL Belegung · Tomke gießt und jätet, Enno jätet · Ziel und Kanne nach Laden in derselben und in getrennten Auftragslisten · Weg frei und Ablehnung ohne Buchung");  // ↳ Die Prioritätsprobe unter eigenem Namen ausgeben.
+    }  // ↳ Ende der Belegungsprobe.
+
     // Hire, book a shift, real work with one watering can, one wage, reload in between.
     static void FirstShift(){  // ↳ Definiert die Aktion FirstShift
         var v=Farm();  // ↳ Initialisiert v mit Farm()
@@ -68,6 +83,7 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
             "Wegweiser und Handgriff dürfen die reservierte Kanne nicht erneut vergeben");  // ↳ Übergibt "Wegweiser und Handgriff dürfen die…
         var weeding=v.Order("weed",v.By(enno.Body.Jobs[0].Id)!.At);  // ↳ Initialisiert weeding mit v.Order("weed",v.By(enno.Body.Jobs[0].Id)!…
         Check(!weeding.Ok&&weeding.Message.Contains("Enno Brandt ist hier bereits eingeteilt"),"Doppelte Vergabe am Beet");  // ↳ Prüft „Doppelte Vergabe am Beet“
+        ClaimOrder(v);  // ↳ Die unveränderte Schicht für zwei konkurrierende Ziele verwenden.
         var conflict=Reload(v);  // ↳ Prüft die Belegung in einer eigenen Kopie mit beiden laufenden Schichten.
         conflict.Player.Jobs.Add(enno.Body.Jobs.Single());  // ↳ Trägt Ennos Jätauftrag zusätzlich beim Hofbesitzer ein.
         try{ValleyStore.Encode(conflict);Check(false,"Doppeltes Beet im Spielstand angenommen");}  // ↳ Auch die gemeinsame Speicherprüfung muss die Doppelvergabe abweisen.
