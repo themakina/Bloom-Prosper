@@ -238,7 +238,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal bool HasCursor=>cursor>=0&&App.Panel==keyboardMenu;  // ↳ HasCursor liefert cursor>=0&&App.Panel==keyboardMenu
     internal void ClearCursor(){pendingTab=null;cursor=reasonIndex=-1;visibleTip=null;}  // ↳ Definiert die Aktion ClearCursor
     FaceInfo? FocusedCareControl(){  // ↳ Merkt vor dem Neuzeichnen die tatsächliche Wahl statt nur ihrer Position in der Liste.
-        if(!HasCursor||App.Panel is not ("info" or "context" or "garden" or "nature"))return null;  // ↳ Nur die Garten- und Pflegeansichten können hier ihr Angebot wechseln.
+        if(!HasCursor||App.Panel is not ("info" or "context" or "garden" or "nature")&&!(DeviceHelp&&devicePerformance))return null;  // ↳ Auch im Gerätetest darf „Starten“ die Auswahl von „Abbrechen“ nicht übernehmen.
         foreach(var face in faces)if(face.Hit==cursor)return face;  // ↳ Rolle und Kennung unterscheiden Werkzeugleiste und gleichnamigen Handgriff.
         return null;  // ↳ Andere Ziele behalten ihre bisherige Tastaturführung.
     }  // ↳ Ende der Ermittlung des gewählten Handgriffs.
