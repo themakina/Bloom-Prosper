@@ -418,6 +418,7 @@ docs/Weitental2/Tests31/Werkzeugstand-Linux.txt	Referenz	Prüfprotokoll und Mess
 docs/Weitental2/Tests31/Wetterketten-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Wetterpolice-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/WieseOhnePollendreiecke-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Wiesenblueten-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Wiesenfeuchte-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Wind-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -624,6 +625,8 @@ native/Tal/CrewView.cs	Quelle	Godot-Client	Client	BP-025 BP-024 BP-057 BP-137	Qu
 native/Tal/CrewView.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/Crops.cs	Quelle	Godot-Client	Client	BP-032 BP-031 BP-035 BP-101	Quelltext	–
 native/Tal/Crops.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/Dandelions.cs	Quelle	Godot-Client	Client	BP-046 BP-101	Quelltext	–
+native/Tal/Dandelions.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/DayPlanner.cs	Quelle	Godot-Client	Client	BP-085 BP-065 BP-080	Quelltext	–
 native/Tal/DayPlanner.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/Daylight.cs	Quelle	Godot-Client	Client	BP-103	Quelltext	–
@@ -923,6 +926,10 @@ native/Tal/PlantSignals.cs	Quelle	Godot-Client	Client	BP-103	Quelltext	–
 native/Tal/PlantSignals.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/Playthrough.cs	Quelle	Godot-Client	Clienttest	BP-003 BP-117	Quelltext	–
 native/Tal/Playthrough.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/PointSeedChecks.cs	Quelle	Godot-Client	Clienttest	BP-031 BP-032	Quelltext	–
+native/Tal/PointSeedChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/PointSeeds.cs	Quelle	Godot-Client	Client	BP-031	Quelltext	–
+native/Tal/PointSeeds.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/PremiumChecks.cs	Quelle	Godot-Client	Clienttest	BP-103 BP-105 BP-106 BP-142	Quelltext	–
 native/Tal/PremiumChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/ProductSheet.cs	Quelle	Godot-Client	Client	BP-139 BP-138	Quelltext	–
@@ -962,6 +969,8 @@ native/Tal/SeatPanel.cs	Quelle	Godot-Client	Client	BP-021 BP-080 BP-101	Quelltex
 native/Tal/SeatPanel.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/SeedBankWindow.cs	Quelle	Godot-Client	Client	BP-038 BP-032	Quelltext	–
 native/Tal/SeedBankWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/SeedDensity.cs	Quelle	Godot-Client	Client	BP-031	Quelltext	–
+native/Tal/SeedDensity.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/SeedShopping.cs	Quelle	Godot-Client	Client	BP-065 BP-139	Quelltext	–
 native/Tal/SeedShopping.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/ShopChecks.cs	Quelle	Godot-Client	Clienttest	BP-065 BP-062 BP-136	Quelltext	–
@@ -1070,10 +1079,14 @@ native/Tal/Surfaces/denim_fabric_rough_1k.jpg	Ressource	Oberflächen	–	–	Dat
 native/Tal/Surfaces/denim_fabric_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
 native/Tal/Surfaces/farm_soil_ao_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
 native/Tal/Surfaces/farm_soil_ao_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/farm_soil_ao_4k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/farm_soil_ao_4k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
 native/Tal/Surfaces/farm_soil_diff_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
 native/Tal/Surfaces/farm_soil_diff_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
 native/Tal/Surfaces/farm_soil_diff_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
 native/Tal/Surfaces/farm_soil_diff_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/farm_soil_diff_4k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/farm_soil_diff_4k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
 native/Tal/Surfaces/farm_soil_disp_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
 native/Tal/Surfaces/farm_soil_disp_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
 native/Tal/Surfaces/farm_soil_disp_4k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
@@ -1082,8 +1095,12 @@ native/Tal/Surfaces/farm_soil_nor_gl_1k.jpg	Ressource	Oberflächen	–	–	Datei
 native/Tal/Surfaces/farm_soil_nor_gl_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
 native/Tal/Surfaces/farm_soil_nor_gl_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
 native/Tal/Surfaces/farm_soil_nor_gl_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/farm_soil_nor_gl_4k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/farm_soil_nor_gl_4k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
 native/Tal/Surfaces/farm_soil_rough_1k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
 native/Tal/Surfaces/farm_soil_rough_1k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
+native/Tal/Surfaces/farm_soil_rough_4k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
+native/Tal/Surfaces/farm_soil_rough_4k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
 native/Tal/Surfaces/fine_grained_wood_col_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
 native/Tal/Surfaces/fine_grained_wood_col_2k.jpg.import	Erzeugt	Oberflächen	–	–	Godot-Original	–
 native/Tal/Surfaces/fine_grained_wood_nor_gl_2k.jpg	Ressource	Oberflächen	–	–	Dateikennung	–
@@ -1480,6 +1497,7 @@ native/TalCore/PlantPlaces.cs	Quelle	Hofsimulation	Kern	BP-031	Quelltext	–
 native/TalCore/PlantResponse.cs	Quelle	Hofsimulation	Kern	BP-032	Quelltext	–
 native/TalCore/PlantTriage.cs	Quelle	Hofsimulation	Kern	BP-091 BP-032	Quelltext	–
 native/TalCore/PlotContour.cs	Quelle	Hofsimulation	Kern	BP-030	Quelltext	–
+native/TalCore/PointSowing.cs	Quelle	Hofsimulation	Kern	BP-031	Quelltext	–
 native/TalCore/Preorders.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
 native/TalCore/PriceRoutes.cs	Quelle	Hofsimulation	Kern	BP-066	Quelltext	–
 native/TalCore/Provision.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–

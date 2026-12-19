@@ -372,6 +372,10 @@ LOG.update(Freizeichnenkern="FreiesZeichnen-Linux",Freizeichnenspiel="FreiesZeic
 PROBE_TYPES.update(Freizeichnenkern="Kern",Freizeichnenspiel="Spiel")  # ↳ Trennt die Berechnung von der tatsächlichen Bedienung.
 EVIDENCE.update(Freizeichnenkern="Freie Konturen, Flächen und Baukosten",Freizeichnenspiel="Pinsel, Radierer und genaue Positionen")  # ↳ Benennt die geprüften Teile.
 
+LOG.update(Wiesenbluetenspiel="Wiesenblueten-Linux", Wiesenbluetenkern="Wiesenblueten-Linux")  # ↳ Verknüpft Wiese, Saat, Pinsel und Boden mit dem gemeinsamen Linux-Lauf.
+PROBE_TYPES.update(Wiesenbluetenspiel="Spiel", Wiesenbluetenkern="Kern")  # ↳ Trennt die Fachregeln für Saat, Beetvergleich und Wildsalat von den Proben im Spiel.
+EVIDENCE.update(Wiesenbluetenkern="Wildsalat, Punktsaat mit anteiliger Ernte und Beetvergleich", Wiesenbluetenspiel="Wiesenblüten, Löwenzahn, Pinselfüllung, Saatpunkte, Dichte und Bodenkarten")  # ↳ Benennt die Probe im Spiel ohne persönliche Bildabnahme.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
