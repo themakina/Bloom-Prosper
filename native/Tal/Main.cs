@@ -151,7 +151,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         Meter.Clear();  // ↳ Leert Meter
         if(World!=null){Ui.OnMenuChanged();Ui.ResetToday();RemoveChild(World);World.QueueFree();}  // ↳ Führt den Zweig aus, wenn World!=null
         Ui.ResetGuide();Crop="radish";Ui.ResetBook();Selection=null;shownEarth=null;EarthQuote=null;EarthStep=2;EarthRadius=TargetLevel=0;EarthMode="raise";  // ↳ Ruft Ui.ResetGuide auf
-        Sapling=null;PhaseIndex=0;Trace=TraceMode.Straight;BendRadius=6;ReverseBend=false;Layout=PlotStyle.Paint;BrushRadius=0;LeaveMargin=Eraser=false;Aligned=true;Density=0;PathWidth=Bays=DepthRows=1;Fine=0;Pivot=null;turnStart=null;Across=Pavers=RaisedBeds=false;BedGap=RowGap=0;Plan="stand";PlanTurn=0;  // ↳ Setzt Sapling auf null;PhaseIndex=0;Trace=TraceMode.…
+        Sapling=null;PhaseIndex=0;Trace=TraceMode.Straight;FreeStraight=true;BendRadius=6;ReverseBend=false;Layout=PlotStyle.Paint;BrushRadius=0;LeaveMargin=Eraser=false;Aligned=true;Density=0;PathWidth=Bays=DepthRows=1;Fine=0;Pivot=null;turnStart=null;Across=Pavers=RaisedBeds=false;BedGap=RowGap=0;Plan="stand";PlanTurn=0;  // ↳ Setzt Sapling auf null;PhaseIndex=0;Trace=TraceMode.…
         IrrigationGoal=100;IrrigationLitres=null;ResumeDraft=null;Ui.ForgetAnnouncements();v.BeginObserving();Ui.InvalidateSearch();Station=null;Ui.Unfold();Ui.ResetPoultry();V=v;lastPreview=null;World=new(){IndividualSquare=Testing&&OS.GetCmdlineUserArgs().Contains("--tal-einzeln")};AddChild(World);World.Build(v);World.ApplyVisuals(Graphics);previousSignal=v.Signals;  // ↳ Setzt IrrigationGoal auf 100
         padDrag=pan=orbit=pressWorld=false;ResetDrawing();Panel="";Tool="look";Selected=Moving=UprootTarget=0;PlotKey=null;Drag=null;Staff=false;Paused=false;Overlay="";  // ↳ Setzt padDrag auf pan=orbit=pressWorld=false
         GardenPreview=false;BackupPreview=null;Creating=RemovePrompt=ReloadPrompt=false;Field.Visible=Seed.Visible=false;  // ↳ Setzt GardenPreview auf false
@@ -595,7 +595,8 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             ErasePhase=false;  // ↳ Setzt ErasePhase auf false
             if(Nodes){BeginPoint(m.Position);return;}  // ↳ Führt den Zweig aus, wenn Nodes
             Drag=ToCell(m.Position);pressWorld=Drag!=null;  // ↳ Trennt eine Geste in der Welt von einem Klick auf ein Fenster.
-            if(Radial&&pressWorld&&FineGround(m.Position) is {} begin){Drag=begin.Cell;bendEnds=new(begin.Point,begin.Point);}  // ↳ Hält den exakten Bogenanfang beim Drücken fest.
+            if(StraightPath||Radial)bendEnds=null;  // ↳ Eine neue Geste beginnt ohne alte Endpunkte.
+            if(PrecisePath&&pressWorld&&FineGround(m.Position) is {} begin){Drag=begin.Cell;bendEnds=new(begin.Point,begin.Point);}  // ↳ Hält den exakten Weganfang beim Drücken fest.
             if(pressWorld&&(Drawing||Tool=="zones")){  // ↳ Führt den Zweig aus, wenn pressWorld&&(Drawing||Tool=="zones")
                 interrupted=false;if(!Brush)Draft=null;eraseStroke=Brush&&(m.ShiftPressed||RoundBrush&&Eraser);redo=null;  // ↳ Setzt interrupted auf false;if(!Brush)Draft=null;eraseSt…
                 NoteTime=0;lastStroke=null;samples.Clear();Sample(Drag,false);  // ↳ Setzt NoteTime auf 0

@@ -21,13 +21,20 @@ public sealed record Blueprint(string Kind,Cell[] Points,int Style=0,int Directi
     public bool Lane=>Kind is "path" or "fence";  // ↳ Lane liefert Kind is "path" or "fence"
     public bool Valid=>(Cultivar==null||Kind=="apple"&&Valley.Library.Varieties.ContainsKey(Cultivar))&&Points is {Length:>0 and <=1024}&&Points.All(c=>c.Inside)  // ↳ Valid liefert (Cultivar==null||Kind=="apple"&&Valley…
         &&(Pivot==null||Pivot.Value.ValidFor(Kind))&&Site.FitsStyle(Kind,Skew,ExtraRows)&&(Beds||Spec.Buildable.Contains(Kind))&&(Lane||Beds||Points.Length==1)  // ↳ Ergänzt Blueprints um &&(Pivot==null||Pivot.Value.ValidFor…
-        &&(Kind=="path"&&Style==CircleStyle?Points.Length==2&&new CircularWalk(Points[0],Points[1],Radius,Width,ReverseBend){Ends=Ends}.Layout().Inside:Radius==0&&!ReverseBend&&Ends==null)  // ↳ Nur eine vollständige Wegkurve darf freie Enden enthalten.
+        &&ValidCourse()  // ↳ Prüft die Voraussetzungen freier Geraden, alter Rasterpläne und Kreiswege getrennt.
         &&(Style is >=0 and <=3||Kind=="path"&&Style==CircleStyle||Beds&&(Style is (int)PlotStyle.Marks or (int)PlotStyle.Paint||BedOutline.Individual((PlotStyle)Style)&&new BedOutline((PlotStyle)Style,Points,Direction).Problem==""))  // ↳ Erhält ältere Formen und lässt auch mehrteilige Pinselvorlagen zu.
         &&(Style!=3||(Beds||Lane)&&PlotContour.Problem(Points,Beds)=="")  // ↳ Ergänzt die Deklaration von Valid
         &&Direction is >=0 and <4&&Width is >=1 and <=5  // ↳ Ergänzt die Deklaration von Valid
         &&(Kind=="path"||Width==1&&!Paved)&&Modules is >=1 and <=3&&(Kind is "shed" or "pond"||Modules==1)  // ↳ Ergänzt die Deklaration von Valid
         &&RowGap is >=0 and <=4&&BedGap is >=0 and <=4&&(!Raised||Beds);  // ↳ Ergänzt die Deklaration von Valid
-    public Blueprint? MoveTo(Cell anchor,int turns){  // ↳ Definiert MoveTo mit Rückgabetyp Blueprint?
+    bool ValidCourse(){  // ↳ Ordnet jedem Wegtyp ausschließlich seine eigenen gespeicherten Werte zu.
+        bool arc=Kind=="path"&&Style==CircleStyle;  // ↳ Alte und neue Bögen behalten ihre Stilnummer.
+        bool straight=Kind=="path"&&Style==0&&Ends!=null;  // ↳ Alte Geraden ohne feine Endpunkte bleiben Rasterwege.
+        if(!arc&&!straight)return Radius==0&&!ReverseBend&&Ends==null;  // ↳ Andere Entwürfe dürfen keine Krümmungsdaten tragen.
+        if(Points.Length!=2||(arc?Radius<1:Radius!=0||ReverseBend))return false;  // ↳ Verhindert den Wechsel der Geometrie durch fehlerhafte Plandaten.
+        return new CircularWalk(Points[0],Points[1],Radius,Width,ReverseBend){Ends=Ends}.Layout().Inside;  // ↳ Schließt auch die Breite am Kartenrand ein.
+    }  // ↳ Ende der Prüfung für gezeichnete Wege.
+    public Blueprint? MoveTo(Cell anchor,int turns){  // ↳ Verschiebt oder dreht eine Kopie um den ersten Punkt.
         if(!Valid||!anchor.Inside)return null;  // ↳ Liefert null, falls !Valid||!anchor.Inside
         int n=(turns%4+4)%4;  // ↳ Initialisiert n mit (turns%4+4)%4
         Cell Convert(Cell c){  // ↳ Definiert die lokale Funktion Convert

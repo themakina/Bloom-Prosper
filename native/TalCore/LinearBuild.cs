@@ -40,7 +40,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         price = 0;  // ↳ Setzt price auf 0
         checkedMap = null;  // ↳ Setzt checkedMap auf null
         if(arc!=null){  // ↳ Prüft die Bedingung (arc!=null)
-            if(kind!="path")return No("Kreisbögen sind nur für Wege verfügbar.");  // ↳ Prüft die Bedingung (kind!="path")return No("Kreisbögen sind nur…
+            if(kind!="path")return No("Freie Wegflächen sind nur für Kies und Pflaster verfügbar.");  // ↳ Schließt andere Bauarten von der Flächenberechnung aus.
             if(arc.Problem!="")return No(arc.Problem);  // ↳ Prüft die Bedingung (arc.Problem!="")return No(arc.Problem);
             cells=arc.Layout().Tiles.Keys;  // ↳ Setzt cells auf arc.Layout().Tiles.Keys;
         }  // ↳ Ende von PlanLine

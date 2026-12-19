@@ -114,7 +114,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         World.Focus(new(0,0,1),28);World.Pitch=1.10f;World.Yaw=0;  // ↳ Ruft World.Focus auf
         foreach(var f in Hold(11))yield return f;  // ↳ Verarbeitet jedes f aus Hold(11)
         cash=V.F.Money;  // ↳ Setzt cash auf V.F.Money
-        Hit("Bauen");yield return 0;Hit("Kiesweg");yield return 0;  // ↳ Löst „Bauen“ im Test aus
+        Hit("Bauen");yield return 0;Hit("Kiesweg");yield return 0;Hit("Raster");yield return 0;  // ↳ Vergleicht den bisherigen Pflasterpreis je ganzem Meterfeld.
         Plot(-4,-3,8,0);foreach(var f in Hold(6))yield return f;  // ↳ Ruft Plot auf
         Ui.Widget<HSlider>("path").Value=2;yield return 0;Choose("paving",1);  // ↳ Setzt Ui.Widget<HSlider>("path")… auf 2
         foreach(var f in Hold(11))yield return f;  // ↳ Verarbeitet jedes f aus Hold(11)
