@@ -40,4 +40,4 @@ Im Spiel öffnet **F1** die passende Hilfe. **Strg + K** findet Begriffe und Akt
 
 Bloom & Prosper entsteht mit Godot und C#. Die [Roadmap](ROADMAP.md) zeigt die nächsten Ziele. Der [Projektstand](PROJECT_STATUS.md) trennt die spielbare Windows-Ausgabe von den Arbeiten am Quellcode.
 
-[Dokumentation](docs/README.md) · [Einstieg in den Code](docs/Entwicklung/Einstieg.md) · [Windows-Build](BUILD_WINDOWS.md) · [Tests](TESTING.md) · [Anforderungsregister](FEATURE_REGISTRY.md) · [HTML-Register herunterladen und lokal öffnen](Anforderungsregister.html)
+[Dokumentation](docs/README.md) · [Ordner und Quellcode](docs/Entwicklung/Einstieg.md#welcher-ordner-hat-welche-aufgabe) · [Windows-Build](BUILD_WINDOWS.md) · [Tests](TESTING.md) · [Anforderungsregister](FEATURE_REGISTRY.md) · [HTML-Register herunterladen und lokal öffnen](Anforderungsregister.html)

@@ -2,6 +2,134 @@
 
 [Projektstand](../../PROJECT_STATUS.md) · [Dateiverzeichnis](Dateien.tsv) · [Architektur](../../ARCHITECTURE.md) · [Testablauf](../../TESTING.md) · [Dokumentation](../README.md)
 
+## Welcher Ordner hat welche Aufgabe?
+
+Für das Spiel sind drei Stellen besonders wichtig. [Core](../../native/Core) berechnet Grundwerte wie die Erntemenge. [TalCore](../../native/TalCore) prüft, welche Arbeit auf diesem Hof möglich ist, und verbucht die Ernte. [Tal](../../native/Tal) nimmt den Klick entgegen und zeigt die Wirkung. In Godot öffnest du [project.godot](../../native/Tal/project.godot).
+
+| Wenn du … | Fang hier an |
+| --- | --- |
+| wissen willst, was du spielen kannst | [Spielumfang von A bis Z](../../SPIELUMFANG.md) und [Spieltipps](../Weitental2/SPIELTIPPS.md) |
+| einen falschen Preis untersuchst | [Handelsregeln](../../native/Core/Trading.cs), [Preiswege](../../native/TalCore/PriceRoutes.cs) und [Preisproben](../../native/TalTests/PriceTests.cs) |
+| die lokale KI verstehen willst | [Modulverzeichnis](../../native/TalCore/BloomModules.psv), [Modellzugriff](../../native/TalCore/LocalReasoning.cs) und [Modellprüfungen](KI-Pruefungen.md) |
+| den nächsten Entwicklungsschritt suchst | [Projektstand](../../PROJECT_STATUS.md), [Roadmap](../../ROADMAP.md) und [Anforderungsregister](../../Anforderungsregister.html) |
+| eine einzelne Datei suchst | [Dateiverzeichnis](Dateien.tsv) oder die [lokale Quellansicht](#den-ersten-arbeitstag-beginnen) |
+
+Die Pfade beginnen im Projektstamm. Dort stehen auch die [Projektregeln](../../AGENTS.md), der [Entwicklungsstandard](../../DEVELOPMENT_STANDARDS.md), die [Bauanleitung für Windows](../../BUILD_WINDOWS.md) und die [Prüfbefehle](../../TESTING.md).
+
+### Spiel und Simulation
+
+| Ordner | Aufgabe |
+| --- | --- |
+| [`native`](../../native) | Das native Spiel, seine C#-Bibliotheken, Tests und Werkzeuge. Directory.Build.props legt gemeinsame Einstellungen für die .NET-Projekte fest. |
+| [`native/Core`](../../native/Core) | Grundregeln für den Hof. Planting.cs berechnet die Aussaat, Cultivation.cs Wachstum und Ertrag, Trading.cs den Handel und Euro.cs die Geldbeträge. catalog.json enthält Grunddaten. |
+| [`native/TalCore`](../../native/TalCore) | Verbindet die Grundregeln mit dem konkreten Hof. Hier laufen Zeit, Wetter, Personal, Wege, Lager, Bau, Dorf, Verträge und Buchungen zusammen. ValleyStore.cs speichert und lädt Höfe. Hier liegen auch die Entscheidungsregeln von Bloom Intelligence. |
+| [`native/TalCore/Flora`](../../native/TalCore/Flora) | Botanische Fachdaten. Kulturen.json enthält Kulturprofile. Namen, Pflanzengruppen, Mechaniken und Belege sind in getrennten Tabellen miteinander verknüpft. |
+| [`native/TalCore/Inhalte`](../../native/TalCore/Inhalte) | Maschinenlesbare Inhaltskataloge für das Spiel, etwa Saatgut, Berufe, Baustoffe und Rezepte. Tal.Core.csproj bettet die JSON-Dateien ein. Eine Katalogkarte allein belegt noch keine spielbare Funktion. |
+| [`native/TalCore/Klang`](../../native/TalCore/Klang) | Erzeugt Musik und Geräusche aus Code. Songbook.cs enthält Stücke, Foley.cs die Geräuschgestaltung und Synth.cs die Klangerzeugung. |
+| [`native/Tal`](../../native/Tal) | Das in Godot zu öffnende Projekt. project.godot startet die Anwendung. Main.cs verbindet die Spielwelt mit Eingaben, Kamera, 3D-Darstellung, Fenstern und Ton. Hier stehen auch Prüfungen, die den echten Bedienweg benötigen. |
+| [`native/Licenses`](../../native/Licenses) | Lizenztexte und Hinweise zu Godot, .NET, Schriften und Poly Haven für die Weitergabe des Spiels. |
+
+### Grafik und Modelle
+
+Die unten einzeln aufgeführten Modelle unter `native/Tal/Haven/` haben jeweils eigene Materialbilder. Öffne den jeweiligen Ordner über den Modellnamen oder gehe mit „Texturen“ direkt zu den Bildern.
+
+| Ordner | Aufgabe |
+| --- | --- |
+| [`native/Tal/Art`](../../native/Tal/Art) | Schriften, Symbole für Menüs und Werkzeuge sowie Gartenformen.bpm mit den für das Spiel vorbereiteten Pflanzenformen. |
+| [`native/Tal/Surfaces`](../../native/Tal/Surfaces) | Gemeinsam verwendete Oberflächenbilder, etwa für Erde, Gras, Rinde und Wege. Farb-, Normalen- und Rauheitskarten bestimmen, wie das Material im Licht aussieht. |
+| [`native/Tal/Haven`](../../native/Tal/Haven) | Übernommene Poly-Haven-Modelle und Himmelsbilder. Katalog.psv ordnet Bilder und Modelle ihrem Einsatzort, ihrer Quelle und Lizenz zu. |
+| [`Sky`](../../native/Tal/Haven/Sky) | HDR-Himmelsbilder für klare, teilweise bewölkte und bedeckte Umgebungen. Die Wetterberechnung liegt im Spielkern. |
+| [`barrel_03`](../../native/Tal/Haven/barrel_03) · [Texturen](../../native/Tal/Haven/barrel_03/textures) | 3D-Modell „Fass“ für die Darstellung im Lagerregal. Die Modelldatei verweist auf die Bilder im eigenen Texturordner. |
+| [`fern_02`](../../native/Tal/Haven/fern_02) · [Texturen](../../native/Tal/Haven/fern_02/textures) | 3D-Modell „Farn“ für die Darstellung unter Bäumen und am Wasser. Die Modelldatei verweist auf die Bilder im eigenen Texturordner. |
+| [`garden_hose_wall_mounted_01`](../../native/Tal/Haven/garden_hose_wall_mounted_01) · [Texturen](../../native/Tal/Haven/garden_hose_wall_mounted_01/textures) | 3D-Modell „Wandschlauch“ für die Darstellung außen an der Lagerhalle. Die Modelldatei verweist auf die Bilder im eigenen Texturordner. |
+| [`planter_pot_clay`](../../native/Tal/Haven/planter_pot_clay) · [Texturen](../../native/Tal/Haven/planter_pot_clay/textures) | 3D-Modell „Tontopf“ für die Darstellung im Verkaufsbereich und im Garten. Die Modelldatei verweist auf die Bilder im eigenen Texturordner. |
+| [`rusted_spade_01`](../../native/Tal/Haven/rusted_spade_01) · [Texturen](../../native/Tal/Haven/rusted_spade_01/textures) | 3D-Modell „Spaten“ für die Darstellung im Werkzeugregal und beim Einkauf. Die Modelldatei verweist auf die Bilder im eigenen Texturordner. |
+| [`watering_can_metal_01`](../../native/Tal/Haven/watering_can_metal_01) · [Texturen](../../native/Tal/Haven/watering_can_metal_01/textures) | 3D-Modell „Metallgießkanne“ für die Darstellung an der Ausgabe. Die Modelldatei verweist auf die Bilder im eigenen Texturordner. |
+| [`wooden_crate_01`](../../native/Tal/Haven/wooden_crate_01) · [Texturen](../../native/Tal/Haven/wooden_crate_01/textures) | 3D-Modell „Holzkiste“ für die Darstellung im Lagerregal. Die Modelldatei verweist auf die Bilder im eigenen Texturordner. |
+
+### Prüfungen und Werkzeuge
+
+| Ordner | Aufgabe |
+| --- | --- |
+| [`native/Checks`](../../native/Checks) | Eigenes Prüfprogramm für die Grundregeln von Bloom.Core. Liest ältere Referenzhöfe und prüft unter anderem die Vergleichbarkeit der Ergebnisse. |
+| [`native/TalTests`](../../native/TalTests) | Automatische Tests der Hofsimulation, Spielstandkompatibilität und Abläufe. Build-Weitental.ps1 erstellt das Windows-Paket, Test-Weitental.ps1 prüft es und Start-Modell.ps1 richtet den optionalen Modelldienst ein. |
+| [`native/TalTests/Fixtures`](../../native/TalTests/Fixtures) | Fest definierte Testhöfe für Laden, Speichern, Migration und unterbrochene Tätigkeiten wie Aussaat, Ernte oder Marktweg. Diese Dateien sind reproduzierbare Testeingaben. |
+| [`native/Tools`](../../native/Tools) | Werkzeuge für Wartung und Qualität. arbeitsplan.py findet betroffene Anforderungen, registry.py erzeugt das Register, quellblick.py erschließt die Quellen und einzelnachweis.sh protokolliert einen Prüflauf. |
+| [`native/Tools/Anbauprobe`](../../native/Tools/Anbauprobe) | Misst einen Wachstumsschritt an künstlich vorbereiteten Beetbeständen verschiedener Größe. Wege und 3D-Darstellung bleiben dabei außen vor. |
+| [`native/Tools/Betriebsvergleich`](../../native/Tools/Betriebsvergleich) | Bereitet Vergleichsdaten von Höfen auf und erzeugt den interaktiven Betriebsvergleich in der Dokumentation. Enthält dessen Darstellung und Tests. |
+| [`native/Tools/Blender`](../../native/Tools/Blender) | Bearbeitbare 3D-Quelle Gartenformen.blend und Python-Werkzeug für Pflanzenformen. Die für Godot aufbereiteten Daten liegen unter Tal/Art. |
+| [`native/Tools/Klangprobe`](../../native/Tools/Klangprobe) | Erzeugt getrennte Hörproben und misst Pegel und Dauer einzelner Stücke, Klangschichten und Umgebungsgeräusche. |
+| [`native/Tools/Langzeit`](../../native/Tools/Langzeit) | Simuliert einen kleinen Hof mit einem Beet über viele Spieljahre, wahlweise mit Wasserprobe. Der Lauf erlaubt Aussagen zu diesem Hof, eine große Welt mit vielen Betrieben braucht eigene Messungen. |
+| [`native/Tools/Lieferprobe`](../../native/Tools/Lieferprobe) | Misst, wie schnell die Lieferplanung unterschiedlich große Warenmengen verarbeitet. Die Probe nutzt dafür die reguläre Planungslogik ohne Grafik. |
+| [`native/Tools/Methoden`](../../native/Tools/Methoden) | Analysiert den C#-Code mit Roslyn. Erfasst Methoden, Struktur und Codezeilen und unterstützt den Vergleich verschobener oder geänderter Funktionen. |
+| [`native/Tools/Methoden/Referenzen`](../../native/Tools/Methoden/Referenzen) | Vergleichstabellen für bekannte Änderungen an Methoden, Datentypen und Prüfungen. Sie helfen, Umbenennungen und Verschiebungen von echten Funktionsverlusten zu unterscheiden. |
+| [`native/Tools/Teichlabor`](../../native/Tools/Teichlabor) | Vergleicht Fischteiche mit verschiedenen Aufteilungen und Schilf bei gleichen Ausgangsbedingungen, Wetter und Investitionsmitteln. |
+| [`native/Tools/Wegprobe`](../../native/Tools/Wegprobe) | Prüft die Wegfindung mit festgelegten Höfen und Referenzstrecken. Vergleichstabellen machen geänderte Wege nachvollziehbar. |
+| [`tests`](../../tests) | Gemeinsame Testdaten für die Kompatibilität der Grundsimulation. Der ausführbare Prüfcode liegt in native/Checks. |
+| [`tests/fixtures`](../../tests/fixtures) | Drei ältere Referenzstände als JSON oder .bloom. Bloom.Checks kopiert sie zur Ausführung in sein Ausgabeverzeichnis. |
+
+### Browser und Vorschau
+
+| Ordner | Aufgabe |
+| --- | --- |
+| [`vorschau`](../../vorschau) | Die im Browser spielbare Vorschau. build.py bereitet dafür eine eigene Kopie der benötigten Quellen vor, baut WebAssembly und führt die Webtests aus. |
+| [`vorschau/app`](../../vorschau/app) | C#-Anbindung für den Browser. Program.cs stellt der Weboberfläche ausgewählte Funktionen des gemeinsamen Hofkerns über WebAssembly bereit. |
+| [`vorschau/browser`](../../vorschau/browser) | Prüft Vorschau und Quellblick im Browser. Die Paketdateien legen die dafür benötigten JavaScript-Abhängigkeiten fest. |
+| [`vorschau/export`](../../vorschau/export) | Hilfen für den Export von 3D-Modellen und die Textverarbeitung in der Browserfassung. |
+| [`vorschau/tests`](../../vorschau/tests) | Automatisierte JavaScript-Tests für Bedienfolgen und das Zusammenspiel von Weboberfläche und Spielkern. |
+| [`vorschau/web`](../../vorschau/web) | Sichtbare Browseroberfläche mit HTML, CSS, Schriften und JavaScript. scene.js zeichnet die Szene, live.js verbindet sie mit den Spielaktionen. |
+
+### Konzepte und Register
+
+| Ordner | Aufgabe |
+| --- | --- |
+| [`docs`](../../docs) | Fachliche Aufträge, Konzepte, Spielhilfen, Entwicklerwissen und Nachweise. README.md führt nach Themen zu den passenden Quellen. |
+| [`docs/BloomContent`](../../docs/BloomContent) | Fachrahmen, Quellen und lesbare Übersichten der Inhaltskataloge. Hier lässt sich nachschlagen, wie ein Eintrag eingeordnet und geprüft wird. |
+| [`docs/Entwicklung`](../../docs/Entwicklung) | Arbeitsanleitungen für Code, Architektur, Katalogpflege, Gestaltung, KI, Spielstände und Hofleben. Dateien.tsv ordnet jede versionierte Datei ihrer Aufgabe zu. |
+| [`docs/Hofgarten`](../../docs/Hofgarten) | Verbindliche Quellen des Anforderungsregisters. Anforderungen.psv und Funktionen.psv beschreiben Ziele und Umfang, Prioritaeten.psv die Reihenfolge, KI.psv die Modellanbindung und Nachweise.psv sowie Pruefstand.json die Prüfgrundlage. |
+| [`docs/Hofgarten/Archiv`](../../docs/Hofgarten/Archiv) | Festgehaltene Registerentscheidungen und Vergleichsdaten für die Rückverfolgung älterer Anforderungen. Aktuelle Änderungen gehören in die Registerquellen eine Ebene höher. |
+| [`docs/Weitental2`](../../docs/Weitental2) | Master-Konzept, Regeln für Bedienung und Grafik, Botanik, Spieltipps und technische Prüfdokumentation der 3D-Fassung. |
+| [`docs/Weitental2/Freigaben`](../../docs/Weitental2/Freigaben) | Prüfnachweise der Windows-Ausgaben mit Quellstand, GitHub-Prüflauf, Größe und Prüfsumme. Die herunterladbaren Pakete liegen bei den GitHub Releases. |
+| [`docs/vision`](../../docs/vision) | Grafische Zielvorlage für die Benutzeroberfläche. Sie dient als Gestaltungsreferenz, den tatsächlichen Bildschirm zeichnet Godot. |
+
+### Referenzdaten und Messungen
+
+| Ordner | Aufgabe |
+| --- | --- |
+| [`docs/Weitental2/Tests18`](../../docs/Weitental2/Tests18) | Referenzprotokolle zu Anbau, Dorf, Buchungen und Leistung. Sie liefern feste Vergleichswerte für wiederholbare Prüfungen. |
+| [`docs/Weitental2/Tests18/Laufzeiten`](../../docs/Weitental2/Tests18/Laufzeiten) | Messreihen für einzelne Spieljahre. Sie helfen, die Entwicklung des Zeitbedarfs über längere Spielverläufe zu vergleichen. |
+| [`docs/Weitental2/Tests18/Messung`](../../docs/Weitental2/Tests18/Messung) | Daten zur Prüfabdeckung, Bildkontrolle, Lieferplanung und weiteren Vorher-Nachher-Vergleichen. |
+| [`docs/Weitental2/Tests18/Messung/Parallel`](../../docs/Weitental2/Tests18/Messung/Parallel) | Zwei getrennte Messprofile für den Vergleich paralleler Läufe. |
+| [`docs/Weitental2/Tests18/Von0217`](../../docs/Weitental2/Tests18/Von0217) | Datei-, Daten- und Methodenvergleich mit dem Referenzstand 0.2.0.17 für die Kontrolle des Funktionsbestands. |
+| [`docs/Weitental2/Tests19`](../../docs/Weitental2/Tests19) | Sammelt Messdaten zum Laden, zu Szenenwechseln und zur Bilddarstellung. Die Daten stehen im Unterordner Messung. |
+| [`docs/Weitental2/Tests19/Messung`](../../docs/Weitental2/Tests19/Messung) | Bildvergleiche, Lade- und Wechselprotokolle sowie Tabellen zur Prüfabdeckung. |
+| [`docs/Weitental2/Tests19/Messung/Mittel100`](../../docs/Weitental2/Tests19/Messung/Mittel100) | Sechs Messprofile für Start, Garten, Dorf, Region, Ufer und Abend. Gleiche Szenen lassen sich getrennt vergleichen. |
+| [`docs/Weitental2/Tests23`](../../docs/Weitental2/Tests23) | Referenzhöfe für den Wiedereinstieg an verschiedenen Stationen des Einkaufs und Transports. |
+| [`docs/Weitental2/Tests23/Alt022`](../../docs/Weitental2/Tests23/Alt022) | Sieben gespeicherte Zwischenstände aus 0.2.0.22, etwa an der Kasse, während der Fahrt und beim Entladen. |
+| [`docs/Weitental2/Tests29`](../../docs/Weitental2/Tests29) | Prüfdaten zur Übernahme des eingerichteten Schaugartens. |
+| [`docs/Weitental2/Tests29/Referenz28`](../../docs/Weitental2/Tests29/Referenz28) | Schaugarten.bloomtal als festgelegter Referenzhof aus 0.2.0.28 für Kompatibilitätsprüfungen. |
+| [`docs/Weitental2/Tests31`](../../docs/Weitental2/Tests31) | Protokolle der automatischen Prüfläufe, darunter die Linux-Prüfung für 1.4.0.0. Welcher Lauf maßgeblich ist, steht in docs/Hofgarten/Pruefstand.json. |
+| [`docs/Weitental2/Tests31/Messung`](../../docs/Weitental2/Tests31/Messung) | Vergleich von Bildzeiten und Rückkehr in sechs Ansichten bei gleichem Hofzustand und gleicher Kamera. |
+| [`docs/Weitental2/Tests31/Natur`](../../docs/Weitental2/Tests31/Natur) | Vergleichsdaten und Laufprotokolle zu Naturdarstellung, Licht, Kameras und Leistung. |
+
+### GitHub und Archiv
+
+| Ordner | Aufgabe |
+| --- | --- |
+| [`.github`](../../.github) | Projektkonfiguration für GitHub. Die ausführbaren Automatisierungen stehen unter workflows. |
+| [`.github/workflows`](../../.github/workflows) | GitHub Actions. pruefung.yml prüft Änderungen unter Linux, Windows und im Browser. windows-paket.yml automatisiert den Windows-Paketbau. |
+| [`Historie`](../../Historie) | Git-Archiv, Zuordnung der ursprünglichen Quellstände und Anleitung zur Wiederherstellung. Diese Dateien halten den Anschluss an die frühere Projektgeschichte nachvollziehbar. |
+| [`Historie/Dokumentation`](../../Historie/Dokumentation) | Wegweiser zu festgehaltenen Anleitungen und früheren Spielprojekten, die für gezielte Vergleiche gebraucht werden. |
+
+### Was entsteht erst auf deinem Rechner?
+
+- **`.git/`** enthält den lokalen Git-Verlauf und die Verweise auf Branches und Tags. **`.github/`** enthält die gemeinsam eingecheckten Einstellungen für GitHub.
+- **`bin/` und `obj/`** entstehen beim Übersetzen der .NET-Projekte. Godot legt importierte Ressourcen und Zwischendaten unter **`native/Tal/.godot/`** ab. Die neben den Quellen eingecheckten `.uid`- und `.import`-Dateien gehören dagegen zum Projekt.
+- **`dist/`** dient lokalen Ausgaben wie `Quellblick.html`. **`node_modules/`** enthält installierte JavaScript-Abhängigkeiten, **`__pycache__/`** den Python-Cache.
+- **`user://Welten`** ist der Spielstandordner im Benutzerdatenbereich von Godot. Deine eigenen Höfe und die optionalen `.gguf`-Modelle bleiben außerhalb des Git-Bestands. Die mitgelieferten Testhöfe dienen ausschließlich der Wiederholbarkeit von Prüfungen.
+
+[Zurück zur Dokumentation](../README.md) · [Eine bestimmte Datei finden](Dateien.tsv)
+
 ## Zu einer Aufgabe springen
 
 Mit `python3 -B native/Tools/arbeitsplan.py --fokus BP-066.05` siehst du den Spielweg, den offenen Abnahmeschritt und die zugeordneten Dateien mit Methoden und Proben. Für eine geplante Funktion wie BP-035.54 bleibt der Bereich mit Spielcode leer. Die Angaben kommen aus den [Teilfunktionen](../Hofgarten/Funktionen.psv) und [Nachweisen](../Hofgarten/Nachweise.psv).

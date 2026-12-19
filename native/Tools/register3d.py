@@ -343,6 +343,9 @@ EVIDENCE.update(Reiterspiel="Reiter für Karte, Fachmarkt, Hofkasse und Gerät, 
 LOG.update(Schirmkern="Gartenschirm-Linux",Schirmspiel="Gartenschirm-Linux")  # ↳ Bindet neue Nachweise an diesen Lauf.
 PROBE_TYPES.update(Schirmkern="Kern",Schirmspiel="Spiel")  # ↳ Trennt Fachregeln und Bedienung.
 EVIDENCE.update(Schirmkern="Schirmfarben, Gießkanne, abgebrochenes Gebot und Widerruf einer Gartenberatung",Schirmspiel="Stoff und Mast an zwei Terrassen sowie Wunschpreis, Gebot und Erlös je Gespräch")  # ↳ Beschreibt die belegten Fälle.
+LOG.update(Nachpruefungkern="Freigabe-1.4b-Linux",Nachpruefungspiel="Freigabe-1.4b-Linux")  # ↳ Bindet neue Nachweise an diesen Lauf.
+PROBE_TYPES.update(Nachpruefungkern="Kern",Nachpruefungspiel="Spiel")  # ↳ Trennt Fachregeln und Bedienung.
+EVIDENCE.update(Nachpruefungkern="Spielstände, Schicht, Versicherung, Vertragsstrafe, Rückgabe und Modellgrenzen",Nachpruefungspiel="Kassenstand, Stornierung, Gerätewechsel und Tastaturfokus")  # ↳ Beschreibt die belegten Fälle.
 LOG.update(Schutzkern="Hofschutz-Linux",Schutzspiel="Hofschutz-Linux")  # ↳ Bindet die ergänzenden Gegenproben an den vollständigen Lauf.
 PROBE_TYPES.update(Schutzkern="Kern",Schutzspiel="Spiel")  # ↳ Trennt Berechnung und Anzeige.
 EVIDENCE.update(Schutzkern="Dienstende, Überangebot, Lieferware, Saatplan und Hofrat",Schutzspiel="Pflanzenakte ohne Messwerte")  # ↳ Benennt die geprüften Abläufe.

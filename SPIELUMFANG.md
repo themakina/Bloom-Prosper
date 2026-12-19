@@ -381,7 +381,7 @@ Markiere mehrere reife Beete und vergleiche unter U → Gartenroute die Ladungen
 
 **[Ernteversicherung](docs/Weitental2/SPIELTIPPS.md#was-tun-wenn-es-lange-nicht-regnet)** · Hofkasse
 
-Unter J → Hofkasse → Versicherung → Schadensbelege kannst du die letzten acht Fälle nachschlagen. Schließe unter „Police“ vor der Aussaat im Freiland die Police ab, solange weder trockene noch nasse Tage herrschen. Du zahlst für wachsende Beete jede Nacht Beiträge. Bei der Ernte ersetzt die Police 70 % des belegten Mengen- und Güteschadens durch Trockenheit oder Fäulnis infolge von Staunässe zum Grundpreis der Ware.
+Unter J → Hofkasse → Versicherung → Schadensbelege kannst du die letzten acht Fälle nachschlagen. Schließe unter „Police“ vor der Aussaat im Freiland die Police ab, solange weder trockene noch nasse Tage herrschen. Du zahlst für wachsende Beete jede Nacht Beiträge. Bei der Ernte ersetzt die Police 70 % des belegten Mengen- und Güteschadens durch Trockenheit oder Fäulnis infolge von Staunässe zum Grundpreis der Ware. Bei mehreren Erntefahrten rechnet die Versicherung die gesamte Runde mit dem letzten Korb ab.
 
 **[Essen am Haus](docs/Weitental2/SPIELTIPPS.md#den-tag-planen)** · Bedienung
 
@@ -597,11 +597,11 @@ Drücke G und kaufe eine angrenzende Fläche von 576 m². Nach dem ersten Zukauf
 
 **[Hof kopieren](WEITENTAL.md#den-hof-später-weiterspielen)** · Spielstart
 
-Öffne F2 und wähle auf einem freien Platz Hier weiterspielen. Damit kopierst du den laufenden Hof und spielst direkt auf dem neuen Platz weiter. Der bisherige Speicherplatz bleibt erhalten.
+Öffne F2 und wähle auf einem freien Platz Hier weiterspielen. Damit kopierst du den laufenden Hof und spielst direkt auf dem neuen Platz weiter. Der bisherige Speicherplatz bleibt erhalten. Die Kopie enthält auch die jüngsten Hinweise und ihren Lesestand.
 
 **[Hof wechseln, neu laden oder löschen](WEITENTAL.md#den-hof-später-weiterspielen)** · Spielstart
 
-Wähle unter F2 einen anderen belegten Platz und Laden, um nach dem Speichern des bisherigen Hofs zu wechseln. Mit F9 lädst du den aktiven Stand nach Rückfrage neu und verwirfst Änderungen seit dem letzten Speichern. Mit Löschen und Dauerhaft löschen entfernst du den gewählten Spielstand samt Sicherung.
+Wähle unter F2 einen anderen belegten Platz und Laden, um nach dem Speichern des bisherigen Hofs zu wechseln. Mit F9 lädst du den aktiven Stand nach Rückfrage neu und verwirfst Änderungen seit dem letzten Speichern. Mit Löschen und Dauerhaft löschen entfernst du den gewählten Spielstand samt Sicherung. Hat sich der Platz inzwischen in einem zweiten Fenster geändert, prüfe die Auswahl erneut.
 
 **[Hofchronik](docs/Weitental2/SPIELTIPPS.md#hofchronik-ansehen-und-stammkunden)** · Dorfleben
 
@@ -693,11 +693,11 @@ Verschiebe die Ansicht mit W, A, S und D, drehe sie mit Q und E und neige sie mi
 
 **[Kasse und Beleg](WEITENTAL.md#im-fachmarkt-einkaufen)** · Einkauf
 
-Gehe zur Kasse und achte bei einer Warteschlange auf die gelben Bodenmarkierungen. Deine Figur rückt von selbst vor. Prüfe den Gesamtpreis und bestätige den Einkauf, damit die Ware an der Ausgabe bereitsteht und du einen Beleg erhältst.
+Gehe zur Kasse und achte bei einer Warteschlange auf die gelben Bodenmarkierungen. Deine Figur rückt von selbst vor. Prüfe den Gesamtpreis und bestätige den Einkauf, damit die Ware an der Ausgabe bereitsteht und du einen Beleg erhältst. Mit „Beleg als neue Liste öffnen“ übernimmst du auch große Vorbestellmengen. Übersteigt der Bedarf den Regalbestand, prüfe die Vorbestellung am Artikel.
 
 **[Kassenprognose](docs/Weitental2/SPIELTIPPS.md#was-verdient-der-hof)** · Betriebsrechnung
 
-Vergleiche für sieben Tage die Kasse ohne Verkäufe mit dem möglichen Verlauf bei Verkauf von Lagerware und Ernten. Löhne, Kreditraten und Kühlstrom fließen ein. Ein drohender Engpass nennt den betroffenen Abend.
+Vergleiche für sieben Tage die Kasse ohne Verkäufe mit dem möglichen Verlauf bei Verkauf von Lagerware und Ernten. Löhne, Kreditraten und Kühlstrom fließen ein. Ein drohender Engpass nennt den betroffenen Abend. Für die heutige Abholung berücksichtigt die Prognose eine mögliche Vertragsstrafe vor der Rate. Mögliche Vertragserlöse bleiben offen.
 
 **[Kiesweg oder Pflasterweg anlegen](docs/Weitental2/SPIELTIPPS.md#welcher-weg-passt-zu-meinem-hof)** · Gestaltung
 
@@ -1265,7 +1265,7 @@ Lass mit eingeschalteter Verwilderung und Ausbreitung einen Teil deiner Wiese ne
 
 **[Vorbestellung beim Lieferanten](docs/Weitental2/SPIELTIPPS.md#einkauf-und-lieferung)** · Einkauf
 
-Stelle im Katalog eine höhere Menge als den Regalbestand ein und prüfe den Liefertag vor der Bestellung. Du kannst bis zu drei verschiedene Artikel gleichzeitig vorbestellen, Werkzeuge sind ausgenommen. Bezahle abholbereite Ware unter Vorbestellungen zum Preis vom Bestelltag oder streiche die Vorbestellung kostenlos.
+Stelle im Katalog eine höhere Menge als den Regalbestand ein und prüfe den Liefertag vor der Bestellung. Du kannst bis zu drei verschiedene Artikel gleichzeitig vorbestellen, Werkzeuge sind ausgenommen. Bezahle abholbereite Ware unter Vorbestellungen zum Preis vom Bestelltag oder streiche die Vorbestellung kostenlos. Du kannst eine weitere Vorbestellung auch streichen, während ein bezahlter Einkauf auf Abholung wartet.
 
 **[Vorrang für Arbeiten](docs/Weitental2/SPIELTIPPS.md#vorrang-der-arbeit)** · Personal
 
