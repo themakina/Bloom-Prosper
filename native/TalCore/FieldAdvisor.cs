@@ -65,7 +65,13 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
 {  // ↳ Beginn von BloomHub
     readonly Dictionary<string,(ActionSpec Spec,int Minute)> queue=[];  // ↳ Initialisiert queue mit []
     readonly Dictionary<string,(int At,string Text)> notices=[];  // ↳ Initialisiert notices mit []
-    internal void ClearAdvice(){queue.Clear();notices.Clear();}  // ↳ Definiert die Aktion ClearAdvice
+    CancellationTokenSource? adviceRights;  // ↳ Alle lokalen Anfragen dieses Hofs teilen die Freigabe der aktuellen Einstellungsrevision.
+    internal void ClearAdvice(){  // ↳ Eine geänderte Moduleinstellung entwertet die bisherigen Tickets des Hofs.
+        queue.Clear();notices.Clear();  // ↳ Entfernt die ausstehenden Hinweise der bisherigen Einstellung.
+        using var previous=adviceRights;  // ↳ Gibt die alte Quelle nach der Benachrichtigung wieder frei.
+        adviceRights=null;  // ↳ Nur eine neue Anfrage kann eine frische Freigabe erhalten.
+        previous?.Cancel();  // ↳ Stoppt laufende Anfragen und nimmt wartende Fragen vor dem Versand zurück.
+    }  // ↳ Ende des Widerrufs.
     public int Queued=>queue.Count;  // ↳ Queued liefert queue.Count
     int Minute=>unchecked(world.F.Day*1440+(int)world.F.Minutes);  // ↳ Minute liefert unchecked(world.F.Day*1440+(int)world.F…
     internal void Schedule(ActionSpec s,WorldEvent e,ModulePolicy p){  // ↳ Definiert die Aktion Schedule

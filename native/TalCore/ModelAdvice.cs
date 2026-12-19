@@ -59,8 +59,12 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
         // Conservative bound on payload bytes in addition to the server's context limit.
         if(Encoding.UTF8.GetByteCount(context)>budget*2)  // ↳ Liefert Task.FromResult(native with{Kind=ReplyKind…, falls Encoding.UTF8.GetByteCount(context…
             return Task.FromResult(native with{Kind=ReplyKind.Budget,Reason="Auftrag größer als das Rechenbudget"});  // ↳ Liefert Task.FromResult(native with{Kind=ReplyKind…
-        return (service??MindService.Shared).Enqueue(new(context,ids,budget,ticket.Spec.Priority,device){Action=ticket.Spec.Id,Brief=ticket.Spec.Brief},  // ↳ Liefert (service??MindService.Shared).Enqueue(new…
-            Session,input.Actor,native,token,timing:timing);  // ↳ Übergibt Session
+        return Send((adviceRights??=new()).Token);  // ↳ Bindet nur tatsächliche Anfragen an die gerade gültige Freigabe.
+        async Task<MindAnswer> Send(CancellationToken rights){  // ↳ Reicht die gemeinsam geprüfte Anfrage ohne Zugriff auf den Hof im Hintergrund weiter.
+            using var stop=CancellationTokenSource.CreateLinkedTokenSource(token,rights);  // ↳ Sowohl das Fenster als auch der Hof können die Anfrage einzeln zurücknehmen.
+            return await (service??MindService.Shared).Enqueue(new(context,ids,budget,ticket.Spec.Priority,device){Action=ticket.Spec.Id,Brief=ticket.Spec.Brief},  // ↳ Behält die geprüften Wahlmöglichkeiten und die Priorität bei.
+                Session,input.Actor,native,stop.Token,timing:timing).ConfigureAwait(false);  // ↳ Löst nach jedem Abschluss beide Abbruchbindungen ohne Warten auf das nächste Bild.
+        }  // ↳ Ende des Auftrags mit widerruflicher Freigabe.
     }  // ↳ Ende von AskLocal
     public Result ApplyAnswer(BloomTicket ticket,MindAnswer answer){  // ↳ Definiert ApplyAnswer mit Rückgabetyp Result
         if(answer.Session!=Session||answer.State!=ticket.Seal||answer.Ticket!=ticket.Code||answer.Kind==ReplyKind.Stale||  // ↳ Liefert Result.No("Fremde oder veraltete Antwort."…, falls answer.Session!=Session||answer.State!…
