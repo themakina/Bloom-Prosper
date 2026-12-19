@@ -433,6 +433,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(watering.Count<offered.Count(j=>CanJob(j.Tool)))watering.Clear();  // ↳ Leert watering, falls watering.Count<offered.Count(j=>CanJob(j…
         int kept=w.Body.Jobs.Count;  // ↳ Bereits vergebene Arbeit bleibt vor der versuchsweise geplanten Gießfolge stehen.
         foreach(var job in watering){  // ↳ Jede weitere Zusage hängt auch vom Weg der vorherigen ab.
+            if(job.Tool=="water"&&(job.PourLeft>0||job.DoseLitres>S.Water.LitresPerCan||WaterRequired(job)>S.Water.LitresPerCan)){  // ↳ Nur die Hofperson setzt große Gaben über mehrere Kannen fort.
+                Refuse("Begonnene Gießarbeiten und Mengen über einer Kanne bleiben bei dir.");break;  // ↳ Keine einzelne Kanne aus einer zusammengehörigen Gießfolge herauslösen.
+            }  // ↳ Vollständige Gaben bis zur Kannengröße wie bisher einzeln prüfen.
             var q=QuoteStaff(w,job);  // ↳ Noch keinen Arbeitsbeginn oder Wechsel der Kanne buchen.
             if(!q.Ok){Refuse(q.Reason);break;}  // ↳ Ein einziger Konflikt lässt die ganze Gießfolge beim Spieler.
             w.Body.Jobs.Add(job);  // ↳ Nur die Zeit- und Wegeplanung der nächsten Anfrage braucht den vorigen Schritt.
@@ -765,7 +768,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                        j!=new TaskOrder("sow",site.Door,site.Id,j.K){Density=j.Density,Line=j.Line,SeedUnits=j.SeedUnits}:  // ↳ Verknüpft die Teilausdrücke mit !=
                        j with{WaterTarget=null,DoseLitres=null}!=new TaskOrder(j.Tool,site.Door,site.Id))||  // ↳ Verknüpft die Teilausdrücke mit !=
                    j.Tool!="water"&&(j.WaterTarget!=null||j.DoseLitres!=null)||j.WaterTarget is <0 or >=100||  // ↳ Verknüpft die Teilausdrücke mit &&
-                   j.DoseLitres!=null&&(j.WaterTarget!=null||!Irrigation.ValidDose(j.DoseLitres)))return false;  // ↳ Verknüpft die Teilausdrücke mit &&
+                   j.DoseLitres!=null&&(j.WaterTarget!=null||j.DoseLitres>S.Water.LitresPerCan||  // ↳ Pro Personalauftrag höchstens eine Kanne zulassen.
+                       !Irrigation.ValidPour(j.DoseLitres,F.Find(j.Id))))return false;  // ↳ Die größere Einzeldosis setzt wie im Pflanzenrat ein großes Beet voraus.
                 if(Player.Jobs.Any(own=>SameWork(own,j.Tool,j.Id)))return false;  // ↳ Prüft wie bei der Vergabe auch eigene Belegungen am Beet und Baum sowie dieselbe Arbeit am Stall.
                 // One actor per bed or tree. At a stable each task has one actor.
                 if(site.Kind=="coop"||CoopJob(j.Tool)){  // ↳ Führt den Zweig aus, wenn site.Kind=="coop"||CoopJob(j.Tool)
