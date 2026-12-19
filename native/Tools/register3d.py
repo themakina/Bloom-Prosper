@@ -292,6 +292,10 @@ LOG.update(Erntekalender='Ernteplan-Linux')  # ↳ Bindet alle Erntetage an die 
 PROBE_TYPES.update(Erntekalender='Spiel')  # ↳ Ordnet die Sprünge aus dem Ernteplan der Spielprobe zu.
 EVIDENCE.update(Erntekalender='Erntetage im Hofbuch unter Linux')  # ↳ Kennzeichnet die Probe der Tagesmengen und der Bedienwege.
 
+LOG.update(Wurzelraum='Wurzelraum-Linux')  # ↳ Bindet die Wurzelprobe an den Spielstand mit der neuen Standortsuche.
+PROBE_TYPES.update(Wurzelraum='Spiel')  # ↳ Die Probe versetzt eine Pflanze in der geöffneten Spielwelt.
+EVIDENCE.update(Wurzelraum='Wurzelraum, Platzsuche und Wuchs bei Nährstoffmangel unter Linux')  # ↳ Unterscheidet den Vergleich der Paare von der bisherigen Positionsprobe.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

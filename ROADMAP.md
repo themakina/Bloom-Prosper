@@ -12,6 +12,8 @@ Seit 1.0.0.0 kannst du [Personal einstellen](docs/Weitental2/SPIELTIPPS.md#perso
 
 ## Nächste Ziele für Grafik und Spielgefühl
 
+Die [Wurzelringe](docs/Weitental2/SPIELTIPPS.md#wie-viel-platz-brauchen-die-wurzeln) in einem großen, schmalen Pinselbeet und an der Grenze zweier Kulturen ausprobieren. Lässt sich der gestrichelte Nachbarring auch am Rand gut erkennen? Kann man den Mindestabstand und den Platzbedarf bei Reife beim ersten Versuch unterscheiden?
+
 Den [Ernteplan](docs/Weitental2/SPIELTIPPS.md#wann-kann-ich-welches-beet-ernten) während einer Trockenperiode mit den tatsächlichen Ernten vergleichen. Anschließend die Lagerbelegung und Nachfrage für diese Tage prüfen.
 
 Den [Flug an Blüten](docs/Weitental2/SPIELTIPPS.md#was-trägt-der-wind-mit-sich) bei tiefer Kamera neben Dachüberständen und einzelnen Zierteilen sichten.

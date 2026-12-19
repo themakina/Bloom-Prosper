@@ -1,5 +1,15 @@
 # Spielregeln und Balance
 
+## Wurzelraum bei knapper Versorgung
+
+Im Entwicklungsstand wächst der Durchmesser der Wurzelzone von 70 % bis zur vollen Breite. Beim Wiederaustrieb bleibt sie ausgewachsen. Die volle Breite beträgt bei flachen, mittleren und tiefen Wurzeln 90 %, 85 % oder 80 % des engeren normalen Reihen- oder Pflanzabstands. Die Dichte ändert die Positionen, der Platzbedarf bleibt an die Kultur gebunden.
+
+Je Pflanze zählt die stärkste Überlappung mit einem lebenden Nachbarn derselben Aussaat. Für zwei gleich große Wurzelkörper mit dem Abstandsverhältnis x aus Abstand durch Durchmesser ergibt sich bei x unter 1 ein gemeinsamer Volumenanteil von 50 × (2 + x) × (1 − x)² Prozent. Die Rechnung rundet auf ganze Prozent. Die Ringe in der Karte zeigen die Ausdehnung von oben.
+
+Nur bei aktivem Nährstoffmangel vor der Reife erhöht eine sichtbare Überschneidung den Wachstumsdruck um 1 bis 16 Punkte, proportional zum gerundeten Anteil. Das beeinflusst Stress und Wuchs über die bestehende Nachtberechnung. Das Beet verbraucht seine Nährstoffe einmal. Die Platzsuche ist kostenlos.
+
+Beim [Radieschenpaar](docs/Weitental2/Tests31/Wurzelraum-Linux.txt) ergeben 28 cm Wurzelbreite und 16 cm Abstand 24 % Überlappung und bei Mangel vier zusätzliche Druckpunkte. Die [acht Vergleichsläufe](https://github.com/themakina/Bloom-Prosper/actions/runs/50489997702) mit je 12 Welten über 56 Tage stimmen in allen ausgegebenen Bilanzwerten mit dem [Ausgangsstand](https://github.com/themakina/Bloom-Prosper/actions/runs/50488442805) überein. Im normalen Lauf bleibt der erste Verkauf an Tag 4 und die Kasse am Jahresende bei 2.500,55 €.
+
 ## Seit 1.1.0.0 · Wie fühlt sich das erste Jahr an?
 
 Die Projektleitung hat am 17. Dezember 2026 einen Balance-Durchgang beauftragt: mehr Spaß, die Herausforderung bleibt, Maßstab sind andere Hofsimulationen. Der erste Schritt ist eine Messung, die jede spätere Änderung mit denselben Eingaben vergleicht.

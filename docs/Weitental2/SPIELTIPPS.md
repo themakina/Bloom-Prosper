@@ -169,6 +169,16 @@ Eine trockene Fläche speichert 2,5 l je m². Ein bereits feuchter Boden braucht
 
 Das freie Gestalten kostet keine zusätzliche Saat. Die Pflanze behält ihr Alter und ihre bisherigen Schäden. Wechselt sie in ein anderes Meterfeld, wirken dort Licht, Wind und Boden auf ihr weiteres Wachstum. Ihre Position bleibt bis zum Ende dieser Aussaat gespeichert. Erntereife und abgestorbene Pflanzen sowie Pflanzen im Gewächshaus lassen sich hier nicht versetzen.
 
+### Wie viel Platz brauchen die Wurzeln?
+
+**In Entwicklung auf main** · Wähle unter **Vegetation → Bestand** eine Pflanze und öffne **Versetzen**. Der Mindestabstand sagt dir, ob du den Platz benutzen kannst. Die Wurzeln brauchen beim Wachsen oft mehr Platz.
+
+- Der durchgezogene Ring am Kreuz gehört deiner Pflanze. Der gestrichelte Ring zeigt den nächsten lebenden Nachbarn derselben Aussaat. Beide Ringe zeigen den heutigen Stand.
+- **Geteilter Wurzelraum heute** vergleicht den bisherigen Platz links mit dem neuen Platz rechts. Bei **24 % → 0 %** teilt sich die Pflanze am alten Ort ungefähr ein Viertel ihres Wurzelraums mit dem nächsten Nachbarn. Am Ziel hat sie heute den ganzen Raum für sich.
+- Darunter siehst du, wie viel Platz die Pflanze bis zur Ernte brauchen wird. Ist es zu eng, wähle **Mehr Platz**. Die Suche beginnt am Kreuz. Du kannst den Vorschlag noch nachjustieren, mit **Zum bisherigen Platz** verwerfen oder mit **Platz übernehmen** bestätigen.
+
+Stehen die Pflanzen eng und fehlen Nährstoffe, wachsen sie langsamer. Versetze eine der beiden oder versorge das Beet mit Kompost. Bei ausreichender Versorgung und bei ausgeschalteter Nährstoffregel hat die Überschneidung keine Folgen. Bei mehreren Nachbarn zählt pro Pflanze die stärkste Überschneidung.
+
 **Wann kommen die nächsten Hülsen?** Bei Erbsen und Buschbohnen zeigt **Bestand** die Wachstumsphase und die nächste Ernte. Nach dem ersten Pflücken verschwinden die reifen Hülsen. Lass die Pflanzen stehen und gieße bei Bedarf. Der neue Austrieb bleibt am gewählten Platz. Nach der zweiten Ernte ist das Beet wieder frei.
 
 ### Wie helfe ich den Wildbienen?

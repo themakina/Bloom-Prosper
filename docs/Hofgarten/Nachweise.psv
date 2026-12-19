@@ -552,3 +552,5 @@ zuchtansehen31|TalCore/Breeding.cs|TalTests/BreedingTests.cs|Zuchtkern|OK ZÜCHT
 zuchtansehen3d31|Tal/SeedBankWindow.cs|Tal/BreedingChecks.cs|Zuchtspiel|OK ANSEHEN 3D ·|BreedingChecks
 rueckgabe31|TalCore/Returns.cs|TalTests/HallTests.cs|Rueckgabekern|OK RÜCKGABE ·|Returns
 rueckgabe3d31|Tal/CentrePanel.cs|Tal/HallChecks.cs|Rueckgabespiel|OK RÜCKGABE 3D ·|HallChecks
+
+wurzelraum31|TalCore/RootSpace.cs|Tal/RootSpaceChecks.cs|Wurzelraum|OK WURZELRAUM ·|RootSpaceChecks
