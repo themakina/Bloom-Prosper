@@ -112,6 +112,126 @@
       ],
       "source": "spiel",
       "description": "Luftdurchlässige, flexible Hülle. Begrenzter Druckschutz für empfindliche Ware."
+    },
+    {
+      "id": "stoff.rasengitter",
+      "name": "Rasengitterplatte",
+      "section": "Wegebau",
+      "links": [
+        "netz.path"
+      ],
+      "source": "handelstoffrasengitter",
+      "description": "Offene Kammern lassen sich begrünen. Belastbarkeit und Versickerung hängen vom Unterbau ab."
+    },
+    {
+      "id": "stoff.schindel",
+      "name": "Bitumenschindel",
+      "section": "Dachdeckung",
+      "links": [
+        "modul.dach"
+      ],
+      "source": "handelstoffschindel",
+      "description": "Überlappende Bahnen decken die Dachfläche. Neigung, Randanschlüsse und Verschnitt verändern den Bedarf."
+    },
+    {
+      "id": "stoff.teichvlies",
+      "name": "Teichvlies",
+      "section": "Teichbau",
+      "links": [
+        "netz.teichluft"
+      ],
+      "source": "handelstoffteichvlies",
+      "description": "Schutzlage unter der Teichfolie gegen spitze Steine. Sie ersetzt die wasserdichte Folie nicht."
+    },
+    {
+      "id": "stoff.maus",
+      "name": "Wühlmausgitter",
+      "section": "Hochbeet",
+      "links": [
+        "modul.beetkante"
+      ],
+      "source": "handelstoffmaus",
+      "description": "Engmaschiges Bodengitter für das Hochbeet. Offene Ränder lassen ungeschützte Zugänge."
+    },
+    {
+      "id": "stoff.sperre",
+      "name": "Wurzelsperre",
+      "section": "Einfassung",
+      "links": [
+        "modul.beetkante"
+      ],
+      "source": "handelstoffsperre",
+      "description": "Eine senkrechte Barriere begrenzt seitliche Ausläufer. Tiefe und Schließen der Naht hängen von der Pflanzenart ab."
+    },
+    {
+      "id": "stoff.folie",
+      "name": "Mulchfolie",
+      "section": "Bodenabdeckung",
+      "links": [
+        "mittel.mulch"
+      ],
+      "source": "handelstofffolie",
+      "description": "Die Abdeckung verändert Verdunstung und Bodentemperatur. Ausschnitte geben den Kulturpflanzen Platz."
+    },
+    {
+      "id": "stoff.jute",
+      "name": "Winterschutzjute",
+      "section": "Frostschutz",
+      "links": [
+        "schaden.frost"
+      ],
+      "source": "handelstoffjute",
+      "description": "Ein Gewebe um den Topf mindert Wind und starke Temperaturschwankungen. Es ersetzt keine frostfreie Überwinterung empfindlicher Arten."
+    },
+    {
+      "id": "stoff.matte",
+      "name": "Kapillarmatte",
+      "section": "Anzucht",
+      "links": [
+        "werk.anzuchtschale"
+      ],
+      "source": "handelstoffmatte",
+      "description": "Eine feuchte Unterlage versorgt Töpfe über deren Bodenöffnungen. Durchgehender Kontakt ist entscheidend."
+    },
+    {
+      "id": "stoff.steg",
+      "name": "Stegplatte",
+      "section": "Gewächshaus",
+      "links": [
+        "bau.glass"
+      ],
+      "source": "handelstoffsteg",
+      "description": "Luftkammern trennen die äußeren Plattenflächen. Lichtdurchlass, Dämmung und Plattendicke beeinflussen die Auswahl."
+    },
+    {
+      "id": "stoff.kokos",
+      "name": "Kokos-Mulchscheibe",
+      "section": "Kübelpflege",
+      "links": [
+        "mittel.mulch"
+      ],
+      "source": "handelstoffkokos",
+      "description": "Deckt die Topfoberfläche ab und lässt den Stamm frei. Die Feuchtigkeit unter der Scheibe kontrollieren."
+    },
+    {
+      "id": "stoff.boeschung",
+      "name": "Böschungsmatte aus Jute",
+      "section": "Erosionsschutz",
+      "links": [
+        "stoff.jute"
+      ],
+      "source": "handelstoffboeschung",
+      "description": "Das Gewebe hält lockere Erde am Hang, bis Wurzeln den Boden stabilisieren. Überlappungen und Befestigung einplanen."
+    },
+    {
+      "id": "stoff.lehm",
+      "name": "Lehmputz",
+      "section": "Innenausbau",
+      "links": [
+        "stoff.holz"
+      ],
+      "source": "handelstofflehm",
+      "description": "Innenputz für geeignete Untergründe. Die Oberfläche puffert Luftfeuchte und braucht Schutz vor anhaltender Nässe."
     }
   ]
 }

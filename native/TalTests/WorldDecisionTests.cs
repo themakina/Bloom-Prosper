@@ -35,6 +35,7 @@ internal static class WorldDecisionTests  // ↳ Definiert die Klasse WorldDecis
     static readonly ModelEndpoint Device=new(true);  // ↳ Initialisiert Device mit eine neue Instanz mit (true)
 
     public static async Task Run(){  // ↳ Definiert Run mit Rückgabetyp Task
+        await DailyFallback();  // ↳ Prüft den Tagesabschluss nach einem Ausfall des lokalen Modells
         await Economy();  // ↳ Setzt Run fort
         await World();  // ↳ Setzt Run fort
         Logistics();  // ↳ Ruft Logistics auf
@@ -46,6 +47,49 @@ internal static class WorldDecisionTests  // ↳ Definiert die Klasse WorldDecis
         Trail();  // ↳ Ruft Trail auf
         await Protocol();  // ↳ Setzt Run fort
     }  // ↳ Ende von Run
+
+    sealed class DailyFailure(ReplyKind kind):ILocalInference  // ↳ Erzeugt Dienstfehler ohne Netzwerk und ohne echte Wartezeit
+    {  // ↳ Beginn des lokalen Prüfdienstes
+        public Task<string> Complete(ModelQuery request,CancellationToken token)=>kind switch{  // ↳ Lässt den echten Modelldienst die Fehlerart bestimmen
+            ReplyKind.TimedOut=>Task.FromCanceled<string>(new CancellationToken(true)),  // ↳ Simuliert eine abgelaufene Anfrage
+            ReplyKind.Error=>Task.FromException<string>(new IOException()),  // ↳ Simuliert einen unerreichbaren Dienst
+            _=>Task.FromResult("{}")};  // ↳ Liefert keine zulässige Auswahl
+    }  // ↳ Ende des lokalen Prüfdienstes
+
+    static async Task DailyFallback(){  // ↳ Prüft die Kernentscheidungen beider Bereiche nach fehlgeschlagenen Rückfragen
+        foreach(var kind in new[]{ReplyKind.TimedOut,ReplyKind.Error,ReplyKind.Invalid}){  // ↳ Trennt Zeitlimit, Ausfall und fehlerhafte Antwort
+            var service=new MindService(new DailyFailure(kind));  // ↳ Jeder Durchlauf beginnt ohne gespeicherte Antworten
+            var v=Valley.Create(263);  // ↳ Erzeugt einen reproduzierbaren Hof
+            v.ConfigureMind("world",new(Assistance.Autonomous));  // ↳ Erlaubt die Anbauplanung der Nachbarbetriebe
+            v.ConfigureMind("economy",new(Assistance.Autonomous));  // ↳ Erlaubt die Tagesnachfrage
+            Require(v.Finish().Ok&&v.Brain.Trail.Count==2,"Zwei Kernentscheidungen am Morgen");  // ↳ Beide Kernregeln wirken bereits vor den Anfragen
+            var demand=v.DemandToday!;  // ↳ Bewahrt Ware und Ursache zum Vergleich
+            var plan=v.Neighbours.Single(f=>f.Plan!=null).Plan!;  // ↳ Bewahrt Kultur, Fälligkeit und Menge zum Vergleich
+            for(int i=0;i<2;i++){  // ↳ Schließt beide Tagesanfragen einzeln ab
+                var ticket=v.Brain.NextDaily()!;  // ↳ Nimmt die nächste offene Rückfrage
+                var answer=await v.Brain.AskLocal(ticket,Device,Free,service:service);  // ↳ Durchläuft die echte Auftragsprüfung
+                Require(answer.Kind==kind,"Erwarteter Ausfall "+kind);  // ↳ Schließt einen bloßen Budgetabbruch aus
+                var other=Reload(v);  // ↳ Derselbe Spielstand erhält eine andere Sitzung
+                var foreign=other.Brain.NextDaily()!;  // ↳ Fordert dieselbe Tagesentscheidung im zweiten Hof an
+                var before=ValleyStore.Encode(other);  // ↳ Hält den zweiten Hof vor der fremden Antwort fest
+                Require(!other.Brain.Revise(foreign,answer).Ok&&before.SequenceEqual(ValleyStore.Encode(other)),"Fremde Rückfrage wirkungslos");  // ↳ Eine fremde Sitzung darf keinen Abschluss setzen
+                var preview=other.Brain.Prepare(foreign.Ask)!;  // ↳ Öffnet dieselbe Auswahl ohne Auftrag zur Tagesrevision
+                var previewAnswer=await other.Brain.AskLocal(preview,Device,Free,service:service);  // ↳ Auch die Vorschau erhält eine zur Sitzung passende Antwort
+                Require(!other.Brain.Revise(preview,previewAnswer).Ok&&before.SequenceEqual(ValleyStore.Encode(other)),"Vorschau schließt nichts ab");  // ↳ Prüft die Bindung an die echte Rückfrage
+                var stale=await other.Brain.AskLocal(foreign,Device,Free,service:service);  // ↳ Erzeugt eine zunächst gültige Antwort im zweiten Hof
+                Require(other.Finish().Ok,"Tageswechsel vor der Antwort");  // ↳ Lässt die Anfrage vor der Übernahme veralten
+                before=ValleyStore.Encode(other);  // ↳ Merkt sich die neuen Kernentscheidungen
+                Require(!other.Brain.Revise(foreign,stale).Ok&&before.SequenceEqual(ValleyStore.Encode(other)),"Verspätete Antwort wirkungslos");  // ↳ Verhindert einen Abschluss für den Folgetag
+                Require(v.Brain.Revise(ticket,answer).Ok&&!v.Brain.Revise(ticket,answer).Ok,"Rückfall genau einmal abschließen");  // ↳ Verhindert Wiederholung im selben Hof
+                Require(v.Brain.Trail.Count==2,"Kein zusätzlicher Modellentscheid");  // ↳ Das Protokoll enthält nur die Kernregeln
+                v=Reload(v);  // ↳ Auch die noch offene zweite Entscheidung muss nach Laden erreichbar bleiben
+            }  // ↳ Ende beider Rückfragen
+            Require(v.Brain.NextDaily()==null&&v.DemandToday==(demand with{Final=true})&&  // ↳ Schließt eine erneute Rückfrage oder geänderte Nachfrage aus
+                v.Neighbours.Single(f=>f.Plan!=null).Plan==(plan with{Final=true}),"Beide Kernentscheidungen überstehen Laden");  // ↳ Nur die Abschlussmarkierung hat sich geändert
+            Require(v.Finish().Ok&&v.Brain.NextDaily()!=null,"Neuer Tag erlaubt neue Rückfrage");  // ↳ Die Sperre gilt nur für den entschiedenen Tag
+        }  // ↳ Ende der Fehlerfälle
+        Console.WriteLine("OK TAGESABSCHLUSS · Zeitlimit, Dienstfehler und ungültige Antwort · Laden zwischen Rückfragen, Fremdhof, Vorschau, Tageswechsel");  // ↳ Meldet die vollständig geprüften Fälle
+    }  // ↳ Ende der Ladeprobe
 
     static async Task Economy(){  // ↳ Definiert Economy mit Rückgabetyp Task
         var plain=Valley.Create(263);  // ↳ Initialisiert plain mit Valley.Create(263)

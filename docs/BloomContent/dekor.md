@@ -108,6 +108,8 @@ dekor.fence · Planbar · Katalogisiert · Datenstruktur vollständig · Simulat
 
 Begrenzt Wege. Eingänge müssen begehbar bleiben. Grundpreis 2,00 €
 
+**Siehe auch** [Erdbohrer mieten](dienst.md#dienst.erdbohrer)
+
 **Belege** [spiel](Quellen.md#spiel) · WorldView · fence
 
 <a id="dekor.lamp"></a>

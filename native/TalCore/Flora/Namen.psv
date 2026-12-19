@@ -10,14 +10,14 @@ FL-008|Aubergine|solanum-melongena|Art|Melanzani|||vegDE
 FL-009|Avocado|persea-americana|Art||||auftrag
 FL-010|Azalee|rhododendron|Gattung / Gruppe||Sammelbezeichnung innerhalb der Rhododendren.|Giftig|gifts
 FL-011|Baldrian|valeriana|Gattung / Gruppe||||auftrag
-FL-012|Bärlauch|allium-ursinum|Art||||auftrag
+FL-012|Bärlauch|allium-ursinum|Art|Waldknoblauch|||auftrag,obi2191116304460
 FL-013|Basilikum|ocimum-basilicum|Art|Königskraut|||bas2
 FL-014|Baumspinat|offen-14|Sammelbegriff||Mehrdeutige Bezeichnung. Artzuordnung bleibt offen.||auftrag
 FL-015|Beifuß|artemisia-vulgaris|Art||||auftrag
 FL-016|Beinwell|symphytum|Gattung / Gruppe|||Vorsicht|auftrag
 FL-017|Birne|pyrus|Gattung / Gruppe||||auftrag
 FL-018|Bohne|offen-18|Sammelbegriff||Überbegriff. Im Garten ist die Buschbohne als eigene Kultur wählbar.||auftrag
-FL-019|Borretsch|borago-officinalis|Art|Gurkenkraut||Vorsicht|auftrag
+FL-019|Borretsch|borago-officinalis|Art|Gurkenkraut,Boretsch||Vorsicht|auftrag,obi2191116305603
 FL-020|Breitwegerich|plantago-major|Art||||auftrag
 FL-021|Brennnessel|urtica|Gattung / Gruppe||||auftrag
 FL-022|Brokkoli|brassica-oleracea|Kulturform|Spargelkohl|Eine weitere Kulturform derselben Art wie Grünkohl und Kohlrabi.||kol2,vegDE
@@ -71,7 +71,7 @@ FL-069|Grünkohl|brassica-oleracea|Kulturform|Braunkohl,Krauskohl|||kale,vegDE
 FL-070|Gundermann|glechoma-hederacea|Art|Gundelrebe|||auftrag
 FL-071|Gurke|cucumis-sativus|Art||||vegDE
 FL-072|Hafer|avena|Gattung / Gruppe||||auftrag
-FL-073|Haferwurzel|tragopogon-porrifolius|Art||||auftrag
+FL-073|Haferwurzel|tragopogon-porrifolius|Art|Weißwurzel|||auftrag,obi2191116306549
 FL-074|Hagebutte|rosa|Frucht|Rosenfrucht|Frucht verschiedener Rosen. Kein eigenständiger Artname.||auftrag
 FL-075|Hainbuche|carpinus-betulus|Art|Weißbuche|||auftrag
 FL-076|Hanf|cannabis|Gattung / Gruppe|||Gesperrt|auftrag
@@ -93,7 +93,7 @@ FL-091|Jostabeere|ribes|Hybride|Josta|||auftrag
 FL-092|Kaiserkrone|fritillaria-imperialis|Art|||Giftig|gifts
 FL-093|Kamille|matricaria-chamomilla|Art|Echte Kamille|||auftrag
 FL-094|Kapuzinerkresse|tropaeolum|Gattung / Gruppe||||auftrag
-FL-095|Karotte|daucus-carota|Kulturform|Möhre,Mohrrübe,Gelbe Rübe,Rüebli|||car,vegDE
+FL-095|Karotte|daucus-carota|Kulturform|Möhre,Mohrrübe,Gelbe Rübe,Rüebli,Speisemöhre|||car,vegDE,obi2191098391915
 FL-096|Kartoffel|solanum-tuberosum|Art|Erdapfel||Vorsicht|vegDE
 FL-097|Kichererbse|cicer-arietinum|Art||||auftrag
 FL-098|Kiefer|pinus|Gattung / Gruppe||||auftrag
@@ -102,7 +102,7 @@ FL-100|Klee|trifolium|Gattung / Gruppe||||auftrag
 FL-101|Klettenlabkraut|galium-aparine|Art||||auftrag
 FL-102|Knoblauch|allium-sativum|Art||||vegDE
 FL-103|Kohlrabi|brassica-oleracea|Kulturform|Rübkohl|||kol2,vegDE
-FL-104|Koriander|coriandrum-sativum|Art||||auftrag
+FL-104|Koriander|coriandrum-sativum|Art|Saatkoriander|||auftrag,obi9279563
 FL-105|Kornblume|centaurea-cyanus|Art||||auftrag
 FL-106|Kresse|offen-106|Sammelbegriff|Gartenkresse|||auftrag
 FL-107|Kreuzblättrige Wolfsmilch|euphorbia-lathyris|Art|||Giftig|gifts
@@ -211,7 +211,7 @@ FL-209|Wilde Karde|dipsacus-fullonum|Art||||auftrag
 FL-210|Wilde Malve|malva-sylvestris|Art||||auftrag
 FL-211|Wilde Möhre|daucus-carota|Wildform||Wildform. Für den Anbau siehe Karotte.||auftrag
 FL-212|Wiesensalbei|salvia-pratensis|Art||||auftrag
-FL-213|Winterheckenzwiebel|allium-fistulosum|Art||||vegDE
+FL-213|Winterheckenzwiebel|allium-fistulosum|Art|Winterlauchzwiebel,Lauchzwiebel|Der Handelsname Lauchzwiebel kann auch junge Küchenzwiebeln bezeichnen.||vegDE,obi2191185141058,obi2191116308451,ncalliumcepa
 FL-214|Wurzelpetersilie|petroselinum-crispum|Kulturform|Petersilienwurzel|||vegDE
 FL-215|Ysop|hyssopus-officinalis|Art||||auftrag
 FL-216|Zichorie|cichorium-intybus|Kulturform|Wegwarte|||vegDE
@@ -220,7 +220,7 @@ FL-218|Zitronengras|cymbopogon|Gattung / Gruppe||||auftrag
 FL-219|Zucchini|cucurbita-pepo|Kulturform|Courgette,Sommerkürbis|||zuc2,zuc,vegDE
 FL-220|Zuckermais|zea-mays|Kulturform|Gemüsemais|||vegDE
 FL-221|Zuckerrübe|beta-vulgaris|Kulturform||Zuckerform derselben Art wie Mangold und Rote Bete.||vegDE
-FL-222|Zwiebel|allium-cepa|Art|Küchenzwiebel|||vegDE
+FL-222|Zwiebel|allium-cepa|Art|Küchenzwiebel,Lauchzwiebel|Auch junge Küchenzwiebeln werden als Lauchzwiebeln angeboten.||vegDE,ncalliumcepa
 FL-223|Austernseitling|pleurotus-ostreatus|Art|Austernpilz|||auftrag
 FL-224|Shiitake|lentinula-edodes|Art||||auftrag
 FL-225|Steinpilz|boletus-edulis|Art|Herrenpilz|||auftrag
@@ -231,3 +231,111 @@ FL-229|Mairitterling|calocybe-gambosa|Art|Maipilz|||auftrag
 FL-230|Fliegenpilz|amanita-muscaria|Art|||Giftig|mush
 FL-231|Isländisch Moos|cetraria-islandica|Art|Islandmoos,Isländische Flechte|Eine Flechte. Der deutsche Name bezeichnet hier kein Laubmoos.||moss
 FL-232|Granatapfel|punica-granatum|Art|Granatapfelbaum|||gen
+FL-233|Andenbeere|physalis-peruviana|Art|Inkapflaume,Kapstachelbeere|||gbif5341784,obi2191098390956
+FL-234|Anis|pimpinella-anisum|Art||||gbif8080300,obi2191116304385
+FL-235|Bergbohnenkraut|satureja-montana|Art|Winterbohnenkraut|||gbif2926884,obi2191116307911
+FL-236|Birnenmelone|solanum-muricatum|Art|Pepino|||gbif2931290,obi2191116305634
+FL-237|Blutampfer|rumex-sanguineus|Art|||Vorsicht|gbif2888960,obi2310134,ncrumexsanguineus
+FL-238|Bockshornklee|trigonella-foenum-graecum|Art||||gbif5360475,obi5868005
+FL-239|Brunnenkresse|nasturtium-officinale|Art||||gbif7701037,obi2191116303111
+FL-240|Butternut-Kürbis|cucurbita-moschata|Kulturform|Butternusskürbis|Butternut und Muskatkürbis gehören zur selben Art.||gbif7393329,obi2191116308741
+FL-241|Einjähriges Bohnenkraut|satureja-hortensis|Art|Sommerbohnenkraut|||gbif2926885,obi2191098418025
+FL-242|Feuerbohne|phaseolus-coccineus|Art|Prunkbohne||Roh giftig|gbif5350466,obi2191116309960,haz2,ncphaseoluscoccineus
+FL-243|Hokkaido-Kürbis|cucurbita-maxima|Kulturform||Dieser Hokkaido gehört zum Riesenkürbis.||gbif2874515,obi2191116307331
+FL-244|Kerbel|anthriscus-cerefolium|Art|Gartenkerbel|||gbif5371746,obi2309789
+FL-245|Kiwano|cucumis-metuliferus|Art|Afrikanische Gurke,Hornmelone,Cucumis metulifer|Auch als Cucumis metulifer bezeichnet.||gbif8350997,obi2191116305375
+FL-246|Knoblauchrauke|alliaria-petiolata|Art||||gbif5376075,obi2191116309458
+FL-247|Majoran|origanum-majorana|Art||||gbif2926615,obi2191116304606
+FL-248|Mexikanische Minigurke|melothria-scabra|Art|Melothria|||gbif3623482,obi2191098391571
+FL-249|Muskateller-Salbei|salvia-sclarea|Art||||gbif2927000,obi2191116306495
+FL-250|Muskatkürbis|cucurbita-moschata|Kulturform||Muskatkürbis und Butternut gehören zur selben Art.||gbif7393329,obi2191116313950
+FL-251|Neuseeländer Spinat|tetragonia-tetragonioides|Art||Der Name verweist auf die Verwendung. Der Gartenspinat gehört zu einer anderen Familie.||gbif5384307,obi2191116307720
+FL-252|Okra|abelmoschus-esculentus|Art||||gbif3152707,obi2191116314575
+FL-253|Perilla|perilla-frutescens|Art|Sushi-Perilla,Shiso|||gbif5341394,obi2191116305818
+FL-254|Rote Gartenmelde|atriplex-hortensis|Kulturform||||gbif3083761,obi2191116304125
+FL-255|Salatrauke|eruca-vesicaria|Art|Rucola|Als Rucola angeboten. Die Wilde Rauke gehört zu einer anderen Gattung.||gbif5375920,obi2191098420134
+FL-256|Schnittknoblauch|allium-tuberosum|Art|Gewürzlauch|||gbif2856297,obi2191098418148
+FL-257|Spargel|asparagus-officinalis|Art|Grünspargel,Gemüsespargel|||gbif2768885,obi2191116305641
+FL-258|Stevia|stevia-rebaudiana|Art|Süßkraut|||gbif3125557,obi2471308
+FL-259|Tomatillo|physalis-philadelphica|Art||Hier ist Physalis philadelphica gemeint. Der Handel nennt auch Physalis ixocarpa. Unreife Früchte und grüne Pflanzenteile sind giftig.|Teile giftig|gbif8969026,obi2191116310362,ncphysalisphiladelphica
+FL-260|Wilde Rauke|diplotaxis-tenuifolia|Art|Wildrauke,Rucola|Als Rucola angeboten. Die Salatrauke gehört zu einer anderen Gattung.||gbif5376426,obi2191185144783
+FL-261|Winterkresse|barbarea-vulgaris|Art|Barbarakraut|||gbif5708780,obi5074174
+FL-262|Winterportulak|claytonia-perfoliata|Art|Postelein|||gbif7736011,obi5074133
+FL-263|Balkontomate|solanum-lycopersicum|Kulturform||||gbif2930137,obi2191116307218
+FL-264|Bleichspargel|asparagus-officinalis|Kulturform|Weißer Spargel|Weißer und grüner Spargel gehören zur selben Art.||gbif2768885,obi2191116306778
+FL-265|Blockpaprika|capsicum-annuum|Kulturform||||gbif2932944,obi9286055
+FL-266|Blumenkohl|brassica-oleracea|Kulturform|Karfiol|||gbif3042845,obi2191098391038
+FL-267|Buschtomate|solanum-lycopersicum|Kulturform||||gbif2930137,obi2191098420899
+FL-268|Daikon-Rettich|raphanus-sativus|Kulturform||||gbif7678610,obi2191185680694
+FL-269|Eichblattsalat|lactuca-sativa|Kulturform||||gbif7403263,obi2191116306068
+FL-270|Einlegegurke|cucumis-sativus|Kulturform||||gbif2874569,obi2191098391502
+FL-271|Fleischtomate|solanum-lycopersicum|Kulturform||||gbif2930137,obi7746647
+FL-272|Gewürzfenchel|foeniculum-vulgare|Kulturform||||gbif3034922,obi8368409
+FL-273|Kirschtomate|solanum-lycopersicum|Kulturform|Cherrytomate|||gbif2930137,obi2191116306341
+FL-274|Kletterzucchini|cucurbita-pepo|Kulturform||||gbif2874508,obi6713242
+FL-275|Knollenfenchel|foeniculum-vulgare|Kulturform||||gbif3034922,obi2191116308598
+FL-276|Knollensellerie|apium-graveolens|Kulturform||||gbif5371879,obi2191116305146
+FL-277|Mairübe|brassica-rapa|Kulturform||||gbif7903057,obi2191098420011
+FL-278|Markerbse|pisum-sativum|Kulturform||||gbif5347845,obi2191116305368,leg
+FL-279|Palmkohl|brassica-oleracea|Kulturform|Schwarzkohl|||gbif3042845,obi2191116302848
+FL-280|Pflücksalat|lactuca-sativa|Kulturform||||gbif7403263,obi2191185144561
+FL-281|Popkornmais|zea-mays|Kulturform|Popcornmais|||gbif5290052,obi5867353
+FL-282|Radicchio|cichorium-intybus|Kulturform||||gbif5392252,obi2191116305863
+FL-283|Romanasalat|lactuca-sativa|Kulturform|Römersalat|||gbif7403263,obi2191116313080
+FL-284|Romanesco|brassica-oleracea|Kulturform||||gbif3042845,obi2191116309656
+FL-285|Rübstiel|brassica-rapa|Kulturform|Stielmus|Hier ist das Blattstielgemüse der Speiserübe gemeint.||gbif7903057,obi2191116307119
+FL-286|Salatgurke|cucumis-sativus|Kulturform||||gbif2874569,obi7742802
+FL-287|Schalerbse|pisum-sativum|Kulturform||||gbif5347845,obi2191116310539,leg
+FL-288|Schnittsalat|lactuca-sativa|Kulturform||||gbif7403263,obi2191116307140
+FL-289|Schnittsellerie|apium-graveolens|Kulturform||||gbif5371879,obi2191098419183
+FL-290|Schälgurke|cucumis-sativus|Kulturform||||gbif2874569,obi2191098391182
+FL-291|Snackgurke|cucumis-sativus|Kulturform||||gbif2874569,obi2191098391748
+FL-292|Spaghettikürbis|cucurbita-pepo|Kulturform||||gbif2874508,obi2191116314124
+FL-293|Spargelsalat|lactuca-sativa|Kulturform||Eine Salatform mit verdicktem Stängel.||gbif7403263,obi4238895
+FL-294|Spitzkohl|brassica-oleracea|Kulturform|Spitzkraut|||gbif3042845,obi9317348
+FL-295|Spitzpaprika|capsicum-annuum|Kulturform||||gbif2932944,obi6687628
+FL-296|Stabtomate|solanum-lycopersicum|Kulturform||||gbif2930137,obi2191098418964
+FL-297|Stangenbohne|phaseolus-vulgaris|Kulturform||Hier ist die rankende Gartenbohne gemeint. Die Feuerbohne ist eine eigene Art.|Roh giftig|gbif5350452,obi2191116307249,haz2,ncphaseolusvulgaris
+FL-298|Staudensellerie|apium-graveolens|Kulturform|Stangensellerie|||gbif5371879,obi2191150688502
+FL-299|Winterrettich|raphanus-sativus|Kulturform||||gbif7678610,obi2191116309069
+FL-300|Wirsing|brassica-oleracea|Kulturform||||gbif3042845,obi2191116308239
+FL-301|Zichoriensalat|cichorium-intybus|Kulturform||||gbif5392252,obi2191116307577
+FL-302|Zitronengurke|cucumis-sativus|Kulturform||||gbif2874569,obi2191116314421
+FL-303|Zuckererbse|pisum-sativum|Kulturform|Kaiserschote|||gbif5347845,obi2191150770290,leg
+FL-304|Ölkürbis|cucurbita-pepo|Kulturform||||gbif2874508,obi2191116306570
+FL-305|Serradella|ornithopus-sativus|Art||||gbif5358266,obi9290933
+FL-306|Schmalblättrige Lupine|lupinus-angustifolius|Art|||Vorsicht|gbif2964025,obi9290982,nclupinus
+FL-307|Gelbsenf|sinapis-alba|Art|Weißer Senf|||gbif3047621,obi9290818
+FL-308|Inkarnatklee|trifolium-incarnatum|Art||||gbif5359378,obi9290834
+FL-309|Perserklee|trifolium-resupinatum|Art||||gbif5359175,obi9290909
+FL-310|Rotklee|trifolium-pratense|Art|Wiesenklee|||gbif8324121,obi9290925
+FL-311|Rainfarn-Phacelia|phacelia-tanacetifolia|Art|Bienenfreund|Die Familie folgt hier der weiten Fassung der Boraginaceae. GBIF trennt die Hydrophyllaceae ab.||gbif2928226,obi9290917,ncphaceliatanacetifolia
+FL-312|Gewöhnlicher Hornklee|lotus-corniculatus|Art||||gbif5357013,obi2191178759246
+FL-313|Großblütige Königskerze|verbascum-densiflorum|Art||||gbif3171939,obi2191177709846
+FL-314|Zottiger Klappertopf|rhinanthus-alectorolophus|Art||||gbif3172045,obi2191178758768
+FL-315|Echte Schlüsselblume|primula-veris|Art||||gbif8377689,obi2191178758133
+FL-316|Färber-Resede|reseda-luteola|Art||||gbif3040251,obi2191178756160
+FL-317|Gewöhnlicher Natternkopf|echium-vulgare|Art||||gbif2925892,obi2191164692434
+FL-318|Gewöhnliche Schafgarbe|achillea-millefolium|Art||||gbif3120060,obi2191178759109
+FL-319|Echtes Johanniskraut|hypericum-perforatum|Art||||gbif3189486,obi2191178758706
+FL-320|Großes Löwenmäulchen|antirrhinum-majus|Art||||gbif3172001,obi2191178757556
+FL-321|Purpur-Sonnenhut|echinacea-purpurea|Art||||gbif3150935,obi9291410
+FL-322|Rauer Sonnenhut|rudbeckia-hirta|Art||||gbif3114225,obi6713549
+FL-323|Feuersalbei|salvia-splendens|Art||||gbif8249932,obi9291691
+FL-324|Wald-Vergissmeinnicht|myosotis-sylvatica|Art||||gbif5341175,obi9281759
+FL-325|Vielblättrige Lupine|lupinus-polyphyllus|Art|||Vorsicht|gbif2964355,obi7744964,nclupinus
+FL-326|Garten-Stiefmütterchen|viola-x-wittrockiana|Hybride|Viola wittrockiana|||gbif5331389,obi9281528
+FL-327|Winteraster|chrysanthemum-indicum|Art||Hier bezeichnet Winteraster die im Angebot genannte Art Chrysanthemum indicum.||gbif3150814,obi2191116311987
+FL-328|Sommer-Phlox|phlox-drummondii|Art|Sommer-Flammenblume|||gbif2927723,obi9279878
+FL-329|Duftwicke|lathyrus-odoratus|Art|Duftende Platterbse|Zierpflanze. Die Samen sind keine Speiseerbsen.|Giftig|gbif5356514,obi9290685,nclathyrusodoratus
+FL-330|Kleine Kapuzinerkresse|tropaeolum-minus|Art||||gbif2889930,obi6694558
+FL-331|Große Kapuzinerkresse|tropaeolum-majus|Art||||gbif2889934,obi9291444
+FL-332|Schmuckkörbchen|cosmos-bipinnatus|Art|Kosmee|||gbif3098912,obi9291402
+FL-333|Sommeraster|callistephus-chinensis|Art||||gbif3092946,obi9279852
+FL-334|Garten-Fuchsschwanz|amaranthus-caudatus|Art||||gbif6109611,obi9279928
+FL-335|Zinnie|zinnia-elegans|Art||||gbif3111754,obi9282070
+FL-336|Bartnelke|dianthus-barbatus|Art||||gbif3085421,obi9290602
+FL-337|Einjähriges Schleierkraut|gypsophila-elegans|Art||||gbif5384466,obi7747645
+FL-338|Erdbeerspinat|blitum-virgatum|Art|Echter Erdbeerspinat,Chenopodium foliosum|Hier ist der im Angebot als Chenopodium foliosum bezeichnete Erdbeerspinat gemeint.||gbif5383969,obi2191116312489,gbif3083844
+FL-339|Löffelkraut|cochlearia-officinalis|Art|Echtes Löffelkraut|||gbif5373276,obi2191116305030
+FL-340|Pimpinelle|sanguisorba-minor|Art|Kleiner Wiesenknopf,Poterium sanguisorba|Der Kleine Wiesenknopf gehört zu den Rosengewächsen. Er wird auch als Poterium sanguisorba geführt.||gbif3029430,obi7742448

@@ -84,6 +84,117 @@
       ],
       "source": "spiel",
       "description": "Stütze für junge Bäume mit eigenem Standort und späterer Wiederverwendung."
+    },
+    {
+      "id": "mittel.kalk",
+      "name": "Gartenkalk",
+      "section": "Bodenpflege",
+      "links": [
+        "labor.boden"
+      ],
+      "source": "handelmittelkalk",
+      "description": "Vor dem Kalken Bodenreaktion und Zielkultur prüfen. Ein höherer pH-Wert ist nicht für jede Pflanze erwünscht."
+    },
+    {
+      "id": "mittel.horn",
+      "name": "Hornspäne",
+      "section": "Bodenpflege",
+      "links": [
+        "mittel.kompost"
+      ],
+      "source": "handelmittelhorn",
+      "description": "Organische Stickstoffquelle. Die Freisetzung hängt von Bodenleben, Feuchte und Temperatur ab."
+    },
+    {
+      "id": "mittel.lasur",
+      "name": "Holzschutzlasur",
+      "section": "Holzpflege",
+      "links": [
+        "stoff.holz"
+      ],
+      "source": "handelmittellasur",
+      "description": "Ein Anstrich für geeignete Außenbauteile. Einsatzbereich und Eignung für Flächen mit Erdkontakt sind getrennt zu prüfen."
+    },
+    {
+      "id": "mittel.quell",
+      "name": "Kokos-Quelltabletten",
+      "section": "Anzucht",
+      "links": [
+        "werk.anzuchtschale"
+      ],
+      "source": "handelmittelquell",
+      "description": "Gepresstes Substrat quillt nach Wasserzugabe auf. Kleine Ballen trocknen schneller aus als größere Töpfe."
+    },
+    {
+      "id": "mittel.binder",
+      "name": "Pflanzenbinder",
+      "section": "Rankhilfe",
+      "links": [
+        "mittel.stab",
+        "FL-195"
+      ],
+      "source": "handelmittelbinder",
+      "description": "Lockere Schlaufen führen den Trieb am Stab. Mit zunehmender Stängeldicke den Sitz kontrollieren."
+    },
+    {
+      "id": "mittel.tafel",
+      "name": "Gelbtafel",
+      "section": "Bestandskontrolle",
+      "links": [
+        "schaden.laus"
+      ],
+      "source": "handelmitteltafel",
+      "description": "Gelbe Klebeflächen zeigen den Zuflug bestimmter Insekten an. Im Freiland können auch Nützlinge hängen bleiben."
+    },
+    {
+      "id": "mittel.leim",
+      "name": "Leimring",
+      "section": "Obstschutz",
+      "links": [
+        "FL-004"
+      ],
+      "source": "handelmittelleim",
+      "description": "Eine Barriere am Stamm fängt hochkriechende Insekten ab. Äste und Stützpfähle können den Ring überbrücken."
+    },
+    {
+      "id": "mittel.perlit",
+      "name": "Perlit",
+      "section": "Substrat",
+      "links": [
+        "mittel.substrat"
+      ],
+      "source": "handelmittelperlit",
+      "description": "Das leichte mineralische Granulat schafft luftgefüllte Poren in Anzuchtsubstraten."
+    },
+    {
+      "id": "mittel.bentonit",
+      "name": "Bentonit",
+      "section": "Bodenpflege",
+      "links": [
+        "labor.boden"
+      ],
+      "source": "handelmittelbentonit",
+      "description": "Tonmineral zur Verbesserung der Speicherfähigkeit durchlässiger Böden. Für schwere Böden ist ein anderer Ansatz nötig."
+    },
+    {
+      "id": "mittel.bims",
+      "name": "Bimsgranulat",
+      "section": "Substrat",
+      "links": [
+        "mittel.substrat"
+      ],
+      "source": "handelmittelbims",
+      "description": "Poröses Gestein für strukturstabile Mischungen. Die Korngröße beeinflusst den Wasser- und Luftanteil."
+    },
+    {
+      "id": "mittel.blaehton",
+      "name": "Blähton",
+      "section": "Substrat",
+      "links": [
+        "mittel.substrat"
+      ],
+      "source": "handelmittelblaehton",
+      "description": "Gebrannte Tonkugeln stützen die Wurzeln in Hydrokultur. Wasserstand und Nährstoffversorgung bleiben getrennte Aufgaben."
     }
   ]
 }

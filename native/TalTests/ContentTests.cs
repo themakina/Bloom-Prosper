@@ -87,6 +87,11 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
         Check(db.Groups.Count==32&&db.Cards.Count==db.Groups.Values.Sum(g=>g.Entries.Count)&&db.Cards.Values.All(e=>e.Status.Contains("Katalogisiert")&&!e.Status.Contains("Freigegeben")),"Register");  // ↳ Prüft „Register“
         Check(db.Search("MALUS domestica","flora",true).Any(e=>e.Id=="FL-004")&&  // ↳ Prüft „Filter“
             db.Search("kuehl",playable:false).Any(e=>e.Id=="innen.kuehlung")&&!db.Search("Rotes Höhenvieh",playable:true).Any(),"Filter");  // ↳ Ruft Any auf
+        var seedCards=db.Search("","sort").Where(c=>c.Orchard==null).ToArray();  // ↳ Trennt Saatgutnamen von Bäumen mit Anbauprofil.
+        Check(seedCards.Length>=148&&seedCards.All(c=>!c.Playable&&c.Links.Count(Valley.Atlas.Names.ContainsKey)==1),"Sorten mit genau einem Pflanzeneintrag");  // ↳ Schließt eine Anbaufreigabe durch den Handelsnamen aus.
+        Check(db.Search("Vertus 2","sort").Single().Links.Contains("FL-300")&&!db.Search("Vertus 2","sort",true).Any(),"Wirsing ohne Kauf");  // ↳ Prüft die Suche vor und nach dem Filter für spielbare Inhalte.
+        Check(db.Search("Stegplatte","stoff").Any(c=>c.Links.Contains("bau.glass"))&&db.Search("Pikierstab","werk").Any(c=>c.Links.Contains("werk.anzuchtschale")),"Baustoffe und Anzucht");  // ↳ Prüft die fachlichen Verweise über Kataloggrenzen hinweg.
+        Console.WriteLine($"OK SORTIMENT · {seedCards.Length} Saatgutnamen ohne Anbaufreigabe · Wirsing, Gewächshaus und Anzucht verknüpft");  // ↳ Meldet die geprüfte Auswahl getrennt vom Gesamtbestand.
         foreach(var e in db.Cards.Values){  // ↳ Verarbeitet jedes e aus db.Cards.Values
             foreach(string k in e.Links)Check(db.Related(k).Contains(e.Id),"Gegenverweis "+e.Id);  // ↳ Verarbeitet jedes k aus e.Links
             Check(e.Licence!=""&&e.Source.Split(',').All(db.Sources.ContainsKey),"Quellen");  // ↳ Prüft „Quellen“

@@ -80,6 +80,15 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(followed)m.Followed++;else m.Changed++;  // ↳ Erhöht m.Followed um eins, falls followed
         m.Last=F.Day;  // ↳ Setzt m.Last auf F.Day
     }  // ↳ Ende von RememberChoice
+    internal bool FinalizeDaily(string action,string choice){  // ↳ Schließt den vorhandenen Kernentscheid ohne zweite Ausführung oder neue Buchung ab
+        if(action==DemandPulse.Key&&S.Intelligence?.Demand is {Final:false} demand&&demand.Day==F.Day&&demand.Item==choice)  // ↳ Nur die heutige unveränderte Nachfrage kommt infrage
+            S.Intelligence.Demand=demand with{Final=true};  // ↳ Behält Ware und Begründung der Kernregel bei
+        else if(action==NeighbourSeason.Key&&Planner is {Plan:{Final:false} plan} farm&&plan.Sown==F.Day&&plan.Crop==choice)  // ↳ Prüft die noch offene Aussaat des heutigen Betriebs
+            farm.Plan=plan with{Final=true};  // ↳ Behält Kultur, Menge und Liefertermin der Kernregel bei
+        else return false;  // ↳ Andere oder bereits abgeschlossene Entscheidungen bleiben unangetastet
+        Revision++;  // ↳ Kennzeichnet die geänderte Abschlussmarkierung für den Spielstand
+        return true;  // ↳ Der Tagesentscheid bleibt auch nach dem Laden abgeschlossen
+    }  // ↳ Ende des Tagesabschlusses
 }  // ↳ Ende von Valley
 
 public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
@@ -115,15 +124,23 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
                 consulted.Contains((world.F.Day,spec.Id)))continue;  // ↳ Sucht (world.F.Day,spec.Id) in consulted
             consulted.Add((world.F.Day,spec.Id));  // ↳ Ergänzt (world.F.Day,spec.Id) in consulted
             var ticket=Prepare(new(spec.Id,0));  // ↳ Initialisiert ticket mit Prepare(new(spec.Id,0))
-            if(ticket is {Available:true,State.Settled:true,State.Options.Count:>1})return ticket;  // ↳ Liefert ticket, falls ticket is {Available:true,State…
+            if(ticket is not {Available:true,State.Settled:true,State.Options.Count:>1})continue;  // ↳ Fragt nur bei bestehender Entscheidung mit Alternativen nach
+            ticket.DailyReview=true;  // ↳ Unterscheidet die einmalige Rückfrage von einer gewöhnlichen Vorschau
+            return ticket;  // ↳ Gibt die Rückfrage an den lokalen Dienst weiter
         }  // ↳ Ende von Schleife über catalog.Daily
         return null;  // ↳ Liefert null
     }  // ↳ Ende von NextDaily
     // Only a verified answer of the model replaces the native decision, through the same command.
     public Result Revise(BloomTicket ticket,MindAnswer answer){  // ↳ Definiert Revise mit Rückgabetyp Result
-        if(!ticket.Spec.Daily)return Result.No("Nur für Tagesentscheidungen der Welt.");  // ↳ Liefert Result.No("Nur für Tagesentscheidungen der…, falls !ticket.Spec.Daily
-        var status=ApplyAnswer(ticket,answer);  // ↳ Initialisiert status mit ApplyAnswer(ticket,answer)
-        if(!status.Ok||!answer.FromModel)return status;  // ↳ Liefert status, falls !status.Ok||!answer.FromModel
-        return Commit(ticket,ticket.Selected);  // ↳ Liefert Commit(ticket,ticket.Selected)
+        if(!ticket.DailyReview)return Result.No("Nur für die aktuelle Tagesrückfrage.");  // ↳ Vorschauen dürfen keine Entscheidung abschließen
+        var status=ApplyAnswer(ticket,answer);  // ↳ Prüft Sitzung, Auftrag, Berechtigung und unveränderte Tageslage
+        if(!status.Ok)return status;  // ↳ Fremde und veraltete Antworten bleiben wirkungslos
+        if(answer.FromModel)return Commit(ticket,ticket.Selected);  // ↳ Nur eine geprüfte Modellwahl durchläuft erneut den Fachbefehl
+        if(answer.Kind is not (ReplyKind.TimedOut or ReplyKind.Error or ReplyKind.Invalid)||  // ↳ Ein ausgeschaltetes oder gar nicht angefragtes Modell schließt nichts ab
+            ticket.Spec.Id is not (DemandPulse.Key or NeighbourSeason.Key))return status;  // ↳ Der Dorfplan hat keine dauerhafte Abschlussmarkierung
+        if(!world.FinalizeDaily(ticket.Spec.Id,ticket.State.Native))return Result.No("Die Tagesentscheidung hat sich geändert.");  // ↳ Markiert nur den bereits bestehenden Kernentscheid
+        ticket.Consumed=true;  // ↳ Sperrt den abgeschlossenen Auftrag gegen Wiederholung
+        valid.Remove(ticket.Code);  // ↳ Entfernt den Auftrag aus den gültigen Anfragen
+        return status;  // ↳ Bewahrt die ursprüngliche Fehlermeldung ohne zusätzlichen Protokolleintrag
     }  // ↳ Ende von Revise
 }  // ↳ Ende von BloomHub
