@@ -661,7 +661,7 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         if (v.F.Money != cash || v.Payroll.Count != 2 || v.StaffTotals.Tasks != 2 || !v.F.Find(beds[2])!.Ready ||  // ↳ Kein weiterer Lohn und keine dritte Ernte.
             Enno().Load != null || v.WheelHolder != null || v.LoadLimit != Valley.BarrowLimit || v.Offer(v.Market.Id, "carrot", 1, marketLoad)?.Units != marketLoad ||  // ↳ Der Hof bekommt die volle Tragkraft zurück.
             v.Stock != marketLoad + 2 || lots.Any(l => v.FindLot(l.Id) != l || v.FreeForSale(l) != 1)) run.Note("P0 Rücktransport falsch verbucht", "Bestand, Lohn oder Karre");  // ↳ Beide Stücke einzeln freigegeben.
-        if (run.Findings.Count == 0) Console.WriteLine("OK DIENSTENDE · Markt und Personal in beiden Reihenfolgen · zwei Ernten eingelagert, dritte offen · Laden auf dem Rückweg · vier Gegenproben");  // ↳ Eigener Nachweis für die Logikprüfung.
+        if (run.Findings.Count == 0) Console.WriteLine("OK DIENSTENDE · Markt und Personal in beiden Reihenfolgen · zwei Ernten eingelagert, dritte offen · Laden auf dem Rückweg · fünf Gegenproben");  // ↳ Zählt auch die fehlende Rückfahrt während der laufenden Schicht.
         return run.Findings;  // ↳ Die bestehende Auswertung entscheidet über den Lauf.
     }  // ↳ Ende der Rücktransportprobe.
 

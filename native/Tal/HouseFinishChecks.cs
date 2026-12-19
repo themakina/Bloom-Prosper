@@ -45,8 +45,18 @@ public partial class Main  // ↳ BP-018.07 verwendet dasselbe Haus im Inspektor
         Must(V.S.Finish==null&&V.F.Money==cash&&World.HouseMesh==original,"Abbruch ohne Farb- oder Kostenreste");  // ↳ Kein kostenloser Anstrich.
         Hit("Haus gestalten");yield return 0;Must(!Ui.HasAction("Lasur übertragen"),"Leere Pipette nach Abbruch");  // ↳ Eine alte Probe darf nicht unerwartet wieder erscheinen.
         Hit("Lasur mischen");yield return 0;Mix();yield return 0;yield return 0;Hit("Lasur beauftragen");yield return 0;  // ↳ Bestätigt genau die erste Wand.
+        yield return 0;Hit("Haus gestalten");yield return 0;Hit("Hausseite Rechts");yield return 0;Hit("Lasur zuletzt");yield return 0;  // ↳ Die bezahlte Mischung ist auf einer zweiten Wand verfügbar.
+        targets+=Ui.AuditFaces();Hit("Farbton #346DAA");yield return 0;Hit("Lasur mischen");yield return 0;yield return 0;  // ↳ Zeigt alle drei Farbanteile der übernommenen Probe.
+        V.F.Money=13.92m;yield return 0;yield return 0;  // ↳ Nach der Wahl fehlt ein Cent für den neuen Giebel.
+        Must(!Ui.HasAction("Lasur beauftragen")&&Ui.TipFor("Lasur beauftragen").Contains("0,01"),"Erneute Preisprüfung nach Wahl aus Zuletzt");  // ↳ Auch ein bezahlter Farbton erfordert den vollen Preis der neuen Fläche.
+        V.F.Money=cash-12.54m;yield return 0;yield return 0;  // ↳ Stellt den Kassenstand der Eingangsseite wieder her.
+        Must(Blue()&&V.HomeFinish.Right==WoodTone.Original&&V.F.Money==cash-12.54m&&Paused,"Freie Mischung aus Zuletzt nur als Vorschau");  // ↳ Der laufende Entwurf darf den Spielstand nicht verändern.
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Paused=true;yield return 0;yield return 0;  // ↳ Ermittelt die Farbe nach einem echten Speicherlauf erneut.
         var first=World.HouseMesh;Must(V.HomeFinish.Sample(HouseSide.Eingang,variant)==0x346daa&&V.F.Money==cash-12.54m,"Eingangsfarbe nach dem Laden");  // ↳ Prüft die vollständige Kanalauflösung.
+        Inspect(id,false);yield return 0;Hit("Haus gestalten");yield return 0;Hit("Lasur zuletzt");yield return 0;  // ↳ Nach dem Laden beginnt die Liste unabhängig vom bezahlten Eingang leer.
+        Must(!Ui.HasAction("Farbton #346DAA")&&V.HomeFinish.Right==WoodTone.Original,"Verlauf und Entwurf beim Laden verworfen");  // ↳ Die rechte Wand bleibt im Original.
+        Hit("Lasur abbrechen");yield return 0;  // ↳ Der nächste Versuch nutzt die gespeicherte Wand über die Pipette.
+        GD.Print("OK FARBVERLAUF WAND · freie Mischung, unverbindliche Vorschau, Pause und Laden");  // ↳ Meldet die getrennt geprüfte Farbauswahl.
         Inspect(id,false);yield return 0;Hit("Haus gestalten");yield return 0;Hit("Lasur aufnehmen");yield return 0;  // ↳ Entnimmt der bezahlten Wand ihre Farbe unabhängig von Licht und Schatten.
         Hit("Lasur übertragen");yield return 0;Must(!Ui.HasAction("Lasur beauftragen"),"Kein doppelter Anstrich an der Quelle");  // ↳ Die identische Farbe benötigt keine erneute Vergabe.
         Hit("Hausseite Rechts");yield return 0;Hit("Lasur übertragen");yield return 0;Hit("Lasur mischen");yield return 0;yield return 0;  // ↳ Öffnet die Regler zum Vergleich der übernommenen Mischung.

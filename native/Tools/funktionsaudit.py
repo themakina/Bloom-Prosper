@@ -3,6 +3,7 @@ from collections import Counter, defaultdict  # ↳ Bindet collections import Co
 import re  # ↳ Bindet re ein.
 import csv  # ↳ Bindet csv ein.
 import io  # ↳ Bindet io ein.
+import json  # ↳ Liest die Versionsangabe aus dem tatsächlichen Git-Vergleichsstand.
 import bestand  # ↳ Bindet bestand ein.
 
 from arbeitsplan import DIR, STAND, inspect_sources  # ↳ Bindet arbeitsplan import DIR, STAND, inspect_sources ein.
@@ -162,6 +163,7 @@ def attach(main, old, evidence, normal, write):  # ↳ Definiert die Funktion at
     earlier=list(csv.DictReader(io.StringIO(  # ↳ Setzt earlier auf list(csv.DictReader(io.StringIO(
         bestand.git('show',STAND['base']+':docs/Hofgarten/Teilfunktionen.tsv').decode()),delimiter='\t'))  # ↳ Ruft bestand.git auf.
     check({r['ID'] for r in earlier}<={r['id'] for r in allparts},'Historische Teilfunktion fehlt')  # ↳ Prüft die Voraussetzung {r['ID'] for r in earlier}<={r['id'] for r in…
+    metrics['baseVersion']=json.loads(bestand.git('show',STAND['base']+':docs/Hofgarten/Pruefstand.json'))['version']  # ↳ previous bezeichnet den Vorgänger der Ausgabe, base den Ursprung der Messwerte.
     metrics['previousParts']=len(earlier)  # ↳ Setzt metrics['previousParts'] auf len(earlier)
     metrics['previousParents']=len({r['Hauptthema'] for r in earlier})  # ↳ Setzt metrics['previousParents'] auf len({r['Hauptthema'] for r in…
     metrics['previousAxes']=sum(axis in earlier[0] for axis in AXES)  # ↳ Setzt metrics['previousAxes'] auf sum(axis in earlier[0] for axis…
@@ -205,7 +207,7 @@ def summary(data):  # ↳ Definiert die Funktion summary
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst {m['codeCount']} C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
-| Merkmal | {s['previous']} | {s['version']} |
+| Merkmal | {m['baseVersion']} | {s['version']} |
 |---|---:|---:|
 | Roslyn-Einträge | {m['symbolsBefore']} | {m['symbolsNow']} |
 | Eigene Unterfunktions-IDs | {m['previousParts']} | {data['parts']} |
