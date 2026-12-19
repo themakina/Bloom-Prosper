@@ -247,6 +247,9 @@ kochplan31|TalCore/KitchenPlan.cs|Tal/KitchenPlanChecks.cs|Kochspiel|OK KOCHPLAN
 obsternte31|Tal/KitchenWindow.cs|Tal/KitchenPlanChecks.cs|Kochspiel|OK OBSTERNTE ·|PlumKitchenChecks
 kochen31|Tal/RecipeWindow.cs|Tal/ContentChecks.cs|Kochspiel|OK REZEPT 3D ·|ContentChecks
 
+bauvergleich31|TalCore/BuildReview.cs|Tal/BuildReviewChecks.cs|Bauhilfe|OK BAUVERGLEICH ·|BuildReviewChecks
+kuehlhilfe31|Tal/GuideSheet.cs|Tal/FreightChecks.cs|Bauhilfe|OK FRISCHE ·|FreightChecks
+
 pflanzplatz31|TalCore/PlantPlaces.cs|Tal/PlantPlaceChecks.cs|Pflanzspiel|OK PFLANZPLATZ ·|PlantPlaceChecks
 huelsen31|Tal/PlantForms.cs|Tal/PlantPlaceChecks.cs|Pflanzspiel|OK HÜLSEN ·|PodStageChecks
 mischkultur31|TalCore/BedSections.cs|TalTests/ShapeTests.cs|Mischkern|OK MISCHKULTUR ·|MixedPlanting

@@ -280,6 +280,10 @@ LOG.update(Pflanzspiel='Pflanzplatz-Linux')  # ↳ Bindet die Bedienprobe an den
 PROBE_TYPES.update(Pflanzspiel='Spiel')  # ↳ Kennzeichnet den Weg über die Beetkarte im Client.
 EVIDENCE.update(Pflanzspiel='Pflanzplätze und zwei Ernten im Linux-Spiel')  # ↳ Beschreibt die Probe zum freien Pflanzplatz.
 
+LOG.update(Bauhilfe='Bauvergleich-Linux')  # ↳ Bindet den Vergleich von Auftrag und Eigenbau an den geprüften Baulauf.
+PROBE_TYPES.update(Bauhilfe='Spiel')  # ↳ Ordnet Materialprüfung und Soforteinbau der Spielprobe zu.
+EVIDENCE.update(Bauhilfe='Bauplanung und Kühltechnik im Linux-Spiel')  # ↳ Bezeichnet den Umfang des Baulaufs.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
