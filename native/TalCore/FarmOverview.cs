@@ -79,25 +79,25 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 running>0?"Alle offenen Aufträge sind in Arbeit.":"Nichts wartet auf eine Hand.",  // ↳ Verknüpft die Teilausdrücke mit >
             "tasks"){Site=(stuck??open.FirstOrDefault(t=>t.Holder==""))?.Site??0});  // ↳ Übergibt "tasks"
 
-        // Lieferungen in beide Richtungen: Bestellungen beim Fachmarkt und die nächste Lieferung aus dem Liefervertrag
-        // (BP-066.06). Fehlt für sie in höchstens DealLead Tagen Ware in der Vertragsgüte, ist die Zeile zu beachten, wenn
-        // die Beete die fehlenden Stück bis zum Liefertag reif tragen (DealGrowing, früheste Reife), sonst wichtig, denn
-        // dann kostet die Lieferung die Vertragsstrafe. Das geht dem Engpass eines Lieferanten vor und führt zum Vertrag.
-        var road=OnTheRoad;  // ↳ Initialisiert road mit OnTheRoad
-        var gap=ShortageOn(F.Day);  // ↳ Initialisiert gap mit ShortageOn(F.Day)
-        var deal=S.Deal;  // ↳ Initialisiert deal mit S.Deal
-        int dealLeft=deal==null?0:Math.Max(0,deal.Next-F.Day),dealMissing=deal==null?0:deal.Units-DealStock(deal.K,deal.Grade);  // ↳ Legt dealLeft, dealMissing vom Typ int an
-        bool dealShort=deal!=null&&dealLeft<=DealLead&&dealMissing>0;  // ↳ Initialisiert dealShort mit deal!=null&&dealLeft<…
-        int dealRipe=dealShort?DealGrowing(deal!.K,deal.Grade,deal.Next):0;  // ↳ Initialisiert dealRipe mit je nach dealShort entweder DealGrowing(deal!… oder 0
-        string dealWhen=dealLeft==0?"heute Abend":dealLeft==1?"morgen":$"in {dealLeft} Tagen",dealGood=deal==null?"":Content.Goods[deal.K].Name;  // ↳ Legt dealWhen, dealGood vom Typ string an
-        string freight=dealShort?$"Für die Vertragslieferung {dealWhen} fehlen {dealMissing} {dealGood}, "+  // ↳ Initialisiert freight mit je nach dealShort entweder $"Für die… oder gap!=null?"Ein…
-                (dealRipe>=dealMissing?$"bis dahin reifen auf den Beeten {dealRipe}.":$"sonst kostet sie {Euro.Show(deal!.Penalty)} Strafe."):  // ↳ Ergänzt den Wert für freight
-            gap!=null?"Ein Lieferant liefert heute wegen eines Engpasses nicht.":road.Count>0?"Die Ware kommt zum genannten Morgen.":  // ↳ Verknüpft die Teilausdrücke mit !=
-            deal==null?"Keine Bestellung ist offen.":dealMissing<=0?"Die Ware für die Vertragslieferung liegt bereit.":  // ↳ Verknüpft die Teilausdrücke mit ==
-            $"Für die Vertragslieferung {dealWhen} fehlen noch {dealMissing} {dealGood}.";  // ↳ Ergänzt den Wert für freight
-        lines.Add(new("freight","Lieferungen",(road.Count==0?"keine unterwegs":$"{road.Count} unterwegs, nächste an Tag {road.Min(x=>x.Due)}")+  // ↳ Ergänzt new("freight","Lieferungen",… in lines
-                (deal!=null?$", Vertragslieferung an Tag {deal.Next}":""),  // ↳ Ergänzt die Argumente von lines.Add
-            dealShort?(dealRipe>=dealMissing?1:2):gap!=null?1:0,freight,dealShort?"deal":"freight"));  // ↳ Übergibt dealShort?(dealRipe>=dealMissing?1:2):gap!…
+        // BP-106.02 · Die Wochenansicht des Vertrags entscheidet auch hier über Vorrat, Ernte und erste Lücke.
+        var road=OnTheRoad;  // ↳ Behält eingehende Bestellungen auch bei einem laufenden Liefervertrag im Blick.
+        var gap=ShortageOn(F.Day);  // ↳ Meldet den Engpass des Lieferanten zusätzlich zum Vertragsrisiko.
+        string transit=road.Count==0?"keine unterwegs":$"{road.Count} unterwegs, nächste an Tag {road.Min(x=>x.Due)}";  // ↳ Trennt den Eintrefftag einer Bestellung vom Abholabend des Vertrags.
+        var weeks=RemainingDealWeeks();  // ↳ Verwendet dieselbe zeitliche Zuordnung wie im Dorfhandel.
+        var risk=weeks.FirstOrDefault(w=>w.Balance<0)??weeks.FirstOrDefault(w=>w.Stock<w.Required);  // ↳ Eine echte Lücke geht einer nur mit Ernte erfüllbaren Frist vor.
+        if(S.Deal is {} contract&&risk!=null){  // ↳ Zeigt den ersten betroffenen Termin auch bei vollständiger Deckung der nächsten Lieferung.
+            string good=Content.Goods[contract.K].Name;  // ↳ Nennt die im Vertrag vereinbarte Ware.
+            int level=risk.Balance<0&&risk.Day-F.Day<=DealLead?2:1;  // ↳ Eine nahe Lücke ist wichtig, ein ferner Engpass oder Erntebedarf ist zu beachten.
+            string value=$"{transit} · {good} · Woche {risk.Week}, Tag {risk.Day}"+(gap!=null?" · Lieferengpass":"");  // ↳ Trennt den gefährdeten Abholtag von den eingehenden Lieferungen.
+            string cause=risk.Balance<0  // ↳ Der Saldo enthält die erwartete Ernte bereits, deshalb zählt sie nicht nochmals zur Deckung.
+                ?$"Lager {risk.Stock}, Ernte {risk.Growing} erwartet, {-risk.Balance} von {risk.Required} fehlen. Bei Ausfall bis {Euro.Show(contract.Penalty)}."  // ↳ Eine mögliche Strafe ist weder sicher noch bereits gebucht.
+                :$"Nur {risk.Stock} von {risk.Required} im Lager. Noch {risk.Required-risk.Stock} der {risk.Growing} erwarteten Stück rechtzeitig einlagern.";  // ↳ Weist den Anteil aus, der noch geerntet und zum Hof gebracht werden muss.
+            lines.Add(new("freight","Lieferungen",value,level,cause,"deal"));  // ↳ Öffnet den laufenden Vertrag mit allen noch offenen Wochen.
+        }else{  // ↳ Bei vollständig lagergedecktem oder fehlendem Vertrag führt die Zeile weiter zum Lieferplan.
+            string cause=gap!=null?"Ein Lieferant liefert heute wegen eines Engpasses nicht.":road.Count>0?"Die Ware kommt zum genannten Morgen.":  // ↳ Gibt bei freier Vertragsdeckung der Fachmarktlieferung Vorrang.
+                S.Deal==null?"Keine Bestellung ist offen.":"Das freie Lager deckt alle offenen Vertragswochen.";  // ↳ Verlangt haltbaren Vorrat über sämtliche offenen Fristen.
+            lines.Add(new("freight","Lieferungen",transit+(S.Deal is {} active?$", Vertragslieferung an Tag {active.Next}":""),gap!=null?1:0,cause,"freight"));  // ↳ Behält die nächste unkritische Lieferung und den gewohnten Sprung zum Fachmarkt bei.
+        }  // ↳ Ende der Lieferübersicht.
 
         // Lager mit Belegung und Verderb. Was heute Nacht verdirbt, zählt die Kassenprognose aus Haltbarkeit und laufender
         // Kühlung (ForecastDay.Expiring), dieselbe Rechnung wie der Tagesabschluss. Verderb geht der Belegung vor.
