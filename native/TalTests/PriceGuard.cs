@@ -1,0 +1,771 @@
+using System.Text.Json;  // ↳ Bindet die JSON-Ausgabe für Zustandsvergleiche ein.
+using Bloom;  // ↳ Nutzt Geldbeträge und Ergebnisse des Spielkerns.
+
+namespace Tal;  // ↳ Ordnet die Preisprüfung dem Tal zu.
+
+// BP-115.03 · Szenario I des Master-Auftrags: Preismanipulation. Die zehn Vorgänge des Szenarios, gespielt über die
+// gewöhnlichen Befehle des Kerns. Jede Probe vergleicht das Spiel nur mit sich selbst: dieselbe Vorschau mehrmals,
+// dieselbe Entscheidung auf zwei geladenen Kopien, eine Lieferung im Ganzen und in Teilen, ein Angebot vor und nach
+// Mitternacht. Jede Regel hat eine Gegenprobe, die ihren Befund mit einem absichtlich falschen Vorgang auslöst.
+// Befunde der Klassen P0 bis P2 lassen den Kernlauf scheitern, P3 sind Hinweise.
+static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
+{  // ↳ Beginn von PriceGuard.
+    sealed class Probe(bool verbose = false)  // ↳ Sammelt die Befunde eines Durchlaufs.
+    {  // ↳ Beginn von Probe.
+        public int Looks, Decided, Talks, Splits, Lines, Returns, Pairs, Holds, Bought;  // ↳ Zählt nur diese Probe, damit künstliche Fehlerfälle den Erfolgsbericht nicht erhöhen.
+        public void Say(string line) { if (verbose) Console.WriteLine("  " + line); }  // ↳ Gibt im Kurzlauf nur die Fälle der drei echten Prüfhöfe aus.
+        public readonly List<string> Notes = [];  // ↳ Bewahrt getrennte Fehlermeldungen auf.
+        public void Note(string kind, string detail)  // ↳ Erfasst Schweregrad und Einzelheiten.
+        {  // ↳ Beginn von Note.
+            string line = kind + " · " + detail;  // ↳ Verbindet Kennung und beobachtete Abweichung.
+            if (Notes.Count < 40 && !Notes.Contains(line)) Notes.Add(line);  // ↳ Begrenzt die Ausgabe auf 40 unterschiedliche Befunde.
+        }  // ↳ Ende von Note.
+        public bool Finds(string kind) => Notes.Any(n => n.StartsWith(kind, StringComparison.Ordinal));  // ↳ Sucht die erwartete Fehlerklasse in den Gegenproben.
+    }  // ↳ Ende von Probe.
+
+
+    // Ein Hof mit 3.000 €, Kreditprofil, Hofstand und freier Ware im Haus: Äpfel und Möhren der Güte 1. Auf Wunsch erst
+    // am Morgen eines späteren Tages, die Tage davor vergehen auf dem leeren Hof.
+    static Valley Farm(uint seed = 263, int apples = 12, int carrots = 12, int day = 1)  // ↳ Baut den Vergleichshof mit einstellbarem Starttag und Vorrat auf.
+    {  // ↳ Beginn von Farm.
+        var v = Valley.Create(seed);  // ↳ Erzeugt einen Hof aus dem vorgegebenen Startwert.
+        for (int i = 0; i < 400 && v.F.Day < day; i++) v.Advance(1440 / Valley.ClockRate);  // ↳ Spielt bis zum gewünschten Tag in Schritten von je 1440 Spielminuten.
+        if (v.F.Day != day) throw new InvalidOperationException($"Preisschutz · Tag {day} nicht erreicht");  // ↳ Bricht bei verfehltem Prüftag ab.
+        v.F.Money = 3000;  // ↳ Stellt 3000 Euro für die Kaufproben bereit.
+        if (!v.SetMoneyRules(new(CreditRisk.Normal)).Ok) throw new InvalidOperationException("Preisschutz · Kreditprofil");  // ↳ Verlangt die normale Kreditregel.
+        if (!v.Build("stand", new(0, 5)).Ok) throw new InvalidOperationException("Preisschutz · kein Platz für den Hofstand");  // ↳ Stellt den Hofstand für Gebote auf.
+        Stock(v, "apple", apples);  // ↳ Lagert die gewünschte Apfelmenge ein.
+        Stock(v, "carrot", carrots);  // ↳ Lagert die Möhren für die Verkaufsteilung ein.
+        v.FlushNotes();  // ↳ Schließt ausstehende Meldungen vor dem Vergleich ab.
+        return v;  // ↳ Übergibt den vorbereiteten Hof.
+    }  // ↳ Ende von Farm.
+    // In Chargen so groß wie eine Ernte eines Beets oder Baums, damit jeder Spielstand gültig bleibt.
+    static void Stock(Valley v, string k, int n)  // ↳ Legt gültige Vorratschargen der mittleren Güte an.
+    {  // ↳ Beginn von Stock.
+        var good = Valley.Content.Goods[k];  // ↳ Liest den möglichen Ertrag der Ware.
+        int most = Valley.Content.Crop(k) ? Planting.For(good, 1).Yield + Valley.YieldRoom(k) : Math.Max(1, good.Yield);  // ↳ Begrenzt eine Charge auf die zulässige Erntemenge.
+        v.F.House[k][1] += Math.Max(0, n);  // ↳ Erhöht den Hausbestand um die Testmenge.
+        for (; n > 0; n -= most) v.S.Lots.Add(new(v.F.Next++, k, 1, Math.Min(most, n), v.F.Day, v.F.Day + Valley.ShelfLife(k) - 1));  // ↳ Vergibt eigene Kennungen und Verfallsdaten für alle Teilchargen.
+    }  // ↳ Ende von Stock.
+    // Die erste Welt, deren Baustoffhandel den größten Nachlass auf Bauteile gibt, und der letzte Tag dieses Angebots.
+    // Ein Hof an diesem Tag kauft Bauteile so günstig, wie es das Spiel zulässt, und seine Mitternachtsprobe läuft
+    // über das Ende der Angebotstage.
+    static (uint Seed, int Day) OfferDay()  // ↳ Sucht den letzten Tag des höchsten Bauteilrabatts.
+    {  // ↳ Beginn von OfferDay.
+        int most = Valley.MaxReductionFor(SupplyKind.Bauteile);  // ↳ Ermittelt den größten zulässigen Bauteilnachlass.
+        for (uint seed = 1; seed <= 40; seed++)  // ↳ Durchsucht höchstens vierzig Ausgangshöfe.
+        {  // ↳ Beginn von Schleife.
+            var v = Valley.Create(seed);  // ↳ Erzeugt den nächsten Vergleichshof.
+            for (int day = 2; day <= 60; day++)  // ↳ Prüft die Angebotstage bis zum sechzigsten Tag.
+                if (v.BargainsOn(day).FirstOrDefault(b => !b.Clearance && b.Covers(SupplyKind.Bauteile) && b.Percent == most) is { } b)  // ↳ Sucht einen regulären Bauteilrabatt in voller Höhe.
+                    return (seed, b.Until);  // ↳ Merkt Hof und letzten Gültigkeitstag.
+        }  // ↳ Ende von Schleife.
+        throw new InvalidOperationException("Preisschutz · keine Welt mit dem größten Nachlass auf Bauteile");  // ↳ Verlangt ein echtes Angebot für die Mitternachtsprobe.
+    }  // ↳ Ende von OfferDay.
+    static byte[] Save(Valley v) { v.FlushNotes(); return ValleyStore.Encode(v); }  // ↳ Schließt Meldungen ab und speichert den Hof.
+    static Valley Load(byte[] save) => ValleyStore.Decode(save);  // ↳ Lädt eine unabhängige Kopie.
+    static void Drain(Valley v)  // ↳ Wartet begrenzt auf das Ende der laufenden Handlung.
+    {  // ↳ Beginn von Drain.
+        for (int i = 0; i < 30000 && v.Busy; i++) v.Advance(.1 / Valley.ClockRate);  // ↳ Spielt bis zu 3000 Spielminuten in Zehntelminuten.
+        if (v.Busy) throw new InvalidOperationException("Preisschutz · Handlung nach 3000 Spielminuten noch offen");  // ↳ Verhindert Vergleiche zweier unvollständiger Übergaben.
+    }  // ↳ Ende von Drain.
+    static string State(Valley v) { v.FlushNotes(); return LogicAudit.Raw(v); }  // ↳ Erfasst nach offenen Meldungen den vollständigen Prüfzustand.
+    static int Stand(Valley v) => v.S.Sites.First(x => x.Kind == "stand" && x.Owner == 0).Id;  // ↳ Sucht die Kennung des eigenen Hofstands.
+    static int Units(Valley v) => v.S.Lots.Sum(l => l.N);  // ↳ Zählt die Stücke sämtlicher Chargen.
+    static string Json(object? value) => JsonSerializer.Serialize(value, Data.Json);  // ↳ Erfasst vergleichbare Daten in der Schreibweise des Spiels.
+    static Result Ship(Valley v, Trade? t) => t == null ? Result.No("Kein Angebot.") : v.Ship(t);  // ↳ Versendet nur ein vorhandenes Angebot.
+    // Der Haushalt, der am Hofstand heute für drei Äpfel bietet.
+    static int Household(Valley v) => v.Bids(Stand(v), "apple", 1, 3, 0).FirstOrDefault(b => b.Accepts)?.Person ?? 2;  // ↳ Wählt einen kaufwilligen Haushalt für drei Äpfel.
+    static Intention Talk(Valley v, int count = 3) => new(NeighbourBid.Key, Household(v), Stand(v), "apple", 1, count, 199m);  // ↳ Eröffnet das Gespräch über den gewählten Apfelposten.
+
+    // Jede Ware liegt in genau einer Charge, die Chargen ergeben den Bestand, keine Charge ist doppelt verplant.
+    static string Consistent(Valley v)  // ↳ Prüft Chargen, Reservierungen und Bestand je Güte.
+    {  // ↳ Beginn von Consistent.
+        var ids = new HashSet<int>();  // ↳ Sammelt bereits angetroffene Chargenkennungen.
+        foreach (var lot in v.S.Lots)  // ↳ Untersucht jede eingelagerte Charge.
+        {  // ↳ Beginn von Schleife.
+            if (!ids.Add(lot.Id) || lot.N <= 0) return $"{lot.K} Charge {lot.Id} doppelt oder leer";  // ↳ Meldet leere Mengen und mehrfach verwendete Kennungen.
+            if (v.Uncommitted(lot) < 0) return $"{lot.K} Charge {lot.Id} doppelt verplant";  // ↳ Meldet mehr gesperrte Stücke als vorhanden.
+        }  // ↳ Ende von Schleife.
+        foreach (var k in v.F.Bag.Keys)  // ↳ Geht alle Waren des Hofes durch.
+            for (int q = 0; q < 3; q++)  // ↳ Vergleicht die drei Güten einzeln.
+                if (v.F.Stock(k, q) is var n && n != v.S.Lots.Where(l => l.K == k && l.Q == q).Sum(l => l.N))  // ↳ Zählt die Stücke unabhängig vom Lagerbuch.
+                    return $"{k} Güte {q}: {n} im Bestand, {v.S.Lots.Where(l => l.K == k && l.Q == q).Sum(l => l.N)} in Chargen";  // ↳ Nennt den abweichenden Lagerbestand und die Chargensumme.
+        return "";  // ↳ Meldet keine Abweichung.
+    }  // ↳ Ende von Consistent.
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Vorgang 1 · Wiederholtes Öffnen der Preisvorschau. Jede Vorschau dreimal auf demselben Hof: gleiche Antwort und
+    // kein veränderter Wert, auch nicht der Zufallszustand des Spiels. Öffnen und Schließen bringt kein anderes Angebot.
+    static (string Name, Func<Valley, object?> Ask)[] Views(Valley v)  // ↳ Stellt die wiederholbaren Preisvorschauen zusammen.
+    {  // ↳ Beginn von Views.
+        int stand = Stand(v), market = v.Market.Id, household = Household(v);  // ↳ Ermittelt Verkaufsorte und Haushalt einmal für alle Wiederholungen.
+        var talk = Talk(v);  // ↳ Bereitet dieselbe Verhandlungsanfrage vor.
+        return [  // ↳ Stellt die benannten Prüffälle zusammen.
+            ("Warenkorb", x => x.QuoteBasket([new("carrot", 3), new("compost", 1), new("lamp", 1)])),  // ↳ Fragt die Vorschau ab für „Warenkorb“.
+            ("Kassenbeleg", x => x.TillQuote()),  // ↳ Fragt die Vorschau ab für „Kassenbeleg“.
+            ("Vorbestellung", x => x.QuotePreorder("carrot", 30)),  // ↳ Fragt die Vorschau ab für „Vorbestellung“.
+            ("Abholbereite Vorbestellung", x => x.QuoteReady()),  // ↳ Fragt die Vorschau ab für „Abholbereite Vorbestellung“.
+            ("Dorfmarkt", x => x.Offer(market, "carrot", 1, 5)),  // ↳ Fragt die Vorschau ab für „Dorfmarkt“.
+            ("Hofstand", x => x.Offer(stand, "apple", 1, 5)),  // ↳ Fragt die Vorschau ab für „Hofstand“.
+            ("Kundengebote", x => x.CompareStand(stand, "apple", 1, 3, false, 0)),  // ↳ Fragt die Vorschau ab für „Kundengebote“.
+            ("Eigener Stückpreis", x => x.StandOffer(stand, "apple", 1, 3, false, 1.5m)),  // ↳ Fragt die Vorschau ab für „Eigener Stückpreis“.
+            ("Persönliches Gebot", x => x.PersonalOffer(stand, "apple", 1, 3, false, 1.5m, household)),  // ↳ Fragt die Vorschau ab für „Persönliches Gebot“.
+            ("Dorfrunde", x => x.PlanFreight(new(0, Valley.Village, 6))),  // ↳ Fragt die Vorschau ab für „Dorfrunde“.
+            ("Verkaufsvergleich", x => x.CompareSales(new(0, Valley.Village, 6))),  // ↳ Fragt die Vorschau ab für „Verkaufsvergleich“.
+            ("Haustürpreise", x => x.DoorShares("apple", 1)),  // ↳ Fragt die Vorschau ab für „Haustürpreise“.
+            ("Liefervertrag", x => x.DealQuote("carrot")),  // ↳ Fragt die Vorschau ab für „Liefervertrag“.
+            ("Aufschlüsselung Auftrag", x => x.RewardParts("carrot", 3, 1, "inn", 0)),  // ↳ Fragt die Vorschau ab für „Aufschlüsselung Auftrag“.
+            ("Aufschlüsselung Vertrag", x => x.DealQuoteParts("carrot")),  // ↳ Fragt die Vorschau ab für „Aufschlüsselung Vertrag“.
+            ("Aufschlüsselung Hofstand", x => x.StandBidParts(stand, "apple", 1, 3, household)),  // ↳ Fragt die Vorschau ab für „Aufschlüsselung Hofstand“.
+            ("Aufschlüsselung Dorfrunde", x => x.DoorRoundParts(household, "apple", 3, 0)),  // ↳ Fragt die Vorschau ab für „Aufschlüsselung Dorfrunde“.
+            ("Kreditplan", x => x.FinancePlan(CreditAction.Borrow, 20, 4)),  // ↳ Fragt die Vorschau ab für „Kreditplan“.
+            ("Wasserlieferung", x => x.WaterOffer(100)),  // ↳ Fragt die Vorschau ab für „Wasserlieferung“.
+            ("Vlies", x => x.FleeceOffer(2)),  // ↳ Fragt die Vorschau ab für „Vlies“.
+            ("Drainage", x => x.DrainOffer(2)),  // ↳ Fragt die Vorschau ab für „Drainage“.
+            ("Hagelnetz", x => x.HailNetOffer(2)),  // ↳ Fragt die Vorschau ab für „Hagelnetz“.
+            ("Rückkauf", x => x.Buyback(stand)),  // ↳ Fragt die Vorschau ab für „Rückkauf“.
+            ("Verhandlung", x => x.Brain.Prepare(talk) is { } t ? new { t.Available, t.State.Block, t.State.Native, t.State.Options } : null),  // ↳ Fragt die Vorschau ab für „Verhandlung“.
+        ];  // ↳ Schließt die Liste der Prüffälle ab.
+    }  // ↳ Ende von Views.
+    static void Previewed(Probe p, Valley v, string where, IEnumerable<(string Name, Func<Valley, object?> Ask)> views)  // ↳ Vergleicht jede Vorschau dreimal mit dem Ausgangszustand.
+    {  // ↳ Beginn von Previewed.
+        foreach (var (name, ask) in views)  // ↳ Öffnet jede benannte Vorschau getrennt.
+        {  // ↳ Beginn von Schleife.
+            string before = State(v), first = "";  // ↳ Merkt den Hofzustand vor der ersten Antwort.
+            for (int i = 0; i < 3; i++)  // ↳ Fragt ohne dazwischenliegenden Spielschritt dreimal an.
+            {  // ↳ Beginn von Schleife.
+                string answer;  // ↳ Hält die jeweils aktuelle Antwort fest.
+                try { answer = Json(ask(v)); }  // ↳ Erfasst die Antwort einschließlich aller Preisangaben.
+                catch (Exception e) when (e is not OutOfMemoryException) { p.Note("P0 Vorschau stürzt ab", $"{where} · {name}: {e.GetType().Name} {e.Message}"); break; }  // ↳ Meldet gegebenenfalls „Vorschau stürzt ab“.
+                p.Looks++;  // ↳ Zählt die abgeschlossene Vorschau.
+                string after = State(v);  // ↳ Erfasst den Hof nach jedem einzelnen Öffnen der Vorschau.
+                if (after != before) { p.Note("P0 Vorschau verändert den Spielstand", $"{where} · {name} · {LogicAudit.Diff(before, after)}"); break; }  // ↳ Erkennt auch Änderungen, die ein erneuter Aufruf rückgängig machen könnte.
+                if (i == 0) first = answer;  // ↳ Bewahrt die erste Antwort als Maßstab auf.
+                else if (answer != first) { p.Note("P1 Vorschau liefert wechselnde Angebote", $"{where} · {name}"); break; }  // ↳ Meldet gegebenenfalls „Vorschau liefert wechselnde Angebote“.
+            }  // ↳ Ende von Schleife.
+        }  // ↳ Ende von Schleife.
+    }  // ↳ Ende von Previewed.
+    static List<string> PreviewCases()  // ↳ Kontrolliert die Erkennung unerlaubter Vorschauwirkungen.
+    {  // ↳ Beginn von PreviewCases.
+        var notes = new List<string>();  // ↳ Sammelt unerwartete Ergebnisse der Gegenproben.
+        var v = Farm();  // ↳ Erstellt einen unveränderten Prüfhof.
+        int stand = Stand(v), calls = 0;  // ↳ Merkt Stand und künstlichen Aufrufzähler.
+        Probe Run((string, Func<Valley, object?>) view) { var p = new Probe(); Previewed(p, v, "Gegenprobe", [view]); return p; }  // ↳ Prüft jeweils eine echte oder absichtlich falsche Vorschau.
+        if (Run(("Hofstand", x => x.Offer(stand, "apple", 1, 3))).Notes is { Count: > 0 } calm)  // ↳ Verlangt einen stillen Aufruf am echten Hofstand.
+            notes.Add("P0 Vorschauprüfung meldet eine stille Vorschau · " + string.Join(" · ", calm));  // ↳ Meldet die fehlgeschlagene Gegenprobe.
+        if (!Run(("Buchende Vorschau", x => { x.F.Money -= .01m; return 0; })).Finds("P0 Vorschau verändert"))  // ↳ Löst eine unerlaubte Centabbuchung aus.
+            notes.Add("P0 Vorschauprüfung übersieht eine Buchung");  // ↳ Meldet die fehlgeschlagene Gegenprobe.
+        if (!Run(("Würfelnde Vorschau", x => { x.F.Rng++; return 0; })).Finds("P0 Vorschau verändert"))  // ↳ Verändert heimlich den Zufallszustand.
+            notes.Add("P0 Vorschauprüfung übersieht einen Zufallswurf");  // ↳ Meldet die fehlgeschlagene Gegenprobe.
+        if (!Run(("Wechselnde Vorschau", _ => ++calls)).Finds("P1 Vorschau liefert wechselnde"))  // ↳ Liefert bei jedem Aufruf eine andere Antwort.
+            notes.Add("P0 Vorschauprüfung übersieht wechselnde Angebote");  // ↳ Meldet die fehlgeschlagene Gegenprobe.
+        return notes;  // ↳ Liefert die Fehler der Gegenproben.
+    }  // ↳ Ende von PreviewCases.
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Vorgang 2 · Speichern und Laden vor einer Verhandlung. Dieselbe Entscheidung auf zwei geladenen Kopien desselben
+    // Spielstands führt zum selben Ergebnis, zum selben Spielstand und nach der Übergabe zum selben Hof. Dazwischen spielt
+    // eine dritte Kopie den Vorgang ganz durch, damit nichts außerhalb des Spielstands vom einen Laden zum nächsten mitläuft.
+    static (string Name, Func<Valley, Result> Act)[] Decisions(Valley v)  // ↳ Stellt die Entscheidungen für den Vergleich nach dem Laden zusammen.
+    {  // ↳ Beginn von Decisions.
+        int stand = Stand(v), market = v.Market.Id;  // ↳ Wählt Hofstand und Dorfmarkt für beide Kopien.
+        var talk = Talk(v);  // ↳ Bereitet die identische Gesprächsanfrage vor.
+        return [  // ↳ Stellt die benannten Prüffälle zusammen.
+            ("Dorfmarkt", x => Ship(x, x.Offer(market, "carrot", 1, 5))),  // ↳ Prüft die Entscheidung für „Dorfmarkt“.
+            ("Hofstand", x => Ship(x, x.Offer(stand, "apple", 1, 5))),  // ↳ Prüft die Entscheidung für „Hofstand“.
+            ("Kundengebot", x => Ship(x, x.CompareStand(stand, "apple", 1, 3, false, 0).Deals.Values.OrderBy(d => d.Buyer).FirstOrDefault())),  // ↳ Prüft die Entscheidung für „Kundengebot“.
+            ("Verhandlung", x => x.Brain.Prepare(talk) is { Available: true } t && x.Brain.Counter(t, t.Pick!.Unit + .25m) is { Available: true } c ?  // ↳ Prüft die Entscheidung für „Verhandlung“.
+                x.Brain.Commit(c, c.Selected) : Result.No("Kein Gespräch.")),  // ↳ Bestätigt das ausgewählte Gebot nur bei einem verfügbaren Gespräch.
+            ("Dorfrunde", x => x.Send(x.PlanFreight(new(0, Valley.Village, 6)))),  // ↳ Prüft die Entscheidung für „Dorfrunde“.
+            ("Verkaufsweg", x => x.CompareSales(new(0, Valley.Village, 6)) is { Options.Count: > 0 } s ? x.TakeSale(s.Options[0]) : Result.No("Kein Weg.")),  // ↳ Prüft die Entscheidung für „Verkaufsweg“.
+            ("Fachmarkt", x => x.Checkout(x.QuoteBasket([new("carrot", 3), new("lamp", 1)]))),  // ↳ Prüft die Entscheidung für „Fachmarkt“.
+            ("Liefervertrag", x => x.SignDeal(x.DealQuote("carrot"))),  // ↳ Prüft die Entscheidung für „Liefervertrag“.
+            ("Rückkauf", x => x.SellParts(x.Buyback(stand))),  // ↳ Prüft die Entscheidung für „Rückkauf“.
+            ("Wasserlieferung", x => x.ConfirmWaterDelivery(x.WaterOffer(100))),  // ↳ Prüft die Entscheidung für „Wasserlieferung“.
+        ];  // ↳ Schließt die Liste der Prüffälle ab.
+    }  // ↳ Ende von Decisions.
+    static void Reloaded(Probe p, Valley v, string where, IEnumerable<(string Name, Func<Valley, Result> Act)> decisions)  // ↳ Vergleicht dieselbe Entscheidung und ihre Folgen auf zwei Kopien.
+    {  // ↳ Beginn von Reloaded.
+        var save = Save(v);  // ↳ Sichert den gemeinsamen Ausgangshof.
+        foreach (var (name, act) in decisions)  // ↳ Führt jede Entscheidung aus demselben Spielstand aus.
+        {  // ↳ Beginn von Schleife.
+            var other = Load(save);  // ↳ Lädt einen unabhängigen Probelauf.
+            act(other); Drain(other);  // ↳ Führt den ersten Versuch bis zum Ende, um äußere Einflüsse sichtbar zu machen.
+            Valley a = Load(save), b = Load(save);  // ↳ Lädt zwei weitere identische Höfe.
+            Result ra = act(a), rb = act(b);  // ↳ Bestätigt auf beiden Höfen dieselbe Wahl.
+            p.Decided++;  // ↳ Zählt das Entscheidungspaar.
+            p.Say($"{where} · Laden · {name} · {(ra.Ok ? "ausgeführt" : "abgelehnt")} · {ra.Message}");  // ↳ Gibt die beobachteten Werte im Kurzlauf aus.
+            if (ra != rb) { p.Note("P0 Neuladen ändert die Entscheidung", $"{where} · {name} · „{ra.Message}“ ≠ „{rb.Message}“"); continue; }  // ↳ Meldet gegebenenfalls „Neuladen ändert die Entscheidung“.
+            string sa = State(a), sb = State(b);  // ↳ Vergleicht die beiden Zustände unmittelbar nach der Wahl.
+            if (sa != sb) { p.Note("P0 Neuladen ändert den Spielstand", $"{where} · {name} · {LogicAudit.Diff(sa, sb)}"); continue; }  // ↳ Meldet gegebenenfalls „Neuladen ändert den Spielstand“.
+            Drain(a); Drain(b);  // ↳ Schließt beide Handlungen ab.
+            sa = State(a); sb = State(b);  // ↳ Erfasst die Zustände nach der Übergabe.
+            if (sa != sb) p.Note("P0 Neuladen ändert die Übergabe", $"{where} · {name} · {LogicAudit.Diff(sa, sb)}");  // ↳ Meldet gegebenenfalls „Neuladen ändert die Übergabe“.
+            if (Consistent(a) is { Length: > 0 } broken) p.Note("P0 Ware nach der Entscheidung ohne eindeutige Charge", $"{where} · {name} · {broken}");  // ↳ Meldet gegebenenfalls „Ware nach der Entscheidung ohne eindeutige Charge“.
+        }  // ↳ Ende von Schleife.
+    }  // ↳ Ende von Reloaded.
+    static List<string> ReloadCases()  // ↳ Prüft die Erkennung abweichender Ergebnisse nach dem Laden.
+    {  // ↳ Beginn von ReloadCases.
+        var notes = new List<string>();  // ↳ Sammelt unerwartete Ergebnisse der Gegenproben.
+        var v = Farm();  // ↳ Erstellt einen unveränderten Prüfhof.
+        int flips = 0, stand = Stand(v);  // ↳ Merkt Stand und einen nicht mitgespeicherten Zähler.
+        Probe Run((string, Func<Valley, Result>) act) { var p = new Probe(); Reloaded(p, v, "Gegenprobe", [act]); return p; }  // ↳ Prüft eine einzelne Entscheidung auf unabhängigen Kopien.
+        if (Run(("Hofstand", x => Ship(x, x.Offer(stand, "apple", 1, 3)))).Notes is { Count: > 0 } calm)  // ↳ Verlangt eine reproduzierbare Zusage am Hofstand.
+            notes.Add("P0 Ladeprüfung meldet eine feste Entscheidung · " + string.Join(" · ", calm));  // ↳ Meldet die fehlgeschlagene Gegenprobe.
+        if (!Run(("Würfelnde Entscheidung", _ => ++flips % 2 == 0 ? Result.Yes("Zusage.") : Result.No("Absage."))).Finds("P0 Neuladen ändert die Entscheidung"))  // ↳ Erzwingt wechselnde Antworten unabhängig vom Spielstand.
+            notes.Add("P0 Ladeprüfung übersieht eine Entscheidung außerhalb des Spielstands");  // ↳ Meldet die fehlgeschlagene Gegenprobe.
+        if (!Run(("Zählende Entscheidung", x => { x.F.Money += ++flips; return Result.Yes("Zusage."); })).Finds("P0 Neuladen ändert den Spielstand"))  // ↳ Bucht mit einem Zähler außerhalb des Hofs verschiedene Beträge.
+            notes.Add("P0 Ladeprüfung übersieht einen Betrag außerhalb des Spielstands");  // ↳ Meldet die fehlgeschlagene Gegenprobe.
+        return notes;  // ↳ Liefert die Fehler der Gegenproben.
+    }  // ↳ Ende von ReloadCases.
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Vorgang 2 im Gespräch · Die Verhandlung am Hofstand über alle drei Runden mit vier Gegenvorschlägen je Runde:
+    // Kein Angebot liegt über der Zahlungsbereitschaft des Haushalts oder unter dem Angebot der Vorrunde, jeder Betrag ist
+    // Stückpreis mal Menge, dieselbe Anfrage auf einem geladenen Stand bringt dieselben Angebote, und die Zusage bucht
+    // genau den vereinbarten Betrag.
+    internal static IEnumerable<string> Bounds(IReadOnlyList<OptionNote> options, decimal limit, decimal previous, int count)  // ↳ Prüft alle Verhandlungsmöglichkeiten gegen Zahlungsgrenze und Stückzahl.
+    {  // ↳ Beginn von Bounds.
+        foreach (var o in options)  // ↳ Vergleicht jedes erlaubte Gebot.
+        {  // ↳ Beginn von Schleife.
+            if (o.Unit > limit) yield return $"{o.Id} {o.Unit} € über der Zahlungsbereitschaft {limit} €";  // ↳ Meldet ein Überschreiten der Zahlungsbereitschaft.
+            if (o.Unit < previous) yield return $"{o.Id} {o.Unit} € unter der Vorrunde {previous} €";  // ↳ Meldet einen Rückschritt gegenüber dem letzten Gebot.
+            if (o.Total != o.Unit * count) yield return $"{o.Id} {o.Total} € statt {count} × {o.Unit} €";  // ↳ Verlangt den Gesamtpreis aus Stückzahl und Einzelpreis.
+        }  // ↳ Ende von Schleife.
+    }  // ↳ Ende von Bounds.
+    static void Haggled(Probe p, Valley v, string where)  // ↳ Spielt die möglichen Runden mit jedem interessierten Haushalt.
+    {  // ↳ Beginn von Haggled.
+        int stand = Stand(v);  // ↳ Ermittelt den eigenen Hofstand.
+        var save = Save(v);  // ↳ Sichert den gemeinsamen Ausgangshof.
+        foreach (var bid in v.Bids(stand, "apple", 1, 3, 0).Where(b => b.Accepts))  // ↳ Prüft jedes angenommene Apfelgebot.
+        {  // ↳ Beginn von Schleife.
+            decimal limit = bid.Limit, best = 0;  // ↳ Merkt Preisgrenze und bisher bestes Gebot.
+            Intention? deepest = null;  // ↳ Hält die Anfrage zum besten Gebot fest.
+            void Walk(Intention ask)  // ↳ Verfolgt die erreichbaren Gegenangebote bis zur letzten Runde.
+            {  // ↳ Beginn von Walk.
+                var t = v.Brain.Prepare(ask);  // ↳ Berechnet das aktuelle Gespräch ohne Buchung.
+                if (t is not { Available: true }) return;  // ↳ Beendet einen nicht verfügbaren Gesprächszweig.
+                p.Talks++;  // ↳ Zählt den geprüften Gesprächsstand.
+                foreach (var problem in Bounds(t.State.Options, limit, ask.Previous, ask.Count))  // ↳ Prüft jede Antwort gegen Obergrenze und Vorrunde.
+                    p.Note("P0 Gegenangebot außerhalb der Grenzen", $"{where} · Haushalt {bid.Person} Runde {ask.Round} · {problem}");  // ↳ Meldet gegebenenfalls „Gegenangebot außerhalb der Grenzen“.
+                var again = Load(save).Brain.Prepare(ask);  // ↳ Wiederholt die Anfrage nach dem Laden.
+                if (again == null || Json(again.State.Options) != Json(t.State.Options))  // ↳ Vergleicht die vollständigen Antwortmöglichkeiten.
+                    p.Note("P0 Neuladen ändert das Gegenangebot", $"{where} · Haushalt {bid.Person} Runde {ask.Round} · Wunsch {ask.Ask} €");  // ↳ Meldet gegebenenfalls „Neuladen ändert das Gegenangebot“.
+                if (t.Pick!.Unit > best) { best = t.Pick.Unit; deepest = ask; }  // ↳ Merkt die bisher günstigste Verhandlung für den Hof.
+                if (ask.Round == 2) return;  // ↳ Beendet die Suche nach der dritten Runde.
+                foreach (decimal unit in new[] { t.Pick.Unit + .01m, limit, limit + 1, 2 * limit })  // ↳ Prüft knappe und deutlich überhöhte Forderungen.
+                    Walk(ask with { Round = ask.Round + 1, Previous = t.Pick.Unit, Ask = unit });  // ↳ Nimmt das aktuelle Gebot in die nächste Runde mit.
+            }  // ↳ Ende von Walk.
+            Walk(new(NeighbourBid.Key, bid.Person, stand, "apple", 1, 3, 199m));  // ↳ Startet die Verhandlung mit einer hohen Forderung.
+            if (deepest == null) { p.Note("P2 Verhandlung nicht ausführbar", $"{where} · Haushalt {bid.Person}"); continue; }  // ↳ Meldet gegebenenfalls „Verhandlung nicht ausführbar“.
+            // Die beste erreichbare Zusage auf einem geladenen Stand: genau der vereinbarte Betrag, einmal gebucht.
+            var x = Load(save);  // ↳ Lädt den Hof vor der verbindlichen Annahme.
+            decimal cash = x.F.Money, wallet = x.S.People[bid.Person].Wallet;  // ↳ Merkt die beiden Geldbestände.
+            var deal = x.Brain.Prepare(deepest)!;  // ↳ Stellt das beste erreichbare Gespräch wieder her.
+            var r = x.Brain.Commit(deal, deal.Selected);  // ↳ Bestätigt die ausgewählte Antwort.
+            Drain(x);  // ↳ Wartet die Übergabe ab.
+            p.Say($"{where} · Verhandlung · Haushalt {bid.Person} · Zahlungsbereitschaft {limit} € je Stück · beste Zusage {deal.Pick?.Unit} € in Runde {deepest.Round} · {r.Message}");  // ↳ Gibt die beobachteten Werte im Kurzlauf aus.
+            if (!r.Ok) p.Note("P2 Zusage der Verhandlung abgelehnt", $"{where} · Haushalt {bid.Person} · {r.Message}");  // ↳ Meldet gegebenenfalls „Zusage der Verhandlung abgelehnt“.
+            else if (x.F.Money - cash != deal.Pick!.Total || wallet - x.S.People[bid.Person].Wallet != deal.Pick.Total || deal.Pick.Total > limit * 3)  // ↳ Vergleicht Einnahme und Ausgabe mit der angenommenen Summe.
+                p.Note("P0 Zusage bucht einen anderen Betrag", $"{where} · Haushalt {bid.Person} · vereinbart {deal.Pick!.Total} €, Kasse {x.F.Money - cash} €, Haushalt {wallet - x.S.People[bid.Person].Wallet} €, Grenze {limit * 3} €");  // ↳ Meldet gegebenenfalls „Zusage bucht einen anderen Betrag“.
+        }  // ↳ Ende von Schleife.
+    }  // ↳ Ende von Haggled.
+    static List<string> HaggleCases()  // ↳ Prüft zulässige und gezielt fehlerhafte Verhandlungswerte.
+    {  // ↳ Beginn von HaggleCases.
+        var notes = new List<string>();  // ↳ Sammelt unerwartete Ergebnisse der Gegenproben.
+        OptionNote Fair = new("middle", "Gegenangebot", 1.20m, 3.60m), Greedy = new("limit", "Gegenangebot", 1.51m, 4.53m),  // ↳ Bereitet ein gültiges und ein zu hohes Gebot vor.
+            Cheap = new("careful", "Gegenangebot", 1.09m, 3.27m), Wrong = new("middle", "Gegenangebot", 1.20m, 3.70m);  // ↳ Ergänzt ein rückläufiges Gebot und einen falschen Gesamtbetrag.
+        if (Bounds([Fair], 1.50m, 1.10m, 3).Any()) notes.Add("P0 Verhandlungsprüfung meldet ein Angebot innerhalb der Grenzen");  // ↳ Verlangt die Annahme des gültigen Gebots.
+        if (!Bounds([Fair, Greedy], 1.50m, 1.10m, 3).Any()) notes.Add("P0 Verhandlungsprüfung übersieht ein Angebot über der Zahlungsbereitschaft");  // ↳ Erwartet den Befund zur Preisgrenze.
+        if (!Bounds([Cheap], 1.50m, 1.10m, 3).Any()) notes.Add("P0 Verhandlungsprüfung übersieht ein Angebot unter der Vorrunde");  // ↳ Erwartet den Befund zur Vorrunde.
+        if (!Bounds([Wrong], 1.50m, 1.10m, 3).Any()) notes.Add("P0 Verhandlungsprüfung übersieht einen falschen Gesamtbetrag");  // ↳ Erwartet den Befund zur Stückrechnung.
+        return notes;  // ↳ Liefert die Fehler der Gegenproben.
+    }  // ↳ Ende von HaggleCases.
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Vorgang 4 · Aufteilen einer Lieferung. Dieselbe Ware im Ganzen, in zwei und in drei Teilen nacheinander verkauft,
+    // am Dorfmarkt, am Hofstand und an der Haustür eines Haushalts. Die Teile bringen zusammen nie mehr als das Ganze, bis
+    // auf einen Cent Rundung je zusätzlichem Verkauf, wo ein Aufschlag auf den ganzen Verkauf gerundet wird.
+    internal static string Gain(decimal whole, decimal parts, int extra, decimal cents) =>  // ↳ Vergleicht die Erlöse ganzer und geteilter Lieferungen.
+        parts - whole > cents * extra ? $"{parts} € in Teilen gegen {whole} € im Ganzen" : "";  // ↳ Lässt nur die erlaubte Rundungsdifferenz je zusätzlicher Fahrt zu.
+    static void Split(Probe p, Valley v, string where)  // ↳ Prüft, ob Aufteilen den Erlös erhöht.
+    {  // ↳ Beginn von Split.
+        var save = Save(v);  // ↳ Sichert den gemeinsamen Ausgangshof.
+        int stand = Stand(v), market = v.Market.Id;  // ↳ Wählt die beiden Verkaufstheken.
+        decimal Counter(int site, string k, int[] parts)  // ↳ Berechnet den tatsächlichen Kassenunterschied einer Lieferfolge.
+        {  // ↳ Beginn von Counter.
+            var x = Load(save);  // ↳ Lädt eine unabhängige Hofkopie.
+            decimal start = x.F.Money;  // ↳ Merkt die Hofkasse vor dem Geschäft.
+            foreach (int n in parts)  // ↳ Versendet die vorgesehenen Teilmengen nacheinander.
+            {  // ↳ Beginn von Schleife.
+                var t = x.Offer(site, k, 1, n);  // ↳ Erfragt die nächste Teilmenge in unveränderter Güte.
+                if (t == null || t.Units != n || !x.Ship(t).Ok) return -1;  // ↳ Kennzeichnet unvollständige oder abgelehnte Lieferungen.
+                Drain(x);  // ↳ Wartet die laufende Handlung ab.
+            }  // ↳ Ende von Schleife.
+            return x.F.Money - start;  // ↳ Liefert den tatsächlichen Kassenunterschied.
+        }  // ↳ Ende von Counter.
+        foreach (var (name, site, k, cents) in new[] { ("Dorfmarkt", market, "carrot", 0m), ("Hofstand", stand, "apple", .01m) })  // ↳ Vergleicht die Absatzwege mit ihrer jeweiligen Centgrenze.
+        {  // ↳ Beginn von Schleife.
+            decimal whole = Counter(site, k, [6]);  // ↳ Verkauft sechs Stück in einer Fahrt.
+            foreach (var parts in new[] { new[] { 3, 3 }, [2, 2, 2], [1, 5] })  // ↳ Prüft gleichmäßige und ungleichmäßige Aufteilungen.
+            {  // ↳ Beginn von Schleife.
+                decimal split = Counter(site, k, parts);  // ↳ Ermittelt den Erlös aus getrennten Verkäufen.
+                p.Splits++;  // ↳ Zählt die geprüfte Aufteilung.
+                p.Say($"{where} · Aufteilen · {name} · 6 Stück {whole} € · {string.Join("+", parts)} Stück {split} €");  // ↳ Gibt die beobachteten Werte im Kurzlauf aus.
+                if (whole < 0 || split < 0) p.Note("P2 Aufteilen nicht ausführbar", $"{where} · {name} · {string.Join("+", parts)}");  // ↳ Meldet gegebenenfalls „Aufteilen nicht ausführbar“.
+                else if (Gain(whole, split, parts.Length - 1, cents) is { Length: > 0 } gain) p.Note("P0 Aufteilen bringt Mehrerlös", $"{where} · {name} · {string.Join("+", parts)} · {gain}");  // ↳ Meldet gegebenenfalls „Aufteilen bringt Mehrerlös“.
+            }  // ↳ Ende von Schleife.
+        }  // ↳ Ende von Schleife.
+        // An der Haustür: ein Haushalt, so viel Stück, wie er heute braucht.
+        var first = Load(save);  // ↳ Lädt den Hof für die Bestimmung des Bedarfs.
+        int id = first.Buyers.Select(b => b.Id).OrderByDescending(i => first.Demand(i)).ThenBy(i => i).First(), need = Math.Min(6, first.Demand(id));  // ↳ Wählt den Haushalt mit dem höchsten Bedarf.
+        decimal Door(int[] parts)  // ↳ Misst die Einnahmen der gewählten Haustürlieferungen.
+        {  // ↳ Beginn von Door.
+            var x = Load(save);  // ↳ Lädt eine unabhängige Hofkopie.
+            decimal start = x.F.Money;  // ↳ Merkt die Hofkasse vor dem Geschäft.
+            foreach (int n in parts)  // ↳ Fährt die Haustür mit jeder Teilmenge erneut an.
+            {  // ↳ Beginn von Schleife.
+                var plan = x.PlanFreight(new(0, Valley.Village, n, Lot: 0, Mask: 1 << (id - 2)));  // ↳ Beschränkt die Route auf den ausgewählten Haushalt.
+                if (!plan.CanStart || plan.Count != n || !x.Send(plan).Ok) return -1;  // ↳ Verlangt den Versand der vollständigen Teilmenge.
+                Drain(x);  // ↳ Wartet die laufende Handlung ab.
+            }  // ↳ Ende von Schleife.
+            return x.F.Money - start;  // ↳ Liefert den tatsächlichen Kassenunterschied.
+        }  // ↳ Ende von Door.
+        if (need < 2) { p.Note("P2 Aufteilen an der Haustür nicht ausführbar", $"{where} · Haushalt {id} braucht {need} Stück"); return; }  // ↳ Meldet gegebenenfalls „Aufteilen an der Haustür nicht ausführbar“.
+        decimal door = Door([need]), halves = Door([need / 2, need - need / 2]), ones = Door([.. Enumerable.Repeat(1, need)]);  // ↳ Vergleicht Gesamtlieferung, zwei Fahrten und Stücklieferungen.
+        p.Splits += 2;  // ↳ Zählt beide Vergleiche gegen die Gesamtlieferung.
+        p.Say($"{where} · Aufteilen · Haustür Haushalt {id} · {need} Stück {door} € · zwei Runden {halves} € · {need} Runden {ones} €");  // ↳ Gibt die beobachteten Werte im Kurzlauf aus.
+        if (door < 0 || halves < 0 || ones < 0) p.Note("P2 Aufteilen an der Haustür nicht ausführbar", $"{where} · Haushalt {id} · {need} Stück");  // ↳ Meldet gegebenenfalls „Aufteilen an der Haustür nicht ausführbar“.
+        else  // ↳ Prüft den verbleibenden Fall.
+        {  // ↳ Beginn von Bedingung.
+            if (Gain(door, halves, 1, 0) is { Length: > 0 } g2) p.Note("P0 Aufteilen bringt Mehrerlös", $"{where} · Haustür · zwei Runden · {g2}");  // ↳ Meldet gegebenenfalls „Aufteilen bringt Mehrerlös“.
+            if (Gain(door, ones, need - 1, 0) is { Length: > 0 } gn) p.Note("P0 Aufteilen bringt Mehrerlös", $"{where} · Haustür · {need} Runden · {gn}");  // ↳ Meldet gegebenenfalls „Aufteilen bringt Mehrerlös“.
+        }  // ↳ Ende von Bedingung.
+    }  // ↳ Ende von Split.
+
+    // Vorgang 5 · Mengenrabatte. Für jeden Artikel des Fachmarkts und jede Menge bis zur größten Vorbestellung: Ein Stück
+    // mehr kostet nie weniger, und dieselbe Menge in zwei Zeilen kostet nie weniger als in einer, auch mit jedem Nachlass,
+    // den ein Beleg tragen kann. Jede Zeile wird für sich auf den Cent gerundet, zwei Zeilen dürfen deshalb einen Cent
+    // unter einer liegen. Eine Zeile je Artikel und Beleg, ein zweiter Beleg ist ein zweiter Einkauf.
+    internal static IEnumerable<string> Tiers(int most, Func<int, decimal> price)  // ↳ Sucht Preisrückgänge und Vorteile durch getrennte Einkäufe.
+    {  // ↳ Beginn von Tiers.
+        for (int n = 1; n < most; n++)  // ↳ Vergleicht jeweils benachbarte Bestellmengen.
+            if (price(n + 1) < price(n)) yield return $"{n + 1} Stück für {price(n + 1)} € unter {n} Stück für {price(n)} €";  // ↳ Meldet einen niedrigeren Gesamtpreis für mehr Ware.
+        for (int n = 2; n <= most; n++)  // ↳ Betrachtet jede teilbare Einkaufsmenge.
+            for (int a = 1; a <= n / 2; a++)  // ↳ Prüft jede Zweiteilung ohne spiegelgleiche Wiederholung.
+                if (price(a) + price(n - a) < price(n) - .01m) yield return $"{a} + {n - a} Stück für {price(a) + price(n - a)} € unter {n} Stück für {price(n)} €";  // ↳ Meldet eine Ersparnis über einem Cent durch getrennte Käufe.
+    }  // ↳ Ende von Tiers.
+    static void Bulk(Probe p, Valley v)  // ↳ Prüft die Mengenstaffeln aller Waren und Rabattsätze.
+    {  // ↳ Beginn von Bulk.
+        foreach (var (key, item) in Valley.RangeGoods.OrderBy(e => e.Key, StringComparer.Ordinal))  // ↳ Geht das Sortiment in stabiler Schlüsselreihenfolge durch.
+        {  // ↳ Beginn von Schleife.
+            // Bis zur größten Menge einer Zeile oder Vorbestellung. Ein Preis von 0 € heißt „nicht bestellbar“ (Glasregal voll),
+            // der Fachmarkt bucht ihn nie.
+            int most = 0;  // ↳ Beginnt die Suche nach der größten verfügbaren Menge.
+            while (most < Math.Max(item.Shelf, Valley.PreorderLimit(item)) && v.ListPrice(key, most + 1) > 0) most++;  // ↳ Berücksichtigt Regalbestand und Vorbestellgrenze.
+            foreach (int step in Valley.ReceiptSteps)  // ↳ Prüft jede zulässige Rabattstufe.
+            {  // ↳ Beginn von Schleife.
+                var cache = new Dictionary<int, decimal>();  // ↳ Speichert bereits geprüfte Mengenpreise je Stufe.
+                decimal Price(int n) => cache.TryGetValue(n, out var c) ? c : cache[n] = Valley.Reduced(v.ListPrice(key, n), step);  // ↳ Ermittelt den reduzierten Listenpreis je Menge einmal.
+                p.Lines++;  // ↳ Zählt die geprüfte Preisstaffel.
+                foreach (var problem in Tiers(most, Price).Take(1))  // ↳ Übernimmt die erste Abweichung der aktuellen Staffel.
+                    p.Note("P0 Mengenrabatt macht Teilen oder Mehrkauf billiger", $"{item.Name} ({key}) · {step} % Nachlass · {problem}");  // ↳ Meldet gegebenenfalls „Mengenrabatt macht Teilen oder Mehrkauf billiger“.
+            }  // ↳ Ende von Schleife.
+        }  // ↳ Ende von Schleife.
+    }  // ↳ Ende von Bulk.
+    static List<string> SplitCases()  // ↳ Prüft die Grenzen für geteilte Verkäufe und Einkaufsrabatte.
+    {  // ↳ Beginn von SplitCases.
+        var notes = new List<string>();  // ↳ Sammelt unerwartete Ergebnisse der Gegenproben.
+        if (Gain(10m, 10m, 1, 0) != "" || Gain(10m, 10.01m, 1, .01m) != "") notes.Add("P0 Teilungsprüfung meldet einen gleichen Erlös");  // ↳ Lässt gleiche Erlöse und erlaubte Centdifferenzen zu.
+        if (Gain(10m, 10.01m, 1, 0) == "" || Gain(10m, 10.03m, 2, .01m) == "") notes.Add("P0 Teilungsprüfung übersieht einen Mehrerlös");  // ↳ Erwartet die Erkennung unzulässiger Mehrerlöse.
+        // Ein ehrlicher Staffelpreis mit Rundung je Zeile bleibt still. Eine Stufe, die zehn Stück billiger macht als neun,
+        // und ein Rabatt, der zwei kleine Zeilen um mehr als einen Cent billiger macht als eine große, werden gemeldet.
+        if (Tiers(20, n => Euro.Round(n * 4.45m * .85m * (n >= 10 ? .90m : n >= 5 ? .95m : 1m))).Any()) notes.Add("P0 Rabattprüfung meldet eine ehrliche Staffel");  // ↳ Prüft eine gültige Mengenstaffel mit Angebotsnachlass.
+        if (!Tiers(20, n => n * 1.00m * (n >= 10 ? .80m : 1m)).Any()) notes.Add("P0 Rabattprüfung übersieht eine Rabattkante");  // ↳ Erzwingt einen Preisrückgang beim zehnten Stück.
+        if (!Tiers(4, n => n * 1.00m + (n >= 4 ? .05m : 0)).Any()) notes.Add("P0 Rabattprüfung übersieht einen Aufschlag auf die große Zeile");  // ↳ Erzeugt eine unzulässige Ersparnis durch Aufteilen.
+        return notes;  // ↳ Liefert die Fehler der Gegenproben.
+    }  // ↳ Ende von SplitCases.
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Vorgang 6 · Warenrückgaben, wie es sie im Spiel gibt: ein abgesagter Verkauf am Hofstand, eine abgebrochene
+    // Dorfrunde nach der ersten Übergabe und eine gestrichene Vorbestellung. Geld fließt nur für übergebene Ware, genau
+    // in der Höhe ihrer Zeilen, und jede zurückgetragene Ware liegt wieder in genau einer Charge.
+    internal static string Refund(int gone, decimal paid, IReadOnlyList<(int N, decimal Value)> lines)  // ↳ Gleicht einen Abbruch mit allen möglichen Zwischenständen der Übergabe ab.
+    {  // ↳ Beginn von Refund.
+        int n = 0; decimal value = 0;  // ↳ Beginnt vor der ersten Übergabe mit null Ware und Erlös.
+        if (gone == 0 && paid == 0) return "";  // ↳ Akzeptiert eine Rückgabe vor dem ersten Verkauf.
+        foreach (var line in lines)  // ↳ Verfolgt die geplanten Übergaben in Reihenfolge.
+        {  // ↳ Beginn von Schleife.
+            n += line.N; value += line.Value;  // ↳ Addiert übergebene Stücke und den dafür fälligen Betrag.
+            if (n == gone && value == paid) return "";  // ↳ Erkennt einen gültigen Zwischenstand.
+        }  // ↳ Ende von Schleife.
+        return $"{gone} Stück fort und {paid} € gebucht passen zu keinem Stand der Übergaben";  // ↳ Meldet ein unmögliches Paar aus Warenabgang und Einnahme.
+    }  // ↳ Ende von Refund.
+    static void Returned(Probe p, Valley v, string where)  // ↳ Prüft Rückgabe, Teilübergabe und Storno.
+    {  // ↳ Beginn von Returned.
+        var save = Save(v);  // ↳ Sichert den gemeinsamen Ausgangshof.
+        int stand = Stand(v);  // ↳ Wählt den eigenen Stand für den Abbruch.
+        {  // ↳ Beginn von Einzelprobe.
+            var x = Load(save);  // ↳ Lädt eine unabhängige Hofkopie.
+            decimal cash = x.F.Money; int units = Units(x);  // ↳ Merkt Geldbestand und Stückzahl vor der Übergabe.
+            if (!Ship(x, x.Offer(stand, "apple", 1, 4)).Ok) p.Note("P2 Rückgabe am Hofstand nicht ausführbar", where);  // ↳ Meldet gegebenenfalls „Rückgabe am Hofstand nicht ausführbar“.
+            else  // ↳ Prüft den verbleibenden Fall.
+            {  // ↳ Beginn von Bedingung.
+                x.Advance(.5 / Valley.ClockRate); x.Cancel(); Drain(x);  // ↳ Bricht nach einer halben Spielminute ab und wartet die Rückkehr ab.
+                p.Returns++;  // ↳ Zählt die abgeschlossene Rückgabe.
+                p.Say($"{where} · Rückgabe · Hofstand · Kasse {cash} → {x.F.Money} € · {units} → {Units(x)} Stück");  // ↳ Gibt die beobachteten Werte im Kurzlauf aus.
+                if (x.F.Money != cash || Units(x) != units) p.Note("P0 Rückgabe vermehrt Geld oder Ware", $"{where} · Hofstand · Kasse {cash} → {x.F.Money} €, {units} → {Units(x)} Stück");  // ↳ Meldet gegebenenfalls „Rückgabe vermehrt Geld oder Ware“.
+                if (Consistent(x) is { Length: > 0 } broken) p.Note("P0 Rückgabe ohne eindeutige Charge", $"{where} · Hofstand · {broken}");  // ↳ Meldet gegebenenfalls „Rückgabe ohne eindeutige Charge“.
+            }  // ↳ Ende von Bedingung.
+        }  // ↳ Ende von Einzelprobe.
+        {  // ↳ Beginn von Bedingung.
+            var x = Load(save);  // ↳ Lädt eine unabhängige Hofkopie.
+            decimal cash = x.F.Money; int units = Units(x);  // ↳ Merkt Geldbestand und Stückzahl vor der Übergabe.
+            var plan = x.PlanFreight(new(0, Valley.Village, 6));  // ↳ Plant sechs Stück für die Dorfrunde.
+            if (!plan.CanStart || plan.Lines.Select(l => l.Person).Distinct().Count() < 2 || !x.Send(plan).Ok) p.Note("P2 Abbruch der Dorfrunde nicht ausführbar", $"{where} · {plan.Reason}");  // ↳ Meldet gegebenenfalls „Abbruch der Dorfrunde nicht ausführbar“.
+            else  // ↳ Prüft den verbleibenden Fall.
+            {  // ↳ Beginn von Bedingung.
+                for (int i = 0; i < 30000 && x.Busy && x.F.Money == cash; i++) x.Advance(.1 / Valley.ClockRate);  // ↳ Spielt in Zehntelminuten bis zum ersten Geldeingang.
+                x.Cancel(); Drain(x);  // ↳ Bricht die restliche Runde ab und wartet die Rückkehr ab.
+                p.Returns++;  // ↳ Zählt die teilweise abgeschlossene Runde.
+                p.Say($"{where} · Rückgabe · Dorfrunde · {units - Units(x)} von {plan.Count} Stück übergeben · {x.F.Money - cash} € von {plan.Value} €");  // ↳ Gibt die beobachteten Werte im Kurzlauf aus.
+                if (Refund(units - Units(x), x.F.Money - cash, [.. plan.Lines.Select(l => (l.N, l.Value))]) is { Length: > 0 } wrong)  // ↳ Gleicht die tatsächlichen Abgänge mit dem geplanten Verlauf ab.
+                    p.Note("P0 Abgebrochene Dorfrunde bucht falsch", $"{where} · {wrong}");  // ↳ Meldet gegebenenfalls „Abgebrochene Dorfrunde bucht falsch“.
+                if (Consistent(x) is { Length: > 0 } broken) p.Note("P0 Rückgabe ohne eindeutige Charge", $"{where} · Dorfrunde · {broken}");  // ↳ Meldet gegebenenfalls „Rückgabe ohne eindeutige Charge“.
+            }  // ↳ Ende von Bedingung.
+        }  // ↳ Ende von Bedingung.
+        {  // ↳ Beginn von Bedingung.
+            var x = Load(save);  // ↳ Lädt eine unabhängige Hofkopie.
+            decimal cash = x.F.Money;  // ↳ Merkt die Hofkasse vor der Buchung.
+            var terms = x.QuotePreorder("carrot", 30);  // ↳ Bereitet eine Vorbestellung von dreißig Möhren vor.
+            if (terms.Block != "" || !x.PlacePreorder(terms).Ok || !x.CancelPreorder("carrot").Ok) p.Note("P2 Vorbestellung nicht ausführbar", $"{where} · {terms.Block}");  // ↳ Meldet gegebenenfalls „Vorbestellung nicht ausführbar“.
+            else  // ↳ Prüft den verbleibenden Fall.
+            {  // ↳ Beginn von Bedingung.
+                p.Returns++;  // ↳ Zählt die erfolgreich stornierte Bestellung.
+                if (x.F.Money != cash || x.Preorders.Count != 0) p.Note("P0 Gestrichene Vorbestellung bucht", $"{where} · Kasse {cash} → {x.F.Money} €");  // ↳ Meldet gegebenenfalls „Gestrichene Vorbestellung bucht“.
+            }  // ↳ Ende von Bedingung.
+        }  // ↳ Ende von Bedingung.
+    }  // ↳ Ende von Returned.
+    static List<string> ReturnCases()  // ↳ Prüft die Erkennung unvereinbarer Geld- und Warenbewegungen.
+    {  // ↳ Beginn von ReturnCases.
+        var notes = new List<string>();  // ↳ Sammelt unerwartete Ergebnisse der Gegenproben.
+        (int, decimal)[] lines = [(2, 3.10m), (3, 4.20m)];  // ↳ Legt zwei Übergaben mit unterschiedlichen Werten fest.
+        if (Refund(0, 0, lines) != "" || Refund(2, 3.10m, lines) != "" || Refund(5, 7.30m, lines) != "") notes.Add("P0 Rückgabeprüfung meldet eine richtige Abrechnung");  // ↳ Erwartet genau die drei zulässigen Zwischenstände.
+        if (Refund(2, 0, lines) == "") notes.Add("P0 Rückgabeprüfung übersieht Ware ohne Geld");  // ↳ Simuliert Warenabgang ohne Zahlung.
+        if (Refund(0, 3.10m, lines) == "") notes.Add("P0 Rückgabeprüfung übersieht Geld ohne Ware");  // ↳ Simuliert Zahlung ohne Warenabgang.
+        if (Refund(5, 7.40m, lines) == "") notes.Add("P0 Rückgabeprüfung übersieht einen zu hohen Betrag");  // ↳ Erhöht den Endbetrag unzulässig.
+        return notes;  // ↳ Liefert die Fehler der Gegenproben.
+    }  // ↳ Ende von ReturnCases.
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Vorgänge 3 und 10 · Gegenseitige Verkäufe und Kauf mit sofortigem Weiterverkauf. Der Hof kauft nichts, was er
+    // wieder verkaufen kann: Nachbarhöfe handeln nicht mit ihm, und kein Artikel des Fachmarkts wird zu verkäuflicher Ware.
+    // Der einzige Weg zurück ins Dorf ist der Rückkauf von Bauteilen. Er bringt weniger, als die Teile kosten, auch wenn sie
+    // an einem Angebotstag mit dem größten möglichen Nachlass gekauft sind.
+    static void Resold(Probe p, Valley v, string where)  // ↳ Vergleicht Rückkauf, Materialwert und gewöhnliche Ladeneinkäufe.
+    {  // ↳ Beginn von Resold.
+        foreach (var (kind, plan) in Valley.Library.Construction.Plans.OrderBy(e => e.Key, StringComparer.Ordinal))  // ↳ Prüft jede Bauanleitung in gleichbleibender Reihenfolge.
+        {  // ↳ Beginn von Schleife.
+            p.Bought++;  // ↳ Zählt den geprüften Kaufweg.
+            decimal recovery = Valley.RecoveryPrice(kind, Spec.All[kind].Price);  // ↳ Berechnet den Rückkauf aus dem Preis des fertigen Baus.
+            int pieces = plan.Counts.Values.Sum();  // ↳ Zählt alle benötigten Bauteile.
+            p.Say($"Rückkaufschutz · {kind} · Material {plan.UnitPrice} € in {pieces} Stück, am Angebotstag mindestens {Valley.CheapestParts(plan.UnitPrice, pieces)} €, Rückkauf {recovery} €");  // ↳ Gibt die beobachteten Werte im Kurzlauf aus.
+            if (Valley.SalvageGain(kind, plan.UnitPrice, pieces))  // ↳ Prüft den größtmöglichen Materialnachlass samt Einzelrundung.
+                p.Note("P0 Rückkauf bringt mehr als die Bauteile kosten", $"{kind} · Material {plan.UnitPrice} €, am Angebotstag {Valley.CheapestParts(plan.UnitPrice, pieces)} €, Rückkauf {recovery} €");  // ↳ Meldet gegebenenfalls „Rückkauf bringt mehr als die Bauteile kosten“.
+        }  // ↳ Ende von Schleife.
+        decimal kit = v.ListPrice("lamp", 1), lamp = Valley.RecoveryPrice("lamp", Spec.All["lamp"].Price);  // ↳ Vergleicht Listenpreis und Rückkauf der Leuchte.
+        p.Bought++;  // ↳ Zählt den geprüften Kaufweg.
+        if (Valley.CheapestParts(kit, 1) <= lamp) p.Note("P0 Rückkauf bringt mehr als der Bausatz kostet", $"lamp · Bausatz {kit} €, am Angebotstag {Valley.CheapestParts(kit, 1)} €, Rückkauf {lamp} €");  // ↳ Meldet gegebenenfalls „Rückkauf bringt mehr als der Bausatz kostet“.
+        foreach (var kind in Spec.Buildable.Where(k => Valley.Recoverable(new Site(0, k, default, 0, 0))))  // ↳ Berücksichtigt nur Bauten mit möglichem Rückkauf.
+            for (int modules = 1; modules <= 3; modules++)  // ↳ Prüft bis zu drei verbundene Gebäudeteile.
+            {  // ↳ Beginn von Schleife.
+                // Ein Bau aus eigenem Material und die übrigen Module schlüsselfertig, so günstig, wie der Hof bauen kann.
+                decimal turnkey = Spec.All[kind].Price, cheapest = Math.Min(turnkey, Valley.Library.Construction.Plans.TryGetValue(kind, out var own) ? Valley.CheapestParts(own.UnitPrice, own.Counts.Values.Sum()) : turnkey);  // ↳ Wählt den günstigeren Weg aus Fertigkauf und Eigenbau.
+                if (kind == "lamp") cheapest = Math.Min(cheapest, Valley.CheapestParts(kit, 1));  // ↳ Bezieht den Leuchtenbausatz in den Vergleich ein.
+                if (modules > 1 && kind != "shed") break;  // ↳ Beschränkt die Erweiterungen auf den Schuppen.
+                p.Bought++;  // ↳ Zählt den geprüften Kaufweg.
+                if (cheapest + (modules - 1) * turnkey <= Valley.RecoveryPrice(kind, turnkey * modules))  // ↳ Verlangt auch bei Erweiterungen höhere Kosten als Rückkaufwert.
+                    p.Note("P0 Rückkauf bringt mehr als der Bau kostet", $"{kind} mit {modules} Modulen");  // ↳ Meldet gegebenenfalls „Rückkauf bringt mehr als der Bau kostet“.
+            }  // ↳ Ende von Schleife.
+        // Ein Einkauf mit je einem Artikel jeder Abteilung, bezahlt und abgeholt: Die verkäufliche Ware bleibt, wie sie war,
+        // und die Kasse sinkt genau um den Beleg.
+        var x = Load(Save(v));  // ↳ Lädt eine unabhängige Hofkopie.
+        var lines = Valley.RangeGoods.Values.GroupBy(i => i.Kind).Select(g => g.OrderBy(i => i.Key, StringComparer.Ordinal)  // ↳ Gruppiert das Sortiment nach Abteilung.
+                .FirstOrDefault(i => x.OnDisplay(i.Key) > 0 && x.QuoteBasket([new(i.Key, 1)]).Block == ""))  // ↳ Wählt je Abteilung einen verfügbaren und bezahlbaren Artikel.
+            .Where(i => i != null).Select(i => new BasketLine(i!.Key, 1)).ToList();  // ↳ Nimmt je ein Stück der verfügbaren Waren in den Korb.
+        string goods = Json(x.S.Lots.Select(l => (l.K, l.Q, l.N)).Order().ToArray());  // ↳ Bewahrt die geordneten Erntechargen vor dem Einkauf.
+        decimal cash = x.F.Money;  // ↳ Merkt die Hofkasse vor der Buchung.
+        var quote = x.QuoteBasket(lines);  // ↳ Ermittelt den verbindlichen Korbpreis.
+        var paid = x.Checkout(quote);  // ↳ Bestätigt den gesamten Einkauf.
+        if (!paid.Ok) { p.Note("P2 Einkauf aller Abteilungen nicht ausführbar", $"{where} · {paid.Message}"); return; }  // ↳ Meldet gegebenenfalls „Einkauf aller Abteilungen nicht ausführbar“.
+        var fetched = x.CollectGoods();  // ↳ Beginnt die Warenabholung.
+        Drain(x);  // ↳ Wartet die laufende Handlung ab.
+        for (int i = 0; i < 6 && x.PendingPurchase != null; i++) { x.CollectGoods(); Drain(x); }  // ↳ Holt noch ausstehende Teilladungen ab.
+        p.Bought += lines.Count;  // ↳ Zählt jede eingekaufte Warenart.
+        p.Say($"{where} · Einkauf · {string.Join(", ", lines.Select(l => l.Key))} · {quote.Cost} € · {fetched.Message}");  // ↳ Gibt die beobachteten Werte im Kurzlauf aus.
+        if (x.F.Money != cash - quote.Cost) p.Note("P0 Einkauf nicht genau einmal gebucht", $"{where} · {cash} − {quote.Cost} ≠ {x.F.Money} €");  // ↳ Meldet gegebenenfalls „Einkauf nicht genau einmal gebucht“.
+        if (x.PendingPurchase != null) p.Note("P2 Einkauf nicht vollständig abgeholt", $"{where} · {fetched.Message}");  // ↳ Meldet gegebenenfalls „Einkauf nicht vollständig abgeholt“.
+        if (Json(x.S.Lots.Select(l => (l.K, l.Q, l.N)).Order().ToArray()) != goods)  // ↳ Vergleicht die verkäuflichen Chargen vor und nach dem Ladenkauf.
+            p.Note("P0 Fachmarktartikel wird zu verkäuflicher Ware", $"{where} · {string.Join(", ", lines.Select(l => l.Key))}");  // ↳ Meldet gegebenenfalls „Fachmarktartikel wird zu verkäuflicher Ware“.
+    }  // ↳ Ende von Resold.
+    static List<string> ResaleCases()  // ↳ Prüft die Kostenuntergrenze auch bei getrennten Belegen.
+    {  // ↳ Beginn von ResaleCases.
+        var notes = new List<string>();  // ↳ Sammelt unerwartete Ergebnisse der Gegenproben.
+        decimal pump = Valley.RecoveryPrice("pump", Spec.All["pump"].Price);  // ↳ Nutzt den Rückkauf der Pumpe als Vergleichswert.
+        if (Valley.SalvageGain("pump", pump * 2, 12)) notes.Add("P0 Rückkaufschutz meldet teures Material");  // ↳ Erwartet bei teurem Material keinen Befund.
+        // Material knapp über dem Rückkaufpreis: zum Listenpreis kein Gewinn, am Angebotstag schon.
+        if (!Valley.SalvageGain("pump", pump + 1, 1)) notes.Add("P0 Rückkaufschutz übersieht den Nachlass am Angebotstag");  // ↳ Wählt einen erst durch den Nachlass zu günstigen Materialpreis.
+        // Gerade so teuer, dass der Nachlass allein nicht reicht, aber mit einem halben Cent Rundung je Stück schon.
+        decimal edge = (pump + .05m) * 100 / (100 - Valley.MaxReductionFor(SupplyKind.Bauteile));  // ↳ Setzt den rabattierten Preis fünf Cent über den Rückkauf.
+        if (Valley.SalvageGain("pump", edge, 1)) notes.Add("P0 Rückkaufschutz meldet Material über dem Rückkauf");  // ↳ Erwartet bei nur einem Teil keinen Gewinn.
+        if (!Valley.SalvageGain("pump", edge, 10)) notes.Add("P0 Rückkaufschutz übersieht die Rundung je Stück");  // ↳ Prüft die Rundungsgrenze bei zehn Teilen.
+        if (Profit(100m, 99.99m) != "") notes.Add("P0 Rückverkaufsprobe meldet einen Verlust");  // ↳ Akzeptiert einen Verlust von einem Cent.
+        if (Profit(100m, 100m) == "" || Profit(100m, 100.01m) == "") notes.Add("P0 Rückverkaufsprobe übersieht einen Weg ohne Kosten");  // ↳ Verlangt die Erkennung von Gleichstand und Gewinn.
+        return notes;  // ↳ Liefert die Fehler der Gegenproben.
+    }  // ↳ Ende von ResaleCases.
+
+    // Kauf und sofortiger Weiterverkauf, wirklich gespielt: das Material jedes Baus mit Bauanleitung kaufen, abholen,
+    // selbst montieren und den fertigen Bau ans Dorf verkaufen, dazu einen Leuchtenbausatz kaufen, die Leuchte aufstellen
+    // und verkaufen. Läuft auf dem Hof am Angebotstag mit dem größten Nachlass auf Bauteile, denn günstiger kauft
+    // kein Hof ein. Jeder Weg muss Geld kosten.
+    internal static string Profit(decimal start, decimal end) => end < start ? "" : $"vorher {start} €, nachher {end} €";  // ↳ Meldet einen Rückverkauf ohne Geldverlust.
+    // Der nächste freie Platz für einen Bau, von innen nach außen gesucht wie von Hand.
+    static bool Spot(Func<Cell, Result> place)  // ↳ Sucht einen geeigneten Bauplatz über den regulären Baubefehl.
+    {  // ↳ Beginn von Spot.
+        var cells = from x in Enumerable.Range(-9, 19) from z in Enumerable.Range(1, 12) orderby Math.Abs(x) + z, x, z select new Cell(x, z);  // ↳ Ordnet mögliche Bauplätze im Prüffeld.
+        foreach (var cell in cells)  // ↳ Probiert die Bauplätze nacheinander.
+            if (place(cell).Ok) return true;  // ↳ Beendet die Suche nach erfolgreichem Bau.
+        return false;  // ↳ Meldet einen fehlenden Platz.
+    }  // ↳ Ende von Spot.
+    static void Fetch(Valley x)  // ↳ Holt das gekaufte Baumaterial vollständig ab.
+    {  // ↳ Beginn von Fetch.
+        x.CollectGoods(repeat: false);  // ↳ Beginnt mit einer einzelnen Abholung.
+        Drain(x);  // ↳ Wartet die laufende Handlung ab.
+        for (int i = 0; i < 6 && x.PendingPurchase != null; i++) { x.CollectGoods(); Drain(x); }  // ↳ Holt noch ausstehende Teilladungen ab.
+    }  // ↳ Ende von Fetch.
+    static void Salvaged(Probe p, Valley v, string where)  // ↳ Verfolgt den echten Materialkauf bis zum Rückverkauf.
+    {  // ↳ Beginn von Salvaged.
+        foreach (var kind in Valley.Library.Construction.Plans.Keys.Order(StringComparer.Ordinal).Append("lamp"))  // ↳ Prüft alle Eigenbauten und zuletzt den Leuchtenbausatz.
+        {  // ↳ Beginn von Schleife.
+            var x = Load(Save(v));  // ↳ Lädt eine unabhängige Hofkopie.
+            decimal start = x.F.Money;  // ↳ Merkt die Hofkasse vor dem Geschäft.
+            int id;  // ↳ Merkt die spätere Kennung des Rückkaufobjekts.
+            string bought;  // ↳ Hält die tatsächlichen Einkaufskosten für die Ausgabe bereit.
+            if (kind == "lamp")  // ↳ Behandelt die Leuchte als fertigen Bausatz.
+            {  // ↳ Beginn von Bedingung.
+                var kit = x.QuoteBasket([new("lamp", 1)]);  // ↳ Erfragt die Kosten eines einzelnen Leuchtenbausatzes.
+                if (kit.Block != "" || !x.Checkout(kit).Ok) { p.Note("P2 Leuchtenbausatz nicht kaufbar", $"{where} · {kit.Block}"); continue; }  // ↳ Meldet gegebenenfalls „Leuchtenbausatz nicht kaufbar“.
+                Fetch(x);  // ↳ Holt die bezahlten Waren ab.
+                if (x.InStore("lamp") < 1 || !Spot(c => x.Build("lamp", c))) { p.Note("P2 Leuchte aus dem Bausatz nicht aufstellbar", where); continue; }  // ↳ Meldet gegebenenfalls „Leuchte aus dem Bausatz nicht aufstellbar“.
+                id = x.S.Sites.Where(s => s.Kind == "lamp" && s.Owner == 0).Max(s => s.Id);  // ↳ Wählt die zuletzt errichtete eigene Leuchte.
+                bought = $"Bausatz {kit.Cost} €";  // ↳ Merkt den bezahlten Bausatzpreis.
+            }  // ↳ Ende von Bedingung.
+            else  // ↳ Prüft den verbleibenden Fall.
+            {  // ↳ Beginn von Bedingung.
+                if (!Spot(c => x.Stake(new Site(0, kind, c, 0, 0)))) { p.Note("P2 Kein Bauplatz für den Eigenbau", $"{where} · {kind}"); continue; }  // ↳ Meldet gegebenenfalls „Kein Bauplatz für den Eigenbau“.
+                id = x.S.Sites.Single(s => s.Kind == "yard").Id;  // ↳ Ermittelt die neue Baustelle.
+                var parts = x.QuoteForSite(id, x.ShoppingFor(id));  // ↳ Erfragt genau das noch fehlende Material.
+                if (parts.Block != "" || !x.Checkout(parts).Ok) { p.Note("P2 Material nicht kaufbar", $"{where} · {kind} · {parts.Block}"); continue; }  // ↳ Meldet gegebenenfalls „Material nicht kaufbar“.
+                Fetch(x);  // ↳ Holt die bezahlten Waren ab.
+                x.Assemble(id);  // ↳ Beauftragt die Montage des Eigenbaus.
+                Drain(x);  // ↳ Wartet die laufende Handlung ab.
+                if (x.By(id)?.Kind != kind) { p.Note("P2 Eigenbau nicht fertig montiert", $"{where} · {kind} · {x.ConstructionPlan(x.By(id)!).Block}"); continue; }  // ↳ Meldet gegebenenfalls „Eigenbau nicht fertig montiert“.
+                bought = $"Material {parts.Cost} €";  // ↳ Merkt den bezahlten Materialpreis.
+            }  // ↳ Ende von Bedingung.
+            var offer = x.Buyback(id);  // ↳ Holt das Rückkaufangebot des Dorfes ein.
+            var sold = x.SellParts(offer);  // ↳ Bestätigt den angebotenen Rückkauf.
+            p.Bought++;  // ↳ Zählt den geprüften Kaufweg.
+            p.Say($"{where} · Kauf und Rückverkauf · {kind} · {bought} · {(sold.Ok ? $"Rückkauf {offer.Price} €" : sold.Message)} · Saldo {x.F.Money - start} €");  // ↳ Gibt die beobachteten Werte im Kurzlauf aus.
+            if (!sold.Ok) p.Note("P2 Rückkauf des Eigenbaus nicht ausführbar", $"{where} · {kind} · {sold.Message}");  // ↳ Meldet gegebenenfalls „Rückkauf des Eigenbaus nicht ausführbar“.
+            else if (Profit(start, x.F.Money) is { Length: > 0 } gain) p.Note("P0 Kauf und Rückverkauf bringt Gewinn", $"{where} · {kind} · {gain}");  // ↳ Meldet gegebenenfalls „Kauf und Rückverkauf bringt Gewinn“.
+        }  // ↳ Ende von Schleife.
+    }  // ↳ Ende von Salvaged.
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Vorgang 8 · Tageswechsel während einer Transaktion. Ein Angebot von 23:55 Uhr wird nach Mitternacht abgelehnt oder gilt
+    // unverändert, und ein Verkauf, der über Mitternacht läuft, bringt genau den zugesagten Betrag. Der Verkaufsvergleich
+    // fehlt hier mit Absicht: Seine Wege enden vor Mitternacht, und eine Auswahl gilt nur in der Minute, in der sie entstand.
+    static (string Name, Func<Valley, object?> Quote, Func<Valley, object?, Result> Confirm)[] Deals(Valley v)  // ↳ Paart jedes Angebot mit der passenden Bestätigung für den Tageswechsel.
+    {  // ↳ Beginn von Deals.
+        int stand = Stand(v);  // ↳ Merkt die Kennung des Hofstands.
+        var talk = Talk(v);  // ↳ Bereitet das Gespräch vor dem Tageswechsel vor.
+        return [  // ↳ Stellt die benannten Prüffälle zusammen.
+            ("Fachmarkt", x => x.QuoteBasket([new("carrot", 3), new("lamp", 1)]), (x, q) => x.Checkout((SupplyOffer)q!)),  // ↳ Prüft die Bestätigung nach Tageswechsel für „Fachmarkt“.
+            ("Hofstand", x => x.Offer(stand, "apple", 1, 3), (x, q) => Ship(x, q as Trade)),  // ↳ Prüft die Bestätigung nach Tageswechsel für „Hofstand“.
+            ("Dorfrunde", x => x.PlanFreight(new(0, Valley.Village, 6)), (x, q) => x.Send((Manifest)q!)),  // ↳ Prüft die Bestätigung nach Tageswechsel für „Dorfrunde“.
+            ("Liefervertrag", x => x.DealQuote("carrot"), (x, q) => x.SignDeal((DealTerms)q!)),  // ↳ Prüft die Bestätigung nach Tageswechsel für „Liefervertrag“.
+            ("Rückkauf", x => x.Buyback(stand), (x, q) => x.SellParts((SalvageOffer)q!)),  // ↳ Prüft die Bestätigung nach Tageswechsel für „Rückkauf“.
+            ("Wasserlieferung", x => x.WaterOffer(100), (x, q) => x.ConfirmWaterDelivery((WaterDelivery)q!)),  // ↳ Prüft die Bestätigung nach Tageswechsel für „Wasserlieferung“.
+            ("Kredit", x => x.FinancePlan(CreditAction.Borrow, 20, 4), (x, q) => x.AcceptFinance((CreditPlan)q!)),  // ↳ Prüft die Bestätigung nach Tageswechsel für „Kredit“.
+            ("Vorbestellung", x => x.QuotePreorder("carrot", 30), (x, q) => x.PlacePreorder((PreorderTerms)q!)),  // ↳ Prüft die Bestätigung nach Tageswechsel für „Vorbestellung“.
+            ("Verhandlung", x => x.Brain.Prepare(talk), (x, q) => q is BloomTicket t ? x.Brain.Commit(t, t.Selected) : Result.No("Kein Gespräch.")),  // ↳ Prüft die Bestätigung nach Tageswechsel für „Verhandlung“.
+        ];  // ↳ Schließt die Liste der Prüffälle ab.
+    }  // ↳ Ende von Deals.
+    static string Seen(object? quote) => quote is BloomTicket t ? Json(new { t.Available, t.State.Options }) : Json(quote);  // ↳ Vergleicht bei Gesprächen nur Verfügbarkeit und angebotene Antworten.
+    static void Overnight(Probe p, Valley v, string where, IEnumerable<(string Name, Func<Valley, object?> Quote, Func<Valley, object?, Result> Confirm)> pairs)  // ↳ Prüft alte Angebote und laufende Zusagen beim Tageswechsel.
+    {  // ↳ Beginn von Overnight.
+        var late = Load(Save(v));  // ↳ Lädt eine Kopie für den späten Abend.
+        int day = late.F.Day;  // ↳ Merkt den Tag des Angebots.
+        for (int i = 0; i < 200 && late.F.Day == day && late.F.Minutes < 1405; i++) late.Advance(30 / Valley.ClockRate);  // ↳ Spielt in halben Spielstunden bis kurz vor Mitternacht.
+        if (late.F.Day == day && late.F.Minutes < 1435) late.Advance((1435 - late.F.Minutes) / Valley.ClockRate);  // ↳ Geht auf 23 Uhr 55, ohne den Tag zu wechseln.
+        var save = Save(late);  // ↳ Speichert den gemeinsamen Ausgangspunkt der Abendangebote.
+        foreach (var (name, quote, confirm) in pairs)  // ↳ Prüft jede Verbindung von Angebot und Bestätigung.
+        {  // ↳ Beginn von Schleife.
+            var x = Load(save);  // ↳ Lädt eine unabhängige Hofkopie.
+            var stale = quote(x);  // ↳ Holt das Angebot noch am Abend ein.
+            for (int i = 0; i < 400 && (x.F.Day == day || x.F.Minutes < 5); i++) x.Advance(1 / Valley.ClockRate);  // ↳ Überschreitet die Tagesgrenze in Spielminuten.
+            if (x.F.Day != day + 1) throw new InvalidOperationException("Preisschutz · Tageswechsel nicht erreicht");  // ↳ Vergleicht nur Angebote von zwei aufeinanderfolgenden Tagen.
+            string fresh = Seen(quote(x));  // ↳ Erfasst den neu errechneten Angebotszustand.
+            string beforeConfirm = State(x);  // ↳ Merkt auch Bestände, Reservierungen und Gegenkonten vor der Bestätigung.
+            var r = confirm(x, stale);  // ↳ Versucht, das frühere Angebot zu bestätigen.
+            p.Pairs++;  // ↳ Zählt das geprüfte Angebotspaar.
+            p.Say($"{where} · Mitternacht · {name} · {(r.Ok ? "angenommen" : "abgelehnt")} · {r.Message}");  // ↳ Gibt die beobachteten Werte im Kurzlauf aus.
+            if (r.Ok && fresh != Seen(stale)) p.Note("P0 Angebot vom Vortag angenommen", $"{where} · {name} · „{r.Message}“");  // ↳ Meldet gegebenenfalls „Angebot vom Vortag angenommen“.
+            else if (!r.Ok && State(x) != beforeConfirm) p.Note("P1 Abgelehntes Angebot vom Vortag bucht", $"{where} · {name}");  // ↳ Verlangt bei Ablehnung einen unveränderten Hofzustand.
+        }  // ↳ Ende von Schleife.
+        // Ein Verkauf am Hofstand kurz vor Mitternacht: Die Übergabe nach Mitternacht bucht genau die Zusage.
+        var y = Load(save);  // ↳ Lädt den Abend erneut für eine bereits verbindliche Lieferung.
+        var trade = y.Offer(Stand(y), "apple", 1, 3);  // ↳ Erfragt die Lieferung von drei Äpfeln am Hofstand.
+        decimal before = y.F.Money;  // ↳ Merkt den Kassenstand vor der Zusage.
+        if (trade == null || !y.Ship(trade).Ok) { p.Note("P2 Verkauf über Mitternacht nicht ausführbar", where); return; }  // ↳ Meldet gegebenenfalls „Verkauf über Mitternacht nicht ausführbar“.
+        Drain(y);  // ↳ Schließt den spät begonnenen Verkauf ab.
+        p.Pairs++;  // ↳ Zählt die laufende Zusage über Mitternacht.
+        if (y.F.Day == day) p.Note("P2 Verkauf über Mitternacht endet vor Mitternacht", where);  // ↳ Meldet gegebenenfalls „Verkauf über Mitternacht endet vor Mitternacht“.
+        else if (y.F.Money - before != trade.Price) p.Note("P0 Zusage über Mitternacht verändert", $"{where} · zugesagt {trade.Price} €, gebucht {y.F.Money - before} €");  // ↳ Meldet gegebenenfalls „Zusage über Mitternacht verändert“.
+    }  // ↳ Ende von Overnight.
+    static List<string> OvernightCases()  // ↳ Prüft das Erkennen unzulässiger Bestätigungen nach Tageswechsel.
+    {  // ↳ Beginn von OvernightCases.
+        var notes = new List<string>();  // ↳ Sammelt unerwartete Ergebnisse der Gegenproben.
+        var v = Farm();  // ↳ Erstellt einen unveränderten Prüfhof.
+        Probe Run((string, Func<Valley, object?>, Func<Valley, object?, Result>) pair) { var p = new Probe(); Overnight(p, v, "Gegenprobe", [pair]); return p; }  // ↳ Spielt eine einzelne künstliche Preiszusage über Mitternacht aus.
+        var calm = Run(("Fester Preis", _ => 5m, (_, _) => Result.Yes("Gebucht.")));  // ↳ Gibt einen unveränderten Festpreis vor.
+        if (calm.Notes.Count > 0) notes.Add("P0 Mitternachtsprüfung meldet ein unverändertes Angebot · " + string.Join(" · ", calm.Notes));  // ↳ Erwartet bei gleichbleibendem Preis keinen Befund.
+        if (!Run(("Tagespreis", x => 5m + x.F.Day, (_, _) => Result.Yes("Gebucht."))).Finds("P0 Angebot vom Vortag angenommen"))  // ↳ Bestätigt absichtlich einen veralteten Tagespreis.
+            notes.Add("P0 Mitternachtsprüfung übersieht ein angenommenes Angebot vom Vortag");  // ↳ Meldet die fehlgeschlagene Gegenprobe.
+        if (!Run(("Halbe Ablehnung", x => 5m + x.F.Day, (x, _) => { x.F.Money -= 1; return Result.No("Abgelehnt."); })).Finds("P1 Abgelehntes Angebot vom Vortag bucht"))  // ↳ Bucht absichtlich trotz abgelehntem Angebot einen Euro ab.
+            notes.Add("P0 Mitternachtsprüfung übersieht eine Buchung trotz Ablehnung");  // ↳ Meldet die fehlgeschlagene Gegenprobe.
+        if (!Run(("Falscher Bestand", x => 5m + x.F.Day, (x, _) => { x.F.Bag["apple"][1]++; return Result.No("Abgelehnt."); })).Finds("P1 Abgelehntes Angebot"))  // ↳ Ändert absichtlich den Bestand ohne Kassenbewegung.
+            notes.Add("P0 Mitternachtsprüfung übersieht einen zusätzlichen Apfel trotz Ablehnung");  // ↳ Verlangt die Erkennung der reinen Bestandsänderung.
+        return notes;  // ↳ Liefert die Fehler der Gegenproben.
+    }  // ↳ Ende von OvernightCases.
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Vorgänge 7 und 9 · Marktwechsel und KI-Entscheidungen bei bereits reservierter Ware. Zwei Arten der Reservierung:
+    // die Prüfsperre einer Charge, die auf einem ruhenden Hof liegt, und ein laufender Verkauf am Hofstand. Solange sie
+    // gilt, bieten weder Dorfmarkt, Hofstand, Dorfrunde, Verkaufsvergleich, Tourenplanung noch die Verhandlung die Ware an,
+    // und ein vorher geprüftes Gespräch wird abgelehnt. Danach ist die Ware wieder frei und wird an einem anderen Markt
+    // genau einmal verkauft.
+    static IEnumerable<string> Offered(Valley x, string k)  // ↳ Sucht alle Absatzwege, die gesperrte Ware noch anbieten.
+    {  // ↳ Beginn von Offered.
+        int stand = Stand(x);  // ↳ Bestimmt den eigenen Verkaufsstand.
+        if (x.Offer(x.Market.Id, k, 1, 1) != null) yield return "Dorfmarkt";  // ↳ Prüft die Verfügbarkeit auf dem Dorfmarkt.
+        if (x.Offer(stand, k, 1, 1) != null) yield return "Hofstand";  // ↳ Prüft die Verfügbarkeit am Hofstand.
+        if (x.PlanFreight(new(0, Valley.Village, 6)).Lines.Any(l => x.FindLot(l.Lot)?.K == k)) yield return "Dorfrunde";  // ↳ Sucht die Ware unter den geplanten Lieferungen.
+        if (x.CompareSales(new(0, Valley.Village, 6)).Options.Any(o => o.Stock.Any(id => x.FindLot(id)?.K == k))) yield return "Verkaufsvergleich";  // ↳ Prüft alle Chargen des Verkaufsvergleichs.
+        if (x.Brain.Prepare(new(DispatchPlanner.Key, 0)) is { Available: true } tour && tour.State.Options.Any(o => o.Label.Contains(Valley.Content.Goods[k].Name, StringComparison.Ordinal)))  // ↳ Untersucht die erreichbaren Tourenvorschläge.
+            yield return "Tourenplanung";  // ↳ Meldet die Tourenplanung als zweiten Absatzweg.
+        foreach (var b in x.Buyers)  // ↳ Prüft jeden verhandelnden Haushalt.
+            if (x.Brain.Prepare(new(NeighbourBid.Key, b.Id, stand, k, 1, 1, 199m)) is { Available: true }) { yield return "Verhandlung"; break; }  // ↳ Meldet weiterhin mögliche Preisgespräche.
+    }  // ↳ Ende von Offered.
+    // Verkauft die freie Ware einer Sorte am Dorfmarkt und prüft, dass sie genau einmal gebucht wird.
+    static void SellOnce(Probe p, Valley x, string where, string k, int units, string how)  // ↳ Verlangt genau einen Marktverkauf der freigegebenen Ware.
+    {  // ↳ Beginn von SellOnce.
+        var offer = x.Offer(x.Market.Id, k, 1, units);  // ↳ Erfragt die wieder verfügbare Menge zum Marktpreis.
+        decimal start = x.F.Money;  // ↳ Merkt die Hofkasse vor dem Geschäft.
+        if (x.AvailableStock(k, 1) != units || offer == null || offer.Units != units || !x.Ship(offer).Ok)  // ↳ Prüft freien Bestand und vollständige Versandmenge.
+        { p.Note("P1 Ware nach der Reservierung nicht wieder frei", $"{where} · {how} · {x.AvailableStock(k, 1)} von {units} Stück"); return; }  // ↳ Meldet gegebenenfalls „Ware nach der Reservierung nicht wieder frei“.
+        Drain(x);  // ↳ Wartet die laufende Handlung ab.
+        if (x.F.Money - start != offer.Price || x.AvailableStock(k, 1) != 0 || Consistent(x) is { Length: > 0 })  // ↳ Vergleicht Einnahmen, Restmenge und Chargen nach der Übergabe.
+            p.Note("P0 Marktwechsel bucht falsch", $"{where} · {how} · zugesagt {offer.Price} €, gebucht {x.F.Money - start} €");  // ↳ Meldet gegebenenfalls „Marktwechsel bucht falsch“.
+    }  // ↳ Ende von SellOnce.
+    static void Reserved(Probe p, Valley v, string where, bool lose = false)  // ↳ Prüft Prüfsperren, Versandreservierungen und Freigabe nach Absage.
+    {  // ↳ Beginn von Reserved.
+        var x = Load(Save(v));  // ↳ Lädt eine unabhängige Hofkopie.
+        int apples = x.AvailableStock("apple", 1);  // ↳ Zählt die anfangs frei verkäuflichen Äpfel.
+        var early = x.Brain.Prepare(Talk(x, 1));  // ↳ Erstellt das alte Gebot vor jeder Sperre.
+        if (early is not { Available: true }) { p.Note("P2 Verhandlung vor der Reservierung nicht ausführbar", where); return; }  // ↳ Meldet gegebenenfalls „Verhandlung vor der Reservierung nicht ausführbar“.
+        foreach (var lot in x.S.Lots.Where(l => l.K == "apple" && l.Q == 1).ToArray())  // ↳ Geht alle Apfelchargen der mittleren Güte durch.
+            if (!x.CommitReview(x.PlanReview(lot.Id, lot.N)).Ok) { p.Note("P2 Prüfsperre nicht ausführbar", $"{where} · Charge {lot.Id}"); return; }  // ↳ Meldet gegebenenfalls „Prüfsperre nicht ausführbar“.
+        // Gegenprobe: eine Sperre, die der Hof verliert, während sie für den Spieler noch gilt.
+        if (lose) for (int i = 0; i < x.S.Lots.Count; i++) if (x.S.Lots[i].K == "apple") x.S.Lots[i] = x.S.Lots[i] with { HeldSince = 0 };  // ↳ Entfernt nur in der Gegenprobe die gesetzte Sperre.
+        p.Holds++;  // ↳ Zählt die Prüfung des gesperrten Postens.
+        p.Say($"{where} · Reservierung · Prüfsperre auf {x.S.Lots.Where(l => l.K == "apple" && l.HeldSince > 0).Sum(l => l.N)} Äpfeln · angeboten: {string.Join(", ", Offered(x, "apple").DefaultIfEmpty("nirgends"))}");  // ↳ Gibt die beobachteten Werte im Kurzlauf aus.
+        foreach (var path in Offered(x, "apple")) p.Note("P0 Reservierte Ware erneut angeboten", $"{where} · Prüfsperre · {path}");  // ↳ Meldet gegebenenfalls „Reservierte Ware erneut angeboten“.
+        if (x.Brain.Commit(early, early.Selected).Ok) p.Note("P0 Reservierte Ware erneut angeboten", $"{where} · Prüfsperre · Zusage aus einem älteren Gespräch");  // ↳ Meldet gegebenenfalls „Reservierte Ware erneut angeboten“.
+        if (lose) return;  // ↳ Beendet die künstlich beschädigte Gegenprobe vor der Freigabe.
+        foreach (var lot in x.S.Lots.Where(l => l.K == "apple" && l.HeldSince > 0).ToArray())  // ↳ Sucht die bereits gesperrten Apfelchargen.
+            if (!x.CommitReview(x.PlanReview(lot.Id, lot.N)).Ok) { p.Note("P2 Freigabe nach Prüfsperre nicht ausführbar", $"{where} · Charge {lot.Id}"); return; }  // ↳ Meldet gegebenenfalls „Freigabe nach Prüfsperre nicht ausführbar“.
+        var free = Load(Save(x));  // ↳ Speichert und lädt die freigegebenen Chargen.
+        SellOnce(p, free, where, "apple", Math.Min(apples, free.TransportLimit(false)), "nach Prüfsperre");  // ↳ Verkauft die freie Ladung einmal am Dorfmarkt.
+        // Ein laufender Verkauf am Hofstand: Die Ware ist unterwegs und nirgends sonst zu haben.
+        var trade = x.Offer(Stand(x), "apple", 1, apples);  // ↳ Erfragt die gesamte Apfelmenge für den Hofstand.
+        decimal cash = x.F.Money;  // ↳ Merkt den Kontostand vor dem Versand.
+        early = x.Brain.Prepare(Talk(x, 1));  // ↳ Holt noch vor der Reservierung ein Gesprächsangebot ein.
+        if (trade == null || trade.Units != apples || !x.Ship(trade).Ok) { p.Note("P2 Reservierung durch Verkauf nicht ausführbar", $"{where} · {apples} Äpfel"); return; }  // ↳ Meldet gegebenenfalls „Reservierung durch Verkauf nicht ausführbar“.
+        p.Holds++;  // ↳ Zählt die Prüfung der Versandreservierung.
+        foreach (var path in Offered(x, "apple")) p.Note("P0 Reservierte Ware erneut angeboten", $"{where} · Verkauf unterwegs · {path}");  // ↳ Meldet gegebenenfalls „Reservierte Ware erneut angeboten“.
+        if (early is { Available: true } && x.Brain.Commit(early, early.Selected).Ok) p.Note("P0 Reservierte Ware erneut angeboten", $"{where} · Verkauf unterwegs · Zusage aus einem älteren Gespräch");  // ↳ Meldet gegebenenfalls „Reservierte Ware erneut angeboten“.
+        // Absage auf dem Weg, dann Marktwechsel: Die Ware geht an den Dorfmarkt und wird genau einmal gebucht.
+        var back = Load(Save(x));  // ↳ Lädt den laufenden Versand vor dem Abbruch.
+        back.Advance(.5 / Valley.ClockRate); back.Cancel(); Drain(back);  // ↳ Bricht nach einer halben Spielminute ab und wartet die Rückgabe ab.
+        SellOnce(p, back, where, "apple", apples, "nach Absage am Hofstand");  // ↳ Verkauft die zurückgegebenen Äpfel auf dem Dorfmarkt.
+        Drain(x);  // ↳ Beendet auf der ersten Kopie den ursprünglichen Verkauf.
+        if (x.F.Money - cash != trade.Price || x.AvailableStock("apple", 1) != 0 || Consistent(x) is { Length: > 0 })  // ↳ Prüft den vereinbarten Erlös und die vollständige Auslieferung.
+            p.Note("P0 Reservierter Verkauf bucht falsch", $"{where} · zugesagt {trade.Price} €, gebucht {x.F.Money - cash} €");  // ↳ Meldet gegebenenfalls „Reservierter Verkauf bucht falsch“.
+    }  // ↳ Ende von Reserved.
+    static List<string> ReservedCases()  // ↳ Prüft die Erkennung einer verlorenen Sperre.
+    {  // ↳ Beginn von ReservedCases.
+        var notes = new List<string>();  // ↳ Sammelt unerwartete Ergebnisse der Gegenproben.
+        var p = new Probe();  // ↳ Sammelt die Ergebnisse der Einzelprüfung.
+        Reserved(p, Farm(apples: 5), "Gegenprobe", lose: true);  // ↳ Löst auf einem Hof mit fünf Äpfeln einen Sperrverlust aus.
+        if (!p.Finds("P0 Reservierte Ware erneut angeboten")) notes.Add("P0 Reservierungsprüfung übersieht eine verlorene Sperre · " + string.Join(" · ", p.Notes));  // ↳ Meldet die fehlgeschlagene Gegenprobe.
+        return notes;  // ↳ Liefert die Fehler der Gegenproben.
+    }  // ↳ Ende von ReservedCases.
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Für den vollen Kernlauf: alle Proben auf drei Höfen, dazu alle Gegenproben. Scheitert an jedem Befund P0 bis P2.
+    public static void Check(bool verbose = false)  // ↳ Führt alle zehn Vorgänge und ihre Gegenproben aus.
+    {  // ↳ Beginn von Check.
+        var p = new Probe(verbose);  // ↳ Sammelt die echten Befunde getrennt von den Gegenproben.
+        var clock = System.Diagnostics.Stopwatch.StartNew();  // ↳ Misst die Laufzeit je Prüfschritt.
+        void Step(string name, Action probe)  // ↳ Kapselt die Zeitmessung um eine einzelne Probe.
+        {  // ↳ Beginn von Step.
+            var start = clock.Elapsed;  // ↳ Merkt die Startzeit des Prüfschritts.
+            probe();  // ↳ Führt den ausgewählten Vorgang aus.
+            if (verbose) Console.WriteLine($"ZEIT {name} · {(clock.Elapsed - start).TotalSeconds:0.0} s · {p.Notes.Count} Befunde");  // ↳ Meldet im Kurzlauf Dauer und Zahl der bisherigen Befunde.
+        }  // ↳ Ende von Step.
+        var (offerSeed, offerDay) = OfferDay();  // ↳ Sucht den letzten Tag des höchsten Bauteilrabatts.
+        foreach (var (seed, day) in new (uint, int)[] { (263, 1), (11, 1), (offerSeed, offerDay) })  // ↳ Vergleicht zwei Starthöfe und einen Hof am Angebotstag.
+        {  // ↳ Beginn von Schleife.
+            var v = Farm(seed, day: day);  // ↳ Bereitet den aktuellen Prüfhof vor.
+            string where = day == 1 ? $"Hof {seed}" : $"Hof {seed} am Angebotstag {day}";  // ↳ Kennzeichnet Hof und gegebenenfalls Angebotstag.
+            Step(where + " Vorschau", () => Previewed(p, v, where, Views(v)));  // ↳ Prüft wiederholte Vorschauen.
+            Step(where + " Laden", () => Reloaded(p, v, where, Decisions(v)));  // ↳ Vergleicht wiederholte Entscheidungen nach Laden.
+            Step(where + " Verhandlung", () => Haggled(p, v, where));  // ↳ Prüft die Verhandlungsgrenzen.
+            Step(where + " Aufteilen", () => Split(p, v, where));  // ↳ Vergleicht ganze und geteilte Lieferungen.
+            Step(where + " Rückgabe", () => Returned(p, v, where));  // ↳ Prüft Abbruch und Rückgabe.
+            Step(where + " Weiterverkauf", () => Resold(p, v, where));  // ↳ Stellt Einkaufs- und Rückkaufpreise gegenüber.
+            Step(where + " Mitternacht", () => Overnight(p, v, where, Deals(v)));  // ↳ Prüft Angebote über die Tagesgrenze.
+            Step(where + " Reservierung", () => Reserved(p, Farm(seed, apples: 5, day: day), where));  // ↳ Reserviert die gesamte Apfelmenge eines eigenen Prüfhofs.
+            if (day > 1) Step(where + " Rückverkauf", () => Salvaged(p, v, where));  // ↳ Führt die Eigenbauten am günstigsten Angebotstag aus.
+        }  // ↳ Ende von Schleife.
+        Step("Mengenrabatt", () => Bulk(p, Farm()));  // ↳ Prüft die Preisstaffeln über alle zulässigen Nachlässe.
+        var findings = p.Notes.Concat(PreviewCases()).Concat(ReloadCases()).Concat(HaggleCases()).Concat(SplitCases())  // ↳ Verbindet die Beobachtungen mit den gezielten Fehlerproben.
+            .Concat(ReturnCases()).Concat(ResaleCases()).Concat(OvernightCases()).Concat(ReservedCases()).ToList();  // ↳ Ergänzt Rückgabe, Rückkauf, Tageswechsel und Sperrverlust.
+        var serious = findings.Where(f => !f.StartsWith("P3", StringComparison.Ordinal)).ToList();  // ↳ Lässt ausschließlich Hinweise der Stufe P3 zu.
+        if (serious.Count > 0) throw new InvalidOperationException("Preisschutz · " + string.Join(" | ", serious));  // ↳ Beendet den Lauf bei einem schweren Befund.
+        Console.WriteLine($"OK PREISSCHUTZ · Szenario I Preismanipulation auf 3 Höfen, einer am letzten Angebotstag für Bauteile · {p.Looks} Vorschauen ohne Wirkung und ohne wechselndes Angebot · " +  // ↳ Meldet die Zahl der geprüften Vorschauen.
+            $"{p.Decided} Entscheidungen auf zwei geladenen Kopien gleich · {p.Talks} Verhandlungsstände innerhalb der Zahlungsbereitschaft und nach Laden gleich · " +  // ↳ Ergänzt die Vergleiche nach Laden und die Verhandlungen.
+            $"{p.Splits} geteilte Verkäufe innerhalb der Rundungsgrenze (Hofstand je Zusatzfahrt 1 Cent, sonst 0 Cent) · {p.Lines} Preisstaffeln ohne Rabattkante · {p.Returns} Rückgaben ohne Vermehrung · " +  // ↳ Meldet Aufteilungen, Preisstaffeln und Rückgaben.
+            $"{p.Bought} Kauf- und Rückkaufwege ohne Gewinn · {p.Pairs} Angebote über Mitternacht abgelehnt oder unverändert · " +  // ↳ Nennt Rückkaufwege und Vergleiche über Mitternacht.
+            $"{p.Holds} Reservierungen ohne zweites Angebot, Marktwechsel einmal gebucht · Gegenproben lösen jeden Befund aus · {findings.Count} Hinweise P3");  // ↳ Meldet Reservierungen, Gegenproben und verbleibende Hinweise.
+    }  // ↳ Ende von Check.
+
+    // Kurzlauf für die Entwicklung: Befunde einzeln statt Abbruch.
+    public static void Report()  // ↳ Startet den Kurzlauf mit ausführlichen Befunden.
+    {  // ↳ Beginn von Report.
+        try { Check(true); }  // ↳ Führt die Prüfung mit Zeitmessung aus.
+        catch (InvalidOperationException e) { foreach (var f in e.Message.Split(" | ")) Console.WriteLine("BEFUND " + f); Environment.ExitCode = 1; }  // ↳ Gibt die Befunde einzeln aus und kennzeichnet den Prozess als fehlgeschlagen.
+    }  // ↳ Ende von Report.
+}  // ↳ Ende von PriceGuard.

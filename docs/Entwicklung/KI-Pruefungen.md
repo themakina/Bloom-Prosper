@@ -109,6 +109,26 @@ Auf [96df006f](https://github.com/themakina/Bloom-Prosper/commit/96df006fc32d613
 - Acht von acht Anfragen aus den Spielfenstern beantwortet, alle wie die Kernregel. Kein Rückfall. Vergleiche und Gespräch im Median 1,6 s, maximal 1,9 s. Verkaufstour nach Laden 46,66 €. Kasse, Lager und Protokoll geprüft.
 - Die eigene Geräteprobe für zeitkritische Aktionen erreichte bei keiner von sechs Antworten die Frist von 1.400 ms. Maximum 3.508 ms. Empfehlung für diese Konfiguration bleibt ein kleineres Modell oder die klassische Wahl. Keine Windows-, GPU- oder Kaltstartmessung. Das Ergebnis belegt keinen spielerischen Vorteil gegenüber der Kernregel.
 
+### Wie lange wartet das Spiel auf die drei Gartenhilfen?
+
+Der optionale [Fensterlauf](../../native/Tal/MindLiveChecks.cs) misst im laufenden Spiel vom Setzen der Frist unmittelbar vor `AskLocal` bis zum Abholen in [PollOpinion](../../native/Tal/PlantCounsel.cs). Er verwendet das im Testfenster gespeicherte Geräteprofil, den normalen lokalen Dienst und die Lastprüfung des Spiels. Den Server vorher selbst auf demselben Rechner starten. Das Beispiel setzt ein gebautes Spiel und den bereits laufenden Dienst für Gemma 4 E2B voraus.
+
+```sh
+BLOOM_TAL_QA="$(mktemp -d)" "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-modell=8091:gemma-4-e2b-it --tal-gartenmodell
+```
+
+Der [Pflanzenrat](../../native/Tal/PlantCounsel.cs) öffnet ein trockenes Beet. Die [Sitzplatzsuche](../../native/Tal/SeatPanel.cs) vergleicht mehrere bezahlbare Entwürfe für den Abend. Ein ausdrücklich verlangtes Bauteil kann die Wahl auf einen einzigen Entwurf beschränken und damit die Anfrage entfallen lassen. Die [Morgenrunde](../../native/Tal/TodayPanel.cs) vergleicht mehrere Schritte des gespeicherten Hofprofils. Alle drei Fälle laufen im Modus **Analyse** mit der Berechtigung für Vorschläge. Jeder Versuch prüft die manuelle Wahl, einen unveränderten Spielstand und das Ausbleiben eines Auftrags. Zum Schluss widerruft der Test die Gerätefreigabe.
+
+Jede Zeile `GARTENMODELL` nennt die Aktion, die Zahl der geprüften Optionen, den Ausgang, die Abholzeit in Millisekunden und die Kennung einer übernommenen Auswahl. `Local` belegt eine gültige Antwort des Dienstes, `Cached` eine wiederverwendete Wahl. Die Oberfläche übernimmt nur eine weiterhin freigegebene Option vor 1.400 ms. Ab dieser Grenze gilt `TimedOut`. Daraus lässt sich die Gültigkeit einer späteren Ausgabe nicht ableiten. `Invalid` bezeichnet eine unzulässige Antwort. `Budget` meldet eine Sperre vor dem Versand. Der Marker `OK GARTENFENSTER` bestätigt den Bedienweg einschließlich möglicher Rückfälle. Er zählt keine ausgeführten Behandlungen, Bauarbeiten oder Morgenaufträge.
+
+Mit `--tal-geraeteprobe` zusätzlich zum obigen Aufruf läuft zuerst der Gerätevergleich mit sechs festen Beispielen. Seine Sammelmeldung `OK GERÄTEFENSTER` getrennt auswerten. Für wiederholte Messungen je Aufruf ein neues Prüfverzeichnis und einen eigenen Spielprozess verwenden. Der externe Server kann frühere Aufträge zwischenspeichern. Die Abholzeit umfasst Lastprüfung, Warteschlange, Modell und Spielbilder. Sie trennt diese Anteile noch nicht. Linux ohne Bildausgabe belegt weder Windows noch Grafiklast oder persönliche Spielabnahme.
+
+**Prüfgerät.** Debian GNU/Linux 13 x86-64, Kernel 6.18.64, AMD EPYC 9V45, fünf sichtbare logische Prozessoren, CPU-Kontingent für vier Kerne und 16 GiB Speichergrenze. Godot 4.8 .NET ohne Bildausgabe, SDK 11.0.101. Gemma 4 E2B IT UD-Q4_K_XL (3.184.496.736 Byte) mit llama.cpp Build 13368, Stand `7b923e60a`. Der laufende Server nutzte fünf Rechenthreads, einen Platz, 4.096 Kontexttoken, `--n-gpu-layers 0`, `--reasoning off` und `--cache-ram 0`. Die Inferenz lief auf der CPU. Es wurde keine Windows-, GPU- oder Hybridmessung durchgeführt.
+
+**Linux unter paralleler Last.** Der [erste Fensterlauf mit acdc86d1](https://github.com/themakina/Bloom-Prosper/commit/acdc86d122824acf45ce3fa9f7f4d8fc356c3d68bf4c06331dbe0118006c95ce) entstand vor der getrennten Erfassung bewusster Abbrüche. Beim Start der Probe neben weiteren Kernprüfungen betrug die Last im Minutenmittel 12,93 bei einem CPU-Kontingent von vier Kernen. Gemma 4 E2B auf Port 8091 erreichte schon bei der ersten festen Geräteaufgabe das Dienstzeitlimit der Geräteprobe. Von den sechs vorgesehenen Geräteaufgaben wurde deshalb nur eine abgeschlossen. Die drei Fenster boten jeweils drei Optionen an. Der Pflanzenrat verwarf die Auswahl nach 1.424 ms, der Sitzplatz und die Morgenrunde nach jeweils 1.408 ms. Die Zuordnung bleibt auch mit den [getrennten Ausgängen ab 185ebf21](https://github.com/themakina/Bloom-Prosper/commit/185ebf21cfc5009c201d4a810b67d470ec3f54872729c38c643e57acb63f716a) eindeutig. Die drei Fenster warteten jeweils bis über die Abholfrist hinaus. Damit zählen drei Zeitüberschreitungen, kein bewusster Abbruch und keine nachgewiesene ungültige Antwort. Nachträgliche Dienstabbrüche zählen nicht erneut. Die Dienstlaufzeiten einzelner Ausgaben wurden in diesem Fensterlauf nicht gemessen. Kein Vorschlag wurde übernommen, alle drei manuellen Wege blieben verfügbar. Diese Einzelprobe begründet keine Friständerung.
+
+**Getrennte Gegenprobe ohne Modell.** Ein vorübergehender HTTP-Prüfdienst auf der Loopback-Adresse beantwortete alle sechs festen Aufträge rechtzeitig. Im folgenden Fensterlauf wies der Pflanzenrat eine nicht angebotene Kennung als `Invalid` zurück. Die Sitzplatzsuche übernahm eine erlaubte Alternative als Vorschau. Die Morgenrunde übernahm nach dem Fristende keine Wahl. Die drei Proben lösten keine Aufträge aus. Diese kontrollierte Gegenprobe belegt die Einhaltung der Auswahlgrenzen, nicht die Qualität oder Geschwindigkeit eines Sprachmodells.
+
 ### Wie wird fachliche Richtigkeit geprüft?
 
 Die Vollprüfung verlangt die Rettung von sechs am selben Tag fälligen Beeren und das Gießen dreier trockener Beete ohne angekündigten Regen. Die frühere Probe mit zwei Beeren erlaubte zwei gleichwertige Wege. Der Test führt jede Alternative im eigenen Hof aus und prüft das Ergebnis. Im Modelllauf müssen beide Pflichtfälle in beiden Kontextgrößen gelingen. Bei persönlichen Vorlieben zählen Abweichungen separat. Fehlende Antworten im Kurzlauf bleiben offen.
@@ -138,7 +158,7 @@ Schon vor dem Abholen im Spiel waren alle neun Aufrufe zu spät. Die spätere Ge
 
 ## Wie oft erreicht ein Modellvorschlag das Spiel rechtzeitig?
 
-**Offene Messung für BP-081.02, BP-081.03, BP-084.01 und BP-117.07.** Die CPU-Probe erfasst das Abholen in der Oberfläche noch nicht. Für jede der drei Gartenhilfen ist eine eigene Messreihe mit echtem Modell im laufenden Spiel nötig.
+**Offene Messung für BP-081.02, BP-081.03, BP-084.01 und BP-117.07.** Der [erste Fensterlauf](#wie-lange-wartet-das-spiel-auf-die-drei-gartenhilfen) erfasst das Abholen in der Oberfläche. Für jede der drei Gartenhilfen fehlen noch unabhängige Reihen mit kaltem und warmem Dienst sowie Grafiklast.
 
 Vor der Messung unter **Esc → Bloom Intelligence → Bereiche** für Bloom Botany, Bloom Creative und Arbeitsplanung **Analyse** einstellen. Bei Bloom Botany mindestens Vorschläge erlauben. Im Modus **Klassisch** entscheidet der Spielkern ohne Versand.
 

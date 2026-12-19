@@ -9,11 +9,39 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     Trade? marketQuote,localQuote;  // ↳ Legt marketQuote, localQuote vom Typ Trade? an
     IReadOnlyList<StandBid> standBids=[];  // ↳ Initialisiert standBids mit []
     readonly Dictionary<int,Trade?> personal=[];  // ↳ Initialisiert personal mit []
+    int explainedBid;  // ↳ Merkt den Haushalt, dessen Stückgebot im Vergleich geöffnet ist.
+    IReadOnlyList<PricePart>? bidRows;  // ↳ Nutzt die Preiszeilen nur für die unveränderte Auswahl im pausierten Handel.
+    internal (int Person,int Units,decimal Unit,decimal? Total) BidView=>  // ↳ Macht die tatsächlich angezeigte Rechnung der Bedienprobe zugänglich.
+        (explainedBid,App.Amount,bidRows?.Sum(p=>p.Amount)??0,personal.GetValueOrDefault(explainedBid)?.Price);  // ↳ Trennt die Preisgrenze von einer möglichen eigenen Vorgabe.
+    void ShowBidPrice(Site stall,StandBid bid){  // ↳ Erklärt das vorhandene Haushaltsgebot ohne neue Preisberechnung oder Zusage.
+        bidRows??=V.StandBidParts(stall.Id,chosen,grade,App.Amount,bid.Person);  // ↳ Verwendet dieselben Preisanteile wie das Gespräch.
+        T($"Gebot von {S.People[bid.Person].Name} je Stück",620,205,565,23,Ink,false,true);  // ↳ Ordnet die Rechnung dem ausgewählten Haushalt zu.
+        LinkButton(1200,186,225,42,"Alle Gebote",()=>explainedBid=0);  // ↳ Kehrt ohne Änderung der Menge und des Wunschpreises zurück.
+        T($"{Product(chosen)}   ·   {App.Amount} Stück   ·   Güte {Valley.Content.Quality[grade]}",620,250,800,18,Fade);  // ↳ Zeigt Menge und Güte der aktuellen Auswahl.
+        int y=294;  // ↳ Lässt Platz für alle Markt-, Haushalts- und Rundungszeilen.
+        foreach(var part in bidRows){  // ↳ Jede Zeile enthält ausschließlich die Veränderung zum vorherigen Zwischenpreis.
+            DrawLine(new(620,y-15),new(1420,y-15),Line,1);  // ↳ Trennt die Preisbestandteile optisch.
+            T(part.Label,626,y,590,16,Ink);  // ↳ Zeigt den Einfluss in der Reihenfolge des Spielkerns.
+            T(y==294?Euro.Show(part.Amount):Cash(part.Amount),1220,y,194,16,part.Amount<0?Rust:y==294?Ink:Green,false,false,true);  // ↳ Kennzeichnet Zu- und Abschläge mit Vorzeichen.
+            y+=25;  // ↳ Rückt zur nächsten Zeile vor.
+        }  // ↳ Ende der Einzelbeträge.
+        DrawLine(new(620,y-14),new(1420,y-14),Line,2);  // ↳ Trennt die Summe von ihren Bestandteilen.
+        T("Höchstes Gebot je Stück",626,y+5,590,19,Ink,false,true);  // ↳ Erklärt, dass ein niedrigerer eigener Preis möglich ist.
+        T(Euro.Show(bid.Limit),1220,y+5,194,19,Green,false,true,true);  // ↳ Zeigt die vom Haushalt berechnete Preisgrenze.
+        if(personal.GetValueOrDefault(bid.Person) is {} offer){  // ↳ Verwendet für die Summe nur ein tatsächlich vorliegendes Verkaufsangebot.
+            string source=string.IsNullOrWhiteSpace(asking)?"Haushaltsgebot":"Dein Preis";  // ↳ Unterscheidet automatisches Gebot und eigene Vorgabe.
+            T($"{source}   ·   {offer.Units} × {Euro.Show(offer.UnitPrice)}",626,y+42,590,19,Ink,false,true);  // ↳ Nennt die Stückzahl und den für die Zusage geltenden Preis.
+            T(Euro.Show(offer.Price),1220,y+42,194,19,Green,false,true,true);  // ↳ Übernimmt die Gesamtsumme des versandfähigen Angebots.
+        }else T("Keine Zusage möglich. Prüfe Menge, Preis und Weg.",626,y+42,785,17,Rust);  // ↳ Vermeidet bei fehlendem Angebot eine scheinbar zahlbare Summe.
+        T("Die Zeilen zeigen Änderungen je Stück. Erst unter „Alle Gebote“ kannst du zusagen.",626,y+80,792,16,Fade);  // ↳ Macht die unverbindliche Vorschau und den Rückweg deutlich.
+    }  // ↳ Ende der Gebotsaufschlüsselung.
     // A frozen store only recomputes paths when the offer or the farm changes.
     // Ship always validates again, including the buyer, amount and route.
     void QuoteMarket(Site? stall,bool valid,decimal unit){  // ↳ Definiert die Aktion QuoteMarket
         var signature=(V,V.Revision,stall?.Id??0,chosen,grade,App.Amount,App.Staff,valid,unit,compareAt!=0);  // ↳ Initialisiert signature mit (V,V.Revision,stall?.Id??0,chosen,grade…
         if(signature==stallSignature)return;  // ↳ Beendet den Aufruf, falls signature==stallSignature
+        if(stallSignature==null||compareAt==0)explainedBid=0;  // ↳ Beginnt jeden neuen Vergleich in der Übersicht.
+        bidRows=null;  // ↳ Verwirft überholte Preiszeilen nach Änderungen an Hof, Ware, Menge oder Vorgabe.
         stallSignature=signature;  // ↳ Setzt stallSignature auf signature
         marketQuote=V.Offer(V.Market.Id,chosen,grade,App.Amount,App.Staff);  // ↳ Setzt marketQuote auf V.Offer(V.Market.Id,chosen,grade,App…
         localQuote=null;personal.Clear();standBids=[];  // ↳ Setzt localQuote auf null
@@ -64,6 +92,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 T($"Differenz zum Markt   {Cash(diff)}",171,757,418,18,diff<0?Rust:Green);  // ↳ Ruft T auf
             }  // ↳ Ende von Bedingung marketQuote!=null
         }else Hint("Frische, Bedarf, Vorrat, Vorlieben und Weg beeinflussen den Preis. Versuche eine kleinere Menge oder einen anderen Absatzweg.",171,680,403,Fade,17,23);  // ↳ Ende von Bedingung personal.Values.OfType<Trade>()…
+        if(explainedBid!=0&&standBids.FirstOrDefault(b=>b.Person==explainedBid) is {} detail){  // ↳ Öffnet nur ein weiterhin vorhandenes Gebot.
+            ShowBidPrice(stall,detail);return;  // ↳ Blendet während der Erklärung alle Zusagen aus.
+        }  // ↳ Ende der Einzelansicht.
+        explainedBid=0;bidRows=null;  // ↳ Die Übersicht behält keine Zeilen des zuvor gewählten Haushalts.
         T(V.DemandToday?.Item==chosen?"Direktverkauf · heute gefragt":"Direkter Verkauf an einen Haushalt",620,205,727,23,Ink,false,true);  // ↳ Ruft T auf
         if(standBids.Any(b=>b.Trust!=0||b.DemandBoost!=0||b.Loyal!=0))  // ↳ Zeichnet den Text „Zu- und Abschläge in Prozentpunkten“, falls standBids.Any(b=>b.Trust!=0||b…
             T("Zu- und Abschläge in Prozentpunkten",1020,204,394,16,Fade,false,false,true);  // ↳ Zeichnet den Text „Zu- und Abschläge in Prozentpunkten“
@@ -82,7 +114,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             var offer=personal.GetValueOrDefault(bid.Person);  // ↳ Initialisiert offer mit personal.GetValueOrDefault(bid.Person)
             Box(619,y,808,116,new("e4eee7"),15);  // ↳ Ruft Box auf
             T($"{a.Name}   ·   {Valley.Occupation(a.Id)}",638,y+25,326,21,Ink,false,true);  // ↳ Ruft T auf
-            T($"Gebot {Euro.Show(bid.Limit)} / St.",970,y+26,193,17,Green,false,true,true);  // ↳ Ruft T auf
+            LinkButton(961,y+6,205,39,$"Gebot {Euro.Show(bid.Limit)} / St. ›",()=>explainedBid=bid.Person,size:16,  // ↳ Öffnet die Stückrechnung dieses Haushalts ohne Versand.
+                control:"Gebot erklären "+bid.Person,advice:"Zeigt die Preisbestandteile und die Summe für die gewählte Menge.");  // ↳ Gibt jeder erklärbaren Preisgrenze einen eindeutigen Bediennamen.
             string effect=bid.Trust==0&&bid.DemandBoost==0?"":$"   ·   Nachfrage +{bid.DemandBoost}   ·   Vertrauen {bid.Trust:+0;-0;0}";  // ↳ Initialisiert effect mit je nach bid.Trust==0&&bid… entweder "" oder $" · Nachfrage…
             T($"{Euro.Show(a.Wallet)} Etat   ·   Bedarf {bid.Units}   ·   Vorrat {bid.Supplies}{effect}",638,y+59,532,16,Ink);  // ↳ Ruft T auf
             T($"{bid.Fresh} % Frische   ·   {(bid.Likes>0?"Lieblingsware":"Standardware")}   ·   {Measures.Show(Decimals.From(bid.Metres),Unit.Metre)} Fußweg"+  // ↳ Ruft T auf

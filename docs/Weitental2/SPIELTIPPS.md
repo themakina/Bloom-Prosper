@@ -22,6 +22,18 @@ Mit **Vorschlagen** entscheidest du vor dem Kauf. Mit **Selbst** schützt der Ho
 
 Nach Vertragsabschluss zeigt der Dorfhandel die noch offenen Wochen. Hast du einmal geliefert und einen Termin verpasst, beginnt die Tabelle mit Woche drei. Der Bedarf zählt ab jetzt. Bereits bezahlte oder ausgefallene Lieferungen musst du nicht nachholen. Achte auf den Unterschied zwischen freiem Hausbestand und erwarteter Ernte. Eine angezeigte Lücke löst in der Vorschau keine Zahlung aus.
 
+## Wenn das Wasser nur für einige Beete reicht
+
+Wähle die Fläche mit **Z** und öffne die **Morgenrunde**. Über **Teilmenge prüfen** siehst du den Bedarf und die Rücklage. Bei 20 l freiem Wasser können zum Beispiel fünf Gaben zusammen 19 l kosten. Die übrigen Beete erkennst du über **Offenes Beet zeigen**. Erst **Teilmenge starten** erteilt den Auftrag.
+
+Im Hofbuch führt die Lieferzeile zur betroffenen Vertragswoche. Fehlt für die Ernte heute Wasser, steht dabei, wie viele Stück davon abhängen. Auch nach dem Gießen bleibt die Ernte eine Prognose.
+
+## Wenn das Dorf weniger kaufen kann
+
+Wähle beim Verkauf eine Ware und die gewünschte Menge. Kann niemand die ganze Menge bezahlen, kannst du am Dorfmarkt eine kleinere Menge für den angezeigten Betrag auswählen. Prüfe den freien Rest und bestätige erst dann mit **Zum Markt bringen**.
+
+Am Hofstand öffnet ein Klick auf das Gebot je Stück die Preisrechnung. Ändere zum Vergleich die Menge. Über **Alle Gebote** gelangst du zurück zur Auswahl.
+
 ## Vom Saatplan zum Verkauf
 
 Wähle am leeren Beet **Saatgut wählen** und lege Kultur, Teilfläche und Abstand fest. Über **Bedarf & Einkauf** prüfst du die Einkaufsliste. Gehe nach Kasse und Abholung unter **Saatgut** auf **Zum Saatplan**. Das Spiel merkt sich eine Fläche. Prüfe vor **Aussaat freigeben**, ob sie noch frei ist und die abgeholten Portionen reichen. Die Rückkehr allein löst keinen Auftrag aus.

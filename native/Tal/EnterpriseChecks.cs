@@ -497,7 +497,20 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Ui.DealRows[1]==new DealWeek(4,terms.Last,0,0,2*terms.Units)&&Ui.DealRiskLine.Contains("Erste Lücke in Woche 3"),"Offene Wochen drei und vier nach Laden");  // ↳ Prüft die gezeichneten Werte und die erste noch gefährdete Frist.
         Must(!Ui.HasAction("Liefervertrag schließen")&&remainingSave.SequenceEqual(ValleyStore.Encode(V)),"Vertragsansicht ohne erneute Zusage oder Buchung");  // ↳ Bestätigt die rein lesende Ansicht am gespeicherten Spielzustand.
         Ui.AuditPremium();  // ↳ Prüft die aktiven Bedienflächen auch mit nur noch zwei Wochen.
-        GD.Print("OK LIEFERVERTRAG IM SPIEL · Bedingungen und Machbarkeit im Dorfhandel, erste Lücke von Woche 1 auf 2 verschoben, Vertrag einmal geschlossen, Regelprüfung der Bedienflächen, Speichern und Laden · offene Wochen 3 und 4, erste Lücke in Woche 3");  // ↳ Bestätigt den verbleibenden Wochenplan im geladenen Dorfhandel.
+        LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Startet ohne vorherige Lagerbestände oder Vertrag.
+        V.F.Seeds["tomato"]++;  // ↳ Sichert die Saat für das einzelne Vertragsbeet.
+        Must(Act(V.Order("hoe",new(0,0))),"Vertragsbeet");Drain();  // ↳ Legt ein echtes Beet an.
+        Must(Act(V.Order("sow",new(0,0),"tomato")),"Vertragssaat");Drain();  // ↳ Besät die Fläche mit der Vertragsware.
+        var thirsty=V.F.Tiles.Single();  // ↳ Genau dieses Beet liefert zum ersten Termin.
+        thirsty.Age=thirsty.Definition.Days-Valley.DealLead;thirsty.Water=false;thirsty.Soil.SetMoisture(0);  // ↳ Ohne heutiges Gießen verschiebt sich die früheste Reife.
+        Open("village");yield return 0;Hit("Liefervertrag");yield return 0;Ui.ChartGood("tomato");yield return 0;  // ↳ Ruft die Vorschau über den Dorfhandel auf.
+        Must(Ui.DealRows[0].WaterRisk>0&&Ui.DealHarvestNote.Contains("ohne Wasser heute"),"Trockenes Beet gefährdet den ersten Termin");  // ↳ Der Hinweis steht neben den echten Wochenwerten.
+        Ui.AuditPremium();Hit("Liefervertrag schließen");yield return 0;  // ↳ Kontrolliert die verfügbare Breite vor der Zusage.
+        Must(V.Deal!=null&&Ui.DealRows[0].WaterRisk>0,"Warnung im laufenden Vertrag");  // ↳ Auch nach Annahme bleibt die Pflege nötig.
+        Open("");yield return 0;Must(Act(V.Order("water",new(0,0))),"Vertragsbeet gießen");Drain();  // ↳ Der reale Gießauftrag behebt das Defizit.
+        Open("village");yield return 0;Hit("Liefervertrag");yield return 0;  // ↳ Öffnet die laufende Lieferung nach Erledigung erneut.
+        Must(Ui.DealRows[0] is {WaterRisk:0,Growing:>0}&&Ui.DealHarvestNote.Contains("Einlagerung"),"Gießen beseitigt das Wasserrisiko, Ernte bleibt geschätzt");  // ↳ Die Ernte wird weiterhin nicht als Bestand verbucht.
+        GD.Print("OK LIEFERVERTRAG IM SPIEL · Wasserrisiko vor und nach Zusage, nach Gießen behoben · Bedingungen und Machbarkeit im Dorfhandel, erste Lücke von Woche 1 auf 2 verschoben, Vertrag einmal geschlossen, Regelprüfung der Bedienflächen, Speichern und Laden · offene Wochen 3 und 4, erste Lücke in Woche 3");  // ↳ Bestätigt den verbleibenden Wochenplan im geladenen Dorfhandel.
         LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
     }  // ↳ Ende von EnterpriseChecks
 }  // ↳ Ende von Main

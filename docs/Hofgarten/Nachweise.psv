@@ -604,3 +604,12 @@ vertrag120|TalCore/Deals.cs|TalTests/DealTests.cs|Frostplankern|OK LIEFERVERTRAG
 handel120|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Frostplanspiel|OK LIEFERVERTRAG IM SPIEL ·|EnterpriseChecks
 pflege120|TalCore/PlantConsult.cs|TalTests/GardenAdviceTests.cs|Frostplankern|OK PFLEGEFOLGE ·|MixedCare
 kompost120|Tal/DayPlanner.cs|Tal/MindDeskChecks.cs|Frostplanspiel|OK KOMPOSTWAHL ·|MindDeskChecks
+schutz121|TalCore/Buyback.cs|TalTests/PriceGuard.cs|Hofausbaukern|OK PREISSCHUTZ ·|Check
+blick121|TalCore/FarmOverview.cs|TalTests/OverviewTests.cs|Hofausbaukern|OK BETRIEBSÜBERSICHT ·|SupplyContract
+blickui121|Tal/OverviewWindow.cs|Tal/OverviewChecks.cs|Hofausbauspiel|OK BETRIEBSÜBERSICHT IM HOFBUCH ·|OverviewChecks
+mix121|TalCore/Provision.cs|TalTests/HallTests.cs|Hofausbaukern|OK MISCHABHOLUNG ·|MixedPickup
+rampe121|Tal/CentrePanel.cs|Tal/HallChecks.cs|Hofausbauspiel|OK MISCHRAMPE 3D ·|MixedDockChecks
+wasser121|Tal/MorningPanel.cs|Tal/MorningChecks.cs|Hofausbauspiel|OK MORGEN Teilmenge 3D ·|DrySelectionChecks
+markt121|Tal/Windows.cs|Tal/ShopChecks.cs|Hofausbauspiel|OK TEILMENGE 3D ·|SmallerMarketChecks
+rund121|TalCore/PriceRoutes.cs|TalTests/PriceTests.cs|Hofausbaukern|OK GEBOTSRUNDUNG ·|StandRounding
+gebot121|Tal/StandBids.cs|Tal/FreightChecks.cs|Hofausbauspiel|OK GEBOTSFENSTER ·|FreightChecks

@@ -302,6 +302,9 @@ EVIDENCE.update(Sortimentkern="Kataloge, Werkzeuge, Regalorte und Tagesabschluss
 LOG.update(Frostplankern="Frostregel-Linux",Frostplanspiel="Frostregel-Linux")  # ↳ Bindet neue Nachweise an diesen Lauf.
 PROBE_TYPES.update(Frostplankern="Kern",Frostplanspiel="Spiel")  # ↳ Trennt Fachregeln und Bedienung.
 EVIDENCE.update(Frostplankern="Frostschutz, Restfristen, Belegung, Preisgrundlage und Pflege",Frostplanspiel="Vlies, Vertragswochen und Düngung")  # ↳ Beschreibt die belegten Fälle.
+LOG.update(Hofausbaukern="Hofausbau-Linux",Hofausbauspiel="Hofausbau-Linux")  # ↳ Bindet neue Nachweise an diesen Lauf.
+PROBE_TYPES.update(Hofausbaukern="Kern",Hofausbauspiel="Spiel")  # ↳ Trennt Fachregeln und Bedienung.
+EVIDENCE.update(Hofausbaukern="Kaufpreis, Kundengebot, gemischte Abholung und Vertragsbedarf",Hofausbauspiel="Mengen, Rampe, Morgenrunde, Hofbuch und Gebotsrechnung")  # ↳ Beschreibt die belegten Fälle.
 LOG.update(Schutzkern="Hofschutz-Linux",Schutzspiel="Hofschutz-Linux")  # ↳ Bindet die ergänzenden Gegenproben an den vollständigen Lauf.
 PROBE_TYPES.update(Schutzkern="Kern",Schutzspiel="Spiel")  # ↳ Trennt Berechnung und Anzeige.
 EVIDENCE.update(Schutzkern="Dienstende, Überangebot, Lieferware, Saatplan und Hofrat",Schutzspiel="Pflanzenakte ohne Messwerte")  # ↳ Benennt die geprüften Abläufe.
