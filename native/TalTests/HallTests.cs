@@ -292,6 +292,12 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         var plan=v.Diary.Sowing!;var original=ValleyStore.Encode(v);  // ↳ Nimmt die gespeicherte Auswahl als Vergleich.
         Check(v.PlanSeed("pea",1,1).Required==2&&v.ReviewSowing().Demand is {Required:6,Missing:6}&&  // ↳ Erkennt das versehentliche Ausweichen auf den kleinen Bereich.
             !v.FinishSeedDraft(plan,true).Ok&&original.SequenceEqual(ValleyStore.Encode(v)),"Saatplan ohne Bestand");  // ↳ Eine Ablehnung bucht und reserviert nichts.
+        var areas=Reload(v);areas.F.Seeds["pea"]=4;  // ↳ Vier Portionen reichen nur auf der kleineren der beiden Flächen.
+        Check(areas.PlanOpenSeed("pea",1) is {OpenBeds:2,Required:8,Fits:1,Minimum:2,NextNeed:6,Missing:4},"Gleich viele Portionen für ungleiche Flächen");  // ↳ Prüft die Reichweite in der bisherigen Reihenfolge.
+        Accept(areas.Order("sow",areas.By(left)!.At,"pea",1));areas=Reload(areas);  // ↳ Bindet die erste Fläche und die dafür nötige Saat.
+        Check(areas.PlanOpenSeed("pea",1) is {OpenBeds:1,Required:6,Free:2,Fits:0,Minimum:6,Missing:4},"Reservierten Bereich oder Vorrat zweimal gezählt");  // ↳ Nur der große Bereich bleibt offen.
+        var reversed=Reload(v);Accept(reversed.JoinBed(left));Accept(reversed.SplitBed(left,false,3));reversed.F.Seeds["pea"]=4;  // ↳ Der größere Bereich kommt jetzt zuerst.
+        Check(reversed.PlanOpenSeed("pea",1) is {Required:8,Fits:0,Minimum:2,NextNeed:6},"Kleineren Bereich ungefragt vorgezogen");  // ↳ Die kleinere Fläche darf nur ausdrücklich gewählt werden.
         foreach(var bad in new[]{plan with{Density=2},plan with{Crop="unbekannt"},plan with{Crop=null!}}){  // ↳ Trifft ungültige Abstände sowie fehlende und fremde Kulturen.
             Check(!v.RememberSowing(right,bad.Crop,bad.Density).Ok&&v.Diary.Sowing==plan,"Ungültige Eingabe ersetzt den Saatplan");  // ↳ Bewahrt die vorherige gültige Wahl.
             Invalid(v,x=>x.Diary.Sowing=bad);  // ↳ Der Speicherprüfer muss beschädigte Entwürfe weiterhin ablehnen.
@@ -305,6 +311,9 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         var ahead=Reload(v);int units=ahead.OnDisplay("bulk.pea")+1;  // ↳ Rechnet unbezahlte Lieferzusagen separat.
         Accept(ahead.PlacePreorder(ahead.QuotePreorder("bulk.pea",units)));ahead=Reload(ahead);  // ↳ Speichert eine echte Vorbestellung über ganze Packungen.
         Check(ahead.ReviewSowing() is {Demand:{Free:0,Missing:0,Ordered:0},Preordered:var n}&&n==6*units&&!ahead.FinishSeedDraft(plan,true).Ok,"Vorbestellung als Vorrat");  // ↳ Vermeidet Doppelkauf und verfrühte Aussaat.
+        Check(ahead.PlanOpenSeed("pea",1) is {Free:0,Missing:0,Fits:0,Preordered:var portions,Target.Length:0}&&portions==6*units,"Vorbestellte Großpackung nochmals empfohlen");  // ↳ Vergleicht die freie Planung mit dem gemerkten Beet.
+        Accept(ahead.CancelPreorder("bulk.pea"));ahead=Reload(ahead);  // ↳ Prüft die Rücknahme ohne Kapitalbewegung.
+        Check(ahead.PlanOpenSeed("pea",1) is {Missing:8,Preordered:0}&&ahead.F.Money==v.F.Money,"Stornierte Saat angerechnet");  // ↳ Nach dem Storno fehlt wieder die ganze Menge.
         var order=v.QuoteBasket([new("pea",1),new("compost",3),new("bulk.pea",1)]);  // ↳ Der Kompost trennt Einzelsaat und Sechserpack auf dem Transport.
         decimal paid=v.F.Money-order.Cost;Accept(v.Checkout(order));v=CheckedReload(v,Check);  // ↳ Belegt eine einzige Zahlung.
         Accept(v.CollectGoods(repeat:false));Wait(v,()=>v.PendingPurchase is {OnBoard:>0});v=CheckedReload(v,Check);  // ↳ Setzt die angefangene Ladung nach dem Laden fort.
@@ -313,6 +322,8 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Check(v.Diary.Sowing==plan&&v.ReviewSowing().Demand is {Free:1,Ordered:6,Missing:0}&&  // ↳ Nur die bezahlte Restpackung bleibt offen.
             !v.FinishSeedDraft(plan,true).Ok&&!v.Busy&&v.F.Money==paid,"Teilabholung doppelt gezählt");  // ↳ Keine automatische Bestellung und keine Aussaat.
         Accept(v.CollectGoods());Drain(v);v=CheckedReload(v,Check);  // ↳ Erst nach der Entladung stehen alle sieben Portionen bereit.
+        Check(v.PlanOpenSeed("pea",1) is {Free:7,Ordered:0,Missing:1,Fits:1},"Gelieferte Teilladung blieb offen");  // ↳ Bezahlt und entladen zählt ausschließlich als Vorrat.
+        Console.WriteLine("OK SAATREICHWEITE · 4 und 12 m² in beiden Reihenfolgen, Reservierung, Vorbestellung, Storno und Teilabholung");  // ↳ Kennzeichnet die gemeinsame Bedarfsrechnung.
         var occupied=Reload(v);Accept(occupied.Order("sow",occupied.By(right)!.At,"pea",0));  // ↳ Plant zwischenzeitlich eine andere Dichte auf derselben Fläche.
         Check(!occupied.RememberSowing(right,"radish",0).Ok&&occupied.Diary.Sowing==plan,"Laufende Aussaat überschreibt den gemerkten Plan");  // ↳ Auch vor dem ersten Keimling ist die Fläche schon vergeben.
         Check(occupied.ReviewSowing().Demand==null,"Bereich bereits verplant");Drain(occupied);occupied=Reload(occupied);  // ↳ Sowohl ein offener Auftrag als auch eine Kultur müssen sperren.
@@ -1055,6 +1066,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         decimal wholesale=Euro.Round(v.ListPrice("pea",1)*.65m)*30;  // ↳ Initialisiert wholesale mit Euro.Round(v.ListPrice("pea",1)*.65m)*30
         Check(bill is {Block:"",InHall:true}&&bill.Lines.Single()==new ReceiptLine("pea",30,seedPrice)&&bill.Cost==seedPrice&&  // ↳ Prüft „Beleg der Vorbestellung gilt nur an der Ausgabe“
               !v.Checkout(bill).Ok&&!v.PayAtTill(bill).Ok&&v.F.Money==money,"Beleg der Vorbestellung gilt nur an der Ausgabe");  // ↳ Ergänzt die Argumente von Check
+        Check(v.PlanSeed("pea",0,32) is {Preordered:30,Ordered:0,Missing:2},"Abholbereite Saat mit freier Saat verwechselt");  // ↳ Prüft den Restbedarf vor der Zahlung.
         var paid=v.PayPreorders(bill);  // ↳ Initialisiert paid mit v.PayPreorders(bill)
         Check(paid.Ok&&paid.Message==$"Bezahlt · −{Euro.Show(seedPrice)} · 30 Stück warten an der Ausgabe."&&v.F.Money==money-seedPrice&&  // ↳ Prüft „bezahlt, ohne das Regal zu berühren“
               v.PendingPurchase is {InHall:true,FromShop:true} order&&order.Day==day+1&&order.Lines.Single()==new ReceiptLine("pea",30,seedPrice)&&  // ↳ Ergänzt die Argumente von Check
@@ -1064,8 +1076,10 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
               !v.PayPreorders(bill).Ok,"bezahlt, ohne das Regal zu berühren");  // ↳ Ergänzt die Argumente von Check
         Check(v.PlanShelf("pea",30) is {Free:24,Delivery.Missing:0,Shortfall:null},"Vorbestellung löst keine Regalbestellung aus");  // ↳ Die gesonderte Ausgabe beeinflusst den Regalbedarf auch nach dem Bezahlen nicht.
         v=Reload(v);  // ↳ Setzt v auf Reload(v)
+        Check(v.PlanSeed("pea",0,32) is {Preordered:0,Ordered:30,Missing:2},"Bezahlte Vorbestellung doppelt gezählt");  // ↳ Die Ausgabe übernimmt die Ware genau einmal.
         int seeds=v.F.Seeds["pea"];  // ↳ Initialisiert seeds mit v.F.Seeds["pea"]
         Accept(v.CollectGoods());Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.CollectGoods()
+        Check(v.PlanSeed("pea",0,32) is {Preordered:0,Ordered:0,Free:30,Missing:2},"Abgeschlossene Vorbestellung blieb offen");  // ↳ Nach der Abholung ist alles am Hof.
         Check(v.F.Day==day+1&&v.PendingPurchase==null&&v.F.Seeds["pea"]==seeds+30&&v.S.Retail!.Shelves["pea"].Received==30&&v.OnShelf("pea")==24,"dreißig Saatportionen abgeholt");  // ↳ Prüft „dreißig Saatportionen abgeholt“
         // Herbs after two days, shrubs after three. Both go on one receipt and into one barrow.
         Accept(v.Finish());v=Reload(v);  // ↳ Prüft den Erfolg von v.Finish()
