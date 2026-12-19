@@ -50,7 +50,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Button(1207,y+7,130,44,"Zeigen",()=>ShowOverview(target),size:16,control:"Übersicht "+line.Title,  // ↳ Bietet „Zeigen“ als Aktion an
                 advice:OverviewAdvice(target));  // ↳ Übergibt OverviewAdvice(target)
         }  // ↳ Ende von Zählschleife
-        T("Jede Zeile stammt aus dem laufenden Spielstand. Zeigen führt zur Ursache.",263,764,1074,16,Fade);  // ↳ Ruft T auf
+        T("Zeigen führt zur Ursache. Der Ernteplan ordnet alle bepflanzten Beete nach Tagen.",263,764,805,16,Fade);  // ↳ Erklärt den zusätzlichen Überblick ohne das Ziel einer bestehenden Zeile zu ändern.
+        Button(1097,743,240,44,"Ernteplan",OpenHarvestCalendar,size:17,control:"Ernteplan",advice:"Vergleiche früheste Reife, Güte und Ertrag für jedes Beet.");  // ↳ Öffnet die Tagesgruppen direkt in der pausierten Übersicht.
     }  // ↳ Ende von OverviewWindow
 
     string PlaceLabel(int site)=>V.By(site)?.Kind switch{"apple"=>"Zum Baum","coop"=>"Zum Stall",_=>"Zum Beet"};  // ↳ PlaceLabel liefert den passenden Fall für V.By(site)?.Kind
