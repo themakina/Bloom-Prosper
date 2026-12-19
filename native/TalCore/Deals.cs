@@ -31,6 +31,10 @@ public sealed class SupplyDeal  // ↳ Definiert die Klasse SupplyDeal
 // Die nächste Ernte ist eine Schätzung bei sofortiger Ernte am Reifetag, keine Reservierung.
 public sealed record DealWeek(int Week,int Day,int Stock,int Growing,int Required){  // ↳ Trennt Hausbestand und erwartete Ernte für jede einzelne Frist.
     public int Expiring {get;init;}  // ↳ Ungenutzte Stücke, die seit der vorigen offenen Frist vor diesem Abholabend ablaufen.
+    public int NightRisk {get;init;}  // ↳ Gemeinsame Risikomenge für die heutige Nacht, jedes Stück höchstens einmal.
+    public int FrostRisk {get;init;}  // ↳ Differenz bei ausreichendem Wasser und alleiniger Wirkung des angekündigten Frostes.
+    public bool WarnFrost=>FrostRisk>0||NightRisk>WaterRisk;  // ↳ Auch ein erst gemeinsam mit Trockenheit wirksamer Ausfall wird erklärt.
+    public bool WarnWater=>WaterRisk>0||NightRisk>FrostRisk;  // ↳ Dieselbe Ernte kann durch beide Ursachen gefährdet sein.
     public int WaterRisk {get;init;}  // ↳ Anteil dieser einzelnen Lieferung, der ohne Wasser heute zu spät reift.
     public int Balance=>Stock+Growing-Required;  // ↳ Zeigt den kumulierten Überschuss oder Fehlbetrag in Stück, ohne Geld zu buchen.
 }  // ↳ Ende der Wochenansicht.
@@ -75,14 +79,23 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public int DealGrowing(string k,int grade,int until)=>  // ↳ DealGrowing liefert die Summe für F.Tiles.Where(t=>t.Bed&&t.Crop==k&&RipeDay…
         F.Tiles.Where(t=>t.Bed&&t.Crop==k&&RipeDay(t)<=until&&Game.Grade(t)>=grade).Sum(t=>Game.HarvestUnits(t));  // ↳ Ruft Sum auf
 
-    internal readonly record struct DealSupply(int From,int Until,int Grade,int Units,bool Harvest=false,bool Dry=false);  // ↳ Beschreibt das nutzbare Zeitfenster einer Charge oder einer erwarteten Ernte.
+    internal readonly record struct DealSupply(int From,int Until,int Grade,int Units,bool Harvest=false,bool Dry=false,int FrostLoss=0,int? FrostGrade=null);  // ↳ Beschreibt das nutzbare Zeitfenster einer Charge oder einer erwarteten Ernte.
     IEnumerable<DealSupply> DealSources(string k){  // ↳ Liest ausschließlich die für das Angebot gewählte Ware.
         foreach(var lot in S.Lots.Where(l=>l.K==k).OrderBy(l=>l.Id))  // ↳ Ordnet gleichwertige Lose wie bei der Abholung nach Kennung.
             if(FreeForSale(lot) is >0 and var n)yield return new(F.Day,lot.Until,lot.Q,n);  // ↳ Lässt auch die für Imbiss oder Küche vorgemerkte Güte aus der Fristvorschau heraus.
         foreach(var bed in F.Tiles.Where(t=>t.Bed&&t.Crop==k)){  // ↳ Jedes Beet kann höchstens die nächste Pflückrunde beitragen.
             if(Player.Jobs.Any(j=>j.Id==bed.Id&&j.Tool=="save_seed"))continue;  // ↳ Eine für Saatgut verplante Ernte steht nicht zum Verkauf bereit.
             int day=RipeDay(bed);  // ↳ Nimmt die früheste Reife ohne zusätzliche Ausfälle an.
-            yield return new(day,day+ShelfLife(k)-1,Game.Grade(bed),Game.HarvestUnits(bed),true,!bed.Ready&&!Game.Wet(bed));  // ↳ Ab dem Erntetag gilt die gewöhnliche Haltbarkeit ohne erhoffte Kühlgewinne.
+            int grade=Game.Grade(bed),units=Game.HarvestUnits(bed);  // ↳ Die Ausgangslage enthält alle bereits eingetretenen Schäden.
+            var source=new DealSupply(day,day+ShelfLife(k)-1,grade,units,true,!bed.Ready&&!Game.Wet(bed));  // ↳ Erwartete Haltbarkeit ab der ersten möglichen Ernte.
+            if(FrostThreat(bed)&&History(bed) is {} state&&state.Last!=F.Day){  // ↳ Nur die kommende Nacht mit heutiger Abdeckung und wirksamer Frostregel.
+                int nights=StressNights(bed,Math.Min(99,state.Frost+1));  // ↳ Die Widerstandsfähigkeit der eigenen Linie gilt auch für die nächste Nacht.
+                var toll=(S.Frost??new FrostLedger()).Toll(nights);  // ↳ Dieselbe Güte- und Mengenstufe wie beim echten Nachtwechsel.
+                int after=toll.Grade<0?Game.GradeWith(bed,toll.Grade):grade;  // ↳ Eine Gütestufe weniger trifft gegebenenfalls die ganze Vertragscharge.
+                int loss=Math.Max(0,units-Game.ProjectedYield(bed,toll.Missing-BredYield(bed,state)));  // ↳ Nur der stärkere Verlust gegenüber dem bereits verminderten Ertrag zählt.
+                if(loss>0||after<grade)source=source with{FrostLoss=loss,FrostGrade=Math.Min(grade,after)};  // ↳ Hält den Vergleich getrennt von der erwarteten Ernte.
+            }  // ↳ Ende des Frostvergleichs unter sonst gleichen Bedingungen.
+            yield return source;  // ↳ Ab dem Erntetag gilt die gewöhnliche Haltbarkeit ohne erhoffte Kühlgewinne.
         }  // ↳ Ende der Ernteschätzung.
     }  // ↳ Ende der verfügbaren Quellen.
     public IReadOnlyList<DealWeek> RemainingDealWeeks()=>S.Deal is {} d  // ↳ Leitet die offenen Fristen aus dem gespeicherten Vertrag und dem aktuellen Hof ab.
@@ -124,7 +137,24 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende der Zeitprüfung am Abholtag.
 
     internal static DealWeek[] DealSchedule(int first,int units,int grade,IEnumerable<DealSupply> sources,int closed=0){  // ↳ Angebot und laufender Vertrag verwenden dieselbe zeitliche Zuteilung.
-        var lots=sources.Where(l=>l.Grade>=grade).OrderBy(l=>l.Grade).ThenBy(l=>l.Until).ToArray();  // ↳ Entspricht der Abholung nach niedrigster passender Güte und kürzester Haltbarkeit.
+        var all=sources.Where(l=>l.Grade>=grade).ToArray();  // ↳ Hält Ausgangsware und Vergleich unabhängig vom späteren Verbrauch fest.
+        bool frost=all.Any(l=>l.FrostGrade!=null||l.FrostLoss>0);  // ↳ Ohne weitere Frostwirkung genügt die normale Rechnung.
+        int[]? supplied=frost?new int[DealWeeks-closed]:null;  // ↳ Für den Vergleich zählt die tatsächlich deckbare Einzelrate.
+        var weeks=AllocateWeeks(first,units,all,closed,supplied);  // ↳ Rechnet alle offenen Fristen mit dem derzeitigen Ertrag.
+        if(supplied==null)return weeks;  // ↳ Die Wasserwarnung bleibt auch ohne Frost erhalten.
+        var reduced=all.Select(l=>l with{Units=l.Units-l.FrostLoss,Grade=l.FrostGrade??l.Grade}).Where(l=>l.Grade>=grade);  // ↳ Verwendet dieselbe Mindestgüte und nur den möglichen Rest.
+        int[] covered=new int[weeks.Length];  // ↳ Auch Ausweichware kann nur einer Abholung zugeteilt werden.
+        var alternative=AllocateWeeks(first,units,reduced,closed,covered);  // ↳ Bezieht die veränderte Gütereihenfolge und vorherigen Verbrauch ein.
+        for(int i=0;i<weeks.Length;i++){  // ↳ Die heutige Nacht kann eine spätere Frist treffen, ohne weiteres Wetter anzunehmen.
+            int delta=supplied[i]-covered[i];  // ↳ Bei genug Ersatz oder schon fehlender Ware entsteht keine doppelte Lücke.
+            int combined=Math.Max(weeks[i].WaterRisk,delta+alternative[i].WaterRisk);  // ↳ Trockenheit trifft nur die nach Frost noch verwendbaren Stücke.
+            weeks[i]=weeks[i] with{FrostRisk=Math.Max(0,delta),NightRisk=combined};  // ↳ Der normale Saldo bleibt unverändert.
+        }  // ↳ Ende des Vergleichs je Termin.
+        return weeks;  // ↳ Kein Eingriff in Lager, Schutzmaßnahmen oder Vertrag.
+    }  // ↳ Ende der Fristenvorschau.
+
+    static DealWeek[] AllocateWeeks(int first,int units,IEnumerable<DealSupply> sources,int closed,int[]? supplied){  // ↳ Verwendet genau eine zeitliche Zuteilung für beide Wetterlagen.
+        var lots=sources.OrderBy(l=>l.Grade).ThenBy(l=>l.Until).ToArray();  // ↳ Entspricht der Abholung nach niedrigster passender Güte und kürzester Haltbarkeit.
         var weeks=new DealWeek[DealWeeks-closed];  // ↳ Erzeugt genau eine Zeile je offenem Abholabend.
         int stored=0,harvested=0;  // ↳ Hält bereits zugeteilte Mengen getrennt nach ihrer Herkunft fest.
         for(int i=0;i<weeks.Length;i++){  // ↳ Bezieht den Abholabend selbst in die Haltbarkeit ein.
@@ -132,9 +162,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             int expiring=lots.Where(l=>l.Until<day&&(i==0||l.Until>=day-DealEvery)).Sum(l=>l.Units);  // ↳ Am letzten haltbaren Abend kann das Dorf noch abholen, danach zählt nur der ungenutzte Rest.
             var ready=lots.Where(l=>l.From<=day&&day<=l.Until);  // ↳ Spätere Ernten und ungenutzte verdorbene Reste zählen nicht.
             int stock=ready.Where(l=>!l.Harvest).Sum(l=>l.Units),growing=ready.Where(l=>l.Harvest).Sum(l=>l.Units);  // ↳ Ermittelt die noch nicht zugeteilten Stücke.
+            if(supplied!=null)supplied[i]=Math.Min(units,stock+growing);  // ↳ Trennt die heute deckbare Menge von früheren Fehlmengen und Überschuss.
             int dry=ready.Where(l=>l.Harvest&&l.Dry&&l.From==day).Sum(l=>l.Units);  // ↳ Nur bei Reife genau am Abholtag kostet die heutige Wachstumspause den Termin.
             int risk=Math.Max(0,dry-Math.Max(0,stock+growing-units));  // ↳ Sonst nutzbarer Überschuss fängt den möglichen Ausfall auf.
-            weeks[i]=new(closed+i+1,day,stored+stock,harvested+growing,(i+1)*units){WaterRisk=risk,Expiring=expiring};  // ↳ Behält die Vertragswoche bei, summiert aber nur den noch offenen Bedarf.
+            weeks[i]=new(closed+i+1,day,stored+stock,harvested+growing,(i+1)*units){WaterRisk=risk,NightRisk=risk,Expiring=expiring};  // ↳ Behält die Vertragswoche bei, summiert aber nur den noch offenen Bedarf.
             if(stock+growing<units)continue;  // ↳ Wie bei der echten Abholung wird eine unvollständige Lieferung nicht entnommen.
             int left=units;  // ↳ Ordnet nur den Bedarf dieser Woche zu.
             for(int j=0;j<lots.Length&&left>0;j++){  // ↳ Teilt auch größere Chargen über mehrere Abende auf.

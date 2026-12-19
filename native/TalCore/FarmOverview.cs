@@ -100,11 +100,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             string cause=risk.Balance<0  // ↳ Der Saldo enthält die erwartete Ernte bereits, deshalb zählt sie nicht nochmals zur Deckung.
                 ?$"Lager {risk.Stock}, Ernte {risk.Growing} erwartet, {-risk.Balance} von {risk.Required} fehlen. Bei Ausfall bis {Euro.Show(contract.Penalty)}."  // ↳ Eine mögliche Strafe ist weder sicher noch bereits gebucht.
                 :$"Nur {risk.Stock} von {risk.Required} im Lager. Noch {risk.Required-risk.Stock} der {risk.Growing} erwarteten Stück rechtzeitig einlagern.";  // ↳ Weist den Anteil aus, der noch geerntet und zum Hof gebracht werden muss.
-            if(weeks.FirstOrDefault(w=>w.WaterRisk>0) is {} dry){  // ↳ Schon vor einer späteren Lücke kann heute Wasser für die Ernte fehlen.
-                string water=$"Woche {dry.Week} braucht heute Wasser für {dry.WaterRisk} Stück.";  // ↳ Bezieht die gefährdete Teilmenge auf ihre eigene Frist.
+            if(weeks.FirstOrDefault(w=>w.NightRisk>0) is {} night){  // ↳ Schon vor einer späteren Lücke kann die heutige Nacht eine Ernte gefährden.
+                string forecastRisk=night.WarnFrost  // ↳ Stellt die Gefährdung der heutigen Nacht getrennt von bereits fehlender Ware dar.
+                    ?$"Heute {(night.WarnWater?"Frost und Durst":"Frost")} · {night.NightRisk} Stück für W{night.Week} gefährdet."  // ↳ Zählt auch bei zwei Ursachen jedes gefährdete Stück nur einmal.
+                    :$"Woche {night.Week} braucht heute Wasser für {night.NightRisk} Stück.";  // ↳ Bezieht die gefährdete Teilmenge auf ihre eigene Frist.
                 cause=risk.Balance<0  // ↳ Die rechnerische Fehlmenge enthält keinen nur möglichen Wasserausfall.
-                    ?$"Lager {risk.Stock}, Ernte {risk.Growing} erwartet, {-risk.Balance} von {risk.Required} fehlen. {water}"  // ↳ Das Vertragsfenster zeigt die genaue Strafe.
-                    :$"Lager {risk.Stock}/{risk.Required}. Noch {risk.Required-risk.Stock} der {risk.Growing} einlagern. {water}";  // ↳ Rechtzeitig gießen und die benötigte Menge einlagern.
+                    ?$"Lager {risk.Stock}, Ernte {risk.Growing} erwartet, {-risk.Balance} von {risk.Required} fehlen. {forecastRisk}"  // ↳ Das Vertragsfenster zeigt die genaue Strafe.
+                    :$"Lager {risk.Stock}/{risk.Required}. Noch {risk.Required-risk.Stock} der {risk.Growing} einlagern. {forecastRisk}";  // ↳ Rechtzeitig gießen und die benötigte Menge einlagern.
             }  // ↳ Ende des Hinweises auf die heutige Pflege.
             lines.Add(new("freight","Lieferungen",value,level,cause,"deal"));  // ↳ Öffnet den laufenden Vertrag mit allen noch offenen Wochen.
         }else{  // ↳ Bei vollständig lagergedecktem oder fehlendem Vertrag führt die Zeile weiter zum Lieferplan.
