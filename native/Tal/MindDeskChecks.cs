@@ -65,6 +65,30 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.Widget<OptionButton>("mind.module").ItemCount==1&&BloomDirectory.Modules[id].Name==name,"Bereich "+name);  // ↳ Prüft Ui.Widget<OptionButton>("mind…
     }  // ↳ Ende von Module
 
+    IEnumerable<int> WithdrawDailyDevice(){  // ↳ Prüft die Gerätefreigabe unabhängig von den unveränderten Rechten am Hof.
+        Open("");LoadWorld(Valley.Create(263));Paused=true;yield return 0;  // ↳ Beginnt mit eigenem Prüfhof ohne laufende Rückfrage.
+        var held=new AnswerProbe(System.Environment.CurrentManagedThreadId);  // ↳ Hält die Tagesantwort bis nach der erneuten Freigabe zurück.
+        Ui.UseProbe(held,new MachineLoad(.1,4096,512,.1));  // ↳ Nutzt nur den kontrollierten Dienst im Testfenster.
+        Must(V.ConfigureMind("economy",new(Assistance.Autonomous)).Ok&&V.Finish().Ok&&V.DemandToday!=null,"Dorfentscheidung am Morgen");  // ↳ Der Kern wählt zuerst die tatsächlich gefragte Ware.
+        var focus=V.DemandToday;int entries=V.Brain.Trail.Count;  // ↳ Die ursprüngliche Entscheidung muss ohne zusätzlichen Eintrag erhalten bleiben.
+        for(int i=0;i<120&&!held.Started;i++){OS.DelayMsec(1);yield return 0;}  // ↳ Wartet auf den tatsächlichen Versand der Rückfrage.
+        Must(held.Started&&Ui.DailyPending,"Laufende Tagesrückfrage");  // ↳ Ein bloß ausgeschaltetes Profil wäre kein Widerruf.
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Lokales Modell");yield return 0;  // ↳ Öffnet die Gerätefreigabe über den gewöhnlichen Spielweg.
+        Hit("Geräteprofil speichern");yield return 0;  // ↳ Ein unverändertes Profil lässt den Auftrag bestehen.
+        var toggle=Ui.Widget<CheckButton>("model.enabled");  // ↳ Schaltet allein den Gerätezugriff um.
+        toggle.ButtonPressed=false;yield return 0;  // ↳ Der Entwurf entzieht noch keine Rechte.
+        Must(Ui.Endpoint.Enabled&&Ui.DailyPending&&!held.Stopped,"Entwurf vor Widerruf");  // ↳ Die Freigabe gilt bis zum erfolgreichen Speichern.
+        Hit("Geräteprofil speichern");yield return 0;  // ↳ Entzieht die Gerätefreigabe während der Anfrage.
+        for(int i=0;i<120&&!held.Stopped;i++){OS.DelayMsec(1);yield return 0;}  // ↳ Beobachtet das Abbruchsignal beim Anbieter.
+        Must(!Ui.Endpoint.Enabled&&!Ui.DailyPending&&held.Stopped,"Tagesrückfrage am Gerät widerrufen");  // ↳ Die Rückfrage darf weder weiterlaufen noch auf Abholung warten.
+        toggle.ButtonPressed=true;yield return 0;Hit("Geräteprofil speichern");yield return 0;  // ↳ Gewährt dem Gerät wieder dieselben Rechte.
+        held.Choose(DemandFocus.None);yield return 0;yield return 0;  // ↳ Die alte Antwort hätte die Nachfrage aufgehoben.
+        Must(Ui.Endpoint.Enabled&&!Ui.DailyPending&&V.DemandToday==focus&&V.Brain.Trail.Count==entries,"Keine verspätete Nachfrageänderung");  // ↳ Eine neue Freigabe belebt den alten Auftrag nicht.
+        toggle.ButtonPressed=false;yield return 0;Hit("Geräteprofil speichern");yield return 0;  // ↳ Hinterlässt das isolierte Prüfgerät mit gesperrtem Zugriff.
+        Hit("Zum Spielmenü");yield return 0;Open("");Ui.EndProbe();  // ↳ Trennt den Prüfdienst vom nächsten Hof.
+        GD.Print("OK GERÄTEWIDERRUF · laufende Tagesrückfrage erst beim Speichern beendet, Kernwahl und Protokoll auch nach Wiederfreigabe unverändert");  // ↳ Belegt den Bedienweg ohne externe Anfrage.
+    }  // ↳ Ende der Prüfung der Gerätefreigabe.
+
     IEnumerable<int> SeatRetry(){  // ↳ Verfolgt einen erneuten Wunsch auf der zweiten Lage bis zum Abbruch und zur eigenen Wahl.
         LoadWorld(Valley.Create(263));V.F.Money=180;Paused=true;  // ↳ Stellt alle drei bezahlbaren Sitzplätze auf dem freien Prüfhof bereit.
         Must(V.ConfigureMind("creative",new(Assistance.Analysis,Permission:Authority.Propose)).Ok,"Sitzplatzberatung freigeben");  // ↳ Erlaubt nur die Beratung.
@@ -413,6 +437,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(!Ui.WaitingForOpinion&&Ui.GardenFinished==finished+1&&Ui.GardenResult is {Kind:ReplyKind.Cancelled,Pick:"",Times:{Sent:true,WaitMs:>=0,ServiceMs:null}}&&!V.Busy,  // ↳ Die alte Anfrage endet genau einmal und ohne Auswahl
             "Abbruch beim Laden nur einmal zählen");  // ↳ Nennt die relevante Grenze beim Scheitern
         Ui.EndProbe();  // ↳ Trennt den synthetischen Dienst wieder vom Spiel
+        foreach(var frame in WithdrawDailyDevice())yield return frame;  // ↳ Prüft den Gerätewiderruf getrennt vom Laden eines anderen Hofs.
         foreach(var frame in SeatRetry())yield return frame;  // ↳ Prüft die Wiederholung im Sitzplatzfenster mit einem getrennten Prüfhof.
         GD.Print("OK HOFABBRUCH · geladener Hof ohne späte Wahl, ein Widerruf und keine zusätzliche Zeitüberschreitung");  // ↳ Belegt den Abbruch im laufenden Spiel
         GD.Print("OK PFLANZENAKTE · Pflanzenverlauf mit und ohne gespeicherte Werte, keine erfundenen Messungen");  // ↳ Meldet die erfolgreiche Fensterprüfung
