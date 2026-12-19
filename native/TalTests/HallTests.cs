@@ -133,6 +133,15 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Check(v.F.Money==1000m&&v.FreeSeed("pea")==0&&v.OpenReturn("pea")==0,"Rest ohne Doppelgutschrift");  // ↳ Die Kasse erreicht den Ausgangswert und alle Portionen sind zurückgegeben.
         Console.WriteLine("OK BELEGPREISE · 59,85 € bezahlt, 17,85 € unterwegs und 42,00 € Rest, Laden und Gegenbuchung");  // ↳ Belegt die Preisprüfung vor und nach der ersten Erstattung.
     }  // ↳ Ende der Probe zum Abgleich zwischen Händler und Hof.
+    static void RepeatLargeSlip(Valley v){  // ↳ Der letzte Beleg darf eine größere Vorbestellung als das Regal enthalten.
+        var list=v.S.Retail!.LastSlip!.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToArray();  // ↳ Entspricht „Beleg als neue Liste öffnen“.
+        decimal cash=v.F.Money;var offer=v.QuoteBasket(list);  // ↳ Das Öffnen der Liste bleibt unverbindlich.
+        Check(offer.Lines.Single() is {Key:"pea",Units:48}&&offer.Cost==v.ShelfPrice("pea",48)&&offer.Block.Contains("vorbestellen"),"Ganze Vorbestellung mit aktuellem Preis");  // ↳ Kein leerer Warenkorb für einen gültigen Beleg.
+        Accept(v.SaveBasket(list));v=Reload(v);  // ↳ Auch im geladenen Hof bleibt die vollständige Wunschmenge erhalten.
+        Check(v.ShoppingTarget(0).SequenceEqual(list)&&!v.Checkout(offer with{Block=""}).Ok&&v.F.Money==cash&&v.PendingPurchase==null&&v.Preorders.Count==0,"Kein Direktkauf über Regalgröße");  // ↳ Die Kasse prüft selbständig nach.
+        Check(!v.SaveBasket([new("pea",49)]).Ok&&v.ShoppingTarget(0).SequenceEqual(list)&&v.QuotePreorder("pea",48).Block=="","Vorbestellgrenze schützt die Liste");  // ↳ Nur eine ausdrückliche Vorbestellung kann die Wunschmenge beschaffen.
+        Console.WriteLine("OK BELEGLISTE · 48 Portionen gespeichert und geladen, Direktkauf gesperrt, Vorbestellung möglich");  // ↳ Meldet das geprüfte Verhalten.
+    }  // ↳ Ende von RepeatLargeSlip.
     // BP-065.23 · Mehrere Einkäufe innerhalb der Frist behalten ihre eigenen Preise und bleiben gemeinsam rückgabefähig.
     static void ReturnWindow(){  // ↳ Prüft getrennte Belege und mehrere Rückfahrten nach dem Laden.
         var v=Valley.Create(263);v.F.Money=10000;v.S.Barrow=true;  // ↳ Zwei große Einkäufe am selben Tag sind bezahlbar.
@@ -148,6 +157,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Accept(v.PlacePreorder(v.QuotePreorder("pea",48)));Accept(v.Finish());  // ↳ Erst den zugesagten Liefertag erreichen.
         decimal before=v.F.Money;  // ↳ Die Tagesabrechnung bleibt außerhalb des Preisvergleichs.
         Accept(v.PayPreorders(v.QuoteReady()));Accept(v.CollectGoods());Drain(v);v=Reload(v);  // ↳ Die gesamte Vorbestellung ans Haus holen.
+        RepeatLargeSlip(Reload(v));  // ↳ Die Wiederholung prüft eine eigene Kopie des Hofs mit bezahlter Vorbestellung.
         Accept(v.Checkout(v.QuoteBasket([new("pea",1)])));Accept(v.CollectGoods());Drain(v);v=Reload(v);  // ↳ Eine weitere Portion ohne Mengenrabatt dazukaufen.
         var all=v.Returnables().Single();var quote=v.QuoteReturn([new("pea",all.Units)]);  // ↳ Die angebotene Gesamtmenge unverändert übernehmen.
         Check(all.Units==49&&quote.Block==""&&quote.Cost==all.Refund&&quote.Cost==464.10m&&before-v.F.Money==quote.Cost,"49 Portionen zum bezahlten Preis");  // ↳ Keine nachträgliche gemeinsame Rabattstufe.
