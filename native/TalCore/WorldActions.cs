@@ -206,8 +206,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             yield return new("save_seed",Label("save_seed"),()=>Order("save_seed",b.At),  // ↳ Gibt new("save_seed",Label("save_seed"),()… als nächsten Wert aus
                 ()=>$"{Portions(SeedPortions(bed))} {(History(bed) is {Sire:>0}?"der Kreuzung ":"")}statt Ernte"+  // ↳ Übergibt ()=>$"{Portions(SeedPortions(bed))} {…
                     (Selecting(bed) is {} chosen?$", Auslese {TraitShort(chosen)}":"")+". Das Beet wird geräumt.");  // ↳ Setzt BedHandles fort
-        if(CanTend("nurse",b.At) is {Ok:true} care)  // ↳ Gibt new("nurse",Label("nurse"),()=>Order… als nächsten Wert aus, falls CanTend("nurse",b.At) is {Ok:true} care
-            yield return new("nurse",Label("nurse"),()=>Order("nurse",b.At),()=>care.Message);  // ↳ Gibt new("nurse",Label("nurse"),()=>Order… als nächsten Wert aus
+        yield return new("nurse",Label("nurse"),()=>Order("nurse",b.At),()=>NursingEffect(b,bed));  // ↳ Die gemeinsame Auftragsprüfung erklärt auch gesunde Pflanzen und vergebene Arbeit.
     }  // ↳ Ende von BedHandles
 
     Handle Switch(Site b)  // ↳ Definiert Switch mit Rückgabetyp Handle
