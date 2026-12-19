@@ -908,6 +908,46 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
     }  // ↳ Ende von ForecastLimits
     // Ernteversicherung. A night's premium is exactly what the forecast announced. The harvest of an insured
     // bed shows its drought damage, valued at the base price against the same bed without its dry nights.
+    static void SplitHarvest(){  // ↳ Prüft die vollständige Ernterunde mit und ohne Stopp zwischen mehreren Körben.
+        foreach(bool dry in new[]{false,true}){  // ↳ Nutzt denselben Hof einmal mit genügend Wasser und einmal mit drei trockenen Nächten.
+            var farm=Valley.Create(1);Do(farm.SetDryRule(3));Do(farm.TakeCover());  // ↳ Schließt die Police vor der ersten Aussaat ab.
+            Work(farm,farm.PrepareBeds([new(0,0),new(8,0),new(8,4),new(0,4)],PlotStyle.Polygon));  // ↳ Legt 32 m² Freiland für acht Portionen an.
+            var site=farm.S.Sites.Single(x=>x.Kind=="bed");  // ↳ Alle Körbe stammen aus demselben Beet.
+            Work(farm,farm.Buy("radish",8-farm.F.Seeds["radish"]));  // ↳ Kauft den fehlenden Teil der Saat mit der Hofkasse.
+            Work(farm,farm.Order("sow",site.At,"radish"));  // ↳ Sät die gesamte Fläche in einem Arbeitsgang.
+            var tile=farm.F.Find(site.Id)!;  // ↳ Beobachtet den tatsächlichen Reifezustand ohne Eingriff ins Wetter.
+            for(int i=0;i<16&&!tile.Ready;i++){  // ↳ Wartet höchstens sechzehn Nächte auf die Reife.
+                if((!dry||farm.History(tile)!.Thirst>=3)&&!farm.Game.Wet(tile))Work(farm,farm.Order("water",site.At));  // ↳ Beendet den Wassermangel nach drei Stressnächten.
+                Do(farm.Finish());farm.FlushNotes();  // ↳ Lässt Wetter, Wachstum und Versicherung regulär abrechnen.
+            }  // ↳ Ende der Kultur bis zur Reife
+            int units=dry?7:8;  // ↳ Ein Stück geht bei Trockenheit verloren.
+            var claim=farm.ClaimFor(tile);  // ↳ Merkt den vollständigen Anspruch vor dem ersten Gang.
+            Check(tile.Ready&&farm.Game.HarvestUnits(tile)==units&&farm.Balance().Growing==32,"Ertrag und Saatwert vor der ersten Ladung");  // ↳ Acht Portionen zu je vier Euro liegen im Beet.
+            Check(dry?claim is {Units:7,Lost:1,From:1,To:0,Damage:26.4m,Paid:18.48m}:claim==null,"Ein Stück Verlust und sieben Güteabzüge oder unbeschädigte Ernte");  // ↳ 70 Prozent von 11 € plus siebenmal 2,20 €.
+            foreach(int route in new[]{0,1,2}){  // ↳ Vergleicht Durchlauf, Laden unterwegs und Abbruch mit späterem Neustart.
+                var v=Reload(farm);decimal cash=v.F.Money;  // ↳ Jede Variante beginnt mit derselben erntereifen Fläche.
+                Do(v.Order("harvest",site.At));  // ↳ Beauftragt die Ernte im Spiel.
+                for(int i=0;i<8000&&v.Busy&&v.Stock==0;i++)v.Advance(.05);  // ↳ Hält unmittelbar nach der ersten Ladung an.
+                var rest=v.F.Find(site.Id)!;  // ↳ Der Rest steht noch im Freiland.
+                Check(v.Stock==2&&rest.PickedCrop==2&&v.Game.HarvestUnits(rest)==units-2&&v.ClaimFor(rest)==claim,"Voller Anspruch und nur offene Menge auf dem Beet");  // ↳ Verhindert eine doppelte Mengenprognose.
+                Check(v.Cover!.Cases==0&&v.F.Money==cash&&v.S.Dry!.Lost==0,"Erste Ladung ohne Erstattung oder Verlustbuchung");  // ↳ Nur der letzte Gang darf die Kulturrunde abschließen.
+                Check(v.Balance().Goods==Euro.Round(64m/units)&&v.Balance().Growing==32-v.Balance().Goods,"Anteilig gebundene Saatkosten");  // ↳ Der Restwert bleibt bis zur Ernte auf dem Beet.
+                if(route==2){v.Cancel();Wait(v);}  // ↳ Beendet nur den begonnenen Heimweg.
+                if(route!=0)v=Reload(v);  // ↳ Lädt mit laufendem oder abgebrochenem Ernteauftrag.
+                if(route==2)Do(v.Order("harvest",site.At));  // ↳ Setzt nach dem Abbruch nur die noch stehende Menge fort.
+                Wait(v);Audit(v);v=Reload(v);  // ↳ Prüft die Bilanz und die tatsächlich gespeicherten Abrechnungen.
+                Check(v.Stock==units&&v.F.Money==cash+(claim?.Paid??0)&&v.S.Dry!.Lost==(dry?1:0),"Eine Erstattung und ein Verlust je geschädigter Runde");  // ↳ Schließt doppelte Zahlungen beim Neustart aus.
+                Check(dry?v.Cover is {Cases:1,Claims:18.48m}&&v.Cover.Recent.Single()==claim:v.Cover is {Cases:0,Claims:0},"Erstattungsbeleg nach Laden");  // ↳ Prüft den unveränderten Gesamtbeleg und die unbeschädigte Gegenprobe.
+                Check(v.Balance() is {Growing:0,Goods:32}&&v.S.Lots.Sum(v.CostOf)==32,"Vollständiger Kostenübergang einschließlich Centrest");  // ↳ Auch bei sieben Stück gehen keine Cent verloren.
+                if(dry)continue;  // ↳ Acht gleichwertige Stücke erlauben den exakten Vergleich beim Teilverkauf.
+                Check(v.StandCosts("radish",1,2)?.Cost==8,"Zwei Radieschen zu vier Euro Herstellkosten");  // ↳ Der erste Korb trägt nur seinen eigenen Anteil.
+                Sell(v,v.S.Lots.First());Audit(v);  // ↳ Verkauft nur die erste Zweiercharge.
+                Check(v.ProductResultOf("radish") is {Sold:2,Cost:8,Stored:6,StoredCost:24}&&v.StandCosts("radish",1,2)?.Cost==8,"Restbestand und nächster Korb nach Teilverkauf");  // ↳ Prüft die Kosten vor dem nächsten Verkauf erneut.
+            }  // ↳ Ende der drei Arbeitswege
+        }  // ↳ Ende der beiden Wasserverläufe
+        Console.WriteLine("OK ERNTEKÖRBE · 32 m² · 7 Stück und ein Verlust · 18,48 € einmalig · Durchlauf, Laden und Abbruch · 8 € verkauft, 24 € im Lager");  // ↳ Meldet die vollständig geprüften Varianten.
+    }  // ↳ Ende von SplitHarvest
+
     static void Cover(){  // ↳ Definiert die Aktion Cover
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         var goods=Valley.Content.Goods;  // ↳ Initialisiert goods mit Valley.Content.Goods
@@ -1333,6 +1373,7 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         Cycle();  // ↳ Ruft Cycle auf
         Forecasts();  // ↳ Ruft Forecasts auf
         ForecastLimits();  // ↳ Ruft ForecastLimits auf
+        SplitHarvest();  // ↳ Prüft die Kosten und Versicherung bei mehreren Ladungen.
         Cover();  // ↳ Ruft Cover auf
         Households();  // ↳ Ruft Households auf
         StatementViews();  // ↳ Prüft Lagerwerte und Erklärungen unabhängig von der Reihenfolge der geöffneten Höfe.
