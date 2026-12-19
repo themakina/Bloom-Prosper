@@ -144,6 +144,23 @@ public static partial class LogisticsTests  // ↳ Definiert die Klasse Logistic
         Reload(v);  // ↳ Lädt v neu
         Console.WriteLine("OK Kühlkette · Teilmenge, zwei Standorte, voller Schrank, Solardach, Tarif, Limit, leere Kasse, Rückbau, Apfel und Fisch bis Verderb");  // ↳ Gibt "OK Kühlkette · Teilmenge, zwei… aus
     }  // ↳ Ende von Refrigeration
+    static void FinishRecall(Valley v,int depot){  // ↳ Eine bereits teilverkaufte Dorfrunde auf dem Rückweg erneut abbrechen.
+        Until(v,()=>v.Helper.At==v.By(depot)!.Door&&v.Helper.Work>0);  // ↳ Die erste Einlagerungsbewegung am richtigen Schuppen abwarten.
+        v=Reload(v);var cargo=v.Trip!.Lines.ToArray();  // ↳ Die ursprüngliche Restladung und die laufende Arbeit getrennt prüfen.
+        double work=v.Helper.Work;decimal cash=v.F.Money;int sold=v.Ledger.Sales;  // ↳ Der bereits abgeschlossene Verkauf darf nicht rückgängig werden.
+        v.Cancel(true);v.Cancel(true);  // ↳ Auch bei wiederholtem Stopp muss die Einlagerung weiterlaufen.
+        Check(v.Helper.Work==work&&v.Trip is {Returning:true} trip&&trip.Lines.SequenceEqual(cargo),"Einlagerungsfortschritt beim erneuten Stopp");  // ↳ Einen Neustart des Handgriffs oder eine vorzeitige Freigabe erkennen.
+        var request=new Shipment(depot,0,Valley.HandLimit,true);  // ↳ Die Restladung anschließend in die Gegenrichtung ins Hoflager bringen.
+        Check(!v.PlanFreight(request).CanStart&&cargo.All(x=>v.Uncommitted(v.FindLot(x.Lot)!)==0),"Keine zweite Fahrt mit der Rückladung");  // ↳ Bis zur Rückgabe bleibt jedes Stück an den alten Weg gebunden.
+        v=Reload(v);Until(v,()=>!v.Busy);  // ↳ Den begonnenen Schritt nach dem Laden nur einmal abschließen.
+        int left=cargo.Sum(x=>x.N);  // ↳ Für die neue Fahrt ist höchstens die Handtraglast verfügbar.
+        var back=v.PlanFreight(request);  // ↳ Erst nach der Entladung darf eine neue Tour geplant werden.
+        Check(back.CanStart&&back.Count==Math.Min(left,request.Limit),"Rückladung wieder disponierbar");  // ↳ Teilmengen spätestens nach der Rückgabe freigeben.
+        Work(v,v.Send(back));v=Reload(v);  // ↳ Den umgekehrten Weg wirklich ausführen.
+        Check(v.Stored(0)==back.Count&&v.Stored(depot)==left-back.Count&&v.F.Money==cash&&v.Ledger.Sales==sold,"Umbuchung nach Teilabbruch");  // ↳ Die beiden Lager und den bereits erzielten Erlös vergleichen.
+        Console.WriteLine($"OK RÜCKLADUNG · Mira, {sold} verkauft, {left} zurück, Doppelstopp beim Einlagern, geladen, {back.Count} neu ins Hoflager");  // ↳ Freie Ware und unveränderte Verkäufe gemeinsam belegen.
+    }  // ↳ Ende der wiederholten Abbruchprobe.
+
     static void Deliveries(){  // ↳ Definiert die Aktion Deliveries
         var v=Valley.Create(263);v.F.Money=500;  // ↳ Initialisiert v mit Valley.Create(263)
         int id=Build(v,new(4,3));Yes(v.Upgrade());Yes(v.Hire());  // ↳ Initialisiert id mit Build(v,new(4,3))
@@ -168,6 +185,7 @@ public static partial class LogisticsTests  // ↳ Definiert die Klasse Logistic
         Until(v,()=>v.Ledger.Sales>0);  // ↳ Ruft Until auf
         v=Reload(v);int done=v.Ledger.Sales;Check(done>0&&done<12,"Teillieferung");  // ↳ Setzt v auf Reload(v)
         decimal partial=v.F.Money;v.Cancel(true);Check(v.Trip!.Returning,"Rückweg");  // ↳ Initialisiert partial mit v.F.Money
+        FinishRecall(Reload(v),id);  // ↳ Die restliche Ware in einer eigenen Kopie zweimal stoppen und anschließend neu verplanen.
         v=Reload(v);Until(v,()=>!v.Busy);  // ↳ Setzt v auf Reload(v)
         Check(v.F.Money==partial&&v.Stock==12-done&&v.Stored(id)==v.Stock&&v.S.Trips==1,"Rückladung und Kasse");  // ↳ Prüft „Rückladung und Kasse“
         Until(other,()=>!other.Busy);  // ↳ Ruft Until auf
