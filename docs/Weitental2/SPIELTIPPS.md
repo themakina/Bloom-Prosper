@@ -941,6 +941,10 @@ Beispiel mit dem Mischton aus 52 Rot, 109 Grün und 170 Blau. Am Eingang kosten 
 
 **Denselben Ton übernehmen** · Mit der **Pipette** kannst du auch einen Entwurf aufnehmen. Wähle am anderen Stuhl dasselbe Teil und dann **Übertragen**. Prüfe den Preis und bestätige den zweiten Anstrich separat. **Abbrechen** oder Esc verwerfen den Entwurf und leeren die Pipette. Mit **Original** kannst du einen bezahlten Anstrich gegen die üblichen Kosten zurücksetzen.
 
+**Eine bezahlte Farbe wiederfinden** · Öffne **Gestalten** am Landhaus oder an der Gartenterrasse. Wähle eine Wand oder einen Stuhl und das gewünschte Teil. Unter **Zuletzt** findest du bis zu vier zuletzt bezahlte Farben getrennt für Hauswand, Sitzfläche und Gestell. Oben links steht der jüngste Ton. Wähle ihn zum Ausprobieren. Erst **Jetzt streichen** oder **Jetzt lasieren** bezahlt die gewählte Fläche. Beim Laden beginnt die Liste leer. Zum Übernehmen einer gespeicherten Farbe kannst du die Pipette nutzen.
+
+**Eine andere Lage prüfen** · Öffne **B → Gartenterrasse → Sitzplatz gestalten** und wähle **Weitere Lage**. Probiere einen Pflasterzugang und prüfe denselben Wunsch erneut. Die gewählte Lage und die dort verfügbare Ausstattung bleiben in der Vorschau. Läuft die Zeit ab, kannst du **Wunsch prüfen** erneut wählen. Wählst du selbst eine Leuchte, endet die laufende Anfrage. Erst **Jetzt bauen** kostet Geld oder Material.
+
 ### Wie male ich ein Beet oder eine Mähspur?
 
 Öffne **Beete** oder **Mehr → Rasen mähen**. Du hast sofort einen Pinsel in der Hand.
@@ -996,6 +1000,8 @@ Lass mehrere blühende Stellen in der Nähe stehen. Die Tiere brauchen Nahrung u
 **Warum kann ich das Beet nicht umbauen?** Beide Teile eines Mischbeets teilen sich den Rahmen. Hast du die Aussaat auf einer Seite an das Personal übergeben, warte mit dem Umbau beider Seiten, bis die Arbeit beendet oder abgebrochen ist. Ein separates Beet kannst du weiter umbauen.
 
 **Welche Ernte kommt noch ins Haus?** Gibst du zwei Ernten an das Personal ab und reicht der Platz nur für die erste, bringt die Person die Ladung in der Schubkarre zum Haus. Die zweite Ernte bleibt am Beet. Schaffe Platz im Lager, bevor du sie wieder einplanst.
+
+**Reicht die Schicht für eine weitere Ernte?** Teile unter **Personal** zuerst das Gießen zu. Ist die Kanne leer, gehören der Weg zum Brunnen und das Füllen zur Arbeitszeit. Prüfe danach, ob bis zum Schichtende noch Zeit für Ernte, Heimweg und Einlagerung bleibt. Reicht die Zeit nicht, bleibt die Schubkarre für andere Arbeiten frei.
 
 **Welches Beet braucht Wasser?** Prüfe im **Hofrat** die Beetnummer. Neben einem dringenden Pflanzenhinweis kann die Wasserhilfe ein anderes trockenes Beet nennen. Ist das erste zum Düngen vergeben und die Kanne frei, kannst du das zweite gießen.
 
@@ -1101,6 +1107,8 @@ Vom Beet aus findest du im Handel die freie Ernte der passenden Kultur und Güte
 Wähle beim Verkauf eine Ware und die gewünschte Menge. Kann niemand die ganze Menge bezahlen, kannst du am Dorfmarkt eine kleinere Menge für den angezeigten Betrag auswählen. Prüfe den freien Rest und bestätige erst dann mit **Zum Markt bringen**.
 
 Am Hofstand öffnet ein Klick auf das Gebot je Stück die Preisrechnung. Ändere zum Vergleich die Menge. Über **Alle Gebote** gelangst du zurück zur Auswahl.
+
+**Was gilt auf dem Verkaufsweg?** Wenn du unterwegs speicherst und später weiterspielst, bleibt der vereinbarte Preis bis zur Übergabe gültig. Auch ein Tageswechsel ändert ihn bei einer weiterhin gültigen Zusage nicht. Nach einem Abbruch prüfst du vor dem nächsten Verkauf ein neues Angebot.
 
 ### Verhandeln und Preise nachrechnen
 
