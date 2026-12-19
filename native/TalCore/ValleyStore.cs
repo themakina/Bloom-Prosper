@@ -272,6 +272,7 @@ public sealed class ValleyStore  // ↳ Definiert die Klasse ValleyStore
     {  // ↳ Beginn von Raw
         Require(valley.DealIntact,"Liefervertrag seit Abschluss oder Laden verändert");  // ↳ Verhindert Änderungen vor dem nächsten Speichern.
         Require(valley.RequestIntact,"Anfrage seit Ausgabe oder Laden verändert");  // ↳ Verhindert, dass eine gemeinsame Änderung von Preis und Grundlage beim Speichern zur neuen Zusage wird.
+        Require(valley.SaleIntact,"Verkaufszusage seit Versand oder Laden verändert");  // ↳ Schützt beide Preisbelege vor einer gemeinsamen Änderung in der Sitzung.
         Validate(valley.S);  // ↳ Ruft Validate mit valley.S auf
         var snapshot = new Snapshot(valley.S, valley.S.People.Select(p => p.Road.ToArray()).ToArray());  // ↳ Initialisiert snapshot mit ein neues Objekt vom Typ Snapshot
         return JsonSerializer.SerializeToUtf8Bytes(snapshot, Data.Json);  // ↳ Liefert JsonSerializer.SerializeToUtf8Bytes…

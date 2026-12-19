@@ -59,6 +59,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             foreach(var id in a.Dispatch){  // ↳ Verarbeitet jedes id aus a.Dispatch
                 var lot=S.Lots.Find(l=>l.Id==id);  // ↳ Initialisiert lot mit S.Lots.Find(l=>l.Id==id)
                 if(lot==null||lot.K!=order.K||lot.Q!=order.Q||lot.Store!=0||lot.HeldSince>0||Carried(id))return false;  // ↳ Liefert false, falls lot==null||lot.K!=order.K||lot.Q!=order…
+                if(order.RegionalPrice&&order.Agreed>0&&lot.Day>=F.Day)return false;  // ↳ Beim Festschreiben um Mitternacht muss bereits jedes Stück der Regionalzusage vorhanden sein.
                 taken[id]=taken.GetValueOrDefault(id)+1;  // ↳ Setzt taken[id] auf taken.GetValueOrDefault(id)+1
                 if(taken[id]>lot.N)return false;  // ↳ Liefert false, falls taken[id]>lot.N
             }  // ↳ Ende von Schleife über a.Dispatch
