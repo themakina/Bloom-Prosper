@@ -1043,18 +1043,33 @@
       "supplement": [
         "Bauplanung-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "7c89608b7f9bf997838321fb60ab1c8b4e310dc04b0e264386492384e3a48ab9",
+      "results": "8adf9eb7384cd544e93fd63edff223e446a1b858c40a0997444f8b9ceb9d017f",
+      "supplement": [
+        "Gartenleben-Linux.txt"
+      ],
+      "parallel": {
+        "Gartenleben-Linux.txt": {
+          "code": "41d9c26262ac0c0047e62e7b3b4c6ef0532aff6156529835846b250256c0e269",
+          "results": "17d4bd7e4d4cdce6bd1d56de239cc93fcf9601120b1c535b894e41cd3981f7b1",
+          "platform": "Linux"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "7c89608b7f9bf997838321fb60ab1c8b4e310dc04b0e264386492384e3a48ab9",
-  "results": "8adf9eb7384cd544e93fd63edff223e446a1b858c40a0997444f8b9ceb9d017f",
+  "code": "478beeec56c8e092d384e9d2afa3985eabd32167ba7ad6eb8838150c94bc5cbe",
+  "results": "70984dba4d884376025c4037c45697fe26aa52050b1fce993b6cdeb92d1d07a3",
   "supplement": [
-    "Gartenleben-Linux.txt"
+    "Kochplan-Linux.txt"
   ],
   "parallel": {
-    "Gartenleben-Linux.txt": {
-      "code": "41d9c26262ac0c0047e62e7b3b4c6ef0532aff6156529835846b250256c0e269",
-      "results": "17d4bd7e4d4cdce6bd1d56de239cc93fcf9601120b1c535b894e41cd3981f7b1",
+    "Kochplan-Linux.txt": {
+      "code": "ffba16815b7623da22cd85e3ac228dd4398911ce5581a93a457c5d22cd1328b3",
+      "results": "597d3e6c5ef7a74d7ec618e5c290e79ca741fbded08f3ef67d327a097645f947",
       "platform": "Linux"
     }
   }

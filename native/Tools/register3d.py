@@ -272,6 +272,10 @@ LOG.update(Hoflebenspiel='Gartenleben-Linux')  # ↳ Bindet das Tierverhalten un
 PROBE_TYPES.update(Hoflebenspiel='Spiel')  # ↳ Kennzeichnet die tatsächlich im Client nachgespielten Abläufe.
 EVIDENCE.update(Hoflebenspiel='Wildbienen und Kreditregeln im Linux-Spiel')  # ↳ Nennt die im Protokoll geprüften Entscheidungen.
 
+LOG.update(Kochspiel='Kochplan-Linux')  # ↳ Bindet die Küchenproben an den geprüften Hof.
+PROBE_TYPES.update(Kochspiel='Spiel')  # ↳ Verweist auf die im Client ausgeführten Arbeitsschritte.
+EVIDENCE.update(Kochspiel='Gemeinsame Zutaten und eigene Obsternte im Linux-Spiel')  # ↳ Beschreibt die beiden neuen Abläufe am Herd.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
