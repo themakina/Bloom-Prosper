@@ -6,6 +6,12 @@
 
 ## Nächste Version · In Entwicklung
 
+- Im Dorfhandel kannst du eine bis vier Abholungen vereinbaren und den Abstand in Tagen wählen. Der Ernteplan und die Warnung vor Lieferlücken folgen denselben Terminen.
+- Am Hofstand siehst du die belegten Kosten vor der Preiswahl. Dorfmarkt und Warenkorb erklären die gewählte Menge. Über das Gebot kommst du zum Wochenvergleich des Haushalts.
+- Der Fachmarkt zeigt am Artikel, wann das Regal Nachschub bekommt. Die Saatliste berücksichtigt gemischte Teilflächen, Vorbestellungen und offene Abholungen.
+- Nach einer trockenen Nacht bleibt die restliche Gießarbeit speicherbar. Bei zu hoher Vertragsgutschrift bleiben die Ware und die Kasse unberührt.
+- Beim Wechsel des Kompostvorrats bleibt die Tastaturwahl beim bisherigen Handgriff. Die Speicherprüfung für lokale Modellfragen gilt auch während eines Preisgesprächs.
+
 - Der Fachmarkt verwendet seine Regalgruppen bei Bestandsänderungen direkt weiter und prüft beim Ladetest auch die Zahl der dargestellten Waren.
 
 - Unter **Esc → Bloom Intelligence → Lokales Modell** kannst du der Gartenhilfe auf Wunsch drei Sekunden Zeit geben. Der Standard bleibt bei 1,4 Sekunden. Die Bedienung bleibt frei.

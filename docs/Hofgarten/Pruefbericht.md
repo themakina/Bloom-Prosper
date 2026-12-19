@@ -1,5 +1,7 @@
 ## Befunde und Grenzen
 
+- [Abholtermine und Betriebsplanung](https://github.com/themakina/Bloom-Prosper/blob/f116c35f5d32893e812862a1cd3914955e283e79ebc253122ceb88df3649da70/docs/Weitental2/Tests31/Betriebsplanung-Linux.txt) · BP-115.03 und BP-066.07 sichern Restwasser und die Geldgrenze. BP-066.10 deckt 22 Terminfolgen eines Vertrags ab. Bei BP-024.06 sind Dorfwege und Regalzeiten reproduzierbar, Personalzeiten unter Last bleiben offen.
+
 - [Regale nach dem Hofwechsel](https://github.com/themakina/Bloom-Prosper/blob/c1c683a1e2bff7577bfcece416a8471fcb3216614f763fec7504a8c2bfcbf244/docs/Weitental2/Tests31/Regalgruppen-Linux.txt) · BP-065.05 prüft 194 Regalgruppen vor und nach dem Laden. Ein erfolgreicher Linux-Lauf belegt keine Fehlerfreiheit des Windows-Pakets.
 
 - [Vertragspreise und Erntewege](https://github.com/themakina/Bloom-Prosper/blob/2e373d7a31fe655bcbf19fd4de3dca4b32e416668dfba6f5cbbf5ec598cd47a6/docs/Weitental2/Tests31/Vertragsbeleg-Linux.txt) · BP-115.03 erkennt gemeinsame Preisänderungen, behält abgewiesene Aufträge und schützt Kompostvorräte. BP-066.06 prüft den letzten nutzbaren Tag und die Rückkehr vor der Abholung. BP-134.03 vergleicht die Pflege bei zwei Bodenfeuchten.

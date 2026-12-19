@@ -1,17 +1,17 @@
 # Registerprüfung · 1.3.0.0 · 2026-12-18
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...56e318e06b9ca35a9f8ff504e46e9fb7b7ff186f80a3d92097a220f79d458e4d) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/c1c683a1e2bff7577bfcece416a8471fcb3216614f763fec7504a8c2bfcbf244) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.3.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...366bcffd74aea0e91cf3a41e7bf0ee294e89e62b6cc5ce58989999d710d1ebc3) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/72708f0895b186fb923fcd32f308d00343de04433294e42378f0380c74c4b759) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.3.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 478 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 1.2.0.0 | 1.3.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 7977 |
+| Roslyn-Einträge | 4231 | 8105 |
 | Eigene Unterfunktions-IDs | 168 | 707 |
 | Themen mit eigener Untergliederung | 59 | 92 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 674, neu 3861, nicht zugeordnet 8, verschoben und geändert 11, Überarbeitet 51. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 674, neu 3996, nicht zugeordnet 15, verschoben und geändert 11, Überarbeitet 51. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,8 +19,8 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 803 | 92 | 123 / 188 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 1372 | 112 | 95 / 222 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Hud | 396 / 815 | 92 | 123 / 188 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
+| Valley | 551 / 1391 | 112 | 95 / 223 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 137 | 17 | 45 / 60 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -39,6 +39,8 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 10. **BP-121 · Dauerhafter Mechanik-Audit** · Die weiteren Themen fachlich teilen, ältere Belege neu bewerten und die noch offenen Bedienwege einzeln durchspielen.
 
 ## Befunde und Grenzen
+
+- [Abholtermine und Betriebsplanung](https://github.com/themakina/Bloom-Prosper/blob/f116c35f5d32893e812862a1cd3914955e283e79ebc253122ceb88df3649da70/docs/Weitental2/Tests31/Betriebsplanung-Linux.txt) · BP-115.03 und BP-066.07 sichern Restwasser und die Geldgrenze. BP-066.10 deckt 22 Terminfolgen eines Vertrags ab. Bei BP-024.06 sind Dorfwege und Regalzeiten reproduzierbar, Personalzeiten unter Last bleiben offen.
 
 - [Regale nach dem Hofwechsel](https://github.com/themakina/Bloom-Prosper/blob/c1c683a1e2bff7577bfcece416a8471fcb3216614f763fec7504a8c2bfcbf244/docs/Weitental2/Tests31/Regalgruppen-Linux.txt) · BP-065.05 prüft 194 Regalgruppen vor und nach dem Laden. Ein erfolgreicher Linux-Lauf belegt keine Fehlerfreiheit des Windows-Pakets.
 

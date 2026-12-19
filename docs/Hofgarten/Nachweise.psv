@@ -638,3 +638,31 @@ abbruch122|TalCore/LocalReasoning.cs|TalTests/ReasoningTests.cs|Vertragsbelegker
 widerruf122|TalCore/LocalReasoning.cs|TalTests/GardenAdviceTests.cs|Vertragsbelegkern|OK LOKALAUSFALL ·|Rain
 widerrufui122|Tal/PlantCounsel.cs|Tal/MindDeskChecks.cs|Vertragsbelegspiel|OK HOFABBRUCH ·|MindDeskChecks
 regal123|Tal/CentreView.cs|Tal/HallChecks.cs|Regalgruppenspiel|OK REGALGRUPPEN ·|HallChecks
+folge124|TalCore/Deals.cs|TalTests/DealTests.cs|Betriebsplanungkern|OK VERTRAGSFOLGEN ·|Cycles
+wahl124|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Betriebsplanungspiel|OK VERTRAGSWAHL IM SPIEL ·|DealCycleChecks
+grenze124|TalCore/Deals.cs|TalTests/DealTests.cs|Betriebsplanungkern|OK ABHOLGRENZE ·|LimitedPickup
+personal124|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Betriebsplanungkern|OK PERSONAL Belegung ·|ClaimOrder
+markt124|TalCore/PriceRoutes.cs|TalTests/PriceTests.cs|Betriebsplanungkern|OK DORFMARKTPREIS ·|MarketPrices
+marktui124|Tal/StandBids.cs|Tal/FreightChecks.cs|Betriebsplanungspiel|OK DORFMARKTPREIS 3D ·|MarketPriceChecks
+korb124|TalCore/PriceRoutes.cs|TalTests/PriceTests.cs|Betriebsplanungkern|OK WARENKORBPREIS ·|BasketPrices
+korbui124|Tal/StoreWindow.cs|Tal/ShopChecks.cs|Betriebsplanungspiel|OK WARENKORBPREIS 3D ·|BasketPriceChecks
+stand124|TalCore/Statements.cs|TalTests/PriceTests.cs|Betriebsplanungkern|OK STANDKOSTEN ·|StandCosts
+standui124|Tal/StandBids.cs|Tal/FreightChecks.cs|Betriebsplanungspiel|OK STANDKOSTEN 3D ·|StandPriceChecks
+regional124|Tal/StandBids.cs|Tal/FreightChecks.cs|Betriebsplanungspiel|OK REGIONALABNAHME 3D ·|StandPriceChecks
+haushalt124|TalCore/HouseholdBook.cs|TalTests/EnterpriseTests.cs|Betriebsplanungkern|OK WOCHENVERGLEICH ·|HouseholdPeriods
+wochen124|Tal/BudgetBook.cs|Tal/EnterpriseChecks.cs|Betriebsplanungspiel|OK WOCHENVERGLEICH FENSTER ·|EnterpriseChecks
+gebot124|Tal/StandBids.cs|Tal/FreightChecks.cs|Betriebsplanungspiel|OK GEBOT UND HAUSHALTSBUCH ·|FreightChecks
+rest124|TalCore/Freight.cs|TalTests/CoolingTrials.cs|Betriebsplanungkern|OK TEILLADUNG ·|PartialDelivery
+restui124|Tal/FreightWindow.cs|Tal/ShopChecks.cs|Betriebsplanungspiel|OK TEILLADUNG 3D ·|RemainderChecks
+regal124|TalCore/SupplyChain.cs|TalTests/HallTests.cs|Betriebsplanungkern|OK REGAL UND NACHSCHUB ·|Deliveries
+regalui124|Tal/StoreWindow.cs|Tal/HallChecks.cs|Betriebsplanungspiel|OK REGAL UND NACHSCHUB 3D ·|ShelfSupplyChecks
+abfragen124|TalCore/Statements.cs|TalTests/EnterpriseTests.cs|Betriebsplanungkern|OK BETRIEBSABFRAGEN ·|StatementViews
+dienst124|TalCore/LocalReasoning.cs|TalTests/ReasoningTests.cs|Betriebsplanungkern|OK DIENSTZEIT ·|ServiceTiming
+garten124|Tal/MindDeskChecks.cs|Tal/MindDeskChecks.cs|Betriebsplanungspiel|OK GARTENZEIT ·|MindDeskChecks
+besuch124|TalCore/Neighbourhood.cs|TalTests/LogicAudit.cs|Betriebsplanungkern|OK LOGIKPRÜFUNG ·|Check
+regalzeit124|TalCore/VillageShoppers.cs|TalTests/HallTests.cs|Betriebsplanungkern|OK REGALZEIT ·|ShopperClock
+wasser124|TalCore/Midnight.cs|TalTests/ShapeTests.cs|Betriebsplanungkern|OK GIESSREST ·|PourAcrossMidnight
+saat124|TalCore/SeedDemand.cs|TalTests/HallTests.cs|Betriebsplanungkern|OK SAATREICHWEITE ·|ResumeSowing
+saatui124|Tal/SeedShopping.cs|Tal/FaceChecks.cs|Betriebsplanungspiel|OK SAATREICHWEITE 3D ·|ToolBriefChecks
+fokus124|Tal/Interaction.cs|Tal/StartChecks.cs|Betriebsplanungspiel|OK BEETFOKUS 3D ·|MeadowFocusChecks
+gespraech124|Tal/IntelligenceWindow.cs|Tal/MindChecks.cs|Betriebsplanungspiel|OK GESPRÄCHSDIENST ·|MindChecks
