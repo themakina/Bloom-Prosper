@@ -510,6 +510,14 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Hit("Vorbestellung bezahlen");yield return 0;  // ↳ Löst „Vorbestellung bezahlen“ im Test aus
             Must(V.F.Money==500-price&&V.Preorders.Count==0&&V.PendingPurchase is {InHall:true} waiting&&waiting.Total()==30&&  // ↳ Prüft „bezahlt, Abholung an der Ausgabe“
                 V.OnShelf("pea")==24&&Ui.HasAction("Abholung starten")&&!Ui.HasAction("Vorbestellung bezahlen"),"bezahlt, Abholung an der Ausgabe");  // ↳ Verknüpft die Teilausdrücke mit ==
+            Hit("Marktartikel");yield return 0;  // ↳ Während der bezahlten Abholung ist eine zweite Vorbestellung möglich.
+            Ui.Widget<HSlider>("retail.count").Value=30;yield return 0;yield return 0;  // ↳ Erneut mehr als die Regalmenge wählen.
+            Hit("Vorbestellen");yield return 0;yield return 0;  // ↳ Einen unabhängigen, unbezahlten Auftrag anlegen.
+            Must(V.PreorderOf("pea") is {Units:30}&&Ui.HasAction("Vorbestellungen")&&Ui.HasAction("Vorbestellung ansehen"),"Storno trotz offener Abholung erreichbar");  // ↳ Reiter und Artikel müssen erreichbar bleiben.
+            Hit("Vorbestellung ansehen");yield return 0;  // ↳ Die offene Bestellung im eigenen Reiter prüfen.
+            Hit("Vorbestellung streichen pea");yield return 0;yield return 0;  // ↳ Nur die unbezahlte Wiederholung streichen.
+            Must(V.Preorders.Count==0&&V.F.Money==500-price&&V.PendingPurchase?.Total()==30&&Ui.HasAction("Abholung starten"),"Storno bewahrt bezahlte Abholung und Kontostand");  // ↳ Der Abholreiter öffnet sich wieder.
+            GD.Print("OK ABHOLSTORNO 3D · zweite Vorbestellung gestrichen, erste Abholung und Kontostand unverändert");  // ↳ Belegt den Bedienweg bei offener Abholung.
             Hit("Abholung starten");Drain();yield return 0;  // ↳ Löst „Abholung starten“ im Test aus
             Must(V.PendingPurchase==null&&V.F.Seeds["pea"]==seeds+30&&V.OnShelf("pea")==24&&V.F.Day==day+1,"dreißig Saatportionen am Hof");  // ↳ Prüft „dreißig Saatportionen am Hof“
             // Eight shrubs for a hedge: the rack holds two. The pre-order is struck off again in the board and costs nothing.
