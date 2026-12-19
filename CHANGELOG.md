@@ -6,6 +6,12 @@
 
 ## Nächste Version · In Entwicklung
 
+- Unter **Esc → Bloom Intelligence → Lokales Modell** kannst du der Gartenhilfe auf Wunsch drei Sekunden Zeit geben. Der Standard bleibt bei 1,4 Sekunden. Die Bedienung bleibt frei.
+- Im Ernteplan siehst du, wie viel zusätzlicher Platz im Lager nötig wäre. Im Liefervertrag erkennst du, welche Ware vor der Abholung abläuft und ob am letzten Tag noch Zeit für den Ernteweg bleibt.
+- Der Ladeschein erklärt die Preise der Dorfrunde. Beim Verhandeln bleibt deine angefangene Antwort erhalten, während du das Angebot prüfst.
+- Unter **Hofbuch → Betrieb** findest du die Eigenkapitalquote und siehst, wie viel von der verkauften und verdorbenen Ware auf Verderb entfiel.
+- Im geteilten Beet zeigen Werkzeug, Rechtsklick und Inspektor, welche Pflanzen du pflegst und welche unverändert bleiben.
+
 - Am Dorfmarkt kannst du eine kleinere Menge auswählen, wenn die ganze Lieferung für alle Haushalte zu teuer ist. Am Hofstand erklärt ein Klick auf das Gebot, wie Menge und Geldbeutel den Stückpreis begrenzen.
 - Vor einer Gießrunde siehst du, wie viele Beete das freie Wasser versorgt und welche offen bleiben. Im Hofbuch erkennst du, welche Lieferung heute Wasser braucht.
 - Bei einer gemischten Abholung siehst du für jeden Artikel, was noch wartet, unterwegs ist und bereits angekommen ist.
@@ -29,7 +35,7 @@ Der Fachmarkt führt jetzt auch Gießbrause, Baumsäge, Grabegabel, Rundsichel, 
 
 Bei Zeitlimit, Dienstfehler oder ungültiger Modellantwort bleiben die bereits ausgeführte Tagesnachfrage und die Anbauentscheidung des Nachbarhofs auch nach dem Laden abgeschlossen.
 
-Der neue Benchmark für Bloom Intelligence prüft das gespeicherte Profil mit sechs lokalen Testfragen. Er empfiehlt ein Profil nur bei sechs gültigen Antworten unter je 1,4 Sekunden. Der Sitzplatzauftrag erklärt den Wunsch nach Abendlicht genauer.
+Der neue Benchmark für Bloom Intelligence prüft das gespeicherte Profil mit sechs lokalen Testfragen. Er empfiehlt ein Profil nur bei sechs gültigen Antworten innerhalb der gewählten Frist von 1,4 oder 3 Sekunden. Der Sitzplatzauftrag erklärt den Wunsch nach Abendlicht genauer.
 
 Dorfanfragen behalten Preis und Grundlage ab Ausgabe oder Laden. Beim Speichern und Laden kann eine Beetarbeit nicht gleichzeitig dir und einer angestellten Person gehören. Verschiedene Arbeiten am selben Hühnerstall bleiben möglich.
 

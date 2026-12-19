@@ -34,7 +34,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         proposal=t.Ask.Ask>0?t.Ask.Ask.ToString("0.00",System.Globalization.CultureInfo.GetCultureInfo("de-DE")):"";  // ↳ Setzt proposal auf je nach t.Ask.Ask>0 entweder t.Ask.Ask… oder ""
         if(!t.Available||V.Policy("market").Mode<Assistance.Analysis)return;  // ↳ Beendet den Aufruf, falls !t.Available||V.Policy("market")…
         stopModel=new();  // ↳ Setzt stopModel auf eine neue Instanz mit ()
-        suggestion=V.Brain.AskLocal(t,Device,LocalLoad(),stopModel.Token);  // ↳ Setzt suggestion auf V.Brain.AskLocal(t,Device,LocalLoad()…
+        suggestion=AskForWindow(t,stopModel.Token);  // ↳ Prüft die Gebotsrunde am selben Dienst und mit derselben Lastgrenze wie die Planung
         PollTalk();  // ↳ Ruft PollTalk auf
     }  // ↳ Ende von StartRound
     internal void PollTalk(){  // ↳ Definiert die Aktion PollTalk

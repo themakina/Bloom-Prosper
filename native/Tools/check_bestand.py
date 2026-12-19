@@ -8,6 +8,17 @@ def denied(f):  # ↳ Definiert die Funktion denied
     try:f()  # ↳ Beginnt einen Abschnitt mit Fehlerbehandlung.
     except (ValueError,sp.CalledProcessError):return  # ↳ Behandelt einen Fehler im vorhergehenden Abschnitt.
     raise AssertionError('Import hätte abbrechen müssen')  # ↳ Bricht mit AssertionError('Import hätte abbrechen müssen') ab.
+from projektstand import History
+from bestand import rev
+head = rev('HEAD')
+history = History(head)
+merge = next(sha for sha, parents in history.parents.items() if len(parents) > 1)
+left, right = history.parents[merge][:2]
+check(history.valid(head) and not history.valid(head[:12]) and not history.valid('HEAD'))
+for start, end in [(head, head), (left, merge), (right, merge), (merge, left), (left, right), (merge, head)]:
+    check(history.ancestor(start, end) == (git('merge-base', start, end).decode().strip() == start))
+print('OK Prüfgeschichte · beide Merge-Eltern, Geschwister, Gegenrichtung, Gleichheit und Kurzkennung')
+
 def parse(f,change='x',extra=''):  # ↳ Definiert die Funktion parse
     return methods({f:'namespace Test; class Farm { public int Get(int x)=>'+change+'; int Get(long y)=>7; '+extra+' }'})  # ↳ Liefert methods({f:'namespace Test; class Farm { public…
 a=parse('A.cs');b=parse('B.cs','x+1','void Buy(){}')  # ↳ Setzt a auf parse('A.cs');b=parse('B.cs','x+1'…
@@ -42,27 +53,35 @@ for file,old,h1,new,h2 in decimal_renames():  # ↳ Steuert die Schleife mit fil
 print('OK Dezimalwechsel · nur geprüfte Signaturpaare, Inhalte und Dateien, kein fehlendes oder doppeltes Ziel')  # ↳ Gibt 'OK Dezimalwechsel · nur geprüfte… aus.
 with tempfile.TemporaryDirectory() as d:  # ↳ Begrenzt die Lebensdauer von tempfile.TemporaryDirectory() as d
     p=Path(d);src=p/'source';dest=p/'dest';bundle=p/'probe.bundle'  # ↳ Setzt p auf Path(d);src=p/'source';dest=p/'des…
-    git('clone','-q','--no-local',str(ROOT),str(src))  # ↳ Ruft git auf.
-    git('clone','-q','--no-local',str(ROOT),str(dest))  # ↳ Ruft git auf.
-    old=git('rev-parse','HEAD',repo=dest)  # ↳ Setzt old auf git('rev-parse','HEAD',repo=dest)
-    # A fixture cannot depend on the ever-growing length of hofgarten. At 47 commits
-    # the real importer correctly requires Alpha-specific source families.
+    # Der historische Import erwartet einen SHA-1-Bestand. Der aktuelle Checkout verwendet SHA-256.
+    # Erzeuge zwei winzige Testbestände ausschließlich im temporären Verzeichnis.
+    import alpha_import
+    from unittest.mock import patch
+    git('init','-q','--object-format=sha1','-b','hofgarten',str(src))
+    git('-c','user.name=Archivtest','-c','user.email=test@example.invalid',
+        'commit','--allow-empty','-q','-m','Lokale Testbasis',repo=src)
+    git('tag','windows-0.2.0',repo=src)
+    git('clone','-q','--no-local',str(src),str(dest))
+    old=git('rev-parse','HEAD',repo=dest)
     git('checkout','-q','-b','probe','windows-0.2.0',repo=src)  # ↳ Ruft git auf.
     git('-c','user.name=Archivtest','-c','user.email=test@example.invalid',  # ↳ Ruft git auf.
         'commit','--allow-empty','-q','-m','Lokale Archivprobe',repo=src)  # ↳ Ergänzt parse um 'commit','--allow-empty','-q','-m','…
     git('bundle','create',str(bundle),'--all',repo=src)  # ↳ Ruft git auf.
-    denied(lambda:inspect(bundle,'HEAD',True,dest))  # ↳ Ruft denied auf.
-    check(not git('for-each-ref','refs/archiv/',repo=dest))  # ↳ Prüft die Voraussetzung not…
-    count=int(git('rev-list','--count','windows-0.2.0..HEAD',repo=src))  # ↳ Setzt count auf int(git('rev-list','--count','wind…
-    check(count==1)  # ↳ Prüft die Voraussetzung count==1)
-    f=lambda install:inspect(bundle,'HEAD',install,dest,expected=count)  # ↳ Setzt f auf lambda…
-    check(not f(False)['archiviert'] and not git('for-each-ref','refs/archiv/',repo=dest))  # ↳ Prüft die Voraussetzung not f(False)['archiviert'] and not…
-    report=f(True);check(f(True)==report)  # ↳ Setzt report auf f(True);check(f(True)==report)
-    for k,v in report['refs'].items():check(git('rev-parse',k,repo=dest).decode().strip()==v)  # ↳ Steuert die Schleife mit k,v in…
-    check(old==git('rev-parse','HEAD',repo=dest) and not git('status','--porcelain',repo=dest))  # ↳ Prüft die Voraussetzung old==git('rev-parse','HEAD',repo=dest) and not…
-    git('update-ref','refs/archiv/alpha3/HEAD','windows-0.2.0',repo=dest)  # ↳ Ruft git auf.
-    denied(lambda:f(True))  # ↳ Ruft denied auf.
-    check(git('rev-parse','refs/archiv/alpha3/HEAD',repo=dest)==git('rev-parse','windows-0.2.0',repo=dest))  # ↳ Prüft die Voraussetzung git('rev-parse','refs/archiv/alpha3/HEAD',repo=d…
+    # Die echte, festgelegte Basis muss die Testhistorie auch bei richtigem Abstand zurückweisen.
+    denied(lambda:inspect(bundle,'HEAD',True,dest,expected=1))
+    with patch.object(alpha_import,'BASE',old.decode().strip()):
+        denied(lambda:inspect(bundle,'HEAD',True,dest))  # ↳ Ruft denied auf.
+        check(not git('for-each-ref','refs/archiv/',repo=dest))  # ↳ Prüft die Voraussetzung not…
+        count=int(git('rev-list','--count','windows-0.2.0..HEAD',repo=src))  # ↳ Setzt count auf int(git('rev-list','--count','wind…
+        check(count==1)  # ↳ Prüft die Voraussetzung count==1)
+        f=lambda install:inspect(bundle,'HEAD',install,dest,expected=count)  # ↳ Setzt f auf lambda…
+        check(not f(False)['archiviert'] and not git('for-each-ref','refs/archiv/',repo=dest))  # ↳ Prüft die Voraussetzung not f(False)['archiviert'] and not…
+        report=f(True);check(f(True)==report)  # ↳ Setzt report auf f(True);check(f(True)==report)
+        for k,v in report['refs'].items():check(git('rev-parse',k,repo=dest).decode().strip()==v)  # ↳ Steuert die Schleife mit k,v in…
+        check(old==git('rev-parse','HEAD',repo=dest) and not git('status','--porcelain',repo=dest))  # ↳ Prüft die Voraussetzung old==git('rev-parse','HEAD',repo=dest) and not…
+        git('update-ref','refs/archiv/alpha3/HEAD','windows-0.2.0',repo=dest)  # ↳ Ruft git auf.
+        denied(lambda:f(True))  # ↳ Ruft denied auf.
+        check(git('rev-parse','refs/archiv/alpha3/HEAD',repo=dest)==git('rev-parse','windows-0.2.0',repo=dest))  # ↳ Prüft die Voraussetzung git('rev-parse','refs/archiv/alpha3/HEAD',repo=d…
     print('OK Archiv · lokales Testbundle, falscher Abstand, Vorprüfung, Tags, Zweige, Wiederholung, Kollision, HEAD und Arbeitsbaum. Isolierte Probe.')  # ↳ Gibt 'OK Archiv · lokales Testbundle, falscher… aus.
 
 # Compare against an independently supplied target, even on a fresh machine.

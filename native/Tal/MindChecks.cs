@@ -25,6 +25,19 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Ui.Widget<HSlider>("bids.amount").Value=2;yield return 0;yield return 0;  // ↳ Wählt zwei Äpfel, um Stück- und Gesamtpreis zu unterscheiden.
         int partner=V.Bids(stall,"apple",1,2,0).First(b=>b.Accepts).Person;  // ↳ Nutzt einen Haushalt mit Bedarf für beide Stücke.
         var pristine=ValleyStore.Encode(V);  // ↳ Merkt Bestände, Kassen und Erinnerungen vor dem unverbindlichen Gespräch.
+        var scripted=new ScriptedMind(_=>null);  // ↳ Wählt nur eine erlaubte Kennung aus der vorbereiteten Frage
+        Ui.UseProbe(scripted,new MachineLoad(0,0));  // ↳ Sperrt den Testdienst bereits vor der Einreihung
+        Hit("Verhandeln "+partner);yield return 0;  // ↳ Öffnet die reguläre Verhandlung mit absichtlich knapper Reserve
+        for(int i=0;i<120&&Ui.SuggestionPending;i++)yield return 0;  // ↳ Wartet nur über weitere Spielbilder auf einen Abschluss
+        Must(!Ui.SuggestionPending&&scripted.Calls==0&&Ui.TalkNote.StartsWith("Arbeitsspeicher knapp",StringComparison.Ordinal),"Lastsperre im Gespräch");  // ↳ Die gesetzte Grenze muss auch für das Gespräch gelten
+        Hit("Zurück zu den Geboten");yield return 0;  // ↳ Verwirft die erste Runde ohne Buchung
+        Ui.UseLoad(new(.1,4096,512,.1));  // ↳ Gibt nur dem Prüfdienst eine ausreichende Reserve
+        Hit("Verhandeln "+partner);yield return 0;  // ↳ Öffnet bei unverändertem Hof dasselbe Angebot
+        for(int i=0;i<120&&Ui.SuggestionPending;i++)yield return 0;  // ↳ Der Prüfdienst läuft wie im Spiel außerhalb des Eingabefadens
+        Must(!Ui.SuggestionPending&&scripted.Calls==1&&Ui.TalkNote=="Lokales Modell · geprüft","Prüfdienst im Gespräch");  // ↳ Der reale Standarddienst darf keinen Auftrag erhalten
+        Hit("Zurück zu den Geboten");yield return 0;Ui.EndProbe();  // ↳ Beendet die getrennte Probe vor der klassischen Preisprüfung
+        Must(pristine.SequenceEqual(ValleyStore.Encode(V)),"Geprüfte Angebote ohne Buchung");  // ↳ Das Lesen beider Angebote ändert keine Hofdaten
+        GD.Print("OK GESPRÄCHSDIENST · Lastsperre, ein Aufruf des Prüfdienstes, Rückkehr ohne Buchung");  // ↳ Markiert die isolierte Gegenprobe
         Hit("Verhandeln "+partner);yield return 0;yield return 0;  // ↳ Öffnet die erste Gesprächsrunde ohne Modellzugriff.
         var draft=Ui.Widget<LineEdit>("talk.price");  // ↳ Bereitet einen noch nicht abgeschickten Wunschpreis vor.
         draft.Text="3,50";draft.EmitSignal(LineEdit.SignalName.TextChanged,draft.Text);yield return 0;  // ↳ Ändert nur das Eingabefeld.

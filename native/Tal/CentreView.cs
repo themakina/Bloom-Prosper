@@ -28,7 +28,8 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
 internal partial class CentreView:Node3D  // ↳ Definiert die Klasse CentreView mit Node3D
 {  // ↳ Beginn von CentreView
     readonly Node3D shell=new(),fixtures=new(),trolley=new(),parcels=new(),warehouse=new();  // ↳ Legt shell, fixtures, trolley, parcels, warehouse vom Typ Node3D an
-    readonly Dictionary<string,MultiMeshInstance3D> stock=[];  // ↳ Initialisiert stock mit []
+    // Die Szene hält die Knoten. Die Bestandsanzeige arbeitet direkt mit der beim Aufbau erzeugten Ressource.
+    readonly Dictionary<string,MultiMesh> stock=[];
     readonly Dictionary<string,ArrayMesh> models=[];  // ↳ Initialisiert models mit []
     readonly Dictionary<CartSize,ArrayMesh> frames=[];  // ↳ Initialisiert frames mit []
     readonly List<OmniLight3D> lamps=[];  // ↳ Initialisiert lamps mit []
@@ -42,7 +43,7 @@ internal partial class CentreView:Node3D  // ↳ Definiert die Klasse CentreView
     public bool Cutaway=>!shell.Visible;  // ↳ Cutaway liefert !shell.Visible
     public int Packages {get;private set;}  // ↳ Definiert die Eigenschaft Packages vom Typ int
     public bool Supported {get;private set;}=true;  // ↳ Definiert die Eigenschaft Supported vom Typ bool
-    public int Facing(string key)=>stock[key].Multimesh.VisibleInstanceCount;  // ↳ Facing liefert stock[key].Multimesh.VisibleInstanceCount
+    public int Facing(string key)=>stock[key].VisibleInstanceCount;
     // The shelf label of an article as it stands in the aisle, null while it is out of sight.
     internal string? ShelfLabel(string name)=>prices.FirstOrDefault(l=>l.Visible&&l.Text.StartsWith(name,StringComparison.Ordinal)&&l.Text[name.Length] is '\n' or ' ')?.Text;  // ↳ ShelfLabel liefert prices.FirstOrDefault(l=>l.Visible&&l.Text…
     public int InTrolley {get;private set;}  // ↳ Definiert die Eigenschaft InTrolley vom Typ int
@@ -132,7 +133,7 @@ internal partial class CentreView:Node3D  // ↳ Definiert die Klasse CentreView
                 Supported&=Mathf.Abs(pos.Y+extent.Position.Y-deck)<.0001f;  // ↳ Aktualisiert Supported über &= mit Mathf.Abs(pos.Y+extent…
             }  // ↳ Ende von Zählschleife
             var facing=new MultiMeshInstance3D{Position=origin,Multimesh=group,VisibilityRangeEnd=43};  // ↳ Initialisiert facing mit ein neues Objekt vom Typ MultiMeshInstance3D
-            fixtures.AddChild(facing);stock.Add(product.Key,facing);  // ↳ Hängt facing in den Szenenbaum ein
+            fixtures.AddChild(facing);stock.Add(product.Key,group);  // ↳ Hängt facing in den Szenenbaum ein
             racks.Add((origin+(living?new Vector3(.5f,1.548f,.195f):new Vector3(.5f,1.546f,.936f)),product));  // ↳ Ergänzt (origin+(living?new Vector3(.5f… in racks
         }  // ↳ Ende von Schleife über hall.Bays
         for(int i=0;i<24;i++){  // ↳ Wiederholt den Schritt, solange i<24
@@ -208,9 +209,9 @@ internal partial class CentreView:Node3D  // ↳ Definiert die Klasse CentreView
     void Sync(Valley v){  // ↳ Definiert die Aktion Sync
         revision=v.Revision;  // ↳ Setzt revision auf v.Revision
         List<BasketLine> reserve=[];  // ↳ Initialisiert reserve mit []
-        foreach(var (key,view) in stock){  // ↳ Setzt Sync fort
-            int count=v.OnDisplay(key),shown=Math.Min(count,view.Multimesh.InstanceCount);  // ↳ Legt count, shown vom Typ int an
-            view.Multimesh.VisibleInstanceCount=shown;  // ↳ Setzt view.Multimesh.VisibleInstance… auf shown
+        foreach(var (key,group) in stock){
+            int count=v.OnDisplay(key),shown=Math.Min(count,group.InstanceCount);
+            group.VisibleInstanceCount=shown;
             if(count>shown)reserve.Add(new(key,count-shown));  // ↳ Ergänzt new(key,count-shown) in reserve, falls count>shown
         }  // ↳ Ende von Sync
         Stack(warehouse,reserve,new(45.44f,.155f,8.85f),14,5,210,1,ref reserveKey);  // ↳ Ruft Stack auf

@@ -190,6 +190,8 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
             Accept(v.FetchItem("pea",2));Wait(v,()=>v.Player.Work>0);v=Reload(v);Drain(v);  // ↳ Prüft den Erfolg von v.FetchItem("pea",2)
             Check(v.Player.At==h.Bay("pea").Access&&v.InCart("pea")==2&&v.OnShelf("pea")==22&&  // ↳ Prüft „Reservierung“
                   v.InStore("pea")==0&&v.F.Money==32&&v.QuoteBasket([new("pea",23)]).Block!="","Reservierung");  // ↳ Verknüpft die Teilausdrücke mit ==
+            Check(v.PlanShelf("pea",24) is {Free:22,Cart:2,Baskets:0,Delivery.Missing:0,Shortfall:null}&&  // ↳ Zwei Packungen im eigenen Wagen sind keine Verkäufe.
+                  v.SupplyBoard().Single(r=>r.Supplier==Valley.SupplierOf("pea")) is {Held:true,Next:0},"Wagen vor Bezahlung");  // ↳ Schließt eine Vollmeldung für diese Abteilung aus.
             Accept(v.FetchItem("pea",1,true));Drain(v);Accept(v.FetchItem("compost",1));Drain(v);  // ↳ Prüft den Erfolg von v.FetchItem("pea",1,true)
             Step(3);v=Reload(v);var q=v.TillQuote();  // ↳ Ruft Step mit 3 auf
             Check(q.Cost==13.50m&&q.Grams==3235&&q.Millilitres==5105&&!v.PayAtTill(q).Ok&&!v.Checkout(q).Ok,"Kassenort");  // ↳ Prüft „Kassenort“
@@ -291,6 +293,12 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         var plan=v.Diary.Sowing!;var original=ValleyStore.Encode(v);  // ↳ Nimmt die gespeicherte Auswahl als Vergleich.
         Check(v.PlanSeed("pea",1,1).Required==2&&v.ReviewSowing().Demand is {Required:6,Missing:6}&&  // ↳ Erkennt das versehentliche Ausweichen auf den kleinen Bereich.
             !v.FinishSeedDraft(plan,true).Ok&&original.SequenceEqual(ValleyStore.Encode(v)),"Saatplan ohne Bestand");  // ↳ Eine Ablehnung bucht und reserviert nichts.
+        var areas=Reload(v);areas.F.Seeds["pea"]=4;  // ↳ Vier Portionen reichen nur auf der kleineren der beiden Flächen.
+        Check(areas.PlanOpenSeed("pea",1) is {OpenBeds:2,Required:8,Fits:1,Minimum:2,NextNeed:6,Missing:4},"Gleich viele Portionen für ungleiche Flächen");  // ↳ Prüft die Reichweite in der bisherigen Reihenfolge.
+        Accept(areas.Order("sow",areas.By(left)!.At,"pea",1));areas=Reload(areas);  // ↳ Bindet die erste Fläche und die dafür nötige Saat.
+        Check(areas.PlanOpenSeed("pea",1) is {OpenBeds:1,Required:6,Free:2,Fits:0,Minimum:6,Missing:4},"Reservierten Bereich oder Vorrat zweimal gezählt");  // ↳ Nur der große Bereich bleibt offen.
+        var reversed=Reload(v);Accept(reversed.JoinBed(left));Accept(reversed.SplitBed(left,false,3));reversed.F.Seeds["pea"]=4;  // ↳ Der größere Bereich kommt jetzt zuerst.
+        Check(reversed.PlanOpenSeed("pea",1) is {Required:8,Fits:0,Minimum:2,NextNeed:6},"Kleineren Bereich ungefragt vorgezogen");  // ↳ Die kleinere Fläche darf nur ausdrücklich gewählt werden.
         foreach(var bad in new[]{plan with{Density=2},plan with{Crop="unbekannt"},plan with{Crop=null!}}){  // ↳ Trifft ungültige Abstände sowie fehlende und fremde Kulturen.
             Check(!v.RememberSowing(right,bad.Crop,bad.Density).Ok&&v.Diary.Sowing==plan,"Ungültige Eingabe ersetzt den Saatplan");  // ↳ Bewahrt die vorherige gültige Wahl.
             Invalid(v,x=>x.Diary.Sowing=bad);  // ↳ Der Speicherprüfer muss beschädigte Entwürfe weiterhin ablehnen.
@@ -304,6 +312,9 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         var ahead=Reload(v);int units=ahead.OnDisplay("bulk.pea")+1;  // ↳ Rechnet unbezahlte Lieferzusagen separat.
         Accept(ahead.PlacePreorder(ahead.QuotePreorder("bulk.pea",units)));ahead=Reload(ahead);  // ↳ Speichert eine echte Vorbestellung über ganze Packungen.
         Check(ahead.ReviewSowing() is {Demand:{Free:0,Missing:0,Ordered:0},Preordered:var n}&&n==6*units&&!ahead.FinishSeedDraft(plan,true).Ok,"Vorbestellung als Vorrat");  // ↳ Vermeidet Doppelkauf und verfrühte Aussaat.
+        Check(ahead.PlanOpenSeed("pea",1) is {Free:0,Missing:0,Fits:0,Preordered:var portions,Target.Length:0}&&portions==6*units,"Vorbestellte Großpackung nochmals empfohlen");  // ↳ Vergleicht die freie Planung mit dem gemerkten Beet.
+        Accept(ahead.CancelPreorder("bulk.pea"));ahead=Reload(ahead);  // ↳ Prüft die Rücknahme ohne Kapitalbewegung.
+        Check(ahead.PlanOpenSeed("pea",1) is {Missing:8,Preordered:0}&&ahead.F.Money==v.F.Money,"Stornierte Saat angerechnet");  // ↳ Nach dem Storno fehlt wieder die ganze Menge.
         var order=v.QuoteBasket([new("pea",1),new("compost",3),new("bulk.pea",1)]);  // ↳ Der Kompost trennt Einzelsaat und Sechserpack auf dem Transport.
         decimal paid=v.F.Money-order.Cost;Accept(v.Checkout(order));v=CheckedReload(v,Check);  // ↳ Belegt eine einzige Zahlung.
         Accept(v.CollectGoods(repeat:false));Wait(v,()=>v.PendingPurchase is {OnBoard:>0});v=CheckedReload(v,Check);  // ↳ Setzt die angefangene Ladung nach dem Laden fort.
@@ -312,6 +323,8 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Check(v.Diary.Sowing==plan&&v.ReviewSowing().Demand is {Free:1,Ordered:6,Missing:0}&&  // ↳ Nur die bezahlte Restpackung bleibt offen.
             !v.FinishSeedDraft(plan,true).Ok&&!v.Busy&&v.F.Money==paid,"Teilabholung doppelt gezählt");  // ↳ Keine automatische Bestellung und keine Aussaat.
         Accept(v.CollectGoods());Drain(v);v=CheckedReload(v,Check);  // ↳ Erst nach der Entladung stehen alle sieben Portionen bereit.
+        Check(v.PlanOpenSeed("pea",1) is {Free:7,Ordered:0,Missing:1,Fits:1},"Gelieferte Teilladung blieb offen");  // ↳ Bezahlt und entladen zählt ausschließlich als Vorrat.
+        Console.WriteLine("OK SAATREICHWEITE · 4 und 12 m² in beiden Reihenfolgen, Reservierung, Vorbestellung, Storno und Teilabholung");  // ↳ Kennzeichnet die gemeinsame Bedarfsrechnung.
         var occupied=Reload(v);Accept(occupied.Order("sow",occupied.By(right)!.At,"pea",0));  // ↳ Plant zwischenzeitlich eine andere Dichte auf derselben Fläche.
         Check(!occupied.RememberSowing(right,"radish",0).Ok&&occupied.Diary.Sowing==plan,"Laufende Aussaat überschreibt den gemerkten Plan");  // ↳ Auch vor dem ersten Keimling ist die Fläche schon vergeben.
         Check(occupied.ReviewSowing().Demand==null,"Bereich bereits verplant");Drain(occupied);occupied=Reload(occupied);  // ↳ Sowohl ein offener Auftrag als auch eine Kultur müssen sperren.
@@ -459,6 +472,8 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Wait(v,()=>v.VillageHeld(key)==1);  // ↳ Ruft Wait auf
         Check(!v.Busy&&v.Message.Contains("war zuerst am Regal")&&v.Message.Contains("endet hier")&&v.InCart(key)==0&&  // ↳ Prüft „Regalweg endet beim Dorfeinkauf“
               v.OnShelf(key)==0&&v.VillageBought(key)==0&&v.ShopperFor(key)==null,"Regalweg endet beim Dorfeinkauf");  // ↳ Verknüpft die Teilausdrücke mit ==
+        var unpaid=v.PlanShelf(key,1);  // ↳ Hält den Regalstand vor dem Bezahlen des letzten Dorfkorbs fest.
+        Check(unpaid is {Baskets:1,Free:0,Cart:0}&&unpaid.Delivery.Missing==Valley.RangeGoods[key].Shelf-1,"Dorfkorb noch unbezahlt");  // ↳ Nur die früheren Hofkäufe haben Nachschub ausgelöst.
         v=Reload(v);  // ↳ Setzt v auf Reload(v)
         // The pack lies in the household's basket. It counts as sold only at the till.
         Invalid(v,x=>x.S.Retail!.Guests![0].Basket.Add("compost"));  // ↳ Ruft Invalid auf
@@ -482,6 +497,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Check(guest.Wallet==wallet-unit&&v.VillageTakings==unit&&v.TillLine.Count==0&&v.GuestOf(who) is {Leaving:true}&&  // ↳ Prüft „Haushalt bezahlt aus der eigenen Kasse“
               v.OnShelf(key)==0&&v.VillageHeld(key)==0&&v.Whereabouts(guest)=="Mit Einkauf heim"&&  // ↳ Verknüpft die Teilausdrücke mit ==
               v.S.Retail!.Capital==240+v.S.Retail.Shelves.Values.Sum(s=>s.Income)+unit,"Haushalt bezahlt aus der eigenen Kasse");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Check(v.PlanShelf(key,1) is {Baskets:0,Free:0} soldShelf&&soldShelf.Delivery.Missing==unpaid.Delivery.Missing+1,"Bezahlter Dorfkorb im Nachschub");  // ↳ Prüft die zusätzliche Nachfrage nach der Kassenbuchung.
         v=Reload(v);  // ↳ Setzt v auf Reload(v)
         Invalid(v,x=>x.S.Retail!.Shelves[key].Village++);  // ↳ Ruft Invalid auf
         Invalid(v,x=>x.S.Retail!.Shelves[key].VillageIncome+=1);  // ↳ Ruft Invalid auf
@@ -507,6 +523,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         buyer.Jobs.Clear();buyer.Road.Clear();buyer.Jobs.Add(new("meet",buyer.At,called.Market.Id));  // ↳ Leert buyer.Jobs
         called.Advance(.05);  // ↳ Rückt die Simulation um .05 vor
         Check(called.GuestOf(who)==null&&called.VillageHeld(key)==0&&called.OnShelf(key)==1,"Übergabe am Hof geht vor");  // ↳ Prüft „Übergabe am Hof geht vor“
+        Check(called.PlanShelf(key,1) is {Baskets:0,Free:1} released&&released.Delivery==unpaid.Delivery,"Abbruch gibt Packung ohne Nachkauf frei");  // ↳ Der abgebrochene Besuch darf den Händlerbedarf nicht ändern.
         // Without a planned pick the market only reports that an item of the shopping list runs short.
         var (listed,_,_)=LastPack();  // ↳ Setzt var (listed,_,_) auf LastPack()
         listed.F.Minutes=629.5;  // ↳ Setzt listed.F.Minutes auf 629.5
@@ -741,6 +758,9 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         string herb=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Kräuter).Key;  // ↳ Initialisiert herb mit Valley.RangeGoods.Values.First(p=>p.Kind=…
         string tree=Valley.Library.Varieties.Keys.First();  // ↳ Initialisiert tree mit Valley.Library.Varieties.Keys.First()
         string[] wares=["pea","compost",jar,"lamp",herb,tree];  // ↳ Initialisiert wares mit ["pea","compost",jar,"lamp",herb,tree]
+        var old=Reload(v);var raw=ValleyStore.Encode(old);  // ↳ Nutzt einen ladbaren Stand ohne aktiviertes Händlerbuch.
+        Check(old.S.Retail==null&&old.PlanShelf(tree,3) is {Available:4,Delivery.Missing:0,Shortfall:null}&&  // ↳ Das volle Regal hat noch keinen Liefertermin.
+              old.S.Retail==null&&raw.SequenceEqual(ValleyStore.Encode(old)),"Regalansicht startet keinen Dorfhandel");  // ↳ Schließt eine stille Aktivierung oder Nachbestellung durch Lesen aus.
         Check(wares.Select(key=>Valley.SupplierOf(key).Days).SequenceEqual([1,1,2,2,2,3])&&Valley.Suppliers.Length==7&&  // ↳ Prüft „jede Abteilung hat genau einen Lieferanten“
               Valley.Suppliers.SelectMany(s=>s.Kinds).Order().SequenceEqual(Enum.GetValues<SupplyKind>().Order()),"jede Abteilung hat genau einen Lieferanten");  // ↳ Ruft Valley.Suppliers….SequenceEqual auf
         Check(v.SupplyNews()==null&&v.OnTheRoad.Count==0&&wares.All(key=>v.RestockNote(key)==""&&v.Outlook(key).Next==0)&&  // ↳ Prüft „voller Markt ohne Bestellung“
@@ -754,6 +774,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
               v.RestockNote(tree)=="Nachschub in 3 Tagen · 1 Stück."&&v.Outlook(tree) is {OnOrder:0,Units:1} ahead&&ahead.Next==day+3&&  // ↳ Verknüpft die Teilausdrücke mit ==
               v.QuoteBasket([new("pea",24)]).Block=="Erst die bezahlte Bestellung abholen."&&  // ↳ Verknüpft die Teilausdrücke mit ==
               v.SupplyBoard().Single(r=>r.Supplier.Key=="baumschule") is {OnOrder:0,Status:"liefert in 3 Tagen"} nursery&&nursery.Next==day+3,"Ausblick am Tag des Kaufs");  // ↳ Ruft v.SupplyBoard().Single auf
+        Check(v.PlanShelf(tree,3) is {Available:1,Shortfall:1,Delivery:{Missing:3,OnOrder:0,Tonight:1,Later:2,Units:1}},"Drei Bäume fehlen vor der Bestellung");  // ↳ Ein freier und ein erwarteter Baum reichen für drei noch nicht aus.
         var start=ValleyStore.Encode(v);  // ↳ Initialisiert start mit ValleyStore.Encode(v)
         // Seed and compost are back the next morning. Jars, lamp and herb take two days, a tree three.
         Accept(v.Finish());v=Reload(v);  // ↳ Prüft den Erfolg von v.Finish()
@@ -762,6 +783,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
               v.OnTheRoad.Select(s=>(s.Key,s.Units,s.Due)).SequenceEqual(new[]{jar,"lamp",herb}.Order(StringComparer.Ordinal).Select(key=>(key,1,day+2)).Append((tree,1,day+3)))&&  // ↳ Ruft SequenceEqual auf
               v.RestockNote(jar)=="Nachschub morgen früh · 1 Stück."&&v.RestockNote(tree)=="Nachschub übermorgen · 1 Stück."&&v.RestockNote("pea")==""&&  // ↳ Verknüpft die Teilausdrücke mit ==
               v.SupplyNews()==null,"Saat über Nacht, Gläser unterwegs");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Check(v.PlanShelf(tree,3) is {Available:1,Shortfall:1,Delivery:{Missing:3,OnOrder:1,Tonight:1,Later:1}},"Ein Baum unterwegs, zwei noch offen");  // ↳ Überprüft die drei disjunkten Teilmengen nach dem Laden.
         Invalid(v,x=>x.S.Retail!.Incoming![0]=x.S.Retail.Incoming[0] with{Due=x.F.Day});  // ↳ Ruft Invalid auf
         Invalid(v,x=>x.S.Retail!.Incoming![^1]=x.S.Retail.Incoming[^1] with{Due=x.F.Day+Valley.MaxSupplyDelay+1});  // ↳ Ruft Invalid auf
         Invalid(v,x=>x.S.Retail!.Incoming![0]=x.S.Retail.Incoming[0] with{Units=0});  // ↳ Ruft Invalid auf
@@ -776,12 +798,20 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
               v.OnTheRoad.Select(s=>(s.Key,s.Units,s.Due)).SequenceEqual([(tree,1,day+3),(tree,1,day+4)])&&  // ↳ Ruft SequenceEqual auf
               v.SupplyBoard().Single(r=>r.Supplier.Key=="baumschule") is {OnOrder:2} row&&row.Next==day+3&&  // ↳ Ruft v.SupplyBoard().Single auf
               v.SupplyBoard().Where(r=>r.Supplier.Key!="baumschule").All(r=>r is {OnOrder:0,Next:0}),"Gläser, Lampe und Kraut nach zwei Tagen");  // ↳ Ruft All auf
+        Check(v.PlanShelf(tree,3) is {Available:1,Shortfall:1,Delivery:{OnOrder:2,Tonight:1,Later:0,Units:1}},"Zwei Bäume zu verschiedenen Terminen");  // ↳ Die erste Ankunft darf die zweite nicht vorwegnehmen.
+        var together=Reload(v);together.F.Forecast="snow";  // ↳ Bringt die beiden laufenden Lieferungen auf denselben Ankunftstag.
+        Check(together.PlanShelf(tree,3) is {Shortfall:0,Delivery:{Units:2,Snow:true}} pair&&pair.Delivery.Next==day+4,"Schnee führt zwei Lieferungen zusammen");  // ↳ Die zusammenfallenden Ankünfte decken nun den Wunsch.
+        Accept(together.Finish());together=Reload(together);  // ↳ Lässt die verschobenen Wagen tatsächlich im Lieferbuch zusammenlaufen.
+        Check(together.OnTheRoad.Contains(new Inbound(tree,2,day+4)),"Beide Bäume auf einer Anfahrt nach Schnee");  // ↳ Vergleicht die Vorausschau mit der gebündelten Bestellung.
         // Three trees were sold. One is ordered each night, so two loads at most are on the road.
         Accept(v.Finish());v=Reload(v);  // ↳ Prüft den Erfolg von v.Finish()
         Check(v.OnShelf(tree)==2&&v.OnOrder(tree)==2&&v.Arrivals().Select(a=>a.Day).SequenceEqual([day+4,day+5]),"erster Baum nach drei Tagen");  // ↳ Prüft „erster Baum nach drei Tagen“
+        Check(v.PlanShelf(tree,3) is {Available:2,Shortfall:0,Delivery:{Missing:2,OnOrder:2,Tonight:0,Later:0}},"Erster Baum eingetroffen");  // ↳ Vom nächsten Termin an reicht der Bestand voraussichtlich aus.
         Accept(v.Finish());Accept(v.Finish());v=Reload(v);  // ↳ Prüft den Erfolg von v.Finish()
         Check(v.OnShelf(tree)==4&&v.OnTheRoad.Count==0&&v.S.Retail!.Incoming==null&&  // ↳ Prüft „Händler zahlt bei Lieferung“
               v.S.Retail.Capital==240+income-wares.Sum(key=>Wholesale(key)*(key==tree?3:1))&&v.RestockNote(tree)=="","Händler zahlt bei Lieferung");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Check(v.PlanShelf(tree,3) is {Available:4,Delivery.Missing:0,Shortfall:null},"Kein weiterer Nachschub");  // ↳ Das aufgefüllte Regal meldet keinen erfundenen Liefertermin.
+        Console.WriteLine("OK REGAL UND NACHSCHUB · drei Bäume über fünf Nächte, erste Teilmenge, zwei Ankünfte bei Schnee zusammen, nach Laden vollständig aufgefüllt");  // ↳ Kennzeichnet die tatsächlich durchlaufene Nachbestellung.
         // Snow in the forecast: nothing arrives the next morning, everything comes a day later.
         var white=ValleyStore.Decode(start);  // ↳ Initialisiert white mit ValleyStore.Decode(start)
         white.F.Forecast="snow";  // ↳ Setzt white.F.Forecast auf "snow"
@@ -819,6 +849,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
               s.SupplyNews()==$"Lieferengpass bis Tag {hole.Until} · Der Baustoffhandel ({range}) liefert nicht. Was im Regal steht, bleibt zu kaufen."&&  // ↳ Verknüpft die Teilausdrücke mit ==
               s.RestockNote("lamp")==$"Lieferengpass bis Tag {hole.Until} · Nachschub übermorgen."&&  // ↳ Verknüpft die Teilausdrücke mit ==
               s.SupplyBoard().Single(r=>r.Supplier.Key=="bau") is {Status:var status,OnOrder:1}&&status==$"Engpass bis Tag {hole.Until}","Lampe wartet im Engpass");  // ↳ Ruft s.SupplyBoard().Single auf
+        Check(s.PlanShelf("lamp",12) is {Shortfall:0,Delivery:{OnOrder:1,Tonight:0}} lampPlan&&lampPlan.Delivery.Next==hole.Until+1,"Offene Lampe im Engpass");  // ↳ Ein ausstehender Bausatz wird bei Verzögerung nicht doppelt bestellt.
         Accept(s.Finish());s=Reload(s);  // ↳ Prüft den Erfolg von s.Finish()
         Check(s.F.Day==hole.Until&&s.OnShelf(tree)==4&&s.OnShelf("lamp")==11&&s.OnOrder("lamp")==1&&s.SupplyNews()==null&&  // ↳ Prüft „Baum kommt trotz Engpass“
               s.RestockNote("lamp")==$"Lieferengpass bis Tag {hole.Until} · Nachschub morgen früh.","Baum kommt trotz Engpass");  // ↳ Verknüpft die Teilausdrücke mit ==
@@ -976,6 +1007,9 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
               both.BargainBoard().Count(line=>line.StartsWith(sale.Supplier.Name,StringComparison.Ordinal))==(small.Kinds.Except(sale.Kinds).Any()?2:1)&&  // ↳ Verknüpft die Teilausdrücke mit ==
               both.SupplyBoard().Single(r=>r.Supplier==sale.Supplier) is {Deal:{Clearance:true}} shown&&shown.Status==$"Saisonschluss {Valley.ClearancePercent} %",  // ↳ Ruft Single auf
               "Saisonschluss vor Angebot");  // ↳ Übergibt "Saisonschluss vor Angebot"
+        var clearance=Reload(both);clearance.F.Money=500;  // ↳ Nutzt die wirkliche Abverkaufsfrist einer saisonalen Pflanze.
+        Accept(clearance.Checkout(clearance.QuoteBasket([new(plant,1)])));  // ↳ Erzeugt eine echte Lücke noch während des Angebots.
+        Check(clearance.PlanShelf(plant,1) is {InSeason:true,NextInSeason:false,OfferEnds:true,Shortfall:1},"Angebot und Saison enden vor der Lieferung");  // ↳ Ein aufgefülltes Regal bedeutet außerhalb der Saison keine Kaufmöglichkeit.
         while(both.F.Day<=sale.Until)Accept(both.Finish());  // ↳ Wiederholt den Block, solange both.F.Day<=sale.Until
         Check(!both.InSeason(plant)&&both.Off(plant)==0&&both.Bargains.All(b=>!b.Clearance),"nach dem Saisonschluss außerhalb der Saison");  // ↳ Prüft „nach dem Saisonschluss außerhalb der Saison“
         Console.WriteLine($"OK ANGEBOTE · {windows} Angebotsfenster in sechs Kalendern, Saisonschluss von Baumschule und Staudengärtnerei · {percent} % auf Kompost von Tag {deal15.From} bis {deal15.Until}, alter Preis an der Kasse abgewiesen, Beleg nach dem Angebot gültig · Mengenrabatt und {seedDays.Percent} % auf Saat an der Kasse · {village.S.People[visit.Who].Name} zahlt den Angebotspreis · an Tag {meet} gilt {sale.Percent} % Saisonschluss vor {small.Percent} % Angebot");  // ↳ Gibt $"OK ANGEBOTE · {windows}… aus
@@ -1054,6 +1088,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         decimal wholesale=Euro.Round(v.ListPrice("pea",1)*.65m)*30;  // ↳ Initialisiert wholesale mit Euro.Round(v.ListPrice("pea",1)*.65m)*30
         Check(bill is {Block:"",InHall:true}&&bill.Lines.Single()==new ReceiptLine("pea",30,seedPrice)&&bill.Cost==seedPrice&&  // ↳ Prüft „Beleg der Vorbestellung gilt nur an der Ausgabe“
               !v.Checkout(bill).Ok&&!v.PayAtTill(bill).Ok&&v.F.Money==money,"Beleg der Vorbestellung gilt nur an der Ausgabe");  // ↳ Ergänzt die Argumente von Check
+        Check(v.PlanSeed("pea",0,32) is {Preordered:30,Ordered:0,Missing:2},"Abholbereite Saat mit freier Saat verwechselt");  // ↳ Prüft den Restbedarf vor der Zahlung.
         var paid=v.PayPreorders(bill);  // ↳ Initialisiert paid mit v.PayPreorders(bill)
         Check(paid.Ok&&paid.Message==$"Bezahlt · −{Euro.Show(seedPrice)} · 30 Stück warten an der Ausgabe."&&v.F.Money==money-seedPrice&&  // ↳ Prüft „bezahlt, ohne das Regal zu berühren“
               v.PendingPurchase is {InHall:true,FromShop:true} order&&order.Day==day+1&&order.Lines.Single()==new ReceiptLine("pea",30,seedPrice)&&  // ↳ Ergänzt die Argumente von Check
@@ -1061,9 +1096,12 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
               v.S.Retail.Capital==RetailLedger.InitialCash+seedPrice-wholesale&&v.OnShelf("pea")==24&&v.OnTheRoad.Count==0&&  // ↳ Verknüpft die Teilausdrücke mit ==
               v.Preorders.Count==2&&v.PreorderOf("pea")==null&&v.S.Retail.LastSlip!.Lines.Single().Units==30&&  // ↳ Verknüpft die Teilausdrücke mit ==
               !v.PayPreorders(bill).Ok,"bezahlt, ohne das Regal zu berühren");  // ↳ Ergänzt die Argumente von Check
+        Check(v.PlanShelf("pea",30) is {Free:24,Delivery.Missing:0,Shortfall:null},"Vorbestellung löst keine Regalbestellung aus");  // ↳ Die gesonderte Ausgabe beeinflusst den Regalbedarf auch nach dem Bezahlen nicht.
         v=Reload(v);  // ↳ Setzt v auf Reload(v)
+        Check(v.PlanSeed("pea",0,32) is {Preordered:0,Ordered:30,Missing:2},"Bezahlte Vorbestellung doppelt gezählt");  // ↳ Die Ausgabe übernimmt die Ware genau einmal.
         int seeds=v.F.Seeds["pea"];  // ↳ Initialisiert seeds mit v.F.Seeds["pea"]
         Accept(v.CollectGoods());Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.CollectGoods()
+        Check(v.PlanSeed("pea",0,32) is {Preordered:0,Ordered:0,Free:30,Missing:2},"Abgeschlossene Vorbestellung blieb offen");  // ↳ Nach der Abholung ist alles am Hof.
         Check(v.F.Day==day+1&&v.PendingPurchase==null&&v.F.Seeds["pea"]==seeds+30&&v.S.Retail!.Shelves["pea"].Received==30&&v.OnShelf("pea")==24,"dreißig Saatportionen abgeholt");  // ↳ Prüft „dreißig Saatportionen abgeholt“
         // Herbs after two days, shrubs after three. Both go on one receipt and into one barrow.
         Accept(v.Finish());v=Reload(v);  // ↳ Prüft den Erfolg von v.Finish()
@@ -1317,6 +1355,10 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Check(v.QuoteReturn([new(jar,1)]).Block==$"{Name(jar)} · kein Beleg aus den letzten 3 Tagen.","Gläser ohne Beleg");  // ↳ Prüft „Gläser ohne Beleg“
         Accept(v.Checkout(v.QuoteBasket([new(jar,6)])));Accept(v.CollectGoods());Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.Checkout(v.QuoteBasket([new…
         Check(v.Packs.Bought[jar]==6&&v.Packs.Paid==six&&six<6*v.ListPrice(jar,1),"sechs Gläser mit Mengenrabatt");  // ↳ Prüft „sechs Gläser mit Mengenrabatt“
+        var partial=Reload(v);Accept(partial.Finish());partial=Reload(partial);  // ↳ Lässt sechs Gläser zur Nachlieferung aufbrechen.
+        Check(partial.PlanShelf(jar,24) is {Free:18,Delivery.OnOrder:6},"Sechs Gläser unterwegs");  // ↳ Prüft den Zustand vor der Rückgabe.
+        Accept(partial.StartReturn(partial.QuoteReturn([new(jar,2)])));Drain(partial);partial=Reload(partial);  // ↳ Bringt zwei Gläser tatsächlich zum Markt zurück.
+        Check(partial.PlanShelf(jar,24) is {Free:20,Delivery:{OnOrder:4,Units:4,Tonight:0,Later:0},Shortfall:0},"Rückgabe kürzt Anfahrt auf vier Gläser");  // ↳ Der Händler füllt nur noch die verbleibende Lücke.
         Accept(v.StartReturn(v.QuoteReturn([new(jar,2)])));Drain(v);v=Reload(v);  // ↳ Prüft den Erfolg von v.StartReturn(v.QuoteReturn([new…
         EnterpriseTests.Audit(v,paidIn);  // ↳ Ruft EnterpriseTests.Audit auf
         Check(v.Packs.Bought[jar]==4&&v.Packs.Paid==v.ListPrice(jar,4)&&v.F.Money==money-v.ListPrice(jar,4)&&v.Packs.Stored==4,"zwei Gläser zurück, Rabatt entfällt");  // ↳ Prüft „zwei Gläser zurück, Rabatt entfällt“

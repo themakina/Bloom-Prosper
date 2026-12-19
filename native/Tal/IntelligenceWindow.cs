@@ -50,7 +50,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Fehlerbehandlung
     }  // ↳ Ende von SaveDevice
     double lastTime,lastCpu,loadCpu;  // ↳ Legt lastTime, lastCpu, loadCpu vom Typ double an
+    Task<MindAnswer> AskForWindow(BloomTicket ticket,CancellationToken stop,ModelTiming? timing=null)=>  // ↳ Bündelt die fünf Fensteranfragen ohne ihre Freigaben oder Abholfristen zu verändern
+        V.Brain.AskLocal(ticket,Device,LocalLoad(),stop,probeService,timing);  // ↳ Nur eine ausdrücklich eingerichtete Probe ersetzt den regulären lokalen Dienst
     MachineLoad LocalLoad(){  // ↳ Definiert LocalLoad mit Rückgabetyp MachineLoad
+        if(probeLoad is {} controlled)return controlled;  // ↳ Prüft die vorgegebene Last im gesamten Testfenster einschließlich der Verhandlung
         if(OperatingSystem.IsBrowser())return new(1,0);  // ↳ Liefert eine neue Instanz mit (1,0), falls OperatingSystem.IsBrowser()
         using var self=Process.GetCurrentProcess();  // ↳ Initialisiert self mit Process.GetCurrentProcess()
         double now=Time.GetTicksMsec()*.001,cpu=self.TotalProcessorTime.TotalSeconds;  // ↳ Legt now, cpu vom Typ double an
@@ -64,7 +67,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     MachineLoad gateLoad;  // ↳ Legt gateLoad vom Typ MachineLoad an
     string GateNote(bool fresh=false){  // ↳ Definiert GateNote mit Rückgabetyp string
         double now=Time.GetTicksMsec()*.001;  // ↳ Initialisiert now mit Time.GetTicksMsec()*.001
-        if(fresh||gateAt<0||now-gateAt>=1){gateAt=now;gateLoad=probeLoad??LocalLoad();}  // ↳ Führt den Zweig aus, wenn fresh||gateAt<0||now-gateAt>=1
+        if(fresh||gateAt<0||now-gateAt>=1){gateAt=now;gateLoad=LocalLoad();}  // ↳ Führt den Zweig aus, wenn fresh||gateAt<0||now-gateAt>=1
         string limit=gateLoad.Limit(Device);  // ↳ Initialisiert limit mit gateLoad.Limit(Device)
         if(limit!="")return "Jetzt gesperrt   ·   "+limit;  // ↳ Liefert "Jetzt gesperrt · "+limit, falls limit!=""
         string spare=gateLoad.SpareMb>=10240?$"{gateLoad.SpareMb/1024} GiB":$"{gateLoad.SpareMb} MiB";  // ↳ Initialisiert spare mit je nach gateLoad.SpareMb>=10240 entweder $"{gateLoad… oder $"{gateLoad…
