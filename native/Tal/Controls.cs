@@ -22,7 +22,6 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal void DismissEdit(){GetViewport().GuiReleaseFocus();}  // ↳ Definiert die Aktion DismissEdit
 
     internal void OnMenuChanged(){  // ↳ Definiert die Aktion OnMenuChanged.
-        editingPlant=0;  // ↳ Verlässt die Pflanzkarte ohne eine unbestätigte Änderung zu buchen.
         cookingList.Clear();showCookingList=false;  // ↳ Ein neuer Küchenbesuch beginnt ohne alte Rezeptwünsche.
         if(Examining)CloseSheet();CloseList();watching=0;watchLife=0;ClearSeats();CloseMind();soundOpen=false;detailReturn=null;materialSite=0;checkedRecipe="";planningSeed=false;shopping=false;waterBook=false;ResetJourney();ResetReview();ResetStaff();lakePrompt=false;garden=null;morning=null;settingsCamera=false;askFor=null;compareAt=0;stallSignature=null;purchaseCount=1;stamp=default;ClearCursor();  // ↳ Schließt die vorigen Hilfen, verwirft Auswahlen und stellt den Zeiger zurück.
     }  // ↳ Ende von OnMenuChanged

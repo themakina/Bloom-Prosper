@@ -291,8 +291,6 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             int mask=b.Form!=null?0:b.Grows?Architecture.BedEdges(b,bedSurface):LinkMask(b,lanes);  // ↳ Initialisiert mask mit je nach b.Form!=null entweder 0 oder b.Grows?Architect…
             string key=$"{(b.Kind=="hut"?v.Bin==null?0:v.Bin.Ready?3:v.Bin.Running?2:1:0)}:{(b.Kind=="pond"&&v.PoolAt(b.Id)?.Reeds==true)}:{b.Extension}:{b.ExtraRows}:{b.Skew}:{b.Pivot}:{b.Pavers}:{b.Arc}:{b.Raised}:{mask}:{(b.Kind is "wood" or "apple" or "pot"?v.F.Season:0)}:{b.Cultivar}:{orchard?.Stage}:{orchard?.Fruit}:{b.At}:{b.Dir}:{bed?.Crop}:{bed?.Density}:{stage}:{bed?.Weed}:{stock}:{(b.Id==sale?.Id?sale.K:"")}";  // ↳ Ergänzt Refresh um string…
             if(b.Form!=null)key+=$":{b.Form.Slice}:{b.Form.Area}";  // ↳ Ergänzt key um $":{b.Form.Slice}:{b.Form…, falls b.Form!=null
-            var offsets=bed==null?null:v.History(bed)?.Positions;  // ↳ Ermittelt offsets für Refresh.
-            if(offsets!=null)key+=":w"+string.Join(":",offsets.Select(p=>$"{p.Key},{p.Value.East},{p.Value.South}"));  // ↳ Erneuert nach einer Verschiebung nur das betroffene Beet.
             if(orchard!=null)key+=$":{rings}:{cut}";  // ↳ Ergänzt key um $":{rings}:{cut}", falls orchard!=null
             if(b.Kind=="yard"){  // ↳ Führt den Zweig aus, wenn b.Kind=="yard"
                 var plan=v.ConstructionPlan(b);  // ↳ Initialisiert plan mit v.ConstructionPlan(b)
@@ -340,9 +338,8 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             if(b.Kind is "wood" or "apple")TreeQuality(model);  // ↳ Ruft TreeQuality mit model auf, falls b.Kind is "wood" or "apple"
             if(bed!=null){  // ↳ Führt den Zweig aus, wenn bed!=null
                 int variant=Crops.Variant(v.S.Seed,b.At);  // ↳ Initialisiert variant mit Crops.Variant(v.S.Seed,b.At)
-                Vector2[]? points=offsets==null?null:v.PlantPlaces(bed).Select(p=>new Vector2(p.X,p.Y).Rotated(-b.Degrees*Mathf.Pi/180)).ToArray();  // ↳ Rechnet die Kartenpunkte in die Achsen des gedrehten Modells um.
-                var crop=b.Form is {} form?Crops.PlantedOutline(form,bed.Crop,stage,bed.Weed,variant,bed.Density,b.Raised,points):  // ↳ Ermittelt crop für Refresh.
-                    Crops.PlantedModel(bed.Crop,stage,false,bed.Weed,variant,bed.Density,b.Kind=="glass",points);  // ↳ Gibt bei beiden Beetformen dieselben Plätze an die Geometrie weiter.
+                var crop=b.Form is {} form?Crops.FreeBed(form,bed.Crop,stage,bed.Weed,variant,bed.Density,b.Raised):  // ↳ Initialisiert crop mit je nach b.Form is {} form entweder Crops.FreeBed… oder Crops.Model(bed…
+                    Crops.Model(bed.Crop,stage,false,bed.Weed,variant,bed.Density,b.Kind=="glass");  // ↳ Ruft Crops.Model auf
                 model.AddChild(crop);  // ↳ Hängt crop in den Szenenbaum ein
                 if(b.Form==null)Architecture.EdgeBoards(crop,mask,variant,b.Raised);  // ↳ Ruft Architecture.EdgeBoards auf, falls b.Form==null
                 var soil=crop.GetNode<MeshInstance3D>("Krume");  // ↳ Initialisiert soil mit crop.GetNode<MeshInstance3D>("Krume")
