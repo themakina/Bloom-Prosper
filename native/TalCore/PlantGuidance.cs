@@ -71,8 +71,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             Nature.Damage==0?" Zusätzliche Ernteschäden sind ausgeschaltet.":" Derzeit kein zusätzlicher Mengenabzug.";  // ↳ Verknüpft die Teilausdrücke mit ==
         string consequence=history.Delayed?"Der letzte Wachstumstag ist ausgefallen.":"Neue Blätter können sich erholen. Narben bleiben.";  // ↳ Initialisiert consequence mit je nach history.Delayed entweder "Der letzte… oder "Neue Blätter…
         string title=Content.Goods[t.Crop].Name+" · "+symptoms+" am Beet "+t.Id;  // ↳ Initialisiert title mit Content.Goods[t.Crop].Name+" · "+symptoms…
-        string cause=$"Stress {history.Stress} von 100. "+PlantGuidance.Diagnosis(a.Causes,history);  // ↳ Initialisiert cause mit $"Stress {history.Stress} von 100. "…
-        var advice=ConsultBed(t.Id)!;  // ↳ Verwendet den aktuellen Auftrag und seine tatsächlichen Sperren auch bei mehreren Befunden
+        var advice=ConsultBed(t.Id)!;  // ↳ Prüft die Behandlung vor dem Formulieren der Ursache.
+        string diagnosis=advice.Missing>0&&!advice.CanPour?"Trockenstress. "+advice.Next:PlantGuidance.Diagnosis(a.Causes,history);  // ↳ Vermeidet die pauschale Gießaufforderung bei belegtem Beet oder fehlenden Mitteln.
+        string cause=$"Stress {history.Stress} von 100. "+diagnosis;  // ↳ Zeigt den aktuellen Messwert zusammen mit der passenden Einordnung.
         string action=advice.Missing>0?advice.CanPour?advice.Next:advice.Block:  // ↳ Vorrang für die Wasserhilfe vor der Blattpflege
             advice.FollowUp is {Block.Length:>0} blocked?blocked.Block:  // ↳ Zeigt fehlende Mittel oder laufende Arbeit statt eines unerreichbaren Auftrags
             advice.FollowUp!=null?advice.Next:  // ↳ Nennt dieselbe Einzelmaßnahme wie am Beet

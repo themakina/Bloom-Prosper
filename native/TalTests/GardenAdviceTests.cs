@@ -103,6 +103,7 @@ static class GardenAdviceTests  // ↳ Definiert die Klasse GardenAdviceTests
         Check(v.Engage(key,Contract.Aushilfe).Ok&&v.SetDuties(key,0,false).Ok&&v.BookShift(key,v.F.Day,300,180).Ok,"Schicht ohne Automatik");  // ↳ Verhindert eine selbstständige Auftragswahl.
         for(int i=0;i<200&&!v.Employee(key)!.OnDuty;i++)v.Advance(1/Valley.ClockRate);  // ↳ Wartet in Spielminuten auf die Schicht.
         int first=v.F.Tiles[0].Id;  // ↳ Unterscheidet das schon vergebene Ziel von einem weiteren trockenen Beet.
+        v.History(v.F.Tiles[0])!.Stress=65;  // ↳ Macht das erste Beet zum dringenden Fall für den Hofrat.
         var draft=v.ConsultBed(first)!;  // ↳ Merkt sich den ursprünglich freien Gießvorschlag.
         Check(draft.CanPour&&v.AssignStaff(key,"water",first).Ok,"Gießauftrag vergeben");  // ↳ Belegt Ziel und Kanne über den regulären Auftrag.
         Check(!v.ConfirmPour(draft).Ok,"Veraltete Wassergabe abweisen");  // ↳ Die ursprüngliche Freigabe gilt nicht mehr.
@@ -116,7 +117,24 @@ static class GardenAdviceTests  // ↳ Definiert die Klasse GardenAdviceTests
                 "Widersprüchliche Gießempfehlung trotz Sperre · "+a.Next);  // ↳ Zeigt im Fehlerfall den tatsächlich angezeigten Rat.
             Check(v.Brain.Prepare(new("botany.bed",0,bed.Id))!.State.Options.All(x=>x.Id!="water")&&!v.ConfirmPour(a).Ok,"Keine zweite Gabe");  // ↳ Weder Modellauswahl noch manuelle Bestätigung umgehen die Sperre.
         }  // ↳ Ende der beiden Belegungen.
+        var care=v.Counsel().Single(x=>x.Topic=="nature");  // ↳ Vergleicht den dringenden Hinweis mit der allgemeinen Wasserhilfe.
+        var water=v.Counsel().Single(x=>x.Topic=="water");  // ↳ Ermittelt den zweiten Rat, während die Kanne belegt ist.
+        int second=v.F.Tiles[1].Id;  // ↳ Das nächste trockene Beet hat noch keinen eigenen Auftrag.
+        Check(care.Site==first&&care.Action==v.ConsultBed(first)!.Block&&!care.Cause.Contains("gießen")&&  // ↳ Eine gesperrte Behandlung darf auch in der Ursachenzeile keine Aufforderung enthalten.
+            water.Site==second&&water.Action==v.ConsultBed(second)!.Block,"Hofrat wiederholt gesperrte Gießempfehlung");  // ↳ Der allgemeine Hinweis zeigt die tatsächliche Kannensperre für ein anderes Beet.
+        var held=v.Brain.Prepare(new(SituationAdvice.Key,0))!;  // ↳ Hält den bisherigen Rat für die Gegenprobe nach Freigabe fest.
+        Check(held.State.Options.Any(x=>x.Id=="water"&&x.Label.Contains("gesperrt")),"Sperre in der Tagesplanung");  // ↳ Auch die knappe Themenauswahl kennzeichnet den Hinderungsgrund.
         Check(before.SequenceEqual(ValleyStore.Encode(v))&&v.StopStaff(key).Ok,"Auskunft ohne Buchung und Freigabe");  // ↳ Beendet die Reservierung vor der Ausführung.
+        Check(!v.Brain.Validate(held,"water",false).Ok&&v.Counsel().Single(x=>x.Topic=="water").Action==v.ConsultBed(second)!.Next,"Gießrat nach Freigabe");  // ↳ Der alte Hinweis gilt nicht länger und die Gabe ist jetzt möglich.
+        var other=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Prüft die unabhängige Belegung des ersten Ziels bei freier Kanne.
+        other.History(other.F.Tiles[0])!.Stress=0;  // ↳ Kein dringender Pflanzenfall verdrängt das erste Beet in dieser Gegenprobe.
+        other.F.Items["compost"]=1;  // ↳ Ermöglicht einen echten Arbeitsauftrag ohne Wasserverbrauch.
+        Check(other.AssignStaff(key,"feed",first).Ok&&other.Counsel().Single(x=>x.Topic=="water").Site==second&&  // ↳ Das freie Beet hat Vorrang vor dem zum Düngen vergebenen Ziel.
+            other.ConsultBed(second)!.CanPour,"Freies Beet trotz laufender Düngung");  // ↳ Die empfohlene Gießarbeit ist tatsächlich möglich.
+        foreach(var bed in other.F.Tiles.Skip(1))bed.Soil.SetMoisture(65);  // ↳ Nur das bereits vergebene Beet bleibt trocken.
+        var last=other.Counsel().Single(x=>x.Topic=="water");  // ↳ Der verbleibende Bedarf muss trotz Belegung sichtbar bleiben.
+        Check(last.Site==first&&last.Action.Contains("eingeteilt"),"Sperrgrund statt verschwundenem Wasserbedarf");  // ↳ Erklärt die notwendige Freigabe am letzten Ziel.
+        Console.WriteLine("OK HOFRAT GIESSEN · dringender Fall, zweites Beet, Kannensperre nach Laden und neuer Hinweis nach Freigabe");  // ↳ Kennzeichnet die reinen Beratungsschritte.
         var part=v.ConsultBed(first,.7m)!;  // ↳ Wählt nach der Freigabe eine eigene Teilgabe.
         Check(part.CanPour&&v.ConfirmPour(part).Ok&&!v.ConfirmPour(part).Ok,"Genau eine manuelle Gabe");  // ↳ Eine zweite Bestätigung bleibt wirkungslos.
         Drain(v);  // ↳ Wartet auf den Abschluss am Beet.
@@ -140,6 +158,11 @@ static class GardenAdviceTests  // ↳ Definiert die Klasse GardenAdviceTests
         var hint=v.PlantAdvice()!;  // ↳ Vergleicht das nächste Ziel des Hofrats
         Check(dry.CanPour&&Case().Tool=="water"&&hint.Alternative=="water"&&hint.Action.Contains("Gieße")&&hint.Action==dry.Next,  // ↳ Verlangt denselben ersten Schritt in allen drei Beratungen
             "Trockenheit vor Blattpflege · "+hint.Action);  // ↳ Zeigt den widersprüchlichen Rat im Fehlerfall
+        Check(!v.Counsel().Any(x=>x.Topic=="water"),"Ein trockenes Beet erhält nur einen Gießhinweis");  // ↳ Der dringende Pflanzenhinweis deckt die einzige trockene Kultur bereits ab.
+        var hidden=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Prüft die ausgeblendete Pflanzengesundheit auf einem eigenen Hofstand.
+        var guide=hidden.HelpState;  // ↳ Behält die übrigen persönlichen Hilfeschalter bei.
+        hidden.ConfigureGuide(guide with{Library=guide.Shelf with{Understood=["nature"]}});  // ↳ Blendet nur die bereits verstandene Pflanzenhilfe aus.
+        Check(!hidden.Counsel().Any(x=>x.Topic=="nature")&&hidden.Counsel().Single(x=>x.Topic=="water").Site==bed.Id,"Wasserhilfe bleibt einzeln erreichbar");  // ↳ Derselbe Standort darf dann als einziges trockenes Beet erscheinen.
         Check(v.ConfirmPour(dry).Ok,"Wasser zuerst");  // ↳ Bestätigt genau die fehlende Menge
         Drain(v);  // ↳ Wartet auf die ausgeführte Wassergabe
         var care=v.ConsultBed(bed.Id)!;  // ↳ Prüft jetzt den verbleibenden Befall

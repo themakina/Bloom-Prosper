@@ -52,6 +52,21 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         (Bank.Loan is {} loan?$"Nächste Rate an Tag {loan.Due} · {Euro.Show(loan.Next.Total)}.":"Kein laufender Kredit.");  // ↳ Ergänzt die Deklaration von Spending
     public Tile? SaltyBed()=>S.Water.Quality is {} q?F.Tiles.FirstOrDefault(t=>!t.Ready&&  // ↳ SaltyBed liefert je nach S.Water.Quality is {} q entweder F.Tiles.FirstOrDe… oder null
         WaterValues.CropLimit(t.Crop) is {} limit&&q.SoilEc(t.Id)>limit):null;  // ↳ Ruft WaterValues.CropLimit mit t.Crop auf
+    Recommendation? WaterHint(int covered){  // ↳ Sucht einen eigenen Gießhinweis neben dem bereits sichtbaren dringenden Pflanzenfall.
+        Tile? dry=null;  // ↳ Merkt sich bei durchgehend belegten Zielen das erste Beet mit Bedarf.
+        foreach(var bed in F.Tiles){  // ↳ Hält bei gleicher Verfügbarkeit die bisherige Beetreihenfolge ein.
+            if(bed.Id==covered||bed.Crop==""||Game.Wet(bed)||S.Water.Need(bed)<=0)continue;  // ↳ Überspringt das bereits erklärte Ziel und Beete ohne Wasserbedarf.
+            dry??=bed;  // ↳ Auch bei vollständiger Vergabe bleibt der Sperrgrund erreichbar.
+            if(Claimant("water",bed.Id)!="")continue;  // ↳ Bevorzugt ein freies Ziel vor einer bereits geplanten Arbeit.
+            dry=bed;  // ↳ Für dieses Beet ist noch niemand eingeteilt.
+            break;  // ↳ Die vollständige Weg- und Vorratsprüfung genügt einmal für das gewählte Ziel.
+        }  // ↳ Ende der Zielwahl.
+        if(dry==null||ConsultBed(dry.Id) is not {} advice)return null;  // ↳ Ohne weiteren Befund entfällt der doppelte Rat.
+        string title=advice.CanPour?"Wasser für Beet "+dry.Id:"Gießen gesperrt · Beet "+dry.Id;  // ↳ Kennzeichnet ein Hindernis schon in der knappen Tagesauswahl.
+        return new(AdviceGroup.Pflege,1,"water",title,  // ↳ Erhält die bisherige Priorität und das Hilfethema.
+            $"{Content.Goods[dry.Crop].Name} · mindestens {Measures.Show(advice.Missing,Unit.Litre)} bis zur Mindestfeuchte.",  // ↳ Verwendet die Restmenge aus der konkreten Gießvorschau.
+            "Trockenheit kann die Entwicklung bremsen.",advice.CanPour?advice.Next:advice.Block,"work",dry.Id);  // ↳ Zeigt je nach Verfügbarkeit die Pflege oder deren tatsächlichen Sperrgrund.
+    }  // ↳ Ende der Wasserhilfe im Hofrat.
     IEnumerable<Recommendation> Suggestions(decimal? investment){  // ↳ Definiert Suggestions mit Rückgabetyp IEnumerable<Recommendation>
         var night=ForecastNight();  // ↳ Initialisiert night mit ForecastNight()
         if(CreditWarning() is {} bill)  // ↳ Gibt new(AdviceGroup.Geld,0,"bank","Kredit… als nächsten Wert aus, falls CreditWarning() is {} bill
@@ -93,14 +108,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 $"Für {p.Total()-p.Delivered} Stück steht die {(Returning?"Abgabe am Markt":"Entladung")} aus. Tragkraft je Weg bis {LoadLimit} Stück.",effect,  // ↳ Übergibt $"Für {p.Total()-p.Delivered} Stück steht…
                 "Prüfe Gewicht und Volumen. Vergleiche die eigene Fahrt mit einer Schicht für Mira.","basket");  // ↳ Übergibt "Prüfe Gewicht und Volumen. Vergleiche die…
         }  // ↳ Ende von Bedingung PendingPurchase is {} p
-        if(PlantAdvice() is {} plant)yield return plant;  // ↳ Gibt plant als nächsten Wert aus, falls PlantAdvice() is {} plant
+        var plant=HelpState.Shelf.Understood.Contains("nature")?null:PlantAdvice();  // ↳ Ein ausgeblendeter Pflanzenhinweis darf keine Wasserhilfe verdrängen.
+        if(plant!=null)yield return plant;  // ↳ Vorrang für die dringende Belastung mit passender Pflege.
         if(S.Flocks.Any(f=>f.Feed<f.Need||f.Water<f.Need))  // ↳ Gibt new(AdviceGroup.Pflege,1,"coop","Stall… als nächsten Wert aus, falls S.Flocks.Any(f=>f.Feed<f.Need||f.Water<f…
             yield return new(AdviceGroup.Pflege,1,"coop","Stall versorgen","Futter oder Wasser reicht nicht für den Bedarf.",  // ↳ Gibt new(AdviceGroup.Pflege,1,"coop","Stall… als nächsten Wert aus
                 "Die Tiere können nicht vollständig versorgt werden.","Prüfe beide Vorräte und fülle fehlende Mengen nach.","supplies");  // ↳ Übergibt "Die Tiere können nicht vollständig…
-        if(F.Tiles.FirstOrDefault(t=>t.Crop!=""&&!Game.Wet(t)&&S.Water.Need(t)>0) is {} dry)  // ↳ Gibt new(AdviceGroup.Pflege,1,"water","Wasser… als nächsten Wert aus, falls F.Tiles.FirstOrDefault(t=>t.Crop!…
-            yield return new(AdviceGroup.Pflege,1,"water","Wasser für Beet "+dry.Id,  // ↳ Gibt new(AdviceGroup.Pflege,1,"water","Wasser… als nächsten Wert aus
-                $"{Content.Goods[dry.Crop].Name} · mindestens {Measures.Show(Irrigation.Missing(dry),Unit.Litre)} bis zur Mindestfeuchte.",  // ↳ Übergibt $"{Content.Goods[dry.Crop].Name} ·…
-                "Trockenheit kann die Entwicklung bremsen.","Prüfe Regen und laufende Aufträge. Gieße nur die fehlende Menge.","work",dry.Id);  // ↳ Übergibt "Trockenheit kann die Entwicklung bremsen…
+        if(WaterHint(plant?.Site??0) is {} water)yield return water;  // ↳ Ein weiteres trockenes Beet kann einen eigenen Hinweis erhalten.
         foreach(var key in new[]{F.Tiles.Count==0?"garden":F.Tiles.Any(t=>t.Ready)?"harvest":"seed_plan",Stock>0?"dispatch":"shopping_walk",F.Tiles.Count>1?"zones":"camera"}){  // ↳ Verarbeitet jedes key aus new[]{F.Tiles.Count==0?"garden":F.Tiles…
             if(HelpState.Read.Contains(key)||HelpState.Shelf.Opened.Contains(key))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls HelpState.Read.Contains(key)||HelpState…
             var option=Possibilities().First(x=>x.Key==key);  // ↳ Initialisiert option mit Possibilities().First(x=>x.Key==key)
