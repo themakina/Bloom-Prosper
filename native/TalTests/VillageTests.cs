@@ -77,6 +77,18 @@ static class VillageTests  // ↳ Definiert die Klasse VillageTests
             if(minute==1439)Check(walks.Length==0,"Spaziergang kurz vor Mitternacht");  // ↳ Zu dieser Zeit bleiben alle neuen Nachbarn im Haus.
         }
         v.F.Minutes=time;Check(moving&&shopping&&ValleyStore.Encode(v).SequenceEqual(snapshot),"Spaziergang fehlt oder verändert den gespeicherten Hof");  // ↳ Die Darstellung führt keine stillen Käufe aus.
+        var history=Reload(v);  // ↳ Die erste Dreierfolge entstand ausschließlich durch die Bepflanzung.
+        int dayOfEntry=history.S.Settlement!.Progress[0].Day;  // ↳ Dieser Tag verlässt das Haushaltsbuch vor dem längeren Kassenarchiv.
+        while(history.F.Day<dayOfEntry+HouseholdBook.Days)Check(history.Finish().Ok,"Tagesabschluss bis zum Archivwechsel");  // ↳ Mit regulären Abrechnungen die Buchgrenze erreichen.
+        history=Reload(history);  // ↳ Ein unveränderter älterer Zuzug muss weiterhin ladbar sein.
+        var evidence=history.S.Settlement!.Progress;var first=evidence[0];  // ↳ Nur die gemeldeten Hofkäufe werden für die Gegenprobe verändert.
+        Check(first.Trade==0&&history.F.Reports.Single(r=>r.Day==first.Day).Log.Income.Values.Sum()==0,"Kein Umsatz am Wachstumstag");  // ↳ Das Vergleichsergebnis stammt aus der unabhängigen Tageskasse.
+        foreach(decimal wrong in new[]{1m,900m}){  // ↳ Widerspruch zur erhaltenen Einnahme und Überschreitung der vier Geldbörsen prüfen.
+            evidence[0]=first with{Trade=wrong};  // ↳ Ein erfundener Kauf darf auch nach dem Kürzen der Dorfkonten keinen Bestand haben.
+            try{ValleyStore.Encode(history);Check(false,"Erfundener Umsatz im älteren Wachstumsbeleg");}catch(InvalidDataException){}  // ↳ Erwartet die ausdrückliche Ablehnung durch die Speicherprüfung.
+        }  // ↳ Ende der Gegenproben.
+        evidence[0]=first;Reload(history);  // ↳ Derselbe Spielstand bleibt mit dem ursprünglichen Beleg gültig.
+        Console.WriteLine("OK ORTSARCHIV · Umsatz gegen Tageskasse nach Kürzung des Haushaltsbuchs geprüft, 1 und 900 Euro ohne Einnahme abgelehnt");  // ↳ Belegt die Prüfung nach der kürzeren Aufbewahrungsfrist.
         var sale=Valley.Create(263);Stock(sale,"carrot",1);decimal purse=sale.S.People[2].Wallet;  // ↳ Stellt eine verkäufliche Möhre für den ersten Haushalt bereit.
         var order=sale.PlanFreight(new(0,Valley.Village,1,Mask:1));  // ↳ Nutzt den normalen Preis und Bedarf dieser Familie.
         Check(order.CanStart&&order.Value>0&&sale.Send(order).Ok&&sale.Settlement().Trade==0,"Nur ausgelieferte Ware zählt");  // ↳ Die Zusage ist noch kein Hofkauf.

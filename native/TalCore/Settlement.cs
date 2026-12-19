@@ -81,8 +81,9 @@ public sealed partial class Valley  // ↳ Das Wohnviertel verändert weder die 
             var entry=book.Progress[i];  // ↳ Liest den belegten Tagesabschluss.
             if(entry==null||entry.Day<=previous||entry.Day>=today||i%SettlementDays!=0&&entry.Day!=previous+1)return false;  // ↳ Zwischen Häusern sind Pausen möglich, innerhalb einer Folge nicht.
             if(entry.Attraction is <0 or >100 or 5 or 95||entry.Attraction%5!=0)return false;  // ↳ Zehnerbeiträge mit null, einem oder zwei Fünfzehnern ergeben weder 5 noch 95.
-            if(!Euro.Valid(entry.Trade)||entry.Trade>4*(HouseholdBook.Purse+12m+39.50m)||HousingDemand(entry.Attraction,entry.Trade)<SettlementGoal)return false;  // ↳ Verlangt bezahlbare Centbeträge und eine ausreichende Tagesnachfrage.
+            if(!Euro.Valid(entry.Trade)||entry.Trade>4*HouseholdBook.Purse||HousingDemand(entry.Attraction,entry.Trade)<SettlementGoal)return false;  // ↳ Verlangt bezahlbare Centbeträge und eine ausreichende Tagesnachfrage.
             if(entry.Day>today-HouseholdBook.Days&&entry.Trade!=FarmPurchases(state,entry.Day))return false;  // ↳ Vergleicht alle noch verfügbaren Kaufbelege mit den vier Haushaltsbüchern.
+            if(entry.Day<=today-HouseholdBook.Days&&state.Farm.Reports.LastOrDefault(r=>r.Day==entry.Day)?.Log is {} log&&entry.Trade>log.Income.Values.Sum())return false;  // ↳ Nach Ende des Haushaltsbuchs begrenzt die noch belegte Tageseinnahme die Hofkäufe.
             previous=entry.Day;  // ↳ Hält die zeitliche Reihenfolge fest.
         }  // ↳ Ende der Belegprüfung
         return book.Progress.Count%SettlementDays==0||previous==today-1&&start+book.Progress.Count/SettlementDays<book.Zoned;  // ↳ Offene Folgen müssen bis gestern reichen und dürfen nicht gesperrt sein.
