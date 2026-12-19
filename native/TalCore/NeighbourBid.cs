@@ -17,7 +17,14 @@ public sealed class NeighbourBid : IBloomAdapter  // ↳ Definiert die Klasse Ne
         "Kein Zugang"=>"Der Weg zum Stand ist blockiert.",  // ↳ Für "Kein Zugang" gilt "Der Weg zum Stand ist blockiert."
         "Vorrat reicht"=>"Mein Vorrat reicht. Ich brauche höchstens "+b.Units+" Stück.",  // ↳ Für "Vorrat reicht" gilt "Mein Vorrat reicht. Ich brauche höchstens…
         _=>"Für diese Menge habe ich heute kein Budget."};  // ↳ Für _ gilt "Für diese Menge habe ich heute kein…
-    public Snapshot Read(Valley v,Intention i){  // ↳ Definiert Read mit Rückgabetyp Snapshot
+    public Snapshot Read(Valley v,Intention i)=>Quote(v,i,null,null);  // ↳ Ermittelt die Gebote ohne zusätzliche Preiszeilen.
+    public IReadOnlyList<PricePart> Parts(Valley v,Intention i,string option){  // ↳ Erklärt den Gesamtbetrag einer aktuell verfügbaren Verhandlungsoption.
+        if(i.Action!=Key||!v.Policy("market").CanRead)return [];  // ↳ Beachtet die Zuständigkeit und die Leserechte des Handels.
+        List<PricePart> parts=[];  // ↳ Bei Ablehnung oder unbekannter Option bleibt die Liste leer.
+        Quote(v,i,option,parts);  // ↳ Nutzt dieselben Grenzen und Rundungen wie das Gespräch.
+        return parts;  // ↳ Gibt die Preisunterschiede ohne Zusage oder Reservierung zurück.
+    }  // ↳ Ende der Preisvorschau.
+    static Snapshot Quote(Valley v,Intention i,string? explain,List<PricePart>? parts){  // ↳ Berechnet das Gespräch und bei Bedarf den Preisweg einer Option.
         if(!v.Policy("households").CanRead)return Snapshot.Refuse("Haushaltsgespräche sind ausgeschaltet.","Unter Bloom Intelligence → Haushalte einschalten.");  // ↳ Liefert Snapshot.Refuse("Haushaltsgespräche sind…, falls !v.Policy("households").CanRead
         if(i.Actor is <2 or >5||i.Item==null||!Valley.Produce(i.Item)||i.Grade is <0 or >2||i.Count is <1 or >24||  // ↳ Liefert Snapshot.Refuse("Anfrage ungültig.","Ware,…, falls i.Actor is <2 or >5||i.Item=…
             !Euro.Valid(i.Ask)||i.Round is <0 or >2||!Euro.Valid(i.Previous)||i.Round==0&&i.Previous!=0||  // ↳ Ergänzt die Bedingung i.Actor is <2 or >5||i.Item==null||!Valley…
@@ -38,22 +45,31 @@ public sealed class NeighbourBid : IBloomAdapter  // ↳ Definiert die Klasse Ne
         int step=v.Policy("market").Strength;  // ↳ Initialisiert step mit v.Policy("market").Strength
         var max=bid.Limit;  // ↳ Initialisiert max mit bid.Limit
         var limit=i.Ask>0?Math.Min(i.Ask,max):max;  // ↳ Initialisiert limit mit je nach i.Ask>0 entweder Math.Min(i.Ask… oder max
-        decimal Price(int delta){  // ↳ Definiert die lokale Funktion Price
+        (decimal Offer,decimal Unit) Price(int delta){  // ↳ Behält das abgerundete Gebot vor Anwendung der Verhandlungsgrenzen.
             int discount=Math.Clamp(caution+delta-trust*step/2-i.Round*(2+step)-(bid.Likes>0?2:0),0,28);  // ↳ Initialisiert discount mit den begrenzten Wert aus (caution+delta-trust*step/2-i.Round*(2…
             decimal offer=Math.Max(.01m,Floor(max*(100-discount)/100));  // ↳ Initialisiert offer mit den größeren Wert aus (.01m,Floor(max*(100-discount)/100))
-            return Math.Min(limit,Math.Max(i.Previous,offer));  // ↳ Liefert den kleineren Wert aus (limit,Math.Max(i.Previous,offer))
-        }  // ↳ Ende von Price
-        List<OptionNote> choices=[];  // ↳ Initialisiert choices mit []
-        void Offer(string key,decimal unit){  // ↳ Definiert die lokale Funktion Offer
+            return (offer,Math.Min(limit,Math.Max(i.Previous,offer)));  // ↳ Achtet zuerst das frühere Gebot und zuletzt den niedrigeren Wunsch- oder Höchstpreis.
+        }  // ↳ Ende der Stückpreisberechnung.
+        List<OptionNote> choices=[];  // ↳ Sammelt nur unterschiedliche Stückpreise.
+        void Offer(string key,(decimal Offer,decimal Unit) price){  // ↳ Fügt eine wählbare Variante hinzu.
+            decimal unit=price.Unit;  // ↳ Der endgültige Stückpreis gilt für die gesamte Menge.
             if(choices.Any(x=>x.Unit==unit))return;  // ↳ Beendet den Aufruf, falls choices.Any(x=>x.Unit==unit)
             choices.Add(new(key,unit==i.Ask?"Einverstanden":"Gegenangebot",unit,unit*i.Count,deal.Minutes,deal.Metres));  // ↳ Ergänzt new(key,unit==i.Ask?"Einverstand… in choices
-        }  // ↳ Ende von Offer
-        if(i.Ask>0&&i.Ask<=Price(0))Offer("match",i.Ask);  // ↳ Ruft Offer auf, falls i.Ask>0&&i.Ask<=Price(0)
-        else{  // ↳ Führt den Alternativzweig aus
-            Offer("middle",Price(0));  // ↳ Ruft Offer auf
-            Offer("careful",Price(4));  // ↳ Ruft Offer auf
-            Offer("limit",Price(-3-step));  // ↳ Ruft Offer auf
-        }  // ↳ Ende von Alternativzweig
+            if(parts==null||key!=explain)return;  // ↳ Schlüsselt nur die gewählte, tatsächlich angebotene Variante auf.
+            parts.AddRange(v.StandBidParts(i.Site,i.Item,i.Grade,i.Count,i.Actor));  // ↳ Übernimmt den vollständigen Weg vom Marktpreis zum Höchstgebot je Stück.
+            if(price.Offer!=max)parts.Add(new("Verhandlungsabschlag",price.Offer-max));  // ↳ Enthält die Abrundung auf volle Cent.
+            decimal held=Math.Max(i.Previous,price.Offer);  // ↳ In weiteren Runden bleibt mindestens das bisherige Gebot bestehen, soweit zulässig.
+            if(held>price.Offer)parts.Add(new("Bisheriges Gebot",held-price.Offer));  // ↳ Zeigt die Anhebung gegenüber dem neuen Gebot.
+            if(unit<held)parts.Add(new(limit<max?"Wunschpreis":"Höchstgebot",unit-held));  // ↳ Zeigt die wirksame Obergrenze.
+            if(i.Count>1)parts.Add(new($"Weitere {i.Count-1} Stück",unit*(i.Count-1)));  // ↳ Ergänzt die restliche Menge zum vereinbarten Stückpreis.
+        }  // ↳ Ende der Gebotsvariante.
+        var middle=Price(0);  // ↳ Verwendet dieselbe Rechnung für die direkte Einigung und den mittleren Vorschlag.
+        if(i.Ask>0&&i.Ask<=middle.Unit)Offer("match",middle);  // ↳ Der akzeptierte Wunschpreis ist bereits als Obergrenze enthalten.
+        else{  // ↳ Stellt die Alternativen zur Wahl.
+            Offer("middle",middle);  // ↳ Beginnt mit dem üblichen Gebot.
+            Offer("careful",Price(4));  // ↳ Berücksichtigt den vorsichtigeren Abschlag.
+            Offer("limit",Price(-3-step));  // ↳ Nähert sich dem Höchstgebot.
+        }  // ↳ Ende der Auswahl.
         string verdict=bid.Likes>0?"Die Ware passt zu meiner Küche.":bid.Supplies>0?"Ich habe davon noch etwas im Haus.":  // ↳ Initialisiert verdict mit je nach bid.Likes>0 entweder "Die Ware passt… oder bid.Supplies>0?"I…
             bid.Fresh<65?"Ich muss die Ware bald verbrauchen.":"Für meinen Vorrat kommt das infrage.";  // ↳ Verknüpft die Teilausdrücke mit <
         string facts=$"{Valley.Occupation(i.Actor)} · {bid.Units} Bedarf · {bid.Supplies} vorrätig · {bid.Fresh} % Frische · {bid.Metres:0.0} m Fußweg";  // ↳ Initialisiert facts mit $"{Valley.Occupation(i.Actor)} · {bid…
