@@ -270,17 +270,31 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(hungry.Feed&&hungry.Soil.N==40&&V.F.Items["compost"]==0&&!dryPlot.Feed,"Nur das gewählte Beet gedüngt");  // ↳ Belegt Verbrauch und Wirkung im Spiel
         LoadWorld(recorded);yield return 0;  // ↳ Kehrt zum unveränderten Prüfhof zurück
         GD.Print("OK KOMPOSTWAHL · Beetwechsel, Sperrgrund, eine Portion und bestätigte Düngung am gewählten Beet");  // ↳ Kennzeichnet den Bediennachweis
-        var openAnswer=new AnswerProbe(System.Environment.CurrentManagedThreadId);  // ↳ Hält eine echte Fensteranfrage mit kontrolliertem Prüfdienst offen
-        Ui.UseProbe(openAnswer,new MachineLoad(.1,4096,512,.1));  // ↳ Verwendet keinen externen Dienst und kein persönliches Geräteprofil
         LoadWorld(Example());World.MorningView(V);  // ↳ Stellt ein Beet mit gültigen Alternativen bereit
         Must(V.ConfigureMind("botany",new(Assistance.Analysis,Permission:Authority.Propose)).Ok,"Analyse für Abbruchprobe");yield return 0;  // ↳ Erlaubt nur eine Empfehlung
         Hit("Feuchte am Beet");yield return 0;  // ↳ Öffnet den direkten Pflanzenrat
+        var answer=new ScriptedMind(_=>"water");  // ↳ Die feste Testantwort kennt weder Spielstand noch private Eingaben
+        Ui.UseProbe(answer,new MachineLoad(0,0));  // ↳ Die erste Anfrage scheitert noch vor der Warteschlange
+        int before=Ui.GardenFinished;  // ↳ Die drei folgenden Anfragen dürfen zusammen nur einen Aufruf auslösen
+        Hit("Lokalen Rat fragen");yield return 0;  // ↳ Fragt im echten Pflanzenfenster ohne Speicherreserve
+        Must(Ui.GardenResult is {Kind:ReplyKind.Budget,Route:"Arbeitsspeicher"} blocked&&blocked.Times==default&&answer.Calls==0,"Lastsperre ohne Dienstzeiten");  // ↳ Ohne Übergabe darf keine Nullmessung entstehen
+        Ui.UseLoad(new(.1,4096,512,.1));  // ↳ Gibt die Testreserve frei
+        Hit("Lokalen Rat fragen");yield return 0;  // ↳ Fordert eine gültige Empfehlung an
+        for(int i=0;i<120&&Ui.WaitingForOpinion;i++)yield return 0;  // ↳ Hält die Eingabeschleife während der Rückfrage frei
+        Must(Ui.GardenResult is {Kind:ReplyKind.Local,Times:{Sent:true,WaitMs:>=0,ServiceMs:>=0}}&&answer.Calls==1,"Dienstzeit im Pflanzenfenster");  // ↳ Beide Messpunkte gehören genau einem Versand
+        for(int i=0;i<2&&!Ui.HasAction("Lokalen Rat fragen");i++)yield return 0;  // ↳ Wartet bis zur Freigabe nach der Belegtanzeige aus dem letzten Bild
+        Hit("Lokalen Rat fragen");yield return 0;  // ↳ Wiederholt dieselbe Frage ohne Hofänderung
+        Must(Ui.GardenFinished==before+3&&Ui.GardenResult is {Kind:ReplyKind.Cached,Route:"Zwischenspeicher"} hit&&hit.Times==default&&answer.Calls==1,"Treffer ohne neuen Versand");  // ↳ Derselbe Dienst darf kein zweites Mal gezählt werden
+        GD.Print("OK GARTENZEIT · Pflanzenrat, Lastsperre, ein Versand mit Warte- und Dienstzeit, ein Treffer ohne Versand");  // ↳ Kennzeichnet die Messung mit kontrollierter Antwort
+        var openAnswer=new AnswerProbe(System.Environment.CurrentManagedThreadId);  // ↳ Hält eine echte Fensteranfrage mit kontrolliertem Prüfdienst offen
+        Ui.UseProbe(openAnswer,new MachineLoad(.1,4096,512,.1));  // ↳ Verwendet keinen externen Dienst und kein persönliches Geräteprofil
         int finished=Ui.GardenFinished;  // ↳ Vergleicht die Anzahl der Endzustände vor und nach dem Laden
         Hit("Lokalen Rat fragen");yield return 0;  // ↳ Setzt einen Beratungsvorgang in Gang
-        Must(Ui.WaitingForOpinion,"Anfrage vor dem Hofwechsel");  // ↳ Verhindert einen Erfolg ohne laufende Anfrage
+        for(int i=0;i<120&&!openAnswer.Started;i++)yield return 0;  // ↳ Wartet gezielt auf die Übergabe an den kontrollierten Anbieter
+        Must(openAnswer.Started&&Ui.WaitingForOpinion,"Anfrage vor dem Hofwechsel");  // ↳ Verhindert einen Erfolg ohne laufende Anfrage
         LoadWorld(recorded);yield return 0;  // ↳ Das Laden nimmt die alte Anfrage zurück
         openAnswer.Choose("history");yield return 0;yield return 0;  // ↳ Eine verspätete Antwort darf im anderen Hof nicht erscheinen
-        Must(!Ui.WaitingForOpinion&&Ui.GardenFinished==finished+1&&Ui.GardenResult is {Kind:ReplyKind.Cancelled,Pick:""}&&!V.Busy,  // ↳ Die alte Anfrage endet genau einmal und ohne Auswahl
+        Must(!Ui.WaitingForOpinion&&Ui.GardenFinished==finished+1&&Ui.GardenResult is {Kind:ReplyKind.Cancelled,Pick:"",Times:{Sent:true,WaitMs:>=0,ServiceMs:null}}&&!V.Busy,  // ↳ Die alte Anfrage endet genau einmal und ohne Auswahl
             "Abbruch beim Laden nur einmal zählen");  // ↳ Nennt die relevante Grenze beim Scheitern
         Ui.EndProbe();  // ↳ Trennt den synthetischen Dienst wieder vom Spiel
         GD.Print("OK HOFABBRUCH · geladener Hof ohne späte Wahl, ein Widerruf und keine zusätzliche Zeitüberschreitung");  // ↳ Belegt den Abbruch im laufenden Spiel
