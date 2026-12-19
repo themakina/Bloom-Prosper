@@ -284,6 +284,10 @@ LOG.update(Bauhilfe='Bauvergleich-Linux')  # ↳ Bindet den Vergleich von Auftra
 PROBE_TYPES.update(Bauhilfe='Spiel')  # ↳ Ordnet Materialprüfung und Soforteinbau der Spielprobe zu.
 EVIDENCE.update(Bauhilfe='Bauplanung und Kühltechnik im Linux-Spiel')  # ↳ Bezeichnet den Umfang des Baulaufs.
 
+LOG.update(Flugprobe='Flugraum-Linux')  # ↳ Bindet den Abstand von Blüten zu Bauflächen an den Lauf mit Zaunbau und Rückbau.
+PROBE_TYPES.update(Flugprobe='Spiel')  # ↳ Ordnet den Vergleich am bepflanzten Beet dem Spielablauf zu.
+EVIDENCE.update(Flugprobe='Flugraum am Beet im Linux-Spiel')  # ↳ Kennzeichnet die Prüfung von Baukanten und Bestäubung.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

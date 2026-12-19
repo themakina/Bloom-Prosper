@@ -241,6 +241,8 @@ fein31|TalCore/Footprint.cs|Tal/SketchChecks.cs|Bauspiel|OK FEINBAU ·|LocationC
 baufrage31|Tal/GuideSheet.cs|Tal/SketchChecks.cs|Bauspiel|OK WERKZEUGHILFE ·|LocationChecks
 
 bienen31|TalCore/WildBees.cs|Tal/AirCargoChecks.cs|Hoflebenspiel|OK WILDBIENEN ·|WildBeeChecks
+
+flugraum31|Tal/LivingAir.cs|Tal/AirCargoChecks.cs|Flugprobe|OK FLUGRAUM ·|FlightChecks
 vergleich31|Tal/FinanceWindow.cs|Tal/EnterpriseChecks.cs|Hoflebenspiel|OK REGELVERGLEICH ·|RepaymentChecks
 
 kochplan31|TalCore/KitchenPlan.cs|Tal/KitchenPlanChecks.cs|Kochspiel|OK KOCHPLAN ·|KitchenPlanChecks
