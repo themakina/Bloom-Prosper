@@ -85,6 +85,7 @@ assert.ok(source.href.startsWith(data.stand.repo+"/blob/"+data.stand.code+"/nati
 fields.list.querySelector("button").onclick();  // ↳ Ruft fields.list.querySelector auf.
 assert.match(fields.list.text,/Nachbarfläche erwerben/);  // ↳ Prüft die Voraussetzung fields.list.text,/Nachbarfläche erwerben/);
 fields.main.onclick();  // ↳ Ruft fields.main.onclick auf.
+assert.ok(fields.list.text.includes("Versionsvergleich "+data.metrics.baseVersion+" · "));  // ↳ Vorherige Statuswerte stammen aus derselben Vergleichsbasis.
 for(const review of new Set(data.main.map(t=>t.review))){  // ↳ Steuert die Schleife mit const review of new…
  set("version",review);  // ↳ Ruft set auf.
  const matches=data.main.filter(t=>t.review===review);  // ↳ Setzt matches auf data.main.filter(t=>t.review===rev…
@@ -92,6 +93,9 @@ for(const review of new Set(data.main.map(t=>t.review))){  // ↳ Steuert die Sc
  assert.match(fields.counter.text,new RegExp("^"+matches.length+" von"));  // ↳ Prüft die Voraussetzung fields.counter.text,new…
 }  // ↳ Ende von search
 fields.change.onclick();  // ↳ Ruft fields.change.onclick auf.
+const baseVersion=data.metrics.baseVersion;  // ↳ Zeigt den Git-Ausgangsstand des Vergleichs auch nach einem Versionswechsel.
+assert.match(baseVersion,/^\d+(?:\.\d+){3}$/);
+assert.ok(fields.hint.text.startsWith(baseVersion+" → "+data.version));
 const firstChange=data.metrics.change[0];  // ↳ Setzt firstChange auf data.metrics.change[0];
 if(firstChange) {  // ↳ Prüft die Bedingung (firstChange)
     const file=firstChange.file || firstChange.oldFile;  // ↳ Setzt file auf firstChange.file ||…
@@ -99,6 +103,13 @@ if(firstChange) {  // ↳ Prüft die Bedingung (firstChange)
     search(path.basename(file));  // ↳ Ruft search auf.
     assert.ok(count()>0);  // ↳ Prüft die Voraussetzung count()>0);
 } else assert.equal(count(),0);  // ↳ Wechselt zum Alternativzweig.
+const oldSymbol=data.metrics.change.find(t=>t.before);
+if(oldSymbol){
+    search(oldSymbol.before);
+    const oldLink=fields.list.querySelector("a",oldSymbol.before);
+    assert.ok(oldLink?.href.startsWith(data.stand.repo+"/blob/"+data.stand.base+"/"));
+    assert.ok(fields.list.querySelector("p",baseVersion));
+}
 fields.groups.onclick();assert.match(fields.counter.text,/187 von 187/);  // ↳ Ruft fields.groups.onclick auf.
 fields.tasks.onclick();assert.equal(count(),10);  // ↳ Ruft fields.tasks.onclick auf.
 assert.ok(data.main.every(t=>t.mind&&t.children.every(c=>c.mind)));  // ↳ Prüft die Voraussetzung data.main.every(t=>t.mind&&t.children.every(c=>c…
