@@ -131,6 +131,7 @@ public sealed class Report  // ↳ Definiert die Klasse Report
     public decimal Plus,Minus,Profit,Money;  // ↳ Legt Plus, Minus, Profit, Money vom Typ decimal an
     public int Health,Xp,Fame,Used,Capacity;  // ↳ Legt Health, Xp, Fame, Used, Capacity vom Typ int an
     public Daybook Log=new();  // ↳ Initialisiert Log mit eine neue Instanz mit ()
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public decimal? RequestBasis;  // ↳ Bewahrt nur an Tagen mit neuer Anfrage den ungerundeten Eröffnungskurs vor der Güte. Alte Abschlüsse bleiben unverändert.
     public Dictionary<string,decimal> Delta=[];  // ↳ Initialisiert Delta mit []
 }  // ↳ Ende von Report
 public sealed class Offer  // ↳ Definiert die Klasse Offer

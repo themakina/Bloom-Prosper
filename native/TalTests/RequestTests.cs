@@ -49,7 +49,7 @@ static class RequestTests  // ↳ Definiert die Klasse RequestTests
             Ok(v.Finish());  // ↳ Ruft Ok mit v.Finish() auf
             if(v.F.World.Open is {} o){  // ↳ Führt den Zweig aus, wenn v.F.World.Open is {} o
                 Check(v.F.Day-previous>=buyer.Cooldown&&o.Reward<=buyer.Budget-paid,"Käuferpause oder Kredit");  // ↳ Prüft „Käuferpause oder Kredit“
-                Check(o.Reward==ValleyDirector.RewardFor(v.Game.Price(o.K),1,1,buyer,count),"Treuepreis");  // ↳ Prüft „Treuepreis“
+                Check(o.Reward==Euro.Round(v.Game.Price(o.K,o.Grade)*(100+buyer.Premium+Math.Min(count,10))/100),"Treuepreis");  // ↳ Vergleicht das echte Gebot mit dem Preis der Güte und dem gedeckelten Treueaufschlag.
                 previous=v.F.Day;paid+=o.Reward;count++;  // ↳ Setzt previous auf v.F.Day
                 Ok(v.Ship(v.RequestQuote()!));Drain(v);  // ↳ Ruft Ok auf
             }  // ↳ Ende von Bedingung v.F.World.Open is {} o

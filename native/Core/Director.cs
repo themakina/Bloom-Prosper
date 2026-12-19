@@ -29,6 +29,9 @@ public sealed class ValleyDirector : IWorldDirector  // ↳ Definiert die Klasse
         long total=(long)price*n*quality*(100+buyer.Premium+Math.Min(relations,10));  // ↳ Initialisiert total mit (long)price*n*quality*(100+buyer.Premium…
         return checked((int)((total+9999)/10000));  // ↳ Liefert checked((int)((total+9999)/10000))
     }  // ↳ Ende von RewardFor
+    public static decimal RewardFor(decimal gradedUnit,int n,Buyer buyer,int relations)=>  // ↳ Verwendet für neue Angebote den Marktpreis der geforderten Güte je Stück.
+        Euro.Round(gradedUnit*(100+buyer.Premium+Math.Min(relations,10))/100)*n;  // ↳ Rundet nach Abnehmer und Beziehung auf Cent, bevor die Stückzahl eingeht.
+    // Frühere Anfragen haben nur den gerundeten Normalpreis im Tagesabschluss. Ihre ursprüngliche Rechnung bleibt zur Prüfung erhalten.
     public static decimal RewardFor(decimal price,int n,int grade,Buyer buyer,int relations){  // ↳ Definiert RewardFor mit Rückgabetyp decimal
         decimal quality=grade switch {0=>.8m,2=>1.35m,_=>1m};  // ↳ Initialisiert quality mit den passenden Fall für grade
         return Euro.Round(price*n*quality*(100+buyer.Premium+Math.Min(relations,10))/100);  // ↳ Liefert den gerundeten Wert aus (price*n*quality*(100+buyer.Premium+Math…
@@ -48,7 +51,7 @@ public sealed class ValleyDirector : IWorldDirector  // ↳ Definiert die Klasse
         foreach(var (id,b) in book.Buyers)  // ↳ Setzt Step fort
             w.Wallet[id]=Math.Min(b.Budget,w.Wallet.GetValueOrDefault(id,b.Budget)+pool);  // ↳ Setzt w.Wallet[id] auf den kleineren Wert aus (b.Budget,w.Wallet.GetValueOrDefault(id,b…
         if(s.Options.Opportunities&&w.Open==null){  // ↳ Führt den Zweig aus, wenn s.Options.Opportunities&&w.Open==null
-            List<(Offer offer,int weight)> options=[];  // ↳ Initialisiert options mit []
+            List<(Offer offer,int weight,decimal? basis)> options=[];  // ↳ Bewahrt für jeden Kandidaten die Kursbasis der Budgetprüfung.
             foreach(var (id,b) in book.Buyers){  // ↳ Setzt Step fort
                 if(s.Day-w.Last.GetValueOrDefault(id,-100)<b.Cooldown){w.Trace.Add($"{b.Name} · Pause");continue;}  // ↳ Führt den Zweig aus, wenn s.Day-w.Last.GetValueOrDefault(id,-100…
                 bool any=false;  // ↳ Initialisiert any mit false
@@ -56,10 +59,11 @@ public sealed class ValleyDirector : IWorldDirector  // ↳ Definiert die Klasse
                     var (n,grade)=game.Deliveries?.SelectBatch(k,b.Limit)??(Math.Min(b.Limit,s.Amount(k)),-1);  // ↳ Setzt var (n,grade) auf game.Deliveries?… oder ersatzweise (Math.Min(b.Limit,s…
                     if(n<1)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls n<1
                     int count=w.Relations.GetValueOrDefault(id);  // ↳ Initialisiert count mit w.Relations.GetValueOrDefault(id)
-                    decimal cost=game.Deliveries==null?RewardFor((int)game.Price(k),n,grade,b,count):RewardFor(game.Price(k),n,grade,b,count);  // ↳ Initialisiert cost mit je nach game.Deliveries==null entweder RewardFor((int… oder RewardFor(game…
+                    decimal? basis=game.Deliveries==null?null:game.MarketBasis(k);  // ↳ Liest die ungerundete Grundlage nur einmal für Angebot und spätere Prüfung.
+                    decimal cost=basis is {} raw?RewardFor(Game.GradedPrice(raw,grade),n,b,count):RewardFor((int)game.Price(k),n,grade,b,count);  // ↳ Prüft das Budget mit dem gesamten Angebot aus gerundeten Stückpreisen.
                     if(w.Wallet[id]<cost){w.Trace.Add($"{b.Name} · Budget reicht nicht für {k}");continue;}  // ↳ Führt den Zweig aus, wenn w.Wallet[id]<cost
                     int weight=b.Weight+Math.Min(3,r.Log.Harvest.GetValueOrDefault(k))+Math.Min(count,3);  // ↳ Initialisiert weight mit b.Weight+Math.Min(3,r.Log.Harvest…
-                    options.Add((new(){Buyer=id,K=k,N=n,Grade=grade,Cents=game.Deliveries!=null,Reward=cost,Until=s.Day+2},weight));  // ↳ Ergänzt (new(){Buyer=id,K=k,N=n,Grade… in options
+                    options.Add((new(){Buyer=id,K=k,N=n,Grade=grade,Cents=basis!=null,Reward=cost,Until=s.Day+2},weight,basis));  // ↳ Hält Anfrage, Losgewicht und Eröffnungskurs zusammen.
                     w.Trace.Add($"{b.Name} · {book.Goods[k].Name} × {n} · Gewicht {weight}");  // ↳ Ergänzt $"{b.Name} · {book.Goods[k]… in w.Trace
                     any=true;  // ↳ Setzt any auf true
                 }  // ↳ Ende von Schleife über b.Wants
@@ -69,9 +73,10 @@ public sealed class ValleyDirector : IWorldDirector  // ↳ Definiert die Klasse
                 int total=options.Sum(p=>p.weight)+4;  // ↳ Initialisiert total mit options.Sum(p=>p.weight)+4
                 int ticket=(int)(Draw(w)*total);  // ↳ Initialisiert ticket mit (int)(Draw(w)*total)
                 w.Trace.Add($"Los {ticket+1} von {total} · 4 Lose ohne Anfrage");  // ↳ Ergänzt $"Los {ticket+1} von {total} · 4… in w.Trace
-                foreach(var (o,weight) in options){  // ↳ Setzt Step fort
+                foreach(var (o,weight,basis) in options){  // ↳ Prüft jedes Los mit seiner Preisgrundlage.
                     ticket-=weight;  // ↳ Zieht weight von ticket ab
                     if(ticket>=0)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls ticket>=0
+                    r.RequestBasis=basis;  // ↳ Übernimmt genau den ungerundeten Kurs des gewählten Angebots in den Tagesabschluss.
                     w.Open=o;o.Id=s.Next++;w.Last[o.Buyer]=s.Day;  // ↳ Setzt w.Open auf o
                     Note(w,$"Tag {s.Day}: {book.Buyers[o.Buyer].Name} fragt nach {book.Goods[o.K].Name}.");  // ↳ Ruft Note auf
                     break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
