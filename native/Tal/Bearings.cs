@@ -53,7 +53,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var q=FinePoint.Split(Mathf.RoundToInt(p.X*100),Mathf.RoundToInt(p.Z*100));  // ↳ Ermittelt q für FineKey.
         return q.Cell.Inside?q:null;  // ↳ Liefert q.Cell.Inside?q:null
     }  // ↳ Ende von FineKey
-    Cell? BuildingHover(Vector2 position){  // ↳ Folgt dem Mauszeiger bis zum Festlegen des Drehpunkts.
+    Cell? BuildingHover(Vector2 position){  // ↳ Liefert das Ziel unter der Maus.
+        if(FineBed)return FineGroundCell(position);  // ↳ Unterteilt nur beim Malen von Beeterde, nie bei der Gebäudeplatzierung.
         if(PrecisePath&&pressWorld&&!Ui.Covered(position)&&FineGround(position) is {} target)return BendTo(target);  // ↳ Aktualisiert die Kurve auch bei Bewegung innerhalb desselben Meters.
         if(!FreeLocation||Anchor!=null||Ui.Covered(position))return ToCell(position);  // ↳ Bestehende Werkzeugauswahl für Raster und feste Anker.
         if(FineGround(position) is not {} q)return null;  // ↳ Prüft die Bedingung (FineGround(position) is not {} q)return null;
@@ -154,11 +155,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(Left+177,349,170,37,"Zurücksetzen",()=>App.BeginMove(existing),size:16);  // ↳ Bietet „Zurücksetzen“ als Aktion an
         T("„Tor ausrichten“ setzt den Zugang an die alte Stelle.",Left,410,Span,15,Fade);  // ↳ Zeichnet den Text „„Tor ausrichten“ setzt den Zugang an die alte Stelle.“
     }  // ↳ Ende von StoreOptions
-    void MarkForm(BedOutline form,Color tint,float opacity,float stroke,bool raised){  // ↳ Definiert die Aktion MarkForm
+    void MarkForm(BedOutline form,Color tint,float opacity,float stroke,bool raised,float? drawHeight=null){  // ↳ Den feinen Bodenstrich direkt unter der Maus zeichnen.
         var points=new Vector2[form.Rim.Count+1];  // ↳ Initialisiert points mit new Vector2[form.Rim.Count+1]
         for(int i=0;i<form.Rim.Count;i++){  // ↳ Wiederholt den Schritt, solange i<form.Rim.Count
             var v=form.Rim[i];  // ↳ Initialisiert v mit form.Rim[i]
-            var at=View.OnGround(new(v.X,raised?Architecture.FieldLift+.13f:.13f,v.Y));  // ↳ Initialisiert at mit View.OnGround(new(v.X,raised?Architecture…
+            var at=View.OnGround(new(v.X,drawHeight??(raised?Architecture.FieldLift+.13f:.13f),v.Y));  // ↳ Andere Umrisse bleiben oberhalb von Pflanzen und Einfassungen sichtbar.
             if(View.Eye.IsPositionBehind(at))return;  // ↳ Beendet den Aufruf, falls View.Eye.IsPositionBehind(at)
             points[i]=View.Eye.UnprojectPosition(at);  // ↳ Setzt points[i] auf View.Eye.UnprojectPosition(at)
         }  // ↳ Ende von Zählschleife

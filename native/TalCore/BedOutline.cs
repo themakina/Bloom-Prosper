@@ -21,7 +21,7 @@ public sealed partial class BedOutline  // ↳ Definiert die Klasse BedOutline
     [JsonIgnore] public double Area {get;}  // ↳ Definiert die Eigenschaft Area vom Typ double
     [JsonIgnore] public Cell Anchor {get;}  // ↳ Definiert die Eigenschaft Anchor vom Typ Cell
     [JsonIgnore] public string Problem {get;}="Ungültige Beetform.";  // ↳ Definiert die Eigenschaft Problem vom Typ string
-    public static bool Individual(PlotStyle style)=>style is PlotStyle.Oval or PlotStyle.Triangle or PlotStyle.Polygon or PlotStyle.Paint;  // ↳ Definiert die Aktion Individual.
+    public static bool Individual(PlotStyle style)=>style is PlotStyle.Oval or PlotStyle.Triangle or PlotStyle.Polygon or PlotStyle.Paint or PlotStyle.FinePaint;  // ↳ Erkennt beide Pinsel als eigene Beetkonturen.
 
     [JsonConstructor]  // ↳ Initialisiert eine Instanz von BedOutline
     public BedOutline(PlotStyle style,Cell[] points,int turn=0,BedSlice? slice=null)  // ↳ Ergänzt die Deklaration von BedOutline
@@ -29,9 +29,22 @@ public sealed partial class BedOutline  // ↳ Definiert die Klasse BedOutline
         Style=style;  // ↳ Setzt Style auf style
         Turn=turn;Slice=slice;  // ↳ Setzt Turn auf turn
         this.points=points?.ToArray()??[];  // ↳ Setzt this.points auf points?.ToArray() oder ersatzweise []
-        if(turn is <0 or >3||!Individual(style)&&style!=PlotStyle.Rectangle||points==null||points.Length is 0 or >1024||points.Any(p=>!p.Inside))return;  // ↳ Beendet den Aufruf, falls turn is <0 or >3||!Individual(style…
-        Vector2[] rim;  // ↳ Legt rim vom Typ Vector2[] an
-        if(style==PlotStyle.Paint){  // ↳ Prüft die Bedingung (style==PlotStyle.Paint)
+        if(turn is <0 or >3||!Individual(style)&&style!=PlotStyle.Rectangle||points==null||points.Length==0)return;  // ↳ Verlangt eine bekannte Form mit Steuerpunkten.
+        bool fine=style==PlotStyle.FinePaint;  // ↳ Nur der angehängte Stil speichert Zehntelmeter statt Meter.
+        if(fine?points.Length>FieldBrush.FineLimit||!points.All(FieldBrush.FineInside):points.Length>1024||points.Any(p=>!p.Inside))return;  // ↳ Legt Kartenrand und Höchstzahl passend zur gespeicherten Einheit aus.
+        Vector2[] rim;  // ↳ Berechnet den sichtbaren Rand stets in Weltmetern.
+        if(fine){  // ↳ Baut die scharfkantige Beetfläche direkt aus den markierten Pixeln auf.
+            if(slice!=null){  // ↳ Teilt auch feine Beete nur an den bestehenden Metergrenzen.
+                Problem="Diese Teilung ergibt getrennte oder zu kleine Flächen.";  // ↳ Sperrt eine ungültige Teilung beim Laden und Planen.
+                if(!slice.Valid)return;  // ↳ Akzeptiert nur gültige Ausschnitte.
+                Outer=new(style,points,turn);  // ↳ Bewahrt die vollständige Pixelmaske für weitere Teilungen und das Vereinen.
+                if(Outer.Problem!="")return;  // ↳ Lässt keinen gültigen Ausschnitt einer ungültigen Ursprungsform zu.
+                points=points.Where(p=>slice.Includes(FieldBrush.Metre(p))).ToArray();  // ↳ Schneidet nur die lokale Berechnung zu, die gespeicherte Maske bleibt vollständig.
+            }  // ↳ Ende der pixelgenauen Teilung.
+            if(points.Length<FieldBrush.MinFinePixels){Problem="Jedes Beet braucht mindestens 0,50 m². Male die Spur größer.";return;}  // ↳ Verlangt mindestens fünfzig Pixel je Beet und Teilfläche.
+            rim=FieldBrush.Rim(points,true);  // ↳ Verbindet die äußeren Pixelkanten ohne Rundung.
+            if(rim.Length<3){Problem="Schließe Löcher im Beet und verbinde die Spur entlang der Kanten.";return;}  // ↳ Verhindert überbrückte Aussparungen und getrennte Teile.
+        }else if(style==PlotStyle.Paint){  // ↳ Lässt die gespeicherten Meterbeete unverändert.
             rim=FieldBrush.Rim(points);  // ↳ Stellt den abgerundeten Rand auch nach Laden und Teilen wieder her.
             if(rim.Length<3)return;  // ↳ Prüft die Bedingung (rim.Length<3)return;
         }else if(style==PlotStyle.Polygon){  // ↳ Wechselt zum Alternativzweig.
@@ -64,7 +77,7 @@ public sealed partial class BedOutline  // ↳ Definiert die Klasse BedOutline
             }  // ↳ Ende von Alternativzweig
         }  // ↳ Ende von Alternativzweig
         double factor=1;  // ↳ Initialisiert factor mit 1
-        if(slice!=null){  // ↳ Führt den Zweig aus, wenn slice!=null
+        if(!fine&&slice!=null){  // ↳ Schneidet nur bisherige Formen am berechneten Rand zu.
             Problem="Diese Teilung ergibt getrennte oder zu kleine Flächen.";  // ↳ Setzt Problem auf "Diese Teilung ergibt getrennte oder zu…
             Outer=new(style,points,turn);  // ↳ Setzt Outer auf eine neue Instanz mit (style,points,turn)
             if(Outer.Problem!=""||!slice.Valid)return;  // ↳ Beendet den Aufruf, falls Outer.Problem!=""||!slice.Valid
@@ -83,10 +96,12 @@ public sealed partial class BedOutline  // ↳ Definiert die Klasse BedOutline
         Centre=(min+max)*.5f;  // ↳ Setzt Centre auf (min+max)*.5f
         int left=(int)Math.Floor(min.X+.00001f),top=(int)Math.Floor(min.Y+.00001f);  // ↳ Legt left, top vom Typ int an
         Width=(int)Math.Ceiling(max.X-.00001f)-left;Depth=(int)Math.Ceiling(max.Y-.00001f)-top;  // ↳ Setzt Width auf (int)Math.Ceiling(max.X-.00001f)-left
-        Area=style==PlotStyle.Oval&&slice==null?Math.PI*Width*Depth/4:Surface(rim)*factor;  // ↳ Berechnet Ellipsen exakt. Bei Teilflächen korrigiert der Faktor die Annäherung des Randpolygons.
+        Area=fine?points.Length/(double)(FieldBrush.FineScale*FieldBrush.FineScale):  // ↳ Zählt ganze Pixel statt die Fläche aus gerundeten Weltkoordinaten zu schätzen.
+            style==PlotStyle.Oval&&slice==null?Math.PI*Width*Depth/4:Surface(rim)*factor;  // ↳ Erhält die vorhandene Flächenrechnung für alle bisherigen Stile.
         if(Area<.49){Problem="Das Beet braucht eine Fläche.";return;}  // ↳ Führt den Zweig aus, wenn Area<.49
         var cells=new List<Cell>();  // ↳ Initialisiert cells mit ein neues Objekt vom Typ List<Cell>
-        if(style==PlotStyle.Paint&&slice==null)cells.AddRange(points.OrderBy(p=>p.Z).ThenBy(p=>p.X));  // ↳ Der Rand bleibt innerhalb der genauen Pinselmaske. So entfällt ein zweiter Flächentest für jeden Meter.
+        if(fine)cells.AddRange(points.Select(FieldBrush.Metre).Distinct().OrderBy(p=>p.Z).ThenBy(p=>p.X));  // ↳ Belegt jeden berührten Bodenmeter genau einmal.
+        else if(style==PlotStyle.Paint&&slice==null)cells.AddRange(points.OrderBy(p=>p.Z).ThenBy(p=>p.X));  // ↳ Der bisherige Pinsel belegt bereits ganze Meter.
         else for(int z=top;z<top+Depth;z++)for(int x=left;x<left+Width;x++)  // ↳ Verarbeitet den übrigen Fall.
             if(Touches(x,z))cells.Add(new(x,z));  // ↳ Ergänzt new(x,z) in cells, falls Touches(x,z)
         if(cells.Count==0||cells.Any(c=>!c.Inside)){Problem="Das Beet muss auf die Karte passen.";return;}  // ↳ Führt den Zweig aus, wenn cells.Count==0||cells.Any(c=>!c.Inside)

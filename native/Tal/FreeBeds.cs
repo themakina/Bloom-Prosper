@@ -117,6 +117,8 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
     sealed partial class Builder  // ↳ Definiert die Klasse Builder
     {  // ↳ Beginn von Builder
         public void FollowRim(Vector2[] rim,float lift,BedOutline form){  // ↳ Definiert die Aktion FollowRim
+            float thickness=form.Style==PlotStyle.FinePaint?.5f:1f;  // ↳ Bei zehn Zentimetern Spurbreite lassen 2,8 cm starke Bretter die Erde zwischen beiden Rändern sichtbar.
+            float halfPost=.044f*thickness;  // ↳ Die Pfosten passen zur Brettstärke. Ältere Beetformen behalten sämtliche Maße.
             float sincePost=2;  // ↳ Initialisiert sincePost mit 2
             for(int i=0;i<rim.Length;i++){  // ↳ Wiederholt den Schritt, solange i<rim.Length
                 if(!form.OutsideEdge(i))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !form.OutsideEdge(i)
@@ -130,7 +132,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                     var joint=start+step*j;  // ↳ Initialisiert joint mit start+step*j
                     var plank=Vary(new("9f7652"),.13f);  // ↳ Initialisiert plank mit Vary(new("9f7652"),.13f)
                     void Course(float y,float height,float width,float shade)=>  // ↳ Definiert die lokale Funktion Course
-                        Prism(joint+step*.5f+Y*y,step*.5f+step.Normalized()*.006f,Y*(height*.5f),normal*(width*.5f),Tone(plank,shade),Coat.Timber);  // ↳ Ruft Prism auf
+                        Prism(joint+step*.5f+Y*y,step*.5f+step.Normalized()*.006f,Y*(height*.5f),normal*(width*.5f*thickness),Tone(plank,shade),Coat.Timber);  // ↳ Ändert nur die Stärke quer zur Kontur, auch bei Hochbeeten.
                     Course(.041f,.154f,.056f,1);  // ↳ Ruft Course auf
                     Course(.118f,.009f,.048f,1.21f);  // ↳ Ruft Course auf
                     if(lift>0){  // ↳ Führt den Zweig aus, wenn lift>0
@@ -139,7 +141,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                         Course(-.162f,.009f,.058f,.47f);  // ↳ Ruft Course auf
                     }  // ↳ Ende von Bedingung lift>0
                     if(sincePost>.88f||step.Length()>.75f){  // ↳ Führt den Zweig aus, wenn sincePost>.88f||step.Length()>.75f
-                        Prism(joint+Y*((.13f-lift)*.5f),normal*.044f,Y*((.19f+lift)*.5f),step.Normalized()*.044f,Tone(plank,.81f),Coat.Timber);  // ↳ Ruft Prism auf
+                        Prism(joint+Y*((.13f-lift)*.5f),normal*halfPost,Y*((.19f+lift)*.5f),step.Normalized()*halfPost,Tone(plank,.81f),Coat.Timber);  // ↳ Verankert den quadratischen Pfosten weiter auf dem Randpunkt.
                         sincePost=0;  // ↳ Setzt sincePost auf 0
                     }  // ↳ Ende von Bedingung sincePost>.88f||step.Length()>…
                     sincePost+=step.Length();  // ↳ Ergänzt sincePost um step.Length()

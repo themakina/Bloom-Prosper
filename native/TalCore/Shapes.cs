@@ -1,7 +1,7 @@
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-// Brush coordinates always refer to actual metre cells, including on the negative side of the farm.
-public enum PlotStyle { Rectangle, Stroke, Outline, Corners, Marks, Oval, Triangle, Polygon, Paint }  // ↳ Hängt den Pinsel nach den bestehenden Werten an, damit ältere Vorlagen gültig bleiben.
+// Das reguläre Raster zählt Meter. Nur FinePaint speichert Zehntelmeter, auch bei negativen Weltkoordinaten.
+public enum PlotStyle { Rectangle, Stroke, Outline, Corners, Marks, Oval, Triangle, Polygon, Paint, FinePaint }  // ↳ Hängt den Pinsel nach den bestehenden Werten an, damit ältere Vorlagen gültig bleiben.
 public static class Shapes  // ↳ Definiert die Klasse Shapes
 {  // ↳ Beginn von Shapes
     static IEnumerable<Cell> Segment(Cell from,Cell to)  // ↳ Definiert Segment mit Rückgabetyp IEnumerable<Cell>
@@ -141,7 +141,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public BedDraft InspectForm(BedOutline form){  // ↳ Definiert InspectForm mit Rückgabetyp BedDraft
         if(form.Problem!="")return new([],[],form.Problem);  // ↳ Liefert eine neue Instanz mit ([],[],form.Problem), falls form.Problem!=""
         var site=new Site(0,"bed",form.Anchor,0,0){Form=form};  // ↳ Initialisiert site mit ein neues Objekt vom Typ Site
-        bool follow=form.Style==PlotStyle.Paint&&Player.Jobs.Count>0&&Player.Jobs.All(j=>j.Tool=="hoe")&&Helper.Jobs.Count==0;  // ↳ Setzt follow auf form.Style==PlotStyle.Paint&&Playe…
+        bool follow=(form.Style is PlotStyle.Paint or PlotStyle.FinePaint)&&Player.Jobs.Count>0&&Player.Jobs.All(j=>j.Tool=="hoe")&&Helper.Jobs.Count==0;  // ↳ Erlaubt beiden Pinseln weitere Beetaufträge für eine laufende Beetfolge.
         string hint=Busy&&!follow?"Schließe zuerst die laufenden Arbeiten ab.":"";  // ↳ Erlaubt Folgestriche während der reinen Beetarbeit.
         if(follow&&Player.Jobs.SelectMany(j=>j.BedSite(0).Cells()).Any(site.Has))hint="Hier ist bereits ein Beet geplant. Radiere die Überschneidung aus.";  // ↳ Prüft die Bedingung (follow&&Player.Jobs.SelectMany(j=>j.BedSite(0).…
         if(hint==""){  // ↳ Führt den Zweig aus, wenn hint==""
@@ -153,7 +153,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     public Bloom.Result PrepareBeds(IReadOnlyList<Cell> points,PlotStyle style,bool align=true,int rowGap=0,int bedGap=0,bool across=false,bool raised=false,int turn=0)  // ↳ Definiert PrepareBeds mit Rückgabetyp Bloom.Result
     {  // ↳ Beginn von PrepareBeds
-        if(style==PlotStyle.Paint)return PreparePaint(points,raised);  // ↳ Erneut gemeinsam prüfen und erst dann alle Inseln beauftragen.
+        if(style==PlotStyle.Paint)return PreparePaint(InspectPaint(points),raised);  // ↳ Erstellt Aufträge aus der gerundeten Meterkontur.
+        if(style==PlotStyle.FinePaint)return PreparePaint(InspectFinePaint(points),raised);  // ↳ Erstellt Aufträge aus derselben Pixelmaske wie die Anzeige.
         if(BedOutline.Individual(style)){  // ↳ Führt den Zweig aus, wenn BedOutline.Individual(style)
             var form=new BedOutline(style,points.ToArray(),turn);  // ↳ Initialisiert form mit ein neues Objekt vom Typ BedOutline
             var draft=InspectForm(form);  // ↳ Initialisiert draft mit InspectForm(form)

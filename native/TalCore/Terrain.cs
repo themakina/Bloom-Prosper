@@ -64,6 +64,18 @@ public sealed record EarthPlan(string Mode,Cell A,Cell B,int Step=2)  // ↳ Def
     public int Radius {get;init;}  // ↳ Ergänzt die Deklaration von Radius
     [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]  // ↳ Definiert die Eigenschaft Target vom Typ int
     public int Target {get;init;}  // ↳ Ergänzt die Deklaration von Target
+    public const int MaxStroke=Cell.Count;  // ↳ Begrenzt die Zahl der Schritte einschließlich Rückwegen auf die Größe des Kartenrasters.
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]  // ↳ Rechtecke und ältere gerade Aufträge behalten ihr bisheriges Format.
+    public Cell[]? Stroke {get;init;}  // ↳ Speichert die lückenlose Mittellinie einschließlich beider Endpunkte.
+    internal bool ValidStroke(){  // ↳ Prüft die Bewegung vor jeder Auswertung der gespeicherten Zellen.
+        if(Stroke is not {} points)return true;  // ↳ Ohne Mittellinie gilt weiterhin die ursprüngliche Auswahl aus A und B.
+        if(Radius==0||points.Length is 0 or >MaxStroke||points[0]!=A||points[^1]!=B)return false;  // ↳ Rechteck und Rundpinsel nicht vermischen.
+        for(int i=1;i<points.Length;i++){  // ↳ FieldBrush.Sweep liefert jeweils einen Schritt über eine gemeinsame Kante.
+            var p=points[i];var prior=points[i-1];  // ↳ A ist beim Eintritt in diese Prüfung bereits gültig.
+            if(!p.Inside||Math.Abs(p.X-prior.X)+Math.Abs(p.Z-prior.Z)!=1)return false;  // ↳ Lässt Rückwege zu, aber keine Sprünge oder unmittelbar doppelten Punkte.
+        }  // ↳ Ende der Schrittprüfung
+        return true;  // ↳ Ein einzelner Tupfer mit gleichem Anfang und Ende ist zulässig.
+    }  // ↳ Ende von ValidStroke
 }  // ↳ Ende von EarthPlan
 public sealed record EarthDraft(string Message,Relief? Shape=null,int Fill=0,int Cut=0,int Supply=0,Cell[]? Affected=null)  // ↳ Definiert den Datensatz EarthDraft
 {  // ↳ Beginn von EarthDraft
@@ -90,6 +102,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var (mode,a,b,step)=plan;  // ↳ Setzt var (mode,a,b,step) auf plan
         if(!a.Inside||!b.Inside||step is <1 or >8||plan.Radius is <0 or >5||plan.Target is <-24 or >24||  // ↳ Liefert eine neue Instanz mit ("Ungültige Geländewahl."), falls !a.Inside||!b.Inside||step is <1 or…
             mode is not ("raise" or "lower" or "level" or "smooth" or "reset" or "target"))return new("Ungültige Geländewahl.");  // ↳ Ergänzt die Bedingung !a.Inside||!b.Inside||step is <1 or…
+        if(!plan.ValidStroke())return new("Ungültige Pinselspur. Ziehe einen kürzeren, durchgehenden Strich.");  // ↳ Ungültige Spuren niemals als Gerade ausführen.
         if(!Map.Free(a)||!Map.Connected(Home.Door,[a]))return new("Wähle einen erreichbaren Anfangspunkt.");  // ↳ Liefert eine neue Instanz mit ("Wähle einen erreichbaren Anfangspunkt."), falls !Map.Free(a)||!Map.Connected(Home.Door,…
         int left=Math.Min(a.X,b.X),top=Math.Min(a.Z,b.Z),right=Math.Max(a.X,b.X)+1,end=Math.Max(a.Z,b.Z)+1;  // ↳ Legt left, top, right, end vom Typ int an
         HashSet<Cell> work=[],corners=[];  // ↳ Legt work, corners vom Typ HashSet<Cell> an
@@ -97,7 +110,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             for(int z=top;z<end;z++)for(int x=left;x<right;x++)work.Add(new(x,z));  // ↳ Wiederholt den Schritt, solange z<end
         }else{  // ↳ Ende von Bedingung plan.Radius==0
             int r=plan.Radius;  // ↳ Initialisiert r mit plan.Radius
-            foreach(var centre in Shapes.Trail([a,b]))  // ↳ Verarbeitet jedes centre aus Shapes.Trail([a,b])
+            foreach(var centre in plan.Stroke?.Distinct()??Shapes.Trail([a,b]))  // ↳ Jede berührte Stelle zählt einmal, auch beim Zurückstreichen.
                 for(int dz=-r;dz<=r;dz++)for(int dx=-r;dx<=r;dx++)  // ↳ Wiederholt den Schritt, solange dz<=r
                     if(dx*dx+dz*dz<=r*r)work.Add(centre.Offset(dx,dz));  // ↳ Ergänzt centre.Offset(dx,dz) in work, falls dx*dx+dz*dz<=r*r
         }  // ↳ Ende von Alternativzweig
@@ -109,7 +122,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         foreach(var c in work){  // ↳ Verarbeitet jedes c aus work
             int x=c.X,z=c.Z;  // ↳ Legt x, z vom Typ int an
             corners.Add(c);corners.Add(c.Offset(1,0));corners.Add(c.Offset(0,1));corners.Add(c.Offset(1,1));  // ↳ Ergänzt c in corners
-            if(Land(c)?.Owner!=0)return new("Wähle nur eigenes Land.");  // ↳ Liefert eine neue Instanz mit ("Wähle nur eigenes Land."), falls Land(c)?.Owner!=0
+            if(!c.Inside||Land(c)?.Owner!=0)return new("Wähle nur eigenes Land.");  // ↳ Liefert eine neue Instanz mit ("Wähle nur eigenes Land."), falls Land(c)?.Owner!=0
             if(blocked.Contains(new(x,z)))return new("Hindernis im Arbeitsbereich. Halte auch Zugänge frei.");  // ↳ Liefert eine neue Instanz mit ("Hindernis im Arbeitsbereich. Halte auch…, falls blocked.Contains(new(x,z))
         }  // ↳ Ende von Schleife über work
         Relief before=S.Terrain??new();  // ↳ Initialisiert before mit S.Terrain oder ersatzweise new()
@@ -162,14 +175,26 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return new("Böschung eingerechnet",after,fill,cut,supply,touched.OrderBy(c=>c.Index).ToArray());  // ↳ Liefert eine neue Instanz mit ("Böschung eingerechnet",after,fill,cut…
     }  // ↳ Ende von Survey
 
+    static TaskOrder EarthJob(EarthPlan plan,EarthDraft draft){  // ↳ Verknüpft Auftrag und Vorschau auch bei zwei verschiedenen Strichen gleicher Dauer.
+        if(plan.Stroke is not {} points)return new("earth",plan.A,Units:draft.Seconds);  // ↳ Rechtecke und alte Aufträge ohne Pinselspur bleiben unverändert.
+        using var buffer=new MemoryStream();  // ↳ Verwendet dieselbe Darstellung vor und nach dem Laden, unabhängig von Sprache und Zahlenformat.
+        using(var writer=new BinaryWriter(buffer)){  // ↳ Bindet die Pinselparameter, den Erdbedarf und die geordnete Mittellinie an die Arbeitszeit.
+            writer.Write(plan.Mode);writer.Write(plan.Step);writer.Write(plan.Target);writer.Write(plan.Radius);  // ↳ Auch eine Änderung von Anheben zu Abtragen fällt so auf.
+            writer.Write(draft.Fill);writer.Write(draft.Cut);writer.Write(draft.Supply);  // ↳ Gleiche Dauer bedeutet nicht zwingend gleiche Materialkosten.
+            foreach(var p in points)writer.Write((ushort)p.Index);  // ↳ Nach der Prüfung passt jede Kartenposition in zwei Bytes.
+        }  // ↳ Schließt den Datensatz vor der Prüfsumme ab.
+        string key=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(buffer.ToArray()))[..32];  // ↳ Der Auftragsschlüssel darf höchstens 40 Zeichen enthalten.
+        return new("earth",plan.A,K:key,Units:draft.Seconds);  // ↳ Ein geänderter oder entfernter Verlauf passt nicht mehr zum erteilten Auftrag.
+    }  // ↳ Ende von EarthJob
+
     public Result OrderEarth(EarthPlan plan)  // ↳ Definiert OrderEarth mit Rückgabetyp Result
     {  // ↳ Beginn von OrderEarth
         if(Busy)return No("Schließe zuerst die laufenden Arbeiten ab.");  // ↳ Meldet die Ablehnung „Schließe zuerst die laufenden Arbeiten ab.“, falls Busy
         var draft=Survey(plan);  // ↳ Initialisiert draft mit Survey(plan)
         if(!draft.Ok)return No(draft.Message);  // ↳ Ruft No mit draft.Message auf, falls !draft.Ok
         if(F.Money<draft.Price)return No($"Erde für {Euro.Show(draft.Price)} nötig. Trage zuerst an anderer Stelle Boden ab.");  // ↳ Ruft No auf, falls F.Money<draft.Price
-        S.Earth=plan;  // ↳ Setzt S.Earth auf plan
-        Player.Jobs.Add(new("earth",plan.A,Units:draft.Seconds));  // ↳ Ergänzt new("earth",plan.A,Units:draft… in Player.Jobs
+        S.Earth=plan.Stroke is {} points?plan with{Stroke=points.ToArray()}:plan;  // ↳ Die bestätigte Spur gehört dem Auftrag und bleibt vom Zeichenwerkzeug unabhängig.
+        Player.Jobs.Add(EarthJob(S.Earth,draft));  // ↳ Der vollständige Strich wird als ein Auftrag abgerechnet.
         return Yes("Erdarbeiten eingeplant. Abbruch bis zum Abschluss kostenlos.");  // ↳ Ruft Yes auf
     }  // ↳ Ende von OrderEarth
 
@@ -178,7 +203,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var plan=S.Earth;S.Earth=null;  // ↳ Initialisiert plan mit S.Earth
         if(plan==null)return No("Kein Geländeauftrag vorhanden.");  // ↳ Meldet die Ablehnung „Kein Geländeauftrag vorhanden.“, falls plan==null
         var draft=Survey(plan);  // ↳ Initialisiert draft mit Survey(plan)
-        if(!draft.Ok||job.Units!=draft.Seconds)return No("Grundstück verändert. Plane die Fläche neu.");  // ↳ Meldet die Ablehnung „Grundstück verändert. Plane die Fläche neu.“, falls !draft.Ok||job.Units!=draft.Seconds
+        if(!draft.Ok||job!=EarthJob(plan,draft))return No("Grundstück verändert. Plane die Fläche neu.");  // ↳ Prüft Verlauf und Material vor der einzigen Abbuchung.
         if(F.Money<draft.Price)return No("Geld für Erde fehlt. Das Gelände blieb unverändert.");  // ↳ Meldet die Ablehnung „Geld für Erde fehlt. Das Gelände blieb unverändert.“, falls F.Money<draft.Price
         Pay("Gartenerde",draft.Price);  // ↳ Ruft Pay auf
         S.Terrain=draft.Shape;  // ↳ Setzt S.Terrain auf draft.Shape
@@ -191,7 +216,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(S.Terrain!=null&&!S.Terrain.Valid(this,nativeEnd))return false;  // ↳ Liefert false, falls S.Terrain!=null&&!S.Terrain.Valid(this…
         if(S.Earth==null)return S.People.All(a=>a.Jobs.All(j=>j.Tool!="earth"));  // ↳ Liefert S.People.All(a=>a.Jobs.All(j=>j.Tool!…, falls S.Earth==null
         var draft=Survey(S.Earth);  // ↳ Initialisiert draft mit Survey(S.Earth)
-        return draft.Ok&&Player.Jobs.Count==1&&Player.Jobs[0]==new TaskOrder("earth",S.Earth.A,Units:draft.Seconds)  // ↳ Liefert draft.Ok&&Player.Jobs.Count==1&&Player…
+        return draft.Ok&&Player.Jobs.Count==1&&Player.Jobs[0]==EarthJob(S.Earth,draft)  // ↳ Liefert draft.Ok&&Player.Jobs.Count==1&&Player…
             &&Helper.Jobs.Count==0;  // ↳ Vervollständigt den Rückgabewert von ValidEarth
     }  // ↳ Ende von ValidEarth
 }  // ↳ Ende von Valley

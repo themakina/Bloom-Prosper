@@ -6,7 +6,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
     internal string EarthMode="raise";  // ↳ Initialisiert EarthMode mit "raise"
     internal int EarthStep=2,EarthRadius,TargetLevel;  // ↳ Legt EarthStep, EarthRadius, TargetLevel vom Typ int an
-    internal EarthPlan MakePlan(Cell a,Cell b)=>new(EarthMode,a,b,EarthStep){Radius=EarthRadius,Target=TargetLevel};  // ↳ MakePlan liefert eine neue Instanz mit (EarthMode,a,b,EarthStep)
+    internal EarthPlan MakePlan(Cell a,Cell b)=>new(EarthMode,a,b,EarthStep){  // ↳ Vorschau und Bestätigung übernehmen denselben Verlauf aus der Karteneingabe.
+        Radius=EarthRadius,Target=TargetLevel,Stroke=EarthRadius>0?EarthSamples(a,b):null  // ↳ Beim Rechteck bestimmen nur die gegenüberliegenden Ecken den Auftrag.
+    };  // ↳ Ende von MakePlan
+    EarthPlan? temporaryRectangle;  // ↳ Erkennt die vorübergehende Umstellung genau dieser Auswahl auf Radius null.
+    Cell[]? rememberedStroke;  // ↳ Die Mittellinie bleibt beim Wechsel zurück zum Pinsel verfügbar.
     internal EarthPlan? Selection;  // ↳ Legt Selection vom Typ EarthPlan? an
     EarthPlan? shownEarth;  // ↳ Legt shownEarth vom Typ EarthPlan? an
     int earthRevision=-1;  // ↳ Initialisiert earthRevision mit -1
@@ -14,7 +18,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
 
     internal void UpdateEarth(EarthPlan? plan)  // ↳ Definiert die Aktion UpdateEarth
     {  // ↳ Beginn von UpdateEarth
-        if(plan==shownEarth&&earthRevision==V.Revision)return;  // ↳ Beendet den Aufruf, falls plan==shownEarth&&earthRevision==V…
+        if(earthRevision==V.Revision&&(plan==shownEarth||plan?.Stroke is {} points&&shownEarth?.Stroke is {} shown&&  // ↳ Identische Mausspuren können in unterschiedlichen Arrays liegen.
+            (plan with{Stroke=shown})==shownEarth&&points.AsSpan().SequenceEqual(shown)))return;  // ↳ Auch bei gleichem Endpunkt jede Änderung der Zwischenpunkte beachten.
         shownEarth=plan;  // ↳ Setzt shownEarth auf plan
         EarthQuote=plan==null?null:V.Survey(plan);  // ↳ Setzt EarthQuote auf je nach plan==null entweder null oder V.Survey(plan)
         earthRevision=V.Revision;  // ↳ Setzt earthRevision auf V.Revision
@@ -23,7 +28,12 @@ public partial class Main  // ↳ Definiert die Klasse Main
     internal void SetGrade(string mode,int step)  // ↳ Definiert die Aktion SetGrade
     {  // ↳ Beginn von SetGrade
         EarthMode=mode;EarthStep=step;  // ↳ Setzt EarthMode auf mode
-        if(Selection is {} p)Selection=MakePlan(p.A,p.B);  // ↳ Setzt Selection auf MakePlan(p.A,p.B), falls Selection is {} p
+        if(Selection is {} p){  // ↳ Regler ändern die vorhandene Spur, ohne neue Mauspositionen einzulesen.
+            rememberedStroke=ReferenceEquals(temporaryRectangle,p)?rememberedStroke:p.Stroke;  // ↳ Eine neu gezeichnete Auswahl übernimmt keine frühere Kurve.
+            Selection=p with{Mode=mode,Step=step,Target=TargetLevel,Radius=EarthRadius,  // ↳ Aktualisiert alle Regler einschließlich der Vorgaben.
+                Stroke=EarthRadius==0?null:rememberedStroke??FieldBrush.Sweep(p.A,p.B).ToArray()};  // ↳ Ein zuerst gezeichnetes Rechteck liefert eine gerade Mittellinie.
+            temporaryRectangle=EarthRadius==0?Selection:null;  // ↳ Merkt die Spur nur für dieses vorübergehende Rechteck.
+        }  // ↳ Ende der Anpassung
         UpdateEarth(Selection);  // ↳ Ruft UpdateEarth mit Selection auf
     }  // ↳ Ende von SetGrade
 
@@ -62,7 +72,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Bedingung quote?.Shape is {}…
         if(App.Selection is {} choice&&App.Drag==null){  // ↳ Führt den Zweig aus, wenn App.Selection is {} choice&&App.Drag=…
             var a=choice.A;var b=choice.B;  // ↳ Initialisiert a mit choice.A
-            if(choice.Radius==0||quote?.Ok!=true)Boundary(Math.Min(a.X,b.X),Math.Min(a.Z,b.Z),Math.Abs(a.X-b.X)+1,Math.Abs(a.Z-b.Z)+1,  // ↳ Ruft Boundary auf, falls choice.Radius==0||quote?.Ok!=true
+            if(quote?.Ok!=true&&choice.Stroke is {} stroke){  // ↳ Ein abgelehnter Bogen darf nicht wie ein Rechteck zwischen seinen Endpunkten aussehen.
+                foreach(var cell in stroke.Distinct())if(cell.Inside)Boundary(cell.X,cell.Z,1,1,Coral,.04f,2.1f);  // ↳ Markiert die tatsächlich gezogene Mittellinie.
+            }else if(choice.Radius==0||quote?.Ok!=true)Boundary(Math.Min(a.X,b.X),Math.Min(a.Z,b.Z),Math.Abs(a.X-b.X)+1,Math.Abs(a.Z-b.Z)+1,  // ↳ Ruft Boundary auf, falls choice.Radius==0||quote?.Ok!=true
                 quote?.Ok==true?Milk:Coral,.04f,2.1f);  // ↳ Übergibt quote?.Ok==true?Milk:Coral
             if(quote?.Shape is {} next){  // ↳ Führt den Zweig aus, wenn quote?.Shape is {} next
                 double x=a.X+.5,z=a.Z+.5;  // ↳ Legt x, z vom Typ double an
@@ -76,14 +88,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     void EarthPanel()  // ↳ Definiert die Aktion EarthPanel
     {  // ↳ Beginn von EarthPanel
-        Side("Hof    /    Erdarbeiten","Gelände",589);  // ↳ Ruft Side auf
+        Side("Hof    /    Erdarbeiten","Gelände",626);  // ↳ Ruft Side auf
         Button(Left+175,162,165,36,"Zum Bauen   "+App.Shortcut("build"),()=>App.SwitchTool("build"),size:16);  // ↳ Ruft Button auf
         string mode=App.EarthMode;  // ↳ Initialisiert mode mit App.EarthMode
         string[] modes=["raise","lower","level","smooth","target","reset"];  // ↳ Initialisiert modes mit ["raise","lower","level","smooth","target"…
         Choice("grade",Left,224,220,["Anheben","Abtragen","Einebnen","Glätten","Zielhöhe","Nullhöhe"],Array.IndexOf(modes,mode),  // ↳ Ruft Choice auf
             i=>App.SetGrade(modes[i],App.EarthStep),"Geländearbeit wählen. Die Vorschau bleibt unverbindlich.");  // ↳ Übergibt i=>App.SetGrade(modes[i],App.EarthStep)
         Button(Left+228,224,119,37,"Vorgaben",()=>{App.EarthRadius=0;App.TargetLevel=0;App.SetGrade("raise",2);},size:16);  // ↳ Bietet „Vorgaben“ als Aktion an
-        RangeField("radius","Pinselradius",Left,276,Span,App.EarthRadius,0,5,n=>{App.EarthRadius=n;App.SetGrade(mode,App.EarthStep);},"m",hint:"0 m für Rechtecke. Ab 1 m einen runden Pinsel über die Wiese ziehen.");  // ↳ Ruft RangeField auf
+        RangeField("radius","Pinselradius",Left,276,Span,App.EarthRadius,0,5,n=>{App.EarthRadius=n;App.SetGrade(mode,App.EarthStep);},"m",hint:"0 m für Rechtecke. Ab 1 m folgt der Rundpinsel deiner Freihandspur.");  // ↳ Ruft RangeField auf
         if(mode is "raise" or "lower")RangeField("step","Stärke",Left,326,Span,App.EarthStep*10,10,80,  // ↳ Ruft RangeField auf, falls mode is "raise" or "lower"
             n=>App.SetGrade(mode,n/10),"cm",10);  // ↳ Übergibt n=>App.SetGrade(mode,n/10)
         else if(mode=="target")RangeField("target","Zielhöhe",Left,326,Span,App.TargetLevel*10,-240,240,  // ↳ Sonst gilt die Bedingung mode=="target"
@@ -118,5 +130,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             blocked:(App.Selection!=null)?null:"Markiere zuerst eine Fläche auf der Karte.",size:16);  // ↳ Übergibt (App.Selection!=null)?null:"Markiere…
         Button(Left+105,632,242,44,"Auftrag   ·   "+Euro.Show(q?.Price??0),App.StartEarth,  // ↳ Bietet „Erdarbeiten beginnen“ als Aktion an
             blocked:(!V.Busy&&funds&&App.Selection!=null&&q?.Ok==true)?null:V.Busy?"Warte auf das Ende der Arbeit.":!funds?"Der Zukauf übersteigt dein Guthaben. Verkleinere die Fläche.":q?.Message??"Markiere eine Fläche.",primary:true,size:18,control:"Erdarbeiten beginnen");  // ↳ Übergibt (!V.Busy&&funds&&App.Selection!=null&&q?…
+        Button(Left,687,Span,39,"Erde malen   ·   10-cm-Pinsel",App.StartFineBed,size:16,control:"Erde malen",  // ↳ Führt direkt zum feinen Beetpinsel.
+            advice:"Male echte Pflanzerde für die Aussaat. Die Geländehöhe bleibt dabei gleich.");  // ↳ Grenzt das Anlegen eines Beets von Erdarbeiten ab.
     }  // ↳ Ende von EarthPanel
 }  // ↳ Ende von Hud

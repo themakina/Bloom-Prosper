@@ -7,6 +7,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public sealed record BedSlice(int Parent,int Left,int Top,int Right,int Bottom)  // ↳ Bindet den Ausschnitt über Parent an das gemeinsame Beet.
 {  // ↳ Beginn von BedSlice
     [JsonIgnore] public bool Valid=>Parent>0&&Left>=-Cell.Half&&Top>=-Cell.Half&&Right<=Cell.Half&&Bottom<=Cell.Half&&Left<Right&&Top<Bottom;  // ↳ Valid liefert Parent>0&&Left>=-Cell.Half&&Top>=-Cell…
+    internal bool Includes(Cell metre)=>metre.X>=Left&&metre.X<Right&&metre.Z>=Top&&metre.Z<Bottom;  // ↳ Weist jede Pixelspalte und jede Pixelzeile am Schnitt genau einer Seite zu.
     internal Vector2[] Clip(Vector2[] rim){  // ↳ Schneidet den gebogenen oder eckigen Rand auf die Grenzen der Teilfläche zu.
         // Sutherland-Hodgman. Keep edges on the cut, omit repeated corner points.
         void Side(bool horizontal,float limit,bool greater){  // ↳ Definiert die lokale Funktion Side

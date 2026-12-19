@@ -62,7 +62,9 @@ Für jede neue Investition sind Anschaffung, laufende Kosten, Zeitgewinn, verfü
 
 Der reguläre Start bleibt Handarbeit auf 576 m² mit Unterkunft, Brunnen, Saatgut, 32 € und kleinem Korb. Wege, Zäune, Beete, Wirtschaftsgebäude, Automatisierung und Schubkarre kommen erst durch eigene Entscheidungen hinzu.
 
-Beete können als Rechteck, Pinselstrich oder geschlossener Umriss in die vorhandene Umgebung eingepasst werden. Der erste Klick kann das 2-m-Raster um einen Meter versetzen. Die Vorschau zeigt Nutzfläche und ausgelassene Stellen. Erst die Arbeit der Figur legt die einzelnen Beete an.
+Beete können als Rechteck, Pinselstrich oder geschlossener Umriss in die vorhandene Umgebung eingepasst werden. Bei Gruppen aus 2 × 2 m großen Beeten kann der erste Klick das Raster um einen Meter versetzen. Die Vorschau zeigt Nutzfläche und ausgelassene Stellen. Erst die Arbeit der Figur legt die einzelnen Beete an.
+
+**In Entwicklung.** Der [feine Beetpinsel](SPIELTIPPS.md#wie-male-ich-ein-beet-oder-eine-mähspur) zeichnet die Pflanzfläche in Schritten von 10 cm. Die markierten Pixel bestimmen die Nutzfläche. Für die Belegung bleibt jeder berührte Quadratmeter reserviert. „Erde malen“ im Geländewerkzeug öffnet denselben Pinsel. Die Geländehöhe bleibt dabei erhalten. Der Rundpinsel für Höhenänderungen soll frei gezogenen Kurven auf dem bestehenden Meterraster folgen.
 
 Kieswege, Pflaster und Holzzäune lassen sich gerade, als Kurve oder frei zeichnen. Bei Kurven geben Anfang und Ende die Strecke vor. Die Maus formt anschließend den Bogen. Der nächste Klick fixiert die Form. Erst „Strecke bauen“ beauftragt den Bau. Ungültige Strecken bleiben zur Korrektur sichtbar. Die letzte geeignete Strecke lässt sich im Werkzeug mit Strg + Z zurücknehmen. Die [Bauregeln](ARCHITECTURE.md) schützen Eingänge und verhindern doppelte Kosten an vorhandenen Anschlüssen.
 

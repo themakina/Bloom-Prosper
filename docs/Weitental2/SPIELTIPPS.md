@@ -2,7 +2,7 @@
 
 [Startseite](../../README.md) · [Schritt für Schritt zum ersten Verkauf](../../WEITENTAL.md) · [Spielumfang A–Z](../../SPIELUMFANG.md)
 
-Die Spieltipps gelten für [Windows 1.4.0.0](https://github.com/themakina/Bloom-Prosper/releases/latest). Wähle dein Ziel in der Tabelle oder springe zu den [weiteren Spielhilfen](#weitere-spielhilfen).
+Die Spieltipps gelten für [Windows 1.4.0.0](https://github.com/themakina/Bloom-Prosper/releases/latest). Hinweise mit **In Entwicklung** beschreiben Änderungen, die im Windows-Paket noch fehlen. Wähle dein Ziel in der Tabelle oder springe zu den [weiteren Spielhilfen](#weitere-spielhilfen).
 
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
@@ -243,13 +243,25 @@ Das Zuchtbuch fasst 240 Linien. Verbrauchte Linien ohne Namen trägt es von selb
 3. Halte **Umschalt** oder wähle **Radierer**, um nur die Markierung zu entfernen. **Strg + Z** nimmt den letzten Strich zurück, **Strg + Y** stellt ihn wieder her. Lass die Taste auf der Wiese los. Bei einem Abbruch über einem Fenster bleiben die übrigen Striche erhalten.
 4. Prüfe die Fläche und bestätige mit **Beete anlegen** oder **Jetzt mähen**. Auch **Enter** startet den Auftrag. Die Figur arbeitet die Fläche ab. Beim Mähen mit **Rechteck** beginnt die Arbeit sofort nach dem Loslassen.
 
-**Ein Beet oder mehrere?** Verbundene Striche ergeben eine bepflanzbare Fläche mit abgerundeten Außenkanten. Inseln bleiben getrennt. Rund um ein ausgespartes Loch entstehen mehrere Beete, die du einzeln bepflanzt. Die kleinste Einheit ist ein Wiesenmeter. Für einzelne 2 × 2 m große Beete wähle **Gruppen**.
+**Ein Beet oder mehrere?** Verbundene Striche ergeben eine bepflanzbare Fläche mit abgerundeten Außenkanten. Inseln bleiben getrennt. Rund um ein ausgespartes Loch entstehen mehrere Beete, die du einzeln bepflanzt. Beim normalen Pinsel ist die kleinste Einheit ein Quadratmeter. Für einzelne 2 × 2 m große Beete wähle **Gruppen**.
 
 **Warum bleibt eine Stelle rot?** Auch ein Eingang oder ein bereits geplanter Platz kann im Weg sein. Radiere die Überschneidung aus. Bei einem gesperrten Beet startet der ganze gemalte Auftrag erst nach der Korrektur.
 
 **Wie behalte ich Blüten?** Aktiviere beim Mähen **Blühsaum**. Gold zeigt, wo ein Meter Wiese um deine Beete stehen bleibt. Der Saum schützt vorhandene Blüten. Er pflanzt keine neuen. Für einen schmalen Pfad durch diesen Streifen schalte die Option aus und male die Spur selbst.
 
 Für runde Beete wählst du **Oval**. Mit **Gruppen** legst du mehrere Standardbeete an.
+
+> **In Entwicklung · Feine Beetränder malen**
+>
+> Öffne **Beete → Pinsel → Fein 10 cm** oder **Bauen → Gelände → Erde malen**. Beide Wege führen zum selben Beetpinsel. Du zeichnest die Pflanzfläche, die Höhe des Bodens bleibt gleich. Zwischen dem normalen und dem feinen Raster kannst du nur bei leerem Entwurf wechseln.
+>
+> Wähle eine Breite von **10, 30 oder 50 cm**. Probiere zuerst die 10-cm-Spitze aus. Halte die linke Maustaste gedrückt und fülle fünf Reihen mit je zehn Pixeln. Ein Pixel misst 10 × 10 cm. Die 50 Pixel ergeben genau die Mindestfläche von **0,50 m²** für ein Beet. Überschreitest du die Grenze von 4.096 Pixeln pro Entwurf, entfällt der letzte Strich.
+>
+> Jede Insel braucht diese Mindestfläche. Verbinde die Pixel an den Kanten und fülle Löcher aus. Berühren zwei Inseln denselben Quadratmeter, verbinde sie oder lasse mehr Abstand. Für ein zweites Beet bleibt der ganze Quadratmeter gesperrt, auch wenn du darin nur ein Pixel des ersten Beets markierst. Prüfe den Umriss und wähle **Beete anlegen**.
+>
+> **In Entwicklung · Über ein Fenster hinweg malen**
+>
+> Beim Beet und beim Mähen kannst du die linke Maustaste über einem Fenster gedrückt halten. Male auf der anderen Seite weiter und lass auf der Wiese los. Beide Teile bleiben markiert, die Lücke unter dem Fenster bleibt frei. Lässt du über dem Fenster los, entfällt nur der laufende Strich. Beim Mähen bleibt die kleinste Einheit ein Quadratmeter.
 
 ### Wie kann ich eine einzelne Pflanze versetzen?
 
@@ -661,6 +673,10 @@ Für einen Hofstand kostet der sofortige Auftrag 68 €. Wenn du alle Teile neu 
 ## Gelände verändern
 
 Wähle **Bauen → Gelände** oder drücke **T**. Mit Radius null ziehst du ein Rechteck. Wähle 1 bis 5 m für den Pinsel. Stelle Stärke oder Zielhöhe ein. Die Vorschau zeigt die spätere Geländehöhe, die betroffenen Quadratmeter samt Böschung, den Zeitbedarf und die Kosten. Bei „Einebnen“ legt der erste Punkt die Zielhöhe fest. „Glätten“ mildert Übergänge. „Nullhöhe“ setzt nur die gewählte Fläche auf die Ausgangshöhe.
+
+> **In Entwicklung · Gelände frei formen**
+>
+> Wähle einen Radius von 1 bis 5 m und ziehe mit gedrückter linker Maustaste ein L. Die Vorschau folgt der Biegung. Die Höhenpunkte liegen weiterhin einen Meter auseinander. Bei Radius null ziehst du wie gewohnt ein Rechteck. Für bepflanzbare Erde ohne Höhenänderung öffne [**Erde malen**](#wie-male-ich-ein-beet-oder-eine-mähspur).
 
 **Ein erster Versuch** gelingt auf einer freien Fläche von 2 × 2 m. Mit 40 cm Höhe brauchst du einschließlich Böschung 4,8 m³ Erde. Ohne Vorrat kosten 5 m³ insgesamt 20 €. 0,2 m³ bleiben übrig. Wer vorher anderswo Boden abträgt, spart den entsprechenden Zukauf. Bestehende Wege, Eingänge, Brunnen, Bauten, Beete und die Grundstücksgrenze brauchen Abstand.
 

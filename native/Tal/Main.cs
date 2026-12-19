@@ -438,7 +438,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(Tool=="terrain"){  // ↳ Führt den Zweig aus, wenn Tool=="terrain"
             EarthPlan? proposed=Selection;  // ↳ Initialisiert proposed mit Selection
             if(Hover is Cell h&&!Ui.Covered(GetViewport().GetMousePosition())&&(Drag!=null||Selection==null))  // ↳ Setzt proposed auf MakePlan(Drag??h,h), falls Hover is Cell h&&!Ui.Covered(GetViewport…
-                proposed=MakePlan(Drag??h,h);  // ↳ Setzt proposed auf MakePlan(Drag??h,h)
+                proposed=interrupted&&Drag!=null?null:MakePlan(Drag??h,Drag!=null&&EarthRadius>0&&samples.Count>0?samples[^1]:h);  // ↳ Kamerabewegungen ändern eine laufende Freihandspur nicht.
             UpdateEarth(proposed);  // ↳ Ruft UpdateEarth mit proposed auf
         }  // ↳ Ende von Bedingung Tool=="terrain"
         if(Drawing){  // ↳ Führt den Zweig aus, wenn Drawing
@@ -527,7 +527,10 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         }  // ↳ Ende von Bedingung !Photo&&e is InputEventJoypadBut…
         if(!Photo&&(Ui.InspectEvent(e)||Ui.NavigationEvent(e)||Ui.GuideInput(e)))return;  // ↳ Beendet den Aufruf, falls !Photo&&(Ui.InspectEvent(e)||Ui…
         if(RoundBrush&&e is InputEventMouseButton {CtrlPressed:true,ButtonIndex:MouseButton.WheelUp or MouseButton.WheelDown} wheel&&!Ui.Covered(wheel.Position)){  // ↳ Prüft die Bedingung (RoundBrush&&e is InputEventMouseButton…
-            if(wheel.Pressed&&!pressWorld)SetBrush(BrushRadius+(wheel.ButtonIndex==MouseButton.WheelUp?1:-1));  // ↳ Prüft die Bedingung (wheel.Pressed&&!pressWorld)SetBrush(BrushRadius…
+            if(wheel.Pressed&&!pressWorld){  // ↳ Strg und Rad ändern ausschließlich die nächste Spitze.
+                int delta=wheel.ButtonIndex==MouseButton.WheelUp?1:-1;  // ↳ Dieselbe Richtung für beide Raster.
+                if(FineBed)SetFineRadius(FineRadius+delta);else SetBrush(BrushRadius+delta);  // ↳ Die Mähbreite bleibt unabhängig vom Feinraster.
+            }  // ↳ Ende der Breitenwahl.
             GetViewport().SetInputAsHandled();return;  // ↳ Ruft GetViewport auf.
         }  // ↳ Ende von SwitchPhoto
         if(!Photo&&e is InputEventKey{Pressed:true} direction&&FineKey(direction))return;  // ↳ Prüft die Bedingung (!Photo&&e is InputEventKey{Pressed:true}…
@@ -539,7 +542,11 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         }  // ↳ Ende von Bedingung Photo
         if(Ui.WindowEvent(e))return;  // ↳ Beendet den Aufruf, falls Ui.WindowEvent(e)
         if(e is InputEventMouseButton{Pressed:true})Ui.ClearCursor();  // ↳ Ruft Ui.ClearCursor auf, falls e is InputEventMouseButton{Pressed:true}
-        if(e is InputEventMouseButton click&&click.Pressed&&Ui.Editing&&!Field.Visible&&!Ui.FieldAt(click.Position)){Ui.DismissEdit();if(!Ui.Covered(click.Position))return;}  // ↳ Führt den Zweig aus, wenn e is InputEventMouseButton click&&click…
+        if(e is InputEventMouseButton click&&click.Pressed&&Ui.Editing&&!Field.Visible&&!Ui.FieldAt(click.Position)){  // ↳ Die aktuelle Zahl übernehmen, bevor der Strich beginnt.
+            bool paint=click.ButtonIndex==MouseButton.Left&&Ui.BrushEditorFocused();  // ↳ Bei anderen Textfeldern bleibt der erste Klick ein Fokuswechsel.
+            Ui.DismissEdit();  // ↳ Der Zahlenregler übernimmt seine Eingabe vor dem ersten Abdruck.
+            if(!paint&&!Ui.Covered(click.Position))return;  // ↳ Verhindert unbeabsichtigte Weltaktionen.
+        }  // ↳ Ende der Fokusübergabe.
         if(e is InputEventMouseButton button&&button.Pressed&&Ui.FieldAt(button.Position))return;  // ↳ Beendet den Aufruf, falls e is InputEventMouseButton…
         if(e is InputEventKey {Pressed:true,Echo:false} k){HandleKey(k);return;}  // ↳ Führt den Zweig aus, wenn e is InputEventKey {Pressed:true…
         if(e is InputEventMouseMotion move){  // ↳ Führt den Zweig aus, wenn e is InputEventMouseMotion move
@@ -564,7 +571,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         }  // ↳ Ende von Bedingung k.Keycode==Key.Escape
         if(Field.Visible||RemovePrompt||ReloadPrompt||GardenPreview||BackupPreview!=null||MustChoose)return;  // ↳ Beendet den Aufruf, falls Field.Visible||RemovePrompt||ReloadPromp…
         if(Nodes&&k.Keycode==Key.Delete){RemovePoint();return;}  // ↳ Führt den Zweig aus, wenn Nodes&&k.Keycode==Key.Delete
-        if(pressWorld&&Brush&&k.Keycode is Key.Z or Key.Y or Key.Enter)return;  // ↳ Erst den laufenden Strich beenden, bevor der Entwurf verändert wird.
+        if(pressWorld&&(Brush||Tool=="terrain")&&k.Keycode is Key.Z or Key.Y or Key.Enter)return;  // ↳ Die vorherige Auswahl nicht während des Zeichnens ausführen.
         if((Nodes||Brush)&&k.CtrlPressed&&k.Keycode==Key.Y&&HasRedo){StepPoint(true);return;}  // ↳ Führt den Zweig aus, wenn (Nodes||Brush)&&k.CtrlPressed&&k.Keycode…
         if(k.CtrlPressed&&k.Keycode==Key.Z){if(Drawing)UndoDrawing();else CancelDrawing();return;}  // ↳ Führt den Zweig aus, wenn k.CtrlPressed&&k.Keycode==Key.Z
         if(k.CtrlPressed&&k.Keycode==Key.Y){if(redo!=null)RevisePlan();else ResumeDraft?.Invoke();return;}  // ↳ Führt den Zweig aus, wenn k.CtrlPressed&&k.Keycode==Key.Y
@@ -600,10 +607,15 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
 
     void HandlePointer(InputEventMouseButton m){  // ↳ Definiert die Aktion HandlePointer
         if(m.ButtonIndex==MouseButton.Left&&!m.Pressed){  // ↳ Führt den Zweig aus, wenn m.ButtonIndex==MouseButton.Left&&!m…
-            if(pressWorld&&Drag is Cell from&&ToCell(m.Position) is Cell to&&!Ui.Covered(m.Position)){if(Drawing||!Greet(m.Position,to))ChooseLocation(m.Position,from,to,m.CtrlPressed);}  // ↳ Schließt den Strich auf der Wiese ab, ohne dabei ein Gespräch auszulösen.
+            if(pressWorld&&Drag is Cell from&&!Ui.Covered(m.Position)&&(FineBed?FineGroundCell(m.Position):ToCell(m.Position)) is Cell to){  // ↳ Auch eine Bewegung zwischen der letzten Meldung und dem Loslassen berücksichtigen.
+                if(RoundBrush||Tool=="terrain")Sample(to,false);  // ↳ Ausschließlich echte Eingaben erzeugen neue Punkte.
+                if(Tool=="terrain"&&interrupted)Tell("Strich unterbrochen. Ziehe auf freiem Gelände außerhalb der Fenster.");  // ↳ Verdeckte Meter dürfen die Höhe nicht verändern.
+                else if(Drawing||!Greet(m.Position,to))ChooseLocation(m.Position,from,to,m.CtrlPressed);  // ↳ Markiert nur die Fläche. Aufträge bleiben separat.
+            }  // ↳ Ende der gültigen Freigabe auf der Karte.
             else if(pressWorld&&Brush)AbortBrush();  // ↳ Prüft die Bedingung (pressWorld&&Brush)AbortBrush();
             else if(pressWorld&&Drawing)ResetDrawing();  // ↳ Sonst gilt die Bedingung pressWorld&&Drawing
-            pressWorld=false;Drag=null;return;  // ↳ Setzt pressWorld auf false
+            if(pressWorld&&Tool=="terrain")EndEarthStroke();  // ↳ Eine alte Markierung bleibt bei Loslassen über der Oberfläche erhalten.
+            pressWorld=false;Drag=null;return;  // ↳ Kein Folgeereignis kann den Strich erneut übernehmen.
         }  // ↳ Ende von Bedingung m.ButtonIndex==MouseButton…
         if(m.Pressed&&m.ButtonIndex is MouseButton.Middle or MouseButton.Right&&Ui.Covered(m.Position))return;  // ↳ Beendet den Aufruf, falls m.Pressed&&m.ButtonIndex is MouseButton…
         if(m.ButtonIndex==MouseButton.Right){  // ↳ Führt den Zweig aus, wenn m.ButtonIndex==MouseButton.Right
@@ -630,10 +642,13 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             }  // ↳ Ende von Bedingung ShiftPhase&&CanPlan
             ErasePhase=false;  // ↳ Setzt ErasePhase auf false
             if(Nodes){BeginPoint(m.Position);return;}  // ↳ Führt den Zweig aus, wenn Nodes
-            Drag=ToCell(m.Position);pressWorld=Drag!=null;  // ↳ Trennt eine Geste in der Welt von einem Klick auf ein Fenster.
+            Drag=FineBed?FineGroundCell(m.Position):ToCell(m.Position);pressWorld=Drag!=null;  // ↳ Bewahrt die Position innerhalb einer Meterzelle.
             if(StraightPath||Radial)bendEnds=null;  // ↳ Eine neue Geste beginnt ohne alte Endpunkte.
             if(PrecisePath&&pressWorld&&FineGround(m.Position) is {} begin){Drag=begin.Cell;bendEnds=new(begin.Point,begin.Point);}  // ↳ Hält den exakten Weganfang beim Drücken fest.
-            if(pressWorld&&(Drawing||Tool=="zones")){  // ↳ Führt den Zweig aus, wenn pressWorld&&(Drawing||Tool=="zones")
+            if(pressWorld&&Tool=="terrain"){  // ↳ Eine neue Erdspur ist von der letzten Auswahl unabhängig.
+                interrupted=false;earthTrail=null;samples.Clear();Sample(Drag,false);  // ↳ Der erste Punkt zählt auch bei einem einzelnen Klick.
+            }  // ↳ Ende der Geländeinitialisierung.
+            if(pressWorld&&(Drawing||Tool=="zones")){  // ↳ Nur im freien Kartenbereich beginnen.
                 interrupted=false;if(!Brush)Draft=null;eraseStroke=Brush&&(m.ShiftPressed||RoundBrush&&Eraser);redo=null;  // ↳ Setzt interrupted auf false;if(!Brush)Draft=null;eraseSt…
                 NoteTime=0;lastStroke=null;samples.Clear();Sample(Drag,false);  // ↳ Setzt NoteTime auf 0
             }  // ↳ Ende von Bedingung pressWorld&&(Drawing||Tool=…

@@ -2,26 +2,33 @@ using System.Numerics;  // ↳ Verwendet Vektoren für die abgerundete Beetkante
 
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu.
 
-// Eine Maske besteht aus den tatsächlich bemalten Bodenmetern. Jeder Zug beginnt
+// Eine Maske besteht aus den tatsächlich bemalten Rasterpunkten. Jeder Zug beginnt
 // neu. Es gibt weder eine Verbindung zum letzten Zug noch ein gefülltes Rechteck.
 public static class FieldBrush  // ↳ Berechnet Strich, Teilflächen und Außenkanten ohne den Hof zu ändern.
 {  // ↳ Beginn von FieldBrush
     public const int Limit=4;  // ↳ Begrenzt den Durchmesser auf neun Wiesenmeter.
-    public static IEnumerable<Cell> Disc(Cell centre,int radius)  // ↳ Definiert die Aktion Disc.
-    {  // ↳ Beginn von Disc
-        if(radius is <0 or >Limit||!centre.Inside)yield break;  // ↳ Prüft die Bedingung (radius is <0 or >Limit||!centre.Inside)yield…
+    public const int FineScale=10,FineLimit=4096,MinFinePixels=FineScale*FineScale/2;  // ↳ Teilt jeden Meter in zehn Schritte und begrenzt die gespeicherte Pixelzahl.
+    public static Cell Metre(Cell pixel)=>new((int)Math.Floor(pixel.X/(double)FineScale),(int)Math.Floor(pixel.Z/(double)FineScale));  // ↳ Ordnet auch negative Pixel dem darunterliegenden Meter zu.
+    public static bool FineInside(Cell pixel)=>Metre(pixel).Inside;  // ↳ Hält den feinen Pinsel auf derselben Karte wie die übrigen Werkzeuge.
+    public static IEnumerable<Cell> Disc(Cell centre,int radius)=>Stamp(centre,radius,false);  // ↳ Behält den bisherigen Pinsel in Metern.
+    public static IEnumerable<Cell> FineDisc(Cell centre,int radius)=>Stamp(centre,radius,true);  // ↳ Stempelt ein, drei oder fünf Pixel breit.
+    static IEnumerable<Cell> Stamp(Cell centre,int radius,bool fine)  // ↳ Verwendet dieselbe Kreisregel auf beiden Rastern.
+    {  // ↳ Beginn des Pinselabdrucks.
+        bool Inside(Cell c)=>fine?FineInside(c):c.Inside;  // ↳ Prüft die Koordinaten in der jeweiligen Einheit.
+        if(radius<0||radius>(fine?2:Limit)||!Inside(centre))yield break;  // ↳ Lehnt eine ungültige Spitze vor der ersten Verschiebung ab.
         for(int z=-radius;z<=radius;z++)  // ↳ Steuert die Schleife mit int z=-radius;z<=radius;z++)
             for(int x=-radius;x<=radius;x++){  // ↳ Steuert die Schleife mit int x=-radius;x<=radius;x++)
                 var cell=centre.Offset(x,z);  // ↳ Ermittelt cell für Disc.
-                if(x*x+z*z<=radius*radius&&cell.Inside)yield return cell;  // ↳ Prüft die Bedingung (x*x+z*z<=radius*radius&&cell.Inside)yield…
-            }  // ↳ Ende von Disc
-    }  // ↳ Ende von Disc
+                if(x*x+z*z<=radius*radius&&Inside(cell))yield return cell;  // ↳ Schneidet den Kreis am Kartenrand ab.
+            }  // ↳ Ende der Spalte.
+    }  // ↳ Ende des Pinselabdrucks.
 
     // Durchlaufe alle geschnittenen Felder. Bei exakt getroffenen Gitterecken
     // nehmen wir in beiden Richtungen denselben der zwei kürzesten Übergänge.
-    public static IEnumerable<Cell> Sweep(Cell a,Cell b)  // ↳ Definiert die Aktion Sweep.
-    {  // ↳ Beginn von Sweep
-        if(!a.Inside||!b.Inside)yield break;  // ↳ Prüft die Bedingung (!a.Inside||!b.Inside)yield break;
+    public static IEnumerable<Cell> Sweep(Cell a,Cell b)=>a.Inside&&b.Inside?Trace(a,b):[];  // ↳ Verbindet zwei gültige Meterzellen.
+    public static IEnumerable<Cell> FineSweep(Cell a,Cell b)=>FineInside(a)&&FineInside(b)?Trace(a,b):[];  // ↳ Verbindet zwei gültige Pixel auch bei schnellen Bewegungen.
+    static IEnumerable<Cell> Trace(Cell a,Cell b)  // ↳ Durchläuft beide Raster mit identischer Eckregel.
+    {  // ↳ Beginn der Spur.
         int dx=Math.Abs(b.X-a.X),dz=Math.Abs(b.Z-a.Z);  // ↳ Setzt dx auf Math.Abs(b.X-a.X),dz=Math.Abs(b.Z-…
         int sx=Math.Sign(b.X-a.X),sz=Math.Sign(b.Z-a.Z);  // ↳ Setzt sx auf Math.Sign(b.X-a.X),sz=Math.Sign(b.…
         int i=0,j=0;  // ↳ Setzt i auf 0,j=0;
@@ -36,7 +43,7 @@ public static class FieldBrush  // ↳ Berechnet Strich, Teilflächen und Außen
 
     // Pro Kante bleibt der Boden rechts. So braucht ein langes Beet nur einen Rand.
     // Innenlöcher und Berührungen in einem einzigen Eckpunkt brauchen mehrere Ränder.
-    internal static Vector2[] Rim(IReadOnlyCollection<Cell> marks)  // ↳ Definiert die Aktion Rim.
+    internal static Vector2[] Rim(IReadOnlyCollection<Cell> marks,bool fine=false)  // ↳ Verfolgt einen geschlossenen Rand in der jeweiligen Rastereinheit.
     {  // ↳ Beginn von Rim
         var set=marks.ToHashSet();  // ↳ Ermittelt set für Rim.
         if(set.Count==0||set.Count!=marks.Count)return [];  // ↳ Prüft die Bedingung (set.Count==0||set.Count!=marks.Count)return [];
@@ -66,6 +73,7 @@ public static class FieldBrush  // ↳ Berechnet Strich, Teilflächen und Außen
             var outgoing=ring[(i+1)%ring.Count]-p;  // ↳ Ermittelt outgoing für Rim.
             float cross=incoming.X*outgoing.Y-incoming.Y*outgoing.X;  // ↳ Setzt cross auf incoming.X*outgoing.Y-incoming.Y*o…
             if(cross==0)continue;  // ↳ Prüft die Bedingung (cross==0)continue;
+            if(fine){rim.Add(p/FineScale);continue;}  // ↳ Behält die scharfe Ecke und rechnet erst hier in Weltmeter um.
             if(cross<0){rim.Add(p);continue;}  // ↳ Prüft die Bedingung (cross<0){rim.Add(p);continue;}
             for(int k=0;k<=4;k++){  // ↳ Steuert die Schleife mit int k=0;k<=4;k++)
                 float angle=k*MathF.PI/8;  // ↳ Setzt angle auf k*MathF.PI/8;
@@ -75,10 +83,8 @@ public static class FieldBrush  // ↳ Berechnet Strich, Teilflächen und Außen
         return rim.ToArray();  // ↳ Liefert rim.ToArray()
     }  // ↳ Ende von Rim
 
-    // Ein bestehendes Beet hat genau einen Rand. Bei einem Loch die Maske
-    // entlang einer Spalte aufteilen und beide Seiten erneut auf Inseln prüfen.
-    internal static IEnumerable<BedOutline> Beds(IEnumerable<Cell> cells)  // ↳ Definiert die Aktion Beds.
-    {  // ↳ Beginn von Beds
+    internal static IEnumerable<List<Cell>> Islands(IEnumerable<Cell> cells)  // ↳ Trennt nur Flächen ohne gemeinsame Kanten voneinander.
+    {  // ↳ Beginn der Flächensuche.
         var left=cells.ToHashSet();  // ↳ Ermittelt left für Beds.
         Queue<Cell> queue=new();  // ↳ Merkt benachbarte Zellen für die Flächensuche.
         foreach(var seed in left.OrderBy(c=>c.Z).ThenBy(c=>c.X).ToArray()){  // ↳ Steuert die Schleife mit var seed in…
@@ -90,7 +96,15 @@ public static class FieldBrush  // ↳ Berechnet Strich, Teilflächen und Außen
                 void Visit(Cell n){if(left.Remove(n))queue.Enqueue(n);}  // ↳ Deklariert void Visit
                 Visit(c.Offset(0,-1));Visit(c.Offset(1,0));Visit(c.Offset(0,1));Visit(c.Offset(-1,0));  // ↳ Ruft Visit auf.
             }  // ↳ Ende von Visit
-            var form=new BedOutline(PlotStyle.Paint,island.ToArray());  // ↳ Ermittelt form für Visit.
+            yield return island;  // ↳ Liefert jede zusammenhängende Fläche genau einmal.
+        }  // ↳ Ende der Suche nach weiteren Startpunkten.
+    }  // ↳ Ende der Flächensuche.
+
+    // Der Meterpinsel teilt einen Ring mit Loch in mehrere gültige Beete.
+    internal static IEnumerable<BedOutline> Beds(IEnumerable<Cell> cells)  // ↳ Erhält die bisherige Aufteilung der großen Pinselspur.
+    {  // ↳ Beginn der Aufteilung.
+        foreach(var island in Islands(cells)){  // ↳ Bearbeitet jede Insel unabhängig.
+            var form=new BedOutline(PlotStyle.Paint,island.ToArray());  // ↳ Erstellt die gerundete Meterkontur.
             if(form.Problem==""||island.Count==1){yield return form;continue;}  // ↳ Prüft die Bedingung (form.Problem==""||island.Count==1){yield…
             int min=island.Min(c=>c.X),max=island.Max(c=>c.X);  // ↳ Setzt min auf island.Min(c=>c.X),max=island.Max(…
             if(min==max){yield return form;continue;}  // ↳ Prüft die Bedingung (min==max){yield return form;continue;}
@@ -108,7 +122,29 @@ public sealed partial class Valley  // ↳ Erweitert den Hof um die gemeinsame P
         if(marks.Count==0)return new([],[],"Ziehe mit gedrückter linker Maustaste über die Wiese.");  // ↳ Prüft die Bedingung (marks.Count==0)return new([],[],"Ziehe mit…
         if(marks.Count>1024||marks.Any(p=>!p.Inside))return new([],[],"Markiere bis zu 1.024 m² innerhalb der Karte.");  // ↳ Prüft die Bedingung (marks.Count>1024||marks.Any(p=>!p.Inside))retur…
         var forms=FieldBrush.Beds(marks).Take(WorkLimit+1).ToArray();  // ↳ Ermittelt forms für InspectPaint.
-        if(Player.Jobs.Count+forms.Length>WorkLimit)return new([],[],"Zu viele einzelne Beete. Verbinde einige Flächen oder teile den Auftrag.");  // ↳ Prüft die Bedingung (Player.Jobs.Count+forms.Length>WorkLimit)return…
+        return InspectPainted(forms);  // ↳ Prüft alle Meterbeete gemeinsam gegen die laufenden Arbeiten.
+    }  // ↳ Ende der Meterprüfung.
+
+    public BedDraft InspectFinePaint(IReadOnlyList<Cell> pixels)  // ↳ Prüft die vollständige Pixelspur vor der Vergabe von Aufträgen.
+    {  // ↳ Beginn der Feinprüfung.
+        if(pixels.Count==0)return new([],[],"Male mit gedrückter linker Maustaste ein Beet.");  // ↳ Leere Entwürfe erzeugen keine Arbeit.
+        if(pixels.Count>FieldBrush.FineLimit)return new([],[],"Höchstens 4.096 Pixel pro Entwurf. Teile die Fläche auf.");  // ↳ Begrenzt auch Entwürfe mit mehreren Inseln.
+        if(!pixels.All(FieldBrush.FineInside))return new([],[],"Die feine Spur muss auf die Karte passen.");  // ↳ Verhindert stilles Abschneiden einer Vorlage.
+        if(pixels.Distinct().Count()!=pixels.Count)return new([],[],"Ein Pixel ist doppelt markiert.");  // ↳ Verhindert eine doppelt gezählte Fläche.
+        List<BedOutline> forms=[];  // ↳ Sammelt nur geometrisch gültige Inseln.
+        HashSet<Cell> occupied=[];  // ↳ Die Belegung des Hofs bleibt in ganzen Metern.
+        foreach(var island in FieldBrush.Islands(pixels)){  // ↳ Verbindet mehrere Striche nur an gemeinsamen Kanten.
+            var form=new BedOutline(PlotStyle.FinePaint,island.ToArray());  // ↳ Berechnet die Kontur wie beim Laden.
+            if(form.Problem!="")return new([],[],form.Problem);  // ↳ Verwirft bei einer ungültigen Insel den gesamten Auftrag.
+            if(form.Cells.Any(c=>!occupied.Add(c)))return new([],[],"Zwei Beete teilen einen Bodenmeter. Verbinde die Spuren oder lasse mehr Abstand.");  // ↳ Verhindert doppelt reservierte Bodenmeter.
+            forms.Add(form);  // ↳ Hält die geprüfte Fläche für die gemeinsame Standortprüfung fest.
+        }  // ↳ Ende der Inselprüfung.
+        return InspectPainted(forms.ToArray());  // ↳ Nutzt dieselben Arbeitsgrenzen und Sperrgründe wie der Meterpinsel.
+    }  // ↳ Ende der Feinprüfung.
+
+    BedDraft InspectPainted(BedOutline[] forms)  // ↳ Prüft Warteschlange und Standort aller gemalten Beete.
+    {  // ↳ Beginn der gemeinsamen Prüfung.
+        if(Player.Jobs.Count+forms.Length>WorkLimit)return new([],[],"Zu viele einzelne Beete. Verbinde einige Flächen oder teile den Auftrag.");  // ↳ Reserviert keine Teilmenge eines zu großen Auftrags.
         BedDraft result=new([],[],""){Painted=forms};  // ↳ Hält Konturen und Sperrgründe für den Entwurf zusammen.
         foreach(var form in forms){  // ↳ Steuert die Schleife mit var form in forms)
             var test=InspectForm(form);  // ↳ Ermittelt test für InspectPaint.
@@ -121,9 +157,8 @@ public sealed partial class Valley  // ↳ Erweitert den Hof um die gemeinsame P
         return result;  // ↳ Liefert result
     }  // ↳ Ende von InspectPaint
 
-    Bloom.Result PreparePaint(IReadOnlyList<Cell> marks,bool raised)  // ↳ Plant alle geprüften Inseln gemeinsam als Handarbeit.
-    {  // ↳ Beginn von InspectPaint
-        var plan=InspectPaint(marks);  // ↳ Ermittelt plan für InspectPaint.
+    Bloom.Result PreparePaint(BedDraft plan,bool raised)  // ↳ Übernimmt nur einen vollständig geprüften Entwurf.
+    {  // ↳ Beginn der Auftragsvergabe.
         if(plan.Hint!="")return Bloom.Result.No(plan.Hint);  // ↳ Prüft die Bedingung (plan.Hint!="")return…
         foreach(var form in plan.Painted!)  // ↳ Steuert die Schleife mit var form in plan.Painted!)
             Player.Jobs.Add(new("hoe",form.Anchor){Raised=raised,Form=form});  // ↳ Ruft Player.Jobs.Add auf.

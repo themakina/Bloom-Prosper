@@ -18,8 +18,133 @@ public partial class Main  // ↳ Definiert die Klasse Main
             _Input(new InputEventMouseButton{Position=Screen(cells[^1]),ButtonIndex=MouseButton.Left,Pressed=false});  // ↳ Ruft _Input auf
         }finally{QaInput=false;}  // ↳ Ende von geschützter Abschnitt
     }  // ↳ Ende von SketchInput
+    Vector2 BrushPoint(int x,int z,int scale=1){  // ↳ Projiziert die Zellmitte des gewählten Rasters auf den Bildschirm.
+        var p=World.Eye.UnprojectPosition(World.OnGround(new((x+.5f)/scale,0,(z+.5f)/scale)));  // ↳ Berücksichtigt den tatsächlichen Geländeanstieg.
+        Must(GetViewport().GetVisibleRect().HasPoint(p)&&!Ui.Covered(p),"Freie Pinselposition "+p);  // ↳ Verhindert unbemerkte Klicks unter dem Bedienfeld.
+        return p;  // ↳ Liefert die lokalen Koordinaten für den Viewport.
+    }  // ↳ Ende von BrushPoint
+    void BrushEvent(Vector2 p,bool? down=null,bool shift=false){  // ↳ Eine fehlende Tastenänderung bewegt die gedrückte Maus.
+        using InputEventMouse e=down is bool pressed  // ↳ Trennt den Tastenwechsel vom Ziehen.
+            ?new InputEventMouseButton{ButtonIndex=MouseButton.Left,Pressed=pressed}  // ↳ Drückt oder löst die linke Taste.
+            :new InputEventMouseMotion();  // ↳ Führt den Zug unter gehaltener Taste fort.
+        e.Position=e.GlobalPosition=p;e.ShiftPressed=shift;  // ↳ Verortet die Eingabe mit dem aktuellen Radierzusatz.
+        e.ButtonMask=down==false?0:MouseButtonMask.Left;  // ↳ Erst beim Loslassen ist die Taste wieder frei.
+        QaInput=true;  // ↳ Erlaubt nur das folgende Ereignis im Prüfbetrieb.
+        try{GetViewport().PushInput(e,true);}  // ↳ Leitet den lokalen Mauspunkt über Godot an Spielfeld und Bedienfläche.
+        finally{QaInput=false;}  // ↳ Sperrt weitere Eingaben auch nach einem Fehler.
+    }  // ↳ Ende von BrushEvent
+    IEnumerable<int> BrushClick(string label){  // ↳ Betätigt ein sichtbares Bedienelement über seine tatsächliche Trefferfläche.
+        var p=Ui.ButtonCentre(label);  // ↳ Verwendet die aktuelle Auflösung und Fensterlage.
+        BrushEvent(p,true);yield return 0;  // ↳ Lässt die Anzeige auf das Drücken reagieren.
+        BrushEvent(p,false);yield return 0;  // ↳ Gibt die Taste vor dem nächsten Weltzug frei.
+    }  // ↳ Ende von BrushClick
+    IEnumerable<int> BrushCrossing(bool mowing){  // ↳ Prüft Unterbrechung und Abbruch getrennt für Beet und Wiese.
+        LoadWorld(Valley.Create(263));  // ↳ Beginnt ohne Aufträge oder Entwurf.
+        World.Focus(new(2,0,1),20);World.Pitch=.87f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Hält beide Teilstrecken neben den Schaltflächen frei.
+        if(mowing)foreach(var f in BrushClick("Mehr"))yield return f;  // ↳ Öffnet die weiteren Werkzeuge.
+        foreach(var f in BrushClick(mowing?"Rasen mähen":"Beete"))yield return f;  // ↳ Wählt den Pinsel über die sichtbare Oberfläche.
+        var hud=Ui.ButtonCentre("Radierer");  // ↳ Überschreitet ein aktives Bedienelement ohne neuen Tastendruck.
+        BrushEvent(BrushPoint(0,0),true);yield return 0;  // ↳ Beginnt den ersten Abschnitt.
+        BrushEvent(BrushPoint(1,0));yield return 0;  // ↳ Markiert zwei benachbarte Meter.
+        BrushEvent(hud);yield return 0;  // ↳ Unterbricht die Spur im Bedienfeld.
+        BrushEvent(BrushPoint(3,0));yield return 0;  // ↳ Setzt hinter einer freien Zelle wieder an.
+        BrushEvent(BrushPoint(4,0));yield return 0;  // ↳ Ergänzt den zweiten Abschnitt.
+        BrushEvent(BrushPoint(4,0),false);yield return 0;  // ↳ Beendet beide Teilstücke als einen Strich.
+        Cell[] expected=[new(0,0),new(1,0),new(3,0),new(4,0)];  // ↳ Die Mitte unter dem übersprungenen Bereich muss frei bleiben.
+        bool Intact()=>Draft!=null&&Draft.ToHashSet().SetEquals(expected)&&!Eraser&&!pressWorld&&!V.Busy;  // ↳ Prüft auch versehentliches Umschalten und Buchen.
+        Must(Intact(),Tool+" behält nach dem Bedienfeld beide Stücke ohne Brücke");  // ↳ Weder Verwerfen noch Durchzeichnen ist zulässig.
+        BrushEvent(BrushPoint(2,1),true);yield return 0;  // ↳ Beginnt einen weiteren Zug neben der fertigen Spur.
+        BrushEvent(hud);yield return 0;  // ↳ Verlässt die Welt erneut.
+        BrushEvent(hud,false);yield return 0;  // ↳ Verwirft den neuen Zug beim Loslassen über dem Fenster.
+        Must(Intact(),Tool+" verwirft am Bedienfeld nur den neuen Strich");  // ↳ Schützt die vorherige Auswahl.
+        BrushEvent(BrushPoint(2,1),true);yield return 0;  // ↳ Beginnt den unabhängigen Tastaturabbruch.
+        BrushEvent(BrushPoint(3,1));yield return 0;  // ↳ Zieht eine Strecke über freie Wiese.
+        KeyPress(Key.Escape);yield return 0;  // ↳ Bricht während der gehaltenen Maustaste ab.
+        BrushEvent(BrushPoint(3,1),false);yield return 0;  // ↳ Das spätere Loslassen darf den Zug nicht reaktivieren.
+        Must(Intact(),Tool+" schützt nach Escape die fertigen Teilstücke");  // ↳ Vergleicht unveränderte Zellen nach beiden Abbruchwegen.
+    }  // ↳ Ende von BrushCrossing
+    IEnumerable<int> BrushWidthInput(){  // ↳ Prüft die erste Weltbewegung direkt nach einer Zahleneingabe.
+        LoadWorld(Valley.Create(263));  // ↳ Startet ohne vorherige Pinselspur.
+        World.Focus(new(2,0,1),20);World.Pitch=.87f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Platziert die Strichmitte auf freier Wiese.
+        Hit("Beete");foreach(var f in Hold(6))yield return f;  // ↳ Wartet auf die Anordnung der Zahleneingabe.
+        var edit=Ui.Widget<SpinBox>("brush.number").GetLineEdit();  // ↳ Nutzt das sichtbare Textfeld des Meterpinsels.
+        edit.GrabFocus();yield return 0;  // ↳ Lässt Godot den Wechsel in den Eingabemodus durchführen.
+        edit.Text="";edit.InsertTextAtCaret("3");  // ↳ Ersetzt die Breite ohne Enter oder gesonderte Übernahme.
+        Must(Ui.Editing&&edit.Text=="3","Breite 3 vor dem Verlassen des Zahlenfeldes");  // ↳ Sichert die noch offene Eingabe.
+        BrushEvent(BrushPoint(1,1),true);yield return 0;  // ↳ Beginnt den ersten Zug mit demselben Klick, der das Feld verlässt.
+        BrushEvent(BrushPoint(2,1));yield return 0;  // ↳ Bewegt den Pinsel um einen Meter nach rechts.
+        BrushEvent(BrushPoint(2,1),false);yield return 0;  // ↳ Schließt den Strich ohne weitere Eingabe ab.
+        var expected=FieldBrush.Disc(new(1,1),1).Union(FieldBrush.Disc(new(2,1),1));  // ↳ Drei Meter Breite bedeuten einen Meter Radius.
+        Must(!Ui.Editing&&BrushRadius==1&&Draft!=null&&Draft.ToHashSet().SetEquals(expected)&&!V.Busy,  // ↳ Prüft die übernommene Breite und den vollständigen ersten Zug.
+            $"Direkter Strich nach Zahleneingabe, Radius {BrushRadius}, Fläche {Draft?.Count??0}");  // ↳ Trennt veraltete Breite von einem verschluckten Mausklick.
+        GD.Print("OK PINSELBREITE · 3 m ohne Enter, erster Zug mit neuer Breite");  // ↳ Bestätigt die Fokusabgabe über Godot.
+    }  // ↳ Ende von BrushWidthInput
+    IEnumerable<int> FineBrushInput(){  // ↳ Verfolgt dieselben Zehntelmeter vom Mauszeiger bis zum fertigen Beet.
+        LoadWorld(Valley.Create(263));  // ↳ Beginnt auf einem freien Hof.
+        World.Focus(new(2,0,1),20);World.Pitch=.87f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Hält fünf Meter neben dem Werkzeugfenster sichtbar.
+        Hit("Beete");yield return 0;Hit("Fein 10 cm");yield return 0;  // ↳ Wechselt vom Meterpinsel in das feine Raster.
+        Must(FineBed&&FineRadius==0,"Feinste Spitze nach dem Wechsel");  // ↳ Verhindert eine übernommene Meterbreite.
+        Vector2 At(int x)=>BrushPoint(x,4,10);  // ↳ Die waagerechte Linie verläuft bei 45 Zentimetern.
+        var pixels=Enumerable.Range(0,50).Select(x=>new Cell(x,4)).ToArray();  // ↳ Fünf Meter Länge bei zehn Zentimetern Breite ergeben genau einen halben Quadratmeter.
+        bool Matches(IEnumerable<Cell> cells)=>Draft!=null&&Draft.ToHashSet().SetEquals(cells);  // ↳ Vergleicht die tatsächlichen Pixel unabhängig von der Reihenfolge.
+        BrushEvent(At(0),true);yield return 0;  // ↳ Setzt dicht am Anfang der ersten Meterzelle an.
+        BrushEvent(At(3));yield return 0;  // ↳ Mehrere Pixel innerhalb eines Meters.
+        PreviewStroke(new Cell(2,1));  // ↳ Ein Bild mit abweichender Schwebeposition liefert kein weiteres Mausereignis.
+        Must(FinePreview.ToHashSet().SetEquals(pixels.Take(4))&&Draft==null&&!V.Busy,"Erste Spur vor dem Loslassen ohne Kameraversatz sichtbar");  // ↳ Prüft die echte Vorschau unabhängig von der Buchung.
+        BrushEvent(At(3),false);yield return 0;  // ↳ Beendet den noch zu kleinen Strich.
+        Must(Matches(pixels.Take(4))&&FinePreview.ToHashSet().SetEquals(pixels.Take(4)),"Vier sichtbare Pixel in einem Meter");  // ↳ Prüft Vorschau und Auswahl vor Erreichen der Mindestfläche.
+        Must(BedPreview is {Ready.Count:0} small&&small.Hint.Contains("0,50")&&!Ui.HasAction("Beete anlegen")&&!V.Busy,"Mindestfläche sichtbar und gesperrt");  // ↳ Erlaubt das Weitermalen ohne vorzeitige Buchung.
+        BrushEvent(At(1),true,true);yield return 0;  // ↳ Drückt mit Umschalt auf genau einen Pixel.
+        BrushEvent(At(1),false,true);yield return 0;  // ↳ Radiert die erste innere Stelle.
+        Must(Matches(pixels.Take(4).Where(c=>c.X!=1)),"Umschalt entfernt nur einen Pixel");  // ↳ Behält beide benachbarten Pixel.
+        Hit("Rückgängig");yield return 0;Hit("Radierer");yield return 0;  // ↳ Stellt die Linie wieder her und wechselt das Werkzeug.
+        BrushEvent(At(2),true);yield return 0;BrushEvent(At(2),false);yield return 0;  // ↳ Entfernt den anderen Innenpunkt ohne Umschalttaste.
+        Must(Matches(pixels.Take(4).Where(c=>c.X!=2)),"Radierer trifft nur den zweiten Innenpunkt");  // ↳ Unterscheidet beide Eingabewege.
+        Hit("Rückgängig");yield return 0;Hit("Malen");yield return 0;  // ↳ Kehrt zum ergänzenden Zeichnen zurück.
+        Must(Matches(pixels.Take(4)),"Rücknahme stellt die vier Pixel wieder her");  // ↳ Sichert die Basis für die lange Spur.
+        BrushEvent(At(3),true);yield return 0;BrushEvent(At(48));yield return 0;  // ↳ Überspringt in einer schnellen Bewegung über vier Meter.
+        BrushEvent(At(48),false);yield return 0;  // ↳ Beendet die Fläche knapp unter der Grenze.
+        Must(Matches(pixels.Take(49))&&BedPreview is {Ready.Count:0}&&!Ui.HasAction("Beete anlegen"),"49 Pixel bleiben gesperrt");  // ↳ Schließt eine Freigabe durch Aufrunden aus.
+        BrushEvent(At(49),true);yield return 0;BrushEvent(At(49),false);yield return 0;  // ↳ Ergänzt nur den letzten Pixel.
+        Must(Matches(pixels)&&BedPreview is {Ready.Count:1,Skipped.Count:0,Area:0.5}&&!V.Busy,"50 Pixel bilden ein freigegebenes Beet");  // ↳ Erst die Bestätigung legt einen Auftrag an.
+        Shot("Feinpinsel");  // ↳ Optional die Position von Fläche und Werkzeugen im gerenderten Spiel prüfen.
+        Hit("Vormerken");yield return 0;  // ↳ Speichert die feine Fläche als Bauphase.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Lädt die Vorlage über den Spielstand.
+        Hit("Beete");yield return 0;Hit("Phase öffnen");yield return 0;  // ↳ Öffnet die gespeicherte Spur über die Oberfläche.
+        Must(FineBed&&Matches(pixels)&&!V.Busy,"Vorlage erhält alle Zehntelmeter");  // ↳ Verhindert eine Umdeutung als ganze Meter.
+        Hit("Beete anlegen");yield return 0;  // ↳ Erst die Bestätigung erteilt den Auftrag.
+        Must(V.Player.Jobs.Count==1,"Ein Auftrag für die feine Spur");  // ↳ Verhindert doppelte Aufträge.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Prüft den noch ausstehenden Auftrag nach dem Laden.
+        bool Exact(BedOutline? form)=>form is {Style:PlotStyle.FinePaint,Area:0.5}&&form.Points.ToHashSet().SetEquals(pixels);  // ↳ Verlangt identische Lage und Fläche.
+        Must(Exact(V.Player.Jobs.Single().Form),"Geladener Auftrag bewahrt die Pixelspur");  // ↳ Schützt das Raster im Arbeitsauftrag.
+        Drain();yield return 0;  // ↳ Lässt die Arbeit regulär abschließen.
+        Must(V.F.Tiles.Count==1&&Exact(V.S.Sites.Single(s=>s.Kind=="bed").Form),"Fertiges Beet entspricht der Vorschau");  // ↳ Vergleicht das fertige Beet mit der ursprünglichen Mausbewegung.
+        GD.Print("OK FEINPINSEL 3D · 10 cm, Radieren, Rücknahme, 49 und 50 Pixel, Vorlage, Auftrag und fertiges Beet");  // ↳ Meldet die vollständige Spielprobe.
+    }  // ↳ Ende von FineBrushInput
+    IEnumerable<int> EarthBrushInput(){  // ↳ Trennt den freien Geländezug vom Wechsel zur bepflanzbaren Erde.
+        LoadWorld(Valley.Create(263));  // ↳ Verwendet eine unveränderte Wiese.
+        World.Focus(new(2,0,1),20);World.Pitch=.87f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Zeigt beide Schenkel der Winkelspur.
+        KeyPress(Key.T);foreach(var f in Hold(6))yield return f;  // ↳ Öffnet das Gelände und wartet auf seinen Regler.
+        Ui.Widget<HSlider>("radius").Value=1;yield return 0;  // ↳ Wechselt vom Rechteck auf die freie runde Spitze.
+        BrushEvent(BrushPoint(0,0),true);yield return 0;  // ↳ Beginnt auf dem linken Ende.
+        BrushEvent(BrushPoint(2,0));yield return 0;  // ↳ Zieht waagerecht bis zur Mitte.
+        BrushEvent(BrushPoint(4,0));yield return 0;  // ↳ Markiert die äußere Ecke.
+        BrushEvent(BrushPoint(4,2));yield return 0;  // ↳ Wechselt die Richtung.
+        BrushEvent(BrushPoint(4,3),false);yield return 0;  // ↳ Ergänzt den letzten Meter erst beim Loslassen.
+        Cell[] elbow=[new(0,0),new(1,0),new(2,0),new(3,0),new(4,0),new(4,1),new(4,2),new(4,3)];  // ↳ Die Diagonale zwischen Anfang und Ende bleibt frei.
+        Must(Selection is {Radius:1,Stroke:{} path}&&path.SequenceEqual(elbow)&&!V.Busy,"Geländepinsel bewahrt den Winkel und alle Zwischenmeter");  // ↳ Prüft die unverbindliche Mittellinie.
+        foreach(var f in BrushClick("Erde malen"))yield return f;  // ↳ Öffnet die Beetfunktion direkt aus dem Gelände.
+        Must(FineBed&&FineRadius==0&&Draft==null&&!V.Busy,"Erde malen öffnet den freien 10-cm-Pinsel ohne Erdauftrag");  // ↳ Lässt die alte Spur ungebucht.
+        GD.Print("OK ERDPINSEL · Winkel statt Diagonale und direkter Wechsel zum feinen Beet");  // ↳ Meldet die beiden Geländewege.
+    }  // ↳ Ende von EarthBrushInput
     IEnumerable<int> PaintChecks()  // ↳ Prüft die freien Striche vom Menü bis zum geladenen Hof.
     {  // ↳ Beginn von PaintChecks
+        foreach(var f in BrushWidthInput())yield return f;  // ↳ Prüft die Fokusabgabe direkt zum ersten Pinselstrich.
+        foreach(var f in BrushCrossing(false))yield return f;  // ↳ Prüft den Beetpinsel über dem Bedienfeld.
+        foreach(var f in BrushCrossing(true))yield return f;  // ↳ Prüft denselben Bewegungsablauf beim Mähen.
+        GD.Print("OK PINSELWECHSEL · Beet und Wiese, zwei Teilstücke ohne Brücke, Fensterabbruch und Escape");  // ↳ Meldet beide bestandenen Eingabewege.
+        foreach(var f in FineBrushInput())yield return f;  // ↳ Prüft das feine Beet bis zum Abschluss der Arbeit.
+        foreach(var f in EarthBrushInput())yield return f;  // ↳ Prüft den Geländezug und den Wechsel zum feinen Malen.
         LoadWorld(Valley.Create(263));  // ↳ Öffnet den Testhof mit seinem tatsächlichen Spielstand.
         World.Focus(new(2,0,1),20);World.Pitch=.87f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Richtet die Kamera für den Mauszug auf die freie Wiese.
         Hit("Beete");yield return 0;  // ↳ Wählt „Beete“ und lässt die Ansicht aktualisieren.

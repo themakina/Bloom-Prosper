@@ -3,7 +3,47 @@ using Tal;  // ↳ Importiert Tal
 public static class ShapeTests  // ↳ Definiert die Klasse ShapeTests
 {  // ↳ Beginn von ShapeTests
     static void Check(bool yes,string fact){if(!yes)throw new Exception("Planung · "+fact);}  // ↳ Definiert die Aktion Check
+    static void FineBeds(){  // ↳ Prüft die Zehntelmetermaske vom ersten Strich bis zu den gesäten Pflanzen.
+        var v=Valley.Create(263);  // ↳ Beginnt mit einer freien Hofmitte und dem üblichen Saatvorrat.
+        Check(FieldBrush.FineScale==10&&FieldBrush.FineLimit==4096,"Maßstab und Pixelgrenze");  // ↳ Zehn Schritte ergeben einen Meter.
+        Check(FieldBrush.Metre(new(-1,-10))==new Cell(-1,-1)&&FieldBrush.Metre(new(-11,9))==new Cell(-2,0),  // ↳ Westlich und nördlich der Nullachse muss abgerundet werden.
+            "negative Zehntelmeter im richtigen Bodenmeter");  // ↳ Prüft auch die genaue Metergrenze.
+        Check(FieldBrush.FineInside(new(-360,359))&&!FieldBrush.FineInside(new(-361,359))&&  // ↳ Der negative Kartenrand gehört noch zur Karte.
+            !FieldBrush.FineInside(new(0,360))&&FieldBrush.FineDisc(new(-360,359),1).Count()==3,"Rand der feinen Spur");  // ↳ Der Eckstempel darf nur drei Pixel setzen.
+        var diagonal=FieldBrush.FineSweep(new(-42,-1),new(-38,3)).ToArray();  // ↳ Zeichnet außerhalb des Zahlenbereichs der groben Zellkoordinaten.
+        Check(diagonal.Length==9&&diagonal.Reverse().SequenceEqual(FieldBrush.FineSweep(new(-38,3),new(-42,-1)))&&  // ↳ Hin- und Rückweg treffen dieselben Pixel.
+            diagonal.Zip(diagonal.Skip(1)).All(p=>Math.Abs(p.First.X-p.Second.X)+Math.Abs(p.First.Z-p.Second.Z)==1),"zusammenhängende Diagonale");  // ↳ Eckkontakte allein verbinden keine Inseln.
+        Cell[] half=Enumerable.Range(0,50).Select(i=>new Cell(-10+i%10,-8+i/10)).ToArray();  // ↳ Ein Meter Breite und fünfzig Zentimeter Tiefe im selben Bodenmeter.
+        Cell[] near=half.Select(p=>p.Offset(0,6)).ToArray();  // ↳ Lässt eine Zeile frei, teilt aber noch den Bodenmeter.
+        Cell[] far=half.Select(p=>p.Offset(20,0)).ToArray();  // ↳ Die zweite Insel steht mit Abstand auf eigenem Boden.
+        Cell[] full=Enumerable.Range(0,4096).Select(i=>new Cell(i%64-32,i/64-32)).ToArray();  // ↳ Eine zusammenhängende Fläche an der erlaubten Obergrenze.
+        var before=ValleyStore.Encode(v);  // ↳ Dient als vollständiger Vergleich nach Vorschauen und Ablehnungen.
+        Check(v.InspectFinePaint(full) is {Hint:"",Area:40.96,Ready.Count:1},"4.096 Pixel an der Obergrenze");  // ↳ Die Fläche folgt der Pixelzahl und nicht den angeschnittenen Bodenmetern.
+        Check(v.InspectFinePaint(near).Hint==""&&v.InspectFinePaint([..half,..far]) is {Hint:"",Area:1,Ready.Count:2},  // ↳ Beide Testinseln sind einzeln groß genug und getrennt nutzbar.
+            "zwei unabhängige Halbquadratmeter");  // ↳ Die Kollision hat keine zu kleine Fläche als Ursache.
+        Cell[][] invalid=[[],half[..49],[..half,..far[..49]],[..half,..near],[..half,half[0]],  // ↳ Prüft leere und zu kleine Inseln, geteilte Bodenmeter und doppelte Pixel.
+            [..half,new(-361,0)],[..full,new(32,0)]];  // ↳ Prüft Kartenrand und eine zusammenhängende Fläche mit genau einem Pixel zu viel.
+        foreach(var bad in invalid)Check(v.InspectFinePaint(bad).Hint!=""&&!v.PrepareBeds(bad,PlotStyle.FinePaint).Ok,"ungültige Pixelspur angenommen");  // ↳ Auch die gültige Hälfte eines gesperrten Auftrags bleibt unangetastet.
+        Check(before.SequenceEqual(ValleyStore.Encode(v)),"Vorschau und Ablehnungen ohne Teilbuchung");  // ↳ Prüft die gesamte Welt einschließlich Auftragsliste und Vorräten.
+        var plan=v.InspectFinePaint(half);  // ↳ Prüft den ersten zulässigen Flächenwert vor der Buchung.
+        Check(plan.Hint==""&&plan.Area==.5&&plan.Ready.SequenceEqual([new Cell(-1,-1)])&&  // ↳ Der genaue halbe Quadratmeter belegt nur einen Bodenmeter.
+            plan.Painted is [var shape]&&shape.Contains(-.5f,-.5f)&&!shape.Contains(-.5f,-.1f),"feine Kontur im Bodenmeter");  // ↳ Ein Klick auf die unbemalte Hälfte liegt außerhalb des Beets.
+        Check(v.PrepareBeds(half,PlotStyle.FinePaint).Ok&&!v.PrepareBeds(half,PlotStyle.FinePaint).Ok,"doppelte Bodenbelegung abweisen");  // ↳ Ein zweiter identischer Auftrag wäre eine Doppelbuchung.
+        v=FarmFixtures.CheckedReload(v,Check);  // ↳ Lädt den offenen Beetauftrag mit den ursprünglichen Pixeln.
+        Check(v.Player.Jobs.Single().Form is {Style:PlotStyle.FinePaint,Area:.5} form&&form.Points.ToHashSet().SetEquals(half),"gespeicherte feine Spur");  // ↳ Prüft alle Koordinaten unabhängig von der Reihenfolge.
+        v.Advance(100);v=FarmFixtures.CheckedReload(v,Check);  // ↳ Bearbeitet das Beet und lädt die fertige Kontur erneut.
+        var bed=v.At(new(-1,-1))!;  // ↳ Sucht das Beet in der Welt und nicht an der Pixeladresse.
+        Check(!v.Busy&&v.F.Tiles.Count==1&&bed is {Area:.5,Form.Style:PlotStyle.FinePaint},"genau ein halber Quadratmeter angelegt");  // ↳ Der Auftrag darf sich beim Laden nicht vervielfachen.
+        int seeds=v.F.Seeds["radish"];  // ↳ Ermittelt den Saatvorrat vor der Reservierung.
+        Check(v.Order("sow",bed.At,"radish").Ok&&v.FreeSeed("radish")==seeds-1,"eine Portion reserviert");  // ↳ Auch für die Mindestfläche wird eine ganze Portion reserviert.
+        v=FarmFixtures.CheckedReload(v,Check);v.Advance(100);v=FarmFixtures.CheckedReload(v,Check);  // ↳ Lädt die Reservierung und nach der Aussaat die tatsächliche Abbuchung.
+        var tile=v.F.Find(bed.Id)!;  // ↳ Verwendet die gespeicherte Identität der ersten Insel.
+        Check(!v.Busy&&tile.Crop=="radish"&&v.F.Seeds["radish"]==seeds-1&&Bloom.Planting.For(tile).Plants==2,  // ↳ Für 0,50 m² ergeben sich zwei Pflanzen aus einer Saatportion.
+            "flächenbezogene Aussaat nach dem Laden");  // ↳ Der volle Bodenmeter würde vier Pflanzen ergeben.
+        Console.WriteLine("OK FEINPINSEL · 10 cm, 50 bis 4.096 Pixel, getrennte Inseln, Bodenbelegung, Laden und zwei Radieschen");  // ↳ Meldet nur die vollständig bestandene Probe.
+    }  // ↳ Ende der Probe zur feinen Beetspur.
     internal static void FreeBeds(){  // ↳ Definiert die Aktion FreeBeds
+        FineBeds();  // ↳ Prüft feine Beetspuren auch im gezielten Lauf für Gartenformen.
         Cell[] corners=[new(0,0),new(6,0),new(6,2),new(2,2),new(2,6),new(0,6)];  // ↳ Initialisiert corners mit [new(0,0),new(6,0),new(6,2),new(2,2),new(2…
         foreach(var style in new[]{PlotStyle.Oval,PlotStyle.Triangle,PlotStyle.Polygon}){  // ↳ Verarbeitet jedes style aus new[]{PlotStyle.Oval,PlotStyle.Triangle…
             var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)

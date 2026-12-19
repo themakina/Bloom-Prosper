@@ -17,8 +17,32 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         DrawPolyline(edge,App.Removing?Coral:Milk,2,true);  // ↳ Zeichnet die Orientierungshilfe in der Weltansicht.
         if(App.Removing)DrawLine(edge[5],edge[25],Coral,2,true);  // ↳ Prüft die Bedingung (App.Removing)DrawLine(edge[5],edge[25],Coral,2…
     }  // ↳ Ende von BrushRing
+    readonly HashSet<Cell> finePixels=[];  // ↳ Verwendet dieselbe Arbeitsfläche für die rote Spur und danach für die Pinselspitze.
+    void PixelEdges(IEnumerable<Cell> pixels,Color ink,bool tip){  // ↳ Zeigt die genaue Grundfläche auch dann, wenn noch keine gültige Beetkontur vorliegt.
+        finePixels.Clear();finePixels.UnionWith(pixels);  // ↳ Bewertet jedes Pixel einmal, selbst wenn zwei Striche einander kreuzen.
+        const int scale=FieldBrush.FineScale;  // ↳ Die Weltkoordinaten der Pixel folgen demselben Raster wie das angelegte Beet.
+        int Horizontal(Cell p)=>(finePixels.Contains(p.Offset(0,-1))?0:1)|(finePixels.Contains(p.Offset(0,1))?0:4);  // ↳ Ermittelt die freien Kanten im Norden und Süden.
+        foreach(var p in finePixels){  // ↳ Fasst nebeneinanderliegende Pixel mit denselben Außenkanten zu Streifen zusammen.
+            int sides=Horizontal(p);var west=p.Offset(-1,0);  // ↳ An der Metergrenze beginnt wegen möglicher Geländewechsel immer ein neuer Streifen.
+            if(p.X%scale!=0&&finePixels.Contains(west)&&Horizontal(west)==sides)continue;  // ↳ Der linke Nachbar zeichnet diesen Abschnitt bereits mit.
+            int width=1;var east=p.Offset(1,0);  // ↳ Die kleinste Spitze trifft genau ein Pixel.
+            while(east.X%scale!=0&&finePixels.Contains(east)&&Horizontal(east)==sides){width++;east=east.Offset(1,0);}  // ↳ Verlängert bis zum nächsten Knick, Loch oder Bodenmeter.
+            int edges=sides|(finePixels.Contains(west)?0:8)|(finePixels.Contains(east)?0:2);  // ↳ Innere Streifengrenzen erhalten keine sichtbare Linie.
+            float x=p.X/(float)scale,z=p.Z/(float)scale,w=width/(float)scale;  // ↳ Auch westlich und nördlich des Ursprungs bleiben die Zehntelmeter erhalten.
+            if(tip)Boundary(x,z,w,1f/scale,Pine,0,4,0,edges);  // ↳ Eine dunkle Unterkante hält die Spitze auf heller Erde erkennbar.
+            Boundary(x,z,w,1f/scale,ink,tip?.16f:.38f,2,0,edges);  // ↳ Projiziert direkt auf den Boden, damit der Zeiger beim Neigen der Kamera nicht versetzt erscheint.
+        }  // ↳ Ende der Pixelstreifen.
+    }  // ↳ Ende von PixelEdges.
+    void FineMarks(){  // ↳ Trennt das gezeichnete Beet von der beweglichen Spitze.
+        if(App.BedPreview is {Painted:{} fields} plan){  // ↳ Geprüfte Beetformen haben bereits die Konturen des späteren 3D-Modells.
+            foreach(var field in fields)MarkForm(field,plan.Skipped.Contains(field.Anchor)?Coral:Mint,.38f,2,App.RaisedBeds,0);  // ↳ Auch bei einem Hochbeet bleibt die Zeichenebene auf der Wiese.
+        }else if(App.FinePreview.Count>0)PixelEdges(App.FinePreview,App.FinePreview.Count<FieldBrush.MinFinePixels?Ochre:Coral,false);  // ↳ Zu kleine oder unzulässige Flächen bleiben zum Ergänzen und Radieren sichtbar.
+        if(App.FineHover is Cell c&&!Covered(GetLocalMousePosition()))  // ↳ Über dem Fenster gibt es keinen Stempel auf der Wiese.
+            PixelEdges(FieldBrush.FineDisc(c,App.FineRadius),App.Removing?Coral:Milk,true);  // ↳ Die Spitze entspricht genau der nächsten Änderung, auch am Kartenrand.
+    }  // ↳ Ende von FineMarks.
     void SketchMarks()  // ↳ Definiert die Aktion SketchMarks
     {  // ↳ Beginn von SketchMarks
+        if(App.FineBed){FineMarks();return;}  // ↳ Der feine Beetpinsel benutzt keinen auf Meter gerundeten Kreis.
         if(App.RoundBrush)BrushRing();  // ↳ Prüft die Bedingung (App.RoundBrush)BrushRing();
         if(App.Tool=="mowbrush"){  // ↳ Führt den Zweig aus, wenn App.Tool=="mowbrush"
             foreach(var p in App.Spared)Boundary(p.X,p.Z,1,1,Ochre,.18f,1.3f);  // ↳ Steuert die Schleife mit var p in…
@@ -83,6 +107,18 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "Die Erde hält mehr Wasser als im Hochbeet. Bei Wachstum gilt die normale Chance auf neues Unkraut.";  // ↳ Ergänzt den Wert für effect
         return effect+(!F.Options.Weeds?" Unkraut ist ausgeschaltet.":"")+(!F.Options.Reserve?" Ohne Wasserreserve entfällt der Unterschied beim Wasser.":"");  // ↳ Liefert effect+(!F.Options.Weeds?" Unkraut ist…
     }  // ↳ Ende von BedAdvice
+    string FineArea(){  // ↳ Auch gesperrte Spuren zeigen die wirklich markierte Fläche statt null fertiger Beete.
+        decimal area=App.FinePreview.Count/(decimal)(FieldBrush.FineScale*FieldBrush.FineScale);  // ↳ Ein Pixel trägt genau einen Hundertstel Quadratmeter bei.
+        return area.ToString("0.00",System.Globalization.CultureInfo.GetCultureInfo("de-DE"))+" m²";  // ↳ Zeigt den Unterschied zwischen 0,49 und 0,50 m² unabhängig von der Rechnersprache.
+    }  // ↳ Ende von FineArea.
+    void BrushMode(){  // ↳ Lässt dem Breitenregler und seiner Zahl die volle bisherige Zeile.
+        string label=App.FineBed?"Meterpinsel":"Fein 10 cm";  // ↳ Der Knopf nennt immer die andere Rastergröße.
+        string? blocked=App.Drag!=null?"Beende zuerst den Strich.":App.Draft!=null?"Lege die Beete an oder löse den Entwurf vor dem Wechsel.":null;  // ↳ Verhindert einen Rasterwechsel mitten im Entwurf.
+        Button(Left,461,128,44,label,()=>App.SetFineBed(!App.FineBed),blocked:blocked,size:15,control:label,  // ↳ Schaltet nur bei freier Zeichenfläche um.
+            advice:App.FineBed?"Mit 1, 3, 5, 7 oder 9 m Breite malen.":"Mit 10, 30 oder 50 cm Breite malen. Das Beet reserviert jeden berührten Quadratmeter.");  // ↳ Erklärt den Platzbedarf vor dem ersten Strich.
+        T(App.FineBed?"Mind. 0,50 m² je Beet":App.Eraser?"Über die Spur ziehen.":"Mit links malen.",Left+138,472,209,15,Green);  // ↳ Die Mindestfläche gilt für jede einzelne zusammenhängende Form.
+        T(App.FineBed?"Belegt ganze Meterfelder.":App.Eraser?"Malen ergänzt die Fläche.":"Zum Trennen absetzen.",Left+138,493,209,15,Green);  // ↳ Nennt die Reservierung getrennt von der tatsächlich gemalten Fläche.
+    }  // ↳ Ende von BrushMode.
     void GardenPanel()  // ↳ Definiert die Aktion GardenPanel
     {  // ↳ Beginn von GardenPanel
         Side("Garten   /   Handarbeit","Beete anlegen",630);  // ↳ Ruft Side auf
@@ -92,7 +128,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 App.ResetDrawing();App.Layout=layout;App.Eraser=false;App.NoteTime=0;App.PlanTurn=0;  // ↳ Ruft App.ResetDrawing auf.
             },App.Layout==layout,size:15,advice:tip);  // ↳ Ende von anonyme Funktion
         }  // ↳ Ende von Form
-        Form(Left,224,83,"Pinsel",PlotStyle.Paint,"Direkt malen. Nur die Spur wird Beet. Du kannst mehrfach ansetzen.");  // ↳ Zeigt „Pinsel“ mit der zugehörigen Bedienaktion.
+        Form(Left,224,83,"Pinsel",App.FineBed?PlotStyle.FinePaint:PlotStyle.Paint,"Direkt malen. Nur die Spur wird Beet. Du kannst mehrfach ansetzen.");  // ↳ Zeigt „Pinsel“ mit der zugehörigen Bedienaktion.
         Form(Left+88,224,83,"Rechteck",PlotStyle.Rectangle,"Eine Gruppe aus 2 × 2 m großen Beeten aufziehen.");  // ↳ Zeigt „Rechteck“ mit der zugehörigen Bedienaktion.
         Form(Left+176,224,83,"Gruppen",PlotStyle.Marks,"2 × 2 m große Beete stempeln. Ein weiterer Klick entfernt einen Stempel.");  // ↳ Zeigt „Gruppen“ mit der zugehörigen Bedienaktion.
         Form(Left+264,224,83,"Umriss",PlotStyle.Outline,"Eine geschlossene Fläche mit einzelnen Beeten füllen.");  // ↳ Zeigt „Umriss“ mit der zugehörigen Bedienaktion.
@@ -101,12 +137,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Form(Left+176,269,83,"Freiform",PlotStyle.Polygon,"Ein einzelnes Beet mit eigenen Ecken zeichnen.");  // ↳ Zeigt „Freiform“ mit der zugehörigen Bedienaktion.
         Form(Left+264,269,83,"Punkte",PlotStyle.Corners,"Nur vollständige 2 × 2 m große Beete innerhalb der Ecken.");  // ↳ Zeigt „Punkte“ mit der zugehörigen Bedienaktion.
         if(App.PaintBed){  // ↳ Prüft die Bedingung (App.PaintBed)
-            RangeField("brush","Breite",Left,321,Span,2*App.BrushRadius+1,1,2*FieldBrush.Limit+1,n=>App.SetBrush((n-1)/2),"m",2,hint:"1 m für die feinste Spitze. Strg + Mausrad ändert die Breite für den nächsten Zug.");  // ↳ Zeigt „Breite“ mit der zugehörigen Bedienaktion.
+            if(App.FineBed)RangeField("finebrush","Breite",Left,321,Span,10+20*App.FineRadius,10,50,n=>App.SetFineRadius((n-10)/20),"cm",20,  // ↳ Drei Spitzen treffen ein, drei oder fünf Pixel in der Breite.
+                hint:"Jedes Pixel misst 10 × 10 cm. Umschalt radiert. Strg + Mausrad ändert die Breite.");  // ↳ Die Pixelgröße in der Spielwelt bleibt beim Zoomen gleich.
+            else RangeField("brush","Breite",Left,321,Span,2*App.BrushRadius+1,1,2*FieldBrush.Limit+1,n=>App.SetBrush((n-1)/2),"m",2,  // ↳ Behält die bisherige Meterbreite und die Kennung des Reglers.
+                hint:"Für kleinere Schritte wähle „Fein 10 cm“. Strg + Mausrad ändert die Breite für den nächsten Zug.");  // ↳ Verweist für feine Formen auf den Rasterwechsel.
             ChoiceButton(Left,369,168,37,"Malen",()=>{if(App.Eraser)App.ToggleEraser();},!App.Eraser,size:16);  // ↳ Zeigt „Malen“ mit der zugehörigen Bedienaktion.
             ChoiceButton(Left+178,369,169,37,"Radierer",()=>{if(!App.Eraser)App.ToggleEraser();},App.Eraser,size:16);  // ↳ Zeigt „Radierer“ mit der zugehörigen Bedienaktion.
             Button(Left,413,168,37,"Rückgängig",()=>App.StepPoint(false),blocked:App.HasUndo?null:"Zeichne den ersten Strich.",size:16);  // ↳ Zeigt „Rückgängig“ mit der zugehörigen Bedienaktion.
             Button(Left+178,413,169,37,"Wiederholen",()=>App.StepPoint(true),blocked:App.HasRedo?null:"Nimm zuerst einen Strich zurück.",size:16);  // ↳ Zeigt „Wiederholen“ mit der zugehörigen Bedienaktion.
-            Hint(App.Eraser?"Ziehe über die Markierung. Mit Malen ergänzt du wieder Fläche.":"Linke Taste halten und malen. Hebe für getrennte Beete zwischendurch ab.",Left,462,Span,Green,16,20);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
+            BrushMode();  // ↳ Bietet das zweite Raster unter den beiden Verlaufstasten an.
         }else if(App.SingleBed){  // ↳ Wechselt zum Alternativzweig.
             T("Ein zusammenhängendes Beet",Left,338,Span,20,Green,false,true);  // ↳ Zeichnet den Text „Ein zusammenhängendes Beet“
             Hint(App.Nodes?"Ecken anklicken und ziehen. Entf löscht die markierte Ecke. Die letzte Kante schließt sich automatisch.":  // ↳ Ruft Hint auf
@@ -126,16 +165,19 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Box(Left,562,Span,62,Pine,13);  // ↳ Ruft Box auf
         var plan=App.BedPreview;  // ↳ Initialisiert plan mit App.BedPreview
         int nBeds=plan?.Ready.Count??0;  // ↳ Initialisiert nBeds mit plan?.Ready.Count oder ersatzweise 0
-        T(App.PaintBed?$"{plan?.Area??0:0.##} m² · {nBeds} bereit · {plan?.Skipped.Count??0} gesperrt":plan?.Form is {} form?$"{form.Width} × {form.Depth} m · {form.Area:0.##} m² · 1 Beet":  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
+        bool small=App.FineBed&&App.FinePreview.Count<FieldBrush.MinFinePixels;  // ↳ Zeigt den Fortschritt zum ersten nutzbaren Beet.
+        string fineState=small?$"{App.FinePreview.Count} / {FieldBrush.MinFinePixels} Pixel":plan is {Hint.Length:>0}?"gesperrt":$"{nBeds} bereit";  // ↳ Bis zur Mindestgröße zum Weitermalen einladen.
+        T(App.FineBed?$"{FineArea()} · {fineState}":  // ↳ Verwendet dieselbe Pixelzahl wie die Fachprüfung.
+            App.PaintBed?$"{plan?.Area??0:0.##} m² · {nBeds} bereit · {plan?.Skipped.Count??0} gesperrt":plan?.Form is {} form?$"{form.Width} × {form.Depth} m · {form.Area:0.##} m² · 1 Beet":  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
             $"{nBeds*4} m² · {nBeds} Saatportionen · {plan?.Skipped.Count??0} ausgelassen",Left+12,580,323,15,Milk);  // ↳ Ergänzt die Argumente von T
         T(BedTradeoff(App.RaisedBeds),Left+12,605,323,15,Sub);  // ↳ Ruft T auf
         bool stop=plan is {Hint.Length:>0}&&(App.PaintBed||nBeds==0);  // ↳ Auch ein ganz gesperrtes Rechteck nennt den tatsächlichen Grund an der Schaltfläche.
-        Hint(App.PaintBed?(stop?plan!.Hint:App.Draft==null?"Strg + Mausrad ändert die Größe. Umschalt entfernt.":"Enter legt die Beete an. Strg + Z nimmt einen Strich zurück."):App.SingleBed?(App.ShapeError!=""?App.ShapeError:plan?.Hint is {Length:>0} reason?reason:"Grün passt. Rot markiert eine gesperrte Fläche."):  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
+        Hint(App.FineBed&&App.FinePreview.Count==0?"Ziehe mit der linken Maustaste über die Wiese. 50 Pixel ergeben 0,50 m².":App.PaintBed?(stop?plan!.Hint:App.Draft==null?"Strg + Mausrad ändert die Größe. Umschalt entfernt.":"Enter legt die Beete an. Strg + Z nimmt einen Strich zurück."):App.SingleBed?(App.ShapeError!=""?App.ShapeError:plan?.Hint is {Length:>0} reason?reason:"Grün passt. Rot markiert eine gesperrte Fläche."):  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
             App.Brush?"Ziehen ergänzt. Klick auf Markierung oder Umschalt + Ziehen entfernt. Strg + Z macht rückgängig.":  // ↳ Ergänzt die Argumente von Hint
             App.Nodes?"Nur ganze Beete passen in den Umriss. Entf löscht die gewählte Ecke.":  // ↳ Ergänzt die Argumente von Hint
             App.Draft!=null?"Abstände bis zur Bestätigung anpassen. Aussaat separat unter Saatgut.":  // ↳ Verknüpft die Teilausdrücke mit !=
             App.Layout==PlotStyle.Outline?"Eine freie Kontur zeichnen. Beim Loslassen schließt sich der Umriss.":  // ↳ Verknüpft die Teilausdrücke mit ==
-            "Eine Fläche aufziehen. Jedes Beet misst 2 × 2 m.",Left,642,Span,Fade,16,20);  // ↳ Ergänzt die Argumente von Hint
+            "Eine Fläche aufziehen. Jedes Beet misst 2 × 2 m.",Left,App.FineBed?638:642,Span,Fade,App.FineBed?15:16,App.FineBed?17:20);  // ↳ Ergänzt die Argumente von Hint
         if(MeadowReturn()!=null)Button(Left,689,101,43,"Zur Wiese",ShowOwnMeadow,size:16,  // ↳ Ein ausdrücklicher Klick ersetzt das Lösen auf vollständig fremdem Grund.
             advice:"Auswahl lösen und einen freien Platz auf deiner Wiese zeigen. Es wird kein Beet angelegt.");  // ↳ Erklärt die Kamerafahrt und die unverbindliche Auswahl.
         else Button(Left,689,101,43,"Lösen",App.ResetDrawing,  // ↳ Bei nutzbaren eigenen Punkten bleiben die vorhandenen Korrekturmöglichkeiten bestehen.
@@ -231,9 +273,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }else{  // ↳ Ende von Bedingung App.LaneTool
             var plan=App.BedPreview;  // ↳ Initialisiert plan mit App.BedPreview
             int blocked=plan?.Skipped.Count??0;  // ↳ Initialisiert blocked mit plan?.Skipped.Count oder ersatzweise 0
-            issue=blocked>0;  // ↳ Setzt issue auf blocked>0
+            issue=blocked>0||App.FineBed&&plan is {Hint.Length:>0};  // ↳ Eine zu kleine Feinspur ist auch ohne fertige Kontur gesperrt.
             hint=App.PaintBed?(plan?.Hint is {Length:>0} why?why:App.Draft==null?"Ziehe mit der linken Maustaste. Mehrere Striche sind möglich.":"Weiterzeichnen oder mit Enter anlegen. Umschalt radiert.") : issue?$"{blocked} ausgelassen   ·   {plan!.Hint}":"Die Figur legt die Beete von Hand an. Orange zeigt offene Arbeiten.";  // ↳ Setzt hint auf App.PaintBed?(plan?.Hint is…
-            detail=plan==null?"Boden auswählen":$"{plan.Ready.Count} "+(plan.Ready.Count==1?"Beet":"Beete")+$"   ·   {plan.Area:0.##} m²";  // ↳ Setzt detail auf je nach plan==null entweder "Boden auswählen" oder $"{plan.Ready…
+            detail=App.FineBed?$"{10+20*App.FineRadius} cm breit   ·   {App.FinePreview.Count} Pixel   ·   {FineArea()}":  // ↳ Neben der Spur stehen die gewählte Breite und die tatsächliche Fläche.
+                plan==null?"Boden auswählen":$"{plan.Ready.Count} "+(plan.Ready.Count==1?"Beet":"Beete")+$"   ·   {plan.Area:0.##} m²";  // ↳ Setzt detail auf je nach plan==null entweder "Boden auswählen" oder $"{plan.Ready…
         }  // ↳ Ende von Alternativzweig
         if(App.Nodes)PointTools(ref detail,ref hint,ref issue);  // ↳ Ruft PointTools auf, falls App.Nodes
         Card(416,687,753,74,Pine,15);  // ↳ Ruft Card auf
@@ -262,7 +305,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         SwitchButton(563,629,90,39,App.ShiftPhase?"Ziel wählen":"Versetzen",()=>{App.ShiftPhase=!App.ShiftPhase;App.ErasePhase=false;  // ↳ Ruft SwitchButton auf
             if(App.ShiftPhase)App.Tell("Klicke auf den neuen Ausgangspunkt. Esc bricht ab.");},  // ↳ Ruft App.Tell mit "Klicke auf den neuen… auf, falls App.ShiftPhase
             blocked:(active)?null:"Zeichne einen gültigen Grundriss oder wähle einen freien Standort.",on:App.ShiftPhase,dark:true,size:15,control:"Vorlage versetzen");  // ↳ Übergibt (active)?null:"Zeichne einen gültigen…
-        Button(660,629,67,39,"+90°",()=>{if(App.ActivePhase() is {} d)App.ShiftPlan(d.Points[0],1);},  // ↳ Bietet „+90°“ als Aktion an
+        Button(660,629,67,39,"+90°",()=>{if(App.ActivePhase() is {} d)App.ShiftPlan(d.Anchor,1);},  // ↳ Dreht auch einen feinen Entwurf um den gespeicherten Anker in Weltmetern.
             blocked:(active)?null:"Zeichne einen gültigen Grundriss oder wähle einen freien Standort.",dark:true,size:15);  // ↳ Übergibt (active)?null:"Zeichne einen gültigen…
         if(b==null){T("Entwurf für später speichern   ·   kostenlos",745,649,399,16,Sub,true);return;}  // ↳ Führt den Zweig aus, wenn b==null
         Button(738,629,47,39,"‹",()=>{App.PhaseIndex=(index+V.PhaseCount-1)%V.PhaseCount;App.ErasePhase=false;},  // ↳ Bietet „‹“ als Aktion an

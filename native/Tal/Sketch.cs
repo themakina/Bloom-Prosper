@@ -45,7 +45,31 @@ public partial class Main  // ↳ Definiert die Klasse Main
         ReverseBend=!ReverseBend;NoteTime=0;UpdateDraft();  // ↳ Setzt ReverseBend auf !ReverseBend;NoteTime=0;UpdateDraf…
     }  // ↳ Ende von FlipBend
     internal bool Drawing=>LaneTool||Tool is "hoe" or "mowbrush";  // ↳ Drawing liefert LaneTool||Tool is "hoe" or "mowbrush"
-    internal bool PaintBed=>Tool=="hoe"&&Layout==PlotStyle.Paint;  // ↳ Ermittelt PaintBed für die aktuelle Auswahl.
+    internal bool FineBed=>Tool=="hoe"&&Layout==PlotStyle.FinePaint;  // ↳ Ein feiner Entwurf verwendet durchgehend Zehntelmeter.
+    internal bool PaintBed=>Tool=="hoe"&&Layout is PlotStyle.Paint or PlotStyle.FinePaint;  // ↳ Beide Pinsel erlauben getrennte Striche und Korrekturen.
+    internal int FineRadius {get;private set;}  // ↳ Radius in Zehntelmetern, unabhängig von der Mähbreite.
+    internal Cell? FineHover {get;private set;}  // ↳ Der genaue Zielpunkt innerhalb der normalen Meterzelle.
+    internal IReadOnlyList<Cell> FinePreview {get;private set;}=[];  // ↳ Auch zu kleine Inseln bleiben bis zur Korrektur sichtbar.
+    Cell? FineGroundCell(Vector2 screen){  // ↳ Ein einziger Bodentreffer bestimmt sowohl das sichtbare Pixel als auch die Meterzelle.
+        FineHover=null;  // ↳ Bei einem Fehltreffer kein vorheriges Pixel übernehmen.
+        if(World.Ground(screen) is not {} hit)return null;  // ↳ Kein Malen außerhalb des Bodens.
+        var pixel=new Cell(Mathf.FloorToInt(hit.X*FieldBrush.FineScale),Mathf.FloorToInt(hit.Z*FieldBrush.FineScale));  // ↳ Auch links und oberhalb der Nullachse abrunden.
+        if(!FieldBrush.FineInside(pixel))return null;  // ↳ Respektiert den Kartenrand.
+        FineHover=pixel;  // ↳ Der Strich erhält den genauen Rasterpunkt.
+        return FieldBrush.Metre(pixel);  // ↳ Die übrige Bedienung behält ihre Weltkoordinaten.
+    }  // ↳ Ende der Zielbestimmung.
+    internal void StartFineBed(){  // ↳ Eröffnet eine neue Erdfläche aus dem Geländefenster.
+        SwitchTool("hoe");SetFineBed(true);  // ↳ Dieselbe Freigabe und derselbe Auftrag wie unter Beete.
+    }  // ↳ Ende des Direkteinstiegs.
+    internal void SetFineBed(bool value){  // ↳ Verhindert eine Umdeutung von Meterpunkten als kleine Pixel.
+        if(!PaintBed||Drag!=null||Draft!=null||value==FineBed)return;  // ↳ Einen laufenden Entwurf immer erhalten.
+        ResetDrawing();Layout=value?PlotStyle.FinePaint:PlotStyle.Paint;  // ↳ Auch eine alte Rücknahme darf keine Einheiten mischen.
+        Eraser=false;FineRadius=0;NoteTime=0;UpdateDraft();  // ↳ Mit der feinsten Spitze anfangen.
+    }  // ↳ Ende der Rasterwahl.
+    internal void SetFineRadius(int radius){  // ↳ Gilt für den nächsten Zug, auch beim Radieren.
+        if(!FineBed||pressWorld)return;  // ↳ Laufende Striche behalten ihre Breite.
+        FineRadius=Math.Clamp(radius,0,2);NoteTime=0;UpdateDraft();  // ↳ 10, 30 oder 50 cm.
+    }  // ↳ Ende der Breitenwahl.
     internal bool RoundBrush=>Tool=="mowbrush"||PaintBed;  // ↳ Ermittelt RoundBrush für die aktuelle Auswahl.
     internal bool Brush=>RoundBrush||Tool=="hoe"&&Layout==PlotStyle.Marks;  // ↳ Ermittelt Brush für die aktuelle Auswahl.
     internal bool SingleBed=>Tool=="hoe"&&!PaintBed&&BedOutline.Individual(Layout);  // ↳ Ermittelt SingleBed für die aktuelle Auswahl.
@@ -90,14 +114,15 @@ public partial class Main  // ↳ Definiert die Klasse Main
 
     internal void ResetDrawing()  // ↳ Definiert die Aktion ResetDrawing
     {  // ↳ Beginn von ResetDrawing
-        ForeignBed=false;  // ↳ Beim Lösen entfällt auch der Rückweg aus der fremden Zeichnung.
+        ForeignBed=false;FineHover=null;FinePreview=[];earthTrail=null;  // ↳ Bei einem Werkzeugwechsel bleiben keine Restpunkte zurück.
         ClearPoints();ErasePhase=ShiftPhase=false;Draft=null;redo=null;Anchor=null;  // ↳ Ruft ClearPoints auf
         interrupted=eraseStroke=false;freshPaint.Clear();samples.Clear();Chord=null;Drag=null;pressWorld=false;  // ↳ Setzt interrupted auf eraseStroke=false;freshPaint.Clear…
         ArcPreview=null;bendEnds=null;lastStroke=null;BedPreview=null;RoadPreview=[];Spared=[];RoadHint="";  // ↳ Ein neuer Zug übernimmt keine Koordinaten seines Vorgängers.
     }  // ↳ Ende von ResetDrawing
     bool CancelDrawing()  // ↳ Definiert CancelDrawing mit Rückgabetyp bool
     {  // ↳ Beginn von CancelDrawing
-        if(Brush&&pressWorld){AbortBrush();return true;}  // ↳ Esc verwirft zuerst nur den unfertigen Strich.
+        if(Brush&&pressWorld){AbortBrush();return true;}  // ↳ Nur die laufende Spur verwerfen.
+        if(Tool=="terrain"&&pressWorld){EndEarthStroke();return true;}  // ↳ Die vorherige Auswahl bleibt bestehen.
         if(ShiftPhase){ShiftPhase=false;NoteTime=0;return true;}  // ↳ Führt den Zweig aus, wenn ShiftPhase
         if(Anchor!=null){Anchor=null;World.Preview(null,false);return true;}  // ↳ Führt den Zweig aus, wenn Anchor!=null
         if(Selection!=null){Selection=null;UpdateEarth(null);return true;}  // ↳ Führt den Zweig aus, wenn Selection!=null
@@ -112,18 +137,45 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(!LaneTool)return;  // ↳ Beendet den Aufruf, falls !LaneTool
         Act(V.UndoLine(),true);ResetDrawing();  // ↳ Ruft Act auf
     }  // ↳ Ende von UndoDrawing
-    void Sample(Cell? p,bool blocked)  // ↳ Definiert die Aktion Sample
-    {  // ↳ Beginn von Sample
-        if((!Drawing&&Tool!="zones")||!pressWorld||!free)return;  // ↳ Beendet den Aufruf, falls (!Drawing&&Tool!="zones"…
-        if(p==null||blocked){interrupted=true;return;}  // ↳ Führt den Zweig aus, wenn p==null||blocked
-        if(samples.Count!=0&&samples[^1]==p.Value)return;  // ↳ Prüft die Bedingung (samples.Count!=0&&samples[^1]==p.Value)return;
-        if(RoundBrush){  // ↳ Prüft die Bedingung (RoundBrush)
-            if(samples.Count==0)freshPaint.Clear();  // ↳ Prüft die Bedingung (samples.Count==0)freshPaint.Clear();
-            foreach(var centre in FieldBrush.Sweep(samples.Count==0?p.Value:samples[^1],p.Value))  // ↳ Steuert die Schleife mit var centre in…
-                freshPaint.UnionWith(FieldBrush.Disc(centre,BrushRadius));  // ↳ Ruft freshPaint.UnionWith auf.
-        }  // ↳ Ende von Sample
-        samples.Add(p.Value);  // ↳ Ruft samples.Add auf.
-    }  // ↳ Ende von Sample
+    Cell[]? earthTrail;  // ↳ Identische Entwürfe müssen die Höhenberechnung nicht bei jedem Bild wiederholen.
+    internal Cell[] EarthSamples(Cell start,Cell end){  // ↳ Verbindet auch schnell gesetzte Punkte ohne Diagonallücken.
+        if(!pressWorld||samples.Count==0)return FieldBrush.Sweep(start,end).ToArray();  // ↳ Abdruck oder direkter Aufruf ohne laufende Geste.
+        if(earthTrail!=null&&samples[^1]==end)return earthTrail;  // ↳ Unveränderter Zug.
+        var path=new List<Cell>{start};  // ↳ Der Anfang bestimmt das Niveau beim Einebnen.
+        foreach(var p in samples.Append(end)){  // ↳ Einschließlich Loslassen ohne letztes Bewegungsereignis.
+            if(path[^1]==p)continue;  // ↳ Keine doppelten Stützpunkte.
+            foreach(var q in FieldBrush.Sweep(path[^1],p).Skip(1)){  // ↳ Der erste Punkt steht bereits in der Spur.
+                path.Add(q);  // ↳ Rückwege dürfen die Richtung ändern.
+                if(path.Count>EarthPlan.MaxStroke)return path.ToArray();  // ↳ Die Fachprüfung lehnt Überlänge vollständig ab.
+            }  // ↳ Ende des Teilstücks.
+        }  // ↳ Ende der Stützpunkte.
+        return earthTrail=path.ToArray();  // ↳ Die Vorschau und der Auftrag teilen dieselbe Spur.
+    }  // ↳ Ende der Erdspur.
+    void EndEarthStroke(){  // ↳ Trennt die vorläufige Spur vom zuletzt bestätigten Entwurf.
+        samples.Clear();earthTrail=null;Drag=null;pressWorld=interrupted=false;UpdateEarth(Selection);  // ↳ Kein Auftrag bei Abbruch.
+    }  // ↳ Ende der Geländeauswahl.
+    IEnumerable<Cell> Stamp(Cell centre)=>FineBed?FieldBrush.FineDisc(centre,FineRadius):FieldBrush.Disc(centre,BrushRadius);  // ↳ Vorschau und Markierung nutzen dieselbe Spitze.
+    void Sample(Cell? p,bool blocked){  // ↳ Ausschließlich echte Eingabeereignisse ändern den Strich.
+        if(!pressWorld)return;  // ↳ Überfahren allein malt nicht.
+        if(Tool=="terrain"&&EarthRadius>0){  // ↳ Der Geländepinsel folgt der Maus, das Rechteck bleibt unverändert.
+            if(blocked||p==null){interrupted=true;return;}  // ↳ Niemals verdeckte Höhenänderungen beauftragen.
+            if(samples.Count<=EarthPlan.MaxStroke&&(samples.Count==0||samples[^1]!=p.Value)){samples.Add(p.Value);earthTrail=null;}  // ↳ Begrenzt auch lange Rückwege.
+            return;  // ↳ Höhen und Beeterde bleiben getrennt.
+        }  // ↳ Ende des Geländepinsels.
+        if((!Drawing&&Tool!="zones")||!free)return;  // ↳ Freie Formen zeichnen, feste Formen nur aufziehen.
+        if(FineBed)p=FineHover;  // ↳ Schon Bewegungen innerhalb eines Meters zählen.
+        if(p==null||blocked){interrupted=true;return;}  // ↳ Keine Eingabe unter einer Karte.
+        bool resume=RoundBrush&&interrupted;  // ↳ Bei der Rückkehr auf die Wiese einen eigenen Abschnitt beginnen.
+        if(resume){interrupted=false;lastStroke=null;}  // ↳ Die sichtbaren Abschnitte bleiben zusammen rückgängig zu machen.
+        if(!resume&&samples.Count!=0&&samples[^1]==p.Value)return;  // ↳ Das gleiche Pixel nur einmal verarbeiten.
+        if(RoundBrush){  // ↳ Beet- und Mähspuren schließen Lücken bei schneller Bewegung.
+            if(samples.Count==0)freshPaint.Clear();  // ↳ Ein neuer Strich beginnt unabhängig vom vorigen.
+            var start=resume||samples.Count==0?p.Value:samples[^1];  // ↳ Fenster und Kartenränder nicht überbrücken.
+            foreach(var centre in FineBed?FieldBrush.FineSweep(start,p.Value):FieldBrush.Sweep(start,p.Value))  // ↳ Jeder Schritt liegt im gewählten Raster.
+                freshPaint.UnionWith(Stamp(centre));  // ↳ Übermalte Pixel zählen nur einmal.
+        }  // ↳ Ende des Pinselabdrucks.
+        samples.Add(p.Value);  // ↳ Merkt den letzten echten Eingabepunkt.
+    }  // ↳ Ende der Eingabe.
     List<Cell> Points(Cell here)  // ↳ Definiert Points mit Rückgabetyp List<Cell>
     {  // ↳ Beginn von Points
         if(Draft!=null&&Drag==null)return Draft;  // ↳ Liefert Draft, falls Draft!=null&&Drag==null
@@ -139,8 +191,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
     List<Cell> Painted(Cell here){  // ↳ Definiert Painted mit Rückgabetyp List<Cell>
         if(Drag==null&&Draft!=null)return Draft;  // ↳ Liefert Draft, falls Drag==null&&Draft!=null
         if(RoundBrush){  // ↳ Prüft die Bedingung (RoundBrush)
-            if(Drag!=null)Sample(here,false);  // ↳ Auch ein schnelles Loslassen ohne letztes Bewegungsereignis erreicht den Endpunkt.
-            IEnumerable<Cell> paint=Drag==null?FieldBrush.Disc(here,BrushRadius):freshPaint;  // ↳ Verwendet unter der Maus den Stempel und beim Ziehen die ganze Spur.
+            // Das Zeichnen erfolgt in Sample. Eine Kamerabewegung ohne Mausereignis malt keine zusätzlichen Punkte.
+            IEnumerable<Cell> paint=Drag==null?Stamp(here):freshPaint;  // ↳ Nach dem Ansetzen zählt nur die tatsächlich gezogene Spur.
             var marked=Draft??[];  // ↳ Ermittelt marked für Painted.
             if(Removing)return marked.Except(paint).ToList();  // ↳ Prüft die Bedingung (Removing)return marked.Except(paint).ToList();
             if(Tool=="mowbrush")paint=paint.Where(c=>V.MeadowAllowed(c)&&V.FloraAt(c).Cuttable);  // ↳ Prüft die Bedingung (Tool=="mowbrush")paint=paint.Where(c=>V.MeadowA…
@@ -165,12 +217,13 @@ public partial class Main  // ↳ Definiert die Klasse Main
     void FinishBrush(Cell end){  // ↳ Definiert die Aktion FinishBrush
         var old=Snapshot();  // ↳ Initialisiert old mit Snapshot()
         var next=Painted(end);  // ↳ Ermittelt next für FinishBrush.
-        bool unchanged=next.SequenceEqual(Draft??[]);  // ↳ Setzt unchanged auf next.SequenceEqual(Draft??[]);
+        if(FineBed&&next.Count>FieldBrush.FineLimit){AbortBrush();Tell("Höchstens 4.096 Pixel pro Entwurf. Der letzte Strich wurde verworfen.");return;}  // ↳ Den bisherigen Entwurf behalten.
+        bool unchanged=next.SequenceEqual(Draft??[]);  // ↳ Keine leere Änderung in die Rücknahme übernehmen.
         bool clearing=eraseStroke;  // ↳ Setzt clearing auf eraseStroke;
         pressWorld=false;Drag=null;samples.Clear();eraseStroke=false;interrupted=false;  // ↳ Setzt pressWorld auf false
         Draft=next.Count==0?null:next;  // ↳ Setzt Draft auf je nach next.Count==0 entweder null oder next
         freshPaint.Clear();RecordPoints(old);NoteTime=0;UpdateDraft();  // ↳ Ruft freshPaint.Clear auf.
-        if(unchanged&&RoundBrush&&clearing)Tell("Der Radierer entfernt nur eigene Markierungen.");  // ↳ Prüft die Bedingung (unchanged&&RoundBrush&&clearing)Tell("Der…
+        if(unchanged&&RoundBrush&&clearing)Tell("Der Radierer entfernt nur eigene Markierungen.");  // ↳ Erklärt einen Zug ohne Treffer.
         else if(unchanged&&Tool=="mowbrush"&&Draft==null)Tell("Wähle hohes Gras auf einer freien Fläche deines Hofs.");  // ↳ Prüft die Bedingung (unchanged&&Tool=="mowbrush"&&Draft==null)Tell("…
     }  // ↳ Ende von FinishBrush
 
@@ -194,8 +247,13 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(Nodes&&ShapeError!=""){  // ↳ Führt den Zweig aus, wenn Nodes&&ShapeError!=""
             ArcPreview=null;lastStroke=null;BedPreview=null;RoadPreview=[];RoadHint=ShapeError;RoadOK=false;return;  // ↳ Setzt ArcPreview auf null;lastStroke=null;BedPreview=nu…
         }  // ↳ Ende von Bedingung Nodes&&ShapeError!=""
-        if(Draft!=null&&Drag==null)cursor=Draft[^1];  // ↳ Setzt cursor auf Draft[^1], falls Draft!=null&&Drag==null
-        if(!Drawing||cursor is not Cell here){  // ↳ Führt den Zweig aus, wenn !Drawing||cursor is not Cell here
+        if(FineBed&&Draft==null&&Drag==null){  // ↳ Vor dem ersten Strich nur die Spitze zeigen, keine gesperrte Scheinfläche.
+            FinePreview=[];BedPreview=null;lastStroke=null;ForeignBed=false;return;  // ↳ Die Mindestgröße erst ab dem ersten gemalten Pixel prüfen.
+        }  // ↳ Ende der freien Zielsuche.
+        if(Draft!=null&&Drag==null)cursor=Draft[^1];  // ↳ Nach dem Absetzen bleibt die gezeichnete Fläche sichtbar.
+        if(RoundBrush&&Drag!=null&&samples.Count>0)cursor=samples[^1];  // ↳ Auch ohne schwebenden Mauszeiger die letzte echte Eingabe zeigen.
+        if(!Drawing||cursor is not Cell here){  // ↳ Beim Verlassen auch den Vorschauvergleich zurücksetzen.
+            FinePreview=[];  // ↳ Entfernt nur die vorläufige Anzeige.
             ArcPreview=null;lastStroke=null;BedPreview=null;RoadPreview=[];Spared=[];RoadHint="";  // ↳ Setzt ArcPreview auf null;lastStroke=null;BedPreview=nu…
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung !Drawing||cursor is not Cell…
@@ -205,7 +263,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var key=(here,V.Revision,samples.Count,PathWidth,V.F.Money,V.Player.Jobs.Count+V.Helper.Jobs.Count,PlanTurn,people);  // ↳ Initialisiert key mit (here,V.Revision,samples.Count,PathWidth,V…
         if(key==lastStroke)return;  // ↳ Beendet den Aufruf, falls key==lastStroke
         lastStroke=key;  // ↳ Setzt lastStroke auf key
-        if(interrupted){ArcPreview=null;BedPreview=null;RoadPreview=[];Spared=[];RoadHint="Zeichenfläche verlassen. Ziehe die Strecke neu.";RoadOK=false;return;}  // ↳ Prüft die Bedingung (interrupted){ArcPreview=null;BedPreview=null;Ro…
+        if(interrupted&&!RoundBrush){ArcPreview=null;BedPreview=null;RoadPreview=[];Spared=[];RoadHint="Zeichenfläche verlassen. Ziehe die Strecke neu.";RoadOK=false;return;}  // ↳ Nur zusammenhängende Linien erfordern einen Neustart.
         if(Tool=="mowbrush"){  // ↳ Führt den Zweig aus, wenn Tool=="mowbrush"
             var check=V.InspectMowing(Painted(here),LeaveMargin,out RoadPreview,out Spared);  // ↳ Ermittelt check für PreviewStroke.
             RoadOK=check.Ok;RoadHint=check.Message;  // ↳ Setzt RoadOK auf check.Ok;RoadHint=check.Message;
@@ -213,9 +271,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende von Bedingung Tool=="mowbrush"
         if(Tool=="hoe"){  // ↳ Führt den Zweig aus, wenn Tool=="hoe"
             var path=Brush?Painted(here):Points(here);  // ↳ Initialisiert path mit je nach Brush entweder Painted(here) oder Points(here)
-            BedPreview=PaintBed?V.InspectPaint(path):SingleBed?V.InspectForm(new BedOutline(Layout,path.ToArray(),PlanTurn)):  // ↳ Setzt BedPreview auf PaintBed?V.InspectPaint(path):Sing…
+            FinePreview=FineBed?path:[];  // ↳ Auch ein einzelnes Pixel ist für die Vorschau relevant.
+            BedPreview=FineBed?V.InspectFinePaint(path):PaintBed?V.InspectPaint(path):SingleBed?V.InspectForm(new BedOutline(Layout,path.ToArray(),PlanTurn)):  // ↳ Vor der Freigabe gelten dieselben Fachregeln wie bei der Buchung.
                 V.InspectBeds(Shapes.Beds(path,Layout,Aligned,RowGap,BedGap,Across));  // ↳ Ruft V.InspectBeds auf
-            ForeignBed=(PaintBed||Layout==PlotStyle.Rectangle)&&BedPreview is {Ready.Count:0,Skipped.Count:>0}&&path.Count>0&&path.TrueForAll(p=>V.Land(p)?.Owner!=0);  // ↳ Prüft die Eingabe nur bei geänderter Vorschau. Schon ein eigener Pinselpunkt bleibt korrigierbar.
+            ForeignBed=(PaintBed||Layout==PlotStyle.Rectangle)&&BedPreview is {Ready.Count:0,Skipped.Count:>0}&&path.Count>0&&path.TrueForAll(p=>V.Land(FineBed?FieldBrush.Metre(p):p)?.Owner!=0);  // ↳ Eigentum bleibt an ganze Bodenmeter gebunden.
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung Tool=="hoe"
         ArcPreview=ArcFor(Points(here));  // ↳ Setzt ArcPreview auf Radial?ArcFor(Points(here)):null;
@@ -263,10 +322,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
             }  // ↳ Ende von Bedingung b.Beds&&Layout==PlotStyle.Stroke
             UpdateDraft();  // ↳ Ruft UpdateDraft auf
         }  // ↳ Ende von Bedingung b.Beds||b.Lane
-        else Anchor=b.Points[0];  // ↳ Führt den Alternativzweig aus
+        else Anchor=b.Anchor;  // ↳ Bauvorlagen verwenden Meterkoordinaten.
         if(focus){  // ↳ Führt den Zweig aus, wenn focus
-            float left=b.Points.Min(p=>p.X),right=b.Points.Max(p=>p.X);  // ↳ Legt left, right vom Typ float an
-            float top=b.Points.Min(p=>p.Z),bottom=b.Points.Max(p=>p.Z);  // ↳ Legt top, bottom vom Typ float an
+            var positions=FineBed?b.Points.Select(FieldBrush.Metre).ToArray():b.Points;  // ↳ Kamera und Hof verwenden Weltmeter.
+            float left=positions.Min(p=>p.X),right=positions.Max(p=>p.X);  // ↳ Horizontale Ausdehnung.
+            float top=positions.Min(p=>p.Z),bottom=positions.Max(p=>p.Z);  // ↳ Vertikale Ausdehnung.
             World.Focus(new((left+right+1)*.5f,0,(top+bottom+1)*.5f),Math.Clamp(18+Math.Max(right-left,bottom-top)*2.1f,20,110));  // ↳ Ruft World.Focus auf
         }  // ↳ Ende von Bedingung focus
         RefreshSite();NoteTime=0;  // ↳ Ruft RefreshSite auf
