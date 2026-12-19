@@ -536,6 +536,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             bool asleep=Sleeping;  // ↳ Initialisiert asleep mit Sleeping
             double remaining=Resting?Remaining:double.PositiveInfinity;  // ↳ Initialisiert remaining mit je nach Resting entweder Remaining oder double.PositiveIn…
             double dt=Math.Min(Math.Min(asleep?.25:AwakeStep,seconds),Math.Min(1440-F.Minutes,remaining)/ClockRate);  // ↳ Initialisiert dt mit den kleineren Wert aus (Math.Min(asleep?.25:AwakeStep,seconds)…
+            if(S.Staff is {Crew.Count:>0})dt=Math.Min(dt,(Math.Floor(F.Minutes+1e-8)+1-F.Minutes)/ClockRate);  // ↳ Jede Schichtgrenze liegt auf einer vollen Minute und trennt nur die Teilschritte.
             if(S.Retail!=null)dt=BeforeVillageShopping(dt);  // ↳ Beginnt ein geplanter Einkauf mitten im Bild, endet nur dieser Teilschritt dort.
             seconds-=dt;  // ↳ Zieht dt von seconds ab
             atStop.Fill(dt);  // ↳ Bereits anwesende Gäste können den ganzen Teilschritt an der Kasse nutzen.

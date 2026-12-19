@@ -1209,7 +1209,37 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
             "eigene Stufe Sofort für Gießen geht bei Tomke der Stufe des Hofs vor, wieder wie der Hof auf Wunsch · ungültige Stufen abgelehnt");  // ↳ Ergänzt die Argumente von Console.WriteLine
     }  // ↳ Ende von Ranks
 
+    static void WorkFrames(){  // ↳ BP-024.06 · Vergleicht dieselbe Bewässerung vom Schichtbeginn bis nach Dienstende.
+        var farm=Farm(3);  // ↳ Drei trockene Beete erfordern mehrere Wege mit der Kanne.
+        int start=(int)Math.Ceiling(farm.F.Minutes/5)*5+5;  // ↳ Wählt eine freie Schicht in wenigen Spielminuten.
+        Accept(farm.Engage("enno",Contract.Aushilfe));Accept(farm.BookShift("enno",farm.F.Day,start,120));  // ↳ Ein einziger Lohnzettel für die gesamte Arbeit.
+        farm.Advance((start-.51-farm.F.Minutes)/Valley.ClockRate);  // ↳ Der Beginn liegt nicht auf einer Bildgrenze.
+        decimal wage=Valley.ShiftWage(farm.Employee("enno")!.Rate,120);  // ↳ Ermittelt den vertraglichen Lohn unabhängig von der Beschäftigungsdauer.
+        static decimal Labour(Valley v,int site)=>v.Books.Centres.GetValueOrDefault(site)?.Parts.GetValueOrDefault(Valley.LabourPart)??0;  // ↳ Vor dem ersten Abschluss ist noch kein Lohnanteil fällig.
+        static bool Same(double a,double b)=>Math.Abs(a-b)<1e-6;  // ↳ Lässt ausschließlich numerische Rechenreste zu.
+        foreach(double step in new[]{1d/15,1d/60}){  // ↳ Vergleicht beide Bildraten mit größeren Zeitabschnitten.
+            var expected=Reload(farm);var actual=Reload(farm);bool loaded=false,well=false;  // ↳ Beginnt an derselben Stelle des Tages.
+            for(int i=1;i<=330;i++){  // ↳ 122,1 Minuten schließen das Ende der zweistündigen Schicht ein.
+                expected.Advance(.37);  // ↳ Der Referenzhof erhält einen zusammenhängenden Abschnitt.
+                for(double left=.37;left>1e-9;){double dt=Math.Min(step,left);actual.Advance(dt);left-=dt;}  // ↳ Verwendet dieselbe Gesamtdauer mit kleineren Bildern.
+                var a=actual.Employee("enno")!;var b=expected.Employee("enno")!;  // ↳ Liest nach jedem Kontrollpunkt auch eine neu geladene Person.
+                Check(a.OnDuty==b.OnDuty&&a.Until==b.Until&&Same(a.Busy,b.Busy)&&Same(a.Began,b.Began)&&a.Body.At==b.Body.At&&a.Body.Next==b.Body.Next&&  // ↳ Die Uhrzeit muss zum selben Arbeitsschritt führen.
+                    Same(a.Body.Work,b.Body.Work)&&Same(a.Body.Alpha,b.Body.Alpha)&&a.Body.Jobs.SequenceEqual(b.Body.Jobs)&&actual.StaffTotals.Tasks==expected.StaffTotals.Tasks,  // ↳ Vergleicht Weg, Handarbeit und Übergang zur nächsten Aufgabe.
+                    $"Gießdienst nach {i*.37} s bei Schritt {step} s");  // ↳ Nennt den ersten auseinanderlaufenden Zeitpunkt.
+                Check(actual.F.Money==expected.F.Money&&Wages(actual)==Wages(expected)&&actual.S.Water.Can==expected.S.Water.Can&&  // ↳ Ein Dienst löst genau denselben Lohn und Wasserverbrauch aus.
+                    actual.F.Tiles.All(t=>Labour(actual,t.Id)==Labour(expected,t.Id)),  // ↳ Die zugeordneten Lohnanteile müssen je Beet auf den Cent stimmen.
+                    "Gießkosten je Beet bei unterschiedlicher Bildrate");  // ↳ Ein Ausgleich auf einem anderen Beet reicht nicht.
+                well|=a.Body.Jobs.FirstOrDefault()?.Tool=="fill";  // ↳ Der Weg zum Brunnen ist Teil des Auftrags.
+                if(i==2)Check(actual.Notices.Any(n=>n.Minutes==start&&n.Text.Contains("beginnt die Schicht")),"Dienstbeginn mit richtiger Minute in der Hofpost");  // ↳ Die erste Meldung gehört zur vereinbarten Schichtminute.
+                if(!loaded&&a.Busy>0&&a.Body.Jobs.Count>0){actual=Reload(actual);loaded=true;}  // ↳ Unterbricht die Tätigkeit nach dem ersten Abschluss.
+            }  // ↳ Ende der Zeitvergleiche.
+            Check(loaded&&well&&actual.StaffTotals.Tasks==3&&actual.F.Tiles.All(t=>actual.Game.Wet(t)&&Labour(actual,t.Id)>0)&&actual.Employee("enno") is {OnDuty:false,Busy:>0}&&  // ↳ Schicht, Brunnenweg, alle drei Bewässerungen und Ende müssen erfolgt sein.
+                Wages(actual)==wage&&actual.Payroll.Count==1&&actual.F.Money==farm.F.Money-wage,"Drei Beete, eine abgeschlossene Schicht, ein Lohn");  // ↳ Kein doppelter Lohn nach dem Laden.
+        }  // ↳ Ende der beiden Bildraten.
+        Console.WriteLine($"OK SCHICHTZEIT · drei Beete mit Brunnenweg und Laden · gleiche Aufträge, Wege und Lohnanteile bei 1/15 s und 1/60 s · einmal {Euro.Show(wage)}");  // ↳ Belegt das Zusammenspiel aus Arbeitszeit und Betriebsrechnung.
+    }  // ↳ Ende der Zeitprobe für Angestellte.
     public static void Run(){  // ↳ Definiert die Aktion Run
+        WorkFrames();  // ↳ Prüft die Bildraten vor den übrigen Schichtfällen.
         FirstShift();  // ↳ Ruft FirstShift auf
         HarvestRun();  // ↳ Ruft HarvestRun auf
         ShiftChange();  // ↳ Ruft ShiftChange auf
