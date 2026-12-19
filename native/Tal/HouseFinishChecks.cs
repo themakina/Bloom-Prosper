@@ -24,8 +24,49 @@ public partial class Main  // ↳ BP-018.07 verwendet dasselbe Haus im Inspektor
         Must(layers==1&&changes>100&&highest>(side is HouseSide.Links or HouseSide.Rechts?4.5f:3.1f),"Nur die vollständige Wand einschließlich Giebel");  // ↳ Verhindert eine bloße Änderung des Farbfelds oder nur eines einzelnen Brettes.
     }  // ↳ Ende der Netzprüfung.
 
+    IEnumerable<int> PipetteChecks(){  // ↳ BP-018.08 prüft freie Mischung, Farbaufnahme und das ausdrückliche zweite Ziel.
+        LoadWorld(Valley.Create(263));Open("");Paused=true;yield return 0;yield return 0;  // ↳ Ein eigener Hof hält den Ausgangspreis nachvollziehbar.
+        int id=V.Home.Id,variant=V.AddressOf(V.Home).Finish,targets=0;var cash=V.F.Money;  // ↳ Die erste Wand und das verfügbare Geld sind bekannt.
+        var issues=Ui.FaceIssues.ToHashSet();var original=World.HouseMesh;  // ↳ Die unabhängige Probe kontrolliert auch die Reglerflächen.
+        void Mix(){  // ↳ Kombiniert Ziehen und direkte Werteingabe innerhalb eines Bildes.
+            Ui.Widget<HSlider>("lasur.rot").Value=52;  // ↳ Rotanteil über den Schieber.
+            Ui.Widget<SpinBox>("lasur.gruen.number").Value=109;  // ↳ Grünanteil über das Zahlenfeld.
+            Ui.Widget<HSlider>("lasur.blau").Value=170;  // ↳ Der letzte Kanal darf die beiden ersten nicht zurücksetzen.
+        }  // ↳ Ende der Mischung.
+        bool Blue()=>Ui.Widget<SpinBox>("lasur.rot.number").Value==52&&Ui.Widget<HSlider>("lasur.gruen").Value==109&&Ui.Widget<SpinBox>("lasur.blau.number").Value==170;  // ↳ Gegenprobe jeweils mit der anderen Eingabeart.
+        Inspect(id,false);yield return 0;Hit("Haus gestalten");yield return 0;Hit("Lasur mischen");yield return 0;  // ↳ Beginnt an der Eingangsseite.
+        Must(!Ui.HasAction("Lasur übertragen"),"Ohne Aufnahme keine Übertragung");  // ↳ Das Ziel braucht eine ausdrückliche Farbquelle.
+        Mix();yield return 0;yield return 0;targets+=Ui.AuditFaces();  // ↳ Prüft die realen Zahlenfelder und Schieber bei großer Schrift.
+        Must(Blue()&&V.S.Finish==null,"Gemischte Vorschau ohne Auftrag");CheckWallMesh(original,World.HouseMesh,HouseSide.Eingang);  // ↳ Die gewählte Wand ändert sich nur im Bild.
+        Hit("Lasur aufnehmen");yield return 0;Hit("Hausseite Rechts");yield return 0;yield return 0;  // ↳ Die Farbprobe bleibt in der Pipette.
+        Must(World.HouseMesh==original&&!Blue()&&!Ui.HasAction("Lasur beauftragen"),"Kein automatisches Übertragen beim Wandwechsel");  // ↳ Alle Wände behalten zunächst den alten Ton.
+        Hit("Lasur übertragen");yield return 0;yield return 0;Must(Blue(),"Exakte Mischung aus der Vorschau");  // ↳ Das zweite Ziel erhält erst jetzt den Entwurf.
+        CheckWallMesh(original,World.HouseMesh,HouseSide.Rechts);Hit("Lasur abbrechen");yield return 0;  // ↳ Verwirft die Übertragung vollständig.
+        Must(V.S.Finish==null&&V.F.Money==cash&&World.HouseMesh==original,"Abbruch ohne Farb- oder Kostenreste");  // ↳ Kein kostenloser Anstrich.
+        Hit("Haus gestalten");yield return 0;Must(!Ui.HasAction("Lasur übertragen"),"Leere Pipette nach Abbruch");  // ↳ Eine alte Probe darf nicht unerwartet wieder erscheinen.
+        Hit("Lasur mischen");yield return 0;Mix();yield return 0;yield return 0;Hit("Lasur beauftragen");yield return 0;  // ↳ Bestätigt genau die erste Wand.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Paused=true;yield return 0;yield return 0;  // ↳ Ermittelt die Farbe nach einem echten Speicherlauf erneut.
+        var first=World.HouseMesh;Must(V.HomeFinish.Sample(HouseSide.Eingang,variant)==0x346daa&&V.F.Money==cash-12.54m,"Eingangsfarbe nach dem Laden");  // ↳ Prüft die vollständige Kanalauflösung.
+        Inspect(id,false);yield return 0;Hit("Haus gestalten");yield return 0;Hit("Lasur aufnehmen");yield return 0;  // ↳ Entnimmt der bezahlten Wand ihre Farbe unabhängig von Licht und Schatten.
+        Hit("Lasur übertragen");yield return 0;Must(!Ui.HasAction("Lasur beauftragen"),"Kein doppelter Anstrich an der Quelle");  // ↳ Die identische Farbe benötigt keine erneute Vergabe.
+        Hit("Hausseite Rechts");yield return 0;Hit("Lasur übertragen");yield return 0;Hit("Lasur mischen");yield return 0;yield return 0;  // ↳ Öffnet die Regler zum Vergleich der übernommenen Mischung.
+        World.Camera(V,0,true);yield return 0;yield return 0;targets+=Ui.AuditFaces();Shot("haus-pipette");  // ↳ Vergleichsbild am rechten Giebel.
+        Must(Blue()&&V.HomeFinish.Right==WoodTone.Original&&Ui.HasAction("Lasur beauftragen"),"Aufnahme ohne Lichtanteil und mit eigener Freigabe");  // ↳ Die Nachbarwand ist noch unbezahlt.
+        CheckWallMesh(first,World.HouseMesh,HouseSide.Rechts);  // ↳ Fenster und Eingangsseite behalten ihre bisherigen Farben.
+        V.F.Money=13.92m;yield return 0;yield return 0;  // ↳ Ein Cent fehlt nach der Übertragung.
+        Must(!Ui.HasAction("Lasur beauftragen")&&Ui.TipFor("Lasur beauftragen").Contains("0,01"),"Aktueller Fehlbetrag für den Giebel");  // ↳ Prüft den Preis am tatsächlich gewählten Ziel.
+        V.F.Money=cash-12.54m;yield return 0;yield return 0;Hit("Lasur beauftragen");yield return 0;  // ↳ Bestätigt erst nach erneuter Deckung.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Paused=true;yield return 0;yield return 0;  // ↳ Beide bezahlten Flächen müssen wieder erscheinen.
+        Must(V.HomeFinish is {FrontRgb:0x346daa,RightRgb:0x346daa,Back:WoodTone.Original,Left:WoodTone.Original}&&V.F.Money==cash-26.47m,"Zwei gleiche Farbtöne, zwei unveränderte Seiten und zwei Preise");  // ↳ Die Rechte und der Lagerbestand der anderen Objekte bleiben unberührt.
+        CheckWallMesh(first,World.HouseMesh,HouseSide.Rechts);  // ↳ Der zweite Giebel bleibt der einzige Unterschied zum ersten Kauf.
+        var found=Ui.FaceIssues.Except(issues).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Keine überlappenden Eingabefelder oder gekürzten Beschriftungen.
+        GD.Print($"OK LASURPIPETTE 3D · {GetWindow().Size} · {targets} Ziele · RGB, zweite Wand, Übernahme, Abbruch, Fehlbetrag und 26,47 € nach Laden");  // ↳ Separater Nachweis der freien Farbwahl.
+    }  // ↳ Ende der Übertragungsprobe.
+
     IEnumerable<int> StainChecks(){  // ↳ Prüft den Bedienweg vom eigenen Haus bis zum geladenen Anstrich.
         var saved=Desk;Desk=new(){HudSize=100,Size=113,Text=120,Still=true,Contrast=true,CompactNav=true,ColourAssist=true};  // ↳ Belastet den Inspektor mit großen Beschriftungen.
+        foreach(int moment in PipetteChecks())yield return moment;  // ↳ Prüft die Erweiterung mit denselben Darstellungswerten wie die Farbfelder.
+        if(OS.GetCmdlineUserArgs().Contains("--tal-pipette")){Desk=saved;Paused=false;yield break;}  // ↳ Erlaubt einen kurzen Einzellauf auf dem Zielformat.
         LoadWorld(Valley.Create(263));Open("");Paused=true;yield return 0;yield return 0;  // ↳ Beginnt an einem unveränderten Starthof.
         var issues=Ui.FaceIssues.ToHashSet();int targets=0,id=V.Home.Id;decimal cash=V.F.Money;  // ↳ Stellt die Ausgangslage für die Kostenprüfung fest.
         var copy=(MeshInstance3D)Architecture.Model("hut",V.AddressOf(V.Home).ModelKey);  // ↳ Die zweite Instanz teilt das bisherige Grundmodell.
