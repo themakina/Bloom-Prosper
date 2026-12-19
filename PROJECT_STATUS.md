@@ -12,6 +12,8 @@
 
 ## Wo weiterarbeiten?
 
+**Bloom Intelligence** · [Prüfung der Speicherreserve](docs/Weitental2/Tests31/Modellreserve-Linux.txt) im [Zwischenstand a6a959e6](https://github.com/themakina/Bloom-Prosper/commit/a6a959e635d7b8213bc7ef7382629f69840d2f76c9c70ceb168cbfb3aa726da2) und [vollständiger Lauf mit Grafikprobe](docs/Weitental2/Tests31/Modellfreigabe-Linux.txt) im [Spielcode f4f43d57](https://github.com/themakina/Bloom-Prosper/commit/f4f43d570c7118b012b010d375260fa856e08b4984d81b3a3cf7cf6aba80cb7e). Für BP-081.02 und BP-084.01 sind kontrollierte Antworten geprüft. Die echten drei Modellwege bleiben getrennt zu messen.
+
 **Preisbindung und Belegungen** · [Spielcode 9c43053a](https://github.com/themakina/Bloom-Prosper/commit/9c43053ac3d7a7bf352e6f3be764914c20d18cc76abfddefdd29ecf01457b13b) und [Linux-Protokoll](docs/Weitental2/Tests31/Preisbindung-Dienst-Linux.txt). Neue Angebote runden je Stück. Neun Gegenproben prüfen Dienst und Reservierungen. Zuerst bleiben bei BP-066.07 der regionale Angebotsfaktor und bei BP-115.03 weitere Belegungen und Szenario I offen. [Abhängigkeiten der nächsten Arbeiten](ROADMAP.md#welche-arbeiten-hängen-voneinander-ab) und [Messplan für die Gartenhilfen](docs/Entwicklung/KI-Pruefungen.md#wie-oft-erreicht-ein-modellvorschlag-das-spiel-rechtzeitig).
 
 **Nachbargebote · BP-066.07** · [Spielcode aa9644d3](https://github.com/themakina/Bloom-Prosper/commit/aa9644d34e7913afebd0053abd6dc9c221db0c72326b47ad1119079cccf203f1) und [Linux-Probe](docs/Weitental2/Tests31/Nachbarpreis-Linux.txt) decken drei Verhandlungsrunden, Menge und Auszahlung ab. Die Anzeige der Preiszeilen ist offen.

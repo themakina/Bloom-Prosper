@@ -68,7 +68,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende von Press
         AnswerProbe Ask(){  // ↳ Definiert die lokale Funktion Ask
             var service=new AnswerProbe(System.Environment.CurrentManagedThreadId);  // ↳ Initialisiert service mit ein neues Objekt vom Typ AnswerProbe
-            Ui.UseProbe(service);  // ↳ Ruft Ui.UseProbe mit service auf
+            Ui.UseProbe(service,new MachineLoad(.1,4096,512,.1));  // ↳ Hält die Last der erlaubten Prüfanfragen unabhängig vom Testrechner konstant.
             Press("Lokalen Rat fragen");  // ↳ Ruft Press mit "Lokalen Rat fragen" auf
             return service;  // ↳ Liefert service
         }  // ↳ Ende von Ask
@@ -79,8 +79,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
             var blocked=new AnswerProbe(System.Environment.CurrentManagedThreadId);  // ↳ Initialisiert blocked mit ein neues Objekt vom Typ AnswerProbe
             Ui.UseProbe(blocked,true);  // ↳ Ruft Ui.UseProbe auf
             Hit("Lokalen Rat fragen");yield return 0;  // ↳ Löst „Lokalen Rat fragen“ im Test aus
-            Must(!blocked.Started&&!Ui.WaitingForOpinion&&Ui.Response.Contains("Rechenbudget")&&  // ↳ Prüft „Manuelle Wahl ohne Speicherreserve“
-                Ui.HasAction("Gießen bestätigen")&&!V.Busy,"Manuelle Wahl ohne Speicherreserve");  // ↳ Ruft Ui.HasAction mit "Gießen bestätigen" auf
+            Must(!blocked.Started&&!Ui.WaitingForOpinion&&Ui.Response=="Arbeitsspeicher knapp · 0 MiB frei, Reserve 512 MiB · klassische Auswertung"&&  // ↳ Prüft Sperrgrund, verfügbare Menge, Reserve und Rückfall.
+                Ui.HasAction("Gießen bestätigen")&&!V.Busy,"Manuelle Wahl ohne Speicherreserve · "+Ui.Response);  // ↳ Gießen bleibt möglich, die Sperre löst keine Arbeit aus.
             GD.Print("OK RESERVE · Kein Modellaufruf ohne freien Speicher, Gießen bleibt manuell verfügbar");  // ↳ Gibt "OK RESERVE · Kein Modellaufruf… aus
             var late=Ask();yield return 0;  // ↳ Initialisiert late mit Ask()
             for(int i=0;i<45&&!late.Started;i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<45&&!late.Started
@@ -94,10 +94,12 @@ public partial class Main  // ↳ Definiert die Klasse Main
             for(int i=0;i<80&&Ui.WaitingForOpinion;i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<80&&Ui.WaitingForOpinion
             Must(bad.Started&&Ui.Response.Contains("unzulässig")&&Ui.HasAction("Gießen bestätigen"),"Fremde Aktion abweisen");  // ↳ Prüft „Fremde Aktion abweisen“
             Press("Blätter");yield return 0;  // ↳ Ruft Press mit "Blätter" auf
+            if(!Ui.HasAction("Lokalen Rat fragen"))yield return 0;  // ↳ Lässt die Belegtanzeige aus dem letzten Bild auslaufen, bevor der nächste Klick die Freigabe prüft.
             var good=Ask();yield return 0;good.Choose("site");  // ↳ Initialisiert good mit Ask()
             for(int i=0;i<80&&Ui.WaitingForOpinion;i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<80&&Ui.WaitingForOpinion
             Must(good.Started&&Ui.ProposedCare=="site"&&Ui.HasAction("Gießen bestätigen"),"Geprüfte Auswahl ohne Aktion");  // ↳ Prüft „Geprüfte Auswahl ohne Aktion“
             Press("Zuletzt");yield return 0;  // ↳ Ruft Press mit "Zuletzt" auf
+            if(!Ui.HasAction("Lokalen Rat fragen"))yield return 0;  // ↳ Wartet auch nach der gültigen Antwort höchstens ein zusätzliches Bild auf die Freigabe.
             var silent=Ask();yield return 0;  // ↳ Initialisiert silent mit Ask()
             int first=frames;  // ↳ Initialisiert first mit frames
             while(Ui.WaitingForOpinion){  // ↳ Wiederholt den Block, solange Ui.WaitingForOpinion
