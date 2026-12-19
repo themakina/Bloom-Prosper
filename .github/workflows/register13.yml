@@ -1,4 +1,4 @@
-name: Register, Hilfe und Bestand für das freie Bauen unabhängig prüfen
+name: Prüfsumme der geänderten Wegprüfung mit Roslyn belegen
 on:
   push:
     branches: [codex/register-13]
@@ -37,41 +37,28 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: '26.15.1'
-      - name: Prüfprotokolle, Register und Verzeichnis vollständig erzeugen
+      - name: Geänderten Inhalt der bekannten Methode ermitteln
         working-directory: src
         run: |
           set -euo pipefail
+          PYTHONPATH=native/Tools python3 -B - <<'PY'
+          import arbeitsplan as ar
+          from pathlib import Path
+          before,now=ar.comparison()
+          src=Path("docs/Hofgarten/Signaturen.psv")
+          entries=src.read_text().splitlines()
+          changed=0
+          for i,r in enumerate(entries):
+              if not r.startswith('native/TalCore/LinearBuild.cs|Tal.Valley.PlanLine('):continue
+              data=r.split('|')
+              assert data[5]=='26FDA51D2D3A57D65A4C375AB6413146512C503EE7947DC8BBBC40537BC29C8D'
+              matched,=[m for m in now if m['file']==data[3] and m['symbol']==data[4]]
+              print("PRUEFSUMME",matched['hash'],matched['symbol'])
+              data[5]=matched["hash"]
+              entries[i]='|'.join(data)
+              changed+=1
+          assert changed==1
+          src.write_text(chr(10).join(entries)+chr(10))
+          PY
           python3 -B native/Tools/registry.py --require-logs
-          git add -u
-          git add docs/Hofgarten/Methoden-*.tsv
-          python3 -B native/Tools/quellblick.py --index
-          git add docs/Entwicklung/Dateien.tsv
-          git diff --cached --check
-          git diff --cached --stat
-          git write-tree | tee ../baum.txt
-      - name: Register und öffentliche Spielhilfe prüfen
-        working-directory: src
-        run: |
-          set -euo pipefail
-          python3 -B native/Tools/registry.py --check
-          python3 -B native/Tools/check_registry.py
-          node docs/Hofgarten/register-test.cjs
-          python3 -B native/Tools/dokulinks.py
-          python3 -B native/Tools/quellblick.py --check
-          python3 -B native/Tools/Betriebsvergleich/bericht.py --check
-          git diff --exit-code
-          test "$(git write-tree)" = "$(cat ../baum.txt)"
-      - name: Aktuellen Spielcode mit dem Ausgangsstand abgleichen
-        working-directory: src
-        run: |
-          set -euo pipefail
-          python3 -B native/Tools/bestand.py --base e5a4de841e4c7e9cf8eb911d507be65500dbd28099a854fa74d77e0d4a7bed68 --head 3679b32769c18cc94f273b2e4457fba0302ca0d6a5112c30762302d0330e3295 --out "$RUNNER_TEMP/Bestand"
-          git diff --binary --full-index "$EINGABE" "$(git write-tree)" > ../register-ausgaben.diff
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: Ausgaben
-          path: |
-            register-ausgaben.diff
-            baum.txt
-          if-no-files-found: error
-          retention-days: 1
+          git diff --stat |tail -15
