@@ -94,10 +94,12 @@ public partial class Main  // ↳ Definiert die Klasse Main
             for(int i=0;i<80&&Ui.WaitingForOpinion;i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<80&&Ui.WaitingForOpinion
             Must(bad.Started&&Ui.Response.Contains("unzulässig")&&Ui.HasAction("Gießen bestätigen"),"Fremde Aktion abweisen");  // ↳ Prüft „Fremde Aktion abweisen“
             Press("Blätter");yield return 0;  // ↳ Ruft Press mit "Blätter" auf
+            if(!Ui.HasAction("Lokalen Rat fragen"))yield return 0;  // ↳ Lässt die Belegtanzeige aus dem letzten Bild auslaufen, bevor der nächste Klick die Freigabe prüft.
             var good=Ask();yield return 0;good.Choose("site");  // ↳ Initialisiert good mit Ask()
             for(int i=0;i<80&&Ui.WaitingForOpinion;i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<80&&Ui.WaitingForOpinion
             Must(good.Started&&Ui.ProposedCare=="site"&&Ui.HasAction("Gießen bestätigen"),"Geprüfte Auswahl ohne Aktion");  // ↳ Prüft „Geprüfte Auswahl ohne Aktion“
             Press("Zuletzt");yield return 0;  // ↳ Ruft Press mit "Zuletzt" auf
+            if(!Ui.HasAction("Lokalen Rat fragen"))yield return 0;  // ↳ Wartet auch nach der gültigen Antwort höchstens ein zusätzliches Bild auf die Freigabe.
             var silent=Ask();yield return 0;  // ↳ Initialisiert silent mit Ask()
             int first=frames;  // ↳ Initialisiert first mit frames
             while(Ui.WaitingForOpinion){  // ↳ Wiederholt den Block, solange Ui.WaitingForOpinion
