@@ -6,7 +6,7 @@
 
 - [Den ersten Hof starten](../WEITENTAL.md) und [Spieltipps nachschlagen](Weitental2/SPIELTIPPS.md)
 - [Obst und Pflanzen kennenlernen](Weitental2/BOTANIK.md) oder [Frische und Verkauf planen](Weitental2/FRISCHE.md)
-- [Im Katalog stöbern](BloomContent/README.md) und [die Fachmarktvorschau ausprobieren](../vorschau/README.md)
+- [Im Katalog stöbern](BloomContent/README.md) und [Einkauf und Lieferung im Fachmarkt planen](Weitental2/SPIELTIPPS.md#einkauf-und-lieferung)
 
 **Im Garten** · [Eigene Beetform zeichnen](Weitental2/SPIELTIPPS.md#wie-lege-ich-ein-rundes-oder-frei-geformtes-beet-an) · [Mehrere Kulturen kombinieren](Weitental2/SPIELTIPPS.md#wie-pflanze-ich-mehrere-kulturen-in-ein-beet) · [Kräuter schneiden und mähen](Weitental2/SPIELTIPPS.md#wie-schneide-ich-kräuter-und-mähe-freie-flächen)
 
