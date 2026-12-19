@@ -33,6 +33,9 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         var terms=v.DealQuote(k);  // ↳ Entnimmt der Vorschau nur den realen ersten Termin und die Wochenmenge.
         var before=ValleyStore.Encode(v);  // ↳ Die Prognose darf weder Kosten noch Reservierungen auslösen.
         DealWeek[] Plan(params Valley.DealSupply[] lots)=>Valley.DealSchedule(4,10,1,lots);  // ↳ Prüft vier feste Zehnerlieferungen an den Tagen 4, 11, 18 und 25.
+        var dry=Plan(new(1,4,1,7),new(4,8,1,5,true,true),new(11,14,1,10,true,true),new(10,14,1,10,true,true));  // ↳ Überschuss und eine Nacht Spielraum schützen Teile der Ernte.
+        Check(dry[0].WaterRisk==3&&dry[0].Balance==2&&dry[1].WaterRisk==0,"Nur unersetzbare Ernte am Stichtag braucht heute Wasser");  // ↳ Die optimistische Menge bleibt von der bedingten Warnung getrennt.
+        Check(Plan(new(1,11,1,10),new(11,15,1,4,true,true))[1].WaterRisk==4,"Verbrauchter Vorrat schützt keine zweite Woche");  // ↳ Bereits zugeteilte Ware kann die zweite Ernte nicht ersetzen.
         var late=Plan(new(1,4,1,10),new(25,29,1,30,true));  // ↳ Die erste Lieferung hält genau bis zur Abholung, die übrigen Stücke reifen erst am letzten Abend.
         Check(late.Select(w=>w.Day).SequenceEqual([4,11,18,25])&&late.Select(w=>w.Stock+w.Growing).SequenceEqual([10,10,10,40])&&  // ↳ Eine bereits verwendete Charge zählt einmal in der kumulierten Menge.
             late.Select(w=>w.Balance).SequenceEqual([0,-10,-20,0])&&(terms with{Weeks=late}).FirstGap is {Week:2,Day:11},"Erste Lücke in Woche 2 trotz gedeckter Gesamtsumme");  // ↳ Eine späte Ernte heilt die verpassten Fristen nicht rückwirkend.
@@ -75,11 +78,15 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         bed.Age=bed.Definition.Days-Valley.DealLead-1;  // ↳ Die früheste Ernte liegt einen Tag nach der ersten Frist.
         Check(v.DealQuote(k).Weeks[0].Growing==0,"Reife nach der Frist zählt nicht vorzeitig");  // ↳ Schließt die vorgezogene Anrechnung aus.
         bed.Age++;  // ↳ Lässt die Ernte genau am ersten Abholtag reifen.
+        bed.Water=false;bed.Soil.SetMoisture(0);v.F.Forecast="rain";  // ↳ Der Regen am Morgen kommt erst nach der heutigen Wachstumsprüfung.
         var early=v.DealQuote(k).Weeks[0];  // ↳ Prüft die Trennung von erwarteter Reife und sicher eingelagerten Stücken.
         var fresh=v.DealQuote(k);  // ↳ Nimmt die Prognose mit dem reifenden Beet als Vergleich.
         Good(v.SignDeal(fresh));  // ↳ Verwendet die reguläre Annahme ohne Vorwegnahme der Ernte.
         Check(v.RemainingDealWeeks()[0]==early,"Laufender Vertrag trennt Beet und Lager wie das Angebot");  // ↳ Prüft die Erntespalte auch nach der Zusage.
         Check(early.Stock==0&&early.Growing>0&&early.Growing==v.Game.HarvestUnits(bed),"Pünktliche Ernte bleibt eine Schätzung");  // ↳ Die Reifeschätzung verändert den Hausbestand nicht.
+        Check(early.WaterRisk==Math.Min(fresh.Units,early.Growing),"Trockenes Beet mit Reife am Lieferabend");  // ↳ Die Vorschau warnt nur für die benötigte Menge.
+        Good(v.Finish());  // ↳ Lässt die Nacht ohne manuelles Gießen verstreichen.
+        Check(v.RipeDay(bed)==fresh.First+1&&v.RemainingDealWeeks()[0].Growing==0,"Morgenregen ersetzt keine Wachstumsnacht");  // ↳ Der reale Nachtwechsel bestätigt die Terminverschiebung.
     }  // ↳ Ende der vier Wochenproben.
 
     static void Remaining(){  // ↳ BP-066.06 prüft das offene Soll nach einer erfolgreichen und einer verpassten Lieferung.
@@ -207,7 +214,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         }  // ↳ Ende von Zählschleife
         Check(v.Deal==null&&Booked(v,"Vertragsbonus",true)==again.Bonus&&Booked(v,"Lieferungen",true)==again.Price&&  // ↳ Prüft „Bonus nach vier Lieferungen“
             v.F.World.Memory[^1].Contains("erfüllt"),"Bonus nach vier Lieferungen");  // ↳ Sucht "erfüllt" in v.F.World.Memory[^1]
-        Console.WriteLine($"OK LIEFERVERTRAG · {again.Units} × Tomate je Woche für {Euro.Show(q.Price)} · Machbarkeit aus Lager und Beeten · Fristen 0, −10, −20, 0 · erste Lücke Woche 2 · überholte Deckung ohne Buchung abgewiesen · Güte, Verderb und konkurrierende Reservierungen · Mitternacht mit Imbiss, Ersatz und Abbruch · "+  // ↳ Bestätigt die Fristenprobe und den Schutz des Eigenverbrauchs am Abholabend.
+        Console.WriteLine($"OK LIEFERVERTRAG · {again.Units} × Tomate je Woche für {Euro.Show(q.Price)} · Machbarkeit aus Lager und Beeten · Wasserbedarf am Stichtag trotz Morgenregen · Fristen 0, −10, −20, 0 · erste Lücke Woche 2 · überholte Deckung ohne Buchung abgewiesen · Güte, Verderb und konkurrierende Reservierungen · Mitternacht mit Imbiss, Ersatz und Abbruch · "+  // ↳ Bestätigt die Fristenprobe und den Schutz des Eigenverbrauchs am Abholabend.
             $"Abholung in niedrigster passender Güte · Strafe {Euro.Show(q.Penalty)} bei fehlender Lieferung · Bonus nach vier Lieferungen · "+  // ↳ Ergänzt die Argumente von Console.WriteLine
             "Speichern, Laden und fünf gefälschte Stände · Restplan nach Lieferung und Ausfall nur für Woche 3 und 4");  // ↳ Bestätigt die offenen Fristen auch nach dem Laden.
     }  // ↳ Ende von Run
