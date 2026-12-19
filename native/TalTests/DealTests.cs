@@ -184,6 +184,21 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         Work(v.Order("hoe",new(0,0)));Work(v.Order("sow",new(0,0),k));  // ↳ Erzeugt ein Beet mit realem Weg zum Haus.
         var bed=v.F.Tiles.Single();bed.Age=bed.Definition.Days;  // ↳ Nur die Reife wird für die Uhrzeitprobe vorgegeben.
         Supply(v,k,q.Units-1,1);var before=ValleyStore.Encode(v);  // ↳ Genau ein Stück fehlt im Haus.
+        var removal=ValleyStore.Decode(before);  // ↳ Dasselbe Beet zuerst zur Räumung vormerken und erst danach über den Auftrag entscheiden.
+        Good(removal.Order("uproot",new(0,0)));removal=Reload(removal);  // ↳ Die geplante Entfernung bleibt beim Laden wirksam.
+        var reserved=ValleyStore.Encode(removal);  // ↳ Laufender Vertrag und weiterer Angebotsvergleich lesen dieselben Daten.
+        Check(removal.RemainingDealWeeks()[0] is {Growing:0,Balance:-1}&&removal.TodayDealTrip()==null&&  // ↳ Ohne die Frischernte fehlt heute genau ein Stück.
+            removal.DealGrowing(k,q.Grade,q.First)==0&&removal.DealQuote(k,new(2,1)).Growing==0&&  // ↳ Auch dicht aufeinanderfolgende Termine dürfen die geräumte Kultur nicht nutzen.
+            removal.HarvestCalendar().Single().StorageUnits==0&&reserved.SequenceEqual(ValleyStore.Encode(removal)),"Beeträumung bindet die Vertragskultur schon vor der Ausführung");  // ↳ Dieselbe Abgrenzung gilt beim Platzbedarf, ohne selbst Ware zu bewegen.
+        var substitute=ValleyStore.Decode(reserved);Supply(substitute,k,1,2);  // ↳ Ein Stück besserer Güte kann die ausgefallene Ernte ersetzen.
+        Check(substitute.RemainingDealWeeks()[0] is {Growing:0,Balance:0},"Nur das Lager ersetzt die eingeplante Rodung");  // ↳ Der Ersatz darf nicht zusätzlich zum ursprünglichen Beet zählen.
+        removal.Cancel();  // ↳ Erst mit dem Abbruch steht die Frischernte wieder zur Verfügung.
+        Check(removal.RemainingDealWeeks().SequenceEqual(v.RemainingDealWeeks())&&removal.TodayDealTrip()!=null,"Abbruch gibt die erwartete Ernte wieder frei");  // ↳ Reife und Weg bleiben unverändert.
+        removal=ValleyStore.Decode(reserved);  // ↳ Die zweite Entscheidung lässt den ursprünglichen Auftrag laufen.
+        for(int i=0;i<2000&&removal.Busy;i++)removal.Advance(.05);  // ↳ Tatsächlich mit der Wurzel entfernen.
+        Check(!removal.Busy&&removal.F.Tiles.Single().Crop==""&&removal.RemainingDealWeeks()[0].Balance==-1,"Räumung hinterlässt die vorhergesagte Fehlmenge");  // ↳ Es entsteht keine Frischware aus der entfernten Pflanze.
+        Good(removal.Finish());Check(removal.Deal is {Missed:1},"Erst die Abholung verbucht den Ausfall");  // ↳ Die Vorschau selbst entscheidet keine Vertragsstrafe.
+        Console.WriteLine("OK VERTRAGSBEET · Räumung, Laden, Abbruch, Ersatzware und echter Fehltermin bei einem fehlenden Stück");  // ↳ Kennzeichnet alle Entscheidungen für dasselbe erntereife Beet.
         var trip=v.TodayDealTrip();  // ↳ Berechnet eine persönliche Runde ab dem heutigen Standort.
         Check(trip is {Needed:1,Tight:false,Minutes:>0}&&before.SequenceEqual(ValleyStore.Encode(v)),"Ernte und Heimweg ohne Buchung");  // ↳ Keine reservierte Ware und kein tatsächlicher Auftrag.
         double start=v.F.Minutes;Good(v.Order("harvest",new(0,0)));  // ↳ Startet den zuvor nur vorgeschlagenen Weg.
