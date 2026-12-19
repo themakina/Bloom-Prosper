@@ -28,8 +28,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     // Der angebotene Liefervertrag (DealQuote) zum heutigen Tag. Ein laufender Vertrag behält seinen Preis
     // aus dem Tag der Unterschrift und wird hier nicht neu gerechnet.
-    public IReadOnlyList<PricePart> DealQuoteParts(string k){  // ↳ Definiert DealQuoteParts mit Rückgabetyp IReadOnlyList<PricePart>
-        var terms=DealQuote(k);  // ↳ Initialisiert terms mit DealQuote(k)
+    public IReadOnlyList<PricePart> DealQuoteParts(string k)=>DealQuoteParts(k,DealCycle.Standard);  // ↳ Behält den bisherigen Preisvergleich für die Standardfolge.
+    public IReadOnlyList<PricePart> DealQuoteParts(string k,DealCycle schedule){  // ↳ Definiert DealQuoteParts mit Rückgabetyp IReadOnlyList<PricePart>
+        var terms=DealQuote(k,schedule);  // ↳ Zerlegt dieselbe Preisrechnung wie bei der gewählten Terminfolge.
         return terms.Buyer==""?[]:RewardParts(k,terms.Units,terms.Grade,terms.Buyer,F.World.Relations.GetValueOrDefault(terms.Buyer));  // ↳ Liefert je nach terms.Buyer=="" entweder [] oder RewardParts(k…
     }  // ↳ Ende von DealQuoteParts
 
