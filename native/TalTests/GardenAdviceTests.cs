@@ -227,7 +227,7 @@ static class GardenAdviceTests  // ↳ Definiert die Klasse GardenAdviceTests
             !v.Brain.Prepare(ask with{Ask=67.99m})!.Available&&  // ↳ Ergänzt die Argumente von Check
             !v.Brain.Prepare(ask with{Count=(int)SeatOmit.Lamp})!.Available&&  // ↳ Ergänzt die Argumente von Check
             !v.Brain.Prepare(ask with{Item="sonstiges"})!.Available,"Nur vollständiger Entwurf");  // ↳ Ergänzt die Argumente von Check
-        await GardenLoopback.Probe(v,ticket,"Sitzplatz","Leuchte und Pflaster");  // ↳ Setzt Evening fort
+        await GardenLoopback.Probe(v,ticket,"Sitzplatz passend zum Wunsch. Abendlicht braucht eine Leuchte.","Leuchte und Pflaster");  // ↳ Setzt Evening fort
         var paid=v.SeatOptions(both)[0];  // ↳ Initialisiert paid mit v.SeatOptions(both)[0]
         Check(paid is {Key:"litpath",Price:68,Parts.Count:4}&&paid.Shade>0&&  // ↳ Prüft „Geänderte Verfügbarkeit“
             v.Checkout(v.QuoteBasket([new("lamp",1)])).Ok&&!v.BuildSeat(paid).Ok&&v.CollectGoods().Ok,"Geänderte Verfügbarkeit");  // ↳ Ruft v.Checkout auf

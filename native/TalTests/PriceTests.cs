@@ -89,6 +89,33 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         for(int n=0;n<7000&&v.Busy;n++)v.Advance(1/Valley.ClockRate);  // ↳ Wartet in Spielminuten bis zur Übergabe.
         Check(!v.Busy&&v.Stock==2&&v.F.Money==cash+amount&&v.S.People[ask.Actor].Wallet==wallet-amount,"Auszahlung nach Laden");  // ↳ Vergleicht Menge, Erlös und Gegenbuchung.
     }  // ↳ Ende der Prüfung für Nachbargebote.
+    static void ChangedRequest(Valley source){  // ↳ Vergleicht die Bedingungen vor dem Versand und während einer geladenen Lieferung.
+        foreach(bool travelling in new[]{false,true}){  // ↳ Prüft eine Ablehnung vor der Reservierung sowie den Rückweg nach der Abholung.
+            var v=travelling?Reload(source):source;  // ↳ Nutzt im ersten Fall die ursprüngliche Ausgabe und im zweiten einen unabhängigen Hof.
+            var quote=v.RequestQuote()!;  // ↳ Hält die noch gültige Zusage fest.
+            decimal cash=v.F.Money,wallet=v.F.World.Wallet["mill"];  // ↳ Merkt sich Hofkasse und das gesonderte Konto der Mühle.
+            if(travelling){  // ↳ Ändert die Bedingungen erst nach dem Versand und dem Laden.
+                Check(v.Ship(quote).Ok,"Unveränderte Anfrage versenden");  // ↳ Reserviert alle drei Radieschen.
+                for(int n=0;n<1000&&v.Player.Action!="carry";n++)v.Advance(.05/Valley.ClockRate);  // ↳ Wartet bis zur Abholung am Haus.
+                v=Reload(v);  // ↳ Bindet die zugesagten Werte nach dem Laden erneut.
+                Check(v.Player.Action=="carry"&&v.AvailableStock("radish",2)==0,"Alle Stücke unterwegs");  // ↳ Belegt die wirksame Reservierung.
+            }  // ↳ Ende der Vorbereitung unterwegs.
+            var report=v.F.Reports[^1];var request=v.F.World.Open!;  // ↳ Greift auf die zwei getrennten Preisquellen zu.
+            var basis=report.RequestBasis;  // ↳ Sichert den ursprünglichen Kurs für die weitere reguläre Probe.
+            report.RequestBasis=13.2549m;request.Reward=66m;  // ↳ Derselbe Normalpreis von 13,25 € ergibt mit dieser Grundlage einen höheren Premiumpreis.
+            Check(Euro.Round(basis!.Value)==Euro.Round(report.RequestBasis.Value)&&Euro.Round(Euro.Round(report.RequestBasis.Value*1.35m)*1.23m)*3==request.Reward,"Passende falsche Rechnung");  // ↳ Bestätigt die rechnerisch stimmige Änderung bei unverändertem Schlusskurs.
+            bool rejected=false;  // ↳ Verlangt eine Ablehnung auch beim Speichern.
+            try{ValleyStore.Encode(v);}catch(InvalidDataException){rejected=true;}  // ↳ Eine veränderte Zusage darf nicht zur neuen Grundlage werden.
+            Check(rejected,"Veränderte Anfrage gespeichert");  // ↳ Weist den Übergang in eine neue Sitzung zurück.
+            if(travelling){  // ↳ Lässt die abgewiesene Übergabe bis zur Rückkehr ablaufen.
+                for(int n=0;n<1000&&v.Busy;n++)v.Advance(1/Valley.ClockRate);  // ↳ Wartet in Spielminuten auf die Freigabe am Haus.
+            }else Check(v.RequestQuote()==null&&!v.Ship(quote).Ok&&!v.Ship(quote with{Price=66m}).Ok,"Geänderte Anfrage blockiert");  // ↳ Weder die alte noch die angepasste Vorschau darf reservieren.
+            Check(!v.Busy&&v.Player.Dispatch==null&&v.Stock==3&&v.AvailableStock("radish",2)==3&&v.F.World.Deliveries==0&&v.F.Money==cash&&v.F.World.Wallet["mill"]==wallet,"Ablehnung ohne Buchung und Sperre");  // ↳ Kontrolliert beide Konten, Bestand und Freigabe getrennt von der Anzeige.
+            report.RequestBasis=basis;request.Reward=quote.Price;  // ↳ Stellt die ursprüngliche Vereinbarung im Testhof wieder her.
+            Check(Reload(v).RequestQuote()?.Price==quote.Price,"Ursprüngliche Zusage erhalten");  // ↳ Die echte Anfrage bleibt nach dem Laden erfüllbar.
+        }  // ↳ Ende der beiden Eingriffszeitpunkte.
+        Console.WriteLine("OK Anfragebindung · gemeinsame Änderung vor Versand und nach Laden unterwegs abgewiesen, beide Konten unverändert, drei Stück frei");  // ↳ Nennt den geprüften Schutz innerhalb der laufenden Sitzung.
+    }  // ↳ Ende der Gegenprobe für gemeinsam veränderte Preiswerte.
     static void LockedPrices(){  // ↳ Vergleicht dieselbe Anfrage nach alter und neuer Rundung am Hof mit Startwert 263.
         var v=Valley.Create(263);v.F.Money=200;  // ↳ Stellt den Hof vor der ersten Lieferung bereit.
         const string k="radish";  // ↳ Die früheren Vertrags- und Anfragebeträge stammen vom Hof vor der Umstellung.
@@ -101,27 +128,34 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         Check(v.Finish().Ok&&v.F.World.Open is {N:3,Grade:2,Reward:65.97m},"Drei Stück zu je 21,99 €");  // ↳ Prüft die echte Anfrage nach der Nacht.
         void Reject(Action<Valley> alter){  // ↳ Prüft einen einzelnen Eingriff in einem unabhängigen Hof.
             var bad=Reload(v);alter(bad);  // ↳ Verändert die Kopie nach dem Laden.
-            try{ValleyStore.Encode(bad);}catch(InvalidDataException){return;}  // ↳ Nur eine abgelehnte Speicherung ist zulässig.
+            try{ValleyStore.Encode(new Valley(bad.S));}catch(InvalidDataException){return;}  // ↳ Prüft die gespeicherten Werte auch ohne den ursprünglichen Vergleichswert der Sitzung.
             throw new Exception("Abweichende Preisgrundlage akzeptiert");  // ↳ Meldet eine unerkannte Preisänderung.
         }  // ↳ Ende der Gegenprobe.
         Reject(x=>x.F.World.Open!.Reward=66m);  // ↳ Der frühere Gesamtpreis darf keine neue Anfrage ersetzen.
         Reject(x=>x.F.Reports[^1].RequestBasis+=.01m);  // ↳ Der ungerundete Kurs muss zur Tagesänderung passen.
         Reject(x=>x.F.Reports[^1].RequestBasis=null);  // ↳ Die alte Rechnung darf den neuen Preis nicht bestätigen.
+        ChangedRequest(v);  // ↳ Prüft eine gleichzeitig veränderte Grundlage und Forderung unabhängig von der Einzelprüfung.
         var old=Reload(v);  // ↳ Bildet den vor der Änderung gespeicherten Hof mit denselben Waren nach.
         old.F.Reports[^1].RequestBasis=null;  // ↳ Frühere Abschlüsse enthalten nur den gerundeten Normalpreis.
         old.F.World.Open!.Reward=66m;  // ↳ Bewahrt den ursprünglichen Gesamtpreis der drei Radieschen.
         var deal=old.Deal!;  // ↳ Setzt auch die laufende Lieferung auf die früheren Festbeträge.
         deal.Price=121.23m;deal.Penalty=30.31m;deal.Bonus=48.49m;  // ↳ Übernimmt die drei Werte vor der Rundungsänderung.
-        var bytes=ValleyStore.Encode(old);  // ↳ Speichert den früheren Hof ohne neues Zusatzfeld.
+        var bytes=ValleyStore.Encode(new Valley(old.S));  // ↳ Erstellt eine eigene Sitzung für die historischen Ausgangsdaten ohne neues Zusatzfeld.
         old=ValleyStore.Decode(bytes);  // ↳ Liest die gebundenen Beträge zurück.
         Check(bytes.SequenceEqual(ValleyStore.Encode(old))&&old.Deal is {Price:121.23m,Penalty:30.31m,Bonus:48.49m},"Altvertrag unverändert");  // ↳ Verlangt einen bytegleichen Hof mit den alten Vertragswerten.
         foreach(var (farm,price,fixedPrice) in new[]{(old,66m,121.23m),(v,65.97m,121.20m)}){  // ↳ Verfolgt beide Vereinbarungen bis zur Auszahlung.
             Check(farm.Finish().Ok,"Tageswechsel mit Anfrage");  // ↳ Ändert den Tageskurs, während die Anfrage offen ist.
             var next=Reload(farm);  // ↳ Prüft die Anfrage gegen den Abschluss ihres ursprünglichen Ausgabetags.
             decimal cash=next.F.Money,wallet=next.F.World.Wallet["mill"];  // ↳ Hält beide Konten vor dem Verkauf fest.
+            var agreed=next.F.World.Open!;  // ↳ Hält den ursprünglichen Auftrag für die Gegenprobe nach der Bezahlung fest.
             Check(next.RequestQuote() is {} offer&&offer.Price==price&&next.Ship(offer).Ok,"Gebundener Anfragepreis");  // ↳ Sendet die drei Radieschen zum vereinbarten Preis ab.
             for(int n=0;n<1000&&next.Busy;n++)next.Advance(1/Valley.ClockRate);  // ↳ Wartet in Spielminuten auf die Übergabe.
             Check(!next.Busy&&next.F.World.Open==null&&next.F.Money==cash+price&&next.F.World.Wallet["mill"]==wallet-price,"Preisbindung bis zur Auszahlung");  // ↳ Prüft Erlös und gleich hohe Gegenbuchung.
+            next.F.World.Open=agreed;  // ↳ Versucht eine bereits bezahlte Anfrage erneut einzusetzen.
+            bool denied=false;  // ↳ Prüft die erneute Verwendung unabhängig vom verbliebenen Warenbestand.
+            try{ValleyStore.Encode(next);}catch(InvalidDataException){denied=true;}  // ↳ Abgerechnete Anfragen sind keine gültigen offenen Zusagen.
+            Check(denied,"Abgerechnete Zusage erneut gespeichert");  // ↳ Verlangt die Ablehnung für alte und neue Preise.
+            next.F.World.Open=null;  // ↳ Stellt den abgerechneten Zustand vor dem Liefertermin wieder her.
             while(next.F.Day<quote.First)Check(next.Finish().Ok,"Tag vor der Lieferung");  // ↳ Wartet auf den ersten Vertragstermin.
             for(int i=0;i<quote.Units;i++){  // ↳ Stellt die vertragliche Menge in der Mindestgüte bereit.
                 next.F.Bag[k][1]++;  // ↳ Zählt ein Stück für die Lieferung.

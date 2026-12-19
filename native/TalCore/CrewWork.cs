@@ -756,6 +756,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                        j with{WaterTarget=null,DoseLitres=null}!=new TaskOrder(j.Tool,site.Door,site.Id))||  // ↳ Verknüpft die Teilausdrücke mit !=
                    j.Tool!="water"&&(j.WaterTarget!=null||j.DoseLitres!=null)||j.WaterTarget is <0 or >=100||  // ↳ Verknüpft die Teilausdrücke mit &&
                    j.DoseLitres!=null&&(j.WaterTarget!=null||!Irrigation.ValidDose(j.DoseLitres)))return false;  // ↳ Verknüpft die Teilausdrücke mit &&
+                if(Player.Jobs.Any(own=>SameWork(own,j.Tool,j.Id)))return false;  // ↳ Prüft wie bei der Vergabe auch eigene Belegungen am Beet und Baum sowie dieselbe Arbeit am Stall.
                 // One actor per bed or tree. At a stable each task has one actor.
                 if(site.Kind=="coop"||CoopJob(j.Tool)){  // ↳ Führt den Zweig aus, wenn site.Kind=="coop"||CoopJob(j.Tool)
                     if(site.Kind!="coop"||!CoopJob(j.Tool)||Coop(j.Id)==null||!stalls.Add((j.Id,j.Tool)))return false;  // ↳ Liefert false, falls site.Kind!="coop"||!CoopJob(j.Tool…

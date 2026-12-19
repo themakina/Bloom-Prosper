@@ -79,7 +79,7 @@ public sealed class LoopbackChat : ILocalInference  // ↳ Definiert die Klasse 
         if(brief!="")return brief+output;  // ↳ Liefert brief+output, falls brief!=""
         return action switch{  // ↳ Liefert den passenden Fall für action
             "botany.bed"=>"Berate am Beet passend zur Frage. Prüfe Standort, Feuchte und letzte Pflege. Bei Nässe kein Wasser. Ändere keine Mengen."+output,  // ↳ Für "botany.bed" gilt "Berate am Beet passend zur Frage. Prüfe…
-            "creative.seat"=>"Wähle die passendste geprüfte Sitzplatzvorschau nach Wunsch, Schatten, Preis, Material und Weg."+output,  // ↳ Für "creative.seat" gilt "Wähle die passendste geprüfte…
+            "creative.seat"=>"Wähle den Sitzplatz passend zum Wunsch. Abendlicht braucht eine Leuchte. Vergleiche Schatten, Preis, Material und Weg."+output,  // ↳ Erklärt dem Modell den Zusammenhang zwischen Abendlicht und Leuchte.
             "priority.morning"=>"Welcher erste Schritt passt zur Priorität? Beachte Fristen, Verderb, Trockenheit, Wetter und Wege."+output,  // ↳ Für "priority.morning" gilt "Welcher erste Schritt passt zur…
             _=>"Wähle genau eine erlaubte Option passend zum Ziel. Bei market.counter vertrittst du den Haushalt und schonst dessen Budget. Bei botany.route beachte Trockenheit und Wegzeit. Bei dynamics.outing beachte Wetter und Abwechslung. Antworte in einer Zeile ohne Leerzeichen, nur als JSON mit choice und tone."  // ↳ Für _ gilt "Wähle genau eine erlaubte Option passend…
         };  // ↳ Ende von Instruction
@@ -159,15 +159,15 @@ public sealed class MindService  // ↳ Definiert die Klasse MindService
         TaskCompletionSource<MindAnswer> Completion,long Started);  // ↳ Übernimmt Completion vom Typ TaskCompletionSource<MindAnswer>
     static MindAnswer Local(MindAnswer fallback,string id,string tone,ReplyKind kind)=>fallback with{  // ↳ Local liefert eine Kopie von fallback mit angepassten Werten
         Choice=id,Tone=tone,Kind=kind,Canonical=id+"/"+tone};  // ↳ Setzt Choice auf id
-    internal Task<MindAnswer> Enqueue(ModelQuery q,Guid session,int actor,MindAnswer native,CancellationToken token){  // ↳ Definiert Enqueue mit Rückgabetyp Task<MindAnswer>
+    internal Task<MindAnswer> Enqueue(ModelQuery q,Guid session,int actor,MindAnswer native,CancellationToken token,bool benchmark=false){  // ↳ Reiht Messungen ohne Zugriff auf den Antwortspeicher ein.
         var raw=Encoding.UTF8.GetBytes($"{session}/{actor}/{native.State}/{q.Device}/{q.Tokens}/{q.Context}");  // ↳ Initialisiert raw mit Encoding.UTF8.GetBytes…
         string key=Convert.ToHexString(SHA256.HashData(raw));  // ↳ Initialisiert key mit Convert.ToHexString(SHA256.HashData(raw))
         lock(gate){  // ↳ Schützt den Zugriff über gate
-            if(cache.TryGetValue(key,out var hit)&&Stopwatch.GetElapsedTime(hit.At).TotalSeconds<40&&q.Ids.Contains(hit.Choice))  // ↳ Liefert Task.FromResult(Local(native,hit.Choice…, falls cache.TryGetValue(key,out var hit…
+            if(!benchmark&&cache.TryGetValue(key,out var hit)&&Stopwatch.GetElapsedTime(hit.At).TotalSeconds<40&&q.Ids.Contains(hit.Choice))  // ↳ Liefert Task.FromResult(Local(native,hit.Choice…, falls cache.TryGetValue(key,out var hit…
                 return Task.FromResult(Local(native,hit.Choice,hit.Tone,ReplyKind.Cached));  // ↳ Liefert Task.FromResult(Local(native,hit.Choice…
             if(pending.Count>=Capacity)return Task.FromResult(native with{Kind=ReplyKind.Busy});  // ↳ Liefert Task.FromResult(native with{Kind=ReplyKind…, falls pending.Count>=Capacity
             TaskCompletionSource<MindAnswer> completion=new(TaskCreationOptions.RunContinuationsAsynchronously);  // ↳ Initialisiert completion mit eine neue Instanz mit (TaskCreationOptions.RunContinuationsAsync…
-            pending.Enqueue(new(q,key,native,token,completion,Stopwatch.GetTimestamp()),(-q.Priority,sequence++));  // ↳ Ruft pending.Enqueue auf
+            pending.Enqueue(new(q,benchmark?"":key,native,token,completion,Stopwatch.GetTimestamp()),(-q.Priority,sequence++));  // ↳ Markiert Testanfragen mit leerem Speicherschlüssel
             if(!running){running=true;_ = Task.Run(Serve);}  // ↳ Führt den Zweig aus, wenn !running
             return completion.Task;  // ↳ Liefert completion.Task
         }  // ↳ Ende von gesperrter Abschnitt
@@ -189,7 +189,7 @@ public sealed class MindService  // ↳ Definiert die Klasse MindService
                 limit.Token.ThrowIfCancellationRequested();  // ↳ Ruft limit.Token.ThrowIfCancellationRequested auf
                 if(TryDecode(text,work.Request.Ids,out var id,out var tone)){  // ↳ Führt den Zweig aus, wenn TryDecode(text,work.Request.Ids,out var…
                     result=Local(result,id,tone,ReplyKind.Local);  // ↳ Setzt result auf Local(result,id,tone,ReplyKind.Local)
-                    lock(gate){  // ↳ Schützt den Zugriff über gate
+                    if(work.Key!="")lock(gate){  // ↳ Messwerte verdrängen keine Antworten des Spiels.
                         if(cache.Count>=128)cache.Remove(cache.MinBy(x=>x.Value.At).Key);  // ↳ Entfernt cache.MinBy(x=>x.Value.At).Key aus cache, falls cache.Count>=128
                         cache[work.Key]=(Stopwatch.GetTimestamp(),id,tone);  // ↳ Setzt cache[work.Key] auf (Stopwatch.GetTimestamp(),id,tone)
                     }  // ↳ Ende von gesperrter Abschnitt

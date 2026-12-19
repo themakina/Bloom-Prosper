@@ -376,6 +376,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             decimal agreed=F.World.Open?.Reward??0;  // ↳ Initialisiert agreed mit F.World.Open?.Reward oder ersatzweise 0
             var receipt=Game.Accept(job.Request);  // ↳ Initialisiert receipt mit Game.Accept(job.Request)
             buyer.Jobs.Clear();buyer.Road.Clear();buyer.Rest=3;  // ↳ Leert buyer.Jobs
+            if(receipt.Ok)issuedRequest=null;  // ↳ Die abgeschlossene Zusage kann keinen weiteren Verkauf freigeben.
             if(receipt.Ok){SaleReceipt(seller,job,agreed);NoteServed(job.Buyer,job.Units,job.Q);Consume(seller.Dispatch!);seller.Dispatch=null;buyer.Visits++;buyer.Shopping=new(job.K,job.Units);}  // ↳ Führt den Zweig aus, wenn receipt.Ok
             return receipt;  // ↳ Liefert receipt
         }  // ↳ Ende von Bedingung job.Request!=0
@@ -670,7 +671,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         LandscapeNight();  // ↳ Ruft LandscapeNight auf
         SettleSnow();  // ↳ Ruft SettleSnow auf
         string bank=CloseCredit();  // ↳ Initialisiert bank mit CloseCredit()
-        var report=Game.Finish(false,ActiveBatches());  // ↳ Initialisiert report mit Game.Finish(false,ActiveBatches())
+        var previousRequest=F.World.Open;  // ↳ Merkt sich, welche Anfrage vor dem Tageswechsel bereits offen war.
+        var report=Game.Finish(false,ActiveBatches());  // ↳ Schließt den Tag ab und lässt den Dorfhandel neue Anfragen auswählen.
+        if(F.World.Open!=previousRequest)issuedRequest=CurrentTerms();  // ↳ Bindet nur eine neu ausgestellte Anfrage und behält laufende Zusagen unverändert.
         if(midnight)F.Minutes=0;  // ↳ Setzt F.Minutes auf 0, falls midnight
         FlockNight(report);  // ↳ Ruft FlockNight mit report auf
         F.Orders.Clear();  // ↳ Leert F.Orders

@@ -43,6 +43,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         try{  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
             File.WriteAllText(DevicePath+".tmp",JsonSerializer.Serialize(draftDevice));  // ↳ Ruft File.WriteAllText auf
             File.Move(DevicePath+".tmp",DevicePath,true);  // ↳ Ruft File.Move auf
+            if(device!=draftDevice)StopBenchmark();  // ↳ Löscht das Ergebnis vor dem Wechsel des gespeicherten Profils.
             device=draftDevice;deviceStatus="Auf diesem Gerät gespeichert.";  // ↳ Setzt device auf draftDevice
         }catch(Exception e) when(e is IOException or UnauthorizedAccessException){  // ↳ Ende von geschützter Abschnitt
             deviceStatus="Speichern fehlgeschlagen. Prüfe den Schreibzugriff.";  // ↳ Setzt deviceStatus auf "Speichern fehlgeschlagen. Prüfe den…
@@ -107,6 +108,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         else ModuleWindow();  // ↳ Führt den Alternativzweig aus
     }  // ↳ Ende von IntelligenceWindow
     void OpenMindTab(int tab){  // ↳ Definiert die Aktion OpenMindTab
+        StopBenchmark();  // ↳ Verwirft die Messung beim Tabwechsel.
         ClearPlanner();ForgetAmends();mindTab=tab;forgetPrompt=false;forgetHabit="";  // ↳ Ruft ClearPlanner auf
     }  // ↳ Ende von OpenMindTab
     void ModuleWindow(){  // ↳ Definiert die Aktion ModuleWindow
