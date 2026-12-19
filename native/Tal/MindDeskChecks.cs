@@ -4,13 +4,14 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
-    internal void UseProbe(ILocalInference service,MachineLoad load){  // ↳ Definiert die Aktion UseProbe
-        UseProbe(service);probeLoad=load;  // ↳ Ruft UseProbe mit service auf
+    Func<long>? benchmarkClock;  // ↳ Steuert ausschließlich den Gerätetest mit einem vorgegebenen Prüfdienst
+    internal void UseProbe(ILocalInference service,MachineLoad load,Func<long>? clock=null){  // ↳ Definiert die Aktion UseProbe
+        UseProbe(service);probeLoad=load;benchmarkClock=clock;  // ↳ Ruft UseProbe mit service auf
     }  // ↳ Ende von UseProbe
     // Later checks run without a model again.
     internal void EndProbe(){  // ↳ Definiert die Aktion EndProbe
         ForgetOpinion();ForgetAmends();ClearPlanner();  // ↳ Ruft ForgetOpinion auf
-        probeService=null;probeLoad=null;device=null;dailyWorld=null;  // ↳ Setzt probeService auf null
+        probeService=null;probeLoad=null;benchmarkClock=null;device=null;dailyWorld=null;  // ↳ Setzt probeService auf null
     }  // ↳ Ende von EndProbe
     internal bool SuggestionPending=>suggestion!=null;  // ↳ Prüft die gemeinsame Warteanzeige für Preisgespräch und Tagesplanung
     internal bool AmendsPending=>amendsJob!=null;  // ↳ AmendsPending liefert amendsJob!=null
@@ -87,7 +88,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Lokales Modell");yield return 0;  // ↳ Löst „Lokales Modell“ im Test aus
         Must(Ui.GateText.StartsWith("Jetzt möglich   ·   4096 MiB Arbeitsspeicher frei",StringComparison.Ordinal),"Lastprüfung frei · "+Ui.GateText);  // ↳ Prüft Ui.GateText.StartsWith("Jetzt…
         var sample=new ScriptedMind(_=>null);  // ↳ Trennt die Geräteprobe von den späteren Tagesentscheidungen.
-        Ui.UseProbe(sample,new MachineLoad(.1,4096,512,.1));  // ↳ Simuliert sechs Antworten ohne Verbindung zum Gerät.
+        long testMs=1399;  // ↳ Die erste Reihe endet knapp innerhalb der Standardfrist
+        Ui.UseProbe(sample,new MachineLoad(.1,4096,512,.1),()=>testMs*sample.Calls);  // ↳ Simuliert sechs Antworten ohne Verbindung zum Gerät.
         var untouched=ValleyStore.Encode(V);  // ↳ Vergleicht den vollständigen Hof vor und nach der Messung.
         IEnumerable<int> MeasureProfile(){  // ↳ Startet jede vollständige Messung über denselben sichtbaren Knopf
             Hit("Benchmark starten");yield return 0;  // ↳ Wartet zunächst auf die erste Anzeige
@@ -117,22 +119,29 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Ui.UseLoad(new(.1,4096,512,.1));  // ↳ Gibt die Testreserve vor der längeren Probe erneut frei
         var field=Ui.Widget<OptionButton>("model.garden");  // ↳ Prüft die neue Profilwahl am echten Bedienelement
         Must(field.Selected==0&&Ui.GardenFieldFits&&Ui.BenchmarkNote.Contains("Unter 1,4 s"),$"Standardfrist und Platz im Gerätefenster · {field.Selected} · {Ui.GardenSlot} · {field.Position} · {field.Size} · {field.Scale} · {Ui.BenchmarkNote}");  // ↳ Sichert die kurze Vorgabe einschließlich der Benchmarkanzeige
+        testMs=2000;  // ↳ Jede der nächsten sechs gültigen Antworten liegt zwischen den beiden Fristen
+        foreach(int frame in MeasureProfile())yield return frame;  // ↳ Vergleicht diese Zeiten im bestehenden Standardprofil
+        Must(sample.Calls==12&&Ui.BenchmarkNote.Contains("0 von 6 rechtzeitig")&&Ui.BenchmarkNote.Contains("6 von 6 unter 3 s")&&  // ↳ Nur die erste Zahl bewertet die gespeicherte Grenze
+            Ui.BenchmarkNote.Contains("3 s wählen, speichern und neu testen")&&!Ui.Endpoint.LongerGardenAdvice&&Ui.StoredGardenLimit==1400&&  // ↳ Der Hinweis verändert die gespeicherte Einstellung nicht
+            field.Selected==0&&untouched.SequenceEqual(ValleyStore.Encode(V)),"Wartezeit nur vorschlagen · "+Ui.BenchmarkNote);  // ↳ Auch im Entwurf bleibt die Standardwahl erhalten
+        Shot("fristvergleich");  // ↳ Erlaubt die Sichtprüfung mit fest vorgegebenen Antwortzeiten
         Choose("model.garden",1);yield return 0;  // ↳ Ändert zunächst nur die noch ungespeicherte Auswahl
         Must(!Ui.Endpoint.LongerGardenAdvice&&!Ui.HasAction("Benchmark starten")&&Ui.BenchmarkNote==""&&Ui.GardenFieldFits,"Entwurf ohne alten Messwert");  // ↳ Ein früheres Ergebnis darf nicht für das neue Profil erscheinen
         Hit("Geräteprofil speichern");yield return 0;  // ↳ Bestätigt die Wartezeit über den vorgesehenen Bedienweg
         Must(Ui.Endpoint.LongerGardenAdvice&&Ui.StoredGardenLimit==3000&&Ui.HasAction("Benchmark starten"),"3 Sekunden nach Speichern");  // ↳ Liest das gespeicherte Prüfprofil erneut ein
         foreach(int frame in MeasureProfile())yield return frame;  // ↳ Prüft denselben Testdienst mit der neuen Grenze
-        Must(sample.Calls==12&&Ui.BenchmarkNote.Contains("Unter 3 s")&&untouched.SequenceEqual(ValleyStore.Encode(V)),"Getrennte Messung für 3 Sekunden");  // ↳ Prüft sechs frische Fragen und einen unveränderten Hof
+        Must(sample.Calls==18&&Ui.BenchmarkNote.Contains("Unter 3 s · 6 von 6 rechtzeitig")&&!Ui.BenchmarkNote.Contains("3 s wählen")&&untouched.SequenceEqual(ValleyStore.Encode(V)),"Getrennte Messung für 3 Sekunden");  // ↳ Prüft sechs frische Fragen und einen unveränderten Hof
         Choose("model.garden",0);yield return 0;  // ↳ Stellt die ursprüngliche Wartezeit im Entwurf wieder her
         Must(Ui.Endpoint.LongerGardenAdvice&&Ui.BenchmarkNote==""&&!Ui.HasAction("Benchmark starten"),"Rücksetzen erst nach Bestätigung");  // ↳ Der vorige Bericht verschwindet auch beim Rückwechsel
         Choose("model.garden",1);yield return 0;  // ↳ Stellt den gespeicherten Entwurf ohne erneute Freigabe wieder her
         foreach(int frame in MeasureProfile())yield return frame;  // ↳ Erzeugt ein frisches Ergebnis vor dem Modellwechsel
-        Must(sample.Calls==18&&Ui.BenchmarkNote.Contains("6 von 6 rechtzeitig"),"Ausgangsmessung zum Modellwechsel");  // ↳ Ein leerer Bericht würde den folgenden Test entwerten
+        Must(sample.Calls==24&&Ui.BenchmarkNote.Contains("6 von 6 rechtzeitig"),"Ausgangsmessung zum Modellwechsel");  // ↳ Ein leerer Bericht würde den folgenden Test entwerten
         Choose("model.profile",2);yield return 0;  // ↳ Wählt nur im Entwurf ein anderes Modell
         Must(Ui.BenchmarkNote==""&&!Ui.HasAction("Benchmark starten"),"Keine Empfehlung für ein anderes Modell");  // ↳ Der alte Erfolg darf nicht zum neuen Modell wandern
         Choose("model.profile",0);yield return 0;  // ↳ Stellt das ursprüngliche Modell wieder her
-        Must(Ui.BenchmarkNote==""&&Ui.HasAction("Benchmark starten")&&sample.Calls==18&&untouched.SequenceEqual(ValleyStore.Encode(V)),"Gerätewechsel ohne Hofänderung");  // ↳ Kein Start durch bloße Auswahl
+        Must(Ui.BenchmarkNote==""&&Ui.HasAction("Benchmark starten")&&sample.Calls==24&&untouched.SequenceEqual(ValleyStore.Encode(V)),"Gerätewechsel ohne Hofänderung");  // ↳ Kein Start durch bloße Auswahl
         Choose("model.garden",0);yield return 0;  // ↳ Setzt die Wartezeit wieder auf den Standard
+        GD.Print("OK WARTEZEITRAT · Prüfuhr mit 2000 ms, 0 von 6 unter 1,4 s, erst nach Wahl und Speichern 6 von 6 unter 3 s");  // ↳ Trennt die vorgegebene Zeit von echten Messwerten
         GD.Print("OK GERÄTEHILFE · F1, Dienstlimit und Gartenfrist, eigene Wahl, Testtempo ohne Garantie, Hardware- und Modellwechsel ohne Altbefund");  // ↳ Trennt den Gerätenachweis von echter Inferenz
         Ui.Widget<CheckButton>("model.enabled").ButtonPressed=false;yield return 0;  // ↳ Nimmt die Testfreigabe zusammen mit der längeren Frist zurück
         Hit("Geräteprofil speichern");yield return 0;  // ↳ Speichert das deaktivierte Profil in der isolierten Prüfablage
