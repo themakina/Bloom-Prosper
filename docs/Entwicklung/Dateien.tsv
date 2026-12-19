@@ -1306,6 +1306,7 @@ native/TalCore/CropCover.cs	Quelle	Hofsimulation	Kern	BP-072 BP-007	Quelltext	�
 native/TalCore/Deals.cs	Quelle	Hofsimulation	Kern	BP-066 BP-071	Quelltext	–
 native/TalCore/DecisionMemory.cs	Quelle	Hofsimulation	Kern	BP-083 BP-085 BP-058	Quelltext	–
 native/TalCore/DemandPulse.cs	Quelle	Hofsimulation	Kern	BP-080 BP-086 BP-065	Quelltext	–
+native/TalCore/DeviceBenchmark.cs	Quelle	Hofsimulation	Kern	BP-081 BP-084	Quelltext	–
 native/TalCore/DiscoverySearch.cs	Quelle	Hofsimulation	Kern	BP-138	Quelltext	–
 native/TalCore/DispatchAdvice.cs	Quelle	Hofsimulation	Kern	BP-064	Quelltext	–
 native/TalCore/DispatchPlanner.cs	Quelle	Hofsimulation	Kern	BP-064 BP-080	Quelltext	–
@@ -1478,6 +1479,7 @@ native/TalTests/CoolingTrials.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP
 native/TalTests/CounselTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-137	Quelltext	–
 native/TalTests/DealTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-066	Quelltext	–
 native/TalTests/DecimalTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-069 BP-122 BP-118	Quelltext	–
+native/TalTests/DeviceBenchmarkTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	Quelltext	–
 native/TalTests/DispatchTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-064	Quelltext	–
 native/TalTests/DownpourTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-103 BP-032 BP-091	Quelltext	–
 native/TalTests/EnterpriseTests.cs	Quelle	Kernproben und Windows-Paket	Kerntest	BP-071 BP-069 BP-122 BP-025 BP-066	Quelltext	–

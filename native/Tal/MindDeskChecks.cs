@@ -75,6 +75,17 @@ public partial class Main  // ↳ Definiert die Klasse Main
         // The device tab says whether a request would leave now.
         Hit("Lokales Modell");yield return 0;  // ↳ Löst „Lokales Modell“ im Test aus
         Must(Ui.GateText.StartsWith("Jetzt möglich   ·   4096 MiB Arbeitsspeicher frei",StringComparison.Ordinal),"Lastprüfung frei · "+Ui.GateText);  // ↳ Prüft Ui.GateText.StartsWith("Jetzt…
+        var sample=new ScriptedMind(_=>null);  // ↳ Trennt die Geräteprobe von den späteren Tagesentscheidungen.
+        Ui.UseProbe(sample,new MachineLoad(.1,4096,512,.1));  // ↳ Simuliert sechs Antworten ohne Verbindung zum Gerät.
+        var untouched=ValleyStore.Encode(V);  // ↳ Vergleicht den vollständigen Hof vor und nach der Messung.
+        Hit("Benchmark starten");yield return 0;  // ↳ Startet über das Gerätefenster.
+        for(int frame=0;frame<900&&Ui.HasAction("Test abbrechen");frame++)yield return 0;  // ↳ Wartet begrenzt auf alle Rückgaben.
+        Must(sample.Calls==6&&Ui.BenchmarkNote.Contains("von 6")&&untouched.SequenceEqual(ValleyStore.Encode(V)),"Geräteprobe ohne Änderung am Hof · "+Ui.BenchmarkNote);  // ↳ Prüft alle Antworten und den unveränderten Spielstand.
+        Ui.UseLoad(new(0,0));  // ↳ Unterschreitet die Speicherreserve.
+        Hit("Benchmark starten");yield return 0;  // ↳ Versucht eine zweite Messung mit gesperrtem Speicher.
+        Must(sample.Calls==6&&Ui.BenchmarkNote.Contains("Arbeitsspeicher"),"Keine Testfrage bei RAM-Sperre");  // ↳ Die Sperre verhindert schon die erste Anfrage.
+        Ui.UseProbe(mind,new MachineLoad(.1,4096,512,.1));  // ↳ Stellt den ursprünglichen Anbieter wieder her.
+        GD.Print("OK PROFILPROBE · sechs Antworten · Hof unverändert · RAM-Sperre ohne Anfrage");  // ↳ Kennzeichnet die kontrollierte Fensterprobe.
         Hit("Bereiche");yield return 0;  // ↳ Löst „Bereiche“ im Test aus
         foreach(string id in new[]{"economy","world"}){  // ↳ Verarbeitet jedes id aus new[]{"economy","world"}
             foreach(int frame in Module(BloomDirectory.Modules[id].Name,id))yield return frame;  // ↳ Verarbeitet jedes frame aus Module(BloomDirectory.Modules[id].Name,id)
