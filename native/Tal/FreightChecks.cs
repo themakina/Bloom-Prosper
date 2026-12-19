@@ -3,6 +3,8 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Hud  // ↳ Verwendet dieselbe Trefferfläche wie beim Spielen.
 {  // ↳ Der Prüfpunkt liegt in der aktiven Schaltfläche.
+    internal bool RegionalQuotes(Trade? market,Trade? regional)=>market!=null&&regional!=null&&marketQuote==market&&localQuote==regional&&  // ↳ Vergleicht beide sichtbaren Angebote einschließlich Käufer und Weg.
+        standBids.Count==0&&personal.Count==0&&StandAccount==null&&StandLoss==0;  // ↳ Weder alte Gebote noch eine frühere Verlustwarnung bleiben zurück.
     internal Vector2 StandAccountPoint=>hits.Single(h=>h.label=="Kosten und Absatz").rect.GetCenter();  // ↳ Unabhängig von Fensterrand und Skalierung.
 }  // ↳ Der Klick selbst folgt über die Spieleingabe.
 public partial class Main  // ↳ Definiert die Klasse Main
@@ -32,6 +34,14 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var pristine=ValleyStore.Encode(V);  // ↳ Ein Blick in die Kalkulation darf keine Buchung auslösen.
         Price("stand-price","0,01");yield return 0;yield return 0;  // ↳ Gibt absichtlich einen Preis unter den Kosten ein.
         Must(Ui.StandLoss==cost-.01m&&Ui.HasAction("Vor Ort verkaufen"),"Verlustwarnung ohne Verbot");  // ↳ Der eigene Preis bleibt möglich.
+        Hit("Auto");yield return 0;yield return 0;  // ↳ Wechselt vom Verlustangebot zur Regionalabnahme.
+        foreach(int n in new[]{2,1}){  // ↳ Auch ein Mengenwechsel braucht im Automatikmodus keine Haushaltsliste.
+            Ui.Widget<HSlider>("quantity").Value=n;yield return 0;yield return 0;  // ↳ Ändert die Zahl der angebotenen Salatköpfe.
+            Must(Ui.RegionalQuotes(V.Offer(V.Market.Id,k,q,n),V.Offer(stall,k,q,n)),"Beide Regionalangebote ohne Haushaltsliste");  // ↳ Prüft die vollständigen Angebote gegen die Fachrechnung.
+        }  // ↳ Die Menge entspricht wieder der ursprünglichen Wahl.
+        Price("stand-price","0,01");yield return 0;yield return 0;  // ↳ Ruft nach der Rückkehr zur Preiswahl wieder die Kosten auf.
+        Must(Ui.StandLoss==cost-.01m&&pristine.SequenceEqual(ValleyStore.Encode(V)),"Verlust nach Automatik ohne Buchung");  // ↳ Der Wechsel verändert weder Kasse noch Bestand.
+        GD.Print("OK REGIONALABNAHME 3D · Auto nach Verlust, zwei Mengen, beide Angebote unverändert, keine Haushaltsliste, zurück zum eigenen Preis");  // ↳ Belegt den kurzen Weg und die Rückkehr zur vollständigen Rechnung.
         Hit("Kundengebote");yield return 0;yield return 0;  // ↳ Übernimmt den eigenen Preis in den Vergleich.
         int controls=Ui.AuditPremium();var point=Ui.StandAccountPoint;  // ↳ Prüft die neue Fläche in der Gebotsliste.
         MouseAt(point);MouseAt(point,false);yield return 0;yield return 0;  // ↳ Öffnet die Kosten per Mausklick.

@@ -112,7 +112,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(signature==stallSignature&&accountSerial==serial)return;  // ↳ Keine erneute Chargenrechnung im unveränderten Fenster.
         accountSerial=serial;  // ↳ Bezieht die Belegansicht auf die aktuellen Gespräche.
         if(stallSignature==null||compareAt==0)showingAccount=false;  // ↳ Beim erneuten Öffnen mit der Gebotsliste beginnen.
-        StandAccount=stall==null?null:V.StandCosts(chosen,grade,App.Amount);  // ↳ Prüft die freien Chargen vor der Preiszusage.
+        bool regional=compareAt==0&&valid&&unit==0;  // ↳ Nur die automatische Regionalabnahme braucht weder Haushaltsgebote noch eine Verlustwarnung.
+        StandAccount=stall==null||regional?null:V.StandCosts(chosen,grade,App.Amount);  // ↳ Prüft die freien Chargen vor der Preiszusage.
         StandLoss=valid&&StandAccount!=null?StandAccount.LossAt(unit):0;  // ↳ Leere und fehlerhafte Eingaben lösen keinen Verlust aus.
         if(stallSignature==null||compareAt==0)explainedBid=0;  // ↳ Beginnt jeden neuen Vergleich in der Übersicht.
         bidRows=null;  // ↳ Verwirft überholte Preiszeilen nach Änderungen an Hof, Ware, Menge oder Vorgabe.
@@ -120,14 +121,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         marketQuote=V.Offer(V.Market.Id,chosen,grade,App.Amount,App.Staff);  // ↳ Setzt marketQuote auf V.Offer(V.Market.Id,chosen,grade,App…
         localQuote=null;personal.Clear();standBids=[];  // ↳ Setzt localQuote auf null
         if(stall==null)return;  // ↳ Beendet den Aufruf, falls stall==null
-        if(!valid){  // ↳ Führt den Zweig aus, wenn !valid
+        if(regional){  // ↳ Die Gebotsliste berechnet ihre eigenen Wege erst beim Öffnen.
+            localQuote=V.Offer(stall.Id,chosen,grade,App.Amount,App.Staff);return;  // ↳ Die Regionalabnahme bleibt ein eigenständiges Angebot.
+        }  // ↳ Nur der eigene Preis und der Vergleich benötigen die einzelnen Haushalte.
+        if(!valid){  // ↳ Eine fehlerhafte Eingabe erlaubt keine Zusage.
             standBids=V.Bids(stall.Id,chosen,grade,App.Amount,0);return;  // ↳ Setzt standBids auf V.Bids(stall.Id,chosen,grade,App.Amount,0)
         }  // ↳ Ende von Bedingung !valid
         var sheet=V.CompareStand(stall.Id,chosen,grade,App.Amount,App.Staff,unit);  // ↳ Initialisiert sheet mit V.CompareStand(stall.Id,chosen,grade,App…
         standBids=sheet.Bids;  // ↳ Setzt standBids auf sheet.Bids
         if(compareAt!=0){  // ↳ Führt den Zweig aus, wenn compareAt!=0
             foreach(var (buyer,deal) in sheet.Deals)personal.Add(buyer,deal);  // ↳ Setzt QuoteMarket fort
-        }else localQuote=unit==0?V.Offer(stall.Id,chosen,grade,App.Amount,App.Staff):sheet.Preferred;  // ↳ Ende von Bedingung compareAt!=0
+        }else localQuote=sheet.Preferred;  // ↳ Beim selbst gewählten Preis gilt das passende Haushaltsangebot.
     }  // ↳ Ende von QuoteMarket
     void StandAccountView(StandEstimate review,decimal unit){  // ↳ Trennt die Kosten der aktuellen Auswahl vom Absatz früherer Lieferungen.
         T("Kosten und Absatz",620,205,526,23,Ink,false,true);  // ↳ Benennt die zusätzliche Ansicht im Preisvergleich.
