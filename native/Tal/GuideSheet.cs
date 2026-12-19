@@ -72,7 +72,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von GoToTopic
     internal bool GuideInput(InputEvent e){  // ↳ Definiert GuideInput mit Rückgabetyp bool
         if(!Explaining){  // ↳ Führt den Zweig aus, wenn !Explaining
-            if(e is InputEventKey{Pressed:true,Echo:false} k0&&!App.Listening&&!App.Field.Visible&&!App.MustChoose&&!App.Drawing&&!V.Resting){  // ↳ Führt den Zweig aus, wenn e is InputEventKey{Pressed:true…
+            bool bedDraft=App.Tool=="hoe"&&App.Draft!=null&&App.Drag==null;  // ↳ Erst nach dem Loslassen darf F8 die Sperren des Beetentwurfs durchlaufen.
+            if(e is InputEventKey{Pressed:true,Echo:false} k0&&!App.Listening&&!App.Field.Visible&&!App.MustChoose&&(!App.Drawing||bedDraft)&&!V.Resting){  // ↳ Eine offene Erklärung fängt Eingabe und Esc vor dem Zeichenwerkzeug ab.
                 if(k0.Keycode==Key.F8){FocusReason(k0.ShiftPressed);}  // ↳ Führt den Zweig aus, wenn k0.Keycode==Key.F8
                 else if(k0.Keycode==Key.F1){  // ↳ Sonst gilt die Bedingung k0.Keycode==Key.F1
                     string tip=FocusedHint();  // ↳ Initialisiert tip mit FocusedHint()
@@ -162,7 +163,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void GuideRibbon(){  // ↳ Definiert die Aktion GuideRibbon
         if(App.MustChoose||App.Field.Visible||App.Photo)return;  // ↳ Beendet den Aufruf, falls App.MustChoose||App.Field.Visible||App…
         var h=V.HelpState;  // ↳ Initialisiert h mit V.HelpState
-        if(App.Panel is "graphics" or "profiles" or "shop" or "desk" or "flock" or "fishery" or "preserves" or "catalog" or "freight" or "flora" or "seedbank" or "farm" or "staff" or "day" or "village" or "ledger" or "help" or "options"){  // ↳ Führt den Zweig aus, wenn App.Panel is "graphics" or "profiles" or…
+        if(App.Panel is "nature" or "graphics" or "profiles" or "shop" or "desk" or "flock" or "fishery" or "preserves" or "catalog" or "freight" or "flora" or "seedbank" or "farm" or "staff" or "day" or "village" or "ledger" or "help" or "options"){  // ↳ Im Pflanzenverlauf liegt der Lernschritt wie in den anderen großen Fenstern unterhalb der Reiter.
             var k=ContextTopic();  // ↳ Initialisiert k mit ContextTopic()
             // Unter einem Fenster steht ein einziger ruhiger Streifen statt einzelner Platten: links die
             // Hilfe, in der Mitte der nächste Schritt, rechts Wissen und Hofrat. Feine Striche trennen sie.

@@ -6,6 +6,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     // Für Spielproben: Sperrgrund oder Kurzinfo einer Schaltfläche im letzten Bild.
     internal string TipFor(string label)=>hints.LastOrDefault(h=>h.label==label).tip??"";  // ↳ TipFor liefert hints.LastOrDefault… oder ersatzweise ""
+    internal string FocusName=>HasCursor&&cursor<hits.Count?hits[cursor].label:"";  // ↳ Liest für die Tastaturprobe den aktiven Handgriff aus.
+    internal string BlockName=>reasonIndex>=0?hints.Where(t=>!t.allowed).ElementAtOrDefault(reasonIndex).label??"":"";  // ↳ Liest den tatsächlich markierten Sperrgrund aus.
     internal bool Locked(string label)=>hints.Any(h=>h.label==label&&!h.allowed);  // ↳ Locked liefert ob es einen Treffer in hints gibt
     internal Bulletin? Shown=>announcement;  // ↳ Shown liefert announcement
     internal string CardPath=>announcement?.Path??"";  // ↳ CardPath liefert announcement?.Path oder ersatzweise ""
@@ -28,10 +30,85 @@ public partial class Main  // ↳ Definiert die Klasse Main
     }  // ↳ Ende von PassTime
     Vector2 OnScreen(Vector3 place)=>World.Eye.UnprojectPosition(World.OnGround(place));  // ↳ OnScreen liefert World.Eye.UnprojectPosition(World.OnGround…
 
+    IEnumerable<int> MeadowFocusChecks(){  // ↳ Verfolgt die Tastaturwahl bei wechselnden Sperren im Lernweg und an einer Kultur.
+        var saved=Desk;var window=GetWindow();var area=window.ContentScaleSize;var aspect=window.ContentScaleAspect;  // ↳ Bewahrt das bisherige Profil und die logische Anzeigefläche.
+        bool dummy=DisplayServer.GetName()=="headless";  // ↳ Eine logische Probe zählt nicht als gerendertes Fenster.
+        if(dummy){  // ↳ Das quadratische Hilfsfenster würde den engen unteren Rand nicht abbilden.
+            window.ContentScaleSize=new(1600,900);window.ContentScaleAspect=Window.ContentScaleAspectEnum.Keep;yield return 0;yield return 0;  // ↳ Prüft die verfügbare Höhe des normalen Hofbilds.
+        }else if(RequestedFormat() is {} format)foreach(int frame in UseFormat(format))yield return frame;  // ↳ Kontrolliert im Grafiklauf die tatsächlich erreichte Fenstergröße.
+        var prior=Ui.FaceIssues.ToHashSet();int targets=0;  // ↳ Zählt nur neu hinzugekommene Befunde.
+        Desk=new(){HudSize=100,Size=113,Text=120,Still=true,Contrast=true,CompactNav=true,ColourAssist=true};  // ↳ Kombiniert große Fenster und Schrift mit hohem Kontrast und Farbzeichen.
+        Desk.Keys["find"]=(long)Key.P;  // ↳ Eine alternative Suchtaste deckt unerwünschte Weltbefehle in Textfeldern auf.
+        LoadWorld(Valley.Create(263));Open("");Paused=true;yield return 0;yield return 0;  // ↳ Beginnt vor der ersten Bestellung auf einem eigenen Prüfhof.
+        void SelectControl(string label){  // ↳ Benutzt ausschließlich die echten Eingabewege für den Tastaturfokus.
+            Ui.ClearCursor();KeyPress(Key.F6);  // ↳ Beginnt vorne in der Tabulatorfolge.
+            for(int i=0;i<Ui.Faces.Count&&Ui.FocusName!=label;i++)KeyPress(Key.Tab);  // ↳ Sucht höchstens einmal durch die gesamte sichtbare Ansicht.
+            Must(Ui.FocusName==label,"Nicht über Tab erreichbar · "+label);  // ↳ Kein direkter Zugriff darf einen unerreichbaren Knopf verdecken.
+        }  // ↳ Ende der Tastaturwahl.
+        Hit("Einstieg zeigen");yield return 0;Hit("Beete");yield return 0;  // ↳ Aktiviert den Lernweg und die Beetzeichnung.
+        World.Focus(new(13,0,1),20);World.Yaw=.62f;World.Pitch=.87f;World.Camera(V,0,true);yield return 0;  // ↳ Zeigt fremden Grund mit gedrehter Kamera.
+        Plot(14,0);yield return 0;yield return 0;targets+=Ui.AuditFaces();Shot("fokus-wiese");  // ↳ Prüft den Rückweg direkt über der Werkzeugleiste.
+        for(int i=0;i<Ui.Faces.Count&&Ui.BlockName!="Beete anlegen";i++)KeyPress(Key.F8);  // ↳ Durchläuft die Sperren des fertigen Entwurfs.
+        yield return 0;Must(Ui.BlockName=="Beete anlegen"&&Ui.ShowingReason,"F8 erklärt die fremde Auswahl");  // ↳ Der Grund bleibt vor dem nächsten Klick sichtbar.
+        KeyPress(Key.Enter);yield return 0;Must(Ui.Explaining&&Ui.GuideTopic=="garden","Hilfe zum gesperrten Beet");  // ↳ Eingabe öffnet die Erklärung und bucht nichts.
+        KeyPress(Key.Escape);yield return 0;Must(!Ui.Explaining&&Draft!=null&&!V.Busy,"Esc verlässt nur die Hilfe");  // ↳ Der Entwurf bleibt nach der Erklärung erhalten.
+        SelectControl("Zur Wiese");yield return 0;targets+=Ui.AuditFaces();  // ↳ Misst die Schaltfläche beim Tastaturfokus.
+        KeyPress(Key.Escape);yield return 0;Must(Draft!=null&&!Ui.HasCursor&&Tool=="hoe","Esc löst nur den Fokus");  // ↳ Ein erster Abbruch löscht die Zeichnung nicht.
+        SelectControl("Zur Wiese");KeyPress(Key.Enter);yield return 0;yield return 0;  // ↳ Löst die Zeichnung erst nach bewusster Bestätigung.
+        Must(Draft==null&&Ui.Pointer.Kind==Hud.AimKind.Meadow&&Ui.PointerBounds.HasArea()&&!V.Busy&&Mathf.IsEqualApprox(World.Yaw,.62f),"Freie Wiese bei gleicher Blickrichtung");  // ↳ Die Kamera behält den gewählten Winkel bei.
+        Tap(Ui.PointerBounds.GetCenter());yield return 0;yield return 0;targets+=Ui.AuditFaces();  // ↳ Prüft auch die jetzt verfügbare Bestätigung gegen die Werkzeugleiste.
+        Must(BedPreview is {Ready.Count:1,Skipped.Count:0},"Freier Entwurf nach der Rückkehr");  // ↳ Das gezeigte Ziel lässt sich wirklich auswählen.
+        KeyPress(Key.Escape);yield return 0;Must(Draft==null&&Panel=="garden"&&!V.Busy,"Esc löst nur den Entwurf");  // ↳ Die aktuelle Werkzeugwahl bleibt erhalten.
+        KeyPress(Key.Escape);yield return 0;Must(Panel==""&&Tool=="look","Esc beendet das Werkzeug");  // ↳ Erst ein weiterer Tastendruck schließt das Fenster.
+        V.F.Money=600;  // ↳ Deckt den Aufbau der Mischkultur ab.
+        Must(V.PrepareBeds([new(0,0),new(3,3)],PlotStyle.Oval).Ok,"Rundbeet");Drain();  // ↳ Legt einen zusammenhängenden Umriss an.
+        Must(V.SplitBed(V.S.Sites.Single(b=>b.Kind=="bed").Id,false,2).Ok,"Bereiche für die Pflege");  // ↳ Beide Kulturen erhalten eine eigene Auswahl.
+        var left=V.At(new(0,1))!;var right=V.At(new(3,1))!;  // ↳ Hält die Ziele während der Fensterwechsel fest.
+        Must(V.Order("sow",left.At,"radish").Ok,"Aussaat");Drain();  // ↳ Die linke Seite benötigt Pflege.
+        var tile=V.F.Find(left.Id)!;V.History(tile)!.Insects=70;V.F.Items["compost"]=1;  // ↳ Düngen und Pflegen stehen unmittelbar nebeneinander zur Wahl.
+        Inspect(left.Id,false);yield return 0;yield return 0;targets+=Ui.AuditFaces();Shot("fokus-pflege");  // ↳ Erfasst das Fenster in der Ausgangslage.
+        SelectControl("Beet düngen");yield return 0;  // ↳ Der Fokus steht auf der letzten Kompostportion.
+        V.F.Items["compost"]=0;yield return 0;yield return 0;  // ↳ Der Vorrat entfällt zwischen Auswahl und Eingabe.
+        Must(!Ui.HasCursor&&Ui.BlockName=="Beet düngen"&&Ui.ShowingReason,"Vorratsverlust erklärt die gewählte Aktion");  // ↳ Die nachrückende Pflege darf den Fokus nicht erben.
+        KeyPress(Key.Enter);yield return 0;  // ↳ Bestätigt bei gesperrter Wahl ausschließlich die Erklärung.
+        Must(Ui.Explaining&&Ui.GuideTopic=="feed"&&!V.Busy&&V.History(tile)!.Insects==70&&UprootTarget==0,"Kein Pflegeauftrag durch nachrückende Aktion");  // ↳ Das trockene Beet darf die Komposthilfe nicht zur Gießhilfe umlenken.
+        KeyPress(Key.Escape);yield return 0;Must(Panel=="info"&&Target?.Id==left.Id&&!Ui.Explaining,"Beetauswahl nach der Sperre");  // ↳ Die Hilfe schließt vor der Karte.
+        KeyPress(Key.K,true);yield return 0;  // ↳ Öffnet die Wissenssuche über dem Beet.
+        var search=Ui.Widget<LineEdit>("knowledge.find");search.GrabFocus();yield return 0;  // ↳ Die Texteingabe besitzt jetzt den Fokus.
+        KeyPress(Key.P);KeyPress(Key.H);KeyPress(Key.Space);yield return 0;  // ↳ Simuliert Suche, Hofkamera und Pause im Textfeld.
+        Must(Ui.Explaining&&Panel=="info"&&Target?.Id==left.Id&&Paused,"Keine Welttasten im Suchfeld");  // ↳ Fenster und Spieltempo bleiben unverändert.
+        KeyPress(Key.Escape);yield return 0;Must(!Ui.Explaining&&Panel=="info"&&Shortcut("find")==Key.P,"Eigene Tastenbelegung");  // ↳ Schließt ausschließlich die Wissenssuche.
+        KeyPress(Key.P);yield return 0;Must(Panel=="find","Alternative Suchtaste nach dem Fensterwechsel");  // ↳ Außerhalb des Textfelds reagiert die persönliche Taste.
+        Inspect(left.Id,false);yield return 0;  // ↳ Kehrt zum unveränderten Pflegeziel zurück.
+        SelectControl("Pflanzen pflegen");yield return 0;  // ↳ Wählt die gewünschte Arbeit ausdrücklich aus.
+        V.F.Items["compost"]=1;yield return 0;Must(Ui.FocusName=="Pflanzen pflegen","Nachschub erhält die Wahl");  // ↳ Die erneut freie Düngung verschiebt den Listenplatz der Pflege.
+        KeyPress(Key.Enter);yield return 0;Drain();yield return 0;  // ↳ Führt ausschließlich die ausgewählte Pflege aus.
+        Must(V.History(tile)!.Insects==7&&V.F.Items["compost"]==1&&!tile.Feed,"Gezielte Einzelpflege über die Tastatur");  // ↳ Der Vorrat und die Düngung bleiben unverändert.
+        Hit("Standort");yield return 0;Hit("Natur Pflanzenverlauf");yield return 0;  // ↳ Auch mit aktivem Lernweg sind die Reiter erreichbar.
+        targets+=Ui.AuditFaces();Shot("fokus-verlauf");  // ↳ Prüft die Kopfzeile und das Hinweisband.
+        Open("");yield return 0;Context(left,GetViewport().GetVisibleRect().Size*.5f);yield return 0;  // ↳ Öffnet die Handgriffe am selben Objekt.
+        targets+=Ui.AuditFaces();KeyPress(Key.Escape);yield return 0;  // ↳ Prüft und schließt das Kontextmenü.
+        Must(Panel==""&&!V.Busy,"Kontext ohne Auftrag verlassen");  // ↳ Die Pflege darf sich nicht wiederholen.
+        Must(V.Buy("pea",4).Ok&&V.Order("sow",right.At,"pea").Ok,"Erbsen für hohe Karte");Drain();  // ↳ Das zweite Beet bietet zusätzlich die Zucht an.
+        Inspect(right.Id,false);yield return 0;yield return 0;targets+=Ui.AuditFaces();  // ↳ Prüft die letzte Zeile der hohen Pflanzenkarte.
+        Inspect(left.Id,false);yield return 0;  // ↳ Vergleicht am selben Radieschen die Unterstützungsstufen.
+        foreach(var level in Enum.GetValues<HelpLevel>()){  // ↳ Hält Schrift und Kontrast für alle vier Stufen gleich.
+            V.ConfigureGuide(V.HelpState with{Level=level});yield return 0;targets+=Ui.AuditFaces();  // ↳ Vermisst die sichtbaren Ziele der gewählten Einstellung.
+            SelectControl("Pflanzen pflegen");yield return 0;KeyPress(Key.Escape);yield return 0;  // ↳ Die Tastaturwahl bleibt auch ohne automatische Hinweise erreichbar.
+            Must(!Ui.HasCursor&&Target?.Id==left.Id&&!V.Busy,"Fokus lösen bei "+level);  // ↳ Keine Stufe darf eine Behandlung ohne Eingabe erteilen.
+        }  // ↳ Ende des Stufenvergleichs.
+        var found=Ui.FaceIssues.Except(prior).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Meldet Kürzungen, Kontrastfehler und überlappende Ziele.
+        GD.Print($"OK BEETFOKUS 3D · {(dummy?"logisch":window.Size.ToString())} · {GetViewport().GetVisibleRect().Size} · {targets} Ziele · 120 % Schrift, Hochkontrast, Farbzeichen, vier Stufen, F8, Tab, Esc, Vorratswechsel");  // ↳ Trennt die logische Probe vom echten Fenstermaß.
+        Desk=saved;Paused=false;  // ↳ Stellt das ursprüngliche Bedienprofil wieder her.
+        if(dummy){window.ContentScaleSize=area;window.ContentScaleAspect=aspect;yield return 0;yield return 0;}  // ↳ Gibt die Testfläche an die übrigen Proben zurück.
+    }  // ↳ Ende der Format- und Eingabeprobe.
+
     // Der Qualitätsmaßstab: Ein neuer Spieler erreicht ohne Anleitung von außen den ersten Verkauf.
     // Die Probe klickt im geführten Teil ausschließlich, was das Spiel selbst markiert.
     IEnumerable<int> StartChecks(){  // ↳ Definiert StartChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im isolierten Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
+        foreach(int frame in MeadowFocusChecks())yield return frame;  // ↳ Prüft die Fokuswechsel vor der unabhängigen Lernwegprobe.
+        if(OS.GetCmdlineUserArgs().Contains("--tal-fokus"))yield break;  // ↳ Der gesonderte Grafiklauf misst nur die betroffenen Ansichten.
         foreach(var frame in BrushGuideChecks())yield return frame;  // ↳ Prüft die Korrektur eines Pinselentwurfs auf einem eigenen Hof.
         phase="Einstieg";  // ↳ Setzt phase auf "Einstieg"
         LoadWorld(Valley.Create(263));Open("");yield return 0;yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
