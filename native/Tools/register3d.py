@@ -296,6 +296,9 @@ LOG.update(Wurzelraum='Wurzelraum-Linux')  # ↳ Bindet die Wurzelprobe an den S
 PROBE_TYPES.update(Wurzelraum='Spiel')  # ↳ Die Probe versetzt eine Pflanze in der geöffneten Spielwelt.
 EVIDENCE.update(Wurzelraum='Wurzelraum, Platzsuche und Wuchs bei Nährstoffmangel unter Linux')  # ↳ Unterscheidet den Vergleich der Paare von der bisherigen Positionsprobe.
 
+LOG.update(Modellfreigabe='Modellfreigabe-Linux')  # ↳ Ordnet die kontrollierte Spielprobe dem Linux-Lauf zu.
+PROBE_TYPES.update(Modellfreigabe='Spiel')  # ↳ Die Klicks durchlaufen das geöffnete Beratungsfenster.
+EVIDENCE.update(Modellfreigabe='Pflanzenrat mit kontrollierten Antworten unter Linux und Softwaregrafik')  # ↳ Grenzt die Probe von einer echten Modellmessung ab.
 LOG.update(Freibau='Freibau-Linux',Baukanten='Freibau-Linux')  # ↳ Ordnet Mausbedienung und geometrische Grenzproben demselben Spielstand zu.
 PROBE_TYPES.update(Freibau='Spiel',Baukanten='Kern')  # ↳ Unterscheidet den Durchlauf im Spiel von der Kernprüfung.
 EVIDENCE.update(Freibau='Bauen und Wege mit freien Mauspunkten im Linux-Spiel',Baukanten='Konturen, Zugang und Laden im Linux-Kern')  # ↳ Zeigt die Reichweite der beiden Belege im Register.

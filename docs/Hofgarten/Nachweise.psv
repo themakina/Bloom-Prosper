@@ -261,6 +261,8 @@ stein6|Tal/Lanes.cs|Tal/GardenChecks.cs|Dorfstein|OK PFLASTERRELIEF ·|GroundChe
 hofplatten31|Tal/Lanes.cs|Tal/ArtChecks.cs|Hofplatten|OK HOFPLATTEN ·|FlagstoneChecks
 bauteile6|Tal/MaterialWindow.cs|Tal/GardenChecks.cs|Morgenspiel|OK BAUVERGLEICH ·|SharedMaterials
 heute6|Tal/TodayPanel.cs|Tal/GardenChecks.cs|Morgenspiel|OK LIEFERMORGEN ·|DeliveryMorning
+reaktionlinux|Tal/PlantCounsel.cs|Tal/ResponseChecks.cs|Modellfreigabe|OK BEDIENUNG ·|ResponseChecks
+reservelinux|TalCore/LocalReasoning.cs|Tal/ResponseChecks.cs|Modellfreigabe|OK RESERVE ·|ResponseChecks
 reaktion6|Tal/PlantCounsel.cs|Tal/ResponseChecks.cs|Morgenspiel|OK BEDIENUNG ·|ResponseChecks
 klick6|Tal/ResponseChecks.cs|Tal/ResponseChecks.cs|Morgenspiel|OK EINGABE ·|ResponseChecks
 dunst6|Tal/LensPass.cs|Tal/GardenChecks.cs|Mobilspiel|OK BODENDUNST ·|GardenViews
