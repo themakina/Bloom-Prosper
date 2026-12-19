@@ -7,7 +7,6 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     int desiredBeds=1;  // ↳ Initialisiert desiredBeds mit 1
     int seedArea;  // ↳ Null steht für eine freie Mengenplanung ohne festes Beet.
     void ChooseSeedsAt(Site site){  // ↳ Übernimmt die genaue Kennung aus Inspektor oder Kontextmenü.
-        App.Density=App.Desk.SeedDensity(App.Crop);  // ↳ Neue Beetwahl übernimmt die Kulturvorgabe, eine Rückkehr zum Saatplan dessen eigene Dichte.
         App.SwitchTool("sow");  // ↳ Öffnet die normale Saatwahl mit allen Kulturen und Pflanzabständen.
         if(F.Find(site.Id) is {Crop:""})seedArea=site.Id;  // ↳ Ein bereits bepflanzter Bereich wird nicht als neues Ziel vorgemerkt.
     }  // ↳ Ende der Saatwahl am Beet.
@@ -139,7 +138,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 if(V.Diary.Sowing is {} wish&&wish.Crop==crop){  // ↳ Der Beleg zur passenden Kultur bietet die Rückkehr zur unterbrochenen Aussaat.
                     App.SwitchTool("sow");ResumeSeedPlan(wish);return;  // ↳ Öffnet auch nach Teilabholung nur die neue Prüfung.
                 }  // ↳ Ende der Rückkehr über den Beleg.
-                App.Crop=crop;App.GoHome();App.SwitchTool("sow");  // ↳ Setzt App.Crop auf crop
+                if(App.Crop!=crop)App.Density=App.Desk.SeedDensity(crop);  // ↳ Nur eine andere Kultur übernimmt ihre eigene Vorgabe.
+                App.Crop=crop;App.GoHome();App.SwitchTool("sow");  // ↳ Behält beim erneuten Öffnen den gewählten Abstand bei.
                 var d=V.PlanSeed(crop,App.Density,1);  // ↳ Initialisiert d mit V.PlanSeed(crop,App.Density,1)
                 planningSeed=d.Free<d.Required||d.OpenBeds==0;desiredBeds=1;  // ↳ Setzt planningSeed auf d.Free<d.Required||d.OpenBeds==0
                 return;  // ↳ Beendet den Aufruf
