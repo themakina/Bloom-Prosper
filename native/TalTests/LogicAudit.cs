@@ -539,7 +539,7 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         var crates = new HashSet<int>();  // ↳ Jede Personalcharge gehört bis zur Übergabe genau einer Kiste.
         void Count(string name, List<TaskOrder> jobs, bool owner)  // ↳ Wertet eine gemeinsame Auftragsliste aus.
         {  // ↳ Beginn der Zählung je Person.
-            if (jobs.Any(j => j.Tool is "water" or "roots" or "fill" or "hen_water" or "store" || Valley.WaterWork(j.Tool)))  // ↳ Mehrere Wasseraufträge derselben Person brauchen nur eine Kanne.
+            if (jobs.Any(j => j.Tool is "water" or "roots" or "fill" or "hen_water" or "store" or "cook" or "blend" || Valley.WaterWork(j.Tool)))  // ↳ Ein Füllweg und die folgende Nutzung zählen je Person nur als eine Reservierung.
             {  // ↳ Prüft den Anspruch auf die Gießkanne.
                 if (can != null) run.Note("P0 Gießkanne doppelt vergeben", $"{can} und {name}");  // ↳ Meldet die beiden konkurrierenden Personen.
                 can = name;  // ↳ Merkt den letzten Anspruch.

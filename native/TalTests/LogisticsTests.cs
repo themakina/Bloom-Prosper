@@ -328,6 +328,33 @@ public static partial class LogisticsTests  // ↳ Definiert die Klasse Logistic
         Console.WriteLine($"OK VERTRAGSKOMPOST · {units} Tomaten am letzten haltbaren Abend, kein Doppelverbrauch, ein Rest bei Überschuss, keine Teilabholung bei Fehlmenge, geladen");  // ↳ Die geprüfte Menge aus dem Vertrag ausgeben.
     }  // ↳ Ende der gemeinsamen Abendabrechnung.
 
+    static void KitchenCan(Valley v){  // ↳ Zwei echte Ansätze und Tomkes Gießauftrag brauchen dieselbe Kanne.
+        v.F.Money=500;Yes(v.Build("kitchen",new(4,3)));int k=v.S.Workshops.Single().Id;  // ↳ Einen Herd neben dem vorhandenen Komposter einrichten.
+        Yes(v.BuyPacks("pack.weit",1));Supply(v,"apple",1,"sort.discovery");Supply(v,"apple",1,"sort.grieve");  // ↳ Ein Glas und genau die beiden benötigten Äpfel bereitstellen.
+        Yes(v.StartWaterBook());Work(v,v.Order("hoe",new(0,0)));Work(v,v.Order("sow",new(0,0),"radish"));  // ↳ Ein reales Gießziel und das Wasserbuch freischalten.
+        int id=v.F.Tiles.Single().Id;Yes(v.Engage("tomke",Contract.Aushilfe));Yes(v.SetDuties("tomke",0,false));  // ↳ Tomke soll nur auf ausdrückliche Zuteilung handeln.
+        Yes(v.BookShift("tomke",v.F.Day,300,240));Until(v,()=>v.Crew.Single().OnDuty);  // ↳ Für alle Reihenfolgen von derselben Schicht ausgehen.
+        var a=Reload(v);Yes(a.AssignStaff("tomke","water",id));a=Reload(a);  // ↳ Tomke belegt die Kanne noch vor dem Füllweg.
+        byte[] before=ValleyStore.Encode(a);  // ↳ Fehlversuche dürfen weder Ware noch Geld oder Arbeit verändern.
+        Check(a.CheckCooking(k,"apfelmus",1).Block.Contains("Tomke")&&!a.CompareBatches(k,[new("apfelmus",1)]).Enough&&!a.Prepare(k,"apfelmus",1).Ok,"Herd trotz Kannenbelegung");  // ↳ Vorschau und Bestätigung prüfen.
+        Check(!a.BinWork().Ok&&!a.PlanBlend(new(2m,0,false)).Ok&&!a.ProbeWater(WaterOrigin.Well,false).Ok,"Komposter oder Wasserbuch trotz Gießauftrag");  // ↳ Die übrigen Wege zur Kanne abweisen.
+        Check(a.DealStock("apple",1)==2&&before.SequenceEqual(ValleyStore.Encode(a)),"Keine unberechtigte Zutatenbindung");  // ↳ Die Äpfel bleiben für eine Lieferung frei.
+        Until(a,()=>a.S.Water.Can>0);a=Reload(a);Check(!a.EmptyCan().Ok,"Belegte Kanne entleert");  // ↳ Nach dem Füllen ist das Wasser noch für Tomke bestimmt.
+        foreach(bool kitchen in new[]{true,false}){  // ↳ Mit beiden Verbrauchern zuerst beginnen.
+            var b=Reload(v);var water=b.S.Water.Total;  // ↳ Der Wasserzähler darf erst bei der eigentlichen Nutzung steigen.
+            Yes(kitchen?b.Prepare(k,"apfelmus",1):b.BinWork());  // ↳ Zunächst zum Brunnen laufen.
+            Until(b,()=>b.Player.Jobs[0].Tool==(kitchen?"cook":"blend"));b=Reload(b);  // ↳ Die volle Kanne auf dem Weg zum Einsatzort speichern und laden.
+            Check(b.CanUse=="bei dir"&&b.QuoteStaff("tomke","water",id).Code=="can"&&!b.AssignStaff("tomke","water",id).Ok,"Zweiter Gießauftrag nach dem Füllen");  // ↳ Die Vorschau und der echte Auftrag müssen übereinstimmen.
+            Check(b.DealStock("apple",1)==(kitchen?0:2),"Zutatenbindung vor dem Abbruch");  // ↳ Nur der Herd beansprucht die Äpfel.
+            var stop=Reload(b);stop.Cancel();stop=Reload(stop);  // ↳ Den Wasserweg unmittelbar vor der Verarbeitung abbrechen.
+            Check(stop.CanUse=="frei"&&stop.S.Water.Total==water&&stop.DealStock("apple",1)==2,"Abbruch gibt Kanne und Äpfel frei");  // ↳ Keine Wasserabbuchung ohne Ansatz.
+            Yes(stop.AssignStaff("tomke","water",id));Reload(stop);  // ↳ Die gefüllte Kanne anschließend wirksam übergeben.
+            Until(b,()=>!b.Busy);b=Reload(b);  // ↳ Auf dem zweiten Pfad vollständig verarbeiten.
+            Check(b.CanUse=="frei"&&b.S.Water.Total-water==(kitchen?Valley.PotWater:Valley.Composting.Water)&&(kitchen?b.F.Kitchen.Count==1:b.Bin!.Running),"Wasserverbrauch eines Ansatzes");  // ↳ Nur eine erfolgreiche Verarbeitung und genau eine Abbuchung.
+        }  // ↳ Ende der beiden Verbraucher.
+        Console.WriteLine("OK KANNENBELEGUNG · Tomke, Herd, Komposter und Wasserbuch, beide Reihenfolgen, Abbruch, Zutaten, Wasserbilanz und Laden");  // ↳ Die konkurrierenden Verbraucher benennen.
+    }  // ↳ Ende der Kannenprobe.
+
     static void WasteCycle(){  // ↳ Definiert die Aktion WasteCycle
         DealWaste();  // ↳ Vor der normalen Kompostprobe die Abholung am Verfallstag prüfen.
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
@@ -339,6 +366,7 @@ public static partial class LogisticsTests  // ↳ Definiert die Klasse Logistic
         for(int d=0;d<8;d++)Yes(v.Finish());  // ↳ Wiederholt den Schritt, solange d<8
         v=Reload(v);  // ↳ Setzt v auf Reload(v)
         Check(v.Bin!.Waiting==5&&v.S.Spoiled==7,"Keine tierischen Rohstoffe");  // ↳ Prüft „Keine tierischen Rohstoffe“
+        KitchenCan(Reload(v));  // ↳ Den gefüllten Komposter gemeinsam mit Herd und Gießauftrag auf geteilte Kannenbelegung prüfen.
         var dry=Reload(v);dry.S.Water.Can=dry.S.Water.Well=0;  // ↳ Initialisiert dry mit Reload(v)
         Check(!dry.BinWork().Ok&&dry.Bin!.Waiting==5,"Wasser fehlt");  // ↳ Prüft „Wasser fehlt“
         int supply=v.F.Items["compost"];  // ↳ Initialisiert supply mit v.F.Items["compost"]
