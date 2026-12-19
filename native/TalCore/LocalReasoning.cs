@@ -40,14 +40,15 @@ public readonly record struct MachineLoad(double Cpu,long SpareMb,long? VideoMb=
         return tokens;  // ↳ Liefert tokens
     }  // ↳ Ende von Budget
 }  // ↳ Ende von MachineLoad
-public enum ReplyKind { Native, Local, Cached, Inactive, Budget, Busy, TimedOut, Error, Invalid, Stale }  // ↳ Definiert die Aufzählung ReplyKind
+public enum ReplyKind { Native, Local, Cached, Inactive, Budget, Busy, TimedOut, Error, Invalid, Stale, Cancelled }  // ↳ Unterscheidet den Widerruf von einer Frist und erhält alle bisherigen Zahlenwerte
 public sealed record MindAnswer(long Ticket,string Choice,string Tone,ReplyKind Kind)  // ↳ Definiert den Datensatz MindAnswer
 {  // ↳ Beginn von MindAnswer
     public bool FromModel=>Kind is ReplyKind.Local or ReplyKind.Cached;  // ↳ FromModel liefert Kind is ReplyKind.Local or ReplyKind…
     public string Status=>Kind switch{  // ↳ Status liefert den passenden Fall für Kind
         ReplyKind.Local=>"Lokales Modell · geprüft",ReplyKind.Cached=>"Geprüfte lokale Antwort erneut verwendet",  // ↳ Für ReplyKind.Local gilt "Lokales Modell · geprüft"
         ReplyKind.Budget=>(Reason==""?"Rechenbudget erreicht":Reason)+" · klassische Auswertung",  // ↳ Für ReplyKind.Budget gilt (Reason==""?"Rechenbudget erreicht":Reason…
-        ReplyKind.TimedOut=>"Zeitlimit · klassische Auswertung",ReplyKind.Busy=>"Warteschlange voll · klassische Auswertung",  // ↳ Für ReplyKind.TimedOut gilt "Zeitlimit · klassische Auswertung"
+        ReplyKind.Cancelled=>"Anfrage abgebrochen",ReplyKind.TimedOut=>"Zeitlimit · klassische Auswertung",  // ↳ Nennt den tatsächlichen Ausgang der Anfrage
+        ReplyKind.Busy=>"Warteschlange voll · klassische Auswertung",  // ↳ Meldet die fehlende Kapazität getrennt
         ReplyKind.Error=>"Lokaler Dienst nicht erreichbar · klassische Auswertung",  // ↳ Für ReplyKind.Error gilt "Lokaler Dienst nicht erreichbar ·…
         ReplyKind.Invalid=>"Antwort unzulässig · klassische Auswertung",ReplyKind.Stale=>"Angebot abgelaufen · bitte neu anfragen",  // ↳ Für ReplyKind.Invalid gilt "Antwort unzulässig · klassische…
         ReplyKind.Inactive=>"Modell aus · klassische Auswertung",_=>"Klassische Auswertung"};  // ↳ Für ReplyKind.Inactive gilt "Modell aus · klassische Auswertung"
@@ -164,7 +165,7 @@ public sealed class MindService  // ↳ Definiert die Klasse MindService
         lock(gate){  // ↳ Entscheidet gemeinsam mit Serve, wer für diese Anfrage zuständig ist
             if(!pending.Remove(work,out _,out _))return;  // ↳ Bereits entnommene Aufträge beendet nur der Dienst selbst
         }  // ↳ Lässt neue Anfragen unabhängig von der Rückmeldung zu
-        work.Completion.TrySetResult(work.Native with{Kind=ReplyKind.TimedOut});  // ↳ Verwendet dieselbe klassische Ersatzwahl wie ein Abbruch im laufenden Dienst
+        work.Completion.TrySetResult(work.Native with{Kind=ReplyKind.Cancelled});  // ↳ Eine zurückgezogene Frage ist keine verstrichene Dienstfrist
     }  // ↳ Ende der Freigabe ohne Modellaufruf
     static MindAnswer Local(MindAnswer fallback,string id,string tone,ReplyKind kind)=>fallback with{  // ↳ Local liefert eine Kopie von fallback mit angepassten Werten
         Choice=id,Tone=tone,Kind=kind,Canonical=id+"/"+tone};  // ↳ Setzt Choice auf id
@@ -172,7 +173,7 @@ public sealed class MindService  // ↳ Definiert die Klasse MindService
         var raw=Encoding.UTF8.GetBytes($"{session}/{actor}/{native.State}/{q.Device}/{q.Tokens}/{q.Context}");  // ↳ Initialisiert raw mit Encoding.UTF8.GetBytes…
         string key=Convert.ToHexString(SHA256.HashData(raw));  // ↳ Initialisiert key mit Convert.ToHexString(SHA256.HashData(raw))
         lock(gate){  // ↳ Schützt den Zugriff über gate
-            if(token.IsCancellationRequested)return Task.FromResult(native with{Kind=ReplyKind.TimedOut});  // ↳ Eine bereits verworfene Frage darf auch keinen gespeicherten Vorschlag übernehmen
+            if(token.IsCancellationRequested)return Task.FromResult(native with{Kind=ReplyKind.Cancelled});  // ↳ Eine bereits verworfene Frage darf auch keinen gespeicherten Vorschlag übernehmen
             if(!benchmark&&cache.TryGetValue(key,out var hit)&&Stopwatch.GetElapsedTime(hit.At).TotalSeconds<40&&q.Ids.Contains(hit.Choice))  // ↳ Prüft die Wiederverwendung erst für weiterhin gewünschte Antworten
                 return Task.FromResult(Local(native,hit.Choice,hit.Tone,ReplyKind.Cached));  // ↳ Liefert Task.FromResult(Local(native,hit.Choice…
             if(pending.Count>=Capacity)return Task.FromResult(native with{Kind=ReplyKind.Busy});  // ↳ Liefert Task.FromResult(native with{Kind=ReplyKind…, falls pending.Count>=Capacity
@@ -215,7 +216,9 @@ public sealed class MindService  // ↳ Definiert die Klasse MindService
                         cache[work.Key]=(Stopwatch.GetTimestamp(),id,tone);  // ↳ Setzt cache[work.Key] auf (Stopwatch.GetTimestamp(),id,tone)
                     }  // ↳ Ende von gesperrter Abschnitt
                 }else result=result with{Kind=ReplyKind.Invalid};  // ↳ Ende von Bedingung TryDecode(text,work.Request.Ids…
-            }catch(OperationCanceledException){result=result with{Kind=ReplyKind.TimedOut};}  // ↳ Ende von geschützter Abschnitt
+            }catch(OperationCanceledException){  // ↳ Trennt den vom Spiel ausgelösten Abbruch vom dienstinternen Zeitlimit
+                result=result with{Kind=work.Cancellation.IsCancellationRequested?ReplyKind.Cancelled:ReplyKind.TimedOut};  // ↳ Nur der ursprüngliche Auftrag kennt den Widerruf durch den Aufrufer
+            }  // ↳ Ende der Unterscheidung
             catch(Exception e) when(e is not OutOfMemoryException){  // ↳ Behandelt Exception
                 result=result with{Kind=e is JsonException or InvalidDataException or KeyNotFoundException?ReplyKind.Invalid:ReplyKind.Error};  // ↳ Setzt result auf eine Kopie von result mit angepassten Werten
             }  // ↳ Ende von Fehlerbehandlung

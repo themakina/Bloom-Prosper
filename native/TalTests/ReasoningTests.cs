@@ -59,14 +59,14 @@ internal static class ReasoningTests  // ↳ Definiert die Klasse ReasoningTests
         var queued=Enumerable.Range(2,MindService.Capacity).Select(id=>Ask(id,stop.Token)).ToArray();  // ↳ Füllt alle 16 Warteplätze
         Require(service.Waiting==MindService.Capacity&&(await Ask(18)).Kind==ReplyKind.Busy,"Alle Warteplätze belegt");  // ↳ Sichert die bisherige Kapazitätsgrenze
         stop.Cancel();  // ↳ Bricht nur die wartenden Fragen ab
-        Require(service.Waiting==0&&queued.All(t=>t.IsCompletedSuccessfully&&t.Result is {Kind:ReplyKind.TimedOut,Choice:"water"}),  // ↳ Jeder abgebrochene Auftrag liefert umgehend die unveränderte Kernwahl
+        Require(service.Waiting==0&&queued.All(t=>t.IsCompletedSuccessfully&&t.Result is {Kind:ReplyKind.Cancelled,Choice:"water"}),  // ↳ Jeder abgebrochene Auftrag liefert umgehend genau einen Widerruf mit der ursprünglichen Kernwahl
             "Geschlossene Beratungen belegen Warteplätze");  // ↳ Benennt den früheren Fehler bei blockiertem Dienst
         var fresh=Ask(19);  // ↳ Fragt nach einer neuen manuellen Wahl erneut an
         Require(!active.IsCompleted&&!fresh.IsCompleted&&service.Waiting==1&&echo.Runs==1,"Neue Frage wartet allein");  // ↳ Die bisherige Dienstverbindung bleibt exklusiv
         echo.Hold.SetResult();  // ↳ Erst jetzt darf der erste Aufruf fertig werden
         var replies=await Task.WhenAll(active,fresh).WaitAsync(TimeSpan.FromSeconds(5));  // ↳ Prüft beide offenen Antworten ohne feste Schlafzeit
         Require(replies.All(r=>r.Kind==ReplyKind.Local)&&echo.Runs==2&&echo.Peak==1&&service.Waiting==0,"Nur zwei echte Aufrufe");  // ↳ Verhindert nachträglichen Versand der abgebrochenen Fragen
-        Require((await Ask(20,stop.Token)).Kind==ReplyKind.TimedOut&&(await Ask(21)).Kind==ReplyKind.Cached,"Kein Cachetreffer nach Abbruch");  // ↳ Ein Widerruf hat Vorrang vor der gespeicherten Wahl
+        Require((await Ask(20,stop.Token)).Kind==ReplyKind.Cancelled&&(await Ask(21)).Kind==ReplyKind.Cached,"Kein Cachetreffer nach Abbruch");  // ↳ Ein Widerruf hat Vorrang vor der gespeicherten Wahl
         Console.WriteLine("OK BERATUNGSABBRUCH · 16 wartende Fragen entfernt, neue Auswahl erreichbar, kein nachträglicher Versand, ein aktiver Dienst");  // ↳ Markiert die belegte Freigabe in der KI-Probe
     }  // ↳ Ende der Abbruchprobe
     public static async Task Run(){  // ↳ Definiert Run mit Rückgabetyp Task
@@ -84,7 +84,10 @@ internal static class ReasoningTests  // ↳ Definiert die Klasse ReasoningTests
         Require(!job.IsCompleted&&!v.Busy,"asynchron");  // ↳ Prüft „asynchron“
         reply=await job;  // ↳ Setzt reply auf await job
         Require(reply.Kind==ReplyKind.Local&&v.Brain.ApplyAnswer(t,reply).Ok&&t.Selected==t.State.Options.Last().Id,"gültiger Modellvorschlag");  // ↳ Prüft „gültiger Modellvorschlag“
-        Require(!v.Brain.ApplyAnswer(t,reply with{Choice="match"}).Ok,"Manipulation");  // ↳ Prüft „Manipulation“
+        var withdrawn=await v.Brain.AskLocal(t,ep,Free,new CancellationToken(true),service);  // ↳ Zieht eine erneute Frage vor dem Versand zurück
+        Require(withdrawn.Kind==ReplyKind.Cancelled&&v.Brain.ApplyAnswer(t,withdrawn).Ok&&t.Selected==reply.Choice&&t.Source==ReplyKind.Local,  // ↳ Der Abbruch darf eine bereits getroffene Wahl nicht überschreiben
+            "Abbruch vor dem Versand ändert Auswahl oder Herkunft");  // ↳ Trennt den Widerruf vom Rechenbudget
+        Require(!v.Brain.ApplyAnswer(t,reply with{Choice="match"}).Ok,"Manipulation");  // ↳ Prüft weiterhin die Bindung an die unveränderte Antwort
         Require(!client.Last.Contains("Wallet")&&!client.Last.Contains(v.S.People[3].Name)&&!client.Last.Contains("Journal")&&client.Last.Length<800,"Kontext");  // ↳ Prüft „Kontext“
         Require((await v.Brain.AskLocal(t,ep,Free,service:service)).Kind==ReplyKind.Cached&&client.Runs==1,"Cache");  // ↳ Prüft „Cache“
         var other=ValleyStore.Decode(ValleyStore.Encode(v));var clone=other.Brain.Prepare(a)!;  // ↳ Initialisiert other mit ValleyStore.Decode(ValleyStore.Encode(v))

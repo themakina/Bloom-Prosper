@@ -244,6 +244,20 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(hungry.Feed&&hungry.Soil.N==40&&V.F.Items["compost"]==0&&!dryPlot.Feed,"Nur das gewählte Beet gedüngt");  // ↳ Belegt Verbrauch und Wirkung im Spiel
         LoadWorld(recorded);yield return 0;  // ↳ Kehrt zum unveränderten Prüfhof zurück
         GD.Print("OK KOMPOSTWAHL · Beetwechsel, Sperrgrund, eine Portion und bestätigte Düngung am gewählten Beet");  // ↳ Kennzeichnet den Bediennachweis
+        var openAnswer=new AnswerProbe(System.Environment.CurrentManagedThreadId);  // ↳ Hält eine echte Fensteranfrage mit kontrolliertem Prüfdienst offen
+        Ui.UseProbe(openAnswer,new MachineLoad(.1,4096,512,.1));  // ↳ Verwendet keinen externen Dienst und kein persönliches Geräteprofil
+        LoadWorld(Example());World.MorningView(V);  // ↳ Stellt ein Beet mit gültigen Alternativen bereit
+        Must(V.ConfigureMind("botany",new(Assistance.Analysis,Permission:Authority.Propose)).Ok,"Analyse für Abbruchprobe");yield return 0;  // ↳ Erlaubt nur eine Empfehlung
+        Hit("Feuchte am Beet");yield return 0;  // ↳ Öffnet den direkten Pflanzenrat
+        int finished=Ui.GardenFinished;  // ↳ Vergleicht die Anzahl der Endzustände vor und nach dem Laden
+        Hit("Lokalen Rat fragen");yield return 0;  // ↳ Setzt einen Beratungsvorgang in Gang
+        Must(Ui.WaitingForOpinion,"Anfrage vor dem Hofwechsel");  // ↳ Verhindert einen Erfolg ohne laufende Anfrage
+        LoadWorld(recorded);yield return 0;  // ↳ Das Laden nimmt die alte Anfrage zurück
+        openAnswer.Choose("history");yield return 0;yield return 0;  // ↳ Eine verspätete Antwort darf im anderen Hof nicht erscheinen
+        Must(!Ui.WaitingForOpinion&&Ui.GardenFinished==finished+1&&Ui.GardenResult is {Kind:ReplyKind.Cancelled,Pick:""}&&!V.Busy,  // ↳ Die alte Anfrage endet genau einmal und ohne Auswahl
+            "Abbruch beim Laden nur einmal zählen");  // ↳ Nennt die relevante Grenze beim Scheitern
+        Ui.EndProbe();  // ↳ Trennt den synthetischen Dienst wieder vom Spiel
+        GD.Print("OK HOFABBRUCH · geladener Hof ohne späte Wahl, ein Widerruf und keine zusätzliche Zeitüberschreitung");  // ↳ Belegt den Abbruch im laufenden Spiel
         GD.Print("OK PFLANZENAKTE · Pflanzenverlauf mit und ohne gespeicherte Werte, keine erfundenen Messungen");  // ↳ Meldet die erfolgreiche Fensterprüfung
         GD.Print($"OK KI-MODULE 3D · Einstellungen für Economy, World, Social und Advisor, Lastprüfung im Gerätefenster mit Sperrgrund, Kernentscheid am Morgen, {mind.Calls} Modellantworten, Tagesnachfrage zurückgenommen, Pflanzensprechstunde, Beetprognose, Verkaufstour {Euro.Show(quoted)} nach Laden, Protokoll nach dem Laden erhalten, Hofrat, Aussprache vertagt, Gewohnheit vergessen");  // ↳ Gibt $"OK KI-MODULE 3D ·… aus
     }  // ↳ Ende von MindDeskChecks

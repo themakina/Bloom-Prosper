@@ -6,6 +6,11 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public partial class Hud  // ↳ Stellt für die Spielprobe nur technische Merkmale der letzten Auswahl bereit
 {  // ↳ Beginn des flüchtigen Testergebnisses
     internal (string Action,int Count,ReplyKind Kind,long Elapsed,string Pick)? GardenResult;  // ↳ Enthält weder Freitext noch Spielstand oder Modellantwort
+    internal int GardenFinished {get;private set;}  // ↳ Erlaubt die Gegenprobe auf genau einen Abschluss pro Fensteranfrage
+    void FinishGarden(BloomTicket ticket,ReplyKind kind,long now,string pick=""){  // ↳ Erfasst nur den für die Oberfläche endgültigen Ausgang
+        GardenResult=(ticket.Spec.Id,ticket.State.Options.Count,kind,now-opinionDeadline+DeviceBenchmark.DeadlineMs,pick);  // ↳ Misst vom Setzen der Frist bis zur Abholung oder Rücknahme
+        GardenFinished++;  // ↳ Zählt die Abmeldung des Dienstes nach einem Zeitlimit nicht erneut
+    }  // ↳ Ende der Probe ohne Änderung des Spielstands
 }  // ↳ Ende der Testangaben
 
 public partial class Main  // ↳ Definiert die Klasse Main
@@ -22,7 +27,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
     IEnumerable<int> LiveGardenChecks(){  // ↳ Prüft die drei Vorschauwege im laufenden Spiel mit dem gespeicherten Testprofil
         IEnumerable<int> Ask(string action,string button,string manual){  // ↳ Verwendet die echten Fenster und ihre gemeinsame Frist
             var before=ValleyStore.Encode(V);  // ↳ Die Auswahl darf keine Hofdaten ändern
-            Ui.GardenResult=null;  // ↳ Trennt den aktuellen Versuch von der vorherigen Hilfe
+            int finished=Ui.GardenFinished;  // ↳ Erfasst den Zähler vor der Anfrage statt frühere Ausgänge mitzurechnen
             Hit(button);yield return 0;  // ↳ Der normale Knopf führt über RequestOpinion zur lokalen Warteschlange
             var watch=Stopwatch.StartNew();  // ↳ Sichert die Prüfung gegen eine festhängende Oberfläche
             while(Ui.WaitingForOpinion){  // ↳ Wartet nur über weitere Spielbilder
@@ -31,7 +36,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             }  // ↳ Die Auswertung ist jetzt im Fenster angekommen
             yield return 0;  // ↳ Aktualisiert die klickbaren Bedienelemente nach der Auswahl
             var result=Ui.GardenResult??throw new InvalidOperationException("Keine Gartenanfrage · "+action);  // ↳ Verhindert einen Erfolg ohne tatsächlichen Beratungsversuch
-            Must(result.Action==action&&result.Count>1&&Ui.HasAction(manual)&&!V.Busy&&before.SequenceEqual(ValleyStore.Encode(V)),  // ↳ Verlangt eine echte Auswahl und einen unveränderten Hof
+            Must(Ui.GardenFinished==finished+1&&result.Action==action&&result.Count>1&&Ui.HasAction(manual)&&!V.Busy&&before.SequenceEqual(ValleyStore.Encode(V)),  // ↳ Verlangt genau einen Abschluss, manuelle Wahl und unveränderte Hofdaten
                 "Manuelle Hilfe ohne Buchung · "+action);  // ↳ Benennt den betroffenen Weg
             Must((result.Elapsed<DeviceBenchmark.DeadlineMs||result.Kind==ReplyKind.TimedOut)&&  // ↳ Nach Fristende darf keine Antwort mehr angenommen werden
                 (result.Kind is ReplyKind.Local or ReplyKind.Cached)==(result.Pick!=""),"Nur rechtzeitige geprüfte Auswahl · "+action);  // ↳ Trennt bestätigte Vorschläge von allen Rückfällen
