@@ -1,5 +1,7 @@
 ## Befunde und Grenzen
 
+- BP-115.03 und BP-024.05 · [Morgenvertrag](https://github.com/themakina/Bloom-Prosper/blob/5b0f3d064c5aae1017db266ad4c9433298bceb0d8c779cbcbfbd49dd8b0d93e3/docs/Weitental2/Tests31/Morgenvertrag-Linux.txt) prüft verschiedene Fristen ohne nachträglichen Eingriff in einen laufenden Vertrag.
+
 - BP-081.01, BP-081.03, BP-084.01, BP-115.03 und BP-066.07 · [Benchmark und Aufträge](https://github.com/themakina/Bloom-Prosper/blob/a3eff04598a5414e7178c5efa1909dcdae6923c647fbce9a071164c9d1ddb193/docs/Weitental2/Tests31/Geraeteprofil-Linux.txt) · Die Geräteprobe prüft die Reaktionszeit. Zwei fachliche Referenzen prüfen Folgen. Die Preisbindung gilt ab Ausgabe oder Laden. Doppelte Arbeit am Beet ist von unterschiedlichen Stallaufgaben getrennt.
 
 - BP-115.06 und BP-081.01 · [Werkzeugstand](https://github.com/themakina/Bloom-Prosper/blob/41cafe9a17fc50dab3c91cf1402a2938e8a44a3f7021bcdfd0153b5e3715bca2/docs/Weitental2/Tests31/Werkzeugstand-Linux.txt) · Linux-Lauf mit SDK 11.0.101. Der gesonderte CPU-Test mit echtem Modell belegt keine Windows- oder GPU-Laufzeiten.

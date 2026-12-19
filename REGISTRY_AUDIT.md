@@ -1,6 +1,6 @@
 # Registerprüfung · 1.3.0.0 · 2026-12-18
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...c8ddf0d0eeb451fd7b97974d12e568d3c7b255e83347f0060f5fb4d3792009fd) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/a3eff04598a5414e7178c5efa1909dcdae6923c647fbce9a071164c9d1ddb193) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.3.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...69f02b39ec5c601185354ffd2061cf62af982e3fbc2d8829431151b8283a57b1) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/5b0f3d064c5aae1017db266ad4c9433298bceb0d8c779cbcbfbd49dd8b0d93e3) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.3.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 477 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
@@ -11,7 +11,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 | Themen mit eigener Untergliederung | 59 | 73 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 646, neu 3559, nicht zugeordnet 3, verschoben und geändert 11, Überarbeitet 51. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 647, neu 3559, nicht zugeordnet 3, verschoben und geändert 11, Überarbeitet 51. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -39,6 +39,8 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 10. **BP-121 · Dauerhafter Mechanik-Audit** · Die weiteren Themen fachlich teilen, ältere Belege neu bewerten und die noch offenen Bedienwege einzeln durchspielen.
 
 ## Befunde und Grenzen
+
+- BP-115.03 und BP-024.05 · [Morgenvertrag](https://github.com/themakina/Bloom-Prosper/blob/5b0f3d064c5aae1017db266ad4c9433298bceb0d8c779cbcbfbd49dd8b0d93e3/docs/Weitental2/Tests31/Morgenvertrag-Linux.txt) prüft verschiedene Fristen ohne nachträglichen Eingriff in einen laufenden Vertrag.
 
 - BP-081.01, BP-081.03, BP-084.01, BP-115.03 und BP-066.07 · [Benchmark und Aufträge](https://github.com/themakina/Bloom-Prosper/blob/a3eff04598a5414e7178c5efa1909dcdae6923c647fbce9a071164c9d1ddb193/docs/Weitental2/Tests31/Geraeteprofil-Linux.txt) · Die Geräteprobe prüft die Reaktionszeit. Zwei fachliche Referenzen prüfen Folgen. Die Preisbindung gilt ab Ausgabe oder Laden. Doppelte Arbeit am Beet ist von unterschiedlichen Stallaufgaben getrennt.
 

@@ -1175,12 +1175,20 @@
       "supplement": [
         "Werkzeugstand-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "c8ddf0d0eeb451fd7b97974d12e568d3c7b255e83347f0060f5fb4d3792009fd",
+      "results": "a3eff04598a5414e7178c5efa1909dcdae6923c647fbce9a071164c9d1ddb193",
+      "supplement": [
+        "Geraeteprofil-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "c8ddf0d0eeb451fd7b97974d12e568d3c7b255e83347f0060f5fb4d3792009fd",
-  "results": "a3eff04598a5414e7178c5efa1909dcdae6923c647fbce9a071164c9d1ddb193",
+  "code": "69f02b39ec5c601185354ffd2061cf62af982e3fbc2d8829431151b8283a57b1",
+  "results": "5b0f3d064c5aae1017db266ad4c9433298bceb0d8c779cbcbfbd49dd8b0d93e3",
   "supplement": [
-    "Geraeteprofil-Linux.txt"
+    "Morgenvertrag-Linux.txt"
   ]
 }
