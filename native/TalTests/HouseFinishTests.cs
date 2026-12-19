@@ -9,7 +9,30 @@ static class HouseFinishTests  // ↳ BP-018.07 betrifft zunächst nur die feste
         try{ValleyStore.Encode(v);Check(false,"Ungültige Wanddaten angenommen");}  // ↳ Ein fehlerhafter Eintrag darf nicht in die Sicherung gelangen.
         catch(InvalidDataException e){Check(e.Message.Contains("Lasur"),"Falscher Ablehnungsgrund");}  // ↳ Nur die erwartete Fachregel zählt.
     }  // ↳ Ende der Speichergrenzen.
+    static void Transfer(){  // ↳ BP-018.08 prüft die Pipette an den vier Seiten desselben Hauses.
+        var v=Valley.Create(263);int id=v.Home.Id,variant=v.AddressOf(v.Home).Finish;  // ↳ Benutzt die vorhandene rote Hausvariante.
+        int original=HouseFinish.Pigment(variant,WoodTone.Original);  // ↳ Die unbeleuchtete Farbe ist verbindlich.
+        const int blue=0x346daa;decimal cash=v.F.Money;  // ↳ Die Mischung stammt aus den drei Kanälen 52, 109 und 170.
+        StainOffer Quote(HouseSide side,int rgb)=>v.QuoteStain(id,side,WoodTone.Gemischt,rgb);  // ↳ Derselbe Eingang wie bei der freien Farbwahl.
+        Check(!Quote(HouseSide.Eingang,original).Ready&&Quote(HouseSide.Eingang,original).Price==0,"Original über Regler ohne neue Kosten");  // ↳ Keine Doppelzahlung bei übereinstimmenden Farbwerten.
+        Check(Quote(HouseSide.Links,0).Ready&&Quote(HouseSide.Links,0xffffff).Ready&&!Quote(HouseSide.Links,-1).Ready&&!Quote(HouseSide.Links,0x1000000).Ready,"Schwarz, Weiß und Bereichsgrenzen");  // ↳ Erlaubt alle drei Farbkanäle und keine Transparenz.
+        Check(!v.QuoteStain(id,HouseSide.Links,WoodTone.Gemischt).Ready&&!v.QuoteStain(id,HouseSide.Links,WoodTone.Honig,blue).Ready,"Keine fehlenden oder widersprüchlichen Mischungen");  // ↳ Fehlerhafte Eingaben dürfen keinen Auftrag erzeugen.
+        foreach(var tone in HouseFinish.Presets)Check(Quote(HouseSide.Rechts,HouseFinish.Pigment(variant,tone))==v.QuoteStain(id,HouseSide.Rechts,tone),"Bekanntes Farbfeld "+tone);  // ↳ Eine manuelle Nachmischung verwendet dieselbe Kennung.
+        var first=Quote(HouseSide.Eingang,blue);  // ↳ Der Eingang wird zuerst bezahlt.
+        Check(first is {Ready:true,Rgb:blue,Price:12.54m}&&v.ApplyStain(first).Ok&&!v.ApplyStain(first).Ok,"Freier Ton und Doppelbestätigung");  // ↳ Der zweite Klick ist wirkungslos.
+        v=Reload(v);int sample=v.HomeFinish.Sample(HouseSide.Eingang,variant);  // ↳ Die Pipette liest den gespeicherten Grundton.
+        Check(sample==blue&&v.F.Money==cash-12.54m&&!Quote(HouseSide.Eingang,sample).Ready,"Farbwert nach dem Laden");  // ↳ Die identische Wand erhält keine weitere Lasur.
+        var before=ValleyStore.Encode(v);var next=Quote(HouseSide.Rechts,sample);  // ↳ Erfasst das neue Angebot unabhängig vom Preis der Quelle.
+        Check(next is {Ready:true,Price:13.93m,Area:10.27m,Litres:1.3m}&&ValleyStore.Encode(v).SequenceEqual(before),"Zielmenge und Abbruch ohne Reservierung");  // ↳ Nur die Fläche des rechten Giebels zählt.
+        v.F.Money=13.92m;Check(!v.ApplyStain(next).Ok&&v.HomeFinish.Right==WoodTone.Original&&v.F.Money==13.92m,"Kasse vor der Übernahme erneut prüfen");  // ↳ Ein Cent zu wenig sperrt die Übertragung.
+        v=ValleyStore.Decode(before);Check(v.ApplyStain(next).Ok&&!v.ApplyStain(next).Ok,"Übertragung genau einmal");  // ↳ Der bestätigte Zielpreis darf nicht mehrfach anfallen.
+        v=Reload(v);var actual=v.HomeFinish;  // ↳ Vergleicht beide bezahlten Wände und die zwei unveränderten Seiten.
+        Check(actual.FrontRgb==blue&&actual.RightRgb==blue&&actual.BackRgb==null&&actual.LeftRgb==null&&actual.Left==0&&actual.Back==0&&v.F.Money==cash-26.47m,"Zwei gleiche und zwei ursprüngliche Wände");  // ↳ Das Lager und die übrigen Seiten gehören nicht zum Ziel.
+        Invalid(v,actual with{FrontRgb=null});Invalid(v,actual with{FrontRgb=original});Invalid(v,actual with{RightRgb=0x1000000});Invalid(v,actual with{LeftRgb=blue});  // ↳ Weist unvollständige, doppelte und unzulässige Farben zurück.
+        Console.WriteLine("OK LASURPIPETTE · RGB, Originalton, vier Farbgrenzen, freie Wahl, Zielmenge, Fehlbetrag, Einzelzahlung und Laden");  // ↳ Eigenständiger Nachweis für die Erweiterung.
+    }  // ↳ Ende der Übertragungsprobe.
     public static void Run(){  // ↳ Führt Vorschau, Abrechnung und Wiederaufnahme zusammen aus.
+        Transfer();  // ↳ Freie Mischungen ergänzen die bisherige Prüfung fester Farbfelder.
         var old=ValleyStore.Decode(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Fixtures","Hof0215.bloomtal")));  // ↳ Nutzt einen tatsächlich früher gespeicherten Hof.
         Check(old.S.Finish==null&&Reload(old).HomeFinish.Original,"Althof ohne Sonderfarben");  // ↳ Ein alter Hof behält seine Bauvariante.
         var v=Valley.Create(263);int id=v.Home.Id,other=v.S.Sites.First(s=>s.Kind=="house").Id;  // ↳ Unterscheidet das eigene Haus vom Nachbargebäude.
