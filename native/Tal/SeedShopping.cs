@@ -35,22 +35,32 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var name=Valley.Content.Goods[plan.Crop].Name;  // ↳ Nutzt den Anzeigenamen aus dem gemeinsamen Katalog.
         Side("Saatplan",$"Bereich {plan.Site}",608);  // ↳ Unterscheidet auch gleich große Teile eines Beets.
         T(name,Left,235,Span,20,Green,false,true);  // ↳ Hält die Kultur auch nach einer zwischenzeitlichen Belegung sichtbar.
-        if(review.Demand is {} d&&V.By(plan.Site) is {} b){  // ↳ Zeigt keine Mengen für eine verschwundene oder belegte Teilfläche.
-            var pattern=Planting.For(Valley.Content.Goods[plan.Crop],plan.Density);  // ↳ Zeigt die zum Muster gehörenden Pflanzabstände.
-            string spacing=plan.Density==-2?"Einzelpflanze":$"{pattern.PitchCm} × {pattern.RowCm} cm";  // ↳ Einzelsaat belegt nur einen Platz je Grundmuster.
+        var pattern=Planting.For(Valley.Content.Goods[plan.Crop],plan.Density);  // ↳ Bewahrt die gemerkte Pflanzdichte auch bei einem gesperrten Ziel.
+        string spacing=plan.Density==-2?"Einzelpflanze":$"{pattern.PitchCm} × {pattern.RowCm} cm";  // ↳ Einzelsaat belegt nur einen Platz je Grundmuster.
+        void Pickup()=>Button(Left,507,Span,40,"Transport und Ausgabe",()=>SeedPickup(plan.Crop));  // ↳ Zeigt den vorhandenen Beleg ohne Bestellung oder Fahrt.
+        if(review.Demand is {} d&&V.By(plan.Site) is {} b){  // ↳ Nur eine freie, unveränderte Fläche hat einen belastbaren Bedarf.
             T($"{F.Find(plan.Site)!.SquareMetres:0.##} m²   ·   {spacing}   ·   {d.Required} × Saat",Left,269,Span,17,Ink);  // ↳ Nennt die gerundete Menge der gewählten Teilfläche.
             T($"{d.Free} frei   ·   {d.Ordered} bezahlt, noch offen",Left,306,Span,16,Ink);  // ↳ Bereits entladene Ware zählt nur noch zum freien Vorrat.
             T($"{d.Basket} im Wagen   ·   {review.Preordered} vorbestellt",Left,335,Span,16,Ink);  // ↳ Unbezahlte Packungen sind noch nicht nutzbar.
             T($"Noch zu besorgen   ·   {d.Missing} Portionen",Left,369,Span,17,Green);  // ↳ Zeigt nur den ungedeckten Rest.
             if(b.Form is {} shape)MarkForm(shape,Mint,.36f,3,b.Raised);  // ↳ Kennzeichnet die konkrete Fläche bei einem geteilten Beet.
             if(d.Target.Length>0)T($"Saatliste {Euro.Show(d.Price)}   ·   Budget {Euro.Show(F.Money)}",Left,400,Span,16,d.Price>F.Money?Rust:Ink);  // ↳ Prüft die aktuellen Preise und den Kassenstand.
-            if(V.PendingPurchase!=null)Button(Left,507,Span,40,"Transport und Ausgabe",()=>SeedPickup(plan.Crop));  // ↳ Eine Teilabholung wird am bestehenden Auftrag fortgesetzt.
+            if(V.PendingPurchase!=null)Pickup();  // ↳ Eine Teilabholung wird am bestehenden Auftrag fortgesetzt.
             else if(d.Missing>0&&d.Uncovered<d.Missing)Button(Left,507,Span,40,"Einkaufsliste prüfen",()=>{  // ↳ Öffnet nur für zusätzlich verfügbare Mengen eine Liste.
                 if(V.Diary.Sowing==plan&&V.ReviewSowing().Demand is {} now&&now.Uncovered<now.Missing&&V.PendingPurchase==null)SeedBasket(plan.Crop,now);  // ↳ Berücksichtigt Änderungen seit der Anzeige.
                 else App.Tell("Der Bedarf hat sich geändert. Prüfe den Saatplan.");  // ↳ Verhindert einen veralteten Mengenvorschlag.
             },control:"Saatliste prüfen");  // ↳ Noch kein Einkauf.
             else if(d.Basket>0)Button(Left,507,Span,40,"Wagen an der Kasse prüfen",()=>Launch("checkout"));  // ↳ Bietet den bestehenden Wagen an.
             else if(review.Preordered>0||d.Uncovered>0)Button(Left,507,Span,40,"Lieferplan prüfen",()=>{OpenStore();supplyBoard=true;});  // ↳ Zeigt offene Lieferzusagen und Nachschub.
+        }else{  // ↳ Der Sperrgrund betrifft die Fläche, bereits bezahlte Saat darf weiter abgeholt werden.
+            int ordered=V.OrderedSeed(plan.Crop);  // ↳ Prüft die offene Lieferung genau dieser Kultur.
+            T($"Gemerkte Pflanzung   ·   {spacing}",Left,269,Span,17,Ink);  // ↳ Zeigt das bisherige Muster ohne fiktiven Flächenbedarf.
+            T($"{V.FreeSeed(plan.Crop)} frei   ·   {ordered} bezahlt, noch offen",Left,306,Span,16,Ink);  // ↳ Trennt den freien Hofvorrat von der offenen Abholung.
+            Button(Left,355,Span,40,"Anderes Beet wählen",()=>{  // ↳ Lässt die neue Fläche ausdrücklich durch den Spieler bestimmen.
+                App.Open("");  // ↳ Kehrt zur Auswahl zurück und beendet das Aussaatwerkzeug vor dem nächsten Klick.
+                App.Tell("Freien Bereich doppelt anklicken, dann Saatgut wählen und Bedarf & Einkauf öffnen.");  // ↳ Nennt den Weg zur erneuten Bedarfsprüfung.
+            },advice:"Kultur und Abstand bleiben gewählt. Erst Bedarf & Einkauf merkt die neue Fläche.");  // ↳ Ein bloßer Wechsel der Ansicht ersetzt den Saatplan nicht.
+            if(ordered>0)Pickup();  // ↳ Keine fremde Restlieferung als offene Saat anzeigen.
         }  // ↳ Ende der Bedarfsvorschau.
         Hint(review.Block==""?"Erst die Freigabe beauftragt die Aussaat.":review.Block,Left,434,Span,review.Block==""?Green:Rust,15,19);  // ↳ Zeigt die konkrete Ursache, bevor die Fläche beauftragt wird.
         Button(Left,560,Span,42,"Aussaat freigeben",()=>{  // ↳ Trennt die eigentliche Freigabe von der Rückkehr zur Fläche.

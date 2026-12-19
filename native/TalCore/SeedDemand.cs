@@ -57,6 +57,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende der Auftragsfreigabe.
         Diary.Sowing=null;Revision++;return Yes("Saatplan verworfen. Einkäufe bleiben erhalten.");  // ↳ Löscht keine Bestellung oder Vorräte.
     }  // ↳ Ende der Entscheidung.
+    public int OrderedSeed(string crop){  // ↳ Die restliche bezahlte Saat gehört auch nach einem Flächenwechsel zum Hof.
+        if(PendingPurchase is not {FromShop:true} order||!Content.Crop(crop))return 0;  // ↳ Zählt weder Rückgaben noch andere Artikel als Saat.
+        int remaining=order.Total()-order.Delivered;  // ↳ Bereits entladene Portionen zählen zum Hofvorrat.
+        return InShipment(order,crop,order.Delivered,remaining)+6*InShipment(order,"bulk."+crop,order.Delivered,remaining);  // ↳ Zählt offene Einzelportionen und Sechserpackungen einschließlich laufender Fahrten.
+    }  // ↳ Ende der bezahlten Restmenge.
     SeedDemand SeedQuote(string crop,int beds,int open,IEnumerable<int> areaPortions,int fallback){  // ↳ Trennt den freien Vorrat von unterwegs befindlicher und zugesagter Saat.
         int free=FreeSeed(crop),required=Math.Max(0,beds-open)*fallback;  // ↳ Nur der Vorauskauf zählt noch nicht angelegte Beete.
         int used=0,fits=0,minimum=0,next=0;  // ↳ Die Reichweite bezieht sich ausschließlich auf vorhandene Bereiche.
@@ -67,12 +72,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             else if(next==0)next=need;  // ↳ Hält den Bedarf des ersten nicht gedeckten Bereichs fest.
         }  // ↳ Ende der Reichweitenprüfung.
         required+=used;  // ↳ Führt echte Flächen und etwaige Vorausplanung zusammen.
-        int ordered=0;  // ↳ Initialisiert ordered mit 0
-        string pack="bulk."+crop;  // ↳ Initialisiert pack mit "bulk."+crop
-        if(PendingPurchase is {FromShop:true} order){  // ↳ Führt den Zweig aus, wenn PendingPurchase is {FromShop:true} order
-            int remaining=order.Total()-order.Delivered;  // ↳ Initialisiert remaining mit order.Total()-order.Delivered
-            ordered=InShipment(order,crop,order.Delivered,remaining)+6*InShipment(order,pack,order.Delivered,remaining);  // ↳ Setzt ordered auf InShipment(order,crop,order.Delivered…
-        }  // ↳ Ende von Bedingung PendingPurchase is…
+        int ordered=OrderedSeed(crop);  // ↳ Rechnet nur die noch nicht entladene Saat an.
+        string pack="bulk."+crop;  // ↳ Unterscheidet Einzelportionen und Großpackungen im Warenkorb.
         int singles=InCart(crop),bundles=InCart(pack);  // ↳ Legt singles, bundles vom Typ int an
         int held=singles+6*bundles;  // ↳ Initialisiert held mit singles+6*bundles
         int preordered=(PreorderOf(crop)?.Units??0)+6*(PreorderOf(pack)?.Units??0);  // ↳ Vorbestellte Ware senkt nur den offenen Einkauf, bis sie bezahlt und abgeholt ist.
