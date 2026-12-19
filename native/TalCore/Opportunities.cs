@@ -162,8 +162,8 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
             "Drehe die Ansicht zur gewählten Hausseite und vergleiche die Holzfarben. Ein Seitenwechsel verwirft den Entwurf.",  // ↳ Die Anleitung trennt Vorschau und Kauf.
             "","Landhaus ansehen",Destination.Inspect,v.Home.Id);  // ↳ Öffnet das eigene Haus.
         var terrace=v.S.Sites.FirstOrDefault(b=>b.Kind=="terrace"&&b.Owner==0);  // ↳ Bietet auch vor dem ersten Bau einen echten Einstieg.
-        yield return new("stuhl",projects,"Stühle gestalten","Gartenterrasse",  // ↳ Die Anleitung zählt beide festen Plätze als ein Werkzeug.
-            "Wähle die Sitzfläche oder das Gestell an einem der beiden Stühle. Probiere Farben vor dem Bezahlen aus.","",  // ↳ Es erfolgt keine automatische Übernahme.
+        yield return new("stuhl",projects,"Stühle und Schirm gestalten","Gartenterrasse",  // ↳ Ein gemeinsamer Einstieg führt zu den Teilen der eigenen Terrasse.
+            "Wähle Sitzfläche oder Gestell am Stuhl, Stoff oder Mast am Schirm. Probiere Farben vor dem Bezahlen aus.","",  // ↳ Es erfolgt keine automatische Übernahme.
             terrace==null?"Terrasse planen":"Terrasse ansehen",terrace==null?Destination.Build:Destination.Inspect,terrace?.Id??0,Plan:terrace==null?"terrace":"");  // ↳ Verweist auf das Bauwerk oder die zugehörige Planung.
     }  // ↳ Ende von Entries
 

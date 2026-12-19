@@ -39,7 +39,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         return null;  // ↳ Liefert null
     }  // ↳ Ende von Investment
     string CurrentCosts(string key){  // ↳ Definiert CurrentCosts mit Rückgabetyp string
-        if(key=="stuhl")return chairPaint is {} c?$"Stuhl {c.Number} · {c.Part} · {c.Ml} ml · {Euro.Show(c.Price)} für Arbeit und Material. Die Vorschau ist kostenlos.":  // ↳ Nennt den aktuellen Einzelpreis am ausgewählten Stuhl.
+        if(key=="stuhl")return chairPaint is {} c?$"{c.Target} · {c.Part} · {c.Ml} ml · {Euro.Show(c.Price)} für Arbeit und Material. Die Vorschau ist kostenlos.":  // ↳ Nennt den Einzelpreis am gewählten Teil der Terrasse.
             "Pro m² kostet die Arbeit 0,85 €. Ein Liter Lasur kostet 4 €, Lack 8 €. Der Dienst rechnet 125 ml je m² in Schritten von 10 ml ab.";  // ↳ Erklärt die kleine Materialmenge.
         if(key=="lasur")return stain is {} wall?$"Hausseite {wall.Side} · {Euro.Show(V.QuoteStain(V.Home.Id,wall.Side,wall.Tone,wall.Rgb).Price)} für Lasur und Arbeit. Die Vorschau ist kostenlos.":  // ↳ Zeigt den tatsächlichen Betrag der gegenwärtigen Auswahl.
             "Je Quadratmeter 0,85 € für die Arbeit. Ein Liter Lasur kostet 4,00 € und reicht für 8 m². Die Menge wird auf Zehntelliter aufgerundet.";  // ↳ Erklärt den Ansatz auch außerhalb der Vorschau.
@@ -71,6 +71,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             (V.DrainOffer(1).Room>0?$" Eine Drainage kostet einmalig {Euro.Show(WetLedger.Fee)} je Beet.":"");  // ↳ Vervollständigt den Rückgabewert von ChainCosts
     }  // ↳ Ende von ChainCosts
     string Projection(string key){  // ↳ Definiert Projection mit Rückgabetyp string
+        if(key=="stuhl"&&chairPaint?.Number==ChairFinish.Parasol)return "Die fünf farbigen Bahnen mit Volant und der Holzmast sind getrennt. Helle Bahnen, Nähte und Streben behalten ihre Farbe.";  // ↳ Erklärt den Umfang des Schirmauftrags.
         if(key=="stuhl")return "Die Lehne bleibt im Original. Beide Plätze behalten beim Drehen und Versetzen der Terrasse ihre Farben. Beim Abbau gibt es keine Erstattung.";  // ↳ Erklärt die Bindung an den Tisch.
         if(key=="lasur")return "Die Lasur ändert sofort nur die gewählte Wand einschließlich ihres Giebels. Fenster, Rahmen, Nachbarhäuser und Vorräte bleiben unverändert.";  // ↳ Erklärt die Reichweite vor der unwiderruflichen Zahlung.
         if(key==ContextTopic()&&App.Panel is "info" or "context"&&App.Target is {} obj)return ObjectState(obj);  // ↳ Liefert ObjectState(obj), falls key==ContextTopic()&&App.Panel is "info"…
