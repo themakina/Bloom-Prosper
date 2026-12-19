@@ -15,6 +15,7 @@ if(args is ["--logik-grosshof",..var farmRest]){var (farmNotes,farmSummary)=Logi
 if(args is ["--logik-personal",..var crewRest]){LogicAudit.Run(crewRest.Length>0?int.Parse(crewRest[0]):4,crewRest.Length>1?int.Parse(crewRest[1]):1000,crewRest.Length>2?uint.Parse(crewRest[2]):1,true,3);return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-personal",..var…
 if(args is ["--logik-alt",..var oldRest]){var (oldNotes,oldSummary)=LogicAudit.Legacy(oldRest.Length>0?int.Parse(oldRest[0]):150);foreach(var n in oldNotes)Console.WriteLine("BEFUND "+n);Console.WriteLine(oldSummary);return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-alt",..var oldRest]
 if(args is ["--logik-versicherung"]){var n=LogicAudit.Insured();Console.WriteLine(n);return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-versicherung"]
+if(args is ["--preisschutz"]){PriceGuard.Report();return;}  // ↳ Prüft die zehn Preisvorgänge aus Szenario I mit Einzelbefunden.
 if(args is ["--logik-kurz"]){LogicAudit.Check();return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-kurz"]
 if(args is ["--logik",..var logikRest]){LogicAudit.Run(logikRest.Length>0?int.Parse(logikRest[0]):6,logikRest.Length>1?int.Parse(logikRest[1]):600,logikRest.Length>2?uint.Parse(logikRest[2]):1);return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik",..var logikRest]
 if(args.Contains("--habitat")){HabitatTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--habitat")
@@ -137,3 +138,4 @@ OverviewTests.Run();  // ↳ Ruft OverviewTests.Run auf
 RuleTests.Run();  // ↳ Ruft RuleTests.Run auf
 CauseTests.Run();  // ↳ Ruft CauseTests.Run auf
 LogicAudit.Check();  // ↳ Prüft
+PriceGuard.Check();  // ↳ Lässt den Kernlauf bei schweren Befunden der Preisprüfung scheitern.

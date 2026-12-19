@@ -44,7 +44,7 @@ internal sealed class BuildBook  // ↳ Definiert die Klasse BuildBook
                 }  // ↳ Ende von Schleife über phases
             }  // ↳ Ende von Schleife über phases
             // No profit from buying materials solely to sell the finished structure for salvage.
-            if(price<=Valley.RecoveryPrice(kind,spec.Price))  // ↳ Lehnt die Eingabe mit InvalidDataException ab, falls price<=Valley.RecoveryPrice(kind,spec…
+            if(Valley.SalvageGain(kind,price,counts.Values.Sum()))  // ↳ Verhindert Rückkaufgewinne auch bei größtem Nachlass und getrennter Bezahlung jedes Bauteils.
                 throw new InvalidDataException("Materialwert zu niedrig für zulässigen Rückkauf · "+kind);  // ↳ Lehnt die Eingabe mit InvalidDataException ab
             book.Plans.Add(kind,new(spec with{Name="Baustelle · "+spec.Name,Price=0,  // ↳ Ergänzt kind in book.Plans
                 Benefit="Die Einrichtung wird erst nach der letzten Bauphase nutzbar."},phases,counts,price));  // ↳ Setzt Benefit auf "Die Einrichtung wird erst nach der…
