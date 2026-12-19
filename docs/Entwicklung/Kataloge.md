@@ -6,6 +6,29 @@ Die Katalogübersicht entsteht aus den eingebetteten Daten. Sie zeigt für jede 
 
 [Bloom Studio](#bloom-studio) · [Spielwirkung](#lager-kreislauf-und-zustellung) · [Obst und Rezepte](#vom-jungbaum-zum-erlös) · [Status](#status-und-herkunft) · [Quellen](#fachliche-grundlagen)
 
+## Sortimentsabgleich
+
+**In Entwicklung · Stand 19. Dezember 2026** · Grundlage sind die öffentlich erreichbaren Produktverzeichnisse für Deutschland. Die Vorauswahl nutzte Bezeichnungen in den URLs, bei der OBI-Saatgutsuche zusätzlich die sichtbaren Artikelnamen auf 67 Ergebnisseiten. Für passende Artikel wurden Produktseiten stichprobenartig geprüft. Die Zählung beschreibt den Umfang der Verzeichnisse. Überschneidungen zwischen Händlern sind enthalten. Preise, regionale Verfügbarkeit und Vollständigkeit des saisonalen Angebots wurden nicht erhoben.
+
+| Anbieter | Eindeutige Produktlinks je Verzeichnis | Beispiele im Hofatlas |
+|---|---:|---|
+| OBI einschließlich Marktplatz | 215.721 | Baumsäge, Gießbrause, Schneckenzaun, Versickerungsschacht |
+| toom | 131.310 | Spielrasen, Wühlmausgitter, Rollkultivator |
+| BAUHAUS | 376.346 | Stegplatte, Wurmkiste, Bewässerungssack |
+| HORNBACH | 413.911 | Pikierstab, Bentonit, Wirsing Vertus 2 |
+| Gesamt | 1.137.288 | Zusätzlich wurden bei OBI Mietgeräte geprüft. |
+
+Die OBI-Suche nach Saatgut enthielt 4.809 unterschiedliche Artikelnummern einschließlich Zubehör und Mischungen. Die Zuordnung trennt Arten, Kulturformen, Handelsnamen und Packungen. Gleiche Funktionen erhalten unabhängig vom Hersteller eine gemeinsame Karte. Die [Quellen](../BloomContent/Quellen.md) belegen das Angebot. Botanische Bezüge stehen im [Pflanzenbestand](../Weitental2/Pflanzenbestand.tsv). Bei der Spaghettibohne bleibt die Artzuordnung wegen widersprüchlicher Angaben offen.
+
+| Umfang | Zugang und Grenze |
+|---|---|
+| 108 neue Pflanzenbegriffe | [Pflanzenbuch](../BloomContent/flora.md) mit 61 Arteneinträgen, 46 Kulturformen und einer Hybride. Die ersten 231 Namen bleiben unverändert. |
+| 148 Saatgutnamen | [Sorten](../BloomContent/sort.md) mit jeweils einem Pflanzenverweis. Die neun Obstsorten behalten ihre Anbauprofile. |
+| 77 weitere Katalogkarten | Unter anderem [Werkzeuge](../BloomContent/werk.md), [Baustoffe](../BloomContent/stoff.md), [Infrastruktur](../BloomContent/netz.md), [Pflanzmaterial](../BloomContent/saat.md) und [Mietgeräte](../BloomContent/dienst.md). |
+| Zwei spielbare Werkzeuge | Kosten, Gewicht, Volumen und Wirkung sind eigene Spielwerte. Die 187 bisherigen Regale bleiben an ihrem Ort. Die neue Reihe liegt außerhalb des bisherigen Laufbereichs. |
+
+**Nächste Schritte** · Für weitere Anbauprofile erst Saatmengen, Wuchs, Wetter, Krankheiten, Ertrag und Absatz samt Altständen prüfen. Für Stegplatten Wärme, Licht und Materialbedarf mit dem Gewächshaus verbinden. Bei Bewässerungssack und Fasspumpe die Wasserbilanz und bei Mietgeräten Hinweg, Kapazität, Kosten, Rückgabe und gleichzeitige Reservierung prüfen. Die [Roadmap](../../ROADMAP.md) behält ihre Prioritäten.
+
 ## Bloom Studio
 
 Bearbeite eine Arbeitskopie und vergleiche sie mit dem Ausgangsbestand. Die folgenden Befehle laufen vom Hauptverzeichnis des Repositorys aus.
@@ -20,7 +43,7 @@ In den Katalogen modul, netz, mittel und dienst sind die kompakten Regeln für d
 
 Die [Werkzeugtests](../Weitental2/Tests18/Studio.txt) prüfen auch ungültige Datensätze. Der automatisierte [Vergleich](../../native/Tools/frische.py) unterscheidet die Wirtschaft einer frei gespielten Gartenfolge von künstlich zugeführten Waren. Detaillierte Angaben zur Wiederholung stehen unter [Tests](../Weitental2/TESTING.md).
 
-Mit Python 3 und dem .NET-SDK aus [global.json](../../global.json) ausführen, seit Godot 4.8 .NET 11. Die Befehle schreiben in neue Ordner. Jeder Entwurf durchläuft einen separaten .NET-Prozess. Die vier vorhandenen Sorten, die jeweilige neue Sorte und die Rezepte werden dort mit einer Testkasse geprüft. Keine Testwelt wird als eigener Hof gespeichert. Das Windows-Spiel liest ausschließlich mitgebaute Daten.
+Mit Python 3 und dem .NET-SDK aus [global.json](../../global.json) ausführen, seit Godot 4.8 .NET 11. Die Befehle schreiben in neue Ordner. Jeder Entwurf durchläuft einen separaten .NET-Prozess. Die neun vorhandenen Obstsorten, die jeweilige neue Sorte und die Rezepte werden dort mit einer Testkasse geprüft. Keine Testwelt wird als eigener Hof gespeichert. Das Windows-Spiel liest ausschließlich mitgebaute Daten.
 
 ~~~text
 dotnet build native/TalTests -c Release
@@ -69,7 +92,7 @@ Die Instanzen entstehen nur aus einer passenden Aktion. [Kühlmodul](../BloomCon
 
 ### Vom Jungbaum zum Erlös
 
-Im **Handel → Hofatlas → Obstsorten** zuerst Erntefenster, Partner und Lagerfrist vergleichen. Ein Plan darf auch dann bestehen bleiben, wenn die Kasse leer ist. Die Figur geht zum gewählten Standort. Das Geld wird erst beim Einpflanzen abgebucht. Alternativ bleibt der bekannte Apfelbaum für 24,00 € verfügbar. Alte Entwürfe ohne Sortenschlüssel und vorhandene Bäume behalten diese Regel.
+Im **Handel → Hofatlas → Obstsorten** (im Entwicklungsstand **Sorten**) zuerst Erntefenster, Partner und Lagerfrist vergleichen. Ein Plan darf auch dann bestehen bleiben, wenn die Kasse leer ist. Die Figur geht zum gewählten Standort. Das Geld wird erst beim Einpflanzen abgebucht. Alternativ bleibt der bekannte Apfelbaum für 24,00 € verfügbar. Alte Entwürfe ohne Sortenschlüssel und vorhandene Bäume behalten diese Regel.
 
 | Sorte | Einkauf | Erste mögliche Ernte nach Wachstumstagen | Saison | Abstand zwischen Ernten | Allein + Bonus | Haltbar ab Pflücktag | Geeignet für |
 |---|---:|---:|---|---:|---:|---:|---|

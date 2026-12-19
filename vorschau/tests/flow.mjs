@@ -28,9 +28,9 @@ function wait() {  // ↳ Definiert die Funktion wait
   }  // ↳ Ende von wait
   throw Error('loop');  // ↳ Bricht mit Error('loop'); ab.
 }  // ↳ Ende von wait
-// The whole range of the garden centre (Valley.RangeGoods, "OK FACHMARKT · 187 Artikel" in the core run).
-// Adapt the number together with the range.
-assert.equal(q.goods.length, 187, 'Warenzahl im Fachmarkt geändert');  // ↳ Prüft die Voraussetzung q.goods.length, 187, 'Warenzahl im Fachmarkt…
+// Die Anzahl folgt der Fachmarktprobe im Kern einschließlich Gießbrause und Baumsäge.
+assert.equal(q.goods.length, 189, 'Warenzahl im Fachmarkt geändert');  // ↳ Prüft die Voraussetzung q.goods.length, 189, 'Warenzahl im Fachmarkt…
+for (const key of ['werk.brause', 'werk.baumsaege']) assert(q.goods.some(g => g.key === key), key);  // ↳ Prüft die neuen Werkzeuge auch anhand ihrer Kennungen.
 assert.equal(new Set(q.goods.map((g) => g.key)).size, q.goods.length);  // ↳ Prüft die Voraussetzung new Set(q.goods.map((g) => g.key)).size…
 assert.equal(state().money, 32);  // ↳ Prüft die Voraussetzung state().money, 32);
 for (let g of q.goods) {  // ↳ Steuert die Schleife mit let g of q.goods)

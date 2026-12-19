@@ -89,7 +89,7 @@ native/Tal/ColdWindow.cs	Client	BP-068	5	–
 native/Tal/CompostWindow.cs	Client	BP-041	1	–
 native/Tal/Conservatory.cs	Client	BP-021 BP-030	32	–
 native/Tal/ConstructionPanel.cs	Client	BP-017 BP-021	1	–
-native/Tal/ContentChecks.cs	Clienttest	BP-139	1	–
+native/Tal/ContentChecks.cs	Clienttest	BP-139	2	–
 native/Tal/ContentWindow.cs	Client	BP-139 BP-114	12	–
 native/Tal/Controls.cs	Client	BP-130 BP-105	29	–
 native/Tal/CoolingComparison.cs	Client	BP-068	2	–
@@ -313,7 +313,7 @@ native/TalCore/Counsel.cs	Kern	BP-137 BP-136	21	–
 native/TalCore/CrewWork.cs	Kern	BP-025 BP-024 BP-057 BP-064	102	–
 native/TalCore/CropCover.cs	Kern	BP-072 BP-007	28	–
 native/TalCore/Deals.cs	Kern	BP-066 BP-071	12	–
-native/TalCore/DecisionMemory.cs	Kern	BP-083 BP-085 BP-058	19	–
+native/TalCore/DecisionMemory.cs	Kern	BP-083 BP-085 BP-058	20	–
 native/TalCore/DemandPulse.cs	Kern	BP-080 BP-086 BP-065	13	–
 native/TalCore/DeviceBenchmark.cs	Kern	BP-081 BP-084	10	–
 native/TalCore/DiscoverySearch.cs	Kern	BP-138	11	–
@@ -401,7 +401,7 @@ native/TalCore/LinearBuild.cs	Kern	BP-015 BP-016	8	–
 native/TalCore/LivingWorld.cs	Kern	BP-080 BP-032 BP-022	14	–
 native/TalCore/LocalReasoning.cs	Kern	BP-081 BP-084	35	–
 native/TalCore/LotReview.cs	Kern	BP-063	20	–
-native/TalCore/MarketHall.cs	Kern	BP-065 BP-062	29	–
+native/TalCore/MarketHall.cs	Kern	BP-065 BP-062	30	–
 native/TalCore/Microclimate.cs	Kern	BP-032 BP-103 BP-106	28	–
 native/TalCore/Midnight.cs	Kern	BP-004 BP-069	3	–
 native/TalCore/ModelAdvice.cs	Kern	BP-081 BP-084	4	–
@@ -473,7 +473,7 @@ native/TalCore/Zone.cs	Kern	BP-033	3	–
 native/TalTests/BalanceTrials.cs	Kerntest	BP-117	15	–
 native/TalTests/BearingTests.cs	Kerntest	BP-014	3	–
 native/TalTests/Bildvergleich.ps1	Messwerkzeug	BP-117 BP-119 BP-120	0	–
-native/TalTests/BotanyTests.cs	Kerntest	BP-035 BP-036	14	–
+native/TalTests/BotanyTests.cs	Kerntest	BP-035 BP-036	15	–
 native/TalTests/BreedingTests.cs	Kerntest	BP-038 BP-032 BP-089	56	–
 native/TalTests/Build-Weitental.ps1	Paketprüfung	BP-118	0	–
 native/TalTests/CauseTests.cs	Kerntest	BP-091	3	–
@@ -508,7 +508,7 @@ native/TalTests/GardenTrials.cs	Kerntest	BP-040	6	–
 native/TalTests/GardenYears.cs	Kerntest	BP-117	3	–
 native/TalTests/GuideTests.cs	Kerntest	BP-137	7	–
 native/TalTests/HabitatTests.cs	Kerntest	BP-034 BP-103 BP-106 BP-046	29	–
-native/TalTests/HallTests.cs	Kerntest	BP-065 BP-062 BP-111	39	–
+native/TalTests/HallTests.cs	Kerntest	BP-065 BP-062 BP-111	40	–
 native/TalTests/HaulTests.cs	Kerntest	BP-060 BP-061	12	–
 native/TalTests/HeatTests.cs	Kerntest	BP-103 BP-032 BP-091	5	–
 native/TalTests/IntegrityTests.cs	Kerntest	BP-110	6	–
@@ -558,7 +558,7 @@ native/TalTests/WetTests.cs	Kerntest	BP-103 BP-042 BP-032 BP-066 BP-091	19	–
 native/TalTests/WorkforceTests.cs	Kerntest	BP-025 BP-024 BP-064	50	–
 native/TalTests/WorkshopTests.cs	Kerntest	BP-070	9	–
 native/TalTests/WorldActionTests.cs	Kerntest	BP-134 BP-024 BP-021	16	–
-native/TalTests/WorldDecisionTests.cs	Kerntest	BP-080 BP-081 BP-083 BP-086 BP-091	19	–
+native/TalTests/WorldDecisionTests.cs	Kerntest	BP-080 BP-081 BP-083 BP-086 BP-091	22	–
 native/TalTests/WorldMindTests.cs	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	11	–
 native/TalTests/ZoneTests.cs	Kerntest	BP-033	4	–
 native/TalTests/check_package.py	Paketprüfung	BP-118	0	–
