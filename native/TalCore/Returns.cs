@@ -50,12 +50,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return Math.Min(b.Price,Reduced(ListPrice(b.Key,kept),step));  // ↳ Liefert den kleineren Wert aus (b.Price,Reduced(ListPrice(b.Key,kept)…
     }  // ↳ Ende von RestPrice
     // Die jüngsten Belege zuerst heranziehen. Erst bei apply die zurückgegebene Menge abziehen.
-    decimal Unwind(string key,int units,bool apply){  // ↳ Definiert Unwind mit Rückgabetyp decimal
+    decimal Unwind(string key,int units,bool apply,List<Bought>? receipts=null){  // ↳ Definiert Unwind mit Rückgabetyp decimal
         if(S.Retail?.Recent is not {} list)return 0;  // ↳ Liefert 0, falls S.Retail?.Recent is not {} list
         decimal refund=0;  // ↳ Initialisiert refund mit 0
         for(int i=list.Count-1;i>=0&&units>0;i--){  // ↳ Wiederholt den Schritt, solange i>=0&&units>0
             var b=list[i];  // ↳ Initialisiert b mit list[i]
             if(b.Key!=key||F.Day>b.Day+ReturnDays)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls b.Key!=key||F.Day>b.Day+ReturnDays
+            receipts?.Add(b);  // ↳ Merkt ausschließlich die tatsächlich für die Erstattung verwendeten Belege.
             int back=Math.Min(units,b.Units);  // ↳ Initialisiert back mit den kleineren Wert aus (units,b.Units)
             decimal rest=RestPrice(b,b.Units-back);  // ↳ Initialisiert rest mit RestPrice(b,b.Units-back)
             refund+=b.Price-rest;units-=back;  // ↳ Ergänzt refund um b.Price-rest
@@ -107,19 +108,19 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var rows=(requested??[]).Take(RangeGoods.Count+1).ToList();  // ↳ Initialisiert rows mit eine Liste aus (requested??[]).Take(RangeGoods.Count+1)
         if(rows.Count==0||!BasketValid(rows,true))return Refuse("Wähle Ware und Menge für die Rückgabe.");  // ↳ Liefert Refuse("Wähle Ware und Menge für die…, falls rows.Count==0||!BasketValid(rows,true)
         if(PendingPurchase!=null)return Refuse(Returning?"Die laufende Rückgabe zuerst abschließen oder beenden.":"Erst die offene Lieferung abschließen.");  // ↳ Liefert Refuse(Returning?"Die laufende Rückgabe…, falls PendingPurchase!=null
-        decimal refund=0;  // ↳ Initialisiert refund mit 0
+        decimal refund=0;List<Bought> receipts=[];  // ↳ Bindet die Vorschau an die ausgewählten Kaufbelege.
         foreach(var row in rows){  // ↳ Verarbeitet jedes row aus rows
             var item=RangeGoods[row.Key];  // ↳ Initialisiert item mit RangeGoods[row.Key]
             if(!Returnable(row.Key))return Refuse($"{item.Name} ist vom Umtausch ausgeschlossen.");  // ↳ Liefert Refuse($"{item.Name} ist vom Umtausch…, falls !Returnable(row.Key)
             int open=OpenReturn(row.Key);  // ↳ Initialisiert open mit OpenReturn(row.Key)
             if(open==0)return Refuse($"{item.Name} · kein Beleg aus den letzten {ReturnDays} Tagen.");  // ↳ Liefert Refuse($"{item.Name} · kein Beleg aus den…, falls open==0
             if(row.Units>open)return Refuse($"{item.Name} · nur {open} Stück stehen auf Belegen der letzten {ReturnDays} Tage.");  // ↳ Liefert Refuse($"{item.Name} · nur {open} Stück…, falls row.Units>open
-            refund+=Unwind(row.Key,row.Units,false);  // ↳ Ergänzt refund um Unwind(row.Key,row.Units,false…
+            refund+=Unwind(row.Key,row.Units,false,receipts);  // ↳ Ergänzt refund um Unwind(row.Key,row.Units,false…
         }  // ↳ Ende von Schleife über rows
         if(Shortfall(rows) is {Length:>0} missing)return Refuse(missing);  // ↳ Liefert Refuse(missing), falls Shortfall(rows) is {Length:>0} missing
         if(!Euro.Valid(F.Money+refund)||!Euro.Valid(F.Log.Gain+refund))return Refuse("Buchungsgrenze erreicht.");  // ↳ Liefert Refuse("Buchungsgrenze erreicht."), falls !Euro.Valid(F.Money+refund)||!Euro.Valid…
         var lines=rows.Select(r=>new ReceiptLine(r.Key,r.Units,0)).ToArray();  // ↳ Initialisiert lines mit ein Array aus rows.Select(r=>new ReceiptLine(r.Key,r…
-        return new(lines,refund,lines.Sum(l=>RangeGoods[l.Key].Grams*l.Units),lines.Sum(l=>RangeGoods[l.Key].Millilitres*l.Units),""){Leg=CargoLeg.Back};  // ↳ Liefert eine neue Instanz mit (lines,refund,lines.Sum(l=>RangeGoods[l…
+        return new(lines,refund,lines.Sum(l=>RangeGoods[l.Key].Grams*l.Units),lines.Sum(l=>RangeGoods[l.Key].Millilitres*l.Units),""){Leg=CargoLeg.Back,Receipts=receipts};  // ↳ Liefert eine neue Instanz mit (lines,refund,lines.Sum(l=>RangeGoods[l…
     }  // ↳ Ende von QuoteReturn
     public Result StartReturn(SupplyOffer proposal,bool staff=false,bool repeat=true){  // ↳ Prüft die Belege und bereitet den Rücktransport ohne vorzeitige Gutschrift vor.
         if(proposal is not {Leg:CargoLeg.Back,Lines:not null}||proposal.Lines.Any(l=>l==null))return No("Rückgabe prüfen.");  // ↳ Meldet die Ablehnung „Rückgabe prüfen.“, falls proposal is not {Leg:CargoLeg.Back…
