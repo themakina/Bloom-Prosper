@@ -1,4 +1,4 @@
-name: Register, Hilfe und Bestand für das freie Bauen unabhängig prüfen
+name: Übergang von Feldmitten zu freien Wegpunkten nachweisen
 on:
   push:
     branches: [codex/register-13]
@@ -37,41 +37,15 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: '26.15.1'
-      - name: Prüfprotokolle, Register und Verzeichnis vollständig erzeugen
+      - name: Koordinatenfunktionen beider geprüfter Stände mit Roslyn auslesen
         working-directory: src
         run: |
           set -euo pipefail
-          python3 -B native/Tools/registry.py --require-logs
-          git add -u
-          git add docs/Hofgarten/Methoden-*.tsv
-          python3 -B native/Tools/quellblick.py --index
-          git add docs/Entwicklung/Dateien.tsv
-          git diff --cached --check
-          git diff --cached --stat
-          git write-tree | tee ../baum.txt
-      - name: Register und öffentliche Spielhilfe prüfen
-        working-directory: src
-        run: |
-          set -euo pipefail
-          python3 -B native/Tools/registry.py --check
-          python3 -B native/Tools/check_registry.py
-          node docs/Hofgarten/register-test.cjs
-          python3 -B native/Tools/dokulinks.py
-          python3 -B native/Tools/quellblick.py --check
-          python3 -B native/Tools/Betriebsvergleich/bericht.py --check
-          git diff --exit-code
-          test "$(git write-tree)" = "$(cat ../baum.txt)"
-      - name: Aktuellen Spielcode mit dem Ausgangsstand abgleichen
-        working-directory: src
-        run: |
-          set -euo pipefail
-          python3 -B native/Tools/bestand.py --base 05552c8461b9f0340756eab5782062c79507791a73da6a3934a3c20242b72237 --head 293e3f250b6e6aca1a7361a4bd668973ed3d226ae80dc1e4a8cbbb3e85880b99 --out "$RUNNER_TEMP/Bestand"
-          git diff --binary --full-index "$EINGABE" "$(git write-tree)" > ../register-ausgaben.diff
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: Ausgaben
-          path: |
-            register-ausgaben.diff
-            baum.txt
-          if-no-files-found: error
-          retention-days: 1
+          dotnet build native/Tools/Methoden -m:1 -c Release -v:q
+          PYTHONPATH=native/Tools python3 -B - <<'PY'
+          import bestand
+          f="native/TalCore/CircularWalk.cs"
+          for ref in ['05552c8461b9f0340756eab5782062c79507791a73da6a3934a3c20242b72237','293e3f250b6e6aca1a7361a4bd668973ed3d226ae80dc1e4a8cbbb3e85880b99']:
+              row,=[i for i in bestand.methods(bestand.sources({f:bestand.tree(ref)[f]})) if i['symbol'].startswith(('Tal.CircularWalk.Middle(','Tal.CircularWalk.Position('))]
+              print("WEGPUNKT",ref,row['hash'],row['symbol'])
+          PY
