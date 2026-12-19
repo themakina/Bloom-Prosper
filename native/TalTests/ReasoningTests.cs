@@ -11,12 +11,14 @@ internal static class ReasoningTests  // ↳ Definiert die Klasse ReasoningTests
         internal int CleanupMs;  // ↳ Simuliert eine verzögerte Freigabe nach Abbruch.
         internal int Pause=20;  // ↳ Initialisiert Pause mit 20
         internal bool Wrong;  // ↳ Legt Wrong vom Typ bool an
+        internal TaskCompletionSource? Started;  // ↳ Signalisiert den tatsächlichen Beginn eines gehaltenen Prüfauftrags
         internal TaskCompletionSource? Hold;  // ↳ Legt Hold vom Typ TaskCompletionSource? an
         public async Task<string> Complete(ModelQuery q,CancellationToken token){  // ↳ Definiert Complete mit Rückgabetyp Task<string>
             int parallel=Interlocked.Increment(ref Active);  // ↳ Initialisiert parallel mit Interlocked.Increment(ref Active)
             Peak=Math.Max(Peak,parallel);  // ↳ Setzt Peak auf den größeren Wert aus (Peak,parallel)
             Interlocked.Increment(ref Runs);Last=q.Context;  // ↳ Ruft Interlocked.Increment mit Runs auf
             try{  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
+                Started?.TrySetResult();  // ↳ Erlaubt einen kontrollierten Abbruch nur der übrigen Fragen
                 if(Hold!=null)await Hold.Task.WaitAsync(token);  // ↳ Führt den Zweig aus, wenn Hold!=null
                 await Task.Delay(Pause,token);  // ↳ Setzt Complete fort
                 return Wrong?"{\"choice\":\"other\",\"tone\":\"direct\",\"money\":10000}":  // ↳ Liefert je nach Wrong entweder "{\"choice\":\"ot… oder JsonSerializer…
@@ -44,7 +46,31 @@ internal static class ReasoningTests  // ↳ Definiert die Klasse ReasoningTests
         Console.WriteLine($"OK LOKALES MODELL · {model} · {t.Selected} · {answer.Tone} · {elapsed:0.00} s · {t.Pick!.Total:0.00} EUR nach Wiederaufnahme und tatsächlicher Übergabe");  // ↳ Gibt $"OK LOKALES MODELL · {model} ·… aus
         await WorldMindTests.Model(ep);  // ↳ Setzt External fort
     }  // ↳ Ende von External
+    static async Task PendingCancellation(){  // ↳ Prüft die Rücknahme vor dem Versand unabhängig von einem echten Modell
+        var echo=new Echo{Hold=new(TaskCreationOptions.RunContinuationsAsynchronously),Started=new(TaskCreationOptions.RunContinuationsAsynchronously)};  // ↳ Hält den ersten Dienstaufruf bis nach der Prüfung offen
+        var service=new MindService(echo);  // ↳ Teilt die echte Warteschlange unter allen Beratungen
+        var session=Guid.NewGuid();  // ↳ Trennt die Probe vom Antwortspeicher anderer Höfe
+        ModelQuery query=new("{}",["water","site"],512,1,new(true)){Action="botany.bed"};  // ↳ Begrenzt die Testantwort auf zwei zulässige Wege
+        Task<MindAnswer> Ask(int id,CancellationToken cancel=default)=>service.Enqueue(query,session,0,  // ↳ Stellt jede Beratung als eigenen Auftrag ein
+            new(id,"water","direct",ReplyKind.Native),cancel);  // ↳ Bewahrt die ursprünglich geprüfte Kernwahl
+        var active=Ask(1);  // ↳ Belegt den einzigen aktiven Dienstplatz
+        await echo.Started.Task.WaitAsync(TimeSpan.FromSeconds(5));  // ↳ Vermeidet Annahmen über die Geschwindigkeit des Rechners
+        using var stop=new CancellationTokenSource();  // ↳ Stellt das Verlassen der wartenden Beratungen nach
+        var queued=Enumerable.Range(2,MindService.Capacity).Select(id=>Ask(id,stop.Token)).ToArray();  // ↳ Füllt alle 16 Warteplätze
+        Require(service.Waiting==MindService.Capacity&&(await Ask(18)).Kind==ReplyKind.Busy,"Alle Warteplätze belegt");  // ↳ Sichert die bisherige Kapazitätsgrenze
+        stop.Cancel();  // ↳ Bricht nur die wartenden Fragen ab
+        Require(service.Waiting==0&&queued.All(t=>t.IsCompletedSuccessfully&&t.Result is {Kind:ReplyKind.TimedOut,Choice:"water"}),  // ↳ Jeder abgebrochene Auftrag liefert umgehend die unveränderte Kernwahl
+            "Geschlossene Beratungen belegen Warteplätze");  // ↳ Benennt den früheren Fehler bei blockiertem Dienst
+        var fresh=Ask(19);  // ↳ Fragt nach einer neuen manuellen Wahl erneut an
+        Require(!active.IsCompleted&&!fresh.IsCompleted&&service.Waiting==1&&echo.Runs==1,"Neue Frage wartet allein");  // ↳ Die bisherige Dienstverbindung bleibt exklusiv
+        echo.Hold.SetResult();  // ↳ Erst jetzt darf der erste Aufruf fertig werden
+        var replies=await Task.WhenAll(active,fresh).WaitAsync(TimeSpan.FromSeconds(5));  // ↳ Prüft beide offenen Antworten ohne feste Schlafzeit
+        Require(replies.All(r=>r.Kind==ReplyKind.Local)&&echo.Runs==2&&echo.Peak==1&&service.Waiting==0,"Nur zwei echte Aufrufe");  // ↳ Verhindert nachträglichen Versand der abgebrochenen Fragen
+        Require((await Ask(20,stop.Token)).Kind==ReplyKind.TimedOut&&(await Ask(21)).Kind==ReplyKind.Cached,"Kein Cachetreffer nach Abbruch");  // ↳ Ein Widerruf hat Vorrang vor der gespeicherten Wahl
+        Console.WriteLine("OK BERATUNGSABBRUCH · 16 wartende Fragen entfernt, neue Auswahl erreichbar, kein nachträglicher Versand, ein aktiver Dienst");  // ↳ Markiert die belegte Freigabe in der KI-Probe
+    }  // ↳ Ende der Abbruchprobe
     public static async Task Run(){  // ↳ Definiert Run mit Rückgabetyp Task
+        await PendingCancellation();  // ↳ Prüft die Freigabe bei Abbruch vor dem übrigen Modelllauf
         var (v,a)=Context();  // ↳ Setzt var (v,a) auf Context()
         var client=new Echo();  // ↳ Initialisiert client mit ein neues Objekt vom Typ Echo
         var service=new MindService(client);  // ↳ Initialisiert service mit ein neues Objekt vom Typ MindService
