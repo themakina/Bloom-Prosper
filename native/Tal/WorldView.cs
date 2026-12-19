@@ -213,7 +213,21 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
                 }  // ↳ Ende von Bedingung HitVolume(frame,origin,dir,ref…
                 continue;  // ↳ Wechselt zum nächsten Durchlauf
             }  // ↳ Ende von Bedingung b.Raised
-            if(bedsOnly||!b.Solid)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls bedsOnly||!b.Solid
+            if(bedsOnly||!b.Solid)continue;  // ↳ Wege und leere Beetflächen bleiben durchsichtig.
+            if(b.Fence is {} fence){  // ↳ Nur die gezeichneten Streben und Pfosten lassen sich treffen.
+                var piece=FenceTrace.For(fence)[b.At];  // ↳ Dasselbe Teilstück wie beim Modellaufbau.
+                float floor=Rise((float)b.X,(float)b.Z);  // ↳ Die Bauprüfung verlangt eine ebene Standfläche.
+                foreach(var post in piece.Posts)Consider(new Aabb(new(post.X-.074f,floor,post.Y-.074f),new(.148f,1.128f,.148f)),b.At);  // ↳ Erfasst Pfosten bis zur Kappe.
+                foreach(var rail in piece.Spans){
+                    var delta=rail.B-rail.A;  // ↳ Transformiert den Sichtstrahl in die Richtung des Riegels.
+                    var axis=new Basis(Vector3.Up,Mathf.Atan2(delta.Y,delta.X));
+                    var local=axis*(origin-new Vector3(rail.A.X,floor,rail.A.Y));  // ↳ Die lokale X-Achse beginnt am Anfang der Strebe.
+                    var size=new Vector3(delta.Length(),.108f,.066f);
+                    if(HitVolume(new Aabb(new(0,.335f,-.033f),size),local,axis*dir,ref closest))hit=b.At;  // ↳ Unterer Querriegel.
+                    if(HitVolume(new Aabb(new(0,.796f,-.033f),size),local,axis*dir,ref closest))hit=b.At;  // ↳ Oberer Querriegel.
+                }
+                continue;
+            }  // ↳ Wechselt zum nächsten Durchlauf, falls bedsOnly||!b.Solid
             float height=b.Kind switch{"pond" or "lake"=>.36f,"terrace"=>2.53f,"hut"=>4.5f,"inn"=>7.8f,"house"=>6.2f,"well"=>2.5f,"stand" or "market"=>2.8f,"shed"=>3.1f,  // ↳ Initialisiert height mit den passenden Fall für b.Kind
                 "coop"=>2.7f,"kitchen"=>3.95f,"wood"=>5,"apple"=>1+(v.Fruit(b.Id)?.Stage??0),"fence"=>1.1f,"lamp"=>3.2f,_=>2.8f};  // ↳ Für "coop" gilt 2.7f
             if(view.TryGetValue(b.Id,out var shown)&&shown.model is MeshInstance3D shell)  // ↳ Setzt height auf shell.GetAabb().End.Y, falls view.TryGetValue(b.Id,out var shown…
@@ -245,7 +259,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
     }  // ↳ Ende von Pick
     static readonly (int dx,int dz)[] LaneOffsets=[(0,-1),(1,0),(0,1),(-1,0),(1,-1),(1,1),(-1,1),(-1,-1)];  // ↳ Initialisiert LaneOffsets mit [(0,-1),(1,0),(0,1),(-1,0),(1,-1),(1,1),…
     static int LinkMask(Site site, Dictionary<Cell,string> lanes){  // ↳ Definiert LinkMask mit Rückgabetyp int
-        if(site.Kind is not ("path" or "fence"))return 0;  // ↳ Liefert 0, falls site.Kind is not ("path" or "fence")
+        if(site.Fence!=null||site.Kind is not ("path" or "fence"))return 0;  // ↳ Liefert 0, falls site.Kind is not ("path" or "fence")
         int mask=0;  // ↳ Initialisiert mask mit 0
         for(int i=0;i<LaneOffsets.Length;i++){  // ↳ Wiederholt den Schritt, solange i<LaneOffsets.Length
             var (dx,dz)=LaneOffsets[i];  // ↳ Setzt var (dx,dz) auf LaneOffsets[i]
@@ -283,7 +297,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             foreach(var c in site.Cells())bedSurface[c]=site;  // ↳ Verarbeitet jedes c aus site.Cells()
             if(site.Kind=="glass")bedSurface.TryAdd(site.Door,site);  // ↳ Ruft bedSurface.TryAdd auf, falls site.Kind=="glass"
         }  // ↳ Ende von Bedingung site.Grows
-        var lanes=sites.Where(b=>b.Kind is "path" or "fence").ToDictionary(b=>b.At,b=>b.Kind);  // ↳ Initialisiert lanes mit sites.Where(b=>b.Kind is "path" or "fence"…
+        var lanes=sites.Where(b=>b.Fence==null&&b.Kind is ("path" or "fence")).ToDictionary(b=>b.At,b=>b.Kind);  // ↳ Initialisiert lanes mit sites.Where(b=>b.Kind is "path" or "fence"…
         SquareMeshes(v,lanes);  // ↳ Ruft SquareMeshes auf
         var ids=sites.Select(x=>x.Id).ToHashSet();  // ↳ Initialisiert ids mit sites.Select(x=>x.Id).ToHashSet()
         foreach(int id in view.Keys.Where(k=>!ids.Contains(k)).ToArray()){view[id].model.QueueFree();view.Remove(id);topsoils.Remove(id);RemovePlant(id);}  // ↳ Verarbeitet jedes id aus view.Keys.Where(k=>!ids.Contains(k))…
@@ -308,7 +322,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
             int stems=0;  // ↳ Nur eine aufgestellte Vase hat sichtbare Stiele.
             var flowers=b.Kind=="terrace"?v.TableFlowers(b.Id,out stems):null;  // ↳ Der Kern bestimmt Art und frische Restmenge.
             var shape=new ModelShape(b.At,b.Dir,b.Skew,b.Pivot,b.Extension,b.ExtraRows,b.Pavers,  // ↳ Verwendet Zellwerte und Zentimeter direkt.
-                b.Arc,b.Raised,mask,b.Form?.Slice,b.Form?.Area);  // ↳ Friert auch die gemeinsame Beetkante für den nächsten Vergleich ein.
+                b.Arc??b.Fence,b.Raised,mask,b.Form?.Slice,b.Form?.Area);  // ↳ Friert auch die gemeinsame Beetkante für den nächsten Vergleich ein.
             var growth=new ModelGrowth(bed?.Crop,bed?.Density,stage,bed?.Weed,b.Kind is "wood" or "apple" or "pot"?v.F.Season:0,  // ↳ Nur saisonabhängige Pflanzen wechseln das Modell zur Jahreszeit.
                 b.Cultivar,orchard?.Stage,orchard?.Fruit,rings,cut);  // ↳ Nimmt die aktuellen Baumwerte vor dem nächsten Wachstum auf.
             int compost=b.Kind=="hut"&&v.Bin is {} binState?binState.Ready?3:binState.Running?2:1:0;  // ↳ Unterscheidet fehlenden, leeren, laufenden und fertigen Kompost.

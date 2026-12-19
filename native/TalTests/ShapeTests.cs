@@ -3,6 +3,57 @@ using Tal;  // ↳ Importiert Tal
 public static class ShapeTests  // ↳ Definiert die Klasse ShapeTests
 {  // ↳ Beginn von ShapeTests
     static void Check(bool yes,string fact){if(!yes)throw new Exception("Planung · "+fact);}  // ↳ Definiert die Aktion Check
+    static void InkBeds(){  // ↳ Prüft die freien Konturen ohne Umweg über eine Maske oder das Meterraster.
+        var v=Valley.Create(263);  // ↳ Beginnt mit einem freien Hof und vier Saatportionen Radieschen.
+        var before=ValleyStore.Encode(v);  // ↳ Prüft später alle Ablehnungen gegen dieselben Ausgangsdaten.
+        Cell[] triangle=[new(-137,-82),new(36,-82),new(-137,43)];  // ↳ Rechtwinkliges Dreieck mit 173 cm Breite und 125 cm Höhe.
+        var outline=new BedOutline(PlotStyle.InkBed,triangle);  // ↳ Verwendet die Originalpunkte im negativen Bereich und über beide Nullachsen.
+        Check(outline.Problem==""&&outline.Area==1.08125&&outline.Rim.Count==3&&  // ↳ 21.625 halbe Quadratzentimeter bleiben ohne Rasterrundung erhalten.
+            outline.Contains(-1.32f,.21f)&&!outline.Contains(.03f,.03f),"Dreieck ohne rechteckigen Ersatz");  // ↳ Die unbemalte Ecke bleibt frei.
+        Check(outline.Cells.ToHashSet().SetEquals([new(-2,-1),new(-1,-1),new(0,-1),new(-2,0),new(-1,0)])&&  // ↳ Erfasst auch Meter ohne innenliegenden Mittelpunkt.
+            v.InspectInk(triangle.Reverse().ToArray()).Area==outline.Area,"belegte Meter und umgekehrte Richtung");  // ↳ Die Flächenberechnung ist unabhängig vom Umlaufsinn.
+        Cell[] edge=[new(1100,0),new(1200,0),new(1200,100),new(1100,100)];  // ↳ Reicht genau bis an die östliche Grundstücksgrenze.
+        Check(v.InspectInk(edge) is {Hint:"",Ready.Count:1,Area:1},"Tangente an fremdem Land");  // ↳ Die Grenzlinie allein belegt kein Nachbarfeld.
+        var spill=edge.ToArray();spill[1]=new(1201,0);  // ↳ Eine einzige Ecke reicht einen Zentimeter über das Grundstück.
+        Check(v.InspectInk(spill) is {Ready.Count:0,Skipped.Count:1}&&  // ↳ Der fremde Meter wird trotz des schmalen Dreiecks erfasst.
+            !v.PrepareBeds([..triangle,FieldBrush.Break,..spill],PlotStyle.InkBed).Ok,"keine Teilbuchung auf fremdem Grund");  // ↳ Die erste gültige Insel darf nicht vorab beginnen.
+        Cell[] half=[new(0,0),new(100,0),new(100,50),new(0,50)];  // ↳ Die zulässige Mindestfläche liegt vollständig in einem Bodenmeter.
+        Cell[] other=half.Select(c=>c.Offset(0,51)).ToArray();  // ↳ Einen Zentimeter Abstand zeichnen, aber denselben Bodenmeter belegen.
+        Cell[] separate=[..half,FieldBrush.Break,..other.Select(c=>c.Offset(200,0))];  // ↳ Verschiebt die zweite Insel auf freie Bodenmeter.
+        Check(FieldBrush.ValidContours(separate)&&v.InspectInk(separate) is {Area:1,Ready.Count:2,Hint:""},  // ↳ Beide Umrisse bleiben unabhängig.
+            "getrennte Inseln ab jeweils 0,50 m²");  // ↳ Die Lücke zwischen den Beeten erhält keine Fläche.
+        Cell[] small=[new(0,0),new(100,0),new(100,49),new(0,49)];  // ↳ Der begonnene Entwurf ist noch einen Zentimeter zu schmal.
+        Check(v.InspectInk(small) is {Area:.49,Ready.Count:0,Hint.Length:>0},"Fläche vor Erreichen der Mindestgröße");  // ↳ Die Anzeige bleibt vor der Freigabe messbar.
+        Check(FieldBrush.ValidContours([new(3500,3500),new(3600,3500),new(3600,3600),new(3500,3600)]),  // ↳ Am äußersten Rand sind Eckpunkte erlaubt, nicht aber weitere Bodenmeter.
+            "letzter ganzer Meter der Karte");  // ↳ Die Vorlage bleibt unabhängig vom Eigentümer gültig.
+        static Cell[] Strip(int count,int z)=>[..Enumerable.Range(0,count-2).Select(i=>new Cell(i-1024,z)),  // ↳ Viele echte Zentimeterpunkte auf einer geraden Beetkante.
+            new(count-1027,z+100),new(-1024,z+100)];  // ↳ Schließt den Streifen über zwei weitere Ecken.
+        var limit=Strip(2048,0);  // ↳ Die erste Insel schöpft die zulässige Länge genau aus.
+        Check(FieldBrush.ValidContours([..limit,FieldBrush.Break,..Strip(2047,200)])&&  // ↳ Mit Trenner umfasst der Entwurf genau 4.096 Einträge.
+            !FieldBrush.ValidContours([..limit,FieldBrush.Break,..Strip(2048,200)])&&!FieldBrush.ValidContours(Strip(2049,0)),  // ↳ Prüft die Grenze je Vorlage und je Insel getrennt.
+            "Punktgrenzen der Beetzeichnung");  // ↳ Zulässige gerade Teilstücke gelten nicht als Selbstschnitt.
+        Cell[][] invalid=[[],small,[..half,half[0]],[..half,FieldBrush.Break,..other],[..half,FieldBrush.Break],  // ↳ Ungültige Mindestgröße, doppelte Ecken, geteilte Meter und leere Kontur.
+            [FieldBrush.Break,..half],[..half,FieldBrush.Break,FieldBrush.Break,..triangle],  // ↳ Trenner müssen zwischen zwei vollständigen Inseln liegen.
+            [new(0,0),new(200,0),new(0,150),new(170,150)],  // ↳ Die Schlusskante kreuzt eine andere trotz nicht verschwindender Flächensumme.
+            [new(0,0),new(200,0),new(100,0),new(100,100),new(0,100)],  // ↳ Eine überlappende Kehrtwende ist kein einfacher Rand.
+            [new(-3601,0),new(0,0),new(0,100)],[new(int.MaxValue,0),new(0,0),new(0,100)]];  // ↳ Unzulässige Koordinaten vor der Flächenrechnung erkennen.
+        foreach(var bad in invalid)Check(!FieldBrush.ValidContours(bad)&&!v.PrepareBeds(bad,PlotStyle.InkBed).Ok,"defekten Umriss angenommen");  // ↳ Vorlagen und Aufträge folgen denselben Regeln.
+        Check(before.SequenceEqual(ValleyStore.Encode(v)),"Vorschau und Sperren ohne Nebenwirkungen");  // ↳ Weder Geld noch Aufträge oder Speicher haben sich geändert.
+        Cell[] wide=[new(-137,-82),new(63,-82),new(63,43),new(-137,43)];  // ↳ Der Schnitt bei null trennt 137 cm von 63 cm Breite.
+        var parts=new BedOutline(PlotStyle.InkBed,wide).Divide(1,false,2);  // ↳ Prüft die Mischkultur am exakten ursprünglichen Umriss.
+        Check(parts is [{Area:1.7125},{Area:.7875}],"Teilflächen aus den Zentimeterkanten");  // ↳ Das Rechteck bleibt zusammen 2,50 m² groß.
+        Check(v.PrepareBeds(triangle,PlotStyle.InkBed).Ok&&!v.PrepareBeds(triangle,PlotStyle.InkBed).Ok,"freie Kontur nur einmal geplant");  // ↳ Prüft eine zweite Bestellung vor Abschluss.
+        v=FarmFixtures.CheckedReload(v,Check);  // ↳ Lädt die gespeicherte Arbeit vor dem ersten Spatenstich.
+        Check(v.Player.Jobs.Single().Form?.Points.SequenceEqual(triangle)==true,"Zentimeterecken im Auftrag");  // ↳ Die Punktfolge bleibt unverändert.
+        v.Advance(100);v=FarmFixtures.CheckedReload(v,Check);  // ↳ Führt den Auftrag aus und vergleicht den fertigen Spielstand.
+        var bed=v.At(outline.Anchor)!;  // ↳ Verwendet den tatsächlich belegten Meter des Dreiecks.
+        Check(bed is {Area:1.08125,Form.Style:PlotStyle.InkBed}&&v.Order("sow",bed.At,"radish").Ok,"Aussaat auf freiem Umriss");  // ↳ Eine kleine Fläche benötigt eine ganze Portion.
+        v.Advance(100);v=FarmFixtures.CheckedReload(v,Check);  // ↳ Prüft die Pflanzen nach der Aussaat und einem erneuten Laden.
+        var tile=v.F.Find(bed.Id)!;  // ↳ Ermittelt die Erdpflanzen über die gespeicherte Beetkennung.
+        Check(tile.Crop=="radish"&&v.F.Seeds["radish"]==3&&Bloom.Planting.For(tile).Plants==4&&  // ↳ Fünf berührte Meter dürfen nicht die Aussaatmenge bestimmen.
+            v.By(bed.Id)!.Form!.Roots(4).All(p=>outline.Contains(p.X,p.Y)),"vier Wurzeln im tatsächlichen Dreieck");  // ↳ Keine Pflanze liegt in der ausgesparten Ecke.
+        Console.WriteLine("OK BEETKONTUR KERN · 1,08125 m², Grenzlinie, Inseln, Schnitt, Teilflächen, Laden und vier Radieschen");  // ↳ Meldet die vollständig geprüfte Bediengrundlage.
+    }  // ↳ Ende der Probe zur freien Beetzeichnung.
     static void FineBeds(){  // ↳ Prüft die Zehntelmetermaske vom ersten Strich bis zu den gesäten Pflanzen.
         var v=Valley.Create(263);  // ↳ Beginnt mit einer freien Hofmitte und dem üblichen Saatvorrat.
         Check(FieldBrush.FineScale==10&&FieldBrush.FineLimit==4096,"Maßstab und Pixelgrenze");  // ↳ Zehn Schritte ergeben einen Meter.
@@ -43,6 +94,7 @@ public static class ShapeTests  // ↳ Definiert die Klasse ShapeTests
         Console.WriteLine("OK FEINPINSEL · 10 cm, 50 bis 4.096 Pixel, getrennte Inseln, Bodenbelegung, Laden und zwei Radieschen");  // ↳ Meldet nur die vollständig bestandene Probe.
     }  // ↳ Ende der Probe zur feinen Beetspur.
     internal static void FreeBeds(){  // ↳ Definiert die Aktion FreeBeds
+        InkBeds();  // ↳ Prüft freie Konturen im gezielten und im vollständigen Kernlauf.
         FineBeds();  // ↳ Prüft feine Beetspuren auch im gezielten Lauf für Gartenformen.
         Cell[] corners=[new(0,0),new(6,0),new(6,2),new(2,2),new(2,6),new(0,6)];  // ↳ Initialisiert corners mit [new(0,0),new(6,0),new(6,2),new(2,2),new(2…
         foreach(var style in new[]{PlotStyle.Oval,PlotStyle.Triangle,PlotStyle.Polygon}){  // ↳ Verarbeitet jedes style aus new[]{PlotStyle.Oval,PlotStyle.Triangle…

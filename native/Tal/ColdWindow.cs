@@ -8,7 +8,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var sites=S.Sites.Where(b=>b.Owner==0&&b.Kind=="shed").OrderBy(b=>b.Id).ToArray();  // ↳ Initialisiert sites mit ein Array aus S.Sites.Where(b=>b.Owner==0&&b.Kind=…
         T("Kühlraum im Schuppen",170,207,437,25,Ink,false,true);  // ↳ Zeichnet den Text „Kühlraum im Schuppen“
         var spec=Valley.Cooler;  // ↳ Initialisiert spec mit Valley.Cooler
-        void BuildShed(){App.SwitchTool("build");App.Plan="shed";App.RefreshSite();}  // ↳ Definiert die lokale Funktion BuildShed
+        void BuildShed(){App.StartBuilding("shed");App.RefreshSite();}  // ↳ Definiert die lokale Funktion BuildShed
         var b=sites.FirstOrDefault(x=>x.Id==fridge)??sites.FirstOrDefault();  // ↳ Initialisiert b mit sites.FirstOrDefault… oder ersatzweise sites.FirstOrDefault…
         if(b==null){  // ↳ Führt den Zweig aus, wenn b==null
             Hint("Baue zuerst einen Schuppen. Jedes Feld bietet Platz für eine Kühlzelle. Das Solardach ist optional.",170,268,417,Fade,20,28);  // ↳ Ruft Hint auf

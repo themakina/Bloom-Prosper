@@ -8,6 +8,26 @@ public sealed record BedSlice(int Parent,int Left,int Top,int Right,int Bottom) 
 {  // ↳ Beginn von BedSlice
     [JsonIgnore] public bool Valid=>Parent>0&&Left>=-Cell.Half&&Top>=-Cell.Half&&Right<=Cell.Half&&Bottom<=Cell.Half&&Left<Right&&Top<Bottom;  // ↳ Valid liefert Parent>0&&Left>=-Cell.Half&&Top>=-Cell…
     internal bool Includes(Cell metre)=>metre.X>=Left&&metre.X<Right&&metre.Z>=Top&&metre.Z<Bottom;  // ↳ Weist jede Pixelspalte und jede Pixelzeile am Schnitt genau einer Seite zu.
+    internal double InkArea(Cell[] points){  // ↳ Misst die geteilte Fläche am Zentimeteroriginal, nicht am gerundeten Darstellungsrand.
+        decimal area=0;  // ↳ Summiert signierte Trapeze in Quadratzentimetern.
+        for(int i=0;i<points.Length;i++){  // ↳ Betrachtet jede Kante mit ihrer ursprünglichen Orientierung.
+            var a=points[i];var b=points[(i+1)%points.Length];  // ↳ Schließt auch die letzte Kante ein.
+            int low=Math.Max(Top*100,Math.Min(a.Z,b.Z)),high=Math.Min(Bottom*100,Math.Max(a.Z,b.Z));  // ↳ Beschränkt die Höhe auf den Abschnitt der Teilfläche.
+            if(low>=high)continue;  // ↳ Waagerechte und außerhalb liegende Kanten leisten keinen Flächenbeitrag.
+            decimal X(int z)=>a.X+(decimal)(b.X-a.X)*(z-a.Z)/(b.Z-a.Z);  // ↳ Behält auch Bruchteile eines Zentimeters an einer schrägen Schnittkante.
+            decimal from=X(low),to=X(high);  // ↳ Ein gerader Rand verläuft zwischen den beiden Schnittpunkten.
+            decimal WidthFrom(int boundary){  // ↳ Bestimmt die mittlere nichtnegative Breite rechts einer Schnittlinie.
+                decimal x=from-boundary*100,y=to-boundary*100;  // ↳ Bezieht die beiden Breiten auf dieselbe Schnittlinie.
+                if(x<=0&&y<=0)return 0;  // ↳ Der Rand liegt vollständig links.
+                if(x>=0&&y>=0)return (x+y)/2;  // ↳ Die mittlere Breite eines ganzen Trapezes ist der Mittelwert seiner Basen.
+                decimal peak=Math.Max(x,y);  // ↳ Bei einem Schnitt bleibt nur ein Dreieck.
+                return peak*peak/(2*Math.Abs(y-x));  // ↳ Berücksichtigt den tatsächlich rechts liegenden Höhenanteil.
+            }  // ↳ Ende der Breitenbestimmung.
+            area+=(WidthFrom(Left)-WidthFrom(Right))*(high-low)*Math.Sign(b.Z-a.Z);  // ↳ Nur der Streifen zwischen beiden Schnittlinien zählt.
+        }  // ↳ Ende der Flächensumme.
+        return (double)(Math.Abs(area)/10000);  // ↳ Liefert die Abschnittsfläche in Quadratmetern.
+    }  // ↳ Ende der genauen Flächenmessung.
+
     internal Vector2[] Clip(Vector2[] rim){  // ↳ Schneidet den gebogenen oder eckigen Rand auf die Grenzen der Teilfläche zu.
         // Sutherland-Hodgman. Keep edges on the cut, omit repeated corner points.
         void Side(bool horizontal,float limit,bool greater){  // ↳ Definiert die lokale Funktion Side

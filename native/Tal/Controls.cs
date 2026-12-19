@@ -18,7 +18,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         bool Focused(string id)=>fields.TryGetValue(id+".number",out var field)&&  // ↳ Verwendet das vorhandene Zahlenfeld des Reglers.
             field is SpinBox box&&box.IsVisibleInTree()&&box.GetLineEdit().HasFocus();  // ↳ Verborgene und fremde Eingabefelder bleiben ausgeschlossen.
         return App.Tool switch{  // ↳ Trennt die Beeteinstellungen von den Geländewerkzeugen.
-            "hoe"=>Focused("brush")||Focused("finebrush"),  // ↳ Erkennt die Breite des Meterpinsels und der feinen Spitze.
+            "hoe"=>Focused("brush")||Focused("finebrush")||Focused("inkbrush"),  // ↳ Erkennt die Breite des Meterpinsels und der feinen Spitze.
             "terrain"=>Focused("radius")||Focused("target")||Focused("step"),  // ↳ Erfasst Radius, Zielhöhe und Höhe pro Schritt.
             _=>false  // ↳ Bei anderen Werkzeugen beendet der Weltklick nur die Texteingabe.
         };  // ↳ Ende der Werkzeugwahl.

@@ -45,7 +45,7 @@
 024 042|Client|native/Tal|GardenPanelRoute MorningPanel RouteBookWindow
 136|Client|native/Tal|GuideSheet
 140 017 030|Client|native/Tal|Handles
-140 017 030 031 046|Client|native/Tal|Sketch SketchPanel
+140 017 030 031 046|Client|native/Tal|Sketch SketchPanel FreeDrawing InkStroke InkPanel
 060 061|Client|native/Tal|HarvestPanel
 105 132|Client|native/Tal|Hud Layout
 063|Client|native/Tal|InspectionWindow LotWindow
@@ -319,7 +319,10 @@
 091|Kerntest|native/TalTests|CauseTests
 091 106|Client|native/Tal|CausesWindow
 091|Clienttest|native/Tal|CausesChecks
-015 017 140|Kern|native/TalCore|CircularWalk
+015 017 140|Kern|native/TalCore|CircularWalk FreeTrace
+015 016|Kern|native/TalCore|FenceTrace
+015 016 017 140|Client|native/Tal|FreeLanes
+034 017|Clienttest|native/Tal|OrchardInputChecks
 017 021 131 134|Kern|native/TalCore|BuildReview
 017 021 131 134|Client|native/Tal|BuildReviewWindow
 017 021 131 134|Clienttest|native/Tal|BuildReviewChecks

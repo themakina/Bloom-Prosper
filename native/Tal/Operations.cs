@@ -5,6 +5,10 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
     internal StationDraft? Station;  // ↳ Legt Station vom Typ StationDraft? an
+    internal void StartBuilding(string kind){  // ↳ Direkte Bauaufträge benutzen dieselbe Platzierungsart wie die Bauliste.
+        Plan=kind;  // ↳ Der neue Gegenstand bestimmt, ob eine freie Lage möglich ist.
+        SwitchTool("build");  // ↳ Setzt Drehung, Vorschau und Lage gemeinsam zurück.
+    }
     internal bool EmptyPrompt;  // ↳ Legt EmptyPrompt vom Typ bool an
     internal IReadOnlyList<Bulletin> News=>V.Notices;  // ↳ News liefert V.Notices
     internal bool EvaluateCourse(){  // ↳ Definiert EvaluateCourse mit Rückgabetyp bool
@@ -71,7 +75,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T("Noch keine Station",Left+96,261,249,21,Ink);  // ↳ Zeichnet den Text „Noch keine Station“
             T($"Investition   ·   {Euro.Show(Spec.All["pump"].Price)}",Left+96,292,248,17,Fade);  // ↳ Ruft T auf
             Hint("Sammelt Regen und versorgt trockene Beete am Abend. Fülle die Tonne bei Bedarf mit der Gießkanne.",Left,354,Span,Ink);  // ↳ Ruft Hint auf
-            Button(Left,469,Span,47,"Standort planen",()=>{App.SwitchTool("build");App.Plan="pump";App.RefreshSite();},true);  // ↳ Bietet „Standort planen“ als Aktion an
+            Button(Left,469,Span,47,"Standort planen",()=>{App.StartBuilding("pump");App.RefreshSite();},true);  // ↳ Bietet „Standort planen“ als Aktion an
             T($"Kanne {Litres(S.Water.Can)}   ·   Brunnen {Litres(S.Water.Well)}",Left,559,Span,17,Green);  // ↳ Ruft T auf
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung V.Pump is not {} pump||App…

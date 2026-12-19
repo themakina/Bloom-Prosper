@@ -178,7 +178,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         Meter.Clear();  // ↳ Leert Meter
         if(World!=null){Ui.OnMenuChanged();Ui.ResetToday();RemoveChild(World);World.QueueFree();}  // ↳ Führt den Zweig aus, wenn World!=null
         Ui.ResetGuide();Crop="radish";Ui.ResetBook();Selection=null;shownEarth=null;EarthQuote=null;EarthStep=2;EarthRadius=TargetLevel=0;EarthMode="raise";  // ↳ Ruft Ui.ResetGuide auf
-        Sapling=null;PhaseIndex=0;Trace=TraceMode.Straight;FreeStraight=true;BendRadius=6;ReverseBend=false;Layout=PlotStyle.Paint;BrushRadius=0;LeaveMargin=Eraser=false;Aligned=true;Density=0;PathWidth=Bays=DepthRows=1;Fine=0;Pivot=null;turnStart=null;Across=Pavers=RaisedBeds=false;BedGap=RowGap=0;Plan="stand";PlanTurn=0;  // ↳ Setzt Sapling auf null;PhaseIndex=0;Trace=TraceMode.…
+        Sapling=null;PhaseIndex=0;Trace=TraceMode.Straight;FreeStraight=true;BendRadius=6;ReverseBend=false;Layout=PlotStyle.InkBed;InkWidth=100;InkMode="Malen";BrushRadius=0;LeaveMargin=Eraser=false;Aligned=true;Density=0;PathWidth=Bays=DepthRows=1;Fine=0;Pivot=null;turnStart=null;Across=Pavers=RaisedBeds=false;BedGap=RowGap=0;Plan="stand";PlanTurn=0;  // ↳ Setzt Sapling auf null;PhaseIndex=0;Trace=TraceMode.…
         IrrigationGoal=100;IrrigationLitres=null;ResumeDraft=null;Ui.ForgetAnnouncements();v.BeginObserving();Ui.InvalidateSearch();Station=null;Ui.Unfold();Ui.ResetPoultry();V=v;lastPreview=null;World=new(){IndividualSquare=Testing&&OS.GetCmdlineUserArgs().Contains("--tal-einzeln")};AddChild(World);World.Build(v);World.ApplyVisuals(Graphics);previousSignal=v.Signals;  // ↳ Setzt IrrigationGoal auf 100
         padDrag=pan=orbit=pressWorld=false;ResetDrawing();Panel="";Tool="look";Selected=Moving=UprootTarget=0;PlotKey=null;Drag=null;Staff=false;Paused=false;Overlay="";  // ↳ Setzt padDrag auf pan=orbit=pressWorld=false
         GardenPreview=false;BackupPreview=null;Creating=RemovePrompt=ReloadPrompt=false;Field.Visible=Seed.Visible=false;  // ↳ Setzt GardenPreview auf false
@@ -242,7 +242,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(t=="land"){Open(Panel=="land"?"":"land");return;}  // ↳ Führt den Zweig aus, wenn t=="land"
         Open(t=="sow"?"seeds":t=="build"?"build":t=="hoe"?"garden":t=="water"?"waterplan":"");  // ↳ Ruft Open mit t=="sow"?"seeds":t=… auf
         Tool=t;PlanTurn=Fine=0;Moving=0;Pivot=t=="build"&&Site.FreePosition(Plan)?new FinePoint(50,50):null;  // ↳ Neue Einzelbauten folgen dem Mauspunkt, bis Raster gewählt wird.
-        if(t=="hoe")Layout=PlotStyle.Paint;  // ↳ Beim Einstieg direkt frei zeichnen. Vorlagen setzen anschließend ihre eigene Form.
+        if(t=="hoe"){Layout=PlotStyle.InkBed;InkMode="Malen";}  // ↳ Ohne Raster beginnen. Meter- und Feinraster bleiben auswählbar.
         Eraser=false;  // ↳ Setzt Eraser auf false;
     }  // ↳ Ende von SwitchTool
     internal int UprootTarget;  // ↳ Legt UprootTarget vom Typ int an
@@ -467,7 +467,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         var original=Moving>0?V.By(Moving):null;  // ↳ Initialisiert original mit je nach Moving>0 entweder V.By(Moving) oder null
         int built=original?.BuiltDay??0;  // ↳ Initialisiert built mit original?.BuiltDay oder ersatzweise 0
         if(Plan=="pot")return new(0,Plan,cell,PlanTurn,0){Display=PotKey,BuiltDay=built,Pivot=FreeLocation?Pivot:null};  // ↳ Behält die genaue Kübelposition auch beim Verschieben.
-        if(Plan=="apple")return new(0,Plan,cell,0,0){Cultivar=Sapling,BuiltDay=built};  // ↳ Liefert eine neue Instanz mit (0,Plan,cell,0,0), falls Plan=="apple"
+        if(Plan=="apple")return new(0,Plan,cell,0,0){Cultivar=Sapling,BuiltDay=built,Pivot=FreeLocation?Pivot:null};  // ↳ Liefert eine neue Instanz mit (0,Plan,cell,0,0), falls Plan=="apple"
         return new Site(0,Plan,cell,PlanTurn,0){  // ↳ Liefert new Site(0,Plan,cell,PlanTurn,0){…
             Extension=Plan is "shed" or "pond"?Bays-1:0,ExtraRows=Plan=="shed"?DepthRows-1:0,  // ↳ Setzt Extension auf je nach Plan is "shed" or "pond" entweder Bays-1 oder 0
             Skew=Site.Rotatable(Plan)?Fine:0,Pivot=FreeLocation?Pivot:null,Pavers=original?.Pavers==true,BuiltDay=built  // ↳ Setzt Skew auf Site.Rotatable(Plan)?Fine:0,Pivot=…
@@ -529,7 +529,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(RoundBrush&&e is InputEventMouseButton {CtrlPressed:true,ButtonIndex:MouseButton.WheelUp or MouseButton.WheelDown} wheel&&!Ui.Covered(wheel.Position)){  // ↳ Prüft die Bedingung (RoundBrush&&e is InputEventMouseButton…
             if(wheel.Pressed&&!pressWorld){  // ↳ Strg und Rad ändern ausschließlich die nächste Spitze.
                 int delta=wheel.ButtonIndex==MouseButton.WheelUp?1:-1;  // ↳ Dieselbe Richtung für beide Raster.
-                if(FineBed)SetFineRadius(FineRadius+delta);else SetBrush(BrushRadius+delta);  // ↳ Die Mähbreite bleibt unabhängig vom Feinraster.
+                if(InkBed)SetInkWidth(InkWidth+delta);else if(FineBed)SetFineRadius(FineRadius+delta);else SetBrush(BrushRadius+delta);  // ↳ Die Mähbreite bleibt unabhängig vom Feinraster.
             }  // ↳ Ende der Breitenwahl.
             GetViewport().SetInputAsHandled();return;  // ↳ Ruft GetViewport auf.
         }  // ↳ Ende von SwitchPhoto
@@ -595,6 +595,8 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             case Key.Space:Paused=!Paused;break;  // ↳ Behandelt den Wert Key.Space
             case Key.R:  // ↳ Behandelt den Wert Key.R
                 if(Radial)FlipBend();  // ↳ Prüft die Bedingung (Radial)FlipBend();
+                else if(StraightPath&&PrecisePath)TurnLane();  // ↳ Dreht eine frei gesetzte Gerade um die Mitte des Entwurfs.
+                else if(InkBed&&ActivePhase() is {} ink)ShiftPlan(ink.Anchor,1);  // ↳ Die Vorlage dreht sich samt Aussparungen.
                 else if(SingleBed&&Draft!=null)ShiftPlan(Draft[0],1);  // ↳ Prüft die Bedingung (SingleBed&&Draft!=null)ShiftPlan(Draft[0],1);
                 else{PlanTurn=(PlanTurn+1)%4;RefreshSite();}  // ↳ Führt den Alternativzweig aus
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
@@ -607,8 +609,8 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
 
     void HandlePointer(InputEventMouseButton m){  // ↳ Definiert die Aktion HandlePointer
         if(m.ButtonIndex==MouseButton.Left&&!m.Pressed){  // ↳ Führt den Zweig aus, wenn m.ButtonIndex==MouseButton.Left&&!m…
-            if(pressWorld&&Drag is Cell from&&!Ui.Covered(m.Position)&&(FineBed?FineGroundCell(m.Position):ToCell(m.Position)) is Cell to){  // ↳ Auch eine Bewegung zwischen der letzten Meldung und dem Loslassen berücksichtigen.
-                if(RoundBrush||Tool=="terrain")Sample(to,false);  // ↳ Ausschließlich echte Eingaben erzeugen neue Punkte.
+            if(pressWorld&&Drag is Cell from&&!Ui.Covered(m.Position)&&(FineBed||InkBed||PrecisePath?BuildingHover(m.Position):ToCell(m.Position)) is Cell to){  // ↳ Auch eine Bewegung zwischen der letzten Meldung und dem Loslassen berücksichtigen.
+                if(RoundBrush||PrecisePath||Tool=="terrain")Sample(to,false);  // ↳ Ausschließlich echte Eingaben erzeugen neue Punkte.
                 if(Tool=="terrain"&&interrupted)Tell("Strich unterbrochen. Ziehe auf freiem Gelände außerhalb der Fenster.");  // ↳ Verdeckte Meter dürfen die Höhe nicht verändern.
                 else if(Drawing||!Greet(m.Position,to))ChooseLocation(m.Position,from,to,m.CtrlPressed);  // ↳ Markiert nur die Fläche. Aufträge bleiben separat.
             }  // ↳ Ende der gültigen Freigabe auf der Karte.
@@ -637,18 +639,20 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(m.ButtonIndex==MouseButton.Left&&m.DoubleClick&&Tool=="look"&&ToCell(m.Position) is Cell p&&V.At(p) is {} focus){Inspect(focus.Id,true);return;}  // ↳ Führt den Zweig aus, wenn m.ButtonIndex==MouseButton.Left&&m…
         if(m.ButtonIndex==MouseButton.Left){  // ↳ Führt den Zweig aus, wenn m.ButtonIndex==MouseButton.Left
             if(ShiftPhase&&CanPlan){  // ↳ Führt den Zweig aus, wenn ShiftPhase&&CanPlan
-                if(ToCell(m.Position) is {} at)ShiftPlan(at,0);  // ↳ Ruft ShiftPlan auf, falls ToCell(m.Position) is {} at
+                if(InkBed)ShiftInk(m.Position);  // ↳ Versetzt freie Beetkonturen an ihrer ersten Ecke.
+                else if(PrecisePath||FreeLocation)ShiftExact(m.Position);  // ↳ Setzt den ersten Linienpunkt oder das Objektzentrum auf den Mauspunkt.
+                else if(ToCell(m.Position) is {} at)ShiftPlan(at,0);  // ↳ Verschiebt Rastervorlagen weiterhin in ganzen Metern.
                 return;  // ↳ Beendet den Aufruf
             }  // ↳ Ende von Bedingung ShiftPhase&&CanPlan
             ErasePhase=false;  // ↳ Setzt ErasePhase auf false
             if(Nodes){BeginPoint(m.Position);return;}  // ↳ Führt den Zweig aus, wenn Nodes
-            Drag=FineBed?FineGroundCell(m.Position):ToCell(m.Position);pressWorld=Drag!=null;  // ↳ Bewahrt die Position innerhalb einer Meterzelle.
-            if(StraightPath||Radial)bendEnds=null;  // ↳ Eine neue Geste beginnt ohne alte Endpunkte.
-            if(PrecisePath&&pressWorld&&FineGround(m.Position) is {} begin){Drag=begin.Cell;bendEnds=new(begin.Point,begin.Point);}  // ↳ Hält den exakten Weganfang beim Drücken fest.
+            Drag=FineBed||InkBed||PrecisePath?BuildingHover(m.Position):ToCell(m.Position);pressWorld=Drag!=null;  // ↳ Bewahrt die Position innerhalb einer Meterzelle.
+            if(LaneTool)BeginLane(m.Position);  // ↳ Beginnt die freie Weg- oder Zaunspur am genauen Druckpunkt.
             if(pressWorld&&Tool=="terrain"){  // ↳ Eine neue Erdspur ist von der letzten Auswahl unabhängig.
                 interrupted=false;earthTrail=null;samples.Clear();Sample(Drag,false);  // ↳ Der erste Punkt zählt auch bei einem einzelnen Klick.
             }  // ↳ Ende der Geländeinitialisierung.
             if(pressWorld&&(Drawing||Tool=="zones")){  // ↳ Nur im freien Kartenbereich beginnen.
+                if(InkBed)ClearInk();  // ↳ Jeden Strich mit dem ersten echten Bodenpunkt beginnen.
                 interrupted=false;if(!Brush)Draft=null;eraseStroke=Brush&&(m.ShiftPressed||RoundBrush&&Eraser);redo=null;  // ↳ Setzt interrupted auf false;if(!Brush)Draft=null;eraseSt…
                 NoteTime=0;lastStroke=null;samples.Clear();Sample(Drag,false);  // ↳ Setzt NoteTime auf 0
             }  // ↳ Ende von Bedingung pressWorld&&(Drawing||Tool=…

@@ -21,7 +21,7 @@ public sealed partial class BedOutline  // ↳ Definiert die Klasse BedOutline
     [JsonIgnore] public double Area {get;}  // ↳ Definiert die Eigenschaft Area vom Typ double
     [JsonIgnore] public Cell Anchor {get;}  // ↳ Definiert die Eigenschaft Anchor vom Typ Cell
     [JsonIgnore] public string Problem {get;}="Ungültige Beetform.";  // ↳ Definiert die Eigenschaft Problem vom Typ string
-    public static bool Individual(PlotStyle style)=>style is PlotStyle.Oval or PlotStyle.Triangle or PlotStyle.Polygon or PlotStyle.Paint or PlotStyle.FinePaint;  // ↳ Erkennt beide Pinsel als eigene Beetkonturen.
+    public static bool Individual(PlotStyle style)=>style is PlotStyle.Oval or PlotStyle.Triangle or PlotStyle.Polygon or PlotStyle.Paint or PlotStyle.FinePaint or PlotStyle.InkBed;  // ↳ Behandelt auch frei gezeichnete Außenränder als eigene Beetkonturen.
 
     [JsonConstructor]  // ↳ Initialisiert eine Instanz von BedOutline
     public BedOutline(PlotStyle style,Cell[] points,int turn=0,BedSlice? slice=null)  // ↳ Ergänzt die Deklaration von BedOutline
@@ -30,10 +30,16 @@ public sealed partial class BedOutline  // ↳ Definiert die Klasse BedOutline
         Turn=turn;Slice=slice;  // ↳ Setzt Turn auf turn
         this.points=points?.ToArray()??[];  // ↳ Setzt this.points auf points?.ToArray() oder ersatzweise []
         if(turn is <0 or >3||!Individual(style)&&style!=PlotStyle.Rectangle||points==null||points.Length==0)return;  // ↳ Verlangt eine bekannte Form mit Steuerpunkten.
-        bool fine=style==PlotStyle.FinePaint;  // ↳ Nur der angehängte Stil speichert Zehntelmeter statt Meter.
-        if(fine?points.Length>FieldBrush.FineLimit||!points.All(FieldBrush.FineInside):points.Length>1024||points.Any(p=>!p.Inside))return;  // ↳ Legt Kartenrand und Höchstzahl passend zur gespeicherten Einheit aus.
+        bool fine=style==PlotStyle.FinePaint;  // ↳ FinePaint bewahrt die bisherige Maske in Zehntelmetern.
+        bool ink=style==PlotStyle.InkBed;  // ↳ Freie Konturen bestehen aus Randpunkten in Zentimetern.
+        long twice=0;  // ↳ Speichert die doppelte Fläche in Quadratzentimetern ohne Gleitkommarundung.
+        if(!ink&&(fine?points.Length>FieldBrush.FineLimit||!points.All(FieldBrush.FineInside):points.Length>1024||points.Any(p=>!p.Inside)))return;  // ↳ Legt Kartenrand und Höchstzahl passend zur gespeicherten Einheit aus.
         Vector2[] rim;  // ↳ Berechnet den sichtbaren Rand stets in Weltmetern.
-        if(fine){  // ↳ Baut die scharfkantige Beetfläche direkt aus den markierten Pixeln auf.
+        if(ink){  // ↳ Prüft die geschlossene Kontur vor der Umrechnung für Darstellung und Aussaat.
+            Problem=InkProblem(points,out twice);  // ↳ Lehnt Selbstschnitte auch an der automatisch geschlossenen Kante ab.
+            if(Problem!="")return;  // ↳ Ungültige Ränder ergeben keine belegbaren Meter.
+            rim=points.Select(c=>new Vector2(c.X/100f,c.Z/100f)).ToArray();  // ↳ Bewahrt jeden Zentimeterpunkt statt auf ein Raster zu runden.
+        }else if(fine){  // ↳ Baut die scharfkantige Beetfläche direkt aus den markierten Pixeln auf.
             if(slice!=null){  // ↳ Teilt auch feine Beete nur an den bestehenden Metergrenzen.
                 Problem="Diese Teilung ergibt getrennte oder zu kleine Flächen.";  // ↳ Sperrt eine ungültige Teilung beim Laden und Planen.
                 if(!slice.Valid)return;  // ↳ Akzeptiert nur gültige Ausschnitte.
@@ -77,7 +83,7 @@ public sealed partial class BedOutline  // ↳ Definiert die Klasse BedOutline
             }  // ↳ Ende von Alternativzweig
         }  // ↳ Ende von Alternativzweig
         double factor=1;  // ↳ Initialisiert factor mit 1
-        if(!fine&&slice!=null){  // ↳ Schneidet nur bisherige Formen am berechneten Rand zu.
+        if(!fine&&slice!=null){  // ↳ Schneidet Konturen an der gewählten Teilungsgrenze zu.
             Problem="Diese Teilung ergibt getrennte oder zu kleine Flächen.";  // ↳ Setzt Problem auf "Diese Teilung ergibt getrennte oder zu…
             Outer=new(style,points,turn);  // ↳ Setzt Outer auf eine neue Instanz mit (style,points,turn)
             if(Outer.Problem!=""||!slice.Valid)return;  // ↳ Beendet den Aufruf, falls Outer.Problem!=""||!slice.Valid
@@ -96,11 +102,14 @@ public sealed partial class BedOutline  // ↳ Definiert die Klasse BedOutline
         Centre=(min+max)*.5f;  // ↳ Setzt Centre auf (min+max)*.5f
         int left=(int)Math.Floor(min.X+.00001f),top=(int)Math.Floor(min.Y+.00001f);  // ↳ Legt left, top vom Typ int an
         Width=(int)Math.Ceiling(max.X-.00001f)-left;Depth=(int)Math.Ceiling(max.Y-.00001f)-top;  // ↳ Setzt Width auf (int)Math.Ceiling(max.X-.00001f)-left
-        Area=fine?points.Length/(double)(FieldBrush.FineScale*FieldBrush.FineScale):  // ↳ Zählt ganze Pixel statt die Fläche aus gerundeten Weltkoordinaten zu schätzen.
+        Area=ink?(slice==null?twice/20000d:slice.InkArea(points)):  // ↳ Rechnet nur einmal von der exakten Fläche in Quadratmeter um.
+            fine?points.Length/(double)(FieldBrush.FineScale*FieldBrush.FineScale):  // ↳ Zählt ganze Pixel statt die Fläche aus gerundeten Weltkoordinaten zu schätzen.
             style==PlotStyle.Oval&&slice==null?Math.PI*Width*Depth/4:Surface(rim)*factor;  // ↳ Erhält die vorhandene Flächenrechnung für alle bisherigen Stile.
-        if(Area<.49){Problem="Das Beet braucht eine Fläche.";return;}  // ↳ Führt den Zweig aus, wenn Area<.49
+        if(!ink&&Area<.49){Problem="Das Beet braucht eine Fläche.";return;}  // ↳ Alte Beetformen behalten ihre bisherige Flächengrenze.
         var cells=new List<Cell>();  // ↳ Initialisiert cells mit ein neues Objekt vom Typ List<Cell>
-        if(fine)cells.AddRange(points.Select(FieldBrush.Metre).Distinct().OrderBy(p=>p.Z).ThenBy(p=>p.X));  // ↳ Belegt jeden berührten Bodenmeter genau einmal.
+        if(ink&&slice!=null)cells.AddRange(Outer!.Cells.Where(slice.Includes));  // ↳ Die Teilung folgt ganzen Bodenmetern der ursprünglichen Kontur.
+        else if(ink)InkCells(points,left,top,cells);  // ↳ Erfasst auch kleinste angeschnittene Ecken, aber keine bloße Berührung.
+        else if(fine)cells.AddRange(points.Select(FieldBrush.Metre).Distinct().OrderBy(p=>p.Z).ThenBy(p=>p.X));  // ↳ Belegt jeden berührten Bodenmeter genau einmal.
         else if(style==PlotStyle.Paint&&slice==null)cells.AddRange(points.OrderBy(p=>p.Z).ThenBy(p=>p.X));  // ↳ Der bisherige Pinsel belegt bereits ganze Meter.
         else for(int z=top;z<top+Depth;z++)for(int x=left;x<left+Width;x++)  // ↳ Verarbeitet den übrigen Fall.
             if(Touches(x,z))cells.Add(new(x,z));  // ↳ Ergänzt new(x,z) in cells, falls Touches(x,z)
@@ -110,8 +119,64 @@ public sealed partial class BedOutline  // ↳ Definiert die Klasse BedOutline
         // falls outside it. Tasks and old save files use that cell as the ID's location.
         Anchor=cells.MinBy(c=>Vector2.DistanceSquared(Centre,new(c.X+.5f,c.Z+.5f))+  // ↳ Setzt Anchor auf cells.MinBy(c=>Vector2.DistanceSquared…
             (Contains(c.X+.5f,c.Z+.5f)?0:20000));  // ↳ Ergänzt die Argumente von cells.MinBy
-        Problem="";  // ↳ Setzt Problem auf ""
+        Problem=ink&&Area<.5?"Jedes Beet braucht mindestens 0,50 m². Male die Spur größer.":"";  // ↳ Zeigt die Vorschau bereits unterhalb der Mindestfläche.
     }  // ↳ Ende von BedOutline
+
+    readonly record struct InkEdge(Cell A,Cell B){  // ↳ Verwendet dieselben ganzzahligen Kanten für Schnittprüfung und Bodenbelegung.
+        public int Left=>Math.Min(A.X,B.X);  // ↳ Westlichster Punkt in Zentimetern.
+        public int Right=>Math.Max(A.X,B.X);  // ↳ Östlichster Punkt in Zentimetern.
+        public int Top=>Math.Min(A.Z,B.Z);  // ↳ Nördlichster Punkt in Zentimetern.
+        public int Bottom=>Math.Max(A.Z,B.Z);  // ↳ Südlichster Punkt in Zentimetern.
+        public long Side(Cell p)=>(long)(B.X-A.X)*(p.Z-A.Z)-(long)(B.Z-A.Z)*(p.X-A.X);  // ↳ Das Vorzeichen bestimmt die Seite des Punktes relativ zur Kante.
+    }  // ↳ Ende der gerichteten Kante.
+
+    static string InkProblem(Cell[] ring,out long twice){  // ↳ Prüft ein einfaches Polygon und summiert seine doppelte Fläche.
+        twice=0;  // ↳ Eine abgewiesene Eingabe liefert keine nutzbare Fläche.
+        if(ring.Length is <3 or >FieldBrush.ContourLimit)return "Ein Beet braucht 3 bis 2.048 Randpunkte.";  // ↳ Begrenzt Aufwand und Speicher je Insel.
+        const int border=Cell.Half*100;  // ↳ Ein Randpunkt darf auch auf der äußeren Kartengrenze liegen.
+        if(ring.Any(p=>p.X is <-border or >border||p.Z is <-border or >border))return "Der Beetrand muss auf der Karte liegen.";  // ↳ Prüft vor jeder Koordinatenrechnung.
+        if(ring.Distinct().Count()!=ring.Length)return "Der Beetrand berührt sich selbst.";  // ↳ Verhindert doppelte Ecken und Nullkanten.
+        var edges=new InkEdge[ring.Length];  // ↳ Hält die Eingabereihenfolge der Originalpunkte unverändert.
+        for(int i=0;i<ring.Length;i++){  // ↳ Nimmt die Schlusskante ausdrücklich in beide Prüfungen auf.
+            var a=ring[i];var b=ring[(i+1)%ring.Length];var c=ring[(i+2)%ring.Length];  // ↳ Drei Ecken reichen für die Prüfung einer Kehrtwende.
+            var edge=edges[i]=new InkEdge(a,b);  // ↳ Die gemeinsame Ecke benachbarter Kanten ist erlaubt.
+            if(edge.Side(c)==0&&(a.X-b.X)*(c.X-b.X)+(a.Z-b.Z)*(c.Z-b.Z)>0)return "Zwei Randstücke überdecken sich.";  // ↳ Verhindert die Rückkehr auf derselben Kante.
+            twice+=(long)a.X*b.Z-(long)b.X*a.Z;  // ↳ Gaußsche Flächenformel in den ursprünglichen Zentimetern.
+        }  // ↳ Ende der Flächensumme.
+        Array.Sort(edges,(a,b)=>a.Left.CompareTo(b.Left));  // ↳ Vergleicht nur Kanten mit überlappender Ausdehnung in Ostrichtung.
+        for(int i=0;i<edges.Length;i++){  // ↳ Jede nicht benachbarte Kantenkombination kommt höchstens einmal vor.
+            var e=edges[i];  // ↳ Legt die erste Strecke fest.
+            for(int j=i+1;j<edges.Length&&edges[j].Left<=e.Right;j++){  // ↳ Östlich gelegene Kanten können die Strecke nicht mehr schneiden.
+                var f=edges[j];  // ↳ Wählt einen möglichen Schnittpartner.
+                if(e.Bottom<f.Top||f.Bottom<e.Top||e.A==f.A||e.A==f.B||e.B==f.A||e.B==f.B)continue;  // ↳ Überspringt getrennte Höhenbereiche und direkte Nachbarkanten.
+                if(e.Side(f.A)*e.Side(f.B)<=0&&f.Side(e.A)*f.Side(e.B)<=0)return "Der Beetrand kreuzt oder berührt sich selbst.";  // ↳ Auch eine Ecke im Inneren einer fremden Kante ist unzulässig.
+            }  // ↳ Ende der möglichen Schnittpartner.
+        }  // ↳ Ende der Schnittprüfung.
+        twice=Math.Abs(twice);  // ↳ Die Zeichnungsrichtung verändert die Größe nicht.
+        return twice==0?"Das Beet braucht eine Fläche.":"";  // ↳ Eine reine Linie ist kein Beet.
+    }  // ↳ Ende der Polygonprüfung.
+
+    void InkCells(Cell[] ring,int left,int top,List<Cell> cells){  // ↳ Belegt einen Bodenmeter nur bei echter Flächenüberschneidung.
+        List<InkEdge> row=[];  // ↳ Hält nur die Kanten der laufenden Meterzeile.
+        for(int z=top;z<top+Depth;z++){  // ↳ Erfasst die Zeilen von Norden nach Süden.
+            row.Clear();int middle=z*100+50;  // ↳ Die Zeilenmitte liegt 50 cm vom Rand entfernt.
+            for(int i=0;i<ring.Length;i++){  // ↳ Prüft den Höhenbereich jeder Kante einmal pro Zeile.
+                var edge=new InkEdge(ring[i],ring[(i+1)%ring.Length]);  // ↳ Bezieht die abschließende Strecke mit ein.
+                if(edge.Top<middle+50&&edge.Bottom>middle-50)row.Add(edge);  // ↳ Eine Kante auf dem Zeilenrand besitzt dort keine Fläche.
+            }  // ↳ Ende der Zeilenauswahl.
+            for(int x=left;x<left+Width;x++){  // ↳ Prüft alle Meter im Begrenzungsrechteck.
+                Cell centre=new(x*100+50,middle);bool inside=false;  // ↳ Die Mittelpunktprobe erkennt vollständig überdeckte Meter.
+                foreach(var e in row){  // ↳ Eine Kante kann den offenen Meter auch ganz knapp an einer Ecke schneiden.
+                    long side=e.Side(centre);  // ↳ Misst den seitlichen Abstand im Maßstab der Kantenlänge.
+                    if(e.Left<centre.X+50&&e.Right>centre.X-50&&Math.Abs(side)<50L*(Math.Abs(e.B.X-e.A.X)+Math.Abs(e.B.Z-e.A.Z))){  // ↳ Strenge Trennachsenprüfung lässt reine Tangenten frei.
+                        inside=true;break;  // ↳ Ein Randstück im Inneren garantiert eine positive Fläche.
+                    }  // ↳ Ende des Kantenschnitts.
+                    if((e.A.Z>middle)!=(e.B.Z>middle)&&(side>0)==(e.B.Z>e.A.Z))inside=!inside;  // ↳ Zählt Strahlschnitte nach Osten ohne doppelte Ecktreffer.
+                }  // ↳ Ende der Mittelpunktprobe.
+                if(inside)cells.Add(new(x,z));  // ↳ Speichert jeden belegten Meter genau einmal.
+            }  // ↳ Ende der Meterzeile.
+        }  // ↳ Ende der Bodenbelegung.
+    }  // ↳ Ende der exakten Schnittprüfung.
 
     public bool Contains(float x,float z){  // ↳ Definiert Contains mit Rückgabetyp bool
         bool inside=false;  // ↳ Initialisiert inside mit false

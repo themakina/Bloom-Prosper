@@ -29,24 +29,25 @@ public partial class Main  // ↳ Definiert die Klasse Main
     internal bool LaneTool=>Tool=="build"&&Moving==0&&Plan is "fence" or "path";  // ↳ LaneTool liefert Tool=="build"&&Moving==0&&Plan is "fence"…
     internal bool Radial=>LaneTool&&Plan=="path"&&Trace==TraceMode.Radius;  // ↳ Aktiviert Kreisgeometrie nur für den gewählten Wegmodus.
     internal bool FreeStraight=true;  // ↳ Neue gerade Wege beginnen am tatsächlichen Mauspunkt.
-    internal bool StraightPath=>LaneTool&&Plan=="path"&&Trace==TraceMode.Straight;  // ↳ Der Zaun behält seine festen Segmente.
-    internal bool PrecisePath=>Radial||StraightPath&&FreeStraight;  // ↳ Gerade und Radius teilen die Eingabe auf einen Zentimeter.
-    internal void AlignPath(bool freeLine){  // ↳ Schaltet die Vorschau um, ohne einen vorhandenen Entwurf zu löschen.
-        FreeStraight=freeLine;NoteTime=0;UpdateDraft();  // ↳ Fläche und Preis reagieren sofort auf den Wechsel.
-    }  // ↳ Ende der Ausrichtungswahl.
+    internal bool StraightPath=>LaneTool&&Trace==TraceMode.Straight;  // ↳ Gerade Linien sind für Wege und Zäune verfügbar.
+    internal bool PrecisePath=>Radial||LaneTool&&FreeStraight;  // ↳ Das Raster bleibt für jede nicht kreisförmige Strecke wählbar.
+    internal void AlignPath(bool freeLine){  // ↳ Wechselt die Ausrichtung ohne Kauf.
+        if(FreeStraight==freeLine||!StraightPath&&(Draft!=null||Chord!=null||Drag!=null))return;  // ↳ Verhindert eine Umdeutung gespeicherter Zentimeter als Meter.
+        redo=null;ClearPoints();  // ↳ Übernimmt keine Bearbeitungsschritte aus dem anderen Raster.
+        FreeStraight=freeLine;NoteTime=0;UpdateDraft();  // ↳ Erhält bei Geraden die frei gesetzten Enden.
+    }  // ↳ Ende der Rasterwahl.
     internal int BendRadius=6;  // ↳ Ein neuer Bogen erhält sechs Meter Radius.
     internal bool ReverseBend;  // ↳ Ergänzt ConfirmStroke um internal bool ReverseBend;
     internal CircularWalk? ArcPreview;  // ↳ Verbindet Preisangabe und sichtbare Vorschau mit einem einzigen Bogen.
     PathEnds? bendEnds;  // ↳ Der Entwurf behält beide Mauspunkte bis zum Bau oder Abbruch.
     PathEnds? FineEnds=>Radial&&bendEnds is {Start.X:50,Start.Z:50,End.X:50,End.Z:50}?null:  // ↳ Kreiswege zwischen zwei Feldmitten nutzen das bestehende Speicherformat.
         StraightPath&&FreeStraight?bendEnds??new PathEnds(new(50,50),new(50,50)):bendEnds;  // ↳ Ein übernommener Rasterweg kann auf freie Feldmitten umgestellt werden.
-    CircularWalk? ArcFor(List<Cell> points)=>PrecisePath?new(points[0],points[^1],Radial?BendRadius:0,PathWidth,Radial&&ReverseBend){Ends=FineEnds}:null;  // ↳ Vorschau und Bestellung nehmen denselben geraden oder gebogenen Verlauf.
     internal void FlipBend(){  // ↳ Definiert die Aktion FlipBend.
         ReverseBend=!ReverseBend;NoteTime=0;UpdateDraft();  // ↳ Setzt ReverseBend auf !ReverseBend;NoteTime=0;UpdateDraf…
     }  // ↳ Ende von FlipBend
     internal bool Drawing=>LaneTool||Tool is "hoe" or "mowbrush";  // ↳ Drawing liefert LaneTool||Tool is "hoe" or "mowbrush"
     internal bool FineBed=>Tool=="hoe"&&Layout==PlotStyle.FinePaint;  // ↳ Ein feiner Entwurf verwendet durchgehend Zehntelmeter.
-    internal bool PaintBed=>Tool=="hoe"&&Layout is PlotStyle.Paint or PlotStyle.FinePaint;  // ↳ Beide Pinsel erlauben getrennte Striche und Korrekturen.
+    internal bool PaintBed=>Tool=="hoe"&&Layout is PlotStyle.Paint or PlotStyle.FinePaint or PlotStyle.InkBed;  // ↳ Beide Pinsel erlauben getrennte Striche und Korrekturen.
     internal int FineRadius {get;private set;}  // ↳ Radius in Zehntelmetern, unabhängig von der Mähbreite.
     internal Cell? FineHover {get;private set;}  // ↳ Der genaue Zielpunkt innerhalb der normalen Meterzelle.
     internal IReadOnlyList<Cell> FinePreview {get;private set;}=[];  // ↳ Auch zu kleine Inseln bleiben bis zur Korrektur sichtbar.
@@ -59,10 +60,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
         return FieldBrush.Metre(pixel);  // ↳ Die übrige Bedienung behält ihre Weltkoordinaten.
     }  // ↳ Ende der Zielbestimmung.
     internal void StartFineBed(){  // ↳ Eröffnet eine neue Erdfläche aus dem Geländefenster.
-        SwitchTool("hoe");SetFineBed(true);  // ↳ Dieselbe Freigabe und derselbe Auftrag wie unter Beete.
+        SwitchTool("hoe");  // ↳ Die Erde lässt sich frei malen oder ausdrücklich im Raster anlegen.
     }  // ↳ Ende des Direkteinstiegs.
     internal void SetFineBed(bool value){  // ↳ Verhindert eine Umdeutung von Meterpunkten als kleine Pixel.
-        if(!PaintBed||Drag!=null||Draft!=null||value==FineBed)return;  // ↳ Einen laufenden Entwurf immer erhalten.
+        if(!PaintBed||Drag!=null||Draft!=null||(!InkBed&&value==FineBed))return;  // ↳ Einen laufenden Entwurf immer erhalten.
         ResetDrawing();Layout=value?PlotStyle.FinePaint:PlotStyle.Paint;  // ↳ Auch eine alte Rücknahme darf keine Einheiten mischen.
         Eraser=false;FineRadius=0;NoteTime=0;UpdateDraft();  // ↳ Mit der feinsten Spitze anfangen.
     }  // ↳ Ende der Rasterwahl.
@@ -91,7 +92,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
     }  // ↳ Ende von ToggleEraser
     void AbortBrush(){  // ↳ Deklariert void AbortBrush
         pressWorld=false;Drag=null;interrupted=eraseStroke=false;  // ↳ Setzt pressWorld auf false;Drag=null;interrupted=eraseS…
-        samples.Clear();freshPaint.Clear();UpdateDraft();  // ↳ Ruft samples.Clear auf.
+        samples.Clear();freshPaint.Clear();ClearInk();UpdateDraft();  // ↳ Ruft samples.Clear auf.
         Tell("Strich verworfen. Lass die Taste auf der Wiese los.");  // ↳ Ruft Tell auf.
     }  // ↳ Ende von AbortBrush
     internal (Cell a,Cell b)? Chord;  // ↳ Legt Chord vom Typ (Cell a,Cell b)? an
@@ -114,6 +115,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
 
     internal void ResetDrawing()  // ↳ Definiert die Aktion ResetDrawing
     {  // ↳ Beginn von ResetDrawing
+        ClearInk();InkCursor=null;ResetLanes();  // ↳ Ein neuer Entwurf übernimmt keine Zeigerpunkte.
         ForeignBed=false;FineHover=null;FinePreview=[];earthTrail=null;  // ↳ Bei einem Werkzeugwechsel bleiben keine Restpunkte zurück.
         ClearPoints();ErasePhase=ShiftPhase=false;Draft=null;redo=null;Anchor=null;  // ↳ Ruft ClearPoints auf
         interrupted=eraseStroke=false;freshPaint.Clear();samples.Clear();Chord=null;Drag=null;pressWorld=false;  // ↳ Setzt interrupted auf eraseStroke=false;freshPaint.Clear…
@@ -156,7 +158,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
     }  // ↳ Ende der Geländeauswahl.
     IEnumerable<Cell> Stamp(Cell centre)=>FineBed?FieldBrush.FineDisc(centre,FineRadius):FieldBrush.Disc(centre,BrushRadius);  // ↳ Vorschau und Markierung nutzen dieselbe Spitze.
     void Sample(Cell? p,bool blocked){  // ↳ Ausschließlich echte Eingabeereignisse ändern den Strich.
-        if(!pressWorld)return;  // ↳ Überfahren allein malt nicht.
+        if(!pressWorld)return;
+        if(PrecisePath){TrackLane(blocked);return;}  // ↳ Die Strecke behält ihre genaue Lage und alle Zwischenpunkte.
+        if(InkBed){TrackInk(blocked);return;}  // ↳ Die freie Spitze folgt der Hand im Weltmaßstab.
         if(Tool=="terrain"&&EarthRadius>0){  // ↳ Der Geländepinsel folgt der Maus, das Rechteck bleibt unverändert.
             if(blocked||p==null){interrupted=true;return;}  // ↳ Niemals verdeckte Höhenänderungen beauftragen.
             if(samples.Count<=EarthPlan.MaxStroke&&(samples.Count==0||samples[^1]!=p.Value)){samples.Add(p.Value);earthTrail=null;}  // ↳ Begrenzt auch lange Rückwege.
@@ -235,7 +239,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
             else ResetDrawing();  // ↳ Führt den Alternativzweig aus
             Tell("Zeichne innerhalb der Karte und außerhalb der Fenster.");return;  // ↳ Ruft Tell auf
         }  // ↳ Ende von Bedingung interrupted
+        if(InkBed){FinishInk();return;}  // ↳ Den letzten Punkt und die angezeigte Form gemeinsam übernehmen.
         if(Brush){FinishBrush(end);return;}  // ↳ Führt den Zweig aus, wenn Brush
+        if(LaneTool&&FinishLane(start,end))return;  // ↳ Schließt den freien Verlauf vor einer möglichen Rasterberechnung ab.
         if(LaneTool&&Trace==TraceMode.Curve&&Chord==null&&start!=end){  // ↳ Führt den Zweig aus, wenn LaneTool&&Trace==TraceMode.Curve&&Chord=…
             ResetDrawing();Chord=(start,end);NoteTime=0;return;  // ↳ Ruft ResetDrawing auf
         }  // ↳ Ende von Bedingung LaneTool&&Trace==TraceMode…
@@ -247,6 +253,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(Nodes&&ShapeError!=""){  // ↳ Führt den Zweig aus, wenn Nodes&&ShapeError!=""
             ArcPreview=null;lastStroke=null;BedPreview=null;RoadPreview=[];RoadHint=ShapeError;RoadOK=false;return;  // ↳ Setzt ArcPreview auf null;lastStroke=null;BedPreview=nu…
         }  // ↳ Ende von Bedingung Nodes&&ShapeError!=""
+        if(InkBed){PreviewInk();return;}  // ↳ Die Vorschau misst genau den später gespeicherten Umriss.
         if(FineBed&&Draft==null&&Drag==null){  // ↳ Vor dem ersten Strich nur die Spitze zeigen, keine gesperrte Scheinfläche.
             FinePreview=[];BedPreview=null;lastStroke=null;ForeignBed=false;return;  // ↳ Die Mindestgröße erst ab dem ersten gemalten Pixel prüfen.
         }  // ↳ Ende der freien Zielsuche.
@@ -260,7 +267,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         int people=0;  // ↳ Initialisiert people mit 0
         if(LaneTool&&Plan=="fence")  // ↳ Führt den Zweig aus, wenn LaneTool&&Plan=="fence"
             foreach(var a in V.S.People)people=HashCode.Combine(people,a.At,a.Next);  // ↳ Verarbeitet jedes a aus V.S.People
-        var key=(here,V.Revision,samples.Count,PathWidth,V.F.Money,V.Player.Jobs.Count+V.Helper.Jobs.Count,PlanTurn,people);  // ↳ Initialisiert key mit (here,V.Revision,samples.Count,PathWidth,V…
+        var cursorKey=PrecisePath&&Draft==null?InkCursor??here:here;  // ↳ Prüft die Vorschau bereits bei Bewegung innerhalb einer Meterzelle erneut.
+        var key=(cursorKey,V.Revision,samples.Count,PathWidth,V.F.Money,V.Player.Jobs.Count+V.Helper.Jobs.Count,PlanTurn,people);  // ↳ Initialisiert key mit (here,V.Revision,samples.Count,PathWidth,V…
         if(key==lastStroke)return;  // ↳ Beendet den Aufruf, falls key==lastStroke
         lastStroke=key;  // ↳ Setzt lastStroke auf key
         if(interrupted&&!RoundBrush){ArcPreview=null;BedPreview=null;RoadPreview=[];Spared=[];RoadHint="Zeichenfläche verlassen. Ziehe die Strecke neu.";RoadOK=false;return;}  // ↳ Nur zusammenhängende Linien erfordern einen Neustart.
@@ -277,11 +285,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
             ForeignBed=(PaintBed||Layout==PlotStyle.Rectangle)&&BedPreview is {Ready.Count:0,Skipped.Count:>0}&&path.Count>0&&path.TrueForAll(p=>V.Land(FineBed?FieldBrush.Metre(p):p)?.Owner!=0);  // ↳ Eigentum bleibt an ganze Bodenmeter gebunden.
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung Tool=="hoe"
-        ArcPreview=ArcFor(Points(here));  // ↳ Setzt ArcPreview auf Radial?ArcFor(Points(here)):null;
-        RoadPreview=ArcPreview?.Layout().Tiles.Keys.ToList()??ProposedLine(here);  // ↳ Setzt RoadPreview auf ArcPreview?.Layout().Tiles.Keys.To…
+        ArcPreview=ArcFor(LanePoints?LaneDraft(here):Points(here));  // ↳ Liest freie Spuren in Zentimetern und ältere Entwürfe im Raster.
+        RoadPreview=ArcPreview==null?ProposedLine(here):Plan=="fence"?FenceTrace.For(ArcPreview).Cells.ToList():ArcPreview.Layout().Tiles.Keys.ToList();  // ↳ Zeigt dieselben belegten Abschnitte wie der Auftrag.
         var test=V.CheckLine(Plan,RoadPreview,PlanTurn,Plan=="path"&&Pavers,ArcPreview);  // ↳ Ermittelt test für PreviewStroke.
         RoadOK=test.Ok;  // ↳ Setzt RoadOK auf test.Ok;
-        RoadHint=RoadOK&&ArcPreview!=null?$"{ArcPreview.Layout().Length:0.0} m lang · {test.Message}":test.Message;  // ↳ Setzt RoadHint auf RoadOK&&ArcPreview!=null?$"{ArcPre…
+        RoadHint=RoadOK&&ArcPreview!=null?$"{ArcPreview.Layout().Length:0.##} m lang · {test.Message}":test.Message;  // ↳ Setzt RoadHint auf RoadOK&&ArcPreview!=null?$"{ArcPre…
     }  // ↳ Ende von PreviewStroke
 }  // ↳ Ende von Main
 
@@ -293,12 +301,13 @@ public partial class Main  // ↳ Definiert die Klasse Main
     internal Blueprint? ActivePhase(){  // ↳ Definiert ActivePhase mit Rückgabetyp Blueprint?
         if(!CanPlan||ShapeError!="")return null;  // ↳ Liefert null, falls !CanPlan||ShapeError!=""
         if(Tool=="hoe"&&Draft!=null)return new("bed",Draft.ToArray(),(int)Layout,Direction:PlanTurn,Align:Aligned,RowGap:RowGap,BedGap:BedGap,Across:Across){Raised=RaisedBeds};  // ↳ Liefert eine neue Instanz mit ("bed",Draft.ToArray(),(int)Layout…, falls Tool=="hoe"&&Draft!=null
-        if(LaneTool&&Draft!=null){  // ↳ Prüft die Bedingung (LaneTool&&Draft!=null)
-            if(PrecisePath&&!ArcFor(Draft)!.Layout().Inside)return null;  // ↳ Prüft die Bedingung (Radial&&!ArcFor(Draft)!.Layout().Inside)return…
-            return new(Plan,Draft.ToArray(),(int)Trace,PlanTurn,Plan=="path"?PathWidth:1,Plan=="path"&&Pavers){  // ↳ Liefert new(Plan,Draft.ToArray(),(int)Trace,PlanTurn,Pla…
-                Radius=Radial?BendRadius:0,ReverseBend=Radial&&ReverseBend,Ends=PrecisePath?FineEnds:null  // ↳ Speichert beide Endpunkte bei freier Lage.
-            };  // ↳ Ende von PreviewStroke
-        }  // ↳ Ende von PreviewStroke
+        if(LaneTool&&Draft!=null){  // ↳ Merkt ausschließlich den aktuellen Entwurf vor.
+            var arc=ArcFor(Draft);  // ↳ Übernimmt die bereits sichtbare Geometrie.
+            if(arc!=null&&(arc.Problem!=""||!arc.Layout().Inside))return null;  // ↳ Lässt ungültige Spuren zur Korrektur offen.
+            return new(Plan,arc==null?Draft.ToArray():[arc.Start,arc.End],(int)Trace,PlanTurn,LaneWidth,Plan=="path"&&Pavers){  // ↳ Speichert bei freien Linien nur zwei Ankerzellen.
+                Radius=Radial?BendRadius:0,ReverseBend=Radial&&ReverseBend,Ends=arc?.Ends,Bend=arc?.Bend,Ink=arc?.Ink  // ↳ Hält die präzisen Steuerpunkte unabhängig vom Raster fest.
+            };  // ↳ Ende der Streckenvorlage.
+        }  // ↳ Ende der vorgemerkten Linie.
         if(!Drawing&&Anchor is Cell at)return new(Plan,[at],Direction:PlanTurn,Modules:Plan is "shed" or "pond"?Bays:1){Cultivar=Plan=="apple"?Sapling:null,Skew=Site.Rotatable(Plan)?Fine:0,Pivot=FreeLocation?Pivot:null,ExtraRows=Plan=="shed"?DepthRows-1:0};  // ↳ Prüft die Bedingung (!Drawing&&Anchor is Cell at)return…
         return null;  // ↳ Liefert null
     }  // ↳ Ende von ActivePhase
@@ -311,11 +320,13 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(!b.Valid)return;  // ↳ Beendet den Aufruf, falls !b.Valid
         SwitchTool(b.Beds?"hoe":"build");  // ↳ Ruft SwitchTool mit b.Beds?"hoe":"build" auf
         ResetDrawing();PlanTurn=b.Direction;bendEnds=b.Ends;  // ↳ Ruft die genaue Lage der Vorlage auf.
-        if(b.Kind=="path"&&b.Style==0)FreeStraight=b.Ends!=null;  // ↳ Bestehende Rastervorlagen behalten Länge und Preis.
+        if(b.Lane&&b.Style!=Blueprint.CircleStyle)FreeStraight=b.Ends!=null;  // ↳ Ältere Kurven und Punktfolgen öffnen sich im gespeicherten Raster.
         if(b.Beds){Layout=(PlotStyle)b.Style;Aligned=b.Align;RowGap=b.RowGap;BedGap=b.BedGap;Across=b.Across;RaisedBeds=b.Raised;}  // ↳ Führt den Zweig aus, wenn b.Beds
         else{Plan=b.Kind;Sapling=b.Cultivar;Trace=(TraceMode)b.Style;BendRadius=b.Radius>0?b.Radius:6;ReverseBend=b.ReverseBend;Pavers=b.Paved;PathWidth=b.Width;Bays=b.Modules;Fine=b.Skew;Pivot=b.Pivot;DepthRows=1+b.ExtraRows;}  // ↳ Verarbeitet den übrigen Fall.
         if(b.Beds||b.Lane){  // ↳ Führt den Zweig aus, wenn b.Beds||b.Lane
             Draft=b.Points.ToList();  // ↳ Setzt Draft auf eine Liste aus b.Points
+            if(b.Ink is {} ink)Draft=ink.Points.ToList();  // ↳ Öffnet die gesamte Spur ohne erneute Glättung.
+            if(b.Bend is {} bend&&b.Ends is {} ends)Draft=[Cm(b.Points[0],ends.Start),Cm(bend.Cell,bend.Point),Cm(b.Points[1],ends.End)];  // ↳ Stellt die freie Kurve einschließlich Kontrollpunkt wieder her.
             if(b.Beds&&Layout==PlotStyle.Stroke){  // ↳ Führt den Zweig aus, wenn b.Beds&&Layout==PlotStyle.Stroke
                 Draft=Shapes.Beds(Draft,Layout,Aligned,RowGap,BedGap,Across);  // ↳ Setzt Draft auf Shapes.Beds(Draft,Layout,Aligned,RowGap…
                 Layout=PlotStyle.Marks;  // ↳ Setzt Layout auf PlotStyle.Marks
@@ -324,7 +335,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende von Bedingung b.Beds||b.Lane
         else Anchor=b.Anchor;  // ↳ Bauvorlagen verwenden Meterkoordinaten.
         if(focus){  // ↳ Führt den Zweig aus, wenn focus
-            var positions=FineBed?b.Points.Select(FieldBrush.Metre).ToArray():b.Points;  // ↳ Kamera und Hof verwenden Weltmeter.
+            var positions=LanePoints&&Draft!=null?Draft.Select(c=>Exact(c).Cell).ToArray():  // ↳ Erfasst beim Fokussieren auch seitliche Kurven und Zwischenpunkte.
+                InkBed?b.Points.Where(p=>p!=FieldBrush.Break).Select(p=>FinePoint.Split(p.X,p.Z).Cell).ToArray():  // ↳ Trennzeichen zählen nicht zur Kameraausrichtung.
+                FineBed?b.Points.Select(FieldBrush.Metre).ToArray():b.Points;  // ↳ Kamera und Hof verwenden Weltmeter.
             float left=positions.Min(p=>p.X),right=positions.Max(p=>p.X);  // ↳ Horizontale Ausdehnung.
             float top=positions.Min(p=>p.Z),bottom=positions.Max(p=>p.Z);  // ↳ Vertikale Ausdehnung.
             World.Focus(new((left+right+1)*.5f,0,(top+bottom+1)*.5f),Math.Clamp(18+Math.Max(right-left,bottom-top)*2.1f,20,110));  // ↳ Ruft World.Focus auf

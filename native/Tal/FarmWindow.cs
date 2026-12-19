@@ -83,7 +83,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Button(889,222,70,37,"›",()=>farmPage++,  // ↳ Bietet „›“ als Aktion an
                 blocked:(farmPage<last)?null:"Es gibt keine weiteren Einträge.");  // ↳ Übergibt (farmPage<last)?null:"Es gibt keine…
         }  // ↳ Ende von Bedingung last>0
-        void Plan(string k){App.SwitchTool("build");App.Plan=k;App.Bays=App.DepthRows=1;}  // ↳ Definiert die lokale Funktion Plan
+        void Plan(string k){App.StartBuilding(k);App.Bays=App.DepthRows=1;}  // ↳ Definiert die lokale Funktion Plan
         if(sites.Count==0){  // ↳ Führt den Zweig aus, wenn sites.Count==0
             void Intro(string key,int y,string text){  // ↳ Definiert die lokale Funktion Intro
                 var spec=Spec.All[key];  // ↳ Initialisiert spec mit Spec.All[key]

@@ -46,6 +46,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Must(Ui.FocusName==label,"Nicht über Tab erreichbar · "+label);  // ↳ Kein direkter Zugriff darf einen unerreichbaren Knopf verdecken.
         }  // ↳ Ende der Tastaturwahl.
         Hit("Einstieg zeigen");yield return 0;Hit("Beete");yield return 0;  // ↳ Aktiviert den Lernweg und die Beetzeichnung.
+        Hit("Meterpinsel");yield return 0;  // ↳ Prüft die fremde Auswahl wie bisher mit einem ganzen Bodenmeter.
         World.Focus(new(13,0,1),20);World.Yaw=.62f;World.Pitch=.87f;World.Camera(V,0,true);yield return 0;  // ↳ Zeigt fremden Grund mit gedrehter Kamera.
         Plot(14,0);yield return 0;yield return 0;targets+=Ui.AuditFaces();Shot("fokus-wiese");  // ↳ Prüft den Rückweg direkt über der Werkzeugleiste.
         void CheckBubble(){  // ↳ Der goldene Lernhinweis ist selbst keine Taste und entgeht dadurch der üblichen Trefferprüfung.
@@ -146,6 +147,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         NoteTime=0;yield return 0;yield return 0;  // ↳ Setzt NoteTime auf 0
         Hit("Nächster Schritt");yield return 0;yield return 0;  // ↳ Löst „Nächster Schritt“ im Test aus
         Must(Tool=="hoe"&&Draft==null&&!V.Busy&&V.F.Money==32&&V.F.Tiles.Count==0,"Der Einstieg wählt nur das Werkzeug");  // ↳ Prüft „Der Einstieg wählt nur das Werkzeug“
+        Hit("Meterpinsel");yield return 0;  // ↳ Behält die bisherige Beetgröße für die anschließende Bewässerungsprobe.
         Tap(grass);yield return 0;yield return 0;  // ↳ Ruft Tap mit grass auf
         Hit("Beete anlegen");yield return 0;  // ↳ Löst „Beete anlegen“ im Test aus
         Must(V.Busy&&V.F.Tiles.Count==0,"Beet bestätigt");  // ↳ Prüft „Beet bestätigt“
@@ -200,6 +202,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Open("");yield return 0;yield return 0;  // ↳ Ruft Open mit "" auf
         var second=V.BedSpot() ?? throw new InvalidOperationException("Keine zweite freie Wiese am Haus");  // ↳ Initialisiert second mit V.BedSpot() oder ersatzweise throw new InvalidOpe…
         Hit("Beete");yield return 0;yield return 0;  // ↳ Löst „Beete“ im Test aus
+        Hit("Meterpinsel");yield return 0;  // ↳ Bereitet das zweite Beet mit derselben Größe vor.
         Tap(OnScreen(new(second.X+1,0,second.Z+1)));yield return 0;yield return 0;  // ↳ Ruft Tap auf
         Hit("Beete anlegen");yield return 0;  // ↳ Löst „Beete anlegen“ im Test aus
         Open("");NoteTime=0;yield return 0;yield return 0;  // ↳ Ruft Open mit "" auf
@@ -275,6 +278,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.Build("path",new(2,0)).Ok,"Kiesweg für die Pinselprobe");  // ↳ Legt ein belegtes Feld mitten in die spätere Spur.
         World.Focus(new(2,0,1),20);World.Pitch=.87f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Hält beide Inseln außerhalb der Menüflächen.
         Hit("Beete");yield return 0;yield return 0;  // ↳ Öffnet den Pinsel auf dem unbestellten Hof.
+        Hit("Meterpinsel");yield return 0;  // ↳ Prüft ganze Felder am Kiesweg und die bisherige Radiererführung.
         var money=V.F.Money;  // ↳ Der Weg ist bezahlt und alle folgenden Entwürfe müssen kostenlos bleiben.
         void Blocked(int ready){  // ↳ Die Sperre gilt auch dann, wenn eine getrennte Insel frei wäre.
             Must(BedPreview is {Skipped.Count:1} plan&&plan.Ready.Count==ready&&Ui.Locked("Beete anlegen")&&  // ↳ Vergleicht tatsächliche Inseln und gesperrte Bestätigung.
@@ -312,6 +316,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var meadow=V.BedSpot()??throw new InvalidOperationException("Eigene Wiese für die Rückkehr fehlt");  // ↳ Verwendet dieselbe Erreichbarkeitsprüfung wie der Lernweg.
         foreach(string shape in new[]{"Rechteck","Pinsel"}){  // ↳ Führt beide Werkzeuge von der Nachbarparzelle zurück zum Hof.
             Hit(shape);yield return 0;  // ↳ Behält das gewählte Werkzeug bis zum nächsten gültigen Entwurf.
+            if(shape=="Pinsel"){Hit("Meterpinsel");yield return 0;}  // ↳ Prüft die Grundstücksgrenze an ganzen Metern.
             World.Focus(new(13,0,1),20);World.Yaw=.62f;World.Camera(V,0,true);yield return 0;  // ↳ Blickt mit gedrehter Kamera auf die Grundstücksgrenze.
             if(PaintBed){  // ↳ Ein Strich über die Grenze muss sich weiterhin ausbessern lassen.
                 SketchInput(new(11,0),new(14,0));yield return 0;yield return 0;  // ↳ Der erste Meter des zusammenhängenden Strichs gehört zum eigenen Hof.

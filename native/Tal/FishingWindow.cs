@@ -83,7 +83,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T("Eigene Fischzucht",198,694,353,20,Ink,false,true);  // ↳ Zeichnet den Text „Eigene Fischzucht“
             T("Ohne Tageskarte und Fanglimit",198,726,330,17,Green);  // ↳ Zeichnet den Text „Ohne Tageskarte und Fanglimit“
             Button(534,684,304,58,"Teich ab 82,50 € planen",()=>{  // ↳ Bietet „Teich ab 82,50 € planen“ als Aktion an
-                App.SwitchTool("build");App.Plan="pond";App.Bays=App.DepthRows=1;  // ↳ Ruft App.SwitchTool mit "build" auf
+                App.StartBuilding("pond");App.Bays=App.DepthRows=1;  // ↳ Startet die Planung mit der für das Objekt passenden Platzierung.
             },control:"Eigener Teich");  // ↳ Ende von anonyme Funktion
         }else{  // ↳ Ende von Bedingung lake
             T(pool.Reeds?"Ufer bepflanzt   ·   geringerer Pflegebedarf":"Naturteich   ·   dichter Besatz belastet das Wasser",199,684,633,17,Green);  // ↳ Ruft T auf

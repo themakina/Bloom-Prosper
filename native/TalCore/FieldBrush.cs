@@ -6,6 +6,36 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu.
 // neu. Es gibt weder eine Verbindung zum letzten Zug noch ein gefülltes Rechteck.
 public static class FieldBrush  // ↳ Berechnet Strich, Teilflächen und Außenkanten ohne den Hof zu ändern.
 {  // ↳ Beginn von FieldBrush
+    public const int InkLimit=4096,ContourLimit=2048;  // ↳ Begrenzt die gesamte Vorlage und jede einzelne Außenkontur.
+    public static readonly Cell Break=new(int.MinValue,int.MinValue);  // ↳ Trennt Inseln außerhalb jedes gültigen Koordinatenbereichs.
+    public static IEnumerable<Cell[]> Contours(IReadOnlyList<Cell> points){  // ↳ Liefert die gezeichnete Reihenfolge ohne künstliche Verbindungslinien.
+        int first=0;  // ↳ Merkt den Beginn der nächsten Insel.
+        for(int i=0;i<=points.Count;i++){  // ↳ Auch das Ende der Vorlage beendet die letzte Kontur.
+            if(i<points.Count&&points[i]!=Break)continue;  // ↳ Die übrigen Einträge sind Randpunkte.
+            var ring=new Cell[i-first];  // ↳ Leere Inseln bleiben für die Prüfung fehlerhafter Trenner sichtbar.
+            for(int j=0;j<ring.Length;j++)ring[j]=points[first+j];  // ↳ Kopiert nur die Punkte dieser Insel.
+            yield return ring;  // ↳ Übergibt den geschlossenen Umriss ohne doppelten Anfangspunkt.
+            first=i+1;  // ↳ Überspringt genau den Trenner.
+        }  // ↳ Ende der Aufteilung.
+    }  // ↳ Ende des Konturlesers.
+
+    public static bool ValidContours(Cell[] points)=>points!=null&&InkForms(points).Hint=="";  // ↳ Prüft Vorlagen unabhängig von Grundstücken und aktuellen Aufträgen.
+    internal static BedDraft InkForms(IReadOnlyList<Cell> points){  // ↳ Baut Vorschau und gespeicherte Vorlagen mit derselben Geometrie auf.
+        if(points.Count==0)return new([],[],"Zeichne mit der linken Maustaste ein Beet.");  // ↳ Kein Auftrag ohne Umriss.
+        if(points.Count>InkLimit)return new([],[],"Teile die Zeichnung auf. Ein Entwurf fasst höchstens 4.096 Punkte.");  // ↳ Zählt auch die Trenner zwischen Beeten.
+        List<BedOutline> forms=[];  // ↳ Hält jede zusammenhängende Kontur einzeln fest.
+        HashSet<Cell> occupied=[];  // ↳ Ein Bodenmeter kann nur zu einem Beet gehören.
+        string hint="";  // ↳ Bewahrt den ersten Sperrgrund für die Bedienung.
+        foreach(var ring in Contours(points)){  // ↳ Prüft auch die letzte und jede leere Insel.
+            if(forms.Count>=Valley.WorkLimit)return new([],[],"Zeichne weniger einzelne Beete.");  // ↳ Vermeidet mehr Geometrie als ein Hof gleichzeitig beauftragen kann.
+            var form=new BedOutline(PlotStyle.InkBed,ring);  // ↳ Ermittelt die Fläche aus den tatsächlichen Zentimeterecken.
+            if(form.Cells.Count==0)return new([],[],form.Problem);  // ↳ Unbrauchbare oder gekreuzte Umrisse dürfen nicht gezeichnet oder gebucht werden.
+            if(hint==""&&form.Problem!="")hint=form.Problem;  // ↳ Zeigt bei kleinen Inseln schon die gemessene Fläche an.
+            if(hint==""&&form.Cells.Any(c=>!occupied.Add(c)))hint="Zwei Beete teilen einen Bodenmeter. Verbinde die Spuren oder lasse mehr Abstand.";  // ↳ Sperrt auch getrennte Inseln im selben Meter.
+            forms.Add(form);  // ↳ Behält die sichtbaren Konturen auch bei einer gesperrten Bestätigung.
+        }  // ↳ Ende der geometrischen Prüfung.
+        return new([],hint==""?[]:forms.Select(b=>b.Anchor).ToList(),hint){Painted=forms.ToArray()};  // ↳ Bei einem Fehler gilt die Sperre für den vollständigen Entwurf.
+    }  // ↳ Ende der Konturprüfung.
     public const int Limit=4;  // ↳ Begrenzt den Durchmesser auf neun Wiesenmeter.
     public const int FineScale=10,FineLimit=4096,MinFinePixels=FineScale*FineScale/2;  // ↳ Teilt jeden Meter in zehn Schritte und begrenzt die gespeicherte Pixelzahl.
     public static Cell Metre(Cell pixel)=>new((int)Math.Floor(pixel.X/(double)FineScale),(int)Math.Floor(pixel.Z/(double)FineScale));  // ↳ Ordnet auch negative Pixel dem darunterliegenden Meter zu.
@@ -124,6 +154,11 @@ public sealed partial class Valley  // ↳ Erweitert den Hof um die gemeinsame P
         var forms=FieldBrush.Beds(marks).Take(WorkLimit+1).ToArray();  // ↳ Ermittelt forms für InspectPaint.
         return InspectPainted(forms);  // ↳ Prüft alle Meterbeete gemeinsam gegen die laufenden Arbeiten.
     }  // ↳ Ende der Meterprüfung.
+
+    public BedDraft InspectInk(IReadOnlyList<Cell> points){  // ↳ Misst zuerst den Umriss und prüft dann den Baugrund jeder Insel.
+        var draft=FieldBrush.InkForms(points);  // ↳ Erhält auch die Fläche eines noch zu kleinen Beets.
+        return draft.Hint==""?InspectPainted(draft.Painted!):draft;  // ↳ Eigentum, Belegung und Erreichbarkeit gelten wie beim Meterpinsel.
+    }  // ↳ Ende der freien Beetvorschau.
 
     public BedDraft InspectFinePaint(IReadOnlyList<Cell> pixels)  // ↳ Prüft die vollständige Pixelspur vor der Vergabe von Aufträgen.
     {  // ↳ Beginn der Feinprüfung.

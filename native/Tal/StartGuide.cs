@@ -114,6 +114,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 if(tool!="hoe")return Press("Beete","Klicke auf „Beete“");  // ↳ Liefert Press("Beete","Klicke auf „Beete“"), falls tool!="hoe"
                 if(MeadowReturn()!=null)return Press("Zur Wiese","Löse die Auswahl und zeige deine Wiese",true);  // ↳ Außerhalb des Hofs führt die Hilfe direkt zu einem zulässigen neuen Versuch.
                 if(App.PaintBed&&App.Drag==null){  // ↳ Erst nach dem Loslassen steht fest, welche Pinselinseln gesperrt sind.
+                    if(App.InkBed&&App.BedPreview is {Painted:{} fields}&&fields.Any(b=>b.Area<.5))  // ↳ Zu wenig gezeichnete Erde braucht mehr Fläche.
+                        return Press("Malen","Male weiter, bis jedes Beet mindestens 0,50 m² groß ist");  // ↳ Der Radierer würde die zu kleine Fläche weiter verkleinern.
                     if(App.Draft!=null&&App.BedPreview is {Skipped.Count:>0})  // ↳ Schon eine gesperrte Insel verhindert den gesamten Auftrag. Der Bauplan nennt den Grund.
                         return Press("Radierer",App.Eraser?"Radiere nur die gesperrten Stellen aus":"Wähle den Radierer für gesperrte Stellen");  // ↳ Erhält freie Striche und überlässt die Korrektur der spielenden Person.
                     if(App.Draft==null&&App.Eraser)return Press("Malen","Wähle Malen für dein Beet");  // ↳ Nach dem letzten gelöschten Punkt würde ein Klick auf die Wiese weiter radieren.
@@ -179,7 +181,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(aim.Kind==AimKind.Bed){  // ↳ Führt den Zweig aus, wenn aim.Kind==AimKind.Bed
             if(V.By(aim.Site) is not {} bed){aim=default;return;}  // ↳ Führt den Zweig aus, wenn V.By(aim.Site) is not {} bed
             Outline(bed,Ochre,.15f+.15f*wave,3.4f);  // ↳ Ruft Outline auf
-        }else Boundary(aim.Spot.X,aim.Spot.Z,App.PaintBed?1:2,App.PaintBed?1:2,Ochre,.14f+.18f*wave,2.8f);  // ↳ Wechselt zum Alternativzweig.
+        }else if(App.InkBed)BrushRing(AimPoint.X,AimPoint.Z,App.InkWidth/200f,0);  // ↳ Im freien Modus zeigt auch die Lernhilfe die runde Pinselspitze.
+        else Boundary(aim.Spot.X,aim.Spot.Z,App.PaintBed?1:2,App.PaintBed?1:2,Ochre,.14f+.18f*wave,2.8f);  // ↳ Wechselt zum Alternativzweig.
         var point=View.OnGround(AimPoint+Vector3.Up*.3f);  // ↳ Initialisiert point mit View.OnGround(AimPoint+Vector3.Up*.3f)
         if(!View.Eye.IsPositionBehind(point)){  // ↳ Führt den Zweig aus, wenn !View.Eye.IsPositionBehind(point)
             var p=View.Eye.UnprojectPosition(point);  // ↳ Initialisiert p mit View.Eye.UnprojectPosition(point)

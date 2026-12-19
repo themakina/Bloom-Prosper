@@ -77,16 +77,27 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 "path"=>new Color("d4c397"),"market"=>new("ac5645"),"pond" or "lake"=>Ice,  // ↳ Für "path" gilt ein neues Objekt vom Typ Color
                 "wood" or "apple"=>new("45672e"),"glass"=>new("d2e5bc"),_=>b.Grows?new("664627"):Milk  // ↳ Für "wood" or "apple" gilt eine neue Instanz mit ("45672e")
             };  // ↳ Ende von Schleife über S.Sites
-            var box=new Rect2(P(b.At.X,b.At.Z),new Vector2(b.W,b.D)*scale);  // ↳ Initialisiert box mit ein neues Objekt vom Typ Rect2
-            if(!limits.Intersects(box))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !limits.Intersects(box)
-            if(b.Kind is "wood" or "apple"){MarkTree(box.GetCenter(),Math.Clamp(scale*(b.Kind=="wood"?2.56f:1.75f),2,13),b.Id);continue;}  // ↳ Führt den Zweig aus, wenn b.Kind is "wood" or "apple"
+            var corner=b.Angled?P(b.X-b.W*.5,b.Z-b.D*.5):P(b.At.X,b.At.Z);  // ↳ Bei freier Lage bezeichnet die Ankerzelle keine Gebäudeecke.
+            var box=new Rect2(corner,new Vector2(b.W,b.D)*scale);  // ↳ Für rechtwinklige Lagen genügt das genaue Rechteck.
+            if(!limits.Intersects(b.Skew==0?box:box.Grow(box.Size.Length()*.5f)))continue;  // ↳ Schräg stehende Gebäude können in den Kartenausschnitt hineinragen.
+            if(b.Kind is "wood" or "apple"){MarkTree(P(b.X,b.Z),Math.Clamp(scale*(b.Kind=="wood"?2.56f:1.75f),2,13),b.Id);continue;}  // ↳ Führt den Zweig aus, wenn b.Kind is "wood" or "apple"
             if(b.Grows&&F.Find(b.Id) is {} bed){  // ↳ Führt den Zweig aus, wenn b.Grows&&F.Find(b.Id) is {} bed
                 if(App.Overlay=="water")tint=V.Game.Wet(bed)?Ice:Warning;  // ↳ Setzt tint auf je nach V.Game.Wet(bed) entweder Ice oder Warning, falls App.Overlay=="water"
                 else if(App.Overlay=="ready")tint=bed.Ready?Ochre:Mint;  // ↳ Sonst gilt die Bedingung App.Overlay=="ready"
                 else if(bed.Crop.Length>0&&b.Kind!="glass")tint=new("435827");  // ↳ Sonst gilt die Bedingung bed.Crop.Length>0&&b.Kind!="glass"
             }  // ↳ Ende von Bedingung b.Grows&&F.Find(b.Id) is {} bed
             if(b.Angled){  // ↳ Führt den Zweig aus, wenn b.Angled
-                foreach(var q in b.Cells())Fill(new(P(q.X,q.Z),Vector2.One*scale),tint);  // ↳ Verarbeitet jedes q aus b.Cells()
+                if(b.Skew==0){Fill(box,tint);continue;}  // ↳ Bei freier Verschiebung bleibt die Größe des Bauwerks erhalten.
+                var shape=b.Shape;  // ↳ Verwendet dieselben Eckpunkte wie die Kollisionsprüfung.
+                Vector2 Corner(double x,double z){var point=shape.World(x,z);return P(point.X,point.Z);}  // ↳ Überträgt den gedrehten Grundriss auf die Karte.
+                double w=b.Width*.5,d=b.Depth*.5;  // ↳ Halbe Seitenlängen vor der Drehung.
+                Vector2[] outline=[Corner(-w,-d),Corner(w,-d),Corner(w,d),Corner(-w,d)];  // ↳ Umlaufende Kontur ohne Meterstufen.
+                if(outline.All(point=>limits.HasPoint(point)))DrawColoredPolygon(outline,tint);  // ↳ Sichtbare Grundrisse benötigen keinen Zuschnitt.
+                else{  // ↳ Begrenzt die Zeichnung auf den Kartenrand.
+                    Vector2[] clip=[limits.Position,new(limits.End.X,limits.Position.Y),limits.End,new(limits.Position.X,limits.End.Y)];  // ↳ Sichtbarer Kartenausschnitt.
+                    foreach(var part in Geometry2D.IntersectPolygons(outline,clip))  // ↳ Zeigt nur den sichtbaren Anteil.
+                        if(part.Length>=3&&Geometry2D.TriangulatePolygon(part).Length>0)DrawColoredPolygon(part,tint);  // ↳ Lässt reine Randkontakte aus.
+                }
                 continue;  // ↳ Wechselt zum nächsten Durchlauf
             }  // ↳ Ende von Bedingung b.Angled
             if(b.Kind!="path")Fill(new(box.Position+Vector2.One,box.Size),new("384526"));  // ↳ Ruft Fill auf, falls b.Kind!="path"

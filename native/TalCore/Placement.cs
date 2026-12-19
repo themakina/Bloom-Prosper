@@ -43,19 +43,21 @@ public readonly partial struct Footprint  // ↳ Vergleicht Grundflächen unabh�
 
 public sealed partial record Site  // ↳ Verbindet die Konturen aus Bauplanung, Wegbau und Garten.
 {  // ↳ Beginn der gemeinsamen Belegungsregeln.
-    public static bool FreePosition(string kind)=>Rotatable(kind)||kind is "lamp" or "pot";  // ↳ Auch Hofleuchten und Pflanzkübel lassen sich frei verschieben.
+    public static bool FreePosition(string kind)=>Rotatable(kind)||kind is "lamp" or "pot" or "apple";  // ↳ Bei Obstbäumen ist nur der Pflanzort frei wählbar. Verwurzelte Bäume bleiben stehen.
     internal const double Passage=.25;  // ↳ Hält für die Figur einen halben Meter Durchgang frei.
-    internal bool Closes(Cell cell)=>Has(cell)&&(Pivot==null||Shape.Contains(cell.X+.5,cell.Z+.5,Passage));  // ↳ Eine freie Ecke im Randfeld kann begehbar bleiben.
-    internal IEnumerable<Cell> Obstacles()=>Pivot==null?Cells():Cells().Where(Closes);  // ↳ Erhält die bisherige Begehbarkeit der alten Rasterobjekte.
+    internal bool Closes(Cell cell)=>Fence!=null?FenceCloses(cell):Has(cell)&&(Pivot==null||Shape.Contains(cell.X+.5,cell.Z+.5,Passage));  // ↳ Eine freie Ecke im Randfeld kann begehbar bleiben.
+    internal IEnumerable<Cell> Obstacles()=>Pivot==null&&Fence==null?Cells():Cells().Where(Closes);  // ↳ Erhält die bisherige Begehbarkeit der alten Rasterobjekte.
     internal bool BlocksEntrance(Site building){  // ↳ Schützt den Laufpunkt und den kurzen Weg von dort zur Tür.
         if(Kind=="path"||!building.Entrance)return false;  // ↳ Wege vor der Tür bleiben möglich.
         var door=building.Door;  // ↳ Nutzt denselben Zielpunkt wie Personal und Spieler.
         if(Closes(door))return true;  // ↳ Der Laufpunkt muss Platz für die Figur lassen.
+        if(Fence!=null)return FenceAcrossDoor(building);  // ↳ Prüft die tatsächliche Zaunlinie vor dem Zugang.
         if(!building.Angled||!building.Solid||!Solid)return false;  // ↳ Eine in der Feldkante sitzende Tür hat keinen zusätzlichen Anlauf.
         var entry=building.Shape.World(building.Outline=="pond"?0:-building.Extension*building.Spec.Width*.5,building.Depth*.5);  // ↳ Ermittelt die Mitte des vorderen Tors am tatsächlichen Grundriss.
         return Shape.Crosses(entry.X,entry.Z,door.X+.5,door.Z+.5);  // ↳ Verhindert eine Wand zwischen der erreichbaren Zelle und der Tür.
     }  // ↳ Ende des Türschutzes.
     internal bool CutsArc(CircularWalk arc,Cell cell){  // ↳ Prüft ausschließlich das an dieser Stelle vorhandene Teilstück des Bogens.
+        if(Fence!=null)return FenceHitsPath(arc,cell);  // ↳ Prüft die Zaunlinie gegen den tatsächlichen Wegbogen.
         if(!Has(cell))return false;  // ↳ Unbeteiligte Felder benötigen keine Polygonprüfung.
         if(!Angled)return true;  // ↳ Ein vollständig belegtes Rasterfeld steht dem Weg im Weg.
         var shape=Shape;  // ↳ Berechnet die Drehachsen einmal für alle Streifen des Wegstücks.
@@ -64,6 +66,8 @@ public sealed partial record Site  // ↳ Verbindet die Konturen aus Bauplanung,
         return false;  // ↳ Alle gebauten Teilstreifen liegen außerhalb des Grundrisses.
     }  // ↳ Ende der Bogenprüfung.
     public bool Intersects(Site other){  // ↳ Dieselbe Regel gilt für Neubau, Versetzen, Eigenbau und das Laden.
+        if(Fence!=null)return FenceIntersects(other);  // ↳ Nutzt den schmalen Verlauf statt der umgebenden Meterzellen.
+        if(other.Fence!=null)return other.FenceIntersects(this);  // ↳ Dasselbe Ergebnis bei umgekehrter Baureihenfolge.
         if(Arc is {} a)return other.CutsArc(a,At);  // ↳ Prüft nur das gebaute Bogenstück, auch nach Teilrückbau.
         if(other.Arc is {} b)return CutsArc(b,other.At);  // ↳ Das Ergebnis ist unabhängig von der Baureihenfolge.
         if(Form is {} left)return other.Angled?other.Shape.Intersects(left.Rim):left.Cells.Any(other.Has);  // ↳ Die freie Bebauung folgt der tatsächlichen Beetkante.

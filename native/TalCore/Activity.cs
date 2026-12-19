@@ -3,7 +3,11 @@ using System.Text.Json.Serialization;  // ↳ Importiert System.Text.Json.Serial
 using static Bloom.Result;  // ↳ Importiert Bloom.Result
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
+public sealed record SaplingSpot(Cell At,FinePoint Pivot);  // ↳ Der Zugang kann bei freier Pflanzung mehr als einen Meter vom Stamm entfernt sein.
+
 public sealed record TaskOrder(string Tool,Cell Goal,int Id=0,string K="",int Q=0,int Units=0,int Buyer=0){  // ↳ Definiert den Datensatz TaskOrder
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public SaplingSpot? TreeSpot {get;init;}  // ↳ Nur freie Pflanzaufträge benötigen einen eigenen Stammort.
+    internal Site SaplingSite(int id)=>new(id,"apple",TreeSpot?.At??Goal.Offset(0,-1),0,0){Cultivar=K==""?null:K,Pivot=TreeSpot?.Pivot};  // ↳ Bei alten Aufträgen liegt der Stamm genau ein Feld nördlich des Zugangs.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public BedOutline? Form {get;init;}  // ↳ Definiert die Eigenschaft Form vom Typ BedOutline?
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool CutBack {get;init;}  // ↳ Definiert die Eigenschaft CutBack vom Typ bool
     internal Site BedSite(int id)=>new(id,"bed",Goal,0,0){Raised=Raised,Form=Form};  // ↳ BedSite liefert eine neue Instanz mit (id,"bed",Goal,0,0)
@@ -460,7 +464,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(j.Tool.StartsWith("fish_",StringComparison.Ordinal))return FinishFishing(j);  // ↳ Liefert FinishFishing(j), falls j.Tool.StartsWith("fish_"…
         if(j.Tool is "cook" or "jar")return DoKitchen(j);  // ↳ Liefert DoKitchen(j), falls j.Tool is "cook" or "jar"
         if(j.Tool.StartsWith("hen_",StringComparison.Ordinal))return DoPoultry(actor,j);  // ↳ Liefert DoPoultry(actor,j), falls j.Tool.StartsWith("hen_"…
-        if(j.Tool=="plant")return Plant(j.Goal,j.K);  // ↳ Liefert Plant(j.Goal,j.K), falls j.Tool=="plant"
+        if(j.Tool=="plant")return Plant(j);  // ↳ Liefert Plant(j), falls j.Tool=="plant"
         if(j.Tool=="roots")return GiveWater(j.Id);  // ↳ Liefert GiveWater(j.Id), falls j.Tool=="roots"
         if(j.Tool=="pick")return Pick(j.Id);  // ↳ Liefert Pick(j.Id), falls j.Tool=="pick"
         if(j.Tool=="deliver"){  // ↳ Führt den Zweig aus, wenn j.Tool=="deliver"

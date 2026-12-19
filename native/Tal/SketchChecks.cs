@@ -43,6 +43,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         World.Focus(new(2,0,1),20);World.Pitch=.87f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Hält beide Teilstrecken neben den Schaltflächen frei.
         if(mowing)foreach(var f in BrushClick("Mehr"))yield return f;  // ↳ Öffnet die weiteren Werkzeuge.
         foreach(var f in BrushClick(mowing?"Rasen mähen":"Beete"))yield return f;  // ↳ Wählt den Pinsel über die sichtbare Oberfläche.
+        if(!mowing)foreach(var f in BrushClick("Meterpinsel"))yield return f;  // ↳ Prüft getrennte Meterstücke auf dem gewählten Raster.
         var hud=Ui.ButtonCentre("Radierer");  // ↳ Überschreitet ein aktives Bedienelement ohne neuen Tastendruck.
         BrushEvent(BrushPoint(0,0),true);yield return 0;  // ↳ Beginnt den ersten Abschnitt.
         BrushEvent(BrushPoint(1,0));yield return 0;  // ↳ Markiert zwei benachbarte Meter.
@@ -66,7 +67,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
     IEnumerable<int> BrushWidthInput(){  // ↳ Prüft die erste Weltbewegung direkt nach einer Zahleneingabe.
         LoadWorld(Valley.Create(263));  // ↳ Startet ohne vorherige Pinselspur.
         World.Focus(new(2,0,1),20);World.Pitch=.87f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Platziert die Strichmitte auf freier Wiese.
-        Hit("Beete");foreach(var f in Hold(6))yield return f;  // ↳ Wartet auf die Anordnung der Zahleneingabe.
+        Hit("Beete");yield return 0;Hit("Meterpinsel");foreach(var f in Hold(6))yield return f;  // ↳ Wartet auf die Anordnung der Zahleneingabe.
         var edit=Ui.Widget<SpinBox>("brush.number").GetLineEdit();  // ↳ Nutzt das sichtbare Textfeld des Meterpinsels.
         edit.GrabFocus();yield return 0;  // ↳ Lässt Godot den Wechsel in den Eingabemodus durchführen.
         edit.Text="";edit.InsertTextAtCaret("3");  // ↳ Ersetzt die Breite ohne Enter oder gesonderte Übernahme.
@@ -82,7 +83,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
     IEnumerable<int> FineBrushInput(){  // ↳ Verfolgt dieselben Zehntelmeter vom Mauszeiger bis zum fertigen Beet.
         LoadWorld(Valley.Create(263));  // ↳ Beginnt auf einem freien Hof.
         World.Focus(new(2,0,1),20);World.Pitch=.87f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Hält fünf Meter neben dem Werkzeugfenster sichtbar.
-        Hit("Beete");yield return 0;Hit("Fein 10 cm");yield return 0;  // ↳ Wechselt vom Meterpinsel in das feine Raster.
+        Hit("Beete");yield return 0;Hit("Fein 10 cm");yield return 0;  // ↳ Wählt ausdrücklich das Zehn-Zentimeter-Raster.
         Must(FineBed&&FineRadius==0,"Feinste Spitze nach dem Wechsel");  // ↳ Verhindert eine übernommene Meterbreite.
         Vector2 At(int x)=>BrushPoint(x,4,10);  // ↳ Die waagerechte Linie verläuft bei 45 Zentimetern.
         var pixels=Enumerable.Range(0,50).Select(x=>new Cell(x,4)).ToArray();  // ↳ Fünf Meter Länge bei zehn Zentimetern Breite ergeben genau einen halben Quadratmeter.
@@ -134,23 +135,127 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Cell[] elbow=[new(0,0),new(1,0),new(2,0),new(3,0),new(4,0),new(4,1),new(4,2),new(4,3)];  // ↳ Die Diagonale zwischen Anfang und Ende bleibt frei.
         Must(Selection is {Radius:1,Stroke:{} path}&&path.SequenceEqual(elbow)&&!V.Busy,"Geländepinsel bewahrt den Winkel und alle Zwischenmeter");  // ↳ Prüft die unverbindliche Mittellinie.
         foreach(var f in BrushClick("Erde malen"))yield return f;  // ↳ Öffnet die Beetfunktion direkt aus dem Gelände.
-        Must(FineBed&&FineRadius==0&&Draft==null&&!V.Busy,"Erde malen öffnet den freien 10-cm-Pinsel ohne Erdauftrag");  // ↳ Lässt die alte Spur ungebucht.
-        GD.Print("OK ERDPINSEL · Winkel statt Diagonale und direkter Wechsel zum feinen Beet");  // ↳ Meldet die beiden Geländewege.
+        Must(InkBed&&Draft==null&&!V.Busy,"Erde malen öffnet den freien Beetpinsel ohne Erdauftrag");  // ↳ Lässt die alte Spur ungebucht.
+        GD.Print("OK ERDPINSEL · Winkel statt Diagonale und direkter Wechsel zum freien Beet");  // ↳ Meldet die beiden Geländewege.
     }  // ↳ Ende von EarthBrushInput
+    IEnumerable<int> InkBrushInput(){  // ↳ Prüft die freie Rundspitze, die Korrektur und das Versetzen einer mehrteiligen Zeichnung.
+        LoadWorld(Valley.Create(263));  // ↳ Beginnt vor jeder Buchung auf der eigenen Wiese.
+        World.Focus(new(2,0,1),18);World.Pitch=1.1f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Zeigt alle Ansatzpunkte außerhalb der Schaltflächen.
+        foreach(var f in BrushClick("Beete"))yield return f;  // ↳ Verwendet die unmittelbar nach der Auswahl aktive Spitze.
+        Must(InkBed&&InkMode=="Malen"&&InkWidth==100&&!Eraser,"Freier Rundpinsel als Einstieg");  // ↳ Eine Breite von einem Meter bedeutet keine Ausrichtung am Feld.
+        var left=BrushPoint(30,30,50);var corner=BrushPoint(108,30,50);var bottom=BrushPoint(108,105,50);  // ↳ Setzt die Mitte der Spitze bei 61 Zentimetern an.
+        BrushEvent(left,true);yield return 0;BrushEvent(BrushPoint(65,30,50));yield return 0;  // ↳ Zieht waagerecht bis zur ersten Zwischenposition.
+        BrushEvent(corner,false);yield return 0;  // ↳ Schließt den ersten Zug bei 2,17 m ab.
+        Must(BedPreview is {Ready.Count:1,Painted.Length:1}&&Draft!=null,"Eine freie Pinselspur");  // ↳ Der erste Zug allein muss nutzbar sein.
+        double first=BedPreview!.Area;  // ↳ Vergleicht die Fläche vor und nach dem Ansetzen an derselben Stelle.
+        BrushEvent(corner,true);yield return 0;BrushEvent(BrushPoint(108,72,50));yield return 0;  // ↳ Beginnt den zweiten Zug im ersten.
+        BrushEvent(bottom,false);yield return 0;  // ↳ Formt eine gemeinsame, nach innen offene Winkelfläche.
+        Must(BedPreview is {Ready.Count:1,Painted:[var elbow]}&&elbow.Area>first&&elbow.Contains(1.31f,.61f)&&  // ↳ Beide Striche gehören zu genau einem Beet.
+            elbow.Contains(2.17f,2.11f)&&!elbow.Contains(.61f,2.11f),"Zwei überlappende Züge ohne gefüllten Rahmen");  // ↳ Die innere Ecke bleibt frei.
+        var original=Draft!.ToArray();double area=BedPreview!.Area;  // ↳ Hält den exakten Ausgangszustand der Korrektur fest.
+        foreach(var f in BrushClick("Radierer"))yield return f;  // ↳ Aktiviert das Korrekturwerkzeug auf der Leiste.
+        Ui.Widget<HSlider>("inkbrush").Value=30;yield return 0;  // ↳ Wählt einen kleineren Durchmesser als die gemalte Spur.
+        Must(Eraser&&InkWidth==30,"Radierer mit dreißig Zentimetern Durchmesser");  // ↳ Schließt eine stillschweigende Meterbreite aus.
+        var hole=BrushPoint(65,30,50);  // ↳ Die kleine Spitze liegt vollständig im Inneren der Spur.
+        BrushEvent(hole,true);yield return 0;BrushEvent(hole,false);yield return 0;  // ↳ Versucht ein nicht darstellbares geschlossenes Loch.
+        Must(Note.Contains("Loch")&&Draft!.SequenceEqual(original)&&BedPreview?.Area==area,"Innenloch abgelehnt, Rand unverändert");  // ↳ Der unzulässige Schnitt darf keine Fläche entfernen.
+        var edge=BrushPoint(65,6,50);  // ↳ Dieselbe Spitze überlappt hier den oberen Außenrand.
+        BrushEvent(edge,true);yield return 0;BrushEvent(edge,false);yield return 0;  // ↳ Schneidet eine offene Bucht aus dem Beet.
+        Must(BedPreview is {Ready.Count:1,Painted:[var cut]}&&cut.Area<area&&!cut.Contains(1.31f,.15f),"Radierer schneidet eine offene Bucht");  // ↳ Prüft die Wirkung am richtigen Weltpunkt.
+        foreach(var f in BrushClick("Rückgängig"))yield return f;  // ↳ Nimmt ausschließlich den zulässigen Schnitt zurück.
+        Must(Draft!.SequenceEqual(original)&&BedPreview?.Area==area,"Rücknahme rekonstruiert jeden Randpunkt");  // ↳ Schützt die vorher zusammengeführten Striche.
+        foreach(var f in BrushClick("Malen"))yield return f;  // ↳ Kehrt zum auftragenden Werkzeug zurück.
+        foreach(var f in BrushClick("Lösen"))yield return f;  // ↳ Beginnt die zweite Zeichnung ohne einen Arbeitsauftrag.
+        Ui.Widget<HSlider>("inkbrush").Value=100;yield return 0;  // ↳ Ein einzelner Abdruck überschreitet nun wieder die Mindestfläche.
+        var right=BrushPoint(180,30,50);  // ↳ Drei Meter Abstand lassen eine freie Lücke zwischen beiden Kreisen.
+        BrushEvent(left,true);yield return 0;BrushEvent(left,false);yield return 0;  // ↳ Setzt den ersten Abdruck mit einem Klick.
+        BrushEvent(right,true);yield return 0;BrushEvent(right,false);yield return 0;  // ↳ Ein neuer Klick darf keine Brücke malen.
+        Must(BedPreview is {Ready.Count:2,Painted.Length:2} circles&&circles.Painted.All(b=>Math.Abs(b.Area-Math.PI/4)<.02&&  // ↳ Vergleicht die Kreisfläche mit der mathematischen Fläche für 50 cm Radius.
+            !b.Contains(2.11f,.61f))&&Draft!.Count(c=>c==FieldBrush.Break)==1,"Zwei runde Inseln ohne Brücke");  // ↳ Die Zwischenfläche bleibt von beiden Kreisen ausgespart.
+        var source=Draft!.ToArray();area=BedPreview!.Area;  // ↳ Trennt die gespeicherte Vorlage vom späteren Entwurf.
+        foreach(var f in BrushClick("Vormerken"))yield return f;  // ↳ Legt beide Kreise gemeinsam ab.
+        foreach(var f in BrushClick("Vorlage versetzen"))yield return f;  // ↳ Aktiviert die Wahl des neuen Anfangspunkts.
+        var target=BrushPoint(73,106,50);  // ↳ Setzt den ersten Randpunkt auf 1,47 m und 2,13 m.
+        BrushEvent(target,true);yield return 0;BrushEvent(target,false);yield return 0;  // ↳ Versetzt über den echten Eingabeweg der Bauphasen.
+        var shifted=source.Select(c=>c==FieldBrush.Break?c:c.Offset(147-source[0].X,213-source[0].Z));  // ↳ Verschiebt beide Kreise gleich weit, ohne den Inseltrenner zu ändern.
+        Must(Draft!.SequenceEqual(shifted)&&BedPreview is {Ready.Count:2} moved&&moved.Area==area&&  // ↳ Auch die Verschiebung innerhalb eines Meters muss vollständig ankommen.
+            V.Phase(0)!.Points.SequenceEqual(source)&&!V.Busy,"Versetzte Kreise am Zeiger, gespeicherte Vorlage unverändert");  // ↳ Das Original bleibt ungebucht und unverändert.
+        GD.Print("OK FREIER PINSEL · zwei Striche, Lochschutz, Randkorrektur, Rücknahme, getrennte Kreise und zentimetergenaues Versetzen");  // ↳ Meldet die vollständig geprüfte freie Rundspitze.
+    }  // ↳ Ende von InkBrushInput.
+
+    IEnumerable<int> InkBedInput(bool moon){  // ↳ Verfolgt einen gezeichneten Beetrand vom Weltklick bis zum fertigen Boden.
+        LoadWorld(Valley.Create(263));  // ↳ Beginnt auf der unbestellten Wiese ohne vorgewähltes Raster.
+        void FrameBed(){  // ↳ Hält den gleichen Ausschnitt vor dem Zeichnen und nach dem Laden.
+            World.Focus(new(2.2f,0,3.05f),15);World.Pitch=1.23f;World.Yaw=0;World.Camera(V,0,true);  // ↳ Zeigt den Rand und die freie Bucht von oben.
+        }  // ↳ Ende von FrameBed
+        FrameBed();yield return 0;  // ↳ Wartet auf die aktualisierte Kameraprojektion.
+        decimal balance=V.F.Money;  // ↳ Ein ebenerdiges Beet kostet Handarbeit und kein Geld.
+        foreach(var f in BrushClick("Beete"))yield return f;  // ↳ Öffnet das Beetwerkzeug über die sichtbare Leiste.
+        Must(InkBed&&Layout==PlotStyle.InkBed&&Draft==null&&!RaisedBeds,"Beete startet ohne Raster oder Aufpreis");  // ↳ Schließt eine unbemerkte Vorgabe des Meterpinsels aus.
+        string style=moon?"Halbmond":"Kontur";  // ↳ Verwendet dieselbe Abnahme für beide freien Außenformen.
+        foreach(var f in BrushClick(style))yield return f;  // ↳ Wählt die jeweilige Zeichengeste in der Oberfläche.
+        BrushEvent(BrushPoint(6,8,50),true);yield return 0;  // ↳ Beginnt bei 13 und 17 Zentimetern innerhalb des ersten Bodenmeters.
+        if(moon){  // ↳ Der Rahmen entsteht durch einen einzigen Zug über die Wiese.
+            BrushEvent(BrushPoint(203,205,50));yield return 0;  // ↳ Bewegt sich bereits in das spätere Endfeld.
+            BrushEvent(BrushPoint(215,217,50),false);yield return 0;  // ↳ Beendet den Rahmen im selben Meter bei 4,31 und 4,35 m.
+        }else{  // ↳ Zeichnet eine unregelmäßige Fläche mit einer nach innen versetzten rechten Kante.
+            Vector2[] edge=[BrushPoint(107,18,50),BrushPoint(206,8,50),BrushPoint(211,97,50),  // ↳ Verläuft vom oberen Knick zum rechten Rand.
+                BrushPoint(155,113,50),BrushPoint(182,195,50),BrushPoint(76,213,50)];  // ↳ Spart eine Einbuchtung aus und schwenkt nach links.
+            foreach(var p in edge){BrushEvent(p);yield return 0;}  // ↳ Hält die Taste zwischen den Weltpunkten gedrückt.
+            BrushEvent(BrushPoint(13,150,50),false);yield return 0;  // ↳ Überlässt dem Werkzeug den letzten Schluss zum Anfang.
+        }  // ↳ Ende der beiden Zeichengesten.
+        yield return 0;  // ↳ Wartet auf den vollständigen Entwurf im Bild.
+        Must(BedPreview is {Ready.Count:1,Skipped.Count:0,Painted.Length:1}&&Ui.HasAction("Beete anlegen")&&!V.Busy&&V.F.Money==balance,  // ↳ Genau eine freie Fläche darf bereitstehen.
+            style+" vor Bestätigung · "+BedPreview?.Hint);  // ↳ Nennt bei einer Sperre die Ursache aus der Vorschau.
+        var form=BedPreview!.Painted![0];var rim=form.Rim;  // ↳ Misst den gezeichneten Rand unabhängig von den belegten Bodenmetern.
+        Must(form.Style==PlotStyle.InkBed&&rim.Count>4&&form.Points.Any(p=>p.X%10!=0&&p.Z%10!=0),style+" mit freien Zentimeterpunkten");  // ↳ Ein Rechteck oder ein Zehn-Zentimeter-Raster reicht nicht.
+        double area=0;  // ↳ Summiert gerichtete Trapeze entlang des geschlossenen Außenrands.
+        for(int i=0;i<rim.Count;i++){  // ↳ Bezieht die letzte Kante zurück zum ersten Punkt ein.
+            var a=rim[i];var b=rim[(i+1)%rim.Count];  // ↳ Liest die beiden sichtbaren Randpunkte in Metern.
+            area+=((double)a.X+b.X)*(b.Y-(double)a.Y)/2;  // ↳ Zieht Einbuchtungen mit umgekehrtem Vorzeichen ab.
+        }  // ↳ Ende der unabhängigen Flächenmessung.
+        area=Math.Abs(area);  // ↳ Die Zeichenrichtung verändert die Fläche nicht.
+        Must(area>.5&&Math.Abs(BedPreview.Area-area)<.0001,style+" misst die Kontur statt des Rahmens");  // ↳ Lässt nur die Rundung der sichtbaren Weltkoordinaten zu.
+        if(moon){  // ↳ Verlangt eine Wölbung links, zwei rechte Spitzen und freie Erde in der Bucht.
+            Must(form.Contains(1.05f,2.26f)&&!form.Contains(3.1f,2.26f)&&rim.Min(p=>p.X)<.2f&&  // ↳ Eine volle Scheibe oder ein gespiegelter Mond scheitert an diesen Positionen.
+                rim.Any(p=>p.X>3&&p.Y<1)&&rim.Any(p=>p.X>3&&p.Y>3.5f),"Halbmond mit zwei Spitzen und offener Bucht rechts");  // ↳ Unterscheidet den Halbmond von einem einfachen Halbkreis.
+            Shot("Halbmond");  // ↳ Markiert die unverbindliche Vorschau für die gezielte Grafikprüfung.
+        }else Must(form.Contains(1.5f,2.2f)&&!form.Contains(4f,2.4f),"Die selbst gezeichnete Einbuchtung bleibt frei");  // ↳ Prüft die Wirkung der Zwischenbewegungen.
+        bool Exact(BedOutline? saved)=>saved?.Style==PlotStyle.InkBed&&saved.Points.SequenceEqual(form.Points)&&Math.Abs(saved.Area-area)<.0001;  // ↳ Verlangt dieselbe Zentimeterfolge und Fläche in jedem Speicherzustand.
+        Hit("Vormerken");yield return 0;  // ↳ Merkt den noch unbestellten Entwurf vor.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Liest die Vorlage aus dem Spielstand.
+        Hit("Beete");yield return 0;Hit("Phase öffnen");yield return 0;  // ↳ Öffnet die gespeicherte Freiform ohne manuelle Rasterwahl.
+        Must(InkBed&&Exact(BedPreview?.Painted?.Single())&&V.F.Money==balance&&!V.Busy,style+" bleibt als Vorlage ungebucht");  // ↳ Prüft die unveränderte Fläche nach dem Laden.
+        Hit("Beete anlegen");yield return 0;  // ↳ Bestätigt genau einen Arbeitsauftrag.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Setzt die Arbeit nach einem zweiten Laden fort.
+        Must(Exact(V.Player.Jobs.Single().Form)&&V.F.Money==balance,style+" im geladenen Arbeitsauftrag");  // ↳ Prüft auch die Form innerhalb der Warteschlange.
+        Drain();Open("");FrameBed();yield return 0;yield return 0;  // ↳ Zeigt die fertig bearbeitete Erde ohne Werkzeugvorschau.
+        if(moon)Shot("Mondbeet");  // ↳ Markiert den fertigen Halbmond im gleichen Kameraausschnitt.
+        var saved=ValleyStore.Decode(ValleyStore.Encode(V));  // ↳ Liest zuletzt die dauerhaft angelegte Fläche zurück.
+        var site=saved.S.Sites.Single(b=>b.Kind=="bed");  // ↳ Auch die gebogene Kontur bildet genau ein Beet.
+        Must(saved.F.Tiles.Count==1&&Exact(site.Form)&&Math.Abs(site.Area-area)<.0001&&saved.F.Money==balance,style+" nach Abschluss und Laden");  // ↳ Prüft dauerhaften Flächenerhalt und die kostenlose Handarbeit.
+        GD.Print($"OK {(moon?"HALBMOND":"FREIE BEETKONTUR")} · {rim.Count} Randpunkte · {area:0.0000} m² · 0 € · Vorlage, Auftrag und Beet geladen");  // ↳ Meldet die gemessene Fläche für beide Mausproben.
+    }  // ↳ Ende von InkBedInput
+
     IEnumerable<int> PaintChecks()  // ↳ Prüft die freien Striche vom Menü bis zum geladenen Hof.
     {  // ↳ Beginn von PaintChecks
+        foreach(var f in OrchardInput())yield return f;  // ↳ Prüft den gezogenen Baum vor den freien Beetformen.
+        foreach(var f in InkBrushInput())yield return f;  // ↳ Verbindet freie Striche und prüft Korrektur sowie Vorlagen.
+        foreach(var f in InkBedInput(true))yield return f;  // ↳ Prüft den Halbmond mit krummen Zentimetergrenzen.
+        foreach(var f in InkBedInput(false))yield return f;  // ↳ Zeichnet und speichert eine eigene Außenkontur.
         foreach(var f in BrushWidthInput())yield return f;  // ↳ Prüft die Fokusabgabe direkt zum ersten Pinselstrich.
         foreach(var f in BrushCrossing(false))yield return f;  // ↳ Prüft den Beetpinsel über dem Bedienfeld.
         foreach(var f in BrushCrossing(true))yield return f;  // ↳ Prüft denselben Bewegungsablauf beim Mähen.
         GD.Print("OK PINSELWECHSEL · Beet und Wiese, zwei Teilstücke ohne Brücke, Fensterabbruch und Escape");  // ↳ Meldet beide bestandenen Eingabewege.
         foreach(var f in FineBrushInput())yield return f;  // ↳ Prüft das feine Beet bis zum Abschluss der Arbeit.
-        foreach(var f in EarthBrushInput())yield return f;  // ↳ Prüft den Geländezug und den Wechsel zum feinen Malen.
+        foreach(var f in EarthBrushInput())yield return f;  // ↳ Prüft den Geländezug und den Wechsel zum freien Malen.
         LoadWorld(Valley.Create(263));  // ↳ Öffnet den Testhof mit seinem tatsächlichen Spielstand.
         World.Focus(new(2,0,1),20);World.Pitch=.87f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Richtet die Kamera für den Mauszug auf die freie Wiese.
         Hit("Beete");yield return 0;  // ↳ Wählt „Beete“ und lässt die Ansicht aktualisieren.
+        Hit("Meterpinsel");yield return 0;  // ↳ Behält die ursprüngliche Probe mit acht ganzen Bodenfeldern.
         SketchInput(new(0,0),new(4,0),new(4,3));yield return 0;  // ↳ Führt den Mauszug über die Weltansicht aus.
         Cell[] elbow=[new(0,0),new(1,0),new(2,0),new(3,0),new(4,0),new(4,1),new(4,2),new(4,3)];  // ↳ Erwartet genau acht Wiesenmeter entlang des L.
-        Must(Brush&&Draft!=null&&Draft.ToHashSet().SetEquals(elbow)&&!V.Busy,"Der Einstieg zeichnet genau das L, die Mitte bleibt frei");  // ↳ Prüft „Der Einstieg zeichnet genau das L, die Mitte bleibt frei“.
+        Must(Brush&&Draft!=null&&Draft.ToHashSet().SetEquals(elbow)&&!V.Busy,"Der Meterpinsel zeichnet genau das L, die Mitte bleibt frei");  // ↳ Prüft „Der Meterpinsel zeichnet genau das L, die Mitte bleibt frei“.
         Must(BedPreview?.Painted is [var first]&&first.Cells.ToHashSet().SetEquals(elbow)&&first.Rim.Count>8,"Abgerundete zusammenhängende Kontur");  // ↳ Prüft „Abgerundete zusammenhängende Kontur“.
         Plot(2,0);yield return 0;  // ↳ Führt den Mauszug über die Weltansicht aus.
         Must(Draft!.Count==8,"Übermalen lässt den Strich bestehen");  // ↳ Prüft „Übermalen lässt den Strich bestehen“.
@@ -178,7 +283,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Öffnet den Testhof mit seinem tatsächlichen Spielstand.
         Hit("Beete");yield return 0;Hit("Phase öffnen");yield return 0;  // ↳ Wählt „Beete“ und lässt die Ansicht aktualisieren.
         var drawn=elbow.Append(new(0,3)).ToHashSet();  // ↳ Ermittelt drawn für PaintChecks.
-        Must(PaintBed&&Draft!.ToHashSet().SetEquals(drawn),"Maske als Vorlage geladen");  // ↳ Prüft „Maske als Vorlage geladen“.
+        Must(Layout==PlotStyle.Paint&&Draft!.ToHashSet().SetEquals(drawn),"Maske als Vorlage geladen");  // ↳ Prüft „Maske als Vorlage geladen“.
         Hit("Beete anlegen");yield return 0;  // ↳ Wählt „Beete anlegen“ und lässt die Ansicht aktualisieren.
         Must(V.Player.Jobs.Count==2&&V.Player.Jobs.SelectMany(j=>j.Form!.Cells).ToHashSet().SetEquals(drawn),"Beide Arbeitsaufträge entsprechen der Vorschau");  // ↳ Prüft „Beide Arbeitsaufträge entsprechen der Vorschau“.
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Drain();yield return 0;  // ↳ Öffnet den Testhof mit seinem tatsächlichen Spielstand.
@@ -365,7 +470,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.PhaseCount==0&&V.F.Money==cash,"Entwurf gelöscht");  // ↳ Prüft „Entwurf gelöscht“
         World.Focus(new(0,0,2),26);World.Pitch=1.15f;World.Yaw=0;yield return 0;  // ↳ Ruft World.Focus auf
         GD.Print("OK Blaupausen · zu teuer, vorgemerkt, geladen, angepasst, verschoben, gebaut, zurückgenommen und gelöscht");  // ↳ Gibt "OK Blaupausen · zu teuer,… aus
-        Hit("Kurve");yield return 0;Plot(-5,1,10,0);  // ↳ Löst „Kurve“ im Test aus
+        Hit("Kurve");yield return 0;  // ↳ Öffnet die Kurve nach der Rastervorlage.
+        if(PrecisePath){Hit("Raster");yield return 0;}  // ↳ Die folgende Vergleichsrechnung verlangt ausdrücklich ganze Meterfelder.
+        Plot(-5,1,10,0);  // ↳ Setzt die beiden Enden des bisherigen Rasterbogens.
         Must(Chord!=null&&cash==V.F.Money,"Kein Kauf vor Bestätigung");  // ↳ Prüft „Kein Kauf vor Bestätigung“
         Hover=new(0,6);PreviewStroke(Hover);  // ↳ Setzt Hover auf eine neue Instanz mit (0,6)
         var path=RoadPreview.ToArray();  // ↳ Initialisiert path mit ein Array aus RoadPreview
@@ -443,6 +550,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         World.Focus(new(0,0,2),26);World.Pitch=1.15f;World.Yaw=0;  // ↳ Ruft World.Focus auf
         yield return 0;yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
         Hit("Bauen");yield return 0;Hit("Kiesweg");yield return 0;Hit("Punkte");yield return 0;  // ↳ Löst „Bauen“ im Test aus
+        if(PrecisePath){Hit("Raster");yield return 0;}  // ↳ Belegt weiterhin die Bearbeitung und den Feldpreis des bisherigen Punktwegs.
         Ui.Widget<HSlider>("path").Value=1;yield return 0;  // ↳ Setzt Ui.Widget<HSlider>("path")… auf 1
         Add(-4,1);Add(-2,3);Add(4,3);yield return 0;  // ↳ Ruft Add auf
         Must(RoadOK&&Draft?.Count==3&&V.F.Money==cash,"Offene Weglinie");  // ↳ Prüft „Offene Weglinie“

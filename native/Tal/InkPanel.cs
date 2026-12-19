@@ -1,0 +1,71 @@
+using Godot;  // ↳ Verwendet die Weltprojektion und die vorhandenen Zeichenfunktionen.
+namespace Tal;  // ↳ Ergänzt die Bedienung der Beetwerkzeuge.
+
+public partial class Hud  // ↳ Verbindet die freie Form mit dem vorhandenen Gartenfenster.
+{  // ↳ Beginn der freien Beetbedienung.
+    void InkMarks(){  // ↳ Zeigt die wirkliche Beetkontur ohne überlagerte Meterfelder.
+        if(App.BedPreview is {Painted:{} fields} plan){  // ↳ Auch gesperrte Beete können bereits einen gültigen Außenrand haben.
+            foreach(var field in fields)MarkForm(field,plan.Skipped.Contains(field.Anchor)?Coral:Mint,.4f,2.4f,App.RaisedBeds,0);  // ↳ Hält den Rand auf der Zeichenebene direkt unter der Maus.
+        }else if(App.InkPreview.Count>1){  // ↳ Lässt einen offenen oder sich kreuzenden Strich bis zur Korrektur sichtbar.
+            foreach(var ring in FieldBrush.Contours(App.InkPreview)){  // ↳ Zeichnet getrennte Inseln ohne Verbindung über die freie Wiese.
+                if(ring.Length<2)continue;  // ↳ Ein Einzelpunkt bekommt noch keine Verbindungslinie.
+                var line=new Vector2[ring.Length];  // ↳ Bewahrt jeden Weltpunkt bis zur Projektion.
+                for(int i=0;i<ring.Length;i++){  // ↳ Rechnet die Zentimeter des Strichs in Weltmeter um.
+                    var p=View.OnGround(new(ring[i].X/100f,0,ring[i].Z/100f));  // ↳ Folgt der Höhe des sichtbaren Bodens.
+                    if(View.Eye.IsPositionBehind(p))return;  // ↳ Verhindert eine Linie quer durch die Kamera.
+                    line[i]=View.Eye.UnprojectPosition(p);  // ↳ Verwendet dieselbe Perspektive wie der fertige Beetrand.
+                }  // ↳ Ende der Projektion.
+                DrawPolyline(line,App.Drag==null?Coral:Ochre,2.5f,true);  // ↳ Ein unvollständiger Zug bleibt als Linie erkennbar.
+            }  // ↳ Ende der offenen Konturen.
+        }  // ↳ Ende der Beetvorschau.
+        if(App.InkCursor is not Cell cursor||Covered(GetLocalMousePosition()))return;  // ↳ Blendet die Spitze über Fenstern aus.
+        if(App.InkMode=="Malen"||App.Removing){  // ↳ Nur die runde Spitze benutzt den gewählten Durchmesser.
+            BrushRing(cursor.X/100f,cursor.Z/100f,App.InkWidth/200f,0);  // ↳ Zeigt die halbe Zentimeterbreite als Radius in Metern.
+            return;  // ↳ Vermeidet eine zweite Markierung im Kreis.
+        }  // ↳ Ende der runden Spitze.
+        var world=View.OnGround(new(cursor.X/100f,0,cursor.Z/100f));  // ↳ Kontur und Rahmen folgen einem einzelnen Weltpunkt.
+        if(View.Eye.IsPositionBehind(world))return;  // ↳ Beschränkt den Punkt auf die sichtbare Halbkugel.
+        var point=View.Eye.UnprojectPosition(world);  // ↳ Setzt die Mitte exakt auf den nächsten Randpunkt.
+        DrawCircle(point,4,Pine);DrawCircle(point,2,Milk);  // ↳ Hält die Spitze auf heller und dunkler Erde sichtbar.
+    }  // ↳ Ende von InkMarks.
+
+    void InkControls(){  // ↳ Bietet drei freie Zeichenarten und eine ausdrückliche Rasterwahl.
+        if(App.InkMode=="Malen"||App.Eraser)RangeField("inkbrush","Breite",Left,321,Span,App.InkWidth,10,300,App.SetInkWidth,"cm",  // ↳ Verbindet Zahl und Schieber mit der nächsten Pinselbreite.
+            hint:"Gib die Breite in Zentimetern ein oder ziehe den Regler.");  // ↳ Beschreibt die beiden Eingabewege.
+        else T(App.InkMode=="Kontur"?"Außenrand frei zeichnen":"Rahmen für den Halbmond ziehen",Left,339,Span,16,Green);  // ↳ Bei diesen Formen bestimmt die Maus die Ausdehnung.
+        void Tool(int offset,int width,string label,string help){  // ↳ Kennzeichnet jeweils nur das aktive Zeichenwerkzeug.
+            ChoiceButton(Left+offset,369,width,37,label,()=>App.InkTool(label),!App.Eraser&&App.InkMode==label,size:16,advice:help);  // ↳ Übergibt den Wechsel an die Zeichensteuerung.
+        }  // ↳ Ende der Werkzeugwahl.
+        Tool(0,98,"Malen","Halte die linke Maustaste und ziehe eine Spur über die Wiese.");  // ↳ Schaltet auf den freien runden Pinsel.
+        Tool(105,101,"Kontur","Fahre den Rand entlang. Beim Loslassen schließt sich die Fläche.");  // ↳ Verbindet den letzten Randpunkt mit dem ersten.
+        Tool(213,134,"Halbmond","Ziehe von einer Ecke zur gegenüberliegenden. Die Bucht öffnet sich nach rechts.");  // ↳ Erklärt den Rahmen für die Sichel.
+        ChoiceButton(Left,413,97,37,"Radierer",App.ToggleEraser,App.Eraser,size:15,advice:"Entferne Markierungen vor dem Anlegen.");  // ↳ Bietet die Korrektur als sichtbares Werkzeug.
+        Button(Left+104,413,112,37,"Rückgängig",()=>App.StepPoint(false),blocked:App.HasUndo?null:"Zeichne den ersten Strich.",size:15);  // ↳ Nimmt die letzte Zeichenhandlung zurück.
+        Button(Left+223,413,124,37,"Wiederholen",()=>App.StepPoint(true),blocked:App.HasRedo?null:"Nimm zuerst einen Strich zurück.",size:15);  // ↳ Stellt den letzten zurückgenommenen Strich wieder her.
+        BrushMode();  // ↳ Hält die beiden Raster als eigene Wahl unter den freien Werkzeugen erreichbar.
+    }  // ↳ Ende von InkControls.
+
+    string InkSummary(){  // ↳ Fasst die tatsächlich geprüfte Fläche im Seitenfenster zusammen.
+        if(App.BedPreview is not {} plan||App.Draft==null&&App.Drag==null)return "Freies Zeichnen · ab 0,50 m² je Beet";  // ↳ Nennt die Untergrenze vor dem ersten Zug.
+        string area=plan.Area is >0 and <.5?"Unter 0,50":plan.Area.ToString("0.00",System.Globalization.CultureInfo.GetCultureInfo("de-DE"));  // ↳ Rundet knapp zu kleine Entwürfe nicht zur Mindestfläche auf.
+        string state=plan.Hint.Length>0?"gesperrt":plan.Ready.Count==1?"1 Beet":$"{plan.Ready.Count} Beete";  // ↳ Eine gesperrte Teilfläche verhindert den Gesamtauftrag.
+        return $"{area} m² · {state}";  // ↳ Verwendet die Konturfläche statt der berührten Meterfelder.
+    }  // ↳ Ende von InkSummary.
+
+    string InkDetail(){  // ↳ Benennt auf der unteren Leiste die aktive Zeichenart und den nächsten Schritt.
+        string mode=App.Eraser?"Radierer":App.InkMode;  // ↳ Kennzeichnet den Radierer getrennt von der zugrunde liegenden Form.
+        if(App.Eraser||mode=="Malen")mode+=$" · {App.InkWidth} cm";  // ↳ Nur die runde Spitze hat eine einstellbare Breite.
+        if(App.Draft!=null&&App.BedPreview is {Hint.Length:0,Ready.Count:>0})return mode+" · Enter legt an · Strg + Z nimmt zurück";  // ↳ Bietet die Bestätigung nur für einen vollständigen Entwurf an.
+        return mode+" · "+InkSummary();  // ↳ Hält während des Ziehens die aktuelle Fläche im Blick.
+    }  // ↳ Ende von InkDetail.
+
+    string InkHint(){  // ↳ Erklärt nur die aktuell mögliche Handlung.
+        if(App.BedPreview is {Hint.Length:>0} plan&&(App.Draft!=null||App.Drag!=null))return plan.Hint;  // ↳ Nennt bei einer Sperre zuerst die konkrete Ursache.
+        if(App.Eraser)return "Ziehe über die Markierung. Mit Malen zeichnest du weiter.";  // ↳ Zeigt den Rückweg aus dem Radierer.
+        return App.InkMode switch{  // ↳ Die Außenform und die Pinselspur erfordern verschiedene Mausgesten.
+            "Kontur"=>"Zeichne den Rand. Beim Loslassen schließt sich das Beet.",  // ↳ Erklärt die automatisch geschlossene Kante.
+            "Halbmond"=>"Ziehe von Ecke zu Ecke. Die Bucht öffnet sich nach rechts.",  // ↳ Nennt die Orientierung vor dem ersten Zug.
+            _=>"Halte links gedrückt und male frei. Jedes Beet braucht mindestens 0,50 m²."  // ↳ Erklärt den freien Standard und die Mindestfläche.
+        };  // ↳ Ende der Modushilfe.
+    }  // ↳ Ende von InkHint.
+}  // ↳ Ende der freien Beetbedienung.

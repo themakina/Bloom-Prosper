@@ -213,11 +213,26 @@ Umbau möglich ist.
 Beete und Mähspuren mit dem Pinsel zeichnen
 -------------------------------------------
 
-Bei „Beete“ und „Mehr → Rasen mähen“ malst du mit der linken Maustaste
-mehrere Striche. Strg + Mausrad ändert die Breite von 1 bis 9 m. Umschalt
-oder „Radierer“ entfernt Markierungen. Strg + Z und Strg + Y gelten je
-Strich. Für einzelne 2 × 2 m große Beete wähle „Gruppen“. Bestätige mit
-„Beete anlegen“, „Jetzt mähen“ oder Eingabe. Beim Mähen mit Rechteck beginnt
+Unter „Beete“ startest du mit dem freien Pinsel. Halte die linke
+Maustaste gedrückt und male mit 10 bis 300 cm Breite. Ein Klick setzt einen
+runden Abdruck. Mit „Kontur“ zeichnest du den Außenrand. Beim Loslassen
+schließt sich die Fläche. „Halbmond“ ziehst du von Ecke zu Ecke auf.
+Die Einbuchtung bleibt frei. Die Vorschau zeigt die echte Fläche in m².
+
+Jedes Beet braucht mindestens 0,50 m². Ein Bodenmeter kann nur zu einem
+Beet gehören. Umschalt oder „Radierer“ nimmt am Rand Erde weg. Geschlossene
+Löcher sind nicht möglich. Strg + Z und Strg + Y gelten je Strich.
+Mit „Vormerken“ sicherst du eine Vorlage. „Versetzen“ setzt ihren ersten
+Randpunkt unter den Zeiger. Erst „Beete anlegen“ oder Eingabe startet die
+Arbeit. Unter T bringt dich „Erde malen“ direkt zum freien Pinsel.
+
+Für Kästchen wählst du „Fein 10 cm“ mit 10, 30 oder 50 cm Breite oder den
+„Meterpinsel“ mit 1 bis 9 m. Strg + Mausrad ändert die Pinselbreite.
+„Pinsel“ wechselt zurück zur freien Form. Mit „Gruppen“ setzt du einzelne
+2 × 2 m große Beete. Die Geländehöhe änderst du separat unter T.
+
+Unter „Mehr → Rasen mähen“ malst du mehrere Striche in ganzen Metern.
+Bestätige mit „Jetzt mähen“ oder Eingabe. Beim Mähen mit Rechteck beginnt
 die Arbeit beim Loslassen.
 
 „Blühsaum“ lässt einen Meter Wiese um Beete stehen. Spare weitere Nistplätze
@@ -774,9 +789,15 @@ Gebäude benötigen eine ebene Fläche.
 Wege und Zäune
 --------------
 
-Kiesweg und Holzzaun bieten auch Gerade, Kurve oder Freihand. Für eine Kurve
-zuerst vom Anfang zum Ende ziehen und loslassen. Forme dann den Bogen mit
-der Maus und bestätige ihn mit einem Klick. Esc verwirft den Entwurf.
+Kiesweg und Holzzaun beginnen in „Frei“. Ein Klick mit „Gerade“ setzt ein
+Meterstück um den Mauspunkt. Du kannst ziehen, mit „Freihand“ eine Spur
+zeichnen oder über „Punkte“ Zwischenziele setzen. „Raster“ rastet in ganze
+Meterfelder ein. Ein freier Zaun kostet je angefangenem Meter 2 €, ein
+Rasterzaun je neuem Feld 2 €.
+
+Für eine Kurve ziehst du zuerst vom Anfang zum Ende. Lasse los, forme
+den Bogen mit der Maus und bestätige ihn mit einem Klick. Esc verwirft
+den Entwurf.
 Bestätige mit „Strecke bauen“. Wähle 1 bis 5 m Breite, Kies für 1 €/m² oder
 Pflaster für 3 €/m². Rot bedeutet, dass die gesamte Strecke abgelehnt wird.
 Bereits verlegter Kies an einer Kreuzung kostet nichts. Direkt nach dem Bau
@@ -830,7 +851,8 @@ Bauen → Kiesweg → Gerade erlaubt in „Frei“ zentimetergenaue Endpunkte. B
 „Radius“ wechselt R die Bogenseite. Ein größerer Radius macht den Bogen
 flacher. Am Gebäude versetzt Strg + Pfeil den Drehpunkt um 1 cm, mit
 Umschalt um 10 cm. „Raster“ rastet wieder ein. „Frei“ oder Strg + Klick löst
-die Bindung.
+die Bindung. Auch Lampen, Töpfe und junge Apfelbäume kannst du frei
+platzieren. Ein gepflanzter Apfelbaum bleibt verwurzelt.
 
 Öffne am Hofstand oder Schuppen „Bauvergleich“. Vergleiche den Sofortauftrag
 mit Material und Montagezeit im Eigenbau. „Nächster Schritt“ und „Gesamter

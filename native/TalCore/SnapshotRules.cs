@@ -80,7 +80,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                 neighbours.Add(site);  // ↳ Merkt sich diesen Grundriss für alle folgenden Objekte.
             }  // ↳ Die vollständige Fläche ist geprüft.
         }  // ↳ Erst danach stehen alle Türen für die Prüfung bereit.
-        foreach(var site in s.Sites.Where(s=>s.Pivot!=null))  // ↳ Bezieht frei gebaute Objekte in beide Prüfungsrichtungen ein.
+        foreach(var site in s.Sites.Where(s=>s.Pivot!=null||s.Fence!=null))  // ↳ Bezieht frei gebaute Objekte in beide Prüfungsrichtungen ein.
             Require(!s.Sites.Any(b=>b.Id!=site.Id&&(b.BlocksEntrance(site)||site.BlocksEntrance(b))),"Freier Zugang");  // ↳ Keine Wand darf den Abschnitt zur Tür schneiden.
         Require(s.Sites.Count(x => x.Outline == "pump") <= 1 &&  // ↳ Prüft „Regenstation“
                 (s.Water.Reserve == 0 && s.Water.Program==null || s.Sites.Any(x => x.Kind == "pump")), "Regenstation");  // ↳ Ergänzt die Argumente von Require
@@ -91,6 +91,8 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
 
         var valley = new Valley(s, applyWeather: loading);  // ↳ Initialisiert valley mit ein neues Objekt vom Typ Valley
         Require(valley.ValidEarth(original.F.Next), "Gelände oder laufende Erdarbeiten");  // ↳ Prüft „Gelände oder laufende Erdarbeiten“
+        if(s.Terrain!=null)foreach(var site in s.Sites.Where(b=>b.Fence!=null))  // ↳ Die Höhenkarte selbst wurde bereits auf gültige Ausmaße geprüft.
+            foreach(var c in site.Cells())Require(s.Terrain.Flat(site with{At=c,Fence=null}),"Zaun auf unebenem Gelände");  // ↳ Auch überstehende Pfosten müssen eben stehen.
         var doors = s.Sites.Where(x => x.Entrance).Select(x => x.Door);  // ↳ Initialisiert doors mit s.Sites.Where(x => x.Entrance).Select(x =>…
         Require(valley.Map.Connected(valley.Home.Door, doors.Concat(s.People.Select(p => p.At))  // ↳ Prüft „Erreichbarkeit“
             .Concat(s.People.SelectMany(p => p.Jobs.Select(j => j.Goal)))), "Erreichbarkeit");  // ↳ Ergänzt die Argumente von doors.Concat(s.People.Select…
@@ -257,6 +259,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                 v.F.Find(j.Id) is {SquareMetres:>4,Crop.Length:>0,Ready:false} t&&j.PourLeft<=decimal.Ceiling(Decimals.From(t.SquareMetres)*250m)/100m&&  // ↳ Ruft v.F.Find mit j.Id auf
                 (j.PourGoal==0?Irrigation.After(t,j.PourLeft)==0:j.PourGoal<=Irrigation.After(t,j.PourLeft)+.7m)),"Gießrest");  // ↳ Nur ein nach der Nacht nicht messbarer Rest darf das Ziel null haben.
             Require(a.Jobs.All(j=>!j.RegionalPrice||j.Request==0&&(i<2?j.Tool=="sell"&&j.Cents:j.Tool=="meet"&&v.Trip==null)),"Regionale Preiszusage");  // ↳ Lässt die neue Preisart nur für die beiden Seiten eines Centverkaufs zu.
+            Require(a.Jobs.All(j=>j.TreeSpot==null||i==0&&j.Tool=="plant"),"Baumstandort ohne Pflanzauftrag");  // ↳ Nur die eigene Pflanzung darf einen Stammort tragen.
             Require(a.Jobs.All(j=>j.SeedUnits==0||j.Tool=="sow"&&j.SeedUnits>0),"Saatmenge");  // ↳ Prüft „Saatmenge“
             Require(a.Jobs.All(j=>!j.CutBack||i==0&&j.Tool=="harvest"&&Bloom.Game.PerennialHerb(j.K)&&v.F.Find(j.Id)?.Crop==j.K),"Rückschnitt");  // ↳ Prüft „Rückschnitt“
             Require(a.Jobs.All(j=>j.Form==null||i==0&&j.Tool=="hoe"&&j.Form.Slice==null&&BedOutline.Individual(j.Form.Style)&&j.BedSite(0).ValidBays),"Beetkontur");  // ↳ Prüft „Beetkontur“
@@ -375,7 +378,8 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                 switch (job.Tool)  // ↳ Wählt den Fall für job.Tool
                 {  // ↳ Beginn von Fallunterscheidung für job.Tool
                     case "plant":  // ↳ Behandelt den Wert "plant"
-                        Require(job.Id==0&&v.CheckSite(new Site(0,"apple",job.Goal.Offset(0,-1),0,0){Cultivar=job.K==""?null:job.K},occupied:false).Ok,"Baumstandort");  // ↳ Prüft „Baumstandort“
+                        var sapling=job.SaplingSite(0);  // ↳ Ermittelt den Stammort wie beim späteren Pflanzen.
+                        Require(job.Id==0&&sapling.At.Inside&&sapling.ValidBays&&sapling.Door==job.Goal&&v.CheckSite(sapling,occupied:false).Ok,"Baumstandort");  // ↳ Prüft „Baumstandort“
                         break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
                     case "roots":case "pick":  // ↳ Behandelt den Wert "roots"
                         Require(sites[job.Id].Kind=="apple"&&sites[job.Id].Door==job.Goal&&  // ↳ Prüft „Obstpflege“

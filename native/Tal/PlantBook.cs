@@ -226,7 +226,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             var sort=key=="apple"?null:Valley.Library.Varieties.Values.First(c=>c.Orchard!.Fruit==key);  // ↳ Initialisiert sort mit je nach key=="apple" entweder null oder Valley.Library…
             string harvest=fruit.Season.Contains(1)&&fruit.Season.Contains(2)?"Ernte im Sommer und Herbst":fruit.Season.Contains(1)?"Ernte im Sommer":"Ernte im Herbst";  // ↳ Initialisiert harvest mit je nach fruit.Season.Contains(1… entweder "Ernte im Sommer… oder fruit.Season…
             T($"{fruit.Tree}    ·    "+Euro.Show(sort?.Orchard!.Price??Spec.All["apple"].Price)+"    ·    "+harvest,658,521,733,19,Green);  // ↳ Ruft T auf
-            Button(656,613,350,48,$"{fruit.Tree} platzieren",()=>{App.SwitchTool("build");App.Plan="apple";App.Sapling=sort?.Id;},true);  // ↳ Ruft Button auf
+            Button(656,613,350,48,$"{fruit.Tree} platzieren",()=>{App.StartBuilding("apple");App.Sapling=sort?.Id;},true);  // ↳ Ruft Button auf
         }  // ↳ Ende von Alternativzweig
         T(diary.Picks.TryGetValue(key,out var h)?$"Seit Tag {diary.Since}   ·   {h.Units} Stück   ·   {h.Rounds} Ernten   ·   zuletzt Tag {h.Last}   ·   beste Güte {Valley.Content.Quality[h.Best]}":  // ↳ Ruft T auf
             $"Noch keine Ernte seit Tag {diary.Since}    ·    Alle Zeit- und Bedarfsangaben sind Spielwerte.",654,706,755,17,Fade);  // ↳ Ergänzt die Argumente von T

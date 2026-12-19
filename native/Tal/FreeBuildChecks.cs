@@ -52,5 +52,128 @@ public partial class Main  // ↳ Verwendet die echte Kamera, Bauleiste und Welt
         var loaded=ValleyStore.Decode(ValleyStore.Encode(V));  // ↳ Lädt diesmal den fertig gebauten Weg.
         Must(planned!.Layout().Tiles.Keys.All(c=>loaded.At(c)?.Arc==planned),"Freier Weg nach Neustart");  // ↳ Vergleicht jedes belegte Teilstück mit der Vorschau.
         GD.Print("OK FREIBAU · freie Mausklicks, 1 cm bis zur Wand, Gerade, freiwilliges Raster, Bogenenden und Bauphase nach Laden");  // ↳ Markiert die abgeschlossene Spielprobe.
+        foreach(var frame in FreeCurveChecks())yield return frame;  // ↳ Prüft die selbst geformte Kurve unabhängig vom festen Radius.
+        foreach(var f in FreeInkChecks("Freihand"))yield return f;  // ↳ Folgt der gezogenen Linie über mehrere Mausbewegungen.
+        foreach(var f in FreeInkChecks("Punkte"))yield return f;  // ↳ Vergleicht dieselbe Lage mit einzeln gesetzten Punkten.
+        foreach(var frame in ClickFenceCheck())yield return frame;  // ↳ Prüft die genaue Platzierung eines einzelnen Zaunstücks.
+        foreach(var frame in ShiftLaneCheck())yield return frame;  // ↳ Belegt das Verschieben negativer Weltkoordinaten ohne Rasterversatz.
+        Hit("Hofstand");yield return 0;  // ↳ Prüft die gleiche Geste an einem Einzelobjekt.
+        MouseAt(.2f,3.35f,true);MouseAt(.2f,3.35f,false);yield return 0;  // ↳ Fixiert zuerst die freie Objektmitte.
+        Hit("Vorlage versetzen");yield return 0;  // ↳ Wechselt vom Objektentwurf zur Zielwahl.
+        MouseAt(-.24f,2.77f,true);MouseAt(-.24f,2.77f,false);yield return 0;  // ↳ Klickt westlich des Ursprungs innerhalb eines anderen Meters.
+        Must(Anchor==new Cell(-1,2)&&Pivot==new FinePoint(76,77)&&!ShiftPhase,"Objektmitte direkt am gewählten Punkt");  // ↳ Verlangt den tatsächlichen Mauspunkt auch nach dem Versetzen.
+        GD.Print("OK VORLAGENZIEL · negative Zentimeter, Weganfang und Objektmitte am Klick, gespeicherte Spur erhalten");  // ↳ Meldet beide erfolgreichen Zeigerproben.
     }  // ↳ Ende der freien Bauprobe.
+
+    IEnumerable<int> ShiftLaneCheck(){  // ↳ Verbindet drei genaue Punkte und versetzt die Vorlage über die Nullachse.
+        foreach(var frame in FreePathStart("Punkte"))yield return frame;  // ↳ Startet ohne frühere Phasen oder Käufe.
+        decimal balance=V.F.Money;  // ↳ Erwartet bis zur ausdrücklichen Bestätigung dieselbe Kasse.
+        foreach(var point in new[]{BrushPoint(-139,-24,50),BrushPoint(-30,-24,50),BrushPoint(71,47,50)}){  // ↳ Setzt die ersten Punkte westlich und nördlich des Kartenursprungs.
+            BrushEvent(point,true);yield return 0;BrushEvent(point,false);yield return 0;  // ↳ Verwendet den tatsächlichen Punkteditor.
+        }  // ↳ Ende der offenen Punktlinie.
+        Cell[] original=[new(-277,-47),new(-59,-47),new(143,95)];  // ↳ Erwartet die ungerundeten Weltzentimeter vor dem Versetzen.
+        Must(ArcPreview?.Ink?.Points.SequenceEqual(original)==true&&ArcPreview.Start==new Cell(-3,-1),"Negative Punktkoordinaten vor dem Versetzen");  // ↳ Prüft das Abrunden auf die negative Ankerzelle.
+        Hit("Vormerken");yield return 0;Hit("Vorlage versetzen");yield return 0;  // ↳ Verschiebt ausschließlich die bearbeitbare Kopie.
+        var target=BrushPoint(-118,65,50);  // ↳ Wählt einen neuen Ausgangspunkt bei −2,35 m und 1,31 m.
+        BrushEvent(target,true);yield return 0;BrushEvent(target,false);yield return 0;  // ↳ Versetzt mit einem einzelnen Weltklick.
+        Must(!ShiftPhase&&ArcPreview?.Ends==new PathEnds(new(65,31),new(85,73))&&  // ↳ Der erste Punkt sitzt exakt unter der Maus.
+            ArcPreview.Ink?.Points.SequenceEqual(original.Select(p=>p.Offset(42,178)))==true&&  // ↳ Alle Zwischenpunkte erhalten denselben Versatz.
+            V.Phase(0)?.Ink?.Points.SequenceEqual(original)==true&&V.F.Money==balance,"Versetzte Kopie und erhaltene Originalspur");  // ↳ Verhindert stillen Kauf und Änderungen an der gespeicherten Vorlage.
+    }  // ↳ Ende der Versetzprobe.
+
+    IEnumerable<int> ClickFenceCheck(){  // ↳ Setzt einen Zaun ohne Ziehen und dreht ihn vor dem Bau.
+        LoadWorld(Valley.Create(263));  // ↳ Verwendet dieselbe ebene und freie Wiese.
+        World.Focus(new(0,0,2),26);World.Pitch=1.15f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Zentriert die Testfläche.
+        Hit("Bauen");yield return 0;Hit("Holzzaun");yield return 0;Hit("Gerade");yield return 0;  // ↳ Startet den tatsächlichen Zaunmodus.
+        decimal balance=V.F.Money;  // ↳ Prüft den Preis erst nach der ausdrücklichen Bestätigung.
+        var location=BrushPoint(80,75,50);  // ↳ Trifft die Position 1,61 m und 1,51 m außerhalb der Meterachsen.
+        BrushEvent(location,true);yield return 0;BrushEvent(location,false);yield return 0;  // ↳ Drückt und löst die linke Maustaste am selben Ort.
+        Must(PrecisePath&&RoadOK&&ArcPreview?.Ends==new PathEnds(new(11,51),new(11,51))&&ArcPreview.Layout().Length==1,"Ein Meter Zaun um den Klick · "+RoadHint);  // ↳ Prüft die beiden Enden des ersten Entwurfs.
+        KeyPress(Key.R);yield return 0;  // ↳ Dreht das Einzelstück um die gewählte Stelle.
+        var upright=ArcPreview;  // ↳ Hält die tatsächlich angezeigte Lage für die Ladeprobe fest.
+        Must(RoadOK&&upright?.Start==new Cell(1,1)&&upright.End==new Cell(1,2)&&upright.Ends==new PathEnds(new(61,1),new(61,1))&&V.F.Money==balance,"Zaun dreht am Klick ohne Kauf · "+RoadHint);  // ↳ Auch beim Drehen bleibt die ursprüngliche Klickmitte erhalten.
+        Hit("Strecke bauen");yield return 0;  // ↳ Bestätigt genau einen Auftrag.
+        var loaded=ValleyStore.Decode(ValleyStore.Encode(V));  // ↳ Rekonstruiert den gebauten Zaun aus dem Spielstand.
+        Must(loaded.F.Money==balance-2&&loaded.S.Sites.Any(s=>s.Fence==upright),"Zaunelement nach Laden einmal bezahlt");  // ↳ Mehrere berührte Meter ergeben zusammen nur einen Preis.
+        Hit("Bau zurücknehmen");yield return 0;  // ↳ Nimmt die gesamte Linie zurück.
+        Must(V.F.Money==balance&&!V.S.Sites.Any(s=>s.Fence==upright),"Zaun vollständig zurückgenommen");  // ↳ Verhindert zurückbleibende Teillängen.
+        GD.Print("OK ZAUNKLICK · freie Mitte, Drehung, ein Meter, Zahlung, Laden und Rücknahme");  // ↳ Meldet ausschließlich den vollständig durchlaufenen Bedienweg.
+    }  // ↳ Ende der Klickprobe.
+
+    IEnumerable<int> FreePathStart(string style){  // ↳ Beginnt jeden Eingabeweg auf demselben freien Gelände.
+        LoadWorld(Valley.Create(263));  // ↳ Vermeidet eine übernommene Rasterwahl oder bereits gekaufte Wegteile.
+        World.Focus(new(0,0,2),26);World.Pitch=1.15f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Macht beide Enden und die Kurvenmitte neben dem Bedienfeld sichtbar.
+        Hit("Bauen");yield return 0;Hit("Kiesweg");yield return 0;Hit(style);yield return 0;  // ↳ Benutzt die sichtbare Wegauswahl.
+        Must(Plan=="path"&&PrecisePath&&!Pavers,style+" startet als freier Kiesweg");  // ↳ Ohne ausdrückliche Rasterwahl darf die Geste nicht einrasten.
+    }  // ↳ Ende von FreePathStart
+
+    IEnumerable<int> FreeCurveChecks(){  // ↳ Zeichnet mit drei vom Meterraster unabhängigen Punkten.
+        foreach(var f in FreePathStart("Kurve"))yield return f;  // ↳ Öffnet die Kurvenwahl auf dem Testhof.
+        Hit("Raster");yield return 0;Must(!PrecisePath,"Kurve im freiwilligen Meterraster");  // ↳ Prüft die bisherige Auswahl vor dem ersten Entwurf.
+        Hit("Frei");yield return 0;Must(PrecisePath,"Zurück zur freien Kurve");  // ↳ Kehrt vor dem Zeichnen zu freien Koordinaten zurück.
+        decimal balance=V.F.Money;  // ↳ Misst die eine zulässige Abbuchung nach Bestätigung.
+        var start=BrushPoint(-139,65,50);var end=BrushPoint(111,65,50);  // ↳ Zentren von Zwei-Zentimeter-Feldern treffen −2,77 und 2,23 m bei 1,31 m.
+        var control=BrushPoint(-9,203,50);  // ↳ Legt den Kontrollpunkt bei −0,17 m und 4,07 m fest.
+        BrushEvent(start,true);yield return 0;  // ↳ Beginnt links der Nullachse.
+        BrushEvent(BrushPoint(103,64,50));yield return 0;  // ↳ Bewegt sich bereits in die spätere Endzelle.
+        BrushEvent(end,false);yield return 0;  // ↳ Verschiebt das Ende beim Loslassen innerhalb desselben Meters.
+        Must(Chord!=null&&V.F.Money==balance&&!Ui.HasAction("Strecke bauen"),"Enden warten auf die Biegung");  // ↳ Die erste Geste darf keinen Kauf auslösen.
+        BrushEvent(control,true);yield return 0;BrushEvent(control,false);yield return 0;  // ↳ Fixiert die Krümmung mit dem zweiten Klick.
+        var curve=ArcPreview;  // ↳ Vergleicht dieselbe Geometrie vor und nach dem Laden.
+        Must(RoadOK&&Chord==null&&curve is {Radius:0,Bend:{} bend}&&curve.Start==new Cell(-3,1)&&curve.End==new Cell(2,1)&&  // ↳ Prüft die Meterzuordnung auch links der Kartenmitte.
+            curve.Ends==new PathEnds(new(23,31),new(23,31))&&bend.Cell==new Cell(-1,4)&&bend.Point==new FinePoint(83,7),  // ↳ Kein Punkt darf auf die Zellmitte springen.
+            "Genaue Enden und Biegung der Kieskurve · "+RoadHint);  // ↳ Meldet den konkreten Sperrgrund bei abweichender Vorschau.
+        var shape=curve!.Layout();  // ↳ Nutzt die vom Spiel gezeichnete Mittellinie und die tatsächlich belegte Fläche.
+        Must(Math.Abs(shape.Length-5.88246136)<.00001&&shape.Spine.Any(p=>p.Y>2)&&RoadPreview.ToHashSet().SetEquals(shape.Tiles.Keys)&&V.F.Money==balance,  // ↳ Eine Verbindung der beiden Enden allein wäre fünf Meter lang und flach.
+            "Gebogene Vorschau vor der ersten Zahlung");  // ↳ Schließt eine gerade Ersatzstrecke aus.
+        var price=shape.Tiles.Keys.Sum(c=>shape.Price(c,false));  // ↳ Addiert den Kiespreis je sichtbarem Teilstück.
+        Hit("Vormerken");yield return 0;  // ↳ Legt eine noch unbezahlte Bauphase an.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Lädt den Entwurf über den normalen Spielstand.
+        Hit("Bauen");yield return 0;Hit("Phase öffnen");yield return 0;  // ↳ Öffnet die gespeicherte Strecke erneut.
+        Must(ArcPreview==curve&&RoadOK&&V.F.Money==balance,"Freie Kurve nach Öffnen der Vorlage");  // ↳ Schützt alle drei Zentimeterlagen vor einer Rasterumwandlung.
+        Hit("Strecke bauen");yield return 0;  // ↳ Erst die Bestätigung darf den Kiesweg bezahlen.
+        var loaded=ValleyStore.Decode(ValleyStore.Encode(V));  // ↳ Prüft auch den fertigen Weg nach einem Neustart.
+        Must(price==5.88m&&loaded.F.Money==balance-price&&shape.Tiles.Keys.All(c=>loaded.At(c)?.Arc==curve),"Preis und Kurve nach dem Laden");  // ↳ Vergleicht die vollständige Fläche und die einmalige Buchung.
+        Hit("Bau zurücknehmen");yield return 0;  // ↳ Gibt auch eine frei gezeichnete Kurve wieder frei.
+        Must(V.F.Money==balance&&shape.Tiles.Keys.All(c=>V.At(c)==null),"Freie Kurve rückstandslos zurückgenommen");  // ↳ Schließt zurückbleibende Wegstücke und verlorenes Geld aus.
+        GD.Print("OK FREIE KURVE · Enden und Kontrollpunkt in Zentimetern, Vorschau, Vorlage, Laden, Baupreis und Rücknahme");  // ↳ Meldet die vollständig geprüfte Kurvengeste.
+    }  // ↳ Ende von FreeCurveChecks
+
+    IEnumerable<int> FreeInkChecks(string style){  // ↳ Vergleicht die frei gezogene Linie mit einer Reihe einzeln gesetzter Punkte.
+        foreach(var frame in FreePathStart(style))yield return frame;  // ↳ Startet ohne frühere Wege oder Entwürfe.
+        decimal balance=V.F.Money;  // ↳ Bis zur ausdrücklichen Bestätigung wird nichts bezahlt.
+        Vector2[] points=[BrushPoint(-139,65,50),BrushPoint(-77,96,50),BrushPoint(-9,118,50),  // ↳ Beginnt bei −2,77 und 1,31 m und steigt zur Kurvenmitte an.
+            BrushPoint(54,99,50),BrushPoint(118,71,50)];  // ↳ Endet rechts der Mitte bei 2,37 und 1,43 m.
+        if(style=="Freihand"){  // ↳ Eine einzige Geste muss auch ihre Zwischenwerte transportieren.
+            BrushEvent(points[0],true);yield return 0;  // ↳ Setzt die Spur am linken Ende an.
+            foreach(var p in points[1..^1]){BrushEvent(p);yield return 0;}  // ↳ Lässt die Anzeige auf jeden gezogenen Abschnitt reagieren.
+            BrushEvent(points[^1],false);yield return 0;  // ↳ Ergänzt die letzte Bewegung unmittelbar beim Loslassen.
+        }else{  // ↳ Jede Markierung ist bei der Punktfolge ein eigener Klick.
+            foreach(var p in points){  // ↳ Verwendet dieselben Weltorte für beide Bedienarten.
+                BrushEvent(p,true);yield return 0;BrushEvent(p,false);yield return 0;  // ↳ Setzt und bestätigt einen einzelnen Wegpunkt.
+            }  // ↳ Ende der Punktfolge.
+        }  // ↳ Ende der Eingabe.
+        var line=ArcPreview;  // ↳ Merkt sich die vor dem Kauf sichtbare Spur.
+        Must(RoadOK&&line is {Ink:not null,Radius:0,Bend:null}&&line.Start==new Cell(-3,1)&&line.End==new Cell(2,1)&&  // ↳ Verlangt einen eigenen Verlauf und keine Ersatzgerade.
+            line.Ends==new PathEnds(new(23,31),new(37,43))&&V.F.Money==balance,style+" mit freien Wegenden · "+RoadHint);  // ↳ Prüft die Zentimeterlage beider Enden.
+        var shape=line!.Layout();var spine=shape.Spine;  // ↳ Vergleicht den gezeichneten Belag mit den exakten Eingaben.
+        Must(spine.Count>=3&&Math.Abs(spine[0].X+2.77)<.001&&Math.Abs(spine[0].Y-1.31)<.001&&  // ↳ Der Start darf durch eine Glättung nicht verrutschen.
+            Math.Abs(spine[^1].X-2.37)<.001&&Math.Abs(spine[^1].Y-1.43)<.001&&spine.Any(p=>p.Y>2)&&  // ↳ Erlaubt eine geglättete Mitte und verlangt ein unverändertes Ende.
+            RoadPreview.ToHashSet().SetEquals(shape.Tiles.Keys),style+" folgt der Maus bis zur letzten Bewegung");  // ↳ Alle betroffenen Flächen müssen in der Vorschau erscheinen.
+        decimal price=shape.Tiles.Keys.Sum(c=>shape.Price(c,false));  // ↳ Hält den Kiespreis vor dem Bestätigen fest.
+        Hit("Strecke bauen");yield return 0;  // ↳ Baut über den regulären Wegauftrag.
+        var loaded=ValleyStore.Decode(ValleyStore.Encode(V));  // ↳ Lädt den gebauten Weg einschließlich aller Zwischenpunkte.
+        Must(price>0&&loaded.F.Money==balance-price&&shape.Tiles.Keys.All(c=>loaded.At(c)?.Arc?.Layout().Spine.SequenceEqual(spine)==true),  // ↳ Vergleicht auch nach der Speicherung die vollständige Mittellinie.
+            style+" erhält Verlauf und Preis im Spielstand");  // ↳ Schließt eine unbemerkte Rückkehr zum Raster aus.
+        Hit("Bau zurücknehmen");yield return 0;  // ↳ Macht die Wiese für den Vergleich wieder frei.
+        Hit(style);yield return 0;Hit("Raster");yield return 0;  // ↳ Wechselt erst nach dem abgeschlossenen freien Entwurf auf ganze Felder.
+        BrushEvent(points[0],true);yield return 0;  // ↳ Wählt dieselbe freie Startposition im Rastermodus.
+        if(style=="Punkte"){  // ↳ Setzt das Ende mit einem gesonderten Mausklick.
+            BrushEvent(points[0],false);yield return 0;BrushEvent(points[^1],true);yield return 0;  // ↳ Bestätigt den ersten und beginnt den zweiten Punkt.
+        }else{BrushEvent(points[^1]);yield return 0;}  // ↳ Zieht die freie Hand direkt bis zum letzten Feld.
+        BrushEvent(points[^1],false);yield return 0;  // ↳ Beendet die Geste ohne eine neue Bestellung.
+        Must(!PrecisePath&&ArcPreview==null&&RoadOK&&V.F.Money==balance&&  // ↳ Die frühere freie Geometrie darf nicht in der Rastervorschau verbleiben.
+            RoadPreview.ToHashSet().SetEquals(Enumerable.Range(-3,6).Select(x=>new Cell(x,1))),style+" belegt auf Wunsch sechs ganze Meterfelder");  // ↳ Beide Endfelder zählen bei der alten Bauweise vollständig.
+        GD.Print("OK FREIE WEGSPUR · "+style+" · Zentimeterenden, Zwischenpunkte, Bau, Laden und Rasterwahl");  // ↳ Meldet beide Eingabewege getrennt.
+    }  // ↳ Ende von FreeInkChecks
 }  // ↳ Ende des Testteils.

@@ -401,7 +401,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             LoadWorld(Valley.Create(263));  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
             yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
             Hit("Beete");yield return 0;  // ↳ Löst „Beete“ im Test aus
-            if(!paint){Hit("Rechteck");yield return 0;}  // ↳ Die frühere 2 × 2 m große Vergleichsfläche bleibt ein eigener Prüffall.
+            Hit(paint?"Meterpinsel":"Rechteck");yield return 0;  // ↳ Die frühere 2 × 2 m große Vergleichsfläche bleibt ein eigener Prüffall.
             Must(!RaisedBeds,"Neue Beete zunächst ebenerdig");  // ↳ Prüft „Neue Beete zunächst ebenerdig“
             Hit("Hochbeet");Draft=[new(0,0)];UpdateDraft();yield return 0;  // ↳ Löst „Hochbeet“ im Test aus
             Hit("Vormerken");yield return 0;  // ↳ Löst „Vormerken“ im Test aus

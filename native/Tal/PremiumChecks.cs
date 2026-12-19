@@ -204,7 +204,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(int frame in AirCargoChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus AirCargoChecks()
         foreach(int frame in GroundMoistureChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus GroundMoistureChecks()
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
-        Hit("Beete");yield return 0;Use(new(0,0),new(0,0));yield return 0;  // ↳ Löst „Beete“ im Test aus
+        Hit("Beete");yield return 0;Hit("Meterpinsel");yield return 0;  // ↳ Wählt für den einzelnen Bodenmeter ausdrücklich das Raster.
+        Use(new(0,0),new(0,0));yield return 0;  // ↳ Markiert den freien Meter für die anschließende Meldungsprobe.
         Hit("Beete anlegen");Drain();ObserveHof();Open("");yield return 0;  // ↳ Löst „Beete anlegen“ im Test aus
         regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
         Hit("Meldung später");yield return 0;  // ↳ Löst „Meldung später“ im Test aus

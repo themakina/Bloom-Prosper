@@ -26,6 +26,7 @@ public static class LinearBuildTests  // ↳ Definiert die Klasse LinearBuildTes
 
     public static void Run()  // ↳ Definiert die Aktion Run
     {  // ↳ Beginn von Run
+        FreeFence();  // ↳ Prüft die freie Linie und ihre tatsächliche Sperrwirkung.
         Crossings();  // ↳ Ruft Crossings auf
         Boundaries();  // ↳ Ruft Boundaries auf
         Access();  // ↳ Ruft Access auf
@@ -33,6 +34,80 @@ public static class LinearBuildTests  // ↳ Definiert die Klasse LinearBuildTes
         LargeStroke();  // ↳ Ruft LargeStroke auf
         Console.WriteLine("OK Streckenbau · 276 Zellen, Kreuzungen, Budget, Flächenrecht, Zugänge, Schrittprüfung und einmalige Rücknahme");  // ↳ Gibt "OK Streckenbau · 276 Zellen,… aus
     }  // ↳ Ende von Run
+
+    static void FreeFence(){  // ↳ Die Zaunbreite darf keine zusätzlichen Meterfelder in Rechnung stellen.
+        var v=Valley.Create(17);
+        var single=new CircularWalk(new(1,1),new(1,1),0,1,false){Ends=new(new(8,19),new(92,19))};  // ↳ Kein Sprung zur Mitte der Zelle.
+        var part=FenceTrace.For(single)[single.Start];
+        Check(part.Posts.Count==2&&Math.Abs(part.Posts[0].Y-1.19f)<.00001f&&Math.Abs(part.Posts[1].X-1.92f)<.00001f,"Freie Endpunkte des Einzelstücks");
+        Ok(v.BuildLine("fence",[],arc:single));
+        Check(v.F.Money==30&&v.At(single.Start)?.Fence==single,"Ein einzelnes Segment zum festen Preis");
+        Ok(v.UndoLine());
+        foreach(int metres in new[]{1,3})foreach(int cm in new[]{0,1,37,99}){  // ↳ Derselbe Kauf kostet auch bei einer Verschiebung über eine Zellgrenze gleich viel.
+            var shifted=new CircularWalk(new(0,1),new(metres,1),0,1,false){Ends=new(new(cm,50),new(cm,50))};
+            var layout=FenceTrace.For(shifted);
+            Check(layout.Segments==metres&&layout.Price==2*metres&&layout.Cells.Count==metres+(cm==0?0:1),"Gleiche Länge trotz zusätzlicher Randzelle");
+            Ok(v.BuildLine("fence",[],arc:shifted));
+            var check=Reload(v);
+            Check(check.F.Money==32-2*metres&&check.S.Sites.Where(s=>s.Fence!=null).Sum(s=>s.Price)==2*metres,"Kaufwert der Teilobjekte nach Verschiebung");
+            Ok(v.UndoLine());
+            Check(v.F.Money==32,"Unveränderte Rückzahlung der Gesamtlänge");
+        }
+        var line=new CircularWalk(new(0,1),new(2,1),0,1,false){Ends=new(new(20,0),new(80,0))};  // ↳ Die Mittellinie liegt auf der Grenze zweier Zellreihen.
+        var trace=FenceTrace.For(line);
+        Cell near=new(1,0),far=new(1,1);
+        Check(trace.Cells.Count==3&&trace.Cells.SelectMany(c=>trace[c].Posts).Distinct().Count()==4,"Drei Abschnitte mit vier gemeinsamen Pfosten");
+        var before=ValleyStore.Encode(v);
+        var preview=v.CheckLine("fence",[],arc:line);Ok(preview);
+        Check(preview.Message.Contains("3 Segmente")&&preview.Message.Contains("6,00 €")&&before.SequenceEqual(ValleyStore.Encode(v)),"Vorschau der schmalen Linie ohne Buchung");
+        Ok(v.BuildLine("fence",[],arc:line));
+        Check(v.F.Money==26&&v.Map.Free(near)&&v.Map.Free(far)&&!v.Map.Edge(near,far)&&!v.Map.Edge(far,near),"Beide Seiten frei, Durchgang in beide Richtungen gesperrt");
+        var saved=Reload(v);
+        Check(saved.S.Sites.Count(x=>x.Fence==line)==3&&!saved.Map.Edge(near,far),"Die Kante bleibt beim Laden gesperrt");
+        Check(!saved.BuildLine("fence",[],arc:line).Ok&&saved.F.Money==26,"Doppelte Spur ohne weitere Buchung");
+        int slot=saved.S.Sites.FindIndex(x=>x.Fence!=null);
+        saved.S.Sites[slot]=saved.S.Sites[slot] with{At=new(5,5)};  // ↳ Die zugehörige Mittellinie geht nicht durch den verschobenen Abschnitt.
+        bool invalid=false;try{ValleyStore.Encode(saved);}catch(InvalidDataException){invalid=true;}
+        Check(invalid,"Zaun außerhalb der eigenen Spur abgelehnt");
+        Ok(v.UndoLine());
+        Check(v.Map.Edge(near,far)&&v.F.Money==32&&!v.UndoLine().Ok,"Einmalige Rückzahlung und Öffnung der Laufkante");
+        Ok(v.BuildLine("fence",[far]));
+        Check(!v.BuildLine("fence",[],arc:line).Ok&&v.F.Money==30,"Kein Überzeichnen eines alten Zauns");
+        Ok(v.UndoLine());
+        var door=v.Home.Door;
+        var acrossDoor=single with{Start=door,End=door,Ends=new(new(10,50),new(90,50))};
+        Check(!v.CheckLine("fence",[],arc:acrossDoor).Ok&&!v.BuildLine("fence",[],arc:acrossDoor).Ok&&v.F.Money==32,"Zugang zum Wohnhaus bleibt offen");
+        var bend=new CircularWalk(new(0,1),new(2,1),0,1,false){Ends=new(new(25,25),new(75,25)),Bend=new(new(1,3),new(50,25))};  // ↳ Bogenmitte bei 1,50 m und 2,25 m.
+        var ink=bend with{Bend=null,Ink=new FreeTrace([new(25,125),new(150,270),new(275,125)])};
+        foreach(var path in new[]{bend,ink}){
+            var curve=FenceTrace.For(path);int count=curve.Cells.Count;
+            Check(count>0&&curve.Cells.Contains(new(1,2))&&!curve.Cells.Contains(new(1,1)),"Der Zaun folgt dem Verlauf statt der Sehne");
+            var posts=curve.Cells.SelectMany(c=>curve[c].Posts).ToArray();
+            Check(posts.Length>=3&&posts.Distinct().Count()==posts.Length,"Keine doppelten Kurvenpfosten");
+            Ok(v.BuildLine("fence",[],arc:path));
+            var copy=Reload(v);
+            Check(copy.F.Money==32-curve.Price&&copy.S.Sites.Count(x=>x.Fence==path)==count&&copy.S.Sites.Where(x=>x.Fence!=null).Sum(x=>x.Price)==curve.Price,"Vorlage, Preis und gebaute Kurve nach Laden");
+            Ok(v.UndoLine());
+        }
+        var points=new List<Cell>();  // ↳ Zwölf lange parallele Bahnen mit ausreichend breiten Kehren.
+        for(int row=0;row<12;row++){
+            int direction=row%2==0?1:-1,z=-1050+185*row;
+            points.Add(new(-1050*direction,z));
+            for(int x=-900;x<=900;x+=50)points.Add(new(x*direction,z));
+            points.Add(new(1050*direction,z));
+        }
+        var a=FinePoint.Split(points[0].X,points[0].Z);var b=FinePoint.Split(points[^1].X,points[^1].Z);
+        var large=new CircularWalk(a.Cell,b.Cell,0,1,false){Ends=new(a.Point,b.Point),Ink=new FreeTrace(points.ToArray())};
+        Check(large.Problem==""&&large.Ink.Count==468&&FenceTrace.For(large).Cells.Count*large.Ink.Count>100_000,"Gültige, aber zu große Linienvorlage");
+        var unchanged=ValleyStore.Encode(v);
+        foreach(var kind in new[]{"fence","path"}){
+            var denied=v.CheckLine(kind,[],arc:large);
+            var order=v.BuildLine(kind,[],arc:large);
+            Check(!denied.Ok&&!order.Ok&&denied.Message==order.Message&&denied.Message.Contains("Teile die Strecke")&&unchanged.SequenceEqual(ValleyStore.Encode(v)),"Speichergrenze vor der Buchung für "+kind);
+        }
+        Console.WriteLine("OK LINIENSPEICHER · 468 Punkte · zu große Weg- und Zaunaufträge vor jeder Buchung abgewiesen");
+        Console.WriteLine("OK FREIER ZAUN · 1 m für 2 € und 3 m für 6 € an vier Positionen, Laufkante, Hauseingang, Altholz, Kurve und Freihand, Laden und Rücknahme");
+    }  // ↳ Ende der Zaunprobe
 
     static void Crossings()  // ↳ Definiert die Aktion Crossings
     {  // ↳ Beginn von Crossings

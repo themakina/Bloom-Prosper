@@ -143,7 +143,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 planningSeed=d.Free<d.Required||d.OpenBeds==0;desiredBeds=1;  // ↳ Setzt planningSeed auf d.Free<d.Required||d.OpenBeds==0
                 return;  // ↳ Beendet den Aufruf
             }  // ↳ Ende von Bedingung seed
-            if(key=="lamp"){App.GoHome();App.SwitchTool("build");App.Plan="lamp";App.RefreshSite();return;}  // ↳ Führt den Zweig aus, wenn key=="lamp"
+            if(key=="lamp"){App.GoHome();App.StartBuilding("lamp");App.RefreshSite();return;}  // ↳ Führt den Zweig aus, wenn key=="lamp"
             if(item.Kind==SupplyKind.Werkzeuge){  // ↳ Führt den Zweig aus, wenn item.Kind==SupplyKind.Werkzeuge
                 string tool=Db.Cards[key].Implement!.Action;  // ↳ Initialisiert tool mit Db.Cards[key].Implement!.Action
                 if(tool=="mow"){App.GoHome();App.SwitchTool("mow");}  // ↳ Beginnt die Flächenauswahl am Hof ohne vorzeitige Mahd.
