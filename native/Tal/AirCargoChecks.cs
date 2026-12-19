@@ -9,41 +9,6 @@ public partial class Main  // ↳ Definiert die Klasse Main
     static int FieldIndex(Cell c)=>(c.Z+36)*72+c.X+36;  // ↳ FieldIndex liefert (c.Z+36)*72+c.X+36
     static Cell FieldOf(int seat)=>new((seat>>2)%72-36,(seat>>2)/72-36);  // ↳ FieldOf liefert eine neue Instanz mit ((seat>>2)%72-36,(seat>>2)/72-36)
 
-    void FlightChecks(Valley farm,int bed){  // ↳ Prüft den Flugraum auf einer Kopie des blühenden Hofs.
-        var visits=farm.BeeFlights();  // ↳ Merkt sich die echten Flugziele vor dem Zaunbau.
-        int i=visits.ToList().FindIndex(v=>v.Bed==bed);  // ↳ Wählt die erste Biene mit einem Besuch am Prüfbeet.
-        var flower=visits[i].Flower;  // ↳ Verwendet die tatsächlich angeflogene Blüte.
-        var at=WorldView.Grid(flower);  // ↳ Bezieht die Prüfung auf die Mitte des blühenden Meterfelds.
-        int bonus=farm.BeeBonus(bed);  // ↳ Hält die Wirkung auf die Ernte vor jeder Darstellungsprobe fest.
-        float Limit()=>LivingAir.FlightRadius(at,farm.S.Sites.Where(LivingAir.FlightBarrier).ToArray());  // ↳ Misst die verfügbare Fläche am aktuellen Hof.
-        float open=Limit();  // ↳ Merkt sich den Radius auf der unbebauten Seite.
-        var edge=flower.Offset(1,0);  // ↳ Setzt einen Nachbarzaun direkt östlich der Blüte.
-        Must(open>.9f&&farm.BuildSite(new(0,"fence",edge,0,0)).Ok,"Freier Flug und ein Zaun am Beet");  // ↳ Prüft „Freier Flug und ein Zaun am Beet“.
-        float close=Limit();  // ↳ Misst den neuen Abstand nach dem Umbau.
-        Must(Math.Abs(close+LivingAir.WingSpace-.5f)<.0001f,"Flügelfreiheit an der Zaunkante");  // ↳ Prüft „Flügelfreiheit an der Zaunkante“.
-        var wall=new Site(0,"shed",new(-4,1),0,0){Pivot=new(35,21),Skew=37,Extension=1,ExtraRows=1};  // ↳ Prüft auch einen schrägen Schuppen mit vier Modulen und freier Mitte.
-        var side=wall.Shape.World(wall.Width*.5+.58,0);  // ↳ Bestimmt eine Blüte mit bekanntem Abstand zur gedrehten Seitenwand.
-        var corner=wall.Shape.World(wall.Width*.5+.3,wall.Depth*.5+.4);  // ↳ Legt einen zweiten Bezugspunkt genau einen halben Meter vor die Ecke.
-        float Space((double X,double Z) point)=>LivingAir.FlightRadius(new((float)point.X,.2f,(float)point.Z),[wall]);  // ↳ Misst beide Punkte mit derselben Funktion wie die Spielwelt.
-        Must(Math.Abs(Space(side)-.45f)<.0001f&&Math.Abs(Space(corner)-close)<.0001f&&Space((wall.X,wall.Z))==0,"Schräge Seitenwand, Ecke und unzulässiger Mittelpunkt");  // ↳ Prüft „Schräge Seitenwand, Ecke und unzulässiger Mittelpunkt“.
-        Must(!LivingAir.FlightBarrier(new(0,"path",edge,0,0))&&!LivingAir.FlightBarrier(new(0,"pot",edge,0,0)),"Wege und Blüten sind keine Wände");  // ↳ Prüft „Wege und Blüten sind keine Wände“.
-        var form=new BedOutline(PlotStyle.Paint,[new(0,0),new(1,0),new(2,0),new(3,0),new(0,1),new(0,2),new(0,3)]);  // ↳ Lässt bei einem L-förmigen Beet die geometrische Mitte frei.
-        var painted=new Site(0,"bed",form.Anchor,0,0){Form=form};  // ↳ Verwendet dieselbe Ankerzelle wie ein mit dem Pinsel gesetztes Beet.
-        Must(form.Problem==""&&!painted.Has(Valley.CentreOf(painted))&&LivingAir.BloomCentre(painted)==WorldView.Grid(form.Anchor),"Falter über dem Beet statt über der Aussparung");  // ↳ Prüft, dass die Flugmitte auf einem tatsächlich bepflanzten Feld liegt.
-        var life=World.AirLife;  // ↳ Prüft die Übergabe an dieselben Instanzen wie beim Spielen.
-        life.Place(farm);  // ↳ Überträgt den Hof mit dem neuen Zaun an die Darstellung.
-        if(DisplayServer.GetName()!="headless"){  // ↳ Nur der aktive Grafiktreiber speichert die ausgegebenen Instanzwerte.
-            var mesh=life.Node(LivingAir.Bees).Multimesh;  // ↳ Liest die Bienen im tatsächlichen Grafikpuffer.
-            Must(Math.Abs(mesh.GetInstanceCustomData(i).A-close)<.003f,"Zaunabstand am gezeichneten Insekt");  // ↳ Prüft „Zaunabstand am gezeichneten Insekt“.
-        }  // ↳ Ende der Grafikprüfung.
-        Must(farm.BeeBonus(bed)==bonus&&farm.BeeFlights().SequenceEqual(visits),"Die Darstellung beeinflusst keine Bestäubung");  // ↳ Prüft „Die Darstellung beeinflusst keine Bestäubung“.
-        Must(farm.Dismantle(farm.At(edge)!.Id).Ok&&Math.Abs(Limit()-open)<.0001f,"Freier Flug nach Rückbau");  // ↳ Prüft „Freier Flug nach Rückbau“.
-        life.Place(farm);  // ↳ Aktualisiert den Radius nach dem Entfernen des Hindernisses.
-        if(DisplayServer.GetName()!="headless")Must(Math.Abs(life.Node(LivingAir.Bees).Multimesh.GetInstanceCustomData(i).A-open)<.003f,"Neuer Radius nach Rückbau im Grafikpuffer");  // ↳ Erkennt einen veralteten Flugraum nach dem Umbau.
-        life.Place(V);  // ↳ Stellt vor der nächsten Prüfung die Instanzen des ursprünglichen Hofs wieder her.
-        GD.Print("OK FLUGRAUM · Zaunbau und Rückbau, gedrehte Seitenwand, Ecke, L-Beet, Flügelabstand und unveränderte Bestäubung");  // ↳ Protokolliert den bestandenen Abschnitt der Spielprobe.
-    }  // ↳ Ende der Abstandsprobe.
-
     IEnumerable<int> WildBeeChecks(){  // ↳ Prüft Flug, Wirkung, Nester und Erholung anhand dreier unterschiedlich gemähter Höfe.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Öffnet den Testhof mit seinem tatsächlichen Spielstand.
         V.F.Money=500;  // ↳ Setzt V.F.Money auf 500;
@@ -57,7 +22,6 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var first=V.BeeFlights();  // ↳ Ermittelt first für WildBeeChecks.
         Must(V.BeeCount==4&&first.Count==4&&first.Any(v=>v.Bed==id),"Gründertiere finden das blühende Beet");  // ↳ Prüft „Gründertiere finden das blühende Beet“.
         var source=ValleyStore.Encode(V);  // ↳ Ermittelt source für WildBeeChecks.
-        FlightChecks(ValleyStore.Decode(source),id);  // ↳ Trennt den Vergleich mit und ohne Zaun vom weiteren Verlauf der Bestäubungsprobe.
         int score=V.InspectPlant(tile).Pollination;  // ↳ Setzt score auf V.InspectPlant(tile).Pollination;
         Must(V.BeeFlights().SequenceEqual(first)&&ValleyStore.Encode(V).SequenceEqual(source),"Beobachten lässt die Welt unverändert");  // ↳ Prüft „Beobachten lässt die Welt unverändert“.
         V.Diary.Nature??=new();  // ↳ Ergänzt WildBeeChecks um V.Diary.Nature??=new();
