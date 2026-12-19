@@ -17,7 +17,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
     public const int DemandPoints=8;  // ↳ Initialisiert DemandPoints mit 8
     public DemandFocus? DemandToday=>S.Intelligence?.Demand is {} d&&d.Day==F.Day&&d.Item!=DemandFocus.None&&  // ↳ DemandToday liefert je nach S.Intelligence?.Demand is… entweder d oder null
-        Policy("economy").CanOrder?d:null;  // ↳ Ruft Policy mit "economy" auf
+        Policy("economy") is {Mode:Assistance.Autonomous,CanOrder:true}?d:null;  // ↳ Die vorhandene Tageswahl bleibt gespeichert, beeinflusst in der klassischen Vorschau aber keine neuen Gebote.
     // Never lifts a bid above the stand's own ceiling, so an agreed price stays valid.
     internal int DemandPull(string key,bool liked,int factors)=>DemandToday?.Item==key?  // ↳ DemandPull liefert je nach DemandToday?.Item==key entweder Math.Clamp… oder 0
         Math.Clamp(StandPricing.NormalCap(liked)-factors,0,DemandPoints):0;  // ↳ Ruft Math.Clamp auf

@@ -113,10 +113,21 @@ internal static class WorldDecisionTests  // ↳ Definiert die Klasse WorldDecis
         Require(with.Count==4&&with.Zip(without.OrderBy(b=>with.ToList().FindIndex(x=>x.Person==b.Person))).All(p=>p.First.Limit>=p.Second.Limit)&&  // ↳ Prüft „Gebote steigen“
             with.Sum(b=>b.Limit)>without.Sum(b=>b.Limit),"Gebote steigen");  // ↳ Verknüpft die Teilausdrücke mit >
         Require(with.All(b=>b.Limit<=Euro.Round(market*(v.Favorite(b.Person,item)?145:124)/100)),"Standgrenze gehalten");  // ↳ Prüft „Standgrenze gehalten“
+        var switched=Reload(v);  // ↳ Vergleicht dieselbe bereits getroffene Wahl nach dem Wechsel zur Vorschau.
+        Require(switched.ConfigureMind("economy",new(Assistance.Classic)).Ok,"Zur klassischen Tagesvorschau");  // ↳ Klassisch ist ein zulässiger Modus und darf keinen Bonus gewähren.
+        switched=Reload(switched);  // ↳ Speichern und Laden darf den ausgesetzten Aufschlag nicht reaktivieren.
+        Require(switched.DemandToday==null&&switched.Bids(stand,item,1,1,0).SequenceEqual(without),"Neue Gebote wie ohne Tagesnachfrage");  // ↳ Prüft jeden Haushalt einschließlich Preisgrenze und ausgewiesenem Aufschlag.
+        Require(switched.ConfigureMind("economy",new(Assistance.Autonomous)).Ok&&switched.DemandToday==v.DemandToday&&  // ↳ Die Rückkehr zur Automatik erzeugt keine neue Warenwahl.
+            switched.Bids(stand,item,1,1,0).SequenceEqual(with),"Dieselbe Tagesnachfrage nach Wiederfreigabe");  // ↳ Die ursprünglichen Gebote sind wieder verfügbar.
         var buyer=with.First(b=>b.Accepts);  // ↳ Initialisiert buyer mit with.First(b=>b.Accepts)
         var offer=v.PersonalOffer(stand,item,1,1,false,buyer.Limit,buyer.Person)!;  // ↳ Initialisiert offer mit v.PersonalOffer(stand,item,1,1,false,buyer…
         var cash=v.F.Money;  // ↳ Initialisiert cash mit v.F.Money
         Require(v.Ship(offer).Ok,"Verkauf zum Tagesgebot");  // ↳ Prüft „Verkauf zum Tagesgebot“
+        var agreed=Reload(v);  // ↳ Ein bestätigter Verkauf muss auch bei nachträglicher Abschaltung des Aufschlags gelten.
+        Require(agreed.ConfigureMind("economy",new(Assistance.Classic)).Ok,"Klassisch während der Lieferung");  // ↳ Verändert nur die Freigabe für künftige Angebote.
+        agreed=Reload(agreed);Drain(agreed);  // ↳ Liefert die bereits zugesagte Ware nach dem Laden aus.
+        Require(agreed.F.Money==cash+buyer.Limit&&agreed.Pantry(buyer.Person)==1,"Zugesagter Preis bleibt erhalten");  // ↳ Verhindert eine nachträgliche Kürzung oder doppelte Zahlung.
+        Console.WriteLine("OK NACHFRAGEWECHSEL · Klassisch ohne Aufschlag, Automatik mit derselben Tageswahl, bestätigter Verkauf nach Laden unverändert");  // ↳ Belegt das Zusammenspiel aus Vorschau und bindender Zusage.
         v.Advance(.2);v=Reload(v);Drain(v);  // ↳ Rückt die Simulation um .2 vor
         Require(v.F.Money==cash+buyer.Limit&&v.Pantry(buyer.Person)==1,"Zusage übersteht das Laden");  // ↳ Prüft „Zusage übersteht das Laden“
         // A model may revise once. The echo picks the last alternative: no particular demand.
