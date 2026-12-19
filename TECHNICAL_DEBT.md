@@ -4,6 +4,8 @@
 
 ## Welche Übergaben sind noch offen?
 
+- BP-070.01 und BP-034.04 · Der Kochplan vergleicht freie Vorräte für einen Küchenbesuch. Verständlichkeit bei sehr vielen kleinen Ernten derselben Güte und bei belegtem Herd prüfen.
+
 - BP-046.02 und BP-103.05 · Die Bestäubung hängt vom Hofzustand ab. Auf großen Grundstücken die Verteilung von Nistplätzen und Flugzielen über mehrere Jahre beobachten. Die Flugbahn an Mauern und unter Dachüberständen im Spiel prüfen.
 
 - BP-015.01 und BP-021.02 · Kreiswege und freie Gebäudemitten reservieren weiterhin alle berührten Meterfelder. Übergänge zwischen schon vorhandenen Wegen und Radien sowie Eingänge an dicht bebauten Stellen in der Spielwelt prüfen.
