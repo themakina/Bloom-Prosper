@@ -1,8 +1,55 @@
 using Godot;  // ↳ Importiert Godot
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
+public partial class Hud  // ↳ Kontrolliert die Angebotszeilen mit der geladenen Spielschrift.
+{  // ↳ Beginn der Regalprüfung.
+    internal (string State,string Detail) CheckShelfOption(){  // ↳ Nutzt den aktuell angezeigten Regalplan.
+        var text=ShelfOption(ShownShelf??throw new InvalidOperationException("Regalansicht fehlt."));  // ↳ Keine Berechnung für ein verdecktes Fenster.
+        if(StylePrefs.Text!=120||Body.GetHeight(19)>30||Body.GetStringSize(text.State,fontSize:19).X>894||Body.GetStringSize(text.Detail,fontSize:19).X>894)  // ↳ Die Schriftgröße ist auf 16 plus drei Punkte begrenzt.
+            throw new InvalidOperationException($"Regalvergleich bei großer Schrift prüfen · {text}");  // ↳ Zeigt die betroffene Zeile im Fehlerfall.
+        AuditPremium();return text;  // ↳ Prüft zusätzlich alle Schaltflächen und Eingabefelder auf Überschneidungen.
+    }  // ↳ Ende der Schriftprobe.
+}  // ↳ Ende der Oberflächenprüfung.
+
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
+    IEnumerable<int> ShelfOrderChecks(){  // ↳ Verfolgt Anfrage, Lieferzusage und bezahlte Ware über das Ende eines Angebots hinweg.
+        phase="Regalvergleich";int previous=Desk.Text;Desk.Text=120;  // ↳ Nutzt die größte Schrift für alle Zustände.
+        var farm=Valley.Create(263);farm.F.Options.Length=7;farm.F.Money=2000;farm.S.Barrow=true;  // ↳ Die Schubkarre genügt für die spätere Abholung.
+        var sale=Enumerable.Range(1,12).Select(farm.OfferOfWindow).First(o=>o is {Supplier.Key:"land"})!;  // ↳ Verwendet die echte Kalenderaktion des Landhandels.
+        while(farm.F.Day<sale.Until)Must(farm.Finish().Ok,"Letzter Angebotstag");  // ↳ Die Lieferung erfolgt erst nach dem Angebot.
+        LoadWorld(farm);Open("");yield return 0;  // ↳ Übergibt den vorbereiteten Hof an das laufende Spiel.
+        Must(V.Checkout(V.QuoteBasket([new("compost",2)])).Ok&&V.CollectGoods().Ok,"Zwei Kompostbeutel kaufen");Drain();  // ↳ Erzwingt echten Nachschub unabhängig von der Vorbestellung.
+        IEnumerable<int> Article(int count){  // ↳ Öffnet den Katalog über den Lieferanten.
+            Inspect(V.Market.Id,true);yield return 0;Hit("Fachmarkt");yield return 0;Hit("Lieferplan");yield return 0;  // ↳ Prüft den normalen Bedienweg.
+            Hit("Lieferant land");yield return 0;Hit("Artikel compost");yield return 0;  // ↳ Wählt den rabattierten Artikel.
+            Ui.Widget<HSlider>("retail.count").Value=count;yield return 0;yield return 0;  // ↳ Die Menge ist eine Anfrage ohne Zahlung.
+        }  // ↳ Ende der Artikelauswahl.
+        foreach(int frame in Article(20))yield return frame;  // ↳ Fragt mehr als die sechzehn Regalplätze an.
+        var request=V.QuotePreorder("compost",20);var before=ValleyStore.Encode(V);  // ↳ Die Vorschau selbst darf keine Buchung erzeugen.
+        string amount=Bloom.Euro.Show(request.Price),saved=Bloom.Euro.Show(V.ListPrice("compost",20)-request.Price);  // ↳ Vergleicht dieselbe Menge und denselben Artikel.
+        Hit("Lieferplan");yield return 0;Hit("Regal & Nachschub");yield return 0;  // ↳ Vergleicht beide Beschaffungswege.
+        var ask=Ui.CheckShelfOption();  // ↳ Prüft auch die Textbreite bei maximaler Schrift.
+        Must(Ui.ShownShelf is {Available:14,Shortfall:4,OfferEnds:true}&&ask.State.Contains("Anfrage")&&ask.State.Contains(amount)&&  // ↳ Zwei nachgelieferte Beutel reichen nicht für zwanzig.
+            ask.State.Contains("Tag "+request.Day)&&ask.Detail.Contains(saved)&&before.SequenceEqual(ValleyStore.Encode(V)),"Anfrage mit Preis ohne Bestellung");  // ↳ Keine automatische Vorbestellung.
+        Hit("Zurück zum Artikel");yield return 0;Hit("Vorbestellen");yield return 0;  // ↳ Nur die ausdrückliche Bestätigung bindet den Angebotspreis.
+        Ui.Widget<HSlider>("retail.count").Value=22;yield return 0;yield return 0;  // ↳ Ändert nur den heutigen Wunsch.
+        Hit("Vorbestellung ansehen");yield return 0;Hit("Regal & Nachschub");yield return 0;  // ↳ Öffnet die bestehende Zusage.
+        var booked=Ui.CheckShelfOption();  // ↳ Die neue Menge ersetzt die Zusage nicht.
+        Must(booked.State.Contains("Vorbestellt · 20 Stück")&&booked.State.Contains(amount)&&booked.Detail.Contains("fehlen 2 Stück")&&Ui.ShownShelf?.Shortfall==6,"Zusage und Regallücke getrennt");  // ↳ Sechs fehlen im Regal, zwei in der Vorbestellung.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;  // ↳ Prüft den gebundenen Preis nach dem Laden.
+        for(int i=0;i<Valley.MaxPreorderWait&&V.PreorderOf("compost") is {Ready:false};i++)Must(V.Finish().Ok,"Lieferung abwarten");  // ↳ Berücksichtigt eine mögliche Verzögerung.
+        foreach(int frame in Article(22))yield return frame;  // ↳ Der laufende Regalpreis hat sich inzwischen geändert.
+        Hit("Vorbestellung ansehen");yield return 0;Hit("Regal & Nachschub");yield return 0;  // ↳ Zeigt den tatsächlich zugesagten Abholpreis.
+        var ready=Ui.CheckShelfOption();decimal money=V.F.Money;  // ↳ Hält den Geldstand vor der Zahlung fest.
+        Must(V.PreorderOf("compost") is {Ready:true} p&&ready.State.Contains("abholbereit bis Tag "+p.Until)&&ready.State.Contains(amount)&&  // ↳ Die Haltefrist beginnt am echten Liefertag.
+            ready.Detail.Contains(saved)&&V.ShelfPrice("compost",20)>request.Price&&V.OnShelf("compost")==16,"Regal aufgefüllt und Angebotspreis erhalten");  // ↳ Die zwanzig Beutel an der Ausgabe kommen nicht ins Regal.
+        Hit("Vorbestellung bezahlen");yield return 0;  // ↳ Bucht den bestätigten Preis.
+        Must(Ui.CheckShelfOption().State.Contains("Bezahlt · 20 Stück")&&V.F.Money==money-request.Price&&V.Preorders.Count==0,"Zahlung einmalig");  // ↳ Eine bezahlte Bestellung ist keine Anfrage.
+        Hit("Abholung starten");Drain();yield return 0;  // ↳ Holt die Bestellung vollständig ab.
+        Must(V.PendingPurchase==null&&V.InStore("compost")==22&&V.OnShelf("compost")==16,"Getrennte Bestände nach Abholung");  // ↳ Beide Lieferwege enden an ihrem tatsächlichen Ziel.
+        Desk.Text=previous;GD.Print($"OK REGALVERGLEICH 3D · 14 im Regal, 2 nachgeliefert, 20 vorbestellt zu {amount}, {saved} unter Liste, 22 gewünscht, Abholung und Schrift 120 %");  // ↳ Stellt die ursprüngliche Schriftgröße wieder her.
+    }  // ↳ Ende der Vorbestellprobe.
     IEnumerable<int> SettleAndCarry(string back=""){  // ↳ Definiert SettleAndCarry mit Rückgabetyp IEnumerable<int>
         Hit("Fachmarkt bezahlen");yield return 0;  // ↳ Löst „Fachmarkt bezahlen“ im Test aus
         Must(V.PendingPurchase is {OnBoard:0,Delivered:0},"Ware muss am Markt warten");  // ↳ Prüft „Ware muss am Markt warten“
@@ -28,6 +75,27 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.F.Find(right) is {Crop:"pea",Density:1}&&V.F.Find(left)?.Crop==""&&V.F.Money==balance&&V.Diary.Sowing==null,"Bereich und Kassenstand");  // ↳ Lässt die Nachbarfläche frei.
         GD.Print("OK SAATPLAN 3D · Bereich wählen, Sechserpack prüfen, bezahlen, abholen, laden, Saatplan öffnen und nur rechts dicht säen");  // ↳ Meldet die vollständige Bedienfolge.
     }  // ↳ Ende der Bedienprobe.
+    IEnumerable<int> SeedPartChecks(){  // ↳ Prüft die Rückkehr über den Nutzungslink der noch ausstehenden Packung.
+        phase="Saat nach Teilabholung";LoadWorld(Valley.Create(263));V.F.Money=500;yield return 0;  // ↳ Verwendet einen eigenen Hof ohne gespeicherte Liste.
+        Must(V.PrepareBeds([new(0,0),new(4,0),new(4,4),new(0,4)],PlotStyle.Polygon).Ok,"Beet für zwei Fahrten");Drain();  // ↳ Bereitet die Teilfläche vor.
+        int left=V.At(new(0,0))!.Id;Must(V.SplitBed(left,false,1).Ok,"Teilung vor dem Einkauf");  // ↳ Links bleibt die kleinere Fläche frei.
+        int right=V.At(new(3,0))!.Id;Must(V.RememberSowing(right,"pea",1).Ok,"Dichte Aussaat merken");  // ↳ Der rechte Bereich braucht sechs Portionen.
+        var bill=V.QuoteBasket([new("pea",1),new("compost",3),new("bulk.pea",1)]);  // ↳ Die Handladung trennt Einzelportion und Großpackung.
+        Must(V.Checkout(bill).Ok&&V.CollectGoods(repeat:false).Ok,"Erste Ladung abholen");Drain();  // ↳ Die zweite Ladung wartet bezahlt am Markt.
+        decimal balance=V.F.Money;LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ladestand und Zahlung müssen bestehen bleiben.
+        Crop="radish";Density=0;SwitchTool("sow");yield return 0;Hit("Saatplan öffnen");yield return 0;  // ↳ Eine fremde Saatwahl darf den Merkzettel nicht ersetzen.
+        Must(V.ReviewSowing().Demand is {Free:1,Ordered:6,Missing:0}&&!Ui.HasAction("Aussaat freigeben")&&!Ui.HasAction("Saatliste prüfen"),"Teilabholung vor Freigabe");  // ↳ Weder neu bestellen noch vorzeitig säen.
+        Hit("Transport und Ausgabe");yield return 0;  // ↳ Öffnet den Fachmarkt über den gemerkten Saatplan.
+        Must(Ui.HasAction("Nutzung bulk.pea")&&Ui.HasAction("Abholung starten"),"Noch offene Sechserpackung im Fachmarkt");  // ↳ Die Einzelportion ist bereits am Hof.
+        Hit("Nutzung bulk.pea");yield return 0;  // ↳ Der Artikel muss unmittelbar zum richtigen Bereich zurückführen.
+        Must(Selected==right&&Crop=="pea"&&Density==1&&V.F.Money==balance&&!V.Busy,"Rückweg ohne neue Zahlung oder Fahrt");  // ↳ Die Auswahl allein löst keine Buchung aus.
+        Hit("Transport und Ausgabe");yield return 0;Hit("Abholung starten");Drain();yield return 0;  // ↳ Erst jetzt wird die Restabholung freigegeben.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;SwitchTool("sow");yield return 0;Hit("Saatplan öffnen");yield return 0;  // ↳ Nach dem zweiten Laden gibt es keine offene Fracht mehr.
+        Must(V.PendingPurchase==null&&!Ui.HasAction("Transport und Ausgabe")&&V.FreeSeed("pea")==7,"Lieferung abgeschlossen");  // ↳ Veraltete Transportwege dürfen nicht angeboten werden.
+        Hit("Aussaat freigeben");Drain();yield return 0;  // ↳ Der Handgriff beansprucht sechs Portionen im gewählten Bereich.
+        Must(V.F.Find(right) is {Crop:"pea",Density:1}&&V.F.Find(left)?.Crop==""&&V.FreeSeed("pea")==1&&V.F.Money==balance,"Teilabholung und Saatrest");  // ↳ Die freie Einzelportion bleibt am Hof.
+        GD.Print("OK SAATREST 3D · Einzelportion am Hof, offene Sechserpackung, Rückweg, zweite Abholung, zweimal geladen und nur rechts gesät");  // ↳ Kennzeichnet die vollständige Rückkehr.
+    }  // ↳ Ende der Probe nach Teilabholung.
     IEnumerable<int> SmallerMarketChecks(){  // ↳ Prüft die Auswahl im echten Handelsfenster vor der Freigabe.
         phase="Teilmenge am Dorfmarkt";  // ↳ Ordnet mögliche Bedienfehler dem richtigen Fenster zu.
         foreach(int n in new[]{0,3,1,2}){  // ↳ Prüft fehlenden, vollen und knapp ausreichenden Etat.
@@ -50,6 +118,40 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende der vier Etatgrenzen.
         GD.Print("OK TEILMENGE 3D · 0 bis 3 Stück · Auswahl ohne Buchung · Freigabe, Laden, Rest und Gegenkonto");  // ↳ Bestätigt die Bedienfolge.
     }  // ↳ Ende der Marktprobe.
+    IEnumerable<int> FlowerChecks(){
+        phase="Floristik";
+        var farm=Valley.Create(263);
+        farm.F.Money=250;
+        Must(farm.Build("stand",new Cell(0,5)).Ok,"Eigener Hofstand");
+        foreach(var buyer in farm.Buyers)buyer.Wallet=200;
+        const string key="sunflower";
+        farm.F.House[key][1]=3;
+        for(int i=0;i<3;i++)farm.S.Lots.Add(new(farm.F.Next++,key,1,1,1,Valley.ShelfLife(key)));
+        LoadWorld(farm);yield return 0;
+        var before=ValleyStore.Encode(V);
+        Open("shop");yield return 0;Hit("Charge sunflower 1");yield return 0;
+        int controls=Ui.AuditPremium();
+        Hit("Floristik");yield return 0;yield return 0;
+        controls+=Ui.AuditPremium();
+        Must(Ui.HasAction("Strauß binden")&&before.SequenceEqual(ValleyStore.Encode(V)),"Vorschau frei");
+        KeyPress(Key.Escape);yield return 0;
+        Must(Panel=="shop"&&Ui.HasAction("Floristik")&&before.SequenceEqual(ValleyStore.Encode(V)),"Zurück zur Auswahl");
+        Hit("Floristik");yield return 0;Hit("Strauß binden");yield return 0;
+        Must(V.S.Bouquet is {Phase:BouquetPhase.Binding}&&V.FreeForSale(key,1)==0,"Alle Stiele reserviert");
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Drain();yield return 0;
+        Must(V.S.Bouquet is {Phase:BouquetPhase.Bound},"Auftrag nach Laden ausgeführt");
+        Open("shop");yield return 0;Hit("Floristik");yield return 0;yield return 0;
+        controls+=Ui.AuditPremium();
+        int stall=V.S.Sites.Single(site=>site.Kind=="stand").Id;
+        var quote=V.BouquetOffer(stall)!;
+        Must(quote!=null&&Ui.HasAction("Strauß verkaufen")&&Ui.HasAction("Strauß lösen"),"Verkauf oder Freigabe");
+        decimal money=V.F.Money;
+        Hit("Strauß verkaufen");yield return 0;
+        Must(V.S.Bouquet is {Phase:BouquetPhase.Transit}&&money==V.F.Money,"Kein Vorschuss");
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Drain();yield return 0;
+        Must(V.S.Bouquet==null&&V.Stock==0&&V.F.Money==money+quote!.Price&&V.Pantry(quote.Buyer)==0,"Blumen bezahlt und nicht verzehrt");
+        GD.Print($"OK FLORISTIK 3D · drei Sonnenblumen, Vorschau, Esc, Binden und Verkauf nach Laden, {controls} Bedienflächen");
+    }
     IEnumerable<int> RemainderChecks(){  // ↳ Prüft die Entscheidung zwischen einer kleinen Runde und einer größeren Auswahl.
         phase="Teilladung im Tourplan";  // ↳ Ordnet mögliche Bedienfehler der Vorschau zu.
         var farm=Valley.Create(263);  // ↳ Beginnt mit allen vier Haushalten.
@@ -73,8 +175,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK TEILLADUNG 3D · fünf Stück übrig, Haushalte erweitern, sechs Stück erst nach Freigabe ausliefern");  // ↳ Bestätigt die vollständige Bedienfolge.
     }  // ↳ Ende der Bedienprobe für Teilladungen.
     IEnumerable<int> ShopChecks(){  // ↳ Definiert ShopChecks mit Rückgabetyp IEnumerable<int>
+        foreach(var frame in FlowerChecks())yield return frame;
         foreach(var frame in RemainderChecks())yield return frame;  // ↳ Prüft die alternative Abnahme über die Dorfrunde.
         foreach(var frame in SmallerMarketChecks())yield return frame;  // ↳ Prüft den Weg zur Teilmenge vor dem Fachmarkteinkauf.
+        foreach(var frame in ShelfOrderChecks())yield return frame;  // ↳ Prüft den Bezugsvergleich mit echter Vorbestellung.
+        foreach(var frame in SeedPartChecks())yield return frame;  // ↳ Prüft den Rückweg bei gemischten Packungen.
         foreach(var frame in SeedReturnChecks())yield return frame;  // ↳ Prüft zunächst die unterbrochene Aussaat.
         phase="Fachmarkt";  // ↳ Setzt phase auf "Fachmarkt"
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf

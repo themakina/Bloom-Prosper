@@ -36,7 +36,7 @@ internal sealed class RidgeBirds  // ↳ Definiert die Klasse RidgeBirds
         for(int i=0;i<flock.Multimesh.InstanceCount;i++)flock.Multimesh.SetInstanceColor(i,Colors.White);  // ↳ Wiederholt den Schritt, solange i<flock.Multimesh.InstanceCount
         world.AddChild(flock);  // ↳ Hängt flock in den Szenenbaum ein
     }  // ↳ Ende von Build
-    internal void Place(Valley v,Dictionary<int,(Node3D model,string state)> view){  // ↳ Definiert die Aktion Place
+    internal void Place<TState>(Valley v,Dictionary<int,(Node3D model,TState state)> view){  // ↳ Verwendet die Dachpositionen unabhängig vom Zustandstyp.
         places.Clear();  // ↳ Leert places
         foreach(var site in v.S.Sites){  // ↳ Verarbeitet jedes site aus v.S.Sites
             if(site.Kind is not ("hut" or "inn" or "coop")||!view.TryGetValue(site.Id,out var house))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls site.Kind is not ("hut" or "inn" or…

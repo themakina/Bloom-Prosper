@@ -6,6 +6,16 @@
 
 ## Nächste Version · In Entwicklung
 
+- Im Handel kannst du drei eigene Lavendelstiele oder Sonnenblumen zu einem Strauß binden und am Hofstand anbieten. Auf der Gartenterrasse bleiben die Blumen bis zur Abholung oder bis zum Verwelken stehen.
+- Unter **Gestalten** kannst du die vier Seiten deines Landhauses einzeln lasieren. Mit **Frei mischen** und **Pipette** überträgst du einen Farbton auf eine zweite Wand. Die Vorschau zeigt Fläche, Verbrauch und Preis.
+- Tomaten, die ein Betrieb am letzten haltbaren Abend abholt, landen nicht mehr zusätzlich im Komposter. Der Hof lässt sich auch danach wieder laden.
+- Unter **Je Abend** erkennst du, wie viel bei jedem Termin tatsächlich abgeholt werden kann. Die Schaltfläche **Gesamtplan** zeigt die Abweichung vom gesamten Lieferziel.
+- Eine alte Freigabe kann nach Storno oder Verfall keine spätere Bestellung mit gleichem Betrag bezahlen. Auch nach einer Teilrückgabe wird der verbleibende Beleg neu geprüft.
+- Eine belegte Gießkanne bleibt am Herd und Komposter geschützt. Miras angebrochene Einlagerung verliert bei erneutem Abbruch keine Zeit.
+- Der Lieferplan trennt echten Regalnachschub vom zugesagten Preis einer Vorbestellung. In der Vertragsprognose zählt eine zur Räumung oder Saatgewinnung vorgemerkte Pflanze nicht als verkäufliche Ernte.
+- Beim Personal werden Restzeiten nach dem Auffüllen der Kanne und die tatsächlich benötigten Wegzeiten angerechnet. F1 im Modellfenster erklärt, was das gemessene Antworttempo für deinen Hof bedeutet.
+- Nach der ersten Saatportion führt der Rückweg aus dem Saatplan zur noch offenen Packung derselben Kultur.
+
 - Im Dorfhandel kannst du eine bis vier Abholungen vereinbaren und den Abstand in Tagen wählen. Der Ernteplan und die Warnung vor Lieferlücken folgen denselben Terminen.
 - Am Hofstand siehst du die belegten Kosten vor der Preiswahl. Dorfmarkt und Warenkorb erklären die gewählte Menge. Über das Gebot kommst du zum Wochenvergleich des Haushalts.
 - Der Fachmarkt zeigt am Artikel, wann das Regal Nachschub bekommt. Die Saatliste berücksichtigt gemischte Teilflächen, Vorbestellungen und offene Abholungen.

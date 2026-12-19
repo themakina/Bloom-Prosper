@@ -667,3 +667,27 @@ saatui124|Tal/SeedShopping.cs|Tal/FaceChecks.cs|Betriebsplanungspiel|OK SAATREIC
 fokus124|Tal/Interaction.cs|Tal/StartChecks.cs|Betriebsplanungspiel|OK BEETFOKUS 3D ·|MeadowFocusChecks
 gespraech124|Tal/IntelligenceWindow.cs|Tal/MindChecks.cs|Betriebsplanungspiel|OK GESPRÄCHSDIENST ·|MindChecks
 kompostwege123|TalCore/WorldActions.cs|Tal/WorldChecks.cs|Kompostwegespiel|OK KOMPOSTWEGE ·|CompostChecks
+strauss125|TalCore/Floristry.cs|TalTests/FloristryTests.cs|Gartentischkern|OK STRAUSS ·|Run
+floristik125|Tal/FloristryWindow.cs|Tal/ShopChecks.cs|Gartentischspiel|OK FLORISTIK 3D ·|FlowerChecks
+vase125|TalCore/Floristry.cs|TalTests/VaseTests.cs|Gartentischkern|OK TERRASSENVASE ·|Run
+tisch125|Tal/Joinery.cs|Tal/WorldChecks.cs|Gartentischspiel|OK TISCHVASE 3D ·|VaseChecks
+lasur125|TalCore/HouseFinish.cs|TalTests/HouseFinishTests.cs|Gartentischkern|OK HAUSLASUR ·|Run
+lasurui125|Tal/HouseFinish.cs|Tal/HouseFinishChecks.cs|Gartentischspiel|OK HAUSLASUR 3D ·|StainChecks
+saatrest125|Tal/SeedShopping.cs|Tal/ShopChecks.cs|Gartentischspiel|OK SAATREST 3D ·|SeedPartChecks
+schicht125|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Gartentischkern|OK SCHICHTZEIT ·|WorkFrames
+schichtende125|TalCore/CrewWork.cs|TalTests/LogicAudit.cs|Gartentischkern|OK SCHICHTENDE ·|PlannedReturn
+profil125|Tal/DeviceWindow.cs|Tal/MindDeskChecks.cs|Gartentischspiel|OK GERÄTEHILFE ·|MindDeskChecks
+vertragrest125|TalCore/Activity.cs|TalTests/LogisticsTests.cs|Gartentischkern|OK VERTRAGSKOMPOST ·|DealWaste
+pipette125|TalCore/HouseFinish.cs|TalTests/HouseFinishTests.cs|Gartentischkern|OK LASURPIPETTE ·|Transfer
+pipetteui125|Tal/HouseFinish.cs|Tal/HouseFinishChecks.cs|Gartentischspiel|OK LASURPIPETTE 3D ·|PipetteChecks
+vertragsbeet125|TalCore/Deals.cs|TalTests/DealTests.cs|Gartentischkern|OK VERTRAGSBEET ·|HarvestTime
+regalpreis125|Tal/StoreWindow.cs|Tal/ShopChecks.cs|Gartentischspiel|OK REGALVERGLEICH 3D ·|ShelfOrderChecks
+rueckweg125|TalCore/Freight.cs|TalTests/LogisticsTests.cs|Gartentischkern|OK RÜCKLADUNG ·|FinishRecall
+kanne125|TalCore/CrewWork.cs|TalTests/LogisticsTests.cs|Gartentischkern|OK KANNENBELEGUNG ·|KitchenCan
+fristkern125|TalCore/DeviceBenchmark.cs|TalTests/DeviceBenchmarkTests.cs|Gartentischkern|OK FRISTVERGLEICH ·|Run
+fristspiel125|Tal/DeviceWindow.cs|Tal/MindDeskChecks.cs|Gartentischspiel|OK WARTEZEITRAT ·|MindDeskChecks
+abende125|TalCore/Deals.cs|TalTests/DealTests.cs|Gartentischkern|OK ABHOLABENDE ·|Evenings
+abendeui125|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Gartentischspiel|OK ABHOLABENDE IM SPIEL ·|DealCycleChecks
+beleg125|TalCore/Preorders.cs|TalTests/HallTests.cs|Gartentischkern|OK BELEGBINDUNG ·|RepeatRequests
+modell125|Tal/WorldView.cs|Tal/WorldChecks.cs|Gartentischspiel|OK MODELLWECHSEL ·|ModelChecks
+lieferant125|TalCore/SupplyChain.cs|TalTests/HallTests.cs|Gartentischkern|OK LIEFERANTENPREIS ·|SupplierPrices

@@ -50,7 +50,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public int Uncommitted(Lot l){  // ↳ Definiert Uncommitted mit Rückgabetyp int
         if(l.HeldSince>0||Carried(l.Id)||CrewCarries(l.Id))return 0;  // ↳ Liefert 0, falls l.HeldSince>0||Carried(l.Id…
         int inUse=Trip?.Lines.Where(x=>x.Lot==l.Id).Sum(x=>x.N)??0;  // ↳ Initialisiert inUse mit Trip?.Lines.Where(x… oder ersatzweise 0
-        return l.N-inUse-(Player.Dispatch?.Count(x=>x==l.Id)??0)-(Helper.Dispatch?.Count(x=>x==l.Id)??0);  // ↳ Liefert l.N-inUse-(Player.Dispatch?.Count(x=>x==l…
+        return l.N-inUse-BoundStems(l.Id)-(Player.Dispatch?.Count(x=>x==l.Id)??0)-(Helper.Dispatch?.Count(x=>x==l.Id)??0);  // ↳ Liefert l.N-inUse-(Player.Dispatch?.Count(x=>x==l…
     }  // ↳ Ende von Uncommitted
     public Lot? FindLot(int id)=>S.Lots.Find(l=>l.Id==id);  // ↳ FindLot liefert S.Lots.Find(l=>l.Id==id)
     decimal PriceAtDoor(Lot lot,int buyer,int extra,int n){  // ↳ Definiert PriceAtDoor mit Rückgabetyp decimal
@@ -219,8 +219,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var a=S.People[id];a.Jobs.Clear();a.Road.Clear();a.Rest=.5;  // ↳ Initialisiert a mit S.People[id]
     }  // ↳ Ende von ReleaseVisit
     void StopFreight(Freight f){  // ↳ Definiert die Aktion StopFreight
+        if(f.Returning)return;  // ↳ Wiederholtes Stoppen lässt Weg und begonnene Einlagerung der Rückladung unverändert.
         var a=S.People[f.Actor];  // ↳ Initialisiert a mit S.People[f.Actor]
-        if(f.Target==Village&&!f.Returning)  // ↳ Führt den Zweig aus, wenn f.Target==Village&&!f.Returning
+        if(f.Target==Village)  // ↳ Nur beim ersten Abbruch noch offene Dorfbesuche freigeben.
             foreach(int buyer in f.Lines.Select(x=>x.Person).Distinct())ReleaseVisit(buyer);  // ↳ Verarbeitet jedes buyer aus f.Lines.Select(x=>x.Person).Distinct()
         a.Work=0;a.Road.Clear();a.Jobs.Clear();  // ↳ Setzt a.Work auf 0
         if(!f.Loaded){  // ↳ Führt den Zweig aus, wenn !f.Loaded

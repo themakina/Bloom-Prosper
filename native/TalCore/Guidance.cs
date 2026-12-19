@@ -64,7 +64,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(kind==BulletinKind.Warning)pendingNotes??=[..Notices];  // ↳ Setzt pendingNotes nur dann auf [..Notices], wenn der Wert fehlt, falls kind==BulletinKind.Warning
         else FlushNotes();  // ↳ Führt den Alternativzweig aus
         var notes=pendingNotes??(S.Guide??=new()).Notes;  // ↳ Initialisiert notes mit pendingNotes oder ersatzweise (S.Guide??=new())…
-        var entry=new Bulletin(F.Day,Math.Clamp((int)F.Minutes,0,1439),text,site,kind,path,Read:read);  // ↳ Initialisiert entry mit ein neues Objekt vom Typ Bulletin
+        var entry=new Bulletin(F.Day,Math.Clamp((int)(F.Minutes+1e-8),0,1439),text,site,kind,path,Read:read);  // ↳ Ein Rechenrest an der Schichtgrenze darf die Meldung nicht um eine Minute vorverlegen.
         int idx=notes.FindIndex(n=>n.Day==F.Day&&n.Kind==kind&&n.Site==site&&n.Text==text&&n.Path==path);  // ↳ Initialisiert idx mit notes.FindIndex(n=>n.Day==F.Day&&n.Kind=…
         if(idx>=0){  // ↳ Führt den Zweig aus, wenn idx>=0
             entry=entry with{Count=Math.Min(9999,notes[idx].Count+1),Read=read||notes[idx].Read};  // ↳ Setzt entry auf eine Kopie von entry mit angepassten Werten

@@ -144,6 +144,23 @@ public static partial class LogisticsTests  // ↳ Definiert die Klasse Logistic
         Reload(v);  // ↳ Lädt v neu
         Console.WriteLine("OK Kühlkette · Teilmenge, zwei Standorte, voller Schrank, Solardach, Tarif, Limit, leere Kasse, Rückbau, Apfel und Fisch bis Verderb");  // ↳ Gibt "OK Kühlkette · Teilmenge, zwei… aus
     }  // ↳ Ende von Refrigeration
+    static void FinishRecall(Valley v,int depot){  // ↳ Eine bereits teilverkaufte Dorfrunde auf dem Rückweg erneut abbrechen.
+        Until(v,()=>v.Helper.At==v.By(depot)!.Door&&v.Helper.Work>0);  // ↳ Die erste Einlagerungsbewegung am richtigen Schuppen abwarten.
+        v=Reload(v);var cargo=v.Trip!.Lines.ToArray();  // ↳ Die ursprüngliche Restladung und die laufende Arbeit getrennt prüfen.
+        double work=v.Helper.Work;decimal cash=v.F.Money;int sold=v.Ledger.Sales;  // ↳ Der bereits abgeschlossene Verkauf darf nicht rückgängig werden.
+        v.Cancel(true);v.Cancel(true);  // ↳ Auch bei wiederholtem Stopp muss die Einlagerung weiterlaufen.
+        Check(v.Helper.Work==work&&v.Trip is {Returning:true} trip&&trip.Lines.SequenceEqual(cargo),"Einlagerungsfortschritt beim erneuten Stopp");  // ↳ Einen Neustart des Handgriffs oder eine vorzeitige Freigabe erkennen.
+        var request=new Shipment(depot,0,Valley.HandLimit,true);  // ↳ Die Restladung anschließend in die Gegenrichtung ins Hoflager bringen.
+        Check(!v.PlanFreight(request).CanStart&&cargo.All(x=>v.Uncommitted(v.FindLot(x.Lot)!)==0),"Keine zweite Fahrt mit der Rückladung");  // ↳ Bis zur Rückgabe bleibt jedes Stück an den alten Weg gebunden.
+        v=Reload(v);Until(v,()=>!v.Busy);  // ↳ Den begonnenen Schritt nach dem Laden nur einmal abschließen.
+        int left=cargo.Sum(x=>x.N);  // ↳ Für die neue Fahrt ist höchstens die Handtraglast verfügbar.
+        var back=v.PlanFreight(request);  // ↳ Erst nach der Entladung darf eine neue Tour geplant werden.
+        Check(back.CanStart&&back.Count==Math.Min(left,request.Limit),"Rückladung wieder disponierbar");  // ↳ Teilmengen spätestens nach der Rückgabe freigeben.
+        Work(v,v.Send(back));v=Reload(v);  // ↳ Den umgekehrten Weg wirklich ausführen.
+        Check(v.Stored(0)==back.Count&&v.Stored(depot)==left-back.Count&&v.F.Money==cash&&v.Ledger.Sales==sold,"Umbuchung nach Teilabbruch");  // ↳ Die beiden Lager und den bereits erzielten Erlös vergleichen.
+        Console.WriteLine($"OK RÜCKLADUNG · Mira, {sold} verkauft, {left} zurück, Doppelstopp beim Einlagern, geladen, {back.Count} neu ins Hoflager");  // ↳ Freie Ware und unveränderte Verkäufe gemeinsam belegen.
+    }  // ↳ Ende der wiederholten Abbruchprobe.
+
     static void Deliveries(){  // ↳ Definiert die Aktion Deliveries
         var v=Valley.Create(263);v.F.Money=500;  // ↳ Initialisiert v mit Valley.Create(263)
         int id=Build(v,new(4,3));Yes(v.Upgrade());Yes(v.Hire());  // ↳ Initialisiert id mit Build(v,new(4,3))
@@ -168,6 +185,7 @@ public static partial class LogisticsTests  // ↳ Definiert die Klasse Logistic
         Until(v,()=>v.Ledger.Sales>0);  // ↳ Ruft Until auf
         v=Reload(v);int done=v.Ledger.Sales;Check(done>0&&done<12,"Teillieferung");  // ↳ Setzt v auf Reload(v)
         decimal partial=v.F.Money;v.Cancel(true);Check(v.Trip!.Returning,"Rückweg");  // ↳ Initialisiert partial mit v.F.Money
+        FinishRecall(Reload(v),id);  // ↳ Die restliche Ware in einer eigenen Kopie zweimal stoppen und anschließend neu verplanen.
         v=Reload(v);Until(v,()=>!v.Busy);  // ↳ Setzt v auf Reload(v)
         Check(v.F.Money==partial&&v.Stock==12-done&&v.Stored(id)==v.Stock&&v.S.Trips==1,"Rückladung und Kasse");  // ↳ Prüft „Rückladung und Kasse“
         Until(other,()=>!other.Busy);  // ↳ Ruft Until auf
@@ -284,7 +302,61 @@ public static partial class LogisticsTests  // ↳ Definiert die Klasse Logistic
         Check(fish.Ledger is {Used:1,Discarded:2}&&fish.Pantry(4)==0,"Keine doppelte Verwertung");  // ↳ Prüft „Keine doppelte Verwertung“
         Console.WriteLine($"OK Kunden · Erstes Gebot {first.Limit:F2} EUR, eigener Preis {target:F2} EUR über bisheriger Grenze, persönliches Budget, Nachfrage, Verbrauch und zwei verdorbene Einkäufe");  // ↳ Gibt $"OK Kunden · Erstes Gebot… aus
     }  // ↳ Ende von PremiumAndPantry
+    static void DealWaste(){  // ↳ Vertrag und Komposter konkurrieren am letzten haltbaren Abend um dieselben Tomaten.
+        const string key="tomato";  // ↳ Für diese Kultur gibt es einen Dorfvertrag und eine begrenzte Lagerdauer.
+        var start=Valley.Create(263);start.F.Money=500;Yes(start.InstallBin());  // ↳ Die Kasse kann eine echte Vertragsstrafe begleichen.
+        int days=Valley.ShelfLife(key);  // ↳ Die Charge unabhängig vom Abstand bis zur ersten Abholung altern lassen.
+        int signed=1+Math.Max(0,days-1-Valley.DealLead),due=signed+Valley.DealLead;  // ↳ Beide Vorläufe am selben Abend enden lassen.
+        int units=start.DealQuote(key).Units;  // ↳ Die vereinbarte Stückzahl bestimmt beide Grenzfälle.
+        foreach(int extra in new[]{0,1,-1}){  // ↳ Vollständige Abholung, ein Überschuss und eine Fehlmenge unterscheiden.
+            var v=Reload(start);  // ↳ Jeder Vergleich beginnt mit leerem Komposter.
+            while(v.F.Day<=due){  // ↳ Nur der letzte Abend entscheidet über den Ausgang der ersten Lieferung.
+                if(v.F.Day==due-days+1)FarmFixtures.Stock(v,key,units+extra);  // ↳ Alle Stücke stammen vom selben Tag.
+                if(v.F.Day==signed)Yes(v.SignDeal(v.DealQuote(key)));  // ↳ Die normalen Lieferbedingungen aus der Vorschau verwenden.
+                if(v.F.Day==due)break;  // ↳ Den letzten Abend separat mit Laden prüfen.
+                Yes(v.Finish());  // ↳ Die Ware bis zur Abholung unverändert lagern.
+            }  // ↳ Ende des Vorlaufs.
+            v=Reload(v);  // ↳ Reservierungen und Abholung müssen auch nach dem Laden zusammenpassen.
+            Check(v.S.Lots.Count==units+extra&&v.S.Lots.All(l=>l.Until==due),"Letzter haltbarer Abend");  // ↳ Kein vorzeitiger Verderb in der Kontrollgruppe.
+            int delivered=extra<0?0:units,lost=units+extra-delivered;  // ↳ Bei Fehlmenge erfolgt keine Teilabholung.
+            var left=v.S.Lots.Skip(delivered).Select(l=>l.Origin).ToArray();  // ↳ Nur die nach der Auslagerung verbliebenen Chargen dürfen im Komposter ankommen.
+            if(extra==1){v.F.Minutes=1439.95;v.Advance(.05/Valley.ClockRate);}else Yes(v.Finish());  // ↳ Auch die automatisch fortlaufende Nacht mit Überschuss prüfen.
+            Check(v.Stock==0&&v.Deal!.Pickups!.Single().Units==delivered&&v.Ledger.Sales==delivered,"Vertragsmenge am Verfallstag");  // ↳ Die bezahlte Ware verlässt den Hof genau einmal.
+            Check(v.S.Spoiled==lost&&v.Ledger.Lost==lost&&v.Bin!.Waiting==lost&&v.Bin.Queue.Select(x=>x.Origin).SequenceEqual(left),"Verkaufte Tomaten im Komposter");  // ↳ Auch bei Platz im Behälter zählt nur tatsächlich verdorbene Ware.
+            Reload(v);  // ↳ Ein zweiter Zugriff auf verkaufte Ware würde die Reststoffbilanz ungültig machen.
+        }  // ↳ Ende der drei Vertragsmengen.
+        Console.WriteLine($"OK VERTRAGSKOMPOST · {units} Tomaten am letzten haltbaren Abend, kein Doppelverbrauch, ein Rest bei Überschuss, keine Teilabholung bei Fehlmenge, geladen");  // ↳ Die geprüfte Menge aus dem Vertrag ausgeben.
+    }  // ↳ Ende der gemeinsamen Abendabrechnung.
+
+    static void KitchenCan(Valley v){  // ↳ Zwei echte Ansätze und Tomkes Gießauftrag brauchen dieselbe Kanne.
+        v.F.Money=500;Yes(v.Build("kitchen",new(4,3)));int k=v.S.Workshops.Single().Id;  // ↳ Einen Herd neben dem vorhandenen Komposter einrichten.
+        Yes(v.BuyPacks("pack.weit",1));Supply(v,"apple",1,"sort.discovery");Supply(v,"apple",1,"sort.grieve");  // ↳ Ein Glas und genau die beiden benötigten Äpfel bereitstellen.
+        Yes(v.StartWaterBook());Work(v,v.Order("hoe",new(0,0)));Work(v,v.Order("sow",new(0,0),"radish"));  // ↳ Ein reales Gießziel und das Wasserbuch freischalten.
+        int id=v.F.Tiles.Single().Id;Yes(v.Engage("tomke",Contract.Aushilfe));Yes(v.SetDuties("tomke",0,false));  // ↳ Tomke soll nur auf ausdrückliche Zuteilung handeln.
+        Yes(v.BookShift("tomke",v.F.Day,300,240));Until(v,()=>v.Crew.Single().OnDuty);  // ↳ Für alle Reihenfolgen von derselben Schicht ausgehen.
+        var a=Reload(v);Yes(a.AssignStaff("tomke","water",id));a=Reload(a);  // ↳ Tomke belegt die Kanne noch vor dem Füllweg.
+        byte[] before=ValleyStore.Encode(a);  // ↳ Fehlversuche dürfen weder Ware noch Geld oder Arbeit verändern.
+        Check(a.CheckCooking(k,"apfelmus",1).Block.Contains("Tomke")&&!a.CompareBatches(k,[new("apfelmus",1)]).Enough&&!a.Prepare(k,"apfelmus",1).Ok,"Herd trotz Kannenbelegung");  // ↳ Vorschau und Bestätigung prüfen.
+        Check(!a.BinWork().Ok&&!a.PlanBlend(new(2m,0,false)).Ok&&!a.ProbeWater(WaterOrigin.Well,false).Ok,"Komposter oder Wasserbuch trotz Gießauftrag");  // ↳ Die übrigen Wege zur Kanne abweisen.
+        Check(a.DealStock("apple",1)==2&&before.SequenceEqual(ValleyStore.Encode(a)),"Keine unberechtigte Zutatenbindung");  // ↳ Die Äpfel bleiben für eine Lieferung frei.
+        Until(a,()=>a.S.Water.Can>0);a=Reload(a);Check(!a.EmptyCan().Ok,"Belegte Kanne entleert");  // ↳ Nach dem Füllen ist das Wasser noch für Tomke bestimmt.
+        foreach(bool kitchen in new[]{true,false}){  // ↳ Mit beiden Verbrauchern zuerst beginnen.
+            var b=Reload(v);var water=b.S.Water.Total;  // ↳ Der Wasserzähler darf erst bei der eigentlichen Nutzung steigen.
+            Yes(kitchen?b.Prepare(k,"apfelmus",1):b.BinWork());  // ↳ Zunächst zum Brunnen laufen.
+            Until(b,()=>b.Player.Jobs[0].Tool==(kitchen?"cook":"blend"));b=Reload(b);  // ↳ Die volle Kanne auf dem Weg zum Einsatzort speichern und laden.
+            Check(b.CanUse=="bei dir"&&b.QuoteStaff("tomke","water",id).Code=="can"&&!b.AssignStaff("tomke","water",id).Ok,"Zweiter Gießauftrag nach dem Füllen");  // ↳ Die Vorschau und der echte Auftrag müssen übereinstimmen.
+            Check(b.DealStock("apple",1)==(kitchen?0:2),"Zutatenbindung vor dem Abbruch");  // ↳ Nur der Herd beansprucht die Äpfel.
+            var stop=Reload(b);stop.Cancel();stop=Reload(stop);  // ↳ Den Wasserweg unmittelbar vor der Verarbeitung abbrechen.
+            Check(stop.CanUse=="frei"&&stop.S.Water.Total==water&&stop.DealStock("apple",1)==2,"Abbruch gibt Kanne und Äpfel frei");  // ↳ Keine Wasserabbuchung ohne Ansatz.
+            Yes(stop.AssignStaff("tomke","water",id));Reload(stop);  // ↳ Die gefüllte Kanne anschließend wirksam übergeben.
+            Until(b,()=>!b.Busy);b=Reload(b);  // ↳ Auf dem zweiten Pfad vollständig verarbeiten.
+            Check(b.CanUse=="frei"&&b.S.Water.Total-water==(kitchen?Valley.PotWater:Valley.Composting.Water)&&(kitchen?b.F.Kitchen.Count==1:b.Bin!.Running),"Wasserverbrauch eines Ansatzes");  // ↳ Nur eine erfolgreiche Verarbeitung und genau eine Abbuchung.
+        }  // ↳ Ende der beiden Verbraucher.
+        Console.WriteLine("OK KANNENBELEGUNG · Tomke, Herd, Komposter und Wasserbuch, beide Reihenfolgen, Abbruch, Zutaten, Wasserbilanz und Laden");  // ↳ Die konkurrierenden Verbraucher benennen.
+    }  // ↳ Ende der Kannenprobe.
+
     static void WasteCycle(){  // ↳ Definiert die Aktion WasteCycle
+        DealWaste();  // ↳ Vor der normalen Kompostprobe die Abholung am Verfallstag prüfen.
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         Check(v.Bin==null&&!v.BinWork().Ok,"Kein kostenloser Start");  // ↳ Prüft „Kein kostenloser Start“
         Yes(v.InstallBin());  // ↳ Ruft Yes mit v.InstallBin() auf
@@ -294,6 +366,7 @@ public static partial class LogisticsTests  // ↳ Definiert die Klasse Logistic
         for(int d=0;d<8;d++)Yes(v.Finish());  // ↳ Wiederholt den Schritt, solange d<8
         v=Reload(v);  // ↳ Setzt v auf Reload(v)
         Check(v.Bin!.Waiting==5&&v.S.Spoiled==7,"Keine tierischen Rohstoffe");  // ↳ Prüft „Keine tierischen Rohstoffe“
+        KitchenCan(Reload(v));  // ↳ Den gefüllten Komposter gemeinsam mit Herd und Gießauftrag auf geteilte Kannenbelegung prüfen.
         var dry=Reload(v);dry.S.Water.Can=dry.S.Water.Well=0;  // ↳ Initialisiert dry mit Reload(v)
         Check(!dry.BinWork().Ok&&dry.Bin!.Waiting==5,"Wasser fehlt");  // ↳ Prüft „Wasser fehlt“
         int supply=v.F.Items["compost"];  // ↳ Initialisiert supply mit v.F.Items["compost"]

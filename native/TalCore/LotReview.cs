@@ -66,6 +66,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(plan.Trace&&!trace)findings+="Herkunft nicht vollständig. ";  // ↳ Ergänzt findings um "Herkunft nicht vollständig. ", falls plan.Trace&&!trace
         string blocked=Carried(lot.Id)?"Erst die Ernte einlagern.":  // ↳ Initialisiert blocked mit je nach Carried(lot.Id) entweder "Erst die Ernte… oder IngredientHeld…
             IngredientHeld(lot.K,lot.Q)?"Diese Güte ist für die Küche oder einen Imbiss eingeplant.":  // ↳ Ruft IngredientHeld auf
+            BoundStems(lot.Id)>0?FlowerHold:
             lot.HeldSince==0&&Uncommitted(lot)<lot.N?"Bereits auf einem Verkauf oder Transport. Auftrag abschließen oder abbrechen.":"";  // ↳ Verknüpft die Teilausdrücke mit &&
         return new(lot,left,trace,FreshPercent(lot),findings.Trim(),Game.Value(lot.K,lot.Q,lot.N),blocked);  // ↳ Liefert eine neue Instanz mit (lot,left,trace,FreshPercent(lot),findings…
     }  // ↳ Ende von InspectLot

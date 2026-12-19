@@ -71,6 +71,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(bin.Running&&!bin.Ready)return No("Der Ansatz reift noch.");  // ↳ Meldet die Ablehnung „Der Ansatz reift noch.“, falls bin.Running&&!bin.Ready
         if(!bin.Ready){  // ↳ Führt den Zweig aus, wenn !bin.Ready
             if(bin.Waiting<Composting.Portions)return No("Noch zu wenige Pflanzenreste.");  // ↳ Meldet die Ablehnung „Noch zu wenige Pflanzenreste.“, falls bin.Waiting<Composting.Portions
+            if(StaffCanBlock is {} reason)return No(reason);  // ↳ Nur beim Ansetzen wird die Kanne gebraucht, Sieben bleibt möglich.
             if(S.Water.Well+S.Water.Can<Composting.Water)return No("Wasser fehlt. Warte auf den Brunnen.");  // ↳ Meldet die Ablehnung „Wasser fehlt. Warte auf den Brunnen.“, falls S.Water.Well+S.Water.Can<Composting…
             if(S.Water.Can<Composting.Water)Player.Jobs.Add(new("fill",Well.Door,Well.Id));  // ↳ Ergänzt new("fill",Well.Door,Well.Id) in Player.Jobs, falls S.Water.Can<Composting.Water
         }  // ↳ Ende von Bedingung !bin.Ready

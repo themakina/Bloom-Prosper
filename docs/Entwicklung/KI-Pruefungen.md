@@ -109,6 +109,26 @@ Auf [18b15020](https://github.com/themakina/Bloom-Prosper/commit/18b15020cef4832
 - Acht von acht Anfragen aus den Spielfenstern beantwortet, alle wie die Kernregel. Kein Rückfall. Vergleiche und Gespräch im Median 1,6 s, maximal 1,9 s. Verkaufstour nach Laden 46,66 €. Kasse, Lager und Protokoll geprüft.
 - Die eigene Geräteprobe für zeitkritische Aktionen erreichte bei keiner von sechs Antworten die Frist von 1.400 ms. Maximum 3.508 ms. Empfehlung für diese Konfiguration bleibt ein kleineres Modell oder die klassische Wahl. Keine Windows-, GPU- oder Kaltstartmessung. Das Ergebnis belegt keinen spielerischen Vorteil gegenüber der Kernregel.
 
+### Was sagt ein erfolgreicher Benchmark?
+
+**In Entwicklung.** Unter **Esc → Bloom Intelligence → Lokales Modell** prüft der Benchmark sechs feste Fragen ohne Hofdaten. Bei sechs rechtzeitigen, zulässigen Antworten war der Dienst für diese Probe schnell genug. Eine Anfrage aus dem Spiel kann bei anderer Last oder Wartezeit trotzdem die Frist verfehlen. Prüfe selbst, ob der Vorschlag fachlich passt. Die Probe ändert weder das Geräteprofil noch die Freigabe einzelner Bereiche.
+
+**F1** erklärt im Gerätefenster die Hardwareauswahl und nennt die gespeicherten Grenzen. CPU, GPU oder Hybrid müssen zum gestarteten Dienst passen. Die Wahl im Spiel legt fest, welche Lastgrenzen es prüft. Das Dienstlimit schließt die Warteschlange ein. Für Pflanzenrat, Sitzplatz und Morgenrunde gilt zusätzlich die gespeicherte Gartenfrist von 1,4 oder 3 Sekunden. Die frühere Grenze entscheidet. Du kannst sofort selbst wählen. Läuft der Test zu langsam, probiere ein kleineres Modell.
+
+Über **Zum Geräteprofil** kehrst du ohne neue Anfrage zur Auswahl zurück. Beim Wechsel von Hardware, Modell oder Wartezeit verschwindet das frühere Ergebnis. Auch wenn du zum alten Profil zurückkehrst, startet die nächste Messung erst auf Wunsch.
+
+### Wann lohnt es sich, die längere Wartezeit zu testen?
+
+**In Entwicklung.** Bei **1,4 s** zeigt der Benchmark zuerst, wie viele Antworten vor deiner gespeicherten Grenze ankamen. Waren alle sechs Antworten zulässig und lagen mehr davon unter **3 s**, nennt er diese Zahl zusätzlich. Die zweite Zahl stammt aus denselben sechs Aufrufen. Die Empfehlung setzt ein Dienstlimit von mindestens 3 Sekunden voraus.
+
+Zum Vergleichen wähle **Gartenhilfe · 3 s**, klicke auf **Geräteprofil speichern** und anschließend auf **Benchmark starten**. Erst damit beginnt ein neuer Lauf. Eine Empfehlung allein ändert keine Einstellung. Die längere Wartezeit gilt nur für Pflanzenrat, Sitzplatz und Morgenrunde. Auch während einer Anfrage kannst du selbst entscheiden.
+
+Fällt der Dienst aus, prüfe Start und Port. Bei einem Zeitlimit des Dienstes oder einer ungültigen Auswahl empfiehlt das Spiel keine längere Gartenfrist. Speicher- und Lastgrenzen bleiben wirksam. Wenn keine weitere gültige Antwort vor drei Sekunden ankam, kannst du ein kleineres Modell ausprobieren oder klassisch spielen.
+
+**Kontrollierte Gegenprobe ohne Sprachmodell.** Mit [02808382](https://github.com/themakina/Bloom-Prosper/commit/028083820093b058b9b6cddf7c1ca6bc285d2fd9fa2744b51dbabbbf1d8c5e4e) wurden die neue Erklärung, die Rückkehr zur Auswahl sowie Hardware-, Modell- und Fristwechsel im Gerätefenster geprüft. Auf [c1d5f68b](https://github.com/themakina/Bloom-Prosper/commit/c1d5f68b06db9b3effb978f837f4256fd3c4b73b80280a63278e7c616bc80509) gab eine Prüfuhr im Fenster je Antwort 2000 ms vor. Alle sechs Antworten lagen außerhalb der gespeicherten Standardfrist. Der Hinweis auf die drei Sekunden löste keine siebte Anfrage aus. Entwurf, gespeicherte Frist und Hof blieben unverändert. Erst nach Wahl, Speichern und neuem Test zählten alle sechs Antworten als rechtzeitig. Die Kernprobe prüfte zusätzlich 1400, 2999 und 3000 ms. Für die ersten beiden Zeiten lohnte sich der Vergleich. Genau 3000 ms sind zu spät. Diese vorgegebenen Werte bleiben von der Messreihe mit echter Inferenz getrennt.
+
+**Bedienprobe bei 1280 × 720.** Ein erster Grafiklauf bestand den Geräteteil, scheiterte später vor dem Hofwechsel. Die genaue Ursache blieb offen. Die [angepasste Prüfung](https://github.com/themakina/Bloom-Prosper/commit/ed4eaf25382222584eed309abd788ea43da545206acd3acdb4bdd315ed6b3d4d) wartet auf den tatsächlichen Versand an den Prüfdienst, ohne vorher ein Grafikbild zu erzwingen. Die Fristen im Spiel bleiben gleich. Die vollständige Prüfung bestand anschließend ohne Bildausgabe sowie unter Linux mit Xvfb und Mesa llvmpipe. Der Hinweis zum Fristvergleich war vollständig sichtbar. Der Hofwechsel brach die bereits verschickte Anfrage genau einmal ab. Eine verspätete Wahl und eine zusätzliche Zeitüberschreitung blieben aus.
+
 ### Wie liest man eine Gartenanfrage?
 
 **In Entwicklung.** Die isolierte Fensterprobe mit `--tal-gartenmodell` schreibt für jede der drei Aktionen genau eine Zeile `GARTENMODELL`. Sie nutzt lokale Prüfhöfe und technische Kennungen. Weder Eingaben, Kontext und Modelltext noch eigene Spielstände gehen in die Messung ein. Im normalen Spiel läuft diese Protokollierung nicht.

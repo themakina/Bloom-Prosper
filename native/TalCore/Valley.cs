@@ -84,6 +84,7 @@ public sealed record Lot(int Id,string K,int Q,int N,int Day,int Until){  // ↳
 }  // ↳ Ende von Lot
 public sealed class State  // ↳ Definiert die Klasse State
 {  // ↳ Beginn von State
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Bouquet? Bouquet;  // ↳ Referenziert die reservierten Stiele ohne zweite Bestandsführung.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public ContainerStock? Packs;  // ↳ Legt Packs vom Typ ContainerStock? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public RetailLedger? Retail;  // ↳ Legt Retail vom Typ RetailLedger? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull),JsonConverter(typeof(SortedNumbers))] public HashSet<int>? Disconnected;  // ↳ Legt Disconnected vom Typ HashSet<int>? an
@@ -99,6 +100,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Chronicle? Chronicle;  // ↳ Legt Chronicle vom Typ Chronicle? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public StaffBook? Staff;  // ↳ Legt Staff vom Typ StaffBook? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public CostBook? Books;  // ↳ Legt Books vom Typ CostBook? an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public HouseFinish? Finish;  // ↳ Eigene Lasuren bleiben getrennt von den unveränderlichen Baukörpern des Starthofs.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public RuleBook? Rules;  // ↳ Legt Rules vom Typ RuleBook? an
     public int Version=2;  // ↳ Initialisiert Version mit 2
     public uint Seed;  // ↳ Legt Seed vom Typ uint an
@@ -286,6 +288,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(proposed.Kind=="pot"&&moving==0&&InStore(proposed.Display!)<1)return No("Diesen Kübel zuerst im Fachmarkt abholen.");  // ↳ Meldet die Ablehnung „Diesen Kübel zuerst im Fachmarkt abholen.“, falls proposed.Kind=="pot"&&moving==0&&InStore…
         if(!Spec.Buildable.Contains(proposed.Kind)&&proposed.Kind is not ("bed" or "pot")||proposed.Dir is <0 or >3)return No("Unbekannter Bauplan.");  // ↳ Meldet die Ablehnung „Unbekannter Bauplan.“, falls !Spec.Buildable.Contains(proposed.Kind…
         if(moving!=0){  // ↳ Führt den Zweig aus, wenn moving!=0
+            if(HoldsVase(moving))return No(VaseInUse);
             var old=By(moving);  // ↳ Initialisiert old mit By(moving)
             if(old==null||old.Owner!=0||old.Kind!=proposed.Kind||old.Display!=proposed.Display||old.Pavers!=proposed.Pavers||old.Arc!=null||  // ↳ Prüft die Bedingung (old==null||old.Owner!=0||old.Kind!=proposed.Kin…
                 old.Kind=="apple")return No("Dieses Objekt kannst du nicht versetzen.");  // ↳ Verknüpft die Teilausdrücke mit ==
@@ -374,7 +377,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Bedingung kind=="glass"
         Rebuild();  // ↳ Ruft Rebuild auf
     }  // ↳ Ende von Install
-    public Result CanRemoveSite(int id){  // ↳ Definiert CanRemoveSite mit Rückgabetyp Result
+    public Result CanRemoveSite(int id){
+        if(HoldsVase(id))return No(VaseInUse);
         if(Busy)return No("Schließe die laufenden Arbeiten ab.");  // ↳ Meldet die Ablehnung „Schließe die laufenden Arbeiten ab.“, falls Busy
         var b=By(id);if(b==null||b.Owner!=0||b.Kind is "hut" or "well")return No("Das Objekt kann nicht abgebaut werden.");  // ↳ Initialisiert b mit By(id)
         if(b.Kind=="yard"&&(PendingPurchase?.Yard==id||WorkAt(id)!.Delivered.Count!=0))return No("Zuerst den Transport abschließen und Material zurückholen.");  // ↳ Meldet die Ablehnung „Zuerst den Transport abschließen und Material zurückholen.“, falls b.Kind=="yard"&&(PendingPurchase?.Yard=…

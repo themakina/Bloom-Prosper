@@ -3,6 +3,27 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public static partial class Architecture  // ↳ Definiert die Klasse Architecture
 {  // ↳ Beginn von Architecture
+    internal static readonly Vector2 TerraceSpan=new(Spec.All["terrace"].Width,Spec.All["terrace"].Depth);  // ↳ Belag und Schritt folgen der kollisionswirksamen Grundfläche.
+    const float TerraceDeck=.076f,BoardMiddle=.726f,BoardDepth=.03f,BoardStep=.086f;  // ↳ Legt Pflasterhöhe und Leistenmaße in Metern fest.
+    const float TableTop=BoardMiddle+BoardDepth*.5f;  // ↳ Tassen und Vase stehen auf der Oberseite der Tischleisten.
+    internal static readonly Vector3 TerraceTable=new(.14f,TerraceDeck,.073f);  // ↳ Die Sitzgruppe steht leicht versetzt auf dem Pflaster.
+    internal static readonly Vector2 TerraceChair=new(-.792f,.055f);  // ↳ Der benutzbare Stuhl liegt links vom Tisch.
+    internal static readonly Basis TerraceChairBasis=new(Vector3.Up,1.77f);  // ↳ Stuhl und Figur haben stets dieselbe Drehung.
+    const float SeatMiddle=.439f,SeatDepth=.022f;  // ↳ Die Sitzfläche steigt zu ihren Rändern an.
+    internal const float TerraceSeatTop=SeatMiddle+SeatDepth*.5f+.002f;  // ↳ Lässt zwei Millimeter Luft über der mittleren Leiste.
+
+    static ArrayMesh?[]? lavenderVases,sunflowerVases;  // ↳ Speichert nur tatsächlich benötigte Formen je Art und Restmenge.
+    internal static MeshInstance3D TableVase(string flower,int count){  // ↳ Jede Terrasse erhält einen eigenen Knoten mit dem gemeinsamen Netz.
+        if(count is <1 or >Bouquet.Size)throw new ArgumentOutOfRangeException(nameof(count));  // ↳ Ein leerer Tisch braucht keinen Vasenknoten.
+        var variants=flower switch{  // ↳ Die Keramik unterscheidet sich nach Platzbedarf der Stiele.
+            "lavender"=>lavenderVases??=new ArrayMesh?[Bouquet.Size],  // ↳ Schmale Ähren stehen im engen Hals.
+            "sunflower"=>sunflowerVases??=new ArrayMesh?[Bouquet.Size],  // ↳ Die breiten Blütenkörbe brauchen mehr Platz.
+            _=>throw new ArgumentOutOfRangeException(nameof(flower))  // ↳ Unbekannte Arten erhalten keine Ersatzblüten.
+        };  // ↳ Tischfarbe und Jahreszeit ändern das Netz nicht.
+        var mesh=variants[count-1]??=new Builder().FlowerVase(flower=="sunflower",count);  // ↳ Baut jede der sechs Formen höchstens einmal.
+        return new(){Name="Vase",Mesh=mesh,Position=TerraceTable+new Vector3(0,TableTop,-3*BoardStep)};  // ↳ Steht auf der dritten Leiste hinter dem Mast.
+    }  // ↳ Der Tisch nimmt den Knoten bei jeder Drehung mit.
+
     sealed partial class Builder  // ↳ Definiert die Klasse Builder
     {  // ↳ Beginn von Builder
         // Local section in metres. A repeated ring gives a crisp change of
@@ -55,11 +76,11 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Lath
 
-        void BistroSeat(float x,float z,float angle,Color metal)  // ↳ Definiert die Aktion BistroSeat
+        void BistroSeat(float x,float z,Basis turn,Color metal)  // ↳ Baut den Stuhl im vorgegebenen Bezugssystem.
         {  // ↳ Beginn von BistroSeat
             var previous=basis;var anchor=origin;  // ↳ Initialisiert previous mit basis
             origin+=basis*(X*x+Z*z);  // ↳ Ergänzt origin um basis*(X*x+Z*z)
-            basis*=new Basis(Y,angle);  // ↳ Multipliziert basis mit new Basis(Y,angle)
+            basis*=turn;  // ↳ Übernimmt die Drehung relativ zum Tisch.
             Color wood=new("b78454");  // ↳ Initialisiert wood mit eine neue Instanz mit ("b78454")
             foreach(int side in new[]{-1,1}){  // ↳ Verarbeitet jedes side aus new[]{-1,1}
                 var at=X*(.211f*side);  // ↳ Initialisiert at mit X*(.211f*side)
@@ -78,8 +99,8 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             Turn(new(-.19f,.14f,-.068f),new(.19f,.14f,-.068f),.01f,.01f,metal);  // ↳ Ruft Turn auf
             for(int i=0;i<7;i++){  // ↳ Wiederholt den Schritt, solange i<7
                 float v=i/6f;  // ↳ Initialisiert v mit i/6f
-                var p=Y*(.439f+.017f*Mathf.Pow(2*v-1,2))+Z*((v-.5f)*.38f);  // ↳ Initialisiert p mit Y*(.439f+.017f*Mathf.Pow(2*v-1,2))+Z*((v-…
-                Lath(p,X*.474f,Z*.056f,.022f,Vary(wood));  // ↳ Ruft Lath auf
+                var p=Y*(SeatMiddle+.017f*Mathf.Pow(2*v-1,2))+Z*((v-.5f)*.38f);  // ↳ Wölbt den Sitz zu den Rändern hin.
+                Lath(p,X*.474f,Z*.056f,SeatDepth,Vary(wood));  // ↳ Bezieht die Leistenstärke aus der Sitzgeometrie.
             }  // ↳ Ende von Zählschleife
             for(int j=0;j<4;j++){  // ↳ Wiederholt den Schritt, solange j<4
                 var p=Y*(.607f+.075f*j)-Z*(.181f+.0165f*j);  // ↳ Initialisiert p mit Y*(.607f+.075f*j)-Z*(.181f+.0165f*j)
@@ -100,19 +121,19 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             foreach(float z in new[]{-.201f,.201f})Box(0,.65f,z,.555f,.043f,.038f,metal,Coat.Iron);  // ↳ Verarbeitet jedes z aus new[]{-.201f,.201f}
             Box(0,.65f,0,.055f,.04f,.453f,metal,Coat.Iron);  // ↳ Ruft Box auf
             for(int j=-5;j<=5;j++){  // ↳ Wiederholt den Schritt, solange j<=5
-                float r=j*.086f;  // ↳ Initialisiert r mit j*.086f
+                float r=j*BoardStep;  // ↳ Legt die Leiste im gleichmäßigen Abstand zur Mitte ab.
                 float length=2*MathF.Sqrt(.496f*.496f-r*r);  // ↳ Initialisiert length mit 2*MathF.Sqrt(.496f*.496f-r*r)
                 var colour=Vary(new Color("bb8554"));  // ↳ Initialisiert colour mit Vary(new Color("bb8554"))
                 if(j==0){  // ↳ Führt den Zweig aus, wenn j==0
                     foreach(float d in new[]{-.264f,.264f})  // ↳ Verarbeitet jedes d aus new[]{-.264f,.264f}
-                        Lath(new(d,.726f,0),X*.464f,Z*.081f,.03f,colour);  // ↳ Ruft Lath auf
+                        Lath(new(d,BoardMiddle,0),X*.464f,Z*.081f,BoardDepth,colour);  // ↳ Lässt die Mitte für den Schirm frei.
                     continue;  // ↳ Wechselt zum nächsten Durchlauf
                 }  // ↳ Ende von Bedingung j==0
-                Lath(new(0,.726f,r),X*length,Z*.081f,.03f,colour);  // ↳ Ruft Lath auf
+                Lath(new(0,BoardMiddle,r),X*length,Z*.081f,BoardDepth,colour);  // ↳ Füllt die Tischfläche entlang der Rundung aus.
             }  // ↳ Ende von Zählschleife
-            Wheel(Y*.742f,brass,Coat.Iron,20,(.026f,0),(.046f,0),(.043f,.004f),(.026f,.005f));  // ↳ Ruft Wheel auf
+            Wheel(Y*(TableTop+.001f),brass,Coat.Iron,20,(.026f,0),(.046f,0),(.043f,.004f),(.026f,.005f));  // ↳ Setzt den Mastring knapp oberhalb der Tischplatte.
             foreach(int side in new[]{-1,1}){  // ↳ Verarbeitet jedes side aus new[]{-1,1}
-                var saucer=new Vector3(.221f*side,.741f,.138f*side);  // ↳ Initialisiert saucer mit ein neues Objekt vom Typ Vector3
+                var saucer=new Vector3(.221f*side,TableTop,.138f*side);  // ↳ Stellt die Untertasse bündig auf die Leisten.
                 var glaze=side>0?new Color("426f70"):new Color("ead7b8");  // ↳ Initialisiert glaze mit je nach side>0 entweder new Color… oder new Color…
                 Wheel(saucer,glaze,Coat.Stoneware,18,(.049f,0),(.082f,.009f),(.083f,.014f),(.056f,.008f),(0,.008f));  // ↳ Ruft Wheel auf
                 Wheel(saucer,glaze,Coat.Stoneware,20,(.026f,.008f),(.029f,.012f),(.036f,.022f),  // ↳ Ruft Wheel auf
@@ -122,6 +143,62 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                 for(int i=0;i<10;i++)Turn(Loop(i*.31416f),Loop((i+1)*.31416f),.004f,.004f,glaze,Coat.Stoneware,6,false);  // ↳ Wiederholt den Schritt, solange i<10
             }  // ↳ Ende von Schleife über new[]{-1,1}
         }  // ↳ Ende von BistroTable
+
+        public ArrayMesh FlowerVase(bool sunflower,int count){  // ↳ Formt die Vase mit den verbliebenen Stielen.
+            float neck=sunflower?.035f:.025f;  // ↳ Der Rand bleibt bei beiden Arten frei von den drei Stielen.
+            Wheel(Vector3.Zero,new("397875"),Coat.Stoneware,20,(0,.004f),(.036f,.004f),(.038f,0),(.045f,0),  // ↳ Der Boden ist innerhalb des aufliegenden Rings leicht gewölbt.
+                (.046f,.008f),(.059f,.033f),(.064f,.066f),(.057f,.104f),(neck,.136f),  // ↳ Der breite Bauch gibt dem Strauß optisch Halt.
+                (neck,.168f),(neck+.005f,.172f),(neck+.004f,.178f),(neck-.004f,.178f),  // ↳ Die Lippe läuft über die obere Kante nach innen.
+                (neck-.005f,.17f),(neck-.005f,.134f),(0,.128f));  // ↳ Der Blick von oben endet im Inneren der Vase.
+            Wheel(Vector3.Zero,chalk,Coat.Stoneware,20,(neck,.145f),(neck+.001f,.147f),(neck+.001f,.155f),(neck,.157f));  // ↳ Ein heller Ring greift die helle Tasse auf.
+            for(int i=Bouquet.Size-count;i<Bouquet.Size;i++){  // ↳ Entfernt die ältesten Stiele zuerst und belässt die übrigen an ihrem Platz.
+                float angle=.38f+i*Mathf.Tau/Bouquet.Size;  // ↳ Fächert auch den Reststrauß im ursprünglichen Winkel auf.
+                var outwards=X*Mathf.Sin(angle)+Z*Mathf.Cos(angle);  // ↳ Jede Blüte erhält eine eigene Blickrichtung.
+                var foot=outwards*.01f+Y*.129f;  // ↳ Der untere Abschnitt liegt innerhalb der Öffnung.
+                var bend=outwards*.013f+Y*.181f;  // ↳ Erst oberhalb der Lippe öffnet sich der Strauß.
+                var top=outwards*(sunflower?.076f:.064f)+Y*(.33f+.032f*i);  // ↳ Die vorderste Blüte bleibt etwas niedriger.
+                float r=sunflower?.005f:.002f;  // ↳ Sonnenblumen haben kräftigere Stängel.
+                var green=sunflower?new Color("60803d"):new Color("71937c");  // ↳ Übernimmt die Blattfarben der Kulturen im Beet.
+                Turn(foot,bend,r,r,green,Coat.Linen,7,false);  // ↳ Der matte Stiel läuft bis zur Mündung.
+                Turn(bend,top,r,r*.79f,green,Coat.Linen,7,false);  // ↳ Der obere Abschnitt trägt Blätter und Blüten.
+                for(int j=0;j<(sunflower?2:4);j++){  // ↳ Unter den Blüten stehen breite oder paarweise schmale Blätter.
+                    var start=bend.Lerp(top,.17f+(sunflower?j*.24f:j/2*.19f));  // ↳ Lavendel trägt gegenständige Blattpaare.
+                    var side=outwards.Rotated(Y,(j%2==0?1:-1)*.99f);  // ↳ Vermeidet Überschneidungen zwischen benachbarten Stielen.
+                    var end=start+side*(sunflower?.079f:.046f)+Y*(sunflower?-.019f:.037f);  // ↳ Breite Blätter hängen leicht über den Vasenrand.
+                    Lamina(start,end,Y+outwards*.28f,sunflower?.032f:.006f,Vary(green),false);  // ↳ Nutzt Blattadern und Windbewegung der Terrassenstauden.
+                }  // ↳ Die Blattpaare enden unter dem Blütenstand.
+                if(sunflower)SunflowerHead(top,outwards,angle);  // ↳ Die drei Körbe zeigen nach außen und leicht nach oben.
+                else LavenderEar(top,(top-bend).Normalized(),angle);  // ↳ Lavendel setzt die Richtung seines Stiels fort.
+            }  // ↳ Alle drei Stiele teilen die Oberflächen desselben Netzes.
+            return Finish();  // ↳ Erzeugt die drei Materialflächen nur beim ersten Aufstellen je Art.
+        }  // ↳ Die Vase und ihr Inhalt werden gemeinsam abgenommen.
+
+        void SunflowerHead(Vector3 top,Vector3 outwards,float phase){  // ↳ Legt einen dunklen Samenkorb zwischen goldene Zungenblüten.
+            var face=(outwards+Y*.66f).Normalized();  // ↳ Der Korb neigt sich seitlich zum Betrachter auf der jeweiligen Tischseite.
+            var across=face.Cross(Y).Normalized();  // ↳ Die Blütenblätter wachsen radial zur geneigten Achse.
+            for(int i=0;i<19;i++){  // ↳ Abwechselnd etwas längere und kürzere Blütenblätter.
+                var spoke=across.Rotated(face,phase+i*Mathf.Tau/19);  // ↳ Dreht die Blätter in der Korbebene.
+                var tip=top+spoke*Rand(.056f,.068f)+face*Rand(.003f,.019f);  // ↳ Eine leichte Wölbung öffnet die Blüten.
+                Lamina(top+spoke*.014f,tip,face,.0095f,Vary(i%2==0?new("ffc52d"):new("ee9b16")),true);  // ↳ Das Licht fällt auch durch die Rückseite.
+            }  // ↳ Der Kern deckt die Ansätze der Blütenblätter ab.
+            Turn(top-face*.009f,top+face*.007f,.013f,.026f,new("788039"),Coat.Linen,14);  // ↳ Das grüne Körbchen umfasst die Rückseite.
+            Turn(top+face*.007f,top+face*.013f,.026f,.022f,new("9b571d"),Coat.Linen,14,false);  // ↳ Die äußeren Röhrenblüten bilden einen warmen Rand.
+            Turn(top+face*.013f,top+face*.017f,.022f,.016f,new("52331f"),Coat.Linen,14);  // ↳ Die dunkle Mitte liegt vor den gelben Blättern.
+        }  // ↳ Ein einzelner Blütenkopf je Stiel.
+
+        void LavenderEar(Vector3 tip,Vector3 axis,float phase){  // ↳ Fünf violette Blütenquirle verjüngen sich zur Spitze.
+            var side=axis.Cross(Z).Normalized();  // ↳ Leitet die Quirle aus der jeweiligen Stielrichtung ab.
+            for(int i=0;i<5;i++){  // ↳ Die untersten Blüten öffnen sich am weitesten.
+                var basePoint=tip-axis*(.068f-.016f*i);  // ↳ Ein kurzes Stielstück bleibt zwischen den Quirlen sichtbar.
+                var violet=Vary(new Color("8861bb"));  // ↳ Greift den Ton des blühenden Lavendels auf.
+                Turn(basePoint,basePoint+axis*.012f,.006f,.004f,violet,Coat.Linen,6);  // ↳ Die Kelche sitzen direkt am Stiel.
+                for(int j=0;j<3;j++){  // ↳ Drei Lippenblüten öffnen sich auf wechselnden Seiten.
+                    var ray=side.Rotated(axis,phase+i*.87f+j*Mathf.Tau/3);  // ↳ Versetzt die Blüten des nächsten Quirls.
+                    var end=basePoint+axis*.018f+ray*(.016f-.0018f*i);  // ↳ Die obersten Knospen liegen enger an.
+                    Lamina(basePoint+ray*.004f,end,ray,.0055f,violet.Lerp(chalk,Rand(.06f,.28f)),true);  // ↳ Helle Spitzen heben sich aus den dunkleren Kelchen.
+                }  // ↳ Alle Lippen eines Quirls teilen sich einen kurzen Kelch.
+            }  // ↳ Der letzte Quirl überragt das Ende des Stiels.
+        }  // ↳ Ende der Lavendelähre.
 
         void Parasol(Color canvas)  // ↳ Definiert die Aktion Parasol
         {  // ↳ Beginn von Parasol
@@ -163,17 +240,17 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             int season=variant/3;  // ↳ Initialisiert season mit variant/3
             var colour=new Color(new[]{"32786f","a45639","4e647e"}[variant%3]);  // ↳ Initialisiert colour mit ein neues Objekt vom Typ Color
             var frame=new Color("304947");  // ↳ Initialisiert frame mit ein neues Objekt vom Typ Color
-            Box(0,-.015f,0,3.97f,.116f,2.96f,new("766751"),Coat.Mineral);  // ↳ Ruft Box auf
+            Box(0,-.015f,0,TerraceSpan.X-.03f,.116f,TerraceSpan.Y-.04f,new("766751"),Coat.Mineral);  // ↳ Rückt den Sockel leicht von den Außenkanten ab.
             PatioFlags();  // ↳ Ruft PatioFlags auf
             origin=TerraceTable;  // ↳ Setzt origin auf TerraceTable
             BistroTable(frame);  // ↳ Ruft BistroTable mit frame auf
-            BistroSeat(TerraceChair.X,TerraceChair.Y,TerraceChairTurn,frame);  // ↳ Ruft BistroSeat auf
-            BistroSeat(.806f,-.078f,-1.38f,frame);  // ↳ Ruft BistroSeat auf
+            BistroSeat(TerraceChair.X,TerraceChair.Y,TerraceChairBasis,frame);  // ↳ Übernimmt die Sitzrichtung der Figur.
+            BistroSeat(.806f,-.078f,new Basis(Y,-1.38f),frame);  // ↳ Richtet den zweiten Stuhl zur Tischmitte aus.
             Parasol(colour);  // ↳ Ruft Parasol mit colour auf
             Face();  // ↳ Ruft Face auf
             TerraceFlowers(season,colour);  // ↳ Ruft TerraceFlowers auf
-            Hortensia(new(1.603f,.076f,.878f),season,true);  // ↳ Ruft Hortensia auf
-            Hortensia(new(-1.164f,.076f,-1.053f),season,false);  // ↳ Ruft Hortensia auf
+            Hortensia(new(1.603f,TerraceDeck,.878f),season,true);  // ↳ Setzt die rechte Hortensie auf die Pflasterhöhe.
+            Hortensia(new(-1.164f,TerraceDeck,-1.053f),season,false);  // ↳ Setzt die linke Hortensie auf die Pflasterhöhe.
         }  // ↳ Ende von Terrace
     }  // ↳ Ende von Builder
 }  // ↳ Ende von Architecture
