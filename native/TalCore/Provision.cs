@@ -149,11 +149,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(!BasketValid(copy))return No("Menge oder Artikel prüfen.");  // ↳ Meldet die Ablehnung „Menge oder Artikel prüfen.“, falls !BasketValid(copy)
         Retail().List=copy;Revision++;return Yes("Einkaufsliste gespeichert.");  // ↳ Setzt Retail().List auf copy
     }  // ↳ Ende von SaveBasket
-    // A list, a cart and a purchase from the rack hold at most one rack of an article. A receipt may also
-    // come from a pre-order, which is larger (Preorders.cs).
-    static bool BasketValid(List<BasketLine> rows,bool receipt=false)=>rows.Count<=RangeGoods.Count&&rows.All(r=>  // ↳ BasketValid liefert rows.Count<=RangeGoods.Count&&rows.All(r=>…
+    // Regal, einzelne Vorbestellung und gebündelte Rückgabe haben verschiedene Höchstmengen.
+    static bool BasketValid(List<BasketLine> rows,bool receipt=false,bool returning=false)=>rows.Count<=RangeGoods.Count&&rows.All(r=>  // ↳ BasketValid liefert rows.Count<=RangeGoods.Count&&rows.All(r=>…
         r is { Key:not null,Units:>0 }&&RangeGoods.TryGetValue(r.Key,out var item)&&  // ↳ Verknüpft die Teilausdrücke mit &&
-        r.Units<=(receipt?Math.Max(item.Shelf,PreorderLimit(item)):item.Shelf))&&  // ↳ Verknüpft die Teilausdrücke mit <=
+        r.Units<=(returning?ReturnLimit(item):receipt?Math.Max(item.Shelf,PreorderLimit(item)):item.Shelf))&&  // ↳ Verknüpft die Teilausdrücke mit <=
         rows.Select(r=>r.Key).Distinct().Count()==rows.Count;  // ↳ Verknüpft die Teilausdrücke mit ==
     public Result StarProduct(string key){  // ↳ Definiert StarProduct mit Rückgabetyp Result
         if(!RangeGoods.ContainsKey(key))return No("Unbekannter Artikel.");  // ↳ Meldet die Ablehnung „Unbekannter Artikel.“, falls !RangeGoods.ContainsKey(key)
@@ -206,6 +205,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(F.Seeds[crop]+units>100_000_000)reason??="Saatlager voll.";  // ↳ Die erste Sperre bleibt erhalten.
         if(!Euro.Valid(Packs.Paid+jarCost)||!Euro.Valid((S.Retail?.Capital??RetailLedger.InitialCash)+cost)||!Euro.Valid(F.Log.Cost+cost))  // ↳ Setzt reason nur dann auf "Buchungsgrenze erreicht.", wenn der Wert fehlt, falls !Euro.Valid(Packs.Paid+jarCost)||!Euro…
             reason??="Buchungsgrenze erreicht.";  // ↳ Setzt reason nur dann auf "Buchungsgrenze erreicht.", wenn der Wert fehlt
+        int kept=S.Retail?.Recent?.Count??0;  // ↳ Die bisherigen Ansprüche bleiben bis zum Fristende erhalten.
+        if(kept+lines.Length>MaxReceipts&&kept+lines.Count(l=>Returnable(l.Key))>MaxReceipts)  // ↳ Prüft bei Platzmangel nur rückgabefähige Positionen, auch für Abholungen an der Kasse.
+            reason??="Kein Platz für weitere Rückgabebelege. Erst Ware zurückgeben oder die Frist abwarten.";  // ↳ Stoppt vor Zahlung und Warenübergabe.
         if(F.Money<cost)reason??=$"Dir fehlen {Euro.Show(cost-F.Money)}.";  // ↳ Setzt reason nur dann auf $"Dir fehlen {Euro.Show(cost-F…, wenn der Wert fehlt, falls F.Money<cost
         return new(lines,cost,grams,volume,reason??""){InHall=held,Reservations=reservations};  // ↳ Hält bestätigte Vorbestellungen von gewöhnlichen Kassenbelegen getrennt.
     }  // ↳ Ende von QuoteItems
@@ -266,7 +268,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         double distance=0,time=0;  // ↳ Legt distance, time vom Typ double an
         HaulEstimate Done(string reason)=>new([..loads],limit,kg,litres,distance,time*ClockRate,reason);  // ↳ Definiert die lokale Funktion Done
         if(o==null||o.Lines.Count==0)return Done("Kein Einkauf vorgemerkt.");  // ↳ Liefert Done("Kein Einkauf vorgemerkt."), falls o==null||o.Lines.Count==0
-        if(draft!=null&&(!BasketValid(o.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList(),o.Leg==CargoLeg.Back)||  // ↳ Liefert Done("Ungültige Transportposition."), falls draft!=null&&(!BasketValid(o.Lines…
+        if(draft!=null&&(!BasketValid(o.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList(),returning:o.Leg==CargoLeg.Back)||  // ↳ Liefert Done("Ungültige Transportposition."), falls draft!=null&&(!BasketValid(o.Lines…
             o.Lines.Any(l=>(o.FromShop?ShelfPrice(l.Key,l.Units):0)!=l.Price)||FitsProject(o)!=""))return Done("Ungültige Transportposition.");  // ↳ Ruft o.Lines.Any auf
         if(o.Carrier>=0)return Done($"{S.People[o.Carrier].Name} ist bereits unterwegs.");  // ↳ Liefert Done($"{S.People[o.Carrier].Name} ist…, falls o.Carrier>=0
         var at=a.Next??a.At;  // ↳ Initialisiert at mit a.Next oder ersatzweise a.At
@@ -403,7 +405,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         Dictionary<string,int> waiting=[];  // ↳ Initialisiert waiting mit []
         if(shop.Order is {} o){  // ↳ Führt den Zweig aus, wenn shop.Order is {} o
             if(o.Day<shop.Since||o.Day>F.Day||o.Lines.Count==0||o.Lines.Count>RangeGoods.Count||  // ↳ Liefert false, falls o.Day<shop.Since||o.Day>F.Day||o.Lines…
-               !BasketValid(o.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList(),o.FromShop||o.Leg==CargoLeg.Back)||  // ↳ Ergänzt die Bedingung o.Day<shop.Since||o.Day>F.Day||o.Lines…
+               !BasketValid(o.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList(),o.FromShop,returning:o.Leg==CargoLeg.Back)||  // ↳ Ergänzt die Bedingung o.Day<shop.Since||o.Day>F.Day||o.Lines…
                o.Lines.Any(l=>o.FromShop?!PriceAllowed(l.Key,l.Units,l.Price):l.Price!=0)||o.Delivered<0||o.Delivered>=o.Total()||  // ↳ Ruft o.Lines.Any auf
                o.Carrier is <-1 or >1||o.OnBoard<0||o.Carrier<0&&(o.OnBoard!=0||o.Capacity!=0||o.Repeat)||  // ↳ Ergänzt die Bedingung o.Day<shop.Since||o.Day>F.Day||o.Lines…
                o.Courier&&(o.Carrier!=1||Shift||o.Repeat||o.Capacity!=HandLimit||!o.FromShop)||  // ↳ Verknüpft die Teilausdrücke mit &&
