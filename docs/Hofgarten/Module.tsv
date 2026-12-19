@@ -69,6 +69,8 @@ native/Tal/Botany.cs	Client	BP-101 BP-046 BP-103	9	–
 native/Tal/BotanyChecks.cs	Clienttest	BP-037	4	–
 native/Tal/BreedingChecks.cs	Clienttest	BP-038 BP-032	9	–
 native/Tal/BudgetBook.cs	Client	BP-066 BP-064	10	–
+native/Tal/BuildReviewChecks.cs	Clienttest	BP-017 BP-021 BP-131 BP-134	1	–
+native/Tal/BuildReviewWindow.cs	Client	BP-017 BP-021 BP-131 BP-134	5	–
 native/Tal/BuildingChecks.cs	Clienttest	BP-014	1	–
 native/Tal/BuildingSurfaces.cs	Client	BP-021	2	–
 native/Tal/BulletinCard.cs	Client	BP-137 BP-105	5	–
@@ -294,6 +296,7 @@ native/TalCore/BloomFramework.cs	Kern	BP-082 BP-080 BP-084	59	–
 native/TalCore/BloomMemory.cs	Kern	BP-083 BP-080	18	–
 native/TalCore/Blueprints.cs	Kern	BP-017 BP-030	24	–
 native/TalCore/Breeding.cs	Kern	BP-038 BP-032 BP-060	145	–
+native/TalCore/BuildReview.cs	Kern	BP-017 BP-021 BP-131 BP-134	4	–
 native/TalCore/BuildingSupply.cs	Kern	BP-021 BP-017	18	–
 native/TalCore/Buyback.cs	Kern	BP-072 BP-007	7	–
 native/TalCore/BuyerChoice.cs	Kern	BP-065 BP-066	29	–

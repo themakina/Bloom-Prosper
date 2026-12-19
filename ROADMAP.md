@@ -12,6 +12,8 @@ Seit 1.0.0.0 kannst du [Personal einstellen](docs/Weitental2/SPIELTIPPS.md#perso
 
 ## Nächste Ziele für Grafik und Spielgefühl
 
+Den [Bauvergleich](docs/Weitental2/SPIELTIPPS.md#lohnt-sich-der-eigenbau) mit knapper Hofkasse spielen. Anschließend die tatsächlich gewählte Transportart mit Wegzeit und Kosten vor dem Einkauf ausweisen.
+
 Bei [einzelnen Pflanzplätzen](docs/Weitental2/SPIELTIPPS.md#wie-kann-ich-eine-einzelne-pflanze-versetzen) auf main nun Schatten und Boden unter einer versetzten Pflanze aus Arbeitsabstand prüfen. Bei dichtem Bewuchs den Weg vom gewählten Punkt im Bestand zurück in die Spielwelt beobachten.
 
 [Gestalten im Garten](docs/Weitental2/GESTALTUNG.md) · Freie Striche und Blühsaum auf main sind der erste Schritt. Kreiswege und die freie Lage drehbarer Objekte sind auf main. Auch Wildbienen reagieren auf den [Blühsaum](docs/Weitental2/SPIELTIPPS.md#wie-helfe-ich-den-wildbienen). Anschlüsse in engen Gärten und die Entwicklung der Nistplätze über mehrere Jahre prüfen.

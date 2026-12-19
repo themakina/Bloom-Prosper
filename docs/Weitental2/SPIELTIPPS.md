@@ -557,6 +557,17 @@ Der Direktbau kostet **48 €**. Bestätige mit **Auftrag** oder nutze **Vormerk
 
 **B → Vormerken** sichert den gezeichneten Weg oder ein Gebäude auch bei knapper Kasse. Plane mehrere Bauphasen, lade sie später wieder, verschiebe sie und passe sie an. Auch Beete kannst du vormerken. Erst die Ausführung beauftragt die Arbeit oder löst den Kauf aus.
 
+### Lohnt sich der Eigenbau?
+
+**In Entwicklung auf main** · Für einen Hofstand kostet der sofortige Auftrag 68 €. Wenn du alle Teile neu kaufst, kosten sie zusammen 51,50 €. Du sparst 16,50 € und brauchst 9,4 Spielminuten für die Montage. Dazu kommen Einkauf und Transport. Brauchst du den Stand vor Ladenschluss, kann sich der Auftrag lohnen.
+
+1. Wähle **Bauen → Hofstand → Bauvergleich**. Das geht schon vor dem ersten Klick auf die Wiese. Derselbe Vergleich steht beim Geräteschuppen, Gewächshaus, Hühnerstall, bei der Regenstation und der Einkochküche bereit.
+2. Wähle **Nächster Schritt**. Für die Standfüße brauchst du zwei Sockelsteine und 2,4 Spielminuten. **Gesamter Rest** zeigt alle Teile, die bis zum fertigen Gebäude fehlen.
+3. Lies die Spalte **Kaufen**. Teile vor Ort, bezahlte Lieferungen unter **Zulauf** und Vorräte am Hof musst du nicht noch einmal bezahlen. Der Preisvorteil vergleicht den Auftrag mit dem gesamten Materialwert. Der Zukauf zeigt, wie viel du jetzt noch ausgeben müsstest.
+4. Über **Zurück zum Grundriss** oder **Esc** behältst du Lage und Drehung. **Eigenbau** steckt nur die Fläche ab. An der Baustelle öffnet **Bauvergleich → Material prüfen** die Bestellung mit dem gewählten Umfang. Prüfe bei mehreren Baustellen gemeinsam, für welche davon deine Vorräte reichen.
+
+**Kühlung und Strom** · Bei **Kühltechnik** erklärt **F1** den Preis und die Voraussetzungen. Der Einbau erfolgt sofort. Für das Solardach brauchst du zuerst eine Kühlzelle.
+
 **Selbst bauen** · Wähle beim Schuppen **Eigenbau** und stecke den Standort ab. Öffne an der Baustelle „Material prüfen“. Wechsle zwischen „Nächster Schritt“ und „Gesamtbau“. Gib unter „Rücklage“ ein, wie viel Geld nach der Bestellung bleiben soll. Bei 32 € Guthaben und 12 € Rücklage werden höchstens 20 € verplant. Der Vorschlag folgt der Montagefolge bis zum ersten unvollständigen Schritt. Ein Teilkauf ist möglich.
 
 Hast du mehrere Baustellen, öffne **Material prüfen → Baustellen vergleichen**. Mit **Zuerst versorgen** änderst du die Reihenfolge der Vorschau. Lagerteile, Lieferungen, Regalbestand und Rücklage zählen jeweils einmal. Wechsle zurück zum **Einzelbedarf**, bevor du die Bestellung bestätigst.

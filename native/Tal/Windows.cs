@@ -202,7 +202,6 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(reviewTab==ChainTab){ChainWindow();return;}  // ↳ Führt den Zweig aus, wenn reviewTab==ChainTab
         if(reviewTab==OverviewTab){OverviewWindow();return;}  // ↳ Führt den Zweig aus, wenn reviewTab==OverviewTab
         if(reviewTab==RulesTab){RulesWindow();return;}  // ↳ Führt den Zweig aus, wenn reviewTab==RulesTab
-        if(reviewTab==HarvestCalendarTab){HarvestCalendarWindow();return;}  // ↳ Öffnet die eigene Hofbuchseite für anstehende Ernten.
         if(reviewTab==CausesTab){CausesWindow();return;}  // ↳ Führt den Zweig aus, wenn reviewTab==CausesTab
         if(reviewTab==3){FinanceWindow();return;}  // ↳ Führt den Zweig aus, wenn reviewTab==3
         if(reviewTab!=0){FarmReviewWindow();return;}  // ↳ Führt den Zweig aus, wenn reviewTab!=0
