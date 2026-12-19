@@ -62,16 +62,20 @@ public sealed partial class Valley : IBuyerDelivery  // ↳ Definiert die Klasse
         }  // ↳ Ende von RegionSeed
         return seed;  // ↳ Liefert seed
     }  // ↳ Ende von RegionSeed
-    static bool PossibleOpening(Farm f,string key,int age,decimal basis){  // ↳ Prüft die ungerundete Grundlage unabhängig von der zugesagten Summe.
+    static bool PossibleOpening(Farm f,string key,int age,decimal basis,bool? market=null,int shortage=0){  // ↳ Prüft die ungerundete Grundlage unabhängig von der zugesagten Summe.
         var good=Content.Goods[key];var quote=f.Market[key];  // ↳ Liest Grundpreis und den noch erhaltenen Marktstand der Ware.
-        if(basis==good.Base)return true;  // ↳ Bei abgeschaltetem Markt galt ausschließlich der Grundpreis.
+        if(market==false)return shortage==0&&basis==good.Base;  // ↳ Bei abgeschaltetem Markt gilt immer der reine Grundpreis.
+        int maxGap=DryLedger.MaxShortage*3/2;  // ↳ Die gemeinsame Obergrenze für überlagerte Lieferengpässe beachten.
+        if(shortage<0||shortage>maxGap||market==null&&shortage!=0)return false;  // ↳ Ein Knappheitsbeleg gehört nur zur neuen Marktangabe.
+        if(market==null&&basis==good.Base)return true;  // ↳ Frühere Belege und Anfragen kennen den damaligen Schalter nicht.
+        if(market==true)maxGap=shortage;  // ↳ Einen Neuvertrag ausschließlich mit der bei Abschluss wirksamen Lücke prüfen.
         if(f.Options.Length<=0||quote.Interest is not (>0 and <=2))return false;  // ↳ Vor der vollständigen Hofprüfung müssen Saison und Nachfrage berechenbar sein.
         int season=age==0?f.Season:f.Reports[^age].Season;  // ↳ Am Folgetag enthält der Abschluss des Ausgabetags die richtige Saison.
         decimal seasonal=good.Base*(good.Season.Contains(season)?1.12m:1);  // ↳ Der Saisonaufschlag gehört zum Ausgabetag.
-        bool oldRain=key is "lettuce" or "berry"&&(age>0||f.Weather=="rain");  // ↳ Ältere Regenzusagen bleiben möglich, für Vortage fehlt das Wetter im Bericht.
+        bool oldRain=market==null&&key is ("lettuce" or "berry")&&(age>0||f.Weather=="rain");  // ↳ Nur historische Zusagen können noch einen unmittelbaren Regenaufschlag enthalten.
         decimal today=Decimals.From(quote.Interest);  // ↳ Diese Nachfrage bleibt bis zum nächsten Tageswechsel unverändert.
         for(int units=0;age>0||units<=quote.Supply;units++){  // ↳ Lieferungen seit Eröffnung können die Menge im laufenden Tag nur erhöhen.
-            for(int gap=0;gap<=DryLedger.MaxShortage*3/2;gap++){  // ↳ Regelwechsel können eine frühere Lücke verdecken.
+            for(int gap=shortage;gap<=maxGap;gap++){  // ↳ Regelwechsel können eine frühere Lücke verdecken.
                 decimal factor=seasonal*Game.SupplyFactor(units,gap);  // ↳ Verwendet dieselbe Angebotsrechnung wie der Markt.
                 if(Matches(factor)||oldRain&&Matches(factor*1.12m))return true;  // ↳ Anfragen vor der Umstellung dürfen die damalige Regenprämie enthalten.
             }  // ↳ Ende der möglichen Lücken.
