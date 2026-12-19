@@ -57,6 +57,10 @@ internal static class DeviceBenchmarkTests  // ↳ Prüft die Geräteprobe ohne 
     }  // ↳ Ende der simulierten Bildfolge.
     public static async Task Run()  // ↳ Prüft Tempo, Cache, fehlerhafte Antworten und den sicheren Abbruch.
     {  // ↳ Beginn der Geräteprüfung.
+        static string Seconds(params double[] values)=>FormattableString.Invariant($"{Bloom.Measures.MedianOfSorted(values):0.0} s");  // ↳ Prüft die auf eine Nachkommastelle gerundete Ausgabe der sortierten Modellzeiten.
+        Check(Seconds(1,4)=="2.5 s"&&Seconds(1,4,10)=="4.0 s"&&Seconds(1,2,3,8,9,10)=="5.5 s","Median der Antwortzeiten");  // ↳ Unterscheidet beide Mittelwerte von der bloßen Wahl des oberen Nachbarn.
+        Check(Bloom.Measures.MedianOfSorted(new[]{420m,421m})==420.5m,"Halbe Spielminute");  // ↳ Verhindert einen Ganzzahlverlust im Weltenvergleich.
+        Console.WriteLine("OK MESSMEDIAN · 2, 3 und 6 Antwortzeiten, gerade Reihen mit beiden mittleren Werten, halbe Spielminute");  // ↳ Belegt ausschließlich die Berechnung ohne Modellaufruf.
         Check(DeviceBenchmark.DeadlineMs == 1400, "Grenzwert muss 1400 ms betragen");  // ↳ Hält die vereinbarte Frist unabhängig von der Implementierung fest.
         var fast = new Probe(1399);  // ↳ Alle sechs Antworten liegen eine Millisekunde unter der Frist.
         var service = new MindService(fast);  // ↳ Nutzt denselben Antwortspeicher für zwei vollständige Durchläufe.
