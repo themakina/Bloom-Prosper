@@ -62,6 +62,28 @@ public sealed partial class Valley : IBuyerDelivery  // ↳ Definiert die Klasse
         }  // ↳ Ende von RegionSeed
         return seed;  // ↳ Liefert seed
     }  // ↳ Ende von RegionSeed
+    static bool PossibleOpening(Farm f,string key,int age,decimal basis){  // ↳ Prüft die ungerundete Grundlage unabhängig von der zugesagten Summe.
+        var good=Content.Goods[key];var quote=f.Market[key];  // ↳ Liest Grundpreis und den noch erhaltenen Marktstand der Ware.
+        if(basis==good.Base)return true;  // ↳ Bei abgeschaltetem Markt galt ausschließlich der Grundpreis.
+        if(f.Options.Length<=0||quote.Interest is not (>0 and <=2))return false;  // ↳ Vor der vollständigen Hofprüfung müssen Saison und Nachfrage berechenbar sein.
+        int season=age==0?f.Season:f.Reports[^age].Season;  // ↳ Am Folgetag enthält der Abschluss des Ausgabetags die richtige Saison.
+        decimal seasonal=good.Base*(good.Season.Contains(season)?1.12m:1);  // ↳ Der Saisonaufschlag gehört zum Ausgabetag.
+        bool oldRain=key is "lettuce" or "berry"&&(age>0||f.Weather=="rain");  // ↳ Ältere Regenzusagen bleiben möglich, für Vortage fehlt das Wetter im Bericht.
+        decimal today=Decimals.From(quote.Interest);  // ↳ Diese Nachfrage bleibt bis zum nächsten Tageswechsel unverändert.
+        for(int units=0;age>0||units<=quote.Supply;units++){  // ↳ Lieferungen seit Eröffnung können die Menge im laufenden Tag nur erhöhen.
+            for(int gap=0;gap<=DryLedger.MaxShortage*3/2;gap++){  // ↳ Regelwechsel können eine frühere Lücke verdecken.
+                decimal factor=seasonal*Game.SupplyFactor(units,gap);  // ↳ Verwendet dieselbe Angebotsrechnung wie der Markt.
+                if(Matches(factor)||oldRain&&Matches(factor*1.12m))return true;  // ↳ Anfragen vor der Umstellung dürfen die damalige Regenprämie enthalten.
+            }  // ↳ Ende der möglichen Lücken.
+            if(Game.SupplyFactor(units,0)==Game.SupplyFactor(units+1,0))break;  // ↳ Ab der Mengenuntergrenze sind alle weiteren Faktoren gleich.
+        }  // ↳ Ende der Eröffnungsmengen.
+        return false;  // ↳ Keine mögliche Eröffnung ergab die gespeicherte Grundlage.
+        bool Matches(decimal factor){  // ↳ Für ältere Anfragen ist nur eine Plausibilitätsprüfung möglich.
+            if(age==0)return today*factor==basis;  // ↳ Am Ausgabetag muss die gespeicherte Nachfrage exakt passen.
+            decimal previous=Math.Round(basis/factor,15);  // ↳ Die frühere Nachfrage hatte im Bereich 0,82 bis 1,18 höchstens 15 Nachkommastellen.
+            return previous is >=.82m and <=1.18m&&previous*factor==basis;  // ↳ Verlangt den exakten ungerundeten Kurs ohne Centtoleranz.
+        }  // ↳ Ende des Nachfragevergleichs.
+    }  // ↳ Ende der Eröffnungsprüfung.
     internal static bool ValidRequests(Farm f,uint initial){  // ↳ Definiert ValidRequests mit Rückgabetyp bool
         var w=f.World;  // ↳ Initialisiert w mit f.World
         var buyers=Content.Buyers;  // ↳ Initialisiert buyers mit Content.Buyers
@@ -86,6 +108,7 @@ public sealed partial class Valley : IBuyerDelivery  // ↳ Definiert die Klasse
         if(report.Day!=f.Day-age-1||opening is <=0 or >500||!Euro.Valid(o.Reward))return false;  // ↳ Ordnet die Anfrage dem richtigen Abschluss und einem gültigen Geldbetrag zu.
         if(report.RequestBasis is {} basis){  // ↳ Bindet neue Anfragen an den ungerundeten Kurs ihres Ausgabetags.
             return o.Cents&&basis is >0 and <501&&Game.GradedPrice(basis,1)==opening&&  // ↳ Gleicht den Normalpreis unabhängig mit Historie und Tagesänderung ab.
+                PossibleOpening(f,o.K,age,basis)&&  // ↳ Weist gemeinsam geänderte Beträge mit unmöglicher Preisgrundlage ab.
                 o.Reward==ValleyDirector.RewardFor(Game.GradedPrice(basis,o.Grade),o.N,b,w.Relations.GetValueOrDefault(o.Buyer));  // ↳ Prüft den Gesamtpreis mit der damals geforderten Güte und Stückzahl.
         }  // ↳ Ältere Abschlüsse ohne Marktbasis behalten ausschließlich die bisherige Rechnung.
         return o.Cents?  // ↳ Unterscheidet frühere Centpreise von ganzzahligen Altständen.
