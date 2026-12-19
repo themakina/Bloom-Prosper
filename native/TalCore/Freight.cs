@@ -219,8 +219,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var a=S.People[id];a.Jobs.Clear();a.Road.Clear();a.Rest=.5;  // ↳ Initialisiert a mit S.People[id]
     }  // ↳ Ende von ReleaseVisit
     void StopFreight(Freight f){  // ↳ Definiert die Aktion StopFreight
+        if(f.Returning)return;  // ↳ Wiederholtes Stoppen lässt Weg und begonnene Einlagerung der Rückladung unverändert.
         var a=S.People[f.Actor];  // ↳ Initialisiert a mit S.People[f.Actor]
-        if(f.Target==Village&&!f.Returning)  // ↳ Führt den Zweig aus, wenn f.Target==Village&&!f.Returning
+        if(f.Target==Village)  // ↳ Nur beim ersten Abbruch noch offene Dorfbesuche freigeben.
             foreach(int buyer in f.Lines.Select(x=>x.Person).Distinct())ReleaseVisit(buyer);  // ↳ Verarbeitet jedes buyer aus f.Lines.Select(x=>x.Person).Distinct()
         a.Work=0;a.Road.Clear();a.Jobs.Clear();  // ↳ Setzt a.Work auf 0
         if(!f.Loaded){  // ↳ Führt den Zweig aus, wenn !f.Loaded

@@ -138,7 +138,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             MissingPackage(recipe) is {} box?$"Ein Gebinde fehlt · {box.Name}, {box.Container!.Ml} ml.":  // ↳ Ruft MissingPackage mit recipe auf
             missing>0?$"Zum Einkochen fehlen {Euro.Show(missing)}.":  // ↳ Verknüpft die Teilausdrücke mit >
             free<g.Count?$"Es fehlen {g.Count-free} × {g.Ingredient} in dieser Güte am Haus.":  // ↳ Verknüpft die Teilausdrücke mit <
-            water<PotWater?$"Zum Einkochen fehlen {Measures.Show(PotWater-water,Unit.Litre)} Wasser. Der Brunnen füllt sich über Nacht.":"";  // ↳ Verknüpft die Teilausdrücke mit <
+            water<PotWater?$"Zum Einkochen fehlen {Measures.Show(PotWater-water,Unit.Litre)} Wasser. Der Brunnen füllt sich über Nacht.":StaffCanBlock??"";  // ↳ Auch bei gefüllter Kanne braucht der Herd ihren exklusiven Zugriff.
         return new(free,away,bound,slots,empty,water,missing,block);  // ↳ Liefert eine neue Instanz mit (free,away,bound,slots,empty,water,missing…
     }  // ↳ Ende von CheckCooking
 }  // ↳ Ende von Valley

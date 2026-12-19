@@ -39,6 +39,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(q==null)return Quote("Beginne zuerst mit der Wasserbilanz.");  // ↳ Liefert Quote("Beginne zuerst mit der Wasserbilanz…, falls q==null
         if(recipe is not {Valid:true})return Quote("Zusammen 0,1 bis 12 l. Aufbereitung benötigt Brunnenwasser.");  // ↳ Liefert Quote("Zusammen 0,1 bis 12 l. Aufbereitung…, falls recipe is not {Valid:true}
         if(!WaterIdle)return Quote("Schließe deine laufende Arbeit oder den letzten Schritt ab.");  // ↳ Liefert Quote("Schließe deine laufende Arbeit oder…, falls !WaterIdle
+        if(StaffCanBlock is {} reason)return Quote(reason);  // ↳ Keine Mischung mit einer bereits vergebenen Kanne einplanen.
         if(w.Can+recipe.Well+recipe.Barrel>w.LitresPerCan)return Quote("Die Kanne fasst 12 l. Weniger beimischen oder zuerst gießen.");  // ↳ Liefert Quote("Die Kanne fasst 12 l. Weniger…, falls w.Can+recipe.Well+recipe.Barrel>w…
         if(w.Well<recipe.Input)return Quote("Zu wenig Brunnenwasser. Die Quelle füllt sich über Nacht.");  // ↳ Liefert Quote("Zu wenig Brunnenwasser. Die Quelle…, falls w.Well<recipe.Input
         if(recipe.Barrel>0&&Pump==null)return Quote("Für aufgefangenes Wasser brauchst du eine Regenstation.");  // ↳ Liefert Quote("Für aufgefangenes Wasser brauchst…, falls recipe.Barrel>0&&Pump==null
@@ -76,6 +77,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public string ProbeBlock(WaterOrigin origin,bool lab){  // ↳ Definiert ProbeBlock mit Rückgabetyp string
         if(!Enum.IsDefined(origin)||S.Water.Quality is not {} q)return "Wasserbilanz fehlt.";  // ↳ Liefert "Wasserbilanz fehlt.", falls !Enum.IsDefined(origin)||S.Water.Quality…
         if(!WaterIdle)return "Schließe zuerst den laufenden Auftrag ab.";  // ↳ Liefert "Schließe zuerst den laufenden Auftrag ab…, falls !WaterIdle
+        if(StaffCanBlock is {} reason)return reason;  // ↳ Das Wasserbuch belegt die Kanne während des ganzen Auftrags.
         if(!WaterBudget(ProbeFee(lab)))return "Für die Probe fehlt Geld.";  // ↳ Liefert "Für die Probe fehlt Geld.", falls !WaterBudget(ProbeFee(lab))
         if(origin==WaterOrigin.Tank&&Pump==null)return "Regenstation fehlt.";  // ↳ Liefert "Regenstation fehlt.", falls origin==WaterOrigin.Tank&&Pump==null
         var source=SampleSource(origin,q);  // ↳ Initialisiert source mit SampleSource(origin,q)
@@ -91,6 +93,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von ProbeWater
     public Result EmptyCan(){  // ↳ Definiert EmptyCan mit Rückgabetyp Result
         if(!WaterIdle||S.Water.Quality==null||S.Water.Can<=0)return No("Keine freie, gefüllte Gießkanne.");  // ↳ Meldet die Ablehnung „Keine freie, gefüllte Gießkanne.“, falls !WaterIdle||S.Water.Quality==null||S…
+        if(StaffCanBlock is {} reason)return No(reason);  // ↳ Die bereits für das Personal gefüllte Kanne behalten.
         return VisitWater(new("empty_can",Well.Door,Well.Id));  // ↳ Liefert VisitWater(new("empty_can",Well.Door,Well…
     }  // ↳ Ende von EmptyCan
     Result VisitWater(TaskOrder task){  // ↳ Definiert VisitWater mit Rückgabetyp Result
