@@ -1,5 +1,7 @@
 ## Befunde und Grenzen
 
+- BP-103.05 und BP-046.02 · [Flugraum](https://github.com/themakina/Bloom-Prosper/blob/b1ce897dbdd7c296214a0359ebf28ede12bb547f38d0056a3d0cb30f048d246a/docs/Weitental2/Tests31/Flugraum-Linux.txt) auf Spielcode 66b3923f. Abstände am Zaun und am gedrehten Schuppen. Die Besuche auf dem Hof und ihre Wirkung bleiben gleich. Persönlicher Sichtvergleich steht aus.
+
 - BP-017.01, BP-021.05, BP-131.01 und BP-134.01 · [Bauvergleich](https://github.com/themakina/Bloom-Prosper/blob/b912fddd2e891ed688e1ef901b083a1653a4bcc3b430864aed3fc820b0c732d1/docs/Weitental2/Tests31/Bauvergleich-Linux.txt) auf Spielcode f66669ad. Bauteile und Zeit für sechs Baupläne sowie neun Schuppenmodule. Vollständiger Auftrag am Hofstand, F1 vor dem Kauf der Kühlzelle. Andere technische Arbeiten sowie persönliche Prüfung offen.
 
 - BP-031.01, BP-031.03 und BP-032.04 · [Pflanzplätze](https://github.com/themakina/Bloom-Prosper/blob/a1d49ddcb9ab5b2a7f1584c9124f7d91de7915523b3d4fad3292be3cdf275c3b/docs/Weitental2/Tests31/Pflanzplatz-Linux.txt) mit bd6e3cc2. Abstände, Kartenklick, Zahleneingabe, Einzelpflanzen in vier Mustern und einer L-Form, Aktualisierung des Modells und Laden geprüft. Persönliche Sichtprüfung offen.
