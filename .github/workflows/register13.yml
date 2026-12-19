@@ -1,135 +1,124 @@
-name: Vollständige Spielprobe Freibau mit eigener Importkopie
+name: Freibau unter Windows und Browser-Vorschau vor der Übernahme prüfen
 on:
   push:
     branches: [codex/register-13]
 permissions:
   contents: read
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  PYTHONIOENCODING: utf-8
+  REF: '254ea7403d3072a6ad5f4ba011581a3a5328cda216623aa11ffea5853e0a75c3'
+  PR: ''
 jobs:
-  nachweis:
+  vorschau:
     if: github.repository == 'themakina/Bloom-Prosper'
+    name: Vorschau · bauen und im Browser spielen
     runs-on: ubuntu-latest
-    timeout-minutes: 35
-    env:
-      STAND: '254ea7403d3072a6ad5f4ba011581a3a5328cda216623aa11ffea5853e0a75c3'
-      LIBGL_ALWAYS_SOFTWARE: '1'
+    timeout-minutes: 45
     defaults:
       run:
         shell: bash
     steps:
-      - name: Exakten Stand und Historie holen
+      - &quellstand
+        name: Quellstand holen
         run: |
-          git clone --branch codex/freies-bauen "https://github.com/$GITHUB_REPOSITORY.git" src
-          test "$(git -C src rev-parse HEAD)" = "$STAND"
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+          git --version
+          git clone "https://github.com/$GITHUB_REPOSITORY.git" src
+          git -C src fetch --tags origin
+          if [ -n "$PR" ]; then git -C src fetch origin "pull/$PR/head"; fi
+          git -C src checkout --detach "$REF"
+          test "$(git -C src rev-parse HEAD)" = "$REF"
+          git -C src log -1 --format='%H %s'
+      - &dotnet
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 11.0.x
-      - name: Godot und Spiel bauen
-        working-directory: src
-        run: |
-          set -euo pipefail
-          python3 -B native/Tools/godot_holen.py "$RUNNER_TEMP/godot" | tee "$RUNNER_TEMP/editor.txt"
-          GODOT=$(sed -n 's/^GODOT=//p' "$RUNNER_TEMP/editor.txt")
-          echo "GODOT=$GODOT" >> "$GITHUB_ENV"
-          dotnet build native/Tal -m:1 -v:q
-          "$GODOT" --headless --path native/Tal --import
-      - name: Baukonturen, Bauhilfe und Bedienelemente
-        working-directory: src
-        run: |
-          set -euo pipefail
-          mkdir ../probe
-          cat > ../probe/Probe.csproj <<'EOF'
-          <Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net11.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><ProjectReference Include="../src/native/TalCore/Tal.Core.csproj"/></ItemGroup></Project>
-          EOF
-          cat > ../probe/Program.cs <<'EOF'
-          using Tal;
-          using Bloom;
-          var v=Valley.Create(263);
-          v.F.Money=500;
-          Site Stand(int x,int z){
-            var (at,pivot)=FinePoint.Split(x,z);
-            return new Site(0,"stand",at,0,0){Pivot=pivot};
-          }
-          var first=Stand(20,335);
-          var initial=v.BuildSite(first);
-          if(!initial.Ok)throw new Exception(initial.Message);
-          foreach(int x in new[]{319,320,321,329,369,370}){
-            var next=Stand(x,335);
-            var before=ValleyStore.Encode(v);
-            var test=v.Survey(next,0,true,true,out var route);
-            if(!before.SequenceEqual(ValleyStore.Encode(v)))throw new Exception("Vorschau verändert den Hof");
-            Console.WriteLine($"ABSTAND {x-320} cm · {first.Cells().Intersect(next.Cells()).Count()} gemeinsame Zellen · {test.Ok} · {test.Message}");
-          }
-          Console.WriteLine($"KASSE {v.F.Money} · {v.S.Sites.Count} Objekte");
-          EOF
-          dotnet run --project ../probe/Probe.csproj -c Release
-          dotnet build native/TalTests -m:1 -c Release -v:q
-          dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --freibau
-          for test in freibau bauhilfe schalter pflanzplatz; do
-            log="$RUNNER_TEMP/$test.log"
-            BLOOM_TAL_QA=$(mktemp -d) timeout 720 "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-"$test" 2>&1 | tee "$log"
-            if grep -E '^(ERROR|FEHLER|SHADER ERROR|Unhandled exception|SCRIPT ERROR)' "$log"; then exit 1; fi
-          done
-          grep -q '^OK FREIBAU ·' "$RUNNER_TEMP/freibau.log"
-      - name: Vollständiges Kernspiel mit Hilfezielen und Prüfprotokoll
-        working-directory: src
-        run: |
-          set -euo pipefail
-          git status --porcelain --untracked-files=all | sed -n '1,12p'
-          git worktree add --detach ../pruefung "$STAND"
-          cp -a native/Tal/.godot ../pruefung/native/Tal/
-          cd ../pruefung
-          test -z "$(git status --porcelain)"
-          test "$(git rev-parse HEAD)" = "$STAND"
-          bash native/Tools/einzelnachweis.sh . Freibau-Linux.txt "Freies Bauen, exakte Kanten und Bogenenden. Persönliche Sichtprüfung und Windows separat."
-          file=docs/Weitental2/Tests31/Freibau-Linux.txt
-          grep -c '^OK ' "$file"
-          grep -E '^(OK FREIBAU ·|OK BAUKANTEN ·|OK HILFEZIELE|Spielcode )' "$file"
-          grep -q '^OK FREIBAU ·' "$file"
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+      - &python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          name: Nachweis
-          path: pruefung/docs/Weitental2/Tests31/Freibau-Linux.txt
-          retention-days: 1
-          if-no-files-found: error
-      - name: Vergleich mit den bisherigen acht Spielweisen
-        working-directory: pruefung
+          python-version: '3.15.3'
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.1'
+      - &godot
+        name: Godot .NET passend zum Projekt
+        working-directory: src
         run: |
-          set -euo pipefail
-          dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --balance 12 56
-          dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --gartenform
-  spielwelt:
+          python3 -B native/Tools/godot_holen.py "$RUNNER_TEMP/godot" | tee "$RUNNER_TEMP/godot.txt"
+          grep '^GODOT=' "$RUNNER_TEMP/godot.txt" >> "$GITHUB_ENV"
+      # Geometrieexport mit Godot, Spielkern als .NET-WebAssembly, Three.js aus dem npm-Archiv mit SHA-256, danach die
+      # Proben flow.mjs (Spielkern in Node.js) und integration.mjs (Steuerung und Szenenaufbau mit Testobjekten).
+      - name: Vorschau bauen mit Node-Proben
+        working-directory: src
+        run: python3 -B vorschau/build.py --godot "$GODOT" --output "$RUNNER_TEMP/vorschau"
+      # Playwright und Chromium in der festgelegten Fassung aus package-lock.json, ohne Paketskripte. Bekannte
+      # Schwachstellen ab mittlerer Schwere brechen ab wie bei NuGet.
+      - name: Vorschau in Chromium spielen
+        working-directory: src/vorschau/browser
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm audit --audit-level=moderate
+          npx playwright install --only-shell chromium
+          node pruefung.mjs "$RUNNER_TEMP/vorschau"
+          python3 -B ../../native/Tools/quellblick.py
+          node quellblick.mjs
+
+  windows:
     if: github.repository == 'themakina/Bloom-Prosper'
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
-    env:
-      STAND: '254ea7403d3072a6ad5f4ba011581a3a5328cda216623aa11ffea5853e0a75c3'
-      LIBGL_ALWAYS_SOFTWARE: '1'
+    name: Windows · Paket bauen, prüfen und Spiel starten
+    runs-on: windows-latest
+    timeout-minutes: 120
     defaults:
       run:
-        shell: bash
+        shell: pwsh
     steps:
-      - name: Exakten Stand und Historie holen
+      - run: git config --global core.autocrlf false
+      - name: Quellstand holen
         run: |
-          git clone --branch codex/freies-bauen "https://github.com/$GITHUB_REPOSITORY.git" src
-          test "$(git -C src rev-parse HEAD)" = "$STAND"
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
-        with:
-          dotnet-version: 11.0.x
-      - name: Godot und Spiel bauen
+          git --version
+          "PowerShell $($PSVersionTable.PSVersion)"
+          git clone "https://github.com/$env:GITHUB_REPOSITORY.git" src
+          if ($env:PR) { git -C src fetch origin "pull/$($env:PR)/head" }
+          git -C src checkout --detach $env:REF
+          if ($LASTEXITCODE -ne 0) { throw 'Quellstand nicht gefunden' }
+          git -C src log -1 --format='%H %s'
+      - *dotnet
+      - *python
+      - name: Godot .NET und Exportvorlagen passend zum Projekt
         working-directory: src
         run: |
-          set -euo pipefail
-          python3 -B native/Tools/godot_holen.py "$RUNNER_TEMP/godot" | tee "$RUNNER_TEMP/editor.txt"
-          GODOT=$(sed -n 's/^GODOT=//p' "$RUNNER_TEMP/editor.txt")
-          echo "GODOT=$GODOT" >> "$GITHUB_ENV"
-          dotnet build native/Tal -m:1 -v:q
-          "$GODOT" --headless --path native/Tal --import
-      - name: Freies Bauen unter OpenGL ohne Aufnahme
+          python -B native/Tools/godot_holen.py "$env:RUNNER_TEMP/godot" --vorlagen | Tee-Object -FilePath "$env:RUNNER_TEMP/godot.txt"
+          if ($LASTEXITCODE -ne 0) { throw 'godot_holen.py' }
+          (Select-String -Path "$env:RUNNER_TEMP/godot.txt" -Pattern '^GODOT=').Line >> $env:GITHUB_ENV
+      - name: Bauen und exportieren
         working-directory: src
         run: |
-          set -euo pipefail
-          log="$RUNNER_TEMP/spielwelt.log"
-          BLOOM_TAL_QA=$(mktemp -d) timeout 720 xvfb-run -a "$GODOT" --path native/Tal --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy --windowed --resolution 1280x720 --disable-vsync --fixed-fps 60 -- --tal-check --tal-freibau 2>&1 | tee "$log"
-          if grep -E '^(ERROR|FEHLER|SHADER ERROR|Unhandled exception|SCRIPT ERROR)' "$log"; then exit 1; fi
-          grep -q 'Mesa.*llvmpipe' "$log"
-          grep -q '^OK FREIBAU ·' "$log"
+          pwsh -NoProfile -File native/TalTests/Build-Weitental.ps1 -Godot $env:GODOT -Output "$env:RUNNER_TEMP/Pruefung" -Gezielt *>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP/Build.txt"
+          if ($LASTEXITCODE -ne 0) { throw "Build-Weitental.ps1 endete mit $LASTEXITCODE" }
+          $zip=(Select-String -Path "$env:RUNNER_TEMP/Build.txt" -Pattern '^ZIP=(.+)$' | Select-Object -Last 1).Matches[0].Groups[1].Value
+          "ZIP=$zip" >> $env:GITHUB_ENV
+          git status --porcelain
+      - name: Archiv prüfen
+        working-directory: src
+        run: |
+          python -B native/TalTests/check_package.py "$env:ZIP" --compare
+          if ($LASTEXITCODE -ne 0) { throw 'check_package.py' }
+      - name: Entpacktes Spiel starten
+        run: |
+          Expand-Archive -LiteralPath $env:ZIP -DestinationPath Spiel
+          $dir=(Get-ChildItem Spiel -Directory | Select-Object -First 1).FullName
+          pwsh -NoProfile -File (Join-Path $dir 'Spieltest.ps1') -TimeoutSeconds 900 -Referenz29 (Resolve-Path src/native/TalTests/Fixtures).Path
+          if ($LASTEXITCODE -ne 0) { throw "Spieltest.ps1 endete mit $LASTEXITCODE" }
+      # Nach einem Fehler die Protokolle von Spieltest.ps1 zeigen (isolierte Ordner Weitental-* im Temp-Verzeichnis).
+      - name: Protokolle des Spielstarts nach einem Fehler
+        if: failure()
+        run: |
+          Get-ChildItem -LiteralPath ([IO.Path]::GetTempPath()) -Directory -Filter 'Weitental-*' | ForEach-Object {
+            Get-ChildItem -LiteralPath $_.FullName -Recurse -File | Where-Object { $_.Extension -in '.log', '.txt' } | ForEach-Object {
+              "::group::$($_.FullName)"
+              Get-Content -LiteralPath $_.FullName -Tail 200
+              '::endgroup::'
+            }
+          }
