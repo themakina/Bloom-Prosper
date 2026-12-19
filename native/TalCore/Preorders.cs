@@ -78,24 +78,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             reservations.Add(p);lines.Add(new(p.Key,p.Units,p.Price));  // ↳ Ergänzt new(p.Key,p.Units,p.Price) in lines
         }  // ↳ Ende von Schleife über (keys??[]).Take(MaxPreorders…
         if(lines.Count==0)return Refuse("Keine Vorbestellung liegt zur Abholung bereit.");  // ↳ Liefert Refuse("Keine Vorbestellung liegt zur…, falls lines.Count==0
-        decimal cost=lines.Sum(l=>l.Price),jarCost=0;  // ↳ Legt cost, jarCost vom Typ decimal an
-        int jars=0;  // ↳ Initialisiert jars mit 0
-        string? reason=PendingPurchase!=null?OpenOrderBlock:null;  // ↳ Initialisiert reason mit je nach PendingPurchase!=null entweder OpenOrderBlock oder null
-        foreach(var l in lines){  // ↳ Verarbeitet jedes l aus lines
-            var product=RangeGoods[l.Key];  // ↳ Initialisiert product mit RangeGoods[l.Key]
-            var room=ReceivingSpace(product,jars);  // ↳ Initialisiert room mit ReceivingSpace(product,jars)
-            if(l.Units>room.Units)reason??=room.Message;  // ↳ Setzt reason nur dann auf room.Message, wenn der Wert fehlt, falls l.Units>room.Units
-            if(product.Kind==SupplyKind.Küche){jars+=l.Units;jarCost+=l.Price;}  // ↳ Führt den Zweig aus, wenn product.Kind==SupplyKind.Küche
-            if((long)(S.Retail?.Shelves.GetValueOrDefault(l.Key)?.Sold??0)+l.Units>100_000_000||  // ↳ Setzt reason nur dann auf "Bestandsgrenze erreicht.", wenn der Wert fehlt, falls (long)(S.Retail?.Shelves…
-               (long)(product.Kind==SupplyKind.Küche?Packs.Bought.GetValueOrDefault(l.Key):InStore(l.Key))+l.Units>100_000_000)reason??="Bestandsgrenze erreicht.";  // ↳ Verknüpft die Teilausdrücke mit >
-        }  // ↳ Ende von Schleife über lines
-        foreach(var packets in lines.Where(l=>RangeGoods[l.Key].Kind is SupplyKind.Saatgut or SupplyKind.Großpackungen).GroupBy(l=>SeedOf(l.Key)))  // ↳ Verarbeitet jedes packets aus lines.Where(l=>RangeGoods[l.Key].Kind is…
-            if(F.Seeds[packets.Key]+packets.Sum(l=>l.Units*(l.Key==packets.Key?1:6))>100_000_000)reason??="Saatlager voll.";  // ↳ Setzt reason nur dann auf "Saatlager voll.", wenn der Wert fehlt, falls F.Seeds[packets.Key]+packets.Sum(l=>l…
-        if(!Euro.Valid(Packs.Paid+jarCost)||!Euro.Valid((S.Retail?.Capital??RetailLedger.InitialCash)+cost)||!Euro.Valid(F.Log.Cost+cost))  // ↳ Setzt reason nur dann auf "Buchungsgrenze erreicht.", wenn der Wert fehlt, falls !Euro.Valid(Packs.Paid+jarCost)||!Euro…
-            reason??="Buchungsgrenze erreicht.";  // ↳ Setzt reason nur dann auf "Buchungsgrenze erreicht.", wenn der Wert fehlt
-        if(F.Money<cost)reason??=$"Dir fehlen {Euro.Show(cost-F.Money)}.";  // ↳ Setzt reason nur dann auf $"Dir fehlen {Euro.Show(cost-F…, wenn der Wert fehlt, falls F.Money<cost
-        return new([..lines],cost,lines.Sum(l=>RangeGoods[l.Key].Grams*l.Units),  // ↳ Liefert eine neue Instanz mit ([..lines],cost,lines.Sum(l=>RangeGoods[l…
-            lines.Sum(l=>RangeGoods[l.Key].Millilitres*l.Units),reason??""){InHall=true,Reservations=reservations};  // ↳ Übergibt lines.Sum(l=>RangeGoods[l.Key]…
+        return QuotePurchase([..lines],true,reservations);  // ↳ Nimmt die zugesagten Preise mit und prüft Platz, Kasse und Bestandsgrenzen zentral.
     }  // ↳ Ende von QuoteReady
     public SupplyOffer QuoteReady()=>QuoteReady(Preorders.Where(p=>p.Ready).Select(p=>p.Key));  // ↳ QuoteReady liefert QuoteReady(Preorders.Where(p=>p.Ready)…
     // Paying turns the pre-orders into one paid order at the dispatch counter. From here on the usual pickup applies.
@@ -112,7 +95,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         foreach(var l in q.Lines){  // ↳ Verarbeitet jedes l aus q.Lines
             if(!shop.Shelves.TryGetValue(l.Key,out var stock))shop.Shelves[l.Key]=stock=new();  // ↳ Setzt shop.Shelves[l.Key] auf stock=new(), falls !shop.Shelves.TryGetValue(l.Key,out var…
             // The supplier is paid out of this sale. The packs pass through the books without touching the rack.
-            decimal wholesale=Euro.Round(ListPrice(l.Key,1)*.65m)*l.Units;  // ↳ Initialisiert wholesale mit Euro.Round(ListPrice(l.Key,1)*.65m)*l…
+            decimal wholesale=SupplierUnitCost(l.Key)*l.Units;  // ↳ Verwendet den gerundeten Stückpreis des Lieferanten.
             stock.Sold+=l.Units;stock.Income+=l.Price;  // ↳ Ergänzt stock.Sold um l.Units
             stock.Restocked+=l.Units;stock.Cost+=wholesale;shop.Capital-=wholesale;  // ↳ Ergänzt stock.Restocked um l.Units
         }  // ↳ Ende von Schleife über q.Lines

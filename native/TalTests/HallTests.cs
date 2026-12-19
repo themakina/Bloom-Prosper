@@ -127,6 +127,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         VillageDays();  // ↳ Ruft VillageDays auf
         Deliveries();  // ↳ Ruft Deliveries auf
         Offers();  // ↳ Ruft Offers auf
+        SupplierPrices();  // ↳ Prüft den Lieferantenpreis je Stück über das vollständige Sortiment.
         RepeatRequests();  // ↳ Sperrt veraltete Freigaben bei identischen Beträgen.
         Preorders();  // ↳ Ruft Preorders auf
         Returns();  // ↳ Ruft Returns auf
@@ -1016,6 +1017,19 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Console.WriteLine($"OK ANGEBOTE · {windows} Angebotsfenster in sechs Kalendern, Saisonschluss von Baumschule und Staudengärtnerei · {percent} % auf Kompost von Tag {deal15.From} bis {deal15.Until}, alter Preis an der Kasse abgewiesen, Beleg nach dem Angebot gültig · Mengenrabatt und {seedDays.Percent} % auf Saat an der Kasse · {village.S.People[visit.Who].Name} zahlt den Angebotspreis · an Tag {meet} gilt {sale.Percent} % Saisonschluss vor {small.Percent} % Angebot");  // ↳ Gibt $"OK ANGEBOTE · {windows}… aus
     }  // ↳ Ende von Offers
     // BP-065.22 · A pre-order brings more than the rack holds. It waits at the dispatch counter and is paid on collection.
+    static void SupplierPrices(){  // ↳ Prüft alle Stückpreise unabhängig von der gemeinsamen Lieferantenfunktion.
+        var v=Valley.Create(263);var before=ValleyStore.Encode(v);  // ↳ Die Preisprüfung bleibt eine Abfrage.
+        int edges=0,different=0;  // ↳ Zählt halbe Cent und Unterschiede zur Rundung nach der Multiplikation.
+        foreach(var item in Valley.RangeGoods.Values){  // ↳ Schließt Werkzeuge, Pflanzen und jede Packungsgröße ein.
+            decimal raw=v.ListPrice(item.Key,1)*65/100;  // ↳ Nutzt den Listenpreis des einzelnen Artikels ohne Tagesaktion.
+            decimal expected=decimal.Round(raw,2,MidpointRounding.AwayFromZero);  // ↳ Rechnet die Rundung für die Gegenprobe selbst aus.
+            Check(v.SupplierUnitCost(item.Key)==expected,"Lieferantenpreis "+item.Key);  // ↳ Prüft den centgenauen Stückpreis.
+            if(raw*100%1==.5m)edges++;  // ↳ Die Rundungsgrenze muss im Sortiment tatsächlich vorkommen.
+            if(item.Shelf>=2&&2*expected!=decimal.Round(2*raw,2,MidpointRounding.AwayFromZero))different++;  // ↳ Belegt die Bedeutung der Reihenfolge.
+        }  // ↳ Ende des Artikelvergleichs.
+        Check(edges>0&&different>0&&before.SequenceEqual(ValleyStore.Encode(v)),"Lieferantenprüfung ohne Buchung");  // ↳ Der Vergleich darf keinen Fachmarkt aktivieren.
+        Console.WriteLine($"OK LIEFERANTENPREIS · {Valley.RangeGoods.Count} Artikel, {edges} Halbcentfälle, {different} Unterschiede bei zwei Stück durch spätere Rundung");  // ↳ Meldet die tatsächlich belegten Grenzfälle.
+    }  // ↳ Ende der Gegenprobe.
     static void RepeatRequests(){  // ↳ Prüft die Zuordnung zur Bestellung unabhängig vom Preis.
         var start=Valley.Create(263);start.F.Money=1000;start.S.Barrow=true;  // ↳ Schafft Platz für eine vollständige Abholung.
         void Order(Valley v){  // ↳ Bestellt jeweils dieselbe Menge zum selben Preis.
