@@ -115,38 +115,44 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
         if(S.Options.Market){  // ↳ Führt den Zweig aus, wenn S.Options.Market
             Step("Nachfrage am Markt",Decimals.From(m.Interest));  // ↳ Ruft Step auf
             if(g.Season.Contains(S.Season))Step("Jahreszeit",1.12m);  // ↳ Ruft Step auf, falls g.Season.Contains(S.Season)
-            if(S.Weather=="rain"&&k is "lettuce" or "berry")Step("Regenwetter",1.12m);  // ↳ Ruft Step auf, falls S.Weather=="rain"&&k is "lettuce" or…
-            int scarce=Math.Clamp(Scarcity?.Invoke(k)??0,0,100);  // ↳ Initialisiert scarce mit den begrenzten Wert aus (Scarcity?.Invoke(k)??0,0,100)
-            if(scarce>0)Step("Knappheit im Tal",(100m+scarce)/100);  // ↳ Ruft Step auf, falls scarce>0
-            decimal market=Math.Max(.55m,1-m.Supply*.032m),all=Math.Max(.55m,1-(m.Supply+extra)*.032m);  // ↳ Legt market, all vom Typ decimal an
-            Step("Angebot am Markt",market);  // ↳ Ruft Step auf
+            int gap=SupplyGap(k);  // ↳ Liest die tatsächliche Lücke der Ware nur einmal für den Vergleich.
+            decimal market=SupplyFactor(m.Supply,gap),all=SupplyFactor(m.Supply+extra,gap);  // ↳ Nachbarlieferungen und Verkäufe sind bereits im Marktbestand enthalten.
+            Step("Regionales Angebot",market);  // ↳ Zeigt den gemeinsamen Einfluss von Liefermenge und regionaler Lücke.
             if(all!=market)Step("Menge dieser Fahrt",all/market);  // ↳ Ruft Step auf, falls all!=market
         }  // ↳ Ende von Bedingung S.Options.Market
-        Step("Güte "+(q<Book.Quality.Length?Book.Quality[q]:q.ToString()),q==0?.8m:q==1?1:1.35m);  // ↳ Ruft Step auf
+        Step("Güte "+(q<Book.Quality.Length?Book.Quality[q]:q.ToString()),GradeFactor(q));  // ↳ Ruft Step auf
         steps[^1]=(steps[^1].Label,Price(k,q,extra));  // ↳ Setzt steps[^1] auf (steps[^1].Label,Price(k,q,extra))
         return steps;  // ↳ Liefert steps
     }  // ↳ Ende von PriceSteps
-    decimal Unit(string k,int q,int extra,bool cents)  // ↳ Definiert Unit mit Rückgabetyp decimal
-    {  // ↳ Beginn von Unit
-        if(cents)return GradedPrice(MarketBasis(k,extra),q);  // ↳ Berechnet den Stückpreis mit Güte aus der ungerundeten Marktlage. Die alte Ganzzahlrechnung bleibt getrennt.
-        var g=Book.Goods[k];var m=S.Market[k];  // ↳ Initialisiert g mit Book.Goods[k]
-        int scarce=S.Options.Market?Math.Clamp(Scarcity?.Invoke(k)??0,0,100):0;  // ↳ Initialisiert scarce mit je nach S.Options.Market entweder Math.Clamp… oder 0
-        double d=!S.Options.Market?1:m.Interest*(g.Season.Contains(S.Season)?1.12:1)*(S.Weather=="rain"&&k is "lettuce" or "berry"?1.12:1);  // ↳ Initialisiert d mit je nach !S.Options.Market entweder 1 oder m.Interest*(g…
-        if(scarce>0)d*=1+scarce*.01;  // ↳ Multipliziert d mit 1+scarce*.01, falls scarce>0
-        double factor=!S.Options.Market?1:Math.Max(.55,1-(m.Supply+extra)*.032);  // ↳ Initialisiert factor mit je nach !S.Options.Market entweder 1 oder Math.Max(.55,1-(m…
-        return Math.Max(1,(int)Math.Floor(.5+(double)g.Base*d*factor*(q==0?.8:q==1?1:1.35)));  // ↳ Behält die ganzzahligen Preise früherer Höfe bei.
-    }  // ↳ Ende der beiden Preiswege.
-    internal static decimal GradedPrice(decimal basis,int q)=>Math.Max(.01m,Euro.Round(basis*(q==0?.8m:q==1?1:1.35m)));  // ↳ Rundet erst nach dem Gütefaktor auf mindestens einen Cent.
-    internal decimal MarketBasis(string k,int extra=0){  // ↳ Liefert den Marktwert vor Güte und Cent-Rundung für Tageskurs und Anfrage.
-        var g=Book.Goods[k];var m=S.Market[k];  // ↳ Liest Grundpreis und aktuelle Marktlage.
-        int scarce=S.Options.Market?Math.Clamp(Scarcity?.Invoke(k)??0,0,100):0;  // ↳ Begrenzt den regionalen Knappheitsaufschlag bei aktivem Markt.
-        decimal demand=S.Options.Market?Decimals.From(m.Interest)*(g.Season.Contains(S.Season)?1.12m:1)*  // ↳ Initialisiert demand mit je nach S.Options.Market entweder Decimals.From(m… oder 1
-            (S.Weather=="rain"&&k is "lettuce" or "berry"?1.12m:1):1;  // ↳ Ergänzt den Wert für demand
-        if(scarce>0)demand=demand*(100+scarce)/100;  // ↳ Setzt demand auf demand*(100+scarce)/100, falls scarce>0
-        decimal supply=S.Options.Market?Math.Max(.55m,1-(m.Supply+extra)*.032m):1;  // ↳ Initialisiert supply mit je nach S.Options.Market entweder Math.Max(.55m,1-… oder 1
-        return g.Base*demand*supply;  // ↳ Gibt das Ergebnis ohne Zwischenrundung weiter.
-    }  // ↳ Ende der ungerundeten Marktbasis.
-    internal decimal LegacyValue(string k,int q,int n)=>Enumerable.Range(0,n).Sum(i=>Unit(k,q,i,false));  // ↳ LegacyValue liefert die Summe für Enumerable.Range(0,n)
+    int SupplyGap(string k)=>Math.Clamp(Scarcity?.Invoke(k)??0,0,100);  // ↳ Verwendet die nach Ware gewichtete Versorgungslücke aus dem Tal.
+    static decimal SupplyFactor(int units,int gap)=>Math.Max(.55m,1-units*.032m)*(100+gap)/100;  // ↳ Begrenzt den Mengenabschlag wie bisher und berücksichtigt die Lücke genau einmal.
+    decimal Unit(string k,int q,int extra,bool cents)=>cents?GradedPrice(MarketBasis(k,extra),q):WholePrice(k,q,extra,false);  // ↳ Neue Angebote erhalten keinen pauschalen Regenaufschlag.
+    decimal WholePrice(string k,int q,int extra,bool oldRain){  // ↳ Bewahrt die Ganzzahlrundung älterer Höfe und ihrer laufenden Transporte.
+        var g=Book.Goods[k];var m=S.Market[k];  // ↳ Liest den ursprünglichen Marktstand.
+        int gap=S.Options.Market?SupplyGap(k):0;  // ↳ Ohne Markt entfällt die Versorgungslücke.
+        double d=!S.Options.Market?1:m.Interest*(g.Season.Contains(S.Season)?1.12:1)*(oldRain?1.12:1);  // ↳ Nur eine bereits laufende Altzusage kann den alten Regenzuschlag mitbringen.
+        if(gap>0)d*=1+gap*.01;  // ↳ Behält die historische Reihenfolge der Gleitkommarechnung bei.
+        double factor=!S.Options.Market?1:Math.Max(.55,1-(m.Supply+extra)*.032);  // ↳ Begrenzt den Abschlag je zusätzlichem Stück.
+        return Math.Max(1,(int)Math.Floor(.5+(double)g.Base*d*factor*(q==0?.8:q==1?1:1.35)));  // ↳ Rundet weiterhin auf volle Münzen.
+    }  // ↳ Ende der Ganzzahlrechnung.
+    static decimal GradeFactor(int q)=>q==0?.8m:q==1?1:1.35m;  // ↳ Wendet den Gütefaktor erst nach der Marktlage an.
+    internal static decimal GradedPrice(decimal basis,int q)=>Math.Max(.01m,Euro.Round(basis*GradeFactor(q)));  // ↳ Rundet den Stückpreis auf mindestens einen Cent.
+    internal decimal MarketBasis(string k,int extra=0){  // ↳ Liefert den ungerundeten Preis vor Güte und Aufschlägen des Absatzwegs.
+        var g=Book.Goods[k];  // ↳ Beginnt mit dem Grundpreis der Ware.
+        if(!S.Options.Market)return g.Base;  // ↳ Bei abgeschaltetem Markt entfallen alle Marktfaktoren.
+        var m=S.Market[k];  // ↳ Nutzt den Bestand zum Zeitpunkt der Vorschau oder Zusage.
+        decimal demand=Decimals.From(m.Interest)*(g.Season.Contains(S.Season)?1.12m:1);  // ↳ Hält Nachfrage und Saison unabhängig von Wetter und Angebot.
+        return g.Base*demand*SupplyFactor(m.Supply+extra,SupplyGap(k));  // ↳ Beim nächsten Stück wirkt nur die zusätzliche Menge.
+    }  // ↳ Ende der Preisgrundlage.
+    internal decimal LegacyValue(string k,int q,int n,bool cents){  // ↳ Rekonstruiert ausschließlich bereits zugesagte Verkäufe aus älteren Spielständen.
+        var g=Book.Goods[k];var m=S.Market[k];  // ↳ Verwendet die zum alten Auftrag gespeicherte Marktlage.
+        bool season=g.Season.Contains(S.Season),rain=S.Weather=="rain"&&k is "lettuce" or "berry";  // ↳ Die frühere Regenprämie bleibt auf Altzusagen begrenzt.
+        if(!cents)return Enumerable.Range(0,n).Sum(i=>WholePrice(k,q,i,rain));  // ↳ Löst Zusagen vor der Centumstellung in ganzen Münzen ein.
+        int gap=S.Options.Market?SupplyGap(k):0;  // ↳ Übernimmt die damals wirksame Knappheit der Ware.
+        decimal demand=S.Options.Market?Decimals.From(m.Interest)*(season?1.12m:1)*(rain?1.12m:1):1;  // ↳ Rekonstruiert den damaligen Nachfragefaktor.
+        if(gap>0)demand=demand*(100+gap)/100;  // ↳ Bewahrt die frühere Reihenfolge der Dezimalrechnung.
+        return Enumerable.Range(0,n).Sum(i=>GradedPrice(g.Base*demand*(S.Options.Market?Math.Max(.55m,1-(m.Supply+i)*.032m):1),q));  // ↳ Erhält jeden zugesagten Cent je Stück.
+    }  // ↳ Ende der Altpreisrechnung.
     public decimal Value(string k,int q,int n)=>Enumerable.Range(0,n).Sum(i=>Price(k,q,i));  // ↳ Value liefert die Summe für Enumerable.Range(0,n)
     public Result Sell(string k,int q,int n)  // ↳ Definiert Sell mit Rückgabetyp Result
     {  // ↳ Beginn von Sell

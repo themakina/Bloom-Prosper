@@ -312,8 +312,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"{good.Days} {(good.Days==1?"Tag":"Tage")} · {moist} %",Left+177,y+16,101,15,selected?Sub:Fade);  // ↳ Ruft T auf
             T("× "+stock,Left+277,y+16,60,17,selected?Ochre:Ink,false,false,true);  // ↳ Ruft T auf
         }  // ↳ Ende von Schleife über Main.CropsList.Skip…
-        var chosen=App.Hover is {} cell?V.At(cell):null;  // ↳ Initialisiert chosen mit je nach App.Hover is {} cell entweder V.At(cell) oder null
-        var area=chosen is {Grows:true,Owner:0,Form:{} field}?field.Area:4;  // ↳ Initialisiert area mit je nach chosen is {Grows:true… entweder field.Area oder 4
+        var chosen=seedArea>0?V.By(seedArea):App.Hover is {} cell?V.At(cell):null;  // ↳ Ein ausdrücklich ausgewählter Bereich behält Vorrang vor der Mausposition.
+        var area=chosen is {Grows:true,Owner:0}&&F.Find(chosen.Id) is {} plot?plot.SquareMetres:4;  // ↳ Verwendet dieselbe Anbaufläche wie der Auftrag.
         var p=Planting.For(Valley.Content.Goods[App.Crop],App.Density).On(area);  // ↳ Initialisiert p mit Planting.For(Valley.Content.Goods[App.Crop…
         DensityChoice(Left,503,Span);  // ↳ Ruft DensityChoice auf
         T(area!=4?$"{area:0.##} m²   ·   {p.Plants} Pflanzplätze":Valley.Content.Goods[App.Crop].Name+(p.Plants==1?"   ·   Einzelpflanze":$"   ·   {p.Across} × {p.Rows}   ·   {p.PitchCm} × {p.RowCm} cm"),Left,559,Span,17,Green);  // ↳ Ruft T auf
@@ -326,9 +326,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Button(Left,631,166,38,"Pflanzenbuch",()=>OpenPlant(Flora.Profiles[App.Crop].Ref));  // ↳ Bietet „Pflanzenbuch“ als Aktion an
         // Die naheliegende Handlung ist die, die den Mangel behebt: Saat nachkaufen oder einen anderen Saatposten wählen.
         Button(Left+174,631,170,38,"Bedarf & Einkauf",()=>{  // ↳ Bietet „Bedarf & Einkauf“ als Aktion an
+            if(seedArea!=0&&!App.Act(V.RememberSowing(seedArea,App.Crop,App.Density)))return;  // ↳ Merkt den konkreten Bereich erst auf Wunsch.
             planningSeed=true;desiredBeds=1;  // ↳ Setzt planningSeed auf true
         },short_,size:16,control:"Saatgut nachkaufen",advice:"Freie Saat, vorgemerkte Beete und Lieferungen prüfen. Vergleiche Einzelportionen mit Sechserpacks.");  // ↳ Ende von anonyme Funktion
-        Button(Left,679,Span,38,lot==null?"Saatgutbank   ·   Zuchtbuch":$"Saatgutbank   ·   {lot.Name}   ·   {lot.Free} frei",()=>OpenSeedBank(lot==null?null:App.Crop,lot?.Line??0),  // ↳ Bietet „Saatgutbank“ als Aktion an
+        bool saved=V.Diary.Sowing!=null;  // ↳ Der allgemeine Saatdialog bietet auch nach dem Laden den letzten Bereich an.
+        if(V.Diary.Sowing is {} plan)Button(Left+174,679,170,38,"Zum Saatplan",()=>ResumeSeedPlan(plan),size:16,control:"Saatplan öffnen",  // ↳ Kehrt zum Entwurf zurück und führt ihn nicht aus.
+            advice:$"{Valley.Content.Goods[plan.Crop].Name} für Bereich {plan.Site} erneut prüfen. Erst die Freigabe plant die Aussaat.");  // ↳ Erklärt den Unterschied zwischen Rückkehr und Auftrag.
+        Button(Left,679,saved?166:Span,38,saved?"Saatgutbank":lot==null?"Saatgutbank   ·   Zuchtbuch":$"Saatgutbank   ·   {lot.Name}   ·   {lot.Free} frei",()=>OpenSeedBank(lot==null?null:App.Crop,lot?.Line??0),  // ↳ Bietet „Saatgutbank“ als Aktion an
             !short_&&lot is {Ok:false},size:16,control:"Saatgutbank",advice:lot==null?"Eigene Linien und Sorten von Erbse und Buschbohne ansehen.":  // ↳ Übergibt !short_&&lot is {Ok:false}
             lot.Ok?"Mit diesem Saatposten wird das nächste Beet bestellt. In der Saatgutbank wählst du eine andere Linie.":lot.Reason);  // ↳ Ergänzt die Argumente von Button
     }  // ↳ Ende von Seeds
@@ -511,7 +515,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Meter(Left,514,Span,tile.Soil.Moisture*.01,Green);  // ↳ Ruft Meter auf
             string t=tile.Crop==""?"sow":tile.Ready?"harvest":tile.Weed?"weed":"water";  // ↳ Initialisiert t mit je nach tile.Crop=="" entweder "sow" oder tile.Ready?"harve…
             bool sow=t=="sow",dry=S.Water.Need(tile)>0;  // ↳ Legt sow, dry vom Typ bool an
-            if(sow)Button(Left,412,166,48,"Saatgut wählen",()=>App.SwitchTool("sow"),true);  // ↳ Bietet „Saatgut wählen“ als Aktion an, falls sow
+            if(sow)Button(Left,412,166,48,"Saatgut wählen",()=>ChooseSeedsAt(b),true);  // ↳ Bietet „Saatgut wählen“ als Aktion an, falls sow
             else{  // ↳ Führt den Alternativzweig aus
                 // Ernte, Jäten und Gießen folgen dem Objektmenü. Ist Gießen die vorrangige Arbeit,
                 // führt der hervorgehobene Handgriff dorthin. Im Pflanzenrat bleibt die Dosierung frei.
@@ -597,11 +601,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Button(Left,390,Span,42,"Im Pflanzenbuch nachsehen",()=>OpenPlant(label));  // ↳ Bietet „Im Pflanzenbuch nachsehen“ als Aktion an
             Button(Left,443,Span,42,"Zum Gartencenter",()=>EnterHall(label));  // ↳ Bietet „Zum Gartencenter“ als Aktion an
         }else if(b.Kind=="hut"){  // ↳ Ende von Bedingung b.Display is {} label
-            int ware=S.Lots.Where(l=>!V.IngredientHeld(l.K,l.Q)).Sum(V.Uncommitted);  // ↳ Initialisiert ware mit die Summe für S.Lots.Where(l=>!V.IngredientHeld(l.K,l.Q)…
-            T($"Vorrat   {V.Stock} / {V.Capacity}   ·   "+(ware>0?$"{ware} Stück verkaufsbereit":"keine Ernte im Haus"),Left,312,Span,18,Ink);  // ↳ Ruft T auf
+            int ware=S.Lots.Sum(V.FreeForSale);  // ↳ Kühlraum, laufende Aufträge und gesperrte Chargen nicht als verkaufsbereit zählen.
+            T($"Vorrat   {V.Stock} / {V.Capacity}   ·   "+(ware>0?$"{ware} Stück im Haus frei":"keine freie Ware im Haus"),Left,312,Span,18,Ink);  // ↳ Ruft T auf
             Button(Left,602,169,40,"Ausruhen",()=>App.Open("day"),size:16,control:"Haus Ausruhen",advice:"Aufstehzeit wählen. Über Nacht wachsen versorgte Pflanzen.");  // ↳ Bietet „Ausruhen“ als Aktion an
             Button(Left+177,602,170,40,"Ernte verkaufen",()=>App.Open("shop"),  // ↳ Bietet „Ernte verkaufen“ als Aktion an
-                blocked:ware>0?null:"Im Haus liegt noch keine Ernte. Ernte zuerst ein reifes Beet.",primary:true,size:16,control:"Haus Verkauf",advice:"Öffnet den Handel mit Käufern, Wegen und Erlösen.");  // ↳ Übergibt ware>0?null:"Im Haus liegt noch keine…
+                blocked:ware>0?null:"Im Haus ist keine Ware frei. Prüfe Lagerort, Reservierungen und Sperren.",primary:true,size:16,control:"Haus Verkauf",advice:"Öffnet den Handel mit Käufern, Wegen und Erlösen.");  // ↳ Übergibt ware>0?null:"Im Haus liegt noch keine…
             Button(Left,341,Span,46,"Figur und Spielstände",()=>App.Open("profiles"),false);  // ↳ Bietet „Figur und Spielstände“ als Aktion an
             Button(Left,459,Span,43,V.Returning?"Rückgabe an den Markt":V.PendingPurchase!=null?"Einkauf und Abholung":"Hauslager   ·   Marktwaren",()=>{OpenStore();storedOnly=V.PendingPurchase==null;},false,control:"Marktlager");  // ↳ Bietet „Marktlager“ als Aktion an
             Button(Left,399,Span,46,V.Bin==null?"Komposter planen":V.Bin.Ready?"Kompost sieben":"Komposter am Haus",()=>OpenFreight(5),control:"Komposter am Haus");  // ↳ Bietet „Komposter am Haus“ als Aktion an

@@ -167,7 +167,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         int y=340;  // ↳ Initialisiert y mit 340
         if(entries.Length==0)Hint(V.Stock==0?"Das Lager ist leer. Ernte reife Pflanzen und bringe die Ware zum Haus.":"Keine passenden Vorräte. Prüfe deinen Suchbegriff.",Left,y+22,Span,Fade);  // ↳ Ruft Hint auf, falls entries.Length==0
         foreach(var item in entries.Skip(stockPage*4).Take(4)){  // ↳ Verarbeitet jedes item aus entries.Skip(stockPage*4).Take(4)
-            int free=V.AvailableStock(item.K,item.Q);  // ↳ Initialisiert free mit V.AvailableStock(item.K,item.Q)
+            int free=V.FreeForSale(item.K,item.Q);  // ↳ Für Küche und Imbiss vorgemerkte Ware ist auch hier gebunden.
             Box(Left,y,Span,64,new("e5eee7"));  // ↳ Ruft Box auf
             Icon(item.K,Left+24,y+31,38);  // ↳ Ruft Icon auf
             T($"{item.Good.Name}   ·   {Valley.Content.Quality[item.Q]}",Left+50,y+19,198,17,Ink);  // ↳ Ruft T auf
@@ -175,7 +175,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"{free} / {item.Count} frei   ·   {until}",Left+50,y+44,205,15,item.Due==0?Rust:Fade);  // ↳ Ruft T auf
             Button(Left+255,y+10,84,43,free==0?"Gebunden":"Handel",()=>{  // ↳ Ruft Button auf
                 chosen=item.K;grade=item.Q;App.Open("shop");App.Amount=Math.Min(free,V.TransportLimit(App.Staff));  // ↳ Setzt chosen auf item.K
-                lotPage=S.Lots.GroupBy(l=>(l.K,l.Q)).OrderBy(g=>g.Min(x=>x.Until)).ThenBy(g=>g.Key.K).ToList().FindIndex(g=>g.Key==(chosen,grade))/5;  // ↳ Setzt lotPage auf S.Lots.GroupBy(l=>(l.K,l.Q)).OrderBy(g=>g…
+                lotPage=SaleGroups().FindIndex(g=>g.Key==(chosen,grade))/5;  // ↳ Zum passenden Eintrag der Handelsliste wechseln.
             },  // ↳ Ende von anonyme Funktion
                 blocked:(free>0)?null:"Die Ware ist unterwegs, gesperrt oder bereits einer Arbeit zugeordnet.",size:15,control:"Anbieten "+item.K);  // ↳ Übergibt (free>0)?null:"Die Ware ist unterwegs,…
             y+=70;  // ↳ Ergänzt y um 70

@@ -166,6 +166,99 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         }  // ↳ Ende beider Zahlungswege.
         Console.WriteLine("OK Preisbindung · 66,00 € und 65,97 € nach Tagwechsel und Laden bezahlt, Altvertrag 121,23 €, Neuvertrag 121,20 €, drei Gegenproben");  // ↳ Dokumentiert alte und neue Festpreise.
     }  // ↳ Ende der Prüfung gebundener Preise.
+    static void CheckSupply(Valley v,string k){  // ↳ Rechnet alle Güten und den Mengenabschlag unabhängig vom Preisweg auf den Cent nach.
+        byte[] before=ValleyStore.Encode(v);  // ↳ Schützt unter anderem Waren, Zufallszustand, Nachfrage und beide Kassen.
+        var good=Valley.Content.Goods[k];var quote=v.F.Market[k];  // ↳ Liest die tatsächliche Saison und die eingetroffene Menge.
+        decimal basis=good.Base;  // ↳ Ohne Markt bleibt vor der Güte der Grundpreis.
+        if(v.F.Options.Market)basis*=Decimals.From(quote.Interest)*(good.Season.Contains(v.F.Season)?1.12m:1);  // ↳ Das Wetter liefert keinen eigenen Zuschlag.
+        decimal factor=v.F.Options.Market?(100+v.Scarcity(k))/100m:1;  // ↳ Nur die tatsächliche Lücke der Ware erhöht den Preis.
+        decimal Supply(int extra)=>v.F.Options.Market?Math.Max(.55m,1-(quote.Supply+extra)*.032m)*factor:1;  // ↳ Zählt jedes zusätzlich angebotene Stück genau einmal bis zur Untergrenze.
+        for(int q=0;q<3;q++){  // ↳ Prüft die drei Güten unabhängig von der Liefermenge.
+            decimal Unit(int extra)=>Math.Max(.01m,Euro.Round(basis*Supply(extra)*(q==0?.8m:q==1?1:1.35m)));  // ↳ Rundet erst nach der Güte und vor dem Zusammenzählen.
+            foreach(int extra in new[]{0,1,16}){  // ↳ Prüft das erste Stück, den Grenzpreis und die Preisuntergrenze.
+                var rows=v.Game.PriceSteps(k,q,extra);  // ↳ Verwendet die Aufschlüsselung des Markts.
+                Check(v.Game.Price(k,q,extra)==Unit(extra)&&rows[^1].Price==Unit(extra),"Regionaler Stückpreis "+k);  // ↳ Verlangt denselben Betrag in Anzeige und Rechnung.
+                Check(rows.Count(x=>x.Label.StartsWith("Regionales Angebot"))==(Supply(0)==1?0:1)&&  // ↳ Eine einzige Zeile enthält die regionale Versorgung.
+                    rows.All(x=>!x.Label.StartsWith("Regenwetter")&&!x.Label.StartsWith("Knappheit im Tal")),"Doppelter Angebotseinfluss "+k);  // ↳ Verwirft zusätzliche Wetter- oder Knappheitszeilen.
+            }  // ↳ Ende der Mengenprobe.
+            Check(v.Game.Value(k,q,3)==Unit(0)+Unit(1)+Unit(2),"Grenzpreise "+k);  // ↳ Prüft die Reihenfolge der Stücke im Warenlos.
+            var buyer=Valley.Content.Buyers.First();  // ↳ Vergleicht denselben Marktwert mit der Rechnung eines Abnehmers.
+            Check(v.RewardParts(k,3,q,buyer.Key,0).Sum(x=>x.Amount)==3*Euro.Round(Unit(0)*(100+buyer.Value.Premium)/100),"Auftrag mit regionalem Angebot "+k);  // ↳ Schützt die Rundung des Stückpreises.
+        }  // ↳ Ende der Güteprobe.
+        Check(before.SequenceEqual(ValleyStore.Encode(v)),"Preisvorschau hat den Hof verändert");  // ↳ Die Vorschau darf weder buchen noch das Angebot ändern.
+    }  // ↳ Ende der unabhängigen Preisprobe.
+    static void RegionalSupply(){  // ↳ Prüft die echten Wirkungsketten in getrennten Höfen.
+        static void Tomorrow(Valley v,string sky){  // ↳ Legt nur das Wetter fest und lässt den Hof die Folgen berechnen.
+            v.F.Forecast=sky;Check(v.Finish().Ok,"Tagesabschluss bei "+sky);  // ↳ Verwendet die reguläre Eröffnung einschließlich der regionalen Versorgung.
+        }  // ↳ Ende der Wettervorgabe.
+        var rain=Valley.Create(263);Tomorrow(rain,"rain");  // ↳ Ein Regentag ohne Lieferausfall.
+        Check(rain.RegionalShortage==0&&rain.Game.Price("lettuce")==16.17m&&rain.Game.Price("berry")==18.62m,"Regen ohne Preisaufschlag");  // ↳ Vor der Umstellung lagen die Preise bei 18,11 und 20,85 Euro.
+        var hail=Valley.Create(1);Check(hail.SetChainRules(0,2,0).Ok,"Hagel ohne Trockenlücke");  // ↳ Lässt die Hagelkette aktiv und isoliert sie von der Trockenheit.
+        for(int i=0;i<16;i++)Tomorrow(hail,"sun");  // ↳ Erzeugt den heißen Vortag über die tatsächliche Wetterfolge.
+        Tomorrow(hail,"rain");  // ↳ Löst einen Gewitterguss mit Hagel aus.
+        Check(hail.HailToday&&hail.F.Tiles.Count==0&&hail.RegionalShortage==0,"Hagel ohne Ausfall");  // ↳ Kein Beet und keine regionale Lücke bedeuten keinen Preisaufschlag.
+        foreach(string key in new[]{"lettuce","berry"}){CheckSupply(rain,key);CheckSupply(hail,key);}  // ↳ Schützt beide Waren vor der früheren Regenprämie.
+        var dry=Valley.Create(263);var wet=Valley.Create(263);var frost=Valley.Create(263);  // ↳ Jede Ursache erhält eine getrennte Vergleichsfolge.
+        Check(dry.SetChainRules(2,0,0).Ok&&wet.SetChainRules(0,2,0).Ok&&frost.SetChainRules(0,0,2).Ok,"Wirkungsketten trennen");  // ↳ Vergleicht die Wirkungen unabhängig voneinander.
+        for(int i=0;i<9;i++)Tomorrow(dry,"sun");  // ↳ Erreicht eine echte trockenheitsbedingte Lücke.
+        for(int i=0;i<5;i++)Tomorrow(wet,"rain");  // ↳ Erreicht eine echte nässebedingte Lücke.
+        for(int day=1;day<60;day++)Tomorrow(frost,day>=57?"sun":day%3==0?"rain":"cloud");  // ↳ Erreicht eine bestehende Frostfolge nach dem geschützten ersten Jahr.
+        foreach(var v in new[]{dry,wet,frost}){  // ↳ Prüft den Markt mit und ohne eingeschaltete Preisbildung.
+            Check(v.RegionalShortage>0&&v.Scarcity("lettuce")>0,"Engpass fehlt");  // ↳ Verlangt eine wirksame Versorgungslücke.
+            CheckSupply(v,"lettuce");v.F.Market["lettuce"].Supply=4;CheckSupply(v,"lettuce");  // ↳ Verrechnet die bestehende Knappheit mit vier weiteren Stücken.
+            v.F.Options.Market=false;CheckSupply(v,"lettuce");  // ↳ Prüft, dass auch ein tatsächlich vorhandener Engpass dann keinen Preis verändert.
+        }  // ↳ Ende des Wettervergleichs.
+        var neighbour=Valley.Create(263);neighbour.ConfigureMind("world",new(Assistance.Autonomous));  // ↳ Lässt den Nachbarhof seine Kultur selbst bestimmen.
+        for(int i=0;i<8&&!neighbour.Neighbours.Any(f=>f.LastDay==neighbour.F.Day);i++)Check(neighbour.Finish().Ok,"Nachbarlieferung");  // ↳ Wartet auf die erste Lieferung nach der Markteröffnung.
+        var farm=neighbour.Neighbours.First(f=>f.LastDay==neighbour.F.Day);  // ↳ Wählt die tatsächlich gelieferte Ware.
+        var quote=neighbour.F.Market[farm.Last];  // ↳ Vergleicht den Eröffnungskurs mit dem späteren Tagespreis.
+        decimal opening=quote.History[^1]+neighbour.F.Reports[^1].Delta[farm.Last];  // ↳ Liest den vor der Lieferung festgeschriebenen Eröffnungspreis.
+        Check(quote.Supply==farm.Units&&farm.Units>0&&neighbour.Game.Price(farm.Last)<opening,"Nachbarlieferung nach der Eröffnung");  // ↳ Verlangt die echte Menge und eine Wirkung auf den Tageskurs.
+        CheckSupply(neighbour,farm.Last);  // ↳ Verhindert einen zweiten Abschlag für dieselbe Lieferung.
+        Console.WriteLine("OK REGIONALANGEBOT · Regen und Hagel ohne Ausfall, Trockenheit, Dauerregen, Spätfrost, Markt aus, Nachbarlieferung nach Eröffnung, Vorschau ohne Buchung");  // ↳ Meldet die geprüften Preiswege.
+    }  // ↳ Ende der regionalen Preisprobe.
+    static void RainCommitments(){  // ↳ Trennt alte Wetterzusagen von neuen Marktpreisen beim Speichern und Auszahlen.
+        foreach(bool old in new[]{false,true}){  // ↳ Verwendet denselben Regenhof für beide Preisgenerationen.
+            var v=Valley.Create(263);v.F.Forecast="rain";Check(v.Finish().Ok,"Regentag mit Verkaufsweg");  // ↳ Erzeugt die Bedingungen der alten Zusage.
+            const string k="lettuce";v.F.Bag[k][1]=1;  // ↳ Legt eine Portion Kopfsalat für den Verkauf bereit.
+            v.S.Lots.Add(new(v.F.Next++,k,1,1,v.F.Day,v.F.Day+Valley.ShelfLife(k)-1));  // ↳ Bindet die Portion an eine gültige Charge.
+            var offer=v.Offer(v.Market.Id,k,1,1)!;  // ↳ Holt den aktuellen Preis des Dorfs.
+            Check(offer.Price==16.17m&&v.Ship(offer).Ok,"Kopfsalat versenden");  // ↳ Beginnt den tatsächlichen Transport.
+            var seller=v.Player.Jobs;var buyer=v.S.People[offer.Buyer].Jobs;  // ↳ Prüft beide Seiten der Übergabe.
+            Check(seller[^1].RegionalPrice&&buyer[0].RegionalPrice,"Preisart fehlt");  // ↳ Verlangt die neue Preisrechnung bei neuen Aufträgen.
+            if(old){  // ↳ Stellt die gespeicherte Auftragsform vor der Umstellung wieder her.
+                seller[^1]=seller[^1] with{RegionalPrice=false};  // ↳ Ändert zunächst nur die Verkaufsseite.
+                bool rejected=false;  // ↳ Merkt, ob die unpassenden Aufträge verworfen werden.
+                try{ValleyStore.Encode(v);}catch(InvalidDataException){rejected=true;}  // ↳ Prüft die echte Speichergrenze.
+                Check(rejected,"Widersprüchliche Preisarten gespeichert");  // ↳ Schließt eine einseitige Umschaltung aus.
+                buyer[0]=buyer[0] with{RegionalPrice=false};  // ↳ Bei Altständen fehlt die Preisart auch auf Käuferseite.
+            }  // ↳ Ende der Altstandsvorbereitung.
+            decimal cash=v.F.Money,wallet=v.S.People[offer.Buyer].Wallet,due=old?18.11m:16.17m;  // ↳ Vergleicht die beiden tatsächlich vereinbarten Stückpreise.
+            v=CheckedReload(v,Check);  // ↳ Fordert bytegleichen Speicherstand vor der Übergabe.
+            for(int n=0;n<1000&&v.Busy;n++)v.Advance(1/Valley.ClockRate);  // ↳ Führt den Auftrag in Spielminuten aus.
+            Check(!v.Busy&&v.Stock==0&&v.F.Money==cash+due&&v.S.People[offer.Buyer].Wallet==wallet-due&&v.F.Market[k].Supply==1,"Alte und neue Zusage getrennt auszahlen");  // ↳ Verlangt Gegenbuchung und genau ein geliefertes Stück.
+            CheckSupply(v,k);  // ↳ Der eigene Verkauf drückt den laufenden Tagespreis genau einmal, auch nach einer Altzusage.
+        }  // ↳ Ende der beiden Abrechnungen.
+        RainStand();  // ↳ Prüft zusätzlich eine alte Direktzusage oberhalb der neuen Preisgrenze.
+        Console.WriteLine("OK REGENZUSAGE · alter Kopfsalatpreis 18,11 €, neuer Preis 16,17 €, Laden und Gegenbuchung, einseitiger Wechsel abgewiesen");  // ↳ Meldet die gesicherten Vertragsbeträge.
+    }  // ↳ Ende der Altstandsprobe.
+    static void RainStand(){  // ↳ Bildet das am alten Stand bf8fbe57 vereinbarte Höchstgebot nach.
+        var v=Valley.Create(263);v.F.Money=200;v.F.Forecast="rain";  // ↳ Verwendet dieselben Bedingungen wie beim alten Standverkauf.
+        Check(v.Finish().Ok&&v.Build("stand",new Cell(0,5)).Ok,"Hofstand am Regentag");  // ↳ Baut den Hofstand am ursprünglichen Standort.
+        const string k="lettuce";const int customer=3;const decimal agreed=23.72m;  // ↳ Jonas hatte für ein Stück Kopfsalat 23,72 Euro geboten.
+        v.F.Bag[k][1]=1;v.S.Lots.Add(new(v.F.Next++,k,1,1,v.F.Day,v.F.Day+Valley.ShelfLife(k)-1));  // ↳ Stellt ein frisches Stück in der ursprünglichen Güte bereit.
+        int stand=v.S.Sites.Single(b=>b.Kind=="stand").Id;  // ↳ Verwendet den gebauten Stand.
+        var bid=v.Bids(stand,k,1,1,0).Single(b=>b.Person==customer);  // ↳ Ermittelt die heutige Grenze für denselben Haushalt.
+        Check(bid.Limit<agreed&&v.PersonalOffer(stand,k,1,1,false,agreed,customer)==null,"Keine alte Preisgrenze für neue Gebote");  // ↳ Hält den historischen Betrag aus dem aktuellen Angebot heraus.
+        Check(v.Ship(v.PersonalOffer(stand,k,1,1,false,bid.Limit,customer)!).Ok,"Standzusage vorbereiten");  // ↳ Erzeugt die vollständige Auftragsfolge.
+        var seller=v.Player.Jobs;var buyer=v.S.People[customer].Jobs;  // ↳ Bezieht die Verkaufsperson und den Haushalt ein.
+        seller[^1]=seller[^1] with{RegionalPrice=false,UnitPrice=agreed};  // ↳ Stellt die gespeicherte Direktzusage des Verkäufers wieder her.
+        buyer[0]=buyer[0] with{RegionalPrice=false,UnitPrice=agreed};  // ↳ Stellt die zugehörige Kaufzusage des Haushalts wieder her.
+        decimal cash=v.F.Money,wallet=v.S.People[customer].Wallet;  // ↳ Hält die Kontostände vor der Übergabe fest.
+        v=CheckedReload(v,Check);  // ↳ Die niedrigere heutige Grenze darf den alten Spielstand nicht sperren.
+        for(int n=0;n<1000&&v.Busy;n++)v.Advance(1/Valley.ClockRate);  // ↳ Schließt den Weg bis zum Stand ab.
+        Check(!v.Busy&&v.Stock==0&&v.F.Money==cash+agreed&&v.S.People[customer].Wallet==wallet-agreed,"Alte Standzusage 23,72 €");  // ↳ Verlangt die unveränderte Auszahlung und Gegenbuchung.
+    }  // ↳ Ende der Probe zur alten Standzusage.
     internal static void Routes(){  // ↳ Definiert die Aktion Routes
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         Check(v.S.Lots.Count==0,"Frischer Hof ohne Chargen");  // ↳ Prüft „Frischer Hof ohne Chargen“
@@ -204,6 +297,7 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
             }  // ↳ Ende von Bedingung v.DealQuote(k) is {Buyer:not ""}…
         }  // ↳ Ende von Schleife über goods
         Check(graded==0&&bundled==0,"Stückpreis bei Güte oder Menge abweichend");  // ↳ Jeder Unterschied zur Stückrechnung ist ein Fehler.
+        Archive();RegionalSupply();RainCommitments();  // ↳ Prüft das Angebot und die Abwärtskompatibilität vor den Festpreisen.
         LockedPrices();  // ↳ Prüft die Preisbindung bei einem Wechsel der Rundung.
         Check(snap.SequenceEqual(ValleyStore.Encode(v)),"Preisvergleich hat gebucht");  // ↳ Prüft „Preisvergleich hat gebucht“
         var fx=ValleyStore.Decode(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Fixtures","Ernte0207.bloomtal")));  // ↳ Initialisiert fx mit ValleyStore.Decode(File.ReadAllBytes(Path…
@@ -242,7 +336,7 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
             $"Abweichungen vom Stückpreis bei Güte {graded}/{cases} bis {Euro.Show(worst)}, bei Menge {bundled}/{bundles} bis {Euro.Show(worstBundle)}");  // ↳ Nennt Abweichungen zur unabhängigen Rechnung.
     }  // ↳ Ende von Routes
     public static void Run(){  // ↳ Definiert die Aktion Run
-        Archive();Pricing();Budgets();Routes();  // ↳ Ruft Archive auf
+        Pricing();Budgets();Routes();  // ↳ Prüft die Preiswege einschließlich des Originalspielstands.
         Check(Euro.Show(1234.5m)=="1.234,50 €"&&Euro.Show(-.01m,true)=="-0,01 €"&&Euro.Round(.005m)==.01m,"Deutsche Anzeige");  // ↳ Prüft „Deutsche Anzeige“
         Check(Euro.TryUnit("3,50",out var p)&&p==3.50m&&Euro.TryUnit(" 3.5 ",out var q)&&q==p,"Dezimalkomma");  // ↳ Prüft „Dezimalkomma“
         Check(Euro.TryUnit("201",out var high)&&high==201m,"Preis darf jeden Haushaltsetat übersteigen");  // ↳ Prüft „Preis darf jeden Haushaltsetat übersteigen“

@@ -473,6 +473,13 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Ui.ChartGood("tomato");yield return 0;  // ↳ Ruft Ui.ChartGood mit "tomato" auf
         var terms=V.DealQuote("tomato");  // ↳ Initialisiert terms mit V.DealQuote("tomato")
         Must(Ui.DealView&&terms.Ok&&terms.Outlook=="Unrealistisch"&&Ui.HasAction("Liefervertrag schließen"),"Vertragsangebot mit Machbarkeit");  // ↳ Prüft „Vertragsangebot mit Machbarkeit“
+        Must(Ui.DealRiskLine.Contains("Woche 1")&&Ui.DealRiskLine.EndsWith($"Tag {terms.First}"),"Ohne Ware ist der erste Abend gefährdet");  // ↳ Prüft die tatsächlich gezeichnete Warnung vor Abschluss.
+        for(int i=0;i<terms.Units;i++){  // ↳ Liefert genau die erste Wochenmenge in einzelnen haltbaren Chargen.
+            (V.F.Free(true)>0?V.F.Bag:V.F.House)["tomato"][terms.Grade]++;  // ↳ Hält den Bestand für das spätere Speichern konsistent.
+            V.S.Lots.Add(new(V.F.Next++,"tomato",terms.Grade,1,V.F.Day,V.F.Day+Valley.ShelfLife("tomato")-1));  // ↳ Legt zu jedem Stück eine eigene Charge an.
+        }  // ↳ Ende der Lagerfüllung.
+        Ui.ChartGood("tomato");yield return 0;  // ↳ Aktualisiert das Angebot nach der gezielten Änderung des Testbestands.
+        Must(Ui.DealRiskLine.Contains("Woche 2")&&Ui.DealRiskLine.EndsWith($"Tag {terms.First+Valley.DealEvery}")&&V.Deal==null&&V.F.Money==200,"Zweite Frist vor der Zusage ohne Buchung");  // ↳ Zeigt die erste verbleibende Lücke vor dem verbindlichen Klick.
         Ui.AuditPremium();  // ↳ Ruft Ui.AuditPremium auf
         Hit("Liefervertrag schließen");yield return 0;  // ↳ Löst „Liefervertrag schließen“ im Test aus
         Must(V.Deal is {Done:0,K:"tomato"} deal&&deal.Price==terms.Price&&deal.Next==terms.First&&!Ui.HasAction("Liefervertrag schließen"),"Vertrag geschlossen");  // ↳ Prüft „Vertrag geschlossen“
@@ -481,7 +488,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(!Ui.DealView,"Zurück zu den Anfragen");  // ↳ Prüft „Zurück zu den Anfragen“
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ruft LoadWorld auf
         Must(V.Deal is {Done:0,K:"tomato"} signed&&signed.Next==terms.First,"Vertrag nach Speichern und Laden");  // ↳ Prüft „Vertrag nach Speichern und Laden“
-        GD.Print("OK LIEFERVERTRAG IM SPIEL · Bedingungen und Machbarkeit im Dorfhandel, Vertrag einmal geschlossen, Regelprüfung der Bedienflächen, Speichern und Laden");  // ↳ Gibt "OK LIEFERVERTRAG IM SPIEL ·… aus
+        GD.Print("OK LIEFERVERTRAG IM SPIEL · Bedingungen und Machbarkeit im Dorfhandel, erste Lücke von Woche 1 auf 2 verschoben, Vertrag einmal geschlossen, Regelprüfung der Bedienflächen, Speichern und Laden");  // ↳ Gibt "OK LIEFERVERTRAG IM SPIEL ·… aus
         LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
     }  // ↳ Ende von EnterpriseChecks
 }  // ↳ Ende von Main
