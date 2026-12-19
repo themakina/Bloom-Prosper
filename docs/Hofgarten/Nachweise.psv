@@ -577,3 +577,14 @@ feldregal|TalCore/MarketHall.cs|TalTests/HallTests.cs|Nutzenkern|OK ANBAU ·|Ext
 grundsaat|TalCore/BloomContent.cs|TalTests/ContentTests.cs|Nutzenkern|OK GRUNDKULTUREN ·|BaseSeeds
 grundfenster|Tal/ContentWindow.cs|Tal/ContentChecks.cs|Nutzenspiel|OK GRUNDKULTUR 3D ·|BaseSeedChecks
 atlaswerte|Tal/ContentWindow.cs|Tal/ContentChecks.cs|Nutzenspiel|OK MESSHILFEN ·|ReadingChecks
+regional9|Core/Trading.cs|TalTests/PriceTests.cs|Hofkern|OK REGIONALANGEBOT ·|RegionalSupply
+altregen9|TalCore/Activity.cs|TalTests/PriceTests.cs|Hofkern|OK REGENZUSAGE ·|RainCommitments
+dienst9|TalCore/Workforce.cs|TalTests/LogicAudit.cs|Hofkern|OK LOGIKPRÜFUNG ·|ReservationCases
+termine9|TalCore/Deals.cs|TalTests/DealTests.cs|Hofkern|OK LIEFERVERTRAG ·|Deadlines
+termineui9|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Hofspiel|OK LIEFERVERTRAG IM SPIEL ·|EnterpriseChecks
+saatplan9|TalCore/SeedDemand.cs|TalTests/HallTests.cs|Hofkern|OK SAATWIEDEREINSTIEG ·|ResumeSowing
+saatui9|Tal/SeedShopping.cs|Tal/ShopChecks.cs|Hofspiel|OK SAATPLAN 3D ·|SeedReturnChecks
+ernte9|TalCore/Hauling.cs|TalTests/LotChecks.cs|Hofkern|OK BEETVERKAUF ·|SaleAcrossBeds
+ernteui9|Tal/Windows.cs|Tal/QualityChecks.cs|Hofspiel|OK BEETWAHL ·|BedSaleChecks
+pinsel9|Tal/StartGuide.cs|Tal/StartChecks.cs|Hofspiel|OK PINSEL LERNWEG 3D ·|BrushGuideChecks
+blatt9|TalCore/PlantConsult.cs|TalTests/GardenAdviceTests.cs|Hofkern|OK BLATTBEFUND ·|LeafSymptoms

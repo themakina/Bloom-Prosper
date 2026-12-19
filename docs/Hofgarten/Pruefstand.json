@@ -1191,20 +1191,28 @@
       "supplement": [
         "Morgenvertrag-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "a7476e1a87478987e935c8e19fb05dc1cd3c28a7cbe36c0f07bce50f84d3a59c",
+      "results": "34e3015565eacea44a44f936685c9704b15f01ca6e04f318deee8f10c5f543e2",
+      "supplement": [
+        "Sortiment-Linux.txt",
+        "Sortimentsnutzen-Linux.txt"
+      ],
+      "parallel": {
+        "Sortiment-Linux.txt": {
+          "platform": "Linux",
+          "code": "1bf89b94ab0ccb9f022f788310dc6da5c20ae98fba1fcf8d9da25349bd8754dc",
+          "results": "30edbc6db5b0bb59f439341a465d3d58b26483caa45bccaa3bd84f28ddbfae25"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "a7476e1a87478987e935c8e19fb05dc1cd3c28a7cbe36c0f07bce50f84d3a59c",
-  "results": "34e3015565eacea44a44f936685c9704b15f01ca6e04f318deee8f10c5f543e2",
+  "code": "dc2fe72cd46f6300067768fb01975c4493001fd0e85c1a8915833bf269d64747",
+  "results": "cc13669ac9915c6e1612ca6e5ce8b26c08e094687acf1f935dd2f3cccf39d58a",
   "supplement": [
-    "Sortiment-Linux.txt",
-    "Sortimentsnutzen-Linux.txt"
-  ],
-  "parallel": {
-    "Sortiment-Linux.txt": {
-      "platform": "Linux",
-      "code": "1bf89b94ab0ccb9f022f788310dc6da5c20ae98fba1fcf8d9da25349bd8754dc",
-      "results": "30edbc6db5b0bb59f439341a465d3d58b26483caa45bccaa3bd84f28ddbfae25"
-    }
-  }
+    "Hofplanung-Linux.txt"
+  ]
 }
