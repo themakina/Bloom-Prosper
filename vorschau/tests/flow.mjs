@@ -28,9 +28,9 @@ function wait() {  // ↳ Definiert die Funktion wait
   }  // ↳ Ende von wait
   throw Error('loop');  // ↳ Bricht mit Error('loop'); ab.
 }  // ↳ Ende von wait
-// Die Anzahl folgt der Fachmarktprobe im Kern einschließlich Gießbrause und Baumsäge.
-assert.equal(q.goods.length, 189, 'Warenzahl im Fachmarkt geändert');  // ↳ Prüft die Voraussetzung q.goods.length, 189, 'Warenzahl im Fachmarkt…
-for (const key of ['werk.brause', 'werk.baumsaege']) assert(q.goods.some(g => g.key === key), key);  // ↳ Prüft die neuen Werkzeuge auch anhand ihrer Kennungen.
+// Die Anzahl folgt der Fachmarktprobe im Kern einschließlich der sieben neuen Werkzeuge.
+assert.equal(q.goods.length, 194, 'Warenzahl im Fachmarkt geändert');  // ↳ Prüft die Voraussetzung q.goods.length, 194, 'Warenzahl im Fachmarkt…
+for (const key of ['werk.brause', 'werk.baumsaege', 'werk.gabel', 'werk.sichel', 'werk.pinsel', 'werk.hippe', 'werk.pinzette']) assert(q.goods.some(g => g.key === key), key);  // ↳ Prüft die neuen Werkzeuge auch anhand ihrer Kennungen.
 assert.equal(new Set(q.goods.map((g) => g.key)).size, q.goods.length);  // ↳ Prüft die Voraussetzung new Set(q.goods.map((g) => g.key)).size…
 assert.equal(state().money, 32);  // ↳ Prüft die Voraussetzung state().money, 32);
 for (let g of q.goods) {  // ↳ Steuert die Schleife mit let g of q.goods)

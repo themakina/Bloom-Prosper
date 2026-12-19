@@ -24,8 +24,10 @@ Die OBI-Suche nach Saatgut enthielt 4.809 unterschiedliche Artikelnummern einsch
 |---|---|
 | 108 neue Pflanzenbegriffe | [Pflanzenbuch](../BloomContent/flora.md) mit 61 Arteneinträgen, 46 Kulturformen und einer Hybride. Die ersten 231 Namen bleiben unverändert. |
 | 148 Saatgutnamen | [Sorten](../BloomContent/sort.md) mit jeweils einem Pflanzenverweis. Die neun Obstsorten behalten ihre Anbauprofile. |
-| 77 weitere Katalogkarten | Unter anderem [Werkzeuge](../BloomContent/werk.md), [Baustoffe](../BloomContent/stoff.md), [Infrastruktur](../BloomContent/netz.md), [Pflanzmaterial](../BloomContent/saat.md) und [Mietgeräte](../BloomContent/dienst.md). |
-| Zwei spielbare Werkzeuge | Kosten, Gewicht, Volumen und Wirkung sind eigene Spielwerte. Die 187 bisherigen Regale bleiben an ihrem Ort. Die neue Reihe liegt außerhalb des bisherigen Laufbereichs. |
+| 76 weitere Katalogkarten | Unter anderem [Werkzeuge](../BloomContent/werk.md), [Baustoffe](../BloomContent/stoff.md), [Infrastruktur](../BloomContent/netz.md), [Pflanzmaterial](../BloomContent/saat.md) und [Mietgeräte](../BloomContent/dienst.md). |
+| Sieben spielbare Werkzeuge | Kosten, Gewicht, Volumen und Wirkung sind eigene Spielwerte. Die ersten 187 und die danach ergänzten zwei Regale behalten ihre Orte. Die fünf weiteren Geräte belegen eine neue Reihe. |
+
+[Zweck aller 339 Ergänzungen und 302 konkrete Anforderungen](Sortiment.md) · 58 Saatgutnamen verweisen im Fachmarkt auf die Grundkultur. Drei Messkarten führen zu Standortwerten.
 
 **Nächste Schritte** · Für weitere Anbauprofile erst Saatmengen, Wuchs, Wetter, Krankheiten, Ertrag und Absatz samt Altständen prüfen. Für Stegplatten Wärme, Licht und Materialbedarf mit dem Gewächshaus verbinden. Bei Bewässerungssack und Fasspumpe die Wasserbilanz und bei Mietgeräten Hinweg, Kapazität, Kosten, Rückgabe und gleichzeitige Reservierung prüfen. Die [Roadmap](../../ROADMAP.md) behält ihre Prioritäten.
 

@@ -181,3 +181,34 @@ def check_shared_methods():  # ↳ Stellt zwei gleichartige Proben einer gemeins
     print('OK Zusammenführung · zwei Herkünfte, drei Gegenproben')  # ↳ Meldet die geprüften Grenzen.
 
 check_shared_methods()  # ↳ Führt die Gegenproben bei jeder Registerprüfung aus.
+
+# Jede Ergänzung aus dem Sortimentsabgleich braucht eine konkrete Handlung mit eigener BP-Zuordnung.
+import json  # ↳ Liest den exportierten Katalog ohne laufendes Spiel.
+from urllib.parse import urlsplit  # ↳ Trennt die Adresse des Produktbelegs vom Produktpfad.
+def sortiment(quellen,nutzen):  # ↳ Vergleicht Register, Belege und Verwendungszweck der Erweiterung.
+    gruppen=json.loads((DIR.parent/'BloomContent/Katalog.json').read_text(encoding='utf-8'))['groups']  # ↳ Verwendet dieselben Karten wie der Hofatlas.
+    namen={e['id']:e['name'] for g in gruppen.values() for e in g['entries']}  # ↳ Verknüpft Karten nur über die stabile Kennung.
+    ziele={'BP-'+r[0]:r for r in sub}  # ↳ Bindet jede Handlung an eine einzelne Teilfunktion.
+    belegt=set()  # ↳ Erfasst Produktbelege getrennt von bereits spielbaren Werkzeugen.
+    for bp,bereich,titel,karte,url in quellen:  # ↳ Ein Produkt darf verschiedene Entscheidungen begründen.
+        require(bp not in belegt and bp in ziele and ziele[bp][1]==titel and bereich,'Zuordnung Sortiment '+bp)  # ↳ Verhindert doppelte oder veraltete Titel.
+        require(karte=='–' or karte in namen,'Unbekannte Katalogkarte '+karte)  # ↳ Erlaubt neue Ideen ohne vorhandene Karte.
+        link=urlsplit(url)  # ↳ Berücksichtigt auch die Mietangebote der Händler.
+        require(link.scheme=='https' and link.netloc in {'www.obi.de','toom.de','www.bauhaus.info','www.hornbach.de'} and len(link.path)>1,'Produktquelle '+bp)  # ↳ Prüft die Herkunft ohne Netzzugriff.
+        belegt.add(bp)  # ↳ Markiert die Teilfunktion für den Kartenabgleich.
+    gesehen=set()  # ↳ Mehrere Karten dürfen denselben Arbeitsgang verwenden.
+    for karte,name,bp,zweck in nutzen:  # ↳ Jede neue Karte hat genau einen vorrangigen Zweck.
+        require(karte not in gesehen and namen.get(karte)==name and zweck.strip() not in ('','–'),'Nutzen fehlt oder doppelt '+karte)  # ↳ Erkennt fehlende, doppelte und umbenannte Karten.
+        require(bp in ziele and (bp in belegt or ziele[bp][8]!='–'),'Unbelegte Verwendung '+bp)  # ↳ Akzeptiert Produktanforderungen oder durch Proben belegte Arbeit.
+        gesehen.add(karte)  # ↳ Zählt verschiedene Karten statt der Tabellenzeilen.
+    require(len(gesehen)==339 and len(belegt)==302,'Umfang Sortimentsabgleich')  # ↳ Sichert die vollständige Zuordnung dieses Entwicklungspakets.
+def tabelle(datei):  # ↳ Liest die sortierbaren Zuordnungen ohne Kopfzeile.
+    return [zeile.split('\t') for zeile in (DIR/datei).read_text(encoding='utf-8').splitlines()[1:]]  # ↳ Behandelt Produktadressen als Text.
+quellen,nutzen=tabelle('Sortiment.tsv'),tabelle('Kartenbedarf.tsv')  # ↳ Übergibt die unveränderten Zeilen an die Prüfung.
+sortiment(quellen,nutzen)  # ↳ Prüft die beiden vollständigen Listen.
+rejects(lambda:sortiment(quellen,nutzen[:-1]))  # ↳ Erkennt einen verlorenen Kartenzweck.
+rejects(lambda:sortiment(quellen[:-1]+quellen[:1],nutzen))  # ↳ Erkennt einen durch eine Dublette ersetzten Beleg.
+rejects(lambda:sortiment(quellen,[nutzen[0][:3]+['–']]+nutzen[1:]))  # ↳ Auch ein Platzhalter darf keinen Zweck vortäuschen.
+print('OK Sortimentsabgleich ·',len(nutzen),'Kartenzwecke ·',len(quellen),'Anforderungen · 3 Gegenproben')  # ↳ Meldet Abdeckung und Fehlerfälle getrennt.
+require(by['014']['state']=='Teilumfang' and by['014']['line'],'Beleg für vorhandene Bauten verloren')  # ↳ Ein neues Tor als Plan darf bestehende Zugänge nicht herabstufen.
+require(by['075']['state']=='Geplant','Fuhrpark ohne Prüfung freigegeben')  # ↳ Neue Aufgaben dürfen einen reinen Plan nicht zum geprüften Umfang machen.

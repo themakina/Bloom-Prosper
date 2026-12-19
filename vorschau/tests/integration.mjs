@@ -130,9 +130,9 @@ globalThis.window = { addEventListener() {}, devicePixelRatio: 1 };  // ↳ Setz
 const live = await import('./test-ui/live.js');  // ↳ Setzt live auf await import('./test-ui/live.js');
 console.log('loaded', live.ready, live.tab, el('#panelbody').innerHTML.length);  // ↳ Gibt 'loaded', live.ready, live.tab… aus.
 assert(live.ready);  // ↳ Ruft assert auf.
-// Die Anzahl folgt der Fachmarktprobe im Kern einschließlich Gießbrause und Baumsäge.
-assert.equal(live.items.size, 189, 'Warenzahl im Fachmarkt geändert');  // ↳ Prüft die Voraussetzung live.items.size, 189, 'Warenzahl im Fachmarkt…
-for (const key of ['werk.brause', 'werk.baumsaege']) assert(live.items.has(key), key);  // ↳ Prüft die neuen Werkzeuge auch anhand ihrer Kennungen.
+// Die Anzahl folgt der Fachmarktprobe im Kern einschließlich der sieben neuen Werkzeuge.
+assert.equal(live.items.size, 194, 'Warenzahl im Fachmarkt geändert');  // ↳ Prüft die Voraussetzung live.items.size, 194, 'Warenzahl im Fachmarkt…
+for (const key of ['werk.brause', 'werk.baumsaege', 'werk.gabel', 'werk.sichel', 'werk.pinsel', 'werk.hippe', 'werk.pinzette']) assert(live.items.has(key), key);  // ↳ Prüft die neuen Werkzeuge auch anhand ihrer Kennungen.
 const send = (a, k = '') => live.dispatch(a, k);  // ↳ Setzt send auf (a, k = '') => live.dispatch(a…
 let t = performance.now();  // ↳ Setzt t auf performance.now();
 const wait = () => {  // ↳ Setzt wait auf () => {

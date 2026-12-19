@@ -12,6 +12,8 @@
 
 ## Wo weiterarbeiten?
 
+**Nutzen der Sortimentserweiterung** · [Spielcode a7476e1a](https://github.com/themakina/Bloom-Prosper/commit/a7476e1a87478987e935c8e19fb05dc1cd3c28a7cbe36c0f07bce50f84d3a59c) · [Linux-Lauf](docs/Weitental2/Tests31/Sortimentsnutzen-Linux.txt) · [Plan und Abnahme](docs/Entwicklung/Sortiment.md). Sieben neue Werkzeuge sind einsetzbar. 58 Saatgutnamen führen zur Grundkultur, drei Messkarten zeigen Standortwerte. Für alle 339 neuen Karten ist ein Zweck verzeichnet. 302 offene Teilfunktionen aus 42 Hauptthemen behalten die Prioritäten ihrer Themen. Vor weiteren Freigaben die jeweilige Wirkung und ihre Grenzen im Spiel prüfen.
+
 **Sortiment und Tagesrückfragen** · [Spielcode 1bf89b94](https://github.com/themakina/Bloom-Prosper/commit/1bf89b94ab0ccb9f022f788310dc6da5c20ae98fba1fcf8d9da25349bd8754dc) · [Linux-Lauf](docs/Weitental2/Tests31/Sortiment-Linux.txt) · [Abgleich der vier Händler](docs/Entwicklung/Kataloge.md#sortimentsabgleich). Die Gießbrause und die Baumsäge wirken nach Entladung. 333 weitere neue Karten dienen der Suche und Planung. Für zusätzliche Anbauprofile zuerst BP-035 und BP-036 mit Boden, Folgekultur, Vermarktung und Altständen prüfen. Die Tagesnachfrage und der Nachbarplan bleiben nach einem abgeschlossenen Modellfehler beim Laden erhalten. Die Windows-Abnahme der neuen Regalreihe und der Modellvergleich auf Zielhardware sind offen.
 
 **Morgenrunde** · [Spielcode 69f02b39](https://github.com/themakina/Bloom-Prosper/commit/69f02b39ec5c601185354ffd2061cf62af982e3fbc2d8829431151b8283a57b1) · [Linux-Lauf](docs/Weitental2/Tests31/Morgenvertrag-Linux.txt). Die Probe vergleicht zwei eigenständige Vertragsfristen. Der Schutz laufender Vereinbarungen bleibt aktiv. Auch die Zusatzprobe `--regen` besteht.

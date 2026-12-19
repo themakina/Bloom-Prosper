@@ -178,9 +178,9 @@ Der Auftrag „Ressourcen, Artenvielfalt und funktionale Spielintegration“ ver
 
 **Vorhandenes Gerüst.** Jede Ressource ist eine Karte in `Valley.Library` (`native/TalCore/BloomContent.cs`, Daten in `native/TalCore/Inhalte/*.json`, Pflanzennamen in `native/TalCore/Flora/Namen.psv`) mit Verweisen, Abhängigkeiten, Quelle und Stand. Die zehn Stände in `BloomContent.Stages` decken sieben der acht Zustände aus dem Auftrag ab: Katalogisiert, Fachlich überprüft (fachliches Profil), Datenstruktur vollständig, Simulationslogik integriert, Grafisch umgesetzt, Spielerisch nutzbar und Getestet (funktional geprüft). Das Ressourcenregister (`native/TalCore/ResourceRegister.cs`, BP-115.05) baut auf diesen Karten auf und legt kein zweites Register an. „Vollständig integriert“ ist dort eine spielbare Karte mit Beleg ohne offene Lücke. Eine Ware braucht dazu eine Herkunft (Anbau, Hofküche, Tierhaltung oder Teich) und einen Absatz (Markt, Abnehmer oder Verarbeitung). „Spielerisch nutzbar“ setzt heute nur `BloomContent.Live`.
 
-**In Entwicklung** · Der [Sortimentsabgleich](docs/Entwicklung/Kataloge.md#sortimentsabgleich) umfasst Pflanzen, Saatgut, Handgeräte, Baustoffe und Mietgeräte. Anbau, Materialeinsatz und Vermietung benötigen jeweils eigene Fachproben. Gießbrause und Baumsäge sind nach dem Entladen verwendbar.
+**In Entwicklung** · Der [Sortimentsabgleich](docs/Entwicklung/Kataloge.md#sortimentsabgleich) umfasst Pflanzen, Saatgut, Handgeräte, Baustoffe und Mietgeräte. Anbau, Materialeinsatz und Vermietung benötigen jeweils eigene Fachproben. Sieben Werkzeuge sind nach dem Entladen verwendbar. [Spielnutzen und Abnahme](docs/Entwicklung/Sortiment.md) ordnet 339 Karten und 302 offene Anforderungen den vorhandenen Arbeitsabläufen zu. Bei der Umsetzung zuerst Bestand, Kosten, Bedienweg und Abbruch prüfen, danach Varianten mit abweichenden Eigenschaften ergänzen.
 
-**Integrationsquote.** `OK RESSOURCENREGISTER` im Kernlauf zählt 905 Karten in 32 Gruppen, davon 205 mit Spielbezug, also rund 23 Prozent, und 17 vollständig integriert. Alle 57 Waren des Spiels haben Herkunft und Absatz, 10 Waren stehen nur im Katalog. Die Seiten unter `docs/BloomContent/` sind ein eingefrorener Stand von 0.2.0.23 und gehören zum Freigabenachweis (`native/Tools/freigabe.py` liest `Katalog.json`). Sie werden deshalb nicht neu erzeugt, die Zahlen hier stammen aus dem Kern.
+**Integrationsquote.** `OK RESSOURCENREGISTER` im Kernlauf zählt 909 Karten in 32 Gruppen, davon 210 mit Spielbezug, also rund 23 Prozent, und 17 vollständig integriert. Alle 57 Waren des Spiels haben Herkunft und Absatz, 10 Waren stehen nur im Katalog. Die Seiten unter `docs/BloomContent/` sind ein eingefrorener Stand von 0.2.0.23 und gehören zum Freigabenachweis (`native/Tools/freigabe.py` liest `Katalog.json`). Sie werden deshalb nicht neu erzeugt, die Zahlen hier stammen aus dem Kern.
 
 | Gruppe | Karten | spielbar | nur katalogisiert (Auswahl) |
 |---|---:|---:|---|
@@ -189,7 +189,7 @@ Der Auftrag „Ressourcen, Artenvielfalt und funktionale Spielintegration“ ver
 | Saatgut und Pflanzmaterial | 48 | 31 | Edelreis, Apfelunterlage, Saatband, Pflanzkartoffel, Blühsaum-Mischung, Beerensteckling, Blumenzwiebel |
 | Rezepte | 22 | 18 | Wolle verspinnen, Kerze ziehen, Frischkäse herstellen, Korb flechten |
 | Gebäudetypen | 22 | 14 | Offenstall, Maschinenhalle, Kühlhaus, Mosterei, Folientunnel |
-| Handwerkzeuge und Geräte | 33 | 11 | Bypass-Schere, Obstbaumleiter, Plattformwaage, Bodenfeuchtemesser |
+| Handwerkzeuge und Geräte | 37 | 16 | Bypass-Schere, Obstbaumleiter, Plattformwaage, Bodenfeuchtemesser |
 | Pflanzensorten | 157 | 9 | 148 Saatgutnamen, darunter Vertus 2 und Vittoria |
 | Infrastruktur | 23 | 6 | Tropfschlauch, Bodenfühler, Weidetränke, Batteriespeicher |
 | Dekoration und Landschaft | 12 | 4 | Feldhecke, Trockenmauer, Nisthilfe für Wildbienen, Starenkasten, Pflanzkübel |

@@ -1,5 +1,7 @@
 ## Befunde und Grenzen
 
+- BP-023.02, BP-036.02, BP-040.03 und BP-065.16 · [Nutzungsprobe](https://github.com/themakina/Bloom-Prosper/blob/34e3015565eacea44a44f936685c9704b15f01ca6e04f318deee8f10c5f543e2/docs/Weitental2/Tests31/Sortimentsnutzen-Linux.txt) für fünf Feldwerkzeuge, 194 Artikel, 58 Verweise zum Saatkauf sowie drei Standortwerte im Hofatlas. Keine sorteneigene Anbaufreigabe, keine Boden-pH-Messung.
+
 - BP-023, BP-036, BP-065.16, BP-115.05 und BP-139.01 · [Sortiment und Tagesabschluss](https://github.com/themakina/Bloom-Prosper/blob/30edbc6db5b0bb59f439341a465d3d58b26483caa45bccaa3bd84f28ddbfae25/docs/Weitental2/Tests31/Sortiment-Linux.txt) · 905 Karten, 205 mit Spielbezug. Zwei neue Werkzeuge, sechs Gegenproben zu Tagesfragen für BP-080.03 und BP-086.01. Der Sortimentsabgleich erteilt keine fachliche Freigabe für Pflanzenprofile.
 
 - BP-115.03 und BP-024.05 · [Morgenvertrag](https://github.com/themakina/Bloom-Prosper/blob/5b0f3d064c5aae1017db266ad4c9433298bceb0d8c779cbcbfbd49dd8b0d93e3/docs/Weitental2/Tests31/Morgenvertrag-Linux.txt) prüft verschiedene Fristen ohne nachträglichen Eingriff in einen laufenden Vertrag.
