@@ -787,3 +787,8 @@ bodendetail|Tal/Infiltration.cs|Tal/VisualChecks.cs|Wiesenbluetenspiel|OK BODEND
 karten128|Tal/Haven.cs|Tal/ArtChecks.cs|Wiesenbluetenspiel|OK OBERFLÄCHEN ·|SurfaceChecks
 mischpunkte|TalCore/MixedSowing.cs|TalTests/ShapeTests.cs|Mischpunktekern|OK MISCHPUNKTE KERN ·|MixedPoints
 mischpunkte3d|Tal/PointSeeds.cs|Tal/PointSeedChecks.cs|Mischpunktespiel|OK MISCHPUNKTE ·|MixedSeedChecks
+weltseed|Tal/SeedInput.cs|Tal/StartChecks.cs|Marktviertelspiel|OK WELTSEED ·|WorldSeedChecks
+wohnviertel|TalCore/Valley.cs|TalTests/VillageTests.cs|Marktviertelkern|OK Wohnviertel ·|Run
+marktkarte|Tal/Atlas.cs|Tal/Atlas.cs|Marktviertelspiel|OK MARKTKARTE ·|MarketMapChecks
+ortswachstum|TalCore/Settlement.cs|TalTests/VillageTests.cs|Marktviertelkern|OK ORTSWACHSTUM ·|QuarterChecks
+fachmarktleben|Tal/QuarterPeople.cs|Tal/HallChecks.cs|Marktviertelspiel|OK FACHMARKTLEBEN ·|QuarterSceneChecks

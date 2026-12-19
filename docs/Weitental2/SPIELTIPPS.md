@@ -6,7 +6,7 @@ Die Spieltipps gelten für [Windows 1.4.0.0](https://github.com/themakina/Bloom-
 
 | Dein Ziel | Direkt zum Thema |
 | --- | --- |
-| Erst einmal umsehen | [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
+| Erst einmal umsehen | [Marktviertel in Entwicklung](#das-marktviertel-erkunden) · [Rundgang im Schaugarten](#den-sommergarten-erkunden) · [Kamera](#bedienung-und-kamera) · [Ton und Musik](#ton-und-musik) |
 | Den Garten pflegen | [Beetarten](#welches-beet-passt-zu-meinem-hof) · [Pflanzen und Wasser](#pflanzen-und-wasser) · [Eigene Sorten](#wie-züchte-ich-eine-eigene-sorte) · [Sorten im Hofatlas](#welche-sorten-kann-ich-anbauen) · [Trockenperioden](#was-tun-wenn-es-lange-nicht-regnet) · [Dauerregen](#was-tun-wenn-es-tagelang-regnet) · [Spätfrost](#was-tun-bei-frost-im-frühling) · [Hitze](#was-tun-bei-hitze-im-sommer) · [Starkregen und Hagel](#was-tun-bei-starkregen-und-hagel) · [Obst und Küche](#obstwiese-und-einkochküche) |
 | Tiere halten | [Hühner](#hühner-versorgen) · [Stallarbeit abgeben](#stallarbeit-abgeben) · [Angeln und Fischzucht](#angeln-und-fische-züchten) |
 | Den Hof ausbauen | [Beete und Wege](#beete-und-wege-gestalten) · [Gebäude](#bauen-und-material-einkaufen) · [Gelände](#gelände-verändern) |
@@ -21,6 +21,20 @@ Die Spieltipps gelten für [Windows 1.4.0.0](https://github.com/themakina/Bloom-
 - Öffne in der **Hofkasse** den **Kassenstand**, um die nächsten Zahlungen nachzusehen. Unter **Versicherung** findest du die Police und die **Schadensbelege**.
 - Unter **Bloom Intelligence → Lokales Modell** stellst du bei **Verbindung** die Kennung und den Port ein. Wähle **Leistung und Test**, um das Geräteprofil zu prüfen.
 - Mit **F6** startest du die Tastaturbedienung. **Tab** wechselt das Ziel. **Eingabe** oder **Leertaste** öffnen einen Reiter. **Esc** löst zunächst den Tastaturfokus.
+
+## Das Marktviertel erkunden
+
+> **In Entwicklung** · Diese Möglichkeiten kommen nach der Windows-Version 1.4.0.0.
+>
+> **Eine Welt wiederfinden** · Wähle auf einem freien Speicherplatz **Neues Spiel**. Gib bei **Welt-Seed** eine Zahl von 0 bis 4294967295 oder einen Text ein. „Frühlingswiese“ ergibt zum Beispiel **1683439629**. Notiere dir die angezeigte Zahl, um mit demselben Grundriss neu zu beginnen. **Neu würfeln** behält deinen Namen und deine Figur bei. Für deinen bisherigen Fortschritt lädst du den gespeicherten Hof.
+>
+> **Den Fachmarkt finden** · Klicke auf den Einkaufswagen in der Minikarte. Die Kamera springt zum Eingang. Deine Figur bleibt stehen und du kaufst nichts. Unter **Karte → Ortsentwicklung** oder über die Hofsuche findest du das Wohnviertel neben dem Markt.
+>
+> **Zuzug steuern** · Unter **Wachstum** bestimmst du mit **Wohnplätze** die Obergrenze von 0 bis 16 Häusern, einschließlich der vorhandenen Häuser. Stehen dort sechs Häuser und du erlaubst acht, bleibt Platz für zwei weitere. Wähle **Ausweisung bestätigen**. Ein bestätigter **Baustopp** beendet eine laufende Serie. Alle Häuser bleiben stehen.
+>
+> Ist Platz frei, entsteht nach drei Tagesabschlüssen in Folge mit mindestens 50 Punkten Nachfrage ein Haus. Vier verschiedene aktive Beetkulturen und ein Obstbaum ergeben bereits 50 Punkte. Sinkt die Nachfrage an einem Abend darunter, beginnt die Serie von vorn. Die Anzeige nennt auch die heutigen Einkäufe der Dorfhaushalte bei dir.
+>
+> **Die Nachbarn besuchen** · Öffne **Bewohner** und wähle **Haus zeigen**. Ist die Person unterwegs, führt dich **Standort zeigen** zu ihr. Die Nachbarn aus dem Viertel stöbern an den Regalen und gehen wieder nach Hause. Im Fachmarkt kaufen weiterhin die vier Haushalte aus dem Ortskern.
 
 ## Den Sommergarten erkunden
 

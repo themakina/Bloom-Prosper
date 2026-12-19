@@ -380,6 +380,10 @@ LOG.update(Mischpunktekern="Mischpunkte-Linux", Mischpunktespiel="Mischpunkte-Li
 PROBE_TYPES.update(Mischpunktekern="Kern", Mischpunktespiel="Spiel")  # ↳ Trennt die Regeln für Teilbeete von den Bedienproben.
 EVIDENCE.update(Mischpunktekern="Gemeinsame Saatplanung mit getrennter Belegung und Ernte", Mischpunktespiel="Punktsaat mit zwei Kulturen und Auswahl ganzer Pflegebereiche")  # ↳ Beschreibt die Linux-Proben im Spiel ohne persönliche Bildabnahme.
 
+LOG.update(Marktviertelkern="Marktviertel-Linux", Marktviertelspiel="Marktviertel-Linux")  # ↳ Bindet Ortswachstum und Marktbesuche an den gemeinsamen Linux-Lauf.
+PROBE_TYPES.update(Marktviertelkern="Kern", Marktviertelspiel="Spiel")  # ↳ Trennt die Regeln für Wohnplätze von der Szene im Fachmarkt.
+EVIDENCE.update(Marktviertelkern="Marktlagen, Ortsentwicklung und Spielstand", Marktviertelspiel="Weltstart, Minikarte, Wohnhäuser, Wege zum Fachmarkt und Kassenanzeige")  # ↳ Beschreibt die automatische Prüfung ohne persönliche Grafikabnahme.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

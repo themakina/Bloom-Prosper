@@ -160,6 +160,8 @@ Werkzeug, Kontextmenü und Inspektor (BP-134.03 und BP-134.04) verwenden dieselb
 
 ## Wie kann das Dorf lebendiger werden?
 
+- **Marktviertel** · BP-058.13 und BP-065.10 verbinden die Baugrenze mit Nachfrage und sichtbaren Besuchen. Als Nächstes bei voller Belegung Türwege und Gedränge prüfen. Für Gewerbe, Versorgung und Dienstleistungen den Flächenbedarf, den Zugang und die Verkehrsfolgen vor und nach einer Umwidmung vergleichen. Zusätzliche Käufe brauchen nachvollziehbare Haushaltsbudgets.
+- **Weltvielfalt** · BP-006.02 und BP-011.02 erlauben wiederholbare Starts mit unterschiedlichen Fachmarktlagen. Den Kartensprung nach BP-106.03 in jeder Zoomstufe prüfen. Weitere Landschaften und Infrastruktur bleiben offen. Für BP-012 beim Verlassen und erneuten Laden eines Randgebiets Eigentum, Weltpositionen und laufende Wege vergleichen.
 - Wochenpläne der Haushalte mit Vorrat, Fixkosten, Sparen und saisonalen Anlässen verbinden. Am Fachmarkt Wartezeit, Lieferengpass, Angebotstag, Vorbestellung und Rückgabe gegen Beleg zusammen prüfen. Weitere Packungsgrößen und Reklamationen ergänzen.
 - Tagesnachfrage über mehrere Tage beobachten. Die drei Nachbarbetriebe brauchen Ort, Kapital, Investitionen und Wettbewerb um Käufer. Zuerst einen eigenen Betrieb über mehrere Jahre bilanzieren, dann viele gleichzeitig messen.
 - Vor einer wirksamen Preiswahl pro Anbieter Preisversuche mit derselben Ausgangslage vergleichen. Die Zusage gilt auch nach Ende des Angebots. Abgebrochene, verfallene oder geänderte Vorgänge benötigen eine neue Bestätigung.

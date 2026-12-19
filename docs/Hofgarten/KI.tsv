@@ -133,6 +133,7 @@ BP-007.04	Umweltregeln je Hof	difficulty	Spielregeln	Kein Modellauftrag	–
 BP-010.01	Nachbarfläche erwerben	objects	Bloom Objects	Kein Modellauftrag	–
 BP-010.02	Eigentumsgrenzen und Ausbauten erhalten	objects	Bloom Objects	Kein Modellauftrag	–
 BP-011.01	Talrand und Wiesenabschnitte	space	Bloom Space	Kein Modellauftrag	–
+BP-011.02	Fachmarkt und Wohnviertel nach Welt-Seed anordnen	space	Bloom Space	Kein Modellauftrag	–
 BP-013.01	Natürlicher Boden und Feuchte	space	Bloom Space	Kein Modellauftrag	–
 BP-015.01	Offene und versiegelte Wegflächen	space	Bloom Space	Kein Modellauftrag	–
 BP-017.01	Entwurf vor Kauf	objects	Bloom Objects	Kein Modellauftrag	–
@@ -341,6 +342,7 @@ BP-138.01	Fachbegriffe suchen	interaction	Bedienung	Kein Modellauftrag	–
 BP-138.02	Wissen suchen und vergleichen	interaction	Bedienung	Kein Modellauftrag	–
 BP-139.01	Produkt vom Suchtreffer bis ins Regal	interaction	Bedienung	Kein Modellauftrag	–
 BP-006.01	Spielbarer Sommergarten	engine	Bloom Engine	Kein Modellauftrag	–
+BP-006.02	Welt mit Zahl oder Text starten	engine	Bloom Engine	Kein Modellauftrag	–
 BP-021.06	Gartenterrasse bauen und umsetzen	engine	Bloom Engine	Kein Modellauftrag	–
 BP-021.07	Schiebetür am Gewächshaus	engine	Bloom Engine	Kein Modellauftrag	–
 BP-101.05	Möbel, Beschläge und Keramik	experience	Bloom Experience	Kein Modellauftrag	–
@@ -411,6 +413,7 @@ BP-024.06	Dorfbesuche unabhängig von der Bildrate	priority	Arbeitsplanung	Kein 
 BP-017.04	Baupläne speichern und abschnittsweise freigeben	interaction	Bedienung	Geplant	–
 BP-025.13	Funktionale Zonen mit eigenen Regeln	workforce	Bloom Workforce	Geplant	–
 BP-106.02	Betriebsübersicht mit Sprung zur Ursache	space	Bloom Space	Kein Modellauftrag	–
+BP-106.03	Fachmarkteingang auf der Minikarte zeigen	space	Bloom Space	Kein Modellauftrag	–
 BP-024.07	Aufgabenprioritäten in sechs Stufen	priority	Arbeitsplanung	Kein Modellauftrag	–
 BP-025.12	Mehr Angestellte mit Gruppen und Leitung	workforce	Bloom Workforce	Geplant	–
 BP-079.01	Betriebsregeln mit Auslöser, Grenzen, Vorschlag, Kostenlimit und Verlauf	automation	Bloom Automation	Kein Modellauftrag	–
@@ -811,6 +814,7 @@ BP-059.06	Ferienwohnung nach Abreise wieder freigeben	relations	Bloom Social	Gep
 BP-107.01	Ein Bild aus dem Fotomodus lokal speichern	experience	Bloom Experience	Geplant	–
 BP-067.03	Ein eigenes Fachgeschäft betreiben	market	Bloom Market	Geplant	–
 BP-058.12	Selbstständig arbeiten und Verantwortung übergeben	households	Haushalte	Geplant	–
+BP-058.13	Wohnplätze im Marktviertel ausweisen	households	Haushalte	Indirekter Bezug	–
 BP-067.04	Individuelle Bestellung vom Wunsch bis zur Übergabe	market	Bloom Market	Geplant	–
 BP-035.54	Einen Strauß gestalten und nach Vorlage binden	lifecycle	Bloom Lifecycle	Geplant	–
 BP-073.02	Blumen mit Zubehör und Geschenken kombinieren	production	Bloom Production	Geplant	–

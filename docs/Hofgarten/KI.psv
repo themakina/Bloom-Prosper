@@ -133,6 +133,7 @@
 010.01|objects|Kein Modellauftrag|–
 010.02|objects|Kein Modellauftrag|–
 011.01|space|Kein Modellauftrag|–
+011.02|space|Kein Modellauftrag|–
 013.01|space|Kein Modellauftrag|–
 015.01|space|Kein Modellauftrag|–
 017.01|objects|Kein Modellauftrag|–
@@ -341,6 +342,7 @@
 138.02|interaction|Kein Modellauftrag|–
 139.01|interaction|Kein Modellauftrag|–
 006.01|engine|Kein Modellauftrag|–
+006.02|engine|Kein Modellauftrag|–
 021.06|engine|Kein Modellauftrag|–
 021.07|engine|Kein Modellauftrag|–
 101.05|experience|Kein Modellauftrag|–
@@ -411,6 +413,7 @@
 017.04|interaction|Geplant|–
 025.13|workforce|Geplant|–
 106.02|space|Kein Modellauftrag|–
+106.03|space|Kein Modellauftrag|–
 024.07|priority|Kein Modellauftrag|–
 025.12|workforce|Geplant|–
 079.01|automation|Kein Modellauftrag|–
@@ -811,6 +814,7 @@
 107.01|experience|Geplant|–
 067.03|market|Geplant|–
 058.12|households|Geplant|–
+058.13|households|Indirekter Bezug|–
 067.04|market|Geplant|–
 035.54|lifecycle|Geplant|–
 073.02|production|Geplant|–

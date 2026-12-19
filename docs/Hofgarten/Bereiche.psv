@@ -341,3 +341,10 @@
 018 021 101|Clienttest|native/Tal|ChairChecks
 018 021|Kerntest|native/TalTests|ChairFinishTests
 135 134 024 042|Client|native/Tal|CarePoints
+006 011 110|Client|native/Tal|SeedInput
+058 106 100|Client|native/Tal|SettlementPanel
+058 011 101|Client|native/Tal|QuarterView
+058 065 102|Client|native/Tal|QuarterPeople
+058 065 110|Kern|native/TalCore|Settlement
+058 011 022|Kern|native/TalCore|Quarter
+058 022 065|Kern|native/TalCore|QuarterWalks

@@ -343,6 +343,7 @@ docs/Weitental2/Tests31/Logikszenarien-Linux.txt	Referenz	Prüfprotokoll und Mes
 docs/Weitental2/Tests31/Luftfracht-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Marken-Windows.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Marktrueckgabe-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Marktviertel-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Marktzusage-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Menueordnung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Messung/Vergleich.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -583,6 +584,7 @@ native/Tal/CameraChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/CameraRig.cs	Quelle	Godot-Client	Client	BP-100	Quelltext	–
 native/Tal/CameraRig.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/CarePoints.cs	Quelle	Godot-Client	Client	BP-135 BP-134 BP-024 BP-042	Quelltext	–
+native/Tal/CarePoints.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/CausesChecks.cs	Quelle	Godot-Client	Clienttest	BP-091	Quelltext	–
 native/Tal/CausesChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/CausesWindow.cs	Quelle	Godot-Client	Client	BP-091 BP-106	Quelltext	–
@@ -938,6 +940,10 @@ native/Tal/ProductSheet.cs	Quelle	Godot-Client	Client	BP-139 BP-138	Quelltext	�
 native/Tal/ProductSheet.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/QualityChecks.cs	Quelle	Godot-Client	Clienttest	BP-043 BP-072 BP-039 BP-007	Quelltext	–
 native/Tal/QualityChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/QuarterPeople.cs	Quelle	Godot-Client	Client	BP-058 BP-065 BP-102	Quelltext	–
+native/Tal/QuarterPeople.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/QuarterView.cs	Quelle	Godot-Client	Client	BP-058 BP-011 BP-101	Quelltext	–
+native/Tal/QuarterView.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/RecipeWindow.cs	Quelle	Godot-Client	Client	BP-070	Quelltext	–
 native/Tal/RecipeWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/ReferenceFarm.cs	Quelle	Godot-Client	Szenario	BP-006 BP-030	Quelltext	–
@@ -973,8 +979,12 @@ native/Tal/SeedBankWindow.cs	Quelle	Godot-Client	Client	BP-038 BP-032	Quelltext	
 native/Tal/SeedBankWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/SeedDensity.cs	Quelle	Godot-Client	Client	BP-031	Quelltext	–
 native/Tal/SeedDensity.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/SeedInput.cs	Quelle	Godot-Client	Client	BP-006 BP-011 BP-110	Quelltext	–
+native/Tal/SeedInput.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/SeedShopping.cs	Quelle	Godot-Client	Client	BP-065 BP-139	Quelltext	–
 native/Tal/SeedShopping.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/SettlementPanel.cs	Quelle	Godot-Client	Client	BP-058 BP-106 BP-100	Quelltext	–
+native/Tal/SettlementPanel.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/ShopChecks.cs	Quelle	Godot-Client	Clienttest	BP-065 BP-062 BP-136	Quelltext	–
 native/Tal/ShopChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/ShoppingGuide.cs	Quelle	Godot-Client	Client	BP-065 BP-139	Quelltext	–
@@ -1505,6 +1515,8 @@ native/TalCore/PointSowing.cs	Quelle	Hofsimulation	Kern	BP-031	Quelltext	–
 native/TalCore/Preorders.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
 native/TalCore/PriceRoutes.cs	Quelle	Hofsimulation	Kern	BP-066	Quelltext	–
 native/TalCore/Provision.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
+native/TalCore/Quarter.cs	Quelle	Hofsimulation	Kern	BP-058 BP-011 BP-022	Quelltext	–
+native/TalCore/QuarterWalks.cs	Quelle	Hofsimulation	Kern	BP-058 BP-022 BP-065	Quelltext	–
 native/TalCore/Readiness.cs	Quelle	Hofsimulation	Kern	BP-137 BP-136	Quelltext	–
 native/TalCore/Reconciliation.cs	Quelle	Hofsimulation	Kern	BP-083 BP-085 BP-058	Quelltext	–
 native/TalCore/Recycling.cs	Quelle	Hofsimulation	Kern	BP-041	Quelltext	–
@@ -1519,6 +1531,7 @@ native/TalCore/Roster.cs	Quelle	Hofsimulation	Kern	BP-025 BP-024 BP-057 BP-064	Q
 native/TalCore/SalesRoutes.cs	Quelle	Hofsimulation	Kern	BP-065 BP-066	Quelltext	–
 native/TalCore/SeatDesign.cs	Quelle	Hofsimulation	Kern	BP-021 BP-080	Quelltext	–
 native/TalCore/SeedDemand.cs	Quelle	Hofsimulation	Kern	BP-031 BP-065	Quelltext	–
+native/TalCore/Settlement.cs	Quelle	Hofsimulation	Kern	BP-058 BP-065 BP-110	Quelltext	–
 native/TalCore/Shapes.cs	Quelle	Hofsimulation	Kern	BP-030	Quelltext	–
 native/TalCore/ShopFloor.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
 native/TalCore/ShoppingRoute.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
