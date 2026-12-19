@@ -6,13 +6,22 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu.
 
 // Der Spielstand enthält nur die beiden Endpunkte, Radius, Seite und Breite.
 // Dieselbe geschnittene Oberfläche bestimmt den Baugrund und die sichtbare Wegkante.
-public sealed record CircularWalk(Cell Start,Cell End,int Radius,int Width,bool Reverse)  // ↳ Speichert die Strecke ohne abgeleitete Schnittflächen oder Preise.
+public readonly record struct PathEnds(FinePoint Start,FinePoint End);  // ↳ Speichert die beiden Abstände zu den Zellecken in ganzen Zentimetern.
+
+public sealed record CircularWalk(Cell Start,Cell End,int Radius,int Width,bool Reverse)  // ↳ Dieselbe Kurve versorgt Vorschau, Preis, Wegbelag und Spielstand.
 {  // ↳ Beginn von CircularWalk
-    [JsonIgnore] public int Minimum=>!Start.Inside||!End.Inside?1:Math.Max(Width/2+1,(int)Math.Ceiling(Vector2.Distance(Middle(Start),Middle(End))*.5));  // ↳ Der Bogen muss beide Endpunkte erreichen und innen Platz für die Wegbreite lassen.
-    [JsonIgnore] public string Problem=>!Start.Inside||!End.Inside||Start==End?"Ziehe vom Anfang bis zum Ende des Wegs.":  // ↳ Weist unvollständige oder außerhalb der Karte begonnene Bögen vor der Geometrie ab.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public PathEnds? Ends {get;init;}  // ↳ Ältere Wege beginnen und enden weiter genau in der Feldmitte.
+    bool ValidEnds=>Start.Inside&&End.Inside&&(Ends==null||Ends.Value.Start.InCell&&Ends.Value.End.InCell);  // ↳ Verwirft unzulässige Koordinaten vor dem Rechnen.
+    double Chord(){  // ↳ Berechnet den Abstand ohne Rundungsfehler an der Grenze zum Halbkreis.
+        double x=(End.X-Start.X)*100+(Ends?.End.X??50)-(Ends?.Start.X??50);  // ↳ Horizontale Strecke in Zentimetern.
+        double z=(End.Z-Start.Z)*100+(Ends?.End.Z??50)-(Ends?.Start.Z??50);  // ↳ Tiefe der Sehne in Zentimetern.
+        return Math.Sqrt(x*x+z*z)/100;  // ↳ Wandelt erst das Ergebnis in Meter um.
+    }  // ↳ Ende der Abstandsberechnung.
+    [JsonIgnore] public int Minimum=>!ValidEnds?1:Math.Max(Width/2+1,(int)Math.Ceiling(Chord()*.5));  // ↳ Der Durchmesser muss die tatsächlichen Endpunkte verbinden können.
+    [JsonIgnore] public string Problem=>!ValidEnds||Chord()==0?"Ziehe vom Anfang bis zum Ende des Wegs.":  // ↳ Auch zwei verschiedene Punkte derselben Zelle dürfen einen Weg bilden.
         Width is <1 or >5||Radius is <1 or >72?"Breite 1 bis 5 m und Radius 1 bis 72 m wählen.":  // ↳ Begrenzt die Breite und den Radius des Wegs in Metern.
         Radius<Minimum?$"Mindestens {Minimum} m Radius. Erhöhe den Wert oder verkürze den Weg.":"";  // ↳ Nennt beim Ziehen den kleinsten möglichen Radius.
-    static Vector2 Middle(Cell c)=>new(c.X+.5f,c.Z+.5f);  // ↳ Benutzt die Zellmitte für Anfang und Ende.
+    static Vector2 Position(Cell c,FinePoint? p)=>new(c.X+(p?.X??50)/100f,c.Z+(p?.Z??50)/100f);  // ↳ Die Position liegt auch westlich der Nullachse in ihrer Ankerzelle.
     public readonly record struct Corner(Vector2 At,float Height,float Cover);  // ↳ Koppelt die Lage an die Höhe und Deckung des Wegrands.
 
     internal sealed class Draft  // ↳ Sammelt Polygonstücke und Flächen, bis der Bogen vollständig ist.
@@ -74,11 +83,11 @@ public sealed record CircularWalk(Cell Start,Cell End,int Radius,int Width,bool 
     }  // ↳ Ende von Layout
 
     void Trace(Draft shape){  // ↳ Tastet den Bogen mit höchstens 25 cm Abstand am Außenrand ab.
-        var start=Middle(Start);var end=Middle(End);  // ↳ Ermittelt start für Trace.
+        var start=Position(Start,Ends?.Start);var end=Position(End,Ends?.End);  // ↳ Benutzt die tatsächlichen Mauspunkte für beide Wegenden.
         Vector2 chord=end-start;  // ↳ Ergänzt Trace um Vector2 chord=end-start;
-        double half=chord.Length()*.5;  // ↳ Setzt half auf chord.Length()*.5;
+        double half=Ends==null?chord.Length()*.5:Chord()*.5;  // ↳ Behält für alte Bögen die bekannte Flächenberechnung.
         int direction=Reverse?-1:1;  // ↳ Setzt direction auf Reverse?-1:1;
-        double offset=Math.Sqrt(Math.Max(0,Radius*Radius-chord.LengthSquared()*.25));  // ↳ Bestimmt aus Sehne und Radius den Abstand zum Kreismittelpunkt.
+        double offset=Math.Sqrt(Math.Max(0,Radius*Radius-(Ends==null?chord.LengthSquared()*.25:half*half)));  // ↳ Der Kreismittelpunkt eines exakten Halbkreises liegt auf der Sehne.
         var normal=Vector2.Normalize(new Vector2(-chord.Y,chord.X));  // ↳ Ermittelt normal für Trace.
         var centre=shape.Centre=(start+end)*.5f+normal*(float)(direction*offset);  // ↳ Ermittelt centre für Trace.
         double sweep=2*Math.Asin(Math.Min(1,half/Radius));  // ↳ Berechnet den überstrichenen Winkel im Bogenmaß.
@@ -131,7 +140,8 @@ public sealed record CircularWalk(Cell Start,Cell End,int Radius,int Width,bool 
             float b=Delta(next);  // ↳ Setzt b auf Delta(next);
             if((a>=0)!=(b>=0)){  // ↳ Prüft die Bedingung ((a>=0)!=(b>=0))
                 float t=a/(a-b);  // ↳ Setzt t auf a/(a-b);
-                var p=Vector2.Lerp(prev.At,next.At,t);  // ↳ Ermittelt p für Delta.
+                var p=Vector2.Lerp(prev.At,next.At,t);  // ↳ Schneidet den Wegstreifen an der Zellgrenze.
+                if(Ends!=null)p=Vector2.Clamp(p,Vector2.Min(prev.At,next.At),Vector2.Max(prev.At,next.At));  // ↳ Hält neue Schnittpunkte auch bei Rundungsfehlern auf dem Ausgangssegment.
                 if(across)p.X=boundary;else p.Y=boundary;  // ↳ Prüft die Bedingung (across)p.X=boundary;else p.Y=boundary;
                 result.Add(new(p,prev.Height+t*(next.Height-prev.Height),prev.Cover+t*(next.Cover-prev.Cover)));  // ↳ Ruft result.Add auf.
             }  // ↳ Ende von Delta

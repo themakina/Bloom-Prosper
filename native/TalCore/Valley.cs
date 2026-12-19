@@ -161,7 +161,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von Say
     public static Cell Plot(Cell c)=>new((c.X+36)/24-1,(c.Z+36)/24-1);  // ↳ Plot liefert eine neue Instanz mit ((c.X+36)/24-1,(c.Z+36)/24-1)
     public Parcel? Land(Cell c)=>c.Inside?S.Land.Find(p=>p.Key==Plot(c)):null;  // ↳ Land liefert je nach c.Inside entweder S.Land.Find(p=>p… oder null
-    public Site? At(Cell c)=>S.Sites.Find(x=>x.Has(c));  // ↳ At liefert S.Sites.Find(x=>x.Has(c))
+    public Site? At(Cell c)=>S.Sites.Find(x=>x.At==c&&x.Kind!="path")??S.Sites.Find(x=>x.Has(c));  // ↳ Ein angeklickter Objektanker hat Vorrang vor fremden Randstücken.
     public Site? By(int id)=>S.Sites.Find(x=>x.Id==id);  // ↳ By liefert S.Sites.Find(x=>x.Id==id)
     public string Owner(int who)=>who switch{0=>S.Name, -1=>"Zu verkaufen", 1=>"Gemeinde "+S.Village,_=>Buyers.First(a=>a.Id==who).Name};  // ↳ Owner liefert den passenden Fall für who
     public static double Range(Site a,Site b)=>Math.Sqrt(Math.Pow(a.X-b.X,2)+Math.Pow(a.Z-b.Z,2));  // ↳ Range liefert Math.Sqrt(Math.Pow(a.X-b.X,2)+Math.Pow(a…
@@ -245,7 +245,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von Personalise
 
     public void ToggleLights() => S.Lights = !S.Lights;  // ↳ ToggleLights liefert S.Lights = !S.Lights
-    WayMap MapFor(IEnumerable<Site> sites)=>new(sites.Where(b=>b.Solid).SelectMany(b=>b.Cells()),sites.Where(b=>b.Kind=="path").Select(b=>b.At),S.Terrain,sites.Where(b=>b.Pavers).Select(b=>b.At)){Extension=Hall};  // ↳ MapFor liefert eine neue Instanz mit (sites.Where(b=>b.Solid).SelectMany(b=>b…
+    WayMap MapFor(IEnumerable<Site> sites)=>new WayMap(sites.Where(b=>b.Solid).SelectMany(b=>b.Obstacles()),sites.Where(b=>b.Kind=="path").Select(b=>b.At),S.Terrain,sites.Where(b=>b.Pavers).Select(b=>b.At)){Extension=Hall}.GuardCorners(sites);  // ↳ Alle Bau-, Lade- und Laufprüfungen teilen dieselben begehbaren Kanten.
     bool Accessible(WayMap map,IEnumerable<Site> all){  // ↳ Definiert Accessible mit Rückgabetyp bool
         var goals=all.Where(x=>x.Entrance).Select(x=>x.Door)  // ↳ Initialisiert goals mit all.Where(x=>x.Entrance).Select(x=>x.Door)…
             .Concat(S.People.Select(x=>x.At))  // ↳ Ergänzt die Argumente von all.Where(x=>x.Entrance)…
@@ -295,18 +295,19 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 return No("Entnimm den Besatz vor einem Umbau oder gib ihn ab.");  // ↳ Meldet die Ablehnung „Entnimm den Besatz vor einem Umbau oder gib ihn ab.“
             if(proposed.Modules<old.Modules)return No($"Mindestens {old.Modules} Module behalten.");  // ↳ Ruft No auf, falls proposed.Modules<old.Modules
         }  // ↳ Ende von Bedingung moving!=0
-        if(Site.Rotatable(proposed.Kind)&&Land(proposed.Door)?.Owner!=0)return No("Der Eingang muss auf deinem Hof liegen.");  // ↳ Meldet die Ablehnung „Der Eingang muss auf deinem Hof liegen.“, falls Site.Rotatable(proposed.Kind)&&Land…
+        if((Site.Rotatable(proposed.Kind)||proposed.Angled&&proposed.Entrance)&&Land(proposed.Door)?.Owner!=0)return No("Der Eingang muss auf deinem Hof liegen.");  // ↳ Auch frei versetzte Kübel bleiben vom eigenen Hof aus erreichbar.
         if(proposed.Cells().Any(p=>Land(p)?.Owner!=0))return No("Die ganze Fläche muss dir gehören.");  // ↳ Meldet die Ablehnung „Die ganze Fläche muss dir gehören.“, falls proposed.Cells().Any(p=>Land(p)?.Owner!…
         if(!Level(proposed))return No("Erst die Baufläche im Geländemenü einebnen.");  // ↳ Meldet die Ablehnung „Erst die Baufläche im Geländemenü einebnen.“, falls !Level(proposed)
         if(proposed.Kind=="pump"&&S.Sites.Any(x=>x.Outline=="pump"&&x.Id!=moving))return No("Eine Regenstation ist schon gebaut oder in Arbeit.");  // ↳ Meldet die Ablehnung „Eine Regenstation ist schon gebaut oder in Arbeit.“, falls proposed.Kind=="pump"&&S.Sites.Any(x=>x…
         var rest=S.Sites.Where(x=>x.Id!=moving).ToArray();  // ↳ Initialisiert rest mit ein Array aus S.Sites.Where(x=>x.Id!=moving)
         if(proposed.Kind=="apple"&&rest.Any(x=>x.Kind is "apple" or "wood"&&Range(proposed,x)<4))  // ↳ Meldet die Ablehnung „Zu nah an einem Baum. Mindestens 4 m Abstand.“, falls proposed.Kind=="apple"&&rest.Any(x=>x…
             return No("Zu nah an einem Baum. Mindestens 4 m Abstand.");  // ↳ Meldet die Ablehnung „Zu nah an einem Baum. Mindestens 4 m Abstand.“
-        if(rest.Any(x=>x.Cells().Any(proposed.Has)))return No("Diese Fläche ist bereits belegt.");  // ↳ Meldet die Ablehnung „Diese Fläche ist bereits belegt.“, falls rest.Any(x=>x.Cells().Any(proposed.Has))
-        if(proposed.Kind!="path"&&rest.Any(x=>x.Entrance&&proposed.Has(x.Door)))return No("Eingang freihalten.");  // ↳ Meldet die Ablehnung „Eingang freihalten.“, falls proposed.Kind!="path"&&rest.Any(x=>x…
-        if(proposed.Entrance&&(!proposed.Door.Inside||rest.Any(x=>x.Kind!="path"&&x.Has(proposed.Door))))return No("Der Eingang wäre blockiert.");  // ↳ Meldet die Ablehnung „Der Eingang wäre blockiert.“, falls proposed.Entrance&&(!proposed.Door…
-        if(proposed.Solid){  // ↳ Führt den Zweig aus, wenn proposed.Solid
-            if(occupied&&(S.People.Any(a=>proposed.Has(a.At)||a.Next is Cell next&&proposed.Has(next))||CrewStands(proposed)))return No("Person im Baugebiet. Bitte Platz lassen.");  // ↳ Meldet die Ablehnung „Person im Baugebiet. Bitte Platz lassen.“, falls occupied&&(S.People.Any(a=>proposed.Has…
+        var conflict=rest.FirstOrDefault(proposed.Intersects);  // ↳ Benachbarte Grundrisse dürfen dieselbe Zelle berühren.
+        if(conflict!=null)return No($"Überschneidung mit {conflict.Spec.Name}. Verschiebe den Entwurf.");  // ↳ Benennt das tatsächliche Hindernis.
+        if(rest.Any(proposed.BlocksEntrance))return No("Eingang freihalten.");  // ↳ Erhält öffentliche und eigene Zugänge.
+        if(proposed.Entrance&&(!proposed.Door.Inside||rest.Any(x=>x.BlocksEntrance(proposed))))return No("Der Eingang wäre blockiert.");  // ↳ Prüft die neue Tür auch in umgekehrter Baureihenfolge.
+        if(proposed.Solid){  // ↳ Schützt Personen und laufende Aufträge vor dem Buchen.
+            if(occupied&&(S.People.Any(a=>proposed.Closes(a.At)||a.Next is Cell next&&proposed.Closes(next))||CrewStands(proposed)))return No("Person im Baugebiet. Bitte Platz lassen.");  // ↳ Berücksichtigt den Platzbedarf eines Fußgängers.
             var all=rest.Append(proposed).ToList();var map=MapFor(all);  // ↳ Initialisiert all mit eine Liste aus rest.Append(proposed)
             if(!Accessible(map,all))return No("Der Bau versperrt einen Zugang oder laufenden Weg.");  // ↳ Meldet die Ablehnung „Der Bau versperrt einen Zugang oder laufenden Weg.“, falls !Accessible(map,all)
             if(showRoute&&proposed.Entrance)path=map.Find(Home.Door,proposed.Door);  // ↳ Setzt path auf map.Find(Home.Door,proposed.Door), falls showRoute&&proposed.Entrance

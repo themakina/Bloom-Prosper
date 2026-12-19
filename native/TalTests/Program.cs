@@ -1,4 +1,5 @@
 using Tal;  // ↳ Importiert Tal
+if(args is ["--freibau"]){PlacementTests.Run();return;}  // ↳ Startet den gezielten Grenztest für Baukanten und präzise Wegenden.
 if(args is ["--gartenform"]){ShapeTests.FreeBeds();HabitatTests.CutTests();return;}  // ↳ Führt den Zweig aus, wenn args is ["--gartenform"]
 if(args.Contains("--regen")){GardenAdviceTests.Run().GetAwaiter().GetResult();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--regen")
 if(args is ["--summer-garden",var sourceGarden,var targetGarden]){ShowGarden.Extend(sourceGarden,targetGarden);return;}  // ↳ Führt den Zweig aus, wenn args is ["--summer-garden",var…
@@ -109,7 +110,8 @@ ExpansionTests.Run();  // ↳ Ruft ExpansionTests.Run auf
 LinearBuildTests.Run();  // ↳ Ruft LinearBuildTests.Run auf
 ShapeTests.Run();  // ↳ Ruft ShapeTests.Run auf
 ContourTests.Run();  // ↳ Ruft ContourTests.Run auf
-BearingTests.Run();  // ↳ Ruft BearingTests.Run auf
+BearingTests.Run();  // ↳ Sichert die bisherigen Winkel und Zugänge.
+PlacementTests.Run();  // ↳ Prüft die neuen freien Kanten auch im gesamten Kernlauf.
 TerrainTests.Run();  // ↳ Ruft TerrainTests.Run auf
 PaletteTests.Run();  // ↳ Ruft PaletteTests.Run auf
 RainTests.Run();  // ↳ Ruft RainTests.Run auf
