@@ -1390,12 +1390,20 @@
       "supplement": [
         "Freigabe-1.4-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "953b1e8a8235c9f64e15eb7a9bc3297941f58478fc6d17c10db69184dad28c9c",
+      "results": "dba9f2f2fcc09fa193ef9db03b998d049ed0c5c3d19b88d9e9b44d66fceadd37",
+      "supplement": [
+        "Freigabe-1.4b-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "953b1e8a8235c9f64e15eb7a9bc3297941f58478fc6d17c10db69184dad28c9c",
-  "results": "dba9f2f2fcc09fa193ef9db03b998d049ed0c5c3d19b88d9e9b44d66fceadd37",
+  "code": "31b6c472b3621f72a5bcbbdb5e4a6bf664bf6219c047eacf8b0ba38ff1fc886a",
+  "results": "c12b7b0304adab1603211921a0050c6efbd5675e05864c2f37341743d2d747e8",
   "supplement": [
-    "Freigabe-1.4b-Linux.txt"
+    "NativesSpiel-Linux.txt"
   ]
 }

@@ -354,6 +354,7 @@ docs/Weitental2/Tests31/Modellreserve-Linux.txt	Referenz	Prüfprotokoll und Mess
 docs/Weitental2/Tests31/Modernisierung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Morgenvertrag-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Nachbarpreis-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/NativesSpiel-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Natur/Kern.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Natur/Mobile.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Natur/Nachher.jsonl	Referenz	Prüfprotokoll und Messdaten	–	–	JSON-Zeilen	–
@@ -1646,6 +1647,9 @@ native/Tools/Methoden/Referenzen/Pruefwechsel-0222.tsv	Referenz	Entwicklungswerk
 native/Tools/Methoden/Structure.cs	Quelle	Entwicklungswerkzeug	Prüfwerkzeug	BP-115	Quelltext	–
 native/Tools/Methoden/Zeilen.cs	Quelle	Entwicklungswerkzeug	Prüfwerkzeug	BP-115	Quelltext	–
 native/Tools/Probe.props	Quelle	Entwicklungswerkzeug	Prüfwerkzeug	BP-115	Projekt-XML	–
+native/Tools/Quellblick/package-lock.json	Erzeugt	Entwicklungswerkzeug	Prüfwerkzeug	BP-115	JSON	–
+native/Tools/Quellblick/package.json	Quelle	Entwicklungswerkzeug	Prüfwerkzeug	BP-115	JSON	–
+native/Tools/Quellblick/quellblick.mjs	Quelle	Entwicklungswerkzeug	Prüfwerkzeug	BP-115	Quelltext	–
 native/Tools/Teichlabor/Program.cs	Quelle	Entwicklungswerkzeug	Labor	BP-117	Quelltext	–
 native/Tools/Teichlabor/Teichlabor.csproj	Quelle	Entwicklungswerkzeug	–	BP-115	Projekt-XML	–
 native/Tools/Wegprobe/Program.cs	Quelle	Entwicklungswerkzeug	Wegprobe	BP-137 BP-117	Quelltext	–
@@ -1692,23 +1696,3 @@ native/Tools/zuordnung.py	Quelle	Entwicklungswerkzeug	–	BP-115	Python-Syntax	�
 tests/fixtures/0.1.0.json	Referenz	Alte Spielstände für den Kompatibilitätstest	–	–	JSON	–
 tests/fixtures/0.1.1.json	Referenz	Alte Spielstände für den Kompatibilitätstest	–	–	JSON	–
 tests/fixtures/0.2.0.bloom	Referenz	Alte Spielstände für den Kompatibilitätstest	–	–	Binärbestand	–
-vorschau/README.md	Quelle	Fachmarktvorschau	–	–	UTF-8	–
-vorschau/app/Live.csproj	Quelle	Fachmarktvorschau	–	–	Projekt-XML	–
-vorschau/app/Program.cs	Quelle	Fachmarktvorschau	Vorschau	BP-065	Quelltext	–
-vorschau/browser/package-lock.json	Erzeugt	Fachmarktvorschau	–	–	JSON	–
-vorschau/browser/package.json	Quelle	Fachmarktvorschau	–	–	JSON	–
-vorschau/browser/pruefung.mjs	Quelle	Fachmarktvorschau	–	–	Quelltext	–
-vorschau/browser/quellblick.mjs	Quelle	Fachmarktvorschau	Prüfwerkzeug	BP-115	Quelltext	–
-vorschau/build.py	Quelle	Fachmarktvorschau	–	–	Python-Syntax	–
-vorschau/export/PreviewModel.cs	Quelle	Fachmarktvorschau	Vorschau	BP-065	Quelltext	–
-vorschau/export/WebText.cs	Quelle	Fachmarktvorschau	Vorschau	BP-065	Quelltext	–
-vorschau/tests/flow.mjs	Quelle	Fachmarktvorschau	–	–	Quelltext	–
-vorschau/tests/integration.mjs	Quelle	Fachmarktvorschau	–	–	Quelltext	–
-vorschau/web/Fraunces.woff	Ressource	Fachmarktvorschau	–	–	Dateikennung	–
-vorschau/web/Nunito.woff	Ressource	Fachmarktvorschau	–	–	Dateikennung	–
-vorschau/web/icons.js	Quelle	Fachmarktvorschau	–	–	Quelltext	–
-vorschau/web/index.html	Quelle	Fachmarktvorschau	–	–	UTF-8	–
-vorschau/web/leaf.svg	Ressource	Fachmarktvorschau	–	–	SVG-XML	–
-vorschau/web/live.js	Quelle	Fachmarktvorschau	–	–	Quelltext	–
-vorschau/web/scene.js	Quelle	Fachmarktvorschau	–	–	Quelltext	–
-vorschau/web/style.css	Quelle	Fachmarktvorschau	–	–	UTF-8	–
