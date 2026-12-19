@@ -51,14 +51,14 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
     // order. Signed shifts keep the two-metre grid continuous across zero.
     internal static int Variant(uint seed,Cell at)  // ↳ Definiert Variant mit Rückgabetyp int
     {  // ↳ Beginn von Variant
-        int column=at.X>>1, row=at.Z>>1;  // ↳ Legt column, row vom Typ int an
-        int step=(seed&4)==0?1:-1;  // ↳ Initialisiert step mit je nach (seed&4)==0 entweder 1 oder -1
-        return (column*step+row*2+(int)(seed&3)) & (Variants-1);  // ↳ Liefert (column*step+row*2+(int)(seed&3)) &…
+        return Valley.BedVariant(seed,at);  // ↳ Verwendet dieselbe Variante für die Kartenansicht und die Pflanzzeichnung.
     }  // ↳ Ende von Variant
 
     // Age, harvest eligibility and dampness are supplied by the simulation. No per-plant process.
     public static Node3D Model(string crop,int phase,bool wet,bool weeds,int variant)=>Model(crop,phase,wet,weeds,variant,0);  // ↳ Model liefert Model(crop,phase,wet,weeds,variant,0)
-    public static Node3D Model(string crop,int phase,bool wet,bool weeds,int variant,int density,bool sheltered=false)  // ↳ Definiert Model mit Rückgabetyp Node3D
+    public static Node3D Model(string crop,int phase,bool wet,bool weeds,int variant,int density,bool sheltered=false)=>  // ↳ Definiert die Aktion Model.
+        PlantedModel(crop,phase,wet,weeds,variant,density,sheltered,null);  // ↳ Nutzt ohne eigene Plätze wie zuvor die geteilten Pflanzenmodelle.
+    internal static Node3D PlantedModel(string crop,int phase,bool wet,bool weeds,int variant,int density,bool sheltered,Vector2[]? placed)  // ↳ Definiert die Aktion PlantedModel.
     {  // ↳ Beginn von Model
         int v=variant & (Variants-1);  // ↳ Initialisiert v mit variant & (Variants-1)
         int stage = Math.Clamp(phase,0,4);  // ↳ Initialisiert stage mit den begrenzten Wert aus (phase,0,4)
@@ -66,7 +66,9 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
         // Species spacing controls planting holes and contact shadows as well as root position.
         var pattern=crop==""?default:Bloom.Planting.For(Valley.Content.Goods[crop],density);  // ↳ Initialisiert pattern mit je nach crop=="" entweder default oder Bloom.Planting…
         var (across,deep)=(pattern.Across,pattern.Rows);  // ↳ Setzt var (across,deep) auf (pattern.Across,pattern.Rows)
-        if(!Earth.TryGetValue((v,wet,across,deep),out var soil))  // ↳ Setzt Earth[(v,wet,across,deep)] auf soil=new Geometry(v).Ground(wet,across…, falls !Earth.TryGetValue((v,wet,across,deep)…
+        ArrayMesh soil;  // ↳ Ergänzt PlantedModel um ArrayMesh soil;
+        if(placed!=null)soil=new Geometry(v){Stations=placed}.Ground(wet,across,deep);  // ↳ Individuelle Pflanzlöcher bleiben auf dieses Beet begrenzt.
+        else if(!Earth.TryGetValue((v,wet,across,deep),out soil))  // ↳ Prüft die Bedingung (!Earth.TryGetValue((v,wet,across,deep),out…
             Earth[(v,wet,across,deep)]=soil=new Geometry(v).Ground(wet,across,deep);  // ↳ Setzt Earth[(v,wet,across,deep)] auf soil=new Geometry(v).Ground(wet,across…
         bed.AddChild(new MeshInstance3D { Name = "Krume", Mesh = soil });  // ↳ Hängt new MeshInstance3D { Name =… in den Szenenbaum ein
         if(weeds)bed.AddChild(new MeshInstance3D{  // ↳ Hängt new MeshInstance3D{ Name… in den Szenenbaum ein, falls weeds
@@ -74,7 +76,9 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
         });  // ↳ Ende von Anfangswerte
         if(stage==0 || across==0)return bed;  // ↳ Liefert bed, falls stage==0 || across==0
         bool trained=sheltered&&crop=="tomato"&&stage>1;  // ↳ Initialisiert trained mit sheltered&&crop=="tomato"&&stage>1
-        if(!Plants.TryGetValue((crop,stage,v,density,trained),out var vines))  // ↳ Setzt Plants[(crop,stage,v,density… auf vines = new Geometry(v).Grow(crop,stage…, falls !Plants.TryGetValue((crop,stage,v…
+        ArrayMesh vines;  // ↳ Ergänzt PlantedModel um ArrayMesh vines;
+        if(placed!=null)vines=new Geometry(v){Stations=placed}.Grow(crop,stage,across,deep,trained);  // ↳ Erzeugt ein gemeinsames Modell aus den handgesetzten Positionen.
+        else if(!Plants.TryGetValue((crop,stage,v,density,trained),out vines))  // ↳ Prüft die Bedingung (!Plants.TryGetValue((crop,stage,v,density,train…
             Plants[(crop,stage,v,density,trained)] = vines = new Geometry(v).Grow(crop,stage,across,deep,trained);  // ↳ Setzt Plants[(crop,stage,v,density… auf vines = new Geometry(v).Grow(crop,stage…
         bed.AddChild(new MeshInstance3D { Name = "Kultur", Mesh = vines, ExtraCullMargin = .12f });  // ↳ Hängt new MeshInstance3D { Name =… in den Szenenbaum ein
         return bed;  // ↳ Liefert bed
@@ -298,19 +302,17 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
         // plausible even on the widest/most densely planted beds.
         Vector2 Station(int i,int j,int across,int deep)  // ↳ Definiert Station mit Rückgabetyp Vector2
         {  // ↳ Beginn von Station
-            uint h=unchecked((uint)(i*45137+j*86171+variant*7691+12821));  // ↳ Initialisiert h mit unchecked((uint)(i*45137+j*86171…
-            h=unchecked((h^(h>>13))*0x85ebca6bu);  // ↳ Setzt h auf unchecked((h^(h>>13))*0x85ebca6bu)
-            h=unchecked((h^(h>>16))*0xc2b2ae35u);  // ↳ Setzt h auf unchecked((h^(h>>16))*0xc2b2ae35u)
-            float dx=((h&65535)/32767.5f-1)*Min(.068f,.228f/across);  // ↳ Initialisiert dx mit ((h&65535)/32767.5f-1)*Min(.068f,…
-            float dz=((h>>16)/32767.5f-1)*Min(.062f,.225f/deep);  // ↳ Initialisiert dz mit ((h>>16)/32767.5f-1)*Min(.062f,.225f/deep)
-            return new((i+.5f-across*.5f)*(1.77f/across)+dx,(j+.5f-deep*.5f)*(1.76f/deep)+dz);  // ↳ Liefert eine neue Instanz mit ((i+.5f-across*.5f)*(1.77f/across)+dx,(j+…
+            var point=Valley.RowPoint(i,j,across,deep,variant);  // ↳ Bewahrt Lage und Versatz der ursprünglichen Reihen in der gemeinsamen Berechnung.
+            return new(point.X,point.Y);  // ↳ Liefert new(point.X,point.Y)
         }  // ↳ Ende von Station
         float Occlusion(float x,float z,int across,int deep)  // ↳ Definiert Occlusion mit Rückgabetyp float
         {  // ↳ Beginn von Occlusion
             if(across==0)return 0;  // ↳ Liefert 0, falls across==0
             int i=Math.Clamp((int)((x/1.77f+.5f)*across),0,across-1);  // ↳ Initialisiert i mit den begrenzten Wert aus ((int)((x/1.77f+.5f)*across),0,across-1)
             int j=Math.Clamp((int)((z/1.76f+.5f)*deep),0,deep-1);  // ↳ Initialisiert j mit den begrenzten Wert aus ((int)((z/1.76f+.5f)*deep),0,deep-1)
-            float r=Station(i,j,across,deep).DistanceSquaredTo(new(x,z));  // ↳ Initialisiert r mit Station(i,j,across,deep).DistanceSquaredTo…
+            float r=float.MaxValue;  // ↳ Setzt r auf float.MaxValue;
+            if(Stations==null)r=Station(i,j,across,deep).DistanceSquaredTo(new(x,z));  // ↳ Behält für unveränderte Reihen die schnelle Berechnung der Bodenmulde.
+            else foreach(var point in Stations)r=Min(r,point.DistanceSquaredTo(new(x,z)));  // ↳ Zeichnet bei handgesetzten Pflanzen die Mulde direkt unter dem Stamm.
             return .74f*Exp(-160f*r)+.26f*Exp(-24f*r);  // ↳ Liefert .74f*Exp(-160f*r)+.26f*Exp(-24f*r)
         }  // ↳ Ende von Occlusion
         public ArrayMesh Ground(bool wet,int across,int deep)  // ↳ Definiert Ground mit Rückgabetyp ArrayMesh
@@ -630,7 +632,9 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
                     }  // ↳ Ende von Bedingung MathF.Round(surfaceType[n].X) is…
                 }  // ↳ Ende von Zählschleife
             }  // ↳ Ende von Zählschleife
-            return Bake(Leaves());  // ↳ Liefert Bake(Leaves())
+            var mesh=Bake(Leaves());  // ↳ Schließt das gemeinsame Blatt- und Fruchtmodell einmal je Wachstumsphase ab.
+            if(key is "pea" or "bean")mesh.SetMeta("bloom_pods",new Vector3I(podFlowers,greenPods,ripePods));  // ↳ Verknüpft die Anzahlen der tatsächlich erzeugten Blüten und Hülsen mit dem jeweiligen Modell.
+            return mesh;  // ↳ Übergibt das fertige Modell ohne Eingriff in die Warenmenge.
         }  // ↳ Ende von Grow
         // The root stays embedded in its own furrow. A carrot has a flat,
         // sometimes green shoulder, a radish a swollen neck with a pale heel.

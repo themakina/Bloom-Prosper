@@ -286,6 +286,7 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Greens
 
+        int podFlowers,greenPods,ripePods;  // ↳ Zählt die tatsächlich gezeichneten Blüten und Hülsen je Modell, getrennt vom Erntebestand.
         void Pods(V p,float s,float angle,int stage,bool pea){  // ↳ Definiert die Aktion Pods
             // Set branch points and axils before flowers consume any randomness.
             var axils=new List<(V node,float bearing,float set,int count)>();  // ↳ Initialisiert axils mit ein neues Objekt vom Typ List<(V node,float bearing,float set,int…
@@ -350,11 +351,13 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
                     var socket=fork+(d*.029f+Up*(.014f-.019f*k))*s;  // ↳ Initialisiert socket mit fork+(d*.029f+Up*(.014f-.019f*k))*s
                     Stalk(fork,socket,.0026f*s,.0019f*s,stem);  // ↳ Ruft Stalk auf
                     if(t==1||stage==3&&t>.68f){  // ↳ Führt den Zweig aus, wenn t==1||stage==3&&t>.68f
+                        podFlowers++;  // ↳ Zählt die Blüte an diesem Ansatz vor dem Zeichnen der Blütenblätter.
                         Flower(socket,(Up+d).Normalized(),(pea?.028f:.021f)*s,5,  // ↳ Ruft Flower auf
                             new(pea?"fff6e6":"ddaedb"),new("ddb85b"));  // ↳ Übergibt new(pea?"fff6e6":"ddaedb")
                         continue;  // ↳ Wechselt zum nächsten Durchlauf
                     }  // ↳ Ende von Bedingung t==1||stage==3&&t>.68f
                     float maturity=stage==3?.36f:Math.Clamp(1.34f-.54f*t-.07f*k,.55f,1);  // ↳ Initialisiert maturity mit je nach stage==3 entweder .36f oder Math.Clamp(1.34f-…
+                    if(stage==3)greenPods++;else ripePods++;  // ↳ Unterscheidet kleine und ausgewachsene Hülsen an den tatsächlichen Fruchtstielen.
                     SplitPod(socket,d,s,pea,maturity);  // ↳ Ruft SplitPod auf
                 }  // ↳ Ende von Zählschleife
             }  // ↳ Ende von Pods
