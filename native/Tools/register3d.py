@@ -368,6 +368,9 @@ EVIDENCE.update(Freibau='Bauen und Wege mit freien Mauspunkten im Linux-Spiel',B
 LOG.update(Feinpinselkern="Feinpinsel-Linux",Feinpinselspiel="Feinpinsel-Linux")  # ↳ Bindet alle sechs Pinselproben an denselben Linux-Lauf.
 PROBE_TYPES.update(Feinpinselkern="Kern",Feinpinselspiel="Spiel")  # ↳ Unterscheidet die Fachregeln von den Eingaben im Spiel.
 EVIDENCE.update(Feinpinselkern="Pixelgrenzen, Belegung, Geländekosten und Laden",Feinpinselspiel="Strichbreite, Fensterwechsel, Beetauftrag und freie Geländespur")  # ↳ Benennt den geprüften Umfang beider Wege.
+LOG.update(Freizeichnenkern="FreiesZeichnen-Linux",Freizeichnenspiel="FreiesZeichnen-Linux")  # ↳ Belegt Fachregeln und Bedienung im selben Prüflauf.
+PROBE_TYPES.update(Freizeichnenkern="Kern",Freizeichnenspiel="Spiel")  # ↳ Trennt die Berechnung von der tatsächlichen Bedienung.
+EVIDENCE.update(Freizeichnenkern="Freie Konturen, Flächen und Baukosten",Freizeichnenspiel="Pinsel, Radierer und genaue Positionen")  # ↳ Benennt die geprüften Teile.
 
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}

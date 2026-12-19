@@ -758,3 +758,19 @@ pinselbreite|Tal/Controls.cs|Tal/SketchChecks.cs|Feinpinselspiel|OK PINSELBREITE
 pinselwechsel|Tal/Sketch.cs|Tal/SketchChecks.cs|Feinpinselspiel|OK PINSELWECHSEL ·|PaintChecks
 feinpinsel3d|Tal/SketchPanel.cs|Tal/SketchChecks.cs|Feinpinselspiel|OK FEINPINSEL 3D ·|FineBrushInput
 erdpinsel|Tal/EarthPanel.cs|Tal/SketchChecks.cs|Feinpinselspiel|OK ERDPINSEL ·|EarthBrushInput
+inkbeet|TalCore/BedOutline.cs|TalTests/ShapeTests.cs|Freizeichnenkern|OK BEETKONTUR KERN ·|InkBeds
+inkstrich|Tal/InkStroke.cs|Tal/SketchChecks.cs|Freizeichnenspiel|OK FREIER PINSEL ·|InkBrushInput
+inkhalbmond|Tal/FreeDrawing.cs|Tal/SketchChecks.cs|Freizeichnenspiel|OK HALBMOND ·|InkBedInput
+inkkontur|Tal/InkPanel.cs|Tal/SketchChecks.cs|Freizeichnenspiel|OK FREIE BEETKONTUR ·|InkBedInput
+inkerde|Tal/EarthPanel.cs|Tal/SketchChecks.cs|Freizeichnenspiel|OK ERDPINSEL · Winkel statt Diagonale und direkter Wechsel zum freien Beet|EarthBrushInput
+weganschluss|TalCore/LinearBuild.cs|TalTests/LinearBuildTests.cs|Freizeichnenkern|OK WEGANSCHLUSS ·|ExtendPath
+wegebogenfrei|TalCore/CircularWalk.cs|TalTests/PlacementTests.cs|Freizeichnenkern|OK WEGEBOGEN ·|QuadraticPath
+liniengrenze|TalCore/LinearBuild.cs|TalTests/LinearBuildTests.cs|Freizeichnenkern|OK LINIENSPEICHER ·|FreeFence
+zaunlinie|TalCore/FenceTrace.cs|TalTests/LinearBuildTests.cs|Freizeichnenkern|OK FREIER ZAUN ·|FreeFence
+kurvefrei|Tal/FreeLanes.cs|Tal/FreeBuildChecks.cs|Freizeichnenspiel|OK FREIE KURVE ·|FreeCurveChecks
+weghandfrei|TalCore/FreeTrace.cs|Tal/FreeBuildChecks.cs|Freizeichnenspiel|OK FREIE WEGSPUR · Freihand ·|FreeInkChecks
+wegpunktefrei|Tal/FreeLanes.cs|Tal/FreeBuildChecks.cs|Freizeichnenspiel|OK FREIE WEGSPUR · Punkte ·|FreeInkChecks
+zaunklick|Tal/FreeLanes.cs|Tal/FreeBuildChecks.cs|Freizeichnenspiel|OK ZAUNKLICK ·|ClickFenceCheck
+vorlagenziel|Tal/FreeLanes.cs|Tal/FreeBuildChecks.cs|Freizeichnenspiel|OK VORLAGENZIEL ·|FreeBuildChecks
+baummitte|TalCore/Orchard.cs|TalTests/OrchardTests.cs|Freizeichnenkern|OK BAUMMITTE ·|FineTree
+baumzeiger|Tal/Main.cs|Tal/OrchardInputChecks.cs|Freizeichnenspiel|OK BAUMZEIGER ·|OrchardInput
