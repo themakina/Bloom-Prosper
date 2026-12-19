@@ -393,8 +393,6 @@ public partial class Main  // ↳ Definiert die Klasse Main
                         Hit("Bauvergleich");foreach(int frame in Look())yield return frame;  // ↳ Wählt „Bauvergleich“ und lässt die Ansicht aktualisieren.
                         Hit("Ein Bauschritt");foreach(int frame in Look(1))yield return frame;  // ↳ Wählt „Ein Bauschritt“ und lässt die Ansicht aktualisieren.
                         Hit("Bauvergleich schließen");yield return 0;  // ↳ Wählt „Bauvergleich schließen“ und lässt die Ansicht aktualisieren.
-                        Open("");yield return 0;Ui.OpenOverview();foreach(int frame in Look())yield return frame;  // ↳ Prüft die neue Planverknüpfung in jeder Fenstergröße.
-                        Hit("Ernteplan");foreach(int frame in Look())yield return frame;  // ↳ Kontrolliert die Trefferflächen im Ernteplan mit denselben Skalierungen.
                         Use(new(0,1),new(0,1));foreach(int frame in Look())yield return frame;  // ↳ Ruft Use auf.
                     }  // ↳ Ende von Pages
                     Open("");yield return 0;  // ↳ Ruft Open auf.

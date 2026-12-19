@@ -13,7 +13,6 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void ResetReview(){  // ↳ Definiert die Aktion ResetReview
         reviewTab=reviewOffset=cashPage=lossPage=0;  // ↳ Setzt reviewTab auf reviewOffset=cashPage=lossPage=0
         reviewBack=false;cashReview=null;nightReview=null;  // ↳ Setzt reviewBack auf false
-        harvestDays=[];fromHarvestCalendar=false;causeStamp=(-1,0,0);causeBed=0;  // ↳ Verwirft beim Hofwechsel auch ältere Beetprognosen und Rücksprungziele.
         ResetChronicle();ResetEnterprise();  // ↳ Ruft ResetChronicle auf
     }  // ↳ Ende von ResetReview
     const int ChronicleTab=5;  // ↳ Initialisiert ChronicleTab mit 5
