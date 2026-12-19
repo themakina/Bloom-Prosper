@@ -71,9 +71,13 @@ public sealed partial class Valley : IBuyerDelivery  // ↳ Definiert die Klasse
         if(history.Count<=age)return false;  // ↳ Liefert false, falls history.Count<=age
         var report=f.Reports[^(age+1)];  // ↳ Initialisiert report mit f.Reports[^(age+1)]
         decimal opening=history[^(age+1)]+report.Delta[o.K];  // ↳ Initialisiert opening mit history[^(age+1)]+report.Delta[o.K]
-        return report.Day==f.Day-age-1&&opening is >0 and <=500&&  // ↳ Liefert report.Day==f.Day-age-1&&opening is >0 and…
-            Euro.Valid(o.Reward)&&(o.Cents?  // ↳ Ruft Euro.Valid mit o.Reward auf
-                o.Reward==ValleyDirector.RewardFor(opening,o.N,o.Grade,b,w.Relations.GetValueOrDefault(o.Buyer)):  // ↳ Verknüpft die Teilausdrücke mit ==
-                opening==decimal.Truncate(opening)&&o.Reward==ValleyDirector.RewardFor((int)opening,o.N,o.Grade,b,w.Relations.GetValueOrDefault(o.Buyer)));  // ↳ Verknüpft die Teilausdrücke mit &&
+        if(report.Day!=f.Day-age-1||opening is <=0 or >500||!Euro.Valid(o.Reward))return false;  // ↳ Ordnet die Anfrage dem richtigen Abschluss und einem gültigen Geldbetrag zu.
+        if(report.RequestBasis is {} basis){  // ↳ Bindet neue Anfragen an den ungerundeten Kurs ihres Ausgabetags.
+            return o.Cents&&basis is >0 and <501&&Game.GradedPrice(basis,1)==opening&&  // ↳ Gleicht den Normalpreis unabhängig mit Historie und Tagesänderung ab.
+                o.Reward==ValleyDirector.RewardFor(Game.GradedPrice(basis,o.Grade),o.N,b,w.Relations.GetValueOrDefault(o.Buyer));  // ↳ Prüft den Gesamtpreis mit der damals geforderten Güte und Stückzahl.
+        }  // ↳ Ältere Abschlüsse ohne Marktbasis behalten ausschließlich die bisherige Rechnung.
+        return o.Cents?  // ↳ Unterscheidet frühere Centpreise von ganzzahligen Altständen.
+            o.Reward==ValleyDirector.RewardFor(opening,o.N,o.Grade,b,w.Relations.GetValueOrDefault(o.Buyer)):  // ↳ Verknüpft die Teilausdrücke mit ==
+            opening==decimal.Truncate(opening)&&o.Reward==ValleyDirector.RewardFor((int)opening,o.N,o.Grade,b,w.Relations.GetValueOrDefault(o.Buyer));  // ↳ Erlaubt alte Ganzzahlangebote nur bei einem vollständigen Münzbetrag.
     }  // ↳ Ende von ValidRequests
 }  // ↳ Ende von Valley
