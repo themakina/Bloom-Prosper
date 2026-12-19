@@ -169,7 +169,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // daher ergeben die Zeilen genau den Preis der Dorfrunde, und kein Einfluss zählt zweimal.
     public IReadOnlyList<PricePart> DoorPriceParts(int id,string k){  // ↳ Definiert DoorPriceParts mit Rückgabetyp IReadOnlyList<PricePart>
         if(id is <2 or >5||!Produce(k))return [];  // ↳ Liefert [], falls id is <2 or >5||!Produce(k)
-        var lot=DoorLot(k,1);  // ↳ Initialisiert lot mit DoorLot(k,1)
+        return DoorLotParts(id,DoorLot(k,1));  // ↳ Das Haushaltsbuch behält seine bisherige Beispielcharge für die Nachfrage.
+    }  // ↳ Ende der Beispielrechnung.
+    IReadOnlyList<PricePart> DoorLotParts(int id,Lot lot){  // ↳ Erklärt das erste Stück wahlweise für die konkrete Charge des Ladescheins.
+        string k=lot.K;  // ↳ Ware, Güte und Geschmack stammen aus derselben Charge.
         var steps=Game.PriceSteps(k,lot.Q).ToList();  // ↳ Initialisiert steps mit eine Liste aus Game.PriceSteps(k,lot.Q)
         decimal market=steps[^1].Price;  // ↳ Initialisiert market mit steps[^1].Price
         List<(string Label,int Points)> marks=[(Favorite(id,k)?"Lieblingsware":"Lieferung an die Haustür",Favorite(id,k)?18:4),  // ↳ Initialisiert marks mit [(Favorite(id,k)?"Lieblingsware":"Lieferun…
@@ -184,15 +187,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             steps.Add(($"{label} {(n>0?"+":"−")}{Math.Abs(n)} %",market*(100+points)/100m));  // ↳ Ergänzt ($"{label} {(n>0?"+":"−")}{Math… in steps
         }  // ↳ Ende von DoorPriceParts
         steps[^1]=(steps[^1].Label,PriceAtDoor(lot,id,0,1));  // ↳ Setzt steps[^1] auf (steps[^1].Label,PriceAtDoor(lot,id,0,1))
-        var parts=new List<PricePart>();  // ↳ Initialisiert parts mit ein neues Objekt vom Typ List<PricePart>
-        decimal before=0;  // ↳ Initialisiert before mit 0
-        for(int i=0;i<steps.Count;i++){  // ↳ Wiederholt den Schritt, solange i<steps.Count
-            decimal now=i==steps.Count-1?steps[i].Price:Euro.Round(steps[i].Price);  // ↳ Initialisiert now mit je nach i==steps.Count-1 entweder steps[i].Price oder Euro.Round(steps…
-            if(now!=before||i==0)parts.Add(new(steps[i].Label,now-before));  // ↳ Ergänzt new(steps[i].Label,now-before) in parts, falls now!=before||i==0
-            before=now;  // ↳ Setzt before auf now
-        }  // ↳ Ende von Zählschleife
-        return parts;  // ↳ Liefert parts
-    }  // ↳ Ende von DoorPriceParts
+        return RouteParts(steps);  // ↳ Übernimmt die Centdifferenzen der gemeinsamen Preisanzeige.
+    }  // ↳ Ende der Stückrechnung an der Haustür.
 
     // Nachfrage im Dorf je Ware: Erzeugnisse der Jahreszeit und alles, was auf dem Hof lagert.
     public IReadOnlyList<DoorDemand> VillageDemand(){  // ↳ Definiert VillageDemand mit Rückgabetyp IReadOnlyList<DoorDemand>

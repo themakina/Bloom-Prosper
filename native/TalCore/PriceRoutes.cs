@@ -57,20 +57,28 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return RouteParts(steps);  // ↳ Liefert RouteParts(steps)
     }  // ↳ Ende von StandBidParts
 
-    // Die Dorfrunde verkauft einem Haushalt oft mehrere Stücke, der Preis kann bis zur Mengenuntergrenze fallen
-    // (PriceAtDoor ab den schon verkauften Stücken, offset). Erst die Zeilen eines Stücks aus DoorPriceParts, dann die
-    // übrigen Stücke zum Preis des ersten, zuletzt der fallende Grenzpreis. Die Summe ist der Betrag dieses Halts,
-    // wie ihn DoorShares für die Dorfrunde vorhersagt (dieselbe Charge, dieselbe Rundung je Stück).
-    public IReadOnlyList<PricePart> DoorRoundParts(int id,string k,int n,int offset){  // ↳ Definiert DoorRoundParts mit Rückgabetyp IReadOnlyList<PricePart>
-        var one=DoorPriceParts(id,k);  // ↳ Initialisiert one mit DoorPriceParts(id,k)
-        if(one.Count==0||n<1||offset<0)return [];  // ↳ Liefert [], falls one.Count==0||n<1||offset<0
-        var lot=DoorLot(k,1);  // ↳ Initialisiert lot mit DoorLot(k,1)
-        decimal unit=PriceAtDoor(lot,id,0,1),total=PriceAtDoor(lot,id,offset,n);  // ↳ Legt unit, total vom Typ decimal an
-        var parts=one.ToList();  // ↳ Initialisiert parts mit eine Liste aus one
-        if(n>1)parts.Add(new($"{n} Stück",unit*(n-1)));  // ↳ Ergänzt new($"{n} Stück",unit*(n-1)) in parts, falls n>1
-        if(total!=unit*n)parts.Add(new(offset>0?$"Fallender Grenzpreis nach {offset} Stück der Runde":"Fallender Grenzpreis",total-unit*n));  // ↳ Ergänzt new(offset>0?$"Fallender… in parts, falls total!=unit*n
-        return parts;  // ↳ Liefert parts
-    }  // ↳ Ende von DoorRoundParts
+    public IReadOnlyList<PricePart> DoorRoundParts(int id,string k,int n,int offset){  // ↳ Verwendet für die heutige Nachfrage dieselbe Referenzcharge wie DoorShares.
+        if(id is <2 or >5||!Produce(k)||n<1||offset<0)return [];  // ↳ Erklärt nur positive Mengen eines bekannten Haushalts und einer bekannten Ware.
+        return RoundLotParts(id,DoorLot(k,1),n,offset);  // ↳ Bezieht die bereits angebotene Menge dieser Ware ein.
+    }  // ↳ Ende der Beispielrechnung für eine Dorfrunde.
+    public IReadOnlyList<PricePart> FreightPriceParts(Manifest expected,int index){  // ↳ Liest genau einen Posten der tatsächlich geplanten Dorfrunde.
+        if(!expected.CanStart||expected.Options.Target!=Village||index<0||index>=expected.Lines.Count)return [];  // ↳ Schließt Umlagerungen und ungültige Zeilennummern aus.
+        var plan=PlanFreight(expected.Options);  // ↳ Prüft die Ladung beim Öffnen erneut, ohne sie zu reservieren.
+        if(!plan.CanStart||!plan.Lines.SequenceEqual(expected.Lines))return [];  // ↳ Verwirft veraltete Zuteilungen, geänderte Preise und andere Reihenfolgen.
+        var line=plan.Lines[index];var lot=FindLot(line.Lot)!;  // ↳ Übernimmt Güte und Sortengeschmack aus der tatsächlichen Charge.
+        int offset=plan.Lines.Take(index).Where(x=>FindLot(x.Lot)!.K==lot.K).Sum(x=>x.N);  // ↳ Zählt frühere Stücke dieser Ware über Chargen und Haushalte hinweg.
+        return RoundLotParts(line.Person,lot,line.N,offset);  // ↳ Die Reihenfolge stammt aus der gewählten Route.
+    }  // ↳ Ende der Prüfung des Ladescheins.
+    IReadOnlyList<PricePart> RoundLotParts(int id,Lot lot,int n,int offset){  // ↳ Erklärt den Ausgangspreis und jeden tatsächlich wirksamen Mengenabschlag.
+        var parts=DoorLotParts(id,lot).ToList();  // ↳ Enthält die Markt- und Haushaltsanteile genau einmal für ein Stück.
+        decimal unit=PriceAtDoor(lot,id,0,1);  // ↳ Nimmt denselben Ausgangspreis wie die Lieferung.
+        if(n>1)parts.Add(new(n==2?"Ein weiteres Stück zum Ausgangspreis":$"Weitere {n-1} Stück zum Ausgangspreis",unit*(n-1)));  // ↳ Ergänzt nur die noch fehlenden Stücke.
+        for(int i=0;i<n;i++){  // ↳ Jedes Stück kann einen anderen Preis als das erste Stück erzielen.
+            decimal change=PriceAtDoor(lot,id,offset+i,1)-unit;  // ↳ Vergleicht die abgerechneten Centbeträge nach Güte und Haushaltsaufschlag.
+            if(change!=0)parts.Add(new($"Mengenabschlag auf Stück {offset+i+1} der Ware",change));  // ↳ Nennt die laufende Nummer innerhalb dieser Ware und lässt Nullzeilen aus.
+        }  // ↳ Ende der Einzelabschläge.
+        return parts;  // ↳ Die Summe entspricht dem vollständigen Posten.
+    }  // ↳ Ende der Preisrechnung für mehrere Stücke.
     static List<PricePart> RouteParts(List<(string Label,decimal Price)> steps){  // ↳ Definiert RouteParts mit Rückgabetyp List<PricePart>
         var parts=new List<PricePart>();  // ↳ Initialisiert parts mit ein neues Objekt vom Typ List<PricePart>
         decimal before=0;  // ↳ Initialisiert before mit 0

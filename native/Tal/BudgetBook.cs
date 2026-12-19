@@ -142,7 +142,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             row+=30;  // ↳ Ergänzt row um 30
         }  // ↳ Ende von Schleife über shown
         if(demand.Count==0)Hint("Heute ist keine Ware der Jahreszeit auf dem Hof oder im Handel.",826,350,582,Fade,15,20);  // ↳ Ruft Hint auf, falls demand.Count==0
-        Hint("Die Dorfrunde beliefert zuerst die Haushalte mit dem höchsten Aufschlag, jeden bis zu Bedarf und Etat. Mit jedem Stück fällt der Preis. Ein Klick auf eine Ware zeigt ihren Preis im Einzelnen.",  // ↳ Ruft Hint auf
+        Hint("Die Nachfrage richtet sich nach Aufschlag, Bedarf und Etat. Klicke auf eine Ware für den ersten Stückpreis. Den Preis deiner geplanten Lieferung findest du auf dem Ladeschein.",  // ↳ Ruft Hint auf
             826,642,582,Fade,14,19);  // ↳ Übergibt 826
         }  // ↳ Ende von Alternativzweig
         int mask=1<<(id-2);  // ↳ Initialisiert mask mit 1<<(id-2)

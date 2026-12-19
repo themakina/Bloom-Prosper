@@ -13,19 +13,23 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     IReadOnlyList<PricePart>? bidRows;  // ↳ Nutzt die Preiszeilen nur für die unveränderte Auswahl im pausierten Handel.
     internal (int Person,int Units,decimal Unit,decimal? Total) BidView=>  // ↳ Macht die tatsächlich angezeigte Rechnung der Bedienprobe zugänglich.
         (explainedBid,App.Amount,bidRows?.Sum(p=>p.Amount)??0,personal.GetValueOrDefault(explainedBid)?.Price);  // ↳ Trennt die Preisgrenze von einer möglichen eigenen Vorgabe.
+    int DrawPriceRows(IReadOnlyList<PricePart> rows,int x,int top,int width,int step){  // ↳ Zeichnet die vorhandenen Preiszeilen für Stand und Verhandlung.
+        int y=top;  // ↳ Beginnt unter der Erklärung zur gewählten Menge.
+        foreach(var part in rows){  // ↳ Jede Zeile enthält ausschließlich die Veränderung zum vorherigen Zwischenpreis.
+            DrawLine(new(x,y-step/2),new(x+width,y-step/2),Line,1);  // ↳ Trennt die Preisbestandteile optisch.
+            T(part.Label,x+6,y,width-210,16,Ink);  // ↳ Zeigt den Einfluss in der Reihenfolge des Spielkerns.
+            T(y==top?Euro.Show(part.Amount):Cash(part.Amount),x+width-200,y,194,16,part.Amount<0?Rust:y==top?Ink:Green,false,false,true);  // ↳ Kennzeichnet Zu- und Abschläge mit Vorzeichen.
+            y+=step;  // ↳ Rückt zur nächsten Zeile vor.
+        }  // ↳ Ende der Einzelbeträge.
+        DrawLine(new(x,y-step/2),new(x+width,y-step/2),Line,2);  // ↳ Trennt die Summe von ihren Bestandteilen.
+        return y;  // ↳ Liefert die Position für Gebotsgrenze oder vereinbarte Summe.
+    }  // ↳ Ende der gemeinsamen Preisanzeige.
     void ShowBidPrice(Site stall,StandBid bid){  // ↳ Erklärt das vorhandene Haushaltsgebot ohne neue Preisberechnung oder Zusage.
         bidRows??=V.StandBidParts(stall.Id,chosen,grade,App.Amount,bid.Person);  // ↳ Verwendet dieselben Preisanteile wie das Gespräch.
         T($"Gebot von {S.People[bid.Person].Name} je Stück",620,205,565,23,Ink,false,true);  // ↳ Ordnet die Rechnung dem ausgewählten Haushalt zu.
         LinkButton(1200,186,225,42,"Alle Gebote",()=>explainedBid=0);  // ↳ Kehrt ohne Änderung der Menge und des Wunschpreises zurück.
         T($"{Product(chosen)}   ·   {App.Amount} Stück   ·   Güte {Valley.Content.Quality[grade]}",620,250,800,18,Fade);  // ↳ Zeigt Menge und Güte der aktuellen Auswahl.
-        int y=294;  // ↳ Lässt Platz für alle Markt-, Haushalts- und Rundungszeilen.
-        foreach(var part in bidRows){  // ↳ Jede Zeile enthält ausschließlich die Veränderung zum vorherigen Zwischenpreis.
-            DrawLine(new(620,y-15),new(1420,y-15),Line,1);  // ↳ Trennt die Preisbestandteile optisch.
-            T(part.Label,626,y,590,16,Ink);  // ↳ Zeigt den Einfluss in der Reihenfolge des Spielkerns.
-            T(y==294?Euro.Show(part.Amount):Cash(part.Amount),1220,y,194,16,part.Amount<0?Rust:y==294?Ink:Green,false,false,true);  // ↳ Kennzeichnet Zu- und Abschläge mit Vorzeichen.
-            y+=25;  // ↳ Rückt zur nächsten Zeile vor.
-        }  // ↳ Ende der Einzelbeträge.
-        DrawLine(new(620,y-14),new(1420,y-14),Line,2);  // ↳ Trennt die Summe von ihren Bestandteilen.
+        int y=DrawPriceRows(bidRows,620,294,800,25);  // ↳ Verwendet dieselbe Preisansicht wie das Gespräch.
         T("Höchstes Gebot je Stück",626,y+5,590,19,Ink,false,true);  // ↳ Erklärt, dass ein niedrigerer eigener Preis möglich ist.
         T(Euro.Show(bid.Limit),1220,y+5,194,19,Green,false,true,true);  // ↳ Zeigt die vom Haushalt berechnete Preisgrenze.
         if(personal.GetValueOrDefault(bid.Person) is {} offer){  // ↳ Verwendet für die Summe nur ein tatsächlich vorliegendes Verkaufsangebot.

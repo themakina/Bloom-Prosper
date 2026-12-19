@@ -9,6 +9,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     CancellationTokenSource? stopModel;  // ↳ Legt stopModel vom Typ CancellationTokenSource? an
     string proposal="",reply="",tone="",recommendation="";  // ↳ Legt proposal, reply, tone, recommendation vom Typ string an
     bool staleOffer;  // ↳ Legt staleOffer vom Typ bool an
+    IReadOnlyList<PricePart> talkRows=[];  // ↳ Bewahrt nur die geöffnete Rechnung der laufenden Gesprächsrunde.
+    internal IReadOnlyList<PricePart> TalkPriceView=>talkRows;  // ↳ Stellt der Bedienprobe die im Fenster verwendeten Centbeträge bereit.
+    void ShowTalkPrice(OptionNote bid,int count){  // ↳ Zeigt die ausgewählte Antwort ohne Zusage oder neue Modellanfrage.
+        T("So entsteht das Gebot",647,215,460,24,Ink,false,true);  // ↳ Ordnet die Rechnung dem sichtbaren Gebot zu.
+        LinkButton(1120,192,245,46,"Zum Gespräch",()=>talkRows=[]);  // ↳ Behält beim Zurückkehren die Runde und den Eingabeentwurf.
+        T(count==1?"Alle Beträge gelten für ein Stück.":"Zuerst siehst du den Preis für ein Stück. Am Ende kommen die übrigen Stücke dazu.",647,258,748,16,Fade);  // ↳ Unterscheidet Stückpreis und Liefermenge.
+        int y=DrawPriceRows(talkRows,647,294,748,22);  // ↳ Nutzt die gemeinsame Darstellung für Grundpreis, Zuschläge und Mengenanteil.
+        T($"Bei Übergabe   ·   {count} × {Euro.Show(bid.Unit)}",653,y+9,518,19,Ink,false,true);  // ↳ Erklärt den gebotenen Stückpreis unabhängig von der noch nicht gesendeten Eingabe.
+        T(Euro.Show(bid.Total),1195,y+9,194,19,Green,false,true,true);  // ↳ Übernimmt die Gesamtsumme direkt aus dem geprüften Angebot.
+        T("Du hast noch nichts zugesagt.",653,y+47,728,16,Fade);  // ↳ Verdeutlicht die unverbindliche Ansicht.
+    }  // ↳ Ende der Gesprächsrechnung.
     void BeginTalk(int stall,int actor,decimal unit){  // ↳ Definiert die Aktion BeginTalk
         var t=V.Brain.Prepare(new(NeighbourBid.Key,actor,stall,chosen,grade,App.Amount,unit,App.Staff));  // ↳ Initialisiert t mit V.Brain.Prepare(new(NeighbourBid.Key,actor…
         if(t!=null)StartRound(t);  // ↳ Ruft StartRound mit t auf, falls t!=null
@@ -18,6 +29,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         reply="Klassische Auswertung";  // ↳ Setzt reply auf "Klassische Auswertung"
     }  // ↳ Ende von CancelTurn
     void StartRound(BloomTicket t){  // ↳ Definiert die Aktion StartRound
+        talkRows=[];  // ↳ Verwirft die Preiszeilen der vorherigen Runde.
         CancelTurn();talk=t;staleOffer=false;tone=recommendation="";  // ↳ Ruft CancelTurn auf
         proposal=t.Ask.Ask>0?t.Ask.Ask.ToString("0.00",System.Globalization.CultureInfo.GetCultureInfo("de-DE")):"";  // ↳ Setzt proposal auf je nach t.Ask.Ask>0 entweder t.Ask.Ask… oder ""
         if(!t.Available||V.Policy("market").Mode<Assistance.Analysis)return;  // ↳ Beendet den Aufruf, falls !t.Available||V.Policy("market")…
@@ -44,7 +56,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }else reply="Lokaler Dienst nicht verfügbar · klassische Auswertung";  // ↳ Ende von Bedingung job.IsCompletedSuccessfully
         QueueRedraw();  // ↳ Ruft QueueRedraw auf
     }  // ↳ Ende von PollTalk
-    void CloseMind(){  // ↳ Definiert die Aktion CloseMind
+    void CloseMind(){  // ↳ Schließt die offene Beratung.
+        talkRows=[];  // ↳ Entfernt die Preisansicht auch bei einem Wechsel des Hofs.
         StopBenchmark();  // ↳ Schließt auch die laufende Geräteprüfung.
         ForgetOpinion();ForgetAmends();bedDraft=null;ClearPlanner();talk=null;mindOpen=false;forgetPrompt=false;amendsText=forgetHabit="";  // ↳ Ruft ForgetOpinion auf
     }  // ↳ Ende von CloseMind
@@ -73,11 +86,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Hint(q.Block+" "+q.Next,651,316,717,Ink,21,31);  // ↳ Ruft Hint auf
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung !ticket.Available||ticket.Pick…
+        if(talkRows.Count>0){ShowTalkPrice(bid,a.Count);return;}  // ↳ Während der Erklärung bleiben Eingabe und Versand ausgeblendet.
         bool waiting=suggestion!=null;  // ↳ Initialisiert waiting mit suggestion!=null
         string pre=tone=="warm"?"Danke für das Angebot! ":tone=="careful"?"Ich muss gut rechnen. ":"";  // ↳ Initialisiert pre mit je nach tone=="warm" entweder "Danke für das… oder tone=="careful"?"…
         T(waiting?"Der lokale Dienst prüft die Optionen …":reply,647,215,733,17,staleOffer?Rust:Green);  // ↳ Ruft T auf
         Hint($"„{pre}{q.Reason} Ich biete {Euro.Show(bid.Unit)} je Stück.“",647,263,746,Ink,22,30);  // ↳ Ruft Hint auf
-        T(Euro.Show(bid.Total)+" bei Übergabe",647,361,731,31,Green,false,true);  // ↳ Ruft T auf
+        T(Euro.Show(bid.Total)+" bei Übergabe",647,361,458,31,Green,false,true);  // ↳ Lässt Platz für die Erklärung rechts vom Gesamtpreis.
+        if(!waiting&&!staleOffer)LinkButton(1115,337,250,46,"Preis erklären",()=>{  // ↳ Öffnet nur ein bereits vorliegendes Gebot.
+            talkRows=V.Brain.CounterParts(ticket);  // ↳ Prüft die ausgewählte Runde unmittelbar vor dem Öffnen.
+            if(talkRows.Count==0){staleOffer=true;reply="Gebot abgelaufen. Bitte erneut anfragen.";}  // ↳ Verhindert die Übernahme eines überholten Preises.
+        });  // ↳ Ende des unverbindlichen Einblicks.
         T($"{(a.Helper?"Mira":S.Name)}   ·   {bid.Metres:0.#} m   ·   ca. {Math.Ceiling(bid.Minutes)} Min.   ·   {a.Count} Stück reserviert ab Zusage",647,411,740,18,Ink);  // ↳ Ruft T auf
         Hint(recommendation!=""?recommendation:"Die Kasse ändert sich erst am Ziel. Bei Abbruch bleibt die Ware am Hof und die Lieferung gilt als ausgefallen.",647,458,726,Fade,17,24);  // ↳ Ruft Hint auf
         if(waiting){  // ↳ Führt den Zweig aus, wenn waiting
