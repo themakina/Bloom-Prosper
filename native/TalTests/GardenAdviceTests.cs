@@ -135,6 +135,20 @@ static class GardenAdviceTests  // ↳ Definiert die Klasse GardenAdviceTests
         old=ValleyStore.Decode(ValleyStore.Encode(old));  // ↳ Verwendet einen vom Spiel akzeptierten Stand ohne Verlauf
         Check(old.ConsultBed(bed.Id)!.Trend.Contains("fehlt")&&old.Brain.Prepare(new(PlantTriage.Key,0))!.Pick!.Label.Contains("Stress unbekannt"),  // ↳ Ohne Akte weder früheren Messwert noch Stress null behaupten
             "Unbekannter Verlauf und unbekannter Stress nach Laden");  // ↳ Prüft die fehlenden Angaben unabhängig von der aktuellen Nässe
+        var council=ValleyStore.Decode(before);  // ↳ Prüft die abweichende Hofratsauskunft in einer eigenen Kopie
+        var root=council.F.Find(bed.Id)!;  // ↳ Wählt dieselbe frisch ausgesäte Kultur im nassen Freiland
+        council.History(root)!.Stress=50;  // ↳ Löst den dringenden Hinweis aus, ohne den Wurzelbefund der Kultur zu setzen
+        var saved=ValleyStore.Encode(council);  // ↳ Merkt sich Hof und Wasserstand vor der Beratung
+        var hint=council.Counsel().Single(x=>x.Topic=="nature");  // ↳ Liest den sichtbaren Pflegehinweis
+        Check(hint.Site==bed.Id&&hint.Cause.Contains("Staunässe")&&hint.Alternative=="chain"&&hint.Action.Contains("Nicht gießen"),  // ↳ Verweist zur Wirkungskette statt zur Anleitung für eine weitere Gabe
+            "Hofrat bei Staunässe · "+hint.Cause+" · "+hint.Alternative);  // ↳ Zeigt den widersprüchlichen Rat im Fehlerfall
+        var review=council.Brain.Prepare(new(SituationAdvice.Key,0))!;  // ↳ Öffnet die reguläre Hinweisauswahl der Tagesplanung
+        Check(review.State.Options.Any(x=>x.Id=="nature"&&x.Label.Contains("Staunässe"))&&saved.SequenceEqual(ValleyStore.Encode(council)),  // ↳ Der gleiche Befund bleibt auch in der gekürzten Auswahl sichtbar
+            "Hofrat und Tagesplanung ohne Buchung");  // ↳ Die Vorschau verändert keinen Spielstand
+        root.Soil.SetMoisture(15);  // ↳ Nur die Feuchte wechselt zurück in den trockenen Bereich
+        Check(!council.Brain.Validate(review,"nature",false).Ok&&council.PlantAdvice() is {Alternative:"water"} updated&&  // ↳ Die veraltete Empfehlung darf nicht mehr übernommen werden
+            updated.Cause.Contains("Trockenstress"),"Trockener Boden braucht eine neue Auskunft");  // ↳ Behält die Wasserhilfe bei tatsächlichem Mangel
+        Console.WriteLine("OK HOFRAT NÄSSE · Staunässe vor erster Tagesmessung, Wirkungskette, Trockenheit, veralteter Hinweis und Vorschau ohne Buchung");  // ↳ Markiert die fachliche Gegenprobe
         bed.Soil.SetMoisture(92.9m);  // ↳ Unterschreitet die Grenze für Staunässe knapp
         var normal=Read();  // ↳ Verlangt keine Diagnose allein aus dem Blattbild
         Check(!normal.CanPour&&normal.Cause.Contains("Eine eindeutige Ursache")&&normal.Trend.Contains("fehlt")&&  // ↳ Keine erfundene Tagesmessung am Tag der Aussaat

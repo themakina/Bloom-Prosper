@@ -105,14 +105,16 @@ public sealed record BedAdvice(int Id,string Crop,string Stamp,string Observatio
 
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
-    Injury BedFindings(Tile bed,BedSample sample)=>Waterlogged(bed,sample.Water)  // ↳ Prüft die aktuelle Staunässe auch vor der ersten Tagesmessung der Kultur
-        ?sample.Causes|Injury.WetRoots:sample.Causes;  // ↳ Ergänzt nur den Beratungsbefund und bewahrt frühere Hinweise auf nasse Wurzeln
+    public BedSample BedFindings(Tile bed){  // ↳ Liefert den gemeinsamen Befund für Pflanzenrat, Sprechstunde, Hofrat und Pflanzenverlauf
+        var sample=InspectPlant(bed);  // ↳ Übernimmt die gemessenen Werte und Belastungen unverändert aus der Simulation
+        return Waterlogged(bed,sample.Water)?sample with{Causes=sample.Causes|Injury.WetRoots}:sample;  // ↳ Ergänzt aktuelle Staunässe für die Auskunft ohne zusätzlichen Schaden
+    }  // ↳ Ende des gemeinsamen Befunds
 
     // A draft never reserves water. The regular job still draws and pours at the actual stops.
     public BedAdvice? ConsultBed(int id,decimal? litres=null)  // ↳ Definiert ConsultBed mit Rückgabetyp BedAdvice?
     {  // ↳ Beginn von ConsultBed
         if(By(id) is not {Grows:true} place||F.Find(id) is not {Crop.Length:>0} bed)return null;  // ↳ Liefert null, falls By(id) is not {Grows:true} place||F.Find…
-        var sample=InspectPlant(bed);  // ↳ Initialisiert sample mit InspectPlant(bed)
+        var sample=BedFindings(bed);  // ↳ Bezieht die aktuelle Staunässe in die Antwort ein
         var history=History(bed);  // ↳ Initialisiert history mit History(bed)
         var stock=S.Water;  // ↳ Initialisiert stock mit S.Water
         string wet=Measures.Number(Game.ExactMoisture(bed),Unit.Percent);  // ↳ Initialisiert wet mit Measures.Number(Game.ExactMoisture(bed)…
@@ -133,7 +135,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             history?.Days.LastOrDefault() is {} prior  // ↳ Ergänzt den Wert für trend
             ?$"Feuchte an Tag {prior.Day} bei der Tagesmessung {prior.Water} %, jetzt {wet} %."  // ↳ Ergänzt den Wert für trend
             :"Für den Vergleich fehlt noch die erste Tagesmessung.";  // ↳ Ergänzt den Wert für trend
-        var flags=BedFindings(bed,sample);  // ↳ Nutzt denselben Nässebefund wie die Sprechstunde
+        var flags=sample.Causes;  // ↳ Nutzt denselben Nässebefund wie die Sprechstunde
         string why=bed.Ready?"Die Pflanze ist erntereif. Ältere Blätter können jetzt nachgeben.":  // ↳ Initialisiert why mit je nach bed.Ready entweder "Die Pflanze ist… oder gap>0?place.Kind=…
             gap>0?place.Kind=="glass"?"Trockenstress ist wahrscheinlich. Auch nach Regen bleibt das Beet unter Glas auf seine eigene Wasserreserve angewiesen.":  // ↳ Verknüpft die Teilausdrücke mit >
                 "Die Wurzeln finden zu wenig Wasser. Dadurch können die Blätter an Spannung verlieren.":  // ↳ Ergänzt den Wert für why

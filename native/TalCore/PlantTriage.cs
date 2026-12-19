@@ -18,10 +18,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         foreach(var t in F.Tiles){  // ↳ Verarbeitet jedes t aus F.Tiles
             if(t.Crop==""||By(t.Id) is not {Owner:0,Grows:true})continue;  // ↳ Wechselt zum nächsten Durchlauf, falls t.Crop==""||By(t.Id) is not {Owner:0…
             var record=History(t);  // ↳ Initialisiert record mit History(t)
-            var sample=InspectPlant(t);  // ↳ Initialisiert sample mit InspectPlant(t)
+            var sample=BedFindings(t);  // ↳ Liest dieselben Ursachen wie der Pflanzenrat
             int pests=Nature.Infestation>0?Math.Max(record?.Insects??0,record?.Infection??0):0;  // ↳ Initialisiert pests mit je nach Nature.Infestation>0 entweder Math.Max(record?… oder 0
             int score=(record?.Stress??0)+pests+(record?.Delayed==true?12:0)+sample.Burden+(Nature.Damage>0?record?.Missing??0:0);  // ↳ Initialisiert score mit (record?.Stress??0)+pests+(record?.Delayed…
-            var current=BedFindings(t,sample);  // ↳ Bezieht die Staunässe des heutigen Tages unabhängig von der Länge der Pflanzenhistorie ein
+            var current=sample.Causes;  // ↳ Bezieht die Staunässe des heutigen Tages unabhängig von der Länge der Pflanzenhistorie ein
             if(current!=Injury.None||score>=25)found.Add((t,score,current,record));  // ↳ Führt jedes Beet einmal und behält die berechnete Belastung für die Reihenfolge bei
         }  // ↳ Ende von Schleife über F.Tiles
         var list=new List<BedCase>();  // ↳ Initialisiert list mit ein neues Objekt vom Typ List<BedCase>
