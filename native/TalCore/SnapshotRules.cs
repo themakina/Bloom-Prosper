@@ -213,6 +213,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
             Require(r.Day == day++, "Reihenfolge der Tagesabschlüsse");  // ↳ Prüft „Reihenfolge der Tagesabschlüsse“
             Require(ValidLog(r.Log) && Euro.Valid(r.Money) && r.Season is >= 0 and <= 3 &&  // ↳ Prüft „Tagesbilanz“
                     r.Plus == r.Log.Gain && r.Minus == r.Log.Cost && r.Profit == r.Plus - r.Minus, "Tagesbilanz");  // ↳ Verknüpft die Teilausdrücke mit ==
+            Require(r.RequestBasis is null or (>0 and <501),"Eröffnungskurs der Anfrage");  // ↳ Verwirft ungültige Marktbeträge auch nach dem Ablauf einer Anfrage.
             Require(r.Delta.Values.All(x => x is >= -500 and <= 500 && Euro.Round(x) == x), "Preisdifferenz");  // ↳ Prüft „Preisdifferenz“
             foreach (var key in book.Goods.Keys)  // ↳ Verarbeitet jedes key aus book.Goods.Keys
             {  // ↳ Beginn von Schleife über book.Goods.Keys
