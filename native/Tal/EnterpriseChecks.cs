@@ -474,16 +474,17 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var terms=V.DealQuote("tomato");  // ↳ Initialisiert terms mit V.DealQuote("tomato")
         Must(Ui.DealView&&terms.Ok&&terms.Outlook=="Unrealistisch"&&Ui.HasAction("Liefervertrag schließen"),"Vertragsangebot mit Machbarkeit");  // ↳ Prüft „Vertragsangebot mit Machbarkeit“
         Must(Ui.DealRiskLine.Contains("Woche 1")&&Ui.DealRiskLine.EndsWith($"Tag {terms.First}"),"Ohne Ware ist der erste Abend gefährdet");  // ↳ Prüft die tatsächlich gezeichnete Warnung vor Abschluss.
-        for(int i=0;i<terms.Units;i++){  // ↳ Liefert genau die erste Wochenmenge in einzelnen haltbaren Chargen.
+        for(int i=0;i<terms.Units+1;i++){  // ↳ Liefert genau die erste Wochenmenge in einzelnen haltbaren Chargen.
             (V.F.Free(true)>0?V.F.Bag:V.F.House)["tomato"][terms.Grade]++;  // ↳ Hält den Bestand für das spätere Speichern konsistent.
             V.S.Lots.Add(new(V.F.Next++,"tomato",terms.Grade,1,V.F.Day,V.F.Day+Valley.ShelfLife("tomato")-1));  // ↳ Legt zu jedem Stück eine eigene Charge an.
         }  // ↳ Ende der Lagerfüllung.
         Ui.ChartGood("tomato");yield return 0;  // ↳ Aktualisiert das Angebot nach der gezielten Änderung des Testbestands.
+        Must(Ui.DealRows.Select(w=>w.Expiring).SequenceEqual([0,1,0,0]),"Ein Reststück verfällt vor Woche zwei");  // ↳ Nur die nicht benötigte Tomate schafft es nicht bis zur zweiten Abholung.
         Must(Ui.DealRiskLine.Contains("Woche 2")&&Ui.DealRiskLine.EndsWith($"Tag {terms.First+Valley.DealEvery}")&&V.Deal==null&&V.F.Money==200,"Zweite Frist vor der Zusage ohne Buchung");  // ↳ Zeigt die erste verbleibende Lücke vor dem verbindlichen Klick.
         Ui.AuditPremium();  // ↳ Ruft Ui.AuditPremium auf
         Hit("Liefervertrag schließen");yield return 0;  // ↳ Löst „Liefervertrag schließen“ im Test aus
         Must(V.Deal is {Done:0,K:"tomato"} deal&&deal.Price==terms.Price&&deal.Next==terms.First&&!Ui.HasAction("Liefervertrag schließen"),"Vertrag geschlossen");  // ↳ Prüft „Vertrag geschlossen“
-        Must(Ui.DealRows.Count==4&&Ui.DealRows[0].Balance==0&&Ui.DealRiskLine.Contains("Erste Lücke in Woche 2"),"Erste Lücke nach Annahme unverändert");  // ↳ Kontrolliert den Wechsel vom Angebot zum laufenden Vertrag.
+        Must(Ui.DealRows.Count==4&&Ui.DealRows[0].Balance==1&&Ui.DealRows[1].Expiring==1&&Ui.DealRiskLine.Contains("Erste Lücke in Woche 2"),"Erste Lücke nach Annahme unverändert");  // ↳ Kontrolliert den Wechsel vom Angebot zum laufenden Vertrag.
         Ui.AuditPremium();  // ↳ Ruft Ui.AuditPremium auf
         Hit("Kaufanfragen");yield return 0;  // ↳ Löst „Kaufanfragen“ im Test aus
         Must(!Ui.DealView,"Zurück zu den Anfragen");  // ↳ Prüft „Zurück zu den Anfragen“
@@ -493,6 +494,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var remainingSave=ValleyStore.Encode(V);  // ↳ Sichert den Stand nach beiden Abholabenden vor dem erneuten Öffnen.
         LoadWorld(ValleyStore.Decode(remainingSave));Open("village");yield return 0;  // ↳ Ruft den Dorfhandel mit dem geladenen Vertrag auf.
         Hit("Liefervertrag");yield return 0;  // ↳ Wählt erneut die Wochenansicht statt der Kaufanfragen.
+        Must(Ui.ChartProduct=="tomato","Zum Vertrag nach dem Laden den passenden Marktpreis zeigen");  // ↳ Das Preisdiagramm öffnet mit der Vertragsware.
+        Ui.ChartGood("radish");yield return 0;  // ↳ Lässt einen bewussten Warenvergleich zu.
+        Must(Ui.ChartProduct=="radish"&&V.Deal?.K=="tomato","Freie Marktauswahl ändert den Vertrag nicht");  // ↳ Die Preisansicht bindet keine neue Ware.
+        Open("");yield return 0;Open("village");yield return 0;  // ↳ Öffnet den noch ausgewählten Vertragsreiter erneut.
+        Must(Ui.ChartProduct=="tomato","Beim erneuten Öffnen wieder die Vertragsware auswählen");  // ↳ Auch der Direkteinstieg zeigt die richtige Ware.
         Must(V.Deal is {Done:1,Missed:1}&&Ui.DealRows.Count==2&&Ui.DealRows[0]==new DealWeek(3,terms.First+2*Valley.DealEvery,0,0,terms.Units)&&  // ↳ Die dritte Vertragswoche startet ohne Restschuld oder bereits verbrauchte Ware.
             Ui.DealRows[1]==new DealWeek(4,terms.Last,0,0,2*terms.Units)&&Ui.DealRiskLine.Contains("Erste Lücke in Woche 3"),"Offene Wochen drei und vier nach Laden");  // ↳ Prüft die gezeichneten Werte und die erste noch gefährdete Frist.
         Must(!Ui.HasAction("Liefervertrag schließen")&&remainingSave.SequenceEqual(ValleyStore.Encode(V)),"Vertragsansicht ohne erneute Zusage oder Buchung");  // ↳ Bestätigt die rein lesende Ansicht am gespeicherten Spielzustand.
@@ -510,7 +516,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Open("");yield return 0;Must(Act(V.Order("water",new(0,0))),"Vertragsbeet gießen");Drain();  // ↳ Der reale Gießauftrag behebt das Defizit.
         Open("village");yield return 0;Hit("Liefervertrag");yield return 0;  // ↳ Öffnet die laufende Lieferung nach Erledigung erneut.
         Must(Ui.DealRows[0] is {WaterRisk:0,Growing:>0}&&Ui.DealHarvestNote.Contains("Einlagerung"),"Gießen beseitigt das Wasserrisiko, Ernte bleibt geschätzt");  // ↳ Die Ernte wird weiterhin nicht als Bestand verbucht.
-        GD.Print("OK LIEFERVERTRAG IM SPIEL · Wasserrisiko vor und nach Zusage, nach Gießen behoben · Bedingungen und Machbarkeit im Dorfhandel, erste Lücke von Woche 1 auf 2 verschoben, Vertrag einmal geschlossen, Regelprüfung der Bedienflächen, Speichern und Laden · offene Wochen 3 und 4, erste Lücke in Woche 3");  // ↳ Bestätigt den verbleibenden Wochenplan im geladenen Dorfhandel.
+        GD.Print("OK LIEFERVERTRAG IM SPIEL · Ein Reststück verfällt vor Woche zwei · Wasserrisiko vor und nach Zusage, nach Gießen behoben · Bedingungen und Machbarkeit im Dorfhandel, erste Lücke von Woche 1 auf 2 verschoben, Vertrag einmal geschlossen, Regelprüfung der Bedienflächen, Speichern und Laden · offene Wochen 3 und 4, erste Lücke in Woche 3");  // ↳ Bestätigt den verbleibenden Wochenplan im geladenen Dorfhandel.
         LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
     }  // ↳ Ende von EnterpriseChecks
 }  // ↳ Ende von Main

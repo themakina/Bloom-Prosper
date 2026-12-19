@@ -18,6 +18,7 @@ public sealed class SupplyDeal  // ↳ Definiert die Klasse SupplyDeal
 // BP-066.06 · Bis zum jeweiligen Abend zählen bereits zugeordnete Mengen und die noch haltbaren Reste.
 // Die nächste Ernte ist eine Schätzung bei sofortiger Ernte am Reifetag, keine Reservierung.
 public sealed record DealWeek(int Week,int Day,int Stock,int Growing,int Required){  // ↳ Trennt Hausbestand und erwartete Ernte für jede einzelne Frist.
+    public int Expiring {get;init;}  // ↳ Ungenutzte Stücke, die seit der vorigen offenen Frist vor diesem Abholabend ablaufen.
     public int WaterRisk {get;init;}  // ↳ Anteil dieser einzelnen Lieferung, der ohne Wasser heute zu spät reift.
     public int Balance=>Stock+Growing-Required;  // ↳ Zeigt den kumulierten Überschuss oder Fehlbetrag in Stück, ohne Geld zu buchen.
 }  // ↳ Ende der Wochenansicht.
@@ -70,11 +71,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int stored=0,harvested=0;  // ↳ Hält bereits zugeteilte Mengen getrennt nach ihrer Herkunft fest.
         for(int i=0;i<weeks.Length;i++){  // ↳ Bezieht den Abholabend selbst in die Haltbarkeit ein.
             int day=first+i*DealEvery;  // ↳ Zählt vom ersten noch offenen Termin in vereinbarten Wochenabständen weiter.
+            int expiring=lots.Where(l=>l.Until<day&&(i==0||l.Until>=day-DealEvery)).Sum(l=>l.Units);  // ↳ Am letzten haltbaren Abend kann das Dorf noch abholen, danach zählt nur der ungenutzte Rest.
             var ready=lots.Where(l=>l.From<=day&&day<=l.Until);  // ↳ Spätere Ernten und ungenutzte verdorbene Reste zählen nicht.
             int stock=ready.Where(l=>!l.Harvest).Sum(l=>l.Units),growing=ready.Where(l=>l.Harvest).Sum(l=>l.Units);  // ↳ Ermittelt die noch nicht zugeteilten Stücke.
             int dry=ready.Where(l=>l.Harvest&&l.Dry&&l.From==day).Sum(l=>l.Units);  // ↳ Nur bei Reife genau am Abholtag kostet die heutige Wachstumspause den Termin.
             int risk=Math.Max(0,dry-Math.Max(0,stock+growing-units));  // ↳ Sonst nutzbarer Überschuss fängt den möglichen Ausfall auf.
-            weeks[i]=new(closed+i+1,day,stored+stock,harvested+growing,(i+1)*units){WaterRisk=risk};  // ↳ Behält die Vertragswoche bei, summiert aber nur den noch offenen Bedarf.
+            weeks[i]=new(closed+i+1,day,stored+stock,harvested+growing,(i+1)*units){WaterRisk=risk,Expiring=expiring};  // ↳ Behält die Vertragswoche bei, summiert aber nur den noch offenen Bedarf.
             if(stock+growing<units)continue;  // ↳ Wie bei der echten Abholung wird eine unvollständige Lieferung nicht entnommen.
             int left=units;  // ↳ Ordnet nur den Bedarf dieser Woche zu.
             for(int j=0;j<lots.Length&&left>0;j++){  // ↳ Teilt auch größere Chargen über mehrere Abende auf.
