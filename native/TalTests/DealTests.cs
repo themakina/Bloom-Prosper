@@ -199,6 +199,40 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         Check(live.RemainingDealWeeks()[0].Balance==-need&&safe.RemainingDealWeeks()[0].Balance>=0&&live.RemainingDealWeeks()[0].NightRisk==0,"Einmaliger Güteausfall nach der Frostnacht");  // ↳ Der jetzt verbuchte Schaden ist kein weiteres künftiges Risiko.
     }  // ↳ Ende der Frostprobe.
 
+    static void PartialHarvestTime(){  // ↳ Ein zu kleiner Bestand lässt bei Teilabholung noch eine bezahlte Ernte zu.
+        const string k="tomato";  // ↳ Sechs Stück je Abholung, am Beet wachsen zwei.
+        foreach(bool partial in new[]{false,true}){  // ↳ Auf zwei gleichen Höfen unterscheidet sich nur die Abholregel.
+            var v=Valley.Create(263);v.F.Money=200;  // ↳ Die Kasse kann den vollen Fehlbetrag tragen.
+            var q=v.DealQuote(k,new(2,1),partial);Good(v.SignDeal(q));Until(ref v,q.First);  // ↳ Erst der Abholtag braucht eine Wegschätzung.
+            v.F.Seeds[k]++;  // ↳ Eine Aussaat am freien Hausbeet.
+            void Work(Result r){  // ↳ Die Figur arbeitet den Auftrag wirklich ab.
+                Good(r);for(int i=0;i<2000&&v.Busy;i++)v.Advance(.05);  // ↳ Der Tageswechsel bleibt außerhalb des Arbeitswegs.
+                Check(!v.Busy,"Auftrag für die Teilernte beendet");  // ↳ Keine ungeprüfte Restarbeit.
+            }  // ↳ Ende des Arbeitswegs.
+            Work(v.Order("hoe",new(0,0)));Work(v.Order("sow",new(0,0),k));  // ↳ Echtes Beet und passende Kultur.
+            var bed=v.F.Tiles.Single();bed.Age=bed.Definition.Days;  // ↳ Das Beet ist am Abholtag erntereif.
+            Supply(v,k,1,1);var state=ValleyStore.Encode(v);  // ↳ Ein Stück liegt frei im Haus.
+            Check(v.RemainingDealWeeks()[0].Evening is {Stock:1,Growing:2,Missing:3},"Drei Stück fehlen auch nach der Ernte");  // ↳ Der Fehltermin ist nicht mehr vollständig zu decken.
+            if(!partial){Check(v.TodayDealTrip()==null,"Vollregel braucht keine nutzlose Teilfahrt");continue;}  // ↳ Kein Erlös aus einer Teilmenge bei Vollregel.
+            var trip=v.TodayDealTrip();  // ↳ Zeitbedarf vor dem Vergleich erfassen.
+            var later=ValleyStore.Decode(state);later.F.Minutes=1439.95;  // ↳ Kurz vor Mitternacht reicht die Zeit nicht.
+            Check(later.TodayDealTrip() is {Tight:true,Needed:2,MissingAfter:3},"Teilernte kurz vor Mitternacht gefährdet");  // ↳ Ein bezahlter Teil bleibt möglich, die Zeit reicht hier nicht.
+            var occupied=ValleyStore.Decode(state);Good(occupied.Order("walk",occupied.Home.Door));  // ↳ Eine andere Tätigkeit blockiert den geschätzten Weg.
+            Check(occupied.TodayDealTrip() is {Minutes:null,MissingAfter:3},"Keine minutengenaue Aussage bei anderer Arbeit");  // ↳ Fehlmenge und Arbeitszeit bleiben getrennt.
+            var other=ValleyStore.Decode(state);Good(other.Order("uproot",new(0,0)));  // ↳ Ein zur Räumung vorgesehenes Beet trägt nichts zur Teilernte bei.
+            Check(other.TodayDealTrip()==null&&state.SequenceEqual(ValleyStore.Encode(v)),"Gebundene Ware ausgeschlossen, Vorschau ohne Buchung");  // ↳ Die Vorschau verändert den Hof nicht.
+            Good(later.Finish());later=Reload(later);  // ↳ Ohne rechtzeitige Ernte geht nur ein Stück an den Abnehmer.
+            Check(later.Deal!.Pickups is [{Units:1}]&&Booked(later,"Vertragsstrafe",false)==q.Penalty,"Ein Stück ohne Ernterunde");  // ↳ Tatsächliche Teilbuchung.
+            double start=v.F.Minutes;Work(v.Order("harvest",new(0,0)));  // ↳ Der andere Hof bringt zwei zusätzliche Stücke ins Haus.
+            double elapsed=v.F.Minutes-start;  // ↳ Reale Dauer einschließlich Entladung.
+            Check(v.TodayDealTrip()==null,"Kein weiterer Weg nach der Entladung");  // ↳ Die Strafe bleibt möglich, eine nächste Runde nicht.
+            Good(v.Finish());v=Reload(v);  // ↳ Drei Stück trotz verbleibender Fehlmenge.
+            Check(v.Deal!.Pickups is [{Units:3}]&&v.F.Money-later.F.Money==2*q.Price/q.Units&&Booked(v,"Vertragsstrafe",false)==q.Penalty,"Teilernte erhöht Erlös bei gleicher einmaliger Strafe");  // ↳ Beide Abholungen unterscheiden sich nur im Erlös.
+            Check(trip is {Needed:2,Minutes:>0,Tight:false,MissingAfter:3}&&Math.Abs(trip.Minutes.Value-elapsed)<.22,"Fehlende Wegschätzung für zwei zusätzlich verkaufbare Stücke");  // ↳ Auch eine unvollständige Menge hat einen echten Arbeitsweg.
+        }  // ↳ Beide Abholregeln.
+        Console.WriteLine("OK TEILERNTE · ein Stück im Haus, zwei zusätzlich abholbar, drei fehlen · Ernte und Rückweg, Zeitnot, Räumung, gleiche Strafe");  // ↳ Vergleich vor und nach der tatsächlichen Übergabe.
+    }  // ↳ Ende der Teilernteprobe.
+
     static void HarvestTime(){  // ↳ Prüft die heutige Ernte bis zum tatsächlichen Eintreffen im Haus.
         const string k="tomato";var v=Valley.Create(263);  // ↳ Der erste Termin bleibt drei Tage entfernt.
         var q=v.DealQuote(k);Good(v.SignDeal(q));  // ↳ Erst ein unterschriebener Vertrag verlangt die Ernte.
@@ -277,6 +311,43 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         }  // ↳ Ende der drei Varianten.
     }  // ↳ Ende der Abholprobe.
 
+    static void MinimumGrade(){  // ↳ Nur die Untergrenze wechselt, Termine und Preisregel bleiben gleich.
+        const string k="jam";var cycle=new DealCycle(3,1);  // ↳ Die Ware hält auch bis zum dritten Abend.
+        var v=Valley.Create(263);v.F.Money=500;  // ↳ Die Kasse kann die volle Strafe tragen.
+        int n=v.DealQuote(k).Units;  // ↳ Der Betrieb bestimmt die Menge je Abend.
+        foreach(int g in new[]{0,1,2})Stock(v,k,n,g);  // ↳ Eine volle Abholung je Güte.
+        var before=ValleyStore.Encode(v);  // ↳ Ausgangspunkt für alle Varianten.
+        var a=v.DealQuote(k,cycle);  // ↳ Der Standard bleibt A.
+        Check(a.Grade==1&&a.FirstGap?.Week==3,"Güte A reicht für zwei Abende");  // ↳ B bleibt dabei außen vor.
+        foreach(int grade in new[]{0,1,2}){  // ↳ B deckt alle drei Abende, Premium nur den ersten.
+            var farm=ValleyStore.Decode(before);var q=farm.DealQuote(k,cycle,grade:grade);  // ↳ Unabhängige Zusagen ab identischem Bestand.
+            var buyer=Valley.Content.Buyers[q.Buyer];  // ↳ Derselbe Abnehmer bietet alle drei Güten an.
+            decimal market=Euro.Round(q.Rate!.Basis*(grade==0?.8m:grade==1?1m:1.35m));  // ↳ Prüft die bestehenden Faktoren unabhängig.
+            decimal unit=Euro.Round(market*(100+buyer.Premium)/100);  // ↳ Im neuen Hof gibt es keinen Beziehungsaufschlag.
+            Check(q.Ok&&q.Grade==grade&&q.Buyer==a.Buyer&&q.Rate is {} rate&&rate.MarketUnit==market&&rate.Unit==unit&&  // ↳ Die Anzeige beschreibt denselben Preis wie der Kern.
+                q.Price==unit*n&&farm.DealQuoteParts(k,cycle,grade).Sum(x=>x.Amount)==q.Price,"Stückpreis und Mindestgüte");  // ↳ Bis zum einzelnen Cent vergleichen.
+            Check(q.Stock==(3-grade)*n&&q.FirstGap?.Week==(grade==0?(int?)null:4-grade)&&  // ↳ Der nominelle Gesamtbestand reicht, die Güten unterscheiden sich.
+                q.Weeks.Take(3-grade).All(w=>w.Evening.ExpectedPickup==n)&&before.SequenceEqual(ValleyStore.Encode(farm)),"Früheste Lücke je Güte");  // ↳ Keine Buchung im Angebot.
+            Good(farm.SignDeal(q));farm=Reload(farm);  // ↳ Auch B mit dem Zahlenwert null muss erhalten bleiben.
+            Check(farm.Deal?.Grade==grade&&farm.Deal.Rate==q.Rate&&farm.RemainingDealWeeks().SequenceEqual(q.Weeks),"Festpreis und Güte nach Laden");  // ↳ Laufender und angebotener Plan stimmen überein.
+            if(grade!=0)Check(farm.Overview().Single(x=>x.Key=="freight").Value.Contains($"Termin {4-grade}, Tag {q.First+3-grade}"),"Erste Lücke in der Übersicht");  // ↳ Auch die Sprungstelle zeigt den richtigen Abend.
+            Until(ref farm,q.First);  // ↳ Jeder Tageswechsel führt über den Speicherweg.
+            for(int i=0;i<cycle.Count;i++){  // ↳ Die tatsächliche Abholung verbraucht zuerst die niedrigste erlaubte Güte.
+                var cash=farm.F.Money;bool full=i+grade<=2;  // ↳ Erst wenn diese und höhere Güten fehlen, fällt die Strafe an.
+                Good(farm.Finish());farm=Reload(farm);  // ↳ Belege nach jedem Abend erneut prüfen.
+                decimal due=full?q.Price+(i==2?q.Bonus:0):-q.Penalty;  // ↳ B erhält trotz besserer Stücke nur den vereinbarten Preis.
+                Check(farm.F.Money==cash+due&&Enumerable.Range(0,3).All(g=>farm.AvailableStock(k,g)==(g<grade||g>grade+i?n:0)),"Güte, Kasse und Bonus am Abend");  // ↳ Minderware bleibt im Haus.
+            }  // ↳ Alle drei Abende.
+        }  // ↳ Alle zulässigen Güten.
+        foreach(int bad in new[]{-1,3,int.MaxValue})Check(!v.DealQuote(k,cycle,grade:bad).Ok&&!v.SignDeal(a with{Grade=bad}).Ok,"Ungültige Mindestgüte");  // ↳ Auch vor einem Indexzugriff abweisen.
+        Check(!v.SignDeal(a with{Grade=0}).Ok&&!v.SignDeal(a with{Rate=a.Rate! with{Grade=2}}).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Widersprüchliche Güte vor Zusage");  // ↳ Keine Nebenwirkung bei widersprüchlichem Entwurf.
+        var partial=v.DealQuote(k,new(2,1),true,2);Good(v.SignDeal(partial));Until(ref v,partial.First);  // ↳ Der erste volle Abend bindet den gesamten Premiumvorrat.
+        Good(v.Finish());v=Reload(v);Stock(v,k,n-1,2);  // ↳ Noch reichlich B und A, aber ein Premiumstück fehlt.
+        Good(v.Finish());Check(Booked(v,"Lieferungen",true)==(n-1)*partial.Price/n&&Booked(v,"Vertragsstrafe",false)==partial.Penalty&&  // ↳ Nur bezogene Stücke zählen.
+            v.DealStock(k,0)==2*n&&Booked(v,"Vertragsbonus",true)==0,"Teilmenge ohne Auffüllen mit Mindergüte");  // ↳ Fehltermin trotz ausreichender Gesamtmenge.
+        Console.WriteLine("OK MINDESTGÜTE · B, A und Premium · erste Lücke, Preisbeleg, echte Abholung und Teilmenge nach Laden");  // ↳ Marker für die Vertragsprobe.
+    }  // ↳ Ende der Güteprüfung.
+
     static void Cycles(){  // ↳ BP-066.10 · Prüft alle möglichen Anfangsfolgen sowie tatsächliche Abholungen.
         const string k="tomato";var v=Valley.Create(263);  // ↳ Die Standardfolge dient als unveränderte Preisreferenz.
         var ordinary=v.DealQuote(k);var before=ValleyStore.Encode(v);int plans=0;  // ↳ Selbst 22 Entwürfe dürfen keine Arbeit oder Buchung erzeugen.
@@ -352,6 +423,13 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
             d.Rate=rate with{Basis=basis,Unit=unit};d.Price=unit*d.Units;  // ↳ Auch der ausgerechnete Betrag soll zum falschen Ansatz passen.
             d.Penalty=Euro.Round(d.Price*Valley.DealPenaltyShare);d.Bonus=Euro.Round(d.Price*d.Schedule.Count*Valley.DealBonusShare);  // ↳ Keine Ablehnung wegen veralteter Folgepreise.
         }  // ↳ Ende der gemeinsamen Preisänderung.
+        var premium=Valley.Create(263);Good(premium.SignDeal(premium.DealQuote(k,DealCycle.Standard,grade:2)));  // ↳ Premium mit derselben Terminfolge wie ein Altvertrag.
+        Deny(premium,d=>d.Grade=1,"Mindestgüte nur am Vertrag verändert");  // ↳ Der Beleg bleibt verbindlich.
+        Deny(premium,d=>d.Rate=d.Rate! with{Grade=0},"Güte nur im Preisbeleg geändert");  // ↳ Auch ein einzelner Belegfehler reicht.
+        Deny(premium,d=>{d.Grade=0;d.Rate=d.Rate! with{Grade=0};},"Beide Güten geändert, Stückpreis unverändert");  // ↳ Preis gegen den Marktansatz nachrechnen.
+        Deny(premium,d=>d.Rate=null,"Premium als Altvertrag ausgegeben");  // ↳ Die Wahl ist nur mit Preisbeleg zulässig.
+        Deny(premium,d=>d.Rate=d.Rate! with{Market=null},"Premium ohne Marktgrundlage");  // ↳ Kein Rückfall auf einen unvollständigen Beleg.
+        var altered=Reload(premium);altered.Deal!.Grade=1;Reject(altered);Check(!altered.Finish().Ok,"Geänderte Güte im laufenden Spiel");  // ↳ Keine Abholung bei veränderter Zusage.
         var chosen=Valley.Create(263);var partial=chosen.DealQuote(k,new(2,1),true);Good(chosen.SignDeal(partial));  // ↳ Eine freiwillige Teilklausel bindet auch die Bestätigung.
         Deny(chosen,d=>d.AllowPartial=false,"Teilmenge nur am Vertrag entfernt");  // ↳ Der Preisbeleg muss dieselbe Regel enthalten.
         Deny(chosen,d=>d.Rate=d.Rate! with{AllowPartial=false},"Teilmenge nur im Preisbeleg entfernt");  // ↳ Der Gegenfall gilt ebenfalls.
@@ -517,6 +595,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
     }  // ↳ Ende der Zahlungsgrenzen.
 
     public static void Run(){  // ↳ Definiert die Aktion Run
+        MinimumGrade();  // ↳ Prüft die Gütewahl vor dem Standardablauf.
         Cycles();  // ↳ Prüft die echte Auswahl und Auszahlung vor dem Belegvergleich.
         LimitedPickup(new(1,7));LimitedPickup(new(2,1));  // ↳ Prüft die letzte Bonuszahlung auch bei einer oder zwei Abholungen.
         LimitedPickup(DealCycle.Standard);  // ↳ Vollständige Abholungen an den Buchungsgrenzen prüfen.
@@ -525,6 +604,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         Expiry();  // ↳ Prüft die Haltbarkeit vor der nächsten Abholung.
         FrostNight();  // ↳ Prüft die heutige Frostgefahr gegen einen Hof ohne Frostwirkung.
         Evenings();  // ↳ Die Abrechnung eines Abends folgt seinem eigenen Soll.
+        PartialHarvestTime();  // ↳ Gegenprobe bei nicht vollständig deckbarer Menge.
         HarvestTime();  // ↳ Prüft Hinweg, Arbeit und Rücktransport am Abholtag.
         MidnightPickup();  // ↳ Vergleicht den freien Bestand mit der tatsächlich ausgelieferten Güte am Tageswechsel.
         Remaining();  // ↳ Verfolgt offene Wochen vom Abschluss bis zum letzten Abholabend.

@@ -97,6 +97,51 @@ static class GardenAdviceTests  // ↳ Definiert die Klasse GardenAdviceTests
         Console.WriteLine("OK LICHTWUCHS · neun Sonnenstände je Beet, beide historischen Neigungswerte auf derselben Stufe");  // ↳ Gibt "OK LICHTWUCHS · neun… aus
     }  // ↳ Ende von MorningLight
 
+    static void AssignedWater(){  // ↳ Prüft die Beratung während einer fremden Reservierung und nach der Freigabe.
+        var v=FarmFixtures.RadishGarden(Drain);  // ↳ Drei trockene Beete teilen sich die Kanne.
+        const string key="tomke";  // ↳ Nutzt eine vorhandene Aushilfe mit Gießberechtigung.
+        Check(v.Engage(key,Contract.Aushilfe).Ok&&v.SetDuties(key,0,false).Ok&&v.BookShift(key,v.F.Day,300,180).Ok,"Schicht ohne Automatik");  // ↳ Verhindert eine selbstständige Auftragswahl.
+        for(int i=0;i<200&&!v.Employee(key)!.OnDuty;i++)v.Advance(1/Valley.ClockRate);  // ↳ Wartet in Spielminuten auf die Schicht.
+        int first=v.F.Tiles[0].Id;  // ↳ Unterscheidet das schon vergebene Ziel von einem weiteren trockenen Beet.
+        v.History(v.F.Tiles[0])!.Stress=65;  // ↳ Macht das erste Beet zum dringenden Fall für den Hofrat.
+        var draft=v.ConsultBed(first)!;  // ↳ Merkt sich den ursprünglich freien Gießvorschlag.
+        Check(draft.CanPour&&v.AssignStaff(key,"water",first).Ok,"Gießauftrag vergeben");  // ↳ Belegt Ziel und Kanne über den regulären Auftrag.
+        Check(!v.ConfirmPour(draft).Ok,"Veraltete Wassergabe abweisen");  // ↳ Die ursprüngliche Freigabe gilt nicht mehr.
+        v=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Prüft die tatsächlich gespeicherte Vormerkung.
+        var before=ValleyStore.Encode(v);  // ↳ Vergleicht den vollständigen Hof vor und nach den Auskünften.
+        foreach(var bed in v.F.Tiles.Take(2)){  // ↳ Prüft die Zielsperre und die gesonderte Kannensperre.
+            var a=v.ConsultBed(bed.Id)!;  // ↳ Liest den Pflanzenrat am gewählten Beet.
+            var row=v.PlantCases().Single(c=>c.Id==bed.Id);  // ↳ Verfolgt denselben Befund in die Sprechstunde.
+            Check(a.Missing>0&&!a.CanPour&&a.Block.Contains(bed.Id==first?"eingeteilt":"Gießkanne")&&row.Block==a.Block,"Grund der Gießsperre");  // ↳ Unterscheidet die beiden Ursachen vom Wassermangel im Boden.
+            Check(a.Next.Contains(Measures.Show(a.Missing,Unit.Litre))&&a.Next.Contains("gesperrt")&&!a.Next.Contains("Gieße ")&&row.Finding==a.Next,  // ↳ Beide Fenster nennen dieselbe fehlende Menge ohne zweiten Gießauftrag.
+                "Widersprüchliche Gießempfehlung trotz Sperre · "+a.Next);  // ↳ Zeigt im Fehlerfall den tatsächlich angezeigten Rat.
+            Check(v.Brain.Prepare(new("botany.bed",0,bed.Id))!.State.Options.All(x=>x.Id!="water")&&!v.ConfirmPour(a).Ok,"Keine zweite Gabe");  // ↳ Weder Modellauswahl noch manuelle Bestätigung umgehen die Sperre.
+        }  // ↳ Ende der beiden Belegungen.
+        var care=v.Counsel().Single(x=>x.Topic=="nature");  // ↳ Vergleicht den dringenden Hinweis mit der allgemeinen Wasserhilfe.
+        var water=v.Counsel().Single(x=>x.Topic=="water");  // ↳ Ermittelt den zweiten Rat, während die Kanne belegt ist.
+        int second=v.F.Tiles[1].Id;  // ↳ Das nächste trockene Beet hat noch keinen eigenen Auftrag.
+        Check(care.Site==first&&care.Action==v.ConsultBed(first)!.Block&&!care.Cause.Contains("gießen")&&  // ↳ Eine gesperrte Behandlung darf auch in der Ursachenzeile keine Aufforderung enthalten.
+            water.Site==second&&water.Action==v.ConsultBed(second)!.Block,"Hofrat wiederholt gesperrte Gießempfehlung");  // ↳ Der allgemeine Hinweis zeigt die tatsächliche Kannensperre für ein anderes Beet.
+        var held=v.Brain.Prepare(new(SituationAdvice.Key,0))!;  // ↳ Hält den bisherigen Rat für die Gegenprobe nach Freigabe fest.
+        Check(held.State.Options.Any(x=>x.Id=="water"&&x.Label.Contains("gesperrt")),"Sperre in der Tagesplanung");  // ↳ Auch die knappe Themenauswahl kennzeichnet den Hinderungsgrund.
+        Check(before.SequenceEqual(ValleyStore.Encode(v))&&v.StopStaff(key).Ok,"Auskunft ohne Buchung und Freigabe");  // ↳ Beendet die Reservierung vor der Ausführung.
+        Check(!v.Brain.Validate(held,"water",false).Ok&&v.Counsel().Single(x=>x.Topic=="water").Action==v.ConsultBed(second)!.Next,"Gießrat nach Freigabe");  // ↳ Der alte Hinweis gilt nicht länger und die Gabe ist jetzt möglich.
+        var other=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Prüft die unabhängige Belegung des ersten Ziels bei freier Kanne.
+        other.History(other.F.Tiles[0])!.Stress=0;  // ↳ Kein dringender Pflanzenfall verdrängt das erste Beet in dieser Gegenprobe.
+        other.F.Items["compost"]=1;  // ↳ Ermöglicht einen echten Arbeitsauftrag ohne Wasserverbrauch.
+        Check(other.AssignStaff(key,"feed",first).Ok&&other.Counsel().Single(x=>x.Topic=="water").Site==second&&  // ↳ Das freie Beet hat Vorrang vor dem zum Düngen vergebenen Ziel.
+            other.ConsultBed(second)!.CanPour,"Freies Beet trotz laufender Düngung");  // ↳ Die empfohlene Gießarbeit ist tatsächlich möglich.
+        foreach(var bed in other.F.Tiles.Skip(1))bed.Soil.SetMoisture(65);  // ↳ Nur das bereits vergebene Beet bleibt trocken.
+        var last=other.Counsel().Single(x=>x.Topic=="water");  // ↳ Der verbleibende Bedarf muss trotz Belegung sichtbar bleiben.
+        Check(last.Site==first&&last.Action.Contains("eingeteilt"),"Sperrgrund statt verschwundenem Wasserbedarf");  // ↳ Erklärt die notwendige Freigabe am letzten Ziel.
+        Console.WriteLine("OK HOFRAT GIESSEN · dringender Fall, zweites Beet, Kannensperre nach Laden und neuer Hinweis nach Freigabe");  // ↳ Kennzeichnet die reinen Beratungsschritte.
+        var part=v.ConsultBed(first,.7m)!;  // ↳ Wählt nach der Freigabe eine eigene Teilgabe.
+        Check(part.CanPour&&v.ConfirmPour(part).Ok&&!v.ConfirmPour(part).Ok,"Genau eine manuelle Gabe");  // ↳ Eine zweite Bestätigung bleibt wirkungslos.
+        Drain(v);  // ↳ Wartet auf den Abschluss am Beet.
+        Check(v.S.Water.Total==.7m&&v.ConsultBed(first)!.Missing==draft.Missing-.7m,"Teilgabe und Restbedarf");  // ↳ Vergleicht den Wasserverbrauch mit der Änderung im Boden.
+        Console.WriteLine("OK GIESSRAT · belegtes Beet und reservierte Kanne nach Laden, Freigabe und einmalige Teilgabe");  // ↳ Kennzeichnet den abgeschlossenen Spielweg.
+    }  // ↳ Ende der Reservierungsprobe.
+
     static void MixedCare(){  // ↳ Verfolgt einen Mehrfachbefund bis zur letzten verfügbaren Portion Kompost
         var v=FarmFixtures.RadishGarden(Drain);  // ↳ Legt drei echte Radieschenbeete an
         v.Diary.Nature!.Settings=HabitatSettings.Active;  // ↳ Wertet auch Schädlinge aus
@@ -113,6 +158,11 @@ static class GardenAdviceTests  // ↳ Definiert die Klasse GardenAdviceTests
         var hint=v.PlantAdvice()!;  // ↳ Vergleicht das nächste Ziel des Hofrats
         Check(dry.CanPour&&Case().Tool=="water"&&hint.Alternative=="water"&&hint.Action.Contains("Gieße")&&hint.Action==dry.Next,  // ↳ Verlangt denselben ersten Schritt in allen drei Beratungen
             "Trockenheit vor Blattpflege · "+hint.Action);  // ↳ Zeigt den widersprüchlichen Rat im Fehlerfall
+        Check(!v.Counsel().Any(x=>x.Topic=="water"),"Ein trockenes Beet erhält nur einen Gießhinweis");  // ↳ Der dringende Pflanzenhinweis deckt die einzige trockene Kultur bereits ab.
+        var hidden=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Prüft die ausgeblendete Pflanzengesundheit auf einem eigenen Hofstand.
+        var guide=hidden.HelpState;  // ↳ Behält die übrigen persönlichen Hilfeschalter bei.
+        hidden.ConfigureGuide(guide with{Library=guide.Shelf with{Understood=["nature"]}});  // ↳ Blendet nur die bereits verstandene Pflanzenhilfe aus.
+        Check(!hidden.Counsel().Any(x=>x.Topic=="nature")&&hidden.Counsel().Single(x=>x.Topic=="water").Site==bed.Id,"Wasserhilfe bleibt einzeln erreichbar");  // ↳ Derselbe Standort darf dann als einziges trockenes Beet erscheinen.
         Check(v.ConfirmPour(dry).Ok,"Wasser zuerst");  // ↳ Bestätigt genau die fehlende Menge
         Drain(v);  // ↳ Wartet auf die ausgeführte Wassergabe
         var care=v.ConsultBed(bed.Id)!;  // ↳ Prüft jetzt den verbleibenden Befall
@@ -283,10 +333,13 @@ static class GardenAdviceTests  // ↳ Definiert die Klasse GardenAdviceTests
         var notes=v.History(bed)!;  // ↳ Initialisiert notes mit v.History(bed)!
         v.Diary.Nature!.Settings=HabitatSettings.Active;  // ↳ Setzt v.Diary.Nature!.Settings auf HabitatSettings.Active
         notes.Insects=51;  // ↳ Setzt notes.Insects auf 51
+        notes.Infection=84;  // ↳ Eine einzelne Pflege lässt einen messbaren Pilzbefall zurück.
         var remedy=v.ConsultBed(id)!;  // ↳ Initialisiert remedy mit v.ConsultBed(id)!
+        Check(remedy.FollowUp is {} planned&&planned.Description.Contains("Insekten 51 → 0")&&planned.Description.Contains("Infektion 84 → 30")&&  // ↳ Zeigt Teilwirkung und vollständige Entlastung getrennt.
+            planned.Description.Contains("0 l · 0 €")&&notes.Infection==84&&notes.Insects==51,"Wirkung vor der Bestätigung");  // ↳ Die Vorschau lässt Befall und Vorrat unangetastet.
         Check(remedy.FollowUp is {Tool:"nurse",Block:""}&&v.ConfirmBedWork(remedy).Ok,"Befall behandeln");  // ↳ Prüft „Befall behandeln“
         Drain(v);  // ↳ Ruft Drain mit v auf
-        Check(notes.Insects==0&&notes.Care?.Tool=="nurse"&&v.S.Water.Total==paid,"Triebe gepflegt");  // ↳ Prüft „Triebe gepflegt“
+        Check(notes.Insects==0&&notes.Infection==30&&notes.Care?.Tool=="nurse"&&v.S.Water.Total==paid,"Triebe gepflegt");  // ↳ Vergleicht beide Restwerte mit der Vorschau und schließt eine Wassergabe aus.
         Console.WriteLine("OK BEETARBEIT · Jäten statt Wasser, Ernte ins Lager, Befall behandelt, geänderte und doppelte Aufträge abgewiesen");  // ↳ Gibt "OK BEETARBEIT · Jäten statt… aus
     }  // ↳ Ende von Rain
     static void NarrowYard(){  // ↳ Definiert die Aktion NarrowYard
@@ -536,6 +589,7 @@ static class GardenAdviceTests  // ↳ Definiert die Klasse GardenAdviceTests
 
     internal static async Task Run(){  // ↳ Definiert Run mit Rückgabetyp Task
         HallTests.MaterialChecks();SharedStock();  // ↳ Ruft HallTests.MaterialChecks auf
+        AssignedWater();  // ↳ Prüft die Gießempfehlung bei belegtem Ziel und reservierter Kanne.
         MixedCare();  // ↳ Prüft die Pflegefolge bei knappem Vorrat
         LeafSymptoms();  // ↳ Vergleicht dieselbe Frage bei Trockenheit, Staunässe und fehlendem Verlauf
         RaisedBeds();OwnFarm();await Rain();  // ↳ Ruft RaisedBeds auf
