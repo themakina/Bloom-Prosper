@@ -75,7 +75,8 @@
 003 010 050 065|Clienttest|native/Tal|FarmPlaythrough
 003 117|Clienttest|native/Tal|Playthrough
 037|Clienttest|native/Tal|BotanyChecks
-014|Clienttest|native/Tal|BuildingChecks FreeBuildChecks
+014|Clienttest|native/Tal|BuildingChecks
+014 015 016 017|Clienttest|native/Tal|FreeBuildChecks
 100|Clienttest|native/Tal|CameraChecks
 090 094|Clienttest|native/Tal|ChronicleChecks ShowChecks
 038 032|Clienttest|native/Tal|BreedingChecks
@@ -172,7 +173,7 @@
 110|Kerntest|native/TalTests|IntegrityTests SaveTrial StoreTests
 121 110 025 065|Kerntest|native/TalTests|LogicAudit
 122 115 065 069 072|Kerntest|native/TalTests|PriceGuard
-015|Kerntest|native/TalTests|LinearBuildTests
+015 016|Kerntest|native/TalTests|LinearBuildTests
 068 064|Kerntest|native/TalTests|LogisticsTests
 063|Kerntest|native/TalTests|LotChecks
 034|Kerntest|native/TalTests|OrchardTests
@@ -319,7 +320,7 @@
 091|Kerntest|native/TalTests|CauseTests
 091 106|Client|native/Tal|CausesWindow
 091|Clienttest|native/Tal|CausesChecks
-015 017 140|Kern|native/TalCore|CircularWalk FreeTrace
+015 016 017 140|Kern|native/TalCore|CircularWalk FreeTrace
 015 016|Kern|native/TalCore|FenceTrace
 015 016 017 140|Client|native/Tal|FreeLanes
 034 017|Clienttest|native/Tal|OrchardInputChecks

@@ -76,7 +76,7 @@ public sealed class FenceTrace  // ↳ Teilt die gezeichnete Mittellinie nur fü
         foreach(var piece in parts.Values){
             piece.Touched=piece.Bounds.SelectMany(box=>box.Touched()).Distinct().ToArray();  // ↳ Der Holzüberstand kostet kein zusätzliches Segment.
             double share=piece.Rails.Sum(pair=>(double)Vector2.Distance(pair.A,pair.B))/length;  // ↳ Ein kurzer Überstand trägt nur seinen eigenen Längenanteil.
-            left--;piece.Price=left==0?remaining:Math.Clamp(Euro.Round(Price*(decimal)share),.01m,remaining-left*.01m);  // ↳ Der letzte Teil übernimmt den Rundungsrest.
+            left--;piece.Price=left==0?remaining:Math.Clamp(Euro.Round(Price*Decimals.From(share)),.01m,remaining-left*.01m);  // ↳ Der letzte Teil übernimmt den Rundungsrest.
             remaining-=piece.Price;
         }
         Cells=Array.AsReadOnly(parts.Keys.ToArray());  // ↳ Die Bauprüfung verwendet genau diese Reihenfolge.
