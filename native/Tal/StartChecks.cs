@@ -48,6 +48,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Einstieg zeigen");yield return 0;Hit("Beete");yield return 0;  // ↳ Aktiviert den Lernweg und die Beetzeichnung.
         World.Focus(new(13,0,1),20);World.Yaw=.62f;World.Pitch=.87f;World.Camera(V,0,true);yield return 0;  // ↳ Zeigt fremden Grund mit gedrehter Kamera.
         Plot(14,0);yield return 0;yield return 0;targets+=Ui.AuditFaces();Shot("fokus-wiese");  // ↳ Prüft den Rückweg direkt über der Werkzeugleiste.
+        void CheckBubble(){  // ↳ Der goldene Lernhinweis ist selbst keine Taste und entgeht dadurch der üblichen Trefferprüfung.
+            Must(Ui.ControlBubble.HasArea()&&!Ui.Faces.Any(f=>f.Hit>=0&&Ui.ControlBubble.Intersects(f.Bounds)),"Lernhinweis frei über der Werkzeugleiste · "+Ui.Pointer.Label);  // ↳ Auch die Kürzel über den Werkzeugen müssen sichtbar bleiben.
+        }  // ↳ Ende der Sichtprüfung.
+        CheckBubble();  // ↳ Der Hinweis zur Wiese kann sonst das Kürzel für Handel verdecken.
         for(int i=0;i<Ui.Faces.Count&&Ui.BlockName!="Beete anlegen";i++)KeyPress(Key.F8);  // ↳ Durchläuft die Sperren des fertigen Entwurfs.
         yield return 0;Must(Ui.BlockName=="Beete anlegen"&&Ui.ShowingReason,"F8 erklärt die fremde Auswahl");  // ↳ Der Grund bleibt vor dem nächsten Klick sichtbar.
         KeyPress(Key.Enter);yield return 0;Must(Ui.Explaining&&Ui.GuideTopic=="garden","Hilfe zum gesperrten Beet");  // ↳ Eingabe öffnet die Erklärung und bucht nichts.
@@ -57,6 +61,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         SelectControl("Zur Wiese");KeyPress(Key.Enter);yield return 0;yield return 0;  // ↳ Löst die Zeichnung erst nach bewusster Bestätigung.
         Must(Draft==null&&Ui.Pointer.Kind==Hud.AimKind.Meadow&&Ui.PointerBounds.HasArea()&&!V.Busy&&Mathf.IsEqualApprox(World.Yaw,.62f),"Freie Wiese bei gleicher Blickrichtung");  // ↳ Die Kamera behält den gewählten Winkel bei.
         Tap(Ui.PointerBounds.GetCenter());yield return 0;yield return 0;targets+=Ui.AuditFaces();  // ↳ Prüft auch die jetzt verfügbare Bestätigung gegen die Werkzeugleiste.
+        CheckBubble();  // ↳ Auch die Bestätigung des ersten freien Beets braucht ihren eigenen Platz.
         Must(BedPreview is {Ready.Count:1,Skipped.Count:0},"Freier Entwurf nach der Rückkehr");  // ↳ Das gezeigte Ziel lässt sich wirklich auswählen.
         KeyPress(Key.Escape);yield return 0;Must(Draft==null&&Panel=="garden"&&!V.Busy,"Esc löst nur den Entwurf");  // ↳ Die aktuelle Werkzeugwahl bleibt erhalten.
         KeyPress(Key.Escape);yield return 0;Must(Panel==""&&Tool=="look","Esc beendet das Werkzeug");  // ↳ Erst ein weiterer Tastendruck schließt das Fenster.

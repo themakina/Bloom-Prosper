@@ -86,10 +86,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von TickUi
     void PositionPanel(int height){  // ↳ Richtet Anzeige und Trefferflächen an der tatsächlichen Fensterhöhe aus.
         var s=StylePrefs;  // ↳ Initialisiert s mit StylePrefs
-        panelScale=Math.Min(s.Size*.01f,(ScreenSize.Y-232)/height);  // ↳ Reserviert 102 Pixel für die Kopfzeile und 130 für die Werkzeugleiste.
+        float bottom=App.Panel=="garden"&&StartGuided?154:130;  // ↳ Im Lernweg muss unter dem Beetfenster auch der goldene Wegweiser über der Leiste bleiben.
+        panelScale=Math.Min(s.Size*.01f,(ScreenSize.Y-102-bottom)/height);  // ↳ Die Kopfzeile belegt weitere 102 Pixel.
         float x=s.Dock==1?ScreenSize.X-26-388*panelScale:s.Dock==-1?24:s.X;  // ↳ Initialisiert x mit je nach s.Dock==1 entweder ScreenSize… oder s.Dock==-1?24:s.X
         float y=s.Dock!=0?116:s.Y;  // ↳ Initialisiert y mit je nach s.Dock!=0 entweder 116 oder s.Y
-        panelOrigin=new(Math.Clamp(x,10,ScreenSize.X-10-388*panelScale),Math.Clamp(y,102,Math.Max(102,ScreenSize.Y-130-height*panelScale)));  // ↳ Setzt panelOrigin auf eine neue Instanz mit (Math.Clamp(x,10,ScreenSize…
+        panelOrigin=new(Math.Clamp(x,10,ScreenSize.X-10-388*panelScale),Math.Clamp(y,102,Math.Max(102,ScreenSize.Y-bottom-height*panelScale)));  // ↳ Hält den Platz für die Leiste auch bei frei verschobenem Fenster ein.
         DrawSetTransform(panelOrigin-new Vector2(Right,116)*panelScale,0,Vector2.One*panelScale);  // ↳ Ruft DrawSetTransform auf
     }  // ↳ Ende der Platzierung des Seitenfensters.
     bool StartPanel(){  // ↳ Definiert StartPanel mit Rückgabetyp bool
