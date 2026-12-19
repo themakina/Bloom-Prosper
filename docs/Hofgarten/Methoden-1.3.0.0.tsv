@@ -135,8 +135,11 @@ verschoben und geändert	native/Tal/Access.cs	Tal.Hud.ContextMenu()	native/Tal/W
 geändert	native/Tal/Access.cs	Tal.Hud.Finder()	native/Tal/Access.cs	Tal.Hud.Finder()	99	–	BP-133 BP-134	Fachvergleich offen
 neu	–	–	native/Tal/AirCargoChecks.cs	Tal.Main.FieldIndex(Cell)	9	–	BP-103 BP-046 BP-106	Fachvergleich offen
 neu	–	–	native/Tal/AirCargoChecks.cs	Tal.Main.FieldOf(int)	10	–	BP-103 BP-046 BP-106	Fachvergleich offen
-neu	–	–	native/Tal/AirCargoChecks.cs	Tal.Main.WildBeeChecks()	12	–	BP-103 BP-046 BP-106	Fachvergleich offen
-neu	–	–	native/Tal/AirCargoChecks.cs	Tal.Main.AirCargoChecks()	68	–	BP-103 BP-046 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/AirCargoChecks.cs	Tal.Main.FlightChecks(Valley,int)	12	–	BP-103 BP-046 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/AirCargoChecks.cs	Tal.Main.FlightChecks(Valley,int).Limit()	18	–	BP-103 BP-046 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/AirCargoChecks.cs	Tal.Main.FlightChecks(Valley,int).Space(( double X , double Z ))	27	–	BP-103 BP-046 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/AirCargoChecks.cs	Tal.Main.WildBeeChecks()	47	–	BP-103 BP-046 BP-106	Fachvergleich offen
+neu	–	–	native/Tal/AirCargoChecks.cs	Tal.Main.AirCargoChecks()	104	–	BP-103 BP-046 BP-106	Fachvergleich offen
 geändert	native/Tal/Architecture.cs	Tal.Architecture.Builder.Panel(Coat,Color,Vector3,Vector3,Vector3,Vector3,Vector3 ?,float)	native/Tal/Architecture.cs	Tal.Architecture.Builder.Panel(Coat,Color,Vector3,Vector3,Vector3,Vector3,Vector3 ?,float)	144	–	BP-021	Fachvergleich offen
 geändert	native/Tal/Architecture.cs	Tal.Architecture.Builder.Panel(Coat,Color,Vector3,Vector3,Vector3,Vector3,Vector3 ?,float).UV(Vector3,Vector2)	native/Tal/Architecture.cs	Tal.Architecture.Builder.Panel(Coat,Color,Vector3,Vector3,Vector3,Vector3,Vector3 ?,float).UV(Vector3,Vector2)	162	–	BP-021	Fachvergleich offen
 geändert	native/Tal/Architecture.cs	Tal.Architecture.Builder.Roof(float,float,float,float,Color,bool,bool,bool)	native/Tal/Architecture.cs	Tal.Architecture.Builder.Roof(float,float,float,float,Color,bool,bool,bool)	224	–	BP-021	Fachvergleich offen
@@ -817,13 +820,16 @@ geändert	native/Tal/LivingAir.cs	Tal.LivingAir.Build(Node3D)	native/Tal/LivingA
 neu	–	–	native/Tal/LivingAir.cs	Tal.LivingAir.Shows(int)	31	–	BP-103	Fachvergleich offen
 neu	–	–	native/Tal/LivingAir.cs	Tal.LivingAir.Node(int)	32	–	BP-103	Fachvergleich offen
 geändert	native/Tal/LivingAir.cs	Tal.LivingAir.Insect(int)	native/Tal/LivingAir.cs	Tal.LivingAir.Insect(int)	58	–	BP-103	Fachvergleich offen
-geändert	native/Tal/LivingAir.cs	Tal.LivingAir.Place(Valley)	native/Tal/LivingAir.cs	Tal.LivingAir.Place(Valley)	117	–	BP-103	Fachvergleich offen
-geändert	native/Tal/LivingAir.cs	Tal.LivingAir.Place(Valley).Add(int,V,int)	native/Tal/LivingAir.cs	Tal.LivingAir.Place(Valley).Add(int,V,int)	125	–	BP-103	Fachvergleich offen
-geändert	native/Tal/LivingAir.cs	Tal.LivingAir.Show(int,string,float)	native/Tal/LivingAir.cs	Tal.LivingAir.Show(int,string,float)	232	–	BP-103	Fachvergleich offen
-neu	–	–	native/Tal/LivingAir.cs	Tal.LivingAir.Conditions(float,float,bool)	177	–	BP-103	Fachvergleich offen
-neu	–	–	native/Tal/LivingAir.cs	Tal.LivingAir.Ground(ReadOnlySpan < byte >,int,Vector2)	181	–	BP-103	Fachvergleich offen
-neu	–	–	native/Tal/LivingAir.cs	Tal.LivingAir.Seats(int)	188	–	BP-103	Fachvergleich offen
-neu	–	–	native/Tal/LivingAir.cs	Tal.LivingAir.Seat(int,int)	190	–	BP-103	Fachvergleich offen
+geändert	native/Tal/LivingAir.cs	Tal.LivingAir.Place(Valley)	native/Tal/LivingAir.cs	Tal.LivingAir.Place(Valley)	140	–	BP-103	Fachvergleich offen
+geändert	native/Tal/LivingAir.cs	Tal.LivingAir.Place(Valley).Add(int,V,int)	native/Tal/LivingAir.cs	Tal.LivingAir.Place(Valley).Add(int,V,int)	149	–	BP-103	Fachvergleich offen
+neu	–	–	native/Tal/LivingAir.cs	Tal.LivingAir.FlightBarrier(Site)	120	–	BP-103	Fachvergleich offen
+neu	–	–	native/Tal/LivingAir.cs	Tal.LivingAir.FlightRadius(V,IReadOnlyList < Site >)	121	–	BP-103	Fachvergleich offen
+geändert	native/Tal/LivingAir.cs	Tal.LivingAir.Show(int,string,float)	native/Tal/LivingAir.cs	Tal.LivingAir.Show(int,string,float)	258	–	BP-103	Fachvergleich offen
+neu	–	–	native/Tal/LivingAir.cs	Tal.LivingAir.BloomCentre(Site)	134	–	BP-103	Fachvergleich offen
+neu	–	–	native/Tal/LivingAir.cs	Tal.LivingAir.Conditions(float,float,bool)	203	–	BP-103	Fachvergleich offen
+neu	–	–	native/Tal/LivingAir.cs	Tal.LivingAir.Ground(ReadOnlySpan < byte >,int,Vector2)	207	–	BP-103	Fachvergleich offen
+neu	–	–	native/Tal/LivingAir.cs	Tal.LivingAir.Seats(int)	214	–	BP-103	Fachvergleich offen
+neu	–	–	native/Tal/LivingAir.cs	Tal.LivingAir.Seat(int,int)	216	–	BP-103	Fachvergleich offen
 geändert	native/Tal/LotWindow.cs	Tal.Hud.Logbook()	native/Tal/LotWindow.cs	Tal.Hud.Logbook()	8	–	BP-063	Fachvergleich offen
 geändert	native/Tal/LotWindow.cs	Tal.Hud.StockDetail(Lot)	native/Tal/LotWindow.cs	Tal.Hud.StockDetail(Lot)	70	–	BP-063	Fachvergleich offen
 geändert	native/Tal/LotWindow.cs	Tal.Hud.Customers()	native/Tal/LotWindow.cs	Tal.Hud.Customers()	99	–	BP-063	Fachvergleich offen
