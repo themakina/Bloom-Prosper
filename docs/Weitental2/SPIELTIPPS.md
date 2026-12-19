@@ -766,7 +766,7 @@ Der Rückweg oben in der Hofkasse oder im Wasserbuch führt je nach Einstieg zur
 
 In einem neuen Spielstand ist der Dorfplatz gepflastert und bepflanzt. Ältere Spielstände behalten freie Flächen und bisherige Wege. Auch dort gibt es das neue Ortsbild, Adressen und Tagesabläufe. Dein Start bleibt manuell.
 
-**M** öffnet den Handel. Vergleiche die Saatgutpreise bei vier, fünf und zehn Portionen. Nach dem Bau eines Hofstands kannst du den Stückpreis selbst eintragen, etwa **3,50 €**. Die Zahlung kommt bei der Übergabe an.
+**M** öffnet den Handel. Vergleiche die Saatgutpreise bei vier, fünf und zehn Portionen. Nach dem Bau eines Hofstands kannst du den Stückpreis selbst eintragen, etwa **3,50 €**. Beim Feilschen gilt das Gebot je Stück. Für zwei Äpfel zu je 1,20 € erhältst du bei der Übergabe 2,40 €. Erst mit der Zusage reservierst du die Ware.
 
 **J → Dorfhandel** zeigt dir, wer an deiner Ware interessiert ist. Behalte eine frische Ernte über Mitternacht, prüfe Preis und Frist und entscheide dann zwischen direktem Verkauf und Lieferung. Mira kann eine Lieferung gegen Schichtlohn übernehmen. Bei einem neuen Hof sind Anfragen aktiv. Für einen älteren Spielstand kannst du sie im Dorfhandel einschalten. Das Angebot ist freiwillig.
 

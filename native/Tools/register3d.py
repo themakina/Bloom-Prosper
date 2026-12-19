@@ -102,7 +102,7 @@ LOG.update(Logikkern='Integritaet-Preiswege-Linux')  # ↳ Ruft LOG.update auf.
 LOG.update(Logikkern='Warenort-Personal-Linux')  # ↳ Ruft LOG.update auf.
 PROBE_TYPES.update(Logikkern='Kern')  # ↳ Ruft PROBE_TYPES.update auf.
 EVIDENCE.update(Logikkern='Systemübergreifende Logikprüfung im Linux-Kern')  # ↳ Ruft EVIDENCE.update auf.
-LOG.update(Preiskern='Aufschluesselung-Linux')  # ↳ Ruft LOG.update auf.
+LOG.update(Preiskern='Nachbarpreis-Linux')  # ↳ Ruft LOG.update auf.
 PROBE_TYPES.update(Preiskern='Kern')  # ↳ Ruft PROBE_TYPES.update auf.
 EVIDENCE.update(Preiskern='Preiswege und Aufschlüsselungen im Linux-Kern')  # ↳ Ruft EVIDENCE.update auf.
 LOG.update(Lagekern='Vertragslieferung-Linux',Lagespiel='Vertragslieferung-Linux')  # ↳ Ruft LOG.update auf.
