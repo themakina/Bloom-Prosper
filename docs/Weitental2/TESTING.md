@@ -319,7 +319,7 @@ python3 -B native/Tools/frische.py docs/Weitental2/Tests18
 python3 -B native/Tools/messprobe.py
 ```
 
-Die [Wegprobe](../../native/Tools/Wegprobe/Program.cs) vergleicht 20 Höfe mit zwei historischen Prüfsummenreihen. Sie berücksichtigt die damalige Liste der Hilfeziele und die spätere Ergänzung der Sortenfrage beim Beetvergleich. Die Prüfsummen bleiben unverändert. Zwei Höfe aus 0.2.0.29 und der heutige Sommergarten haben keine alten Vergleichswerte. Bei allen 23 Fällen müssen die 1.633 aktuellen Hilfseinträge vor und nach dem Laden übereinstimmen. Im Sommergarten prüft sie zusätzlich vier Direktziele.
+Die [Wegprobe](../../native/Tools/Wegprobe/Program.cs) vergleicht 20 Höfe mit zwei historischen Prüfsummenreihen. Sie berücksichtigt die damalige Liste der Hilfeziele und die spätere Ergänzung der Sortenfrage beim Beetvergleich. Die Prüfsummen bleiben unverändert. Zwei Höfe aus 0.2.0.29 und der heutige Sommergarten haben keine alten Vergleichswerte. Bei allen 23 Fällen müssen die 1.679 aktuellen Hilfseinträge vor und nach dem Laden übereinstimmen. Die Hausgestaltung muss zum eigenen Haus führen. Die Stuhlgestaltung öffnet die eigene Terrasse oder ihre Bauplanung. Im Sommergarten prüft die Wegprobe zusätzlich vier Direktziele.
 
 Die historischen Ladeproben prüfen frühere Speicherstände. Der [Betriebsvergleich](../../native/Tools/Betriebsvergleich/bericht.py) rekonstruiert den früheren Bericht. Die [Frischeprüfung](../../native/Tools/frische.py) rechnet die Reihen nach. Die [Messprobe](../../native/Tools/messprobe.py) prüft aufgezeichnete Zahlen und absichtlich verfälschte Eingaben ohne neue Bildaufnahmen. Die aktuellen Linux-Protokolle liegen in [Tests31](Tests31).
 
