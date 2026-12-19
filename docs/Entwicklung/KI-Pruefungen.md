@@ -101,6 +101,14 @@ OK ECHTMODELL RÜCKFALL · gemma-4-e2b-it · abgeschaltet, CPU- und RAM-Grenze, 
 OK ECHTMODELL TAGESLAUF · gemma-4-e2b-it · 1 Tage · 3 Rückfragen, 2 bestätigt, 1 geändert, 0 Rückfall · Lieferungen der Nachbarbetriebe 0 · Verkäufe zur Tagesnachfrage 1 für 27,00 € · jeden Abend gespeichert und geladen · 13 s Modellzeit, Median 3.5 s
 ```
 
+### Nachprüfung des Hofrats und der Geräteempfehlung
+
+Auf [96df006f](https://github.com/themakina/Bloom-Prosper/commit/96df006fc32d6135257a599926e5e63e965b33ddc106b69e0cce97917fa47542) am 19.12.2026 unter Linux mit CPU und lokalem Gemma 4 E2B am Loopback-Port 8091. Das Modell lief bereits. Gleiche Aufrufe wie bei der Geräteprobe mit einem simulierten Tag.
+
+- 14 Szenarien je zweimal im Kern ergaben 28 gültige Antworten, acht Abweichungen von der Kernwahl. Alle 16 bewerteten Präferenzen waren plausibel. Median 1,4 s, Maximum 1,7 s. Keine Zeitüberschreitung mit den Fristen dieses Vergleichs.
+- Acht von acht Anfragen aus den Spielfenstern beantwortet, alle wie die Kernregel. Kein Rückfall. Vergleiche und Gespräch im Median 1,6 s, maximal 1,9 s. Verkaufstour nach Laden 46,66 €. Kasse, Lager und Protokoll geprüft.
+- Die eigene Geräteprobe für zeitkritische Aktionen erreichte bei keiner von sechs Antworten die Frist von 1.400 ms. Maximum 3.508 ms. Empfehlung für diese Konfiguration bleibt ein kleineres Modell oder die klassische Wahl. Keine Windows-, GPU- oder Kaltstartmessung. Das Ergebnis belegt keinen spielerischen Vorteil gegenüber der Kernregel.
+
 ### Wie wird fachliche Richtigkeit geprüft?
 
 Die Vollprüfung verlangt die Rettung von sechs am selben Tag fälligen Beeren und das Gießen dreier trockener Beete ohne angekündigten Regen. Die frühere Probe mit zwei Beeren erlaubte zwei gleichwertige Wege. Der Test führt jede Alternative im eigenen Hof aus und prüft das Ergebnis. Im Modelllauf müssen beide Pflichtfälle in beiden Kontextgrößen gelingen. Bei persönlichen Vorlieben zählen Abweichungen separat. Fehlende Antworten im Kurzlauf bleiben offen.

@@ -6,6 +6,10 @@
 
 ## Nächste Version · In Entwicklung
 
+- Unter **Hofbuch → Übersicht → Regeln** kannst du Frost melden lassen, Vlies vorschlagen lassen oder den Hof bis zum Tagesbudget selbst schützen lassen.
+- Auch nach der Unterschrift siehst du die verbleibenden Lieferwochen mit Bestand, erwarteter Ernte und der ersten Lücke.
+- Die Morgenrunde verteilt knappes Wasser zuerst auf freie Beete. Die Pflanzensprechstunde bietet bei Nährstoffmangel Kompost an und zeigt beim Beetwechsel, was noch fehlt.
+
 - Wochenlieferungen lassen für Küche und Imbiss reservierte Ware im Lager. Ist eine höhere Güte frei, kann sie die Lieferung retten.
 - Ein schon zur Aussaat eingeplantes Beet überschreibt deinen Saatplan nicht mehr.
 - Der Hofrat warnt auch bei früherer Erholung vor aktueller Staunässe. Wo eine Pflanzenakte fehlt, zeigt der Verlauf unbekannte Werte.
