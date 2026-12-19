@@ -11,6 +11,9 @@ public sealed record OverviewLine(string Key,string Title,string Value,int Level
     public string Person {get;init;}="";  // ↳ Definiert die Eigenschaft Person vom Typ string
 }  // ↳ Ende von OverviewLine
 
+public sealed record HarvestSlot(BedCauses Crop,bool Thirsty,bool Partial);  // ↳ Verbindet die tatsächliche Ertragsprognose mit Wasserbedarf und Teilernte.
+public sealed record HarvestDay(int Day,int Units,IReadOnlyList<HarvestSlot> Beds);  // ↳ Fasst die frühestens am gleichen Spieltag erntereifen Beete zusammen.
+
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
     // Ziele, die der Client kennt. Wirkungsketten tragen ihren Namen hinter "chain:", auch eine später hinzukommende Kette.
@@ -22,6 +25,16 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public static int NightsToRipe(Tile t)=>t.Crop==""||t.Ready?0:t.Definition.Days-t.Age;  // ↳ NightsToRipe liefert je nach t.Crop==""||t.Ready entweder 0 oder t.Definition…
     // Das wachsende Beet, das als erstes reif wird; bei gleicher Zahl der Nächte das mit der kleineren Nummer.
     public Tile? FirstRipening()=>F.Tiles.Where(t=>t.Crop!=""&&!t.Ready).OrderBy(NightsToRipe).ThenBy(t=>t.Id).FirstOrDefault();  // ↳ FirstRipening liefert den ersten Treffer oder den Standardwert aus F.Tiles.Where(t=>t.Crop!…
+
+    public IReadOnlyList<HarvestDay> HarvestCalendar(){  // ↳ Plant für jedes bepflanzte Beet nur seine nächste Ernte.
+        var harvests=new List<HarvestDay>();  // ↳ Hält die Tagesgruppen in aufsteigender Reihenfolge bereit.
+        foreach(var group in F.Tiles.Where(t=>t.Crop!="").GroupBy(NightsToRipe).OrderBy(g=>g.Key)){  // ↳ Verwendet dieselbe früheste Reife wie die Betriebsübersicht.
+            var beds=group.OrderBy(t=>t.Id).Select(t=>new HarvestSlot(CausesOf(t.Id)!,  // ↳ Ordnet gleichzeitige Ernten nach Beetnummer und nutzt den Ertrag aus der Ursachenansicht.
+                !t.Ready&&S.Water.Need(t)>0,t.RemainingCrop>0)).ToList();  // ↳ Zeigt aktuellen Gießbedarf nur während des Wachstums und kennzeichnet Restmengen.
+            harvests.Add(new(F.Day+group.Key,beds.Sum(b=>b.Crop.Units),beds.AsReadOnly()));  // ↳ Zählt bei Teilernte nur die tatsächlich verbleibenden Stücke.
+        }  // ↳ Ende der Tagesgruppen.
+        return harvests.AsReadOnly();  // ↳ Überträgt die Prognose ohne Reservierungen oder neue Termine im Spielstand.
+    }  // ↳ Ende der Ernteplanung.
 
     public IReadOnlyList<OverviewLine> Overview(){  // ↳ Definiert Overview mit Rückgabetyp IReadOnlyList<OverviewLine>
         var lines=new List<OverviewLine>();  // ↳ Initialisiert lines mit ein neues Objekt vom Typ List<OverviewLine>
