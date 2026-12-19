@@ -1,0 +1,107 @@
+using Bloom;  // ↳ Stellt die Beträge mit der üblichen Hofwährung dar.
+using Godot;  // ↳ Zeigt das Landhaus mit dem echten Material der Fassadenbretter.
+using System.Globalization;  // ↳ Formatiert Mengen mit Dezimalkomma.
+namespace Tal;  // ↳ Verbindet die Gestaltungsansicht mit dem bestehenden Inspektor.
+
+public static partial class Architecture  // ↳ Nur die Holzschalung erhält einen neuen Grundton.
+{  // ↳ Beginn der Darstellung.
+    internal static Color BoardTone(int rgb)=>new(((uint)rgb<<8)|255u);  // ↳ Die feste Deckkraft schützt die Schalung und ihre Schatten auch bei schwarzer Lasur.
+    internal static ArrayMesh PaintedHome(Address home,HouseFinish? finish){  // ↳ Wird nur für eine bereits vorhandene Hausinstanz aufgerufen.
+        if(finish==null||finish==new HouseFinish(finish.Site))return cache[("hut",home.ModelKey)];  // ↳ Alte und vollständig zurückgefärbte Höfe nutzen das unveränderte Grundmodell.
+        var builder=new Builder();  // ↳ Eigene Geometrie verhindert Farbübernahme durch Katalog oder zweite Instanz.
+        builder.VillageHouse(home.Form,home.Finish,finish);  // ↳ Die vorhandenen Fenster, Läden und Rahmen werden in derselben Reihenfolge erzeugt.
+        return builder.Finish();  // ↳ Entwürfe werden nicht in den dauerhaften Modellvorrat aufgenommen.
+    }  // ↳ Ende der instanzweisen Darstellung.
+}  // ↳ Ende der Architektur.
+
+public partial class WorldView  // ↳ Zeigt den Entwurf unmittelbar am Haus in der Spielwelt.
+{  // ↳ Beginn der Vorschau.
+    HouseFinish? finishPreview;  // ↳ Dieser Entwurf gehört ausschließlich zur aktuellen Ansicht.
+    (Vector3 point,float distance,float pitch,float yaw,int? actor,float height,int bed,(Vector3 point,float distance,float pitch,float yaw)? work)? beforeStain;  // ↳ Merkt auch die bisher verfolgte Person und einen laufenden Nahblick.
+    internal Mesh HouseMesh=>((MeshInstance3D)view[valley.Home.Id].model).Mesh;  // ↳ Die Renderprobe liest das tatsächlich aufgestellte Modell.
+    internal void FaceHouse(HouseSide side,bool panelRight){  // ↳ Betrachtet die gewählte Wand von außen.
+        beforeStain??=(Target,Distance,Pitch,Yaw,tracked,facadeHeight,closeBed,beforeWork);  // ↳ Beim Seitenwechsel bleibt der erste Ausgangsblick erhalten.
+        Yaw=(int)side*Mathf.Pi*.5f-Mathf.DegToRad(valley.Home.Degrees)+.17f;  // ↳ Eine leichte Schräge zeigt auch die unberührte Nachbarseite.
+        var offset=Vector3.Right.Rotated(Vector3.Up,Yaw)*(panelRight?1.15f:-1.15f);  // ↳ Die Kamera lässt auf der angedockten Seite Platz für den Inspektor.
+        Focus(Locate(valley.Home)+offset,11.6f);facadeHeight=2.1f;Pitch=.26f;  // ↳ Hält auch auf schmalen Bildschirmen die ganze Wand im Blick.
+    }  // ↳ Ende des Seitenwechsels.
+    internal void ShowStain(HouseFinish? draft){  // ↳ Der Austausch betrifft nur das Netz der eigenen Instanz.
+        finishPreview=draft;  // ↳ Ein zwischenzeitlicher Neuaufbau des Hauses behält den Entwurf.
+        var house=valley.Home;  // ↳ Wählt die echte Hofadresse und damit das richtige ursprüngliche Rot.
+        ((MeshInstance3D)view[house.Id].model).Mesh=Architecture.PaintedHome(valley.AddressOf(house),draft??valley.S.Finish);  // ↳ Alle Anbauten und der Standort bleiben erhalten.
+        if(draft!=null||beforeStain is not {} saved)return;  // ↳ Solange die Ansicht offen ist, bleibt der Blick auf der gewählten Wand.
+        Focus(saved.point,saved.distance);Pitch=saved.pitch;Yaw=saved.yaw;  // ↳ Abbruch und Auftrag führen zum vorigen Ausschnitt zurück.
+        tracked=saved.actor;facadeHeight=saved.height;closeBed=saved.bed;beforeWork=saved.work;beforeStain=null;  // ↳ Stellt auch den vorherigen Verfolgungsmodus wieder her.
+    }  // ↳ Ende der Vorschau.
+}  // ↳ Ende der Weltansicht.
+
+public partial class Hud  // ↳ Nutzt Tastatur, Skalierung und Sperrgründe des Hausinspektors.
+{  // ↳ Beginn der Gestaltungsansicht.
+    StainOffer? stain;  // ↳ Die Vorschau enthält das Angebot, das beim Bestätigen erneut geprüft wird.
+    static readonly HouseSide[] houseSides=[HouseSide.Eingang,HouseSide.Rückseite,HouseSide.Links,HouseSide.Rechts];  // ↳ Zeigt gegenüberliegende Wände paarweise.
+    int? sampledWood;  // ↳ Die Pipette merkt genau einen Farbwert für den aktuellen Besuch am Haus.
+    bool mixWood,stainDirty;  // ↳ Mehrere Reglerbewegungen innerhalb eines Bilds erfordern nur eine neue Darstellung.
+    void SelectWall(HouseSide side){  // ↳ Ein Seitenwechsel übernimmt die bereits bezahlte Farbe dieser Wand.
+        View.FaceHouse(side,panelOrigin.X+194*panelScale>=ScreenSize.X*.5f);  // ↳ Berücksichtigt die aktuelle Lage des Inspektors.
+        if(stain?.Side==side&&stain.Before==V.HomeFinish)return;  // ↳ Erneutes Zentrieren nach dem Zoomen erhält die gewählte Farbe.
+        ChooseStain(side,WoodTone.Gemischt,V.HomeFinish.Sample(side,V.AddressOf(V.Home).Finish));  // ↳ Überträgt keinen unverbindlichen Entwurf auf weitere Flächen.
+    }  // ↳ Ende der Seitenwahl.
+    void ChooseStain(HouseSide side,WoodTone tone,int? rgb=null){  // ↳ Ermittelt Preis und Verbrauch vor der Änderung.
+        stain=V.QuoteStain(V.Home.Id,side,tone,rgb);  // ↳ Kein Abbuchen beim Ausprobieren.
+        stainDirty=true;  // ↳ Zeichnet die neueste Auswahl beim nächsten Bild auch bei fehlendem Geld.
+    }  // ↳ Ende der Farbauswahl.
+    internal bool CloseStain(){  // ↳ Verwirft einen Entwurf beim Abbruch oder Wechsel der Ansicht.
+        if(stain==null)return false;  // ↳ Lässt die übrigen Handgriffe des Hauses unverändert.
+        stain=null;sampledWood=null;mixWood=stainDirty=false;View.ShowStain(null);ClearCursor();return true;  // ↳ Zeigt wieder die gespeicherten Wandfarben.
+    }  // ↳ Ende des Abbruchs.
+    void MixChannel(int shift,int value){  // ↳ Überschreibt genau einen Kanal der aktuellen Mischung.
+        if(stain is not {} current||!mixWood||value is <0 or >255)return;  // ↳ Beachtet nur sichtbare, gültige Eingaben.
+        int rgb=current.Preview.Sample(current.Side,V.AddressOf(V.Home).Finish);  // ↳ Verwendet auch im selben Bild bereits geänderte Kanäle.
+        ChooseStain(current.Side,WoodTone.Gemischt,(rgb&~(255<<shift))|(value<<shift));  // ↳ Der Kern erkennt identische Farbfelder und den ursprünglichen Rotton.
+    }  // ↳ Ende der Mischung.
+    void WoodSample(float x,float y,int rgb){  // ↳ Zeigt im Kontrastmodus unveränderte Pigmentwerte.
+        DrawCircle(new(x,y),10,Botanical.Brass,true,-1,true);  // ↳ Hebt sehr dunkle und sehr helle Töne vom Hintergrund ab.
+        DrawCircle(new(x,y),8,Architecture.BoardTone(rgb),true,-1,true);  // ↳ Verwendet dieselbe Farbe wie das Haus vor der Beleuchtung.
+    }  // ↳ Ende des Farbmusters.
+    void StainColours(StainOffer plan,int variant,int rgb){  // ↳ Farbfelder und Regler bearbeiten nur die ausgewählte Seite.
+        TabButton(Left,303,169,36,"Farbfelder",()=>mixWood=false,!mixWood,size:16,control:"Lasur Farbfelder",advice:"Zeigt die sechs festen Farben des Hauses.");  // ↳ Bewahrt beim Wechsel die laufende Mischung.
+        TabButton(Left+177,303,169,36,"Frei mischen",()=>mixWood=true,mixWood,size:16,control:"Lasur mischen",advice:"Mische Rot, Grün und Blau von 0 bis 255. Rechts kannst du Zahlen eingeben.");  // ↳ Auch mit der Tastatur erreichbar.
+        if(mixWood){  // ↳ Alle drei Farbanteile erlauben sowohl Ziehen als auch eine genaue Zahl.
+            RangeField("lasur.rot","Rot",Left,346,Span,rgb>>16,0,255,n=>MixChannel(16,n));  // ↳ Oberste acht Bit.
+            RangeField("lasur.gruen","Grün",Left,388,Span,(rgb>>8)&255,0,255,n=>MixChannel(8,n));  // ↳ Mittlere acht Bit.
+            RangeField("lasur.blau","Blau",Left,430,Span,rgb&255,0,255,n=>MixChannel(0,n));  // ↳ Unterste acht Bit.
+        }else for(int i=0;i<HouseFinish.Presets.Length;i++){  // ↳ Nennt die voreingestellten Farben zusätzlich zum Farbmuster.
+            var tone=HouseFinish.Presets[i];float x=Left+i%2*177,y=346+i/2*42;  // ↳ Unveränderte Reihenfolge der bisherigen sechs Töne.
+            ChoiceButton(x,y,169,36,tone.ToString(),()=>ChooseStain(plan.Side,tone),plan.Tone==tone,size:16,control:"Lasur "+tone,advice:"Probiere den Farbton am Haus aus. Erst die Bestätigung kostet Geld.");  // ↳ Gleiche Eingabe für Maus und Tastatur.
+            WoodSample(x+20,y+18,HouseFinish.Pigment(variant,tone));  // ↳ Auch das Original gehört zur genauen Hausvariante.
+        }  // ↳ Ende der Palette.
+        int old=plan.Before.Sample(plan.Side,variant);  // ↳ Liest den bezahlten Stand unabhängig von der aktuellen Vorschau.
+        WoodSample(Left+12,486,old);T($"Alt  #{old:X6}",Left+30,486,138,15,Fade);  // ↳ Die bisherige Mischung bleibt nachvollziehbar.
+        WoodSample(Left+188,486,rgb);T($"Neu  #{rgb:X6}",Left+206,486,141,15,Ink);  // ↳ Die Kennung kann ohne Farberkennung verglichen werden.
+        Button(Left,505,169,37,"Pipette",()=>sampledWood=rgb,size:16,control:"Lasur aufnehmen",advice:"Merkt die aktuelle Vorschau ohne Licht und Schatten. Wähle danach eine andere Hausseite und dort Übertragen.");  // ↳ Die Aufnahme selbst verändert keine Wand.
+        Button(Left+177,505,169,37,"Übertragen",()=>ChooseStain(plan.Side,WoodTone.Gemischt,sampledWood),blocked:sampledWood==null?"Nimm mit der Pipette zuerst einen Farbton auf.":null,size:15,control:"Lasur übertragen",  // ↳ Erst ein ausdrücklicher Klick legt die Probe auf die Zielseite.
+            advice:$"Zeigt #{sampledWood:X6} nur als Vorschau auf dieser Wand. Erst Jetzt lasieren erteilt den Auftrag.");  // ↳ Der Preis richtet sich nach der Zielwand.
+        if(sampledWood is {} sample)WoodSample(Left+195,523,sample);  // ↳ Die Pipette zeigt auf einen Blick, welcher Farbton gespeichert ist.
+    }  // ↳ Ende der Farbwahl.
+    void StainPanel(Site home){  // ↳ Die Vorschau bleibt im bestehenden Seitenfenster.
+        var plan=stain!;  // ↳ Nur die Gestaltungsansicht besitzt eine offene Auswahl.
+        if(stainDirty){View.ShowStain(plan.Preview);stainDirty=false;}  // ↳ Erst nach den Eingaben für dieses Bild einmal neu aufbauen.
+        Side("Haus   /   Vorschau","Holz lasieren",630);  // ↳ Das Seitenfenster lässt Platz für die Werkzeugleiste.
+        for(int i=0;i<houseSides.Length;i++){  // ↳ Die vier Ziele sind auch per Tab erreichbar.
+            var side=houseSides[i];  // ↳ Die Aktion bindet immer die sichtbare Seite.
+            ChoiceButton(Left+i%2*177,218+i/2*41,169,35,side.ToString(),()=>SelectWall(side),plan.Side==side,size:16,control:"Hausseite "+side,advice:"Zeigt die bisherige Lasur dieser Wand. Links und rechts gelten beim Blick auf den Eingang.");  // ↳ Kein Auftrag beim Wechsel der Blickrichtung.
+        }  // ↳ Ende der Wandwahl.
+        int variant=V.AddressOf(home).Finish;  // ↳ Das Originalfeld verwendet den tatsächlichen Farbton des Hofs.
+        StainColours(plan,variant,plan.Rgb??HouseFinish.Pigment(variant,plan.Tone));  // ↳ Die Regler zeigen den Grundton und keine Schattenfarbe.
+        var q=V.QuoteStain(home.Id,plan.Side,plan.Tone,plan.Rgb);  // ↳ Prüft die Kasse auch während der Vorschau.
+        var de=CultureInfo.GetCultureInfo("de-DE");  // ↳ Mengen erhalten ein Dezimalkomma und die dazugehörige Einheit.
+        T($"{q.Area.ToString("0.00",de)} m²   ·   {q.Litres.ToString("0.0",de)} l Lasur   ·   {Euro.Show(q.Price)}",Left,565,Span,17,Ink);  // ↳ Nennt Zielfläche, Materialmenge und Gesamtpreis.
+        T($"Kasse   {Euro.Show(F.Money)}",Left,594,Span,17,Green);  // ↳ Beachtet zwischenzeitliche Ausgaben bis zur Vergabe.
+        string? blocked=!q.Ready?q.Reason:q.Before!=plan.Before?"Wähle die Hausseite erneut.":null;  // ↳ Verhindert Aufträge aus einer überholten Ansicht.
+        Hint(blocked??"Der Preis enthält Arbeit und Lasur nur für diese Hausseite.",Left,619,Span,blocked==null?Fade:Rust,16,20);  // ↳ Erklärt den Direktauftrag oder nennt den Fehlbetrag.
+        Button(Left,688,138,41,"Abbrechen",()=>CloseStain(),size:16,control:"Lasur abbrechen",advice:"Schließt die Vorschau und verwirft den Entwurf kostenlos.");  // ↳ Zurück zum selben Haus ohne Kosten.
+        Button(Left+146,688,201,41,"Jetzt lasieren",()=>{  // ↳ Nur dieser Handgriff darf den Dienst beauftragen.
+            if(stain==plan&&App.Act(V.ApplyStain(q),true))CloseStain();  // ↳ Ein Doppelklick oder eine geänderte Auswahl kann nicht zweimal abbuchen.
+        },blocked,primary:true,size:16,control:"Lasur beauftragen",advice:"Bezahlt Arbeit und Lasur für eine Wand. Dein Lager bleibt unverändert.");  // ↳ Die Kosten sind bereits vollständig im Angebot enthalten.
+    }  // ↳ Ende der Vorschau.
+}  // ↳ Ende der Hausgestaltung.

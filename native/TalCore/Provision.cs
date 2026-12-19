@@ -13,6 +13,8 @@ public sealed record SupplyOffer(ReceiptLine[] Lines,decimal Cost,int Grams,int 
     public CargoLeg Leg {get;init;}  // ↳ Definiert die Eigenschaft Leg vom Typ CargoLeg
     public int Yard {get;init;}  // ↳ Definiert die Eigenschaft Yard vom Typ int
     public bool InHall {get;init;}  // ↳ Definiert die Eigenschaft InHall vom Typ bool
+    internal IReadOnlyList<Preorder>? Reservations {get;init;}  // ↳ Die Freigabe gehört nur zu den unveränderlichen Zusagen dieser Vorschau.
+    internal IReadOnlyList<Bought>? Receipts {get;init;}  // ↳ Ein neuer Restbeleg verlangt auch bei gleicher Erstattung eine neue Bestätigung.
     public decimal Reserve {get;init;}  // ↳ Definiert die Eigenschaft Reserve vom Typ decimal
 }  // ↳ Ende von SupplyOffer
 public sealed record HaulEstimate(SupplyLoad[] Loads,int Capacity,int Kg,int Litres,double Metres,double Minutes,string Block);  // ↳ Definiert den Datensatz HaulEstimate
@@ -172,14 +174,25 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var rows=requested.Take(RangeGoods.Count+1).ToList();  // ↳ Initialisiert rows mit eine Liste aus requested.Take(RangeGoods.Count+1)
         if(!BasketValid(rows)||rows.Count==0)return new([],0,0,0,"Wähle Artikel und Menge.");  // ↳ Liefert eine neue Instanz mit ([],0,0,0,"Wähle Artikel und Menge."), falls !BasketValid(rows)||rows.Count==0
         var lines=rows.Select(l=>new ReceiptLine(l.Key,l.Units,ShelfPrice(l.Key,l.Units))).ToArray();  // ↳ Initialisiert lines mit ein Array aus rows.Select(l=>new ReceiptLine(l.Key,l…
-        decimal cost=lines.Sum(l=>l.Price);  // ↳ Initialisiert cost mit die Summe für lines
-        int jars=0;  // ↳ Initialisiert jars mit 0
-        decimal jarCost=0;  // ↳ Initialisiert jarCost mit 0
-        string? reason=PendingPurchase!=null?OpenOrderBlock:null;  // ↳ Initialisiert reason mit je nach PendingPurchase!=null entweder OpenOrderBlock oder null
-        foreach(var l in lines){  // ↳ Verarbeitet jedes l aus lines
-            var key=l.Key;var product=RangeGoods[key];  // ↳ Initialisiert key mit l.Key
-            if(l.Units>(held?InCart(key):0))reason??=SeasonBlock(key) is {Length:>0} off?off:null;  // ↳ Setzt reason nur dann auf SeasonBlock(key) is…, wenn der Wert fehlt, falls l.Units>(held?InCart(key):0)
-            if(OnShelf(key)+(held?InCart(key):0)<l.Units)reason??=$"{product.Name} · nur {OnShelf(key)} am Markt. {RestockNote(key)}".TrimEnd();  // ↳ Setzt reason nur dann auf $"{product.Name} · nur…, wenn der Wert fehlt, falls OnShelf(key)+(held?InCart(key):0)<l…
+        return QuotePurchase(lines,held);  // ↳ Übergibt die aktuellen Regalpreise an dieselbe Prüfung wie die Ausgabe.
+    }  // ↳ Ende der Regalabfrage.
+    SupplyOffer QuotePurchase(ReceiptLine[] lines,bool held,IReadOnlyList<Preorder>? reservations=null){  // ↳ Verwendet die übergebenen Positionspreise einschließlich eventueller früherer Zusagen.
+        decimal cost=0,jarCost=0;int jars=0,grams=0,volume=0;  // ↳ Addiert bereits gerundete Beträge und die tatsächlichen Transportmaße.
+        Dictionary<string,int>? seeds=null;  // ↳ Nur Saatposten brauchen die gemeinsame Grenze für Einzelportionen und Großpackungen.
+        string? reason=PendingPurchase!=null?OpenOrderBlock:null;  // ↳ Eine bestehende Lieferung hat Vorrang vor allen weiteren Sperrgründen.
+        foreach(var l in lines){  // ↳ Prüft jede Position einmal in der gewählten Reihenfolge.
+            var key=l.Key;var product=RangeGoods[key];  // ↳ Nutzt denselben Artikel für Bestand, Platz und Gewicht.
+            cost+=l.Price;grams+=product.Grams*l.Units;volume+=product.Millilitres*l.Units;  // ↳ Ermittelt die Summen auch bei einer gesperrten Vorschau.
+            if(reservations==null){  // ↳ Für Ware an der Ausgabe gelten weder die heutige Saison noch der freie Regalbestand.
+                int cart=held?InCart(key):0;  // ↳ An der Hallenkasse gehört der eigene Wagen zur verfügbaren Menge.
+                if(l.Units>cart)reason??=SeasonBlock(key) is {Length:>0} off?off:null;  // ↳ Bereits eingepackte Ware behält ihre Freigabe.
+                int free=OnShelf(key);  // ↳ Derselbe Regalwert gilt für Prüfung und Rückmeldung.
+                if(free+cart<l.Units)reason??=$"{product.Name} · nur {free} am Markt. {RestockNote(key)}".TrimEnd();  // ↳ Nennt den nächsten Nachschub.
+            }  // ↳ Ende der Regalprüfung.
+            if(product.Kind is SupplyKind.Saatgut or SupplyKind.Großpackungen){  // ↳ Rechnet alle Packungen in die Lagergröße der jeweiligen Kultur um.
+                string crop=SeedOf(key);seeds??=[];  // ↳ Legt die Mengenliste erst bei der ersten Kultur an.
+                seeds[crop]=seeds.GetValueOrDefault(crop)+l.Units*(crop==key?1:6);  // ↳ Einzelportionen und Sechserpackungen teilen dasselbe Saatlager.
+            }  // ↳ Ende der Saatzählung.
             var room=ReceivingSpace(product,jars);  // ↳ Initialisiert room mit ReceivingSpace(product,jars)
             if(l.Units>room.Units)reason??=room.Message;  // ↳ Setzt reason nur dann auf room.Message, wenn der Wert fehlt, falls l.Units>room.Units
             if(product.Kind==SupplyKind.Küche){jars+=l.Units;jarCost+=l.Price;}  // ↳ Führt den Zweig aus, wenn product.Kind==SupplyKind.Küche
@@ -187,13 +200,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                (long)(product.Kind==SupplyKind.Küche?Packs.Bought.GetValueOrDefault(key):InStore(key))+l.Units>100_000_000||  // ↳ Verknüpft die Teilausdrücke mit >
                l.Price<=0)reason??="Bestandsgrenze erreicht.";  // ↳ Verknüpft die Teilausdrücke mit <=
         }  // ↳ Ende von Schleife über lines
-        foreach(var packets in lines.Where(l=>RangeGoods[l.Key].Kind is SupplyKind.Saatgut or SupplyKind.Großpackungen).GroupBy(l=>SeedOf(l.Key)))  // ↳ Verarbeitet jedes packets aus lines.Where(l=>RangeGoods[l.Key].Kind is…
-            if(F.Seeds[packets.Key]+packets.Sum(l=>l.Units*(l.Key==packets.Key?1:6))>100_000_000)reason??="Saatlager voll.";  // ↳ Setzt reason nur dann auf "Saatlager voll.", wenn der Wert fehlt, falls F.Seeds[packets.Key]+packets.Sum(l=>l…
+        if(seeds!=null)foreach(var (crop,units) in seeds)  // ↳ Prüft die gemeinsame Saatmenge nach den Einzelgrenzen wie bisher.
+            if(F.Seeds[crop]+units>100_000_000)reason??="Saatlager voll.";  // ↳ Die erste Sperre bleibt erhalten.
         if(!Euro.Valid(Packs.Paid+jarCost)||!Euro.Valid((S.Retail?.Capital??RetailLedger.InitialCash)+cost)||!Euro.Valid(F.Log.Cost+cost))  // ↳ Setzt reason nur dann auf "Buchungsgrenze erreicht.", wenn der Wert fehlt, falls !Euro.Valid(Packs.Paid+jarCost)||!Euro…
             reason??="Buchungsgrenze erreicht.";  // ↳ Setzt reason nur dann auf "Buchungsgrenze erreicht.", wenn der Wert fehlt
         if(F.Money<cost)reason??=$"Dir fehlen {Euro.Show(cost-F.Money)}.";  // ↳ Setzt reason nur dann auf $"Dir fehlen {Euro.Show(cost-F…, wenn der Wert fehlt, falls F.Money<cost
-        return new(lines,cost,lines.Sum(l=>RangeGoods[l.Key].Grams*l.Units),  // ↳ Liefert eine neue Instanz mit (lines,cost,lines.Sum(l=>RangeGoods[l.Key]…
-            lines.Sum(l=>RangeGoods[l.Key].Millilitres*l.Units),reason??""){InHall=held};  // ↳ Übergibt lines.Sum(l=>RangeGoods[l.Key]…
+        return new(lines,cost,grams,volume,reason??""){InHall=held,Reservations=reservations};  // ↳ Hält bestätigte Vorbestellungen von gewöhnlichen Kassenbelegen getrennt.
     }  // ↳ Ende von QuoteItems
     public Result Checkout(SupplyOffer quote){  // ↳ Definiert Checkout mit Rückgabetyp Result
         if(Player.Jobs.Any(j=>ShelfJob(j.Tool)))return No("Erst die Ware einpacken oder den Regalweg beenden.");  // ↳ Meldet die Ablehnung „Erst die Ware einpacken oder den Regalweg beenden.“, falls Player.Jobs.Any(j=>ShelfJob(j.Tool))
@@ -406,7 +418,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 line.Received<0||line.Received>line.Sold||line.Sold-line.Received!=waiting.GetValueOrDefault(key)||  // ↳ Verknüpft die Teilausdrücke mit <
                 (line.Sold>0?line.Income<=0:line.Income!=0)||line.Income>100_000_000_000m||line.Income!=Euro.Round(line.Income)||  // ↳ Ergänzt die Bedingung !RangeGoods.TryGetValue(key,out var item…
                 line.VillageIncome<0||line.VillageIncome!=Euro.Round(line.VillageIncome)||(line.Village>0)!=(line.VillageIncome>0)||  // ↳ Verknüpft die Teilausdrücke mit <
-                line.Cost!=line.Restocked*Euro.Round(ListPrice(key,1)*.65m))return false;  // ↳ Verknüpft die Teilausdrücke mit !=
+                line.Cost!=line.Restocked*SupplierUnitCost(key))return false;  // ↳ Verknüpft die Teilausdrücke mit !=
             // Takings lie between the list price and the largest quantity discount on the best offer day.
             decimal unit=ListPrice(key,1),least=unit*.90m*(100-MaxReduction)/100;  // ↳ Legt unit, least vom Typ decimal an
             if(line.Income>unit*line.Sold||line.Income<Euro.Round(least*line.Sold)-.01m*line.Sold||  // ↳ Liefert false, falls line.Income>unit*line.Sold||line…

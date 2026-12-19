@@ -119,7 +119,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         foreach(var j in Player.Jobs.Where(j=>j.Tool=="hoe"))  // ↳ Verarbeitet jedes j aus Player.Jobs.Where(j=>j.Tool=="hoe")
             blocked.UnionWith(j.BedSite(0).Cells());  // ↳ Ruft blocked.UnionWith mit j.BedSite(0).Cells() auf
         var owned=S.Land.Where(p=>p.Owner==0).Select(p=>p.Key).ToHashSet();  // ↳ Initialisiert owned mit S.Land.Where(p=>p.Owner==0).Select(p=>p…
-        bool other=Player.Jobs.Any(j=>GardenWork(j.Tool)||j.Tool is "cook" or "jar" or "plant" or "earth"||j.Tool.StartsWith("hen_",StringComparison.Ordinal));  // ↳ Initialisiert other mit ob es einen Treffer in Player.Jobs gibt
+        bool other=ExclusiveVisit(Player.Jobs);  // ↳ Dieselbe Sperre gilt für Einzelbeete und gezeichnete Reihen.
         var origin=Home.Door;  // ↳ Initialisiert origin mit Home.Door
         string why="";  // ↳ Initialisiert why mit ""
         foreach(var p in cells.Distinct()){  // ↳ Verarbeitet jedes p aus cells.Distinct()

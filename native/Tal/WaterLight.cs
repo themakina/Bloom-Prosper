@@ -121,7 +121,7 @@ internal sealed class GardenReflection  // ↳ Definiert die Klasse GardenReflec
     }  // ↳ Ende von Clear
     static int Cell(float p)=>Mathf.FloorToInt((p+36)*Density);  // ↳ Cell liefert Mathf.FloorToInt((p+36)*Density)
     internal float TopAt(Vector3 at)=>heights[(Cell(at.Z)*Side+Cell(at.X))*4+3]*20f/255-4;  // ↳ TopAt liefert heights[(Cell(at.Z)*Side+Cell(at.X))*4+3…
-    public void Update(Valley v,Dictionary<int,(Node3D model,string state)> view)  // ↳ Definiert die Aktion Update
+    public void Update<TState>(Valley v,Dictionary<int,(Node3D model,TState state)> view)  // ↳ Liest für Spiegelungen nur die aktuellen Modellknoten.
     {  // ↳ Beginn von Update
         next.Clear();  // ↳ Leert next
         foreach(var site in v.S.Sites){  // ↳ Verarbeitet jedes site aus v.S.Sites

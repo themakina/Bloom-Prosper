@@ -90,8 +90,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return proposal with{Block=FitsProject(Manifest(proposal))};  // ↳ Liefert eine Kopie von proposal mit angepassten Werten
     }  // ↳ Ende von QuoteTransfer
 
+    static bool SameDocuments<T>(IReadOnlyList<T>? a,IReadOnlyList<T>? b) where T:class=>  // ↳ Eine erneut aufgegebene Bestellung kann denselben Preis und dieselbe Menge haben.
+        ReferenceEquals(a,b)||a!=null&&b!=null&&a.SequenceEqual(b,ReferenceEqualityComparer.Instance);  // ↳ Vergleicht die tatsächlichen Belege. Nach dem Laden entsteht eine neue Vorschau.
     static bool SameManifest(SupplyOffer a,SupplyOffer b)=>a.Block==""&&b.Block==""&&a.Yard==b.Yard&&  // ↳ SameManifest liefert a.Block==""&&b.Block==""&&a.Yard==b.Yard&&…
         a.Leg==b.Leg&&a.InHall==b.InHall&&a.Reserve==b.Reserve&&a.Cost==b.Cost&&a.Grams==b.Grams&&a.Millilitres==b.Millilitres&&  // ↳ Verknüpft die Teilausdrücke mit ==
+        SameDocuments(a.Reservations,b.Reservations)&&SameDocuments(a.Receipts,b.Receipts)&&  // ↳ Sperrt auch den Wechsel zwischen gleich teurem Hallenkauf und Abholung.
         a.Lines!=null&&a.Lines.SequenceEqual(b.Lines);  // ↳ Verknüpft die Teilausdrücke mit !=
     public Result MoveParts(SupplyOffer proposal,bool staff=false,bool repeat=true,bool nextOnly=false){  // ↳ Definiert MoveParts mit Rückgabetyp Result
         if(proposal==null||proposal.Leg is not (CargoLeg.FromHome or CargoLeg.ToHome))return No("Lieferschein prüfen.");  // ↳ Meldet die Ablehnung „Lieferschein prüfen.“, falls proposal==null||proposal.Leg is not…

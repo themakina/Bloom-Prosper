@@ -148,6 +148,9 @@
 070|Kern|native/TalCore|Workshop
 033|Kern|native/TalCore|Zone
 014|Kerntest|native/TalTests|BearingTests PlacementTests
+035 065 063|Kern|native/TalCore|Floristry
+035 065 063|Kerntest|native/TalTests|FloristryTests
+035 065 063|Client|native/Tal|FloristryWindow
 035 036|Kerntest|native/TalTests|BotanyTests
 090 094 111|Kerntest|native/TalTests|ChronicleTests ShowTests
 004|Kerntest|native/TalTests|ClockTests

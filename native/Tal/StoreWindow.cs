@@ -314,6 +314,28 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         },true,ready.Block=="",size:18,control:"Vorbestellung bezahlen",  // ↳ Ende von anonyme Funktion
             advice:!any?"Noch liegt keine Vorbestellung an der Ausgabe. Das Postfach meldet die Ankunft.":ready.Block!=""?ready.Block:"Du bezahlst jetzt. Danach startest du hier die Abholung.");  // ↳ Übergibt !any?"Noch liegt keine Vorbestellung an…
     }  // ↳ Ende von PreorderPanel
+    internal (string State,string Detail) ShelfOption(ShelfPlan plan){  // ↳ Stellt die Ausgabe der regulären Regalprognose gegenüber, ohne Bestände zusammenzuzählen.
+        string key=plan.Key;int wanted=plan.Wanted;  // ↳ Bezieht den Vergleich auf die ausgewählte Packung.
+        if(deliverySite!=0)return ("Baustellenlieferung","Vorbestellungen sind nur für die Abholung am Fachmarkt möglich.");  // ↳ Bietet bei Direktlieferungen keine Abholung als Bauauftrag an.
+        string Saving(int units,decimal price){  // ↳ Vergleicht dieselbe Stückzahl inklusive Mengenstaffel.
+            decimal difference=V.ListPrice(key,units)-price;  // ↳ Der Listenpreis ist keine Zusage für einen späteren Kauf.
+            return difference>0?$" · {Euro.Show(difference)} unter Listenpreis":"";  // ↳ Nennt den tatsächlichen Vorteil ohne weiteren Rabatt.
+        }  // ↳ Ende des Preisvergleichs.
+        if(V.PreorderOf(key) is {} p){  // ↳ Bezahlte oder verfallene Vorbestellungen verschwinden aus dieser Abfrage.
+            string when=p.Ready?$"abholbereit bis Tag {p.Until}":$"Lieferung für Tag {p.Due} geplant";  // ↳ Berücksichtigt den tatsächlichen Termin einschließlich Verschiebungen.
+            string rest=p.Units==wanted?"Deckt die Wunschmenge":p.Units<wanted?$"Zur Wunschmenge fehlen {wanted-p.Units} Stück":$"{p.Units-wanted} Stück mehr als gewünscht";  // ↳ Vergleicht nur mit der zugesagten Menge.
+            return ($"Vorbestellt · {p.Units} Stück · {Euro.Show(p.Price)} bei Abholung · {when}",rest+Saving(p.Units,p.Price));  // ↳ Der bestätigte Betrag gilt auch nach Ende des Angebots.
+        }  // ↳ Ende der Lieferzusage.
+        if(V.PendingPurchase is {FromShop:true} order&&order.Lines.Find(l=>l.Key==key) is {} line){  // ↳ Ein bezahlter Posten wird nicht erneut als offene Vorbestellung angeboten.
+            var stock=DockAmounts(order,line);  // ↳ Liest dieselben Belegabschnitte wie die Warenausgabe.
+            return ($"Bezahlt · {line.Units} Stück · {Euro.Show(line.Price)}",$"{stock.Ready} bereit · {stock.Moving} unterwegs · {stock.Done} entladen");  // ↳ Trennt die Abholung vom regulären Nachschub.
+        }  // ↳ Ende der bezahlten Bestellung.
+        if(wanted<=plan.Available)return ("Menge heute im Regal verfügbar","Vorbestellen kannst du nur Mengen über dem heutigen Regalbestand.");  // ↳ Die Regalware ist noch nicht reserviert.
+        var request=V.QuotePreorder(key,wanted);  // ↳ Nutzt dieselben Grenzen, Rabatte und Lieferzeiten wie der Artikel.
+        if(request.Block!="")return ("Vorbestellung nicht möglich",request.Block);  // ↳ Übernimmt den echten Sperrgrund.
+        return ($"Unverbindliche Anfrage · {request.Units} Stück · {Euro.Show(request.Price)} bei Abholung · geplant für Tag {request.Day}",  // ↳ Nennt den Preis für die ganze Wunschmenge.
+            "Zum Vorbestellen zurück zum Artikel"+Saving(request.Units,request.Price));  // ↳ Erst die ausdrückliche Bestätigung bindet den Preis.
+    }  // ↳ Ende des Bezugsvergleichs.
     void ShelfDetails(){  // ↳ Vergleicht den gewählten Artikel mit dem bereits laufenden und noch geplanten Nachschub.
         var item=Valley.RangeGoods[product];  // ↳ Verwendet die Auswahl aus dem Katalog auch bei einer noch nicht übernommenen Menge.
         var plan=V.PlanShelf(product,storeQty);ShownShelf=plan;  // ↳ Liest den aktuellen Stand neu, ohne eine Einkaufsliste zu schreiben.
@@ -339,17 +361,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string status=d.Next==0?"":!plan.NextInSeason?" Am Liefertag außerhalb der Saison.":  // ↳ Eine Anlieferung allein löst keine Saisonfreigabe aus.
             plan.Shortfall==1?" Nach der ersten Lieferung fehlt ein Stück.":plan.Shortfall>1?$" Nach der ersten Lieferung fehlen {plan.Shortfall} Stück.":  // ↳ Benennt die Restlücke nach dem ersten Termin.
             plan.Wanted>plan.Available?" Mit dem ersten Nachschub würde die Menge reichen.":"";  // ↳ Bereits vorhandene Mengen brauchen keine Lieferzusage.
-        T($"Gewünscht {plan.Wanted} Stück · heute im Verkauf {plan.Available}.{status}",127,557,894,16,Ink);  // ↳ Vergleicht die ausgewählte Menge statt einer möglicherweise abweichenden Liste.
+        T($"Wunsch {plan.Wanted} · heute kaufbar {plan.Available}.{status}",127,557,894,16,Ink);  // ↳ Vergleicht die ausgewählte Menge statt einer möglicherweise abweichenden Liste.
         string reason=d.Gap is {} gap&&d.Next>gap.Until?$"Engpass bis Tag {gap.Until}. ":d.Snow?"Schnee kann die Lieferung verzögern. ":"";  // ↳ Nennt angekündigte Verzögerungen aus der Lieferplanung.
         string offer=plan.OfferEnds?$"Das heutige Angebot endet an Tag {plan.OfferUntil} vor der Lieferung.":  // ↳ Warnt vor dem Ablauf eines für diesen Artikel geltenden Nachlasses.
             !plan.InSeason?V.SeasonBlock(product):V.OfferNote(product);  // ↳ Erklärt gegebenenfalls den heutigen Sortimentswechsel oder das Angebotsende.
         Hint(reason+offer,127,594,894,plan.OfferEnds||!plan.InSeason||reason!=""?Rust:Green,16,20);  // ↳ Hält Angebotsdatum und Lieferdatum getrennt.
-        string note=S.Retail==null?"Dorfbesuche starten etwa mit dem Speichern der Einkaufsliste.":  // ↳ Macht auch für alte Höfe ohne Händlerbuch den Beginn des Marktbetriebs sichtbar.
-            "Erst nach dem Bezahlen bestellt der Markt die Ware in den Körben nach.";  // ↳ Erklärt vorübergehend gebundene Ware ohne Kauf.
-        string way=V.PreorderOf(product)!=null?"Deine Vorbestellung läuft getrennt über die Ausgabe.":  // ↳ Hält den persönlichen Auftrag vom Regalbestand getrennt.
-            deliverySite==0&&V.PendingPurchase==null&&plan.Wanted>plan.Available&&Valley.PreorderLimit(item)>0?  // ↳ Weist nur bei fehlender Regalmenge und geeigneter Artikelart auf den bestehenden Weg hin.
-            "Prüfe am Artikel, ob du die gewünschte Menge vorbestellen kannst.":"Vorbestellungen laufen getrennt über die Ausgabe.";  // ↳ Überlässt die Freigabe den tatsächlichen Vorbestellregeln.
-        Hint(note+" Die Vorschau gilt ohne weitere Käufe oder Rückgaben und reserviert nichts. "+way,127,653,894,Fade,16,21);  // ↳ Ordnet mögliche Bestandsänderungen und getrennte Vorbestellungen ein.
+        var option=ShelfOption(plan);  // ↳ Die Warenausgabe bleibt vom Nachschub ins Regal getrennt.
+        T(option.State,127,640,894,16,Ink);  // ↳ Kennzeichnet Anfrage, Zusage, Sperre oder bereits bezahlte Ware.
+        T(option.Detail,127,670,894,16,Green);  // ↳ Zeigt Vergleich oder Restmenge in einer eigenen Zeile.
+        string note=S.Retail==null?"Dorfbesuche starten etwa mit dem Speichern der Einkaufsliste.":  // ↳ Erklärt den bisher unbenutzten Fachmarkt.
+            "Ware in Körben wird erst nach Bezahlung nachbestellt.";  // ↳ Stellt den Unterschied zwischen Warenkorb und Nachbestellung klar.
+        Hint(note+" Vorschau ohne weitere Käufe oder Rückgaben. Keine Reservierung.",127,700,894,Fade,14,21);  // ↳ Nur die Vorschau ist unverbindlich.
         LinkButton(125,741,325,42,"Zurück zum Artikel",()=>supplyBoard=false);  // ↳ Erhält Artikel, Wunschmenge, Liste und Filter beim Rückweg.
         T(d.Supplier.Name,470,762,534,17,Fade,false,false,true);  // ↳ Nennt den zuständigen Lieferanten des ausgewählten Artikels.
     }  // ↳ Ende der Artikeldetails.

@@ -42,9 +42,14 @@ public sealed class SupplyDeal  // ↳ Definiert die Klasse SupplyDeal
     public decimal Price,Penalty,Bonus;  // ↳ Legt Price, Penalty, Bonus vom Typ decimal an
 }  // ↳ Ende von SupplyDeal
 
+public readonly record struct DealEvening(int Stock,int Growing,int Required){  // ↳ Zeigt allein die vor dieser Abholung noch verfügbaren Mengen und ihr eigenes Soll.
+    public int Missing=>Math.Max(0,Required-Stock-Growing);  // ↳ Frühere Fehlmengen erhöhen den Bedarf dieses Abends nicht.
+    public int ExpectedPickup=>Missing==0?Required:0;  // ↳ Die Vorschau plant ausschließlich volle Abholungen ein und bucht nichts.
+}  // ↳ Ende der einzelnen Abendprognose.
+
 // BP-066.06 · Bis zum jeweiligen Abend zählen bereits zugeordnete Mengen und die noch haltbaren Reste.
 // Die nächste Ernte ist eine Schätzung bei sofortiger Ernte am Reifetag, keine Reservierung.
-public sealed record DealWeek(int Week,int Day,int Stock,int Growing,int Required){  // ↳ Trennt Hausbestand und erwartete Ernte für jede einzelne Frist.
+public sealed record DealWeek(int Week,int Day,int Stock,int Growing,int Required,DealEvening Evening){  // ↳ Trennt Hausbestand und erwartete Ernte für jede einzelne Frist.
     public int Expiring {get;init;}  // ↳ Ungenutzte Stücke, die seit der vorigen offenen Frist vor diesem Abholabend ablaufen.
     public int NightRisk {get;init;}  // ↳ Gemeinsame Risikomenge für die heutige Nacht, jedes Stück höchstens einmal.
     public int FrostRisk {get;init;}  // ↳ Differenz bei ausreichendem Wasser und alleiniger Wirkung des angekündigten Frostes.
@@ -92,15 +97,19 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return n;  // ↳ Liefert n
     }  // ↳ Ende von DealStock
     // What the beds with this crop yield by the given day in the grade or better.
-    public int DealGrowing(string k,int grade,int until)=>  // ↳ DealGrowing liefert die Summe für F.Tiles.Where(t=>t.Bed&&t.Crop==k&&RipeDay…
-        F.Tiles.Where(t=>t.Bed&&t.Crop==k&&RipeDay(t)<=until&&Game.Grade(t)>=grade).Sum(t=>Game.HarvestUnits(t));  // ↳ Ruft Sum auf
+    public int DealGrowing(string k,int grade,int until)=>  // ↳ Die Ernteauskunft verwendet dieselben Beete wie die Fristen und der heutige Arbeitsweg.
+        DealBeds(k).Where(t=>RipeDay(t)<=until&&Game.Grade(t)>=grade).Sum(t=>Game.HarvestUnits(t));  // ↳ Nur rechtzeitige Reife und passende Güte zählen.
+    HashSet<int> BedsWithoutProduce()=>Player.Jobs.Where(j=>j.Tool is "save_seed" or "uproot").Select(j=>j.Id).ToHashSet();  // ↳ Saatgewinnung und Räumung erzeugen keine Frischware.
+    IEnumerable<Tile> DealBeds(string k){  // ↳ Auch bei mehreren Fristen wird jede Kultur nur einmal geprüft.
+        var excluded=BedsWithoutProduce();  // ↳ Abbruch und Laden wirken beim nächsten Blick auf den Plan.
+        return F.Tiles.Where(t=>t.Bed&&t.Crop==k&&!excluded.Contains(t.Id));  // ↳ Laufende Ernteaufträge behalten ihre erwartete Frischware.
+    }  // ↳ Ende der Beetauswahl für den Vertrag.
 
     internal readonly record struct DealSupply(int From,int Until,int Grade,int Units,bool Harvest=false,bool Dry=false,int FrostLoss=0,int? FrostGrade=null);  // ↳ Beschreibt das nutzbare Zeitfenster einer Charge oder einer erwarteten Ernte.
     IEnumerable<DealSupply> DealSources(string k){  // ↳ Liest ausschließlich die für das Angebot gewählte Ware.
         foreach(var lot in S.Lots.Where(l=>l.K==k).OrderBy(l=>l.Id))  // ↳ Ordnet gleichwertige Lose wie bei der Abholung nach Kennung.
             if(FreeForSale(lot) is >0 and var n)yield return new(F.Day,lot.Until,lot.Q,n);  // ↳ Lässt auch die für Imbiss oder Küche vorgemerkte Güte aus der Fristvorschau heraus.
-        foreach(var bed in F.Tiles.Where(t=>t.Bed&&t.Crop==k)){  // ↳ Jedes Beet kann höchstens die nächste Pflückrunde beitragen.
-            if(Player.Jobs.Any(j=>j.Id==bed.Id&&j.Tool=="save_seed"))continue;  // ↳ Eine für Saatgut verplante Ernte steht nicht zum Verkauf bereit.
+        foreach(var bed in DealBeds(k)){  // ↳ Jedes freie Beet kann höchstens die nächste Pflückrunde beitragen.
             int day=RipeDay(bed);  // ↳ Nimmt die früheste Reife ohne zusätzliche Ausfälle an.
             int grade=Game.Grade(bed),units=Game.HarvestUnits(bed);  // ↳ Die Ausgangslage enthält alle bereits eingetretenen Schäden.
             var source=new DealSupply(day,day+ShelfLife(k)-1,grade,units,true,!bed.Ready&&!Game.Wet(bed));  // ↳ Erwartete Haltbarkeit ab der ersten möglichen Ernte.
@@ -124,8 +133,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         double left=1440-F.Minutes;  // ↳ Die automatische Abholung geschieht beim Abschluss des Tages.
         DealTrip Open(string reason)=>new(need,left,null,reason);  // ↳ Eine unklare Route ist kein feststehender Ausfall.
         int carried=S.Lots.Where(l=>Carried(l.Id)&&l.K==d.K&&l.Q>=d.Grade).Sum(l=>l.N);  // ↳ Berücksichtigt den bereits gepflückten Teil auf dem Rückweg genau einmal.
-        var beds=F.Tiles.Where(t=>t.Bed&&t.Ready&&t.Crop==d.K&&Game.Grade(t)>=d.Grade&&  // ↳ Heute zählen nur reife Beete in passender Güte.
-            !Player.Jobs.Any(j=>j.Id==t.Id&&j.Tool is "save_seed" or "uproot")).OrderBy(t=>t.Id).ToArray();  // ↳ Plant keine anderweitig gebundene Ernte ein.
+        var beds=DealBeds(d.K).Where(t=>t.Ready&&Game.Grade(t)>=d.Grade).OrderBy(t=>t.Id).ToArray();  // ↳ Heute zählen nur freie, reife Beete in passender Güte.
         if(carried+beds.Sum(t=>Game.HarvestUnits(t))<need)return null;  // ↳ Eine echte Mengenlücke erklärt bereits der Fristenplan.
         IReadOnlyList<GardenStop>? stops;  // ↳ Nutzt dieselbe Berechnung wie Arbeitskarte und Morgenrunde.
         if(Player.Jobs.Count>0){  // ↳ Für eine laufende Ernte gilt deren Reihenfolge und der verbleibende Weg.
@@ -179,12 +187,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             int expiring=lots.Where(l=>l.Until<day&&(i==0||l.Until>=day-schedule.Every)).Sum(l=>l.Units);  // ↳ Am letzten haltbaren Abend kann das Dorf noch abholen, danach zählt nur der ungenutzte Rest.
             var ready=lots.Where(l=>l.From<=day&&day<=l.Until);  // ↳ Spätere Ernten und ungenutzte verdorbene Reste zählen nicht.
             int stock=ready.Where(l=>!l.Harvest).Sum(l=>l.Units),growing=ready.Where(l=>l.Harvest).Sum(l=>l.Units);  // ↳ Ermittelt die noch nicht zugeteilten Stücke.
-            if(supplied!=null)supplied[i]=Math.Min(units,stock+growing);  // ↳ Trennt die heute deckbare Menge von früheren Fehlmengen und Überschuss.
+            var evening=new DealEvening(stock,growing,units);  // ↳ Noch haltbare Reste sind vor der Abholung frei, bereits gelieferte Ware fehlt hier.
+            if(supplied!=null)supplied[i]=units-evening.Missing;  // ↳ Trennt die heute deckbare Menge von früheren Fehlmengen und Überschuss.
             int dry=ready.Where(l=>l.Harvest&&l.Dry&&l.From==day).Sum(l=>l.Units);  // ↳ Nur bei Reife genau am Abholtag kostet die heutige Wachstumspause den Termin.
             int risk=Math.Max(0,dry-Math.Max(0,stock+growing-units));  // ↳ Sonst nutzbarer Überschuss fängt den möglichen Ausfall auf.
-            weeks[i]=new(closed+i+1,day,stored+stock,harvested+growing,(i+1)*units){WaterRisk=risk,NightRisk=risk,Expiring=expiring};  // ↳ Behält die ursprüngliche Terminnummer bei, summiert aber nur den noch offenen Bedarf.
-            if(stock+growing<units)continue;  // ↳ Wie bei der echten Abholung wird eine unvollständige Lieferung nicht entnommen.
-            int left=units;  // ↳ Ordnet nur den Bedarf dieser Abholung zu.
+            weeks[i]=new(closed+i+1,day,stored+stock,harvested+growing,(i+1)*units,evening){WaterRisk=risk,NightRisk=risk,Expiring=expiring};  // ↳ Behält die ursprüngliche Terminnummer bei, summiert aber nur den noch offenen Bedarf.
+            int left=evening.ExpectedPickup;  // ↳ Nur die in der Abendansicht erwartete Abholung mindert die verfügbaren Reste.
             for(int j=0;j<lots.Length&&left>0;j++){  // ↳ Teilt auch größere Chargen über mehrere Abende auf.
                 var lot=lots[j];  // ↳ Arbeitet ausschließlich auf der lokalen Kopie.
                 if(lot.From>day||lot.Until<day)continue;  // ↳ Überspringt noch unreife oder nicht mehr haltbare Stücke.

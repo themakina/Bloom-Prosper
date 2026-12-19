@@ -62,7 +62,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             int held=InCart(key);  // ↳ Initialisiert held mit InCart(key)
             decimal booked=held==0?0:ShelfPrice(key,held);  // ↳ Initialisiert booked mit je nach held==0 entweder 0 oder ShelfPrice(key…
             // Price the entire line again at each tier, including the packs already held.
-            while(count>0&&ShelfPrice(key,held+count)-booked>remaining)count--;  // ↳ Wiederholt den Block, solange count>0&&ShelfPrice(key,held+count…
+            decimal increment=0;  // ↳ Behält nur den Aufpreis der aktuellen Auswahl, keine Preise über diese Vorschau hinaus.
+            while(count>0){  // ↳ Prüft die vollständige Menge einschließlich bereits eingepackter Ware.
+                increment=ShelfPrice(key,held+count)-booked;  // ↳ Der Mengenrabatt kann sich durch eine weitere Packung ändern.
+                if(increment<=remaining)break;  // ↳ Genau dieser Betrag wird anschließend vom verfügbaren Budget abgezogen.
+                count--;  // ↳ Prüft die nächstkleinere Menge.
+            }  // ↳ Ende der Budgetprüfung.
             if(count<missing){  // ↳ Führt den Zweig aus, wenn count<missing
                 var (reason,message)=picks.Count>=WorkLimit-1?(ShoppingBarrier.Queue,"Weitere Regale in der nächsten Runde."):  // ↳ Setzt var (reason,message) auf je nach picks.Count>=WorkLimit-1 entweder (ShoppingBarrier… oder count<available?…
                     count<available?(ShoppingBarrier.Budget,$"Budget reicht hier für {count} weitere."):  // ↳ Verknüpft die Teilausdrücke mit <
@@ -75,7 +80,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 if(shortage=="")shortage=p.Name+" · "+message;  // ↳ Setzt shortage auf p.Name+" · "+message, falls shortage==""
             }  // ↳ Ende von Bedingung count<missing
             if(count<=0)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls count<=0
-            remaining-=ShelfPrice(key,held+count)-booked;  // ↳ Zieht ShelfPrice(key,held+count… von remaining ab
+            remaining-=increment;  // ↳ Verwendet den gerade geprüften Aufpreis ohne erneute Preisabfrage.
             grams-=count*p.Grams;ml-=count*p.Millilitres;  // ↳ Zieht count*p.Grams von grams ab
             if(p.Kind==SupplyKind.Küche)jars+=count;  // ↳ Ergänzt jars um count, falls p.Kind==SupplyKind.Küche
             picks.Add(new(key,count));  // ↳ Ergänzt new(key,count) in picks

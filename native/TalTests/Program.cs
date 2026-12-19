@@ -1,4 +1,5 @@
 using Tal;  // ↳ Importiert Tal
+if(args is ["--lasur"]){HouseFinishTests.Run();return;}  // ↳ Prüft die Holzlasur getrennt von den übrigen Bauaufträgen.
 if(args is ["--freibau"]){PlacementTests.Run();return;}  // ↳ Startet den gezielten Grenztest für Baukanten und präzise Wegenden.
 if(args is ["--gartenform"]){ShapeTests.FreeBeds();HabitatTests.CutTests();return;}  // ↳ Führt den Zweig aus, wenn args is ["--gartenform"]
 if(args.Contains("--regen")){GardenAdviceTests.Run().GetAwaiter().GetResult();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--regen")
@@ -15,7 +16,8 @@ if(args is ["--logik-grosshof",..var farmRest]){var (farmNotes,farmSummary)=Logi
 if(args is ["--logik-personal",..var crewRest]){LogicAudit.Run(crewRest.Length>0?int.Parse(crewRest[0]):4,crewRest.Length>1?int.Parse(crewRest[1]):1000,crewRest.Length>2?uint.Parse(crewRest[2]):1,true,3);return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-personal",..var…
 if(args is ["--logik-alt",..var oldRest]){var (oldNotes,oldSummary)=LogicAudit.Legacy(oldRest.Length>0?int.Parse(oldRest[0]):150);foreach(var n in oldNotes)Console.WriteLine("BEFUND "+n);Console.WriteLine(oldSummary);return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-alt",..var oldRest]
 if(args is ["--logik-versicherung"]){var n=LogicAudit.Insured();Console.WriteLine(n);return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-versicherung"]
-if(args is ["--preisschutz"]){PriceGuard.Report();return;}  // ↳ Prüft die zehn Preisvorgänge aus Szenario I mit Einzelbefunden.
+if(args is ["--floristik"]){FloristryTests.Run();VaseTests.Run();return;}
+if(args is ["--preisschutz"]){PriceGuard.Report();HouseFinishTests.Run();FloristryTests.Run();VaseTests.Run();return;}  // ↳ Prüft die zehn Preisvorgänge aus Szenario I mit Einzelbefunden.
 if(args is ["--logik-kurz"]){LogicAudit.Check();return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-kurz"]
 if(args is ["--logik",..var logikRest]){LogicAudit.Run(logikRest.Length>0?int.Parse(logikRest[0]):6,logikRest.Length>1?int.Parse(logikRest[1]):600,logikRest.Length>2?uint.Parse(logikRest[2]):1);return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik",..var logikRest]
 if(args.Contains("--habitat")){HabitatTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--habitat")
@@ -71,6 +73,7 @@ PrecisionTests.Run();  // ↳ Ruft PrecisionTests.Run auf
 DecimalTests.Run();  // ↳ Ruft DecimalTests.Run auf
 FinanceTests.Run();  // ↳ Ruft FinanceTests.Run auf
 EnterpriseTests.Run();  // ↳ Ruft EnterpriseTests.Run auf
+HouseFinishTests.Run();  // ↳ Sichert die Auswahl und Abrechnung der Holzlasur auch im Gesamtlauf.
 UpkeepTests.Run();  // ↳ Ruft UpkeepTests.Run auf
 DealTests.Run();  // ↳ Ruft DealTests.Run auf
 GuideTests.Run();  // ↳ Ruft GuideTests.Run auf
@@ -139,4 +142,6 @@ OverviewTests.Run();  // ↳ Ruft OverviewTests.Run auf
 RuleTests.Run();  // ↳ Ruft RuleTests.Run auf
 CauseTests.Run();  // ↳ Ruft CauseTests.Run auf
 LogicAudit.Check();  // ↳ Prüft
+FloristryTests.Run();
+VaseTests.Run();
 PriceGuard.Check();  // ↳ Lässt den Kernlauf bei schweren Befunden der Preisprüfung scheitern.

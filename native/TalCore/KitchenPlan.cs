@@ -40,6 +40,6 @@ public sealed partial class Valley  // ↳ Erweitert den Hof um die gemeinsame P
             rows.Add(new(wish,Array.AsReadOnly(ids),good.Count-ids.Length,missing,rows.Count>=slots,day));  // ↳ Die Reihenfolge am Herd legt den frühesten Abholtag fest.
         }  // ↳ Ende von CompareBatches
         decimal water=PotWater*rows.Count;  // ↳ Jeder Ansatz benötigt die reguläre Wassermenge.
-        return new(rows.AsReadOnly(),slots,total,Math.Max(0,total-F.Money),water,Math.Max(0,water-S.Water.Can-S.Water.Well),Player.Jobs.Count>0||Player.Next!=null);  // ↳ Verwendet dieselben Reserven und Bindungen wie die Einzelprüfung, ohne etwas zu buchen.
+        return new(rows.AsReadOnly(),slots,total,Math.Max(0,total-F.Money),water,Math.Max(0,water-S.Water.Can-S.Water.Well),Player.Jobs.Count>0||Player.Next!=null||CanHolder!=null);  // ↳ Die Personalreservierung verhindert auch den Start eines weiteren Ansatzes.
     }  // ↳ Ende von CompareBatches
 }  // ↳ Ende von CompareBatches

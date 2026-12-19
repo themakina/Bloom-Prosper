@@ -127,6 +127,8 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         VillageDays();  // ↳ Ruft VillageDays auf
         Deliveries();  // ↳ Ruft Deliveries auf
         Offers();  // ↳ Ruft Offers auf
+        SupplierPrices();  // ↳ Prüft den Lieferantenpreis je Stück über das vollständige Sortiment.
+        RepeatRequests();  // ↳ Sperrt veraltete Freigaben bei identischen Beträgen.
         Preorders();  // ↳ Ruft Preorders auf
         Returns();  // ↳ Ruft Returns auf
         MixedBasket();  // ↳ Ruft MixedBasket auf
@@ -1015,6 +1017,46 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Console.WriteLine($"OK ANGEBOTE · {windows} Angebotsfenster in sechs Kalendern, Saisonschluss von Baumschule und Staudengärtnerei · {percent} % auf Kompost von Tag {deal15.From} bis {deal15.Until}, alter Preis an der Kasse abgewiesen, Beleg nach dem Angebot gültig · Mengenrabatt und {seedDays.Percent} % auf Saat an der Kasse · {village.S.People[visit.Who].Name} zahlt den Angebotspreis · an Tag {meet} gilt {sale.Percent} % Saisonschluss vor {small.Percent} % Angebot");  // ↳ Gibt $"OK ANGEBOTE · {windows}… aus
     }  // ↳ Ende von Offers
     // BP-065.22 · A pre-order brings more than the rack holds. It waits at the dispatch counter and is paid on collection.
+    static void SupplierPrices(){  // ↳ Prüft alle Stückpreise unabhängig von der gemeinsamen Lieferantenfunktion.
+        var v=Valley.Create(263);var before=ValleyStore.Encode(v);  // ↳ Die Preisprüfung bleibt eine Abfrage.
+        int edges=0,different=0;  // ↳ Zählt halbe Cent und Unterschiede zur Rundung nach der Multiplikation.
+        foreach(var item in Valley.RangeGoods.Values){  // ↳ Schließt Werkzeuge, Pflanzen und jede Packungsgröße ein.
+            decimal raw=v.ListPrice(item.Key,1)*65/100;  // ↳ Nutzt den Listenpreis des einzelnen Artikels ohne Tagesaktion.
+            decimal expected=decimal.Round(raw,2,MidpointRounding.AwayFromZero);  // ↳ Rechnet die Rundung für die Gegenprobe selbst aus.
+            Check(v.SupplierUnitCost(item.Key)==expected,"Lieferantenpreis "+item.Key);  // ↳ Prüft den centgenauen Stückpreis.
+            if(raw*100%1==.5m)edges++;  // ↳ Die Rundungsgrenze muss im Sortiment tatsächlich vorkommen.
+            if(item.Shelf>=2&&2*expected!=decimal.Round(2*raw,2,MidpointRounding.AwayFromZero))different++;  // ↳ Belegt die Bedeutung der Reihenfolge.
+        }  // ↳ Ende des Artikelvergleichs.
+        Check(edges>0&&different>0&&before.SequenceEqual(ValleyStore.Encode(v)),"Lieferantenprüfung ohne Buchung");  // ↳ Der Vergleich darf keinen Fachmarkt aktivieren.
+        Console.WriteLine($"OK LIEFERANTENPREIS · {Valley.RangeGoods.Count} Artikel, {edges} Halbcentfälle, {different} Unterschiede bei zwei Stück durch spätere Rundung");  // ↳ Meldet die tatsächlich belegten Grenzfälle.
+    }  // ↳ Ende der Gegenprobe.
+    static void RepeatRequests(){  // ↳ Prüft die Zuordnung zur Bestellung unabhängig vom Preis.
+        var start=Valley.Create(263);start.F.Money=1000;start.S.Barrow=true;  // ↳ Schafft Platz für eine vollständige Abholung.
+        void Order(Valley v){  // ↳ Bestellt jeweils dieselbe Menge zum selben Preis.
+            Accept(v.PlacePreorder(v.QuotePreorder("pea",30)));  // ↳ Dreißig Portionen übersteigen das Regal.
+            for(int i=0;i<Valley.MaxPreorderWait&&v.PreorderOf("pea") is {Ready:false};i++)Accept(v.Finish());  // ↳ Wartet auf die Lieferung.
+            Check(v.PreorderOf("pea") is {Ready:true},"Erbsensaat fehlt an der Ausgabe");  // ↳ Prüft den tatsächlichen Wareneingang.
+        }  // ↳ Ende der wiederholten Bestellung.
+        Order(start);  // ↳ Der erste Bestand bildet den gemeinsamen Ausgangspunkt.
+        foreach(bool cancel in new[]{true,false}){  // ↳ Trennt Streichung und Ablauf der Abholfrist.
+            var v=Reload(start);var stale=v.QuoteReady();  // ↳ Die Freigabe stammt von diesem Hof vor dem Wegfall der Zusage.
+            if(cancel)Accept(v.CancelPreorder("pea"));  // ↳ Die aktive Zusage wird gestrichen.
+            else for(int i=0;i<=Valley.HoldDays;i++)Accept(v.Finish());  // ↳ Die Abholfrist läuft ohne Zahlung aus.
+            Check(v.Preorders.Count==0&&!v.PayPreorders(stale).Ok,"Veraltete Abholung ohne Bestellung");  // ↳ Der alte Schein hat seine Gültigkeit verloren.
+            Order(v);var fresh=v.QuoteReady();var state=ValleyStore.Encode(v);  // ↳ Die zweite Bestellung hat dieselben sichtbaren Beträge.
+            Check(stale.Cost==fresh.Cost&&stale.Lines.SequenceEqual(fresh.Lines)&&!v.PayPreorders(stale).Ok&&  // ↳ Keine Übertragung der alten Freigabe.
+                v.QuoteReady(["pea","pea"]).Block!=""&&state.SequenceEqual(ValleyStore.Encode(v)),"Spätere gleich teure Bestellung mit altem Beleg bezahlt");  // ↳ Auch eine doppelte Zeile darf nichts verändern.
+            Accept(v.PayPreorders(fresh));Check(!v.PayPreorders(fresh).Ok,"Doppelte Zahlung");  // ↳ Die echte zweite Zusage ist genau einmal zahlbar.
+            Accept(v.CollectGoods());Check(!v.CollectGoods().Ok,"Doppelte Abholung");Drain(v);  // ↳ Holt die Ware einmal ab.
+            var slip=v.QuoteReturn([new("pea",1)]);Accept(v.StartReturn(slip));Drain(v);  // ↳ Von dreißig Portionen geht eine zurück.
+            var next=v.QuoteReturn([new("pea",1)]);state=ValleyStore.Encode(v);  // ↳ Die zweite Einzelportion ist gleich viel wert.
+            Check(next.Cost==slip.Cost&&!v.StartReturn(slip).Ok&&state.SequenceEqual(ValleyStore.Encode(v)),"Teilrückgabe erneut ausgelöst");  // ↳ Eine zweite Rückgabe braucht ihre eigene Bestätigung.
+            Accept(v.StartReturn(next));Drain(v);v=Reload(v);  // ↳ Nach dem Laden bleiben die übrigen achtundzwanzig Portionen rückgabefähig.
+            Accept(v.StartReturn(v.QuoteReturn([new("pea",28)])));Drain(v);v=Reload(v);  // ↳ Schließt den Restbeleg ab.
+            Check(v.F.Money==1000&&v.OpenReturn("pea")==0&&v.FreeSeed("pea")==0,"Restmenge oder Erstattung nach zweiter Freigabe");  // ↳ Prüft die geschlossene Bilanz.
+        }  // ↳ Ende der beiden Abholfälle.
+        Console.WriteLine("OK BELEGBINDUNG · Storno und Verfall, gleiche Neubestellung, Zahlung und Abholung einmalig, Rückgabe 1 + 1 + 28");  // ↳ Kennzeichnet die Gegenprobe.
+    }  // ↳ Ende der Belegprüfung.
     static void Preorders(){  // ↳ Definiert die Aktion Preorders
         string shrub=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Sträucher).Key;  // ↳ Initialisiert shrub mit Valley.RangeGoods.Values.First(p=>p.Kind=…
         string herb=Valley.RangeGoods.Values.First(p=>p.Kind==SupplyKind.Kräuter).Key;  // ↳ Initialisiert herb mit Valley.RangeGoods.Values.First(p=>p.Kind=…

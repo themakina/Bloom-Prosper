@@ -4,6 +4,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
+    bool DeviceHelp=>mindOpen&&mindTab==1&&App.Panel=="options"&&!OperatingSystem.IsBrowser();  // ↳ Begrenzt die Geräteanleitung auf den geöffneten Desktop-Reiter
     DeviceBenchmark? benchmark;  // ↳ Behält nur die aktuelle Probe im Gerätefenster.
     CancellationTokenSource? benchmarkStop;  // ↳ Bricht auch eine laufende lokale Anfrage ab.
     internal string BenchmarkNote=>benchmark?.Summary??"";  // ↳ Zeigt Fortschritt oder Empfehlung für das gespeicherte Profil.
@@ -16,7 +17,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(OperatingSystem.IsBrowser()||!Device.Enabled||!Device.Valid()||draftDevice!=Device)return;  // ↳ Verlangt lokale Freigabe und unveränderte Einstellungen.
         StopBenchmark();  // ↳ Entfernt den alten Befund vor einer Wiederholung.
         benchmarkStop=new();  // ↳ Erzeugt ein unabhängiges Abbruchsignal.
-        benchmark=new(Device,probeService??MindService.Shared);  // ↳ Verwendet die gemeinsame Warteschlange ohne Hofdaten.
+        benchmark=new(Device,probeService??MindService.Shared,App.Testing&&probeService!=null?benchmarkClock:null);  // ↳ Verwendet die gemeinsame Warteschlange ohne Hofdaten.
         PollBenchmark();  // ↳ Prüft die Last vor der ersten Anfrage.
     }  // ↳ Ende von StartBenchmark
     void PollBenchmark(){  // ↳ Prüft die Rückgabe ohne auf den Dienst zu warten.
@@ -57,7 +58,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(App.Testing)GardenSlot=ScreenRect(new(765,475,632,61));  // ↳ Misst den verfügbaren Platz vor dem Ende der Fensterzeichnung
         string active="Gespeicherte Wartezeit für Gartenhilfe · "+DeviceBenchmark.GardenTime(Device);  // ↳ Zeigt auch während einer Änderung die weiterhin gültige Wartezeit
         T(active,773,552,614,17,Mint);  // ↳ Trennt das gespeicherte Profil von der Auswahl im Feld darüber
-        Hint(benchmark==null||e!=Device?"Benchmark mit sechs Testfragen ohne Hofdaten. Ein kürzeres Dienstlimit gilt weiter. Du kannst sofort selbst wählen.":BenchmarkNote,773,586,614,Sub,17,22);  // ↳ Zeigt eine Messung ausschließlich unter dem dazugehörigen Profil
+        Hint(benchmark==null||e!=Device?"Sechs Testfragen ohne Hofdaten. Du kannst sofort selbst wählen. F1 erklärt Hardware und Zeitgrenzen.":BenchmarkNote,773,586,614,Sub,17,22);  // ↳ Zeigt eine Messung ausschließlich unter dem dazugehörigen Profil
         // With a released model the window says whether a request would leave now, and which limit holds it back.
         if(Device.Enabled&&e==Device&&GateNote() is var gate)T(gate,773,655,611,16,gate.StartsWith("Jetzt gesperrt",StringComparison.Ordinal)?Ochre:Mint);  // ↳ Ruft T auf, falls Device.Enabled&&e==Device&&GateNote() is…
         T(!e.Valid()?"Bitte gültigen Modellnamen und Port eingeben.":e!=Device?"Änderungen noch nicht gespeichert":deviceStatus,773,686,611,17,Ochre);  // ↳ Ruft T auf

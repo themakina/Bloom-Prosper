@@ -52,6 +52,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         Require(joined.Count == s.Land.Count(p => p.Owner == 0), "Verbindung zum Hof");  // ↳ Prüft „Verbindung zum Hof“
 
         var sites = s.Sites.ToDictionary(b => b.Id);  // ↳ Initialisiert sites mit s.Sites.ToDictionary(b => b.Id)
+        Require(s.Finish==null||s.Finish.Site==original.Home.Id&&s.Finish.Valid(original.AddressOf(original.Home).Finish),"Lasur des eigenen Landhauses");  // ↳ Schützt fremde Fassaden und erhält den bisherigen Vergleich des Ortskerns.
         foreach (var native in original.S.Sites)  // ↳ Verarbeitet jedes native aus original.S.Sites
         {  // ↳ Beginn von Schleife über original.S.Sites
             if(native.Kind=="wood"&&native.Owner==-1&&joined.Contains(Valley.Plot(native.At))){  // ↳ Führt den Zweig aus, wenn native.Kind=="wood"&&native.Owner=…
@@ -96,7 +97,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         // Old snapshots had a single sale already in transit, without a picking step.
         // Lock the corresponding stock once, after validating lots and before resuming.
         if(loading)foreach(var a in s.People.Take(2))  // ↳ Führt den Zweig aus, wenn loading
-            if(a.Dispatch==null&&a.Jobs.FirstOrDefault() is {Tool:"sell",Request:0,Units:>=1 and <=24} sale)  // ↳ Setzt a.Dispatch auf valley.Allocate(sale.K,sale.Q,sale.Units), falls a.Dispatch==null&&a.Jobs.FirstOrDefault(…
+            if(a.Dispatch==null&&(a!=valley.Player||s.Bouquet?.Phase!=BouquetPhase.Transit)&&a.Jobs.FirstOrDefault() is {Tool:"sell",Request:0,Units:>=1 and <=24} sale)  // ↳ Setzt a.Dispatch auf valley.Allocate(sale.K,sale.Q,sale.Units), falls a.Dispatch==null&&a.Jobs.FirstOrDefault(…
                 a.Dispatch=valley.Allocate(sale.K,sale.Q,sale.Units);  // ↳ Setzt a.Dispatch auf valley.Allocate(sale.K,sale.Q,sale.Units)
         Require(s.Disconnected==null||s.Disconnected.All(i=>valley.By(i) is {} site&&Valley.ControlFor(site)!=null),"Schaltzustände");  // ↳ Prüft „Schaltzustände“
         Require(valley.ValidRetail(),"Fachmarkt, Ladung oder Einkaufsbeleg");  // ↳ Prüft „Fachmarkt, Ladung oder Einkaufsbeleg“
@@ -230,6 +231,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
     {  // ↳ Beginn von ValidatePeople
         Require(v.S.Distance == v.Player.Metres && double.IsFinite(v.S.Distance), "Fußweg");  // ↳ Prüft „Fußweg“
         Require(v.ValidTrip(),"Unplausible Lieferroute, Kundenzusage oder Ladung");  // ↳ Prüft „Unplausible Lieferroute, Kundenzusage oder Ladung“
+        Require(v.ValidBouquet(),"Ungültiger Strauß oder mehrfach vergebene Stiele");
         Require(v.ValidDispatch(),"Falsche oder mehrfach belegte Liefercharge");  // ↳ Prüft „Falsche oder mehrfach belegte Liefercharge“
         Require(v.ValidPayload(),"Waren auf dem Weg zum Haus");  // ↳ Prüft „Waren auf dem Weg zum Haus“
         TaskOrder? sale = null;  // ↳ Initialisiert sale mit null
@@ -284,6 +286,14 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                 continue;  // ↳ Wechselt zum nächsten Durchlauf
             }  // ↳ Ende von Bedingung i >= 2
 
+            if(a.Jobs.Exists(j=>Valley.VaseJob(j.Tool))){
+                Require(i==0,"Fremder Transport einer Vase");  // ↳ ValidBouquet prüft die genaue Folge und alle Chargen.
+                continue;
+            }
+            if(a.Jobs.Any(j=>j.Tool=="tie")){
+                Require(i==0&&v.S.Bouquet?.Phase==BouquetPhase.Binding,"Bindearbeit ohne Strauß");
+                continue;
+            }
             if(a.Jobs.Any(j=>Valley.GardenWork(j.Tool))){  // ↳ Führt den Zweig aus, wenn a.Jobs.Any(j=>Valley.GardenWork(j.Tool))
                 Require(i==0&&(a.Jobs[0].Cut>0?v.ValidMowing(a.Jobs):a.Jobs.Count==1&&v.ValidGardenWork(a.Jobs[0])),"Ungültige Vegetationspflege");  // ↳ Prüft „Ungültige Vegetationspflege“
                 continue;  // ↳ Wechselt zum nächsten Durchlauf

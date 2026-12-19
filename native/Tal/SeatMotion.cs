@@ -1,14 +1,6 @@
 using Godot;  // ↳ Importiert Godot
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
-public static partial class Architecture  // ↳ Definiert die Klasse Architecture
-{  // ↳ Beginn von Architecture
-    // Shared by the terrace model and the seated figure, in model metres.
-    internal static readonly Vector3 TerraceTable=new(.14f,.076f,.073f);  // ↳ Initialisiert TerraceTable mit eine neue Instanz mit (.14f,.076f,.073f)
-    internal static readonly Vector2 TerraceChair=new(-.792f,.055f);  // ↳ Initialisiert TerraceChair mit eine neue Instanz mit (-.792f,.055f)
-    internal const float TerraceChairTurn=1.77f,TerraceSeatTop=.452f;  // ↳ Legt TerraceChairTurn, TerraceSeatTop vom Typ float an
-}  // ↳ Ende von Architecture
-
 public partial class Person  // ↳ Definiert die Klasse Person
 {  // ↳ Beginn von Person
     // A break belongs to the work animation, like the step to the tap. The path ends
@@ -31,7 +23,7 @@ public partial class Person  // ↳ Definiert die Klasse Person
         if(a.Next!=null||a.Action!="sit"||a.Jobs.FirstOrDefault() is not {Tool:"sit"} job||  // ↳ Liefert null, falls a.Next!=null||a.Action!="sit"||a.Jobs…
             v.By(job.Id) is not {Kind:"terrace"} place||a.At!=place.Door)return null;  // ↳ Ruft v.By mit job.Id auf
         var frame=new Basis(Up,Mathf.DegToRad(-place.Degrees));  // ↳ Initialisiert frame mit ein neues Objekt vom Typ Basis
-        var chairFrame=frame*new Basis(Up,Architecture.TerraceChairTurn);  // ↳ Initialisiert chairFrame mit frame*new Basis(Up,Architecture…
+        var chairFrame=frame*Architecture.TerraceChairBasis;  // ↳ Die Figur folgt der tatsächlichen Stuhldrehung.
         var table=Architecture.TerraceTable;  // ↳ Initialisiert table mit Architecture.TerraceTable
         var chair=WorldView.Locate(place)+frame*new Vector3(table.X+Architecture.TerraceChair.X,0,table.Z+Architecture.TerraceChair.Y)-chairFrame.Z*.04f;  // ↳ Initialisiert chair mit WorldView.Locate(place)+frame*new Vector3…
         // The entrance lies on the model's +Z side, which is the chair's right.
@@ -47,7 +39,8 @@ public partial class Person  // ↳ Definiert die Klasse Person
         seatApproach=at.DistanceTo(route.Beside);  // ↳ Setzt seatApproach auf at.DistanceTo(route.Beside)
         var position=route.Point(at);  // ↳ Initialisiert position mit route.Point(at)
         var local=route.Frame.Inverse()*(position-WorldView.Locate(place));  // ↳ Initialisiert local mit route.Frame.Inverse()*(position-WorldView…
-        deck=Smooth((1.6f-MathF.Abs(local.Z))/.24f)*Smooth((2.105f-MathF.Abs(local.X))/.24f);  // ↳ Setzt deck auf Smooth((1.6f-MathF.Abs(local.Z))/.24f…
+        var half=Architecture.TerraceSpan*.5f;  // ↳ Der Aufstieg beginnt am Rand der Baufläche.
+        deck=Smooth((half.Y+.1f-MathF.Abs(local.Z))/.24f)*Smooth((half.X+.105f-MathF.Abs(local.X))/.24f);  // ↳ Hebt die Füße bereits kurz vor dem Pflaster an.
         float ground=floor?.Contact(position.X,position.Z)??(float)v.Elevation(position.X,position.Z);  // ↳ Initialisiert ground mit floor?.Contact… oder ersatzweise (float)v.Elevation…
         deckHeight=(float)v.Elevation(place.X,place.Z)+Architecture.TerraceTable.Y-ground;  // ↳ Setzt deckHeight auf (float)v.Elevation(place.X,place.Z)…
         var way=route.Progress<.5f?route.Beside-at:at-route.Beside;  // ↳ Initialisiert way mit je nach route.Progress<.5f entweder route.Beside-at oder at-route.Beside
