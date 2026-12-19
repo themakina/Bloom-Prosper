@@ -554,3 +554,5 @@ rueckgabe31|TalCore/Returns.cs|TalTests/HallTests.cs|Rueckgabekern|OK RÜCKGABE 
 rueckgabe3d31|Tal/CentrePanel.cs|Tal/HallChecks.cs|Rueckgabespiel|OK RÜCKGABE 3D ·|HallChecks
 
 wurzelraum31|TalCore/RootSpace.cs|Tal/RootSpaceChecks.cs|Wurzelraum|OK WURZELRAUM ·|RootSpaceChecks
+freibau31|TalCore/Placement.cs|Tal/FreeBuildChecks.cs|Freibau|OK FREIBAU ·|FreeBuildChecks
+baukanten31|TalCore/Placement.cs|TalTests/PlacementTests.cs|Baukanten|OK BAUKANTEN ·|Run

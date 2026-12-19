@@ -504,7 +504,7 @@ Für Nachwuchs brauchst du einen Hahn und ein befruchtetes Ei. Versorge den Stal
 
 ## Beete und Wege gestalten
 
-[Ein Beet frei zeichnen](#wie-lege-ich-ein-rundes-oder-frei-geformtes-beet-an) · [Kulturen kombinieren](#wie-pflanze-ich-mehrere-kulturen-in-ein-beet) · [Mit dem Pinsel mähen](#wie-schneide-ich-kräuter-und-mähe-freie-flächen)
+[Ein Beet frei zeichnen](#wie-lege-ich-ein-rundes-oder-frei-geformtes-beet-an) · [Kulturen kombinieren](#wie-pflanze-ich-mehrere-kulturen-in-ein-beet) · [Mit dem Pinsel mähen](#wie-schneide-ich-kräuter-und-mähe-freie-flächen) · [Weg ohne Raster](#wie-baue-ich-einen-weg-ohne-raster) · [Kreisweg](#wie-zeichne-ich-einen-kreisweg) · [Frei bauen](#wie-platziere-ich-den-hofstand-frei)
 
 Du spielst auf **einem zusammenhängenden Hof**. Mit **G** oder **K → Hof erweitern** kaufst du direkt angrenzende Flächen. Der Hof wächst von 576 m² auf bis zu 4.608 m². **Seit 1.1.0.0:** Die erste Zukauffläche kostet ihren angezeigten Grundpreis. Jede weitere wird je bereits zugekaufter Fläche um die Hälfte ihres Grundpreises teurer, die zweite also um 50 %, die dritte um 100 %. Karte und Kaufknopf zeigen immer den geltenden Preis, darunter steht der Grund. So bleibt die volle Hoffläche ein Ziel für das zweite Jahr. Unterkunft, Brunnen, Figur, Lager, Arbeitsaufträge und Kasse bleiben dieselben. Jede Erweiterung verschiebt die gemeinsame Außengrenze. Das Dorf liegt in derselben Welt und bleibt Eigentum der Gemeinde. Die drei Speicherplätze dienen getrennten Spielverläufen.
 
@@ -518,23 +518,32 @@ Du spielst auf **einem zusammenhängenden Hof**. Mit **G** oder **K → Hof erwe
 
 - **Wege und Zäune.** Bei einer Kurve zunächst von Anfang bis Ende ziehen, loslassen, den Bogen mit der Maus formen und klicken. Bereits vorhandene Anschlüsse bleiben bei der Abrechnung frei. Wähle Breite und Belag und prüfe den Gesamtpreis vor „Strecke bauen“. Mit Strg + Z nimmst du im Werkzeug die letzte unveränderte Strecke zurück.
 
+### Wie baue ich einen Weg ohne Raster?
+
+**In Entwicklung auf main** · Wähle **Bauen → Kiesweg → Gerade** und ziehe mit gedrückter linker Maustaste vom Anfang bis zum Ende. Die helle Linie zeigt die Mitte des Wegs. In **Frei** legst du beide Enden auf einen Zentimeter genau fest. Auch schräg bleibt der Rand gerade.
+
+Für einen neuen Kiesweg von 5 m Länge und 1 m Breite zahlst du 5 €. Mit **Raster** füllt der Weg ganze Meterfelder. Ziehst du waagerecht fünf Meter weit, zählt das Raster das Startfeld und fünf weitere Felder. Dann kostet der Weg 6 €. Wechsle vor dem Kauf zwischen den beiden Varianten und vergleiche die Preise. **Strecke bauen** bestätigt deinen Entwurf.
+
+Für einen Bogen mit gleichbleibendem Radius wähle **Radius**. Mit **Punkte** kannst du weiterhin einzelne Wegstücke auf dem Raster verbinden.
+
 ### Wie zeichne ich einen Kreisweg?
 
-**In Entwicklung auf main** · Wähle **Bauen → Kiesweg → Radius**. Ziehe mit der linken Maustaste vom Anfang zum Ende. Die helle Linie zeigt die Mitte des Wegs. Mit **R** wechselst du die Seite. Je größer der Radius, desto flacher wird der Bogen.
+**In Entwicklung auf main** · Wähle **Bauen → Kiesweg → Radius**. Ziehe mit der linken Maustaste frei von Punkt zu Punkt. Anfang und Ende bleiben auch beim Drehen einer gespeicherten Bauphase auf einen Zentimeter genau erhalten. Mit **R** wechselst du die Seite. Je größer der Radius, desto flacher wird der Bogen.
 
 Bei acht Metern zwischen den Enden ergeben **4 m Radius** einen Halbkreis. Bei **6 m Radius** ist der Weg rund 8,76 m lang. Ohne Überlappungen kostet er bei einem Meter Breite 8,76 € in Kies oder 26,27 € mit Pflaster. Es zählt die neue Fläche, vorhandene Wegstücke bleiben erhalten. Bei einem zu engen Bogen steht der Mindestwert im Hinweis.
 
-**Strecke bauen** oder **Enter** bezahlt den Weg. Mit **Rücknahme** bekommst du das Geld zurück, solange sich der Hof und die Abrechnung nicht geändert haben. **Vormerken** speichert nur den Entwurf. Die Bauprüfung reserviert jedes berührte Meterfeld und prüft beim Bestätigen noch einmal alle Hindernisse.
+**Strecke bauen** oder **Enter** bezahlt den Weg. Mit **Rücknahme** bekommst du das Geld zurück, solange sich der Hof und die Abrechnung nicht geändert haben. **Vormerken** speichert nur den Entwurf. Ein Weg kann dicht an einer frei gesetzten Hauswand vorbeiführen. Beim Bestätigen prüft das Spiel die Wegkante und den Zugang erneut. Wo bereits ein Weg liegt, behält das Feld seinen bisherigen Belag.
 
 ### Wie platziere ich den Hofstand frei?
 
-**In Entwicklung auf main** · Klicke unter **Bauen → Hofstand** auf **Frei** und dann auf die Wiese. Alternativ drücke beim Klick **Strg**. Der Klick legt den Drehpunkt fest. Du kannst noch alles anpassen, bis du den Auftrag bestätigst.
+**In Entwicklung auf main** · Wähle **Bauen → Hofstand** und klicke direkt auf die Wiese. Der Klick legt den Drehpunkt fest. Zwei Stände dürfen mit ihren Seitenwänden genau aneinanderstehen. Du kannst noch alles anpassen, bis du den Auftrag bestätigst.
 
 - Ziehe den goldenen Griff oder gib den Winkel in Grad ein. **R** dreht um 90°. Der freie Drehpunkt bleibt stehen.
 - Korrigiere mit **Strg + Pfeil** um einen Zentimeter, mit **Strg + Umschalt + Pfeil** um zehn. Die Felder **Ost** und **Süd** zeigen Zentimeter ab der Kartenmitte. Minuswerte bedeuten Westen und Norden.
-- Die goldene Markierung zeigt den Eingang. Bei Rot prüfe auch die schmalen Randfelder und den Zugang. **Raster** schaltet die freie Ausrichtung wieder aus.
+- Die goldene Markierung zeigt den Eingang. Bei einer Überschneidung nennt der Hinweis das Hindernis. Schiebe den Entwurf ein Stück zur Seite und lass vor der Tür Platz.
+- Mit **Raster** rastet die Mitte wieder ein. **Frei** oder **Strg + Klick** löst sie.
 
-Das funktioniert auch für Schuppen, Gewächshaus, Einkochküche, Hühnerstall, Regenstation, Fischteich und Gartenterrasse. **F1** erklärt die aktuelle Aufgabe. Mit **Esc** kommst du zum Entwurf zurück.
+Schuppen, Gewächshaus, Einkochküche, Hühnerstall, Regenstation, Fischteich und Gartenterrasse lassen sich genauso ausrichten. Hofleuchten und Kübel kannst du ebenfalls frei verschieben. Für ihre Drehung stehen Vierteldrehungen zur Wahl. **F1** erklärt die aktuelle Aufgabe. Mit **Esc** kommst du zum Entwurf zurück.
 
 ### Welcher Weg passt zu meinem Hof?
 

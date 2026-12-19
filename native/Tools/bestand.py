@@ -108,6 +108,7 @@ def reviewed_changes():  # ↳ Definiert die Funktion reviewed_changes
     yield from decimal_renames()  # ↳ Gibt den nächsten Wert zurück und hält den Durchlauf offen.
     yield from village_moves()  # ↳ Gibt den nächsten Wert zurück und hält den Durchlauf offen.
     yield from route_moves()  # ↳ Gibt den nächsten Wert zurück und hält den Durchlauf offen.
+    yield ('native/TalCore/CircularWalk.cs','Tal.CircularWalk.Middle(Cell)','EB3A0A251FFEF4110630D84CC2A59BBAF8D81C14BC61D6E02BE148396FD40B4C','Tal.CircularWalk.Position(Cell,FinePoint ?)','0A121233FB52CBB00D91F51D8B5C4AC0142BD0C661D88671B67D20FDDA1B9F7E')  # ↳ BP-015.01 ergänzt die bisherige Feldmitte um zwei optionale Zentimeterwerte. Ohne Versatz gelten unverändert 50 und 50.
     yield from water_moves()  # ↳ Gibt den nächsten Wert zurück und hält den Durchlauf offen.
 
 def reviewed_files():  # ↳ Definiert die Funktion reviewed_files

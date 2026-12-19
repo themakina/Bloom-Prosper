@@ -1,5 +1,15 @@
 # 1.3.0.0 · Freie Beete, Mischkultur und Rückgaben
 
+## Freie Baukanten und Wegenden auf main
+
+**In Entwicklung** · [Spielcode 3679b327](https://github.com/themakina/Bloom-Prosper/commit/3679b32769c18cc94f273b2e4457fba0302ca0d6a5112c30762302d0330e3295) · [Linux-Protokoll](Tests31/Freibau-Linux.txt) · [OpenGL und Spielverlauf](https://github.com/themakina/Bloom-Prosper/actions/runs/50495656555) · [Windows und Browser-Vorschau](https://github.com/themakina/Bloom-Prosper/actions/runs/50495695617)
+
+Die Kernprobe mit `--freibau` prüft die [Abstände der Wände](GESTALTUNG.md#wann-dürfen-sich-zwei-bauflächen-berühren), die beiden Türen und den Kontostand. Sie lehnt einen nachträglich überlappenden Hof auch beim Laden ab. Das Drehen einer Wegvorlage trägt Zentimeter über Feldgrenzen hinweg. Ein Durchmesser von 8 m ist bei 4 m Radius möglich, ein Zentimeter mehr verlangt 5 m Radius.
+
+Die Spielprobe mit `--tal-check --tal-freibau` klickt in die Wiese und korrigiert die Lage des zweiten Hofstands mit Strg und Pfeil rechts. Ein fünf Meter langer Weg belegt im gewählten Raster sechs Felder. Nach der Rückkehr zur freien Lage kostet die Gerade 5 €. Anschließend wird sie zurückgenommen und ein Kreisweg als Vorlage, dann als fertiger Weg geladen. Die Prüfung unter OpenGL verwendet ein virtuelles Fenster mit Softwaregrafik. Handprüfung auf einem Windows-PC und Bildzeitmessung bleiben offen.
+
+Der [Ladevergleich](https://github.com/themakina/Bloom-Prosper/actions/runs/50495677773) erstellt einen Hof im [Ausgangsstand](https://github.com/themakina/Bloom-Prosper/commit/e5a4de841e4c7e9cf8eb911d507be65500dbd28099a854fa74d77e0d4a7bed68) und lädt die Datei im neuen Spiel. Er vergleicht Standort, Bogen, Türweg, zwei Bauphasen und 423,24 € Restguthaben. Die neu gespeicherte Datei stimmt Byte für Byte mit dem Original überein. Die acht Spielweisen über zwölf Welten und je 56 Tage behalten ihre Vergleichswerte.
+
 ## Wurzelraum vor dem Versetzen auf main
 
 **In Entwicklung** · [Spielcode 4dc047ff](https://github.com/themakina/Bloom-Prosper/commit/4dc047ff5b0e789bf956e0d9a2da09648a38cdc082517438b195f00dd7a44196) · [Linux-Protokoll](Tests31/Wurzelraum-Linux.txt) · [OpenGL-Probe](https://github.com/themakina/Bloom-Prosper/actions/runs/50489600721/job/155789105028) · [Acht Spielweisen](https://github.com/themakina/Bloom-Prosper/actions/runs/50489997702).

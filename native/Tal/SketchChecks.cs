@@ -97,6 +97,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Mähstrich wiederholen");yield return 0;Hit("Jetzt mähen");Drain();yield return 0;  // ↳ Wählt „Mähstrich wiederholen“ und lässt die Ansicht aktualisieren.
         Must(V.FloraAt(new(2,1)).Flowers>46&&V.FloraAt(new(3,1)).Flowers==9,"Blühsaum bleibt am Beet erhalten");  // ↳ Prüft „Blühsaum bleibt am Beet erhalten“.
         GD.Print("OK BLÜHSAUM · Mähspur zurücknehmen, wiederholen und nur außerhalb des Beetrands schneiden");  // ↳ Protokolliert den bestandenen Abschnitt der Spielprobe.
+        foreach(var frame in FreeBuildChecks())yield return frame;  // ↳ Bedient die freien Baukanten und die versetzten Wegenden im Gesamtdurchlauf.
         foreach(var frame in RadiusChecks())yield return frame;  // ↳ Steuert die Schleife mit var frame in RadiusChecks())yield return frame;
         foreach(var frame in LocationChecks())yield return frame;  // ↳ Steuert die Schleife mit var frame in LocationChecks())yield return…
         GD.Print("OK RUNDPINSEL · 13 m² Vorschau, 1 m² ausradiert, 12 m² nach Laden gemäht, Gras in der Mitte erhalten");  // ↳ Protokolliert den bestandenen Abschnitt der Spielprobe.
@@ -220,7 +221,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         yield return 0;yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
         decimal cash=V.F.Money;  // ↳ Initialisiert cash mit V.F.Money
         Hit("Bauen");yield return 0;Hit("Kiesweg");yield return 0;  // ↳ Löst „Bauen“ im Test aus
-        Hit("Gerade");yield return 0;  // ↳ Löst „Gerade“ im Test aus
+        Hit("Gerade");yield return 0;Hit("Raster");yield return 0;  // ↳ Prüft die bestehende Bauphase mit ganzen Meterfeldern.
         Ui.Widget<HSlider>("path").Value=5;yield return 0;Plot(-5,2,10,0);yield return 0;  // ↳ Setzt Ui.Widget<HSlider>("path")… auf 5
         Must(!RoadOK&&RoadHint.Contains("fehlen")&&!Ui.Named("Strecke bauen"),"Entwurf über Budget");  // ↳ Prüft „Entwurf über Budget“
         Hit("Vormerken");yield return 0;yield return 0;Shot("phases");  // ↳ Löst „Vormerken“ im Test aus
