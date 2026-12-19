@@ -288,6 +288,10 @@ LOG.update(Flugprobe='Flugraum-Linux')  # ↳ Bindet den Abstand von Blüten zu 
 PROBE_TYPES.update(Flugprobe='Spiel')  # ↳ Ordnet den Vergleich am bepflanzten Beet dem Spielablauf zu.
 EVIDENCE.update(Flugprobe='Flugraum am Beet im Linux-Spiel')  # ↳ Kennzeichnet die Prüfung von Baukanten und Bestäubung.
 
+LOG.update(Erntekalender='Ernteplan-Linux')  # ↳ Bindet alle Erntetage an die Probe mit zwölf Beeten.
+PROBE_TYPES.update(Erntekalender='Spiel')  # ↳ Ordnet die Sprünge aus dem Ernteplan der Spielprobe zu.
+EVIDENCE.update(Erntekalender='Erntetage im Hofbuch unter Linux')  # ↳ Kennzeichnet die Probe der Tagesmengen und der Bedienwege.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
