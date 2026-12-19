@@ -7,7 +7,7 @@ permissions:
 concurrency: windows-freigabe-14
 env:
   TAG: release-1.4.0.0
-  STAND: 'afb617fa833ce075ece8c620b7015622699cc54cdb54c4bb2343ce214926aba2'
+  STAND: '953b1e8a8235c9f64e15eb7a9bc3297941f58478fc6d17c10db69184dad28c9c'
 jobs:
   paket:
     if: github.repository == 'themakina/Bloom-Prosper'
@@ -19,7 +19,7 @@ jobs:
       - name: Exakt geprüften Spielcode für die Windows-Ausgabe holen
         run: |
           git --version
-          git clone --branch codex/integration-14 "https://github.com/$env:GITHUB_REPOSITORY.git" src
+          git clone --branch codex/nachpruefung-14 "https://github.com/$env:GITHUB_REPOSITORY.git" src
           if ($LASTEXITCODE -ne 0) { throw 'Integrationszweig fehlt' }
           $tip=git -C src rev-parse HEAD
           if ($LASTEXITCODE -ne 0 -or $tip -notmatch '^[a-f0-9]{64}$') { throw 'Integrationsstand fehlt' }
@@ -33,7 +33,7 @@ jobs:
             if ($path -cnotmatch '^(docs/Weitental2/Tests31/[A-Za-z0-9._-]+\.(?:txt|tsv|json|jsonl)|docs/Hofgarten/Pruefstand\.json|docs/Entwicklung/Dateien\.tsv)$') { throw "Unerlaubte Änderung nach dem Spielcode in $path" }
           }
           if ($tip -ne $env:STAND) {
-            $nachweis=Get-Content 'src/docs/Weitental2/Tests31/Freigabe-1.4-Linux.txt'
+            $nachweis=Get-Content 'src/docs/Weitental2/Tests31/Freigabe-1.4b-Linux.txt'
             if ($nachweis -cnotcontains "Spielcode $env:STAND") { throw 'Linux-Nachweis gehört nicht zum Spielcode' }
           }
           "INTEGRATION=$tip" >> $env:GITHUB_ENV
@@ -135,8 +135,28 @@ jobs:
           END_NOTES
           # Erst nach der Integration auf main wird der Entwurf veröffentlicht.
           api="repos/$GITHUB_REPOSITORY"
-          test "$(git -C src ls-remote origin refs/heads/codex/integration-14 | cut -f1)" = "$INTEGRATION"
+          test "$(git -C src ls-remote origin refs/heads/codex/nachpruefung-14 | cut -f1)" = "$INTEGRATION"
           test -z "$(git -C src ls-remote origin "refs/tags/$TAG")"
+          # Den ersetzten privaten Prüfstand samt Prüfsumme getrennt aufbewahren.
+          alt=489454939
+          ablage=pruefarchiv-1.4.0.0-afb617fa
+          test "$(gh api "$api/releases/latest" --jq .tag_name)" = "release-1.3.0.0"
+          test -z "$(git -C src ls-remote origin "refs/tags/$ablage")"
+          gh api "$api/releases/$alt" > erster-entwurf.json
+          jq -e --arg tag "$TAG" --arg zip "$name" --arg archiv "$ablage" '
+            .id==489454939 and .draft and (.prerelease|not) and .target_commitish=="main" and
+            ((.tag_name==$tag and .name=="1.4.0.0 · Stühle gestalten, Saat abholen und Liefertermine planen") or
+             (.tag_name==$archiv and .name=="Nicht freigeben · Windows-Prüfstand afb617fa")) and
+            (.assets|length)==2 and (.assets|all(.state=="uploaded")) and any(.assets[];.name=="SHA256SUMS.txt") and
+            any(.assets[];.name==$zip and .size==288459565 and
+            .digest=="sha256:3b059548a0785aa874558307c6fa7a47cc374734f2ce887670cfe8c8d31b6e9d")' erster-entwurf.json
+          if test "$(jq -r .tag_name erster-entwurf.json)" = "$TAG"; then
+            gh api --method PATCH "$api/releases/$alt" -f tag_name="$ablage" -f name="Nicht freigeben · Windows-Prüfstand afb617fa" -F draft=true > archiviert.json
+          fi
+          gh api "$api/releases/$alt" | jq -e --arg archiv "$ablage" --slurpfile alt erster-entwurf.json '
+            def files: (.assets | map([.id,.name,.size,.state,.digest]) | sort);
+            .id==489454939 and .draft and .tag_name==$archiv and (files==($alt[0]|files))'
+          test -z "$(git -C src ls-remote origin "refs/tags/$TAG" "refs/tags/$ablage")"
           gh api --paginate "$api/releases?per_page=100" --jq '.[].tag_name' > vorhandene-tags
           if grep -Fx "$TAG" vorhandene-tags; then exit 1; fi
           gh release create "$TAG" "$zip" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --target main --draft --title "1.4.0.0 · Stühle gestalten, Saat abholen und Liefertermine planen" --notes-file Hinweise.md
