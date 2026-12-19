@@ -147,8 +147,10 @@ static class OverviewTests  // ↳ Definiert die Klasse OverviewTests
         plant.Age=plant.Definition.Days-Valley.DealLead;  // ↳ Die früheste Reife fällt genau auf den letzten Abholabend.
         int need=Math.Min(offer.Units,last.Game.HarvestUnits(plant));  // ↳ Begrenzt die erforderliche Ernte auf den tatsächlichen Bedarf.
         FarmFixtures.Stock(last,k,offer.Units-need);  // ↳ Schließt die Lücke nur zusammen mit der erwarteten Ernte.
+        plant.Soil.SetMoisture(0);plant.Water=false;  // ↳ Ohne Wasser heute fehlt genau eine Wachstumsnacht.
         var harvest=last.Overview().Single(l=>l.Key=="freight");  // ↳ Eine Ernte bleibt bis zur Einlagerung ein Risiko.
         Check(harvest.Level==1&&harvest.Target=="deal"&&harvest.Cause.Contains($"Noch {need} der")&&harvest.Cause.Contains("einlagern"),"Ernte ist kein Lagerbestand · "+harvest.Cause);  // ↳ Erwartete Reife alleine garantiert keine Lieferung.
+        Check(harvest.Cause.Contains($"Woche 4 braucht heute Wasser für {need} Stück"),"Nur die ungesicherte Erntemenge melden");  // ↳ Verwendet dieselbe Restmenge wie die Vertragsansicht.
         plant.Age--;  // ↳ Verzögert die früheste Reife um eine Wachstumsnacht.
         var late=last.Overview().Single(l=>l.Key=="freight");  // ↳ Der Abholtermin selbst bleibt fest.
         Check(late.Level==2&&late.Target=="deal"&&late.Cause.Contains($"{need} von {offer.Units} fehlen"),"Verspätete Ernte erhöht die Warnstufe · "+late.Cause);  // ↳ Prüft die konkrete Lücke nach der Wachstumspause.

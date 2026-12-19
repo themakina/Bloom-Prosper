@@ -13,6 +13,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     (Valley world,int rev,int day,int index)? dealStamp;  // ↳ Legt dealStamp vom Typ (Valley world,int rev,int day,int index)? an
     DealTerms? dealQuote;  // ↳ Legt dealQuote vom Typ DealTerms? an
     internal IReadOnlyList<DealWeek> DealRows {get;private set;}=[];  // ↳ Hält die angezeigten Wochen bei pausiertem Spiel für Anzeige und Bedienprobe bereit.
+    internal string DealHarvestNote {get;private set;}="";  // ↳ Erklärt den bedingten Erntewert der angezeigten Wochen.
     internal string DealRiskLine {get;private set;}="";  // ↳ Hält die zuletzt im Vertragsfenster gezeigte Frist für die Bedienprobe bereit.
     internal bool DealView=>dealView;  // ↳ DealView liefert dealView
     // For the probes: the good the price chart and the contract offer show.
@@ -69,6 +70,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     // BP-066.06 · Liefervertrag: Bedingungen und Machbarkeit vor der Annahme, danach Stand der Lieferungen.
     void DealCard(){  // ↳ Definiert die Aktion DealCard
+        DealHarvestNote="";  // ↳ Entfernt den Hinweis beim Wechsel auf eine Ware ohne Angebot.
         DealRiskLine="";  // ↳ Verwirft die vorige Warnung beim Wechsel von Ware oder Vertrag.
         Box(235,270,533,419,Pine,18);  // ↳ Ruft Box auf
         if(V.Deal is {} d){  // ↳ Verwendet die vereinbarten Bedingungen unabhängig von der Warenauswahl rechts.
@@ -121,8 +123,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Row(464,"Bis Tag","Lager","Ernte*","Soll","Saldo",Sub);  // ↳ Alle Spalten beziehen sich auf die Summe bis zum jeweiligen Abend.
         int y=464;  // ↳ Beginnt auch in späteren Vertragswochen direkt unter der Kopfzeile.
         foreach(var week in DealRows)  // ↳ Führt bereits abgerechnete Wochen nicht wieder auf.
-            Row(y+=23,$"{week.Day}",$"{week.Stock}",$"{week.Growing}",$"{week.Required}",$"{week.Balance:+0;-0;0}",week.Balance<0?Ochre:Milk);  // ↳ Die letzte Zeile endet oberhalb des Erntehinweises.
-        T("* Schätzung bei rechtzeitiger Ernte und Einlagerung.",263,592,475,16,Sub);  // ↳ Verspricht weder Ertrag noch verfügbare Arbeitszeit.
+            Row(y+=23,$"{week.Day}",$"{week.Stock}",week.WaterRisk>0?$"{week.Growing} (−{week.WaterRisk})":$"{week.Growing}",$"{week.Required}",$"{week.Balance:+0;-0;0}",week.Balance<0?Ochre:Milk);  // ↳ Die letzte Zeile endet oberhalb des Erntehinweises.
+        bool dry=DealRows.Any(w=>w.WaterRisk>0);  // ↳ Nur gefährdete Termine tragen einen Klammerwert.
+        DealHarvestNote=dry?"* Schätzung · Klammer zeigt Risiko ohne Wasser heute.":"* Schätzung bei rechtzeitiger Ernte und Einlagerung.";  // ↳ Ohne heutige Bewässerung fehlt mindestens eine Wachstumsnacht.
+        T(DealHarvestNote,263,592,475,16,dry?Ochre:Sub);  // ↳ Verspricht weder Ertrag noch verfügbare Arbeitszeit.
     }  // ↳ Ende der gemeinsamen Fristenanzeige.
 
     void RequestCard(Offer o){  // ↳ Definiert die Aktion RequestCard

@@ -92,6 +92,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             string cause=risk.Balance<0  // ↳ Der Saldo enthält die erwartete Ernte bereits, deshalb zählt sie nicht nochmals zur Deckung.
                 ?$"Lager {risk.Stock}, Ernte {risk.Growing} erwartet, {-risk.Balance} von {risk.Required} fehlen. Bei Ausfall bis {Euro.Show(contract.Penalty)}."  // ↳ Eine mögliche Strafe ist weder sicher noch bereits gebucht.
                 :$"Nur {risk.Stock} von {risk.Required} im Lager. Noch {risk.Required-risk.Stock} der {risk.Growing} erwarteten Stück rechtzeitig einlagern.";  // ↳ Weist den Anteil aus, der noch geerntet und zum Hof gebracht werden muss.
+            if(weeks.FirstOrDefault(w=>w.WaterRisk>0) is {} dry){  // ↳ Schon vor einer späteren Lücke kann heute Wasser für die Ernte fehlen.
+                string water=$"Woche {dry.Week} braucht heute Wasser für {dry.WaterRisk} Stück.";  // ↳ Bezieht die gefährdete Teilmenge auf ihre eigene Frist.
+                cause=risk.Balance<0  // ↳ Die rechnerische Fehlmenge enthält keinen nur möglichen Wasserausfall.
+                    ?$"Lager {risk.Stock}, Ernte {risk.Growing} erwartet, {-risk.Balance} von {risk.Required} fehlen. {water}"  // ↳ Das Vertragsfenster zeigt die genaue Strafe.
+                    :$"Lager {risk.Stock}/{risk.Required}. Noch {risk.Required-risk.Stock} der {risk.Growing} einlagern. {water}";  // ↳ Rechtzeitig gießen und die benötigte Menge einlagern.
+            }  // ↳ Ende des Hinweises auf die heutige Pflege.
             lines.Add(new("freight","Lieferungen",value,level,cause,"deal"));  // ↳ Öffnet den laufenden Vertrag mit allen noch offenen Wochen.
         }else{  // ↳ Bei vollständig lagergedecktem oder fehlendem Vertrag führt die Zeile weiter zum Lieferplan.
             string cause=gap!=null?"Ein Lieferant liefert heute wegen eines Engpasses nicht.":road.Count>0?"Die Ware kommt zum genannten Morgen.":  // ↳ Gibt bei freier Vertragsdeckung der Fachmarktlieferung Vorrang.
