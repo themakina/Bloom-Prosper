@@ -239,6 +239,7 @@ docs/Weitental2/Tests31/Auslese-Linux.txt	Referenz	Prüfprotokoll und Messdaten	
 docs/Weitental2/Tests31/Balancevarianten-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Baumobst-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Bauplanung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Bauvergleich-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Bedienfeinschliff-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Beetformen-Forward-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Beetformen-Garten-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -526,6 +527,8 @@ native/Tal/BreedingChecks.cs	Quelle	Godot-Client	Clienttest	BP-038 BP-032	Quellt
 native/Tal/BreedingChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/BudgetBook.cs	Quelle	Godot-Client	Client	BP-066 BP-064	Quelltext	–
 native/Tal/BudgetBook.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/BuildReviewChecks.cs	Quelle	Godot-Client	Clienttest	BP-017 BP-021 BP-131 BP-134	Quelltext	–
+native/Tal/BuildReviewWindow.cs	Quelle	Godot-Client	Client	BP-017 BP-021 BP-131 BP-134	Quelltext	–
 native/Tal/BuildingChecks.cs	Quelle	Godot-Client	Clienttest	BP-014	Quelltext	–
 native/Tal/BuildingChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/BuildingSurfaces.cs	Quelle	Godot-Client	Client	BP-021	Quelltext	–
@@ -1275,6 +1278,7 @@ native/TalCore/BloomMemory.cs	Quelle	Hofsimulation	Kern	BP-083 BP-080	Quelltext	
 native/TalCore/BloomModules.psv	Quelle	Hofsimulation	–	–	UTF-8	–
 native/TalCore/Blueprints.cs	Quelle	Hofsimulation	Kern	BP-017 BP-030	Quelltext	–
 native/TalCore/Breeding.cs	Quelle	Hofsimulation	Kern	BP-038 BP-032 BP-060	Quelltext	–
+native/TalCore/BuildReview.cs	Quelle	Hofsimulation	Kern	BP-017 BP-021 BP-131 BP-134	Quelltext	–
 native/TalCore/BuildingSupply.cs	Quelle	Hofsimulation	Kern	BP-021 BP-017	Quelltext	–
 native/TalCore/Buyback.cs	Quelle	Hofsimulation	Kern	BP-072 BP-007	Quelltext	–
 native/TalCore/BuyerChoice.cs	Quelle	Hofsimulation	Kern	BP-065 BP-066	Quelltext	–

@@ -10,6 +10,8 @@
 
 - **Pflanzen einzeln versetzen.** Wähle im [Bestand](docs/Weitental2/SPIELTIPPS.md#wie-kann-ich-eine-einzelne-pflanze-versetzen) eine Pflanze aus und klicke in die Beetkarte. Die Vorschau sagt dir, wie viel Platz bis zur nächsten Pflanze bleibt. Mit F1 erreichst du Hilfe zur Karte und zum Kochplan. Bei Erbsen und Buschbohnen siehst du, welche Ernte ansteht.
 
+- **Was kostet mich der Eigenbau?** Der [Bauvergleich](docs/Weitental2/SPIELTIPPS.md#lohnt-sich-der-eigenbau) zeigt vor der Platzwahl, was du für den nächsten Schritt oder das ganze Gebäude brauchst. An der Baustelle kannst du daraus direkt den Einkauf prüfen.
+
 - **Reichen die Äpfel für Mus und Saft?** Vergleiche bis zu drei Rezepte im [Kochplan](docs/Weitental2/SPIELTIPPS.md#reichen-die-äpfel-für-mus-und-saft). Mit einem Klick änderst du, welches Gericht die knappen Zutaten zuerst bekommt.
 
 - **Nistplätze erhalten.** Sieh vor dem Mähen, wo Wildbienen bleiben können. Im [Standortfenster](docs/Weitental2/SPIELTIPPS.md#wie-helfe-ich-den-wildbienen) siehst du die Besuche am Beet.

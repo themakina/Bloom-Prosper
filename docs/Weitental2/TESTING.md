@@ -1,5 +1,13 @@
 # 1.3.0.0 · Freie Beete, Mischkultur und Rückgaben
 
+## Bauvergleich auf main
+
+**In Entwicklung** · [Spielcode f66669ad](https://github.com/themakina/Bloom-Prosper/commit/f66669ad567caeef9763ea0a5f0c52aeebc24614eb4f18b6307d00741bc2c805) · [Linux-Protokoll](Tests31/Bauvergleich-Linux.txt). Mit `--tal-check --tal-bauhilfe` alle sechs Baupläne aus dem Menü mit den Materialwerten abgleichen. Ein Schuppen mit neun Modulen hat 27 Schritte. Für den ersten Schritt fällt die Zeit eines Fundaments an.
+
+Hofstand vor der Platzwahl öffnen, nächsten Schritt und gesamten Bedarf vergleichen, schließen und am selben Grundriss wiederholen. Kostenlos abstecken, Materialprüfung öffnen und den tatsächlichen Kaufpreis abgleichen. Die bezahlte Lieferung und die Teile vor Ort senken den offenen Einkauf. Die erste Montage während der Arbeit und nach dem Laden prüfen, danach fertigbauen und die Kasse kontrollieren.
+
+Mit `--tal-check --tal-freight` F1 vor der Kühlzelle sowie Einbau, Solardach und Stromlimit prüfen. Die [OpenGL-Probe](https://github.com/themakina/Bloom-Prosper/actions/runs/50416823181) lief unter Mesa llvmpipe bei 1280 × 720 Bildpunkten. Persönliche Bedienung und weitere technische Umbauten bleiben offen.
+
 ## Einzelne Pflanzen versetzen auf main
 
 **In Entwicklung** · [Spielcode bd6e3cc2](https://github.com/themakina/Bloom-Prosper/commit/bd6e3cc25f81d0511d0e286ef32b810ac7aaf0b30fb96b756289c08384f59145) · [Linux-Protokoll](Tests31/Pflanzplatz-Linux.txt). Mit `--tal-check --tal-pflanzplatz` eine Pflanze in jedem der vier Saatmuster versetzen. Die Probe vergleicht die Nachbarpositionen, verwirft den ersten Entwurf und prüft nach Bestätigung das Klimafeld, die Erneuerung des Modells und die Lage am nächsten Tag. Ein beschädigter Speicherstand mit einer Wurzel außerhalb des Beets muss abgewiesen werden.

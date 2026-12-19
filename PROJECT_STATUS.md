@@ -12,6 +12,8 @@
 
 ## Wo weiterarbeiten?
 
+**Bauvergleich auf main** · [Material und Zeit](docs/Weitental2/SPIELTIPPS.md#lohnt-sich-der-eigenbau) für alle sechs Gebäude mit Eigenbau. [Spielprobe](https://github.com/themakina/Bloom-Prosper/blob/b912fddd2e891ed688e1ef901b083a1653a4bcc3b430864aed3fc820b0c732d1/docs/Weitental2/Tests31/Bauvergleich-Linux.txt) mit einem Hofstand von der Planung bis zum letzten Montageschritt. Persönliche Prüfung der Bedienung und der übrigen technischen Einbauten steht aus.
+
 **Freie Pflanzplätze auf main** · [Bestand und Beetkarte](docs/Weitental2/SPIELTIPPS.md#wie-kann-ich-eine-einzelne-pflanze-versetzen) sind mit vier Saatmustern und einem gemalten Beet im [Linux-Lauf](docs/Weitental2/Tests31/Pflanzplatz-Linux.txt) geprüft. Die veröffentlichte ZIP bleibt bei 1.3.0.0.
 
 **Küche auf main** · [Kochplan](docs/Weitental2/SPIELTIPPS.md#reichen-die-äpfel-für-mus-und-saft) und Zwetschgenernte bis zum Glas im [Linux-Lauf](docs/Weitental2/Tests31/Kochplan-Linux.txt) geprüft. Die veröffentlichte ZIP bleibt bei 1.3.0.0.
