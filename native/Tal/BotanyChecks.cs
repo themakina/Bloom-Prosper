@@ -17,6 +17,28 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende von Text
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
         Work(V.Order("hoe",new(0,0)));  // ↳ Ruft Work auf
+        var priorDesk=Desk;var profile=DeskSlot;  // ↳ Sichert die im isolierten Prüfhof aktiven Bedienvorgaben.
+        var priorFarm=ValleyStore.Encode(V);  // ↳ Belegt, dass eine Einstellung keine Saat verbraucht oder eine Pflanze anlegt.
+        Desk=new();  // ↳ Die Probe beginnt mit der üblichen Normaldichte.
+        try{  // ↳ Hält den Vergleich von den nachfolgenden Prüfungen getrennt.
+            Hit("Saatgut");yield return 0;Hit("Dichtewirkung");yield return 0;  // ↳ Öffnet den Vergleich für Radieschen.
+            var start=Valley.Content.Goods["radish"];  // ↳ Der Ausgangsbestand enthält reguläre Saat für den Vergleich.
+            var normal=Bloom.Planting.For(start);var dense=Bloom.Planting.For(start,1);  // ↳ Prüft die Dichte mit dem tatsächlich verwendeten Katalog.
+            Hit("Dichte Eng");yield return 0;  // ↳ Wählt die dichte Variante direkt in der Gegenüberstellung.
+            Must(Density==1&&dense.Plants>normal.Plants&&dense.Portions>normal.Portions&&dense.Water>normal.Water&&dense.GradePenalty>0,"Enge Saat mit Mehrbedarf und Gütefolge");  // ↳ Zeigt Nutzen und Aufwand zusammen.
+            Hit("Für diese Kultur");yield return 0;Hit("Dichte Weit");yield return 0;Hit("Für alle Kulturen");yield return 0;  // ↳ Überlagert die gemeinsame Vorgabe mit einer Ausnahme.
+            Hit("Dichte Einzelexemplar");yield return 0;  // ↳ Die einmalige dünne Aussaat bleibt außerhalb der Profilvorgaben.
+            Must(Density==-2&&!Ui.HasAction("Für alle Kulturen"),"Einzelexemplar sperrt eine Reihenvorgabe");  // ↳ Verhindert eine versehentliche dauerhafte Änderung.
+            Hit("Zur Saatwahl");yield return 0;Open("");GetDesk(profile);yield return 0;  // ↳ Liest die Werte aus der isolierten Konfigurationsdatei.
+            Hit("Saatgut");yield return 0;  // ↳ Eine frische Wahl verwendet die gespeicherte Kulturvorgabe.
+            Must(Density==1&&Desk.SeedDensity("lettuce")==-1,"Getrennte Saatvorgaben nach Profilwechsel");  // ↳ Salat erbt die gemeinsame Einstellung.
+            Hit("Dichtewirkung");yield return 0;Hit("Vorgabe erben");yield return 0;  // ↳ Löst nur die Radieschenausnahme.
+            Must(Density==-1&&Desk.SeedOverrides.Count==0&&ValleyStore.Encode(V).SequenceEqual(priorFarm),"Vorgabe ohne Buchung");  // ↳ Weder das Saatlager noch ein Auftrag haben sich verändert.
+            KeyPress(Key.Escape);yield return 0;  // ↳ Esc soll nur die Vergleichsebene verlassen.
+            Must(Panel=="seeds"&&Ui.HasAction("Dichtewirkung"),"Dichtevergleich kehrt zur Saatwahl zurück");  // ↳ Die Kultur bleibt sichtbar.
+            GD.Print("OK SAATDICHTE · Weit, Normal, Eng, Einzelexemplar, Wirkung, Profil, Kulturvorgabe und Rückkehr ohne Buchung");  // ↳ Bindet die tatsächliche Spielprobe ans Register.
+        }finally{Desk=priorDesk;PersistDesk();Density=priorDesk.SeedDensity(Crop);Open("");}  // ↳ Stellt die zuvor aktive Konfiguration wieder her.
+        yield return 0;  // ↳ Baut die Werkzeugleiste für die Pflanzenbuchprobe neu auf.
         Hit("Saatgut");yield return 0;Hit("Saat weiter");yield return 0;  // ↳ Löst „Saatgut“ im Test aus
         Hit("Mangold");yield return 0;Hit("Pflanzenbuch");yield return 0;  // ↳ Löst „Mangold“ im Test aus
         Must(Frozen&&Panel=="flora","Lexikon pausiert");  // ↳ Prüft „Lexikon pausiert“

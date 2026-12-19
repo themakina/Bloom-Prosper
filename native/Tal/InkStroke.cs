@@ -38,6 +38,19 @@ public static class InkStroke  // ↳ Verbindet freie Zentimeterkonturen ohne Ä
         return rings.Any(r=>Geometry2D.IsPolygonClockwise(r)!=first);  // ↳ Mehrere gleich gerichtete Inseln sind beim Radieren erlaubt.
     }  // ↳ Ende der Lochprüfung.
 
+    static bool FillLoops(Godot.Collections.Array<Vector2[]> rings){  // ↳ Behält nur die Außenlinie einer durchgehenden, geschlossenen Pinselspur.
+        if(!HasHole(rings))return false;  // ↳ Getrennte Beete dürfen sich durch das Füllen nicht verbinden.
+        int outer=-1;  // ↳ Sucht unabhängig von der Reihenfolge nach dem Rand mit positivem Flächeninhalt.
+        for(int i=0;i<rings.Count;i++){  // ↳ Die Polygonoperation kennzeichnet Aussparungen mit umgekehrtem Drehsinn.
+            if(Geometry2D.IsPolygonClockwise(rings[i]))continue;  // ↳ Innenränder bilden künftig ebenfalls Beetfläche.
+            if(outer>=0)return false;  // ↳ Verwirft bei mehreren Außenrändern keine Teilfläche.
+            outer=i;  // ↳ Merkt sich die eindeutig zusammenhängende Fläche.
+        }  // ↳ Ende der Richtungsprüfung.
+        if(outer<0)return false;  // ↳ Ohne Außenrand gibt es keine geschlossene Fläche.
+        var outline=rings[outer];rings.Clear();rings.Add(outline);  // ↳ Bewahrt offene Buchten, auch wenn der Strich sich mehrfach überkreuzt.
+        return true;  // ↳ Die reguläre Randprüfung und Flächenberechnung folgen nach der Rundung.
+    }  // ↳ Ende von FillLoops.
+
     public static List<Cell> Draw(IReadOnlyList<Cell> prior,IReadOnlyList<Cell> path,int width,bool erase,bool closed,out string issue){  // ↳ Erzeugt entweder den vollständigen Entwurf oder eine unveränderte Kopie des bisherigen.
         List<Cell> result=[];  // ↳ Hält Zwischenergebnisse vom ursprünglichen Entwurf getrennt.
         issue=Compose(prior,path,width,erase,closed,result);  // ↳ Ein Fehler an einer einzigen Insel verwirft den gesamten neuen Zug.
@@ -60,6 +73,7 @@ public static class InkStroke  // ↳ Verbindet freie Zentimeterkonturen ohne Ä
             if(line.Count==1)brush=Stamp(path[0],width);  // ↳ Auch der erste Klick hinterlässt eine sichtbare Fläche.
             else{  // ↳ Die Engine rundet Richtungswechsel sowie Anfang und Ende ab.
                 var expanded=Geometry2D.OffsetPolyline(line.ToArray(),width*.5f,Geometry2D.PolyJoinType.Round,Geometry2D.PolyEndType.Round);  // ↳ Folgt der gesamten Mausspur statt nur der Sehne.
+                if(!erase&&expanded.Count>1)FillLoops(expanded);  // ↳ Füllt eine in einem Zug geschlossene Schleife beim Malen.
                 if(expanded.Count!=1)return HasHole(expanded)?Hole:Invalid;  // ↳ Eine zusammenhängende Spur muss genau einen Außenrand liefern.
                 brush=expanded[0];  // ↳ Verwendet den vollständigen Umriss der Spur.
             }  // ↳ Ende der offenen Spur.
@@ -77,7 +91,13 @@ public static class InkStroke  // ↳ Verbindet freie Zentimeterkonturen ohne Ä
                 foreach(var part in parts)if(!Add(RoundRing(part)))return Invalid;  // ↳ Übernimmt alle getrennten Restflächen gemeinsam.
             }else{  // ↳ Eine gemalte Brücke kann mehrere alte Inseln zu einem Beet verbinden.
                 var merged=Geometry2D.MergePolygons(island,brush);  // ↳ Überlappungen zählen nur einmal zur bepflanzbaren Fläche.
-                if(HasHole(merged))return Hole;  // ↳ Auch Übermalen darf keinen abgeschlossenen Hohlraum bilden.
+                if(HasHole(merged)){  // ↳ Auch ein weiterer Strich kann zwei Enden verbinden.
+                    if(!FillLoops(merged))return Invalid;  // ↳ Entfernt nur die dabei eingeschlossenen Innenränder.
+                    if(result.Count>0){  // ↳ Eine schon geprüfte Insel kann nun vollständig im neu gefüllten Beet liegen.
+                        var earlier=FieldBrush.Contours(result).ToArray();result.Clear();  // ↳ Behält die bisherige Reihenfolge eigenständiger Beete.
+                        foreach(var saved in earlier)if(!Geometry2D.IsPointInPolygon(Point(saved[0]),merged[0])&&!Add(saved))return Invalid;  // ↳ Zählt eingeschlossene Erde nicht doppelt.
+                    }  // ↳ Ende der erneuten Inselprüfung.
+                }  // ↳ Auch Übermalen darf keinen abgeschlossenen Hohlraum bilden.
                 if(merged.Count==1){  // ↳ Nur eine zusammenhängende Fläche wird mit den weiteren Inseln vereinigt.
                     if(Geometry2D.ClipPolygons(brush,island).Count==0){  // ↳ Vollständiges Übermalen innerhalb eines Beets ist keine neue Bearbeitung.
                         result.Clear();result.AddRange(prior);return "";  // ↳ Bewahrt Reihenfolge und Anfangspunkte aller bisherigen Inseln.

@@ -33,6 +33,8 @@ public sealed record TaskOrder(string Tool,Cell Goal,int Id=0,string K="",int Q=
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal PourLeft {get;init;}  // ↳ Definiert die Eigenschaft PourLeft vom Typ decimal
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal PourGoal {get;init;}  // ↳ Definiert die Eigenschaft PourGoal vom Typ decimal
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int SeedUnits {get;init;}  // ↳ Definiert die Eigenschaft SeedUnits vom Typ int
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public PlantOffset[]? SeedPoints {get;init;}  // ↳ Speichert die Reihenfolge der angeklickten Pflanzstellen bis zur Aussaat.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int SpotCount {get;init;}  // ↳ Prüft die reservierte Pflanzenzahl unabhängig von der Länge der geladenen Punktliste.
     [JsonIgnore] public int SeedCost=>Tool!="sow"?0:SeedUnits>0?SeedUnits:Planting.For(Valley.Content.Goods[K],Density).Portions;  // ↳ SeedCost liefert je nach Tool!="sow" entweder 0 oder SeedUnits>0?SeedU…
 }  // ↳ Ende von TaskOrder
 // Visual receipt of the latest handover. Never a second, saleable stock of goods.
@@ -80,6 +82,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public static double Duration(string tool)=>tool switch{  // ↳ Duration liefert den passenden Fall für tool
         "tie"=>4/ClockRate,"vase_fetch" or "vase_set" or "vase_collect" or "vase_return"=>1/ClockRate,"collect_goods"=>1.35,"receive_goods"=>1.05,"draw_well"=>2.8,"draw_tank"=>2.3,"purify"=>6.0,"water_sample"=>3.1,"empty_can"=>1.2,  // ↳ Für "collect_goods" gilt 1.35
         "blend"=>3.8,"sift"=>2.5,"packrun"=>1.4,"handout"=>1.8,"unload" or "recall"=>1.15,  // ↳ Für "blend" gilt 3.8
+        "dandelion"=>1.25,  // ↳ Das Pflücken dauert so lange wie ein einfacher Erntegang.
         "uproot"=>2.3,"mow"=>3.3,"prune"=>3.8,"nurse"=>2.6,"save_seed"=>2.35,"cross"=>3.4,"sit"=>PauseMinutes/ClockRate,  // ↳ Für "uproot" gilt 2.3
         "return" or "deliver"=>1.05,"load"=>1.15,"cook"=>3.25,"jar"=>1.3,"hen_feed"=>1.45,"hen_water"=>1.65,"hen_care"=>2,"hen_breed"=>1.6,"hen_collect"=>1.5,  // ↳ Für "return" or "deliver" gilt 1.05
         "fish_filter"=>4.5,"fish_catch"=>5,"fish_stock"=>2.2,"fish_clean"=>3.6,"fish_feed"=>1.65,"fish_give"=>2.5,  // ↳ Für "fish_filter" gilt 4.5
@@ -92,6 +95,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "draw_well"=>"Brunnen dosieren","draw_tank"=>"Regenwasser holen","purify"=>"Wasser aufbereiten",  // ↳ Für "draw_well" gilt "Brunnen dosieren"
         "water_sample"=>"Wasser prüfen","empty_can"=>"Kanne leeren",  // ↳ Für "water_sample" gilt "Wasser prüfen"
         "blend"=>"Kompost ansetzen","sift"=>"Kompost sieben","packrun"=>"Ladung abholen","unload"=>"Ware einlagern","handout"=>"Dorfrunde","recall"=>"Rücktransport",  // ↳ Für "blend" gilt "Kompost ansetzen"
+        "dandelion"=>"Löwenzahn pflücken und essen",  // ↳ Benennt die unmittelbare Verwendung als Wildsalat.
         "uproot"=>"Pflanzen entfernen","mow"=>"Mähen","prune"=>"Krone schneiden","nurse"=>"Pflanzen pflegen","save_seed"=>"Saatgut gewinnen","cross"=>"Blüten kreuzen",  // ↳ Für "uproot" gilt "Pflanzen entfernen"
         "rest"=>"Ausruhen","drink"=>"Wasser trinken","meal"=>"Mahlzeit","snack"=>"Eigene Ernte essen","sit"=>"Pause machen",  // ↳ Für "rest" gilt "Ausruhen"
         "earth"=>"Erdarbeiten","return"=>"Rücktransport","deliver"=>"Einlagern","load"=>"Ware abholen","cook"=>"Einkochen","jar"=>"Glas abholen","hen_hen"=>"Henne einziehen lassen","hen_rooster"=>"Hahn einziehen lassen",  // ↳ Für "earth" gilt "Erdarbeiten"
@@ -138,7 +142,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // all refills and returns. Standalone commands still check their own path.
     // Einzelaufträge erlauben weder weitere Werkzeugaktionen noch nachträglich angehängte Beetflächen.
     bool ExclusiveVisit(List<TaskOrder> jobs)=>Trip?.Actor==0||jobs.Any(j=>GardenWork(j.Tool)||j.Tool=="switch_site"||ShelfJob(j.Tool)||AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||VaseJob(j.Tool)||j.Tool is "tie" or "rest" or "drink" or "meal" or "snack" or "sit" or "cook" or "jar" or "plant" or "earth" or "blend" or "sift"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal));
-    Result StageTask(List<TaskOrder> jobs,string tool,Cell at,string key,int density,int target,decimal? dose,int mate=0){  // ↳ Definiert StageTask mit Rückgabetyp Result
+    Result StageTask(List<TaskOrder> jobs,string tool,Cell at,string key,int density,int target,decimal? dose,int mate=0,IReadOnlyList<PlantOffset>? points=null){  // ↳ Prüft einen einzelnen Auftrag samt optionalen Pflanzpunkten vor der Aufnahme in die Arbeitsliste.
         if(ExclusiveVisit(jobs))
             return No("Erst den aktuellen Besuch abschließen.");  // ↳ Meldet die Ablehnung „Erst den aktuellen Besuch abschließen.“
         if(jobs.Count>=WorkLimit)return No("Erst die Auftragsliste abarbeiten.");  // ↳ Meldet die Ablehnung „Erst die Auftragsliste abarbeiten.“, falls jobs.Count>=WorkLimit
@@ -154,6 +158,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(StaffClaim(tool,obj,jobs) is {} claim)return No(claim);  // ↳ Ruft No mit claim auf, falls StaffClaim(tool,obj,jobs) is {} claim
         TaskOrder job;  // ↳ Legt job vom Typ TaskOrder an
         switch(tool){  // ↳ Wählt den Fall für tool
+            case "dandelion":  // ↳ Das Ziel ist die Pflanze selbst und kein Gebäudezugang.
+                var salad=CanTend(tool,at);if(!salad.Ok)return salad;  // ↳ Prüft Weg, Hunger, Besitz, Bewuchs und laufende Arbeit.
+                jobs.Add(new(tool,at));  // ↳ Ein Einzelauftrag ohne Artikel, Menge oder Kosten genügt.
+                return Yes(Label(tool)+" vorgemerkt");  // ↳ Die Blätter bleiben bis zur tatsächlichen Ankunft stehen.
             case "mow":case "prune":case "nurse":case "uproot":  // ↳ Behandelt den Wert "mow"
                 if(jobs.Count!=0)return No("Für die Pflanzenpflege zuerst den laufenden Auftrag abschließen.");  // ↳ Ruft No auf, falls jobs.Count!=0
                 var care=CanTend(tool,at);  // ↳ Initialisiert care mit CanTend(tool,at)
@@ -180,7 +188,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             default:  // ↳ Behandelt alle übrigen Werte
                 if(obj==null||!obj.Grows||obj.Owner!=0||F.Find(obj.Id) is not {} bed)return No("Wähle ein Beet oder Gewächshaus.");  // ↳ Meldet die Ablehnung „Wähle ein Beet oder Gewächshaus.“, falls obj==null||!obj.Grows||obj.Owner!=0||F…
                 if(jobs.Any(j=>j.Id==obj.Id&&(j.Tool=="save_seed"||tool=="save_seed")))return No("Beet bereits verplant.");  // ↳ Meldet die Ablehnung „Beet bereits verplant.“, falls jobs.Any(j=>j.Id==obj.Id&&(j.Tool=…
-                int source=0;  // ↳ Initialisiert source mit 0
+                int source=0,seedUnits=0;  // ↳ Nur die Aussaat reserviert einen Saatposten und gegebenenfalls eine eigene Portionszahl.
                 switch(tool){  // ↳ Wählt den Fall für tool
                     case "save_seed":  // ↳ Behandelt den Wert "save_seed"
                         var ripe=CanSaveSeed(bed);  // ↳ Initialisiert ripe mit CanSaveSeed(bed)
@@ -196,7 +204,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                         if(!Valley.Content.Crop(key))return No("Wähle zuerst eine Saat.");  // ↳ Meldet die Ablehnung „Wähle zuerst eine Saat.“, falls !Valley.Content.Crop(key)
                         if(bed.Crop!="")return No($"Hier wächst schon {bed.Definition.Name}. Wähle ein freies Beet.");  // ↳ Ruft No auf, falls bed.Crop!=""
                         if(!Planting.Valid(density))return No("Ungültiger Pflanzabstand.");  // ↳ Meldet die Ablehnung „Ungültiger Pflanzabstand.“, falls !Planting.Valid(density)
-                        int free=FreeSeed(key,jobs),portions=Planting.For(Valley.Content.Goods[key],density).On(bed.SquareMetres).Portions;  // ↳ Legt free, portions vom Typ int an
+                        var layout=Planting.For(Content.Goods[key],density).On(bed.SquareMetres);  // ↳ Nutzt auch für schmale freie Beete die tatsächlich bepflanzbare Fläche.
+                        if(points!=null){  // ↳ Nur eine ausdrücklich gewählte Punktsaat ersetzt die vorgegebenen Reihen.
+                            string issue=ValidSeedPoints(obj,points,layout);  // ↳ Prüft alle Punkte gegen das vollständige Muster und den Beetrand.
+                            if(issue!="")return No(issue);  // ↳ Ein einzelner falscher Ort verhindert den gesamten Auftrag.
+                            layout=layout.WithSpots(points.Count);  // ↳ Berechnet die benötigte Saat aus den tatsächlich gewählten Punkten.
+                        }  // ↳ Die Reihensaat behält das gesamte Muster.
+                        int free=FreeSeed(key,jobs),portions=layout.Portions;  // ↳ Bereits vorgemerkte Saat der eigenen und fremden Hände ist nicht frei.
+                        if(points!=null||bed.SquareMetres!=4)seedUnits=portions;  // ↳ Punktsaat weist die Menge auch auf einem Vierquadratmeterbeet ausdrücklich aus.
                         if(free<portions)return No($"Zu wenig Saatgut. Für {bed.SquareMetres:0.##} m² brauchst du {portions} Portionen, {free} frei.");  // ↳ Ruft No auf, falls free<portions
                         var seed=Source(key,portions,jobs);  // ↳ Initialisiert seed mit Source(key,portions,jobs)
                         if(!seed.Ok)return No(seed.Reason);  // ↳ Ruft No mit seed.Reason auf, falls !seed.Ok
@@ -217,14 +232,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 }  // ↳ Ende von Fallunterscheidung für tool
                 job=new(tool,obj.Door,obj.Id,key){  // ↳ Setzt job auf eine neue Instanz mit (tool,obj.Door,obj.Id,key)
                     CutBack=cutBack,Density=tool=="sow"?density:0,  // ↳ Setzt CutBack auf cutBack
-                    SeedUnits=tool=="sow"&&bed.SquareMetres!=4?Planting.For(Content.Goods[key],density).On(bed.SquareMetres).Portions:0,  // ↳ Setzt SeedUnits auf je nach tool=="sow"&&bed… entweder Planting.For… oder 0
+                    SeedUnits=seedUnits,SeedPoints=points?.ToArray(),SpotCount=points?.Count??0,  // ↳ Eine Kopie hält den bestätigten Plan unabhängig von weiteren Klicks fest.
                     WaterTarget=tool=="water"&&target<100?target:null,  // ↳ Setzt WaterTarget auf je nach tool=="water"&&target<100 entweder target oder null
                     DoseLitres=tool=="water"?dose:null,  // ↳ Setzt DoseLitres auf je nach tool=="water" entweder dose oder null
                     Line=source,Mate=tool=="cross"?mate:0  // ↳ Setzt Line auf source
                 };break;  // ↳ Ende von Anfangswerte
         }  // ↳ Ende von Fallunterscheidung für tool
         if(jobs.Any(j=>j.Id==job.Id&&j.Goal==job.Goal&&j.Tool==tool))return No("Schon vorgemerkt.");  // ↳ Meldet die Ablehnung „Schon vorgemerkt.“, falls jobs.Any(j=>j.Id==job.Id&&j.Goal==job…
-        if(ReferenceEquals(jobs,Player.Jobs)&&Map.Find(Player.Next??Player.At,job.Goal)==null)return No("Kein Zugang zu diesem Ziel.");  // ↳ Meldet die Ablehnung „Kein Zugang zu diesem Ziel.“, falls ReferenceEquals(jobs,Player.Jobs)&&Map…
+        if((points!=null||ReferenceEquals(jobs,Player.Jobs))&&Map.Find(Player.Next??Player.At,job.Goal)==null)return No("Kein Zugang zu diesem Ziel.");  // ↳ Auch die Vorschau der Punktsaat prüft den Weg vor der Reservierung.
         jobs.Add(job);  // ↳ Ergänzt job in jobs
         return Yes((cutBack?"Rückschnitt":Label(tool))+" vorgemerkt");  // ↳ Ruft Yes auf
     }  // ↳ Ende von StageTask
@@ -447,7 +462,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(items.Count!=units)throw new InvalidOperationException("Fehlende Warencharge.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls items.Count!=units
         Consume(items);  // ↳ Ruft Consume mit items auf
     }  // ↳ Ende von UseLots
-    Result Complete(Agent actor,TaskOrder j){  // ↳ Definiert Complete mit Rückgabetyp Result
+    Result Complete(Agent actor,TaskOrder j){  // ↳ Prüft die vereinbarte Arbeit bei Ankunft vor ihrer Ausführung.
+        if((j.SeedPoints!=null||j.SpotCount!=0)&&(actor!=Player||actor.At!=j.Goal||!ValidPointOrder(j)))  // ↳ Ein veränderter oder fremder Punktauftrag verbraucht weder Saat noch einen Beetplatz.
+            return No("Die Punktsaat passt nicht mehr zum Beet. Setze die Punkte neu.");  // ↳ Die reguläre Auftragsliste gibt die Reservierung frei.
         if(j.Tool=="tie")return FinishBouquet();
         if(VaseJob(j.Tool))return FinishVase();
         if(AssemblyJob(j.Tool))return CompleteAssembly(actor,j);  // ↳ Liefert CompleteAssembly(actor,j), falls AssemblyJob(j.Tool)
@@ -531,9 +548,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(j.Tool!="harvest"||b.Crop!=j.K)return No("Die Kultur hat sich geändert.");  // ↳ Meldet die Ablehnung „Die Kultur hat sich geändert.“, falls j.Tool!="harvest"||b.Crop!=j.K
             action="cutback";  // ↳ Setzt action auf "cutback"
         }  // ↳ Ende von Bedingung j.CutBack
-        var result=Game.Apply(new(action,b.Pos,b.Id,j.K){Density=j.Density,Carry=harvested});  // ↳ Initialisiert result mit Game.Apply(new(action,b.Pos,b.Id,j.K…
+        var result=Game.Apply(new(action,b.Pos,b.Id,j.K){Density=j.Density,Carry=harvested,SpotCount=j.SpotCount});  // ↳ Die bestätigte Punktzahl bestimmt Saatverbrauch und den späteren Ertrag.
         if(!result.Ok)return result;  // ↳ Liefert result, falls !result.Ok
-        if(j.Tool=="sow")StartCrop(b,j.Line);  // ↳ Ruft StartCrop auf, falls j.Tool=="sow"
+        if(j.Tool=="sow"){  // ↳ Erst nach erfolgreicher Aussaat wird der Pflanzenbestand angelegt.
+            StartCrop(b,j.Line);  // ↳ Übernimmt Herkunft und Qualität aus dem reservierten Saatposten.
+            if(j.SeedPoints is {} points)PlantState(b).Positions=Enumerable.Range(0,points.Length).ToDictionary(i=>i,i=>points[i]);  // ↳ Jede Pflanzennummer folgt der tatsächlichen Klickreihenfolge.
+        }  // ↳ Eine Reihensaat benötigt keine gesonderten Positionen.
         if(b.Crop!=""&&j.Tool is "sow" or "weed" or "feed")PlantState(b).Record(new(F.Day,j.Tool));  // ↳ Ruft PlantState(b).Record mit new(F.Day,j.Tool) auf, falls b.Crop!=""&&j.Tool is "sow" or "weed" or…
         if(j.Tool=="sow"&&By(j.Id)!.Kind=="glass")b.Age=1;  // ↳ Setzt b.Age auf 1, falls j.Tool=="sow"&&By(j.Id)!.Kind=="glass"
         if(j.Tool=="sow")Quicken(b,false);  // ↳ Ruft Quicken auf, falls j.Tool=="sow"

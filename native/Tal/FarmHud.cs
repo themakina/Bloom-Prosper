@@ -107,7 +107,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal const float DockTop=782,DockHeight=100;  // ↳ Legt DockTop, DockHeight vom Typ float an
     void Dock(){  // ↳ Definiert die Aktion Dock
         Card(237,DockTop,1127,DockHeight,Pine,Botanical.Sheet);  // ↳ Ruft Card auf
-        toolRuns??=[..Tools.Select(tool=>(Action)(()=>App.SwitchTool(tool)))];  // ↳ Setzt toolRuns nur dann auf [..Tools.Select(tool=>(Action)…, wenn der Wert fehlt
+        toolRuns??=[..Tools.Select(tool=>(Action)(()=>{if(tool=="sow"&&App.Panel!="seeds")App.Density=App.Desk.SeedDensity(App.Crop);App.SwitchTool(tool);}))];  // ↳ Setzt toolRuns nur dann auf [..Tools.Select(tool=>(Action)…, wenn der Wert fehlt
         float x=252;  // ↳ Initialisiert x mit 252
         for(int i=0;i<Tools.Length;i++){  // ↳ Wiederholt den Schritt, solange i<Tools.Length
             string tool=Tools[i];  // ↳ Initialisiert tool mit Tools[i]

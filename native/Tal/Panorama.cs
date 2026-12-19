@@ -8,6 +8,7 @@ internal sealed class MapFamily(params string[] paths)  // ↳ Definiert die Kla
     readonly Texture2D?[] maps=new Texture2D?[paths.Length];  // ↳ Initialisiert maps mit new Texture2D?[paths.Length]
     readonly bool[] pending=new bool[paths.Length];  // ↳ Initialisiert pending mit new bool[paths.Length]
     bool wanted,changedOnMain;  // ↳ Legt wanted, changedOnMain vom Typ bool an
+    internal bool Pending=>Array.IndexOf(pending,true)>=0;  // ↳ Erfasst auch noch laufende Ladevorgänge abgewählter Stufen.
     public bool Ready=>wanted&&maps.All(t=>t!=null);  // ↳ Ready liefert wanted&&maps.All(t=>t!=null)
     public Texture2D this[int i]=>maps[i]!;  // ↳ Setzt MapFamily fort
     public void Request(bool enabled){  // ↳ Definiert die Aktion Request

@@ -9,6 +9,8 @@ public sealed class TrialRow  // ↳ Definiert die Klasse TrialRow
 {  // ↳ Beginn von TrialRow
     public int Id,Density,Age,Round,StartMoisture,N,P,K;  // ↳ Legt Id, Density, Age, Round, StartMoisture, N, P, K vom Typ int an
     public double SquareMetres=4;  // ↳ Initialisiert SquareMetres mit 4
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int SpotCount;  // ↳ Alte Versuche ohne Punktzahl behalten ihre Reihensaat.
+    public Planting Layout(string crop)=>Planting.For(Valley.Content.Goods[crop],Density).On(SquareMetres).WithSpots(SpotCount);  // ↳ Das Archiv nutzt die damalige Fläche und die tatsächlich ausgesäte Pflanzenzahl.
     public bool Roof,Fed;  // ↳ Legt Roof, Fed vom Typ bool an
     public int Nights,DryDays,RainDays,StressDays;  // ↳ Legt Nights, DryDays, RainDays, StressDays vom Typ int an
     // Seed line of the bed (0 = trade seed), the day of age a quick line brought along and
@@ -28,10 +30,12 @@ public sealed class TrialRow  // ↳ Definiert die Klasse TrialRow
             !Euro.Valid(SeedReplacement)||Treatment<0||Treatment>Water*2.7m||  // ↳ Ergänzt die Bedingung !double.IsFinite(SquareMetres…
             Untraced<0||Untraced>Water||Salt<0||Salt>Water*1.1m||  // ↳ Verknüpft die Teilausdrücke mit <
             Line<0||Lead is <0 or >1||Lead>Age||Lead>0&&Line==0||Ripe<-1||Ripe>Nights||Ripe<0&&Harvest!=null)return false;  // ↳ Verknüpft die Teilausdrücke mit <
+        if(SpotCount!=0&&(SpotCount<0||Roof||Density!=0||SpotCount>Planting.For(Valley.Content.Goods[key]).On(SquareMetres).Plants))return false;  // ↳ Freie Punkte sind nur im Freiland innerhalb der regulären Kapazität möglich.
         int last=ended==0?farm.Day:ended;  // ↳ Initialisiert last mit je nach ended==0 entweder farm.Day oder ended
         if(Harvest is {} h)return h.Day>=start&&h.Day<=last&&Nights==h.Day-start&&h.Grade is >=0 and <=2&&  // ↳ Liefert h.Day>=start&&h.Day<=last&&Nights==h…, falls Harvest is {} h
-            h.Exposure is >=0 and <=2&&h.Units>0&&h.Units<=Planting.For(Valley.Content.Goods[key],Density).On(SquareMetres).Yield+Valley.YieldRoom(key)&&h.Lot>Id&&h.Lot<farm.Next;  // ↳ Vervollständigt den Rückgabewert von Valid
-        return Nights==last-start&&(ended>0||farm.Find(Id) is {} t&&t.Crop==key&&t.Density==Density&&t.Round==Round&&t.Age>=Age);  // ↳ Liefert Nights==last-start&&(ended>0||farm.Find(Id…
+            h.Exposure is >=0 and <=2&&h.Units>0&&h.Units<=Layout(key).Yield+Valley.YieldRoom(key)&&h.Lot>Id&&h.Lot<farm.Next;  // ↳ Eine Teilbelegung eröffnet keinen Ernteanspruch für das gesamte Beet.
+        return Nights==last-start&&(ended>0||farm.Find(Id) is {} t&&t.Crop==key&&t.Density==Density&&t.Round==Round&&t.Age>=Age&&  // ↳ Ein laufender Vergleich muss dieselbe Kultur und Anbaurunde beobachten.
+            t.SpotCount==SpotCount&&(SpotCount==0||t.SquareMetres==SquareMetres));  // ↳ Beim Laden der Punktsaat müssen Plätze und Fläche mit dem wirklichen Beet übereinstimmen.
     }  // ↳ Ende von Valid
 }  // ↳ Ende von TrialRow
 public sealed record FieldTrial(int Number,int Day,string Crop,TrialQuestion Question,TrialRow A,TrialRow B)  // ↳ Definiert den Datensatz FieldTrial
@@ -43,7 +47,8 @@ public sealed record FieldTrial(int Number,int Day,string Crop,TrialQuestion Que
     [JsonIgnore] public bool SameSeed=>A.Line==B.Line;  // ↳ SameSeed liefert A.Line==B.Line
     // A variety trial compares two seed lots on purpose. Every other question needs the same seed on both beds.
     [JsonIgnore] public bool SameStart=>A.Age-A.Lead==B.Age-B.Lead&&A.Round==B.Round&&A.StartMoisture==B.StartMoisture&&  // ↳ SameStart liefert A.Age-A.Lead==B.Age-B.Lead&&A.Round==B…
-        A.N==B.N&&A.P==B.P&&A.K==B.K&&A.Roof==B.Roof&&A.Density==B.Density&&(SameSeed||Question==TrialQuestion.Variety);  // ↳ Verknüpft die Teilausdrücke mit ==
+        A.N==B.N&&A.P==B.P&&A.K==B.K&&A.Roof==B.Roof&&A.Density==B.Density&&A.SquareMetres==B.SquareMetres&&  // ↳ Unterschiedliche Flächen verändern die Zahl der Pflanzen auch bei gleichem Reihenabstand.
+        A.SpotCount==B.SpotCount&&(SameSeed||Question==TrialQuestion.Variety);  // ↳ Ein Punktplan und eine Reihenbelegung sind unterschiedliche Ausgangsbedingungen.
     internal TrialRow? Match(int id)=>!Running?null:A.Id==id&&A.Harvest==null?A:B.Id==id&&B.Harvest==null?B:null;  // ↳ Match liefert je nach !Running entweder null oder A.Id==id&&A…
 }  // ↳ Ende von FieldTrial
 public sealed class TrialBook  // ↳ Definiert die Klasse TrialBook
@@ -122,7 +127,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(!Enum.IsDefined(question))return No("Unbekannte Versuchsfrage.");  // ↳ Meldet die Ablehnung „Unbekannte Versuchsfrage.“, falls !Enum.IsDefined(question)
         var error=StudyBlock(first,second,question);  // ↳ Initialisiert error mit StudyBlock(first,second,question)
         if(error!="")return No(error);  // ↳ Ruft No mit error auf, falls error!=""
-        TrialRow Start(Tile t)=>new(){Id=t.Id,SquareMetres=t.SquareMetres,Density=t.Density,Age=t.Age,Round=t.Round,StartMoisture=t.Soil.Moisture,  // ↳ Definiert die lokale Funktion Start
+        TrialRow Start(Tile t)=>new(){Id=t.Id,SquareMetres=t.SquareMetres,Density=t.Density,SpotCount=t.SpotCount,  // ↳ Hält die Belegung vor der Ernte fest, auch wenn das Beet später anders bepflanzt wird.
+            Age=t.Age,Round=t.Round,StartMoisture=t.Soil.Moisture,  // ↳ Erfasst das Alter und die Bodenfeuchte bei Beobachtungsbeginn.
             N=t.Soil.N,P=t.Soil.P,K=t.Soil.K,Fed=t.Feed,Roof=By(t.Id)!.Kind=="glass",Line=LineOf(t),Lead=Lead(t),Ripe=-1,  // ↳ Setzt N auf t.Soil.N
             SeedReplacement=t.Round==0?Game.PurchasePrice(t.Crop,Planting.For(t).Portions):0};  // ↳ Setzt SeedReplacement auf je nach t.Round==0 entweder Game.PurchasePric… oder 0
         var log=Diary.Trials??=new();  // ↳ Initialisiert log mit Diary.Trials??=new()

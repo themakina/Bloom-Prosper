@@ -183,6 +183,60 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK FREIER PINSEL · zwei Striche, Lochschutz, Randkorrektur, Rücknahme, getrennte Kreise und zentimetergenaues Versetzen");  // ↳ Meldet die vollständig geprüfte freie Rundspitze.
     }  // ↳ Ende von InkBrushInput.
 
+    IEnumerable<int> InkFillInput(){  // ↳ Prüft die Flächenbildung ausschließlich durch freie Pinselzüge.
+        LoadWorld(Valley.Create(263));  // ↳ Beginnt ohne Vorlage und ohne vorhandenen Entwurf.
+        World.Focus(new(2.2f,0,3.05f),15);World.Pitch=1.23f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Hält alle Striche außerhalb der Bedienfelder.
+        foreach(var f in BrushClick("Beete"))yield return f;  // ↳ Wählt den freien Standardpinsel.
+        IEnumerable<int> Stroke(params (int X,int Z)[] line){  // ↳ Sendet pro Zug genau einen Tastendruck und ein Loslassen.
+            for(int i=0;i<line.Length;i++){  // ↳ Die Zwischenpunkte bleiben echte Mausbewegungen.
+                BrushEvent(BrushPoint(line[i].X,line[i].Z,50),i==0?true:i==line.Length-1?false:null);yield return 0;  // ↳ Setzt jeden Punkt zwischen die Linien des Zehnzentimeterrasters.
+            }  // ↳ Ende des Pinselzugs
+        }  // ↳ Ende von Stroke
+        foreach(var f in BrushClick("Pinsel 20 cm"))yield return f;  // ↳ Legt die Breite für den Vergleich der beiden Schleifen fest.
+        foreach(var f in Stroke((40,40),(140,40),(140,140),(40,140),(40,56)))yield return f;  // ↳ Lässt nach Abzug der beiden Pinselradien zwölf Zentimeter offen.
+        Must(BedPreview is {Painted:[var open]}&&!open.Contains(1.81f,1.81f)&&!open.Contains(.81f,.97f),"Kleine Lücke lässt das Innere offen");  // ↳ Prüft sowohl die Öffnung als auch den Mittelpunkt.
+        foreach(var f in BrushClick("Rückgängig"))yield return f;  // ↳ Entfernt den gesamten offenen Zug.
+        foreach(var f in Stroke((40,40),(140,40),(140,140),(40,140),(40,40)))yield return f;  // ↳ Schließt dieselbe Schleife in einem einzigen Zug.
+        Must(BedPreview is {Ready.Count:1,Painted:[var closed]}&&closed.Contains(1.81f,1.81f)&&closed.Area>4,"Geschlossene Schleife füllt sich sofort");  // ↳ Eine bloße Randspur wäre deutlich kleiner.
+        foreach(var f in BrushClick("Rückgängig"))yield return f;  // ↳ Bereitet die freie S-Linie vor.
+        foreach(var f in Stroke((100,15),(50,15),(20,38),(20,84),(50,110),(150,110),(180,135),(180,181),(150,205),(100,205)))yield return f;  // ↳ Legt zwei gegensinnige offene Bögen mit gemeinsamem Mittelstrich an.
+        Must(BedPreview is {Painted:[var stroke]}&&!stroke.Contains(1.21f,1.21f)&&!stroke.Contains(2.81f,3.21f),"Beide Bögen vor dem Verbinden offen");  // ↳ Ohne Verbindungsstrich darf noch keine Füllung bestehen.
+        var prior=Draft!.ToArray();double lineArea=BedPreview!.Area;  // ↳ Hält jeden Randpunkt für Breitenwechsel und Rücknahme fest.
+        foreach(bool removing in new[]{false,true}){  // ↳ Prüft dieselbe Auswahl für Zeichnen und Radieren.
+            if(removing)foreach(var f in BrushClick("Radierer"))yield return f;  // ↳ Wechselt nur das Werkzeug.
+            foreach(int width in new[]{10,20,30,60,100,200,300}){  // ↳ Deckt alle direkt anwählbaren Durchmesser ab.
+                foreach(var f in BrushClick($"Pinsel {width} cm"))yield return f;  // ↳ Betätigt die jeweilige Taste mit der Maus.
+                Must(Eraser==removing&&InkWidth==width&&Draft!.SequenceEqual(prior)&&BedPreview?.Area==lineArea,$"Breitenwechsel auf {width} cm ohne Flächenänderung");  // ↳ Verhindert nachträgliche Skalierung.
+            }  // ↳ Ende der Schnellwahl
+            Ui.Widget<HSlider>("inkbrush").Value=21;yield return 0;  // ↳ Setzt einen Zentimeter oberhalb einer Schnellwahl.
+            Must(InkWidth==21&&Eraser==removing&&Draft!.SequenceEqual(prior),"Zentimeterwert behält den Entwurf");  // ↳ Der Regler darf nicht auf die nächste Taste runden.
+        }  // ↳ Ende des Werkzeugvergleichs
+        foreach(var f in BrushClick("Malen"))yield return f;  // ↳ Schaltet von der Korrektur zurück zum Auftrag.
+        foreach(var f in BrushClick("Pinsel 20 cm"))yield return f;  // ↳ Verbindet die Enden mit der ursprünglichen Breite.
+        foreach(var f in Stroke((100,205),(100,110),(100,15)))yield return f;  // ↳ Kreuzt den Mittelstrich auf dem Weg zum oberen Ende.
+        Must(BedPreview is {Ready.Count:1,Skipped.Count:0,Painted:[var filled]}&&filled.Area>lineArea&&  // ↳ Beide Teilflächen gehören zu einem gemeinsamen Beet.
+            filled.Contains(1.21f,1.21f)&&filled.Contains(2.81f,3.21f)&&!filled.Contains(2.51f,1.61f)&&!filled.Contains(1.51f,2.81f),  // ↳ Die gegenüberliegenden Buchten liegen innerhalb der konvexen Hülle und müssen frei bleiben.
+            "Zwei gefüllte Bögen mit freien Buchten");  // ↳ Unterscheidet die lokale Füllung von einer Außenhülle.
+        var form=BedPreview!.Painted![0];  // ↳ Merkt den endgültigen Rand für den Vergleich nach dem Laden.
+        foreach(var f in BrushClick("Rückgängig"))yield return f;  // ↳ Nimmt nur den verbindenden Zug zurück.
+        Must(!V.Busy&&Draft!.SequenceEqual(prior)&&BedPreview?.Area==lineArea,"Rücknahme öffnet beide Bögen ohne Auftrag");  // ↳ Auch die automatisch ergänzte Fläche muss wieder verschwinden.
+        foreach(var f in BrushClick("Wiederholen"))yield return f;  // ↳ Stellt die beabsichtigte Füllung wieder her.
+        Hit("Beete anlegen");Drain();yield return 0;  // ↳ Erst jetzt erhält die Figur einen Auftrag.
+        var bed=V.S.Sites.Single(b=>b.Kind=="bed");  // ↳ Beide gefüllten Bögen müssen als ein Beet bewirtschaftbar sein.
+        foreach(var f in PointSeedChecks(ValleyStore.Encode(V)))yield return f;  // ↳ Prüft die freie Einzelwahl vor der getrennten Gegenprobe mit Reihen.
+        Must(V.Order("sow",bed.At,"radish").Ok,"Radieschen im gefüllten Beet säen");Drain();  // ↳ Nutzt die reguläre Aussaat.
+        V.F.Find(bed.Id)!.Age=V.F.Find(bed.Id)!.Definition.Days;  // ↳ Zeigt für die Wurzelprobe die ausgewachsene Pflanzengrafik.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Baut Beet und Pflanzengrafik aus dem Spielstand auf.
+        var plant=V.F.Find(bed.Id)!;  // ↳ Liest die beladene Kultur erneut ein.
+        Must(plant.Crop=="radish"&&V.By(bed.Id)!.Form!.Points.SequenceEqual(form.Points),"S-Kontur und Radieschen nach Laden");  // ↳ Prüft die vollständige freie Kontur.
+        using var batch=World.CropLayer(bed.Id).SurfaceGetArrays(0);  // ↳ Liest die Wurzelpunkte aus dem tatsächlichen Pflanzenmodell.
+        var pivots=System.Runtime.InteropServices.MemoryMarshal.Cast<byte,Half>(batch[(int)Mesh.ArrayType.Custom0].AsByteArray().AsSpan()).ToArray();  // ↳ Entschlüsselt die beiden lokalen Koordinaten pro Scheitelpunkt.
+        var roots=new HashSet<Vector2>();  // ↳ Zählt jede Pflanze nur einmal.
+        for(int i=0;i<pivots.Length;i+=2)roots.Add(new((float)pivots[i]+form.Centre.X,(float)pivots[i+1]+form.Centre.Y));  // ↳ Rechnet die Positionen in Weltkoordinaten um.
+        Must(roots.Count==Bloom.Planting.For(plant).Plants&&roots.All(p=>form.Contains(p.X,p.Y))&&roots.Any(p=>p.Y<2)&&roots.Any(p=>p.Y>2.4f),"Wurzeln in beiden Bögen und keine in den Buchten");  // ↳ Keine Wurzel darf in die freie Wiese ragen.
+        GD.Print("OK PINSELFÜLLUNG · sieben Breiten und Zentimeterwert, offener Rand, Schleife, zwei Bögen, Rücknahme, Radieschen und Wurzeln nach Laden");  // ↳ Bestätigt die freie Bedienfolge.
+    }  // ↳ Ende von InkFillInput
+
     IEnumerable<int> InkBedInput(bool moon){  // ↳ Verfolgt einen gezeichneten Beetrand vom Weltklick bis zum fertigen Boden.
         LoadWorld(Valley.Create(263));  // ↳ Beginnt auf der unbestellten Wiese ohne vorgewähltes Raster.
         void FrameBed(){  // ↳ Hält den gleichen Ausschnitt vor dem Zeichnen und nach dem Laden.
@@ -255,6 +309,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
     {  // ↳ Beginn von PaintChecks
         foreach(var f in OrchardInput())yield return f;  // ↳ Prüft den gezogenen Baum vor den freien Beetformen.
         foreach(var f in InkBrushInput())yield return f;  // ↳ Verbindet freie Striche und prüft Korrektur sowie Vorlagen.
+        foreach(var f in InkFillInput())yield return f;  // ↳ Prüft die automatische Füllung mit tatsächlichen Zeigerzügen.
         foreach(var f in InkBedInput(true))yield return f;  // ↳ Prüft den Halbmond mit krummen Zentimetergrenzen.
         foreach(var f in InkBedInput(false))yield return f;  // ↳ Zeichnet und speichert eine eigene Außenkontur.
         foreach(var f in BrushWidthInput())yield return f;  // ↳ Prüft die Fokusabgabe direkt zum ersten Pinselstrich.

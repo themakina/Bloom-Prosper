@@ -45,7 +45,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     {  // ↳ Beginn von ValidShoots
         if(data==null)return true;  // ↳ Liefert true, falls data==null
         if(!Planting.Valid(bed.Density)||!Content.Crop(bed.Crop))return false;  // ↳ Liefert false, falls !Planting.Valid(bed.Density)||!Content…
-        int n=Planting.For(Content.Goods[bed.Crop],bed.Density).On(bed.SquareMetres).Plants;  // ↳ Initialisiert n mit Planting.For(Content.Goods[bed.Crop],bed…
+        int capacity=Planting.For(Content.Goods[bed.Crop],bed.Density).On(bed.SquareMetres).Plants;  // ↳ Prüft die Kapazität vor der Verwendung gespeicherter Zahlen.
+        if((uint)bed.SpotCount>capacity||bed.SpotCount!=0&&bed.Density!=0)return false;  // ↳ Schließt negative, überzählige und verdichtete Setzpunkte aus.
+        int n=bed.SpotCount==0?capacity:bed.SpotCount;  // ↳ Jeder vorhandene Wurzelplatz erhält genau einen Zustand.
         if(data.Length!=n*4)return false;  // ↳ Liefert false, falls data.Length!=n*4
         int living=0;  // ↳ Initialisiert living mit 0
         for(int i=0;i<n;i++){  // ↳ Wiederholt den Schritt, solange i<n

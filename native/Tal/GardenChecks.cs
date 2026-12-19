@@ -47,11 +47,56 @@ public partial class Landscape  // ↳ Definiert die Klasse Landscape
             throw new InvalidOperationException("Blüten auf dem neuen Weg");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab
         Sync(garden);  // ↳ Ruft Sync mit garden auf
         if(!previous.SetEquals(Roots()))throw new InvalidOperationException("Veränderter Saum nach Laden");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !previous.SetEquals(Roots())
+        MowingChecks();  // ↳ Prüft die Einzelmahd unabhängig vom bereits bebauten Schaugarten.
+        Sync(garden);  // ↳ Stellt vor dem abschließenden Vergleich wieder den Schaugarten dar.
         Density(original);  // ↳ Ruft Density mit original auf
         if(!initial.SetEquals(Roots())||!ValleyStore.Encode(garden).SequenceEqual(saved))  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !initial.SetEquals(Roots()…
             throw new InvalidOperationException("Blütensaum änderte den Garten");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab
         GD.Print("OK BLÜTENWECHSEL · fünf Arten in drei Entfernungsstufen, vier Dichten, Wegbau und Rückkehr zum unveränderten Schaugarten");  // ↳ Gibt "OK BLÜTENWECHSEL · fünf Arten… aus
     }  // ↳ Ende von FlowerChecks
+
+    void MowingChecks()  // ↳ Prüft große und kleine Blütengruppen auf derselben reproduzierbaren Startwiese.
+    {  // ↳ Beginn von MowingChecks
+        static Cell At(Vector3 p)=>new(Mathf.FloorToInt(p.X),Mathf.FloorToInt(p.Z));  // ↳ Ordnet auch westliche Wurzeln ihrer tatsächlichen Schnittzelle zu.
+        HashSet<(int Kind,Vector3 Root)> Blooms(int level){  // ↳ Vergleicht Standorte samt Art unabhängig von der Reihenfolge im Grafikpuffer.
+            Density(level);  // ↳ Verwendet dieselbe Umschaltung wie die Grafikeinstellung.
+            var roots=wildflowers.SelectMany((c,i)=>c.Poses.Select(p=>(i,p.Origin))).ToHashSet();  // ↳ Erfasst alle fünf Arten.
+            foreach(var sector in sectors.Where(s=>s.Petals)){  // ↳ Erfasst zusätzlich die kleinen Wiesenblüten ohne GPU-Rücklesen.
+                var points=sector.FlowerRoots!;  // ↳ Nur Blütensektoren führen die sichtbaren Wurzeln.
+                if(points.Count!=sector.Batch.VisibleInstanceCount)throw new InvalidOperationException("Blütenzahl und Grafikpuffer weichen ab");  // ↳ Ignoriert keine verwaiste Instanz.
+                roots.UnionWith(points.Select(p=>(-1,p)));  // ↳ Unterscheidet kleine Gruppen von den fünf modellierten Arten.
+            }  // ↳ Ende der Sektoren
+            return roots;  // ↳ Gibt eine von der nächsten Umschaltung unabhängige Kopie zurück.
+        }  // ↳ Ende von Blooms
+        var lawn=Valley.Create(263);  // ↳ Beginnt ohne Aufträge oder angelegte Beete.
+        Sync(lawn);  // ↳ Zeigt die Startwiese im echten Landschaftsknoten.
+        var before=Enumerable.Range(0,4).Select(Blooms).ToArray();  // ↳ Sichert je Dichte alle unveränderten Standorte.
+        foreach(bool small in new[]{false,true}){  // ↳ Schneidet in zwei unabhängigen Durchläufen je genau eine Zelle.
+            var meadow=ValleyStore.Decode(ValleyStore.Encode(lawn));  // ↳ Verwendet für beide Aufträge denselben ungemähten Hof.
+            var cell=before.Skip(1).SelectMany(b=>b.Where(r=>(r.Kind<0)==small).Select(r=>At(r.Root)).OrderBy(c=>c.Z).ThenBy(c=>c.X))  // ↳ Bevorzugt eine schon bei niedriger Dichte sichtbare Blüte.
+                .First(c=>meadow.InspectMowing([c],false,out _,out _).Ok);  // ↳ Wählt nur erreichbare eigene Wiese ohne Blühsaumschutz.
+            if(!meadow.MowBrush([cell],margin:false).Ok)throw new InvalidOperationException("Einzelmahd nicht angenommen");  // ↳ Beauftragt den Spieler über den Mähpinsel.
+            meadow=ValleyStore.Decode(ValleyStore.Encode(meadow));  // ↳ Lädt den offenen Auftrag vor dem ersten Arbeitsschritt.
+            Sync(meadow);  // ↳ Prüft beim Schnitt die Aktualisierung am selben Hofobjekt.
+            if(!meadow.Player.Jobs.SelectMany(Valley.MowingSquares).SequenceEqual([cell])||!Blooms(3).SetEquals(before[3]))  // ↳ Der Auftrag darf noch nichts entfernen.
+                throw new InvalidOperationException("Ziel oder Blüten vor der Mahd verändert");  // ↳ Trennt Auftragsfehler vom tatsächlichen Schnitt.
+            for(int i=0;i<1000&&meadow.Busy;i++)meadow.Advance(.2);  // ↳ Lässt den Spieler hinlaufen und mähen.
+            for(int pass=0;pass<2;pass++){  // ↳ Vergleicht sofort nach dem Schnitt und nach erneutem Laden.
+                if(pass==1)meadow=ValleyStore.Decode(ValleyStore.Encode(meadow));  // ↳ Prüft die gespeicherte Vegetation ohne laufenden Auftrag.
+                Sync(meadow);  // ↳ Aktualisiert die sichtbaren Wurzeln vor jeder Dichteänderung.
+                if(meadow.Busy||meadow.FloraAt(cell) is not {Height:23,Flowers:9,Shrubs:0})throw new InvalidOperationException("Einzelmahd nicht abgeschlossen");  // ↳ Verlangt das tatsächliche Schnittergebnis.
+                for(int level=3;level>=0;level--)  // ↳ Prüft zuerst ohne Dichtewechsel und danach alle niedrigeren Einstellungen.
+                    if(!Blooms(level).SetEquals(before[level].Where(r=>At(r.Root)!=cell)))  // ↳ Kein Rest am Ziel und kein Verlust an anderer Stelle.
+                        throw new InvalidOperationException($"Mahd an {cell} bei Dichte {level}, Ladeprobe {pass}");  // ↳ Meldet die betroffene Darstellung.
+            }  // ↳ Ende der Ladeprobe
+            for(int day=0;day<40&&meadow.FloraAt(cell).Flowers<=46;day++)  // ↳ Wartet begrenzt auf natürlichen Nachwuchs.
+                if(!meadow.Finish().Ok)throw new InvalidOperationException("Tageswechsel nach Mahd blockiert");  // ↳ Verwendet den regulären Tagesabschluss.
+            Sync(meadow);  // ↳ Holt den nachgewachsenen Bestand aus der Simulation.
+            if(meadow.FloraAt(cell).Flowers<=46||!Blooms(3).Where(r=>At(r.Root)==cell).ToHashSet().SetEquals(before[3].Where(r=>At(r.Root)==cell)))  // ↳ Nachbarzellen dürfen sich während der vergangenen Tage entwickeln.
+                throw new InvalidOperationException($"Blüten an {cell} nicht standorttreu nachgewachsen");  // ↳ Prüft genaue Lage und Art der zurückgekehrten Blüten.
+        }  // ↳ Ende der beiden Einzelaufträge
+        GD.Print("OK WIESENMAHD · Einzelauftrag ohne Blühsaum, vier Dichten, andere Blüten unverändert, Auftrag und Schnitt geladen, Nachwuchs am selben Ort");  // ↳ Bestätigt die vollständige Probe.
+    }  // ↳ Ende von MowingChecks
 }  // ↳ Ende von Landscape
 
 public partial class Main  // ↳ Definiert die Klasse Main
@@ -436,8 +481,48 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK BEETART · Auswahl, Bauphase, Laden, Anlegen und Umbau in beide Richtungen");  // ↳ Gibt "OK BEETART · Auswahl, Bauphase,… aus
     }  // ↳ Ende von BedStyleChecks
 
+    IEnumerable<int> DandelionChecks()  // ↳ Prüft die nutzbare Wildpflanze über Karte, Spielerauftrag und sichtbare Wiese.
+    {  // ↳ Beginn von DandelionChecks
+        var lawn=Valley.Create(263);  // ↳ Verwendet eine unveränderte Startwiese mit reproduzierbaren Standorten.
+        lawn.S.Body=lawn.S.Body with{Hunger=12};  // ↳ Ermöglicht einen messbaren Verzehr ohne Sättigungsgrenze.
+        LoadWorld(lawn);yield return 0;  // ↳ Baut Karte und Landschaft aus demselben Spielstand.
+        var plants=(from z in Enumerable.Range(-12,24) from x in Enumerable.Range(-12,24)  // ↳ Durchsucht den Kartenbereich in fester Reihenfolge.
+                    let c=new Cell(x,z) where V.DandelionAt(c)&&V.CanTend("dandelion",c).Ok  // ↳ Verwendet nur erreichbare, tatsächlich nutzbare Pflanzen.
+                    select c).Take(2).ToArray();  // ↳ Trennt die Pflückstelle von der späteren Mähstelle.
+        Must(plants.Length==2,"Zwei erreichbare Löwenzahnpflanzen");  // ↳ Verhindert eine leere Vergleichsprobe.
+        var pick=plants[0];var cut=plants[1];  // ↳ Behält die beiden Weltpositionen auch nach dem Laden.
+        void CheckPlants(bool first,bool second){  // ↳ Vergleicht die Simulation mit den sichtbaren Pflanzen bei jeder Dichte.
+            var land=World.GetChildren().OfType<Landscape>().Single();  // ↳ Ermittelt nach dem Laden erneut den aktiven Knoten.
+            land.Sync(V);  // ↳ Zeigt den abgeschlossenen Auftrag noch vor einer Dichteänderung.
+            Must(V.DandelionAt(pick)==first&&V.DandelionAt(cut)==second,"Löwenzahn am falschen Standort");  // ↳ Prüft die Entscheidung des Kerns.
+            for(int level=0;level<4;level++){  // ↳ Nutzbare Wildpflanzen bleiben auch bei sparsamer Grafik erkennbar.
+                land.Density(level);  // ↳ Schaltet die echte Wiesendarstellung um.
+                Must(land.ShowsDandelion(pick)==first&&land.ShowsDandelion(cut)==second,$"Löwenzahn bei Dichte {level}");  // ↳ Prüft die beiden eingetragenen Pflanzenmittelpunkte.
+            }  // ↳ Ende der vier Dichten
+        }  // ↳ Ende von CheckPlants
+        CheckPlants(true,true);  // ↳ Beide Pflanzen müssen vor dem ersten Eingriff erkennbar sein.
+        Hit("Karte");yield return 0;Hit("Vegetation");yield return 0;  // ↳ Öffnet die echte Vegetationskarte.
+        Ui.OpenNature(pick);yield return 0;  // ↳ Wählt die erste Pflanze für die Standortansicht.
+        var body=V.S.Body;double start=V.F.Minutes;  // ↳ Berücksichtigt den normalen Hungeranstieg auf dem Hinweg.
+        Hit("Löwenzahn pflücken");  // ↳ Nutzt den freigegebenen Knopf anstelle eines direkten Kernbefehls.
+        Must(V.Busy&&!V.Order("dandelion",pick).Ok,"Löwenzahn nicht doppelt beauftragen");  // ↳ Ein zweiter Auftrag darf nicht vorgemerkt werden.
+        Drain();yield return 0;  // ↳ Lässt die Spielfigur die Blätter holen und verzehren.
+        Must(Math.Abs(V.S.Body.Hunger-(body.After(V.F.Minutes-start,false).Hunger-5))<.001,"Löwenzahn mindert Hunger um fünf Punkte");  // ↳ Verlangt die tatsächliche Wirkung genau einmal.
+        CheckPlants(false,true);  // ↳ Die unberührte Vergleichspflanze bleibt nutzbar.
+        Ui.OpenNature(pick);yield return 0;  // ↳ Öffnet denselben Standort nach dem Pflücken.
+        Must(!Ui.HasAction("Löwenzahn pflücken")&&Ui.BlockReason("Löwenzahn pflücken")!=""&&!V.Order("dandelion",pick).Ok,"Keine zweite Ernte am selben Standort");  // ↳ Verlangt sowohl die Erklärung als auch die Sperre im Kern.
+        Open("");  // ↳ Schließt die Karte vor dem Mähauftrag.
+        Must(V.MowBrush([cut],margin:false).Ok,"Zweite Löwenzahnpflanze mähen");Drain();yield return 0;  // ↳ Schneidet die zweite Pflanze statt sie zu verzehren.
+        CheckPlants(false,false);  // ↳ Auch der Schnitt entfernt die sichtbare Pflanze.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Liest beide Veränderungen aus dem gespeicherten Hof.
+        CheckPlants(false,false);  // ↳ Beim Neuaufbau darf keine der beiden Pflanzen wieder erscheinen.
+        Must(!V.Order("dandelion",pick).Ok&&!V.Order("dandelion",cut).Ok&&!V.Busy,"Keine Nutzung nach Pflücken oder Mahd und Laden");  // ↳ Schließt eine erneute Wirkung nach dem Laden aus.
+        GD.Print("OK LÖWENZAHN · Vegetationskarte, Hungerwirkung, Doppelsperre, Mahd, vier Dichten und Laden");  // ↳ Meldet die vollständig geprüfte Bedienfolge.
+    }  // ↳ Ende von DandelionChecks
+
     IEnumerable<int> RainMorningChecks()  // ↳ Definiert RainMorningChecks mit Rückgabetyp IEnumerable<int>
     {  // ↳ Beginn von RainMorningChecks
+        foreach(var frame in DandelionChecks())yield return frame;  // ↳ Prüft die Wiesenpflanze auf einem eigenen Startstand.
         foreach(var frame in FormChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus FormChecks()
         foreach(var frame in BedStyleChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus BedStyleChecks()
         MeasuredFlowChecks();  // ↳ Ruft MeasuredFlowChecks auf

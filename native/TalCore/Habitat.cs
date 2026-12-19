@@ -62,6 +62,7 @@ public sealed class PlantHistory  // ↳ Definiert die Klasse PlantHistory
 {  // ↳ Beginn von PlantHistory
     public string Crop="";  // ↳ Initialisiert Crop mit ""
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public byte[]? Shoots;  // ↳ Legt Shoots vom Typ byte[]? an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int SownSpots;  // ↳ Verhindert die Rückdeutung einer Punktsaat als vollständige Reihe bei fehlender Beetanzahl.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<int,PlantOffset>? Positions;  // ↳ Speichert nur von Hand geänderte Plätze für diese Aussaat.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public CareNote? Care;  // ↳ Legt Care vom Typ CareNote? an
     // Only keep a second entry if other work would hide the last real water dose.
@@ -124,6 +125,7 @@ public sealed class Habitat  // ↳ Definiert die Klasse Habitat
            Beds==null||Seeds==null||Pruned==null||Beds.Count>state.Farm.Tiles.Count)return false;  // ↳ Verknüpft die Teilausdrücke mit ==
         foreach(var (id,r) in Beds)  // ↳ Setzt Valid fort
             if(r==null||string.IsNullOrEmpty(r.Crop)||state.Farm.Find(id) is not {} bed||bed.Crop!=r.Crop||  // ↳ Liefert false, falls r==null||string.IsNullOrEmpty(r.Crop…
+                r.SownSpots!=bed.SpotCount||  // ↳ Prüft die Aussaatmenge unabhängig von späteren Standortwechseln.
                 !Valley.ValidShoots(bed,r.Shoots)||!r.Valid(state.Farm.Day)||  // ↳ Ergänzt die Bedingung r==null||string.IsNullOrEmpty(r.Crop…
                 !Valley.ValidPositions(state,bed,r.Positions)||  // ↳ Lehnt fremde Indizes, zu enge Abstände und Ziele außerhalb des Beets ab.
                 r.LastWater is {Minute:int at} dose&&dose.Day==state.Farm.Day&&at>state.Farm.Minutes)return false;  // ↳ Verknüpft die Teilausdrücke mit &&
@@ -176,6 +178,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     void StartCrop(Tile t,int line=0)  // ↳ Definiert die Aktion StartCrop
     {  // ↳ Beginn von StartCrop
         var record=PlantState(t);  // ↳ Initialisiert record mit PlantState(t)
+        record.SownSpots=t.SpotCount;  // ↳ Bewahrt die gesetzte Anzahl über Tageswechsel und Folgeernten hinweg.
         if(Line(line) is {} strain){  // ↳ Führt den Zweig aus, wenn Line(line) is {} strain
             record.Line=line;  // ↳ Setzt record.Line auf line
             record.SeedGrade=strain.SeedGrade;  // ↳ Setzt record.SeedGrade auf strain.SeedGrade

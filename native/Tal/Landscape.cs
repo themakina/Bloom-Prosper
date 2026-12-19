@@ -741,6 +741,7 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));  // ↳ Radial
 
     // The short meadow layers use the same metre grid as WayMap, without
     // drawing its boundaries. Several tuft and flower forms share a material.
+    const byte ContourOnly=1;  // ↳ Sperrt den Grasbüschel, ohne den Untergrund eines ganzen Meters umzufärben.
     const int Span=72, Border=Span/2, MaskWidth=Span+2, Patch=12;  // ↳ Legt Span, Border, MaskWidth, Patch vom Typ int an
     // A clump can straddle cell edges. Test all touched cells, including the
     // maximum wind bend, to keep blades and flowers clear of beds and paths.
@@ -756,17 +757,25 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));  // ↳ Radial
         public Vector3 Center;  // ↳ Legt Center vom Typ Vector3 an
         public float Floor,Ceiling;  // ↳ Legt Floor, Ceiling vom Typ float an
         public int Rate=100;  // ↳ Initialisiert Rate mit 100
+        public bool[]? Flowers;  // ↳ Verweist nur bei Blütenbüscheln auf die lebende Wiesenmaske dieser Landschaft.
+        public bool Petals=>Flowers!=null;  // ↳ Unterscheidet Blüten von der durchgehenden Grasnarbe.
+        public List<Vector3>? FlowerRoots;  // ↳ Merkt ausschließlich die tatsächlich hochgeladenen Blütenwurzeln für die bildlose Prüfung.
         public int SodIndex=-1;  // ↳ Initialisiert SodIndex mit -1
         public bool LowGrass=>SodIndex>=0;  // ↳ LowGrass liefert SodIndex>=0
         public MultiMeshInstance3D Node=null!;  // ↳ Initialisiert Node mit null!
         public void Update(byte[] cells,Relief? relief=null)  // ↳ Definiert die Aktion Update
         {  // ↳ Beginn von Update
+            FlowerRoots?.Clear();  // ↳ Entfernt vor dem Neuaufbau auch die Wurzeln gemähter Büschel.
             int count=0;  // ↳ Initialisiert count mit 0
             Floor=float.MaxValue;Ceiling=float.MinValue;  // ↳ Setzt Floor auf float.MaxValue
             foreach(var plant in Plants)  // ↳ Verarbeitet jedes plant aus Plants
                 if(plant.Visible(cells) && (Rate==100 ||  // ↳ Führt den Zweig aus, wenn plant.Visible(cells) && (Rate==100 ||…
                     (int)(MathF.Abs(plant.Pose.Origin.X*239.7f+plant.Pose.Origin.Z*151.3f)*100)%100<Rate)){  // ↳ Verknüpft die Teilausdrücke mit <
                     var pose=plant.Pose;  // ↳ Initialisiert pose mit plant.Pose
+                    if(Flowers!=null){  // ↳ Prüft die Wurzel unabhängig von der darüber geneigten Blüte.
+                        int root=Index((int)MathF.Floor(pose.Origin.X),(int)MathF.Floor(pose.Origin.Z));  // ↳ Auch westlich des Ursprungs zählt die darunterliegende Zelle.
+                        if(!Flowers[root]||cells[root]!=0||cells[root+1]!=0||cells[root+2]!=0)continue;  // ↳ Verhindert Blüten auf gemähten oder belegten Bodenmetern.
+                    }  // ↳ Ende der Wurzelprüfung.
                     if(relief!=null){  // ↳ Führt den Zweig aus, wenn relief!=null
                     float x=pose.Origin.X,z=pose.Origin.Z;  // ↳ Legt x, z vom Typ float an
                     pose.Origin.Y=(float)relief.Sample(x,z);  // ↳ Setzt pose.Origin.Y auf (float)relief.Sample(x,z)
@@ -779,6 +788,7 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));  // ↳ Radial
                     }  // ↳ Ende von Bedingung LowGrass
                 }  // ↳ Ende von Bedingung relief!=null
                     Floor=Min(Floor,pose.Origin.Y);Ceiling=Max(Ceiling,pose.Origin.Y);  // ↳ Setzt Floor auf Min(Floor,pose.Origin.Y)
+                    FlowerRoots?.Add(pose.Origin);  // ↳ Übernimmt genau die Position des zugehörigen sichtbaren Büschels.
                     Batch.SetInstanceTransform(count++,pose);  // ↳ Ruft Batch.SetInstanceTransform auf
                 }  // ↳ Ende von Bedingung plant.Visible(cells) && (Rate=…
             Batch.VisibleInstanceCount=count;  // ↳ Setzt Batch.VisibleInstanceCount auf count
@@ -793,6 +803,19 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));  // ↳ Radial
     readonly List<Sector> sectors=[];  // ↳ Initialisiert sectors mit []
     readonly List<ShaderMaterial> climates=[];  // ↳ Initialisiert climates mit []
     readonly byte[] mask=new byte[MaskWidth*MaskWidth*4], nextMask=new byte[MaskWidth*MaskWidth*4];  // ↳ Legt mask, nextMask vom Typ byte[] an
+    readonly bool[] flowersHere=new bool[MaskWidth*MaskWidth*4];  // ↳ Verwendet dieselbe Zelladresse wie die Belegungsmaske.
+    Valley? meadowOwner;  // ↳ Erkennt einen neu geladenen Hof auch bei gleicher Revisionsnummer.
+    bool RefreshFlowers(Valley valley){  // ↳ Aktualisiert nach Schnitt, Nachwuchs oder Laden die Freigabe je Wiesenmeter.
+        meadowOwner=valley;  // ↳ Verknüpft den letzten Blumenbestand mit diesem Hof.
+        bool changed=false;  // ↳ Unveränderte Sichtbarkeit erfordert keinen neuen Aufbau.
+        for(int z=-Border;z<Border;z++)for(int x=-Border;x<Border;x++){  // ↳ Liest nur bei einer Änderung der Vegetation das gesamte Raster.
+            int i=Index(x,z);  // ↳ Nutzt für beide Blütenschichten dieselbe Wurzelzelle.
+            bool blooming=valley.FloraAt(new(x,z)).Flowers>46;  // ↳ Verwendet die Blütenschwelle des Mähens, sodass Restbewuchs noch keine Blüten zeigt.
+            if(flowersHere[i]==blooming)continue;  // ↳ Lässt unveränderte Wiesenmeter in Ruhe.
+            flowersHere[i]=blooming;changed=true;  // ↳ Merkt Ausfall und Rückkehr gleichermaßen.
+        }  // ↳ Ende der Bestandsprüfung.
+        return changed;  // ↳ Meldet ausschließlich den Wechsel der sichtbaren Blüten.
+    }  // ↳ Ende der Aktualisierung.
     ImageTexture? cover;  // ↳ Legt cover vom Typ ImageTexture? an
     Vector4 climate;  // ↳ Legt climate vom Typ Vector4 an
     static int Index(int x,int z)=>((z+Border+1)*MaskWidth+x+Border+1)*4;  // ↳ Index liefert ((z+Border+1)*MaskWidth+x+Border+1)*4
@@ -848,12 +871,12 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));  // ↳ Radial
             List<Clump> clumps=[];  // ↳ Initialisiert clumps mit []
             // Independent deterministic passes share one draw batch per sector.
             uint baseSeed=seed;  // ↳ Initialisiert baseSeed mit seed
-            for(int band=0;band<(flowers?2:5);band++){  // ↳ Wiederholt den Schritt, solange band<(flowers?2:5)
+            for(int band=0;band<(flowers?1:5);band++){  // ↳ Verteilt leichte Blütengruppen nur einmal und behält die fünf Grasschichten.
             seed=baseSeed+(uint)(band*733);  // ↳ Setzt seed auf baseSeed+(uint)(band*733)
             for(int z=z0;z<z0+Patch;z++)for(int x=x0;x<x0+Patch;x++){  // ↳ Wiederholt den Schritt, solange z<z0+Patch
                 float drift=Noise(x*.21f,z*.21f,seed+7);  // ↳ Initialisiert drift mit Noise(x*.21f,z*.21f,seed+7)
                 float habitat=Noise(x*.089f,z*.089f,seed+1);  // ↳ Initialisiert habitat mit Noise(x*.089f,z*.089f,seed+1)
-                float chance=flowers?Ramp(.47f,.78f,drift*.61f+habitat*.39f)*.76f  // ↳ Initialisiert chance mit je nach flowers entweder Ramp(.47f,.78f… oder .39f+.60f*Ramp(…
+                float chance=flowers?.018f+.112f*Ramp(.28f,.78f,drift*.61f+habitat*.39f)  // ↳ Lässt zwischen seltenen Blüteninseln breite, reine Grasflächen.
                     :.39f+.60f*Ramp(.21f,.66f,habitat*.43f+drift*.57f);  // ↳ Ergänzt den Wert für chance
                 if(Hash(x,z,seed+33)>chance)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls Hash(x,z,seed+33)>chance
                 float size=.63f+.57f*Hash(x,z,seed+19);  // ↳ Initialisiert size mit .63f+.57f*Hash(x,z,seed+19)
@@ -887,7 +910,8 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));  // ↳ Radial
             var form=source.Forms[(int)(Hash(x0,z0,seed+511)*source.Forms.Length)];  // ↳ Initialisiert form mit source.Forms[(int)(Hash(x0,z0,seed+511…
             var mm=new MultiMesh{Mesh=form,TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,  // ↳ Initialisiert mm mit ein neues Objekt vom Typ MultiMesh
                 InstanceCount=plants.Length};  // ↳ Setzt InstanceCount auf plants.Length
-            var sector=new Sector{Plants=plants,Batch=mm,Center=new(x0+Patch/2,0,z0+Patch/2)};  // ↳ Initialisiert sector mit ein neues Objekt vom Typ Sector
+            var sector=new Sector{Plants=plants,Batch=mm,Center=new(x0+Patch/2,0,z0+Patch/2),  // ↳ Verbindet die unveränderlichen Pflanzenplätze mit dieser Landschaft.
+                Flowers=flowers?flowersHere:null,FlowerRoots=flowers?[]:null};  // ↳ Nur die Blütenschicht benötigt Schnittprüfung und Wurzelliste.
             sector.Update(mask);  // ↳ Ruft sector.Update mit mask auf
             sectors.Add(sector);  // ↳ Ergänzt sector in sectors
             sector.Node=new MultiMeshInstance3D{  // ↳ Setzt sector.Node auf ein neues Objekt vom Typ MultiMeshInstance3D
@@ -946,10 +970,11 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));  // ↳ Radial
             int channel=site.Kind=="path"?0:site.Grows?2:1;  // ↳ Initialisiert channel mit je nach site.Kind=="path" entweder 0 oder site.Grows?2:1
             // The fourth channel lets the damp margin of a plot meet the turf
             // without treating the glasshouse as exposed ground.
-            int moisture=site.Grows?(valley.F.Find(site.Id)?.Soil.Moisture??0):0;  // ↳ Initialisiert moisture mit je nach site.Grows entweder (valley.F.Find… oder 0
+            bool drawn=site.Form?.Style is PlotStyle.InkBed or PlotStyle.FinePaint||site.Fence!=null||site.Arc is {Ends:not null};  // ↳ Die tatsächliche Form besitzt eine eigene Oberfläche.
+            int moisture=site.Grows&&!drawn?(valley.F.Find(site.Id)?.Soil.Moisture??0):0;  // ↳ Die freie Wiese neben schmalen Beeten bekommt keinen Feuchtesaum über die ganze Zelle.
             foreach(var p in site.Cells()){  // ↳ Verarbeitet jedes p aus site.Cells()
                 int i=Index(p.X,p.Z);  // ↳ Initialisiert i mit Index(p.X,p.Z)
-                nextMask[i+channel]=255;  // ↳ Setzt nextMask[i+channel] auf 255
+                nextMask[i+channel]=drawn?Math.Max(ContourOnly,nextMask[i+channel]):byte.MaxValue;  // ↳ Eine volle Nachbarfläche oder Tür behält ihren Abdruck.
                 if(site.Grows)nextMask[i+3]=(byte)(moisture*255/100);  // ↳ Setzt nextMask[i+3] auf (byte)(moisture*255/100), falls site.Grows
             }  // ↳ Ende von Schleife über site.Cells()
             if(site.Entrance&&site.Solid&&site.Door.Inside){  // ↳ Führt den Zweig aus, wenn site.Entrance&&site.Solid&&site.Door…
@@ -963,20 +988,29 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));  // ↳ Radial
             shown=valley.S.Terrain;  // ↳ Setzt shown auf valley.S.Terrain
         }  // ↳ Ende von Bedingung terrainChanged
         bool unchanged=!terrainChanged&&mask.AsSpan().SequenceEqual(nextMask);  // ↳ Initialisiert unchanged mit !terrainChanged&&mask.AsSpan()…
-        if(!unchanged||coverDay!=valley.CoverRevision)RefreshBrush(valley);  // ↳ Ruft RefreshBrush mit valley auf, falls !unchanged||coverDay!=valley…
-        if(unchanged)return;  // ↳ Beendet den Aufruf, falls unchanged
-        foreach(var sector in sectors){  // ↳ Verarbeitet jedes sector aus sectors
-            if(terrainChanged){sector.Update(nextMask,shown);continue;}  // ↳ Führt den Zweig aus, wenn terrainChanged
+        bool fresh=!ReferenceEquals(meadowOwner,valley)||coverDay!=valley.CoverRevision;  // ↳ Prüft den Mähstand vor der Aktualisierung des Revisionszählers.
+        bool bloomChanged=fresh&&RefreshFlowers(valley);  // ↳ Auch ohne Neubau kann eine gemähte Wiese anders aussehen.
+        if(!unchanged||fresh)RefreshBrush(valley);  // ↳ Aktualisiert den übrigen Bewuchs auch beim Wechsel des Hofs.
+        else if(FlowerPlotsChanged(valley))RefreshDandelions(valley);  // ↳ Neue Grundstücke und verlegte Zugänge können ohne Änderung der Grasmaske nutzbar werden.
+        if(unchanged&&!bloomChanged)return;  // ↳ Überspringt nur tatsächlich unveränderte Landschaften.
+        foreach(var sector in sectors){  // ↳ Teilt die neue Sichtbarkeit mit beiden Wiesenebenen.
+            if(terrainChanged||bloomChanged&&sector.Petals){sector.Update(nextMask,shown);continue;}  // ↳ Ein Schnitt allein verändert keine Grasgeometrie.
+            if(unchanged)continue;  // ↳ Spart den Vergleich aller Gräser bei reinem Blütenwechsel.
             foreach(var plant in sector.Plants){  // ↳ Verarbeitet jedes plant aus sector.Plants
                 if(plant.Visible(mask)==plant.Visible(nextMask))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls plant.Visible(mask)==plant.Visible…
                 sector.Update(nextMask,shown);  // ↳ Ruft sector.Update auf
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             }  // ↳ Ende von Schleife über sector.Plants
         }  // ↳ Ende von Schleife über sectors
-        if(terrainChanged||EdgesChanged())GrowEdges();  // ↳ Ruft GrowEdges auf, falls terrainChanged||EdgesChanged()
+        if(terrainChanged||bloomChanged||EdgesChanged())GrowEdges();  // ↳ Erneuert die festen Wiesenplätze nur bei veränderter Sichtbarkeit.
+        if(unchanged)return;  // ↳ Eine reine Mahd braucht keine neue Textur der Gebäudegrundrisse.
         nextMask.CopyTo(mask,0);  // ↳ Ruft nextMask.CopyTo auf
-        using var img=Image.CreateFromData(MaskWidth,MaskWidth,false,Image.Format.Rgba8,mask);  // ↳ Initialisiert img mit Image.CreateFromData(MaskWidth,MaskWidth…
+        for(int i=0;i<nextMask.Length;i+=4){  // ↳ Nur die Textur enthält keinen flächigen Abdruck freier Konturen.
+            for(int c=0;c<3;c++)if(nextMask[i+c]==ContourOnly)nextMask[i+c]=0;  // ↳ Der vierte Kanal bleibt der Bodenfeuchte vorbehalten.
+        }
+        using var img=Image.CreateFromData(MaskWidth,MaskWidth,false,Image.Format.Rgba8,nextMask);  // ↳ Die bereits kopierte Bewuchsmaske bleibt für den nächsten Vergleich erhalten.
         cover!.Update(img);  // ↳ Ruft cover!.Update mit img auf
+        mask.CopyTo(nextMask,0);  // ↳ Stellt nach dem Bildversand die Konturkennung für Dichtewechsel und Grasränder wieder her.
     }  // ↳ Ende von Sync
 
     // Tall swathes at the outer verge and reed beds on the waterline.

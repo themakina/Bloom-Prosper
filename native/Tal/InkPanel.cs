@@ -30,17 +30,24 @@ public partial class Hud  // ↳ Verbindet die freie Form mit dem vorhandenen Ga
     }  // ↳ Ende von InkMarks.
 
     void InkControls(){  // ↳ Bietet drei freie Zeichenarten und eine ausdrückliche Rasterwahl.
-        if(App.InkMode=="Malen"||App.Eraser)RangeField("inkbrush","Breite",Left,321,Span,App.InkWidth,10,300,App.SetInkWidth,"cm",  // ↳ Verbindet Zahl und Schieber mit der nächsten Pinselbreite.
-            hint:"Gib die Breite in Zentimetern ein oder ziehe den Regler.");  // ↳ Beschreibt die beiden Eingabewege.
-        else T("Rand ziehen und zum Füllen loslassen",Left,339,Span,16,Green);  // ↳ Die Hand bestimmt die ganze Form.
+        if(App.InkMode=="Malen"||App.Eraser){  // ↳ Rundpinsel und Radierer teilen sich die exakt einstellbare Breite.
+            RangeField("inkbrush","Breite",Left,311,Span,App.InkWidth,10,300,App.SetInkWidth,"cm",  // ↳ Erlaubt auch Zwischenwerte in ganzen Zentimetern.
+                hint:"Für den nächsten Strich. Strg + Mausrad ändert die Breite um 1 cm.");  // ↳ Bereits gezeichnete Flächen bleiben unverändert.
+            void Width(int index,int cm){  // ↳ Bindet jedes Feld fest an die aufgedruckte Breite.
+                ChoiceButton(Left+50*index,352,47,32,cm.ToString(),()=>App.SetInkWidth(cm),App.InkWidth==cm,  // ↳ Markiert nur einen tatsächlich eingestellten Wert.
+                    size:15,control:$"Pinsel {cm} cm",advice:$"Nächster Strich mit {cm} cm Breite.");  // ↳ Die Kennung enthält die vollständige Einheit für die Tastaturhilfe.
+            }  // ↳ Ende der Breitenauswahl.
+            Width(0,10);Width(1,20);Width(2,30);Width(3,60);Width(4,100);Width(5,200);Width(6,300);  // ↳ Vom feinen Saum bis zur großen Pflanzfläche.
+        }  // ↳ Ende der Einstellungen für die runde Spitze.
+        else T("Rand ziehen und zum Füllen loslassen",Left,347,Span,16,Green);  // ↳ Die Kontur hat keine Pinselbreite.
         void Tool(int offset,int width,string label,string help){  // ↳ Kennzeichnet jeweils nur das aktive Zeichenwerkzeug.
-            ChoiceButton(Left+offset,369,width,37,label,()=>App.InkTool(label),!App.Eraser&&App.InkMode==label,size:16,advice:help);  // ↳ Übergibt den Wechsel an die Zeichensteuerung.
+            ChoiceButton(Left+offset,388,width,34,label,()=>App.InkTool(label),!App.Eraser&&App.InkMode==label,size:16,advice:help);  // ↳ Übergibt den Wechsel an die Zeichensteuerung.
         }  // ↳ Ende der Werkzeugwahl.
-        Tool(0,107,"Malen","Halte die linke Maustaste und ziehe eine Spur über die Wiese.");  // ↳ Schaltet auf den freien runden Pinsel.
+        Tool(0,107,"Malen","Male mit gedrückter linker Maustaste. Geschlossene Schleifen füllen sich.");  // ↳ Schaltet auf den freien runden Pinsel.
         Tool(114,111,"Kontur","Fahre den Rand entlang. Beim Loslassen schließt sich die Fläche.");  // ↳ Verbindet den letzten Randpunkt mit dem ersten.
-        ChoiceButton(Left+232,369,115,37,"Radierer",App.ToggleEraser,App.Eraser,size:15,advice:"Entferne Markierungen vor dem Anlegen.");  // ↳ Bietet die Korrektur als sichtbares Werkzeug.
-        Button(Left,413,169,37,"Rückgängig",()=>App.StepPoint(false),blocked:App.HasUndo?null:"Zeichne den ersten Strich.",size:15);  // ↳ Nimmt die letzte Zeichenhandlung zurück.
-        Button(Left+177,413,170,37,"Wiederholen",()=>App.StepPoint(true),blocked:App.HasRedo?null:"Nimm zuerst einen Strich zurück.",size:15);  // ↳ Stellt den letzten zurückgenommenen Strich wieder her.
+        ChoiceButton(Left+232,388,115,34,"Radierer",App.ToggleEraser,App.Eraser,size:15,advice:"Entferne Markierungen vor dem Anlegen.");  // ↳ Bietet die Korrektur als sichtbares Werkzeug.
+        Button(Left,429,169,33,"Rückgängig",()=>App.StepPoint(false),blocked:App.HasUndo?null:"Zeichne den ersten Strich.",size:15);  // ↳ Nimmt die letzte Zeichenhandlung zurück.
+        Button(Left+177,429,170,33,"Wiederholen",()=>App.StepPoint(true),blocked:App.HasRedo?null:"Nimm zuerst einen Strich zurück.",size:15);  // ↳ Stellt den letzten zurückgenommenen Strich wieder her.
         BrushMode();  // ↳ Hält die beiden Raster als eigene Wahl unter den freien Werkzeugen erreichbar.
     }  // ↳ Ende von InkControls.
 
@@ -63,7 +70,7 @@ public partial class Hud  // ↳ Verbindet die freie Form mit dem vorhandenen Ga
         if(App.Eraser)return "Ziehe über die Markierung. Mit Malen zeichnest du weiter.";  // ↳ Zeigt den Rückweg aus dem Radierer.
         return App.InkMode switch{  // ↳ Die Außenform und die Pinselspur erfordern verschiedene Mausgesten.
             "Kontur"=>"Zeichne den Rand. Beim Loslassen schließt sich das Beet.",  // ↳ Erklärt die automatisch geschlossene Kante.
-            _=>"Halte links gedrückt und male frei. Jedes Beet braucht mindestens 0,50 m²."  // ↳ Erklärt den freien Standard und die Mindestfläche.
+            _=>"Verbinde die Enden zum Füllen. Strg + Mausrad ändert die Breite."  // ↳ Erklärt den freien Standard und die Mindestfläche.
         };  // ↳ Ende der Modushilfe.
     }  // ↳ Ende von InkHint.
 }  // ↳ Ende der freien Beetbedienung.

@@ -116,13 +116,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         "Lege die Beete an oder löse den Entwurf vor dem Wechsel.";  // ↳ Ein bewusstes Lösen gibt auch einen gesperrten Entwurf frei.
     void BrushMode(){  // ↳ Hält die drei Ausrichtungen an derselben Stelle der Pinselansicht.
         var blocked=BedSwitchReason();  // ↳ Die gespeicherten Punkte eines Strichs behalten ihre Einheit.
-        ChoiceButton(Left,461,111,44,"Frei",()=>{  // ↳ Führt aus beiden festen Rastern zum freien Zeichnen zurück.
+        ChoiceButton(Left,468,111,37,"Frei",()=>{  // ↳ Führt aus beiden festen Rastern zum freien Zeichnen zurück.
             if(App.InkBed)return;  // ↳ Ein erneuter Klick verändert das aktive Werkzeug nicht.
             App.Layout=PlotStyle.InkBed;App.ResetDrawing();App.InkTool("Malen");  // ↳ Beginnt den leeren Entwurf wieder mit der freien Rundspitze.
         },blocked,App.InkBed,size:16,advice:"Folge der Maus ohne Raster. Die Breite stellst du in Zentimetern ein.");  // ↳ Erklärt den Unterschied zwischen Ausrichtung und Breite.
-        ChoiceButton(Left+118,461,111,44,"10 cm",()=>App.SetFineBed(true),blocked,App.FineBed,size:16,control:"Fein 10 cm",  // ↳ Behält die bisherige Steuerkennung für das feine Raster.
+        ChoiceButton(Left+118,468,111,37,"10 cm",()=>App.SetFineBed(true),blocked,App.FineBed,size:16,control:"Fein 10 cm",  // ↳ Behält die bisherige Steuerkennung für das feine Raster.
             advice:"Male in einem Raster von 10 × 10 cm. Für ein Beet brauchst du mindestens 50 Felder.");  // ↳ Nennt die Größe und die Mindestfläche.
-        ChoiceButton(Left+236,461,111,44,"1 m",()=>App.SetFineBed(false),blocked,App.Layout==PlotStyle.Paint,size:16,control:"Meterpinsel",  // ↳ Bewahrt den Meterpinsel als ausdrückliche Rasterwahl.
+        ChoiceButton(Left+236,468,111,37,"1 m",()=>App.SetFineBed(false),blocked,App.Layout==PlotStyle.Paint,size:16,control:"Meterpinsel",  // ↳ Bewahrt den Meterpinsel als ausdrückliche Rasterwahl.
             advice:"Richte die Spitze auf ganze Meterfelder aus. Die Breite bestimmt, wie viele Felder du auf einmal markierst.");  // ↳ Beschreibt die Wirkung auf die Spur.
     }  // ↳ Ende von BrushMode.
     void GardenPanel()  // ↳ Zeigt zuerst die Art der Anlage und darunter nur die passenden Formen.
