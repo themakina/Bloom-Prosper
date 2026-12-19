@@ -13,14 +13,18 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     static readonly string[] dealIntervals=Enumerable.Range(1,Valley.DealEvery).Select(n=>n==1?"täglich":$"alle {n} Tage").ToArray();  // ↳ Zeigt den Rhythmus direkt im Angebot.
     DealCycle draftCycle=DealCycle.Standard;  // ↳ Der Entwurf bleibt lokal, bis der Spieler den Vertrag schließt.
     static readonly string[] dealOptions=["Nur vollständig","Teilmenge zulassen"];  // ↳ Ohne ausdrückliche Auswahl gilt die bisherige Vollabholung.
+    int draftGrade=1;  // ↳ Ausgangswert für neue Angebote ist Güte A.
+    bool dealChart;  // ↳ Umschalten zwischen Preisgrundlage und freiem Marktverlauf.
+    internal string DealUnitLine {get;private set;}="";  // ↳ Die Bedienprobe liest den sichtbaren Rechenweg.
     bool draftPartial;  // ↳ Der Entwurf darf keinen bestehenden Vertrag ändern.
     bool dealView;  // ↳ Legt dealView vom Typ bool an
-    (Valley world,int rev,int day,int index,DealCycle cycle,bool partial)? dealStamp;  // ↳ Die Vorschau gilt nur für dieselbe Ware und Terminfolge am unveränderten Hof.
+    (Valley world,int rev,int day,int index,DealCycle cycle,bool partial,int grade)? dealStamp;  // ↳ Die Vorschau gilt nur für dieselbe Ware und Terminfolge am unveränderten Hof.
     DealTerms? dealQuote;  // ↳ Legt dealQuote vom Typ DealTerms? an
     internal IReadOnlyList<DealWeek> DealRows {get;private set;}=[];  // ↳ Hält die angezeigten Termine bei pausiertem Spiel für Anzeige und Bedienprobe bereit.
     internal string DealHarvestNote {get;private set;}="";  // ↳ Erklärt den bedingten Erntewert der angezeigten Termine.
     internal string DealRiskLine {get;private set;}="";  // ↳ Hält die zuletzt im Vertragsfenster gezeigte Frist für die Bedienprobe bereit.
     DealTrip? dealTrip;  // ↳ Behält die Wegschätzung nur für den pausierten Blick in den Vertrag.
+    internal string DealTripLine {get;private set;}="";  // ↳ Die Bedienprobe prüft Teilernte und verbleibende Fehlmenge in der angezeigten Zeile.
     internal string DealTimeLine {get;private set;}="";  // ↳ Hält den sichtbaren Zeitvergleich für die Bedienprobe bereit.
     internal bool DealByEvening {get;private set;}  // ↳ Der Wechsel der Tabellensicht ändert nur die Darstellung.
     internal bool DealView=>dealView;  // ↳ DealView liefert dealView
@@ -28,6 +32,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal void ChartGood(string k){chartIndex=Math.Max(0,Array.IndexOf(products,k));dealStamp=null;}  // ↳ Definiert die Aktion ChartGood
 
     internal void BrowseMarket(){  // ↳ Definiert die Aktion BrowseMarket
+        draftGrade=1;dealChart=false;  // ↳ Ein neuer Besuch beginnt ohne übernommene Gütewahl.
         draftPartial=false;  // ↳ Bei einem neuen Besuch beginnt jedes Angebot ohne Teilabholung.
         DealByEvening=false;  // ↳ Jeder Besuch beginnt mit dem Gesamtplan und seinen kumulierten Salden.
         draftCycle=DealCycle.Standard;  // ↳ Ein neuer Besuch beginnt mit der bisherigen Voreinstellung.
@@ -87,6 +92,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von VillageMarket
 
     // BP-066.06 · Liefervertrag: Bedingungen und Machbarkeit vor der Annahme, danach Stand der Lieferungen.
+    static string DealMinimum(int grade)=>grade==2?"Nur Premium":$"Güte {Valley.Content.Quality[grade]} oder besser";  // ↳ Premium ist die höchste Güte.
     static string DealFrequency(DealCycle cycle)=>cycle.Count==1?"Einmalig":dealIntervals[cycle.Every-1];  // ↳ Für eine einzelne Abholung gibt es keinen künstlichen Abstand.
     internal string DealSummary {get;private set;}="";  // ↳ Sichtbare Terminzahl und Preisgrenze im Angebot oder im laufenden Vertrag.
     internal string DealPlanNote {get;private set;}="";  // ↳ Trennt die Aussage der Vorschau vom Beleg einer bereits erfolgten Zahlung.
@@ -120,17 +126,18 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "Abstand zwischen zwei Abholabenden in Spieltagen.");  // ↳ Kalender und Vertragsrhythmus bleiben unabhängig.
     }  // ↳ Ende der beiden Angebotsfelder.
     void DealCard(){  // ↳ Definiert die Aktion DealCard
+        DealTripLine="";  // ↳ Keine veraltete Teilmenge beim Wechsel des Vertrags oder nach Entladung.
         DealTimeLine="";  // ↳ Entfernt den alten Zeithinweis auch nach einer Abholung.
         DealHarvestNote="";  // ↳ Entfernt den Hinweis beim Wechsel auf eine Ware ohne Angebot.
         DealRiskLine="";  // ↳ Verwirft die vorige Warnung beim Wechsel von Ware oder Vertrag.
         Box(235,270,533,419,Pine,18);  // ↳ Ruft Box auf
         if(V.Deal is {} d){  // ↳ Verwendet die vereinbarten Bedingungen unabhängig von der Warenauswahl rechts.
-            var active=(V,V.Revision,F.Day,-1,d.Schedule,d.AllowPartial);  // ↳ Trennt den laufenden Vertrag von allen Angebotsindizes.
+            var active=(V,V.Revision,F.Day,-1,d.Schedule,d.AllowPartial,d.Grade);  // ↳ Trennt den laufenden Vertrag von allen Angebotsindizes.
             if(dealStamp!=active){DealRows=V.RemainingDealWeeks();dealTrip=V.TodayDealTrip();dealStamp=active;}  // ↳ Prüft nach Laden, Tageswechsel und Bestandsänderungen die verbleibenden Termine neu.
             string name=Valley.Content.Buyers[d.Buyer].Name;  // ↳ Nennt den Abnehmer des laufenden Vertrags.
             Icon(d.K,292,334,70);  // ↳ Zeigt die vereinbarte Ware.
             T($"{name}   ·   {d.Units} × {Valley.Content.Goods[d.K].Name}",350,313,395,22,Milk,false,true);  // ↳ Zeigt die Menge je Abholung.
-            T($"{DealFrequency(d.Schedule)} · Güte {Valley.Content.Quality[d.Grade]} oder besser",350,345,395,18,Sub);  // ↳ Zeigt die vertragliche Mindestgüte.
+            T($"{DealFrequency(d.Schedule)} · {DealMinimum(d.Grade)}",350,345,395,18,Sub);  // ↳ Zeigt die vertragliche Mindestgüte.
             string count=d.AllowPartial?$"{d.Done} voll · {d.Shortfalls} mit Lücke"+(d.Blocked>0?$" · {d.Blocked} gesperrt":""):  // ↳ Unvollständige Termine und technische Ausfälle separat ausweisen.
                 d.Blocked==0?$"{d.Done} geliefert   ·   {d.Missed} verpasst":$"{d.Done} geliefert · {d.Shortfalls}× zu wenig · {d.Blocked}× Limit";  // ↳ Eine geblockte Zahlung ist keine unvollständige Lieferung.
             DealSummary=d.AllowPartial?$"{count} · bis {Euro.Show(d.Price)}":$"{count}   ·   je {Euro.Show(d.Price)}";  // ↳ Bei Teilabholung ist die volle Rate der Höchstbetrag vor Bonus und Strafe.
@@ -141,7 +148,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"Heute im Haus frei   ·   {V.DealStock(d.K,d.Grade)} Stück",263,618,475,16,Milk);  // ↳ Unterscheidet den heutigen freien Vorrat vom haltbaren Anteil am Abholtag.
             if(dealTrip is {} trip){  // ↳ Nur heute fällige, noch einzulagernde Ware benötigt eine persönliche Zeitschätzung.
                 string rest=trip.Remaining<1?"unter 1":$"{trip.Remaining:0.#}";  // ↳ Zeigt kurz vor Mitternacht keine irreführende Null.
-                T($"Heute noch {trip.Needed} Stück holen   ·   bis Mitternacht {rest} Min.",263,642,475,16,Milk);  // ↳ Vergleicht die offene Menge mit der maximal verbleibenden Zeit.
+                DealTripLine=trip.MissingAfter==0?$"Heute noch {trip.Needed} Stück holen   ·   bis Mitternacht {rest} Min.":  // ↳ Eine volle Runde kann den Abend noch decken.
+                    trip.Minutes==null?$"Teilernte offen · bis Mitternacht {rest} Min.":  // ↳ Bei ungeklärtem Weg keine präzise Teilabholung versprechen.
+                    $"Teilernte +{trip.Needed} · danach fehlen {trip.MissingAfter} · noch {rest} Min.";  // ↳ Der zusätzliche Erlös hebt die Fehlmenge nicht auf.
+                T(DealTripLine,263,642,475,16,trip.MissingAfter>0?Ochre:Milk);  // ↳ Restlücke und Zeit stehen getrennt vom vorhandenen Hausbestand.
                 DealTimeLine=trip.Minutes is {} minutes  // ↳ Ein unklarer Weg bekommt keinen Zeitwert.
                     ?$"{(trip.Tight?"Zeit knapp":"Eigene Runde")}   ·   Ernte und Rückweg ca. {minutes:0.#} Min."  // ↳ Die Dauer der möglichen Runde ist keine harte Sperre.
                     :trip.Reason;  // ↳ Verweist bei belegter Arbeit oder fehlendem Platz auf die offene Planung.
@@ -152,9 +162,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(d.Blocked>0?"Am Buchungslimit entfällt die Abholung ohne Strafe.":"Bei Fehlmenge zahlst du, soweit die Kasse reicht.",263,666,475,16,Sub);  // ↳ Die straffreie Zahlungsgrenze von einer echten Fehlmenge trennen.
             return;  // ↳ Ein weiterer Vertrag kann hier nicht abgeschlossen werden.
         }  // ↳ Ende der aktiven Vertragsansicht.
-        var key=(V,V.Revision,F.Day,chartIndex,draftCycle,draftPartial);  // ↳ Reagiert auch ohne Tageswechsel oder Buchung auf die Terminauswahl.
+        var key=(V,V.Revision,F.Day,chartIndex,draftCycle,draftPartial,draftGrade);  // ↳ Reagiert auch ohne Tageswechsel oder Buchung auf die Terminauswahl.
         // Time is paused here. Do not count the beds on every repaint.
-        if(dealStamp!=key||dealQuote==null){dealQuote=V.DealQuote(products[chartIndex],draftCycle,draftPartial);dealStamp=key;}  // ↳ Berechnet die aktualisierte Vorschau nur einmal pro Änderung.
+        if(dealStamp!=key||dealQuote==null){dealQuote=V.DealQuote(products[chartIndex],draftCycle,draftPartial,draftGrade);dealStamp=key;}  // ↳ Berechnet die aktualisierte Vorschau nur einmal pro Änderung.
         var q=dealQuote;  // ↳ Verwendet das zur Warenauswahl passende Angebot.
         DealRows=q.Weeks;  // ↳ Bei fehlendem Angebot bleibt die Tabelle leer.
         Icon(products[chartIndex],292,334,70);  // ↳ Ruft Icon auf
@@ -165,7 +175,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Bedingung q.Buyer==""
         DealChoices();  // ↳ Zeigt die Auswahl nur für Waren mit einem Angebot und vor der Unterschrift.
         T($"{Valley.Content.Buyers[q.Buyer].Name}   ·   {q.Units} × {productNames[chartIndex]}",350,313,395,22,Milk,false,true);  // ↳ Zeigt Abnehmer und Menge je Abholung neben der Ware.
-        T($"{DealFrequency(q.Schedule)} · Güte {Valley.Content.Quality[q.Grade]} oder besser",350,345,395,18,Sub);  // ↳ Nennt die Mindestgüte für jede Lieferung.
+        T($"{DealFrequency(q.Schedule)} · {DealMinimum(q.Grade)}",350,345,395,18,Sub);  // ↳ Nennt die Mindestgüte für jede Lieferung.
         bool once=q.Schedule.Count==1;  // ↳ Einzelabholung und wiederkehrende Raten sind vor der Zusage unterscheidbar.
         DealSummary=q.AllowPartial?(once?$"Tag {q.First} · bis {Euro.Show(q.Price)}":$"{q.Schedule.Count} Termine · je bis {Euro.Show(q.Price)}")  // ↳ Der volle Lieferpreis wird bei einer Teilmenge nicht versprochen.
             +$" · Bonus {Euro.Show(q.Bonus)}":  // ↳ Der Bonus bleibt getrennt vom möglichen Erlös einer Abholung.
@@ -257,13 +267,39 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "Zahlung bei Übergabe. Du kannst die Anfrage auch auslassen.",237,677,530,16,rush?Rust:Fade);  // ↳ Ergänzt die Argumente von T
     }  // ↳ Ende von RequestCard
 
+    void DealPriceCard(){  // ↳ Beim Angebot und nach der Unterschrift dieselbe Grundlage zeigen.
+        var d=V.Deal;  // ↳ Altverträge ohne Preisnachweis dürfen keinen heutigen Kurs als Basis bekommen.
+        var rate=d==null?dealQuote!.Rate:d.Rate;  // ↳ Nur der Entwurf verwendet die heutige Marktlage.
+        int grade=d?.Grade??draftGrade,units=d?.Units??dealQuote!.Units;  // ↳ Die Menge je Abholung hängt vom Betrieb ab.
+        decimal price=d?.Price??dealQuote!.Price;  // ↳ Auch bei Teilabholung gilt dieser Wert für die volle Menge.
+        T("Mindestgüte",863,302,217,20,Ink,false,true);  // ↳ Vor dem Abschluss ist die Untergrenze wählbar.
+        if(d==null)Choice("deal.grade",1096,281,240,Valley.Content.Quality,grade,i=>draftGrade=i,  // ↳ Der nächste Bildaufbau berechnet Preis und alle Abende neu.
+            "Höhere Güte zählt mit. Der Betrieb zahlt für jedes Stück den Preis der Mindestgüte.");  // ↳ Kein Aufpreis für bessere Ware.
+        else T(Valley.Content.Quality[grade],1096,302,240,20,Green,false,true,true);  // ↳ Die Unterschrift bindet die Güte für alle offenen Termine.
+        if(rate!=null){  // ↳ Die Werte stammen aus dem ausgewiesenen Marktbeleg.
+            T($"Tag {rate.Signed} · Markt je Stück in {Valley.Content.Quality[grade]}",863,353,326,17,Ink);  // ↳ Kurs am Tag der Zusage, nach Güte.
+            T(Euro.Show(rate.MarketUnit),1193,353,143,17,Ink,false,false,true);  // ↳ Der damalige Kurs bleibt nach dem Laden erhalten.
+            T("Abnehmer und Beziehung",863,387,326,17,Ink);  // ↳ Beide Aufschläge gemeinsam, einschließlich Cent-Rundung.
+            T(Cash(rate.Unit-rate.MarketUnit),1193,387,143,17,Ink,false,false,true);  // ↳ Differenz statt einer zweiten Preisberechnung.
+            DealUnitLine=$"{units} × {Euro.Show(rate.Unit)} = {Euro.Show(price)}";  // ↳ Die Rechnung bezieht sich auf den vollständigen Abend.
+        }else DealUnitLine=$"{units} Stück für {Euro.Show(price)}";  // ↳ Bei Altverträgen ist nur die Gesamtsumme belegt.
+        T(DealUnitLine,863,428,473,21,Green,true,true);  // ↳ Der Gesamtbetrag ist bei erfüllter Menge garantiert.
+        T(grade==2?"Nur Premium zählt.": "Bessere Ware zählt zum selben Festpreis.",863,463,473,16,Ink,true);  // ↳ Auch gemischte Güten verdienen keinen Aufschlag.
+        LinkButton(888,494,426,43,"Marktverlauf für Güte A",()=>dealChart=true);  // ↳ Die Marktchronik ist weiterhin ausdrücklich ein Vergleich für Güte A.
+    }  // ↳ Ende der Vertragsrechnung.
+
     void PriceHistory(string k){  // ↳ Definiert die Aktion PriceHistory
-        T("Marktpreis",841,229,198,25,Ink,false,true);  // ↳ Zeichnet den Text „Marktpreis“
+        bool contract=dealView&&DealRows.Count>0;  // ↳ Bei nicht nachgefragten Waren bleibt die Marktansicht erhalten.
+        bool showChart=contract&&(dealChart||V.Deal is {} active&&active.K!=k);  // ↳ Andere Produkte sind nur ein Vergleich zum laufenden Vertrag.
+        if(showChart)LinkButton(841,211,198,41,"Vertragspreis",()=>{dealChart=false;ChartGood(V.Deal?.K??k);});  // ↳ Zurück zur gebundenen Ware ohne Änderung des Vertrags.
+        else T(contract?"Vertragsware":"Marktpreis",841,229,198,22,Ink,false,true);  // ↳ Die Auswahl rechts betrifft nur im Entwurf die Vertragsware.
         Choice("price-history",1050,211,309,productNames,chartIndex,i=>chartIndex=i,"Schlusskurse der letzten 28 Tage und der aktuelle Einzelpreis.");  // ↳ Ruft Choice auf
         decimal now=V.Game.Price(k);  // ↳ Initialisiert now mit V.Game.Price(k)
         var history=F.Market[k].History;  // ↳ Initialisiert history mit F.Market[k].History
         int n=history.Count;  // ↳ Initialisiert n mit history.Count
         Box(841,268,518,288,new("e7eee6"),16);  // ↳ Ruft Box auf
+        DealUnitLine="";  // ↳ Im Verlauf steht keine Preisrechnung.
+        if(contract&&!showChart){DealPriceCard();return;}  // ↳ Nur der Rechenweg enthält die bindende Mindestgüte.
         T($"Güte A   /   1 Stück",863,299,263,17,Green);  // ↳ Ruft T auf
         T($"Jetzt   {Euro.Show(now)}",1122,299,209,22,Ink,false,true,true);  // ↳ Ruft T auf
         if(n==0){Hint("Nach der ersten Nacht kannst du die Preisentwicklung vergleichen.",866,380,452,Fade);return;}  // ↳ Führt den Zweig aus, wenn n==0

@@ -501,11 +501,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     void StandDown(Worker w){  // ↳ Definiert die Aktion StandDown
         var a=w.Body;  // ↳ Initialisiert a mit w.Body
         a.Jobs.Clear();a.Work=0;w.Way.Clear();  // ↳ Leert a.Jobs
-        if(w.Load!=null)a.Jobs.Add(HomeRun());  // ↳ Ergänzt HomeRun() in a.Jobs, falls w.Load!=null
         w.Began=F.Minutes;  // ↳ Setzt w.Began auf F.Minutes
         Settle(w);Revision++;  // ↳ Ruft Settle mit w auf
     }  // ↳ Ende von StandDown
-    void Settle(Worker w){  // ↳ Definiert die Aktion Settle
+    void Settle(Worker w){  // ↳ Sichert die Rückfahrt auch nach Wegfall des letzten Folgeauftrags.
+        if(w.Load!=null&&w.Body.Jobs.Count==0)w.Body.Jobs.Add(HomeRun());  // ↳ Bereits geerntete Ware bleibt unterwegs gebunden, bis sie am Haus ankommt.
         if(w.Wheel&&w.Load==null&&!w.Body.Jobs.Any(j=>LoadJob(j.Tool)||j.Tool=="deliver"))w.Wheel=false;  // ↳ Setzt w.Wheel auf false, falls w.Wheel&&w.Load==null&&!w.Body.Jobs.Any…
     }  // ↳ Ende von Settle
     // A sowing an employee leaves behind is done by nobody else. Its seed is free again, and the owner hears it once.

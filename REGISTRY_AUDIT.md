@@ -1,17 +1,17 @@
 # Registerprüfung · 1.3.0.0 · 2026-12-18
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...e6eb8229e64b53e204827878f523e6b866a892e4a1d06a12a83dd99ef90d466c) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/d63d8f78f3cfbc9ffcc3bb54d11b0befd3c8db7141d146171aa23899b16c8d32) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.3.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...58610145979fa343e9da86e785a465e092be0273ca87f2527336b06199c5a983) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/84c96bd567805fa2a9618d3d65312546af2adeca37dfc1137c67bb769e183678) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.3.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 490 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 1.2.0.0 | 1.3.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 8329 |
+| Roslyn-Einträge | 4231 | 8351 |
 | Eigene Unterfunktions-IDs | 168 | 707 |
 | Themen mit eigener Untergliederung | 59 | 92 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 685, neu 4227, nicht zugeordnet 22, verschoben und geändert 11, Überarbeitet 51. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 687, neu 4249, nicht zugeordnet 22, verschoben und geändert 11, Überarbeitet 51. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,8 +19,8 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 832 | 95 | 123 / 194 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 1428 | 115 | 95 / 223 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Hud | 396 / 834 | 95 | 123 / 194 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
+| Valley | 551 / 1429 | 115 | 95 / 223 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 137 | 17 | 45 / 60 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -39,6 +39,8 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 10. **BP-121 · Dauerhafter Mechanik-Audit** · Die weiteren Themen fachlich teilen, ältere Belege neu bewerten und die noch offenen Bedienwege einzeln durchspielen.
 
 ## Befunde und Grenzen
+
+- [Beetpflege und Mindestgüte im Liefervertrag](https://github.com/themakina/Bloom-Prosper/blob/3aed868bef577fe665395029de1adc259bafefdc0a3f753e32f9c78d43fae134/docs/Weitental2/Tests31/Feldpflege-Linux.txt) · Linux, Spielcode `6f7f3ff99bc3` · integriert in `58610145979f`. Vergebene Teilflächen schützen den gemeinsamen Beetrahmen. Pflanzenrat und Sprechstunde beachten die reservierte Kanne. Der Hofrat vermeidet doppelte Gießhinweise. Die beladene Schubkarre kehrt auch bei entfallener Folgeernte zurück. Die Prüfung gleicht Kassenbeleg und Rückgabe mit dem Umsatz ab. Die gewählte Vertragsgüte bestimmt Preis und ersten Fehltermin. Am Abholtag zeigt der Plan auch die noch erreichbare Teilernte. Die Spielprobe ohne Bildausgabe lässt die persönliche Windows-Abnahme offen.
 
 - [Haus und Stühle in der Spielhilfe](https://github.com/themakina/Bloom-Prosper/blob/d63d8f78f3cfbc9ffcc3bb54d11b0befd3c8db7141d146171aa23899b16c8d32/docs/Weitental2/Tests31/Hilfewege-Linux.txt) · Linux, Spielcode `e6eb8229e64b`. Die Wegprobe bestätigt 1.679 Hilfeeinträge auf 23 Höfen und die Ziele der beiden Gestaltungswerkzeuge. Keine persönliche Sichtprüfung.
 

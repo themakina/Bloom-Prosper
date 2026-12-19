@@ -149,6 +149,42 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         .GroupBy(p=>(p.Day,p.Who)).All(g=>g.Count()==1);  // ↳ Ergänzt die Argumente von v.Payroll.Where(p=>p.Kind is…
 
     // The crate decides when goods go home. The barrow is one vehicle for the whole farm.
+    static void LastSlot(){  // ↳ Zwei Ernteaufträge konkurrieren um den letzten Lagerplatz.
+        var v=Farm(2,false);  // ↳ Beginnt mit zwei selbst angelegten Beeten.
+        Ripen(v);  // ↳ Jedes Beet liefert ein Radieschen.
+        v.F.Money+=Valley.BarrowPrice;  // ↳ Ergänzt das Startbudget um den Kaufpreis der Karre.
+        Accept(v.BuyBarrow());  // ↳ Die Schubkarre darf erst nach der Rückkehr frei werden.
+        Stock(v,"carrot",v.Capacity-v.Stock-1);  // ↳ Belegt das Lager bis auf ein Stück.
+        Accept(v.Engage("enno",Contract.Aushilfe));  // ↳ Wählt eine Kraft mit Schubkarrenberechtigung.
+        Accept(v.SetDuties("enno",0,false));  // ↳ Vermeidet weitere Aufträge nach der Übergabe.
+        Accept(v.BookShift("enno",v.F.Day,300,180));  // ↳ Lässt ausreichend Zeit für den Rücktransport.
+        Worker Holder()=>v.Employee("enno")!;  // ↳ Liest die aktuelle Instanz auch nach dem Laden.
+        Until(v,()=>Holder().OnDuty,"Schicht für den letzten Lagerplatz");  // ↳ Beginnt während einer regulären Schicht.
+        Accept(v.Order("harvest",At(v,0)));  // ↳ Nimmt zuerst die erste Ernte auf.
+        Accept(v.Order("harvest",At(v,1)));  // ↳ Das Lager reicht nicht mehr für das zweite Beet.
+        Accept(v.HandOver("enno"));  // ↳ Übergibt beide Einzelaufträge vor Beginn.
+        Check(v.WheelHolder==Holder()&&Holder().Body.Jobs.Count==2&&!v.Busy,"Beide Ernten mit Schubkarre übergeben");  // ↳ Prüft die tatsächlich zustande gekommene Konkurrenz.
+        Until(v,()=>v.LoadUnits(Holder())==1&&!Holder().Body.Jobs.Any(j=>j.Tool=="harvest"),"Zweiter Ernteauftrag entfällt");  // ↳ Wartet auf die Ablehnung wegen Platzmangels.
+        Check(Holder().Body.Jobs is [{Tool:"deliver"}],"Volles Lager lässt die Schubkarre ohne Heimweg stehen");  // ↳ Die bereits geerntete Ware muss zum Haus.
+        v=CheckedReload(v,Check);  // ↳ Setzt die Rückkehr aus dem Speicherstand fort.
+        Check(v.Stock==v.Capacity&&Free(v,"radish")==0&&v.F.Tiles.Count(t=>t.Ready)==1&&v.WheelHolder==Holder()&&v.LoadLimit==Valley.HandLimit,  // ↳ Schützt Ernte und Fahrzeug bis zur tatsächlichen Einlagerung.
+            "Beladene Schubkarre vor der Rückkehr");  // ↳ Ein Beet bleibt erntereif.
+        var closing=CheckedReload(v,Check);  // ↳ Beendet in einer unabhängigen Fortsetzung den Dienst vor der Einlagerung.
+        Accept(closing.SendHome("enno"));  // ↳ Kürzt die laufende Schicht mit Ladung.
+        closing=CheckedReload(closing,Check);  // ↳ Lädt den bereits beschlossenen Feierabend.
+        Until(closing,()=>!closing.Crew.Single().OnDuty,"Rückkehr bei vorzeitigem Schichtende");  // ↳ Die Ladung muss auch jetzt zuerst ans Haus.
+        Check(closing.WheelHolder==null&&Free(closing,"radish")==1&&closing.Stock==closing.Capacity&&closing.Payroll.Count==1,  // ↳ Keine doppelte Einlagerung oder Lohnzahlung.
+            "Schichtende mit letztem Lagerplatz");  // ↳ Ordnet mögliche Fehler der verkürzten Schicht zu.
+        Holder().Body.Jobs.Clear();  // ↳ Stellt den früher möglichen Speicherstand mit Ladung ohne Folgeauftrag nach.
+        v=CheckedReload(v,Check);  // ↳ Darf diesen Altstand weiterhin laden.
+        v.Advance(.05/Valley.ClockRate);  // ↳ Prüft die Wiederaufnahme bei der ersten Fortschreibung.
+        Check(Holder().Body.Jobs is [{Tool:"deliver"}]&&v.WheelHolder==Holder()&&Free(v,"radish")==0,"Heimweg im Altstand wiederhergestellt");  // ↳ Keine vorzeitige Warenfreigabe.
+        Until(v,()=>v.WheelHolder==null,"Schubkarre nach Rücktransport frei");  // ↳ Erwartet die Rückgabe während der Schicht.
+        Check(Holder().OnDuty&&v.Stock==v.Capacity&&Free(v,"radish")==1&&v.F.Tiles.Count(t=>t.Ready)==1&&v.LoadLimit==Valley.BarrowLimit,  // ↳ Verhindert doppelten Ertrag und ein Warten bis Dienstende.
+            "Erste Ernte noch im Dienst genau einmal eingelagert");  // ↳ Die Schubkarre ist jetzt wieder nutzbar.
+        Console.WriteLine("OK ERNTERÜCKWEG · zwei Aufträge für einen Lagerplatz, eine Ernte im Haus, ein Beet reif und Schubkarre nach Laden noch im Dienst zurück");  // ↳ Belegt das Ende der Rückfahrt.
+    }  // ↳ Ende der Konkurrenzprobe.
+
     static void HarvestRun(){  // ↳ Definiert die Aktion HarvestRun
         static (int peak,int runs,Valley v) Day(bool barrow,bool reload){  // ↳ Definiert die lokale Funktion Day
             var v=Farm(10,false);  // ↳ Initialisiert v mit Farm(10,false)
@@ -851,6 +887,52 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         return line;  // ↳ Liefert line
     }  // ↳ Ende von SeedLine
     // Planned sowing changes hands with crop, spacing and seed lot. Its seed stays reserved and is used exactly once.
+    static void SharedFrame(){  // ↳ Prüft die gemeinsame Bauart bei getrennten Aufträgen auf einem Beet.
+        var v=Valley.Create(263);  // ↳ Startet ohne vorhandene Aufträge.
+        v.F.Money=300;  // ↳ Deckt die Schichtkosten.
+        Accept(v.PrepareBeds([new(0,0),new(4,0),new(4,4),new(0,4)],PlotStyle.Polygon));  // ↳ Legt einen gemeinsamen Rahmen an.
+        Drain(v);  // ↳ Wartet auf die fertige Fläche.
+        Accept(v.SplitBed(v.At(new(0,0))!.Id,false,3));  // ↳ Trennt zwölf und vier Quadratmeter.
+        int left=v.At(new(0,0))!.Id,right=v.At(new(3,0))!.Id;  // ↳ Die rechte Fläche erhält den Auftrag.
+        Accept(v.Order("hoe",new(6,0)));  // ↳ Ein weiteres Beet darf unabhängig bleiben.
+        Drain(v);  // ↳ Schließt das zweite Beet vor Schichtbeginn ab.
+        int separate=v.At(new(6,0))!.Id;  // ↳ Merkt sich den unabhängigen Rahmen.
+        Accept(v.Engage("tomke",Contract.Aushilfe));  // ↳ Wählt eine für Aussaat qualifizierte Aushilfe.
+        Accept(v.SetDuties("tomke",0,false));  // ↳ Verhindert zusätzliche selbst gewählte Arbeiten.
+        Accept(v.BookShift("tomke",v.F.Day,300,240));  // ↳ Deckt beide Arbeiten mit derselben Schicht ab.
+        Until(v,()=>v.Crew.Single().OnDuty,"Schicht am geteilten Beet");  // ↳ Wartet auf den tatsächlichen Dienstbeginn.
+        Accept(v.Order("sow",v.By(right)!.At,"radish"));  // ↳ Belegt ausschließlich den kleinen Teil.
+        int free=v.FreeSeed("radish");  // ↳ Die Reservierung darf beim Umbauversuch nicht verschwinden.
+        Accept(v.AssignStaff("tomke","sow",right));  // ↳ Übergibt den einzigen eigenen Auftrag.
+        void Blocked(string step){  // ↳ Prüft direkte Auswahl und Umweg über den freien Nachbarteil.
+            Check(!v.Busy&&v.StaffHolder(step,right)!=null,step+" nur beim Personal");  // ↳ Schließt eine irrtümliche Sperre durch eigene Arbeit aus.
+            var before=ValleyStore.Encode(v);  // ↳ Schließt Material, Boden und laufende Wege ein.
+            int revision=v.Revision;  // ↳ Auch die Planung muss aktuell bleiben.
+            bool direct=v.ChangeBed(right,true).Ok,viaLeft=v.ChangeBed(left,true).Ok;  // ↳ Beide Zugänge ändern denselben Rahmen.
+            Check(!direct&&!viaLeft&&revision==v.Revision&&before.SequenceEqual(ValleyStore.Encode(v)),step+" · Rahmen trotz Personalauftrag geändert");  // ↳ Verlangt unveränderte Belegung und Bauart.
+        }  // ↳ Ende der Rahmenprüfung.
+        Blocked("sow");  // ↳ Die Warteschlange zählt schon auf dem Hinweg.
+        Check(!v.JoinBed(left).Ok&&!v.SplitBed(right,true,2).Ok,"Teilung und Vereinigung während der Aussaat");  // ↳ Schützt die geplante Teilfläche.
+        Cell[] stroke=[new(3,0),new(3,1),new(9,0)];  // ↳ Streicht über einen belegten Bereich und eine freie Insel.
+        var draft=v.InspectPaint(stroke);  // ↳ Schließt eine Ablehnung wegen ungültiger Pinselform aus.
+        Check(draft.Ready.SequenceEqual([new Cell(9,0)])&&draft.Skipped.Count==1&&!v.PrepareBeds(stroke,PlotStyle.Paint).Ok&&!v.Busy,  // ↳ Verlangt genau eine gültige Insel und keinen Teilauftrag.
+            "Keine Teilbuchung bei Pinselüberschneidung");  // ↳ Auch das freie Stück bleibt unbebaut.
+        Accept(v.ChangeBed(separate,true));  // ↳ Eine fremde Beetnummer bleibt umbaubar.
+        v=CheckedReload(v,Check);  // ↳ Prüft Reservierung und Rahmen nach dem Laden.
+        Blocked("sow");  // ↳ Der Schutz gilt weiterhin.
+        Until(v,()=>v.StaffHolder("sow",right)==null,"Aussaat abgeschlossen");  // ↳ Wartet auf die Freigabe.
+        Check(v.F.Find(right)!.Crop=="radish"&&v.F.Seeds["radish"]==free,"Saat einmal verbraucht");  // ↳ Prüft die verbrauchte und zuvor vorgemerkte Menge.
+        Accept(v.AssignStaff("tomke","water",right));  // ↳ Beauftragt die Pflege derselben Teilfläche.
+        Until(v,()=>v.Crew.Single().Body is {Work:>0} worker&&worker.Jobs[0].Tool=="water","Gießen begonnen");  // ↳ Wartet bis zur Arbeit am Beet.
+        v=CheckedReload(v,Check);  // ↳ Setzt einen begonnenen Gießauftrag fort.
+        Blocked("water");  // ↳ Der Rahmen bleibt während des Gießens gesperrt.
+        Accept(v.StopStaff("tomke"));  // ↳ Bricht vor dem Verbrauch ab.
+        Accept(v.ChangeBed(left,true));  // ↳ Nach Abbruch ist der Umbau über beide Teile wieder erlaubt.
+        v=CheckedReload(v,Check);  // ↳ Prüft die dauerhaft gemeinsame Bauart.
+        Check(v.By(left)!.Raised&&v.By(right)!.Raised&&v.F.Find(right)!.Crop=="radish"&&v.CanHolder==null,"Gemeinsamer Rahmen nach Abbruch");  // ↳ Die Kultur bleibt stehen und die Kanne ist frei.
+        Console.WriteLine("OK BEETRAHMEN · Personalaussaat und Gießen sperren beide Teile, fremdes Beet frei, Pinselüberschneidung ohne Teilauftrag, Laden und Abbruch");  // ↳ Belegt den Bedienweg in der Kernprobe.
+    }  // ↳ Ende der Umbauprobe.
+
     static void Sowing(){  // ↳ Definiert die Aktion Sowing
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         v.F.Money=300;v.F.Items["compost"]=1;  // ↳ Setzt v.F.Money auf 300
@@ -1255,6 +1337,8 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         Console.WriteLine($"OK SCHICHTZEIT · drei Beete mit Brunnenweg und Laden · gleiche Aufträge, Wege und Lohnanteile bei 1/15 s und 1/60 s · einmal {Euro.Show(wage)}");  // ↳ Belegt das Zusammenspiel aus Arbeitszeit und Betriebsrechnung.
     }  // ↳ Ende der Zeitprobe für Angestellte.
     public static void Run(){  // ↳ Definiert die Aktion Run
+        LastSlot();  // ↳ Prüft den Rückweg bei entfallenem Folgeauftrag.
+        SharedFrame();  // ↳ Prüft zuerst den Umbau am geteilten Beet.
         WorkFrames();  // ↳ Prüft die Bildraten vor den übrigen Schichtfällen.
         FirstShift();  // ↳ Ruft FirstShift auf
         HarvestRun();  // ↳ Ruft HarvestRun auf

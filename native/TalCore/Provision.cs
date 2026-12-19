@@ -22,6 +22,8 @@ public sealed class RetailStock  // ↳ Definiert die Klasse RetailStock
 {  // ↳ Beginn von RetailStock
     public int Sold,Restocked,Received;  // ↳ Legt Sold, Restocked, Received vom Typ int an
     public decimal Income,Cost;  // ↳ Legt Income, Cost vom Typ decimal an
+    internal bool Covers(int units,decimal amount)=>  // ↳ Nur die Käufe des Hofs zählen, Dorfkunden haben getrennte Beträge.
+        Sold==units?Income==amount:Sold>units&&Income>amount;  // ↳ Bei älteren Verkäufen außerhalb des Belegfensters bleibt ein positiver Restumsatz.
     // Packs bought by village households. Separate from the player's receipts and booked expenses.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Village;  // ↳ Legt Village vom Typ int an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal VillageIncome;  // ↳ Legt VillageIncome vom Typ decimal an
@@ -406,6 +408,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                o.Carrier is <-1 or >1||o.OnBoard<0||o.Carrier<0&&(o.OnBoard!=0||o.Capacity!=0||o.Repeat)||  // ↳ Ergänzt die Bedingung o.Day<shop.Since||o.Day>F.Day||o.Lines…
                o.Courier&&(o.Carrier!=1||Shift||o.Repeat||o.Capacity!=HandLimit||!o.FromShop)||  // ↳ Verknüpft die Teilausdrücke mit &&
                o.InHall&&!o.FromShop||FitsProject(o)!=""||o.Carrier>=0&&!ValidCollection(S.People[o.Carrier],o))return false;  // ↳ Verknüpft die Teilausdrücke mit &&
+            if(o.FromShop&&shop.LastSlip is {} paid&&(paid.Returned||paid.Day!=o.Day||paid.Yard!=o.Yard||  // ↳ Ein bezahlter Einkauf bleibt bis zur letzten Entladung der jüngste Kauf. Alte Stände dürfen ohne Beleg laden.
+               !paid.Lines.SequenceEqual(o.Lines)))return false;  // ↳ Vergleicht auch nach der ersten Fahrt die vollständige Bestellung mit allen bezahlten Preisen.
             if(o.FromShop)foreach(var (l,_,count) in o.Slice(o.Delivered,o.Total()))waiting.Add(l.Key,count);  // ↳ Führt den Zweig aus, wenn o.FromShop
             if(waiting.Where(p=>Library.Packaging.ContainsKey(p.Key)).Sum(p=>p.Value)+Packs.Stored>Rack)return false;  // ↳ Liefert false, falls waiting.Where(p=>Library.Packaging…
         }  // ↳ Ende von Bedingung shop.Order is {} o

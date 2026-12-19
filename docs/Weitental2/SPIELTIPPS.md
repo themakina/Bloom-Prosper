@@ -914,7 +914,7 @@ Unter **Menü → Grafik und Leistung** kannst du zwischen sechs Profilen bis **
 Die folgenden Anleitungen gelten für den Entwicklungsstand auf GitHub. Für die veröffentlichte Windows-Version nutze die [Themenübersicht](#spieltipps-für-hof-und-garten).
 
 - [Wie male ich ein Beet oder eine Mähspur?](#wie-male-ich-ein-beet-oder-eine-mähspur) · [Wie kann ich eine einzelne Pflanze versetzen?](#wie-kann-ich-eine-einzelne-pflanze-versetzen) · [Wie viel Platz brauchen die Wurzeln?](#wie-viel-platz-brauchen-die-wurzeln) · [Wie helfe ich den Wildbienen?](#wie-helfe-ich-den-wildbienen)
-- [Bei Nachtfrost Vlies auflegen](#bei-nachtfrost-vlies-auflegen) · [Wenn das Wasser nur für einige Beete reicht](#wenn-das-wasser-nur-für-einige-beete-reicht) · [Wann kann ich welches Beet ernten?](#wann-kann-ich-welches-beet-ernten)
+- [Vergebene Beete pflegen](#vergebene-beete-pflegen) · [Bei Nachtfrost Vlies auflegen](#bei-nachtfrost-vlies-auflegen) · [Wenn das Wasser nur für einige Beete reicht](#wenn-das-wasser-nur-für-einige-beete-reicht) · [Wann kann ich welches Beet ernten?](#wann-kann-ich-welches-beet-ernten)
 - [Welche Sorten kann ich anbauen?](#welche-sorten-kann-ich-anbauen) · [Was bringen die neuen Werkzeuge?](#was-bringen-die-neuen-werkzeuge) · [Reichen die Äpfel für Mus und Saft?](#reichen-die-äpfel-für-mus-und-saft)
 - [Wie baue ich einen Weg ohne Raster?](#wie-baue-ich-einen-weg-ohne-raster) · [Wie zeichne ich einen Kreisweg?](#wie-zeichne-ich-einen-kreisweg) · [Wie platziere ich den Hofstand frei?](#wie-platziere-ich-den-hofstand-frei) · [Lohnt sich der Eigenbau?](#lohnt-sich-der-eigenbau)
 - [Nachschub im Fachmarkt](#nachschub-im-fachmarkt) · [Vom Saatplan zum Verkauf](#vom-saatplan-zum-verkauf) · [Wenn das Dorf weniger kaufen kann](#wenn-das-dorf-weniger-kaufen-kann) · [Verhandeln und Preise nachrechnen](#verhandeln-und-preise-nachrechnen)
@@ -990,6 +990,16 @@ Wähle **Vegetation → Standort** und klicke auf eine Wiese oder ein blühendes
 Lass mehrere blühende Stellen in der Nähe stehen. Die Tiere brauchen Nahrung und Platz für Nachwuchs. Fehlt ein Nistplatz, ziehen sie weiter. Erholt sich die Wiese, können sie zurückkehren. Im Winter ruhen sie.
 
 Über der blühenden Wiese siehst du Wildbienen und Falter. Ziehst du direkt neben einer Blüte einen Zaun, werden die Flugkreise der Wildbienen und Falter dort kleiner. Drehst oder versetzt du einen Schuppen, folgt der Abstand seiner neuen Lage. Auch bei einem gebogenen Beet wählen die Falter eine Stelle auf dem Beet. Für die Bestäubung zählen die Besuche der Wildbienen. Wie weit sie ihre Kreise ziehen, hat darauf keinen Einfluss.
+
+### Vergebene Beete pflegen
+
+**Warum kann ich das Beet nicht umbauen?** Beide Teile eines Mischbeets teilen sich den Rahmen. Hast du die Aussaat auf einer Seite an das Personal übergeben, warte mit dem Umbau beider Seiten, bis die Arbeit beendet oder abgebrochen ist. Ein separates Beet kannst du weiter umbauen.
+
+**Welche Ernte kommt noch ins Haus?** Gibst du zwei Ernten an das Personal ab und reicht der Platz nur für die erste, bringt die Person die Ladung in der Schubkarre zum Haus. Die zweite Ernte bleibt am Beet. Schaffe Platz im Lager, bevor du sie wieder einplanst.
+
+**Welches Beet braucht Wasser?** Prüfe im **Hofrat** die Beetnummer. Neben einem dringenden Pflanzenhinweis kann die Wasserhilfe ein anderes trockenes Beet nennen. Ist das erste zum Düngen vergeben und die Kanne frei, kannst du das zweite gießen.
+
+**Wann kann ich wieder gießen?** Ist das Beet vergeben oder die Kanne für ein anderes Beet reserviert, prüfe unter **Personal** den laufenden Auftrag. Warte auf den Abschluss oder stoppe den Auftrag. Öffne anschließend den **Pflanzenrat** erneut und prüfe den Restbedarf. Bei Blattbefall siehst du vor der Bestätigung, wie stark Insekten und Infektion nach der Pflege zurückgehen. Eine Behandlung kann Befall zurücklassen.
 
 ### Bei Nachtfrost Vlies auflegen
 
@@ -1104,6 +1114,10 @@ Beim Feilschen gilt das Gebot je Stück. Für zwei Äpfel zu je 1,20 € erhält
 
 **Wann soll das Dorf meine Ware abholen?** Öffne **J → Dorfhandel → Liefervertrag** und wähle rechts die Ware. Sucht ein Betrieb diese Ware, kannst du neben dem Reiter **Liefervertrag** zwischen einem und vier Terminen wählen. Bei mehreren Abholungen stellst du den Abstand auf einen bis sieben Tage ein. Voreingestellt sind vier Abholungen im Wochenabstand. Bei **1 Termin** entfällt die Abstandswahl. Erst **Vertrag schließen** bindet dich.
 
+**Welche Güte soll ich zusagen?** Wähle rechts die **Mindestgüte**. Bei **B** zählen auch A und Premium, bei **A** auch Premium. **Premium** verlangt ausschließlich Premiumware. Voreingestellt ist A. Bessere Ware bringt dir im Vertrag denselben Stückpreis. Ware unter der Grenze bleibt auch bei erlaubter Teilabholung am Hof.
+
+Für drei tägliche Termine hast du je eine volle Ladung in B, A und Premium. Alle drei halten bis zum letzten Abend. Mit B schaffst du alle Lieferungen. Mit A fehlt dir am dritten Abend Ware, mit Premium schon am zweiten. Vergleiche **Gesamtplan** und **Je Abend**. Die Vorschau reserviert keine Ware. Erst **Vertrag schließen** bindet deine Wahl.
+
 Die erste Abholung ist drei Tage nach deiner Zusage. Schließt du an Tag 10 für drei Termine alle zwei Tage ab, kommt der Betrieb abends an Tag 13, 15 und 17. Fehlende Ware an Tag 15 verschiebt den letzten Termin nicht. Nach dem Laden siehst du die verbleibenden Termine mit ihren ursprünglichen Nummern. Bei Gefahr führt **Hofbuch → Übersicht → Lieferungen** zum Vertrag.
 
 **Welchen Abstand kann ich einhalten?** Vergleiche vor dem Abschluss die Spalten **Lager**, **Ernte**, **Soll**, **Saldo** und **Verfall**. Der Saldo vergleicht den Bedarf bis zum jeweiligen Abend mit den bis dahin nutzbaren Mengen. Der Verfall zeigt den ungenutzten Rest, der seit dem vorherigen Termin seine Haltbarkeit verliert. Im Saldo ist er schon berücksichtigt. Ein späterer Überschuss schließt eine frühere Lücke nicht. Ein längerer Abstand gibt dir mehr Zeit für Pflege und Einlagerung. Früh geerntete Ware kann in der Zwischenzeit verderben. Bei kurzen Abständen muss der nächste Vorrat schneller bereitliegen.
@@ -1116,7 +1130,11 @@ Du brauchst heute und morgen je sechs Tomaten. Vier liegen im Haus und halten bi
 
 **Reicht die Haltbarkeit?** Aktiviere unter **Hofbuch → Übersicht → Regeln** die Regel **Vertrag**. Sie warnt zur vollen Stunde, wenn zu wenig freie Ware in passender Güte bis zum nächsten Abholabend hält. Sechs Tomaten im Haus helfen dir wenig, wenn alle vorher verderben. Öffne aus der Meldung den Abendplan und prüfe die erwartete Ernte getrennt.
 
-**Was verdiene ich?** Pro Abholung vereinbarst du die doppelte Anfragemenge in Güte A oder Premium zum heutigen festen Anfragepreis. Der Betrieb holt die Ware abends am Hof ab und zahlt sofort. Bei vollständiger Erfüllung bekommst du am letzten Abend zusätzlich 10 % des Vertragswerts. Bei einem Einzeltermin kannst du den Bonus schon an diesem Abend verdienen. Bei „Nur vollständig“ bleibt eine zu kleine Menge am Hof. Bei beiden Einstellungen kostet dich jeder unvollständige Termin ein Viertel des vollen Lieferpreises, höchstens so viel, wie vor der Übergabe in der Kasse liegt. Kann der Hof den Betrag einschließlich eines fälligen Bonus wegen einer Buchungsgrenze nicht verbuchen, entfällt diese Abholung ohne Warenabgang und ohne Strafe. Der Bonus für vollständige Erfüllung entfällt in beiden Fällen. Es kann immer nur ein Vertrag laufen. Kaufanfragen bleiben unabhängig.
+**Was verdiene ich?** Pro Abholung vereinbarst du die doppelte Anfragemenge. Der Stückpreis ergibt sich aus dem Marktpreis der Mindestgüte am Tag der Zusage und dem Aufschlag für Betrieb und Beziehung. **Marktverlauf für Güte A** zeigt dir den freien Vergleichskurs. Mit **Vertragspreis** kehrst du zur Rechnung zurück. Der Betrieb holt die Ware abends am Hof ab und zahlt sofort. Bei vollständiger Erfüllung bekommst du am letzten Abend zusätzlich 10 % des Vertragswerts. Bei einem Einzeltermin kannst du den Bonus schon an diesem Abend verdienen. Bei „Nur vollständig“ bleibt eine zu kleine Menge am Hof. Bei beiden Einstellungen kostet dich jeder unvollständige Termin ein Viertel des vollen Lieferpreises, höchstens so viel, wie vor der Übergabe in der Kasse liegt. Kann der Hof den Betrag einschließlich eines fälligen Bonus wegen einer Buchungsgrenze nicht verbuchen, entfällt diese Abholung ohne Warenabgang und ohne Strafe. Der Bonus für vollständige Erfüllung entfällt in beiden Fällen. Es kann immer nur ein Vertrag laufen. Kaufanfragen bleiben unabhängig.
+
+**Schaffe ich heute noch eine Teilernte?** Wenn du **Teilmenge zulassen** vereinbart hast, öffne am Abholtag **Je Abend**. Von sechs Tomaten liegt eine im Haus und zwei sind reif am Beet. Bei **Teilernte +2 · danach fehlen 3** kannst du noch drei statt einer Tomate verkaufen. Die Strafe kann trotzdem anfallen.
+
+Vergleiche bei **Zeit knapp** die Zeit für Ernte, Rückweg und Entladen mit der Zeit bis Mitternacht. Ohne berechenbaren Rückweg bleibt die Dauer offen. Die Ernte musst du selbst beauftragen. Nur rechtzeitig eingelagerte Ware kann der Betrieb abholen.
 
 ### Offene Lieferwochen lesen
 

@@ -10,6 +10,12 @@ Klicke ein Objekt mit der rechten Maustaste an. Vor der Arbeit siehst du Weg, Ze
 
 [Beet anlegen](#das-erste-beet-anlegen) · [Einkaufen](#im-fachmarkt-einkaufen) · [Pflanzen pflegen](#hängende-blätter-untersuchen) · [Verkaufen](#die-erste-ernte-verkaufen) · [Hof ausbauen](#nach-dem-ersten-verkauf) · [Hilfe](#hilfe-und-tastenkürzel)
 
+## Deinen Hof starten
+
+Entpacke den gesamten Windows-Ordner und starte `BloomAndProsper.exe`. Die PCK-Datei und der Datenordner müssen neben dem Programm bleiben. Beim ersten Start erhältst du einen Hof. Bei späteren Starts öffnet sich der zuletzt gewählte Spielstand, sofern er noch vorhanden ist.
+
+Unter **F2 → Neues Spiel** wählst du einen freien der drei Speicherplätze, den Namen deiner Figur und eine Welt. Gib einen Zahlencode als Startwert ein oder wähle **Neue Zufallswelt**. Auf einem bestehenden Hof kannst du unter **F2 → Figur anpassen** den Namen und die Auswahl zwischen Bäuerin und Bauer ändern. Mit **Übernehmen** spielst du auf demselben Hof weiter.
+
 ## Das erste Beet anlegen
 
 Auf einem neuen Hof zeigt dir eine Karte den Einstieg. **Weg zeigen** markiert bis zum ersten Verkauf jeweils die nächste Schaltfläche, die Wiese oder das Beet. Du führst jeden Schritt selbst aus und kannst mit **×** pausieren. Mit **Frei spielen** entfallen die Markierungen. Über der Werkzeugleiste steht dann der nächste Schritt. [Wie geht es nach dem ersten Verkauf weiter?](#nach-dem-ersten-verkauf)
@@ -42,6 +48,8 @@ Auch die Haushalte aus dem Dorf kaufen im Fachmarkt ein. Ist die Kasse besetzt, 
 **Zu viel gekauft?** Unter **Ausgabe → Ware zurückgeben** kannst du unbenutzte Ware gegen Beleg zum Markt zurückbringen. [Frist, Rückweg und Erstattung](docs/Weitental2/SPIELTIPPS.md#einkauf-und-lieferung)
 
 ## Hängende Blätter untersuchen
+
+Unter **Vegetation → Standort** siehst du **Wurzelnachbarn** und **Dichte**. Vergleiche ein dicht bepflanztes Beet mit einem lockeren Bestand. Bei starker Wurzelkonkurrenz kannst du für die nächste Aussaat mehr Abstand einplanen.
 
 Du kannst [den Windschutz an zwei Standorten vergleichen](docs/Weitental2/SPIELTIPPS.md#wo-steht-ein-beet-windgeschützt). Unter **Feuchte** zeigt dir die Karte, [wo der Boden zuerst trocknet](docs/Weitental2/SPIELTIPPS.md#wo-trocknet-der-boden-zuerst).
 
@@ -83,6 +91,8 @@ Danach bleibt die Zeile als **Heute am Hof** stehen und nennt, was als Nächstes
 
 ## Hilfe und Tastenkürzel
 
+**F1 → Begriffe** erklärt Fachwörter und führt dich über Querverweise zum passenden Menü. Im **Hofrat** siehst du, wie dringend ein Hinweis ist und was ihn ausgelöst hat. Springe von dort zum betroffenen Ziel. Du kannst einzelne Kategorien wählen und ausgeblendete Hinweise wieder anzeigen.
+
 Hellgrün zeigt dir den nächsten Schritt, Gold das gewählte Werkzeug. Ein Schloss kennzeichnet gesperrte Aktionen. [Schaltflächen lesen](docs/Weitental2/SPIELTIPPS.md#schaltflächen-lesen)
 
 | Taste | Was du damit tun kannst |
@@ -98,11 +108,21 @@ Hellgrün zeigt dir den nächsten Schritt, Gold das gewählte Werkzeug. Ein Schl
 
 [Weitere Tasten und Kamera](docs/Weitental2/SPIELTIPPS.md#bedienung-und-kamera) · [Spielanleitung aus dem Windows-Paket](native/TalTests/SPIELSTART.txt)
 
+## Kamera und Grafik einstellen
+
+Bewege die Kamera mit **W, A, S, D**. Mit **Q** und **E** drehst du die Ansicht, mit den Pfeiltasten nach oben und unten änderst du die Neigung. Das Mausrad zoomt zum Zeiger. Halte es zum Drehen und Neigen gedrückt. Zentriere ein Objekt mit einem Doppelklick.
+
+Unter **C** wechselst du zwischen Bodennähe, Schrägansicht und Draufsicht. **Steuerung & Touchpad** regelt Tempo und Zoomrichtung. **F** folgt deiner Figur, **H** bringt dich zum Hof. Mit **Tab** öffnest du in der freien Ansicht die Übersicht.
+
+Mit **F11** wechselst du zwischen Fenster und Vollbild. Unter **Esc → Grafik und Leistung** wählst du eines von sechs Profilen von Niedrig bis Ultra+. Setze einzelne Änderungen mit **Standard** zurück oder wähle **Profil zurücksetzen** für das gesamte Profil.
+
 ## Den Hof später weiterspielen
+
+Unter **F2** wechselst du mit **Laden** zu einem anderen belegten Platz. Speichere vorher den aktuellen Hof. **Löschen → Dauerhaft löschen** entfernt den gewählten Spielstand samt Sicherung.
 
 Mit **F5** speicherst du. Vor dem Neuladen des aktiven Hofs mit **F9** fragt das Spiel nach. Lege vor einem Update eine Sicherung deines Spielstands an.
 
-Aus Erbse und Buschbohne kannst du über mehrere Generationen [eine eigene Sorte züchten](docs/Weitental2/SPIELTIPPS.md#wie-züchte-ich-eine-eigene-sorte).
+Bei Erbse oder Buschbohne kannst du zwei verschiedene Linien derselben Art kreuzen und über mehrere Generationen [eine eigene Sorte züchten](docs/Weitental2/SPIELTIPPS.md#wie-züchte-ich-eine-eigene-sorte).
 
 Mit **X** kannst du bis zu drei Angestellte einstellen, die im Dienst gießen, jäten und ernten. [Personal einstellen und einplanen](docs/Weitental2/SPIELTIPPS.md#personal-einstellen-und-einplanen). Mit dem Fach Tierpflege versorgen sie den [Hühnerstall](docs/Weitental2/SPIELTIPPS.md#stallarbeit-abgeben). Deine geplante [Aussaat](docs/Weitental2/SPIELTIPPS.md#aussaat-übergeben) kannst du ebenfalls an das Team übergeben.
 
