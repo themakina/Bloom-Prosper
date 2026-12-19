@@ -41,7 +41,28 @@ static class ChairFinishTests{  // ↳ Trennt die Möbelprobe von den Hauswände
         Check(v.ApplyChair(Quote(cloth,blue)).Ok&&v.Dismantle(id).Ok&&v.Build("terrace",new(3,-4),1).Ok&&Reload(v).S.Sites.All(t=>t.Chairs==null),"Neuer Tisch mit eigenem Schirm");  // ↳ Der frühere Anstrich wird bei einem Neukauf nicht vererbt.
         Console.WriteLine("OK SCHIRMFARBE · 2,80 m² Stoff für 3,78 €, 0,32 m² Mast für 0,43 €, Einzelauftrag, Pause, Rücknahme zum Original, Laden und Abbau");  // ↳ Kennzeichnet die vollständige Fachprobe.
     }  // ↳ Ende der Schirmprüfung.
+    static void PauseChair(){  // ↳ Prüft die Platzwahl unabhängig von der Farbenprobe.
+        var v=Valley.Create(263);v.F.Money=500;int id=v.F.Next;  // ↳ Startet ohne Platzvorwahl.
+        Check(v.Build("terrace",new(3,-4),1).Ok&&v.Build("terrace",new(-7,6)).Ok,"Zwei Pausenplätze");  // ↳ Der zweite Tisch bleibt zunächst unverändert.
+        Site Seat()=>v.By(id)!;Site Other()=>v.By(id+1)!;  // ↳ Liest beide Terrassen nach dem Laden erneut.
+        v=Reload(v);var first=Seat();var money=v.F.Money;  // ↳ Der ursprüngliche Stand hat keinen Stuhleintrag.
+        Check(first.Chairs==null&&!v.SetPauseChair(v.Home,2).Ok&&!v.SetPauseChair(first with{Owner=2},2).Ok,"Eigene Terrasse erforderlich");  // ↳ Haus und fremder Tisch scheiden aus.
+        Check(!v.SetPauseChair(first,0).Ok&&!v.SetPauseChair(first,3).Ok&&v.SetPauseChair(first,2).Ok&&!v.SetPauseChair(first,1).Ok,"Nummer und veraltete Auswahl");  // ↳ Nur die aktuelle Einrichtung darf geändert werden.
+        v=Reload(v);var second=new ChairFinish{SecondChair=true};  // ↳ Keine Farbe ist für den Wechsel nötig.
+        Check(Seat().Chairs==second&&Other().Chairs==null&&v.F.Money==money&&v.SetPauseChair(Seat(),1).Ok&&Reload(v).By(id)!.Chairs==null,"Kostenlose Rückkehr zum Original");  // ↳ Entfernt den letzten Zusatzwert.
+        Reject(v,v.Home with{Chairs=second});Reject(v,Seat() with{Chairs=new ChairFinish(SeatOne:0){SecondChair=false}});  // ↳ Keine falsche Zuordnung oder mehrdeutige erste Wahl.
+        Check(v.SetPauseChair(Seat(),2).Ok&&v.ApplyChair(v.QuoteChair(Seat(),1,ChairPart.Sitzfläche,0)).Ok,"Lasur nach Platzwahl");  // ↳ Der Farbauftrag darf die Wahl nicht aufheben.
+        Check(v.BuildSite(Seat() with{At=new(5,-3),Dir=0,Skew=22},id).Ok,"Versetzen mit Platzwahl");  // ↳ Ändert auch die Richtung des zweiten Stuhls.
+        v=Reload(v);v.S.Body=v.S.Body with{Fatigue=40};  // ↳ Die Pause beginnt am neuen Standort.
+        Check(Seat().Chairs==(second with{SeatOne=0})&&Seat().Degrees==22&&v.Perform(id,"sit").Ok,"Zweiter Platz am gedrehten Tisch");  // ↳ Nutzt die reguläre Aktion.
+        Check(!v.SetPauseChair(Seat(),1).Ok&&v.SetPauseChair(Other(),2).Ok,"Nur die vorgemerkte Terrasse ist belegt");  // ↳ Bereits der Hinweg hält den Platz fest.
+        for(int i=0;i<4000&&v.Player.Work<3;i++)v.Advance(.05);  // ↳ Wartet auf echte Ankunft mit fortgeschrittener Pause.
+        v=Reload(v);Check(v.Player.Work>=3&&v.Player.At==Seat().Door&&Seat().ChairColours.SecondChair==true&&!v.SetPauseChair(Seat(),1).Ok,"Platz nach Laden der Pause gesperrt");  // ↳ Belegung und Wahl gelten auch nach Wiederaufnahme.
+        v.Cancel();Check(v.SetPauseChair(Seat(),1).Ok&&Seat().Chairs==new ChairFinish(SeatOne:0)&&Other().Chairs==second&&v.F.Money==money-.73m,"Abbruch gibt nur den Platz frei");  // ↳ Der einzige Geldabgang ist der Anstrich.
+        Console.WriteLine("OK PAUSENPLATZ · zwei Terrassen, Wahl, Lasur, Versetzen, Hinweg, Laden in der Pause und Abbruch");  // ↳ Belegt das Zusammenspiel der beiden Einstellungen.
+    }  // ↳ Die räumliche Sitzprobe läuft getrennt im Spiel.
     public static void Run(){  // ↳ Prüft zwei Tische mit insgesamt vier Stühlen.
+        PauseChair();  // ↳ Prüft die Wahl auch im gezielten Lasurlauf.
         ParasolFinish();  // ↳ Prüft den eigenen Schirmweg auch im gemeinsamen Kernlauf.
         const ChairPart wood=ChairPart.Sitzfläche,metal=ChairPart.Gestell;const int blue=0x346daa;  // ↳ Vergleicht Rohfarben statt Bildschirmwerte.
         var v=Valley.Create(263);v.F.Money=500;  // ↳ Finanziert die beiden Bauten nur im Prüfstand.
