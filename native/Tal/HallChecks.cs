@@ -53,9 +53,27 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK MISCHRAMPE 3D · drei Kompostbeutel und Erbsensaat über Regal und Kasse · Einzelweg, Miras Restladung, Laden und vollständiger Beleg");  // ↳ Den Bedienweg unabhängig vom Kerntest melden.
     }  // ↳ Ende der geteilten Abholung.
 
+    int CheckShelfCounts(){
+        int count=0;
+        foreach(var bay in V.Hall.Bays){
+            var product=Valley.RangeGoods[bay.Product];
+            int limit=Valley.Potted(product.Key)||product.Kind==SupplyKind.Obstbäume?4:24;
+            int visible=Math.Min(Math.Min(limit,product.Shelf),V.OnDisplay(product.Key));
+            Must(World.Centre.Facing(product.Key)==visible,"Regalfach "+product.Key);
+            count++;
+        }
+        Must(count>0,"Keine Regalgruppen");
+        return count;
+    }
+
     IEnumerable<int> HallChecks(){  // ↳ Definiert HallChecks mit Rückgabetyp IEnumerable<int>
         phase="Wegweiser";  // ↳ Setzt phase auf "Wegweiser"
         LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
+        int shelves=CheckShelfCounts();
+        if(OS.GetCmdlineUserArgs().Contains("--tal-halle"))GC.Collect();
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Open("");yield return 0;
+        Must(CheckShelfCounts()==shelves,"Regale nach dem Laden");
+        GD.Print($"OK REGALGRUPPEN · {shelves} Regale mit Bestand und Sichtgrenze vor und nach Laden");
         var axis=WeatherView.DistrictAxis(V.Hall.Turn);  // ↳ Initialisiert axis mit WeatherView.DistrictAxis(V.Hall.Turn)
         var spot=V.Hall.Checkout;  // ↳ Initialisiert spot mit V.Hall.Checkout
         var point=new Vector2(spot.X+.5f,spot.Z+.5f);  // ↳ Initialisiert point mit ein neues Objekt vom Typ Vector2
