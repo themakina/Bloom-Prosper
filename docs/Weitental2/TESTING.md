@@ -1,5 +1,15 @@
 # 1.3.0.0 · Freie Beete, Mischkultur und Rückgaben
 
+## Wurzelraum vor dem Versetzen auf main
+
+**In Entwicklung** · [Spielcode 2ccafb9e](https://github.com/themakina/Bloom-Prosper/commit/2ccafb9ebce0041fda7e8377a87d34e6cb5e9f4107a258a97e6a8a77ef7948e3) · [Linux-Protokoll](Tests31/Wurzelraum-Linux.txt) · [OpenGL-Probe](https://github.com/themakina/Bloom-Prosper/actions/runs/50489600721/job/155789105028) · [Acht Spielweisen](https://github.com/themakina/Bloom-Prosper/actions/runs/50489997702).
+
+Die Probe mit `--tal-check --tal-pflanzplatz` legt 16 Radieschen an und vergleicht zwei Abstände im selben Klimafeld. Bei Nährstoffmangel bekommen nur die engen Nachbarn mehr Stress und weniger Wuchs. Bei guter Versorgung und ausgeschalteter Nährstoffregel bleiben alle Einzelwerte gleich. Die Nährstoffvorräte und die Kasse stimmen in allen drei Paaren überein. Eine abgestorbene Pflanze konkurriert nicht mehr.
+
+Aus **Vegetation → Bestand** die zweite Pflanze wählen, **Versetzen** öffnen, den Vorschlag mit **Mehr Platz** suchen und mit **Zum bisherigen Platz** verwerfen. Der Spielstand ist bytegleich. Die Suche wiederholen und den Vorschlag übernehmen. Nach dem Laden steht nur die zweite Pflanze anders. Die Probe unter Mesa llvmpipe bei 1280 × 720 prüft den Bedienweg. Die persönliche Beurteilung von Lesbarkeit und Spielgefühl ist offen.
+
+Die [unabhängige Gegenrechnung](https://github.com/themakina/Bloom-Prosper/actions/runs/50490330536) prüft alle 30 Beetkulturen in vier Saatmustern von der Aussaat bis zur ersten Reife. Sie vergleicht jeden Standort mit allen anderen und nähert das gemeinsame Volumen durch 400 Querschnitte an. Bei 580 Kombinationen aus Kultur, Alter und Muster stimmen 4.303 Einzelwerte mit der Vorschau und der Druckberechnung überein, darunter 459 Überschneidungen. Ein absichtlich von 16 auf 24 Punkte erhöhter Faktor in einer getrennten Kopie löst die erwartete Abweichung aus. Dieser Rechentest ergänzt die Spielprobe am Radieschenpaar.
+
 ## Alle anstehenden Ernten im Hofbuch auf main
 
 **In Entwicklung** · [Spielcode 9a053d1f](https://github.com/themakina/Bloom-Prosper/commit/9a053d1f02ec8235ec25daba3210ca6da7ac18a04dfa213c98f7753844a84fc9) · [Linux-Protokoll](Tests31/Ernteplan-Linux.txt). Mit `--tal-check --tal-uebersicht` die leere Ansicht öffnen, über Beete anlegen zum Pinsel wechseln und zwölf Beete bestellen. Die Probe setzt die Wachstumsalter für drei unterschiedliche Reifetage. Jedes Beet wird einmal gezählt. Stückzahl und Güte mit der Ernteberechnung vergleichen.

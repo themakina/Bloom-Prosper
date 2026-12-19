@@ -386,6 +386,7 @@ docs/Weitental2/Tests31/Wind-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–
 docs/Weitental2/Tests31/Windows-Archiv.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Windows-Start.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Wirkungskette-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Wurzelraum-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Zahlenformat-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Zucht-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Zwischenspeicher-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -878,6 +879,7 @@ native/Tal/RidgeBirds.cs	Quelle	Godot-Client	Client	BP-103 BP-101	Quelltext	–
 native/Tal/RidgeBirds.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/Roost.cs	Quelle	Godot-Client	Client	BP-050 BP-051	Quelltext	–
 native/Tal/Roost.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/RootSpaceChecks.cs	Quelle	Godot-Client	Clienttest	BP-031 BP-032	Quelltext	–
 native/Tal/RouteBookWindow.cs	Quelle	Godot-Client	Client	BP-024 BP-042	Quelltext	–
 native/Tal/RouteBookWindow.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/RulesChecks.cs	Quelle	Godot-Client	Clienttest	BP-079	Quelltext	–
@@ -1416,6 +1418,7 @@ native/TalCore/Requests.cs	Quelle	Hofsimulation	Kern	BP-067 BP-088	Quelltext	–
 native/TalCore/ResourceRegister.cs	Quelle	Hofsimulation	Kern	BP-115 BP-037	Quelltext	–
 native/TalCore/Rest.cs	Quelle	Hofsimulation	Kern	BP-004 BP-056	Quelltext	–
 native/TalCore/Returns.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
+native/TalCore/RootSpace.cs	Quelle	Hofsimulation	Kern	BP-031	Quelltext	–
 native/TalCore/Roster.cs	Quelle	Hofsimulation	Kern	BP-025 BP-024 BP-057 BP-064	Quelltext	–
 native/TalCore/SalesRoutes.cs	Quelle	Hofsimulation	Kern	BP-065 BP-066	Quelltext	–
 native/TalCore/SeatDesign.cs	Quelle	Hofsimulation	Kern	BP-021 BP-080	Quelltext	–
