@@ -1,17 +1,17 @@
 # Registerprüfung · 1.3.0.0 · 2026-12-18
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...dc2fe72cd46f6300067768fb01975c4493001fd0e85c1a8915833bf269d64747) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/cc13669ac9915c6e1612ca6e5ce8b26c08e094687acf1f935dd2f3cccf39d58a) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.3.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...1ca6efebd4fe360bbe4b2e9265202c0eaa6574ebf90baeab119f5699ce07e5b1) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/03fa5bd9d8af67bb8242aac1fee55a0e5164eb9da46e55fd9d7d56114e7fc959) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.3.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 477 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 1.2.0.0 | 1.3.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 7755 |
+| Roslyn-Einträge | 4231 | 7765 |
 | Eigene Unterfunktions-IDs | 168 | 684 |
 | Themen mit eigener Untergliederung | 59 | 91 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 657, neu 3636, nicht zugeordnet 5, verschoben und geändert 11, Überarbeitet 51. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 660, neu 3646, nicht zugeordnet 5, verschoben und geändert 11, Überarbeitet 51. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -39,6 +39,8 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 10. **BP-121 · Dauerhafter Mechanik-Audit** · Die weiteren Themen fachlich teilen, ältere Belege neu bewerten und die noch offenen Bedienwege einzeln durchspielen.
 
 ## Befunde und Grenzen
+
+- [Rücktransport und Reservierungen](https://github.com/themakina/Bloom-Prosper/blob/03fa5bd9d8af67bb8242aac1fee55a0e5164eb9da46e55fd9d7d56114e7fc959/docs/Weitental2/Tests31/Hofschutz-Linux.txt) · BP-115.03 prüft vorzeitiges Dienstende, BP-066.07 sechs Marktfahrten bei überlagerten Lieferlücken. BP-066.06 schützt den Imbiss um Mitternacht. BP-031.02 weist einen überholten Plan ab. BP-091.02 und BP-091.05 unterscheiden fehlende Akte und aktuelle Nässe. Das planmäßige Schichtende mit Ladung und die persönliche Spielprobe bleiben offen.
 
 - [Hofplanung unter Linux](https://github.com/themakina/Bloom-Prosper/blob/cc13669ac9915c6e1612ca6e5ce8b26c08e094687acf1f935dd2f3cccf39d58a/docs/Weitental2/Tests31/Hofplanung-Linux.txt) · BP-115.03 prüft die manuelle Zuteilung, BP-066.07 das regionale Angebot und alte Zusagen. BP-066.06 warnt trotz vollständiger Endmenge in Woche zwei. BP-031.02, BP-064.03 und BP-136.08 prüfen Saatplan, Hausbestand und Lernweg. BP-032.13 nutzt den aktuellen Feuchtewert. Keine persönliche Abnahme. Eine beidseitig entfernte Kennzeichnung der neuen Preisregel ist vor dem Laden von einem Altstand ohne diese Angabe nicht zu unterscheiden.
 

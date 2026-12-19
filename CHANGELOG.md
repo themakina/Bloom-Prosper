@@ -6,6 +6,10 @@
 
 ## Nächste Version · In Entwicklung
 
+- Wochenlieferungen lassen für Küche und Imbiss reservierte Ware im Lager. Ist eine höhere Güte frei, kann sie die Lieferung retten.
+- Ein schon zur Aussaat eingeplantes Beet überschreibt deinen Saatplan nicht mehr.
+- Der Hofrat warnt auch bei früherer Erholung vor aktueller Staunässe. Wo eine Pflanzenakte fehlt, zeigt der Verlauf unbekannte Werte.
+
 - Vor einer Vertragszusage siehst du die erste gefährdete Woche, auch wenn am Ende genug Ware reif wird.
 - Nach dem Saatguteinkauf kannst du zur gewählten Fläche und zum Pflanzabstand zurückkehren. Beim Verkauf vom Beet aus siehst du die freie Ware im ganzen Haus.
 - Regen allein macht Kopfsalat und Erdbeeren nicht mehr teurer. Laufende Verkaufszusagen behalten ihren Preis.

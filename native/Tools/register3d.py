@@ -299,6 +299,9 @@ EVIDENCE.update(Wurzelraum='Wurzelraum, Platzsuche und Wuchs bei Nährstoffmange
 LOG.update(Sortimentkern="Sortiment-Linux",Sortimentspiel="Sortiment-Linux")  # ↳ Ordnet Sortiment, Kauf und Tagesabschluss dem gemeinsamen Lauf zu.
 PROBE_TYPES.update(Sortimentkern="Kern",Sortimentspiel="Spiel")  # ↳ Trennt den Katalogtest vom geöffneten Hofatlas.
 EVIDENCE.update(Sortimentkern="Kataloge, Werkzeuge, Regalorte und Tagesabschluss im Linux-Kern",Sortimentspiel="Hofatlas und Pflanzenbuch im Linux-Spiel")  # ↳ Unterscheidet die beiden Prüfebenen.
+LOG.update(Schutzkern="Hofschutz-Linux",Schutzspiel="Hofschutz-Linux")  # ↳ Bindet die ergänzenden Gegenproben an den vollständigen Lauf.
+PROBE_TYPES.update(Schutzkern="Kern",Schutzspiel="Spiel")  # ↳ Trennt Berechnung und Anzeige.
+EVIDENCE.update(Schutzkern="Dienstende, Überangebot, Lieferware, Saatplan und Hofrat",Schutzspiel="Pflanzenakte ohne Messwerte")  # ↳ Benennt die geprüften Abläufe.
 LOG.update(Hofkern="Hofplanung-Linux",Hofspiel="Hofplanung-Linux")  # ↳ Bindet neue Nachweise zu Garten und Handel an denselben Spielstand.
 PROBE_TYPES.update(Hofkern="Kern",Hofspiel="Spiel")  # ↳ Unterscheidet fachliche Gegenproben von den Bedienabläufen.
 EVIDENCE.update(Hofkern="Belegungen, Preise, Fristen, Aussaat, Blattbefund und freie Ernte",Hofspiel="Pinsel, Saatplan, Beetverkauf und Wochenvorschau")  # ↳ Zeigt den Umfang der gemeinsamen Linux-Prüfung.

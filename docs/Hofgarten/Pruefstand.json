@@ -1207,12 +1207,20 @@
           "results": "30edbc6db5b0bb59f439341a465d3d58b26483caa45bccaa3bd84f28ddbfae25"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "dc2fe72cd46f6300067768fb01975c4493001fd0e85c1a8915833bf269d64747",
+      "results": "cc13669ac9915c6e1612ca6e5ce8b26c08e094687acf1f935dd2f3cccf39d58a",
+      "supplement": [
+        "Hofplanung-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "dc2fe72cd46f6300067768fb01975c4493001fd0e85c1a8915833bf269d64747",
-  "results": "cc13669ac9915c6e1612ca6e5ce8b26c08e094687acf1f935dd2f3cccf39d58a",
+  "code": "1ca6efebd4fe360bbe4b2e9265202c0eaa6574ebf90baeab119f5699ce07e5b1",
+  "results": "03fa5bd9d8af67bb8242aac1fee55a0e5164eb9da46e55fd9d7d56114e7fc959",
   "supplement": [
-    "Hofplanung-Linux.txt"
+    "Hofschutz-Linux.txt"
   ]
 }
