@@ -11,13 +11,21 @@ Die [Teilfunktionen](docs/Hofgarten/Funktionen.psv) enthalten die offenen Abnahm
 | Bereich | Voraussetzung und nächste Entscheidung |
 |---|---|
 | P0 · Preise und Belegung | BP-115.03 und BP-066.07 parallel prüfen. Erst nach abgeglichener Versorgung und geschützten Preiszusagen folgen Anbieterstrategien in BP-066.08 und danach eine begrenzte Modellwahl in BP-081.04. |
-| Lieferungen und Hofplanung | BP-066.06 prüft jede Frist vor den Vertragsoptionen von BP-066.10. Ernteplan, Lager, Arbeitskarte und Kasse verwenden dieselben freien Mengen. BP-106.02, BP-091.07 und BP-071.09 trennen Erwartung, Zusage und Buchung. |
+| Lieferungen und Hofplanung | BP-066.06 zeigt vier Fristen. Vor den Vertragsoptionen von BP-066.10 noch Wetterrisiko, Arbeitszeit und Transport je Termin berücksichtigen. Ernteplan, Lager, Arbeitskarte und Kasse verwenden dieselben freien Mengen. BP-106.02, BP-091.07 und BP-071.09 trennen Erwartung, Zusage und Buchung. |
 | Personal und Regeln | BP-024.08, BP-025.13 und BP-079.02 berücksichtigen dieselben Fristen, Wege, Qualifikationen und Reservierungen. Die Freigabe prüft den Hof erneut. Ein abgelehnter Vorschlag blockiert keine Mittel. |
 | Hilfe und Garten | Den ersten Verkauf, teilweise gesperrte Pinselstriche und die Rückkehr zum ausgewählten Beet mit BP-136.07, BP-136.08 und BP-134.01 prüfen. Beratung in BP-032.13 und BP-091.04–05 braucht belastbare Messwerte und ausführbare Maßnahmen. |
 | Lokale KI | Nach dem [Gerätebenchmark](docs/Entwicklung/KI-Pruefungen.md#benchmark-im-gerätefenster) unter Windows mit CPU und GPU [Modellantworten je Gartenhilfe messen](docs/Entwicklung/KI-Pruefungen.md#wie-oft-erreicht-ein-modellvorschlag-das-spiel-rechtzeitig). BP-082.03 schützt Budgets und Einmalfreigaben. BP-080.04 und BP-091.08 vergleichen erwartete und tatsächliche Wirkung. Jede Fachfunktion bleibt ohne Modell spielbar. |
 | Welt und Langzeitbetrieb | Wetterfolgen und Haushaltsbudgets vor dem Ausbau eigener Betriebe prüfen. BP-083.05 trennt Wissen je Person. Vor dem Lastvergleich mehrerer Betriebe in BP-117.07 zuerst einen Betrieb in BP-086.03 über mehrere Jahre bilanzieren. |
 
 Die [vier Ideen für neue Modellwege](docs/Entwicklung/KI-Pruefungen.md#welche-ideen-brauchen-noch-eine-entscheidung) bleiben Vorschläge. Eine vorhandene Modulzuordnung belegt keine Modellentscheidung. Persönliche Bedienproben und echte Hardwaremessungen bleiben gesonderte Abnahmen.
+
+### Wie kommen Haus und Hofleben dazu?
+
+Die [Lebenssimulation](docs/Entwicklung/Hofleben.md#lebenssimulation) ergänzt bestehende Pläne unter anderem für Tiere, Floristik und Energie. Café, Ferienwohnung und Fotoexport bleiben geplant. Die erste gemeinsame Probe verbindet Schnittblumen mit Haltbarkeit und Absatz.
+
+Die [Planung für Haus und Hofleben](docs/Entwicklung/Hofleben.md) ergänzt die bestehenden Themen. Sie verschiebt keine der zehn priorisierten Proben. Innerhalb des Baupakets zuerst die vorhandene Terrasse samt Pause aus alten Höfen übernehmen. Danach zwei Stühle unabhängig gestalten, verschieben und benutzen. Die Folgepakete prüfen Wände, Räume und Möbel sowie Badebecken mit eigener Wasserbilanz. Private Besuche und Generationen bleiben freiwillige Vorschläge und setzen geklärte Zugänge, Haushaltsrechte und Bestandsübernahme voraus.
+
+Ultra+ darf auf leistungsfähigen Rechnern mehr Speicher und Rechenzeit für sichtbar bessere Darstellung nutzen. BP-101.04 und BP-117.06 prüfen die Bildzeiten und den Speicherverbrauch bei identischer Simulation. Das Geräteprofil für die lokale KI wird getrennt beurteilt.
 
 ## In welcher Reihenfolge wird der Hof weiterentwickelt?
 
@@ -131,8 +139,8 @@ Der Master-Auftrag (34 Abschnitte, 17.12. abends) ergänzt den Entwicklungsauftr
 
 | Priorität | Registerpunkt | Abschnitt | Zuständiger Bereich |
 |---|---|---|---|
-| P0 | 115.03 Integritätsregeln in der Logikprüfung, in Entwicklung: Verträge, Betriebsregeln und Versicherung im fünften Zufallshof, nach jedem Schritt Ware an genau einem Ort und Angestellte ohne unvereinbare Aufgaben. Personal, Gießkanne, Schubkarre und Arbeitsziele mit neun Gegenproben geprüft. Weitere Ressourcen und Szenario I offen | 27, 28 I | Systemintegration (Master-Auftrag) |
-| P0 | 066.07 Eine Preisrechnung für alle Absatzwege, in Entwicklung: Aufschlüsselung in gemeinsamer Form für Markt, Haustür, Dorfrunde mit mehreren Stücken, Hofstand, Nachbarverhandlung, Aufträge und Lieferverträge. Neue Anfragen und Verträge runden je Stück. Einheitliches regionales Angebot offen | 4, 20.1 | Wirtschaft (Bloom Economy), Messprobe aus dem Master-Auftrag |
+| P0 | 115.03 Integritätsregeln in der Logikprüfung, in Entwicklung: Verträge, Betriebsregeln und Versicherung im fünften Zufallshof, nach jedem Schritt Ware an genau einem Ort und Angestellte ohne unvereinbare Aufgaben. Personal, Gießkanne, Schubkarre und Arbeitsziele mit neun Gegenproben geprüft. Manuelle Zuteilung unabhängig von automatischer Zuständigkeit geprüft. Vorzeitiges Dienstende und Konkurrenz um eine Karre geprüft. Planmäßiges Schichtende mit Ladung und weitere Fälle in Szenario I offen | 27, 28 I | Systemintegration (Master-Auftrag) |
+| P0 | 066.07 Eine Preisrechnung für alle Absatzwege, in Entwicklung: Aufschlüsselung in gemeinsamer Form für Markt, Haustür, Dorfrunde mit mehreren Stücken, Hofstand, Nachbarverhandlung, Aufträge und Lieferverträge. Neue Anfragen und Verträge runden je Stück. Regionaler Angebotsfaktor eingeführt. Überlagerte Ausfälle mit Überangebot geprüft. Gemeinsame Änderungen beider Preisgrundlagen vor dem Laden offen | 4, 20.1 | Wirtschaft (Bloom Economy), Messprobe aus dem Master-Auftrag |
 | P1 | 066.08 Preisstrategien und Preisversuche | 5.1 bis 5.3, 5.5 | Wirtschaft, danach lokale KI |
 | P1 | 081.04 Preiswahl des lokalen Modells | 3.2, 5.4 | Lokale KI |
 | P1 | 066.09 Haushalte mit Budget und Vorräten | 9 | Wirtschaft |

@@ -211,6 +211,20 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.Habit(PlantTriage.Key)==null&&V.Habits.Count==3&&!Ui.HasAction("Gewohnheiten blättern")&&  // ↳ Prüft „Eine Gewohnheit vergessen“
             Ui.HasAction("Gewohnheit vergessen "+DispatchPlanner.Key),"Eine Gewohnheit vergessen");  // ↳ Ruft Ui.HasAction auf
         Hit("Zum Spielmenü");yield return 0;Open("");Ui.EndProbe();  // ↳ Löst „Zum Spielmenü“ im Test aus
+        var recorded=V;  // ↳ Bewahrt den geprüften Hof mit vollständiger Pflanzenakte
+        var older=ValleyStore.Decode(ValleyStore.Encode(V));  // ↳ Bereitet die Gegenprobe auf einer getrennten Kopie vor
+        int plot=older.F.Tiles.First(t=>t.Crop!="").Id;  // ↳ Wählt ein tatsächlich bepflanztes Beet
+        Must(older.Diary.Nature!.Beds.Remove(plot),"Pflanzenakte für den Vergleich vorhanden");  // ↳ Entfernt nur die optionale Akte in der Kopie
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(older)));yield return 0;  // ↳ Lädt den gültigen Hof ohne die früheren Werte
+        Ui.OpenNature(V.By(plot)!);yield return 0;  // ↳ Öffnet das Ziel des Pflegehinweises im Hofrat
+        Hit("Natur Pflanzenverlauf");yield return 0;  // ↳ Fordert die angezeigten Werte dieses Beets an
+        Must(Ui.PlantFigures.Contains("unbekannt")&&!Ui.PlantFigures.Any(char.IsDigit)&&Ui.PlantFiguresFit,"Keine Ersatzmessung · "+Ui.PlantFigures);  // ↳ Prüft die sichtbare Zeile ohne erfundene Zahlen
+        LoadWorld(recorded);yield return 0;  // ↳ Kehrt zur unveränderten Kultur mit Pflanzenakte zurück
+        Ui.OpenNature(V.By(plot)!);yield return 0;  // ↳ Öffnet genau dasselbe Beet mit bekannten Werten
+        Hit("Natur Pflanzenverlauf");yield return 0;  // ↳ Liest den belegten Vergleichswert
+        Must(Ui.PlantFigures.Contains($"Stress {V.History(V.F.Find(plot)!)!.Stress}   ·")&&Ui.PlantFiguresFit,"Stresswert aus der Akte · "+Ui.PlantFigures);  // ↳ Belegte Nullwerte bleiben sichtbar
+        Open("");  // ↳ Schließt den Pflanzenverlauf nach beiden Proben
+        GD.Print("OK PFLANZENAKTE · Pflanzenverlauf mit und ohne gespeicherte Werte, keine erfundenen Messungen");  // ↳ Meldet die erfolgreiche Fensterprüfung
         GD.Print($"OK KI-MODULE 3D · Einstellungen für Economy, World, Social und Advisor, Lastprüfung im Gerätefenster mit Sperrgrund, Kernentscheid am Morgen, {mind.Calls} Modellantworten, Tagesnachfrage zurückgenommen, Pflanzensprechstunde, Beetprognose, Verkaufstour {Euro.Show(quoted)} nach Laden, Protokoll nach dem Laden erhalten, Hofrat, Aussprache vertagt, Gewohnheit vergessen");  // ↳ Gibt $"OK KI-MODULE 3D ·… aus
     }  // ↳ Ende von MindDeskChecks
 }  // ↳ Ende von Main

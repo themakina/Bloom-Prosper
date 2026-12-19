@@ -22,6 +22,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal void DismissEdit(){GetViewport().GuiReleaseFocus();}  // ↳ Definiert die Aktion DismissEdit
 
     internal void OnMenuChanged(){  // ↳ Definiert die Aktion OnMenuChanged.
+        seedArea=0;  // ↳ Ein Menüwechsel löst nur die Auswahl der Oberfläche, der gemerkte Saatplan bleibt im Gartenbuch.
         atlasDraft=false;  // ↳ Verhindert die Übernahme eines früheren Einkaufsentwurfs nach Fenster- oder Hofwechseln.
         editingPlant=0;  // ↳ Verlässt die Pflanzkarte ohne eine unbestätigte Änderung zu buchen.
         cookingList.Clear();showCookingList=false;  // ↳ Ein neuer Küchenbesuch beginnt ohne alte Rezeptwünsche.

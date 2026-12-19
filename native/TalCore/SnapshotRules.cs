@@ -254,6 +254,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
             Require(a.Jobs.All(j=>j.PourLeft==0&&j.PourGoal==0||i==0&&j.Tool=="water"&&j.PourGoal is >0 and <=100&&j.PourGoal%.1m==0&&j.DoseLitres==null&&j.PourLeft>0&&j.PourLeft%.01m==0&&  // ↳ Prüft „Gießrest“
                 v.F.Find(j.Id) is {SquareMetres:>4,Crop.Length:>0,Ready:false} t&&j.PourLeft<=decimal.Ceiling(Decimals.From(t.SquareMetres)*250m)/100m&&  // ↳ Ruft v.F.Find mit j.Id auf
                 j.PourGoal<=Irrigation.After(t,j.PourLeft)+.7m),"Gießrest");  // ↳ Verknüpft die Teilausdrücke mit <=
+            Require(a.Jobs.All(j=>!j.RegionalPrice||j.Request==0&&(i<2?j.Tool=="sell"&&j.Cents:j.Tool=="meet"&&v.Trip==null)),"Regionale Preiszusage");  // ↳ Lässt die neue Preisart nur für die beiden Seiten eines Centverkaufs zu.
             Require(a.Jobs.All(j=>j.SeedUnits==0||j.Tool=="sow"&&j.SeedUnits>0),"Saatmenge");  // ↳ Prüft „Saatmenge“
             Require(a.Jobs.All(j=>!j.CutBack||i==0&&j.Tool=="harvest"&&Bloom.Game.PerennialHerb(j.K)&&v.F.Find(j.Id)?.Crop==j.K),"Rückschnitt");  // ↳ Prüft „Rückschnitt“
             Require(a.Jobs.All(j=>j.Form==null||i==0&&j.Tool=="hoe"&&j.Form.Slice==null&&BedOutline.Individual(j.Form.Style)&&j.BedSite(0).ValidBays),"Beetkontur");  // ↳ Prüft „Beetkontur“
@@ -433,7 +434,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         }  // ↳ Ende von Bedingung sale.UnitPrice!=0
         var seller = v.Player.Jobs.Contains(sale) ? v.Player : v.Helper;  // ↳ Initialisiert seller mit je nach v.Player.Jobs.Contains… entweder v.Player oder v.Helper
         Require(waiting.Length == 1 && waiting[0].Id == sale.Buyer && (sale.Request==0 ? waiting[0].Wallet >= price : v.MatchesRequest(sale)) &&  // ↳ Prüft „Kaufzusage“
-                waiting[0].Jobs[0] == new TaskOrder("meet", v.Counter(stall), stall.Id){Request=sale.Request,Agreed=sale.Agreed,UnitPrice=sale.UnitPrice,BidPoints=sale.BidPoints} &&  // ↳ Verknüpft die Teilausdrücke mit ==
+                waiting[0].Jobs[0] == new TaskOrder("meet", v.Counter(stall), stall.Id){Request=sale.Request,Agreed=sale.Agreed,RegionalPrice=sale.RegionalPrice,UnitPrice=sale.UnitPrice,BidPoints=sale.BidPoints} &&  // ↳ Verknüpft die Teilausdrücke mit ==
                 (seller.Jobs[0].Tool=="load" || seller.Work == 0 || waiting[0].Next == null && waiting[0].At == waiting[0].Jobs[0].Goal), "Kaufzusage");  // ↳ Ergänzt die Argumente von Require
     }  // ↳ Ende von ValidatePeople
 }  // ↳ Ende von SnapshotRules

@@ -13,6 +13,16 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Each entry identifies one unit of a lot. At most 24 entries are needed per load.
     int Free(Lot lot)=>lot.Store==0?Uncommitted(lot):0;  // ↳ Free liefert je nach lot.Store==0 entweder Uncommitted(lot) oder 0
     public int AvailableStock(string key,int grade)=>S.Lots.Where(l=>l.K==key&&l.Q==grade).Sum(Free);  // ↳ AvailableStock liefert die Summe für S.Lots.Where(l=>l.K==key&&l.Q==grade)
+    // ↳ Für den Verkauf sperrt eine vorgemerkte Küchenarbeit oder ein Imbiss die gesamte Güte.
+    public int FreeForSale(Lot lot)=>IngredientHeld(lot.K,lot.Q)?0:Free(lot);  // ↳ Berücksichtigt zusätzlich Hauslager, Sperren und bereits unterwegs befindliche Teilmengen.
+    public int FreeForSale(string key,int grade)=>IngredientHeld(key,grade)?0:AvailableStock(key,grade);  // ↳ Der Handel bietet nur freie Stücke einer Ware und Güte aus dem Haus an.
+    public (string K,int Q)? SaleFromBed(int bed){  // ↳ Wählt nur Ware und Güte vor, keine Herkunftsbeschränkung.
+        if(By(bed) is not {Grows:true,Owner:0}||F.Find(bed) is not {} tile)return null;  // ↳ Nur eigene Anbauflächen liefern eine Vorauswahl.
+        var key=tile.Crop.Length>0?tile.Crop:tile.Last;  // ↳ Aktuelle Kultur oder Vorfrucht als Suchbegriff, niemals als Nachweis der Beetherkunft.
+        if(key.Length==0)return null;  // ↳ Ein ungenutztes Beet liefert keine Vorauswahl.
+        var first=S.Lots.Where(l=>l.K==key).OrderBy(l=>FreeForSale(l)==0).ThenBy(l=>l.Until).ThenBy(l=>l.Id).FirstOrDefault();  // ↳ Die früheste freie Güte bevorzugen, wie beim Zusammenstellen der Ladung.
+        return (key,first?.Q??-1);  // ↳ Ohne passenden Vorrat keine fremde Ware automatisch anbieten.
+    }  // ↳ Ende der Vorauswahl für den Handel.
     internal List<int> Allocate(string key,int grade,int units)  // ↳ Definiert Allocate mit Rückgabetyp List<int>
     {  // ↳ Beginn von Allocate
         List<int> chosen=[];  // ↳ Initialisiert chosen mit []

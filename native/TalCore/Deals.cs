@@ -15,10 +15,18 @@ public sealed class SupplyDeal  // ↳ Definiert die Klasse SupplyDeal
     public decimal Price,Penalty,Bonus;  // ↳ Legt Price, Penalty, Bonus vom Typ decimal an
 }  // ↳ Ende von SupplyDeal
 
-// What a buyer offers for a good today. Stock and Growing feed the outlook; Block names why signing is refused.
+// BP-066.06 · Bis zum jeweiligen Abend zählen bereits zugeordnete Mengen und die noch haltbaren Reste.
+// Die nächste Ernte ist eine Schätzung bei sofortiger Ernte am Reifetag, keine Reservierung.
+public sealed record DealWeek(int Week,int Day,int Stock,int Growing,int Required){  // ↳ Trennt Hausbestand und erwartete Ernte für jede einzelne Frist.
+    public int Balance=>Stock+Growing-Required;  // ↳ Zeigt den kumulierten Überschuss oder Fehlbetrag in Stück, ohne Geld zu buchen.
+}  // ↳ Ende der Wochenansicht.
+
+// Vertragsbedingungen und unverbindliche Vorschau vor der Annahme.
 public sealed record DealTerms(string Buyer,string K,int Units,int Grade,decimal Price,decimal Penalty,decimal Bonus,int First,  // ↳ Definiert den Datensatz DealTerms
     int Need,int Stock,int Growing,string Outlook,string Block)  // ↳ Übernimmt Need vom Typ int
 {  // ↳ Beginn von DealTerms
+    public IReadOnlyList<DealWeek> Weeks {get;init;}=[];  // ↳ Lehnt der Abnehmer die Ware ab, gibt es keine Fristen.
+    public DealWeek? FirstGap=>Weeks.FirstOrDefault(w=>w.Balance<0);  // ↳ Ein späterer Überschuss kann eine frühere Lücke nicht aufheben.
     public bool Ok=>Block=="";  // ↳ Ok liefert Block==""
     public int Last=>First+(Valley.DealWeeks-1)*Valley.DealEvery;  // ↳ Last liefert First+(Valley.DealWeeks-1)*Valley…
 }  // ↳ Ende von DealTerms
@@ -35,12 +43,45 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Free stock in the house in the grade or better.
     public int DealStock(string k,int grade){  // ↳ Definiert DealStock mit Rückgabetyp int
         int n=0;  // ↳ Initialisiert n mit 0
-        for(int q=grade;q<=2;q++)n+=AvailableStock(k,q);  // ↳ Wiederholt den Schritt, solange q<=2
+        for(int q=grade;q<=2;q++)n+=FreeForSale(k,q);  // ↳ Zeigt im laufenden Vertrag nur die für den Verkauf freien Güten an.
         return n;  // ↳ Liefert n
     }  // ↳ Ende von DealStock
     // What the beds with this crop yield by the given day in the grade or better.
     public int DealGrowing(string k,int grade,int until)=>  // ↳ DealGrowing liefert die Summe für F.Tiles.Where(t=>t.Bed&&t.Crop==k&&RipeDay…
         F.Tiles.Where(t=>t.Bed&&t.Crop==k&&RipeDay(t)<=until&&Game.Grade(t)>=grade).Sum(t=>Game.HarvestUnits(t));  // ↳ Ruft Sum auf
+
+    internal readonly record struct DealSupply(int From,int Until,int Grade,int Units,bool Harvest=false);  // ↳ Beschreibt das nutzbare Zeitfenster einer Charge oder einer erwarteten Ernte.
+    IEnumerable<DealSupply> DealSources(string k){  // ↳ Liest ausschließlich die für das Angebot gewählte Ware.
+        foreach(var lot in S.Lots.Where(l=>l.K==k).OrderBy(l=>l.Id))  // ↳ Ordnet gleichwertige Lose wie bei der Abholung nach Kennung.
+            if(FreeForSale(lot) is >0 and var n)yield return new(F.Day,lot.Until,lot.Q,n);  // ↳ Lässt auch die für Imbiss oder Küche vorgemerkte Güte aus der Fristvorschau heraus.
+        foreach(var bed in F.Tiles.Where(t=>t.Bed&&t.Crop==k)){  // ↳ Jedes Beet kann höchstens die nächste Pflückrunde beitragen.
+            if(Player.Jobs.Any(j=>j.Id==bed.Id&&j.Tool=="save_seed"))continue;  // ↳ Eine für Saatgut verplante Ernte steht nicht zum Verkauf bereit.
+            int day=RipeDay(bed);  // ↳ Nimmt die früheste Reife ohne zusätzliche Ausfälle an.
+            yield return new(day,day+ShelfLife(k)-1,Game.Grade(bed),Game.HarvestUnits(bed),true);  // ↳ Ab dem Erntetag gilt die gewöhnliche Haltbarkeit ohne erhoffte Kühlgewinne.
+        }  // ↳ Ende der Ernteschätzung.
+    }  // ↳ Ende der verfügbaren Quellen.
+    internal static DealWeek[] DealSchedule(int first,int units,int grade,IEnumerable<DealSupply> sources){  // ↳ Prüft alle vier Abholabende in zeitlicher Reihenfolge.
+        var lots=sources.Where(l=>l.Grade>=grade).OrderBy(l=>l.Grade).ThenBy(l=>l.Until).ToArray();  // ↳ Entspricht der Abholung nach niedrigster passender Güte und kürzester Haltbarkeit.
+        var weeks=new DealWeek[DealWeeks];  // ↳ Die Vorschau verändert weder Lager noch Vertrag.
+        int stored=0,harvested=0;  // ↳ Hält bereits zugeteilte Mengen getrennt nach ihrer Herkunft fest.
+        for(int i=0;i<weeks.Length;i++){  // ↳ Bezieht den Abholabend selbst in die Haltbarkeit ein.
+            int day=first+i*DealEvery;  // ↳ Der erste Termin hat nur den vereinbarten Vorlauf.
+            var ready=lots.Where(l=>l.From<=day&&day<=l.Until);  // ↳ Spätere Ernten und ungenutzte verdorbene Reste zählen nicht.
+            int stock=ready.Where(l=>!l.Harvest).Sum(l=>l.Units),growing=ready.Where(l=>l.Harvest).Sum(l=>l.Units);  // ↳ Ermittelt die noch nicht zugeteilten Stücke.
+            weeks[i]=new(i+1,day,stored+stock,harvested+growing,(i+1)*units);  // ↳ Vergleicht die bis dahin nutzbare Menge mit dem vollständigen kumulierten Soll.
+            if(stock+growing<units)continue;  // ↳ Wie bei der echten Abholung wird eine unvollständige Lieferung nicht entnommen.
+            int left=units;  // ↳ Ordnet nur den Bedarf dieser Woche zu.
+            for(int j=0;j<lots.Length&&left>0;j++){  // ↳ Teilt auch größere Chargen über mehrere Abende auf.
+                var lot=lots[j];  // ↳ Arbeitet ausschließlich auf der lokalen Kopie.
+                if(lot.From>day||lot.Until<day)continue;  // ↳ Überspringt noch unreife oder nicht mehr haltbare Stücke.
+                int take=Math.Min(left,lot.Units);  // ↳ Begrenzt die Entnahme auf die noch fehlende Menge.
+                lots[j]=lot with{Units=lot.Units-take};  // ↳ Verhindert eine zweite Zuordnung derselben Stücke.
+                if(lot.Harvest)harvested+=take;else stored+=take;  // ↳ Bereits verwendete Stücke bleiben auch nach Ablauf der ursprünglichen Haltbarkeit im kumulierten Vergleich.
+                left-=take;  // ↳ Beendet die Vergabe, sobald die Woche gedeckt ist.
+            }  // ↳ Ende der Verteilung für diesen Abend.
+        }  // ↳ Ende der Wochenfolge.
+        return weeks;  // ↳ Die Vorschau löst keine Abholung oder Vertragsstrafe aus.
+    }  // ↳ Ende der Fristenprüfung.
 
     public DealTerms DealQuote(string k){  // ↳ Definiert DealQuote mit Rückgabetyp DealTerms
         DealTerms Refuse(string why)=>new("",k??"",0,1,0,0,0,0,0,0,0,"",why);  // ↳ Definiert die lokale Funktion Refuse
@@ -50,11 +91,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int units=b.Limit*2,grade=1,first=F.Day+DealLead,last=first+(DealWeeks-1)*DealEvery;  // ↳ Legt units, grade, first, last vom Typ int an
         decimal price=ValleyDirector.RewardFor(Game.Price(k,grade),units,b,F.World.Relations.GetValueOrDefault(id));  // ↳ Setzt den gerundeten Stückpreis der Mindestgüte für jede Einheit der Lieferung an.
         decimal penalty=Euro.Round(price*DealPenaltyShare),bonus=Euro.Round(price*DealWeeks*DealBonusShare);  // ↳ Legt penalty, bonus vom Typ decimal an
-        int need=units*DealWeeks,stock=DealStock(k,grade),growing=DealGrowing(k,grade,last),early=stock+DealGrowing(k,grade,first);  // ↳ Legt need, stock, growing, early vom Typ int an
-        string outlook=early<units?"Unrealistisch":stock+growing>=need?"Realistisch":stock+growing>=need/2?"Knapp":"Unrealistisch";  // ↳ Initialisiert outlook mit je nach early<units entweder "Unrealistisch" oder stock+growing>…
+        var sources=DealSources(k).Where(l=>l.Grade>=grade&&l.From<=last).ToArray();  // ↳ Ermittelt freie Ware und erwartete Ernten einmal für das Angebot.
+        int need=units*DealWeeks,stock=sources.Where(l=>!l.Harvest).Sum(l=>l.Units),growing=sources.Where(l=>l.Harvest).Sum(l=>l.Units);  // ↳ Erhält die Gesamtmengen für den Angebotsvergleich.
+        var weeks=DealSchedule(first,units,grade,sources);  // ↳ Prüft neben Anfang und Ende auch die beiden mittleren Fristen.
+        string outlook=weeks.All(w=>w.Balance>=0)?"Realistisch":weeks[0].Balance<0||weeks.Max(w=>w.Stock+w.Growing)<need/2?"Unrealistisch":"Knapp";  // ↳ Nur eine lückenlose Folge ist realistisch, ohne erste Lieferung oder halbe Menge bleibt das Angebot unrealistisch.
         string block=S.Deal!=null?"Es läuft bereits ein Liefervertrag.":FarmClosed?"Der Hof ist aufgegeben.":  // ↳ Initialisiert block mit je nach S.Deal!=null entweder "Es läuft bereits… oder FarmClosed?"Der…
             price<=0||!Euro.Valid(price*DealWeeks+bonus)?"Buchungsgrenze erreicht.":"";  // ↳ Verknüpft die Teilausdrücke mit ||
-        return new(id,k,units,grade,price,penalty,bonus,first,need,stock,growing,outlook,block);  // ↳ Liefert eine neue Instanz mit (id,k,units,grade,price,penalty,bonus…
+        return new(id,k,units,grade,price,penalty,bonus,first,need,stock,growing,outlook,block){Weeks=weeks};  // ↳ Gibt die Wochen nur mit der Vorschau zurück, der gespeicherte Vertrag bleibt unverändert.
     }  // ↳ Ende von DealQuote
 
     public Result SignDeal(DealTerms terms){  // ↳ Definiert SignDeal mit Rückgabetyp Result
@@ -63,6 +106,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(!now.Ok)return No(now.Block);  // ↳ Ruft No mit now.Block auf, falls !now.Ok
         if((now.Buyer,now.Units,now.Grade,now.Price,now.Penalty,now.Bonus,now.First)!=(terms.Buyer,terms.Units,terms.Grade,terms.Price,terms.Penalty,terms.Bonus,terms.First))  // ↳ Ruft No auf, falls (now.Buyer,now.Units,now.Grade,now.Price…
             return No("Die Bedingungen haben sich geändert. Vertrag erneut prüfen.");  // ↳ Ruft No auf
+        if(terms.Weeks==null||!now.Weeks.SequenceEqual(terms.Weeks))  // ↳ Auch bei gleichem Preis kann sich die Deckung eines einzelnen Termins ändern.
+            return No("Der Lieferplan hat sich geändert. Prüfe die vier Wochen erneut.");  // ↳ Vor einer Zusage den neuen Lager- und Erntestand zeigen.
         S.Deal=new(){Buyer=now.Buyer,K=now.K,Units=now.Units,Grade=now.Grade,Signed=F.Day,Next=now.First,  // ↳ Setzt S.Deal auf eine neue Instanz mit ()
             Price=now.Price,Penalty=now.Penalty,Bonus=now.Bonus};  // ↳ Setzt Price auf now.Price
         string name=Content.Buyers[now.Buyer].Name;  // ↳ Initialisiert name mit Content.Buyers[now.Buyer].Name
@@ -78,7 +123,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var w=F.World;  // ↳ Initialisiert w mit F.World
         string name=Content.Buyers[d.Buyer].Name,good=Content.Goods[d.K].Name;  // ↳ Legt name, good vom Typ string an
         List<int> ids=[];  // ↳ Initialisiert ids mit []
-        for(int q=d.Grade;q<=2&&ids.Count<d.Units;q++)ids.AddRange(Allocate(d.K,q,d.Units-ids.Count));  // ↳ Wiederholt den Schritt, solange q<=2&&ids.Count<d.Units
+        for(int q=d.Grade;q<=2&&ids.Count<d.Units;q++){  // ↳ Weicht bei gebundener Mindestgüte auf freie bessere Ware aus.
+            int take=Math.Min(d.Units-ids.Count,FreeForSale(d.K,q));  // ↳ Schützt Aufträge für Küche oder Imbiss auch beim laufenden Tageswechsel.
+            if(take>0)ids.AddRange(Allocate(d.K,q,take));  // ↳ Ermittelt die freien Stücke in der bisherigen Reihenfolge der Haltbarkeit.
+        }  // ↳ Ende der Auswahl für die vollständige Wochenlieferung.
         var items=ids.GroupBy(id=>id).Select(g=>(lot:S.Lots.First(l=>l.Id==g.Key),n:g.Count())).ToArray();  // ↳ Initialisiert items mit ein Array aus ids.GroupBy(id=>id).Select(g=>(lot:S.Lots…
         var parts=items.GroupBy(x=>x.lot.Q).Select(g=>(g.Key,g.Sum(x=>x.n))).ToArray();  // ↳ Initialisiert parts mit ein Array aus items.GroupBy(x=>x.lot.Q).Select(g=>(g.Key…
         if(ids.Count==d.Units&&Game.BookDelivery(d.K,parts,d.Price).Ok){  // ↳ Führt den Zweig aus, wenn ids.Count==d.Units&&Game.BookDelivery(d…

@@ -26,12 +26,13 @@ public static class PlantGuidance  // ↳ Definiert die Klasse PlantGuidance
     {  // ↳ Beginn von Diagnosis
         var x=symptoms.FirstOrDefault(z=>causes.HasFlag(z.Cause));  // ↳ Initialisiert x mit den ersten Treffer oder den Standardwert aus symptoms
         if(causes!=0)return x.Name+". "+x.Aid;  // ↳ Liefert x.Name+". "+x.Aid, falls causes!=0
+        if(r==null)return "Kein aktueller Befund. Ohne Pflanzenakte bleiben frühere Belastungen unbekannt.";  // ↳ Leitet aus fehlenden Aufzeichnungen keine frühere Pflanzengesundheit ab
         if(r is {Scar:>0})return "Der aktuelle Standort ist verträglich. Alte Schäden bleiben an den betroffenen Pflanzenteilen sichtbar. Neue Blätter können sich gesund entwickeln.";  // ↳ Liefert "Der aktuelle Standort ist verträglich.…, falls r is {Scar:>0}
         if(r is {Stress:>0})return "Heute keine neue Belastung. Der Bestand erholt sich bei anhaltend guter Versorgung.";  // ↳ Liefert "Heute keine neue Belastung. Der Bestand…, falls r is {Stress:>0}
         return "Keine akute Belastung. Die Werte sind Modellschätzungen. Im Verlauf siehst du die letzten zwölf Tageswechsel und die erwartete Ernte.";  // ↳ Liefert "Keine akute Belastung. Die Werte sind…
     }  // ↳ Ende von Diagnosis
     public static string Action(Injury cause)=>cause switch{  // ↳ Action liefert den passenden Fall für cause
-        Injury.Drought or Injury.WetRoots=>"water",Injury.Salt=>"soil",Injury.Mineral=>"mixture",  // ↳ Für Injury.Drought or Injury… gilt "water"
+        Injury.Drought=>"water",Injury.WetRoots=>"chain",Injury.Salt=>"soil",Injury.Mineral=>"mixture",  // ↳ Öffnet bei Staunässe die Wirkungskette mit Drainagehilfe und bei Trockenheit die Gießhilfe
         Injury.Nutrition=>"feed",Injury.Crowding=>"weed",Injury.Old=>"harvest",  // ↳ Für Injury.Nutrition gilt "feed"
         Injury.Frost or Injury.Storm or Injury.Wind=>"glass",_=>"book"  // ↳ Für Injury.Frost or Injury… gilt "glass"
     };  // ↳ Ende von Action
@@ -62,7 +63,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     internal Recommendation? PlantAdvice()  // ↳ Definiert PlantAdvice mit Rückgabetyp Recommendation?
     {  // ↳ Beginn von PlantAdvice
         if(UrgentPlant() is not {} t||History(t) is not {} history)return null;  // ↳ Liefert null, falls UrgentPlant() is not {} t||History(t) is…
-        var a=InspectPlant(t);  // ↳ Initialisiert a mit InspectPlant(t)
+        var a=BedFindings(t);  // ↳ Verwendet denselben aktuellen Staunässebefund wie die Sprechstunde
         int loss=Nature.Damage==0?0:history.Missing;  // ↳ Initialisiert loss mit je nach Nature.Damage==0 entweder 0 oder history.Missing
         bool care=(a.Causes&(Injury.Insects|Injury.Mildew))!=0;  // ↳ Initialisiert care mit (a.Causes&(Injury.Insects|Injury.Mildew))!…
         string symptoms=care?"Blattbefall":"Belastung";  // ↳ Initialisiert symptoms mit je nach care entweder "Blattbefall" oder "Belastung"
@@ -72,6 +73,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         string title=Content.Goods[t.Crop].Name+" · "+symptoms+" am Beet "+t.Id;  // ↳ Initialisiert title mit Content.Goods[t.Crop].Name+" · "+symptoms…
         string cause=$"Stress {history.Stress} von 100. "+PlantGuidance.Diagnosis(a.Causes,history);  // ↳ Initialisiert cause mit $"Stress {history.Stress} von 100. "…
         string action=care?"Unter „Pflanzen pflegen“ befallene Triebe entfernen. Die Arbeit kostet Zeit. Keine Kaufkosten.":  // ↳ Initialisiert action mit je nach care entweder "Unter „Pflanzen… oder "Vergleiche den…
+            a.Causes.HasFlag(Injury.WetRoots)?"Nicht gießen. Lass die Erde abtrocknen und prüfe den Wasserabfluss.":  // ↳ Vermeidet bei nassen Wurzeln eine weitere Wassergabe
             "Vergleiche den Standort mit dem Pflanzenverlauf. Im Bestand siehst du jede Pflanze einzeln.";  // ↳ Ergänzt den Wert für action
         return new(AdviceGroup.Pflege,history.Stress>=80&&Nature.Damage>0?0:1,"nature",title,cause,  // ↳ Liefert eine neue Instanz mit (AdviceGroup.Pflege,history.Stress>…
             consequence+note,action,PlantGuidance.Next(a.Causes),t.Id);  // ↳ Übergibt consequence+note

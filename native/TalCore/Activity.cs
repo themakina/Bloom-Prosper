@@ -15,6 +15,7 @@ public sealed record TaskOrder(string Tool,Cell Goal,int Id=0,string K="",int Q=
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Direct {get;init;}  // ↳ Definiert die Eigenschaft Direct vom Typ bool
     // Total quoted percentage on both sides of the agreement. Zero denotes a legacy price.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int BidPoints {get;init;}  // ↳ Definiert die Eigenschaft BidPoints vom Typ int
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool RegionalPrice {get;init;}  // ↳ Kennzeichnet neue Markt- und Standzusagen auf beiden Seiten. Fehlt bei Altaufträgen.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Cents {get;init;}  // ↳ Definiert die Eigenschaft Cents vom Typ bool
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal UnitPrice {get;init;}  // ↳ Definiert die Eigenschaft UnitPrice vom Typ decimal
     // Null retains the full reservoir for existing saves. Zero means just the crop's current demand.
@@ -297,8 +298,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public Trade? PersonalOffer(int id,string key,int quality,int count,bool staff,decimal unit,int customer)=>  // ↳ PersonalOffer liefert je nach customer is >=2 and <… entweder PriceTrade(id,key… oder null
         customer is >=2 and <=5&&unit>0&&Euro.Valid(unit)?PriceTrade(id,key,quality,count,staff,null,unit,customer):null;  // ↳ Verknüpft die Teilausdrücke mit &&
     internal static decimal Premium(decimal total)=>Euro.Round(total/10);  // ↳ Premium liefert den gerundeten Wert aus (total/10)
-    internal decimal BasePrice(TaskOrder job)=>job.Agreed>0?job.Agreed:job.Cents?  // ↳ BasePrice liefert je nach job.Agreed>0 entweder job.Agreed oder job.Cents? Game…
-        Game.Value(job.K,job.Q,job.Units):Game.LegacyValue(job.K,job.Q,job.Units);  // ↳ Ruft Game.Value auf
+    internal decimal BasePrice(TaskOrder job)=>job.Agreed>0?job.Agreed:job.RegionalPrice?  // ↳ Der über Mitternacht festgehaltene Betrag geht jeder Tagesrechnung vor.
+        Game.Value(job.K,job.Q,job.Units):Game.LegacyValue(job.K,job.Q,job.Units,job.Cents);  // ↳ Löst ältere Zusagen mit der damals gültigen Rechnung ein.
     internal static decimal Bonus(TaskOrder job,decimal sum)=>job.Cents?Premium(sum):decimal.Truncate((sum+5)/10);  // ↳ Bonus liefert je nach job.Cents entweder Premium(sum) oder decimal.Truncate(…
     bool CanSell(Agent seller,bool staff)=>S.Earth==null&&Trip==null&&!Selling&&seller.Jobs.Count==0&&  // ↳ CanSell liefert S.Earth==null&&Trip==null&&!Selling&&selle…
         seller.Next==null&&(!staff||Shift&&S.Trips<4);  // ↳ Verknüpft die Teilausdrücke mit ==
@@ -352,7 +353,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von Counter
     List<TaskOrder> DeliveryJobs(Trade t)=>[  // ↳ DeliveryJobs liefert [ new("load",Home.Door,Home.Id,t.K,t.Q,t…
         new("load",Home.Door,Home.Id,t.K,t.Q,t.Units,t.Buyer){Request=t.Request},  // ↳ Ergänzt die Deklaration von DeliveryJobs
-        new("sell",By(t.Stall)!.Door,t.Stall,t.K,t.Q,t.Units,t.Buyer){Request=t.Request,Cents=t.Request==0,UnitPrice=t.UnitPrice,Direct=t.UnitPrice>0,BidPoints=t.BidPoints}  // ↳ Ergänzt die Deklaration von DeliveryJobs
+        new("sell",By(t.Stall)!.Door,t.Stall,t.K,t.Q,t.Units,t.Buyer){Request=t.Request,Cents=t.Request==0,RegionalPrice=t.Request==0,UnitPrice=t.UnitPrice,Direct=t.UnitPrice>0,BidPoints=t.BidPoints}  // ↳ Ergänzt die Deklaration von DeliveryJobs
     ];  // ↳ Ergänzt die Deklaration von DeliveryJobs
     public Result Ship(Trade offer){  // ↳ Definiert Ship mit Rückgabetyp Result
         var t=offer.SelectedBuyer!=0?PersonalOffer(offer.Stall,offer.K,offer.Q,offer.Units,offer.Staff,offer.UnitPrice,offer.SelectedBuyer):offer.UnitPrice!=0?StandOffer(offer.Stall,offer.K,offer.Q,offer.Units,offer.Staff,offer.UnitPrice):offer.Request==0?Offer(offer.Stall,offer.K,offer.Q,offer.Units,offer.Staff):RequestQuote(offer.Staff);  // ↳ Initialisiert t mit je nach offer.SelectedBuyer!=0 entweder PersonalOffer… oder offer.UnitPrice!…
@@ -364,7 +365,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         seller.Dispatch=dispatch;  // ↳ Setzt seller.Dispatch auf dispatch
         var shop=By(t.Stall)!;  // ↳ Initialisiert shop mit By(t.Stall)!
         var buyer=S.People[t.Buyer];  // ↳ Initialisiert buyer mit S.People[t.Buyer]
-        ArrangeHandover(buyer,new("meet",Counter(shop),shop.Id){Request=t.Request,UnitPrice=t.UnitPrice,BidPoints=t.BidPoints});  // ↳ Ruft ArrangeHandover auf
+        ArrangeHandover(buyer,new("meet",Counter(shop),shop.Id){Request=t.Request,RegionalPrice=t.Request==0,UnitPrice=t.UnitPrice,BidPoints=t.BidPoints});  // ↳ Ruft ArrangeHandover auf
         seller.Jobs.AddRange(DeliveryJobs(t));  // ↳ Ruft seller.Jobs.AddRange mit DeliveryJobs(t) auf
         if(t.Staff)S.Trips++;  // ↳ Erhöht S.Trips um eins, falls t.Staff
         Revision++;return Yes($"{buyer.Name} erwartet {t.Units} × {Valley.Content.Goods[t.K].Name} für {Euro.Show(t.Price)}.");  // ↳ Erhöht Revision um eins
@@ -386,6 +387,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             meeting is not {Tool:"meet"}||meeting.Id!=shop.Id||buyer.At!=meeting.Goal||buyer.Next!=null||  // ↳ Ergänzt die Bedingung shop==null||shop.Kind is not ("market" or…
             job.Units<1||job.Units>TransportLimit(seller==Helper)||seller.Dispatch?.Count!=job.Units)  // ↳ Verknüpft die Teilausdrücke mit <
             return No("Die Übergabe wurde abgebrochen.");  // ↳ Meldet die Ablehnung „Die Übergabe wurde abgebrochen.“
+        if(job.RegionalPrice!=meeting.RegionalPrice)return No("Die Preiszusage stimmt nicht überein.");  // ↳ Verhindert eine einseitige Änderung der Preisart während der Übergabe.
         decimal sum=BasePrice(job);  // ↳ Initialisiert sum mit BasePrice(job)
         decimal bonus=shop.Kind=="stand"?Bonus(job,sum):0;  // ↳ Initialisiert bonus mit je nach shop.Kind=="stand" entweder Bonus(job,sum) oder 0
         if(job.UnitPrice!=0){  // ↳ Führt den Zweig aus, wenn job.UnitPrice!=0

@@ -1,8 +1,15 @@
 using Bloom;  // ↳ Importiert Bloom
+using static Bloom.Result;  // ↳ Verwendet dieselben Rückmeldungen wie der Aussaatauftrag.
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public sealed record SeedDemand(int Beds,int Required,int Free,int Ordered,int Basket,int Missing,  // ↳ Definiert den Datensatz SeedDemand
     int OpenBeds,BasketLine[] Target,decimal Price,decimal? LoosePrice,int Uncovered);  // ↳ Übernimmt OpenBeds vom Typ int
+
+public sealed record SeedDraft(int Site,BedSlice? Slice,string Crop,int Density){  // ↳ Speichert nur die Auswahl, niemals einen zugesagten Bestand oder Preis.
+    internal bool Valid(int next)=>Site>0&&Site<next&&Crop!=null&&Valley.Content.Crop(Crop)&&Planting.Valid(Density)&&  // ↳ Prüft Kennung, Kultur und Anbaumuster auch beim Laden.
+        (Slice==null||Slice.Valid&&Slice.Parent<=Site);  // ↳ Jede weitere Teilfläche erhält eine höhere Kennung als ihr Stammbeet.
+}  // ↳ Ende des Aussaatentwurfs.
+public sealed record SeedReview(SeedDemand? Demand,int Preordered,string Block);  // ↳ Trennt fehlende Fläche, offene Vorbestellungen und die tatsächliche Freigabe.
 
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
@@ -16,6 +23,40 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var availableBeds=F.Tiles.Where(t=>t.Crop==""&&!reserved.Contains(t.Id)).OrderBy(t=>t.Id).ToArray();  // ↳ Initialisiert availableBeds mit ein Array aus F.Tiles.Where(t=>t.Crop==""&&!reserved…
         var pattern=Planting.For(Content.Goods[crop],density);  // ↳ Initialisiert pattern mit Planting.For(Content.Goods[crop],density)
         int required=availableBeds.Take(beds).Sum(t=>pattern.On(t.SquareMetres).Portions)+Math.Max(0,beds-availableBeds.Length)*pattern.Portions;  // ↳ Initialisiert required mit availableBeds.Take(beds).Sum(t=>pattern.On…
+        return SeedQuote(crop,beds,required,availableBeds.Length,0);  // ↳ Der allgemeine Mengenvergleich bleibt unabhängig von der vorgemerkten Fläche.
+    }  // ↳ Ende der allgemeinen Mengenplanung.
+    public Result RememberSowing(int site,string crop,int density){  // ↳ Ein Klick auf Bedarf und Einkauf merkt den konkreten Bereich.
+        if(By(site) is not {Owner:0,Grows:true} b||F.Find(site) is not {Crop:""})return No("Wähle einen freien Bereich.");  // ↳ Ersetzt den bisherigen Entwurf nur durch ein gültiges Ziel.
+        if(PlannedSowing(site)!=null)return No("Hier ist schon eine Aussaat geplant.");  // ↳ Ein eigener oder übergebener Auftrag schützt den bisherigen Merkzettel vor dem Überschreiben.
+        var draft=new SeedDraft(site,b.Form?.Slice,crop,density);  // ↳ Erkennt später auch eine Teilung bei unveränderter Hauptkennung.
+        if(!draft.Valid(F.Next))return No("Kultur und Pflanzabstand prüfen.");  // ↳ Verwirft unzulässige Eingaben.
+        Diary.Sowing=draft;Revision++;return Yes($"Saatplan für Bereich {site} gemerkt. Noch kein Auftrag.");  // ↳ Die Auswahl reserviert weder Geld noch Saat.
+    }  // ↳ Ende der Auswahl.
+    public SeedReview ReviewSowing(){  // ↳ Ermittelt beim Wiedereinstieg alle veränderlichen Werte neu.
+        if(Diary.Sowing is not {} p)return new(null,0,"Kein Saatplan gemerkt.");  // ↳ Ermöglicht einen sicheren Aufruf auch ohne Entwurf.
+        if(!p.Valid(F.Next))return new(null,0,"Ungültiger Saatplan. Bitte neu wählen.");  // ↳ Prüft die gemerkten Eingaben vor dem Katalogzugriff und erneut bei der Freigabe.
+        if(By(p.Site) is not {Owner:0,Grows:true} b||b.Form?.Slice!=p.Slice||F.Find(p.Site) is not {} bed)  // ↳ Weicht nie auf die erste freie Nachbarfläche aus.
+            return new(null,0,$"Bereich {p.Site} wurde geändert oder entfernt. Bitte neu wählen.");  // ↳ Ein Umbau erfordert eine neue Auswahl.
+        if(bed.Crop!="")return new(null,0,$"Bereich {p.Site} ist mit {bed.Definition.Name} belegt. Bitte neu wählen.");  // ↳ Schützt zwischenzeitlich ausgebrachte Kulturen.
+        if(PlannedSowing(p.Site)!=null)return new(null,0,"Hier ist schon eine Aussaat geplant.");  // ↳ Berücksichtigt auch die Aufträge der Belegschaft.
+        int need=Planting.For(Content.Goods[p.Crop],p.Density).On(bed.SquareMetres).Portions;  // ↳ Rundet ausschließlich für die tatsächlich gewählte Fläche.
+        int ahead=(PreorderOf(p.Crop)?.Units??0)+6*(PreorderOf("bulk."+p.Crop)?.Units??0);  // ↳ Noch unbezahlte Lieferzusagen mindern nur den zusätzlichen Einkaufsbedarf.
+        var demand=SeedQuote(p.Crop,1,need,1,ahead);  // ↳ Trennt entladene Portionen von Wagen und offener Fracht.
+        var action=ActionsAt(p.Site,p.Crop,p.Density).FirstOrDefault(a=>a.Key=="sow");  // ↳ Die reguläre Auftragsprobe prüft auch Saatposten und Erreichbarkeit.
+        return new(demand,ahead,action?.Reason??"Aussaat hier nicht möglich.");  // ↳ Die Vorschau löst keine Arbeit aus.
+    }  // ↳ Ende der erneuten Prüfung.
+    public Result FinishSeedDraft(SeedDraft expected,bool sow){  // ↳ Nur eine ausdrückliche Bestätigung oder das Verwerfen beendet den Plan.
+        if(Diary.Sowing is not {} p||p!=expected)return No("Saatplan geändert. Bitte erneut prüfen.");  // ↳ Schützt vor einem zweiten Klick und veralteten Dialogen.
+        if(sow){  // ↳ Beim Verwerfen bleibt die Bestellung unberührt.
+            var review=ReviewSowing();  // ↳ Der Bestand kann sich seit der letzten Anzeige geändert haben.
+            if(review.Block!="")return No(review.Block);  // ↳ Hält einen noch nicht ausführbaren Wunsch offen.
+            var result=Perform(p.Site,"sow",p.Crop,p.Density);  // ↳ Verwendet die reguläre Aussaat samt Reservierung.
+            if(!result.Ok)return result;  // ↳ Bei Ablehnung bleibt der Entwurf erhalten.
+            Diary.Sowing=null;return result;  // ↳ Nur der angenommene Auftrag ersetzt den Entwurf.
+        }  // ↳ Ende der Auftragsfreigabe.
+        Diary.Sowing=null;Revision++;return Yes("Saatplan verworfen. Einkäufe bleiben erhalten.");  // ↳ Löscht keine Bestellung oder Vorräte.
+    }  // ↳ Ende der Entscheidung.
+    SeedDemand SeedQuote(string crop,int beds,int required,int open,int preordered){  // ↳ Gemeinsame Packungsrechnung für allgemeine und flächengebundene Planung.
         int free=FreeSeed(crop);  // ↳ Initialisiert free mit FreeSeed(crop)
         int ordered=0;  // ↳ Initialisiert ordered mit 0
         string pack="bulk."+crop;  // ↳ Initialisiert pack mit "bulk."+crop
@@ -25,7 +66,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Bedingung PendingPurchase is…
         int singles=InCart(crop),bundles=InCart(pack);  // ↳ Legt singles, bundles vom Typ int an
         int held=singles+6*bundles;  // ↳ Initialisiert held mit singles+6*bundles
-        int missing=Math.Max(0,required-free-ordered-held);  // ↳ Initialisiert missing mit den größeren Wert aus (0,required-free-ordered-held)
+        int missing=Math.Max(0,required-free-ordered-held-preordered);  // ↳ Initialisiert missing mit den größeren Wert aus (0,required-free-ordered-held-preordered)
         int available=OnShelf(crop),bulks=OnShelf(pack);  // ↳ Legt available, bulks vom Typ int an
         decimal Price(int n,int bulk)=>(n==0?0:ShelfPrice(crop,n))+(bulk==0?0:ShelfPrice(pack,bulk));  // ↳ Definiert die lokale Funktion Price
         decimal? loose=missing<=available?Price(singles+missing,bundles):null;  // ↳ Initialisiert loose mit je nach missing<=available entweder Price(singles… oder null
@@ -41,7 +82,6 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         List<BasketLine> target=[];  // ↳ Initialisiert target mit []
         if(looseCount>0)target.Add(new(crop,looseCount));  // ↳ Ergänzt new(crop,looseCount) in target, falls looseCount>0
         if(packCount>0)target.Add(new(pack,packCount));  // ↳ Ergänzt new(pack,packCount) in target, falls packCount>0
-        int open=availableBeds.Length;  // ↳ Initialisiert open mit availableBeds.Length
         return new(beds,required,free,ordered,held,missing,open,[..target],total,loose,missing-best);  // ↳ Liefert eine neue Instanz mit (beds,required,free,ordered,held,missing…
-    }  // ↳ Ende von PlanSeed
+    }  // ↳ Ende der Packungsrechnung.
 }  // ↳ Ende von Valley
