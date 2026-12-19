@@ -20,6 +20,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Hit("Regeln speichern");yield return 0;Open("");yield return 0;  // ↳ Wählt „Regeln speichern“ und lässt die Ansicht aktualisieren.
             Must(!V.Bank.Rules.Aid&&V.Bank.Rules.Insolvency==procedure&&!V.Bank.Rules.Closure,"Regeln getrennt übernommen");  // ↳ Prüft „Regeln getrennt übernommen“.
             Must(V.AcceptFinance(V.FinancePlan(CreditAction.Borrow,25,2)).Ok,"Gleicher Vertrag");  // ↳ Prüft „Gleicher Vertrag“.
+            var creditState=ValleyStore.Encode(V);  // ↳ Sichert die Bücher direkt nach Auszahlung und vor dem ersten Bau.
+            Open("ledger");yield return 0;Hit("Betrieb");yield return 0;Hit("Bilanz");yield return 0;  // ↳ Prüft die echte Navigation zur Kennzahl.
+            Must(Ui.EnterpriseEquity=="71,3 %"&&creditState.SequenceEqual(ValleyStore.Encode(V)),"62 € Eigenkapital bei 87 € Vermögen ohne Zusatzbuchung");  // ↳ Der Kredit erhöht das Vermögen und bleibt eine Schuld.
+            Open("");yield return 0;  // ↳ Setzt die Bauprobe mit unveränderten Konten fort.
             for(int i=0;i<4;i++)Must(V.Build("lamp",new(i+2,4)).Ok,"Hofleuchte");  // ↳ Steuert die Schleife mit int…
             Must(V.F.Money==1&&!V.FinancePlan(CreditAction.Defer).Ok&&!V.FinancePlan(CreditAction.Extend).Ok,"Keine der beiden Hilfen verfügbar");  // ↳ Prüft „Keine der beiden Hilfen verfügbar“.
             while(V.F.Day<15)Must(V.Finish().Ok,"Tagesabschluss bis zum Ende der Schonfrist");  // ↳ Steuert die Schleife mit V.F.Day<15)Must(V.Finish().Ok,"Tagesabschluss…
@@ -79,6 +83,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var open=V.Balance();  // ↳ Initialisiert open mit V.Balance()
         decimal seeds=V.SupplyCosts().Sum(x=>x.Amount);  // ↳ Initialisiert seeds mit die Summe für V.SupplyCosts()
         Must(open is {Cash:32,Growing:0,Goods:0,Debt:0,Earned:0,Unexplained:0,Since:1}&&seeds==30&&open.Supplies==seeds&&open.Equity==62,"Eröffnungsbilanz");  // ↳ Prüft „Eröffnungsbilanz“
+        Must(Ui.EnterpriseEquity=="100 %","Neuer Hof ohne Kredit");  // ↳ Zu Beginn ist das gesamte ausgewiesene Vermögen eigenfinanziert.
         Page("Anlagen",3);yield return 0;controls+=Ui.AuditPremium();  // ↳ Ruft Page auf
         Must(Ui.EnterpriseView.Rows==0,"Noch keine Anlagen");  // ↳ Prüft „Noch keine Anlagen“
         Page("Prognose",4);yield return 0;controls+=Ui.AuditPremium();Shot("betrieb-prognose-leer");  // ↳ Ruft Page auf
@@ -157,6 +162,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var reaped=V.Balance();  // ↳ Initialisiert reaped mit V.Balance()
         Must(lots.Length==3&&reaped.Growing==0&&reaped.Goods==growing&&lots.Sum(V.CostOf)==growing&&V.CostOf(lots[0])==seed+basket.Cost&&  // ↳ Prüft „Ernte trägt Saat und Kompost als Herstellkosten“
             V.ProductResultOf("radish") is {Sold:0,Stored:>0} stored&&stored.StoredCost==growing,"Ernte trägt Saat und Kompost als Herstellkosten");  // ↳ Ruft V.ProductResultOf mit "radish" auf
+        Open("ledger");yield return 0;Hit("Betrieb");yield return 0;  // ↳ Ruft die Produktauswertung vor dem ersten Verkauf auf.
+        Must(Ui.EnterpriseSpoilage=="Verderb nicht berechenbar","Lagerware ohne Abgang");  // ↳ Reiner Lagerbestand liefert keine Quote.
+        Open("");yield return 0;  // ↳ Kehrt ohne Buchung zur Ernte zurück.
         int harvestDay=V.F.Day;  // ↳ Initialisiert harvestDay mit V.F.Day
 
         // Sale by hand. Two lots go to the market on the day of the harvest, the fed one stays in the store.
@@ -173,6 +181,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Open("ledger");yield return 0;Hit("Betrieb");yield return 0;  // ↳ Ruft Open mit "ledger" auf
         Must(Ui.EnterpriseView is {Tab:0,Span:7,Rows:1,Product:"radish"}&&Ui.HasAction("Warum Radieschen")&&  // ↳ Prüft „Produktseite nennt jeden Grund“
             Ui.EnterpriseView.Reasons==V.ExplainProduct("radish",7).Count,"Produktseite nennt jeden Grund");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Must(Ui.EnterpriseSpoilage==$"Verdorben 0 von {ownUnits} · 0 %","Rest im Lager zählt nicht als Verkauf");  // ↳ Nur die zwei verkauften Chargen zählen zur Bezugsmenge.
         Ui.AuditPremium();Shot("betrieb-gewinn");  // ↳ Ruft Ui.AuditPremium auf
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
 
@@ -205,6 +214,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Betrieb 7 Tage");yield return 0;  // ↳ Löst „Betrieb 7 Tage“ im Test aus
         Must(Ui.EnterpriseView is {Span:7,Rows:1}&&Ui.EnterpriseView.Reasons==V.ExplainProduct("radish",7).Count,"Woche");  // ↳ Prüft „Woche“
         Hit("Warum Radieschen");yield return 0;  // ↳ Löst „Warum Radieschen“ im Test aus
+        Must(Ui.EnterpriseSpoilage==$"Verdorben 0 von {lots.Sum(l=>l.N)} · 0 %","Wochenquote mit beiden Verkaufstagen");  // ↳ Die Auswahl wechselt zurück zum längeren Zeitraum.
         Must(Ui.EnterpriseView.Product=="radish","Warum bleibt beim Produkt");  // ↳ Prüft „Warum bleibt beim Produkt“
         Page("Ergebnis",1);yield return 0;Ui.AuditPremium();Shot("betrieb-ergebnis");  // ↳ Ruft Page auf
         Page("Bilanz",2);yield return 0;Ui.AuditPremium();Shot("betrieb-bilanz");  // ↳ Ruft Page auf

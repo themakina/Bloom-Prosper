@@ -173,6 +173,7 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         v.S.Body=v.S.Body with{Hunger=60};  // ↳ Setzt v.S.Body auf eine Kopie von v.S.Body mit angepassten Werten
         Work(v,v.Refresh("snack"));  // ↳ Ruft Work auf
         var eaten=v.ProductResultOf("radish")!;  // ↳ Initialisiert eaten mit v.ProductResultOf("radish")!
+        Check(eaten.SpoilagePercent==null,"Eigenverbrauch allein ergibt keine Verderbsquote");  // ↳ Eine Entnahme für den Hof gehört nicht zum Nenner.
         Check(v.S.Lots.Sum(l=>l.N)==lot.N-1&&eaten.Own==1&&eaten.OwnCost==Euro.Round(first/lot.N)&&eaten.Sold==0&&  // ↳ Prüft „Eigenverbrauch“
             v.ExplainProduct("radish").Any(x=>x.Contains("Selbst verbraucht")),"Eigenverbrauch");  // ↳ Ruft Any mit x=>x.Contains("Selbst… auf
         Audit(v,paidIn);  // ↳ Ruft Audit auf
@@ -582,6 +583,12 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         Do(v.AcceptFinance(v.FinancePlan(CreditAction.Borrow,20,2)));  // ↳ Ruft Do auf
         var funded=v.Balance();  // ↳ Initialisiert funded mit v.Balance()
         Check(funded is {Debt:20,Cash:52,Unexplained:0,Earned:0}&&v.Earnings(1) is {Funding:20,Result:0,CashChange:20},"Kredit ist Geld und Schuld, kein Ertrag");  // ↳ Prüft „Kredit ist Geld und Schuld, kein Ertrag“
+        var empty=funded with{Cash=0,Supplies=0,Debt=0,Opening=0};  // ↳ Stellt eine Bilanz ohne Vermögen oder Schulden gegenüber.
+        var deficit=empty with{Cash=8,Debt=10,Earned=-2};  // ↳ Auch bei echter Unterdeckung bleibt die Bezugsgröße positiv.
+        Check(empty.EquityPercent==null&&deficit.EquityPercent==-25&&  // ↳ Keine Division durch null und keine Begrenzung auf positive Quoten.
+            funded.Total==82&&funded.Equity==62&&funded.EquityPercent==6200m/82m&&  // ↳ Die reguläre Kreditaufnahme verändert die Finanzierungsanteile.
+            Reload(v).Balance().EquityPercent==funded.EquityPercent,"Eigenkapitalquote nach Auszahlung und Laden");  // ↳ Der Spielstand benötigt kein zusätzliches Feld.
+        Console.WriteLine("OK EIGENKAPITALQUOTE · 62 € von 82 € nach Kredit und Laden · Unterdeckung −25 % · ohne Vermögen nicht berechenbar");  // ↳ Bestätigt die drei Rechenfälle.
         decimal five=v.Game.PurchasePrice("radish",5);  // ↳ Initialisiert five mit v.Game.PurchasePrice("radish",5)
         Do(v.Buy("radish",5));  // ↳ Ruft Do mit v.Buy("radish",5) auf
         var q=v.QuoteBasket([new("compost",1)]);  // ↳ Initialisiert q mit v.QuoteBasket([new("compost",1)])
@@ -604,6 +611,15 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         decimal hired=Sell(v,lots[1],0,true);  // ↳ Initialisiert hired mit Sell(v,lots[1],0,true)
         var first=v.ProductResultOf("radish",1)!;  // ↳ Initialisiert first mit v.ProductResultOf("radish",1)!
         Check(first.Margin==hired-v.SaleNotes().First().Cost-Valley.ShiftCost&&first.Margin<0&&first.Stored==lots[0].N+lots[2].N,"Verkauf mit Schichtlohn");  // ↳ Prüft „Verkauf mit Schichtlohn“
+        var waste=Reload(v);  // ↳ Lässt die übrigen Chargen in einem unabhängigen Spielstand verderben.
+        int expiry=waste.S.Lots.Max(l=>l.Until);  // ↳ Wartet bis zur letzten Haltbarkeitsgrenze.
+        while(waste.F.Day<=expiry)Do(waste.Finish());  // ↳ Verwendet die regulären Verlustbelege des Nachtabschlusses.
+        waste=Reload(waste);  // ↳ Prüft die gebuchten Mengen nach dem Laden.
+        var before=ValleyStore.Encode(waste);  // ↳ Hält den Spielstand vor der Auswertung fest.
+        var mixed=waste.ProductResultOf("radish",28)!;  // ↳ Der längere Zeitraum enthält Verkauf und Verderb.
+        Check(first.SpoilagePercent==0&&mixed is {Sold:1,Lost:2,SoldOrSpoiled:3,SpoilagePercent:66.7m}&&  // ↳ Prüft den gerundeten Anteil aus tatsächlich abgegangenen Stücken.
+            waste.ProductResultOf("radish",1)?.SpoilagePercent==100&&before.SequenceEqual(ValleyStore.Encode(waste)),"Verderbsquote je Zeitraum ohne Buchung");  // ↳ Heute entfällt der frühere Verkauf.
+        Console.WriteLine("OK VERDERBSQUOTE · 1 verkauft und 2 verdorben · 66,7 % im Zeitraum, 100 % am letzten Tag · Laden ohne Zusatzbuchung");  // ↳ Belegt die Gegenprobe mit zwei Zeiträumen.
         string loss=string.Join(" ",v.ExplainProduct("radish",1));  // ↳ Initialisiert loss mit string.Join(" ",v.ExplainProduct("radish"…
         Check(loss.Contains("bringt Verlust")&&loss.Contains("Im Lager"),"Erklärung mit Lagerbestand");  // ↳ Prüft „Erklärung mit Lagerbestand“
         Audit(v);  // ↳ Ruft Audit mit v auf

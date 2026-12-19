@@ -28,7 +28,53 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.F.Find(right) is {Crop:"pea",Density:1}&&V.F.Find(left)?.Crop==""&&V.F.Money==balance&&V.Diary.Sowing==null,"Bereich und Kassenstand");  // ↳ Lässt die Nachbarfläche frei.
         GD.Print("OK SAATPLAN 3D · Bereich wählen, Sechserpack prüfen, bezahlen, abholen, laden, Saatplan öffnen und nur rechts dicht säen");  // ↳ Meldet die vollständige Bedienfolge.
     }  // ↳ Ende der Bedienprobe.
+    IEnumerable<int> SmallerMarketChecks(){  // ↳ Prüft die Auswahl im echten Handelsfenster vor der Freigabe.
+        phase="Teilmenge am Dorfmarkt";  // ↳ Ordnet mögliche Bedienfehler dem richtigen Fenster zu.
+        foreach(int n in new[]{0,3,1,2}){  // ↳ Prüft fehlenden, vollen und knapp ausreichenden Etat.
+            var farm=Valley.Create(263);  // ↳ Gleiche Ware und Preise bei wechselnden Geldbörsen verwenden.
+            decimal price=farm.Game.Value("carrot",1,n);  // ↳ Ein Haushalt kann genau diese Anzahl bezahlen.
+            foreach(var buyer in farm.Buyers)buyer.Wallet=buyer.Id==2?price:0;  // ↳ Ein Zusammenlegen der Etats ausschließen.
+            farm.F.Bag["carrot"][1]=3;  // ↳ Drei frei verfügbare Möhren bereitstellen.
+            for(int i=0;i<3;i++)farm.S.Lots.Add(new(farm.F.Next++,"carrot",1,1,1,Valley.ShelfLife("carrot")));  // ↳ Gültige einzelne Chargen anlegen.
+            LoadWorld(farm);yield return 0;  // ↳ Der Wechsel muss alte Preisvorschläge verwerfen.
+            Open("shop");yield return 0;Hit("Charge carrot 1");yield return 0;  // ↳ Die ganze Menge im Handel auswählen.
+            Must(Amount==3&&Ui.HasAction("Teilmenge wählen")==(n is 1 or 2)&&Ui.HasAction("Zum Markt bringen")==(n==3),"Teilmenge passend zum Etat");  // ↳ Keine falsche Freigabe bei leerer oder voller Geldbörse.
+            if(n is 0 or 3)continue;  // ↳ Nur die beiden Teillieferungen tatsächlich ausführen.
+            var before=ValleyStore.Encode(V);decimal cash=V.F.Money;  // ↳ Geld und Vorrat vor der Auswahl sichern.
+            Hit("Teilmenge wählen");yield return 0;  // ↳ Die angezeigte Menge übernehmen.
+            Must(Amount==n&&Ui.HasAction("Zum Markt bringen")&&!Ui.HasAction("Teilmenge wählen")&&before.SequenceEqual(ValleyStore.Encode(V)),"Vorschau ohne Auftrag");  // ↳ Nur der Regler darf sich ändern.
+            Hit("Zum Markt bringen");yield return 0;  // ↳ Erst nach Bestätigung zum Markt aufbrechen.
+            Must(V.Busy&&V.F.Money==cash&&V.Stock==3,"Keine Vorabzahlung");  // ↳ Die Übergabe abwarten.
+            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Drain();yield return 0;  // ↳ Den Auftrag im geladenen Spiel abschließen.
+            Must(V.Stock==3-n&&V.F.Money==cash+price&&V.S.People[2].Wallet==0&&V.BudgetOf(2).Single().Farm==price,"Restbestand und Gegenkonto");  // ↳ Nur die gewählte Menge darf bezahlt sein.
+        }  // ↳ Ende der vier Etatgrenzen.
+        GD.Print("OK TEILMENGE 3D · 0 bis 3 Stück · Auswahl ohne Buchung · Freigabe, Laden, Rest und Gegenkonto");  // ↳ Bestätigt die Bedienfolge.
+    }  // ↳ Ende der Marktprobe.
+    IEnumerable<int> RemainderChecks(){  // ↳ Prüft die Entscheidung zwischen einer kleinen Runde und einer größeren Auswahl.
+        phase="Teilladung im Tourplan";  // ↳ Ordnet mögliche Bedienfehler der Vorschau zu.
+        var farm=Valley.Create(263);  // ↳ Beginnt mit allen vier Haushalten.
+        farm.F.Bag["carrot"][1]=6;  // ↳ Die Ware füllt eine Handladung.
+        for(int i=0;i<6;i++)farm.S.Lots.Add(new(farm.F.Next++,"carrot",1,1,1,Valley.ShelfLife("carrot")));  // ↳ Jeder Zugang erhält seine eigene Herkunft.
+        farm.S.People[2].Wallet=farm.PlanFreight(new(0,Valley.Village,1,Mask:1)).Value;  // ↳ Die erste Tür kann genau ein Stück abnehmen.
+        LoadWorld(farm);yield return 0;  // ↳ Erneuert auch den vorherigen Entwurf.
+        Open("shop");yield return 0;Hit("Lieferungen");yield return 0;  // ↳ Der Handelsweg führt direkt zur Planung.
+        var before=ValleyStore.Encode(V);  // ↳ Der Vergleich darf weder reservieren noch verkaufen.
+        foreach(int id in new[]{3,4,5}){  // ↳ Schränkt die Vorschau auf eine Tür ein.
+            Ui.Widget<CheckButton>("tour.b"+id).ButtonPressed=false;yield return 0;  // ↳ Verwendet dieselben Schalter wie im Spiel.
+        }  // ↳ Ende der Haushaltswahl.
+        Must(Ui.TourLimitNote=="Kaufkraft begrenzt · 5 Stück übrig"&&Ui.HasAction("Dorfrunde starten"),"Begründete, freigabefähige Teilladung");  // ↳ Der Ladeschein nennt keine einzelnen Geldbeträge.
+        Ui.AuditPremium();Hit("Alle Haushalte prüfen");yield return 0;yield return 0;  // ↳ Aktiviert die übrigen Haushalte ohne die Fahrt zu starten.
+        Must(Ui.TourLimitNote==""&&!Ui.HasAction("Alle Haushalte prüfen")&&Enumerable.Range(2,4).All(i=>Ui.Widget<CheckButton>("tour.b"+i).ButtonPressed)&&  // ↳ Nach der Erweiterung entfällt der alte Hinweis.
+            before.SequenceEqual(ValleyStore.Encode(V)),"Geänderte Auswahl ohne Reservierung");  // ↳ Der gesamte Hof bleibt unverändert.
+        Hit("Dorfrunde starten");yield return 0;  // ↳ Erst die ausdrückliche Bestätigung vergibt die Fahrt.
+        Must(V.Trip is {Units:6},"Sechs Stück für die erweiterte Auswahl");  // ↳ Die alte Teilmenge darf nicht übernommen werden.
+        Drain();yield return 0;  // ↳ Wartet alle tatsächlichen Übergaben ab.
+        Must(V.Trip==null&&V.Stock==0,"Ware nach der Dorfrunde vollständig abgesetzt");  // ↳ Kontrolliert den realen Abgang.
+        GD.Print("OK TEILLADUNG 3D · fünf Stück übrig, Haushalte erweitern, sechs Stück erst nach Freigabe ausliefern");  // ↳ Bestätigt die vollständige Bedienfolge.
+    }  // ↳ Ende der Bedienprobe für Teilladungen.
     IEnumerable<int> ShopChecks(){  // ↳ Definiert ShopChecks mit Rückgabetyp IEnumerable<int>
+        foreach(var frame in RemainderChecks())yield return frame;  // ↳ Prüft die alternative Abnahme über die Dorfrunde.
+        foreach(var frame in SmallerMarketChecks())yield return frame;  // ↳ Prüft den Weg zur Teilmenge vor dem Fachmarkteinkauf.
         foreach(var frame in SeedReturnChecks())yield return frame;  // ↳ Prüft zunächst die unterbrochene Aussaat.
         phase="Fachmarkt";  // ↳ Setzt phase auf "Fachmarkt"
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
