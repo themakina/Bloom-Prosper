@@ -275,9 +275,10 @@ public partial class WeatherView : Node3D  // ↳ Definiert die Klasse WeatherVi
     };  // ↳ Ende von DistrictAxis
     internal const string TradeRoof="""
         global uniform vec2 bp_district;
+        global uniform float bp_district_shift;
         float trade_roof(vec2 point) {
             if(max(abs(point.x),abs(point.y))<41.5)return -12.;
-            vec2 p=vec2(dot(point,bp_district),dot(point,vec2(-bp_district.y,bp_district.x)));
+            vec2 p=vec2(dot(point,bp_district),dot(point,vec2(-bp_district.y,bp_district.x))-bp_district_shift);
             if(p.x>43.08&&p.x<61.92&&p.y>=-11.725&&p.y<11.975)
                 return p.y< -9.975?4.515:4.68;
             if((abs(p.y-2.)<2.37&&abs(p.x-42.85)<1.)||

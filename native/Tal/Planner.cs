@@ -75,6 +75,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 if(enough)DrawCircle(screen,3,Ochre);  // ↳ Ruft DrawCircle auf, falls enough
                 else DrawLine(screen-new Vector2(3,0),screen+new Vector2(3,0),Coral,2);  // ↳ Führt den Alternativzweig aus
             }  // ↳ Ende von Zählschleife
+            if(densityView)return;  // ↳ Der Vergleich nennt die Plätze und den Verbrauch bereits neben der Fläche.
             Mark(WorldView.Locate(target)+Vector3.Up*(target.Raised?Architecture.FieldLift+1.1f:1.1f),enough?$"{pattern.Plants} Plätze · {pattern.Portions} × Saat":"Saatgut fehlt",Pine,enough?Ochre:Coral,178);  // ↳ Ruft Mark auf
         }  // ↳ Ende von Bedingung App.Tool=="sow" && App.Hover is…
     }  // ↳ Ende von SeedMarkers

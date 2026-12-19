@@ -39,7 +39,7 @@ public partial class Hud  // ↳ Der Vergleich bleibt neben dem Beet und ändert
             RowCard(new(Left,y,Span,61),"Dichte "+name,()=>App.Density=d,selected,  // ↳ Wählen verändert nur die Vorschau.
                 tip:$"{name} · {p.Plants} Pflanzplätze · {p.Portions} Saatportionen · Grundernte {p.Yield} Stück pro Durchgang.",radius:Botanical.Control);  // ↳ Die Kurzwerte bleiben im Hinweis vollständig lesbar.
             var ink=selected?Milk:Ink;  // ↳ Verwendet die zum Auswahlhintergrund gehörige Schriftfarbe.
-            T(name,Left+10,y+17,150,16,ink,false,true);  // ↳ Benennt das Muster unabhängig vom Farbton.
+            T(d==-2&&p.Plants>1?"1 je 4 m²":name,Left+10,y+17,150,16,ink,false,true);  // ↳ Auf großen Beeten das flächenabhängige Einzelmuster von einem einzigen gesetzten Punkt unterscheiden.
             T($"{p.Plants} Plätze · {p.Portions} × Saat",Left+147,y+17,189,15,ink,false,false,true);  // ↳ Trennt die Pflanzenzahl vom tatsächlichen Saatverbrauch.
             int start=Planting.StartWater(g,d);  // ↳ Verwendet die Feuchteschwelle der ersten Wachstumsphase.
             T($"Start {start} % Feuchte  ·  Erntebasis {p.Yield}  ·  Güte {(p.GradePenalty>0?"−"+p.GradePenalty:"±0")}",Left+10,y+43,327,15,selected?Sub:Green);  // ↳ Der Gütewert beschreibt nur den Einfluss des Abstands.

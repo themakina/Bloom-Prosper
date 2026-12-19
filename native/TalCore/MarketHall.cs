@@ -14,6 +14,7 @@ public sealed class MarketHall  // ↳ Definiert die Klasse MarketHall
     static readonly Lazy<(string[] Items,int Limit)> layout=new(()=>Arrange(Valley.RangeGoods.Values));  // ↳ Initialisiert layout mit eine neue Instanz mit (()=>Arrange(Valley.RangeGoods.Values))
     public const int Front=43,Back=61,North=-12,South=11;  // ↳ Legt Front, Back, North, South vom Typ int an
     public readonly int Turn;  // ↳ Legt Turn vom Typ int an
+    public int Shift {get;}  // ↳ Verschiebt Fachmarkt und Wohnviertel entlang der örtlichen Südachse vor der Drehung.
     readonly bool[] free;  // ↳ Legt free vom Typ bool[] an
     readonly Dictionary<Cell,DisplayBay> bays=[];  // ↳ Initialisiert bays mit []
     readonly Dictionary<string,DisplayBay> products=[];  // ↳ Initialisiert products mit []
@@ -34,8 +35,8 @@ public sealed class MarketHall  // ↳ Definiert die Klasse MarketHall
         for(int i=0;i<n;++i)c=new(-1-c.Z,c.X);  // ↳ Wiederholt den Schritt, solange i<n
         return c;  // ↳ Liefert c
     }  // ↳ Ende von Rotate
-    public Cell Local(Cell p)=>Rotate(p,(4-Turn)%4);  // ↳ Local liefert Rotate(p,(4-Turn)%4)
-    public Cell World(int x,int z)=>Rotate(new(x,z),Turn);  // ↳ World liefert Rotate(new(x,z),Turn)
+    public Cell Local(Cell p)=>Rotate(p,(4-Turn)%4).Offset(0,-Shift);  // ↳ Nimmt zuerst die Dorfrotation und dann den Versatz zurück.
+    public Cell World(int x,int z)=>Rotate(new(x,z+Shift),Turn);  // ↳ Verwendet dieselbe Lage für Türen, Regalzugänge und Häuser im Quartier.
     public bool Contains(Cell p){  // ↳ Definiert Contains mit Rückgabetyp bool
         var (x,z)=Local(p);  // ↳ Setzt var (x,z) auf Local(p)
         return x>=36&&x<64&&z>=LimitZ&&z<14;  // ↳ Liefert x>=36&&x<64&&z>=LimitZ&&z<14
@@ -70,9 +71,11 @@ public sealed class MarketHall  // ↳ Definiert die Klasse MarketHall
         int limit=Math.Min(-44,-17-3*((ShelfSlot(slots.Count-1)-40)/12));  // ↳ Richtet die Hallentiefe nach der letzten belegten Regalreihe aus.
         return (slots.ToArray(),limit);  // ↳ Liefert (slots.ToArray(),limit)
     }  // ↳ Ende von Arrange
-    internal MarketHall(int turn):this(turn,layout.Value){}  // ↳ Initialisiert eine Instanz von MarketHall
-    internal MarketHall(int turn,IEnumerable<SupplyItem> goods):this(turn,Arrange(goods)){}  // ↳ Initialisiert eine Instanz von MarketHall
-    MarketHall(int turn,(string[] Items,int Limit) plan){  // ↳ Initialisiert eine Instanz von MarketHall
+    internal MarketHall(int turn,int shift=0):this(turn,layout.Value,shift){}  // ↳ Bestehende Grundrissproben verwenden weiter die Mittellage.
+    internal MarketHall(int turn,IEnumerable<SupplyItem> goods,int shift=0):this(turn,Arrange(goods),shift){}  // ↳ Auch erweiterte Sortimente behalten den gewählten Standort.
+    MarketHall(int turn,(string[] Items,int Limit) plan,int shift){  // ↳ Legt alle Zugänge relativ zum ausgewählten Standort an.
+        if(shift is not (-8 or -4 or 0 or 4 or 8))throw new ArgumentOutOfRangeException(nameof(shift));  // ↳ Jede erlaubte Lage erreicht die beiden festen Anschlusszellen der Straße.
+        Shift=shift;  // ↳ Setzt die Position vor der Erzeugung der Regale und der Wegmaske.
         Turn=turn;  // ↳ Setzt Turn auf turn
         LimitZ=plan.Limit;  // ↳ Setzt LimitZ auf plan.Limit
         free=new bool[Count];  // ↳ Setzt free auf new bool[Count]
@@ -90,7 +93,7 @@ public sealed class MarketHall  // ↳ Definiert die Klasse MarketHall
         }  // ↳ Ende von Zählschleife
         for(int i=0;i<Count;i++){  // ↳ Wiederholt den Schritt, solange i<Count
             var p=At(i);var (x,z)=Local(p);  // ↳ Initialisiert p mit At(i)
-            bool forecourt=x<Front&&(x>36||z is 1 or 2);  // ↳ Initialisiert forecourt mit x<Front&&(x>36||z is 1 or 2)
+            bool forecourt=x<Front&&(x>36||z+Shift is 1 or 2);  // ↳ Nur die beiden festen Straßenanschlüsse öffnen die Kartenkante zum durchgehenden Vorplatz.
             bool hall=x>Front&&x<Back&&z>North&&z<7;  // ↳ Initialisiert hall mit x>Front&&x<Back&&z>North&&z<7
             bool doorway=x==Front&&z is 1 or 2||z==North&&x is 52 or 53;  // ↳ Initialisiert doorway mit x==Front&&z is 1 or 2||z==North&&x is 52…
             if(z<North){forecourt=false;hall=x>Front&&x<Back;}  // ↳ Führt den Zweig aus, wenn z<North

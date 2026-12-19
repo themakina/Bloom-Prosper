@@ -34,23 +34,95 @@ static class VillageTests  // ↳ Definiert die Klasse VillageTests
         }  // ↳ Ende der sechs Kontrollpunkte.
         Console.WriteLine("OK DORFBESUCHE · vier Haushalte · Marktpause, Laden, Heimweg und Mitternacht bei ganzen Abschnitten, 1 s, 1/15 s und 1/60 s · gleiche Wege und Ruhezeiten");  // ↳ Nennt die tatsächlich geprüften Spielzustände.
     }  // ↳ Ende der Bildratenprobe für Dorfbesuche.
+    static void CheckStreets(Valley v){  // ↳ Kontrolliert die gedrehten Wohnplätze unabhängig von der Wegeplanung des Spielers.
+        var homes=v.QuarterHomes();int count=v.Settlement().Homes;  // ↳ Die Freigabe allein ist noch kein Wohnhaus.
+        Check(homes.Count==count&&homes.Select(h=>h.Name).Distinct().Count()==count&&homes.Select(h=>h.Address.Number).Distinct().Count()==count,"Doppelte Wohnadresse");  // ↳ Ein Name und eine Nummer pro Haus.
+        var walls=homes.SelectMany(h=>h.Site.Cells()).ToHashSet();  // ↳ Ermittelt die tatsächlich belegten Grundflächen.
+        Check(walls.Count==homes.Sum(h=>h.Site.Cells().Count()),"Wohnhäuser überlappen sich");  // ↳ Kein Grundstück wird zweimal belegt.
+        foreach(var home in homes){  // ↳ Prüft jeden Anschluss an die Marktstraße.
+            var route=v.QuarterRoute(home.Index);  // ↳ Die Straßen verlaufen außerhalb der bisherigen Hofkarte.
+            Check(home.Site.Kind=="house"&&route.Count>1&&route[0]==home.Site.Door&&route[^1]==v.Hall.World(39,13),"Haustür oder Marktanschluss fehlt");  // ↳ Keine Abkürzung aus dem Hausinneren.
+            Check(!route.Any(walls.Contains)&&route.Zip(route.Skip(1),(a,b)=>Math.Abs(a.X-b.X)+Math.Abs(a.Z-b.Z)).All(d=>d==1),"Straße springt oder schneidet ein Haus");  // ↳ Nur unmittelbar benachbarte Straßenfelder.
+        }
+    }
+
+    static void QuarterChecks(){  // ↳ Verfolgt einen echten Hof vom Baustopp bis zum ersten zusätzlichen Haushalt.
+        var v=Valley.Create(263);var initial=v.Settlement();var homes=v.QuarterHomes().ToArray();  // ↳ Die ersten Adressen müssen über den Zuzug hinaus gleich bleiben.
+        Check(initial.Homes is 3 or 6 or 9&&initial.Residents==initial.Homes&&initial.StartHomes==initial.Homes,"Anfangsbelegung");  // ↳ Die bestehenden Handelshaushalte werden nicht dupliziert.
+        string[] crops=["radish","carrot","lettuce","tomato","pea"];  // ↳ Fünf verschiedene Kulturen bilden den Anreiz ohne erfundene Umsätze.
+        Check(v.Area("hoe",new(0,0),new(8,0)).Ok,"Fünf Flächen für das Ortswachstum");v.Advance(100);  // ↳ Die Figur legt die Beete selbst an.
+        for(int i=0;i<crops.Length;i++){  // ↳ Bereitet die Saat vor, ohne den Entwicklungsstand vorzugeben.
+            v.F.Seeds[crops[i]]=1;  // ↳ Eine normale Saatportion je Sorte.
+            Check(v.Order("sow",new(2*i,0),crops[i]).Ok,"Aussaat für das Wohnviertel");  // ↳ Keine direkte Änderung am Beetbestand.
+        }
+        v.Advance(100);var ids=v.S.Sites.Select(s=>s.Id).ToArray();  // ↳ Merkt alle Kennungen vor der Ausweisung.
+        Check(!v.Busy&&v.Settlement().Attraction==50&&v.Settlement().Demand>=50,"Anziehung durch fünf verschiedene Kulturen");  // ↳ Der Anreiz stammt aus realen Hofinhalten.
+        Check(v.ZoneHomes(initial.Homes).Ok&&v.Finish().Ok,"Ausweisung bis zum Bestand");  // ↳ Auch hohe Nachfrage darf keine gesperrte Wohnung bauen.
+        Check(v.Settlement().Homes==initial.Homes&&v.Settlement().Streak==0,"Gesperrter Tag mitgezählt");  // ↳ Ein blockierter Tag ist keine Vorleistung.
+        Check(v.ZoneHomes(initial.Homes+1).Ok,"Ein neues Haus zulassen");  // ↳ Beschränkt den Test auf eine einzige zusätzliche Adresse.
+        for(int day=1;day<=3;day++){  // ↳ Vor dem dritten Abschluss gibt es keinen neuen Bewohner.
+            Check(v.Finish().Ok,"Tagesabschluss im Wohnviertel");  // ↳ Verwendet die reguläre Abrechnung.
+            v=Reload(v);var view=v.Settlement();  // ↳ Der Zähler und die ausgewiesene Obergrenze müssen das Laden überstehen.
+            Check(view.Zoned==initial.Homes+1&&view.Homes==initial.Homes+day/3&&view.Streak==day%3&&view.Residents==view.Homes,"Fortschritt nach Tag "+day);  // ↳ Der Zuzug erfolgt nach genau drei freigegebenen Tagen.
+        }
+        Check(v.ZoneHomes(initial.Homes).Ok&&v.Settlement().Zoned==initial.Homes&&v.QuarterHomes().Count==initial.Homes+1&&v.QuarterHomes().Take(homes.Length).SequenceEqual(homes),"Rückbau oder geänderte Anschriften");  // ↳ Ein Zuzug verdrängt keinen bestehenden Wohnsitz.
+        Check(v.S.People.Count==6&&v.S.Sites.Select(s=>s.Id).SequenceEqual(ids),"Wohnviertel verändert Handelsfiguren oder Grundstücke");  // ↳ Neue Nachbarn bleiben getrennt von den wirtschaftlichen Haushalten.
+        CheckStreets(v);  // ↳ Auch die hinzugekommene Wohnung braucht einen durchgehenden Zugang.
+        var snapshot=ValleyStore.Encode(v);double time=v.F.Minutes;bool moving=false,shopping=false;  // ↳ Zeichnen und Abfragen dürfen die Spielwelt nicht verändern.
+        foreach(int minute in new[]{420,480,720,900,1140,1439}){  // ↳ Beobachtet verschiedene Einkaufszeiten sowie die Nachtruhe.
+            v.F.Minutes=minute;var walks=v.QuarterWalks().ToArray();  // ↳ Kopiert den wiederverwendeten Anzeigepuffer.
+            Check(walks.Select(w=>w.Home).Distinct().Count()==walks.Length&&walks.All(w=>w.Home>=0&&w.Home<v.QuarterHomes().Count&&w.Name==v.QuarterHomes()[w.Home].Name),"Doppelter oder fremder Spaziergänger");  // ↳ Jede sichtbare Person braucht eine eigene Adresse.
+            Check(walks.All(w=>float.IsFinite(w.At.X)&&float.IsFinite(w.At.Y)&&Math.Abs(w.Facing.LengthSquared()-1)<.001f),"Ungültige Position oder Blickrichtung");  // ↳ Verhindert undefinierte Ausrichtungen im Bild.
+            moving|=walks.Any(w=>w.Walking);shopping|=walks.Any(w=>v.Hall.Indoors(new((int)Math.Floor(w.At.X),(int)Math.Floor(w.At.Y))));  // ↳ Mindestens ein Weg und eine tatsächlich betretene Halle.
+            if(minute==1439)Check(walks.Length==0,"Spaziergang kurz vor Mitternacht");  // ↳ Zu dieser Zeit bleiben alle neuen Nachbarn im Haus.
+        }
+        v.F.Minutes=time;Check(moving&&shopping&&ValleyStore.Encode(v).SequenceEqual(snapshot),"Spaziergang fehlt oder verändert den gespeicherten Hof");  // ↳ Die Darstellung führt keine stillen Käufe aus.
+        var sale=Valley.Create(263);Stock(sale,"carrot",1);decimal purse=sale.S.People[2].Wallet;  // ↳ Stellt eine verkäufliche Möhre für den ersten Haushalt bereit.
+        var order=sale.PlanFreight(new(0,Valley.Village,1,Mask:1));  // ↳ Nutzt den normalen Preis und Bedarf dieser Familie.
+        Check(order.CanStart&&order.Value>0&&sale.Send(order).Ok&&sale.Settlement().Trade==0,"Nur ausgelieferte Ware zählt");  // ↳ Die Zusage ist noch kein Hofkauf.
+        for(int i=0;i<6000&&sale.Busy;i++)sale.Advance(.05);  // ↳ Lässt die Ware tatsächlich beim Haushalt ankommen.
+        sale=Reload(sale);var sold=sale.Settlement();  // ↳ Prüft die Nachfrage aus gespeicherten Buchungen.
+        Check(!sale.Busy&&sale.Stock==0&&purse-sale.S.People[2].Wallet==order.Value&&sold.Trade==order.Value&&  // ↳ Gleicht den Kauf direkt mit dem Geldbeutel ab.
+            sold.Demand==Math.Min(60m,decimal.Floor(order.Value*5)),"Hofkauf und Nachfrage nach Laden");  // ↳ Verhindert Mehrfachzählung und Rundung auf ganze Euro.
+        Console.WriteLine("OK ORTSWACHSTUM · Hofkauf, Baustopp, drei Tagesabschlüsse mit Laden, eine neue Adresse, durchgehende Haustürwege und Marktbummel");  // ↳ Belegt nur die abgeschlossenen Prüfschritte.
+    }
+
     public static void Run(){  // ↳ Definiert die Aktion Run
-        VisitFrames();  // ↳ Sichert die Besuchszeiten auch in der vollständigen Ortsprobe.
+        VisitFrames();
+        QuarterChecks();  // ↳ Prüft die neue Siedlung getrennt von den vier Handelshaushalten.  // ↳ Sichert die Besuchszeiten auch in der vollständigen Ortsprobe.
         byte[] previous=File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Fixtures","Markt0209.bloomtal"));  // ↳ Initialisiert previous mit File.ReadAllBytes(Path.Combine(AppContext…
         var old=ValleyStore.Decode(previous);  // ↳ Initialisiert old mit ValleyStore.Decode(previous)
-        Check(old.S.VillageEdition==0&&old.Selling&&old.F.Money==32&&old.S.Sites.All(b=>b.Kind is not ("border" or "lantern")),"Ortsstand aus 0.2.0.9");  // ↳ Prüft „Ortsstand aus 0.2.0.9“
+        Check(old.S.VillageEdition==0&&old.S.MarketShift==null&&old.Hall.Shift==0&&old.Selling&&old.F.Money==32&&old.S.Sites.All(b=>b.Kind is not ("border" or "lantern")),"Ortsstand aus 0.2.0.9");  // ↳ Prüft „Ortsstand aus 0.2.0.9“
         int number=old.F.Next;  // ↳ Initialisiert number mit old.F.Next
         var doors=old.S.Sites.Select(s=>(s.Id,s.Door)).ToArray();  // ↳ Initialisiert doors mit ein Array aus old.S.Sites.Select(s=>(s.Id,s.Door))
         old.Advance(90);  // ↳ Rückt die Simulation um 90 vor
         var again=Reload(old);  // ↳ Initialisiert again mit Reload(old)
-        Check(again.F.Money==43.26m&&again.Stock==0&&!again.Selling&&again.F.Next==number&&  // ↳ Prüft „Alte Übergabe und Objektkennungen“
+        Check(again.Hall.Checkout==old.Hall.Checkout&&again.Hall.Shift==0&&again.F.Money==43.26m&&again.Stock==0&&!again.Selling&&again.F.Next==number&&  // ↳ Prüft „Alte Übergabe und Objektkennungen“
               again.S.Sites.Select(s=>(s.Id,s.Door)).SequenceEqual(doors),"Alte Übergabe und Objektkennungen");  // ↳ Ruft SequenceEqual mit doors auf
         Console.WriteLine("OK Dorfbestand · Markt0209.bloomtal aus 0.2.0.9, laufende Abholung, 32,00 auf 43,26 EUR, alter Grundriss und IDs");  // ↳ Gibt "OK Dorfbestand · Markt0209… aus
         var models=new HashSet<int>();  // ↳ Initialisiert models mit ein neues Objekt vom Typ HashSet<int>
         var plots=new HashSet<int>();  // ↳ Initialisiert plots mit ein neues Objekt vom Typ HashSet<int>
+        var layouts=new HashSet<(int Turn,int Shift)>();  // ↳ Prüft die Kombination der Lagen und Richtungen statt nur ihre Einzelwerte.
+        var sizes=new HashSet<int>();var turns=new HashSet<int>();var shifts=new HashSet<int>();  // ↳ Erfasst das Marktviertel unabhängig von den alten Ortsgebäuden.
         var orientations=new HashSet<int>();  // ↳ Initialisiert orientations mit ein neues Objekt vom Typ HashSet<int>
         for(uint seed=1;seed<=128;seed++){  // ↳ Wiederholt den Schritt, solange seed<=128
-            var v=Valley.Create(seed);  // ↳ Initialisiert v mit Valley.Create(seed)
+            var v=Valley.Create(seed);
+            Check(v.S.MarketShift==null&&v.Hall.Shift==0,"Versatz im bisherigen Hof");  // ↳ Früheren Höfen darf kein neuer Marktort zugewiesen werden.
+            CheckStreets(v);  // ↳ Prüft die Wege auch für die unveränderte Marktposition.
+            var fresh=Valley.NewFarm(seed);var hall=fresh.Hall;  // ↳ Erzeugt denselben Startwert über den neuen Spielstart.
+            sizes.Add(fresh.QuarterSize);turns.Add(hall.Turn);  // ↳ Zählt verschiedene Startgrößen und Straßenrichtungen.
+            CheckStreets(fresh);  // ↳ Prüft alle Verbindungen bis zu den verschobenen Marktstraßen.
+            Check(fresh.S.VillageEdition==2&&fresh.S.MarketShift==hall.Shift&&hall.Turn==v.Hall.Turn&&  // ↳ Prüft die gespeicherte Ortslage auch ohne Verschiebung.
+                hall.Checkout==v.Hall.World(46,4+hall.Shift)&&hall.Local(hall.Checkout)==new Cell(46,4),"Kassenposition "+seed);  // ↳ Rechnet mit den alten Achsen unabhängig von der neuen Umkehrung.
+            var path=fresh.Map.Find(fresh.Home.Door,hall.Checkout);  // ↳ Verwendet die echte Navigation vom Hof bis in die Halle.
+            Check(path!=null&&path.Any(c=>hall.Local(c) is {X:43,Z:1 or 2})&&path.All(fresh.Map.Free)&&  // ↳ Der Weg führt durch die Eingangstür.
+                path.Zip(path.Skip(1),fresh.Map.Edge).All(edge=>edge),"Zugang zum Fachmarkt "+seed);  // ↳ Prüft auch die Übergänge am Rand des Viertels.
+            shifts.Add(hall.Shift);  // ↳ Erfasst jeden Abstand des Fachmarkts vom alten Standort.
+            if(layouts.Add((hall.Turn,hall.Shift))){  // ↳ Lädt jede Kombination aus Drehung und Verschiebung einmal neu.
+                var loaded=Reload(fresh);  // ↳ Stellt Markt und Wohnplätze aus dem echten Spielstand wieder her.
+                Check(loaded.Hall.Shift==hall.Shift&&loaded.Hall.Checkout==hall.Checkout&&loaded.QuarterHomes().SequenceEqual(fresh.QuarterHomes())&&  // ↳ Vergleicht Kasse und Gebäude mit ihrer Lage vor dem Laden.
+                    loaded.Map.Find(loaded.Home.Door,hall.Checkout)!.SequenceEqual(path!),"Veränderter Marktweg nach Laden "+seed);  // ↳ Prüft den Zugang erneut im geladenen Wegenetz.
+            }
             var houses=v.S.Sites.Where(b=>b.Kind is "hut" or "house" or "inn").ToArray();  // ↳ Initialisiert houses mit ein Array aus v.S.Sites.Where(b=>b.Kind is "hut" or…
             var looks=houses.Select(v.AddressOf).ToArray();  // ↳ Initialisiert looks mit ein Array aus houses.Select(v.AddressOf)
             Check(looks.Length==5&&looks.DistinctBy(x=>x.Form).Count()==5&&looks.DistinctBy(x=>x.Street).Count()==5,"Hausmix");  // ↳ Prüft „Hausmix“
@@ -70,6 +142,17 @@ static class VillageTests  // ↳ Definiert die Klasse VillageTests
                 Check(houses.Select(copy.AddressOf).SequenceEqual(looks),"Beständigkeit");  // ↳ Prüft „Beständigkeit“
             }  // ↳ Ende von Bedingung seed%8==0
         }  // ↳ Ende von Zählschleife
+        Check(layouts.Count==20&&shifts.SetEquals([-8,-4,0,4,8])&&sizes.SetEquals([3,6,9])&&turns.Count==4,"Größen und Richtungen des Marktviertels");  // ↳ Prüft die vollständige Streuung der 128 Startorte.
+        Console.WriteLine($"OK Wohnviertel · 128 Orte, {layouts.Count} Kombinationen aus {shifts.Count} Marktlagen und {turns.Count} Drehungen, {sizes.Min()} bis {sizes.Max()} Wohnhäuser und zusammenhängende Wege zum Markt");  // ↳ Meldet die gemessenen Grenzen.
+        static void RejectTown(Valley town){  // ↳ Fordert eine Ablehnung bei widersprüchlichen Standortdaten.
+            try{ValleyStore.Encode(town);Check(false,"Falsche Marktlage akzeptiert");}  // ↳ Wertet nur eine echte Ablehnung des Spielstands als Erfolg.
+            catch(InvalidDataException){}
+        }
+        var changed=Valley.NewFarm(88);changed.S.MarketShift=null;RejectTown(changed);  // ↳ Ein neuer Hof braucht eine ausdrücklich gespeicherte Marktlage.
+        changed.S.MarketShift=3;RejectTown(changed);  // ↳ Die Marktlage darf keinen Zwischenwert haben.
+        changed.S.MarketShift=0;changed.S.VillageEdition=3;RejectTown(changed);  // ↳ Unbekannte Ortsversionen bleiben gesperrt.
+        var prior=Valley.Create(88);prior.S.MarketShift=0;RejectTown(prior);  // ↳ Auch eine ausdrückliche Null gehört nicht in eine alte Welt.
+        old.S.MarketShift=0;RejectTown(old);  // ↳ Schützt das erste Ortsformat ebenso wie die spätere Gemeinde.
         var invalid=Valley.Create(88);  // ↳ Initialisiert invalid mit Valley.Create(88)
         invalid.S.VillageEdition=2;  // ↳ Setzt invalid.S.VillageEdition auf 2
         try{ValleyStore.Encode(invalid);Check(false,"Nicht unterstützte Ortsversion akzeptiert");}  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung

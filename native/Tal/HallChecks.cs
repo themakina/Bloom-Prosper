@@ -116,6 +116,42 @@ public partial class Main  // ↳ Definiert die Klasse Main
         return count;
     }
 
+    IEnumerable<int> QuarterSceneChecks(){  // ↳ Prüft die Ausweisung im Kartenmenü und die zugehörigen Modelle in derselben Spielwelt.
+        phase="Wohnviertel und Marktbesucher";  // ↳ Prüft die neue Ortslage abseits der bisherigen Achsen.
+        var village=Enumerable.Range(1,128).Select(i=>Valley.NewFarm((uint)i)).First(v=>v.Hall.Shift!=0);  // ↳ Verwendet den ersten tatsächlich versetzten Fachmarkt.
+        LoadWorld(village);Open("");yield return 0;  // ↳ Startet ohne frühere Marktbesucher oder geänderte Baugrenzen.
+        foreach(var f in MarketMapChecks())yield return f;  // ↳ Kontrolliert die Ortslage auf der Karte vor der Ausweisung.
+        var homes=V.QuarterHomes().ToArray();var sites=V.S.Sites.Select(s=>s.Id).ToArray();  // ↳ Merkt sich Wohnadressen und alle echten Grundstücksobjekte.
+        int next=V.F.Next;decimal cash=V.F.Money;V.F.Minutes=420;  // ↳ Um sieben Uhr ist die zweite Person auf dem Weg zum Regal.
+        Hit("Karte");yield return 0;Hit("Ortsentwicklung");yield return 0;  // ↳ Öffnet die Ausweisung über die Karte.
+        Must(Panel=="settlement"&&V.Settlement().Zoned==Valley.HomeLimit,"Ausgangslage der Ausweisung");  // ↳ Prüft Menü und verfügbare Plätze.
+        Hit("Wohnplätze sperren");yield return 0;  // ↳ Schlägt den heutigen Bestand als Obergrenze vor.
+        Must(V.Settlement().Zoned==Valley.HomeLimit,"Baustopp ohne Bestätigung");  // ↳ Die Vorschau darf den Ortsplan noch nicht verändern.
+        Hit("Ausweisung bestätigen");yield return 0;Hit("Ganzes Viertel");yield return 0;  // ↳ Bestätigt den Baustopp und plant die erneute Freigabe.
+        Must(V.Settlement().Zoned==homes.Length,"Baugrenze vor erneuter Freigabe");  // ↳ Nur die erste Bestätigung gilt bereits.
+        Hit("Ausweisung bestätigen");yield return 0;Hit("Ortsbewohner");yield return 0;  // ↳ Wechselt von der bestätigten Planung zum einzelnen Haus.
+        Hit("Haus zeigen");yield return 0;World.Camera(V,0,true);World.Display(V,0,true);  // ↳ Richtet die Spielkamera mit dem echten Bedienelement aus.
+        var till=World.Centre.ToLocal(WorldView.Grid(V.Hall.Checkout));  // ↳ Rechnet die Kasse mit der tatsächlichen Modelltransformation zurück.
+        Must(Math.Abs(till.X-46.5f)<.001f&&Math.Abs(till.Z-4.5f)<.001f,"Verschobene Kasse im Marktmodell");  // ↳ Der Ortswechsel verschiebt das ganze Gebäude mit dem Kassenplatz.
+        var block=World.GetNode<Node3D>("Wohnviertel");int builds=World.QuarterBuilds;  // ↳ Prüft die aufgebauten Häuser direkt im Szenenbaum.
+        Must(World.QuarterHouses==homes.Length&&builds>0&&block.GetNode<MeshInstance3D>("Straßen").Mesh!=null,"Häuser und Straßen");  // ↳ Erwartet begehbare Straßen als sichtbares Modell.
+        foreach(var home in homes){  // ↳ Gleicht jede einzelne Hausnummer mit dem erzeugten Haus ab.
+            var house=block.GetNode<MeshInstance3D>($"Wohnhaus {home.Index+1}");  // ↳ Nutzt die stabile Zuordnung zum Wohnplatz.
+            Must(house.Mesh!=null&&house.IsVisibleInTree()&&house.GlobalPosition.DistanceTo(WorldView.Locate(home.Site))<.001f,"Wohnhaus "+home.Name);  // ↳ Prüft Modell und Position auch nach Drehung des Viertels.
+        }
+        Hit("Nächste Person");yield return 0;Hit("Standort zeigen");yield return 0;  // ↳ Folgt der zweiten Person in die Halle.
+        World.Camera(V,0,true);World.Display(V,0,true);var walk=V.QuarterWalks().Single(w=>w.Home==1);  // ↳ Liest die aktuelle Position unabhängig von der Darstellung.
+        var point=new Vector3(walk.At.X,.014f,walk.At.Y);  // ↳ Der Fußpunkt liegt knapp über dem Hallenboden.
+        Must(walk.Walking&&V.Hall.Indoors(new Cell(Mathf.FloorToInt(point.X),Mathf.FloorToInt(point.Z)))&&World.QuarterCount>0&&  // ↳ Erwartet einen sichtbaren Marktbummel im Innenraum.
+            World.QuarterPerson(walk.Home) is {} person&&person.IsVisibleInTree()&&person.Position.DistanceTo(point)<.002f&&  // ↳ Verhindert eine bloße Zählerprüfung oder die Verwechslung mit einem Stammkunden.
+            person.Basis.Z.Dot(new Vector3(walk.Facing.X,0,walk.Facing.Y))>.999f&&World.Centre.TillSignal=="FREI","Marktbummel ohne Kassenbelegung");  // ↳ Prüft die Laufrichtung und die freie Kasse.
+        KeyPress(Key.Escape);yield return 0;  // ↳ Schließt das Fenster ohne weiteren Auftrag.
+        Must(Panel==""&&V.Settlement().Zoned==Valley.HomeLimit&&!V.Busy&&V.F.Next==next&&V.F.Money==cash&&  // ↳ Die Ausweisung kauft keine Gebäude.
+            V.QuarterHomes().SequenceEqual(homes)&&V.S.Sites.Select(s=>s.Id).SequenceEqual(sites),"Ausweisung ohne Umbau am Hof");  // ↳ Weder Wohnplätze noch Grundstücke ändern sich vor dem Tagesabschluss.
+        V.F.Minutes=1439;World.Display(V,0,true);  // ↳ Behält die Kamera am Markt und prüft den letzten Tagesabschnitt.
+        Must(World.QuarterCount==0&&World.Centre.Aperture<.05f&&World.QuarterBuilds==builds,"Nachtruhe ohne Neuaufbau");  // ↳ Die Besucher verschwinden und die Wohnhäuser bleiben bestehen.
+        GD.Print("OK FACHMARKTLEBEN · Baugrenze, Wohnhäuser, Standort und Blickrichtung beim Marktbummel, freie und besuchte Kasse, Scan und Nachtruhe");  // ↳ Meldet die gemeinsame Probe nach dem echten Einkauf.
+    }
     IEnumerable<int> HallChecks(){  // ↳ Definiert HallChecks mit Rückgabetyp IEnumerable<int>
         phase="Wegweiser";  // ↳ Setzt phase auf "Wegweiser"
         LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
@@ -127,7 +163,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var axis=WeatherView.DistrictAxis(V.Hall.Turn);  // ↳ Initialisiert axis mit WeatherView.DistrictAxis(V.Hall.Turn)
         var spot=V.Hall.Checkout;  // ↳ Initialisiert spot mit V.Hall.Checkout
         var point=new Vector2(spot.X+.5f,spot.Z+.5f);  // ↳ Initialisiert point mit ein neues Objekt vom Typ Vector2
-        Must(point.Dot(axis)==46.5f&&point.Dot(new Vector2(-axis.Y,axis.X))==4.5f,"Marktdach über Kasse und Regalen");  // ↳ Prüft „Marktdach über Kasse und Regalen“
+        Must(point.Dot(axis)==46.5f&&point.Dot(new Vector2(-axis.Y,axis.X))==4.5f+V.Hall.Shift,"Marktdach über Kasse und Regalen");  // ↳ Prüft „Marktdach über Kasse und Regalen“
         Must(CentreView.InAisle(new(55,2,2),new(55,0,-1))&&  // ↳ Prüft „Regalblick unter der Decke, von oben und vor der Lagerwand“
             !CentreView.InAisle(new(55,6,2),new(55,0,-1))&&  // ↳ Ergänzt die Argumente von Must
             !CentreView.InAisle(new(55,2,9),new(55,0,6)),"Regalblick unter der Decke, von oben und vor der Lagerwand");  // ↳ Ergänzt die Argumente von Must
@@ -316,6 +352,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Must(V.Notices[0] is {Kind:BulletinKind.Market} queued&&queued.Text==V.Message,"Wartemeldung im Marktpostfach");  // ↳ Prüft „Wartemeldung im Marktpostfach“
             // The trolley waits beside the line, on free floor and clear of the customer ahead.
             World.Display(V,0,true);  // ↳ Ruft World.Display auf
+            Must(V.GuestOf(who) is {Paying:true,Served:>0,Basket.Count:>0}&&World.Centre.TillSignal=="SCAN","Kassenscan vor dem wartenden Hof");  // ↳ Prüft den Scan bei echter Bedienung mit Ware.
             var trolley=World.Centre.TrolleyAt;  // ↳ Initialisiert trolley mit World.Centre.TrolleyAt
             Must(V.Map.Free(new(Mathf.FloorToInt(trolley.X),Mathf.FloorToInt(trolley.Z)))&&  // ↳ Prüft „Einkaufswagen neben der Schlange“
                 new Vector2(trolley.X,trolley.Z).DistanceTo(new((float)guest.X,(float)guest.Z))>.95f&&  // ↳ Verknüpft die Teilausdrücke mit >
@@ -341,13 +378,16 @@ public partial class Main  // ↳ Definiert die Klasse Main
             bool AtDoor()=>hall.Local(guest.At) is {X:43,Z:1 or 2};  // ↳ Definiert die lokale Funktion AtDoor
             for(int i=0;i<2000&&!AtDoor();i++)V.Advance(.05);  // ↳ Wiederholt den Schritt, solange i<2000&&!AtDoor()
             World.Display(V,0,true);yield return 0;  // ↳ Ruft World.Display auf
+            Must(World.Centre.TillSignal=="BESUCH","Kassenbesuch nach dem Bezahlen");  // ↳ Die Figur bleibt an der Kasse, der Scan ist beendet.
             Must(AtDoor()&&V.Player.At==hall.Checkout&&World.Centre.Aperture>.95f&&World.Actor(guest).DrawnUnits==1&&  // ↳ Prüft „Schiebetür öffnet für den Dorfkunden“
                 V.Whereabouts(guest)=="Mit Einkauf heim","Schiebetür öffnet für den Dorfkunden");  // ↳ Verknüpft die Teilausdrücke mit ==
             for(int i=0;i<6000&&V.GuestOf(who)!=null;i++)V.Advance(.05);  // ↳ Wiederholt den Schritt, solange i<6000&&V.GuestOf(who)!=null
             World.Display(V,0,true);  // ↳ Ruft World.Display auf
-            Must(V.Indoors(guest)&&!World.Outdoors(who)&&V.HallGuests.Count==0&&World.Centre.Aperture<.05f,"Dorfkunde mit Einkauf zu Hause");  // ↳ Prüft „Dorfkunde mit Einkauf zu Hause“
+            bool entering=V.QuarterWalks().Any(w=>World.Centre.AtEntrance(new(w.At.X,.014f,w.At.Y)));  // ↳ Ein anderer Spaziergänger kann die Schiebetür weiterhin offen halten.
+            Must(V.Indoors(guest)&&!World.Outdoors(who)&&V.HallGuests.Count==0&&(entering?World.Centre.Aperture>.95f:World.Centre.Aperture<.05f),"Dorfkunde mit Einkauf zu Hause");  // ↳ Prüft „Dorfkunde mit Einkauf zu Hause“
         }  // ↳ Ende von HallChecks
         GD.Print("OK KASSE 3D · Schiebetür für Dorfkunden, Korb mit Packung, Kunde an der Kasse, Anstellen, Platz in der Schlange, Wagen neben der Reihe, Verlassen, Laden in der Schlange, Aufrücken und Bezahlen");  // ↳ Gibt "OK KASSE 3D · Schiebetür für… aus
+        foreach(int frame in QuarterSceneChecks())yield return frame;  // ↳ Ergänzt die echte Warteschlange um Besucher ohne eigenen Kauf.
         phase="Lieferplan und Lieferzeiten";  // ↳ Setzt phase auf "Lieferplan und Lieferzeiten"
         {  // ↳ Beginn von HallChecks
             // Summer, three days before the building supplier runs short.

@@ -61,7 +61,10 @@ internal partial class CentreView:Node3D  // ↳ Definiert die Klasse CentreView
     }  // ↳ Ende von Board
     internal void Build(Valley v){  // ↳ Definiert die Aktion Build
         var hall=v.Hall;  // ↳ Initialisiert hall mit v.Hall
-        RenderingServer.GlobalShaderParameterSet("bp_district",WeatherView.DistrictAxis(hall.Turn));  // ↳ Ruft RenderingServer.GlobalShaderParameterSet auf
+        var axis=WeatherView.DistrictAxis(hall.Turn);  // ↳ Die lokale Z-Achse steht senkrecht zur Fassadenachse.
+        RenderingServer.GlobalShaderParameterSet("bp_district",axis);  // ↳ Richtet die Dachprüfung auf die Drehung der Halle aus.
+        RenderingServer.GlobalShaderParameterSet("bp_district_shift",(float)hall.Shift);  // ↳ Auch ein geladener Hof ohne Versatz setzt die vorherige Dachlage zurück.
+        Position=new Vector3(-axis.Y,0,axis.X)*hall.Shift;  // ↳ Verschiebt alle lokalen Regale, Türen und Zielmarken genau einmal.
         Name="Gartenforum";Rotation=new(0,-hall.Turn*Mathf.Pi*.5f,0);  // ↳ Setzt Name auf "Gartenforum"
         MeshInstance3D Part(string key)=>new(){Name=key,Mesh=Architecture.CentreMesh(key,hall)};  // ↳ Definiert die lokale Funktion Part
         AddChild(Part("base"));AddChild(shell);AddChild(fixtures);  // ↳ Hängt Part("base") in den Szenenbaum ein
@@ -82,7 +85,9 @@ internal partial class CentreView:Node3D  // ↳ Definiert die Klasse CentreView
         Board(shell,"W E I T E N T A L    /    G A R T E N   +   B A U",new(43.14f,4.14f,-1.62f),.47f,true);  // ↳ Ruft Board auf
         Board(shell,"AUSGABE   01",new(43.14f,4.14f,9.34f),.37f,true);  // ↳ Ruft Board auf
         Board(this,"EINGANG",new(43.37f,2.77f,2),.193f);  // ↳ Ruft Board auf
-        Board(fixtures,"KASSE",new(45.46f,1.77f,4.7f),.209f);  // ↳ Ruft Board auf
+        tillSign=Board(fixtures,"KASSE",new(45.46f,1.77f,4.7f),.185f);  // ↳ Status auch von der Eingangsseite aus lesbar machen
+        tillScreen=Board(fixtures,"",new(45.36f,1.29f,4.6f),.065f,true);  // ↳ Schrift knapp vor der Monitorfläche
+        tillScreen.Rotation=new(0,Mathf.Pi*.5f,0);tillScreen.VisibilityRangeEnd=10;  // ↳ Bildschirm zum Kassenplatz ausrichten
         Board(fixtures,"WAGEN",new(44.51f,1.44f,-.5f),.196f);  // ↳ Ruft Board auf
         release=Board(this,"ABHOLUNG",new(42.97f,2.49f,9.45f),.205f);  // ↳ Setzt release auf Board(this,"ABHOLUNG",new(42.97f,2.49f,9…
         var glass=Architecture.CentreMesh("door",hall);  // ↳ Initialisiert glass mit Architecture.CentreMesh("door",hall)
@@ -239,7 +244,24 @@ internal partial class CentreView:Node3D  // ↳ Definiert die Klasse CentreView
         camera.X is >43.8f and <61.24f&&camera.Z is >-11.27f and <7.18f&&camera.Y<3.86f&&  // ↳ Verknüpft die Teilausdrücke mit &&
         target.X is >43.56f and <61.46f&&target.Z is >-11.38f and <7.28f;  // ↳ Ergänzt die Deklaration von InAisle
 
-    internal void ShowHall(Valley v,Vector3 eye,Vector3 aim,float light,float dt,Person actor){  // ↳ Definiert die Aktion ShowHall
+    Label3D tillScreen=null!,tillSign=null!;  // ↳ Ein Display für die Nähe und ein Schild für die Übersicht
+    internal string TillSignal {get;private set;}="";  // ↳ Letzter angezeigter Zustand für die Spielprobe
+    void ShowTill(Valley v){  // ↳ Eine Anzeige ohne eigene Warteschlange oder Buchungen
+        var line=v.TillLine;  // ↳ Ausschließlich echte Kunden des Fachmarkts berücksichtigen
+        bool scan=line.Count>0&&line[0]!=0&&v.GuestOf(line[0]) is {Paying:true,Served:>0,Basket.Count:>0}&&  // ↳ Erst während der Bedienung eines gefüllten Korbs
+            v.S.People[line[0]] is {Next:null,Jobs.Count:0} guest&&guest.At==v.TillSpot(0);  // ↳ Auch bei versetzter Schlange am richtigen Platz
+        bool visit=line.Count>0||v.Player.At==v.Hall.Checkout&&v.Player.Next==null&&v.Player.Jobs.Count==0;  // ↳ Anwesenheit am Schalter belegt noch keinen Verkauf
+        string signal=scan?"SCAN":visit?"BESUCH":"FREI";  // ↳ Besuch und aktiven Scan eindeutig unterscheiden
+        if(TillSignal==signal)return;  // ↳ Nur beim Wechsel neue Schriftgeometrie aufbauen
+        TillSignal=signal;tillScreen.Text=signal;tillSign.Text="KASSE · "+signal;  // ↳ Beide Betrachtungsrichtungen aktuell halten
+        tillScreen.Modulate=tillSign.Modulate=new Color(scan?"ffcf70":visit?"fffbec":"9bf6c4");  // ↳ Der Text selbst bleibt ohne Farberkennung verständlich
+    }  // ↳ Ende der Kassenanzeige
+
+    internal bool AtEntrance(Vector3 world){  // ↳ Einheitlicher Türsensor für Hof und Viertel
+        var p=ToLocal(world);  // ↳ Hallendrehung bei allen Personen berücksichtigen
+        return Math.Abs(p.X-43.5f)<2.57f&&Math.Abs(p.Z-2)<1.76f;  // ↳ Reichweite vor beiden Türflügeln
+    }  // ↳ Ende der Eingangserkennung
+    internal void ShowHall(Valley v,Vector3 eye,Vector3 aim,float light,float dt,Person actor,bool walkers,bool paused){  // ↳ Definiert die Aktion ShowHall
         if(revision!=v.Revision)Sync(v);  // ↳ Ruft Sync mit v auf, falls revision!=v.Revision
         var target=ToLocal(aim);var camera=ToLocal(eye);  // ↳ Initialisiert target mit ToLocal(aim)
         bool interior=target.X is >42.4f and <62.2f&&target.Z>v.Hall.LimitZ&&target.Z<12;  // ↳ Initialisiert interior mit target.X is >42.4f and <62.2f&&target.Z>v…
@@ -250,14 +272,14 @@ internal partial class CentreView:Node3D  // ↳ Definiert die Klasse CentreView
         fixtures.Visible=!shell.Visible||target.Z<=-12&&target.Z>=v.Hall.LimitZ-1||camera.DistanceSquaredTo(new(52,1,0))<34*34;  // ↳ Setzt fixtures.Visible auf !shell.Visible||target.Z<=-12&&target.Z>=v…
         Signs(v,camera,target);  // ↳ Ruft Signs auf
         foreach(var lamp in lamps)lamp.LightEnergy=indoors?1.07f+.33f*(1-light):.31f+.99f*(1-light);  // ↳ Verarbeitet jedes lamp aus lamps
-        bool sliding=false;  // ↳ Initialisiert sliding mit false
+        ShowTill(v);  // ↳ Die Bedienzeit ändert sich auch ohne Bestandsänderung
+        bool sliding=walkers;  // ↳ Auch Passanten vor der Schiebetür lösen den Sensor aus
         // The glass doors open for the farm and for every customer from the village.
         for(int i=0;i<v.S.People.Count;i++){  // ↳ Wiederholt den Schritt, solange i<v.S.People.Count
             var a=v.S.People[i];if(i==1&&!v.HelperPresent||i>=2&&v.Indoors(a))continue;  // ↳ Initialisiert a mit v.S.People[i]
-            Vector3 p=ToLocal(WorldView.Locate(a));  // ↳ Initialisiert p mit ToLocal(WorldView.Locate(a))
-            if(Math.Abs(p.X-43.5f)<2.57f&&Math.Abs(p.Z-2)<1.76f)sliding=true;  // ↳ Setzt sliding auf true, falls Math.Abs(p.X-43.5f)<2.57f&&Math.Abs(p…
+            if(AtEntrance(WorldView.Locate(a)))sliding=true;  // ↳ Derselbe Sensor für die handelnden Personen
         }  // ↳ Ende von Zählschleife
-        Aperture=Mathf.MoveToward(Aperture,sliding?1:0,dt==0?1:dt*2.18f);  // ↳ Setzt Aperture auf Mathf.MoveToward(Aperture,sliding?1:0,dt=…
+        if(!paused||dt==0)Aperture=Mathf.MoveToward(Aperture,sliding?1:0,dt==0?1:dt*2.18f);  // ↳ Bewegung in der Pause einfrieren, bei direktem Szenenwechsel sofort einrichten
         float travel=Mathf.SmoothStep(0,1,Aperture);  // ↳ Initialisiert travel mit Mathf.SmoothStep(0,1,Aperture)
         for(int i=0;i<2;i++)doors[i].Position=new(43.5f,0,2+(i==0?-1:1)*(.5f+.958f*travel));  // ↳ Wiederholt den Schritt, solange i<2
         bool ready=Packages>0||v.PendingPurchase is {InHall:true,Carrier:>=0} o&&v.S.People[o.Carrier].At==v.Hall.Dock;  // ↳ Initialisiert ready mit Packages>0||v.PendingPurchase is…
