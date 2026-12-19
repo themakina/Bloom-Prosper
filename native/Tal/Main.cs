@@ -35,17 +35,41 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
     internal readonly string[] SlotNames = new string[4];  // ↳ Initialisiert SlotNames mit new string[4]
     internal readonly bool[] UsedSlots = new bool[4], Copies = new bool[4];  // ↳ Legt UsedSlots, Copies vom Typ bool[] an
 
+    readonly ValleyStore.SlotPreview?[] shownSlots = new ValleyStore.SlotPreview?[4];  // ↳ Verknüpft jede Profilzeile mit den angezeigten Dateien.
+    ValleyStore.SlotPreview? pendingDeletion;  // ↳ Die offene Rückfrage behält ihre eigene Vorschau auch bei F5.
+
+    internal string? DeletionBlock(int slot) => shownSlots[slot] is not {} preview  // ↳ Für eine Löschung müssen beide Dateien prüfbar sein.
+        ? "Platz gerade nicht prüfbar. Öffne die Spielstände erneut."  // ↳ Eine fremde Schreibsperre darf nicht zum Löschen führen.
+        : loaded && slot==Slot && !preview.MatchesLoaded  // ↳ Der aktive Hof zeigt die laufende Sitzung, keine fremde Neuanlage.
+            ? "Dieser Platz wurde geändert. Sichere deinen Hof auf einem freien Platz oder lade den neuen Stand." : null;  // ↳ Zeigt den nächsten sicheren Schritt.
+
+    internal void RequestDeletion(int slot)  // ↳ Merkt den Stand der Profilzeile vor der Rückfrage.
+    {  // ↳ Keine erneute Vorschau nach dem Klick.
+        if (DeletionBlock(slot) is {} block) { Tell(block); return; }  // ↳ Verwirft unzulässige Eingaben.
+        pendingDeletion=shownSlots[slot]; PendingSlot=slot; RemovePrompt=true;  // ↳ Bindet Nummer und Kennungen gemeinsam.
+    }  // ↳ Erst die nächste Bestätigung darf löschen.
+
     void RefreshSlots()  // ↳ Definiert die Aktion RefreshSlots
     {  // ↳ Beginn von RefreshSlots
         for (int i=1; i<=3; i++)  // ↳ Wiederholt den Schritt, solange i<=3
         {  // ↳ Beginn von Zählschleife
+            shownSlots[i]=null;  // ↳ Verwirft auch bei einem Lesefehler die frühere Löschfreigabe.
             UsedSlots[i]=Store.Exists(i);  // ↳ Setzt UsedSlots[i] auf Store.Exists(i)
             Copies[i]=Store.HasBackup(i);  // ↳ Setzt Copies[i] auf Store.HasBackup(i)
             SlotNames[i]="Freier Platz";  // ↳ Setzt SlotNames[i] auf "Freier Platz"
             if (!UsedSlots[i]) continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !UsedSlots[i]
             try  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
             {  // ↳ Beginn von geschützter Abschnitt
-                var info=Store.Inspect(i, false);  // ↳ Initialisiert info mit Store.Inspect(i, false)
+                var preview=Store.PreviewSlot(i);  // ↳ Liest Profil und Sicherungskennung unter derselben Sperre.
+                Copies[i]=preview.Backup!=null;  // ↳ Zeigt nur die geprüfte Sicherung an.
+                UsedSlots[i]=preview.Primary!=null||Copies[i];  // ↳ Erkennt eine zwischenzeitliche Löschung.
+                if (!UsedSlots[i]) continue;  // ↳ Keine Rückfrage zu einem leeren Platz.
+                shownSlots[i]=preview;  // ↳ Erlaubt auch das bewusste Entfernen defekter Dateien.
+                if (preview.Main is not {} info)  // ↳ Die Sicherung bleibt über ihre eigene Vorschau erreichbar.
+                {  // ↳ Zeigt den Unterschied zwischen einer Sicherung und ganz unlesbaren Daten.
+                    SlotNames[i]=Copies[i]?"Hauptdatei nicht lesbar · Sicherung prüfen":"Nicht lesbar";  // ↳ Dateistand ist trotzdem bekannt.
+                    continue;  // ↳ Es gibt keinen Namen aus der Hauptdatei.
+                }  // ↳ Ende der beschädigten Hauptdatei.
                 SlotNames[i]=$"{info.Name}   ·   Tag {info.Day}   ·   {Euro.Show(info.Cash)}";  // ↳ Setzt SlotNames[i] auf $"{info.Name} · Tag {info.Day} · {Euro…
             }  // ↳ Ende von geschützter Abschnitt
             catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException)  // ↳ Behandelt Exception
@@ -74,6 +98,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             else  // ↳ Führt den Alternativzweig aus
             {  // ↳ Beginn von Alternativzweig
                 if (!loaded) return;  // ↳ Beendet den Aufruf, falls !loaded
+                V.FlushNotes();  // ↳ Übernimmt offene Leseliste und Nachrichten vor dem ersten Speichern der Kopie.
                 Store.Create(target,V);  // ↳ Ruft Store.Create auf
                 Slot=target;  // ↳ Setzt Slot auf target
                 dirty=false;sinceSave=0;Preferences();  // ↳ Setzt dirty auf false
@@ -186,6 +211,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
     internal void Open(string which){  // ↳ Definiert die Aktion Open
         Ui.CloseStain();  // ↳ Auch bei direktem Wechsel zu einem anderen Inspektor verwirft der Hof die Vorschau.
         GardenPreview=false;BackupPreview=null;  // ↳ Setzt GardenPreview auf false
+        pendingDeletion=null;  // ↳ Abbruch und Fensterwechsel verwerfen die Löschfreigabe.
         if(which=="profiles") RefreshSlots();  // ↳ Ruft RefreshSlots auf, falls which=="profiles"
         if(which!="")WakeTime=0;  // ↳ Setzt WakeTime auf 0, falls which!=""
         if(Panel=="camera"&&which!=Panel){Preferences();PersistDesk();}  // ↳ Führt den Zweig aus, wenn Panel=="camera"&&which!=Panel
@@ -269,9 +295,11 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         }catch(Exception e){Tell("Laden fehlgeschlagen. "+e.Message);}  // ↳ Ende von geschützter Abschnitt
     }  // ↳ Ende von Load
     internal void DeleteSlot(){  // ↳ Definiert die Aktion DeleteSlot
-        int k=PendingSlot;  // ↳ Initialisiert k mit PendingSlot
-        try{  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
-            Store.Delete(k);RemovePrompt=false;  // ↳ Ruft Store.Delete mit k auf
+        if(Panel!="profiles"||!RemovePrompt||pendingDeletion is not {} preview||PendingSlot!=preview.Slot)return;  // ↳ Verlangt die passende offene Rückfrage.
+        int k=preview.Slot;  // ↳ Nutzt nur den bestätigten Platz.
+        pendingDeletion=null;RemovePrompt=false;  // ↳ Die Freigabe gilt auch im Fehlerfall nur einmal.
+        try{  // ↳ Der Speicher prüft die Kennungen unter der Platzsperre.
+            Store.Delete(preview);  // ↳ Erst nach Erfolg darf die Sitzung wechseln.
             if(k==Slot){  // ↳ Führt den Zweig aus, wenn k==Slot
                 loaded=false;  // ↳ Setzt loaded auf false
                 int next=Enumerable.Range(1,3).FirstOrDefault(s=>Store.Exists(s));  // ↳ Initialisiert next mit den ersten Treffer oder den Standardwert aus Enumerable.Range(1,3)
@@ -279,7 +307,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             }  // ↳ Ende von Bedingung k==Slot
             if(Panel=="profiles")RefreshSlots();  // ↳ Ruft RefreshSlots auf, falls Panel=="profiles"
             Tell($"Spielstand {k} und Sicherung gelöscht.");  // ↳ Ruft Tell auf
-        }catch(Exception e){Tell("Löschen fehlgeschlagen. "+e.Message);}  // ↳ Ende von geschützter Abschnitt
+        }catch(Exception e){Open("profiles");Tell("Löschen fehlgeschlagen. "+e.Message);}  // ↳ Ende von geschützter Abschnitt
     }  // ↳ Ende von DeleteSlot
     internal bool MustChoose=>!loaded;  // ↳ MustChoose liefert !loaded
     bool leaving;  // ↳ Legt leaving vom Typ bool an

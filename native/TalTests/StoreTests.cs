@@ -139,7 +139,7 @@ public static class StoreTests  // ↳ Definiert die Klasse StoreTests
             InvalidSlot(() => store.Exists(-1));  // ↳ Ruft InvalidSlot mit () => store.Exists(-1) auf
             InvalidSlot(() => store.Save(4, g));  // ↳ Ruft InvalidSlot mit () => store.Save(4, g) auf
             InvalidSlot(() => store.Load(0));  // ↳ Ruft InvalidSlot mit () => store.Load(0) auf
-            InvalidSlot(() => store.Delete(9));  // ↳ Ruft InvalidSlot mit () => store.Delete(9) auf
+            InvalidSlot(() => store.Delete(store.PreviewSlot(9)));  // ↳ Ruft InvalidSlot mit () => store.Delete(store.PreviewSlot(9)) auf
             for (int slot = 1; slot <= 3; slot++) store.Save(slot, g);  // ↳ Wiederholt den Schritt, solange slot <= 3
             string file = Path.Combine(root, "Tal-1.bloomtal");  // ↳ Initialisiert file mit Path.Combine(root, "Tal-1.bloomtal")
             byte[] expected = File.ReadAllBytes(file);  // ↳ Initialisiert expected mit File.ReadAllBytes(file)
@@ -156,10 +156,10 @@ public static class StoreTests  // ↳ Definiert die Klasse StoreTests
             File.WriteAllBytes(file + ".bak", broken);  // ↳ Ruft File.WriteAllBytes auf
             Reject(() => store.Load(1));  // ↳ Ruft Reject mit () => store.Load(1) auf
             Reject(() => store.Save(1, g));  // ↳ Ruft Reject mit () => store.Save(1, g) auf
-            store.Delete(1);  // ↳ Ruft store.Delete mit 1 auf
+            store.Delete(store.PreviewSlot(1));  // ↳ Löscht die gerade geprüfte Fassung von Platz 1.
             Check(!store.Exists(1) && !store.Recovered && store.Exists(2) && store.Exists(3), "Nur ein Platz gelöscht");  // ↳ Prüft „Nur ein Platz gelöscht“
-            store.Delete(2);  // ↳ Ruft store.Delete mit 2 auf
-            store.Delete(3);  // ↳ Ruft store.Delete mit 3 auf
+            store.Delete(store.PreviewSlot(2));  // ↳ Löscht die gerade geprüfte Fassung von Platz 2.
+            store.Delete(store.PreviewSlot(3));  // ↳ Löscht die gerade geprüfte Fassung von Platz 3.
             Check(!Directory.EnumerateFiles(root).Any(), "Keine Restdateien");  // ↳ Prüft „Keine Restdateien“
         }  // ↳ Ende von geschützter Abschnitt
         finally { Directory.Delete(root, true); }  // ↳ Führt die Abschlussarbeiten auch im Fehlerfall aus

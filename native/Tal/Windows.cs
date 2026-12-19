@@ -415,7 +415,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 Button(776,y+17,85,48,"Laden",()=>App.RequestLoad(i),i==lead,control:"Laden "+i);  // ↳ Bietet „Laden“ als Aktion an
                 Button(869,y+17,110,48,"Sicherung",()=>App.PreviewBackup(i),  // ↳ Bietet „Sicherung“ als Aktion an
                     blocked:(App.Copies[i])?null:"Für diesen Spielstand ist noch keine Sicherung vorhanden.",size:16,control:"Sicherung "+i);  // ↳ Übergibt (App.Copies[i])?null:"Für diesen…
-                RiskButton(987,y+17,98,48,"Löschen",()=>{App.PendingSlot=i;App.RemovePrompt=true;},control:"Löschen "+i);  // ↳ Ruft RiskButton auf
+                RiskButton(987,y+17,98,48,"Löschen",()=>App.RequestDeletion(i),blocked:App.DeletionBlock(i),control:"Löschen "+i);  // ↳ Ruft RiskButton auf
             }else{  // ↳ Ende von Bedingung exists
                 Button(776,y+17,142,48,"Neues Spiel",()=>App.Personal(true,i),i==lead);  // ↳ Bietet „Neues Spiel“ als Aktion an
                 Button(926,y+17,159,48,"Hier weiterspielen",()=>App.CopyTo(i),  // ↳ Bietet „Hier weiterspielen“ als Aktion an
