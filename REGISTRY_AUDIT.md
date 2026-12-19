@@ -1,17 +1,17 @@
 # Registerprüfung · 1.3.0.0 · 2026-12-18
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...2f2571083c7331b8160c2446cda9fc106fcca7acbafd707183b20c3d08d538e7) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/41cafe9a17fc50dab3c91cf1402a2938e8a44a3f7021bcdfd0153b5e3715bca2) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.3.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...c8ddf0d0eeb451fd7b97974d12e568d3c7b255e83347f0060f5fb4d3792009fd) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/a3eff04598a5414e7178c5efa1909dcdae6923c647fbce9a071164c9d1ddb193) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.3.0.0.tsv)
 
-Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 475 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
+Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 477 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 1.2.0.0 | 1.3.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 7650 |
+| Roslyn-Einträge | 4231 | 7680 |
 | Eigene Unterfunktions-IDs | 168 | 323 |
 | Themen mit eigener Untergliederung | 59 | 73 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 639, neu 3529, nicht zugeordnet 3, verschoben und geändert 11, Überarbeitet 50. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 646, neu 3559, nicht zugeordnet 3, verschoben und geändert 11, Überarbeitet 51. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -19,8 +19,8 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 
 | Typ | Methoden vorher / jetzt | Dateien | Höchster Verzweigungswert vorher / jetzt | Aktuelle Prüfstelle |
 |---|---:|---:|---:|---|
-| Hud | 396 / 774 | 92 | 123 / 169 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
-| Valley | 551 / 1343 | 112 | 95 / 221 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
+| Hud | 396 / 777 | 92 | 123 / 169 | [Tal.Hud.Info()](native/Tal/Planner.cs) |
+| Valley | 551 / 1344 | 112 | 95 / 222 | [Tal.Valley.ValidStaff()](native/TalCore/CrewWork.cs) |
 | Main | 113 / 137 | 17 | 45 / 60 | [Tal.Main.HandlePointer(InputEventMouseButton)](native/Tal/Main.cs) |
 
 Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Messwerkzeug. Roslyn zählt Verzweigungen und logische Operatoren nach [Structure.cs](native/Tools/Methoden/Structure.cs). Die Zuordnung der aktuellen Dateien gilt für beide Stände. Das Verfahren misst keine Entwicklungszeit.
@@ -39,6 +39,8 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 10. **BP-121 · Dauerhafter Mechanik-Audit** · Die weiteren Themen fachlich teilen, ältere Belege neu bewerten und die noch offenen Bedienwege einzeln durchspielen.
 
 ## Befunde und Grenzen
+
+- BP-081.01, BP-081.03, BP-084.01, BP-115.03 und BP-066.07 · [Benchmark und Aufträge](https://github.com/themakina/Bloom-Prosper/blob/a3eff04598a5414e7178c5efa1909dcdae6923c647fbce9a071164c9d1ddb193/docs/Weitental2/Tests31/Geraeteprofil-Linux.txt) · Die Geräteprobe prüft die Reaktionszeit. Zwei fachliche Referenzen prüfen Folgen. Die Preisbindung gilt ab Ausgabe oder Laden. Doppelte Arbeit am Beet ist von unterschiedlichen Stallaufgaben getrennt.
 
 - BP-115.06 und BP-081.01 · [Werkzeugstand](https://github.com/themakina/Bloom-Prosper/blob/41cafe9a17fc50dab3c91cf1402a2938e8a44a3f7021bcdfd0153b5e3715bca2/docs/Weitental2/Tests31/Werkzeugstand-Linux.txt) · Linux-Lauf mit SDK 11.0.101. Der gesonderte CPU-Test mit echtem Modell belegt keine Windows- oder GPU-Laufzeiten.
 
