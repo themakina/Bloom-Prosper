@@ -40,11 +40,25 @@ static class BotanyTests  // ↳ Definiert die Klasse BotanyTests
         string digest=Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Concat(a.Names.Values.Take(231).Select(e=>e.Name+"\n")))));  // ↳ Initialisiert digest mit Convert.ToHexString(SHA256.HashData…
         Check(digest.ToLowerInvariant()=="99a29eed5cdd0435b28a911960704586cb93b2e14eda61cb9534ade7d3263f8a","Namen aus dem Auftrag");  // ↳ Prüft „Namen aus dem Auftrag“
         var all=a.Names.Values;  // ↳ Initialisiert all mit a.Names.Values
-        Check(all.Skip(231).Select(x=>x.Name).SequenceEqual(["Granatapfel"])&&all.Skip(231).All(x=>x.Taxon.Species!=""&&x.Evidence!="auftrag"),"Spätere Namen");  // ↳ Prüft „Spätere Namen“
-        Check(all.Count(x=>x.Taxon.Group=="Pflanze")==223&&all.Count(x=>x.Taxon.Group=="Pilz")==8&&all.Single(x=>x.Taxon.Group=="Flechte").Name=="Isländisch Moos","Gruppen");  // ↳ Prüft „Gruppen“
+        Check(a.Names.Count>=340&&all.Select(x=>x.Id).SequenceEqual(Enumerable.Range(1,a.Names.Count).Select(n=>$"FL-{n:000}")),"Lückenlose Pflanzenkennungen");  // ↳ Schützt die Reihenfolge der Kennungen auch bei späteren Ergänzungen.
+        Check(a.Names["FL-232"].Name=="Granatapfel"&&all.Skip(231).All(x=>x.Taxon.Species!=""&&x.Evidence!="auftrag"),"Spätere Namen");  // ↳ Verlangt eigene Belege und eine eindeutige Art oder Hybride.
+        int plants=all.Count(x=>x.Taxon.Group=="Pflanze");  // ↳ Zählt Pflanzenbegriffe einschließlich der Kulturformen.
+        Check(plants==a.Names.Count-9&&all.Count(x=>x.Taxon.Group=="Pilz")==8&&all.Single(x=>x.Taxon.Group=="Flechte").Name=="Isländisch Moos","Gruppen");  // ↳ Schützt die bisherigen Pilze und die Flechte.
+        foreach(var entry in all.Skip(232).Take(108)){  // ↳ Prüft die erste Ergänzung aus dem Saatgutangebot.
+            var links=entry.Evidence.Split(',').Select(key=>a.Sources[key]).ToArray();  // ↳ Löst die Belegkennungen zu den Quellen auf.
+            Check(links.Any(url=>url.StartsWith("https://www.gbif.org/species/",StringComparison.Ordinal))&&  // ↳ Belegt das Taxon mit einem konkreten Datensatz.
+                links.Any(url=>url.StartsWith("https://www.obi.de/p/",StringComparison.Ordinal)),"Taxon und Handelsname "+entry.Id);  // ↳ Prüft zusätzlich den Beleg für den Handelsnamen.
+        }  // ↳ Ende der Belegprüfung.
         Taxon Find(string name)=>all.Single(x=>x.Name==name).Taxon;  // ↳ Definiert die lokale Funktion Find
         Check(Find("Mangold")==Find("Rote Bete")&&Find("Grünkohl")==Find("Kohlrabi")&&Find("Kürbis")==Find("Zucchini"),"Kulturform");  // ↳ Prüft „Kulturform“
         Check(Find("Minze").Species==""&&Find("Wasserminze")!=Find("Pfefferminze")&&Find("Nussbaum").Genus==Find("Walnuss").Genus,"Gattung");  // ↳ Prüft „Gattung“
+        Check(Find("Stangenbohne")==Find("Buschbohne")&&Find("Stangenbohne")!=Find("Feuerbohne")&&  // ↳ Unterscheidet die Wuchsform von einer zweiten Bohnenart.
+            a.Names["FL-242"].Warning=="Roh giftig"&&a.Names["FL-297"].Warning=="Roh giftig","Bohnen und Warnungen");  // ↳ Bewahrt die Warnung vor rohen Bohnen.
+        Check(Find("Butternut-Kürbis")==Find("Muskatkürbis")&&Find("Hokkaido-Kürbis")!=Find("Muskatkürbis")&&  // ↳ Prüft die Zuordnung unterschiedlicher Kürbisformen.
+            Find("Kleine Kapuzinerkresse")!=Find("Große Kapuzinerkresse")&&a.Names["FL-326"].Rank=="Hybride","Arten und Hybriden");  // ↳ Verhindert die Zusammenlegung verwandter Zierpflanzen.
+        bool Hit(string term,string id)=>Valley.Library.Search(term,"flora").Any(x=>x.Id==id);  // ↳ Prüft die tatsächliche Suche im Pflanzenbuch.
+        Check(Hit("Lauchzwiebel","FL-213")&&Hit("Lauchzwiebel","FL-222")&&Hit("Rucola","FL-255")&&Hit("Rucola","FL-260"),"Mehrdeutige Handelsnamen");  // ↳ Hält beide möglichen Arten unter jedem Handelsnamen auffindbar.
+        Check(Hit("Waldknoblauch","FL-012")&&Hit("Inkapflaume","FL-233")&&Hit("Gypsophila elegans","FL-337")&&Hit("Chenopodium foliosum","FL-338"),"Weitere Suchnamen");  // ↳ Prüft die Suche über alte und neue Einträge hinweg.
         var v=Valley.Create(61);  // ↳ Initialisiert v mit Valley.Create(61)
         Check(v.F.Seeds.Count==30&&v.F.Seeds.Values.Sum()==6&&v.F.Money==32&&v.Stock==0&&v.F.Tiles.Count==0&&  // ↳ Prüft „Handstart“
             v.Diary.Picks.Count==0&&!Data.Book.Crop("pea")&&v.S.Sites.Count(s=>s.Owner==0)==2,"Handstart");  // ↳ Verknüpft die Teilausdrücke mit ==
@@ -65,7 +79,7 @@ static class BotanyTests  // ↳ Definiert die Klasse BotanyTests
         var old=ValleyStore.Decode(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Fixtures","Hof0215.bloomtal")));  // ↳ Initialisiert old mit ValleyStore.Decode(File.ReadAllBytes(Path…
         Check(old.F.Seeds["pea"]==0&&old.F.Market["pea"].History.Count==0&&old.Diary.Since==old.F.Day,"alte Preise");  // ↳ Prüft „alte Preise“
         old=Reload(old);Done(old);Ok(old.Finish());Check(Reload(old).F.Market["pea"].History.Count==1,"erster neuer Preis");  // ↳ Setzt old auf Reload(old)
-        Console.WriteLine("OK Pflanzenbuch · 231 Originalnamen, 222 Pflanzenbegriffe, 8 Pilze, 1 Flechte, Kulturformen, sechs Fehleingaben, eigene Notiz, Altspielstand 0.2.0.15");  // ↳ Gibt "OK Pflanzenbuch · 231… aus
+        Console.WriteLine($"OK Pflanzenbuch · 231 Originalnamen, {plants} Pflanzenbegriffe, 8 Pilze, 1 Flechte, Kulturformen, sechs Fehleingaben, eigene Notiz, Altspielstand 0.2.0.15");  // ↳ Gibt "OK Pflanzenbuch · 231… aus
     }  // ↳ Ende von Index
     static Tile Plant(Valley v,Cell where,string key,int density=0){  // ↳ Definiert Plant mit Rückgabetyp Tile
         if(v.At(where)==null)Work(v,v.Order("hoe",where));  // ↳ Ruft Work auf, falls v.At(where)==null

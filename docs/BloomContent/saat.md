@@ -101,7 +101,7 @@ saat.zwiebel · Ziergarten · Katalogisiert
 
 Saisonale Farbinsel vor der Obstblüte. Zum Setzen die belegte Fläche berücksichtigen.
 
-**Siehe auch** [Küchengarten](stil.md#stil.hof)
+**Siehe auch** [Küchengarten](stil.md#stil.hof) · [Blumenzwiebelpflanzer](werk.md#werk.zwiebel)
 
 **Belege** [spiel](Quellen.md#spiel)
 
@@ -115,6 +115,94 @@ Vom Lieferbetrieb bezogener Ansatz mit eigener Chargen-ID und Verfallsdatum.
 **Siehe auch** [Anzuchtsubstrat](mittel.md#mittel.substrat)
 
 **Belege** [spiel](Quellen.md#spiel)
+
+<a id="saat.schatten"></a>
+## Schattenrasen
+
+saat.schatten · Rasenmischung · Katalogisiert
+
+Mischung für lichtärmere Stellen. Dichten Dauerschatten und Wurzeldruck können Gräser nur begrenzt ausgleichen.
+
+**Siehe auch** [Rasennachsaat](saat.md#saat.nachsaat)
+
+**Belege** [handelsaatschatten](Quellen.md#handelsaatschatten)
+
+<a id="saat.sport"></a>
+## Spielrasen
+
+saat.sport · Rasenmischung · Katalogisiert
+
+Belastbare Gräser für häufig begangene Flächen. Junge Saat muss vor der ersten Nutzung anwachsen.
+
+**Siehe auch** [Rasennachsaat](saat.md#saat.nachsaat)
+
+**Belege** [handelsaatsport](Quellen.md#handelsaatsport)
+
+<a id="saat.nachsaat"></a>
+## Rasennachsaat
+
+saat.nachsaat · Rasenmischung · Katalogisiert
+
+Schließt Lücken in einer vorhandenen Grasnarbe. Bodenkontakt und gleichmäßige Feuchte unterstützen die Keimung.
+
+**Siehe auch** [Laubbesen](werk.md#werk.laub) · [Sodenschneider mieten](dienst.md#dienst.soden) · [Schattenrasen](saat.md#saat.schatten) · [Spielrasen](saat.md#saat.sport)
+
+**Belege** [handelsaatnachsaat](Quellen.md#handelsaatnachsaat)
+
+<a id="saat.falter"></a>
+## Schmetterlingswiese
+
+saat.falter · Blühmischung · Katalogisiert
+
+Unterschiedliche Blütezeiten verlängern das Nahrungsangebot. Für Raupen sind auch passende Futterpflanzen wichtig.
+
+**Siehe auch** [Honigbiene](tier.md#tier.biene)
+
+**Belege** [handelsaatfalter](Quellen.md#handelsaatfalter)
+
+<a id="saat.micro"></a>
+## Microgreens-Mischung
+
+saat.micro · Anzucht · Katalogisiert
+
+Junge Keimlinge aus dichter Aussaat werden früh geschnitten. Nur dafür geeignetes Saatgut verwenden.
+
+**Siehe auch** [Anzuchtschale](werk.md#werk.anzuchtschale)
+
+**Belege** [handelsaatmicro](Quellen.md#handelsaatmicro)
+
+<a id="saat.oel"></a>
+## Ölrettich zur Gründüngung
+
+saat.oel · Gründüngung · Katalogisiert
+
+Die kräftige Wurzel erschließt tiefere Schichten. In der Fruchtfolge die Verwandtschaft mit Kohl berücksichtigen.
+
+**Siehe auch** [Reifkompost](mittel.md#mittel.kompost)
+
+**Belege** [handelsaatoel](Quellen.md#handelsaatoel)
+
+<a id="saat.inkarnat"></a>
+## Inkarnatklee zur Gründüngung
+
+saat.inkarnat · Gründüngung · Katalogisiert
+
+Blühender Klee liefert Nektar. Knöllchenbakterien ermöglichen die Bindung von Luftstickstoff.
+
+**Siehe auch** [Honigbiene](tier.md#tier.biene)
+
+**Belege** [handelsaatinkarnat](Quellen.md#handelsaatinkarnat)
+
+<a id="saat.lupine"></a>
+## Lupinen-Wicken-Mischung
+
+saat.lupine · Gründüngung · Katalogisiert
+
+Zwei Leguminosen als Zwischenfrucht. Anbaupausen zu anderen Hülsenfrüchten einplanen.
+
+**Siehe auch** [Reifkompost](mittel.md#mittel.kompost)
+
+**Belege** [handelsaatlupine](Quellen.md#handelsaatlupine)
 
 <a id="saat.radish"></a>
 ## Radieschen · Saatgut

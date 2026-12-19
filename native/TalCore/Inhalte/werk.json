@@ -193,6 +193,224 @@
         "grams": 860,
         "millilitres": 950
       }
+    },
+    {
+      "id": "werk.brause",
+      "name": "Feine Gießbrause",
+      "section": "Bewässerung",
+      "links": [
+        "labor.boden"
+      ],
+      "source": "obibrause",
+      "description": "Der Aufsatz für die Gießkanne verteilt das Wasser beim Gießen der Beete schneller. Dosierung und Fassungsvermögen bleiben gleich.",
+      "implement": {
+        "action": "water",
+        "percent": 16,
+        "price": 5.75,
+        "grams": 85,
+        "millilitres": 320
+      }
+    },
+    {
+      "id": "werk.baumsaege",
+      "name": "Baumsäge",
+      "section": "Schnitt",
+      "links": [
+        "FL-004"
+      ],
+      "source": "obibaumsaege",
+      "description": "Zum Auslichten einer Obstbaumkrone nach der Ernte. Zwischen zwei Schnitten müssen weiterhin sechs Tage liegen.",
+      "implement": {
+        "action": "prune",
+        "percent": 24,
+        "price": 18.5,
+        "grams": 410,
+        "millilitres": 950
+      }
+    },
+    {
+      "id": "werk.gabel",
+      "name": "Grabegabel",
+      "section": "Bodenarbeit",
+      "links": [
+        "werk.spaten",
+        "FL-096"
+      ],
+      "source": "handelwerkgabel",
+      "description": "Zinken lockern die Erde zwischen den Knollen. Anders als ein Spaten hebt die Gabel keinen geschlossenen Erdblock ab."
+    },
+    {
+      "id": "werk.sauzahn",
+      "name": "Sauzahn",
+      "section": "Bodenarbeit",
+      "links": [
+        "werk.gabel"
+      ],
+      "source": "handelwerksauzahn",
+      "description": "Ein einzelner gebogener Zinken lockert schmale Streifen zwischen den Reihen."
+    },
+    {
+      "id": "werk.zwiebel",
+      "name": "Blumenzwiebelpflanzer",
+      "section": "Pflanzung",
+      "links": [
+        "saat.zwiebel"
+      ],
+      "source": "handelwerkzwiebel",
+      "description": "Der Hohlzylinder hebt einen Erdpfropfen aus. Eine Skala hilft, gleich tiefe Pflanzlöcher anzulegen."
+    },
+    {
+      "id": "werk.stecher",
+      "name": "Unkrautstecher",
+      "section": "Pflege",
+      "links": [
+        "werk.pendel"
+      ],
+      "source": "handelwerkstecher",
+      "description": "Lange Zinken fassen die Pfahlwurzel. Auf dicht bepflanzten Beeten braucht das Werkzeug Platz neben der Kultur."
+    },
+    {
+      "id": "werk.fuge",
+      "name": "Fugenkratzer",
+      "section": "Wege",
+      "links": [
+        "netz.path"
+      ],
+      "source": "handelwerkfuge",
+      "description": "Die schmale Klinge löst Bewuchs zwischen Pflastersteinen. Bei lose verfugten Wegen kann dabei Fugenmaterial verloren gehen."
+    },
+    {
+      "id": "werk.laub",
+      "name": "Laubbesen",
+      "section": "Pflege",
+      "links": [
+        "mittel.kompost"
+      ],
+      "source": "handelwerklaub",
+      "description": "Federnde Zinken sammeln Blätter von der Grasnarbe. Trockenes Laub kann als Strukturmaterial in den Kompost."
+    },
+    {
+      "id": "werk.roller",
+      "name": "Rollsammler",
+      "section": "Obsternte",
+      "links": [
+        "werk.pflueck",
+        "FL-004"
+      ],
+      "source": "handelwerkroller",
+      "description": "Die Drahttrommel liest Fallobst vom Boden auf. Vor der Verarbeitung müssen beschädigte Früchte aussortiert werden."
+    },
+    {
+      "id": "werk.anzuchtschale",
+      "name": "Anzuchtschale",
+      "section": "Anzucht",
+      "links": [
+        "mittel.substrat"
+      ],
+      "source": "handelwerkanzuchtschale",
+      "description": "Flache Schale für die Aussaat. Abzugslöcher und eine Auffangschale helfen beim Dosieren des Wassers."
+    },
+    {
+      "id": "werk.sieb",
+      "name": "Durchwurfsieb",
+      "section": "Bodenarbeit",
+      "links": [
+        "mittel.kompost",
+        "werk.schippe"
+      ],
+      "source": "handelwerksieb",
+      "description": "Die Maschen trennen gröbere Holzreste vom reifen Kompost. Grobe Anteile können zurück in die nächste Rotte."
+    },
+    {
+      "id": "werk.regen",
+      "name": "Regenmesser",
+      "section": "Wetter",
+      "links": [
+        "labor.wasser"
+      ],
+      "source": "handelwerkregen",
+      "description": "Ein offener Messbecher erfasst Niederschlag am Standort. Unter einem Vordach gemessene Werte eignen sich nicht für ein Freilandbeet."
+    },
+    {
+      "id": "werk.kescher",
+      "name": "Teichkescher",
+      "section": "Teichpflege",
+      "links": [
+        "netz.teichluft"
+      ],
+      "source": "handelwerkkescher",
+      "description": "Ein flaches Netz nimmt schwimmendes Laub auf, bevor es absinkt. Zwischen Wasserpflanzen können sich Tiere verbergen."
+    },
+    {
+      "id": "werk.schleifstein",
+      "name": "Schärfstein",
+      "section": "Werkstatt",
+      "links": [
+        "werk.schere"
+      ],
+      "source": "handelwerkschleifstein",
+      "description": "Eine passende Körnung und der vorhandene Schneidenwinkel bestimmen den Schliff einer Gartenschere."
+    },
+    {
+      "id": "werk.karre",
+      "name": "Treppensackkarre",
+      "section": "Transport",
+      "links": [
+        "modul.rampe"
+      ],
+      "source": "handelwerkkarre",
+      "description": "Radsterne erleichtern den Transport über Stufen. Standfläche, Tragfähigkeit und Ladungssicherung begrenzen die Fracht."
+    },
+    {
+      "id": "werk.rolle",
+      "name": "Rollkultivator",
+      "section": "Bodenarbeit",
+      "links": [
+        "werk.sauzahn"
+      ],
+      "source": "handelwerkrolle",
+      "description": "Sternräder brechen oberflächliche Krusten auf. Enge Reihen lassen wenig Platz für die Arbeitsbreite."
+    },
+    {
+      "id": "werk.bodentest",
+      "name": "Boden-pH-Test",
+      "section": "Bodenprobe",
+      "links": [
+        "labor.boden",
+        "mittel.kalk"
+      ],
+      "source": "handelwerkbodentest",
+      "description": "Eine Mischprobe aus mehreren Stellen hilft, die Bodenreaktion einer Fläche einzuschätzen."
+    },
+    {
+      "id": "werk.dorn",
+      "name": "Pflanzholz",
+      "section": "Pflanzung",
+      "links": [
+        "werk.pflanz"
+      ],
+      "source": "handelwerkdorn",
+      "description": "Ein konischer Dorn formt Löcher für Jungpflanzen. Bei schweren Böden die Lochwand nicht glatt verdichten."
+    },
+    {
+      "id": "werk.pikier",
+      "name": "Pikierstab",
+      "section": "Anzucht",
+      "links": [
+        "werk.anzuchtschale"
+      ],
+      "source": "handelwerkpikier",
+      "description": "Hebt Sämlinge mit wenig Druck auf die Wurzeln aus dem Substrat. Am Keimblatt statt am empfindlichen Stängel halten."
+    },
+    {
+      "id": "werk.thermometer",
+      "name": "Bodenthermometer",
+      "section": "Bodenprobe",
+      "links": [
+        "labor.boden"
+      ],
+      "source": "handelwerkthermometer",
+      "description": "Temperatur in Saattiefe messen. Messzeit und Tiefe für vergleichbare Beobachtungen festhalten."
     }
   ]
 }

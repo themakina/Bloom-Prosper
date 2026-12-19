@@ -1,6 +1,11 @@
 using Godot;  // ↳ Importiert Godot
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
+public partial class Hud  // ↳ Macht die tatsächliche Auswahl für die Bedienprobe lesbar.
+{  // ↳ Beginn des Lesezugriffs.
+    internal string SelectedPlantEntry=>activeEntry;  // ↳ Liefert die gewählte Karte unabhängig von den anderen sichtbaren Treffern.
+}  // ↳ Ende des Lesezugriffs.
+
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
     IEnumerable<int> ContentChecks(){  // ↳ Definiert ContentChecks mit Rückgabetyp IEnumerable<int>
@@ -11,7 +16,22 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Open("shop");yield return 0;  // ↳ Ruft Open mit "shop" auf
         Hit("Hofatlas");yield return 0;yield return 0;  // ↳ Löst „Hofatlas“ im Test aus
         Must(Frozen&&Panel=="catalog","Katalog pausiert");  // ↳ Prüft „Katalog pausiert“
-        Shot("apfel-sorten");Hit("Maschinen");yield return 0;  // ↳ Ruft Shot mit "apfel-sorten" auf
+        Shot("apfel-sorten");Hit("Sorten");yield return 0;  // ↳ Beginnt bei allen Sorten ohne vorgegebene Seitenzahl.
+        var query=Ui.Widget<LineEdit>("atlas.query");  // ↳ Nutzt die sichtbare Suche des Hofatlas.
+        query.Text="sort.hauszwetschge";query.EmitSignal(LineEdit.SignalName.TextChanged,query.Text);yield return 0;  // ↳ Sucht unabhängig von der Anzahl weiterer Sorten.
+        Hit("Eintrag sort.hauszwetschge");yield return 0;  // ↳ Öffnet eine Obstbaumsorte außerhalb der Äpfel.
+        Hit("Pflanzenbuch");yield return 0;yield return 0;  // ↳ Folgt dem botanischen Verweis der Hauszwetschge.
+        Must(Panel=="flora"&&Ui.SelectedPlantEntry=="FL-148"&&before.SequenceEqual(ValleyStore.Encode(V)),"Hauszwetschge führt ohne Buchung zur Pflaume");  // ↳ Prüft die ausgewählte Art und den unveränderten Hof.
+        if(Valley.Library.Groups["sort"].Entries.FirstOrDefault(e=>!e.Playable&&e.Links.Any(Valley.Atlas.Names.ContainsKey)) is {} reference){  // ↳ Prüft zusätzlich eine reine Katalogsorte, sobald sie im jeweiligen Datenstand vorliegt.
+            Hit("Hofatlas");yield return 0;Hit("Sorten");yield return 0;  // ↳ Wechselt vom Pflanzenbuch in die vollständige Sortengruppe.
+            query=Ui.Widget<LineEdit>("atlas.query");  // ↳ Holt das neu aufgebaute Suchfeld.
+            query.Text=reference.Id;query.EmitSignal(LineEdit.SignalName.TextChanged,query.Text);yield return 0;  // ↳ Findet die Sorte über ihre eindeutige Kennung.
+            Hit("Eintrag "+reference.Id);yield return 0;  // ↳ Öffnet die Beschreibung ohne Pflanzauftrag.
+            Must(!Ui.Shows("Sorte planen"),"Katalogsorte bietet keine Pflanzung an");  // ↳ Schließt eine irrtümliche Obstbaumpflanzung aus.
+            Hit("Pflanze im Buch ansehen");yield return 0;yield return 0;  // ↳ Folgt dem direkten Verweis aus der Sortenbeschreibung.
+            Must(Panel=="flora"&&reference.Links.Contains(Ui.SelectedPlantEntry)&&before.SequenceEqual(ValleyStore.Encode(V)),"Katalogsorte führt ohne Buchung zur verknüpften Pflanze");  // ↳ Prüft die Zielpflanze und den unveränderten Spielstand.
+        }  // ↳ Ende der Probe für reine Katalogsorten.
+        Hit("Hofatlas");yield return 0;Hit("Maschinen");yield return 0;  // ↳ Kehrt zum bestehenden Gerätevergleich zurück.
         Ui.Widget<HSlider>("atlas.energy").Value=190;yield return 0;yield return 0;  // ↳ Setzt Ui.Widget<HSlider>("atlas… auf 190
         Shot("geraetevergleich");Hit("Gerät geraet.mulch");yield return 0;  // ↳ Ruft Shot mit "geraetevergleich" auf
         Hit("‹   Verlauf");yield return 0;Hit("Gebinde");yield return 0;yield return 0;  // ↳ Löst „‹  Verlauf“ im Test aus
@@ -76,6 +96,6 @@ public partial class Main  // ↳ Definiert die Klasse Main
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ruft LoadWorld auf
         Open("preserves");Selected=stove;yield return 0;Hit("Abholen "+V.F.Kitchen.Single().Id);Drain();yield return 0;  // ↳ Ruft Open mit "preserves" auf
         Must(V.F.Amount("apfelmus")==1&&V.Packs.Stored==5,"Laden und Abholung");  // ↳ Prüft „Laden und Abholung“
-        Open("");GD.Print("OK HOFATLAS · Suche, Gerätevergleich, Sortenwahl, 3D-Auftrag, Ernte, fehlendes Glas, 6 × Rabatt, Küche, Laden und Abholung");  // ↳ Ruft Open mit "" auf
+        Open("");GD.Print("OK HOFATLAS · Suche, Hauszwetschge im Pflanzenbuch, Gerätevergleich, Sortenwahl, 3D-Auftrag, Ernte, fehlendes Glas, 6 × Rabatt, Küche, Laden und Abholung");  // ↳ Ruft Open mit "" auf
     }  // ↳ Ende von ContentChecks
 }  // ↳ Ende von Main

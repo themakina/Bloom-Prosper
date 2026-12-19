@@ -125,6 +125,109 @@
         "load": 0.06,
         "peak": 1.8
       }
+    },
+    {
+      "id": "modul.schnecke",
+      "name": "Schneckenzaun",
+      "section": "Beetschutz",
+      "links": [
+        "werk.pflanz"
+      ],
+      "source": "handelmodulschnecke",
+      "description": "Die abgewinkelte Kante erschwert den Zugang. Lücken und überhängende Blätter bilden mögliche Brücken."
+    },
+    {
+      "id": "modul.kulturnetz",
+      "name": "Kulturschutznetz",
+      "section": "Beetschutz",
+      "links": [
+        "schaden.laus"
+      ],
+      "source": "handelmodulkulturnetz",
+      "description": "Die Maschenweite bestimmt, welche Insekten durchkommen. Während der Blüte brauchen manche Kulturen Zugang für Bestäuber."
+    },
+    {
+      "id": "modul.heizmatte",
+      "name": "Anzuchtheizmatte",
+      "section": "Anzucht",
+      "links": [
+        "werk.anzuchtschale",
+        "netz.fuehler"
+      ],
+      "source": "handelmodulheizmatte",
+      "description": "Wärme von unten unterstützt wärmeliebende Keimlinge. Bodentemperatur und Stromverbrauch gehören zusammen in die Planung."
+    },
+    {
+      "id": "modul.fenster",
+      "name": "Automatischer Fensteröffner",
+      "section": "Gewächshaus",
+      "links": [
+        "bau.glass",
+        "modul.luft"
+      ],
+      "source": "handelmodulfenster",
+      "description": "Ein wärmeabhängiger Zylinder öffnet die Lüftung. Öffnungshub und Gewicht des Fensters müssen zusammenpassen."
+    },
+    {
+      "id": "modul.frueh",
+      "name": "Frühbeetaufsatz",
+      "section": "Anzucht",
+      "links": [
+        "modul.fenster"
+      ],
+      "source": "handelmodulfrueh",
+      "description": "Eine transparente Abdeckung schützt junge Pflanzen vor Wind. Bei Sonne kann sich die Luft rasch aufheizen."
+    },
+    {
+      "id": "modul.beetkante",
+      "name": "Verzinkte Beetkante",
+      "section": "Einfassung",
+      "links": [
+        "stoff.stahl"
+      ],
+      "source": "handelmodulbeetkante",
+      "description": "Steckbare Segmente trennen Rasen und Pflanzfläche. Anschlüsse und Ecken beeinflussen den Materialbedarf."
+    },
+    {
+      "id": "modul.igelhaus",
+      "name": "Igelhaus",
+      "section": "Artenschutz",
+      "links": [
+        "wild.igel"
+      ],
+      "source": "handelmoduligelhaus",
+      "description": "Ein ruhiger, trockener Rückzugsort mit geschütztem Eingang. Belegte Quartiere bei Gartenarbeiten aussparen."
+    },
+    {
+      "id": "modul.fledermaus",
+      "name": "Fledermauskasten",
+      "section": "Artenschutz",
+      "links": [
+        "stoff.holz"
+      ],
+      "source": "handelmodulfledermaus",
+      "description": "Ein Quartier mit schmalem Einflugspalt braucht eine freie Anflugbahn. Direkte Beleuchtung am Einflug vermeiden."
+    },
+    {
+      "id": "modul.haube",
+      "name": "Anzuchthaube",
+      "section": "Anzucht",
+      "links": [
+        "werk.anzuchtschale"
+      ],
+      "source": "handelmodulhaube",
+      "description": "Eine durchsichtige Haube hält die Luft feucht. Nach dem Auflaufen verringert Lüften die Kondensation."
+    },
+    {
+      "id": "modul.wurm",
+      "name": "Wurmkiste",
+      "section": "Verwertung",
+      "links": [
+        "wild.wurm",
+        "mittel.kompost"
+      ],
+      "source": "handelmodulwurm",
+      "description": "Kompostwürmer zersetzen geeignete organische Reste. Zu viel Futter und Staunässe stören die Rotte."
     }
   ]
 }

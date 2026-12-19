@@ -70,6 +70,66 @@
       ],
       "source": "spiel",
       "description": "Gemischte Ladung bis zur Haustür. Nachfrage, Kaufkraft, Entfernung und Traglast vor dem Start vergleichen. Auch mit gebuchter Hilfe."
+    },
+    {
+      "id": "dienst.haecksler",
+      "name": "Holzhäcksler mieten",
+      "section": "Mietgeräte",
+      "links": [
+        "mittel.mulch"
+      ],
+      "source": "handeldiensthaecksler",
+      "description": "Geeigneter Gehölzschnitt lässt sich zu Häcksel verarbeiten. Aststärke und Mietdauer begrenzen die Auswahl."
+    },
+    {
+      "id": "dienst.erdbohrer",
+      "name": "Erdbohrer mieten",
+      "section": "Mietgeräte",
+      "links": [
+        "dekor.fence"
+      ],
+      "source": "handeldiensterdbohrer",
+      "description": "Ein Erdbohrer erleichtert gleichartige Pfostenlöcher. Boden, Steine und Leitungsverlauf vor der Arbeit klären."
+    },
+    {
+      "id": "dienst.ruettel",
+      "name": "Rüttelplatte mieten",
+      "section": "Mietgeräte",
+      "links": [
+        "netz.path"
+      ],
+      "source": "handeldienstruettel",
+      "description": "Verdichtet den mineralischen Unterbau von Wegen. Auf Kulturflächen wäre diese Verdichtung unerwünscht."
+    },
+    {
+      "id": "dienst.soden",
+      "name": "Sodenschneider mieten",
+      "section": "Mietgeräte",
+      "links": [
+        "saat.nachsaat"
+      ],
+      "source": "handeldienstsoden",
+      "description": "Schält die Grasnarbe in Streifen ab. Wiederverwendbare Soden brauchen bald eine neue, feuchte Auflagefläche."
+    },
+    {
+      "id": "dienst.anhaenger",
+      "name": "Planenanhänger mieten",
+      "section": "Mietgeräte",
+      "links": [
+        "modul.rampe"
+      ],
+      "source": "handeldienstanhaenger",
+      "description": "Ein gedeckter Anhänger schützt Ladung vor Regen. Nutzlast, Zugfahrzeug und Rückgabezeit bestimmen die Tour."
+    },
+    {
+      "id": "dienst.tauchpumpe",
+      "name": "Tauchpumpe mieten",
+      "section": "Mietgeräte",
+      "links": [
+        "netz.schacht"
+      ],
+      "source": "handeldiensttauchpumpe",
+      "description": "Fördert angesammeltes Wasser. Schmutzanteil und Förderhöhe begrenzen den Durchsatz."
     }
   ]
 }

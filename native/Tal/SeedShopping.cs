@@ -72,7 +72,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(key=="lamp"){App.GoHome();App.SwitchTool("build");App.Plan="lamp";App.RefreshSite();return;}  // ↳ Führt den Zweig aus, wenn key=="lamp"
             if(item.Kind==SupplyKind.Werkzeuge){  // ↳ Führt den Zweig aus, wenn item.Kind==SupplyKind.Werkzeuge
                 string tool=Db.Cards[key].Implement!.Action;  // ↳ Initialisiert tool mit Db.Cards[key].Implement!.Action
-                Launch(tool switch{"pick"=>"apple","plant"=>"supplies","mount"=>"construction","hoe"=>"garden",_=>tool});  // ↳ Ruft Launch auf
+                Launch(tool switch{"pick" or "prune"=>"apple","plant"=>"supplies","mount"=>"construction","hoe"=>"garden",_=>tool});  // ↳ Öffnet für die Baumsäge den Obstbaum mit „Krone & Standort“ und für die Brause die Gießhilfe.
                 App.Tell(item.Use);return;  // ↳ Ruft App.Tell mit item.Use auf
             }  // ↳ Ende von Bedingung item.Kind==SupplyKind.Werkzeuge
             if(key=="compost")App.GoHome();  // ↳ Ruft App.GoHome auf, falls key=="compost"

@@ -60,10 +60,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void CatalogWindow(){  // ↳ Definiert die Aktion CatalogWindow
         RefreshCards();  // ↳ Ruft RefreshCards auf
         Modal(139,65,1322,745,$"Bloom Content    /    {Db.Groups.Count} Kataloge    /    {Db.Cards.Count} Einträge    /    {Euro.Show(F.Money)}","Hofatlas");  // ↳ Ruft Modal auf
-        TabButton(511,104,144,43,"Obstsorten",()=>FocusProduct("sort.discovery"),categories[groupIndex]=="sort");  // ↳ Ruft TabButton auf
+        TabButton(511,104,144,43,"Sorten",()=>FocusProduct(Db.Search("","sort").First().Id),categories[groupIndex]=="sort");  // ↳ Beginnt die alphabetische Sortenliste auf der ersten Seite, auch mit neuen Katalogsorten.
         TabButton(666,104,152,43,"Gebinde",()=>FocusProduct("pack.weit"),categories[groupIndex]=="pack");  // ↳ Ruft TabButton auf
         TabButton(829,104,153,43,"Maschinen",()=>FocusProduct("motor.a42"),categories[groupIndex]=="motor");  // ↳ Ruft TabButton auf
-        LinkButton(993,104,174,43,"Pflanzenbuch",()=>OpenPlant(productId.StartsWith("FL-")?productId:"FL-004"));  // ↳ Ruft LinkButton auf
+        LinkButton(993,104,174,43,"Pflanzenbuch",()=>{  // ↳ Öffnet die Pflanze der gerade ausgewählten Karte.
+            if(Flora.Names.ContainsKey(productId)){OpenPlant(productId);return;}  // ↳ Übernimmt einen direkt gewählten Pflanzenbucheintrag.
+            if(Db.Cards.TryGetValue(productId,out var source)&&source.Links.FirstOrDefault(Flora.Names.ContainsKey) is {} plant){  // ↳ Folgt nur direkten botanischen Verweisen der Sorte oder Ware.
+                OpenPlant(plant);return;  // ↳ Wählt die passende Seite auch für Pflanzen ohne Anbauprofil.
+            }  // ↳ Ende der Suche nach einem verknüpften Eintrag.
+            ResetFilters(0);App.Open("flora");  // ↳ Ohne Pflanzenbezug öffnet sich die ungefilterte Übersicht.
+        });  // ↳ Ende des Wechsels ins Pflanzenbuch.
         LinkButton(1178,104,169,43,fromStove>0?"Zur Küche":"Zum Handel",()=>{if(fromStove>0)BackToStove(fromStove);else App.Open("shop");},false);  // ↳ Ruft LinkButton auf
         SearchField("atlas.query",170,187,438,atlasQuery,s=>atlasQuery=s,"Name, Fachbegriff, ID oder Beschreibung");  // ↳ Ruft SearchField auf
         Choice("atlas.group",170,235,438,categoryLabels,groupIndex,n=>groupIndex=n,"Themengruppe auswählen. Für die Volltextsuche alle Kataloge wählen.");  // ↳ Ruft Choice auf
@@ -103,7 +109,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         SheetLink(new(657,232,78,76),"atlas/"+card.Id);  // ↳ Ruft SheetLink auf
         T(card.Name,744,255,620,27,Ink,false,true);  // ↳ Ruft T auf
         T(card.Playable?"Im Spiel   ·   "+card.Section:"Katalog   ·   zur Planung, noch ohne Spielaktion",745,287,625,17,card.Playable?Green:Rust);  // ↳ Ruft T auf
-        Hint(card.Description,663,324,731,Ink,17,22);  // ↳ Ruft Hint auf
+        Paragraph(card.Description,663,324,731,Ink,4,17,22);  // ↳ Hält längere Sortenbeschreibungen oberhalb der Detailzeilen.
         DrawLine(new(662,407),new(1402,407),Line,1);  // ↳ Ruft DrawLine auf
         Detail(card);  // ↳ Ruft Detail mit card auf
         int n=(links.Length+3)/4;  // ↳ Initialisiert n mit (links.Length+3)/4
@@ -130,6 +136,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 App.SwitchTool("build");App.Plan="apple";App.Sapling=card.Id;App.RefreshSite();  // ↳ Ruft App.SwitchTool mit "build" auf
             },true,control:"Sorte planen");  // ↳ Ende von anonyme Funktion
             Button(1047,539,353,49,"Alle Obstrezepte",()=>{atlasQuery="Obstverarbeitung";availableOnly=true;groupIndex=Array.IndexOf(categories,"rezept");});  // ↳ Bietet „Alle Obstrezepte“ als Aktion an
+        }else if(card.Category=="sort"&&card.Links.FirstOrDefault(Flora.Names.ContainsKey) is {} plant){  // ↳ Zeigt Sorten ohne eigenes Anbauprofil als reine Katalogeinträge.
+            T("Pflanze   ·   "+Flora.Names[plant].Name,663,439,722,20,Green,false,true);  // ↳ Trennt den Pflanzennamen von der Sortenbezeichnung.
+            Hint("Diese Sorte lässt sich noch nicht kaufen oder anbauen. Im Pflanzenbuch findest du die zugehörige Pflanze.",663,484,704,Fade);  // ↳ Ein Anbauprofil der Art schaltet die Sorte nicht frei.
+            Button(663,548,397,49,"Pflanze im Buch ansehen",()=>OpenPlant(plant));  // ↳ Wechselt ohne Saatkauf oder Bauauftrag zur Art.
         }else if(card.Container is {} p){  // ↳ Ende von Bedingung card.Orchard is {} a
             T($"{p.Ml} ml   ·   {Euro.Show(p.Price)} / Stück   ·   {V.Packs.Left(card.Id)} vorrätig   ·   Regal {V.Packs.Stored} / {Valley.Rack}",663,438,732,19,Green,false,true);  // ↳ Ruft T auf
             RangeField("pack.count","Stück",663,466,402,packs,1,Valley.Rack,n=>packs=n,hint:"Ab 6 Stück desselben Typs gilt 10 % Mengenrabatt.");  // ↳ Ruft RangeField auf
@@ -141,7 +151,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"{V.Packs.Used.GetValueOrDefault(card.Id)} verbraucht   ·   Alle Gebindekäufe bisher {Euro.Show(V.Packs.Paid)}",663,580,732,17,Fade);  // ↳ Ruft T auf
         }else if(card.Cooking is {} c){  // ↳ Ende von Bedingung card.Container is {} p
             var b=V.ForecastBatch(card.Key,1);  // ↳ Initialisiert b mit V.ForecastBatch(card.Key,1)
-            T($"{c.Count} × Apfel   ·   2 l Wasser   ·   {b.Vessel.Name}   ·   {Nights(c.Nights)}   ·   {c.Keep} Tage haltbar",663,435,728,18,Green,false,true);  // ↳ Ruft T auf
+            T($"{c.Count} × {Product(Db.Varieties[c.Preferred].Orchard!.Fruit)}   ·   2 l Wasser   ·   {b.Vessel.Name}   ·   {Nights(c.Nights)}   ·   {c.Keep} Tage haltbar",663,435,728,18,Green,false,true);  // ↳ Nennt die Frucht der Rezeptursorte auch bei Pflaumen und Quitten.
             T($"Dorfpreis {Euro.Show(b.ProductValue)}   −   frisch {Euro.Show(b.RawValue)}   −   Ansatz und Gebinde {Euro.Show(b.Cost)}",663,469,731,17,Ink);  // ↳ Ruft T auf
             T($"{Valley.FruitName(c.Preferred)} sortenrein +1 Güte   ·   heute {Cash(b.Margin)}   ·   {Cash(b.PerNight)} / Nacht",663,501,731,16,Fade);  // ↳ Ruft T auf
             Button(663,538,356,49,b.Vessel.Name+"   ·   "+b.Empty+" im Regal",()=>FocusProduct(card.Pack,true));  // ↳ Ruft Button auf

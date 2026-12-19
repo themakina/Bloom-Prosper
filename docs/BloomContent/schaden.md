@@ -24,7 +24,7 @@ schaden.laus · Sauger · Katalogisiert
 
 Blattverformung und Fruchtschäden getrennt von der Bestäubungsleistung bewerten.
 
-**Siehe auch** [Mauerbienen](wild.md#wild.mauer) · [Streuobstwiese](stil.md#stil.wiese)
+**Siehe auch** [Mauerbienen](wild.md#wild.mauer) · [Streuobstwiese](stil.md#stil.wiese) · [Gelbtafel](mittel.md#mittel.tafel) · [Kulturschutznetz](modul.md#modul.kulturnetz)
 
 **Belege** [obst](Quellen.md#obst)
 
@@ -57,6 +57,6 @@ schaden.frost · Witterung · Katalogisiert
 
 Gefahr nur im empfindlichen Stadium. Regionales Wetter und Blühfenster auswerten.
 
-**Siehe auch** [Bodenfühler](netz.md#netz.fuehler) · [Spätfrostwarnung](ereignis.md#ereignis.frost)
+**Siehe auch** [Bodenfühler](netz.md#netz.fuehler) · [Spätfrostwarnung](ereignis.md#ereignis.frost) · [Winterschutzjute](stoff.md#stoff.jute)
 
 **Belege** [spiel](Quellen.md#spiel)

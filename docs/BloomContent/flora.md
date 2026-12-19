@@ -13,7 +13,7 @@ FL-001 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik
 
 Vicia faba · Fabaceae · Puffbohne,Dicke Bohne · Früh säen, verträgt Kühle. Zwei Pflückdurchgänge mit wenig Stickstoff. Nach Erbse und Buschbohne bleibt die Familie gleich.
 
-**Siehe auch** [Ackerbohne](ware.md#ware.broadbean) · [Ackerbohne · Saatgut](saat.md#saat.broadbean)
+**Siehe auch** [Ackerbohne](ware.md#ware.broadbean) · [Ackerbohne · Saatgut](saat.md#saat.broadbean) · [Dreifach Weiße](sort.md#sort.dreifachweisse) · [Grüne Hangdown](sort.md#sort.gruenehangdown)
 
 **Belege** [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · broadbean
 
@@ -42,7 +42,7 @@ FL-004 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik
 
 Malus domestica · Rosaceae · Kulturapfel · Im Baumenü pflanzen. Vier Meter Abstand halten. Ein zweiter entwickelter Baum in acht Metern unterstützt den Fruchtansatz.
 
-**Siehe auch** [Apfel](ware.md#ware.apple) · [Apfelbaum](bau.md#bau.apple) · [Discovery](sort.md#sort.discovery) · [James Grieve](sort.md#sort.grieve) · [Cox’s Orange Pippin](sort.md#sort.cox) · [Bramley’s Seedling](sort.md#sort.bramley) · [Pflanzschaufel](werk.md#werk.pflanz)
+**Siehe auch** [Apfel](ware.md#ware.apple) · [Apfelbaum](bau.md#bau.apple) · [Leimring](mittel.md#mittel.leim) · [Bewässerungssack](netz.md#netz.baumsack) · [Discovery](sort.md#sort.discovery) · [James Grieve](sort.md#sort.grieve) · [Cox’s Orange Pippin](sort.md#sort.cox) · [Bramley’s Seedling](sort.md#sort.bramley) · [Pflanzschaufel](werk.md#werk.pflanz) · [Baumsäge](werk.md#werk.baumsaege) · [Rollsammler](werk.md#werk.roller)
 
 **Belege** [flora:apple](Quellen.md#flora-apple) · PlantBook · apple
 
@@ -73,6 +73,8 @@ FL-007 · Art · Katalogisiert
 
 Cynara cardunculus · Asteraceae
 
+**Siehe auch** [Green Globe](sort.md#sort.greenglobe)
+
 **Belege** [flora:vegDE](Quellen.md#flora-vegde)
 
 <a id="fl-008"></a>
@@ -81,6 +83,8 @@ Cynara cardunculus · Asteraceae
 FL-008 · Art · Katalogisiert
 
 Solanum melongena · Solanaceae · Melanzani
+
+**Siehe auch** [Black Beauty](sort.md#sort.blackbeauty) · [Pinstripe F1](sort.md#sort.pinstripef1)
 
 **Belege** [flora:vegDE](Quellen.md#flora-vegde)
 
@@ -116,9 +120,9 @@ Valeriana · Caprifoliaceae
 
 FL-012 · Art · Katalogisiert
 
-Allium ursinum · Amaryllidaceae
+Allium ursinum · Amaryllidaceae · Waldknoblauch
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Belege** [flora:auftrag](Quellen.md#flora-auftrag) · [flora:obi2191116304460](Quellen.md#flora-obi2191116304460)
 
 <a id="fl-013"></a>
 ## Basilikum
@@ -127,7 +131,7 @@ FL-013 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik
 
 Ocimum basilicum · Lamiaceae · Königskraut · Die Triebspitzen treiben nach dem Schnitt erneut aus. Entweder sofort verkaufen oder weitere Schnitte abwarten.
 
-**Siehe auch** [Basilikum](ware.md#ware.basil) · [Basilikum · Saatgut](saat.md#saat.basil)
+**Siehe auch** [Basilikum](ware.md#ware.basil) · [Basilikum · Saatgut](saat.md#saat.basil) · [Großer Grüner Genoveser](sort.md#sort.grossergruenergenoveser) · [Opal](sort.md#sort.opal) · [Piccolino](sort.md#sort.piccolino)
 
 **Belege** [flora:bas2](Quellen.md#flora-bas2) · PlantBook · basil
 
@@ -181,9 +185,9 @@ Fabaceae · Überbegriff. Im Garten ist die Buschbohne als eigene Kultur wählba
 
 FL-019 · Art · Katalogisiert
 
-Borago officinalis · Boraginaceae · Gurkenkraut · Vorsicht
+Borago officinalis · Boraginaceae · Gurkenkraut,Boretsch · Vorsicht
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Belege** [flora:auftrag](Quellen.md#flora-auftrag) · [flora:obi2191116305603](Quellen.md#flora-obi2191116305603)
 
 <a id="fl-020"></a>
 ## Breitwegerich
@@ -239,7 +243,7 @@ FL-025 · Kulturform · Katalogisiert · Datenstruktur vollständig · Simulatio
 
 Phaseolus vulgaris · Fabaceae · Gartenbohne,Buschbohnen · Im Spiel als Hülsenfrucht für die Küche, kein roher Imbiss. · Roh giftig · Nur als Handelsware oder verarbeitet. Keine Rohkost. Ernte in zwei Durchgängen mit wenig Stickstoff.
 
-**Siehe auch** [Buschbohne](ware.md#ware.bean) · [Buschbohne · Saatgut](saat.md#saat.bean)
+**Siehe auch** [Buschbohne](ware.md#ware.bean) · [Buschbohne · Saatgut](saat.md#saat.bean) · [Golden Teepee](sort.md#sort.goldenteepee) · [Maxi](sort.md#sort.maxi) · [Saxa](sort.md#sort.saxa) · [Scuba](sort.md#sort.scuba)
 
 **Belege** [flora:beans](Quellen.md#flora-beans) · [flora:haz2](Quellen.md#flora-haz2) · [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · bean
 
@@ -277,6 +281,8 @@ FL-029 · Gattung / Gruppe · Katalogisiert
 
 Capsicum · Solanaceae
 
+**Siehe auch** [Bhut Jolokia Red](sort.md#sort.bhutjolokiared) · [Lemon Drop](sort.md#sort.lemondrop) · [Trinidad Moruga Scorpion](sort.md#sort.trinidadmorugascorpion)
+
 **Belege** [flora:auftrag](Quellen.md#flora-auftrag)
 
 <a id="fl-030"></a>
@@ -285,6 +291,8 @@ Capsicum · Solanaceae
 FL-030 · Kulturform · Katalogisiert
 
 Brassica rapa · Brassicaceae
+
+**Siehe auch** [Parkin F1](sort.md#sort.parkinf1)
 
 **Belege** [flora:vegDE](Quellen.md#flora-vegde)
 
@@ -321,6 +329,8 @@ Phoenix dactylifera · Arecaceae
 FL-034 · Art · Katalogisiert
 
 Anethum graveolens · Apiaceae · Gurkenkraut
+
+**Siehe auch** [Elephant](sort.md#sort.elephant)
 
 **Belege** [flora:auftrag](Quellen.md#flora-auftrag)
 
@@ -497,7 +507,7 @@ FL-053 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik
 
 Valerianella locusta · Caprifoliaceae · Vogerlsalat,Rapunzel · Kleine Rosetten für Herbst und Winter. Verträgt Kälte und Halbschatten. Einmal geerntet, dann ist das Beet frei.
 
-**Siehe auch** [Feldsalat](ware.md#ware.lambslettuce) · [Feldsalat · Saatgut](saat.md#saat.lambslettuce)
+**Siehe auch** [Feldsalat](ware.md#ware.lambslettuce) · [Feldsalat · Saatgut](saat.md#saat.lambslettuce) · [Elan](sort.md#sort.elan) · [Vit](sort.md#sort.vit)
 
 **Belege** [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · lambslettuce
 
@@ -645,7 +655,7 @@ FL-069 · Kulturform · Katalogisiert · Datenstruktur vollständig · Simulatio
 
 Brassica oleracea · Brassicaceae · Braunkohl,Krauskohl · Für Herbst und Winter. Die Blätter wachsen nach. Bei langem Anbau den Nährstoffvorrat prüfen.
 
-**Siehe auch** [Grünkohl](ware.md#ware.kale) · [Grünkohl · Saatgut](saat.md#saat.kale)
+**Siehe auch** [Grünkohl](ware.md#ware.kale) · [Grünkohl · Saatgut](saat.md#saat.kale) · [Halbhoher Grüner Krauser](sort.md#sort.halbhohergruenerkrauser)
 
 **Belege** [flora:kale](Quellen.md#flora-kale) · [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · kale
 
@@ -665,7 +675,7 @@ FL-071 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik
 
 Cucumis sativus · Cucurbitaceae · Rankt am Boden wie die Zucchini und braucht viel Wasser. Zwei Gurken gleicher Güte ergeben ein Glas Gewürzgurken.
 
-**Siehe auch** [Gurke](ware.md#ware.cucumber) · [Gurke · Saatgut](saat.md#saat.cucumber)
+**Siehe auch** [Gurke](ware.md#ware.cucumber) · [Gurke · Saatgut](saat.md#saat.cucumber) · [Marketmore](sort.md#sort.marketmore) · [Picolino](sort.md#sort.picolino)
 
 **Belege** [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · cucumber
 
@@ -683,9 +693,9 @@ Avena · Poaceae
 
 FL-073 · Art · Katalogisiert
 
-Tragopogon porrifolius · Asteraceae
+Tragopogon porrifolius · Asteraceae · Weißwurzel
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Belege** [flora:auftrag](Quellen.md#flora-auftrag) · [flora:obi2191116306549](Quellen.md#flora-obi2191116306549)
 
 <a id="fl-074"></a>
 ## Hagebutte
@@ -881,11 +891,11 @@ Tropaeolum · Tropaeolaceae
 
 FL-095 · Kulturform · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Daucus carota · Apiaceae · Möhre,Mohrrübe,Gelbe Rübe,Rüebli · Gute Folge nach Blattkohl. Die Speicherwurzel wird einmal geerntet.
+Daucus carota · Apiaceae · Möhre,Mohrrübe,Gelbe Rübe,Rüebli,Speisemöhre · Gute Folge nach Blattkohl. Die Speicherwurzel wird einmal geerntet.
 
-**Siehe auch** [Möhre](ware.md#ware.carrot) · [Möhre · Saatgut](saat.md#saat.carrot)
+**Siehe auch** [Möhre](ware.md#ware.carrot) · [Möhre · Saatgut](saat.md#saat.carrot) · [Bolero F1](sort.md#sort.bolerof1) · [Hilmar](sort.md#sort.hilmar) · [Nantaise 2](sort.md#sort.nantaise2) · [Purple Haze F1](sort.md#sort.purplehazef1) · [Rote Riesen 2](sort.md#sort.roteriesen2) · [Vollenda](sort.md#sort.vollenda)
 
-**Belege** [flora:car](Quellen.md#flora-car) · [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · carrot
+**Belege** [flora:car](Quellen.md#flora-car) · [flora:vegDE](Quellen.md#flora-vegde) · [flora:obi2191098391915](Quellen.md#flora-obi2191098391915) · PlantBook · carrot
 
 <a id="fl-096"></a>
 ## Kartoffel
@@ -894,7 +904,7 @@ FL-096 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik
 
 Solanum tuberosum · Solanaceae · Erdapfel · Vorsicht · Knollen tief anhäufeln. Grüne Knollen und das Kraut nicht essen. Nicht nach Tomate, beide sind Nachtschattengewächse.
 
-**Siehe auch** [Kartoffel](ware.md#ware.potato) · [Kartoffel · Saatgut](saat.md#saat.potato)
+**Siehe auch** [Kartoffel](ware.md#ware.potato) · [Kartoffel · Saatgut](saat.md#saat.potato) · [Grabegabel](werk.md#werk.gabel)
 
 **Belege** [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · potato
 
@@ -904,6 +914,8 @@ Solanum tuberosum · Solanaceae · Erdapfel · Vorsicht · Knollen tief anhäufe
 FL-097 · Art · Katalogisiert
 
 Cicer arietinum · Fabaceae
+
+**Siehe auch** [Vittoria](sort.md#sort.vittoria)
 
 **Belege** [flora:auftrag](Quellen.md#flora-auftrag)
 
@@ -961,7 +973,7 @@ FL-103 · Kulturform · Katalogisiert · Datenstruktur vollständig · Simulatio
 
 Brassica oleracea · Brassicaceae · Rübkohl · Geerntet wird der verdickte Spross über der Erde. Nach der Ernte ist das Beet sofort frei.
 
-**Siehe auch** [Kohlrabi](ware.md#ware.kohlrabi) · [Kohlrabi · Saatgut](saat.md#saat.kohlrabi)
+**Siehe auch** [Kohlrabi](ware.md#ware.kohlrabi) · [Kohlrabi · Saatgut](saat.md#saat.kohlrabi) · [Delikateß blauer](sort.md#sort.delikatessblauer) · [Lanro](sort.md#sort.lanro) · [Superschmelz](sort.md#sort.superschmelz)
 
 **Belege** [flora:kol2](Quellen.md#flora-kol2) · [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · kohlrabi
 
@@ -970,9 +982,11 @@ Brassica oleracea · Brassicaceae · Rübkohl · Geerntet wird der verdickte Spr
 
 FL-104 · Art · Katalogisiert
 
-Coriandrum sativum · Apiaceae
+Coriandrum sativum · Apiaceae · Saatkoriander
 
-**Belege** [flora:auftrag](Quellen.md#flora-auftrag)
+**Siehe auch** [Marino](sort.md#sort.marino)
+
+**Belege** [flora:auftrag](Quellen.md#flora-auftrag) · [flora:obi9279563](Quellen.md#flora-obi9279563)
 
 <a id="fl-105"></a>
 ## Kornblume
@@ -980,6 +994,8 @@ Coriandrum sativum · Apiaceae
 FL-105 · Art · Katalogisiert
 
 Centaurea cyanus · Asteraceae
+
+**Siehe auch** [Blauer Junge](sort.md#sort.blauerjunge) · [Sperli's Black Beauty](sort.md#sort.sperlisblackbeauty)
 
 **Belege** [flora:auftrag](Quellen.md#flora-auftrag)
 
@@ -1054,6 +1070,8 @@ Galium verum · Rubiaceae
 FL-113 · Art · Katalogisiert
 
 Allium ampeloprasum · Amaryllidaceae · Porree
+
+**Siehe auch** [Blaugrüner Winter](sort.md#sort.blaugruenerwinter)
 
 **Belege** [flora:auftrag](Quellen.md#flora-auftrag)
 
@@ -1174,7 +1192,7 @@ FL-126 · Kulturform · Katalogisiert · Datenstruktur vollständig · Simulatio
 
 Beta vulgaris · Amaranthaceae · Schnittmangold,Blattmangold · Blattkultur derselben Art wie Rote Bete und Zuckerrübe. · Blätter in mehreren Schnitten nutzen. Viel Stickstoff über die ganze Kultur. Rote Bete ist kein Familienwechsel.
 
-**Siehe auch** [Mangold](ware.md#ware.chard) · [Mangold · Saatgut](saat.md#saat.chard)
+**Siehe auch** [Mangold](ware.md#ware.chard) · [Mangold · Saatgut](saat.md#saat.chard) · [Bright Lights](sort.md#sort.brightlights) · [Feurio](sort.md#sort.feurio)
 
 **Belege** [flora:w1](Quellen.md#flora-w1) · [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · chard
 
@@ -1320,6 +1338,8 @@ FL-142 · Kulturform · Katalogisiert
 
 Brassica rapa · Brassicaceae · Pakchoi,Bok Choy
 
+**Siehe auch** [Joi Choi F1](sort.md#sort.joichoif1)
+
 **Belege** [flora:auftrag](Quellen.md#flora-auftrag)
 
 <a id="fl-143"></a>
@@ -1328,6 +1348,8 @@ Brassica rapa · Brassicaceae · Pakchoi,Bok Choy
 FL-143 · Gattung / Gruppe · Katalogisiert
 
 Capsicum · Solanaceae
+
+**Siehe auch** [California Wonder](sort.md#sort.californiawonder) · [Pusztagold](sort.md#sort.pusztagold) · [Yolo Wonder B](sort.md#sort.yolowonderb)
 
 **Belege** [flora:auftrag](Quellen.md#flora-auftrag)
 
@@ -1338,6 +1360,8 @@ FL-144 · Art · Katalogisiert
 
 Pastinaca sativa · Apiaceae
 
+**Siehe auch** [Halblange Weiße](sort.md#sort.halblangeweisse)
+
 **Belege** [flora:auftrag](Quellen.md#flora-auftrag)
 
 <a id="fl-145"></a>
@@ -1347,7 +1371,7 @@ FL-145 · Kulturform · Katalogisiert · Datenstruktur vollständig · Simulatio
 
 Petroselinum crispum · Apiaceae · Blattpetersilie · Langsamer Start, dann vier Schnitte. Nicht nach Möhre, Fenchel oder Sellerie setzen, alle sind Doldenblütler.
 
-**Siehe auch** [Petersilie](ware.md#ware.parsley) · [Petersilie · Saatgut](saat.md#saat.parsley)
+**Siehe auch** [Petersilie](ware.md#ware.parsley) · [Petersilie · Saatgut](saat.md#saat.parsley) · [Afrodite](sort.md#sort.afrodite) · [Einfache Schnitt 2](sort.md#sort.einfacheschnitt2) · [Grüne Perle](sort.md#sort.grueneperle) · [Laura](sort.md#sort.laura)
 
 **Belege** [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · parsley
 
@@ -1465,7 +1489,7 @@ FL-157 · Kulturform · Katalogisiert · Datenstruktur vollständig · Simulatio
 
 Raphanus sativus · Brassicaceae · Radies,Rettich · Kurze Kultur. Nach Kohlrabi oder Grünkohl bleibt die Familie gleich.
 
-**Siehe auch** [Radieschen](ware.md#ware.radish) · [Radieschen · Saatgut](saat.md#saat.radish)
+**Siehe auch** [Radieschen](ware.md#ware.radish) · [Radieschen · Saatgut](saat.md#saat.radish) · [Parat](sort.md#sort.parat) · [Riesenbutter](sort.md#sort.riesenbutter) · [Sora](sort.md#sort.sora) · [Vitessa](sort.md#sort.vitessa)
 
 **Belege** [flora:rad](Quellen.md#flora-rad) · [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · radish
 
@@ -1485,6 +1509,8 @@ FL-159 · Gattung / Gruppe · Katalogisiert
 
 Rheum · Polygonaceae
 
+**Siehe auch** [Goliath](sort.md#sort.goliath)
+
 **Belege** [flora:auftrag](Quellen.md#flora-auftrag)
 
 <a id="fl-160"></a>
@@ -1502,6 +1528,8 @@ Rhododendron · Ericaceae · Alpenrose · Giftig
 FL-161 · Art · Katalogisiert
 
 Calendula officinalis · Asteraceae
+
+**Siehe auch** [Fiesta Gitana](sort.md#sort.fiestagitana)
 
 **Belege** [flora:auftrag](Quellen.md#flora-auftrag)
 
@@ -1539,7 +1567,7 @@ FL-165 · Kulturform · Katalogisiert · Datenstruktur vollständig · Simulatio
 
 Beta vulgaris · Amaranthaceae · Rote Rübe,Rande,Rote Beete · Eine Ernte. Lange Lagerzeit lässt Spielraum für die nächste Bestellung. Dieselbe Art wie Mangold.
 
-**Siehe auch** [Rote Bete](ware.md#ware.beet) · [Rote Bete · Saatgut](saat.md#saat.beet)
+**Siehe auch** [Rote Bete](ware.md#ware.beet) · [Rote Bete · Saatgut](saat.md#saat.beet) · [Cylindra](sort.md#sort.cylindra) · [Rote Kugel 2](sort.md#sort.rotekugel2)
 
 **Belege** [flora:w1](Quellen.md#flora-w1) · [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · beet
 
@@ -1549,6 +1577,8 @@ Beta vulgaris · Amaranthaceae · Rote Rübe,Rande,Rote Beete · Eine Ernte. Lan
 FL-166 · Kulturform · Katalogisiert
 
 Brassica oleracea · Brassicaceae · Blaukraut,Rotkraut
+
+**Siehe auch** [Roodkop](sort.md#sort.roodkop)
 
 **Belege** [flora:kol2](Quellen.md#flora-kol2) · [flora:vegDE](Quellen.md#flora-vegde)
 
@@ -1568,7 +1598,7 @@ FL-168 · Auswahl im Spiel · Katalogisiert · Datenstruktur vollständig · Sim
 
 Lactuca sativa · Asteraceae · Kopfsalat,Gartensalat · Im Spiel wird Kopfsalat angebaut. Anders als bei Schnittmangold wird der Kopf auf einmal geerntet.
 
-**Siehe auch** [Kopfsalat](ware.md#ware.lettuce) · [Kopfsalat · Saatgut](saat.md#saat.lettuce)
+**Siehe auch** [Kopfsalat](ware.md#ware.lettuce) · [Kopfsalat · Saatgut](saat.md#saat.lettuce) · [Analena](sort.md#sort.analena) · [Meikoningin](sort.md#sort.meikoningin)
 
 **Belege** [flora:let](Quellen.md#flora-let) · [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · lettuce
 
@@ -1596,6 +1626,8 @@ Hippophae rhamnoides · Elaeagnaceae
 FL-171 · Art · Katalogisiert
 
 Rumex acetosa · Polygonaceae
+
+**Siehe auch** [De Belleville](sort.md#sort.debelleville)
 
 **Belege** [flora:auftrag](Quellen.md#flora-auftrag)
 
@@ -1642,7 +1674,7 @@ FL-176 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik
 
 Allium schoenoprasum · Amaryllidaceae · Graslauch · Bei Reife zurückschneiden, damit die röhrigen Blätter immer wieder nachwachsen. Normales Ernten räumt den Bestand nach vier Ernten.
 
-**Siehe auch** [Schnittlauch](ware.md#ware.chive) · [Schnittlauch · Saatgut](saat.md#saat.chive)
+**Siehe auch** [Schnittlauch](ware.md#ware.chive) · [Schnittlauch · Saatgut](saat.md#saat.chive) · [Miro](sort.md#sort.miro) · [Nelly](sort.md#sort.nelly) · [Staro](sort.md#sort.staro)
 
 **Belege** [flora:chive](Quellen.md#flora-chive) · [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · chive
 
@@ -1661,6 +1693,8 @@ Galanthus · Amaryllidaceae · Gattung. Die Referenz beschreibt das Kleine Schne
 FL-178 · Art · Katalogisiert
 
 Scorzonera hispanica · Asteraceae
+
+**Siehe auch** [Einjährige Riesen](sort.md#sort.einjaehrigeriesen)
 
 **Belege** [flora:vegDE](Quellen.md#flora-vegde)
 
@@ -1709,7 +1743,7 @@ FL-183 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik
 
 Helianthus annuus · Asteraceae · Hohe Blüte. Im Standortmodus kann sie einen Schatten auf das nördliche Beet werfen.
 
-**Siehe auch** [Sonnenblume](ware.md#ware.sunflower) · [Sonnenblume · Saatgut](saat.md#saat.sunflower)
+**Siehe auch** [Sonnenblume](ware.md#ware.sunflower) · [Sonnenblume · Saatgut](saat.md#saat.sunflower) · [Gummy Bear](sort.md#sort.gummybear) · [Herbstschönheit](sort.md#sort.herbstschoenheit) · [Hohe Riesen](sort.md#sort.hoheriesen) · [Sunstar](sort.md#sort.sunstar)
 
 **Belege** [flora:sun](Quellen.md#flora-sun) · [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · sunflower
 
@@ -1720,7 +1754,7 @@ FL-184 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik
 
 Spinacia oleracea · Amaranthaceae · Blattspinat · Zwei schnelle Schnitte. Im Hochsommer hilft ein hoher Nachbar auf der Südseite gegen Hitzestress.
 
-**Siehe auch** [Spinat](ware.md#ware.spinach) · [Spinat · Saatgut](saat.md#saat.spinach)
+**Siehe auch** [Spinat](ware.md#ware.spinach) · [Spinat · Saatgut](saat.md#saat.spinach) · [Helios F1](sort.md#sort.heliosf1) · [Matador](sort.md#sort.matador)
 
 **Belege** [flora:lami](Quellen.md#flora-lami) · [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · spinach
 
@@ -1812,6 +1846,8 @@ FL-194 · Gattung / Gruppe · Katalogisiert
 
 Thymus · Lamiaceae
 
+**Siehe auch** [Winterkönig](sort.md#sort.winterkoenig)
+
 **Belege** [flora:auftrag](Quellen.md#flora-auftrag)
 
 <a id="fl-195"></a>
@@ -1821,7 +1857,7 @@ FL-195 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik
 
 Solanum lycopersicum · Solanaceae · Paradeiser · Bei der Planung Platz für Nachbarbeete lassen. Für ein Glas Soße drei Stück derselben Güte sammeln.
 
-**Siehe auch** [Tomate](ware.md#ware.tomato) · [Tomate · Saatgut](saat.md#saat.tomato)
+**Siehe auch** [Tomate](ware.md#ware.tomato) · [Pflanzenbinder](mittel.md#mittel.binder) · [Tomate · Saatgut](saat.md#saat.tomato) · [Gartenperle](sort.md#sort.gartenperle) · [Harzfeuer F1](sort.md#sort.harzfeuerf1) · [Hellfrucht](sort.md#sort.hellfrucht) · [Hilds Matina](sort.md#sort.hildsmatina) · [Phantasia F1](sort.md#sort.phantasiaf1) · [Sacher F1](sort.md#sort.sacherf1) · [Sparta F1](sort.md#sort.spartaf1)
 
 **Belege** [flora:shade](Quellen.md#flora-shade) · [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · tomato
 
@@ -1877,7 +1913,7 @@ FL-201 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik
 
 Citrullus lanatus · Cucurbitaceae · Braucht den ganzen Sommer, Wärme und tiefe Wurzeln. Eine große Frucht je Beet, gefragt im Wiesencafé.
 
-**Siehe auch** [Wassermelone](ware.md#ware.watermelon) · [Wassermelone · Saatgut](saat.md#saat.watermelon)
+**Siehe auch** [Wassermelone](ware.md#ware.watermelon) · [Wassermelone · Saatgut](saat.md#saat.watermelon) · [Crimson Sweet](sort.md#sort.crimsonsweet) · [Sugar Baby](sort.md#sort.sugarbaby)
 
 **Belege** [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · watermelon
 
@@ -1985,9 +2021,11 @@ Salvia pratensis · Lamiaceae
 
 FL-213 · Art · Katalogisiert
 
-Allium fistulosum · Amaryllidaceae
+Allium fistulosum · Amaryllidaceae · Winterlauchzwiebel,Lauchzwiebel · Der Handelsname Lauchzwiebel kann auch junge Küchenzwiebeln bezeichnen.
 
-**Belege** [flora:vegDE](Quellen.md#flora-vegde)
+**Siehe auch** [Freddy](sort.md#sort.freddy)
+
+**Belege** [flora:vegDE](Quellen.md#flora-vegde) · [flora:obi2191185141058](Quellen.md#flora-obi2191185141058) · [flora:obi2191116308451](Quellen.md#flora-obi2191116308451) · [flora:ncalliumcepa](Quellen.md#flora-ncalliumcepa)
 
 <a id="fl-214"></a>
 ## Wurzelpetersilie
@@ -1995,6 +2033,8 @@ Allium fistulosum · Amaryllidaceae
 FL-214 · Kulturform · Katalogisiert
 
 Petroselinum crispum · Apiaceae · Petersilienwurzel
+
+**Siehe auch** [Arat](sort.md#sort.arat)
 
 **Belege** [flora:vegDE](Quellen.md#flora-vegde)
 
@@ -2041,7 +2081,7 @@ FL-219 · Kulturform · Katalogisiert · Datenstruktur vollständig · Simulatio
 
 Cucurbita pepo · Cucurbitaceae · Courgette,Sommerkürbis · Blüte vor der Frucht. Insekten sind wichtige Bestäuber. Das Spiel setzt die Bestäubung bisher voraus.
 
-**Siehe auch** [Zucchini](ware.md#ware.zucchini) · [Zucchini · Saatgut](saat.md#saat.zucchini)
+**Siehe auch** [Zucchini](ware.md#ware.zucchini) · [Zucchini · Saatgut](saat.md#saat.zucchini) · [Coucourzelle](sort.md#sort.coucourzelle) · [Gold Rush F1](sort.md#sort.goldrushf1)
 
 **Belege** [flora:zuc2](Quellen.md#flora-zuc2) · [flora:zuc](Quellen.md#flora-zuc) · [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · zucchini
 
@@ -2051,6 +2091,8 @@ Cucurbita pepo · Cucurbitaceae · Courgette,Sommerkürbis · Blüte vor der Fru
 FL-220 · Kulturform · Katalogisiert
 
 Zea mays · Poaceae · Gemüsemais
+
+**Siehe auch** [Golden Bantam](sort.md#sort.goldenbantam)
 
 **Belege** [flora:vegDE](Quellen.md#flora-vegde)
 
@@ -2068,11 +2110,11 @@ Beta vulgaris · Amaranthaceae · Zuckerform derselben Art wie Mangold und Rote 
 
 FL-222 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Allium cepa · Amaryllidaceae · Küchenzwiebel · Eine Ernte. Trocken gelagert hält die Zwiebel lange. Nach Lauchgewächsen wie Schnittlauch bleibt die Familie gleich.
+Allium cepa · Amaryllidaceae · Küchenzwiebel,Lauchzwiebel · Auch junge Küchenzwiebeln werden als Lauchzwiebeln angeboten. · Eine Ernte. Trocken gelagert hält die Zwiebel lange. Nach Lauchgewächsen wie Schnittlauch bleibt die Familie gleich.
 
-**Siehe auch** [Zwiebel](ware.md#ware.onion) · [Zwiebel · Saatgut](saat.md#saat.onion)
+**Siehe auch** [Zwiebel](ware.md#ware.onion) · [Zwiebel · Saatgut](saat.md#saat.onion) · [Stuttgarter Riesen](sort.md#sort.stuttgarterriesen)
 
-**Belege** [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · onion
+**Belege** [flora:vegDE](Quellen.md#flora-vegde) · [flora:ncalliumcepa](Quellen.md#flora-ncalliumcepa) · PlantBook · onion
 
 <a id="fl-232"></a>
 ## Granatapfel
@@ -2084,3 +2126,1083 @@ Punica granatum · Lythraceae · Granatapfelbaum · Im Baumenü pflanzen. Wärme
 **Siehe auch** [Granatapfel](ware.md#ware.pomegranate) · [Granatapfel Provence](sort.md#sort.granatapfel)
 
 **Belege** [flora:gen](Quellen.md#flora-gen) · PlantBook · pomegranate
+
+<a id="fl-233"></a>
+## Andenbeere
+
+FL-233 · Art · Katalogisiert
+
+Physalis peruviana · Solanaceae · Inkapflaume,Kapstachelbeere
+
+**Belege** [flora:gbif5341784](Quellen.md#flora-gbif5341784) · [flora:obi2191098390956](Quellen.md#flora-obi2191098390956)
+
+<a id="fl-234"></a>
+## Anis
+
+FL-234 · Art · Katalogisiert
+
+Pimpinella anisum · Apiaceae
+
+**Belege** [flora:gbif8080300](Quellen.md#flora-gbif8080300) · [flora:obi2191116304385](Quellen.md#flora-obi2191116304385)
+
+<a id="fl-235"></a>
+## Bergbohnenkraut
+
+FL-235 · Art · Katalogisiert
+
+Satureja montana · Lamiaceae · Winterbohnenkraut
+
+**Belege** [flora:gbif2926884](Quellen.md#flora-gbif2926884) · [flora:obi2191116307911](Quellen.md#flora-obi2191116307911)
+
+<a id="fl-236"></a>
+## Birnenmelone
+
+FL-236 · Art · Katalogisiert
+
+Solanum muricatum · Solanaceae · Pepino
+
+**Belege** [flora:gbif2931290](Quellen.md#flora-gbif2931290) · [flora:obi2191116305634](Quellen.md#flora-obi2191116305634)
+
+<a id="fl-237"></a>
+## Blutampfer
+
+FL-237 · Art · Katalogisiert
+
+Rumex sanguineus · Polygonaceae · Vorsicht
+
+**Belege** [flora:gbif2888960](Quellen.md#flora-gbif2888960) · [flora:obi2310134](Quellen.md#flora-obi2310134) · [flora:ncrumexsanguineus](Quellen.md#flora-ncrumexsanguineus)
+
+<a id="fl-238"></a>
+## Bockshornklee
+
+FL-238 · Art · Katalogisiert
+
+Trigonella foenum-graecum · Fabaceae
+
+**Belege** [flora:gbif5360475](Quellen.md#flora-gbif5360475) · [flora:obi5868005](Quellen.md#flora-obi5868005)
+
+<a id="fl-239"></a>
+## Brunnenkresse
+
+FL-239 · Art · Katalogisiert
+
+Nasturtium officinale · Brassicaceae
+
+**Siehe auch** [Froschkönig](sort.md#sort.froschkoenig)
+
+**Belege** [flora:gbif7701037](Quellen.md#flora-gbif7701037) · [flora:obi2191116303111](Quellen.md#flora-obi2191116303111)
+
+<a id="fl-240"></a>
+## Butternut-Kürbis
+
+FL-240 · Kulturform · Katalogisiert
+
+Cucurbita moschata · Cucurbitaceae · Butternusskürbis · Butternut und Muskatkürbis gehören zur selben Art.
+
+**Siehe auch** [Tiana F1](sort.md#sort.tianaf1)
+
+**Belege** [flora:gbif7393329](Quellen.md#flora-gbif7393329) · [flora:obi2191116308741](Quellen.md#flora-obi2191116308741)
+
+<a id="fl-241"></a>
+## Einjähriges Bohnenkraut
+
+FL-241 · Art · Katalogisiert
+
+Satureja hortensis · Lamiaceae · Sommerbohnenkraut
+
+**Belege** [flora:gbif2926885](Quellen.md#flora-gbif2926885) · [flora:obi2191098418025](Quellen.md#flora-obi2191098418025)
+
+<a id="fl-242"></a>
+## Feuerbohne
+
+FL-242 · Art · Katalogisiert
+
+Phaseolus coccineus · Fabaceae · Prunkbohne · Roh giftig
+
+**Siehe auch** [Preisgewinner](sort.md#sort.preisgewinner)
+
+**Belege** [flora:gbif5350466](Quellen.md#flora-gbif5350466) · [flora:obi2191116309960](Quellen.md#flora-obi2191116309960) · [flora:haz2](Quellen.md#flora-haz2) · [flora:ncphaseoluscoccineus](Quellen.md#flora-ncphaseoluscoccineus)
+
+<a id="fl-243"></a>
+## Hokkaido-Kürbis
+
+FL-243 · Kulturform · Katalogisiert
+
+Cucurbita maxima · Cucurbitaceae · Dieser Hokkaido gehört zum Riesenkürbis.
+
+**Siehe auch** [Uchiki Kuri](sort.md#sort.uchikikuri)
+
+**Belege** [flora:gbif2874515](Quellen.md#flora-gbif2874515) · [flora:obi2191116307331](Quellen.md#flora-obi2191116307331)
+
+<a id="fl-244"></a>
+## Kerbel
+
+FL-244 · Art · Katalogisiert
+
+Anthriscus cerefolium · Apiaceae · Gartenkerbel
+
+**Siehe auch** [Figne Krul](sort.md#sort.fignekrul)
+
+**Belege** [flora:gbif5371746](Quellen.md#flora-gbif5371746) · [flora:obi2309789](Quellen.md#flora-obi2309789)
+
+<a id="fl-245"></a>
+## Kiwano
+
+FL-245 · Art · Katalogisiert
+
+Cucumis metuliferus · Cucurbitaceae · Afrikanische Gurke,Hornmelone,Cucumis metulifer · Auch als Cucumis metulifer bezeichnet.
+
+**Belege** [flora:gbif8350997](Quellen.md#flora-gbif8350997) · [flora:obi2191116305375](Quellen.md#flora-obi2191116305375)
+
+<a id="fl-246"></a>
+## Knoblauchrauke
+
+FL-246 · Art · Katalogisiert
+
+Alliaria petiolata · Brassicaceae
+
+**Belege** [flora:gbif5376075](Quellen.md#flora-gbif5376075) · [flora:obi2191116309458](Quellen.md#flora-obi2191116309458)
+
+<a id="fl-247"></a>
+## Majoran
+
+FL-247 · Art · Katalogisiert
+
+Origanum majorana · Lamiaceae
+
+**Belege** [flora:gbif2926615](Quellen.md#flora-gbif2926615) · [flora:obi2191116304606](Quellen.md#flora-obi2191116304606)
+
+<a id="fl-248"></a>
+## Mexikanische Minigurke
+
+FL-248 · Art · Katalogisiert
+
+Melothria scabra · Cucurbitaceae · Melothria
+
+**Belege** [flora:gbif3623482](Quellen.md#flora-gbif3623482) · [flora:obi2191098391571](Quellen.md#flora-obi2191098391571)
+
+<a id="fl-249"></a>
+## Muskateller-Salbei
+
+FL-249 · Art · Katalogisiert
+
+Salvia sclarea · Lamiaceae
+
+**Belege** [flora:gbif2927000](Quellen.md#flora-gbif2927000) · [flora:obi2191116306495](Quellen.md#flora-obi2191116306495)
+
+<a id="fl-250"></a>
+## Muskatkürbis
+
+FL-250 · Kulturform · Katalogisiert
+
+Cucurbita moschata · Cucurbitaceae · Muskatkürbis und Butternut gehören zur selben Art.
+
+**Siehe auch** [Muscade de Provence](sort.md#sort.muscadedeprovence)
+
+**Belege** [flora:gbif7393329](Quellen.md#flora-gbif7393329) · [flora:obi2191116313950](Quellen.md#flora-obi2191116313950)
+
+<a id="fl-251"></a>
+## Neuseeländer Spinat
+
+FL-251 · Art · Katalogisiert
+
+Tetragonia tetragonioides · Aizoaceae · Der Name verweist auf die Verwendung. Der Gartenspinat gehört zu einer anderen Familie.
+
+**Belege** [flora:gbif5384307](Quellen.md#flora-gbif5384307) · [flora:obi2191116307720](Quellen.md#flora-obi2191116307720)
+
+<a id="fl-252"></a>
+## Okra
+
+FL-252 · Art · Katalogisiert
+
+Abelmoschus esculentus · Malvaceae
+
+**Siehe auch** [Clemson Spineless](sort.md#sort.clemsonspineless)
+
+**Belege** [flora:gbif3152707](Quellen.md#flora-gbif3152707) · [flora:obi2191116314575](Quellen.md#flora-obi2191116314575)
+
+<a id="fl-253"></a>
+## Perilla
+
+FL-253 · Art · Katalogisiert
+
+Perilla frutescens · Lamiaceae · Sushi-Perilla,Shiso
+
+**Belege** [flora:gbif5341394](Quellen.md#flora-gbif5341394) · [flora:obi2191116305818](Quellen.md#flora-obi2191116305818)
+
+<a id="fl-254"></a>
+## Rote Gartenmelde
+
+FL-254 · Kulturform · Katalogisiert
+
+Atriplex hortensis · Amaranthaceae
+
+**Belege** [flora:gbif3083761](Quellen.md#flora-gbif3083761) · [flora:obi2191116304125](Quellen.md#flora-obi2191116304125)
+
+<a id="fl-255"></a>
+## Salatrauke
+
+FL-255 · Art · Katalogisiert
+
+Eruca vesicaria · Brassicaceae · Rucola · Als Rucola angeboten. Die Wilde Rauke gehört zu einer anderen Gattung.
+
+**Belege** [flora:gbif5375920](Quellen.md#flora-gbif5375920) · [flora:obi2191098420134](Quellen.md#flora-obi2191098420134)
+
+<a id="fl-256"></a>
+## Schnittknoblauch
+
+FL-256 · Art · Katalogisiert
+
+Allium tuberosum · Amaryllidaceae · Gewürzlauch
+
+**Belege** [flora:gbif2856297](Quellen.md#flora-gbif2856297) · [flora:obi2191098418148](Quellen.md#flora-obi2191098418148)
+
+<a id="fl-257"></a>
+## Spargel
+
+FL-257 · Art · Katalogisiert
+
+Asparagus officinalis · Asparagaceae · Grünspargel,Gemüsespargel
+
+**Belege** [flora:gbif2768885](Quellen.md#flora-gbif2768885) · [flora:obi2191116305641](Quellen.md#flora-obi2191116305641)
+
+<a id="fl-258"></a>
+## Stevia
+
+FL-258 · Art · Katalogisiert
+
+Stevia rebaudiana · Asteraceae · Süßkraut
+
+**Belege** [flora:gbif3125557](Quellen.md#flora-gbif3125557) · [flora:obi2471308](Quellen.md#flora-obi2471308)
+
+<a id="fl-259"></a>
+## Tomatillo
+
+FL-259 · Art · Katalogisiert
+
+Physalis philadelphica · Solanaceae · Hier ist Physalis philadelphica gemeint. Der Handel nennt auch Physalis ixocarpa. Unreife Früchte und grüne Pflanzenteile sind giftig. · Teile giftig
+
+**Siehe auch** [Purple](sort.md#sort.purple) · [Amarylla](sort.md#sort.amarylla)
+
+**Belege** [flora:gbif8969026](Quellen.md#flora-gbif8969026) · [flora:obi2191116310362](Quellen.md#flora-obi2191116310362) · [flora:ncphysalisphiladelphica](Quellen.md#flora-ncphysalisphiladelphica)
+
+<a id="fl-260"></a>
+## Wilde Rauke
+
+FL-260 · Art · Katalogisiert
+
+Diplotaxis tenuifolia · Brassicaceae · Wildrauke,Rucola · Als Rucola angeboten. Die Salatrauke gehört zu einer anderen Gattung.
+
+**Belege** [flora:gbif5376426](Quellen.md#flora-gbif5376426) · [flora:obi2191185144783](Quellen.md#flora-obi2191185144783)
+
+<a id="fl-261"></a>
+## Winterkresse
+
+FL-261 · Art · Katalogisiert
+
+Barbarea vulgaris · Brassicaceae · Barbarakraut
+
+**Belege** [flora:gbif5708780](Quellen.md#flora-gbif5708780) · [flora:obi5074174](Quellen.md#flora-obi5074174)
+
+<a id="fl-262"></a>
+## Winterportulak
+
+FL-262 · Art · Katalogisiert
+
+Claytonia perfoliata · Montiaceae · Postelein
+
+**Belege** [flora:gbif7736011](Quellen.md#flora-gbif7736011) · [flora:obi5074133](Quellen.md#flora-obi5074133)
+
+<a id="fl-263"></a>
+## Balkontomate
+
+FL-263 · Kulturform · Katalogisiert
+
+Solanum lycopersicum · Solanaceae
+
+**Siehe auch** [Totem F1](sort.md#sort.totemf1)
+
+**Belege** [flora:gbif2930137](Quellen.md#flora-gbif2930137) · [flora:obi2191116307218](Quellen.md#flora-obi2191116307218)
+
+<a id="fl-264"></a>
+## Bleichspargel
+
+FL-264 · Kulturform · Katalogisiert
+
+Asparagus officinalis · Asparagaceae · Weißer Spargel · Weißer und grüner Spargel gehören zur selben Art.
+
+**Siehe auch** [Ruhm von Braunschweig](sort.md#sort.ruhmvonbraunschweig)
+
+**Belege** [flora:gbif2768885](Quellen.md#flora-gbif2768885) · [flora:obi2191116306778](Quellen.md#flora-obi2191116306778)
+
+<a id="fl-265"></a>
+## Blockpaprika
+
+FL-265 · Kulturform · Katalogisiert
+
+Capsicum annuum · Solanaceae
+
+**Siehe auch** [Bendigo F1](sort.md#sort.bendigof1)
+
+**Belege** [flora:gbif2932944](Quellen.md#flora-gbif2932944) · [flora:obi9286055](Quellen.md#flora-obi9286055)
+
+<a id="fl-266"></a>
+## Blumenkohl
+
+FL-266 · Kulturform · Katalogisiert
+
+Brassica oleracea · Brassicaceae · Karfiol
+
+**Siehe auch** [Erfurt](sort.md#sort.erfurt) · [Bola de Neve](sort.md#sort.boladeneve)
+
+**Belege** [flora:gbif3042845](Quellen.md#flora-gbif3042845) · [flora:obi2191098391038](Quellen.md#flora-obi2191098391038)
+
+<a id="fl-267"></a>
+## Buschtomate
+
+FL-267 · Kulturform · Katalogisiert
+
+Solanum lycopersicum · Solanaceae
+
+**Siehe auch** [Balkonzauber](sort.md#sort.balkonzauber)
+
+**Belege** [flora:gbif2930137](Quellen.md#flora-gbif2930137) · [flora:obi2191098420899](Quellen.md#flora-obi2191098420899)
+
+<a id="fl-268"></a>
+## Daikon-Rettich
+
+FL-268 · Kulturform · Katalogisiert
+
+Raphanus sativus · Brassicaceae
+
+**Belege** [flora:gbif7678610](Quellen.md#flora-gbif7678610) · [flora:obi2191185680694](Quellen.md#flora-obi2191185680694)
+
+<a id="fl-269"></a>
+## Eichblattsalat
+
+FL-269 · Kulturform · Katalogisiert
+
+Lactuca sativa · Asteraceae
+
+**Siehe auch** [Navara](sort.md#sort.navara)
+
+**Belege** [flora:gbif7403263](Quellen.md#flora-gbif7403263) · [flora:obi2191116306068](Quellen.md#flora-obi2191116306068)
+
+<a id="fl-270"></a>
+## Einlegegurke
+
+FL-270 · Kulturform · Katalogisiert
+
+Cucumis sativus · Cucurbitaceae
+
+**Siehe auch** [Vorgebirgstrauben](sort.md#sort.vorgebirgstrauben)
+
+**Belege** [flora:gbif2874569](Quellen.md#flora-gbif2874569) · [flora:obi2191098391502](Quellen.md#flora-obi2191098391502)
+
+<a id="fl-271"></a>
+## Fleischtomate
+
+FL-271 · Kulturform · Katalogisiert
+
+Solanum lycopersicum · Solanaceae
+
+**Siehe auch** [Buffalo Steak F1](sort.md#sort.buffalosteakf1) · [Coeur de Boeuf](sort.md#sort.coeurdeboeuf) · [Country Taste F1](sort.md#sort.countrytastef1)
+
+**Belege** [flora:gbif2930137](Quellen.md#flora-gbif2930137) · [flora:obi7746647](Quellen.md#flora-obi7746647)
+
+<a id="fl-272"></a>
+## Gewürzfenchel
+
+FL-272 · Kulturform · Katalogisiert
+
+Foeniculum vulgare · Apiaceae
+
+**Belege** [flora:gbif3034922](Quellen.md#flora-gbif3034922) · [flora:obi8368409](Quellen.md#flora-obi8368409)
+
+<a id="fl-273"></a>
+## Kirschtomate
+
+FL-273 · Kulturform · Katalogisiert
+
+Solanum lycopersicum · Solanaceae · Cherrytomate
+
+**Siehe auch** [Black Cherry](sort.md#sort.blackcherry) · [Supersweet 100 F1](sort.md#sort.supersweet100f1) · [Sweet Million F1](sort.md#sort.sweetmillionf1)
+
+**Belege** [flora:gbif2930137](Quellen.md#flora-gbif2930137) · [flora:obi2191116306341](Quellen.md#flora-obi2191116306341)
+
+<a id="fl-274"></a>
+## Kletterzucchini
+
+FL-274 · Kulturform · Katalogisiert
+
+Cucurbita pepo · Cucurbitaceae
+
+**Siehe auch** [Ola Escaladora](sort.md#sort.olaescaladora)
+
+**Belege** [flora:gbif2874508](Quellen.md#flora-gbif2874508) · [flora:obi6713242](Quellen.md#flora-obi6713242)
+
+<a id="fl-275"></a>
+## Knollenfenchel
+
+FL-275 · Kulturform · Katalogisiert
+
+Foeniculum vulgare · Apiaceae
+
+**Siehe auch** [Zefa-Fino](sort.md#sort.zefafino)
+
+**Belege** [flora:gbif3034922](Quellen.md#flora-gbif3034922) · [flora:obi2191116308598](Quellen.md#flora-obi2191116308598)
+
+<a id="fl-276"></a>
+## Knollensellerie
+
+FL-276 · Kulturform · Katalogisiert
+
+Apium graveolens · Apiaceae
+
+**Siehe auch** [Ibis](sort.md#sort.ibis)
+
+**Belege** [flora:gbif5371879](Quellen.md#flora-gbif5371879) · [flora:obi2191116305146](Quellen.md#flora-obi2191116305146)
+
+<a id="fl-277"></a>
+## Mairübe
+
+FL-277 · Kulturform · Katalogisiert
+
+Brassica rapa · Brassicaceae
+
+**Siehe auch** [Snowball](sort.md#sort.snowball)
+
+**Belege** [flora:gbif7903057](Quellen.md#flora-gbif7903057) · [flora:obi2191098420011](Quellen.md#flora-obi2191098420011)
+
+<a id="fl-278"></a>
+## Markerbse
+
+FL-278 · Kulturform · Katalogisiert
+
+Pisum sativum · Fabaceae
+
+**Siehe auch** [Jumbo](sort.md#sort.jumbo)
+
+**Belege** [flora:gbif5347845](Quellen.md#flora-gbif5347845) · [flora:obi2191116305368](Quellen.md#flora-obi2191116305368) · [flora:leg](Quellen.md#flora-leg)
+
+<a id="fl-279"></a>
+## Palmkohl
+
+FL-279 · Kulturform · Katalogisiert
+
+Brassica oleracea · Brassicaceae · Schwarzkohl
+
+**Siehe auch** [Nero di Toscana](sort.md#sort.neroditoscana)
+
+**Belege** [flora:gbif3042845](Quellen.md#flora-gbif3042845) · [flora:obi2191116302848](Quellen.md#flora-obi2191116302848)
+
+<a id="fl-280"></a>
+## Pflücksalat
+
+FL-280 · Kulturform · Katalogisiert
+
+Lactuca sativa · Asteraceae
+
+**Siehe auch** [Lollo Rossa](sort.md#sort.lollorossa)
+
+**Belege** [flora:gbif7403263](Quellen.md#flora-gbif7403263) · [flora:obi2191185144561](Quellen.md#flora-obi2191185144561)
+
+<a id="fl-281"></a>
+## Popkornmais
+
+FL-281 · Kulturform · Katalogisiert
+
+Zea mays · Poaceae · Popcornmais
+
+**Belege** [flora:gbif5290052](Quellen.md#flora-gbif5290052) · [flora:obi5867353](Quellen.md#flora-obi5867353)
+
+<a id="fl-282"></a>
+## Radicchio
+
+FL-282 · Kulturform · Katalogisiert
+
+Cichorium intybus · Asteraceae
+
+**Siehe auch** [Di Treviso](sort.md#sort.ditreviso)
+
+**Belege** [flora:gbif5392252](Quellen.md#flora-gbif5392252) · [flora:obi2191116305863](Quellen.md#flora-obi2191116305863)
+
+<a id="fl-283"></a>
+## Romanasalat
+
+FL-283 · Kulturform · Katalogisiert
+
+Lactuca sativa · Asteraceae · Römersalat
+
+**Siehe auch** [Xanadu](sort.md#sort.xanadu)
+
+**Belege** [flora:gbif7403263](Quellen.md#flora-gbif7403263) · [flora:obi2191116313080](Quellen.md#flora-obi2191116313080)
+
+<a id="fl-284"></a>
+## Romanesco
+
+FL-284 · Kulturform · Katalogisiert
+
+Brassica oleracea · Brassicaceae
+
+**Siehe auch** [Veronica F1](sort.md#sort.veronicaf1)
+
+**Belege** [flora:gbif3042845](Quellen.md#flora-gbif3042845) · [flora:obi2191116309656](Quellen.md#flora-obi2191116309656)
+
+<a id="fl-285"></a>
+## Rübstiel
+
+FL-285 · Kulturform · Katalogisiert
+
+Brassica rapa · Brassicaceae · Stielmus · Hier ist das Blattstielgemüse der Speiserübe gemeint.
+
+**Siehe auch** [Namenia](sort.md#sort.namenia)
+
+**Belege** [flora:gbif7903057](Quellen.md#flora-gbif7903057) · [flora:obi2191116307119](Quellen.md#flora-obi2191116307119)
+
+<a id="fl-286"></a>
+## Salatgurke
+
+FL-286 · Kulturform · Katalogisiert
+
+Cucumis sativus · Cucurbitaceae
+
+**Siehe auch** [Burpless Tasty Green F1](sort.md#sort.burplesstastygreenf1) · [Chinese Slangen](sort.md#sort.chineseslangen) · [Maxime F1](sort.md#sort.maximef1)
+
+**Belege** [flora:gbif2874569](Quellen.md#flora-gbif2874569) · [flora:obi7742802](Quellen.md#flora-obi7742802)
+
+<a id="fl-287"></a>
+## Schalerbse
+
+FL-287 · Kulturform · Katalogisiert
+
+Pisum sativum · Fabaceae
+
+**Siehe auch** [Blauschwokker](sort.md#sort.blauschwokker)
+
+**Belege** [flora:gbif5347845](Quellen.md#flora-gbif5347845) · [flora:obi2191116310539](Quellen.md#flora-obi2191116310539) · [flora:leg](Quellen.md#flora-leg)
+
+<a id="fl-288"></a>
+## Schnittsalat
+
+FL-288 · Kulturform · Katalogisiert
+
+Lactuca sativa · Asteraceae
+
+**Belege** [flora:gbif7403263](Quellen.md#flora-gbif7403263) · [flora:obi2191116307140](Quellen.md#flora-obi2191116307140)
+
+<a id="fl-289"></a>
+## Schnittsellerie
+
+FL-289 · Kulturform · Katalogisiert
+
+Apium graveolens · Apiaceae
+
+**Siehe auch** [Gewone Snij](sort.md#sort.gewonesnij)
+
+**Belege** [flora:gbif5371879](Quellen.md#flora-gbif5371879) · [flora:obi2191098419183](Quellen.md#flora-obi2191098419183)
+
+<a id="fl-290"></a>
+## Schälgurke
+
+FL-290 · Kulturform · Katalogisiert
+
+Cucumis sativus · Cucurbitaceae
+
+**Siehe auch** [Fatum](sort.md#sort.fatum)
+
+**Belege** [flora:gbif2874569](Quellen.md#flora-gbif2874569) · [flora:obi2191098391182](Quellen.md#flora-obi2191098391182)
+
+<a id="fl-291"></a>
+## Snackgurke
+
+FL-291 · Kulturform · Katalogisiert
+
+Cucumis sativus · Cucurbitaceae
+
+**Siehe auch** [Beth Alpha](sort.md#sort.bethalpha)
+
+**Belege** [flora:gbif2874569](Quellen.md#flora-gbif2874569) · [flora:obi2191098391748](Quellen.md#flora-obi2191098391748)
+
+<a id="fl-292"></a>
+## Spaghettikürbis
+
+FL-292 · Kulturform · Katalogisiert
+
+Cucurbita pepo · Cucurbitaceae
+
+**Siehe auch** [Vegetable Spaghetti](sort.md#sort.vegetablespaghetti)
+
+**Belege** [flora:gbif2874508](Quellen.md#flora-gbif2874508) · [flora:obi2191116314124](Quellen.md#flora-obi2191116314124)
+
+<a id="fl-293"></a>
+## Spargelsalat
+
+FL-293 · Kulturform · Katalogisiert
+
+Lactuca sativa · Asteraceae · Eine Salatform mit verdicktem Stängel.
+
+**Siehe auch** [Chinesische Keule](sort.md#sort.chinesischekeule)
+
+**Belege** [flora:gbif7403263](Quellen.md#flora-gbif7403263) · [flora:obi4238895](Quellen.md#flora-obi4238895)
+
+<a id="fl-294"></a>
+## Spitzkohl
+
+FL-294 · Kulturform · Katalogisiert
+
+Brassica oleracea · Brassicaceae · Spitzkraut
+
+**Siehe auch** [Caraflex F1](sort.md#sort.caraflexf1)
+
+**Belege** [flora:gbif3042845](Quellen.md#flora-gbif3042845) · [flora:obi9317348](Quellen.md#flora-obi9317348)
+
+<a id="fl-295"></a>
+## Spitzpaprika
+
+FL-295 · Kulturform · Katalogisiert
+
+Capsicum annuum · Solanaceae
+
+**Siehe auch** [Thor F1](sort.md#sort.thorf1)
+
+**Belege** [flora:gbif2932944](Quellen.md#flora-gbif2932944) · [flora:obi6687628](Quellen.md#flora-obi6687628)
+
+<a id="fl-296"></a>
+## Stabtomate
+
+FL-296 · Kulturform · Katalogisiert
+
+Solanum lycopersicum · Solanaceae
+
+**Siehe auch** [Moneymaker](sort.md#sort.moneymaker)
+
+**Belege** [flora:gbif2930137](Quellen.md#flora-gbif2930137) · [flora:obi2191098418964](Quellen.md#flora-obi2191098418964)
+
+<a id="fl-297"></a>
+## Stangenbohne
+
+FL-297 · Kulturform · Katalogisiert
+
+Phaseolus vulgaris · Fabaceae · Hier ist die rankende Gartenbohne gemeint. Die Feuerbohne ist eine eigene Art. · Roh giftig
+
+**Siehe auch** [Eva](sort.md#sort.eva)
+
+**Belege** [flora:gbif5350452](Quellen.md#flora-gbif5350452) · [flora:obi2191116307249](Quellen.md#flora-obi2191116307249) · [flora:haz2](Quellen.md#flora-haz2) · [flora:ncphaseolusvulgaris](Quellen.md#flora-ncphaseolusvulgaris)
+
+<a id="fl-298"></a>
+## Staudensellerie
+
+FL-298 · Kulturform · Katalogisiert
+
+Apium graveolens · Apiaceae · Stangensellerie
+
+**Siehe auch** [Tango](sort.md#sort.tango)
+
+**Belege** [flora:gbif5371879](Quellen.md#flora-gbif5371879) · [flora:obi2191150688502](Quellen.md#flora-obi2191150688502)
+
+<a id="fl-299"></a>
+## Winterrettich
+
+FL-299 · Kulturform · Katalogisiert
+
+Raphanus sativus · Brassicaceae
+
+**Siehe auch** [Runder Schwarzer](sort.md#sort.runderschwarzer)
+
+**Belege** [flora:gbif7678610](Quellen.md#flora-gbif7678610) · [flora:obi2191116309069](Quellen.md#flora-obi2191116309069)
+
+<a id="fl-300"></a>
+## Wirsing
+
+FL-300 · Kulturform · Katalogisiert
+
+Brassica oleracea · Brassicaceae
+
+**Siehe auch** [Vorbote](sort.md#sort.vorbote) · [Vertus 2](sort.md#sort.vertus2)
+
+**Belege** [flora:gbif3042845](Quellen.md#flora-gbif3042845) · [flora:obi2191116308239](Quellen.md#flora-obi2191116308239)
+
+<a id="fl-301"></a>
+## Zichoriensalat
+
+FL-301 · Kulturform · Katalogisiert
+
+Cichorium intybus · Asteraceae
+
+**Siehe auch** [Zuckerhut](sort.md#sort.zuckerhut)
+
+**Belege** [flora:gbif5392252](Quellen.md#flora-gbif5392252) · [flora:obi2191116307577](Quellen.md#flora-obi2191116307577)
+
+<a id="fl-302"></a>
+## Zitronengurke
+
+FL-302 · Kulturform · Katalogisiert
+
+Cucumis sativus · Cucurbitaceae
+
+**Siehe auch** [Lemon](sort.md#sort.lemon)
+
+**Belege** [flora:gbif2874569](Quellen.md#flora-gbif2874569) · [flora:obi2191116314421](Quellen.md#flora-obi2191116314421)
+
+<a id="fl-303"></a>
+## Zuckererbse
+
+FL-303 · Kulturform · Katalogisiert
+
+Pisum sativum · Fabaceae · Kaiserschote
+
+**Siehe auch** [Delikett](sort.md#sort.delikett)
+
+**Belege** [flora:gbif5347845](Quellen.md#flora-gbif5347845) · [flora:obi2191150770290](Quellen.md#flora-obi2191150770290) · [flora:leg](Quellen.md#flora-leg)
+
+<a id="fl-304"></a>
+## Ölkürbis
+
+FL-304 · Kulturform · Katalogisiert
+
+Cucurbita pepo · Cucurbitaceae
+
+**Siehe auch** [Herakles](sort.md#sort.herakles)
+
+**Belege** [flora:gbif2874508](Quellen.md#flora-gbif2874508) · [flora:obi2191116306570](Quellen.md#flora-obi2191116306570)
+
+<a id="fl-305"></a>
+## Serradella
+
+FL-305 · Art · Katalogisiert
+
+Ornithopus sativus · Fabaceae
+
+**Belege** [flora:gbif5358266](Quellen.md#flora-gbif5358266) · [flora:obi9290933](Quellen.md#flora-obi9290933)
+
+<a id="fl-306"></a>
+## Schmalblättrige Lupine
+
+FL-306 · Art · Katalogisiert
+
+Lupinus angustifolius · Fabaceae · Vorsicht
+
+**Belege** [flora:gbif2964025](Quellen.md#flora-gbif2964025) · [flora:obi9290982](Quellen.md#flora-obi9290982) · [flora:nclupinus](Quellen.md#flora-nclupinus)
+
+<a id="fl-307"></a>
+## Gelbsenf
+
+FL-307 · Art · Katalogisiert
+
+Sinapis alba · Brassicaceae · Weißer Senf
+
+**Belege** [flora:gbif3047621](Quellen.md#flora-gbif3047621) · [flora:obi9290818](Quellen.md#flora-obi9290818)
+
+<a id="fl-308"></a>
+## Inkarnatklee
+
+FL-308 · Art · Katalogisiert
+
+Trifolium incarnatum · Fabaceae
+
+**Belege** [flora:gbif5359378](Quellen.md#flora-gbif5359378) · [flora:obi9290834](Quellen.md#flora-obi9290834)
+
+<a id="fl-309"></a>
+## Perserklee
+
+FL-309 · Art · Katalogisiert
+
+Trifolium resupinatum · Fabaceae
+
+**Belege** [flora:gbif5359175](Quellen.md#flora-gbif5359175) · [flora:obi9290909](Quellen.md#flora-obi9290909)
+
+<a id="fl-310"></a>
+## Rotklee
+
+FL-310 · Art · Katalogisiert
+
+Trifolium pratense · Fabaceae · Wiesenklee
+
+**Belege** [flora:gbif8324121](Quellen.md#flora-gbif8324121) · [flora:obi9290925](Quellen.md#flora-obi9290925)
+
+<a id="fl-311"></a>
+## Rainfarn-Phacelia
+
+FL-311 · Art · Katalogisiert
+
+Phacelia tanacetifolia · Boraginaceae · Bienenfreund · Die Familie folgt hier der weiten Fassung der Boraginaceae. GBIF trennt die Hydrophyllaceae ab.
+
+**Belege** [flora:gbif2928226](Quellen.md#flora-gbif2928226) · [flora:obi9290917](Quellen.md#flora-obi9290917) · [flora:ncphaceliatanacetifolia](Quellen.md#flora-ncphaceliatanacetifolia)
+
+<a id="fl-312"></a>
+## Gewöhnlicher Hornklee
+
+FL-312 · Art · Katalogisiert
+
+Lotus corniculatus · Fabaceae
+
+**Belege** [flora:gbif5357013](Quellen.md#flora-gbif5357013) · [flora:obi2191178759246](Quellen.md#flora-obi2191178759246)
+
+<a id="fl-313"></a>
+## Großblütige Königskerze
+
+FL-313 · Art · Katalogisiert
+
+Verbascum densiflorum · Scrophulariaceae
+
+**Belege** [flora:gbif3171939](Quellen.md#flora-gbif3171939) · [flora:obi2191177709846](Quellen.md#flora-obi2191177709846)
+
+<a id="fl-314"></a>
+## Zottiger Klappertopf
+
+FL-314 · Art · Katalogisiert
+
+Rhinanthus alectorolophus · Orobanchaceae
+
+**Belege** [flora:gbif3172045](Quellen.md#flora-gbif3172045) · [flora:obi2191178758768](Quellen.md#flora-obi2191178758768)
+
+<a id="fl-315"></a>
+## Echte Schlüsselblume
+
+FL-315 · Art · Katalogisiert
+
+Primula veris · Primulaceae
+
+**Belege** [flora:gbif8377689](Quellen.md#flora-gbif8377689) · [flora:obi2191178758133](Quellen.md#flora-obi2191178758133)
+
+<a id="fl-316"></a>
+## Färber-Resede
+
+FL-316 · Art · Katalogisiert
+
+Reseda luteola · Resedaceae
+
+**Belege** [flora:gbif3040251](Quellen.md#flora-gbif3040251) · [flora:obi2191178756160](Quellen.md#flora-obi2191178756160)
+
+<a id="fl-317"></a>
+## Gewöhnlicher Natternkopf
+
+FL-317 · Art · Katalogisiert
+
+Echium vulgare · Boraginaceae
+
+**Belege** [flora:gbif2925892](Quellen.md#flora-gbif2925892) · [flora:obi2191164692434](Quellen.md#flora-obi2191164692434)
+
+<a id="fl-318"></a>
+## Gewöhnliche Schafgarbe
+
+FL-318 · Art · Katalogisiert
+
+Achillea millefolium · Asteraceae
+
+**Belege** [flora:gbif3120060](Quellen.md#flora-gbif3120060) · [flora:obi2191178759109](Quellen.md#flora-obi2191178759109)
+
+<a id="fl-319"></a>
+## Echtes Johanniskraut
+
+FL-319 · Art · Katalogisiert
+
+Hypericum perforatum · Hypericaceae
+
+**Belege** [flora:gbif3189486](Quellen.md#flora-gbif3189486) · [flora:obi2191178758706](Quellen.md#flora-obi2191178758706)
+
+<a id="fl-320"></a>
+## Großes Löwenmäulchen
+
+FL-320 · Art · Katalogisiert
+
+Antirrhinum majus · Plantaginaceae
+
+**Belege** [flora:gbif3172001](Quellen.md#flora-gbif3172001) · [flora:obi2191178757556](Quellen.md#flora-obi2191178757556)
+
+<a id="fl-321"></a>
+## Purpur-Sonnenhut
+
+FL-321 · Art · Katalogisiert
+
+Echinacea purpurea · Asteraceae
+
+**Siehe auch** [Sperli's Clio](sort.md#sort.sperlisclio)
+
+**Belege** [flora:gbif3150935](Quellen.md#flora-gbif3150935) · [flora:obi9291410](Quellen.md#flora-obi9291410)
+
+<a id="fl-322"></a>
+## Rauer Sonnenhut
+
+FL-322 · Art · Katalogisiert
+
+Rudbeckia hirta · Asteraceae
+
+**Siehe auch** [Denver Daisy](sort.md#sort.denverdaisy)
+
+**Belege** [flora:gbif3114225](Quellen.md#flora-gbif3114225) · [flora:obi6713549](Quellen.md#flora-obi6713549)
+
+<a id="fl-323"></a>
+## Feuersalbei
+
+FL-323 · Art · Katalogisiert
+
+Salvia splendens · Lamiaceae
+
+**Siehe auch** [Sperli's Carabiniere](sort.md#sort.sperliscarabiniere)
+
+**Belege** [flora:gbif8249932](Quellen.md#flora-gbif8249932) · [flora:obi9291691](Quellen.md#flora-obi9291691)
+
+<a id="fl-324"></a>
+## Wald-Vergissmeinnicht
+
+FL-324 · Art · Katalogisiert
+
+Myosotis sylvatica · Boraginaceae
+
+**Siehe auch** [Indigo Compacta](sort.md#sort.indigocompacta)
+
+**Belege** [flora:gbif5341175](Quellen.md#flora-gbif5341175) · [flora:obi9281759](Quellen.md#flora-obi9281759)
+
+<a id="fl-325"></a>
+## Vielblättrige Lupine
+
+FL-325 · Art · Katalogisiert
+
+Lupinus polyphyllus · Fabaceae · Vorsicht
+
+**Siehe auch** [Garten-zwerg](sort.md#sort.gartenzwerg)
+
+**Belege** [flora:gbif2964355](Quellen.md#flora-gbif2964355) · [flora:obi7744964](Quellen.md#flora-obi7744964) · [flora:nclupinus](Quellen.md#flora-nclupinus)
+
+<a id="fl-326"></a>
+## Garten-Stiefmütterchen
+
+FL-326 · Hybride · Katalogisiert
+
+Viola × wittrockiana · Violaceae · Viola wittrockiana
+
+**Siehe auch** [Schweizer Riesen](sort.md#sort.schweizerriesen)
+
+**Belege** [flora:gbif5331389](Quellen.md#flora-gbif5331389) · [flora:obi9281528](Quellen.md#flora-obi9281528)
+
+<a id="fl-327"></a>
+## Winteraster
+
+FL-327 · Art · Katalogisiert
+
+Chrysanthemum indicum · Asteraceae · Hier bezeichnet Winteraster die im Angebot genannte Art Chrysanthemum indicum.
+
+**Belege** [flora:gbif3150814](Quellen.md#flora-gbif3150814) · [flora:obi2191116311987](Quellen.md#flora-obi2191116311987)
+
+<a id="fl-328"></a>
+## Sommer-Phlox
+
+FL-328 · Art · Katalogisiert
+
+Phlox drummondii · Polemoniaceae · Sommer-Flammenblume
+
+**Belege** [flora:gbif2927723](Quellen.md#flora-gbif2927723) · [flora:obi9279878](Quellen.md#flora-obi9279878)
+
+<a id="fl-329"></a>
+## Duftwicke
+
+FL-329 · Art · Katalogisiert
+
+Lathyrus odoratus · Fabaceae · Duftende Platterbse · Zierpflanze. Die Samen sind keine Speiseerbsen. · Giftig
+
+**Belege** [flora:gbif5356514](Quellen.md#flora-gbif5356514) · [flora:obi9290685](Quellen.md#flora-obi9290685) · [flora:nclathyrusodoratus](Quellen.md#flora-nclathyrusodoratus)
+
+<a id="fl-330"></a>
+## Kleine Kapuzinerkresse
+
+FL-330 · Art · Katalogisiert
+
+Tropaeolum minus · Tropaeolaceae
+
+**Siehe auch** [Night & Day](sort.md#sort.nightday)
+
+**Belege** [flora:gbif2889930](Quellen.md#flora-gbif2889930) · [flora:obi6694558](Quellen.md#flora-obi6694558)
+
+<a id="fl-331"></a>
+## Große Kapuzinerkresse
+
+FL-331 · Art · Katalogisiert
+
+Tropaeolum majus · Tropaeolaceae
+
+**Siehe auch** [Sperli's Gartenjuwel](sort.md#sort.sperlisgartenjuwel)
+
+**Belege** [flora:gbif2889934](Quellen.md#flora-gbif2889934) · [flora:obi9291444](Quellen.md#flora-obi9291444)
+
+<a id="fl-332"></a>
+## Schmuckkörbchen
+
+FL-332 · Art · Katalogisiert
+
+Cosmos bipinnatus · Asteraceae · Kosmee
+
+**Belege** [flora:gbif3098912](Quellen.md#flora-gbif3098912) · [flora:obi9291402](Quellen.md#flora-obi9291402)
+
+<a id="fl-333"></a>
+## Sommeraster
+
+FL-333 · Art · Katalogisiert
+
+Callistephus chinensis · Asteraceae
+
+**Belege** [flora:gbif3092946](Quellen.md#flora-gbif3092946) · [flora:obi9279852](Quellen.md#flora-obi9279852)
+
+<a id="fl-334"></a>
+## Garten-Fuchsschwanz
+
+FL-334 · Art · Katalogisiert
+
+Amaranthus caudatus · Amaranthaceae
+
+**Belege** [flora:gbif6109611](Quellen.md#flora-gbif6109611) · [flora:obi9279928](Quellen.md#flora-obi9279928)
+
+<a id="fl-335"></a>
+## Zinnie
+
+FL-335 · Art · Katalogisiert
+
+Zinnia elegans · Asteraceae
+
+**Belege** [flora:gbif3111754](Quellen.md#flora-gbif3111754) · [flora:obi9282070](Quellen.md#flora-obi9282070)
+
+<a id="fl-336"></a>
+## Bartnelke
+
+FL-336 · Art · Katalogisiert
+
+Dianthus barbatus · Caryophyllaceae
+
+**Belege** [flora:gbif3085421](Quellen.md#flora-gbif3085421) · [flora:obi9290602](Quellen.md#flora-obi9290602)
+
+<a id="fl-337"></a>
+## Einjähriges Schleierkraut
+
+FL-337 · Art · Katalogisiert
+
+Gypsophila elegans · Caryophyllaceae
+
+**Belege** [flora:gbif5384466](Quellen.md#flora-gbif5384466) · [flora:obi7747645](Quellen.md#flora-obi7747645)
+
+<a id="fl-338"></a>
+## Erdbeerspinat
+
+FL-338 · Art · Katalogisiert
+
+Blitum virgatum · Amaranthaceae · Echter Erdbeerspinat,Chenopodium foliosum · Hier ist der im Angebot als Chenopodium foliosum bezeichnete Erdbeerspinat gemeint.
+
+**Belege** [flora:gbif5383969](Quellen.md#flora-gbif5383969) · [flora:obi2191116312489](Quellen.md#flora-obi2191116312489) · [flora:gbif3083844](Quellen.md#flora-gbif3083844)
+
+<a id="fl-339"></a>
+## Löffelkraut
+
+FL-339 · Art · Katalogisiert
+
+Cochlearia officinalis · Brassicaceae · Echtes Löffelkraut
+
+**Belege** [flora:gbif5373276](Quellen.md#flora-gbif5373276) · [flora:obi2191116305030](Quellen.md#flora-obi2191116305030)
+
+<a id="fl-340"></a>
+## Pimpinelle
+
+FL-340 · Art · Katalogisiert
+
+Sanguisorba minor · Rosaceae · Kleiner Wiesenknopf,Poterium sanguisorba · Der Kleine Wiesenknopf gehört zu den Rosengewächsen. Er wird auch als Poterium sanguisorba geführt.
+
+**Belege** [flora:gbif3029430](Quellen.md#flora-gbif3029430) · [flora:obi7742448](Quellen.md#flora-obi7742448)

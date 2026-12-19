@@ -226,6 +226,1486 @@
         "crown": 0.7,
         "fruit": "pomegranate"
       }
+    },
+    {
+      "id": "sort.dreifachweisse",
+      "name": "Dreifach Weiße",
+      "section": "Ackerbohne",
+      "links": [
+        "FL-001"
+      ],
+      "source": "obisort7742141",
+      "description": "Saatgut für Puffbohne „Dreifach Weiße“ (Vicia faba)."
+    },
+    {
+      "id": "sort.gruenehangdown",
+      "name": "Grüne Hangdown",
+      "section": "Ackerbohne",
+      "links": [
+        "FL-001"
+      ],
+      "source": "obisort2191116306822",
+      "description": "Saatgut für Puffbohne „Grüne Hangdown“ (Vicia faba)."
+    },
+    {
+      "id": "sort.greenglobe",
+      "name": "Green Globe",
+      "section": "Artischocke",
+      "links": [
+        "FL-007"
+      ],
+      "source": "obisort2191116307416",
+      "description": "Saatgut für Artischocke „Green Globe“ (Cynara cardunculus)."
+    },
+    {
+      "id": "sort.blackbeauty",
+      "name": "Black Beauty",
+      "section": "Aubergine",
+      "links": [
+        "FL-008"
+      ],
+      "source": "obisort2191116310089",
+      "description": "Saatgut für Aubergine „Black Beauty“ (Solanum melongena)."
+    },
+    {
+      "id": "sort.pinstripef1",
+      "name": "Pinstripe F1",
+      "section": "Aubergine",
+      "links": [
+        "FL-008"
+      ],
+      "source": "obisort2191116310348",
+      "description": "Saatgut für Aubergine „Pinstripe F1“ (Solanum melongena). F1 bezeichnet die erste Generation einer Kreuzung."
+    },
+    {
+      "id": "sort.grossergruenergenoveser",
+      "name": "Großer Grüner Genoveser",
+      "section": "Basilikum",
+      "links": [
+        "FL-013"
+      ],
+      "source": "obisort9303678",
+      "description": "Bio-Saatgut für Basilikum „Großer Grüner Genoveser“ (Ocimum basilicum)."
+    },
+    {
+      "id": "sort.opal",
+      "name": "Opal",
+      "section": "Basilikum",
+      "links": [
+        "FL-013"
+      ],
+      "source": "obisort2191098418179",
+      "description": "Saatgut für Basilikum „Opal“ (Ocimum basilicum)."
+    },
+    {
+      "id": "sort.piccolino",
+      "name": "Piccolino",
+      "section": "Basilikum",
+      "links": [
+        "FL-013"
+      ],
+      "source": "obisort2191116305023",
+      "description": "Saatgut für Basilikum „Piccolino“ (Ocimum basilicum)."
+    },
+    {
+      "id": "sort.goldenteepee",
+      "name": "Golden Teepee",
+      "section": "Buschbohne",
+      "links": [
+        "FL-025"
+      ],
+      "source": "obisort2191116303906",
+      "description": "Saatgut für Buschbohne „Golden Teepee“ (Phaseolus vulgaris)."
+    },
+    {
+      "id": "sort.maxi",
+      "name": "Maxi",
+      "section": "Buschbohne",
+      "links": [
+        "FL-025"
+      ],
+      "source": "obisort2191116309021",
+      "description": "Saatgut für Buschbohne „Maxi“ (Phaseolus vulgaris)."
+    },
+    {
+      "id": "sort.saxa",
+      "name": "Saxa",
+      "section": "Buschbohne",
+      "links": [
+        "FL-025"
+      ],
+      "source": "obisort2191098419473",
+      "description": "Saatgut für Buschbohne „Saxa“ (Phaseolus vulgaris). Im Handel als sehr frühe Sorte geführt."
+    },
+    {
+      "id": "sort.scuba",
+      "name": "Scuba",
+      "section": "Buschbohne",
+      "links": [
+        "FL-025"
+      ],
+      "source": "obisort2191098418582",
+      "description": "Saatgut für Buschbohne „Scuba“ (Phaseolus vulgaris)."
+    },
+    {
+      "id": "sort.bhutjolokiared",
+      "name": "Bhut Jolokia Red",
+      "section": "Chili",
+      "links": [
+        "FL-029"
+      ],
+      "source": "obisort2191116313226",
+      "description": "Saatgut für Chili „Bhut Jolokia Red“ (Capsicum)."
+    },
+    {
+      "id": "sort.lemondrop",
+      "name": "Lemon Drop",
+      "section": "Chili",
+      "links": [
+        "FL-029"
+      ],
+      "source": "obisort2191116313561",
+      "description": "Saatgut für Chili „Lemon Drop“ (Capsicum)."
+    },
+    {
+      "id": "sort.trinidadmorugascorpion",
+      "name": "Trinidad Moruga Scorpion",
+      "section": "Chili",
+      "links": [
+        "FL-029"
+      ],
+      "source": "obisort2191116315060",
+      "description": "Saatgut für Chili „Trinidad Moruga Scorpion“ (Capsicum)."
+    },
+    {
+      "id": "sort.parkinf1",
+      "name": "Parkin F1",
+      "section": "Chinakohl",
+      "links": [
+        "FL-030"
+      ],
+      "source": "obisort2191116308581",
+      "description": "Saatgut für Chinakohl „Parkin F1“ (Brassica rapa). F1 bezeichnet die erste Generation einer Kreuzung."
+    },
+    {
+      "id": "sort.elephant",
+      "name": "Elephant",
+      "section": "Dill",
+      "links": [
+        "FL-034"
+      ],
+      "source": "obisort2191116305979",
+      "description": "Saatgut für Dill „Elephant“ (Anethum graveolens)."
+    },
+    {
+      "id": "sort.elan",
+      "name": "Elan",
+      "section": "Feldsalat",
+      "links": [
+        "FL-053"
+      ],
+      "source": "obisort2191116305436",
+      "description": "Saatgut für Feldsalat „Elan“ (Valerianella locusta)."
+    },
+    {
+      "id": "sort.vit",
+      "name": "Vit",
+      "section": "Feldsalat",
+      "links": [
+        "FL-053"
+      ],
+      "source": "obisort2191185144615",
+      "description": "Saatgut für Feldsalat „Vit“ (Valerianella locusta)."
+    },
+    {
+      "id": "sort.halbhohergruenerkrauser",
+      "name": "Halbhoher Grüner Krauser",
+      "section": "Grünkohl",
+      "links": [
+        "FL-069"
+      ],
+      "source": "obisort2191098419954",
+      "description": "Saatgut für Grünkohl „Halbhoher Grüner Krauser“ (Brassica oleracea)."
+    },
+    {
+      "id": "sort.marketmore",
+      "name": "Marketmore",
+      "section": "Gurke",
+      "links": [
+        "FL-071"
+      ],
+      "source": "obisort4238788",
+      "description": "Saatgut für Gurke „Marketmore“ (Cucumis sativus)."
+    },
+    {
+      "id": "sort.picolino",
+      "name": "Picolino",
+      "section": "Gurke",
+      "links": [
+        "FL-071"
+      ],
+      "source": "obisort4576138",
+      "description": "Saatgut für Gurke „Picolino“ (Cucumis sativus)."
+    },
+    {
+      "id": "sort.bolerof1",
+      "name": "Bolero F1",
+      "section": "Karotte",
+      "links": [
+        "FL-095"
+      ],
+      "source": "obisort2191098391250",
+      "description": "Saatgut für Möhre „Bolero F1“ (Daucus carota). F1 bezeichnet die erste Generation einer Kreuzung."
+    },
+    {
+      "id": "sort.hilmar",
+      "name": "Hilmar",
+      "section": "Karotte",
+      "links": [
+        "FL-095"
+      ],
+      "source": "obisort2191116306716",
+      "description": "Saatband für Möhre „Hilmar“ (Daucus carota)."
+    },
+    {
+      "id": "sort.nantaise2",
+      "name": "Nantaise 2",
+      "section": "Karotte",
+      "links": [
+        "FL-095"
+      ],
+      "source": "obisort2191150688403",
+      "description": "Saatgut für Möhre „Nantaise 2“ (Daucus carota)."
+    },
+    {
+      "id": "sort.purplehazef1",
+      "name": "Purple Haze F1",
+      "section": "Karotte",
+      "links": [
+        "FL-095"
+      ],
+      "source": "obisort2191116310713",
+      "description": "Saatgut für Möhre „Purple Haze F1“ (Daucus carota). F1 bezeichnet die erste Generation einer Kreuzung."
+    },
+    {
+      "id": "sort.roteriesen2",
+      "name": "Rote Riesen 2",
+      "section": "Karotte",
+      "links": [
+        "FL-095"
+      ],
+      "source": "obisort2295186",
+      "description": "Saatgut für Möhre „Rote Riesen 2“ (Daucus carota)."
+    },
+    {
+      "id": "sort.vollenda",
+      "name": "Vollenda",
+      "section": "Karotte",
+      "links": [
+        "FL-095"
+      ],
+      "source": "obisort7744659",
+      "description": "Saatgut für Möhre „Vollenda“ (Daucus carota)."
+    },
+    {
+      "id": "sort.delikatessblauer",
+      "name": "Delikateß blauer",
+      "section": "Kohlrabi",
+      "links": [
+        "FL-103"
+      ],
+      "source": "obisort2191150688373",
+      "description": "Saatgut für Kohlrabi „Delikateß blauer“ (Brassica oleracea)."
+    },
+    {
+      "id": "sort.lanro",
+      "name": "Lanro",
+      "section": "Kohlrabi",
+      "links": [
+        "FL-103"
+      ],
+      "source": "obisort2191116305993",
+      "description": "Saatgut für Kohlrabi „Lanro“ (Brassica oleracea)."
+    },
+    {
+      "id": "sort.superschmelz",
+      "name": "Superschmelz",
+      "section": "Kohlrabi",
+      "links": [
+        "FL-103"
+      ],
+      "source": "obisort2191098391014",
+      "description": "Saatgut für Kohlrabi „Superschmelz“ (Brassica oleracea). Im Handel als späte Sorte mit großen Knollen geführt."
+    },
+    {
+      "id": "sort.marino",
+      "name": "Marino",
+      "section": "Koriander",
+      "links": [
+        "FL-104"
+      ],
+      "source": "obisort2191116305276",
+      "description": "Saatgut für Koriander „Marino“ (Coriandrum sativum)."
+    },
+    {
+      "id": "sort.blauerjunge",
+      "name": "Blauer Junge",
+      "section": "Kornblume",
+      "links": [
+        "FL-105"
+      ],
+      "source": "obisort9291246",
+      "description": "Saatgut für Kornblume „Blauer Junge“ (Centaurea cyanus)."
+    },
+    {
+      "id": "sort.sperlisblackbeauty",
+      "name": "Sperli's Black Beauty",
+      "section": "Kornblume",
+      "links": [
+        "FL-105"
+      ],
+      "source": "obisort9291253",
+      "description": "Saatgut für Kornblume „Sperli's Black Beauty“ (Centaurea cyanus)."
+    },
+    {
+      "id": "sort.blaugruenerwinter",
+      "name": "Blaugrüner Winter",
+      "section": "Lauch",
+      "links": [
+        "FL-113"
+      ],
+      "source": "obisort2191116308901",
+      "description": "Saatgut für Lauch „Blaugrüner Winter“ (Allium ampeloprasum)."
+    },
+    {
+      "id": "sort.brightlights",
+      "name": "Bright Lights",
+      "section": "Mangold",
+      "links": [
+        "FL-126"
+      ],
+      "source": "obisort2191116306754",
+      "description": "Saatgut für Mangold „Bright Lights“ (Beta vulgaris)."
+    },
+    {
+      "id": "sort.feurio",
+      "name": "Feurio",
+      "section": "Mangold",
+      "links": [
+        "FL-126"
+      ],
+      "source": "obisort2191116307386",
+      "description": "Saatgut für Mangold „Feurio“ (Beta vulgaris)."
+    },
+    {
+      "id": "sort.joichoif1",
+      "name": "Joi Choi F1",
+      "section": "Pak Choi",
+      "links": [
+        "FL-142"
+      ],
+      "source": "obisort2553378",
+      "description": "Saatgut für Pak Choi „Joi Choi F1“ (Brassica rapa). F1 bezeichnet die erste Generation einer Kreuzung."
+    },
+    {
+      "id": "sort.californiawonder",
+      "name": "California Wonder",
+      "section": "Paprika",
+      "links": [
+        "FL-143"
+      ],
+      "source": "obisort2191116314407",
+      "description": "Saatgut für Paprika „California Wonder“ (Capsicum)."
+    },
+    {
+      "id": "sort.pusztagold",
+      "name": "Pusztagold",
+      "section": "Paprika",
+      "links": [
+        "FL-143"
+      ],
+      "source": "obisort2191116307737",
+      "description": "Saatgut für Paprika „Pusztagold“ (Capsicum)."
+    },
+    {
+      "id": "sort.yolowonderb",
+      "name": "Yolo Wonder B",
+      "section": "Paprika",
+      "links": [
+        "FL-143"
+      ],
+      "source": "obisort2294882",
+      "description": "Saatgut für Paprika „Yolo Wonder B“ (Capsicum)."
+    },
+    {
+      "id": "sort.halblangeweisse",
+      "name": "Halblange Weiße",
+      "section": "Pastinake",
+      "links": [
+        "FL-144"
+      ],
+      "source": "obisort2191116311109",
+      "description": "Saatgut für Pastinake „Halblange Weiße“ (Pastinaca sativa)."
+    },
+    {
+      "id": "sort.afrodite",
+      "name": "Afrodite",
+      "section": "Petersilie",
+      "links": [
+        "FL-145"
+      ],
+      "source": "obisort7744816",
+      "description": "Saatgut für Petersilie „Afrodite“ (Petroselinum crispum)."
+    },
+    {
+      "id": "sort.einfacheschnitt2",
+      "name": "Einfache Schnitt 2",
+      "section": "Petersilie",
+      "links": [
+        "FL-145"
+      ],
+      "source": "obisort2191116306747",
+      "description": "Saatgut für Petersilie „Einfache Schnitt 2“ (Petroselinum crispum)."
+    },
+    {
+      "id": "sort.grueneperle",
+      "name": "Grüne Perle",
+      "section": "Petersilie",
+      "links": [
+        "FL-145"
+      ],
+      "source": "obisort2191098423494",
+      "description": "Saatgut für Petersilie „Grüne Perle“ (Petroselinum crispum). Im Handel als gekrauste Petersilie geführt."
+    },
+    {
+      "id": "sort.laura",
+      "name": "Laura",
+      "section": "Petersilie",
+      "links": [
+        "FL-145"
+      ],
+      "source": "obisort8651911",
+      "description": "Saatgut für Petersilie „Laura“ (Petroselinum crispum)."
+    },
+    {
+      "id": "sort.parat",
+      "name": "Parat",
+      "section": "Radieschen",
+      "links": [
+        "FL-157"
+      ],
+      "source": "obisort2305688",
+      "description": "Saatgut für Radieschen „Parat“ (Raphanus sativus)."
+    },
+    {
+      "id": "sort.riesenbutter",
+      "name": "Riesenbutter",
+      "section": "Radieschen",
+      "links": [
+        "FL-157"
+      ],
+      "source": "obisort1195213",
+      "description": "Saatgut für Radieschen „Riesenbutter“ (Raphanus sativus)."
+    },
+    {
+      "id": "sort.sora",
+      "name": "Sora",
+      "section": "Radieschen",
+      "links": [
+        "FL-157"
+      ],
+      "source": "obisort2191116309472",
+      "description": "Saatgut für Radieschen „Sora“ (Raphanus sativus)."
+    },
+    {
+      "id": "sort.vitessa",
+      "name": "Vitessa",
+      "section": "Radieschen",
+      "links": [
+        "FL-157"
+      ],
+      "source": "obisort1928068",
+      "description": "Saatband für Radieschen „Vitessa“ (Raphanus sativus)."
+    },
+    {
+      "id": "sort.fiestagitana",
+      "name": "Fiesta Gitana",
+      "section": "Ringelblume",
+      "links": [
+        "FL-161"
+      ],
+      "source": "obisort9290610",
+      "description": "Saatgut für Ringelblume „Fiesta Gitana“ (Calendula officinalis)."
+    },
+    {
+      "id": "sort.cylindra",
+      "name": "Cylindra",
+      "section": "Rote Bete",
+      "links": [
+        "FL-165"
+      ],
+      "source": "obisort2191098423616",
+      "description": "Saatgut für Rote Rübe „Cylindra“ (Beta vulgaris)."
+    },
+    {
+      "id": "sort.rotekugel2",
+      "name": "Rote Kugel 2",
+      "section": "Rote Bete",
+      "links": [
+        "FL-165"
+      ],
+      "source": "obisort2191098419770",
+      "description": "Saatgut für Rote Rübe „Rote Kugel 2“ (Beta vulgaris)."
+    },
+    {
+      "id": "sort.roodkop",
+      "name": "Roodkop",
+      "section": "Rotkohl",
+      "links": [
+        "FL-166"
+      ],
+      "source": "obisort2191116314049",
+      "description": "Saatgut für Rotkohl „Roodkop“ (Brassica oleracea)."
+    },
+    {
+      "id": "sort.analena",
+      "name": "Analena",
+      "section": "Salat",
+      "links": [
+        "FL-168"
+      ],
+      "source": "obisort5859947",
+      "description": "Saatband für Kopfsalat „Analena“ (Lactuca sativa)."
+    },
+    {
+      "id": "sort.meikoningin",
+      "name": "Meikoningin",
+      "section": "Salat",
+      "links": [
+        "FL-168"
+      ],
+      "source": "obisort2191098419251",
+      "description": "Saatgut für Kopfsalat „Meikoningin“ (Lactuca sativa)."
+    },
+    {
+      "id": "sort.debelleville",
+      "name": "De Belleville",
+      "section": "Sauerampfer",
+      "links": [
+        "FL-171"
+      ],
+      "source": "obisort2191116313035",
+      "description": "Saatgut für Sauerampfer „De Belleville“ (Rumex acetosa)."
+    },
+    {
+      "id": "sort.miro",
+      "name": "Miro",
+      "section": "Schnittlauch",
+      "links": [
+        "FL-176"
+      ],
+      "source": "obisort2191116306501",
+      "description": "Saatscheiben für Schnittlauch „Miro“ (Allium schoenoprasum)."
+    },
+    {
+      "id": "sort.nelly",
+      "name": "Nelly",
+      "section": "Schnittlauch",
+      "links": [
+        "FL-176"
+      ],
+      "source": "obisort2295780",
+      "description": "Saatgut für Schnittlauch „Nelly“ (Allium schoenoprasum)."
+    },
+    {
+      "id": "sort.staro",
+      "name": "Staro",
+      "section": "Schnittlauch",
+      "links": [
+        "FL-176"
+      ],
+      "source": "obisort5857487",
+      "description": "Saatgut für Schnittlauch „Staro“ (Allium schoenoprasum)."
+    },
+    {
+      "id": "sort.einjaehrigeriesen",
+      "name": "Einjährige Riesen",
+      "section": "Schwarzwurzel",
+      "links": [
+        "FL-178"
+      ],
+      "source": "obisort2191116312427",
+      "description": "Saatgut für Schwarzwurzel „Einjährige Riesen“ (Scorzonera hispanica)."
+    },
+    {
+      "id": "sort.gummybear",
+      "name": "Gummy Bear",
+      "section": "Sonnenblume",
+      "links": [
+        "FL-183"
+      ],
+      "source": "obisort9290628",
+      "description": "Saatgut für Sonnenblume „Gummy Bear“ (Helianthus annuus)."
+    },
+    {
+      "id": "sort.herbstschoenheit",
+      "name": "Herbstschönheit",
+      "section": "Sonnenblume",
+      "links": [
+        "FL-183"
+      ],
+      "source": "obisort2191178755873",
+      "description": "Saatgut für Sonnenblume „Herbstschönheit“ (Helianthus annuus). Die Blüten werden als orange-rot beschrieben."
+    },
+    {
+      "id": "sort.hoheriesen",
+      "name": "Hohe Riesen",
+      "section": "Sonnenblume",
+      "links": [
+        "FL-183"
+      ],
+      "source": "obisort7742547",
+      "description": "Saatgut für Sonnenblume „Hohe Riesen“ (Helianthus annuus)."
+    },
+    {
+      "id": "sort.sunstar",
+      "name": "Sunstar",
+      "section": "Sonnenblume",
+      "links": [
+        "FL-183"
+      ],
+      "source": "obisort2191178758287",
+      "description": "Saatgut für Sonnenblume „Sunstar“ (Helianthus annuus). Das Angebot nennt gelbe Blüten."
+    },
+    {
+      "id": "sort.heliosf1",
+      "name": "Helios F1",
+      "section": "Spinat",
+      "links": [
+        "FL-184"
+      ],
+      "source": "obisort9285669",
+      "description": "Saatband für Spinat „Helios F1“ (Spinacia oleracea). F1 bezeichnet die erste Generation einer Kreuzung."
+    },
+    {
+      "id": "sort.matador",
+      "name": "Matador",
+      "section": "Spinat",
+      "links": [
+        "FL-184"
+      ],
+      "source": "obisort2191116306488",
+      "description": "Saatgut für Spinat „Matador“ (Spinacia oleracea)."
+    },
+    {
+      "id": "sort.winterkoenig",
+      "name": "Winterkönig",
+      "section": "Thymian",
+      "links": [
+        "FL-194"
+      ],
+      "source": "obisort2191098423005",
+      "description": "Saatgut für Thymian „Winterkönig“ (Thymus)."
+    },
+    {
+      "id": "sort.gartenperle",
+      "name": "Gartenperle",
+      "section": "Tomate",
+      "links": [
+        "FL-195"
+      ],
+      "source": "obisort2191098417837",
+      "description": "Saatgut für Tomate „Gartenperle“ (Solanum lycopersicum)."
+    },
+    {
+      "id": "sort.harzfeuerf1",
+      "name": "Harzfeuer F1",
+      "section": "Tomate",
+      "links": [
+        "FL-195"
+      ],
+      "source": "obisort2300168",
+      "description": "Saatgut für Tomate „Harzfeuer F1“ (Solanum lycopersicum). F1 bezeichnet die erste Generation einer Kreuzung."
+    },
+    {
+      "id": "sort.hellfrucht",
+      "name": "Hellfrucht",
+      "section": "Tomate",
+      "links": [
+        "FL-195"
+      ],
+      "source": "obisort2191116306921",
+      "description": "Saatgut für Tomate „Hellfrucht“ (Solanum lycopersicum)."
+    },
+    {
+      "id": "sort.hildsmatina",
+      "name": "Hilds Matina",
+      "section": "Tomate",
+      "links": [
+        "FL-195"
+      ],
+      "source": "obisort2191116310027",
+      "description": "Saatgut für Tomate „Hilds Matina“ (Solanum lycopersicum)."
+    },
+    {
+      "id": "sort.phantasiaf1",
+      "name": "Phantasia F1",
+      "section": "Tomate",
+      "links": [
+        "FL-195"
+      ],
+      "source": "obisort2191116305795",
+      "description": "Saatgut für Tomate „Phantasia F1“ (Solanum lycopersicum). F1 bezeichnet die erste Generation einer Kreuzung."
+    },
+    {
+      "id": "sort.sacherf1",
+      "name": "Sacher F1",
+      "section": "Tomate",
+      "links": [
+        "FL-195"
+      ],
+      "source": "obisort2191116304163",
+      "description": "Saatgut für Tomate „Sacher F1“ (Solanum lycopersicum). F1 bezeichnet die erste Generation einer Kreuzung."
+    },
+    {
+      "id": "sort.spartaf1",
+      "name": "Sparta F1",
+      "section": "Tomate",
+      "links": [
+        "FL-195"
+      ],
+      "source": "obisort2191116305870",
+      "description": "Saatgut für Tomate „Sparta F1“ (Solanum lycopersicum). F1 bezeichnet die erste Generation einer Kreuzung."
+    },
+    {
+      "id": "sort.crimsonsweet",
+      "name": "Crimson Sweet",
+      "section": "Wassermelone",
+      "links": [
+        "FL-201"
+      ],
+      "source": "obisort2191116309618",
+      "description": "Saatgut für Wassermelone „Crimson Sweet“ (Citrullus lanatus)."
+    },
+    {
+      "id": "sort.sugarbaby",
+      "name": "Sugar Baby",
+      "section": "Wassermelone",
+      "links": [
+        "FL-201"
+      ],
+      "source": "obisort2191098391380",
+      "description": "Saatgut für Wassermelone „Sugar Baby“ (Citrullus lanatus). Das Angebot nennt kleine Früchte."
+    },
+    {
+      "id": "sort.freddy",
+      "name": "Freddy",
+      "section": "Winterheckenzwiebel",
+      "links": [
+        "FL-213"
+      ],
+      "source": "obisort2191098418193",
+      "description": "Saatgut für Winterheckenzwiebel „Freddy“ (Allium fistulosum)."
+    },
+    {
+      "id": "sort.arat",
+      "name": "Arat",
+      "section": "Wurzelpetersilie",
+      "links": [
+        "FL-214"
+      ],
+      "source": "obisort2191116304699",
+      "description": "Saatgut für Petersilienwurzel „Arat“ (Petroselinum crispum)."
+    },
+    {
+      "id": "sort.coucourzelle",
+      "name": "Coucourzelle",
+      "section": "Zucchini",
+      "links": [
+        "FL-219"
+      ],
+      "source": "obisort7742281",
+      "description": "Saatgut für Zucchini „Coucourzelle“ (Cucurbita pepo)."
+    },
+    {
+      "id": "sort.goldrushf1",
+      "name": "Gold Rush F1",
+      "section": "Zucchini",
+      "links": [
+        "FL-219"
+      ],
+      "source": "obisort2191116314018",
+      "description": "Saatgut für Zucchini „Gold Rush F1“ (Cucurbita pepo). F1 bezeichnet die erste Generation einer Kreuzung."
+    },
+    {
+      "id": "sort.goldenbantam",
+      "name": "Golden Bantam",
+      "section": "Zuckermais",
+      "links": [
+        "FL-220"
+      ],
+      "source": "obisort2191098391601",
+      "description": "Saatgut für Zuckermais „Golden Bantam“ (Zea mays)."
+    },
+    {
+      "id": "sort.stuttgarterriesen",
+      "name": "Stuttgarter Riesen",
+      "section": "Zwiebel",
+      "links": [
+        "FL-222"
+      ],
+      "source": "obisort2191116311390",
+      "description": "Saatgut für Sommerzwiebel „Stuttgarter Riesen“ (Allium cepa)."
+    },
+    {
+      "id": "sort.totemf1",
+      "name": "Totem F1",
+      "section": "Balkontomate",
+      "links": [
+        "FL-263"
+      ],
+      "source": "flora:obi2191116307218",
+      "description": "Saatgut für Balkontomate „Totem F1“ (Solanum lycopersicum). F1 bezeichnet die erste Generation einer Kreuzung."
+    },
+    {
+      "id": "sort.ruhmvonbraunschweig",
+      "name": "Ruhm von Braunschweig",
+      "section": "Bleichspargel",
+      "links": [
+        "FL-264"
+      ],
+      "source": "flora:obi2191116306778",
+      "description": "Saatgut für Bleichspargel „Ruhm von Braunschweig“ (Asparagus officinalis)."
+    },
+    {
+      "id": "sort.bendigof1",
+      "name": "Bendigo F1",
+      "section": "Blockpaprika",
+      "links": [
+        "FL-265"
+      ],
+      "source": "flora:obi9286055",
+      "description": "Saatgut für Blockpaprika „Bendigo F1“ (Capsicum annuum). F1 bezeichnet die erste Generation einer Kreuzung."
+    },
+    {
+      "id": "sort.erfurt",
+      "name": "Erfurt",
+      "section": "Blumenkohl",
+      "links": [
+        "FL-266"
+      ],
+      "source": "flora:obi2191098391038",
+      "description": "Saatgut für Blumenkohl „Erfurt“ (Brassica oleracea). Im Handel als frühe Sorte geführt."
+    },
+    {
+      "id": "sort.balkonzauber",
+      "name": "Balkonzauber",
+      "section": "Buschtomate",
+      "links": [
+        "FL-267"
+      ],
+      "source": "flora:obi2191098420899",
+      "description": "Saatgut für Buschtomate „Balkonzauber“ (Solanum lycopersicum). Im Handel als frühe Sorte geführt."
+    },
+    {
+      "id": "sort.tianaf1",
+      "name": "Tiana F1",
+      "section": "Butternut-Kürbis",
+      "links": [
+        "FL-240"
+      ],
+      "source": "flora:obi2191116308741",
+      "description": "Saatgut für Mini-Butternut-Kürbis „Tiana F1“ (Cucurbita moschata). F1 bezeichnet die erste Generation einer Kreuzung."
+    },
+    {
+      "id": "sort.navara",
+      "name": "Navara",
+      "section": "Eichblattsalat",
+      "links": [
+        "FL-269"
+      ],
+      "source": "flora:obi2191116306068",
+      "description": "Saatgut für Eichblattsalat „Navara“ (Lactuca sativa)."
+    },
+    {
+      "id": "sort.vorgebirgstrauben",
+      "name": "Vorgebirgstrauben",
+      "section": "Einlegegurke",
+      "links": [
+        "FL-270"
+      ],
+      "source": "flora:obi2191098391502",
+      "description": "Saatgut für Einlegegurke „Vorgebirgstrauben“ (Cucumis sativus)."
+    },
+    {
+      "id": "sort.preisgewinner",
+      "name": "Preisgewinner",
+      "section": "Feuerbohne",
+      "links": [
+        "FL-242"
+      ],
+      "source": "flora:obi2191116309960",
+      "description": "Saatgut für Prunkbohne „Preisgewinner“ (Phaseolus coccineus)."
+    },
+    {
+      "id": "sort.sperliscarabiniere",
+      "name": "Sperli's Carabiniere",
+      "section": "Feuersalbei",
+      "links": [
+        "FL-323"
+      ],
+      "source": "flora:obi9291691",
+      "description": "Saatgut für Feuersalbei „Sperli's Carabiniere“ (Salvia splendens)."
+    },
+    {
+      "id": "sort.buffalosteakf1",
+      "name": "Buffalo Steak F1",
+      "section": "Fleischtomate",
+      "links": [
+        "FL-271"
+      ],
+      "source": "obisort2191116304743",
+      "description": "Saatgut für Fleischtomate „Buffalo Steak F1“ (Solanum lycopersicum). F1 bezeichnet die erste Generation einer Kreuzung."
+    },
+    {
+      "id": "sort.coeurdeboeuf",
+      "name": "Coeur de Boeuf",
+      "section": "Fleischtomate",
+      "links": [
+        "FL-271"
+      ],
+      "source": "flora:obi7746647",
+      "description": "Bio-Saatgut für Fleischtomate „Coeur de Boeuf“ (Solanum lycopersicum)."
+    },
+    {
+      "id": "sort.countrytastef1",
+      "name": "Country Taste F1",
+      "section": "Fleischtomate",
+      "links": [
+        "FL-271"
+      ],
+      "source": "obisort2191116310959",
+      "description": "Saatgut für Fleischtomate „Country Taste F1“ (Solanum lycopersicum). F1 bezeichnet die erste Generation einer Kreuzung."
+    },
+    {
+      "id": "sort.schweizerriesen",
+      "name": "Schweizer Riesen",
+      "section": "Garten-Stiefmütterchen",
+      "links": [
+        "FL-326"
+      ],
+      "source": "flora:obi9281528",
+      "description": "Saatgut für Garten-Stiefmütterchen „Schweizer Riesen“ (Viola × wittrockiana)."
+    },
+    {
+      "id": "sort.sperlisgartenjuwel",
+      "name": "Sperli's Gartenjuwel",
+      "section": "Große Kapuzinerkresse",
+      "links": [
+        "FL-331"
+      ],
+      "source": "flora:obi9291444",
+      "description": "Saatgut für Große Kapuzinerkresse „Sperli's Gartenjuwel“ (Tropaeolum majus)."
+    },
+    {
+      "id": "sort.uchikikuri",
+      "name": "Uchiki Kuri",
+      "section": "Hokkaido-Kürbis",
+      "links": [
+        "FL-243"
+      ],
+      "source": "flora:obi2191116307331",
+      "description": "Saatgut für Hokkaido-Kürbis „Uchiki Kuri“ (Cucurbita maxima)."
+    },
+    {
+      "id": "sort.fignekrul",
+      "name": "Figne Krul",
+      "section": "Kerbel",
+      "links": [
+        "FL-244"
+      ],
+      "source": "flora:obi2309789",
+      "description": "Bio-Saatgut für Kerbel „Figne Krul“ (Anthriscus cerefolium)."
+    },
+    {
+      "id": "sort.blackcherry",
+      "name": "Black Cherry",
+      "section": "Kirschtomate",
+      "links": [
+        "FL-273"
+      ],
+      "source": "obisort2191098423876",
+      "description": "Saatgut für Kirschtomate „Black Cherry“ (Solanum lycopersicum)."
+    },
+    {
+      "id": "sort.supersweet100f1",
+      "name": "Supersweet 100 F1",
+      "section": "Kirschtomate",
+      "links": [
+        "FL-273"
+      ],
+      "source": "flora:obi2191116306341",
+      "description": "Saatgut für Kirschtomate „Supersweet 100 F1“ (Solanum lycopersicum). F1 bezeichnet die erste Generation einer Kreuzung."
+    },
+    {
+      "id": "sort.sweetmillionf1",
+      "name": "Sweet Million F1",
+      "section": "Kirschtomate",
+      "links": [
+        "FL-273"
+      ],
+      "source": "obisort2191116305269",
+      "description": "Saatgut für Kirschtomate „Sweet Million F1“ (Solanum lycopersicum). F1 bezeichnet die erste Generation einer Kreuzung."
+    },
+    {
+      "id": "sort.nightday",
+      "name": "Night & Day",
+      "section": "Kleine Kapuzinerkresse",
+      "links": [
+        "FL-330"
+      ],
+      "source": "flora:obi6694558",
+      "description": "Saatgut für Kleine Kapuzinerkresse „Night & Day“ (Tropaeolum minus). Im Handel als mehrfarbig beschrieben."
+    },
+    {
+      "id": "sort.olaescaladora",
+      "name": "Ola Escaladora",
+      "section": "Kletterzucchini",
+      "links": [
+        "FL-274"
+      ],
+      "source": "flora:obi6713242",
+      "description": "Bio-Saatgut für Kletterzucchini „Ola Escaladora“ (Cucurbita pepo)."
+    },
+    {
+      "id": "sort.zefafino",
+      "name": "Zefa-Fino",
+      "section": "Knollenfenchel",
+      "links": [
+        "FL-275"
+      ],
+      "source": "flora:obi2191116308598",
+      "description": "Saatgut für Knollenfenchel „Zefa-Fino“ (Foeniculum vulgare)."
+    },
+    {
+      "id": "sort.ibis",
+      "name": "Ibis",
+      "section": "Knollensellerie",
+      "links": [
+        "FL-276"
+      ],
+      "source": "flora:obi2191116305146",
+      "description": "Saatgut für Knollensellerie „Ibis“ (Apium graveolens)."
+    },
+    {
+      "id": "sort.snowball",
+      "name": "Snowball",
+      "section": "Mairübe",
+      "links": [
+        "FL-277"
+      ],
+      "source": "flora:obi2191098420011",
+      "description": "Saatgut für Mairübe „Snowball“ (Brassica rapa)."
+    },
+    {
+      "id": "sort.jumbo",
+      "name": "Jumbo",
+      "section": "Markerbse",
+      "links": [
+        "FL-278"
+      ],
+      "source": "flora:obi2191116305368",
+      "description": "Saatgut für Markerbse „Jumbo“ (Pisum sativum)."
+    },
+    {
+      "id": "sort.muscadedeprovence",
+      "name": "Muscade de Provence",
+      "section": "Muskatkürbis",
+      "links": [
+        "FL-250"
+      ],
+      "source": "flora:obi2191116313950",
+      "description": "Saatgut für Muskatkürbis „Muscade de Provence“ (Cucurbita moschata)."
+    },
+    {
+      "id": "sort.herakles",
+      "name": "Herakles",
+      "section": "Ölkürbis",
+      "links": [
+        "FL-304"
+      ],
+      "source": "flora:obi2191116306570",
+      "description": "Saatgut für Ölkürbis „Herakles“ (Cucurbita pepo)."
+    },
+    {
+      "id": "sort.clemsonspineless",
+      "name": "Clemson Spineless",
+      "section": "Okra",
+      "links": [
+        "FL-252"
+      ],
+      "source": "flora:obi2191116314575",
+      "description": "Saatgut für Okra „Clemson Spineless“ (Abelmoschus esculentus)."
+    },
+    {
+      "id": "sort.neroditoscana",
+      "name": "Nero di Toscana",
+      "section": "Palmkohl",
+      "links": [
+        "FL-279"
+      ],
+      "source": "flora:obi2191116302848",
+      "description": "Saatgut für Palmkohl „Nero di Toscana“ (Brassica oleracea)."
+    },
+    {
+      "id": "sort.lollorossa",
+      "name": "Lollo Rossa",
+      "section": "Pflücksalat",
+      "links": [
+        "FL-280"
+      ],
+      "source": "flora:obi2191185144561",
+      "description": "Saatgut für Pflücksalat „Lollo Rossa“ (Lactuca sativa)."
+    },
+    {
+      "id": "sort.sperlisclio",
+      "name": "Sperli's Clio",
+      "section": "Purpur-Sonnenhut",
+      "links": [
+        "FL-321"
+      ],
+      "source": "flora:obi9291410",
+      "description": "Saatgut für Purpur-Sonnenhut „Sperli's Clio“ (Echinacea purpurea)."
+    },
+    {
+      "id": "sort.ditreviso",
+      "name": "Di Treviso",
+      "section": "Radicchio",
+      "links": [
+        "FL-282"
+      ],
+      "source": "flora:obi2191116305863",
+      "description": "Saatgut für Radicchio „Di Treviso“ (Cichorium intybus)."
+    },
+    {
+      "id": "sort.denverdaisy",
+      "name": "Denver Daisy",
+      "section": "Rauer Sonnenhut",
+      "links": [
+        "FL-322"
+      ],
+      "source": "flora:obi6713549",
+      "description": "Saatgut für Rauer Sonnenhut „Denver Daisy“ (Rudbeckia hirta)."
+    },
+    {
+      "id": "sort.xanadu",
+      "name": "Xanadu",
+      "section": "Romanasalat",
+      "links": [
+        "FL-283"
+      ],
+      "source": "flora:obi2191116313080",
+      "description": "Saatgut für Mini-Romanasalat „Xanadu“ (Lactuca sativa)."
+    },
+    {
+      "id": "sort.namenia",
+      "name": "Namenia",
+      "section": "Rübstiel",
+      "links": [
+        "FL-285"
+      ],
+      "source": "flora:obi2191116307119",
+      "description": "Saatgut für Rübstiel „Namenia“ (Brassica rapa)."
+    },
+    {
+      "id": "sort.burplesstastygreenf1",
+      "name": "Burpless Tasty Green F1",
+      "section": "Salatgurke",
+      "links": [
+        "FL-286"
+      ],
+      "source": "obisort2191116307973",
+      "description": "Saatgut für Salatgurke „Burpless Tasty Green F1“ (Cucumis sativus). F1 bezeichnet die erste Generation einer Kreuzung."
+    },
+    {
+      "id": "sort.chineseslangen",
+      "name": "Chinese Slangen",
+      "section": "Salatgurke",
+      "links": [
+        "FL-286"
+      ],
+      "source": "obisort2191116305207",
+      "description": "Saatgut für Salatgurke „Chinese Slangen“ (Cucumis sativus)."
+    },
+    {
+      "id": "sort.maximef1",
+      "name": "Maxime F1",
+      "section": "Salatgurke",
+      "links": [
+        "FL-286"
+      ],
+      "source": "flora:obi7742802",
+      "description": "Saatgut für Salatgurke „Maxime F1“ (Cucumis sativus). F1 bezeichnet die erste Generation einer Kreuzung."
+    },
+    {
+      "id": "sort.fatum",
+      "name": "Fatum",
+      "section": "Schälgurke",
+      "links": [
+        "FL-290"
+      ],
+      "source": "flora:obi2191098391182",
+      "description": "Saatgut für Schälgurke „Fatum“ (Cucumis sativus). Das Angebot nennt lange, grüne Früchte."
+    },
+    {
+      "id": "sort.blauschwokker",
+      "name": "Blauschwokker",
+      "section": "Schalerbse",
+      "links": [
+        "FL-287"
+      ],
+      "source": "flora:obi2191116310539",
+      "description": "Saatgut für Schalerbse „Blauschwokker“ (Pisum sativum)."
+    },
+    {
+      "id": "sort.gewonesnij",
+      "name": "Gewone Snij",
+      "section": "Schnittsellerie",
+      "links": [
+        "FL-289"
+      ],
+      "source": "flora:obi2191098419183",
+      "description": "Saatgut für Schnittsellerie „Gewone Snij“ (Apium graveolens)."
+    },
+    {
+      "id": "sort.bethalpha",
+      "name": "Beth Alpha",
+      "section": "Snackgurke",
+      "links": [
+        "FL-291"
+      ],
+      "source": "flora:obi2191098391748",
+      "description": "Saatgut für Snackgurke „Beth Alpha“ (Cucumis sativus). Das Angebot nennt kurze, glattschalige Früchte."
+    },
+    {
+      "id": "sort.vegetablespaghetti",
+      "name": "Vegetable Spaghetti",
+      "section": "Spaghettikürbis",
+      "links": [
+        "FL-292"
+      ],
+      "source": "flora:obi2191116314124",
+      "description": "Saatgut für Spaghettikürbis „Vegetable Spaghetti“ (Cucurbita pepo)."
+    },
+    {
+      "id": "sort.chinesischekeule",
+      "name": "Chinesische Keule",
+      "section": "Spargelsalat",
+      "links": [
+        "FL-293"
+      ],
+      "source": "flora:obi4238895",
+      "description": "Saatgut für Spargelsalat „Chinesische Keule“ (Lactuca sativa)."
+    },
+    {
+      "id": "sort.caraflexf1",
+      "name": "Caraflex F1",
+      "section": "Spitzkohl",
+      "links": [
+        "FL-294"
+      ],
+      "source": "flora:obi9317348",
+      "description": "Saatgut für Spitzkohl „Caraflex F1“ (Brassica oleracea). F1 bezeichnet die erste Generation einer Kreuzung."
+    },
+    {
+      "id": "sort.thorf1",
+      "name": "Thor F1",
+      "section": "Spitzpaprika",
+      "links": [
+        "FL-295"
+      ],
+      "source": "flora:obi6687628",
+      "description": "Saatgut für Spitzpaprika „Thor F1“ (Capsicum annuum). F1 bezeichnet die erste Generation einer Kreuzung."
+    },
+    {
+      "id": "sort.moneymaker",
+      "name": "Moneymaker",
+      "section": "Stabtomate",
+      "links": [
+        "FL-296"
+      ],
+      "source": "flora:obi2191098418964",
+      "description": "Saatgut für Stabtomate „Moneymaker“ (Solanum lycopersicum). Im Handel als frühe Sorte geführt."
+    },
+    {
+      "id": "sort.eva",
+      "name": "Eva",
+      "section": "Stangenbohne",
+      "links": [
+        "FL-297"
+      ],
+      "source": "flora:obi2191116307249",
+      "description": "Saatgut für Stangenbohne „Eva“ (Phaseolus vulgaris)."
+    },
+    {
+      "id": "sort.tango",
+      "name": "Tango",
+      "section": "Staudensellerie",
+      "links": [
+        "FL-298"
+      ],
+      "source": "flora:obi2191150688502",
+      "description": "Saatgut für Staudensellerie „Tango“ (Apium graveolens)."
+    },
+    {
+      "id": "sort.purple",
+      "name": "Purple",
+      "section": "Tomatillo",
+      "links": [
+        "FL-259"
+      ],
+      "source": "flora:obi2191116310362",
+      "description": "„Purple“ wird als Tomatillo-Saatgut angeboten. Die Tomatillo gehört zur Gattung Physalis."
+    },
+    {
+      "id": "sort.gartenzwerg",
+      "name": "Garten-zwerg",
+      "section": "Vielblättrige Lupine",
+      "links": [
+        "FL-325"
+      ],
+      "source": "flora:obi7744964",
+      "description": "Saatgut für Vielblättrige Lupine „Garten-zwerg“ (Lupinus polyphyllus)."
+    },
+    {
+      "id": "sort.indigocompacta",
+      "name": "Indigo Compacta",
+      "section": "Wald-Vergissmeinnicht",
+      "links": [
+        "FL-324"
+      ],
+      "source": "flora:obi9281759",
+      "description": "Saatgut für Wald-Vergissmeinnicht „Indigo Compacta“ (Myosotis sylvatica)."
+    },
+    {
+      "id": "sort.runderschwarzer",
+      "name": "Runder Schwarzer",
+      "section": "Winterrettich",
+      "links": [
+        "FL-299"
+      ],
+      "source": "flora:obi2191116309069",
+      "description": "Saatgut für Winterrettich „Runder Schwarzer“ (Raphanus sativus)."
+    },
+    {
+      "id": "sort.vorbote",
+      "name": "Vorbote",
+      "section": "Wirsing",
+      "links": [
+        "FL-300"
+      ],
+      "source": "flora:obi2191116308239",
+      "description": "Saatgut für Wirsing „Vorbote“ (Brassica oleracea)."
+    },
+    {
+      "id": "sort.zuckerhut",
+      "name": "Zuckerhut",
+      "section": "Zichoriensalat",
+      "links": [
+        "FL-301"
+      ],
+      "source": "flora:obi2191116307577",
+      "description": "Saatgut für Zichoriensalat „Zuckerhut“ (Cichorium intybus)."
+    },
+    {
+      "id": "sort.lemon",
+      "name": "Lemon",
+      "section": "Zitronengurke",
+      "links": [
+        "FL-302"
+      ],
+      "source": "flora:obi2191116314421",
+      "description": "Saatgut für Zitronengurke „Lemon“ (Cucumis sativus)."
+    },
+    {
+      "id": "sort.delikett",
+      "name": "Delikett",
+      "section": "Zuckererbse",
+      "links": [
+        "FL-303"
+      ],
+      "source": "flora:obi2191150770290",
+      "description": "Saatgut für Zuckererbse „Delikett“ (Pisum sativum)."
+    },
+    {
+      "id": "sort.vittoria",
+      "name": "Vittoria",
+      "section": "Kichererbse",
+      "links": [
+        "FL-097"
+      ],
+      "source": "sortvittoria",
+      "description": "Saatgut für Kichererbse „Vittoria“."
+    },
+    {
+      "id": "sort.goliath",
+      "name": "Goliath",
+      "section": "Rhabarber",
+      "links": [
+        "FL-159"
+      ],
+      "source": "sortgoliath",
+      "description": "Saatgut für Rhabarber „Goliath“."
+    },
+    {
+      "id": "sort.amarylla",
+      "name": "Amarylla",
+      "section": "Tomatillo",
+      "links": [
+        "FL-259"
+      ],
+      "source": "sortamarylla",
+      "description": "Saatgut für Tomatillo „Amarylla“."
+    },
+    {
+      "id": "sort.veronicaf1",
+      "name": "Veronica F1",
+      "section": "Romanesco",
+      "links": [
+        "FL-284"
+      ],
+      "source": "sortveronicaf1",
+      "description": "Saatgut für Romanesco „Veronica F1“. Im Handel als F1-Hybride geführt."
+    },
+    {
+      "id": "sort.froschkoenig",
+      "name": "Froschkönig",
+      "section": "Brunnenkresse",
+      "links": [
+        "FL-239"
+      ],
+      "source": "sortfroschkoenig",
+      "description": "Saatgut für Brunnenkresse „Froschkönig“."
+    },
+    {
+      "id": "sort.boladeneve",
+      "name": "Bola de Neve",
+      "section": "Blumenkohl",
+      "links": [
+        "FL-266"
+      ],
+      "source": "sortboladeneve",
+      "description": "Saatgut für Blumenkohl „Bola de Neve“."
+    },
+    {
+      "id": "sort.vertus2",
+      "name": "Vertus 2",
+      "section": "Wirsing",
+      "links": [
+        "FL-300"
+      ],
+      "source": "sortvertus2",
+      "description": "Saatgut für Wirsing „Vertus 2“."
     }
   ]
 }

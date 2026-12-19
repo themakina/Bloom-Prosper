@@ -1,21 +1,28 @@
 Id|Gruppe|Familie|Wissenschaftlicher Name
+abelmoschus-esculentus|Pflanze|Malvaceae|Abelmoschus esculentus
 abies|Pflanze|Pinaceae|Abies
 achillea|Pflanze|Asteraceae|Achillea
+achillea-millefolium|Pflanze|Asteraceae|Achillea millefolium
 aegopodium-podagraria|Pflanze|Apiaceae|Aegopodium podagraria
 aethusa-cynapium|Pflanze|Apiaceae|Aethusa cynapium
 agrimonia|Pflanze|Rosaceae|Agrimonia
 alchemilla|Pflanze|Rosaceae|Alchemilla
+alliaria-petiolata|Pflanze|Brassicaceae|Alliaria petiolata
 allium-ampeloprasum|Pflanze|Amaryllidaceae|Allium ampeloprasum
 allium-cepa|Pflanze|Amaryllidaceae|Allium cepa
 allium-fistulosum|Pflanze|Amaryllidaceae|Allium fistulosum
 allium-sativum|Pflanze|Amaryllidaceae|Allium sativum
 allium-schoenoprasum|Pflanze|Amaryllidaceae|Allium schoenoprasum
+allium-tuberosum|Pflanze|Amaryllidaceae|Allium tuberosum
 allium-ursinum|Pflanze|Amaryllidaceae|Allium ursinum
 althaea|Pflanze|Malvaceae|Althaea
 amanita-muscaria|Pilz|Amanitaceae|Amanita muscaria
 amaranthus|Pflanze|Amaranthaceae|Amaranthus
+amaranthus-caudatus|Pflanze|Amaranthaceae|Amaranthus caudatus
 amelanchier|Pflanze|Rosaceae|Amelanchier
 anethum-graveolens|Pflanze|Apiaceae|Anethum graveolens
+anthriscus-cerefolium|Pflanze|Apiaceae|Anthriscus cerefolium
+antirrhinum-majus|Pflanze|Plantaginaceae|Antirrhinum majus
 apium-graveolens|Pflanze|Apiaceae|Apium graveolens
 arachis-hypogaea|Pflanze|Fabaceae|Arachis hypogaea
 argentina-anserina|Pflanze|Rosaceae|Argentina anserina
@@ -25,23 +32,30 @@ artemisia-abrotanum|Pflanze|Asteraceae|Artemisia abrotanum
 artemisia-absinthium|Pflanze|Asteraceae|Artemisia absinthium
 artemisia-dracunculus|Pflanze|Asteraceae|Artemisia dracunculus
 artemisia-vulgaris|Pflanze|Asteraceae|Artemisia vulgaris
+asparagus-officinalis|Pflanze|Asparagaceae|Asparagus officinalis
+atriplex-hortensis|Pflanze|Amaranthaceae|Atriplex hortensis
 avena|Pflanze|Poaceae|Avena
+barbarea-vulgaris|Pflanze|Brassicaceae|Barbarea vulgaris
 bellis-perennis|Pflanze|Asteraceae|Bellis perennis
 beta-vulgaris|Pflanze|Amaranthaceae|Beta vulgaris
+blitum-virgatum|Pflanze|Amaranthaceae|Blitum virgatum
 boletus-edulis|Pilz|Boletaceae|Boletus edulis
 borago-officinalis|Pflanze|Boraginaceae|Borago officinalis
 brassica-napus|Pflanze|Brassicaceae|Brassica napus
 brassica-oleracea|Pflanze|Brassicaceae|Brassica oleracea
 brassica-rapa|Pflanze|Brassicaceae|Brassica rapa
 calendula-officinalis|Pflanze|Asteraceae|Calendula officinalis
+callistephus-chinensis|Pflanze|Asteraceae|Callistephus chinensis
 calocybe-gambosa|Pilz|Lyophyllaceae|Calocybe gambosa
 cannabis|Pflanze|Cannabaceae|Cannabis
 capsicum|Pflanze|Solanaceae|Capsicum
+capsicum-annuum|Pflanze|Solanaceae|Capsicum annuum
 carpinus-betulus|Pflanze|Betulaceae|Carpinus betulus
 carum-carvi|Pflanze|Apiaceae|Carum carvi
 centaurea-cyanus|Pflanze|Asteraceae|Centaurea cyanus
 cetraria-islandica|Flechte|Parmeliaceae|Cetraria islandica
 chenopodium-quinoa|Pflanze|Amaranthaceae|Chenopodium quinoa
+chrysanthemum-indicum|Pflanze|Asteraceae|Chrysanthemum indicum
 cicer-arietinum|Pflanze|Fabaceae|Cicer arietinum
 cichorium-endivia|Pflanze|Asteraceae|Cichorium endivia
 cichorium-intybus|Pflanze|Asteraceae|Cichorium intybus
@@ -49,12 +63,18 @@ cinchona|Pflanze|Rubiaceae|Cinchona
 citrullus-lanatus|Pflanze|Cucurbitaceae|Citrullus lanatus
 citrus|Pflanze|Rutaceae|Citrus
 citrus-x-limon|Pflanze|Rutaceae|Citrus × limon
+claytonia-perfoliata|Pflanze|Montiaceae|Claytonia perfoliata
+cochlearia-officinalis|Pflanze|Brassicaceae|Cochlearia officinalis
 colchicum-autumnale|Pflanze|Colchicaceae|Colchicum autumnale
 convallaria-majalis|Pflanze|Asparagaceae|Convallaria majalis
 coriandrum-sativum|Pflanze|Apiaceae|Coriandrum sativum
 corylus|Pflanze|Betulaceae|Corylus
+cosmos-bipinnatus|Pflanze|Asteraceae|Cosmos bipinnatus
 crataegus|Pflanze|Rosaceae|Crataegus
+cucumis-metuliferus|Pflanze|Cucurbitaceae|Cucumis metuliferus
 cucumis-sativus|Pflanze|Cucurbitaceae|Cucumis sativus
+cucurbita-maxima|Pflanze|Cucurbitaceae|Cucurbita maxima
+cucurbita-moschata|Pflanze|Cucurbitaceae|Cucurbita moschata
 cucurbita-pepo|Pflanze|Cucurbitaceae|Cucurbita pepo
 cuminum-cyminum|Pflanze|Apiaceae|Cuminum cyminum
 curcuma-longa|Pflanze|Zingiberaceae|Curcuma longa
@@ -62,9 +82,14 @@ cydonia-oblonga|Pflanze|Rosaceae|Cydonia oblonga
 cymbopogon|Pflanze|Poaceae|Cymbopogon
 cynara-cardunculus|Pflanze|Asteraceae|Cynara cardunculus
 daucus-carota|Pflanze|Apiaceae|Daucus carota
+dianthus-barbatus|Pflanze|Caryophyllaceae|Dianthus barbatus
 dictamnus-albus|Pflanze|Rutaceae|Dictamnus albus
 digitalis|Pflanze|Plantaginaceae|Digitalis
+diplotaxis-tenuifolia|Pflanze|Brassicaceae|Diplotaxis tenuifolia
 dipsacus-fullonum|Pflanze|Caprifoliaceae|Dipsacus fullonum
+echinacea-purpurea|Pflanze|Asteraceae|Echinacea purpurea
+echium-vulgare|Pflanze|Boraginaceae|Echium vulgare
+eruca-vesicaria|Pflanze|Brassicaceae|Eruca vesicaria
 euphorbia-lathyris|Pflanze|Euphorbiaceae|Euphorbia lathyris
 fagopyrum|Pflanze|Polygonaceae|Fagopyrum
 ficaria-verna|Pflanze|Ranunculaceae|Ficaria verna
@@ -84,6 +109,7 @@ geum|Pflanze|Rosaceae|Geum
 glechoma-hederacea|Pflanze|Lamiaceae|Glechoma hederacea
 glycine-max|Pflanze|Fabaceae|Glycine max
 glycyrrhiza|Pflanze|Fabaceae|Glycyrrhiza
+gypsophila-elegans|Pflanze|Caryophyllaceae|Gypsophila elegans
 gyromitra-esculenta|Pilz|Discinaceae|Gyromitra esculenta
 hedera-helix|Pflanze|Araliaceae|Hedera helix
 helianthus-annuus|Pflanze|Asteraceae|Helianthus annuus
@@ -92,6 +118,7 @@ helichrysum-italicum|Pflanze|Asteraceae|Helichrysum italicum
 hippophae-rhamnoides|Pflanze|Elaeagnaceae|Hippophae rhamnoides
 humulus-lupulus|Pflanze|Cannabaceae|Humulus lupulus
 hypericum|Pflanze|Hypericaceae|Hypericum
+hypericum-perforatum|Pflanze|Hypericaceae|Hypericum perforatum
 hyssopus-officinalis|Pflanze|Lamiaceae|Hyssopus officinalis
 imleria-badia|Pilz|Boletaceae|Imleria badia
 inula-helenium|Pflanze|Asteraceae|Inula helenium
@@ -100,18 +127,23 @@ juglans|Pflanze|Juglandaceae|Juglans
 juglans-regia|Pflanze|Juglandaceae|Juglans regia
 lactuca-sativa|Pflanze|Asteraceae|Lactuca sativa
 lactuca-virosa|Pflanze|Asteraceae|Lactuca virosa
+lathyrus-odoratus|Pflanze|Fabaceae|Lathyrus odoratus
 laurus-nobilis|Pflanze|Lauraceae|Laurus nobilis
 lavandula-angustifolia|Pflanze|Lamiaceae|Lavandula angustifolia
 lens-culinaris|Pflanze|Fabaceae|Lens culinaris
 lentinula-edodes|Pilz|Omphalotaceae|Lentinula edodes
 levisticum-officinale|Pflanze|Apiaceae|Levisticum officinale
 linum-usitatissimum|Pflanze|Linaceae|Linum usitatissimum
+lotus-corniculatus|Pflanze|Fabaceae|Lotus corniculatus
+lupinus-angustifolius|Pflanze|Fabaceae|Lupinus angustifolius
+lupinus-polyphyllus|Pflanze|Fabaceae|Lupinus polyphyllus
 malus-domestica|Pflanze|Rosaceae|Malus domestica
 malva|Pflanze|Malvaceae|Malva
 malva-sylvestris|Pflanze|Malvaceae|Malva sylvestris
 matricaria-chamomilla|Pflanze|Asteraceae|Matricaria chamomilla
 medicago-sativa|Pflanze|Fabaceae|Medicago sativa
 melissa-officinalis|Pflanze|Lamiaceae|Melissa officinalis
+melothria-scabra|Pflanze|Cucurbitaceae|Melothria scabra
 mentha|Pflanze|Lamiaceae|Mentha
 mentha-aquatica|Pflanze|Lamiaceae|Mentha aquatica
 mentha-x-piperita|Pflanze|Lamiaceae|Mentha × piperita
@@ -119,6 +151,8 @@ mespilus-germanica|Pflanze|Rosaceae|Mespilus germanica
 monarda|Pflanze|Lamiaceae|Monarda
 morchella|Pilz|Morchellaceae|Morchella
 morus|Pflanze|Moraceae|Morus
+myosotis-sylvatica|Pflanze|Boraginaceae|Myosotis sylvatica
+nasturtium-officinale|Pflanze|Brassicaceae|Nasturtium officinale
 nicotiana|Pflanze|Solanaceae|Nicotiana
 ocimum-basilicum|Pflanze|Lamiaceae|Ocimum basilicum
 offen-106|Pflanze|Brassicaceae|
@@ -131,17 +165,26 @@ offen-181|Pflanze|Brassicaceae|
 offen-37|Pflanze||
 offen-51|Pflanze||
 olea-europaea|Pflanze|Oleaceae|Olea europaea
+origanum-majorana|Pflanze|Lamiaceae|Origanum majorana
 origanum-vulgare|Pflanze|Lamiaceae|Origanum vulgare
+ornithopus-sativus|Pflanze|Fabaceae|Ornithopus sativus
 panax|Pflanze|Araliaceae|Panax
 papaver|Pflanze|Papaveraceae|Papaver
 pastinaca-sativa|Pflanze|Apiaceae|Pastinaca sativa
+perilla-frutescens|Pflanze|Lamiaceae|Perilla frutescens
 persea-americana|Pflanze|Lauraceae|Persea americana
 petroselinum-crispum|Pflanze|Apiaceae|Petroselinum crispum
 phacelia|Pflanze|Boraginaceae|Phacelia
+phacelia-tanacetifolia|Pflanze|Boraginaceae|Phacelia tanacetifolia
+phaseolus-coccineus|Pflanze|Fabaceae|Phaseolus coccineus
 phaseolus-vulgaris|Pflanze|Fabaceae|Phaseolus vulgaris
+phlox-drummondii|Pflanze|Polemoniaceae|Phlox drummondii
 phoenix-dactylifera|Pflanze|Arecaceae|Phoenix dactylifera
 physalis|Pflanze|Solanaceae|Physalis
+physalis-peruviana|Pflanze|Solanaceae|Physalis peruviana
+physalis-philadelphica|Pflanze|Solanaceae|Physalis philadelphica
 picea|Pflanze|Pinaceae|Picea
+pimpinella-anisum|Pflanze|Apiaceae|Pimpinella anisum
 pinus|Pflanze|Pinaceae|Pinus
 pisum-sativum|Pflanze|Fabaceae|Pisum sativum
 plantago-lanceolata|Pflanze|Plantaginaceae|Plantago lanceolata
@@ -149,6 +192,7 @@ plantago-major|Pflanze|Plantaginaceae|Plantago major
 pleurotus-ostreatus|Pilz|Pleurotaceae|Pleurotus ostreatus
 portulaca-oleracea|Pflanze|Portulacaceae|Portulaca oleracea
 potentilla|Pflanze|Rosaceae|Potentilla
+primula-veris|Pflanze|Primulaceae|Primula veris
 prunus|Pflanze|Rosaceae|Prunus
 prunus-armeniaca|Pflanze|Rosaceae|Prunus armeniaca
 prunus-domestica|Pflanze|Rosaceae|Prunus domestica
@@ -159,7 +203,9 @@ pyrus|Pflanze|Rosaceae|Pyrus
 quercus|Pflanze|Fagaceae|Quercus
 quillaja-saponaria|Pflanze|Quillajaceae|Quillaja saponaria
 raphanus-sativus|Pflanze|Brassicaceae|Raphanus sativus
+reseda-luteola|Pflanze|Resedaceae|Reseda luteola
 rheum|Pflanze|Polygonaceae|Rheum
+rhinanthus-alectorolophus|Pflanze|Orobanchaceae|Rhinanthus alectorolophus
 rhododendron|Pflanze|Ericaceae|Rhododendron
 ribes|Pflanze|Grossulariaceae|Ribes
 ribes-nigrum|Pflanze|Grossulariaceae|Ribes nigrum
@@ -168,44 +214,64 @@ ribes-uva-crispa|Pflanze|Grossulariaceae|Ribes uva-crispa
 rosa|Pflanze|Rosaceae|Rosa
 rubus|Pflanze|Rosaceae|Rubus
 rubus-idaeus|Pflanze|Rosaceae|Rubus idaeus
+rudbeckia-hirta|Pflanze|Asteraceae|Rudbeckia hirta
 rumex-acetosa|Pflanze|Polygonaceae|Rumex acetosa
+rumex-sanguineus|Pflanze|Polygonaceae|Rumex sanguineus
 salicornia|Pflanze|Amaranthaceae|Salicornia
 salix|Pflanze|Salicaceae|Salix
 salvia|Pflanze|Lamiaceae|Salvia
 salvia-pratensis|Pflanze|Lamiaceae|Salvia pratensis
 salvia-rosmarinus|Pflanze|Lamiaceae|Salvia rosmarinus
+salvia-sclarea|Pflanze|Lamiaceae|Salvia sclarea
+salvia-splendens|Pflanze|Lamiaceae|Salvia splendens
 sambucus|Pflanze|Viburnaceae|Sambucus
+sanguisorba-minor|Pflanze|Rosaceae|Sanguisorba minor
 santolina|Pflanze|Asteraceae|Santolina
+satureja-hortensis|Pflanze|Lamiaceae|Satureja hortensis
+satureja-montana|Pflanze|Lamiaceae|Satureja montana
 scorzonera-hispanica|Pflanze|Asteraceae|Scorzonera hispanica
 sechium-edule|Pflanze|Cucurbitaceae|Sechium edule
+sinapis-alba|Pflanze|Brassicaceae|Sinapis alba
 solanum-lycopersicum|Pflanze|Solanaceae|Solanum lycopersicum
 solanum-melongena|Pflanze|Solanaceae|Solanum melongena
+solanum-muricatum|Pflanze|Solanaceae|Solanum muricatum
 solanum-tuberosum|Pflanze|Solanaceae|Solanum tuberosum
 solidago|Pflanze|Asteraceae|Solidago
 sorbus-aucuparia|Pflanze|Rosaceae|Sorbus aucuparia
 spinacia-oleracea|Pflanze|Amaranthaceae|Spinacia oleracea
 stellaria-media|Pflanze|Caryophyllaceae|Stellaria media
+stevia-rebaudiana|Pflanze|Asteraceae|Stevia rebaudiana
 symphytum|Pflanze|Boraginaceae|Symphytum
 syringa|Pflanze|Oleaceae|Syringa
 tagetes|Pflanze|Asteraceae|Tagetes
 taraxacum|Pflanze|Asteraceae|Taraxacum
+tetragonia-tetragonioides|Pflanze|Aizoaceae|Tetragonia tetragonioides
 thymus|Pflanze|Lamiaceae|Thymus
 tilia|Pflanze|Malvaceae|Tilia
 tragopogon-porrifolius|Pflanze|Asteraceae|Tragopogon porrifolius
 trifolium|Pflanze|Fabaceae|Trifolium
+trifolium-incarnatum|Pflanze|Fabaceae|Trifolium incarnatum
+trifolium-pratense|Pflanze|Fabaceae|Trifolium pratense
+trifolium-resupinatum|Pflanze|Fabaceae|Trifolium resupinatum
+trigonella-foenum-graecum|Pflanze|Fabaceae|Trigonella foenum-graecum
 triticum|Pflanze|Poaceae|Triticum
 triticum-aestivum|Pflanze|Poaceae|Triticum aestivum
 tropaeolum|Pflanze|Tropaeolaceae|Tropaeolum
+tropaeolum-majus|Pflanze|Tropaeolaceae|Tropaeolum majus
+tropaeolum-minus|Pflanze|Tropaeolaceae|Tropaeolum minus
 tussilago-farfara|Pflanze|Asteraceae|Tussilago farfara
 urtica|Pflanze|Urticaceae|Urtica
 vaccinium|Pflanze|Ericaceae|Vaccinium
 vaccinium-vitis-idaea|Pflanze|Ericaceae|Vaccinium vitis-idaea
 valeriana|Pflanze|Caprifoliaceae|Valeriana
 valerianella-locusta|Pflanze|Caprifoliaceae|Valerianella locusta
+verbascum-densiflorum|Pflanze|Scrophulariaceae|Verbascum densiflorum
 verbena-officinalis|Pflanze|Verbenaceae|Verbena officinalis
 vicia-faba|Pflanze|Fabaceae|Vicia faba
 viola|Pflanze|Violaceae|Viola
+viola-x-wittrockiana|Pflanze|Violaceae|Viola × wittrockiana
 viscum|Pflanze|Santalaceae|Viscum
 vitis-vinifera|Pflanze|Vitaceae|Vitis vinifera
 zea-mays|Pflanze|Poaceae|Zea mays
 zingiber-officinale|Pflanze|Zingiberaceae|Zingiber officinale
+zinnia-elegans|Pflanze|Asteraceae|Zinnia elegans

@@ -13,7 +13,7 @@ modul.trauf · Wasser · Katalogisiert
 
 Nutzbare Dachfläche und Gefälle bestimmen den Zufluss zum Speicher.
 
-**Siehe auch** [Regenzisterne](netz.md#netz.speicher) · [Offenstall](bau.md#bau.weidestall)
+**Siehe auch** [Regenzisterne](netz.md#netz.speicher) · [Offenstall](bau.md#bau.weidestall) · [Regensammler](netz.md#netz.sammler)
 
 **Belege** [spiel](Quellen.md#spiel)
 
@@ -39,7 +39,7 @@ Neigung und Ausrichtung fließen in Entwässerung und nutzbare Modulfläche ein.
 
 label = Dachpaket · grams = 3100 · millilitres = 9000 · price = 13 · shelf = 16 · refill = 5 · use = Gefaltete Bahnen und Befestigung für ein Dachfeld.
 
-**Siehe auch** [Verzinktes Stahlblech](stoff.md#stoff.stahl) · [Solarmodul](netz.md#netz.pv) · [Maschinenhalle](bau.md#bau.halle)
+**Siehe auch** [Verzinktes Stahlblech](stoff.md#stoff.stahl) · [Solarmodul](netz.md#netz.pv) · [Maschinenhalle](bau.md#bau.halle) · [Bitumenschindel](stoff.md#stoff.schindel)
 
 **Belege** [spiel](Quellen.md#spiel) · Baustelle · Dachpaket
 
@@ -52,7 +52,7 @@ Manuelle Öffnung oder sensorgeführte Lüftung gegen Überwärmung.
 
 label = Fensterfeld · grams = 5200 · millilitres = 9600 · price = 16.5 · shelf = 20 · refill = 5 · use = Öffenbare Lichtplatte mit Profil und Scharnieren.
 
-**Siehe auch** [Bodenfühler](netz.md#netz.fuehler) · [Folientunnel](bau.md#bau.folie)
+**Siehe auch** [Bodenfühler](netz.md#netz.fuehler) · [Folientunnel](bau.md#bau.folie) · [Automatischer Fensteröffner](modul.md#modul.fenster)
 
 **Belege** [spiel](Quellen.md#spiel) · Baustelle · Fensterfeld
 
@@ -85,7 +85,7 @@ modul.rampe · Logistik · Katalogisiert
 
 Lieferzone mit freier Zufahrt und passender Ladehöhe.
 
-**Siehe auch** [Ortbeton](stoff.md#stoff.beton)
+**Siehe auch** [Ortbeton](stoff.md#stoff.beton) · [Planenanhänger mieten](dienst.md#dienst.anhaenger) · [Treppensackkarre](werk.md#werk.karre)
 
 **Belege** [spiel](Quellen.md#spiel)
 
@@ -103,3 +103,113 @@ price = 52.5 · slots = 12 · solar = 69.5 · tariff = 0.34 · idle = 0.48 · lo
 **Siehe auch** [Geräteschuppen](bau.md#bau.shed) · [Solarmodul](netz.md#netz.pv) · [Verbrauchszähler](netz.md#netz.zaehler) · [Dorfrunde](dienst.md#dienst.runde)
 
 **Belege** [spiel](Quellen.md#spiel) · Refrigeration · Verdichter · native/TalTests/LogisticsTests.cs · Kühlzelle
+
+<a id="modul.schnecke"></a>
+## Schneckenzaun
+
+modul.schnecke · Beetschutz · Katalogisiert
+
+Die abgewinkelte Kante erschwert den Zugang. Lücken und überhängende Blätter bilden mögliche Brücken.
+
+**Siehe auch** [Pflanzschaufel](werk.md#werk.pflanz)
+
+**Belege** [handelmodulschnecke](Quellen.md#handelmodulschnecke)
+
+<a id="modul.kulturnetz"></a>
+## Kulturschutznetz
+
+modul.kulturnetz · Beetschutz · Katalogisiert
+
+Die Maschenweite bestimmt, welche Insekten durchkommen. Während der Blüte brauchen manche Kulturen Zugang für Bestäuber.
+
+**Siehe auch** [Blattlausbefall](schaden.md#schaden.laus)
+
+**Belege** [handelmodulkulturnetz](Quellen.md#handelmodulkulturnetz)
+
+<a id="modul.heizmatte"></a>
+## Anzuchtheizmatte
+
+modul.heizmatte · Anzucht · Katalogisiert
+
+Wärme von unten unterstützt wärmeliebende Keimlinge. Bodentemperatur und Stromverbrauch gehören zusammen in die Planung.
+
+**Siehe auch** [Anzuchtschale](werk.md#werk.anzuchtschale) · [Bodenfühler](netz.md#netz.fuehler)
+
+**Belege** [handelmodulheizmatte](Quellen.md#handelmodulheizmatte)
+
+<a id="modul.fenster"></a>
+## Automatischer Fensteröffner
+
+modul.fenster · Gewächshaus · Katalogisiert
+
+Ein wärmeabhängiger Zylinder öffnet die Lüftung. Öffnungshub und Gewicht des Fensters müssen zusammenpassen.
+
+**Siehe auch** [Gewächshaus](bau.md#bau.glass) · [Lüftungsflügel](modul.md#modul.luft) · [Frühbeetaufsatz](modul.md#modul.frueh)
+
+**Belege** [handelmodulfenster](Quellen.md#handelmodulfenster)
+
+<a id="modul.frueh"></a>
+## Frühbeetaufsatz
+
+modul.frueh · Anzucht · Katalogisiert
+
+Eine transparente Abdeckung schützt junge Pflanzen vor Wind. Bei Sonne kann sich die Luft rasch aufheizen.
+
+**Siehe auch** [Automatischer Fensteröffner](modul.md#modul.fenster)
+
+**Belege** [handelmodulfrueh](Quellen.md#handelmodulfrueh)
+
+<a id="modul.beetkante"></a>
+## Verzinkte Beetkante
+
+modul.beetkante · Einfassung · Katalogisiert
+
+Steckbare Segmente trennen Rasen und Pflanzfläche. Anschlüsse und Ecken beeinflussen den Materialbedarf.
+
+**Siehe auch** [Verzinktes Stahlblech](stoff.md#stoff.stahl) · [Wühlmausgitter](stoff.md#stoff.maus) · [Wurzelsperre](stoff.md#stoff.sperre)
+
+**Belege** [handelmodulbeetkante](Quellen.md#handelmodulbeetkante)
+
+<a id="modul.igelhaus"></a>
+## Igelhaus
+
+modul.igelhaus · Artenschutz · Katalogisiert
+
+Ein ruhiger, trockener Rückzugsort mit geschütztem Eingang. Belegte Quartiere bei Gartenarbeiten aussparen.
+
+**Siehe auch** [Braunbrustigel](wild.md#wild.igel)
+
+**Belege** [handelmoduligelhaus](Quellen.md#handelmoduligelhaus)
+
+<a id="modul.fledermaus"></a>
+## Fledermauskasten
+
+modul.fledermaus · Artenschutz · Katalogisiert
+
+Ein Quartier mit schmalem Einflugspalt braucht eine freie Anflugbahn. Direkte Beleuchtung am Einflug vermeiden.
+
+**Siehe auch** [Lärchenholz](stoff.md#stoff.holz)
+
+**Belege** [handelmodulfledermaus](Quellen.md#handelmodulfledermaus)
+
+<a id="modul.haube"></a>
+## Anzuchthaube
+
+modul.haube · Anzucht · Katalogisiert
+
+Eine durchsichtige Haube hält die Luft feucht. Nach dem Auflaufen verringert Lüften die Kondensation.
+
+**Siehe auch** [Anzuchtschale](werk.md#werk.anzuchtschale)
+
+**Belege** [handelmodulhaube](Quellen.md#handelmodulhaube)
+
+<a id="modul.wurm"></a>
+## Wurmkiste
+
+modul.wurm · Verwertung · Katalogisiert
+
+Kompostwürmer zersetzen geeignete organische Reste. Zu viel Futter und Staunässe stören die Rotte.
+
+**Siehe auch** [Regenwürmer](wild.md#wild.wurm) · [Reifkompost](mittel.md#mittel.kompost)
+
+**Belege** [handelmodulwurm](Quellen.md#handelmodulwurm)
