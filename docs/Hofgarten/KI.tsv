@@ -807,3 +807,26 @@ BP-140.01	Wand oder rechteckigen Raum nach Maß ziehen	interaction	Bedienung	Gep
 BP-059.05	Einen Café-Nachmittag auf dem Hof abrechnen	relations	Bloom Social	Geplant	–
 BP-059.06	Ferienwohnung nach Abreise wieder freigeben	relations	Bloom Social	Geplant	–
 BP-107.01	Ein Bild aus dem Fotomodus lokal speichern	experience	Bloom Experience	Geplant	–
+BP-067.03	Ein eigenes Fachgeschäft betreiben	market	Bloom Market	Geplant	–
+BP-058.12	Selbstständig arbeiten und Verantwortung übergeben	households	Haushalte	Geplant	–
+BP-067.04	Individuelle Bestellung vom Wunsch bis zur Übergabe	market	Bloom Market	Geplant	–
+BP-035.54	Einen Strauß gestalten und nach Vorlage binden	lifecycle	Bloom Lifecycle	Geplant	–
+BP-073.02	Blumen mit Zubehör und Geschenken kombinieren	production	Bloom Production	Geplant	–
+BP-074.01	Floristik für persönliche Anlässe und Feste	enterprise	Bloom Enterprise	Geplant	–
+BP-074.02	Gärtner in der Gärtnerei – Jungpflanzen auf Bestellung ziehen	lifecycle	Bloom Lifecycle	Geplant	–
+BP-074.03	Landschaftsgärtner – Gartenpflege auf fremdem Grund ausführen	enterprise	Bloom Enterprise	Geplant	–
+BP-074.04	Imker in der Honigmanufaktur – Honig nach Herkunft abfüllen	trace	Herkunft	Geplant	–
+BP-074.05	Bäcker in der Backstube – Brot für den Öffnungstag planen	production	Bloom Production	Geplant	–
+BP-074.06	Konditor – eine Torte nach Kundenwunsch liefern	production	Bloom Production	Geplant	–
+BP-074.07	Gastronom im Restaurant – einen Tisch gemeinsam abrechnen	enterprise	Bloom Enterprise	Geplant	–
+BP-074.08	Barista im Hofcafé – Getränke vor Ort und zum Mitnehmen anbieten	production	Bloom Production	Geplant	–
+BP-074.09	Winzer auf dem Weingut – eine Lese auf Saft und Wein aufteilen	production	Bloom Production	Geplant	–
+BP-074.10	Käser in der Hofkäserei – einen gereiften Laib nach Gewicht verkaufen	production	Bloom Production	Geplant	–
+BP-074.11	Tischler in der Möbelwerkstatt – einen Maßschrank montieren	production	Bloom Production	Geplant	–
+BP-074.12	Töpfer im Keramikatelier – eine Vase für die Floristik brennen	production	Bloom Production	Geplant	–
+BP-074.13	Schneider im Modeatelier – eine Arbeitsschürze anpassen und reparieren	production	Bloom Production	Geplant	–
+BP-074.14	Seifenhersteller im Naturkosmetikladen – ein duftfreies Set zusammenstellen	production	Bloom Production	Geplant	–
+BP-074.15	Dekorateur im Veranstaltungsservice – einen Festplatz ausstatten und räumen	creative	Bloom Creative	Geplant	–
+BP-074.16	Gemüsehändler im Obst- und Gemüseladen – eine saisonale Abokiste packen	market	Bloom Market	Geplant	–
+BP-074.17	Tierzüchter – eine nachgezogene Henne verantwortlich vermitteln	population	Bloom Population	Geplant	–
+BP-074.18	Hotelier in der Landpension – Zimmer und Frühstück getrennt buchen	enterprise	Bloom Enterprise	Geplant	–

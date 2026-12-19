@@ -7,8 +7,8 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 | Merkmal | 1.2.0.0 | 1.3.0.0 |
 |---|---:|---:|
 | Roslyn-Einträge | 4231 | 7882 |
-| Eigene Unterfunktions-IDs | 168 | 684 |
-| Themen mit eigener Untergliederung | 59 | 91 |
+| Eigene Unterfunktions-IDs | 168 | 707 |
+| Themen mit eigener Untergliederung | 59 | 92 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
 **Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 666, neu 3765, nicht zugeordnet 7, verschoben und geändert 11, Überarbeitet 51. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
@@ -39,6 +39,8 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 10. **BP-121 · Dauerhafter Mechanik-Audit** · Die weiteren Themen fachlich teilen, ältere Belege neu bewerten und die noch offenen Bedienwege einzeln durchspielen.
 
 ## Befunde und Grenzen
+
+- **Planungsabgleich für Berufe und Personal.** BP-035.54, BP-058.12, BP-067.03, BP-067.04, BP-073.02 und BP-074.01 bis BP-074.18 ergänzen 23 geplante Teilfunktionen. Die [gemeinsamen Gegenproben](https://github.com/themakina/Bloom-Prosper/blob/main/docs/Entwicklung/Hofleben.md#selbstständig-arbeiten-und-aufgaben-teilen) sind Abnahmekriterien. Es gibt dazu noch keine Laufzeitabnahme und keine neue Modellaktion.
 
 - [Verkaufsmenge und Gießreserve](https://github.com/themakina/Bloom-Prosper/blob/c6ca4936ee2d5c99ebe43d09583503dd17b03e548bb6496e95cfaa141df72f71/docs/Weitental2/Tests31/Hofausbau-Linux.txt) · BP-115.03 prüft die Preiswege auf drei Höfen. BP-042.02 und BP-066.03 bieten wählbare Teilmengen. BP-106.02 trennt gefährdete Ernte und fehlende Lieferung. BP-081.03 prüft die Freigabe der Warteplätze. Die Ausbauprobe zu BP-094.08 ist ein gesonderter Vergleich.
 
