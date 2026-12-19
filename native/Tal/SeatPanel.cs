@@ -53,7 +53,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         View.Focus(WorldView.Locate(b),11.5f);View.Pitch=.91f;  // ↳ Ruft View.Focus auf
         View.Yaw=-Mathf.DegToRad(b.Degrees)+.35f;  // ↳ Setzt View.Yaw auf -Mathf.DegToRad(b.Degrees)+.35f
     }  // ↳ Ende von ChooseSeat
-    void SeatSearch(bool local,int variant=0){  // ↳ Definiert die Aktion SeatSearch
+    void SeatSearch(bool local,int variant=0){  // ↳ Prüft Wunsch und Lage oder blättert bewusst zu einem anderen Standort.
+        if(local&&opinionJob!=null)return;  // ↳ Auch zwei Klicks im selben Bild dürfen eine laufende Prüfung nicht neu starten.
         ForgetOpinion();  // ↳ Ruft ForgetOpinion auf
         if(!SeatRequest.TryRead(seatRequest,out var request)){  // ↳ Führt den Zweig aus, wenn !SeatRequest.TryRead(seatRequest,out var…
             designs=[];ChooseSeat(null);  // ↳ Setzt designs auf []
@@ -67,7 +68,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung variant>0&&fresh.Count==0
         seatHint=fresh.Count==0?"Hier fehlt eine freie Fläche mit Zugang. Prüfe Grundstück und Bauplätze.":"";  // ↳ Setzt seatHint auf je nach fresh.Count==0 entweder "Hier fehlt eine… oder ""
-        string? direct=variant!=0||!local?seat?.Key:null;  // ↳ Initialisiert direct mit je nach variant!=0||!local entweder seat?.Key oder null
+        string? direct=seat?.Key;  // ↳ Bewahrt bis zu einer gültigen Empfehlung die gewählte Ausstattung, sofern sie weiterhin angeboten wird.
         designs=fresh;  // ↳ Setzt designs auf fresh
         ChooseSeat(designs.FirstOrDefault(p=>p.Key==direct)??designs.FirstOrDefault());  // ↳ Ruft ChooseSeat auf
         if(request.Wanted!=""&&!designs.Any(d=>request.Matches(d.Key)&&d.Block==""))  // ↳ Setzt seatHint auf "Wunsch nicht machbar · Alternativen…, falls request.Wanted!=""&&!designs.Any(d…
@@ -87,7 +88,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Side("Kostenlose Vorschau","Sitzplatz",657);  // ↳ Ruft Side auf
         SearchField("seat.wish",Left,223,Span,seatRequest,ChangeSeatWish,  // ↳ Ruft SearchField auf
             "z. B. Schatten bis 55,50 €");  // ↳ Übergibt "z. B. Schatten bis 55,50 €"
-        Button(Left,273,Span,39,"Wunsch prüfen",()=>SeatSearch(true),false,  // ↳ Bietet „Wunsch prüfen“ als Aktion an
+        Button(Left,273,Span,39,"Wunsch prüfen",()=>SeatSearch(true,seat?.Request.Variant??0),enabled:opinionJob==null,  // ↳ Prüft die sichtbare Lage erneut. Erst ein neuer Wunsch beginnt wieder bei Lage eins.
             advice:"Pflegeleicht, kurzer Weg, Sonne, Schatten oder Licht. Optional mit Preisgrenze und lokalem Modell.");  // ↳ Übergibt "Pflegeleicht, kurzer Weg, Sonne, Schatten…
         T(seatHint!=""&&seat!=null?seatHint:opinionText.StartsWith("Lokale Empfehlung")?"Lokale Empfehlung ausgewählt":  // ↳ Ruft T auf
             opinionJob!=null?"Lokale Anfrage läuft · freie Wahl":opinionText!=""?ManualNotice:  // ↳ Verknüpft die Teilausdrücke mit !=
