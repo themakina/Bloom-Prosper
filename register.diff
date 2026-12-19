@@ -108,13 +108,13 @@ index 61b4c727..5d038bc8 100644
 +
 +wurzelraum31|TalCore/RootSpace.cs|Tal/RootSpaceChecks.cs|Wurzelraum|OK WURZELRAUM ·|RootSpaceChecks
 diff --git a/docs/Hofgarten/Pruefbericht.md b/docs/Hofgarten/Pruefbericht.md
-index 27f8ffe7..2cecd5e5 100644
+index 27f8ffe7..f0c8e6bc 100644
 --- a/docs/Hofgarten/Pruefbericht.md
 +++ b/docs/Hofgarten/Pruefbericht.md
 @@ -1,4 +1,6 @@
  ## Befunde und Grenzen
  
-+- BP-031.01, BP-031.03, BP-032.03 und BP-136.01 · [Wurzelraum](https://github.com/themakina/Bloom-Prosper/blob/ee6fca44640affa55514c56a0b990fe4e5e92911e5d5b30f2d32386e10f48a76/docs/Weitental2/Tests31/Wurzelraum-Linux.txt) mit 2ccafb9e. Zwei Abstände bei gleicher Versorgung, Mangel und abgeschalteter Regel, Tageswechsel, abgestorbene Wurzel, Standortvorschlag, Rücknahme und Laden. Die Suche ist örtlich begrenzt. Bei benachbarten Kulturen bleibt die Konkurrenz auf Beetebene. [Spielprobe und Grenzen](../Weitental2/TESTING.md#wurzelraum-vor-dem-versetzen-auf-main).
++- BP-031.01, BP-031.03, BP-032.03 und BP-136.01 · [Wurzelraum](https://github.com/themakina/Bloom-Prosper/blob/ee6fca44640affa55514c56a0b990fe4e5e92911e5d5b30f2d32386e10f48a76/docs/Weitental2/Tests31/Wurzelraum-Linux.txt) mit 2ccafb9e. Zwei Abstände bei gleicher Versorgung, Mangel und abgeschalteter Regel, Tageswechsel, abgestorbene Wurzel, Standortvorschlag, Rücknahme und Laden. Die Suche ist örtlich begrenzt. Bei benachbarten Kulturen bleibt die Konkurrenz auf Beetebene. [Unabhängige Gegenrechnung für 30 Kulturen](https://github.com/themakina/Bloom-Prosper/actions/runs/50490330536).
 +
  - BP-106.02 und BP-091.07 · [Ernteplan](https://github.com/themakina/Bloom-Prosper/blob/c2c4b0626ac08afd8ff930a744cca8862f9867fc63163e4dea39acfc4aee0644/docs/Weitental2/Tests31/Ernteplan-Linux.txt) auf Spielcode 9a053d1f. Der Tag ist die frühestmögliche Reife. Vergleich von Menge, Güte und Reifetag je Beet, einschließlich einer Auswahl außerhalb der ersten zehn Ursachen. Prognose für Preise und Nachfrage sowie persönliche Abnahme offen.
  
