@@ -1,6 +1,5 @@
 # Federführung, weitere Berührungspunkte | Rolle | Verzeichnis ab Wurzel | Dateinamen (ohne .cs, sonst mit Endung)
 112|Altprüfung|native/Checks|*.cs
-065|Vorschau|vorschau|**/*.cs
 113|Kern|native/Core|Models catalog.json
 032 040 030 031 034|Kern|native/Core|Cultivation
 080 083|Kern|native/Core|Director
@@ -195,7 +194,7 @@
 117|Labor|native/Tools|Anbauprobe/Program.cs Langzeit/Program.cs Lieferprobe/Program.cs Teichlabor/Program.cs
 115 080 082 070 103 134|Kerntest|native/TalTests|FarmFixtures
 115|Prüfwerkzeug|native/Tools|quellblick.py quellblick.html.in zeilenhilfe.py Probe.props
-115|Prüfwerkzeug|vorschau/browser|quellblick.mjs
+115|Prüfwerkzeug|native/Tools/Quellblick|quellblick.mjs package.json package-lock.json
 115|Prüfwerkzeug|native/Tools|Methoden/Program.cs Methoden/Structure.cs Methoden/GuideAudit.cs Methoden/Zeilen.cs
 137 117|Wegprobe|native/Tools|Wegprobe/Program.cs
 068|Client|native/Tal|CoolingComparison
