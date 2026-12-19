@@ -40,6 +40,14 @@ foreach (var (name, create) in samples)  // ↳ Prüft jeden neu erzeugten und j
     count += actions.Length;  // ↳ Ergänzt count um actions.Length
     if (!ValleyStore.Decode(before).Possibilities().SequenceEqual(actions))  // ↳ Prüft für alle Höfe die aktuellen Texte, Reihenfolge und Ziele nach erneutem Laden.
         throw new InvalidDataException($"Veränderte Hilfsziele nach dem Laden von {name}.");  // ↳ Nennt den betroffenen Hof im Testprotokoll.
+    // Beide Gestaltungsziele gehören zur heutigen Hilfe und haben keine historische Prüfsumme.
+    var facade = actions.Single(a => a.Key == "lasur");
+    var chair = actions.Single(a => a.Key == "stuhl");
+    var terrace = valley.S.Sites.FirstOrDefault(b => b.Kind == "terrace" && b.Owner == 0);
+    if (!facade.Ready || facade.Go != Destination.Inspect || facade.Site != valley.Home.Id ||
+        !chair.Ready || chair.Go != (terrace == null ? Destination.Build : Destination.Inspect) ||
+        chair.Site != (terrace?.Id ?? 0) || chair.Plan != (terrace == null ? "terrace" : ""))
+        throw new InvalidDataException($"Falsches Gestaltungsziel für Haus oder Stuhl bei {name}.");
     if (later.Contains(name))  // ↳ Die beiden neueren Höfe fehlen in den historischen Versionen.
         continue;  // ↳ Überspringt nur die historischen Prüfsummen für diese Höfe.
     if (name == summer)  // ↳ Führt den Zweig aus, wenn name == summer
@@ -63,7 +71,7 @@ foreach (var (name, create) in samples)  // ↳ Prüft jeden neu erzeugten und j
     // Nur die alte Morgenrunde verwendete für Morning die Nummer 43.
     // Die Anpassungen für den Vergleich berühren keine Spielstände.
     var known = actions  // ↳ Projiziert nur die historische Ansicht. Die aktuellen Einträge bleiben unverändert.
-        .Where(x => x.Key is not ("nature" or "breeding" or "crew" or "chain" or "chronicle" or "enterprise"))  // ↳ Diese sechs Bereiche kamen nach den beiden Referenzen hinzu.
+        .Where(x => x.Key is not ("nature" or "breeding" or "crew" or "chain" or "chronicle" or "enterprise" or "lasur" or "stuhl"))  // ↳ Diese sechs Bereiche kamen nach den beiden Referenzen hinzu.
         .Select(x => x.Key == "trial"  // ↳ Der Beetvergleich hat inzwischen die zusätzliche Frage nach der Sorte.
             ? x with { Detail = x.Detail.Replace("Standort, Abstand oder Sorte", "Standort oder Abstand", StringComparison.Ordinal) }  // ↳ Stellt nur die frühere Aufzählung für den Textabgleich her.
             : x)  // ↳ Alle anderen Texte und Direktziele müssen unverändert übereinstimmen.
