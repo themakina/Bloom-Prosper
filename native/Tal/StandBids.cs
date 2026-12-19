@@ -24,6 +24,52 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         DrawLine(new(x,y-step/2),new(x+width,y-step/2),Line,2);  // ↳ Trennt die Summe von ihren Bestandteilen.
         return y;  // ↳ Liefert die Position für Gebotsgrenze oder vereinbarte Summe.
     }  // ↳ Ende der gemeinsamen Preisanzeige.
+    IReadOnlyList<IReadOnlyList<PricePart>> marketRows=[];  // ↳ Hält die Centzeilen einer geprüften Fahrt für die geöffnete Ansicht.
+    int marketPiece;  // ↳ Wählt ein Stück innerhalb der angebotenen Menge.
+    internal (int Count,decimal Unit,decimal Total) MarketPriceView=>marketRows.Count==0||marketQuote==null?default:  // ↳ Außerhalb der Rechnung gibt es keinen angezeigten Preis.
+        (marketRows.Count,marketRows[marketPiece].Sum(p=>p.Amount),marketQuote.Price);  // ↳ Verknüpft den gewählten Stückpreis mit dem tatsächlichen Gesamtangebot.
+    void ExplainMarket(Trade offer){  // ↳ Prüft das angeklickte Angebot noch einmal beim Öffnen.
+        marketRows=V.MarketParts(offer);marketPiece=0;  // ↳ Neue Menge oder Güte beginnt beim ersten Stück.
+        if(marketRows.Count==0)stallSignature=null;  // ↳ Ein überholtes Angebot löst eine neue Abfrage im Handel aus.
+    }  // ↳ Ende der Auswahl.
+    bool MarketPriceWindow(){  // ↳ Bleibt innerhalb des Handels und behält die Auswahl beim Zurückgehen bei.
+        if(marketRows.Count==0)return false;  // ↳ Ohne Auswahl bleibt der reguläre Handel sichtbar.
+        if(stallSignature is not {} sig||sig.valley!=V||sig.revision!=V.Revision||marketQuote is not {} offer||  // ↳ Verwirft die Aufschlüsselung nach Schließen, Laden oder Hofänderung.
+            offer.K!=chosen||offer.Q!=grade||offer.Staff!=App.Staff||offer.Units!=App.Amount){  // ↳ Zeigt nie eine andere Güte oder die frühere Gesamtmenge an.
+            marketRows=[];return false;  // ↳ Das Handelsfenster holt das passende Angebot.
+        }  // ↳ Ende der Gültigkeitsprüfung.
+        Modal(176,100,1248,697,$"Handel   /   Dorfmarkt   /   Tag {F.Day}","Preise dieser Fahrt");  // ↳ Nutzt denselben Rahmen wie die Angebotskarte.
+        LinkButton(1052,141,258,41,"Zurück zum Handel",()=>marketRows=[]);  // ↳ Erst auf der Hauptkarte ist der Versand möglich.
+        T($"{Product(chosen)}   ·   Güte {Valley.Content.Quality[grade]}   ·   {offer.Units} Stück",212,229,1150,23,Ink,false,true);  // ↳ Bezieht die Rechnung auf die bestätigte Auswahl.
+        const int perPage=5;  // ↳ Lässt auch beim Handkarren genügend Platz für die Summe.
+        int page=marketPiece/perPage;  // ↳ Die Auswahl bestimmt die Seite.
+        PageBar("Einzelpreise",212,268,432,offer.Units,page,perPage,n=>marketPiece=n*perPage);  // ↳ Öffnet beim Blättern das erste Stück der neuen Seite.
+        for(int i=page*perPage;i<Math.Min(offer.Units,(page+1)*perPage);i++){  // ↳ Zeigt die Preise in Reihenfolge der Abrechnung.
+            int piece=i;  // ↳ Bindet die Schaltfläche an ihre Zeile.
+            ChoiceButton(212,317+i%perPage*51,432,44,$"Stück {i+1}     ·     {Euro.Show(marketRows[i].Sum(p=>p.Amount))}",  // ↳ Auch bei gleichem Preis bleibt jedes Stück anwählbar.
+                ()=>marketPiece=piece,i==marketPiece,control:"Marktstück "+(i+1));  // ↳ Ändert nur den Blick auf die Rechnung.
+        }  // ↳ Ende der Stückliste.
+        var view=MarketPriceView;  // ↳ Zeigt den Einzelpreis und die Summe desselben Angebots.
+        T("Bei Übergabe",212,606,230,21,Ink,false,true);  // ↳ Die Vorschau ist noch kein Zahlungseingang.
+        T(Euro.Show(view.Total),439,606,205,22,Green,false,true,true);  // ↳ Der angezeigte Gesamtbetrag stammt aus dem Angebot aller Seiten.
+        T($"Stück {marketPiece+1} von {offer.Units}",709,284,640,21,Green,false,true);  // ↳ Ordnet die Preisänderungen der gewählten Einheit zu.
+        int y=DrawPriceRows(marketRows[marketPiece],709,337,655,33);  // ↳ Verwendet dieselbe Darstellung wie der Gebotsvergleich.
+        T("Stückpreis",715,y+8,416,19,Ink,false,true);  // ↳ Trennt den Einzelpreis vom Erlös der Fahrt.
+        T(Euro.Show(view.Unit),1158,y+8,200,19,Green,false,true,true);  // ↳ Summiert die angezeigten Centbeträge.
+        if(F.Options.Market){  // ↳ Ohne Marktbewegungen wirken weder Zulieferungen noch Mengenabschläge.
+            T($"Schon am Markt: {F.Market[chosen].Supply} Stück   ·   zuvor auf dieser Fahrt: {marketPiece}",709,605,655,17,Fade);  // ↳ Trennt das Tagesangebot von den früheren Einheiten dieser Fahrt.
+            int gap=V.Scarcity(chosen);  // ↳ Die tatsächliche Knappheit geht bereits in den regionalen Preiseinfluss ein.
+            if(gap>0)T($"Regionales Angebot enthält bereits +{gap} % wegen Knappheit.",709,640,655,17,Fade);  // ↳ Erläutert den gemeinsamen Faktor ohne eine weitere Preiszeile.
+            var farms=V.Neighbours.Where(f=>f.LastDay==F.Day&&f.Last==chosen).Select(f=>Valley.EstateName(f.Id));  // ↳ Nur heutige Lieferungen genau dieser Ware gehören hierher.
+            string names=string.Join(", ",farms);  // ↳ Die Gesamtmenge eines Nachbarhofs über mehrere Tage ist kein Tageswert.
+            if(names!="")Hint($"Heute geliefert: {names}. Für Nachbarhöfe gibt es keinen eigenen Abschlag.",709,gap>0?675:640,655,Fade,17,23);  // ↳ Zeigt die Herkunft ohne einen zweiten Abschlag zu erfinden.
+        }else T("Feste Marktpreise ohne Mengenabschlag.",709,605,655,17,Fade);  // ↳ Erklärt gleichbleibende Preise bei ausgeschalteten Marktbewegungen.
+        int free=V.FreeForSale(chosen,grade);  // ↳ Berücksichtigt Qualitätsprüfungen und bestehende Bindungen.
+        T($"{free} Stück frei   ·   nach Zusage noch {free-offer.Units} frei",212,650,467,17,Fade);  // ↳ Rechnet nur mit verkaufbarer Ware dieser Güte.
+        T("Erst „Zum Markt bringen“ reserviert die Ware. Bezahlt wird bei der Übergabe.",212,735,1141,18,Ink);  // ↳ Trennt Prüfung, Reservierung und Bezahlung.
+        return true;  // ↳ Blendet während der Erklärung alle Verkaufsaktionen aus.
+    }  // ↳ Ende der Dorfmarktrechnung.
+
     void ShowBidPrice(Site stall,StandBid bid){  // ↳ Erklärt das vorhandene Haushaltsgebot ohne neue Preisberechnung oder Zusage.
         bidRows??=V.StandBidParts(stall.Id,chosen,grade,App.Amount,bid.Person);  // ↳ Verwendet dieselben Preisanteile wie das Gespräch.
         T($"Gebot von {S.People[bid.Person].Name} je Stück",620,205,565,23,Ink,false,true);  // ↳ Ordnet die Rechnung dem ausgewählten Haushalt zu.

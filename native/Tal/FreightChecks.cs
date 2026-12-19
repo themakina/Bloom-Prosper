@@ -3,6 +3,36 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
+    IEnumerable<int> MarketPriceChecks(){  // ↳ Bedient den Dorfmarkt in der Handelskarte.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Startet ohne frühere Marktlieferung.
+        foreach(int q in new[]{0,2}){  // ↳ Hält zwei klar unterscheidbare Güten derselben Ware vor.
+            int units=q==2?6:2;  // ↳ Die bessere Güte belegt zwei Seiten der Preisliste.
+            V.F.Bag["apple"][q]=units;  // ↳ Spiegelt die Menge im Hausbestand.
+            V.S.Lots.Add(new(V.F.Next++,"apple",q,units,V.F.Day,V.F.Day+Valley.ShelfLife("apple")-1));  // ↳ Legt eine gültige Charge pro Güte an.
+        }  // ↳ Ende der Vorbereitung.
+        var before=ValleyStore.Encode(V);  // ↳ Prüft Öffnen, Blättern und den Wechsel der Auswahl auf Nebenwirkungen.
+        Open("shop");yield return 0;Hit("Charge apple 0");yield return 0;yield return 0;  // ↳ Beginnt mit der niedrigen Güte.
+        Hit("Marktpreis erklären");yield return 0;yield return 0;  // ↳ Öffnet die Erklärung über die bestehende Marktkarte.
+        Must(Ui.MarketPriceView==(2,4.80m,9.45m)&&!Ui.HasAction("Zum Markt bringen"),"Güteabschlag ohne Versand");  // ↳ Die Ansicht enthält keine ausführbare Zusage.
+        Hit("Zurück zum Handel");yield return 0;Hit("Charge apple 2");yield return 0;yield return 0;  // ↳ Wählt sechs Stück der höheren Güte.
+        int controls=Ui.AuditPremium();  // ↳ Prüft auch den neuen Verweis auf der Handelskarte.
+        Hit("Marktpreis erklären");yield return 0;yield return 0;  // ↳ Öffnet die neue Rechnung.
+        controls+=Ui.AuditPremium();Hit("Einzelpreise weiter");yield return 0;yield return 0;  // ↳ Blättert zur letzten Einheit dieser Fahrt.
+        Must(Ui.MarketPriceView==(6,6.80m,44.70m)&&Ui.HasAction("Marktstück 6"),"Sechstes Stück mit Mengenabschlag");  // ↳ 8,10 Euro mal 84 Prozent auf volle Cent.
+        Hit("Zurück zum Handel");yield return 0;yield return 0;  // ↳ Wechselt zurück zur Mengenauswahl.
+        Ui.Widget<HSlider>("quantity").Value=3;yield return 0;yield return 0;  // ↳ Reduziert die Lieferung ohne die Güte zu wechseln.
+        Hit("Marktpreis erklären");yield return 0;yield return 0;Hit("Marktstück 3");yield return 0;yield return 0;  // ↳ Wählt das letzte Stück der Teilmenge.
+        Must(Ui.MarketPriceView==(3,7.58m,23.52m)&&!Ui.HasAction("Marktstück 4")&&before.SequenceEqual(ValleyStore.Encode(V)),"Nur drei Stück und keine Buchung");  // ↳ Kein alter Seitenstand und keine Reservierung.
+        Must(V.CommitReview(V.PlanReview(V.S.Lots.Single(l=>l.Q==2).Id,4)).Ok,"Vier Äpfel sperren");yield return 0;yield return 0;  // ↳ Eine geänderte Freigabe überholt die sichtbare Rechnung.
+        Must(Ui.MarketPriceView.Count==0&&Amount==2&&Ui.HasAction("Marktpreis erklären"),"Geändertes Angebot neu berechnen");  // ↳ Der Handel begrenzt die Menge auf die verfügbaren Stücke.
+        Hit("Marktpreis erklären");yield return 0;yield return 0;Hit("Marktstück 2");yield return 0;yield return 0;  // ↳ Prüft die korrigierte Auswahl vor dem Verkauf.
+        Must(!Ui.HasAction("Marktstück 3")&&Ui.MarketPriceView==(2,7.84m,15.94m),"Zwei freie Äpfel");  // ↳ Alte Einzelpreise dürfen nicht mitlaufen.
+        Hit("Zurück zum Handel");yield return 0;yield return 0;decimal cash=V.F.Money;  // ↳ Erst von der Handelskarte aus wird der Versand ausgelöst.
+        Hit("Zum Markt bringen");yield return 0;Must(V.Selling&&V.F.Money==cash,"Erst bei Übergabe bezahlt");  // ↳ Die Abholung bindet die Ware.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();  // ↳ Beendet die gebuchte Fahrt nach dem Laden.
+        Must(!V.Selling&&V.F.Money==cash+15.94m&&V.Stock==6&&V.FreeForSale("apple",2)==0,"Nur die ausgewählte Güte und Menge geliefert");  // ↳ Die vier gesperrten und zwei anderen Äpfel bleiben liegen.
+        GD.Print("OK DORFMARKTPREIS 3D · Zwei Güten, Stück 6, Auswahl 3, nach Sperre 2 Stück für 15,94 € nach Laden, ",controls," Bedienflächen ohne Überlagerung");  // ↳ Belegt den Weg über die Handelskarte.
+    }  // ↳ Ende der Dorfmarktprobe.
     IEnumerable<int> SlipPriceChecks(){  // ↳ Spielt eine Dorfrunde mit zwei Apfelchargen über die tatsächlichen Fenster.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Beginnt mit leerem Lager und unveränderten Haushaltsbudgets.
         foreach(int q in new[]{2,0}){  // ↳ Liefert zwei Güten derselben Ware.
@@ -37,6 +67,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
     IEnumerable<int> FreightChecks(){  // ↳ Definiert FreightChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
         phase="Lieferungen";  // ↳ Setzt phase auf "Lieferungen"
+        foreach(int frame in MarketPriceChecks())yield return frame;  // ↳ Prüft die direkte Marktlieferung vor der Dorfrunde.
         foreach(int frame in SlipPriceChecks())yield return frame;  // ↳ Prüft die geplante Preisrechnung vor dem bisherigen Ablauf.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
         var start=ValleyStore.Encode(V);  // ↳ Initialisiert start mit ValleyStore.Encode(V)

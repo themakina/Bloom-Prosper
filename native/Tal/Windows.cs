@@ -29,6 +29,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(talk!=null){TalkWindow();return;}  // ↳ Führt den Zweig aus, wenn talk!=null
         if(materialSite>0&&V.By(materialSite) is {Kind:"yard"} yard){MaterialWindow(yard);return;}  // ↳ Führt den Zweig aus, wenn materialSite>0&&V.By(materialSite) is…
         if(shopping){StoreWindow();return;}  // ↳ Führt den Zweig aus, wenn shopping
+        if(MarketPriceWindow())return;  // ↳ Zeigt die Einzelpreise anstelle der Verkaufsaktionen.
         if(compareAt!=0&&V.By(compareAt) is {Kind:"stand",Owner:0} focus&&V.FreeForSale(chosen,grade)>0){  // ↳ Nur eine verkaufbare Gruppe für den Gebotsvergleich übernehmen.
             CompareOffers(focus);return;  // ↳ Ruft CompareOffers mit focus auf
         }  // ↳ Ende von Bedingung compareAt!=0&&V.By(compareAt) is…
@@ -185,6 +186,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }  // ↳ Ende von Bedingung !village&&b!=null
             var offer=village?marketQuote:localQuote;  // ↳ Initialisiert offer mit je nach village entweder marketQuote oder localQuote
             if(offer!=null){  // ↳ Führt den Zweig aus, wenn offer!=null
+                if(village)LinkButton(1082,y,119,30,"Details",()=>ExplainMarket(offer),size:16,control:"Marktpreis erklären",advice:"Zeigt die Preisänderungen für jedes Stück dieser Fahrt.");  // ↳ Erklärt nur ein tatsächlich vorliegendes Angebot.
                 T($"{Euro.Show(offer.Price)}",1204,y+14,161,23,Ochre,false,true,true);  // ↳ Ruft T auf
                 T($"{S.People[offer.Buyer].Name}   ·   {Measures.Show(Decimals.From(offer.Metres),Unit.Metre)}   ·   ca. {Math.Ceiling(offer.Minutes)} Min.",954,y+48,410,17,Sub);  // ↳ Ruft T auf
                 Button(953,y+68,415,42,village?"Zum Markt bringen":"Vor Ort verkaufen",()=>{  // ↳ Ruft Button auf

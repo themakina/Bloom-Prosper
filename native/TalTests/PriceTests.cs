@@ -255,6 +255,11 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         decimal opening=quote.History[^1]+neighbour.F.Reports[^1].Delta[farm.Last];  // ↳ Liest den vor der Lieferung festgeschriebenen Eröffnungspreis.
         Check(quote.Supply==farm.Units&&farm.Units>0&&neighbour.Game.Price(farm.Last)<opening,"Nachbarlieferung nach der Eröffnung");  // ↳ Verlangt die echte Menge und eine Wirkung auf den Tageskurs.
         CheckSupply(neighbour,farm.Last);  // ↳ Verhindert einen zweiten Abschlag für dieselbe Lieferung.
+        Stock(neighbour,farm.Last,2);  // ↳ Bietet genau dieselbe Ware nach der Nachbarlieferung an.
+        var sale=neighbour.Offer(neighbour.Market.Id,farm.Last,1,2)!;  // ↳ Verwendet die reguläre Abnahme beider Stücke.
+        var rows=neighbour.MarketParts(sale);  // ↳ Die Nachbarlieferung steckt bereits im regionalen Angebot.
+        Check(rows.Count==2&&rows.All(r=>r.Count(p=>p.Label.StartsWith("Regionales Angebot"))==1)&&  // ↳ Der regionale Einfluss zählt einmal pro Stück.
+            rows.SelectMany(r=>r).Count(p=>p.Label.StartsWith("Menge dieser Fahrt"))==1&&rows.Sum(r=>r.Sum(p=>p.Amount))==sale.Price,"Lieferung und eigene Menge am Dorfmarkt");  // ↳ Nur das zweite Stück erhält den zusätzlichen Mengenabschlag.
         Console.WriteLine("OK REGIONALANGEBOT · Regen und Hagel ohne Ausfall, Trockenheit, Dauerregen, Spätfrost, Markt aus, Nachbarlieferung nach Eröffnung, Vorschau ohne Buchung");  // ↳ Meldet die geprüften Preiswege.
     }  // ↳ Ende der regionalen Preisprobe.
     static void RainCommitments(){  // ↳ Trennt alte Wetterzusagen von neuen Marktpreisen beim Speichern und Auszahlen.
@@ -366,6 +371,29 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         }  // ↳ Ende der beiden Angebotslagen.
         Console.WriteLine("OK GEBOTSRUNDUNG · 3,23 € Etat, 1,08 € im Schnitt, ein Cent Abrundung, 3 × 1,07 € · kein weiterer Mengenabschlag an der Untergrenze");  // ↳ Nennt die unabhängig geprüften Centbeträge.
     }  // ↳ Ende der Rundungsprobe.
+    static void MarketPrices(){  // ↳ Prüft die ausgewählte Güte am Dorfmarkt vor und nach einer Teilsperre.
+        var v=Valley.Create(263);Stock(v,"apple",3,2);  // ↳ Sechs Euro Grundpreis mit fünfunddreißig Prozent Gütezuschlag.
+        var offer=v.Offer(v.Market.Id,"apple",2,3)!;  // ↳ Fordert zunächst den ganzen Vorrat an.
+        var before=ValleyStore.Encode(v);  // ↳ Die Preisprüfung darf keine Ware binden.
+        var rows=v.MarketParts(offer);  // ↳ Vergleicht alle Stücke mit unabhängig berechneten Centwerten.
+        Check(offer.Price==23.52m&&rows.Select(r=>r.Sum(p=>p.Amount)).SequenceEqual([8.10m,7.84m,7.58m]),"Einzelpreise der drei Äpfel");  // ↳ 1000, 968 und 936 Tausendstel des Gütepreises.
+        Check(rows.All(r=>r.Count(p=>p.Label.StartsWith("Güte "))==1)&&rows.SelectMany(r=>r).Count(p=>p.Label.StartsWith("Menge dieser Fahrt"))==2,"Güte und Menge je Stück");  // ↳ Kein doppelter Zuschlag und kein Mengenabschlag beim ersten Stück.
+        var altered=offer with{Price=offer.Price+.01m};  // ↳ Ein Cent Abweichung reicht für eine neue Auswahl.
+        Check(v.MarketParts(altered).Count==0&&!v.Ship(altered).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Preisvorschau ohne Buchung");  // ↳ Verwirft das falsche Angebot ohne Zahlung oder Auftrag.
+        v.F.Options.Market=false;  // ↳ Ändert den Preis bei gleicher Ware, Güte und Menge.
+        var fixedOffer=v.Offer(v.Market.Id,"apple",2,3)!;  // ↳ Ohne Marktbewegungen gilt dreimal derselbe Preis.
+        Check(v.MarketParts(offer).Count==0&&!v.Ship(offer).Ok&&fixedOffer.Price==24.30m&&v.MarketParts(fixedOffer).Select(r=>r.Sum(p=>p.Amount)).SequenceEqual([8.10m,8.10m,8.10m]),"Festpreis statt Mengenabschlag");  // ↳ Das vorige Angebot gilt nicht weiter.
+        v.F.Options.Market=true;  // ↳ Aktiviert wieder die gestaffelten Einzelpreise.
+        Check(v.CommitReview(v.PlanReview(v.S.Lots.First().Id,1)).Ok&&v.MarketParts(offer).Count==0&&!v.Ship(offer).Ok,"Teilsperre entwertet den alten Vorschlag");  // ↳ Ein Stück der gewählten Güte ist nicht mehr frei.
+        var part=v.Offer(v.Market.Id,"apple",2,3)!;  // ↳ Die Anfrage über drei Stück erhält nur zwei freie Stücke.
+        Check(part.Units==2&&part.Price==15.94m&&v.MarketParts(part).Select(r=>r.Sum(p=>p.Amount)).SequenceEqual([8.10m,7.84m]),"Nur freie Stücke erklärt");  // ↳ Kein Preis für das gesperrte dritte Stück.
+        decimal cash=v.F.Money,wallet=v.S.People[part.Buyer].Wallet;  // ↳ Merkt sich beide Konten unmittelbar vor der Zusage.
+        Check(v.Ship(part).Ok&&v.MarketParts(part).Count==0&&v.FreeForSale("apple",2)==0&&v.F.Money==cash,"Reservierung ohne Vorabzahlung");  // ↳ Dieselbe Ladung nicht zweimal erklären oder verkaufen.
+        v=CheckedReload(v,Check);  // ↳ Lädt mit aktiver Reservierung.
+        for(int i=0;i<1000&&v.Selling;i++)v.Advance(1/Valley.ClockRate);  // ↳ Hält direkt nach der Übergabe an.
+        Check(!v.Selling&&v.Stock==1&&v.FreeForSale("apple",2)==0&&v.F.Money==cash+15.94m&&v.S.People[part.Buyer].Wallet==wallet-15.94m,"Abrechnung mit Teilsperre");  // ↳ Gesperrte Ware bleibt unberührt, beide Konten stimmen.
+        Console.WriteLine("OK DORFMARKTPREIS · 8,10 + 7,84 + 7,58 €, Festpreis 24,30 €, nach Teilsperre 15,94 € nach Laden beidseitig gebucht");  // ↳ Kennzeichnet die Gegenprobe im Prüflauf.
+    }  // ↳ Ende der Dorfmarktprobe.
     static void FreightPrices(){  // ↳ Vergleicht zwei unterschiedlich gute Apfelchargen auf derselben Dorfrunde.
         var v=Valley.Create(263);  // ↳ Beginnt vor allen Verkäufen und ohne saisonalen Apfelaufschlag.
         foreach(int q in new[]{2,0}){  // ↳ Erzeugt zwei Chargen zu je drei Stück mit verschiedenen Güten.
@@ -436,6 +464,7 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         }  // ↳ Ende von Schleife über goods
         Check(graded==0&&bundled==0,"Stückpreis bei Güte oder Menge abweichend");  // ↳ Jeder Unterschied zur Stückrechnung ist ein Fehler.
         Archive();RegionalSupply();RainCommitments();  // ↳ Prüft das Angebot und die Abwärtskompatibilität vor den Festpreisen.
+        MarketPrices();  // ↳ Deckt den direkten Verkauf an den Dorfmarkt ab.
         FreightPrices();  // ↳ Vergleicht die Aufschlüsselung mit dem tatsächlich gebuchten Ladeschein.
         StandRounding();  // ↳ Prüft die Centanzeige des Haushaltsgebots.
         OverlappingSupply();  // ↳ Verbindet die Angebotsrechnung mit der Prüfung unveränderter Kassen und Bestände.

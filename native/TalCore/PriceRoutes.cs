@@ -8,6 +8,14 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // die Dorfrunde mit mehreren Stücken DoorRoundParts.
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
+    public IReadOnlyList<IReadOnlyList<PricePart>> MarketParts(Trade expected){  // ↳ Erklärt jede Einheit einer noch möglichen Dorfmarktfahrt.
+        if(expected.Stall!=Market.Id||expected.Request!=0||expected.K==null||  // ↳ Festpreisaufträge und Hofstand folgen eigenen Preiswegen.
+            Offer(Market.Id,expected.K,expected.Q,expected.Units,expected.Staff)!=expected)return [];  // ↳ Prüft freie Ware, Käufer, Weg und Betrag wie vor dem Versand.
+        var pieces=new List<IReadOnlyList<PricePart>>(expected.Units);  // ↳ Das geprüfte Angebot begrenzt die Liste auf eine Ladung.
+        for(int i=0;i<expected.Units;i++)pieces.Add(RouteParts(Game.PriceSteps(expected.K,expected.Q,i).ToList()));  // ↳ Die früheren Stücke dieser Fahrt zählen wie in Game.Value.
+        return pieces;  // ↳ Lässt die Ware und beide Konten unberührt.
+    }  // ↳ Ende der Marktaufschlüsselung.
+
     // Bei Anfragen, Aufträgen und Lieferverträgen rechnet ValleyDirector.RewardFor
     // den Aufschlag des Abnehmers und die Beziehung auf den Marktpreis der Güte. Erst der gerundete Stückpreis wird vervielfacht.
     public IReadOnlyList<PricePart> RewardParts(string k,int n,int grade,string buyer,int relations){  // ↳ Definiert RewardParts mit Rückgabetyp IReadOnlyList<PricePart>
