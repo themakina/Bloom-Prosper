@@ -108,17 +108,41 @@ Mit `dotnet run --project native/TalTests -- --gartenform` im Projektordner die 
 
 ## Prüfung auf GitHub
 
-Der Workflow [Prüfung](.github/workflows/pruefung.yml) läuft bei jedem Pull Request nach `main`, nach jedem Merge und von Hand. Drei reguläre Aufträge laufen parallel. **Linux** prüft das [Abhängigkeitsregister](docs/Hofgarten/ABHAENGIGKEITEN.md), stellt beide NuGet-Paketmengen des Spiels im gesperrten Modus wieder her und bricht bei bekannten Schwachstellen ab mittlerer Schwere ab. Danach laufen die Befehle unter [Register pflegen](#register-pflegen), `dokulinks.py` und `projektstand.py`, der vollständige Kernlauf, die [Vergleiche mit früheren Spielständen und Messdaten](docs/Weitental2/TESTING.md#vergleich-mit-früheren-spielständen-und-messdaten) und die Clientproben ohne Bildausgabe mit allen Hilfezielen wie in `einzelnachweis.sh`. **Windows** holt Godot und die Exportvorlagen mit `native/Tools/godot_holen.py --vorlagen`, baut das Paket mit `Build-Weitental.ps1 -Gezielt`, prüft es mit `check_package.py --compare` und startet das entpackte Spiel mit `Spieltest.ps1` samt Altstand aus [Fixtures](native/TalTests/Fixtures). Nach einem Fehler zeigt der Lauf die Protokolle des Spielstarts. **Vorschau** erstellt die [Browser-Vorschau](vorschau/README.md) mit `vorschau/build.py` samt ihren Proben in Node.js und spielt sie mit der [Browserprüfung](vorschau/README.md#vorschau-im-browser-prüfen) in Chromium. Ändert sich die Zahl der Waren im Fachmarkt, passt dieselbe Änderung die Zahl in `vorschau/tests/flow.mjs` und `vorschau/tests/integration.mjs` an. Auf `main` bricht jeder Befund von `projektstand.py` den Lauf ab, bis auf den fehlenden Tag einer Version, die auf `main` vorbereitet und noch nicht veröffentlicht ist. Er erscheint als Hinweis. Der Workflow schreibt nichts ins Repository, lädt nichts hoch und legt weder Tags noch Releases an.
+Der Workflow [Prüfung](.github/workflows/pruefung.yml) läuft bei jedem Pull Request nach `main`, nach jedem Merge und von Hand. Drei reguläre Aufträge laufen parallel.
 
-**Zeilenansicht** · Der Vorschauauftrag erzeugt zusätzlich den [Quellblick](docs/Entwicklung/Einstieg.md) und öffnet ihn in Chromium mit 1420, 375 und 320 Pixeln Breite. Nach dem [Einrichten des Browsers](vorschau/README.md#vorschau-im-browser-prüfen) genügen im Projektordner `python3 -B native/Tools/quellblick.py` und `node vorschau/browser/quellblick.mjs`.
+- **Linux** prüft das [Abhängigkeitsregister](docs/Hofgarten/ABHAENGIGKEITEN.md), stellt beide NuGet-Paketmengen des Spiels im gesperrten Modus wieder her und bricht bei bekannten Schwachstellen ab mittlerer Schwere ab. Danach laufen die Befehle unter [Register pflegen](#register-pflegen), `dokulinks.py` und `projektstand.py`, der vollständige Kernlauf, die [Vergleiche mit früheren Spielständen und Messdaten](docs/Weitental2/TESTING.md#vergleich-mit-früheren-spielständen-und-messdaten) und die Clientproben ohne Bildausgabe mit allen Hilfezielen wie in `einzelnachweis.sh`.
+- **Windows** holt Godot und die Exportvorlagen mit `native/Tools/godot_holen.py --vorlagen`, baut das Paket mit `Build-Weitental.ps1 -Gezielt`, prüft es mit `check_package.py --compare` und startet das entpackte Spiel mit `Spieltest.ps1` samt Altstand aus [Fixtures](native/TalTests/Fixtures). Nach einem Fehler zeigt der Lauf die Protokolle des Spielstarts.
+- **Quellblick** prüft die lokale Zeilenansicht in Chromium. Die [Befehle für den lokalen Lauf](#quellblick-prüfen) prüfen auch die verwendeten npm-Pakete.
+
+Auf `main` bricht jeder Befund von `projektstand.py` den Lauf ab, bis auf den fehlenden Tag einer Version, die auf `main` vorbereitet und noch nicht veröffentlicht ist. Er erscheint als Hinweis. Der Workflow schreibt nichts ins Repository, lädt nichts hoch und legt weder Tags noch Releases an.
 
 **Grafikmessung** · Bei Pull Requests mit betroffenen Grafikdateien und bei manuellem Start misst ein eigener Auftrag den Schaugarten mit Software-OpenGL bei 836 × 470 Pixeln. Bei einer isolierten Pflanzenänderung misst ein zweiter Auftrag den vorherigen Stand mit derselben Messmethode. Beide prüfen das Licht und sechs Pflanzenprofile. Im aktuellen Garten kommen die Wegfeuchte und sechs Wegprofile hinzu. Die Messung dauert je nach Runner bis zu 90 Minuten. Erhalten bleiben Zahlen, keine Aufnahmen.
 
 Vor dem Zusammenführen müssen alle einschlägigen Aufträge grün sein. Solange der Prüfstand nicht nach dem [Prüflauf nach einer Änderung am Spiel](#prüflauf-nach-einer-änderung-am-spiel) erneuert ist, meldet der Linux-Auftrag „Nachweise veraltet“. Die Läufe ersetzen weder das Protokoll im Repository noch den Start mit Grafikkarte oder die persönliche Abnahme. Ihre Protokolle stehen in GitHub Actions: `gh api repos/themakina/Bloom-Prosper/commits/<sha>/check-runs` nennt die Aufträge, `gh api repos/themakina/Bloom-Prosper/actions/jobs/<id>/logs` liefert das Protokoll.
 
+### Quellblick prüfen
+
+Die [lokale Zeilenansicht](docs/Entwicklung/Einstieg.md) dient der Arbeit am Quellcode. Die Prüfung kontrolliert Suche, Filter und verfügbare Lesehöhe bei 1420, 375 und 320 Pixeln Fensterbreite. Skriptfehler und Zugriffe außerhalb der lokalen Dateien führen zum Abbruch.
+
+Starte im Projektordner mit Python und Node.js aus dem [Abhängigkeitsregister](docs/Hofgarten/ABHAENGIGKEITEN.md).
+
+```bash
+(
+  set -e
+  python3 -B native/Tools/quellblick.py
+  cd native/Tools/Quellblick
+  npm ci --ignore-scripts --no-audit --no-fund
+  npm audit --audit-level=moderate
+  npx playwright install --only-shell chromium
+  node quellblick.mjs
+)
+```
+
+Für einen eigenen lokalen Lauf mit vorhandenem Chromium kannst du `BLOOM_BROWSER` auf dessen ausführbare Datei setzen und den Installationsschritt für Chromium auslassen. In der Prüfpipeline gilt die durch Playwright festgelegte Version.
+
 ## Abhängigkeiten und Versionen ändern
 
-Versionen von Engine, SDK, Paketen, Werkzeugen und Aktionen stehen im [Abhängigkeitsregister](docs/Hofgarten/Abhaengigkeiten.psv). Eine Version ändert sich dort und an allen Stellen, die die Zeile unter „Festlegungen im Repository“ nennt, im selben Commit. Danach `python3 -B native/Tools/abhaengigkeiten.py --schreiben` und `python3 -B native/Tools/abhaengigkeiten.py`, nach einem NuGet-Paketwechsel vorher `--sperrdateien`. Playwright wechselt in `vorschau/browser/package.json`, danach erneuert `npm install --ignore-scripts` dort die Sperrdatei `package-lock.json`. `--online` vergleicht mit den offiziellen Quellen. Eine neue Abhängigkeit braucht einen belegten Nutzen und eine eigene Zeile, Vorabversionen sind ausgeschlossen. Bringt der Wechsel Spielcode mit, folgt ein eigener Prüflauf.
+Versionen von Engine, SDK, Paketen, Werkzeugen und Aktionen stehen im [Abhängigkeitsregister](docs/Hofgarten/Abhaengigkeiten.psv). Eine Version ändert sich dort und an allen Stellen, die die Zeile unter „Festlegungen im Repository“ nennt, im selben Commit. Danach `python3 -B native/Tools/abhaengigkeiten.py --schreiben` und `python3 -B native/Tools/abhaengigkeiten.py`, nach einem NuGet-Paketwechsel vorher `--sperrdateien`. Bei einem Playwright-Wechsel ändere die Version in `native/Tools/Quellblick/package.json`. Aktualisiere dort mit `npm install --ignore-scripts` die Sperrdatei `package-lock.json` und wiederhole die [Quellblick-Prüfung](#quellblick-prüfen). `--online` vergleicht mit den offiziellen Quellen. Eine neue Abhängigkeit braucht einen belegten Nutzen und eine eigene Zeile, Vorabversionen sind ausgeschlossen. Bringt der Wechsel Spielcode mit, folgt ein eigener Prüflauf.
 
 ### Ergeben zwei .NET-Laufzeiten denselben Spielstand?
 
