@@ -1,10 +1,14 @@
-"""Blender 4.5 LTS. Create the editable cages and the offline runtime mesh library.
+"""Blender 5.3.1. Bearbeitbare Pflanzenformen und die Formbibliothek des Spiels erzeugen.
 
-blender --background --factory-startup --python-exit-code 1 --python native/Tools/Blender/pflanzen.py
-Coordinates in the fruit cages use Z up. Leaf cages use X across, Y along
-the petiole and Z for folds. The game's individual leaf frame bends that
-rest pose without changing the hinge, UV, age or the plant's water balance.
-"""  # ↳ Ergänzt den aktuellen Ausdruck um """
+Für eine isolierte Probe einen neuen Ordner angeben:
+blender --background --factory-startup --python-exit-code 1 --python native/Tools/Blender/pflanzen.py -- --ausgabe ../Formprobe
+
+Ohne Ziel wird wie bisher die Bibliothek im Projekt geschrieben. Eine bestehende
+Vorlage wird dort nur mit --save-cages ersetzt. Die Früchte wachsen entlang der
+Z-Achse. Bei Blättern verläuft die Breite entlang X, der Stiel entlang Y und
+die Faltung entlang Z. Das Spiel biegt die Blätter um ihr jeweiliges Gelenk.
+"""  # ↳ Beschreibt die getrennte Probe und den bisherigen Projektaufruf.
+from argparse import ArgumentParser  # ↳ Erkennt Tippfehler im Ausgabeparameter vor dem Schreiben.
 from io import BytesIO  # ↳ Bindet io import BytesIO ein.
 from math import atan2, cos, sin, tau, pi, sqrt  # ↳ Bindet math import atan2, cos, sin, tau, pi, sqrt ein.
 from pathlib import Path  # ↳ Bindet pathlib import Path ein.
@@ -15,6 +19,10 @@ import bpy  # ↳ Bindet bpy ein.
 import bmesh  # ↳ Bindet bmesh ein.
 
 HERE = Path(__file__).resolve().parent  # ↳ Setzt HERE auf Path(__file__).resolve().parent
+parser = ArgumentParser(allow_abbrev=False)  # ↳ Wertet nur die Skriptargumente hinter dem Blender-Trenner aus.
+parser.add_argument('--ausgabe', type=Path, help='Beide Dateien in einem neuen Ordner erzeugen.')  # ↳ Legt ein gemeinsames Ziel für die Probe fest.
+parser.add_argument('--save-cages', action='store_true', help='Vorhandene Projektvorlage ersetzen.')  # ↳ Erhält die bisherige ausdrückliche Freigabe.
+args = parser.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])  # ↳ Lässt die Optionen des Blender-Prozesses unberührt.
 bpy.ops.wm.read_factory_settings(use_empty=True)  # ↳ Ruft bpy.ops.wm.read_factory_settings auf.
 context = bpy.context  # ↳ Setzt context auf bpy.context
 scene = context.scene  # ↳ Setzt scene auf context.scene
@@ -216,9 +224,16 @@ for plant in range(3):  # ↳ Steuert die Schleife mit plant in range(3)
     for form in range(4):  # ↳ Steuert die Schleife mit form in range(4)
         leaf(plant,form)  # ↳ Ruft leaf auf.
 
-output = HERE.parent.parent/'Tal'/'Art'/'Gartenformen.bpm'  # ↳ Setzt output auf HERE.parent.parent/'Tal'/'Art'/'Ga…
-output.write_bytes(result.getvalue())  # ↳ Ruft output.write_bytes auf.
-if not (HERE/'Gartenformen.blend').exists() or '--save-cages' in sys.argv:  # ↳ Prüft die Bedingung not (HERE/'Gartenformen.blend').exists() or…
-    context.preferences.filepaths.save_version = 0  # ↳ Setzt context.preferences.filepaths.save_version auf 0
-    bpy.ops.wm.save_as_mainfile(filepath=str(HERE/'Gartenformen.blend'),compress=True)  # ↳ Ruft bpy.ops.wm.save_as_mainfile auf.
+if args.ausgabe is not None:  # ↳ Trennt einen Probelauf vollständig vom Projektbestand.
+    folder = args.ausgabe.resolve()  # ↳ Bindet relative Pfade an das Arbeitsverzeichnis des Aufrufs.
+    folder.mkdir(parents=True, exist_ok=False)  # ↳ Bricht bei einem bereits vorhandenen Ziel vor dem ersten Schreibzugriff ab.
+    output = folder / 'Gartenformen.bpm'  # ↳ Gibt die Bibliothek für die Spielprobe aus.
+    cages = folder / 'Gartenformen.blend'  # ↳ Speichert die bearbeitbare Vorlage daneben.
+else:  # ↳ Behält für bestehende Aufrufe beide bisherigen Projektpfade bei.
+    output = HERE.parent.parent / 'Tal' / 'Art' / 'Gartenformen.bpm'  # ↳ Wählt die im Spiel eingebettete Bibliothek.
+    cages = HERE / 'Gartenformen.blend'  # ↳ Verwendet die Vorlage neben dem Skript.
+output.write_bytes(result.getvalue())  # ↳ Schreibt beide Detailstufen der erzeugten Formen.
+if not cages.exists() or args.save_cages:  # ↳ Schützt bearbeitete Vorlagen vor unbeabsichtigtem Ersetzen.
+    context.preferences.filepaths.save_version = 0  # ↳ Verhindert zusätzliche Sicherungsdateien der neu erzeugten Vorlage.
+    bpy.ops.wm.save_as_mainfile(filepath=str(cages), compress=True)  # ↳ Speichert die bearbeitbaren Formen am gewählten Ziel.
 print('BP BOTANIK',bpy.app.version_string,len(specimens),len(result.getvalue()))  # ↳ Gibt 'BP… aus.
