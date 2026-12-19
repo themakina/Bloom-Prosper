@@ -8,6 +8,10 @@
 
 **In Entwicklung auf main** · Die veröffentlichte Windows-Version 1.3.0.0 bleibt unverändert.
 
+Der Fachmarkt führt jetzt auch Gießbrause, Baumsäge, Grabegabel, Rundsichel, Bestäubungspinsel, Gärtnermesser und Pflegepinzette. Im [Hofatlas](docs/Weitental2/SPIELTIPPS.md#welche-sorten-kann-ich-anbauen) führt eine Sorte direkt zur passenden Pflanze. Das Pflanzenbuch erhält 108 neue Einträge. 148 Saatgutnamen und 76 weitere Karten ergänzen die Suche neben den sieben Werkzeugen. 58 Saatgutkarten führen zur Grundkultur im Fachmarkt. Der Hofatlas zeigt Bodenfeuchte, Bodentemperatur und Freilandregen.
+
+Bei Zeitlimit, Dienstfehler oder ungültiger Modellantwort bleiben die bereits ausgeführte Tagesnachfrage und die Anbauentscheidung des Nachbarhofs auch nach dem Laden abgeschlossen.
+
 Der neue Benchmark für Bloom Intelligence prüft das gespeicherte Profil mit sechs lokalen Testfragen. Er empfiehlt ein Profil nur bei sechs gültigen Antworten unter je 1,4 Sekunden. Der Sitzplatzauftrag erklärt den Wunsch nach Abendlicht genauer.
 
 Dorfanfragen behalten Preis und Grundlage ab Ausgabe oder Laden. Beim Speichern und Laden kann eine Beetarbeit nicht gleichzeitig dir und einer angestellten Person gehören. Verschiedene Arbeiten am selben Hühnerstall bleiben möglich.

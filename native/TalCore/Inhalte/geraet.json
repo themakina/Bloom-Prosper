@@ -101,6 +101,48 @@
         "kw": 40,
         "price": 7800
       }
+    },
+    {
+      "id": "geraet.futter",
+      "name": "Geflügelfutterautomat",
+      "section": "Hühnerstall",
+      "links": [
+        "tier.huhn"
+      ],
+      "source": "handelgeraetfutter",
+      "description": "Vorratsbehälter mit nachrutschendem Futter. Trockene Aufstellung und regelmäßige Reinigung bleiben nötig."
+    },
+    {
+      "id": "geraet.traenke",
+      "name": "Geflügeltränke",
+      "section": "Hühnerstall",
+      "links": [
+        "tier.huhn",
+        "netz.trog"
+      ],
+      "source": "handelgeraettraenke",
+      "description": "Ein Vorrat hält die Tränkrinne gefüllt. Wasserstand und Sauberkeit müssen getrennt kontrolliert werden."
+    },
+    {
+      "id": "geraet.schlamm",
+      "name": "Teichschlammsauger",
+      "section": "Teichpflege",
+      "links": [
+        "werk.kescher"
+      ],
+      "source": "handelgeraetschlamm",
+      "description": "Entfernt Ablagerungen am Grund. Beim abschnittsweisen Arbeiten bleiben Rückzugsräume im Teich erhalten."
+    },
+    {
+      "id": "geraet.presse",
+      "name": "Obstpresse mit Korb",
+      "section": "Verarbeitung",
+      "links": [
+        "bau.presse",
+        "pack.saft"
+      ],
+      "source": "handelgeraetpresse",
+      "description": "Zerkleinertes Obst kommt in den Presskorb. Saft und Trester verlassen die Presse auf getrennten Wegen."
     }
   ]
 }

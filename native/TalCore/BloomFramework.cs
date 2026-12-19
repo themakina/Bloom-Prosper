@@ -130,6 +130,7 @@ public sealed class BloomTicket  // ↳ Definiert die Klasse BloomTicket
 {  // ↳ Beginn von BloomTicket
     internal readonly BloomHub Owner;  // ↳ Legt Owner vom Typ BloomHub an
     internal readonly string Seal;  // ↳ Legt Seal vom Typ string an
+    internal bool DailyReview;  // ↳ Nur die tatsächlich ausgegebene Tagesrückfrage darf einen Kernentscheid abschließen
     internal bool Consumed;  // ↳ Legt Consumed vom Typ bool an
     internal ReplyKind Source=ReplyKind.Native;  // ↳ Initialisiert Source mit ReplyKind.Native
     internal string Proposal;  // ↳ Legt Proposal vom Typ string an

@@ -74,6 +74,10 @@ Vor jedem Dienststart den Dateicache älterer Modelldateien leeren, sonst zählt
 
 Die Probe spielt zehn Klicks mit einem kontrollierten Dienst durch. Nach einer ungültigen oder verspäteten Antwort entsteht kein Auftrag. Eine gültige Wahl markiert nur einen Vorschlag. Bei ausbleibender Antwort zeichnet das Spiel fünf Bilder während der Zeitgrenze. Danach lässt sich die Wassermenge manuell ändern und das Fenster ohne Buchung schließen. Die beobachteten Bildzeiten gelten ausschließlich für diese Softwaregrafik. Ein echtes Modell wurde dabei nicht geladen.
 
+## Tagesentscheidung nach einem Ausfall
+
+Unter paralleler Last erreichte eine Rückfrage das Zeitlimit. Nach dem Laden kam dieselbe Tagesfrage erneut. Der [Folgetest](../Weitental2/Tests31/Sortiment-Linux.txt) stellt Zeitlimit, Dienstausfall und ungültige Auswahl für Nachfrage und Nachbarplan nach. Ein gültiger Tagesauftrag schließt die schon gebuchte Kernentscheidung mit der vorhandenen Markierung ab. Ein anderer Hof, die Vorschau oder eine überholte Anfrage dürfen das nicht. Die Steuerung von Ausflügen bleibt davon getrennt.
+
 ## Benchmark im Gerätefenster
 
 **In Entwicklung** · In **Esc → Bloom Intelligence → Lokales Modell** den laufenden lokalen Dienst einstellen, Anfragen erlauben, **Geräteprofil speichern** und **Benchmark starten**. Die Option **Test abbrechen** beendet die Probe. Beim Profilwechsel, Tabwechsel oder Schließen verfällt das Ergebnis. Weder Modell noch Spielregeln werden automatisch gewechselt.
@@ -81,6 +85,21 @@ Die Probe spielt zehn Klicks mit einem kontrollierten Dienst durch. Nach einer u
 Zweimal laufen Pflanzenrat, Sitzplatz und Morgenrunde mit festen Beispielen. Das Spiel überträgt keine Daten aus dem geöffneten Hof. Es prüft die Last vor jeder Anfrage und verwendet die gemeinsame Warteschlange ohne den Antwortspeicher des Spiels. Ein serverseitiger Zwischenspeicher ist möglich. Gemessen wird bis zum Abholen im Spielbild. Für sechs gültige Antworten unter jeweils 1.400 ms empfiehlt das Spiel das getestete Profil. Sonst zeigt es eine Alternative oder den konkreten Sperrgrund. Ungültige Antworten werden getrennt gezählt. Pro Versuch gelten höchstens sechs Sekunden, bei kleinerem Profilwert dessen Frist. Die Messung im Menü ersetzt weder den Vergleich aller installierten Modelle noch einen Dauertest bei laufender Simulation.
 
 Der Test mit `--geraeteprobe` prüft 1.399, 1.400 und 1.401 ms. Für die echte Fensterprobe zusätzlich zu `--tal-check --tal-modell=8091:gemma-4-e2b-it` den Schalter `--tal-geraeteprobe` angeben. Die [Ergebnisse](../Weitental2/Tests31/Geraeteprofil-Linux.txt) trennen den kontrollierten Test von der CPU-Messung mit dem unten beschriebenen Server unter Linux. Werte unter paralleler Testlast sind keine Prognose für einen anderen Rechner.
+
+### Vergleich mit laufender Vorschau
+
+[Spielcode a7476e1a](https://github.com/themakina/Bloom-Prosper/commit/a7476e1a87478987e935c8e19fb05dc1cd3c28a7cbe36c0f07bce50f84d3a59c) · Linux, CPU, Gemma 4 E2B im unten beschriebenen kleinen Profil auf Port 8091. Parallel lief die Chromium-Probe mit Softwaregrafik. Beim Gerätebenchmark blieb keine der sechs Antworten unter der Frist von 1,4 Sekunden. Die Empfehlung war daher die klassische Auswahl oder ein kleineres Modell. Die acht regulären Anfragen im Spiel hatten eigene Fristen. Die Tagesnachfrage fiel einmal auf die klassische Entscheidung zurück. Im getrennten Kernlauf mit längeren Fristen waren alle 28 Antworten formal gültig und die vier fachlichen Referenzentscheidungen korrekt. Die übrigen Antworten haben keinen allgemeinen Richtigkeitsnachweis. Die Ergebnisse sind keine Messung auf einem Windows-Laptop.
+
+Ausgaben von `--tal-modell=8091:gemma-4-e2b-it --tal-geraeteprobe` zusammen mit `--tal-check` und dem separaten Kernlauf `--real-model gemma-4-e2b-it 8091 1` ohne Eingaben und Antworttexte.
+
+```text
+OK GERÄTEFENSTER · 0 von 6 rechtzeitig · max. 3496 ms · Kleineres Modell oder klassische Auswahl empfohlen
+OK ECHTMODELL 3D · gemma-4-e2b-it · Port 8091 · Geräteprofil im Fenster gespeichert und zurückgenommen · Jetzt möglich · 8028 MiB Arbeitsspeicher frei · Spiel nutzt 0 % des Prozessors · 8 Anfragen aus den Spielfenstern, 7 vom Modell beantwortet, 0 anders als die Kernregel, 1 Rückfall (Tagesentscheid: Tagesnachfrage) · zwei Tagesentscheide in 114.5 s neben dem laufenden Spiel · Vergleiche und Gespräch Median 3.7 s, Maximum 4.6 s · Beetprognose water, Verkaufstour 46,66 € nach Laden, Aussprache prove · Kasse, Lager, Protokoll und Spielstand stimmen
+ECHTMODELL REFERENZEN · Volllauf · 4 von 4 fachlich richtig · 0 wegen Zeitlimit offen · 0 Zeitlimits insgesamt
+OK ECHTMODELL MATRIX · gemma-4-e2b-it · 14 Szenarien je zweimal im Volllauf · 28 von 28 Antworten gültig, 0 Zeitlimit, 28 von 28 einzeilig, höchstens 37 Zeichen · 8 weichen von der Kernregel ab · 16 von 16 Präferenzen plausibel, 0 abweichend · 14 von 14 bei kleinstem Budget gleich · Median 2.4 s, Maximum 8.8 s · Kontext höchstens 414 Byte, im kleinsten Budget 414 Byte · jede Wahl geprüft, gebucht und geladen
+OK ECHTMODELL RÜCKFALL · gemma-4-e2b-it · abgeschaltet, CPU- und RAM-Grenze, kein Dienst am Port, Zeitlimit 1 s, Abbruch nach 0,3 s · Kernvorschlag bleibt, Spielstand bytegleich · danach 3 Höfe gleichzeitig, 3 Antworten in 4.5 s, nie mehr als ein Aufruf
+OK ECHTMODELL TAGESLAUF · gemma-4-e2b-it · 1 Tage · 3 Rückfragen, 2 bestätigt, 1 geändert, 0 Rückfall · Lieferungen der Nachbarbetriebe 0 · Verkäufe zur Tagesnachfrage 1 für 27,00 € · jeden Abend gespeichert und geladen · 13 s Modellzeit, Median 3.5 s
+```
 
 ### Wie wird fachliche Richtigkeit geprüft?
 

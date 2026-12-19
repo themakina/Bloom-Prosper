@@ -35,7 +35,7 @@ labor.boden · Bodenkunde · Katalogisiert
 
 Zwei vergleichbare Böden nach gleichem Niederschlag messen und den Gießbedarf ableiten.
 
-**Siehe auch** [Bodenfeuchtemesser](werk.md#werk.messer) · [Reifkompost](mittel.md#mittel.kompost) · [Mineralischer Mehrnährstoffdünger](mittel.md#mittel.mineral) · [Regenwürmer](wild.md#wild.wurm)
+**Siehe auch** [Bodenfeuchtemesser](werk.md#werk.messer) · [Reifkompost](mittel.md#mittel.kompost) · [Mineralischer Mehrnährstoffdünger](mittel.md#mittel.mineral) · [Gartenkalk](mittel.md#mittel.kalk) · [Bentonit](mittel.md#mittel.bentonit) · [Feine Gießbrause](werk.md#werk.brause) · [Boden-pH-Test](werk.md#werk.bodentest) · [Bodenthermometer](werk.md#werk.thermometer) · [Regenwürmer](wild.md#wild.wurm)
 
 **Belege** [spiel](Quellen.md#spiel)
 
@@ -101,7 +101,7 @@ labor.wasser · Wassertechnik · Katalogisiert
 
 Anfang und Ende eines Strangs vergleichen und unversorgte Reihen erkennen.
 
-**Siehe auch** [Tropfschlauch](netz.md#netz.tropf)
+**Siehe auch** [Tropfschlauch](netz.md#netz.tropf) · [Regenmesser](werk.md#werk.regen)
 
 **Belege** [spiel](Quellen.md#spiel)
 

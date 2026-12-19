@@ -67,7 +67,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(!paid&&deliverySite==0&&!App.Act(V.SaveBasket(shoppingList)))return;  // ↳ Beendet den Aufruf, falls !paid&&deliverySite==0&&!App.Act(V…
             shopping=false;BeginVisit();cartTarget=deliverySite;tourPhase=false;guideTour=false;EnterHall(product,deliverySite);  // ↳ Setzt shopping auf false
         },size:16,advice:deliverySite==0?"Merkt deine Liste und zeigt das Regal in der Welt. Nimmt nichts aus dem Regal.":"Sieh dir das Regal zu deinem Bauprojekt an.");  // ↳ Ende von anonyme Funktion
-        LinkButton(1189,85,191,42,"Handel & Vorräte",()=>shopping=false,size:16);  // ↳ Ruft LinkButton auf
+        LinkButton(1189,85,191,42,"Handel & Vorräte",()=>{  // ↳ Wechselt vom Fachmarkt in den Handel.
+            atlasDraft=true;shopping=false;  // ↳ Hält den offenen Entwurf für einen direkten Weg über den Hofatlas bereit.
+        },size:16);  // ↳ Ende des Rückwegs in den Handel.
         if(supplyBoard){  // ↳ Führt den Zweig aus, wenn supplyBoard
             SupplyBoardView();  // ↳ Ruft SupplyBoardView auf
             // BP-065.22 · Pre-orders take the place of the basket here. A paid order is collected first.

@@ -71,3 +71,69 @@ Gemischte Ladung bis zur Haustür. Nachfrage, Kaufkraft, Entfernung und Traglast
 **Siehe auch** [Landhaus](bau.md#bau.hut) · [Geräteschuppen](bau.md#bau.shed) · [Emil](firma.md#firma.inn) · [Johann](firma.md#firma.mill) · [Mila](firma.md#firma.cafe) · [Lotte](firma.md#firma.market) · [Kühlzelle](modul.md#modul.kalt)
 
 **Belege** [spiel](Quellen.md#spiel) · Route · Transport · native/TalTests/LogisticsTests.cs · Dorfrunde
+
+<a id="dienst.haecksler"></a>
+## Holzhäcksler mieten
+
+dienst.haecksler · Mietgeräte · Katalogisiert
+
+Geeigneter Gehölzschnitt lässt sich zu Häcksel verarbeiten. Aststärke und Mietdauer begrenzen die Auswahl.
+
+**Siehe auch** [Holzhäcksel](mittel.md#mittel.mulch)
+
+**Belege** [handeldiensthaecksler](Quellen.md#handeldiensthaecksler)
+
+<a id="dienst.erdbohrer"></a>
+## Erdbohrer mieten
+
+dienst.erdbohrer · Mietgeräte · Katalogisiert
+
+Ein Erdbohrer erleichtert gleichartige Pfostenlöcher. Boden, Steine und Leitungsverlauf vor der Arbeit klären.
+
+**Siehe auch** [Holzzaun](dekor.md#dekor.fence)
+
+**Belege** [handeldiensterdbohrer](Quellen.md#handeldiensterdbohrer)
+
+<a id="dienst.ruettel"></a>
+## Rüttelplatte mieten
+
+dienst.ruettel · Mietgeräte · Katalogisiert
+
+Verdichtet den mineralischen Unterbau von Wegen. Auf Kulturflächen wäre diese Verdichtung unerwünscht.
+
+**Siehe auch** [Kiesweg](netz.md#netz.path)
+
+**Belege** [handeldienstruettel](Quellen.md#handeldienstruettel)
+
+<a id="dienst.soden"></a>
+## Sodenschneider mieten
+
+dienst.soden · Mietgeräte · Katalogisiert
+
+Schält die Grasnarbe in Streifen ab. Wiederverwendbare Soden brauchen bald eine neue, feuchte Auflagefläche.
+
+**Siehe auch** [Rasennachsaat](saat.md#saat.nachsaat)
+
+**Belege** [handeldienstsoden](Quellen.md#handeldienstsoden)
+
+<a id="dienst.anhaenger"></a>
+## Planenanhänger mieten
+
+dienst.anhaenger · Mietgeräte · Katalogisiert
+
+Ein gedeckter Anhänger schützt Ladung vor Regen. Nutzlast, Zugfahrzeug und Rückgabezeit bestimmen die Tour.
+
+**Siehe auch** [Laderampe](modul.md#modul.rampe)
+
+**Belege** [handeldienstanhaenger](Quellen.md#handeldienstanhaenger)
+
+<a id="dienst.tauchpumpe"></a>
+## Tauchpumpe mieten
+
+dienst.tauchpumpe · Mietgeräte · Katalogisiert
+
+Fördert angesammeltes Wasser. Schmutzanteil und Förderhöhe begrenzen den Durchsatz.
+
+**Siehe auch** [Versickerungsschacht](netz.md#netz.schacht)
+
+**Belege** [handeldiensttauchpumpe](Quellen.md#handeldiensttauchpumpe)

@@ -26,7 +26,7 @@ Zulauf, Entnahme und Überlauf in Litern bilanzieren.
 
 label = Faltspeicher · grams = 6000 · millilitres = 9800 · price = 29 · shelf = 8 · refill = 2 · use = Dichte Innenhülle und Anschlüsse des Regenbehälters.
 
-**Siehe auch** [Siebfilter](netz.md#netz.filter) · [Traufrinne](modul.md#modul.trauf) · [Subtropische Insel](region.md#region.insel)
+**Siehe auch** [Siebfilter](netz.md#netz.filter) · [Traufrinne](modul.md#modul.trauf) · [Regensammler](netz.md#netz.sammler) · [Regenfasspumpe](netz.md#netz.fasspumpe) · [Subtropische Insel](region.md#region.insel)
 
 **Belege** [spiel](Quellen.md#spiel) · Baustelle · Faltspeicher
 
@@ -48,7 +48,7 @@ netz.tropf · Bewässerung · Katalogisiert
 
 Abstand der Auslässe und Länge bestimmen Bedarf und benetzte Reihen.
 
-**Siehe auch** [Zonenventil](netz.md#netz.ventil) · [Folientunnel](bau.md#bau.folie) · [Verteilgleichmäßigkeit](labor.md#labor.wasser) · [Siebfilter](netz.md#netz.filter) · [Mediterrane Terrassen](region.md#region.sued) · [Terrassengarten](stil.md#stil.terrasse)
+**Siehe auch** [Zonenventil](netz.md#netz.ventil) · [Folientunnel](bau.md#bau.folie) · [Verteilgleichmäßigkeit](labor.md#labor.wasser) · [Siebfilter](netz.md#netz.filter) · [Wasserverteiler](netz.md#netz.verteiler) · [Bewässerungssack](netz.md#netz.baumsack) · [Mediterrane Terrassen](region.md#region.sued) · [Terrassengarten](stil.md#stil.terrasse)
 
 **Belege** [spiel](Quellen.md#spiel)
 
@@ -61,7 +61,7 @@ Nur aus verfügbarer Versorgung zuteilen. Auch manuell schaltbar.
 
 label = Ventilsatz · grams = 1300 · millilitres = 1500 · price = 12 · shelf = 16 · refill = 5 · use = Absperrung mit Anschlüssen für Küche oder Regenstation.
 
-**Siehe auch** [Bodenfühler](netz.md#netz.fuehler) · [Feuchtegeführte Bewässerung](labor.md#labor.regel) · [Tropfschlauch](netz.md#netz.tropf) · [Verbrauchszähler](netz.md#netz.zaehler) · [Weidetränke](netz.md#netz.trog)
+**Siehe auch** [Bodenfühler](netz.md#netz.fuehler) · [Feuchtegeführte Bewässerung](labor.md#labor.regel) · [Tropfschlauch](netz.md#netz.tropf) · [Verbrauchszähler](netz.md#netz.zaehler) · [Weidetränke](netz.md#netz.trog) · [Wasserverteiler](netz.md#netz.verteiler)
 
 **Belege** [spiel](Quellen.md#spiel) · Baustelle · Ventilsatz
 
@@ -72,7 +72,7 @@ netz.fuehler · Messung · Katalogisiert
 
 Messwert mit Standort und Zeitpunkt. Kein Ersatz für Wasserzufuhr.
 
-**Siehe auch** [Verbrauchszähler](netz.md#netz.zaehler) · [Feuchtegeführte Bewässerung](labor.md#labor.regel) · [Lüftungsflügel](modul.md#modul.luft) · [Zonenventil](netz.md#netz.ventil) · [Blütenfrost](schaden.md#schaden.frost)
+**Siehe auch** [Verbrauchszähler](netz.md#netz.zaehler) · [Feuchtegeführte Bewässerung](labor.md#labor.regel) · [Lüftungsflügel](modul.md#modul.luft) · [Anzuchtheizmatte](modul.md#modul.heizmatte) · [Zonenventil](netz.md#netz.ventil) · [Blütenfrost](schaden.md#schaden.frost)
 
 **Belege** [spiel](Quellen.md#spiel)
 
@@ -94,7 +94,7 @@ netz.trog · Tierhaltung · Katalogisiert
 
 Verfügbares Wasser und Nachfüllrate begrenzen die Versorgung.
 
-**Siehe auch** [Zonenventil](netz.md#netz.ventil) · [Offenstall](bau.md#bau.weidestall)
+**Siehe auch** [Zonenventil](netz.md#netz.ventil) · [Offenstall](bau.md#bau.weidestall) · [Geflügeltränke](geraet.md#geraet.traenke)
 
 **Belege** [spiel](Quellen.md#spiel)
 
@@ -127,9 +127,97 @@ netz.akku · Strom · Katalogisiert
 
 Speicherinhalt in kWh getrennt von Ladeleistung in kW verwalten.
 
-**Siehe auch** [Ladepunkt](netz.md#netz.ladung) · [Kühlhaus](bau.md#bau.kuehl) · [Eigenverbrauch](labor.md#labor.strom) · [Wechselrichter](netz.md#netz.richter)
+**Siehe auch** [Ladepunkt](netz.md#netz.ladung) · [Kühlhaus](bau.md#bau.kuehl) · [Eigenverbrauch](labor.md#labor.strom) · [Wechselrichter](netz.md#netz.richter) · [Regenfasspumpe](netz.md#netz.fasspumpe)
 
 **Belege** [spiel](Quellen.md#spiel)
+
+<a id="netz.sammler"></a>
+## Regensammler
+
+netz.sammler · Regenwasser · Katalogisiert
+
+Ein Abzweig am Fallrohr leitet Dachwasser in einen Behälter. Für volle Speicher muss ein Überlauf frei bleiben.
+
+**Siehe auch** [Traufrinne](modul.md#modul.trauf) · [Regenzisterne](netz.md#netz.speicher)
+
+**Belege** [handelnetzsammler](Quellen.md#handelnetzsammler)
+
+<a id="netz.fasspumpe"></a>
+## Regenfasspumpe
+
+netz.fasspumpe · Regenwasser · Katalogisiert
+
+Eine kleine Pumpe fördert Wasser aus dem Fass. Förderhöhe und Druck am Schlauch bestimmen, welche Verbraucher versorgt werden können.
+
+**Siehe auch** [Regenzisterne](netz.md#netz.speicher) · [Batteriespeicher](netz.md#netz.akku)
+
+**Belege** [handelnetzfasspumpe](Quellen.md#handelnetzfasspumpe)
+
+<a id="netz.sickerrohr"></a>
+## Dränrohr
+
+netz.sickerrohr · Entwässerung · Katalogisiert
+
+Öffnungen im Rohr nehmen Sickerwasser auf. Ohne geeigneten Ablauf lässt sich Staunässe damit allein nicht beheben.
+
+**Siehe auch** [Versickerungsschacht](netz.md#netz.schacht)
+
+**Belege** [handelnetzsickerrohr](Quellen.md#handelnetzsickerrohr)
+
+<a id="netz.schacht"></a>
+## Versickerungsschacht
+
+netz.schacht · Entwässerung · Katalogisiert
+
+Ein unterirdischer Hohlraum nimmt Zufluss vorübergehend auf. Bodeneignung, Grundwasserabstand und örtliche Vorgaben begrenzen den Einsatz.
+
+**Siehe auch** [Dränrohr](netz.md#netz.sickerrohr) · [Tauchpumpe mieten](dienst.md#dienst.tauchpumpe)
+
+**Belege** [handelnetzschacht](Quellen.md#handelnetzschacht)
+
+<a id="netz.teichluft"></a>
+## Teichbelüfter
+
+netz.teichluft · Teichtechnik · Katalogisiert
+
+Luftblasen bewegen das Wasser und fördern den Gasaustausch. Die Pumpe benötigt eine Stromversorgung.
+
+**Siehe auch** [Europäischer Laubfrosch](wild.md#wild.frosch) · [Eisfreihalter](netz.md#netz.eisfrei) · [Teichvlies](stoff.md#stoff.teichvlies) · [Teichkescher](werk.md#werk.kescher)
+
+**Belege** [handelnetzteichluft](Quellen.md#handelnetzteichluft)
+
+<a id="netz.eisfrei"></a>
+## Eisfreihalter
+
+netz.eisfrei · Teichtechnik · Katalogisiert
+
+Eine örtlich offene Stelle ermöglicht im Winter Gasaustausch. Der übrige Teich kann gefroren bleiben.
+
+**Siehe auch** [Teichbelüfter](netz.md#netz.teichluft)
+
+**Belege** [handelnetzeisfrei](Quellen.md#handelnetzeisfrei)
+
+<a id="netz.verteiler"></a>
+## Wasserverteiler
+
+netz.verteiler · Bewässerung · Katalogisiert
+
+Versorgt mehrere Bewässerungsbereiche nacheinander. Durchfluss und Mindestdruck je Strang prüfen.
+
+**Siehe auch** [Zonenventil](netz.md#netz.ventil) · [Tropfschlauch](netz.md#netz.tropf)
+
+**Belege** [handelnetzverteiler](Quellen.md#handelnetzverteiler)
+
+<a id="netz.baumsack"></a>
+## Bewässerungssack
+
+netz.baumsack · Baumpflege · Katalogisiert
+
+Gibt Wasser über kleine Öffnungen am Stammfuß ab. Bei größeren Bäumen auch den äußeren Wurzelbereich berücksichtigen.
+
+**Siehe auch** [Apfel](flora.md#fl-004) · [Tropfschlauch](netz.md#netz.tropf)
+
+**Belege** [handelnetzbaumsack](Quellen.md#handelnetzbaumsack)
 
 <a id="netz.well"></a>
 ## Brunnen
@@ -157,6 +245,8 @@ Schaltet sich bei Dämmerung ein. Die Gemeinde betreibt die Beleuchtung unabhän
 netz.path · Planbar · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
 2,45 statt 1,50 m/s. Auch die Wegwahl berücksichtigt den Belag. Grundpreis 1,00 €
+
+**Siehe auch** [Rüttelplatte mieten](dienst.md#dienst.ruettel) · [Rasengitterplatte](stoff.md#stoff.rasengitter) · [Fugenkratzer](werk.md#werk.fuge)
 
 **Belege** [spiel](Quellen.md#spiel) · WorldView · path
 

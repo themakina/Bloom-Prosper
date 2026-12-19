@@ -51,8 +51,11 @@ public sealed class MarketHall  // ↳ Definiert die Klasse MarketHall
     internal Cell At(int slot)=>World(slot%Width+36,slot/Width+LimitZ);  // ↳ At liefert World(slot%Width+36,slot/Width+LimitZ)
     internal bool Free(Cell p)=>Contains(p)&&free[Index(p)];  // ↳ Free liefert Contains(p)&&free[Index(p)]
 
-    // The shipped coordinates are part of saved routes. Extend behind the
-    // existing rows even if a new key would sort before a historic seed bag.
+    // Die ersten 187 Waren belegen die bisherigen Regalorte. Hinter dem Granatapfel
+    // bleiben neun Plätze für gespeicherte Wege frei. Neue Ware beginnt eine Reihe weiter.
+    const int OriginalItems=187;  // ↳ Bewahrt die Grenze des bisherigen Regalplans in allen vier Ausrichtungen.
+    const int FirstExtension=189;  // ↳ Auch die zehn freien Plätze neben Brause und Baumsäge gehören zu alten Laufwegen.
+    static int ShelfSlot(int index)=>index<OriginalItems?index:index<FirstExtension?index+9:index+19;  // ↳ Überspringt nur die bisher begehbaren Plätze der angefangenen Reihe.
     static (string[] Items,int Limit) Arrange(IEnumerable<SupplyItem> goods){  // ↳ Definiert Arrange mit Rückgabetyp (string[] Items,int Limit)
         using var file=typeof(MarketHall).Assembly.GetManifestResourceStream("Regalplan.psv")!;  // ↳ Initialisiert file mit typeof(MarketHall).Assembly…
         using var reader=new StreamReader(file);  // ↳ Initialisiert reader mit ein neues Objekt vom Typ StreamReader
@@ -64,7 +67,7 @@ public sealed class MarketHall  // ↳ Definiert die Klasse MarketHall
                 slots.Add(key);  // ↳ Ergänzt key in slots
             }  // ↳ Ende von Schleife über row.Split('|')
         slots.AddRange(remaining.Values.OrderBy(p=>p.Kind).ThenBy(p=>p.Key,StringComparer.Ordinal).Select(p=>p.Key));  // ↳ Ruft slots.AddRange auf
-        int limit=Math.Min(-44,-17-3*((slots.Count-41)/12));  // ↳ Initialisiert limit mit den kleineren Wert aus (-44,-17-3*((slots.Count-41)/12))
+        int limit=Math.Min(-44,-17-3*((ShelfSlot(slots.Count-1)-40)/12));  // ↳ Richtet die Hallentiefe nach der letzten belegten Regalreihe aus.
         return (slots.ToArray(),limit);  // ↳ Liefert (slots.ToArray(),limit)
     }  // ↳ Ende von Arrange
     internal MarketHall(int turn):this(turn,layout.Value){}  // ↳ Initialisiert eine Instanz von MarketHall
@@ -76,7 +79,11 @@ public sealed class MarketHall  // ↳ Definiert die Klasse MarketHall
         for(int i=0;i<plan.Items.Length;i++){  // ↳ Wiederholt den Schritt, solange i<plan.Items.Length
             int run=i/5,pos=i%5,x=47+7*(run%2)+pos,z=-9+(run/2)*4;  // ↳ Legt run, pos, x, z vom Typ int an
             if(i>=40){  // ↳ Führt den Zweig aus, wenn i>=40
-                int outside=i-40;run=8+outside/6;pos=outside%6;x=46+8*(run%2)+pos;z=-15-outside/12*3;  // ↳ Initialisiert outside mit i-40
+                int outside=ShelfSlot(i)-40;  // ↳ Zählt hinter der alten Halle nur die räumlich verfügbaren Regalorte.
+                run=8+outside/6;pos=outside%6;  // ↳ Ordnet sechs Fächer einem Gang zu.
+                x=46+8*(run%2)+pos;z=-15-outside/12*3;  // ↳ Platziert je zwei Regale nebeneinander mit drei Feldern Abstand zur nächsten Reihe.
+                if(i>=FirstExtension)run--;  // ↳ Lässt den freien Gang gegenüber der Baumsäge bei der Zählung aus.
+                if(i>=OriginalItems)run--;  // ↳ Nummeriert die sichtbaren Gänge ohne den freigehaltenen leeren Gang.
             }  // ↳ Ende von Bedingung i>=40
             var bay=new DisplayBay(World(x,z),World(x,z+1),plan.Items[i],run,pos);  // ↳ Initialisiert bay mit ein neues Objekt vom Typ DisplayBay
             bays.Add(bay.Shelf,bay);products.Add(bay.Product,bay);  // ↳ Ergänzt bay.Shelf in bays

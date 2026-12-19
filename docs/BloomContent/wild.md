@@ -13,7 +13,7 @@ wild.frosch · Amphibien · Katalogisiert
 
 Besonnte Laichgewässer mit Ufervegetation und angrenzenden Gehölzen. Fischbesatz ist ein Zielkonflikt.
 
-**Siehe auch** [Fischteich](bau.md#bau.pond) · [Naturteichgarten](stil.md#stil.teich)
+**Siehe auch** [Fischteich](bau.md#bau.pond) · [Naturteichgarten](stil.md#stil.teich) · [Teichbelüfter](netz.md#netz.teichluft)
 
 **Belege** [frosch](Quellen.md#frosch)
 
@@ -46,7 +46,7 @@ wild.wurm · Bodenleben · Katalogisiert
 
 Bodendeckung und Störung als Einfluss auf Bodenleben und Bodenstruktur untersuchen.
 
-**Siehe auch** [Holzhäcksel](mittel.md#mittel.mulch) · [Wasserspeicher im Beet](labor.md#labor.boden)
+**Siehe auch** [Holzhäcksel](mittel.md#mittel.mulch) · [Wasserspeicher im Beet](labor.md#labor.boden) · [Wurmkiste](modul.md#modul.wurm)
 
 **Belege** [spiel](Quellen.md#spiel)
 
@@ -68,6 +68,6 @@ wild.igel · Säuger · Katalogisiert
 
 Durchlässige Grundstücksgrenzen und Rückzugsräume bei der Pflege erhalten.
 
-**Siehe auch** [Feldhecke](dekor.md#dekor.hecke)
+**Siehe auch** [Feldhecke](dekor.md#dekor.hecke) · [Igelhaus](modul.md#modul.igelhaus)
 
 **Belege** [spiel](Quellen.md#spiel)

@@ -13,7 +13,7 @@ tier.huhn · Geflügel · Katalogisiert · Datenstruktur vollständig · Simulat
 
 Im Stall leben einzelne Tiere. Futter, Tränke, Eier und Auslauf im Stall prüfen.
 
-**Siehe auch** [Hühnerstall](bau.md#bau.coop) · [Hühnerei](ware.md#ware.egg) · [Tierwirtin](beruf.md#beruf.halter) · [Vorwerkhuhn](rasse.md#rasse.vorwerk) · [Sundheimer](rasse.md#rasse.sundheim)
+**Siehe auch** [Hühnerstall](bau.md#bau.coop) · [Hühnerei](ware.md#ware.egg) · [Tierwirtin](beruf.md#beruf.halter) · [Geflügelfutterautomat](geraet.md#geraet.futter) · [Geflügeltränke](geraet.md#geraet.traenke) · [Vorwerkhuhn](rasse.md#rasse.vorwerk) · [Sundheimer](rasse.md#rasse.sundheim)
 
 **Belege** [spiel](Quellen.md#spiel) · Flock · coop
 
@@ -68,7 +68,7 @@ tier.biene · Bestäuber · Katalogisiert
 
 Völker am Blütenangebot ausrichten. Tracht und Vorräte gemeinsam betrachten.
 
-**Siehe auch** [Streuobstwiese](stil.md#stil.wiese) · [Blütenhonig](ware.md#ware.honig) · [Bienenwachs](ware.md#ware.wachs)
+**Siehe auch** [Streuobstwiese](stil.md#stil.wiese) · [Blütenhonig](ware.md#ware.honig) · [Schmetterlingswiese](saat.md#saat.falter) · [Inkarnatklee zur Gründüngung](saat.md#saat.inkarnat) · [Bienenwachs](ware.md#ware.wachs)
 
 **Belege** [spiel](Quellen.md#spiel)
 
