@@ -8,22 +8,21 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // die Dorfrunde mit mehreren Stücken DoorRoundParts.
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
-    // Anfragen, Aufträge und Lieferverträge zahlen ValleyDirector.RewardFor: den Tagespreis der Handelsware, darauf
-    // Güte, Aufschlag des Abnehmers und Beziehung (höchstens 10 Punkte), für die ganze Menge einmal gerundet.
+    // Bei Anfragen, Aufträgen und Lieferverträgen rechnet ValleyDirector.RewardFor
+    // den Aufschlag des Abnehmers und die Beziehung auf den Marktpreis der Güte. Erst der gerundete Stückpreis wird vervielfacht.
     public IReadOnlyList<PricePart> RewardParts(string k,int n,int grade,string buyer,int relations){  // ↳ Definiert RewardParts mit Rückgabetyp IReadOnlyList<PricePart>
         if(k==null||!Content.Goods.ContainsKey(k)||n<1||grade is <0 or >2||buyer==null||!Content.Buyers.TryGetValue(buyer,out var b))return [];  // ↳ Liefert [], falls k==null||!Content.Goods.ContainsKey(k…
-        var steps=Game.PriceSteps(k).ToList();  // ↳ Initialisiert steps mit eine Liste aus Game.PriceSteps(k)
-        decimal unit=steps[^1].Price,quality=grade switch{0=>.8m,2=>1.35m,_=>1m};  // ↳ Legt unit, quality vom Typ decimal an
+        var steps=Game.PriceSteps(k,grade).ToList();  // ↳ Verwendet den vollständigen Marktweg einschließlich der gewählten Güte.
+        decimal unit=steps[^1].Price;  // ↳ Übernimmt denselben Centbetrag wie der Verkauf am Markt.
         int points=0;  // ↳ Initialisiert points mit 0
         void Step(string label,decimal price)=>steps.Add((label,price));  // ↳ Definiert die lokale Funktion Step
-        if(quality!=1)Step($"Güte {Content.Quality[grade]} {(grade==0?"−20":"+35")} %",unit*quality);  // ↳ Ruft Step auf, falls quality!=1
         foreach(var (label,add) in new[]{($"Aufschlag {b.Name}",b.Premium),("Beziehung",Math.Min(relations,10))}){  // ↳ Setzt RewardParts fort
             if(add==0)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls add==0
             points+=add;  // ↳ Ergänzt points um add
-            Step($"{label} {(add>0?"+":"−")}{Math.Abs(add)} %",unit*quality*(100+points)/100);  // ↳ Ruft Step auf
+            Step($"{label} {(add>0?"+":"−")}{Math.Abs(add)} %",unit*(100+points)/100);  // ↳ Zeigt den neuen Stückpreis mit allen bisherigen Prozentpunkten.
         }  // ↳ Ende von RewardParts
-        if(n!=1)Step($"{n} Stück",unit*quality*(100+points)/100*n);  // ↳ Ruft Step auf, falls n!=1
-        steps[^1]=(steps[^1].Label,ValleyDirector.RewardFor(unit,n,grade,b,relations));  // ↳ Setzt steps[^1] auf (steps[^1].Label,ValleyDirector.RewardFor…
+        if(n!=1)Step($"{n} Stück",ValleyDirector.RewardFor(unit,n,b,relations));  // ↳ Ergänzt die übrigen Stücke zum gerundeten Einzelpreis.
+        else steps[^1]=(steps[^1].Label,ValleyDirector.RewardFor(unit,1,b,relations));  // ↳ Schließt den Einzelpreis auf den Cent genau ab.
         return RouteParts(steps);  // ↳ Liefert RouteParts(steps)
     }  // ↳ Ende von RewardParts
 
