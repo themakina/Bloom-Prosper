@@ -326,9 +326,10 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var openAnswer=new AnswerProbe(System.Environment.CurrentManagedThreadId);  // ↳ Hält eine echte Fensteranfrage mit kontrolliertem Prüfdienst offen
         Ui.UseProbe(openAnswer,new MachineLoad(.1,4096,512,.1));  // ↳ Verwendet keinen externen Dienst und kein persönliches Geräteprofil
         int finished=Ui.GardenFinished;  // ↳ Vergleicht die Anzahl der Endzustände vor und nach dem Laden
-        Hit("Lokalen Rat fragen");yield return 0;  // ↳ Setzt einen Beratungsvorgang in Gang
-        for(int i=0;i<120&&!openAnswer.Started;i++)yield return 0;  // ↳ Wartet gezielt auf die Übergabe an den kontrollierten Anbieter
-        Must(openAnswer.Started&&Ui.WaitingForOpinion,"Anfrage vor dem Hofwechsel");  // ↳ Verhindert einen Erfolg ohne laufende Anfrage
+        Hit("Lokalen Rat fragen");  // ↳ Ein langsames Grafikbild darf nicht die Rücknahme vorwegnehmen
+        for(int i=0;i<16&&!openAnswer.Started;i++)OS.DelayMsec(1);  // ↳ Gibt nur dem simulierten Anbieter bis zu einem normalen Bild Zeit zum Start
+        for(int i=0;i<120&&!openAnswer.Started&&Ui.WaitingForOpinion;i++)yield return 0;  // ↳ Bei verzögertem Start bleibt die echte Frist wirksam
+        Must(openAnswer.Started&&Ui.WaitingForOpinion,"Anfrage vor dem Hofwechsel · "+Ui.GardenResult?.Kind);  // ↳ Der Versand muss vor dem Laden tatsächlich erfolgt sein
         LoadWorld(recorded);yield return 0;  // ↳ Das Laden nimmt die alte Anfrage zurück
         openAnswer.Choose("history");yield return 0;yield return 0;  // ↳ Eine verspätete Antwort darf im anderen Hof nicht erscheinen
         Must(!Ui.WaitingForOpinion&&Ui.GardenFinished==finished+1&&Ui.GardenResult is {Kind:ReplyKind.Cancelled,Pick:"",Times:{Sent:true,WaitMs:>=0,ServiceMs:null}}&&!V.Busy,  // ↳ Die alte Anfrage endet genau einmal und ohne Auswahl
