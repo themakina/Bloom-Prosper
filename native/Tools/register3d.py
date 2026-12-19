@@ -376,6 +376,10 @@ LOG.update(Wiesenbluetenspiel="Wiesenblueten-Linux", Wiesenbluetenkern="Wiesenbl
 PROBE_TYPES.update(Wiesenbluetenspiel="Spiel", Wiesenbluetenkern="Kern")  # ↳ Trennt die Fachregeln für Saat, Beetvergleich und Wildsalat von den Proben im Spiel.
 EVIDENCE.update(Wiesenbluetenkern="Wildsalat, Punktsaat mit anteiliger Ernte und Beetvergleich", Wiesenbluetenspiel="Wiesenblüten, Löwenzahn, Pinselfüllung, Saatpunkte, Dichte und Bodenkarten")  # ↳ Benennt die Probe im Spiel ohne persönliche Bildabnahme.
 
+LOG.update(Mischpunktekern="Mischpunkte-Linux", Mischpunktespiel="Mischpunkte-Linux")  # ↳ Bindet die Mischsaat und die Auswahl der Pflegebereiche an den gemeinsamen Lauf.
+PROBE_TYPES.update(Mischpunktekern="Kern", Mischpunktespiel="Spiel")  # ↳ Trennt die Regeln für Teilbeete von den Bedienproben.
+EVIDENCE.update(Mischpunktekern="Gemeinsame Saatplanung mit getrennter Belegung und Ernte", Mischpunktespiel="Punktsaat mit zwei Kulturen und Auswahl ganzer Pflegebereiche")  # ↳ Beschreibt die Linux-Proben im Spiel ohne persönliche Bildabnahme.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

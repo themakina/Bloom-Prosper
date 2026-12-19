@@ -180,6 +180,18 @@ Bei einer anderen Beetgröße rechnet das Spiel Plätze, Ertrag und Saatbedarf a
 >
 > Öffne **Saatgut → Radieschen → Punktsaat** und klicke für jede Pflanze einmal in ein eigenes, leeres Freilandbeet. Alle Punkte gehören ins selbe Beet. Halte mindestens 4 cm Abstand zum Rand. Stehen zwei Punkte zu nah, zeigt dir das Spiel den nötigen Abstand. In einem [frei gemalten Beet](#wie-male-ich-ein-beet-oder-eine-mähspur) kannst du zwei Radieschen in den oberen Bogen eines S setzen und eines in den unteren.
 >
+> **Zwei Kulturen im selben Umriss**
+>
+> Bleibe in **Einzeln**. Setze zum Beispiel Radieschen im oberen Bogen eines S. Wähle oben im Saatfenster die zweite Kultur und klicke in den unteren Bogen. A und B zeigen, welcher Punkt wohin gehört. Die Vorschau sucht eine gerade Trennlinie an einer vollen Metergrenze. Beide Bereiche brauchen je mindestens 0,50 m² und einen erreichbaren Zugang. Zu eng verschachtelte Punkte bleiben gesperrt. Du kannst die zuletzt gewählten Stellen korrigieren.
+>
+> Prüfe den Saatbedarf beider Arten und bestätige mit **Punkte säen**. Die beiden Bereiche bleiben Teil eines Beets. Jeder hat seine eigene Pflege und Reife. **Anzahl** gilt für eine einzige Kultur.
+>
+> **Pflege an ausgewählten Stellen**
+>
+> Öffne **Gießen**, **Düngen**, **Jäten** oder **Ernten** und klicke **Punkte wählen**. Markiere die benötigten Beetbereiche. Erneutes Anklicken entfernt den Bereich. Mit **Strg + Z** entfernst du den zuletzt gesetzten Punkt. Die Arbeit gilt für den ganzen markierten Bereich. **Auswahl prüfen** öffnet die Morgenrunde mit Verbrauch, Zeit und Weg. Hier gilt beim Gießen der Bedarf des Beets mit Rücklage. Einen festen Literwert gibst du direkt an der Gießkanne ein.
+>
+> Mit **Arbeiten → Punkte wählen** bearbeitest du die Auswahl erneut. Prüfe bei knapper Wassermenge die Teilmenge vor dem Start der Runde.
+>
 > **Eine Anzahl verteilen**
 >
 > Wähle **Anzahl** bei der Pflanzdichte oder in der **Punktsaat**. Die Zahl deiner bisherigen Punkte wird übernommen. **Wenn du die Menge änderst, werden die bisherigen Punkte gelöscht.** Klicke das gewünschte Beet an, falls es noch nicht ausgewählt ist. Stelle die Menge per Regler oder Zahlenfeld ein und klicke **Verteilen**. Änderst du die Menge, verteile die Pflanzen erneut.

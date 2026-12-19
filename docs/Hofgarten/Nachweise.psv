@@ -62,7 +62,7 @@ draft|Tal/HarvestPanel.cs|Tal/HarvestChecks.cs|Spiel|OK ERNTEWEGE ·|HarvestChec
 desk|Tal/Layout.cs|Tal/InteractionChecks.cs|Spiel|OK Bedienung|InteractionChecks
 keys|Tal/Access.cs|Tal/CameraChecks.cs|Spiel|OK Touchpad|CameraChecks
 context|Tal/Access.cs||Verweis|desk|
-selection|TalCore/Shapes.cs||Verweis|desk|
+selection|Tal/CarePoints.cs|Tal/MorningChecks.cs|Mischpunktespiel|OK PFLEGEPUNKTE ·|CarePointChecks
 tips|TalCore/Opportunities.cs||Verweis|ui|
 notice|TalCore/Guidance.cs|TalTests/GuideTests.cs|Kern|OK Hofpost ·|Run
 find|TalCore/DiscoverySearch.cs|TalTests/GuideTests.cs|Kern|OK Suche ·|Run
@@ -785,3 +785,5 @@ punktversuch|TalCore/Trials.cs|TalTests/TrialTests.cs|Wiesenbluetenkern|OK PUNKT
 saatdichte|Tal/SeedDensity.cs|Tal/BotanyChecks.cs|Wiesenbluetenspiel|OK SAATDICHTE ·|BotanyChecks
 bodendetail|Tal/Infiltration.cs|Tal/VisualChecks.cs|Wiesenbluetenspiel|OK BODENDETAIL ·|GraphicsChecks
 karten128|Tal/Haven.cs|Tal/ArtChecks.cs|Wiesenbluetenspiel|OK OBERFLÄCHEN ·|SurfaceChecks
+mischpunkte|TalCore/MixedSowing.cs|TalTests/ShapeTests.cs|Mischpunktekern|OK MISCHPUNKTE KERN ·|MixedPoints
+mischpunkte3d|Tal/PointSeeds.cs|Tal/PointSeedChecks.cs|Mischpunktespiel|OK MISCHPUNKTE ·|MixedSeedChecks

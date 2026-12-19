@@ -350,6 +350,7 @@ docs/Weitental2/Tests31/Miraprognose-Linux.txt	Referenz	Prüfprotokoll und Messd
 docs/Weitental2/Tests31/Mischkulturen-Forward-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Mischkulturen-Garten-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Mischkulturen-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Mischpunkte-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Modellantwort-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Modellfreigabe-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Modellreserve-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -581,6 +582,7 @@ native/Tal/CameraChecks.cs	Quelle	Godot-Client	Clienttest	BP-100	Quelltext	–
 native/Tal/CameraChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/CameraRig.cs	Quelle	Godot-Client	Client	BP-100	Quelltext	–
 native/Tal/CameraRig.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/CarePoints.cs	Quelle	Godot-Client	Client	BP-135 BP-134 BP-024 BP-042	Quelltext	–
 native/Tal/CausesChecks.cs	Quelle	Godot-Client	Clienttest	BP-091	Quelltext	–
 native/Tal/CausesChecks.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/CausesWindow.cs	Quelle	Godot-Client	Client	BP-091 BP-106	Quelltext	–
@@ -1477,6 +1479,8 @@ native/TalCore/LotReview.cs	Quelle	Hofsimulation	Kern	BP-063	Quelltext	–
 native/TalCore/MarketHall.cs	Quelle	Hofsimulation	Kern	BP-065 BP-062	Quelltext	–
 native/TalCore/Microclimate.cs	Quelle	Hofsimulation	Kern	BP-032 BP-103 BP-106	Quelltext	–
 native/TalCore/Midnight.cs	Quelle	Hofsimulation	Kern	BP-004 BP-069	Quelltext	–
+native/TalCore/MixedPoints.cs	Quelle	Hofsimulation	Kern	BP-031	Quelltext	–
+native/TalCore/MixedSowing.cs	Quelle	Hofsimulation	Kern	BP-031	Quelltext	–
 native/TalCore/ModelAdvice.cs	Quelle	Hofsimulation	Kern	BP-081 BP-084	Quelltext	–
 native/TalCore/MorningIdeas.cs	Quelle	Hofsimulation	Kern	BP-024 BP-032 BP-080	Quelltext	–
 native/TalCore/MorningRound.cs	Quelle	Hofsimulation	Kern	BP-024 BP-042	Quelltext	–

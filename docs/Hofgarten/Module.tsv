@@ -76,6 +76,7 @@ native/Tal/BuildingSurfaces.cs	Client	BP-021	2	–
 native/Tal/BulletinCard.cs	Client	BP-137 BP-105	5	–
 native/Tal/CameraChecks.cs	Clienttest	BP-100	4	–
 native/Tal/CameraRig.cs	Client	BP-100	29	–
+native/Tal/CarePoints.cs	Client	BP-135 BP-134 BP-024 BP-042	8	–
 native/Tal/CausesChecks.cs	Clienttest	BP-091	1	–
 native/Tal/CausesWindow.cs	Client	BP-091 BP-106	4	–
 native/Tal/CentreArchitecture.cs	Client	BP-065 BP-062 BP-018	15	–
@@ -190,7 +191,7 @@ native/Tal/MindChecks.cs	Clienttest	BP-085 BP-132	1	–
 native/Tal/MindDeskChecks.cs	Clienttest	BP-080 BP-083 BP-091	25	–
 native/Tal/MindLiveChecks.cs	Clienttest	BP-081 BP-080 BP-083 BP-091	15	–
 native/Tal/ModelPreview.cs	Client	BP-139 BP-138	5	–
-native/Tal/MorningChecks.cs	Clienttest	BP-024	3	–
+native/Tal/MorningChecks.cs	Clienttest	BP-024	6	–
 native/Tal/MorningPanel.cs	Client	BP-024 BP-042	9	–
 native/Tal/NatureInspector.cs	Client	BP-103 BP-106	39	–
 native/Tal/NatureRules.cs	Client	BP-106	8	–
@@ -213,8 +214,8 @@ native/Tal/PlantPlaceChecks.cs	Clienttest	BP-031 BP-032	7	–
 native/Tal/PlantPlaceWindow.cs	Client	BP-031	7	–
 native/Tal/PlantSignals.cs	Client	BP-103	17	–
 native/Tal/Playthrough.cs	Clienttest	BP-003 BP-117	13	–
-native/Tal/PointSeedChecks.cs	Clienttest	BP-031 BP-032	2	–
-native/Tal/PointSeeds.cs	Client	BP-031	30	–
+native/Tal/PointSeedChecks.cs	Clienttest	BP-031 BP-032	5	–
+native/Tal/PointSeeds.cs	Client	BP-031	42	–
 native/Tal/PremiumChecks.cs	Clienttest	BP-103 BP-105 BP-106 BP-142	4	–
 native/Tal/ProductSheet.cs	Client	BP-139 BP-138	13	–
 native/Tal/QualityChecks.cs	Clienttest	BP-043 BP-072 BP-039 BP-007	11	–
@@ -423,6 +424,8 @@ native/TalCore/LotReview.cs	Kern	BP-063	20	–
 native/TalCore/MarketHall.cs	Kern	BP-065 BP-062	30	–
 native/TalCore/Microclimate.cs	Kern	BP-032 BP-103 BP-106	28	–
 native/TalCore/Midnight.cs	Kern	BP-004 BP-069	3	–
+native/TalCore/MixedPoints.cs	Kern	BP-031	6	–
+native/TalCore/MixedSowing.cs	Kern	BP-031	4	–
 native/TalCore/ModelAdvice.cs	Kern	BP-081 BP-084	5	–
 native/TalCore/MorningIdeas.cs	Kern	BP-024 BP-032 BP-080	23	–
 native/TalCore/MorningRound.cs	Kern	BP-024 BP-042	37	–
@@ -562,7 +565,7 @@ native/TalTests/RuleTests.cs	Kerntest	BP-079 BP-066	19	–
 native/TalTests/SPIELSTART.txt	Paketprüfung	BP-118	0	–
 native/TalTests/SalesPathsTests.cs	Kerntest	BP-065 BP-062	4	–
 native/TalTests/SaveTrial.cs	Kerntest	BP-110	2	–
-native/TalTests/ShapeTests.cs	Kerntest	BP-030 BP-031 BP-042	14	–
+native/TalTests/ShapeTests.cs	Kerntest	BP-030 BP-031 BP-042	19	–
 native/TalTests/ShowGarden.cs	Kerntest	BP-101	4	–
 native/TalTests/ShowTests.cs	Kerntest	BP-090 BP-094 BP-111	35	–
 native/TalTests/SoundTests.cs	Kerntest	BP-104	11	–

@@ -226,7 +226,7 @@
 070|Client|native/Tal|RecipeWindow
 070|Client|native/Tal|KitchenPlanWindow
 070|Kern|native/TalCore|KitchenPlan
-031|Kern|native/TalCore|PlantPlaces RootSpace PointSowing
+031|Kern|native/TalCore|PlantPlaces RootSpace PointSowing MixedPoints MixedSowing
 031|Client|native/Tal|PlantPlaceWindow
 031 032|Clienttest|native/Tal|PlantPlaceChecks RootSpaceChecks PointSeedChecks
 070 034|Clienttest|native/Tal|KitchenPlanChecks
@@ -340,3 +340,4 @@
 018 021 101|Client|native/Tal|ChairFinishView
 018 021 101|Clienttest|native/Tal|ChairChecks
 018 021|Kerntest|native/TalTests|ChairFinishTests
+135 134 024 042|Client|native/Tal|CarePoints
