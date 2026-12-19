@@ -526,7 +526,24 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Open("");yield return 0;Must(Act(V.Order("water",new(0,0))),"Vertragsbeet gießen");Drain();  // ↳ Der reale Gießauftrag behebt das Defizit.
         Open("village");yield return 0;Hit("Liefervertrag");yield return 0;  // ↳ Öffnet die laufende Lieferung nach Erledigung erneut.
         Must(Ui.DealRows[0] is {WaterRisk:0,Growing:>0}&&Ui.DealHarvestNote.Contains("Einlagerung"),"Gießen beseitigt das Wasserrisiko, Ernte bleibt geschätzt");  // ↳ Die Ernte wird weiterhin nicht als Bestand verbucht.
-        GD.Print("OK LIEFERVERTRAG IM SPIEL · Ein Reststück verfällt vor Woche zwei · Wasserrisiko vor und nach Zusage, nach Gießen behoben · Bedingungen und Machbarkeit im Dorfhandel, erste Lücke von Woche 1 auf 2 verschoben, Vertrag einmal geschlossen, Regelprüfung der Bedienflächen, Speichern und Laden · offene Wochen 3 und 4, erste Lücke in Woche 3");  // ↳ Bestätigt den verbleibenden Wochenplan im geladenen Dorfhandel.
+        LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Beginnt die Zeitprobe ohne Vorbelegung des Korbs.
+        var timely=V.DealQuote("tomato");Must(V.SignDeal(timely).Ok,"Vertrag für den Zeitvergleich");  // ↳ Verwendet dieselbe fällige Menge wie im Kern.
+        while(V.F.Day<timely.First)Must(V.Finish().Ok,"Zum ersten Abholtag");  // ↳ Keine Vorwegnahme künftiger Standorte und Schichten.
+        V.F.Seeds["tomato"]++;Must(Act(V.Order("hoe",new(0,0))),"Zeitprobe Beet");Drain();  // ↳ Legt am Abholtag ein echtes Beet an.
+        Must(Act(V.Order("sow",new(0,0),"tomato")),"Zeitprobe Saat");Drain();  // ↳ Der Weg vom Beet zum Haus gehört zur Rechnung.
+        var readyToday=V.F.Tiles.Single();readyToday.Age=readyToday.Definition.Days;  // ↳ Gibt für die Zeitprobe nur die Reife vor.
+        void AddTomato(){  // ↳ Legt ein zusätzliches freies Stück in Vertragsgüte ins Lager.
+            V.F.Bag["tomato"][1]++;  // ↳ Verbucht die Ware im Korb des Hofbestands.
+            V.S.Lots.Add(new(V.F.Next++,"tomato",1,1,V.F.Day,V.F.Day+Valley.ShelfLife("tomato")-1));  // ↳ Legt dieselbe Menge als frische Charge an.
+        }  // ↳ Ende der Vergleichscharge.
+        for(int i=1;i<timely.Units;i++)AddTomato();  // ↳ Bis zur vollständigen Deckung fehlt genau eine Tomate.
+        Open("village");yield return 0;Hit("Liefervertrag");yield return 0;  // ↳ Öffnet den Vertrag mit anfänglich ausreichender Zeit.
+        Must(Ui.DealTimeLine.Contains("Ernte und Rückweg"),"Rücktransport gehört zur Schätzung");  // ↳ Eine persönliche Ernte könnte noch rechtzeitig eintreffen.
+        V.F.Minutes=1439.95;Open("village");yield return 0;  // ↳ Derselbe Vertrag nach verstrichener Zeit und ohne geänderte Ware.
+        Must(Ui.DealTimeLine.Contains("Zeit knapp")&&!V.Busy,"Kurz vor Mitternacht warnen, keinen Auftrag starten");  // ↳ Zeigt die Zeitwarnung ohne Reservierung.
+        Ui.AuditPremium();AddTomato();Open("village");yield return 0;  // ↳ Eine weitere freie Charge ersetzt den Weg.
+        Must(Ui.DealTimeLine==""&&V.Deal is {Done:0,Missed:0},"Ausreichender Vorrat entfernt den Zeithinweis vor der Abholung");  // ↳ Der Termin bleibt offen.
+        GD.Print("OK LIEFERVERTRAG IM SPIEL · Zeit knapp vor Mitternacht, Entwarnung durch Lagerware · Ein Reststück verfällt vor Woche zwei · Wasserrisiko vor und nach Zusage, nach Gießen behoben · Bedingungen und Machbarkeit im Dorfhandel, erste Lücke von Woche 1 auf 2 verschoben, Vertrag einmal geschlossen, Regelprüfung der Bedienflächen, Speichern und Laden · offene Wochen 3 und 4, erste Lücke in Woche 3");  // ↳ Bestätigt den verbleibenden Wochenplan im geladenen Dorfhandel.
         LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
     }  // ↳ Ende von EnterpriseChecks
 }  // ↳ Ende von Main

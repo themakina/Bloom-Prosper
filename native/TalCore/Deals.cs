@@ -39,6 +39,11 @@ public sealed record DealTerms(string Buyer,string K,int Units,int Grade,decimal
     public int Last=>First+(Valley.DealWeeks-1)*Valley.DealEvery;  // ↳ Last liefert First+(Valley.DealWeeks-1)*Valley…
 }  // ↳ Ende von DealTerms
 
+// BP-066.06 · Nur für den heutigen Abholabend, mit dem persönlichen Weg ab jetzt.
+public sealed record DealTrip(int Needed,double Remaining,double? Minutes,string Reason){  // ↳ Ohne belastbaren Weg steht die Dauer ausdrücklich offen.
+    public bool Tight=>Minutes is {} time&&time>=Remaining;  // ↳ Wie im Arbeitsplan ist eine Ankunft zur Tagesgrenze nicht sicher rechtzeitig.
+}  // ↳ Ende der unverbindlichen Zeitschätzung.
+
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
     public const int DealWeeks=4,DealEvery=7,DealLead=3;  // ↳ Legt DealWeeks, DealEvery, DealLead vom Typ int an
@@ -76,6 +81,41 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende der verfügbaren Quellen.
     public IReadOnlyList<DealWeek> RemainingDealWeeks()=>S.Deal is {} d  // ↳ Leitet die offenen Fristen aus dem gespeicherten Vertrag und dem aktuellen Hof ab.
         ?DealSchedule(d.Next,d.Units,d.Grade,DealSources(d.K),d.Done+d.Missed):[];  // ↳ Beginnt am nächsten Abholabend, ohne erledigte oder verpasste Lieferungen nachzufordern.
+
+    public DealTrip? TodayDealTrip(){  // ↳ Rechnet nur beim Blick auf den fälligen Vertrag, ohne einen Auftrag zu erteilen.
+        if(S.Deal is not {} d||d.Next!=F.Day)return null;  // ↳ Künftige Standorte und freie Arbeitszeit sind noch unbekannt.
+        int need=d.Units-DealStock(d.K,d.Grade);  // ↳ Die im Haus verfügbaren Stücke müssen nicht erneut geholt werden.
+        if(need<=0)return null;  // ↳ Ohne Erntebedarf entfällt auch der Zeitvergleich.
+        double left=1440-F.Minutes;  // ↳ Die automatische Abholung geschieht beim Abschluss des Tages.
+        DealTrip Open(string reason)=>new(need,left,null,reason);  // ↳ Eine unklare Route ist kein feststehender Ausfall.
+        int carried=S.Lots.Where(l=>Carried(l.Id)&&l.K==d.K&&l.Q>=d.Grade).Sum(l=>l.N);  // ↳ Berücksichtigt den bereits gepflückten Teil auf dem Rückweg genau einmal.
+        var beds=F.Tiles.Where(t=>t.Bed&&t.Ready&&t.Crop==d.K&&Game.Grade(t)>=d.Grade&&  // ↳ Heute zählen nur reife Beete in passender Güte.
+            !Player.Jobs.Any(j=>j.Id==t.Id&&j.Tool is "save_seed" or "uproot")).OrderBy(t=>t.Id).ToArray();  // ↳ Plant keine anderweitig gebundene Ernte ein.
+        if(carried+beds.Sum(t=>Game.HarvestUnits(t))<need)return null;  // ↳ Eine echte Mengenlücke erklärt bereits der Fristenplan.
+        IReadOnlyList<GardenStop>? stops;  // ↳ Nutzt dieselbe Berechnung wie Arbeitskarte und Morgenrunde.
+        if(Player.Jobs.Count>0){  // ↳ Für eine laufende Ernte gilt deren Reihenfolge und der verbleibende Weg.
+            if(InHand!=carried||Player.Jobs.Any(j=>j.Tool!="deliver"&&(j.Tool!="harvest"||!beds.Any(t=>t.Id==j.Id))))  // ↳ Mischladungen und andere Aufträge erlauben keine eindeutige Zuordnung.
+                return Open("Andere Arbeit läuft. Erntezeit bleibt offen.");  // ↳ Kein erfundener Startzeitpunkt nach einem fremden Auftrag.
+            stops=GardenRun.Begin(this)?.Stops;  // ↳ Bezieht Restarbeit und begonnene Schritte ein.
+        }else{  // ↳ Eine freie Person könnte jetzt mit der ersten passenden Fläche beginnen.
+            List<TaskOrder> jobs=[];int planned=0;  // ↳ Der Entwurf bleibt von den echten Aufträgen getrennt.
+            foreach(var bed in beds){  // ↳ Eine mögliche Runde in Beetfolge, keine Behauptung über den schnellsten Weg.
+                int units=Game.HarvestUnits(bed);  // ↳ Bei Teilernte ist nur der stehende Rest verfügbar.
+                if(Picking(bed)>LoadLimit||planned+units>Capacity-Stock||By(bed.Id) is not {} site)continue;  // ↳ Für den Entwurf müssen die gewählten Beete vollständig ins Lager passen.
+                if(!StageTask(jobs,"harvest",site.At,"",0,100,null).Ok)continue;  // ↳ Vertragsware auf bereits vergebenen Beeten wird nicht doppelt verplant.
+                planned+=units;if(planned>=need)break;  // ↳ Beendet die Runde, sobald genug Ware unterwegs wäre.
+            }  // ↳ Ende der unverbindlichen Auswahl.
+            if(planned<need)return Open("Zeit offen. Lager, Korb und Personal prüfen.");  // ↳ Andere Wege und Personal können weiterhin helfen.
+            stops=GardenRun.Preview(this,jobs);  // ↳ Enthält Weg zum Beet, Pflücken, Rückwege und Entladen.
+        }  // ↳ Ende der Wahl zwischen laufender Arbeit und eigenem Entwurf.
+        double minutes=0;int home=0;  // ↳ Erst entladene Stücke sind für den Abnehmer am Haus verfügbar.
+        if(stops!=null)foreach(var stop in stops){  // ↳ Spätere Aufträge nach ausreichender Einlagerung sind unerheblich.
+            if(stop.Drops>1||stop.LeftStanding>0)break;  // ↳ Bei mehreren Teilfahrten fehlt die Zeit der einzelnen Entladung.
+            minutes+=stop.Minutes;home+=stop.Unloaded;  // ↳ Verwendet die Restdauer einschließlich Rückweg und Abladen.
+            if(home>=need)return new(need,left,minutes,"");  // ↳ Die Schätzung ändert weder Vertrag noch Auftragsliste.
+        }  // ↳ Ende der bekannten Entladungen.
+        return Open("Zeit offen. Ernte und Rückweg prüfen.");  // ↳ Der Plan belegt keine vollständige Einlagerung bis zum Termin.
+    }  // ↳ Ende der Zeitprüfung am Abholtag.
 
     internal static DealWeek[] DealSchedule(int first,int units,int grade,IEnumerable<DealSupply> sources,int closed=0){  // ↳ Angebot und laufender Vertrag verwenden dieselbe zeitliche Zuteilung.
         var lots=sources.Where(l=>l.Grade>=grade).OrderBy(l=>l.Grade).ThenBy(l=>l.Until).ToArray();  // ↳ Entspricht der Abholung nach niedrigster passender Güte und kürzester Haltbarkeit.
