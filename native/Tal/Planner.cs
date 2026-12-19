@@ -645,13 +645,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         bool path=b.Owner==0&&(Site.Rotatable(b.Kind)||b.Kind=="well");  // ↳ Der Zuweg behält Vorrang vor dem Versuch.
         var study=tile==null||path?null:V.Diary.Trials?.OpenAt(tile.Id);  // ↳ Ein laufender Vergleich bleibt neben der Pflege erreichbar.
         bool extra=path||study!=null;  // ↳ Bestimmt die Anzahl der benötigten Plätze.
-        if(feed||extra){  // ↳ Die Kamera teilt die Zeile mit einer oder zwei weiteren Aktionen.
-            bool narrow=feed&&extra;  // ↳ Nur drei Aktionen benötigen die schmalere Aufteilung.
-            FaceButton(FaceRole.Flat,new(Left,552,narrow?105:169,40),"Zentrieren",()=>App.Focus(b),false,true,16,"Kamera zentrieren",null);  // ↳ Hält den bisherigen Kamerabefehl links.
-            if(feed)Deed(b,"feed",Left+(narrow?110:177),552,narrow?95:170,40,false,16,"Beet düngen");  // ↳ Vorschau und Buchung kommen aus dem Katalog des Kontextmenüs.
-            float x=Left+(narrow?210:177),w=narrow?137:170;  // ↳ Reserviert die rechte Spalte für Zugang oder Vergleich.
-            if(path)Button(x,552,w,40,"Zuweg planen",()=>App.PlanWalk(b),size:16);  // ↳ Öffnet die Wegeplanung am Gebäude.
-            else if(study!=null)Button(x,552,w,40,"Vergleich "+(study.A.Id==b.Id?"A":"B"),()=>BackToTrial(study.Number),size:16,control:"Versuch öffnen");  // ↳ Führt zur richtigen Seite des Versuchs.
+        if(feed||extra){  // ↳ Auf bepflanzten Flächen bleiben Düngen und Pflege direkt erreichbar.
+            bool narrow=feed&&extra;  // ↳ Versuch oder Zuweg erhalten bei Bedarf einen vierten Platz.
+            int width=feed?narrow?73:109:169;  // ↳ Die Kamera teilt sich die Zeile mit den verfügbaren Handgriffen.
+            FaceButton(FaceRole.Flat,new(Left,552,width,40),narrow?"Fokus":"Zentrieren",()=>App.Focus(b),false,true,16,"Kamera zentrieren",null);  // ↳ Behält die bisherige Kamerafunktion links.
+            if(feed){  // ↳ Beide Pflegearten behalten eigene Sperrgründe und Prognosen.
+                Deed(b,"feed",Left+width+6,552,narrow?76:109,40,false,15,"Beet düngen");  // ↳ Düngen verbraucht eine Portion Kompost.
+                Deed(b,"nurse",Left+(narrow?161:230),552,narrow?77:117,40,false,15,"Pflanzen pflegen","Pflegen");  // ↳ Pflegen behandelt ausschließlich die aktuelle Kultur.
+            }  // ↳ Ende der Pflanzenpflege.
+            float x=Left+(narrow?244:177),w=narrow?103:170;  // ↳ Eine zusätzliche Schaltfläche belegt die rechte Spalte.
+            if(path)Button(x,552,w,40,narrow?"Zuweg":"Zuweg planen",()=>App.PlanWalk(b),size:16,control:"Zuweg planen");  // ↳ Der Zugang bleibt auch im bepflanzten Gewächshaus verfügbar.
+            else if(study!=null)Button(x,552,w,40,"Vergleich "+(study.A.Id==b.Id?"A":"B"),()=>BackToTrial(study.Number),size:narrow?14:16,control:"Versuch öffnen");  // ↳ Der Vergleich führt weiterhin zum passenden Beet.
         }else FaceButton(FaceRole.Flat,new(Left,552,Span,40),"Kamera zentrieren",()=>App.Focus(b),false,true,18,null,null);  // ↳ Ohne weitere Aktionen bleibt die volle Breite für die Kamera.
         if(b.Kind=="bed"&&S.Water.Quality is {} analysis)  // ↳ Bietet „Bodenbilanz“ als Aktion an, falls b.Kind=="bed"&&S.Water.Quality is {}…
             Button(Left,602,169,40,"Salz · "+Fixed(analysis.SoilEc(b.Id))+" dS/m",()=>OpenWater(2,b.Id),size:15,control:"Bodenbilanz");  // ↳ Bietet „Bodenbilanz“ als Aktion an

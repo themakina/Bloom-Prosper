@@ -25,7 +25,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(result.Ok&&PlanStep(b.Id,queued) is int step and >1)result=result with{Message=result.Message+$"   ·   Schritt {step} im Arbeitsplan"};  // ↳ Setzt result auf eine Kopie von result mit angepassten Werten, falls result.Ok&&PlanStep(b.Id,queued) is int…
         bool ok=Act(result);  // ↳ Initialisiert ok mit Act(result)
         Selected=before;  // ↳ Setzt Selected auf before
-        if(ok&&Panel=="context")Open("");  // ↳ Ruft Open mit "" auf, falls ok&&Panel=="context"
+        if(ok&&(Panel=="context"||Panel=="nature"&&key=="nurse"))Open("");  // ↳ Nach der Pflanzenpflege kehrt auch der Verlauf zum Hof zurück.
         return ok;  // ↳ Liefert ok
     }  // ↳ Ende von DoAt
     int? PlanStep(int site,TaskOrder[] queued){  // ↳ Definiert PlanStep mit Rückgabetyp int?

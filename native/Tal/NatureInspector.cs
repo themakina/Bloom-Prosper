@@ -47,6 +47,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal void OpenNature(Site? site=null)  // ↳ Definiert die Aktion OpenNature
     {  // ↳ Beginn von OpenNature
         sampleCell=site!=null?Valley.CentreOf(site):V.Player.At.Inside?V.Player.At:default;  // ↳ Setzt sampleCell auf je nach site!=null entweder Valley.CentreOf… oder V.Player.At…
+        if(site?.Form?.Slice!=null&&V.At(sampleCell)?.Id!=site.Id)sampleCell=site.At;  // ↳ Bei schmalen Teilflächen kann die geometrische Mitte außerhalb der eigenen Kultur liegen.
         climateTab=0;  // ↳ Setzt climateTab auf 0
         windReference=null;  // ↳ Setzt windReference auf null
         ComparedWind=null;  // ↳ Setzt ComparedWind auf null
@@ -404,12 +405,21 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     void CareButton(string tool,Cell where)  // ↳ Definiert die Aktion CareButton
     {  // ↳ Beginn von CareButton
-        var check=V.CanTend(tool,where);  // ↳ Initialisiert check mit V.CanTend(tool,where)
-        string? reason=V.Player.Jobs.Count!=0?"Laufenden Auftrag erst abschließen.":check.Ok?null:check.Message;  // ↳ Initialisiert reason mit je nach V.Player.Jobs.Count!=0 entweder "Laufenden… oder check.Ok?null:che…
-        T(reason??check.Message,671,742,770,17,reason==null?Green:Rust);  // ↳ Ruft T auf
-        Button(669,781,371,43,$"{Valley.Label(tool)}   ·   {Valley.Duration(tool):0.0} s Basiszeit",()=>{  // ↳ Bietet „Arbeitsauftrag ohne Kaufpreis. Wegzeit kommt hinzu.“ als Aktion an
-            if(App.Act(V.Order(tool,where)))App.Open("");  // ↳ Ruft App.Open mit "" auf, falls App.Act(V.Order(tool,where))
-        },blocked:reason,primary:true,advice:"Arbeitsauftrag ohne Kaufpreis. Wegzeit kommt hinzu.",control:"Naturarbeit "+tool);  // ↳ Ende von anonyme Funktion
+        if(tool=="nurse"&&V.At(where) is {Owner:0,Grows:true} bed&&Handgriffe(bed).FirstOrDefault(a=>a.Key==tool) is {} care){  // ↳ Auch die Pinzette öffnet diesen Verlauf und verwendet dieselbe Auftragsprüfung.
+            string label=care.Ready?$"{care.Label}   ·   {Lasting(care.Minutes)} mit Weg":care.Label;  // ↳ Die Dauer berücksichtigt Weg, Arbeitstempo und verfügbares Werkzeug.
+            string scope=bed.Form?.Slice!=null?$"Nur Bereich #{bed.Id} · Nachbarn unverändert":$"Beet #{bed.Id}";  // ↳ Zeigt vor der Behandlung die Reichweite in der Mischkultur.
+            T(care.Ready?$"{scope}   ·   {care.Metres:0} m Weg   ·   {Measures.Show(care.Water,Unit.Litre)}   ·   {Euro.Show(care.Money)}":care.Reason,671,742,770,16,care.Ready?Green:Rust);  // ↳ Der Hinweis zur Schaltfläche ergänzt die genaue Wirkung.
+            Deed(bed,tool,669,781,371,43,true,17,"Naturarbeit nurse",label);  // ↳ Die vollständige Vorschau und der Klick folgen dem Kontextmenü.
+        }else if(tool=="nurse"){  // ↳ Ohne eigenen Handgriff darf kein direkter Ersatzauftrag entstehen.
+            T("Wähle eine eigene bepflanzte Fläche.",671,742,770,17,Rust);  // ↳ Erklärt den Wechsel auf ein geeignetes Ziel.
+        }else{  // ↳ Mahd und Baumschnitt behalten ihre eigenen Werkzeuge.
+            var check=V.CanTend(tool,where);  // ↳ Prüft die Arbeit am gewählten Baum oder Wiesenstück.
+            string? reason=V.Player.Jobs.Count!=0?"Laufenden Auftrag erst abschließen.":check.Ok?null:check.Message;  // ↳ Zeigt die Sperre vor der Ausführung.
+            T(reason??check.Message,671,742,770,17,reason==null?Green:Rust);  // ↳ Gibt bei freier Arbeit die Wirkung aus.
+            Button(669,781,371,43,$"{Valley.Label(tool)}   ·   {Valley.Duration(tool):0.0} s Basiszeit",()=>{  // ↳ Die übrigen Naturarbeiten behalten ihre Basiszeit.
+                if(App.Act(V.Order(tool,where)))App.Open("");  // ↳ Schließt das Fenster nach erfolgreicher Vergabe.
+            },blocked:reason,primary:true,advice:"Arbeitsauftrag ohne Kaufpreis. Wegzeit kommt hinzu.",control:"Naturarbeit "+tool);  // ↳ Die direkte Auswahl nennt den zusätzlichen Weg.
+        }  // ↳ Ende der werkzeugspezifischen Vorschau.
         Button(1051,781,408,43,"Regeln und Auswirkungen",()=>climateTab=2);  // ↳ Bietet „Regeln und Auswirkungen“ als Aktion an
     }  // ↳ Ende von CareButton
 }  // ↳ Ende von Hud

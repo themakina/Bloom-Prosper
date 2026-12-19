@@ -117,6 +117,58 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Paused=false;Open("");yield return 0;  // ↳ Übergibt die Steuerung ohne offene Karte.
         GD.Print("OK KOMPOST · Werkzeug, Rechtsklick und Inspektor · Mischbeet, Sperrgrund, Einzelgabe, Weg und Dauer");  // ↳ Meldet die vollständig geprüften Zugänge.
     }  // ↳ Ende der Kompostprobe.
+    IEnumerable<int> NursingChecks(){  // ↳ Derselbe Befall wird einmal bei Trockenheit und einmal bei Staunässe behandelt.
+        phase="Pflege im Mischbeet";  // ↳ Kennzeichnet die Probe im Fehlerprotokoll.
+        var farm=Valley.Create(263);farm.F.Money=600;  // ↳ Der Hof kann die Pinzette und eine Schicht bezahlen.
+        for(int day=0;day<4;day++){farm.F.Forecast="rain";Must(farm.Finish().Ok,"Nässeperiode vorbereiten");}  // ↳ Schafft die Voraussetzung für Staunässe vor der Aussaat.
+        LoadWorld(farm);Open("");yield return 0;  // ↳ Die Kultur startet ohne ältere Pflegeaufträge.
+        Must(V.Checkout(V.QuoteBasket([new("werk.pinzette",1)])).Ok&&V.CollectGoods().Ok,"Pinzette abholen");Drain();  // ↳ Die echte Werkzeugwirkung verändert die Arbeitszeit.
+        Must(V.PrepareBeds([new(0,0),new(3,3)],PlotStyle.Oval).Ok,"Rundbeet vorbereiten");Drain();  // ↳ Beide Kulturen erhalten eine gemeinsame Einfassung.
+        Must(V.SplitBed(V.S.Sites.Single(b=>b.Kind=="bed").Id,false,2).Ok,"Beet für Pflege teilen");  // ↳ Jede Hälfte bleibt einzeln auswählbar.
+        var left=V.At(new(0,1))!;var right=V.At(new(3,1))!;  // ↳ Bestimmt Ziel und Kontrollfläche.
+        Must(V.Order("sow",left.At,"radish").Ok&&V.Buy("chive",2).Ok&&V.Order("sow",right.At,"chive").Ok,"Zwei Kulturen für die Pflege");Drain();  // ↳ Das Werkzeug soll zuerst die linke Kultur öffnen.
+        V.F.Weather="sun";var history=V.History(V.F.Find(left.Id)!)!;  // ↳ Direkter Regen verfälscht den trockenen Vergleich nicht.
+        history.Insects=70;history.Stress=20;  // ↳ Dieselbe Blattbelastung tritt bei beiden Bodenwerten auf.
+        var save=ValleyStore.Encode(V);  // ↳ Alle Eingaben beginnen am selben Ort und zur selben Zeit.
+        foreach(int moisture in new[]{15,96})foreach(string mode in new[]{"Pinzette","Rechtsklick","Inspektor"}){  // ↳ Vergleicht alle drei Zugänge auf beiden Böden.
+            LoadWorld(ValleyStore.Decode(save));Open("");Paused=true;  // ↳ Während der Fensterauswahl vergeht keine Zeit.
+            var tile=V.F.Find(left.Id)!;tile.Soil.SetMoisture(moisture);  // ↳ Nur die Bodenfeuchte variiert.
+            var plant=V.History(tile)!;var other=V.History(V.F.Find(right.Id)!)!;  // ↳ Beobachtet beide Hälften getrennt.
+            var money=V.F.Money;var water=V.S.Water.Total;double start=Clock,metres=V.Player.Metres;  // ↳ Die Pflege darf weder Wasser noch Geld verbrauchen.
+            World.Follow=false;World.Focus(WorldView.Locate(left),16);World.Pitch=.9f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Macht den linken Pflanzplatz per Mausklick erreichbar.
+            var entries=V.ActionsAt(left.Id,Crop,Density);var action=entries.Single(a=>a.Key=="nurse");  // ↳ Liest die verbindliche Prognose aus der Auftragsprüfung.
+            Must(action.Ready&&action.Effect.Contains("#"+left.Id)&&action.Effect.Contains("Nachbarn")&&action.Effect.Contains("70 → 7")&&action.Effect.Contains(moisture==15?"Trockenheit":"Staunässe, nicht gießen"),"Befund und Reichweite · "+action.Effect);  // ↳ Gleiche Schädlinge dürfen die unterschiedliche Wasserversorgung nicht verdecken.
+            var healthy=V.ActionsAt(right.Id).Single(a=>a.Key=="nurse");  // ↳ Die gesunde Nachbarkultur bietet den Handgriff mit Begründung an.
+            Must(!healthy.Ready&&healthy.Reason.Contains("Keine Belastung")&&V.Perform(right.Id,"nurse").Message==healthy.Reason&&!V.Busy,"Gesunde Nachbarn bleiben gesperrt");  // ↳ Die Ablehnung darf weder Zeit noch einen Auftrag kosten.
+            if(mode=="Pinzette"){  // ↳ Nutzt den bereits bezahlten Artikel aus dem Fachmarkt.
+                Hit("Handel");yield return 0;Hit("Fachmarkt");yield return 0;  // ↳ Öffnet die Artikelsuche.
+                var search=Ui.Widget<LineEdit>("retail.search");search.Text=Valley.RangeGoods["werk.pinzette"].Name;search.EmitSignal(LineEdit.SignalName.TextChanged,search.Text);yield return 0;  // ↳ Sucht nach dem echten Anzeigenamen.
+                Hit("Artikel werk.pinzette");yield return 0;Hit("Nutzung werk.pinzette");yield return 0;  // ↳ Die Werkzeugnutzung öffnet den Pflanzenverlauf ohne sofortigen Auftrag.
+                Must(Panel=="nature"&&Ui.MeasuredSite==left.Id&&Ui.TipFor("Naturarbeit nurse")==Hud.HandTip(action)&&!V.Busy,"Pinzette zeigt genau diese Kultur und Dauer");  // ↳ Die Basiszeit allein wäre hier irreführend.
+                Hit("Naturarbeit nurse");  // ↳ Bestätigt die Behandlung ausdrücklich.
+            }else if(mode=="Rechtsklick"){  // ↳ Ruft denselben Auftrag direkt im Beet auf.
+                Mouse(World.Eye.UnprojectPosition(World.OnGround(WorldView.Grid(new(0,1)) with{Y=0})),MouseButton.Right);yield return 0;  // ↳ Öffnet das Menü über dem Radieschen.
+                Ui.AuditWorldMenu(entries,mode);Mouse(Ui.MenuPoint(action.Label));  // ↳ Prüft die Handgriffe vor der Vergabe.
+            }else{  // ↳ Vergleicht den neuen Handgriff im Inspektor.
+                Inspect(left.Id,false);yield return 0;  // ↳ Öffnet die linke Teilfläche.
+                Must(Ui.TipFor("Pflanzen pflegen")==Hud.HandTip(action),"Inspektor zeigt die gleiche Pflege");Hit("Pflanzen pflegen");  // ↳ Der Klick verwendet den Katalog.
+            }  // ↳ Ab hier gelten für jeden Zugang dieselben Erwartungen.
+            Must(V.Player.Jobs.Count==1&&V.Player.Jobs[0] is {Tool:"nurse"} job&&job.Id==left.Id&&V.WorkTool(job)?.Id=="werk.pinzette"&&!V.Perform(left.Id,"nurse").Ok,mode+" · nur eine Pflege");Drain();  // ↳ Auch eine rasche zweite Vergabe darf keine zweite Behandlung auslösen.
+            Must(Math.Abs(Clock-start-action.Minutes)<1&&Math.Abs(V.Player.Metres-metres-action.Metres)<1e-5&&V.F.Money==money&&V.S.Water.Total==water,mode+" · Weg, Zeit und Vorräte");  // ↳ Mit Werkzeug stimmen die angezeigte und die erlebte Dauer überein.
+            Must(plant.Insects==7&&plant.Stress==7&&plant.Care?.Tool=="nurse"&&tile.Soil.Moisture==moisture&&other.Insects==0&&other.Stress==0&&other.Care?.Tool!="nurse",mode+" · nur links gepflegt");  // ↳ Die Nachbarn und die Wasserversorgung sind unverändert.
+        }  // ↳ Beide Feuchtestufen wurden auf allen Bedienwegen geprüft.
+        LoadWorld(ValleyStore.Decode(save));Open("");Paused=true;  // ↳ Ein weiterer Durchlauf prüft echte Personalbelegung.
+        Must(V.Engage("tomke",Contract.Aushilfe).Ok&&V.SetDuties("tomke",0,false).Ok&&V.BookShift("tomke",V.F.Day,300,180).Ok,"Pflegeschicht");  // ↳ Die Aushilfe wartet auf eine Zuteilung.
+        for(int i=0;i<200&&!V.Employee("tomke")!.OnDuty;i++)V.Advance(1/Valley.ClockRate);  // ↳ Wartet auf den Schichtbeginn.
+        V.F.Items["compost"]=1;Must(V.AssignStaff("tomke","feed",left.Id).Ok,"Tomke düngt links");  // ↳ Eine andere Arbeit belegt genau dieselbe Kultur.
+        var reason=V.ActionsAt(left.Id).Single(a=>a.Key=="nurse").Reason;  // ↳ Der Auftrag erklärt die betroffene Person.
+        Inspect(left.Id,false);yield return 0;  // ↳ Prüft die Sperre vor der Eingabe.
+        Must(reason.Contains("Tomke")&&Ui.DeedReady("Pflanzen pflegen")==false&&Ui.TipFor("Pflanzen pflegen")==reason,"Personalbelegung im Inspektor");  // ↳ Markiert die Pflege als gesperrt.
+        Hit("Standort");yield return 0;Hit("Natur Pflanzenverlauf");yield return 0;  // ↳ Wechselt zur bisherigen Werkzeugansicht.
+        Must(Ui.DeedReady("Naturarbeit nurse")==false&&Ui.TipFor("Naturarbeit nurse")==reason&&!V.Perform(left.Id,"nurse").Ok&&!V.Player.Jobs.Any(),"Personalbelegung im Pflanzenverlauf");  // ↳ Kein Bedienweg umgeht die Zuständigkeit.
+        Paused=false;Open("");yield return 0;  // ↳ Schließt das Fenster für den folgenden Hof.
+        GD.Print("OK MISCHPFLEGE · Pinzette, Rechtsklick und Inspektor · Trockenheit, Staunässe, Nachbarn, Personal und Laufzeit");  // ↳ Bestätigt die sechs Durchläufe und die Sperrprobe.
+    }  // ↳ Ende der Pflanzenpflegeprobe.
     // Direct work on world objects with real pointer input: menu rows from the catalogue,
     // locked rows with their reason, markers, people and the break on the terrace.
     IEnumerable<int> WorldChecks(){  // ↳ Definiert WorldChecks mit Rückgabetyp IEnumerable<int>
@@ -370,6 +422,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Panel=="help"&&Ui.HasAction("Zum Wasserbuch"),"Brunnen öffnet die Wasserlieferung");  // ↳ Prüft „Brunnen öffnet die Wasserlieferung“
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
         foreach(var frameStep in CompostChecks())yield return frameStep;  // ↳ Prüft die Einzelpflege vor der nächsten unabhängigen Hofprobe.
+        foreach(var careFrame in NursingChecks())yield return careFrame;  // ↳ Prüft die Behandlung unabhängig von der Kompostgabe.
         // Peas flower one night before they are ripe. Only an own flowering bed that is not pollinated
         // yet leads to the cross, in the menu and in the details alike. The beds grow by real orders
         // and nights, so every state is one a game can reach and a save can hold.

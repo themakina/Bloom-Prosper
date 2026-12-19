@@ -143,6 +143,18 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return j.Tool=="nurse"?b.Grows:j.Tool=="prune"&&b.Kind=="apple";  // ↳ Liefert je nach j.Tool=="nurse" entweder b.Grows oder j.Tool=="prune"&&…
     }  // ↳ Ende von ValidGardenWork
 
+    static (int Infection,int Insects,int Stress,int Vigor) AfterNursing(PlantHistory r)=>  // ↳ Vorschau und Ausführung verwenden dieselben Grenzen für eine Pflege.
+        (Math.Max(0,r.Infection-54),Math.Max(0,r.Insects-63),Math.Max(0,r.Stress-13),Math.Min(100-r.Scar/3,r.Vigor+6));  // ↳ Narben begrenzen die Erholung weiterhin.
+    string NursingEffect(Site site,Tile bed){  // ↳ Nennt die Wirkung einer einzelnen Behandlung am ausgewählten Standort.
+        var history=History(bed)!;var after=AfterNursing(history);  // ↳ Der Auftrag wurde bereits auf vorhandene Belastung geprüft.
+        var sample=BedFindings(bed);  // ↳ Dieselben Bodenwerte und Regeln wie im Pflanzenrat trennen Trockenheit und Staunässe.
+        string water=sample.Causes.HasFlag(Injury.WetRoots)?"Staunässe, nicht gießen":sample.Causes.HasFlag(Injury.Drought)?"Trockenheit, Gießen prüfen":"Bodenfeuchte";  // ↳ Die Pflege selbst verändert die Wasserversorgung nicht.
+        string scope=site.Form?.Slice!=null?$"Nur #{site.Id}, Nachbarn unverändert. ":$"#{site.Id} · ";  // ↳ Der Umriss des gesamten Beets darf keine Mitbehandlung nahelegen.
+        string change=string.Join(", ",new[]{history.Insects>0?$"Insekten {history.Insects} → {after.Insects}":null,  // ↳ Führt ausschließlich vorhandene Belastungen auf.
+            history.Infection>0?$"Infektion {history.Infection} → {after.Infection}":null,history.Stress>0?$"Stress {history.Stress} → {after.Stress}":null}.Where(x=>x!=null));  // ↳ Der verbleibende Befall wird auch bei einer Teilwirkung ausgewiesen.
+        return $"{scope}{water} ({sample.Water} %). {change}. Narben bleiben. 0 l · 0 €";  // ↳ Keine Bewässerung oder zusätzliche Ausgabe durch die Behandlung.
+    }  // ↳ Ende der Wirkungsvorschau.
+
     Result FinishGardenWork(TaskOrder j)  // ↳ Definiert FinishGardenWork mit Rückgabetyp Result
     {  // ↳ Beginn von FinishGardenWork
         var at=j.Tool=="mow"?j.Goal:By(j.Id)?.At??j.Goal;  // ↳ Initialisiert at mit je nach j.Tool=="mow" entweder j.Goal oder By(j.Id)?.At??j…
@@ -165,9 +177,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Bedingung j.Tool=="uproot"
         var r=History(F.Find(j.Id)!)!;  // ↳ Initialisiert r mit History(F.Find(j.Id)!)!
         r.Record(new(F.Day,"nurse"));  // ↳ Ruft r.Record mit new(F.Day,"nurse") auf
-        r.Infection=Math.Max(0,r.Infection-54);r.Insects=Math.Max(0,r.Insects-63);  // ↳ Setzt r.Infection auf den größeren Wert aus (0,r.Infection-54)
-        r.Stress=Math.Max(0,r.Stress-13);  // ↳ Setzt r.Stress auf den größeren Wert aus (0,r.Stress-13)
-        r.Vigor=Math.Min(100-r.Scar/3,r.Vigor+6);  // ↳ Setzt r.Vigor auf den kleineren Wert aus (100-r.Scar/3,r.Vigor+6)
+        (r.Infection,r.Insects,r.Stress,r.Vigor)=AfterNursing(r);  // ↳ Verwendet die Vorschauwerte mit dem Zustand bei Arbeitsende.
         return Yes("Pflanze gepflegt · bei anhaltender Nässe und Enge ist neuer Befall möglich.");  // ↳ Ruft Yes auf
     }  // ↳ Ende von FinishGardenWork
 }  // ↳ Ende von Valley
