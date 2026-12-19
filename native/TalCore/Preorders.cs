@@ -133,9 +133,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         foreach(var p in Preorders){  // ↳ Verarbeitet jedes p aus Preorders
             string what=$"{p.Units} × {RangeGoods[p.Key].Name}";  // ↳ Initialisiert what mit $"{p.Units} × {RangeGoods[p.Key].Name}"
             if(p.Ready&&p.Due==F.Day)  // ↳ Gibt $"Vorbestellung abholbereit · {what} für… als nächsten Wert aus, falls p.Ready&&p.Due==F.Day
-                yield return $"Vorbestellung abholbereit · {what} für {Euro.Show(p.Price)} · bis Tag {p.Until} an der Ausgabe zurückgelegt. Bezahlen im Lieferplan des Fachmarkts.";  // ↳ Gibt $"Vorbestellung abholbereit · {what} für… als nächsten Wert aus
+                yield return $"Vorbestellung abholbereit · {what} für {Euro.Show(p.Price)} · bis Tag {p.Until} an der Ausgabe zurückgelegt. Bezahle im Fachmarkt unter „Vorbestellungen“.";  // ↳ Nennt den Weg zum Zahlungsreiter bei Ankunft an der Ausgabe.
             else if(p.Ready&&p.Until==F.Day)  // ↳ Sonst gilt die Bedingung p.Ready&&p.Until==F.Day
-                yield return $"Letzter Tag · Vorbestellung {what} liegt nur noch heute an der Ausgabe. Bezahlen im Lieferplan des Fachmarkts.";  // ↳ Gibt $"Letzter Tag · Vorbestellung {what} liegt… als nächsten Wert aus
+                yield return $"Letzter Tag · Vorbestellung {what} liegt nur noch heute an der Ausgabe. Bezahle im Fachmarkt unter „Vorbestellungen“.";  // ↳ Nennt den Weg zum Zahlungsreiter am letzten Abholtag.
             // Only a load that would have been here by now without snow or a shortage, not one that is due tomorrow anyway.
             else if(!p.Ready&&p.Due==F.Day+1&&F.Weather=="snow"&&p.Due>p.Placed+SupplierOf(p.Key).Days)  // ↳ Sonst gilt die Bedingung !p.Ready&&p.Due==F.Day+1&&F.Weather=…
                 yield return $"Schnee · Vorbestellung {what} kommt frühestens morgen früh.";  // ↳ Gibt $"Schnee · Vorbestellung {what} kommt… als nächsten Wert aus

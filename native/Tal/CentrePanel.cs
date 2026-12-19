@@ -110,7 +110,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         else if(hallTab==2)TillPanel();  // ↳ Sonst gilt die Bedingung hallTab==2
         else if(hallTab==4)TourPanel();  // ↳ Sonst gilt die Bedingung hallTab==4
         else DockPanel();  // ↳ Führt den Alternativzweig aus
-        Button(Left,644,169,35,"Katalog & Suche",()=>{OpenStore();product=rackKey;storeQty=shoppingList.Find(l=>l.Key==product)?.Units??1;},size:15,control:"Regalsuche");  // ↳ Bietet „Katalog & Suche“ als Aktion an
+        Button(Left,644,169,35,"Katalog & Suche",()=>{OpenStore(pane:StorePane.Articles);product=rackKey;storeQty=shoppingList.Find(l=>l.Key==product)?.Units??1;},size:15,control:"Regalsuche");  // ↳ Öffnet die Artikelsuche am gewählten Regal auch während einer Abholung.
         Button(Left+177,644,170,35,Walking?"Person folgen":"Haus ansehen",()=>{  // ↳ Ruft Button auf
             if(Walking)View.Track(V.Player);else{App.Open("");App.GoHome();}  // ↳ Ruft View.Track mit V.Player auf, falls Walking
         },size:16);  // ↳ Ende von anonyme Funktion
@@ -273,7 +273,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                         advice:$"Saatgut, Gläser, Kompost und Futter gehen binnen {Valley.ReturnDays} Tagen zum bezahlten Preis zurück.");  // ↳ Übergibt $"Saatgut, Gläser, Kompost und Futter…
                 }else Hint((r.Returned?"Ein Teil dieses Einkaufs ging an den Fachmarkt zurück. ":"")+"Entladen · "+use.Name+" · "+use.Use,Left,460,Span,Green,15,17);  // ↳ Ende von Bedingung back.Count>0
                 Button(Left,534,Span,43,"Beleg als neue Liste öffnen",()=>{  // ↳ Bietet „Beleg als neue Liste öffnen“ als Aktion an
-                    OpenStore();shoppingList=r.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList();RefreshCart();  // ↳ Ruft OpenStore auf
+                    var key=useItem;OpenStore(pane:StorePane.Basket);  // ↳ Behält die am Schalter ausgewählte Belegposition beim Fensterwechsel.
+                    shoppingList=r.Lines.Select(l=>new BasketLine(l.Key,l.Units)).ToList();  // ↳ Überträgt ausschließlich die Positionen dieses Belegs in den Entwurf.
+                    int index=shoppingList.FindIndex(l=>l.Key==key);  // ↳ Dieselbe Position kann auf einer anderen Warenkorbseite stehen.
+                    if(index>=0){product=key;storeQty=shoppingList[index].Units;basketPage=index/4;}  // ↳ Zeigt den gewählten Artikel mit seiner Belegmenge.
+                    RefreshCart();  // ↳ Berechnet das heutige Angebot ohne erneute Bestellung.
                 },control:"Nachbestellen");  // ↳ Ende von anonyme Funktion
                 if(V.By(r.Yard) is {Kind:"yard"} yard)  // ↳ Bietet „Zur Baustelle“ als Aktion an, falls V.By(r.Yard) is {Kind:"yard"} yard
                     Button(Left,585,Span,42,"Zur Baustelle",()=>App.Inspect(yard.Id,true),true);  // ↳ Bietet „Zur Baustelle“ als Aktion an

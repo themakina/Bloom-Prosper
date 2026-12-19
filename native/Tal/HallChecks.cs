@@ -50,7 +50,12 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Drain();yield return 0;  // ↳ Bis zur Entladung am Haus weitergehen.
         Must(V.PendingPurchase==null&&V.InStore("pea")==1&&V.InStore("compost")==3&&V.F.Money==cash&&V.S.Trips==1&&  // ↳ Ein Kassenvorgang und genau eine Fahrt durch Mira.
             V.S.Retail!.LastSlip!.Lines.SequenceEqual(bill.Lines)&&Ui.HasAction("Nachbestellen"),"Gemischter Beleg nach der letzten Fahrt");  // ↳ Aus dem vollständigen Beleg weiterarbeiten können.
-        GD.Print("OK MISCHRAMPE 3D · drei Kompostbeutel und Erbsensaat über Regal und Kasse · Einzelweg, Miras Restladung, Laden und vollständiger Beleg");  // ↳ Den Bedienweg unabhängig vom Kerntest melden.
+        Hit("Wagenposten compost");yield return 0;  // ↳ Wählt am Schalter ausdrücklich die drei Kompostbeutel.
+        var delivered=ValleyStore.Encode(V);Hit("Nachbestellen");yield return 0;yield return 0;  // ↳ Übernimmt die gelieferten Waren als neuen Entwurf.
+        Must(Ui.HasAction("Position pea")&&Ui.HasAction("Position compost")&&Ui.HasAction("Nutzung compost")&&Ui.Widget<HSlider>("retail.count").Value==3&&  // ↳ Artikelwahl und Belegmenge müssen zusammenpassen.
+            delivered.SequenceEqual(ValleyStore.Encode(V)),"Nachbestellen wahrt Position und Beleg ohne Kauf");  // ↳ Keine erneute Buchung beim Öffnen.
+        Ui.AuditStorePane("Marktkorb");  // ↳ Kontrolliert die sichtbare Nachbestellung am Beleg.
+        GD.Print("OK MISCHRAMPE 3D · drei Kompostbeutel und Erbsensaat über Regal und Kasse · Einzelweg, Miras Restladung, Laden und Nachbestellung aus dem vollständigen Beleg");  // ↳ Den Bedienweg unabhängig vom Kerntest melden.
     }  // ↳ Ende der geteilten Abholung.
 
     IEnumerable<int> ShelfSupplyChecks(){  // ↳ Folgt drei gekauften Obstbäumen vom Katalog bis zum vollen Regal.
@@ -59,6 +64,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         LoadWorld(farm);Open("");yield return 0;  // ↳ Beginnt auf einem Hof ohne Händlerbuch.
         IEnumerable<int> SelectTree(){  // ↳ Wählt nach dem Laden denselben Artikel über die Suche aus.
             Inspect(V.Market.Id,true);yield return 0;Hit("Fachmarkt");yield return 0;  // ↳ Betritt den Katalog über den Dorfplatz.
+            if(V.PendingPurchase!=null){Hit("Marktartikel");yield return 0;}  // ↳ Während der Abholung öffnet sich zuerst der bezahlte Beleg.
             var field=Ui.Widget<LineEdit>("retail.search");  // ↳ Verwendet die sichtbare Artikelsuche.
             field.Text=name;field.EmitSignal(LineEdit.SignalName.TextChanged,name);yield return 0;  // ↳ Grenzt auf die benannte Sorte ein.
             Hit("Artikel "+tree);yield return 0;  // ↳ Übernimmt die tatsächlich gewählte Regalposition.
@@ -74,7 +80,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.ShownShelf==null&&Ui.HasAction("Lieferant baumschule"),"Lieferanten nach Regalansicht");  // ↳ Verlangt die normale Übersicht.
         Hit("Regal & Nachschub");yield return 0;Hit("Zurück zum Artikel");yield return 0;  // ↳ Kehrt direkt zur Auswahl zurück.
         Must(Ui.Widget<HSlider>("retail.count").Value==3&&Ui.Widget<LineEdit>("retail.search").Text==name&&  // ↳ Prüft den Mengenregler und die bestehende Suche.
-            Ui.HasAction("Fachmarkt bezahlen")&&before.SequenceEqual(ValleyStore.Encode(V)),"Unveränderte Liste und Vorschau ohne Buchung");  // ↳ Die Auswahl bleibt kaufbar, die Partie dabei bytegleich.
+            !Ui.Shows("Fachmarkt bezahlen")&&before.SequenceEqual(ValleyStore.Encode(V)),"Unveränderte Liste und Vorschau ohne Buchung");  // ↳ Die Auswahl bleibt kaufbar, die Partie dabei bytegleich.
+        Hit("Marktkorb");yield return 0;  // ↳ Der Entwurf bleibt auch nach dem Lieferplan im Warenkorb.
+        Must(Ui.HasAction("Fachmarkt bezahlen")&&before.SequenceEqual(ValleyStore.Encode(V)),"Freigabe erst im Warenkorb");  // ↳ Der Reiterwechsel darf weder bestellen noch abbuchen.
         Hit("Fachmarkt bezahlen");yield return 0;  // ↳ Kauft ausdrücklich die drei Bäume aus der Liste.
         Must(V.PendingPurchase?.Lines.Single() is {Units:3} line&&line.Key==tree,"Beleg über drei Bäume");  // ↳ Prüft, dass die ursprüngliche Stückzahl bezahlt wurde.
         Hit("Lieferplan");yield return 0;Hit("Regal & Nachschub");yield return 0;  // ↳ Prüft den noch ausstehenden Auftrag an die Baumschule.
@@ -372,6 +380,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Must(Ui.HasAction("Artikel lamp")&&!Ui.HasAction("Lieferant bau")&&!Ui.HasAction("Artikel "+tree),"Abteilung aus dem Lieferplan");  // ↳ Prüft „Abteilung aus dem Lieferplan“
             Hit("Artikel lamp");yield return 0;Hit("Auf die Liste");yield return 0;  // ↳ Löst „Artikel lamp“ im Test aus
             Must(V.SupplyLine("lamp")=="Baustoffhandel · liefert in 2 Tagen"&&V.SupplyLine(tree)=="Baumschule · liefert in 3 Tagen","Lieferant am Artikel");  // ↳ Prüft „Lieferant am Artikel“
+            Hit("Marktkorb");yield return 0;  // ↳ Bestätigt beide ausgewählten Artikel am gemeinsamen Beleg.
             Hit("Fachmarkt bezahlen");yield return 0;  // ↳ Löst „Fachmarkt bezahlen“ im Test aus
             Must(V.OnShelf("lamp")==11&&V.OnShelf(tree)==3&&V.SupplyLine("lamp")=="Nachschub übermorgen · 1 Stück"&&  // ↳ Prüft „Lieferzeit am Artikel“
                 V.SupplyLine(tree)=="Nachschub in 3 Tagen · 1 Stück"&&V.SupplyLine("pea")=="Saatguthaus · liefert über Nacht","Lieferzeit am Artikel");  // ↳ Verknüpft die Teilausdrücke mit ==
@@ -421,13 +430,16 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Ui.Widget<HSlider>("retail.count").Value=2;yield return 0;Hit("Auf die Liste");yield return 0;  // ↳ Setzt Ui.Widget<HSlider>("retail… auf 2
             // A saved list opens the ledger of the farm: from then on the mailbox reports offers.
             Hit("Liste speichern");yield return 0;  // ↳ Löst „Liste speichern“ im Test aus
+            Hit("Marktkorb");yield return 0;  // ↳ Prüft den Listenpreis vor dem Beginn der Aktion im Warenkorb.
             Must(Ui.OfferPills.Count==0&&V.ShelfPrice("compost",2)==list*2&&Ui.HasAction("Fachmarkt bezahlen"),"Listenpreis am Vortag");  // ↳ Prüft „Listenpreis am Vortag“
+            Hit("Marktartikel");yield return 0;  // ↳ Zeigt wieder Trefferliste und Artikelkarte für den Tageswechsel.
             // The catalogue stays open over midnight: the tags appear and the quote follows the new price.
             Must(V.Finish().Ok,"Tageswechsel");ObserveHof();yield return 0;yield return 0;  // ↳ Prüft „Tageswechsel“
             Must(V.F.Day==days.From&&Panel=="shop"&&V.Notices.First(n=>n.Path=="supplies") is {} post&&post.Kind==BulletinKind.Market&&post.Site==V.Market.Id&&  // ↳ Prüft „Angebot im Marktpostfach“
                 post.Text==$"{until} · Der Landhandel gibt {days.Percent} % auf Garten, Tierbedarf.","Angebot im Marktpostfach");  // ↳ Verknüpft die Teilausdrücke mit ==
             Must(Ui.OfferPills.SequenceEqual([tag,$"{tag}   ·   {until}"])&&V.ShelfPrice("compost",2)==today*2&&today<list,"Angebot im Katalog");  // ↳ Prüft „Angebot im Katalog“
             decimal money=V.F.Money;  // ↳ Initialisiert money mit V.F.Money
+            Hit("Marktkorb");yield return 0;  // ↳ Öffnet den Beleg nach der Preisänderung.
             Hit("Fachmarkt bezahlen");yield return 0;  // ↳ Löst „Fachmarkt bezahlen“ im Test aus
             Must(V.F.Money==money-today*2&&V.PendingPurchase is {} paid&&paid.Lines.Single().Price==today*2,"Kauf zum Angebotspreis");  // ↳ Prüft „Kauf zum Angebotspreis“
             Hit("Abholung starten");Drain();yield return 0;  // ↳ Löst „Abholung starten“ im Test aus
@@ -487,7 +499,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Hit("Vorbestellung ansehen");yield return 0;  // ↳ Löst „Vorbestellung ansehen“ im Test aus
             Must(Ui.SupplyBoardPreorders().Single()==$"30 × {peaName} · {Euro.Show(price)} · Lieferung morgen früh (Tag {day+1})"&&  // ↳ Prüft „Vorbestellung im Lieferplan“
                 !Ui.HasAction("Vorbestellung bezahlen")&&Ui.HasAction("Vorbestellung streichen pea")&&Ui.SupplyBoardDocked()==""&&  // ↳ Ergänzt die Argumente von Must
-                !Ui.HasAction("Fachmarkt bezahlen"),"Vorbestellung im Lieferplan");  // ↳ Ergänzt die Argumente von Must
+                !Ui.HasAction("Fachmarkt bezahlen"),"Offene Vorbestellung im Auftragsreiter");  // ↳ Ergänzt die Argumente von Must
             // The board stays open over midnight. The van of the seed house came, the packs wait at the dispatch counter.
             Must(V.Finish().Ok,"Tageswechsel");ObserveHof();yield return 0;yield return 0;  // ↳ Prüft „Tageswechsel“
             Must(V.F.Day==day+1&&Panel=="shop"&&V.PreorderOf("pea") is {Ready:true}&&Ui.SupplyBoardDocked()=="Saatguthaus"&&  // ↳ Prüft „Ware an der Ausgabe“
@@ -511,11 +523,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Hit("Vorbestellen");yield return 0;  // ↳ Löst „Vorbestellen“ im Test aus
             Must(V.PreorderOf(shrub) is {Units:8} hedge&&hedge.Due==day+4&&Ui.HasAction("Vorbestellung ansehen"),"acht Sträucher vorbestellt");  // ↳ Prüft „acht Sträucher vorbestellt“
             Hit("Vorbestellung ansehen");yield return 0;  // ↳ Löst „Vorbestellung ansehen“ im Test aus
-            Must(Ui.SupplyBoardPreorders().Single().EndsWith($"Lieferung in 3 Tagen (Tag {day+4})",StringComparison.Ordinal)&&Ui.HasAction("Vorbestellung "+shrub),"Sträucher im Lieferplan");  // ↳ Prüft „Sträucher im Lieferplan“
+            Must(Ui.SupplyBoardPreorders().Single().EndsWith($"Lieferung in 3 Tagen (Tag {day+4})",StringComparison.Ordinal)&&Ui.HasAction("Vorbestellung "+shrub),"Sträucher im Auftragsreiter");  // ↳ Prüft „Sträucher im Lieferplan“
             Hit("Vorbestellung streichen "+shrub);yield return 0;  // ↳ Ruft Hit auf
             Must(V.Preorders.Count==0&&V.S.Retail!.Preorders==null&&V.F.Money==money&&Ui.SupplyBoardPreorders().Length==0&&  // ↳ Prüft „gestrichen ohne Kosten“
                 !Ui.HasAction("Vorbestellung bezahlen"),"gestrichen ohne Kosten");  // ↳ Ergänzt die Argumente von Must
-            GD.Print($"OK VORBESTELLUNG 3D · 30 × {peaName} über die Regalmenge hinaus im Katalog bestellt, Lieferplan über Mitternacht, Lieferwagen und Meldung am Morgen, {Euro.Show(price)} an der Ausgabe bezahlt und abgeholt · 8 × {shrubName} vorbestellt und kostenlos gestrichen");  // ↳ Gibt $"OK VORBESTELLUNG 3D · 30 ×… aus
+            GD.Print($"OK VORBESTELLUNG 3D · 30 × {peaName} über die Regalmenge hinaus im Katalog bestellt, Vorbestellungen über Mitternacht, Lieferwagen und Meldung am Morgen, {Euro.Show(price)} an der Ausgabe bezahlt und abgeholt · 8 × {shrubName} vorbestellt und kostenlos gestrichen");  // ↳ Gibt $"OK VORBESTELLUNG 3D · 30 ×… aus
         }  // ↳ Ende von HallChecks
         phase="Rückgabe an der Ausgabe";  // ↳ Setzt phase auf "Rückgabe an der Ausgabe"
         {  // ↳ Beginn von HallChecks

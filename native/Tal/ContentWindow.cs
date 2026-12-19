@@ -34,7 +34,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von OpenCatalog
     void ShowBaseSeed(SupplyItem seed){  // ↳ Führt zur Grundkultur im Fachmarkt, ohne eine Menge in die Einkaufsliste einzutragen.
         if(atlasDraft){  // ↳ Der direkte Rückweg soll auch noch ungespeicherte Mengen erhalten.
-            App.Open("shop");shopping=true;supplyBoard=false;  // ↳ Kehrt in die Artikelansicht des laufenden Einkaufs zurück.
+            App.Open("shop");shopping=true;  // ↳ Behält den Entwurf für den Wechsel über ShowProduct zur Grundkultur.
             RefreshCart();  // ↳ Berechnet das Angebot für den unveränderten Entwurf erneut.
         }  // ↳ Ohne laufenden Entwurf lädt die Produktsuche die gespeicherte Liste.
         ShowProduct(seed);  // ↳ Verwendet die bestehende Auswahl mit der bisherigen Stückzahl und allen Kaufsperren.
