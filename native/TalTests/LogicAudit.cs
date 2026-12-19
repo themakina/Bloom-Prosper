@@ -566,10 +566,11 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
             if (w.Body.Jobs.FirstOrDefault() is { Tool: "deliver" } drop &&  // ↳ Auch in der letzten angebrochenen Minute muss die Einlagerung stimmen.
                 (w.Load is not { Count: > 0 } || drop.Id != v.Home.Id || drop.Goal != v.Home.Door))  // ↳ Der Rückweg braucht eine echte Ladung und das eigene Haus.
                 run.Note("P0 Einlagerung ohne Ladung oder Haus", w.Name);  // ↳ Eine leere Kiste darf die Karre nicht weiter binden.
-            if (w.OnDuty && v.F.Minutes >= w.Until + 1 &&  // ↳ SendHome rundet ab. Erst nach dieser Minute ist die Schicht sicher verarbeitet.
-                (w.Body.Jobs.Count > 1 || w.Body.Jobs.FirstOrDefault() is { } jobAfter &&  // ↳ Nur der angefangene Arbeitsschritt oder der Rückweg bleibt.
-                    jobAfter.Tool != "deliver" && w.Body.Work <= 0 ||  // ↳ Andere Arbeit muss beim Schichtende bereits begonnen haben.
-                 w.Load != null && w.Body.Jobs.Count == 0))  // ↳ Eine Ladung ohne Folgeauftrag bleibt unterwegs liegen.
+            if (w.Load != null && w.Body.Jobs.Count == 0)  // ↳ Auch mitten im Dienst braucht jede geladene Kiste eine Fortsetzung.
+                run.Note("P0 Ladung ohne Folgeauftrag", w.Name);  // ↳ Erkennt die blockierte Ernte unabhängig von der Schubkarre.
+            if (w.OnDuty && v.F.Minutes >= w.Until + 1 &&  // ↳ Gibt dem Dienstende bis zum nächsten Personalzeitschritt Zeit.
+                (w.Body.Jobs.Count > 1 || w.Body.Jobs.FirstOrDefault() is { } jobAfter &&  // ↳ Erlaubt nur die begonnene Arbeit oder den Rückweg.
+                    jobAfter.Tool != "deliver" && w.Body.Work <= 0))  // ↳ Ein neuer Auftrag darf nicht mehr beginnen.
                 run.Note("P0 Auftrag nach Dienstende", w.Name);  // ↳ Gemeldet wird die betroffene Person.
             if (w.Wheel)  // ↳ Die Karre bleibt auch während der Rückfahrt belegt.
             {  // ↳ Beginn der Fahrzeugprüfung.
@@ -632,6 +633,7 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         if (v.Ship(offer).Ok || Raw(v) != before || v.Offer(v.Market.Id, "carrot", 1, marketLoad)?.Units != Valley.HandLimit)  // ↳ Nur die Handmenge lässt sich noch neu anbieten.
             run.Note("P0 Fahrzeug trotz Personalernte vergeben", "Veraltetes Angebot");  // ↳ Eine kleinere Menge muss neu ausgewählt werden.
         Until(() => Enno().Load is { Count: 1 } && Enno().Body.Work > 0 && Enno().Body.Jobs[0].Id == beds[1]);  // ↳ Die zweite Ernte ist begonnen.
+        Fault("Ladung ohne Folgeauftrag", (_, w) => { w.Body.Work = 0; w.Body.Jobs.Clear(); });  // ↳ Nimmt die Folgearbeit noch während der Schicht weg, lässt die erste Ernte auf der Karre.
         decimal cash = v.F.Money;  // ↳ Beide Schichten sind schon bezahlt.
         Accept(v.SendHome("enno"));  // ↳ Die erste Ernte ist unterwegs, die dritte bleibt stehen.
         run.V = v = FarmFixtures.Reload(v);  // ↳ Noch vor dem ersten Schließschritt laden.
@@ -652,7 +654,7 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         Goods(parallel);  // ↳ Die Ladungen beanspruchen getrennte Ware.
         run.Findings.AddRange(parallel.Findings);  // ↳ Befunde aus dem Nebenlauf im selben Ergebnis melden.
         Fault("Personalcharge nicht eindeutig", (farm, w) => farm.Player.Dispatch = [w.Load![0]]);  // ↳ Eine getragene Charge zugleich für den Markt verplanen.
-        Fault("Auftrag nach Dienstende", (_, w) => w.Body.Jobs.Clear());  // ↳ Die Ladung ohne Rückweg stehen lassen.
+        Fault("Ladung ohne Folgeauftrag", (_, w) => w.Body.Jobs.Clear());  // ↳ Die Ladung ohne Rückweg stehen lassen.
         Fault("Auftrag nach Dienstende", (farm, w) => w.Body.Jobs.Add(new("harvest", farm.By(beds[2])!.Door, beds[2])));  // ↳ Einen noch offenen Auftrag wieder anhängen.
         run.Last = "Einlagerung";  // ↳ Der reguläre Weg endet am Haus.
         Until(() => !Enno().OnDuty);  // ↳ Einmal einlagern und die Schicht schließen.
