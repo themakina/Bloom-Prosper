@@ -289,7 +289,12 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         var plan=v.Diary.Sowing!;var original=ValleyStore.Encode(v);  // ↳ Nimmt die gespeicherte Auswahl als Vergleich.
         Check(v.PlanSeed("pea",1,1).Required==2&&v.ReviewSowing().Demand is {Required:6,Missing:6}&&  // ↳ Erkennt das versehentliche Ausweichen auf den kleinen Bereich.
             !v.FinishSeedDraft(plan,true).Ok&&original.SequenceEqual(ValleyStore.Encode(v)),"Saatplan ohne Bestand");  // ↳ Eine Ablehnung bucht und reserviert nichts.
-        Invalid(v,x=>x.Diary.Sowing=plan with{Density=2});Invalid(v,x=>x.Diary.Sowing=plan with{Crop="unbekannt"});  // ↳ Lehnt fremde Saat und ein ungültiges Muster ab.
+        foreach(var bad in new[]{plan with{Density=2},plan with{Crop="unbekannt"},plan with{Crop=null!}}){  // ↳ Trifft ungültige Abstände sowie fehlende und fremde Kulturen.
+            Check(!v.RememberSowing(right,bad.Crop,bad.Density).Ok&&v.Diary.Sowing==plan,"Ungültige Eingabe ersetzt den Saatplan");  // ↳ Bewahrt die vorherige gültige Wahl.
+            Invalid(v,x=>x.Diary.Sowing=bad);  // ↳ Der Speicherprüfer muss beschädigte Entwürfe weiterhin ablehnen.
+            var damaged=Reload(v);damaged.Diary.Sowing=bad;  // ↳ Prüft den Fehler im laufenden Spiel unabhängig vom Speichern.
+            Check(damaged.ReviewSowing().Demand==null&&!damaged.FinishSeedDraft(bad,true).Ok&&!damaged.Busy,"Ungültiger Saatplan freigegeben");  // ↳ Vorschau und Auftrag bleiben auch ohne gültigen Katalogeintrag gesperrt.
+        }  // ↳ Ende der ungültigen Eingaben.
         var changed=Reload(v);Accept(changed.JoinBed(left));changed=Reload(changed);  // ↳ Vereint das Beet während des Einkaufs.
         Check(changed.ReviewSowing().Demand==null&&!changed.FinishSeedDraft(plan,true).Ok,"Vereinte Fläche ersetzt das Ziel");  // ↳ Die Hauptfläche ist kein Ersatz.
         Accept(changed.RememberSowing(left,"pea",1));Accept(changed.SplitBed(left,false,2));  // ↳ Die Hauptkennung überlebt eine erneute Aufteilung.
@@ -306,9 +311,16 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
             !v.FinishSeedDraft(plan,true).Ok&&!v.Busy&&v.F.Money==paid,"Teilabholung doppelt gezählt");  // ↳ Keine automatische Bestellung und keine Aussaat.
         Accept(v.CollectGoods());Drain(v);v=CheckedReload(v,Check);  // ↳ Erst nach der Entladung stehen alle sieben Portionen bereit.
         var occupied=Reload(v);Accept(occupied.Order("sow",occupied.By(right)!.At,"pea",0));  // ↳ Plant zwischenzeitlich eine andere Dichte auf derselben Fläche.
+        Check(!occupied.RememberSowing(right,"radish",0).Ok&&occupied.Diary.Sowing==plan,"Laufende Aussaat überschreibt den gemerkten Plan");  // ↳ Auch vor dem ersten Keimling ist die Fläche schon vergeben.
         Check(occupied.ReviewSowing().Demand==null,"Bereich bereits verplant");Drain(occupied);occupied=Reload(occupied);  // ↳ Sowohl ein offener Auftrag als auch eine Kultur müssen sperren.
         Check(occupied.ReviewSowing().Block.Contains("belegt")&&!occupied.FinishSeedDraft(plan,true).Ok,"Belegte Fläche");  // ↳ Nennt die Ursache und erhält die Kultur.
         Accept(occupied.FinishSeedDraft(plan,false));Check(occupied.Diary.Sowing==null&&occupied.F.Money==paid,"Plan verwerfen");  // ↳ Das Verwerfen berührt die Zahlung nicht.
+        var switched=Reload(v);Accept(switched.RememberSowing(right,"radish",0));switched=CheckedReload(switched,Check);  // ↳ Wechselt die Kultur und das Muster bei gleicher Zielkennung.
+        var current=switched.Diary.Sowing!;var snapshot=ValleyStore.Encode(switched);  // ↳ Beide Kulturen sind nun verfügbar.
+        Check(!switched.FinishSeedDraft(plan,true).Ok&&!switched.FinishSeedDraft(plan,false).Ok&&snapshot.SequenceEqual(ValleyStore.Encode(switched)),"Alte Freigabe nach Kulturwechsel");  // ↳ Der vorige Dialog darf weder aussäen noch den neuen Plan löschen.
+        Accept(switched.FinishSeedDraft(current,true));Drain(switched);switched=CheckedReload(switched,Check);  // ↳ Säen darf erst die neue Freigabe.
+        Check(switched.F.Find(right) is {Crop:"radish",Density:0}&&switched.FreeSeed("pea")==7&&switched.F.Money==paid,"Falsche Saat nach Kulturwechsel");  // ↳ Die gekauften Erbsen und der Kassenstand bleiben unberührt.
+        Console.WriteLine("OK SAATPLANWECHSEL · belegtes Ziel, ungültige Eingaben und veraltete Freigabe gesperrt, nur neue Kultur gesät");  // ↳ Belegt die zusätzlichen Gegenproben.
         Accept(v.Order("sow",v.By(left)!.At,"pea",0));  // ↳ Bindet eine Portion auf der Nachbarfläche.
         Check(v.ReviewSowing() is {Demand:{Free:6,Ordered:0,Missing:0},Block:""},"Gebundene Saat");  // ↳ Genau sechs Portionen bleiben für die rechte Fläche.
         Accept(v.FinishSeedDraft(plan,true));Check(!v.FinishSeedDraft(plan,true).Ok,"Doppelter Auftrag");  // ↳ Fordert eine ausdrückliche und einmalige Freigabe.

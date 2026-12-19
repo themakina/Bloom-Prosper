@@ -27,16 +27,18 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende der allgemeinen Mengenplanung.
     public Result RememberSowing(int site,string crop,int density){  // ↳ Ein Klick auf Bedarf und Einkauf merkt den konkreten Bereich.
         if(By(site) is not {Owner:0,Grows:true} b||F.Find(site) is not {Crop:""})return No("Wähle einen freien Bereich.");  // ↳ Ersetzt den bisherigen Entwurf nur durch ein gültiges Ziel.
+        if(PlannedSowing(site)!=null)return No("Hier ist schon eine Aussaat geplant.");  // ↳ Ein eigener oder übergebener Auftrag schützt den bisherigen Merkzettel vor dem Überschreiben.
         var draft=new SeedDraft(site,b.Form?.Slice,crop,density);  // ↳ Erkennt später auch eine Teilung bei unveränderter Hauptkennung.
         if(!draft.Valid(F.Next))return No("Kultur und Pflanzabstand prüfen.");  // ↳ Verwirft unzulässige Eingaben.
         Diary.Sowing=draft;Revision++;return Yes($"Saatplan für Bereich {site} gemerkt. Noch kein Auftrag.");  // ↳ Die Auswahl reserviert weder Geld noch Saat.
     }  // ↳ Ende der Auswahl.
     public SeedReview ReviewSowing(){  // ↳ Ermittelt beim Wiedereinstieg alle veränderlichen Werte neu.
         if(Diary.Sowing is not {} p)return new(null,0,"Kein Saatplan gemerkt.");  // ↳ Ermöglicht einen sicheren Aufruf auch ohne Entwurf.
+        if(!p.Valid(F.Next))return new(null,0,"Ungültiger Saatplan. Bitte neu wählen.");  // ↳ Prüft die gemerkten Eingaben vor dem Katalogzugriff und erneut bei der Freigabe.
         if(By(p.Site) is not {Owner:0,Grows:true} b||b.Form?.Slice!=p.Slice||F.Find(p.Site) is not {} bed)  // ↳ Weicht nie auf die erste freie Nachbarfläche aus.
             return new(null,0,$"Bereich {p.Site} wurde geändert oder entfernt. Bitte neu wählen.");  // ↳ Ein Umbau erfordert eine neue Auswahl.
         if(bed.Crop!="")return new(null,0,$"Bereich {p.Site} ist mit {bed.Definition.Name} belegt. Bitte neu wählen.");  // ↳ Schützt zwischenzeitlich ausgebrachte Kulturen.
-        if(Player.Jobs.Concat(StaffSowing).Any(j=>j.Tool=="sow"&&j.Id==p.Site))return new(null,0,"Hier ist schon eine Aussaat geplant.");  // ↳ Berücksichtigt auch die Aufträge der Belegschaft.
+        if(PlannedSowing(p.Site)!=null)return new(null,0,"Hier ist schon eine Aussaat geplant.");  // ↳ Berücksichtigt auch die Aufträge der Belegschaft.
         int need=Planting.For(Content.Goods[p.Crop],p.Density).On(bed.SquareMetres).Portions;  // ↳ Rundet ausschließlich für die tatsächlich gewählte Fläche.
         int ahead=(PreorderOf(p.Crop)?.Units??0)+6*(PreorderOf("bulk."+p.Crop)?.Units??0);  // ↳ Noch unbezahlte Lieferzusagen mindern nur den zusätzlichen Einkaufsbedarf.
         var demand=SeedQuote(p.Crop,1,need,1,ahead);  // ↳ Trennt entladene Portionen von Wagen und offener Fracht.
