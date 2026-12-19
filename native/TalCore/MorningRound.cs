@@ -19,6 +19,7 @@ public sealed record CareSettings(CareWater Water=CareWater.Bedarf,bool Weed=tru
 public sealed record BedCare(int Id,string Crop,int Age,decimal Moisture,int Grade,bool Ready,  // ↳ Definiert den Datensatz BedCare
     decimal Need,decimal Litres,bool Weed,bool Feed,int Picked,string Note,bool Skipped,bool Trial)  // ↳ Übernimmt Need vom Typ decimal
 {  // ↳ Beginn von BedCare
+    public bool WaterPending {get;init;}  // ↳ Kennzeichnet offene Gießziele ausschließlich bei zu wenig frei verfügbarem Wasser.
     public bool Omitted=>Skipped||Trial;  // ↳ Omitted liefert Skipped||Trial
     public bool Active=>Litres>0||Weed||Feed||Picked>0;  // ↳ Active liefert Litres>0||Weed||Feed||Picked>0
 }  // ↳ Ende von BedCare
@@ -83,10 +84,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     // Cover as many full minima as possible. Optional reserve watering only
     // shares what remains AFTER the minimum for all selected beds is set aside.
-    Dictionary<int,decimal> Distribute(List<BedCare> beds,CareWater mode,decimal available){  // ↳ Definiert Distribute mit Rückgabetyp Dictionary<int,decimal>
+    Dictionary<int,decimal> Distribute(List<BedCare> beds,CareWater mode,decimal available,Dictionary<int,string> blocked){  // ↳ Berücksichtigt beim Verteilen die zuvor ermittelten Belegungen.
         Dictionary<int,decimal> doses=[];  // ↳ Initialisiert doses mit []
         if(mode==CareWater.Aus)return doses;  // ↳ Liefert doses, falls mode==CareWater.Aus
-        foreach(var b in beds.Where(b=>b.Need>0&&!b.Omitted).OrderBy(b=>b.Need)){  // ↳ Verarbeitet jedes b aus beds.Where(b=>b.Need>0&&!b.Omitted)…
+        foreach(var b in beds.Where(b=>b.Need>0&&!b.Omitted&&!blocked.ContainsKey(b.Id)).OrderBy(b=>b.Need)){  // ↳ Nur frei zugängliche Beete mit verfügbarer Kanne nehmen an der Verteilung teil.
             if(b.Need>available)break;  // ↳ Verlässt den aktuellen Fall oder die Schleife, falls b.Need>available
             doses.Add(b.Id,b.Need);available-=b.Need;  // ↳ Ergänzt b.Id in doses
         }  // ↳ Ende von Schleife über beds.Where(b=>b.Need>0&&!b…
@@ -122,6 +123,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 if(trial.B.Harvest==null)protectedIds.Add(trial.B.Id);  // ↳ Ergänzt trial.B.Id in protectedIds, falls trial.B.Harvest==null
             }  // ↳ Ende von Schleife über book.Runs.Where(t=>t.Running…
         }  // ↳ Ende von Bedingung !settings.IncludeTrials&&Diary…
+        Dictionary<int,string> waterBlocks=[];  // ↳ Hält nur die Sperrgründe dieser Vorschau fest, ohne einen Auftrag zu reservieren.
         List<BedCare> beds=[];  // ↳ Initialisiert beds mit []
         var ordered=plots.Values.GroupBy(p=>p.At.Z).OrderBy(row=>row.Key)  // ↳ Initialisiert ordered mit plots.Values.GroupBy(p=>p.At.Z).OrderBy…
             .SelectMany((row,i)=>row.OrderBy(p=>i%2==0?p.At.X:-p.At.X));  // ↳ Ergänzt die Argumente von plots.Values.GroupBy(p=>p.At…
@@ -129,10 +131,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             var t=tiles[plot.Id];  // ↳ Initialisiert t mit tiles[plot.Id]
             string note=omitted.Contains(t.Id)?"Manuell ausgelassen":  // ↳ Initialisiert note mit je nach omitted.Contains(t.Id) entweder "Manuell… oder protectedIds…
                 protectedIds.Contains(t.Id)?"Laufender Beetvergleich":t.Crop==""?"Frei für die Aussaat":"";  // ↳ Sucht t.Id in protectedIds
+            decimal need=S.Water.Required(t,null,0);  // ↳ Der Wasserbedarf bleibt auch bei belegtem Beet sichtbar.
+            if(need>0&&note==""&&settings.Water!=CareWater.Aus&&StaffClaim("water",plot,Player.Jobs) is {} block)  // ↳ Prüft Beet und Kanne einmal je ausgewähltem Ziel mit der Regel für Einzelaufträge.
+                waterBlocks.Add(t.Id,block);  // ↳ Verwendet dieselbe Begründung für Zuteilung und Beethinweis.
             beds.Add(new(t.Id,t.Crop,t.Age,Game.ExactMoisture(t),t.Crop==""?0:Game.Grade(t),t.Ready,  // ↳ Ergänzt new(t.Id,t.Crop,t.Age,Game… in beds
-                S.Water.Required(t,null,0),0,false,false,0,note,omitted.Contains(t.Id),protectedIds.Contains(t.Id)));  // ↳ Übergibt S.Water.Required(t,null,0)
+                need,0,false,false,0,note,omitted.Contains(t.Id),protectedIds.Contains(t.Id)));  // ↳ Nimmt zunächst den Bedarf ohne eine zugesagte Wassermenge auf.
         }  // ↳ Ende von Schleife über ordered
-        var doses=Distribute(beds,settings.Water,Math.Max(0,S.Water.Well+S.Water.Can-settings.Keep));  // ↳ Initialisiert doses mit Distribute(beds,settings.Water,Math.Max(0…
+        var doses=Distribute(beds,settings.Water,Math.Max(0,S.Water.Well+S.Water.Can-settings.Keep),waterBlocks);  // ↳ Verteilt nur den freien Vorrat auf mögliche Gießziele.
         List<TaskOrder> jobs=[];  // ↳ Initialisiert jobs mit []
         int bags=F.Items["compost"],space=Capacity-Stock;  // ↳ Legt bags, space vom Typ int an
         // Visit each growing plant once. Harvest last so the basket can stay
@@ -158,7 +163,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 if(b.Need>0){  // ↳ Führt den Zweig aus, wenn b.Need>0
                     decimal dose=doses.GetValueOrDefault(b.Id);  // ↳ Initialisiert dose mit doses.GetValueOrDefault(b.Id)
                     if(settings.Water==CareWater.Aus)notes.Add("Gießen ausgeschaltet");  // ↳ Ergänzt "Gießen ausgeschaltet" in notes, falls settings.Water==CareWater.Aus
-                    else if(dose==0)notes.Add("Wasser nach Rücklage zu knapp");  // ↳ Sonst gilt die Bedingung dose==0
+                    else if(dose==0){  // ↳ Trennt gesperrte Ziele vom tatsächlich ungedeckten Bedarf.
+                        if(waterBlocks.TryGetValue(b.Id,out var reason))notes.Add(reason);  // ↳ Übernimmt die Belegung aus der Vorprüfung.
+                        else{  // ↳ Das Beet ist frei, aber die kleinste volle Gabe passt nicht mehr ins Budget.
+                            b=b with{WaterPending=true};  // ↳ Behält das offene Ziel für die Teilmengenauswahl bei.
+                            notes.Add("Wasser nach Rücklage zu knapp");  // ↳ Begründet die fehlende Gabe im Beetdetail.
+                        }  // ↳ Ende der Mengenprüfung.
+                    }  // ↳ Ende der Prüfung ohne Gießgabe.
                     else if(Add("water",settings.Water==CareWater.Bedarf?0:dose))b=b with{Litres=dose};  // ↳ Sonst gilt die Bedingung Add("water",settings.Water==CareWater…
                 }  // ↳ Ende von Bedingung b.Need>0
                 if(tile.Weed&&settings.Weed&&Add("weed"))b=b with{Weed=true};  // ↳ Setzt b auf eine Kopie von b mit angepassten Werten, falls tile.Weed&&settings.Weed&&Add("weed")

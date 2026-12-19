@@ -274,8 +274,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string[] tools=["sow","water","weed","feed","harvest"];  // ↳ Initialisiert tools mit ["sow","water","weed","feed","harvest"]
         for(int i=0;i<tools.Length;i++){  // ↳ Wiederholt den Schritt, solange i<tools.Length
             string tool=tools[i];  // ↳ Initialisiert tool mit tools[i]
-            Button(Left+178*(i%2),460+i/2*47,168,41,Valley.Label(tool),()=>App.Act(V.GroupOrder(App.GroupId,tool,App.Density)),  // ↳ Ruft Button auf
-                blocked:(saved)?null:"Speichere die Beetgruppe vor dem gemeinsamen Auftrag.");  // ↳ Übergibt (saved)?null:"Speichere die Beetgruppe vor…
+            Button(Left+178*(i%2),460+i/2*47,168,41,Valley.Label(tool),()=>{  // ↳ Öffnet bei Gießaufträgen zuerst die Verbrauchsvorschau für die gespeicherte Zone.
+                if(tool=="water")OpenMorning(App.GroupIds,new(CareWater.Auffüllen,Weed:false,Keep:V.MorningSettings.Keep,IncludeTrials:V.MorningSettings.IncludeTrials));  // ↳ Plant nur das Gießen unter Beachtung von Rücklage und Versuchsschutz.
+                else App.Act(V.GroupOrder(App.GroupId,tool,App.Density));  // ↳ Alle anderen Gruppenaufträge behalten ihren bisherigen Bedienweg.
+            },  // ↳ Ende der Werkzeugwahl.
+                blocked:(saved)?null:"Speichere die Beetgruppe vor dem gemeinsamen Auftrag.",control:tool=="water"?"Zone gießen":null);  // ↳ Übergibt (saved)?null:"Speichere die Beetgruppe vor…
         }  // ↳ Ende von Zählschleife
         Button(Left+178,554,168,41,"Anzeigen",()=>{  // ↳ Bietet „Anzeigen“ als Aktion an
             View.Focus(new((float)beds.Average(t=>t.X)+1,0,(float)beds.Average(t=>t.Y)+1),31);View.Pitch=.93f;  // ↳ Ruft View.Focus auf
@@ -467,7 +470,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         bool bredBed=b.Owner==0&&b.Grows&&tile is {Crop.Length:>0}&&Valley.SeedCrop(tile.Crop);  // ↳ Initialisiert bredBed mit b.Owner==0&&b.Grows&&tile is {Crop…
         bool outdoor=b.Kind=="bed"&&b.Owner==0;  // ↳ Initialisiert outdoor mit b.Kind=="bed"&&b.Owner==0
         bool divide=outdoor&&tile is {Crop:""};  // ↳ Initialisiert divide mit outdoor&&tile is {Crop:""}
-        string heading=divide&&b.Form?.Slice!=null?$"Teil · Beet {b.BedNumber}":outdoor?(b.Raised?"Hochbeet":"Ebenerdig"):V.Owner(b.Owner);  // ↳ Initialisiert heading mit je nach divide&&b.Form?.Slice!… entweder $"Teil · Beet {b… oder outdoor?(b…
+        string heading=outdoor&&b.Form?.Slice!=null?$"Teil · Beet {b.BedNumber}":outdoor?(b.Raised?"Hochbeet":"Ebenerdig"):V.Owner(b.Owner);  // ↳ Auch nach der Aussaat bleibt die gemeinsame Beetnummer sichtbar.
         Side($"{heading}   /   {b.Area:0.##} m²   ·   {b.Id}",tile is {Crop.Length:>0}?Valley.Content.Goods[tile.Crop].Name:b.Pavers?"Pflasterweg":b.Kind=="apple"?Valley.FruitName(b.Cultivar):b.Spec.Name,(bredBed?593:543)+(outdoor||tile!=null&&Bloom.Game.PerennialHerb(tile.Crop)?50:0));  // ↳ Ruft Side auf
         if(tile is {Crop.Length:>0}){  // ↳ Führt den Zweig aus, wenn tile is {Crop.Length:>0}
             var p=Planting.For(tile);  // ↳ Initialisiert p mit Planting.For(tile)
@@ -638,13 +641,22 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }else T("Erste Abrechnung um Mitternacht",Left,462,Span,16,Fade);  // ↳ Ende von Bedingung a.LastPay is {} pay
         }  // ↳ Ende von Bedingung b.Owner>1
         // Zentrieren bewegt nur die Kamera und steht deshalb ohne Platte neben den Handlungen am Objekt.
-        if(b.Owner==0&&(Site.Rotatable(b.Kind)||b.Kind=="well")){  // ↳ Führt den Zweig aus, wenn b.Owner==0&&(Site.Rotatable(b.Kind)||b…
-            FaceButton(FaceRole.Flat,new(Left,552,169,40),"Zentrieren",()=>App.Focus(b),false,true,16,"Kamera zentrieren",null);  // ↳ Ruft FaceButton auf
-            Button(Left+177,552,170,40,"Zuweg planen",()=>App.PlanWalk(b),size:16);  // ↳ Bietet „Zuweg planen“ als Aktion an
-        }else if(tile!=null&&V.Diary.Trials?.OpenAt(tile.Id) is {} study){  // ↳ Ende von Bedingung b.Owner==0&&(Site.Rotatable(b…
-            FaceButton(FaceRole.Flat,new(Left,552,169,40),"Zentrieren",()=>App.Focus(b),false,true,16,"Kamera zentrieren",null);  // ↳ Ruft FaceButton auf
-            Button(Left+177,552,170,40,"Vergleich "+(study.A.Id==tile.Id?"A":"B"),()=>BackToTrial(study.Number),size:16,control:"Versuch öffnen");  // ↳ Bietet „Versuch öffnen“ als Aktion an
-        }else FaceButton(FaceRole.Flat,new(Left,552,Span,40),"Kamera zentrieren",()=>App.Focus(b),false,true,18,null,null);  // ↳ Ende von Bedingung tile!=null&&V.Diary.Trials?…
+        bool feed=b.Owner==0&&b.Grows&&tile is {Crop.Length:>0};  // ↳ Bepflanzte eigene Flächen zeigen Kompost samt möglichem Sperrgrund.
+        bool path=b.Owner==0&&(Site.Rotatable(b.Kind)||b.Kind=="well");  // ↳ Der Zuweg behält Vorrang vor dem Versuch.
+        var study=tile==null||path?null:V.Diary.Trials?.OpenAt(tile.Id);  // ↳ Ein laufender Vergleich bleibt neben der Pflege erreichbar.
+        bool extra=path||study!=null;  // ↳ Bestimmt die Anzahl der benötigten Plätze.
+        if(feed||extra){  // ↳ Auf bepflanzten Flächen bleiben Düngen und Pflege direkt erreichbar.
+            bool narrow=feed&&extra;  // ↳ Versuch oder Zuweg erhalten bei Bedarf einen vierten Platz.
+            int width=feed?narrow?73:109:169;  // ↳ Die Kamera teilt sich die Zeile mit den verfügbaren Handgriffen.
+            FaceButton(FaceRole.Flat,new(Left,552,width,40),narrow?"Fokus":"Zentrieren",()=>App.Focus(b),false,true,16,"Kamera zentrieren",null);  // ↳ Behält die bisherige Kamerafunktion links.
+            if(feed){  // ↳ Beide Pflegearten behalten eigene Sperrgründe und Prognosen.
+                Deed(b,"feed",Left+width+6,552,narrow?76:109,40,false,15,"Beet düngen");  // ↳ Düngen verbraucht eine Portion Kompost.
+                Deed(b,"nurse",Left+(narrow?161:230),552,narrow?77:117,40,false,15,"Pflanzen pflegen","Pflegen");  // ↳ Pflegen behandelt ausschließlich die aktuelle Kultur.
+            }  // ↳ Ende der Pflanzenpflege.
+            float x=Left+(narrow?244:177),w=narrow?103:170;  // ↳ Eine zusätzliche Schaltfläche belegt die rechte Spalte.
+            if(path)Button(x,552,w,40,narrow?"Zuweg":"Zuweg planen",()=>App.PlanWalk(b),size:16,control:"Zuweg planen");  // ↳ Der Zugang bleibt auch im bepflanzten Gewächshaus verfügbar.
+            else if(study!=null)Button(x,552,w,40,"Vergleich "+(study.A.Id==b.Id?"A":"B"),()=>BackToTrial(study.Number),size:narrow?14:16,control:"Versuch öffnen");  // ↳ Der Vergleich führt weiterhin zum passenden Beet.
+        }else FaceButton(FaceRole.Flat,new(Left,552,Span,40),"Kamera zentrieren",()=>App.Focus(b),false,true,18,null,null);  // ↳ Ohne weitere Aktionen bleibt die volle Breite für die Kamera.
         if(b.Kind=="bed"&&S.Water.Quality is {} analysis)  // ↳ Bietet „Bodenbilanz“ als Aktion an, falls b.Kind=="bed"&&S.Water.Quality is {}…
             Button(Left,602,169,40,"Salz · "+Fixed(analysis.SoilEc(b.Id))+" dS/m",()=>OpenWater(2,b.Id),size:15,control:"Bodenbilanz");  // ↳ Bietet „Bodenbilanz“ als Aktion an
         if(b.Owner==0&&b.Kind is not ("hut" or "well")){  // ↳ Führt den Zweig aus, wenn b.Owner==0&&b.Kind is not ("hut" or…

@@ -42,7 +42,69 @@ public static partial class LogisticsTests  // ↳ Definiert die Klasse Logistic
         Check(v.FreeForSale(first.K,q)==0&&v.S.Lots.Sum(v.FreeForSale)==0,"Imbiss trotz Vormerkung verkäuflich");  // ↳ Einzelanzeige und Hausvorrat berücksichtigen denselben Vorbehalt.
         Console.WriteLine("OK BEETVERKAUF · 2 Beete, 4 ohne Beleg, 1 gesperrt, 3 unterwegs, 2 frei · Beleg nach Laden ohne erfundene Herkunft");  // ↳ Kennzeichnet die vollständige Probe.
     }  // ↳ Ende der Verkaufsprobe.
+    static void WheelConflicts(){  // ↳ Prüft die einzige Schubkarre bei Einkauf, Dorfrunde und Personalernte.
+        var farm=Valley.Create(263);  // ↳ Für alle Reihenfolgen denselben Hof aufbauen.
+        farm.F.Money=300;  // ↳ Fahrzeug, Saat und Dienst finanzieren.
+        Yes(farm.BuyBarrow());  // ↳ Die Karre regulär erwerben.
+        Cell at=new(0,0);  // ↳ Ein Beet mit genau einer Ernte vorsehen.
+        Work(farm,farm.Order("hoe",at));  // ↳ Den Boden vorbereiten.
+        Work(farm,farm.Order("sow",at,"radish"));  // ↳ Die spätere Personalernte säen.
+        var bed=farm.F.Tiles.Single();  // ↳ Den Auftrag an dieses Beet binden.
+        bed.Age=bed.Definition.Days;bed.Soil.Moisture=100;  // ↳ Die Ernte sofort ermöglichen.
+        Yes(farm.Engage("enno",Contract.Aushilfe));  // ↳ Eine für die Karre qualifizierte Aushilfe anstellen.
+        Yes(farm.SetDuties("enno",farm.Employee("enno")!.Duties,false));  // ↳ Die Auftragsfolge manuell bestimmen.
+        Yes(farm.BookShift("enno",farm.F.Day,300,180));  // ↳ Zeit für beide Wege einplanen.
+        farm.F.Minutes=farm.Employee("enno")!.Booked!.Start+1;farm.Advance(1);  // ↳ Den Dienst antreten lassen.
+        const int large=Valley.HandLimit+1;  // ↳ Genau ein Stück mehr als eine Handladung prüfen.
+        FarmFixtures.Stock(farm,"carrot",large);  // ↳ Die Verkaufsware getrennt von der Ernte bereitstellen.
+        foreach(bool shop in new[]{true,false})  // ↳ Einkauf und Haustürlieferung getrennt prüfen.
+        foreach(bool harvestFirst in new[]{true,false}){  // ↳ Den Vorrang jeweils umkehren.
+            var v=Reload(farm);  // ↳ Ohne Altaufträge beginnen.
+            Worker Enno()=>v.Employee("enno")!;  // ↳ Nach jedem Laden die aktuelle Person abfragen.
+            int units=harvestFirst?Valley.HandLimit:large;  // ↳ Die erwartete Ladung unabhängig bestimmen.
+            int seeds=v.InStore("pea");  // ↳ Bereits vorhandene Saat abgrenzen.
+            var plan=v.PlanFreight(new(0,Valley.Village,large));  // ↳ Eine vollständige Tour vor der Vergabe planen.
+            Check(plan.Count==large,"Große Dorfrunde fehlt");  // ↳ Eine von vornherein kleine Lieferung ausschließen.
+            if(shop)Yes(v.Checkout(v.QuoteBasket([new("pea",large)])));  // ↳ Nur die Bestellung bezahlen.
+            decimal cash=v.F.Money;  // ↳ Eine zweite Abbuchung erkennen.
+            void Harvest(){  // ↳ Den Vorrang beim Ernteauftrag prüfen.
+                Yes(v.AssignStaff("enno","harvest",bed.Id));  // ↳ Die freie Transportart wählen lassen.
+                Check(Enno().Wheel==harvestFirst,"Karre bei Ernte falsch vergeben");  // ↳ Eine Doppelvergabe sofort erkennen.
+            }  // ↳ Ende der Auftragsvergabe.
+            if(harvestFirst){  // ↳ Die Karre bereits beladen lassen.
+                Harvest();Until(v,()=>Enno().Load is {Count:1});  // ↳ Die erste Ernte abwarten.
+                v=Reload(v);  // ↳ Mit der beladenen Karre fortsetzen.
+                Check(v.LoadLimit==Valley.HandLimit&&Enno().Wheel,"Karre beim Laden freigegeben");  // ↳ Die eigene Handgrenze prüfen.
+            }  // ↳ Ende des Vorrangs für die Ernte.
+            if(shop)Yes(v.CollectGoods(repeat:false));  // ↳ Die erste Abholung einzeln verfolgen.
+            else{  // ↳ Die Tour mit der verfügbaren Kapazität starten.
+                if(harvestFirst){  // ↳ Eine veraltete Vorschau darf die Karre nicht erneut vergeben.
+                    var before=ValleyStore.Encode(v);  // ↳ Alle Bestände und Vormerkungen sichern.
+                    Check(!v.Send(plan).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Veraltete Tour verändert Hof");  // ↳ Die Ablehnung muss folgenlos bleiben.
+                    plan=v.PlanFreight(new(0,Valley.Village,units));  // ↳ Nur die Handladung neu planen.
+                }  // ↳ Ende der Neuplanung.
+                Yes(v.Send(plan));  // ↳ Die Dorfrunde freigeben.
+            }  // ↳ Ende der eigenen Auftragsvergabe.
+            v=Reload(v);  // ↳ Bereits vor dem Beladen die Reservierung sichern.
+            Until(v,()=>shop?v.PendingPurchase?.OnBoard>0:v.Trip?.Loaded==true);  // ↳ Die eigene Ladung abwarten.
+            if(!harvestFirst)Harvest();  // ↳ Während der eigenen Fahrt die Ernte anfordern.
+            v=Reload(v);  // ↳ Die beladene Fahrt wiederaufnehmen.
+            Check(shop?v.PendingPurchase?.OnBoard==units&&v.InStore("pea")==seeds:v.Trip?.Units==units,"Falsche Ladung");  // ↳ Vorzeitige Einlagerung oder Lieferung ausschließen.
+            if(!harvestFirst)Corrupt(v,w=>w.Employee("enno")!.Wheel=true);  // ↳ Ein manipuliertes Doppelrecht muss scheitern.
+            Until(v,()=>!v.Busy&&Enno().Load==null&&Enno().Body.Jobs.Count==0);  // ↳ Beide Aufträge abschließen.
+            v=Reload(v);  // ↳ Freigabe und Restbestände prüfen.
+            Check(v.WheelHolder==null&&v.LoadLimit==Valley.BarrowLimit&&v.S.Lots.Where(l=>l.K=="radish"&&l.Source==bed.Id).Sum(v.FreeForSale)==1,"Ernte oder Karre fehlt");  // ↳ Die Ernte genau einmal freigeben.
+            if(shop&&harvestFirst){  // ↳ Das letzte Saatpaket bleibt zur Abholung bereit.
+                Check(v.PendingPurchase?.Delivered==units&&v.InStore("pea")==seeds+units,"Teilabholung fehlt");  // ↳ Den offenen Rest vor der zweiten Fahrt kontrollieren.
+                Work(v,v.CollectGoods());  // ↳ Den Rest ausdrücklich anfordern.
+            }  // ↳ Ende der Restabholung.
+            Check(shop?v.PendingPurchase==null&&v.InStore("pea")==seeds+large&&v.F.Money==cash:  // ↳ Die gesamte Bestellung nur einmal bezahlen.
+                v.Trip==null&&v.Stock==large-units+1&&v.F.Money==cash+plan.Value,"Falsche Endabrechnung");  // ↳ Verkaufserlös und verbleibende Ware abgleichen.
+        }  // ↳ Ende der vier Auftragsfolgen.
+        Console.WriteLine("OK FAHRZEUGKONFLIKTE · Einkauf und Dorfrunde vor und nach Ernte · Spielstand mit Ladung fortgesetzt · Doppelvergabe abgewiesen");  // ↳ Die vier Fälle gemeinsam bestätigen.
+    }  // ↳ Ende der Fahrzeugprüfung.
     public static void LotChecks(){  // ↳ Definiert die Aktion LotChecks
+        WheelConflicts();  // ↳ Den Fahrzeugvorrang mit beiden Transportarten prüfen.
         SaleAcrossBeds();  // ↳ Startet die Prüfung des Übergangs vom Beet in den Handel.
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         int a=Supply(v,"apple",5,"sort.discovery");  // ↳ Initialisiert a mit Supply(v,"apple",5,"sort.discovery")

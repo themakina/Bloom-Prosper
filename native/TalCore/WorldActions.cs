@@ -199,14 +199,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             var p=S.Water.Preview(bed,null,null);  // ↳ Initialisiert p mit S.Water.Preview(bed,null,null)
             return $"Bodenfeuchte {Percent((double)p.Before)} → {Percent((double)p.After)} %"+(p.Draw>0?" · vorher Kanne füllen":"");  // ↳ Liefert $"Bodenfeuchte {Percent((double)p.Before)}…
         }){Lead=true};  // ↳ Ende von anonyme Funktion
-        yield return new("feed",Label("feed"),()=>Order("feed",b.At),()=>"Kompost einarbeiten. Gleicht fehlende Nährstoffe aus."){Needs="1 × Kompost"};  // ↳ Gibt new("feed",Label("feed"),()=>Order("feed"… als nächsten Wert aus
+        yield return new("feed",Label("feed"),()=>Order("feed",b.At),()=>b.Form?.Slice!=null  // ↳ Die Vorschau unterscheidet den Teilbereich vom ganzen Beet.
+            ?$"Nur #{b.Id} düngen. Nachbarn unverändert.":"Kompost einarbeiten. Gleicht fehlende Nährstoffe aus."){Needs="1 × Kompost"};  // ↳ Auch im Mischbeet benötigt genau ein Ziel eine Portion.
         if(SeedCrop(bed.Crop))  // ↳ Gibt new("save_seed",Label("save_seed"),()… als nächsten Wert aus, falls SeedCrop(bed.Crop)
             // The bed gives as many portions as it would give harvest units. A pollinated bed gives the seed of the cross.
             yield return new("save_seed",Label("save_seed"),()=>Order("save_seed",b.At),  // ↳ Gibt new("save_seed",Label("save_seed"),()… als nächsten Wert aus
                 ()=>$"{Portions(SeedPortions(bed))} {(History(bed) is {Sire:>0}?"der Kreuzung ":"")}statt Ernte"+  // ↳ Übergibt ()=>$"{Portions(SeedPortions(bed))} {…
                     (Selecting(bed) is {} chosen?$", Auslese {TraitShort(chosen)}":"")+". Das Beet wird geräumt.");  // ↳ Setzt BedHandles fort
-        if(CanTend("nurse",b.At) is {Ok:true} care)  // ↳ Gibt new("nurse",Label("nurse"),()=>Order… als nächsten Wert aus, falls CanTend("nurse",b.At) is {Ok:true} care
-            yield return new("nurse",Label("nurse"),()=>Order("nurse",b.At),()=>care.Message);  // ↳ Gibt new("nurse",Label("nurse"),()=>Order… als nächsten Wert aus
+        yield return new("nurse",Label("nurse"),()=>Order("nurse",b.At),()=>NursingEffect(b,bed));  // ↳ Die gemeinsame Auftragsprüfung erklärt auch gesunde Pflanzen und vergebene Arbeit.
     }  // ↳ Ende von BedHandles
 
     Handle Switch(Site b)  // ↳ Definiert Switch mit Rückgabetyp Handle

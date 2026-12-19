@@ -21,6 +21,19 @@ public partial class Hud  // ↳ Erweitert das Hofbuch um die tägliche Erntepla
     void CalendarCauses(int bed){  // ↳ Merkt sich den Rückweg zu einem Beet aus dem Ernteplan.
         causeBed=bed;fromHarvestCalendar=true;reviewTab=CausesTab;  // ↳ Öffnet die Ursachen dieses Beets und erhält den ausgewählten Tag samt Seite.
     }  // ↳ Ende der Verknüpfung mit der Ursachenansicht.
+    void CalendarStock(){  // ↳ Öffnet die Vorräte und merkt sich nur die Auswahl.
+        var farm=V;int day=harvestDays[harvestDayIndex].Day,page=harvestBedPage;  // ↳ Sichert Tag und Seite vor dem Menüwechsel.
+        App.Open("shop");  // ↳ Nutzt die vorhandene Lagerliste mit den echten Chargen.
+        detailReturn=(farm,"Zurück zum Ernteplan",()=>{  // ↳ Der normale Menüwechsel löscht den Rückweg.
+            if(V!=farm)return;  // ↳ Vermeidet die Rückkehr auf einen anderen Hof.
+            OpenHarvestCalendar();  // ↳ Ein inzwischen gekaufter Korb verändert den freien Platz.
+            int index=harvestDays.ToList().FindIndex(d=>d.Day==day);  // ↳ Sucht den ausgewählten Termin im neuen Plan.
+            if(index<0)return;  // ↳ Bei entfallenem Termin bleibt der früheste Tag ausgewählt.
+            PickHarvestDay(index);  // ↳ Kehrt zum richtigen Erntetag zurück.
+            harvestBedPage=Math.Min(page,(harvestDays[index].Beds.Count-1)/HarvestPageSize);  // ↳ Begrenzt die Seite auf die verbliebenen Beete.
+        });  // ↳ Ende des Rückwegs.
+    }  // ↳ Ende der Lageransicht aus dem Ernteplan.
+    internal string CalendarSpace {get;private set;}="";  // ↳ Zeigt den unverbindlichen Platzvergleich am ausgewählten Tag.
     void HarvestCalendarWindow(){  // ↳ Zeigt Tagesmengen links und die einzelnen Beete der Auswahl rechts.
         Modal(233,65,1134,746,$"{S.Village}    /    Tag {F.Day}    /    {Euro.Show(F.Money)}","Ernteplan");  // ↳ Nennt Dorf, aktuellen Tag und verfügbare Hofkasse.
         LinkButton(951,111,160,43,"Übersicht",()=>reviewTab=OverviewTab,control:"Ernteplan Übersicht");  // ↳ Führt zu den neun Bereichen der Betriebsübersicht zurück.
@@ -31,6 +44,7 @@ public partial class Hud  // ↳ Erweitert das Hofbuch um die tägliche Erntepla
             Button(263,428,302,47,"Beete anlegen",()=>App.SwitchTool("hoe"),true,control:"Ernteplan Beete");  // ↳ Aktiviert den Beetpinsel ohne einen Auftrag zu erteilen.
             return;  // ↳ Beendet die leere Ansicht ohne Zugriff auf eine Tagesgruppe.
         }  // ↳ Ende der Anleitung für den ersten Anbau.
+        LinkButton(781,111,160,43,"Vorräte",CalendarStock,control:"Ernteplan Vorräte");  // ↳ Führt zu Bestand, Verkauf und zusätzlichem Korbplatz.
         var active=harvestDays[harvestDayIndex];  // ↳ Liest die ausgewählte Tagesgruppe samt allen zugehörigen Beeten.
         int dayStart=harvestDayIndex/HarvestPageSize*HarvestPageSize;  // ↳ Zeigt die Tage auf der Seite der aktuellen Auswahl.
         string When(HarvestDay d)=>d.Day==F.Day?"Heute":d.Day==F.Day+1?"Morgen":"Tag "+d.Day;  // ↳ Kennzeichnet heutige und morgige Ernten direkt.
@@ -40,7 +54,7 @@ public partial class Hud  // ↳ Erweitert das Hofbuch um die tägliche Erntepla
         for(int i=dayStart;i<Math.Min(dayStart+HarvestPageSize,harvestDays.Count);i++){  // ↳ Zeichnet bis zu sieben Tage auf der aktuellen Seite.
             int index=i;  // ↳ Bindet den Tagesknopf an den Index dieses Schleifendurchlaufs.
             var day=harvestDays[i];  // ↳ Jede Schaltfläche gehört zu genau einem möglichen Erntetag.
-            ChoiceButton(263,237+(i-dayStart)*60,293,49,$"{When(day)}    ·    {day.Units} Stück",()=>PickHarvestDay(index),i==harvestDayIndex,size:17,control:"Erntetag "+day.Day);  // ↳ Wechselt anhand des Tages und der gesamten Stückzahl die Beetliste.
+            ChoiceButton(263,237+(i-dayStart)*60,293,49,$"{When(day)}   ·   {day.Units} Stück"+(day.MissingSpace>0?"   ·   Platz fehlt":""),()=>PickHarvestDay(index),i==harvestDayIndex,size:17,control:"Erntetag "+day.Day);  // ↳ Wechselt anhand des Tages und der gesamten Stückzahl die Beetliste.
         }  // ↳ Ende der Liste möglicher Erntetage.
         int start=harvestBedPage*HarvestPageSize;  // ↳ Schneidet die Beetliste erst nach der Berechnung des ganzen Tages zu.
         for(int i=start;i<Math.Min(start+HarvestPageSize,active.Beds.Count);i++){  // ↳ Zeichnet nur die aktuell sichtbaren Beete des Tages.
@@ -48,7 +62,7 @@ public partial class Hud  // ↳ Erweitert das Hofbuch um die tägliche Erntepla
             var crop=row.Crop;int bed=crop.Bed;  // ↳ Bindet beide Sprünge an die dauerhafte Beetnummer.
             int y=235+(i-start)*60;  // ↳ Berechnet die Zeilenhöhe relativ zur aktuellen Seite.
             T($"Beet {bed}   ·   {Valley.Content.Goods[crop.Crop].Name}",601,y+13,418,18,Ink,false,true);  // ↳ Identifiziert jedes Beet durch seine Nummer und die Kultur.
-            string state=row.Partial?"Rest nach Teilernte":active.Day==F.Day?"erntereif":row.Thirsty?"Wasser fehlt":crop.Losing?"Verlust prüfen":"im Wachstum";  // ↳ Unterscheidet Resternte, Reife und unmittelbaren Pflegebedarf.
+            string state=!row.ForStorage?"anders verplant":row.Partial?"Rest nach Teilernte":active.Day==F.Day?"erntereif":row.Thirsty?"Wasser fehlt":crop.Losing?"Verlust prüfen":"im Wachstum";  // ↳ Unterscheidet Resternte, Reife und unmittelbaren Pflegebedarf.
             T($"{crop.Units} Stück   ·   Güte {Valley.Content.Quality[crop.Grade]}   ·   {state}",601,y+37,420,16,row.Thirsty||crop.Losing?Rust:Green);  // ↳ Zeigt Menge, Güte und die vordringliche Information zur Pflege.
             LinkButton(1035,y+5,139,43,"Ursachen",()=>CalendarCauses(bed),size:16,control:"Ernteursachen "+bed,advice:"Zeigt die Gründe für die Güte und die voraussichtliche Menge dieses Beets.");  // ↳ Verknüpft den Eintrag mit den tatsächlichen Einflüssen auf Güte und Menge.
             Button(1186,y+5,151,43,"Zum Beet",()=>App.Inspect(bed,true),size:16,control:"Erntebeet "+bed,advice:"Zeigt dieses Beet auf dem Hof. Du entscheidest dort über Pflege und Ernte.");  // ↳ Zentriert das richtige Beet und öffnet dessen Angaben ohne Ernteauftrag.
@@ -62,6 +76,12 @@ public partial class Hud  // ↳ Erweitert das Hofbuch um die tägliche Erntepla
             Button(1035,672,139,40,"Zurück",()=>harvestBedPage--,false,start>0,size:16,control:"Erntebeete zurück");  // ↳ Blättert nur innerhalb des gewählten Tages zurück.
             Button(1186,672,151,40,"Weitere",()=>harvestBedPage++,false,start+HarvestPageSize<active.Beds.Count,size:16,control:"Weitere Erntebeete");  // ↳ Zeigt die nächsten Beete und sperrt den Knopf auf der letzten Seite.
         }  // ↳ Ende der Beetnavigation.
-        T("Pro Beet zählt die nächste Ernte. Fehlendes Wasser oder eine Wachstumspause können die Reife verzögern.",263,759,1074,16,Fade);  // ↳ Weist auf die Beschränkung auf eine Ernte und mögliche Wachstumsverzögerungen hin.
+        CalendarSpace=$"Tag {active.Day} ohne Abgänge   ·   nach früheren Ernten {active.FreeBefore} Plätze frei   ·   {active.StorageUnits} nötig"+  // ↳ Zeigt den Rest nach den früheren Ernten bei unverändertem Bestand.
+            (active.MissingSpace>0?$"   ·   {active.MissingSpace} zusätzlich nötig":"   ·   Platz reicht");  // ↳ Bezieht den Mehrbedarf nur auf die gewählte Tagesernte.
+        T(CalendarSpace,263,742,1074,17,active.MissingSpace>0?Rust:Green);  // ↳ Eine mögliche Lieferung wird nicht als sicherer Abgang verrechnet.
+        string note=active.ContractDue>0&&V.Deal is {} deal  // ↳ Der Vertrag kann auch eine andere Ware als die Tagesernte betreffen.
+            ?$"Erst abends fällig   ·   {active.ContractDue} × {Valley.Content.Goods[deal.K].Name} im Liefervertrag. Vorher bleibt der Platz belegt."  // ↳ Die Abholung setzt genügend Ware der richtigen Güte voraus.
+            :"Pro Beet zählt die nächste Ernte. Fehlendes Wasser oder eine Wachstumspause können die Reife verzögern.";  // ↳ Erklärt den frühestmöglichen Termin.
+        T(note,263,774,1074,16,Fade);  // ↳ Weist auf die Beschränkung auf eine Ernte und mögliche Wachstumsverzögerungen hin.
     }  // ↳ Ende der geöffneten Tagesansicht.
 }  // ↳ Ende der Hofbucherweiterung.

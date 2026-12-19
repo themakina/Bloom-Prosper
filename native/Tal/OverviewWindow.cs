@@ -61,7 +61,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         "staff"=>"Öffnet das Team im Fenster Personal.",  // ↳ Für "staff" gilt "Öffnet das Team im Fenster Personal."
         "tasks"=>"Öffnet die Aufgaben im Fenster Personal.",  // ↳ Für "tasks" gilt "Öffnet die Aufgaben im Fenster Personal."
         "freight"=>"Öffnet den Lieferplan im Fachmarkt mit den Bestellungen unterwegs.",  // ↳ Für "freight" gilt "Öffnet den Lieferplan im Fachmarkt mit…
-        "deal"=>"Öffnet den Liefervertrag im Dorfhandel.",  // ↳ Für "deal" gilt "Öffnet den Liefervertrag im Dorfhandel."
+        "deal"=>"Vergleiche im Dorfhandel Lager, erwartete Ernte und fehlende Stücke bis zum Abholabend.",  // ↳ Verweist zur Ursache der Warnung in der Wochenliste.
         "store"=>"Öffnet Handel und Vorräte.",  // ↳ Für "store" gilt "Öffnet Handel und Vorräte."
         "harvest"=>"Wählt die Ernte als Werkzeug.",  // ↳ Für "harvest" gilt "Wählt die Ernte als Werkzeug."
         "plants"=>"Öffnet den Gießplan.",  // ↳ Für "plants" gilt "Öffnet den Gießplan."

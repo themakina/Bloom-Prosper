@@ -16,6 +16,9 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // über der Grenze), führt die Bestätigung nichts aus, und zur nächsten vollen Stunde entfällt er mit Eintrag im Verlauf.
 // Ist das Lager voll, schlägt eine Regel vor, die Ware mit dem meisten freien Vorrat in der eigenen Küche einzukochen
 // (Prepare) oder auf dem Markt zum selben Preis wie von Hand zu verkaufen (Offer, Ship). Selbst handelt sie dabei nie.
+// Ist für heute Nacht Frost angesagt und fallen Beete im Freiland unter ihre Frostgrenze, kann eine Regel Vlies über
+// die gefährdetsten Beete vorschlagen oder bis zum Kostenlimit selbst legen, über dasselbe Angebot wie die Wirkungskette
+// Spätfrost (FleeceOffer, ConfirmFleece).
 public sealed class FarmRule  // ↳ Definiert die Klasse FarmRule
 {  // ↳ Beginn von FarmRule
     public string Id{get;set;}="";  // ↳ Definiert die Eigenschaft Id vom Typ string
@@ -53,7 +56,7 @@ public sealed record RuleOffer(string Rule,int Day,int Minute,string Action,int 
 {  // ↳ Beginn von RuleOffer
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Person{get;init;}  // ↳ Definiert die Eigenschaft Person vom Typ string?
     // Einkaufsliste: Artikel des Fachmarkts (Saatgut) und Stückzahl. Einkochen: Rezept und verbrauchte Zutaten.
-    // Verkauf: Ware und Stückzahl.
+    // Verkauf: Ware und Stückzahl. Vlies: Zahl der Beete.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Item{get;init;}  // ↳ Definiert die Eigenschaft Item vom Typ string?
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Units{get;init;}  // ↳ Definiert die Eigenschaft Units vom Typ int
     // Einkochen und Verkauf: Güte der Ware. Verkauf: Erlös, den der Markt beim Vorschlag zahlt.
@@ -75,19 +78,22 @@ public sealed class RuleBook  // ↳ Definiert die Klasse RuleBook
     public static readonly string[] Modes=["ask","auto"];  // ↳ Initialisiert Modes mit ["ask","auto"]
     // Handlung je Auslöser. Kasse und Vertrag melden nur. Das volle Lager schafft Platz (room) durch Einkochen oder Verkauf.
     public static string? ActionOf(string trigger)=>trigger switch{"dry"=>"water","seeds"=>"list","ripe"=>"harvest","well"=>"delivery","absent"=>"cover",  // ↳ ActionOf liefert den passenden Fall für trigger
-        "store"=>"room",_=>null};  // ↳ Für "store" gilt "room"
+        "store"=>"room","frost"=>"fleece",_=>null};  // ↳ Für "store" gilt "room"
     // Handlung eines Vorschlags zu diesem Auslöser.
     public static bool Acts(string trigger,string action)=>trigger=="store"?action is "cook" or "sell":ActionOf(trigger)==action;  // ↳ Acts liefert je nach trigger=="store" entweder action is "cook"… oder ActionOf(trigger)…
     // Einkochen und Verkauf schlägt eine Regel nur vor. Ausführen bestätigt der Spieler selbst.
     public static bool AskOnly(string trigger)=>trigger=="store";  // ↳ AskOnly liefert trigger=="store"
     public const int MaxUnits=999;  // ↳ Initialisiert MaxUnits mit 999
     public const decimal MaxPrice=100_000;  // ↳ Initialisiert MaxPrice mit 100_000
+    // Höchstens so viele Beete Vlies in einem Vorschlag, wie das größte Kostenlimit bezahlt.
+    public static readonly int MaxFleece=(int)(MaxBudget/FrostLedger.Fee);  // ↳ Initialisiert MaxFleece mit (int)(MaxBudget/FrostLedger.Fee)
     // Handlungen, die Geld kosten. Nur für sie lohnt ein Kostenlimit über 0 €.
-    public static bool Paid(string trigger)=>trigger is "well" or "absent";  // ↳ Paid liefert trigger is "well" or "absent"
+    public static bool Paid(string trigger)=>trigger is "well" or "absent" or "frost";  // ↳ Paid liefert trigger is "well" or "absent" or "frost"
 
-    public static readonly string[] Triggers=["dry","seeds","ripe","well","store","cash","absent","deal"];  // ↳ Initialisiert Triggers mit ["dry","seeds","ripe","well","store"…
+    public static readonly string[] Triggers=["dry","seeds","ripe","well","store","cash","absent","deal","frost"];  // ↳ Initialisiert Triggers mit ["dry","seeds","ripe","well","store"…
     public static (int Min,int Max) Range(string trigger)=>trigger switch{  // ↳ Range liefert den passenden Fall für trigger
-        "dry"=>(5,95),"seeds"=>(1,99),"ripe"=>(1,50),"well"=>(5,70),"store"=>(50,100),"cash"=>(5,1000),"absent"=>(2,36),"deal"=>(0,6),_=>(0,-1)};  // ↳ Für "dry" gilt (5,95)
+        "dry"=>(5,95),"seeds"=>(1,99),"ripe"=>(1,50),"well"=>(5,70),"store"=>(50,100),"cash"=>(5,1000),"absent"=>(2,36),"deal"=>(0,6),  // ↳ Für "dry" gilt (5,95)
+        "frost"=>(1,50),_=>(0,-1)};  // ↳ Für "frost" gilt (1,50)
 
     // Nummer einer Regel aus ihrer Kennung "r<n>", sonst 0.
     public static int Number(string id)=>id.Length>1&&id[0]=='r'&&int.TryParse(id.AsSpan(1),out int n)&&id==$"r{n}"?n:0;  // ↳ Number liefert je nach id.Length>1&&id[0]=… entweder n oder 0
@@ -116,6 +122,8 @@ public sealed class RuleBook  // ↳ Definiert die Klasse RuleBook
                             o.Cost==Valley.Content.Goods[o.Item].Cost&&o.Grade is >=0 and <=2&&o.Price==0,  // ↳ Verknüpft die Teilausdrücke mit ==
                         "sell"=>o.Item!=null&&Valley.Produce(o.Item)&&o.Units is >=1 and <=MaxUnits&&o.Grade is >=0 and <=2&&  // ↳ Für "sell" gilt o.Item!=null&&Valley.Produce(o.Item)&&o…
                             o.Price>0&&o.Price<=MaxPrice&&Euro.Valid(o.Price)&&o.Cost==0,  // ↳ Verknüpft die Teilausdrücke mit >
+                        "fleece"=>o.Item==null&&o.Site==0&&o.Units>=1&&o.Units<=MaxFleece&&o.Grade==0&&o.Price==0&&  // ↳ Für "fleece" gilt o.Item==null&&o.Site==0&&o.Units>=1&&o…
+                            o.Cost==Euro.Round(o.Units*FrostLedger.Fee),  // ↳ Verknüpft die Teilausdrücke mit ==
                         _=>o.Item==null&&o.Units==0&&o.Grade==0&&o.Price==0})&&  // ↳ Für _ gilt o.Item==null&&o.Units==0&&o.Grade==0&&o…
                     o.Cost>=0&&o.Cost<=MaxBudget&&Euro.Valid(o.Cost)&&o.Text.Length is >0 and <=200))&&  // ↳ Verknüpft die Teilausdrücke mit >=
             book.Log.Zip(book.Log.Skip(1)).All(p=>(p.First.Day,p.First.Minute).CompareTo((p.Second.Day,p.Second.Minute))<=0);  // ↳ Ruft All auf
@@ -132,7 +140,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Was eine Regel mit diesem Auslöser tun kann, für Fenster und Hinweise.
     public static string ActionName(string trigger)=>RuleBook.ActionOf(trigger) switch{  // ↳ ActionName liefert den passenden Fall für RuleBook.ActionOf(trigger)
         "water"=>"Beet gießen","harvest"=>"Beet ernten","delivery"=>"Wasser liefern lassen","cover"=>"Vertretung buchen",  // ↳ Für "water" gilt "Beet gießen"
-        "list"=>"Saat auf die Einkaufsliste","room"=>"Einkochen oder verkaufen",_=>""};  // ↳ Für "list" gilt "Saat auf die Einkaufsliste"
+        "list"=>"Saat auf die Einkaufsliste","room"=>"Einkochen oder verkaufen","fleece"=>"Vlies auflegen",_=>""};  // ↳ Für "list" gilt "Saat auf die Einkaufsliste"
 
     public static string RuleTitle(FarmRule r)=>r.Trigger switch{  // ↳ RuleTitle liefert den passenden Fall für r.Trigger
         "dry"=>$"Beet unter {r.Limit} % Feuchte",  // ↳ Für "dry" gilt $"Beet unter {r.Limit} % Feuchte"
@@ -143,6 +151,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "cash"=>$"Kasse unter {r.Limit} €",  // ↳ Für "cash" gilt $"Kasse unter {r.Limit} €"
         "absent"=>$"Ausfall binnen {r.Limit} h",  // ↳ Für "absent" gilt $"Ausfall binnen {r.Limit} h"
         "deal"=>r.Limit==0?"Vertragsware fehlt am Liefertag":r.Limit==1?"Vertragsware fehlt 1 Tag vorher":$"Vertragsware fehlt {r.Limit} Tage vorher",  // ↳ Für "deal" gilt je nach r.Limit==0 entweder "Vertragsware… oder r.Limit=…
+        "frost"=>r.Limit==1?"Frost bedroht ein Beet":$"Frost bedroht {r.Limit} Beete",  // ↳ Für "frost" gilt je nach r.Limit==1 entweder "Frost bedroht… oder $"Frost bedroht…
         _=>r.Trigger  // ↳ Für _ gilt r.Trigger
     };  // ↳ Ende von RuleTitle
 
@@ -172,6 +181,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "auto"=>r.Trigger switch{  // ↳ Für "auto" gilt den passenden Fall für r.Trigger
             "well"=>$"lässt Wasser bis {r.Budget} € am Tag selbst liefern",  // ↳ Für "well" gilt $"lässt Wasser bis {r.Budget} € am Tag…
             "absent"=>$"bucht Vertretungen bis {r.Budget} € am Tag selbst",  // ↳ Für "absent" gilt $"bucht Vertretungen bis {r.Budget} € am…
+            "frost"=>$"legt Vlies bis {r.Budget} € am Tag selbst",  // ↳ Für "frost" gilt $"legt Vlies bis {r.Budget} € am Tag…
             "seeds"=>"setzt Saat selbst auf die Einkaufsliste",  // ↳ Für "seeds" gilt "setzt Saat selbst auf die Einkaufsliste"
             _=>$"gibt „{ActionName(r.Trigger)}“ selbst in Auftrag"},  // ↳ Für _ gilt $"gibt „{ActionName(r.Trigger)}“ selbst in…
         _=>"meldet sich in der Hofpost"};  // ↳ Für _ gilt "meldet sich in der Hofpost"
@@ -261,6 +271,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 decimal now=Game.Value(item,o.Grade,o.Units);  // ↳ Initialisiert now mit Game.Value(item,o.Grade,o.Units)
                 return now!=o.Price?$"Der Markt zahlt inzwischen {Euro.Show(now)} statt {Euro.Show(o.Price)}.":null;  // ↳ Liefert je nach now!=o.Price entweder $"Der Markt zahlt… oder null
             }  // ↳ Ende von Fallunterscheidung für o.Action
+            case "fleece":{  // ↳ Behandelt den Wert "fleece"
+                // Liegt inzwischen Vlies, etwa von Hand gelegt, oder ist die Nacht milder, reicht weniger. Mehr Vlies als
+                // nötig legt die Regel nicht.
+                int need=FleeceNeed();  // ↳ Initialisiert need mit FleeceNeed()
+                return need==0?"Heute Nacht fällt kein Beet ohne Vlies mehr unter seine Frostgrenze.":  // ↳ Liefert je nach need==0 entweder "Heute Nacht… oder need<o.Units?$"In…
+                    need<o.Units?$"Inzwischen reicht Vlies über {Beds(need)}.":null;  // ↳ Verknüpft die Teilausdrücke mit <
+            }  // ↳ Ende von Fallunterscheidung für o.Action
             default:return null;  // ↳ Behandelt alle übrigen Werte
         }  // ↳ Ende von Fallunterscheidung für o.Action
     }  // ↳ Ende von OfferStale
@@ -310,9 +327,36 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 return new(rule.Id,F.Day,minute,"sell",Market.Id,0,0,  // ↳ Liefert eine neue Instanz mit (rule.Id,F.Day,minute,"sell",Market.Id,0,0…
                     $"{n} × {name} in Güte {Content.Quality[q]} auf dem Markt verkaufen für {Euro.Show(price)}"){Item=k,Grade=q,Units=n,Price=price};  // ↳ Übergibt $"{n} × {name} in Güte {Content.Quality[q…
             }  // ↳ Ende von Fallunterscheidung für RuleBook.ActionOf(rule.Trigger)
+            case "fleece":{  // ↳ Behandelt den Wert "fleece"
+                // Vlies wie in der Wirkungskette, die gefährdetsten Beete zuerst. Selbst legt die Regel so viel, wie das
+                // Kostenlimit des Tages noch bezahlt. Reicht es für kein Beet, wird der ganze Bedarf ein Vorschlag.
+                int n=Math.Min(FleeceNeed(),RuleBook.MaxFleece);  // ↳ Initialisiert n mit den kleineren Wert aus (FleeceNeed(),RuleBook.MaxFleece)
+                if(n<1)return null;  // ↳ Liefert null, falls n<1
+                if(rule.Mode=="auto"){  // ↳ Führt den Zweig aus, wenn rule.Mode=="auto"
+                    decimal today=S.Rules!.Log.Where(e=>e.Day==F.Day&&e.Rule==rule.Id&&e.Act=="auto").Sum(e=>e.Spent);  // ↳ Initialisiert today mit die Summe für S.Rules!.Log.Where(e=>e.Day==F.Day&&e.Rule…
+                    int afford=(int)Math.Max(0,(rule.Budget-today)/FrostLedger.Fee);  // ↳ Nur ganze Beete aus dem heute noch freien Betrag bezahlen.
+                    if(afford>=1)n=Math.Min(n,afford);  // ↳ Setzt n auf den kleineren Wert aus (n,afford), falls afford>=1
+                }  // ↳ Ende von Bedingung rule.Mode=="auto"
+                return FleecePlan(rule,minute,n);  // ↳ Liefert FleecePlan(rule,minute,n)
+            }  // ↳ Ende von Fallunterscheidung für RuleBook.ActionOf(rule.Trigger)
             default:return null;  // ↳ Behandelt alle übrigen Werte
         }  // ↳ Ende von Fallunterscheidung für RuleBook.ActionOf(rule.Trigger)
     }  // ↳ Ende von RulePlan
+    // So viele Beete in der Reihenfolge des Vlieses von Hand, dass jedes Beet ohne Vlies darunter ist, das heute Nacht unter
+    // seine Frostgrenze fällt. Die Reihenfolge stammt aus dem Angebot der Wirkungskette (wärmeliebend zuerst).
+    int FleeceNeed(){  // ↳ Definiert FleeceNeed mit Rückgabetyp int
+        if(!F.Tiles.Any(t=>FrostThreat(t)&&!Fleeced(t.Id)))return 0;  // ↳ Liefert 0, falls !F.Tiles.Any(t=>FrostThreat(t)&&!Fleeced…
+        var order=FleeceOffer(FrostLedger.Beds).Sites;  // ↳ Initialisiert order mit FleeceOffer(FrostLedger.Beds).Sites
+        int need=0;  // ↳ Initialisiert need mit 0
+        for(int i=0;i<order.Count;i++)  // ↳ Wiederholt den Schritt, solange i<order.Count
+            if(F.Find(order[i]) is {} t&&FrostThreat(t))need=i+1;  // ↳ Setzt need auf i+1, falls F.Find(order[i]) is {} t&&FrostThreat(t)
+        return need;  // ↳ Liefert need
+    }  // ↳ Ende von FleeceNeed
+    RuleOffer FleecePlan(FarmRule rule,int minute,int n){  // ↳ Definiert FleecePlan mit Rückgabetyp RuleOffer
+        decimal cost=FleeceOffer(n).Cost;  // ↳ Dasselbe Angebot wie beim manuellen Schutz bestimmt den Betrag.
+        return new(rule.Id,F.Day,minute,"fleece",0,0,cost,$"Vlies über {Beds(n)} legen für {Euro.Show(cost)}"){Units=n};  // ↳ Liefert eine neue Instanz mit (rule.Id,F.Day,minute,"fleece",0,0,cost…
+    }  // ↳ Ende von FleecePlan
+    static string Beds(int n)=>n==1?"1 Beet":$"{n} Beete";  // ↳ Beds liefert je nach n==1 entweder "1 Beet" oder $"{n} Beete"
     // Ware mit dem meisten freien Vorrat am Haus, bei Gleichstand nach Schlüssel und Güte. Ware, die ein laufender
     // Liefervertrag in seiner Güte oder besser braucht, und Ware, die schon am Herd gebunden ist, bleiben liegen.
     (string K,int Q,int Free)? RoomGood(){  // ↳ Definiert RoomGood mit Rückgabetyp (string K,int Q,int Free)?
@@ -375,6 +419,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                     return No($"Der Markt zahlt inzwischen {Euro.Show(t.Price)} für {t.Units} × {name}. Der Vorschlag entfällt zur nächsten vollen Stunde.");  // ↳ Ruft No auf
                 return Ship(t);  // ↳ Liefert Ship(t)
             }  // ↳ Ende von Fallunterscheidung für o.Action
+            case "fleece":  // ↳ Behandelt den Wert "fleece"
+                // Dasselbe Angebot wie in der Wirkungskette. Fehlt Geld, bleibt der Vorschlag bis zum Abend offen.
+                return ConfirmFleece(FleeceOffer(o.Units));  // ↳ Liefert ConfirmFleece(FleeceOffer(o.Units))
             default:return No("Diese Handlung kennt der Hof nicht.");  // ↳ Behandelt alle übrigen Werte
         }  // ↳ Ende von Fallunterscheidung für o.Action
     }  // ↳ Ende von RunOffer
@@ -436,6 +483,17 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                         else why=done.Message;  // ↳ Führt den Alternativzweig aus
                     }  // ↳ Ende von Alternativzweig
                 }  // ↳ Ende von Bedingung rule.Mode=="auto"&&!open
+                // Wenn die letzte erlaubte Meldung nur einen Teil finanziert, hängt der Rest an derselben Meldung.
+                // Ein manuell bestätigter Rest ist keine weitere automatische Ausgabe.
+                if(act=="auto"&&plan.Action=="fleece"&&book.Log.Count(e=>e.Day==F.Day&&e.Rule==rule.Id&&e.Counts)+1>=rule.Daily&&  // ↳ Führt den Zweig aus, wenn act=="auto"&&plan.Action=="fleece"&&book…
+                    FleeceNeed() is >0 and var rest){  // ↳ Ruft FleeceNeed auf
+                    var remainder=FleecePlan(rule,minute,Math.Min(rest,RuleBook.MaxFleece));  // ↳ Initialisiert remainder mit FleecePlan(rule,minute,Math.Min(rest…
+                    if((book.Offers?.Count??0)<RuleBook.MaxOffers){  // ↳ Führt den Zweig aus, wenn (book.Offers?.Count??0)<RuleBook…
+                        (book.Offers??=[]).Add(remainder);  // ↳ Ergänzt remainder in (book.Offers??=[])
+                        text+=$" Rest als Vorschlag: {remainder.Text}. Bestätigen im Hofbuch unter Regeln.";  // ↳ Ergänzt text um $" Rest als Vorschlag:…
+                        deed+=" · Rest als Vorschlag: "+remainder.Text;  // ↳ Ergänzt deed um " · Rest als Vorschlag: "…
+                    }else text+=" Weitere Beete gefährdet. Sechs Vorschläge sind bereits offen.";  // ↳ Ende von Bedingung (book.Offers?.Count??0)<RuleBook…
+                }  // ↳ Ende von Bedingung act=="auto"&&plan.Action=…
                 if(act==null&&!open){  // ↳ Führt den Zweig aus, wenn act==null&&!open
                     if((book.Offers?.Count??0)>=RuleBook.MaxOffers)why="Es stehen schon sechs Vorschläge offen.";  // ↳ Setzt why auf "Es stehen schon sechs Vorschläge offen.", falls (book.Offers?.Count??0)>=RuleBook…
                     else{  // ↳ Führt den Alternativzweig aus
@@ -493,6 +551,18 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 string when=left==0?"heute Abend":left==1?"morgen":$"in {left} Tagen";  // ↳ Initialisiert when mit je nach left==0 entweder "heute Abend" oder left==1?"morgen":…
                 return ($"Regel: Die Vertragslieferung von {d.Units} {Content.Goods[d.K].Name} an {Content.Buyers[d.Buyer].Name} ist {when} fällig, im Vorrat liegen nur {stock}.",  // ↳ Liefert ($"Regel: Die Vertragslieferung von {d…
                     0,BulletinKind.Supply,null);  // ↳ Übergibt 0
+            }  // ↳ Ende von Fallunterscheidung für rule.Trigger
+            case "frost":{  // ↳ Behandelt den Wert "frost"
+                // Dieselbe Warnung wie in Hofpost und Wirkungskette: Beete, deren Nacht heute unter die Frostgrenze ihrer Kultur fällt.
+                var (low,stage)=FrostTonight;  // ↳ Setzt var (low,stage) auf FrostTonight
+                if(stage==0)return null;  // ↳ Liefert null, falls stage==0
+                // Zuerst das Beet, das auch das Vlies zuerst deckt. Beete, die schon unter Vlies erfrieren, stehen zuletzt.
+                var rank=FleeceOffer(FrostLedger.Beds).Sites.Select((id,i)=>(id,i)).ToDictionary(x=>x.id,x=>x.i);  // ↳ Initialisiert rank mit FleeceOffer(FrostLedger.Beds).Sites.Select…
+                var risk=F.Tiles.Where(FrostThreat).OrderBy(t=>rank.TryGetValue(t.Id,out int i)?i:int.MaxValue).ThenBy(t=>t.Id).ToList();  // ↳ Initialisiert risk mit eine Liste aus F.Tiles.Where(FrostThreat).OrderBy(t=>rank…
+                if(risk.Count==0||risk.Count<rule.Limit)return null;  // ↳ Liefert null, falls risk.Count==0||risk.Count<rule.Limit
+                var first=risk[0];  // ↳ Initialisiert first mit risk[0]
+                return ($"Regel: {FrostStageName(stage)} erwartet, heute Nacht bis {low} °C. {(risk.Count==1?"1 Beet fällt":$"{risk.Count} Beete fallen")} unter die Frostgrenze, zuerst {Content.Goods[first.Crop].Name} auf Beet {first.Id}.",  // ↳ Liefert ($"Regel: {FrostStageName(stage)} erwartet…
+                    first.Id,BulletinKind.Warning,null);  // ↳ Übergibt first.Id
             }  // ↳ Ende von Fallunterscheidung für rule.Trigger
             case "cash":{  // ↳ Behandelt den Wert "cash"
                 if(F.Money>=rule.Limit)return null;  // ↳ Liefert null, falls F.Money>=rule.Limit

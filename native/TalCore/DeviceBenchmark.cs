@@ -35,7 +35,8 @@ public sealed class DeviceBenchmark(ModelEndpoint device,MindService service,Fun
             pending=null;  // ↳ Holt jede Antwort höchstens einmal ab.
             if(!job.IsCompletedSuccessfully){End("Dienstfehler · Verbindung prüfen");return;}  // ↳ Greift bei Fehlern nicht auf das Ergebnis zu.
             var kind=job.Result.Kind;  // ↳ Liest ausschließlich die Kennung der bereits abgeschlossenen, geprüften Antwort.
-            if(kind==ReplyKind.Busy){End("Warteschlange voll · später erneut prüfen");return;}  // ↳ Eine volle Warteschlange hat keinen Modellauftrag angenommen.
+            if(kind==ReplyKind.Cancelled){End("Abgebrochen");return;}  // ↳ Zählt eine vor dem Versand zurückgezogene Frage nicht als abgeschlossenen Modellversuch
+            if(kind==ReplyKind.Busy){End("Warteschlange voll · später erneut prüfen");return;}  // ↳ Unterscheidet fehlende Warteplätze vom Abbruch
             finished++;  // ↳ Erfasst auch ungültige Antworten, Ausfälle und Zeitüberschreitungen.
             if(kind==ReplyKind.TimedOut){End("Zeitlimit · kleineres Modell testen");return;}  // ↳ Unterscheidet das Dienstlimit von einer verspäteten gültigen Antwort.
             if(kind is not (ReplyKind.Local or ReplyKind.Invalid)){End("Dienst nicht erreichbar · Start und Port prüfen");return;}  // ↳ Bewertet ohne lokale Antwort keine Modellgeschwindigkeit.

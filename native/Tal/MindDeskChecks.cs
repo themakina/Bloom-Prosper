@@ -224,6 +224,40 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Natur Pflanzenverlauf");yield return 0;  // ↳ Liest den belegten Vergleichswert
         Must(Ui.PlantFigures.Contains($"Stress {V.History(V.F.Find(plot)!)!.Stress}   ·")&&Ui.PlantFiguresFit,"Stresswert aus der Akte · "+Ui.PlantFigures);  // ↳ Belegte Nullwerte bleiben sichtbar
         Open("");  // ↳ Schließt den Pflanzenverlauf nach beiden Proben
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(recorded)));yield return 0;  // ↳ Arbeitet für die Gegenprobe auf einer getrennten Hofkopie
+        var hungry=V.F.Tiles.First(b=>b.Crop!=""&&!b.Ready);  // ↳ Wählt ein wachsendes Beet für die fehlende Portion
+        var dryPlot=V.F.Tiles.First(b=>b.Crop!=""&&!b.Ready&&b.Id!=hungry.Id);  // ↳ Hält eine andere Behandlung ausführbar
+        hungry.Soil.N=0;hungry.Soil.SetMoisture(65);  // ↳ Löst einen Nährstoffmangel ohne Wassermangel aus
+        dryPlot.Soil.SetMoisture(10);V.F.Items["compost"]=0;  // ↳ Der Hof kann gießen und hat keinen Kompost
+        Must(V.ConfigureMind("botany",new(Assistance.Classic)).Ok,"Klassische Sprechstunde");  // ↳ Schließt eine Modellanfrage in dieser Gegenprobe aus
+        Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Tagesplanung");yield return 0;  // ↳ Öffnet den Vergleich über den Spielweg
+        foreach(int frame in Plan("Pflanzensprechstunde"))yield return frame;  // ↳ Ermittelt die verfügbaren Einzelbehandlungen
+        Must(Ui.Proposal!.Pick?.Kind=="water"&&Ui.HasAction("Behandlung starten"),"Ausführbare Wassergabe");  // ↳ Die übrigen Beete bleiben wählbar
+        Hit("Wählen b"+hungry.Id);yield return 0;  // ↳ Wechselt vom Wasser zum gesperrten Kompost
+        Must(!Ui.HasAction("Behandlung starten")&&Ui.BlockReason("Behandlung starten").Contains("Kompost fehlt")&&!V.Busy,"Kompost gesperrt · "+Ui.BlockReason("Behandlung starten"));  // ↳ Verlangt einen eigenen Sperrgrund für das gewählte Beet
+        V.F.Items["compost"]=1;  // ↳ Stellt für den erneuten Vergleich genau eine Portion bereit
+        foreach(int frame in Plan("Pflanzensprechstunde"))yield return frame;  // ↳ Erneuert die Vorschau nach dem Bestandswechsel
+        if(Ui.Proposal!.Selected!="b"+hungry.Id){Hit("Wählen b"+hungry.Id);yield return 0;}  // ↳ Bestätigt die eigene Wahl unabhängig von der Rangfolge
+        Must(Ui.Proposal.Pick?.Reason?.Contains("Kompost")==true&&Ui.HasAction("Behandlung starten"),"Düngung nach neuer Prüfung");  // ↳ Prüft die Begründung des aktuellen Beets
+        Hit("Behandlung starten");yield return 0;  // ↳ Erteilt den Auftrag erst durch den Klick
+        Settle();  // ↳ Wartet auf den Abschluss am Beet
+        Must(hungry.Feed&&hungry.Soil.N==40&&V.F.Items["compost"]==0&&!dryPlot.Feed,"Nur das gewählte Beet gedüngt");  // ↳ Belegt Verbrauch und Wirkung im Spiel
+        LoadWorld(recorded);yield return 0;  // ↳ Kehrt zum unveränderten Prüfhof zurück
+        GD.Print("OK KOMPOSTWAHL · Beetwechsel, Sperrgrund, eine Portion und bestätigte Düngung am gewählten Beet");  // ↳ Kennzeichnet den Bediennachweis
+        var openAnswer=new AnswerProbe(System.Environment.CurrentManagedThreadId);  // ↳ Hält eine echte Fensteranfrage mit kontrolliertem Prüfdienst offen
+        Ui.UseProbe(openAnswer,new MachineLoad(.1,4096,512,.1));  // ↳ Verwendet keinen externen Dienst und kein persönliches Geräteprofil
+        LoadWorld(Example());World.MorningView(V);  // ↳ Stellt ein Beet mit gültigen Alternativen bereit
+        Must(V.ConfigureMind("botany",new(Assistance.Analysis,Permission:Authority.Propose)).Ok,"Analyse für Abbruchprobe");yield return 0;  // ↳ Erlaubt nur eine Empfehlung
+        Hit("Feuchte am Beet");yield return 0;  // ↳ Öffnet den direkten Pflanzenrat
+        int finished=Ui.GardenFinished;  // ↳ Vergleicht die Anzahl der Endzustände vor und nach dem Laden
+        Hit("Lokalen Rat fragen");yield return 0;  // ↳ Setzt einen Beratungsvorgang in Gang
+        Must(Ui.WaitingForOpinion,"Anfrage vor dem Hofwechsel");  // ↳ Verhindert einen Erfolg ohne laufende Anfrage
+        LoadWorld(recorded);yield return 0;  // ↳ Das Laden nimmt die alte Anfrage zurück
+        openAnswer.Choose("history");yield return 0;yield return 0;  // ↳ Eine verspätete Antwort darf im anderen Hof nicht erscheinen
+        Must(!Ui.WaitingForOpinion&&Ui.GardenFinished==finished+1&&Ui.GardenResult is {Kind:ReplyKind.Cancelled,Pick:""}&&!V.Busy,  // ↳ Die alte Anfrage endet genau einmal und ohne Auswahl
+            "Abbruch beim Laden nur einmal zählen");  // ↳ Nennt die relevante Grenze beim Scheitern
+        Ui.EndProbe();  // ↳ Trennt den synthetischen Dienst wieder vom Spiel
+        GD.Print("OK HOFABBRUCH · geladener Hof ohne späte Wahl, ein Widerruf und keine zusätzliche Zeitüberschreitung");  // ↳ Belegt den Abbruch im laufenden Spiel
         GD.Print("OK PFLANZENAKTE · Pflanzenverlauf mit und ohne gespeicherte Werte, keine erfundenen Messungen");  // ↳ Meldet die erfolgreiche Fensterprüfung
         GD.Print($"OK KI-MODULE 3D · Einstellungen für Economy, World, Social und Advisor, Lastprüfung im Gerätefenster mit Sperrgrund, Kernentscheid am Morgen, {mind.Calls} Modellantworten, Tagesnachfrage zurückgenommen, Pflanzensprechstunde, Beetprognose, Verkaufstour {Euro.Show(quoted)} nach Laden, Protokoll nach dem Laden erhalten, Hofrat, Aussprache vertagt, Gewohnheit vergessen");  // ↳ Gibt $"OK KI-MODULE 3D ·… aus
     }  // ↳ Ende von MindDeskChecks

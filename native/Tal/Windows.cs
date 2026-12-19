@@ -54,6 +54,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             App.Amount=V.TransportLimit(staff);  // ↳ Setzt App.Amount auf V.TransportLimit(staff)
         }  // ↳ Ende von SelectSeller
         Modal(176,100,1248,697,$"{S.Village}     /     Tag {F.Day}     /     {Euro.Show(F.Money)}","Handel & Vorräte");  // ↳ Ruft Modal auf
+        ReturnButton(1081,102);  // ↳ Führt vom Vorrat zum zuvor gewählten Erntetag zurück.
         NoticeLink(1021,141,289,41,F.World.Open==null?"Dorfhandel   ·   Preise":"Dorfhandel   ·   Anfrage",()=>App.Open("village"),F.World.Open!=null,control:"Dorfhandel");  // ↳ Ruft NoticeLink auf
         Button(211,214,78,36,"‹",()=>shopSeedPage--,  // ↳ Bietet „‹“ als Aktion an
             blocked:(shopSeedPage>0)?null:"Du bist am Anfang der Liste.",size:21,control:"Sortiment zurück");  // ↳ Übergibt (shopSeedPage>0)?null:"Du bist am Anfang…

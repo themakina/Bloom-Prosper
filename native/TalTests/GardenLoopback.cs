@@ -81,7 +81,7 @@ static class GardenLoopback  // ↳ Definiert die Klasse GardenLoopback
             await stream.WriteAsync(Encoding.UTF8.GetBytes(packet),deadline.Token);  // ↳ Setzt Probe fort
         }  // ↳ Ende von Alternativzweig
         var result=await send.WaitAsync(deadline.Token);  // ↳ Initialisiert result mit await send.WaitAsync(deadline.Token)
-        var expected=mode switch{"ok"=>ReplyKind.Local,"redirect"=>ReplyKind.Error,"cancel"=>ReplyKind.TimedOut,_=>ReplyKind.Invalid};  // ↳ Initialisiert expected mit den passenden Fall für mode
+        var expected=mode switch{"ok"=>ReplyKind.Local,"redirect"=>ReplyKind.Error,"cancel"=>ReplyKind.Cancelled,_=>ReplyKind.Invalid};  // ↳ Prüft einen echten HTTP-Abbruch unabhängig von abgelaufenen Fristen
         Check(result.Kind==expected&&!listener.Pending()&&v.Brain.ApplyAnswer(ticket,result).Ok&&!v.Busy&&  // ↳ Prüft result.Kind==expected&&!listener…
             result.Choice==(mode=="ok"?keys[^1]:ticket.State.Native),"HTTP "+mode+" / "+result.Kind);  // ↳ Verknüpft die Teilausdrücke mit ==
         if(mode=="ok")Console.WriteLine($"OK LOKALDIENST · {ticket.Spec.Id} · {bytes}/640 Byte, {keys.Length} Wahlmöglichkeiten, lokaler HTTP-Prüfdienst ohne Modell");  // ↳ Gibt $"OK LOKALDIENST · {ticket.Spec… aus, falls mode=="ok"

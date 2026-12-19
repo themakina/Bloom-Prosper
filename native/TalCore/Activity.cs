@@ -550,6 +550,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(F.Minutes>=1440-1e-8){  // ↳ Führt den Zweig aus, wenn F.Minutes>=1440-1e-8
                 var result=CloseDate(true);  // ↳ Initialisiert result mit CloseDate(true)
                 Say(result.Message,true);  // ↳ Ruft Say auf
+                if(!result.Ok)return;  // ↳ Ein abgelehnter Tageswechsel darf bei Mitternacht keine Endlosschleife starten.
             }  // ↳ Ende von Bedingung F.Minutes>=1440-1e-8
             if(Resting&&Remaining<=1e-8){  // ↳ Führt den Zweig aus, wenn Resting&&Remaining<=1e-8
                 F.Minutes=Player.Jobs[0].Units;  // ↳ Setzt F.Minutes auf Player.Jobs[0].Units
@@ -652,6 +653,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return CloseDate(false);  // ↳ Liefert CloseDate(false)
     }  // ↳ Ende von Finish
     Result CloseDate(bool midnight){  // ↳ Definiert CloseDate mit Rückgabetyp Result
+        if(!DealIntact)return No("Liefervertrag hat sich geändert. Bitte den letzten gültigen Hof laden.");  // ↳ Vor Lohn, Kühlung, Ware und Zahlung sämtliche Folgebuchungen anhalten.
         StaffNight();  // ↳ Ruft StaffNight auf
         int season=F.Season;  // ↳ Initialisiert season mit F.Season
         // Whatever the day has earned is entered under its own date before the books turn.

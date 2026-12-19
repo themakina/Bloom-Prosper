@@ -3,6 +3,16 @@ using Bloom;  // ↳ Importiert Bloom
 using Godot;  // ↳ Importiert Godot
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
+public partial class Hud  // ↳ Stellt für die Spielprobe nur technische Merkmale der letzten Auswahl bereit
+{  // ↳ Beginn des flüchtigen Testergebnisses
+    internal (string Action,int Count,ReplyKind Kind,long Elapsed,string Pick)? GardenResult;  // ↳ Enthält weder Freitext noch Spielstand oder Modellantwort
+    internal int GardenFinished {get;private set;}  // ↳ Erlaubt die Gegenprobe auf genau einen Abschluss pro Fensteranfrage
+    void FinishGarden(BloomTicket ticket,ReplyKind kind,long now,string pick=""){  // ↳ Erfasst nur den für die Oberfläche endgültigen Ausgang
+        GardenResult=(ticket.Spec.Id,ticket.State.Options.Count,kind,now-opinionDeadline+DeviceBenchmark.DeadlineMs,pick);  // ↳ Misst vom Setzen der Frist bis zur Abholung oder Rücknahme
+        GardenFinished++;  // ↳ Zählt die Abmeldung des Dienstes nach einem Zeitlimit nicht erneut
+    }  // ↳ Ende der Probe ohne Änderung des Spielstands
+}  // ↳ Ende der Testangaben
+
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
     // `--tal-modell=<Port>:<Modellname>` names a llama.cpp server on 127.0.0.1 that the tester has started.
@@ -13,6 +23,43 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(parts.Length!=2||!int.TryParse(parts[0],out int port))throw new InvalidOperationException("--tal-modell=<Port>:<Modellname>");  // ↳ Bricht mit new InvalidOperationException… ab, falls parts.Length!=2||!int.TryParse(parts[0]…
         return (port,parts[1]);  // ↳ Liefert (port,parts[1])
     }  // ↳ Ende von LiveModel
+
+    IEnumerable<int> LiveGardenChecks(){  // ↳ Prüft die drei Vorschauwege im laufenden Spiel mit dem gespeicherten Testprofil
+        IEnumerable<int> Ask(string action,string button,string manual){  // ↳ Verwendet die echten Fenster und ihre gemeinsame Frist
+            var before=ValleyStore.Encode(V);  // ↳ Die Auswahl darf keine Hofdaten ändern
+            int finished=Ui.GardenFinished;  // ↳ Erfasst den Zähler vor der Anfrage statt frühere Ausgänge mitzurechnen
+            Hit(button);yield return 0;  // ↳ Der normale Knopf führt über RequestOpinion zur lokalen Warteschlange
+            var watch=Stopwatch.StartNew();  // ↳ Sichert die Prüfung gegen eine festhängende Oberfläche
+            while(Ui.WaitingForOpinion){  // ↳ Wartet nur über weitere Spielbilder
+                Must(watch.Elapsed.TotalSeconds<10,"Gartenhilfe hängt · "+action);  // ↳ Die Oberfläche soll die eigene Frist einhalten
+                OS.DelayMsec(16);yield return 0;  // ↳ Lässt die Uhr für die Echtzeitgrenze weiterlaufen
+            }  // ↳ Die Auswertung ist jetzt im Fenster angekommen
+            yield return 0;  // ↳ Aktualisiert die klickbaren Bedienelemente nach der Auswahl
+            var result=Ui.GardenResult??throw new InvalidOperationException("Keine Gartenanfrage · "+action);  // ↳ Verhindert einen Erfolg ohne tatsächlichen Beratungsversuch
+            Must(Ui.GardenFinished==finished+1&&result.Action==action&&result.Count>1&&Ui.HasAction(manual)&&!V.Busy&&before.SequenceEqual(ValleyStore.Encode(V)),  // ↳ Verlangt genau einen Abschluss, manuelle Wahl und unveränderte Hofdaten
+                "Manuelle Hilfe ohne Buchung · "+action);  // ↳ Benennt den betroffenen Weg
+            Must((result.Elapsed<DeviceBenchmark.DeadlineMs||result.Kind==ReplyKind.TimedOut)&&  // ↳ Nach Fristende darf keine Antwort mehr angenommen werden
+                (result.Kind is ReplyKind.Local or ReplyKind.Cached)==(result.Pick!=""),"Nur rechtzeitige geprüfte Auswahl · "+action);  // ↳ Trennt bestätigte Vorschläge von allen Rückfällen
+            GD.Print($"GARTENMODELL · {action} · {result.Count} Optionen · {result.Kind} · Abholung {result.Elapsed} ms · Auswahl {(result.Pick==""?"keine":result.Pick)} · keine Buchung");  // ↳ Protokolliert nur technische Kennungen und Zeiten
+        }  // ↳ Ende einer Messung
+        void Profile(string module){  // ↳ Gibt nur Vorschläge für den aktuellen Testhof frei
+            Paused=true;  // ↳ Vermeidet Änderungen durch eine laufende Hofuhr
+            Must(V.ConfigureMind(module,new(Assistance.Analysis,Permission:Authority.Propose)).Ok,"Analyse · "+module);  // ↳ Verhindert automatische Ausführung
+        }  // ↳ Ende der Testfreigabe
+        LoadWorld(Example());Profile("botany");World.MorningView(V);yield return 0;  // ↳ Verwendet das trockene Gewächshaus des Schaugartens
+        Hit("Feuchte am Beet");yield return 0;  // ↳ Öffnet den Pflanzenrat
+        foreach(int frame in Ask("botany.bed","Lokalen Rat fragen","Gießen bestätigen"))yield return frame;  // ↳ Prüft die manuelle Gießmöglichkeit
+        LoadWorld(Valley.Create(263));V.F.Money=180;Profile("creative");yield return 0;  // ↳ Drei bezahlbare Entwürfe auf dem freien Hof
+        SwitchTool("build");yield return 0;Hit("Gartenterrasse");yield return 0;Hit("Sitzplatz gestalten");yield return 0;  // ↳ Öffnet die reguläre Vorschau
+        var wish=Ui.Widget<LineEdit>("seat.wish");  // ↳ Nutzt das normale Wunschfeld
+        wish.Text="Sitzplatz für den Abend";wish.EmitSignal(LineEdit.SignalName.TextChanged,wish.Text);yield return 0;  // ↳ Abend als Vorliebe lässt anders als eine zwingende Leuchte mehrere Möglichkeiten zu
+        foreach(int frame in Ask("creative.seat","Wunsch prüfen","Sitzplatz light"))yield return frame;  // ↳ Kontrolliert die eigene Wahl ohne Bau
+        Hit("Entwurf verwerfen");yield return 0;  // ↳ Entfernt nur die Vorschau
+        LoadWorld(Example());Profile("priority");  // ↳ Trennt den Morgenplan vom vorigen Entwurf
+        Must(V.SaveMorningSettings(V.MorningSettings with{Water=CareWater.Bedarf,Harvest=CareHarvest.Alles,Compost=CareCompost.Alle}).Ok,"Morgenprofil");yield return 0;  // ↳ Ermöglicht einen Vergleich mehrerer Schritte im gespeicherten Profil
+        Hit("Schnell jobs");yield return 0;Hit("Morgenrunde");yield return 0;Hit("Runde Heute");yield return 0;  // ↳ Öffnet die Schritte ohne Gebietseinschränkung
+        foreach(int frame in Ask("priority.morning","Lokale Empfehlung für Schritt 1","Vorziehen 1"))yield return frame;  // ↳ Prüft die freie Reihenfolge ohne Arbeitsauftrag
+    }  // ↳ Ende der echten Gartenprobe
 
     // The game's own windows against a real local language model: the device profile is entered and
     // saved in the window, every request leaves through the game's HTTP client and its queue.
@@ -63,6 +110,16 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Must(Ui.BenchmarkNote!=""&&beforeProbe.SequenceEqual(ValleyStore.Encode(V)),"Geräteprobe ohne Änderung am Hof");  // ↳ Verlangt einen Befund und unveränderte Spieldaten.
             GD.Print("OK GERÄTEFENSTER · "+Ui.BenchmarkNote);  // ↳ Meldet nur die Empfehlung ohne Rohantworten.
         }  // ↳ Ende der optionalen Messung.
+        if(OS.GetCmdlineUserArgs().Contains("--tal-gartenmodell")){  // ↳ Trennt die drei echten Gartenfenster von der längeren Hofprüfung
+            Hit("Zum Spielmenü");yield return 0;Open("");  // ↳ Verlässt die Einstellungen nach dem Speichern
+            foreach(int frame in LiveGardenChecks())yield return frame;  // ↳ Verwendet ausschließlich den normalen Dienst des freigegebenen Geräts
+            Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Lokales Modell");yield return 0;  // ↳ Kehrt zum Geräteprofil zurück
+            Ui.Widget<CheckButton>("model.enabled").ButtonPressed=false;yield return 0;  // ↳ Widerruft die Modellfreigabe im Testprofil
+            Hit("Geräteprofil speichern");yield return 0;  // ↳ Sichert den Widerruf auf diesem Prüfgerät
+            Must(!Ui.Endpoint.Enabled&&System.IO.File.ReadAllText(file).Contains("\"Enabled\":false",StringComparison.Ordinal),"Gartenprofil zurückgenommen");  // ↳ Prüft auch das gespeicherte Profil
+            GD.Print($"OK GARTENFENSTER · {name} · drei Beratungen mit {DeviceBenchmark.DeadlineMs} ms Frist · manuell bedienbar · Freigabe zurückgenommen");  // ↳ Bestätigt die Bedienung unabhängig von der Anzahl rechtzeitiger Modellantworten
+            yield break;  // ↳ Mischt keine weiteren Modellaufträge in die Gartenmessung
+        }  // ↳ Ende des gesonderten Prüflaufs
         Hit("Bereiche");yield return 0;  // ↳ Löst „Bereiche“ im Test aus
         foreach(string id in new[]{"economy","world"}){  // ↳ Verarbeitet jedes id aus new[]{"economy","world"}
             foreach(int frame in Module(BloomDirectory.Modules[id].Name,id))yield return frame;  // ↳ Verarbeitet jedes frame aus Module(BloomDirectory.Modules[id].Name,id)

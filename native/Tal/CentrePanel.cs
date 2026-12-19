@@ -204,11 +204,44 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             SelectHall(3);  // ↳ Ruft SelectHall mit 3 auf
         },true,q.Block=="",control:"An der Kasse bezahlen",advice:q.Block!=""?q.Block:"Bucht den angezeigten Betrag und legt die Ware an der Ausgabe bereit.");  // ↳ Ende von anonyme Funktion
     }  // ↳ Ende von TillPanel
+    internal static (int Ready,int Moving,int Done) DockAmounts(CollectOrder o,ReceiptLine line){  // ↳ Dieselben Belegabschnitte wie bei Verladung und Wareneingang lesen.
+        int Count(int start,int n)=>n==0?0:o.Slice(start,n).Where(x=>x.Line==line).Sum(x=>x.Count);  // ↳ Auch eine nur teilweise abgeholte Position aufteilen.
+        int done=Count(0,o.Delivered),moving=Count(o.Delivered,o.OnBoard);  // ↳ Bereits entladene und aktuell getragene Stücke auseinanderhalten.
+        return (line.Units-done-moving,moving,done);  // ↳ Nur der Rest dieser Position wartet an der Ausgabe.
+    }  // ↳ Ende der Mengenanzeige.
+    internal string PickupNote(CollectOrder o){  // ↳ Bei einer laufenden Abholung nur die tatsächlich zugeteilte Fahrt beziffern.
+        var carrier=S.People[o.Carrier];  // ↳ Den aktuellen Träger aus dem Auftrag übernehmen.
+        int now=o.OnBoard>0?o.OnBoard:carrier.Jobs[0].Units;  // ↳ Vor dem Verladen gilt die bestätigte Menge des Abholauftrags.
+        int left=o.Total()-o.Delivered-now;  // ↳ Die erste oder laufende Fahrt nicht noch einmal zum Rest zählen.
+        string next=left==0?"":o.Repeat&&(o.Carrier==0||S.Trips<4)?$" Rest {left} · Weiterfahrt geplant.":$" Rest {left} an der Ausgabe.";  // ↳ Keine Folgefahrt über Miras Schichtgrenze hinaus versprechen.
+        if(o.Courier)return $"Mira · {now} Stück · Einzelfahrt bezahlt ({Euro.Show(Valley.CourierFee)})."+next;  // ↳ Den gesonderten Lieferpreis vom schon bezahlten Warenwert trennen.
+        string who=o.Carrier==0?"Du holst":carrier.Name+" holt";  // ↳ Die Zuständigkeit nach einer Übergabe oder einem Neustart neu anzeigen.
+        return $"{who} {now} Stück."+next+(o.OnBoard==0?" Vor Verladung wechselbar.":"");  // ↳ Die Zuständigkeit lässt sich nur vor dem Verladen ändern.
+    }  // ↳ Ende der Fahrtauskunft.
     void LinesPanel(IReadOnlyList<ReceiptLine> lines,int y){  // ↳ Definiert die Aktion LinesPanel
         int pages=Math.Max(1,(lines.Count+2)/3);  // ↳ Initialisiert pages mit den größeren Wert aus (1,(lines.Count+2)/3)
         cartPage=Math.Clamp(cartPage,0,pages-1);  // ↳ Setzt cartPage auf den begrenzten Wert aus (cartPage,0,pages-1)
+        var pickup=hallTab==3&&V.PendingPurchase is {FromShop:true} paid?paid:null;  // ↳ Rückgaben, Hoftransporte und unbezahlte Wagen behalten ihre eigene Ansicht.
+        int width=pages>1?289:Span;  // ↳ Den Platz für das Blättern auf jeder Seite gleich lassen.
+        int col=Left+width-144;  // ↳ Drei feste Mengenspalten neben dem Artikelnamen.
+        if(pickup!=null){  // ↳ Erst ab der Bezahlung gibt es einen verbindlichen Beleg.
+            T("Artikel",Left,y+5,120,14,Fade);  // ↳ Die Artikel bleiben in der Reihenfolge des Belegs.
+            T("Bereit",col,y+5,48,14,Ink,true);  // ↳ Diese Menge steht an der Rampe.
+            T("Fahrt",col+48,y+5,48,14,Ink,true);  // ↳ Diese Menge ist verladen.
+            T("Ziel",col+96,y+5,48,14,Green,true);  // ↳ Diese Menge ist bereits am Ziel entladen.
+            y+=18;  // ↳ Die erste Zeile beginnt unter den Spaltenköpfen.
+        }  // ↳ Ende der Kopfzeile.
         foreach(var l in lines.Skip(cartPage*3).Take(3)){  // ↳ Verarbeitet jedes l aus lines.Skip(cartPage*3).Take(3)
-            int width=pages>1?289:Span;  // ↳ Initialisiert width mit je nach pages>1 entweder 289 oder Span
+            if(pickup!=null){  // ↳ Gemischte Bestellungen dürfen keine bereits entladenen Stücke als offen zeigen.
+                var (ready,moving,done)=DockAmounts(pickup,l);  // ↳ Bei jedem Bild nach der aktuellen Ladung aufteilen.
+                string article=$"{l.Units} × {Valley.RangeGoods[l.Key].Name}";  // ↳ Die ursprüngliche Kaufmenge bleibt sichtbar.
+                ChoiceButton(Left,y,width-148,33,article,()=>ShowBay(l.Key),size:15,control:"Wagenposten "+l.Key,  // ↳ Der direkte Weg zum Regal bleibt erhalten.
+                    advice:$"{article} · {Euro.Show(l.Price)} bezahlt. {ready} bereit, {moving} unterwegs, {done} entladen. Zum Regal.");  // ↳ Ganzer Artikelname und Positionspreis bleiben abrufbar.
+                T(ready.ToString(),col,y+17,48,16,Ink,true);  // ↳ Wartende Stücke dieser Ware.
+                T(moving.ToString(),col+48,y+17,48,16,Ink,true);  // ↳ Nur die aktuelle Ladung dieser Ware.
+                T(done.ToString(),col+96,y+17,48,16,Green,true);  // ↳ Entladene Stücke dieser Ware.
+                y+=37;continue;  // ↳ Auch drei Artikel passen über die Gesamtzeile.
+            }  // ↳ Ende der bezahlten Position.
             bool delivered=hallTab==3&&V.PendingPurchase==null;  // ↳ Initialisiert delivered mit hallTab==3&&V.PendingPurchase==null
             // Hoftransporte und Rückgaben erzeugen keinen eigenen Kaufpreis.
             ChoiceButton(Left,y,width,35,$"{l.Units} × {Valley.RangeGoods[l.Key].Name}"+(l.Price==0?"":"     "+Euro.Show(l.Price)),()=>{  // ↳ Ruft ChoiceButton auf
@@ -251,7 +284,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         bool giving=o.Leg==CargoLeg.Back;  // ↳ Initialisiert giving mit o.Leg==CargoLeg.Back
         T(V.JourneyName(o.Leg,o.Yard),Left,281,Span,19,Ink,false,true);  // ↳ Ruft T auf
         T(giving?$"Rückgabe · Tag {o.Day} · "+(o.OnBoard>0?Euro.Show(V.RefundOnBoard)+" bei Abgabe":"Geld bei Abgabe"):  // ↳ Ruft T auf
-            $"Beleg   ·   Tag {o.Day}   ·   {Euro.Show(o.Lines.Sum(l=>l.Price))}",Left,310,Span,16,Green);  // ↳ Ergänzt die Argumente von T
+            o.FromShop?$"Bezahlt   ·   Tag {o.Day}   ·   {Euro.Show(o.Lines.Sum(l=>l.Price))}":$"Hoftransport   ·   Tag {o.Day}",Left,310,Span,16,Green);  // ↳ Nur Einkäufe sind bereits bezahlt, ein interner Transport kostet keinen Kaufpreis.
         LinesPanel(o.Lines,325);  // ↳ Ruft LinesPanel auf
         T($"{o.Total()-o.Delivered-o.OnBoard} bereit   ·   {o.OnBoard} unterwegs   ·   {o.Delivered} {(giving?"abgegeben":"entladen")}",Left,469,Span,16,Ink);  // ↳ Ruft T auf
         int delivered=o.Delivered;  // ↳ Initialisiert delivered mit o.Delivered
@@ -259,13 +292,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             int who=o.Carrier,onBoard=o.OnBoard;  // ↳ Legt who, onBoard vom Typ int an
             string name=who==0?"Du":V.Helper.Name;  // ↳ Initialisiert name mit je nach who==0 entweder "Du" oder V.Helper.Name
             bool waiting=onBoard==0;  // ↳ Initialisiert waiting mit onBoard==0
-            Hint(o.Courier?"Mira liefert die bezahlte Handladung. Die Fahrt endet am Ziel.":  // ↳ Ruft Hint auf
+            Hint(o.FromShop?PickupNote(o):  // ↳ Die laufende Abholung mit Träger, Stückzahl und verbleibender Menge erklären.
                 waiting?name+" · Bis zur Verladung kann die Fahrt neu zugeteilt werden.":  // ↳ Ergänzt die Argumente von Hint
                 name+(o.Repeat?" · Weitere Fahrten folgen automatisch.":giving?" · Die Ladung wird noch abgegeben. Der Rest wartet im Hauslager.":" · Die Ladung wird noch entladen. Der Rest wartet hier."),  // ↳ Verknüpft die Teilausdrücke mit +
                 Left,501,Span,Fade,16,19);  // ↳ Übergibt Left
-            Button(Left,553,Span,39,waiting&&!o.Courier?giving?"Rückgabe freigeben":"Abholung freigeben":"Weitere Fahrten stoppen",  // ↳ Bietet „Fahrten pausieren“ als Aktion an
-                ()=>App.Act(V.PausePickup(o,delivered,who,onBoard)),  // ↳ Übergibt ()=>App.Act(V.PausePickup(o,delivered,who…
-                blocked:!o.Courier&&(waiting||o.Repeat)?null:giving?"Die laufende Ladung wird noch abgegeben.":"Die laufende Ladung wird noch entladen.",  // ↳ Übergibt !o.Courier&&(waiting||o.Repeat…
+            bool last=o.FromShop&&!waiting&&delivered+onBoard==o.Total();  // ↳ Erst nach der Verladung des ganzen Einkaufs entfällt auch bei automatischer Wiederholung jede weitere Abholung.
+            Button(Left,553,Span,39,last?"Letzte Ladung unterwegs":waiting&&!o.Courier?giving?"Rückgabe freigeben":"Abholung freigeben":"Weitere Fahrten stoppen",  // ↳ Vor dem Verladen bleibt der Wechsel möglich.
+                ()=>App.Act(V.PausePickup(o,delivered,who,onBoard)),  // ↳ Den aktuellen Abholstand beim Anhalten erneut prüfen.
+                blocked:last?"Alles ist verladen. Es folgt keine weitere Fahrt.":!o.Courier&&(waiting||o.Repeat)?null:giving?"Die laufende Ladung wird noch abgegeben.":"Die laufende Ladung wird noch entladen.",  // ↳ Keine wirkungslose Pause nach der letzten Verladung anbieten.
                 size:16,control:"Fahrten pausieren");  // ↳ Übergibt 16
             Button(Left,598,Span,35,"Zum Transport",()=>View.Track(S.People[who]),true,size:16);  // ↳ Bietet „Zum Transport“ als Aktion an
             return;  // ↳ Beendet den Aufruf
@@ -274,7 +308,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(route.Block!="")Hint(route.Block,Left,498,Span,Rust,15,18);  // ↳ Ruft Hint auf, falls route.Block!=""
         else{  // ↳ Führt den Alternativzweig aus
             var load=route.Loads[0];  // ↳ Initialisiert load mit route.Loads[0]
-            T($"{route.Loads.Length} Fahrten · {Metric(route.Metres)} m · ca. {Math.Ceiling(route.Minutes)} Min.",Left,497,Span,16,Green);  // ↳ Ruft T auf
+            T($"{Many(route.Loads.Length,"Fahrt","Fahrten")} · {Metric(route.Metres)} m · ca. {Math.Ceiling(route.Minutes)} Min.",Left,497,Span,16,Green);  // ↳ Nach einer Teilabholung auch eine einzelne verbleibende Fahrt korrekt benennen.
             T($"Zuerst {load.Units} Stk.   {Metric(load.Grams/1000d)} / {route.Kg} kg   {Metric(load.Millilitres/1000d)} / {route.Litres} l",Left,520,Span,16,Fade);  // ↳ Ruft T auf
         }  // ↳ Ende von Alternativzweig
         SwitchButton(Left,543,168,37,singleJourney?"Nur eine Fahrt":"Alle Fahrten",()=>singleJourney=!singleJourney,  // ↳ Ruft SwitchButton auf

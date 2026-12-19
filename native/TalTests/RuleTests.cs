@@ -3,8 +3,8 @@ using Tal;  // ↳ Importiert Tal
 using Bloom;  // ↳ Importiert Bloom
 
 // Betriebsregeln (BP-079.01): Auslöser, Grenzen, Tageslimit, volle Stunde, Verlauf, Abschalten, Entfernen, Speichern
-// und Laden, Ablehnung ungültiger Spielstände, Vorschläge, Kostenlimit, Vertretung bei Ausfall, fehlende Vertragsware
-// und das volle Lager mit Einkochen oder Verkauf.
+// und Laden, Ablehnung ungültiger Spielstände, Vorschläge, Kostenlimit, Vertretung bei Ausfall, fehlende Vertragsware,
+// das volle Lager mit Einkochen oder Verkauf und angesagter Frost mit Vlies.
 static class RuleTests  // ↳ Definiert die Klasse RuleTests
 {  // ↳ Beginn von RuleTests
     static void Check(bool ok,string detail){if(!ok)throw new Exception("Betriebsregeln · "+detail);}  // ↳ Definiert die Aktion Check
@@ -101,7 +101,104 @@ static class RuleTests  // ↳ Definiert die Klasse RuleTests
         string list=SeedList();  // ↳ Initialisiert list mit SeedList()
         string stale=Stale();  // ↳ Initialisiert stale mit Stale()
         string room=Room();  // ↳ Initialisiert room mit Room()
-        Console.WriteLine($"OK BETRIEBSREGELN · {v.FarmRules.Count} Regeln · {v.RuleLog.Count} Einträge im Verlauf · Auslöser Feuchte, Saatvorrat, Ernte, Brunnen, Lager, Kasse, Ausfall und Vertrag · Tageslimit und volle Stunde · ruhend und entfernt · nach dem Laden gleich · ungültiger Spielstand abgelehnt · {acts} · {cover} · {deal} · {day} · {list} · {stale} · {room}");  // ↳ Gibt $"OK BETRIEBSREGELN · {v… aus
+        string frost=Frost();  // ↳ Initialisiert frost mit Frost()
+        Console.WriteLine($"OK BETRIEBSREGELN · {v.FarmRules.Count} Regeln · {v.RuleLog.Count} Einträge im Verlauf · Auslöser Feuchte, Saatvorrat, Ernte, Brunnen, Lager, Kasse, Ausfall, Vertrag und Frost · Tageslimit und volle Stunde · ruhend und entfernt · nach dem Laden gleich · ungültiger Spielstand abgelehnt · {acts} · {cover} · {deal} · {day} · {list} · {stale} · {room} · {frost}");  // ↳ Gibt $"OK BETRIEBSREGELN · {v… aus
+    }  // ↳ Ende von Run
+
+    // Angesagter Frost (Abschnitt 6: „Wenn Frost angekündigt ist, priorisiere empfindliche Pflanzen.“): Im zweiten Frühling
+    // unter klarem Himmel meldet die Regel die gefährdeten Beete und schlägt Vlies vor, dieselben Beete zum selben Preis wie
+    // das Angebot der Wirkungskette Spätfrost. Selbst legt sie nur so viel, wie das Kostenlimit bezahlt, der Rest wird ein
+    // Vorschlag. Liegt inzwischen Vlies von Hand, entfällt der Vorschlag, statt mehr Vlies als nötig zu legen.
+    static string Frost(){  // ↳ Definiert Frost mit Rückgabetyp string
+        var v=Valley.Create(263);v.F.Money=400;  // ↳ Initialisiert v mit Valley.Create(263)
+        Check(!v.AddRule("frost",0).Ok&&!v.AddRule("frost",51).Ok&&v.S.Rules==null,"Grenzen für Frost");  // ↳ Prüft „Grenzen für Frost“
+        // Vier Freilandbeete wie in der Frostprobe im Hofbuch, ein Jahr mit Regen an jedem dritten Tag, sonst Wolken.
+        Work(v,v.Area("hoe",new(-8,0),new(-2,0)));  // ↳ Ruft Work auf
+        var beds=v.F.Tiles.Where(t=>v.By(t.Id)?.Kind=="bed").Take(4).Select(t=>t.Id).ToArray();  // ↳ Initialisiert beds mit ein Array aus v.F.Tiles.Where(t=>v.By(t.Id)?.Kind=="bed"…
+        Check(beds.Length==4,"Vier Beete für die Frostregel");  // ↳ Prüft „Vier Beete für die Frostregel“
+        while(v.F.Day<56){v.F.Forecast=v.F.Day%3==0?"rain":"cloud";var night=v.Finish();Check(night.Ok,night.Message);}  // ↳ Wiederholt den Block, solange v.F.Day<56
+        v.F.Forecast="sun";Check(v.Finish().Ok,"Klarer Himmel");  // ↳ Setzt v.F.Forecast auf "sun"
+        Check(v.F.Year==2&&v.F.Season==0&&v.F.Weather=="sun"&&!v.FrostGrace,"Zweiter Frühling");  // ↳ Prüft „Zweiter Frühling“
+        string[] crops=["tomato","zucchini","carrot","lettuce"];  // ↳ Initialisiert crops mit ["tomato","zucchini","carrot","lettuce"]
+        for(int i=0;i<4;i++){  // ↳ Wiederholt den Schritt, solange i<4
+            var at=v.By(beds[i])!.At;  // ↳ Initialisiert at mit v.By(beds[i])!.At
+            if(v.F.Find(beds[i])!.Weed)Work(v,v.Order("weed",at));  // ↳ Ruft Work auf, falls v.F.Find(beds[i])!.Weed
+            Work(v,v.Buy(crops[i]));Work(v,v.Order("sow",at,crops[i]));  // ↳ Ruft Work auf
+            if(!v.Game.Wet(v.F.Find(beds[i])!))Work(v,v.Order("water",at));  // ↳ Ruft Work auf, falls !v.Game.Wet(v.F.Find(beds[i])!)
+        }  // ↳ Ende von Zählschleife
+        var (low,stage)=v.FrostTonight;  // ↳ Setzt var (low,stage) auf v.FrostTonight
+        int threat=v.F.Tiles.Count(v.FrostThreat);  // ↳ Initialisiert threat mit v.F.Tiles.Count(v.FrostThreat)
+        Check(stage>=2&&threat>=2&&v.FrostThreat(v.F.Find(beds[0])!),$"Frost angesagt · {low} °C, Stufe {stage}, {threat} Beete gefährdet");  // ↳ Prüft stage>=2&&threat>=2&&v…
+        // Erwartung aus dem Angebot der Wirkungskette: so viele Beete in seiner Reihenfolge, dass jedes gefährdete darunter liegt.
+        int Need(Valley f){  // ↳ Definiert die lokale Funktion Need
+            var order=f.FleeceOffer(f.FleeceOffer(1).Room).Sites;int n=0;  // ↳ Initialisiert order mit f.FleeceOffer(f.FleeceOffer(1).Room).Sites
+            for(int i=0;i<order.Count;i++)if(f.FrostThreat(f.F.Find(order[i])!))n=i+1;  // ↳ Wiederholt den Schritt, solange i<order.Count
+            return n;  // ↳ Liefert n
+        }  // ↳ Ende von Need
+        int need=Need(v);  // ↳ Initialisiert need mit Need(v)
+        var hand=v.FleeceOffer(need);  // ↳ Initialisiert hand mit v.FleeceOffer(need)
+        int first=hand.Sites.First(id=>v.FrostThreat(v.F.Find(id)!));  // ↳ Initialisiert first mit hand.Sites.First(id=>v.FrostThreat(v.F…
+        Check(need>=threat&&hand.Ok&&hand.Cost==need*FrostLedger.Fee,"Vlies von Hand möglich");  // ↳ Prüft „Vlies von Hand möglich“
+        var before=Reload(v);  // ↳ Initialisiert before mit Reload(v)
+        Check(v.AddRule("frost",threat+1,1,"ask").Ok&&v.CheckRules()==0&&v.RemoveRule(v.FarmRules[^1].Id).Ok,"Weniger gefährdete Beete als die Grenze");  // ↳ Prüft „Weniger gefährdete Beete als die Grenze“
+        Check(v.AddRule("frost",1,1,"ask").Ok&&Valley.RuleTitle(v.FarmRules[^1])=="Frost bedroht ein Beet","Frostregel mit Vorschlag");  // ↳ Prüft „Frostregel mit Vorschlag“
+        string id=v.FarmRules[^1].Id;  // ↳ Initialisiert id mit v.FarmRules[^1].Id
+        decimal money=v.F.Money;  // ↳ Initialisiert money mit v.F.Money
+        Check(v.CheckRules()==1&&v.RuleLog[^1] is {Act:"ask"} ask&&ask.Rule==id&&ask.Site==first&&  // ↳ Prüft „Vlies vorgeschlagen wie in der Wirkungskette“
+            ask.Text==$"Regel: {Valley.FrostStageName(stage)} erwartet, heute Nacht bis {low} °C. {threat} Beete fallen unter die Frostgrenze, zuerst {Valley.Content.Goods[v.F.Find(first)!.Crop].Name} auf Beet {first}."&&  // ↳ Verknüpft die Teilausdrücke mit ==
+            v.RuleOffers.SingleOrDefault() is {Action:"fleece",Site:0,Item:null} offer&&offer.Units==need&&offer.Cost==hand.Cost&&  // ↳ Ruft v.RuleOffers.SingleOrDefault auf
+            offer.Text==$"Vlies über {need} Beete legen für {Euro.Show(hand.Cost)}"&&v.F.Money==money&&v.FleecePaid==0,"Vlies vorgeschlagen wie in der Wirkungskette");  // ↳ Verknüpft die Teilausdrücke mit ==
+        var fleece=v.RuleOffers.Single();  // ↳ Initialisiert fleece mit den eindeutigen Treffer aus v.RuleOffers
+        var data=ValleyStore.Encode(v);  // ↳ Initialisiert data mit ValleyStore.Encode(v)
+        Check(ValleyStore.Encode(ValleyStore.Decode(data)).SequenceEqual(data)&&ValleyStore.Decode(data).RuleOffers.Single()==fleece,"Vliesvorschlag nach dem Laden");  // ↳ Prüft „Vliesvorschlag nach dem Laden“
+        var book=v.S.Rules!;  // ↳ Initialisiert book mit v.S.Rules!
+        foreach(var bad in new[]{fleece with{Units=0},fleece with{Units=RuleBook.MaxFleece+1,Cost=Euro.Round((RuleBook.MaxFleece+1)*FrostLedger.Fee)},  // ↳ Verarbeitet jedes bad aus new[]{fleece with{Units=0},fleece…
+            fleece with{Cost=fleece.Cost+1},fleece with{Site=first},fleece with{Item="tomato"},fleece with{Price=1},fleece with{Action="water"}}){  // ↳ Ergänzt die Deklaration von Schleife über new[]{fleece with{Units=0}…
+            book.Offers![0]=bad;  // ↳ Setzt book.Offers![0] auf bad
+            Check(Refused(v),"Beschädigter Vliesvorschlag beim Laden: "+bad);  // ↳ Prüft Refused(v)
+        }  // ↳ Ende von Schleife über new[]{fleece with{Units=0}…
+        book.Offers![0]=fleece;  // ↳ Setzt book.Offers![0] auf fleece
+        Check(!Refused(v),"Gültiger Stand nach den Gegenproben");  // ↳ Prüft „Gültiger Stand nach den Gegenproben“
+
+        // Liegt inzwischen Vlies von Hand, reicht weniger: Der Vorschlag wird nicht ausgeführt und entfällt zur vollen Stunde.
+        var handy=Reload(v);  // ↳ Initialisiert handy mit Reload(v)
+        Check(handy.LayFleece(1).Ok,"Vlies von Hand über das gefährdetste Beet");  // ↳ Prüft „Vlies von Hand über das gefährdetste Beet“
+        int rest=Need(handy);  // ↳ Initialisiert rest mit Need(handy)
+        decimal paid=handy.F.Money;  // ↳ Initialisiert paid mit handy.F.Money
+        Check(rest<need&&handy.ConfirmRuleOffer("fleece",0) is {Ok:false} less&&  // ↳ Prüft „Überholter Vliesvorschlag nicht ausgeführt“
+            less.Message==(rest==0?"Heute Nacht fällt kein Beet ohne Vlies mehr unter seine Frostgrenze. Der Vorschlag entfällt.":  // ↳ Verknüpft die Teilausdrücke mit ==
+                $"Inzwischen reicht Vlies über {(rest==1?"1 Beet":$"{rest} Beete")}. Der Vorschlag entfällt.")&&handy.F.Money==paid,  // ↳ Ergänzt die Argumente von Check
+            "Überholter Vliesvorschlag nicht ausgeführt");  // ↳ Übergibt "Überholter Vliesvorschlag nicht…
+        handy.CheckRules();  // ↳ Ruft handy.CheckRules auf
+        Check(handy.RuleOffers.Count==0&&handy.RuleLog[^1] is {Act:"no"} gone&&gone.Text.StartsWith("Vorschlag entfällt: ",StringComparison.Ordinal),"Überholter Vliesvorschlag entfallen");  // ↳ Prüft „Überholter Vliesvorschlag entfallen“
+
+        // Bestätigt: dasselbe Vlies wie von Hand, alle gefährdeten Beete darunter, nicht doppelt.
+        var yes=v.ConfirmRuleOffer("fleece",0);  // ↳ Initialisiert yes mit v.ConfirmRuleOffer("fleece",0)
+        Check(yes.Ok&&v.F.Money==money-hand.Cost&&v.FleecePaid==hand.Cost&&v.F.Log.Expense["Vlies"]==hand.Cost&&  // ↳ Prüft „Vlies gelegt“
+            hand.Sites.All(v.Fleeced)&&v.F.Tiles.All(t=>!v.FrostThreat(t)||v.Fleeced(t.Id))&&v.RuleOffers.Count==0&&  // ↳ Ruft hand.Sites.All mit v.Fleeced auf
+            v.RuleLog[^1] is {Act:"yes"} done&&done.Spent==hand.Cost&&!v.ConfirmRuleOffer("fleece",0).Ok,"Vlies gelegt");  // ↳ Ergänzt die Argumente von Check
+
+        // Selbst mit 3 € am Tag: Vlies über das gefährdetste Beet, der Rest wird ein Vorschlag.
+        // Eine Meldung pro Tag ist die Voreinstellung. Der Rest muss schon darin zur Entscheidung stehen.
+        var once=Reload(before);  // ↳ Initialisiert once mit Reload(before)
+        decimal start=once.F.Money;  // ↳ Initialisiert start mit once.F.Money
+        Check(once.AddRule("frost",1,1,"auto",5).Ok&&once.CheckRules()==1&&once.FleecePaid==3m&&  // ↳ Prüft „Rest bei nur einer Tagesmeldung“
+            once.RuleOffers.SingleOrDefault() is {Action:"fleece",Units:>0} remainder&&remainder.Units==Need(once)&&  // ↳ Ruft once.RuleOffers.SingleOrDefault auf
+            remainder.Cost==3m*Need(once)&&once.F.Money==start-3m,"Rest bei nur einer Tagesmeldung");  // ↳ Verknüpft die Teilausdrücke mit ==
+        once=Reload(once);  // ↳ Setzt once auf Reload(once)
+        Check(once.CheckRules()==0&&once.RuleLog.Count==1&&once.RuleOffers.Count==1&&  // ↳ Prüft „Abgelehnter Rest nach Laden ohne erneute Abbuchung“
+            once.DropRuleOffer("fleece",0).Ok&&once.CheckRules()==0&&once.F.Money==start-3m&&  // ↳ Ruft once.DropRuleOffer auf
+            once.RuleOffers.Count==0,"Abgelehnter Rest nach Laden ohne erneute Abbuchung");  // ↳ Verknüpft die Teilausdrücke mit ==
+        var self=before;  // ↳ Initialisiert self mit before
+        Check(self.AddRule("frost",1,2,"auto",3).Ok&&self.FarmRules[^1].Budget==3,"Frostregel selbst bis 3 €");  // ↳ Prüft „Frostregel selbst bis 3 €“
+        decimal cash=self.F.Money;  // ↳ Initialisiert cash mit self.F.Money
+        Check(self.CheckRules()==1&&self.RuleLog[^1] is {Act:"auto"} auto&&auto.Spent==FrostLedger.Fee&&self.F.Money==cash-FrostLedger.Fee&&  // ↳ Prüft „Selbst gelegt bis zum Kostenlimit“
+            self.Fleeced(hand.Sites[0])&&self.FleecePaid==FrostLedger.Fee&&self.RuleOffers.Count==0,"Selbst gelegt bis zum Kostenlimit");  // ↳ Ruft self.Fleeced mit hand.Sites[0] auf
+        int left=Need(self);  // ↳ Initialisiert left mit Need(self)
+        Check(left>=1&&self.CheckRules()==1&&self.RuleLog[^1] is {Act:"ask"} next&&self.RuleOffers.SingleOrDefault() is {Action:"fleece"} more&&more.Units==left&&  // ↳ Prüft „Rest als Vorschlag, Kostenlimit gehalten“
+            self.F.Money==cash-FrostLedger.Fee,"Rest als Vorschlag, Kostenlimit gehalten");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Check(!Refused(self)&&Reload(self).RuleOffers.Single()==self.RuleOffers.Single(),"Selbst und Vorschlag nach dem Laden");  // ↳ Prüft „Selbst und Vorschlag nach dem Laden“
+        return "Frost meldet gefährdete Beete und schlägt Vlies wie die Wirkungskette vor, selbst bis zum Kostenlimit, Rest bei einer oder zwei Tagesmeldungen als Vorschlag, überholt entfallen";  // ↳ Liefert "Frost meldet gefährdete Beete und schlägt…
     }  // ↳ Ende von Run
 
     static bool Refused(Valley v){  // ↳ Definiert Refused mit Rückgabetyp bool

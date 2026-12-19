@@ -328,6 +328,14 @@ public partial class Main  // ↳ Definiert die Klasse Main
             listed+=days;pay+=sums.Income;atFarm+=sums.Farm;atShop+=sums.Shop;  // ↳ Ergänzt listed um days
             if(wanted==0&&V.Demand(b.Id)>0)wanted=b.Id;  // ↳ Setzt wanted auf b.Id, falls wanted==0&&V.Demand(b.Id)>0
         }  // ↳ Ende von Schleife über V.Buyers
+        Hit("Wochenvergleich");yield return 0;  // ↳ Öffnet den Vergleich über die sichtbare Schaltfläche.
+        foreach(var b in V.Buyers){  // ↳ Wechselt mit offenem Vergleich alle vier Haushalte durch.
+            Hit("Haushaltsbuch "+b.Id);yield return 0;  // ↳ Wählt den Haushalt wie in der Tagesliste.
+            Must(Ui.ShownBudget==V.CompareBudget(b.Id)&&Ui.HasAction("Buch liefern "+b.Id),"Zeitvergleich und Lieferweg im Haushaltsbuch");  // ↳ Prüft die gezeichneten Werte und die weiter erreichbare Tourplanung.
+            Ui.AuditPremium();  // ↳ Prüft die sichtbaren Bedienelemente der Vergleichsseite auf Kollisionen.
+        }  // ↳ Ende der vier Vergleiche.
+        Hit("Tagesliste");yield return 0;  // ↳ Kehrt zu den Einzelbuchungen zurück.
+        Must(Ui.ShownBudget==null&&Ui.BudgetView.Days==7,"Tagesliste nach Wochenvergleich");  // ↳ Schließt eine stehen gebliebene Vorschau aus.
         Must(V.VillageDemand().Sum(g=>g.Units)==goods.Sum(g=>g.Units)&&goods.All(g=>g.Units==g.Shares.Sum(s=>s.Units)),"Nachfrage im Dorf wie im Kern");  // ↳ Prüft „Nachfrage im Dorf wie im Kern“
         // Die Erklärung des Aufschlags bleibt bei jeder Länge im Fenster: Bis drei Zeilen steht sie unten, längere rücken hinauf.
         string longest=string.Join(" ",Enumerable.Repeat("Schausiegel und Schwerpunkt geben je Ware bis zu 14 % dazu.",5));  // ↳ Initialisiert longest mit string.Join(" ",Enumerable.Repeat…
@@ -372,6 +380,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         budgetSearch.GrabFocus();budgetSearch.Text="Haushaltsbuch";budgetSearch.EmitSignal(LineEdit.SignalName.TextChanged,budgetSearch.Text);yield return 0;  // ↳ Ruft budgetSearch.GrabFocus auf
         Hit("Treffer Haushaltsbuch");yield return 0;  // ↳ Löst „Treffer Haushaltsbuch“ im Test aus
         Must(Ui.BudgetView is {Open:true,Days:HouseholdBook.Week} again&&again.Household==wanted,"Haushaltsbuch nach dem Laden geöffnet");  // ↳ Prüft „Haushaltsbuch nach dem Laden geöffnet“
+        Hit("Wochenvergleich");yield return 0;  // ↳ Öffnet den Wochenvergleich erneut nach Dorfrunde und Laden.
+        Must(Ui.ShownBudget==V.CompareBudget(wanted)&&Ui.ShownBudget.Current.Closing==purse-delivered,"Wochenvergleich nach dem Laden");  // ↳ Verlangt den geänderten Etat genau des belieferten Haushalts.
+        GD.Print("OK WOCHENVERGLEICH FENSTER · vier Haushalte, Tagesliste, Dorfrunde und erneutes Laden");  // ↳ Meldet die erfolgreiche Bedienfolge separat.
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
         GD.Print("OK HAUSHALTSBUCH FENSTER · Hofsuche unter Etat und Reiter Haushalte führen hinein · ",V.Buyers.Count()," Haushalte mit ",listed,  // ↳ Gibt "OK HAUSHALTSBUCH FENSTER ·… aus
             " Tagen wie im Kern · ",Euro.Show(pay)," Lohn, ",Euro.Show(atFarm)," bei dir und ",Euro.Show(atShop)," im Fachmarkt in 7 Tagen · Nachfrage im Dorf für ",  // ↳ Übergibt " Tagen wie im Kern · "
@@ -484,21 +495,66 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var terms=V.DealQuote("tomato");  // ↳ Initialisiert terms mit V.DealQuote("tomato")
         Must(Ui.DealView&&terms.Ok&&terms.Outlook=="Unrealistisch"&&Ui.HasAction("Liefervertrag schließen"),"Vertragsangebot mit Machbarkeit");  // ↳ Prüft „Vertragsangebot mit Machbarkeit“
         Must(Ui.DealRiskLine.Contains("Woche 1")&&Ui.DealRiskLine.EndsWith($"Tag {terms.First}"),"Ohne Ware ist der erste Abend gefährdet");  // ↳ Prüft die tatsächlich gezeichnete Warnung vor Abschluss.
-        for(int i=0;i<terms.Units;i++){  // ↳ Liefert genau die erste Wochenmenge in einzelnen haltbaren Chargen.
+        for(int i=0;i<terms.Units+1;i++){  // ↳ Liefert genau die erste Wochenmenge in einzelnen haltbaren Chargen.
             (V.F.Free(true)>0?V.F.Bag:V.F.House)["tomato"][terms.Grade]++;  // ↳ Hält den Bestand für das spätere Speichern konsistent.
             V.S.Lots.Add(new(V.F.Next++,"tomato",terms.Grade,1,V.F.Day,V.F.Day+Valley.ShelfLife("tomato")-1));  // ↳ Legt zu jedem Stück eine eigene Charge an.
         }  // ↳ Ende der Lagerfüllung.
         Ui.ChartGood("tomato");yield return 0;  // ↳ Aktualisiert das Angebot nach der gezielten Änderung des Testbestands.
+        Must(Ui.DealRows.Select(w=>w.Expiring).SequenceEqual([0,1,0,0]),"Ein Reststück verfällt vor Woche zwei");  // ↳ Nur die nicht benötigte Tomate schafft es nicht bis zur zweiten Abholung.
         Must(Ui.DealRiskLine.Contains("Woche 2")&&Ui.DealRiskLine.EndsWith($"Tag {terms.First+Valley.DealEvery}")&&V.Deal==null&&V.F.Money==200,"Zweite Frist vor der Zusage ohne Buchung");  // ↳ Zeigt die erste verbleibende Lücke vor dem verbindlichen Klick.
         Ui.AuditPremium();  // ↳ Ruft Ui.AuditPremium auf
         Hit("Liefervertrag schließen");yield return 0;  // ↳ Löst „Liefervertrag schließen“ im Test aus
         Must(V.Deal is {Done:0,K:"tomato"} deal&&deal.Price==terms.Price&&deal.Next==terms.First&&!Ui.HasAction("Liefervertrag schließen"),"Vertrag geschlossen");  // ↳ Prüft „Vertrag geschlossen“
+        Must(Ui.DealRows.Count==4&&Ui.DealRows[0].Balance==1&&Ui.DealRows[1].Expiring==1&&Ui.DealRiskLine.Contains("Erste Lücke in Woche 2"),"Erste Lücke nach Annahme unverändert");  // ↳ Kontrolliert den Wechsel vom Angebot zum laufenden Vertrag.
         Ui.AuditPremium();  // ↳ Ruft Ui.AuditPremium auf
         Hit("Kaufanfragen");yield return 0;  // ↳ Löst „Kaufanfragen“ im Test aus
         Must(!Ui.DealView,"Zurück zu den Anfragen");  // ↳ Prüft „Zurück zu den Anfragen“
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ruft LoadWorld auf
         Must(V.Deal is {Done:0,K:"tomato"} signed&&signed.Next==terms.First,"Vertrag nach Speichern und Laden");  // ↳ Prüft „Vertrag nach Speichern und Laden“
-        GD.Print("OK LIEFERVERTRAG IM SPIEL · Bedingungen und Machbarkeit im Dorfhandel, erste Lücke von Woche 1 auf 2 verschoben, Vertrag einmal geschlossen, Regelprüfung der Bedienflächen, Speichern und Laden");  // ↳ Gibt "OK LIEFERVERTRAG IM SPIEL ·… aus
+        for(int day=V.F.Day;day<=terms.First+Valley.DealEvery;day++)Must(V.Finish().Ok,"Abholung und Ausfall am jeweiligen Abend");  // ↳ Verbraucht den vorhandenen Vorrat und lässt den zweiten Termin ausfallen.
+        var remainingSave=ValleyStore.Encode(V);  // ↳ Sichert den Stand nach beiden Abholabenden vor dem erneuten Öffnen.
+        LoadWorld(ValleyStore.Decode(remainingSave));Open("village");yield return 0;  // ↳ Ruft den Dorfhandel mit dem geladenen Vertrag auf.
+        Hit("Liefervertrag");yield return 0;  // ↳ Wählt erneut die Wochenansicht statt der Kaufanfragen.
+        Must(Ui.ChartProduct=="tomato","Zum Vertrag nach dem Laden den passenden Marktpreis zeigen");  // ↳ Das Preisdiagramm öffnet mit der Vertragsware.
+        Ui.ChartGood("radish");yield return 0;  // ↳ Lässt einen bewussten Warenvergleich zu.
+        Must(Ui.ChartProduct=="radish"&&V.Deal?.K=="tomato","Freie Marktauswahl ändert den Vertrag nicht");  // ↳ Die Preisansicht bindet keine neue Ware.
+        Open("");yield return 0;Open("village");yield return 0;  // ↳ Öffnet den noch ausgewählten Vertragsreiter erneut.
+        Must(Ui.ChartProduct=="tomato","Beim erneuten Öffnen wieder die Vertragsware auswählen");  // ↳ Auch der Direkteinstieg zeigt die richtige Ware.
+        Must(V.Deal is {Done:1,Missed:1}&&Ui.DealRows.Count==2&&Ui.DealRows[0]==new DealWeek(3,terms.First+2*Valley.DealEvery,0,0,terms.Units)&&  // ↳ Die dritte Vertragswoche startet ohne Restschuld oder bereits verbrauchte Ware.
+            Ui.DealRows[1]==new DealWeek(4,terms.Last,0,0,2*terms.Units)&&Ui.DealRiskLine.Contains("Erste Lücke in Woche 3"),"Offene Wochen drei und vier nach Laden");  // ↳ Prüft die gezeichneten Werte und die erste noch gefährdete Frist.
+        Must(!Ui.HasAction("Liefervertrag schließen")&&remainingSave.SequenceEqual(ValleyStore.Encode(V)),"Vertragsansicht ohne erneute Zusage oder Buchung");  // ↳ Bestätigt die rein lesende Ansicht am gespeicherten Spielzustand.
+        Ui.AuditPremium();  // ↳ Prüft die aktiven Bedienflächen auch mit nur noch zwei Wochen.
+        LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Startet ohne vorherige Lagerbestände oder Vertrag.
+        V.F.Seeds["tomato"]++;  // ↳ Sichert die Saat für das einzelne Vertragsbeet.
+        Must(Act(V.Order("hoe",new(0,0))),"Vertragsbeet");Drain();  // ↳ Legt ein echtes Beet an.
+        Must(Act(V.Order("sow",new(0,0),"tomato")),"Vertragssaat");Drain();  // ↳ Besät die Fläche mit der Vertragsware.
+        var thirsty=V.F.Tiles.Single();  // ↳ Genau dieses Beet liefert zum ersten Termin.
+        thirsty.Age=thirsty.Definition.Days-Valley.DealLead;thirsty.Water=false;thirsty.Soil.SetMoisture(0);  // ↳ Ohne heutiges Gießen verschiebt sich die früheste Reife.
+        Open("village");yield return 0;Hit("Liefervertrag");yield return 0;Ui.ChartGood("tomato");yield return 0;  // ↳ Ruft die Vorschau über den Dorfhandel auf.
+        Must(Ui.DealRows[0].WaterRisk>0&&Ui.DealHarvestNote.Contains("ohne Wasser heute"),"Trockenes Beet gefährdet den ersten Termin");  // ↳ Der Hinweis steht neben den echten Wochenwerten.
+        Ui.AuditPremium();Hit("Liefervertrag schließen");yield return 0;  // ↳ Kontrolliert die verfügbare Breite vor der Zusage.
+        Must(V.Deal!=null&&Ui.DealRows[0].WaterRisk>0,"Warnung im laufenden Vertrag");  // ↳ Auch nach Annahme bleibt die Pflege nötig.
+        Open("");yield return 0;Must(Act(V.Order("water",new(0,0))),"Vertragsbeet gießen");Drain();  // ↳ Der reale Gießauftrag behebt das Defizit.
+        Open("village");yield return 0;Hit("Liefervertrag");yield return 0;  // ↳ Öffnet die laufende Lieferung nach Erledigung erneut.
+        Must(Ui.DealRows[0] is {WaterRisk:0,Growing:>0}&&Ui.DealHarvestNote.Contains("Einlagerung"),"Gießen beseitigt das Wasserrisiko, Ernte bleibt geschätzt");  // ↳ Die Ernte wird weiterhin nicht als Bestand verbucht.
+        LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Beginnt die Zeitprobe ohne Vorbelegung des Korbs.
+        var timely=V.DealQuote("tomato");Must(V.SignDeal(timely).Ok,"Vertrag für den Zeitvergleich");  // ↳ Verwendet dieselbe fällige Menge wie im Kern.
+        while(V.F.Day<timely.First)Must(V.Finish().Ok,"Zum ersten Abholtag");  // ↳ Keine Vorwegnahme künftiger Standorte und Schichten.
+        V.F.Seeds["tomato"]++;Must(Act(V.Order("hoe",new(0,0))),"Zeitprobe Beet");Drain();  // ↳ Legt am Abholtag ein echtes Beet an.
+        Must(Act(V.Order("sow",new(0,0),"tomato")),"Zeitprobe Saat");Drain();  // ↳ Der Weg vom Beet zum Haus gehört zur Rechnung.
+        var readyToday=V.F.Tiles.Single();readyToday.Age=readyToday.Definition.Days;  // ↳ Gibt für die Zeitprobe nur die Reife vor.
+        void AddTomato(){  // ↳ Legt ein zusätzliches freies Stück in Vertragsgüte ins Lager.
+            V.F.Bag["tomato"][1]++;  // ↳ Verbucht die Ware im Korb des Hofbestands.
+            V.S.Lots.Add(new(V.F.Next++,"tomato",1,1,V.F.Day,V.F.Day+Valley.ShelfLife("tomato")-1));  // ↳ Legt dieselbe Menge als frische Charge an.
+        }  // ↳ Ende der Vergleichscharge.
+        for(int i=1;i<timely.Units;i++)AddTomato();  // ↳ Bis zur vollständigen Deckung fehlt genau eine Tomate.
+        Open("village");yield return 0;Hit("Liefervertrag");yield return 0;  // ↳ Öffnet den Vertrag mit anfänglich ausreichender Zeit.
+        Must(Ui.DealTimeLine.Contains("Ernte und Rückweg"),"Rücktransport gehört zur Schätzung");  // ↳ Eine persönliche Ernte könnte noch rechtzeitig eintreffen.
+        V.F.Minutes=1439.95;Open("village");yield return 0;  // ↳ Derselbe Vertrag nach verstrichener Zeit und ohne geänderte Ware.
+        Must(Ui.DealTimeLine.Contains("Zeit knapp")&&!V.Busy,"Kurz vor Mitternacht warnen, keinen Auftrag starten");  // ↳ Zeigt die Zeitwarnung ohne Reservierung.
+        Ui.AuditPremium();AddTomato();Open("village");yield return 0;  // ↳ Eine weitere freie Charge ersetzt den Weg.
+        Must(Ui.DealTimeLine==""&&V.Deal is {Done:0,Missed:0},"Ausreichender Vorrat entfernt den Zeithinweis vor der Abholung");  // ↳ Der Termin bleibt offen.
+        GD.Print("OK LIEFERVERTRAG IM SPIEL · Zeit knapp vor Mitternacht, Entwarnung durch Lagerware · Ein Reststück verfällt vor Woche zwei · Wasserrisiko vor und nach Zusage, nach Gießen behoben · Bedingungen und Machbarkeit im Dorfhandel, erste Lücke von Woche 1 auf 2 verschoben, Vertrag einmal geschlossen, Regelprüfung der Bedienflächen, Speichern und Laden · offene Wochen 3 und 4, erste Lücke in Woche 3");  // ↳ Bestätigt den verbleibenden Wochenplan im geladenen Dorfhandel.
         LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
     }  // ↳ Ende von EnterpriseChecks
 }  // ↳ Ende von Main

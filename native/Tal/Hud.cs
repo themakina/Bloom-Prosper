@@ -216,6 +216,8 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
         }else if(App.NoteTime>0&&App.Note!=""){  // ↳ Ende von Bedingung App.Tool is "mow" or "mowbrush"
             int top=View.InCloseUp&&ScreenSize.Y<940?116:704;  // ↳ Initialisiert top mit je nach View.InCloseUp&&ScreenSiz… entweder 116 oder 704
             Toast(new(421,top,763,54),App.Note,App.NoteFailed);  // ↳ Ruft Toast auf
+        }else if(App.Tool=="feed"&&App.Panel==""&&App.Drag==null&&App.Hover is {} cell&&!Covered(MouseAt)&&CompostHint(cell) is {} compost){  // ↳ Bei einem Einzelziel hat die konkrete Kompostvorschau Vorrang.
+            Card(421,704,763,54,Pine,14);Hint(compost,437,720,731,Milk,15,21);  // ↳ Zwei Zeilen bieten Platz für den Weg oder einen ausführlichen Sperrgrund.
         }else if(StartTip()){}  // ↳ Ende von Bedingung App.NoteTime>0&&App.Note!=""
         else if(App.Drawing){SketchStatus();}  // ↳ Sonst gilt die Bedingung App.Drawing
         else if(App.Panel is not ("land" or "build" or "waterplan")&&(App.Tool!="look"||App.Panel!=""||MissingCare+DueToday>0||F.Tiles.Count==0)){  // ↳ Sonst gilt die Bedingung App.Panel is not ("land" or "build" or…

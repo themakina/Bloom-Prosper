@@ -22,6 +22,12 @@ public partial class Main  // ↳ Erweitert den Spieldurchlauf um die Erntetermi
         Must(V.F.Tiles.Count==12,"Mehr als eine Seite erntereifer Beete");  // ↳ Prüft „Mehr als eine Seite erntereifer Beete“.
         var tiles=V.F.Tiles.OrderBy(t=>t.Id).ToArray();  // ↳ Verwendet dieselbe Reihenfolge bei gleichen Erntetagen.
         for(int i=0;i<tiles.Length;i++)tiles[i].Age=tiles[i].Definition.Days-(i==0?0:i==1?2:1);  // ↳ Verteilt zwölf Beete auf heute, morgen und übermorgen.
+        var original=ValleyStore.Encode(V);  // ↳ Behält für die echte Ernte einen Hof mit ausreichend Platz.
+        int room=V.Game.HarvestUnits(tiles[0])+1;  // ↳ Nach der ersten Ernte bleibt morgen ein freier Platz.
+        while(V.Capacity-V.Stock>room){  // ↳ Belegt Korb und Haus mit existierenden Stückchargen.
+            (V.F.Free(true)>0?V.F.Bag:V.F.House)["radish"][1]++;  // ↳ Verwendet die echte Kapazität beider Vorräte.
+            V.S.Lots.Add(new(V.F.Next++,"radish",1,1,V.F.Day,V.F.Day+Valley.ShelfLife("radish")-1));  // ↳ Jede Charge ist im Vorratsfenster sichtbar.
+        }  // ↳ Ende der Vorbereitung.
         var before=ValleyStore.Encode(V);  // ↳ Hält den Zustand vor der reinen Leseansicht fest.
         var days=V.HarvestCalendar();  // ↳ Liest die vollständigen Tagesgruppen.
         int day=V.F.Day;  // ↳ Bindet die Referenz an den tatsächlichen Spieltag.
@@ -38,6 +44,12 @@ public partial class Main  // ↳ Erweitert den Spieldurchlauf um die Erntetermi
         Hit("Weitere Erntebeete");yield return 0;  // ↳ Wählt „Weitere Erntebeete“ und lässt die Ansicht aktualisieren.
         int target=days[1].Beds.Last().Crop.Bed;  // ↳ Wählt das letzte Beet der zweiten Seite.
         Must(Ui.HasAction("Erntebeet "+target),"Letztes Beet der zweiten Seite erreichbar");  // ↳ Prüft „Letztes Beet der zweiten Seite erreichbar“.
+        Must(Ui.CalendarSpace.Contains($"{days[1].Units-1} zusätzlich nötig"),"Platzbedarf morgen nach der heutigen Ernte");  // ↳ Vergleicht die Anzeige mit dem tatsächlich verbleibenden Platz.
+        Hit("Ernteplan Vorräte");yield return 0;  // ↳ Öffnet die Chargen der echten Vorräte.
+        Must(Panel=="shop"&&Ui.HasAction("Charge radish 1")&&V.Capacity-V.Stock==room,"Ernteplan führt zu belegten Vorräten");  // ↳ Kein Reservieren der erwarteten Ware.
+        regions+=Ui.AuditPremium();  // ↳ Prüft die Rückkehr neben den vorhandenen Bedienelementen.
+        Hit("Zurück zum Ernteplan");yield return 0;  // ↳ Berechnet den Platz beim Rücksprung neu.
+        Must(Ui.HasAction("Erntebeet "+target)&&Ui.CalendarSpace.Contains($"{days[1].Units-1} zusätzlich nötig"),"Rückkehr zur zweiten Seite am selben Erntetag");  // ↳ Lager und Ursachen verwenden denselben gewählten Termin.
         Hit("Ernteursachen "+target);yield return 0;  // ↳ Wählt „Ernteursachen “ und lässt die Ansicht aktualisieren.
         Must(Ui.ReviewTab==Hud.CausesTab&&Ui.FocusedCause==target&&Ui.HasAction("Ursachen Beet "+target),"Auch außerhalb der zehn größten Verluste ist das gewählte Beet sichtbar");  // ↳ Prüft „Auch außerhalb der zehn größten Verluste ist das gewählte Beet sichtbar“.
         regions+=Ui.AuditPremium();  // ↳ Prüft das zusätzliche Rücksprungziel im Ursachenfenster.
@@ -49,7 +61,7 @@ public partial class Main  // ↳ Erweitert den Spieldurchlauf um die Erntetermi
         Must(before.SequenceEqual(ValleyStore.Encode(V)),"Der Plan verändert keine Arbeit und keine Ware");  // ↳ Vergleicht den gespeicherten Zustand vor und nach dem Lesen.
         Hit("Erntebeet "+target);yield return 0;  // ↳ Wählt das letzte Beet der zweiten Seite direkt aus.
         Must(Panel=="info"&&Selected==target,"Das richtige Beet in der Spielwelt öffnen");  // ↳ Prüft „Das richtige Beet in der Spielwelt öffnen“.
-        LoadWorld(ValleyStore.Decode(before));yield return 0;  // ↳ Lädt den Zustand vor dem ersten Öffnen der Tagesgruppen.
+        LoadWorld(ValleyStore.Decode(original));yield return 0;  // ↳ Lädt den Zustand vor dem ersten Öffnen der Tagesgruppen.
         Must(V.HarvestCalendar().Select(d=>(d.Day,d.Units)).SequenceEqual(days.Select(d=>(d.Day,d.Units))),"Gleiche Erntetage nach dem Laden");  // ↳ Vergleicht Tag und Menge nach dem Laden für jede Gruppe.
         var ripe=V.By(tiles[0].Id)!;  // ↳ Verwendet die reife Fläche aus dem neu geladenen Hof.
         Must(V.Order("harvest",ripe.At).Ok,"Ernte am ersten Tag starten");  // ↳ Prüft „Ernte am ersten Tag starten“.
@@ -58,6 +70,6 @@ public partial class Main  // ↳ Erweitert den Spieldurchlauf um die Erntetermi
         Ui.OpenOverview();yield return 0;Hit("Ernteplan");yield return 0;  // ↳ Ermittelt nach der Ernte die nächsten Termine erneut aus dem Hofbuch.
         Must(!Ui.HasAction("Erntetag "+day)&&Ui.HasAction("Erntetag "+(day+1)),"Keine alte Tagesgruppe nach erneuter Öffnung");  // ↳ Kontrolliert die sichtbare Terminliste nach der Abholung.
         Hit("Ernteplan Übersicht");yield return 0;Open("");yield return 0;  // ↳ Lässt die nachfolgenden Prüfungen mit geschlossenen Fenstern beginnen.
-        GD.Print($"OK ERNTEPLAN · zwölf Beete, drei Reifetage, Mengensummen, zweite Seite, Ursachen, Rückkehr, Beet, Laden und Ernte · {regions} Bedienflächen");  // ↳ Protokolliert den bestandenen Abschnitt der Spielprobe.
+        GD.Print($"OK ERNTEPLAN · zwölf Beete, drei Reifetage, Mengensummen, Platzbedarf, Vorräte und zurück zur zweiten Seite, Ursachen, Rückkehr, Beet, Laden und Ernte · {regions} Bedienflächen");  // ↳ Protokolliert den bestandenen Abschnitt der Spielprobe.
     }  // ↳ Ende des Durchlaufs bis zur ersten Abholung.
 }  // ↳ Ende der Ernteplanprobe.
