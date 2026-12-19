@@ -43,7 +43,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Free stock in the house in the grade or better.
     public int DealStock(string k,int grade){  // ↳ Definiert DealStock mit Rückgabetyp int
         int n=0;  // ↳ Initialisiert n mit 0
-        for(int q=grade;q<=2;q++)n+=AvailableStock(k,q);  // ↳ Wiederholt den Schritt, solange q<=2
+        for(int q=grade;q<=2;q++)n+=FreeForSale(k,q);  // ↳ Zeigt im laufenden Vertrag nur die für den Verkauf freien Güten an.
         return n;  // ↳ Liefert n
     }  // ↳ Ende von DealStock
     // What the beds with this crop yield by the given day in the grade or better.
@@ -52,8 +52,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     internal readonly record struct DealSupply(int From,int Until,int Grade,int Units,bool Harvest=false);  // ↳ Beschreibt das nutzbare Zeitfenster einer Charge oder einer erwarteten Ernte.
     IEnumerable<DealSupply> DealSources(string k){  // ↳ Liest ausschließlich die für das Angebot gewählte Ware.
-        foreach(var lot in S.Lots.Where(l=>l.K==k&&!IngredientHeld(k,l.Q)).OrderBy(l=>l.Id))  // ↳ Lässt für Küche und Verpflegung gebundene Güten aus und ordnet gleichwertige Lose nach Kennung.
-            if(Free(lot) is >0 and var n)yield return new(F.Day,lot.Until,lot.Q,n);  // ↳ Fremdlager, Prüfungen, Transport und bereits zugewiesene Mengen bleiben außen vor.
+        foreach(var lot in S.Lots.Where(l=>l.K==k).OrderBy(l=>l.Id))  // ↳ Ordnet gleichwertige Lose wie bei der Abholung nach Kennung.
+            if(FreeForSale(lot) is >0 and var n)yield return new(F.Day,lot.Until,lot.Q,n);  // ↳ Lässt auch die für Imbiss oder Küche vorgemerkte Güte aus der Fristvorschau heraus.
         foreach(var bed in F.Tiles.Where(t=>t.Bed&&t.Crop==k)){  // ↳ Jedes Beet kann höchstens die nächste Pflückrunde beitragen.
             if(Player.Jobs.Any(j=>j.Id==bed.Id&&j.Tool=="save_seed"))continue;  // ↳ Eine für Saatgut verplante Ernte steht nicht zum Verkauf bereit.
             int day=RipeDay(bed);  // ↳ Nimmt die früheste Reife ohne zusätzliche Ausfälle an.
@@ -123,7 +123,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var w=F.World;  // ↳ Initialisiert w mit F.World
         string name=Content.Buyers[d.Buyer].Name,good=Content.Goods[d.K].Name;  // ↳ Legt name, good vom Typ string an
         List<int> ids=[];  // ↳ Initialisiert ids mit []
-        for(int q=d.Grade;q<=2&&ids.Count<d.Units;q++)ids.AddRange(Allocate(d.K,q,d.Units-ids.Count));  // ↳ Wiederholt den Schritt, solange q<=2&&ids.Count<d.Units
+        for(int q=d.Grade;q<=2&&ids.Count<d.Units;q++){  // ↳ Weicht bei gebundener Mindestgüte auf freie bessere Ware aus.
+            int take=Math.Min(d.Units-ids.Count,FreeForSale(d.K,q));  // ↳ Schützt Aufträge für Küche oder Imbiss auch beim laufenden Tageswechsel.
+            if(take>0)ids.AddRange(Allocate(d.K,q,take));  // ↳ Ermittelt die freien Stücke in der bisherigen Reihenfolge der Haltbarkeit.
+        }  // ↳ Ende der Auswahl für die vollständige Wochenlieferung.
         var items=ids.GroupBy(id=>id).Select(g=>(lot:S.Lots.First(l=>l.Id==g.Key),n:g.Count())).ToArray();  // ↳ Initialisiert items mit ein Array aus ids.GroupBy(id=>id).Select(g=>(lot:S.Lots…
         var parts=items.GroupBy(x=>x.lot.Q).Select(g=>(g.Key,g.Sum(x=>x.n))).ToArray();  // ↳ Initialisiert parts mit ein Array aus items.GroupBy(x=>x.lot.Q).Select(g=>(g.Key…
         if(ids.Count==d.Units&&Game.BookDelivery(d.K,parts,d.Price).Ok){  // ↳ Führt den Zweig aus, wenn ids.Count==d.Units&&Game.BookDelivery(d…
