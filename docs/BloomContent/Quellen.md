@@ -598,6 +598,18 @@ Externe Seiten belegen ausgewählte Merkmale oder liefern eine fachliche Orienti
 <a id="sortvertus2"></a>
 **sortvertus2** · <https://www.hornbach.de/p/wirsing-vertus-2-floraself-samenfestes-saatgut-gemuesesamen/12011126/>
 
+<a id="obisichel"></a>
+**obisichel** · <https://www.obi.de/p/9236423/lux-tools-rundsichel-geschmiedet>
+
+<a id="obipinsel"></a>
+**obipinsel** · <https://www.obi.de/p/5796420/daler-rowney-graduate-aquarellmalpinsel-synthetik-2>
+
+<a id="obihippe"></a>
+**obihippe** · <https://www.obi.de/p/1769009/fiskars-gartenhippe-k62-gaertnermesser>
+
+<a id="obipinzette"></a>
+**obipinzette** · <https://www.obi.de/p/5525258/lux-tools-pinzettenset-profi-2-teilig>
+
 <a id="flora-aeth"></a>
 **flora:aeth** · <https://www.vetpharm.uzh.ch/GIFTDB/PFLANZEN/0002_bot.htm>
 

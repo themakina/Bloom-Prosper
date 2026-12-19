@@ -449,7 +449,7 @@ FL-047 · Art · Katalogisiert · Datenstruktur vollständig · Simulationslogik
 
 Pisum sativum · Fabaceae · Gartenerbse,Erbsen · Kurze Frische. Wenig Bodenstickstoff nötig. Im Spiel keine direkte Stickstoffgabe an Nachbarn.
 
-**Siehe auch** [Erbse](ware.md#ware.pea) · [Erbse · Saatgut](saat.md#saat.pea) · [Grabespaten](werk.md#werk.spaten) · [Pendeljäther](werk.md#werk.pendel) · [Ernteschere](werk.md#werk.ernte)
+**Siehe auch** [Erbse](ware.md#ware.pea) · [Erbse · Saatgut](saat.md#saat.pea) · [Grabespaten](werk.md#werk.spaten) · [Pendeljäther](werk.md#werk.pendel) · [Ernteschere](werk.md#werk.ernte) · [Bestäubungspinsel](werk.md#werk.pinsel) · [Gärtnermesser](werk.md#werk.hippe)
 
 **Belege** [flora:leg](Quellen.md#flora-leg) · [flora:peaN](Quellen.md#flora-pean) · [flora:vegDE](Quellen.md#flora-vegde) · PlantBook · pea
 

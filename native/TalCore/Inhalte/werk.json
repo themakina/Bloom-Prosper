@@ -237,7 +237,14 @@
         "FL-096"
       ],
       "source": "handelwerkgabel",
-      "description": "Zinken lockern die Erde zwischen den Knollen. Anders als ein Spaten hebt die Gabel keinen geschlossenen Erdblock ab."
+      "description": "Zinken lockern die Erde zwischen den Knollen. Anders als ein Spaten hebt die Gabel keinen geschlossenen Erdblock ab. Beim Räumen des Beets löst du die Wurzeln schneller, erhältst aber weder Ernte noch Saat.",
+      "implement": {
+        "action": "uproot",
+        "percent": 22,
+        "price": 18.5,
+        "grams": 1600,
+        "millilitres": 4400
+      }
     },
     {
       "id": "werk.sauzahn",
@@ -411,6 +418,75 @@
       ],
       "source": "handelwerkthermometer",
       "description": "Temperatur in Saattiefe messen. Messzeit und Tiefe für vergleichbare Beobachtungen festhalten."
+    },
+    {
+      "id": "werk.sichel",
+      "name": "Rundsichel",
+      "section": "Wiesenpflege",
+      "links": [
+        "werk.schere"
+      ],
+      "source": "obisichel",
+      "description": "Mit der gebogenen Schneide mähst du kleine Grasflächen schneller. Welche Flächen du schneiden darfst, hängt weiterhin von Bewuchs und Besitz ab.",
+      "implement": {
+        "action": "mow",
+        "percent": 19,
+        "price": 12.5,
+        "grams": 420,
+        "millilitres": 950
+      }
+    },
+    {
+      "id": "werk.pinsel",
+      "name": "Bestäubungspinsel",
+      "section": "Saatgutgewinnung",
+      "links": [
+        "FL-047"
+      ],
+      "source": "obipinsel",
+      "description": "Mit einem feinen, sauberen Malpinsel überträgst du Pollen beim Kreuzen schneller. Blütezeit und die Wahl einer geeigneten Vaterpflanze bleiben entscheidend.",
+      "implement": {
+        "action": "cross",
+        "percent": 17,
+        "price": 3.75,
+        "grams": 12,
+        "millilitres": 35
+      }
+    },
+    {
+      "id": "werk.hippe",
+      "name": "Gärtnermesser",
+      "section": "Saatgutgewinnung",
+      "links": [
+        "FL-047",
+        "werk.pinsel"
+      ],
+      "source": "obihippe",
+      "description": "Das Messer hilft dir, trockene Hülsen für die Saatgutgewinnung zügig abzutrennen. Lasse Erbsen und Buschbohnen dafür nach der Reife zwei Nächte stehen.",
+      "implement": {
+        "action": "save_seed",
+        "percent": 18,
+        "price": 14.25,
+        "grams": 85,
+        "millilitres": 155
+      }
+    },
+    {
+      "id": "werk.pinzette",
+      "name": "Pflegepinzette",
+      "section": "Pflanzenpflege",
+      "links": [
+        "werk.schere"
+      ],
+      "source": "obipinzette",
+      "description": "Mit der Pinzette liest du Schädlinge auch zwischen dicht stehenden Blättern schneller ab. Die Pflege beseitigt keine alten Blattschäden.",
+      "implement": {
+        "action": "nurse",
+        "percent": 15,
+        "price": 4.5,
+        "grams": 36,
+        "millilitres": 65
+      }
     }
   ]
 }

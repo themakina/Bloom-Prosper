@@ -82,6 +82,19 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
             $"{complete} vollständig integriert · {wares.Length} Waren mit Herkunft und Absatz · {only.Length} Waren nur katalogisiert · "+  // ↳ Ergänzt die Argumente von Console.WriteLine
             $"{genera.Length} Gattungen mit mehreren Namen ({string.Join(", ",genera.Select(g=>string.Join("/",g)))}) · Gegenproben Ware ohne Karte und ohne Absatz");  // ↳ Ergänzt die Argumente von Console.WriteLine
     }  // ↳ Ende von Register
+    static void BaseSeeds(ContentCard[] cards){  // ↳ Zählt die exakten Verknüpfungen zu spielbaren Grundkulturen unabhängig von den Sortennamen.
+        Dictionary<string,string> keys=[];  // ↳ Ordnet jeder geeigneten Sorte genau einen Saatartikel zu.
+        foreach(var card in cards){  // ↳ Untersucht nur die bereits auf einen eindeutigen Pflanzenverweis geprüften Saatgutkarten.
+            string plant=card.Links.Single(Valley.Atlas.Names.ContainsKey);  // ↳ Verwendet die Pflanzenkennung direkt.
+            if(!Valley.Atlas.ByName.TryGetValue(plant,out var profile)||!Valley.Content.Crop(profile.Key))continue;  // ↳ Schließt reine Lexikoneinträge und Obstbäume aus.
+            Check(Valley.RangeGoods[profile.Key].Kind==SupplyKind.Saatgut&&profile.Ref==plant,"Grundkultur "+card.Id);  // ↳ Prüft die Rückverknüpfung zum Saatgut der Grundkultur.
+            keys.Add(card.Id,profile.Key);  // ↳ Erfasst das Ziel der Sorte.
+        }  // ↳ Ende der Zählung.
+        int count=keys.Values.Distinct().Count();  // ↳ Zählt jede Grundkultur unabhängig von der Anzahl ihrer Sorten einmal.
+        Check(keys.Count>=58&&count>=20&&keys["sort.harzfeuerf1"]=="tomato","Tomatensaat für Harzfeuer F1");  // ↳ Sichert die nachgewiesenen Verknüpfungen auch bei späteren Ergänzungen.
+        Check(cards.Single(c=>c.Id=="sort.delikett").Links.Contains("FL-303")&&!keys.ContainsKey("sort.delikett"),"Keine Erbsensaat für die Zuckererbse Delikett");  // ↳ Verhindert einen Ersatz über die gemeinsame Art Pisum sativum.
+        Console.WriteLine($"OK GRUNDKULTUREN · {keys.Count} von {cards.Length} Saatgutkarten führen zu {count} Grundkulturen · Harzfeuer F1 zu Tomate, Delikett ohne Erbsenersatz");  // ↳ Meldet die tatsächlich ermittelten Anzahlen.
+    }  // ↳ Ende der Prüfung der Saatartikel.
     public static void Run(){  // ↳ Definiert die Aktion Run
         var db=Valley.Library;  // ↳ Initialisiert db mit Valley.Library
         Check(db.Groups.Count==32&&db.Cards.Count==db.Groups.Values.Sum(g=>g.Entries.Count)&&db.Cards.Values.All(e=>e.Status.Contains("Katalogisiert")&&!e.Status.Contains("Freigegeben")),"Register");  // ↳ Prüft „Register“
@@ -89,6 +102,7 @@ static class ContentTests  // ↳ Definiert die Klasse ContentTests
             db.Search("kuehl",playable:false).Any(e=>e.Id=="innen.kuehlung")&&!db.Search("Rotes Höhenvieh",playable:true).Any(),"Filter");  // ↳ Ruft Any auf
         var seedCards=db.Search("","sort").Where(c=>c.Orchard==null).ToArray();  // ↳ Trennt Saatgutnamen von Bäumen mit Anbauprofil.
         Check(seedCards.Length>=148&&seedCards.All(c=>!c.Playable&&c.Links.Count(Valley.Atlas.Names.ContainsKey)==1),"Sorten mit genau einem Pflanzeneintrag");  // ↳ Schließt eine Anbaufreigabe durch den Handelsnamen aus.
+        BaseSeeds(seedCards);  // ↳ Prüft die Saatartikel der Grundkulturen.
         Check(db.Search("Vertus 2","sort").Single().Links.Contains("FL-300")&&!db.Search("Vertus 2","sort",true).Any(),"Wirsing ohne Kauf");  // ↳ Prüft die Suche vor und nach dem Filter für spielbare Inhalte.
         Check(db.Search("Stegplatte","stoff").Any(c=>c.Links.Contains("bau.glass"))&&db.Search("Pikierstab","werk").Any(c=>c.Links.Contains("werk.anzuchtschale")),"Baustoffe und Anzucht");  // ↳ Prüft die fachlichen Verweise über Kataloggrenzen hinweg.
         Console.WriteLine($"OK SORTIMENT · {seedCards.Length} Saatgutnamen ohne Anbaufreigabe · Wirsing, Gewächshaus und Anzucht verknüpft");  // ↳ Meldet die geprüfte Auswahl getrennt vom Gesamtbestand.

@@ -54,7 +54,8 @@ public sealed class MarketHall  // ↳ Definiert die Klasse MarketHall
     // Die ersten 187 Waren belegen die bisherigen Regalorte. Hinter dem Granatapfel
     // bleiben neun Plätze für gespeicherte Wege frei. Neue Ware beginnt eine Reihe weiter.
     const int OriginalItems=187;  // ↳ Bewahrt die Grenze des bisherigen Regalplans in allen vier Ausrichtungen.
-    static int ShelfSlot(int index)=>index<OriginalItems?index:index+9;  // ↳ Überspringt nur die bisher begehbaren Plätze der angefangenen Reihe.
+    const int FirstExtension=189;  // ↳ Auch die zehn freien Plätze neben Brause und Baumsäge gehören zu alten Laufwegen.
+    static int ShelfSlot(int index)=>index<OriginalItems?index:index<FirstExtension?index+9:index+19;  // ↳ Überspringt nur die bisher begehbaren Plätze der angefangenen Reihe.
     static (string[] Items,int Limit) Arrange(IEnumerable<SupplyItem> goods){  // ↳ Definiert Arrange mit Rückgabetyp (string[] Items,int Limit)
         using var file=typeof(MarketHall).Assembly.GetManifestResourceStream("Regalplan.psv")!;  // ↳ Initialisiert file mit typeof(MarketHall).Assembly…
         using var reader=new StreamReader(file);  // ↳ Initialisiert reader mit ein neues Objekt vom Typ StreamReader
@@ -81,6 +82,7 @@ public sealed class MarketHall  // ↳ Definiert die Klasse MarketHall
                 int outside=ShelfSlot(i)-40;  // ↳ Zählt hinter der alten Halle nur die räumlich verfügbaren Regalorte.
                 run=8+outside/6;pos=outside%6;  // ↳ Ordnet sechs Fächer einem Gang zu.
                 x=46+8*(run%2)+pos;z=-15-outside/12*3;  // ↳ Platziert je zwei Regale nebeneinander mit drei Feldern Abstand zur nächsten Reihe.
+                if(i>=FirstExtension)run--;  // ↳ Lässt den freien Gang gegenüber der Baumsäge bei der Zählung aus.
                 if(i>=OriginalItems)run--;  // ↳ Nummeriert die sichtbaren Gänge ohne den freigehaltenen leeren Gang.
             }  // ↳ Ende von Bedingung i>=40
             var bay=new DisplayBay(World(x,z),World(x,z+1),plan.Items[i],run,pos);  // ↳ Initialisiert bay mit ein neues Objekt vom Typ DisplayBay
