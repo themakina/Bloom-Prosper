@@ -72,6 +72,66 @@ public partial class Main  // ↳ Nutzt die vorhandene Prüffolge für gezeichne
         Hit("Punkte säen");Drain();yield return 0;  // ↳ Führt erst nach Bestätigung die gezeigte Auswahl aus.
         Must(V.PlantPlaces(V.F.Find(bed.Id)!).SequenceEqual(layout.Select(p=>p.Metres))&&V.F.Seeds["radish"]==seeds-1,"Gezeigte Verteilung entspricht der Aussaat");  // ↳ Verhindert einen Rückfall auf die Standardreihe.
         GD.Print("OK SAATVERTEILUNG · Anzahl im freien S, neue Vorschau nach Änderung, Einzelwahl und bestätigte Pflanzenorte");  // ↳ Meldet den zweiten Weg zur freien Aussaat.
+        foreach(var f in MixedSeedChecks())yield return f;  // ↳ Prüft die automatische Zuordnung zweier Arten auf einem eigenen Hof.
         LoadWorld(ValleyStore.Decode(empty));yield return 0;  // ↳ Überlässt der bisherigen Reihenprobe dasselbe leere Beet.
     }  // ↳ Ende von PointSeedChecks
+
+    IEnumerable<int> MixedSeedChecks(){  // ↳ Prüft die automatische Teilung nach freier Wahl zweier Pflanzenarten.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Startet ohne frühere Pflanzen oder Aufträge.
+        Must(V.PrepareBeds([new(0,0),new(400,0),new(400,400),new(0,400)],PlotStyle.InkBed).Ok,"Freies Beet zur Mischsaat");Drain();  // ↳ Die Außenfläche hat noch keine Teilung.
+        var parent=V.S.Sites.Single(s=>s.Kind=="bed");  // ↳ Merkt die gemeinsame Beetnummer für beide späteren Bereiche.
+        if(V.F.Seeds.GetValueOrDefault("carrot")==0)Must(V.Buy("carrot").Ok,"Möhrensaat beschaffen");  // ↳ Verwendet die reguläre Saatgutversorgung.
+        int radish=V.F.Seeds["radish"],carrot=V.F.Seeds["carrot"];  // ↳ Prüft die Reservierung für jede Kultur einzeln.
+        World.Focus(new(2.2f,0,3.05f),15);World.Pitch=1.23f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Hält die Eingabepunkte außerhalb der Seitenleiste.
+        Hit("Saatgut");yield return 0;Hit("Radieschen");yield return 0;Hit("Punktsaat");yield return 0;  // ↳ Beginnt die freie Einzelwahl.
+        IEnumerable<int> Place(int x,int z){  // ↳ Verwendet ungerasterte Weltorte in Zentimetern.
+            var p=World.Eye.UnprojectPosition(World.OnGround(new(x/100f,0,z/100f)));  // ↳ Rechnet den tatsächlichen Bodenpunkt in die Zeigerposition um.
+            Must(!Ui.Covered(p)&&GetViewport().GetVisibleRect().HasPoint(p),"Mischpunkt auf freier Weltfläche");  // ↳ Prüft den Bedienweg vor dem Klick.
+            BrushEvent(p,true);yield return 0;BrushEvent(p,false);yield return 0;  // ↳ Die Welt erhält einen vollständigen Mausklick.
+        }  // ↳ Ende von Place
+        foreach(var f in Place(113,127))yield return f;  // ↳ Beginnt links oben mit dem ersten Radieschen.
+        foreach(var f in Place(163,271))yield return f;  // ↳ Das zweite Radieschen liegt im unteren Bereich.
+        Choose("pointcrop",Array.IndexOf(CropsList,"carrot"));yield return 0;  // ↳ Wechselt die Art im laufenden Entwurf.
+        foreach(var f in Place(132,212))yield return f;  // ↳ Zwischen beiden Radieschen lässt sich keine gerade Trennlinie finden.
+        Must(SeedPoints.Count==2&&SeedCultures.All(c=>c=="radish")&&MixedPreview==null&&!V.Busy,"Untrennbare Möhre verändert die Radieschen nicht");  // ↳ Eine Ablehnung darf nichts vormerken.
+        foreach(var f in Place(283,317))yield return f;  // ↳ Setzt die erste zulässige Wurzel auf die rechte Seite.
+        foreach(var f in Place(271,187))yield return f;  // ↳ Der zweite Ort schließt eine waagerechte Teilung aus.
+        PlantOffset[] expected=[new(-87,-73),new(-37,71),new(83,117),new(71,-13)];  // ↳ Die vier Orte beziehen sich zunächst auf die gemeinsame Mitte.
+        Must(SeedPoints.SequenceEqual(expected)&&SeedCultures.SequenceEqual(new[]{"radish","radish","carrot","carrot"})&&  // ↳ Verlangt die richtige Art pro Klick.
+            MixedPreview is {Horizontal:false,Offset:2,FirstCrop:"radish",SecondCrop:"carrot"}&&!Ui.HasAction("Anzahl")&&V.F.Tiles.Count==1,  // ↳ Noch ist nur die vorgeschlagene Teilung sichtbar.
+            "Zwei Arten mit senkrechter Vorschau ohne vorzeitige Teilung");  // ↳ Meldet eine Abweichung im Vorschauweg.
+        Choose("pointcrop",Array.IndexOf(CropsList,"chive"));yield return 0;  // ↳ Versucht eine dritte Art im selben Durchgang.
+        foreach(var f in Place(327,89))yield return f;  // ↳ Ein freier Ort allein ist keine Erlaubnis für eine weitere Art.
+        Must(SeedPoints.SequenceEqual(expected)&&MixedPreview!=null&&Ui.HasAction("Punkte säen")&&  // ↳ Die letzte erlaubte Mischung bleibt erhalten.
+            V.FreeSeed("radish")==radish&&V.FreeSeed("carrot")==carrot&&!V.Busy,"Dritte Art ohne Verlust oder Teilbuchung abgelehnt");  // ↳ Noch wurde keine Portion reserviert.
+        Hit("Punkte säen");yield return 0;  // ↳ Bestätigt die beiden tatsächlich gezeigten Kulturen.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Unterbricht die Arbeitsfolge vor der ersten fertigen Aussaat.
+        Must(V.Player.Jobs.Count==2&&V.FreeSeed("radish")==radish-1&&V.FreeSeed("carrot")==carrot-1,"Beide Punktaufträge nach Laden");Drain();  // ↳ Ein Auftrag je Teilfläche mit eigener Reservierung.
+        var left=V.At(new(1,1))!;var right=V.At(new(2,1))!;  // ↳ Ermittelt die beiden Teilflächen über die Spielkarte.
+        Must(left.Id!=right.Id&&left.BedNumber==parent.Id&&right.BedNumber==parent.Id&&V.F.Tiles.Count==2,"Ein Außenbeet mit zwei selbständigen Kulturen");  // ↳ Prüft die gemeinsame Herkunft.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Prüft die getrennte Pflege am geladenen, noch wachsenden Bestand.
+        Must(V.S.Water.Need(V.F.Find(left.Id)!)>0,"Radieschen benötigen vor der Reife Wasser");  // ↳ Reife Pflanzen haben keinen Gießbedarf mehr.
+        int dry=V.Game.Moisture(V.F.Find(right.Id)!);  // ↳ Erfasst den Zustand der nicht gewählten Fläche.
+        Hit("Gießen");yield return 0;Plot(1,1);Drain();yield return 0;  // ↳ Pflegt nur den linken Bereich über das normale Werkzeug.
+        Must(V.Game.Wet(V.F.Find(left.Id)!)&&V.Game.Moisture(V.F.Find(right.Id)!)==dry,"Getrennte Bewässerung der Mischpunkte");  // ↳ Die rechte Hälfte bleibt unberührt.
+        foreach(var t in V.F.Tiles)t.Age=t.Definition.Days;  // ↳ Zeigt die reifen Modelle, das reguläre Wachstum läuft in der Kernprobe.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Erzeugt die Pflanzengrafik aus beiden gespeicherten Kulturen.
+        void Roots(int id,string crop,int start){  // ↳ Prüft die Weltorte unabhängig vom geänderten Mittelpunkt jeder Teilfläche.
+            var part=V.By(id)!;var tile=V.F.Find(id)!;  // ↳ Holt die geladenen Daten der betreffenden Kultur.
+            Must(tile.Crop==crop&&tile.SpotCount==2,"Zwei Pflanzen der gewählten Kultur "+crop);  // ↳ Prüft die Zuordnung vor dem Zugriff auf die Grafik.
+            using var batch=World.CropLayer(id).SurfaceGetArrays(0);  // ↳ Liest die Wurzelorte aus dem sichtbaren Modell.
+            var pivots=System.Runtime.InteropServices.MemoryMarshal.Cast<byte,Half>(batch[(int)Mesh.ArrayType.Custom0].AsByteArray().AsSpan()).ToArray();  // ↳ Liest pro Scheitelpunkt die zwei lokalen Koordinaten.
+            var roots=new HashSet<PlantOffset>();  // ↳ Fasst die vielen Scheitelpunkte derselben Wurzel zusammen.
+            for(int i=0;i<pivots.Length;i+=2)roots.Add(PlantOffset.At(new System.Numerics.Vector2((float)pivots[i],(float)pivots[i+1])+part.Form!.Centre-parent.Form!.Centre));  // ↳ Rechnet auf den ursprünglichen Bezugspunkt zurück.
+            Must(roots.SetEquals(expected.Skip(start).Take(2)),"Weltorte der Mischkultur erhalten · "+crop);  // ↳ Der neue Beetmittelpunkt darf keine Wurzel versetzen.
+        }  // ↳ Ende von Roots
+        Roots(left.Id,"radish",0);Roots(right.Id,"carrot",2);  // ↳ Beide Kulturen müssen nach dem Laden am geklickten Ort stehen.
+        Open("");yield return 0;Hit("Ernten");yield return 0;Plot(1,1);Drain();yield return 0;  // ↳ Erntet ausschließlich die Radieschen.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Baut das nun halb leere Beet erneut auf.
+        Must(V.F.Find(left.Id)!.Crop==""&&V.S.Lots.Any(l=>l.K=="radish")&&!V.S.Lots.Any(l=>l.K=="carrot"),"Nur die Radieschen wurden eingelagert");  // ↳ Keine verfrühte zweite Ernte.
+        Roots(right.Id,"carrot",2);  // ↳ Die Modellwurzeln der Möhren bleiben erhalten.
+        Hit("Ernten");yield return 0;Plot(2,1);Drain();yield return 0;  // ↳ Erntet die verbliebene Kultur getrennt.
+        Must(V.F.Find(right.Id)!.Crop==""&&V.S.Lots.Any(l=>l.K=="carrot")&&V.F.Seeds["radish"]==radish-1&&V.F.Seeds["carrot"]==carrot-1,"Möhren geerntet und beide Saatmengen einmal verbraucht");  // ↳ Prüft die abschließende Buchung.
+        GD.Print("OK MISCHPUNKTE · automatische Teilung, abgelehnte Klicks, beide Modelle am Weltort, Einzelpflege und zwei Ernten nach Laden");  // ↳ Bestätigt die vollständige Bedienfolge.
+    }  // ↳ Ende von MixedSeedChecks
 }  // ↳ Ende des Prüfbereichs

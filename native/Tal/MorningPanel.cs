@@ -46,6 +46,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void MorningPanel(){  // ↳ Definiert die Aktion MorningPanel
         if(morning==null||!morning.BelongsTo(V)){App.Open("jobs");return;}  // ↳ Führt den Zweig aus, wenn morning==null||!morning.BelongsTo(V)
         var p=morning;  // ↳ Initialisiert p mit morning
+        if(PickingCare){CarePointPanel(p);return;}  // ↳ Der Auswahlmodus startet niemals selbst einen Auftrag.
         Side(careArea==null?"Alle Beete":"Eigene Auswahl","Morgenrunde",581);  // ↳ Ruft Side auf
         if(careTab==3){TodayPanel(p);return;}  // ↳ Führt den Zweig aus, wenn careTab==3
         if(p.Beds.Count==0){  // ↳ Führt den Zweig aus, wenn p.Beds.Count==0
@@ -119,7 +120,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             i=>RefreshMorning(care with{Compost=(CareCompost)i}),"Eine Portion pro wachsender Kultur. Mangel prüft die nächste Wachstumsnacht und bisherige Defizite.");  // ↳ Übergibt i=>RefreshMorning(care with{Compost=…
         Choice("care.pick",Left,457,Span,["Ernte · stehen lassen","Ernte · Erbsen und Bohnen schonen","Ernte · alle reifen Kulturen"],(int)care.Harvest,  // ↳ Ruft Choice auf
             i=>RefreshMorning(care with{Harvest=(CareHarvest)i}),"Erbsen und Bohnen können nach zwei weiteren Nächten Saat liefern. Nur ganze Ernten mit Lagerplatz werden mitgenommen.");  // ↳ Übergibt i=>RefreshMorning(care with{Harvest=…
-        Toggle("care.weed",Left,501,Span,"Unkraut jäten",care.Weed,b=>RefreshMorning(care with{Weed=b}),"Vor der nächsten Wachstumsnacht jäten, um Pflegeverluste zu vermeiden.");  // ↳ Ruft Toggle auf
+        Button(Left+177,501,170,36,"Punkte wählen",()=>BeginCarePoints(p.Beds.Where(b=>!b.Skipped).Select(b=>b.Id)),size:16);  // ↳ Vorhandene Auswahl im Hof nachbearbeiten.
+        Toggle("care.weed",Left,501,169,"Jäten",care.Weed,b=>RefreshMorning(care with{Weed=b}),"Vor der nächsten Wachstumsnacht jäten, um Pflegeverluste zu vermeiden.");  // ↳ Ruft Toggle auf
         Button(Left,548,168,36,"Weg einpassen",()=>FrameStops(p.Stops),false,p.Stops.Count>0,size:16,advice:p.Stops.Count==0?"Noch keine Arbeiten ausgewählt.":"Zeigt alle geplanten Laufwege.");  // ↳ Bietet „Weg einpassen“ als Aktion an
         Button(Left+178,548,169,36,"Absatz vergleichen",()=>{OpenFreight();CompareToday();},false,V.Stock>0,size:16,  // ↳ Bietet „Absatz vergleichen“ als Aktion an
             advice:V.Stock>0?"Bereits eingelagerte Ware prüfen. Das öffnet den Vergleich und verwirft den Entwurf.":"Bringe erst eine Ernte ins Lager.");  // ↳ Übergibt V.Stock>0?"Bereits eingelagerte Ware…

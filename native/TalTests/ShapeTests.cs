@@ -3,6 +3,75 @@ using Tal;  // ↳ Importiert Tal
 public static class ShapeTests  // ↳ Definiert die Klasse ShapeTests
 {  // ↳ Beginn von ShapeTests
     static void Check(bool yes,string fact){if(!yes)throw new Exception("Planung · "+fact);}  // ↳ Definiert die Aktion Check
+    static void MixedPoints(){  // ↳ Prüft die Zuordnung frei gesetzter Wurzeln zu zwei selbständig nutzbaren Kulturen.
+        var v=Valley.Create(263);  // ↳ Legt einen reproduzierbaren Hof an.
+        void Complete(){  // ↳ Lässt die Figur alle vorgemerkten Schritte ausführen.
+            for(int i=0;i<8000&&v.Busy;i++)v.Advance(.1);  // ↳ Begrenzt die Wartezeit bei fehlerhafter Wegeplanung.
+            Check(!v.Busy,"Auftrag für Mischpunkte hängt");  // ↳ Verlangt einen abgeschlossenen Arbeitsgang.
+        }  // ↳ Ende von Complete
+        Check(v.PrepareBeds([new(0,0),new(400,0),new(400,400),new(0,400)],PlotStyle.InkBed).Ok,"Freies Beet zur Mischpunktsaat");Complete();  // ↳ Verwendet eine frei gezeichnete Außenfläche.
+        var bed=v.S.Sites.Single(b=>b.Kind=="bed");  // ↳ Alle Eingaben beziehen sich auf die bisherige Beetmitte.
+        const string a="radish",b="carrot";  // ↳ Wählt zwei Kulturen mit unterschiedlicher Wachstumsdauer.
+        string[] crops=[b,a,b,a];  // ↳ Der erste Klick gehört absichtlich zur rechten Fläche.
+        PlantOffset[] sites=[new(83,117),new(-87,-73),new(71,-13),new(-37,71)];  // ↳ Nur die senkrechte Grenze bei zwei Metern trennt diese Gruppen.
+        void Block(string[] keys,PlantOffset[] points,string reason){  // ↳ Vergleicht die Ablehnung in Vorschau und verbindlichem Auftrag.
+            var before=ValleyStore.Encode(v);  // ↳ Erfasst auch die nächste freie Beetnummer und die Vorräte.
+            Check(!v.CheckMixedPoints(bed.Id,keys,points,out _).Ok&&!v.SowMixedPoints(bed.Id,keys,points).Ok&&  // ↳ Ein unzulässiger Entwurf darf keinen einzelnen Auftrag durchlassen.
+                before.SequenceEqual(ValleyStore.Encode(v)),reason);  // ↳ Bei Ablehnung bleibt auch die Außenfläche ungeteilt.
+        }  // ↳ Ende von Block
+        int radish=v.F.Seeds[a],carrot=v.F.Seeds.GetValueOrDefault(b);  // ↳ Merkt die ursprüngliche Zahl an Portionen.
+        v.F.Seeds[b]=0;Block(crops,sites,"Fehlende zweite Saat ohne Teilbuchung");  // ↳ Auch die verfügbare erste Kultur darf nicht reserviert werden.
+        v.F.Seeds[b]=Math.Max(1,carrot);carrot=v.F.Seeds[b];  // ↳ Stellt für die Geometrieproben ausreichend Saatgut bereit.
+        Block([a,b,a,b],[new(-80,-80),new(80,-80),new(80,80),new(-80,80)],"Schachbrett nicht geradlinig teilbar");  // ↳ Keine Trennachse darf Pflanzen vertauschen.
+        Block([a,b],[new(-1,0),new(1,0)],"Beidseits zu dicht an der Teilungsgrenze");  // ↳ Prüft den Mindestabstand zum inneren Rand.
+        Block([a,b],[new(-80,-80),new(-30,-30)],"Keine Metergrenze zwischen beiden Kulturen");  // ↳ Verschiedene Punkte allein genügen nicht zur Teilung.
+        Block(crops,[sites[0],sites[1],sites[0],sites[3]],"Doppelte Wurzel innerhalb einer Kultur");  // ↳ Gültige Trennung hebt die Abstandsregeln nicht auf.
+        Block([a,"unbekannt"],[sites[1],sites[0]],"Unbekannte Kultur");  // ↳ Verhindert den Zugriff auf einen ungültigen Saatgutschlüssel.
+        Block([a,b,"chive"],[sites[1],sites[0],sites[3]],"Dritte Kultur");  // ↳ Erlaubt nur zwei unabhängige Teilflächen.
+        Block([a,b],sites,"Unterschiedliche Zahl von Pflanzen und Orten");  // ↳ Kein stilles Abschneiden der Eingabe.
+        var empty=ValleyStore.Encode(v);  // ↳ Auch gültige Vorschauen dürfen noch nichts verändern.
+        var rotated=sites.Select(p=>new PlantOffset(p.South,p.East)).ToArray();  // ↳ Tauscht die Achsen für eine eindeutige waagerechte Teilung.
+        Check(v.CheckMixedPoints(bed.Id,crops,rotated,out var horizontal).Ok&&horizontal is {Horizontal:true,Offset:2},"Waagerechte Mischpunkte");  // ↳ Prüft beide möglichen Trennrichtungen.
+        Check(v.CheckMixedPoints(bed.Id,crops,sites,out var plan).Ok&&plan is {Horizontal:false,Offset:2,FirstCrop:a,SecondCrop:b}&&  // ↳ Die räumliche Seite zählt unabhängig von der Eingabereihenfolge.
+            plan.First.Area==8&&plan.Second.Area==8&&empty.SequenceEqual(ValleyStore.Encode(v)),"Zwei gleiche Teilflächen ohne Buchung");  // ↳ Verhindert eine vorzeitige Änderung.
+        Check(v.SowMixedPoints(bed.Id,crops,sites).Ok&&v.Player.Jobs.Count==2&&v.FreeSeed(a)==radish-1&&v.FreeSeed(b)==carrot-1,"Beide Saaten gemeinsam reserviert");  // ↳ Bestätigt genau einen Auftrag pro Art.
+        v=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Der geladene Hof muss die Zuordnung beider Aufträge tragen.
+        var left=v.At(new(1,1))!;var right=v.At(new(2,1))!;  // ↳ Liest die tatsächlichen Bereiche anhand ihrer Weltlage.
+        Check(left.BedNumber==bed.Id&&right.BedNumber==bed.Id&&left.Id!=right.Id,"Gemeinsamer Rahmen mit eigenen Kennungen");  // ↳ Keine unabhängigen Ersatzbeete.
+        Complete();v=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Prüft beide fertig gesäten Kulturen nach einem zweiten Laden.
+        bool Same(Site part,string key){  // ↳ Rechnet gespeicherte Wurzelorte in das ursprüngliche Bezugssystem zurück.
+            var tile=v.F.Find(part.Id)!;  // ↳ Verwendet die aktuelle Kachel nach jedem Laden.
+            var actual=v.PlantPlaces(tile).Select(p=>PlantOffset.At(p+part.Form!.Centre-bed.Form!.Centre));  // ↳ Die verschobene Teilmitte darf keine Wurzel versetzen.
+            return tile.Crop==key&&tile.SpotCount==2&&actual.SequenceEqual(sites.Where((_,i)=>crops[i]==key));  // ↳ Auch die Reihenfolge innerhalb der Kultur bleibt erhalten.
+        }  // ↳ Ende von Same
+        Check(Same(left,a)&&Same(right,b)&&v.F.Seeds[a]==radish-1&&v.F.Seeds[b]==carrot-1,"Unveränderte Weltorte und genau eine Portion pro Art");  // ↳ Prüft Auswahl und Verbrauch.
+        int dry=v.Game.Moisture(v.F.Find(right.Id)!);  // ↳ Erfasst die unberührte Vergleichsfläche.
+        Check(v.Order("water",left.At).Ok,"Nur die Radieschen wässern");Complete();  // ↳ Pflegt die linke Fläche getrennt.
+        Check(v.Game.Wet(v.F.Find(left.Id)!)&&v.Game.Moisture(v.F.Find(right.Id)!)==dry,"Gießen bleibt auf den linken Bereich begrenzt");  // ↳ Verhindert gemeinsamen Wasserverbrauch.
+        void Grow(Site target){  // ↳ Wartet mit regulären Tageswechseln bis zur Reife der gewählten Kultur.
+            for(int day=0;day<25&&!v.F.Find(target.Id)!.Ready;day++){  // ↳ Begrenzt die Wartezeit bei ausbleibendem Wachstum.
+                foreach(var part in new[]{left,right}){  // ↳ Versorgt nur tatsächlich wachsende Pflanzen.
+                    var t=v.F.Find(part.Id)!;  // ↳ Holt den Bestand der jeweiligen Teilfläche.
+                    if(t.Crop==""||t.Ready||v.Game.Wet(t)||v.S.Water.Need(t)==0)continue;  // ↳ Überspringt geräumte oder versorgte Flächen.
+                    Check(v.Order("water",part.At).Ok,"Mischkultur wässern");Complete();  // ↳ Pflegt jeden Bereich über einen eigenen Auftrag.
+                }  // ↳ Ende der Pflege
+                Check(v.Finish().Ok,"Wachstumsnacht der Mischkultur");  // ↳ Lässt beide Kulturen im selben Wetter wachsen.
+            }  // ↳ Ende der Wachstumsphase
+            Check(v.F.Find(target.Id)!.Ready,"Teilfläche erntereif");  // ↳ Die Probe setzt das Alter nicht von Hand.
+        }  // ↳ Ende von Grow
+        Grow(left);  // ↳ Erntet die schnellere Kultur zuerst.
+        var neighbour=v.F.Find(right.Id)!;int age=neighbour.Age;var shoots=v.History(neighbour)!.Shoots!.ToArray();  // ↳ Hält den exakten Zustand der anderen Kultur fest.
+        int stock=v.Stock,first=v.Game.HarvestUnits(v.F.Find(left.Id)!);  // ↳ Erwartet nur die tatsächlich reife Teilmenge.
+        Check(v.Order("harvest",left.At).Ok,"Radieschen ernten");v=ValleyStore.Decode(ValleyStore.Encode(v));Complete();  // ↳ Unterbricht den ersten Ernteauftrag durch Laden.
+        neighbour=v.F.Find(right.Id)!;  // ↳ Vergleicht den geladenen Nachbarbestand mit der vorherigen Aufnahme.
+        Check(v.Stock==stock+first&&v.F.Find(left.Id) is {Crop:"",SpotCount:0}&&Same(right,b)&&neighbour.Age==age&&  // ↳ Die zweite Kultur bleibt vollständig bestehen.
+            v.History(neighbour)!.Shoots!.SequenceEqual(shoots)&&!v.JoinBed(left.Id).Ok,"Ernte ohne Verlust der benachbarten Möhren");  // ↳ Das belegte Beet darf noch nicht vereinigt werden.
+        Grow(right);stock=v.Stock;int second=v.Game.HarvestUnits(v.F.Find(right.Id)!);  // ↳ Ermittelt die zweite Ernte getrennt nach ihrem eigenen Wachstum.
+        Check(v.Order("harvest",right.At).Ok,"Möhren ernten");Complete();  // ↳ Nutzt denselben Ernteweg an einer anderen Fläche.
+        Check(v.Stock==stock+second&&v.JoinBed(right.Id).Ok&&v.By(bed.Id)!.Form!.Points.SequenceEqual(bed.Form!.Points),"Beide Ernten und ursprünglicher Rand");  // ↳ Erst nach vollständiger Räumung lassen sich die Flächen vereinen.
+        Console.WriteLine("OK MISCHPUNKTE KERN · beide Achsen, Sperren ohne Teilbuchung, Weltorte, Einzelpflege und zwei Ernten nach Laden");  // ↳ Meldet den vollständigen Kernweg.
+    }  // ↳ Ende von MixedPoints
+
     static void PointSeeds(){  // ↳ Verfolgt eine selbst gewählte Teilbelegung von der Vorschau bis zur Ernte.
         var v=Valley.Create(263);  // ↳ Verwendet dieselbe Wetterfolge für die gesamte Prüfung.
         void Complete(){  // ↳ Lässt die Figur alle Wege und Arbeiten tatsächlich ausführen.
@@ -161,6 +230,7 @@ public static class ShapeTests  // ↳ Definiert die Klasse ShapeTests
         Console.WriteLine("OK FEINPINSEL · 10 cm, 50 bis 4.096 Pixel, getrennte Inseln, Bodenbelegung, Laden und zwei Radieschen");  // ↳ Meldet nur die vollständig bestandene Probe.
     }  // ↳ Ende der Probe zur feinen Beetspur.
     internal static void FreeBeds(){  // ↳ Definiert die Aktion FreeBeds
+        MixedPoints();  // ↳ Prüft die gemeinsame Wahl zweier Arten und ihren getrennten Verlauf.
         PointSeeds();  // ↳ Prüft die begrenzte Ernte nach freier Einzelwahl.
         InkBeds();  // ↳ Prüft freie Konturen im gezielten und im vollständigen Kernlauf.
         FineBeds();  // ↳ Prüft feine Beetspuren auch im gezielten Lauf für Gartenformen.

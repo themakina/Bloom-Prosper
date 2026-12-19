@@ -37,7 +37,75 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.S.Water.Total==9m&&V.F.Tiles.All(t=>V.Game.Wet(t)),"Restmenge");  // ↳ Prüft „Restmenge“
         GD.Print("OK MORGENRUNDE 3D · Arbeitsplan, F1, Eingabefehler, 1,5 l Rücklage, Profil, Auswahl und Restarbeit");  // ↳ Gibt "OK MORGENRUNDE 3D · Arbeitsplan… aus
         foreach(var frame in DrySelectionChecks())yield return frame;  // ↳ Prüft die knappe Teilmenge auch über den Weg aus der Beetgruppe.
+        foreach(var frame in CarePointChecks())yield return frame;  // ↳ Prüft die freie Auswahl ohne gespeicherte Zone.
     }  // ↳ Ende von MorningChecks
+
+    IEnumerable<int> CarePointChecks(){  // ↳ Zwei äußere Beete erhalten Arbeit, die passende Fläche dazwischen bleibt unberührt.
+        void FocusBeds(){  // ↳ Nach einem Wechsel aus dem Arbeitsplan wieder auf dieselbe Wiese blicken.
+            World.Focus(new(3,0,1),20);World.Pitch=1.15f;World.Yaw=0;World.Camera(V,0,true);  // ↳ Hält die drei Ziele abseits der Menüfläche.
+        }
+        IEnumerable<int> Select(int x,bool shift=false){  // ↳ Bedient die Welt über den echten Zeigerpfad des Spielfensters.
+            var p=BrushPoint(x,0);  // ↳ Projiziert eine Stelle im Beet auf den aktuellen Bildschirm.
+            BrushEvent(p,true,shift);yield return 0;  // ↳ Drückt die linke Maustaste mit dem gewünschten Umschaltzustand.
+            BrushEvent(p,false,shift);yield return 0;  // ↳ Auch das Loslassen gelangt an die Bedienung.
+        }
+        foreach(string tool in new[]{"weed","feed","water","harvest"}){  // ↳ Der erste Hofwechsel verwirft eine noch nicht bestätigte Auswahl.
+            LoadWorld(Valley.Create(263));V.F.Seeds["radish"]=6;V.F.Items["compost"]=3;  // ↳ Gleiche Beetkennungen und ausreichend Vorrat auf jedem neuen Hof.
+            Must(V.Area("hoe",new(0,0),new(4,0)).Ok,"Drei Beete für die Punktpflege");Drain();  // ↳ Legt die Flächen regulär an.
+            Must(V.Area("sow",new(0,0),new(4,0),"radish").Ok,"Drei gleichartige Kulturen");Drain();  // ↳ Keine Vorauswahl über unterschiedliche Sorten.
+            var beds=V.F.Tiles.OrderBy(t=>t.X).ToArray();  // ↳ Von links nach rechts, unabhängig von der Auftragsreihenfolge.
+            Must(beds.Length==3,"Drei getrennte Pflegeziele");  // ↳ Das mittlere Beet dient als Gegenprobe.
+            foreach(var t in beds){  // ↳ Erzeugt auf allen drei Flächen denselben Bedarf.
+                t.Weed=tool!="harvest";  // ↳ Beim Gießen und Düngen darf die Runde nicht zugleich jäten.
+                if(tool=="harvest")t.Age=t.Definition.Days;  // ↳ Nur die Ernteprobe beginnt mit reifen Radieschen.
+            }
+            int[] targets=[beds[0].Id,beds[2].Id];  // ↳ Die Auswahl lässt das mittlere Beet ausdrücklich aus.
+            int stock=V.Stock,bags=V.F.Items["compost"];decimal water=V.S.Water.Total;  // ↳ Vorräte vor der ersten Vorschau festhalten.
+            decimal litres=tool=="water"?beds.Where(t=>targets.Contains(t.Id)).Sum(t=>V.S.Water.Required(t,null,0)):0;  // ↳ Erwartet genau die beiden Bedarfsgaben.
+            int units=tool=="harvest"?beds.Where(t=>targets.Contains(t.Id)).Sum(t=>V.Game.HarvestUnits(t)):0;  // ↳ Berechnet den erwarteten Ertrag vor dem Abräumen.
+            SwitchTool(tool);FocusBeds();yield return 0;  // ↳ Jedes Werkzeug muss selbst zur Punktauswahl führen.
+            foreach(var frame in BrushClick("Pflegepunkte"))yield return frame;  // ↳ Öffnet die leere Auswahl ohne sofortige Arbeit.
+            Must(Panel=="morning"&&Tool=="look"&&Frozen&&!Ui.HasAction("Runde starten")&&!Ui.HasAction("Auswahl prüfen"),tool+" startet ohne übernommene Ziele");  // ↳ Keine veralteten Kennungen nach dem Hofwechsel.
+            FocusBeds();yield return 0;  // ↳ Zentriert die Anzeige nach dem Öffnen des Fensters.
+            if(tool=="weed"){  // ↳ Erprobt die Korrekturen vor der ersten Übergabe.
+                foreach(var frame in Select(2))yield return frame;  // ↳ Zunächst das mittlere Beet auswählen.
+                Must(Ui.HasAction("Auswahl prüfen"),"Punkt fehlt nach dem Klick");  // ↳ Ein Klick zählt genau einmal.
+                foreach(var frame in Select(3))yield return frame;  // ↳ Eine andere Stelle desselben Beets hebt die Auswahl auf.
+                Must(!Ui.HasAction("Auswahl prüfen"),"Wiederholter Klick muss das Beet entfernen");  // ↳ Keine doppelte Beauftragung.
+                foreach(var frame in Select(2))yield return frame;  // ↳ Bereitet die ausdrückliche Abwahl vor.
+                foreach(var frame in Select(2,true))yield return frame;  // ↳ Entfernt mit gedrückter Umschalttaste.
+                Must(!Ui.HasAction("Auswahl prüfen"),"Umschaltklick entfernt den Punkt");  // ↳ Die Liste ist wieder leer.
+                foreach(var frame in Select(2))yield return frame;  // ↳ Prüft die Schaltfläche für die letzte Auswahl.
+                Hit("Punkt zurück");yield return 0;Must(!Ui.HasAction("Auswahl prüfen"),"Rücknahme per Schaltfläche");  // ↳ Keine Restmarkierung.
+                foreach(var frame in Select(2))yield return frame;  // ↳ Prüft denselben Weg mit der Tastatur.
+                KeyPress(Key.Z,true);yield return 0;Must(!Ui.HasAction("Auswahl prüfen"),"Rücknahme mit Strg und Z");  // ↳ Die globale Zonenfunktion darf nicht auslösen.
+            }
+            foreach(var frame in Select(0))yield return frame;  // ↳ Erst das linke Ziel zum Prüfen übergeben.
+            Hit("Auswahl prüfen");yield return 0;  // ↳ Die Morgenrunde ist noch kein Auftrag.
+            Must(Ui.HasAction("Punkte wählen")&&Ui.HasAction("Runde starten")&&!V.Busy,"Einzelziel prüfen und ändern");  // ↳ Die Auswahl kann ohne Verlust geändert werden.
+            Hit("Punkte wählen");yield return 0;FocusBeds();yield return 0;  // ↳ Kehrt zum bestehenden Entwurf zurück.
+            foreach(var frame in Select(4))yield return frame;  // ↳ Ergänzt rechts ein zweites Ziel jenseits der freien Lücke.
+            Hit("Auswahl prüfen");yield return 0;  // ↳ Erst die gemeinsame Vorschau zeigt beide Ziele.
+            Must(!V.Busy&&V.Stock==stock&&V.S.Water.Total==water&&V.F.Items["compost"]==bags&&beds.All(t=>!t.Feed&&t.Crop=="radish"&&t.Weed==(tool!="harvest")),tool+" verbraucht in der Vorschau nichts");  // ↳ Auch das Zurückwechseln erzeugt keinen Nebenauftrag.
+            Hit("Runde starten");  // ↳ Prüft die erteilten Arbeiten noch vor dem ersten Simulationsschritt.
+            var jobs=V.Player.Jobs;  // ↳ Der Arbeitsplan muss genau zwei verschiedene Bereiche nennen.
+            Must(jobs.Count==2&&jobs.All(j=>j.Tool==tool)&&jobs.Select(j=>j.Id).ToHashSet().SetEquals(targets),tool+" nur auf den beiden gewählten Beeten");  // ↳ Kein Rechteck und keine Mehrfachbuchung.
+            Drain();yield return 0;  // ↳ Die Figur arbeitet den vollständigen Auftrag ab.
+            Must(V.Stock==stock+units&&V.S.Water.Total==water+litres&&V.F.Items["compost"]==bags-(tool=="feed"?2:0),tool+" verbucht nur die freigegebene Menge");  // ↳ Vergleicht jeden Vorrat mit dem Ausgangszustand.
+            foreach(var t in beds){  // ↳ Belegt auch den Zustand des ausgesparten Beetes.
+                bool chosen=targets.Contains(t.Id);  // ↳ Alle drei Beete wären für das jeweilige Werkzeug geeignet.
+                Must(t.Feed==(chosen&&tool=="feed")&&t.Weed==(tool!="harvest"&&(!chosen||tool!="weed"))&&(t.Crop=="")==(chosen&&tool=="harvest"),tool+" verändert nur gewählte Pflanzen");  // ↳ Erkennt zusätzliche Arbeiten an anderen Flächen.
+                if(tool=="water")Must(V.Game.Wet(t)==chosen&&litres>0,"Nur die ausgewählten Beete erhalten Wasser");  // ↳ Das mittlere Beet bleibt trocken.
+            }
+            if(tool=="weed"){  // ↳ Lässt eine neue Auswahl beim Wechsel auf den nächsten Hof absichtlich offen.
+                SwitchTool("feed");yield return 0;Hit("Pflegepunkte");yield return 0;FocusBeds();yield return 0;  // ↳ Auf dem alten Hof wird noch ein Punkt ausgewählt.
+                foreach(var frame in Select(2))yield return frame;  // ↳ Derselbe Platz existiert auch im folgenden Hof.
+                Must(Ui.HasAction("Auswahl prüfen")&&!V.Busy,"Offener Punkt vor dem Hofwechsel");  // ↳ Die nächste leere Liste muss durch den Wechsel entstehen.
+            }
+        }
+        Open("");yield return 0;  // ↳ Hinterlässt für die nächste Probe kein offenes Menü.
+        GD.Print("OK PFLEGEPUNKTE · Weltklick, Abwahl, Rücknahme, Hofwechsel und zwei getrennte Ziele für Jäten, Kompost, Wasser und Ernte");  // ↳ Meldet nur den vollständigen Bedienweg.
+    }
 
     IEnumerable<int> DrySelectionChecks(){  // ↳ Verfolgt eine ungespeicherte Zwölferauswahl von der Geste bis zur letzten Gießgabe.
         LoadWorld(Valley.Create(263));V.F.Seeds["radish"]=12;yield return 0;  // ↳ Legt einen Vergleichshof mit ausreichend Saat an.
