@@ -11,8 +11,10 @@ public sealed record OverviewLine(string Key,string Title,string Value,int Level
     public string Person {get;init;}="";  // ↳ Definiert die Eigenschaft Person vom Typ string
 }  // ↳ Ende von OverviewLine
 
-public sealed record HarvestSlot(BedCauses Crop,bool Thirsty,bool Partial);  // ↳ Verbindet die tatsächliche Ertragsprognose mit Wasserbedarf und Teilernte.
-public sealed record HarvestDay(int Day,int Units,IReadOnlyList<HarvestSlot> Beds);  // ↳ Fasst die frühestens am gleichen Spieltag erntereifen Beete zusammen.
+public sealed record HarvestSlot(BedCauses Crop,bool Thirsty,bool Partial,bool ForStorage);  // ↳ Verbindet die tatsächliche Ertragsprognose mit Wasserbedarf und Teilernte.
+public sealed record HarvestDay(int Day,int Units,IReadOnlyList<HarvestSlot> Beds,int FreeBefore,int StorageUnits,int ContractDue){  // ↳ Bedarf am frühesten Erntetag vor einer möglichen Abholung am Abend.
+    public int MissingSpace=>Math.Max(0,StorageUnits-FreeBefore);  // ↳ Zählt nur den neuen Platzbedarf dieses Tages ohne früheren Fehlbestand.
+}  // ↳ Fasst die frühestens am gleichen Spieltag erntereifen Beete zusammen.
 
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
@@ -27,11 +29,17 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public Tile? FirstRipening()=>F.Tiles.Where(t=>t.Crop!=""&&!t.Ready).OrderBy(NightsToRipe).ThenBy(t=>t.Id).FirstOrDefault();  // ↳ FirstRipening liefert den ersten Treffer oder den Standardwert aus F.Tiles.Where(t=>t.Crop!…
 
     public IReadOnlyList<HarvestDay> HarvestCalendar(){  // ↳ Plant für jedes bepflanzte Beet nur seine nächste Ernte.
+        int free=Capacity-Stock;  // ↳ Wie beim Pflücken zählen auch getragene Stücke bereits zum Bestand.
+        var excluded=Player.Jobs.Where(j=>j.Tool is "save_seed" or "uproot").Select(j=>j.Id).ToHashSet();  // ↳ Saatgewinnung und Rodung erzeugen keine Erntecharge.
+        var dates=RemainingDealWeeks();  // ↳ Verwendet dieselben offenen Abende wie der Dorfhandel.
         var harvests=new List<HarvestDay>();  // ↳ Hält die Tagesgruppen in aufsteigender Reihenfolge bereit.
         foreach(var group in F.Tiles.Where(t=>t.Crop!="").GroupBy(NightsToRipe).OrderBy(g=>g.Key)){  // ↳ Verwendet dieselbe früheste Reife wie die Betriebsübersicht.
             var beds=group.OrderBy(t=>t.Id).Select(t=>new HarvestSlot(CausesOf(t.Id)!,  // ↳ Ordnet gleichzeitige Ernten nach Beetnummer und nutzt den Ertrag aus der Ursachenansicht.
-                !t.Ready&&S.Water.Need(t)>0,t.RemainingCrop>0)).ToList();  // ↳ Zeigt aktuellen Gießbedarf nur während des Wachstums und kennzeichnet Restmengen.
-            harvests.Add(new(F.Day+group.Key,beds.Sum(b=>b.Crop.Units),beds.AsReadOnly()));  // ↳ Zählt bei Teilernte nur die tatsächlich verbleibenden Stücke.
+                !t.Ready&&S.Water.Need(t)>0,t.RemainingCrop>0,!excluded.Contains(t.Id))).ToList();  // ↳ Zeigt aktuellen Gießbedarf nur während des Wachstums und kennzeichnet Restmengen.
+            int day=F.Day+group.Key,needed=beds.Where(b=>b.ForStorage).Sum(b=>b.Crop.Units);  // ↳ Nach einer Teilernte zählt nur der noch stehende Rest.
+            int due=dates.Any(w=>w.Day==day)?Deal!.Units:0;  // ↳ Nur die einzelne Wochenrate ist fällig, keine kumulierte Sollmenge.
+            harvests.Add(new(day,beds.Sum(b=>b.Crop.Units),beds.AsReadOnly(),free,needed,due));  // ↳ Die Zusage erzeugt keine weitere Ware und schafft vor der Abholung keinen Platz.
+            free=Math.Max(0,free-needed);  // ↳ Trägt nur freie Plätze weiter und zählt keine frühere Lücke doppelt.
         }  // ↳ Ende der Tagesgruppen.
         return harvests.AsReadOnly();  // ↳ Überträgt die Prognose ohne Reservierungen oder neue Termine im Spielstand.
     }  // ↳ Ende der Ernteplanung.
