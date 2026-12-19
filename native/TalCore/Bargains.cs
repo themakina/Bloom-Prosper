@@ -19,6 +19,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public static readonly int[] OfferSteps=[10,15,20];  // ↳ Initialisiert OfferSteps mit [10,15,20]
     // Every reduction a receipt may carry, including none.
     static readonly int[] PriceSteps=[0,..OfferSteps,ClearancePercent];  // ↳ Initialisiert PriceSteps mit [0,..OfferSteps,ClearancePercent]
+    internal static IReadOnlyList<int> ReceiptSteps=>Array.AsReadOnly(PriceSteps);  // ↳ Stellt den Preisproben alle zulässigen Belegnachlässe schreibgeschützt bereit.
+    internal static int MaxReductionFor(SupplyKind kind)=>OfferSeasons(kind).Count==4?OfferSteps.Max():MaxReduction;  // ↳ Ganzjährig verfügbare Abteilungen erhalten keinen saisonalen Räumungsrabatt.
     public static int MaxReduction=>PriceSteps.Max();  // ↳ MaxReduction liefert PriceSteps.Max()
 
     int CalendarOf(int day)=>F.Calendar+day-F.Day;  // ↳ CalendarOf liefert F.Calendar+day-F.Day
@@ -83,7 +85,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public int Off(string key)=>BargainFor(key)?.Percent??0;  // ↳ Off liefert BargainFor(key)?… oder ersatzweise 0
     // Words the catalogue search finds while the reduction runs, with a leading blank.
     public string OfferTerms(string key)=>BargainFor(key) is {} b?b.Clearance?" Angebot Rabatt reduziert Saisonschluss":" Angebot Rabatt reduziert Angebotstage":"";  // ↳ OfferTerms liefert je nach BargainFor(key) is {} b entweder b.Clearance?"… oder ""
-    static decimal Reduced(decimal amount,int percent)=>percent==0?amount:Euro.Round(amount*(100-percent)/100);  // ↳ Reduced liefert je nach percent==0 entweder amount oder Euro.Round…
+    internal static decimal Reduced(decimal amount,int percent)=>percent==0?amount:Euro.Round(amount*(100-percent)/100);  // ↳ Reduced liefert je nach percent==0 entweder amount oder Euro.Round…
     // What the till charges today. Quantity discounts are part of the list price, an offer comes on top.
     public decimal ShelfPrice(string key,int units)=>Reduced(ListPrice(key,units),Off(key));  // ↳ ShelfPrice liefert Reduced(ListPrice(key,units),Off(key))
     // A stored receipt line was paid at the list price or on an offer day.
