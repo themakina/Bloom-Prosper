@@ -42,9 +42,14 @@ public sealed class SupplyDeal  // ↳ Definiert die Klasse SupplyDeal
     public decimal Price,Penalty,Bonus;  // ↳ Legt Price, Penalty, Bonus vom Typ decimal an
 }  // ↳ Ende von SupplyDeal
 
+public readonly record struct DealEvening(int Stock,int Growing,int Required){  // ↳ Zeigt allein die vor dieser Abholung noch verfügbaren Mengen und ihr eigenes Soll.
+    public int Missing=>Math.Max(0,Required-Stock-Growing);  // ↳ Frühere Fehlmengen erhöhen den Bedarf dieses Abends nicht.
+    public int ExpectedPickup=>Missing==0?Required:0;  // ↳ Die Vorschau plant ausschließlich volle Abholungen ein und bucht nichts.
+}  // ↳ Ende der einzelnen Abendprognose.
+
 // BP-066.06 · Bis zum jeweiligen Abend zählen bereits zugeordnete Mengen und die noch haltbaren Reste.
 // Die nächste Ernte ist eine Schätzung bei sofortiger Ernte am Reifetag, keine Reservierung.
-public sealed record DealWeek(int Week,int Day,int Stock,int Growing,int Required){  // ↳ Trennt Hausbestand und erwartete Ernte für jede einzelne Frist.
+public sealed record DealWeek(int Week,int Day,int Stock,int Growing,int Required,DealEvening Evening){  // ↳ Trennt Hausbestand und erwartete Ernte für jede einzelne Frist.
     public int Expiring {get;init;}  // ↳ Ungenutzte Stücke, die seit der vorigen offenen Frist vor diesem Abholabend ablaufen.
     public int NightRisk {get;init;}  // ↳ Gemeinsame Risikomenge für die heutige Nacht, jedes Stück höchstens einmal.
     public int FrostRisk {get;init;}  // ↳ Differenz bei ausreichendem Wasser und alleiniger Wirkung des angekündigten Frostes.
@@ -182,12 +187,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             int expiring=lots.Where(l=>l.Until<day&&(i==0||l.Until>=day-schedule.Every)).Sum(l=>l.Units);  // ↳ Am letzten haltbaren Abend kann das Dorf noch abholen, danach zählt nur der ungenutzte Rest.
             var ready=lots.Where(l=>l.From<=day&&day<=l.Until);  // ↳ Spätere Ernten und ungenutzte verdorbene Reste zählen nicht.
             int stock=ready.Where(l=>!l.Harvest).Sum(l=>l.Units),growing=ready.Where(l=>l.Harvest).Sum(l=>l.Units);  // ↳ Ermittelt die noch nicht zugeteilten Stücke.
-            if(supplied!=null)supplied[i]=Math.Min(units,stock+growing);  // ↳ Trennt die heute deckbare Menge von früheren Fehlmengen und Überschuss.
+            var evening=new DealEvening(stock,growing,units);  // ↳ Noch haltbare Reste sind vor der Abholung frei, bereits gelieferte Ware fehlt hier.
+            if(supplied!=null)supplied[i]=units-evening.Missing;  // ↳ Trennt die heute deckbare Menge von früheren Fehlmengen und Überschuss.
             int dry=ready.Where(l=>l.Harvest&&l.Dry&&l.From==day).Sum(l=>l.Units);  // ↳ Nur bei Reife genau am Abholtag kostet die heutige Wachstumspause den Termin.
             int risk=Math.Max(0,dry-Math.Max(0,stock+growing-units));  // ↳ Sonst nutzbarer Überschuss fängt den möglichen Ausfall auf.
-            weeks[i]=new(closed+i+1,day,stored+stock,harvested+growing,(i+1)*units){WaterRisk=risk,NightRisk=risk,Expiring=expiring};  // ↳ Behält die ursprüngliche Terminnummer bei, summiert aber nur den noch offenen Bedarf.
-            if(stock+growing<units)continue;  // ↳ Wie bei der echten Abholung wird eine unvollständige Lieferung nicht entnommen.
-            int left=units;  // ↳ Ordnet nur den Bedarf dieser Abholung zu.
+            weeks[i]=new(closed+i+1,day,stored+stock,harvested+growing,(i+1)*units,evening){WaterRisk=risk,NightRisk=risk,Expiring=expiring};  // ↳ Behält die ursprüngliche Terminnummer bei, summiert aber nur den noch offenen Bedarf.
+            int left=evening.ExpectedPickup;  // ↳ Nur die in der Abendansicht erwartete Abholung mindert die verfügbaren Reste.
             for(int j=0;j<lots.Length&&left>0;j++){  // ↳ Teilt auch größere Chargen über mehrere Abende auf.
                 var lot=lots[j];  // ↳ Arbeitet ausschließlich auf der lokalen Kopie.
                 if(lot.From>day||lot.Until<day)continue;  // ↳ Überspringt noch unreife oder nicht mehr haltbare Stücke.
