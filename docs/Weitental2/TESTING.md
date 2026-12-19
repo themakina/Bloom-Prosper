@@ -1,5 +1,11 @@
 # 1.3.0.0 · Freie Beete, Mischkultur und Rückgaben
 
+## Alle anstehenden Ernten im Hofbuch auf main
+
+**In Entwicklung** · [Spielcode 9a053d1f](https://github.com/themakina/Bloom-Prosper/commit/9a053d1f02ec8235ec25daba3210ca6da7ac18a04dfa213c98f7753844a84fc9) · [Linux-Protokoll](Tests31/Ernteplan-Linux.txt). Mit `--tal-check --tal-uebersicht` die leere Ansicht öffnen, über Beete anlegen zum Pinsel wechseln und zwölf Beete bestellen. Die Probe setzt die Wachstumsalter für drei unterschiedliche Reifetage. Jedes Beet wird einmal gezählt. Stückzahl und Güte mit der Ernteberechnung vergleichen.
+
+Das letzte von zehn Beeten des zweiten Tages über die zweite Seite öffnen. Ursachen, Rückkehr zum Tag, F1 und Sprung in den Garten prüfen. Nach dem Laden den ersten Bestand ernten und den Plan neu öffnen. Der erledigte Tag entfällt. Die [OpenGL-Probe](https://github.com/themakina/Bloom-Prosper/actions/runs/50418350207) lief unter Mesa llvmpipe bei 1280 × 720 Bildpunkten. Persönlicher Verlauf mit gestörtem Wachstum bleibt offen.
+
 ## Flugraum an einer Blüte auf main
 
 **In Entwicklung** · [Spielcode 66b3923f](https://github.com/themakina/Bloom-Prosper/commit/66b3923f2e41c611f16668da5b601661aae617b2ae531b0183e1988827475b43) · [Linux-Protokoll](Tests31/Flugraum-Linux.txt). Mit `--tal-check --tal-wildbienen` auf einer Kopie desselben Tomatenbeets den Flugraum vor dem Zaunbau, mit Zaun und nach seinem Rückbau vergleichen. Bei 50 cm Abstand bleiben 37 cm für den Flugkreis und 13 cm für Körper, Flügel und Abstand zur Kante. Dazu Seitenwand und Ecke eines um 37 Grad gedrehten Schuppens prüfen. Der Mittelpunkt des L-förmigen Beets liegt außerhalb der bepflanzten Fläche. Das Ziel des Falters muss innerhalb liegen.

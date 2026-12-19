@@ -4,6 +4,10 @@
 
 ## Welche Übergaben sind noch offen?
 
+- BP-106.02 · Der Ernteplan nennt die früheste Reife aus den ausstehenden Wachstumsnächten. Künftiger Wassermangel, Wachstumspausen und ein noch nicht begonnener Wiederaustrieb sind keine festen Termine. Nachfrage, Marktpreis und Lagerbelegung am jeweiligen Tag bleiben getrennt.
+
+- BP-015.01 · [Gegenprobe an 360 Kreisbögen](docs/Weitental2/GESTALTUNG.md#welche-formen-blieben-bei-den-gegenproben-erhalten). An einer Feldkante weicht eine Koordinate um weniger als einen Mikrometer ab. Belegung und Centbeträge blieben im Vergleich gleich. Vor einer Korrektur Teilrückbau und ältere Spielstände prüfen.
+
 - BP-103.05 · Der Flug über Blüten berücksichtigt gedrehte Grundrisse und Zaunfelder. Einzelne verzierte Vorsprünge, überhängende Dächer und der Flug vom Nest sind nicht räumlich simuliert. Persönliche Sichtprüfung offen.
 
 - BP-131.01 und BP-134.01 · Der Bauvergleich betrachtet jeweils ein Gebäude. Die geteilten Vorräte lassen sich erst bei abgesteckten Baustellen zusammen prüfen. Transportkosten und Wegzeiten hängen von der späteren Bestellung ab. Weitere technische Umbauten einzeln prüfen.
