@@ -10,12 +10,13 @@ public sealed record ChairFinish(int SeatOne=0xb78454,int FrameOne=0x304947,int 
     public static int OriginalCloth(int id)=>(id%3) switch{0=>0x32786f,1=>0xa45639,_=>0x4e647e};  // ↳ Dieselben drei Stoffvarianten wie beim Bau der Terrasse.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? Cloth {get;init;}  // ↳ Alte Spielstände brauchen keinen Stoffeintrag.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? Pole {get;init;}  // ↳ Auch schwarzes Holz ist von der Ausgangsfarbe unterscheidbar.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public bool? SecondChair {get;init;}  // ↳ Nur der zweite Platz braucht einen Eintrag.
     static bool Valid(int value)=>value is >=0 and <=0xffffff;  // ↳ Nur deckende RGB-Werte sind erlaubt.
-    internal bool Saved(int id)=>this!=Original&&Valid(SeatOne)&&Valid(FrameOne)&&Valid(SeatTwo)&&Valid(FrameTwo)&&  // ↳ Erhält die Prüfung beider Stühle.
+    internal bool Saved(int id)=>this!=Original&&SecondChair!=false&&Valid(SeatOne)&&Valid(FrameOne)&&Valid(SeatTwo)&&Valid(FrameTwo)&&  // ↳ Nur die Abweichung vom ersten Platz ist als Zusatzwert zulässig.
         (Cloth is not {} c||Valid(c)&&c!=OriginalCloth(id))&&(Pole is not {} p||Valid(p)&&p!=OriginalPole);  // ↳ Speichert nur echte Farbänderungen des jeweiligen Schirms.
     public int Sample(int number,ChairPart part,int site)=>(number,part) switch{  // ↳ Liest den ursprünglichen Stoffton aus der Kennung der Terrasse.
         (Parasol,ChairPart.Stoff)=>Cloth??OriginalCloth(site),(Parasol,ChairPart.Mast)=>Pole??OriginalPole,  // ↳ Ein unbehandeltes Teil behält seinen eigenen Farbton.
-        (1,ChairPart.Sitzfläche)=>SeatOne,(1,ChairPart.Gestell)=>FrameOne,  // ↳ Der erste Stuhl ist zugleich der bisherige Pausenplatz.
+        (1,ChairPart.Sitzfläche)=>SeatOne,(1,ChairPart.Gestell)=>FrameOne,  // ↳ Der erste Stuhl ist der voreingestellte Pausenplatz.
         (2,ChairPart.Sitzfläche)=>SeatTwo,(2,ChairPart.Gestell)=>FrameTwo,  // ↳ Der zweite steht gegenüber.
         _=>throw new ArgumentOutOfRangeException(nameof(number))  // ↳ Verhindert ein Ausweichen auf eine andere Oberfläche.
     };  // ↳ Beendet die Auswahl.
@@ -66,14 +67,28 @@ public sealed partial class Valley{  // ↳ Nutzt dieselbe Kasse wie die Hauslas
             !Euro.Valid(F.Log.Cost+price)?"Buchungsgrenze erreicht.":"";  // ↳ Beachtet die Grenze der bestehenden Tagesabrechnung.
         return new(seat,number,part,rgb,area,ml,price,reason);  // ↳ Zeigt Menge und Endpreis auch bei gesperrtem Auftrag.
     }  // ↳ Beendet die Kalkulation.
+    public string? PauseChairBlock(Site seat){  // ↳ Prüft die konkrete Terrasse für Anzeige und Bestätigung.
+        if(seat is not {Kind:"terrace",Owner:0}||By(seat.Id)!=seat)return "Wähle die eigene Gartenterrasse erneut.";  // ↳ Weist fremde und inzwischen veränderte Ziele ab.
+        return Player.Jobs.Any(j=>j.Tool=="sit"&&j.Id==seat.Id)?"Beende zuerst die Pause an diesem Tisch.":null;  // ↳ Der Platz steht schon während des Hinwegs fest.
+    }  // ↳ Die andere Terrasse bleibt unabhängig wählbar.
+    public Result SetPauseChair(Site seat,int number){  // ↳ Wählt nur den Platz für die nächste Pause und startet keinen Weg.
+        if(PauseChairBlock(seat) is {} reason)return No(reason);  // ↳ Prüft die Belegung auch nach einem Menüwechsel.
+        if(number is not (1 or 2))return No("Wähle Stuhl 1 oder 2.");  // ↳ Schirm und unbekannte Stühle sind keine Sitzplätze.
+        var next=seat.ChairColours with{SecondChair=number==2?true:null};  // ↳ Der erste Platz benötigt keinen Eintrag im Spielstand.
+        if(next!=seat.ChairColours)UpdateChairs(seat,next);  // ↳ Eine wiederholte Auswahl verändert den Hof nicht.
+        return Yes($"Pausenplatz · Stuhl {number}");  // ↳ Bestätigt die Wahl ohne Material und Kosten.
+    }  // ↳ Der reguläre Pausenauftrag prüft weiterhin Wetter und Zugang.
+    void UpdateChairs(Site seat,ChairFinish next){  // ↳ Erhält bei Farbauftrag und Platzwahl alle jeweils anderen Einstellungen.
+        S.Sites[S.Sites.IndexOf(seat)]=seat with{Chairs=next==ChairFinish.Original?null:next};  // ↳ Behält Kennung, Ausrichtung, Zugänge und Vase.
+        Revision++;  // ↳ Informiert die Ansicht über die neue Einrichtung.
+    }  // ↳ Der unveränderte Ausgangszustand bleibt ohne Zusatzdaten.
     public Result ApplyChair(ChairOffer offer){  // ↳ Prüft die Freigabe unmittelbar vor der einzigen Zahlung.
         var q=QuoteChair(offer.Before,offer.Number,offer.Part,offer.Rgb);  // ↳ Liest Standort, Kasse und vorherigen Ton erneut.
         if(!q.Ready)return No(q.Reason);  // ↳ Auch ein wiederholter Auftrag scheitert vor der Buchung.
         if(q!=offer)return No("Prüfe den Anstrich erneut.");  // ↳ Weist veränderte Preise oder Mengen zurück.
         var next=q.Preview;  // ↳ Übernimmt genau die sichtbare Farbe.
         Pay("Instandhaltung",q.Price,q.Part switch{ChairPart.Gestell=>"lack",ChairPart.Stoff=>"textilfarbe",_=>"lasur"},site:q.Before.Id);  // ↳ Der Dienst enthält das Material ohne Lagerbewegung.
-        S.Sites[S.Sites.IndexOf(q.Before)]=q.Before with{Chairs=next==ChairFinish.Original?null:next};  // ↳ Erhält Kennung, Ausrichtung, Zugänge und Vase.
-        Revision++;  // ↳ Informiert die Ansicht über den bezahlten Farbwechsel.
+        UpdateChairs(q.Before,next);  // ↳ Die Farbe ändert keinen Pausenplatz.
         return Yes($"{q.Target} · {q.Part} #{q.Rgb:X6} · −{Euro.Show(q.Price)}");  // ↳ Bestätigt den tatsächlich abgerechneten Teil.
     }  // ↳ Schließt die Einzelzahlung ab.
-}  // ↳ Keine zusätzliche Pflege oder Auswirkung auf die Pause.
+}  // ↳ Farbauftrag und Pausenplatz bleiben voneinander unabhängig.

@@ -7,8 +7,9 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
     const float TerraceDeck=.076f,BoardMiddle=.726f,BoardDepth=.03f,BoardStep=.086f;  // ↳ Legt Pflasterhöhe und Leistenmaße in Metern fest.
     const float TableTop=BoardMiddle+BoardDepth*.5f;  // ↳ Tassen und Vase stehen auf der Oberseite der Tischleisten.
     internal static readonly Vector3 TerraceTable=new(.14f,TerraceDeck,.073f);  // ↳ Die Sitzgruppe steht leicht versetzt auf dem Pflaster.
-    internal static readonly Vector2 TerraceChair=new(-.792f,.055f);  // ↳ Der benutzbare Stuhl liegt links vom Tisch.
+    internal static readonly Vector2 TerraceChair=new(-.792f,.055f);  // ↳ Der erste Stuhl liegt links vom Tisch.
     internal static readonly Vector2 OtherChair=new(.806f,-.078f);  // ↳ Der zweite Platz ist ebenfalls relativ zur Tischmitte festgelegt.
+    internal static readonly Basis OtherChairBasis=new(Vector3.Up,-1.38f);  // ↳ Die zweite Rückenlehne bestimmt den Blickwinkel der Figur.
     internal static readonly Basis TerraceChairBasis=new(Vector3.Up,1.77f);  // ↳ Stuhl und Figur haben stets dieselbe Drehung.
     const float SeatMiddle=.439f,SeatDepth=.022f;  // ↳ Die Sitzfläche steigt zu ihren Rändern an.
     internal const float TerraceSeatTop=SeatMiddle+SeatDepth*.5f+.002f;  // ↳ Lässt zwei Millimeter Luft über der mittleren Leiste.
@@ -245,8 +246,8 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             PatioFlags();  // ↳ Ruft PatioFlags auf
             origin=TerraceTable;  // ↳ Setzt origin auf TerraceTable
             BistroTable(frame);  // ↳ Ruft BistroTable mit frame auf
-            BistroSeat(TerraceChair,TerraceChairBasis,BoardTone(chairs.FrameOne),BoardTone(chairs.SeatOne));  // ↳ Der Platz für die Pause behält seine Stellung.
-            BistroSeat(OtherChair,new Basis(Y,-1.38f),BoardTone(chairs.FrameTwo),BoardTone(chairs.SeatTwo));  // ↳ Der zweite Stuhl erhält eigene Farben ohne Wirkung auf den ersten.
+            BistroSeat(TerraceChair,TerraceChairBasis,BoardTone(chairs.FrameOne),BoardTone(chairs.SeatOne));  // ↳ Der erste Stuhl behält seine Stellung.
+            BistroSeat(OtherChair,OtherChairBasis,BoardTone(chairs.FrameTwo),BoardTone(chairs.SeatTwo));  // ↳ Der zweite Stuhl erhält eigene Farben ohne Wirkung auf den ersten.
             Parasol(chairs.Cloth is {} fabric?BoardTone(fabric):colour,BoardTone(chairs.Pole??ChairFinish.OriginalPole));  // ↳ Die neuen Farben gelten nur am Schirm, die Blumen behalten das ursprüngliche Farbschema.
             Face();  // ↳ Ruft Face auf
             TerraceFlowers(season,colour);  // ↳ Ruft TerraceFlowers auf
