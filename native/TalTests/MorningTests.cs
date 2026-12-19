@@ -116,6 +116,49 @@ static class MorningTests  // ↳ Definiert die Klasse MorningTests
         Console.WriteLine("OK LAGERFACH · letzter Ernteplatz neben Miras Lieferung, Rückweg geladen, zweites Beet bleibt stehen");  // ↳ Gibt "OK LAGERFACH · letzter… aus
     }  // ↳ Ende von LastSlot
 
+    static void SharedBeds(){  // ↳ Prüft Beet, Kompost und knappes Wasser beim Umplanen zwischen Hof und Personal.
+        var v=Sow();  // ↳ Drei Radieschenbeete benötigen je 4,5 Liter.
+        v.F.Items["compost"]=1;  // ↳ Die letzte Portion darf nur einer Person zugesagt sein.
+        Accept(v.Engage("tomke",Contract.Aushilfe));  // ↳ Tomke ist zum Düngen qualifiziert.
+        Accept(v.SetDuties("tomke",0,false));  // ↳ Alle folgenden Aufträge werden ausdrücklich erteilt.
+        Accept(v.BookShift("tomke",v.F.Day,300,180));  // ↳ Nutzt eine reguläre Schicht auf dem Ausgangshof.
+        for(int i=0;i<200&&!v.Employee("tomke")!.OnDuty;i++)v.Advance(1/Valley.ClockRate);  // ↳ Wartet in Spielminuten auf den Dienstbeginn.
+        int a=v.F.Tiles[0].Id,b=v.F.Tiles[1].Id,c=v.F.Tiles[2].Id;  // ↳ Die Kennungen bleiben auch nach dem Laden erhalten.
+        int[] area=[a,b,b,c,a];  // ↳ Ein überlappender Strich trifft zwei Beete mehrfach.
+        var settings=new CareSettings(Compost:CareCompost.Alle,Keep:67.5m);  // ↳ Außer der Rücklage reicht das Wasser für genau ein Beet.
+        var draft=v.PlanMorning(settings,area);  // ↳ Vor der Fremdvergabe würde das erste Beet beide Mittel erhalten.
+        Check(draft.Beds.Count==3&&draft.Beds[0] is {Litres:4.5m,Feed:true},"Doppelte Beetkennungen in der Vorschau");  // ↳ Zählt die Auswahl unabhängig von der Anzahl der Treffer.
+        Accept(v.AssignStaff("tomke","feed",a));  // ↳ Belegt das erste Beet samt Kompost, ohne die Kanne zu nehmen.
+        var before=ValleyStore.Encode(v);  // ↳ Die alte Bestätigung darf keinen anderen Teilauftrag starten.
+        Check(!v.StartMorning(draft).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Veraltete Belegung startet Teilauftrag");  // ↳ Auch Vorrat und Arbeitszeit bleiben unverändert.
+        v=Reload(v);  // ↳ Prüft die Reservierung auch auf dem wiederhergestellten Hof.
+        var now=v.PlanMorning(settings,area);  // ↳ Nur der zweite Treffer kann die gesamte freie Wassermenge nutzen.
+        Check(now.Stops.Count==1&&now.Stops[0].Job.Id==b&&now.Water==4.5m&&now.Compost==0&&  // ↳ Ein fremd belegtes Beet darf keinen Wasseranteil blockieren.
+            now.Beds[0].Note.Contains("Tomke")&&now.Beds[1].Note.Contains("Personal")&&now.Beds[2].Note.Contains("Rücklage"),  // ↳ Der Hinweis trennt Beetbelegung, gebundenen Kompost und Wassermangel.
+            "Knappes Wasser für das erste freie Beet · "+string.Join(" / ",now.Beds.Select(x=>x.Note)));  // ↳ Gibt bei Abweichung die sichtbaren Begründungen aus.
+        var subset=v.PlanMorning(settings,area,[b]);  // ↳ Der Spieler lässt das zweite Beet ausdrücklich aus.
+        Check(subset.Stops.Single().Job.Id==c&&subset.Beds[1].Skipped&&!v.Busy,"Teilmenge ohne Bestätigung");  // ↳ Der Entwurf behält auch die ausgelassene Fläche.
+        Accept(v.StartMorning(subset));  // ↳ Erst die eigene Entscheidung belegt das dritte Beet.
+        Check(v.QuoteStaff("tomke","water",c).Code=="taken"&&v.Player.Jobs.Single().Id==c,"Beet bleibt beim Spieler");  // ↳ Die eigene Reservierung bleibt bis zum Abbruch bestehen.
+        v.Cancel();Accept(v.StopStaff("tomke"));v=Reload(v);  // ↳ Beide Abbrüche vor der Ausführung müssen alle Vormerkungen freigeben.
+        Check(v.S.Water.Total==0&&v.F.Items["compost"]==1&&!v.Busy&&v.CanHolder==null,"Abbruch hat Vorrat verbraucht");  // ↳ Prüft den Zustand vor der erneuten Vergabe.
+        Accept(v.AssignStaff("tomke","water",a));  // ↳ Im Gegenfall ist die Gießkanne für das Personal gebunden.
+        var busy=v.PlanMorning(settings with{Compost=CareCompost.Aus},area);  // ↳ Keine andere Arbeit kann den Konflikt verdecken.
+        Check(busy.Water==0&&busy.Stops.Count==0&&busy.Beds[1].Note.Contains("Gießkanne")&&busy.Beds[2].Note.Contains("Gießkanne"),  // ↳ Selbst bei knappem Vorrat erklärt die belegte Kanne die Sperre aller übrigen Beete.
+            "Gebundene Gießkanne als Wassermangel gemeldet");  // ↳ Prüft die für die Entscheidung sichtbare Ursache.
+        Accept(v.StopStaff("tomke"));  // ↳ Gibt die Kanne für die neue Runde frei.
+        Accept(v.StartMorning(v.PlanMorning(settings,area)));  // ↳ Das erste Beet bekommt wieder Wasser und Kompost.
+        for(int i=0;i<300&&v.S.Water.Total==0;i++)v.Advance(.05/Valley.ClockRate);  // ↳ Wartet bis zur ersten ausgeführten Gießgabe.
+        Check(v.S.Water.Total==4.5m&&v.Player.Jobs.Single().Tool=="feed","Nur Kompost ist noch offen");  // ↳ Grenzt den Abbruch zwischen den beiden Handgriffen ein.
+        v.Cancel();v=Reload(v);  // ↳ Erhält die Feuchtigkeit und hebt nur den ausstehenden Kompostauftrag auf.
+        var rest=v.PlanMorning(settings,area);  // ↳ Die übrigen Beete bleiben wegen der Rücklage trocken.
+        Check(rest.Water==0&&rest.Compost==1&&rest.Stops.Single().Job.Id==a&&v.F.Items["compost"]==1,"Offene Pflege nach Abbruch");  // ↳ Die erneute Vorschau darf keine zweite Wassergabe einplanen.
+        Accept(v.StartMorning(rest));Drain(v);v=Reload(v);  // ↳ Führt nur den neu bestätigten Restauftrag aus.
+        Check(v.F.Find(a)!.Feed&&v.F.Find(a)!.Soil.Moisture==45&&v.F.Items["compost"]==0&&v.S.Water.Total==4.5m&&  // ↳ Eine einzige Portion und eine einzige Bedarfsgabe sind verbraucht.
+            v.F.Tiles.Where(t=>t.Id!=a).All(t=>!t.Feed&&t.Soil.Moisture==0),"Doppelte Pflege beim Neuplanen");  // ↳ Alle anderen Beete sind weiterhin offen.
+        Console.WriteLine("OK MORGEN Belegung · Doppelwahl, Personalbeet, letzte Kompostportion, 4,5 l für ein freies Beet, Abbruch und Neuvergabe");  // ↳ Meldet die vollständig geprüfte Belegungsfolge.
+    }  // ↳ Ende von SharedBeds.
+
     static void Preferences(){  // ↳ Definiert die Aktion Preferences
         var v=Sow();var beds=v.F.Tiles;  // ↳ Initialisiert v mit Sow()
         var first=beds[0];var second=beds[1];  // ↳ Initialisiert first mit beds[0]
@@ -184,6 +227,7 @@ static class MorningTests  // ↳ Definiert die Klasse MorningTests
         Console.WriteLine($"OK MORGEN Weg · 32,00 € → 18,50 € → {Euro.Show(v.F.Money)}, Erbse nach {days} Nächten, alternativ eigene Saat, Einzelzahlung");  // ↳ Gibt $"OK MORGEN Weg · 32,00 € → 18… aus
     }  // ↳ Ende von Market
     public static void Run(){  // ↳ Definiert die Aktion Run
+        SharedBeds();  // ↳ Prüft die Belegung vor, während und nach der Pflegeplanung.
         ExactWater();StaleRound();Preferences();Market();  // ↳ Ruft ExactWater auf
     }  // ↳ Ende von Run
 }  // ↳ Ende von MorningTests

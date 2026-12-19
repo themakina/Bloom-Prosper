@@ -125,7 +125,7 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
         return steps;  // ↳ Liefert steps
     }  // ↳ Ende von PriceSteps
     int SupplyGap(string k)=>Math.Clamp(Scarcity?.Invoke(k)??0,0,100);  // ↳ Verwendet die nach Ware gewichtete Versorgungslücke aus dem Tal.
-    static decimal SupplyFactor(int units,int gap)=>Math.Max(.55m,1-units*.032m)*(100+gap)/100;  // ↳ Begrenzt den Mengenabschlag wie bisher und berücksichtigt die Lücke genau einmal.
+    internal static decimal SupplyFactor(int units,int gap)=>Math.Max(.55m,1-units*.032m)*(100+gap)/100;  // ↳ Begrenzt den Mengenabschlag wie bisher und berücksichtigt die Lücke genau einmal.
     decimal Unit(string k,int q,int extra,bool cents)=>cents?GradedPrice(MarketBasis(k,extra),q):WholePrice(k,q,extra,false);  // ↳ Neue Angebote erhalten keinen pauschalen Regenaufschlag.
     decimal WholePrice(string k,int q,int extra,bool oldRain){  // ↳ Bewahrt die Ganzzahlrundung älterer Höfe und ihrer laufenden Transporte.
         var g=Book.Goods[k];var m=S.Market[k];  // ↳ Liest den ursprünglichen Marktstand.

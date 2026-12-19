@@ -168,7 +168,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(a.Block,831,318,520,22,Green,false,true);  // ↳ Ruft T auf
             Meter(831,358,510,(double)p.Before/100d,Green);  // ↳ Ruft Meter auf
             if(a.FollowUp is {} work&&topic!=BedTopic.OtherCrop){  // ↳ Führt den Zweig aus, wenn a.FollowUp is {} work&&topic!=BedTopic…
-                T(Valley.Label(work.Tool)+"   ·   keine Kaufkosten",831,405,518,19,Green,false,true);  // ↳ Ruft T auf
+                T(Valley.Label(work.Tool)+(work.Tool=="feed"?"   ·   1 Portion Kompost":"   ·   keine Kaufkosten"),831,405,518,19,Green,false,true);  // ↳ Weist den Materialeinsatz der Düngung unmittelbar vor der Bestätigung aus
                 Hint(work.Description,831,448,512,Ink,19,26);  // ↳ Ruft Hint auf
                 if(work.Block!="")Hint(work.Block,831,552,514,Rust,17,22);  // ↳ Ruft Hint auf, falls work.Block!=""
                 ConfirmButton(831,594,519,48,Valley.Label(work.Tool)+" bestätigen",()=>{  // ↳ Ruft ConfirmButton auf

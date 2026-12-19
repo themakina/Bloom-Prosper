@@ -116,6 +116,33 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         }  // ↳ Ende der beiden Eingriffszeitpunkte.
         Console.WriteLine("OK Anfragebindung · gemeinsame Änderung vor Versand und nach Laden unterwegs abgewiesen, beide Konten unverändert, drei Stück frei");  // ↳ Nennt den geprüften Schutz innerhalb der laufenden Sitzung.
     }  // ↳ Ende der Gegenprobe für gemeinsam veränderte Preiswerte.
+    static void SavedRequest(Valley source){  // ↳ Ändert die gespeicherten Angaben gemeinsam, bevor eine Sitzung sie übernehmen kann.
+        var v=Reload(source);  // ↳ Lässt die ursprüngliche Anfrage für die Altpreisprobe unberührt.
+        for(int age=0;age<=2;age++){  // ↳ Prüft jeden Tag der offenen Anfrage mit seinem damaligen Bericht.
+            if(age>0)Check(v.Finish().Ok,"Tageswechsel zum Prüfen der Anfrage");  // ↳ Die Nachfrage wird neu ausgelost, die Zusage bleibt bestehen.
+            var raw=ValleyStore.Encode(v);  // ↳ Sichert die gültige Datei einschließlich beider Konten und der Chargen.
+            decimal basis=v.F.Reports[^(age+1)].RequestBasis!.Value;  // ↳ Liest den ungerundeten Kurs bei Erstellung der Anfrage.
+            string field="\"requestBasis\":"+System.Text.Json.JsonSerializer.Serialize(basis);  // ↳ Verwendet dieselbe Zahlenschreibweise wie der Spielstand.
+            void Reject(string altered){  // ↳ Ersetzt beide Angaben in einer sonst gültigen Datei.
+                var changed=MigrationTests.Edit(raw,field,"\"requestBasis\":"+altered,"BPTAL02\n");  // ↳ Erhält den gerundeten Tageskurs von 13,25 €.
+                changed=MigrationTests.Edit(changed,"\"reward\":65.97","\"reward\":66.00","BPTAL02\n");  // ↳ Beide falschen Grundlagen ergeben drei Stück zu je 22,00 €.
+                try{ValleyStore.Decode(changed);}catch(InvalidDataException e)when(e.Message.Contains("(Region)")){return;}  // ↳ Nur die inhaltliche Ablehnung der Anfrage zählt.
+                throw new Exception("Gemeinsame Änderung geladen am Anfragetag "+(age+1));  // ↳ Schützt auch Zusagen aus früheren Tagen.
+            }  // ↳ Ende der Dateigegenprobe.
+            Reject("13.2549");  // ↳ Diese Grundlage kann kein Tagesmarkt liefern.
+            if(age==0)Reject("13.2548416");  // ↳ Mit einer anderen Nachfrage von 1,07588 wäre der Kurs möglich, mit der heute gespeicherten nicht.
+            var valid=CheckedReload(v,Check);  // ↳ Nur die unveränderte Anfrage darf weiterhin geladen werden.
+            Check(valid.F.World.Open!.Reward==65.97m&&valid.F.Money==v.F.Money&&valid.F.World.Wallet["mill"]==v.F.World.Wallet["mill"]&&  // ↳ Vergleicht Preis, Hofkasse und das Budget der Mühle.
+                valid.Stock==v.Stock&&valid.AvailableStock("radish",2)==v.AvailableStock("radish",2)&&valid.Player.Dispatch==null&&raw.SequenceEqual(ValleyStore.Encode(v)),"Unveränderte Anfrage nach Ladeversuch");  // ↳ Es darf weder Ware noch eine Reservierung verschwinden.
+        }  // ↳ Ende der drei Ladetage.
+        var rain=Valley.Create(263);rain.F.Forecast="rain";Stock(rain,"lettuce",1);  // ↳ Stellt eine Salatanfrage der Mühle am Regentag nach.
+        Check(rain.Finish().Ok&&rain.F.World.Open is {K:"lettuce",Reward:19.89m},"Neue Salatanfrage");  // ↳ Ein Stück zu 16,17 € mit 23 Prozent Zuschlag.
+        var report=rain.F.Reports[^1];  // ↳ Rekonstruiert den belegten alten Regenkurs für dieselbe Ware.
+        report.RequestBasis*=1.12m;report.Delta["lettuce"]+=1.94m;rain.F.World.Open!.Reward=22.28m;  // ↳ Die frühere Rechnung ergab 18,11 € vor dem Aufschlag der Mühle.
+        var old=CheckedReload(new Valley(rain.S),Check);  // ↳ Prüft die Altzusage einschließlich der damaligen ungerundeten Grundlage.
+        Check(old.Finish().Ok&&CheckedReload(old,Check).F.World.Open!.Reward==22.28m,"Alter Regenkurs nach Tageswechsel");  // ↳ Die neue Nachfrage ändert den alten Preis nicht.
+        Console.WriteLine("OK ANFRAGEKURS · 13,2549 und 66,00 € vor Laden an allen drei Tagen abgewiesen, 65,97 € und beide Konten erhalten, Regenaltpreis 22,28 €");  // ↳ Meldet die Gegenprobe am gespeicherten Geschäft.
+    }  // ↳ Ende der Prüfung gespeicherter Anfragen.
     static void LockedPrices(){  // ↳ Vergleicht dieselbe Anfrage nach alter und neuer Rundung am Hof mit Startwert 263.
         var v=Valley.Create(263);v.F.Money=200;  // ↳ Stellt den Hof vor der ersten Lieferung bereit.
         const string k="radish";  // ↳ Die früheren Vertrags- und Anfragebeträge stammen vom Hof vor der Umstellung.
@@ -134,6 +161,7 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         Reject(x=>x.F.World.Open!.Reward=66m);  // ↳ Der frühere Gesamtpreis darf keine neue Anfrage ersetzen.
         Reject(x=>x.F.Reports[^1].RequestBasis+=.01m);  // ↳ Der ungerundete Kurs muss zur Tagesänderung passen.
         Reject(x=>x.F.Reports[^1].RequestBasis=null);  // ↳ Die alte Rechnung darf den neuen Preis nicht bestätigen.
+        SavedRequest(v);  // ↳ Prüft die gemeinsame Änderung vor dem Laden.
         ChangedRequest(v);  // ↳ Prüft eine gleichzeitig veränderte Grundlage und Forderung unabhängig von der Einzelprüfung.
         var old=Reload(v);  // ↳ Bildet den vor der Änderung gespeicherten Hof mit denselben Waren nach.
         old.F.Reports[^1].RequestBasis=null;  // ↳ Frühere Abschlüsse enthalten nur den gerundeten Normalpreis.

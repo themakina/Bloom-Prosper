@@ -57,7 +57,9 @@ public sealed record Intention(string Action,int Actor,int Site=0,string Item=""
 public sealed record OptionNote(string Id,string Label,decimal Unit=0,decimal Total=0,double Minutes=0,double Metres=0)  // ↳ Definiert den Datensatz OptionNote
 {  // ↳ Beginn von OptionNote
     // Stable category of an alternative for the decision memory. Empty means the id itself.
-    public string Kind {get;init;}="";  // ↳ Definiert die Eigenschaft Kind vom Typ string
+    public string Kind {get;init;}="";  // ↳ Kennzeichnet gleichartige Entscheidungen für das Gedächtnis
+    public string? Reason {get;init;}  // ↳ Ordnet einer manuell gewählten Möglichkeit ihre eigene Begründung zu
+    public string? Block {get;init;}  // ↳ Zeigt den bei der Prüfung ermittelten Sperrgrund vor der Bestätigung
 }  // ↳ Ende von OptionNote
 public sealed record Snapshot(string Condition,string Block,string Fingerprint,IReadOnlyList<OptionNote> Options,  // ↳ Definiert den Datensatz Snapshot
     string Native,string Reason,string Next)  // ↳ Übernimmt Native vom Typ string

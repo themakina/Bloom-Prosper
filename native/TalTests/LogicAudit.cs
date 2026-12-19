@@ -560,9 +560,12 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
                     if (!crates.Add(id) || v.FindLot(id) is not { Store: 0, HeldSince: 0 } || v.Carried(id) ||  // ↳ Keine zweite Kiste, Kühlung, Sperre oder eigene Ernteladung.
                         v.Player.Dispatch?.Contains(id) == true || v.Helper.Dispatch?.Contains(id) == true || v.Trip?.Lines.Any(l => l.Lot == id) == true)  // ↳ Auch eine Teilmenge darf noch nicht auf einen anderen Weg.
                         run.Note("P0 Personalcharge nicht eindeutig", $"{w.Name} · Charge {id}");  // ↳ Die normale Freimenge ist bei einer getragenen Charge immer null.
+            if (w.Body.Jobs.FirstOrDefault() is { Tool: "deliver" } drop &&  // ↳ Auch in der letzten angebrochenen Minute muss die Einlagerung stimmen.
+                (w.Load is not { Count: > 0 } || drop.Id != v.Home.Id || drop.Goal != v.Home.Door))  // ↳ Der Rückweg braucht eine echte Ladung und das eigene Haus.
+                run.Note("P0 Einlagerung ohne Ladung oder Haus", w.Name);  // ↳ Eine leere Kiste darf die Karre nicht weiter binden.
             if (w.OnDuty && v.F.Minutes >= w.Until + 1 &&  // ↳ SendHome rundet ab. Erst nach dieser Minute ist die Schicht sicher verarbeitet.
                 (w.Body.Jobs.Count > 1 || w.Body.Jobs.FirstOrDefault() is { } jobAfter &&  // ↳ Nur der angefangene Arbeitsschritt oder der Rückweg bleibt.
-                    (jobAfter.Tool == "deliver" ? w.Load == null || jobAfter.Goal != v.Home.Door : w.Body.Work <= 0) ||  // ↳ Eine Einlagerung braucht Ware und das Haus als Ziel.
+                    jobAfter.Tool != "deliver" && w.Body.Work <= 0 ||  // ↳ Andere Arbeit muss beim Schichtende bereits begonnen haben.
                  w.Load != null && w.Body.Jobs.Count == 0))  // ↳ Eine Ladung ohne Folgeauftrag bleibt unterwegs liegen.
                 run.Note("P0 Auftrag nach Dienstende", w.Name);  // ↳ Gemeldet wird die betroffene Person.
             if (w.Wheel)  // ↳ Die Karre bleibt auch während der Rückfahrt belegt.
@@ -657,6 +660,80 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         return run.Findings;  // ↳ Die bestehende Auswertung entscheidet über den Lauf.
     }  // ↳ Ende der Rücktransportprobe.
 
+    static List<string> PlannedReturn()  // ↳ Das gebuchte Ende ohne Heimschicken oder Änderung der Schicht erreichen.
+    {  // ↳ Der Hof vergibt eine Ernte kurz vor der letzten zulässigen Abfahrt.
+        var run = new Trial(263, 0) { Day = 1, Last = "Planmäßiges Schichtende" };  // ↳ Eigene Probe unabhängig von vorzeitig beendeten Schichten.
+        var v = run.V = FarmFixtures.RadishGarden(farm =>  // ↳ Drei echte Beete anlegen und besäen.
+        {  // ↳ Erst nach Abschluss der Aufträge weiterarbeiten.
+            for (int i = 0; i < 180 && farm.Busy; i++) farm.Advance(1 / Valley.ClockRate);  // ↳ In Spielminuten bis zum nächsten freien Auftrag.
+            if (farm.Busy) throw new InvalidOperationException("Schichtprobe · Beetarbeit hängt");  // ↳ Keine offene Eigenarbeit mitnehmen.
+        });  // ↳ Ende des Gartenaufbaus.
+        void Accept(Result r)  // ↳ Die tatsächlichen Befehle verlangen.
+        {  // ↳ Keine Umgehung der Auftragsprüfung.
+            if (!r.Ok) throw new InvalidOperationException("Schichtprobe · " + r.Message);  // ↳ Den konkreten Ablehnungsgrund melden.
+        }  // ↳ Ende der Befehlsprüfung.
+        v.F.Money = 300;  // ↳ Fahrzeug und zwei Stunden Lohn finanzieren.
+        foreach (var t in v.F.Tiles) { t.Age = t.Definition.Days; t.Soil.Moisture = 100; }  // ↳ Ein weiteres reifes Beet bleibt als Gegenangebot offen.
+        int bed = v.F.Tiles[0].Id, other = v.F.Tiles[1].Id;  // ↳ Die Ziele nach dem Laden über ihre Kennung prüfen.
+        Accept(v.BuyBarrow());  // ↳ Ein Fahrzeug für den Hof.
+        Accept(v.Engage("enno", Contract.Aushilfe));  // ↳ Enno darf die Karre einsetzen.
+        Accept(v.SetDuties("enno", 0, false));  // ↳ Nur die manuell vergebene Ernte ausführen.
+        Accept(v.BookShift("enno", v.F.Day, 300, 120));  // ↳ Die kürzeste reguläre Schicht buchen.
+        var shift = v.Employee("enno")!.Booked!;  // ↳ Das Ende unabhängig vom späteren Dienstzustand berechnen.
+        int end = shift.Start + shift.Minutes;  // ↳ Die gebuchte Uhrzeit bleibt unverändert.
+        decimal cash = v.F.Money;  // ↳ Der Lohn wird erst beim Dienstantritt abgezogen.
+        v.Advance((end - 30 - v.F.Minutes) / Valley.ClockRate);  // ↳ Die Schicht regulär beginnen lassen.
+        var standby = ValleyStore.Encode(v);  // ↳ Auf Kopien die Grenze des Zeitangebots suchen.
+        double early = 0, late = end - v.F.Minutes;  // ↳ Keine feste Wegdauer für Beet und Haus voraussetzen.
+        while (late - early > .001)  // ↳ Die letzte mögliche Vergabe auf eine Tausendstel Spielminute eingrenzen.
+        {  // ↳ Ausschließlich mit der normalen Uhr vorgehen.
+            double wait = (early + late) / 2;  // ↳ Das verbleibende Zeitfenster halbieren.
+            var probe = ValleyStore.Decode(standby);  // ↳ Immer mit derselben freien Karre beginnen.
+            probe.Advance(wait / Valley.ClockRate);  // ↳ Der Versuch beeinflusst den eigentlichen Hof nicht.
+            if (probe.QuoteStaff("enno", "harvest", bed).Ok) early = wait; else late = wait;  // ↳ Den letzten möglichen und ersten abgelehnten Zeitpunkt trennen.
+        }  // ↳ Ende der Suche.
+        var missed = ValleyStore.Decode(standby);  // ↳ Unmittelbar zu spät darf nichts gebunden werden.
+        missed.Advance(late / Valley.ClockRate);  // ↳ Noch während der Schicht fehlt Zeit für den Rückweg.
+        string free = Raw(missed);  // ↳ Auch eine versteckte Reservierung würde den Vergleich ändern.
+        if (missed.QuoteStaff("enno", "harvest", bed).Code != "time" || missed.AssignStaff("enno", "harvest", bed).Ok || Raw(missed) != free)  // ↳ Angebot und Auftrag müssen übereinstimmen.
+            run.Note("P0 Verspätete Ernte bindet Gerät", "Rückweg passt nicht mehr");  // ↳ Nur die zu späte Vergabe muss scheitern.
+        v.Advance(early / Valley.ClockRate);  // ↳ Auf dem echten Hof rechtzeitig anweisen.
+        Accept(v.AssignStaff("enno", "harvest", bed));  // ↳ Den Rückweg aus der Arbeit selbst entstehen lassen.
+        v.Advance((end + .0001 - v.F.Minutes) / Valley.ClockRate);  // ↳ Die Schichtgrenze mit der laufenden Einlagerung überschreiten.
+        v.Advance(.001 / Valley.ClockRate);  // ↳ Der Schichtabschluss hat die laufende Übergabe bereits geprüft.
+        var unloading = ValleyStore.Encode(v);  // ↳ Unmittelbar vor der Freigabe sichern.
+        if (v.S.Lots is not [var lot] || v.Employee("enno")!.Body.Jobs is not [{ Tool: "deliver" }])  // ↳ Ohne laufende Einlagerung wäre die Grenzprobe nicht aussagekräftig.
+            return ["P0 Schichtprobe erreicht das planmäßige Ende nicht mit genau einer Ernte in Übergabe."];  // ↳ Keine Gegenprobe an einer leeren Auftragsliste ausführen.
+        foreach (var farm in new[] { v, ValleyStore.Decode(unloading) })  // ↳ An der Grenze mit und ohne Laden gleich prüfen.
+        {  // ↳ Jede Rekonstruktion muss dieselbe Charge und Karre behalten.
+            run.V = farm;  // ↳ Den passenden Hof für die unabhängige Prüfung setzen.
+            var w = farm.Employee("enno")!;  // ↳ Den Inhaber nach dem Laden neu ermitteln.
+            Reservations(run); Goods(run);  // ↳ Gerät, Arbeit, Belegung und Bestand vergleichen.
+            if (w.Until != end || w.Body.Jobs is not [{ Tool: "deliver" }] || w.Body.Work <= 0 ||  // ↳ Die Übergabe läuft bereits am planmäßigen Ende.
+                w.Load is not [var id] || id != lot.Id || lot.Source != bed || farm.FindLot(id) != lot || farm.FreeForSale(lot) != 0 ||  // ↳ Die echte Beeternte bleibt gebunden.
+                farm.WheelHolder != w || farm.LoadLimit != Valley.HandLimit || farm.Stock != 1) run.Note("P0 Ladung am Schichtende frei", "Einlagerung läuft");  // ↳ Erst nach der Arbeit freigeben.
+            string busy = Raw(farm);  // ↳ Ein weiterer Auftrag oder eine Verlängerung darf die Übergabe nicht ändern.
+            if (farm.AssignStaff("enno", "harvest", other).Ok || farm.Overtime("enno").Ok || Raw(farm) != busy) run.Note("P0 Schicht nachträglich verlängert", "Übergabe");  // ↳ Der auslaufende Dienst nimmt nichts Neues an.
+            farm.Advance(2 / Valley.ClockRate);  // ↳ Den letzten Handgriff und das reguläre Abmelden abwarten.
+            Reservations(run); Goods(run);  // ↳ Auch nach dem Weggang keine Doppelbelegung.
+            if (w.OnDuty || w.Load != null || w.Body.Jobs.Count != 0 || farm.WheelHolder != null || farm.LoadLimit != Valley.BarrowLimit ||  // ↳ Die Karre steht dem Hof wieder zur Verfügung.
+                farm.FindLot(lot.Id) != lot || farm.FreeForSale(lot) != 1 || farm.Stock != 1 || farm.StaffTotals.Tasks != 1 || !farm.F.Find(other)!.Ready ||  // ↳ Ein einziges Beet hat Ware geliefert.
+                farm.Payroll is not [var slip] || slip != new WageSlip(1, "enno", 120, 6.68m, "Schicht") || farm.F.Money != cash - slip.Amount)  // ↳ Kein doppelter Lohn und keine Überstunde.
+                run.Note("P0 Bilanz nach planmäßiger Schicht", "Lohn, Ernte oder Karre");  // ↳ Die Schlussbilanz getrennt von der Übergabe melden.
+        }  // ↳ Ende beider Abläufe.
+        if (!ValleyStore.Encode(v).SequenceEqual(ValleyStore.Encode(run.V))) run.Note("P0 Laden ändert Schichtabschluss", "Endstand");  // ↳ Auch die übrigen Reservierungen und Konten vergleichen.
+        foreach (bool empty in new[] { true, false })  // ↳ Zwei falsche Übergaben in der angebrochenen Minute erzwingen.
+        {  // ↳ Jeden Eingriff an einer frischen Kopie vornehmen.
+            var test = new Trial(263, 0) { V = ValleyStore.Decode(unloading) };  // ↳ Unveränderte laufende Übergabe.
+            var w = test.V.Employee("enno")!;  // ↳ Nur den Übergabeauftrag oder die Ladung verändern.
+            if (empty) w.Load = null; else w.Body.Jobs[0] = w.Body.Jobs[0] with { Goal = test.V.Market.Door };  // ↳ Entweder fehlt die Ladung oder die Ernte geht zum falschen Ziel.
+            Reservations(test);  // ↳ Unabhängig von der Speicherprüfung den Fehler erkennen.
+            if (!test.Findings.Any(f => f.StartsWith("P0 Einlagerung ohne Ladung oder Haus ·"))) run.Note("P0 Übergabefehler übersehen", empty ? "leer" : "falscher Ort");  // ↳ Beide Schäden brauchen ihren eigenen Treffer.
+        }  // ↳ Ende der Gegenproben.
+        if (run.Findings.Count == 0) Console.WriteLine("OK SCHICHTENDE · letzte Ernte mit Rückweg, zu spät abgelehnt · Karre und Ware bis zur Einlagerung gebunden · Laden, ein Lohn und zwei Gegenproben");  // ↳ Nachweis für das reguläre Ende.
+        return run.Findings;  // ↳ Die vorhandene Logikprüfung wertet alle Abweichungen aus.
+    }  // ↳ Ende der planmäßigen Schicht.
+
     static List<string> ReservationCases()  // ↳ Prüft konkurrierende Aufträge mit echten Befehlen und gezielt beschädigten Kopien.
     {  // ↳ Beginn der Gegenprobe.
         var run = new Trial(263, 0) { Day = 1, Last = "Vergabe" };  // ↳ Verwendet einen eigenen Hof für zwei Aushilfen.
@@ -696,6 +773,7 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         var start = v;  // ↳ Bewahrt den Hof vor der ersten Reservierung für die bisherigen Gegenproben auf.
         var initial = ValleyStore.Encode(start);  // ↳ Dienstbeginn vor der ersten Vergabe sichern.
         run.V = v = ValleyStore.Decode(initial);  // ↳ Ändert die Zuständigkeit nur auf einer Kopie.
+        run.Findings.AddRange(PlannedReturn());  // ↳ Das planmäßige Schichtende separat vom Heimschicken testen.
         run.Findings.AddRange(ReturnCases(initial));  // ↳ Zwei getrennte Abläufe starten mit denselben drei Beeten und zwei bezahlten Schichten.
         int watering = 1 << Array.IndexOf(Valley.StaffTools, "water");  // ↳ Beschränkt die automatische Auswahl auf die beiden trockenen Beete.
         run.Last = "Zuständigkeit";  // ↳ Trennt die Auswahl nach Aufgabenfeld von der direkten Vergabe im Befund.

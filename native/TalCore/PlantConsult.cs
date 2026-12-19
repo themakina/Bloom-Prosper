@@ -145,11 +145,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             flags!=0?PlantGuidance.Diagnosis(flags,history):  // ↳ Verknüpft die Teilausdrücke mit !=
             history is {Stress:>0} or {Scar:>0}?"Frühere Belastungen wirken nach. Die Pflanze braucht Zeit zur Erholung.":  // ↳ Ergänzt den Wert für why
             "Die Messwerte zeigen keinen akuten Wassermangel. Eine eindeutige Ursache lässt sich daraus nicht ableiten.";  // ↳ Ergänzt den Wert für why
-        string next=bed.Ready?"Nicht gießen. Die Ernte ist jetzt möglich.":  // ↳ Initialisiert next mit je nach bed.Ready entweder "Nicht gießen.… oder gap>0?$"Bis zum…
+        var work=gap==0?BedWorkAt(place,bed,flags):null;  // ↳ Verwendet dieselbe geprüfte Einzelarbeit für Text und Bestätigung
+        string next=bed.Ready?"Nicht gießen. Die Ernte ist jetzt möglich.":  // ↳ Erntet reife Pflanzen vor jeder weiteren Pflege
             gap>0?$"Bis zum Bedarf fehlen {Measures.Show(gap,Unit.Litre)}. Gieße am Boden und prüfe morgen die Triebe.":  // ↳ Verknüpft die Teilausdrücke mit >
             (flags&(Injury.Insects|Injury.Mildew))!=0?"Nicht gießen. Prüfe befallene Triebe im Pflanzenverlauf und nutze bei Bedarf „Pflanzen pflegen“.":  // ↳ Verknüpft die Teilausdrücke mit !=
             flags.HasFlag(Injury.WetRoots)?"Nicht gießen. Lass die Erde abtrocknen und prüfe vor der nächsten Saat die Bodendurchlässigkeit.":  // ↳ Ruft flags.HasFlag mit Injury.WetRoots auf
-            bed.Weed?"Nicht gießen. Am Beet wächst Unkraut. Entferne es mit „Jäten“, damit die Kultur weniger Konkurrenz hat.":  // ↳ Ergänzt den Wert für next
+            work?.Tool=="weed"?"Nicht gießen. Entferne das Unkraut mit „Jäten“, damit die Kultur weniger Konkurrenz hat.":  // ↳ Nennt die bestätigbare Handarbeit vor dem Einsatz von Kompost
+            work?.Tool=="feed"?"Nicht gießen. Für den Nährstoffmangel braucht dieses Beet eine Portion Kompost.":  // ↳ Zeigt den Verbrauch auch bei knappem Vorrat
+            flags.HasFlag(Injury.Nutrition)&&bed.Feed?"Nicht gießen. Bereits gedüngt. Plane vor der nächsten Saat eine Anbaupause ein.":  // ↳ Verhindert eine zweite Empfehlung bei verbleibendem Mangel
             history?.LastWater?.Day==F.Day?"Nicht gießen. Die heutige Wassergabe reicht aus. Gib den Blättern Zeit, sich aufzurichten.":  // ↳ Verknüpft die Teilausdrücke mit ==
             "Nicht gießen. Kontrolliere die Feuchte und den Verlauf beim nächsten Tageswechsel.";  // ↳ Ergänzt den Wert für next
         string block=place.Owner!=0?"Nur auf dem eigenen Hof möglich.":gap==0?"Jetzt nicht gießen.":  // ↳ Initialisiert block mit je nach place.Owner!=0 entweder "Nur auf dem… oder gap==0?"Jetzt…
@@ -167,7 +170,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         string sun=sample.Site.SunHours.ToString("0.#",System.Globalization.CultureInfo.GetCultureInfo("de-DE"));  // ↳ Initialisiert sun mit sample.Site.SunHours.ToString("0.#",System…
         return new(id,bed.Crop,stamp,facts+"\n"+observation,last,why,next,gap,dose,water,block){  // ↳ Liefert eine neue Instanz mit (id,bed.Crop,stamp,facts+"\n"+observation…
             LastWater=lastWater,Trend=trend,  // ↳ Setzt LastWater auf lastWater
-            FollowUp=gap==0?BedWorkAt(place,bed,flags):null,  // ↳ Setzt FollowUp auf je nach gap==0 entweder BedWorkAt(place… oder null
+            FollowUp=work,  // ↳ Übernimmt genau die zuvor geprüfte Arbeit mit ihrem Sperrgrund
             Outlook=$"Morgen voraussichtlich {Content.Weather[F.Forecast]}. "+(place.Kind=="glass"?  // ↳ Setzt Outlook auf $"Morgen voraussichtlich {Content.Weather…
                 "Das Glasdach hält Regen ab.":"Niederschlag erreicht die Erde hier direkt."),  // ↳ Vervollständigt den Rückgabewert von ConsultBed
             Exposure=$"Sonnenlicht {sun} h, Bedarf {sample.Range.Hours} h. Boden {sample.Site.GroundTemperature:0} °C, Luft {sample.Site.Temperature:0} °C. "+  // ↳ Setzt Exposure auf $"Sonnenlicht {sun} h, Bedarf {sample…
@@ -183,13 +186,15 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     BedWork? BedWorkAt(Site place,Tile bed,Injury flags)  // ↳ Definiert BedWorkAt mit Rückgabetyp BedWork?
     {  // ↳ Beginn von BedWorkAt
         bool pests=(flags&(Injury.Insects|Injury.Mildew))!=0;  // ↳ Initialisiert pests mit (flags&(Injury.Insects|Injury.Mildew))!=0
-        string tool=bed.Ready?"harvest":pests?"nurse":bed.Weed?"weed":"";  // ↳ Initialisiert tool mit je nach bed.Ready entweder "harvest" oder pests?"nurse":bed…
+        bool feed=flags.HasFlag(Injury.Nutrition)&&!flags.HasFlag(Injury.WetRoots)&&!bed.Feed;  // ↳ Erst nach Abtrocknen und nur einmal je Kultur düngen
+        string tool=bed.Ready?"harvest":pests?"nurse":bed.Weed?"weed":feed?"feed":"";  // ↳ Behandelt Befall vor Konkurrenz und Nährstoffmangel
         if(tool=="")return null;  // ↳ Liefert null, falls tool==""
         int n=bed.Ready?Game.HarvestUnits(bed):0;  // ↳ Initialisiert n mit je nach bed.Ready entweder Game.HarvestUnits… oder 0
         string detail=tool switch{  // ↳ Initialisiert detail mit den passenden Fall für tool
             "harvest"=>$"{n} Stück · {Content.Quality[Game.Grade(bed)]} · {Capacity-Stock} Lagerplätze frei. "+  // ↳ Für "harvest" gilt $"{n} Stück · {Content.Quality[Game.Grade…
                 (SeedCrop(bed.Crop)?"Für Saatgut die Pflanzen stehen lassen.":"Die Ernte räumt das Beet."),  // ↳ Ergänzt den Wert für detail
-            "weed"=>"Unkraut entfernen. Deine Kultur bleibt stehen.",  // ↳ Für "weed" gilt "Unkraut entfernen. Deine Kultur bleibt…
+            "weed"=>"Unkraut entfernen. Deine Kultur bleibt stehen.",  // ↳ Beschreibt die Handarbeit ohne Verbrauch
+            "feed"=>$"1 Portion Kompost einarbeiten. Vorrat {F.Items["compost"]}, danach {Math.Max(0,F.Items["compost"]-1)}. Hebt die Nährstoffwerte im Boden an.",  // ↳ Legt den geteilten Bestand vor der Bestätigung offen
             _=>"Schädlinge ablesen und befallene Triebe entfernen. Alte Schäden bleiben sichtbar."  // ↳ Für _ gilt "Schädlinge ablesen und befallene Triebe…
         };  // ↳ Ende von BedWorkAt
         string blocked=place.Owner!=0?"Nur auf dem eigenen Hof möglich.":  // ↳ Initialisiert blocked mit je nach place.Owner!=0 entweder "Nur auf dem… oder !CanPlanMorning?"…
