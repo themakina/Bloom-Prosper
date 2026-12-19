@@ -296,9 +296,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 waiting?name+" · Bis zur Verladung kann die Fahrt neu zugeteilt werden.":  // ↳ Ergänzt die Argumente von Hint
                 name+(o.Repeat?" · Weitere Fahrten folgen automatisch.":giving?" · Die Ladung wird noch abgegeben. Der Rest wartet im Hauslager.":" · Die Ladung wird noch entladen. Der Rest wartet hier."),  // ↳ Verknüpft die Teilausdrücke mit +
                 Left,501,Span,Fade,16,19);  // ↳ Übergibt Left
-            Button(Left,553,Span,39,waiting&&!o.Courier?giving?"Rückgabe freigeben":"Abholung freigeben":"Weitere Fahrten stoppen",  // ↳ Bietet „Fahrten pausieren“ als Aktion an
-                ()=>App.Act(V.PausePickup(o,delivered,who,onBoard)),  // ↳ Übergibt ()=>App.Act(V.PausePickup(o,delivered,who…
-                blocked:!o.Courier&&(waiting||o.Repeat)?null:giving?"Die laufende Ladung wird noch abgegeben.":"Die laufende Ladung wird noch entladen.",  // ↳ Übergibt !o.Courier&&(waiting||o.Repeat…
+            bool last=o.FromShop&&!waiting&&delivered+onBoard==o.Total();  // ↳ Erst nach der Verladung des ganzen Einkaufs entfällt auch bei automatischer Wiederholung jede weitere Abholung.
+            Button(Left,553,Span,39,last?"Letzte Ladung unterwegs":waiting&&!o.Courier?giving?"Rückgabe freigeben":"Abholung freigeben":"Weitere Fahrten stoppen",  // ↳ Vor dem Verladen bleibt der Wechsel möglich.
+                ()=>App.Act(V.PausePickup(o,delivered,who,onBoard)),  // ↳ Den aktuellen Abholstand beim Anhalten erneut prüfen.
+                blocked:last?"Alles ist verladen. Es folgt keine weitere Fahrt.":!o.Courier&&(waiting||o.Repeat)?null:giving?"Die laufende Ladung wird noch abgegeben.":"Die laufende Ladung wird noch entladen.",  // ↳ Keine wirkungslose Pause nach der letzten Verladung anbieten.
                 size:16,control:"Fahrten pausieren");  // ↳ Übergibt 16
             Button(Left,598,Span,35,"Zum Transport",()=>View.Track(S.People[who]),true,size:16);  // ↳ Bietet „Zum Transport“ als Aktion an
             return;  // ↳ Beendet den Aufruf
@@ -307,7 +308,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(route.Block!="")Hint(route.Block,Left,498,Span,Rust,15,18);  // ↳ Ruft Hint auf, falls route.Block!=""
         else{  // ↳ Führt den Alternativzweig aus
             var load=route.Loads[0];  // ↳ Initialisiert load mit route.Loads[0]
-            T($"{route.Loads.Length} Fahrten · {Metric(route.Metres)} m · ca. {Math.Ceiling(route.Minutes)} Min.",Left,497,Span,16,Green);  // ↳ Ruft T auf
+            T($"{Many(route.Loads.Length,"Fahrt","Fahrten")} · {Metric(route.Metres)} m · ca. {Math.Ceiling(route.Minutes)} Min.",Left,497,Span,16,Green);  // ↳ Nach einer Teilabholung auch eine einzelne verbleibende Fahrt korrekt benennen.
             T($"Zuerst {load.Units} Stk.   {Metric(load.Grams/1000d)} / {route.Kg} kg   {Metric(load.Millilitres/1000d)} / {route.Litres} l",Left,520,Span,16,Fade);  // ↳ Ruft T auf
         }  // ↳ Ende von Alternativzweig
         SwitchButton(Left,543,168,37,singleJourney?"Nur eine Fahrt":"Alle Fahrten",()=>singleJourney=!singleJourney,  // ↳ Ruft SwitchButton auf
