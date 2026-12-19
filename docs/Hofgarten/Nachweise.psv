@@ -666,3 +666,4 @@ saat124|TalCore/SeedDemand.cs|TalTests/HallTests.cs|Betriebsplanungkern|OK SAATR
 saatui124|Tal/SeedShopping.cs|Tal/FaceChecks.cs|Betriebsplanungspiel|OK SAATREICHWEITE 3D ·|ToolBriefChecks
 fokus124|Tal/Interaction.cs|Tal/StartChecks.cs|Betriebsplanungspiel|OK BEETFOKUS 3D ·|MeadowFocusChecks
 gespraech124|Tal/IntelligenceWindow.cs|Tal/MindChecks.cs|Betriebsplanungspiel|OK GESPRÄCHSDIENST ·|MindChecks
+kompostwege123|TalCore/WorldActions.cs|Tal/WorldChecks.cs|Kompostwegespiel|OK KOMPOSTWEGE ·|CompostChecks

@@ -1255,25 +1255,33 @@
       "supplement": [
         "Regalgruppen-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "366bcffd74aea0e91cf3a41e7bf0ee294e89e62b6cc5ce58989999d710d1ebc3",
+      "results": "72708f0895b186fb923fcd32f308d00343de04433294e42378f0380c74c4b759",
+      "supplement": [
+        "Betriebsplanung-Linux.txt",
+        "Liefertermine-Linux.txt"
+      ],
+      "parallel": {
+        "Liefertermine-Linux.txt": {
+          "platform": "Linux",
+          "code": "edc51439359bfdaa2712f0867ad23f444177eb93d55cc8a9b33f94031f08ca74",
+          "results": "7833e0daf8cfeffc393f27f3681892b5d3274af1ce89b835d970ab2821bce64b"
+        },
+        "Betriebsplanung-Linux.txt": {
+          "platform": "Linux",
+          "code": "d484ac5a72d85decba5a4a673876efa9a120ba76fb671a52cf5568fa2005c54f",
+          "results": "f116c35f5d32893e812862a1cd3914955e283e79ebc253122ceb88df3649da70"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "366bcffd74aea0e91cf3a41e7bf0ee294e89e62b6cc5ce58989999d710d1ebc3",
-  "results": "72708f0895b186fb923fcd32f308d00343de04433294e42378f0380c74c4b759",
+  "code": "dabea54761c33ae6f840432580e4459c84f4d9f0859c76a9e7ed6a32d2148462",
+  "results": "96f3e39878cc63702d54adf01b659bc86aae6d6f841d7c6888e395869b0a371e",
   "supplement": [
-    "Betriebsplanung-Linux.txt",
-    "Liefertermine-Linux.txt"
-  ],
-  "parallel": {
-    "Liefertermine-Linux.txt": {
-      "platform": "Linux",
-      "code": "edc51439359bfdaa2712f0867ad23f444177eb93d55cc8a9b33f94031f08ca74",
-      "results": "7833e0daf8cfeffc393f27f3681892b5d3274af1ce89b835d970ab2821bce64b"
-    },
-    "Betriebsplanung-Linux.txt": {
-      "platform": "Linux",
-      "code": "d484ac5a72d85decba5a4a673876efa9a120ba76fb671a52cf5568fa2005c54f",
-      "results": "f116c35f5d32893e812862a1cd3914955e283e79ebc253122ceb88df3649da70"
-    }
-  }
+    "Kompostwege-Linux.txt"
+  ]
 }

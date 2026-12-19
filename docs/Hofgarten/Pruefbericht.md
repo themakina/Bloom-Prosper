@@ -1,5 +1,7 @@
 ## Befunde und Grenzen
 
+- [Kompost herstellen und ausbringen](https://github.com/themakina/Bloom-Prosper/blob/96f3e39878cc63702d54adf01b659bc86aae6d6f841d7c6888e395869b0a371e/docs/Weitental2/Tests31/Kompostwege-Linux.txt) · BP-134.01 und BP-134.03 trennen die Kompostherstellung von der Düngung. Dieselbe Auswertung der Meldungen schützt Linux-Lauf und Windows-Paket.
+
 - [Abholtermine und Betriebsplanung](https://github.com/themakina/Bloom-Prosper/blob/f116c35f5d32893e812862a1cd3914955e283e79ebc253122ceb88df3649da70/docs/Weitental2/Tests31/Betriebsplanung-Linux.txt) · BP-115.03 und BP-066.07 sichern Restwasser und die Geldgrenze. BP-066.10 deckt 22 Terminfolgen eines Vertrags ab. Bei BP-024.06 sind Dorfwege und Regalzeiten reproduzierbar, Personalzeiten unter Last bleiben offen.
 
 - [Regale nach dem Hofwechsel](https://github.com/themakina/Bloom-Prosper/blob/c1c683a1e2bff7577bfcece416a8471fcb3216614f763fec7504a8c2bfcbf244/docs/Weitental2/Tests31/Regalgruppen-Linux.txt) · BP-065.05 prüft 194 Regalgruppen vor und nach dem Laden. Ein erfolgreicher Linux-Lauf belegt keine Fehlerfreiheit des Windows-Pakets.

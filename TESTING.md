@@ -71,6 +71,12 @@ BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -
 5. **Prüfungen.** `git fetch origin --tags`, dann `python3 -B native/Tools/registry.py`, die Befehle unter [Register pflegen](#register-pflegen), `python3 -B native/Tools/dokulinks.py` und `python3 -B native/Tools/projektstand.py`. Auf einem Arbeitszweig bleibt nur der Hinweis, dass der Arbeitsstand von einem sauberen `main` abweicht.
 6. **Integration.** Immer nur eine Änderung zur Zeit nach `main` zusammenführen. Bringt `main` inzwischen Spielcode eines anderen Pakets, `main` einarbeiten und ab Schritt 1 mit einem neuen Protokollnamen wiederholen. Reine Textänderungen aus `main` lassen den Lauf gültig. Bis zum nächsten Windows-Lauf bleibt die zuletzt veröffentlichte Versionsnummer bestehen. Neuerungen stehen im Änderungsverlauf unter „Nächste Version · In Entwicklung“.
 
+### Prüft das Linux-Protokoll die Pflichtmeldungen des Pakets?
+
+Der reguläre Linux-Lauf prüft nach `--tal-check` mit PowerShell die eindeutigen Pflichtmeldungen des [Pakettests](native/TalTests/Test-Weitental.ps1). Für ein bereits aufgezeichnetes vollständiges Protokoll genügt `pwsh -NoProfile -File native/TalTests/Test-Weitental.ps1 -Spielprotokoll PFAD`. Den zusätzlichen Hilfelauf getrennt halten. Die Prüfung startet kein Windows-Spiel. Für die Freigabe bleiben die Laufzeit aus dem Paket, das Laden des Referenzhofs und der Neustart unter Windows entscheidend.
+
+Für eine vollständige Gegenprobe nach dem Ressourcenimport das Spiel mit `dotnet build native/Tal` bauen und unter Linux `python3 -B native/Tools/spieltest_probe.py "$GODOT"` starten. Die Probe wertet den Spielstart aus, öffnet denselben Testhof in einem zweiten Prozess und vergleicht Übergabe und Endbetrag. Für jede der sieben Meldungen muss die Auswertung bei Auslassung und Verdopplung scheitern.
+
 ## Licht und Pflaster im Schaugarten messen
 
 Für Änderungen an Hofwegen, Beeten oder Licht den Godot-Client mit Bildausgabe starten. Der eigene Schaugarten-Auftrag führt diese Probe bei Änderungen an den im Workflow genannten Dateien in Pull Requests und bei manuellem Start aus. Auf Linux mit Xvfb und Software-OpenGL nach dem Build und Import so wiederholen.

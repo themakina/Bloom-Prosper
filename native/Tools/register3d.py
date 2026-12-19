@@ -314,6 +314,9 @@ EVIDENCE.update(Regalgruppenkern="Fachmarkt und Warenbestand beim Hofwechsel",Re
 LOG.update(Betriebsplanungkern="Betriebsplanung-Linux",Betriebsplanungspiel="Betriebsplanung-Linux")  # ↳ Bindet neue Nachweise an diesen Lauf.
 PROBE_TYPES.update(Betriebsplanungkern="Kern",Betriebsplanungspiel="Spiel")  # ↳ Trennt Fachregeln und Bedienung.
 EVIDENCE.update(Betriebsplanungkern="Aufträge, Abholfolgen, Handel, Dorfbesuche und Modellzeiten",Betriebsplanungspiel="Bedienwege für Verträge, Preise, Haushalt, Saat und Modellgrenzen")  # ↳ Beschreibt die belegten Fälle.
+LOG.update(Kompostwegekern="Kompostwege-Linux",Kompostwegespiel="Kompostwege-Linux")  # ↳ Bindet neue Nachweise an diesen Lauf.
+PROBE_TYPES.update(Kompostwegekern="Kern",Kompostwegespiel="Spiel")  # ↳ Trennt Fachregeln und Bedienung.
+EVIDENCE.update(Kompostwegekern="Komposter und Düngung nach Tageswechsel",Kompostwegespiel="Herstellung getrennt von Werkzeug, Rechtsklick und Inspektor")  # ↳ Beschreibt die belegten Fälle.
 LOG.update(Schutzkern="Hofschutz-Linux",Schutzspiel="Hofschutz-Linux")  # ↳ Bindet die ergänzenden Gegenproben an den vollständigen Lauf.
 PROBE_TYPES.update(Schutzkern="Kern",Schutzspiel="Spiel")  # ↳ Trennt Berechnung und Anzeige.
 EVIDENCE.update(Schutzkern="Dienstende, Überangebot, Lieferware, Saatplan und Hofrat",Schutzspiel="Pflanzenakte ohne Messwerte")  # ↳ Benennt die geprüften Abläufe.

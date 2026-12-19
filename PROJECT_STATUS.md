@@ -12,6 +12,8 @@
 
 ## Wo weiterarbeiten?
 
+**Kompost herstellen und ausbringen** · [Spielcode dabea547](https://github.com/themakina/Bloom-Prosper/commit/dabea54761c33ae6f840432580e4459c84f4d9f0859c76a9e7ed6a32d2148462) und [Linux-Lauf](docs/Weitental2/Tests31/Kompostwege-Linux.txt). Die Paketprüfung erwartet genau eine Meldung für die Herstellung und eine weitere für die drei Wege zum Düngen. Die Linux-Prüfung liest dazu das Protokoll des vollständigen Godot-Laufs mit derselben Funktion wie das Windows-Paket. Die Prüfung eines entpackten Windows-Spiels bleibt ein eigener Schritt.
+
 **Abholtermine und Betriebsplanung** · [Spielcode d484ac5a](https://github.com/themakina/Bloom-Prosper/commit/d484ac5a72d85decba5a4a673876efa9a120ba76fb671a52cf5568fa2005c54f) und [Linux-Lauf](docs/Weitental2/Tests31/Betriebsplanung-Linux.txt). Eine bis vier Lieferungen, der Abstand und die erste gefährdete Frist lassen sich vor der Zusage prüfen. Die Kasse kann eine volle Lieferung ohne Strafe ablehnen, wenn der Erlös nicht mehr buchbar ist. Haushaltsvergleich, Standkosten, Nachschub und Teilflächen nutzen die vorhandenen Buchungen und Mengen. Nächste Gegenprobe ist die bildratenabhängige Arbeitszeit von Personal bei Saatwert 67. Mehrere parallele Verträge bleiben offen.
 
 **Regale nach dem Hofwechsel** · [Spielcode 56e318e0](https://github.com/themakina/Bloom-Prosper/commit/56e318e06b9ca35a9f8ff504e46e9fb7b7ff186f80a3d92097a220f79d458e4d) und [Linux-Lauf](docs/Weitental2/Tests31/Regalgruppen-Linux.txt). Die Marktansicht hält die 194 beim Aufbau erzeugten Regalgruppen bis zum Ende der Ansicht direkt vor. Der Ladeweg prüft jede sichtbare Menge gegen Bestand und Kapazität. Die persönliche Sichtprüfung der Nachlieferung bleibt offen.
