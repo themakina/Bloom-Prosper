@@ -115,7 +115,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.StopStaff("tomke").Ok,"Kompost wieder freigeben");yield return 0;  // ↳ Gibt Ziel und Vorrat zusammen frei.
         Must(Ui.DeedReady("Beet düngen")==true&&V.F.Items["compost"]==1,"Abbruch ohne Verbrauch");  // ↳ Die Karte muss ohne erneutes Öffnen reagieren.
         Paused=false;Open("");yield return 0;  // ↳ Übergibt die Steuerung ohne offene Karte.
-        GD.Print("OK KOMPOST · Werkzeug, Rechtsklick und Inspektor · Mischbeet, Sperrgrund, Einzelgabe, Weg und Dauer");  // ↳ Meldet die vollständig geprüften Zugänge.
+        GD.Print("OK KOMPOSTWEGE · Werkzeug, Rechtsklick und Inspektor · Mischbeet, Sperrgrund, Einzelgabe, Weg und Dauer");  // ↳ Meldet die vollständig geprüften Zugänge.
     }  // ↳ Ende der Kompostprobe.
     IEnumerable<int> NursingChecks(){  // ↳ Derselbe Befall wird einmal bei Trockenheit und einmal bei Staunässe behandelt.
         phase="Pflege im Mischbeet";  // ↳ Kennzeichnet die Probe im Fehlerprotokoll.
