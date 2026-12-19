@@ -560,3 +560,9 @@ rueckgabe3d31|Tal/CentrePanel.cs|Tal/HallChecks.cs|Rueckgabespiel|OK RÜCKGABE 3
 wurzelraum31|TalCore/RootSpace.cs|Tal/RootSpaceChecks.cs|Wurzelraum|OK WURZELRAUM ·|RootSpaceChecks
 freibau31|TalCore/Placement.cs|Tal/FreeBuildChecks.cs|Freibau|OK FREIBAU ·|FreeBuildChecks
 baukanten31|TalCore/Placement.cs|TalTests/PlacementTests.cs|Baukanten|OK BAUKANTEN ·|Run
+geraetzeit|TalCore/DeviceBenchmark.cs|TalTests/DeviceBenchmarkTests.cs|Geraetekern|OK GERÄTEPROBE ·|Run
+geraetfenster|Tal/DeviceWindow.cs|Tal/MindDeskChecks.cs|Geraetespiel|OK PROFILPROBE ·|MindDeskChecks
+fachziele|TalTests/RealModelTests.cs|TalTests/RealModelTests.cs|Geraetekern|OK MODELLREFERENZEN ·|CheckReferences
+anfragefest|TalCore/Requests.cs|TalTests/PriceTests.cs|Geraetekern|OK Anfragebindung ·|ChangedRequest
+personalbeet|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Geraetekern|OK PERSONAL Erste Schicht ·|FirstShift
+stallparallel|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Geraetekern|OK PERSONAL Stallrunde ·|StableRound

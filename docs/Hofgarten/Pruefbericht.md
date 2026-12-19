@@ -1,5 +1,7 @@
 ## Befunde und Grenzen
 
+- BP-081.01, BP-081.03, BP-084.01, BP-115.03 und BP-066.07 · [Benchmark und Aufträge](https://github.com/themakina/Bloom-Prosper/blob/8436eba23c673fb515fea3cc1defdcf4745a4ddef055280c9e9b29d8a67e2ea1/docs/Weitental2/Tests31/Geraeteprofil-Linux.txt) · Die Geräteprobe prüft die Reaktionszeit. Zwei fachliche Referenzen prüfen Folgen. Die Preisbindung gilt ab Ausgabe oder Laden. Doppelte Arbeit am Beet ist von unterschiedlichen Stallaufgaben getrennt.
+
 - BP-115.06 und BP-081.01 · [Werkzeugstand](https://github.com/themakina/Bloom-Prosper/blob/e39f2907092ac0d163c0e948291e0cfc463e5ce32ea5c5051dbe5b680b2b7d32/docs/Weitental2/Tests31/Werkzeugstand-Linux.txt) · Linux-Lauf mit SDK 11.0.101. Der gesonderte CPU-Test mit echtem Modell belegt keine Windows- oder GPU-Laufzeiten.
 
 - BP-081.02 und BP-084.01 · [Zwischenstand](https://github.com/themakina/Bloom-Prosper/blob/e3c0b6f39b68ab8f4fc9a9b78bafd3f0038865140df4acac7a709030878840b1/docs/Weitental2/Tests31/Modellreserve-Linux.txt) und [Pflanzenrat](https://github.com/themakina/Bloom-Prosper/blob/06bd3fa090f988eeff1de0d917a9ba09a546c459259b5bdede4230a0f1e1edac/docs/Weitental2/Tests31/Modellfreigabe-Linux.txt) · Sperrgrund und Eingaben mit kontrollierten Antworten unter Linux. Windows und echte Modellantworten separat prüfen.
