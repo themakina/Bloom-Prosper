@@ -297,7 +297,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(proposed.Modules<old.Modules)return No($"Mindestens {old.Modules} Module behalten.");  // ↳ Ruft No auf, falls proposed.Modules<old.Modules
         }  // ↳ Ende von Bedingung moving!=0
         if((Site.Rotatable(proposed.Kind)||proposed.Angled&&proposed.Entrance)&&Land(proposed.Door)?.Owner!=0)return No("Der Eingang muss auf deinem Hof liegen.");  // ↳ Auch frei versetzte Kübel bleiben vom eigenen Hof aus erreichbar.
-        if(proposed.Cells().Any(p=>Land(p)?.Owner!=0))return No("Die ganze Fläche muss dir gehören.");  // ↳ Meldet die Ablehnung „Die ganze Fläche muss dir gehören.“, falls proposed.Cells().Any(p=>Land(p)?.Owner!…
+        if(proposed.Cells().Any(p=>Land(p)?.Owner!=0))return No("Die ganze Fläche muss dir gehören. Wähle die Wiese am Haus.");  // ↳ Nennt neben der Grundstücksgrenze einen Ausgangspunkt für die neue Platzsuche.
         if(!Level(proposed))return No("Erst die Baufläche im Geländemenü einebnen.");  // ↳ Meldet die Ablehnung „Erst die Baufläche im Geländemenü einebnen.“, falls !Level(proposed)
         if(proposed.Kind=="pump"&&S.Sites.Any(x=>x.Outline=="pump"&&x.Id!=moving))return No("Eine Regenstation ist schon gebaut oder in Arbeit.");  // ↳ Meldet die Ablehnung „Eine Regenstation ist schon gebaut oder in Arbeit.“, falls proposed.Kind=="pump"&&S.Sites.Any(x=>x…
         var rest=S.Sites.Where(x=>x.Id!=moving).ToArray();  // ↳ Initialisiert rest mit ein Array aus S.Sites.Where(x=>x.Id!=moving)

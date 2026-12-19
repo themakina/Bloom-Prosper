@@ -222,6 +222,29 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.Pointer.Label=="Beete anlegen"&&!Ui.Locked("Beete anlegen")&&!V.Busy&&V.F.Tiles.Count==0&&V.F.Money==money,  // ↳ Kein Lernschritt darf den Bau selbst auslösen.
             "Freies Rechteck ohne automatische Buchung");  // ↳ Die Entscheidung bleibt bei der spielenden Person.
         GD.Print("OK PINSEL LERNWEG 3D · Kiesweg, ganz und teilweise gesperrt, Radierer, freie Inseln, Rechteck ohne Auftrag");  // ↳ Markiert die erfolgreich abgeschlossene Bedienprobe.
+        Hit("Lösen");yield return 0;Plot(2,0);yield return 0;yield return 0;  // ↳ Dasselbe Wegstück blockiert jetzt das gesamte Rechteck.
+        Must(Ui.Pointer.Label=="Lösen"&&Ui.Locked("Beete anlegen")&&Ui.TipFor("Beete anlegen").Contains("Belegt"),"Belegtes Rechteck nennt Grund und Rückweg");  // ↳ Der Zeiger darf nicht auf die gesperrte Bestätigung führen.
+        Hit("Lösen");yield return 0;Plot(0,0,2,0);yield return 0;yield return 0;  // ↳ Eine Hälfte bleibt nutzbar, die andere liegt auf dem Kiesweg.
+        Must(BedPreview is {Ready.Count:1,Skipped.Count:1}&&Ui.Pointer.Label=="Beete anlegen"&&Ui.Pointer.Caption.Contains("nur die freien"),"Rechteck bietet ausdrücklich die freie Teilmenge an");  // ↳ Ein Raster darf im Gegensatz zum Pinsel einzelne Beete auslassen.
+        Hit("Lösen");yield return 0;  // ↳ Die Teilmenge wird nicht beauftragt.
+        var meadow=V.BedSpot()??throw new InvalidOperationException("Eigene Wiese für die Rückkehr fehlt");  // ↳ Verwendet dieselbe Erreichbarkeitsprüfung wie der Lernweg.
+        foreach(string shape in new[]{"Rechteck","Pinsel"}){  // ↳ Führt beide Werkzeuge von der Nachbarparzelle zurück zum Hof.
+            Hit(shape);yield return 0;  // ↳ Behält das gewählte Werkzeug bis zum nächsten gültigen Entwurf.
+            World.Focus(new(13,0,1),20);World.Yaw=.62f;World.Camera(V,0,true);yield return 0;  // ↳ Blickt mit gedrehter Kamera auf die Grundstücksgrenze.
+            if(PaintBed){  // ↳ Ein Strich über die Grenze muss sich weiterhin ausbessern lassen.
+                SketchInput(new(11,0),new(14,0));yield return 0;yield return 0;  // ↳ Der erste Meter des zusammenhängenden Strichs gehört zum eigenen Hof.
+                Must(Ui.Pointer.Label=="Radierer"&&!Ui.HasAction("Zur Wiese")&&Draft!.Contains(new(11,0)),"Eigenen Teil des Grenzstrichs erhalten");  // ↳ Die Korrektur behält Vorrang vor dem vollständigen Lösen.
+                Hit("Lösen");yield return 0;  // ↳ Verwirft den Strich erst nach ausdrücklicher Auswahl.
+            }  // ↳ Ende der Probe an der Grundstücksgrenze.
+            Plot(14,0);yield return 0;yield return 0;  // ↳ Markiert nur fremden Boden.
+            Must(Ui.Pointer.Label=="Zur Wiese"&&Ui.PointerBounds.HasArea()&&Ui.Locked("Beete anlegen")&&Ui.TipFor("Beete anlegen").Contains("Wiese am Haus"),shape+" · Rückweg von fremdem Grund");  // ↳ Sperrgrund und nächster Klick müssen zusammenpassen.
+            Must(Ui.Click(Ui.PointerBounds.GetCenter()),"Zur eigenen Wiese über den Lernweg");World.Camera(V,0,true);yield return 0;yield return 0;  // ↳ Folgt der markierten Schaltfläche zur geprüften Alternative.
+            Must(Draft==null&&!Eraser&&Ui.Pointer.Kind==Hud.AimKind.Meadow&&Ui.Pointer.Spot==meadow&&Ui.PointerBounds.HasArea()&&!Ui.PointerHidden,shape+" · eigene Wiese sichtbar");  // ↳ Erst jetzt darf das neue Ziel in der Welt erscheinen.
+            Tap(Ui.PointerBounds.GetCenter());yield return 0;yield return 0;  // ↳ Klickt tatsächlich auf das vorgeschlagene Feld.
+            Must(BedPreview is {Ready.Count:1,Skipped.Count:0}&&Ui.Pointer.Label=="Beete anlegen"&&!V.Busy&&V.F.Tiles.Count==0&&V.F.Money==money,shape+" · freier Neuentwurf ohne Buchung");  // ↳ Kamera und Vorschlag allein dürfen keine Arbeit auslösen.
+            Hit("Lösen");yield return 0;  // ↳ Beendet jeden Durchlauf mit leerer Zeichnung.
+        }  // ↳ Ende der beiden Rückwege.
+        GD.Print("OK EIGENE WIESE 3D · Randstrich erhalten, gesperrtes und gemischtes Rechteck, Pinsel und Raster mit gedrehter Kamera zurück zum freien Platz");  // ↳ Bestätigt die geprüften Korrekturen und die Rückkehr ohne Auftrag.
     }  // ↳ Ende von BrushGuideChecks.
 
     // Dritter Abschnitt: Der Hof läuft. Die Zeile nennt, was heute ansteht. Ihr Knopf wählt das Werkzeug oder öffnet das Fenster, mehr nicht.
