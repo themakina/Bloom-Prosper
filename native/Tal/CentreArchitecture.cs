@@ -54,7 +54,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
     }  // ↳ Ende von Builder
     // One static shell, an independent cutaway and a single batched aisle structure.
     internal static ArrayMesh CentreMesh(string part,MarketHall hall){  // ↳ Definiert CentreMesh mit Rückgabetyp ArrayMesh
-        var id=(part,hall.LimitZ);  // ↳ Initialisiert id mit (part,hall.LimitZ)
+        var id=(part=="base"?$"base/{hall.Shift}":part,hall.LimitZ);  // ↳ Nur der Boden enthält den vom Standort abhängigen Anschluss an die Dorfstraße.
         if(installations.TryGetValue(id,out var shared))return shared;  // ↳ Liefert shared, falls installations.TryGetValue(id,out var…
         var b=new Builder();  // ↳ Initialisiert b mit ein neues Objekt vom Typ Builder
         switch(part){  // ↳ Wählt den Fall für part
@@ -103,11 +103,20 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             Box(52.5f,.346f,hall.LimitZ+.04f,17.88f,.692f,.13f,fir,Coat.Iron);  // ↳ Ruft Box auf
             Box(50,-.08f,0,28,.164f,28,new("666f72"),Coat.Asphalt);  // ↳ Ruft Box auf
             Box(52.5f,-.044f,0,18.89f,.11f,24.5f,new("b4aea1"),Coat.HallFloor);  // ↳ Ruft Box auf
-            for(int i=0;i<5;i++){  // ↳ Wiederholt den Schritt, solange i<5
-                float z=-11.6f+i*2.52f;  // ↳ Initialisiert z mit -11.6f+i*2.52f
-                Box(39,.012f,z,4.76f,.012f,.081f,paper,Coat.Iron);  // ↳ Ruft Box auf
-                if(i!=4)Box(37,.091f,z+1.24f,.2f,.17f,1.64f,concrete,Coat.Mineral);  // ↳ Ruft Box auf, falls i!=4
-            }  // ↳ Ende von Zählschleife
+            float village=2-hall.Shift;  // ↳ Die Dorfstraße trifft die äußere Kante weiterhin auf den beiden ursprünglichen Metern.
+            Color paving=new("a79f8b");  // ↳ Helles Pflaster hebt den begehbaren Zugang vom Asphalt ab.
+            if(hall.Shift==0)Box(39.5f,.007f,2,7,.01f,2,paving,Coat.Flagstone);  // ↳ Auf der bisherigen Achse führt der Weg gerade zur Schiebetür.
+            else{  // ↳ Die Zufahrt überbrückt den seitlichen Abstand der neuen Marktlage.
+                Box(37.5f,.007f,village,3,.01f,2,paving,Coat.Flagstone);  // ↳ Beginnt an der offenen Dorfgrenze und reicht bis zur ersten Kurve.
+                Box(38,.007f,(village+2)*.5f,2,.01f,Math.Abs(hall.Shift)-2,paving,Coat.Flagstone);  // ↳ Führt ausschließlich über die begehbaren Spuren 37 und 38.
+                Box(40,.007f,2,6,.01f,2,paving,Coat.Flagstone);  // ↳ Schließt an den markierten Übergang vor der Tür an.
+            }  // ↳ Ende des Anschlusses
+            for(int i=0;i<5;i++){  // ↳ Passt die Parkplatzmarkierungen an die tatsächliche Zuwegung an.
+                float z=-11.6f+i*2.52f;  // ↳ Bewahrt die ursprünglichen Parkabstände.
+                bool crossing=village<2&&z>=village-1;  // ↳ Vermeidet quer über den neuen Zugang laufende Parklinien.
+                Box(crossing?40.24f:39,.012f,z,crossing?2.28f:4.76f,.012f,.081f,paper,Coat.Iron);  // ↳ Die kürzere Linie endet vor dem Gehweg.
+                if(i!=4&&Math.Abs(z+1.24f-village)>1.9f)Box(36.43f,.091f,z+1.24f,.2f,.17f,1.64f,concrete,Coat.Mineral);  // ↳ Setzt Radstopper ausschließlich auf den gesperrten Rand und außerhalb der Einfahrt.
+            }  // ↳ Ende der Stellplätze
             for(int i=0;i<8;i++){  // ↳ Wiederholt den Schritt, solange i<8
                 Box(40+i*.33f,.012f,2,.17f,.011f,2.1f,paper,Coat.Mineral);  // ↳ Ruft Box auf
                 Box(41.8f,.014f,6.83f+i*.65f,.7f,.016f,.105f,saffron,Coat.Iron);  // ↳ Ruft Box auf
@@ -139,7 +148,13 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             Box(45.52f,.94f,4.387f,.45f,.044f,.37f,new("399889"),Coat.Glass);  // ↳ Ruft Box auf
             Box(45.28f,1.07f,4.6f,.054f,.32f,.058f,graphite,Coat.Iron);  // ↳ Ruft Box auf
             Box(45.28f,1.28f,4.6f,.1f,.29f,.42f,graphite,Coat.Iron);  // ↳ Ruft Box auf
-            Box(45.341f,1.29f,4.6f,.03f,.23f,.362f,new("a6dbb8"),Coat.Iron);  // ↳ Ruft Box auf
+            Box(45.341f,1.29f,4.6f,.03f,.23f,.362f,new("142e34"),Coat.Iron);  // ↳ Dunkler Bildschirm für die wechselnde Kassenanzeige
+            Box(45.846f,.946f,4.41f,.186f,.05f,.24f,graphite,Coat.Iron);  // ↳ Kartenleser auf der freien Kante neben dem Scanner
+            Box(45.804f,.975f,4.41f,.078f,.008f,.196f,new("83c9bb"),Coat.Glass);  // ↳ Kleines Lesefeld auf der eingelassenen Konsole
+            for(int i=0;i<3;i++)Box(45.895f,.975f,4.348f+i*.062f,.05f,.008f,.044f,i==2?fir:paper,Coat.Iron);  // ↳ Tasten zur Kundenseite
+            Box(45.22f,.997f,4.183f,.236f,.152f,.257f,graphite,Coat.Iron);  // ↳ Drucker neben dem Bildschirmfuß
+            Box(45.216f,1.075f,4.183f,.036f,.009f,.183f,new("142e34"),Coat.Iron);  // ↳ Ausgabeschlitz auf der Oberseite
+            Box(45.216f,1.124f,4.183f,.004f,.095f,.125f,paper,Coat.Linen);  // ↳ Freies Papier der Bonrolle bleibt innerhalb des Tresens
             for(int i=0;i<5;i++)Box(46.43f,.03f,4.5f+i*.47f,.49f,.011f,.09f,saffron,Coat.Iron);  // ↳ Wiederholt den Schritt, solange i<5
             // Covered pickup lane and the warehouse's stock racks.
             for(int i=0;i<4;i++){  // ↳ Wiederholt den Schritt, solange i<4

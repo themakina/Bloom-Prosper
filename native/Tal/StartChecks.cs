@@ -111,10 +111,41 @@ public partial class Main  // ↳ Definiert die Klasse Main
 
     // Der Qualitätsmaßstab: Ein neuer Spieler erreicht ohne Anleitung von außen den ersten Verkauf.
     // Die Probe klickt im geführten Teil ausschließlich, was das Spiel selbst markiert.
+    IEnumerable<int> WorldSeedChecks(){  // ↳ Echte Weltanlage außerhalb der übrigen Testspielstände
+        phase="Welt-Seed";  // ↳ Fehler im Eingabeweg ausweisen
+        Must(SeedInput.Read("000263") is {Number:263,Error:null}&&SeedInput.Read("0") is {Number:0,Error:null}&&  // ↳ Führende Nullen und Untergrenze beibehalten
+            SeedInput.Read("4294967295") is {Number:uint.MaxValue,Error:null},"Zahlenschlüssel einschließlich Obergrenze");  // ↳ Alle 32 Bit bleiben verwendbar
+        Must(SeedInput.Read(" Frühlingswiese ") is {Number:1683439629,Error:null}&&  // ↳ Unabhängiger Vergleichswert des zusammengesetzten Umlauts
+            SeedInput.Read("FrühlingswiesE").Number==3443249600,"Großschreibung bleibt unterscheidbar");  // ↳ Keine sprachabhängige Umwandlung
+        var primary=Store;int slot=Slot;  // ↳ Vorherige Testplätze für die nächsten Proben bewahren
+        Store=new(System.IO.Path.Combine(QaDir,"weltseed",Guid.NewGuid().ToString("N")));  // ↳ Auch bei einer Wiederholung nur eigene neue Plätze verwenden
+        try{  // ↳ Die Auswahl auch bei einem vorzeitigen Testende zurückstellen
+            Slot=1;LoadWorld(Valley.Create(263));Must(Save(false),"Ausgangshof sichern");  // ↳ Einen bestehenden Hof als Gegenprobe behalten
+            Store.Create(3,Valley.Create(734));Open("profiles");yield return 0;yield return 0;  // ↳ Den mittleren Speicherplatz frei lassen
+            Hit("Neues Spiel");yield return 0;Hit("Bauer");yield return 0;  // ↳ Dieselbe Auswahl wie im Spiel benutzen
+            Field.Text="Lenn";  // ↳ Die Namenswahl soll beim Würfeln bestehen bleiben
+            foreach(string invalid in new[]{"   ","4294967296","123456789012345","-1",new string('a',129)}){  // ↳ Auch eine unbemerkt gekürzte Eingabe würde den Test verletzen
+                Seed.Text=invalid;yield return 0;  // ↳ Vorschau und Schaltfläche neu zeichnen
+                Must(Ui.Locked("Spiel starten")&&!Store.Exists(2)&&Slot==1&&V.S.Seed==263,"Ungültiger Schlüssel gesperrt");  // ↳ Kein Platzwechsel vor der Bestätigung
+            }  // ↳ Ende der ungültigen Eingaben
+            Hit("Neu würfeln");yield return 0;  // ↳ Frische Zufallszahl nur vorschlagen
+            Must(uint.TryParse(Seed.Text,out _)&&Field.Text=="Lenn"&&Male&&PendingSlot==2&&!Store.Exists(2),"Zufall bewahrt Profil und Ziel");  // ↳ Keine vorzeitige Weltanlage
+            Seed.Text="Fru\u0308hlingswiese";yield return 0;  // ↳ Getrenntes Trema über das echte Eingabefeld
+            Must(Ui.HasAction("Spiel starten")&&Ui.WorldSeedPreview=="Zum Nachspielen · 1683439629","Textschlüssel vor Freigabe");  // ↳ Numerische Vorschau auf Gleichheit prüfen
+            Hit("Spiel starten");yield return 0;  // ↳ Erst dieser Klick darf den neuen Platz belegen
+            var saved=Store.Load(2);var replay=Valley.NewFarm(1683439629,"Lenn",true);  // ↳ Numerischer Schlüssel ohne Eingabetext
+            Must(Slot==2&&V.S.Seed==1683439629&&saved.S.Seed==V.S.Seed&&saved.S.Male&&saved.Player.Name=="Lenn"&&  // ↳ Schlüssel und Figur müssen auch nach dem Laden erhalten bleiben
+                Store.Load(1).S.Seed==263&&Store.Load(3).S.Seed==734&&saved.S.VillageEdition==2&&  // ↳ Bestehende Spielstände und neue Dorfversion unterscheiden
+                saved.Hall.Shift==replay.Hall.Shift&&saved.S.Sites.Select(s=>s.At).SequenceEqual(replay.S.Sites.Select(s=>s.At)),"Zahl wiederholt die gespeicherte Welt");  // ↳ Tatsächliche Bebauung statt nur den Schlüssel vergleichen
+            GD.Print("OK WELTSEED · Frühlingswiese → 1683439629 · NFC, Zahlengrenzen, Sperren, Würfeln, Platz 2, Laden und numerische Wiederholung");  // ↳ Nachweis der vollständigen Eingabefolge
+        }finally{Store=primary;Slot=slot;}  // ↳ Keine fremden Teststände bearbeiten
+    }  // ↳ Ende der Weltanlageprobe
+
     IEnumerable<int> StartChecks(){  // ↳ Definiert StartChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im isolierten Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
         foreach(int frame in MeadowFocusChecks())yield return frame;  // ↳ Prüft die Fokuswechsel vor der unabhängigen Lernwegprobe.
         if(OS.GetCmdlineUserArgs().Contains("--tal-fokus"))yield break;  // ↳ Der gesonderte Grafiklauf misst nur die betroffenen Ansichten.
+        foreach(var frame in WorldSeedChecks())yield return frame;  // ↳ Weltanlage vor dem eigentlichen Hofeinstieg prüfen
         foreach(var frame in BrushGuideChecks())yield return frame;  // ↳ Prüft die Korrektur eines Pinselentwurfs auf einem eigenen Hof.
         phase="Einstieg";  // ↳ Setzt phase auf "Einstieg"
         LoadWorld(Valley.Create(263));Open("");yield return 0;yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf

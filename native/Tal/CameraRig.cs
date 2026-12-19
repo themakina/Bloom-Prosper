@@ -152,9 +152,9 @@ public partial class WorldView  // ↳ Definiert die Klasse WorldView
             if(Someone(v,actor) is {} followed)Target=Person.Drawn(v,followed);  // ↳ Setzt Target auf Person.Drawn(v,followed), falls Someone(v,actor) is {} followed
             else Follow=false;  // ↳ Führt den Alternativzweig aus
         }  // ↳ Ende von Bedingung tracked is int actor
-        int turn=v.Hall.Turn,limit=v.Hall.LimitZ;  // ↳ Legt turn, limit vom Typ int an
-        Target.X=Math.Clamp(Target.X,turn==2?-63:turn==3?limit:-35,turn==0?63:turn==1?-limit:35);  // ↳ Setzt Target.X auf den begrenzten Wert aus (Target.X,turn==2?-63:turn==3?limit:-35…
-        Target.Z=Math.Clamp(Target.Z,turn==3?-63:turn==0?limit:-35,turn==1?63:turn==2?-limit:35);Target.Y=Rise(Target.X,Target.Z);  // ↳ Setzt Target.Z auf den begrenzten Wert aus (Target.Z,turn==3?-63:turn==0?limit:-35…
+        int turn=v.Hall.Turn,limit=v.Hall.LimitZ+v.Hall.Shift,end=54+v.Hall.Shift;  // ↳ Legt turn, limit vom Typ int an
+        Target.X=Math.Clamp(Target.X,turn switch{2=>-73,3=>limit,1=>-end,_=>-35},turn switch{0=>73,1=>-limit,3=>end,_=>35});  // ↳ Hallenlänge und neue Wohnstraßen mit dem Weltstart drehen.
+        Target.Z=Math.Clamp(Target.Z,turn switch{3=>-73,0=>limit,2=>-end,_=>-35},turn switch{1=>73,2=>-limit,0=>end,_=>35});Target.Y=Rise(Target.X,Target.Z);  // ↳ Auch die äußersten Wohnplätze bleiben mit der Kamera erreichbar.
         Pitch=Math.Clamp(Pitch,.19f,1.53f);Distance=Math.Clamp(Distance,NearOrbit,FarOrbit);  // ↳ Setzt Pitch auf den begrenzten Wert aus (Pitch,.19f,1.53f)
         Ease(dt,instant);  // ↳ Ruft Ease auf
         float height=facadeHeight;  // ↳ Initialisiert height mit facadeHeight

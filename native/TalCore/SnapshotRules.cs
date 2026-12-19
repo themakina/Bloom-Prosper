@@ -17,8 +17,9 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         var f = s.Farm;  // ↳ Initialisiert f mit s.Farm
         Require(s.People.All(p => p.Road.Count <= Cell.Count), "Weglänge");  // ↳ Prüft „Weglänge“
         Require(f.Day is >= 1 and < 10_000_000, "Spieltag");  // ↳ Prüft „Spieltag“
-        Require(s.VillageEdition is 0 or 1,"Unbekannter Ortsgrundriss");  // ↳ Prüft „Unbekannter Ortsgrundriss“
+        Require(s.VillageEdition is 0 or 1 or 2,"Unbekannter Ortsgrundriss");  // ↳ Unterstützt die beiden bisherigen Dorfpläne und die variablen Marktstandorte.
         var original = Valley.Populate(s.Seed, s.Name, s.Male, s.VillageEdition,s.Fishery!.Lake&&s.Fishery.LaterLake==0);  // ↳ Initialisiert original mit Valley.Populate(s.Seed, s.Name, s.Male, s…
+        Require(s.MarketShift==original.S.MarketShift,"Fachmarktstandort passt nicht zum Ortsgrundriss");  // ↳ Prüft die Lage anhand der Welt, auch bei fehlendem Versatz oder nachträglichen Angaben in älteren Höfen.
         Site? extra=null;  // ↳ Initialisiert extra mit null
         if(s.Fishery.LaterLake!=0){  // ↳ Führt den Zweig aus, wenn s.Fishery.LaterLake!=0
             Require(s.Fishery.Lake&&s.Fishery.LaterLake>=original.F.Next,"Dorfsee-ID");  // ↳ Prüft „Dorfsee-ID“
@@ -154,6 +155,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         Require(Financing.Valid(s),"Hofkasse, Ratenplan oder Gegenbuchung");  // ↳ Prüft „Hofkasse, Ratenplan oder Gegenbuchung“
         Require(CropCover.Valid(s),"Ernteversicherung, Beitrag oder Erstattung");  // ↳ Prüft „Ernteversicherung, Beitrag oder Erstattung“
         Require(HouseholdBook.Valid(s),"Haushaltsbuch");  // ↳ Prüft „Haushaltsbuch“
+        Require(Valley.ValidSettlement(s),"Wohnviertel, Baugrenze oder Tagesfolge");  // ↳ Prüft die Entwicklung erst nach den zugehörigen Haushaltszahlungen.
         Require(Chronicle.Valid(s),"Hofchronik, Auszeichnungen oder Stammkunden");  // ↳ Prüft „Hofchronik, Auszeichnungen oder Stammkunden“
         Require(RuleBook.Valid(s),"Betriebsregeln oder ihr Verlauf");  // ↳ Prüft „Betriebsregeln oder ihr Verlauf“
         Require(Valley.ValidCostBook(s),"Betriebsrechnung");  // ↳ Prüft „Betriebsrechnung“

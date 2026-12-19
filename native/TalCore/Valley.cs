@@ -95,6 +95,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public SupplyDeal? Deal;  // ↳ Legt Deal vom Typ SupplyDeal? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public CropCover? Cover;  // ↳ Legt Cover vom Typ CropCover? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public HouseholdBook? Budgets;  // ↳ Legt Budgets vom Typ HouseholdBook? an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public SettlementBook? Settlement;  // ↳ Bewahrt Baugrenze und belegte Einzüge ohne zusätzliche Handelshaushalte.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public InspectionBook? Inspections;  // ↳ Legt Inspections vom Typ InspectionBook? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Guidance? Guide;  // ↳ Legt Guide vom Typ Guidance? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public IntelligenceBook? Intelligence;  // ↳ Legt Intelligence vom Typ IntelligenceBook? an
@@ -106,6 +107,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     public int Version=2;  // ↳ Initialisiert Version mit 2
     public uint Seed;  // ↳ Legt Seed vom Typ uint an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int VillageEdition;  // ↳ Legt VillageEdition vom Typ int an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? MarketShift;  // ↳ Alte Ortspläne enthalten keinen Versatz, neue speichern auch die Mittellage ausdrücklich.
     public string Name="Mila",Village="";  // ↳ Legt Name, Village vom Typ string an
     public bool Male,Lights=true;  // ↳ Legt Male, Lights vom Typ bool an
     public Farm Farm=new();  // ↳ Initialisiert Farm mit eine neue Instanz mit ()
@@ -170,6 +172,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public string Owner(int who)=>who switch{0=>S.Name, -1=>"Zu verkaufen", 1=>"Gemeinde "+S.Village,_=>Buyers.First(a=>a.Id==who).Name};  // ↳ Owner liefert den passenden Fall für who
     public static double Range(Site a,Site b)=>Math.Sqrt(Math.Pow(a.X-b.X,2)+Math.Pow(a.Z-b.Z,2));  // ↳ Range liefert Math.Sqrt(Math.Pow(a.X-b.X,2)+Math.Pow(a…
     public static Valley Create(uint seed,string name="Mila",bool male=false)=>Populate(seed,name,male,1,true);  // ↳ Create liefert Populate(seed,name,male,1,true)
+    public static Valley NewFarm(uint seed,string name="Mila",bool male=false)=>Populate(seed,name,male,2,true);  // ↳ Neue Höfe erhalten einen von fünf Fachmarktstandorten entlang der Dorfseite.
     static uint VillageDraw(uint rng)=>unchecked(rng*1664525u+1013904223u);  // ↳ VillageDraw liefert unchecked(rng*1664525u+1013904223u)
     public static int VillageTurn(uint seed)=>(int)(VillageDraw(VillageDraw(seed))>>30);  // ↳ VillageTurn liefert (int)(VillageDraw(VillageDraw(seed))>>30)
     internal static Valley Populate(uint seed,string name,bool male,int edition,bool lake=false){  // ↳ Definiert Populate mit Rückgabetyp Valley
@@ -223,7 +226,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Bedingung lake
         Grove(s,Draw);  // ↳ Ruft Grove auf
         s.VillageEdition=edition;  // ↳ Setzt s.VillageEdition auf edition
-        if(edition==1)Square(s,Rotate,turn);  // ↳ Ruft Square auf, falls edition==1
+        if(edition is 1 or 2)Square(s,Rotate,turn);  // ↳ Der Dorfplatz, sämtliche Türen und die bestehenden Kennungen bleiben unverändert.
+        if(edition==2)s.MarketShift=4*((int)(Mix(seed,477)%5)-2);  // ↳ Bestimmt die Lage unabhängig von den Zufallsfolgen für Hof, Handel und Bäume.
         s.Books=OpenBooks(s);  // ↳ Setzt s.Books auf OpenBooks(s)
         return new(s);  // ↳ Liefert eine neue Instanz mit (s)
     }  // ↳ Ende von Populate
@@ -236,7 +240,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         foreach(var site in s.Sites)if(site.Form!=null&&s.Farm.Find(site.Id) is {} bed)bed.SquareMetres=site.Area;  // ↳ Verarbeitet jedes site aus s.Sites
         Game = new(s.Farm, s.Seed, Content) { RainStoredInSoil = true, RaisedBed = t=>By(t.Id)?.Raised==true,  // ↳ Setzt Game auf eine neue Instanz mit (s.Farm, s.Seed, Content)
             Deliveries = this, Conditions = Response, Scarcity = Scarcity, Daybreak = DryDawn };  // ↳ Setzt Deliveries auf this
-        Hall=new(Market.Dir);  // ↳ Setzt Hall auf eine neue Instanz mit (Market.Dir)
+        Hall=new(Market.Dir,s.MarketShift??0);  // ↳ Rekonstruiert den Fachmarkt vor dem Wegenetz, bei alten Höfen in der ursprünglichen Mittellage.
         Map = MapFor(S.Sites);  // ↳ Setzt Map auf MapFor(S.Sites)
         confirmedDeal=DealState();  // ↳ Bindet beim Laden auch die Beträge und den Fortschritt alter Verträge.
         issuedRequest=CurrentTerms();  // ↳ Bindet den Hof an die beim Laden geprüfte Anfrage ohne Änderungen am Speicherformat.

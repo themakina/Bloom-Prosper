@@ -290,6 +290,7 @@ public partial class Hud:Control  // ↳ Definiert die Klasse Hud mit Control
             case "find":Finder();break;  // ↳ Behandelt den Wert "find"
             case "jobs":WorkPlan();break;  // ↳ Behandelt den Wert "jobs"
             case "retreat":SeatPanel();break;  // ↳ Behandelt den Wert "retreat"
+            case "settlement":SettlementPanel();break;  // ↳ Verbindet Kartenansicht und Wachstumsplanung.
             case "morning":MorningPanel();break;  // ↳ Behandelt den Wert "morning"
             case "route":GardenRoute();break;  // ↳ Behandelt den Wert "route"
             case "inbox":Inbox();break;  // ↳ Behandelt den Wert "inbox"

@@ -141,7 +141,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         var layer=new CanvasLayer();AddChild(layer);  // ↳ Initialisiert layer mit ein neues Objekt vom Typ CanvasLayer
         Ui=new(){App=this,MouseFilter=Control.MouseFilterEnum.Ignore};layer.AddChild(Ui);  // ↳ Setzt Ui auf eine neue Instanz mit ()
         Ui.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);InitDesk();  // ↳ Ruft Ui.SetAnchorsAndOffsetsPreset auf
-        Field=InputBox(628,350,343,22);Seed=InputBox(628,451,343,10);  // ↳ Setzt Field auf InputBox(628,350,343,22)
+        Field=InputBox(628,350,343,22);Seed=InputBox(628,451,343,0);  // ↳ Nur beim Welt-Seed die vollständige Eingabe statt eines abgeschnittenen Zahlenanfangs prüfen
         if(Testing){  // ↳ Führt den Zweig aus, wenn Testing
             LoadWorld(Valley.Create(263));  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
             return;  // ↳ Beendet den Aufruf
@@ -158,9 +158,9 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(!Store.Exists(Slot))Slot=Enumerable.Range(1,3).FirstOrDefault(Store.Exists,Slot);  // ↳ Setzt Slot auf den ersten Treffer oder den Standardwert aus Enumerable.Range(1,3), falls !Store.Exists(Slot)
         if(Store.Exists(Slot)){  // ↳ Führt den Zweig aus, wenn Store.Exists(Slot)
             try{LoadWorld(Store.Load(Slot));Tell(Store.Recovered?"Sicherung wiederhergestellt.":"Willkommen zurück, "+V.S.Name+"!");}  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
-            catch(Exception){LoadWorld(Valley.Create(RandomSeed()));loaded=false;Open("profiles");Tell("Spielstand beschädigt. Bitte einen anderen Platz wählen.");}  // ↳ Behandelt Exception
+            catch(Exception){LoadWorld(Valley.NewFarm(RandomSeed()));loaded=false;Open("profiles");Tell("Spielstand beschädigt. Bitte einen anderen Platz wählen.");}  // ↳ Behandelt Exception
         }else{  // ↳ Ende von Bedingung Store.Exists(Slot)
-            LoadWorld(Valley.Create(RandomSeed()));  // ↳ Ruft LoadWorld auf
+            LoadWorld(Valley.NewFarm(RandomSeed()));  // ↳ Ruft LoadWorld auf
             try { Store.Create(Slot,V);Preferences(); }  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
             catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException)  // ↳ Behandelt Exception
             { loaded=false;Open("profiles");Tell("Startplatz gerade nicht verfügbar. "+e.Message); }  // ↳ Beginn von Fehlerbehandlung
@@ -193,10 +193,11 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
     internal void ConfirmPerson(){  // ↳ Definiert die Aktion ConfirmPerson
         string name=Valley.Clean(Field.Text);  // ↳ Initialisiert name mit Valley.Clean(Field.Text)
         if(Creating){  // ↳ Führt den Zweig aus, wenn Creating
-            if(!uint.TryParse(Seed.Text,out uint number)){Tell("Seed als Zahl von 0 bis 4294967295 eingeben.");return;}  // ↳ Führt den Zweig aus, wenn !uint.TryParse(Seed.Text,out uint number…
+            var key=SeedInput.Read(Seed.Text);  // ↳ Auch bei einem Klick unmittelbar nach dem Tippen den aktuellen Wert prüfen
+            if(key.Error is {} problem){Tell(problem);return;}  // ↳ Vor dem Speichern beide Spielstände unverändert lassen
             if(Store.Exists(PendingSlot)){Tell("Dieser Platz ist belegt.");return;}  // ↳ Führt den Zweig aus, wenn Store.Exists(PendingSlot)
             if(loaded&&!Save(false))return;  // ↳ Beendet den Aufruf, falls loaded&&!Save(false)
-            var next=Valley.Create(number,name,Male);  // ↳ Initialisiert next mit Valley.Create(number,name,Male)
+            var next=Valley.NewFarm(key.Number,name,Male);  // ↳ Neue Welt aus dem angezeigten Zahlenschlüssel mit der gewählten Figur aufbauen
             try { Store.Create(PendingSlot,next); }  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
             catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException)  // ↳ Behandelt Exception
             { Tell("Neuer Hof konnte nicht gespeichert werden. "+e.Message);return; }  // ↳ Beginn von Fehlerbehandlung

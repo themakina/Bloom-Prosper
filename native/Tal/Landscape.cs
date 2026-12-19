@@ -42,7 +42,10 @@ public partial class Landscape : Node3D  // ↳ Definiert die Klasse Landscape m
     // The approach is level. Ease the generated hills back in outside the public parcel.
     static float LotMargin(float x,float z,uint seed){  // ↳ Definiert LotMargin mit Rückgabetyp float
         (float u,float v)=Valley.VillageTurn(seed) switch{1=>(z,-x),2=>(-x,-z),3=>(-z,x),_=>(x,z)};  // ↳ Setzt (float u,float v) auf den passenden Fall für Valley.VillageTurn(seed)
-        return Min(Max(Abs(u-50)-14,Abs(v)-14),Max(Abs(u-52.5f)-9.5f,Max(MarketHall.DistrictLimit-v,v+12)));  // ↳ Liefert Min(Max(Abs(u-50)-14,Abs(v)-14),Max(Abs…
+        const float reach=8;  // ↳ Die fünf zulässigen Lagen liegen höchstens acht Meter neben der ursprünglichen Achse.
+        float hall=Min(Max(Abs(u-50)-14,Abs(v)-14-reach),Max(Abs(u-52.5f)-9.5f,Max(MarketHall.DistrictLimit-v,v+12)-reach));  // ↳ Reserviert die gemeinsame Ebene für Parkplatz und Außenverkauf auch beim Laden eines älteren Hofs.
+        float street=Max(Max(36-u,u-76),Max(14-v,v-56)-reach);  // ↳ Hält alle Wohnlagen bis zur äußeren Geländeprobe frei und den landschaftlichen Zwischenspeicher unabhängig vom Spielstand.
+        return Min(hall,street);  // ↳ Derselbe Abstand hält Felsen, Gebüsch und Wald aus den künftigen Gärten fern.
     }  // ↳ Ende von LotMargin
     public static float Height(float x, float z, uint seed)  // ↳ Definiert Height mit Rückgabetyp float
     {  // ↳ Beginn von Height

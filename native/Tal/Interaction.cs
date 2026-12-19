@@ -267,6 +267,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             if(cursor>=0&&cursor<n){  // ↳ Führt den Zweig aus, wenn cursor>=0&&cursor<n
                 bool tab=flyout==""&&RoleAt(cursor)==FaceRole.Tab;  // ↳ Kartenmenü und normale Aktionen haben eine eigene Fokusfolge.
                 string panel=App.Panel;  // ↳ Ein anderes Fenster darf keine Auswahl übernehmen.
+                hitPoint=hits[cursor].rect.GetCenter();  // ↳ Tastaturaktionen verwenden die aktuelle Bedienfläche ohne einen früheren Mausklick.
                 Acknowledge(hits[cursor].rect);var id=hits[cursor].label;var run=hits[cursor].handler;ClearCursor();hits.Clear();  // ↳ Ruft Acknowledge mit hits[cursor].rect auf
                 run();  // ↳ Eine Aktion kann das Menü öffnen, schließen oder nur die Kartenliste wechseln.
                 if(tab&&panel==App.Panel)pendingTab=(panel,id);  // ↳ Der alte Trefferindex kann jetzt auf eine ganz andere Handlung zeigen.

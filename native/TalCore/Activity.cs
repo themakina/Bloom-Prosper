@@ -742,6 +742,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         string bank=CloseCredit();  // ↳ Initialisiert bank mit CloseCredit()
         var previousRequest=F.World.Open;  // ↳ Merkt sich, welche Anfrage vor dem Tageswechsel bereits offen war.
         var report=Game.Finish(false,ActiveBatches());  // ↳ Schließt den Tag ab und lässt den Dorfhandel neue Anfragen auswählen.
+        SettleNight(report.Day);  // ↳ Wertet den abgerechneten Tag für das Wohnviertel aus, bevor ältere Haushaltsbelege verfallen.
         if(F.World.Open!=previousRequest)issuedRequest=CurrentTerms();  // ↳ Bindet nur eine neu ausgestellte Anfrage und behält laufende Zusagen unverändert.
         if(midnight)F.Minutes=0;  // ↳ Setzt F.Minutes auf 0, falls midnight
         FlockNight(report);  // ↳ Ruft FlockNight mit report auf

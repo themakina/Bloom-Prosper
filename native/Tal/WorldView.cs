@@ -416,6 +416,7 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
     }  // ↳ Ende von Refresh
     internal int Impressions=>windMap.Impressions;  // ↳ Impressions liefert windMap.Impressions
     public void Display(Valley v,float dt,bool paused){  // ↳ Definiert die Aktion Display
+        ShowQuarter(v);  // ↳ Das erste Bild und ein Zuzug erweitern das Viertel, sonst bleibt die Geometrie unverändert.
         if(seen!=v.Revision)Refresh(v);  // ↳ Ruft Refresh mit v auf, falls seen!=v.Revision
         if(!paused){clock+=dt;GrowShoots();}  // ↳ Führt den Zweig aus, wenn !paused
         MoveHatch(v);  // ↳ Ruft MoveHatch mit v auf
@@ -436,7 +437,8 @@ public partial class WorldView : Node3D  // ↳ Definiert die Klasse WorldView m
         sparrows.Show(life.Quality,v.F.Season,v.F.Weather,colour,clock);  // ↳ Ruft sparrows.Show auf
         weather.Fly(paused?0:dt,v.F.Weather,v.F.Season,colour);  // ↳ Ruft weather.Fly auf
         Architecture.CottageDaylight(colour);  // ↳ Ruft Architecture.CottageDaylight mit colour auf
-        centre.ShowHall(v,Eye.Position,Look,colour,dt,people[0]);  // ↳ Ruft centre.ShowHall auf
+        bool walkers=ShowQuarterPeople(v,dt,paused);  // ↳ Fußgänger vor dem Eingang zusammen mit dem Viertel darstellen
+        centre.ShowHall(v,Eye.Position,Look,colour,dt,people[0],walkers,paused);  // ↳ Türsensor und Kassenanzeige auch ohne eigenen Wagen bedienen
         foreach(var (id,lights) in interiors)  // ↳ Setzt Display fort
             lights.Set(id==0?!v.Sleeping:v.WindowsLit(v.S.People[id]),colour,lightQuality);  // ↳ Ruft lights.Set auf
         foreach(var pool in v.Waters.Pools){  // ↳ Verarbeitet jedes pool aus v.Waters.Pools
