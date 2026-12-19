@@ -7,8 +7,8 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 | Merkmal | 1.2.0.0 | 1.3.0.0 |
 |---|---:|---:|
 | Roslyn-Einträge | 4231 | 7701 |
-| Eigene Unterfunktions-IDs | 168 | 630 |
-| Themen mit eigener Untergliederung | 59 | 86 |
+| Eigene Unterfunktions-IDs | 168 | 681 |
+| Themen mit eigener Untergliederung | 59 | 90 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
 **Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 652, neu 3580, nicht zugeordnet 3, verschoben und geändert 11, Überarbeitet 51. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.

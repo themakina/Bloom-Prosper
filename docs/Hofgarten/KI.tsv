@@ -753,3 +753,54 @@ BP-103.14	Regenschatten am Gebäude messen	climate	Bloom Atmosphere	Geplant	–
 BP-103.15	Bodentemperatur in Saattiefe prüfen	climate	Bloom Atmosphere	Geplant	–
 BP-103.16	Tauwetter durch Schneeräumen vorbereiten	climate	Bloom Atmosphere	Geplant	–
 BP-103.17	Lokale Vorhersagen gegen Messwerte prüfen	climate	Bloom Atmosphere	Geplant	–
+BP-014.03	Eingang, Bewegungsfläche und Ausweg im Haus prüfen	objects	Bloom Objects	Geplant	–
+BP-014.04	Beckentreppe und Rückweg vor dem Bau prüfen	objects	Bloom Objects	Geplant	–
+BP-017.07	Umbau und Rückbau an zwei Räumen nachvollziehen	objects	Bloom Objects	Geplant	–
+BP-018.07	Einzelne Möbelteile und Hausflächen färben	objects	Bloom Objects	Geplant	–
+BP-018.08	Farbtöne aufnehmen und gezielt übertragen	objects	Bloom Objects	Geplant	–
+BP-018.09	Gartenbank und Liege als Ruheplätze nutzen	objects	Bloom Objects	Geplant	–
+BP-018.10	Am Gartentisch Plätze für Gäste anbieten	objects	Bloom Objects	Geplant	–
+BP-018.11	Im Garten grillen	objects	Bloom Objects	Geplant	–
+BP-018.12	Schirm und Sonnensegel als Schattenspender einsetzen	objects	Bloom Objects	Geplant	–
+BP-018.13	Einen Rankbogen über dem Gartenweg bepflanzen	objects	Bloom Objects	Geplant	–
+BP-018.14	Pflanzregal und Blumenkasten bestücken	objects	Bloom Objects	Geplant	–
+BP-018.15	Gartenwege und Sitzgruppen beleuchten	objects	Bloom Objects	Geplant	–
+BP-018.16	Hausnummer und Hofschild lesbar anbringen	objects	Bloom Objects	Geplant	–
+BP-018.17	Saisonschmuck aufstellen und wiederverwenden	objects	Bloom Objects	Geplant	–
+BP-018.18	Rechteckiges Badebecken entwerfen	objects	Bloom Objects	Geplant	–
+BP-018.19	Freie Beckenformen und Abdeckung planen	objects	Bloom Objects	Geplant	–
+BP-021.25	Geschlossene Räume und gemeinsame Wände erkennen	engine	Bloom Engine	Geplant	–
+BP-021.26	Wände mit Türen und Fenstern umbauen	engine	Bloom Engine	Geplant	–
+BP-021.27	Boden, Tapete und Außenflächen getrennt gestalten	engine	Bloom Engine	Geplant	–
+BP-021.28	Möbel mit nutzbarer Vorderseite platzieren	engine	Bloom Engine	Geplant	–
+BP-021.29	Raumnutzung aus erreichbarer Einrichtung ableiten	engine	Bloom Engine	Geplant	–
+BP-021.30	Anbauten mit schrägen Wänden und Innenhof gestalten	engine	Bloom Engine	Geplant	–
+BP-021.31	Weitere Geschosse mit Treppe und Gaube erproben	engine	Bloom Engine	Geplant	–
+BP-044.17	Badebecken in Teilmengen befüllen	networks	Bloom Networks	Geplant	–
+BP-044.18	Betrieb und Wasserbilanz eines Badebeckens	networks	Bloom Networks	Geplant	–
+BP-047.12	Schwimmteich mit bepflanzter Regeneration	population	Bloom Population	Geplant	–
+BP-056.01	Im freigegebenen Becken baden	relations	Bloom Social	Geplant	–
+BP-056.02	Persönliche Vorlieben für die freie Zeit wählen	relations	Bloom Social	Geplant	–
+BP-056.03	Stimmung mit Anlass und verbleibender Dauer anzeigen	relations	Bloom Social	Geplant	–
+BP-056.04	Hunger, Durst und Müdigkeit bei der Freizeitplanung prüfen	relations	Bloom Social	Geplant	–
+BP-056.05	Eigene Wünsche für den Tag vormerken	relations	Bloom Social	Geplant	–
+BP-056.06	Ein Lebensziel über mehrere Hofjahre verfolgen	relations	Bloom Social	Geplant	–
+BP-056.07	Einen Lieblingsort im Garten festlegen	relations	Bloom Social	Geplant	–
+BP-058.01	Freundschaft aus gemeinsamen Erlebnissen entwickeln	households	Haushalte	Geplant	–
+BP-058.02	Zum privaten Gartenbesuch einladen	households	Haushalte	Geplant	–
+BP-058.03	Reservierte Plätze beim Eintreffen erneut prüfen	households	Haushalte	Geplant	–
+BP-058.04	Eine Mahlzeit mit einem Gast teilen	households	Haushalte	Geplant	–
+BP-058.05	Pflanzen aus eigenem Bestand tauschen	households	Haushalte	Geplant	–
+BP-058.06	Nachbarschaftshilfe für eine konkrete Arbeit vereinbaren	households	Haushalte	Geplant	–
+BP-058.07	Familien und Generationen im Dorf verfolgen	households	Haushalte	Geplant	–
+BP-058.08	Mitbewohner in einen gemeinsamen Haushalt aufnehmen	households	Haushalte	Geplant	–
+BP-058.09	Gemeinschaftskasse und Zuständigkeiten vereinbaren	households	Haushalte	Geplant	–
+BP-058.10	Beruf wechseln und bisherige Arbeit abschließen	households	Haushalte	Geplant	–
+BP-058.11	Alterung und freiwilligen Ruhestand begleiten	households	Haushalte	Geplant	–
+BP-059.01	Den Garten für Gäste öffnen	relations	Bloom Social	Geplant	–
+BP-059.02	Ein Ernteessen mit dem Hofvorrat planen	relations	Bloom Social	Geplant	–
+BP-059.03	Einen Gartenworkshop mit Material vorbereiten	relations	Bloom Social	Geplant	–
+BP-059.04	Gartenveranstaltungen bei Regen verlegen oder absagen	relations	Bloom Social	Geplant	–
+BP-083.06	Private Begegnungen begrenzt und ohne Modell erinnern	memory	Bloom Memory	Geplant	–
+BP-100.02	Innenwände für die Raumansicht absenken	interaction	Bedienung	Geplant	–
+BP-140.01	Wand oder rechteckigen Raum nach Maß ziehen	interaction	Bedienung	Geplant	–

@@ -19,6 +19,12 @@ Die [Teilfunktionen](docs/Hofgarten/Funktionen.psv) enthalten die offenen Abnahm
 
 Die [vier Ideen für neue Modellwege](docs/Entwicklung/KI-Pruefungen.md#welche-ideen-brauchen-noch-eine-entscheidung) bleiben Vorschläge. Eine vorhandene Modulzuordnung belegt keine Modellentscheidung. Persönliche Bedienproben und echte Hardwaremessungen bleiben gesonderte Abnahmen.
 
+### Wie kommen Haus und Hofleben dazu?
+
+Die [Planung für Haus und Hofleben](docs/Entwicklung/Hofleben.md) ergänzt die bestehenden Themen. Sie verschiebt keine der zehn priorisierten Proben. Innerhalb des Baupakets zuerst die vorhandene Terrasse samt Pause aus alten Höfen übernehmen. Danach zwei Stühle unabhängig gestalten, verschieben und benutzen. Die Folgepakete prüfen Wände, Räume und Möbel sowie Badebecken mit eigener Wasserbilanz. Private Besuche und Generationen bleiben freiwillige Vorschläge und setzen geklärte Zugänge, Haushaltsrechte und Bestandsübernahme voraus.
+
+Ultra+ darf auf leistungsfähigen Rechnern mehr Speicher und Rechenzeit für sichtbar bessere Darstellung nutzen. BP-101.04 und BP-117.06 prüfen die Bildzeiten und den Speicherverbrauch bei identischer Simulation. Das Geräteprofil für die lokale KI wird getrennt beurteilt.
+
 ## In welcher Reihenfolge wird der Hof weiterentwickelt?
 
 Zuerst werden die [teilweise spielbaren Funktionen](Anforderungsregister.html) in diesen Bereichen weitergeführt. Die Beispiele zeigen, woran sich die nächste Verbesserung im Spiel prüfen lässt.

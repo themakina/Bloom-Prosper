@@ -19,6 +19,10 @@ Die drei neuen Befehle geben Empfehlungen. Die [Bedienung](../../native/Tal/Plan
 
 Bei Erweiterungen zuerst die zulässigen Aktionen im [gemeinsamen Rahmen](../../native/TalCore/BloomFramework.cs) prüfen. Die [Modellanbindung](../../native/TalCore/ModelAdvice.cs) verarbeitet begrenzte Antworten. Die Fachbefehle prüfen die Ausführung erneut. [Gesprächsverlauf](../../native/TalCore/BloomMemory.cs) und Geräteeinstellungen bleiben getrennt.
 
+## Hofleben und private Entscheidungen
+
+Der [freiwillige Ausbau](Hofleben.md#menschen-haushalte-und-langfristige-ziele) schafft keine neuen Modellrechte. BP-080.01 prüft Wege und Pflichten vor einem Ausflug. BP-083.05 und BP-083.06 trennen Geschäftsvorgänge und private, zeitlich begrenzte Erinnerungen. Ein Rollenwechsel überträgt kein fremdes Wissen. Die klassische Entscheidung bleibt offline verfügbar. Vor einer wirkenden Aktion prüft der Spielkern die aktuelle Erlaubnis, den freien Platz und die Mittel erneut. Ein Gespräch allein löst weder Einladung noch Zahlung oder Eigentumswechsel aus.
+
 ## Acht Bereiche mit eigenen Entscheidungen
 
 Seit 1.0.0.0. Jeder der acht Bereiche hat eine eigene Entscheidung, die das Spiel verändert. Überall gilt derselbe Ablauf: Der Kern stellt die erlaubten Alternativen zusammen und wählt selbst eine davon. Ein lokales Sprachmodell darf diese Wahl nur durch eine andere erlaubte Alternative ersetzen. Gebucht wird ausschließlich über den Fachbefehl des Kerns, der Besitz, Zeit, Vorrat und den aktuellen Zustand erneut prüft. Ohne Modell, bei Überlast, Zeitlimit oder ungültiger Antwort bleibt der Vorschlag des Kerns stehen.
