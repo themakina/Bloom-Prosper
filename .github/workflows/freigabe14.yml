@@ -7,7 +7,7 @@ permissions:
 concurrency: windows-freigabe-14
 env:
   TAG: release-1.4.0.0
-  STAND: 'adb3f42a0691645de20208b59bbe48887ff5ef2029fdc188889eebe9ed828452'
+  STAND: 'afb617fa833ce075ece8c620b7015622699cc54cdb54c4bb2343ce214926aba2'
 jobs:
   paket:
     if: github.repository == 'themakina/Bloom-Prosper'
