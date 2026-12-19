@@ -531,21 +531,24 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(!double.IsFinite(seconds)||seconds<0||seconds>3600)throw new ArgumentOutOfRangeException(nameof(seconds));  // ↳ Lehnt die Eingabe mit ArgumentOutOfRangeException ab, falls !double.IsFinite(seconds…
         if(FarmClosed)return;  // ↳ Beendet den Aufruf, falls FarmClosed
         ReviewChanges();  // ↳ Ruft ReviewChanges auf
+        Span<double> atStop=stackalloc double[S.People.Count];  // ↳ Merkt je Person nur für diesen Aufruf die Zeit am erreichten Ziel.
         while(seconds>1e-8){  // ↳ Wiederholt den Block, solange seconds>1e-8
             bool asleep=Sleeping;  // ↳ Initialisiert asleep mit Sleeping
             double remaining=Resting?Remaining:double.PositiveInfinity;  // ↳ Initialisiert remaining mit je nach Resting entweder Remaining oder double.PositiveIn…
             double dt=Math.Min(Math.Min(asleep?.25:AwakeStep,seconds),Math.Min(1440-F.Minutes,remaining)/ClockRate);  // ↳ Initialisiert dt mit den kleineren Wert aus (Math.Min(asleep?.25:AwakeStep,seconds)…
+            if(S.Retail!=null)dt=BeforeVillageShopping(dt);  // ↳ Beginnt ein geplanter Einkauf mitten im Bild, endet nur dieser Teilschritt dort.
             seconds-=dt;  // ↳ Zieht dt von seconds ab
+            atStop.Fill(dt);  // ↳ Bereits anwesende Gäste können den ganzen Teilschritt an der Kasse nutzen.
             foreach(var person in S.People){  // ↳ Verarbeitet jedes person aus S.People
                 if(person==Helper&&!HelperPresent||person==Player&&asleep)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls person==Helper&&!HelperPresent||person=…
-                Step(person,dt);  // ↳ Ruft Step auf
+                Step(person,dt,F.Minutes+dt*ClockRate,atStop);  // ↳ Das Zeitfenster endet für alle Menschen in derselben Spielminute.
             }  // ↳ Ende von Schleife über S.People
             StepCrew(dt);  // ↳ Ruft StepCrew mit dt auf
             double clock=F.Minutes;  // ↳ Initialisiert clock mit F.Minutes
             F.Minutes+=dt*ClockRate;F.Played+=dt;  // ↳ Ergänzt F.Minutes um dt*ClockRate
             VillageShoppingBetween(clock,F.Minutes);  // ↳ Ruft VillageShoppingBetween auf
             RulesBetween(clock,F.Minutes);  // ↳ Ruft RulesBetween auf
-            HallTick(dt);  // ↳ Ruft HallTick mit dt auf
+            HallTick(atStop);  // ↳ Das Regal und die Kasse zählen nur die Zeit seit der Ankunft.
             S.Body=S.Body.After(dt*ClockRate,asleep);  // ↳ Setzt S.Body auf S.Body.After(dt*ClockRate,asleep)
             if(F.Minutes>=1440-1e-8){  // ↳ Führt den Zweig aus, wenn F.Minutes>=1440-1e-8
                 var result=CloseDate(true);  // ↳ Initialisiert result mit CloseDate(true)
@@ -573,7 +576,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "roots" when Fruit(job.Id) is {} tree=>Math.Max(0,4-tree.Moisture),  // ↳ Für "roots" gilt den größeren Wert aus (0,4-tree.Moisture)
         _=>0  // ↳ Für _ gilt 0
     };  // ↳ Ende von WaterRequired
-    void Step(Agent a,double dt){  // ↳ Definiert die Aktion Step
+    void Step(Agent a,double dt,double endMinute,Span<double> atStop){  // ↳ Auch nach mehreren Wegstücken bleibt die Endzeit des Teilschritts fest.
         if(a.Next is Cell next){  // ↳ Führt den Zweig aus, wenn a.Next is Cell next
             double t=Map.Cost(a.At,next),used=Math.Min(dt,(1-a.Alpha)*t);  // ↳ Legt t, used vom Typ double an
             a.Alpha+=used/t;double distance=used/t*Map.Distance(a.At,next);  // ↳ Ergänzt a.Alpha um used/t
@@ -586,11 +589,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Bedingung a.Next is Cell next
         if(a.Jobs.Count==0){  // ↳ Führt den Zweig aus, wenn a.Jobs.Count==0
             if(a.Id<2)return;  // ↳ Beendet den Aufruf, falls a.Id<2
-            // Rest uses its share of the frame, only the remainder goes to the next visit (BP-024.06).
-            if(a.Rest>dt){a.Rest-=dt;return;}  // ↳ Führt den Zweig aus, wenn a.Rest>dt
-            dt-=a.Rest;a.Rest=0;  // ↳ Zieht a.Rest von dt ab
-            PlanVisit(a);  // ↳ Ruft PlanVisit mit a auf
-            if(a.Jobs.Count==0)return;  // ↳ Beendet den Aufruf, falls a.Jobs.Count==0
+            // BP-024.06 · Die Pause endet innerhalb des Zeitfensters. Nur die Restzeit gehört zum nächsten Besuch.
+            if(a.Rest>dt+1e-8){a.Rest-=dt;return;}  // ↳ Ein noch nicht fälliger Aufbruch bleibt aufgeschoben.
+            dt=Math.Max(0,dt-a.Rest);a.Rest=0;  // ↳ Rundungsreste am Ende einer Pause erzeugen keine zusätzliche Wartezeit.
+            PlanVisit(a,endMinute-dt*ClockRate);  // ↳ Entscheidet über das Ziel zur tatsächlichen Aufbruchsminute.
+            if(a.Jobs.Count==0){a.Rest-=dt;return;}  // ↳ Bei unverändertem Ziel läuft bereits die nächste halbe Sekunde.
         }  // ↳ Ende von Bedingung a.Jobs.Count==0
         var j=a.Jobs[0];  // ↳ Initialisiert j mit a.Jobs[0]
         // Check before starting the walk. Previous harvests, spoilage or a sale
@@ -622,13 +625,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 a.Road=new(route);  // ↳ Setzt a.Road auf eine neue Instanz mit (route)
             }  // ↳ Ende von Bedingung a.Road.Count==0
             a.Next=a.Road.Dequeue();  // ↳ Setzt a.Next auf a.Road.Dequeue()
-            if(dt>1e-8)Step(a,dt);  // ↳ Ruft Step auf, falls dt>1e-8
+            if(dt>1e-8)Step(a,dt,endMinute,atStop);  // ↳ Überträgt nur den noch verfügbaren Teil auf das nächste Wegstück.
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung a.At!=goal
         if(goal!=j.Goal)return;  // ↳ Beendet den Aufruf, falls goal!=j.Goal
         if(j.Tool is "meet" or "rest")return;  // ↳ Beendet den Aufruf, falls j.Tool is "meet" or "rest"
         if(j.Tool=="visit"){  // ↳ Führt den Zweig aus, wenn j.Tool=="visit"
-            a.Rest=.5;a.Jobs.Clear();  // ↳ Setzt a.Rest auf .5
+            atStop[a.Id]=dt;  // ↳ Der Gehweg bis zur Ankunft ist schon verbraucht.
+            a.Rest=.5-dt;a.Jobs.Clear();  // ↳ Nach Ankunft läuft die Pause bereits im Rest des höchstens 0,25 Sekunden langen Schritts.
             if(a.At==Residence(a.Id).Door)a.Shopping=null;  // ↳ Setzt a.Shopping auf null, falls a.At==Residence(a.Id).Door
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung j.Tool=="visit"

@@ -1646,6 +1646,7 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
             string twice = Raw(Play(seed, 500, variant).V);  // ↳ Initialisiert twice mit Raw(Play(seed, 500, variant).V)
             if (before != twice && Diff(before, twice) is var replay && replay != "gleich") findings.Add($"P1 Gleicher Startwert, anderer Verlauf · Variante {variant} · {replay}");  // ↳ Ergänzt $"P1 Gleicher Startwert, anderer… in findings, falls before != twice && Diff(before, twice)…
         }  // ↳ Ende von Check
+        VillageTests.VisitFrames();  // ↳ Verlangt identische Ruhezeiten und Wege schon während des Besuchs und nach dem Laden.
         var pace = Pace(41, 600, 300);  // ↳ Initialisiert pace mit Pace(41, 600, 300)
         findings.AddRange(pace);  // ↳ Ruft findings.AddRange mit pace auf
         findings.AddRange(Cases());  // ↳ Ruft findings.AddRange mit Cases() auf

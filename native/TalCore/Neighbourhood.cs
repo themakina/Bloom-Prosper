@@ -62,14 +62,15 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return F.Minutes>=wake&&F.Minutes<lightsOut;  // ↳ Liefert F.Minutes>=wake&&F.Minutes<lightsOut
     }  // ↳ Ende von WindowsLit
     readonly record struct Stop(Cell At,string Reason);  // ↳ Definiert den Datensatz Stop
-    Stop Routine(Agent a){  // ↳ Definiert Routine mit Rückgabetyp Stop
+    Stop Routine(Agent a,double minute){  // ↳ Wählt ein Ziel anhand des Zeitpunkts der Entscheidung.
         int i=a.Id-2;  // ↳ Initialisiert i mit a.Id-2
         var home=new Stop(Residence(a.Id).Door,"Zu Hause");  // ↳ Initialisiert home mit ein neues Objekt vom Typ Stop
         if(GuestOf(a.Id) is {} guest)return GuestStop(a,guest);  // ↳ Liefert GuestStop(a,guest), falls GuestOf(a.Id) is {} guest
         if(a.Shopping!=null)return home;  // ↳ Liefert home, falls a.Shopping!=null
-        if(F.Minutes<360||F.Minutes>=1220)return home;  // ↳ Liefert home, falls F.Minutes<360||F.Minutes>=1220
+        int clock=(int)(minute+1e-8);  // ↳ Behandelt Rechenreste an vollen Minuten wie beim Tageswechsel.
+        if(clock<360||clock>=1220)return home;  // ↳ Zwischen Abendruhe und Morgen bleibt der Haushalt zu Hause.
         var day=Mix(S.Seed,unchecked(1009*F.Day+a.Id));  // ↳ Initialisiert day mit Mix(S.Seed,unchecked(1009*F.Day+a.Id))
-        int time=(int)F.Minutes-(int)(day%23);  // ↳ Initialisiert time mit (int)F.Minutes-(int)(day%23)
+        int time=clock-(int)(day%23);  // ↳ Der persönliche Tagesplan behält seine tägliche Verschiebung.
         bool free=(F.Day+a.Id)%7>=5;  // ↳ Initialisiert free mit (F.Day+a.Id)%7>=5
         bool rain=F.Weather=="rain";  // ↳ Initialisiert rain mit F.Weather=="rain"
         // Separate spots on the public lane leave the actual market counter clear.
@@ -117,13 +118,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             return guest.Leaving||a.Next==null&&a.At==spot.At?spot.Reason:guest.Paying?"Zur Kasse":"Zum Regal im Fachmarkt";  // ↳ Liefert je nach guest.Leaving||a.Next=… entweder spot.Reason oder guest.Paying?"Zur…
         }  // ↳ Ende von Bedingung GuestOf(a.Id) is {} guest
         if(a.Shopping!=null)return "Mit Einkauf heim";  // ↳ Liefert "Mit Einkauf heim", falls a.Shopping!=null
-        var stop=Routine(a);  // ↳ Initialisiert stop mit Routine(a)
+        var stop=Routine(a,F.Minutes);  // ↳ Die Anzeige beschreibt den gegenwärtigen Aufenthaltsort.
         if(a.Next!=null||a.At!=stop.At)return stop.At==Residence(a.Id).Door?"Auf dem Heimweg":"Unterwegs";  // ↳ Liefert je nach stop.At==Residence(a.Id)… entweder "Auf dem Heimweg" oder "Unterwegs", falls a.Next!=null||a.At!=stop.At
         return stop.Reason;  // ↳ Liefert stop.Reason
     }  // ↳ Ende von Whereabouts
-    void PlanVisit(Agent a){  // ↳ Definiert die Aktion PlanVisit
+    void PlanVisit(Agent a,double minute){  // ↳ Plant beim tatsächlichen Ende der Pause.
         if(a.At==Residence(a.Id).Door)a.Shopping=null;  // ↳ Setzt a.Shopping auf null, falls a.At==Residence(a.Id).Door
-        var target=Routine(a).At;  // ↳ Initialisiert target mit Routine(a).At
+        var target=Routine(a,minute).At;  // ↳ Ein gerade erreichter Termin gilt auch mitten im Teilschritt.
         if(target==a.At){a.Rest=.5;return;}  // ↳ Führt den Zweig aus, wenn target==a.At
         a.Jobs.Add(new("visit",target));  // ↳ Ergänzt new("visit",target) in a.Jobs
     }  // ↳ Ende von PlanVisit
