@@ -8,6 +8,17 @@ def denied(f):  # ↳ Definiert die Funktion denied
     try:f()  # ↳ Beginnt einen Abschnitt mit Fehlerbehandlung.
     except (ValueError,sp.CalledProcessError):return  # ↳ Behandelt einen Fehler im vorhergehenden Abschnitt.
     raise AssertionError('Import hätte abbrechen müssen')  # ↳ Bricht mit AssertionError('Import hätte abbrechen müssen') ab.
+from projektstand import History
+from bestand import rev
+head = rev('HEAD')
+history = History(head)
+merge = next(sha for sha, parents in history.parents.items() if len(parents) > 1)
+left, right = history.parents[merge][:2]
+check(history.valid(head) and not history.valid(head[:12]) and not history.valid('HEAD'))
+for start, end in [(head, head), (left, merge), (right, merge), (merge, left), (left, right), (merge, head)]:
+    check(history.ancestor(start, end) == (git('merge-base', start, end).decode().strip() == start))
+print('OK Prüfgeschichte · beide Merge-Eltern, Geschwister, Gegenrichtung, Gleichheit und Kurzkennung')
+
 def parse(f,change='x',extra=''):  # ↳ Definiert die Funktion parse
     return methods({f:'namespace Test; class Farm { public int Get(int x)=>'+change+'; int Get(long y)=>7; '+extra+' }'})  # ↳ Liefert methods({f:'namespace Test; class Farm { public…
 a=parse('A.cs');b=parse('B.cs','x+1','void Buy(){}')  # ↳ Setzt a auf parse('A.cs');b=parse('B.cs','x+1'…

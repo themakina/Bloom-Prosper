@@ -26,7 +26,9 @@ Die öffentliche GitHub-Darstellung bei breiter und schmaler Ansicht prüfen. Au
 2. Den betroffenen Spielablauf prüfen und Ergebnisse dem tatsächlichen Code-Commit zuordnen. [Prüfstand](docs/Hofgarten/Pruefstand.json) erst nach den zugehörigen Prüfungen aktualisieren. Spätere Änderungen am Spiel können die Nachweise absichtlich ungültig machen.
 3. Bei geänderten Quellen mit `python3 -B native/Tools/registry.py --require-logs` neu erzeugen. Generierte Markdown-, HTML- und TSV-Ausgaben gemeinsam prüfen und versionieren. Keine Statuskorrekturen nur in den Ausgaben.
 
-Im vollständigen Checkout mit Python, .NET SDK und Node.js prüfen. Jeden Fehler vor dem nächsten Schritt untersuchen.
+Im vollständigen Checkout mit Python, .NET SDK und Node.js dient `python3 -B native/Tools/projektstand.py --paket` als gemeinsamer Einstieg. Der Aufruf prüft nacheinander Register, HTML, öffentliche Links im Projekt, Dateiverzeichnis, Betriebsvergleich und Projektstand. Er hält beim ersten Befehlsfehler an. Für den sauberen Stand auf main zusätzlich `--streng` verwenden. Spielproben, Windows-Paket, neue Registerausgaben und die externe Downloadprüfung bleiben getrennte Schritte.
+
+Für die gezielte Wiederholung der ersten drei Prüfungen stehen die Einzelbefehle zur Verfügung.
 
 ```sh
 python3 -B native/Tools/registry.py --check

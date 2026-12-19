@@ -246,12 +246,47 @@ def inspect_sources(by, evidence, write):  # ↳ Definiert die Funktion inspect_
                             change=changes,risks=risks(now,files),risksBefore=risks(before,files),projects=dependencies)  # ↳ Setzt change auf changes,risks=risks(now,files),ris…
 
 
+def focus(number):
+    """Führt von genau einer Teilfunktion zu ihren belegten Quellen und Proben."""
+    number = number.removeprefix('BP-')
+    tasks = records(DIR/'Funktionen.psv')
+    row = next((entry for entry in tasks if entry[0] == number), None)
+    if row is None:
+        raise ValueError('Unbekannte Teilfunktion BP-'+number)
+    _, title, state, access, scope, todo, related, code, proof, _, assets = row
+    print('BP-'+number, title, '·', state)
+    for label, value in [('Zugang',access),('Heute',scope),('Offen',todo),('Bezüge',related)]:
+        if value != '–':
+            print(label, '·', value)
+    if code != '–':
+        for ref in code.split():
+            path, symbol = ref.split(':')
+            print('Quelle · native/'+path+('' if '.' in path else '.cs'), '·', symbol)
+    if assets != '–':
+        for path in assets.split():
+            print('Daten · native/'+path)
+    if proof != '–':
+        tests = {key:fields for key,*fields in records(DIR/'Nachweise.psv')}
+        for key in proof.split():
+            _, path, kind, marker, method = tests[key]
+            print(kind, '· native/'+path, '·', method, '·', marker)
+
+
 def main():  # ↳ Definiert die Funktion main
     parser=argparse.ArgumentParser(description=__doc__)  # ↳ Setzt parser auf argparse.ArgumentParser(descriptio…
     parser.add_argument('bp',nargs='*')  # ↳ Ruft parser.add_argument auf.
     parser.add_argument('--diff',metavar='COMMIT',help='Arbeitsbaum gegen Commit einschließlich neuer Dateien')  # ↳ Ruft parser.add_argument auf.
     parser.add_argument('--json',action='store_true')  # ↳ Ruft parser.add_argument auf.
-    args=parser.parse_args()  # ↳ Setzt args auf parser.parse_args()
+    parser.add_argument('--fokus',metavar='BP-NNN.NN',help='Zugang, Restarbeit, Dateien und Prüfpunkte einer Teilfunktion')
+    args=parser.parse_args()
+    if args.fokus is not None:
+        if args.bp or args.diff or args.json:
+            parser.error('--fokus einzeln aufrufen')
+        try:
+            focus(args.fokus)
+        except (ValueError, KeyError) as error:
+            parser.error(str(error))
+        return 0  # ↳ Setzt args auf parser.parse_args()
     files=areas()  # ↳ Setzt files auf areas()
     direct={s.removeprefix('BP-').split('.')[0] for s in args.bp}  # ↳ Setzt direct auf {s.removeprefix('BP-').split('.')[…
     diff=changed(args.diff) if args.diff else set()  # ↳ Setzt diff auf changed(args.diff) if args.diff…
