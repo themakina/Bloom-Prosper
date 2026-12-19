@@ -16,6 +16,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal bool AmendsPending=>amendsJob!=null;  // ↳ AmendsPending liefert amendsJob!=null
     internal BloomTicket? Proposal=>dayProposal;  // ↳ Proposal liefert dayProposal
     internal string PlanNote=>planInfo;  // ↳ PlanNote liefert planInfo
+    internal int StoredGardenLimit=>DeviceBenchmark.GardenLimit(ReadDevice());  // ↳ Kontrolliert die gespeicherte Wahl getrennt vom Entwurf
+    internal Rect2 GardenSlot;  // ↳ Behält die reservierte Fläche einschließlich des tatsächlichen Fensterversatzes für die Probe
+    internal bool GardenFieldFits{  // ↳ Prüft Beschriftung und reservierten Platz im sichtbaren Gerätefenster
+        get{  // ↳ Verwendet die Geometrie nach Skalierung
+            var selector=Widget<OptionButton>("model.garden");  // ↳ Greift auf die sichtbare Auswahl der Wartezeit zu
+            var area=new Rect2(selector.Position,selector.Size*selector.Scale);  // ↳ Berücksichtigt die Skalierung des Gerätefensters
+            return selector.Visible&&GardenSlot.Encloses(area)&&  // ↳ Vermeidet Überschneidungen mit Anleitung und Ergebnis
+                selector.GetThemeFont("font").GetStringSize(selector.Text,fontSize:selector.GetThemeFontSize("font_size")).X<selector.Size.X-64;  // ↳ Lässt Platz für Ausklapppfeil und Ränder
+        }  // ↳ Ende der Platzprüfung
+    }  // ↳ Ende der Prüfeigenschaft
     internal ModelEndpoint Endpoint=>Device;  // ↳ Endpoint liefert Device
     internal string GateText=>GateNote(true);  // ↳ GateText liefert GateNote(true)
     internal void UseLoad(MachineLoad load)=>probeLoad=load;  // ↳ UseLoad liefert probeLoad=load
@@ -84,6 +94,22 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Ui.UseLoad(new(0,0));  // ↳ Unterschreitet die Speicherreserve.
         Hit("Benchmark starten");yield return 0;  // ↳ Versucht eine zweite Messung mit gesperrtem Speicher.
         Must(sample.Calls==6&&Ui.BenchmarkNote.Contains("Arbeitsspeicher"),"Keine Testfrage bei RAM-Sperre");  // ↳ Die Sperre verhindert schon die erste Anfrage.
+        Ui.UseLoad(new(.1,4096,512,.1));  // ↳ Gibt die Testreserve vor der längeren Probe erneut frei
+        var field=Ui.Widget<OptionButton>("model.garden");  // ↳ Prüft die neue Profilwahl am echten Bedienelement
+        Must(field.Selected==0&&Ui.GardenFieldFits&&Ui.BenchmarkNote.Contains("Unter 1,4 s"),$"Standardfrist und Platz im Gerätefenster · {field.Selected} · {Ui.GardenSlot} · {field.Position} · {field.Size} · {field.Scale} · {Ui.BenchmarkNote}");  // ↳ Sichert die kurze Vorgabe einschließlich der Benchmarkanzeige
+        Choose("model.garden",1);yield return 0;  // ↳ Ändert zunächst nur die noch ungespeicherte Auswahl
+        Must(!Ui.Endpoint.LongerGardenAdvice&&!Ui.HasAction("Benchmark starten")&&Ui.BenchmarkNote==""&&Ui.GardenFieldFits,"Entwurf ohne alten Messwert");  // ↳ Ein früheres Ergebnis darf nicht für das neue Profil erscheinen
+        Hit("Geräteprofil speichern");yield return 0;  // ↳ Bestätigt die Wartezeit über den vorgesehenen Bedienweg
+        Must(Ui.Endpoint.LongerGardenAdvice&&Ui.StoredGardenLimit==3000&&Ui.HasAction("Benchmark starten"),"3 Sekunden nach Speichern");  // ↳ Liest das gespeicherte Prüfprofil erneut ein
+        Hit("Benchmark starten");yield return 0;  // ↳ Prüft denselben Testdienst mit der neuen Grenze
+        for(int frame=0;frame<900&&Ui.HasAction("Test abbrechen");frame++)yield return 0;  // ↳ Wartet über Spielbilder ohne den Dienst zu blockieren
+        Must(sample.Calls==12&&Ui.BenchmarkNote.Contains("Unter 3 s")&&untouched.SequenceEqual(ValleyStore.Encode(V)),"Getrennte Messung für 3 Sekunden");  // ↳ Prüft sechs frische Fragen und einen unveränderten Hof
+        Choose("model.garden",0);yield return 0;  // ↳ Stellt die ursprüngliche Wartezeit im Entwurf wieder her
+        Must(Ui.Endpoint.LongerGardenAdvice&&Ui.BenchmarkNote==""&&!Ui.HasAction("Benchmark starten"),"Rücksetzen erst nach Bestätigung");  // ↳ Der vorige Bericht verschwindet auch beim Rückwechsel
+        Ui.Widget<CheckButton>("model.enabled").ButtonPressed=false;yield return 0;  // ↳ Nimmt die Testfreigabe zusammen mit der längeren Frist zurück
+        Hit("Geräteprofil speichern");yield return 0;  // ↳ Speichert das deaktivierte Profil in der isolierten Prüfablage
+        Must(!Ui.Endpoint.Enabled&&Ui.StoredGardenLimit==1400&&!Ui.HasAction("Benchmark starten"),"Standard ohne Modellzugriff");  // ↳ Verhindert einen nachträglichen Versand
+        GD.Print($"OK FRISTWAHL · {GetWindow().Size.X} × {GetWindow().Size.Y} · 1,4 s und 3 s, erst nach Speichern, getrennte Ergebnisse, Rücksetzen und Widerruf");  // ↳ Nennt die tatsächlich geprüfte Fenstergröße
         Ui.UseProbe(mind,new MachineLoad(.1,4096,512,.1));  // ↳ Stellt den ursprünglichen Anbieter wieder her.
         GD.Print("OK PROFILPROBE · sechs Antworten · Hof unverändert · RAM-Sperre ohne Anfrage");  // ↳ Kennzeichnet die kontrollierte Fensterprobe.
         Hit("Bereiche");yield return 0;  // ↳ Löst „Bereiche“ im Test aus

@@ -1,3 +1,4 @@
+using System.Collections.Immutable;  // ↳ Bereits abgerechnete Wochen können nicht nachträglich in der Liste überschrieben werden.
 using System.Text.Json.Serialization;  // ↳ Lässt ältere Verträge ohne Beleg unverändert.
 using Bloom;  // ↳ Importiert Bloom
 using static Bloom.Result;  // ↳ Importiert Bloom.Result
@@ -11,13 +12,18 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // bleiben davon getrennt. Menge, Laufzeit, Vorlauf, Strafe und Bonus sind Spielannahmen.
 // Der bei der Unterschrift geltende Marktansatz und der damalige Kundenaufschlag bleiben unabhängig
 // von späteren Tagespreisen und weiteren Lieferungen erhalten. Die Zusage gilt für den einzelnen Artikel.
-public sealed record DealRate(string Buyer,string K,int Grade,int Signed,decimal Basis,int Relations,decimal Unit);  // ↳ Bewahrt den vereinbarten Stückpreis samt seinen Grundlagen.
+public sealed record DealRate(string Buyer,string K,int Grade,int Signed,decimal Basis,int Relations,decimal Unit){  // ↳ Bewahrt den vereinbarten Stückpreis samt seinen Grundlagen.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public bool? Market {get;init;}  // ↳ Ohne Angabe gilt der frühere Festpreisbeleg vor Einführung der Abholnachweise.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Gap {get;init;}  // ↳ Die tatsächliche Knappheit bei Unterschrift von einem früheren Regenzuschlag unterscheiden.
+}  // ↳ Ende des Preisbelegs.
+public readonly record struct DealPickup(int Day,int Units,decimal Paid,decimal Fee);  // ↳ Hält die tatsächlich abgeholte Menge, Auszahlung und einbehaltene Strafe getrennt fest.
 
 public sealed class SupplyDeal  // ↳ Definiert die Klasse SupplyDeal
 {  // ↳ Beginn von SupplyDeal
     public string Buyer="",K="";  // ↳ Legt Buyer, K vom Typ string an
     public int Units,Grade=1,Signed,Next,Done,Missed;  // ↳ Legt Units, Grade, Signed, Next, Done, Missed vom Typ int an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public DealRate? Rate;  // ↳ Vor diesem Beleg vereinbarte Preise bleiben Festpreise.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public ImmutableList<DealPickup>? Pickups;  // ↳ Nur für abgeschlossene Wochen eines noch laufenden Neuvertrags.
     public decimal Price,Penalty,Bonus;  // ↳ Legt Price, Penalty, Bonus vom Typ decimal an
 }  // ↳ Ende von SupplyDeal
 
@@ -25,6 +31,10 @@ public sealed class SupplyDeal  // ↳ Definiert die Klasse SupplyDeal
 // Die nächste Ernte ist eine Schätzung bei sofortiger Ernte am Reifetag, keine Reservierung.
 public sealed record DealWeek(int Week,int Day,int Stock,int Growing,int Required){  // ↳ Trennt Hausbestand und erwartete Ernte für jede einzelne Frist.
     public int Expiring {get;init;}  // ↳ Ungenutzte Stücke, die seit der vorigen offenen Frist vor diesem Abholabend ablaufen.
+    public int NightRisk {get;init;}  // ↳ Gemeinsame Risikomenge für die heutige Nacht, jedes Stück höchstens einmal.
+    public int FrostRisk {get;init;}  // ↳ Differenz bei ausreichendem Wasser und alleiniger Wirkung des angekündigten Frostes.
+    public bool WarnFrost=>FrostRisk>0||NightRisk>WaterRisk;  // ↳ Auch ein erst gemeinsam mit Trockenheit wirksamer Ausfall wird erklärt.
+    public bool WarnWater=>WaterRisk>0||NightRisk>FrostRisk;  // ↳ Dieselbe Ernte kann durch beide Ursachen gefährdet sein.
     public int WaterRisk {get;init;}  // ↳ Anteil dieser einzelnen Lieferung, der ohne Wasser heute zu spät reift.
     public int Balance=>Stock+Growing-Required;  // ↳ Zeigt den kumulierten Überschuss oder Fehlbetrag in Stück, ohne Geld zu buchen.
 }  // ↳ Ende der Wochenansicht.
@@ -49,10 +59,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public const int DealWeeks=4,DealEvery=7,DealLead=3;  // ↳ Legt DealWeeks, DealEvery, DealLead vom Typ int an
     public const decimal DealPenaltyShare=.25m,DealBonusShare=.1m;  // ↳ Legt DealPenaltyShare, DealBonusShare vom Typ decimal an
     readonly record struct DealStamp(string Buyer,string K,int Units,int Grade,int Signed,int Next,int Done,int Missed,  // ↳ Bindet Vertrag und bereits abgerechnete Termine an diesen Hof.
-        decimal Price,decimal Penalty,decimal Bonus,DealRate? Rate);  // ↳ Vergleicht auch bei früheren Verträgen alle Festbeträge.
+        decimal Price,decimal Penalty,decimal Bonus,DealRate? Rate,ImmutableList<DealPickup>? Pickups);  // ↳ Bindet neben den Festbeträgen die unveränderlichen Abholbelege.
     DealStamp? confirmedDeal;  // ↳ Wird nur beim Laden, bei Unterschrift und nach regulärer Abrechnung gesetzt.
     DealStamp? DealState()=>S.Deal is {} d?new(d.Buyer,d.K,d.Units,d.Grade,d.Signed,d.Next,d.Done,d.Missed,  // ↳ Liest den Vertrag ohne Änderung an Ware und Geld.
-        d.Price,d.Penalty,d.Bonus,d.Rate):null;  // ↳ Ohne Vertrag gibt es keine Bindung.
+        d.Price,d.Penalty,d.Bonus,d.Rate,d.Pickups):null;  // ↳ Beim Austausch der Belegliste verliert die Abrechnung ihre Freigabe.
     internal bool DealIntact=>confirmedDeal==DealState();  // ↳ Eine gemeinsame Änderung der Felder darf die ursprüngliche Zusage nicht ersetzen.
     public SupplyDeal? Deal=>S.Deal;  // ↳ Deal liefert S.Deal
 
@@ -69,14 +79,23 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public int DealGrowing(string k,int grade,int until)=>  // ↳ DealGrowing liefert die Summe für F.Tiles.Where(t=>t.Bed&&t.Crop==k&&RipeDay…
         F.Tiles.Where(t=>t.Bed&&t.Crop==k&&RipeDay(t)<=until&&Game.Grade(t)>=grade).Sum(t=>Game.HarvestUnits(t));  // ↳ Ruft Sum auf
 
-    internal readonly record struct DealSupply(int From,int Until,int Grade,int Units,bool Harvest=false,bool Dry=false);  // ↳ Beschreibt das nutzbare Zeitfenster einer Charge oder einer erwarteten Ernte.
+    internal readonly record struct DealSupply(int From,int Until,int Grade,int Units,bool Harvest=false,bool Dry=false,int FrostLoss=0,int? FrostGrade=null);  // ↳ Beschreibt das nutzbare Zeitfenster einer Charge oder einer erwarteten Ernte.
     IEnumerable<DealSupply> DealSources(string k){  // ↳ Liest ausschließlich die für das Angebot gewählte Ware.
         foreach(var lot in S.Lots.Where(l=>l.K==k).OrderBy(l=>l.Id))  // ↳ Ordnet gleichwertige Lose wie bei der Abholung nach Kennung.
             if(FreeForSale(lot) is >0 and var n)yield return new(F.Day,lot.Until,lot.Q,n);  // ↳ Lässt auch die für Imbiss oder Küche vorgemerkte Güte aus der Fristvorschau heraus.
         foreach(var bed in F.Tiles.Where(t=>t.Bed&&t.Crop==k)){  // ↳ Jedes Beet kann höchstens die nächste Pflückrunde beitragen.
             if(Player.Jobs.Any(j=>j.Id==bed.Id&&j.Tool=="save_seed"))continue;  // ↳ Eine für Saatgut verplante Ernte steht nicht zum Verkauf bereit.
             int day=RipeDay(bed);  // ↳ Nimmt die früheste Reife ohne zusätzliche Ausfälle an.
-            yield return new(day,day+ShelfLife(k)-1,Game.Grade(bed),Game.HarvestUnits(bed),true,!bed.Ready&&!Game.Wet(bed));  // ↳ Ab dem Erntetag gilt die gewöhnliche Haltbarkeit ohne erhoffte Kühlgewinne.
+            int grade=Game.Grade(bed),units=Game.HarvestUnits(bed);  // ↳ Die Ausgangslage enthält alle bereits eingetretenen Schäden.
+            var source=new DealSupply(day,day+ShelfLife(k)-1,grade,units,true,!bed.Ready&&!Game.Wet(bed));  // ↳ Erwartete Haltbarkeit ab der ersten möglichen Ernte.
+            if(FrostThreat(bed)&&History(bed) is {} state&&state.Last!=F.Day){  // ↳ Nur die kommende Nacht mit heutiger Abdeckung und wirksamer Frostregel.
+                int nights=StressNights(bed,Math.Min(99,state.Frost+1));  // ↳ Die Widerstandsfähigkeit der eigenen Linie gilt auch für die nächste Nacht.
+                var toll=(S.Frost??new FrostLedger()).Toll(nights);  // ↳ Dieselbe Güte- und Mengenstufe wie beim echten Nachtwechsel.
+                int after=toll.Grade<0?Game.GradeWith(bed,toll.Grade):grade;  // ↳ Eine Gütestufe weniger trifft gegebenenfalls die ganze Vertragscharge.
+                int loss=Math.Max(0,units-Game.ProjectedYield(bed,toll.Missing-BredYield(bed,state)));  // ↳ Nur der stärkere Verlust gegenüber dem bereits verminderten Ertrag zählt.
+                if(loss>0||after<grade)source=source with{FrostLoss=loss,FrostGrade=Math.Min(grade,after)};  // ↳ Hält den Vergleich getrennt von der erwarteten Ernte.
+            }  // ↳ Ende des Frostvergleichs unter sonst gleichen Bedingungen.
+            yield return source;  // ↳ Ab dem Erntetag gilt die gewöhnliche Haltbarkeit ohne erhoffte Kühlgewinne.
         }  // ↳ Ende der Ernteschätzung.
     }  // ↳ Ende der verfügbaren Quellen.
     public IReadOnlyList<DealWeek> RemainingDealWeeks()=>S.Deal is {} d  // ↳ Leitet die offenen Fristen aus dem gespeicherten Vertrag und dem aktuellen Hof ab.
@@ -118,7 +137,24 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende der Zeitprüfung am Abholtag.
 
     internal static DealWeek[] DealSchedule(int first,int units,int grade,IEnumerable<DealSupply> sources,int closed=0){  // ↳ Angebot und laufender Vertrag verwenden dieselbe zeitliche Zuteilung.
-        var lots=sources.Where(l=>l.Grade>=grade).OrderBy(l=>l.Grade).ThenBy(l=>l.Until).ToArray();  // ↳ Entspricht der Abholung nach niedrigster passender Güte und kürzester Haltbarkeit.
+        var all=sources.Where(l=>l.Grade>=grade).ToArray();  // ↳ Hält Ausgangsware und Vergleich unabhängig vom späteren Verbrauch fest.
+        bool frost=all.Any(l=>l.FrostGrade!=null||l.FrostLoss>0);  // ↳ Ohne weitere Frostwirkung genügt die normale Rechnung.
+        int[]? supplied=frost?new int[DealWeeks-closed]:null;  // ↳ Für den Vergleich zählt die tatsächlich deckbare Einzelrate.
+        var weeks=AllocateWeeks(first,units,all,closed,supplied);  // ↳ Rechnet alle offenen Fristen mit dem derzeitigen Ertrag.
+        if(supplied==null)return weeks;  // ↳ Die Wasserwarnung bleibt auch ohne Frost erhalten.
+        var reduced=all.Select(l=>l with{Units=l.Units-l.FrostLoss,Grade=l.FrostGrade??l.Grade}).Where(l=>l.Grade>=grade);  // ↳ Verwendet dieselbe Mindestgüte und nur den möglichen Rest.
+        int[] covered=new int[weeks.Length];  // ↳ Auch Ausweichware kann nur einer Abholung zugeteilt werden.
+        var alternative=AllocateWeeks(first,units,reduced,closed,covered);  // ↳ Bezieht die veränderte Gütereihenfolge und vorherigen Verbrauch ein.
+        for(int i=0;i<weeks.Length;i++){  // ↳ Die heutige Nacht kann eine spätere Frist treffen, ohne weiteres Wetter anzunehmen.
+            int delta=supplied[i]-covered[i];  // ↳ Bei genug Ersatz oder schon fehlender Ware entsteht keine doppelte Lücke.
+            int combined=Math.Max(weeks[i].WaterRisk,delta+alternative[i].WaterRisk);  // ↳ Trockenheit trifft nur die nach Frost noch verwendbaren Stücke.
+            weeks[i]=weeks[i] with{FrostRisk=Math.Max(0,delta),NightRisk=combined};  // ↳ Der normale Saldo bleibt unverändert.
+        }  // ↳ Ende des Vergleichs je Termin.
+        return weeks;  // ↳ Kein Eingriff in Lager, Schutzmaßnahmen oder Vertrag.
+    }  // ↳ Ende der Fristenvorschau.
+
+    static DealWeek[] AllocateWeeks(int first,int units,IEnumerable<DealSupply> sources,int closed,int[]? supplied){  // ↳ Verwendet genau eine zeitliche Zuteilung für beide Wetterlagen.
+        var lots=sources.OrderBy(l=>l.Grade).ThenBy(l=>l.Until).ToArray();  // ↳ Entspricht der Abholung nach niedrigster passender Güte und kürzester Haltbarkeit.
         var weeks=new DealWeek[DealWeeks-closed];  // ↳ Erzeugt genau eine Zeile je offenem Abholabend.
         int stored=0,harvested=0;  // ↳ Hält bereits zugeteilte Mengen getrennt nach ihrer Herkunft fest.
         for(int i=0;i<weeks.Length;i++){  // ↳ Bezieht den Abholabend selbst in die Haltbarkeit ein.
@@ -126,9 +162,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             int expiring=lots.Where(l=>l.Until<day&&(i==0||l.Until>=day-DealEvery)).Sum(l=>l.Units);  // ↳ Am letzten haltbaren Abend kann das Dorf noch abholen, danach zählt nur der ungenutzte Rest.
             var ready=lots.Where(l=>l.From<=day&&day<=l.Until);  // ↳ Spätere Ernten und ungenutzte verdorbene Reste zählen nicht.
             int stock=ready.Where(l=>!l.Harvest).Sum(l=>l.Units),growing=ready.Where(l=>l.Harvest).Sum(l=>l.Units);  // ↳ Ermittelt die noch nicht zugeteilten Stücke.
+            if(supplied!=null)supplied[i]=Math.Min(units,stock+growing);  // ↳ Trennt die heute deckbare Menge von früheren Fehlmengen und Überschuss.
             int dry=ready.Where(l=>l.Harvest&&l.Dry&&l.From==day).Sum(l=>l.Units);  // ↳ Nur bei Reife genau am Abholtag kostet die heutige Wachstumspause den Termin.
             int risk=Math.Max(0,dry-Math.Max(0,stock+growing-units));  // ↳ Sonst nutzbarer Überschuss fängt den möglichen Ausfall auf.
-            weeks[i]=new(closed+i+1,day,stored+stock,harvested+growing,(i+1)*units){WaterRisk=risk,Expiring=expiring};  // ↳ Behält die Vertragswoche bei, summiert aber nur den noch offenen Bedarf.
+            weeks[i]=new(closed+i+1,day,stored+stock,harvested+growing,(i+1)*units){WaterRisk=risk,NightRisk=risk,Expiring=expiring};  // ↳ Behält die Vertragswoche bei, summiert aber nur den noch offenen Bedarf.
             if(stock+growing<units)continue;  // ↳ Wie bei der echten Abholung wird eine unvollständige Lieferung nicht entnommen.
             int left=units;  // ↳ Ordnet nur den Bedarf dieser Woche zu.
             for(int j=0;j<lots.Length&&left>0;j++){  // ↳ Teilt auch größere Chargen über mehrere Abende auf.
@@ -172,7 +209,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         S.Deal=new(){Buyer=now.Buyer,K=now.K,Units=now.Units,Grade=now.Grade,Signed=F.Day,Next=now.First,  // ↳ Setzt S.Deal auf eine neue Instanz mit ()
             Price=now.Price,Penalty=now.Penalty,Bonus=now.Bonus,  // ↳ Fixiert die erneut geprüften Beträge.
             Rate=new(now.Buyer,now.K,now.Grade,F.Day,Game.MarketBasis(now.K),F.World.Relations.GetValueOrDefault(now.Buyer),  // ↳ Hält den tatsächlichen Kurs vor Güte und Aufschlag fest.
-                now.Price/now.Units)};  // ↳ Die Zusage rundet vor der Multiplikation mit der Stückzahl.
+                now.Price/now.Units){Market=F.Options.Market,Gap=F.Options.Market?Scarcity(now.K):0}};  // ↳ Ab diesem Abschluss ist zu jeder abgerechneten Woche ein Einzelbeleg erforderlich.
         confirmedDeal=DealState();  // ↳ Schützt die neue Zusage bis zum nächsten regulären Termin.
         string name=Content.Buyers[now.Buyer].Name;  // ↳ Initialisiert name mit Content.Buyers[now.Buyer].Name
         ValleyDirector.Note(F.World,$"Tag {F.Day}: Liefervertrag mit {name} über {DealWeeks} × {now.Units} {Content.Goods[now.K].Name}.");  // ↳ Ruft ValleyDirector.Note auf
@@ -193,16 +230,19 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende der Auswahl für die vollständige Wochenlieferung.
         var items=ids.GroupBy(id=>id).Select(g=>(lot:S.Lots.First(l=>l.Id==g.Key),n:g.Count())).ToArray();  // ↳ Initialisiert items mit ein Array aus ids.GroupBy(id=>id).Select(g=>(lot:S.Lots…
         var parts=items.GroupBy(x=>x.lot.Q).Select(g=>(g.Key,g.Sum(x=>x.n))).ToArray();  // ↳ Initialisiert parts mit ein Array aus items.GroupBy(x=>x.lot.Q).Select(g=>(g.Key…
+        DealPickup pickup;  // ↳ Erst die echte Buchung ergibt den Beleg für diese Woche.
         if(ids.Count==d.Units&&Game.BookDelivery(d.K,parts,d.Price).Ok){  // ↳ Führt den Zweig aus, wenn ids.Count==d.Units&&Game.BookDelivery(d…
             Receipt("Anfrage",Home.Id,Courier(new(){Buyer=d.Buyer}).Id,0,d.Price,items);  // ↳ Ruft Receipt auf
             Consume(ids);  // ↳ Ruft Consume mit ids auf
             d.Done++;  // ↳ Erhöht d.Done um eins
+            pickup=new(F.Day,ids.Count,d.Price,0);  // ↳ Nur die abgerechnete und ausgebuchte Ware zählt als Lieferung.
             ValleyDirector.Note(w,$"Tag {F.Day}: {name} holt {d.Units} × {good} ab ({Euro.Show(d.Price)}).");  // ↳ Ruft ValleyDirector.Note auf
             F.Log.Events.Add($"Liefervertrag · {name} holt {d.Units} × {good} ab   ·   +{Euro.Show(d.Price)}");  // ↳ Ergänzt $"Liefervertrag · {name} holt {d… in F.Log.Events
         }else{  // ↳ Ende von Bedingung ids.Count==d.Units&&Game…
             decimal fee=Math.Min(d.Penalty,F.Money);  // ↳ Initialisiert fee mit den kleineren Wert aus (d.Penalty,F.Money)
             if(fee>0)Pay("Vertragsstrafe",fee,d.K);  // ↳ Ruft Pay auf, falls fee>0
             d.Missed++;  // ↳ Erhöht d.Missed um eins
+            pickup=new(F.Day,0,0,fee);  // ↳ Auch ein Ausfall bei leerer Kasse hinterlässt einen Beleg.
             ValleyDirector.Note(w,$"Tag {F.Day}: Lieferung an {name} fehlt, Vertragsstrafe {Euro.Show(fee)}.");  // ↳ Ruft ValleyDirector.Note auf
             F.Log.Events.Add($"Liefervertrag · Es fehlen {d.Units-ids.Count} × {good} für {name}   ·   Strafe −{Euro.Show(fee)}");  // ↳ Ergänzt $"Liefervertrag · Es fehlen {d… in F.Log.Events
         }  // ↳ Ende von Alternativzweig
@@ -213,10 +253,31 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             ValleyDirector.Note(w,kept?$"Tag {F.Day}: Liefervertrag mit {name} erfüllt, Bonus {Euro.Show(d.Bonus)}.":  // ↳ Ruft ValleyDirector.Note auf
                 $"Tag {F.Day}: Liefervertrag mit {name} beendet, {d.Missed} von {DealWeeks} Lieferungen fehlten.");  // ↳ Ergänzt die Argumente von ValleyDirector.Note
             S.Deal=null;  // ↳ Setzt S.Deal auf null
-        }  // ↳ Ende von Bedingung d.Done+d.Missed>=DealWeeks
+        }else if(d.Rate?.Market!=null)d.Pickups=(d.Pickups??ImmutableList<DealPickup>.Empty).Add(pickup);  // ↳ Maximal drei Wochen bis zum Vertragsende, keine nachträglichen Belege für Altverträge.
         confirmedDeal=DealState();  // ↳ Erst die wirksame Abrechnung bindet den neuen Fortschritt.
         Revision++;  // ↳ Erhöht Revision um eins
     }  // ↳ Ende von DealsAtDusk
+
+    static bool ValidPickups(Farm farm,SupplyDeal d){  // ↳ Den Fortschritt getrennt vom Preis gegen die fälligen Termine und Tagesbücher prüfen.
+        int closed=d.Done+d.Missed,fulfilled=0;  // ↳ Die Zahl bestätigter Lieferungen unabhängig vom Vertragszähler ermitteln.
+        bool needsSlips=d.Rate?.Market!=null&&closed>0;  // ↳ Vor der ersten Abholung und bei Altverträgen bleibt die Liste aus.
+        if(needsSlips?d.Pickups?.Count!=closed:d.Pickups!=null)return false;  // ↳ Für jeden abgelaufenen neuen Termin genau einen Beleg verlangen.
+        for(int i=0;i<closed;i++){  // ↳ Die Reihenfolge ist fest und beginnt nach dem Vorlauf.
+            int due=d.Signed+DealLead+i*DealEvery,age=farm.Day-due;  // ↳ Auf den Abschluss des jeweiligen Abholabends zugreifen.
+            if(age<1||age>farm.Reports.Count)return false;  // ↳ Heute oder später fällige Wochen können noch nicht abgerechnet sein.
+            var log=farm.Reports[^age].Log;  // ↳ Die Speicherprüfung sichert bereits die lückenlose Reihenfolge der Tagesbücher.
+            decimal fee=log.Expense.GetValueOrDefault("Vertragsstrafe");  // ↳ Nur dieser eine Vertrag kann an diesem Abend eine Strafe auslösen.
+            if(fee>d.Penalty)return false;  // ↳ Bei knapper Kasse kann die tatsächliche Strafe kleiner oder null sein.
+            bool possible=fee==0&&log.Income.GetValueOrDefault("Lieferungen")>=d.Price&&log.Sales.GetValueOrDefault(d.K)>=d.Units;  // ↳ Eine Anfrage oder ein zusätzlicher Verkauf darf die Tagessummen erhöhen.
+            if(d.Pickups==null){if(possible)fulfilled++;continue;}  // ↳ Alte Tagesbücher liefern nur eine Obergrenze für Erfolge.
+            var slip=d.Pickups[i];  // ↳ Beim neuen Vertrag zählt die belegte Abholung und nicht die Summe fremder Verkäufe.
+            if(slip.Day!=due||slip.Fee!=fee)return false;  // ↳ Vertauschte Wochen und abweichende Strafen ablehnen.
+            if(slip.Units==0&&slip.Paid==0)continue;  // ↳ Ohne Übergabe und Auszahlung bleibt es ein Ausfall.
+            if(!possible||slip.Units!=d.Units||slip.Paid!=d.Price)return false;  // ↳ Weder Teilmengen noch abweichende Gutschriften erfüllen eine Woche.
+            fulfilled++;  // ↳ Erst jetzt trägt der Beleg zum Bonus bei.
+        }  // ↳ Ende der abgeschlossenen Termine.
+        return needsSlips?d.Done==fulfilled:d.Done<=fulfilled;  // ↳ Bei neuen Abschlüssen muss jede einzelne Erfolgsmeldung belegt sein.
+    }  // ↳ Ende der Abholprüfung.
 
     internal static bool ValidDeal(State s,int day){  // ↳ Definiert ValidDeal mit Rückgabetyp bool
         if(s.Deal is not {} d)return true;  // ↳ Liefert true, falls s.Deal is not {} d
@@ -227,12 +288,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(age>DealLead+(DealWeeks-1)*DealEvery||age>s.Farm.Reports.Count||  // ↳ Schützt den Zugriff auf die damalige Jahreszeit.
                 (rate.Buyer,rate.K,rate.Grade,rate.Signed)!=(d.Buyer,d.K,d.Grade,d.Signed)||d.Grade!=1||  // ↳ Die aktuell ausgegebenen Verträge verlangen normale Güte.
                 rate.Relations<0||rate.Relations>s.Farm.World.Relations.GetValueOrDefault(d.Buyer)||  // ↳ Nachträgliche Aufträge erhöhen den damaligen Aufschlag nicht.
-                rate.Basis is <=0 or >500||!PossibleOpening(s.Farm,d.K,age,rate.Basis)||  // ↳ Nutzt die gemeinsame Marktprüfung für den Tag der Zusage.
+                rate.Basis is <=0 or >500||!PossibleOpening(s.Farm,d.K,age,rate.Basis,rate.Market,rate.Gap)||  // ↳ Nutzt die gemeinsame Marktprüfung für den Tag der Zusage.
                 rate.Unit!=ValleyDirector.RewardFor(Game.GradedPrice(rate.Basis,d.Grade),1,b,rate.Relations)||  // ↳ Ermittelt den gebundenen Stückpreis aus dem ursprünglichen Ansatz.
                 d.Price!=rate.Unit*d.Units)return false;  // ↳ Erkennt gemeinsam veränderte Preise, Strafen und Boni vor dem Laden.
         }  // ↳ Ende der Belegprüfung.
         return d.Units==b.Limit*2&&d.Grade is >=0 and <=2&&d.Done+d.Missed<DealWeeks&&  // ↳ Liefert d.Units==b.Limit*2&&d.Grade is >=0 and <…
-            d.Signed>=1&&d.Next==d.Signed+DealLead+(d.Done+d.Missed)*DealEvery&&d.Next>=day&&  // ↳ Verknüpft die Teilausdrücke mit >=
+            d.Next==d.Signed+DealLead+(d.Done+d.Missed)*DealEvery&&d.Next>=day&&ValidPickups(s.Farm,d)&&  // ↳ Der nächste Termin ist offen und alle früheren müssen wirklich vorbei sein.
             d.Price>0&&Euro.Valid(d.Price*DealWeeks)&&d.Penalty==Euro.Round(d.Price*DealPenaltyShare)&&  // ↳ Verknüpft die Teilausdrücke mit >
             d.Bonus==Euro.Round(d.Price*DealWeeks*DealBonusShare);  // ↳ Verknüpft die Teilausdrücke mit ==
     }  // ↳ Ende von ValidDeal

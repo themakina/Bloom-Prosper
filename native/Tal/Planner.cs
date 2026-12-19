@@ -242,6 +242,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         return heads[top]=fit;  // ↳ Liefert heads[top]=fit
     }  // ↳ Ende von SideHead
     void Side(string top,string title,int height=541){  // ↳ Definiert die Aktion Side
+        if(height>590&&App.Panel is "garden" or "info")PositionPanel(height);  // ↳ Hohe Gartenfenster enden auch bei großer Schrift über der Werkzeugleiste.
         Card(Right,116,388,height,Milk);  // ↳ Ruft Card auf
         T(SideHead(top),Left,149,179,15,Green);  // ↳ Ruft T auf
         T(title,Left,181,300,29,Ink,false,true);  // ↳ Ruft T auf

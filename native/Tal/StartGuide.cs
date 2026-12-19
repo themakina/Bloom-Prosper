@@ -92,6 +92,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         return meadow.spot;  // ↳ Liefert meadow.spot
     }  // ↳ Ende von FreeMeadow
 
+    Cell? MeadowReturn()=>App.Drag==null&&App.Draft!=null&&App.BedPreview!=null&&App.ForeignBed?FreeMeadow():null;  // ↳ Nur eine abgeschlossene fremde Auswahl mit erreichbarer Alternative bekommt einen Rückweg.
+    void ShowOwnMeadow(){  // ↳ Führt nach der ausdrücklichen Entscheidung zum nächsten geprüften Platz.
+        if(MeadowReturn() is not {} spot)return;  // ↳ Behält die Zeichnung, wenn das Ziel inzwischen nicht mehr frei ist.
+        App.ResetDrawing();App.Eraser=false;App.NoteTime=0;  // ↳ Löst die fremde Auswahl und macht den nächsten Strich wieder zum Malen.
+        float offset=App.PaintBed?.5f:1;  // ↳ Der Pinsel belegt einen Quadratmeter, das Raster vier.
+        View.Focus(new(spot.X+offset,0,spot.Z+offset),20);  // ↳ Bewegt nur die Kamera und erteilt keinen Auftrag.
+    }  // ↳ Ende der Rückkehr zur eigenen Wiese.
+
     // Das Ziel folgt dem Spielstand und dem, was gerade geöffnet ist. Es wird nichts gemerkt.
     Aim ResolveAim(){  // ↳ Definiert ResolveAim mit Rückgabetyp Aim
         aimStep=null;  // ↳ Setzt aimStep auf null
@@ -101,12 +109,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         switch(step.Stage){  // ↳ Wählt den Fall für step.Stage
             case StartStage.Bed:case StartStage.Expand:  // ↳ Behandelt den Wert StartStage.Bed
                 if(tool!="hoe")return Press("Beete","Klicke auf „Beete“");  // ↳ Liefert Press("Beete","Klicke auf „Beete“"), falls tool!="hoe"
+                if(MeadowReturn()!=null)return Press("Zur Wiese","Löse die Auswahl und zeige deine Wiese",true);  // ↳ Außerhalb des Hofs führt die Hilfe direkt zu einem zulässigen neuen Versuch.
                 if(App.PaintBed&&App.Drag==null){  // ↳ Erst nach dem Loslassen steht fest, welche Pinselinseln gesperrt sind.
                     if(App.Draft!=null&&App.BedPreview is {Skipped.Count:>0})  // ↳ Schon eine gesperrte Insel verhindert den gesamten Auftrag. Der Bauplan nennt den Grund.
                         return Press("Radierer",App.Eraser?"Radiere nur die gesperrten Stellen aus":"Wähle den Radierer für gesperrte Stellen");  // ↳ Erhält freie Striche und überlässt die Korrektur der spielenden Person.
                     if(App.Draft==null&&App.Eraser)return Press("Malen","Wähle Malen für dein Beet");  // ↳ Nach dem letzten gelöschten Punkt würde ein Klick auf die Wiese weiter radieren.
                 }  // ↳ Andere Zeichenformen dürfen weiterhin nur die freien Beete bestätigen.
-                if(App.Draft!=null&&App.BedPreview is {Ready.Count:>0} draft&&(!App.PaintBed||draft.Skipped.Count==0))return Press("Beete anlegen",App.BedPreview.Ready.Count==1?"Bestätige das Beet":"Bestätige die Beete",true);  // ↳ Prüft die Bedingung (App.Draft!=null&&App.BedPreview is…
+                if(App.Draft!=null&&App.Drag==null&&App.BedPreview is {} draft){  // ↳ Prüft den fertigen Entwurf vor der Bestätigung.
+                    if(draft.Ready.Count>0&&(!App.PaintBed||draft.Skipped.Count==0))return Press("Beete anlegen",  // ↳ Das Raster darf freie Beete aus einer gemischten Auswahl anlegen.
+                        draft.Skipped.Count>0?"Bestätige nur die freien Beete":draft.Ready.Count==1?"Bestätige das Beet":"Bestätige die Beete",true);  // ↳ Benennt die Teilbestätigung ausdrücklich.
+                    if(App.Layout==PlotStyle.Rectangle&&draft.Skipped.Count>0)return Press("Lösen","Löse das gesperrte Rechteck",true);  // ↳ Bei vollständig belegtem Raster bleibt die Hilfe erreichbar.
+                }  // ↳ Ende der Prüfung für gezeichnete Beete.
                 if(App.Drag!=null||App.Draft!=null)return default;  // ↳ Liefert default, falls App.Drag!=null||App.Draft!=null
                 return FreeMeadow() is {} spot?new(AimKind.Meadow,Caption:"Klicke hier auf die Wiese",Spot:spot):default;  // ↳ Liefert je nach FreeMeadow() is {} spot entweder new(AimKind… oder default
             case StartStage.Seed:  // ↳ Behandelt den Wert StartStage.Seed

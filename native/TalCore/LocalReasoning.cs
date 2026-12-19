@@ -13,7 +13,8 @@ public enum InferenceProfile { Cpu, Hybrid, Gpu }  // ↳ Definiert die Aufzähl
 public sealed record ModelEndpoint(bool Enabled=false,int Port=8080,string Name="qwen4-35b-a3b",  // ↳ Definiert den Datensatz ModelEndpoint
     InferenceProfile Profile=InferenceProfile.Cpu,int Seconds=60,int ReserveMb=512,int VideoLimitMb=4096)  // ↳ Übernimmt Profile vom Typ InferenceProfile
 {  // ↳ Beginn von ModelEndpoint
-    public bool Valid()=>Port is >=1024 and <=65535&&Name is {Length:>0 and <=96}&&  // ↳ Valid liefert Port is >=1024 and <=65535&&Name is…
+    public bool LongerGardenAdvice {get;init;}  // ↳ Ohne ausdrückliche Wahl behalten auch ältere Geräteprofile die kurze Wartezeit
+    public bool Valid()=>Port is >=1024 and <=65535&&Name is {Length:>0 and <=96}&&  // ↳ Prüft den Dienst unabhängig von der Wartezeit im Gartenfenster
         Name.All(c=>char.IsAsciiLetterOrDigit(c)||c is '-' or '.' or '_' or '/' or ':')&&!Name.Contains("..")&&  // ↳ Ruft Name.All auf
         Seconds is >=1 and <=60&&Enum.IsDefined(Profile)&&ReserveMb is >=128 and <=16384&&VideoLimitMb is >=128 and <=65536;  // ↳ Ergänzt die Deklaration von Valid
 }  // ↳ Ende von ModelEndpoint
