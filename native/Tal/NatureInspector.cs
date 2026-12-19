@@ -61,10 +61,6 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     void NatureWindow()  // ↳ Definiert die Aktion NatureWindow
     {  // ↳ Beginn von NatureWindow
-        if(editingPlant!=0&&climateTab==3&&F.Find(editingPlant) is {Crop.Length:>0} seedling&&V.By(editingPlant) is {} planted){  // ↳ Prüft die Bedingung (editingPlant!=0&&climateTab==3&&F.Find(editingP…
-            PlantPlaceWindow(planted,seedling);return;  // ↳ Die Platzwahl erhält eine eigene Karte ohne überlagerte Naturansicht.
-        }  // ↳ Ende von NatureWindow
-        editingPlant=0;  // ↳ Verwirft einen nicht mehr gültigen Entwurf.
         if(climateTab==4){BedWindow();return;}  // ↳ Führt den Zweig aus, wenn climateTab==4
         Modal(104,48,1392,800,$"Feldbeobachtung   /   {F.Stamp}   /   Tag {F.Day}","Vegetation");  // ↳ Ruft Modal auf
         string[] tabs=["Standort","Pflanzenverlauf","Spielregeln","Bestand"];  // ↳ Initialisiert tabs mit ["Standort","Pflanzenverlauf"…

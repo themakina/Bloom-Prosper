@@ -62,7 +62,6 @@ public sealed class PlantHistory  // ↳ Definiert die Klasse PlantHistory
 {  // ↳ Beginn von PlantHistory
     public string Crop="";  // ↳ Initialisiert Crop mit ""
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public byte[]? Shoots;  // ↳ Legt Shoots vom Typ byte[]? an
-    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<int,PlantOffset>? Positions;  // ↳ Speichert nur von Hand geänderte Plätze für diese Aussaat.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public CareNote? Care;  // ↳ Legt Care vom Typ CareNote? an
     // Only keep a second entry if other work would hide the last real water dose.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public CareNote? EarlierWater;  // ↳ Legt EarlierWater vom Typ CareNote? an
@@ -125,7 +124,6 @@ public sealed class Habitat  // ↳ Definiert die Klasse Habitat
         foreach(var (id,r) in Beds)  // ↳ Setzt Valid fort
             if(r==null||string.IsNullOrEmpty(r.Crop)||state.Farm.Find(id) is not {} bed||bed.Crop!=r.Crop||  // ↳ Liefert false, falls r==null||string.IsNullOrEmpty(r.Crop…
                 !Valley.ValidShoots(bed,r.Shoots)||!r.Valid(state.Farm.Day)||  // ↳ Ergänzt die Bedingung r==null||string.IsNullOrEmpty(r.Crop…
-                !Valley.ValidPositions(state,bed,r.Positions)||  // ↳ Lehnt fremde Indizes, zu enge Abstände und Ziele außerhalb des Beets ab.
                 r.LastWater is {Minute:int at} dose&&dose.Day==state.Farm.Day&&at>state.Farm.Minutes)return false;  // ↳ Verknüpft die Teilausdrücke mit &&
         return Seeds.All(x=>Valley.Content.Crop(x.Key)&&x.Value!=null&&x.Value.Count>0&&x.Value.Count<=100_000_000&&  // ↳ Liefert Seeds.All(x=>Valley.Content.Crop(x.Key)&&x…
             x.Value.TotalGrade>=0&&x.Value.TotalGrade<=2*x.Value.Count)&&  // ↳ Verknüpft die Teilausdrücke mit >=
