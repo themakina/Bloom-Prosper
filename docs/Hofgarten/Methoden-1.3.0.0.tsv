@@ -275,10 +275,12 @@ neu	–	–	native/Tal/CentrePanel.cs	Tal.Hud.ReturnDraft(IReadOnlyList < Return
 neu	–	–	native/Tal/CentrePanel.cs	Tal.Hud.ReturnLines()	348	–	BP-065 BP-062 BP-018	Fachvergleich offen
 neu	–	–	native/Tal/CentrePanel.cs	Tal.Hud.ReturnDeskOpen	349	–	BP-065 BP-062 BP-018	Fachvergleich offen
 neu	–	–	native/Tal/CentrePanel.cs	Tal.Hud.ReturnPanel()	350	–	BP-065 BP-062 BP-018	Fachvergleich offen
-neu	–	–	native/Tal/CentreView.cs	Tal.CentreView.ShelfLabel(string)	47	–	BP-065 BP-062 BP-018	Fachvergleich offen
-neu	–	–	native/Tal/CentreView.cs	Tal.CentreView.TrolleyAt	49	–	BP-065 BP-062 BP-018	Fachvergleich offen
-geändert	native/Tal/CentreView.cs	Tal.CentreView.Sync(Valley)	native/Tal/CentreView.cs	Tal.CentreView.Sync(Valley)	208	–	BP-065 BP-062 BP-018	Fachvergleich offen
-geändert	native/Tal/CentreView.cs	Tal.CentreView.ShowHall(Valley,Vector3,Vector3,float,float,Person)	native/Tal/CentreView.cs	Tal.CentreView.ShowHall(Valley,Vector3,Vector3,float,float,Person)	241	–	BP-065 BP-062 BP-018	Fachvergleich offen
+geändert	native/Tal/CentreView.cs	Tal.CentreView.Facing(string)	native/Tal/CentreView.cs	Tal.CentreView.Facing(string)	46	–	BP-065 BP-062 BP-018	Fachvergleich offen
+neu	–	–	native/Tal/CentreView.cs	Tal.CentreView.ShelfLabel(string)	48	–	BP-065 BP-062 BP-018	Fachvergleich offen
+neu	–	–	native/Tal/CentreView.cs	Tal.CentreView.TrolleyAt	50	–	BP-065 BP-062 BP-018	Fachvergleich offen
+geändert	native/Tal/CentreView.cs	Tal.CentreView.Build(Valley)	native/Tal/CentreView.cs	Tal.CentreView.Build(Valley)	62	–	BP-065 BP-062 BP-018	Fachvergleich offen
+geändert	native/Tal/CentreView.cs	Tal.CentreView.Sync(Valley)	native/Tal/CentreView.cs	Tal.CentreView.Sync(Valley)	209	–	BP-065 BP-062 BP-018	Fachvergleich offen
+geändert	native/Tal/CentreView.cs	Tal.CentreView.ShowHall(Valley,Vector3,Vector3,float,float,Person)	native/Tal/CentreView.cs	Tal.CentreView.ShowHall(Valley,Vector3,Vector3,float,float,Person)	242	–	BP-065 BP-062 BP-018	Fachvergleich offen
 neu	–	–	native/Tal/ChainChecks.cs	Tal.Main.ChainChecks()	10	–	BP-091 BP-103 BP-042 BP-066	Fachvergleich offen
 neu	–	–	native/Tal/ChainChecks.cs	Tal.Main.ChainChecks().Do(Result)	13	–	BP-091 BP-103 BP-042 BP-066	Fachvergleich offen
 neu	–	–	native/Tal/ChainChecks.cs	Tal.Main.ChainChecks().Level(string)	14	–	BP-091 BP-103 BP-042 BP-066	Fachvergleich offen
@@ -761,10 +763,11 @@ geändert	native/Tal/GuideSheet.cs	Tal.Hud.GuideCourses(GuidanceOptions)	native/
 geändert	native/Tal/GuideSheet.cs	Tal.Hud.GuideSettings(GuidanceOptions)	native/Tal/GuideSheet.cs	Tal.Hud.GuideSettings(GuidanceOptions)	355	–	BP-136	Fachvergleich offen
 geändert	native/Tal/GuideSheet.cs	Tal.Hud.GuideSettings(GuidanceOptions).Option(int,string,string,bool,GuidanceOptions)	native/Tal/GuideSheet.cs	Tal.Hud.GuideSettings(GuidanceOptions).Option(int,string,string,bool,GuidanceOptions)	363	–	BP-136	Fachvergleich offen
 geändert	native/Tal/HallChecks.cs	Tal.Main.PressObject(Cell,float)	native/Tal/HallChecks.cs	Tal.Main.PressObject(Cell,float)	7	–	BP-065 BP-062 BP-136	Fachvergleich offen
-geändert	native/Tal/HallChecks.cs	Tal.Main.HallChecks()	native/Tal/HallChecks.cs	Tal.Main.HallChecks()	56	–	BP-065 BP-062 BP-136	Fachvergleich offen
+geändert	native/Tal/HallChecks.cs	Tal.Main.HallChecks()	native/Tal/HallChecks.cs	Tal.Main.HallChecks()	69	–	BP-065 BP-062 BP-136	Fachvergleich offen
 neu	–	–	native/Tal/HallChecks.cs	Tal.Main.MixedDockChecks()	16	–	BP-065 BP-062 BP-136	Fachvergleich offen
 neu	–	–	native/Tal/HallChecks.cs	Tal.Main.MixedDockChecks().CheckLine(string,int,int,int)	30	–	BP-065 BP-062 BP-136	Fachvergleich offen
-neu	–	–	native/Tal/HallChecks.cs	Tal.Main.HallChecks().AtDoor()	273	–	BP-065 BP-062 BP-136	Fachvergleich offen
+neu	–	–	native/Tal/HallChecks.cs	Tal.Main.CheckShelfCounts()	56	–	BP-065 BP-062 BP-136	Fachvergleich offen
+neu	–	–	native/Tal/HallChecks.cs	Tal.Main.HallChecks().AtDoor()	291	–	BP-065 BP-062 BP-136	Fachvergleich offen
 geändert	native/Tal/Handles.cs	Tal.Main.Nodes	native/Tal/Handles.cs	Tal.Main.Nodes	7	–	BP-140 BP-017 BP-030	Fachvergleich offen
 geändert	native/Tal/Handles.cs	Tal.Main.StepPoint(bool)	native/Tal/Handles.cs	Tal.Main.StepPoint(bool)	34	–	BP-140 BP-017 BP-030	Fachvergleich offen
 neu	–	–	native/Tal/HarvestCalendarChecks.cs	Tal.Main.HarvestCalendarChecks()	6	–	BP-106 BP-091	Fachvergleich offen

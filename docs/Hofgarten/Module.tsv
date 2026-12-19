@@ -136,7 +136,7 @@ native/Tal/GroundContact.cs	Client	BP-021 BP-101 BP-103	10	–
 native/Tal/GroundMoistureChecks.cs	Clienttest	BP-103 BP-106	1	–
 native/Tal/GuidanceChecks.cs	Clienttest	BP-136 BP-137	8	–
 native/Tal/GuideSheet.cs	Client	BP-136	21	–
-native/Tal/HallChecks.cs	Clienttest	BP-065 BP-062 BP-136	7	–
+native/Tal/HallChecks.cs	Clienttest	BP-065 BP-062 BP-136	8	–
 native/Tal/HandContact.cs	Client	BP-102	5	–
 native/Tal/Handles.cs	Client	BP-140 BP-017 BP-030	21	–
 native/Tal/HarvestCalendarChecks.cs	Clienttest	BP-106 BP-091	1	–

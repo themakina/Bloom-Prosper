@@ -6,6 +6,8 @@
 
 ## Nächste Version · In Entwicklung
 
+- Der Fachmarkt verwendet seine Regalgruppen bei Bestandsänderungen direkt weiter und prüft beim Ladetest auch die Zahl der dargestellten Waren.
+
 - Unter **Esc → Bloom Intelligence → Lokales Modell** kannst du der Gartenhilfe auf Wunsch drei Sekunden Zeit geben. Der Standard bleibt bei 1,4 Sekunden. Die Bedienung bleibt frei.
 - Im Ernteplan siehst du, wie viel zusätzlicher Platz im Lager nötig wäre. Im Liefervertrag erkennst du, welche Ware vor der Abholung abläuft und ob am letzten Tag noch Zeit für den Ernteweg bleibt.
 - Der Ladeschein erklärt die Preise der Dorfrunde. Beim Verhandeln bleibt deine angefangene Antwort erhalten, während du das Angebot prüfst.

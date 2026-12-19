@@ -1239,12 +1239,20 @@
       "supplement": [
         "Hofausbau-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "5e4a5491fef956c3a07effd5075ee3e84d522872f2133c384e80e9a3fbbe14e7",
+      "results": "2e373d7a31fe655bcbf19fd4de3dca4b32e416668dfba6f5cbbf5ec598cd47a6",
+      "supplement": [
+        "Vertragsbeleg-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "5e4a5491fef956c3a07effd5075ee3e84d522872f2133c384e80e9a3fbbe14e7",
-  "results": "2e373d7a31fe655bcbf19fd4de3dca4b32e416668dfba6f5cbbf5ec598cd47a6",
+  "code": "56e318e06b9ca35a9f8ff504e46e9fb7b7ff186f80a3d92097a220f79d458e4d",
+  "results": "c1c683a1e2bff7577bfcece416a8471fcb3216614f763fec7504a8c2bfcbf244",
   "supplement": [
-    "Vertragsbeleg-Linux.txt"
+    "Regalgruppen-Linux.txt"
   ]
 }

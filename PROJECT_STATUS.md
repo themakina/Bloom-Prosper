@@ -12,6 +12,8 @@
 
 ## Wo weiterarbeiten?
 
+**Regale nach dem Hofwechsel** · [Spielcode 56e318e0](https://github.com/themakina/Bloom-Prosper/commit/56e318e06b9ca35a9f8ff504e46e9fb7b7ff186f80a3d92097a220f79d458e4d) und [Linux-Lauf](docs/Weitental2/Tests31/Regalgruppen-Linux.txt). Die Marktansicht hält die 194 beim Aufbau erzeugten Regalgruppen bis zum Ende der Ansicht direkt vor. Der Ladeweg prüft jede sichtbare Menge gegen Bestand und Kapazität. Die persönliche Sichtprüfung der Nachlieferung bleibt offen.
+
 **Vertragspreise und Erntewege** · [Spielcode 5e4a5491](https://github.com/themakina/Bloom-Prosper/commit/5e4a5491fef956c3a07effd5075ee3e84d522872f2133c384e80e9a3fbbe14e7) und [Linux-Lauf](docs/Weitental2/Tests31/Vertragsbeleg-Linux.txt). Der Tagesabschluss hält bei einer veränderten Zusage vor der ersten Buchung an. Der Kalender zeigt Platzbedarf, die Vertragsansicht den Verfall vor der Abholung und am Abholtag die Zeit für eine mögliche Ernte. Im Mischbeet führen Werkzeug, Kontextmenü und Inspektor zur gleichen Einzelpflege. Die Vorschau für die kommende Frostnacht berücksichtigt Ersatzware und Schutzvlies. Weitere Wetterfolgen und die verfügbare Arbeitszeit an späteren Tagen bleiben offen.
 
 **Planung für Berufe und Personal.** Die [Abnahmefolge](docs/Entwicklung/Hofleben.md#selbstständig-arbeiten-und-aufgaben-teilen) ordnet 18 Berufsprofile und fünf gemeinsame Teilfunktionen ein. Der vorhandene Hofstand, die Einkaufshilfe und bestehende Schichten sind Anknüpfungspunkte. Die neuen Aufträge bleiben geplant. Aktuelle Arbeiten an Belegung, Preisen und Lieferung behalten Vorrang.

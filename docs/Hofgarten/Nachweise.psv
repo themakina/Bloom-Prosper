@@ -637,3 +637,4 @@ pinzette122|TalCore/GroundCare.cs|Tal/WorldChecks.cs|Vertragsbelegspiel|OK MISCH
 abbruch122|TalCore/LocalReasoning.cs|TalTests/ReasoningTests.cs|Vertragsbelegkern|OK BERATUNGSABBRUCH ·|PendingCancellation
 widerruf122|TalCore/LocalReasoning.cs|TalTests/GardenAdviceTests.cs|Vertragsbelegkern|OK LOKALAUSFALL ·|Rain
 widerrufui122|Tal/PlantCounsel.cs|Tal/MindDeskChecks.cs|Vertragsbelegspiel|OK HOFABBRUCH ·|MindDeskChecks
+regal123|Tal/CentreView.cs|Tal/HallChecks.cs|Regalgruppenspiel|OK REGALGRUPPEN ·|HallChecks
