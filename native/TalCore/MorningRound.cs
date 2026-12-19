@@ -19,6 +19,7 @@ public sealed record CareSettings(CareWater Water=CareWater.Bedarf,bool Weed=tru
 public sealed record BedCare(int Id,string Crop,int Age,decimal Moisture,int Grade,bool Ready,  // ↳ Definiert den Datensatz BedCare
     decimal Need,decimal Litres,bool Weed,bool Feed,int Picked,string Note,bool Skipped,bool Trial)  // ↳ Übernimmt Need vom Typ decimal
 {  // ↳ Beginn von BedCare
+    public bool WaterPending {get;init;}  // ↳ Kennzeichnet offene Gießziele ausschließlich bei zu wenig frei verfügbarem Wasser.
     public bool Omitted=>Skipped||Trial;  // ↳ Omitted liefert Skipped||Trial
     public bool Active=>Litres>0||Weed||Feed||Picked>0;  // ↳ Active liefert Litres>0||Weed||Feed||Picked>0
 }  // ↳ Ende von BedCare
@@ -162,7 +163,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 if(b.Need>0){  // ↳ Führt den Zweig aus, wenn b.Need>0
                     decimal dose=doses.GetValueOrDefault(b.Id);  // ↳ Initialisiert dose mit doses.GetValueOrDefault(b.Id)
                     if(settings.Water==CareWater.Aus)notes.Add("Gießen ausgeschaltet");  // ↳ Ergänzt "Gießen ausgeschaltet" in notes, falls settings.Water==CareWater.Aus
-                    else if(dose==0)notes.Add(waterBlocks.GetValueOrDefault(b.Id)??"Wasser nach Rücklage zu knapp");  // ↳ Nennt die Belegung von Beet oder Kanne, wenn der Vorrat gar nicht die Ursache ist.
+                    else if(dose==0){  // ↳ Trennt gesperrte Ziele vom tatsächlich ungedeckten Bedarf.
+                        if(waterBlocks.TryGetValue(b.Id,out var reason))notes.Add(reason);  // ↳ Übernimmt die Belegung aus der Vorprüfung.
+                        else{  // ↳ Das Beet ist frei, aber die kleinste volle Gabe passt nicht mehr ins Budget.
+                            b=b with{WaterPending=true};  // ↳ Behält das offene Ziel für die Teilmengenauswahl bei.
+                            notes.Add("Wasser nach Rücklage zu knapp");  // ↳ Begründet die fehlende Gabe im Beetdetail.
+                        }  // ↳ Ende der Mengenprüfung.
+                    }  // ↳ Ende der Prüfung ohne Gießgabe.
                     else if(Add("water",settings.Water==CareWater.Bedarf?0:dose))b=b with{Litres=dose};  // ↳ Sonst gilt die Bedingung Add("water",settings.Water==CareWater…
                 }  // ↳ Ende von Bedingung b.Need>0
                 if(tile.Weed&&settings.Weed&&Add("weed"))b=b with{Weed=true};  // ↳ Setzt b auf eine Kopie von b mit angepassten Werten, falls tile.Weed&&settings.Weed&&Add("weed")
