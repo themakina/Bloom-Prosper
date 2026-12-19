@@ -156,6 +156,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return null;  // ↳ Liefert null
     }  // ↳ Ende von SupplyNews
 
+    internal decimal SupplierUnitCost(string key)=>Euro.Round(ListPrice(key,1)*.65m);  // ↳ Der Lieferant berechnet 65 % je Artikel. Erst den Stückpreis runden, danach die Menge anwenden.
     void RestockRetail(){  // ↳ Definiert die Aktion RestockRetail
         if(S.Retail is not {} shop)return;  // ↳ Beendet den Aufruf, falls S.Retail is not {} shop
         ExpireReceipts(shop);  // ↳ Ruft ExpireReceipts mit shop auf
@@ -175,7 +176,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(load.Due>F.Day){waiting.Add(load);continue;}  // ↳ Führt den Zweig aus, wenn load.Due>F.Day
             if(snow){waiting.Add(load with{Due=F.Day+1});continue;}  // ↳ Führt den Zweig aus, wenn snow
             if(gap!=null&&gap.Supplier==SupplierOf(load.Key)){waiting.Add(load with{Due=gap.Until+1});continue;}  // ↳ Führt den Zweig aus, wenn gap!=null&&gap.Supplier==SupplierOf(load…
-            decimal wholesale=Euro.Round(ListPrice(load.Key,1)*.65m);  // ↳ Initialisiert wholesale mit den gerundeten Wert aus (ListPrice(load.Key,1)*.65m)
+            decimal wholesale=SupplierUnitCost(load.Key);  // ↳ Verwendet den gerundeten Stückpreis des Lieferanten.
             if(wholesale<=0)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls wholesale<=0
             // The retailer pays on delivery. What the till cannot cover goes back and is ordered again.
             int units=(int)Math.Min(load.Units,decimal.Floor(shop.Capital/wholesale));  // ↳ Initialisiert units mit (int)Math.Min(load.Units,decimal.Floor…

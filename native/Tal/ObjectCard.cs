@@ -56,6 +56,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         return false;  // ↳ Liefert false
     }  // ↳ Ende von BeginReading
     void ObjectReading(){  // ↳ Definiert die Aktion ObjectReading
+        if(Designing)return;  // ↳ Hält die Gestaltungsansicht frei von überlagerten Hinweisen.
         if(App.Drawing||App.Tool is not ("look" or "water")||App.Panel is not ("" or "info" or "waterplan")  // ↳ Beendet den Aufruf, falls App.Drawing||App.Tool is not ("look" or…
             ||App.Overlay!=""||flyout!=""||View.Distance>=34)return;  // ↳ Ergänzt die Bedingung App.Drawing||App.Tool is not ("look" or…
         var mouse=GetLocalMousePosition();  // ↳ Initialisiert mouse mit GetLocalMousePosition()

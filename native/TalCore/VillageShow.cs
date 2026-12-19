@@ -136,7 +136,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(lot.Store!=0)return $"Die Charge liegt in {DepotName(lot.Store)}. Die Dorfschau holt nur am Hoflager ab.";  // ↳ Liefert $"Die Charge liegt in {DepotName(lot.Store…, falls lot.Store!=0
         if(Carried(lot.Id))return "Erst die Ernte einlagern.";  // ↳ Liefert "Erst die Ernte einlagern.", falls Carried(lot.Id)
         if(IngredientHeld(lot.K,lot.Q))return "Diese Güte ist für die Küche oder einen Imbiss eingeplant.";  // ↳ Liefert "Diese Güte ist für die Küche oder einen…, falls IngredientHeld(lot.K,lot.Q)
-        if(Uncommitted(lot)<1)return "Die Charge ist für einen Verkauf oder Transport verplant.";  // ↳ Liefert "Die Charge ist für einen Verkauf oder…, falls Uncommitted(lot)<1
+        if(Uncommitted(lot)<1)return BoundStems(lot.Id)>0?FlowerHold:"Die Charge ist für einen Verkauf oder Transport verplant.";  // ↳ Liefert "Die Charge ist für einen Verkauf oder…, falls Uncommitted(lot)<1
         if(!InspectLot(lot,Standard).Traced)return "Herkunft nicht lückenlos. Die Jury nimmt nur Ware mit vollständigem Nachweis an.";  // ↳ Liefert "Herkunft nicht lückenlos. Die Jury nimmt…, falls !InspectLot(lot,Standard).Traced
         return "";  // ↳ Liefert ""
     }  // ↳ Ende von ShowBlock

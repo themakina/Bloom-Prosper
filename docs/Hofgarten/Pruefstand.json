@@ -1276,12 +1276,56 @@
           "results": "f116c35f5d32893e812862a1cd3914955e283e79ebc253122ceb88df3649da70"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "dabea54761c33ae6f840432580e4459c84f4d9f0859c76a9e7ed6a32d2148462",
+      "results": "96f3e39878cc63702d54adf01b659bc86aae6d6f841d7c6888e395869b0a371e",
+      "supplement": [
+        "Kompostwege-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "4bff044a5a92554da94bc730215c09f6041c6dee5cdb28891e212f98ffb1e4b6",
+      "results": "258569c7c1ae32bac100101cdf977cb69400fbbf519feadcea52de83287ee479",
+      "supplement": [
+        "Gartenwahl-Linux.txt",
+        "Gartentisch-Linux.txt"
+      ],
+      "parallel": {
+        "Gartentisch-Linux.txt": {
+          "platform": "Linux",
+          "code": "f273e7a5a816f3bd1e166a9b35924dcb16c89ab0893f2aeaa18b1ecd788cc1e2",
+          "results": "d2111b5a95d88a6c6b3d10c1af153b87f65c7476bd724e705428c8a61c2b520f"
+        },
+        "Gartenwahl-Linux.txt": {
+          "platform": "Linux",
+          "code": "3c92f75c0c06c38d76ecff6fa2d5981c73938d74c7e00cddd773beddc90bbb86",
+          "results": "1de731270b9f78b10295a7f98157e999c1ee15c1e2c14db0dcb07ee0a48a9869"
+        }
+      }
+    },
+    {
+      "platform": "Linux",
+      "code": "d2d8482234af2f3b8cab78536199aadf5c9eb11798fc0b129355a9801d0c14aa",
+      "results": "a0a0ed5e3752d2a20a195ca23b2c81e9fc38a8062c7e682e95815ce6ac860315",
+      "supplement": [
+        "Stuhlfarben-Linux.txt"
+      ],
+      "parallel": {
+        "Stuhlfarben-Linux.txt": {
+          "platform": "Linux",
+          "code": "28c68242c963cee645a62e623999ca7cd64d294af20f96236154adf97fff9f12",
+          "results": "ea2725fbf6223a7cb600fb9a2c697b183b115fe861855d68d973808e74bb9a1a"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "dabea54761c33ae6f840432580e4459c84f4d9f0859c76a9e7ed6a32d2148462",
-  "results": "96f3e39878cc63702d54adf01b659bc86aae6d6f841d7c6888e395869b0a371e",
+  "code": "e6eb8229e64b53e204827878f523e6b866a892e4a1d06a12a83dd99ef90d466c",
+  "results": "d63d8f78f3cfbc9ffcc3bb54d11b0befd3c8db7141d146171aa23899b16c8d32",
   "supplement": [
-    "Kompostwege-Linux.txt"
+    "Hilfewege-Linux.txt"
   ]
 }

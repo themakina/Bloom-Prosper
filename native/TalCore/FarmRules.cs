@@ -544,13 +544,18 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 return ($"Regel: Das Lager ist zu {share} % belegt, Grenze {rule.Limit} %.",0,BulletinKind.Supply,null);  // ↳ Liefert ($"Regel: Das Lager ist zu {share} %…
             }  // ↳ Ende von Fallunterscheidung für rule.Trigger
             case "deal":{  // ↳ Behandelt den Wert "deal"
-                // Dieselbe Rechnung wie die Abholung am Abend: freier Vorrat in der Vertragsgüte oder besser.
-                if(S.Deal is not {} d)return null;  // ↳ Liefert null, falls S.Deal is not {} d
-                int left=d.Next-F.Day,stock=DealStock(d.K,d.Grade);  // ↳ Legt left, stock vom Typ int an
-                if(left<0||left>rule.Limit||stock>=d.Units)return null;  // ↳ Liefert null, falls left<0||left>rule.Limit||stock>=d.Units
-                string when=left==0?"heute Abend":left==1?"morgen":$"in {left} Tagen";  // ↳ Initialisiert when mit je nach left==0 entweder "heute Abend" oder left==1?"morgen":…
-                return ($"Regel: Die Vertragslieferung von {d.Units} {Content.Goods[d.K].Name} an {Content.Buyers[d.Buyer].Name} ist {when} fällig, im Vorrat liegen nur {stock}.",  // ↳ Liefert ($"Regel: Die Vertragslieferung von {d…
-                    0,BulletinKind.Supply,null);  // ↳ Übergibt 0
+                if(S.Deal is not {} d)return null;  // ↳ Nach Vertragsende gibt es keinen offenen Abholtermin.
+                int left=d.Next-F.Day;  // ↳ Die Regel gilt für die nächste offene Lieferung.
+                if(left<0||left>rule.Limit)return null;  // ↳ Außerhalb des gewählten Vorlaufs ist keine Fristprüfung nötig.
+                if(RemainingDealWeeks().FirstOrDefault() is not {} next||next.Evening.Stock>=d.Units)return null;  // ↳ Nur freie Hausware, die bis zum Abholabend hält, deckt das Soll.
+                var evening=next.Evening;  // ↳ Der Vertrag liefert den Bestand und die getrennte Ernteschätzung für denselben Abend.
+                int today=DealStock(d.K,d.Grade);  // ↳ Der Unterschied zur verfügbaren Hausware heute erklärt den nahenden Verfall.
+                string when=left==0?"heute Abend":left==1?"morgen":$"in {left} Tagen";  // ↳ Den Vorlauf in ganzen Spieltagen nennen.
+                string notice=today>evening.Stock?  // ↳ Für Ware am letzten haltbaren Abend erscheint kein vorzeitiger Verfall.
+                    $"Regel: {d.Units} × {Content.Goods[d.K].Name} für {Content.Buyers[d.Buyer].Name} {when} fällig. Bis Tag {next.Day} halten ohne weitere Kühlung {evening.Stock} von {today} Stück.":  // ↳ Die Prognose nimmt keine künftige Kühlung vorweg.
+                    $"Regel: Die Vertragslieferung von {d.Units} {Content.Goods[d.K].Name} an {Content.Buyers[d.Buyer].Name} ist {when} fällig, im Vorrat liegen nur {evening.Stock}.";  // ↳ Bei reiner Bestandslücke bleibt die bestehende Meldung erhalten.
+                if(evening.Growing>0)notice+=$" Erwartete Ernte von {evening.Growing} Stück noch nicht im Haus.";  // ↳ Erwartete Ware ist erst nach der Einlagerung gesichert.
+                return (notice,0,BulletinKind.Supply,null);  // ↳ Nur melden, weder reservieren noch verkaufen oder eine Strafe buchen.
             }  // ↳ Ende von Fallunterscheidung für rule.Trigger
             case "frost":{  // ↳ Behandelt den Wert "frost"
                 // Dieselbe Warnung wie in Hofpost und Wirkungskette: Beete, deren Nacht heute unter die Frostgrenze ihrer Kultur fällt.

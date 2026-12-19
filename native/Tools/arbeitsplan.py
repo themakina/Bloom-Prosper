@@ -114,7 +114,13 @@ def symbol_names(row):  # ↳ Definiert die Funktion symbol_names
     path=row['symbol'].split('(')[0].split('.')  # ↳ Setzt path auf row['symbol'].split('(')[0].split(…
     if path[-1] in ('get','set','init','ctor'):  # ↳ Prüft die Bedingung path[-1] in ('get','set','init','ctor')
         path=path[:-1]  # ↳ Setzt path auf path[:-1]
-    return {path[-1],'.'.join(path[-2:]),'.'.join(path)}  # ↳ Liefert {path[-1],'.'.join(path[-2:]),'.'.join(path)}
+    def names(parts):  # ↳ Erhält den kurzen, typbezogenen und vollständig qualifizierten Zugriff.
+        return {parts[-1],'.'.join(parts[-2:]),'.'.join(parts)}  # ↳ Dieselbe Auswahl gilt mit und ohne Typparameter.
+    found=names(path)  # ↳ Bewahrt die exakte Schreibweise aus dem Roslyn-Verzeichnis.
+    member=re.sub(r'(?<=\w)<\s*@?\w+(?:\s*,\s*@?\w+)*\s*>$', '', path[-1])  # ↳ Entfernt nur die abschließende Typparameterliste eines generischen Mitglieds.
+    if member!=path[-1]:  # ↳ Belässt den umgebenden Typ und alle konkreten Parameter unverändert.
+        found.update(names([*path[:-1],member]))  # ↳ So bleibt auch Place<TState> über den Fachbezug Place erreichbar.
+    return found  # ↳ Andere Mitglieder oder Dateien erhalten keinen Treffer.
 
 
 class Index:  # ↳ Definiert die Klasse Index

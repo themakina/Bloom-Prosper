@@ -49,7 +49,7 @@ public sealed partial record Site(int Id,string Kind,Cell At,int Dir,int Owner) 
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? BuildAs {get;init;}  // ↳ Definiert die Eigenschaft BuildAs vom Typ string?
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Display {get;init;}  // ↳ Definiert die Eigenschaft Display vom Typ string?
     [JsonIgnore] internal string Outline=>BuildAs??Kind;  // ↳ Outline liefert BuildAs oder ersatzweise Kind
-    public bool ValidBays=>ValidArc&&(Pivot==null||Owner==0&&Pivot.Value.ValidFor(Outline))&&(Form==null||Kind=="bed"&&Owner==0&&Dir==0&&Form.Problem==""&&At==Form.Anchor)&&(!Raised||Kind=="bed")&&(Kind=="pot"?Display!=null&&Valley.Potted(Display):Display==null)&&(Kind=="yard"?BuildAs!=null&&Valley.HasAssembly(BuildAs):BuildAs==null)&&(Cultivar==null||Kind=="apple"&&Dir==0&&Valley.Library.Varieties.ContainsKey(Cultivar))&&(Basin==0||Kind=="lake"&&Basin is 1 or 2)&&FitsStyle(Outline,Skew,ExtraRows)&&(!Pavers||Kind=="path")&&(Extension==0||Outline is "shed" or "pond"&&Extension is 1 or 2);  // ↳ Ermittelt ValidBays für die aktuelle Auswahl.
+    public bool ValidBays=>(Chairs==null||Kind=="terrace"&&Owner==0&&Chairs.Saved)&&ValidArc&&(Pivot==null||Owner==0&&Pivot.Value.ValidFor(Outline))&&(Form==null||Kind=="bed"&&Owner==0&&Dir==0&&Form.Problem==""&&At==Form.Anchor)&&(!Raised||Kind=="bed")&&(Kind=="pot"?Display!=null&&Valley.Potted(Display):Display==null)&&(Kind=="yard"?BuildAs!=null&&Valley.HasAssembly(BuildAs):BuildAs==null)&&(Cultivar==null||Kind=="apple"&&Dir==0&&Valley.Library.Varieties.ContainsKey(Cultivar))&&(Basin==0||Kind=="lake"&&Basin is 1 or 2)&&FitsStyle(Outline,Skew,ExtraRows)&&(!Pavers||Kind=="path")&&(Extension==0||Outline is "shed" or "pond"&&Extension is 1 or 2);  // ↳ Ermittelt ValidBays für die aktuelle Auswahl.
     public decimal Price=>Arc!=null?Arc.Layout().Price(At,Pavers):Cultivar is {} key&&Valley.Library.Varieties.TryGetValue(key,out var card)?card.Orchard!.Price:Pavers?3:Spec.Price*Modules;  // ↳ Ermittelt Price für die aktuelle Auswahl.
     public Spec Spec=>Display!=null?Spec.All["pot"] with{Name=Valley.Atlas.Names[Display].Name}:BuildAs==null?Spec.All[Kind]:Valley.SiteSpec(BuildAs);  // ↳ Spec liefert je nach Display!=null entweder Spec.All["pot"]… oder BuildAs=…
     public int W=>Dir%2==0?Width:Depth;  // ↳ W liefert je nach Dir%2==0 entweder Width oder Depth
@@ -84,6 +84,7 @@ public sealed record Lot(int Id,string K,int Q,int N,int Day,int Until){  // ↳
 }  // ↳ Ende von Lot
 public sealed class State  // ↳ Definiert die Klasse State
 {  // ↳ Beginn von State
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Bouquet? Bouquet;  // ↳ Referenziert die reservierten Stiele ohne zweite Bestandsführung.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public ContainerStock? Packs;  // ↳ Legt Packs vom Typ ContainerStock? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public RetailLedger? Retail;  // ↳ Legt Retail vom Typ RetailLedger? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull),JsonConverter(typeof(SortedNumbers))] public HashSet<int>? Disconnected;  // ↳ Legt Disconnected vom Typ HashSet<int>? an
@@ -99,6 +100,7 @@ public sealed class State  // ↳ Definiert die Klasse State
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Chronicle? Chronicle;  // ↳ Legt Chronicle vom Typ Chronicle? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public StaffBook? Staff;  // ↳ Legt Staff vom Typ StaffBook? an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public CostBook? Books;  // ↳ Legt Books vom Typ CostBook? an
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public HouseFinish? Finish;  // ↳ Eigene Lasuren bleiben getrennt von den unveränderlichen Baukörpern des Starthofs.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public RuleBook? Rules;  // ↳ Legt Rules vom Typ RuleBook? an
     public int Version=2;  // ↳ Initialisiert Version mit 2
     public uint Seed;  // ↳ Legt Seed vom Typ uint an
@@ -286,6 +288,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(proposed.Kind=="pot"&&moving==0&&InStore(proposed.Display!)<1)return No("Diesen Kübel zuerst im Fachmarkt abholen.");  // ↳ Meldet die Ablehnung „Diesen Kübel zuerst im Fachmarkt abholen.“, falls proposed.Kind=="pot"&&moving==0&&InStore…
         if(!Spec.Buildable.Contains(proposed.Kind)&&proposed.Kind is not ("bed" or "pot")||proposed.Dir is <0 or >3)return No("Unbekannter Bauplan.");  // ↳ Meldet die Ablehnung „Unbekannter Bauplan.“, falls !Spec.Buildable.Contains(proposed.Kind…
         if(moving!=0){  // ↳ Führt den Zweig aus, wenn moving!=0
+            if(HoldsVase(moving))return No(VaseInUse);
             var old=By(moving);  // ↳ Initialisiert old mit By(moving)
             if(old==null||old.Owner!=0||old.Kind!=proposed.Kind||old.Display!=proposed.Display||old.Pavers!=proposed.Pavers||old.Arc!=null||  // ↳ Prüft die Bedingung (old==null||old.Owner!=0||old.Kind!=proposed.Kin…
                 old.Kind=="apple")return No("Dieses Objekt kannst du nicht versetzen.");  // ↳ Verknüpft die Teilausdrücke mit ==
@@ -334,7 +337,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(!Spec.Buildable.Contains(kind)&&kind!="pot"||design.Owner!=0||design.Arc!=null||moving==0&&design.Pavers)  // ↳ Prüft die Bedingung (!Spec.Buildable.Contains(kind)&&kind!="pot"||de…
             return No("Bitte einen eigenen Bauplan wählen.");  // ↳ Meldet die Ablehnung „Bitte einen eigenen Bauplan wählen.“
         var old=By(moving);  // ↳ Initialisiert old mit By(moving)
-        var obj=design with{Id=old?.Id??F.Next};  // ↳ Initialisiert obj mit eine Kopie von design mit angepassten Werten
+        if(design.Chairs!=null&&design.Chairs!=old?.Chairs)return No("Färbe die Stühle nach dem Bau unter Gestalten.");  // ↳ Ein Bauplan kann keinen kostenlosen Anstrich mitbringen.
+        var obj=design with{Id=old?.Id??F.Next,Chairs=old?.Chairs};  // ↳ Beim Umsetzen stammen die Farben allein von der vorhandenen Terrasse.
         var test=CheckSite(obj,moving);  // ↳ Initialisiert test mit CheckSite(obj,moving)
         if(!test.Ok)return test;  // ↳ Liefert test, falls !test.Ok
         if(kind=="apple")return PrepareSapling(obj);  // ↳ Liefert PrepareSapling(obj), falls kind=="apple"
@@ -374,7 +378,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Bedingung kind=="glass"
         Rebuild();  // ↳ Ruft Rebuild auf
     }  // ↳ Ende von Install
-    public Result CanRemoveSite(int id){  // ↳ Definiert CanRemoveSite mit Rückgabetyp Result
+    public Result CanRemoveSite(int id){
+        if(HoldsVase(id))return No(VaseInUse);
         if(Busy)return No("Schließe die laufenden Arbeiten ab.");  // ↳ Meldet die Ablehnung „Schließe die laufenden Arbeiten ab.“, falls Busy
         var b=By(id);if(b==null||b.Owner!=0||b.Kind is "hut" or "well")return No("Das Objekt kann nicht abgebaut werden.");  // ↳ Initialisiert b mit By(id)
         if(b.Kind=="yard"&&(PendingPurchase?.Yard==id||WorkAt(id)!.Delivered.Count!=0))return No("Zuerst den Transport abschließen und Material zurückholen.");  // ↳ Meldet die Ablehnung „Zuerst den Transport abschließen und Material zurückholen.“, falls b.Kind=="yard"&&(PendingPurchase?.Yard=…

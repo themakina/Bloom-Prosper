@@ -4,50 +4,36 @@
 
 # Bloom & Prosper
 
-**Deine Welt, dein Hof** · Gartensimulation für Windows x64 · 1.3.0.0
+**Gartensimulation für Windows x64 · 1.3.0.0 · Deutsch · Offline spielbar**
 
-Deine Tomaten lassen die Blätter hängen. Brauchen sie Wasser oder stehen sie schon zu nass? In Bloom & Prosper lernst du deinen Garten mit jeder Ernte besser kennen. Du legst Beete an, kaufst im Fachmarkt ein und entscheidest, was du frisch verkaufst oder für später einkochst.
+Aus einem Brunnen, etwas Saatgut und 32 € entsteht dein Hof. Du bestimmst, wie er wächst. Ziehst du eine eigene Erbsensorte, versorgst du das Dorf mit frischem Gemüse oder legst du eine Obstwiese an und kochst deine Ernte ein?
 
-**[Für Windows herunterladen](https://github.com/themakina/Bloom-Prosper/releases/latest)** · [Spielanleitung](WEITENTAL.md) · [Was ist neu?](CHANGELOG.md) · [Dokumentation](docs/README.md)
+**[Windows-Version herunterladen](https://github.com/themakina/Bloom-Prosper/releases/latest)** · **[Spielumfang von A bis Z](SPIELUMFANG.md)** · [Spielanleitung](WEITENTAL.md)
 
-## Wie möchtest du anfangen?
+## Dein erster Spieltag
 
-Öffne auf der Downloadseite **Assets** und lade die Datei mit der Endung `Windows-x64.zip` herunter. Entpacke die gesamte ZIP und öffne `BloomAndProsper.exe`. Du kannst offline spielen. Ein Sprachmodell ist optional.
-
-- **Dein eigener Hof** · Du hast 32 €, einen Brunnen und Saatgut. Der Lernweg **Vom Beet zur Ernte** begleitet dich beim [ersten Anbau](WEITENTAL.md#das-erste-beet-anlegen).
-- **Ein Sommermorgen im Schaugarten** · Starte zwischen Obstbäumen, Terrasse und Gemüsebeeten. Über **F2 → Schaugarten testen** kannst du auf einem freien Platz [den Garten erkunden und weiterspielen](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden).
+1. Lade unter **Assets** die Datei mit der Endung `Windows-x64.zip` herunter. Entpacke sie vollständig und starte `BloomAndProsper.exe`.
+2. Beginne auf dem eigenen Hof mit [Vom Beet zur Ernte](WEITENTAL.md#das-erste-beet-anlegen). Über **F2 → Schaugarten testen** kannst du auf einem freien Speicherplatz auch einen [angelegten Sommergarten](docs/Weitental2/SPIELTIPPS.md#den-sommergarten-erkunden) übernehmen.
+3. Prüfe bei hängenden Blättern zuerst die [Bodenfeuchte](WEITENTAL.md#hängende-blätter-untersuchen). Dieselbe Blattstellung kann auf Trockenheit oder Staunässe hindeuten.
 
 ## Was möchtest du ausprobieren?
 
-| Dein Ziel | So geht es |
+| Auf dem Hof | Was du entscheiden kannst |
 | --- | --- |
-| Saatgut kaufen und verladen | [Im Fachmarkt einkaufen](WEITENTAL.md#im-fachmarkt-einkaufen) |
-| Welke Pflanzen retten | [Boden prüfen](WEITENTAL.md#hängende-blätter-untersuchen) |
-| Die Ernte verkaufen | [Liefern und verhandeln](WEITENTAL.md#die-erste-ernte-verkaufen) |
-| Wege und Beete anlegen | [Den Hof gestalten](docs/Weitental2/SPIELTIPPS.md#beete-und-wege-gestalten) |
-| Äpfel ernten und einkochen | [Obstwiese und Küche](docs/Weitental2/SPIELTIPPS.md#obstwiese-und-einkochküche) |
-| Hennen halten und Eier sammeln | [Hühner versorgen](docs/Weitental2/SPIELTIPPS.md#hühner-versorgen) |
-| Angeln und Fische züchten | [See und Teich](docs/Weitental2/SPIELTIPPS.md#angeln-und-fische-züchten) |
-| Geld für den Ausbau sparen | [Hofkasse prüfen](docs/Weitental2/SPIELTIPPS.md#einen-ausbau-bezahlen) |
-| Pflege und Dorfbesuche planen | [Den Tag planen](docs/Weitental2/SPIELTIPPS.md#den-tag-planen) |
+| [Garten und Anbau](docs/Weitental2/SPIELTIPPS.md#pflanzen-und-wasser) | Forme Beete, kombiniere Kulturen und züchte eigene Sorten. |
+| [Gestaltung und Bau](docs/Weitental2/SPIELTIPPS.md#beete-und-wege-gestalten) | Verändere das Gelände, lege Wege an und plane eine Terrasse. |
+| [Tiere und Teich](docs/Weitental2/SPIELTIPPS.md#angeln-und-fische-züchten) | Versorge [Hühner](docs/Weitental2/SPIELTIPPS.md#hühner-versorgen), sammle Eier und züchte Fische. |
+| [Obstwiese und Küche](docs/Weitental2/SPIELTIPPS.md#obstwiese-und-einkochküche) | Pflücke Obst und entscheide, was du frisch verkaufst, einlagerst oder verarbeitest. |
+| [Personal](docs/Weitental2/SPIELTIPPS.md#personal-einstellen-und-einplanen) | Vergleiche Bewerbungen, plane Schichten und übergib die Aussaat. |
+| [Handel und Finanzen](docs/Weitental2/SPIELTIPPS.md#was-verdient-der-hof) | Verhandle am Hofstand, wähle Lieferwege und vergleiche die Erträge deiner Produkte. |
+| [Dorf und Dorfschau](docs/Weitental2/SPIELTIPPS.md#dorfschau-und-schausiegel) | Gewinne Stammkunden, reiche deine besten Erzeugnisse ein und spezialisiere den Hof. |
 
-[Alle Spieltipps](docs/Weitental2/SPIELTIPPS.md) · [Tasten und Kamera](docs/Weitental2/SPIELTIPPS.md#bedienung-und-kamera)
+Im Spiel öffnet **F1** die passende Hilfe. **Strg + K** findet Begriffe und Aktionen. Bei einer gesperrten Aktion zeigen **F8** und **Eingabe**, was fehlt.
 
-**Tipp im Spiel** · Mit **F1** öffnest du die Hilfe zum aktuellen Menü. **Strg + K** findet Begriffe und Aktionen. Bei einer gesperrten Aktion zeigen **F8** und **Eingabe**, was noch fehlt.
+[Alle Spieltipps](docs/Weitental2/SPIELTIPPS.md) · [Tasten und Kamera](docs/Weitental2/SPIELTIPPS.md#bedienung-und-kamera) · [Optionales lokales Sprachmodell](docs/Weitental2/SPIELTIPPS.md#lokales-sprachmodell-einrichten)
 
-## Wie geht es weiter?
+## Entwicklung
 
-**Neu in 1.3.0.0** · [Beete frei formen](docs/Weitental2/SPIELTIPPS.md#wie-lege-ich-ein-rundes-oder-frei-geformtes-beet-an) und auf derselben Fläche [mehrere Kulturen anbauen](docs/Weitental2/SPIELTIPPS.md#wie-pflanze-ich-mehrere-kulturen-in-ein-beet).
+Bloom & Prosper entsteht mit Godot und C#. Die [Roadmap](ROADMAP.md) zeigt die nächsten Ziele. Der [Projektstand](PROJECT_STATUS.md) trennt die spielbare Windows-Ausgabe von den Arbeiten am Quellcode.
 
-Die [nächsten Ziele](ROADMAP.md) zeigen, wie sich Garten und Spielwelt weiterentwickeln sollen. Auf der [Downloadseite](https://github.com/themakina/Bloom-Prosper/releases) findest du auch frühere Windows-Versionen.
-
-<details>
-<summary><strong>Quellcode, Entwicklung und Tests</strong></summary>
-
-[Projektstand](PROJECT_STATUS.md) · [Dokumentation nach Thema](docs/README.md) · [Godot-Projekt](native/Tal/project.godot)
-
-- [Im Quellcode anfangen](docs/Entwicklung/Einstieg.md) · [Alle Dateien nachschlagen](docs/Entwicklung/Dateien.tsv)
-- [Windows-Build](BUILD_WINDOWS.md) · [Prüfablauf](TESTING.md)
-- [Funktionsregister](FEATURE_REGISTRY.md) · [HTML-Register zum lokalen Öffnen](Anforderungsregister.html)
-
-</details>
+[Dokumentation](docs/README.md) · [Einstieg in den Code](docs/Entwicklung/Einstieg.md) · [Windows-Build](BUILD_WINDOWS.md) · [Tests](TESTING.md) · [Anforderungsregister](FEATURE_REGISTRY.md) · [HTML-Register](Anforderungsregister.html)

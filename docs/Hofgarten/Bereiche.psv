@@ -66,7 +66,8 @@
 037|Client|native/Tal|PlantBook
 006|Szenario|native/Tal|Schaugarten.bloomtal
 006 030|Szenario|native/Tal|ReferenceFarm
-065 067|Client|native/Tal|SalesPathWindow StandBids VillageMarket
+065 067|Client|native/Tal|SalesPathWindow StandBids
+065 067 066|Client|native/Tal|VillageMarket
 065 139|Client|native/Tal|SeedShopping ShoppingGuide StoreWindow
 120|Client|native/Tal|SquareBatch VisualSettings VisualWindow
 039|Client|native/Tal|StudyWindow TrialView
@@ -148,6 +149,9 @@
 070|Kern|native/TalCore|Workshop
 033|Kern|native/TalCore|Zone
 014|Kerntest|native/TalTests|BearingTests PlacementTests
+035 065 063 021|Kern|native/TalCore|Floristry
+035 065 063 115|Kerntest|native/TalTests|FloristryTests
+035 065 063|Client|native/Tal|FloristryWindow
 035 036|Kerntest|native/TalTests|BotanyTests
 090 094 111|Kerntest|native/TalTests|ChronicleTests ShowTests
 004|Kerntest|native/TalTests|ClockTests
@@ -304,10 +308,10 @@
 106 071 025|Kerntest|native/TalTests|OverviewTests
 106 071 025 091|Client|native/Tal|OverviewWindow
 106 071|Clienttest|native/Tal|OverviewChecks
-079 024 042 065|Kern|native/TalCore|FarmRules
-079|Kerntest|native/TalTests|RuleTests
+079 024 042 065 066|Kern|native/TalCore|FarmRules
+079 066|Kerntest|native/TalTests|RuleTests
 079 106|Client|native/Tal|RulesWindow
-079|Clienttest|native/Tal|RulesChecks
+079 066|Clienttest|native/Tal|RulesChecks
 071 068|Kern|native/TalCore|Upkeep
 071 068|Kerntest|native/TalTests|UpkeepTests
 066 071|Kern|native/TalCore|Deals
@@ -322,3 +326,12 @@
 017 021 131 134|Clienttest|native/Tal|BuildReviewChecks
 106 091|Client|native/Tal|HarvestCalendarWindow
 106 091|Clienttest|native/Tal|HarvestCalendarChecks
+035 021 115|Kerntest|native/TalTests|VaseTests
+018 021|Kern|native/TalCore|HouseFinish
+018 021 101|Client|native/Tal|HouseFinish
+018 021 101|Clienttest|native/Tal|HouseFinishChecks
+018 021|Kerntest|native/TalTests|HouseFinishTests
+018 021|Kern|native/TalCore|ChairFinish
+018 021 101|Client|native/Tal|ChairFinishView
+018 021 101|Clienttest|native/Tal|ChairChecks
+018 021|Kerntest|native/TalTests|ChairFinishTests

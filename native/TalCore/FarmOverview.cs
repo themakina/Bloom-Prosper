@@ -30,7 +30,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     public IReadOnlyList<HarvestDay> HarvestCalendar(){  // ↳ Plant für jedes bepflanzte Beet nur seine nächste Ernte.
         int free=Capacity-Stock;  // ↳ Wie beim Pflücken zählen auch getragene Stücke bereits zum Bestand.
-        var excluded=Player.Jobs.Where(j=>j.Tool is "save_seed" or "uproot").Select(j=>j.Id).ToHashSet();  // ↳ Saatgewinnung und Rodung erzeugen keine Erntecharge.
+        var excluded=BedsWithoutProduce();  // ↳ Saatgewinnung und Rodung erzeugen keine Erntecharge.
         var dates=RemainingDealWeeks();  // ↳ Verwendet dieselben offenen Abende wie der Dorfhandel.
         var harvests=new List<HarvestDay>();  // ↳ Hält die Tagesgruppen in aufsteigender Reihenfolge bereit.
         foreach(var group in F.Tiles.Where(t=>t.Crop!="").GroupBy(NightsToRipe).OrderBy(g=>g.Key)){  // ↳ Verwendet dieselbe früheste Reife wie die Betriebsübersicht.

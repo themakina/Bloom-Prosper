@@ -1,5 +1,11 @@
 ## Befunde und Grenzen
 
+- [Haus und Stühle in der Spielhilfe](https://github.com/themakina/Bloom-Prosper/blob/d63d8f78f3cfbc9ffcc3bb54d11b0befd3c8db7141d146171aa23899b16c8d32/docs/Weitental2/Tests31/Hilfewege-Linux.txt) · Linux, Spielcode `e6eb8229e64b`. Die Wegprobe bestätigt 1.679 Hilfeeinträge auf 23 Höfen und die Ziele der beiden Gestaltungswerkzeuge. Keine persönliche Sichtprüfung.
+
+- [Stuhlfarben und Lieferfristen](https://github.com/themakina/Bloom-Prosper/blob/ea2725fbf6223a7cb600fb9a2c697b183b115fe861855d68d973808e74bb9a1a/docs/Weitental2/Tests31/Stuhlfarben-Linux.txt) · Linux, Spielcode `28c68242c963`, integriert in `d2d8482234af`. Die Stuhlfarben bleiben nach Drehung, Versetzen und Laden getrennt. Die Teilabholung rechnet nur übergebene Stücke ab. Die Vertragsregel warnt auch bei ausreichendem Bestand, der vor dem Termin verdirbt. Die Prüfung ohne Bildausgabe lässt die Sichtkontrolle unter Windows offen.
+
+- [Blumen am Gartentisch und Lasur am Haus](https://github.com/themakina/Bloom-Prosper/blob/1de731270b9f78b10295a7f98157e999c1ee15c1e2c14db0dcb07ee0a48a9869/docs/Weitental2/Tests31/Gartenwahl-Linux.txt) · BP-035.04, BP-021.09 und BP-018.07 prüfen Strauß, Terrasse und einzelne Holzseiten mit alten und neuen Höfen. BP-111.02 prüft den Saatplan nach Teilabholung. Die Abnahme eigener Stühle und verputzter Wände bleibt offen.
+
 - [Kompost herstellen und ausbringen](https://github.com/themakina/Bloom-Prosper/blob/96f3e39878cc63702d54adf01b659bc86aae6d6f841d7c6888e395869b0a371e/docs/Weitental2/Tests31/Kompostwege-Linux.txt) · BP-134.01 und BP-134.03 trennen die Kompostherstellung von der Düngung. Dieselbe Auswertung der Meldungen schützt Linux-Lauf und Windows-Paket.
 
 - [Abholtermine und Betriebsplanung](https://github.com/themakina/Bloom-Prosper/blob/f116c35f5d32893e812862a1cd3914955e283e79ebc253122ceb88df3649da70/docs/Weitental2/Tests31/Betriebsplanung-Linux.txt) · BP-115.03 und BP-066.07 sichern Restwasser und die Geldgrenze. BP-066.10 deckt 22 Terminfolgen eines Vertrags ab. Bei BP-024.06 sind Dorfwege und Regalzeiten reproduzierbar, Personalzeiten unter Last bleiben offen.

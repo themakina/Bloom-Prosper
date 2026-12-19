@@ -6,6 +6,8 @@
 
 ## Was bereits vorhanden ist
 
+**Die erste Spielprobe** verbindet das [eigene Haus](../../native/TalCore/HouseFinish.cs) mit dem [Gartentisch](../../native/TalCore/Floristry.cs). Lasur für eine einzelne Wand prüfen und bezahlen, aus einem älteren und zwei frischen Lavendelstielen einen Strauß binden, am Tisch aufstellen und beim Sitzen den Hof speichern. Nach Laden und Tageswechsel bleiben zwei Stiele. Nach dem Zurückholen sind sie einzeln verfügbar. Zum Vergleich einen vollständigen Strauß am Stand verkaufen. [Bedienung](../Weitental2/SPIELTIPPS.md#den-gartentisch-decken-und-das-haus-gestalten) und [technische Probe](../Weitental2/Tests31/Gartenwahl-Linux.txt) zeigen den aktuellen Teilumfang. Die Einladung und das gemeinsame Essen bleiben Vorschläge.
+
 | Bestehender Ablauf | Grenze und Anschluss |
 |---|---|
 | G11-0329 führt zu BP-018, G22-0648 zu BP-021. [Landschaft, Haus und Dorf](../ENTWICKLUNGSAUFTRAG.md) und [Gartenstile](../ERWEITERUNG_WINDOWS.md) sehen Möbel und Tapeten vor. | Die vorhandenen Module lassen sich ausrichten. Sie bilden noch keinen frei gezeichneten Grundriss mit zwei gestaltbaren Seiten je Wand. |
@@ -105,6 +107,8 @@ Die BP-Verweise bezeichnen fachliche Anschlüsse. Erst bei Auswahl eines Vorschl
 **Planung, noch keine spielbaren Berufe.** Alle 18 [Berufsprofile](../Hofgarten/Funktionen.psv) können als Nebenberuf beginnen. Ein einzelner Samstagsauftrag lässt die Arbeit von Montag bis Freitag bestehen. Niemand muss dazu den bisherigen Beruf aufgeben, einen Laden bauen oder Personal einstellen. Wer pausiert, sieht offene Zusagen weiter. Bei der Übernahme durch eine andere Person bleiben Erfahrung, Eigentum und Vollmacht getrennt.
 
 ### Ein Strauß zum Hochzeitstag
+
+Der Verkauf eines eigenen Straußes ist als erster Teil von BP-035.04 erreichbar. Für die Abnahme des Berufs fehlen insbesondere Verpackung, eigene Vorlagen, Anlass und verbindlicher Kundenauftrag.
 
 1. **Erster Verkauf.** BP-035.04 nutzt den vorhandenen Hofstand. Stiele schneiden, Haltbarkeit, Farbe und Güte prüfen, binden, verpacken und einmal verkaufen. Zwei frische Blumen machen eine dritte ältere Blume nicht wieder frisch. Der erste Verkauf braucht keine Medaille und kein Sprachmodell.
 2. **Nach Vorlage binden.** BP-035.54 speichert Form und Stückliste. Sieben freie Zweige reichen für zwei Sträuße mit je drei Zweigen. Eine Vorlage reserviert nichts. Ist die dritte Farbe ausgegangen, braucht der Ersatz die Zustimmung der Kundin. Mit BP-073.02 kann die letzte Vase einzeln oder im Set verkauft werden.

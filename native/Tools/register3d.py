@@ -317,6 +317,12 @@ EVIDENCE.update(Betriebsplanungkern="Aufträge, Abholfolgen, Handel, Dorfbesuche
 LOG.update(Kompostwegekern="Kompostwege-Linux",Kompostwegespiel="Kompostwege-Linux")  # ↳ Bindet neue Nachweise an diesen Lauf.
 PROBE_TYPES.update(Kompostwegekern="Kern",Kompostwegespiel="Spiel")  # ↳ Trennt Fachregeln und Bedienung.
 EVIDENCE.update(Kompostwegekern="Komposter und Düngung nach Tageswechsel",Kompostwegespiel="Herstellung getrennt von Werkzeug, Rechtsklick und Inspektor")  # ↳ Beschreibt die belegten Fälle.
+LOG.update(Gartentischkern="Gartenwahl-Linux",Gartentischspiel="Gartenwahl-Linux")  # ↳ Bindet neue Nachweise an diesen Lauf.
+PROBE_TYPES.update(Gartentischkern="Kern",Gartentischspiel="Spiel")  # ↳ Trennt Fachregeln und Bedienung.
+EVIDENCE.update(Gartentischkern="Lasur, Chargenbindung, Vase und Weg vom Haus zum Tisch",Gartentischspiel="Gestalten am Haus, Floristik, Tisch, Rückweg und Saatabholung")  # ↳ Beschreibt die belegten Fälle.
+LOG.update(Stuhlkern="Stuhlfarben-Linux",Stuhlspiel="Stuhlfarben-Linux")  # ↳ Bindet neue Nachweise an diesen Lauf.
+PROBE_TYPES.update(Stuhlkern="Kern",Stuhlspiel="Spiel")  # ↳ Trennt Fachregeln und Bedienung.
+EVIDENCE.update(Stuhlkern="Stuhlanstrich, Teilabholung und Haltbarkeit am Abholabend",Stuhlspiel="Stuhlwahl, Pipette, Vertragswahl und Sprung zum Abendplan")  # ↳ Beschreibt die belegten Fälle.
 LOG.update(Schutzkern="Hofschutz-Linux",Schutzspiel="Hofschutz-Linux")  # ↳ Bindet die ergänzenden Gegenproben an den vollständigen Lauf.
 PROBE_TYPES.update(Schutzkern="Kern",Schutzspiel="Spiel")  # ↳ Trennt Berechnung und Anzeige.
 EVIDENCE.update(Schutzkern="Dienstende, Überangebot, Lieferware, Saatplan und Hofrat",Schutzspiel="Pflanzenakte ohne Messwerte")  # ↳ Benennt die geprüften Abläufe.

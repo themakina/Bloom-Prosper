@@ -1,6 +1,6 @@
 # Bloom & Prosper · Dokumentation
 
-[Startseite](../README.md) · [Windows-Version](https://github.com/themakina/Bloom-Prosper/releases/latest) · [Änderungen](../CHANGELOG.md)
+[Startseite](../README.md) · [Windows-Version](https://github.com/themakina/Bloom-Prosper/releases/latest) · [Spielumfang von A bis Z](../SPIELUMFANG.md)
 
 ## Ich möchte spielen
 
@@ -8,7 +8,7 @@
 - [Obst und Pflanzen kennenlernen](Weitental2/BOTANIK.md) oder [Frische und Verkauf planen](Weitental2/FRISCHE.md)
 - [Im Katalog stöbern](BloomContent/README.md) und [die Fachmarktvorschau ausprobieren](../vorschau/README.md)
 
-**In Entwicklung** · [Eigene Beetform zeichnen](Weitental2/SPIELTIPPS.md#wie-lege-ich-ein-rundes-oder-frei-geformtes-beet-an) · [Mehrere Kulturen kombinieren](Weitental2/SPIELTIPPS.md#wie-pflanze-ich-mehrere-kulturen-in-ein-beet) · [Kräuter schneiden und mähen](Weitental2/SPIELTIPPS.md#wie-schneide-ich-kräuter-und-mähe-freie-flächen)
+**Im Garten** · [Eigene Beetform zeichnen](Weitental2/SPIELTIPPS.md#wie-lege-ich-ein-rundes-oder-frei-geformtes-beet-an) · [Mehrere Kulturen kombinieren](Weitental2/SPIELTIPPS.md#wie-pflanze-ich-mehrere-kulturen-in-ein-beet) · [Kräuter schneiden und mähen](Weitental2/SPIELTIPPS.md#wie-schneide-ich-kräuter-und-mähe-freie-flächen)
 
 ## Ich möchte weiterentwickeln
 
@@ -35,22 +35,6 @@ Das [Funktionsregister](../FEATURE_REGISTRY.md) und die [durchsuchbare HTML-Ausg
 - [Prüfstand je Commit](Hofgarten/Pruefstand.json) · [Prüfbericht](Hofgarten/Pruefbericht.md) · [Stand der Übertragung](../MIGRATION_MATRIX.md)
 - [Sicherung des Quellbestands](../BESTANDSSCHUTZ.md) · [Qualitätsprüfung](../CODE_QUALITY.md) · [Registerabgleich](../REGISTRY_AUDIT.md)
 
-## Wo finde ich frühere Unterlagen?
+## Welche Quellen gehören zur Planung?
 
-Das [Archiv](../Historie/Dokumentation/README.md) führt zu festen Git-Ständen mit den früheren Spielregeln, Anwendungen und Messwerten. Der [Grundauftrag](ENTWICKLUNGSAUFTRAG.md) und die [Windows-Erweiterung](ERWEITERUNG_WINDOWS.md) liefern weiterhin die ursprünglichen IDs.
-
-<details>
-<summary>Frühere Dateinamen nachschlagen</summary>
-
-| Bisher im Hauptordner | Heutiges Ziel |
-| --- | --- |
-| `AI_ARCHITECTURE.md`, `AI_TESTING.md` | [Spielwelt](Entwicklung/Spielwelt.md) und [KI-Prüfungen](Entwicklung/KI-Pruefungen.md) |
-| `ASSET_GUIDE.md`, `SAVE_FORMAT.md` | [Gestaltung](Entwicklung/Gestaltung.md) und [Spielstände](Entwicklung/Spielstaende.md) |
-| `CONTENT_LIBRARY.md`, `BLOOM_STUDIO.md` | [Kataloge](Entwicklung/Kataloge.md) und [Bearbeitung](Entwicklung/Kataloge.md#bloom-studio) |
-| `EVENT_SYSTEM.md`, `NPC_BEHAVIOR.md`, `WORLD_SIMULATION.md`, `AI_BALANCING.md`, `PROCEDURAL_GENERATION.md` | [Dorfleben im Sonnenhof](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/Historie/Dokumentation/Dorfleben.md) |
-| `PERFORMANCE.md`, `BENCHMARKS.md` | [Frühere Messwerte](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/Historie/Dokumentation/Leistung.md) |
-| `GAME_DESIGN.md`, `DESIGN_DECISIONS.md` | [Spielidee und Entscheidungen](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/Historie/Dokumentation/Spielidee.md) |
-| `MIGRATION.md`, `MODDING.md` | [Datenübernahme](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/Historie/Dokumentation/Uebernahme.md) |
-| `SONNENHOF.md` | [Anleitung zur 2D-Ausgabe](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/Historie/Dokumentation/Sonnenhof.md) |
-
-</details>
+[Master-Konzept](Weitental2/MASTER_CONCEPT.md) · [Roadmap](../ROADMAP.md) · [Grundauftrag](ENTWICKLUNGSAUFTRAG.md) · [Windows-Erweiterung](ERWEITERUNG_WINDOWS.md) · [Technisches Archiv](../Historie/Dokumentation/README.md)

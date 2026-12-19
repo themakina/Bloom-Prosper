@@ -68,12 +68,13 @@ public sealed record Trade(int Stall,int Buyer,string K,int Q,int Units,decimal 
     public int Request {get;init;}  // ↳ Definiert die Eigenschaft Request vom Typ int
     public decimal UnitPrice {get;init;}  // ↳ Definiert die Eigenschaft UnitPrice vom Typ decimal
     public int SelectedBuyer {get;init;}  // ↳ Definiert die Eigenschaft SelectedBuyer vom Typ int
-    internal int BidPoints {get;init;}  // ↳ Definiert die Eigenschaft BidPoints vom Typ int
+    internal int BidPoints {get;init;}
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool BoundFlowers {get;init;}
 }  // ↳ Ende von Trade
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
     public static double Duration(string tool)=>tool switch{  // ↳ Duration liefert den passenden Fall für tool
-        "collect_goods"=>1.35,"receive_goods"=>1.05,"draw_well"=>2.8,"draw_tank"=>2.3,"purify"=>6.0,"water_sample"=>3.1,"empty_can"=>1.2,  // ↳ Für "collect_goods" gilt 1.35
+        "tie"=>4/ClockRate,"vase_fetch" or "vase_set" or "vase_collect" or "vase_return"=>1/ClockRate,"collect_goods"=>1.35,"receive_goods"=>1.05,"draw_well"=>2.8,"draw_tank"=>2.3,"purify"=>6.0,"water_sample"=>3.1,"empty_can"=>1.2,  // ↳ Für "collect_goods" gilt 1.35
         "blend"=>3.8,"sift"=>2.5,"packrun"=>1.4,"handout"=>1.8,"unload" or "recall"=>1.15,  // ↳ Für "blend" gilt 3.8
         "uproot"=>2.3,"mow"=>3.3,"prune"=>3.8,"nurse"=>2.6,"save_seed"=>2.35,"cross"=>3.4,"sit"=>PauseMinutes/ClockRate,  // ↳ Für "uproot" gilt 2.3
         "return" or "deliver"=>1.05,"load"=>1.15,"cook"=>3.25,"jar"=>1.3,"hen_feed"=>1.45,"hen_water"=>1.65,"hen_care"=>2,"hen_breed"=>1.6,"hen_collect"=>1.5,  // ↳ Für "return" or "deliver" gilt 1.05
@@ -81,7 +82,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         "take_pack" or "give_back"=>.6,"pick"=>2.5,"plant"=>2.9,"roots"=>1.55,"hoe"=>1.65,"sow"=>1.05,"water"=>1.55,"harvest"=>1.25,"sell"=>1.8,"walk"=>0,_=>1  // ↳ Für "take_pack" or "give_back" gilt .6
     };  // ↳ Ende von Duration
     public static string Label(string tool)=>tool switch{  // ↳ Label liefert den passenden Fall für tool
-        "mount"=>"Montieren","unbolt"=>"Demontieren",  // ↳ Für "mount" gilt "Montieren"
+        "vase_fetch"=>"Strauß abholen","vase_set"=>"Strauß aufstellen","vase_collect"=>"Strauß zurückholen","vase_return"=>"Blumen einlagern",
+        "tie"=>"Strauß binden","mount"=>"Montieren","unbolt"=>"Demontieren",  // ↳ Für "mount" gilt "Montieren"
         "switch_site"=>"Anschluss bedienen","collect_goods"=>"Ware verladen","receive_goods"=>"Ware entladen",  // ↳ Für "switch_site" gilt "Anschluss bedienen"
         "draw_well"=>"Brunnen dosieren","draw_tank"=>"Regenwasser holen","purify"=>"Wasser aufbereiten",  // ↳ Für "draw_well" gilt "Brunnen dosieren"
         "water_sample"=>"Wasser prüfen","empty_can"=>"Kanne leeren",  // ↳ Für "water_sample" gilt "Wasser prüfen"
@@ -130,8 +132,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     // A separate list is a draft. GardenRun checks its complete path, including
     // all refills and returns. Standalone commands still check their own path.
+    // Einzelaufträge erlauben weder weitere Werkzeugaktionen noch nachträglich angehängte Beetflächen.
+    bool ExclusiveVisit(List<TaskOrder> jobs)=>Trip?.Actor==0||jobs.Any(j=>GardenWork(j.Tool)||j.Tool=="switch_site"||ShelfJob(j.Tool)||AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||VaseJob(j.Tool)||j.Tool is "tie" or "rest" or "drink" or "meal" or "snack" or "sit" or "cook" or "jar" or "plant" or "earth" or "blend" or "sift"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal));
     Result StageTask(List<TaskOrder> jobs,string tool,Cell at,string key,int density,int target,decimal? dose,int mate=0){  // ↳ Definiert StageTask mit Rückgabetyp Result
-        if(Trip?.Actor==0||jobs.Any(j=>GardenWork(j.Tool)||j.Tool=="switch_site"||ShelfJob(j.Tool)||AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||j.Tool is "rest" or "drink" or "meal" or "snack" or "sit" or "cook" or "jar" or "plant" or "earth" or "blend" or "sift"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal)))  // ↳ Meldet die Ablehnung „Erst den aktuellen Besuch abschließen.“, falls Trip?.Actor==0||jobs.Any(j=>GardenWork(j…
+        if(ExclusiveVisit(jobs))
             return No("Erst den aktuellen Besuch abschließen.");  // ↳ Meldet die Ablehnung „Erst den aktuellen Besuch abschließen.“
         if(jobs.Count>=WorkLimit)return No("Erst die Auftragsliste abarbeiten.");  // ↳ Meldet die Ablehnung „Erst die Auftragsliste abarbeiten.“, falls jobs.Count>=WorkLimit
         if(!at.Inside&&(tool!="walk"||!Hall.Contains(at)))return No("Außerhalb der Region.");  // ↳ Meldet die Ablehnung „Außerhalb der Region.“, falls !at.Inside&&(tool!="walk"||!Hall…
@@ -261,7 +265,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(Trip is {} f&&f.Actor==a.Id){  // ↳ Führt den Zweig aus, wenn Trip is {} f&&f.Actor==a.Id
             StopFreight(f);Say(f.Loaded?"Restladung wird zum Abholort zurückgetragen.":"Ladung freigegeben.");return;  // ↳ Ruft StopFreight mit f auf
         }  // ↳ Ende von Bedingung Trip is {} f&&f.Actor==a.Id
-        if(a.Jobs.FirstOrDefault()?.Tool is "deliver" or "return"){  // ↳ Führt den Zweig aus, wenn a.Jobs.FirstOrDefault()?.Tool is…
+        if(a.Jobs.FirstOrDefault()?.Tool is "deliver" or "return" or "vase_return"){  // ↳ Führt den Zweig aus, wenn a.Jobs.FirstOrDefault()?.Tool is…
             a.Jobs.RemoveRange(1,a.Jobs.Count-1);Revision++;  // ↳ Ruft a.Jobs.RemoveRange auf
             Say("Die laufende Einlagerung wird beendet. Folgeaufträge gestoppt.");return;  // ↳ Ruft Say auf
         }  // ↳ Ende von Bedingung a.Jobs.FirstOrDefault()?.Tool is…
@@ -283,6 +287,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             Say("Verkauf abgesagt. Die Ware wird zum Haus zurückgebracht."+letdown);  // ↳ Ruft Say auf
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung outbound is {Tool:"sell"}
+        if(!staff&&outbound!=null&&VaseJob(outbound.Tool)){StopVase();return;}
+        if(!staff&&S.Bouquet?.Phase==BouquetPhase.Binding)S.Bouquet=null;  // ↳ Ein abgebrochener Entwurf gibt alle drei Stiele frei.
+        ReturnBouquet(a);
         a.Dispatch=null;  // ↳ Setzt a.Dispatch auf null
         if(!staff&&S.Payload!=null){  // ↳ Führt den Zweig aus, wenn !staff&&S.Payload!=null
             Player.Jobs.Add(ReturnToStore());  // ↳ Ergänzt ReturnToStore() in Player.Jobs
@@ -335,6 +342,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             return recipient==0?sheet.Preferred:sheet.Deals.GetValueOrDefault(recipient);  // ↳ Liefert je nach recipient==0 entweder sheet.Preferred oder sheet.Deals…
         }  // ↳ Ende von Bedingung unit!=0
         int n=Math.Min(wanted,Math.Min(TransportLimit(staff),AvailableStock(key,quality)));  // ↳ Initialisiert n mit den kleineren Wert aus (wanted,Math.Min(TransportLimit(staff)…
+        return RegionalOffer(stall,key,quality,n,staff,request);
+    }
+    Trade? RegionalOffer(Site stall,string key,int quality,int n,bool staff,Offer? request){
+        var seller=staff?Helper:Player;
         if(n<=0)return null;  // ↳ Liefert null, falls n<=0
         if(request!=null&&(request.N!=n||request.Until<F.Day||F.World.Wallet[request.Buyer]<request.Reward))return null;  // ↳ Liefert null, falls request!=null&&(request.N!=n||request…
         decimal price=request?.Reward??Game.Value(key,quality,n);  // ↳ Initialisiert price mit request?.Reward oder ersatzweise Game.Value(key…
@@ -359,9 +370,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var t=offer.SelectedBuyer!=0?PersonalOffer(offer.Stall,offer.K,offer.Q,offer.Units,offer.Staff,offer.UnitPrice,offer.SelectedBuyer):offer.UnitPrice!=0?StandOffer(offer.Stall,offer.K,offer.Q,offer.Units,offer.Staff,offer.UnitPrice):offer.Request==0?Offer(offer.Stall,offer.K,offer.Q,offer.Units,offer.Staff):RequestQuote(offer.Staff);  // ↳ Initialisiert t mit je nach offer.SelectedBuyer!=0 entweder PersonalOffer… oder offer.UnitPrice!…
         if(t!=offer)  // ↳ Meldet die Ablehnung „Angebot geändert. Bitte neu auswählen.“, falls t!=offer
             return No("Angebot geändert. Bitte neu auswählen.");  // ↳ Meldet die Ablehnung „Angebot geändert. Bitte neu auswählen.“
-        var seller=t.Staff?Helper:Player;  // ↳ Initialisiert seller mit je nach t.Staff entweder Helper oder Player
         var dispatch=Allocate(t.K,t.Q,t.Units);  // ↳ Initialisiert dispatch mit Allocate(t.K,t.Q,t.Units)
         if(dispatch.Count!=t.Units)return No("Diese Menge ist nicht mehr frei.");  // ↳ Meldet die Ablehnung „Diese Menge ist nicht mehr frei.“, falls dispatch.Count!=t.Units
+        return StartSale(t,dispatch);
+    }
+    Result StartSale(Trade t,List<int> dispatch){
+        var seller=t.Staff?Helper:Player;
         seller.Dispatch=dispatch;  // ↳ Setzt seller.Dispatch auf dispatch
         var shop=By(t.Stall)!;  // ↳ Initialisiert shop mit By(t.Stall)!
         var buyer=S.People[t.Buyer];  // ↳ Initialisiert buyer mit S.People[t.Buyer]
@@ -414,6 +428,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         Consume(items);  // ↳ Ruft Consume mit items auf
     }  // ↳ Ende von UseLots
     Result Complete(Agent actor,TaskOrder j){  // ↳ Definiert Complete mit Rückgabetyp Result
+        if(j.Tool=="tie")return FinishBouquet();
+        if(VaseJob(j.Tool))return FinishVase();
         if(AssemblyJob(j.Tool))return CompleteAssembly(actor,j);  // ↳ Liefert CompleteAssembly(actor,j), falls AssemblyJob(j.Tool)
         if(j.Tool=="switch_site")return TurnSwitch(actor,j);  // ↳ Liefert TurnSwitch(actor,j), falls j.Tool=="switch_site"
         if(GardenWork(j.Tool))return FinishGardenWork(j);  // ↳ Liefert FinishGardenWork(j), falls GardenWork(j.Tool)
@@ -437,6 +453,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             return Yes($"{j.Units} Stück am Haus eingelagert.");  // ↳ Ruft Yes auf
         }  // ↳ Ende von Bedingung j.Tool=="deliver"
         if(j.Tool=="return"){  // ↳ Führt den Zweig aus, wenn j.Tool=="return"
+            ReturnBouquet(actor);
             actor.Dispatch=null;  // ↳ Setzt actor.Dispatch auf null
             return Yes($"{j.Units} Stück zurück am Haus.");  // ↳ Ruft Yes auf
         }  // ↳ Ende von Bedingung j.Tool=="return"
@@ -536,6 +553,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             bool asleep=Sleeping;  // ↳ Initialisiert asleep mit Sleeping
             double remaining=Resting?Remaining:double.PositiveInfinity;  // ↳ Initialisiert remaining mit je nach Resting entweder Remaining oder double.PositiveIn…
             double dt=Math.Min(Math.Min(asleep?.25:AwakeStep,seconds),Math.Min(1440-F.Minutes,remaining)/ClockRate);  // ↳ Initialisiert dt mit den kleineren Wert aus (Math.Min(asleep?.25:AwakeStep,seconds)…
+            if(S.Staff is {Crew.Count:>0})dt=Math.Min(dt,(Math.Floor(F.Minutes+1e-8)+1-F.Minutes)/ClockRate);  // ↳ Jede Schichtgrenze liegt auf einer vollen Minute und trennt nur die Teilschritte.
             if(S.Retail!=null)dt=BeforeVillageShopping(dt);  // ↳ Beginnt ein geplanter Einkauf mitten im Bild, endet nur dieser Teilschritt dort.
             seconds-=dt;  // ↳ Zieht dt von seconds ab
             atStop.Fill(dt);  // ↳ Bereits anwesende Gäste können den ganzen Teilschritt an der Kasse nutzen.
@@ -663,9 +681,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         // Whatever the day has earned is entered under its own date before the books turn.
         ReviewHonours();  // ↳ Ruft ReviewHonours auf
         var annals=Annals;  // ↳ Initialisiert annals mit Annals
-        var wasteAtHome=GatherWaste();  // ↳ Initialisiert wasteAtHome mit GatherWaste()
         CoolAtDusk();  // ↳ Ruft CoolAtDusk auf
         DealsAtDusk();  // ↳ Ruft DealsAtDusk auf
+        var wasteAtHome=GatherWaste();  // ↳ Bereits abgeholte Ware ausschließen, auslaufende Transportreservierungen aber noch beachten.
+        WiltBouquet();
         if(midnight){FreightMidnight();PrepareMidnight();}  // ↳ Führt den Zweig aus, wenn midnight
         decimal irrigation=0;  // ↳ Initialisiert irrigation mit 0
         if(Pump is {} pump)  // ↳ Setzt irrigation auf WaterAtDusk(pump), falls Pump is {} pump

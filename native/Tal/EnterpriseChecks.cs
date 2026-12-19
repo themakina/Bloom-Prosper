@@ -30,6 +30,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
             if(!once){Choose("deal.interval",cycle.Every-1);yield return 0;}  // ↳ Verkürzt die Abstände auf zwei Tage.
             Must(interval.Visible!=once&&Ui.DealRows.SequenceEqual(V.DealQuote(q.K,cycle).Weeks),"Abstand nur bei mehreren Abholungen und passende Vorschau");  // ↳ Vergleicht alle sichtbaren Fristen mit dem aktuellen Angebot.
             Must(Ui.DealRiskLine.Contains(once?"Voraussichtlich gedeckt":"Lücke bei Termin 2"),"Eine einzige Lieferung gedeckt");  // ↳ Kein Vorrat deckt mehrere Abende.
+            var before=ValleyStore.Encode(V);Hit("Vertrag je Abend");yield return 0;  // ↳ Bereits das Angebot zeigt die am jeweiligen Abend nutzbare Menge.
+            Must(Ui.DealByEvening&&Ui.DealRows[0].Evening.ExpectedPickup==q.Units&&Ui.DealRows.Skip(1).All(w=>w.Evening.ExpectedPickup==0),  // ↳ Eine Charge reicht für die erste Abholung.
+                "Abendansicht verwendet die Ware nur einmal");  // ↳ Spätere Zeilen enthalten kein bereits ausgeliefertes Stück.
+            Ui.AuditPremium();Hit("Vertrag Gesamtplan");yield return 0;  // ↳ Beide Ansichten bleiben beim Wechsel ohne Buchung.
+            Must(!Ui.DealByEvening&&before.SequenceEqual(ValleyStore.Encode(V)),"Unverändertes Angebot nach dem Ansichtswechsel");  // ↳ Der Entwurf bleibt bestehen.
             Ui.AuditPremium();Hit("Liefervertrag schließen");yield return 0;  // ↳ Nimmt die gewählten Termine nach der Flächenprüfung an.
             Must(!count.Visible&&!interval.Visible&&V.Deal?.Schedule==cycle,"Termine nach Abschluss fest");  // ↳ Eine bestehende Zusage ist nicht editierbar.
             LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Lädt die Zusage vor der ersten Abholung.
@@ -43,6 +48,48 @@ public partial class Main  // ↳ Definiert die Klasse Main
                 Ui.DealRows[0].Day==q.First+2&&Ui.DealRows[1].Day==q.Last,"Zwei offene Termine nach Laden");  // ↳ Auch das Ende der Zusage bleibt unverändert.
             Ui.AuditPremium();  // ↳ Kontrolliert die geöffnete Vertragsansicht.
         }  // ↳ Ende der beiden vollständigen Bedienwege.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ein neuer Vertrag hat am nächsten Abend genügend Ware trotz eines früheren Ausfalls.
+        var offer=V.DealQuote("tomato",new(2,1));Must(V.SignDeal(offer).Ok,"Zwei aufeinanderfolgende Abende");  // ↳ Je sechs Stück sind zugesagt.
+        while(V.F.Day<offer.First)Must(V.Finish().Ok,"Tag vor dem ersten Abholabend");  // ↳ Heute bleibt die erste Menge knapp.
+        V.F.Seeds[offer.K]++;Must(Act(V.Order("hoe",new(0,0))),"Vertragsbeet");Drain();  // ↳ Legt die fehlende Menge als noch ausstehende Ernte an.
+        Must(Act(V.Order("sow",new(0,0),offer.K)),"Tomaten säen");Drain();  // ↳ Die Ernte gehört zum gleichen Produkt.
+        var bed=V.F.Tiles.Single();bed.Age=bed.Definition.Days-1;bed.Soil.Moisture=100;  // ↳ Das Beet wird frühestens am zweiten Termin reif.
+        V.F.Bag[offer.K][1]+=4;  // ↳ Vier heute verfügbare Tomaten sind für sich allein zu wenig.
+        for(int i=0;i<4;i++)V.S.Lots.Add(new(V.F.Next++,offer.K,1,1,V.F.Day,V.F.Day+Valley.ShelfLife(offer.K)-1));  // ↳ Jede echte Charge hält bis zum zweiten Abend.
+        var state=ValleyStore.Encode(V);LoadWorld(ValleyStore.Decode(state));yield return 0;  // ↳ Beide Ansichten müssen aus dem gespeicherten Hof folgen.
+        Open("village");yield return 0;if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}  // ↳ Regulärer Weg über den Dorfhandel.
+        Must(!Ui.DealByEvening&&Ui.DealRows[1].Balance==-6,"Gesamtplan nach Laden mit sechs fehlenden Stück");  // ↳ Im Gesamtplan bleibt die erste ausgefallene Lieferung sichtbar.
+        Hit("Vertrag je Abend");yield return 0;Ui.AuditPremium();  // ↳ Der Spieler erkennt die lieferbare Folgefrist separat.
+        Must(Ui.DealByEvening&&Ui.DealRows[0].Evening is {Missing:2,ExpectedPickup:0}&&Ui.DealRows[1].Evening is {Stock:4,Growing:2,Missing:0,ExpectedPickup:6},  // ↳ Nur die erste Zeile ist unvollständig.
+            "Vier freie und zwei erwartete Stück reichen für den zweiten Abend");  // ↳ Der Tabellenwechsel darf keine Ware erfinden.
+        Hit("Vertrag Gesamtplan");yield return 0;  // ↳ Zurück zum kumulierten Soll.
+        Must(!Ui.DealByEvening&&state.SequenceEqual(ValleyStore.Encode(V)),"Beide Ansichten bleiben ohne Buchung");  // ↳ Die laufende Zusage bleibt unverändert.
+        GD.Print("OK ABHOLABENDE IM SPIEL · Gesamtplan und Einzelabende vor und nach Zusage · zweite Abholung trotz Saldo −6 · Laden ohne Buchung");  // ↳ Belegt die Bedienwege des Vertragsplans.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Die Teilmenge muss ausdrücklich vor dem Abschluss gewählt werden.
+        V.F.Money=200;var request=V.DealQuote("tomato",new(2,1),true);  // ↳ Nur drei der sechs zugesagten Tomaten liegen im Haus.
+        V.F.Bag[request.K][1]+=3;  // ↳ Die freie Menge hält bis zum ersten Abend.
+        for(int i=0;i<3;i++)V.S.Lots.Add(new(V.F.Next++,request.K,1,1,V.F.Day,V.F.Day+Valley.ShelfLife(request.K)-1));  // ↳ Dieselben drei Stücke dürfen am Folgeabend nicht ein zweites Mal zählen.
+        Open("village");yield return 0;if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}  // ↳ Wieder über das normale Vertragsfenster einsteigen.
+        Ui.ChartGood(request.K);yield return 0;Choose("deal.count",1);yield return 0;Choose("deal.interval",0);yield return 0;  // ↳ Zwei Termine mit einem Tag Abstand.
+        var choice=Ui.Widget<OptionButton>("deal.partial");var unsigned=ValleyStore.Encode(V);  // ↳ Die Wahl erfolgt vor jeder Buchung.
+        Must(choice.Visible&&choice.Selected==0&&Fits(choice)&&Ui.DealPayment.Contains("bleibt im Haus")&&Ui.DealRows[0].Evening.ExpectedPickup==0,"Nur vollständig als Vorgabe");  // ↳ Auch bei großer Schrift muss die Auswahl passen.
+        Choose("deal.partial",1);yield return 0;Ui.AuditPremium();  // ↳ Die Umschaltung öffnet die einzelnen Abholabende.
+        Must(Ui.DealByEvening&&Ui.DealRows[0].Evening.ExpectedPickup==3&&Ui.DealRows[1].Evening.Stock==0&&  // ↳ Der zweite Termin kann nicht auf die drei Tomaten zurückgreifen.
+            Ui.DealPlanNote.Contains("Teilmenge möglich")&&Ui.DealSummary.Contains("je bis "+Euro.Show(request.Price))&&  // ↳ Die Vorschau darf weder eine Zahlung bestätigen noch die volle Rate versprechen.
+            Ui.DealPayment.Contains(Euro.Show(request.Price/request.Units))&&unsigned.SequenceEqual(ValleyStore.Encode(V)),"Unverbindliche Teilmenge mit Stückpreis");  // ↳ Der angezeigte Preis gilt pro Stück.
+        Choose("deal.partial",0);yield return 0;Must(Ui.DealPlanNote.Contains("Nur volle Mengen")&&Ui.DealRows[0].Evening.ExpectedPickup==0,"Rückkehr zur Vollregel");  // ↳ Die Wahl bleibt bis zur Zusage umkehrbar.
+        Choose("deal.partial",1);yield return 0;Hit("Liefervertrag schließen");yield return 0;  // ↳ Erst dieser Schritt bindet die gewählte Variante.
+        Must(!choice.Visible&&V.Deal is {AllowPartial:true,Rate.AllowPartial:true},"Teilabholung nach Abschluss fest");  // ↳ Eine bestehende Zusage lässt sich nicht umstellen.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Das aktive Angebot muss mit dem unterschriebenen Stückpreis zurückkehren.
+        while(V.F.Day<=request.First)Must(V.Finish().Ok,"Tag bis zur Teilabholung");  // ↳ Die tatsächliche Teilmenge am ersten Termin abholen.
+        var paid=3*request.Price/request.Units;var snapshot=ValleyStore.Encode(V);  // ↳ Verkaufserlös unabhängig von der Kasse berechnen.
+        LoadWorld(ValleyStore.Decode(snapshot));yield return 0;Open("village");yield return 0;  // ↳ Die letzte Teilzahlung wird aus dem gespeicherten Beleg ausgewiesen.
+        if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}  // ↳ Die Wahl bleibt auch beim erneuten Öffnen bindend.
+        Must(V.Deal is {Done:0,Missed:1,Pickups:[{Units:3}]}&&V.F.Money==200+paid-request.Penalty&&  // ↳ Nur der Teilbetrag und die einmalige Strafe verändern die Kasse.
+            Ui.DealSummary.Contains("1 mit Lücke")&&Ui.DealSummary.Contains("bis "+Euro.Show(request.Price))&&  // ↳ Ein unvollständiger Termin ist von den drei fehlenden Stücken zu unterscheiden.
+            Ui.DealRows.Single().Evening is {AllowPartial:true,Missing:6}&&snapshot.SequenceEqual(ValleyStore.Encode(V)),"Beleg nach Laden ohne Nachforderung");  // ↳ Der letzte Abend fordert nur die neu zugesagte Menge.
+        Ui.AuditPremium();  // ↳ Auch der feste Beleg darf keine andere Bedienfläche überlagern.
+        GD.Print("OK TEILABHOLUNG IM SPIEL · nur vollständig voreingestellt · Stückpreis und Rückwahl · drei von sechs übergeben · nach Laden eine Strafe, kein Nachholen");  // ↳ Belegt die tatsächliche Entscheidung und ihren Ausgang.
         GD.Print("OK VERTRAGSWAHL IM SPIEL · vier Wochen voreingestellt · Einzelabholung mit Bonus · drei Termine alle zwei Tage · nach Laden zur Lücke bei Termin 2");  // ↳ Dokumentiert die geprüften Auswahlwege.
     }  // ↳ Ende der Vertragswahlprobe.
     IEnumerable<int> RepaymentChecks(){  // ↳ Vergleicht identische Schulden und die Rückkehr zur Kreditfähigkeit mit und ohne Verfahren.
@@ -558,8 +605,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.ChartProduct=="radish"&&V.Deal?.K=="tomato","Freie Marktauswahl ändert den Vertrag nicht");  // ↳ Die Preisansicht bindet keine neue Ware.
         Open("");yield return 0;Open("village");yield return 0;  // ↳ Öffnet den noch ausgewählten Vertragsreiter erneut.
         Must(Ui.ChartProduct=="tomato","Beim erneuten Öffnen wieder die Vertragsware auswählen");  // ↳ Auch der Direkteinstieg zeigt die richtige Ware.
-        Must(V.Deal is {Done:1,Missed:1}&&Ui.DealRows.Count==2&&Ui.DealRows[0]==new DealWeek(3,terms.First+2*Valley.DealEvery,0,0,terms.Units)&&  // ↳ Die dritte Vertragswoche startet ohne Restschuld oder bereits verbrauchte Ware.
-            Ui.DealRows[1]==new DealWeek(4,terms.Last,0,0,2*terms.Units)&&Ui.DealRiskLine.Contains("Erste Lücke in Woche 3"),"Offene Wochen drei und vier nach Laden");  // ↳ Prüft die gezeichneten Werte und die erste noch gefährdete Frist.
+        Must(V.Deal is {Done:1,Missed:1}&&Ui.DealRows.Count==2&&Ui.DealRows[0]==new DealWeek(3,terms.First+2*Valley.DealEvery,0,0,terms.Units,new(0,0,terms.Units))&&  // ↳ Die dritte Vertragswoche startet ohne Restschuld oder bereits verbrauchte Ware.
+            Ui.DealRows[1]==new DealWeek(4,terms.Last,0,0,2*terms.Units,new(0,0,terms.Units))&&Ui.DealRiskLine.Contains("Erste Lücke in Woche 3"),"Offene Wochen drei und vier nach Laden");  // ↳ Prüft die gezeichneten Werte und die erste noch gefährdete Frist.
         Must(!Ui.HasAction("Liefervertrag schließen")&&remainingSave.SequenceEqual(ValleyStore.Encode(V)),"Vertragsansicht ohne erneute Zusage oder Buchung");  // ↳ Bestätigt die rein lesende Ansicht am gespeicherten Spielzustand.
         Ui.AuditPremium();  // ↳ Prüft die aktiven Bedienflächen auch mit nur noch zwei Wochen.
         LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Startet ohne vorherige Lagerbestände oder Vertrag.

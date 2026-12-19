@@ -24,7 +24,7 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         public int Variant;  // ↳ Legt Variant vom Typ int an
         public string Last = "";  // ↳ Initialisiert Last mit ""
         // Own tally of the integrity rules (BP-115.03), independent of the bounded histories of the game.
-        public (int Signed, (string, string, int, int, decimal, decimal, decimal, DealCycle, DealRate?) Terms, int Settled)? Deal;  // ↳ Hält auch Terminfolge und Preisbeleg bis zum Ende der Zusage fest.
+        public (int Signed, (string, string, int, int, decimal, decimal, decimal, DealCycle, DealRate?, bool) Terms, int Settled)? Deal;  // ↳ Hält auch Terminfolge und Preisbeleg bis zum Ende der Zusage fest.
         public readonly HashSet<(int, int, string, string, int, string?, decimal)> RuleSeen = [];  // ↳ Initialisiert RuleSeen mit []
         public readonly Dictionary<(int Day, string Rule), (int Count, decimal Spent)> RuleDay = [];  // ↳ Initialisiert RuleDay mit []
         public readonly Dictionary<(int Day, string Rule), (int Daily, int Budget)> RuleLimit = [];  // ↳ Initialisiert RuleLimit mit []
@@ -387,7 +387,7 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
             {  // ↳ Beginn von Fallunterscheidung für run.R.Next(6)
                 string k = Pick(run, Crops);  // ↳ Initialisiert k mit Pick(run, Crops)
                 var cycle = (run.Done % 4) switch { 0 => new DealCycle(1,7), 1 => new DealCycle(4,1), 2 => new DealCycle(3,2), _ => DealCycle.Standard };  // ↳ Variiert die Terminfolge ohne weiteren Zufallszug.
-                var terms = Quote(run, "Vertragsangebot", () => v.DealQuote(k,cycle));  // ↳ Prüft den gewählten Entwurf ohne Nebenwirkung.
+                var terms = Quote(run, "Vertragsangebot", () => v.DealQuote(k,cycle,run.Done%3==0));  // ↳ Prüft den gewählten Entwurf ohne Nebenwirkung.
                 // Terms may go stale before signing. Signing has to check them again and refuse without side effects.
                 if (run.R.Next(4) == 0) { run.Last = "Zeit vor Vertrag"; v.Advance(run.R.Next(60, 1500)); }  // ↳ Führt den Zweig aus, wenn run.R.Next(4) == 0
                 Try(run, "Liefervertrag", () => v.SignDeal(terms));  // ↳ Ruft Try auf
@@ -539,7 +539,7 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         var crates = new HashSet<int>();  // ↳ Jede Personalcharge gehört bis zur Übergabe genau einer Kiste.
         void Count(string name, List<TaskOrder> jobs, bool owner)  // ↳ Wertet eine gemeinsame Auftragsliste aus.
         {  // ↳ Beginn der Zählung je Person.
-            if (jobs.Any(j => j.Tool is "water" or "roots" or "fill" or "hen_water" or "store" || Valley.WaterWork(j.Tool)))  // ↳ Mehrere Wasseraufträge derselben Person brauchen nur eine Kanne.
+            if (jobs.Any(j => j.Tool is "water" or "roots" or "fill" or "hen_water" or "store" or "cook" or "blend" || Valley.WaterWork(j.Tool)))  // ↳ Ein Füllweg und die folgende Nutzung zählen je Person nur als eine Reservierung.
             {  // ↳ Prüft den Anspruch auf die Gießkanne.
                 if (can != null) run.Note("P0 Gießkanne doppelt vergeben", $"{can} und {name}");  // ↳ Meldet die beiden konkurrierenden Personen.
                 can = name;  // ↳ Merkt den letzten Anspruch.
@@ -678,6 +678,9 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         v.F.Money = 300;  // ↳ Fahrzeug und zwei Stunden Lohn finanzieren.
         foreach (var t in v.F.Tiles) { t.Age = t.Definition.Days; t.Soil.Moisture = 100; }  // ↳ Ein weiteres reifes Beet bleibt als Gegenangebot offen.
         int bed = v.F.Tiles[0].Id, other = v.F.Tiles[1].Id;  // ↳ Die Ziele nach dem Laden über ihre Kennung prüfen.
+        Accept(v.Checkout(v.QuoteBasket([new("werk.ernte", 1)])));  // ↳ Enno plant mit einer tatsächlich im Handel gekauften Ernteschere.
+        Accept(v.CollectGoods());  // ↳ Erst mit der Abholung ist das Werkzeug verfügbar.
+        for (int i = 0; i < 180 && v.Busy; i++) v.Advance(1 / Valley.ClockRate);  // ↳ Vor der Schicht die Ware ins Haus bringen.
         Accept(v.BuyBarrow());  // ↳ Ein Fahrzeug für den Hof.
         Accept(v.Engage("enno", Contract.Aushilfe));  // ↳ Enno darf die Karre einsetzen.
         Accept(v.SetDuties("enno", 0, false));  // ↳ Nur die manuell vergebene Ernte ausführen.
@@ -702,6 +705,14 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
             run.Note("P0 Verspätete Ernte bindet Gerät", "Rückweg passt nicht mehr");  // ↳ Nur die zu späte Vergabe muss scheitern.
         v.Advance(early / Valley.ClockRate);  // ↳ Auf dem echten Hof rechtzeitig anweisen.
         Accept(v.AssignStaff("enno", "harvest", bed));  // ↳ Den Rückweg aus der Arbeit selbst entstehen lassen.
+        var punctual = ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Gleiche Zusage ohne konkurrierenden eigenen Auftrag ausführen.
+        punctual.Advance((end - punctual.F.Minutes) / Valley.ClockRate);  // ↳ Exakt bis zum Ende der geplanten Schicht.
+        if (punctual.S.Lots is not [var timely] || punctual.FreeForSale(timely) != 1 || punctual.Employee("enno")!.Load != null || punctual.StaffTotals.Tasks != 1)  // ↳ Ohne weitere Belegung muss die kalkulierte Arbeitszeit reichen.
+            run.Note("P0 Rückweg dauert länger als geplant", "Freie Ernteschere");  // ↳ Keine zusätzliche Bildzeit für den Abschluss gewähren.
+        for (int i = 0; i < 600 && v.Employee("enno")!.Body.Work == 0; i++) v.Advance(.05 / Valley.ClockRate);  // ↳ Enno beginnt mit dem eingeplanten Werkzeug zu ernten.
+        Accept(v.Order("harvest", v.By(other)!.At));  // ↳ Die eigene Ernte hat Vorrang an der Schere und verzögert die restliche Handarbeit.
+        for (int i = 0; i < 100 && v.S.Lots.Count == 0; i++) v.Advance(.05 / Valley.ClockRate);  // ↳ Bis Enno seine einzige Charge aufgeladen hat.
+        v.Cancel();  // ↳ Den eigenen Auftrag vor der zweiten Ernte aufgeben.
         v.Advance((end + .0001 - v.F.Minutes) / Valley.ClockRate);  // ↳ Die Schichtgrenze mit der laufenden Einlagerung überschreiten.
         v.Advance(.001 / Valley.ClockRate);  // ↳ Der Schichtabschluss hat die laufende Übergabe bereits geprüft.
         var unloading = ValleyStore.Encode(v);  // ↳ Unmittelbar vor der Freigabe sichern.
@@ -939,7 +950,7 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         Reservations(run);  // ↳ Zählt alle wirksamen Belegungen nach diesem Schritt.
         if (v.S.Deal is { } d)  // ↳ Führt den Zweig aus, wenn v.S.Deal is { } d
         {  // ↳ Beginn von Bedingung v.S.Deal is { } d
-            var terms = (d.Buyer, d.K, d.Units, d.Grade, d.Price, d.Penalty, d.Bonus, d.Schedule, d.Rate);  // ↳ Vergleicht Laufzeit und Preisgrundlage über alle Prüfungsschritte hinweg.
+            var terms = (d.Buyer, d.K, d.Units, d.Grade, d.Price, d.Penalty, d.Bonus, d.Schedule, d.Rate, d.AllowPartial);  // ↳ Vergleicht Laufzeit und Preisgrundlage über alle Prüfungsschritte hinweg.
             int settled = d.Done + d.Missed;  // ↳ Initialisiert settled mit d.Done + d.Missed
             if (run.Deal is { } seen && seen.Signed == d.Signed)  // ↳ Führt den Zweig aus, wenn run.Deal is { } seen && seen.Signed == d…
             {  // ↳ Beginn von Bedingung run.Deal is { } seen && seen…
@@ -948,6 +959,23 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
             }  // ↳ Ende von Bedingung run.Deal is { } seen && seen…
             if (!d.Schedule.Valid || settled >= d.Schedule.Count || d.Next != d.Signed + Valley.DealLead + settled * d.Schedule.Every)  // ↳ Bei laufender Zusage muss der nächste Termin aus der vereinbarten Folge hervorgehen.
                 run.Note("P0 Liefertermin nicht genau einmal abgerechnet", $"Termin Tag {d.Next} nach {settled} Abrechnungen seit Tag {d.Signed}");  // ↳ Ruft run.Note auf
+            if (d.AllowPartial)  // ↳ Den Stückpreis und die fällige Strafe unabhängig von der Buchungsroutine nachrechnen.
+            {  // ↳ Jede verstrichene Abholung erhält genau einen Nachweis.
+                if (d.Rate?.AllowPartial!=true || (d.Pickups?.Count??0)!=settled) run.Note("P0 Unbelegte Teilabholung", d.K);  // ↳ Die Wahl ist an den Preisbeleg gebunden.
+                int filled=0;  // ↳ Bezahlte Teile zählen nicht für den Erfüllungsbonus.
+                for (int i=0;i<settled&&i<(d.Pickups?.Count??0);i++)  // ↳ Jeden Termin ab Vertragsbeginn neu bestimmen.
+                {  // ↳ Anfang der einzelnen Prüfung.
+                    var slip=d.Pickups![i];int date=d.Signed+Valley.DealLead+i*d.Schedule.Every;  // ↳ Die echte Frist ergibt sich aus dem Vertrag.
+                    if (slip.Day!=date||slip.Before is not {} start) { run.Note("P0 Teilbeleg ohne Ausgangslage", d.K);continue; }  // ↳ Ein fehlender oder vertauschter Termin ist kein regulärer Ausfall.
+                    bool blocked=d.LimitedDays?.Contains(date)==true;  // ↳ Technische Ausfälle kosten keine Strafe.
+                    int quantity=blocked?0:start.Offered;  // ↳ Ohne Buchungsgrenze gilt die vorbereitete Menge.
+                    decimal fee=blocked||quantity==d.Units?0:Math.Min(start.Cash,d.Penalty);  // ↳ Vom neu gebuchten Erlös darf keine Strafe abgehen.
+                    if (quantity==d.Units) filled++;  // ↳ Jede vollständig versorgte Abholung zählt einmal.
+                    if (quantity<0||quantity>d.Units||slip.Units!=quantity||slip.Paid!=d.Price/d.Units*quantity||slip.Fee!=fee)  // ↳ Aus dem Gesamtpreis den einzelnen Stückpreis zurückrechnen.
+                        run.Note("P0 Unstimmige Teilabholung", $"Tag {date}, {quantity} von {d.Units}");  // ↳ Betrag, Stück und Fehlmenge gemeinsam abgleichen.
+                }  // ↳ Ende der einzelnen Prüfung.
+                if (filled!=d.Done) run.Note("P0 Teilmengen als Vollerfolg", d.K);  // ↳ Nur die unabhängige Anzahl voller Abende darf den Bonus bestimmen.
+            }  // ↳ Ende der Zusatzprüfung bei ausdrücklicher Teilklausel.
             run.Deal = (d.Signed, terms, settled);  // ↳ Setzt run.Deal auf (d.Signed, terms, settled)
         }  // ↳ Ende von Bedingung v.S.Deal is { } d
         else run.Deal = null;  // ↳ Führt den Alternativzweig aus

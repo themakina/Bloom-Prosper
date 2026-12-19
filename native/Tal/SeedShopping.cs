@@ -22,6 +22,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         product=d.Target[0].Key;storeQty=d.Target[0].Units;basketPage=(shoppingList.Count-d.Target.Length)/4;  // ↳ Setzt product auf d.Target[0].Key
         RefreshCart();  // ↳ Ruft RefreshCart auf
     }  // ↳ Ende der Übernahme.
+    void SeedPickup(string crop){  // ↳ Behält beim Weg vom Saatbedarf zum Transport die passende Packung im Blick.
+        Launch("pickup");  // ↳ Der bisherige Weg entscheidet zwischen Hallenausgabe und Fachmarkt.
+        if(!shopping||V.PendingPurchase is not {FromShop:true,InHall:false} order)return;  // ↳ Lässt Halleneinkäufe, Baustofftransporte und Rückgaben unverändert.
+        int index=order.Lines.FindIndex(line=>Valley.SeedOf(line.Key)==crop&&DockAmounts(order,line).Done<line.Units);  // ↳ Überspringt vollständig ausgeladene Posten derselben Kultur.
+        if(index<0)return;  // ↳ Fremde Restlieferungen ändern die Artikelauswahl nicht.
+        product=order.Lines[index].Key;basketPage=index/4;  // ↳ Zeigt die offene Belegzeile und den passenden Rückweg zur Saat.
+        storeQty=shoppingList.Find(line=>line.Key==product)?.Units??1;  // ↳ Übernimmt nur die bereits gemerkte Einkaufsmenge und löst keinen Nachkauf aus.
+    }  // ↳ Ende der Artikelauswahl für die Abholung.
     void SeedDraftPanel(SeedDraft plan){  // ↳ Zeigt aktuelle Fläche, Bestand und Sperrgrund vor der Freigabe.
         var review=V.ReviewSowing();  // ↳ Liest auch während einer Abholung die aktuelle Restmenge.
         var name=Valley.Content.Goods[plan.Crop].Name;  // ↳ Nutzt den Anzeigenamen aus dem gemeinsamen Katalog.
@@ -36,7 +44,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"Noch zu besorgen   ·   {d.Missing} Portionen",Left,369,Span,17,Green);  // ↳ Zeigt nur den ungedeckten Rest.
             if(b.Form is {} shape)MarkForm(shape,Mint,.36f,3,b.Raised);  // ↳ Kennzeichnet die konkrete Fläche bei einem geteilten Beet.
             if(d.Target.Length>0)T($"Saatliste {Euro.Show(d.Price)}   ·   Budget {Euro.Show(F.Money)}",Left,400,Span,16,d.Price>F.Money?Rust:Ink);  // ↳ Prüft die aktuellen Preise und den Kassenstand.
-            if(V.PendingPurchase!=null)Button(Left,507,Span,40,"Transport und Ausgabe",()=>Launch("pickup"));  // ↳ Eine Teilabholung wird am bestehenden Auftrag fortgesetzt.
+            if(V.PendingPurchase!=null)Button(Left,507,Span,40,"Transport und Ausgabe",()=>SeedPickup(plan.Crop));  // ↳ Eine Teilabholung wird am bestehenden Auftrag fortgesetzt.
             else if(d.Missing>0&&d.Uncovered<d.Missing)Button(Left,507,Span,40,"Einkaufsliste prüfen",()=>{  // ↳ Öffnet nur für zusätzlich verfügbare Mengen eine Liste.
                 if(V.Diary.Sowing==plan&&V.ReviewSowing().Demand is {} now&&now.Uncovered<now.Missing&&V.PendingPurchase==null)SeedBasket(plan.Crop,now);  // ↳ Berücksichtigt Änderungen seit der Anzeige.
                 else App.Tell("Der Bedarf hat sich geändert. Prüfe den Saatplan.");  // ↳ Verhindert einen veralteten Mengenvorschlag.
@@ -75,7 +83,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             d.Price>F.Money?$"Dir fehlen {Euro.Show(d.Price-F.Money)} allein für diese Sorte. Du kannst die Liste trotzdem planen.":  // ↳ Verknüpft die Teilausdrücke mit >
             "Die Liste übernimmt die Menge für diese Sorte samt Wageninhalt. Andere Artikel bleiben erhalten.";  // ↳ Ergänzt den Wert für detail
         Hint(detail,Left,473,Span,d.Uncovered>0||d.Price>F.Money?Rust:Fade,15,18);  // ↳ Ruft Hint auf
-        if(V.PendingPurchase!=null)Button(Left,540,Span,42,V.Returning?"Rückgabe ansehen":"Bezahlte Lieferung ansehen",()=>Launch("pickup"),true);  // ↳ Ruft Button auf, falls V.PendingPurchase!=null
+        if(V.PendingPurchase!=null)Button(Left,540,Span,42,V.Returning?"Rückgabe ansehen":"Bezahlte Lieferung ansehen",()=>SeedPickup(key),true);  // ↳ Ruft Button auf, falls V.PendingPurchase!=null
         else if(d.Missing>d.Uncovered&&d.Target.Length>0)Button(Left,540,Span,42,"Einkaufsliste prüfen",()=>{  // ↳ Sonst gilt die Bedingung d.Missing>0&&d.Target.Length>0
             var now=V.PlanSeed(key,App.Density,desiredBeds);  // ↳ Prüft die aktuelle Teilmenge auch nach Lieferung oder Storno.
             if(now.Missing>now.Uncovered&&V.PendingPurchase==null)SeedBasket(key,now);  // ↳ Überträgt nur tatsächlich zusätzlich benötigte Packungen.
