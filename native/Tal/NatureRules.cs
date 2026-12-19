@@ -21,7 +21,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung t==null||t.Crop==""||place==null
         var r=V.History(t);  // ↳ Initialisiert r mit V.History(t)
-        var a=V.InspectPlant(t);  // ↳ Initialisiert a mit V.InspectPlant(t)
+        var a=V.BedFindings(t);  // ↳ Zeigt am Ziel des Hofrats denselben aktuellen Staunässebefund
         int n=V.Game.HarvestUnits(t),q=V.Game.Grade(t);  // ↳ Legt n, q vom Typ int an
         T(Valley.Content.Goods[t.Crop].Name+"   /   "+Valley.Atlas.Profiles[t.Crop].Stage(t),672,194,782,25,Ink,false,true);  // ↳ Ruft T auf
         T($"Prognose   ·   {n} Stück   /   {Valley.Content.Quality[q]}   /   {Euro.Show(V.Game.Value(t.Crop,q,n))} zum Tagespreis",672,234,776,18,Green);  // ↳ Ruft T auf
@@ -43,7 +43,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Alternativzweig
         int thirst=r?.Thirst??0,rot=r?.Rot??0;  // ↳ Legt thirst, rot vom Typ int an
-        string Figures(bool counted)=>$"Vitalität {r?.Vigor??100}   ·   Stress {r?.Stress??0}   ·   Dauerschaden {r?.Scar??0}   ·   Saatgüte {Valley.Content.Quality[r?.SeedGrade??1]}"+  // ↳ Definiert die lokale Funktion Figures
+        string Figures(bool counted)=>r==null?"Pflanzenakte fehlt   ·   Vitalität, Stress, Dauerschaden und Saatgüte unbekannt":  // ↳ Ersetzt fehlende Messungen nicht durch eine gesunde Pflanze
+            $"Vitalität {r.Vigor}   ·   Stress {r.Stress}   ·   Dauerschaden {r.Scar}   ·   Saatgüte {Valley.Content.Quality[r.SeedGrade]}"+  // ↳ Zeigt nur aufgezeichnete Werte einschließlich belegter Nullwerte
             (thirst>0?$"   ·   Trockenstress {thirst} {(thirst==1?"Tag":"Tage")}"+(counted?V.CountedNote(t!,thirst):""):"")+  // ↳ Ergänzt die Deklaration von Figures
             (rot>0?$"   ·   Fäulnis {rot} {(rot==1?"Nacht":"Nächte")}"+(counted?V.CountedNote(t!,rot):""):"");  // ↳ Ergänzt die Deklaration von Figures
         // Own lines count stress days and rot nights by their hardiness. The count stands beside them while the line fits uncut.
@@ -51,10 +52,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(!PlantFiguresFit)plantFigures=Figures(false);  // ↳ Setzt plantFigures auf Figures(false), falls !PlantFiguresFit
         T(plantFigures,670,497,790,17,Ink);  // ↳ Ruft T auf
         T("Jetzt   ·   "+DamageNames(a.Causes),670,532,786,17,a.Causes==0?Green:Rust);  // ↳ Ruft T auf
-        T("Dauerhafte Spuren   ·   "+DamageNames(r?.Scars??0),670,563,786,17,Fade);  // ↳ Ruft T auf
+        T("Dauerhafte Spuren   ·   "+(r==null?"unbekannt":DamageNames(r.Scars)),670,563,786,17,Fade);  // ↳ Trennt eine fehlende Akte von einer Kultur ohne bleibende Schäden
         Hint(Diagnosis(a.Causes,r),670,603,761,Ink,18,23);  // ↳ Ruft Hint auf
-        string risk=V.Nature.Damage>0?$"Ertrag unter Risiko   ·   {r?.Missing??0} Stück weniger durch Umweltfolgen. Mindestens ein Stück bleibt.":  // ↳ Initialisiert risk mit je nach V.Nature.Damage>0 entweder $"Ertrag unter… oder "Zusätzliche…
-            "Zusätzliche Ernteschäden sind aus. Die bisherigen Anbauregeln gelten weiter.";  // ↳ Ergänzt den Wert für risk
+        string risk=V.Nature.Damage==0?"Zusätzliche Ernteschäden sind aus. Die bisherigen Anbauregeln gelten weiter.":  // ↳ Kennzeichnet die abgeschaltete Schadensregel
+            r==null?"Ernteverlust durch Umweltfolgen ohne Pflanzenakte unbekannt.":  // ↳ Fehlende Aufzeichnungen belegen keinen Verlust von null Stück
+            $"Ertrag unter Risiko   ·   {r.Missing} Stück weniger durch Umweltfolgen. Mindestens ein Stück bleibt.";  // ↳ Verwendet die gespeicherte Minderungsmenge
         T(risk,671,696,772,17,Green);  // ↳ Ruft T auf
         // Im Freiland entscheidet der Boden, ab welcher Nässe sich Wasser an den Wurzeln staut, und die Kultur,
         // ab welcher Nacht sie erfriert. Vom Frost steht nur das Wichtigste in der Zeile.
