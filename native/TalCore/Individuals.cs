@@ -69,6 +69,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         Dictionary<Cell,(LocalClimate air,LocalWind blow)> conditions=[];  // ↳ Initialisiert conditions mit []
         // Every plant meets the air of its own square metre at crown height.
         var gale=WindLoadOn(t);  // ↳ Initialisiert gale mit WindLoadOn(t)
+        var roots=!t.Ready&&count>1&&(input.Causes&Injury.Nutrition)!=0?RootPressure(t,data):null;  // ↳ Berechnet Konkurrenz nur bei Nährstoffmangel vor der Reife.
         bool storm=(history.Causes&Injury.Storm)!=0;  // ↳ Initialisiert storm mit (history.Causes&Injury.Storm)!=0
         for(int i=0;i<count;i++){  // ↳ Wiederholt den Schritt, solange i<count
             var root=RootLocation(t,i);  // ↳ Initialisiert root mit RootLocation(t,i)
@@ -90,6 +91,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             bool edge=i%layout.Across==0||i%layout.Across==layout.Across-1||i<layout.Across||i>=count-layout.Across;  // ↳ Initialisiert edge mit i%layout.Across==0||i%layout.Across=…
             float pressure=Max(0,input.Range.Hours-micro.SunHours)*1.26f+ground.Compaction*.034f;  // ↳ Initialisiert pressure mit Max(0,input.Range.Hours-micro.SunHours)*1…
             pressure+=Max(0,weather.blow.Speed-.7f*gale.Plant.Strain)*.63f+(edge?0:Max(0,t.Density)*4);  // ↳ Ergänzt pressure um Max(0,weather.blow.Speed-…
+            pressure+=roots?[i]??0;  // ↳ Belastet nur die betroffenen Einzelpflanzen, ohne den Vorrat erneut zu mindern.
             int stress=Clamp((int)Round(old.Stress*.51f+history.Stress*(.59f-.15f*gene)+pressure),0,100);  // ↳ Initialisiert stress mit Clamp((int)Round(old.Stress*.51f+history…
             // The further a gust goes beyond what the species bears, the more
             // tissue it tears. The outer rows take it, the stand behind is calmer.

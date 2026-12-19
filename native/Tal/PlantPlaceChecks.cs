@@ -77,6 +77,7 @@ public partial class Main  // ↳ Prüft die Platzwahl und die beiden Erntedurch
             var tile=V.F.Find(bed.Id)!;  // ↳ Ermittelt tile für PlantPlaceChecks.
             int n=Planting.For(tile).Plants;  // ↳ Setzt n auf Planting.For(tile).Plants;
             var before=V.PlantPlaces(tile);  // ↳ Ermittelt before für PlantPlaceChecks.
+            if(n==1)Must(V.RootOverlap(tile,0,before).Nearest<0&&V.MoreRoom(tile,0,PlantOffset.At(before[0]))==null,"Einzelpflanze ohne Konkurrenz oder Suchweg");  // ↳ Die einzelne Wurzel ist nie ihr eigener Nachbar.
             var baseline=ValleyStore.Encode(V);  // ↳ Ermittelt baseline für PlantPlaceChecks.
             Must(V.History(tile)?.Positions==null&&n==before.Length,"Bestehende Reihen ohne Zusatzdaten");  // ↳ Prüft „Bestehende Reihen ohne Zusatzdaten“.
             if(n>1)Must(!V.SetPlace(bed.Id,0,PlantOffset.At(before[1])).Ok,"Belegten Nachbarplatz abweisen");  // ↳ Prüft die Bedingung (n>1)Must(!V.SetPlace(bed.Id,0,PlantOffset.At(be…
@@ -122,11 +123,14 @@ public partial class Main  // ↳ Prüft die Platzwahl und die beiden Erntedurch
         var crop=V.F.Find(shape.Id)!;  // ↳ Ermittelt crop für PlantPlaceChecks.
         var hole=PlantOffset.At(new System.Numerics.Vector2(.5f,2.5f)-shape.Form!.Centre);  // ↳ Ermittelt hole für PlantPlaceChecks.
         Must(!V.ReviewPlace(shape.Id,0,hole).OK,"Ausgesparte Wiese ist kein Pflanzplatz");  // ↳ Prüft „Ausgesparte Wiese ist kein Pflanzplatz“.
+        var nearby=V.MoreRoom(crop,0,hole);  // ↳ Lässt die Suche auch im ausgesparten Teil eines Pinselbeets starten.
+        Must(nearby==null||V.ReviewPlace(shape.Id,0,nearby.Value).OK,"Nur gültige Ziele innerhalb der L-Form");  // ↳ Ein fehlender Vorschlag ist zulässig, ein Platz auf der Wiese nie.
         var free=Enumerable.Range(10,80).Select(x=>PlantOffset.At(new System.Numerics.Vector2(2+x*.01f,2.5f)-shape.Form.Centre))  // ↳ Ermittelt free für PlantPlaceChecks.
             .First(p=>V.ReviewPlace(shape.Id,0,p).OK);  // ↳ Ruft .First auf.
         Must(V.SetPlace(shape.Id,0,free).Ok&&V.RootLocation(crop,0)==new Cell(2,2),"Wurzel in anderem Schenkel des Beets");  // ↳ Prüft „Wurzel in anderem Schenkel des Beets“.
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Lädt die verschobene Pflanze mit der vollständigen Beetkontur.
         Must(V.PlantPlaces(V.F.Find(shape.Id)!)[0]==free.Metres,"Gemalter Umriss und individuelle Lage nach dem Laden");  // ↳ Prüft „Gemalter Umriss und individuelle Lage nach dem Laden“.
+        foreach(var frame in RootSpaceChecks())yield return frame;  // ↳ Prüft Wuchs, Mangel und Platzsuche in der gezielten und in der vollständigen Spielprobe.
         GD.Print("OK PFLANZPLATZ · vier Saatmuster, Zentimeter, Rand, Abstand, freie L-Form, Klimafeld, Bildwechsel, Abbruch, Laden und Tageswechsel");  // ↳ Protokolliert den bestandenen Abschnitt der Spielprobe.
     }  // ↳ Ende von PlantPlaceChecks
 }  // ↳ Ende von PlantPlaceChecks
