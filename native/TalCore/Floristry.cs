@@ -9,7 +9,7 @@ public sealed record Bouquet(string K,int Q,int Day,int A,int B,int C,BouquetPha
 {
     public const int Size=3;
     public int Count(int id)=>id<=0?0:(A==id?1:0)+(B==id?1:0)+(C==id?1:0);
-    internal int Length=>C>0?3:B>0?2:1;
+    [System.Text.Json.Serialization.JsonIgnore] public int Length=>C>0?3:B>0?2:1;
     public int[] Stems()=>C>0?[A,B,C]:B>0?[A,B]:[A];
 }
 

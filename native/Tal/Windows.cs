@@ -174,7 +174,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }  // ↳ Ende von Bedingung held!=null
             if(S.Bouquet is {} bouquet&&bouquet.K==chosen&&bouquet.Q==grade){
                 T("Strauß reserviert",954,504,413,25,Milk,true,true);
-                Hint("Drei Stiele gehören zum Strauß. Unter Floristik kannst du sie prüfen und nach dem Binden verkaufen oder wieder lösen.",976,552,368,Sub,18,26);
+                Hint("Unter Floristik siehst du die einzelnen Stiele, ihren Standort und ihre Haltbarkeit.",976,552,368,Sub,18,26);
                 return;
             }
             T("Ware gebunden",954,504,413,25,Milk,true,true);  // ↳ Zeichnet den Text „Ware gebunden“

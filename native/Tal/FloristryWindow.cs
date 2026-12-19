@@ -22,17 +22,22 @@ public partial class Hud
         return true;
     }
 
-    void BouquetPortrait(string key,int q){
+    void BouquetPortrait(string key,int q,int stems){
         Box(331,231,342,488,Pine,18);
         T("AUS EIGENER ERNTE",354,269,296,16,Sub,true);
-        for(int i=-1;i<=1;i++)
-            DrawLine(new(502+70*i,394+36*Math.Abs(i)),new(502-28*i,554),new Color("97b16a"),5,true);
-        for(int i=-1;i<=1;i++)Icon(key,502+70*i,374+42*Math.Abs(i),98);
+        for(int i=0;i<stems;i++){
+            float side=i-(stems-1)/2f;
+            DrawLine(new(502+70*side,394+36*Math.Abs(side)),new(502-28*side,554),new Color("97b16a"),5,true);
+        }
+        for(int i=0;i<stems;i++){
+            float side=i-(stems-1)/2f;
+            Icon(key,502+70*side,374+42*Math.Abs(side),98);
+        }
         DrawLine(new(479,510),new(525,504),Ochre,11,true);
         DrawLine(new(500,508),new(536,541),Ochre,6,true);
         DrawLine(new(500,508),new(464,541),Ochre,6,true);
         T(Product(key),351,614,302,26,Milk,true,true);
-        T($"3 Stiele   ·   Güte {Valley.Content.Quality[q]}",351,660,302,19,Sub,true);
+        T($"{(stems==1?"1 Stiel":stems+" Stiele")}   ·   Güte {Valley.Content.Quality[q]}",351,660,302,19,Sub,true);
     }
 
     void FlowerWindow(){
@@ -40,7 +45,7 @@ public partial class Hud
         var page=flowers!;
         Modal(300,106,1000,646,$"Handel    /    Tag {F.Day}    /    {Euro.Show(F.Money)}","Floristik am Haus");
         LinkButton(914,145,270,43,"Zurück zum Handel",()=>BackFromFlowers());
-        BouquetPortrait(page.Key,page.Grade);
+        BouquetPortrait(page.Key,page.Grade,page.Flowers?.Length??Bouquet.Size);
         const int x=710,w=549;
         if(page.Flowers is not {} bunch){
             T("Noch kein Entwurf",x,272,w,26,Ink,false,true);
@@ -50,7 +55,10 @@ public partial class Hud
         }
         bool draft=S.Bouquet==null;
         string title=draft?"Dein Entwurf":bunch.Phase switch{
-            BouquetPhase.Binding=>"In Arbeit",BouquetPhase.Transit=>"Unterwegs",_=>"Am Haus gebunden"
+            BouquetPhase.Binding=>"In Arbeit",BouquetPhase.Transit=>"Unterwegs zum Verkauf",
+            BouquetPhase.Vase=>$"Auf Terrasse #{bunch.Terrace}",BouquetPhase.Collecting=>$"Abholung an Terrasse #{bunch.Terrace}",
+            BouquetPhase.Fetching=>"Abholung am Haus",BouquetPhase.Outbound=>$"Unterwegs zu Terrasse #{bunch.Terrace}",
+            BouquetPhase.Returning=>"Auf dem Rückweg",_=>"Am Haus gebunden"
         };
         T(title,x,257,w,26,Ink,false,true);
         int row=0;
@@ -69,21 +77,36 @@ public partial class Hud
             },true,control:"Strauß binden");
             return;
         }
+        if(bunch.Terrace!=0){
+            if(bunch.Phase==BouquetPhase.Vase){
+                Hint("Die Blumen bleiben zum Sitzen auf dem Tisch. Verwelkte Stiele fallen einzeln aus dem Strauß.",x,459,w,Ink,18,26);
+                Hint(bunch.Length==Bouquet.Size?"Zurück im Haus kannst du den Strauß lösen oder verkaufen.":"Die übrigen Stiele werden bei der Rückkehr ins Haus einzeln frei.",x,553,w,Fade,17,25);
+                Button(x,656,w,54,"Strauß zurückholen",()=>{
+                    if(App.Act(V.CollectBouquet(bunch.Terrace),true))App.Open("");else OpenFlowers();
+                },true,control:"Strauß zurückholen");
+            }else Hint(bunch.Phase switch{
+                BouquetPhase.Collecting=>"Die Blumen stehen noch auf dem Tisch. Bis zur Abholung kannst du sie dort lassen.",
+                BouquetPhase.Fetching=>"Die Blumen liegen noch im Haus. Bis zur Abholung kannst du den Auftrag zurücknehmen.",
+                _=>"Die Blumen sind unterwegs. Nach Abbruch bringt deine Figur die frischen Stiele zurück ins Haus."
+            },x,462,w,Ink,19,28);
+            return;
+        }
         if(bunch.Phase!=BouquetPhase.Bound){
             Hint(bunch.Phase==BouquetPhase.Binding?"Deine Figur bindet die Blumen am Haus. Nach Abschluss kannst du den Strauß behalten, lösen oder verkaufen.":
                 "Die drei Stiele sind für den Transport reserviert. Bezahlt wird erst bei der Übergabe. Nach einem Abbruch kommen die Blumen zurück.",x,462,w,Ink,19,28);
             return;
         }
+        T("Für den Gartentisch   ·   Terrasse wählen → Strauß aufstellen",x,448,w,16,Green);
         if(page.Quote is {} offer){
-            T($"Hofstand #{offer.Stall}   ·   {S.People[offer.Buyer].Name}",x,466,w,21,Green,false,true);
-            T($"{offer.Metres:0.#} m   ·   ca. {Math.Ceiling(offer.Minutes)} Min.   ·   du lieferst selbst",x,509,w,17,Ink);
+            T($"Hofstand #{offer.Stall}   ·   {S.People[offer.Buyer].Name}",x,487,w,21,Green,false,true);
+            T($"{offer.Metres:0.#} m   ·   ca. {Math.Ceiling(offer.Minutes)} Min.   ·   du lieferst selbst",x,525,w,17,Ink);
             Hint("Der Preis enthält den regulären Hofstandzuschlag. Erst bei Übergabe werden drei Stiele abgerechnet.",x,557,w,Fade,17,23);
             Button(x+200,656,w-200,54,$"Anbieten   ·   {Euro.Show(offer.Price)}",()=>{
                 if(App.Act(V.SellBouquet(bunch,offer),true))App.Open("");else OpenFlowers();
             },true,control:"Strauß verkaufen");
         }else{
             Hint(page.Stall==null?"Stelle einen eigenen Hofstand auf, um den Strauß zu verkaufen.":
-                V.Busy||V.Player.Next!=null?"Schließe zuerst die laufende Arbeit ab.":"Kein passendes Gebot. Prüfe den Zugang zum Hofstand und die Haushaltsbudgets.",x,461,w,Ink,18,26);
+                V.Busy||V.Player.Next!=null?"Schließe zuerst die laufende Arbeit ab.":"Kein passendes Gebot. Prüfe den Zugang zum Hofstand und die Haushaltsbudgets.",x,492,w,Ink,18,26);
         }
         Button(x,656,188,54,"Strauß lösen",()=>{
             if(App.Act(V.UntieBouquet(bunch)))BackFromFlowers();
