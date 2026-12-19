@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
-      STAND: 'b43e1d3bbd850ef67c2c73d47f7128745682bf2240d3b67366848c377188a8f9'
+      STAND: '45143f9ec38c5b4b37df6f36b044581c817ec711ef6e420a30c59586bbfe7932'
       LIBGL_ALWAYS_SOFTWARE: '1'
     defaults:
       run:
@@ -102,7 +102,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
-      STAND: 'b43e1d3bbd850ef67c2c73d47f7128745682bf2240d3b67366848c377188a8f9'
+      STAND: '45143f9ec38c5b4b37df6f36b044581c817ec711ef6e420a30c59586bbfe7932'
       LIBGL_ALWAYS_SOFTWARE: '1'
     defaults:
       run:

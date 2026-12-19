@@ -40,7 +40,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Schleife über new[]{.62f,1.08f,1.5f}
         World.Pitch=1.1f;yield return 0;  // ↳ Setzt World.Pitch auf 1.1f
-        Hit("Bauen");yield return 0;Hit("Kiesweg");yield return 0;Hit("Gerade");yield return 0;  // ↳ Löst „Bauen“ im Test aus
+        Hit("Bauen");yield return 0;Hit("Kiesweg");yield return 0;Hit("Gerade");yield return 0;Hit("Raster");yield return 0;  // ↳ Der Vergleich am Hang benötigt die bisherige Strecke aus vier ganzen Feldern.
         Plot(-4,1,3,0);yield return 0;Hit("Strecke bauen");yield return 0;  // ↳ Ruft Plot auf
         Must(V.At(new(-1,1))?.Kind=="path"&&V.F.Money==8,"Hangweg");  // ↳ Prüft „Hangweg“
         Hit("Beete");yield return 0;  // ↳ Löst „Beete“ im Test aus
