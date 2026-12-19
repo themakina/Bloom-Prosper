@@ -12,6 +12,8 @@
 
 ## Wo weiterarbeiten?
 
+**Insektenflug auf main** · [Flugraum am Beet](https://github.com/themakina/Bloom-Prosper/blob/1acfe4735d0127fcf8a1263e736636434d40d35eec9effb1bd59a935b70616d0/docs/Weitental2/Tests31/Flugraum-Linux.txt) mit Zaunbau und Rückbau, gedrehtem Schuppen, L-Beet und gleichbleibender Bestäubung. Die goldenen Pollen bleiben entfernt.
+
 **Bauvergleich auf main** · [Material und Zeit](docs/Weitental2/SPIELTIPPS.md#lohnt-sich-der-eigenbau) für alle sechs Gebäude mit Eigenbau. [Spielprobe](https://github.com/themakina/Bloom-Prosper/blob/c04c38a1cb4936dbaeb5ada0c97e7892e7aaf4ba3e42f60effb4a9cfa054d765/docs/Weitental2/Tests31/Bauvergleich-Linux.txt) mit einem Hofstand von der Planung bis zum letzten Montageschritt. Persönliche Prüfung der Bedienung und der übrigen technischen Einbauten steht aus.
 
 **Freie Pflanzplätze auf main** · [Bestand und Beetkarte](docs/Weitental2/SPIELTIPPS.md#wie-kann-ich-eine-einzelne-pflanze-versetzen) sind mit vier Saatmustern und einem gemalten Beet im [Linux-Lauf](docs/Weitental2/Tests31/Pflanzplatz-Linux.txt) geprüft. Die veröffentlichte ZIP bleibt bei 1.3.0.0.

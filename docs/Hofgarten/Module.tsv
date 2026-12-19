@@ -15,7 +15,7 @@ native/Core/Trading.cs	Altkern	BP-065 BP-050	36	–
 native/Core/Work.cs	Kern	BP-024	15	–
 native/Core/catalog.json	Kern	BP-113	0	–
 native/Tal/Access.cs	Client	BP-133 BP-134	9	–
-native/Tal/AirCargoChecks.cs	Clienttest	BP-103 BP-046 BP-106	4	–
+native/Tal/AirCargoChecks.cs	Clienttest	BP-103 BP-046 BP-106	7	–
 native/Tal/Architecture.cs	Client	BP-021	63	–
 native/Tal/Art/Fraunces.ttf	Asset	BP-105	0	–
 native/Tal/Art/Gartenformen.bpm	Asset	BP-101	0	–
@@ -163,7 +163,7 @@ native/Tal/LeafPrint.cs	Client	BP-035 BP-032 BP-101	1	–
 native/Tal/LeafSurface.cs	Client	BP-035 BP-032 BP-101	6	–
 native/Tal/LensPass.cs	Client	BP-103 BP-101	7	–
 native/Tal/LineArt.cs	Client	BP-105 BP-106 BP-130 BP-134	4	–
-native/Tal/LivingAir.cs	Client	BP-103	17	–
+native/Tal/LivingAir.cs	Client	BP-103	20	–
 native/Tal/LoadComparison.cs	Client	BP-064	3	–
 native/Tal/LotWindow.cs	Client	BP-063	7	–
 native/Tal/Main.cs	Client	BP-003 BP-105	47	–

@@ -1081,12 +1081,27 @@
       "supplement": [
         "Pflanzplatz-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "29c9366fe95a1dc3beb7ae085041492ae880ee9c3fd14b621636b925c755ed6c",
+      "results": "c04c38a1cb4936dbaeb5ada0c97e7892e7aaf4ba3e42f60effb4a9cfa054d765",
+      "supplement": [
+        "Bauvergleich-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "29c9366fe95a1dc3beb7ae085041492ae880ee9c3fd14b621636b925c755ed6c",
-  "results": "c04c38a1cb4936dbaeb5ada0c97e7892e7aaf4ba3e42f60effb4a9cfa054d765",
+  "code": "d88c04610e96fdfcda5f9997353f34347d60acc1d1bf16cd64fcff7b5ff0ffe5",
+  "results": "8b5f2fb21edb1b80497d4855d5605633fc7b7af9ce69b902867807d0fa84df9b",
   "supplement": [
-    "Bauvergleich-Linux.txt"
-  ]
+    "Flugraum-Linux.txt"
+  ],
+  "parallel": {
+    "Flugraum-Linux.txt": {
+      "code": "30166c46bebc98d04941a71e3ad80abe7236fa5bc743ca4347b2d21574a2ef20",
+      "results": "1acfe4735d0127fcf8a1263e736636434d40d35eec9effb1bd59a935b70616d0",
+      "platform": "Linux"
+    }
+  }
 }

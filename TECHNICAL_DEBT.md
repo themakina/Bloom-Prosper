@@ -4,6 +4,8 @@
 
 ## Welche Übergaben sind noch offen?
 
+- BP-103.05 · Der Flug über Blüten berücksichtigt gedrehte Grundrisse und Zaunfelder. Einzelne verzierte Vorsprünge, überhängende Dächer und der Flug vom Nest sind nicht räumlich simuliert. Persönliche Sichtprüfung offen.
+
 - BP-131.01 und BP-134.01 · Der Bauvergleich betrachtet jeweils ein Gebäude. Die geteilten Vorräte lassen sich erst bei abgesteckten Baustellen zusammen prüfen. Transportkosten und Wegzeiten hängen von der späteren Bestellung ab. Weitere technische Umbauten einzeln prüfen.
 
 - BP-031.01 und BP-031.03 · Freie Pflanzplätze im Beet sind auf Zentimeter einstellbar. Lokales Klima und Boden nutzen weiter Meterfelder. Bei sehr großen Beeten die Lesbarkeit der einzelnen Punkte und die Leistung der Karte beurteilen.
