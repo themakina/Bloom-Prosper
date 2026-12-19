@@ -118,6 +118,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         ResumeSowing();  // ↳ Prüft die Rückkehr vom Fachmarkt zur ausgewählten Teilfläche.
         SeedPlans();  // ↳ Ruft SeedPlans auf
         MarketTours();  // ↳ Ruft MarketTours auf
+        MixedPickup();  // ↳ Zwei selbst getragene Säcke und die bezahlte Restmenge für Mira prüfen.
         ResumePurchase();  // ↳ Ruft ResumePurchase auf
         SeasonalRange();  // ↳ Ruft SeasonalRange auf
         VillageShoppers();  // ↳ Ruft VillageShoppers auf
@@ -1445,6 +1446,35 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
             "Ein Einkauf, zwei Träger und eine gebuchte Schichtfahrt");  // ↳ Übergibt "Ein Einkauf, zwei Träger und eine…
         Console.WriteLine("OK RAMPENWECHSEL · vor Verladung an Mira, Nachlauf gesichert, Rest selbst entladen und Beleg nur einmal bezahlt");  // ↳ Gibt "OK RAMPENWECHSEL · vor… aus
     }  // ↳ Ende von DockShift
+
+    static void MixedPickup(){  // ↳ BP-111.02 und BP-065.09 teilen eine gemischte Bestellung an der Rampe.
+        var v=Valley.Create(263);v.F.Money=200;  // ↳ Der Einkauf und Miras Schicht sind finanziert.
+        Walk(v,v.Hall.Service);Accept(v.TakeCart(CartSize.Einkaufswagen));  // ↳ Der Wagen im Markt fasst mehr als eine Handladung.
+        Accept(v.FetchItem("compost",3));Drain(v);  // ↳ Zwei Säcke passen auf den ersten Heimweg.
+        Accept(v.FetchItem("pea",1));Drain(v);  // ↳ Die Saat liegt auf dem Beleg hinter dem dritten Sack.
+        Walk(v,v.Hall.Checkout);Accept(v.Hire());  // ↳ Miras Schicht vor dem Kassenvergleich bezahlen.
+        int bags=v.InStore("compost"),seeds=v.InStore("pea");  // ↳ Nur die tatsächlichen Zugänge zählen.
+        var receipt=v.TillQuote();decimal cash=v.F.Money-receipt.Cost;  // ↳ Einmal den gesamten Einkauf bezahlen.
+        Accept(v.PayAtTill(receipt));  // ↳ Der Schalter verwaltet jetzt beide Artikel.
+        var first=v.PendingPurchase!;  // ↳ Der erste Abruf gilt für die ganze Bestellung.
+        Accept(v.AssignPickup(first,0,false,false));  // ↳ Von Hand nur eine Fahrt übernehmen.
+        Wait(v,()=>first.OnBoard>0);  // ↳ Die beiden Säcke sind noch unterwegs.
+        Check(first.OnBoard==2&&first.Delivered==0&&v.InStore("compost")==bags&&v.InStore("pea")==seeds&&  // ↳ Auf dem Hinweg noch keinen Lagerzugang buchen.
+            !v.AssignPickup(first,0,true,true).Ok&&v.S.Trips==0,"Erste Handladung bleibt eindeutig");  // ↳ Kein paralleler Zugriff auf die bezahlte Ware.
+        v=Reload(v);Drain(v);v=Reload(v);  // ↳ Während der ersten Fahrt und mit offener Restmenge laden.
+        var rest=v.PendingPurchase!;  // ↳ Zwei unterschiedliche Artikel stehen weiter an der Ausgabe.
+        Check(rest is {Delivered:2,OnBoard:0,Carrier:-1}&&rest.Slice(2,2).Select(x=>(x.Line.Key,x.Count)).SequenceEqual([("compost",1),("pea",1)])&&  // ↳ Die zweite Position bleibt vollständig offen.
+            v.InStore("compost")==bags+2&&v.InStore("pea")==seeds&&v.F.Money==cash,"Restmenge nach Einzelweg");  // ↳ Erst zwei Säcke stehen am Hof.
+        Check(!v.AssignPickup(first,2,true,true).Ok&&!v.AssignPickup(rest,0,true,true).Ok&&!v.PayAtTill(receipt).Ok&&  // ↳ Weder alte Referenz noch frühere Menge oder Kassenzettel gelten erneut.
+            v.S.Trips==0&&v.F.Money==cash&&rest.Carrier<0,"Veraltete Abholung bleibt ohne Buchung");  // ↳ Kein Weg und kein Geld wurden verbraucht.
+        Accept(v.AssignPickup(rest,2,true,true));Wait(v,()=>rest.OnBoard>0);  // ↳ Mira lädt den letzten Sack und die Saat gemeinsam.
+        Check(rest is {Carrier:1,OnBoard:2,Delivered:2}&&!v.AssignPickup(rest,2,false,false).Ok&&  // ↳ Unterwegs ist ein Wechsel ausgeschlossen.
+            v.InStore("compost")==bags+2&&v.InStore("pea")==seeds,"Zugriff auf Miras Mischladung");  // ↳ Auch die Saat ist noch nicht verfügbar.
+        v=Reload(v);Drain(v);v=Reload(v);  // ↳ Die Restlieferung über einen weiteren Neustart abschließen.
+        Check(v.PendingPurchase==null&&v.InStore("compost")==bags+3&&v.InStore("pea")==seeds+1&&v.F.Money==cash&&v.S.Trips==1&&  // ↳ Genau eine Schichtfahrt und ein bezahlter Einkauf.
+            v.S.Retail!.LastSlip!.Lines.SequenceEqual(receipt.Lines),"Mischladung und Kaufbeleg stimmen nicht überein");  // ↳ Die Teilwege dürfen den ursprünglichen Beleg nicht ersetzen.
+        Console.WriteLine("OK MISCHABHOLUNG · zwei Säcke selbst, ein Sack und Erbsensaat mit Mira · Laden, ein Einkauf und eine Schichtfahrt");  // ↳ Den geteilten Transport separat ausweisen.
+    }  // ↳ Ende der gemischten Abholung.
 
     static void ResumePurchase(){  // ↳ Definiert die Aktion ResumePurchase
         // A cart fits the three paid bags. Only two fit on the first walk home.

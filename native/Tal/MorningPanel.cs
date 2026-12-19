@@ -9,10 +9,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     readonly HashSet<int> excludedBeds=[];  // ↳ Initialisiert excludedBeds mit []
     int careTab,careIndex;  // ↳ Legt careTab, careIndex vom Typ int an
 
-    void OpenMorning(IEnumerable<int>? area=null){  // ↳ Definiert die Aktion OpenMorning
+    void OpenMorning(IEnumerable<int>? area=null,CareSettings? profile=null){  // ↳ Erlaubt einen reinen Gießentwurf aus der Zone ohne das gespeicherte Pflegeprofil zu ändern.
         careArea=area?.ToArray();  // ↳ Setzt careArea auf area?.ToArray()
         App.Open("morning");  // ↳ Ruft App.Open mit "morning" auf
-        care=V.MorningSettings;  // ↳ Setzt care auf V.MorningSettings
+        care=profile??V.MorningSettings;  // ↳ Die allgemeine Runde behält die am Hof gewählten Vorgaben.
         excludedBeds.Clear();  // ↳ Leert excludedBeds
         careTab=careIndex=stop=0;  // ↳ Setzt careTab auf careIndex=stop=0
         PickEstimate(0);  // ↳ Ruft PickEstimate mit 0 auf
@@ -25,6 +25,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // Only recalculate paths when the draft changes. The simulation pauses
     // while this panel is open and revalidates the draft on confirmation.
     void RefreshMorning(CareSettings options){  // ↳ Definiert die Aktion RefreshMorning
+        if(careTab==4)careTab=0;  // ↳ Ein erneuerter Entwurf braucht vor der Bestätigung seine eigene Mengenprüfung.
         care=options;  // ↳ Setzt care auf options
         morning=V.PlanMorning(care,careArea,excludedBeds);  // ↳ Setzt morning auf V.PlanMorning(care,careArea,excludedBeds)
         stop=0;  // ↳ Setzt stop auf 0
@@ -75,6 +76,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Zählschleife
         if(careTab==1)BedDetails(p);  // ↳ Ruft BedDetails mit p auf, falls careTab==1
         else if(careTab==2)valid=MorningProfile(p);  // ↳ Sonst gilt die Bedingung careTab==2
+        else if(careTab==4)WaterSelection(p);  // ↳ Zeigt vor dem Teilauftrag den tatsächlichen Verbrauch und alle verbleibenden Mengen.
         else MorningTasks(p);  // ↳ Führt den Alternativzweig aus
         int open=p.Beds.Count(b=>b.Note!=""&&b.Crop!="");  // ↳ Initialisiert open mit p.Beds.Count(b=>b.Note!=""&&b.Crop!="")
         string note=!valid?"Gültige Literzahl eingeben.":p.Overnight?"Über Mitternacht · neuer Bedarf möglich.":  // ↳ Initialisiert note mit je nach !valid entweder "Gültige… oder p.Overnight?"Über…
@@ -82,13 +84,33 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             $"Übrig  {Litres(p.Supply-p.Water)} Wasser   ·   {p.Space-p.Harvest} Lagerplätze";  // ↳ Ergänzt den Wert für note
         T(note,Left,606,Span,16,valid&&p.Block==""&&!p.Overnight?Green:Rust);  // ↳ Ruft T auf
         CancelButton(Left,628,110,43,"Zurück",()=>App.Open("jobs"),size:16,control:"Runde verwerfen");  // ↳ Ruft CancelButton auf
-        Button(Left+118,628,229,43,App.Paused?"Im Pausenmodus planen":"Runde starten",()=>{  // ↳ Bietet „Runde starten“ als Aktion an
+        if(careTab!=4&&p.Beds.Any(b=>b.WaterPending)){  // ↳ Eine Teilmenge braucht eine eigene Entscheidung, auch wenn andere Pflegearbeiten möglich sind.
+            Button(Left+118,628,229,43,"Teilmenge prüfen",()=>careTab=4,true,valid,size:17,  // ↳ Öffnet nur die Vorschau, auch wenn keine ganze Gabe mehr passt.
+                advice:valid?"Das Wasser reicht nicht für alle Beete. Prüfe Bedarf und Rücklage.":note);  // ↳ Erläutert den zusätzlichen Schritt.
+            return;  // ↳ An dieser Stelle kann noch kein Auftrag erteilt werden.
+        }  // ↳ Ende der Weiterleitung zur Mengenprüfung.
+        string start=careTab==4?"Teilmenge starten":"Runde starten";  // ↳ Kennzeichnet eine begrenzte Runde am auslösenden Knopf.
+        Button(Left+118,628,229,43,App.Paused&&careTab!=4?"Im Pausenmodus planen":start,()=>{  // ↳ Bestätigt genau die zuvor angezeigte Runde.
             if(!App.Act(V.StartMorning(p))){RefreshMorning(care);return;}  // ↳ Führt den Zweig aus, wenn !App.Act(V.StartMorning(p))
             App.Open("jobs");  // ↳ Ruft App.Open mit "jobs" auf
             View.Track(V.Player);  // ↳ Ruft View.Track mit V.Player auf
-        },true,valid&&p.Block=="",size:17,control:"Runde starten",  // ↳ Ende von anonyme Funktion
+        },true,valid&&p.Block=="",size:17,control:start,  // ↳ Unterscheidet die ausdrückliche Teilfreigabe auch in der Bedienprobe.
             advice:valid&&p.Block==""?"Keine Gebühr. Erst bei Ausführung werden Wasser und Kompost verbraucht. Im Arbeitsplan kannst du die Folge ändern.":note);  // ↳ Übergibt valid&&p.Block==""?"Keine Gebühr. Erst bei…
     }  // ↳ Ende von MorningPanel
+
+    void WaterSelection(MorningRound p){  // ↳ Erklärt den Engpass innerhalb der bestehenden Morgenrunde.
+        var open=p.Beds.First(b=>b.WaterPending);  // ↳ Das erste aus Wassermangel offene Beet ist direkt erreichbar.
+        int given=p.Beds.Count(b=>b.Litres>0),left=p.Beds.Count(b=>b.WaterPending);  // ↳ Ausgelassene und belegte Flächen zählen nicht als offene Gießziele.
+        decimal need=p.Beds.Where(b=>b.Litres>0||b.WaterPending).Sum(b=>b.Need);  // ↳ Summiert die einzelnen Mindestgaben der zulässigen Ziele.
+        decimal free=Math.Max(0,p.Supply-p.Settings.Keep);  // ↳ Eine hohe Rücklage lässt höchstens den vorhandenen Vorrat frei.
+        T($"Gießen für {given} von {given+left} Beeten",Left,386,Span,20,Ink,false,true);  // ↳ Zählt nur den Gießanteil, die anderen Arbeiten stehen in der gemeinsamen Übersicht.
+        T($"Bedarf {Litres(need)}   ·   frei {Litres(free)}",Left,419,Span,17,Ink);  // ↳ Stellt den Bedarf dem Wasser oberhalb der Rücklage gegenüber.
+        T($"Rücklage {Litres(p.Settings.Keep)}   ·   Einsatz {Litres(p.Water)}",Left,448,Span,17,Ink);  // ↳ Trennt die gewünschte Reserve von der geplanten Entnahme.
+        T($"Danach {Litres(p.Supply-p.Water)}   ·   frei {Litres(free-p.Water)}",Left,477,Span,17,Green);  // ↳ Zeigt Gesamtbestand und verfügbaren Rest nach der Runde.
+        T($"{left} noch trocken   ·   zuerst Beet #{open.Id}",Left,513,Span,16,Rust);  // ↳ Behält die offenen Ziele auch bei gleichzeitiger anderer Pflege sichtbar.
+        Button(Left,544,Span,39,"Offenes Beet zeigen",()=>ShowMorningBed(open.Id),size:16,  // ↳ Die Beetauswahl lässt sich vor der Freigabe verändern.
+            advice:"Unter Beete andere Gießziele auslassen oder im Profil die Rücklage ändern.");  // ↳ Verweist auf die beiden Möglichkeiten zur Neuverteilung.
+    }  // ↳ Ende von WaterSelection.
 
     void MorningTasks(MorningRound p){  // ↳ Definiert die Aktion MorningTasks
         Choice("care.water",Left,369,Span,["Gießen · genau nach Bedarf","Gießen · Vorrat auffüllen","Gießen · aus"],(int)care.Water,  // ↳ Ruft Choice auf

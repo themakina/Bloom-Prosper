@@ -70,23 +70,19 @@ static class OverviewTests  // ↳ Definiert die Klasse OverviewTests
             (first==null||nights is >=1&&nights<=first.Definition.Days);  // ↳ Vervollständigt den Rückgabewert von HarvestLine
     }  // ↳ Ende von HarvestLine
 
-    // Die Zeile Lieferungen: Bestellungen unterwegs, Engpass eines Lieferanten und die nächste Lieferung aus dem
-    // Liefervertrag. Fehlt Vertragsware höchstens DealLead Tage vor der Lieferung, ist die Zeile zu beachten, wenn die
-    // Beete die fehlenden Stück bis dahin reif tragen, sonst wichtig, und sie führt zum Vertrag.
-    internal static bool FreightLine(Valley v,OverviewLine line){  // ↳ Definiert FreightLine mit Rückgabetyp bool
-        var road=v.OnTheRoad;var d=v.Deal;  // ↳ Initialisiert road mit v.OnTheRoad
-        int left=d==null?0:Math.Max(0,d.Next-v.F.Day),missing=d==null?0:d.Units-v.DealStock(d.K,d.Grade);  // ↳ Legt left, missing vom Typ int an
-        bool risk=d!=null&&left<=Valley.DealLead&&missing>0,covered=risk&&v.DealGrowing(d!.K,d.Grade,d.Next)>=missing;  // ↳ Legt risk, covered vom Typ bool an
-        return line.Value==(road.Count==0?"keine unterwegs":$"{road.Count} unterwegs, nächste an Tag {road.Min(x=>x.Due)}")+  // ↳ Liefert line.Value==(road.Count==0?"keine…
-                (d!=null?$", Vertragslieferung an Tag {d.Next}":"")&&  // ↳ Vervollständigt den Rückgabewert von FreightLine
-            line.Level==(risk?covered?1:2:v.ShortageOn(v.F.Day)!=null?1:0)&&line.Target==(risk?"deal":"freight")&&  // ↳ Verknüpft die Teilausdrücke mit ==
-            line.Cause.StartsWith(risk?$"Für die Vertragslieferung {(left==0?"heute Abend":left==1?"morgen":$"in {left} Tagen")} fehlen {missing} ":"",StringComparison.Ordinal)&&  // ↳ Ruft line.Cause.StartsWith auf
-            line.Cause.EndsWith(!risk?".":covered?$"reifen auf den Beeten {v.DealGrowing(d!.K,d.Grade,d.Next)}.":$"sonst kostet sie {Euro.Show(d!.Penalty)} Strafe.",StringComparison.Ordinal);  // ↳ Ruft line.Cause.EndsWith auf
-    }  // ↳ Ende von FreightLine
+    // Die Übersicht übernimmt die erste Vertragslücke aus derselben Wochenfolge wie das Vertragsfenster.
+    internal static bool FreightLine(Valley v,OverviewLine line){  // ↳ Kontrolliert die Verknüpfung zwischen Übersicht, Fristen und Lieferplan.
+        var road=v.OnTheRoad;  // ↳ Unterscheidet laufende Bestellungen von Abholterminen.
+        string transit=road.Count==0?"keine unterwegs":$"{road.Count} unterwegs, nächste an Tag {road.Min(x=>x.Due)}";  // ↳ Die früheste Bestellung muss auch bei einer Vertragswarnung zu sehen sein.
+        var weeks=v.RemainingDealWeeks();  // ↳ Vergleicht die Anzeige mit dem öffentlichen Wochenplan.
+        var risk=weeks.FirstOrDefault(w=>w.Stock+w.Growing<w.Required)??weeks.FirstOrDefault(w=>w.Stock<w.Required);  // ↳ Ermittelt die erste gefährdete Zeile unabhängig vom ausgegebenen Saldo.
+        if(risk==null)return line.Target=="freight"&&line.Level==(v.ShortageOn(v.F.Day)!=null?1:0)&&  // ↳ Ohne Warnung bleibt der bisherige Lieferplan erreichbar.
+            line.Value==transit+(v.Deal!=null?$", Vertragslieferung an Tag {v.Deal.Next}":"")&&line.Cause.EndsWith('.');  // ↳ Bezieht die nächste gedeckte Vertragslieferung ein.
+        return line.Value.StartsWith(transit,StringComparison.Ordinal)&&line.Value.Contains($"Woche {risk.Week}, Tag {risk.Day}")&&line.Target=="deal"&&  // ↳ Prüft die Zuordnung zum richtigen Abholabend.
+            line.Level==(risk.Balance<0&&risk.Day<=v.F.Day+Valley.DealLead?2:1)&&line.Cause.Contains($"{risk.Required}")&&  // ↳ Nur eine bald fällige ungedeckte Menge ist wichtig.
+            (risk.Balance<0?line.Cause.Contains($"{-risk.Balance} von {risk.Required} fehlen"):line.Cause.Contains("einlagern"));  // ↳ Meldet die fehlende Menge oder die nötige Ernte.
+    }  // ↳ Ende der Lieferzeile.
 
-    // Ein Liefervertrag über Tomaten (BP-066.06) in der Zeile Lieferungen: drei Tage vor der ersten Lieferung ohne Ware
-    // wichtig mit der Strafe, mit einem reifen Beet, das die fehlenden Stück trägt, zu beachten, mit genug Ware im Haus
-    // ruhig. Die Zeile führt zum Vertrag, solange Ware fehlt, und bleibt nach dem Laden gleich.
     static string SupplyContract(){  // ↳ Definiert SupplyContract mit Rückgabetyp string
         const string k="tomato";  // ↳ Initialisiert k mit "tomato"
         var v=Valley.Create(263);v.F.Money=200;  // ↳ Initialisiert v mit Valley.Create(263)
@@ -97,9 +93,8 @@ static class OverviewTests  // ↳ Definiert die Klasse OverviewTests
         var d=v.Deal??throw new InvalidOperationException("Liefervertrag nach Abschluss nicht vorhanden");  // ↳ Verlangt den eben abgeschlossenen Vertrag für die Lieferprobe.
         string good=Valley.Content.Goods[k].Name;  // ↳ Liest den im Lieferhinweis erwarteten Warennamen.
         var bare=v.Overview().Single(l=>l.Key=="freight");  // ↳ Initialisiert bare mit den eindeutigen Treffer aus v.Overview()
-        Check(v.DealGrowing(k,d.Grade,d.Next)<d.Units&&bare.Level==2&&bare.Target=="deal"&&  // ↳ Prüft v.DealGrowing(k,d.Grade,d.Next…
-            bare.Cause==$"Für die Vertragslieferung in {Valley.DealLead} Tagen fehlen {d.Units} {good}, sonst kostet sie {Euro.Show(d.Penalty)} Strafe."&&  // ↳ Verknüpft die Teilausdrücke mit ==
-            bare.Value.EndsWith($", Vertragslieferung an Tag {d.Next}",StringComparison.Ordinal),$"Ohne Ware: {bare.Level} · {bare.Value} · {bare.Cause}");  // ↳ Ruft bare.Value.EndsWith auf
+        Check(bare.Level==2&&bare.Target=="deal"&&bare.Value.Contains($"{good} · Woche 1, Tag {q.First}")&&  // ↳ Die dringende erste Lücke nennt Ware und Abholtag.
+            bare.Cause.Contains($"{q.Units} von {q.Units} fehlen")&&bare.Cause.Contains(Euro.Show(q.Penalty)),"Erste Woche ohne Ware · "+bare.Cause);  // ↳ Preisrisiko und fehlende Stücke stimmen mit dem Vertrag überein.
         Same(v,"mit Vertrag ohne Ware");  // ↳ Ruft Same auf
         // Ein Tomatenbeet, reif vor dem Liefertag. Was es nicht trägt, liegt im Haus.
         Tile? bed=null;  // ↳ Initialisiert bed mit null
@@ -125,16 +120,43 @@ static class OverviewTests  // ↳ Definiert die Klasse OverviewTests
         if(d.Units>ripe)Store(d.Units-ripe);  // ↳ Ruft Store mit d.Units-ripe auf, falls d.Units>ripe
         int missing=d.Units-v.DealStock(k,d.Grade);  // ↳ Initialisiert missing mit d.Units-v.DealStock(k,d.Grade)
         var covered=v.Overview().Single(l=>l.Key=="freight");  // ↳ Initialisiert covered mit den eindeutigen Treffer aus v.Overview()
-        Check(missing>0&&missing<=ripe&&covered.Level==1&&covered.Target=="deal"&&covered.Cause.EndsWith($"fehlen {missing} {good}, bis dahin reifen auf den Beeten {ripe}.",StringComparison.Ordinal),  // ↳ Prüft missing>0&&missing<…
-            $"Reifes Beet: {covered.Level} · {covered.Cause}");  // ↳ Übergibt $"Reifes Beet: {covered.Level} · {covered…
-        Same(v,"mit Vertrag und reifem Beet");  // ↳ Ruft Same auf
-        Store(missing);  // ↳ Ruft Store mit missing auf
-        var ready=v.Overview().Single(l=>l.Key=="freight");  // ↳ Initialisiert ready mit den eindeutigen Treffer aus v.Overview()
-        Check(v.DealStock(k,d.Grade)>=d.Units&&ready.Target=="freight"&&ready.Level==(v.ShortageOn(v.F.Day)!=null?1:0)&&  // ↳ Prüft v.DealStock(k,d.Grade)>=d…
-            (v.OnTheRoad.Count>0||v.ShortageOn(v.F.Day)!=null||ready.Cause=="Die Ware für die Vertragslieferung liegt bereit."),$"Genug Ware: {ready.Level} · {ready.Cause}");  // ↳ Ergänzt die Argumente von Check
-        Same(v,"mit Vertrag und genug Ware");  // ↳ Ruft Same auf
-        return $"Vertragslieferung ohne Ware wichtig, mit reifem Beet ({ripe} Stück) zu beachten, mit genug Ware ruhig";  // ↳ Liefert $"Vertragslieferung ohne Ware wichtig, mit…
-    }  // ↳ Ende von SupplyContract
+        Check(missing>0&&missing<=ripe&&covered.Level==1&&covered.Target=="deal"&&covered.Value.Contains("Woche 2,")&&  // ↳ Die erste Ernte deckt genau die erste Lieferung, der nächste Termin bleibt gefährdet.
+            covered.Cause.Contains($"Ernte {ripe} erwartet")&&covered.Cause.Contains($"{d.Units} von {2*d.Units} fehlen"),"Ernte und spätere Lücke · "+covered.Cause);  // ↳ Zählt die voraussichtliche Ernte nicht zweimal.
+        Same(v,"mit Vertrag und reifem Beet");  // ↳ Prüft die Anzeige auch nach dem Laden.
+        Store(missing);  // ↳ Legt die erste Wochenmenge vollständig ins Haus.
+        var ready=v.Overview().Single(l=>l.Key=="freight");  // ↳ Eine haltbare Lieferung sichert nicht die Folgewoche.
+        Check(ready.Target=="deal"&&ready.Level==1&&ready.Value.Contains($"Woche 2, Tag {d.Next+Valley.DealEvery}")&&  // ↳ Der Sprung bleibt trotz gedeckter erster Woche beim Vertrag.
+            ready.Cause.Contains($"{d.Units} von {2*d.Units} fehlen"),"Spätere Lücke trotz vollem ersten Termin · "+ready.Cause);  // ↳ Tomatenüberschüsse verderben vor der zweiten Abholung.
+        Same(v,"mit Ware nur für Woche eins");  // ↳ Prüft die berechnete Folge nach dem Laden.
+        var pantry=Valley.Create(263);  // ↳ Vergleicht lang haltbare Konfitüre mit den frischen Tomaten.
+        var jam=pantry.DealQuote("jam");  // ↳ Nutzt die wirkliche Wochenmenge des Cafés.
+        FarmFixtures.Stock(pantry,"jam",jam.Need);  // ↳ Deckt sämtliche Abholabende aus dem Haus.
+        Check(pantry.SignDeal(pantry.DealQuote("jam")).Ok,"Vertrag mit haltbarem Lager");  // ↳ Verwendet die aktuelle Vorschau nach dem Einlagern.
+        var safe=pantry.Overview().Single(l=>l.Key=="freight");  // ↳ Bei voller Abdeckung hat der Lieferplan wieder Vorrang.
+        Check(safe.Target=="freight"&&safe.Level==0&&safe.Cause.Contains("alle offenen Vertragswochen"),"Vertrag vollständig gedeckt");  // ↳ Vermeidet eine Warnung ohne Lücke.
+        Same(pantry,"mit vollständiger Deckung");  // ↳ Auch die ruhige Ansicht bleibt beim Laden erhalten.
+        var last=Valley.Create(263);  // ↳ Verwendet einen eigenen Vertrag, dessen letzte Woche auf die Ernte angewiesen ist.
+        last.F.Money=200;  // ↳ Hält den Hof nach den ersten drei Ausfällen zahlungsfähig.
+        var offer=last.DealQuote(k);  // ↳ Liest den letzten Termin aus dem wirklichen Angebot.
+        Check(last.SignDeal(offer).Ok,"Vertrag für die letzte Woche");  // ↳ Schließt den Vertrag ohne vorhandene Ware.
+        for(int day=last.F.Day;day<offer.Last-Valley.DealLead;day++)Check(last.Finish().Ok,"Bis vor die letzte Woche");  // ↳ Rechnet alle vorherigen Abholungen ordentlich ab.
+        last.F.Seeds[k]++;  // ↳ Stellt Saat für das letzte Vertragsbeet bereit.
+        Work(last,last.Order("hoe",new(0,0)));  // ↳ Legt ein einzelnes Beet an.
+        Work(last,last.Order("sow",new(0,0),k));  // ↳ Bereitet die erwartete Ernte vor.
+        var plant=last.F.Tiles.Single();  // ↳ Verändert nur den Entwicklungsstand derselben Pflanze.
+        plant.Age=plant.Definition.Days-Valley.DealLead;  // ↳ Die früheste Reife fällt genau auf den letzten Abholabend.
+        int need=Math.Min(offer.Units,last.Game.HarvestUnits(plant));  // ↳ Begrenzt die erforderliche Ernte auf den tatsächlichen Bedarf.
+        FarmFixtures.Stock(last,k,offer.Units-need);  // ↳ Schließt die Lücke nur zusammen mit der erwarteten Ernte.
+        plant.Soil.SetMoisture(0);plant.Water=false;  // ↳ Ohne Wasser heute fehlt genau eine Wachstumsnacht.
+        var harvest=last.Overview().Single(l=>l.Key=="freight");  // ↳ Eine Ernte bleibt bis zur Einlagerung ein Risiko.
+        Check(harvest.Level==1&&harvest.Target=="deal"&&harvest.Cause.Contains($"Noch {need} der")&&harvest.Cause.Contains("einlagern"),"Ernte ist kein Lagerbestand · "+harvest.Cause);  // ↳ Erwartete Reife alleine garantiert keine Lieferung.
+        Check(harvest.Cause.Contains($"Woche 4 braucht heute Wasser für {need} Stück"),"Nur die ungesicherte Erntemenge melden");  // ↳ Verwendet dieselbe Restmenge wie die Vertragsansicht.
+        plant.Age--;  // ↳ Verzögert die früheste Reife um eine Wachstumsnacht.
+        var late=last.Overview().Single(l=>l.Key=="freight");  // ↳ Der Abholtermin selbst bleibt fest.
+        Check(late.Level==2&&late.Target=="deal"&&late.Cause.Contains($"{need} von {offer.Units} fehlen"),"Verspätete Ernte erhöht die Warnstufe · "+late.Cause);  // ↳ Prüft die konkrete Lücke nach der Wachstumspause.
+        Same(last,"mit verspäteter letzter Ernte");  // ↳ Das Lesen der Warnung löst keine weitere Vertragsstrafe aus.
+        return "Vertrag mit echter Fehlmenge in Woche 2 trotz gedeckter erster Lieferung, bei vollständigem Vorrat ruhig";  // ↳ Bestätigt die Gegenprobe zur ersten sicheren Lieferung.
+    }  // ↳ Ende der Vertragsprobe.
 
     // Drei Radieschen ohne Kühlung bis zu ihrem letzten Tag: Erst dann kündigt die Zeile Lager den Verderb an, genau
     // so viel, wie der Tagesabschluss bucht, und ist danach wieder ruhig. Die Übersicht ändert dabei nichts und zeigt nach
