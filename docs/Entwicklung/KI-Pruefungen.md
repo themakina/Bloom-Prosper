@@ -61,4 +61,60 @@ BLOOM_TAL_QA=$(mktemp -d) godot --headless --path native/Tal --fixed-fps 60 -- -
 
 Vor jedem Dienststart den Dateicache älterer Modelldateien leeren, sonst zählt er als belegter Arbeitsspeicher. Den Standardlauf mit vorgegebenen Antworten nach jeder Änderung wiederholen, den Lauf mit echtem Modell nach Eingriffen in Aufträge, Alternativen oder Lastprüfung.
 
+## Wie oft erreicht ein Modellvorschlag das Spiel rechtzeitig?
+
+**Offene Messung für BP-081.02, BP-081.03, BP-084.01 und BP-117.07.** Die bisherigen Linux-Protokolle betreffen andere Aufgaben. Für jede der drei Gartenhilfen ist eine eigene Messreihe mit echtem Modell im laufenden Spiel nötig.
+
+| Teilfunktion | Kennung | Wann kann eine Anfrage entstehen? |
+|---|---|---|
+| BP-032.13 · Pflanzenrat | `botany.bed` | Am Beet [Lokalen Rat fragen](../../native/Tal/PlantCounsel.cs) und eine gültige Auswahl vorbereiten. |
+| BP-021.08 · Sitzplatz | `creative.seat` | Bei der [Sitzplatzsuche](../../native/Tal/SeatPanel.cs) müssen mindestens zwei passende, freie Entwürfe zur Wahl stehen. |
+| BP-024.05 · Morgenrunde | `priority.morning` | Im [gespeicherten Hofprofil](../../native/Tal/TodayPanel.cs) mit mehr als einem Schritt, ohne Gebietseinschränkung oder ausgeschlossene Beete, **Lokale Empfehlung für Schritt 1** wählen. |
+
+[RequestOpinion und PollOpinion](../../native/Tal/PlantCounsel.cs) setzen vor dem Aufruf von `AskLocal` eine Frist von **1.400 ms Echtzeit**. Beim Abholen ab dieser Grenze verwirft die Oberfläche die Antwort, selbst wenn der Dienst schon fertig ist. Daher auch die Zeit bis zum Abholen messen. Das [Geräteprofil](../../native/TalCore/LocalReasoning.cs) erlaubt 1 bis 60 Sekunden, standardmäßig 60. Diese Frist läuft ab Einreihung einschließlich Wartezeit. Eine Anfrage läuft, bis zu 16 warten. Bis zu 128 Ergebnisse bleiben für weniger als 40 Sekunden wiederverwendbar. Ein Treffer im Zwischenspeicher ist keine neue Dienstanfrage.
+
+### Welche Prüfung belegt was?
+
+Aus dem Projektordner mit gebautem Spiel und `GODOT` gemäß [Prüfablauf](../../TESTING.md). Den letzten Aufruf für die Reaktionsprobe mit Bildausgabe ausführen.
+
+```sh
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --mind
+dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --regen
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-mind
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --path native/Tal -- --tal-bench --tal-reaktion
+```
+
+Die vorgegebenen Antworten und der lokale HTTP-Prüfdienst belegen Auswahlgrenzen und Rückfälle. Für echte Inferenz die [vollständigen Aufrufe für Kern und Spiel](#acht-bereiche-und-echtes-sprachmodell) mit identischer Kennung und passendem Port verwenden. Ein Kurzlauf mit geduldeten Zeitüberschreitungen bleibt ein Kurzlauf. Die drei Gartenhilfen anschließend einzeln in der Oberfläche auslösen. Sperren und verspätete Antworten auch bei eigener Auswahl, Widerruf, Fensterwechsel und Laden prüfen. Kein alter Vorschlag darf eine neuere Wahl ersetzen oder eine Buchung auslösen.
+
+**Windows separat prüfen.** Die [Profilprobe](../../native/TalTests/Startprofil-Test.ps1) läuft im Quellstand ohne Download. Im entpackten Paket den ersten Download und den späteren Start ohne Netz getrennt prüfen. Beispiel für das kleine CPU-Profil in PowerShell, den Dienst vor dem zweiten Aufruf mit Strg+C beenden.
+
+```powershell
+.\Start-Modell.ps1 -Profil Klein -Betrieb CPU -Port 8080 -Herunterladen
+.\Start-Modell.ps1 -Profil Klein -Betrieb CPU -Port 8080
+```
+
+Für beide Starts im Spiel unter **Esc → Bloom Intelligence → Lokales Modell** die Kennung `gemma-4-e2b-it`, Port 8080 und die Freigabe prüfen. Eine frische Antwort des Dienstes nachweisen. **Jetzt möglich** beschreibt nur die Lastfreigabe. Eine korrekt gesperrte Anfrage belegt den Schutz. Für GPU und Hybrid verlangt das [Startskript](../../native/TalTests/Start-Modell.ps1) einen passenden eigenen Server über `-Server`. Die geschätzten Rechnergrößen von 16 und 48 GB getrennt von den automatischen Auswahlgrenzen von 12 und 44 GiB gemeldetem RAM erfassen. Qwen4-35B-A3B mit ausreichender Reserve wiederholen. Fehlende Hardware als offene Probe ausweisen.
+
+### Messprotokoll je Aktion
+
+- Commit, Betriebssystem, CPU, GPU, RAM, VRAM, Modellkennung, Quantisierung und Serverparameter festhalten. CPU, GPU und Hybrid, kalten und warmen Dienst sowie Spieltempo getrennt auswerten. Spiel und Dienst getrennt auf Last und Speicherverbrauch prüfen. Bildzeiten und fachliche Qualität bei identischen Aufgaben vergleichen.
+- Mögliche Anfragen, vorab gesperrte Versuche mit Grund, Zwischenspeichertreffer, vor dem Versand beendete Wartevorgänge und tatsächlich versandte Anfragen zählen. Für Wartezeit, Dienstzeit und Gesamtzeit je Messreihe Fallzahl, Median und bei ausreichender Stichprobe das 95. Perzentil nennen. Fehlt eine Messstelle, die Zeit offenlassen.
+- Je versandter Anfrage genau einen Ausgang zählen. Möglich sind rechtzeitig gültig, Zeitlimit, Dienstfehler, ungültige Antwort, veralteter Zustand oder bewusster Abbruch. Eine später eintreffende Antwort nach Zeitlimit bleibt ein einziger Fall. Die Quote ist die Anzahl rechtzeitig gültiger Antworten geteilt durch alle versandten Anfragen, einschließlich der separat ausgewiesenen Abbrüche. Ohne Versand ist die Quote unbestimmt.
+- Kernwahl, gleiche oder abweichende Modellwahl, Übernahme durch den Spieler und tatsächliche Ausführung getrennt zählen. Den Rückfallgrund festhalten. Nur lokale Messwerte ohne Freitext oder persönliche Daten verwenden. Modellgewichte und private Spielstände bleiben außerhalb des Projekts.
+
+Erst nach der Ausgangsmessung kommen Versuche mit anderen Fristen infrage. Als Vergleichsbereiche sind 1–3 Sekunden für direkte Pflanzenaktionen, 5–15 für offene Beratung, 10–30 für Touren und 15–60 für Hintergrundplanung vorgeschlagen. Die Handbedienung bleibt jederzeit frei.
+
+### Wie wird der Nutzen belegt?
+
+Identische Ausgangshöfe und Ziele mehrfach mit Kernregel, echtem Modell und gezielt ungünstiger Testwahl spielen. Pflanzenverluste, Arbeitswege, Termintreue, Betriebsergebnis, Eingriffe und Verzögerungen vergleichen. Für BP-080.04 die Erwartung zum Entscheidungszeitpunkt sichern und nach dem zugehörigen Ereignis, etwa Ernte oder Lieferfrist, die tatsächliche Abweichung erklären. Für BP-142 getrennt erfassen, was echte Spieler bemerken und verstehen. Mehr Einfluss setzt einen nachgewiesenen Nutzen bei stabiler Spielbalance voraus.
+
+### Welche Ideen brauchen noch eine Entscheidung?
+
+Die folgenden Vorschläge haben bislang keinen deckungsgleichen Einzelauftrag. Die [KI-Zuordnung](../Hofgarten/KI.psv) bleibt bis zu einer belegten Anbindung unverändert.
+
+- **Vorjahresvergleich** bei BP-032.13, 039.01, 090.02 und 091.07–08. Nur vergleichbar dokumentierte Sorten, Flächen, Wachstumsphasen, Wetter-, Boden- und Pflegedaten heranziehen. Messwerte und Vermutungen auseinanderhalten.
+- **Wochenplan aus Freitext** bei BP-024.05, 024.08, 079.02, 071.09 und 082.03. Eine Rücklage von beispielsweise 100 € bleibt auch bei Zielkonflikten verbindlich. Änderungen erfordern eine neue Freigabe.
+- **Freie Gespräche mit Bewohnern** bei BP-056, 058, 080.01, 083.05 und 085.01. Nur eigenes Wissen verwenden. Zusagen und Zahlungen erfordern einen gültigen Spielbefehl.
+- **Gartenentwurf per Sprache** bei BP-018, 021.08, 131 und 134. Kosten, Licht, Zugang, Pflege und Flächenkonflikte je Variante prüfen. Ein Entwurf allein baut nichts.
+
 [Zur Dokumentation](../README.md) · [Frühere Dorfanfragen und ihre Tests](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/Historie/Dokumentation/Dorfleben.md)

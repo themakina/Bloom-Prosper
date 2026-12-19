@@ -4,14 +4,14 @@ native/Checks/Parity.cs	Altprüfung	BP-112	1	–
 native/Checks/Program.cs	Altprüfung	BP-112	6	–
 native/Core/Cultivation.cs	Kern	BP-032 BP-040 BP-030 BP-031 BP-034	39	–
 native/Core/Decimals.cs	Kern	BP-069 BP-122	3	–
-native/Core/Director.cs	Kern	BP-080 BP-083	13	–
+native/Core/Director.cs	Kern	BP-080 BP-083	14	–
 native/Core/Euro.cs	Kern	BP-069 BP-122	4	–
 native/Core/Geometry.cs	Kern	BP-013	16	–
 native/Core/Measures.cs	Kern	BP-069 BP-122	8	–
 native/Core/Models.cs	Kern	BP-113	35	–
 native/Core/Planting.cs	Kern	BP-031	12	–
 native/Core/Profiles.cs	Altkern	BP-112	16	–
-native/Core/Trading.cs	Altkern	BP-065 BP-050	36	–
+native/Core/Trading.cs	Altkern	BP-065 BP-050	38	–
 native/Core/Work.cs	Kern	BP-024	15	–
 native/Core/catalog.json	Kern	BP-113	0	–
 native/Tal/Access.cs	Client	BP-133 BP-134	9	–
@@ -512,7 +512,7 @@ native/TalTests/HeatTests.cs	Kerntest	BP-103 BP-032 BP-091	5	–
 native/TalTests/IntegrityTests.cs	Kerntest	BP-110	6	–
 native/TalTests/IntelligenceTests.cs	Kerntest	BP-082 BP-080 BP-081 BP-083 BP-084 BP-085	5	–
 native/TalTests/LinearBuildTests.cs	Kerntest	BP-015	10	–
-native/TalTests/LogicAudit.cs	Kerntest	BP-121 BP-110 BP-025 BP-065	58	–
+native/TalTests/LogicAudit.cs	Kerntest	BP-121 BP-110 BP-025 BP-065	64	–
 native/TalTests/LogisticsMatrix.cs	Kerntest	BP-117	3	–
 native/TalTests/LogisticsTests.cs	Kerntest	BP-068 BP-064	20	–
 native/TalTests/LotChecks.cs	Kerntest	BP-063	1	–
@@ -524,7 +524,7 @@ native/TalTests/PaletteTests.cs	Kerntest	BP-130	2	–
 native/TalTests/PlacementTests.cs	Kerntest	BP-014	3	–
 native/TalTests/PlayTests.cs	Kerntest	BP-032	14	–
 native/TalTests/PrecisionTests.cs	Kerntest	BP-130	5	–
-native/TalTests/PriceTests.cs	Kerntest	BP-069	7	–
+native/TalTests/PriceTests.cs	Kerntest	BP-069	9	–
 native/TalTests/Program.cs	Kerntest	BP-121	1	–
 native/TalTests/ProvisionTests.cs	Kerntest	BP-065 BP-062	6	–
 native/TalTests/RainTests.cs	Kerntest	BP-043	5	–

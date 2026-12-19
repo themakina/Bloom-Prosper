@@ -12,7 +12,9 @@
 
 ## Wo weiterarbeiten?
 
-**Nachbargebote · BP-066.07** · [Spielcode aa9644d3](https://github.com/themakina/Bloom-Prosper/commit/aa9644d34e7913afebd0053abd6dc9c221db0c72326b47ad1119079cccf203f1) und [Linux-Probe](docs/Weitental2/Tests31/Nachbarpreis-Linux.txt) decken drei Verhandlungsrunden, Menge und Auszahlung ab. Als Nächstes die Rundung für neue Preise vereinheitlichen und bestehende Vertragswerte schützen. Die Anzeige der Preiszeilen ist offen.
+**Preisbindung und Belegungen** · [Spielcode 9c43053a](https://github.com/themakina/Bloom-Prosper/commit/9c43053ac3d7a7bf352e6f3be764914c20d18cc76abfddefdd29ecf01457b13b) und [Linux-Protokoll](docs/Weitental2/Tests31/Preisbindung-Dienst-Linux.txt). Neue Angebote runden je Stück. Neun Gegenproben prüfen Dienst und Reservierungen. Zuerst bleiben bei BP-066.07 der regionale Angebotsfaktor und bei BP-115.03 weitere Belegungen und Szenario I offen. [Abhängigkeiten der nächsten Arbeiten](ROADMAP.md#welche-arbeiten-hängen-voneinander-ab) und [Messplan für die Gartenhilfen](docs/Entwicklung/KI-Pruefungen.md#wie-oft-erreicht-ein-modellvorschlag-das-spiel-rechtzeitig).
+
+**Nachbargebote · BP-066.07** · [Spielcode aa9644d3](https://github.com/themakina/Bloom-Prosper/commit/aa9644d34e7913afebd0053abd6dc9c221db0c72326b47ad1119079cccf203f1) und [Linux-Probe](docs/Weitental2/Tests31/Nachbarpreis-Linux.txt) decken drei Verhandlungsrunden, Menge und Auszahlung ab. Die Anzeige der Preiszeilen ist offen.
 
 **Wurzelraum auf main** · Beim [Versetzen](docs/Weitental2/SPIELTIPPS.md#wie-viel-platz-brauchen-die-wurzeln) macht die Vorschau Konkurrenz bei Nährstoffmangel sichtbar. Der [Vergleich von 16 Einzelpflanzen](https://github.com/themakina/Bloom-Prosper/blob/34fb347596400fbf317b67201d3ad71507b689d424ad8f89f58b5fdb7fa82bb5/docs/Weitental2/Tests31/Wurzelraum-Linux.txt) deckt zwei Abstände und drei Versorgungslagen ab. Zur persönlichen Prüfung stehen große, schmale Pinselbeete und die Grenzen zwischen zwei Kulturen aus. Windows-Paket 1.3.0.0 bleibt unverändert.
 
