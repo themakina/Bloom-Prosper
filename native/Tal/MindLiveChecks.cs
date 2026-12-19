@@ -226,7 +226,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             foreach(int frame in Desk("Tagesplanung"))yield return frame;  // ↳ Verarbeitet jedes frame aus Desk("Tagesplanung")
             var cash=V.F.Money;int stock=V.Stock,lines=V.Brain.Trail.Count;  // ↳ Initialisiert cash mit V.F.Money
             Hit(label);yield return 0;  // ↳ Ruft Hit mit label auf
-            foreach(int frame in Await(()=>Ui.PlanPending,label))yield return frame;  // ↳ Verarbeitet jedes frame aus Await(()=>Ui.PlanPending,label)
+            foreach(int frame in Await(()=>Ui.SuggestionPending,label))yield return frame;  // ↳ Verarbeitet jedes frame aus Await(()=>Ui.SuggestionPending,label)
             Must(Ui.Proposal is {Available:true} offer&&offer.Spec.Id==key&&offer.State.Options.Count(o=>o.Id==offer.Selected)==1,  // ↳ Prüft Ui.Proposal is {Available:true}…
                 label+" · "+Ui.Proposal?.State.Block+" · "+Ui.PlanNote);  // ↳ Übergibt label+" · "+Ui.Proposal?.State.Block+" · "…
             ticket=Ui.Proposal!;picked=ticket.Selected;  // ↳ Setzt ticket auf Ui.Proposal!

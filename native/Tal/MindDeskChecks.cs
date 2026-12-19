@@ -12,9 +12,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         ForgetOpinion();ForgetAmends();ClearPlanner();  // ↳ Ruft ForgetOpinion auf
         probeService=null;probeLoad=null;device=null;dailyWorld=null;  // ↳ Setzt probeService auf null
     }  // ↳ Ende von EndProbe
-    internal bool PlanPending=>suggestion!=null;  // ↳ PlanPending liefert suggestion!=null
+    internal bool SuggestionPending=>suggestion!=null;  // ↳ Prüft die gemeinsame Warteanzeige für Preisgespräch und Tagesplanung
     internal bool AmendsPending=>amendsJob!=null;  // ↳ AmendsPending liefert amendsJob!=null
     internal BloomTicket? Proposal=>dayProposal;  // ↳ Proposal liefert dayProposal
+    internal string TalkNote=>reply;  // ↳ Zeigt der Bedienprobe den Status der aktuellen Verhandlung
     internal string PlanNote=>planInfo;  // ↳ PlanNote liefert planInfo
     internal int StoredGardenLimit=>DeviceBenchmark.GardenLimit(ReadDevice());  // ↳ Kontrolliert die gespeicherte Wahl getrennt vom Entwurf
     internal Rect2 GardenSlot;  // ↳ Behält die reservierte Fläche einschließlich des tatsächlichen Fensterversatzes für die Probe
@@ -154,7 +155,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Tagesplanung");yield return 0;  // ↳ Ruft Open mit "options" auf
         IEnumerable<int> Plan(string label){  // ↳ Definiert die lokale Funktion Plan
             Hit(label);yield return 0;  // ↳ Ruft Hit mit label auf
-            for(int i=0;i<600&&Ui.PlanPending;i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<600&&Ui.PlanPending
+            for(int i=0;i<600&&Ui.SuggestionPending;i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<600&&Ui.SuggestionPending
             yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
             Must(Ui.Proposal is {Available:true},label+" · "+Ui.Proposal?.State.Block);  // ↳ Prüft Ui.Proposal is {Available:true}
         }  // ↳ Ende von Plan

@@ -36,7 +36,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         opinionDeadline=opinionStarted+DeviceBenchmark.GardenLimit(Device);  // ↳ Bindet nur die drei ausdrücklich angefragten Gartenhilfen an die gespeicherte Wahl
         opinionText="Lokale Anfrage läuft · du kannst sofort selbst wählen.";  // ↳ Setzt opinionText auf "Lokale Anfrage läuft · du kannst sofort…
         opinionTiming=App.Testing?new():null;  // ↳ Nur die isolierte Spielprobe beobachtet den einzelnen Dienstaufruf
-        opinionJob=V.Brain.AskLocal(ticket,Device,probeLoad??LocalLoad(),opinionStop.Token,probeService,opinionTiming);  // ↳ Verwendet denselben Weg mit und ohne Messung
+        opinionJob=AskForWindow(ticket,opinionStop.Token,opinionTiming);  // ↳ Gibt nur in der isolierten Probe die Zeitmessung des Fensters weiter
         PollOpinion();  // ↳ Ruft PollOpinion auf
     }  // ↳ Ende von RequestOpinion
     void PollOpinion(){  // ↳ Definiert die Aktion PollOpinion
