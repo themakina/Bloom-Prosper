@@ -44,12 +44,12 @@ public sealed record Blueprint(string Kind,Cell[] Points,int Style=0,int Directi
             var walk=new CircularWalk(Points[0],Points[1],0,Width,false){Ends=ends,Bend=Bend,Ink=Ink};  // ↳ Verwendet dieselbe Form wie beim Bau.
             if(Ink is {} ink){  // ↳ Prüft Anfang und Ende gegen die gespeicherte Spur.
                 if(Style is not (2 or 3)||Bend!=null||!ink.Genau(Points[0],ends.Start,Points[1],ends.End))return false;  // ↳ Sperrt vermischte Bauarten und abweichende Anker.
-                return Kind=="fence"||walk.Layout().Inside;  // ↳ Bei Wegen muss auch der Rand auf die Karte passen.
+                return walk.Problem==""&&walk.Layout().Inside;  // ↳ Bei Wegen muss auch der Rand auf die Karte passen.
             }  // ↳ Ende der Spurprüfung.
             return Style==1&&walk.Layout().Inside;  // ↳ Verlangt auch bei Zäunen eine durchgehend gültige Kurve.
         }  // ↳ Ende der Prüfung präziser Linien.
         bool arc=Kind=="path"&&Style==CircleStyle;  // ↳ Alte und neue Bögen behalten ihre Stilnummer.
-        bool straight=Kind=="path"&&Style==0&&Ends!=null;  // ↳ Alte Geraden ohne feine Endpunkte bleiben Rasterwege.
+        bool straight=Lane&&Style==0&&Ends!=null;  // ↳ Alte Geraden ohne feine Endpunkte bleiben Rasterwege.
         if(!arc&&!straight)return Radius==0&&!ReverseBend&&Ends==null;  // ↳ Andere Entwürfe dürfen keine Krümmungsdaten tragen.
         if(Points.Length!=2||(arc?Radius<1:Radius!=0||ReverseBend))return false;  // ↳ Verhindert den Wechsel der Geometrie durch fehlerhafte Plandaten.
         return new CircularWalk(Points[0],Points[1],Radius,Width,ReverseBend){Ends=Ends}.Layout().Inside;  // ↳ Schließt auch die Breite am Kartenrand ein.

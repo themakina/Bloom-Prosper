@@ -7,7 +7,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
     // A receipt belongs to one running world. It cannot be replayed after loading a save.
     const string ConstructionAccount = "Hofausbau";  // ↳ Initialisiert ConstructionAccount mit "Hofausbau"
-    sealed record LineReceipt(Site[] Added, WayMap BuiltMap, Daybook Book, int Day, int NextId,  // ↳ Definiert den Datensatz LineReceipt
+    sealed record PathJoin(int Index,Site Before,Site After);  // ↳ Beim Verlängern bleiben Standort, Baujahr und Kennung des Anschlussstücks erhalten.
+    sealed record LineReceipt(Site[] Added, List<PathJoin> Joins, WayMap BuiltMap, Daybook Book, int Day, int NextId,  // ↳ Definiert den Datensatz LineReceipt
         decimal Money, decimal TotalCost, decimal Income, decimal PreviousExpense, decimal Price);  // ↳ Übernimmt Money vom Typ decimal
     LineReceipt? lastLine;  // ↳ Legt lastLine vom Typ LineReceipt? an
 
@@ -24,27 +25,45 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         kind == "path" ? $"{count} m²" : count == 1 ? "1 Segment" : $"{count} Segmente";  // ↳ Verknüpft die Teilausdrücke mit ==
 
     public Result CheckLine(string kind, IEnumerable<Cell> cells, int dir = 0,bool pavers=false,CircularWalk? arc=null)  // ↳ Definiert die Aktion CheckLine.
-        => PlanLine(kind, cells, dir, pavers, out _, out _, out _,arc);  // ↳ Ergänzt CheckLine um => PlanLine(kind, cells, dir…
+        => PlanLine(kind, cells, dir, pavers, out _, out _, out _,out _,arc);  // ↳ Ergänzt CheckLine um => PlanLine(kind, cells, dir…
 
     public Result BuildLine(string kind, IEnumerable<Cell> cells, int dir = 0,bool pavers=false,CircularWalk? arc=null)  // ↳ Definiert die Aktion BuildLine.
     {  // ↳ Beginn von BuildLine
         // Recompute the entire proposal on release. The preview may have been drawn
         // before a purchase, movement, or a change to the surrounding buildings.
-        var result = PlanLine(kind, cells, dir, pavers, out var added, out decimal price, out var checkedMap,arc);  // ↳ Ermittelt result für BuildLine.
+        var result = PlanLine(kind, cells, dir, pavers, out var added, out decimal price, out var checkedMap,out var joins,arc);  // ↳ Ermittelt result für BuildLine.
         if (!result.Ok) return result;  // ↳ Liefert result, falls !result.Ok
         decimal previous = F.Log.Expense.GetValueOrDefault(ConstructionAccount);  // ↳ Initialisiert previous mit F.Log.Expense.GetValueOrDefault…
-        int count=kind=="fence"&&arc!=null?FenceTrace.For(arc).Segments:added.Length;  // ↳ Die Anzahl gekaufter Zaunteile folgt der Länge.
+        int count=kind=="fence"&&arc!=null?FenceTrace.For(arc).Segments:added.Length+joins.Count;  // ↳ Die Anzahl gekaufter Zaunteile folgt der Länge.
         Pay(ConstructionAccount, price, kind, count);  // ↳ Ruft Pay auf
+        foreach(var join in joins)S.Sites[join.Index]=join.After;  // ↳ Erst nach der letzten Prüfung und Zahlung das vorhandene Wegstück verlängern.
         S.Sites.AddRange(added);  // ↳ Ruft S.Sites.AddRange mit added auf
         F.Next += added.Length;  // ↳ Ergänzt F.Next um added.Length
         Rebuild(checkedMap);  // ↳ Ruft Rebuild mit checkedMap auf
-        lastLine = new(added, Map, F.Log, F.Day, F.Next, F.Money, F.Log.Cost, F.Log.Gain, previous, price);  // ↳ Setzt lastLine auf eine neue Instanz mit (added, Map, F.Log, F.Day, F.Next, F.Money…
-        return Yes($"{(pavers?"Pflasterweg":added[0].Spec.Name)}   ·   {LineSize(kind, count,arc==null||kind=="fence"?null:added.Sum(p=>arc.Layout().Area(p.At)))} neu   ·   −{Euro.Show(price)}");  // ↳ Liefert Yes($"{(pavers?"Pflasterweg":added[0].Spec.Name)…
+        lastLine = new(added, joins, Map, F.Log, F.Day, F.Next, F.Money, F.Log.Cost, F.Log.Gain, previous, price);  // ↳ Setzt lastLine auf eine neue Instanz mit (added, Map, F.Log, F.Day, F.Next, F.Money…
+        decimal? area=arc==null||kind=="fence"?null:added.Sum(p=>arc.Layout().Area(p.At))+joins.Sum(j=>arc.Layout().Area(j.Before.At));  // ↳ Auch eine reine Verlängerung innerhalb derselben Zelle hat eine neue Fläche.
+        return Yes($"{(pavers?"Pflasterweg":Spec.All[kind].Name)}   ·   {LineSize(kind,count,area)} neu   ·   −{Euro.Show(price)}");  // ↳ Liefert Yes($"{(pavers?"Pflasterweg":added[0].Spec.Name)…
     }  // ↳ Ende von BuildLine
 
+    static CircularWalk? ExtendStraight(CircularWalk old,CircularWalk next){  // ↳ Zwei bündige Enden gleicher Breite ergeben in der gemeinsamen Zelle ein einziges Modell.
+        if(old.Width!=next.Width||old.Radius!=0||next.Radius!=0||old.Bend!=null||next.Bend!=null||
+            old.Ink!=null||next.Ink!=null||old.Ends is not {} first||next.Ends is not {} second)return null;  // ↳ Für andere Formen fehlt eine sichere gemeinsame Kontur.
+        static Cell Centimetres(Cell cell,FinePoint offset)=>new(cell.X*100+offset.X,cell.Z*100+offset.Z);  // ↳ Der Vergleich erfolgt exakt, auch westlich und nördlich des Ursprungs.
+        var a=Centimetres(old.Start,first.Start);var b=Centimetres(old.End,first.End);
+        var c=Centimetres(next.Start,second.Start);var d=Centimetres(next.End,second.End);
+        if(a==c||a==d)(a,b)=(b,a);  // ↳ Die vorhandene Gerade endet im Anschluss.
+        if(b==d)(c,d)=(d,c);  // ↳ Die neue Gerade kann in beiden Richtungen gezeichnet sein.
+        if(b!=c)return null;  // ↳ Zwischenräume niemals von selbst auffüllen.
+        int x=b.X-a.X,z=b.Z-a.Z,dx=d.X-c.X,dz=d.Z-c.Z;
+        if(x*dz!=z*dx||x*dx+z*dz<=0)return null;  // ↳ Weder Knicke noch rückwärts übermalte Stücke als Verlängerung buchen.
+        var start=FinePoint.Split(a.X,a.Z);var end=FinePoint.Split(d.X,d.Z);
+        return new(start.Cell,end.Cell,0,old.Width,false){Ends=new(start.Point,end.Point)};  // ↳ Außerhalb der gemeinsamen Zelle bleibt die bisherige Geometrie unverändert.
+    }
+
     Result PlanLine(string kind, IEnumerable<Cell> cells, int dir,bool pavers,  // ↳ Definiert PlanLine mit Rückgabetyp Result
-        out Site[] added, out decimal price, out WayMap? checkedMap,CircularWalk? arc)  // ↳ Ergänzt PlanLine um out Site[] added, out decimal…
+        out Site[] added, out decimal price, out WayMap? checkedMap,out List<PathJoin> joins,CircularWalk? arc)  // ↳ Ergänzt PlanLine um out Site[] added, out decimal…
     {  // ↳ Beginn von PlanLine
+        joins=[];  // ↳ Die Vorschau sammelt Änderungen, ohne den Hof zu verändern.
         added = [];  // ↳ Setzt added auf []
         price = 0;  // ↳ Setzt price auf 0
         checkedMap = null;  // ↳ Setzt checkedMap auf null
@@ -74,21 +93,34 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Schleife über cells
         if (stroke.Count == 0) return No("Wähle eine Strecke.");  // ↳ Meldet die Ablehnung „Wähle eine Strecke.“, falls stroke.Count == 0
         bool fence = kind == "fence";  // ↳ Initialisiert fence mit kind == "fence"
-        foreach (var b in S.Sites)  // ↳ Verarbeitet jedes b aus S.Sites
-        {  // ↳ Beginn von Schleife über S.Sites
-            if (b.Kind == kind && b.Owner == 0 && b.Fence==null) { fresh.Remove(b.At); continue; }  // ↳ Führt den Zweig aus, wenn b.Kind == kind && b.Owner == 0
+        HashSet<Cell> shared=[];  // ↳ Diese Zellen enthalten neue Fläche, benötigen aber keine zweite Standortkennung.
+        for(int index=0;index<S.Sites.Count;index++){
+            var b=S.Sites[index];
+            if(b.Kind==kind&&b.Owner==0&&b.Fence==null){
+                if(!fresh.Contains(b.At))continue;
+                if(b.Arc==null||b.Arc==arc){fresh.Remove(b.At);continue;}  // ↳ Volle Rasterkreuzungen und identische Spuren bleiben kostenfrei.
+                if(arc==null||b.Pavers!=pavers||ExtendStraight(b.Arc,arc) is not {} longer)
+                    return No("Teilweise belegte Wegfläche. Schließe eine Gerade gleicher Breite und gleichen Belags genau am Ende an.");  // ↳ Keine Lücke durch Auslassen der gesamten Zelle.
+                var layout=longer.Layout();
+                if(!layout.Inside||!layout.Tiles.ContainsKey(b.At)||layout.Price(b.At,pavers)!=b.Price+arc.Layout().Price(b.At,pavers))
+                    return No("Der Anschluss lässt sich nicht centgenau aufteilen. Zeichne die Strecke in einem Zug.");  // ↳ Der Wert des gemeinsamen Stücks muss beiden Zahlungen entsprechen.
+                var joined=b with{Arc=longer};
+                if(S.Sites.Any(other=>other.Id!=b.Id&&other.Has(b.At)&&joined.Intersects(other)))return No("Der verlängerte Weg trifft ein Hindernis.");
+                joins.Add(new(index,b,joined));shared.Add(b.At);
+                continue;  // ↳ Die Anschlussfläche bleibt für Preis und Sperrprüfung in der neuen Auswahl.
+            }
             if (b.Cells().Any(p=>fresh.Contains(p)&&(arc==null||b.CutsArc(arc,p)))) return No($"Im Weg steht ein Objekt   ·   {b.Spec.Name}");  // ↳ Ein Kurvenrand neben einer Hauswand darf in derselben Zelle liegen.
             if (fence && b.Entrance && fresh.Contains(b.Door)) return No($"Zugang freihalten   ·   {b.Spec.Name}");  // ↳ Ruft No auf, falls fence && b.Entrance && fresh.Contains(b…
         }  // ↳ Ende von Schleife über S.Sites
         if (fresh.Count == 0) return No("Diese Strecke ist bereits vorhanden.");  // ↳ Meldet die Ablehnung „Diese Strecke ist bereits vorhanden.“, falls fresh.Count == 0
         if (!JoinedStroke(stroke,fence||arc!=null)) return No("Zeichne eine zusammenhängende Strecke ohne Lücken.");  // ↳ Schmale Randstücke bilden eine zusammenhängende Fläche auch neben einer gesperrten Feldmitte.
-        if (F.Next < 1 || (long)F.Next + fresh.Count >= 1_000_000_000) return No("Keine weiteren Objekt-IDs verfügbar.");  // ↳ Meldet die Ablehnung „Keine weiteren Objekt-IDs verfügbar.“, falls F.Next < 1 || (long)F.Next + fresh.Count…
+        if (F.Next < 1 || (long)F.Next + fresh.Count - shared.Count >= 1_000_000_000) return No("Keine weiteren Objekt-IDs verfügbar.");  // ↳ Meldet die Ablehnung „Keine weiteren Objekt-IDs verfügbar.“, falls F.Next < 1 || (long)F.Next + fresh.Count…
         decimal? area=arc==null?null:fresh.Sum(p=>arc.Layout().Area(p));  // ↳ Ergänzt PlanLine um decimal?…
         price = arc==null?fresh.Count*(pavers?3:Spec.All[kind].Price):fresh.Sum(p=>arc.Layout().Price(p,pavers));  // ↳ Setzt price auf arc==null?fresh.Count*(pavers?3:Sp…
 
         if (!Euro.Valid(F.Log.Cost + price)) return No("Der heutige Buchungsrahmen ist ausgeschöpft.");  // ↳ Meldet die Ablehnung „Der heutige Buchungsrahmen ist ausgeschöpft.“, falls !Euro.Valid(F.Log.Cost + price)
 
-        added = stroke.Where(fresh.Contains)  // ↳ Setzt added auf ein Array aus stroke.Where(fresh.Contains) .Select((c, i…
+        added = stroke.Where(c=>fresh.Contains(c)&&!shared.Contains(c))  // ↳ Setzt added auf ein Array aus stroke.Where(fresh.Contains) .Select((c, i…
             .Select((c, i) => new Site(F.Next + i, kind, c, dir, 0){Pavers=pavers,Arc=arc,BuiltDay=ConstructionDay}).ToArray();  // ↳ Ruft .Select auf.
         if (fence)  // ↳ Führt den Zweig aus, wenn fence
         {  // ↳ Beginn von Bedingung fence
@@ -166,7 +198,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 F.Log.Expense.GetValueOrDefault(ConstructionAccount) != r.PreviousExpense + r.Price)  // ↳ Verknüpft die Teilausdrücke mit !=
                 return false;  // ↳ Liefert false
             int first = S.Sites.Count - r.Added.Length;  // ↳ Initialisiert first mit S.Sites.Count - r.Added.Length
-            if (first < 0) return false;  // ↳ Liefert false, falls first < 0
+            if (first < 0||r.Joins.Any(j=>j.Index>=first||S.Sites[j.Index]!=j.After))return false;  // ↳ Liefert false, falls first < 0
             for (int i = 0; i < r.Added.Length; i++)  // ↳ Wiederholt den Schritt, solange i < r.Added.Length
                 if (S.Sites[first + i] != r.Added[i]) return false;  // ↳ Liefert false, falls S.Sites[first + i] != r.Added[i]
             return true;  // ↳ Liefert true
@@ -177,6 +209,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     {  // ↳ Beginn von UndoLine
         if (!CanUndoLine || lastLine is not {} r) return No("Keine unveränderte Strecke zum Zurücknehmen.");  // ↳ Meldet die Ablehnung „Keine unveränderte Strecke zum Zurücknehmen.“, falls !CanUndoLine || lastLine is not {} r
         lastLine = null;  // ↳ Setzt lastLine auf null
+        foreach(var join in r.Joins)S.Sites[join.Index]=join.Before;  // ↳ Die bereits bezahlte ursprüngliche Teilfläche bleibt nach der Rücknahme erhalten.
         S.Sites.RemoveRange(S.Sites.Count - r.Added.Length, r.Added.Length);  // ↳ Ruft S.Sites.RemoveRange auf
         // Reverse the exact expense. Reused crossings remain, IDs are never recycled.
         if (r.PreviousExpense == 0) F.Log.Expense.Remove(ConstructionAccount);  // ↳ Entfernt ConstructionAccount aus F.Log.Expense, falls r.PreviousExpense == 0

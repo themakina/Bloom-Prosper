@@ -302,7 +302,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.Pointer.Kind==Hud.AimKind.Meadow,"Malen führt zur freien Wiese");  // ↳ Erst der aktive Pinsel bekommt ein Ziel in der Welt.
         Plot(0,3);yield return 0;yield return 0;  // ↳ Beginnt einen neuen Entwurf ohne Sperre.
         Must(Ui.Pointer.Label=="Beete anlegen"&&!Ui.Locked("Beete anlegen"),"Freie Wiese direkt bestätigen");  // ↳ Prüft die freie Fläche unabhängig vom Radieren.
-        Hit("Rechteck");yield return 0;yield return 0;  // ↳ Verwirft den Pinselentwurf ohne Auftrag.
+        Must(Ui.Locked("Beetgruppe")&&Draft!=null,"Reiterwechsel schützt den freien Entwurf");  // ↳ Der Wechsel erfordert eine bewusste Entscheidung über die Markierung.
+        Hit("Lösen");yield return 0;Hit("Beetgruppe");yield return 0;  // ↳ Löst die Zeichnung ausdrücklich vor dem Wechsel.
+        Hit("Rechteck");yield return 0;yield return 0;  // ↳ Prüft die Rückkehr zur Wiese mit dem Gruppenwerkzeug.
         Must(!Eraser&&Draft==null&&Ui.Pointer.Kind==Hud.AimKind.Meadow,"Rechteck führt zurück auf die Wiese");  // ↳ Verhindert einen alten Hinweis auf den Radierer.
         Plot(0,2);yield return 0;yield return 0;  // ↳ Wählt ein freies Rechteck neben dem Weg.
         Must(Ui.Pointer.Label=="Beete anlegen"&&!Ui.Locked("Beete anlegen")&&!V.Busy&&V.F.Tiles.Count==0&&V.F.Money==money,  // ↳ Kein Lernschritt darf den Bau selbst auslösen.
@@ -315,6 +317,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Lösen");yield return 0;  // ↳ Die Teilmenge wird nicht beauftragt.
         var meadow=V.BedSpot()??throw new InvalidOperationException("Eigene Wiese für die Rückkehr fehlt");  // ↳ Verwendet dieselbe Erreichbarkeitsprüfung wie der Lernweg.
         foreach(string shape in new[]{"Rechteck","Pinsel"}){  // ↳ Führt beide Werkzeuge von der Nachbarparzelle zurück zum Hof.
+            if(shape=="Pinsel"){Hit("Einzelformen");yield return 0;}  // ↳ Kehrt über den Reiter zum Pinsel für einzelne Beetformen zurück.
             Hit(shape);yield return 0;  // ↳ Behält das gewählte Werkzeug bis zum nächsten gültigen Entwurf.
             if(shape=="Pinsel"){Hit("Meterpinsel");yield return 0;}  // ↳ Prüft die Grundstücksgrenze an ganzen Metern.
             World.Focus(new(13,0,1),20);World.Yaw=.62f;World.Camera(V,0,true);yield return 0;  // ↳ Blickt mit gedrehter Kamera auf die Grundstücksgrenze.

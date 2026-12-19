@@ -67,11 +67,16 @@ public partial class Main  // ↳ Definiert die Klasse Main
             if(!insert){yield return (i,p,a);continue;}  // ↳ Führt den Zweig aus, wenn !insert
             if(i==Draft.Count-1&&(Tool!="hoe"||Draft.Count<3))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls i==Draft.Count-1&&(Tool!="hoe"||Draft…
             var b=Draft[(i+1)%Draft.Count];  // ↳ Initialisiert b mit Draft[(i+1)%Draft.Count]
-            // Only offer an insertion that preserves the line exactly.
-            int dx=b.X-a.X,dz=b.Z-a.Z,g=Math.Abs(dx),t=Math.Abs(dz);  // ↳ Legt dx, dz, g, t vom Typ int an
-            while(t>0)(g,t)=(t,g%t);  // ↳ Wiederholt den Block, solange t>0
-            if(g<2||PointScreen(b) is not {} q)continue;  // ↳ Wechselt zum nächsten Durchlauf, falls g<2||PointScreen(b) is not {} q
-            var mid=a.Offset(dx/g*(g/2),dz/g*(g/2));  // ↳ Initialisiert mid mit a.Offset(dx/g*(g/2),dz/g*(g/2))
+            if(PointScreen(b) is not {} q)continue;  // ↳ Beide Enden müssen für die Abstandsprüfung sichtbar sein.
+            Cell mid;  // ↳ Zeichnen und Anklicken verwenden dieselbe Einfügestelle.
+            if(LanePoints){  // ↳ Eine freie Linie braucht keinen exakt auf der Kante liegenden Rasterpunkt.
+                mid=new((int)Math.Round((a.X+b.X)/2d),(int)Math.Round((a.Z+b.Z)/2d));  // ↳ Rundet die Mitte unabhängig von der Zeichenrichtung auf ganze Zentimeter.
+            }else{  // ↳ Im Meterraster bleibt der bisherige Kantenverlauf exakt erhalten.
+                int dx=b.X-a.X,dz=b.Z-a.Z,g=Math.Abs(dx),t=Math.Abs(dz);  // ↳ Bestimmt die Verschiebung zwischen den Rasterpunkten.
+                while(t>0)(g,t)=(t,g%t);  // ↳ Der größte gemeinsame Teiler zählt die möglichen Teilstrecken.
+                if(g<2)continue;  // ↳ Zwischen den Enden liegt kein weiterer Rasterpunkt.
+                mid=a.Offset(dx/g*(g/2),dz/g*(g/2));  // ↳ Wählt einen Rasterpunkt nahe der Mitte.
+            }  // ↳ Ende der Wahl des Zwischenpunkts.
             if(PointScreen(mid) is {} m&&Math.Min(m.DistanceTo(p),m.DistanceTo(q))>25)yield return (i+1,m,mid);  // ↳ Gibt (i+1,m,mid) als nächsten Wert aus, falls PointScreen(mid) is {} m&&Math.Min(m…
         }  // ↳ Ende von Zählschleife
     }  // ↳ Ende von Handles

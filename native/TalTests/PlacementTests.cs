@@ -47,8 +47,21 @@ static class PlacementTests  // ↳ Hält die Grenzfälle von Kollision, Zugang 
         foreach(var bad in new[]{outside,tight,path with{Ends=null},path with{Bend=new PathBend(start,ends.Start)},  // ↳ Prüft fremdes Land, eine zu enge Kurve, fehlende Endpunkte und eine verschwindende Tangente.
             path with{Radius=5},path with{Reverse=true},path with{Bend=new PathBend(control,new(100,25))}})  // ↳ Mischt keine Kreisparameter und verwirft ungültige Zentimeter.
             Check(!v.CheckLine("path",[],arc:bad).Ok&&!v.BuildLine("path",[],arc:bad).Ok,"unzulässige Kurve abgewiesen");  // ↳ Vorschau und Bestätigung schützen dieselbe Grenze.
-        Check(!v.SavePhase(plan with{Style=0}).Ok&&!v.SavePhase(plan with{Radius=5}).Ok&&  // ↳ Ein Steuerpunkt passt weder zur Geraden noch zu einem zusätzlichen Radius.
-            !v.BuildLine("fence",[],arc:path).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"keine Buchung durch Vorschau oder Ablehnung");  // ↳ Ein Zaun darf keine freien Wegdaten übernehmen.
+        Check(!v.SavePhase(plan with{Style=0}).Ok&&!v.SavePhase(plan with{Radius=5}).Ok,"Kurve ohne fremde Bauart");  // ↳ Ein Steuerpunkt passt weder zur Geraden noch zum Kreisradius.
+        Check(!v.CheckLine("fence",[],pavers:true,arc:path).Ok&&!v.BuildLine("fence",[],pavers:true,arc:path).Ok,  // ↳ Derselbe Pflasterauftrag ist als Zaun unzulässig.
+            "kein Wegbelag am Zaun");  // ↳ Verhindert eine Verwechslung der beiden Preisregeln.
+        Check(!v.CheckLine("fence",[],arc:tight).Ok&&!v.BuildLine("fence",[],arc:tight).Ok,"zu enger Zaunbogen abgewiesen");  // ↳ Die Krümmungsgrenze gilt auch ohne Pflaster.
+        var fenceQuote=v.CheckLine("fence",[],arc:path);  // ↳ Die freie Kurve darf ohne Belag auch einen Zaun bilden.
+        Check(fenceQuote.Ok&&fenceQuote.Message.Contains("16,00 €")&&before.SequenceEqual(ValleyStore.Encode(v)),  // ↳ Acht angefangene Meter kosten jeweils zwei Euro, die Vorschau bleibt kostenlos.
+            "keine Buchung durch Vorschau oder Ablehnung");  // ↳ Vergleicht weiterhin den vollständigen Spielstand vor und nach allen Prüfungen.
+        var fence=FarmFixtures.Reload(v);  // ↳ Trennt die erfolgreiche Zaunbestellung vom anschließenden Pflasterbau.
+        Check(fence.BuildLine("fence",[],arc:path).Ok&&fence.F.Money==16m&&fence.F.Log.Expense["Hofausbau"]==16m,  // ↳ Prüft die echte Zahlung zum zuvor angezeigten Zaunpreis.
+            "Zaunbogen zum Segmentpreis gebucht");  // ↳ Die Kosten richten sich nach Segmenten statt Wegfläche.
+        var rails=FarmFixtures.CheckedReload(fence,Check).S.Sites.Where(s=>s.Fence==path).ToArray();  // ↳ Liest die gebauten Abschnitte erneut aus dem Spielstand.
+        Check(rails.Length>0&&rails.All(s=>s.Kind=="fence"&&s.Arc==null&&!s.Pavers)&&rails.Sum(s=>s.Price)==16m,  // ↳ Der gespeicherte Zaun hat weder Wegstatus noch Pflasteranteile.
+            "Zaunbogen ohne Wegbelag geladen");  // ↳ Alle Abschnitte zusammen behalten die bestätigten Baukosten.
+        Check(fence.UndoLine().Ok&&!fence.UndoLine().Ok&&fence.F.Money==32m&&fence.S.Sites.All(s=>s.Fence!=path),  // ↳ Prüft die einmalige Rückerstattung und den vollständigen Abbau.
+            "Zaunbogen einmalig zurückgenommen");  // ↳ Verhindert eine zweite Erstattung.
         var poor=FarmFixtures.Reload(v);poor.F.Money=21.49m;  // ↳ Dem Vergleichshof fehlt ein Cent für das Pflaster.
         Check(!poor.BuildLine("path",[],pavers:true,arc:path).Ok&&poor.F.Money==21.49m&&poor.S.Sites.All(s=>s.Arc==null),  // ↳ Ein zu kleiner Etat darf auch keinen Teilweg kaufen.
             "Pflaster bei einem Cent Fehlbetrag gesperrt");  // ↳ Vergleicht gegen den genauen Betrag der Bauvorschau.

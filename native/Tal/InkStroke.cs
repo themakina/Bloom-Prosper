@@ -48,7 +48,7 @@ public static class InkStroke  // ↳ Verbindet freie Zentimeterkonturen ohne Ä
         if(path.Count==0||path.Count>FieldBrush.InkLimit||prior.Count>FieldBrush.InkLimit)return "Zeichne einen kürzeren Strich mit höchstens 4.096 Punkten.";  // ↳ Begrenzt die Eingabe vor den Polygonoperationen.
         if(!path.All(OnMap))return "Zeichne innerhalb der Karte.";  // ↳ Ein einzelner Strich darf auch keinen Inseltrenner enthalten.
         Vector2[] brush;  // ↳ Hält die neue Fläche bis zum letzten Schnitt in voller Rechengenauigkeit.
-        if(closed){  // ↳ Übernimmt eine bereits fertig gezeichnete Kontur einschließlich Halbmond.
+        if(closed){  // ↳ Übernimmt die eingegebene Randlinie ohne Formvorgabe.
             var shape=new BedOutline(PlotStyle.InkBed,path.ToArray());  // ↳ Die Kernprüfung verhindert eine ungewollte Reparatur von Selbstschnitten durch die Vereinigung.
             if(shape.Cells.Count==0)return shape.Problem;  // ↳ Eine zu kleine, aber einfache Fläche bleibt zum Weitermalen verfügbar.
             if(prior.Count==0&&!erase){result.AddRange(path);return "";}  // ↳ Bewahrt die ursprünglichen Stützpunkte einer ersten geschlossenen Kontur.

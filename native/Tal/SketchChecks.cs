@@ -192,13 +192,21 @@ public partial class Main  // ↳ Definiert die Klasse Main
         decimal balance=V.F.Money;  // ↳ Ein ebenerdiges Beet kostet Handarbeit und kein Geld.
         foreach(var f in BrushClick("Beete"))yield return f;  // ↳ Öffnet das Beetwerkzeug über die sichtbare Leiste.
         Must(InkBed&&Layout==PlotStyle.InkBed&&Draft==null&&!RaisedBeds,"Beete startet ohne Raster oder Aufpreis");  // ↳ Schließt eine unbemerkte Vorgabe des Meterpinsels aus.
-        string style=moon?"Halbmond":"Kontur";  // ↳ Verwendet dieselbe Abnahme für beide freien Außenformen.
-        foreach(var f in BrushClick(style))yield return f;  // ↳ Wählt die jeweilige Zeichengeste in der Oberfläche.
-        BrushEvent(BrushPoint(6,8,50),true);yield return 0;  // ↳ Beginnt bei 13 und 17 Zentimetern innerhalb des ersten Bodenmeters.
-        if(moon){  // ↳ Der Rahmen entsteht durch einen einzigen Zug über die Wiese.
-            BrushEvent(BrushPoint(203,205,50));yield return 0;  // ↳ Bewegt sich bereits in das spätere Endfeld.
-            BrushEvent(BrushPoint(215,217,50),false);yield return 0;  // ↳ Beendet den Rahmen im selben Meter bei 4,31 und 4,35 m.
-        }else{  // ↳ Zeichnet eine unregelmäßige Fläche mit einer nach innen versetzten rechten Kante.
+        string style=moon?"Pinsel und Radierer":"Kontur";  // ↳ Die Sichel entsteht allein aus tatsächlich gemalter und wieder entfernter Erde.
+        if(moon){
+            Ui.Widget<HSlider>("inkbrush").Value=300;yield return 0;  // ↳ Eine runde Fläche mit drei Metern Durchmesser beginnen.
+            var stamp=BrushPoint(85,87,50);  // ↳ Den Pinsel frei innerhalb eines Bodenmeters aufsetzen.
+            BrushEvent(stamp,true);yield return 0;BrushEvent(stamp,false);yield return 0;  // ↳ Den Abdruck genauso wie im Spiel setzen.
+            Must(BedPreview?.Area>7&&V.PhaseCount==0,"Runde Ausgangsfläche ohne Vorlage");  // ↳ Noch keine Bucht oder fertige Form vorgeben.
+            foreach(var f in BrushClick("Radierer"))yield return f;  // ↳ Nur die rechte Seite wieder freilegen.
+            Ui.Widget<HSlider>("inkbrush").Value=270;yield return 0;  // ↳ Ein kleinerer Durchmesser formt zwei deutliche Spitzen.
+            var bay=BrushPoint(145,87,50);  // ↳ Die zweite Spur schneidet den rechten Rand.
+            BrushEvent(bay,true);yield return 0;BrushEvent(bay,false);yield return 0;  // ↳ Nur die verbleibende Fläche soll in die Rechnung eingehen.
+            foreach(var f in BrushClick("Malen"))yield return f;  // ↳ Der gezeichnete Rand bleibt beim Wechsel erhalten.
+            Must(V.PhaseCount==0&&!Ui.Named("Halbmond"),"Keine vordefinierte Form im Bauplan");  // ↳ Kein Aufruf einer Spezialfunktion.
+        }else{
+            foreach(var f in BrushClick("Kontur"))yield return f;  // ↳ Zweite Probe mit einer frei gezeichneten Einbuchtung.
+            BrushEvent(BrushPoint(6,8,50),true);yield return 0;  // ↳ Die Umrandung am Ziel beginnen.
             Vector2[] edge=[BrushPoint(107,18,50),BrushPoint(206,8,50),BrushPoint(211,97,50),  // ↳ Verläuft vom oberen Knick zum rechten Rand.
                 BrushPoint(155,113,50),BrushPoint(182,195,50),BrushPoint(76,213,50)];  // ↳ Spart eine Einbuchtung aus und schwenkt nach links.
             foreach(var p in edge){BrushEvent(p);yield return 0;}  // ↳ Hält die Taste zwischen den Weltpunkten gedrückt.
@@ -217,15 +225,21 @@ public partial class Main  // ↳ Definiert die Klasse Main
         area=Math.Abs(area);  // ↳ Die Zeichenrichtung verändert die Fläche nicht.
         Must(area>.5&&Math.Abs(BedPreview.Area-area)<.0001,style+" misst die Kontur statt des Rahmens");  // ↳ Lässt nur die Rundung der sichtbaren Weltkoordinaten zu.
         if(moon){  // ↳ Verlangt eine Wölbung links, zwei rechte Spitzen und freie Erde in der Bucht.
-            Must(form.Contains(1.05f,2.26f)&&!form.Contains(3.1f,2.26f)&&rim.Min(p=>p.X)<.2f&&  // ↳ Eine volle Scheibe oder ein gespiegelter Mond scheitert an diesen Positionen.
-                rim.Any(p=>p.X>3&&p.Y<1)&&rim.Any(p=>p.X>3&&p.Y>3.5f),"Halbmond mit zwei Spitzen und offener Bucht rechts");  // ↳ Unterscheidet den Halbmond von einem einfachen Halbkreis.
+            Must(form.Contains(1.05f,1.75f)&&!form.Contains(2.1f,1.75f)&&rim.Min(p=>p.X)<.3f&&  // ↳ Die Mitte der ausradierten Bucht bleibt ausgespart.
+                rim.Any(p=>p.X>2.3f&&p.Y<.65f)&&rim.Any(p=>p.X>2.3f&&p.Y>2.85f),"Zwei Spitzen am gemalten Rand");  // ↳ Beim Abtragen keine rechteckige Kante erzeugen.
+            double r=1.5,s=1.35,d=1.2;  // ↳ Unabhängige Kontrolle über die Überschneidung zweier Kreise.
+            double x=(d*d+r*r-s*s)/(2*d),h=Math.Sqrt(r*r-x*x);  // ↳ Höhe der gemeinsamen Sehne über der Achse.
+            double remaining=Math.PI*r*r-r*r*Math.Acos(x/r)-s*s*Math.Acos((d-x)/s)+d*h;  // ↳ Gerundete Zentimeterpunkte dürfen eine kleine Abweichung erzeugen.
+            Must(Math.Abs(area-remaining)<.05,"Gemalte Fläche stimmt mit der Kreisüberschneidung überein");  // ↳ Den Pinsel unabhängig vom angezeigten Umriss messen.
             Shot("Halbmond");  // ↳ Markiert die unverbindliche Vorschau für die gezielte Grafikprüfung.
         }else Must(form.Contains(1.5f,2.2f)&&!form.Contains(4f,2.4f),"Die selbst gezeichnete Einbuchtung bleibt frei");  // ↳ Prüft die Wirkung der Zwischenbewegungen.
         bool Exact(BedOutline? saved)=>saved?.Style==PlotStyle.InkBed&&saved.Points.SequenceEqual(form.Points)&&Math.Abs(saved.Area-area)<.0001;  // ↳ Verlangt dieselbe Zentimeterfolge und Fläche in jedem Speicherzustand.
-        Hit("Vormerken");yield return 0;  // ↳ Merkt den noch unbestellten Entwurf vor.
-        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Liest die Vorlage aus dem Spielstand.
-        Hit("Beete");yield return 0;Hit("Phase öffnen");yield return 0;  // ↳ Öffnet die gespeicherte Freiform ohne manuelle Rasterwahl.
-        Must(InkBed&&Exact(BedPreview?.Painted?.Single())&&V.F.Money==balance&&!V.Busy,style+" bleibt als Vorlage ungebucht");  // ↳ Prüft die unveränderte Fläche nach dem Laden.
+        if(!moon){  // ↳ Nur der frei gezogene Testumriss wird ausdrücklich vorgemerkt.
+            Hit("Vormerken");yield return 0;  // ↳ Merkt den noch unbestellten Entwurf vor.
+            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Liest die Vorlage aus dem Spielstand.
+            Hit("Beete");yield return 0;Hit("Phase öffnen");yield return 0;  // ↳ Öffnet die gespeicherte Freiform ohne manuelle Rasterwahl.
+            Must(InkBed&&Exact(BedPreview?.Painted?.Single())&&V.F.Money==balance&&!V.Busy,style+" bleibt als Vorlage ungebucht");  // ↳ Prüft die unveränderte Fläche nach dem Laden.
+        }  // ↳ Die gemalte Sichel geht direkt aus dem Pinsel in den Auftrag.
         Hit("Beete anlegen");yield return 0;  // ↳ Bestätigt genau einen Arbeitsauftrag.
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Setzt die Arbeit nach einem zweiten Laden fort.
         Must(Exact(V.Player.Jobs.Single().Form)&&V.F.Money==balance,style+" im geladenen Arbeitsauftrag");  // ↳ Prüft auch die Form innerhalb der Warteschlange.
@@ -234,7 +248,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var saved=ValleyStore.Decode(ValleyStore.Encode(V));  // ↳ Liest zuletzt die dauerhaft angelegte Fläche zurück.
         var site=saved.S.Sites.Single(b=>b.Kind=="bed");  // ↳ Auch die gebogene Kontur bildet genau ein Beet.
         Must(saved.F.Tiles.Count==1&&Exact(site.Form)&&Math.Abs(site.Area-area)<.0001&&saved.F.Money==balance,style+" nach Abschluss und Laden");  // ↳ Prüft dauerhaften Flächenerhalt und die kostenlose Handarbeit.
-        GD.Print($"OK {(moon?"HALBMOND":"FREIE BEETKONTUR")} · {rim.Count} Randpunkte · {area:0.0000} m² · 0 € · Vorlage, Auftrag und Beet geladen");  // ↳ Meldet die gemessene Fläche für beide Mausproben.
+        GD.Print($"OK {(moon?"HALBMOND":"FREIE BEETKONTUR")} · {rim.Count} Randpunkte · {area:0.0000} m² · 0 € · {(moon?"gemalt und ausradiert":"eigene Kontur vorgemerkt")}, Auftrag und Beet geladen");  // ↳ Trennt die geprüften Eingaben und das Laden der fertig angelegten Erde.
     }  // ↳ Ende von InkBedInput
 
     IEnumerable<int> PaintChecks()  // ↳ Prüft die freien Striche vom Menü bis zum geladenen Hof.
@@ -488,7 +502,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         SketchInput(new(-4,1),new(-2,3),new(2,3),new(4,1));yield return 0;Hit("Strecke bauen");yield return 0;  // ↳ Ruft SketchInput auf
         Must(V.At(new(0,3))?.Kind=="fence"&&V.At(new(0,1))==null&&V.F.Money==cash-18,"Gezeichneter Zaun");  // ↳ Prüft „Gezeichneter Zaun“
         Hit("Bau zurücknehmen");yield return 0;  // ↳ Löst „Bau zurücknehmen“ im Test aus
-        Hit("Beete");yield return 0;Hit("Umriss");yield return 0;Hit("Metergenau");yield return 0;  // ↳ Löst „Beete“ im Test aus
+        Hit("Beete");yield return 0;Hit("Beetgruppe");yield return 0;  // ↳ Öffnet die Formen für Gruppen aus einzelnen Vier-Quadratmeter-Beeten.
+        Hit("Umriss");yield return 0;Hit("Metergenau");yield return 0;  // ↳ Zieht den Gruppenrand mit frei wählbarem Meteranfang.
         SketchInput(new(-5,-1),new(1,-1),new(1,1),new(-1,1),new(-1,5),new(-5,5));yield return 0;Hit("Beete anlegen");  // ↳ Ruft SketchInput auf
         Must(V.Player.Jobs.Count==14&&V.F.Tiles.Count==0,"L-förmige Auftragsliste");  // ↳ Prüft „L-förmige Auftragsliste“
         Drain();yield return 0;  // ↳ Ruft Drain auf
@@ -510,7 +525,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
             return p;  // ↳ Liefert p
         }  // ↳ Ende von At
         void Add(int x,int z){var p=At(x,z);MouseAt(p);MouseAt(p,false);}  // ↳ Definiert die lokale Funktion Add
-        Hit("Beete");yield return 0;Hit("Punkte");yield return 0;Hit("Metergenau");yield return 0;  // ↳ Löst „Beete“ im Test aus
+        Hit("Beete");yield return 0;Hit("Beetgruppe");yield return 0;  // ↳ Wählt die Gruppenwerkzeuge vor dem Bearbeiten der Ecken.
+        Hit("Punkte");yield return 0;Hit("Metergenau");yield return 0;  // ↳ Aktiviert die Gruppenform mit einzeln bearbeitbaren Eckpunkten.
         Add(-4,0);Add(2,0);yield return 0;  // ↳ Ruft Add auf
         KeyPress(Key.Enter);  // ↳ Ruft KeyPress mit Key.Enter auf
         Must(!V.Busy&&BedPreview==null&&!Ui.Named("Vormerken"),"Offene Kontur ohne Wirkung");  // ↳ Prüft „Offene Kontur ohne Wirkung“

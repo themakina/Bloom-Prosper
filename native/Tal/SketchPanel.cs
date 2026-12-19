@@ -112,44 +112,60 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         decimal area=App.FinePreview.Count/(decimal)(FieldBrush.FineScale*FieldBrush.FineScale);  // ↳ Ein Pixel trägt genau einen Hundertstel Quadratmeter bei.
         return area.ToString("0.00",System.Globalization.CultureInfo.GetCultureInfo("de-DE"))+" m²";  // ↳ Zeigt den Unterschied zwischen 0,49 und 0,50 m² unabhängig von der Rechnersprache.
     }  // ↳ Ende von FineArea.
-    void BrushMode(){  // ↳ Beide festen Raster bleiben unabhängig vom aktiven Pinsel erreichbar.
-        string? blocked=App.Drag!=null?"Beende zuerst den Strich.":App.Draft!=null?"Lege die Beete an oder löse den Entwurf vor dem Wechsel.":null;  // ↳ Verhindert eine Änderung der Einheit mitten im Entwurf.
-        ChoiceButton(Left,461,168,44,"Meterpinsel",()=>App.SetFineBed(false),blocked,App.Layout==PlotStyle.Paint,size:15,  // ↳ Wählt die bisherige Spitze für ganze Bodenmeter.
-            advice:"Male in Schritten von einem Meter. Pinsel wechselt zurück zum freien Zeichnen.");  // ↳ Beschreibt die Rückkehr zur freien Form.
-        ChoiceButton(Left+178,461,169,44,"Fein 10 cm",()=>App.SetFineBed(true),blocked,App.FineBed,size:15,  // ↳ Aktiviert das ausdrückliche Pixelraster.
-            advice:"Male in Schritten von 10 cm. Ein Beet braucht mindestens 50 Pixel und belegt die berührten Bodenmeter.");  // ↳ Erklärt den Platzbedarf des feinen Rasters.
+    string? BedSwitchReason()=>App.Drag!=null?"Beende zuerst den Strich.":App.Draft==null?null:  // ↳ Verhindert einen unbemerkten Verlust der Zeichnung beim Wechsel.
+        "Lege die Beete an oder löse den Entwurf vor dem Wechsel.";  // ↳ Ein bewusstes Lösen gibt auch einen gesperrten Entwurf frei.
+    void BrushMode(){  // ↳ Hält die drei Ausrichtungen an derselben Stelle der Pinselansicht.
+        var blocked=BedSwitchReason();  // ↳ Die gespeicherten Punkte eines Strichs behalten ihre Einheit.
+        ChoiceButton(Left,461,111,44,"Frei",()=>{  // ↳ Führt aus beiden festen Rastern zum freien Zeichnen zurück.
+            if(App.InkBed)return;  // ↳ Ein erneuter Klick verändert das aktive Werkzeug nicht.
+            App.Layout=PlotStyle.InkBed;App.ResetDrawing();App.InkTool("Malen");  // ↳ Beginnt den leeren Entwurf wieder mit der freien Rundspitze.
+        },blocked,App.InkBed,size:16,advice:"Folge der Maus ohne Raster. Die Breite stellst du in Zentimetern ein.");  // ↳ Erklärt den Unterschied zwischen Ausrichtung und Breite.
+        ChoiceButton(Left+118,461,111,44,"10 cm",()=>App.SetFineBed(true),blocked,App.FineBed,size:16,control:"Fein 10 cm",  // ↳ Behält die bisherige Steuerkennung für das feine Raster.
+            advice:"Male in einem Raster von 10 × 10 cm. Für ein Beet brauchst du mindestens 50 Felder.");  // ↳ Nennt die Größe und die Mindestfläche.
+        ChoiceButton(Left+236,461,111,44,"1 m",()=>App.SetFineBed(false),blocked,App.Layout==PlotStyle.Paint,size:16,control:"Meterpinsel",  // ↳ Bewahrt den Meterpinsel als ausdrückliche Rasterwahl.
+            advice:"Richte die Spitze auf ganze Meterfelder aus. Die Breite bestimmt, wie viele Felder du auf einmal markierst.");  // ↳ Beschreibt die Wirkung auf die Spur.
     }  // ↳ Ende von BrushMode.
-    void GardenPanel()  // ↳ Definiert die Aktion GardenPanel
+    void GardenPanel()  // ↳ Zeigt zuerst die Art der Anlage und darunter nur die passenden Formen.
     {  // ↳ Beginn von GardenPanel
-        Side("Garten   /   Handarbeit","Beete anlegen",630);  // ↳ Ruft Side auf
-        void Form(float x,int y,int w,string label,PlotStyle layout,string tip){  // ↳ Definiert die lokale Funktion Form
-            ChoiceButton(x,y,w,37,label,()=>{  // ↳ Ruft ChoiceButton auf
-                if(App.Layout!=layout){  // ↳ Beendet nur bei einem tatsächlichen Formwechsel den alten Entwurf.
-                    App.ResetDrawing();App.Layout=layout;App.NoteTime=0;App.PlanTurn=0;  // ↳ Setzt die Ausrichtung für die neue Beetform zurück.
-                }  // ↳ Ende des Formwechsels.
-                App.Eraser=false;  // ↳ Der nächste Zug soll wieder eine Fläche ergänzen.
-                if(App.InkBed)App.InkTool("Malen");else App.UpdateDraft();  // ↳ Pinsel führt immer zurück zur freien runden Spitze.
-            },App.Layout==layout,size:layout==PlotStyle.Outline?14:15,control:layout==PlotStyle.Outline?"Umriss":null,advice:tip);  // ↳ Behält die bisherige Steuerkennung für den Gruppenrand.
-        }  // ↳ Ende von Form
-        Form(Left,224,64,"Pinsel",PlotStyle.InkBed,"Male frei, zeichne einen Außenrand oder ziehe einen Halbmond auf.");  // ↳ Wechselt aus jeder festen Form zurück zum Zeichnen.
-        Form(Left+69,224,80,"Rechteck",PlotStyle.Rectangle,"Eine Gruppe aus 2 × 2 m großen Beeten aufziehen.");  // ↳ Erstellt eine rechteckige Beetgruppe.
-        Form(Left+154,224,80,"Gruppen",PlotStyle.Marks,"2 × 2 m große Beete stempeln. Ein weiterer Klick entfernt einen Stempel.");  // ↳ Behält die Markierung einzelner Gruppen bei.
-        Form(Left+239,224,108,"Gruppenrand",PlotStyle.Outline,"Fülle eine geschlossene Fläche mit einzelnen Beeten.");  // ↳ Unterscheidet die Gruppe von der freien Einzelkontur.
-        Form(Left,269,83,"Oval",PlotStyle.Oval,"Für einen Kreis gleich breit und hoch ziehen. Sonst entsteht ein Oval.");  // ↳ Zeigt „Oval“ mit der zugehörigen Bedienaktion.
-        Form(Left+88,269,83,"Dreieck",PlotStyle.Triangle,"Von der Spitze zur Grundseite ziehen.");  // ↳ Zeigt „Dreieck“ mit der zugehörigen Bedienaktion.
-        Form(Left+176,269,83,"Freiform",PlotStyle.Polygon,"Ein einzelnes Beet mit eigenen Ecken zeichnen.");  // ↳ Zeigt „Freiform“ mit der zugehörigen Bedienaktion.
-        Form(Left+264,269,83,"Punkte",PlotStyle.Corners,"Nur vollständige 2 × 2 m große Beete innerhalb der Ecken.");  // ↳ Zeigt „Punkte“ mit der zugehörigen Bedienaktion.
+        Side("Garten   /   Handarbeit","Beete anlegen",630);  // ↳ Öffnet die gemeinsame Beetplanung.
+        bool group=!App.PaintBed&&!App.SingleBed;  // ↳ Auch geladene Vorlagen wählen den Reiter anhand ihrer tatsächlichen Form.
+        void SelectForm(PlotStyle layout){  // ↳ Wechselt die Zeichenart innerhalb der gemeinsamen Planung.
+            if(App.Layout!=layout){  // ↳ Bewahrt beim erneuten Anwählen derselben Form die Zeichnung.
+                App.ResetDrawing();App.Layout=layout;App.NoteTime=0;App.PlanTurn=0;  // ↳ Beginnt eine neue Form ohne alte Drehung.
+            }  // ↳ Ende des Formwechsels.
+            App.Eraser=false;  // ↳ Ein gewähltes Zeichenwerkzeug ergänzt wieder eine Fläche.
+            if(App.InkBed)App.InkTool("Malen");else App.UpdateDraft();  // ↳ Aktualisiert die Vorschau passend zur neuen Form.
+        }  // ↳ Ende von SelectForm.
+        var blocked=BedSwitchReason();  // ↳ Der andere Reiter bleibt bei einem offenen Entwurf geschützt.
+        TabButton(Left,224,168,37,"Einzelformen",()=>{if(group)SelectForm(PlotStyle.InkBed);},group?blocked:null,!group,size:16,  // ↳ Öffnet die freie Zeichnung nur beim tatsächlichen Reiterwechsel.
+            advice:"Zeichne einzelne Beete. Mit dem Pinsel kannst du mehrere getrennte Flächen anlegen.");  // ↳ Auch getrennte Pinselinseln bleiben möglich.
+        TabButton(Left+178,224,169,37,"Beetgruppe",()=>{if(!group)SelectForm(PlotStyle.Rectangle);},group?null:blocked,group,size:16,  // ↳ Beginnt eine neue Gruppe mit einer rechteckigen Anordnung.
+            advice:"Ordne Beete von je 2 × 2 m an und passe die Abstände vor dem Anlegen an.");  // ↳ Beschreibt die gemeinsame Größe aller Gruppenformen.
+        void Form(int index,string label,PlotStyle layout,string tip,string? control=null){  // ↳ Teilt die zweite Zeile in vier gleich hohe Schaltflächen.
+            ChoiceButton(Left+88*index,269,83,37,label,()=>SelectForm(layout),App.Layout==layout,size:15,control:control,advice:tip);  // ↳ Die bisherige Kennung bleibt auch bei neuer Beschriftung erhalten.
+        }  // ↳ Ende von Form.
+        if(group){  // ↳ Jede Gruppenform plant einzelne Beete mit vier Quadratmetern.
+            Form(0,"Rechteck",PlotStyle.Rectangle,"Ziehe ein Rechteck für mehrere Beete von je 2 × 2 m auf.");  // ↳ Verteilt die Beete in einem Rechteck.
+            Form(1,"Stempel",PlotStyle.Marks,"Setze Beete mit je 2 × 2 m. Ein weiterer Klick entfernt einen Stempel.","Gruppen");  // ↳ Hält den bisherigen Gruppenpinsel erreichbar.
+            Form(2,"Umriss",PlotStyle.Outline,"Zeichne den Rand der Gruppe. Nur ganze Beete passen hinein.");  // ↳ Füllt einen frei gezogenen Rand mit ganzen Beeten.
+            Form(3,"Punkte",PlotStyle.Corners,"Setze die Ecken der Gruppe und verschiebe sie bei Bedarf.");  // ↳ Bietet nachträglich verstellbare Eckpunkte.
+        }else{  // ↳ Jede zusammenhängende Fläche bildet ein eigenes Beet.
+            Form(0,"Pinsel",App.PaintBed?App.Layout:PlotStyle.InkBed,"Male frei oder wähle unter dem Pinsel ein Raster.");  // ↳ Beim erneuten Anklicken bleibt ein gewähltes Pinselraster erhalten.
+            Form(1,"Oval",PlotStyle.Oval,"Für einen Kreis gleich breit und hoch ziehen. Sonst entsteht ein Oval.");  // ↳ Zeigt die runde Einzelbeetform.
+            Form(2,"Dreieck",PlotStyle.Triangle,"Von der Spitze zur Grundseite ziehen.");  // ↳ Verwendet die bestehende Dreiecksform.
+            Form(3,"Freiform",PlotStyle.Polygon,"Ein einzelnes Beet mit eigenen Ecken zeichnen.");  // ↳ Öffnet das Zeichnen mit einzelnen Eckpunkten.
+        }  // ↳ Ende der Formauswahl.
         if(App.InkBed)InkControls();  // ↳ Zeigt den freien Pinsel zunächst ohne Raster.
         else if(App.PaintBed){  // ↳ Bietet nach ausdrücklicher Wahl die festen Breiten an.
             if(App.FineBed)RangeField("finebrush","Breite",Left,321,Span,10+20*App.FineRadius,10,50,n=>App.SetFineRadius((n-10)/20),"cm",20,  // ↳ Drei Spitzen treffen ein, drei oder fünf Pixel in der Breite.
                 hint:"Jedes Pixel misst 10 × 10 cm. Umschalt radiert. Strg + Mausrad ändert die Breite.");  // ↳ Die Pixelgröße in der Spielwelt bleibt beim Zoomen gleich.
             else RangeField("brush","Breite",Left,321,Span,2*App.BrushRadius+1,1,2*FieldBrush.Limit+1,n=>App.SetBrush((n-1)/2),"m",2,  // ↳ Behält die bisherige Meterbreite und die Kennung des Reglers.
-                hint:"Für kleinere Schritte wähle „Fein 10 cm“. Strg + Mausrad ändert die Breite für den nächsten Zug.");  // ↳ Verweist für feine Formen auf den Rasterwechsel.
+                hint:"Für kleinere Schritte wähle „10 cm“. Strg + Mausrad ändert die Breite für den nächsten Zug.");  // ↳ Verweist für feine Formen auf den Rasterwechsel.
             ChoiceButton(Left,369,168,37,"Malen",()=>{if(App.Eraser)App.ToggleEraser();},!App.Eraser,size:16);  // ↳ Zeigt „Malen“ mit der zugehörigen Bedienaktion.
             ChoiceButton(Left+178,369,169,37,"Radierer",()=>{if(!App.Eraser)App.ToggleEraser();},App.Eraser,size:16);  // ↳ Zeigt „Radierer“ mit der zugehörigen Bedienaktion.
             Button(Left,413,168,37,"Rückgängig",()=>App.StepPoint(false),blocked:App.HasUndo?null:"Zeichne den ersten Strich.",size:16);  // ↳ Zeigt „Rückgängig“ mit der zugehörigen Bedienaktion.
             Button(Left+178,413,169,37,"Wiederholen",()=>App.StepPoint(true),blocked:App.HasRedo?null:"Nimm zuerst einen Strich zurück.",size:16);  // ↳ Zeigt „Wiederholen“ mit der zugehörigen Bedienaktion.
-            BrushMode();  // ↳ Bietet das zweite Raster unter den beiden Verlaufstasten an.
+            BrushMode();  // ↳ Bietet dieselbe Rasterwahl wie im freien Pinsel.
         }else if(App.SingleBed){  // ↳ Wechselt zum Alternativzweig.
             T("Ein zusammenhängendes Beet",Left,338,Span,20,Green,false,true);  // ↳ Zeichnet den Text „Ein zusammenhängendes Beet“
             Hint(App.Nodes?"Ecken anklicken und ziehen. Entf löscht die markierte Ecke. Die letzte Kante schließt sich automatisch.":  // ↳ Ruft Hint auf

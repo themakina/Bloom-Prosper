@@ -376,9 +376,18 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK BEETKONTUR · Kreis, Dreieck und L als einzelne Hochbeete, Vorschau, Vorlage laden, Wurzeln, Höhenkontakt, Schnitt und bestätigtes Entfernen");  // ↳ Gibt "OK BEETKONTUR · Kreis, Dreieck… aus
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
         World.Focus(new(2,0,1),20);World.Pitch=.87f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Ruft World.Focus auf
-        Hit("Beete");yield return 0;Hit("Gruppen");yield return 0;  // ↳ Wählt „Beete“ und lässt die Ansicht aktualisieren.
+        Hit("Beete");yield return 0;  // ↳ Öffnet wie beim ersten Einstieg die Einzelformen.
+        Must(InkBed&&Ui.HasAction("Pinsel")&&Ui.HasAction("Freiform")&&!Ui.Shows("Gruppen"),"Einzelformen ohne Gruppenwerkzeuge");  // ↳ Zeigt nur die vier passenden Formen.
+        foreach(var f in BrushClick("Fein 10 cm"))yield return f;  // ↳ Wählt die feine Rasterspitze am Bildschirm.
+        Must(FineBed,"Feinraster über die Pinselzeile");  // ↳ Die kurze Beschriftung behält ihre Bedienkennung.
+        foreach(var f in BrushClick("Frei"))yield return f;  // ↳ Kehrt ohne Umweg zur freien Spur zurück.
+        Must(InkBed&&InkMode=="Malen","Freier Pinsel nach Rasterwechsel");  // ↳ Prüft die tatsächliche Ausrichtung statt nur die Anzeige.
+        foreach(var f in BrushClick("Beetgruppe"))yield return f;  // ↳ Öffnet die Gruppe über einen sichtbaren Reiter.
+        Must(Layout==PlotStyle.Rectangle&&Ui.HasAction("Umriss")&&Ui.HasAction("Punkte")&&!Ui.Shows("Pinsel"),"Beetgruppe mit vier eigenen Werkzeugen");  // ↳ Stellt die Oberfläche auf Gruppen um.
+        foreach(var f in BrushClick("Gruppen"))yield return f;  // ↳ Wählt den Stempel über die bisherige Kennung.
         Plot(0,0,2,0);yield return 0;Plot(4,2);yield return 0;  // ↳ Ruft Plot auf
-        Must(BedPreview?.Ready.Count==3,"Zwei getrennte Beetstriche");  // ↳ Prüft „Zwei getrennte Beetstriche“
+        Must(BedPreview?.Ready.Count==3,"Zwei getrennte Beetstriche");  // ↳ Prüft die unveränderte Stempelfunktion.
+        Must(Ui.Locked("Einzelformen")&&Ui.TipFor("Einzelformen").Contains("löse")&&Draft!=null,"Stempelentwurf vor Reiterwechsel geschützt");  // ↳ Erklärt den sicheren Wechsel vor der nächsten Eingabe.
         Plot(4,2);yield return 0;  // ↳ Ruft Plot auf
         Must(BedPreview?.Ready.Count==2,"Stelle aus dem Beetpinsel nehmen");  // ↳ Prüft „Stelle aus dem Beetpinsel nehmen“
         StepPoint(false);yield return 0;  // ↳ Ruft StepPoint mit false auf
@@ -401,6 +410,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             LoadWorld(Valley.Create(263));  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
             yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
             Hit("Beete");yield return 0;  // ↳ Löst „Beete“ im Test aus
+            if(!paint){Hit("Beetgruppe");yield return 0;}  // ↳ Der Rechteckvergleich liegt im Reiter für Beetgruppen.
             Hit(paint?"Meterpinsel":"Rechteck");yield return 0;  // ↳ Die frühere 2 × 2 m große Vergleichsfläche bleibt ein eigener Prüffall.
             Must(!RaisedBeds,"Neue Beete zunächst ebenerdig");  // ↳ Prüft „Neue Beete zunächst ebenerdig“
             Hit("Hochbeet");Draft=[new(0,0)];UpdateDraft();yield return 0;  // ↳ Löst „Hochbeet“ im Test aus

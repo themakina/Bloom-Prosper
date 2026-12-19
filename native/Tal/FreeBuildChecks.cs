@@ -66,6 +66,14 @@ public partial class Main  // ↳ Verwendet die echte Kamera, Bauleiste und Welt
     }  // ↳ Ende der freien Bauprobe.
 
     IEnumerable<int> ShiftLaneCheck(){  // ↳ Verbindet drei genaue Punkte und versetzt die Vorlage über die Nullachse.
+        foreach(var frame in FreePathStart("Punkte"))yield return frame;  // ↳ Eine Kante ohne ganzzahligen inneren Gitterpunkt ziehen.
+        foreach(var p in new[]{BrushPoint(-139,65,50),BrushPoint(1,1)}){
+            BrushEvent(p,true);yield return 0;BrushEvent(p,false);yield return 0;  // ↳ Beide Enden über die tatsächliche Karte wählen.
+        }
+        var plus=Handles(true).Single();  // ↳ Die Eingabehilfe gehört auf die Mitte der freien Strecke.
+        Must(plus.Index==1&&plus.At==new Cell(-64,140),"Einfügemarke auf freier Kante");  // ↳ Die Weltkoordinaten runden nur den neuen Zwischenpunkt.
+        BrushEvent(plus.Screen,true);yield return 0;BrushEvent(plus.Screen,false);yield return 0;  // ↳ Den Zwischenpunkt an der Marke einsetzen.
+        Must(Draft!.SequenceEqual(new Cell[]{new(-277,131),new(-64,140),new(150,150)})&&RoadOK,"Mitte zwischen freien Wegpunkten eingefügt");  // ↳ Die vorigen Enden bleiben erhalten.
         foreach(var frame in FreePathStart("Punkte"))yield return frame;  // ↳ Startet ohne frühere Phasen oder Käufe.
         decimal balance=V.F.Money;  // ↳ Erwartet bis zur ausdrücklichen Bestätigung dieselbe Kasse.
         foreach(var point in new[]{BrushPoint(-139,-24,50),BrushPoint(-30,-24,50),BrushPoint(71,47,50)}){  // ↳ Setzt die ersten Punkte westlich und nördlich des Kartenursprungs.
@@ -92,6 +100,11 @@ public partial class Main  // ↳ Verwendet die echte Kamera, Bauleiste und Welt
         KeyPress(Key.R);yield return 0;  // ↳ Dreht das Einzelstück um die gewählte Stelle.
         var upright=ArcPreview;  // ↳ Hält die tatsächlich angezeigte Lage für die Ladeprobe fest.
         Must(RoadOK&&upright?.Start==new Cell(1,1)&&upright.End==new Cell(1,2)&&upright.Ends==new PathEnds(new(61,1),new(61,1))&&V.F.Money==balance,"Zaun dreht am Klick ohne Kauf · "+RoadHint);  // ↳ Auch beim Drehen bleibt die ursprüngliche Klickmitte erhalten.
+        Hit("Vormerken");yield return 0;  // ↳ Auch die gerade Einzelstrecke muss eine gültige Vorlage ergeben.
+        Must(V.Phase(0) is {Valid:true}&&V.F.Money==balance,"Zaun ohne Buchung vormerken");  // ↳ Start und Ende sind keine Rasterfelder.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Nun stammt die Geometrie ausschließlich aus dem Speicherstand.
+        Hit("Bauen");yield return 0;Hit("Phase öffnen");yield return 0;  // ↳ Vorlage über den Bauplan aufrufen.
+        Must(Plan=="fence"&&ArcPreview==upright&&RoadOK&&V.F.Money==balance,"Gedrehte Zaunvorlage erhält beide Endpunkte");  // ↳ Erst die separate Bestätigung bucht Holz.
         Hit("Strecke bauen");yield return 0;  // ↳ Bestätigt genau einen Auftrag.
         var loaded=ValleyStore.Decode(ValleyStore.Encode(V));  // ↳ Rekonstruiert den gebauten Zaun aus dem Spielstand.
         Must(loaded.F.Money==balance-2&&loaded.S.Sites.Any(s=>s.Fence==upright),"Zaunelement nach Laden einmal bezahlt");  // ↳ Mehrere berührte Meter ergeben zusammen nur einen Preis.

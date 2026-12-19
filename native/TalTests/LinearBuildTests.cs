@@ -26,6 +26,7 @@ public static class LinearBuildTests  // ↳ Definiert die Klasse LinearBuildTes
 
     public static void Run()  // ↳ Definiert die Aktion Run
     {  // ↳ Beginn von Run
+        ExtendPath();  // ↳ Kontrolliert die gemeinsame Anschlusszelle einschließlich der gezeichneten Geometrie.
         FreeFence();  // ↳ Prüft die freie Linie und ihre tatsächliche Sperrwirkung.
         Crossings();  // ↳ Ruft Crossings auf
         Boundaries();  // ↳ Ruft Boundaries auf
@@ -34,6 +35,52 @@ public static class LinearBuildTests  // ↳ Definiert die Klasse LinearBuildTes
         LargeStroke();  // ↳ Ruft LargeStroke auf
         Console.WriteLine("OK Streckenbau · 276 Zellen, Kreuzungen, Budget, Flächenrecht, Zugänge, Schrittprüfung und einmalige Rücknahme");  // ↳ Gibt "OK Streckenbau · 276 Zellen,… aus
     }  // ↳ Ende von Run
+
+    static void ExtendPath(){  // ↳ Das erste Ende belegt erst zehn Zentimeter der zweiten Zelle.
+        static CircularWalk Straight(int a,int b){
+            var start=FinePoint.Split(a,50);var end=FinePoint.Split(b,50);  // ↳ Beide Richtungen in Weltzentimetern.
+            return new(start.Cell,end.Cell,0,1,false){Ends=new(start.Point,end.Point)};
+        }
+        Cell seam=new(1,0);
+        static void Filled(Valley farm,Cell cell,double left,double right){
+            var site=farm.S.Sites.Single(b=>b.Kind=="path"&&b.At==cell);
+            var vertices=site.Arc!.Layout().Tiles[cell].SelectMany(strip=>strip).Select(v=>v.At.X).ToArray();  // ↳ Das 3D-Modell verwendet genau diese geschnittenen Streifen.
+            Check(Math.Abs(vertices.Min()-left)<.00001&&Math.Abs(vertices.Max()-right)<.00001&&
+                Math.Abs(site.Area-(right-left))<.0001,"Lückenlose Anschlussfläche im Modell und Flächenbuch");
+        }
+        foreach(bool paved in new[]{false,true}){
+            var v=Valley.Create(17);decimal rate=paved?3:1;
+            var first=Straight(10,110);var extension=paved?Straight(310,110):Straight(110,310);  // ↳ Die Ziehrichtung ändert weder Preis noch Anschluss.
+            Ok(v.BuildLine("path",[],pavers:paved,arc:first));
+            v=Reload(v);Filled(v,seam,1,1.10);
+            var old=v.At(seam)!;int next=v.F.Next;var before=ValleyStore.Encode(v);
+            var quote=v.CheckLine("path",[],pavers:paved,arc:extension);Ok(quote);
+            Check(quote.Message.Contains("2 m²")&&quote.Message.Contains(Euro.Show(2*rate))&&before.SequenceEqual(ValleyStore.Encode(v)),"Vorschau zählt auch die fehlenden 90 Zentimeter");
+            Ok(v.BuildLine("path",[],pavers:paved,arc:extension));
+            var loaded=Reload(v);
+            foreach(var farm in new[]{v,loaded}){
+                Filled(farm,seam,1,2);Filled(farm,new(2,0),2,3);Filled(farm,new(3,0),3,3.10);
+                Check(farm.F.Next==next+2&&farm.At(seam)?.Id==old.Id&&farm.F.Money==32-3*rate&&farm.F.Log.Expense["Hofausbau"]==3*rate&&
+                    farm.S.Sites.Where(s=>s.Arc!=null).Sum(s=>s.Price)==3*rate,"Nur die zwei neuen Meter einmal abgerechnet");
+            }
+            var extended=ValleyStore.Encode(v);
+            Check(!v.BuildLine("path",[],pavers:paved,arc:extension).Ok&&extended.SequenceEqual(ValleyStore.Encode(v)),"Keine zweite Buchung durch Überzeichnen");
+            Ok(v.UndoLine());
+            Check(v.At(seam)==old&&v.F.Money==32-rate&&!v.CanUndoLine,"Rücknahme stellt das alte Wegende wieder her");
+            Filled(Reload(v),seam,1,1.10);
+            var shortLine=Straight(110,170);int unchanged=v.F.Next;
+            Ok(v.BuildLine("path",[],pavers:paved,arc:shortLine));
+            Filled(Reload(v),seam,1,1.70);
+            Check(v.F.Next==unchanged&&v.F.Money==32-1.6m*rate,"Verlängerung ohne neue Standortkennung");
+            Ok(v.UndoLine());Check(v.At(seam)==old&&v.F.Money==32-rate,"Kurze Verlängerung vollständig rücknehmbar");
+            var untouched=ValleyStore.Encode(v);
+            var shifted=Straight(111,310);
+            var gap=v.CheckLine("path",[],pavers:paved,arc:shifted);
+            Check(!gap.Ok&&gap.Message.Contains("Teilweise belegte Wegfläche")&&!v.BuildLine("path",[],pavers:paved,arc:shifted).Ok&&
+                !v.BuildLine("path",[],pavers:!paved,arc:extension).Ok&&untouched.SequenceEqual(ValleyStore.Encode(v)),"Lücke oder Belagwechsel vor jeder Zahlung abweisen");
+        }
+        Console.WriteLine("OK WEGANSCHLUSS · 10 cm Bestand und 90 cm Ergänzung · 2 m Kies für 2 €, Pflaster für 6 € · Laden, kurze Verlängerung und Rücknahme");
+    }  // ↳ Ende der Anschlussprobe
 
     static void FreeFence(){  // ↳ Die Zaunbreite darf keine zusätzlichen Meterfelder in Rechnung stellen.
         var v=Valley.Create(17);
