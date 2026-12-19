@@ -115,9 +115,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung waiting
         T(planInfo,662,674,753,17,Green);  // ↳ Ruft T auf
-        Hint(t.State.Reason+" "+t.Spec.Risk+".",662,703,757,Fade,15,20);  // ↳ Ruft Hint auf
+        string reason=t.Pick?.Block??t.Pick?.Reason??t.State.Reason;  // ↳ Erklärt beim Beetwechsel das ausgewählte Angebot statt des ersten Vorschlags
+        Hint(reason+" "+t.Spec.Risk+".",662,703,757,t.Pick?.Block==null?Fade:Rust,15,20);  // ↳ Hebt eine fehlende Voraussetzung auch vor dem Bestätigen hervor
         string? block=!policy.CanOrder?"Unter Bereiche den Modus und die Auftragsfreigabe prüfen.":  // ↳ Initialisiert block mit je nach !policy.CanOrder entweder "Unter Bereiche… oder StartsWork(t)&&!V…
-            StartsWork(t)&&!V.Policy("logistics").CanOrder?"Bloom Logistics erlaubt keine Aufträge.":null;  // ↳ Verknüpft die Teilausdrücke mit &&
+            StartsWork(t)&&!V.Policy("logistics").CanOrder?"Bloom Logistics erlaubt keine Aufträge.":t.Pick?.Block;  // ↳ Lässt die Auswahl zu und sperrt den Start einer nicht ausführbaren Behandlung
         ConfirmButton(662,752,430,49,ConfirmLabel(t),()=>ConfirmDecision(t),blocked:block,primary:true,advice:t.Spec.Cost);  // ↳ Ruft ConfirmButton auf
         Button(1113,752,315,49,"Freigabe prüfen",()=>{ClearPlanner();mindTab=0;mindQuery="";SelectModule(t.Spec.Module);});  // ↳ Bietet „Freigabe prüfen“ als Aktion an
     }  // ↳ Ende von DayWindow

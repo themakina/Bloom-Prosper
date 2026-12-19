@@ -32,7 +32,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             string tool=thirsty?"water":job?.Tool??"watch";  // ↳ Initialisiert tool mit je nach thirsty entweder "water" oder job?.Tool??"watch…
             string block=thirsty?(advice!.CanPour?"":advice.Block==""?"Derzeit nicht möglich.":advice.Block):job?.Block??"";  // ↳ Initialisiert block mit je nach thirsty entweder (advice!… oder job?.Block??""
             list.Add(new(bed.Id,bed.Crop,score,causes,record?.Stress??0,Nature.Damage>0?record?.Missing??0:0,tool,  // ↳ Ergänzt new(bed.Id,bed.Crop,score,causes… in list
-                PlantGuidance.Diagnosis(causes,record),block){StressKnown=record!=null});  // ↳ Ohne Pflanzenakte ist der Stresswert für die Auskunft unbekannt
+                job!=null?advice!.Next:PlantGuidance.Diagnosis(causes,record),block){StressKnown=record!=null});  // ↳ Verwendet die Einzelarbeit aus dem Pflanzenrat und lässt fehlenden Stress unbekannt
         }  // ↳ Ende von PlantCases
         return list;  // ↳ Liefert list
     }  // ↳ Ende von PlantCases
@@ -42,16 +42,17 @@ public sealed class PlantTriage:IBloomAdapter  // ↳ Definiert die Klasse Plant
 {  // ↳ Beginn von PlantTriage
     public const string Key="botany.triage";  // ↳ Initialisiert Key mit "botany.triage"
     public static string Name(string kind)=>kind switch{  // ↳ Name liefert den passenden Fall für kind
-        "water"=>"Gießen","harvest"=>"Ernten","nurse"=>"Befall behandeln","weed"=>"Jäten",_=>"Beobachten"};  // ↳ Für "water" gilt "Gießen"
+        "water"=>"Gießen","harvest"=>"Ernten","nurse"=>"Befall behandeln","weed"=>"Jäten","feed"=>"1 Portion Kompost",_=>"Beobachten"};  // ↳ Benennt den Materialbedarf der einzelnen Düngung
     public ActionSpec Spec {get;}=new(Key,"botany",Pulse.Condition,Authority.Dispatch,  // ↳ Definiert die Eigenschaft Spec vom Typ ActionSpec
-        "Eigene Beete mit Befund, freie Hände","Fußweg, Arbeitszeit und Wasser","Das Beet mit dem dringendsten Befund zuerst behandeln",  // ↳ Übergibt "Eigene Beete mit Befund, freie Hände"
+        "Eigene Beete mit Befund, freie Hände","Weg, Arbeitszeit und je nach Pflege Wasser oder Kompost","Das Beet mit dem dringendsten Befund zuerst behandeln",  // ↳ Unterscheidet den Aufwand der Pflegearbeiten
         "Mehrere Ursachen können sich überlagern, Narben bleiben","InspectPlant, ConsultBed und der dort angebotene Auftrag",  // ↳ Übergibt "Mehrere Ursachen können sich überlagern,…
         ["health","climate","resources","memory"],Priority:7){Own=true,  // ↳ Übergibt ["health","climate","resources","memory"]
         Brief="Du bist die Pflanzensprechstunde des Hofes. Wähle das Beet, das zuerst behandelt wird. Wäge Stress, Befall, drohenden Ernteverlust und die mögliche Behandlung ab. Ein Beet ohne Behandlung wird nur beobachtet."};  // ↳ Setzt Brief auf "Du bist die Pflanzensprechstunde des…
     static OptionNote Note(BedCase c)=>new("b"+c.Id,  // ↳ Note liefert eine neue Instanz mit ("b"+c.Id, $"{Valley.Content.Goods[c.Crop]…
         $"{Valley.Content.Goods[c.Crop].Name} Beet {c.Id} · {PlantGuidance.DamageNames(c.Causes)} · Stress "+  // ↳ Benennt die tatsächlich beobachteten Belastungen
         (c.StressKnown?c.Stress.ToString():"unbekannt")+  // ↳ Gibt bei fehlender Akte keine erfundene Null an Oberfläche oder Modell weiter
-        (c.Missing>0?$" · Ernte −{c.Missing}":"")+" · "+Name(c.Tool)+(c.Block==""?"":" · derzeit nicht möglich")){Kind=c.Tool};  // ↳ Ergänzt die Deklaration von Note
+        (c.Missing>0?$" · Ernte −{c.Missing}":"")+" · "+Name(c.Tool)+(c.Block==""?"":" · derzeit nicht möglich")){  // ↳ Markiert nicht ausführbare Arbeiten in der Liste
+            Kind=c.Tool,Reason=c.Finding,Block=c.Block==""?null:c.Block};  // ↳ Bewahrt Begründung und Sperre jedes einzelnen Beets beim Wechsel der Auswahl
     public Snapshot Read(Valley v,Intention i){  // ↳ Definiert Read mit Rückgabetyp Snapshot
         if(i.Actor!=0)return Snapshot.Refuse("Kein Zugriff auf die Pflanzensprechstunde.","Hofleitung erforderlich.");  // ↳ Liefert Snapshot.Refuse("Kein Zugriff auf die…, falls i.Actor!=0
         if(!v.Policy("health").CanRead)return Snapshot.Refuse("Pflanzengesundheit ist ausgeschaltet.","Unter Bloom Intelligence einschalten.");  // ↳ Liefert Snapshot.Refuse("Pflanzengesundheit ist…, falls !v.Policy("health").CanRead
@@ -60,11 +61,12 @@ public sealed class PlantTriage:IBloomAdapter  // ↳ Definiert die Klasse Plant
         var options=cases.Select(Note).ToList();  // ↳ Initialisiert options mit eine Liste aus cases.Select(Note)
         var w=v.S.Water;  // ↳ Initialisiert w mit v.S.Water
         string habit=v.HabitNote(Key,Name);  // ↳ Initialisiert habit mit v.HabitNote(Key,Name)
-        string facts=$"{cases.Count} Beete mit Befund · {v.PublicWeather} · Wasser {Measures.Show(w.Can+w.Well,Unit.Litre)} · {1440-v.F.Minutes:0} Min. bis Mitternacht"+  // ↳ Initialisiert facts mit $"{cases.Count} Beete mit Befund · {v…
+        string facts=$"{cases.Count} Beete mit Befund · {v.PublicWeather} · Wasser {Measures.Show(w.Can+w.Well,Unit.Litre)}"+  // ↳ Zeigt den gemeinsamen Wasservorrat
+            (cases.Any(c=>c.Tool=="feed")?$" · Kompost {v.F.Items["compost"]}":"")+$" · {1440-v.F.Minutes:0} Min. bis Mitternacht"+  // ↳ Bindet jedes Kompostangebot an denselben aktuellen Bestand
             (habit==""?"":" · "+habit);  // ↳ Ergänzt den Wert für facts
         string seal=facts+"/"+string.Join("|",cases);  // ↳ Initialisiert seal mit facts+"/"+string.Join("|",cases)
         // The most urgent bed that can be treated right now comes first.
-        var first=cases.FirstOrDefault(c=>c.Block=="")??cases[0];  // ↳ Initialisiert first mit cases.FirstOrDefault… oder ersatzweise cases[0]
+        var first=cases.FirstOrDefault(c=>c.Block==""&&c.Tool!="watch")??cases.FirstOrDefault(c=>c.Block=="")??cases[0];  // ↳ Zieht eine ausführbare Behandlung dem reinen Beobachten vor
         return new(facts,"",seal,options,"b"+first.Id,first.Finding,"Beet prüfen und Behandlung bestätigen."){GardenFacts=facts};  // ↳ Liefert eine neue Instanz mit (facts,"",seal,options,"b"+first.Id,first…
     }  // ↳ Ende von Read
     public Result Check(Valley v,Intention i,OptionNote o)=>i.Actor==0?Yes("Behandlung geprüft."):No("Hofleitung erforderlich.");  // ↳ Check liefert je nach i.Actor==0 entweder Yes("Behandlung… oder No("Hofleitung…

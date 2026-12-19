@@ -13,7 +13,7 @@ public static class PlantGuidance  // ↳ Definiert die Klasse PlantGuidance
         (Injury.WetRoots,"Staunässe","Bei voller Reserve nicht nachgießen. Für die nächste Aussaat durchlässigeren Boden wählen."),  // ↳ Ergänzt das Feld symptoms
         (Injury.Storm,"Sturmbelastung","Böen in Kronenhöhe haben Triebe umgelegt oder gebrochen. Hohe Kulturen hinter ein Hindernis setzen, das ihre Krone überragt."),  // ↳ Ergänzt das Feld symptoms
         (Injury.Wheel,"Radspur","Die Schubkarre über einen befestigten Weg führen."),  // ↳ Ergänzt das Feld symptoms
-        (Injury.Nutrition,"Nährstoffmangel","Kompost geben und eine Anbaupause einplanen."),  // ↳ Ergänzt das Feld symptoms
+        (Injury.Nutrition,"Nährstoffmangel","Prüfe im Pflanzenrat, ob Kompost möglich ist. Plane eine Anbaupause ein."),  // ↳ Verspricht weder eine zweite Gabe noch fehlende Vorräte
         (Injury.Mineral,"Mineralreiches Wasser","Regenwasser beimischen und die letzte Wassergabe vergleichen."),  // ↳ Ergänzt das Feld symptoms
         (Injury.Shade,"Lichtmangel","Einen sonnigeren Platz oder eine schattentolerante Sorte wählen."),  // ↳ Ergänzt das Feld symptoms
         (Injury.Wind,"Starker Wind","Der Dauerwind in Kronenhöhe zehrt an der Pflanze. Die Windkarte zeigt ruhigere Plätze hinter Zaun, Hecke oder Gebäude."),  // ↳ Ergänzt das Feld symptoms
@@ -72,10 +72,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         string consequence=history.Delayed?"Der letzte Wachstumstag ist ausgefallen.":"Neue Blätter können sich erholen. Narben bleiben.";  // ↳ Initialisiert consequence mit je nach history.Delayed entweder "Der letzte… oder "Neue Blätter…
         string title=Content.Goods[t.Crop].Name+" · "+symptoms+" am Beet "+t.Id;  // ↳ Initialisiert title mit Content.Goods[t.Crop].Name+" · "+symptoms…
         string cause=$"Stress {history.Stress} von 100. "+PlantGuidance.Diagnosis(a.Causes,history);  // ↳ Initialisiert cause mit $"Stress {history.Stress} von 100. "…
-        string action=care?"Unter „Pflanzen pflegen“ befallene Triebe entfernen. Die Arbeit kostet Zeit. Keine Kaufkosten.":  // ↳ Initialisiert action mit je nach care entweder "Unter „Pflanzen… oder "Vergleiche den…
+        var advice=ConsultBed(t.Id)!;  // ↳ Verwendet den aktuellen Auftrag und seine tatsächlichen Sperren auch bei mehreren Befunden
+        string action=advice.Missing>0?advice.CanPour?advice.Next:advice.Block:  // ↳ Vorrang für die Wasserhilfe vor der Blattpflege
+            advice.FollowUp is {Block.Length:>0} blocked?blocked.Block:  // ↳ Zeigt fehlende Mittel oder laufende Arbeit statt eines unerreichbaren Auftrags
+            advice.FollowUp!=null?advice.Next:  // ↳ Nennt dieselbe Einzelmaßnahme wie am Beet
             a.Causes.HasFlag(Injury.WetRoots)?"Nicht gießen. Lass die Erde abtrocknen und prüfe den Wasserabfluss.":  // ↳ Vermeidet bei nassen Wurzeln eine weitere Wassergabe
             "Vergleiche den Standort mit dem Pflanzenverlauf. Im Bestand siehst du jede Pflanze einzeln.";  // ↳ Ergänzt den Wert für action
         return new(AdviceGroup.Pflege,history.Stress>=80&&Nature.Damage>0?0:1,"nature",title,cause,  // ↳ Liefert eine neue Instanz mit (AdviceGroup.Pflege,history.Stress>…
-            consequence+note,action,PlantGuidance.Next(a.Causes),t.Id);  // ↳ Übergibt consequence+note
+            consequence+note,action,advice.FollowUp?.Tool=="feed"?"feed":PlantGuidance.Next(a.Causes),t.Id);  // ↳ Führt bei einer Kompostgabe direkt zur passenden Hilfe
     }  // ↳ Ende von PlantAdvice
 }  // ↳ Ende von Valley

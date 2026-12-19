@@ -483,12 +483,21 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Ui.AuditPremium();  // ↳ Ruft Ui.AuditPremium auf
         Hit("Liefervertrag schließen");yield return 0;  // ↳ Löst „Liefervertrag schließen“ im Test aus
         Must(V.Deal is {Done:0,K:"tomato"} deal&&deal.Price==terms.Price&&deal.Next==terms.First&&!Ui.HasAction("Liefervertrag schließen"),"Vertrag geschlossen");  // ↳ Prüft „Vertrag geschlossen“
+        Must(Ui.DealRows.Count==4&&Ui.DealRows[0].Balance==0&&Ui.DealRiskLine.Contains("Erste Lücke in Woche 2"),"Erste Lücke nach Annahme unverändert");  // ↳ Kontrolliert den Wechsel vom Angebot zum laufenden Vertrag.
         Ui.AuditPremium();  // ↳ Ruft Ui.AuditPremium auf
         Hit("Kaufanfragen");yield return 0;  // ↳ Löst „Kaufanfragen“ im Test aus
         Must(!Ui.DealView,"Zurück zu den Anfragen");  // ↳ Prüft „Zurück zu den Anfragen“
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Ruft LoadWorld auf
         Must(V.Deal is {Done:0,K:"tomato"} signed&&signed.Next==terms.First,"Vertrag nach Speichern und Laden");  // ↳ Prüft „Vertrag nach Speichern und Laden“
-        GD.Print("OK LIEFERVERTRAG IM SPIEL · Bedingungen und Machbarkeit im Dorfhandel, erste Lücke von Woche 1 auf 2 verschoben, Vertrag einmal geschlossen, Regelprüfung der Bedienflächen, Speichern und Laden");  // ↳ Gibt "OK LIEFERVERTRAG IM SPIEL ·… aus
+        for(int day=V.F.Day;day<=terms.First+Valley.DealEvery;day++)Must(V.Finish().Ok,"Abholung und Ausfall am jeweiligen Abend");  // ↳ Verbraucht den vorhandenen Vorrat und lässt den zweiten Termin ausfallen.
+        var remainingSave=ValleyStore.Encode(V);  // ↳ Sichert den Stand nach beiden Abholabenden vor dem erneuten Öffnen.
+        LoadWorld(ValleyStore.Decode(remainingSave));Open("village");yield return 0;  // ↳ Ruft den Dorfhandel mit dem geladenen Vertrag auf.
+        Hit("Liefervertrag");yield return 0;  // ↳ Wählt erneut die Wochenansicht statt der Kaufanfragen.
+        Must(V.Deal is {Done:1,Missed:1}&&Ui.DealRows.Count==2&&Ui.DealRows[0]==new DealWeek(3,terms.First+2*Valley.DealEvery,0,0,terms.Units)&&  // ↳ Die dritte Vertragswoche startet ohne Restschuld oder bereits verbrauchte Ware.
+            Ui.DealRows[1]==new DealWeek(4,terms.Last,0,0,2*terms.Units)&&Ui.DealRiskLine.Contains("Erste Lücke in Woche 3"),"Offene Wochen drei und vier nach Laden");  // ↳ Prüft die gezeichneten Werte und die erste noch gefährdete Frist.
+        Must(!Ui.HasAction("Liefervertrag schließen")&&remainingSave.SequenceEqual(ValleyStore.Encode(V)),"Vertragsansicht ohne erneute Zusage oder Buchung");  // ↳ Bestätigt die rein lesende Ansicht am gespeicherten Spielzustand.
+        Ui.AuditPremium();  // ↳ Prüft die aktiven Bedienflächen auch mit nur noch zwei Wochen.
+        GD.Print("OK LIEFERVERTRAG IM SPIEL · Bedingungen und Machbarkeit im Dorfhandel, erste Lücke von Woche 1 auf 2 verschoben, Vertrag einmal geschlossen, Regelprüfung der Bedienflächen, Speichern und Laden · offene Wochen 3 und 4, erste Lücke in Woche 3");  // ↳ Bestätigt den verbleibenden Wochenplan im geladenen Dorfhandel.
         LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
     }  // ↳ Ende von EnterpriseChecks
 }  // ↳ Ende von Main

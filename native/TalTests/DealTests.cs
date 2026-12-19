@@ -76,8 +76,37 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         Check(v.DealQuote(k).Weeks[0].Growing==0,"Reife nach der Frist zählt nicht vorzeitig");  // ↳ Schließt die vorgezogene Anrechnung aus.
         bed.Age++;  // ↳ Lässt die Ernte genau am ersten Abholtag reifen.
         var early=v.DealQuote(k).Weeks[0];  // ↳ Prüft die Trennung von erwarteter Reife und sicher eingelagerten Stücken.
+        var fresh=v.DealQuote(k);  // ↳ Nimmt die Prognose mit dem reifenden Beet als Vergleich.
+        Good(v.SignDeal(fresh));  // ↳ Verwendet die reguläre Annahme ohne Vorwegnahme der Ernte.
+        Check(v.RemainingDealWeeks()[0]==early,"Laufender Vertrag trennt Beet und Lager wie das Angebot");  // ↳ Prüft die Erntespalte auch nach der Zusage.
         Check(early.Stock==0&&early.Growing>0&&early.Growing==v.Game.HarvestUnits(bed),"Pünktliche Ernte bleibt eine Schätzung");  // ↳ Die Reifeschätzung verändert den Hausbestand nicht.
     }  // ↳ Ende der vier Wochenproben.
+
+    static void Remaining(){  // ↳ BP-066.06 prüft das offene Soll nach einer erfolgreichen und einer verpassten Lieferung.
+        const string k="jam";  // ↳ Die lange Haltbarkeit erlaubt die Verteilung eines Vorrats auf mehrere Wochen.
+        var v=Valley.Create(263);  // ↳ Verwendet einen eigenen Hof ohne frühere Verpflichtungen.
+        v.F.Money=200;  // ↳ Deckt die Strafe für den bewusst ausgelassenen zweiten Termin.
+        var q=v.DealQuote(k);  // ↳ Übernimmt die tatsächlich angebotene Wochenmenge und den ersten Abholtag.
+        Check(v.RemainingDealWeeks().Count==0,"Kein laufender Vertrag vor der Zusage");  // ↳ Angebote erzeugen keine offenen Verpflichtungen.
+        Stock(v,k,q.Units);  // ↳ Ein einziger Wochenvorrat reicht trotz langer Haltbarkeit nicht für zwei Abholungen.
+        q=v.DealQuote(k);  // ↳ Prüft die aktualisierte Deckung vor der verbindlichen Annahme.
+        Good(v.SignDeal(q));  // ↳ Schließt den Vertrag mit dem angezeigten Vorrat.
+        Check(v.RemainingDealWeeks().SequenceEqual(q.Weeks)&&q.FirstGap?.Week==2,"Gleiche Fristen vor und nach Zusage");  // ↳ Erkennt eine abweichende Zuordnung beim Abschluss.
+        Until(ref v,q.First+1);  // ↳ Liefert die gesamte vorhandene Menge am ersten Abend.
+        var open=v.RemainingDealWeeks();  // ↳ Berechnet die restlichen Abholungen aus dem geladenen Hof.
+        Check(open.Count==3&&open[0]==new DealWeek(2,q.First+Valley.DealEvery,0,0,q.Units)&&open[^1].Balance==-3*q.Units,"Gelieferte Menge und erledigtes Soll ausgebucht");  // ↳ Die zweite Vertragswoche beginnt wieder mit genau einer Wochenforderung.
+        Until(ref v,q.First+Valley.DealEvery+1);  // ↳ Schließt die zweite Woche ohne Vorrat ab.
+        Stock(v,k,q.Units);  // ↳ Stellt nur für die dritte Woche Ware bereit.
+        var snapshot=ValleyStore.Encode(v);  // ↳ Merkt den Hof mit je einer erfolgreichen und einer ausgefallenen Lieferung.
+        open=v.RemainingDealWeeks();  // ↳ Ein verpasster Termin darf das künftige Soll nicht erhöhen.
+        Check(open.Count==2&&open[0]==new DealWeek(3,q.First+2*Valley.DealEvery,q.Units,0,q.Units)&&  // ↳ Prüft die absolute Wochennummer und den offenen Einzelbedarf.
+            open[1]==new DealWeek(4,q.Last,q.Units,0,2*q.Units),"Nur Woche vier offen ohne Deckung");  // ↳ Die dritte Lieferung zählt trotz verbleibender Haltbarkeit nicht doppelt.
+        Check(snapshot.SequenceEqual(ValleyStore.Encode(v))&&ValleyStore.Decode(snapshot).RemainingDealWeeks().SequenceEqual(open),"Wochenanzeige ohne Buchung und nach Laden identisch");  // ↳ Vergleicht alle gespeicherten Werte und sämtliche Prognosefelder.
+        Until(ref v,q.Last);  // ↳ Verbraucht den zweiten Vorrat und erreicht den letzten Abholtag.
+        Check(v.RemainingDealWeeks().Single()==new DealWeek(4,q.Last,0,0,q.Units),"Letzte Woche bis zum Abholabend sichtbar");  // ↳ Der heutige Termin gehört bis zur tatsächlichen Abholung in die Liste.
+        Good(v.Finish());  // ↳ Schließt den letzten Abend regulär ab.
+        Check(v.RemainingDealWeeks().Count==0,"Nach Vertragsende keine alten Fristen");  // ↳ Eine beendete Vereinbarung hinterlässt keine Vorschau.
+    }  // ↳ Ende der Probe zur laufenden Vertragsübersicht.
 
     static void MidnightPickup(){  // ↳ BP-066.06 prüft die tatsächliche Abholung bei einem laufenden Imbiss am Tageswechsel.
         const string k="tomato";  // ↳ Tomaten eignen sich für den Eigenverbrauch und den Liefervertrag.
@@ -98,6 +127,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
             if(mode=="Ersatz")Supply(v,k,1,2);  // ↳ Erlaubt eine volle Lieferung ausschließlich aus besserer Güte.
             if(mode=="Abbruch")v.Cancel();  // ↳ Gibt die Portion vor dem vereinbarten Abholabend wieder frei.
             bool missed=mode=="fehlt",snack=mode!="Abbruch";  // ↳ Nur die erste Variante unterschreitet die Wochenmenge.
+            Check(v.RemainingDealWeeks()[0].Balance==(missed?-1:0),"Offene Woche schützt den Imbiss · "+mode);  // ↳ Vergleicht die angezeigte Deckung mit der nachfolgenden Abholung.
             int free=v.DealStock(k,1);  // ↳ Merkt den im laufenden Vertrag angezeigten Hausvorrat vor der Abholung.
             v.Advance(.05/Valley.ClockRate);  // ↳ Löst die reguläre Abholung vor der Prüfung fortlaufender Aufträge aus.
             v=Reload(v);  // ↳ Prüft die dauerhafte Entnahme oder Freigabe der Ware.
@@ -112,6 +142,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
 
     public static void Run(){  // ↳ Definiert die Aktion Run
         MidnightPickup();  // ↳ Vergleicht den freien Bestand mit der tatsächlich ausgelieferten Güte am Tageswechsel.
+        Remaining();  // ↳ Verfolgt offene Wochen vom Abschluss bis zum letzten Abholabend.
         Deadlines();  // ↳ Prüft die unverbindliche Vorschau vor den echten Zahlungen und Abholungen.
         const string k="tomato";  // ↳ Initialisiert k mit "tomato"
         var v=Valley.Create(263);v.F.Money=200;  // ↳ Initialisiert v mit Valley.Create(263)
@@ -178,6 +209,6 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
             v.F.World.Memory[^1].Contains("erfüllt"),"Bonus nach vier Lieferungen");  // ↳ Sucht "erfüllt" in v.F.World.Memory[^1]
         Console.WriteLine($"OK LIEFERVERTRAG · {again.Units} × Tomate je Woche für {Euro.Show(q.Price)} · Machbarkeit aus Lager und Beeten · Fristen 0, −10, −20, 0 · erste Lücke Woche 2 · überholte Deckung ohne Buchung abgewiesen · Güte, Verderb und konkurrierende Reservierungen · Mitternacht mit Imbiss, Ersatz und Abbruch · "+  // ↳ Bestätigt die Fristenprobe und den Schutz des Eigenverbrauchs am Abholabend.
             $"Abholung in niedrigster passender Güte · Strafe {Euro.Show(q.Penalty)} bei fehlender Lieferung · Bonus nach vier Lieferungen · "+  // ↳ Ergänzt die Argumente von Console.WriteLine
-            "Speichern, Laden und fünf gefälschte Stände");  // ↳ Ergänzt die Argumente von Console.WriteLine
+            "Speichern, Laden und fünf gefälschte Stände · Restplan nach Lieferung und Ausfall nur für Woche 3 und 4");  // ↳ Bestätigt die offenen Fristen auch nach dem Laden.
     }  // ↳ Ende von Run
 }  // ↳ Ende von DealTests
