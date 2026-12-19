@@ -12,6 +12,8 @@
 
 ## Wo weiterarbeiten?
 
+**Planung für Bau und Hofleben** · [Abgleich nach #118](docs/Entwicklung/Hofleben.md). 51 neue Teilanforderungen und 36 Präzisierungen. Die erste geplante Bauprobe endet beim unabhängigen Gestalten und Probesitzen. Die bisherigen Prioritäten bleiben maßgeblich. Das vorhandene Ultra+ erhält eigene Messziele.
+
 **Nutzen der Sortimentserweiterung** · [Spielcode 408a419f](https://github.com/themakina/Bloom-Prosper/commit/408a419f68e07376b36454ca99f0269cf3f4c8ec696f10bc303f94862715d742) · [Linux-Lauf](docs/Weitental2/Tests31/Sortimentsnutzen-Linux.txt) · [Plan und Abnahme](docs/Entwicklung/Sortiment.md). Sieben neue Werkzeuge sind einsetzbar. 58 Saatgutnamen führen zur Grundkultur, drei Messkarten zeigen Standortwerte. Für alle 339 neuen Karten ist ein Zweck verzeichnet. 302 offene Teilfunktionen aus 42 Hauptthemen behalten die Prioritäten ihrer Themen. Vor weiteren Freigaben die jeweilige Wirkung und ihre Grenzen im Spiel prüfen.
 
 **Sortiment und Tagesrückfragen** · [Spielcode f1c48b5f](https://github.com/themakina/Bloom-Prosper/commit/f1c48b5f51779fa46636fd6f669d22d4f7e96ca83893754eab213cb0ed957222) · [Linux-Lauf](docs/Weitental2/Tests31/Sortiment-Linux.txt) · [Abgleich der vier Händler](docs/Entwicklung/Kataloge.md#sortimentsabgleich). Die Gießbrause und die Baumsäge wirken nach Entladung. 333 weitere neue Karten dienen der Suche und Planung. Für zusätzliche Anbauprofile zuerst BP-035 und BP-036 mit Boden, Folgekultur, Vermarktung und Altständen prüfen. Die Tagesnachfrage und der Nachbarplan bleiben nach einem abgeschlossenen Modellfehler beim Laden erhalten. Die Windows-Abnahme der neuen Regalreihe und der Modellvergleich auf Zielhardware sind offen.

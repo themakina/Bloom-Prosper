@@ -4,6 +4,10 @@
 
 Die Abschnitte dokumentieren Entscheidungen im jeweiligen Entwicklungsstand. Frühere Ausbauschritte und Vorschläge dienen der Nachverfolgung. Den aktuellen Funktionsumfang zeigt das Register.
 
+## Das eigene Zuhause
+
+Der Garten bleibt auch ohne Besuche, Lebensziele oder Sprachmodell vollständig spielbar. Die [Planung für Bau und Hofleben](../Entwicklung/Hofleben.md) beginnt mit zwei unabhängig gestaltbaren Stühlen auf einer bestehenden Terrasse. Sie führt über selbst gezeichnete Räume und eine nachvollziehbare Wasserbilanz beim Baden zu freiwilligen gemeinsamen Aktivitäten. Die Einrichtung entscheidet über die tatsächliche Nutzung eines Raums. Ein privates Erlebnis ändert keine geschäftliche Preiszusage. Ältere Höfe behalten Eigentum, Kasse und laufende Aufträge.
+
 ## Nutzen neuer Gegenstände und Pflanzen
 
 Vor der Aufnahme ins Spiel braucht jede Ergänzung einen nachvollziehbaren Zweck und eine überprüfbare Folge. Dazu gehören Arbeitszeit, Verbrauch, verbleibende Fläche, Ertrag und Sicherheit ebenso wie Orientierung, Sichtschutz oder die Gestaltung eines Aufenthaltsorts. Eine neue Farbe oder Packungsgröße darf eine bestehende Funktion nutzen. Sie braucht keine erfundene Leistungssteigerung. Eine reine Auskunft muss zur Simulation passen und den Hof unverändert lassen.
