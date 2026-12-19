@@ -8,7 +8,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
     // Grenze und Tageslimit, die gesperrte doppelte Regel, die Meldung zur vollen Stunde in Hofpost und Verlauf,
     // Ruhen und Entfernen, der Stand nach dem Laden, Vorschlag und Bestätigung einer Wasserlieferung, der Wechsel
     // der Arbeitsweise, das Kostenlimit, die Vertretung bei Ausfall, die Saat auf der Einkaufsliste ohne Kauf, der Abbruch
-    // eines überholten Vorschlags, das volle Lager mit Verkauf und Einkochen und die Regeln für Bedienelemente in allen drei Reitern.
+    // eines überholten Vorschlags, das volle Lager mit Verkauf und Einkochen, angesagter Frost mit Vlies und die Regeln für
+    // Bedienelemente in allen drei Reitern.
     IEnumerable<int> RulesChecks(){  // ↳ Definiert RulesChecks mit Rückgabetyp IEnumerable<int>
         phase="Betriebsregeln";  // ↳ Setzt phase auf "Betriebsregeln"
         LoadWorld(Valley.Create(263));V.F.Money=400;Open("");yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
@@ -251,6 +252,69 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit($"Vorschlag cook {kitchen} ausführen");yield return 0;yield return 0;  // ↳ Ruft Hit auf
         Must(V.RuleOffers.All(o=>o.Action!="cook")&&V.RuleLog[^1].Act=="yes"&&V.Player.Jobs.Any(j=>j.Tool=="cook"),"Einkochen vorgemerkt");  // ↳ Prüft „Einkochen vorgemerkt“
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
-        GD.Print($"OK BETRIEBSREGELN IM HOFBUCH · anlegen mit Grenze und Tageslimit · doppelte Regel gesperrt · Meldung zur vollen Stunde in Hofpost und Verlauf · ruhen und entfernen · nach dem Laden gleich · Wasserlieferung vorgeschlagen und bestätigt · Arbeitsweise und Kostenlimit · Ausfall mit Vertretung vorgeschlagen und gebucht · fehlende Vertragsware gemeldet · Saat auf die Einkaufsliste vorgeschlagen und bestätigt, ohne Kauf · überholter Vorschlag nicht ausgeführt und entfallen · volles Lager schlägt Verkauf und Einkochen vor, Selbst gesperrt, verkauft zum genannten Preis · {regions} Bedienflächen geprüft");  // ↳ Gibt $"OK BETRIEBSREGELN IM HOFBUCH ·… aus
+
+        // Angesagter Frost: Vier Freilandbeete wie in der Frostprobe, ein Jahr mit Regen und Wolken, dann klarer Himmel im
+        // zweiten Frühling. Die Frostregel schlägt Vlies vor wie das Angebot der Wirkungskette oder legt es selbst bis zum Kostenlimit.
+        static Valley? Cold(){  // ↳ Definiert die lokale Funktion Cold
+            var v=Valley.Create(263);v.F.Money=400;  // ↳ Initialisiert v mit Valley.Create(263)
+            bool ok=true;  // ↳ Initialisiert ok mit true
+            void Work(Result r){ok&=r.Ok;for(int i=0;v.Busy&&i<4000;i++)v.Advance(.4);}  // ↳ Definiert die lokale Funktion Work
+            Work(v.Area("hoe",new(-8,0),new(-2,0)));  // ↳ Ruft Work auf
+            var beds=v.F.Tiles.Where(t=>v.By(t.Id)?.Kind=="bed").Take(4).Select(t=>t.Id).ToArray();  // ↳ Initialisiert beds mit ein Array aus v.F.Tiles.Where(t=>v.By(t.Id)?.Kind=="bed"…
+            while(v.F.Day<56){v.F.Forecast=v.F.Day%3==0?"rain":"cloud";ok&=v.Finish().Ok;}  // ↳ Wiederholt den Block, solange v.F.Day<56
+            v.F.Forecast="sun";ok&=v.Finish().Ok;  // ↳ Setzt v.F.Forecast auf "sun"
+            string[] crops=["tomato","zucchini","carrot","lettuce"];  // ↳ Initialisiert crops mit ["tomato","zucchini","carrot","lettuce"]
+            for(int i=0;i<beds.Length;i++){  // ↳ Wiederholt den Schritt, solange i<beds.Length
+                var at=v.By(beds[i])!.At;  // ↳ Initialisiert at mit v.By(beds[i])!.At
+                if(v.F.Find(beds[i])!.Weed)Work(v.Order("weed",at));  // ↳ Ruft Work mit v.Order("weed",at) auf, falls v.F.Find(beds[i])!.Weed
+                Work(v.Buy(crops[i]));Work(v.Order("sow",at,crops[i]));  // ↳ Ruft Work mit v.Buy(crops[i]) auf
+                if(!v.Game.Wet(v.F.Find(beds[i])!))Work(v.Order("water",at));  // ↳ Ruft Work mit v.Order("water",at) auf, falls !v.Game.Wet(v.F.Find(beds[i])!)
+            }  // ↳ Ende von Zählschleife
+            return ok&&beds.Length==4?v:null;  // ↳ Liefert je nach ok&&beds.Length==4 entweder v oder null
+        }  // ↳ Ende von Cold
+        var cold=Cold();  // ↳ Initialisiert cold mit Cold()
+        Must(cold!=null&&cold.F.Year==2&&cold.FrostTonight.Stage>=2&&cold.F.Tiles.Count(cold.FrostThreat)>=2,"Frost im zweiten Frühling");  // ↳ Prüft „Frost im zweiten Frühling“
+        var frosty=ValleyStore.Encode(cold!);  // ↳ Initialisiert frosty mit ValleyStore.Encode(cold!)
+        LoadWorld(ValleyStore.Decode(frosty));yield return 0;  // ↳ Ruft LoadWorld auf
+        Ui.OpenRules();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenRules auf
+        Hit("Regeln Neue Regel");yield return 0;  // ↳ Löst „Regeln Neue Regel“ im Test aus
+        Hit("Regel Frost");yield return 0;  // ↳ Löst „Regel Frost“ im Test aus
+        Must(Ui.HasAction("Regel Vorschlagen")&&Ui.HasAction("Regel Selbst"),"Frost mit Vorschlag und Selbst");  // ↳ Prüft „Frost mit Vorschlag und Selbst“
+        Hit("Regel Vorschlagen");yield return 0;  // ↳ Löst „Regel Vorschlagen“ im Test aus
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Hit("Regel anlegen");yield return 0;yield return 0;  // ↳ Löst „Regel anlegen“ im Test aus
+        Must(V.FarmRules[^1] is {Trigger:"frost",Limit:1,Mode:"ask",Budget:0},"Frostregel mit Vorschlag angelegt");  // ↳ Prüft „Frostregel mit Vorschlag angelegt“
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        for(int i=0;i<31&&V.RuleOffers.Count==0;i++)V.Advance(2/Valley.ClockRate);  // ↳ Wiederholt den Schritt, solange i<31&&V.RuleOffers.Count==0
+        var veil=V.RuleOffers.SingleOrDefault(o=>o.Action=="fleece");  // ↳ Initialisiert veil mit V.RuleOffers.SingleOrDefault(o=>o.Action=…
+        var quote=V.FleeceOffer(veil?.Units??1);  // ↳ Initialisiert quote mit V.FleeceOffer(veil?.Units??1)
+        Must(veil is {Site:0,Units:>=2}&&veil.Cost==quote.Cost&&quote.Ok,"Vlies vorgeschlagen wie in der Wirkungskette");  // ↳ Prüft „Vlies vorgeschlagen wie in der Wirkungskette“
+        decimal fleeceStart=V.F.Money;  // ↳ Initialisiert fleeceStart mit V.F.Money
+        Ui.OpenRules();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenRules auf
+        Must(Ui.HasAction("Vorschlag fleece 0 ausführen")&&Ui.HasAction("Vorschlag fleece 0 verwerfen"),"Vlies unter Vorschläge");  // ↳ Prüft „Vlies unter Vorschläge“
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Hit("Vorschlag fleece 0 ausführen");yield return 0;yield return 0;  // ↳ Löst „Vorschlag fleece 0 ausführen“ im Test aus
+        Must(V.RuleOffers.Count==0&&V.RuleLog[^1].Act=="yes"&&V.F.Money==fleeceStart-quote.Cost&&quote.Sites.All(V.Fleeced)&&V.FleecePaid==quote.Cost,"Vlies gelegt");  // ↳ Prüft „Vlies gelegt“
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+
+        // Selbst: Das Kostenlimit beginnt bei 15 €. Mit 5 € am Tag legt die Regel Vlies über das gefährdetste Beet.
+        LoadWorld(ValleyStore.Decode(frosty));yield return 0;  // ↳ Ruft LoadWorld auf
+        Ui.OpenRules();yield return 0;yield return 0;  // ↳ Ruft Ui.OpenRules auf
+        Hit("Regeln Neue Regel");yield return 0;  // ↳ Löst „Regeln Neue Regel“ im Test aus
+        Hit("Regel Frost");yield return 0;  // ↳ Löst „Regel Frost“ im Test aus
+        Hit("Regel Selbst");yield return 0;  // ↳ Löst „Regel Selbst“ im Test aus
+        Must(Ui.HasAction("Regel Kosten kleiner")&&Ui.HasAction("Regel Kosten größer"),"Kostenlimit für Vlies");  // ↳ Prüft „Kostenlimit für Vlies“
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Hit("Regel Kosten kleiner");yield return 0;  // ↳ Löst „Regel Kosten kleiner“ im Test aus
+        Hit("Regel Kosten kleiner");yield return 0;  // ↳ Löst „Regel Kosten kleiner“ im Test aus
+        Hit("Regel anlegen");yield return 0;yield return 0;  // ↳ Löst „Regel anlegen“ im Test aus
+        Must(V.FarmRules[^1] is {Trigger:"frost",Mode:"auto",Budget:5},"Frostregel selbst bis 5 €");  // ↳ Prüft „Frostregel selbst bis 5 €“
+        regions+=Ui.AuditPremium();  // ↳ Ergänzt regions um Ui.AuditPremium()
+        Open("");yield return 0;  // ↳ Ruft Open mit "" auf
+        decimal selfStart=V.F.Money;int coldest=V.FleeceOffer(1).Sites[0];  // ↳ Initialisiert selfStart mit V.F.Money
+        for(int i=0;i<31&&V.RuleLog.Count==0;i++)V.Advance(2/Valley.ClockRate);  // ↳ Wiederholt den Schritt, solange i<31&&V.RuleLog.Count==0
+        Must(V.RuleLog.Count>0&&V.RuleLog[^1] is {Act:"auto"} self&&self.Spent==FrostLedger.Fee&&V.F.Money==selfStart-FrostLedger.Fee&&V.Fleeced(coldest),  // ↳ Prüft V.RuleLog.Count>0&&V.RuleLog[^1]…
+            "Selbst Vlies über das gefährdetste Beet bis zum Kostenlimit");  // ↳ Übergibt "Selbst Vlies über das gefährdetste Beet…
+        GD.Print($"OK BETRIEBSREGELN IM HOFBUCH · anlegen mit Grenze und Tageslimit · doppelte Regel gesperrt · Meldung zur vollen Stunde in Hofpost und Verlauf · ruhen und entfernen · nach dem Laden gleich · Wasserlieferung vorgeschlagen und bestätigt · Arbeitsweise und Kostenlimit · Ausfall mit Vertretung vorgeschlagen und gebucht · fehlende Vertragsware gemeldet · Saat auf die Einkaufsliste vorgeschlagen und bestätigt, ohne Kauf · überholter Vorschlag nicht ausgeführt und entfallen · volles Lager schlägt Verkauf und Einkochen vor, Selbst gesperrt, verkauft zum genannten Preis · Vlies bei Frost vorgeschlagen und gelegt, selbst bis zum Kostenlimit · {regions} Bedienflächen geprüft");  // ↳ Gibt $"OK BETRIEBSREGELN IM HOFBUCH ·… aus
     }  // ↳ Ende von RulesChecks
 }  // ↳ Ende von Main
