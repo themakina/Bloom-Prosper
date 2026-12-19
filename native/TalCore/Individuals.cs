@@ -28,6 +28,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public Cell RootLocation(Tile t,int number)  // ↳ Definiert RootLocation mit Rückgabetyp Cell
     {  // ↳ Beginn von RootLocation
         var b=By(t.Id)!;  // ↳ Initialisiert b mit By(t.Id)!
+        if(History(t)?.Positions is {} positions&&positions.TryGetValue(number,out var at))  // ↳ Prüft die Bedingung (History(t)?.Positions is {}…
+            return new((int)Floor(b.X+at.East/100d),(int)Floor(b.Z+at.South/100d));  // ↳ Bezieht Licht, Wind und Bodentemperatur aus dem tatsächlich gewählten Wurzelfeld.
         var spacing=Planting.For(t);  // ↳ Initialisiert spacing mit Planting.For(t)
         if(b.Form is {} shape){  // ↳ Führt den Zweig aus, wenn b.Form is {} shape
             var root=shape.Roots(spacing.Plants)[number];  // ↳ Initialisiert root mit shape.Roots(spacing.Plants)[number]

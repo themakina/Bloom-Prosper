@@ -5,6 +5,16 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     int selectedShoot;  // ↳ Legt selectedShoot vom Typ int an
+    internal static string PodStatus(Tile bed){  // ↳ Definiert die Aktion PodStatus.
+        string stage=WorldView.PhaseOf(bed) switch{  // ↳ Ergänzt SpecimenPage um string stage=WorldView.PhaseOf(bed)…
+            0=>"Saat im Boden",  // ↳ Ergänzt SpecimenPage um 0=>"Saat im Boden",
+            1=>"Keimlinge",  // ↳ Ergänzt SpecimenPage um 1=>"Keimlinge",
+            2=>bed.Round>0?"Pflanzen treiben wieder aus":"Blätter wachsen",  // ↳ Ergänzt SpecimenPage um 2=>bed.Round>0?"Pflanzen treiben…
+            3=>"Blüten und junge Hülsen",  // ↳ Ergänzt SpecimenPage um 3=>"Blüten und junge Hülsen",
+            _=>"Hülsen erntereif"  // ↳ Ergänzt SpecimenPage um _=>"Hülsen erntereif"
+        };  // ↳ Ende von SpecimenPage
+        return $"{stage}   ·   Ernte {bed.Round+1} von {bed.Definition.Cycles}";  // ↳ Verknüpft die sichtbare Phase mit dem tatsächlich nächsten Erntedurchgang.
+    }  // ↳ Ende von SpecimenPage
     void SpecimenPage(Site place,Tile t)  // ↳ Definiert die Aktion SpecimenPage
     {  // ↳ Beginn von SpecimenPage
         var r=V.History(t);  // ↳ Initialisiert r mit V.History(t)
@@ -15,8 +25,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var p=V.RootLocation(t,selectedShoot);  // ↳ Initialisiert p mit V.RootLocation(t,selectedShoot)
         var m=V.Climate.At(p,t.Id,place.Kind=="glass");  // ↳ Initialisiert m mit V.Climate.At(p,t.Id,place.Kind=="glass")
         int gone=0;  // ↳ Initialisiert gone mit 0
-        T(Valley.Content.Goods[t.Crop].Name+"   /   Einzelpflanzen",671,192,770,24,Ink,false,true);  // ↳ Ruft T auf
-        T("Nummer und Wuchs in % des Normalwerts   ·   ! belastet    × abgestorben",671,228,783,17,Fade);  // ↳ Ruft T auf
+        T(Valley.Content.Goods[t.Crop].Name+"   /   Einzelpflanzen",671,192,382,22,Ink,false,true);  // ↳ Lässt neben dem Namen Platz für das Versetzen.
+        if(place is {Kind:"bed",Owner:0})Button(1063,171,192,39,"Versetzen",()=>OpenPlantPlace(t),size:17,control:"Pflanze versetzen",advice:"Wähle eine Nummer und verschiebe die Pflanze in diesem Beet.");  // ↳ Prüft die Bedingung (place is…
+        string legend=t.Crop is "bean" or "pea"?PodStatus(t)+"   ·   Wuchs %   ·   ! belastet   × tot":"Nummer und Wuchs in % des Normalwerts   ·   ! belastet    × abgestorben";  // ↳ Erklärt bei Hülsenfrüchten die zweite Ernte und behält die Zeichen für Pflanzenschäden.
+        T(legend,671,228,783,17,Fade);  // ↳ Zeigt Phase und Zeichenerklärung im Bestand über der Pflanzenauswahl.
         int across=n>42?7:layout.Across;  // ↳ Initialisiert across mit je nach n>42 entweder 7 oder layout.Across
         int width=Math.Min(168,788/across);  // ↳ Initialisiert width mit den kleineren Wert aus (168,788/across)
         int start=selectedShoot/42*42;  // ↳ Initialisiert start mit selectedShoot/42*42
