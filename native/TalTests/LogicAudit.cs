@@ -831,6 +831,57 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         return run.Findings;  // ↳ Das Prüfergebnis zusammentragen.
     }  // ↳ Ende der Materialprobe.
 
+    static List<string> CanCases(byte[] initial)  // ↳ Lässt Handarbeit und eine trockene Fläche auf eine bereits verwendete Kanne treffen.
+    {  // ↳ Beginn der Gießprobe.
+        var run = new Trial(263, 0) { Day = 1, Last = "Gießregel", V = ValleyStore.Decode(initial) };  // ↳ Verwendet die beiden trockenen Beete und die laufende Schicht.
+        var v = run.V;  // ↳ Beginnt mit einem eigenen Hofzustand.
+        int first = v.F.Tiles[0].Id, second = v.F.Tiles[1].Id;  // ↳ Trennt die Kanne vom jeweiligen Arbeitsziel.
+        var own = ValleyStore.Decode(initial);  // ↳ Erzeugt den eigenen Auftrag auf einem zweiten gültigen Stand.
+        if (!own.Order("water", own.By(first)!.At).Ok || !v.AssignStaff("tomke", "water", second).Ok)  // ↳ Ohne Konkurrenz sind beide Aufträge einzeln zulässig.
+            throw new InvalidOperationException("Gießprobe · Aufträge einzeln abgewiesen");  // ↳ Stellt die Vorbedingungen der Gegenprobe sicher.
+        var worker = v.Employee("tomke")!.Body;  // ↳ Wartet bis nach dem Füllen und dem Weg zum Beet.
+        for (int i = 0; i < 1200 && !(worker.Jobs.FirstOrDefault()?.Tool == "water" && worker.Work > 0); i++) v.Advance(.05 / Valley.ClockRate);  // ↳ Unterbricht direkt während der Arbeit.
+        if (worker.Work == 0 || worker.Jobs[0].Tool != "water" || !v.AddRule("dry", 50, 1, "auto").Ok || v.CheckRules() != 1 ||  // ↳ Die Regel zielt bei gleicher Trockenheit auf das erste Beet.
+            v.RuleOffers is not [{ Action: "water" } offer] || offer.Site != first || v.Busy)  // ↳ Ohne freie Kanne darf nur ein Vorschlag entstehen.
+            throw new InvalidOperationException("Gießprobe · Regelvorschlag fehlt");  // ↳ Kein Erfolg ohne echte Konkurrenz.
+        var before = ValleyStore.Encode(v);  // ↳ Sichert die begonnene Arbeit und den noch offenen Vorschlag.
+        run.V = v = ValleyStore.Decode(before);  // ↳ Setzt einen realen, unbeschädigten Spielstand fort.
+        var action = v.ActionsAt(first).Single(a => a.Key == "water");  // ↳ Fragt die Freigabe am Beet wie das Spiel ab.
+        var advice = v.ConsultBed(first);  // ↳ Prüft die Sperre auch im Pflanzenrat.
+        var hand = v.Perform(first, "water");  // ↳ Versucht, selbst auf dem noch freien Beet zu gießen.
+        var rule = v.ConfirmRuleOffer("water", first);  // ↳ Auch die manuelle Bestätigung darf keine zweite Kanne benutzen.
+        if (hand.Ok || rule.Ok || !hand.Message.Contains("Gießkanne") || !hand.Message.Contains(v.Employee("tomke")!.Name) ||  // ↳ Der Grund muss die zuständige Person nennen.
+            action.Ready || action.Reason != hand.Message || advice?.Block != hand.Message ||  // ↳ Die Vorschauen nennen denselben Grund wie der tatsächliche Versuch.
+            rule.Message != hand.Message || !before.SequenceEqual(ValleyStore.Encode(v))) run.Note("P0 Kanne trotz Dienst übernommen", "Hand oder Regel");  // ↳ Beide Ablehnungen erhalten den Vorschlag und die laufende Arbeit.
+        foreach (bool loading in new[] { false, true })  // ↳ Prüft die gleiche unmögliche Kombination beim Sichern und Laden.
+        {  // ↳ Beginn der Gegenprobe.
+            var bad = new Trial(263, 0) { V = ValleyStore.Decode(before) };  // ↳ Hält den ursprünglichen Hof unverändert.
+            bad.V.Player.Jobs.Add(own.Player.Jobs.Single());  // ↳ Kombiniert zwei einzeln zulässige Aufträge auf getrennten Beeten.
+            Reservations(bad);  // ↳ Die unabhängige Zählung muss die Doppelvergabe erkennen.
+            if (!bad.Findings.Any(f => f.StartsWith("P0 Gießkanne doppelt vergeben ·"))) run.Note("P0 Doppelbelegung übersehen", "Hand und Personal");  // ↳ Prüft den konkreten Fehler.
+            try  // ↳ Nur eine Ablehnung wegen der Kanne zählt.
+            {  // ↳ Beginn der Speicherprüfung.
+                if (loading) SnapshotRules.Validate(bad.V.S, loading: true); else ValleyStore.Encode(bad.V);  // ↳ Benutzt die beiden Zustandsprüfungen des Spiels.
+                run.Note("P0 Doppelte Gießkanne akzeptiert", loading ? "Laden" : "Speichern");  // ↳ Meldet jede unerlaubte Kombination einzeln.
+            }  // ↳ Ende der Speicherprüfung.
+            catch (InvalidDataException e) when (e.Message.Contains("Gießkanne")) { }  // ↳ Andere Schäden müssen sichtbar bleiben.
+        }  // ↳ Ende der Gegenprobe.
+        var water = v.S.Water;  // ↳ Die beim Brunnen gefüllte Kanne bleibt nach Abbruch am Hof.
+        var forecast = water.Preview(v.F.Find(first)!, null, null);  // ↳ Vergleicht den eigenen Auftrag mit einer einmaligen Wassergabe.
+        decimal total = water.Total;  // ↳ Die Schicht darf das Wasser vor Arbeitsende noch nicht verbraucht haben.
+        if (!v.StopStaff("tomke").Ok || !v.ActionsAt(first).Single(a => a.Key == "water").Ready ||  // ↳ Der Handgriff steht nach dem Stopp wieder bereit.
+            !v.ConfirmRuleOffer("water", first).Ok || v.ConfirmRuleOffer("water", first).Ok ||  // ↳ Erst nach dem Abbruch darf eine Bestätigung greifen.
+            v.QuoteStaff("enno", "water", second).Code != "can") run.Note("P0 Gießkanne nach Abbruch falsch vergeben", "Regel und Schicht");  // ↳ Diesmal sperrt der eigene Auftrag die andere Person.
+        run.V = v = FarmFixtures.Reload(v);  // ↳ Prüft nun den gültigen eigenen Auftrag ohne konkurrierende Schicht.
+        for (int i = 0; i < 1200 && v.Busy; i++) v.Advance(.05 / Valley.ClockRate);  // ↳ Wartet auf den vollständigen Abschluss.
+        Reservations(run);  // ↳ Kontrolliert die endgültige Freigabe.
+        if (v.Busy || v.CanUse != "frei" || v.RuleOffers.Count != 0 || v.S.Water.Total != total + forecast.Given ||  // ↳ Keine zweite Buchung durch wiederholte Bestätigung.
+            v.S.Water.Can != forecast.CanAfter || v.S.Water.Well != forecast.WellAfter || v.F.Find(first)!.Soil.ExactMoisture != forecast.After ||  // ↳ Prüft Entnahme, Vorrat und erreichte Feuchte.
+            v.F.Find(second)!.Soil.Moisture != 10 || !v.QuoteStaff("enno", "water", second).Ok) run.Note("P0 Gießbilanz nach Abbruch", "Schicht und Regel");  // ↳ Das zweite Beet bleibt trocken und steht wieder zur Verfügung.
+        if (run.Findings.Count == 0) Console.WriteLine("OK GIESSWECHSEL · Hand und Regel bei laufendem Gießdienst gesperrt, Doppelbelegung abgewiesen, nach Abbruch einmal gegossen");  // ↳ Kennzeichnet die vollständige Probe.
+        return run.Findings;  // ↳ Gibt Fehler an den gemeinsamen Prüflauf weiter.
+    }  // ↳ Ende der Gießprobe.
+
     static List<string> ReservationCases()  // ↳ Prüft konkurrierende Aufträge mit echten Befehlen und gezielt beschädigten Kopien.
     {  // ↳ Beginn der Gegenprobe.
         var run = new Trial(263, 0) { Day = 1, Last = "Vergabe" };  // ↳ Verwendet einen eigenen Hof für zwei Aushilfen.
@@ -871,6 +922,7 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         var initial = ValleyStore.Encode(start);  // ↳ Dienstbeginn vor der ersten Vergabe sichern.
         run.V = v = ValleyStore.Decode(initial);  // ↳ Ändert die Zuständigkeit nur auf einer Kopie.
         run.Findings.AddRange(TransferCases(initial));  // ↳ Die Übergabe vor und nach der Grenze für den ganzen Gießweg prüfen.
+        run.Findings.AddRange(CanCases(initial));  // ↳ Prüft Handarbeit und Regel während einer laufenden Gießschicht.
         run.Findings.AddRange(CompostCases(initial));  // ↳ Verteilte Flächen und gemeinsamen Materialbestand prüfen.
         run.Findings.AddRange(PlannedReturn());  // ↳ Das planmäßige Schichtende separat vom Heimschicken testen.
         run.Findings.AddRange(ReturnCases(initial));  // ↳ Zwei getrennte Abläufe starten mit denselben drei Beeten und zwei bezahlten Schichten.

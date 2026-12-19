@@ -71,8 +71,18 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.F.Money==cash&&V.S.Intelligence?.Pending?.Actor==who,"Keine vorzeitige Buchung");  // ↳ Prüft „Keine vorzeitige Buchung“
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();  // ↳ Ruft LoadWorld auf
         Must(V.F.Money==cash+3.50m&&V.S.People[who].Wallet==wallet-3.50m&&V.Experience(who)?.Sales==1,"Preis, Zahlung, Erinnerung");  // ↳ Prüft „Preis, Zahlung, Erinnerung“
+        var refusal=V.Brain.Prepare(new(NeighbourBid.Key,who,stall,"apple",1,1,199m))!;  // ↳ Derselbe Haushalt bietet weniger als den ausdrücklich gewählten Wunschpreis.
+        Must(refusal.Available&&V.Brain.Decline(refusal).Ok,"Eigene Absage ohne Übergabe");  // ↳ Eine echte Ablehnung statt einer unverbindlichen Vorschau merken.
+        var receiptSave=ValleyStore.Encode(V);LoadWorld(ValleyStore.Decode(receiptSave));yield return 0;  // ↳ Nach dem Laden die damaligen Beträge ohne neue Preiswahl anzeigen.
         Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Gespräche");yield return 0;  // ↳ Ruft Open mit "options" auf
-        Choose("memory.actor",who-2);yield return 0;Hit("Gespräche vergessen");yield return 0;Hit("Endgültig vergessen");yield return 0;  // ↳ Ruft Choose auf
+        Choose("memory.actor",who-2);yield return 0;controls+=Ui.AuditPremium();  // ↳ Prüft die Bedienflächen nach der Haushaltswahl.
+        var recent=V.Experience(who)!.Recent;var paid=Hud.MemoryReceipt(recent[1]);var declined=Hud.MemoryReceipt(recent[0]);  // ↳ Die spätere Absage steht zuerst.
+        Must(paid.Price.Contains("Wunsch 3,50 €")&&paid.Price.Contains("Gebot 3,50 €")&&paid.Result.Contains("Bezahlt")&&  // ↳ Unterscheidet Wunsch, gebotenen Stückpreis und Zahlung.
+            paid.Result.EndsWith("Erlös 3,50 €")&&declined.Price.Contains("Wunsch 199,00 €")&&declined.Price.Contains("Gebot "+Bloom.Euro.Show(refusal.Pick!.Unit))&&  // ↳ Der nicht angenommene Betrag bleibt als Gebot sichtbar.
+            declined.Result.EndsWith("Erlös 0,00 €")&&declined.Result.Contains("Von dir abgelehnt")&&receiptSave.SequenceEqual(ValleyStore.Encode(V)),  // ↳ Lesen verändert weder Gedächtnis noch Kasse.
+            "Preisvergleich mit eigener Absage ohne fiktiven Erlös");  // ↳ Belegt die tatsächliche Abfolge beider Verhandlungen.
+        GD.Print("OK GEBOTSRÜCKBLICK · Wunsch und Gebot je Stück, Gesamtgebot, 3,50 € bezahlt, eigene Absage ohne Erlös, nach Laden ohne Änderung");  // ↳ Kennzeichnet die Preisprobe.
+        Hit("Gespräche vergessen");yield return 0;Hit("Endgültig vergessen");yield return 0;  // ↳ Entfernt beide gespeicherten Gesprächsbelege.
         Must(V.Experience(who)==null&&V.F.Money==cash+3.50m,"Vergessen ohne Rückbuchung");  // ↳ Prüft „Vergessen ohne Rückbuchung“
         Hit("Tagesplanung");yield return 0;Hit("Dorfleben planen");yield return 0;  // ↳ Löst „Tagesplanung“ im Test aus
         Hit("Tagesplan übernehmen");yield return 0;Must(V.DayPlan!=null,"Dorfleben aktiviert");  // ↳ Löst „Tagesplan übernehmen“ im Test aus

@@ -723,3 +723,9 @@ frist133|TalCore/DeviceBenchmark.cs|TalTests/DeviceBenchmarkTests.cs|Bedarfkern|
 fristui133|Tal/DeviceWindow.cs|Tal/MindDeskChecks.cs|Bedarfspiel|OK DIENSTFRIST ·|MindDeskChecks
 median133|Core/Measures.cs|TalTests/DeviceBenchmarkTests.cs|Bedarfkern|OK MESSMEDIAN ·|Run
 saat133|Tal/SeedShopping.cs|Tal/ShopChecks.cs|Bedarfspiel|OK SAATUMWEG 3D ·|OccupiedSeedChecks
+kanne134|TalCore/SnapshotRules.cs|TalTests/LogicAudit.cs|Schirmkern|OK GIESSWECHSEL ·|CanCases
+gebot134|TalCore/Activity.cs|TalTests/IntelligenceTests.cs|Schirmkern|OK GEBOTSABBRUCH ·|ChangedBid
+erloes134|Tal/DeviceWindow.cs|Tal/MindChecks.cs|Schirmspiel|OK GEBOTSRÜCKBLICK ·|MindChecks
+widerruf134|TalCore/FieldAdvisor.cs|TalTests/GardenAdviceTests.cs|Schirmkern|OK GARTENWIDERRUF ·|WithdrawGarden
+schirm134|TalCore/ChairFinish.cs|TalTests/ChairFinishTests.cs|Schirmkern|OK SCHIRMFARBE ·|ParasolFinish
+schirmui134|Tal/ChairFinishView.cs|Tal/ChairChecks.cs|Schirmspiel|OK SCHIRMFARBE 3D ·|ParasolChecks

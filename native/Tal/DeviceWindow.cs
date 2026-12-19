@@ -102,6 +102,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         amendsText=result.Message;  // ↳ Setzt amendsText auf result.Message
         App.Act(result);  // ↳ Ruft App.Act mit result auf
     }  // ↳ Ende von SettleAmends
+    internal static (string Price,string Result) MemoryReceipt(Exchange e){  // ↳ Vergleicht ausschließlich die Preise des abgeschlossenen Gesprächs.
+        string wish=e.Requested>0?$"Wunsch {Euro.Show(e.Requested)}":"Kein Preiswunsch";  // ↳ Null steht für eine freie Anfrage und keinen kostenlosen Verkauf.
+        string outcome=e.Outcome switch{  // ↳ Nur die Übergabe führt zu einer Einnahme.
+            ConversationEnd.Delivered=>"Bezahlt",ConversationEnd.Cancelled=>"Abgebrochen",  // ↳ Ein abgebrochener Weg ist keine eigene Absage.
+            ConversationEnd.Declined=>"Von dir abgelehnt",_=>"Unterwegs"};  // ↳ Eine noch offene Zusage ist kein Erlös.
+        return ($"Je Stück   ·   {wish}   ·   Gebot {Euro.Show(e.Unit)}   ·   Gesamtgebot {Euro.Show(e.Total)}",  // ↳ Zeigt das tatsächlich ausgewählte Gebot unabhängig von heutigen Preisen.
+            $"{outcome}   ·   Erlös {Euro.Show(e.Outcome==ConversationEnd.Delivered?e.Total:0)}");  // ↳ Trennt den gebotenen Stückpreis vom gesamten Zahlungseingang.
+    }  // ↳ Ende des Preisvergleichs.
     void MemoryWindow(){  // ↳ Definiert die Aktion MemoryWindow
         T("Haushalt auswählen",158,294,420,24,Ink,false,true);  // ↳ Zeichnet den Text „Haushalt auswählen“
         Choice("memory.actor",158,349,385,S.People.Skip(2).Take(4).Select(x=>x.Name).ToArray(),relative-2,  // ↳ Ruft Choice auf
@@ -136,12 +144,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(S.Intelligence?.Pending is {} pending&&pending.Actor==relative)T($"Unterwegs   ·   {Euro.Show(pending.Total)}",1032,318,374,17,Ochre,false,false,true);  // ↳ Ruft T auf, falls S.Intelligence?.Pending is {}…
         if(m==null){T("Noch kein abgeschlossenes Gespräch.",620,405,758,19,Sub);return;}  // ↳ Führt den Zweig aus, wenn m==null
         if(m.Recent.Count<=6)historyPage=0;  // ↳ Setzt historyPage auf 0, falls m.Recent.Count<=6
-        int y=391;  // ↳ Initialisiert y mit 391
-        foreach(var e in m.Recent.Skip(historyPage*6).Take(6)){  // ↳ Verarbeitet jedes e aus m.Recent.Skip(historyPage*6).Take(6)
-            T($"Tag {e.Day}   ·   {e.Count} × {Product(e.Item)}",620,y,365,18,Milk);  // ↳ Ruft T auf
-            T(e.Outcome switch{ConversationEnd.Delivered=>"Bezahlt",ConversationEnd.Cancelled=>"Abgebrochen",_=>"Abgelehnt"},1000,y,219,17,Sub);  // ↳ Ruft T auf
-            T(Euro.Show(e.Total),1221,y,179,20,Milk,false,true,true);y+=54;  // ↳ Ruft T auf
-        }  // ↳ Ende von Schleife über m.Recent.Skip(historyPage*6)…
+        int y=358;  // ↳ Je zwei Zeilen für sechs Gespräche zwischen Titel und Seitenwechsel.
+        foreach(var e in m.Recent.Skip(historyPage*6).Take(6)){  // ↳ Die bisherige Reihenfolge bleibt auch nach dem Laden erhalten.
+            var receipt=MemoryReceipt(e);  // ↳ Nutzt den Gesprächsbeleg dieses Haushalts.
+            T($"Tag {e.Day}   ·   {e.Count} × {Product(e.Item)}   ·   {Valley.Content.Quality[e.Grade]}",620,y,411,17,Milk);  // ↳ Macht Warengüte und Menge vergleichbar.
+            T(receipt.Result,1036,y,370,16,e.Outcome==ConversationEnd.Delivered?Ochre:Milk,false,false,true);  // ↳ Hält Ablehnung und Abbruch vom Umsatz getrennt.
+            T(receipt.Price,620,y+25,786,16,Sub);y+=62;  // ↳ Zeigt Wunsch und gewähltes Gebot in derselben Einheit.
+        }  // ↳ Ende der Gesprächsliste.
         if(m.Recent.Count>6)Button(623,731,775,44,historyPage==0?"Ältere Gespräche":"Neuere Gespräche",()=>historyPage=1-historyPage,dark:true);  // ↳ Ruft Button auf, falls m.Recent.Count>6
     }  // ↳ Ende von MemoryWindow
 }  // ↳ Ende von Hud

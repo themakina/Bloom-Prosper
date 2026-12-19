@@ -44,7 +44,7 @@ search("N-004");assert.equal(count(),1);assert.match(fields.list.text,/3D-Welt/)
 fields.symbols.onclick();search("FuelQuote");assert.equal(count(),1);assert.match(fields.list.text,/BP-076/);  // ↳ Ruft fields.symbols.onclick auf.
 fields.clear.onclick();set("kind","C#");assert.match(fields.counter.text,/935 von/);  // ↳ Ruft fields.clear.onclick auf.
 fields.old.onclick();set("kind","Verbot");assert.match(fields.counter.text,/94 von/);  // ↳ Ruft fields.old.onclick auf.
-fields.clear.onclick();set("valid","Ersetzt");assert.match(fields.counter.text,/27 von/);  // ↳ Ruft fields.clear.onclick auf.
+fields.clear.onclick();set("valid","Ersetzt");assert.match(fields.counter.text,/29 von/);  // ↳ Zählt die 27 bisherigen Ersetzungen und die beiden abgelösten Changelog-Vorgaben.
 fields.clear.onclick();search("G08-0233");assert.equal(count(),1);assert.match(fields.list.text,/BP-038/);  // ↳ Ruft fields.clear.onclick auf.
 fields.main.onclick();search("BP-031");assert.equal(count(),1);assert.match(fields.list.text,/Planting.cs/);  // ↳ Ruft fields.main.onclick auf.
 const data=JSON.parse(fields.data.textContent);  // ↳ Setzt data auf JSON.parse(fields.data.textContent…

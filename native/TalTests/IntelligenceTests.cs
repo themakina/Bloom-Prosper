@@ -21,7 +21,24 @@ internal static class IntelligenceTests  // ↳ Definiert die Klasse Intelligenc
         try{ValleyStore.Encode(v);}catch(InvalidDataException){return;}  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
         throw new Exception("Beschädigte Erinnerung akzeptiert");  // ↳ Lehnt die Eingabe mit Exception ab
     }  // ↳ Ende von Reject
+    static void ChangedBid(){  // ↳ Eine abgewiesene Preisänderung darf keine Gesprächszusage festhalten.
+        foreach(bool cancel in new[]{false,true}){  // ↳ Prüft die Rückgabe am Stand und den Abbruch vor dem Beladen.
+            var (v,ask)=Context();var ticket=v.Brain.Prepare(ask)!;  // ↳ Nutzt das klassische Gebot und dessen tatsächliche Preisgrenze.
+            Require(v.Brain.Commit(ticket,ticket.Selected).Ok,"Verhandlung für die Rückgabe");  // ↳ Bindet genau eine Zusage an die Ware.
+            v=Reload(v);var pending=v.S.Intelligence!.Pending!;  // ↳ Die ursprüngliche Entscheidung bleibt auch nach dem Laden maßgeblich.
+            var jobs=v.Player.Jobs;var buyer=v.S.People[ask.Actor];  // ↳ Die Preisänderung betrifft beide Aufträge.
+            decimal cash=v.F.Money,wallet=buyer.Wallet,lower=pending.Unit-.01m;  // ↳ Ein Cent weniger liegt weiterhin innerhalb des Budgets.
+            jobs[^1]=jobs[^1] with{UnitPrice=lower};buyer.Jobs[0]=buyer.Jobs[0] with{UnitPrice=lower};  // ↳ Der gespeicherte Gesprächspreis bleibt unverändert.
+            Reject(v);if(cancel)v.Cancel();Drain(v);  // ↳ Speichern abweisen und die Ware regulär freigeben.
+            Require(v.S.Intelligence.Pending==null&&v.Experience(ask.Actor) is {Interrupted:1,Sales:0,Refusals:0,Paid:0} memory&&  // ↳ Nur der Abbruch gehört ins Gedächtnis.
+                memory.Recent.Single()==(pending with{Outcome=ConversationEnd.Cancelled}),"Ursprüngliches Gebot nicht als Abbruch abgeschlossen");  // ↳ Der niedrigere Betrag darf nicht übernommen werden.
+            v=Reload(v);Require(v.F.Money==cash&&v.S.People[ask.Actor].Wallet==wallet&&v.AvailableStock(ask.Item,ask.Grade)==3&&  // ↳ Nach dem Abbruch ist der Hof wieder speicherbar.
+                v.Brain.Prepare(ask) is {Available:true},"Erneute Verhandlung nach Rückgabe ohne Zahlung");  // ↳ Ein neues Preisgespräch ist wieder möglich.
+        }  // ↳ Beide Abbruchwege geben die ursprüngliche Zusage frei.
+        Console.WriteLine("OK GEBOTSABBRUCH · geänderter Stückpreis nach Laden, Rückgabe und Abbruch ohne Zahlung, ursprüngliches Gebot und neues Gespräch");  // ↳ Kennzeichnet die Preisbindungsprobe.
+    }  // ↳ Ende der Probe zur Gesprächszusage.
     public static void Run(){  // ↳ Definiert die Aktion Run
+        ChangedBid();  // ↳ Prüft den Fehlerweg vor der regulären Zahlung.
         var (v,a)=Context();  // ↳ Setzt var (v,a) auf Context()
         var before=ValleyStore.Encode(v);  // ↳ Initialisiert before mit ValleyStore.Encode(v)
         var first=v.Brain.Prepare(a)!;  // ↳ Initialisiert first mit v.Brain.Prepare(a)!

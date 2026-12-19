@@ -22,6 +22,73 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
         }  // ↳ Schließt den Modellvergleich ab.
         Must(layers==1&&changes>90&&(seat?low>.42f&&high<.48f:low<.03f&&high>.85f),"Nur gewählte Oberfläche · "+layers+" / "+changes+" / "+low+" / "+high);  // ↳ Die Sitzlatten reichen niemals bis zur Lehne.
     }  // ↳ Beendet die unabhängige Geometrieprobe.
+    void CheckParasolMesh(Mesh original,Mesh painted,bool cloth){  // ↳ Misst die geänderten Dreiecke am echten Modell unabhängig von der Preisberechnung.
+        Must(original!=painted&&original.GetSurfaceCount()==painted.GetSurfaceCount(),"Eigene Schirmvorschau");  // ↳ Die Materialgruppen selbst bleiben gleich.
+        int layers=0,triangles=0;double area=0;  // ↳ Ermittelt die tatsächlich gefärbte Fläche beider Materialien getrennt.
+        for(int i=0;i<original.GetSurfaceCount();i++){  // ↳ Kontrolliert auch Stühle, Tisch und Blumenkübel.
+            Must(original.SurfaceGetMaterial(i)==painted.SurfaceGetMaterial(i),"Schirmmaterial erhalten");  // ↳ Andere Texturen würden das Muster verfälschen.
+            using var a=original.SurfaceGetArrays(i);using var b=painted.SurfaceGetArrays(i);  // ↳ Vergleicht beide Zustände derselben Terrasse.
+            var points=a[(int)Mesh.ArrayType.Vertex].AsVector3Array();var ids=a[(int)Mesh.ArrayType.Index].AsInt32Array();  // ↳ Benutzt die echten Modellkoordinaten.
+            Must(points.SequenceEqual(b[(int)Mesh.ArrayType.Vertex].AsVector3Array())&&ids.SequenceEqual(b[(int)Mesh.ArrayType.Index].AsInt32Array()),"Schirmform erhalten");  // ↳ Nur die Farbe darf sich ändern.
+            Must(a[(int)Mesh.ArrayType.TexUV].AsVector2Array().SequenceEqual(b[(int)Mesh.ArrayType.TexUV].AsVector2Array()),"Gewebe und Maserung erhalten");  // ↳ Die Lage der Materialstruktur bleibt gleich.
+            var before=a[(int)Mesh.ArrayType.Color].AsColorArray();var after=b[(int)Mesh.ArrayType.Color].AsColorArray();  // ↳ Unterschiedliche Farbtöne betreffen nur einen Teil.
+            if(before.SequenceEqual(after))continue;  // ↳ Zählt keine unveränderten Gruppen.
+            layers++;  // ↳ Genau eine Materialgruppe erhält andere Grundtöne.
+            for(int j=0;j<ids.Length;j+=3){  // ↳ Prüft die drei Ecken jedes betroffenen Dreiecks.
+                int u=ids[j],v=ids[j+1],w=ids[j+2];  // ↳ Liest die tatsächliche Dreiecksfolge.
+                if(before[u]==after[u]&&before[v]==after[v]&&before[w]==after[w])continue;  // ↳ Helle Kontrastbahnen und Beschläge bleiben unberührt.
+                var mid=(points[u]+points[v]+points[w])/3-Architecture.TerraceTable;  // ↳ Bestimmt die Lage zum Mittelpunkt des Schirms.
+                int strip=(int)Mathf.Floor(Mathf.PosMod(Mathf.Atan2(mid.Z,mid.X),Mathf.Tau)*10/Mathf.Tau);  // ↳ Jede zweite Stoffbahn hat den hellen Kontrastton.
+                Must(cloth?mid.Y>1.86f&&strip%2==0:mid.Y>=.089f&&mid.Y<=2.421f&&new Vector2(mid.X,mid.Z).Length()<.025f,"Farbe außerhalb des gewählten Schirmteils");  // ↳ Erkennt auch Änderungen an Sitzlatten oder Streben.
+                area+=(points[v]-points[u]).Cross(points[w]-points[u]).Length()*.5;triangles++;  // ↳ Zählt die Stofffläche einseitig und den Mast rundum.
+            }  // ↳ Ende der Dreiecksprobe.
+        }  // ↳ Ende des Materialvergleichs.
+        Must(layers==1&&triangles==(cloth?180:64)&&Math.Round(area,2)==(cloth?2.80:.32),$"Schirmfläche · {layers} Gruppen, {triangles} Dreiecke, {area} m²");  // ↳ Vergleicht mit den angebotenen Teilflächen.
+    }  // ↳ Ende der Modellprobe.
+    IEnumerable<int> ParasolChecks(int id){  // ↳ Die vorhandene Terrasse ist bereits schräg versetzt und trägt bezahlte Stuhlfarben.
+        var cash=V.F.Money;var before=V.By(id)!.ChairColours;int stock=V.Stock;  // ↳ Hält den Zustand vor dem ersten Schirmauftrag fest.
+        var original=World.ChairMesh(id);var other=World.ChairMesh(id+3);int targets=0;  // ↳ Vergleicht den gleich gebauten Nachbartisch derselben Stoffvariante.
+        void Visible(bool cloth){  // ↳ Prüft die Kamera an der gedrehten Terrasse und die freie Sicht neben der Farbwahl.
+            World.Camera(V,0,true);var site=V.By(id)!;  // ↳ Stellt den aktuellen Blick ohne Übergangszeit her.
+            var centre=World.OnGround(WorldView.Locate(site)+Architecture.TerraceTable.Rotated(Vector3.Up,-Mathf.DegToRad(site.Degrees)));  // ↳ Bezieht die Drehung des versetzten Tischs ein.
+            var point=centre+Vector3.Up*(cloth?2.38f:1.38f);var pixel=World.Eye.UnprojectPosition(point);  // ↳ Zeigt oben die Stoffmitte und unten den Holzschaft.
+            Must(GetViewport().GetVisibleRect().HasPoint(pixel)&&!Ui.Covered(pixel),"Schirmziel verdeckt · "+pixel);  // ↳ Kein Bedienelement darf auf dem Ziel liegen.
+            Must(cloth?World.Eye.Position.Y>point.Y:World.Eye.Position.Y<centre.Y+1.9f,"Kamerahöhe am Schirm");  // ↳ Verhindert den Blick durch das Schirmdach auf den Mast.
+        }  // ↳ Ende der Zielprüfung.
+        Inspect(id,false);yield return 0;Hit("Stühle gestalten");yield return 0;Hit("Schirm");yield return 0;  // ↳ Öffnet die zusätzliche Wahl bei einem bereits eingerichteten Hof.
+        Must(!Ui.HasAction("Schirm beauftragen"),"Unveränderter Schirm kostenlos");  // ↳ Ohne Farbwechsel ist kein Auftrag möglich.
+        Hit("Lasur mischen");yield return 0;  // ↳ Prüft die freie Mischung an den tatsächlichen Stoffbahnen.
+        Ui.Widget<HSlider>("lasur.rot").Value=52;Ui.Widget<SpinBox>("lasur.gruen.number").Value=109;Ui.Widget<HSlider>("lasur.blau").Value=170;  // ↳ Mischt genau den in der Fachprobe verwendeten Ton.
+        yield return 0;yield return 0;Visible(true);targets+=Ui.AuditFaces();CheckParasolMesh(original,World.ChairMesh(id),true);  // ↳ Kontrolliert alle gefärbten Bahnen und den Volant.
+        KeyPress(Key.F1);yield return 0;Must(Ui.Explaining&&Ui.GuideTopic=="stuhl","Schirmhilfe");KeyPress(Key.Escape);yield return 0;  // ↳ Die gemeinsame Anleitung öffnet sich ohne Zahlung.
+        Hit("Lasur aufnehmen");yield return 0;Hit("Schirm Mast");yield return 0;  // ↳ Die Pipette enthält eine Stofffarbe.
+        Must(!Ui.HasAction("Lasur übertragen")&&!Ui.HasAction("Schirm beauftragen"),"Stofffarbe nicht auf Mast übertragen");  // ↳ Schützt unterschiedliche Teile vor Übertragung.
+        Hit("Stuhl 2");yield return 0;Must(!Ui.HasAction("Lasur übertragen"),"Stofffarbe nicht auf den Sitz übertragen");  // ↳ Auch die andere Art am selben Tisch bleibt unabhängig.
+        Hit("Schirm");yield return 0;Hit("Lasur übertragen");yield return 0;Hit("Lasur abbrechen");yield return 0;  // ↳ Verwirft die übertragene Mischung erneut.
+        Must(V.By(id)!.ChairColours==before&&V.F.Money==cash&&World.ChairMesh(id+3)==other&&Paused,"Abbruch ohne Schirmzahlung");  // ↳ Pause, Bestand und Nachbar bleiben unverändert.
+        Hit("Stühle gestalten");yield return 0;Hit("Schirm");yield return 0;Hit("Lasur zuletzt");yield return 0;  // ↳ Kein Eintrag ohne Auftrag.
+        Must(!Ui.HasAction("Farbton #346DAA")&&!Ui.HasAction("Lasur übertragen"),"Leere Stoffliste und Pipette nach Abbruch");  // ↳ Der Entwurf zählt nicht als bezahlte Farbe.
+        Hit("Lasur Farbfelder");yield return 0;Hit("Lasur Fjord");yield return 0;Hit("Schirm beauftragen");yield return 0;yield return 0;  // ↳ Bezahlt nur die Stoffbahnen.
+        var fabric=World.ChairMesh(id);CheckParasolMesh(original,fabric,true);  // ↳ Vergleicht das bezahlte Modell mit demselben Tisch vor der Änderung.
+        Must(V.By(id)!.ChairColours==(before with{Cloth=0x3c7183})&&V.F.Money==cash-3.78m,"Stoff am gewählten Tisch bezahlt");  // ↳ Prüft auch die bereits vorhandenen Sitzfarben.
+        Hit("Stühle gestalten");yield return 0;Hit("Schirm");yield return 0;Hit("Lasur zuletzt");yield return 0;  // ↳ Ruft die bezahlte Stofffarbe auf.
+        Must(Ui.HasAction("Farbton #3C7183"),"Stoff im Farbverlauf");Hit("Schirm Mast");yield return 0;  // ↳ Wechselt vom Tuch auf den Schaft.
+        Must(!Ui.HasAction("Farbton #3C7183"),"Eigene Liste am Mast");Hit("Lasur Farbfelder");yield return 0;Hit("Lasur Kreide");yield return 0;yield return 0;  // ↳ Wählt eine andere Holzlasur.
+        Visible(false);targets+=Ui.AuditFaces();CheckParasolMesh(fabric,World.ChairMesh(id),false);  // ↳ Zeigt den Mast unter den bezahlten Bahnen.
+        Hit("Schirm beauftragen");yield return 0;yield return 0;  // ↳ Die Lasur wird getrennt bezahlt.
+        var both=before with{Cloth=0x3c7183,Pole=0xe6dac4};  // ↳ Beide Stuhlfarben bleiben bestehen.
+        Must(V.By(id)!.ChairColours==both&&V.F.Money==cash-4.21m&&V.Stock==stock&&World.ChairMesh(id+3)==other&&Paused,"Einzelauftrag ohne Neubuchung oder Lagerbewegung");  // ↳ Beide Käufe gehören nur zur gewählten Terrasse.
+        var paid=World.ChairMesh(id);Inspect(id+3,false);yield return 0;Hit("Stühle gestalten");yield return 0;Hit("Schirm");yield return 0;  // ↳ Wählt die andere Terrasse ausdrücklich aus.
+        Hit("Lasur zuletzt");yield return 0;Hit("Farbton #3C7183");yield return 0;yield return 0;  // ↳ Verwendet die zuletzt bezahlte Stofffarbe nur zur Ansicht.
+        CheckParasolMesh(other,World.ChairMesh(id+3),true);Must(World.ChairMesh(id)==paid,"Keine Übertragung zum ersten Schirm");  // ↳ Die erste Instanz bleibt vollständig unverändert.
+        KeyPress(Key.Escape);yield return 0;Must(World.ChairMesh(id+3)==other&&V.By(id+3)!.Chairs==null&&V.F.Money==cash-4.21m,"Zweite Vorschau kostenlos verworfen");  // ↳ Stellt den ursprünglichen Schirm am zweiten Tisch wieder her.
+        Inspect(id,false);yield return 0;  // ↳ Kehrt zum bereits bezahlten Schirm zurück.
+        Hit("Stühle gestalten");yield return 0;Hit("Schirm");yield return 0;Hit("Lasur Original");yield return 0;  // ↳ Ein unbestätigter Rückauftrag bleibt Vorschau.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Paused=true;yield return 0;yield return 0;  // ↳ Lädt während der Vorschau mit den beiden bezahlten Farben.
+        Must(V.By(id)!.ChairColours==both&&V.By(id+3)!.Chairs==null&&V.F.Money==cash-4.21m,"Schirmfarben nach Laden");  // ↳ Die unbestätigte Rückkehr zur Ausgangsfarbe entfällt.
+        CheckParasolMesh(fabric,World.ChairMesh(id),false);  // ↳ Die geladenen Farben stimmen auch am sichtbaren Modell.
+        GD.Print($"OK SCHIRMFARBE 3D · {GetWindow().Size} · {targets} Ziele · Stoff, Volant, Holzschaft, Kamera, Pipette, Abbruch, Einzelzahlung und Laden");  // ↳ Separater Nachweis im gemeinsamen Terrassenlauf.
+    }  // ↳ Ende der Bedienprobe.
     IEnumerable<int> ChairChecks(){  // ↳ Verbindet Farbauswahl, Übertragung, Abbruch und Laden.
         phase="Stühle";var saved=Desk;Desk=new(){HudSize=100,Size=113,Text=120,Still=true,Contrast=true,CompactNav=true,ColourAssist=true};  // ↳ Nutzt die Vergrößerung der Hausprobe.
         try{  // ↳ Stellt die persönlichen Anzeigeeinstellungen auch nach einem Fehler wieder her.
@@ -47,6 +114,7 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
             Hit("Lasur abbrechen");yield return 0;Must(Seat().Chairs==null&&V.F.Money==cash&&World.ChairMesh(id)==original,"Abbruch des übertragenen Entwurfs");  // ↳ Verwirft beide vorläufigen Sitzfarben.
             Hit("Stühle gestalten");yield return 0;Must(!Ui.HasAction("Lasur übertragen"),"Pipette nach Abbruch leer");  // ↳ Ein neuer Auftrag beginnt ohne frühere Übernahme.
             Must(Ui.HasAction("Lasur zuletzt"),"Verlauf auch vor der ersten Zahlung erreichbar");  // ↳ Öffnet die Erklärung für eine noch leere Farbliste.
+            Must(Ui.HasAction("Schirm"),"Schirm im Gestaltungsfenster nicht erreichbar");  // ↳ Prüft die Auswahl am eigenen Terrassentisch.
             Hit("Lasur zuletzt");yield return 0;targets+=Ui.AuditFaces();  // ↳ Prüft die noch leere Auswahl mit großer Schrift.
             Must(!Ui.HasAction("Farbton #346DAA"),"Abgebrochene Mischung fehlt im Verlauf");  // ↳ Das Übertragen allein zählt nicht als Zahlung.
             Hit("Lasur Farbfelder");yield return 0;  // ↳ Der normale Weg zu den festen Farben bleibt offen.
@@ -82,6 +150,7 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
             Must(!Ui.HasAction("Farbton #C48639")&&V.S.Finish==null,"Keine Sitzfarben im Wandverlauf");  // ↳ Auch Holz und Holz bleiben getrennt.
             Hit("Lasur abbrechen");yield return 0;  // ↳ Gibt die Ansicht an den Inspektor zurück.
             GD.Print("OK FARBVERLAUF STUHL · vier Töne, Reihenfolge, Wiederwahl, Materialgrenze, Pause und Einzelpreis");  // ↳ Meldet die abgeschlossene Bedienprobe.
+            foreach(int frame in ParasolChecks(id))yield return frame;  // ↳ Prüft den Schirm auf dem bereits gedrehten und gestrichenen Terrassentisch.
             var found=Ui.FaceIssues.Except(issues).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Untersucht Beschriftungen und Bedienflächen.
             GD.Print($"OK STUHLFARBEN 3D · {GetWindow().Size} · {targets} Ziele · zwei Tische, getrennte Teile, Pipette, Abbruch, 2,17 €, Modellwechsel und 22° nach Laden");  // ↳ Kennzeichnet den erfolgreich geprüften Ablauf.
         }finally{Desk=saved;Paused=false;}  // ↳ Gibt die Anzeige und die Simulation an den nächsten Lauf zurück.

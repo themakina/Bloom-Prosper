@@ -3,31 +3,41 @@ using System.Text.Json.Serialization;  // ↳ Lässt unberührte Terrassen im bi
 using static Bloom.Result;  // ↳ Gibt sichere Ablehnungen an die Vorschau zurück.
 namespace Tal;  // ↳ Bindet die Farben an das bestehende Hofmodell.
 
-public enum ChairPart { Sitzfläche, Gestell }  // ↳ Die Rückenlehne und Beschläge bleiben im Original.
+public enum ChairPart { Sitzfläche, Gestell, Stoff, Mast }  // ↳ Die beiden Stühle und der Schirm teilen sich die Farbwahl der Terrasse.
 public sealed record ChairFinish(int SeatOne=0xb78454,int FrameOne=0x304947,int SeatTwo=0xb78454,int FrameTwo=0x304947){  // ↳ Die Nummerierung folgt dem Aufbau am Tisch, auch nach Drehungen.
     public static readonly ChairFinish Original=new();  // ↳ Die ursprünglichen Brett- und Metallfarben gelten auch bei alten Höfen.
+    public const int Parasol=0,OriginalPole=0x805438;  // ↳ Der Schirm hat keine Stuhlnummer. Sein Holzton entspricht dem bisherigen Mast.
+    public static int OriginalCloth(int id)=>(id%3) switch{0=>0x32786f,1=>0xa45639,_=>0x4e647e};  // ↳ Dieselben drei Stoffvarianten wie beim Bau der Terrasse.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? Cloth {get;init;}  // ↳ Alte Spielstände brauchen keinen Stoffeintrag.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? Pole {get;init;}  // ↳ Auch schwarzes Holz ist von der Ausgangsfarbe unterscheidbar.
     static bool Valid(int value)=>value is >=0 and <=0xffffff;  // ↳ Nur deckende RGB-Werte sind erlaubt.
-    internal bool Saved=>this!=Original&&Valid(SeatOne)&&Valid(FrameOne)&&Valid(SeatTwo)&&Valid(FrameTwo);  // ↳ Die Ausgangsfarben brauchen keinen eigenen Eintrag.
-    public int Sample(int number,ChairPart part)=>(number,part) switch{  // ↳ Liest den Grundton ohne Schatten oder Holzmaserung.
+    internal bool Saved(int id)=>this!=Original&&Valid(SeatOne)&&Valid(FrameOne)&&Valid(SeatTwo)&&Valid(FrameTwo)&&  // ↳ Erhält die Prüfung beider Stühle.
+        (Cloth is not {} c||Valid(c)&&c!=OriginalCloth(id))&&(Pole is not {} p||Valid(p)&&p!=OriginalPole);  // ↳ Speichert nur echte Farbänderungen des jeweiligen Schirms.
+    public int Sample(int number,ChairPart part,int site)=>(number,part) switch{  // ↳ Liest den ursprünglichen Stoffton aus der Kennung der Terrasse.
+        (Parasol,ChairPart.Stoff)=>Cloth??OriginalCloth(site),(Parasol,ChairPart.Mast)=>Pole??OriginalPole,  // ↳ Ein unbehandeltes Teil behält seinen eigenen Farbton.
         (1,ChairPart.Sitzfläche)=>SeatOne,(1,ChairPart.Gestell)=>FrameOne,  // ↳ Der erste Stuhl ist zugleich der bisherige Pausenplatz.
         (2,ChairPart.Sitzfläche)=>SeatTwo,(2,ChairPart.Gestell)=>FrameTwo,  // ↳ Der zweite steht gegenüber.
         _=>throw new ArgumentOutOfRangeException(nameof(number))  // ↳ Verhindert ein Ausweichen auf eine andere Oberfläche.
     };  // ↳ Beendet die Auswahl.
-    internal ChairFinish Change(int number,ChairPart part,int rgb)=>(number,part) switch{  // ↳ Ändert nur das ausdrücklich gewählte Teil.
+    internal ChairFinish Change(int number,ChairPart part,int rgb,int site)=>(number,part) switch{  // ↳ Ändert nur das ausdrücklich gewählte Teil.
+        (Parasol,ChairPart.Stoff)=>this with{Cloth=rgb==OriginalCloth(site)?null:rgb},  // ↳ Bei Wiederherstellung verschwindet nur der Stoffeintrag.
+        (Parasol,ChairPart.Mast)=>this with{Pole=rgb==OriginalPole?null:rgb},  // ↳ Beschläge und Streben werden nicht mitgestrichen.
         (1,ChairPart.Sitzfläche)=>this with{SeatOne=rgb},(1,ChairPart.Gestell)=>this with{FrameOne=rgb},  // ↳ Erhält die beiden Farben des zweiten Stuhls.
         (2,ChairPart.Sitzfläche)=>this with{SeatTwo=rgb},(2,ChairPart.Gestell)=>this with{FrameTwo=rgb},  // ↳ Erhält die beiden Farben des ersten Stuhls.
         _=>throw new ArgumentOutOfRangeException(nameof(number))  // ↳ Unbekannte Flächen können keinen Auftrag erhalten.
     };  // ↳ Schließt die unverbindliche Änderung ab.
 }  // ↳ Die Farben bleiben von der Kamera unabhängig.
 
-public sealed partial record Site{  // ↳ Die Instanz trägt beide Stühle mit sich.
+public sealed partial record Site{  // ↳ Die Instanz trägt die Farben beider Stühle und des Schirms.
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public ChairFinish? Chairs {get;init;}  // ↳ Alte Höfe und neue Terrassen bleiben ohne Zusatzfeld.
     [JsonIgnore] public ChairFinish ChairColours=>Chairs??ChairFinish.Original;  // ↳ Stellt die ursprüngliche Einrichtung ohne Nachrüstung bereit.
 }  // ↳ Die Gestaltung verändert weder Baupreis noch Grundriss.
 
 public sealed record ChairOffer(Site Before,int Number,ChairPart Part,int Rgb,decimal Area,int Ml,decimal Price,string Reason){  // ↳ Bindet die Freigabe an den bisherigen Stand genau einer Terrasse.
+    public string Target=>Number==ChairFinish.Parasol?"Schirm":$"Stuhl {Number}";  // ↳ Dieselbe Zielangabe in Vorschau, Hilfe und Zahlungsbestätigung.
+    public string Material=>Part switch{ChairPart.Stoff=>"Textilfarbe",ChairPart.Gestell=>"Lack",_=>"Lasur"};  // ↳ Der Mast besteht wie die Sitzlatten aus Holz.
     public bool Ready=>Reason=="";  // ↳ Nur vollständig geprüfte Aufträge sind bezahlbar.
-    public ChairFinish Preview=>Area>0?Before.ChairColours.Change(Number,Part,Rgb):Before.ChairColours;  // ↳ Auch bei Geldmangel bleibt der Farbvergleich möglich.
+    public ChairFinish Preview=>Area>0?Before.ChairColours.Change(Number,Part,Rgb,Before.Id):Before.ChairColours;  // ↳ Auch bei Geldmangel bleibt der Farbvergleich möglich.
 }  // ↳ Die Vorschau reserviert kein Geld.
 
 public sealed partial class Valley{  // ↳ Nutzt dieselbe Kasse wie die Hauslasur.
@@ -37,16 +47,21 @@ public sealed partial class Valley{  // ↳ Nutzt dieselbe Kasse wie die Hauslas
         double side=Tube(.421,.354,.014,.013)+Tube(.421,.355,.014,.014)+Tube(.464,.102,.014,.013)+Tube(0,.360,.015,.014);  // ↳ Zwei Beine, Lehnenträger und Sitzträger auf einer Seite.
         return Euro.Round(Decimals.From(2*side+Tube(0,.380,.010,.010)));  // ↳ Die Querstrebe zwischen den beiden Seiten zählt einmal.
     }  // ↳ Rundet erst die Gesamtfläche.
-    public ChairOffer QuoteChair(Site seat,int number,ChairPart part,int rgb){  // ↳ Nur der gegenwärtige eigene Tisch ist ein zulässiges Ziel.
+    public ChairOffer QuoteChair(Site seat,int number,ChairPart part,int rgb){  // ↳ Nur die gegenwärtige eigene Terrasse ist ein zulässiges Ziel.
         ChairOffer Stop(string reason)=>new(seat,number,part,rgb,0,0,0,reason);  // ↳ Sperrt unzulässige Vorschläge ohne Betrag.
         if(seat is not {Kind:"terrace",Owner:0}||By(seat.Id)!=seat)return Stop("Wähle die eigene Gartenterrasse erneut.");  // ↳ Sperrt abgeräumte, versetzte und fremde Objekte.
-        if(number is <1 or >2||!Enum.IsDefined(part)||rgb is <0 or >0xffffff)return Stop("Wähle Stuhl, Teil und Farbe erneut.");  // ↳ Prüft auch direkt übermittelte Aufträge.
-        bool wood=part==ChairPart.Sitzfläche;  // ↳ Holz erhält Lasur und Metall Lack.
-        // Je sieben Latten von 474 × 56 × 22 mm mit allen sechs Seiten vor der Kantenrundung.
-        decimal area=wood?Euro.Round(7*2*(.474m*.056m+.474m*.022m+.056m*.022m)):ChairFrameArea;  // ↳ Rundet die bearbeitete Fläche auf Hundertstel Quadratmeter.
-        if(seat.ChairColours.Sample(number,part)==rgb)return new(seat,number,part,rgb,area,0,0,"Dieser Farbton ist bereits aufgetragen.");  // ↳ Keine zweite Zahlung für denselben Anstrich.
-        int ml=(int)decimal.Ceiling(area*12.5m)*10;  // ↳ Wie am Haus reichen 125 ml für einen Quadratmeter, hier in Schritten zu 10 ml.
-        decimal price=Euro.Round(area*.85m+ml*(wood?.004m:.008m));  // ↳ Je Quadratmeter 85 Cent Arbeit zuzüglich 4 Euro je Liter Lasur oder 8 Euro je Liter Lack.
+        if(rgb is <0 or >0xffffff)return Stop("Wähle die Farbe erneut.");  // ↳ Auch unmittelbar übermittelte Farbwerte müssen gültig sein.
+        decimal area=(number,part) switch{  // ↳ Schirmflächen lassen sich weder an einem Stuhl noch mit fremder Nummer bestellen.
+            (1 or 2,ChairPart.Sitzfläche)=>Euro.Round(7*2*(.474m*.056m+.474m*.022m+.056m*.022m)),  // ↳ Die sieben Sitzlatten behalten ihre bisherigen Maße.
+            (1 or 2,ChairPart.Gestell)=>ChairFrameArea,  // ↳ Unveränderter Lackbedarf des Gestells.
+            (ChairFinish.Parasol,ChairPart.Stoff)=>2.80m,  // ↳ Fünf farbige Bahnen samt Volant, einseitig aus 180 Dreiecken am Modell gemessen.
+            (ChairFinish.Parasol,ChairPart.Mast)=>.32m,  // ↳ Verjüngter Holzmast von 2,33 m mit Radien von 24 und 20 mm, ohne Beschläge.
+            _=>0  // ↳ Eine fremde Zuordnung hat keine bezahlbare Fläche.
+        };  // ↳ Die Bedienprobe gleicht die Flächen mit den tatsächlich gefärbten Dreiecken ab.
+        if(area==0)return Stop("Wähle das Teil an der Terrasse erneut.");  // ↳ Kein Ersatzteil bei einer unzulässigen Auswahl.
+        if(seat.ChairColours.Sample(number,part,seat.Id)==rgb)return new(seat,number,part,rgb,area,0,0,"Dieser Farbton ist bereits aufgetragen.");  // ↳ Verhindert Doppelzahlungen.
+        int ml=(int)decimal.Ceiling(area*12.5m)*10;  // ↳ 125 ml pro Quadratmeter, auf volle 10 ml aufgerundet.
+        decimal price=Euro.Round(area*.85m+ml*(part==ChairPart.Gestell ? .008m : .004m));  // ↳ Arbeit 85 Cent je Quadratmeter, Lasur und Textilfarbe 4 € je Liter, Lack 8 €.
         string reason=Busy?"Schließe zuerst laufende Arbeiten ab.":F.Money<price?$"Es fehlen {Euro.Show(price-F.Money)}.":  // ↳ Prüft laufende Arbeit und Kasse unmittelbar vor der Freigabe.
             !Euro.Valid(F.Log.Cost+price)?"Buchungsgrenze erreicht.":"";  // ↳ Beachtet die Grenze der bestehenden Tagesabrechnung.
         return new(seat,number,part,rgb,area,ml,price,reason);  // ↳ Zeigt Menge und Endpreis auch bei gesperrtem Auftrag.
@@ -56,9 +71,9 @@ public sealed partial class Valley{  // ↳ Nutzt dieselbe Kasse wie die Hauslas
         if(!q.Ready)return No(q.Reason);  // ↳ Auch ein wiederholter Auftrag scheitert vor der Buchung.
         if(q!=offer)return No("Prüfe den Anstrich erneut.");  // ↳ Weist veränderte Preise oder Mengen zurück.
         var next=q.Preview;  // ↳ Übernimmt genau die sichtbare Farbe.
-        Pay("Instandhaltung",q.Price,q.Part==ChairPart.Sitzfläche?"lasur":"lack",site:q.Before.Id);  // ↳ Der Dienst enthält das Material ohne Lagerbewegung.
+        Pay("Instandhaltung",q.Price,q.Part switch{ChairPart.Gestell=>"lack",ChairPart.Stoff=>"textilfarbe",_=>"lasur"},site:q.Before.Id);  // ↳ Der Dienst enthält das Material ohne Lagerbewegung.
         S.Sites[S.Sites.IndexOf(q.Before)]=q.Before with{Chairs=next==ChairFinish.Original?null:next};  // ↳ Erhält Kennung, Ausrichtung, Zugänge und Vase.
         Revision++;  // ↳ Informiert die Ansicht über den bezahlten Farbwechsel.
-        return Yes($"Stuhl {q.Number} · {q.Part} #{q.Rgb:X6} · −{Euro.Show(q.Price)}");  // ↳ Bestätigt den tatsächlich abgerechneten Teil.
+        return Yes($"{q.Target} · {q.Part} #{q.Rgb:X6} · −{Euro.Show(q.Price)}");  // ↳ Bestätigt den tatsächlich abgerechneten Teil.
     }  // ↳ Schließt die Einzelzahlung ab.
 }  // ↳ Keine zusätzliche Pflege oder Auswirkung auf die Pause.

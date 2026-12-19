@@ -939,9 +939,11 @@ Beispiel mit dem Mischton aus 52 Rot, 109 Grün und 170 Blau. Am Eingang kosten 
 
 **Stühle färben** · Wähle deine Gartenterrasse und **Gestalten**. **Stuhl 1** ist dein Pausenplatz, **Stuhl 2** steht gegenüber. Für die **Sitzfläche** aus sieben Holzlatten zahlst du 0,73 €, für das **Gestell** 0,71 €. Arbeit und Material sind enthalten. Die Lehne bleibt unverändert. Wähle ein Farbfeld oder **Frei mischen**. Erst **Jetzt streichen** bezahlt das gewählte Teil.
 
+**Den Sonnenschirm färben** · Wähle an deiner Gartenterrasse **Gestalten → Schirm → Stoff**. Mit **Jetzt färben** bezahlst du 3,78 € für die fünf farbigen Bahnen und ihren herabhängenden Rand. Die hellen Bahnen, Nähte und Streben behalten ihre Farbe. Wähle **Mast** für den Blick unter den Schirm. **Jetzt streichen** lasiert den Holzschaft für 0,43 €. Arbeit und Material sind enthalten. Beide Anstriche bleiben beim Versetzen der Terrasse erhalten.
+
 **Denselben Ton übernehmen** · Mit der **Pipette** kannst du auch einen Entwurf aufnehmen. Wähle am anderen Stuhl dasselbe Teil und dann **Übertragen**. Prüfe den Preis und bestätige den zweiten Anstrich separat. **Abbrechen** oder Esc verwerfen den Entwurf und leeren die Pipette. Mit **Original** kannst du einen bezahlten Anstrich gegen die üblichen Kosten zurücksetzen.
 
-**Eine bezahlte Farbe wiederfinden** · Öffne **Gestalten** am Landhaus oder an der Gartenterrasse. Wähle eine Wand oder einen Stuhl und das gewünschte Teil. Unter **Zuletzt** findest du bis zu vier zuletzt bezahlte Farben getrennt für Hauswand, Sitzfläche und Gestell. Oben links steht der jüngste Ton. Wähle ihn zum Ausprobieren. Erst **Jetzt streichen** oder **Jetzt lasieren** bezahlt die gewählte Fläche. Beim Laden beginnt die Liste leer. Zum Übernehmen einer gespeicherten Farbe kannst du die Pipette nutzen.
+**Eine bezahlte Farbe wiederfinden** · Öffne **Gestalten** am Landhaus oder an der Gartenterrasse. Wähle eine Wand oder das gewünschte Teil am Stuhl oder Schirm. Unter **Zuletzt** findest du bis zu vier zuletzt bezahlte Farben getrennt für Hauswand, Sitzfläche, Gestell, Schirmstoff und Mast. Möchtest du den zweiten Schirm genauso färben, öffne **Gestalten** an seiner Terrasse und wähle den Ton unter **Zuletzt**. Oben links steht der jüngste Ton. Wähle ihn zum Ausprobieren. Erst **Jetzt färben**, **Jetzt streichen** oder **Jetzt lasieren** bezahlt die gewählte Fläche. Beim Laden beginnt die Liste leer. Zum Übernehmen einer gespeicherten Farbe kannst du die Pipette nutzen.
 
 **Eine andere Lage prüfen** · Öffne **B → Gartenterrasse → Sitzplatz gestalten** und wähle **Weitere Lage**. Probiere einen Pflasterzugang und prüfe denselben Wunsch erneut. Die gewählte Lage und die dort verfügbare Ausstattung bleiben in der Vorschau. Läuft die Zeit ab, kannst du **Wunsch prüfen** erneut wählen. Wählst du selbst eine Leuchte, endet die laufende Anfrage. Erst **Jetzt bauen** kostet Geld oder Material.
 
@@ -1005,7 +1007,7 @@ Lass mehrere blühende Stellen in der Nähe stehen. Die Tiere brauchen Nahrung u
 
 **Welches Beet braucht Wasser?** Prüfe im **Hofrat** die Beetnummer. Neben einem dringenden Pflanzenhinweis kann die Wasserhilfe ein anderes trockenes Beet nennen. Ist das erste zum Düngen vergeben und die Kanne frei, kannst du das zweite gießen.
 
-**Wann kann ich wieder gießen?** Ist das Beet vergeben oder die Kanne für ein anderes Beet reserviert, prüfe unter **Personal** den laufenden Auftrag. Warte auf den Abschluss oder stoppe den Auftrag. Öffne anschließend den **Pflanzenrat** erneut und prüfe den Restbedarf. Bei Blattbefall siehst du vor der Bestätigung, wie stark Insekten und Infektion nach der Pflege zurückgehen. Eine Behandlung kann Befall zurücklassen.
+**Wann kann ich wieder gießen?** Ist das Beet vergeben oder die Kanne für ein anderes Beet reserviert, prüfe unter **Personal** den laufenden Auftrag. Warte auf den Abschluss oder stoppe den Auftrag. Öffne anschließend den **Pflanzenrat** erneut und prüfe den Restbedarf. Auch ein Gießvorschlag aus den Regeln wartet auf die freie Kanne. Bestätige ihn erst, wenn du diese Arbeit nicht selbst übernehmen möchtest. Bei Blattbefall siehst du vor der Bestätigung, wie stark Insekten und Infektion nach der Pflege zurückgehen. Eine Behandlung kann Befall zurücklassen.
 
 ### Bei Nachtfrost Vlies auflegen
 
@@ -1124,6 +1126,8 @@ Beim Feilschen gilt das Gebot je Stück. Für zwei Äpfel zu je 1,20 € erhält
 
 **Wie viel bekomme ich für mehrere Stücke?** Für Anfragen und Lieferverträge gilt der auf Cent gerundete Stückpreis einschließlich Güte und Aufschlägen. Drei Stück zu je 21,99 € bringen 65,97 €.
 
+**Was hat der Haushalt bezahlt?** Öffne **Esc → Bloom Intelligence → Gespräche** und wähle den Haushalt. Bei aktivem Gedächtnis siehst du bis zu zwölf Gespräche. Vergleiche deinen letzten übermittelten Wunsch mit dem Gebot je Stück. Das Gesamtgebot ist der angebotene Betrag für die ganze Menge. Erst die Übergabe bringt Erlös. Bei **Von dir abgelehnt** oder **Abgebrochen** bleibt er null. Löschst du die Erinnerung über **Gespräche vergessen → Endgültig vergessen**, bleibt deine Kasse unverändert.
+
 ### Abholtermine im Liefervertrag
 
 **Wann soll das Dorf meine Ware abholen?** Öffne **J → Dorfhandel → Liefervertrag** und wähle rechts die Ware. Sucht ein Betrieb diese Ware, kannst du neben dem Reiter **Liefervertrag** zwischen einem und vier Terminen wählen. Bei mehreren Abholungen stellst du den Abstand auf einen bis sieben Tage ein. Voreingestellt sind vier Abholungen im Wochenabstand. Bei **1 Termin** entfällt die Abstandswahl. Erst **Vertrag schließen** bindet dich.
@@ -1185,7 +1189,9 @@ Bei einem laufenden Kredit siehst du die Beträge und Termine deines eigenen Ver
 
 Starte den lokalen Dienst. Öffne **Esc → Bloom Intelligence → Lokales Modell**. Erlaube lokale Anfragen, speichere das Geräteprofil und wähle **Benchmark starten**. Sechs Testfragen prüfen, ob dein aktuelles Modell rechtzeitig eine erlaubte Antwort liefert. Treffen bei sechs gültigen Antworten mit der längeren Frist mehr Antworten rechtzeitig ein und reicht das Dienstlimit aus, kannst du **Gartenhilfe · 3 s** wählen. Klicke auf **Geräteprofil speichern**, bevor du erneut testest. Die Wahl betrifft Pflanzenrat, Sitzplatz und Morgenrunde. Mit **F1** siehst du die gespeicherten Grenzen. Du kannst jederzeit selbst wählen. **Test abbrechen** beendet die Probe. Dein Hof und die Einstellungen bleiben unverändert.
 
-**F1 zum Ergebnis** erklärt die letzte Probe, solange du im selben Tab und Profil bleibst. Jede Frage hat einschließlich Wartezeit höchstens sechs Sekunden. Ein kürzeres Dienstlimit gilt auch im Test. Ist diese Zeit abgelaufen, endet die Reihe. Versuche es bei geringerer Last erneut oder wähle unter **Bereiche** für das gewünschte Modul **Klassisch**. Eine gültige Antwort kann schon für die Gartenhilfe zu spät sein, obwohl der Test noch läuft. Fehlt die Verbindung, prüfe Dienst, Modellnamen und Port. Bei einer unzulässigen Auswahl prüfe das Modell.
+Steht dort **F1 zum Ergebnis**, drücke **F1** für die Erklärung. Sie gilt für die letzte Probe, solange du im selben Reiter und Profil bleibst. Jede Frage hat einschließlich Wartezeit höchstens sechs Sekunden. Ein kürzeres Dienstlimit gilt auch im Test. Ist diese Zeit abgelaufen, endet die Reihe. Versuche es bei geringerer Last erneut oder wähle unter **Bereiche** für das gewünschte Modul **Klassisch**. Eine gültige Antwort kann schon für die Gartenhilfe zu spät sein, obwohl der Test noch läuft. Fehlt die Verbindung, prüfe Dienst, Modellnamen und Port. Bei einer unzulässigen Auswahl prüfe das Modell.
+
+**Eine Beratung zurückziehen** · Änderst du unter **Esc → Bloom Intelligence → Bereiche** eine Moduleinstellung, verlieren offene Modellaufträge des Hofs ihre Freigabe. Wartende Gartenfragen werden entfernt. Eine laufende Anfrage erhält ein Abbruchsignal. Bereits versandte Daten kann das Spiel nicht zurückholen. Auch wenn du zurückschaltest, musst du deine Frage neu stellen. Die Geräteprobe läuft unabhängig davon.
 
 Wenn du den Dienst selbst startest, begrenzt `--cache-ram 0` den zusätzlichen Speicherbedarf beim Verarbeiten von Anfragen.
 

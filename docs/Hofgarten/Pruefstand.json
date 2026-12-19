@@ -1358,12 +1358,20 @@
           "results": "895f4ef2aa2527c24b96eb7e299b24e20fed55dea635fb47c5505936ec84f473"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "d7da80ac2d04f55125bc160758864366bcef33eba14ff05589ac9879834e872f",
+      "results": "df834ab914685beb07a86831e5ba4705e5ce6b096b870370159d4c12980d9eae",
+      "supplement": [
+        "Hofbedarf-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "d7da80ac2d04f55125bc160758864366bcef33eba14ff05589ac9879834e872f",
-  "results": "df834ab914685beb07a86831e5ba4705e5ce6b096b870370159d4c12980d9eae",
+  "code": "fbd349bd323f2838ff679ccd19fa8e2fcbd2f1c27f78ef07a0dbb48cbc043889",
+  "results": "923ca60344a82d3d43f2b2d6b877cf1acdf5822f04a0e29c6a274baf6804e036",
   "supplement": [
-    "Hofbedarf-Linux.txt"
+    "Gartenschirm-Linux.txt"
   ]
 }

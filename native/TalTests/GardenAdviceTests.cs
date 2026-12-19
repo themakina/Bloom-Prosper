@@ -11,6 +11,30 @@ static class GardenAdviceTests  // ↳ Definiert die Klasse GardenAdviceTests
         Check(!v.Busy,"Auftrag nicht abgeschlossen");  // ↳ Prüft „Auftrag nicht abgeschlossen“
     }  // ↳ Ende von Drain
 
+    static async Task WithdrawGarden(Valley v,Intention ask){  // ↳ Kontrolliert die Freigabe am laufenden und am noch nicht verschickten Pflanzenrat.
+        var policy=v.Policy("botany");  // ↳ Merkt die freiwillig erlaubte Analyse für die spätere erneute Freigabe.
+        var echo=new ReasoningTests.Echo{Started=new(TaskCreationOptions.RunContinuationsAsynchronously),Hold=new(TaskCreationOptions.RunContinuationsAsynchronously)};  // ↳ Hält den ersten Versand bis zur Rücknahme offen.
+        var service=new MindService(echo);  // ↳ Verwendet die normale Warteschlange ohne echtes Modell.
+        var original=v.Brain.Prepare(ask)!;  // ↳ Bindet die erste Anfrage an die ursprünglichen Rechte.
+        using var window=new CancellationTokenSource();  // ↳ Das Fenster bleibt während des Widerrufs offen.
+        Task<MindAnswer> Send(BloomTicket t)=>v.Brain.AskLocal(t,new(true),new(.1,4096,512,.1),window.Token,service);  // ↳ Verwendet für alle drei Fragen dasselbe Gerät.
+        var running=Send(original);  // ↳ Belegt den einzigen laufenden Auftrag.
+        await echo.Started.Task.WaitAsync(TimeSpan.FromSeconds(5));  // ↳ Wartet gezielt bis zum ersten Versand.
+        var waiting=Send(v.Brain.Prepare(ask)!);  // ↳ Die zweite Berechtigung gilt bei der Einreihung noch.
+        Check(v.ConfigureMind("botany",policy).Ok&&service.Waiting==1,"Unveränderte Freigabe");  // ↳ Erneutes Speichern derselben Einstellung darf nichts abbrechen.
+        Check(v.ConfigureMind("botany",new(Assistance.Off)).Ok&&v.ConfigureMind("botany",policy).Ok,"Widerruf und erneute Freigabe");  // ↳ Gewährt vor der Antwort wieder dieselben Rechte.
+        echo.Hold.SetResult();  // ↳ Ein verspäteter Dienst darf die entzogene Freigabe nicht wiederbeleben.
+        var replies=await Task.WhenAll(running,waiting).WaitAsync(TimeSpan.FromSeconds(5));  // ↳ Prüft beide Abschlüsse ohne Ablauf der Dienstfrist.
+        Check(replies.All(x=>x.Kind==ReplyKind.Cancelled)&&echo.Runs==1&&service.Waiting==0&&!window.IsCancellationRequested&&  // ↳ Die zweite Anfrage erreicht den Dienst niemals.
+            !v.Brain.ApplyAnswer(original,replies[0]).Ok,"Widerruf trotz erneuter Freigabe · "+echo.Runs+" Aufrufe");  // ↳ Verwirft das alte Ticket auch nach erneuter Freigabe.
+        var before=ValleyStore.Encode(v);  // ↳ Erfasst den Hof nach der ausdrücklich vorgenommenen Änderung.
+        var fresh=v.Brain.Prepare(ask)!;  // ↳ Erst ein neuer Auftrag darf die wiedererteilten Rechte nutzen.
+        var answer=await Send(fresh);  // ↳ Der alte Auftrag liefert keinen gespeicherten Treffer.
+        Check(answer.Kind==ReplyKind.Local&&echo.Runs==2&&v.Brain.ApplyAnswer(fresh,answer).Ok&&  // ↳ Nur die frische Antwort ist eine gültige Empfehlung.
+            ValleyStore.Encode(v).SequenceEqual(before),"Neue Beratung ohne Buchung");  // ↳ Keine Zahlung, Reservierung oder Arbeit durch eine Empfehlung.
+        Console.WriteLine("OK GARTENWIDERRUF · laufende und wartende Frage abgebrochen, keine zweite Übermittlung, neue Freigabe ohne Buchung");  // ↳ Belegt den Abbruch mit einem lokalen Prüfdienst.
+    }  // ↳ Ende der Widerrufsprobe.
+
     static void RaisedBeds(){  // ↳ Definiert die Aktion RaisedBeds
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         var at=new Cell(0,0);  // ↳ Initialisiert at mit ein neues Objekt vom Typ Cell
@@ -285,6 +309,7 @@ static class GardenAdviceTests  // ↳ Definiert die Klasse GardenAdviceTests
         Check(!old.ConfirmPour(a).Ok,"Fremde Sitzung");  // ↳ Prüft „Fremde Sitzung“
         var ask=new Intention("botany.bed",0,id);  // ↳ Initialisiert ask mit ein neues Objekt vom Typ Intention
         v.ConfigureMind("botany",new(Assistance.Analysis,Permission:Authority.Propose));  // ↳ Ruft v.ConfigureMind auf
+        await WithdrawGarden(FarmFixtures.Reload(v),ask);  // ↳ Isoliert die geänderten Berechtigungen von der Mengenprobe.
         var care=v.Brain.Prepare(ask with{Grade=(int)BedTopic.Care,Ask=1.2m})!;  // ↳ Initialisiert care mit v.Brain.Prepare(ask with{Grade=(int…
         Check(care.State.Native=="history"&&care.State.Options.Any(x=>x.Id=="water"&&x.Label.Contains("1,2"))&&  // ↳ Prüft „Nur geprüftes Thema und gewählte Menge“
             v.Brain.Prepare(ask with{Grade=99}) is {Available:false},"Nur geprüftes Thema und gewählte Menge");  // ↳ Ruft v.Brain.Prepare mit ask with{Grade=99} auf

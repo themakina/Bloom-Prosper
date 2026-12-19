@@ -618,8 +618,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Button(Left,509,Span,37,"Gestalten",()=>{ClearCursor();SelectWall(HouseSide.Eingang);},size:16,control:"Haus gestalten",advice:"Probiere eine Holzlasur an einer Hausseite. Erst der Auftrag kostet Geld.");  // ↳ Öffnet die unverbindliche Vorschau am echten Haus.
         }  // ↳ Ende von Bedingung b.Kind=="hut"
         else if(b.Kind=="terrace"&&b.Owner==0){  // ↳ Öffnet das gewohnte Gestaltungswerkzeug direkt am vorhandenen Tisch.
-            Button(Left,361,Span,43,"Gestalten",()=>{ClearCursor();SelectChair(b,1,ChairPart.Sitzfläche);},size:16,control:"Stühle gestalten",advice:"Vergleiche Sitzlasur und Gestelllack an einem der beiden Stühle.");  // ↳ Beginnt am Sitz des Pausenplatzes.
-            Hint("Stuhl 1 ist der Pausenplatz. Beim Versetzen der Terrasse behalten beide Stühle ihre Farben.",Left,429,Span,Fade,16,20);  // ↳ Erklärt die Zuordnung auch nach Drehungen.
+            Button(Left,361,Span,43,"Gestalten",()=>{ClearCursor();SelectChair(b,1,ChairPart.Sitzfläche);},size:16,control:"Stühle gestalten",advice:"Wähle einen Stuhl oder den Schirm. Bezahle erst nach der Farbvorschau.");  // ↳ Beginnt am Sitz des Pausenplatzes.
+            Hint("Stuhl 1 ist der Pausenplatz. Beim Versetzen behalten beide Stühle und der Schirm ihre Farben.",Left,429,Span,Fade,16,20);  // ↳ Erklärt die Zuordnung auch nach Drehungen.
         }  // ↳ Schließt die Terrassenaktionen ab.
         else if(b.Kind=="lamp"){  // ↳ Sonst gilt die Bedingung b.Kind=="lamp"
             var control=Valley.ControlFor(b)!;  // ↳ Initialisiert control mit Valley.ControlFor(b)!
