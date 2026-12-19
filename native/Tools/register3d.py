@@ -365,6 +365,10 @@ LOG.update(Freibau='Freibau-Linux',Baukanten='Freibau-Linux')  # ↳ Ordnet Maus
 PROBE_TYPES.update(Freibau='Spiel',Baukanten='Kern')  # ↳ Unterscheidet den Durchlauf im Spiel von der Kernprüfung.
 EVIDENCE.update(Freibau='Bauen und Wege mit freien Mauspunkten im Linux-Spiel',Baukanten='Konturen, Zugang und Laden im Linux-Kern')  # ↳ Zeigt die Reichweite der beiden Belege im Register.
 
+LOG.update(Feinpinselkern="Feinpinsel-Linux",Feinpinselspiel="Feinpinsel-Linux")  # ↳ Bindet alle sechs Pinselproben an denselben Linux-Lauf.
+PROBE_TYPES.update(Feinpinselkern="Kern",Feinpinselspiel="Spiel")  # ↳ Unterscheidet die Fachregeln von den Eingaben im Spiel.
+EVIDENCE.update(Feinpinselkern="Pixelgrenzen, Belegung, Geländekosten und Laden",Feinpinselspiel="Strichbreite, Fensterwechsel, Beetauftrag und freie Geländespur")  # ↳ Benennt den geprüften Umfang beider Wege.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)

@@ -450,6 +450,7 @@ BP-023.01	Gießbrause und Baumsäge einsetzen	units	Mengen und Maße	Kein Modell
 BP-036.01	Pflanzennamen und Handelsformen nachschlagen	botany	Bloom Botany	Kein Modellauftrag	–
 BP-013.02	Dränschicht vom Oberboden trennen	space	Bloom Space	Geplant	–
 BP-013.03	Versickerungsschacht im Höhenplan prüfen	space	Bloom Space	Geplant	–
+BP-013.04	Gelände mit freier Spur formen	space	Bloom Space	Kein Modellauftrag	–
 BP-014.01	Durchfahrt bei teilweise geöffnetem Tor prüfen	objects	Bloom Objects	Geplant	–
 BP-014.02	Zimmertüren bis zur Montage sperren	objects	Bloom Objects	Geplant	–
 BP-015.02	Bordstein an der Einfahrt absenken	space	Bloom Space	Geplant	–

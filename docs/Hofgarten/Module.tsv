@@ -93,7 +93,7 @@ native/Tal/Conservatory.cs	Client	BP-021 BP-030	32	–
 native/Tal/ConstructionPanel.cs	Client	BP-017 BP-021	1	–
 native/Tal/ContentChecks.cs	Clienttest	BP-139	6	–
 native/Tal/ContentWindow.cs	Client	BP-139 BP-114	18	–
-native/Tal/Controls.cs	Client	BP-130 BP-105	29	–
+native/Tal/Controls.cs	Client	BP-130 BP-105	31	–
 native/Tal/CoolingComparison.cs	Client	BP-068	2	–
 native/Tal/Courtyard.cs	Client	BP-101 BP-046 BP-103	5	–
 native/Tal/CrewView.cs	Client	BP-025 BP-024 BP-057 BP-137	5	–
@@ -231,9 +231,9 @@ native/Tal/SeedShopping.cs	Client	BP-065 BP-139	9	–
 native/Tal/ShopChecks.cs	Clienttest	BP-065 BP-062 BP-136	15	–
 native/Tal/ShoppingGuide.cs	Client	BP-065 BP-139	11	–
 native/Tal/ShowChecks.cs	Clienttest	BP-090 BP-094	5	–
-native/Tal/Sketch.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046	41	–
-native/Tal/SketchChecks.cs	Clienttest	BP-017	11	–
-native/Tal/SketchPanel.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046	13	–
+native/Tal/Sketch.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046	55	–
+native/Tal/SketchChecks.cs	Clienttest	BP-017	22	–
+native/Tal/SketchPanel.cs	Client	BP-140 BP-017 BP-030 BP-031 BP-046	18	–
 native/Tal/SkyLight.cs	Client	BP-103 BP-101	9	–
 native/Tal/Sod.cs	Client	BP-101 BP-046 BP-103	4	–
 native/Tal/SolarCycle.cs	Client	BP-103 BP-101	5	–
@@ -298,12 +298,12 @@ native/TalCore/Bargains.cs	Kern	BP-065 BP-062	28	–
 native/TalCore/Bauphasen.json	Kern	BP-021 BP-017	0	–
 native/TalCore/BedCauses.cs	Kern	BP-091	9	–
 native/TalCore/BedOutline.cs	Kern	BP-030 BP-031	24	–
-native/TalCore/BedSections.cs	Kern	BP-030 BP-031	20	–
+native/TalCore/BedSections.cs	Kern	BP-030 BP-031	21	–
 native/TalCore/Begriffe.psv	Kern	BP-136 BP-138	0	–
 native/TalCore/BloomContent.cs	Katalog	BP-114 BP-123	47	–
 native/TalCore/BloomFramework.cs	Kern	BP-082 BP-080 BP-084	63	–
 native/TalCore/BloomMemory.cs	Kern	BP-083 BP-080	18	–
-native/TalCore/Blueprints.cs	Kern	BP-017 BP-030	27	–
+native/TalCore/Blueprints.cs	Kern	BP-017 BP-030	30	–
 native/TalCore/Breeding.cs	Kern	BP-038 BP-032 BP-060	145	–
 native/TalCore/BuildReview.cs	Kern	BP-017 BP-021 BP-131 BP-134	4	–
 native/TalCore/BuildingSupply.cs	Kern	BP-021 BP-017	19	–
@@ -338,7 +338,7 @@ native/TalCore/FarmOverview.cs	Kern	BP-106 BP-071 BP-025 BP-091 BP-103	13	–
 native/TalCore/FarmReview.cs	Kern	BP-071 BP-005	23	–
 native/TalCore/FarmRules.cs	Kern	BP-079 BP-024 BP-042 BP-065 BP-066	80	–
 native/TalCore/FieldAdvisor.cs	Kern	BP-080 BP-032 BP-022	19	–
-native/TalCore/FieldBrush.cs	Kern	BP-030 BP-046	7	–
+native/TalCore/FieldBrush.cs	Kern	BP-030 BP-046	17	–
 native/TalCore/Financing.cs	Kern	BP-072 BP-007	33	–
 native/TalCore/FirstSale.cs	Kern	BP-136 BP-137	22	–
 native/TalCore/Fishing.cs	Kern	BP-047	37	–
@@ -459,7 +459,7 @@ native/TalCore/Soundscape.cs	Kern	BP-104	52	–
 native/TalCore/Statements.cs	Kern	BP-071 BP-069 BP-122 BP-072	52	–
 native/TalCore/Succession.cs	Kern	BP-032	22	–
 native/TalCore/SupplyChain.cs	Kern	BP-065 BP-062	44	–
-native/TalCore/Terrain.cs	Kern	BP-013	23	–
+native/TalCore/Terrain.cs	Kern	BP-013	27	–
 native/TalCore/TillQueue.cs	Kern	BP-065 BP-062	30	–
 native/TalCore/Trials.cs	Kern	BP-039	25	–
 native/TalCore/Upkeep.cs	Kern	BP-071 BP-068	11	–
@@ -550,13 +550,13 @@ native/TalTests/RuleTests.cs	Kerntest	BP-079 BP-066	19	–
 native/TalTests/SPIELSTART.txt	Paketprüfung	BP-118	0	–
 native/TalTests/SalesPathsTests.cs	Kerntest	BP-065 BP-062	4	–
 native/TalTests/SaveTrial.cs	Kerntest	BP-110	2	–
-native/TalTests/ShapeTests.cs	Kerntest	BP-030 BP-031 BP-042	8	–
+native/TalTests/ShapeTests.cs	Kerntest	BP-030 BP-031 BP-042	9	–
 native/TalTests/ShowGarden.cs	Kerntest	BP-101	4	–
 native/TalTests/ShowTests.cs	Kerntest	BP-090 BP-094 BP-111	35	–
 native/TalTests/SoundTests.cs	Kerntest	BP-104	11	–
 native/TalTests/StartTests.cs	Kerntest	BP-136 BP-137	22	–
 native/TalTests/StoreTests.cs	Kerntest	BP-110	8	–
-native/TalTests/TerrainTests.cs	Kerntest	BP-013	4	–
+native/TalTests/TerrainTests.cs	Kerntest	BP-013	5	–
 native/TalTests/Test-Weitental.ps1	Paketprüfung	BP-118	0	–
 native/TalTests/TradeLinkTests.cs	Kerntest	BP-065 BP-066 BP-064 BP-094	4	–
 native/TalTests/TrialTests.cs	Kerntest	BP-039	7	–

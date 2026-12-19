@@ -752,3 +752,9 @@ grafikbudget14b|TalCore/LocalReasoning.cs|TalTests/ReasoningTests.cs|Nachpruefun
 nachfrage14b|TalCore/DemandPulse.cs|TalTests/WorldDecisionTests.cs|Nachpruefungkern|OK NACHFRAGEWECHSEL ·|Economy
 geraetefokus14b|Tal/Interaction.cs|Tal/MindDeskChecks.cs|Nachpruefungspiel|OK PROFILPROBE ·|MindDeskChecks
 geraetewiderruf14b|Tal/IntelligenceWindow.cs|Tal/MindDeskChecks.cs|Nachpruefungspiel|OK GERÄTEWIDERRUF ·|WithdrawDailyDevice
+feinpinsel|TalCore/FieldBrush.cs|TalTests/ShapeTests.cs|Feinpinselkern|OK FEINPINSEL ·|FineBeds
+gelaendepinsel|TalCore/Terrain.cs|TalTests/TerrainTests.cs|Feinpinselkern|OK GELÄNDEPINSEL ·|BrushStroke
+pinselbreite|Tal/Controls.cs|Tal/SketchChecks.cs|Feinpinselspiel|OK PINSELBREITE ·|BrushWidthInput
+pinselwechsel|Tal/Sketch.cs|Tal/SketchChecks.cs|Feinpinselspiel|OK PINSELWECHSEL ·|PaintChecks
+feinpinsel3d|Tal/SketchPanel.cs|Tal/SketchChecks.cs|Feinpinselspiel|OK FEINPINSEL 3D ·|FineBrushInput
+erdpinsel|Tal/EarthPanel.cs|Tal/SketchChecks.cs|Feinpinselspiel|OK ERDPINSEL ·|EarthBrushInput
