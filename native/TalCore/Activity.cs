@@ -681,9 +681,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         // Whatever the day has earned is entered under its own date before the books turn.
         ReviewHonours();  // ↳ Ruft ReviewHonours auf
         var annals=Annals;  // ↳ Initialisiert annals mit Annals
-        var wasteAtHome=GatherWaste();  // ↳ Initialisiert wasteAtHome mit GatherWaste()
         CoolAtDusk();  // ↳ Ruft CoolAtDusk auf
         DealsAtDusk();  // ↳ Ruft DealsAtDusk auf
+        var wasteAtHome=GatherWaste();  // ↳ Bereits abgeholte Ware ausschließen, auslaufende Transportreservierungen aber noch beachten.
         WiltBouquet();
         if(midnight){FreightMidnight();PrepareMidnight();}  // ↳ Führt den Zweig aus, wenn midnight
         decimal irrigation=0;  // ↳ Initialisiert irrigation mit 0
