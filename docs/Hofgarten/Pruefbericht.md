@@ -1,5 +1,7 @@
 ## Befunde und Grenzen
 
+- [Marktberatung widerrufen und Lieferzusage prüfen](https://github.com/themakina/Bloom-Prosper/blob/72c806272ba70a76a55127bde47f679bcf442fc08f8dbf4eda9d83a15f41c204/docs/Weitental2/Tests31/Marktzusage-Linux.txt) · Ein Widerruf stoppt die laufende und die wartende Marktberatung. Eine eigene Zusage bleibt bestehen. Nach Laden führt eine von vier Kombinationen aus Preisänderung und Abbruch zur Zahlung. Geprüft mit einem gesteuerten Dienst ohne echte Modellinferenz.
+
 - [Sonnenschirm, Gießkanne, Preisgespräch und Widerruf](https://github.com/themakina/Bloom-Prosper/blob/923ca60344a82d3d43f2b2d6b877cf1acdf5822f04a0e29c6a274baf6804e036/docs/Weitental2/Tests31/Gartenschirm-Linux.txt) · Schirmstoff und Mast behalten getrennte Anstriche. Eine doppelte Kannenbelegung verhindert Speichern und Laden. Eine abgewiesene Preisänderung gibt das Gespräch frei. Der Widerruf stoppt auch die wartende Gartenfrage vor dem Versand. Die Prüfung deckt keine allgemeinen Ausgabenlimits ab.
 
 - [Hoffläche, Vertragsvorrat, Saatplan und Gerätehilfe](https://github.com/themakina/Bloom-Prosper/blob/df834ab914685beb07a86831e5ba4705e5ce6b096b870370159d4c12980d9eae/docs/Weitental2/Tests31/Hofbedarf-Linux.txt) · Bei Zukauf entfällt der Quotient für den betroffenen Zeitraum. Die Verkaufsvorschau schützt auf Wunsch den nächsten Abend. Belegte Saatziele lassen bezahlte Restmengen erreichbar. F1 erklärt den Abbruch der Geräteprobe. Testdienst und Rechenprobe belegen keine echte Modelllaufzeit.

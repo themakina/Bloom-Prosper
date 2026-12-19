@@ -1,17 +1,17 @@
 # Registerprüfung · 1.3.0.0 · 2026-12-18
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...fbd349bd323f2838ff679ccd19fa8e2fcbd2f1c27f78ef07a0dbb48cbc043889) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/923ca60344a82d3d43f2b2d6b877cf1acdf5822f04a0e29c6a274baf6804e036) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.3.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...b91b21e3529a885ef3863b6f6a6c913397d8d8a8956fd461842231443717829b) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/72c806272ba70a76a55127bde47f679bcf442fc08f8dbf4eda9d83a15f41c204) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.3.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 490 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
 | Merkmal | 0.2.0.30 | 1.3.0.0 |
 |---|---:|---:|
-| Roslyn-Einträge | 4231 | 8404 |
+| Roslyn-Einträge | 4231 | 8407 |
 | Eigene Unterfunktions-IDs | 168 | 707 |
 | Themen mit eigener Untergliederung | 59 | 92 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 693, neu 4306, nicht zugeordnet 26, verschoben und geändert 11, Überarbeitet 51. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 693, neu 4309, nicht zugeordnet 26, verschoben und geändert 11, Überarbeitet 51. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -39,6 +39,8 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 10. **BP-121 · Dauerhafter Mechanik-Audit** · Die weiteren Themen fachlich teilen, ältere Belege neu bewerten und die noch offenen Bedienwege einzeln durchspielen.
 
 ## Befunde und Grenzen
+
+- [Marktberatung widerrufen und Lieferzusage prüfen](https://github.com/themakina/Bloom-Prosper/blob/72c806272ba70a76a55127bde47f679bcf442fc08f8dbf4eda9d83a15f41c204/docs/Weitental2/Tests31/Marktzusage-Linux.txt) · Ein Widerruf stoppt die laufende und die wartende Marktberatung. Eine eigene Zusage bleibt bestehen. Nach Laden führt eine von vier Kombinationen aus Preisänderung und Abbruch zur Zahlung. Geprüft mit einem gesteuerten Dienst ohne echte Modellinferenz.
 
 - [Sonnenschirm, Gießkanne, Preisgespräch und Widerruf](https://github.com/themakina/Bloom-Prosper/blob/923ca60344a82d3d43f2b2d6b877cf1acdf5822f04a0e29c6a274baf6804e036/docs/Weitental2/Tests31/Gartenschirm-Linux.txt) · Schirmstoff und Mast behalten getrennte Anstriche. Eine doppelte Kannenbelegung verhindert Speichern und Laden. Eine abgewiesene Preisänderung gibt das Gespräch frei. Der Widerruf stoppt auch die wartende Gartenfrage vor dem Versand. Die Prüfung deckt keine allgemeinen Ausgabenlimits ab.
 
