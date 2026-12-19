@@ -259,6 +259,58 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         for(int n=0;n<1000&&v.Busy;n++)v.Advance(1/Valley.ClockRate);  // ↳ Schließt den Weg bis zum Stand ab.
         Check(!v.Busy&&v.Stock==0&&v.F.Money==cash+agreed&&v.S.People[customer].Wallet==wallet-agreed,"Alte Standzusage 23,72 €");  // ↳ Verlangt die unveränderte Auszahlung und Gegenbuchung.
     }  // ↳ Ende der Probe zur alten Standzusage.
+    static void OverlappingSupply(){  // ↳ Verbindet zwei regionale Versorgungslücken mit echtem Absatz bis zur Untergrenze.
+        var v=Valley.Create(263);  // ↳ Beginnt mit leerem Markt und ohne eigene Verkäufe.
+        Check(v.SetDryRule(3).Ok&&v.SetWetRule(3).Ok,"Starke Wetterfolgen");  // ↳ Lässt die bestehenden Wetterketten die Lücken aufbauen.
+        for(int day=1;day<=22;day++){  // ↳ Fünf Regentage, dreizehn trockene Tage und vier weitere Regentage.
+            v.F.Forecast=day<=5||day>=19?"rain":"sun";  // ↳ Steuert ausschließlich das Wetter des Folgetags.
+            Check(v.Finish().Ok,"Wetterfolge vor der Überversorgung");  // ↳ Berechnet jede regionale Folge über den regulären Tageswechsel.
+        }  // ↳ Ende der Wetterfolge.
+        const string k="lettuce";const int stock=18,load=3;  // ↳ Plant sechs Fahrten mit je drei Stück Kopfsalat.
+        Check(v.F.Day==23&&v.F.Season==1&&v.S.Dry?.Gap==33&&v.S.Wet?.Gap==15&&v.RegionalShortage==45&&v.Scarcity(k)==67,"Überlagerte Lücken und beide Obergrenzen");  // ↳ Die beiden Lücken ergeben roh 48 Punkte, für Salat gewichtet 49 plus 22.
+        v.F.Bag[k][1]=stock;  // ↳ Stellt die Ware mit normaler Güte für die Preisprobe bereit.
+        for(int i=0;i<stock;i++)v.S.Lots.Add(new(v.F.Next++,k,1,1,v.F.Day,v.F.Day+Valley.ShelfLife(k)-1));  // ↳ Gibt jedem Stück eine eigene nachverfolgbare Charge.
+        decimal cash=v.F.Money,revenue=v.F.Stats["revenue"],total=0;  // ↳ Merkt den Kassenstand und die bisherigen Umsätze.
+        var wallets=v.Buyers.ToDictionary(b=>b.Id,b=>b.Wallet);  // ↳ Führt jedes Gegenkonto unabhängig vom Umsatz des Hofes.
+        decimal basis=14m*Decimals.From(v.F.Market[k].Interest);  // ↳ Im Sommer gilt für Kopfsalat mit normaler Güte der Grundpreis ohne Saisonaufschlag.
+        decimal Unit(int supplied,int premium)=>Math.Round(basis*(100+premium)*Math.Max(550,1000-32*supplied)/100000m,2,MidpointRounding.AwayFromZero);  // ↳ Rechnet je Stück ohne Preisfunktionen des Spiels und ohne eigene Zwischenrundung.
+        decimal Due(int supplied,int premium)=>Enumerable.Range(supplied,load).Sum(n=>Unit(n,premium));  // ↳ Addiert die einzelnen Centbeträge in Lieferreihenfolge.
+        void Balance(int sold,int held){  // ↳ Prüft die Bestände bei Reservierung, nach der Übergabe und nach erneutem Laden.
+            Check(v.F.Money==cash+total&&v.F.Log.Gain==total&&v.F.Stats["revenue"]==revenue+total,"Kassenbilanz bei "+sold);  // ↳ Vergleicht Kasse, Tagesbuch und Statistik.
+            Check(v.Stock==stock-sold&&v.S.Lots.Count==stock-sold&&v.F.Market[k].Supply==sold&&v.F.Log.Sales.GetValueOrDefault(k)==sold,"Mengenbilanz bei "+sold);  // ↳ Ein Stück darf nur einmal in das Angebot gelangen.
+            Check(v.AvailableStock(k,1)==stock-sold-held&&(v.Player.Dispatch?.Distinct().Count()??0)==held&&v.Selling==(held>0),"Reservierte Menge bei "+sold);  // ↳ Verlangt unterschiedliche reservierte Chargen.
+            Check(v.Buyers.All(b=>b.Wallet==wallets[b.Id])&&v.Buyers.Sum(b=>v.BudgetOf(b.Id)[^1].Farm)==total,"Haushaltsbilanz bei "+sold);  // ↳ Verlangt die richtige Geldbörse und die Summe aller Hofausgaben.
+        }  // ↳ Ende des Bilanzvergleichs.
+        for(int sold=0;sold<stock;sold+=load){  // ↳ Überschreitet die Untergrenze des Mengenfaktors mit tatsächlichen Lieferungen.
+            Balance(sold,0);  // ↳ Vor dem Verkauf ist der gesamte Rest frei.
+            byte[] before=ValleyStore.Encode(v);  // ↳ Erfasst auch die bereits abgeschlossenen Lieferungen.
+            Trade offer=v.Offer(v.Market.Id,k,1,load)!;  // ↳ Fragt drei weitere Stücke am Dorfmarkt an.
+            decimal due=Due(sold,67);  // ↳ Verwendet die unabhängig bekannte Höchstwirkung der beiden Versorgungslücken.
+            Check(offer.Units==load&&offer.Price==due&&before.SequenceEqual(ValleyStore.Encode(v)),"Vorschau bei "+sold);  // ↳ Die Vorschau darf kein Stück belegen oder bezahlen.
+            if(sold==15){  // ↳ Prüft ein überholtes Angebot bei bereits erreichtem Mengenabschlag von 45 Prozent.
+                Check(v.SetWetRule(0).Ok,"Dauerregen vor Zusage ausschalten");  // ↳ Lässt nur die Trockenlücke von 33 Punkten mit 49 Prozent Wirkung bestehen.
+                var changed=v.Offer(v.Market.Id,k,1,load)!;  // ↳ Berechnet den gültigen Verkauf bei demselben Bestand neu.
+                Check(changed==offer with{Price=Due(sold,49)}&&changed.Price<due,"Nur der Preis hat sich geändert");  // ↳ Schließt veränderte Wege, Haushalte und Mengen als Ablehnungsgrund aus.
+                before=ValleyStore.Encode(v);  // ↳ Hält den geänderten Regelstand vor dem ersten Versandversuch fest.
+                Check(!v.Ship(offer).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Überholtes Angebot vor dem Laden");  // ↳ Prüft den abgelehnten Versand im laufenden Spiel.
+                Balance(sold,0);  // ↳ Alle drei übrigen Stücke sind weiterhin frei.
+                v=CheckedReload(v,Check);before=ValleyStore.Encode(v);  // ↳ Prüft die Ablehnung auch nach dem Laden.
+                Check(!v.Ship(offer).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Überholtes Angebot nach dem Laden");  // ↳ Verhindert die Buchung des alten Betrags.
+                Balance(sold,0);  // ↳ Auch die Reservierungen bleiben unverändert.
+                Check(v.SetWetRule(3).Ok,"Dauerregen wieder berücksichtigen");  // ↳ Stellt die ursprüngliche Versorgung für die letzte Lieferung wieder her.
+                offer=v.Offer(v.Market.Id,k,1,load)!;  // ↳ Holt eine frische Vorschau.
+            }  // ↳ Ende der Gegenprobe mit veraltetem Preis.
+            Check(offer.Price==due&&v.Ship(offer).Ok,"Marktlieferung bei "+sold);  // ↳ Versendet zum bestätigten Preis.
+            Balance(sold,load);  // ↳ Prüft auch die frische Reservierung vor dem Laden.
+            v=CheckedReload(v,Check);Balance(sold,load);  // ↳ Nach dem Laden sind genau drei Chargen gebunden und noch keine bezahlt.
+            before=ValleyStore.Encode(v);  // ↳ Hält den gültigen laufenden Auftrag fest.
+            Check(!v.Ship(offer).Ok&&!v.SetWetRule(0).Ok&&!v.SetDryRule(0).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Doppelversand und Regelwechsel gesperrt");  // ↳ Schützt das Geschäft bis zur Übergabe.
+            for(int n=0;n<1000&&v.Busy;n++)v.Advance(1/Valley.ClockRate);  // ↳ Lässt den Transport in Spielminuten auslaufen.
+            total+=due;wallets[offer.Buyer]-=due;  // ↳ Bucht in der Gegenrechnung nur den angebotenen Betrag beim ausgewählten Haushalt.
+            Balance(sold+load,0);v=CheckedReload(v,Check);Balance(sold+load,0);  // ↳ Verlangt dieselbe einmalige Abrechnung vor und nach dem Laden.
+        }  // ↳ Ende der sechs Lieferungen.
+        Console.WriteLine($"OK ÜBERANGEBOT · 33 und 15 Punkte Lücke, Salat +67 %, 18 Stück in sechs Fahrten, {Euro.Show(total)} · überholter Preis ({Euro.Show(Due(15,67))} statt {Euro.Show(Due(15,49))}) und Doppelversand abgewiesen, Kassen und Chargen vor und nach Laden geprüft");  // ↳ Meldet die unabhängig nachgerechnete Summe.
+    }  // ↳ Ende der überlagerten Angebotsprobe.
     internal static void Routes(){  // ↳ Definiert die Aktion Routes
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         Check(v.S.Lots.Count==0,"Frischer Hof ohne Chargen");  // ↳ Prüft „Frischer Hof ohne Chargen“
@@ -298,6 +350,7 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         }  // ↳ Ende von Schleife über goods
         Check(graded==0&&bundled==0,"Stückpreis bei Güte oder Menge abweichend");  // ↳ Jeder Unterschied zur Stückrechnung ist ein Fehler.
         Archive();RegionalSupply();RainCommitments();  // ↳ Prüft das Angebot und die Abwärtskompatibilität vor den Festpreisen.
+        OverlappingSupply();  // ↳ Verbindet die Angebotsrechnung mit der Prüfung unveränderter Kassen und Bestände.
         LockedPrices();  // ↳ Prüft die Preisbindung bei einem Wechsel der Rundung.
         Check(snap.SequenceEqual(ValleyStore.Encode(v)),"Preisvergleich hat gebucht");  // ↳ Prüft „Preisvergleich hat gebucht“
         var fx=ValleyStore.Decode(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory,"Fixtures","Ernte0207.bloomtal")));  // ↳ Initialisiert fx mit ValleyStore.Decode(File.ReadAllBytes(Path…
