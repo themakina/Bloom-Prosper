@@ -625,6 +625,12 @@ Die Vorgabe ist viermal im Wochenabstand. „Gesamtplan“ zeigt den Saldo bis
 zum gewählten Tag, „Je Abend“ den Bedarf für jeden offenen Termin. Eine
 Lücke in der Vorschau löst keine Zahlung aus.
 
+Wähle die Mindestgüte vor der Zusage. Bei B zählen auch A und Premium,
+bei A auch Premium. Bei „Nur Premium“ zählt ausschließlich diese Güte.
+Prüfe nach jeder Wahl den ersten gefährdeten Termin und den angebotenen
+Stückpreis. Der Preis gilt auch für bessere Ware und bleibt nach der
+Zusage für alle vereinbarten Termine fest.
+
 Prüfe vor der Unterschrift „Bei Fehlmenge“. Bei „Nur vollständig“ bleibt die
 Ware im Haus, wenn die Menge nicht reicht. Mit „Teilmenge zulassen“ bekommst
 du für jedes abgeholte Stück den vereinbarten Stückpreis. Die Wahl gilt für
