@@ -8,6 +8,7 @@ internal static class ReasoningTests  // ↳ Definiert die Klasse ReasoningTests
     {  // ↳ Beginn von Echo
         internal string Last="";  // ↳ Initialisiert Last mit ""
         internal int Runs,Active,Peak;  // ↳ Legt Runs, Active, Peak vom Typ int an
+        internal int CleanupMs;  // ↳ Simuliert eine verzögerte Freigabe nach Abbruch.
         internal int Pause=20;  // ↳ Initialisiert Pause mit 20
         internal bool Wrong;  // ↳ Legt Wrong vom Typ bool an
         internal TaskCompletionSource? Hold;  // ↳ Legt Hold vom Typ TaskCompletionSource? an
@@ -20,7 +21,10 @@ internal static class ReasoningTests  // ↳ Definiert die Klasse ReasoningTests
                 await Task.Delay(Pause,token);  // ↳ Setzt Complete fort
                 return Wrong?"{\"choice\":\"other\",\"tone\":\"direct\",\"money\":10000}":  // ↳ Liefert je nach Wrong entweder "{\"choice\":\"ot… oder JsonSerializer…
                     JsonSerializer.Serialize(new {choice=q.Ids.Last(),tone="warm"});  // ↳ Ruft JsonSerializer.Serialize auf
-            }finally{Interlocked.Decrement(ref Active);}  // ↳ Ende von geschützter Abschnitt
+            }finally{  // ↳ Hält den Aufruf während der Aufräumzeit absichtlich aktiv.
+                if(token.IsCancellationRequested&&CleanupMs>0)await Task.Delay(CleanupMs);  // ↳ Prüft die Abgrenzung zur nächsten Anfrage.
+                Interlocked.Decrement(ref Active);  // ↳ Gibt den simulierten Dienstplatz frei.
+            }  // ↳ Ende von geschützter Abschnitt
         }  // ↳ Ende von Complete
     }  // ↳ Ende von Echo
     static readonly MachineLoad Free=new(.11,4096,512,.1);  // ↳ Initialisiert Free mit eine neue Instanz mit (.11,4096,512,.1)
@@ -72,13 +76,13 @@ internal static class ReasoningTests  // ↳ Definiert die Klasse ReasoningTests
         await Held(ep with{Profile=InferenceProfile.Hybrid},Free with{Graphics=.95},"Grafikkarte ausgelastet");  // ↳ Setzt Run fort
         await Held(ep,Free with{SpareMb=1},"Arbeitsspeicher knapp · 1 MiB frei, Reserve 512 MiB");  // ↳ Setzt Run fort
         Require(Free.Limit(ep)==""&&(Free with{VideoMb=6000,Graphics=.99}).Limit(ep)==""&&Free.Limit(ep with{Port=80})=="Geräteprofil ungültig","Freie Last und CPU-Profil ohne Grafikgrenze");  // ↳ Prüft „Freie Last und CPU-Profil ohne Grafikgrenze“
-        client.Wrong=false;client.Pause=1300;  // ↳ Setzt client.Wrong auf false
+        client.Wrong=false;client.Pause=1300;client.CleanupMs=150;  // ↳ Setzt client.Wrong auf false
         Require((await other.Brain.AskLocal(clone,ep with{Seconds=1},Free,service:service)).Kind==ReplyKind.TimedOut,"Zeitlimit");  // ↳ Prüft „Zeitlimit“
         client.Pause=8;client.Hold=new(TaskCreationOptions.RunContinuationsAsynchronously);  // ↳ Setzt client.Pause auf 8
         var jobs=Enumerable.Range(0,32).Select(n=>other.Brain.AskLocal(clone,ep with{Port=8000+n},Free,service:service)).ToArray();  // ↳ Initialisiert jobs mit ein Array aus Enumerable.Range(0,32).Select(n=>other…
         client.Hold.SetResult();  // ↳ Ruft client.Hold.SetResult auf
         var answers=await Task.WhenAll(jobs);  // ↳ Initialisiert answers mit await Task.WhenAll(jobs)
-        Require(answers.Any(r=>r.Kind==ReplyKind.Busy)&&client.Peak==1&&service.Waiting==0,"Parallelitätslimit");  // ↳ Prüft „Parallelitätslimit“
+        Require(answers.Any(r=>r.Kind==ReplyKind.Busy)&&answers.Any(r=>r.Kind==ReplyKind.Local)&&client.Peak==1&&service.Waiting==0,"Parallelitätslimit");  // ↳ Prüft „Parallelitätslimit“
         other.Advance(.1);  // ↳ Rückt die Simulation um .1 vor
         Require(!other.Brain.ApplyAnswer(clone,answers[0]).Ok,"verspätete Antwort");  // ↳ Prüft „verspätete Antwort“
         Require(!MindService.TryDecode("{\"choice\":\"limit\",\"tone\":\"direct\",\"tone\":\"warm\"}",["limit"],out _,out _),"doppelter Schlüssel");  // ↳ Prüft „doppelter Schlüssel“

@@ -172,6 +172,10 @@ public sealed class MindService  // ↳ Definiert die Klasse MindService
             return completion.Task;  // ↳ Liefert completion.Task
         }  // ↳ Ende von gesperrter Abschnitt
     }  // ↳ Ende von Enqueue
+    Task previousCall=Task.CompletedTask;  // ↳ Behält den Dienstplatz auch nach Abbruch bis zum tatsächlichen Ende des Aufrufs.
+    static async Task Released(Task call){  // ↳ Wartet nur auf die Freigabe und übernimmt kein Ergebnis aus dem alten Auftrag.
+        await call.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);  // ↳ Beobachtet auch verspätete Fehler nach einem Abbruch.
+    }  // ↳ Ende von Released
     async Task Serve(){  // ↳ Definiert Serve mit Rückgabetyp Task
         while(true){  // ↳ Wiederholt den Block, solange true
             Work work;  // ↳ Legt work vom Typ Work an
@@ -185,7 +189,11 @@ public sealed class MindService  // ↳ Definiert die Klasse MindService
                 if(remaining<=TimeSpan.Zero||work.Cancellation.IsCancellationRequested)throw new OperationCanceledException();  // ↳ Lehnt die Eingabe mit OperationCanceledException ab, falls remaining<=TimeSpan.Zero||work…
                 using var limit=CancellationTokenSource.CreateLinkedTokenSource(work.Cancellation);  // ↳ Initialisiert limit mit CancellationTokenSource…
                 limit.CancelAfter(remaining);  // ↳ Ruft limit.CancelAfter mit remaining auf
-                var text=await provider.Complete(work.Request,limit.Token).WaitAsync(limit.Token).ConfigureAwait(false);  // ↳ Initialisiert text mit await provider.Complete(work.Request,limit…
+                await previousCall.WaitAsync(limit.Token).ConfigureAwait(false);  // ↳ Wartet innerhalb der eigenen Frist auf die Freigabe des Dienstes.
+                limit.Token.ThrowIfCancellationRequested();  // ↳ Beginnt keinen abgebrochenen Auftrag nach dem Warten.
+                var call=provider.Complete(work.Request,limit.Token);  // ↳ Startet genau einen Modellaufruf.
+                previousCall=Released(call);  // ↳ Hält den Platz unabhängig vom Zeitlimit des Aufrufers.
+                var text=await call.WaitAsync(limit.Token).ConfigureAwait(false);  // ↳ Gibt bei Abbruch sofort die klassische Wahl zurück.
                 limit.Token.ThrowIfCancellationRequested();  // ↳ Ruft limit.Token.ThrowIfCancellationRequested auf
                 if(TryDecode(text,work.Request.Ids,out var id,out var tone)){  // ↳ Führt den Zweig aus, wenn TryDecode(text,work.Request.Ids,out var…
                     result=Local(result,id,tone,ReplyKind.Local);  // ↳ Setzt result auf Local(result,id,tone,ReplyKind.Local)
