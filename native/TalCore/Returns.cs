@@ -221,22 +221,25 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(cargo.Count!=slice.Count)return false;  // ↳ Liefert false, falls cargo.Count!=slice.Count
             for(int i=0;i<cargo.Count;i++){  // ↳ Wiederholt den Schritt, solange i<cargo.Count
                 var c=cargo[i];  // ↳ Initialisiert c mit cargo[i]
-                if(c==null||c.Key!=slice[i].Line.Key||c.Units!=slice[i].Count||c.Price<0||c.Price!=Euro.Round(c.Price)||  // ↳ Liefert false, falls c==null||c.Key!=slice[i].Line.Key||c…
-                   shop.Shelves.GetValueOrDefault(c.Key) is not {} stock||stock.Sold<c.Units||  // ↳ Ruft shop.Shelves.GetValueOrDefault mit c.Key auf
-                   (stock.Sold==c.Units?stock.Income!=c.Price:stock.Income<=c.Price))return false;  // ↳ Ergänzt die Bedingung c==null||c.Key!=slice[i].Line.Key||c…
+                if(c==null||c.Key!=slice[i].Line.Key||c.Units!=slice[i].Count||!Euro.Valid(c.Price)||  // ↳ Auch die getrennt transportierte Gutschrift muss ein gültiger Geldbetrag sein.
+                   shop.Shelves.GetValueOrDefault(c.Key)?.Covers(c.Units,c.Price)!=true)return false;  // ↳ Dieser Abgleich bleibt bei Ablauf des letzten Restbelegs auf der Fahrt wirksam.
             }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von Bedingung shop.Carried is {} cargo
         if(shop.Recent is not {} list)return true;  // ↳ Liefert true, falls shop.Recent is not {} list
         if(list.Count==0||list.Count>MaxReceipts)return false;  // ↳ Liefert false, falls list.Count==0||list.Count>MaxReceipts
         int day=shop.Since;  // ↳ Initialisiert day mit shop.Since
-        Dictionary<string,int> open=[];  // ↳ Initialisiert open mit []
+        Dictionary<string,(int Units,decimal Amount)> open=[];  // ↳ Jeder gültige Beleg trägt Menge und verbleibenden Erstattungsanspruch bei.
         foreach(var b in list){  // ↳ Verarbeitet jedes b aus list
             if(b is not {Key:not null,Units:>0}||!Returnable(b.Key)||b.Day<day||b.Day>F.Day||b.Price<=0||b.Price!=Euro.Round(b.Price)||  // ↳ Liefert false, falls b is not {Key:not null…
                b.Units>Math.Max(RangeGoods[b.Key].Shelf,PreorderLimit(RangeGoods[b.Key]))||b.Price>ListPrice(b.Key,b.Units))return false;  // ↳ Verknüpft die Teilausdrücke mit >
-            day=b.Day;open[b.Key]=open.GetValueOrDefault(b.Key)+b.Units;  // ↳ Setzt day auf b.Day
-        }  // ↳ Ende von Schleife über list
-        foreach(var (key,units) in open)  // ↳ Setzt ValidReturns fort
-            if(units+(shop.Carried?.Find(c=>c.Key==key)?.Units??0)>(shop.Shelves.GetValueOrDefault(key)?.Sold??0))return false;  // ↳ Liefert false, falls units+(shop.Carried?.Find(c=>c.Key==key…
+            day=b.Day;var prior=open.GetValueOrDefault(b.Key);  // ↳ Mehrere Einkäufe derselben Ware können verschiedene Angebotsstufen haben.
+            open[b.Key]=(prior.Units+b.Units,prior.Amount+b.Price);  // ↳ Addiert bezahlte Beträge ohne Neuberechnung zum heutigen Preis.
+        }  // ↳ Ende der Belegprüfung.
+        foreach(var (key,claim) in open){  // ↳ Bereits verladene Rückgaben fehlen im Restbeleg, bis zur Übergabe gehören sie noch zum Händlerumsatz.
+            var load=shop.Carried?.Find(c=>c.Key==key);  // ↳ Die Ladung enthält je Artikel höchstens eine Position.
+            if(shop.Shelves.GetValueOrDefault(key)?.Covers(claim.Units+(load?.Units??0),  // ↳ Vergleicht die gesamte offene Menge mit der Buchung auf Händlerseite.
+               claim.Amount+(load?.Price??0))!=true)return false;  // ↳ Verhindert überhöhte und bei vollständigem Belegbestand auch verkürzte Erstattungen.
+        }  // ↳ Ende des Abgleichs je Artikel.
         return true;  // ↳ Liefert true
     }  // ↳ Ende von ValidReturns
 }  // ↳ Ende von Valley
