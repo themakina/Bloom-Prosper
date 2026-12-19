@@ -42,7 +42,11 @@ def fehler(text):  # ↳ Definiert die Funktion fehler
 
 
 def auspacken(commit, ziel):  # ↳ Definiert die Funktion auspacken
-    archiv = subprocess.run(["git", "-C", str(ROOT), "archive", "--format=tar", commit, *TEILE],  # ↳ Setzt archiv auf subprocess.run(["git", "-C"…
+    importpfad = "native/Tools/Probe.props"  # ↳ Neuere Langzeitprojekte übernehmen den Verweis auf den Spielkern aus dieser Datei.
+    teile = TEILE.copy()  # ↳ Verändert die gemeinsame Pfadliste beim zweiten Entpacken nicht.
+    if subprocess.run(["git", "-C", str(ROOT), "cat-file", "-e", f"{commit}:{importpfad}"], stderr=subprocess.DEVNULL).returncode == 0:  # ↳ Frühere Stände ohne gemeinsamen Import bleiben vergleichbar.
+        teile.append(importpfad)  # ↳ Nimmt die Importdatei aus genau dem geprüften Stand mit.
+    archiv = subprocess.run(["git", "-C", str(ROOT), "archive", "--format=tar", commit, *teile],  # ↳ Setzt archiv auf subprocess.run(["git", "-C"…
                             check=True, capture_output=True).stdout  # ↳ Setzt check auf True, capture_output=True).stdout
     with tarfile.open(fileobj=io.BytesIO(archiv)) as tar:  # ↳ Begrenzt die Lebensdauer von tarfile.open(fileobj=io.BytesIO(archiv)) as tar
         tar.extractall(ziel, filter="data")  # ↳ Ruft tar.extractall auf.

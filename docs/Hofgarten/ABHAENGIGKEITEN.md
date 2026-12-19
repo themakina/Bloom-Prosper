@@ -10,27 +10,27 @@ Diese Seite entsteht aus [Abhaengigkeiten.psv](Abhaengigkeiten.psv) mit `python3
 
 | Komponente | Bisher | Festgelegt | Neueste stabile Version | Ziel | Stand |
 |---|---|---|---|---|---|
-| [Godot Engine .NET mit Exportvorlagen](#godot-engine-net-mit-exportvorlagen) | 4.5.1 | 4.8 | 4.8 (18.12.2026) | 4.8 | umgesetzt |
-| [Godot.NET.Sdk mit GodotSharp und Godot.SourceGenerators](#godotnetsdk-mit-godotsharp-und-godotsourcegenerators) | 4.5.1 | 4.8.0 | 4.8.0 (18.12.2026) | 4.8.0 | umgesetzt |
-| [.NET SDK](#net-sdk) | 8.0 (Cloud 8.0.134) | 11.0.100 | 11.0.101 (18.12.2026) | 11.0.101 oder neuer | umgesetzt |
-| [.NET-Laufzeit im Windows-Paket](#net-laufzeit-im-windows-paket) | 8.0 | 11.0.1 | 11.0.1 (18.12.2026) | 11.0.1 oder neuer | umgesetzt |
+| [Godot Engine .NET mit Exportvorlagen](#godot-engine-net-mit-exportvorlagen) | 4.5.1 | 4.8 | 4.8 (19.12.2026) | 4.8 | umgesetzt |
+| [Godot.NET.Sdk mit GodotSharp und Godot.SourceGenerators](#godotnetsdk-mit-godotsharp-und-godotsourcegenerators) | 4.5.1 | 4.8.0 | 4.8.0 (19.12.2026) | 4.8.0 | umgesetzt |
+| [.NET SDK](#net-sdk) | 8.0 (Cloud 8.0.134) | 11.0.101 | 11.0.101 (19.12.2026) | 11.0.101 oder neuer | umgesetzt |
+| [.NET-Laufzeit im Windows-Paket](#net-laufzeit-im-windows-paket) | 8.0 | 11.0.1 | 11.0.1 (19.12.2026) | 11.0.1 oder neuer | umgesetzt |
 | [Zielframework der C#-Projekte](#zielframework-der-c-projekte) | net8.0 | net11.0 | net11.0 (18.12.2026) | net11.0 | umgesetzt |
 | [C#-Sprachversion](#c-sprachversion) | 12 | 15 | 15 (18.12.2026) | 15 | umgesetzt |
 | [.NET WebAssembly der Browser-Vorschau](#net-webassembly-der-browser-vorschau) | net8.0 | net11.0 | net11.0 (18.12.2026) | net11.0 | umgesetzt |
-| [Three.js](#threejs) | 0.177.0 | 0.187.0 | 0.187.0 (18.12.2026) | 0.187.0 (r187) | umgesetzt |
-| [Node.js](#nodejs) | nicht festgelegt (Cloud 22.23.5) | 26.15.1 | 26.15.1 (18.12.2026) | 26.15.1 (LTS) | umgesetzt |
-| [Playwright](#playwright) | nicht festgelegt (in der Cloud vorinstalliert) | 1.66.1 | 1.66.1 (18.12.2026) | 1.66.1 | umgesetzt |
-| [Python](#python) | nicht festgelegt (Cloud 3.13.18) | 3.15.3 | 3.15.3 (18.12.2026) | 3.15.3 | umgesetzt |
-| [PowerShell](#powershell) | 7.x, nicht festgelegt | – | 7.7.1 (18.12.2026) | 7.7.1 | teilweise |
-| [Blender](#blender) | 4.5 LTS | 4.5 | 5.3.1 (18.12.2026) | 5.3.1 | offen |
-| [llama.cpp mit llama-server](#llamacpp-mit-llama-server) | b13346 | b13346 | 1.2.0 (18.12.2026) | 1.2.0 nach Kompatibilitätstest | offen |
+| [Three.js](#threejs) | 0.177.0 | 0.187.0 | 0.187.0 (19.12.2026) | 0.187.0 (r187) | umgesetzt |
+| [Node.js](#nodejs) | nicht festgelegt (Cloud 22.23.5) | 26.15.1 | 26.15.1 (19.12.2026) | 26.15.1 (LTS) | umgesetzt |
+| [Playwright](#playwright) | nicht festgelegt (in der Cloud vorinstalliert) | 1.66.1 | 1.66.1 (19.12.2026) | 1.66.1 | umgesetzt |
+| [Python](#python) | nicht festgelegt (Cloud 3.13.18) | 3.15.3 | 3.15.3 (19.12.2026) | 3.15.3 | umgesetzt |
+| [PowerShell](#powershell) | 7.x, nicht festgelegt | – | 7.7.1 (19.12.2026) | 7.7.1 | teilweise |
+| [Blender](#blender) | 4.5 LTS | 5.3.1 | 5.3.1 (19.12.2026) | 5.3.1 | umgesetzt |
+| [llama.cpp mit llama-server](#llamacpp-mit-llama-server) | b13346 | 1.2.0 | 1.2.0 (19.12.2026) | 1.2.0 | teilweise |
 | [Sprachmodelle im GGUF-Format](#sprachmodelle-im-gguf-format) | – | gemma-4-E2B-it, gemma-4-12B-it-qat, Qwen4-35B-A3B | – (–) | Modellwahl im KI-Bereich | umgesetzt |
-| [Git](#git) | nicht festgelegt (Cloud 2.43.0) | – | 2.56.1 (18.12.2026) | 2.56.1 oder neuer | teilweise |
-| [Git LFS](#git-lfs) | nicht genutzt | – | 3.8.1 (18.12.2026) | 3.8.1, nur wenn große Binärdateien es verlangen | nicht benötigt |
+| [Git](#git) | nicht festgelegt (Cloud 2.43.0) | – | 2.56.1 (19.12.2026) | 2.56.1 oder neuer | teilweise |
+| [Git LFS](#git-lfs) | nicht genutzt | – | 3.8.1 (19.12.2026) | 3.8.1, nur wenn große Binärdateien es verlangen | nicht benötigt |
 | [GitHub-Runner](#github-runner) | windows-latest | windows-latest, ubuntu-latest | – (–) | aktuelle Images, Werkzeugversionen im Protokoll | umgesetzt |
-| [GitHub-Aktion actions/setup-dotnet](#github-aktion-actionssetup-dotnet) | v4 | 6.1.0 | 6.1.0 (18.12.2026) | 6.1.0 | umgesetzt |
-| [GitHub-Aktion actions/setup-node](#github-aktion-actionssetup-node) | – | 7.2.0 | 7.2.0 (18.12.2026) | 7.2.0 | umgesetzt |
-| [GitHub-Aktion actions/setup-python](#github-aktion-actionssetup-python) | – | 7.1.0 | 7.1.0 (18.12.2026) | 7.1.0 | umgesetzt |
+| [GitHub-Aktion actions/setup-dotnet](#github-aktion-actionssetup-dotnet) | v4 | 6.1.0 | 6.1.0 (19.12.2026) | 6.1.0 | umgesetzt |
+| [GitHub-Aktion actions/setup-node](#github-aktion-actionssetup-node) | – | 7.2.0 | 7.2.0 (19.12.2026) | 7.2.0 | umgesetzt |
+| [GitHub-Aktion actions/setup-python](#github-aktion-actionssetup-python) | – | 7.1.0 | 7.1.0 (19.12.2026) | 7.1.0 | umgesetzt |
 | [Visual Studio](#visual-studio) | 2022 | – | 2026 (–) | 2026 | extern |
 
 ## Einzelheiten
@@ -38,7 +38,7 @@ Diese Seite entsteht aus [Abhaengigkeiten.psv](Abhaengigkeiten.psv) mit `python3
 ### Godot Engine .NET mit Exportvorlagen
 
 - **Zweck und Einsatz:** Spiel native/Tal: Editor, Proben ohne Bildausgabe in Prüflauf und Prüfpipeline, Windows-Export
-- **Versionen:** bisher 4.5.1, festgelegt 4.8, neueste stabile 4.8 (geprüft am 18.12.2026), Ziel 4.8
+- **Versionen:** bisher 4.5.1, festgelegt 4.8, neueste stabile 4.8 (geprüft am 19.12.2026), Ziel 4.8
 - **Stand:** umgesetzt
 - **Quelle:** [github.com/godotengine/godot/releases](https://github.com/godotengine/godot/releases), Abfrage `git https://github.com/godotengine/godot ^(\d+\.\d+(?:\.\d+)?)-stable$`
 - **Lizenz:** MIT
@@ -54,7 +54,7 @@ Diese Seite entsteht aus [Abhaengigkeiten.psv](Abhaengigkeiten.psv) mit `python3
 ### Godot.NET.Sdk mit GodotSharp und Godot.SourceGenerators
 
 - **Zweck und Einsatz:** MSBuild-SDK des Spielprojekts native/Tal, verbindet C# mit Godot
-- **Versionen:** bisher 4.5.1, festgelegt 4.8.0, neueste stabile 4.8.0 (geprüft am 18.12.2026), Ziel 4.8.0
+- **Versionen:** bisher 4.5.1, festgelegt 4.8.0, neueste stabile 4.8.0 (geprüft am 19.12.2026), Ziel 4.8.0
 - **Stand:** umgesetzt
 - **Quelle:** [www.nuget.org/packages/Godot.NET.Sdk](https://www.nuget.org/packages/Godot.NET.Sdk), Abfrage `nuget godot.net.sdk`
 - **Lizenz:** MIT
@@ -70,23 +70,23 @@ Diese Seite entsteht aus [Abhaengigkeiten.psv](Abhaengigkeiten.psv) mit `python3
 ### .NET SDK
 
 - **Zweck und Einsatz:** Bau von Spiel, Kernen, Tests und Werkzeugen, Godot-Export
-- **Versionen:** bisher 8.0 (Cloud 8.0.134), festgelegt 11.0.100, neueste stabile 11.0.101 (geprüft am 18.12.2026), Ziel 11.0.101 oder neuer
+- **Versionen:** bisher 8.0 (Cloud 8.0.134), festgelegt 11.0.101, neueste stabile 11.0.101 (geprüft am 19.12.2026), Ziel 11.0.101 oder neuer
 - **Stand:** umgesetzt
 - **Quelle:** [dotnet.microsoft.com/en-us/download/dotnet/11.0](https://dotnet.microsoft.com/en-us/download/dotnet/11.0), Abfrage `dotnet sdk`
 - **Lizenz:** MIT
 - **Support:** .NET 11 (Standardsupport) bis 14.11.2028
 - **Sicherheit:** Monatliche Sicherheitsupdates von Microsoft. global.json lässt neuere Patch- und Featurebänder zu, aber keine Vorabversionen
 - **Abhängigkeiten:** Roslyn (C# 15), MSBuild und NuGet. native/Tools/Methoden nutzt die Roslyn-Bibliotheken des SDK
-- **Kompatibilität:** global.json verlangt 11.0.100 mit rollForward latestFeature; geprüft mit 11.0.101
+- **Kompatibilität:** global.json verlangt 11.0.101 mit rollForward latestFeature. Die Prüfpipeline verwendet 11.0.x.
 - **Nutzen:** Voraussetzung für net11.0 und C# 15
-- **Prüfung:** Prüflauf Modernisierung-Linux.txt mit SDK 11.0.101
-- **Grenzen:** In der Cloud nicht über Paketquellen erhältlich, Abruf mit native/Tools/dotnet_aus_image.py aus dem offiziellen Image
+- **Prüfung:** Kern- und Clientbuild, Preiswege und kompletter Kernlauf mit SDK 11.0.101. Laufzeitvergleich 11.0.0 und 11.0.1 über fünf Jahre mit fünf Höfen.
+- **Grenzen:** Die SDK-Untergrenze gilt ab diesem Entwicklungsstand. Ältere Tags behalten ihre Vorgaben.
 - **Festgelegt in:** `.github/workflows/pruefung.yml`, `.github/workflows/windows-paket.yml`, `global.json`
 
 ### .NET-Laufzeit im Windows-Paket
 
 - **Zweck und Einsatz:** Laufzeit des exportierten Spiels, im Paket mitgeliefert
-- **Versionen:** bisher 8.0, festgelegt 11.0.1, neueste stabile 11.0.1 (geprüft am 18.12.2026), Ziel 11.0.1 oder neuer
+- **Versionen:** bisher 8.0, festgelegt 11.0.1, neueste stabile 11.0.1 (geprüft am 19.12.2026), Ziel 11.0.1 oder neuer
 - **Stand:** umgesetzt
 - **Quelle:** [dotnet.microsoft.com/en-us/download/dotnet/11.0](https://dotnet.microsoft.com/en-us/download/dotnet/11.0), Abfrage `dotnet runtime`
 - **Lizenz:** MIT
@@ -150,7 +150,7 @@ Diese Seite entsteht aus [Abhaengigkeiten.psv](Abhaengigkeiten.psv) mit `python3
 ### Three.js
 
 - **Zweck und Einsatz:** Darstellung der Browser-Vorschau, vorschau/build.py lädt das npm-Archiv
-- **Versionen:** bisher 0.177.0, festgelegt 0.187.0, neueste stabile 0.187.0 (geprüft am 18.12.2026), Ziel 0.187.0 (r187)
+- **Versionen:** bisher 0.177.0, festgelegt 0.187.0, neueste stabile 0.187.0 (geprüft am 19.12.2026), Ziel 0.187.0 (r187)
 - **Stand:** umgesetzt
 - **Quelle:** [www.npmjs.com/package/three](https://www.npmjs.com/package/three), Abfrage `npm three`
 - **Lizenz:** MIT
@@ -166,14 +166,14 @@ Diese Seite entsteht aus [Abhaengigkeiten.psv](Abhaengigkeiten.psv) mit `python3
 ### Node.js
 
 - **Zweck und Einsatz:** Registertest docs/Hofgarten/register-test.cjs, Proben der Browser-Vorschau vorschau/tests/flow.mjs und integration.mjs und die Browserprüfung vorschau/browser/pruefung.mjs; historisch build.mjs und tests der HTML-Fassung 0.1.1
-- **Versionen:** bisher nicht festgelegt (Cloud 22.23.5), festgelegt 26.15.1, neueste stabile 26.15.1 (geprüft am 18.12.2026), Ziel 26.15.1 (LTS)
+- **Versionen:** bisher nicht festgelegt (Cloud 22.23.5), festgelegt 26.15.1, neueste stabile 26.15.1 (geprüft am 19.12.2026), Ziel 26.15.1 (LTS)
 - **Stand:** umgesetzt
 - **Quelle:** [nodejs.org/en/about/previous-releases](https://nodejs.org/en/about/previous-releases), Abfrage `node lts`
 - **Lizenz:** MIT
 - **Support:** LTS-Linie 26 bis 30.04.2029
 - **Sicherheit:** Nur vorschau/browser hat ein package.json mit Sperrdatei (Playwright). Die übrigen aktiven Skripte nutzen nur eingebaute Module
 - **Abhängigkeiten:** Playwright in vorschau/browser, sonst keine npm-Pakete
-- **Kompatibilität:** register-test.cjs und die Proben der Vorschau laufen mit 22.23.5 (Cloud) und 26.15.1 (Prüfpipeline)
+- **Kompatibilität:** Node.js 26.15.1 LTS unter Linux und in der Prüfpipeline. Registertest und Chromium-Start mit Playwright 1.66.1 geprüft.
 - **Nutzen:** aktuelle LTS in der Prüfpipeline
 - **Prüfung:** Registertest und Auftrag Vorschau in der Prüfpipeline
 - **Grenzen:** Die lokale Version ist nicht erzwungen
@@ -182,7 +182,7 @@ Diese Seite entsteht aus [Abhaengigkeiten.psv](Abhaengigkeiten.psv) mit `python3
 ### Playwright
 
 - **Zweck und Einsatz:** vorschau/browser/pruefung.mjs, Prüfung der gebauten Browser-Vorschau in Chromium; historisch tests/browser.cjs der HTML-Fassung 0.1.1
-- **Versionen:** bisher nicht festgelegt (in der Cloud vorinstalliert), festgelegt 1.66.1, neueste stabile 1.66.1 (geprüft am 18.12.2026), Ziel 1.66.1
+- **Versionen:** bisher nicht festgelegt (in der Cloud vorinstalliert), festgelegt 1.66.1, neueste stabile 1.66.1 (geprüft am 19.12.2026), Ziel 1.66.1
 - **Stand:** umgesetzt
 - **Quelle:** [www.npmjs.com/package/playwright](https://www.npmjs.com/package/playwright), Abfrage `npm playwright`
 - **Lizenz:** Apache-2.0
@@ -198,14 +198,14 @@ Diese Seite entsteht aus [Abhaengigkeiten.psv](Abhaengigkeiten.psv) mit `python3
 ### Python
 
 - **Zweck und Einsatz:** Register-, Prüf- und Bauwerkzeuge native/Tools/\*.py, native/TalTests/check_package.py, vorschau/build.py
-- **Versionen:** bisher nicht festgelegt (Cloud 3.13.18), festgelegt 3.15.3, neueste stabile 3.15.3 (geprüft am 18.12.2026), Ziel 3.15.3
+- **Versionen:** bisher nicht festgelegt (Cloud 3.13.18), festgelegt 3.15.3, neueste stabile 3.15.3 (geprüft am 19.12.2026), Ziel 3.15.3
 - **Stand:** umgesetzt
 - **Quelle:** [www.python.org/downloads](https://www.python.org/downloads/), Abfrage `git https://github.com/python/cpython ^v(3\.\d+\.\d+)$`
 - **Lizenz:** PSF-2.0
 - **Support:** Sicherheitskorrekturen für 3.15 bis Oktober 2031 (PEP 790)
 - **Sicherheit:** Nur die Standardbibliothek, deshalb keine Anforderungsdatei und keine künstlichen Abhängigkeiten
 - **Abhängigkeiten:** keine externen Pakete; das Blender-Skript nutzt bpy aus Blender
-- **Kompatibilität:** Registerwerkzeuge mit 3.13.18 und 3.15.3 gleich
+- **Kompatibilität:** Die Registerwerkzeuge nutzen die Standardbibliothek. Python 3.15.3 unter Linux und in der Prüfpipeline.
 - **Nutzen:** aktuelle Version in der Prüfpipeline
 - **Prüfung:** Registerprüfungen in der Prüfpipeline
 - **Grenzen:** Die lokale Version ist nicht erzwungen
@@ -214,7 +214,7 @@ Diese Seite entsteht aus [Abhaengigkeiten.psv](Abhaengigkeiten.psv) mit `python3
 ### PowerShell
 
 - **Zweck und Einsatz:** Build-Weitental.ps1, Spieltest.ps1, Test-Weitental.ps1 und Start-Modell.ps1; Windows-Export auch unter Linux
-- **Versionen:** bisher 7.x, nicht festgelegt, festgelegt –, neueste stabile 7.7.1 (geprüft am 18.12.2026), Ziel 7.7.1
+- **Versionen:** bisher 7.x, nicht festgelegt, festgelegt –, neueste stabile 7.7.1 (geprüft am 19.12.2026), Ziel 7.7.1
 - **Stand:** teilweise
 - **Quelle:** [github.com/PowerShell/PowerShell/releases](https://github.com/PowerShell/PowerShell/releases), Abfrage `git https://github.com/PowerShell/PowerShell ^v(\d+\.\d+\.\d+)$`
 - **Lizenz:** MIT
@@ -223,40 +223,40 @@ Diese Seite entsteht aus [Abhaengigkeiten.psv](Abhaengigkeiten.psv) mit `python3
 - **Abhängigkeiten:** .NET-Laufzeit von PowerShell
 - **Kompatibilität:** Windows-Export in der Cloud mit 7.7.1
 - **Nutzen:** aktuelle Fassung für die Bauskripte
-- **Prüfung:** Windows-Export in der Cloud mit 7.7.1. Bau, Export und Spielstart der Prüfpipeline am 18.12.2026 mit 7.6.11 des Windows-Runners
+- **Prüfung:** PowerShell 7.7.1 unter Linux mit Profil-, Archiv- und Messdatenprüfung. Der Windows-Runner wählt seine eigene Version.
 - **Grenzen:** Die Pipeline nutzt die Version des Runners. Spieltest.ps1 und das Startskript laufen bei Spielenden auch unter Windows PowerShell 5.1 oder einer älteren 7er-Version, deshalb erzwingt das Repository keine Version
 - **Festgelegt in:** –
 
 ### Blender
 
 - **Zweck und Einsatz:** native/Tools/Blender/pflanzen.py, bearbeitbare Pflanzenformen und Gartenformen.blend
-- **Versionen:** bisher 4.5 LTS, festgelegt 4.5, neueste stabile 5.3.1 (geprüft am 18.12.2026), Ziel 5.3.1
-- **Stand:** offen
+- **Versionen:** bisher 4.5 LTS, festgelegt 5.3.1, neueste stabile 5.3.1 (geprüft am 19.12.2026), Ziel 5.3.1
+- **Stand:** umgesetzt
 - **Quelle:** [www.blender.org/download](https://www.blender.org/download/), Abfrage `git https://github.com/blender/blender ^v(\d+\.\d+\.\d+)$`
 - **Lizenz:** GNU GPL
 - **Support:** LTS-Linien laut Supportplan von Blender
 - **Sicherheit:** –
 - **Abhängigkeiten:** bpy und bmesh aus Blender
-- **Kompatibilität:** Python-API von 5.x mit pflanzen.py prüfen
+- **Kompatibilität:** Die Vorlage aus 4.5 LTS bleibt lesbar. Die Erzeugung unter 5.3.1 in einem separaten Ordner ist geprüft.
 - **Nutzen:** aktuelle Werkzeuge für eigene botanische Formen (Phase 5)
-- **Prüfung:** Ausgabe „BP BOTANIK“ des Skripts
-- **Grenzen:** Blender-Downloads sind aus der Cloud nicht erreichbar
+- **Prüfung:** Zwei Läufe mit 20 Formen ergeben dieselbe 361.504 Byte große Bibliothek wie im Spiel. Vorhandenes Testziel abgewiesen.
+- **Grenzen:** Die bestehende Vorlage bleibt erhalten. Für die isolierte Ausgabe einen neuen Ordner mit --ausgabe angeben.
 - **Festgelegt in:** `native/Tools/Blender/pflanzen.py`
 
 ### llama.cpp mit llama-server
 
 - **Zweck und Einsatz:** lokale KI, native/TalTests/Start-Modell.ps1 lädt die CPU-Fassung für Windows
-- **Versionen:** bisher b13346, festgelegt b13346, neueste stabile 1.2.0 (geprüft am 18.12.2026), Ziel 1.2.0 nach Kompatibilitätstest
-- **Stand:** offen
+- **Versionen:** bisher b13346, festgelegt 1.2.0, neueste stabile 1.2.0 (geprüft am 19.12.2026), Ziel 1.2.0
+- **Stand:** teilweise
 - **Quelle:** [github.com/ggml-org/llama.cpp/releases](https://github.com/ggml-org/llama.cpp/releases), Abfrage `git https://github.com/ggml-org/llama.cpp ^v(\d+\.\d+\.\d+)$`
 - **Lizenz:** MIT
 - **Support:** nur die jeweils neueste Version
 - **Sicherheit:** ZIP mit SHA-256 in Start-Modell.ps1 geprüft
 - **Abhängigkeiten:** GGUF-Modelle (Zeile gguf-modelle)
-- **Kompatibilität:** Version 1.2.0 ist Build b13368, also 22 Builds nach b13346. Startparameter und Antwortformat mit den KI-Proben (MindLiveChecks) prüfen
+- **Kompatibilität:** Der stabile Tag v1.2.0 verweist auf b13368. Beide zeigen auf denselben Commit 7b923e60a. Die Binärdatei meldet 1.2.0-dev mit dieser Buildnummer.
 - **Nutzen:** Fehlerkorrekturen des Servers
-- **Prüfung:** Probe --tal-modell mit echtem Server
-- **Grenzen:** Phase 8 in Abstimmung mit dem KI-Bereich; GPU-Fassungen wählt der Spieler selbst
+- **Prüfung:** CPU-Archive für Windows und Linux geprüft. Profil Klein mit offline vorhandenen Dateien und echtem Server unter Linux geprüft. Grenzen der Modellwahl siehe KI-Prüfungen.
+- **Grenzen:** Der native Windows-Modellstart und die GPU- und Hybridprobe stehen aus. Die GPU-Fassung erfordert einen kompatiblen eigenen Server.
 - **Festgelegt in:** `native/TalTests/Start-Modell.ps1`
 
 ### Sprachmodelle im GGUF-Format
@@ -278,7 +278,7 @@ Diese Seite entsteht aus [Abhaengigkeiten.psv](Abhaengigkeiten.psv) mit `python3
 ### Git
 
 - **Zweck und Einsatz:** Repository mit SHA-256-Objekten, Werkzeuge projektstand.py und registry.py, Workflows klonen mit git clone
-- **Versionen:** bisher nicht festgelegt (Cloud 2.43.0), festgelegt –, neueste stabile 2.56.1 (geprüft am 18.12.2026), Ziel 2.56.1 oder neuer
+- **Versionen:** bisher nicht festgelegt (Cloud 2.43.0), festgelegt –, neueste stabile 2.56.1 (geprüft am 19.12.2026), Ziel 2.56.1 oder neuer
 - **Stand:** teilweise
 - **Quelle:** [git-scm.com/downloads](https://git-scm.com/downloads), Abfrage `git https://github.com/git/git ^v(\d+\.\d+\.\d+)$`
 - **Lizenz:** GPL-2.0
@@ -287,14 +287,14 @@ Diese Seite entsteht aus [Abhaengigkeiten.psv](Abhaengigkeiten.psv) mit `python3
 - **Abhängigkeiten:** –
 - **Kompatibilität:** actions/checkout kann SHA-256-Repositorys nicht klonen, deshalb git clone in allen Workflows
 - **Nutzen:** aktuelle Fehlerkorrekturen
-- **Prüfung:** projektstand.py; Prüfpipeline am 18.12.2026 mit 2.56.1 (Linux-Runner) und 2.56.1.windows.2 (Windows-Runner)
+- **Prüfung:** Git 2.56.1 unter Linux mit SHA-256, Wiederherstellung aller Referenzen und Vergleich des Dateibaums geprüft.
 - **Grenzen:** Lokale Version und Runner-Version sind nicht erzwungen
 - **Festgelegt in:** –
 
 ### Git LFS
 
 - **Zweck und Einsatz:** keine, das Repository enthält keine LFS-Dateien
-- **Versionen:** bisher nicht genutzt, festgelegt –, neueste stabile 3.8.1 (geprüft am 18.12.2026), Ziel 3.8.1, nur wenn große Binärdateien es verlangen
+- **Versionen:** bisher nicht genutzt, festgelegt –, neueste stabile 3.8.1 (geprüft am 19.12.2026), Ziel 3.8.1, nur wenn große Binärdateien es verlangen
 - **Stand:** nicht benötigt
 - **Quelle:** [github.com/git-lfs/git-lfs/releases](https://github.com/git-lfs/git-lfs/releases), Abfrage `git https://github.com/git-lfs/git-lfs ^v(\d+\.\d+\.\d+)$`
 - **Lizenz:** MIT
@@ -326,7 +326,7 @@ Diese Seite entsteht aus [Abhaengigkeiten.psv](Abhaengigkeiten.psv) mit `python3
 ### GitHub-Aktion actions/setup-dotnet
 
 - **Zweck und Einsatz:** .NET SDK in den Workflows Windows-Paket und Prüfung
-- **Versionen:** bisher v4, festgelegt 6.1.0 auf Commit `0f4a354dd5547a28c70b7853dbd95d5b67886e73`, neueste stabile 6.1.0 (geprüft am 18.12.2026), Ziel 6.1.0
+- **Versionen:** bisher v4, festgelegt 6.1.0 auf Commit `0f4a354dd5547a28c70b7853dbd95d5b67886e73`, neueste stabile 6.1.0 (geprüft am 19.12.2026), Ziel 6.1.0
 - **Stand:** umgesetzt
 - **Quelle:** [github.com/actions/setup-dotnet/releases](https://github.com/actions/setup-dotnet/releases), Abfrage `git https://github.com/actions/setup-dotnet ^v(\d+\.\d+\.\d+)$`
 - **Lizenz:** MIT
@@ -342,7 +342,7 @@ Diese Seite entsteht aus [Abhaengigkeiten.psv](Abhaengigkeiten.psv) mit `python3
 ### GitHub-Aktion actions/setup-node
 
 - **Zweck und Einsatz:** Node.js in der Prüfpipeline
-- **Versionen:** bisher –, festgelegt 7.2.0 auf Commit `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`, neueste stabile 7.2.0 (geprüft am 18.12.2026), Ziel 7.2.0
+- **Versionen:** bisher –, festgelegt 7.2.0 auf Commit `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`, neueste stabile 7.2.0 (geprüft am 19.12.2026), Ziel 7.2.0
 - **Stand:** umgesetzt
 - **Quelle:** [github.com/actions/setup-node/releases](https://github.com/actions/setup-node/releases), Abfrage `git https://github.com/actions/setup-node ^v(\d+\.\d+\.\d+)$`
 - **Lizenz:** MIT
@@ -358,7 +358,7 @@ Diese Seite entsteht aus [Abhaengigkeiten.psv](Abhaengigkeiten.psv) mit `python3
 ### GitHub-Aktion actions/setup-python
 
 - **Zweck und Einsatz:** Python in der Prüfpipeline
-- **Versionen:** bisher –, festgelegt 7.1.0 auf Commit `6d4fd22b20465ccc0f7354476588e8df7c9ca0e0`, neueste stabile 7.1.0 (geprüft am 18.12.2026), Ziel 7.1.0
+- **Versionen:** bisher –, festgelegt 7.1.0 auf Commit `6d4fd22b20465ccc0f7354476588e8df7c9ca0e0`, neueste stabile 7.1.0 (geprüft am 19.12.2026), Ziel 7.1.0
 - **Stand:** umgesetzt
 - **Quelle:** [github.com/actions/setup-python/releases](https://github.com/actions/setup-python/releases), Abfrage `git https://github.com/actions/setup-python ^v(\d+\.\d+\.\d+)$`
 - **Lizenz:** MIT
