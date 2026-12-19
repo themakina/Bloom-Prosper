@@ -666,6 +666,16 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Ui.DealTimeLine.Contains("Zeit knapp")&&!V.Busy,"Kurz vor Mitternacht warnen, keinen Auftrag starten");  // ↳ Zeigt die Zeitwarnung ohne Reservierung.
         Ui.AuditPremium();AddTomato();Open("village");yield return 0;  // ↳ Eine weitere freie Charge ersetzt den Weg.
         Must(Ui.DealTimeLine==""&&V.Deal is {Done:0,Missed:0},"Ausreichender Vorrat entfernt den Zeithinweis vor der Abholung");  // ↳ Der Termin bleibt offen.
+        AddTomato();var tradeSave=ValleyStore.Encode(V);LoadWorld(ValleyStore.Decode(tradeSave));  // ↳ Ein Stück über der heutigen Zusage nach einem echten Ladevorgang.
+        Open("shop");yield return 0;Hit("Charge tomato 1");yield return 0;Ui.AuditPremium();  // ↳ Die volle Traglast würde einen Teil des Vertragsvorrats verbrauchen.
+        Must(Ui.ShopDealStock.Contains($"{timely.Units+1} frei")&&Ui.HasAction("Verkaufsmenge kürzen"),"Haltbarer Vorrat vor dem Verkauf");  // ↳ Das reife Beet zählt erst nach Einlagerung.
+        Hit("Verkaufsmenge kürzen");yield return 0;  // ↳ Ändert nur die Auswahl.
+        Must(Amount==1&&!Ui.HasAction("Verkaufsmenge kürzen"),"Genau ein Stück über dem Bedarf");  // ↳ Die reduzierte Fahrt verschlechtert die Deckung nicht.
+        Hit("Vorrat zum Vertrag");yield return 0;Ui.AuditPremium();  // ↳ Zeigt die vollständige Terminfolge.
+        Must(Panel=="village"&&Ui.DealView&&Ui.DealByEvening&&Ui.ChartProduct=="tomato"&&Ui.DealRows[0].Evening.Stock==timely.Units+1,"Vom Vorrat zur richtigen Abendansicht");  // ↳ Derselbe freie Vorrat erscheint im Plan.
+        Hit("Zum Handel");yield return 0;  // ↳ Nutzt den bestehenden Rückweg.
+        Must(Panel=="shop"&&Amount==1&&tradeSave.SequenceEqual(ValleyStore.Encode(V)),"Gekürzte Auswahl ohne Buchung erhalten");  // ↳ Weder Verkauf noch Abholung auslösen.
+        GD.Print("OK VERTRAGSVORRAT IM SPIEL · ein Stück über Soll nach Laden, Menge kürzen, Abendansicht und Rückweg ohne Buchung");  // ↳ Kennzeichnet den geprüften Bedienweg.
         LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Bereitet die Frostprobe mit einer eigenen Farm vor.
         var picking=V.DealQuote("tomato",new(2,1),true);Must(V.SignDeal(picking).Ok,"Teilmenge für die heutige Ernte");  // ↳ Zwei beteiligte Abende halten die Zusage nach der ersten Abholung offen.
         while(V.F.Day<picking.First)Must(V.Finish().Ok,"Tag vor der Teilernte");  // ↳ Heute muss die Ernte zurück ins Haus.
