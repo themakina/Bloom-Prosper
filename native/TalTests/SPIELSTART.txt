@@ -593,8 +593,11 @@ bitten. Am eigenen Hofstand über Handel → Kundengebote → Verhandeln ein
 Gespräch führen. Alles ist ohne Sprachmodell spielbar. Dann schlägt der
 Spielkern selbst vor.
 Für das lokale Modell Windows PowerShell im entpackten Ordner öffnen.
-Nur der erste Aufruf mit -Herunterladen bezieht llama.cpp und Modellgewichte
-über GitHub und Hugging Face.
+Mit -Herunterladen lädt das Skript fehlende Dateien von GitHub und Hugging Face.
+Vorhandene Dateien werden vor dem Start geprüft. Auch bei einer neuen Version
+des CPU-Servers bleibt eine passende Modelldatei nutzbar. Ohne Netz kannst du
+den vollständigen Ordner Lokale-Modelle vom anderen Rechner neben das Skript
+kopieren und dasselbe Profil ohne -Herunterladen starten.
   .\Start-Modell.ps1 -Herunterladen
 Das Skript wählt das Modell nach dem Arbeitsspeicher. Ab 16 GB lädt es
 Gemma 4 12B (rund 7 GB). Auf einem Linux-Testrechner mit 16 GB und vier
@@ -606,6 +609,11 @@ Sekunden. Mit -Profil Klein, -Profil Gemma4 oder -Profil Qwen4 wählst du
 selbst. Ist der Rechner für das gewählte Modell zu klein, hält das Skript vor
 dem Download an, weil das Spiel dort jede Anfrage sperren würde. Mit
 -Trotzdem startet es dennoch.
+Für weniger Speicherbedarf neben der 3D-Welt gezielt das kleine Profil wählen.
+  .\Start-Modell.ps1 -Profil Klein -Herunterladen
+Zum Prüfen ohne Start oder Download und danach zum Spielen ohne Netz genügen
+  .\Start-Modell.ps1 -Profil Klein -Pruefen
+  .\Start-Modell.ps1 -Profil Klein
 Später denselben Befehl ohne -Herunterladen starten. Das Fenster offen lassen.
 Das Skript nennt am Ende das Modell, das im Spiel zu wählen ist.
 Ein eigener kompatibler Server ist über -Server und -Betrieb Hybrid oder GPU

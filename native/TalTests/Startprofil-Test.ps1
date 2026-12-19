@@ -6,8 +6,8 @@ $script = Join-Path $PSScriptRoot 'Start-Modell.ps1'  # ↳ Setzt $script auf Jo
 $errors = $null  # ↳ Setzt $errors auf $null
 $ast = [Management.Automation.Language.Parser]::ParseFile($script, [ref]$null, [ref]$errors)  # ↳ Setzt $ast auf [Management.Automation.Language.Pa…
 if ($errors) { throw "Startskript nicht lesbar: $($errors[0].Message)" }  # ↳ Prüft die Bedingung ($errors) { throw "Startskript nicht lesbar:…
-# Load only the two functions. Running the script itself would start the download path.
-foreach ($name in 'Select-Profil', 'Get-Arbeitsspeicher') {  # ↳ Steuert die Schleife mit $name in 'Select-Profil', 'Get-Arbeitsspeicher')
+# Für die Einzelproben laden wir nur die Funktionen aus dem Starter.
+foreach ($name in 'Select-Profil', 'Get-Arbeitsspeicher', 'Get-VerifiedFile') {  # ↳ Lädt Profilwahl, Speichererkennung und die eigentliche Dateiprüfung.
     $definition = $ast.Find({ param($node) $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $name }, $true)  # ↳ Setzt $definition auf $ast.Find({ param($node) $node…
     if (!$definition) { throw "Funktion $name fehlt im Startskript" }  # ↳ Prüft die Bedingung (!$definition) { throw "Funktion $name fehlt im…
     . ([scriptblock]::Create($definition.Extent.Text))  # ↳ Führt die Aufrufkette mit . fort.
@@ -64,5 +64,38 @@ $lines.Clear(); $failure = $null  # ↳ Ruft $lines.Clear auf.
 try { & $script -Profil Klein -Ordner $folder 6>&1 | ForEach-Object { $lines.Add("$_") } } catch { $failure = $_.Exception.Message }  # ↳ Beginnt einen Abschnitt mit Fehlerbehandlung.
 Must ($lines.Count -ge 1 -and $lines[0] -eq 'Profil Klein' -and $failure -like 'Datei fehlt: *Download nur mit -Herunterladen.') "Klein auf diesem Rechner: $($lines -join ' / ') / $failure"  # ↳ Ergänzt Pick um Must ($lines.Count -ge 1 -and…
 Must (!(Test-Path -LiteralPath $folder)) 'Ordner ohne -Herunterladen angelegt'  # ↳ Ergänzt Pick um Must (!(Test-Path -LiteralPath…
+function Test-Archiv([string]$Ordner) {  # ↳ Prüft Download und Wiederverwendung mit lokalen Testdaten ohne Modell oder Netz.
+    function curl.exe {  # ↳ Ersetzt den externen Downloader nur innerhalb dieser Probe.
+        $index = [array]::IndexOf($args, '--output')  # ↳ Ermittelt die vom Starter angeforderte Zieldatei.
+        Must ($index -ge 0 -and $args[$index+1] -eq $part) 'Download muss zunächst in die Teildatei gehen'  # ↳ Schützt das endgültige Archiv vor ungeprüften Inhalten.
+        [IO.File]::WriteAllText($part, 'abc')  # ↳ Verwendet drei bekannte Testbytes unabhängig vom Betriebssystem.
+        Set-Variable -Name LASTEXITCODE -Value 0 -Scope 1  # ↳ Meldet dem Aufrufer eine technisch erfolgreiche Übertragung.
+    }  # ↳ Ende des simulierten Downloads.
+    $name = 'Probe.zip'  # ↳ Hält Testdaten von echten Archiven getrennt.
+    $file = Join-Path $Ordner $name  # ↳ Legt den endgültigen Testpfad fest.
+    $part = $file + '.part'  # ↳ Hält den Prüfort vor der Freigabe fest.
+    $sha = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'  # ↳ Erwartete SHA-256 der drei Testbytes.
+    $Herunterladen = $true  # ↳ Aktiviert ausschließlich die lokale Nachbildung des Downloads.
+    [IO.Directory]::CreateDirectory($Ordner) | Out-Null  # ↳ Verwendet den zuvor als unbenutzt geprüften Testordner.
+    try {  # ↳ Räumt den Testordner auch bei abgewiesenen Dateien auf.
+        $failure = $null  # ↳ Erwartet eine konkrete Ablehnung der falschen Prüfsumme.
+        try { $null = Get-VerifiedFile $name 'https://test.invalid/' ('0' * 64) } catch { $failure = $_.Exception.Message }  # ↳ Kontrolliert den Fehlerfall vor dem Umbenennen.
+        Must ($failure -like 'Pruefsumme falsch.*' -and [IO.File]::Exists($part) -and ![IO.File]::Exists($file)) 'Beschädigter Download freigegeben'  # ↳ Verlangt, dass die ungeprüfte Datei unveröffentlicht bleibt.
+        $verified = Get-VerifiedFile $name 'https://test.invalid/' $sha  # ↳ Prüft den Erfolgsfall mit passender Prüfsumme.
+        Must ($verified -eq $file -and [IO.File]::Exists($file) -and ![IO.File]::Exists($part)) 'Gültige Datei nicht übernommen'  # ↳ Verlangt genau die freigegebene Datei.
+        $Herunterladen = $false  # ↳ Prüft den folgenden Start ausschließlich aus dem vorhandenen Bestand.
+        Must ((Get-VerifiedFile $name 'https://test.invalid/' $sha) -eq $file) 'Offline-Prüfung gescheitert'  # ↳ Akzeptiert die unveränderte lokale Datei.
+        [IO.File]::WriteAllText($file, 'abcd')  # ↳ Verändert die bereits freigegebene Datei für die Gegenprobe.
+        $failure = $null  # ↳ Trennt den neuen Fehler von der ersten Ablehnung.
+        try { $null = Get-VerifiedFile $name 'https://test.invalid/' $sha } catch { $failure = $_.Exception.Message }  # ↳ Prüft erneut, bevor ein Server starten könnte.
+        Must ($failure -eq "Abweichende Datei, kein Start: $name") 'Veränderte Datei beim Offline-Start akzeptiert'  # ↳ Verlangt die Ablehnung bei geänderten lokalen Bytes.
+    } finally {  # ↳ Entfernt nur die eigenen Testdateien.
+        [IO.File]::Delete($part)  # ↳ Beseitigt eine mögliche Teildatei.
+        [IO.File]::Delete($file)  # ↳ Beseitigt das simulierte Archiv.
+        [IO.Directory]::Delete($Ordner)  # ↳ Entfernt ausschließlich den leeren Testordner.
+    }  # ↳ Ende der Bereinigung.
+}  # ↳ Ende der Archivprüfung.
+Test-Archiv $folder  # ↳ Prüft die echte Dateiprüfung mit einem vorgegebenen Download.
+Write-Output 'OK MODELLARCHIV · Fehlerhafte Übertragung und veränderte lokale Datei abgewiesen, gültige Datei auch offline angenommen'  # ↳ Meldet den Umfang der netzlosen Probe.
 $gb = [math]::Round($ram / 1GB)  # ↳ Setzt $gb auf [math]::Round($ram / 1GB)
 Write-Output "OK STARTPROFIL · Auto wählt Klein unter 12 GiB, Gemma4 bei 16 und 32 GB und bei unbekanntem Speicher, Qwen4 ab 48 GB · Qwen4 auf 16 GB und Gemma4 auf 8 GB halten im CPU-Betrieb vor jedem Download an und starten nur mit -Trotzdem, im Hybrid- und GPU-Betrieb mit Hinweis · Klein auf jedem Rechner · dieser Rechner $gb GB, Auto wählt $expected, ohne -Herunterladen kein Ordner und kein Download"  # ↳ Ergänzt Pick um Write-Output "OK STARTPROFIL · Auto…

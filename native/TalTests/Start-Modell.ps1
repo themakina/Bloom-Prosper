@@ -62,8 +62,9 @@ function Get-VerifiedFile([string]$Name,[string]$Address,[string]$Sha) {  # ↳ 
 }  # ↳ Ende von Get-VerifiedFile
 if (!$Server) {  # ↳ Prüft die Bedingung (!$Server)
     if ($Betrieb -ne 'CPU') { throw 'Fuer GPU oder Hybrid den passenden eigenen llama-server.exe mit -Server angeben.' }  # ↳ Prüft die Bedingung ($Betrieb -ne 'CPU') { throw 'Fuer GPU oder…
-    $zip='llama-b13346-bin-win-cpu-x64.zip'  # ↳ Setzt $zip auf 'llama-b13346-bin-win-cpu-x64.zip'
-    $archive=Get-VerifiedFile $zip "https://github.com/ggml-org/llama.cpp/releases/download/b13346/$zip" '83588e0f87aacc5664da812e18118e16ff45930b1a1b459b58a5d946ea55b4dc'  # ↳ Setzt $archive auf Get-VerifiedFile $zip…
+    # Der stabile Tag v1.2.0 verweist in nightly-tag.txt auf Build b13368 mit demselben Quellstand.
+    $zip='llama-b13368-bin-win-cpu-x64.zip'  # ↳ Trennt die geprüfte CPU-Fassung von früheren Downloads.
+    $archive=Get-VerifiedFile $zip "https://github.com/ggml-org/llama.cpp/releases/download/b13368/$zip" '6ddc1b22f4d41c191097cb1474e6ccc64d76f006c2b178cb04c61e64cddc103f'  # ↳ Prüft das offizielle Windows-Archiv vor dem Entpacken, auch beim Offline-Start.
 }  # ↳ Ende von Get-VerifiedFile
 if ($Profil -eq 'Qwen4') {  # ↳ Prüft die Bedingung ($Profil -eq 'Qwen4')
     $name='qwen4-35b-a3b'  # ↳ Setzt $name auf 'qwen4-35b-a3b'
@@ -99,7 +100,9 @@ Write-Host "Im Spiel unter Esc > Bloom Intelligence > Lokales Modell '$label' un
 try {  # ↳ Beginnt einen Abschnitt mit Fehlerbehandlung.
     # Without --cache-ram 0 the server keeps every request in a prompt cache of up to 8 GiB of host memory.
     # The game sends short, differing requests, so the cache only costs memory until the game's reserve blocks them.
-    & $Server --host 127.0.0.1 --port $Port --alias $name --model $model --ctx-size 4096 --parallel 1 --no-repack --poll 0 --n-gpu-layers $layers --no-webui --jinja --reasoning off --cache-ram 0  # ↳ Ergänzt Get-VerifiedFile um & $Server --host 127.0.0.1 --port…
+    $localOptions = @('--no-webui')  # ↳ Behält für einen eigenen Server die bisher unterstützte Option bei.
+    if ($bin) { $localOptions = @('--no-ui', '--offline', '--cors-origins', 'localhost') }  # ↳ Das geprüfte CPU-Paket arbeitet ohne Netzabrufe oder Weboberfläche und beschränkt Browserzugriffe auf denselben Ursprung.
+    & $Server --host 127.0.0.1 --port $Port --alias $name --model $model --ctx-size 4096 --parallel 1 --no-repack --poll 0 --n-gpu-layers $layers @localOptions --jinja --reasoning off --cache-ram 0  # ↳ Startet den Dienst für jeweils eine lokale Anfrage und deaktiviert den zusätzlichen Kontextspeicher.
     if ($LASTEXITCODE -ne 0) { throw "Der Modelldienst wurde mit Fehler $LASTEXITCODE beendet." }  # ↳ Prüft die Bedingung ($LASTEXITCODE -ne 0) { throw "Der Modelldienst…
 } finally {  # ↳ Ergänzt Get-VerifiedFile um } finally {
     if ($bin) { [IO.Directory]::Delete($bin,$true) }  # ↳ Prüft die Bedingung ($bin) { [IO.Directory]::Delete($bin,$true) }

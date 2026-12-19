@@ -8,6 +8,8 @@
 
 **In Entwicklung auf main** · Die veröffentlichte Windows-Version 1.3.0.0 bleibt unverändert.
 
+Der optionale lokale Modelldienst nutzt jetzt llama.cpp 1.2.0. Schon vorhandene, geprüfte Modelldateien bleiben nutzbar. Beim Wechsel der Serverversion muss nur das fehlende CPU-Archiv geladen werden.
+
 Neue Anfragen und Lieferverträge rechnen mit dem gerundeten Stückpreis der geforderten Güte. Die vereinbarten Preise in älteren Spielständen bleiben erhalten. Die [Anleitung zum ersten Verkauf](WEITENTAL.md#die-erste-ernte-verkaufen) zeigt jetzt zuerst den kurzen Weg zum Markt.
 
 Beim Feilschen am Hofstand prüft der Spielkern jetzt den Weg vom ersten Gebot bis zur Auszahlung nach dem Laden. Preise und Gesprächsfenster bleiben gleich.

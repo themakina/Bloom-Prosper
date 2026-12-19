@@ -1,6 +1,6 @@
 # Registerprüfung · 1.3.0.0 · 2026-12-18
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...f4f43d570c7118b012b010d375260fa856e08b4984d81b3a3cf7cf6aba80cb7e) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/7e1625affa64ee87677f9b7e0ce6b14261ccaad416550df8e51cb2214c96d580) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.3.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...2f2571083c7331b8160c2446cda9fc106fcca7acbafd707183b20c3d08d538e7) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/41cafe9a17fc50dab3c91cf1402a2938e8a44a3f7021bcdfd0153b5e3715bca2) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.3.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 475 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
@@ -39,6 +39,8 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 10. **BP-121 · Dauerhafter Mechanik-Audit** · Die weiteren Themen fachlich teilen, ältere Belege neu bewerten und die noch offenen Bedienwege einzeln durchspielen.
 
 ## Befunde und Grenzen
+
+- BP-115.06 und BP-081.01 · [Werkzeugstand](https://github.com/themakina/Bloom-Prosper/blob/41cafe9a17fc50dab3c91cf1402a2938e8a44a3f7021bcdfd0153b5e3715bca2/docs/Weitental2/Tests31/Werkzeugstand-Linux.txt) · Linux-Lauf mit SDK 11.0.101. Der gesonderte CPU-Test mit echtem Modell belegt keine Windows- oder GPU-Laufzeiten.
 
 - BP-081.02 und BP-084.01 · [Zwischenstand](https://github.com/themakina/Bloom-Prosper/blob/1f71a1c8abce96669cf67fb81f67714e13b39d6c8340968b4cdcf27e6b80930e/docs/Weitental2/Tests31/Modellreserve-Linux.txt) und [Pflanzenrat](https://github.com/themakina/Bloom-Prosper/blob/7e1625affa64ee87677f9b7e0ce6b14261ccaad416550df8e51cb2214c96d580/docs/Weitental2/Tests31/Modellfreigabe-Linux.txt) · Sperrgrund und Eingaben mit kontrollierten Antworten unter Linux. Windows und echte Modellantworten separat prüfen.
 
