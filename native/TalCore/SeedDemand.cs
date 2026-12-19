@@ -3,7 +3,7 @@ using static Bloom.Result;  // ↳ Verwendet dieselben Rückmeldungen wie der Au
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public sealed record SeedDemand(int Beds,int Required,int Free,int Ordered,int Basket,int Missing,  // ↳ Definiert den Datensatz SeedDemand
-    int OpenBeds,BasketLine[] Target,decimal Price,decimal? LoosePrice,int Uncovered);  // ↳ Übernimmt OpenBeds vom Typ int
+    int OpenBeds,BasketLine[] Target,decimal Price,decimal? LoosePrice,int Uncovered,int Preordered,int Fits,int Minimum,int NextNeed);  // ↳ Übernimmt OpenBeds vom Typ int
 
 public sealed record SeedDraft(int Site,BedSlice? Slice,string Crop,int Density){  // ↳ Speichert nur die Auswahl, niemals einen zugesagten Bestand oder Preis.
     internal bool Valid(int next)=>Site>0&&Site<next&&Crop!=null&&Valley.Content.Crop(Crop)&&Planting.Valid(Density)&&  // ↳ Prüft Kennung, Kultur und Anbaumuster auch beim Laden.
@@ -16,14 +16,16 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public const int SeedPlanBeds=Cell.Count; // A section requires at least one separate metre cell.  // ↳ Initialisiert SeedPlanBeds mit Cell.Count
     // One parcel always holds a whole number of portions. Mix loose and six-packs
     // using the checkout prices, including line discounts. Never buy surplus for a rebate.
-    public SeedDemand PlanSeed(string crop,int density,int beds){  // ↳ Definiert PlanSeed mit Rückgabetyp SeedDemand
+    public SeedDemand PlanSeed(string crop,int density,int beds)=>PlanAreas(crop,density,beds);  // ↳ Rechnet fehlende Beete weiterhin mit der Standardfläche für den Vorauskauf.
+    public SeedDemand PlanOpenSeed(string crop,int density)=>PlanAreas(crop,density,null);  // ↳ Der Werkzeughinweis berücksichtigt genau die noch freien Bereiche.
+    SeedDemand PlanAreas(string crop,int density,int? beds){  // ↳ Nutzt für Anzeige und Einkauf dieselbe Reihenfolge und dieselben Reservierungen.
         if(!Content.Crop(crop)||!Planting.Valid(density)||beds is <1 or >SeedPlanBeds)  // ↳ Lehnt die Eingabe mit ArgumentOutOfRangeException ab, falls !Content.Crop(crop)||!Planting.Valid…
             throw new ArgumentOutOfRangeException(nameof(beds),"Kultur, Pflanzabstand oder Beetanzahl prüfen.");  // ↳ Lehnt die Eingabe mit ArgumentOutOfRangeException ab
         var reserved=Player.Jobs.Concat(StaffSowing).Where(j=>j.Tool=="sow").Select(j=>j.Id).ToHashSet();  // ↳ Initialisiert reserved mit Player.Jobs.Concat(StaffSowing).Where(j=>j…
         var availableBeds=F.Tiles.Where(t=>t.Crop==""&&!reserved.Contains(t.Id)).OrderBy(t=>t.Id).ToArray();  // ↳ Initialisiert availableBeds mit ein Array aus F.Tiles.Where(t=>t.Crop==""&&!reserved…
         var pattern=Planting.For(Content.Goods[crop],density);  // ↳ Initialisiert pattern mit Planting.For(Content.Goods[crop],density)
-        int required=availableBeds.Take(beds).Sum(t=>pattern.On(t.SquareMetres).Portions)+Math.Max(0,beds-availableBeds.Length)*pattern.Portions;  // ↳ Initialisiert required mit availableBeds.Take(beds).Sum(t=>pattern.On…
-        return SeedQuote(crop,beds,required,availableBeds.Length,0);  // ↳ Der allgemeine Mengenvergleich bleibt unabhängig von der vorgemerkten Fläche.
+        int count=beds??availableBeds.Length;  // ↳ Ohne freie Fläche entsteht im Werkzeughinweis kein fiktiver Bedarf.
+        return SeedQuote(crop,count,availableBeds.Length,availableBeds.Take(count).Select(t=>pattern.On(t.SquareMetres).Portions),pattern.Portions);  // ↳ Rundet für jeden Bereich getrennt.
     }  // ↳ Ende der allgemeinen Mengenplanung.
     public Result RememberSowing(int site,string crop,int density){  // ↳ Ein Klick auf Bedarf und Einkauf merkt den konkreten Bereich.
         if(By(site) is not {Owner:0,Grows:true} b||F.Find(site) is not {Crop:""})return No("Wähle einen freien Bereich.");  // ↳ Ersetzt den bisherigen Entwurf nur durch ein gültiges Ziel.
@@ -40,10 +42,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(bed.Crop!="")return new(null,0,$"Bereich {p.Site} ist mit {bed.Definition.Name} belegt. Bitte neu wählen.");  // ↳ Schützt zwischenzeitlich ausgebrachte Kulturen.
         if(PlannedSowing(p.Site)!=null)return new(null,0,"Hier ist schon eine Aussaat geplant.");  // ↳ Berücksichtigt auch die Aufträge der Belegschaft.
         int need=Planting.For(Content.Goods[p.Crop],p.Density).On(bed.SquareMetres).Portions;  // ↳ Rundet ausschließlich für die tatsächlich gewählte Fläche.
-        int ahead=(PreorderOf(p.Crop)?.Units??0)+6*(PreorderOf("bulk."+p.Crop)?.Units??0);  // ↳ Noch unbezahlte Lieferzusagen mindern nur den zusätzlichen Einkaufsbedarf.
-        var demand=SeedQuote(p.Crop,1,need,1,ahead);  // ↳ Trennt entladene Portionen von Wagen und offener Fracht.
+        var demand=SeedQuote(p.Crop,1,1,[need],0);  // ↳ Nutzt für den gewählten Bereich dieselbe Bestandsrechnung wie für alle freien Bereiche.
         var action=ActionsAt(p.Site,p.Crop,p.Density).FirstOrDefault(a=>a.Key=="sow");  // ↳ Die reguläre Auftragsprobe prüft auch Saatposten und Erreichbarkeit.
-        return new(demand,ahead,action?.Reason??"Aussaat hier nicht möglich.");  // ↳ Die Vorschau löst keine Arbeit aus.
+        return new(demand,demand.Preordered,action?.Reason??"Aussaat hier nicht möglich.");  // ↳ Die Vorschau löst keine Arbeit aus.
     }  // ↳ Ende der erneuten Prüfung.
     public Result FinishSeedDraft(SeedDraft expected,bool sow){  // ↳ Nur eine ausdrückliche Bestätigung oder das Verwerfen beendet den Plan.
         if(Diary.Sowing is not {} p||p!=expected)return No("Saatplan geändert. Bitte erneut prüfen.");  // ↳ Schützt vor einem zweiten Klick und veralteten Dialogen.
@@ -56,8 +57,16 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende der Auftragsfreigabe.
         Diary.Sowing=null;Revision++;return Yes("Saatplan verworfen. Einkäufe bleiben erhalten.");  // ↳ Löscht keine Bestellung oder Vorräte.
     }  // ↳ Ende der Entscheidung.
-    SeedDemand SeedQuote(string crop,int beds,int required,int open,int preordered){  // ↳ Gemeinsame Packungsrechnung für allgemeine und flächengebundene Planung.
-        int free=FreeSeed(crop);  // ↳ Initialisiert free mit FreeSeed(crop)
+    SeedDemand SeedQuote(string crop,int beds,int open,IEnumerable<int> areaPortions,int fallback){  // ↳ Trennt den freien Vorrat von unterwegs befindlicher und zugesagter Saat.
+        int free=FreeSeed(crop),required=Math.Max(0,beds-open)*fallback;  // ↳ Nur der Vorauskauf zählt noch nicht angelegte Beete.
+        int used=0,fits=0,minimum=0,next=0;  // ↳ Die Reichweite bezieht sich ausschließlich auf vorhandene Bereiche.
+        foreach(int need in areaPortions){  // ↳ Die Reihenfolge der Bereiche bleibt unverändert.
+            if(minimum==0||need<minimum)minimum=need;  // ↳ Eine kleinere Fläche kann gesondert gewählt werden.
+            used+=need;  // ↳ Berücksichtigt alle vorherigen Bereiche.
+            if(used<=free)fits++;  // ↳ Nur bereits entladene und ungebundene Saat genügt zur Aussaat.
+            else if(next==0)next=need;  // ↳ Hält den Bedarf des ersten nicht gedeckten Bereichs fest.
+        }  // ↳ Ende der Reichweitenprüfung.
+        required+=used;  // ↳ Führt echte Flächen und etwaige Vorausplanung zusammen.
         int ordered=0;  // ↳ Initialisiert ordered mit 0
         string pack="bulk."+crop;  // ↳ Initialisiert pack mit "bulk."+crop
         if(PendingPurchase is {FromShop:true} order){  // ↳ Führt den Zweig aus, wenn PendingPurchase is {FromShop:true} order
@@ -66,6 +75,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Bedingung PendingPurchase is…
         int singles=InCart(crop),bundles=InCart(pack);  // ↳ Legt singles, bundles vom Typ int an
         int held=singles+6*bundles;  // ↳ Initialisiert held mit singles+6*bundles
+        int preordered=(PreorderOf(crop)?.Units??0)+6*(PreorderOf(pack)?.Units??0);  // ↳ Vorbestellte Ware senkt nur den offenen Einkauf, bis sie bezahlt und abgeholt ist.
         int missing=Math.Max(0,required-free-ordered-held-preordered);  // ↳ Initialisiert missing mit den größeren Wert aus (0,required-free-ordered-held-preordered)
         int available=OnShelf(crop),bulks=OnShelf(pack);  // ↳ Legt available, bulks vom Typ int an
         decimal Price(int n,int bulk)=>(n==0?0:ShelfPrice(crop,n))+(bulk==0?0:ShelfPrice(pack,bulk));  // ↳ Definiert die lokale Funktion Price
@@ -82,6 +92,6 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         List<BasketLine> target=[];  // ↳ Initialisiert target mit []
         if(looseCount>0)target.Add(new(crop,looseCount));  // ↳ Ergänzt new(crop,looseCount) in target, falls looseCount>0
         if(packCount>0)target.Add(new(pack,packCount));  // ↳ Ergänzt new(pack,packCount) in target, falls packCount>0
-        return new(beds,required,free,ordered,held,missing,open,[..target],total,loose,missing-best);  // ↳ Liefert eine neue Instanz mit (beds,required,free,ordered,held,missing…
+        return new(beds,required,free,ordered,held,missing,open,[..target],total,loose,missing-best,preordered,fits,minimum,next);  // ↳ Liefert eine neue Instanz mit (beds,required,free,ordered,held,missing…
     }  // ↳ Ende der Packungsrechnung.
 }  // ↳ Ende von Valley
