@@ -16,9 +16,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Tell(result.Message);  // ↳ Ruft Tell mit result.Message auf
     }  // ↳ Ende von PlanWalk
     internal FinePoint? Pivot;  // ↳ Hält die freie Position bis zur Bestätigung des Baus.
-    internal bool FreeLocation=>Tool=="build"&&Site.Rotatable(Plan)&&Pivot!=null;  // ↳ Beschränkt freie Drehpunkte auf die drehbaren Bauobjekte.
+    internal bool FreeLocation=>Tool=="build"&&Site.FreePosition(Plan)&&Pivot!=null;  // ↳ Auch Hofleuchten und Kübel können neben einer Hauswand frei stehen.
     internal void Precision(bool enabled){  // ↳ Wechselt zwischen freiem Drehpunkt und Platzierung im Raster.
-        if(!Site.Rotatable(Plan))return;  // ↳ Prüft die Bedingung (!Site.Rotatable(Plan))return;
+        if(!Site.FreePosition(Plan))return;  // ↳ Bindet nur Gegenstände mit frei wählbarem Mittelpunkt ein.
         if(!enabled)Pivot=null;  // ↳ Prüft die Bedingung (!enabled)Pivot=null;
         else if(Anchor is Cell a){  // ↳ Prüft die Bedingung (Anchor is Cell a)
             var site=Proposed(a);  // ↳ Ermittelt site für Precision.
@@ -54,13 +54,19 @@ public partial class Main  // ↳ Definiert die Klasse Main
         return q.Cell.Inside?q:null;  // ↳ Liefert q.Cell.Inside?q:null
     }  // ↳ Ende von FineKey
     Cell? BuildingHover(Vector2 position){  // ↳ Folgt dem Mauszeiger bis zum Festlegen des Drehpunkts.
-        if(!FreeLocation||Anchor!=null||Ui.Covered(position))return ToCell(position);  // ↳ Prüft die Bedingung (!FreeLocation||Anchor!=null||Ui.Covered(positio…
+        if(Radial&&pressWorld&&!Ui.Covered(position)&&FineGround(position) is {} target)return BendTo(target);  // ↳ Aktualisiert die Kurve auch bei Bewegung innerhalb desselben Meters.
+        if(!FreeLocation||Anchor!=null||Ui.Covered(position))return ToCell(position);  // ↳ Bestehende Werkzeugauswahl für Raster und feste Anker.
         if(FineGround(position) is not {} q)return null;  // ↳ Prüft die Bedingung (FineGround(position) is not {} q)return null;
         Pivot=q.Point;  // ↳ Setzt Pivot auf q.Point;
         return q.Cell;  // ↳ Liefert q.Cell
     }  // ↳ Ende von BuildingHover
-    void ChooseLocation(Vector2 position,Cell start,Cell end,bool ctrl){  // ↳ Übernimmt beim Loslassen den genauen Bodenpunkt, auch bei Strg und Klick.
-        if(Tool=="build"&&Site.Rotatable(Plan)&&(FreeLocation||ctrl)){  // ↳ Prüft die Bedingung (Tool=="build"&&Site.Rotatable(Plan)&&(FreeLocat…
+    Cell BendTo((Cell Cell,FinePoint Point) target){  // ↳ Vorschau und abschließender Mausklick nutzen denselben Punkt.
+        if(bendEnds is {} ends&&ends.End!=target.Point){bendEnds=ends with{End=target.Point};lastStroke=null;}  // ↳ Verwirft den alten Verlauf schon bei einem Zentimeter Änderung.
+        return target.Cell;  // ↳ Liefert die zugehörige Zelle für den gespeicherten Entwurf.
+    }  // ↳ Ende der Aktualisierung des Bogenendes.
+    void ChooseLocation(Vector2 position,Cell start,Cell end,bool ctrl){  // ↳ Bestätigt die genaue Position beim Loslassen.
+        if(Radial&&FineGround(position) is {} target)end=BendTo(target);  // ↳ Erfasst das Ende auch ohne vorangegangene Mausbewegung.
+        if(Tool=="build"&&Site.FreePosition(Plan)&&(FreeLocation||ctrl)){  // ↳ Der angeklickte Bodenpunkt gilt auch beim Versetzen.
             if(FineGround(position) is not {} q)return;  // ↳ Prüft die Bedingung (FineGround(position) is not {} q)return;
             Pivot=q.Point;end=q.Cell;  // ↳ Setzt Pivot auf q.Point;end=q.Cell;
         }  // ↳ Ende von ChooseLocation
@@ -82,7 +88,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         SwitchTool("build");  // ↳ Ruft SwitchTool mit "build" auf
         if(b.Display!=null)PotKey=b.Display;  // ↳ Setzt PotKey auf b.Display, falls b.Display!=null
         Plan=b.Kind;Moving=b.Id;PlanTurn=b.Dir;Fine=b.Skew;Pivot=b.Pivot;  // ↳ Setzt Plan auf b.Kind;Moving=b.Id;PlanTurn=b.Dir;…
-        Bays=b.Bays;DepthRows=b.Rows;Anchor=b.Anchor;NoteTime=0;  // ↳ Setzt Bays auf b.Bays
+        Bays=b.Bays;DepthRows=b.Rows;Anchor=b.Anchor;NoteTime=0;  // ↳ Übernimmt die Originalgröße beim Versetzen.
+        if(Site.FreePosition(Plan)&&Pivot==null)LocateAt((int)Math.Round(b.X*100),(int)Math.Round(b.Z*100));  // ↳ Startet am bisherigen Mittelpunkt ohne Sprung um einen halben Meter.
         RefreshSite();  // ↳ Ruft RefreshSite auf
     }  // ↳ Ende von BeginMove
     internal Vector2? TurnHandle(){  // ↳ Definiert TurnHandle mit Rückgabetyp Vector2?

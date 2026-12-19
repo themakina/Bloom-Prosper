@@ -195,6 +195,12 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-betrieb")){foreach(var frame in EnterpriseChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-huelsen")){foreach(var frame in PodStageChecks())yield return frame;yield break;}  // ↳ Verfolgt beide Ernten von Erbsen und Buschbohnen einzeln.
         if(OS.GetCmdlineUserArgs().Contains("--tal-bauhilfe")){foreach(var frame in BuildReviewChecks())yield return frame;yield break;}  // ↳ Prüft die Bauberatung bei Bedarf einzeln im laufenden Spiel.
+        if(OS.GetCmdlineUserArgs().Contains("--tal-freibau")){  // ↳ Startet die drei zusammengehörenden Bauprüfungen im Spielfenster.
+            foreach(var frame in FreeBuildChecks())yield return frame;  // ↳ Bedient die freien Baukanten und Wegenden.
+            foreach(var frame in LocationChecks())yield return frame;  // ↳ Prüft weiterhin die vorhandenen Winkel- und Koordinatenfelder.
+            foreach(var frame in RadiusChecks())yield return frame;  // ↳ Sichert Belag und Preis der bisherigen Kreiswege.
+            yield break;  // ↳ Beendet den gezielten Lauf nach der letzten Bauprobe.
+        }  // ↳ Ende der gezielten Prüfung.
         if(OS.GetCmdlineUserArgs().Contains("--tal-pflanzplatz")){foreach(var frame in PlantPlaceChecks())yield return frame;yield break;}  // ↳ Startet nur die gezielte Prüfung der freien Pflanzplätze.
         if(OS.GetCmdlineUserArgs().Contains("--tal-flora")){  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
             foreach(var frame in BotanyChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus BotanyChecks()

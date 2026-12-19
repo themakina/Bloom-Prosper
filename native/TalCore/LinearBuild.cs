@@ -66,7 +66,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         foreach (var b in S.Sites)  // ↳ Verarbeitet jedes b aus S.Sites
         {  // ↳ Beginn von Schleife über S.Sites
             if (b.Kind == kind && b.Owner == 0) { fresh.Remove(b.At); continue; }  // ↳ Führt den Zweig aus, wenn b.Kind == kind && b.Owner == 0
-            if (b.Cells().Any(fresh.Contains)) return No($"Im Weg steht ein Objekt   ·   {b.Spec.Name}");  // ↳ Ruft No auf, falls b.Cells().Any(fresh.Contains)
+            if (b.Cells().Any(p=>fresh.Contains(p)&&(arc==null||b.CutsArc(arc,p)))) return No($"Im Weg steht ein Objekt   ·   {b.Spec.Name}");  // ↳ Ein Kurvenrand neben einer Hauswand darf in derselben Zelle liegen.
             if (fence && b.Entrance && fresh.Contains(b.Door)) return No($"Zugang freihalten   ·   {b.Spec.Name}");  // ↳ Ruft No auf, falls fence && b.Entrance && fresh.Contains(b…
         }  // ↳ Ende von Schleife über S.Sites
         if (fresh.Count == 0) return No("Diese Strecke ist bereits vorhanden.");  // ↳ Meldet die Ablehnung „Diese Strecke ist bereits vorhanden.“, falls fresh.Count == 0
@@ -88,7 +88,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if (!Accessible(checkedMap, all))  // ↳ Ruft No auf, falls !Accessible(checkedMap, all)
                 return No("Der Zaun blockiert einen Zugang, eine Person oder einen laufenden Weg.");  // ↳ Ruft No auf
         }  // ↳ Ende von Bedingung fence
-        else if (!Map.Connected(Home.Door, stroke)) return No("Ein Teil des Kieswegs ist nicht erreichbar.");  // ↳ Sonst gilt die Bedingung !Map.Connected(Home.Door, stroke)
+        else if (arc==null?!Map.Connected(Home.Door,stroke):!stroke.Any(Map.Free)||!Map.Connected(Home.Door,stroke.Where(Map.Free))) return No("Ein Teil des Kieswegs ist nicht erreichbar.");  // ↳ Prüft alle begehbaren Mittelpunkte und verlangt wenigstens einen Anschluss.
         if (F.Money < price) return No($"{LineSize(kind,fresh.Count,area)}   ·   {Euro.Show(price)}   ·   fehlen {Euro.Show(price-F.Money)}");  // ↳ Prüft die Bedingung (F.Money < price) return…
         return Yes($"{LineSize(kind, fresh.Count,area)} neu   ·   {Euro.Show(price)}");  // ↳ Liefert Yes($"{LineSize(kind, fresh.Count,area)} neu ·…
     }  // ↳ Ende von PlanLine

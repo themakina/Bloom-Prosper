@@ -1,31 +1,38 @@
-name: Ausgangsprobe zu den Rastergrenzen am Hofstand
+name: Vollständige Spielprobe Freibau mit eigener Importkopie
 on:
   push:
     branches: [codex/register-13]
 permissions:
   contents: read
 jobs:
-  pruefen:
+  nachweis:
     if: github.repository == 'themakina/Bloom-Prosper'
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 35
     env:
-      STAND: 'e5a4de841e4c7e9cf8eb911d507be65500dbd28099a854fa74d77e0d4a7bed68'
+      STAND: '71ba50c2f1d523bd5245c94ebe79201e8001770a06628f6c5052c0e40fa12330'
+      LIBGL_ALWAYS_SOFTWARE: '1'
     defaults:
       run:
         shell: bash
     steps:
-      - name: Vollständigen Stand und Historie holen
+      - name: Exakten Stand und Historie holen
         run: |
-          git clone "https://github.com/$GITHUB_REPOSITORY.git" src
-          cd src
-          git checkout --detach "$STAND"
-          test "$(git rev-parse HEAD^{tree})" = '08893869534a25455ef5e7823de6ad3d06eb67f9585333ff8f5ced415306121c'
-          git fsck --full --no-dangling
+          git clone --branch codex/freies-bauen "https://github.com/$GITHUB_REPOSITORY.git" src
+          test "$(git -C src rev-parse HEAD)" = "$STAND"
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
         with:
           dotnet-version: 11.0.x
-      - name: Ausgangsprobe zu den Rastergrenzen am Hofstand
+      - name: Godot und Spiel bauen
+        working-directory: src
+        run: |
+          set -euo pipefail
+          python3 -B native/Tools/godot_holen.py "$RUNNER_TEMP/godot" | tee "$RUNNER_TEMP/editor.txt"
+          GODOT=$(sed -n 's/^GODOT=//p' "$RUNNER_TEMP/editor.txt")
+          echo "GODOT=$GODOT" >> "$GITHUB_ENV"
+          dotnet build native/Tal -m:1 -v:q
+          "$GODOT" --headless --path native/Tal --import
+      - name: Baukonturen, Bauhilfe und Bedienelemente
         working-directory: src
         run: |
           set -euo pipefail
@@ -56,7 +63,73 @@ jobs:
           EOF
           dotnet run --project ../probe/Probe.csproj -c Release
           dotnet build native/TalTests -m:1 -c Release -v:q
-          dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --gartenform
-          dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --balance 12 56
+          dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --freibau
+          for test in freibau bauhilfe schalter pflanzplatz; do
+            log="$RUNNER_TEMP/$test.log"
+            BLOOM_TAL_QA=$(mktemp -d) timeout 720 "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-"$test" 2>&1 | tee "$log"
+            if grep -E '^(ERROR|FEHLER|SHADER ERROR|Unhandled exception|SCRIPT ERROR)' "$log"; then exit 1; fi
+          done
+          grep -q '^OK FREIBAU ·' "$RUNNER_TEMP/freibau.log"
+      - name: Vollständiges Kernspiel mit Hilfezielen und Prüfprotokoll
+        working-directory: src
+        run: |
+          set -euo pipefail
+          git status --porcelain --untracked-files=all | sed -n '1,12p'
+          git worktree add --detach ../pruefung "$STAND"
+          cp -a native/Tal/.godot ../pruefung/native/Tal/
+          cd ../pruefung
           test -z "$(git status --porcelain)"
-          python3 -B native/Tools/arbeitsplan.py 014 015 017 021 022 030 140 --json > "$RUNNER_TEMP/plan.json"
+          test "$(git rev-parse HEAD)" = "$STAND"
+          bash native/Tools/einzelnachweis.sh . Freibau-Linux.txt "Freies Bauen, exakte Kanten und Bogenenden. Persönliche Sichtprüfung und Windows separat."
+          file=docs/Weitental2/Tests31/Freibau-Linux.txt
+          grep -c '^OK ' "$file"
+          grep -E '^(OK FREIBAU ·|OK BAUKANTEN ·|OK HILFEZIELE|Spielcode )' "$file"
+          grep -q '^OK FREIBAU ·' "$file"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: Nachweis
+          path: pruefung/docs/Weitental2/Tests31/Freibau-Linux.txt
+          retention-days: 1
+          if-no-files-found: error
+      - name: Vergleich mit den bisherigen acht Spielweisen
+        working-directory: pruefung
+        run: |
+          set -euo pipefail
+          dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --balance 12 56
+          dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --gartenform
+  spielwelt:
+    if: github.repository == 'themakina/Bloom-Prosper'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      STAND: '71ba50c2f1d523bd5245c94ebe79201e8001770a06628f6c5052c0e40fa12330'
+      LIBGL_ALWAYS_SOFTWARE: '1'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Exakten Stand und Historie holen
+        run: |
+          git clone --branch codex/freies-bauen "https://github.com/$GITHUB_REPOSITORY.git" src
+          test "$(git -C src rev-parse HEAD)" = "$STAND"
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: 11.0.x
+      - name: Godot und Spiel bauen
+        working-directory: src
+        run: |
+          set -euo pipefail
+          python3 -B native/Tools/godot_holen.py "$RUNNER_TEMP/godot" | tee "$RUNNER_TEMP/editor.txt"
+          GODOT=$(sed -n 's/^GODOT=//p' "$RUNNER_TEMP/editor.txt")
+          echo "GODOT=$GODOT" >> "$GITHUB_ENV"
+          dotnet build native/Tal -m:1 -v:q
+          "$GODOT" --headless --path native/Tal --import
+      - name: Freies Bauen unter OpenGL ohne Aufnahme
+        working-directory: src
+        run: |
+          set -euo pipefail
+          log="$RUNNER_TEMP/spielwelt.log"
+          BLOOM_TAL_QA=$(mktemp -d) timeout 720 xvfb-run -a "$GODOT" --path native/Tal --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy --windowed --resolution 1280x720 --disable-vsync --fixed-fps 60 -- --tal-check --tal-freibau 2>&1 | tee "$log"
+          if grep -E '^(ERROR|FEHLER|SHADER ERROR|Unhandled exception|SCRIPT ERROR)' "$log"; then exit 1; fi
+          grep -q 'Mesa.*llvmpipe' "$log"
+          grep -q '^OK FREIBAU ·' "$log"

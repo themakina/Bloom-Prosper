@@ -182,7 +182,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                     SketchMarks();  // ↳ Ruft SketchMarks auf
                 }else{  // ↳ Ende von Bedingung App.LaneTool
                     var status=App.SiteCheck(b);var tint=!status.Ok?Coral:F.Money>=V.BuildCost(b,App.Moving)?Mint:Ochre;  // ↳ Initialisiert status mit App.SiteCheck(b)
-                    if(b.Angled&&App.Anchor!=null){  // ↳ Führt den Zweig aus, wenn b.Angled&&App.Anchor!=null
+                    if(b.Angled&&!App.FreeLocation&&App.Anchor!=null){  // ↳ Im freien Modus zeichnet nur der exakte Umriss die Baufläche nach.
                         foreach(var cell in b.Cells())Boundary(cell.X,cell.Z,1,1,new Color(tint,.25f),.048f,.7f);  // ↳ Verarbeitet jedes cell aus b.Cells()
                     }  // ↳ Ende von Bedingung b.Angled&&App.Anchor!=null
                     Outline(b,tint,.28f,3.8f);  // ↳ Ruft Outline auf
@@ -334,7 +334,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von Seeds
     void BuildPanel(){  // ↳ Definiert die Aktion BuildPanel
         string Label(string k)=>k switch{"apple"=>"apple","pump"=>"sprinkler","glass"=>"sprout","stand"=>"shop","terrace"=>"build","shed"=>"build","path"=>"stone",_=>k};  // ↳ Definiert die lokale Funktion Label
-        Side("Hof   /   Bauplanung",App.Moving==0?"Bauplätze":App.Plan=="shed"?"Umbau":"Versetzen",App.Radial||Site.Rotatable(App.Plan)?630:578);  // ↳ Ruft Side auf.
+        Side("Hof   /   Bauplanung",App.Moving==0?"Bauplätze":App.Plan=="shed"?"Umbau":"Versetzen",App.Radial||Site.FreePosition(App.Plan)?630:578);  // ↳ Ruft Side auf.
         Button(Left+186,161,152,38,"Gelände   "+App.Shortcut("terrain"),()=>App.Open("terrain"),size:17,control:"Gelände");  // ↳ Bietet „Gelände“ als Aktion an
         int i=0;  // ↳ Initialisiert i mit 0
         var b=App.Proposed(App.Anchor??App.Hover??new(0,0));  // ↳ Initialisiert b mit App.Proposed(App.Anchor??App.Hover??new(0…
@@ -343,7 +343,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             int x=Left+(i%2)*177,y=213+(i/2)*37;i++;  // ↳ Legt x, y vom Typ int an
             var spec=Spec.All[k];var rect=new Rect2(x,y,170,34);  // ↳ Initialisiert spec mit Spec.All[k]
             bool active=k==App.Plan;  // ↳ Initialisiert active mit k==App.Plan
-            RowCard(rect,spec.Name,()=>{App.ResetDrawing();if(k!="path"&&App.Trace==Main.TraceMode.Radius)App.Trace=Main.TraceMode.Straight;App.Plan=k;App.Pivot=null;App.Bays=App.DepthRows=1;App.Moving=0;App.PlanTurn=App.Fine=0;App.NoteTime=0;App.RefreshSite();},active);  // ↳ Ruft RowCard auf.
+            RowCard(rect,spec.Name,()=>{App.ResetDrawing();if(k!="path"&&App.Trace==Main.TraceMode.Radius)App.Trace=Main.TraceMode.Straight;App.Plan=k;App.Pivot=Site.FreePosition(k)?new FinePoint(50,50):null;App.Bays=App.DepthRows=1;App.Moving=0;App.PlanTurn=App.Fine=0;App.NoteTime=0;App.RefreshSite();},active);  // ↳ Ruft RowCard auf.
             Icon(Label(k),x+21,y+17,28);  // ↳ Ruft Icon auf
             T(k=="path"&&App.Pavers?"Pflasterweg":spec.Name,x+42,y+17,120,16,active?Milk:Ink);  // ↳ Ruft T auf
         }  // ↳ Ende von Schleife über Spec.Buildable
@@ -376,10 +376,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Button(Left,443,Span,42,stored>0?$"Bausatz aus Lager ({stored}) · Fachmarkt":due>0?$"Abholung · {due} bestellt":"Bausatz abholen · "+Euro.Show(V.ShelfPrice("lamp",1)),  // ↳ Bietet „Bausatz planen“ als Aktion an
                 ()=>OpenStore("lamp",1),size:17,control:"Bausatz planen");  // ↳ Übergibt ()=>OpenStore("lamp",1)
         }else Hint(b.Kind=="path"&&App.Moving>0?"Beim Versetzen bleibt der Belag erhalten.":b.Spec.Benefit,Left,460,Span,Fade,16,19);  // ↳ Ende von Bedingung b.Kind=="lamp"&&App.Moving==0
-        if(Site.Rotatable(b.Kind)){  // ↳ Führt den Zweig aus, wenn Site.Rotatable(b.Kind)
+        if(Site.FreePosition(b.Kind)){  // ↳ Die Position lässt sich unabhängig von den erlaubten Drehwinkeln einstellen.
             ChoiceButton(Left,682,85,36,"Raster",()=>App.Precision(false),!App.FreeLocation,size:16,advice:"Setzt die Mitte auf das Bauraster zurück.");  // ↳ Zeigt „Raster“ mit der zugehörigen Bedienaktion.
             ChoiceButton(Left+92,682,72,36,"Frei",()=>App.Precision(true),App.FreeLocation,size:16,advice:"Genauen Punkt der Wiese anklicken. Strg + Pfeil bewegt die Mitte um 1 cm, mit Umschalt um 10 cm.");  // ↳ Zeigt „Frei“ mit der zugehörigen Bedienaktion.
-            T(App.FreeLocation?"Strg + Pfeil · 1 cm":"Strg + Klick · frei",Left+173,700,174,16,Green);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
+            T(App.FreeLocation?"Strg + Pfeil · 1 cm":"Strg + Klick · frei",Left+173,700,174,16,Green);  // ↳ Erklärt den nächsten präzisen Schritt für beide Modi.
+        }  // ↳ Beendet die Wahl zwischen freier und eingerasteter Mitte.
+        if(Site.Rotatable(b.Kind)){  // ↳ Nur drehbare Bauten tragen einen stufenlosen Winkelregler.
             RangeField("bearing","Winkel",Left,522,Span,App.Bearing,0,359,App.TurnTo,"°",hint:"Winkel eintippen, Regler oder goldenen Griff ziehen. R dreht um 90°. Esc verwirft den Drehzug.");  // ↳ Ruft RangeField auf
         }else if(App.Plan!="apple"){  // ↳ Ende von Bedingung Site.Rotatable(b.Kind)
             for(int n=0;n<4;n++){  // ↳ Wiederholt den Schritt, solange n<4
