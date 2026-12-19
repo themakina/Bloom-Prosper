@@ -1135,12 +1135,20 @@
       "supplement": [
         "Freibau-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "9f816044b0556a4bff14e06f15a250aa96933cd3030d7dc6a3f8920048856e7d",
+      "results": "3bef10f23a04f790873a53f9e3c71384b16578e6d6aca58acb2c8c7a0fec49a9",
+      "supplement": [
+        "Nachbarpreis-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "9f816044b0556a4bff14e06f15a250aa96933cd3030d7dc6a3f8920048856e7d",
-  "results": "3bef10f23a04f790873a53f9e3c71384b16578e6d6aca58acb2c8c7a0fec49a9",
+  "code": "3f1399e5b5f9f6b42c038721e3c3131a708af4533df57c3c84932aa83e996aa0",
+  "results": "82109a763b3d09f85bf3082917265a8d342dff3d967fc127cc73e20c595b3b5f",
   "supplement": [
-    "Nachbarpreis-Linux.txt"
+    "Preisbindung-Dienst-Linux.txt"
   ]
 }

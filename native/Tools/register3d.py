@@ -99,10 +99,10 @@ EVIDENCE.update(Betriebkern='Betriebsrechnung im Linux-Kern',Betriebspiel='Linux
 LOG.update(Logikkern='Logikszenarien-Linux')  # ↳ Ruft LOG.update auf.
 LOG.update(Logikkern='Teilschritt-Linux')  # ↳ Ruft LOG.update auf.
 LOG.update(Logikkern='Integritaet-Preiswege-Linux')  # ↳ Ruft LOG.update auf.
-LOG.update(Logikkern='Warenort-Personal-Linux')  # ↳ Ruft LOG.update auf.
+LOG.update(Logikkern='Preisbindung-Dienst-Linux')  # ↳ Ruft LOG.update auf.
 PROBE_TYPES.update(Logikkern='Kern')  # ↳ Ruft PROBE_TYPES.update auf.
 EVIDENCE.update(Logikkern='Systemübergreifende Logikprüfung im Linux-Kern')  # ↳ Ruft EVIDENCE.update auf.
-LOG.update(Preiskern='Nachbarpreis-Linux')  # ↳ Ruft LOG.update auf.
+LOG.update(Preiskern='Preisbindung-Dienst-Linux')  # ↳ Ruft LOG.update auf.
 PROBE_TYPES.update(Preiskern='Kern')  # ↳ Ruft PROBE_TYPES.update auf.
 EVIDENCE.update(Preiskern='Preiswege und Aufschlüsselungen im Linux-Kern')  # ↳ Ruft EVIDENCE.update auf.
 LOG.update(Lagekern='Vertragslieferung-Linux',Lagespiel='Vertragslieferung-Linux')  # ↳ Ruft LOG.update auf.
