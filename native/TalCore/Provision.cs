@@ -146,10 +146,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     };  // ↳ Ende von ListPrice
     public Result SaveBasket(IEnumerable<BasketLine> rows){  // ↳ Definiert SaveBasket mit Rückgabetyp Result
         var copy=rows.Take(RangeGoods.Count+1).ToList();  // ↳ Initialisiert copy mit eine Liste aus rows.Take(RangeGoods.Count+1)
-        if(!BasketValid(copy))return No("Menge oder Artikel prüfen.");  // ↳ Meldet die Ablehnung „Menge oder Artikel prüfen.“, falls !BasketValid(copy)
+        if(!BasketValid(copy,receipt:true))return No("Menge oder Artikel prüfen.");  // ↳ Meldet die Ablehnung „Menge oder Artikel prüfen.“, falls !BasketValid(copy,receipt:true)
         Retail().List=copy;Revision++;return Yes("Einkaufsliste gespeichert.");  // ↳ Setzt Retail().List auf copy
     }  // ↳ Ende von SaveBasket
-    // Regal, einzelne Vorbestellung und gebündelte Rückgabe haben verschiedene Höchstmengen.
+    // Eine Wunschliste darf auch die Vorbestellmenge vom Beleg enthalten.
+    // Am Regal gilt weiterhin die Regalgröße. Eine Rückgabe kann mehrere Belege umfassen.
     static bool BasketValid(List<BasketLine> rows,bool receipt=false,bool returning=false)=>rows.Count<=RangeGoods.Count&&rows.All(r=>  // ↳ BasketValid liefert rows.Count<=RangeGoods.Count&&rows.All(r=>…
         r is { Key:not null,Units:>0 }&&RangeGoods.TryGetValue(r.Key,out var item)&&  // ↳ Verknüpft die Teilausdrücke mit &&
         r.Units<=(returning?ReturnLimit(item):receipt?Math.Max(item.Shelf,PreorderLimit(item)):item.Shelf))&&  // ↳ Verknüpft die Teilausdrücke mit <=
@@ -173,7 +174,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von ReceivingSpace
     SupplyOffer QuoteItems(IEnumerable<BasketLine> requested,bool held){  // ↳ Definiert QuoteItems mit Rückgabetyp SupplyOffer
         var rows=requested.Take(RangeGoods.Count+1).ToList();  // ↳ Initialisiert rows mit eine Liste aus requested.Take(RangeGoods.Count+1)
-        if(!BasketValid(rows)||rows.Count==0)return new([],0,0,0,"Wähle Artikel und Menge.");  // ↳ Liefert eine neue Instanz mit ([],0,0,0,"Wähle Artikel und Menge."), falls !BasketValid(rows)||rows.Count==0
+        if(!BasketValid(rows,receipt:!held)||rows.Count==0)return new([],0,0,0,"Wähle Artikel und Menge.");  // ↳ Liefert eine neue Instanz mit ([],0,0,0,"Wähle Artikel und Menge."), falls !BasketValid(rows,receipt:!held)||rows.Count==0
         var lines=rows.Select(l=>new ReceiptLine(l.Key,l.Units,ShelfPrice(l.Key,l.Units))).ToArray();  // ↳ Initialisiert lines mit ein Array aus rows.Select(l=>new ReceiptLine(l.Key,l…
         return QuotePurchase(lines,held);  // ↳ Übergibt die aktuellen Regalpreise an dieselbe Prüfung wie die Ausgabe.
     }  // ↳ Ende der Regalabfrage.
@@ -187,6 +188,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(reservations==null){  // ↳ Für Ware an der Ausgabe gelten weder die heutige Saison noch der freie Regalbestand.
                 int cart=held?InCart(key):0;  // ↳ An der Hallenkasse gehört der eigene Wagen zur verfügbaren Menge.
                 if(l.Units>cart)reason??=SeasonBlock(key) is {Length:>0} off?off:null;  // ↳ Bereits eingepackte Ware behält ihre Freigabe.
+                if(l.Units>product.Shelf)reason??=$"{product.Name} · für {l.Units} Stück bitte vorbestellen.";  // ↳ Zeigt die vollständige Wunschmenge samt aktuellem Preis, sperrt aber den Direktkauf.
                 int free=OnShelf(key);  // ↳ Derselbe Regalwert gilt für Prüfung und Rückmeldung.
                 if(free+cart<l.Units)reason??=$"{product.Name} · nur {free} am Markt. {RestockNote(key)}".TrimEnd();  // ↳ Nennt den nächsten Nachschub.
             }  // ↳ Ende der Regalprüfung.
@@ -401,7 +403,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(!ValidWorks()||!ValidCart()||!ValidNursery())return false;  // ↳ Liefert false, falls !ValidWorks()||!ValidCart(…
         if(shop==null)return true;  // ↳ Liefert true, falls shop==null
         if(!ValidHall(shop)||!ValidSupply(shop)||!ValidPreorders(shop)||!ValidReturns(shop))return false;  // ↳ Liefert false, falls !ValidHall(shop)||!ValidSupply(shop…
-        if(shop.Since<1||shop.Since>F.Day||!BasketValid(shop.List)||!shop.Stars.All(RangeGoods.ContainsKey)||!Euro.Valid(shop.Capital)||shop.Installed<0)return false;  // ↳ Liefert false, falls shop.Since<1||shop.Since>F…
+        if(shop.Since<1||shop.Since>F.Day||!BasketValid(shop.List,receipt:true)||!shop.Stars.All(RangeGoods.ContainsKey)||!Euro.Valid(shop.Capital)||shop.Installed<0)return false;  // ↳ Liefert false, falls shop.Since<1||shop.Since>F…
         Dictionary<string,int> waiting=[];  // ↳ Initialisiert waiting mit []
         if(shop.Order is {} o){  // ↳ Führt den Zweig aus, wenn shop.Order is {} o
             if(o.Day<shop.Since||o.Day>F.Day||o.Lines.Count==0||o.Lines.Count>RangeGoods.Count||  // ↳ Liefert false, falls o.Day<shop.Since||o.Day>F.Day||o.Lines…
