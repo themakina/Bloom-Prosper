@@ -12,6 +12,12 @@ Der letzte gemeinsame Stand der alten HTML-Ausgabe, des 2D-Spiels und der heutig
 | Frühere Prüfungen | [Messreihen und Versionsberichte](https://github.com/themakina/Bloom-Prosper/tree/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Weitental2) · [Methodenvergleiche](https://github.com/themakina/Bloom-Prosper/tree/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Hofgarten) | [Prüfstand](../../docs/Weitental2/TESTING.md) |
 | Historische Aufträge | [Gesamttext](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/Bloom-Prosper-Masterauftrag.md) · [Register 0.2.0](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/FEATURE_REGISTRY-0.2.0.md) | [Originale und heutige Zuordnung](../../FEATURE_REGISTRY.md) |
 
+## Sonnenhof 0.2.0 für Windows
+
+Das [Erstellungsskript](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/native/Tools/Build-Windows.ps1) legte die [Starthilfe für Sonnenhof](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/native/SPIELSTART.txt) ins damalige Windows-Paket. Für das heutige Spiel gilt die [Starthilfe für Weitental](../../native/TalTests/SPIELSTART.txt).
+
+Die [Hofansicht](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Sonnenhof-0.2.0.png) und der [Talbote nach der Tomatenernte](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/docs/Talbote-0.2.0.png) zeigen die exportierte 2D-Fassung. Die damalige [Spielbeschreibung](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/Historie/Dokumentation/Spielidee.md) ordnet beide Bilder ein. Der [Prüfbericht](https://github.com/themakina/Bloom-Prosper/blob/35a8d9848af2b0c293346ce62046e2ed3c89d78fda5868a9af235619848ed432/Historie/Dokumentation/TESTING.md) beschreibt die Aufnahmebedingungen.
+
 ## Einen früheren Stand öffnen
 
 Im vollständigen Git-Klon kann ein zweiter Arbeitsordner den früheren Stand aufnehmen. Laufende Änderungen bleiben im bisherigen Ordner erhalten.

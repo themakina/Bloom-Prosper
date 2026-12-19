@@ -65,6 +65,8 @@ Bei mehrzeiligen Zeichenketten, eingebetteten Shadern, Zeilenfortsetzungen und h
 - **Formprüfung** nennt die Prüfung je Datei. JSON, JSON-Zeilen, Python und Projekt-XML werden eingelesen. Für glTF werden die externen Puffergrößen abgeglichen. Godot-Importe müssen auf vorhandene Quellen zeigen. „Dateikennung“ prüft den Dateikopf. „Binärbestand“ bedeutet, dass die Datei lesbar und gefüllt ist. Darstellung und Spielbalance erfordern gesonderte Proben.
 - **Inhaltsgleich mit** bezieht sich auf dasselbe Git-Objekt im Index. Git speichert denselben Inhalt einmal. Bei künftigen Treffern zuerst Verwendung, Lizenz und Verweise prüfen. Die historische HTML-Ausgabe, der 2D-Client und alte Berichte sind im [Git-Verlauf](../../Historie/Dokumentation/README.md) erreichbar. Bei mehr als zwei Pfaden ist ein Vergleichspfad angegeben.
 
+Bei einer Auslagerung wie der [Starthilfe und den Bildern von Sonnenhof](../../Historie/Dokumentation/README.md#sonnenhof-020-für-windows) die Git-Objektkennungen der Dateien im Arbeitsstand und im Archiv vergleichen. Die Originale unter ihrem vollständigen Archiv-Commit verlinken. `dokulinks.py` prüft die Ziele im 2D-Archiv anhand des lokalen Git-Verlaufs. Auch nach dem Entfernen von Pfaden das Dateiverzeichnis neu erzeugen.
+
 Nach dem Hinzufügen oder Verschieben von Dateien, nach einer Änderung der Zuordnung oder nach dem Auflösen einer Inhaltsgleichheit zuerst die betroffenen Pfade gezielt mit `git add` vormerken. Dann im Projektordner ausführen.
 
 ```sh

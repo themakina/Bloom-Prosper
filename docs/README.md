@@ -39,6 +39,8 @@ Das [Funktionsregister](../FEATURE_REGISTRY.md) und die [durchsuchbare HTML-Ausg
 
 Das [Archiv](../Historie/Dokumentation/README.md) führt zu festen Git-Ständen mit den früheren Spielregeln, Anwendungen und Messwerten. Der [Grundauftrag](ENTWICKLUNGSAUFTRAG.md) und die [Windows-Erweiterung](ERWEITERUNG_WINDOWS.md) liefern weiterhin die ursprünglichen IDs.
 
+Die [Starthilfe und die Bildschirmbilder von Sonnenhof 0.2.0](../Historie/Dokumentation/README.md#sonnenhof-020-für-windows) gehören zur früheren 2D-Ausgabe.
+
 <details>
 <summary>Frühere Dateinamen nachschlagen</summary>
 
