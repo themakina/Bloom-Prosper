@@ -50,6 +50,22 @@ static class PlacementTests  // ↳ Hält die Grenzfälle von Kollision, Zugang 
         }  // ↳ Ende der Wegkantenprobe.
         var arc=new CircularWalk(new(-4,1),new(4,1),4,1,false){Ends=new(new(17,89),new(17,89))};  // ↳ Prüft einen exakt acht Meter langen Durchmesser.
         Check(arc.Minimum==4&&(arc with{Ends=new(new(17,89),new(18,89))}).Minimum==5,"Grenze des Mindestradius");  // ↳ Schon ein Zentimeter mehr verlangt einen größeren Radius.
-        Console.WriteLine("OK BAUKANTEN · −1 cm gesperrt, 0 bis 50 cm frei, gedrehte Wände, Türen, Ladeprüfung und Kurvenenden");  // ↳ Kennzeichnet ausschließlich die bestandenen Kernprüfungen.
+        foreach(bool houseFirst in new[]{true,false})  // ↳ Baut zunächst den Stand oder zunächst den Weg.
+        foreach(int z in new[]{85,90}){  // ↳ Verschiebt die freie Gerade von der gemeinsamen Kante in das Haus.
+            var farm=Valley.Create(263);farm.F.Money=500;  // ↳ Startet für jede Baureihenfolge mit identischer Wiese und Kasse.
+            var lane=new CircularWalk(new(-3,1),new(2,1),0,1,false){Ends=new(new(22,z),new(22,z))};  // ↳ Der Weg berührt Feldmitten, die durch das Haus gesperrt sind.
+            var start=houseFirst?farm.BuildSite(a):farm.BuildLine("path",[],arc:lane);  // ↳ Bezahlt nur das erste Bauwerk.
+            Check(start.Ok,start.Message);  // ↳ Erkennt schon eine Verschiebung der Ausgangslage.
+            var state=ValleyStore.Encode(farm);  // ↳ Merkt sich die Kasse und den vollständigen Hof.
+            var finish=houseFirst?farm.BuildLine("path",[],arc:lane):farm.BuildSite(a);  // ↳ Bestätigt den zweiten Auftrag an der gemeinsamen Kante.
+            Check(finish.Ok==(z==85),finish.Message);  // ↳ Eine echte Überschneidung scheitert unabhängig von der Reihenfolge.
+            if(!finish.Ok)Check(state.SequenceEqual(ValleyStore.Encode(farm)),"Abgelehnter Weg ohne Buchung");  // ↳ Kein Teilauftrag bleibt zurück.
+            else Check(ValleyStore.Decode(ValleyStore.Encode(farm)).F.Money==427,"Weg neben dem Stand");  // ↳ Die gespeicherte Kasse enthält 500 abzüglich 68 und 5 Euro.
+        }  // ↳ Beide Reihenfolgen sind vollständig geprüft.
+        var corner=Valley.Create(263);corner.F.Money=500;  // ↳ Legt einen eigenen Garten für den Eckdurchgang an.
+        Cell west=new(-2,1),east=new(-1,1);  // ↳ Beide Ziele sind frei, der direkte Schritt streift die Wandecke.
+        Check(corner.BuildSite(a with{Skew=29}).Ok&&corner.Map.Free(west)&&corner.Map.Free(east),"Freie Enden des Schritts");  // ↳ Trennt den Kantentest von gesperrten Positionen.
+        Check(!corner.Map.Edge(west,east)&&!corner.Map.Edge(east,west)&&corner.Map.Find(west,east) is {Count:>1},"Umweg an der Ecke");  // ↳ Beide Richtungen müssen der schrägen Ecke ausweichen.
+        Console.WriteLine("OK BAUKANTEN · −1 cm gesperrt, 0 bis 50 cm frei, Türen, Umweg, Laden und Weg in beiden Baureihenfolgen");  // ↳ Kennzeichnet ausschließlich die bestandenen Kernprüfungen.
     }  // ↳ Ende des gesamten Bauversuchs.
 }  // ↳ Ende der Prüfklasse.
