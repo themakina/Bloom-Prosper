@@ -1,5 +1,7 @@
 ## Befunde und Grenzen
 
+- BP-106.02 und BP-091.07 · [Ernteplan](https://github.com/themakina/Bloom-Prosper/blob/be66bdf63b4a401e2e306d1a1077db5b99e51039eb825e81ebf82fa2b48e6b0b/docs/Weitental2/Tests31/Ernteplan-Linux.txt) auf Spielcode ce8e8409. Der Tag ist die frühestmögliche Reife. Vergleich von Menge, Güte und Reifetag je Beet, einschließlich einer Auswahl außerhalb der ersten zehn Ursachen. Prognose für Preise und Nachfrage sowie persönliche Abnahme offen.
+
 - BP-103.05 und BP-046.02 · [Flugraum](https://github.com/themakina/Bloom-Prosper/blob/1acfe4735d0127fcf8a1263e736636434d40d35eec9effb1bd59a935b70616d0/docs/Weitental2/Tests31/Flugraum-Linux.txt) auf Spielcode 30166c46. Abstände am Zaun und am gedrehten Schuppen. Die Besuche auf dem Hof und ihre Wirkung bleiben gleich. Persönlicher Sichtvergleich steht aus.
 
 - BP-017.01, BP-021.05, BP-131.01 und BP-134.01 · [Bauvergleich](https://github.com/themakina/Bloom-Prosper/blob/c04c38a1cb4936dbaeb5ada0c97e7892e7aaf4ba3e42f60effb4a9cfa054d765/docs/Weitental2/Tests31/Bauvergleich-Linux.txt) auf Spielcode 29c9366f. Bauteile und Zeit für sechs Baupläne sowie neun Schuppenmodule. Vollständiger Auftrag am Hofstand, F1 vor dem Kauf der Kühlzelle. Andere technische Arbeiten sowie persönliche Prüfung offen.

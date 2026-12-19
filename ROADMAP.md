@@ -12,6 +12,8 @@ Seit 1.0.0.0 kannst du [Personal einstellen](docs/Weitental2/SPIELTIPPS.md#perso
 
 ## Nächste Ziele für Grafik und Spielgefühl
 
+Den [Ernteplan](docs/Weitental2/SPIELTIPPS.md#wann-kann-ich-welches-beet-ernten) während einer Trockenperiode mit den tatsächlichen Ernten vergleichen. Anschließend die Lagerbelegung und Nachfrage für diese Tage prüfen.
+
 Den [Flug an Blüten](docs/Weitental2/SPIELTIPPS.md#was-trägt-der-wind-mit-sich) bei tiefer Kamera neben Dachüberständen und einzelnen Zierteilen sichten.
 
 Den [Bauvergleich](docs/Weitental2/SPIELTIPPS.md#lohnt-sich-der-eigenbau) mit knapper Hofkasse spielen. Anschließend die tatsächlich gewählte Transportart mit Wegzeit und Kosten vor dem Einkauf ausweisen.
