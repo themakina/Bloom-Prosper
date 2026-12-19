@@ -118,6 +118,7 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         var day=v.Earnings(1);  // ↳ Initialisiert day mit v.Earnings(1)
         Check(day.Revenue==price&&day.Goods==seed&&day.Contribution==price-seed&&day.Result==price-seed&&  // ↳ Prüft „Ergebnis des Verkaufstags“
             day.CashChange==price&&day.StockChange==-seed&&day.Running.Length==0,"Ergebnis des Verkaufstags");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Check(day.FarmSquareMetres==576&&day.ResultPerSquareMetre==(price-seed)/576m,"Verkaufsergebnis je Quadratmeter des ganzen Hofs");  // ↳ Rechnet aus Verkauf und verbrauchter Saat nach, unabhängig von Beetgröße und Kassenänderung.
         var end=v.Balance();  // ↳ Initialisiert end mit v.Balance()
         Check(end.Cash==32+price&&end.Goods==0&&end.Earned==price-seed&&end.Equity==open.Equity+price-seed,"Bilanz nach dem Verkauf");  // ↳ Prüft „Bilanz nach dem Verkauf“
         Audit(v);  // ↳ Ruft Audit mit v auf
@@ -1290,7 +1291,35 @@ public static class EnterpriseTests  // ↳ Definiert die Klasse EnterpriseTests
         }  // ↳ Ende des Hofwechsels.
         Console.WriteLine("OK BETRIEBSABFRAGEN · fünf Zeiträume, drei Radieschen zu 0,80 € und eine Erbse zu 0,53 €, gleiche Erklärungen und Lieferhinweise nach Hofwechsel");  // ↳ Meldet die Prüfung der gemeinsamen Werte.
     }  // ↳ Ende der Abfrageprobe.
+    static void AreaResults(){  // ↳ BP-071.09 · Unterscheidet eine belegte Null von einem fehlenden Flächenbezug.
+        var v=Valley.Create(263);  // ↳ Beginnt mit der eigenen Startparzelle und fremden Nachbarflächen.
+        Check(v.Earnings(7) is {FarmSquareMetres:576,ResultPerSquareMetre:0},"Leerer Hof mit Ergebnis null");  // ↳ Gemeinde und freie Nachbarflächen zählen nicht.
+        var parcel=v.S.Land.First(p=>p.Owner==-1&&v.Adjacent(p));  // ↳ Wählt eine tatsächlich erreichbare Erweiterung.
+        Check(!v.BuyLand(parcel.Key).Ok&&v.Earnings(1).FarmSquareMetres==576,"Abgelehnter Zukauf");  // ↳ Eine fehlende Zahlung verändert den Nenner nicht.
+        Do(v.Hire());  // ↳ Die Aushilfe wird ohne Verkauf als Aufwand verbucht.
+        Check(v.Earnings(1) is {Result:-18,ResultPerSquareMetre:-.03125m},"Verlust auf der Startparzelle");  // ↳ 18 Euro auf 576 m² bleiben vor der Anzeige ungerundet.
+        Do(v.Finish());  // ↳ Der Grundstückskauf gehört zum Folgetag.
+        v.F.Money+=600;  // ↳ Einmalige Testfinanzierung außerhalb des Ergebnisses für zwei echte Käufe.
+        Do(v.BuyLand(parcel.Key));  // ↳ Der erste Kauf unterbricht die konstante Flächenbasis.
+        Do(v.BuyLand(v.S.Land.First(p=>p.Owner==-1&&v.Adjacent(p)).Key));  // ↳ Beide Käufe landen in einer Anlage desselben Tages.
+        v=Reload(v);  // ↳ Vergleicht Bücher, Hof und Auswertung vor und nach dem Laden.
+        Check(v.Earnings(1) is {Result:0,FarmSquareMetres:null,ResultPerSquareMetre:null},"Zukauftag ohne Flächenbezug");  // ↳ Keine nachträgliche Verteilung auf den vergrößerten Hof.
+        Do(v.Finish());  // ↳ Erst ab diesem Tag sind alle drei Parzellen durchgängig im Besitz.
+        Do(v.Hire());  // ↳ Gleiche Schichtkosten erlauben den unabhängigen Flächenvergleich.
+        byte[] raw=ValleyStore.Encode(v);  // ↳ Sichert die Bücher vor dem Wechsel der Auswertung.
+        Check(v.Earnings(1) is {FarmSquareMetres:1728} today&&today.ResultPerSquareMetre==-18m/1728m,"Drei eigene Parzellen");  // ↳ Zählt Grundstücke statt Anlagenzeilen.
+        foreach(int days in new[]{2,7,28,112})  // ↳ Prüft die Grenze am ersten Auswertungstag und alle längeren Fenster.
+            Check(v.Earnings(days).ResultPerSquareMetre==null,"Zeitraum mit Landkauf");  // ↳ Auch am ersten Tag fehlt die genaue Kaufzeit.
+        Check(raw.SequenceEqual(ValleyStore.Encode(v)),"Flächenauswertung bucht nichts");  // ↳ Kasse und Spielzustand bleiben bytegleich.
+        Audit(Reload(v),600);  // ↳ Nur die Testfinanzierung darf außerhalb der Rechnung stehen.
+        Do(v.Finish());  // ↳ Schiebt den Kauftag aus dem Zweitagesfenster.
+        Check(v.Earnings(2).FarmSquareMetres==1728,"Zwei volle Tage nach dem Zukauf");  // ↳ Belegt den Bezugswert vor dem künstlichen Verlust eines Tagesberichts.
+        v.F.Reports.Clear();  // ↳ Simuliert eine Lücke im Tagesbuch außerhalb des heutigen Tags.
+        Check(v.Earnings(2).ResultPerSquareMetre==null&&v.Earnings(1).FarmSquareMetres==1728,"Lücke nur im gewählten Zeitraum");  // ↳ Heute bleibt auch ohne Vortagsbeleg unabhängig lesbar.
+        Console.WriteLine("OK HOFFERGEBNIS · 18 € Verlust auf 576 und 1728 m² · zwei Zukäufe am selben Tag · Zeitraum mit Kauf ohne Quotient · Speichern und Laden");  // ↳ Hält die Grenzen der Flächenrechnung fest.
+    }  // ↳ Ende der Probe zur Hoffläche.
     public static void Run(){  // ↳ Definiert die Aktion Run
+        AreaResults();  // ↳ Prüft den Flächenbezug der Ergebnisrechnung.
         FirstRadish();  // ↳ Ruft FirstRadish auf
         Twin();  // ↳ Ruft Twin auf
         Supplies();  // ↳ Ruft Supplies auf

@@ -7,6 +7,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     int enterpriseTab,enterpriseSpan=7,productPage,assetPage,enterpriseShown,enterpriseReasons;  // ↳ Legt enterpriseTab, enterpriseSpan, productPage, assetPage, enterpriseShown, enterpriseReasons vom Typ int an
+    internal string EnterpriseArea {get;private set;}="";  // ↳ Die Fensterprobe liest genau die sichtbare Ergebniszeile.
     internal string EnterpriseEquity {get;private set;}="";  // ↳ Die Bedienprobe liest die tatsächlich angezeigte Eigenkapitalquote.
     internal string EnterpriseSpoilage {get;private set;}="";  // ↳ Hält den sichtbaren Anteil für die Bedienprobe bereit.
     string productChoice="";  // ↳ Initialisiert productChoice mit ""
@@ -168,7 +169,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Line("Sonstige Erträge",e.Other,optional:true);  // ↳ Ruft Line auf
         Line("Kreditzinsen",e.Interest,true,optional:true);  // ↳ Ruft Line auf
         Line("Ergebnis",e.Result,strong:true);  // ↳ Ruft Line auf
-        Hint("Anschaffungen und Vorräte sind kein Aufwand. Sie stehen in der Bilanz und werden erst durch Verbrauch, Verkauf oder Abschreibung zu Kosten.",546,y+8,440,Fade,15,20);  // ↳ Ruft Hint auf
+        EnterpriseArea=e.ResultPerSquareMetre is {} value?  // ↳ Das Ergebnis bezieht sich auf den vollständigen Hof im gewählten Zeitraum.
+            $"Ergebnis je m² · {e.FarmSquareMetres} m² Hoffläche · {value.ToString("0.00####",System.Globalization.CultureInfo.GetCultureInfo("de-DE"))} €":  // ↳ Zeigt auch Gewinne und Verluste unter einem Cent je Quadratmeter.
+            "Ergebnis je m² unbekannt · konstante Fläche unbelegt";  // ↳ Kein nachträgliches Verteilen auf einen neu erworbenen Hofteil.
+        T(EnterpriseArea,546,y+6,446,15,Ink);  // ↳ Nenner und Ergebnis direkt unter der Gesamtsumme.
+        T("Je Arbeitsstunde unbekannt · Arbeitszeiten fehlen",546,y+28,446,15,Fade);  // ↳ Aus Schichtkosten lassen sich weder Eigenarbeit noch tatsächliche Einsatzzeiten ableiten.
+        Hint("Anlagen und Vorräte werden erst durch Verbrauch, Verkauf oder Abschreibung zu Kosten.",546,y+56,446,Fade,15,20);  // ↳ Erklärt den Unterschied zwischen Ausgabe und Aufwand unter den Kennzahlen.
         int ry=262;  // ↳ Initialisiert ry mit 262
         void Pair(string label,string value,Color tone,bool strong=false){  // ↳ Definiert die lokale Funktion Pair
             T(label,1030,ry,270,16,strong?Ink:Fade,false,strong);T(value,1300,ry,145,16,tone,false,strong,true);ry+=27;  // ↳ Ruft T auf

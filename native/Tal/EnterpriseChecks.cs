@@ -191,6 +191,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(Panel=="ledger"&&Frozen&&Ui.EnterpriseView is {Tab:0,Span:7,Rows:0,Product:""}&&spans.All(s=>Ui.HasAction("Betrieb "+s)),"Leere Produktseite mit vier Zeiträumen");  // ↳ Prüft „Leere Produktseite mit vier Zeiträumen“
         controls+=Ui.AuditPremium();Shot("betrieb-leer");  // ↳ Ergänzt controls um Ui.AuditPremium()
         Page("Ergebnis",1);yield return 0;controls+=Ui.AuditPremium();  // ↳ Ruft Page auf
+        Must(Ui.EnterpriseArea=="Ergebnis je m² · 576 m² Hoffläche · 0,00 €","Neuer Hof mit belegtem Nullergebnis");  // ↳ Ein leerer Hof hat bereits eine eigene Parzelle.
         Page("Bilanz",2);yield return 0;controls+=Ui.AuditPremium();Shot("betrieb-eroeffnung");  // ↳ Ruft Page auf
         var open=V.Balance();  // ↳ Initialisiert open mit V.Balance()
         decimal seeds=V.SupplyCosts().Sum(x=>x.Amount);  // ↳ Initialisiert seeds mit die Summe für V.SupplyCosts()
@@ -295,6 +296,13 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Ui.EnterpriseView.Reasons==V.ExplainProduct("radish",7).Count,"Produktseite nennt jeden Grund");  // ↳ Verknüpft die Teilausdrücke mit ==
         Must(Ui.EnterpriseSpoilage==$"Verdorben 0 von {ownUnits} · 0 %","Rest im Lager zählt nicht als Verkauf");  // ↳ Nur die zwei verkauften Chargen zählen zur Bezugsmenge.
         Ui.AuditPremium();Shot("betrieb-gewinn");  // ↳ Ruft Ui.AuditPremium auf
+        var beforeArea=ValleyStore.Encode(V);  // ↳ Hält den Zustand nach dem zweiten Verkauf fest.
+        Page("Ergebnis",1);yield return 0;  // ↳ Öffnet die Betriebsrechnung über die vorhandene Registerkarte.
+        string perMetre=((own-ownCost)/576m).ToString("0.00####",System.Globalization.CultureInfo.GetCultureInfo("de-DE"));  // ↳ Rechnet aus beiden Verkaufspreisen und den entnommenen Loskosten nach.
+        Must(Ui.EnterpriseArea==$"Ergebnis je m² · 576 m² Hoffläche · {perMetre} €","Wochenergebnis je Quadratmeter");  // ↳ Nutzt die gesamte eigene Parzelle einschließlich Haus und Wege.
+        Hit("Betrieb Heute");yield return 0;Ui.AuditPremium();  // ↳ Wechselt tatsächlich den Zeitraum im Ergebnisfenster.
+        Must(Ui.EnterpriseView.Span==1&&Ui.EnterpriseArea.EndsWith(" · "+perMetre+" €")&&beforeArea.SequenceEqual(ValleyStore.Encode(V)),"Flächenwert am Verkaufstag ohne Buchung");  // ↳ Beide Verkaufsvorgänge liegen vollständig im heutigen Zeitraum.
+        GD.Print("OK HOFFLÄCHE IM SPIEL · 576 m² · leere Bücher und zwei Verkäufe · heute und sieben Tage · ",perMetre," € je m² · Hof unverändert");  // ↳ Vermerkt die sichtbare Kennzahl des durchgespielten Hofs.
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
 
         // Storage and wage. The stored radish spends a night in the farm store. Mira carries it to the market, her shift costs more than it earns.
