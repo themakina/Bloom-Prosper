@@ -1382,12 +1382,20 @@
       "supplement": [
         "Marktzusage-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "afb617fa833ce075ece8c620b7015622699cc54cdb54c4bb2343ce214926aba2",
+      "results": "dd56a9c001c836ac4174ff17d0f58ea674954dd56d7df944df5d36bc1045f823",
+      "supplement": [
+        "Freigabe-1.4-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "afb617fa833ce075ece8c620b7015622699cc54cdb54c4bb2343ce214926aba2",
-  "results": "dd56a9c001c836ac4174ff17d0f58ea674954dd56d7df944df5d36bc1045f823",
+  "code": "953b1e8a8235c9f64e15eb7a9bc3297941f58478fc6d17c10db69184dad28c9c",
+  "results": "dba9f2f2fcc09fa193ef9db03b998d049ed0c5c3d19b88d9e9b44d66fceadd37",
   "supplement": [
-    "Freigabe-1.4-Linux.txt"
+    "Freigabe-1.4b-Linux.txt"
   ]
 }

@@ -128,7 +128,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int unpaid=Math.Max(frost.Missing,hail.Missing),scar=Math.Min(frost.Grade,hail.Grade);  // ↳ Legt unpaid, scar vom Typ int an
         bool dried=dry.Missing>0||dry.Grade<0,rotten=rot.Missing>0||rot.Grade<0;  // ↳ Legt dried, rotten vom Typ bool an
         if(!dried&&!rotten)return null;  // ↳ Liefert null, falls !dried&&!rotten
-        int units=Game.HarvestUnits(t),lost=TollLoss(t,unpaid,Math.Max(dry.Missing,rot.Missing)),now=Game.Grade(t);  // ↳ Legt units, lost, now vom Typ int an
+        int units=t.PickedCrop+Game.HarvestUnits(t),lost=TollLoss(t,unpaid,Math.Max(dry.Missing,rot.Missing)),now=Game.Grade(t);  // ↳ Die einmalige Erstattung umfasst den Güteverlust aller Ladungen derselben Ernte.
         int sound=Game.GradeWith(t,scar<0?scar:Nature.Damage>0?DamageGrade(t,r.GradeChange):0);  // ↳ Initialisiert sound mit Game.GradeWith(t,scar<0?scar:Nature…
         if(lost==0&&sound<=now)return null;  // ↳ Liefert null, falls lost==0&&sound<=now
         decimal full=CoverPrice(t.Crop,sound),damage=lost*full+units*(full-CoverPrice(t.Crop,now));  // ↳ Legt full, damage vom Typ decimal an

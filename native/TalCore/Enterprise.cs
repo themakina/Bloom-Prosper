@@ -476,7 +476,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int next=F.Next,batches=F.Kitchen.Count,eggs=0,harvests=1;  // ↳ Legt next, batches, eggs, harvests vom Typ int an
         string input="",pack="";  // ↳ Legt input, pack vom Typ string an
         Dictionary<int,int>? stock=null;  // ↳ Initialisiert stock mit null
-        var bed=F.Find(j.Id);  // ↳ Initialisiert bed mit F.Find(j.Id)
+        var bed=F.Find(j.Id);  // ↳ Merkt das verarbeitete Beet vor dem Erntegang.
+        int pickedBefore=bed?.PickedCrop??0;  // ↳ Die letzte Ladung setzt den Zähler zurück. Frühere Körbe sind bereits bewertet.
         switch(j.Tool){  // ↳ Wählt den Fall für j.Tool
             case "sow":input=j.K;break;  // ↳ Behandelt den Wert "sow"
             case "feed":input="compost";break;  // ↳ Behandelt den Wert "feed"
@@ -509,8 +510,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
             case "harvest" or "pick":  // ↳ Ergänzt die Deklaration von Fallunterscheidung für j.Tool
                 if(fresh.Length>0&&book.Centres.TryGetValue(j.Id,out var grown)){  // ↳ Führt den Zweig aus, wenn fresh.Length>0&&book.Centres.TryGetValue…
-                    int of=j.Tool=="harvest"&&F.Find(j.Id) is {Crop:not ""}?harvests:1;  // ↳ Initialisiert of mit je nach j.Tool=="harvest"&&F.Find… entweder harvests oder 1
-                    MoveCost(grown,1,of,()=>LotCost(fresh[0]));  // ↳ Ruft MoveCost auf
+                    int n=fresh[0].N,of=n;  // ↳ Einmalige vollständige Ernten übernehmen den Rest der Kosten.
+                    if(j.Tool=="harvest"&&bed is {Crop:not ""}){  // ↳ Ein Teil der Ernte steht noch oder die Pflanze treibt wieder aus.
+                        int left=n+bed.RemainingCrop;  // ↳ Zählt die vor diesem Gang noch unbewerteten Stücke der laufenden Runde.
+                        of=left+(harvests-1)*(pickedBefore+left);  // ↳ Jede weitere Runde behält wie bisher einen vollen Rundenanteil.
+                    }  // ↳ Ende der Aufteilung zwischen Ladungen und Kulturrunden
+                    MoveCost(grown,n,of,()=>LotCost(fresh[0]));  // ↳ Überträgt nur den Anteil dieser Ladung. Der letzte Gang übernimmt den Centrest.
                     if(grown.Parts.Count==0)book.Centres.Remove(j.Id);  // ↳ Entfernt j.Id aus book.Centres, falls grown.Parts.Count==0
                 }  // ↳ Ende von Bedingung fresh.Length>0&&book.Centres…
                 break;  // ↳ Verlässt den aktuellen Fall oder die Schleife

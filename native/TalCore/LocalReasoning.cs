@@ -39,7 +39,8 @@ public readonly record struct MachineLoad(double Cpu,long SpareMb,long? VideoMb=
     public int Budget(ModelEndpoint ep,ModelTier level){  // ↳ Definiert Budget mit Rückgabetyp int
         if(Limit(ep)!="")return 0;  // ↳ Liefert 0, falls Limit(ep)!=""
         int tokens=level switch{ModelTier.Small=>320,ModelTier.Balanced=>512,_=>768};  // ↳ Initialisiert tokens mit den passenden Fall für level
-        if(Cpu>.75||SpareMb<ep.ReserveMb*2||Graphics>.75||VideoMb>ep.VideoLimitMb*.8)tokens=Math.Min(tokens,320);  // ↳ Setzt tokens auf den kleineren Wert aus (tokens,320), falls Cpu>.75||SpareMb<ep.ReserveMb*2||Graphic…
+        bool graphicsBusy=ep.Profile!=InferenceProfile.Cpu&&(Graphics>.75||VideoMb>ep.VideoLimitMb*.8);  // ↳ Nur GPU und Hybrid nutzen die im Profil einstellbare Grafikgrenze.
+        if(Cpu>.75||SpareMb<ep.ReserveMb*2||graphicsBusy)tokens=Math.Min(tokens,320);  // ↳ CPU und Arbeitsspeicher begrenzen weiterhin alle Betriebsarten.
         return tokens;  // ↳ Liefert tokens
     }  // ↳ Ende von Budget
 }  // ↳ Ende von MachineLoad

@@ -56,10 +56,46 @@ public static class IntegrityTests  // ↳ Definiert die Klasse IntegrityTests
         Check(b.Load(1).F.Money==balance && b.Recovered, "Einzige Sicherung");  // ↳ Prüft „Einzige Sicherung“
         b.Save(1,old);  // ↳ Speichert über b.Save
         Check(a.Inspect(1,true).Cash==balance, "Gerettete Kopie geschützt");  // ↳ Prüft „Gerettete Kopie geschützt“
-        b.Delete(1);  // ↳ Ruft b.Delete mit 1 auf
+        b.Delete(b.PreviewSlot(1));  // ↳ Löscht die gerade geprüfte Fassung von Platz 1.
         Reject<IOException>(()=>a.Save(1,v),"Gelöschten Hof erneut angelegt");  // ↳ Ruft Reject auf
         Check(!a.Exists(1), "Gelöscht bleibt gelöscht");  // ↳ Prüft „Gelöscht bleibt gelöscht“
     }  // ↳ Ende von CompetingSessions
+
+    static void ConfirmedDeletion(string dir)  // ↳ Zwei echte Sitzungen teilen einen Ordner.
+    {  // ↳ Prüft Änderungen zwischen Profilanzeige und endgültiger Bestätigung.
+        var a = new ValleyStore(dir);  // ↳ Zeigt den ursprünglichen Hof.
+        var b = new ValleyStore(dir);  // ↳ Ersetzt den Platz im zweiten Fenster.
+        var first = Valley.Create(744);  // ↳ Gleicher Name und Tag sollen keine Freigabe erteilen.
+        a.Create(1, first);  // ↳ Startet ohne Sicherung.
+        var old = a.PreviewSlot(1);  // ↳ Entspricht der offenen Profilseite.
+        b.Delete(b.PreviewSlot(1));  // ↳ Das zweite Fenster bestätigt den angezeigten Stand.
+        var replacement = Valley.Create(745);  // ↳ Richtet einen anderen Hof ein.
+        b.Create(1, replacement);  // ↳ Prüft den Tausch ohne Sicherung.
+        Reject<IOException>(()=>a.Delete(old),"Fremde Neuanlage");  // ↳ Die Platznummer allein genügt nicht.
+        replacement.ToggleLights();  // ↳ Erzeugt eine neue Generation mit Sicherung.
+        b.Save(1, replacement);  // ↳ Beide Dateien gehören dem neuen Hof.
+        var fresh = b.PreviewSlot(1);  // ↳ Merkt sich den Zustand des neuen Hofs.
+        Reject<IOException>(()=>a.Delete(old),"Fremder Hof samt Sicherung");  // ↳ Keine der Dateien geht verloren.
+        Check(fresh.MatchesLoaded && !a.PreviewSlot(1).MatchesLoaded && b.PreviewSlot(1)==fresh,"Aktive Sitzung und Dateipaar");  // ↳ Eine erneute Vorschau lädt keinen fremden Stand.
+        Reject<IOException>(()=>a.Save(1,first),"Vorschau ersetzt Laden");  // ↳ Erhält den bisherigen Schreibschutz.
+        string path=Path.Combine(dir,"Tal-1.bloomtal");  // ↳ Verändert nur die Sicherung.
+        File.WriteAllBytes(path+".bak",ValleyStore.Encode(first));  // ↳ Die Hauptdatei bleibt unverändert.
+        Reject<IOException>(()=>b.Delete(fresh),"Andere Sicherung");  // ↳ Ein veralteter Dialog darf keine Sicherung entfernen.
+        Check(b.Inspect(1,true).Digest==old.Primary && b.Inspect(1,false).Digest==fresh.Primary,"Beide Fassungen erhalten");  // ↳ Keine Teillöschung.
+        var pair=b.PreviewSlot(1);  // ↳ Prüft auch das Verschwinden der Hauptdatei.
+        File.Delete(path);  // ↳ Die Sicherung ist jetzt der einzige Hof.
+        Reject<IOException>(()=>b.Delete(pair),"Nur noch Sicherung vorhanden");  // ↳ Schützt den verbliebenen Hof.
+        Check(b.Load(1).S.Seed==744 && b.Recovered && b.PreviewSlot(1).MatchesLoaded,"Sicherung weiter ladbar");  // ↳ Eine Wiederherstellung bleibt möglich.
+        var rescued=b.PreviewSlot(1);  // ↳ Bindet die einzelne Sicherung.
+        File.WriteAllBytes(path,[1,2]);  // ↳ Eine beschädigte Hauptdatei ist ebenfalls ein neuer Zustand.
+        Reject<IOException>(()=>b.Delete(rescued),"Hauptdatei hinzugekommen");  // ↳ Eine neue Anzeige ist erforderlich.
+        var damaged=b.PreviewSlot(1);  // ↳ Auch eine unlesbare Datei bekommt eine Kennung.
+        File.WriteAllBytes(path,[1,3]);  // ↳ Gleiche Länge genügt nicht.
+        Reject<IOException>(()=>b.Delete(damaged),"Beschädigte Datei ersetzt");  // ↳ Verhindert eine Löschung aufgrund der Dateigröße.
+        b.Delete(b.PreviewSlot(1));  // ↳ Eine neue ausdrückliche Bestätigung entfernt das beschädigte Paar.
+        Check(!a.Exists(1),"Bestätigte Löschung");  // ↳ Keine Restdatei darf den Platz blockieren.
+        Console.WriteLine("OK LÖSCHSCHUTZ · zwei Fenster, Platztausch, Sicherungswechsel, beschädigter Stand und neue Bestätigung");  // ↳ Benennt die geprüften Fälle.
+    }  // ↳ Ende des Konflikttests.
 
     static void FinancialLimits()  // ↳ Definiert die Aktion FinancialLimits
     {  // ↳ Beginn von FinancialLimits
@@ -131,7 +167,7 @@ public static class IntegrityTests  // ↳ Definiert die Klasse IntegrityTests
     public static void Run()  // ↳ Definiert die Aktion Run
     {  // ↳ Beginn von Run
         string folder=Directory.CreateTempSubdirectory("BPHof-").FullName;  // ↳ Initialisiert folder mit Directory.CreateTempSubdirectory("BPHof-")…
-        try { CompetingSessions(folder); }  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
+        try { CompetingSessions(folder); ConfirmedDeletion(folder); }  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
         finally { Directory.Delete(folder,true); }  // ↳ Führt die Abschlussarbeiten auch im Fehlerfall aus
         Reports();  // ↳ Ruft Reports auf
         FinancialLimits();  // ↳ Ruft FinancialLimits auf

@@ -738,3 +738,17 @@ kasse136|Tal/FinanceWindow.cs|Tal/QualityChecks.cs|Reiterspiel|OK KASSENSTAND ·
 police136|Tal/FinanceWindow.cs|Tal/EnterpriseChecks.cs|Reiterspiel|OK SCHADENSBELEGE ·|EnterpriseChecks
 pausenkern136|TalCore/ChairFinish.cs|TalTests/ChairFinishTests.cs|Reiterkern|OK PAUSENPLATZ ·|PauseChair
 pausensitz136|Tal/SeatMotion.cs|Tal/ChairChecks.cs|Reiterspiel|OK PAUSENPLATZ 3D ·|PauseChairChecks
+loeschschutz14b|TalCore/ValleyStore.cs|TalTests/IntegrityTests.cs|Nachpruefungkern|OK LÖSCHSCHUTZ ·|ConfirmedDeletion
+wartezeit14b|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Nachpruefungkern|OK PERSONAL Wartezeiten ·|ManyWaits
+schnitt14b|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Nachpruefungkern|OK PERSONAL Rückschnitt ·|CutHandover
+wurzel14b|TalCore/CrewWork.cs|TalTests/OrchardTests.cs|Nachpruefungkern|OK WURZELPFLEGE ·|RootWater
+koerbe14b|TalCore/Activity.cs|TalTests/EnterpriseTests.cs|Nachpruefungkern|OK ERNTEKÖRBE ·|SplitHarvest
+vertragskasse14b|TalCore/Deals.cs|TalTests/DealTests.cs|Nachpruefungkern|OK VERTRAGSKASSE ·|MissedBeforeRepayment
+vertragsanzeige14b|Tal/FinanceWindow.cs|Tal/QualityChecks.cs|Nachpruefungspiel|OK VERTRAGSKASSE IM SPIEL ·|CreditChecks
+frist14b|TalCore/Returns.cs|TalTests/HallTests.cs|Nachpruefungkern|OK RÜCKGABEFRIST ·|ReturnWindow
+belegliste14b|TalCore/Provision.cs|TalTests/HallTests.cs|Nachpruefungkern|OK BELEGLISTE ·|RepeatLargeSlip
+abholstorno14b|Tal/StoreWindow.cs|Tal/HallChecks.cs|Nachpruefungspiel|OK ABHOLSTORNO 3D ·|HallChecks
+grafikbudget14b|TalCore/LocalReasoning.cs|TalTests/ReasoningTests.cs|Nachpruefungkern|OK GRAFIKBUDGET ·|Run
+nachfrage14b|TalCore/DemandPulse.cs|TalTests/WorldDecisionTests.cs|Nachpruefungkern|OK NACHFRAGEWECHSEL ·|Economy
+geraetefokus14b|Tal/Interaction.cs|Tal/MindDeskChecks.cs|Nachpruefungspiel|OK PROFILPROBE ·|MindDeskChecks
+geraetewiderruf14b|Tal/IntelligenceWindow.cs|Tal/MindDeskChecks.cs|Nachpruefungspiel|OK GERÄTEWIDERRUF ·|WithdrawDailyDevice

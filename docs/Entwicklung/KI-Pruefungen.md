@@ -88,6 +88,26 @@ Eine tatsächliche Änderung unter **Esc → Bloom Intelligence → Bereiche** e
 
 Unter paralleler Last erreichte eine Rückfrage das Zeitlimit. Nach dem Laden kam dieselbe Tagesfrage erneut. Der [Folgetest](../Weitental2/Tests31/Sortiment-Linux.txt) stellt Zeitlimit, Dienstausfall und ungültige Auswahl für Nachfrage und Nachbarplan nach. Ein gültiger Tagesauftrag schließt die schon gebuchte Kernentscheidung mit der vorhandenen Markierung ab. Ein anderer Hof, die Vorschau oder eine überholte Anfrage dürfen das nicht. Die Steuerung von Ausflügen bleibt davon getrennt.
 
+## Gerätefreigabe und Tagesnachfrage
+
+[Spielcode 953b1e8a8235](https://github.com/themakina/Bloom-Prosper/commit/953b1e8a8235c9f64e15eb7a9bc3297941f58478fc6d17c10db69184dad28c9c) · [Linux-Protokoll](../Weitental2/Tests31/Freigabe-1.4b-Linux.txt) · BP-080.03, BP-081.01, BP-084.01, BP-132.02 und BP-133.01
+
+- **OK GERÄTEWIDERRUF** · Beim bloßen Bearbeiten bleibt die Tagesanfrage offen. Erst das Speichern der ausgeschalteten Verbindung beendet sie. Nach erneuter Freigabe bleiben die Entscheidung des Kerns und das Protokoll trotz verspäteter Antwort unverändert.
+- **OK NACHFRAGEWECHSEL** · Der Wechsel zur klassischen Vorschau lässt die gespeicherte Tageswahl bestehen. Neue Gebote erhalten den Nachfrageaufschlag nur bei „Täglich automatisch“ mit Auftragsrecht. Ein bestätigter Verkauf behält seinen Preis.
+- **OK GRAFIKBUDGET** · Bei gleichem CPU- und Arbeitsspeicherzustand verringert eine hohe Grafiklast das Budget nur für GPU und Hybrid. Das ist ein Test der Grenzwerte.
+- **OK PROFILPROBE** · Während der Geräteprüfung mit F6 und Tab „Test abbrechen“ markieren. Nach den sechs Antworten darf Eingabe keine weitere Prüfung starten.
+
+Die Proben verwenden vorgegebene Antworten und kontrollierte Lastangaben. Sie belegen weder echte Modelllaufzeiten noch die Antwortqualität auf einem bestimmten Gerät. Die Zuordnung von `economy.demand` und der technischen Anbindungen in [KI.psv](../Hofgarten/KI.psv) bleibt erhalten.
+
+### Zusätzlicher Lauf mit Gemma 4 E2B
+
+Auf demselben Spielcode unter Linux mit CPU und lokalem Dienst auf Port 8091 liefen die Aufrufe getrennt von den vorgegebenen Antworten. Parallel liefen weitere Projektprüfungen. Diese Messung beschreibt diesen Prüfcomputer.
+
+- **Kern** · Mit `--real-model gemma-4-e2b-it 8091 1` waren bei 14 Szenarien in zwei Durchgängen alle 28 Antworten zulässig. Keine Zeitüberschreitung der jeweiligen Kernprobe. Acht Entscheidungen wichen von der Spielregel ab. Alle 16 ausdrücklich bewerteten Präferenzen waren plausibel. Median 2,4 s, Maximum 17,2 s. Der separate Spieltag hatte drei Rückfragen, eine abweichende Entscheidung und keinen Rückfall.
+- **Spiel** · Mit `--tal-check --tal-modell=8091:gemma-4-e2b-it --tal-geraeteprobe` kamen acht Antworten aus den Spielfenstern an. Alle entsprachen der Kernwahl. Der Vergleich von Kasse, Lager, Protokoll und gespeichertem Hof war erfolgreich. Vergleiche und Gespräch erreichten 3,2 s im Median, höchstens 4,0 s.
+- **Gerätetest** · Keine der sechs festen Anfragen traf innerhalb von 1,4 s ein. Alle sechs lagen unter 3 s, die längste bei 2.028 ms. Die längere Frist bleibt eine Option zum erneuten Testen auf dem eigenen Gerät. Die Probe ändert die Einstellung des Spielers nicht.
+- **Reaktionsprobe** · Bei zehn vorgegebenen Klicks unter Linux mit Software-OpenGL, 640 × 360 und Darstellungsstufe 0 betrug der Median bis zur Rückkehr 0,92 ms und bis zum gezeichneten Bild 229,85 ms. Die Grafik meldete fehlende VSync-Unterstützung und übersetzte einen Shader erneut. Dies ist keine Bildzeitmessung der Windows-Grafikkarte.
+
 ## Benchmark im Gerätefenster
 
 **In Entwicklung** · In **Esc → Bloom Intelligence → Lokales Modell** den laufenden lokalen Dienst einstellen, Anfragen erlauben, **Geräteprofil speichern** und **Benchmark starten**. Die Option **Test abbrechen** beendet die Probe. Beim Profilwechsel, Tabwechsel oder Schließen verfällt das Ergebnis. Weder Modell noch Spielregeln werden automatisch gewechselt.

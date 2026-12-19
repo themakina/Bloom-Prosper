@@ -43,7 +43,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         try{  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
             File.WriteAllText(DevicePath+".tmp",JsonSerializer.Serialize(draftDevice));  // ↳ Ruft File.WriteAllText auf
             File.Move(DevicePath+".tmp",DevicePath,true);  // ↳ Ruft File.Move auf
-            if(device!=draftDevice)StopBenchmark();  // ↳ Löscht das Ergebnis vor dem Wechsel des gespeicherten Profils.
+            if(device!=draftDevice){  // ↳ Erst ein erfolgreich gespeicherter Wechsel entzieht dem bisherigen Profil die Freigabe.
+                StopBenchmark();  // ↳ Eine abgeschlossene Messung gilt nur für die bisherigen Einstellungen.
+                if(DailyPending&&(Device with{LongerGardenAdvice=draftDevice.LongerGardenAdvice})!=draftDevice)StopDaily();  // ↳ Nur die Gartenfrist betrifft die laufende Dorfentscheidung nicht.
+            }  // ↳ Unverändertes Speichern erhält laufende Prüfungen und Tagesanfragen.
             device=draftDevice;deviceStatus="Auf diesem Gerät gespeichert.";  // ↳ Setzt device auf draftDevice
         }catch(Exception e) when(e is IOException or UnauthorizedAccessException){  // ↳ Ende von geschützter Abschnitt
             deviceStatus="Speichern fehlgeschlagen. Prüfe den Schreibzugriff.";  // ↳ Setzt deviceStatus auf "Speichern fehlgeschlagen. Prüfe den…

@@ -28,6 +28,12 @@
 
 Der [Windows-Verbundtest](docs/Weitental2/Tests31/Verbund-Windows.txt) prüft Preisgrenzen, Abbruch, Schichtlohn und Wiederaufnahme. Der Schichtwechsel mit Ladung ist seit der [Linux-Probe des Personals](docs/Weitental2/Tests31/Personal-Linux.txt) im Kern belegt. Offen sind die persönliche Bedienung des Trockenmenüs, ein Hoftag mit Personal unter Windows und der Vergleich eines eigenen Saatpostens unter gleichzeitigem Nährstoff- und Wassermangel. Die neuen lokalen Fachaufträge sind unter Linux mit drei echten Modellen gemessen, unter Windows und mit Grafikkarte noch nicht.
 
+## Suche im Fachmarkt
+
+BP-141 · Die Suche berechnet die Treffer bei jedem Neuzeichnen. Eine isolierte Messung der Artikelsuche auf Hof 263 mit 194 Artikeln und fünf Warmläufen ergab über 40 Aufrufe im Mittel 337.265 neu zugewiesene Bytes je Suche nach „Erbse“ und 10.937 Bytes bei leerem Filter. Das ist eine Messung des Suchvorgangs. Die Auswirkung auf die Bildzeit ist offen.
+
+Mit dem gleichen Hof, Filter und Ausschnitt die angezeigten Treffer und die Bildzeiten vor und nach einer Änderung vergleichen. Prüfen, wann sich vorbereitete Artikeltexte und Trefferlisten wiederverwenden lassen. Preise, Mengen und die Prüfung vor dem Kauf müssen aktuell bleiben.
+
 ## Wechsel auf Godot 4.8 und .NET 11
 
 **Seit 1.2.0.0.** Plan und Stand stehen in der [Modernisierung](docs/Weitental2/MODERNISIERUNG.md).
