@@ -1,38 +1,31 @@
-name: Vollständige Spielprobe Freibau mit eigener Importkopie
+name: Älteren Hof laden, Baukanten und Wandabstand in beiden Reihenfolgen prüfen
 on:
   push:
     branches: [codex/register-13]
 permissions:
   contents: read
 jobs:
-  nachweis:
+  pruefen:
     if: github.repository == 'themakina/Bloom-Prosper'
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 18
     env:
-      STAND: '293e3f250b6e6aca1a7361a4bd668973ed3d226ae80dc1e4a8cbbb3e85880b99'
-      LIBGL_ALWAYS_SOFTWARE: '1'
+      STAND: '05552c8461b9f0340756eab5782062c79507791a73da6a3934a3c20242b72237'
     defaults:
       run:
         shell: bash
     steps:
-      - name: Exakten Stand und Historie holen
+      - name: Vollständigen Stand und Historie holen
         run: |
-          git clone --branch codex/freies-bauen "https://github.com/$GITHUB_REPOSITORY.git" src
-          test "$(git -C src rev-parse HEAD)" = "$STAND"
+          git clone "https://github.com/$GITHUB_REPOSITORY.git" src
+          cd src
+          git checkout --detach "$STAND"
+          test "$(git rev-parse HEAD^{tree})" = '08893869534a25455ef5e7823de6ad3d06eb67f9585333ff8f5ced415306121c'
+          git fsck --full --no-dangling
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
         with:
           dotnet-version: 11.0.x
-      - name: Godot und Spiel bauen
-        working-directory: src
-        run: |
-          set -euo pipefail
-          python3 -B native/Tools/godot_holen.py "$RUNNER_TEMP/godot" | tee "$RUNNER_TEMP/editor.txt"
-          GODOT=$(sed -n 's/^GODOT=//p' "$RUNNER_TEMP/editor.txt")
-          echo "GODOT=$GODOT" >> "$GITHUB_ENV"
-          dotnet build native/Tal -m:1 -v:q
-          "$GODOT" --headless --path native/Tal --import
-      - name: Baukonturen, Bauhilfe und Bedienelemente
+      - name: Älteren Hof laden, Baukanten und Wandabstand in beiden Reihenfolgen prüfen
         working-directory: src
         run: |
           set -euo pipefail
@@ -50,86 +43,75 @@ jobs:
             return new Site(0,"stand",at,0,0){Pivot=pivot};
           }
           var first=Stand(20,335);
-          var initial=v.BuildSite(first);
-          if(!initial.Ok)throw new Exception(initial.Message);
-          foreach(int x in new[]{319,320,321,329,369,370}){
-            var next=Stand(x,335);
-            var before=ValleyStore.Encode(v);
-            var test=v.Survey(next,0,true,true,out var route);
-            if(!before.SequenceEqual(ValleyStore.Encode(v)))throw new Exception("Vorschau verändert den Hof");
-            Console.WriteLine($"ABSTAND {x-320} cm · {first.Cells().Intersect(next.Cells()).Count()} gemeinsame Zellen · {test.Ok} · {test.Message}");
-          }
-          Console.WriteLine($"KASSE {v.F.Money} · {v.S.Sites.Count} Objekte");
+          void Assert(bool ok,string msg){if(!ok)throw new Exception(msg);}
+          var curve=new CircularWalk(new(-4,1),new(4,1),6,1,false);
+          Assert(v.BuildLine("path",[],arc:curve).Ok,"Kreisweg");
+          Assert(v.BuildSite(first).Ok,"Hofstand");
+          Assert(v.SavePhase(new Blueprint("path",[new(-4,1),new(4,1)],Blueprint.CircleStyle){Radius=6}).Ok,"Vorlage");
+          var plan=new Blueprint("path",[new(-4,1),new(4,1)]);
+          Assert(v.SavePhase(plan).Ok,"Rastervorlage");
+          Assert(v.F.Money==423.24m,"Kasse");
+          var raw=ValleyStore.Encode(v);
+          File.WriteAllBytes("../hof.bin",raw);
+          Console.WriteLine($"ALTBAU {v.F.Money} EUR · {curve.Layout().Tiles.Count} Wegstücke · {first.X} und {first.Z} m · {v.PhaseCount} Vorlagen");
           EOF
           dotnet run --project ../probe/Probe.csproj -c Release
-          dotnet build native/TalTests -m:1 -c Release -v:q
-          dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --freibau
-          for test in freibau bauhilfe schalter pflanzplatz; do
-            log="$RUNNER_TEMP/$test.log"
-            BLOOM_TAL_QA=$(mktemp -d) timeout 720 "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-"$test" 2>&1 | tee "$log"
-            if grep -E '^(ERROR|FEHLER|SHADER ERROR|Unhandled exception|SCRIPT ERROR)' "$log"; then exit 1; fi
-          done
-          grep -q '^OK FREIBAU ·' "$RUNNER_TEMP/freibau.log"
-      - name: Vollständiges Kernspiel mit Hilfezielen und Prüfprotokoll
-        working-directory: src
-        run: |
-          set -euo pipefail
-          git status --porcelain --untracked-files=all | sed -n '1,12p'
-          git worktree add --detach ../pruefung "$STAND"
-          cp -a native/Tal/.godot ../pruefung/native/Tal/
-          cd ../pruefung
-          test -z "$(git status --porcelain)"
-          test "$(git rev-parse HEAD)" = "$STAND"
-          bash native/Tools/einzelnachweis.sh . Freibau-Linux.txt "Freies Bauen, exakte Kanten und Bogenenden. Persönliche Sichtprüfung und Windows separat."
-          file=docs/Weitental2/Tests31/Freibau-Linux.txt
-          grep -c '^OK ' "$file"
-          grep -E '^(OK FREIBAU ·|OK BAUKANTEN ·|OK HILFEZIELE|Spielcode )' "$file"
-          grep -q '^OK FREIBAU ·' "$file"
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: Nachweis
-          path: pruefung/docs/Weitental2/Tests31/Freibau-Linux.txt
-          retention-days: 1
-          if-no-files-found: error
-      - name: Vergleich mit den bisherigen acht Spielweisen
-        working-directory: pruefung
-        run: |
-          set -euo pipefail
-          dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --balance 12 56
-          dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --gartenform
-  spielwelt:
-    if: github.repository == 'themakina/Bloom-Prosper'
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
-    env:
-      STAND: '293e3f250b6e6aca1a7361a4bd668973ed3d226ae80dc1e4a8cbbb3e85880b99'
-      LIBGL_ALWAYS_SOFTWARE: '1'
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - name: Exakten Stand und Historie holen
-        run: |
-          git clone --branch codex/freies-bauen "https://github.com/$GITHUB_REPOSITORY.git" src
-          test "$(git -C src rev-parse HEAD)" = "$STAND"
-      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
-        with:
-          dotnet-version: 11.0.x
-      - name: Godot und Spiel bauen
-        working-directory: src
-        run: |
-          set -euo pipefail
-          python3 -B native/Tools/godot_holen.py "$RUNNER_TEMP/godot" | tee "$RUNNER_TEMP/editor.txt"
-          GODOT=$(sed -n 's/^GODOT=//p' "$RUNNER_TEMP/editor.txt")
-          echo "GODOT=$GODOT" >> "$GITHUB_ENV"
-          dotnet build native/Tal -m:1 -v:q
-          "$GODOT" --headless --path native/Tal --import
-      - name: Freies Bauen unter OpenGL ohne Aufnahme
-        working-directory: src
-        run: |
-          set -euo pipefail
-          log="$RUNNER_TEMP/spielwelt.log"
-          BLOOM_TAL_QA=$(mktemp -d) timeout 720 xvfb-run -a "$GODOT" --path native/Tal --display-driver x11 --rendering-method gl_compatibility --audio-driver Dummy --windowed --resolution 1280x720 --disable-vsync --fixed-fps 60 -- --tal-check --tal-freibau 2>&1 | tee "$log"
-          if grep -E '^(ERROR|FEHLER|SHADER ERROR|Unhandled exception|SCRIPT ERROR)' "$log"; then exit 1; fi
-          grep -q 'Mesa.*llvmpipe' "$log"
-          grep -q '^OK FREIBAU ·' "$log"
+          git worktree add --detach ../aktuell 293e3f250b6e6aca1a7361a4bd668973ed3d226ae80dc1e4a8cbbb3e85880b99
+          cd ../aktuell
+          test "$(git rev-parse HEAD^{tree})" = 'c38fd458c3eae7b329366890433f125fdaf329bd715314dc67536491b505d796'
+          mkdir ../pruefung
+          cat > ../pruefung/Probe.csproj <<'EOF'
+          <Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net11.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><ProjectReference Include="../aktuell/native/TalCore/Tal.Core.csproj"/></ItemGroup></Project>
+          EOF
+          cat > ../pruefung/Program.cs <<'EOF'
+          using Tal;
+          using Bloom;
+          var v=Valley.Create(263);
+          v.F.Money=500;
+          Site Stand(int x,int z){
+            var (at,pivot)=FinePoint.Split(x,z);
+            return new Site(0,"stand",at,0,0){Pivot=pivot};
+          }
+          var first=Stand(20,335);
+          void Assert(bool ok,string msg){if(!ok)throw new Exception(msg);}
+          var raw=File.ReadAllBytes("../hof.bin");
+          var loaded=ValleyStore.Decode(raw);
+          var curve=new CircularWalk(new(-4,1),new(4,1),6,1,false);
+          Assert(loaded.F.Money==423.24m&&loaded.At(first.At)?.Pivot==first.Pivot,"Lage oder Preis");
+          Assert(curve.Layout().Tiles.Keys.All(c=>loaded.At(c)?.Arc==curve),"Belag");
+          Assert(loaded.PhaseCount==2&&loaded.Phase(0) is {Ends:null,Radius:6,Valid:true}&&loaded.Phase(1) is {Ends:null,Radius:0,Valid:true},"Bauphasen");
+          Assert(loaded.Map.Find(loaded.Home.Door,first.Door)!=null,"Zugang");
+          Console.WriteLine($"LADEN {loaded.F.Money} EUR · {curve.Layout().Tiles.Count} Wegstücke · {loaded.At(first.At).X} und {loaded.At(first.At).Z} m · {loaded.PhaseCount} Vorlagen · bytegleich {raw.SequenceEqual(ValleyStore.Encode(loaded))}");
+          int count=0;
+          foreach(var type in Spec.Buildable.Where(Site.Rotatable))
+          for(int degrees=0;degrees<360;degrees++){
+            var place=Stand(-113,-41) with{Kind=type,Dir=degrees/90,Skew=degrees%90};
+            foreach(int direction in new[]{0,90})
+            foreach(int gap in new[]{-1,1}){
+              var d=(degrees+direction)*Math.PI/180;
+              int distance=(direction==0?place.Width:place.Depth)*100+gap;
+              var q=FinePoint.Split(-113+(int)Math.Round(distance*Math.Cos(d)),-41+(int)Math.Round(distance*Math.Sin(d)));
+              var other=place with{At=q.Cell,Pivot=q.Point};
+              Assert(place.Intersects(other)==(gap<0)&&other.Intersects(place)==(gap<0),$"Grundriss {type} {degrees} {gap}");
+              count++;
+            }
+          }
+          Console.WriteLine($"DREHUNG {count} Paarungen an beiden Achsen in beiden Reihenfolgen geprüft");
+          foreach(bool houseFirst in new[]{true,false})
+          foreach(int z in new[]{85,90}){
+            var farm=Valley.Create(263);farm.F.Money=500;
+            var line=new CircularWalk(new(-3,1),new(2,1),0,1,false){Ends=new(new(22,z),new(22,z))};
+            Result Build()=>farm.BuildSite(first);
+            Result Path()=>farm.BuildLine("path",[],arc:line);
+            var begin=houseFirst?Build():Path();
+            Assert(begin.Ok,begin.Message);
+            var saved=ValleyStore.Encode(farm);
+            var finish=houseFirst?Path():Build();
+            Assert(finish.Ok==(z==85),finish.Message);
+            var copy=ValleyStore.Decode(ValleyStore.Encode(farm));
+            if(finish.Ok)Assert(copy.F.Money==427&&copy.Map.Find(copy.Home.Door,first.Door)!=null,"Haus und Weg");
+            else Assert(saved.SequenceEqual(ValleyStore.Encode(farm)),"Abweisung bucht");
+            Console.WriteLine($"KANTE Haus zuerst {houseFirst} · Weg bei 1,{z} m · {finish.Ok} · {finish.Message}");
+          }
+          EOF
+          dotnet run --project ../pruefung/Probe.csproj -c Release
