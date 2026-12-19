@@ -118,7 +118,21 @@ Vor dem Zusammenführen müssen alle einschlägigen Aufträge grün sein. Solang
 
 Versionen von Engine, SDK, Paketen, Werkzeugen und Aktionen stehen im [Abhängigkeitsregister](docs/Hofgarten/Abhaengigkeiten.psv). Eine Version ändert sich dort und an allen Stellen, die die Zeile unter „Festlegungen im Repository“ nennt, im selben Commit. Danach `python3 -B native/Tools/abhaengigkeiten.py --schreiben` und `python3 -B native/Tools/abhaengigkeiten.py`, nach einem NuGet-Paketwechsel vorher `--sperrdateien`. Playwright wechselt in `vorschau/browser/package.json`, danach erneuert `npm install --ignore-scripts` dort die Sperrdatei `package-lock.json`. `--online` vergleicht mit den offiziellen Quellen. Eine neue Abhängigkeit braucht einen belegten Nutzen und eine eigene Zeile, Vorabversionen sind ausgeschlossen. Bringt der Wechsel Spielcode mit, folgt ein eigener Prüflauf.
 
-Vor einem Wechsel der .NET-Version zeigt `python3 -B native/Tools/laufzeitvergleich.py --dotnet <Wurzel der alten Laufzeit> --dotnet <Wurzel der neuen Laufzeit>`, ob die Langzeitprobe unter beiden Laufzeiten denselben Spielstand ergibt, dazu Rechenzeit und Arbeitsspeicher. Weicht der Spielstand ab, hat die neue Laufzeit eine Rechenregel geändert, so wie .NET 11 die Umwandlung von Kommazahlen in `decimal` ([Gleichlauf über .NET-Versionen](docs/Weitental2/MODERNISIERUNG.md#gleichlauf-über-net-versionen)).
+### Ergeben zwei .NET-Laufzeiten denselben Spielstand?
+
+Setze unter Linux `DOTNET_ALT` und `DOTNET_NEU` auf die Installationsverzeichnisse mit der jeweiligen ausführbaren Datei `dotnet`. Für den Bau muss das zum Projekt passende SDK im Suchpfad stehen. Das Werkzeug vergleicht alle gefundenen stabilen Laufzeiten ab .NET 8 und verlangt mindestens zwei verschiedene Versionen. Für zwei Patches der Zielversion läuft dieselbe Projekt-DLL im Wechsel auf beiden.
+
+```bash
+python3 -B native/Tools/laufzeitvergleich.py --dotnet "$DOTNET_ALT" --dotnet "$DOTNET_NEU" --commit HEAD --jahre 50 --wiederholungen 3
+```
+
+Ist eine angegebene Laufzeit älter als das Projektziel, prüft das Werkzeug automatisch die Fassung für net8.0 mit C# 12 auf allen Laufzeiten und zusätzlich die Projektfassung auf dem neuesten vorhandenen Patch der Zielversion. Dafür muss diese Hauptversion installiert sein. Mit `--net8` lässt sich der [historische Vergleich](docs/Weitental2/MODERNISIERUNG.md#gleichlauf-über-net-versionen) auch auf zwei neueren Laufzeiten anfordern. Für eine kurze Probe mit einem kompatiblen lokalen Stand gilt etwa
+
+```bash
+python3 -B native/Tools/laufzeitvergleich.py --dotnet "$DOTNET_ALT" --dotnet "$DOTNET_NEU" --commit a71a50e4 --net8 --jahre 5 --wiederholungen 1
+```
+
+Der Vergleich nennt Rechenzeit und Spitzenspeicher. Exit 0 bedeutet identische unkomprimierte Spielstände, Exit 1 eine Abweichung. Unterschiede der komprimierten Datei allein sind zulässig. Exit 2 meldet einen ungültigen Aufruf oder eine fehlgeschlagene Prüfung, etwa wenn neuere APIs unter net8.0 fehlen. In diesem Fall gibt es keine Ersatzmessung.
 
 ## Spielbare Freigabe
 
