@@ -74,9 +74,30 @@ Vor jedem Dienststart den Dateicache älterer Modelldateien leeren, sonst zählt
 
 Die Probe spielt zehn Klicks mit einem kontrollierten Dienst durch. Nach einer ungültigen oder verspäteten Antwort entsteht kein Auftrag. Eine gültige Wahl markiert nur einen Vorschlag. Bei ausbleibender Antwort zeichnet das Spiel fünf Bilder während der Zeitgrenze. Danach lässt sich die Wassermenge manuell ändern und das Fenster ohne Buchung schließen. Die beobachteten Bildzeiten gelten ausschließlich für diese Softwaregrafik. Ein echtes Modell wurde dabei nicht geladen.
 
+## Gemma 4 E2B unter Linux
+
+Die [Spielversion 7bddbe4b](https://github.com/themakina/Bloom-Prosper/commit/7bddbe4bd00f543fd9e8255bbb630f492819e1f4be11257ea894e6a764cf3951) lief im Linux-Container auf AMD EPYC 9V45 mit einem Limit von vier CPUs und 16 GiB RAM, ohne Hardware-GPU. Gemma 4 E2B IT UD-Q4_K_XL (3.184.496.736 Byte) lief mit llama.cpp b13368 (7b923e60a). Start im Modellordner mit umbenannter GGUF-Datei für diese Probe.
+
+```sh
+llama-server --host 127.0.0.1 --port 8091 --alias gemma-4-e2b-it --model klein.gguf --ctx-size 4096 --parallel 1 --no-repack --poll 0 --n-gpu-layers 0 --no-ui --offline --cors-origins localhost --jinja --reasoning off --cache-ram 0
+```
+
+- `--real-model gemma-4-e2b-it 8091 1` prüfte 14 Szenarien je zweimal. Alle 28 Antworten waren gültig, acht wichen von der Kernregel ab. Alle 20 bewerteten Antworten waren plausibel. Kein Zeitlimit wurde überschritten. Median 1,4 s, Maximum 1,8 s. Rückfall sowie Speichern und Laden nach einem Tag bestanden.
+- Godot ohne Bildausgabe mit `--tal-check --tal-modell=8091:gemma-4-e2b-it` erhielt acht von acht Antworten aus den Spielfenstern. Alle entsprachen der Kernregel. Vergleiche und Gespräch dauerten im Median 1,7 s, höchstens 2,7 s.
+
+Eine separate, temporäre C#-Probe rief im unveränderten Kern dreimal abwechselnd jede Gartenhilfe mit frischem `MindService` auf. Die Lastwerte waren simuliert (11 % CPU, 4.096 MiB freier RAM, 512 MiB Grafikspeicher und 10 % Grafiklast). Gemessen wurde die Zeit für `AskLocal` mit 60 Sekunden Dienstfrist, ohne Abbruch durch die Oberfläche und ohne die Wahl anzuwenden.
+
+| Gartenhilfe | Gültig | Median | Gültig unter 1.400 ms |
+|---|---:|---:|---:|
+| `botany.bed` | 3/3 | 1.869 ms | 0/3 |
+| `creative.seat` | 0/3 | 4.337 ms | 0/3 |
+| `priority.morning` | 3/3 | 2.406 ms | 0/3 |
+
+Schon vor dem Abholen im Spiel waren alle neun Aufrufe zu spät. Die drei ungültigen Sitzplatzantworten sind gesondert zu untersuchen. Aus drei Versuchen je Aufgabe lässt sich keine belastbare Aussage zur Verteilung oder zu anderen Geräten ableiten.
+
 ## Wie oft erreicht ein Modellvorschlag das Spiel rechtzeitig?
 
-**Offene Messung für BP-081.02, BP-081.03, BP-084.01 und BP-117.07.** Die bisherigen Linux-Protokolle betreffen andere Aufgaben. Für jede der drei Gartenhilfen ist eine eigene Messreihe mit echtem Modell im laufenden Spiel nötig.
+**Offene Messung für BP-081.02, BP-081.03, BP-084.01 und BP-117.07.** Die CPU-Probe erfasst das Abholen in der Oberfläche noch nicht. Für jede der drei Gartenhilfen ist eine eigene Messreihe mit echtem Modell im laufenden Spiel nötig.
 
 Vor der Messung unter **Esc → Bloom Intelligence → Bereiche** für Bloom Botany, Bloom Creative und Arbeitsplanung **Analyse** einstellen. Bei Bloom Botany mindestens Vorschläge erlauben. Im Modus **Klassisch** entscheidet der Spielkern ohne Versand.
 

@@ -1,5 +1,7 @@
 ## Befunde und Grenzen
 
+- BP-115.06 und BP-081.01 · [Werkzeugstand](https://github.com/themakina/Bloom-Prosper/blob/41cafe9a17fc50dab3c91cf1402a2938e8a44a3f7021bcdfd0153b5e3715bca2/docs/Weitental2/Tests31/Werkzeugstand-Linux.txt) · Linux-Lauf mit SDK 11.0.101. Der gesonderte CPU-Test mit echtem Modell belegt keine Windows- oder GPU-Laufzeiten.
+
 - BP-081.02 und BP-084.01 · [Zwischenstand](https://github.com/themakina/Bloom-Prosper/blob/1f71a1c8abce96669cf67fb81f67714e13b39d6c8340968b4cdcf27e6b80930e/docs/Weitental2/Tests31/Modellreserve-Linux.txt) und [Pflanzenrat](https://github.com/themakina/Bloom-Prosper/blob/7e1625affa64ee87677f9b7e0ce6b14261ccaad416550df8e51cb2214c96d580/docs/Weitental2/Tests31/Modellfreigabe-Linux.txt) · Sperrgrund und Eingaben mit kontrollierten Antworten unter Linux. Windows und echte Modellantworten separat prüfen.
 
 - BP-066.07 und BP-115.03 · [Preisbindung und Dienst](https://github.com/themakina/Bloom-Prosper/blob/8c5ad7fc8849ec2d99e168748c95975755ace3de8d565f32955cb76ec586e34e/docs/Weitental2/Tests31/Preisbindung-Dienst-Linux.txt) · Neue Stückpreise, Altzusagen und neun Gegenproben zu Belegungen. Regionale Versorgung und Szenario I bleiben offen.
