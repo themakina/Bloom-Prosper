@@ -645,7 +645,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Button(Left,602,169,40,"Salz · "+Fixed(analysis.SoilEc(b.Id))+" dS/m",()=>OpenWater(2,b.Id),size:15,control:"Bodenbilanz");  // ↳ Bietet „Bodenbilanz“ als Aktion an
         if(b.Owner==0&&b.Kind is not ("hut" or "well")){  // ↳ Führt den Zweig aus, wenn b.Owner==0&&b.Kind is not ("hut" or…
             if(b.Kind is not ("bed" or "wood" or "apple"))Button(Left,602,169,40,b.Kind=="pond"?"Umbauen":"Versetzen",()=>App.BeginMove(b),  // ↳ Ruft Button auf, falls b.Kind is not ("bed" or "wood" or…
-                blocked:b.Arc!=null?"Für einen neuen Bogen das Wegstück entfernen.":(b.Kind!="pond"||V.PoolAt(b.Id)!.Total==0)?null:"Gib vor dem Umbau die Fische ab.");  // ↳ Legt den Eintrag blocked fest.
+                blocked:b.Arc!=null?"Entferne das Wegstück und zeichne den Verlauf neu.":(b.Kind!="pond"||V.PoolAt(b.Id)!.Total==0)?null:"Gib vor dem Umbau die Fische ab.");  // ↳ Legt den Eintrag blocked fest.
             if(tile is {Crop.Length:>0}&&b.Grows){  // ↳ Führt den Zweig aus, wenn tile is {Crop.Length:>0}&&b.Grows
                 bool armed=App.UprootTarget==b.Id;  // ↳ Initialisiert armed mit App.UprootTarget==b.Id
                 RiskButton(Left+177,602,170,40,armed?"Ja, entfernen":"Kultur entfernen",()=>{  // ↳ Ruft RiskButton auf
