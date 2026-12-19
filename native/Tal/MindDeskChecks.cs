@@ -152,14 +152,27 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Ui.UseLoad(new(.1,4096,512,.1));  // ↳ Gibt die Testreserve vor der längeren Probe erneut frei
         var field=Ui.Widget<OptionButton>("model.garden");  // ↳ Prüft die neue Profilwahl am echten Bedienelement
         Must(field.Selected==0&&Ui.GardenFieldFits&&Ui.BenchmarkNote.Contains("Unter 1,4 s"),$"Standardfrist und Platz im Gerätefenster · {field.Selected} · {Ui.GardenSlot} · {field.Position} · {field.Size} · {field.Scale} · {Ui.BenchmarkNote}");  // ↳ Sichert die kurze Vorgabe einschließlich der Benchmarkanzeige
+        var timeout=new ScriptedMind(_=>throw new OperationCanceledException());  // ↳ Simuliert ein Dienstzeitlimit ohne Abbruch durch die Oberfläche.
+        Ui.UseProbe(timeout,new MachineLoad(.1,4096,512,.1));  // ↳ Die gespeicherte Freigabe und das Gerätelimit bleiben unverändert.
+        foreach(int frame in MeasureProfile())yield return frame;  // ↳ Startet den ersten Versuch über die reguläre Schaltfläche.
+        Must(timeout.Calls==1&&Ui.BenchmarkNote.Contains("Zeitlimit des Dienstes (5 s)")&&Ui.ProfileAdvice.Contains("Klassisch"),"Dienstlimit mit Handwahl");  // ↳ Der Prüfdienst hat eine kürzere Grenze als die sechs Sekunden des Benchmarks.
+        Ui.Widget<OptionButton>("model.garden").GrabFocus();KeyPress(Key.F1);yield return 0;yield return 0;  // ↳ Liest den konkreten Rat im Geräteprofil.
+        Must(Ui.Explaining&&Ui.GuideTopic=="settings"&&Ui.ProfileAdvice.Contains("Warteschlange")&&Ui.ProfileAdvice.Contains("5 s"),"F1 erklärt die Prüfgrenze");  // ↳ Trennt die Grenze des Tests von der Gartenfrist.
+        Ui.AuditSheet();Hit("Geräteprofil anzeigen");yield return 0;yield return 0;  // ↳ Prüft die Rückkehr ohne zusätzlichen Dienstaufruf.
+        Must(timeout.Calls==1&&Ui.HasAction("Benchmark starten"),"Kein erneuter Test durch die Hilfe");  // ↳ Ein weiterer Versuch setzt einen bewussten Klick voraus.
+        foreach(int frame in MeasureProfile())yield return frame;  // ↳ Prüft eine zweite unabhängige Zeitüberschreitung.
+        Must(timeout.Calls==2&&Ui.BenchmarkNote.Contains("0 von 1 rechtzeitig")&&!Ui.ProfileAdvice.Contains("3 s")&&  // ↳ Keine Zusammenrechnung der beiden unvollständigen Messungen.
+            field.Selected==0&&Ui.StoredGardenLimit==1400&&untouched.SequenceEqual(ValleyStore.Encode(V)),"Zeitlimit ohne Profilwechsel oder Buchung");  // ↳ Weder Frist noch Hof ändern sich.
+        Ui.UseProbe(sample,new MachineLoad(.1,4096,512,.1),()=>testMs*sample.Calls);  // ↳ Stellt für den gültigen Vergleich die bisherige Prüfuhr wieder her.
+        GD.Print("OK DIENSTFRIST · zwei einzelne Zeitlimits, F1 mit Testgrenze und klassischer Wahl, kein automatischer Wechsel");  // ↳ Kennzeichnet die Fensterprobe mit vorgegebenem Dienstverhalten.
         testMs=2000;  // ↳ Jede der nächsten sechs gültigen Antworten liegt zwischen den beiden Fristen
         foreach(int frame in MeasureProfile())yield return frame;  // ↳ Vergleicht diese Zeiten im bestehenden Standardprofil
         Must(sample.Calls==12&&Ui.BenchmarkNote.Contains("0 von 6 rechtzeitig")&&Ui.BenchmarkNote.Contains("6 von 6 unter 3 s")&&  // ↳ Nur die erste Zahl bewertet die gespeicherte Grenze
             Ui.BenchmarkNote.Contains("3 s wählen, speichern und neu testen")&&!Ui.Endpoint.LongerGardenAdvice&&Ui.StoredGardenLimit==1400&&  // ↳ Der Hinweis verändert die gespeicherte Einstellung nicht
-            field.Selected==0&&untouched.SequenceEqual(ValleyStore.Encode(V)),"Wartezeit nur vorschlagen · "+Ui.BenchmarkNote);  // ↳ Auch im Entwurf bleibt die Standardwahl erhalten
+            field.Selected==0&&Ui.ProfileAdvice.Contains("Gartenhilfe · 3 s")&&untouched.SequenceEqual(ValleyStore.Encode(V)),"Wartezeit nur vorschlagen · "+Ui.BenchmarkNote);  // ↳ Auch im Entwurf bleibt die Standardwahl erhalten
         Shot("fristvergleich");  // ↳ Erlaubt die Sichtprüfung mit fest vorgegebenen Antwortzeiten
         Choose("model.garden",1);yield return 0;  // ↳ Ändert zunächst nur die noch ungespeicherte Auswahl
-        Must(!Ui.Endpoint.LongerGardenAdvice&&!Ui.HasAction("Benchmark starten")&&Ui.BenchmarkNote==""&&Ui.GardenFieldFits,"Entwurf ohne alten Messwert");  // ↳ Ein früheres Ergebnis darf nicht für das neue Profil erscheinen
+        Must(!Ui.Endpoint.LongerGardenAdvice&&!Ui.HasAction("Benchmark starten")&&Ui.BenchmarkNote==""&&Ui.ProfileAdvice==""&&Ui.GardenFieldFits,"Entwurf ohne alten Messwert");  // ↳ Ein früheres Ergebnis darf nicht für das neue Profil erscheinen
         Hit("Geräteprofil speichern");yield return 0;  // ↳ Bestätigt die Wartezeit über den vorgesehenen Bedienweg
         Must(Ui.Endpoint.LongerGardenAdvice&&Ui.StoredGardenLimit==3000&&Ui.HasAction("Benchmark starten"),"3 Sekunden nach Speichern");  // ↳ Liest das gespeicherte Prüfprofil erneut ein
         foreach(int frame in MeasureProfile())yield return frame;  // ↳ Prüft denselben Testdienst mit der neuen Grenze

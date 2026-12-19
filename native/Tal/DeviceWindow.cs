@@ -8,6 +8,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     DeviceBenchmark? benchmark;  // ↳ Behält nur die aktuelle Probe im Gerätefenster.
     CancellationTokenSource? benchmarkStop;  // ↳ Bricht auch eine laufende lokale Anfrage ab.
     internal string BenchmarkNote=>benchmark?.Summary??"";  // ↳ Zeigt Fortschritt oder Empfehlung für das gespeicherte Profil.
+    internal string ProfileAdvice=>draftDevice==Device&&benchmark is {Done:true} run?run.Advice:"";  // ↳ Verwirft den Rat schon bei einer ungespeicherten Profiländerung.
     void StopBenchmark(){  // ↳ Verwirft veraltete Empfehlungen und gibt die Abbruchquelle frei.
         benchmarkStop?.Cancel();  // ↳ Benachrichtigt Dienst und Warteschlange.
         benchmarkStop?.Dispose();  // ↳ Gibt die Quelle nach dem Abbruch frei.
@@ -57,7 +58,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         },"Für Pflanzenrat, Sitzplatz und Morgenrunde. Ein kürzeres Dienstlimit gilt weiter. Du kannst sofort selbst wählen.");  // ↳ Gilt weder für automatische Entscheidungen noch als neue Freigabe
         if(App.Testing)GardenSlot=ScreenRect(new(765,475,632,61));  // ↳ Misst den verfügbaren Platz vor dem Ende der Fensterzeichnung
         string active="Gespeicherte Wartezeit für Gartenhilfe · "+DeviceBenchmark.GardenTime(Device);  // ↳ Zeigt auch während einer Änderung die weiterhin gültige Wartezeit
-        T(active,773,552,614,17,Mint);  // ↳ Trennt das gespeicherte Profil von der Auswahl im Feld darüber
+        T(ProfileAdvice==""?active:active+"   ·   F1 zum Ergebnis",773,552,614,17,Mint);  // ↳ Zeigt bei einem erklärungsbedürftigen Befund den direkten Weg zur Hilfe.
         Hint(benchmark==null||e!=Device?"Sechs Testfragen ohne Hofdaten. Du kannst sofort selbst wählen. F1 erklärt Hardware und Zeitgrenzen.":BenchmarkNote,773,586,614,Sub,17,22);  // ↳ Zeigt eine Messung ausschließlich unter dem dazugehörigen Profil
         // With a released model the window says whether a request would leave now, and which limit holds it back.
         if(Device.Enabled&&e==Device&&GateNote() is var gate)T(gate,773,655,611,16,gate.StartsWith("Jetzt gesperrt",StringComparison.Ordinal)?Ochre:Mint);  // ↳ Ruft T auf, falls Device.Enabled&&e==Device&&GateNote() is…
