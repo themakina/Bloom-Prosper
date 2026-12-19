@@ -13,6 +13,8 @@ public sealed record SupplyOffer(ReceiptLine[] Lines,decimal Cost,int Grams,int 
     public CargoLeg Leg {get;init;}  // ↳ Definiert die Eigenschaft Leg vom Typ CargoLeg
     public int Yard {get;init;}  // ↳ Definiert die Eigenschaft Yard vom Typ int
     public bool InHall {get;init;}  // ↳ Definiert die Eigenschaft InHall vom Typ bool
+    internal IReadOnlyList<Preorder>? Reservations {get;init;}  // ↳ Die Freigabe gehört nur zu den unveränderlichen Zusagen dieser Vorschau.
+    internal IReadOnlyList<Bought>? Receipts {get;init;}  // ↳ Ein neuer Restbeleg verlangt auch bei gleicher Erstattung eine neue Bestätigung.
     public decimal Reserve {get;init;}  // ↳ Definiert die Eigenschaft Reserve vom Typ decimal
 }  // ↳ Ende von SupplyOffer
 public sealed record HaulEstimate(SupplyLoad[] Loads,int Capacity,int Kg,int Litres,double Metres,double Minutes,string Block);  // ↳ Definiert den Datensatz HaulEstimate
