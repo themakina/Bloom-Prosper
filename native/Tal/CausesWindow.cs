@@ -18,6 +18,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void CausesWindow()  // ↳ Definiert die Aktion CausesWindow
     {  // ↳ Beginn von CausesWindow
         Modal(233,65,1134,746,$"{S.Village}    /    Tag {F.Day}    /    {Euro.Show(F.Money)}","Ursachen");  // ↳ Ruft Modal auf
+        if(fromHarvestCalendar)LinkButton(781,111,160,43,"Ernteplan",()=>{reviewTab=HarvestCalendarTab;fromHarvestCalendar=false;},control:"Zurück zum Ernteplan");  // ↳ Kehrt zum gewählten Tag und zur angezeigten Beetgruppe zurück.
         LinkButton(951,111,160,43,"Übersicht",()=>reviewTab=OverviewTab,control:"Ursachen Übersicht");  // ↳ Ruft LinkButton auf
         LinkButton(1121,111,160,43,"Tagesbuch",()=>reviewTab=0,control:"Ursachen Tagesbuch");  // ↳ Ruft LinkButton auf
         // Neu gerechnet nach jeder Änderung am Hof und jeder Spielminute, nicht in jedem Bild.
@@ -25,7 +26,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(stamp!=causeStamp){causeList=V.CropCauses();causeStamp=stamp;}  // ↳ Führt den Zweig aus, wenn stamp!=causeStamp
         var list=causeList;  // ↳ Initialisiert list mit causeList
         // Höchstens zehn Zeilen passen in die Liste. Bei mehr Beeten sagt der Kopf, dass die größten Verluste oben stehen.
-        T(list.Count>10?$"BEETE · 10 VON {list.Count}, DIE GRÖSSTEN VERLUSTE ZUERST":"BEETE",263,196,560,14,Green);  // ↳ Ruft T auf
+        bool extra=list.Count>10&&causeBed>0&&list.Take(10).All(c=>c.Bed!=causeBed)&&list.Any(c=>c.Bed==causeBed);  // ↳ Hält ein aus dem Plan gewähltes Beet auch außerhalb der ersten zehn sichtbar.
+        T(extra?"BEETE · 9 GRÖSSTE VERLUSTE UND AUSWAHL":list.Count>10?$"BEETE · 10 VON {list.Count}, DIE GRÖSSTEN VERLUSTE ZUERST":"BEETE",263,196,560,14,Green);  // ↳ Erläutert die zusätzliche Auswahl neben den größten Ertragsverlusten.
         if(list.Count==0){  // ↳ Führt den Zweig aus, wenn list.Count==0
             Hint("Noch kein Beet bepflanzt. Sobald etwas wächst, zeigt diese Seite, was Güte und Ernte jedes Beets bestimmt.",263,232,520,Fade,17,24);  // ↳ Ruft Hint auf
             T("Die Einflüsse stammen aus derselben Rechnung wie Wachstum und Ernte.",263,786,1074,15,Fade);  // ↳ Ruft T auf
@@ -35,7 +37,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         foreach(var c in list)if(c.Bed==causeBed)chosen=c;  // ↳ Verarbeitet jedes c aus list
         chosen??=list[0];  // ↳ Setzt chosen nur dann auf list[0], wenn der Wert fehlt
         for(int k=0;k<Math.Min(10,list.Count);k++){  // ↳ Wiederholt den Schritt, solange k<Math.Min(10,list.Count)
-            var c=list[k];  // ↳ Initialisiert c mit list[k]
+            var c=extra&&k==9?chosen:list[k];  // ↳ Zeigt den gewählten Eintrag an letzter Stelle, wenn er sonst außerhalb der Liste läge.
             float y=220+k*54;  // ↳ Initialisiert y mit 220+k*54
             int bed=c.Bed;  // ↳ Initialisiert bed mit c.Bed
             ChoiceButton(263,y,150,44,$"Beet {bed}",()=>causeBed=bed,c==chosen,size:16,control:$"Ursachen Beet {bed}");  // ↳ Ruft ChoiceButton auf
