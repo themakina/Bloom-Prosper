@@ -84,9 +84,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Icon(d.K,292,334,70);  // ↳ Zeigt die vereinbarte Ware.
             T($"{name}   ·   {d.Units} × {Valley.Content.Goods[d.K].Name}",350,313,395,22,Milk,false,true);  // ↳ Bewahrt die wöchentliche Liefermenge.
             T($"je Woche, Güte {Valley.Content.Quality[d.Grade]} oder besser",350,345,395,18,Sub);  // ↳ Zeigt die vertragliche Mindestgüte.
-            T($"{d.Done} geliefert   ·   {d.Missed} verpasst   ·   je {Euro.Show(d.Price)}",263,381,475,17,Milk);  // ↳ Trennt die bisherigen Ergebnisse vom künftigen Bedarf.
+            string count=d.Blocked==0?$"{d.Done} geliefert   ·   {d.Missed} verpasst":$"{d.Done} geliefert · {d.Shortfalls}× zu wenig · {d.Blocked}× Limit";  // ↳ Eine geblockte Zahlung ist keine unvollständige Lieferung.
+            T($"{count}   ·   je {Euro.Show(d.Price)}",263,381,475,17,Milk);  // ↳ Den vereinbarten Preis auch nach einem ausgefallenen Termin zeigen.
             string bonus=d.Missed==0?$"Bonus {Euro.Show(d.Bonus)} für alle {Valley.DealWeeks}":"Bonus entfallen";  // ↳ Nach einer verpassten Lieferung ist der Bonus nicht mehr erreichbar.
-            T($"Strafe je Ausfall {Euro.Show(d.Penalty)}   ·   {bonus}",263,405,475,17,Milk);  // ↳ Nennt die festen Beträge unabhängig von der Schätzung.
+            T($"Strafe bei Fehlmenge {Euro.Show(d.Penalty)}   ·   {bonus}",263,405,475,17,Milk);  // ↳ Eine volle Kasse allein löst keine Strafe aus.
             DealTable($"Woche {d.Done+d.Missed+1} von {Valley.DealWeeks}");  // ↳ Zeigt nur die offenen Termine und die erste Lücke im verbleibenden Plan.
             T($"Heute im Haus frei   ·   {V.DealStock(d.K,d.Grade)} Stück",263,618,475,16,Milk);  // ↳ Unterscheidet den heutigen freien Vorrat vom haltbaren Anteil am Abholtag.
             if(dealTrip is {} trip){  // ↳ Nur heute fällige, noch einzulagernde Ware benötigt eine persönliche Zeitschätzung.
@@ -99,7 +100,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 return;  // ↳ Die allgemeinen Hinweise bleiben bei anderen Vertragsfristen erhalten.
             }  // ↳ Ende der Zeitangabe am Abholtag.
             T($"{name} holt abends am Hof ab und zahlt sofort.",263,642,475,16,Sub);  // ↳ Bewahrt den Hinweis auf Abholung und Zahlung.
-            T("Bei Ausfall zahlst du, soweit die Kasse reicht.",263,666,475,16,Sub);  // ↳ Erklärt die Begrenzung der Strafe auf das verfügbare Geld.
+            T(d.Blocked>0?"Am Buchungslimit entfällt die Abholung ohne Strafe.":"Bei Fehlmenge zahlst du, soweit die Kasse reicht.",263,666,475,16,Sub);  // ↳ Die straffreie Zahlungsgrenze von einer echten Fehlmenge trennen.
             return;  // ↳ Ein weiterer Vertrag kann hier nicht abgeschlossen werden.
         }  // ↳ Ende der aktiven Vertragsansicht.
         var key=(V,V.Revision,F.Day,chartIndex);  // ↳ Initialisiert key mit (V,V.Revision,F.Day,chartIndex)
