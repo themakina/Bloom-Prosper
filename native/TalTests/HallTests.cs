@@ -109,7 +109,32 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Check(v.PollenOf(bed)?.Id==line.Id&&!v.Cross(at,donor).Ok,"Vaterlinie und einmalige Bestäubung");  // ↳ Prüft die Herkunft und die Sperre gegen doppelte Bestäubung.
         Console.WriteLine("OK FELDWERKZEUGE · fünf Arbeitsraten, Abholung, Laden, Mahd, Zuchtgrenzen, Pflege und Räumen");  // ↳ Meldet die geprüften Grenzen.
     }  // ↳ Ende der Geräteprobe.
+    static void ReceiptPrices(){  // ↳ BP-115.03 · Der Hof und der Händler müssen für dieselben Packungen denselben Betrag belegen.
+        var v=Valley.Create(263);v.F.Money=1000m;  // ↳ Am ersten Hoftag gilt kein Lieferantenangebot.
+        Accept(v.Checkout(v.QuoteBasket([new("pea",6)])));v=Reload(v);  // ↳ Sechs Portionen zu 10,50 € mit fünf Prozent Mengenrabatt kosten 59,85 €.
+        Check(v.F.Money==940.15m&&v.S.Retail!.Shelves["pea"].Income==59.85m,"Beide Seiten des Saatkaufs");  // ↳ Der erwartete Preis stammt aus der Rechnung der Probe.
+        var old=Reload(v);old.S.Retail!.LastSlip=null;old.S.Retail.Recent=null;  // ↳ Nachbildung eines Einkaufs vor Einführung der beiden optionalen Belegfelder.
+        old=Reload(old);Accept(old.CollectGoods());Drain(old);old=Reload(old);  // ↳ Auch ohne zugesetzte Belege muss der bezahlte Einkauf vollständig ankommen.
+        Check(old.F.Money==940.15m&&old.FreeSeed("pea")==6&&old.OpenReturn("pea")==0,"Einkauf ohne Belegfelder");  // ↳ Die Übernahme eröffnet keinen neuen Erstattungsanspruch.
+        const decimal offer=53.87m;  // ↳ Bei zehn Prozent Angebotsrabatt wären 53,865 € auf 53,87 € zu runden.
+        Invalid(v,w=>w.PendingPurchase!.Lines[0]=new("pea",6,offer));  // ↳ Die Bestellung trägt eine zulässige, aber nicht bezahlte Rabattstufe.
+        Invalid(v,w=>w.S.Retail!.LastSlip!.Lines[0]=new("pea",6,offer));  // ↳ Derselbe Fehler auf dem Kassenbeleg darf ebenfalls nicht laden.
+        Invalid(v,w=>w.S.Retail!.LastSlip!.Lines[0]=w.PendingPurchase!.Lines[0]=new("pea",6,offer));  // ↳ Übereinstimmende Änderungen an Auftrag und Kassenbeleg widersprechen weiterhin der Händlerbuchung.
+        Invalid(v,w=>w.S.Retail!.Recent![0]=new(w.F.Day,"pea",6,offer));  // ↳ Der Erstattungsanspruch muss mit dem Erlös des Fachmarkts übereinstimmen.
+        Accept(v.CollectGoods());Drain(v);v=Reload(v);  // ↳ Der Einkauf liegt jetzt im Haus und darf zurückgebracht werden.
+        Accept(v.StartReturn(v.QuoteReturn([new("pea",2)])));  // ↳ Vier behaltene Portionen ohne Mengenrabatt kosten 42,00 €.
+        Wait(v,()=>v.RefundOnBoard>0);v=Reload(v);  // ↳ Die Erstattung ist verladen, aber noch auf keinem Konto gutgeschrieben.
+        Check(v.RefundOnBoard==17.85m&&v.RefundFor("pea",4)==42m&&v.F.Money==940.15m,"Rest und Ladung vor Übergabe");  // ↳ Der Restbeleg und die Ladung bilden zusammen den bezahlten Preis.
+        Invalid(v,w=>w.S.Retail!.Carried![0]=new("pea",2,17.86m));  // ↳ Ein Cent mehr bliebe unter dem gesamten Regalumsatz.
+        Invalid(v,w=>w.S.Retail!.Recent![0]=new(w.F.Day,"pea",4,41.99m));  // ↳ Ein Cent weniger würde den Rückgabeanspruch verkürzen.
+        Drain(v);v=Reload(v);  // ↳ Erst die Übergabe der zwei Packungen schreibt das Geld gut.
+        Check(v.F.Money==958m&&v.S.Retail!.Shelves["pea"].Income==42m&&v.FreeSeed("pea")==4,"Teilrückgabe auf beiden Konten");  // ↳ Der Händler behält ausschließlich den Wert der verbliebenen Portionen.
+        Accept(v.StartReturn(v.QuoteReturn([new("pea",4)])));Drain(v);v=Reload(v);  // ↳ Die zweite Rückfahrt löst den restlichen Anspruch ein.
+        Check(v.F.Money==1000m&&v.FreeSeed("pea")==0&&v.OpenReturn("pea")==0,"Rest ohne Doppelgutschrift");  // ↳ Die Kasse erreicht den Ausgangswert und alle Portionen sind zurückgegeben.
+        Console.WriteLine("OK BELEGPREISE · 59,85 € bezahlt, 17,85 € unterwegs und 42,00 € Rest, Laden und Gegenbuchung");  // ↳ Belegt die Preisprüfung vor und nach der ersten Erstattung.
+    }  // ↳ Ende der Probe zum Abgleich zwischen Händler und Hof.
     public static void Run(){  // ↳ Definiert die Aktion Run
+        ReceiptPrices();  // ↳ Prüft die gegenseitige Deckung der Fachmarktbelege.
         FieldTools();  // ↳ Prüft Werkzeuge für Feld und Wiese.
         GardenTools();  // ↳ Prüft den Kauf und Einsatz von Gießbrause und Baumsäge vor den übrigen Fachmarktproben.
         Extend();  // ↳ Ruft Extend auf
