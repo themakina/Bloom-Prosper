@@ -334,7 +334,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von Seeds
     void BuildPanel(){  // ↳ Definiert die Aktion BuildPanel
         string Label(string k)=>k switch{"apple"=>"apple","pump"=>"sprinkler","glass"=>"sprout","stand"=>"shop","terrace"=>"build","shed"=>"build","path"=>"stone",_=>k};  // ↳ Definiert die lokale Funktion Label
-        Side("Hof   /   Bauplanung",App.Moving==0?"Bauplätze":App.Plan=="shed"?"Umbau":"Versetzen",App.Radial||Site.FreePosition(App.Plan)?630:578);  // ↳ Ruft Side auf.
+        Side("Hof   /   Bauplanung",App.Moving==0?"Bauplätze":App.Plan=="shed"?"Umbau":"Versetzen",App.Radial||App.StraightPath||Site.FreePosition(App.Plan)?630:578);  // ↳ Ruft Side auf.
         Button(Left+186,161,152,38,"Gelände   "+App.Shortcut("terrain"),()=>App.Open("terrain"),size:17,control:"Gelände");  // ↳ Bietet „Gelände“ als Aktion an
         int i=0;  // ↳ Initialisiert i mit 0
         var b=App.Proposed(App.Anchor??App.Hover??new(0,0));  // ↳ Initialisiert b mit App.Proposed(App.Anchor??App.Hover??new(0…

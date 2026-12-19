@@ -11,6 +11,7 @@ public readonly record struct PathEnds(FinePoint Start,FinePoint End);  // ↳ S
 public sealed record CircularWalk(Cell Start,Cell End,int Radius,int Width,bool Reverse)  // ↳ Dieselbe Kurve versorgt Vorschau, Preis, Wegbelag und Spielstand.
 {  // ↳ Beginn von CircularWalk
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public PathEnds? Ends {get;init;}  // ↳ Ältere Wege beginnen und enden weiter genau in der Feldmitte.
+    bool Straight=>Radius==0&&Ends!=null&&!Reverse;  // ↳ Zwei präzise Punkte ohne Krümmung beschreiben eine freie Gerade.
     bool ValidEnds=>Start.Inside&&End.Inside&&(Ends==null||Ends.Value.Start.InCell&&Ends.Value.End.InCell);  // ↳ Verwirft unzulässige Koordinaten vor dem Rechnen.
     double Chord(){  // ↳ Berechnet den Abstand ohne Rundungsfehler an der Grenze zum Halbkreis.
         double x=(End.X-Start.X)*100+(Ends?.End.X??50)-(Ends?.Start.X??50);  // ↳ Horizontale Strecke in Zentimetern.
@@ -19,7 +20,8 @@ public sealed record CircularWalk(Cell Start,Cell End,int Radius,int Width,bool 
     }  // ↳ Ende der Abstandsberechnung.
     [JsonIgnore] public int Minimum=>!ValidEnds?1:Math.Max(Width/2+1,(int)Math.Ceiling(Chord()*.5));  // ↳ Der Durchmesser muss die tatsächlichen Endpunkte verbinden können.
     [JsonIgnore] public string Problem=>!ValidEnds||Chord()==0?"Ziehe vom Anfang bis zum Ende des Wegs.":  // ↳ Auch zwei verschiedene Punkte derselben Zelle dürfen einen Weg bilden.
-        Width is <1 or >5||Radius is <1 or >72?"Breite 1 bis 5 m und Radius 1 bis 72 m wählen.":  // ↳ Begrenzt die Breite und den Radius des Wegs in Metern.
+        Width is <1 or >5?"Wähle eine Breite von 1 bis 5 m.":Straight?"":  // ↳ Gerade Wege brauchen dieselben Breiten, aber keinen Mindestradius.
+        Radius is <1 or >72?"Radius von 1 bis 72 m wählen.":  // ↳ Begrenzung für Kreiswege.
         Radius<Minimum?$"Mindestens {Minimum} m Radius. Erhöhe den Wert oder verkürze den Weg.":"";  // ↳ Nennt beim Ziehen den kleinsten möglichen Radius.
     static Vector2 Position(Cell c,FinePoint? p)=>new(c.X+(p?.X??50)/100f,c.Z+(p?.Z??50)/100f);  // ↳ Die Position liegt auch westlich der Nullachse in ihrer Ankerzelle.
     public readonly record struct Corner(Vector2 At,float Height,float Cover);  // ↳ Koppelt die Lage an die Höhe und Deckung des Wegrands.
@@ -87,19 +89,19 @@ public sealed record CircularWalk(Cell Start,Cell End,int Radius,int Width,bool 
         Vector2 chord=end-start;  // ↳ Ergänzt Trace um Vector2 chord=end-start;
         double half=Ends==null?chord.Length()*.5:Chord()*.5;  // ↳ Behält für alte Bögen die bekannte Flächenberechnung.
         int direction=Reverse?-1:1;  // ↳ Setzt direction auf Reverse?-1:1;
-        double offset=Math.Sqrt(Math.Max(0,Radius*Radius-(Ends==null?chord.LengthSquared()*.25:half*half)));  // ↳ Der Kreismittelpunkt eines exakten Halbkreises liegt auf der Sehne.
+        double offset=Straight?0:Math.Sqrt(Math.Max(0,Radius*Radius-(Ends==null?chord.LengthSquared()*.25:half*half)));  // ↳ Eine Gerade hat keinen seitlichen Versatz.
         var normal=Vector2.Normalize(new Vector2(-chord.Y,chord.X));  // ↳ Ermittelt normal für Trace.
         var centre=shape.Centre=(start+end)*.5f+normal*(float)(direction*offset);  // ↳ Ermittelt centre für Trace.
-        double sweep=2*Math.Asin(Math.Min(1,half/Radius));  // ↳ Berechnet den überstrichenen Winkel im Bogenmaß.
-        shape.Length=Radius*sweep;  // ↳ Setzt shape.Length auf Radius*sweep;
+        double sweep=Straight?0:2*Math.Asin(Math.Min(1,half/Radius));  // ↳ Bei der Geraden bleibt die Richtung vom Anfang bis zum Ende gleich.
+        shape.Length=Straight?half*2:Radius*sweep;  // ↳ Der Preis folgt der gezeichneten Länge in Metern.
         double initial=Math.Atan2(start.Y-centre.Y,start.X-centre.X);  // ↳ Setzt initial auf Math.Atan2(start.Y-centre.Y,start.…
-        int pieces=Math.Max(4,(int)Math.Ceiling((Radius+Width*.5)*sweep*4));  // ↳ Setzt pieces auf Math.Max(4,(int)Math.Ceiling((Radi…
+        int pieces=Math.Max(4,(int)Math.Ceiling((Straight?shape.Length:(Radius+Width*.5)*sweep)*4));  // ↳ Hält den Abstand der Höhenproben an der Außenkante unter einem Viertelmeter.
         float halfWidth=Width*.5f;  // ↳ Setzt halfWidth auf Width*.5f;
         Corner[]? before=null;  // ↳ Ergänzt Trace um Corner[]? before=null;
         for(int i=0;i<=pieces;i++){  // ↳ Steuert die Schleife mit int i=0;i<=pieces;i++)
             double angle=initial+direction*sweep*i/pieces;  // ↳ Setzt angle auf initial+direction*sweep*i/pieces;
-            Vector2 across=new((float)Math.Cos(angle),(float)Math.Sin(angle));  // ↳ Ergänzt Trace um Vector2…
-            var p=i==0?start:i==pieces?end:centre+across*Radius;  // ↳ Ermittelt p für Trace.
+            Vector2 across=Straight?-normal:new((float)Math.Cos(angle),(float)Math.Sin(angle));  // ↳ Beide geraden Ränder verlaufen parallel zur Mittellinie.
+            var p=i==0?start:i==pieces?end:Straight?Vector2.Lerp(start,end,(float)i/pieces):centre+across*Radius;  // ↳ Trifft genau beide Endpunkte und örtliche Zwischenhöhen.
             shape.Spine.Add(p);  // ↳ Ruft shape.Spine.Add auf.
             Corner V(float span,float h,float cover)=>new(p+across*span,h,cover);  // ↳ Ergänzt V um Corner V(float span,float h,float…
             Corner[] section=[V(.022f-halfWidth,-.005f,0),V(.15f-halfWidth,.075f,1),  // ↳ Bildet über den Querschnitt beide Wegschultern und die Lauffläche ab.

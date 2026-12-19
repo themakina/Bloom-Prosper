@@ -221,7 +221,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         yield return 0;yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
         decimal cash=V.F.Money;  // ↳ Initialisiert cash mit V.F.Money
         Hit("Bauen");yield return 0;Hit("Kiesweg");yield return 0;  // ↳ Löst „Bauen“ im Test aus
-        Hit("Gerade");yield return 0;  // ↳ Löst „Gerade“ im Test aus
+        Hit("Gerade");yield return 0;Hit("Raster");yield return 0;  // ↳ Prüft die bestehende Bauphase mit ganzen Meterfeldern.
         Ui.Widget<HSlider>("path").Value=5;yield return 0;Plot(-5,2,10,0);yield return 0;  // ↳ Setzt Ui.Widget<HSlider>("path")… auf 5
         Must(!RoadOK&&RoadHint.Contains("fehlen")&&!Ui.Named("Strecke bauen"),"Entwurf über Budget");  // ↳ Prüft „Entwurf über Budget“
         Hit("Vormerken");yield return 0;yield return 0;Shot("phases");  // ↳ Löst „Vormerken“ im Test aus
