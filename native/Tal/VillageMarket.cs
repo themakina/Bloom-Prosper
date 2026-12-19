@@ -78,11 +78,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // BP-066.06 · Liefervertrag: Bedingungen und Machbarkeit vor der Annahme, danach Stand der Lieferungen.
     static string DealFrequency(DealCycle cycle)=>cycle.Count==1?"Einmalig":dealIntervals[cycle.Every-1];  // ↳ Für eine einzelne Abholung gibt es keinen künstlichen Abstand.
     void DealChoices(){  // ↳ Ändert nur das noch unverbindliche Angebot.
-        Choice("deal.count",517,212,120,dealCounts,draftCycle.Count-1,i=>{  // ↳ Wählt zwischen einem und vier Abholabenden.
+        Choice("deal.count",517,212,134,dealCounts,draftCycle.Count-1,i=>{  // ↳ Wählt zwischen einem und vier Abholabenden.
             draftCycle=new(i+1,i==0?Valley.DealEvery:draftCycle.Every);  // ↳ Einmalige Abholung verwendet den einzigen zulässigen Eintrag ohne Zeitfolge.
         },"Zahl der Abholungen ab dem dritten Tag nach der Zusage.");  // ↳ Erklärt den unveränderten Vorlauf.
-        if(draftCycle.Count==1)T("einmalig",644,230,124,17,Green,true);  // ↳ Für nur einen Termin entfällt die Abstandswahl.
-        else Choice("deal.interval",644,212,124,dealIntervals,draftCycle.Every-1,i=>draftCycle=new(draftCycle.Count,i+1),  // ↳ Ändert auch die Fristenvorschau und deren Lagerzuordnung.
+        if(draftCycle.Count==1)T("einmalig",658,230,138,17,Green,true);  // ↳ Für nur einen Termin entfällt die Abstandswahl.
+        else Choice("deal.interval",658,212,138,dealIntervals,draftCycle.Every-1,i=>draftCycle=new(draftCycle.Count,i+1),  // ↳ Ändert auch die Fristenvorschau und deren Lagerzuordnung.
             "Abstand zwischen zwei Abholabenden in Spieltagen.");  // ↳ Kalender und Vertragsrhythmus bleiben unabhängig.
     }  // ↳ Ende der beiden Angebotsfelder.
     void DealCard(){  // ↳ Definiert die Aktion DealCard

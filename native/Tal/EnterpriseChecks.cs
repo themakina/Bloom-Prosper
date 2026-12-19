@@ -8,6 +8,11 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
     IEnumerable<int> DealCycleChecks(){  // ↳ Wählt die Laufzeit im Dorf und verfolgt die echte Abholung bis ins Buch.
+        static bool Fits(OptionButton field){  // ↳ Kontrolliert jede Auswahl auch bei 120 Prozent Schriftgröße.
+            int size=(int)Math.Round(Botanical.BodySize*1.2);  // ↳ Entspricht der Größenberechnung im Dorfhandel.
+            var font=field.GetThemeFont("font");  // ↳ Verwendet die echte Schrift der Auswahlfelder.
+            return Enumerable.Range(0,field.ItemCount).All(i=>font.GetStringSize(field.GetItemText(i),fontSize:size).X<=field.Size.X-36);  // ↳ Reserviert die beiden Innenränder sowie Ausklapppfeil und Abstand.
+        }  // ↳ Ende der Breitenprüfung.
         phase="Vertragswahl";  // ↳ Ordnet mögliche Fehler dem neuen Bedienweg zu.
         foreach(bool once in new[]{true,false}){  // ↳ Vergleicht eine Abholung mit drei Terminen im Zweitagesabstand.
             LoadWorld(Valley.Create(263));yield return 0;  // ↳ Jeder Vergleich beginnt mit demselben freien Hof.
@@ -20,6 +25,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Open("village");yield return 0;Hit("Liefervertrag");yield return 0;Ui.ChartGood(q.K);yield return 0;  // ↳ Öffnet das echte Angebot.
             var count=Ui.Widget<OptionButton>("deal.count");var interval=Ui.Widget<OptionButton>("deal.interval");  // ↳ Prüft die beiden sichtbaren Auswahlfelder.
             Must(count.Visible&&interval.Visible&&count.Selected==3&&interval.Selected==6&&Ui.DealRows.Count==4,"Vorgabe vier wöchentliche Termine");  // ↳ Auch ein neuer Hof startet wie bisher.
+            Must(Fits(count)&&Fits(interval)&&count.GetGlobalRect().End.X<=interval.GetGlobalRect().Position.X,"Termine und Abstände bei großer Schrift vollständig lesbar");  // ↳ Prüft die Felder vor der ersten Änderung.
             Ui.AuditPremium();Choose("deal.count",cycle.Count-1);yield return 0;  // ↳ Wählt die Abholzahl per Godot-Signal.
             if(!once){Choose("deal.interval",cycle.Every-1);yield return 0;}  // ↳ Verkürzt die Abstände auf zwei Tage.
             Must(interval.Visible!=once&&Ui.DealRows.SequenceEqual(V.DealQuote(q.K,cycle).Weeks),"Abstand nur bei mehreren Abholungen und passende Vorschau");  // ↳ Vergleicht alle sichtbaren Fristen mit dem aktuellen Angebot.
