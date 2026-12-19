@@ -70,7 +70,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if (fence && b.Entrance && fresh.Contains(b.Door)) return No($"Zugang freihalten   ·   {b.Spec.Name}");  // ↳ Ruft No auf, falls fence && b.Entrance && fresh.Contains(b…
         }  // ↳ Ende von Schleife über S.Sites
         if (fresh.Count == 0) return No("Diese Strecke ist bereits vorhanden.");  // ↳ Meldet die Ablehnung „Diese Strecke ist bereits vorhanden.“, falls fresh.Count == 0
-        if (!JoinedStroke(stroke, fence)) return No("Zeichne eine zusammenhängende Strecke ohne Lücken.");  // ↳ Meldet die Ablehnung „Zeichne eine zusammenhängende Strecke ohne Lücken.“, falls !JoinedStroke(stroke, fence)
+        if (!JoinedStroke(stroke,fence||arc!=null)) return No("Zeichne eine zusammenhängende Strecke ohne Lücken.");  // ↳ Schmale Randstücke bilden eine zusammenhängende Fläche auch neben einer gesperrten Feldmitte.
         if (F.Next < 1 || (long)F.Next + fresh.Count >= 1_000_000_000) return No("Keine weiteren Objekt-IDs verfügbar.");  // ↳ Meldet die Ablehnung „Keine weiteren Objekt-IDs verfügbar.“, falls F.Next < 1 || (long)F.Next + fresh.Count…
         decimal? area=arc==null?null:fresh.Sum(p=>arc.Layout().Area(p));  // ↳ Ergänzt PlanLine um decimal?…
         price = arc==null?fresh.Count*(pavers?3:Spec.All[kind].Price):fresh.Sum(p=>arc.Layout().Price(p,pavers));  // ↳ Setzt price auf arc==null?fresh.Count*(pavers?3:Sp…
@@ -88,12 +88,15 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if (!Accessible(checkedMap, all))  // ↳ Ruft No auf, falls !Accessible(checkedMap, all)
                 return No("Der Zaun blockiert einen Zugang, eine Person oder einen laufenden Weg.");  // ↳ Ruft No auf
         }  // ↳ Ende von Bedingung fence
-        else if (arc==null?!Map.Connected(Home.Door,stroke):!stroke.Any(Map.Free)||!Map.Connected(Home.Door,stroke.Where(Map.Free))) return No("Ein Teil des Kieswegs ist nicht erreichbar.");  // ↳ Prüft alle begehbaren Mittelpunkte und verlangt wenigstens einen Anschluss.
+        else{  // ↳ Verlangt Zugang zum ganzen begehbaren Teil der neuen Strecke.
+            var walkable=arc==null?stroke:stroke.Where(Map.Free).ToList();  // ↳ Schließt bei gezeichneten Flächen reine Randstücke neben einer Wand aus.
+            if(walkable.Count==0||!Map.Connected(Home.Door,walkable))return No("Ein Teil des Wegs ist nicht erreichbar.");  // ↳ Vollständig versperrte Wege bleiben unzulässig.
+        }  // ↳ Ende der Wegprüfung vor der Buchung.
         if (F.Money < price) return No($"{LineSize(kind,fresh.Count,area)}   ·   {Euro.Show(price)}   ·   fehlen {Euro.Show(price-F.Money)}");  // ↳ Prüft die Bedingung (F.Money < price) return…
         return Yes($"{LineSize(kind, fresh.Count,area)} neu   ·   {Euro.Show(price)}");  // ↳ Liefert Yes($"{LineSize(kind, fresh.Count,area)} neu ·…
     }  // ↳ Ende von PlanLine
 
-    bool JoinedStroke(List<Cell> stroke, bool fence)  // ↳ Definiert JoinedStroke mit Rückgabetyp bool
+    bool JoinedStroke(List<Cell> stroke,bool byOutline)  // ↳ Prüft bei Zaun und freiem Belag den Zusammenhang der Kontur, beim Rasterweg den der Schritte.
     {  // ↳ Beginn von JoinedStroke
         if (stroke.Count == 1) return true;  // ↳ Liefert true, falls stroke.Count == 1
         var pending = stroke.ToHashSet();  // ↳ Initialisiert pending mit stroke.ToHashSet()
@@ -106,7 +109,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 for (int z = -1; z <= 1; z++)  // ↳ Wiederholt den Schritt, solange z <= 1
                 {  // ↳ Beginn von Zählschleife
                     var b = a.Offset(x, z);  // ↳ Initialisiert b mit a.Offset(x, z)
-                    if (pending.Contains(b) && (fence || Map.Edge(a, b)) && pending.Remove(b)) queue.Enqueue(b);  // ↳ Ruft queue.Enqueue mit b auf, falls pending.Contains(b) && (fence || Map…
+                    if (pending.Contains(b) && (byOutline || Map.Edge(a,b)) && pending.Remove(b)) queue.Enqueue(b);  // ↳ Die Erreichbarkeit aller begehbaren Mittelpunkte wird beim Bau separat geprüft.
                 }  // ↳ Ende von Zählschleife
         }  // ↳ Ende von while-Schleife
         return pending.Count == 0;  // ↳ Liefert pending.Count == 0
