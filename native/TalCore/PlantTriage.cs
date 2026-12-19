@@ -32,7 +32,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             string tool=thirsty?"water":job?.Tool??"watch";  // ↳ Initialisiert tool mit je nach thirsty entweder "water" oder job?.Tool??"watch…
             string block=thirsty?(advice!.CanPour?"":advice.Block==""?"Derzeit nicht möglich.":advice.Block):job?.Block??"";  // ↳ Initialisiert block mit je nach thirsty entweder (advice!… oder job?.Block??""
             list.Add(new(bed.Id,bed.Crop,score,causes,record?.Stress??0,Nature.Damage>0?record?.Missing??0:0,tool,  // ↳ Ergänzt new(bed.Id,bed.Crop,score,causes… in list
-                job!=null?advice!.Next:PlantGuidance.Diagnosis(causes,record),block){StressKnown=record!=null});  // ↳ Verwendet die Einzelarbeit aus dem Pflanzenrat und lässt fehlenden Stress unbekannt
+                thirsty||job!=null?advice!.Next:PlantGuidance.Diagnosis(causes,record),block){StressKnown=record!=null});  // ↳ Übernimmt auch beim Gießen die geprüfte Empfehlung des Pflanzenrats. Ohne Behandlung bleibt die Diagnose.
         }  // ↳ Ende von PlantCases
         return list;  // ↳ Liefert list
     }  // ↳ Ende von PlantCases
