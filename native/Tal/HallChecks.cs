@@ -41,10 +41,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Ui.MarketObject(V.Hall.Dock,true);yield return 0;  // ↳ Den offenen Rest an der Ausgabe wiederfinden.
         CheckLine("compost",1,0,2);CheckLine("pea",1,0,0);  // ↳ Keine frühzeitige Saatbuchung.
         Hit("Mira ab Rampe");yield return 0;  // ↳ Die bezahlte Restmenge an Mira übergeben.
-        Must(Ui.PickupNote(V.PendingPurchase!).StartsWith("Mira holt 2 Stück"),"Miras Ladung benennen");  // ↳ Nur den verbleibenden Weg ankündigen.
+        Must(Ui.PickupNote(V.PendingPurchase!).StartsWith("Mira holt 2 Stück")&&Ui.HasAction("Fahrten pausieren"),"Miras Ladung vor dem Verladen freigeben können");  // ↳ Vor dem Verladen kann die Zuständigkeit noch wechseln.
         for(int i=0;i<5000&&V.PendingPurchase is {OnBoard:0};i++)V.Advance(.05/Valley.ClockRate);  // ↳ Mira geht von ihrem Standort zur Rampe.
         LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));Ui.MarketObject(V.Hall.Dock,true);yield return 0;  // ↳ Auch mit der Mischladung unterwegs laden.
         CheckLine("compost",0,1,2);CheckLine("pea",0,1,0);  // ↳ Von jedem Artikel trägt Mira genau ein Stück.
+        Must(Ui.Locked("Fahrten pausieren")&&Ui.TipFor("Fahrten pausieren").Contains("keine weitere Fahrt"),"Keine Folgetour nach der letzten Ladung");  // ↳ Die aktivierte Wiederholung darf keine weitere Fahrt vortäuschen.
         Must(V.InStore("pea")==0&&V.InStore("compost")==2&&V.F.Money==cash&&!Ui.HasAction("Ab Rampe"),"Kein Zugriff vor Entladung");  // ↳ Der Hof kann die Restmenge nicht nochmals abholen.
         Drain();yield return 0;  // ↳ Bis zur Entladung am Haus weitergehen.
         Must(V.PendingPurchase==null&&V.InStore("pea")==1&&V.InStore("compost")==3&&V.F.Money==cash&&V.S.Trips==1&&  // ↳ Ein Kassenvorgang und genau eine Fahrt durch Mira.
