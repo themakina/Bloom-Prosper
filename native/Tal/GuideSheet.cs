@@ -42,6 +42,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von ContextTopic
     internal void ResetGuide(){  // ↳ Definiert die Aktion ResetGuide
         guideTopic=guideNote="";  // ↳ Setzt guideTopic auf guideNote=""
+        ReviewPage=null;reviewSite=null;  // ↳ Gibt beim Schließen Entwurf und Preisvergleich gemeinsam frei.
         ClearReadings();counsel=null;advicePage=0;customize=false;guideTab=0;glossQuery="";termKey="";termPage=0;articles.Clear();guideTrail.Clear();ClearCursor();hoverAge=0;  // ↳ Ruft ClearReadings auf
     }  // ↳ Ende von ResetGuide
     internal void Explain(string key="",int tab=0,string note=""){  // ↳ Definiert die Aktion Explain
@@ -246,9 +247,19 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(guideTab==4)Knowledge(h);  // ↳ Ruft Knowledge mit h auf, falls guideTab==4
         if(guideTab==5)AdviceBoard(h);  // ↳ Ruft AdviceBoard mit h auf, falls guideTab==5
         if(guideTab==6)DecisionCard(articles[guideTopic]);  // ↳ Ruft DecisionCard mit articles[guideTopic] auf, falls guideTab==6
+        if(guideTab==7)BuildReviewWindow();  // ↳ Zeichnet die pausierte Bauvorschau im Wegweiser.
     }  // ↳ Ende von GuideSheet
     internal (string Steps,string Risk) ToolHelp(string key){  // ↳ Erklärt zuerst das aktive Werkzeug und die Folgen der nächsten Handlung.
         var info=Explanation.All[key];  // ↳ Ermittelt info für GuideSheet.
+        if(key=="cool")  // ↳ Unterscheidet sofort bezahlte Schuppentechnik vom Einkauf einzelner Bauteile.
+            return ($"Pro Schuppenfeld passt eine Kühlzelle für {Euro.Show(Valley.Cooler.Price)}. Ein Solardach für {Euro.Show(Valley.Cooler.Solar)} setzt eine Zelle voraus.",  // ↳ Bezieht die Preise aus denselben Vorgaben wie der Kauf.
+                "Der Einbau erfolgt sofort, ohne zusätzliche Bauteile. Das Dach senkt den Netzbedarf bei Sonne. Ein knappes Stromlimit kann die Kühlung stoppen.");  // ↳ Erklärt Einbau und laufendes Stromrisiko.
+        if(key=="construction"&&App.Target is {Kind:"yard"}&&App.Panel is "info" or "context")  // ↳ Verweist für eine bestehende Baustelle auf den zugehörigen Bedarf.
+            return ("Öffne den Bauvergleich. Nächster Schritt zeigt die Packungen für eine Montage. Unter Gesamter Rest siehst du alle fehlenden Teile.",  // ↳ Unterscheidet Arbeitsgang und vollständiges Gebäude.
+                "Bezahlt ist noch nicht geliefert. Bring die Teile zum Bauplatz. Erst die letzte Montage macht das Gebäude nutzbar.");  // ↳ Erklärt die getrennten Schritte zwischen Einkauf und Nutzung.
+        if(key=="lighting"&&App.Panel=="build"&&App.Moving==0)  // ↳ Erläutert die zwei Beschaffungswege bei einer neuen Leuchte.
+            return ($"Der Auftrag kostet {Euro.Show(Spec.All["lamp"].Price)}. Alternativ holst du einen Bausatz für {Euro.Show(V.ShelfPrice("lamp",1))} im Fachmarkt ab.",  // ↳ Benennt die aktuellen Kosten beider Wege.
+                $"Du hast {V.InStore("lamp")} Bausätze im Lager. Der Aufbau ist sofort fertig. Ein gelagerter Bausatz wird zuerst verbraucht.");  // ↳ Verweist auf den Vorrat und vermeidet den Eindruck eines zweiten Kaufs.
         if(key=="nature"&&editingPlant!=0)  // ↳ Prüft die Bedingung (key=="nature"&&editingPlant!=0)
             return ("Klicke ins Beet. Ost und Süd zählen Zentimeter ab der Mitte. Für Westen und Norden nimm negative Werte. Platz übernehmen versetzt nur diese Pflanze.",  // ↳ Liefert ("Klicke ins Beet. Ost und Süd zählen…
                 "Lass 4 cm bis zum Rand und halte den angezeigten Abstand zur nächsten Pflanze ein. Alter und Saatmenge bleiben gleich. Zurück zum Bestand verwirft den Entwurf.");  // ↳ Ergänzt GuideSheet um "Lass 4 cm bis zum Rand und halte…
@@ -263,6 +274,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 "Für 8 m Abstand brauchst du mindestens 4 m Radius. Ein größerer Radius macht den Bogen flacher. Nur die neue Wegfläche kostet Geld.");  // ↳ Ergänzt GuideSheet um "Für 8 m Abstand brauchst du…
         if(App.Tool=="build"&&Site.Rotatable(App.Plan)&&key==ContextTopic())  // ↳ Prüft die Bedingung (App.Tool=="build"&&Site.Rotatable(App.Plan)&&ke…
             return ("Wähle Frei und klicke auf die Wiese. Strg + Pfeil verschiebt die Mitte um 1 cm. Gib den Winkel ein oder ziehe den goldenen Griff.",  // ↳ Liefert ("Wähle Frei und klicke auf die Wiese. Strg +…
+                App.Moving==0&&Valley.HasAssembly(App.Plan)?"Die Linie zeigt den Zugang. Bei Rot versetze den Eingang. Bauvergleich zeigt Zeit und Einkauf. Vormerken kostet nichts.":  // ↳ Bietet bei sechs Neubauten die Zeitplanung vor dem ersten Kauf an.
                 "Die Linie zeigt den Zugang. Bei Rot versetze den Entwurf oder drehe den Eingang zur freien Wiese. Vormerken kostet nichts.");  // ↳ Ergänzt GuideSheet um "Die Linie zeigt den Zugang. Bei…
         return (info.Steps,info.Risk);  // ↳ Liefert (info.Steps,info.Risk)
     }  // ↳ Ende von GuideSheet

@@ -390,6 +390,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
                     if(tool=="Bauen"){  // ↳ Prüft die Bedingung (tool=="Bauen")
                         Hit("Kiesweg");yield return 0;Hit("Radius");foreach(int frame in Look())yield return frame;  // ↳ Wählt „Kiesweg“ und lässt die Ansicht aktualisieren.
                         Hit("Hofstand");yield return 0;Hit("Frei");yield return 0;  // ↳ Wählt „Hofstand“ und lässt die Ansicht aktualisieren.
+                        Hit("Bauvergleich");foreach(int frame in Look())yield return frame;  // ↳ Wählt „Bauvergleich“ und lässt die Ansicht aktualisieren.
+                        Hit("Ein Bauschritt");foreach(int frame in Look(1))yield return frame;  // ↳ Wählt „Ein Bauschritt“ und lässt die Ansicht aktualisieren.
+                        Hit("Bauvergleich schließen");yield return 0;  // ↳ Wählt „Bauvergleich schließen“ und lässt die Ansicht aktualisieren.
                         Use(new(0,1),new(0,1));foreach(int frame in Look())yield return frame;  // ↳ Ruft Use auf.
                     }  // ↳ Ende von Pages
                     Open("");yield return 0;  // ↳ Ruft Open auf.
