@@ -19,9 +19,9 @@ Die Tabelle beschreibt den Entwicklungsstand. Der [Änderungsverlauf](CHANGELOG.
 | Pflanzen und Umwelt · BP-032, BP-040 bis BP-047, BP-103 | Bodenfeuchte, Bodentemperatur und Regen prüfen, Trockenheit und Staunässe unterscheiden | Wasserschichten, Schadbilder und Wetterschutz am gleichen Standort vergleichen |
 | Bloom Intelligence · BP-081 bis BP-084 | Geräteprofil mit sechs Fragen prüfen, Zeit für drei Gartenhilfen wählen und den Hof offline führen | [Modell im Windows-Paket](docs/Entwicklung/KI-Pruefungen.md) mit CPU und GPU messen, Empfehlung und tatsächlichen Nutzen vergleichen |
 | Preise und Dorfleben · BP-066.08, BP-066.09, BP-086 | Haushaltswochen vom Gebot aus vergleichen. Nachbarhöfe treffen eigene Entscheidungen | Fixkosten und Sparen vertiefen, Preisstrategie vor wirksamer Modellwahl prüfen |
-| Bauen und Freizeit · BP-018, BP-021, BP-047 | Fertige Gebäude und Gartenobjekte platzieren und versetzen | Farben je Oberfläche, einzelne Terrassenmöbel und Probesitzen. Danach eigene Wände, Räume und Badebecken mit Wasserbilanz |
+| Bauen und Freizeit · BP-018, BP-021, BP-047 | Gebäude und Gartenobjekte platzieren, eigene Holzwände einzeln lasieren und am gedeckten Gartentisch sitzen | Weitere Oberflächen, einzelne Terrassenmöbel und Probesitzen. Danach eigene Wände, Räume und Badebecken mit Wasserbilanz |
 | [Hofleben](docs/Entwicklung/Hofleben.md) · BP-055 bis BP-059, BP-090 | Hunger, Durst und Müdigkeit im Hofalltag berücksichtigen | Freiwillige Wünsche und Stimmungen, Einladungen, Beziehungen, Familien und Hofübergabe ausarbeiten |
-| Berufswahl · BP-035.04, BP-073, BP-074 | Eigene Ernte am Hofstand verkaufen | Die 18 Berufsprofile sind geplant. Erster Schritt ist ein Strauß aus eigener Ernte |
+| Berufswahl · BP-035.04, BP-073, BP-074 | Eigene Blumen binden, auf den Tisch stellen oder am Hofstand verkaufen | Verpackung und Vorlagen ergänzen. Die 18 Berufsprofile bleiben geplant |
 | Leistung und Langzeitspiel · BP-117, BP-141 | Grafikeinstellungen wählen und vorhandene Höfe weiterführen | Große Höfe im direkten Vergleich messen, den Langzeitlauf mit aktiven Betrieben und die höchsten Grafikstufen auf geeigneter Hardware prüfen |
 
 Die [Teilfunktionen mit Abnahmekriterien](docs/Hofgarten/Funktionen.psv) bleiben maßgeblich. Karten im Katalog, vorbereitete Modellzugänge und Berufsprofile allein schalten keine Aktion frei.
@@ -49,7 +49,7 @@ Die [Planung für Haus und Hofleben](docs/Entwicklung/Hofleben.md) ergänzt die 
 
 Ultra+ darf auf leistungsfähigen Rechnern mehr Speicher und Rechenzeit für sichtbar bessere Darstellung nutzen. BP-101.04 und BP-117.06 prüfen die Bildzeiten und den Speicherverbrauch bei identischer Simulation. Das Geräteprofil für die lokale KI wird getrennt beurteilt.
 
-Die [18 Berufsprofile](docs/Entwicklung/Hofleben.md#selbstständig-arbeiten-und-aufgaben-teilen) bleiben Planung. In diesem Bereich beginnt die Abnahme mit einem eigenen Strauß am vorhandenen Hofstand. Dann folgen die Bestellung zum Hochzeitstag, der Vergleich mit einer Topfpflanze und einem Gartenpflegeauftrag sowie der Dreijahresvergleich von Stand, Laden und Mischbetrieb. Einzelaufträge, Nebenberuf und der Betrieb durch Angestellte verwenden dieselben Schichten und Buchungen. Die P0-Arbeit und die zehn priorisierten Spielproben behalten ihre Reihenfolge.
+Die [18 Berufsprofile](docs/Entwicklung/Hofleben.md#selbstständig-arbeiten-und-aufgaben-teilen) bleiben Planung. Ein selbst gebundener Strauß lässt sich bereits am eigenen Hofstand verkaufen. Die nächsten Schritte sind unterschiedliche Stiellängen, Verpackung und Vorlagen. Dann folgen die Bestellung zum Hochzeitstag, der Vergleich mit einer Topfpflanze und einem Gartenpflegeauftrag sowie der Dreijahresvergleich von Stand, Laden und Mischbetrieb. Einzelaufträge, Nebenberuf und der Betrieb durch Angestellte verwenden dieselben Schichten und Buchungen. Die P0-Arbeit und die zehn priorisierten Spielproben behalten ihre Reihenfolge.
 
 ## In welcher Reihenfolge wird der Hof weiterentwickelt?
 
@@ -268,7 +268,7 @@ Der Katalog unterschätzt einzelne Karten: Blütenfrost (Krankheiten und Schädl
 1. Ressourcenregister mit Integrationsquote und Vollständigkeitsprüfungen im Kernlauf (BP-115.05, in main). Offen dort: Quote und Lücken je Karte als Tabelle und im Spiel zeigen, vorhandene Mechaniken wie Blütenfrost mit ihrer Karte verbinden.
 2. Verarbeitung aller Baumfrüchte (BP-034.04, in main mit Pflaumenmus und Quittengelee). Die Küche nimmt jede Baumfrucht, für die `Inhalte/rezept.json` ein Rezept mit ihrer Sorte führt. Offen: Pflaumenkonfitüre, Trockenpflaumen (Dörren als eigener Arbeitsgang), Gläser aus Aprikose, Pfirsich und Granatapfel.
 3. Paprika und Chili als Kulturformen von *Capsicum annuum* mit Chiliflocken und Gewürzmischung (BP-035.03).
-4. Schnittblumen und Floristik mit Rosen, Lilien und Sträußen (BP-035.04). Braucht eine eigene Blütenform.
+4. Die Floristik mit Lavendel und Sonnenblumen um Rosen und Lilien mit eigenen Blütenformen erweitern (BP-035.04).
 5. Imkerei mit Bienenvolk, Tracht, Bestäubung, Honig, Wachs und Kerzen (BP-052.01).
 6. Gräser, Rasen und Heu (BP-035.05), Löwenzahn als Wildpflanze (BP-046.07).
 7. Weidetiere auf einem allgemeinen Tierprofil (BP-052.02), dann Milch, Käse, Joghurt, Butter, Wolle und Garn (BP-054.01) sowie Tiermist und organischer Dünger (BP-048.02). Größtes Paket, berührt Personal, Bauen und Spielstände.

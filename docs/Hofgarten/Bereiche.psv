@@ -148,8 +148,8 @@
 070|Kern|native/TalCore|Workshop
 033|Kern|native/TalCore|Zone
 014|Kerntest|native/TalTests|BearingTests PlacementTests
-035 065 063|Kern|native/TalCore|Floristry
-035 065 063|Kerntest|native/TalTests|FloristryTests
+035 065 063 021|Kern|native/TalCore|Floristry
+035 065 063 115|Kerntest|native/TalTests|FloristryTests
 035 065 063|Client|native/Tal|FloristryWindow
 035 036|Kerntest|native/TalTests|BotanyTests
 090 094 111|Kerntest|native/TalTests|ChronicleTests ShowTests
@@ -325,3 +325,8 @@
 017 021 131 134|Clienttest|native/Tal|BuildReviewChecks
 106 091|Client|native/Tal|HarvestCalendarWindow
 106 091|Clienttest|native/Tal|HarvestCalendarChecks
+035 021 115|Kerntest|native/TalTests|VaseTests
+018 021|Kern|native/TalCore|HouseFinish
+018 021 101|Client|native/Tal|HouseFinish
+018 021 101|Clienttest|native/Tal|HouseFinishChecks
+018 021|Kerntest|native/TalTests|HouseFinishTests

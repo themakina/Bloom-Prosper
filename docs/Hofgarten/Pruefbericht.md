@@ -1,5 +1,7 @@
 ## Befunde und Grenzen
 
+- [Blumen am Gartentisch und Lasur am Haus](https://github.com/themakina/Bloom-Prosper/blob/1de731270b9f78b10295a7f98157e999c1ee15c1e2c14db0dcb07ee0a48a9869/docs/Weitental2/Tests31/Gartenwahl-Linux.txt) · BP-035.04, BP-021.09 und BP-018.07 prüfen Strauß, Terrasse und einzelne Holzseiten mit alten und neuen Höfen. BP-111.02 prüft den Saatplan nach Teilabholung. Die Abnahme eigener Stühle und verputzter Wände bleibt offen.
+
 - [Kompost herstellen und ausbringen](https://github.com/themakina/Bloom-Prosper/blob/96f3e39878cc63702d54adf01b659bc86aae6d6f841d7c6888e395869b0a371e/docs/Weitental2/Tests31/Kompostwege-Linux.txt) · BP-134.01 und BP-134.03 trennen die Kompostherstellung von der Düngung. Dieselbe Auswertung der Meldungen schützt Linux-Lauf und Windows-Paket.
 
 - [Abholtermine und Betriebsplanung](https://github.com/themakina/Bloom-Prosper/blob/f116c35f5d32893e812862a1cd3914955e283e79ebc253122ceb88df3649da70/docs/Weitental2/Tests31/Betriebsplanung-Linux.txt) · BP-115.03 und BP-066.07 sichern Restwasser und die Geldgrenze. BP-066.10 deckt 22 Terminfolgen eines Vertrags ab. Bei BP-024.06 sind Dorfwege und Regalzeiten reproduzierbar, Personalzeiten unter Last bleiben offen.
