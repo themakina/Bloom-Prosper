@@ -1,101 +1,77 @@
-name: Geteiltes Wurzelvolumen mit 400 Querschnitten gegenrechnen
+name: Register, Hilfe und Bestand für den Wurzelraum unabhängig prüfen
 on:
   push:
     branches: [codex/register-13]
 permissions:
   contents: read
 jobs:
-  volumen:
+  register:
     if: github.repository == 'themakina/Bloom-Prosper'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: bash
     env:
-      STAND: '2ccafb9ebce0041fda7e8377a87d34e6cb5e9f4107a258a97e6a8a77ef7948e3'
+      STAND: 'ee6fca44640affa55514c56a0b990fe4e5e92911e5d5b30f2d32386e10f48a76'
+      EINGABE: '73d4c14e5ace2468a31a5cd3499fe213d90f82cc4dc8e0803e82bd366deba0b2'
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
     steps:
-      - name: Quellstand holen
+      - name: Geprüften Spielstand mit vollständiger Historie holen
         run: |
-          git clone --branch codex/wurzelraum-im-beet "https://github.com/$GITHUB_REPOSITORY.git" src
-          git -C src checkout --detach "$STAND"
-          test "$(git -C src rev-parse HEAD)" = "$STAND"
+          git clone --branch codex/register-13 "https://github.com/$GITHUB_REPOSITORY.git" src
+          cd src
+          git show "$GITHUB_SHA:register.diff" > ../register.diff
+          git merge-base --is-ancestor "$STAND" "$GITHUB_SHA"
+          git checkout --detach "$STAND"
+          git apply --index ../register.diff
+          test "$(git write-tree)" = "$EINGABE"
+          test "$(git rev-parse refs/remotes/origin/codex/wurzelraum-im-beet)" = "$STAND"
+          test "$(git rev-parse refs/remotes/origin/main)" = "33a11ca1a872a4aa418c800727fd261705a238b12976e6fc6cffa0cceac08ce2"
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
         with:
           dotnet-version: 11.0.x
-      - name: Alle Kulturen und Dichten über die gesamte Wachstumsdauer vergleichen
-        shell: bash
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.15.3'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '26.15.1'
+      - name: Prüfprotokolle, Register und Verzeichnis vollständig erzeugen
+        working-directory: src
         run: |
           set -euo pipefail
-          mkdir probe
-          cat > probe/Probe.csproj <<'EOF'
-          <Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net11.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><ProjectReference Include="../src/native/TalCore/Tal.Core.csproj"/></ItemGroup></Project>
-          EOF
-          cat > probe/Program.cs <<'EOF'
-          using System.Reflection;
-          using System.Numerics;
-          using Tal;
-          using Bloom;
-          var farm=Valley.Create(263);
-          var create=farm.Order("hoe",new(0,0));
-          if(!create.Ok)throw new Exception(create.Message);
-          for(int i=0;i<120&&farm.Busy;i++)farm.Advance(.5/Valley.ClockRate);
-          if(farm.Busy)throw new Exception("Testbeet nicht angelegt");
-          var sow=farm.Order("sow",new(0,0),"radish",0);
-          if(!sow.Ok)throw new Exception(sow.Message);
-          for(int i=0;i<120&&farm.Busy;i++)farm.Advance(.5/Valley.ClockRate);
-          if(farm.Busy)throw new Exception("Testaussaat nicht beendet");
-          var bed=farm.F.Tiles.Single();
-          var pressure=typeof(Valley).GetMethod("RootPressure",BindingFlags.NonPublic|BindingFlags.Instance)!;
-          var crops=Valley.Content.Goods.Keys.Where(Valley.Content.Crop).ToArray();
-          int setups=0,comparisons=0,contacts=0,proposals=0;
-          foreach(string crop in crops){
-              bed.Crop=crop;
-              foreach(int density in new[]{-2,-1,0,1}){
-                  bed.Density=density;
-                  var points=farm.PlantPlaces(bed);
-                  for(int age=0;age<=bed.Definition.Days;age++){
-                      bed.Age=age;
-                      setups++;
-                      var data=new byte[points.Length*4];
-                      var actual=(int[])pressure.Invoke(farm,new object[]{bed,data})!;
-                      for(int i=0;i<points.Length;i++){
-                          var preview=farm.RootOverlap(bed,i,points);
-                          double gap=double.PositiveInfinity;
-                          for(int j=0;j<points.Length;j++)if(j!=i)gap=Math.Min(gap,Math.Sqrt(Vector2.DistanceSquared(points[i],points[j]))*100);
-                          double h=Math.Max(0,1-gap/preview.Diameter);
-                          double sum=0;
-                          for(int s=0;s<400;s++){
-                              double z=1-h*(s+.5)/400;
-                              sum+=1-z*z;
-                          }
-                          double volume=150*sum*h/400;
-                          int share=(int)Math.Round(volume);
-                          int extra=share==0?0:Math.Max(1,(share*16+50)/100);
-                          if(Math.Abs(preview.Proposed-volume)>.50001||actual[i]!=extra)throw new Exception($"Wurzelabweichung {crop}/{age}/{i} · {volume}, {preview.Proposed} · {actual[i]}/{extra}");
-                          comparisons++;
-                          if(share>0)contacts++;
-                          if(age==0&&i==0&&farm.MoreRoom(bed,i,PlantOffset.At(points[i])) is {} goal){
-                              if(!farm.ReviewPlace(bed.Id,i,goal).OK)throw new Exception("Vorschlag am Rand");
-                              proposals++;
-                          }
-                      }
-                  }
-                  bed.Age=0;
-              }
-          }
-          if(contacts<1||proposals<1||crops.Length<18)throw new Exception("Keine aussagekräftige Probe");
-          Console.WriteLine($"OK GEGENRECHNUNG · {crops.Length} Kulturen, 4 Muster, {setups} Alters- und Dichtestände, {comparisons} Wurzeln, {contacts} Kontakte, {proposals} gültige Änderungen");
-          EOF
-          dotnet run --project probe/Probe.csproj -c Release
-          test -z "$(git -C src status --porcelain)"
-      - name: Kontrollieren, dass die Gegenrechnung einen absichtlichen Lastfehler erkennt
-        shell: bash
+          python3 -B native/Tools/registry.py --require-logs
+          git add -u
+          git add docs/Hofgarten/Methoden-*.tsv
+          python3 -B native/Tools/quellblick.py --index
+          git add docs/Entwicklung/Dateien.tsv
+          git diff --cached --check
+          git diff --cached --stat
+          git write-tree | tee ../baum.txt
+      - name: Register und öffentliche Spielhilfe prüfen
+        working-directory: src
         run: |
           set -euo pipefail
-          cp -a src/native "$RUNNER_TEMP/gegenprobe"
-          mkdir "$RUNNER_TEMP/kontrolle"
-          cp probe/{Probe.csproj,Program.cs} "$RUNNER_TEMP/kontrolle/"
-          cd "$RUNNER_TEMP/kontrolle"
-          sed -i 's|../src/native/|../gegenprobe/|' Probe.csproj
-          sed -i 's/share\*16/share*24/' ../gegenprobe/TalCore/RootSpace.cs
-          if dotnet run --project Probe.csproj -c Release > ../probe.log 2>&1; then exit 1;fi
-          grep -m1 'Wurzelabweichung' ../probe.log
-          echo "OK Gegenprobe erkennt zu hohen Konkurrenzdruck in separater Kopie"
+          python3 -B native/Tools/registry.py --check
+          python3 -B native/Tools/check_registry.py
+          node docs/Hofgarten/register-test.cjs
+          python3 -B native/Tools/dokulinks.py
+          python3 -B native/Tools/quellblick.py --check
+          python3 -B native/Tools/Betriebsvergleich/bericht.py --check
+          git diff --exit-code
+          test "$(git write-tree)" = "$(cat ../baum.txt)"
+      - name: Aktuellen Spielcode mit dem Ausgangsstand abgleichen
+        working-directory: src
+        run: |
+          set -euo pipefail
+          python3 -B native/Tools/bestand.py --base 33a11ca1a872a4aa418c800727fd261705a238b12976e6fc6cffa0cceac08ce2 --head 2ccafb9ebce0041fda7e8377a87d34e6cb5e9f4107a258a97e6a8a77ef7948e3 --out "$RUNNER_TEMP/Bestand"
+          git diff --binary --full-index "$EINGABE" "$(git write-tree)" > ../register-ausgaben.diff
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: Ausgaben
+          path: |
+            register-ausgaben.diff
+            baum.txt
+          if-no-files-found: error
+          retention-days: 1
