@@ -1,10 +1,10 @@
-# Prüfpipeline für Pull Requests auf main, für jeden Stand von main und von Hand. Linux, Windows und Vorschau laufen parallel.
+# Prüfpipeline für Pull Requests auf main, für jeden Stand von main und von Hand. Linux, Windows und Quellblick laufen parallel.
 # Grafikproben haben bei Änderungen am Schaugarten eigene Zeitbudgets unter Software-OpenGL.
 # Linux prüft Abhängigkeitsregister, NuGet-Sperrdateien mit Sicherheitsprüfung, Register und Seiten, baut Kern und
 # Spiel und führt den vollen Kernlauf sowie die Clientproben ohne Bildausgabe aus, wie native/Tools/einzelnachweis.sh.
 # Windows baut das Paket mit Build-Weitental.ps1, prüft das Archiv mit check_package.py und startet das entpackte
-# Spiel mit Spieltest.ps1. Vorschau baut die Browser-Vorschau mit vorschau/build.py samt ihren Node-Proben und spielt
-# sie mit vorschau/browser/pruefung.mjs in Chromium. Der Workflow schreibt nichts ins Repository, lädt nichts hoch
+# Spiel mit Spieltest.ps1. Quellblick prüft die lokale Datei- und Zeilenansicht in drei Fenstergrößen mit Chromium.
+# Der Workflow schreibt nichts ins Repository, lädt nichts hoch
 # und legt weder Tags noch Releases an. Versionen der Werkzeuge stehen in docs/Hofgarten/Abhaengigkeiten.psv, abhaengigkeiten.py gleicht die
 # Festlegungen hier damit ab. Godot folgt dem Godot.NET.Sdk im Quellstand (native/Tools/godot_holen.py, SHA-512).
 # Beauftragt von der Projektleitung im Modernisierungsauftrag vom 18.12.2026, Abschnitt 14. Ablauf: TESTING.md.
@@ -105,8 +105,7 @@ jobs:
           dotnet native/Tools/Wegprobe/bin/Release/net11.0/Wegprobe.dll
           python3 -B native/Tools/frische.py docs/Weitental2/Tests18
           python3 -B native/Tools/messprobe.py
-      - &godot
-        name: Godot .NET passend zum Projekt
+      - name: Godot .NET passend zum Projekt
         working-directory: src
         run: |
           python3 -B native/Tools/godot_holen.py "$RUNNER_TEMP/godot" | tee "$RUNNER_TEMP/godot.txt"
@@ -205,34 +204,27 @@ jobs:
             test "$(grep -c '^OK WEGPROFIL ' "$log")" -eq 6
           fi
 
-  vorschau:
-    name: Vorschau · bauen und im Browser spielen
+  quellblick:
+    name: Quellblick · Dateiverzeichnis in Chromium prüfen
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
     defaults:
       run:
         shell: bash
     steps:
       - *quellstand
-      - *dotnet
       - *python
       - *node
-      - *godot
-      # Geometrieexport mit Godot, Spielkern als .NET-WebAssembly, Three.js aus dem npm-Archiv mit SHA-256, danach die
-      # Proben flow.mjs (Spielkern in Node.js) und integration.mjs (Steuerung und Szenenaufbau mit Testobjekten).
-      - name: Vorschau bauen mit Node-Proben
+      - name: Lokale Datei- und Zeilenansicht erstellen
         working-directory: src
-        run: python3 -B vorschau/build.py --godot "$GODOT" --output "$RUNNER_TEMP/vorschau"
-      # Playwright und Chromium in der festgelegten Fassung aus package-lock.json, ohne Paketskripte. Bekannte
-      # Schwachstellen ab mittlerer Schwere brechen ab wie bei NuGet.
-      - name: Vorschau in Chromium spielen
-        working-directory: src/vorschau/browser
+        run: python3 -B native/Tools/quellblick.py
+      # Playwright aus der Sperrdatei installieren. Ab mittlerer Schwere bricht die Paketprüfung ab.
+      - name: Dateisuche, Zeilensprünge und Offlinebetrieb prüfen
+        working-directory: src/native/Tools/Quellblick
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           npm audit --audit-level=moderate
           npx playwright install --only-shell chromium
-          node pruefung.mjs "$RUNNER_TEMP/vorschau"
-          python3 -B ../../native/Tools/quellblick.py
           node quellblick.mjs
 
   windows:

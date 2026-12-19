@@ -1,8 +1,8 @@
-// Prüft die lokale Zeilenansicht mit dem bereits festgelegten Browser der Vorschau.
+// Prüft die lokale Zeilenansicht mit der im Paket festgelegten Chromium-Version.
 import assert from 'node:assert/strict';  // ↳ Bricht bei abweichenden Inhalten und Maßen ab.
-import {chromium} from 'playwright';  // ↳ Verwendet dieselbe Browserversion wie die Fachmarktprobe.
+import {chromium} from 'playwright';  // ↳ Verwendet Chromium aus der festgelegten Playwright-Version.
 
-const url = new URL('../../dist/Quellblick.html',import.meta.url).href;  // ↳ Öffnet die Ausgabe direkt vom Dateisystem.
+const url = new URL('../../../dist/Quellblick.html',import.meta.url).href;  // ↳ Öffnet die Ausgabe direkt vom Dateisystem.
 const browser = await chromium.launch({executablePath: process.env.BLOOM_BROWSER || undefined});  // ↳ Erlaubt auch eine örtliche Chromium-Installation.
 try {  // ↳ Schließt den Browser bei jedem Ausgang der Probe.
     for(const [width,height] of [[1420,860],[375,812],[320,620]]){  // ↳ Erfasst das Desktopfenster und zwei schmale Ansichten.
