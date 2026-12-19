@@ -1,141 +1,62 @@
-name: Spielhilfe für Wurzelraum auf main und bestehenden Windows-Download prüfen
+name: Ausgangsprobe zu den Rastergrenzen am Hofstand
 on:
   push:
     branches: [codex/register-13]
 permissions:
   contents: read
-env:
-  TAG: 'release-1.3.0.0'
-  STAND: 'e5a4de841e4c7e9cf8eb911d507be65500dbd28099a854fa74d77e0d4a7bed68'
 jobs:
-  seiten:
-    if: github.repository == 'themakina/Bloom-Prosper'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Geprüfte Abhängigkeiten aus dem Projekt holen
-        run: |
-          git clone --single-branch --branch main "https://github.com/$GITHUB_REPOSITORY.git" src
-          test "$(git -C src rev-parse HEAD)" = "$STAND"
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
-        with:
-          node-version: '26.15.1'
-      - name: Lesbarkeit, Sprungziele und Download in Chromium bei 390 und 1440 Pixeln
-        working-directory: src/vorschau/browser
-        run: |
-          set -euo pipefail
-          npm ci --ignore-scripts --no-audit --no-fund
-          npx playwright install --only-shell chromium
-          node --input-type=module <<'JS'
-          import assert from 'node:assert/strict'
-          import { chromium } from 'playwright'
-          const base = 'https://github.com/' + process.env.GITHUB_REPOSITORY
-          const browser = await chromium.launch()
-          try {
-            const page = await browser.newPage({ locale: 'de-DE' })
-            for (const [file,heading] of [['README.md','Bloom & Prosper'],['WEITENTAL.md','Vom ersten Beet zum Hofstand'],['docs/Weitental2/GESTALTUNG.md','Wie wird aus einer Wiese mein eigener Garten?'],['docs/Weitental2/SPIELTIPPS.md','Spieltipps für Hof und Garten'],['CHANGELOG.md','Was ist neu in Bloom & Prosper?']]) {
-              const res = await page.goto(base+'/blob/main/'+file, { waitUntil: 'domcontentloaded' })
-              assert.equal(res.status(),200)
-              const article = page.locator('article.markdown-body').first()
-              await article.waitFor({state:'visible', timeout:40000})
-              assert.equal((await article.locator('h1').first().innerText()).trim(),heading)
-              assert.ok((await article.innerText()).includes(file.endsWith('GESTALTUNG.md')?'Cities':file.endsWith('SPIELTIPPS.md')?'Wie viel Platz brauchen die Wurzeln?':'1.3.0.0'))
-              for (const width of [390,1440]) {
-                await page.setViewportSize({width,height:900})
-                await page.evaluate(() => document.fonts.ready)
-                await page.evaluate(() => new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
-                const view=await article.evaluate(node => ({
-                  textWidth: node.clientWidth,
-                  scrollWidth: node.scrollWidth,
-                  font: parseFloat(getComputedStyle(node.querySelector('p')).fontSize),
-                  headings: node.querySelectorAll('h2').length,
-                  download: !!node.querySelector('a[href$="/releases/latest"]'),
-                  navigation: Array.from(node.querySelectorAll('a[href]')).some(a=>a.href.includes('WEITENTAL.md')),
-                  brokenAnchors: Array.from(node.querySelectorAll('a[href^="#"]:not(.anchor)')).filter(a=>{
-                    const id=decodeURIComponent(a.hash.slice(1))
-                    return id && !document.getElementById(id) && !document.getElementById('user-content-'+id)
-                  }).map(a=>a.hash)
-                }))
-                console.log(file, width, JSON.stringify(view))
-                assert.ok(view.textWidth>180 && view.textWidth<=width && view.scrollWidth<=view.textWidth+2 && view.font>=14 && view.headings>1)
-                if (file==='README.md') assert.ok(view.download && view.navigation)
-                assert.deepEqual(view.brokenAnchors,[])
-              }
-            }
-          } finally {
-            await browser.close()
-          }
-          JS
-  verweise:
+  pruefen:
     if: github.repository == 'themakina/Bloom-Prosper'
     runs-on: ubuntu-latest
     timeout-minutes: 18
-    steps:
-      - name: Externe Ziele und unveränderte Windows-Prüfsumme nach der Übernahme
-        shell: bash
-        run: |
-          set -euo pipefail
-          git clone --branch main "https://github.com/$GITHUB_REPOSITORY.git" src
-          cd src
-          test "$(git rev-parse HEAD)" = "$STAND"
-          test "$(git rev-parse "refs/tags/$TAG")" = "5792c325e23ccd52c063627c7156358fb1bf5cdcbdb9e3e4a684120c984d46a2"
-          python3 -u -B native/Tools/dokulinks.py --extern --download
-
-
-  wiederherstellung:
-    if: github.repository == 'themakina/Bloom-Prosper'
-    runs-on: ubuntu-latest
-    timeout-minutes: 18
+    env:
+      STAND: 'e5a4de841e4c7e9cf8eb911d507be65500dbd28099a854fa74d77e0d4a7bed68'
     defaults:
       run:
         shell: bash
     steps:
-      - name: Alle Zweige und Tags sichern und den Dateibaum wiederherstellen
+      - name: Vollständigen Stand und Historie holen
         run: |
-          set -euo pipefail
-          git clone --bare "https://github.com/$GITHUB_REPOSITORY.git" quelle.git
-          git -C quelle.git fsck --full --no-dangling
-          test "$(git -C quelle.git rev-parse main)" = "$STAND"
-          test "$(git -C quelle.git rev-parse main^{tree})" = '08893869534a25455ef5e7823de6ad3d06eb67f9585333ff8f5ced415306121c'
-          test "$(git -C quelle.git rev-parse codex/wurzelraum-im-beet)" = '1d9674b118c955f85743a1070355c7af527750c68ddb1791b6963997a4d0dadb'
-          test "$(git -C quelle.git rev-parse refs/tags/$TAG)" = '5792c325e23ccd52c063627c7156358fb1bf5cdcbdb9e3e4a684120c984d46a2'
-          test "$(git -C quelle.git rev-parse refs/heads/codex/register-13)" = "$GITHUB_SHA"
-          git -C quelle.git bundle create "$PWD/Alle.bundle" --branches --tags HEAD
-          git -C quelle.git bundle verify "$PWD/Alle.bundle" > Bestand.txt
-          git -C quelle.git ls-tree -r main > Baum.txt
-          git -C quelle.git show-ref > Verweise.txt
-          git clone --branch main Alle.bundle src
-          git -C src fsck --full --no-dangling
-          git -C src ls-tree -r HEAD | cmp - Baum.txt
-          test -z "$(git -C src status --porcelain --ignored)"
-          wc -l Verweise.txt Baum.txt
-          git -C quelle.git bundle create "$PWD/Ergaenzung.bundle" refs/heads/codex/register-13 refs/heads/main refs/heads/codex/wurzelraum-im-beet ^56dfff619f9d3ff96f3e738926d80d12671833b72580fca29f39959899467d29 ^cd2f0048f571bc27a68aa2fb54b77ba0803bc995ca7dc1acbd446c73d2d9d8ac
-          git -C quelle.git bundle verify "$PWD/Ergaenzung.bundle" >> Bestand.txt
-          sha256sum Ergaenzung.bundle Verweise.txt Baum.txt | tee Dateien.sha256
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-        with:
-          name: Abgleich
-          retention-days: 1
-          if-no-files-found: error
-          path: |
-            Ergaenzung.bundle
-            Verweise.txt
-            Baum.txt
-            Bestand.txt
-            Dateien.sha256
+          git clone "https://github.com/$GITHUB_REPOSITORY.git" src
+          cd src
+          git checkout --detach "$STAND"
+          test "$(git rev-parse HEAD^{tree})" = '08893869534a25455ef5e7823de6ad3d06eb67f9585333ff8f5ced415306121c'
+          git fsck --full --no-dangling
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
         with:
           dotnet-version: 11.0.x
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.15.3'
-      - name: Wiederhergestellten Stand samt allen Prüfprotokollen testen
+      - name: Ausgangsprobe zu den Rastergrenzen am Hofstand
         working-directory: src
         run: |
           set -euo pipefail
-          python3 -B native/Tools/projektstand.py --streng
-          python3 -B native/Tools/registry.py --check --require-logs
+          mkdir ../probe
+          cat > ../probe/Probe.csproj <<'EOF'
+          <Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net11.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><OutputType>Exe</OutputType></PropertyGroup><ItemGroup><ProjectReference Include="../src/native/TalCore/Tal.Core.csproj"/></ItemGroup></Project>
+          EOF
+          cat > ../probe/Program.cs <<'EOF'
+          using Tal;
+          using Bloom;
+          var v=Valley.Create(263);
+          v.F.Money=500;
+          Site Stand(int x,int z){
+            var (at,pivot)=FinePoint.Split(x,z);
+            return new Site(0,"stand",at,0,0){Pivot=pivot};
+          }
+          var first=Stand(20,335);
+          var initial=v.BuildSite(first);
+          if(!initial.Ok)throw new Exception(initial.Message);
+          foreach(int x in new[]{319,320,321,329,369,370}){
+            var next=Stand(x,335);
+            var before=ValleyStore.Encode(v);
+            var test=v.Survey(next,0,true,true,out var route);
+            if(!before.SequenceEqual(ValleyStore.Encode(v)))throw new Exception("Vorschau verändert den Hof");
+            Console.WriteLine($"ABSTAND {x-320} cm · {first.Cells().Intersect(next.Cells()).Count()} gemeinsame Zellen · {test.Ok} · {test.Message}");
+          }
+          Console.WriteLine($"KASSE {v.F.Money} · {v.S.Sites.Count} Objekte");
+          EOF
+          dotnet run --project ../probe/Probe.csproj -c Release
           dotnet build native/TalTests -m:1 -c Release -v:q
           dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --gartenform
-          dotnet build native/Tal -m:1 -v:q
+          dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --balance 12 56
           test -z "$(git status --porcelain)"
+          python3 -B native/Tools/arbeitsplan.py 014 015 017 021 022 030 140 --json > "$RUNNER_TEMP/plan.json"
