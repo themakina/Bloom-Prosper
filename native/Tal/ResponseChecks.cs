@@ -68,7 +68,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende von Press
         AnswerProbe Ask(){  // ↳ Definiert die lokale Funktion Ask
             var service=new AnswerProbe(System.Environment.CurrentManagedThreadId);  // ↳ Initialisiert service mit ein neues Objekt vom Typ AnswerProbe
-            Ui.UseProbe(service);  // ↳ Ruft Ui.UseProbe mit service auf
+            Ui.UseProbe(service,new MachineLoad(.1,4096,512,.1));  // ↳ Hält die Last der erlaubten Prüfanfragen unabhängig vom Testrechner konstant.
             Press("Lokalen Rat fragen");  // ↳ Ruft Press mit "Lokalen Rat fragen" auf
             return service;  // ↳ Liefert service
         }  // ↳ Ende von Ask
@@ -79,8 +79,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
             var blocked=new AnswerProbe(System.Environment.CurrentManagedThreadId);  // ↳ Initialisiert blocked mit ein neues Objekt vom Typ AnswerProbe
             Ui.UseProbe(blocked,true);  // ↳ Ruft Ui.UseProbe auf
             Hit("Lokalen Rat fragen");yield return 0;  // ↳ Löst „Lokalen Rat fragen“ im Test aus
-            Must(!blocked.Started&&!Ui.WaitingForOpinion&&Ui.Response.Contains("Rechenbudget")&&  // ↳ Prüft „Manuelle Wahl ohne Speicherreserve“
-                Ui.HasAction("Gießen bestätigen")&&!V.Busy,"Manuelle Wahl ohne Speicherreserve");  // ↳ Ruft Ui.HasAction mit "Gießen bestätigen" auf
+            Must(!blocked.Started&&!Ui.WaitingForOpinion&&Ui.Response=="Arbeitsspeicher knapp · 0 MiB frei, Reserve 512 MiB · klassische Auswertung"&&  // ↳ Prüft Sperrgrund, verfügbare Menge, Reserve und Rückfall.
+                Ui.HasAction("Gießen bestätigen")&&!V.Busy,"Manuelle Wahl ohne Speicherreserve · "+Ui.Response);  // ↳ Gießen bleibt möglich, die Sperre löst keine Arbeit aus.
             GD.Print("OK RESERVE · Kein Modellaufruf ohne freien Speicher, Gießen bleibt manuell verfügbar");  // ↳ Gibt "OK RESERVE · Kein Modellaufruf… aus
             var late=Ask();yield return 0;  // ↳ Initialisiert late mit Ask()
             for(int i=0;i<45&&!late.Started;i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<45&&!late.Started
