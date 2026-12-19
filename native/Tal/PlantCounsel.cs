@@ -20,7 +20,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von get
     }  // ↳ Ende von ManualNotice
 
-    void ForgetOpinion(){  // ↳ Definiert die Aktion ForgetOpinion
+    void ForgetOpinion(bool collected=false){  // ↳ Trennt einen manuellen Abbruch vom regulären Abholen einer Antwort
+        if(App.Testing&&!collected&&opinion is {} pending&&opinionJob!=null)  // ↳ Ein bereits beendeter Vorgang wird beim Schließen nicht erneut erfasst
+            FinishGarden(pending,ReplyKind.Cancelled,System.Environment.TickCount64);  // ↳ Erfasst Themenwechsel, Schließen und Laden als bewusste Rücknahme
         opinionStop?.Cancel();opinionStop?.Dispose();opinionStop=null;  // ↳ Setzt ForgetOpinion fort
         opinion=null;opinionJob=null;showOpinion=null;opinionText="";  // ↳ Setzt opinion auf null
     }  // ↳ Ende von ForgetOpinion
@@ -40,21 +42,21 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         long now=System.Environment.TickCount64;  // ↳ Nutzt denselben Abholzeitpunkt für Frist und Spielprobe
         bool late=now>=opinionDeadline;  // ↳ Verwirft auch exakt auf der Frist abgeholte Antworten
         if(!late&&!job.IsCompleted)return;  // ↳ Beendet den Aufruf, falls !late&&!job.IsCompleted
-        var show=showOpinion;  // ↳ Initialisiert show mit showOpinion
-        ForgetOpinion();  // ↳ Ruft ForgetOpinion auf
+        var show=showOpinion;  // ↳ Bewahrt die Darstellung bis zur Prüfung der Wahl
+        string pick="";  // ↳ Nur eine vom Kern bestätigte Antwort darf eine Kennung liefern
+        ForgetOpinion(collected:true);  // ↳ Trennt die Verbindung ohne einen zusätzlichen Widerruf in der Messung
         opinionText=late?"Zeitlimit erreicht · wähle selbst.":  // ↳ Setzt opinionText auf je nach late entweder "Zeitlimit… oder !job.IsCompletedS…
             !job.IsCompletedSuccessfully?"Anfrage abgebrochen · wähle selbst.":  // ↳ Vervollständigt die Zuweisung an opinionText
             job.Result.FromModel?"Die Auswahl hat sich geändert · prüfe die aktuellen Möglichkeiten.":job.Result.Status;  // ↳ Vervollständigt die Zuweisung an opinionText
         if(!late&&job.IsCompletedSuccessfully&&job.Result is {FromModel:true} answer&&  // ↳ Führt den Zweig aus, wenn !late&&job.IsCompletedSuccessfully&&job…
            V.Brain.ApplyAnswer(ticket,answer).Ok&&ticket.State.Options.FirstOrDefault(x=>x.Id==answer.Choice) is {} choice){  // ↳ Ruft V.Brain.ApplyAnswer auf
             opinionText="Lokale Empfehlung · "+choice.Label;  // ↳ Setzt opinionText auf "Lokale Empfehlung · "+choice.Label
-            show?.Invoke(choice);  // ↳ Setzt PollOpinion fort
+            show?.Invoke(choice);pick=choice.Id;  // ↳ Merkt die übernommene Kennung unabhängig von der Beschriftung des Fensters
         }  // ↳ Ende von Bedingung !late&&job.IsCompletedSuccessful…
         if(App.Testing){  // ↳ Erfasst das Ergebnis erst nach Prüfung und Anzeige im jeweiligen Fenster
             var kind=late?ReplyKind.TimedOut:!job.IsCompletedSuccessfully?ReplyKind.Error:job.Result.Kind;  // ↳ Späte Antworten dürfen nicht als übernommen zählen
-            string pick=opinionText.StartsWith("Lokale Empfehlung · ",StringComparison.Ordinal)?job.Result.Choice:"";  // ↳ Merkt nur eine tatsächlich vorgemerkte Auswahl
             if(pick==""&&kind is ReplyKind.Local or ReplyKind.Cached)kind=ReplyKind.Stale;  // ↳ Die Lage hat sich vor der Übernahme geändert
-            GardenResult=(ticket.Spec.Id,ticket.State.Options.Count,kind,now-opinionDeadline+DeviceBenchmark.DeadlineMs,pick);  // ↳ Hält den Zeitraum von der Einreihung bis zum Abholen fest
+            FinishGarden(ticket,kind,now,pick);  // ↳ Zählt die Abholung einmal unabhängig vom anschließenden Schließen
         }  // ↳ Ende der Messung ohne Einfluss auf den Hof
         QueueRedraw();  // ↳ Ruft QueueRedraw auf
     }  // ↳ Ende von PollOpinion

@@ -36,7 +36,7 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
         if(!device.Enabled||!device.Valid()||OperatingSystem.IsBrowser())return Fallback(ReplyKind.Inactive);  // ↳ Liefert Fallback(ReplyKind.Inactive), falls !device.Enabled||!device.Valid(…
         int budget=load.Budget(device,policy.Tier);  // ↳ Initialisiert budget mit load.Budget(device,policy.Tier)
         if(budget==0)return Task.FromResult(native with{Kind=ReplyKind.Budget,Reason=load.Limit(device)});  // ↳ Liefert Task.FromResult(native with{Kind=ReplyKind…, falls budget==0
-        if(token.IsCancellationRequested)return Fallback(ReplyKind.Budget);  // ↳ Liefert Fallback(ReplyKind.Budget), falls token.IsCancellationRequested
+        if(token.IsCancellationRequested)return Fallback(ReplyKind.Cancelled);  // ↳ Ein vor dem Versand zurückgezogener Auftrag scheitert nicht am Rechenbudget
         var ids=ticket.State.Options.Select(o=>o.Id).ToArray();  // ↳ Initialisiert ids mit ein Array aus ticket.State.Options.Select(o=>o.Id)
         var input=ticket.Ask;  // ↳ Initialisiert input mit ticket.Ask
         string context;  // ↳ Legt context vom Typ string an
@@ -63,7 +63,8 @@ public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
            answer.FromModel&&answer.Canonical!=answer.Choice+"/"+answer.Tone||  // ↳ Verknüpft die Teilausdrücke mit &&
            !answer.FromModel&&answer.Choice!=ticket.State.Native)return Result.No("Fremde oder veraltete Antwort.");  // ↳ Verknüpft die Teilausdrücke mit &&
         var status=Validate(ticket,answer.Choice,false);  // ↳ Initialisiert status mit Validate(ticket,answer.Choice,false)
-        if(!status.Ok)return status;  // ↳ Liefert status, falls !status.Ok
+        if(!status.Ok)return status;  // ↳ Verwirft weiterhin alle fremden oder veralteten Antworten
+        if(answer.Kind==ReplyKind.Cancelled)return Result.Yes(answer.Status);  // ↳ Lässt die manuelle Wahl, ihren Ursprung und den Tagesabschluss unverändert
         var policy=world.Policy(ticket.Spec.Module);  // ↳ Initialisiert policy mit world.Policy(ticket.Spec.Module)
         if(answer.FromModel&&(policy.Mode<Assistance.Analysis||policy.Permission<Authority.Propose))  // ↳ Liefert Result.No("Keine Modellfreigabe für dieses…, falls answer.FromModel&&(policy…
             return Result.No("Keine Modellfreigabe für dieses Angebot.");  // ↳ Liefert Result.No("Keine Modellfreigabe für dieses…
