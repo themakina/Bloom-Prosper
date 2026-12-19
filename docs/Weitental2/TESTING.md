@@ -1,5 +1,11 @@
 # 1.3.0.0 · Freie Beete, Mischkultur und Rückgaben
 
+## Flugraum an einer Blüte auf main
+
+**In Entwicklung** · [Spielcode 66b3923f](https://github.com/themakina/Bloom-Prosper/commit/66b3923f2e41c611f16668da5b601661aae617b2ae531b0183e1988827475b43) · [Linux-Protokoll](Tests31/Flugraum-Linux.txt). Mit `--tal-check --tal-wildbienen` auf einer Kopie desselben Tomatenbeets den Flugraum vor dem Zaunbau, mit Zaun und nach seinem Rückbau vergleichen. Bei 50 cm Abstand bleiben 37 cm für den Flugkreis und 13 cm für Körper, Flügel und Abstand zur Kante. Dazu Seitenwand und Ecke eines um 37 Grad gedrehten Schuppens prüfen. Der Mittelpunkt des L-förmigen Beets liegt außerhalb der bepflanzten Fläche. Das Ziel des Falters muss innerhalb liegen.
+
+Die [OpenGL-Probe](https://github.com/themakina/Bloom-Prosper/actions/runs/50417423921) lief unter Mesa llvmpipe bei 1280 × 720 Bildpunkten. Beim Lauf mit aktiver Grafik liest die Probe den tatsächlich an das Insektenmodell übergebenen Radius vor und nach dem Rückbau aus. Der Lauf ohne Bildausgabe prüft Geometrie und Simulation. Kein persönlicher Spieltest.
+
 ## Bauvergleich auf main
 
 **In Entwicklung** · [Spielcode f66669ad](https://github.com/themakina/Bloom-Prosper/commit/f66669ad567caeef9763ea0a5f0c52aeebc24614eb4f18b6307d00741bc2c805) · [Linux-Protokoll](Tests31/Bauvergleich-Linux.txt). Mit `--tal-check --tal-bauhilfe` alle sechs Baupläne aus dem Menü mit den Materialwerten abgleichen. Ein Schuppen mit neun Modulen hat 27 Schritte. Für den ersten Schritt fällt die Zeit eines Fundaments an.
