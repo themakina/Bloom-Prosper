@@ -12,6 +12,8 @@
 
 - **Was kostet mich der Eigenbau?** Der [Bauvergleich](docs/Weitental2/SPIELTIPPS.md#lohnt-sich-der-eigenbau) zeigt vor der Platzwahl, was du für den nächsten Schritt oder das ganze Gebäude brauchst. An der Baustelle kannst du daraus direkt den Einkauf prüfen.
 
+- **Mehr Platz für Flügel.** [Wildbienen und Falter](docs/Weitental2/SPIELTIPPS.md#was-trägt-der-wind-mit-sich) fliegen an Gebäuden und Zäunen engere Bögen. Bei einem L-förmigen Beet bleibt ihr Ziel auf dem bepflanzten Schenkel.
+
 - **Reichen die Äpfel für Mus und Saft?** Vergleiche bis zu drei Rezepte im [Kochplan](docs/Weitental2/SPIELTIPPS.md#reichen-die-äpfel-für-mus-und-saft). Mit einem Klick änderst du, welches Gericht die knappen Zutaten zuerst bekommt.
 
 - **Nistplätze erhalten.** Sieh vor dem Mähen, wo Wildbienen bleiben können. Im [Standortfenster](docs/Weitental2/SPIELTIPPS.md#wie-helfe-ich-den-wildbienen) siehst du die Besuche am Beet.

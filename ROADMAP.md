@@ -12,6 +12,8 @@ Seit 1.0.0.0 kannst du [Personal einstellen](docs/Weitental2/SPIELTIPPS.md#perso
 
 ## Nächste Ziele für Grafik und Spielgefühl
 
+Den [Flug an Blüten](docs/Weitental2/SPIELTIPPS.md#was-trägt-der-wind-mit-sich) bei tiefer Kamera neben Dachüberständen und einzelnen Zierteilen sichten.
+
 Den [Bauvergleich](docs/Weitental2/SPIELTIPPS.md#lohnt-sich-der-eigenbau) mit knapper Hofkasse spielen. Anschließend die tatsächlich gewählte Transportart mit Wegzeit und Kosten vor dem Einkauf ausweisen.
 
 Bei [einzelnen Pflanzplätzen](docs/Weitental2/SPIELTIPPS.md#wie-kann-ich-eine-einzelne-pflanze-versetzen) auf main nun Schatten und Boden unter einer versetzten Pflanze aus Arbeitsabstand prüfen. Bei dichtem Bewuchs den Weg vom gewählten Punkt im Bestand zurück in die Spielwelt beobachten.
