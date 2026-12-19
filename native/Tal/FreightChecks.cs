@@ -176,7 +176,18 @@ public partial class Main  // ↳ Definiert die Klasse Main
         V.F.Bag["apple"][1]+=3;V.S.Lots.Add(new(V.F.Next++,"apple",1,3,V.F.Day,V.F.Day+Valley.ShelfLife("apple")-1));  // ↳ Ergänzt V.F.Bag["apple"][1] um 3
         int stall=V.S.Sites.Single(x=>x.Kind=="stand").Id;  // ↳ Initialisiert stall mit V.S.Sites.Single(x=>x.Kind=="stand").Id
         Open("shop");yield return 0;Hit("Kundengebote");yield return 0;  // ↳ Ruft Open mit "shop" auf
-        Ui.Widget<HSlider>("bids.amount").Value=1;yield return 0;  // ↳ Setzt Ui.Widget<HSlider>("bids… auf 1
+        Ui.Widget<HSlider>("bids.amount").Value=2;yield return 0;yield return 0;  // ↳ Wählt zwei Stück für einen echten Mengenabschlag.
+        var pristine=ValleyStore.Encode(V);  // ↳ Hält den Zustand vor aller Einsicht in die Rechnung fest.
+        var pair=V.Bids(stall,"apple",1,2,0).First(b=>b.Accepts);  // ↳ Wählt den ersten Haushalt mit Bedarf für zwei Äpfel.
+        int offerControls=Ui.AuditPremium();  // ↳ Prüft die zusätzlichen Flächen der Preisübersicht.
+        Hit("Gebot erklären "+pair.Person);yield return 0;yield return 0;  // ↳ Öffnet die Stückrechnung dieses Haushalts.
+        offerControls+=Ui.AuditPremium();  // ↳ Prüft die Rückkehr aus der Erklärung auf Überlagerungen.
+        Must(Ui.BidView==(pair.Person,2,pair.Limit,2*pair.Limit)&&!Ui.HasAction("Zusage "+pair.Person),"Gebotszeilen und Menge ohne Zusage");  // ↳ Die tatsächlichen Zeilen müssen die Gebotsgrenze ergeben.
+        Ui.Widget<HSlider>("bids.amount").Value=1;yield return 0;yield return 0;  // ↳ Ändert die Menge bei geöffneter Preisrechnung.
+        var single=V.Bids(stall,"apple",1,1,0).Single(b=>b.Person==pair.Person);  // ↳ Ermittelt die neue Stückgrenze unabhängig von der Anzeige.
+        Must(single.Limit!=pair.Limit&&Ui.BidView==(single.Person,1,single.Limit,single.Limit),"Aktuelle Menge statt überholter Preiszeilen");  // ↳ Prüft das Verwerfen des alten Mengenabschlags.
+        Hit("Alle Gebote");yield return 0;  // ↳ Kehrt zum Vergleich desselben Standes zurück.
+        Must(pristine.SequenceEqual(ValleyStore.Encode(V)),"Gebotsdetails ohne Buchung");  // ↳ Schließt Änderungen an Kassen, Beständen und Reservierungen aus.
         var field=Ui.Widget<LineEdit>("bids.price");  // ↳ Initialisiert field mit Ui.Widget<LineEdit>("bids.price")
         var preview=ValleyStore.Encode(V);  // ↳ Initialisiert preview mit ValleyStore.Encode(V)
         foreach(var text in new[]{"3,555","205,90","3,50"}){  // ↳ Verarbeitet jedes text aus new[]{"3,555","205,90","3,50"}
@@ -185,6 +196,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende von Schleife über new[]{"3,555","205,90","3…
         Must(preview.SequenceEqual(ValleyStore.Encode(V)),"Kundenvergleich ohne Zahlung");  // ↳ Prüft „Kundenvergleich ohne Zahlung“
         var selected=V.Bids(stall,"apple",1,1,3.50m).Last(b=>b.Accepts);  // ↳ Initialisiert selected mit V.Bids(stall,"apple",1,1,3.50m).Last(b=>b…
+        Hit("Gebot erklären "+selected.Person);yield return 0;yield return 0;  // ↳ Öffnet die Rechnung mit einem eigenen Stückpreis.
+        Must(Ui.BidView==(selected.Person,1,selected.Limit,3.50m)&&preview.SequenceEqual(ValleyStore.Encode(V)),"Eigener Preis und Gebotsgrenze getrennt");  // ↳ Verlangt die tatsächliche Vorgabe als Summe und die Haushaltsgrenze als Erklärung.
+        Hit("Alle Gebote");yield return 0;  // ↳ Kehrt ohne Änderung der Eingabe zum Versand zurück.
         var before=V.S.People[selected.Person].Wallet;  // ↳ Initialisiert before mit V.S.People[selected.Person].Wallet
         var cash=V.F.Money;  // ↳ Initialisiert cash mit V.F.Money
         Shot("kundenpreise");  // ↳ Ruft Shot mit "kundenpreise" auf
@@ -214,6 +228,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Open("");  // ↳ Ruft Open mit "" auf
         GD.Print("OK ABSATZWEGE · Vergleich aus Nacht und Tour, Zeitfilter, Mindestmenge, leere Auswahl, Eingabe, Details, Auftrag, Laden und Zahlung");  // ↳ Gibt "OK ABSATZWEGE · Vergleich aus… aus
         GD.Print("OK ÜBERBLICK · Restmenge mit Kühlvorteil, Rückkehr zur Ruhe, Direktzugriff auf die Charge, Kassenvergleich und Blättern");  // ↳ Gibt "OK ÜBERBLICK · Restmenge mit… aus
+        GD.Print("OK GEBOTSFENSTER · Stückrechnung für zwei Äpfel, Mengenwechsel ohne Buchung, eigener Preis 3,50 € nach Laden bezahlt, ",offerControls," Bedienflächen ohne Überlagerung");  // ↳ Meldet die geprüfte Preisansicht nach der tatsächlichen Übergabe.
         GD.Print("OK GEBOTE · Mengenregler, 3,555 und 205,90 € ohne Verkauf, freie Kundenauswahl, 3,50 €, Wiederaufnahme und Haushaltsvorrat");  // ↳ Gibt "OK GEBOTE · Mengenregler, 3,555… aus
         GD.Print("OK KOMPOST · Hausbesuch, Kauf, tatsächlicher Verderb, Brunnenweg, Ansatz, Reife, Wiederaufnahme, Hofatlas und Vorrat");  // ↳ Gibt "OK KOMPOST · Hausbesuch, Kauf,… aus
         GD.Print("OK PLANBUCH · leere Planung, Termin, Löschdialog, Laden und tatsächliche Umlagerung");  // ↳ Gibt "OK PLANBUCH · leere Planung,… aus
