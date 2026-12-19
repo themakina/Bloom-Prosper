@@ -1,6 +1,6 @@
 # Registerprüfung · 1.3.0.0 · 2026-12-18
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...d2d8482234af2f3b8cab78536199aadf5c9eb11798fc0b129355a9801d0c14aa) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/a0a0ed5e3752d2a20a195ca23b2c81e9fc38a8062c7e682e95815ce6ac860315) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.3.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...e6eb8229e64b53e204827878f523e6b866a892e4a1d06a12a83dd99ef90d466c) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/d63d8f78f3cfbc9ffcc3bb54d11b0befd3c8db7141d146171aa23899b16c8d32) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.3.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 490 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
@@ -39,6 +39,8 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 10. **BP-121 · Dauerhafter Mechanik-Audit** · Die weiteren Themen fachlich teilen, ältere Belege neu bewerten und die noch offenen Bedienwege einzeln durchspielen.
 
 ## Befunde und Grenzen
+
+- [Haus und Stühle in der Spielhilfe](https://github.com/themakina/Bloom-Prosper/blob/d63d8f78f3cfbc9ffcc3bb54d11b0befd3c8db7141d146171aa23899b16c8d32/docs/Weitental2/Tests31/Hilfewege-Linux.txt) · Linux, Spielcode `e6eb8229e64b`. Die Wegprobe bestätigt 1.679 Hilfeeinträge auf 23 Höfen und die Ziele der beiden Gestaltungswerkzeuge. Keine persönliche Sichtprüfung.
 
 - [Stuhlfarben und Lieferfristen](https://github.com/themakina/Bloom-Prosper/blob/ea2725fbf6223a7cb600fb9a2c697b183b115fe861855d68d973808e74bb9a1a/docs/Weitental2/Tests31/Stuhlfarben-Linux.txt) · Linux, Spielcode `28c68242c963`, integriert in `d2d8482234af`. Die Stuhlfarben bleiben nach Drehung, Versetzen und Laden getrennt. Die Teilabholung rechnet nur übergebene Stücke ab. Die Vertragsregel warnt auch bei ausreichendem Bestand, der vor dem Termin verdirbt. Die Prüfung ohne Bildausgabe lässt die Sichtkontrolle unter Windows offen.
 
