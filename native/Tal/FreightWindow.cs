@@ -25,6 +25,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     static string Product(string key)=>Valley.Content.Goods[key].Name;  // ↳ Product liefert Valley.Content.Goods[key].Name
     // Loading slip, second column: number and shelf life of a lot, or the taste share of an own line on the door round.
     readonly string[] slipNotes=["","","",""];  // ↳ Initialisiert slipNotes mit ["","","",""]
+    internal string TourLimitNote {get;private set;}="";  // ↳ Die Bedienprobe prüft die tatsächliche Begründung am Ladeschein.
     internal IReadOnlyList<string> SlipNotes=>slipNotes;  // ↳ SlipNotes liefert slipNotes
     internal bool SlipNotesFit=>slipNotes.All(n=>Body.GetStringSize(n,fontSize:16).X<=178);  // ↳ SlipNotesFit liefert slipNotes.All(n=>Body.GetStringSize(n…
     string SlipNote(Lot item,bool sale)=>sale&&V.TastePercent(item) is not 0 and var share?  // ↳ SlipNote liefert je nach sale&&V.TastePercent(item… entweder $"Geschmack {… oder $"#{item.Id} ·…
@@ -79,6 +80,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     string StoreText(int id)=>id==Valley.Village?"Dorfrunde   ·   Haushalte":  // ↳ StoreText liefert je nach id==Valley.Village entweder "Dorfrunde ·… oder V.DepotName(id)+"…
         V.DepotName(id)+"   ·   "+V.Stored(id)+(id==0?" Stück":$" / {V.RackCapacity(id)}");  // ↳ Verknüpft die Teilausdrücke mit +
     void Tour(){  // ↳ Definiert die Aktion Tour
+        TourLimitNote="";  // ↳ Keine alte Begründung bei leerer, gesperrter oder bereits laufender Tour übernehmen.
         int[] stores=[0,..S.Sites.Where(b=>b.Owner==0&&b.Kind=="shed"&&V.Cold(b.Id)!=null).Select(x=>x.Id).Order()];  // ↳ Initialisiert stores mit [0,..S.Sites.Where(b=>b.Owner==0&&b.Kind=…
         if(!stores.Contains(draft.Source))draft=draft with{Source=0,Lot=0};  // ↳ Setzt draft auf eine Kopie von draft mit angepassten Werten, falls !stores.Contains(draft.Source)
         int[] dest=[Valley.Village,..stores.Where(x=>x!=draft.Source)];  // ↳ Initialisiert dest mit [Valley.Village,..stores.Where(x=>x!=draft…
@@ -160,7 +162,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Hint(p.Reason,636,725,448,Rust,17,21);  // ↳ Ruft Hint auf
             Button(1104,720,318,54,"Alternativen prüfen",CompareLoads);return;  // ↳ Bietet „Alternativen prüfen“ als Aktion an
         }  // ↳ Ende von Bedingung !p.CanStart
-        T(sale?"Abrechnung erst bei der Übergabe":"Lagerwechsel erst nach Ankunft",636,749,420,17,Fade);  // ↳ Ruft T auf
+        int noteWidth=420;  // ↳ Der ursprüngliche Zahlungshinweis bleibt auch bei einer Teilladung sichtbar.
+        if(p.Remainder is {} rest){  // ↳ Nur unvollständige, tatsächlich startbare Dorfrunden erläutern.
+            TourLimitNote=(rest.Cause==FreightBlock.Demand?"Bedarf gedeckt":"Kaufkraft begrenzt")+$" · {rest.Units} Stück übrig";  // ↳ Nennt den Engpass ohne private Haushaltsbeträge.
+            if(draft.Mask!=15){  // ↳ Die Auswahl lässt sich vor der Freigabe auf das ganze Dorf erweitern.
+                noteWidth=283;  // ↳ Hält rechts neben der Erklärung eine eigene Bedienfläche frei.
+                Button(931,720,160,54,"Alle einbeziehen",()=>draft=draft with{Mask=15},size:16,control:"Alle Haushalte prüfen",  // ↳ Ändert nur den Entwurf und lässt die Vorschau neu rechnen.
+                    advice:"Alle vier Haushalte für diese Vorschau wählen. Die Lieferung startet erst nach deiner Bestätigung.");  // ↳ Kündigt keine zusätzliche Abnahme an.
+            }  // ↳ Ende der optionalen Erweiterung.
+            T(TourLimitNote,636,726,noteWidth,15,Rust,false,true);  // ↳ Zeigt den freien Rest nach der geplanten Übergabe.
+        }  // ↳ Ende der Erläuterung.
+        T(sale?"Abrechnung erst bei der Übergabe":"Lagerwechsel erst nach Ankunft",636,p.Remainder==null?749:754,noteWidth,p.Remainder==null?17:15,Fade);  // ↳ Die Buchung bleibt von der Vorschau getrennt.
         Button(1104,720,318,54,sale?"Dorfrunde starten":"Umlagern",()=>{  // ↳ Ruft Button auf
             if(App.Act(repeat==null?V.Send(p):V.SendPlan(repeat.Id,p))){App.Open("");View.Track(p.Options.Staff?V.Helper:V.Player);}  // ↳ Führt den Zweig aus, wenn App.Act(repeat==null?V.Send(p):V…
             else quoted=null;  // ↳ Führt den Alternativzweig aus
