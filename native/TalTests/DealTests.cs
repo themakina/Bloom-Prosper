@@ -32,7 +32,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         var v=Valley.Create(263);  // ↳ Hält den Prüfhof von den anschließenden Vertragsabschlüssen getrennt.
         var terms=v.DealQuote(k);  // ↳ Entnimmt der Vorschau nur den realen ersten Termin und die Wochenmenge.
         var before=ValleyStore.Encode(v);  // ↳ Die Prognose darf weder Kosten noch Reservierungen auslösen.
-        DealWeek[] Plan(params Valley.DealSupply[] lots)=>Valley.DealSchedule(4,10,1,lots);  // ↳ Prüft vier feste Zehnerlieferungen an den Tagen 4, 11, 18 und 25.
+        DealWeek[] Plan(params Valley.DealSupply[] lots)=>Valley.DealSchedule(4,10,1,lots,DealCycle.Standard);  // ↳ Prüft vier feste Zehnerlieferungen an den Tagen 4, 11, 18 und 25.
         var expiry=Plan(new(1,3,1,2),new(1,4,1,13),new(5,10,1,4,true),new(1,3,0,9));  // ↳ Zwei Stück zu früh, drei am ersten Abend übrig, vier aus der nächsten Ernte und neun ungeeignete.
         Check(expiry.Select(w=>w.Expiring).SequenceEqual([2,7,0,0])&&expiry[0].Balance==3&&expiry[1].Balance==-10,"Verfall nur beim nächsten Abholtermin und ohne zweiten Abzug");  // ↳ Der letzte haltbare Tag reicht für die Lieferung aus.
         var again=Plan(new(4,4,1,10,true,false,0,0),new(1,11,2,10));  // ↳ Ohne Frost liegt die Ersatzcharge noch am zweiten Abend im Haus.
@@ -235,6 +235,57 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         }  // ↳ Ende der drei Varianten.
     }  // ↳ Ende der Abholprobe.
 
+    static void Cycles(){  // ↳ BP-066.10 · Prüft alle möglichen Anfangsfolgen sowie tatsächliche Abholungen.
+        const string k="tomato";var v=Valley.Create(263);  // ↳ Die Standardfolge dient als unveränderte Preisreferenz.
+        var ordinary=v.DealQuote(k);var before=ValleyStore.Encode(v);int plans=0;  // ↳ Selbst 22 Entwürfe dürfen keine Arbeit oder Buchung erzeugen.
+        for(int count=1;count<=4;count++)for(int every=count==1?7:1;every<=7;every++){  // ↳ Bei einem einzigen Termin entfällt die Abstandswahl.
+            var cycle=new DealCycle(count,every);var q=v.DealQuote(k,cycle);plans++;  // ↳ Erstellt jeden Entwurf am gleichen Markt.
+            Check(q.Ok&&q.Schedule==cycle&&q.First==v.F.Day+3&&q.Last==q.First+(count-1)*every&&q.Need==count*q.Units&&  // ↳ Die Bindungsdauer reicht exakt bis zum letzten Abholabend.
+                q.Units==ordinary.Units&&q.Price==ordinary.Price&&q.Penalty==ordinary.Penalty&&q.Bonus==Euro.Round(q.Price*count*.1m),"Preis und Bonus je Folge");  // ↳ Der Stückpreis bleibt unabhängig vom Abstand.
+            Check(v.DealQuoteParts(k,cycle).Sum(part=>part.Amount)==q.Price,"Aufschlüsselung je Abholung");  // ↳ Der Einzelpreis gilt unabhängig von Zahl und Abstand der Abholungen.
+            Check(q.Weeks.Count==count&&q.Weeks.Select((w,i)=>w.Week==i+1&&w.Day==q.First+i*every&&w.Required==(i+1)*q.Units).All(x=>x),"Jeder Termin genau einmal");  // ↳ Alle Fristen und kumulierten Sollmengen stimmen.
+            var sample=ValleyStore.Decode(before);Good(sample.SignDeal(q));  // ↳ Die gleiche Zusage darf auf dem identischen geladenen Stand erfolgen.
+            Check(Reload(sample).Deal?.Schedule==cycle&&sample.RemainingDealWeeks().SequenceEqual(q.Weeks),"Laufende Folge nach Laden");  // ↳ Vergleicht die Vorschau mit dem unterschriebenen Plan.
+        }  // ↳ Ende der vollen Auswahl.
+        Check(plans==22&&before.SequenceEqual(ValleyStore.Encode(v)),"Auswahl verändert nichts");  // ↳ Auch wiederholte Vorschauen sind rein lesend.
+        foreach(var invalid in new DealCycle[]{new(0,7),new(5,2),new(1,2),new(2,0),new(4,8),new(int.MaxValue,int.MinValue)})  // ↳ Unzulässige Eingaben werden nie zur Berechnung von Fristen benutzt.
+            Check(!v.DealQuote(k,invalid).Ok&&!v.SignDeal(ordinary with{Schedule=invalid}).Ok,"Ungültige Folge abweisen");  // ↳ Die erneute Bestätigung prüft dieselben Grenzen.
+        var stale=v.DealQuote(k,new(3,2));  // ↳ Zwei Vorschauen mit gleichem Preis und verschiedener Fälligkeit.
+        Check(!v.SignDeal(stale with{Schedule=new(3,1)}).Ok&&!v.SignDeal(stale with{Need=1}).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Geänderte Termine ohne Buchung abgewiesen");  // ↳ Preisgleichheit reicht nicht für eine Zusage.
+        foreach(var cycle in new DealCycle[]{new(1,7),new(4,1),new(3,2)}){  // ↳ Einmalig, täglich und mit einem freien Tag zwischen Lieferungen.
+            v=ValleyStore.Decode(before);var q=v.DealQuote(k,cycle);Good(v.SignDeal(q));  // ↳ Startet alle Durchgänge zum selben Stückpreis.
+            bool miss=cycle.Count==3;  // ↳ Der mittlere Termin des dritten Durchgangs bleibt ohne Ware.
+            for(int i=0;i<cycle.Count;i++){  // ↳ Jeder Abend wird über das wirkliche Tagesbuch abgerechnet.
+                int day=q.First+i*cycle.Every;Until(ref v,day);  // ↳ Überspringt keinen Abholabend und lädt an jedem Morgen neu.
+                Check(v.Deal?.Next==day&&v.RemainingDealWeeks().Count==cycle.Count-i&&v.RemainingDealWeeks()[0].Required==q.Units,"Nächster Termin und offene Raten");  // ↳ Geschlossene Raten zählen nicht erneut.
+                bool paid=!miss||i!=1,last=i==cycle.Count-1;  // ↳ Ein Ausfall ändert die verbleibenden Fristen nicht.
+                if(paid)Supply(v,k,q.Units,1);  // ↳ Die Lieferung ist erst am tatsächlichen Abend abgesichert.
+                var cash=v.F.Money;v=Reload(v);  // ↳ Auch unmittelbar vor dem Abholabend sind Preis und Bestand gebunden.
+                if(last)v.Advance((1440-v.F.Minutes+.1)/Valley.ClockRate);else Good(v.Finish());  // ↳ Vergleicht freiwilligen Tagesabschluss und natürliches Mitternachtssignal.
+                decimal bonus=last&&!miss?q.Bonus:0,fee=paid?0:Math.Min(q.Penalty,cash);  // ↳ Nur durchgehend vollständige Lieferung verdient den Abschlussbonus.
+                Check(Booked(v,"Lieferungen",true)==(paid?q.Price:0)&&Booked(v,"Vertragsstrafe",false)==fee&&Booked(v,"Vertragsbonus",true)==bonus&&  // ↳ Jede Buchung steht am vorhergesagten Tag.
+                    v.F.Money==cash+(paid?q.Price:0)+bonus-fee&&v.DealStock(k,1)==0,"Tatsächliche Geld- und Warenwirkung der Folge");  // ↳ Weder Bonus noch Preis werden doppelt gutgeschrieben.
+                v=Reload(v);  // ↳ Prüft die Belege bei jedem vereinbarten Abstand.
+                if(!last)Check(v.Deal is {} d&&d.Pickups?.Count==i+1&&d.Pickups[i].Day==day&&d.Next==day+cycle.Every,"Beleg und Folgetermin nach Laden");  // ↳ Ein fehlender Tag ist keine stille Vertragsverlängerung.
+            }  // ↳ Ende der einzelnen Abholungen.
+            Check(v.Deal==null&&v.RemainingDealWeeks().Count==0,"Vertrag endet am letzten Termin");  // ↳ Nach Einzelabholung und Abschluss bleibt kein leerer Restvertrag.
+        }  // ↳ Ende der Abrechnungsproben.
+        v=ValleyStore.Decode(before);  // ↳ Zwei Einzelverträge müssen zwei echte Vorläufe und getrennte Abholungen erfordern.
+        for(int order=0;order<2;order++){  // ↳ Nach dem ersten Bonus gibt es keine weitere Ware.
+            var q=v.DealQuote(k,new(1,7));var opening=v.F.Money;  // ↳ Das Folgeangebot verwendet den dann aktuellen Markt.
+            Check(q.First==4+order*4&&q.First==q.Last,"Vorlauf auch bei erneutem Einzelvertrag");  // ↳ Auch die erneute Zusage startet erst am dritten Abend nach Abschluss.
+            Good(v.SignDeal(q));v=Reload(v);  // ↳ Speichert den neuen Vertrag getrennt vom bereits abgerechneten.
+            Check(!v.SignDeal(q).Ok&&!v.DealQuote(k,new(2,1)).Ok,"Keine zweite Zusage neben dem Einzelvertrag");  // ↳ Der vorhandene Abholanspruch bleibt exklusiv.
+            Until(ref v,q.First);Check(v.F.Money==opening,"Kein Vorschuss bei Einzelabholung");  // ↳ Für das Annehmen allein gibt es weder Geld noch Bonus.
+            if(order==0)Supply(v,k,q.Units,1);  // ↳ Nur die erste Lieferung gelingt.
+            Good(v.Finish());v=Reload(v);  // ↳ Beendet jeweils genau einen Einzelvertrag.
+            Check(v.Deal==null&&v.F.Money==opening+(order==0?q.Price+q.Bonus:-q.Penalty)&&!v.SignDeal(q).Ok,"Ein Bonus nur mit eigener Lieferung, keine erneute Einlösung");  // ↳ Wiederholtes Abschließen ersetzt weder Ware noch Vorlauf.
+        }  // ↳ Ende des Wiederholungsversuchs.
+        var shortPlan=Valley.DealSchedule(4,10,1,[new(1,4,1,13),new(5,5,1,7,true,true),new(6,7,1,10,true,false,0,0)],new(3,1));  // ↳ Verfall und Wetter müssen dem kurzen Abstand folgen.
+        Check(shortPlan[1] is {Day:5,Expiring:3,WaterRisk:7}&&shortPlan[2] is {Day:6,FrostRisk:10},"Wasser, Verfall und Frost am täglichen Abholtermin");  // ↳ Bei kurzem Abstand zählt die Nacht weiter nur einmal.
+        Console.WriteLine("OK VERTRAGSFOLGEN · 22 Varianten · eine Abholung mit Bonus, vier tägliche Abholungen, drei alle zwei Tage mit Ausfall · Laden, Fristen, echte Kasse");  // ↳ Kennzeichnet die gesonderte Abnahme der Terminwahl.
+    }  // ↳ Ende der Variantenprobe.
+
     static void PickupProof(){  // ↳ Den tatsächlichen Leser mit einzeln geänderten Vertragsfeldern prüfen.
         const string k="radish";  // ↳ Vier Lieferungen mit überschaubarer Stückzahl.
         var v=Valley.Create(263);  // ↳ Jede Variante beginnt mit derselben Unterschrift.
@@ -257,8 +308,15 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
             var rate=d.Rate!;  // ↳ Den tatsächlichen Käufer und den gebundenen Aufschlag beibehalten.
             decimal unit=ValleyDirector.RewardFor(Euro.Round(basis),1,Valley.Content.Buyers[d.Buyer],rate.Relations);  // ↳ Die normale Vertragsgüte und die gemeinsame Stückrechnung verwenden.
             d.Rate=rate with{Basis=basis,Unit=unit};d.Price=unit*d.Units;  // ↳ Auch der ausgerechnete Betrag soll zum falschen Ansatz passen.
-            d.Penalty=Euro.Round(d.Price*Valley.DealPenaltyShare);d.Bonus=Euro.Round(d.Price*Valley.DealWeeks*Valley.DealBonusShare);  // ↳ Keine Ablehnung wegen veralteter Folgepreise.
+            d.Penalty=Euro.Round(d.Price*Valley.DealPenaltyShare);d.Bonus=Euro.Round(d.Price*d.Schedule.Count*Valley.DealBonusShare);  // ↳ Keine Ablehnung wegen veralteter Folgepreise.
         }  // ↳ Ende der gemeinsamen Preisänderung.
+        var shortTerm=Valley.Create(263);Good(shortTerm.SignDeal(shortTerm.DealQuote(k,new(3,2))));  // ↳ Belegt einen vom bisherigen Standard abweichenden Vertrag.
+        Deny(shortTerm,d=>d.Cycle=new(3,1),"Abstand ohne passenden Preisbeleg");  // ↳ Die erste Fälligkeit allein erkennt diesen Tausch nicht.
+        Deny(shortTerm,d=>d.Rate=d.Rate! with{Cycle=null},"Terminfolge im Beleg entfernt");  // ↳ Die Zusage im Preisbeleg muss vollständig bleiben.
+        Deny(shortTerm,d=>d.Rate=null,"Sonderfolge ohne Beleg");  // ↳ Altverträge erlauben ausschließlich den bisherigen Standard.
+        Deny(shortTerm,d=>{d.Cycle=new(3,8);d.Rate=d.Rate! with{Cycle=d.Cycle};},"Überlanger Abstand in beiden Feldern");  // ↳ Auch gemeinsam geänderte Felder brauchen einen zulässigen Wert.
+        Deny(shortTerm,d=>{d.Cycle=new(4,2);d.Rate=d.Rate! with{Cycle=d.Cycle};},"Längere Folge mit unverändertem Bonus");  // ↳ Der gebundene Gesamtwert ist Teil des Belegs.
+        shortTerm.Deal!.Cycle=new(3,1);Reject(shortTerm);Check(!shortTerm.Finish().Ok,"Geänderter Abstand vor Tagesabschluss");  // ↳ Auch im laufenden Spiel ist Umplanung nach Unterschrift unzulässig.
         Deny(v,d=>Reprice(d,Valley.Content.Goods[k].Base),"Grundpreis statt Saisonpreis");  // ↳ Der Markt war bei der Unterschrift eingeschaltet.
         var flat=Valley.Create(263);flat.F.Options.Market=false;  // ↳ Bei deaktiviertem Markt ist genau dieser Grundpreis zulässig.
         Good(flat.SignDeal(flat.DealQuote(k)));flat.F.Options.Market=true;  // ↳ Eine spätere Änderung darf den Preis nicht neu bestimmen.
@@ -290,6 +348,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
             current.F.Money=1.23m;  // ↳ Die erste Strafe ist durch die tatsächlich verfügbare Kasse begrenzt.
             Good(current.Finish());current=Reload(current);  // ↳ Der fehlende Vorrat führt zur ersten verpassten Lieferung.
             Check(current.Deal is {Done:0,Missed:1}&&Booked(current,"Vertragsstrafe",false)==1.23m,"Teilstrafe");  // ↳ Die Teilstrafe ist trotzdem ein Ausfall.
+            Deny(current,d=>d.LimitedDays=System.Collections.Immutable.ImmutableList.Create(q.First),"Bezahlte Strafe als Buchungsgrenze");  // ↳ Ein wirklich bestraftes Versäumnis kann nicht als technischer Ausfall gelten.
             Deny(current,d=>{d.Done=1;d.Missed=0;},"Ausfall als Erfolg");  // ↳ Der nächste Termin bleibt beim Tausch unverändert.
             if(current.Deal!.Rate?.Market==null){Check(current.Deal.Pickups==null,"Keine erfundenen Altbelege");continue;}  // ↳ Für Altverträge liefern nur die Tagesbücher Grenzen.
             var slip=new DealPickup(q.First,0,0,1.23m);  // ↳ Der erste echte Beleg muss der Teilstrafe entsprechen.
@@ -304,7 +363,67 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         }  // ↳ Ende des Vergleichs mit dem Altvertrag.
     }  // ↳ Ende der Abholgegenproben.
 
+    static void LimitedPickup(DealCycle cycle){  // ↳ Prüft Kassen-, Verkaufs- und Einnahmengrenzen an der ersten und letzten Abholung.
+        const decimal cap=1_000_000_000m;  // ↳ Die öffentliche Buchungsgrenze als unabhängigen Vergleichswert verwenden.
+        var farm=Valley.Create(263);  // ↳ Der Vertrag wird regulär geschlossen und zunächst vollständig beliefert.
+        var q=farm.DealQuote("radish",cycle);Good(farm.SignDeal(q));  // ↳ Acht Radieschen zum Festpreis je Abholung.
+        while(farm.Deal is {} contract){  // ↳ Die drei wirksamen Abholungen bis zum Bonus nicht vorwegnehmen.
+            Until(ref farm,contract.Next);  // ↳ Das bisherige Geschäft bis zum nächsten Fälligkeitstag weiterspielen.
+            Supply(farm,q.K,q.Units,1);  // ↳ Die Ware ist tatsächlich vollständig, frei und lange genug haltbar.
+            bool last=contract.Next==q.Last;  // ↳ Der Bonus ist nur bei der letzten Abholung fällig.
+            if(contract.Done==0||last){  // ↳ Der Einzeltermin ist zugleich der letzte Termin.
+                foreach(var test in new[]{"Kasse","Umsatz","Stück","Einnahmen","Bonus","Grenze"}){  // ↳ Dieselbe Abholung jeweils an einer anderen Grenze anbieten.
+                    var v=Reload(farm);  // ↳ Der Vergleichshof bleibt von den einzelnen Grenzwerten unberührt.
+                    switch(test){  // ↳ Ausschließlich den jeweiligen Zähler ändern.
+                        case "Kasse":v.F.Money=cap-1;break;  // ↳ Schon die Lieferung passt nicht mehr in die Kasse.
+                        case "Umsatz":v.F.Stats["revenue"]=cap-q.Price+.01m;break;  // ↳ Ein Cent Umsatz zu viel.
+                        case "Stück":v.F.Stats["sold"]=cap-q.Units+1;break;  // ↳ Ein Stück über der Verkaufsgrenze.
+                        case "Einnahmen":v.F.Record["gain"]=cap-q.Price+.01m;break;  // ↳ Erst der Tagesabschluss würde den Gesamtwert überziehen.
+                        case "Bonus":v.F.Money=cap-q.Price-q.Bonus+.01m;break;  // ↳ Nur der letzte Cent des Bonus hätte keinen Platz.
+                        case "Grenze":v.F.Money=cap-q.Price-q.Bonus;break;  // ↳ Genau auf der Grenze bleibt der gesamte Betrag zulässig.
+                    }  // ↳ Ende der Ausgangswerte.
+                    v.F.Minutes=1439.95;v=Reload(v);  // ↳ Die Ausgangslage selbst muss sich gültig speichern und laden lassen.
+                    var stock=v.S.Lots.Select(l=>(l.Id,l.K,l.Q,l.N)).ToArray();  // ↳ Auch die Identität und Güte der Ware bewahren.
+                    decimal cash=v.F.Money,sold=v.F.Stats["sold"],sales=v.F.Stats["revenue"];  // ↳ Die tatsächlichen Veränderungen mit den Ausgangskonten vergleichen.
+                    v.Advance(.1/Valley.ClockRate);v=Reload(v);  // ↳ Die Mitternacht muss in einem Schritt erreichbar und anschließend speicherbar sein.
+                    bool paid=test=="Grenze"||test=="Bonus"&&!last;  // ↳ Ein später möglicher Bonus ist kein Hindernis für die erste Zahlung.
+                    decimal price=paid?q.Price:0,bonus=paid&&last?q.Bonus:0;  // ↳ Niemals nur einen Teil des fälligen Gesamtbetrags zahlen.
+                    Check(v.F.Day==contract.Next+1&&v.F.Money==cash+price+bonus&&Booked(v,"Lieferungen",true)==price&&  // ↳ Genau ein Tag und die genehmigte Zahlung.
+                        Booked(v,"Vertragsbonus",true)==bonus&&Booked(v,"Vertragsstrafe",false)==0,"Grenzbetrag "+test);  // ↳ Vollständige Ware darf keine Strafe auslösen.
+                    Check(v.F.Stats["sold"]==sold+(paid?q.Units:0)&&v.F.Stats["revenue"]==sales+price&&  // ↳ Nur tatsächliche Verkäufe verändern die Statistik.
+                        (paid?v.DealStock(q.K,1)==0:stock.SequenceEqual(v.S.Lots.Select(l=>(l.Id,l.K,l.Q,l.N)))),"Grenzbestand "+test);  // ↳ Bei Ablehnung bleibt jede Charge unangetastet.
+                    Check(v.F.Reports[^1].Log.Events.Any(e=>e.Contains("Buchungsgrenze"))==!paid,"Abholgrund "+test);  // ↳ Eine volle Kasse darf nicht als Fehlmenge erscheinen.
+                    if(last)Check(v.Deal==null,"Letzter Termin "+test);  // ↳ Kein erneuter Versuch nach dem letzten Vertragsabend.
+                    else if(!paid){  // ↳ Nach dem ersten Termin geht die Vertragsreihe zum vereinbarten Preis weiter.
+                        Check(v.Deal is {Done:0,Missed:1,Blocked:1,Shortfalls:0} d&&d.Price==q.Price&&d.Next==q.First+cycle.Every&&  // ↳ Der versäumte Termin wird getrennt von einer Fehlmenge geführt.
+                            d.Pickups is [{Units:0,Paid:0,Fee:0}]&&d.LimitedDays is [var day]&&day==q.First,"Gesperrter Termin "+test);  // ↳ Der Abholbeleg bestätigt die wirkungslose Buchung.
+                        if(test=="Kasse"&&cycle==DealCycle.Standard){  // ↳ Der nächste Termin kann unabhängig davon wirklich an einer Fehlmenge scheitern.
+                            var next=Reload(v);next.F.Money=500;  // ↳ Die Zahlungsgrenze ist jetzt aufgehoben.
+                            Until(ref next,next.Deal!.Next);  // ↳ Die nicht abgeholten Radieschen verderben gemäß ihrer normalen Haltbarkeit.
+                            Check(next.DealStock(q.K,1)==0,"Fehlmenge in der Folgewoche");  // ↳ Am zweiten Abend ist der Grund ein anderer.
+                            Good(next.Finish());next=Reload(next);  // ↳ Diesmal muss die vereinbarte Strafe gelten.
+                            Check(next.Deal is {Missed:2,Blocked:1,Shortfalls:1}&&Booked(next,"Vertragsstrafe",false)==q.Penalty,"Strafe nur bei Fehlmenge");  // ↳ Den ersten Termin nicht erneut abrechnen.
+                        }  // ↳ Ende der gemischten Folge.
+                        if(test=="Kasse"&&cycle==new DealCycle(2,1)){  // ↳ Bei täglicher Abholung ist die unverbrauchte Ware noch haltbar.
+                            var next=Reload(v);next.F.Money=500;  // ↳ Nach Wiederherstellung des Spielraums darf der zweite Termin stattfinden.
+                            Check(next.DealStock(q.K,1)==q.Units&&next.F.Day==q.Last,"Gesperrte Ware am Folgetag vorhanden");  // ↳ Die erste Sperre hat keine Ware entfernt.
+                            Good(next.Finish());next=Reload(next);  // ↳ Lässt die Ware am vereinbarten zweiten Tag abholen.
+                            Check(next.Deal==null&&next.F.Money==500+q.Price&&next.DealStock(q.K,1)==0&&  // ↳ Der Preis fällt genau einmal an.
+                                Booked(next,"Vertragsbonus",true)==0&&Booked(next,"Vertragsstrafe",false)==0,"Tägliche Abholung nach Sperre ohne Bonus oder Strafe");  // ↳ Der fehlende erste Abschluss bleibt für den Bonus maßgeblich.
+                        }  // ↳ Ende der täglichen Folge nach einer Sperre.
+                        v.Deal!.LimitedDays=null;Reject(v);  // ↳ Auch der Grund darf während einer laufenden Partie nicht ausgetauscht werden.
+                    }  // ↳ Ende der laufenden Verträge.
+                }  // ↳ Ende der Grenzwerte.
+            }  // ↳ Ende der beiden Vergleichsabende.
+            Good(farm.Finish());  // ↳ Unabhängig von den Grenzfällen die Ware am ursprünglichen Hof wirklich ausliefern.
+        }  // ↳ Ende des Vierwochenvertrags.
+        if(cycle==DealCycle.Standard)Console.WriteLine("OK ABHOLGRENZE · 30 Fälle mit acht Radieschen für Einzelabholung, zwei tägliche und vier wöchentliche Termine · kein Warenabgang und keine Strafe bei Buchungsgrenze · Bonus und Preis gemeinsam bis zum letzten Cent · Mitternacht und Laden");  // ↳ Den Grenztest getrennt vom allgemeinen Vertragsablauf belegen.
+    }  // ↳ Ende der Zahlungsgrenzen.
+
     public static void Run(){  // ↳ Definiert die Aktion Run
+        Cycles();  // ↳ Prüft die echte Auswahl und Auszahlung vor dem Belegvergleich.
+        LimitedPickup(new(1,7));LimitedPickup(new(2,1));  // ↳ Prüft die letzte Bonuszahlung auch bei einer oder zwei Abholungen.
+        LimitedPickup(DealCycle.Standard);  // ↳ Vollständige Abholungen an den Buchungsgrenzen prüfen.
         PickupProof();  // ↳ Die Belege getrennt von der fachlichen Vierwochenprobe prüfen.
         Expiry();  // ↳ Prüft die Haltbarkeit vor der nächsten Abholung.
         FrostNight();  // ↳ Prüft die heutige Frostgefahr gegen einen Hof ohne Frostwirkung.

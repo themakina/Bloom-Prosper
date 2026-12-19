@@ -7,6 +7,38 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // of the ledger must show what the statements of the core say. Looking never changes the farm.
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
+    IEnumerable<int> DealCycleChecks(){  // ↳ Wählt die Laufzeit im Dorf und verfolgt die echte Abholung bis ins Buch.
+        phase="Vertragswahl";  // ↳ Ordnet mögliche Fehler dem neuen Bedienweg zu.
+        foreach(bool once in new[]{true,false}){  // ↳ Vergleicht eine Abholung mit drei Terminen im Zweitagesabstand.
+            LoadWorld(Valley.Create(263));yield return 0;  // ↳ Jeder Vergleich beginnt mit demselben freien Hof.
+            var cycle=new DealCycle(once?1:3,once?Valley.DealEvery:2);  // ↳ Der einzelne Abend braucht keinen wählbaren Abstand.
+            var q=V.DealQuote("tomato",cycle);  // ↳ Bezieht den Abnahmepreis aus dem unveränderten Markt.
+            for(int i=0;i<q.Units;i++){  // ↳ Legt genau eine Lieferung für den ersten Abend bereit.
+                (V.F.Free(true)>0?V.F.Bag:V.F.House)[q.K][q.Grade]++;  // ↳ Befüllt den verfügbaren Platz im Haus.
+                V.S.Lots.Add(new(V.F.Next++,q.K,q.Grade,1,V.F.Day,V.F.Day+Valley.ShelfLife(q.K)-1));  // ↳ Jedes Stück erhält eine eigene Haltbarkeit.
+            }  // ↳ Ende der ersten Lieferung.
+            Open("village");yield return 0;Hit("Liefervertrag");yield return 0;Ui.ChartGood(q.K);yield return 0;  // ↳ Öffnet das echte Angebot.
+            var count=Ui.Widget<OptionButton>("deal.count");var interval=Ui.Widget<OptionButton>("deal.interval");  // ↳ Prüft die beiden sichtbaren Auswahlfelder.
+            Must(count.Visible&&interval.Visible&&count.Selected==3&&interval.Selected==6&&Ui.DealRows.Count==4,"Vorgabe vier wöchentliche Termine");  // ↳ Auch ein neuer Hof startet wie bisher.
+            Ui.AuditPremium();Choose("deal.count",cycle.Count-1);yield return 0;  // ↳ Wählt die Abholzahl per Godot-Signal.
+            if(!once){Choose("deal.interval",cycle.Every-1);yield return 0;}  // ↳ Verkürzt die Abstände auf zwei Tage.
+            Must(interval.Visible!=once&&Ui.DealRows.SequenceEqual(V.DealQuote(q.K,cycle).Weeks),"Abstand nur bei mehreren Abholungen und passende Vorschau");  // ↳ Vergleicht alle sichtbaren Fristen mit dem aktuellen Angebot.
+            Must(Ui.DealRiskLine.Contains(once?"Voraussichtlich gedeckt":"Lücke bei Termin 2"),"Eine einzige Lieferung gedeckt");  // ↳ Kein Vorrat deckt mehrere Abende.
+            Ui.AuditPremium();Hit("Liefervertrag schließen");yield return 0;  // ↳ Nimmt die gewählten Termine nach der Flächenprüfung an.
+            Must(!count.Visible&&!interval.Visible&&V.Deal?.Schedule==cycle,"Termine nach Abschluss fest");  // ↳ Eine bestehende Zusage ist nicht editierbar.
+            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Lädt die Zusage vor der ersten Abholung.
+            while(V.F.Day<=q.First)Must(V.Finish().Ok,"Tag bis zur ersten Abholung");  // ↳ Der Hof liefert im normalen Tagesabschluss.
+            var income=V.F.Reports[^1].Log.Income;  // ↳ Liest die gebuchten Einnahmen des tatsächlichen Abends.
+            Must(income.GetValueOrDefault("Lieferungen")==q.Price&&income.GetValueOrDefault("Vertragsbonus")==(once?q.Bonus:0),"Bonus nur bei vollständiger Lieferung");  // ↳ Der Einzeltermin bringt den gesamten vereinbarten Bonus.
+            if(once){Must(V.Deal==null,"Einmalige Zusage abgeschlossen");continue;}  // ↳ Es darf keinen zweiten Anspruch geben.
+            LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;  // ↳ Übernimmt die erste bestätigte Abholung.
+            Ui.OpenOverview();yield return 0;yield return 0;Hit("Übersicht Lieferungen");yield return 0;yield return 0;  // ↳ Folgt der Warnung zum nächsten offenen Abend.
+            Must(Ui.DealView&&Ui.DealRiskLine.Contains("Lücke bei Termin 2")&&Ui.DealRows.Count==2&&  // ↳ Die Nummerierung läuft nach dem Laden weiter.
+                Ui.DealRows[0].Day==q.First+2&&Ui.DealRows[1].Day==q.Last,"Zwei offene Termine nach Laden");  // ↳ Auch das Ende der Zusage bleibt unverändert.
+            Ui.AuditPremium();  // ↳ Kontrolliert die geöffnete Vertragsansicht.
+        }  // ↳ Ende der beiden vollständigen Bedienwege.
+        GD.Print("OK VERTRAGSWAHL IM SPIEL · vier Wochen voreingestellt · Einzelabholung mit Bonus · drei Termine alle zwei Tage · nach Laden zur Lücke bei Termin 2");  // ↳ Dokumentiert die geprüften Auswahlwege.
+    }  // ↳ Ende der Vertragswahlprobe.
     IEnumerable<int> RepaymentChecks(){  // ↳ Vergleicht identische Schulden und die Rückkehr zur Kreditfähigkeit mit und ohne Verfahren.
         foreach(bool procedure in new[]{false,true}){  // ↳ Steuert die Schleife mit bool procedure in new[]{false,true})
             LoadWorld(Valley.Create(263));yield return 0;  // ↳ Öffnet den Testhof mit seinem tatsächlichen Spielstand.
@@ -562,6 +594,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.Overview().Single(l=>l.Key=="freight").Cause.Contains("Frost"),"Gleiche Frostwarnung im Hofbuch");  // ↳ Der Sprung zum Vertrag erklärt dieselbe Gefahr.
         AddTomato();Open("village");yield return 0;  // ↳ Die letzte freie Lagereinheit ersetzt die Ernte.
         Must(Ui.DealRows.All(w=>w.NightRisk==0)&&Ui.DealHarvestNote.Contains("Einlagerung"),"Passende Ersatzware hebt die Warnung auf");  // ↳ Der tatsächliche Frost auf dem Beet löst keine pauschale Warnung aus.
+        foreach(int frame in DealCycleChecks())yield return frame;  // ↳ Prüft zusätzlich die Wahl und die laufenden Termine nach dem Laden.
         GD.Print("OK LIEFERVERTRAG IM SPIEL · Frost und Wasser für dasselbe Stück, Entwarnung durch Ersatzware · Zeit knapp vor Mitternacht, Entwarnung durch Lagerware · Ein Reststück verfällt vor Woche zwei · Wasserrisiko vor und nach Zusage, nach Gießen behoben · Bedingungen und Machbarkeit im Dorfhandel, erste Lücke von Woche 1 auf 2 verschoben, Vertrag einmal geschlossen, Regelprüfung der Bedienflächen, Speichern und Laden · offene Wochen 3 und 4, erste Lücke in Woche 3");  // ↳ Bestätigt den verbleibenden Wochenplan im geladenen Dorfhandel.
         LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
     }  // ↳ Ende von EnterpriseChecks

@@ -24,7 +24,7 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         public int Variant;  // ↳ Legt Variant vom Typ int an
         public string Last = "";  // ↳ Initialisiert Last mit ""
         // Own tally of the integrity rules (BP-115.03), independent of the bounded histories of the game.
-        public (int Signed, (string, string, int, int, decimal, decimal, decimal) Terms, int Settled)? Deal;  // ↳ Legt Deal vom Typ (int Signed, (string, string, int, int,… an
+        public (int Signed, (string, string, int, int, decimal, decimal, decimal, DealCycle, DealRate?) Terms, int Settled)? Deal;  // ↳ Hält auch Terminfolge und Preisbeleg bis zum Ende der Zusage fest.
         public readonly HashSet<(int, int, string, string, int, string?, decimal)> RuleSeen = [];  // ↳ Initialisiert RuleSeen mit []
         public readonly Dictionary<(int Day, string Rule), (int Count, decimal Spent)> RuleDay = [];  // ↳ Initialisiert RuleDay mit []
         public readonly Dictionary<(int Day, string Rule), (int Daily, int Budget)> RuleLimit = [];  // ↳ Initialisiert RuleLimit mit []
@@ -386,7 +386,8 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
             case 0:  // ↳ Behandelt den Wert 0
             {  // ↳ Beginn von Fallunterscheidung für run.R.Next(6)
                 string k = Pick(run, Crops);  // ↳ Initialisiert k mit Pick(run, Crops)
-                var terms = Quote(run, "Vertragsangebot", () => v.DealQuote(k));  // ↳ Initialisiert terms mit Quote(run, "Vertragsangebot", () => v…
+                var cycle = (run.Done % 4) switch { 0 => new DealCycle(1,7), 1 => new DealCycle(4,1), 2 => new DealCycle(3,2), _ => DealCycle.Standard };  // ↳ Variiert die Terminfolge ohne weiteren Zufallszug.
+                var terms = Quote(run, "Vertragsangebot", () => v.DealQuote(k,cycle));  // ↳ Prüft den gewählten Entwurf ohne Nebenwirkung.
                 // Terms may go stale before signing. Signing has to check them again and refuse without side effects.
                 if (run.R.Next(4) == 0) { run.Last = "Zeit vor Vertrag"; v.Advance(run.R.Next(60, 1500)); }  // ↳ Führt den Zweig aus, wenn run.R.Next(4) == 0
                 Try(run, "Liefervertrag", () => v.SignDeal(terms));  // ↳ Ruft Try auf
@@ -938,14 +939,14 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         Reservations(run);  // ↳ Zählt alle wirksamen Belegungen nach diesem Schritt.
         if (v.S.Deal is { } d)  // ↳ Führt den Zweig aus, wenn v.S.Deal is { } d
         {  // ↳ Beginn von Bedingung v.S.Deal is { } d
-            var terms = (d.Buyer, d.K, d.Units, d.Grade, d.Price, d.Penalty, d.Bonus);  // ↳ Initialisiert terms mit (d.Buyer, d.K, d.Units, d.Grade, d.Price,…
+            var terms = (d.Buyer, d.K, d.Units, d.Grade, d.Price, d.Penalty, d.Bonus, d.Schedule, d.Rate);  // ↳ Vergleicht Laufzeit und Preisgrundlage über alle Prüfungsschritte hinweg.
             int settled = d.Done + d.Missed;  // ↳ Initialisiert settled mit d.Done + d.Missed
             if (run.Deal is { } seen && seen.Signed == d.Signed)  // ↳ Führt den Zweig aus, wenn run.Deal is { } seen && seen.Signed == d…
             {  // ↳ Beginn von Bedingung run.Deal is { } seen && seen…
                 if (seen.Terms != terms) run.Note("P0 Vertragsbedingungen verändert", $"{seen.Terms} → {terms}");  // ↳ Ruft run.Note auf, falls seen.Terms != terms
                 if (settled < seen.Settled) run.Note("P0 Vertragslieferung zurückgesetzt", $"{seen.Settled} → {settled}");  // ↳ Ruft run.Note auf, falls settled < seen.Settled
             }  // ↳ Ende von Bedingung run.Deal is { } seen && seen…
-            if (d.Next != d.Signed + Valley.DealLead + settled * Valley.DealEvery)  // ↳ Ruft run.Note auf, falls d.Next != d.Signed + Valley.DealLead +…
+            if (!d.Schedule.Valid || settled >= d.Schedule.Count || d.Next != d.Signed + Valley.DealLead + settled * d.Schedule.Every)  // ↳ Bei laufender Zusage muss der nächste Termin aus der vereinbarten Folge hervorgehen.
                 run.Note("P0 Liefertermin nicht genau einmal abgerechnet", $"Termin Tag {d.Next} nach {settled} Abrechnungen seit Tag {d.Signed}");  // ↳ Ruft run.Note auf
             run.Deal = (d.Signed, terms, settled);  // ↳ Setzt run.Deal auf (d.Signed, terms, settled)
         }  // ↳ Ende von Bedingung v.S.Deal is { } d

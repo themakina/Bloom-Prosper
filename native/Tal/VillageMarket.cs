@@ -9,11 +9,14 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     int chartIndex;  // ↳ Legt chartIndex vom Typ int an
     (Valley world,int rev,int day,int request,bool staff)? quoteStamp;  // ↳ Legt quoteStamp vom Typ (Valley world,int rev,int day,int request… an
     Trade? cachedQuote;  // ↳ Legt cachedQuote vom Typ Trade? an
+    static readonly string[] dealCounts=Enumerable.Range(1,Valley.DealWeeks).Select(n=>n==1?"1 Termin":$"{n} Termine").ToArray();  // ↳ Die Zahl der Abholungen bestimmt das Vertragsende.
+    static readonly string[] dealIntervals=Enumerable.Range(1,Valley.DealEvery).Select(n=>n==1?"täglich":$"alle {n} Tage").ToArray();  // ↳ Zeigt den Rhythmus direkt im Angebot.
+    DealCycle draftCycle=DealCycle.Standard;  // ↳ Der Entwurf bleibt lokal, bis der Spieler den Vertrag schließt.
     bool dealView;  // ↳ Legt dealView vom Typ bool an
-    (Valley world,int rev,int day,int index)? dealStamp;  // ↳ Legt dealStamp vom Typ (Valley world,int rev,int day,int index)? an
+    (Valley world,int rev,int day,int index,DealCycle cycle)? dealStamp;  // ↳ Die Vorschau gilt nur für dieselbe Ware und Terminfolge am unveränderten Hof.
     DealTerms? dealQuote;  // ↳ Legt dealQuote vom Typ DealTerms? an
-    internal IReadOnlyList<DealWeek> DealRows {get;private set;}=[];  // ↳ Hält die angezeigten Wochen bei pausiertem Spiel für Anzeige und Bedienprobe bereit.
-    internal string DealHarvestNote {get;private set;}="";  // ↳ Erklärt den bedingten Erntewert der angezeigten Wochen.
+    internal IReadOnlyList<DealWeek> DealRows {get;private set;}=[];  // ↳ Hält die angezeigten Termine bei pausiertem Spiel für Anzeige und Bedienprobe bereit.
+    internal string DealHarvestNote {get;private set;}="";  // ↳ Erklärt den bedingten Erntewert der angezeigten Termine.
     internal string DealRiskLine {get;private set;}="";  // ↳ Hält die zuletzt im Vertragsfenster gezeigte Frist für die Bedienprobe bereit.
     DealTrip? dealTrip;  // ↳ Behält die Wegschätzung nur für den pausierten Blick in den Vertrag.
     internal string DealTimeLine {get;private set;}="";  // ↳ Hält den sichtbaren Zeitvergleich für die Bedienprobe bereit.
@@ -22,6 +25,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal void ChartGood(string k){chartIndex=Math.Max(0,Array.IndexOf(products,k));dealStamp=null;}  // ↳ Definiert die Aktion ChartGood
 
     internal void BrowseMarket(){  // ↳ Definiert die Aktion BrowseMarket
+        draftCycle=DealCycle.Standard;  // ↳ Ein neuer Besuch beginnt mit der bisherigen Voreinstellung.
         var key=dealView&&V.Deal is {} contract?contract.K:V.F.World.Open?.K??chosen;  // ↳ Initialisiert key mit V.F.World.Open?.K oder ersatzweise chosen
         chartIndex=Math.Max(0,Array.IndexOf(products,key));  // ↳ Setzt chartIndex auf den größeren Wert aus (0,Array.IndexOf(products,key))
         dealStamp=null;  // ↳ Auch ohne Bestandsänderung können Uhrzeit, Standort und Restweg seit dem letzten Blick abweichen.
@@ -72,22 +76,32 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von VillageMarket
 
     // BP-066.06 · Liefervertrag: Bedingungen und Machbarkeit vor der Annahme, danach Stand der Lieferungen.
+    static string DealFrequency(DealCycle cycle)=>cycle.Count==1?"Einmalig":dealIntervals[cycle.Every-1];  // ↳ Für eine einzelne Abholung gibt es keinen künstlichen Abstand.
+    void DealChoices(){  // ↳ Ändert nur das noch unverbindliche Angebot.
+        Choice("deal.count",517,212,120,dealCounts,draftCycle.Count-1,i=>{  // ↳ Wählt zwischen einem und vier Abholabenden.
+            draftCycle=new(i+1,i==0?Valley.DealEvery:draftCycle.Every);  // ↳ Einmalige Abholung verwendet den einzigen zulässigen Eintrag ohne Zeitfolge.
+        },"Zahl der Abholungen ab dem dritten Tag nach der Zusage.");  // ↳ Erklärt den unveränderten Vorlauf.
+        if(draftCycle.Count==1)T("einmalig",644,230,124,17,Green,true);  // ↳ Für nur einen Termin entfällt die Abstandswahl.
+        else Choice("deal.interval",644,212,124,dealIntervals,draftCycle.Every-1,i=>draftCycle=new(draftCycle.Count,i+1),  // ↳ Ändert auch die Fristenvorschau und deren Lagerzuordnung.
+            "Abstand zwischen zwei Abholabenden in Spieltagen.");  // ↳ Kalender und Vertragsrhythmus bleiben unabhängig.
+    }  // ↳ Ende der beiden Angebotsfelder.
     void DealCard(){  // ↳ Definiert die Aktion DealCard
         DealTimeLine="";  // ↳ Entfernt den alten Zeithinweis auch nach einer Abholung.
         DealHarvestNote="";  // ↳ Entfernt den Hinweis beim Wechsel auf eine Ware ohne Angebot.
         DealRiskLine="";  // ↳ Verwirft die vorige Warnung beim Wechsel von Ware oder Vertrag.
         Box(235,270,533,419,Pine,18);  // ↳ Ruft Box auf
         if(V.Deal is {} d){  // ↳ Verwendet die vereinbarten Bedingungen unabhängig von der Warenauswahl rechts.
-            var active=(V,V.Revision,F.Day,-1);  // ↳ Trennt den laufenden Vertrag von allen Angebotsindizes.
-            if(dealStamp!=active){DealRows=V.RemainingDealWeeks();dealTrip=V.TodayDealTrip();dealStamp=active;}  // ↳ Prüft nach Laden, Tageswechsel und Bestandsänderungen die verbleibenden Wochen neu.
+            var active=(V,V.Revision,F.Day,-1,d.Schedule);  // ↳ Trennt den laufenden Vertrag von allen Angebotsindizes.
+            if(dealStamp!=active){DealRows=V.RemainingDealWeeks();dealTrip=V.TodayDealTrip();dealStamp=active;}  // ↳ Prüft nach Laden, Tageswechsel und Bestandsänderungen die verbleibenden Termine neu.
             string name=Valley.Content.Buyers[d.Buyer].Name;  // ↳ Nennt den Abnehmer des laufenden Vertrags.
             Icon(d.K,292,334,70);  // ↳ Zeigt die vereinbarte Ware.
-            T($"{name}   ·   {d.Units} × {Valley.Content.Goods[d.K].Name}",350,313,395,22,Milk,false,true);  // ↳ Bewahrt die wöchentliche Liefermenge.
-            T($"je Woche, Güte {Valley.Content.Quality[d.Grade]} oder besser",350,345,395,18,Sub);  // ↳ Zeigt die vertragliche Mindestgüte.
-            T($"{d.Done} geliefert   ·   {d.Missed} verpasst   ·   je {Euro.Show(d.Price)}",263,381,475,17,Milk);  // ↳ Trennt die bisherigen Ergebnisse vom künftigen Bedarf.
-            string bonus=d.Missed==0?$"Bonus {Euro.Show(d.Bonus)} für alle {Valley.DealWeeks}":"Bonus entfallen";  // ↳ Nach einer verpassten Lieferung ist der Bonus nicht mehr erreichbar.
-            T($"Strafe je Ausfall {Euro.Show(d.Penalty)}   ·   {bonus}",263,405,475,17,Milk);  // ↳ Nennt die festen Beträge unabhängig von der Schätzung.
-            DealTable($"Woche {d.Done+d.Missed+1} von {Valley.DealWeeks}");  // ↳ Zeigt nur die offenen Termine und die erste Lücke im verbleibenden Plan.
+            T($"{name}   ·   {d.Units} × {Valley.Content.Goods[d.K].Name}",350,313,395,22,Milk,false,true);  // ↳ Zeigt die Menge je Abholung.
+            T($"{DealFrequency(d.Schedule)} · Güte {Valley.Content.Quality[d.Grade]} oder besser",350,345,395,18,Sub);  // ↳ Zeigt die vertragliche Mindestgüte.
+            string count=d.Blocked==0?$"{d.Done} geliefert   ·   {d.Missed} verpasst":$"{d.Done} geliefert · {d.Shortfalls}× zu wenig · {d.Blocked}× Limit";  // ↳ Eine geblockte Zahlung ist keine unvollständige Lieferung.
+            T($"{count}   ·   je {Euro.Show(d.Price)}",263,381,475,17,Milk);  // ↳ Den vereinbarten Preis auch nach einem ausgefallenen Termin zeigen.
+            string bonus=d.Missed==0?$"Bonus {Euro.Show(d.Bonus)}"+(d.Schedule.Count==1?"":$" für alle {d.Schedule.Count}"):"Bonus entfallen";  // ↳ Nach einer verpassten Lieferung ist der Bonus nicht mehr erreichbar.
+            T($"Strafe bei Fehlmenge {Euro.Show(d.Penalty)}   ·   {bonus}",263,405,475,17,Milk);  // ↳ Eine volle Kasse allein löst keine Strafe aus.
+            DealTable(d.Schedule,d.Schedule.Count==1?"Einmalig":$"{d.Schedule.Label(d.Done+d.Missed+1)} von {d.Schedule.Count}");  // ↳ Zeigt nur die offenen Termine und die erste Lücke im verbleibenden Plan.
             T($"Heute im Haus frei   ·   {V.DealStock(d.K,d.Grade)} Stück",263,618,475,16,Milk);  // ↳ Unterscheidet den heutigen freien Vorrat vom haltbaren Anteil am Abholtag.
             if(dealTrip is {} trip){  // ↳ Nur heute fällige, noch einzulagernde Ware benötigt eine persönliche Zeitschätzung.
                 string rest=trip.Remaining<1?"unter 1":$"{trip.Remaining:0.#}";  // ↳ Zeigt kurz vor Mitternacht keine irreführende Null.
@@ -99,12 +113,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 return;  // ↳ Die allgemeinen Hinweise bleiben bei anderen Vertragsfristen erhalten.
             }  // ↳ Ende der Zeitangabe am Abholtag.
             T($"{name} holt abends am Hof ab und zahlt sofort.",263,642,475,16,Sub);  // ↳ Bewahrt den Hinweis auf Abholung und Zahlung.
-            T("Bei Ausfall zahlst du, soweit die Kasse reicht.",263,666,475,16,Sub);  // ↳ Erklärt die Begrenzung der Strafe auf das verfügbare Geld.
+            T(d.Blocked>0?"Am Buchungslimit entfällt die Abholung ohne Strafe.":"Bei Fehlmenge zahlst du, soweit die Kasse reicht.",263,666,475,16,Sub);  // ↳ Die straffreie Zahlungsgrenze von einer echten Fehlmenge trennen.
             return;  // ↳ Ein weiterer Vertrag kann hier nicht abgeschlossen werden.
         }  // ↳ Ende der aktiven Vertragsansicht.
-        var key=(V,V.Revision,F.Day,chartIndex);  // ↳ Initialisiert key mit (V,V.Revision,F.Day,chartIndex)
+        var key=(V,V.Revision,F.Day,chartIndex,draftCycle);  // ↳ Reagiert auch ohne Tageswechsel oder Buchung auf die Terminauswahl.
         // Time is paused here. Do not count the beds on every repaint.
-        if(dealStamp!=key||dealQuote==null){dealQuote=V.DealQuote(products[chartIndex]);dealStamp=key;}  // ↳ Führt den Zweig aus, wenn dealStamp!=key||dealQuote==null
+        if(dealStamp!=key||dealQuote==null){dealQuote=V.DealQuote(products[chartIndex],draftCycle);dealStamp=key;}  // ↳ Berechnet die aktualisierte Vorschau nur einmal pro Änderung.
         var q=dealQuote;  // ↳ Verwendet das zur Warenauswahl passende Angebot.
         DealRows=q.Weeks;  // ↳ Bei fehlendem Angebot bleibt die Tabelle leer.
         Icon(products[chartIndex],292,334,70);  // ↳ Ruft Icon auf
@@ -113,22 +127,26 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Hint(q.Block+" Wähle rechts eine andere Ware.",263,410,475,Milk,18,26);  // ↳ Ruft Hint auf
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung q.Buyer==""
-        T($"{Valley.Content.Buyers[q.Buyer].Name}   ·   {q.Units} × {productNames[chartIndex]}",350,313,395,22,Milk,false,true);  // ↳ Zeigt Abnehmer und wöchentliche Menge neben der Ware.
-        T($"je Woche, Güte {Valley.Content.Quality[q.Grade]} oder besser",350,345,395,18,Sub);  // ↳ Nennt die Mindestgüte für jede Lieferung.
-        T($"{Valley.DealWeeks} Lieferungen zu je {Euro.Show(q.Price)}   ·   Bonus {Euro.Show(q.Bonus)} für alle",263,381,475,17,Milk);  // ↳ Hält den Bonus an die vollständige Lieferung gebunden.
-        T($"Strafe je ausgefallener Lieferung {Euro.Show(q.Penalty)}",263,405,475,17,Milk);  // ↳ Nur ein tatsächlicher Ausfall kostet Geld.
-        DealTable(q.Outlook);  // ↳ Verwendet schon vor Vertragsabschluss dieselben Spalten und Warnungen.
-        Button(235,622,533,51,$"Vertrag schließen   ·   {Euro.Show(q.Price)} je Woche",()=>{dealStamp=null;App.Act(V.SignDeal(q));},  // ↳ Baut nach einer geänderten Vorschau auch bei Ablehnung die Wochenliste neu auf.
-            blocked:q.Ok?null:q.Block,primary:true,control:"Liefervertrag schließen",advice:"Vier Lieferungen im Abstand einer Woche zum festen Preis.");  // ↳ Übergibt q.Ok?null:q.Block
+        DealChoices();  // ↳ Zeigt die Auswahl nur für Waren mit einem Angebot und vor der Unterschrift.
+        T($"{Valley.Content.Buyers[q.Buyer].Name}   ·   {q.Units} × {productNames[chartIndex]}",350,313,395,22,Milk,false,true);  // ↳ Zeigt Abnehmer und Menge je Abholung neben der Ware.
+        T($"{DealFrequency(q.Schedule)} · Güte {Valley.Content.Quality[q.Grade]} oder besser",350,345,395,18,Sub);  // ↳ Nennt die Mindestgüte für jede Lieferung.
+        bool once=q.Schedule.Count==1;  // ↳ Einzelabholung und wiederkehrende Raten sind vor der Zusage unterscheidbar.
+        T(once?$"Abholung an Tag {q.First} für {Euro.Show(q.Price)} · Bonus {Euro.Show(q.Bonus)}":  // ↳ Bei einem einzigen Termin wird der Bonus bereits an diesem Abend fällig.
+            $"{q.Schedule.Count} Lieferungen zu je {Euro.Show(q.Price)} · Bonus {Euro.Show(q.Bonus)} für alle",263,381,475,17,Milk);  // ↳ Hält den Bonus an die vollständige Lieferung gebunden.
+        T($"Strafe bei Fehlmenge je Termin {Euro.Show(q.Penalty)}",263,405,475,17,Milk);  // ↳ Die Buchungsgrenze führt nicht zu einer Vertragsstrafe.
+        DealTable(q.Schedule,q.Outlook);  // ↳ Verwendet schon vor Vertragsabschluss dieselben Spalten und Warnungen.
+        Button(235,622,533,51,$"Vertrag schließen   ·   {Euro.Show(q.Price)}"+(once?"":" je Abholung"),()=>{dealStamp=null;App.Act(V.SignDeal(q));},  // ↳ Baut nach einer geänderten Vorschau auch bei Ablehnung die Terminliste neu auf.
+            blocked:q.Ok?null:q.Block,primary:true,control:"Liefervertrag schließen",advice:once?$"Einmalige Abholung am Abend von Tag {q.First} zum Festpreis.":$"Abholung {DealFrequency(q.Schedule)} ab Tag {q.First} bis Tag {q.Last} zum Festpreis.");  // ↳ Beschreibt den festen Preis und die gewählten Abholabende.
     }  // ↳ Ende von DealCard
 
-    void DealTable(string status){  // ↳ Zeichnet die kumulierten Mengen ab dem ersten angezeigten Abholtag.
+    void DealTable(DealCycle cycle,string status){  // ↳ Zeichnet die kumulierten Mengen ab dem ersten angezeigten Abholtag.
         var gap=DealRows.FirstOrDefault(w=>w.Balance<0);  // ↳ Prüft ausschließlich die noch ausstehenden Fristen.
-        DealRiskLine=gap!=null?$"{status}   ·   Erste Lücke in Woche {gap.Week}   ·   Tag {gap.Day}":$"{status}   ·   Alle Fristen voraussichtlich gedeckt";  // ↳ Eine späte Ernte hebt eine frühere Lücke nicht auf.
+        string prefix=cycle.Weekly?"Erste Lücke in Woche":"Lücke bei Termin";  // ↳ Die Nummer eines kurzen Termins ist keine Kalenderwoche.
+        DealRiskLine=gap!=null?$"{status}   ·   {prefix} {gap.Week}   ·   Tag {gap.Day}":$"{status}   ·   Voraussichtlich gedeckt";  // ↳ Eine späte Ernte hebt eine frühere Lücke nicht auf.
         var night=DealRows.FirstOrDefault(w=>w.NightRisk>0);  // ↳ Eine rechnerische Deckung ist bei gefährdeter Ernte weiterhin bedingt.
-        if(gap==null&&night!=null)DealRiskLine=$"Ernte gefährdet   ·   Woche {night.Week}   ·   Tag {night.Day}";  // ↳ Nennt die erste betroffene Frist, ohne eine sichere Lücke zu behaupten.
+        if(gap==null&&night!=null)DealRiskLine=$"Ernte gefährdet   ·   {cycle.Label(night.Week)}   ·   Tag {night.Day}";  // ↳ Nennt die erste betroffene Frist, ohne eine sichere Lücke zu behaupten.
         T(DealRiskLine,263,434,475,18,gap==null&&night==null?Milk:Ochre);  // ↳ Kennzeichnet das Risiko zusätzlich zur Farbe in Worten.
-        void Row(int y,string day,string stock,string harvest,string wanted,string balance,string expiring,Color ink){  // ↳ Verwendet dieselben Spaltengrenzen für Kopfzeile und alle vier Termine.
+        void Row(int y,string day,string stock,string harvest,string wanted,string balance,string expiring,Color ink){  // ↳ Verwendet dieselben Spaltengrenzen für Kopfzeile und bis zu vier Termine.
             T(day,263,y,60,16,ink);  // ↳ Hält den Abholtag in der ersten Spalte.
             T(stock,327,y,68,16,ink,right:true);  // ↳ Zählt nur nutzbare Stücke aus dem Haus.
             T(harvest,399,y,98,16,ink,right:true);  // ↳ Weist den Anteil aus erwarteter Ernte getrennt aus.
@@ -136,19 +154,19 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T(balance,563,y,76,16,ink,right:true);  // ↳ Der Saldo enthält nur noch verwendbare Mengen.
             T(expiring,643,y,95,16,ink,right:true);  // ↳ Zeigt nur die vor diesem Termin neu ablaufenden Stücke.
         }  // ↳ Ende der Tabellenzeile.
-        Row(464,"Bis Tag","Lager","Ernte*","Soll","Saldo","Verfall",Sub);  // ↳ Der Verfall bezieht sich auf das einzelne Intervall, der Saldo auf alle offenen Wochen bis zu diesem Tag.
-        int y=464;  // ↳ Beginnt auch in späteren Vertragswochen direkt unter der Kopfzeile.
+        Row(464,"Bis Tag","Lager","Ernte*","Soll","Saldo","Verfall",Sub);  // ↳ Der Verfall bezieht sich auf das einzelne Intervall, der Saldo auf alle offenen Termine bis zu diesem Tag.
+        int y=464;  // ↳ Beginnt auch bei späteren Terminen direkt unter der Kopfzeile.
         bool frost=DealRows.Any(w=>w.WarnFrost),mixed=frost&&DealRows.Any(w=>w.WarnWater);  // ↳ Bei verschiedenen Ursachen kennzeichnet jede Zeile ihr eigenes Risiko.
         string Harvest(DealWeek week){  // ↳ Die Klammer nennt eine einzige gemeinsame Risikomenge.
             if(week.NightRisk==0)return $"{week.Growing}";  // ↳ Ohne zusätzlichen Ausfall entfällt die Kennzeichnung.
             string mark=mixed?(week.WarnFrost?"F":"")+(week.WarnWater?"W":""):"";  // ↳ Nur die in dieser Zeile wirksamen Ursachen erhalten ein Kürzel.
             return $"{week.Growing} (−{week.NightRisk}{mark})";  // ↳ Frost und Wasser können dieselben Stücke betreffen.
         }  // ↳ Ende der Ernteangabe.
-        foreach(var week in DealRows)  // ↳ Führt bereits abgerechnete Wochen nicht wieder auf.
+        foreach(var week in DealRows)  // ↳ Führt bereits abgerechnete Termine nicht wieder auf.
             Row(y+=23,$"{week.Day}",$"{week.Stock}",Harvest(week),$"{week.Required}",$"{week.Balance:+0;-0;0}",$"{week.Expiring}",week.Balance<0?Ochre:Milk);  // ↳ Die letzte Zeile endet oberhalb des Erntehinweises.
         bool exposed=night!=null;  // ↳ Nur gefährdete Termine tragen einen Klammerwert.
         DealHarvestNote=mixed?"* Risiko heute Nacht · F Frost, W Wassermangel.":frost?"* Schätzung · Klammer zeigt Frostrisiko heute Nacht.":  // ↳ Spätere Nächte werden nicht vorausgesagt.
-            exposed?"* Schätzung · Klammer zeigt Risiko ohne Wasser heute.":"* Schätzung bei rechtzeitiger Ernte und Einlagerung.";  // ↳ Ohne heutige Bewässerung fehlt mindestens eine Wachstumsnacht.
+            exposed?"* Schätzung · Klammer zeigt Risiko ohne Wasser heute.":"* Ernte geschätzt · Zeit für Einlagerung bleibt offen.";  // ↳ Ohne heutige Bewässerung fehlt mindestens eine Wachstumsnacht.
         T(DealHarvestNote,263,581,475,16,exposed?Ochre:Sub);  // ↳ Die Ernte bleibt eine Prognose.
         T("Verfall je Zeitraum vor Abholung ohne weitere Kühlung.",263,601,475,16,Sub);  // ↳ Verspricht weder Ertrag noch verfügbare Arbeitszeit.
     }  // ↳ Ende der gemeinsamen Fristenanzeige.
