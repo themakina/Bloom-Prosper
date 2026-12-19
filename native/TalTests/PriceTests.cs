@@ -143,6 +143,29 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         Check(old.Finish().Ok&&CheckedReload(old,Check).F.World.Open!.Reward==22.28m,"Alter Regenkurs nach Tageswechsel");  // ↳ Die neue Nachfrage ändert den alten Preis nicht.
         Console.WriteLine("OK ANFRAGEKURS · 13,2549 und 66,00 € vor Laden an allen drei Tagen abgewiesen, 65,97 € und beide Konten erhalten, Regenaltpreis 22,28 €");  // ↳ Meldet die Gegenprobe am gespeicherten Geschäft.
     }  // ↳ Ende der Prüfung gespeicherter Anfragen.
+    static void SignedAmounts(Valley v){  // ↳ Ändert alle drei Geldbeträge am selben Vertrag und prüft unabhängig vom Menü.
+        var raw=ValleyStore.Encode(v);  // ↳ Sichert den unveränderten Stand für die Gegenprobe.
+        var wrong=ValleyStore.Decode(raw);  // ↳ Lädt die Zusage, bevor die Werte gemeinsam verändert werden.
+        var d=wrong.Deal!;  // ↳ Verwendet acht Radieschen zu je 15,15 €.
+        d.Price=122m;d.Penalty=30.50m;d.Bonus=48.80m;  // ↳ 15,25 € je Stück ergeben ebenfalls eine schlüssige Strafe und einen schlüssigen Bonus.
+        bool rejected=false;  // ↳ Die Quersummen allein genügen hier nicht.
+        try{ValleyStore.Encode(wrong);}catch(InvalidDataException){rejected=true;}  // ↳ Verlangt Ablehnung beim Speichern.
+        Check(rejected,"Preis, Strafe und Bonus zusammen verändert");  // ↳ Erfasst das bisher nicht geprüfte gemeinsame Abweichen.
+        string Contract(SupplyDeal contract)=>System.Text.Json.JsonSerializer.Serialize(contract,Data.Json);  // ↳ Schreibt genau den Vertrag mit den echten Spielstandoptionen.
+        void Saved(){  // ↳ Prüft die fachliche Ablehnung beim Laden unabhängig von der Bindung im Arbeitsspeicher.
+            var changed=MigrationTests.Edit(raw,Contract(v.Deal!),Contract(d),"BPTAL02\n");  // ↳ Ändert nur den Vertrag der unabhängigen Kopie.
+            try{ValleyStore.Decode(changed);}catch(InvalidDataException e)when(e.Message.Contains("(Liefervertrag)")){return;}  // ↳ Ein anderer Ladefehler würde die Probe nicht belegen.
+            throw new Exception("Abweichende Vertragsgrundlage vor Laden angenommen");  // ↳ Hält den Prüflauf bei einem akzeptierten Vertrag an.
+        }  // ↳ Ende der Ladeprobe.
+        Saved();  // ↳ Preis, Bonus und Strafe greifen bei unverändertem Beleg ineinander.
+        d.Rate=d.Rate! with{Unit=15.25m};Saved();  // ↳ Prüft den ebenfalls geänderten Stückpreis gegen seine ursprüngliche Grundlage.
+        d.Rate=d.Rate with{Basis=499m};Saved();  // ↳ Ein außerhalb des Markts liegender Kurs darf nicht durch gleichartige Daten gültig werden.
+        d.Price=ValleyDirector.RewardFor(499m,d.Units,Valley.Content.Buyers[d.Buyer],d.Rate.Relations);  // ↳ Stellt alle Felder einschließlich des Belegs auf denselben unmöglichen Marktpreis.
+        d.Penalty=Euro.Round(d.Price*Valley.DealPenaltyShare);d.Bonus=Euro.Round(d.Price*Valley.DealWeeks*Valley.DealBonusShare);  // ↳ Behält die richtigen Vertragsanteile bei.
+        d.Rate=d.Rate with{Unit=d.Price/d.Units};Saved();  // ↳ Erst der unabhängige Marktvergleich kann diesen Fall abweisen.
+        Check(raw.SequenceEqual(ValleyStore.Encode(v)),"Gültige Zusage nach Ladeversuchen");  // ↳ Die vier Fehlversuche dürfen den laufenden Hof nicht berühren.
+        Console.WriteLine("OK VERTRAGSKURS · Preis, Strafe und Bonus gemeinsam, Stückpreis und vollständiger Beleg · vier Ladegegenproben");  // ↳ Belegt die Vertragsprüfung unabhängig von den Anfragen.
+    }  // ↳ Ende der Festpreisprobe.
     static void LockedPrices(){  // ↳ Vergleicht dieselbe Anfrage nach alter und neuer Rundung am Hof mit Startwert 263.
         var v=Valley.Create(263);v.F.Money=200;  // ↳ Stellt den Hof vor der ersten Lieferung bereit.
         const string k="radish";  // ↳ Die früheren Vertrags- und Anfragebeträge stammen vom Hof vor der Umstellung.
@@ -161,12 +184,14 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         Reject(x=>x.F.World.Open!.Reward=66m);  // ↳ Der frühere Gesamtpreis darf keine neue Anfrage ersetzen.
         Reject(x=>x.F.Reports[^1].RequestBasis+=.01m);  // ↳ Der ungerundete Kurs muss zur Tagesänderung passen.
         Reject(x=>x.F.Reports[^1].RequestBasis=null);  // ↳ Die alte Rechnung darf den neuen Preis nicht bestätigen.
+        SignedAmounts(v);  // ↳ Prüft die gemeinsame Änderung des Vertragspreises und seiner Folgebeträge.
         SavedRequest(v);  // ↳ Prüft die gemeinsame Änderung vor dem Laden.
         ChangedRequest(v);  // ↳ Prüft eine gleichzeitig veränderte Grundlage und Forderung unabhängig von der Einzelprüfung.
         var old=Reload(v);  // ↳ Bildet den vor der Änderung gespeicherten Hof mit denselben Waren nach.
         old.F.Reports[^1].RequestBasis=null;  // ↳ Frühere Abschlüsse enthalten nur den gerundeten Normalpreis.
         old.F.World.Open!.Reward=66m;  // ↳ Bewahrt den ursprünglichen Gesamtpreis der drei Radieschen.
         var deal=old.Deal!;  // ↳ Setzt auch die laufende Lieferung auf die früheren Festbeträge.
+        deal.Rate=null;  // ↳ Stellt den Altvertrag ohne Festpreisbeleg aus der früheren Fassung her.
         deal.Price=121.23m;deal.Penalty=30.31m;deal.Bonus=48.49m;  // ↳ Übernimmt die drei Werte vor der Rundungsänderung.
         var bytes=ValleyStore.Encode(new Valley(old.S));  // ↳ Erstellt eine eigene Sitzung für die historischen Ausgangsdaten ohne neues Zusatzfeld.
         old=ValleyStore.Decode(bytes);  // ↳ Liest die gebundenen Beträge zurück.
@@ -190,6 +215,13 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
                 next.S.Lots.Add(new(next.F.Next++,k,1,1,next.F.Day,next.F.Day+Valley.ShelfLife(k)-1));  // ↳ Führt jede Einheit als frische Charge.
             }  // ↳ Ende der Liefermenge.
             next=Reload(next);  // ↳ Lädt den gebundenen Vertrag unmittelbar vor der Abrechnung erneut.
+            var changed=Reload(next);var contract=changed.Deal!;  // ↳ Prüft beide Arten von Zusage am tatsächlichen Abholtag.
+            var original=ValleyStore.Encode(changed);  // ↳ Vergleicht auch alle unabhängigen Buchungen und Warenbestände.
+            var terms=(contract.Price,contract.Penalty,contract.Bonus,contract.Rate);  // ↳ Merkt den gültigen Vertrag zur Gegenprobe.
+            contract.Price=122m;contract.Penalty=30.50m;contract.Bonus=48.80m;contract.Rate=null;  // ↳ Auch das Entfernen eines geladenen Belegs kann die Bindung nicht umgehen.
+            Check(!changed.Finish().Ok,"Geänderte Abholung hat den Hof abgeschlossen");  // ↳ Der Tagesabschluss muss vor jeder Buchung anhalten.
+            (contract.Price,contract.Penalty,contract.Bonus,contract.Rate)=terms;  // ↳ Nur die manipulierten Felder zurückstellen.
+            Check(original.SequenceEqual(ValleyStore.Encode(changed)),"Ablehnung hat Geld, Zeit, Ware oder Buchungen verändert");  // ↳ Belegt den unveränderten Gesamtzustand beim Alt- und Neuvertrag.
             Check(next.Finish().Ok&&next.F.Reports[^1].Log.Income.GetValueOrDefault("Lieferungen")==fixedPrice,"Vertrag zum Festpreis bezahlt");  // ↳ Verlangt den jeweils zugesagten Preis in der Tagesbilanz.
         }  // ↳ Ende beider Zahlungswege.
         Console.WriteLine("OK Preisbindung · 66,00 € und 65,97 € nach Tagwechsel und Laden bezahlt, Altvertrag 121,23 €, Neuvertrag 121,20 €, drei Gegenproben");  // ↳ Dokumentiert alte und neue Festpreise.
