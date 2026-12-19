@@ -12,11 +12,11 @@
 | Spiel- und Kernprüfungen | [TalTests](native/TalTests) · [Checks](native/Checks) · [Werkzeuge](native/Tools) |
 | Inhalte und Grafik | [Kataloge](docs/BloomContent/README.md) · [Grafik und Messverfahren](docs/Weitental2/GRAFIK.md) · [Lizenzen](native/Licenses) |
 | Entwicklungsnachweise | [Registerquellen](docs/Hofgarten) · [Prüfablauf](TESTING.md) · [Prüflauf nach einer Änderung](TESTING.md#prüflauf-nach-einer-änderung-am-spiel) |
-| Werkzeugkette und automatische Prüfung | [Abhängigkeitsregister](docs/Hofgarten/ABHAENGIGKEITEN.md) · [Prüfung auf GitHub](.github/workflows/pruefung.yml) · [Windows-Paket beim Veröffentlichen](.github/workflows/windows-paket.yml) · [Browserprüfung der Vorschau](vorschau/browser/pruefung.mjs) |
+| Werkzeugkette und automatische Prüfung | [Abhängigkeitsregister](docs/Hofgarten/ABHAENGIGKEITEN.md) · [Prüfung auf GitHub](.github/workflows/pruefung.yml) · [Windows-Paket beim Veröffentlichen](.github/workflows/windows-paket.yml) · [Prüfung der lokalen Zeilenansicht](TESTING.md#quellblick-prüfen) |
 
 Welche Datei zu welcher BP-Nummer gehört, nennen die [Dateizuständigkeiten](docs/Hofgarten/Bereiche.psv), `python3 -B native/Tools/arbeitsplan.py <Nummer> --json` listet sie je Thema.
 
-Fachbefehle validieren und buchen Änderungen am gemeinsamen Spielzustand. Oberfläche, Vorschau und optionale Modellvorschläge nutzen diese Befehle. Die [Browser-Vorschau](vorschau) hat einen getrennten Speicher.
+Fachbefehle validieren und buchen Änderungen am gemeinsamen Spielzustand. Die Oberfläche, die Vorschauen im Spiel und die optionalen Modellvorschläge nutzen dieselben Fachregeln.
 
 ## Wie bleiben Preis und Bestand konsistent?
 

@@ -586,16 +586,15 @@ native/Tools/Methoden/Program.cs	Prüfwerkzeug	BP-115	5	–
 native/Tools/Methoden/Structure.cs	Prüfwerkzeug	BP-115	5	–
 native/Tools/Methoden/Zeilen.cs	Prüfwerkzeug	BP-115	14	–
 native/Tools/Probe.props	Prüfwerkzeug	BP-115	0	–
+native/Tools/Quellblick/package-lock.json	Prüfwerkzeug	BP-115	0	–
+native/Tools/Quellblick/package.json	Prüfwerkzeug	BP-115	0	–
+native/Tools/Quellblick/quellblick.mjs	Prüfwerkzeug	BP-115	0	–
 native/Tools/Teichlabor/Program.cs	Labor	BP-117	4	–
 native/Tools/Wegprobe/Program.cs	Wegprobe	BP-137 BP-117	3	–
 native/Tools/bildvergleich.py	Prüfwerkzeug	BP-117 BP-119 BP-120	0	–
 native/Tools/quellblick.html.in	Prüfwerkzeug	BP-115	0	–
 native/Tools/quellblick.py	Prüfwerkzeug	BP-115	0	–
 native/Tools/zeilenhilfe.py	Prüfwerkzeug	BP-115	0	–
-vorschau/app/Program.cs	Vorschau	BP-065	14	–
-vorschau/browser/quellblick.mjs	Prüfwerkzeug	BP-115	0	–
-vorschau/export/PreviewModel.cs	Vorschau	BP-065	5	–
-vorschau/export/WebText.cs	Vorschau	BP-065	2	–
 native/Checks/Bloom.Checks.csproj	Projekt	–	–	native/Core/Bloom.Core.csproj
 native/Core/Bloom.Core.csproj	Projekt	–	–	–
 native/Tal/BloomAndProsper.csproj	Projekt	–	–	native/TalCore/Tal.Core.csproj

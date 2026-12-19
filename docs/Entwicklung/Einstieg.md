@@ -63,21 +63,11 @@ Die unten einzeln aufgeführten Modelle unter `native/Tal/Haven/` haben jeweils 
 | [`native/Tools/Lieferprobe`](../../native/Tools/Lieferprobe) | Misst, wie schnell die Lieferplanung unterschiedlich große Warenmengen verarbeitet. Die Probe nutzt dafür die reguläre Planungslogik ohne Grafik. |
 | [`native/Tools/Methoden`](../../native/Tools/Methoden) | Analysiert den C#-Code mit Roslyn. Erfasst Methoden, Struktur und Codezeilen und unterstützt den Vergleich verschobener oder geänderter Funktionen. |
 | [`native/Tools/Methoden/Referenzen`](../../native/Tools/Methoden/Referenzen) | Vergleichstabellen für bekannte Änderungen an Methoden, Datentypen und Prüfungen. Sie helfen, Umbenennungen und Verschiebungen von echten Funktionsverlusten zu unterscheiden. |
+| [`native/Tools/Quellblick`](../../native/Tools/Quellblick) | Prüft die lokale Leseansicht des Quellcodes in Chromium in drei Fenstergrößen. Die npm-Sperrdatei hält die Versionen der Testwerkzeuge fest. |
 | [`native/Tools/Teichlabor`](../../native/Tools/Teichlabor) | Vergleicht Fischteiche mit verschiedenen Aufteilungen und Schilf bei gleichen Ausgangsbedingungen, Wetter und Investitionsmitteln. |
 | [`native/Tools/Wegprobe`](../../native/Tools/Wegprobe) | Prüft die Wegfindung mit festgelegten Höfen und Referenzstrecken. Vergleichstabellen machen geänderte Wege nachvollziehbar. |
 | [`tests`](../../tests) | Gemeinsame Testdaten für die Kompatibilität der Grundsimulation. Der ausführbare Prüfcode liegt in native/Checks. |
 | [`tests/fixtures`](../../tests/fixtures) | Drei ältere Referenzstände als JSON oder .bloom. Bloom.Checks kopiert sie zur Ausführung in sein Ausgabeverzeichnis. |
-
-### Browser und Vorschau
-
-| Ordner | Aufgabe |
-| --- | --- |
-| [`vorschau`](../../vorschau) | Die im Browser spielbare Vorschau. build.py bereitet dafür eine eigene Kopie der benötigten Quellen vor, baut WebAssembly und führt die Webtests aus. |
-| [`vorschau/app`](../../vorschau/app) | C#-Anbindung für den Browser. Program.cs stellt der Weboberfläche ausgewählte Funktionen des gemeinsamen Hofkerns über WebAssembly bereit. |
-| [`vorschau/browser`](../../vorschau/browser) | Prüft Vorschau und Quellblick im Browser. Die Paketdateien legen die dafür benötigten JavaScript-Abhängigkeiten fest. |
-| [`vorschau/export`](../../vorschau/export) | Hilfen für den Export von 3D-Modellen und die Textverarbeitung in der Browserfassung. |
-| [`vorschau/tests`](../../vorschau/tests) | Automatisierte JavaScript-Tests für Bedienfolgen und das Zusammenspiel von Weboberfläche und Spielkern. |
-| [`vorschau/web`](../../vorschau/web) | Sichtbare Browseroberfläche mit HTML, CSS, Schriften und JavaScript. scene.js zeichnet die Szene, live.js verbindet sie mit den Spielaktionen. |
 
 ### Konzepte und Register
 
@@ -117,7 +107,7 @@ Die unten einzeln aufgeführten Modelle unter `native/Tal/Haven/` haben jeweils 
 | Ordner | Aufgabe |
 | --- | --- |
 | [`.github`](../../.github) | Projektkonfiguration für GitHub. Die ausführbaren Automatisierungen stehen unter workflows. |
-| [`.github/workflows`](../../.github/workflows) | GitHub Actions. pruefung.yml prüft Änderungen unter Linux, Windows und im Browser. windows-paket.yml automatisiert den Windows-Paketbau. |
+| [`.github/workflows`](../../.github/workflows) | GitHub Actions. pruefung.yml prüft das Spiel unter Linux und Windows sowie den Quellblick in Chromium. windows-paket.yml automatisiert den Windows-Paketbau. |
 | [`Historie`](../../Historie) | Git-Archiv, Zuordnung der ursprünglichen Quellstände und Anleitung zur Wiederherstellung. Diese Dateien halten den Anschluss an die frühere Projektgeschichte nachvollziehbar. |
 | [`Historie/Dokumentation`](../../Historie/Dokumentation) | Wegweiser zu festgehaltenen Anleitungen und früheren Spielprojekten, die für gezielte Vergleiche gebraucht werden. |
 
@@ -167,7 +157,7 @@ Mit `/` gelangst du zur Dateisuche. Kombiniere dort etwa `BP-115 quellblick`. F�
 
 | Bereich | Verbindliche Quelle | Weiterverarbeitung |
 | --- | --- | --- |
-| Spielregeln und Hof | [Core](../../native/Core) und [TalCore](../../native/TalCore) | Der [Godot-Client](../../native/Tal) und die [Vorschau](../../vorschau) nutzen die gemeinsamen Regeln. Preise und Mengen nur an der zuständigen Stelle buchen. |
+| Spielregeln und Hof | [Core](../../native/Core) und [TalCore](../../native/TalCore) | Der [Godot-Client](../../native/Tal) und die automatischen Tests nutzen die gemeinsamen Regeln. Preise und Mengen nur an der zuständigen Stelle buchen. |
 | Katalog | [Inhaltsdaten](../../native/TalCore/Inhalte) und [Fachrahmen](../BloomContent/Fachrahmen.psv) | [Anleitung zur Erzeugung](Kataloge.md) und `python3 -B native/Tools/inhalte.py check` |
 | Funktionen und Zuständigkeiten | [Anforderungen](../Hofgarten/Anforderungen.psv), [Teilfunktionen](../Hofgarten/Funktionen.psv), [Bereiche](../Hofgarten/Bereiche.psv) | [Register erzeugen und prüfen](../../TESTING.md#register-pflegen) |
 | Prüfprojekte | [Probe.props](../../native/Tools/Probe.props) teilt Ausgabeart und TalCore-Verweis zwischen sechs Programmen. | Für neue Verweise auch den [Arbeitsplan](../../native/Tools/arbeitsplan.py) und die [Qualitätsprüfung](../../native/Tools/qualitaet.py) laufen lassen. |

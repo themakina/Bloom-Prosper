@@ -1,97 +1,97 @@
 Befund	Quelldatei alt	Symbol alt	Quelldatei neu	Symbol neu	Zeile	Umbenennungskandidat	BP	Prüfauftrag
 geändert	native/Checks/Metrics.cs	Metrics.Measure(Action,int)	native/Checks/Metrics.cs	Metrics.Measure(Action,int)	5	–	BP-112	Fachvergleich offen
-2D-Archiv	native/Client/Almanac.cs	Garden.BookPage()	–	–	7	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Almanac.cs
-2D-Archiv	native/Client/Almanac.cs	Garden.Inspector()	–	–	42	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Almanac.cs
-2D-Archiv	native/Client/Almanac.cs	Garden.QueuePage()	–	–	73	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Almanac.cs
-2D-Archiv	native/Client/Almanac.cs	Garden.News()	–	–	84	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Almanac.cs
-2D-Archiv	native/Client/Almanac.cs	Garden.ReportPage()	–	–	116	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Almanac.cs
-2D-Archiv	native/Client/Almanac.cs	Garden.SavePage()	–	–	146	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Almanac.cs
-2D-Archiv	native/Client/Almanac.cs	Garden.Options()	–	–	166	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Almanac.cs
-2D-Archiv	native/Client/Almanac.cs	Garden.Options().Toggle(string,bool,Action)	–	–	170	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Almanac.cs
-2D-Archiv	native/Client/Almanac.cs	Garden.Help()	–	–	205	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Almanac.cs
-2D-Archiv	native/Client/Garden.cs	Garden.Book	–	–	9	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.S	–	–	11	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.inTest	–	–	39	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden._Ready()	–	–	40	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.Tone(double,double)	–	–	71	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.Tone(double,double).Note(double,double)	–	–	75	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.Sound(bool)	–	–	80	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.Attach(Farm ?)	–	–	84	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.Save(bool)	–	–	90	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.StopAudio()	–	–	95	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden._ExitTree()	–	–	99	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden._Notification(int)	–	–	100	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.Toast(string,float)	–	–	108	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.Feedback(Result)	–	–	109	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.Open(string,int)	–	–	113	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.Rename()	–	–	123	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.ConfirmName()	–	–	129	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.Import(int)	–	–	133	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.Select(int,Farm ?)	–	–	149	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.Export()	–	–	156	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.Finish()	–	–	160	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden._PhysicsProcess(double)	–	–	165	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden._PhysicsProcess(double).KeyAxis(Key,Key)	–	–	167	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden._Process(double)	–	–	181	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.V(P)	–	–	190	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.At(Vector2)	–	–	191	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.Screen(P)	–	–	192	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.World(Vector2)	–	–	193	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.ClampPan()	–	–	194	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.Zoom(float,Vector2)	–	–	195	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.Choose(string)	–	–	199	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.Reset()	–	–	204	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.MapInfo(Tile)	–	–	209	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.Undo()	–	–	210	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.TogglePause()	–	–	214	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.Speed()	–	–	215	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.Hotkey(InputEventKey)	–	–	216	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.WindowMode()	–	–	262	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.Hit(P)	–	–	265	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.Delta(P)	–	–	266	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.Preview(P)	–	–	270	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.AsTile(Job)	–	–	280	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.BuildPlan()	–	–	281	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.Begin(P)	–	–	291	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden.End(P)	–	–	312	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Garden.cs	Garden._UnhandledInput(InputEvent)	–	–	330	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
-2D-Archiv	native/Client/Menus.cs	Garden.Card(float,float,bool)	–	–	7	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Menus.cs
-2D-Archiv	native/Client/Menus.cs	Garden.Nav(string [  ],Action < int > ?,int ?)	–	–	8	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Menus.cs
-2D-Archiv	native/Client/Menus.cs	Garden.Pager(int,int,string)	–	–	16	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Menus.cs
-2D-Archiv	native/Client/Menus.cs	Garden.DrawMenu()	–	–	22	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Menus.cs
-2D-Archiv	native/Client/Menus.cs	Garden.Catalogue()	–	–	57	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Menus.cs
-2D-Archiv	native/Client/Menus.cs	Garden.Market()	–	–	82	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Menus.cs
-2D-Archiv	native/Client/Menus.cs	Garden.Market().Pt(int)	–	–	117	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Menus.cs
-2D-Archiv	native/Client/Menus.cs	Garden.Market().Send(int)	–	–	137	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Menus.cs
-2D-Archiv	native/Client/Menus.cs	Garden.Icon(string)	–	–	142	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Menus.cs
-2D-Archiv	native/Client/Menus.cs	Garden.Kitchen()	–	–	143	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Menus.cs
-2D-Archiv	native/Client/Menus.cs	Garden.Coop()	–	–	175	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Menus.cs
-2D-Archiv	native/Client/Menus.cs	Garden.Quests()	–	–	185	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Menus.cs
-2D-Archiv	native/Client/Music.cs	Garden.PlayMusic()	–	–	6	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Music.cs
-2D-Archiv	native/Client/Music.cs	Garden.Theme(int)	–	–	17	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Music.cs
-2D-Archiv	native/Client/Music.cs	Garden.Theme(int).Tone(double,double,double)	–	–	29	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Music.cs
-2D-Archiv	native/Client/Smoke.cs	Garden.Shot(string)	–	–	9	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Smoke.cs
-2D-Archiv	native/Client/Smoke.cs	Garden.RunTest()	–	–	18	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Smoke.cs
-2D-Archiv	native/Client/Smoke.cs	Garden.RunTest().Require(bool,string)	–	–	22	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Smoke.cs
-2D-Archiv	native/Client/Smoke.cs	Garden.RunTest().Click(float,float)	–	–	23	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Smoke.cs
-2D-Archiv	native/Client/Smoke.cs	Garden.RunTest().TapBy(string)	–	–	26	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Smoke.cs
-2D-Archiv	native/Client/Smoke.cs	Garden.RunTest().KeyPress(Key)	–	–	31	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/Smoke.cs
-2D-Archiv	native/Client/View.cs	Garden.Box(float,float,float,float,Color,int,Color ?,int)	–	–	12	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
-2D-Archiv	native/Client/View.cs	Garden.Text(float,float,float,string,int,Color ?,bool,bool)	–	–	20	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
-2D-Archiv	native/Client/View.cs	Garden.Pic(string,float,float,float,float,bool,Color ?)	–	–	25	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
-2D-Archiv	native/Client/View.cs	Garden.Tap(float,float,float,float,string,Action,string,bool,int,string ?)	–	–	29	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
-2D-Archiv	native/Client/View.cs	Garden.Shadow(float,float,float,float)	–	–	40	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
-2D-Archiv	native/Client/View.cs	Garden.WorldTransform()	–	–	44	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
-2D-Archiv	native/Client/View.cs	Garden.Ground(Tile)	–	–	45	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
-2D-Archiv	native/Client/View.cs	Garden.Sprite(Tile)	–	–	54	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
-2D-Archiv	native/Client/View.cs	Garden.Farmer()	–	–	95	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
-2D-Archiv	native/Client/View.cs	Garden.Patch(P,bool,bool)	–	–	102	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
-2D-Archiv	native/Client/View.cs	Garden.DrawFarm()	–	–	108	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
-2D-Archiv	native/Client/View.cs	Garden.Hud()	–	–	183	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
-2D-Archiv	native/Client/View.cs	Garden.Hud().Bar(string [  ],Action < int >,Func < int , bool >)	–	–	221	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
-2D-Archiv	native/Client/View.cs	Garden.Hint(string,float)	–	–	254	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
-2D-Archiv	native/Client/View.cs	Garden.Capture()	–	–	259	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
-2D-Archiv	native/Client/View.cs	Garden._Draw()	–	–	267	–	BP-008	BP-008 · 2D-Fassung im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
+2D-Archiv	native/Client/Almanac.cs	Garden.BookPage()	–	–	7	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Almanac.cs
+2D-Archiv	native/Client/Almanac.cs	Garden.Inspector()	–	–	42	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Almanac.cs
+2D-Archiv	native/Client/Almanac.cs	Garden.QueuePage()	–	–	73	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Almanac.cs
+2D-Archiv	native/Client/Almanac.cs	Garden.News()	–	–	84	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Almanac.cs
+2D-Archiv	native/Client/Almanac.cs	Garden.ReportPage()	–	–	116	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Almanac.cs
+2D-Archiv	native/Client/Almanac.cs	Garden.SavePage()	–	–	146	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Almanac.cs
+2D-Archiv	native/Client/Almanac.cs	Garden.Options()	–	–	166	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Almanac.cs
+2D-Archiv	native/Client/Almanac.cs	Garden.Options().Toggle(string,bool,Action)	–	–	170	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Almanac.cs
+2D-Archiv	native/Client/Almanac.cs	Garden.Help()	–	–	205	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Almanac.cs
+2D-Archiv	native/Client/Garden.cs	Garden.Book	–	–	9	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.S	–	–	11	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.inTest	–	–	39	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden._Ready()	–	–	40	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.Tone(double,double)	–	–	71	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.Tone(double,double).Note(double,double)	–	–	75	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.Sound(bool)	–	–	80	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.Attach(Farm ?)	–	–	84	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.Save(bool)	–	–	90	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.StopAudio()	–	–	95	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden._ExitTree()	–	–	99	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden._Notification(int)	–	–	100	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.Toast(string,float)	–	–	108	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.Feedback(Result)	–	–	109	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.Open(string,int)	–	–	113	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.Rename()	–	–	123	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.ConfirmName()	–	–	129	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.Import(int)	–	–	133	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.Select(int,Farm ?)	–	–	149	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.Export()	–	–	156	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.Finish()	–	–	160	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden._PhysicsProcess(double)	–	–	165	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden._PhysicsProcess(double).KeyAxis(Key,Key)	–	–	167	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden._Process(double)	–	–	181	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.V(P)	–	–	190	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.At(Vector2)	–	–	191	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.Screen(P)	–	–	192	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.World(Vector2)	–	–	193	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.ClampPan()	–	–	194	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.Zoom(float,Vector2)	–	–	195	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.Choose(string)	–	–	199	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.Reset()	–	–	204	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.MapInfo(Tile)	–	–	209	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.Undo()	–	–	210	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.TogglePause()	–	–	214	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.Speed()	–	–	215	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.Hotkey(InputEventKey)	–	–	216	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.WindowMode()	–	–	262	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.Hit(P)	–	–	265	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.Delta(P)	–	–	266	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.Preview(P)	–	–	270	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.AsTile(Job)	–	–	280	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.BuildPlan()	–	–	281	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.Begin(P)	–	–	291	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden.End(P)	–	–	312	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Garden.cs	Garden._UnhandledInput(InputEvent)	–	–	330	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Garden.cs
+2D-Archiv	native/Client/Menus.cs	Garden.Card(float,float,bool)	–	–	7	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Menus.cs
+2D-Archiv	native/Client/Menus.cs	Garden.Nav(string [  ],Action < int > ?,int ?)	–	–	8	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Menus.cs
+2D-Archiv	native/Client/Menus.cs	Garden.Pager(int,int,string)	–	–	16	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Menus.cs
+2D-Archiv	native/Client/Menus.cs	Garden.DrawMenu()	–	–	22	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Menus.cs
+2D-Archiv	native/Client/Menus.cs	Garden.Catalogue()	–	–	57	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Menus.cs
+2D-Archiv	native/Client/Menus.cs	Garden.Market()	–	–	82	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Menus.cs
+2D-Archiv	native/Client/Menus.cs	Garden.Market().Pt(int)	–	–	117	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Menus.cs
+2D-Archiv	native/Client/Menus.cs	Garden.Market().Send(int)	–	–	137	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Menus.cs
+2D-Archiv	native/Client/Menus.cs	Garden.Icon(string)	–	–	142	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Menus.cs
+2D-Archiv	native/Client/Menus.cs	Garden.Kitchen()	–	–	143	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Menus.cs
+2D-Archiv	native/Client/Menus.cs	Garden.Coop()	–	–	175	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Menus.cs
+2D-Archiv	native/Client/Menus.cs	Garden.Quests()	–	–	185	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Menus.cs
+2D-Archiv	native/Client/Music.cs	Garden.PlayMusic()	–	–	6	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Music.cs
+2D-Archiv	native/Client/Music.cs	Garden.Theme(int)	–	–	17	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Music.cs
+2D-Archiv	native/Client/Music.cs	Garden.Theme(int).Tone(double,double,double)	–	–	29	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Music.cs
+2D-Archiv	native/Client/Smoke.cs	Garden.Shot(string)	–	–	9	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Smoke.cs
+2D-Archiv	native/Client/Smoke.cs	Garden.RunTest()	–	–	18	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Smoke.cs
+2D-Archiv	native/Client/Smoke.cs	Garden.RunTest().Require(bool,string)	–	–	22	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Smoke.cs
+2D-Archiv	native/Client/Smoke.cs	Garden.RunTest().Click(float,float)	–	–	23	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Smoke.cs
+2D-Archiv	native/Client/Smoke.cs	Garden.RunTest().TapBy(string)	–	–	26	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Smoke.cs
+2D-Archiv	native/Client/Smoke.cs	Garden.RunTest().KeyPress(Key)	–	–	31	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/Smoke.cs
+2D-Archiv	native/Client/View.cs	Garden.Box(float,float,float,float,Color,int,Color ?,int)	–	–	12	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
+2D-Archiv	native/Client/View.cs	Garden.Text(float,float,float,string,int,Color ?,bool,bool)	–	–	20	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
+2D-Archiv	native/Client/View.cs	Garden.Pic(string,float,float,float,float,bool,Color ?)	–	–	25	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
+2D-Archiv	native/Client/View.cs	Garden.Tap(float,float,float,float,string,Action,string,bool,int,string ?)	–	–	29	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
+2D-Archiv	native/Client/View.cs	Garden.Shadow(float,float,float,float)	–	–	40	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
+2D-Archiv	native/Client/View.cs	Garden.WorldTransform()	–	–	44	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
+2D-Archiv	native/Client/View.cs	Garden.Ground(Tile)	–	–	45	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
+2D-Archiv	native/Client/View.cs	Garden.Sprite(Tile)	–	–	54	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
+2D-Archiv	native/Client/View.cs	Garden.Farmer()	–	–	95	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
+2D-Archiv	native/Client/View.cs	Garden.Patch(P,bool,bool)	–	–	102	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
+2D-Archiv	native/Client/View.cs	Garden.DrawFarm()	–	–	108	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
+2D-Archiv	native/Client/View.cs	Garden.Hud()	–	–	183	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
+2D-Archiv	native/Client/View.cs	Garden.Hud().Bar(string [  ],Action < int >,Func < int , bool >)	–	–	221	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
+2D-Archiv	native/Client/View.cs	Garden.Hint(string,float)	–	–	254	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
+2D-Archiv	native/Client/View.cs	Garden.Capture()	–	–	259	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
+2D-Archiv	native/Client/View.cs	Garden._Draw()	–	–	267	–	BP-008	BP-008 · 2D-Archiv im Git-Stand 85a8ffdbf5a8 · native/Client/View.cs
 neu	–	–	native/Core/Cultivation.cs	Bloom.Job.Carry.get	4	–	BP-032 BP-040 BP-030 BP-031 BP-034	Fachvergleich offen
 neu	–	–	native/Core/Cultivation.cs	Bloom.Job.Carry.init	4	–	BP-032 BP-040 BP-030 BP-031 BP-034	Fachvergleich offen
 neu	–	–	native/Core/Cultivation.cs	Bloom.Game.RaisedBed.get	13	–	BP-032 BP-040 BP-030 BP-031 BP-034	Fachvergleich offen
@@ -5148,6 +5148,27 @@ neu	–	–	native/Tools/Methoden/Zeilen.cs	Zeilen.Pruefe()	278	–	BP-115	Fachv
 neu	–	–	native/Tools/Methoden/Zeilen.cs	Zeilen.Schreibe()	295	–	BP-115	Fachvergleich offen
 geändert	native/Tools/Wegprobe/Program.cs	<Main>$	native/Tools/Wegprobe/Program.cs	<Main>$	6	–	BP-137 BP-117	Fachvergleich offen
 geändert	native/Tools/Wegprobe/Program.cs	ReadReference(string)	native/Tools/Wegprobe/Program.cs	ReadReference(string)	15	–	BP-137 BP-117	Fachvergleich offen
+Vorschau-Archiv	vorschau/app/Program.cs	Preview.Moving	–	–	11	HallTests.VillageDays().Moving()	BP-065	BP-065 · Vorschau-Archiv im Git-Stand 85a8ffdbf5a8 · vorschau/app/Program.cs
+Vorschau-Archiv	vorschau/app/Program.cs	Preview.Json<T>(T)	–	–	13	–	BP-065	BP-065 · Vorschau-Archiv im Git-Stand 85a8ffdbf5a8 · vorschau/app/Program.cs
+Vorschau-Archiv	vorschau/app/Program.cs	Preview.Pt(Cell)	–	–	14	–	BP-065	BP-065 · Vorschau-Archiv im Git-Stand 85a8ffdbf5a8 · vorschau/app/Program.cs
+Vorschau-Archiv	vorschau/app/Program.cs	Preview.Bed	–	–	15	–	BP-065	BP-065 · Vorschau-Archiv im Git-Stand 85a8ffdbf5a8 · vorschau/app/Program.cs
+Vorschau-Archiv	vorschau/app/Program.cs	Preview.Main()	–	–	16	–	BP-065	BP-065 · Vorschau-Archiv im Git-Stand 85a8ffdbf5a8 · vorschau/app/Program.cs
+Vorschau-Archiv	vorschau/app/Program.cs	Preview.Begin()	–	–	17	–	BP-065	BP-065 · Vorschau-Archiv im Git-Stand 85a8ffdbf5a8 · vorschau/app/Program.cs
+Vorschau-Archiv	vorschau/app/Program.cs	Preview.Load()	–	–	24	–	BP-065	BP-065 · Vorschau-Archiv im Git-Stand 85a8ffdbf5a8 · vorschau/app/Program.cs
+Vorschau-Archiv	vorschau/app/Program.cs	Preview.Tick(double)	–	–	36	–	BP-065	BP-065 · Vorschau-Archiv im Git-Stand 85a8ffdbf5a8 · vorschau/app/Program.cs
+Vorschau-Archiv	vorschau/app/Program.cs	Preview.State()	–	–	45	–	BP-065	BP-065 · Vorschau-Archiv im Git-Stand 85a8ffdbf5a8 · vorschau/app/Program.cs
+Vorschau-Archiv	vorschau/app/Program.cs	Preview.Info(string,int)	–	–	63	–	BP-065	BP-065 · Vorschau-Archiv im Git-Stand 85a8ffdbf5a8 · vorschau/app/Program.cs
+Vorschau-Archiv	vorschau/app/Program.cs	Preview.Do(string,string,int,int)	–	–	69	–	BP-065	BP-065 · Vorschau-Archiv im Git-Stand 85a8ffdbf5a8 · vorschau/app/Program.cs
+Vorschau-Archiv	vorschau/app/Program.cs	Preview.Do(string,string,int,int).Run()	–	–	70	–	BP-065	BP-065 · Vorschau-Archiv im Git-Stand 85a8ffdbf5a8 · vorschau/app/Program.cs
+Vorschau-Archiv	vorschau/app/Program.cs	Preview.Save()	–	–	100	–	BP-065	BP-065 · Vorschau-Archiv im Git-Stand 85a8ffdbf5a8 · vorschau/app/Program.cs
+Vorschau-Archiv	vorschau/app/Program.cs	Preview.Resume(string)	–	–	101	–	BP-065	BP-065 · Vorschau-Archiv im Git-Stand 85a8ffdbf5a8 · vorschau/app/Program.cs
+Vorschau-Archiv	vorschau/export/PreviewModel.cs	Tal.PreviewModel.Pose(Transform3D)	–	–	12	–	BP-065	BP-065 · Vorschau-Archiv im Git-Stand 85a8ffdbf5a8 · vorschau/export/PreviewModel.cs
+Vorschau-Archiv	vorschau/export/PreviewModel.cs	Tal.PreviewModel.Byte(float)	–	–	16	–	BP-065	BP-065 · Vorschau-Archiv im Git-Stand 85a8ffdbf5a8 · vorschau/export/PreviewModel.cs
+Vorschau-Archiv	vorschau/export/PreviewModel.cs	Tal.PreviewModel.Save(string,Mesh)	–	–	17	–	BP-065	BP-065 · Vorschau-Archiv im Git-Stand 85a8ffdbf5a8 · vorschau/export/PreviewModel.cs
+Vorschau-Archiv	vorschau/export/PreviewModel.cs	Tal.PreviewModel.Pieces(Node)	–	–	45	–	BP-065	BP-065 · Vorschau-Archiv im Git-Stand 85a8ffdbf5a8 · vorschau/export/PreviewModel.cs
+Vorschau-Archiv	vorschau/export/PreviewModel.cs	Tal.PreviewModel._Ready()	–	–	49	–	BP-065	BP-065 · Vorschau-Archiv im Git-Stand 85a8ffdbf5a8 · vorschau/export/PreviewModel.cs
+Vorschau-Archiv	vorschau/export/WebText.cs	Tal.WebText.Nfkc(string)	–	–	5	–	BP-065	BP-065 · Vorschau-Archiv im Git-Stand 85a8ffdbf5a8 · vorschau/export/WebText.cs
+Vorschau-Archiv	vorschau/export/WebText.cs	Tal.WebText.Native(string)	–	–	6	–	BP-065	BP-065 · Vorschau-Archiv im Git-Stand 85a8ffdbf5a8 · vorschau/export/WebText.cs
 Überarbeitet	native/Tal/Access.cs	Tal.Hud.QuickBar()	native/Tal/Navigation.cs	Tal.Hud.SecondaryNavigation()	73	–	BP-105 BP-106 BP-130 BP-134	Mehr und die Werkzeugleiste öffnen den Rundpinsel. Der Rechteckmodus bleibt wählbar. Karte trennt Ebenen und Ansicht, behält die acht Ziele und führt den Tastaturfokus zur gewählten Liste.
 Überarbeitet	native/Tal/ArtChecks.cs	Tal.Crops.CheckSockets(string,int,int)	native/Tal/ArtChecks.cs	Tal.Crops.CheckSockets(string,int,int,bool)	697	–	BP-101 BP-035 BP-032 BP-006 BP-030 BP-015 BP-034 BP-046 BP-031 BP-042	Die Ansatzprüfung berücksichtigt die zusätzliche Wuchsform unter Glas einschließlich der zugehörigen Teilnetze.
 Überarbeitet	native/Tal/ArtChecks.cs	Tal.Crops.Geometry.CheckSockets(string,int)	native/Tal/ArtChecks.cs	Tal.Crops.Geometry.CheckSockets(string,int,bool)	724	–	BP-101 BP-035 BP-032 BP-006 BP-030 BP-015 BP-034 BP-046 BP-031 BP-042	Die Ansatzprüfung berücksichtigt die zusätzliche Wuchsform unter Glas einschließlich der zugehörigen Teilnetze.
