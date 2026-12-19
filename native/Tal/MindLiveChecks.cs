@@ -8,7 +8,7 @@ public partial class Hud  // ↳ Stellt für die Spielprobe nur technische Merkm
     internal (string Action,int Count,ReplyKind Kind,long Elapsed,string Pick)? GardenResult;  // ↳ Enthält weder Freitext noch Spielstand oder Modellantwort
     internal int GardenFinished {get;private set;}  // ↳ Erlaubt die Gegenprobe auf genau einen Abschluss pro Fensteranfrage
     void FinishGarden(BloomTicket ticket,ReplyKind kind,long now,string pick=""){  // ↳ Erfasst nur den für die Oberfläche endgültigen Ausgang
-        GardenResult=(ticket.Spec.Id,ticket.State.Options.Count,kind,now-opinionDeadline+DeviceBenchmark.DeadlineMs,pick);  // ↳ Misst vom Setzen der Frist bis zur Abholung oder Rücknahme
+        GardenResult=(ticket.Spec.Id,ticket.State.Options.Count,kind,now-opinionStarted,pick);  // ↳ Misst die Abholzeit unabhängig von der eingestellten Grenze
         GardenFinished++;  // ↳ Zählt die Abmeldung des Dienstes nach einem Zeitlimit nicht erneut
     }  // ↳ Ende der Probe ohne Änderung des Spielstands
 }  // ↳ Ende der Testangaben
@@ -38,7 +38,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             var result=Ui.GardenResult??throw new InvalidOperationException("Keine Gartenanfrage · "+action);  // ↳ Verhindert einen Erfolg ohne tatsächlichen Beratungsversuch
             Must(Ui.GardenFinished==finished+1&&result.Action==action&&result.Count>1&&Ui.HasAction(manual)&&!V.Busy&&before.SequenceEqual(ValleyStore.Encode(V)),  // ↳ Verlangt genau einen Abschluss, manuelle Wahl und unveränderte Hofdaten
                 "Manuelle Hilfe ohne Buchung · "+action);  // ↳ Benennt den betroffenen Weg
-            Must((result.Elapsed<DeviceBenchmark.DeadlineMs||result.Kind==ReplyKind.TimedOut)&&  // ↳ Nach Fristende darf keine Antwort mehr angenommen werden
+            Must((result.Elapsed<DeviceBenchmark.GardenLimit(Ui.Endpoint)||result.Kind==ReplyKind.TimedOut)&&  // ↳ Nach der gespeicherten Frist darf keine Auswahl mehr übernommen werden
                 (result.Kind is ReplyKind.Local or ReplyKind.Cached)==(result.Pick!=""),"Nur rechtzeitige geprüfte Auswahl · "+action);  // ↳ Trennt bestätigte Vorschläge von allen Rückfällen
             GD.Print($"GARTENMODELL · {action} · {result.Count} Optionen · {result.Kind} · Abholung {result.Elapsed} ms · Auswahl {(result.Pick==""?"keine":result.Pick)} · keine Buchung");  // ↳ Protokolliert nur technische Kennungen und Zeiten
         }  // ↳ Ende einer Messung
@@ -89,10 +89,12 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende von Bedingung profile<0
         Ui.Widget<SpinBox>("model.port.number").Value=port;yield return 0;  // ↳ Setzt Ui.Widget<SpinBox>("model.port… auf port
         Ui.Widget<CheckButton>("model.enabled").ButtonPressed=true;yield return 0;  // ↳ Setzt Ui.Widget<CheckButton>("model… auf true
-        Must(!Ui.Endpoint.Enabled,"Ohne Speichern bleibt das Modell aus");  // ↳ Prüft „Ohne Speichern bleibt das Modell aus“
+        bool longer=OS.GetCmdlineUserArgs().Contains("--tal-gartenmodell")&&OS.GetCmdlineUserArgs().Contains("--tal-gartenlang");  // ↳ Erlaubt einen getrennten Vergleich nur mit ausdrücklicher Wahl für den Gartenlauf
+        if(longer){Choose("model.garden",1);yield return 0;}  // ↳ Setzt die längere Frist über das sichtbare Feld im isolierten Prüfprofil
+        Must(!Ui.Endpoint.Enabled&&!Ui.Endpoint.LongerGardenAdvice,"Ohne Speichern bleiben Modell und Frist unverändert");  // ↳ Schützt Standard und Freigabe bis zur Bestätigung
         Hit("Geräteprofil speichern");yield return 0;  // ↳ Löst „Geräteprofil speichern“ im Test aus
         string file=System.IO.Path.Combine(QaDir,"KI.json");  // ↳ Initialisiert file mit System.IO.Path.Combine(QaDir,"KI.json")
-        Must(Ui.Endpoint is {Enabled:true,Seconds:60} saved&&saved.Port==port&&saved.Name==name&&System.IO.File.Exists(file),"Geräteprofil gespeichert");  // ↳ Prüft „Geräteprofil gespeichert“
+        Must(Ui.Endpoint is {Enabled:true,Seconds:60} saved&&saved.LongerGardenAdvice==longer&&saved.Port==port&&saved.Name==name&&System.IO.File.Exists(file),"Geräteprofil gespeichert");  // ↳ Prüft Frist und Dienst unabhängig voneinander
         // What the load guard of the game measures on this machine while the model is loaded.
         yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
         string gate=Ui.GateText;  // ↳ Initialisiert gate mit Ui.GateText
@@ -117,7 +119,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Ui.Widget<CheckButton>("model.enabled").ButtonPressed=false;yield return 0;  // ↳ Widerruft die Modellfreigabe im Testprofil
             Hit("Geräteprofil speichern");yield return 0;  // ↳ Sichert den Widerruf auf diesem Prüfgerät
             Must(!Ui.Endpoint.Enabled&&System.IO.File.ReadAllText(file).Contains("\"Enabled\":false",StringComparison.Ordinal),"Gartenprofil zurückgenommen");  // ↳ Prüft auch das gespeicherte Profil
-            GD.Print($"OK GARTENFENSTER · {name} · drei Beratungen mit {DeviceBenchmark.DeadlineMs} ms Frist · manuell bedienbar · Freigabe zurückgenommen");  // ↳ Bestätigt die Bedienung unabhängig von der Anzahl rechtzeitiger Modellantworten
+            GD.Print($"OK GARTENFENSTER · {name} · drei Beratungen mit {DeviceBenchmark.GardenLimit(Ui.Endpoint)} ms Frist · manuell bedienbar · Freigabe zurückgenommen");  // ↳ Belegt die tatsächlich verwendete Frist im getrennten Prüflauf
             yield break;  // ↳ Mischt keine weiteren Modellaufträge in die Gartenmessung
         }  // ↳ Ende des gesonderten Prüflaufs
         Hit("Bereiche");yield return 0;  // ↳ Löst „Bereiche“ im Test aus
