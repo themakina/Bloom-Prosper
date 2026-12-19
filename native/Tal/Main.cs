@@ -472,6 +472,9 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             if(V.At(end) is {} site){Open("info");Selected=site.Id;return;}  // ↳ Führt den Zweig aus, wenn V.At(end) is {} site
             Open("");Act(V.Order("walk",end));return;  // ↳ Ruft Open mit "" auf
         }  // ↳ Ende von Bedingung Tool=="look"
+        if(Tool=="feed"&&start==end&&V.At(end) is {Grows:true,Owner:0} feedBed&&V.F.Find(feedBed.Id) is {Crop.Length:>0}){  // ↳ Ein Klick auf eine Kultur verwendet denselben Auftrag wie der Rechtsklick.
+            DoAt(feedBed,"feed");return;  // ↳ Die Flächenplanung bleibt für das Ziehen über mehrere Felder erhalten.
+        }  // ↳ Der Einzelauftrag ist vollständig geprüft.
         if(Tool=="water"&&IrrigationLitres is decimal dose){  // ↳ Führt den Zweig aus, wenn Tool=="water"&&IrrigationLitres is…
             if(Ui.InvalidAmount("water.litres")){Act(Result.No("Bitte die Gießmenge korrigieren."));return;}  // ↳ Führt den Zweig aus, wenn Ui.InvalidAmount("water.litres")
             Act(V.Irrigate(start,end,dose));return;  // ↳ Ruft Act auf

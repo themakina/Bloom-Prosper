@@ -48,17 +48,24 @@ public partial class Main  // ↳ Definiert die Klasse Main
 
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
-    readonly Dictionary<int,((Valley world,int revision,int minute,Cell at,Cell? next,int jobs,decimal can,decimal well,string seed,int density,int stock) stamp,IReadOnlyList<WorldAction> rows)> handCache=[];  // ↳ Initialisiert handCache mit []
+    readonly Dictionary<int,((Valley world,int revision,int minute,Cell at,Cell? next,int jobs,decimal can,decimal well,string seed,int density,int stock,int compost) stamp,IReadOnlyList<WorldAction> rows)> handCache=[];  // ↳ Initialisiert handCache mit []
     // Probing every planning command costs a few milliseconds. One list per object and game minute is enough.
     IReadOnlyList<WorldAction> Handgriffe(Site b){  // ↳ Definiert Handgriffe mit Rückgabetyp IReadOnlyList<WorldAction>
         var p=V.Player;  // ↳ Initialisiert p mit V.Player
-        var stamp=(V,V.Revision,(int)F.Minutes,p.At,p.Next,p.Jobs.Count,S.Water.Can,S.Water.Well,App.Crop,App.Density,V.Stock);  // ↳ Initialisiert stamp mit (V,V.Revision,(int)F.Minutes,p.At,p.Next,p…
+        var stamp=(V,V.Revision,(int)F.Minutes,p.At,p.Next,p.Jobs.Count,S.Water.Can,S.Water.Well,App.Crop,App.Density,V.Stock,F.Items.GetValueOrDefault("compost"));  // ↳ Der Vorrat zählt unabhängig vom Erntelager. Personalaufträge erhöhen die Revision.
         if(handCache.TryGetValue(b.Id,out var held)&&held.stamp==stamp)return held.rows;  // ↳ Liefert held.rows, falls handCache.TryGetValue(b.Id,out var held…
         if(handCache.Count>16)handCache.Clear();  // ↳ Leert handCache, falls handCache.Count>16
         var rows=V.ActionsAt(b.Id,App.Crop,App.Density);  // ↳ Initialisiert rows mit V.ActionsAt(b.Id,App.Crop,App.Density)
         handCache[b.Id]=(stamp,rows);  // ↳ Setzt handCache[b.Id] auf (stamp,rows)
         return rows;  // ↳ Liefert rows
     }  // ↳ Ende von Handgriffe
+    ((string crop,int id,WorldAction row) key,string? text) compostTip;  // ↳ Hält den Text zwischen zwei Änderungen von Ziel oder Vorschau bereit.
+    internal string? CompostHint(Cell at){  // ↳ Zeigt vor dem Werkzeugklick die gemeinsame Einzelprüfung an.
+        if(V.At(at) is not {Grows:true,Owner:0} bed||F.Find(bed.Id) is not {Crop.Length:>0} tile)return null;  // ↳ Außerhalb eigener Kulturen bleibt die allgemeine Werkzeughilfe sichtbar.
+        foreach(var row in Handgriffe(bed))if(row.Key=="feed")  // ↳ Nutzt die bereits geprüfte Aktion einschließlich Weg und Dauer.
+            return Held(ref compostTip,(crop:tile.Crop,id:bed.Id,row),static p=>$"{Valley.Content.Goods[p.crop].Name} #{p.id}   ·   "+HandTip(p.row));  // ↳ Auch eine Ablehnung nennt die betroffene Kultur.
+        return null;  // ↳ Ohne passenden Handgriff gilt die normale Hilfe.
+    }  // ↳ Ende der Vorschau für Kompost.
     static string Lasting(double minutes){  // ↳ Definiert Lasting mit Rückgabetyp string
         int n=(int)Math.Round(minutes);  // ↳ Initialisiert n mit (int)Math.Round(minutes)
         return n<1?"sofort":n<90?$"≈ {n} min":$"≈ {n/60} h {n%60:00} min";  // ↳ Liefert je nach n<1 entweder "sofort" oder n<90?$"≈ {n}…
@@ -208,7 +215,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         Card(0,0,w,h,Milk);  // ↳ Ruft Card auf
         T(b.Pavers?"Pflasterweg":b.Spec.Name,16,27,w-76,22,Ink,false,true);  // ↳ Ruft T auf
         Button(w-52,10,40,36,"×",()=>App.Open(""));  // ↳ Bietet „×“ als Aktion an
-        T($"{V.Owner(b.Owner)}   ·   {b.Width} × {b.Depth} m   ·   Nr. {b.Id}",16,56,w-32,15,Fade);  // ↳ Ruft T auf
+        T(b.Form?.Slice!=null?$"Beet {b.BedNumber}   ·   Bereich #{b.Id}   ·   {b.Area:0.##} m²":$"{V.Owner(b.Owner)}   ·   {b.Width} × {b.Depth} m   ·   Nr. {b.Id}",16,56,w-32,15,Fade);  // ↳ Das Menü benennt die Teilfläche auch bei gesperrten Aufträgen.
         Paragraph(state,16,84,w-32,Ink,3,15,18);  // ↳ Ruft Paragraph auf
         float y=76+lines*18+8;  // ↳ Initialisiert y mit 76+lines*18+8
         T("HANDGRIFFE",16,y+11,150,13,Green);  // ↳ Zeichnet den Text „HANDGRIFFE“
