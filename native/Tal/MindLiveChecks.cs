@@ -106,6 +106,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende von Bedingung profile<0
         Ui.Widget<SpinBox>("model.port.number").Value=port;yield return 0;  // ↳ Setzt Ui.Widget<SpinBox>("model.port… auf port
         Ui.Widget<CheckButton>("model.enabled").ButtonPressed=true;yield return 0;  // ↳ Setzt Ui.Widget<CheckButton>("model… auf true
+        Hit("Leistung und Test");yield return 0;  // ↳ Behält die Verbindung im Entwurf und öffnet die echte Fristwahl vor dem Speichern.
         bool longer=OS.GetCmdlineUserArgs().Contains("--tal-gartenmodell")&&OS.GetCmdlineUserArgs().Contains("--tal-gartenlang");  // ↳ Erlaubt einen getrennten Vergleich nur mit ausdrücklicher Wahl für den Gartenlauf
         if(longer){Choose("model.garden",1);yield return 0;}  // ↳ Setzt die längere Frist über das sichtbare Feld im isolierten Prüfprofil
         Must(!Ui.Endpoint.Enabled&&!Ui.Endpoint.LongerGardenAdvice,"Ohne Speichern bleiben Modell und Frist unverändert");  // ↳ Schützt Standard und Freigabe bis zur Bestätigung

@@ -30,29 +30,60 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(run.Summary!=prior)QueueRedraw();  // ↳ Aktualisiert den Hinweis und die Schaltfläche.
     }  // ↳ Ende von PollBenchmark
 
-    void DeviceWindow(){  // ↳ Definiert die Aktion DeviceWindow
-        T("Auf diesem Rechner",158,273,540,26,Ink,false,true);  // ↳ Zeichnet den Text „Auf diesem Rechner“
-        if(OperatingSystem.IsBrowser()){  // ↳ Führt den Zweig aus, wenn OperatingSystem.IsBrowser()
-            Hint("Das lokale Modell ist in der Desktopversion verfügbar. Im Browser gelten die klassischen Regeln.",158,345,754,Ink);  // ↳ Ruft Hint auf
-            return;  // ↳ Beendet den Aufruf
-        }  // ↳ Ende von Bedingung OperatingSystem.IsBrowser()
-        var e=draftDevice;  // ↳ Initialisiert e mit draftDevice
-        Toggle("model.enabled",158,317,563,"Lokale Anfragen zulassen",e.Enabled,on=>draftDevice=draftDevice with{Enabled=on},"Nur an 127.0.0.1. Diese Freigabe gehört zum Gerät und folgt keinem Spielstand.");  // ↳ Ruft Toggle auf
+    bool devicePerformance;  // ↳ Der Unterreiter gehört nur zum geöffneten Gerätefenster und wird nicht gespeichert.
+    void DeviceWindow(){  // ↳ Beide Seiten teilen Entwurf, Freigabestatus und Speichern.
+        if(OperatingSystem.IsBrowser()){  // ↳ Die Vorschau zeigt weiterhin nur den Hinweis zum klassischen Spiel.
+            T("Auf diesem Rechner",158,273,540,26,Ink,false,true);  // ↳ Benennt den Geltungsbereich der Einstellung.
+            Hint("Das lokale Modell ist in der Desktopversion verfügbar. Im Browser gelten die klassischen Regeln.",158,345,754,Ink);  // ↳ Verweist auf die lokale Fassung.
+            return;  // ↳ Im Browser gibt es keinen Modellzugriff.
+        }  // ↳ Ende der Browseransicht.
+        TabButton(158,255,260,46,"Verbindung",()=>{  // ↳ Zeigt Gerätedaten ohne gleichzeitigen Zugriff auf die Testfelder.
+            if(benchmark is {Done:false})StopBenchmark();  // ↳ Keine neue Testfrage im Hintergrund, abgeschlossene Ergebnisse bleiben beim selben Profil erhalten.
+            devicePerformance=false;  // ↳ Ein Seitenwechsel verändert keine Einstellung.
+        },!devicePerformance);  // ↳ Beim Öffnen ist die Freigabe am Gerät direkt erreichbar.
+        TabButton(432,255,260,46,"Leistung und Test",()=>devicePerformance=true,devicePerformance);  // ↳ Die Auswahl allein löst keine Anfrage aus.
+        var e=draftDevice;  // ↳ Auch ungespeicherte Eingaben bleiben beim Wechsel erhalten.
+        Box(741,251,699,553,Pine,19);  // ↳ Gemeinsame Fläche für Hinweise, Prüfstand und Speichern.
+        if(devicePerformance)DevicePerformance(e);else DeviceConnection(e);  // ↳ Nur die sichtbare Seite meldet aktive Eingabefelder an.
+        if(Device.Enabled&&e==Device&&GateNote() is var gate)T(gate,773,655,611,16,gate.StartsWith("Jetzt gesperrt",StringComparison.Ordinal)?Ochre:Mint);  // ↳ Ruft T auf, falls Device.Enabled&&e==Device&&GateNote() is…
+        T(!e.Valid()?"Bitte gültigen Modellnamen und Port eingeben.":e!=Device?"Änderungen noch nicht gespeichert":deviceStatus,773,686,611,17,Ochre);  // ↳ Ruft T auf
+        Button(773,724,devicePerformance?322:629,52,"Geräteprofil speichern",SaveDevice,blocked:e.Valid()?null:"Modellname mit Buchstaben, Ziffern und - _ . / : eingeben.",primary:true);  // ↳ Beide Unterreiter speichern denselben Entwurf erst auf ausdrückliche Bestätigung.
+        if(!devicePerformance)return;  // ↳ Auf der Verbindungsseite bleibt der Prüfauftrag vollständig ausgeblendet.
+        if(benchmark is {Done:false})Button(1109,724,293,52,"Test abbrechen",StopBenchmark,dark:true);  // ↳ Erlaubt einen Abbruch während jeder Anfrage.
+        else Button(1109,724,293,52,"Benchmark starten",StartBenchmark,dark:true,  // ↳ Misst nur den tatsächlich eingestellten Dienst.
+            blocked:e!=Device||!Device.Enabled||!Device.Valid()?"Lokale Anfragen zulassen und das Geräteprofil speichern.":null,  // ↳ Erklärt die notwendige Gerätefreigabe.
+            advice:"Prüft Tempo und gültige Auswahl, keine fachliche Bewertung. Der Dienst muss laufen.");  // ↳ Grenzt die Aussage der Probe ein.
+    }  // ↳ Ende des Gerätefensters.
+    void DeviceConnection(ModelEndpoint e){  // ↳ Trennt die Verbindung zum Dienst von dessen Leistungsgrenzen.
+        Toggle("model.enabled",158,336,534,"Lokale Anfragen zulassen",e.Enabled,on=>draftDevice=draftDevice with{Enabled=on},"Nur an 127.0.0.1. Diese Freigabe gehört zum Gerät und folgt keinem Spielstand.");  // ↳ Ruft Toggle auf
         // The names the start script gives its three profiles. Any other name is a model of the player's own.
         string[] names=["qwen4-35b-a3b","gemma-4-12b-it","gemma-4-e2b-it"];  // ↳ Initialisiert names mit ["qwen4-35b-a3b","gemma-4-12b-it"…
         int known=Array.IndexOf(names,e.Name);  // ↳ Initialisiert known mit Array.IndexOf(names,e.Name)
-        Choice("model.profile",158,381,534,["Qwen4-35B-A3B","Gemma 4 12B IT","Gemma 4 E2B IT","Anderes lokales Modell"],known<0?names.Length:known,  // ↳ Ruft Choice auf
+        T("Modellprofil",158,410,534,18,Ink);  // ↳ Kennzeichnet die Liste der vom Startskript angebotenen Profile.
+        Choice("model.profile",158,441,534,["Qwen4-35B-A3B","Gemma 4 12B IT","Gemma 4 E2B IT","Anderes lokales Modell"],known<0?names.Length:known,  // ↳ Ruft Choice auf
             i=>draftDevice=draftDevice with{Name=i<names.Length?names[i]:""},"Serverkennung übernehmen oder eigenen Namen eingeben.");  // ↳ Übergibt i=>draftDevice=draftDevice with{Name…
-        SearchField("model.name",158,440,534,e.Name,s=>draftDevice=draftDevice with{Name=s},"Modellname des lokalen Servers");  // ↳ Ruft SearchField auf
-        RangeField("model.port","Port",158,503,534,e.Port,1024,65535,n=>draftDevice=draftDevice with{Port=n});  // ↳ Ruft RangeField auf
-        Choice("model.hardware",158,563,534,["CPU","Hybrid","GPU"],(int)e.Profile,i=>draftDevice=draftDevice with{Profile=(InferenceProfile)i},"Passend zum Start des Modelldienstes einstellen. Hier wird nur die Lastgrenze angewendet.");  // ↳ Ruft Choice auf
-        RangeField("model.deadline","Dienstlimit",158,624,534,e.Seconds,1,60,n=>draftDevice=draftDevice with{Seconds=n},"s");  // ↳ Trennt die maximale Dienstlaufzeit von der kürzeren Wartezeit im Fenster
-        RangeField("model.ram","RAM frei",158,683,534,e.ReserveMb,128,16384,n=>draftDevice=draftDevice with{ReserveMb=n},"MiB",128);  // ↳ Ruft RangeField auf
-        if(e.Profile!=InferenceProfile.Cpu)RangeField("model.video","Spiel-VRAM",158,742,534,e.VideoLimitMb,128,65536,n=>draftDevice=draftDevice with{VideoLimitMb=n},"MiB",128);  // ↳ Ruft RangeField auf, falls e.Profile!=InferenceProfile.Cpu
-        Box(741,261,699,543,Pine,19);  // ↳ Ruft Box auf
-        T("Lokales Sprachmodell",773,306,612,26,Milk,false,true);  // ↳ Zeichnet den Text „Lokales Sprachmodell“
-        Hint("1. Starte Start-Modell.ps1 aus dem Windows-Paket. Die Gewichte beziehst du separat.",773,355,614,Sub,18,24);  // ↳ Lässt Platz für die zusätzliche Wahl ohne die getrennte Modellbeschaffung zu verbergen
-        Hint("2. Prüfe Name und Port, erlaube Anfragen und speichere. Wähle unter Bereiche die Freigabe und den Modus.",773,422,614,Sub,18,24);  // ↳ Erklärt den separaten Schritt für die Freigabe
+        T("Modellname beim Dienst",158,507,534,18,Ink);  // ↳ Die Serverkennung bleibt auch bei gefülltem Freitextfeld beschriftet.
+        SearchField("model.name",158,537,534,e.Name,s=>draftDevice=draftDevice with{Name=s},"Modellname des lokalen Servers");  // ↳ Ruft SearchField auf
+        RangeField("model.port","Port",158,618,534,e.Port,1024,65535,n=>draftDevice=draftDevice with{Port=n});  // ↳ Ruft RangeField auf
+        Hint("Das Profil gilt für diesen Rechner und alle Höfe. Anfragen gehen nur an 127.0.0.1.",158,710,534,Fade,18,25);  // ↳ Stellt den lokalen Umfang vor dem Speichern klar.
+        T("Lokales Modell einrichten",773,302,614,26,Milk,false,true);  // ↳ Erklärt den sicheren Weg von der Einrichtung zur Beratung.
+        T("1   Dienst starten",773,363,614,20,Mint);  // ↳ Der Dienst läuft außerhalb des Spiels.
+        Hint("Starte Start-Modell.ps1 aus dem Windows-Paket. Die Modellgewichte beziehst du separat.",773,401,614,Sub,18,24);  // ↳ Die Einrichtung installiert kein Modell.
+        T("2   Verbindung speichern",773,464,614,20,Mint);  // ↳ Trennt die Freigabe des Geräts von derjenigen des Hofs.
+        Hint("Prüfe Modellname und Port. Erlaube lokale Anfragen und speichere das Geräteprofil.",773,501,614,Sub,18,24);  // ↳ Beschreibt die Eingaben auf der linken Seite.
+        T("3   Bereiche freigeben",773,565,614,20,Mint);  // ↳ Die Module bleiben in der Hand des Spielers.
+        Hint("Wähle unter „Bereiche“ Modus und Freigabe. Unter „Leistung und Test“ kannst du die Antwortzeit prüfen.",773,599,614,Sub,18,24);  // ↳ Verweist auf die getrennten Wege zur Hofentscheidung und zum freiwilligen Test.
+    }  // ↳ Ende der Verbindungseinstellungen.
+    void DevicePerformance(ModelEndpoint e){  // ↳ Zeigt Lastgrenzen, Gartenfrist und freiwillige Messung auf derselben Seite.
+        T("Hardware des Dienstes",158,345,534,18,Ink);  // ↳ Das Profil bezeichnet die Betriebsart des bereits gestarteten Dienstes.
+        Choice("model.hardware",158,377,534,["CPU","Hybrid","GPU"],(int)e.Profile,i=>draftDevice=draftDevice with{Profile=(InferenceProfile)i},"Passend zum Start des Modelldienstes einstellen. Hier wird nur die Lastgrenze angewendet.");  // ↳ Ruft Choice auf
+        RangeField("model.deadline","Dienstlimit",158,462,534,e.Seconds,1,60,n=>draftDevice=draftDevice with{Seconds=n},"s");  // ↳ Trennt die maximale Dienstlaufzeit von der kürzeren Wartezeit im Fenster
+        RangeField("model.ram","RAM frei",158,536,534,e.ReserveMb,128,16384,n=>draftDevice=draftDevice with{ReserveMb=n},"MiB",128);  // ↳ Ruft RangeField auf
+        if(e.Profile!=InferenceProfile.Cpu)RangeField("model.video","Spiel-VRAM",158,610,534,e.VideoLimitMb,128,65536,n=>draftDevice=draftDevice with{VideoLimitMb=n},"MiB",128);  // ↳ Ruft RangeField auf, falls e.Profile!=InferenceProfile.Cpu
+        Hint("Die Auswahl prüft die Last des Spiels. CPU, GPU oder Hybrid stellst du beim Start des Dienstes ein.",158,e.Profile==InferenceProfile.Cpu?636:705,534,Fade,18,25);  // ↳ Erklärt die getrennte Hardwarewahl mit Platz für die zusätzliche Grafikspeichergrenze.
+        T("Wartezeit und Benchmark",773,302,614,26,Milk,false,true);  // ↳ Ordnet die beiden unterschiedlichen Grenzen im Spiel ein.
+        Hint("Das Dienstlimit schließt die Warteschlange ein. Für die Gartenhilfe gilt immer die kürzere Frist.",773,357,614,Sub,18,24);  // ↳ Eine längere Gartenfrist verlängert nie das Dienstlimit.
+        Hint("Du kannst beim Pflanzenrat, beim Sitzplatz und in der Morgenrunde jederzeit selbst wählen.",773,421,614,Sub,18,24);  // ↳ Manuelle Eingaben bleiben auch während einer Anfrage möglich.
         Choice("model.garden",773,487,614,["Gartenhilfe · 1,4 s (Standard)","Gartenhilfe · 3 s"],e.LongerGardenAdvice?1:0,i=>{  // ↳ Bietet ausschließlich die zwei festgelegten Wartezeiten an
             StopBenchmark();draftDevice=draftDevice with{LongerGardenAdvice=i==1};  // ↳ Verwirft den alten Bericht und ändert vor dem Speichern nur den Entwurf
         },"Für Pflanzenrat, Sitzplatz und Morgenrunde. Ein kürzeres Dienstlimit gilt weiter. Du kannst sofort selbst wählen.");  // ↳ Gilt weder für automatische Entscheidungen noch als neue Freigabe
@@ -60,15 +91,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         string active="Gespeicherte Wartezeit für Gartenhilfe · "+DeviceBenchmark.GardenTime(Device);  // ↳ Zeigt auch während einer Änderung die weiterhin gültige Wartezeit
         T(ProfileAdvice==""?active:active+"   ·   F1 zum Ergebnis",773,552,614,17,Mint);  // ↳ Zeigt bei einem erklärungsbedürftigen Befund den direkten Weg zur Hilfe.
         Hint(benchmark==null||e!=Device?"Sechs Testfragen ohne Hofdaten. Du kannst sofort selbst wählen. F1 erklärt Hardware und Zeitgrenzen.":BenchmarkNote,773,586,614,Sub,17,22);  // ↳ Zeigt eine Messung ausschließlich unter dem dazugehörigen Profil
-        // With a released model the window says whether a request would leave now, and which limit holds it back.
-        if(Device.Enabled&&e==Device&&GateNote() is var gate)T(gate,773,655,611,16,gate.StartsWith("Jetzt gesperrt",StringComparison.Ordinal)?Ochre:Mint);  // ↳ Ruft T auf, falls Device.Enabled&&e==Device&&GateNote() is…
-        T(!e.Valid()?"Bitte gültigen Modellnamen und Port eingeben.":e!=Device?"Änderungen noch nicht gespeichert":deviceStatus,773,686,611,17,Ochre);  // ↳ Ruft T auf
-        Button(773,724,322,52,"Geräteprofil speichern",SaveDevice,blocked:e.Valid()?null:"Modellname mit Buchstaben, Ziffern und - _ . / : eingeben.",primary:true);  // ↳ Bietet „Geräteprofil speichern“ als Aktion an
-        if(benchmark is {Done:false})Button(1109,724,293,52,"Test abbrechen",StopBenchmark,dark:true);  // ↳ Erlaubt einen Abbruch während jeder Anfrage.
-        else Button(1109,724,293,52,"Benchmark starten",StartBenchmark,dark:true,  // ↳ Misst nur den tatsächlich eingestellten Dienst.
-            blocked:e!=Device||!Device.Enabled||!Device.Valid()?"Lokale Anfragen zulassen und das Geräteprofil speichern.":null,  // ↳ Erklärt die notwendige Gerätefreigabe.
-            advice:"Prüft Tempo und gültige Auswahl, keine fachliche Bewertung. Der Dienst muss laufen.");  // ↳ Grenzt die Aussage der Probe ein.
-    }  // ↳ Ende von DeviceWindow
+    }  // ↳ Ende der Leistungsseite.
     // Bloom Social. The household answers a request to talk things over, natively or through the local model.
     BloomTicket? amends;  // ↳ Legt amends vom Typ BloomTicket? an
     Task<MindAnswer>? amendsJob;  // ↳ Legt amendsJob vom Typ Task<MindAnswer>? an
