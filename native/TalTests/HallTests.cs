@@ -1145,7 +1145,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Invalid(v,x=>x.S.Retail!.Docked=["post"]);  // ↳ Ruft Invalid auf
         // The seed house delivers over night. Its van came in the morning, the packs wait at the counter.
         v.Observe();Accept(v.Finish());v.Observe();  // ↳ Ruft v.Observe auf
-        string ready=$"Vorbestellung abholbereit · 30 × {Name("pea")} für {Euro.Show(seedPrice)} · bis Tag {day+1+Valley.HoldDays} an der Ausgabe zurückgelegt. Bezahlen im Lieferplan des Fachmarkts.";  // ↳ Initialisiert ready mit $"Vorbestellung abholbereit · 30 × {Name…
+        string ready=$"Vorbestellung abholbereit · 30 × {Name("pea")} für {Euro.Show(seedPrice)} · bis Tag {day+1+Valley.HoldDays} an der Ausgabe zurückgelegt. Bezahle im Fachmarkt unter „Vorbestellungen“.";  // ↳ Prüft den Weg zum Zahlungsreiter bei Ankunft an der Ausgabe.
         Check(v.F.Day==day+1&&v.PreorderOf("pea") is {Ready:true} seedReady&&seedReady.Due==day+1&&v.PreorderOf(herb) is {Ready:false}&&  // ↳ Prüft „Saat nach einer Nacht an der Ausgabe“
               v.PreorderNews().Single()==ready&&v.Notices.Count(n=>n.Text==ready&&n.Day==day+1&&n.Path=="supplies"&&n.Kind==BulletinKind.Market&&n.Site==v.Market.Id)==1&&  // ↳ Verknüpft die Teilausdrücke mit ==
               v.Deliveries.Select(s=>s.Key).SequenceEqual(["saat"])&&v.OnShelf("pea")==24&&v.S.Retail!.Capital==RetailLedger.InitialCash&&  // ↳ Ruft SequenceEqual mit ["saat"] auf
@@ -1190,7 +1190,7 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Check(v.PreorderOf("compost") is {Ready:true} heap&&heap.Until==day+4+Valley.HoldDays&&v.Deliveries.Select(s=>s.Key).SequenceEqual(["land"]),"Kompost an der Ausgabe");  // ↳ Prüft „Kompost an der Ausgabe“
         while(v.F.Day<day+3+Valley.HoldDays){Accept(v.Finish());v=Reload(v);Check(!v.PreorderNews().Any()&&v.PreorderOf("compost")!=null,"Kompost bleibt zurückgelegt");}  // ↳ Wiederholt den Block, solange v.F.Day<day+3+Valley.HoldDays
         v.Observe();Accept(v.Finish());v.Observe();  // ↳ Ruft v.Observe auf
-        string last=$"Letzter Tag · Vorbestellung 20 × {Name("compost")} liegt nur noch heute an der Ausgabe. Bezahlen im Lieferplan des Fachmarkts.";  // ↳ Initialisiert last mit $"Letzter Tag · Vorbestellung 20 × {Name…
+        string last=$"Letzter Tag · Vorbestellung 20 × {Name("compost")} liegt nur noch heute an der Ausgabe. Bezahle im Fachmarkt unter „Vorbestellungen“.";  // ↳ Prüft den Weg zum Zahlungsreiter am letzten Abholtag.
         Check(v.F.Day==day+4+Valley.HoldDays&&v.PreorderNews().Single()==last&&v.Notices.Count(n=>n.Text==last)==1&&v.QuoteReady().Cost==compostPrice,"Erinnerung am letzten Tag");  // ↳ Prüft „Erinnerung am letzten Tag“
         Invalid(v,x=>x.S.Retail!.Preorders![0]=x.S.Retail.Preorders[0] with{Due=x.F.Day-Valley.HoldDays-1});  // ↳ Ruft Invalid auf
         Invalid(v,x=>x.S.Retail!.Preorders![0]=x.S.Retail.Preorders[0] with{Due=x.F.Day+1});  // ↳ Ruft Invalid auf

@@ -6,7 +6,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // selbst nichts. Jede Zeile führt mit "Zeigen" an die Stelle, an der sich die Ursache ändern lässt. Nennt sie ein
 // einzelnes Beet, einen Baum oder den Stall, führt "Zum Beet" dorthin in die Hofansicht, nennt sie eine Person,
 // öffnet "Zur Person" sie im Fenster Personal. Lieferungen führt zum Lieferplan des Fachmarkts, wo Bestellungen
-// unterwegs und Engpässe der Lieferanten stehen (StoreWindow.cs, supplyBoard). Fehlt Ware für die nächste
+// unterwegs und Engpässe der Lieferanten stehen (StoreWindow.cs, StorePane.Supply). Fehlt Ware für die nächste
 // Vertragslieferung, öffnet "Zeigen" den Dorfhandel gleich mit dem laufenden Liefervertrag (VillageMarket.cs, dealView).
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
@@ -17,7 +17,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal int StaffPage=>staffTab;  // ↳ StaffPage liefert staffTab
     internal void OpenOverview()=>OpenReview(OverviewTab);  // ↳ OpenOverview liefert OpenReview(OverviewTab)
     // Für die Proben: Der Fachmarkt zeigt den Lieferplan.
-    internal bool SupplyBoardOpen=>supplyBoard;  // ↳ SupplyBoardOpen liefert supplyBoard
+    internal bool SupplyBoardOpen=>storePane==StorePane.Supply;  // ↳ Erkennt den geöffneten Lieferplan am aktiven Fachmarktreiter.
 
     void OverviewWindow()  // ↳ Definiert die Aktion OverviewWindow
     {  // ↳ Beginn von OverviewWindow
@@ -74,7 +74,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             case "finance":OpenFinance();break;  // ↳ Behandelt den Wert "finance"
             case "staff":OpenStaff();break;  // ↳ Behandelt den Wert "staff"
             case "tasks":OpenStaff(1);break;  // ↳ Behandelt den Wert "tasks"
-            case "freight":OpenStore();supplyBoard=true;break;  // ↳ Behandelt den Wert "freight"
+            case "freight":OpenStore(pane:StorePane.Supply);break;  // ↳ Öffnet den Lieferplan direkt über die Hofübersicht.
             case "deal":dealView=true;dealStamp=null;App.Open("village");break;  // ↳ Behandelt den Wert "deal"
             case "store":App.Open("shop");break;  // ↳ Behandelt den Wert "store"
             case "harvest":App.SwitchTool("harvest");break;  // ↳ Behandelt den Wert "harvest"

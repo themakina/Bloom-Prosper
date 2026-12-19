@@ -208,7 +208,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         else if(fits<open){  // ↳ Trennt den freien Bestand vom fehlenden Einkauf.
             int buy=d.Missing-d.Uncovered;  // ↳ Zählt nur zusätzlich erhältliche Portionen.
             way=d.Missing==0?d.Ordered>0?"Die bezahlte Saat abholen. Erst am Hof ist sie nutzbar.":  // ↳ Offene Fracht muss zuerst zum Hof.
-                d.Basket>0?"Die Saat im Wagen am Fachmarkt bezahlen.":"Vorbestellte Saat im Lieferplan prüfen.":  // ↳ Vorbestellte Saat ist noch nicht bezahlt.
+                d.Basket>0?"Die Saat im Wagen am Fachmarkt bezahlen.":"Im Fachmarkt „Vorbestellungen“ prüfen.":  // ↳ Nennt den Reiter der noch unbezahlten Saat.
                 App.Crop=="radish"&&!F.DailySeed&&d.Missing<=2?"Im „Handel“ heute 2 Radieschensamen gratis abholen.":  // ↳ Bei vollständiger Deckung ist keine weitere Saat nötig.
                 buy>0?$"„Handel“ → Fachmarkt: {Many(d.Basket+buy,"Portion","Portionen")} für {Euro.Show(d.Price)}"+  // ↳ Verknüpft die Teilausdrücke mit >
                     (F.Money<d.Price?$" · es fehlen {Euro.Show(d.Price-F.Money)}":d.Uncovered>0?$" · {d.Uncovered} nicht im Regal":"")+".":  // ↳ Vervollständigt die Zuweisung an way

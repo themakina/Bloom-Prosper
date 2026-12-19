@@ -303,6 +303,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Seek();yield return 0;  // ↳ Ruft Seek auf
         Hit("Artikel pea");yield return 0;  // ↳ Löst „Artikel pea“ im Test aus
         Must((Ui.ModeOf("Artikel pea")&FaceMode.Selected)!=0,"Artikel gewählt");  // ↳ Prüft „Artikel gewählt“
+        Must(!Ui.Shows("Fachmarkt bezahlen")&&Ui.RoleOf("Marktkorb")==FaceRole.Tab,"Keine verdeckte Kasse bei der Suche");  // ↳ Bezahlen gehört zum sichtbaren Beleg.
+        Hit("Marktkorb");yield return 0;yield return 0;  // ↳ Prüft die Sperre am leeren Warenkorb selbst.
         Must((Ui.ModeOf("Fachmarkt bezahlen")&FaceMode.Locked)!=0&&Ui.RoleOf("Auf die Liste")==FaceRole.Primary,"Leere Liste: Hinzufügen ist die Haupthandlung");  // ↳ Prüft „Leere Liste: Hinzufügen ist die Haupthandlung“
         Hit("Auf die Liste");yield return 0;yield return 0;  // ↳ Löst „Auf die Liste“ im Test aus
         Must(Ui.RoleOf("Fachmarkt bezahlen")==FaceRole.Confirm&&Ui.RoleOf("Auf die Liste")==FaceRole.Secondary,"Gefüllte Liste: Bezahlen ist die Haupthandlung");  // ↳ Prüft „Gefüllte Liste: Bezahlen ist die Haupthandlung“
@@ -315,6 +317,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Handel");yield return 0;Hit("Fachmarkt");yield return 0;  // ↳ Löst „Handel“ im Test aus
         Seek();yield return 0;  // ↳ Ruft Seek auf
         Hit("Artikel pea");yield return 0;Hit("Auf die Liste");yield return 0;  // ↳ Löst „Artikel pea“ im Test aus
+        Hit("Marktkorb");yield return 0;  // ↳ Öffnet die Kostenprüfung vor der Kassenänderung.
         V.F.Money=0;yield return 0;yield return 0;yield return 0;  // ↳ Setzt V.F.Money auf 0
         var blocked=Ui.BriefOf("Fachmarkt bezahlen");  // ↳ Initialisiert blocked mit Ui.BriefOf("Fachmarkt bezahlen")
         Must((Ui.ModeOf("Fachmarkt bezahlen")&FaceMode.Locked)!=0&&blocked is {Block:not null,Way:not null},"Zu wenig Geld mit Ausweg · "+blocked);  // ↳ Prüft (Ui.ModeOf("Fachmarkt bezahlen"…
@@ -448,7 +451,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
                 Context(V.Market,middle);foreach(int frame in Look())yield return frame;Open("");yield return 0;  // ↳ Ruft Context auf
                 Meet(V.Player,middle);foreach(int frame in Look())yield return frame;Open("");yield return 0;  // ↳ Ruft Meet auf
                 Hit("Handel");yield return 0;Hit("Fachmarkt");foreach(int frame in Look())yield return frame;  // ↳ Löst „Handel“ im Test aus
-                // Lieferplan als zweite Ansicht des Katalogs.
+                // Der Beleg und der Lieferplan sind eigenständige Ansichten des Fachmarkts.
+                Hit("Marktkorb");foreach(int frame in Look())yield return frame;  // ↳ Prüft den Beleg bei jeder Fenster- und Schriftgröße separat.
                 if(Ui.HasAction("Lieferplan")){Hit("Lieferplan");foreach(int frame in Look())yield return frame;}  // ↳ Führt den Zweig aus, wenn Ui.HasAction("Lieferplan")
                 Open("");yield return 0;  // ↳ Ruft Open mit "" auf
                 // Personal: Bewerbungen ohne Team, danach mit einer Aushilfe und einem festen Vertrag alle Reiter,
@@ -494,8 +498,16 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.JoinBed(left).Ok&&V.SplitBed(left,false,3).Ok,"Großen Bereich zuerst wählen");  // ↳ Kehrt die Reihenfolge der beiden Flächengrößen um.
         Must(Told("Saatgut") is {Block:null,Effect:{} choice}&&choice.Contains("Kleineres Beet"),"Kleinere Fläche zur Wahl stellen");  // ↳ Der Hinweis darf keine Fläche selbst auswählen.
         Must(V.PlacePreorder(V.QuotePreorder("bulk.pea",V.OnDisplay("bulk.pea")+1)).Ok,"Saat vorbestellen");  // ↳ Bestellt beim Lieferanten, ohne zu bezahlen.
-        Must(Told("Saatgut") is {Needs:{} held,Way:{} aheadWay}&&held.Contains("vorbestellt")&&aheadWay.Contains("Lieferplan"),"Lieferplan statt Doppelkauf");  // ↳ Prüft auch die maximale Schriftgröße.
-        GD.Print("OK SAATREICHWEITE 3D · Teilflächen, manuelle Wahl, Lieferplan");Crop="radish";Density=0;  // ↳ Stellt die ursprüngliche Saatwahl für die folgenden Prüfungen wieder her.
+        Must(Told("Saatgut") is {Needs:{} held,Way:{} aheadWay}&&held.Contains("vorbestellt")&&aheadWay.Contains("Vorbestellungen"),"Vorbestellung statt Doppelkauf");  // ↳ Der Hinweis führt direkt zur bereits gebuchten Großpackung.
+        V.F.Seeds[Crop]=0;var request=V.PreorderOf("bulk.pea")!;var money=V.F.Money;  // ↳ Es steht nur die noch unbezahlte Zusage zur Verfügung.
+        SwitchTool("sow");yield return 0;Hit("Saatgut nachkaufen");yield return 0;  // ↳ Öffnet die allgemeine Bedarfsermittlung.
+        Hit("Alle freien Beete");yield return 0;Hit("Vorbestellungen prüfen");yield return 0;yield return 0;  // ↳ Der Saatbedarf führt zum richtigen Auftrag.
+        Must(Ui.HasAction("Vorbestellung bulk.pea")&&Ui.Widget<HSlider>("retail.count").Value==request.Units&&!Ui.HasAction("Fachmarkt bezahlen"),"Großpackung und bestätigte Stückzahl");  // ↳ Eine Zusage ist kein neuer Kauf.
+        Ui.AuditStorePane("Vorbestellungen");Open("");yield return 0;  // ↳ Prüft die erreichbaren Ziele auf dem Auftragsreiter.
+        Inspect(left,true);yield return 0;Hit("Saatgut wählen");yield return 0;Hit("Saatgut nachkaufen");yield return 0;  // ↳ Wiederholt den Weg für die gemerkte Teilfläche.
+        Hit("Vorbestellungen prüfen");yield return 0;Hit("Regal & Nachschub");yield return 0;  // ↳ Vergleicht Bestellung und aktuelles Regal am richtigen Gebinde.
+        Must(Ui.ShownShelf==V.PlanShelf("bulk.pea",request.Units)&&V.Preorders.Single()==request&&V.F.Money==money&&V.PendingPurchase==null,"Saatbedarf ohne zweite Bestellung");  // ↳ Weder Warenbestand noch Kasse dürfen sich ändern.
+        GD.Print("OK SAATREICHWEITE 3D · Teilflächen, manuelle Wahl, Großpackung unter Vorbestellungen und Lieferplan");Crop="radish";Density=0;  // ↳ Stellt die ursprüngliche Saatwahl für die folgenden Prüfungen wieder her.
         LoadWorld(Valley.Create(263));World.MorningView(V);yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
         foreach(int x in new[]{0,2,4})Must(V.Order("hoe",new(x,0)).Ok,"Beet "+x);  // ↳ Verarbeitet jedes x aus new[]{0,2,4}
         Drain();yield return 0;  // ↳ Ruft Drain auf

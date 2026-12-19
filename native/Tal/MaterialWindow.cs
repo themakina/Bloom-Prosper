@@ -55,7 +55,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         App.Open("shop");shopping=false;materialSite=id;reserveCash=0;shareView=false;sharePage=0;  // ↳ Ruft App.Open mit "shop" auf
     }  // ↳ Ende von OpenMaterials
     void OrderParts(int id,BasketLine[] lines,decimal reserve=0){  // ↳ Definiert die Aktion OrderParts
-        OpenStore();deliverySite=id;orderReserve=reserve;  // ↳ Ruft OpenStore auf
+        OpenStore(pane:StorePane.Basket);deliverySite=id;orderReserve=reserve;  // ↳ Zeigt den Materialentwurf beim Beleg mit Lieferziel und Rücklage.
         shoppingList=[..lines];product=lines[0].Key;storeQty=lines[0].Units;RefreshCart();  // ↳ Setzt shoppingList auf [..lines]
     }  // ↳ Ende von OrderParts
     void MaterialWindow(Site yard){  // ↳ Definiert die Aktion MaterialWindow

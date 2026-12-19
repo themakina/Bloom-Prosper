@@ -16,7 +16,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(V.By(plan.Site) is {} b&&b.Form?.Slice==plan.Slice)App.Focus(b);  // ↳ Nach einer Vereinigung wird keine Ersatzfläche fokussiert.
     }  // ↳ Ende des Wiedereinstiegs.
     void SeedBasket(string key,SeedDemand d){  // ↳ Nutzt für beide Rechenwege denselben unverbindlichen Einkaufsentwurf.
-        OpenStore();  // ↳ Ruft OpenStore auf
+        OpenStore(pane:StorePane.Basket);  // ↳ Zeigt den vorbereiteten Saatgutbedarf direkt neben dem Beleg.
         shoppingList.RemoveAll(l=>Valley.SeedOf(l.Key)==key);  // ↳ Ruft shoppingList.RemoveAll auf
         shoppingList.AddRange(d.Target);  // ↳ Ruft shoppingList.AddRange mit d.Target auf
         product=d.Target[0].Key;storeQty=d.Target[0].Units;basketPage=(shoppingList.Count-d.Target.Length)/4;  // ↳ Setzt product auf d.Target[0].Key
@@ -30,7 +30,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         product=order.Lines[index].Key;basketPage=index/4;  // ↳ Zeigt die offene Belegzeile und den passenden Rückweg zur Saat.
         storeQty=shoppingList.Find(line=>line.Key==product)?.Units??1;  // ↳ Übernimmt nur die bereits gemerkte Einkaufsmenge und löst keinen Nachkauf aus.
     }  // ↳ Ende der Artikelauswahl für die Abholung.
-    void SeedDraftPanel(SeedDraft plan){  // ↳ Zeigt aktuelle Fläche, Bestand und Sperrgrund vor der Freigabe.
+    void SeedSupply(string crop){  // ↳ Wählt eine offene Saatbestellung oder den Nachschub der gesuchten Kultur.
+        var request=V.Preorders.FirstOrDefault(p=>Valley.SeedOf(p.Key)==crop);  // ↳ Berücksichtigt Einzelportionen und Großpackungen.
+        OpenStore(pane:request==null?StorePane.Supply:StorePane.Preorders);  // ↳ Bereitet die Sichtprüfung vor, ohne die Einkaufsliste zu ergänzen.
+        product=request?.Key??crop;storeQty=request?.Units??1;  // ↳ Zeigt Menge und Packung der Zusage am richtigen Artikel.
+    }  // ↳ Weder Vorbestellung noch Zahlung erfolgen automatisch.
+    void SeedDraftPanel(SeedDraft plan){  // ↳ Zeigt den gemerkten Saatplan und die erreichbaren Folgeschritte.
         var review=V.ReviewSowing();  // ↳ Liest auch während einer Abholung die aktuelle Restmenge.
         var name=Valley.Content.Goods[plan.Crop].Name;  // ↳ Nutzt den Anzeigenamen aus dem gemeinsamen Katalog.
         Side("Saatplan",$"Bereich {plan.Site}",608);  // ↳ Unterscheidet auch gleich große Teile eines Beets.
@@ -51,7 +56,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 else App.Tell("Der Bedarf hat sich geändert. Prüfe den Saatplan.");  // ↳ Verhindert einen veralteten Mengenvorschlag.
             },control:"Saatliste prüfen");  // ↳ Noch kein Einkauf.
             else if(d.Basket>0)Button(Left,507,Span,40,"Wagen an der Kasse prüfen",()=>Launch("checkout"));  // ↳ Bietet den bestehenden Wagen an.
-            else if(review.Preordered>0||d.Uncovered>0)Button(Left,507,Span,40,"Lieferplan prüfen",()=>{OpenStore();supplyBoard=true;});  // ↳ Zeigt offene Lieferzusagen und Nachschub.
+            else if(review.Preordered>0||d.Uncovered>0)Button(Left,507,Span,40,review.Preordered>0?"Vorbestellungen prüfen":"Lieferplan prüfen",()=>SeedSupply(plan.Crop));  // ↳ Direkt zum offenen Auftrag oder zu den Lieferanten der gemerkten Kultur.
         }else{  // ↳ Der Sperrgrund betrifft die Fläche, bereits bezahlte Saat darf weiter abgeholt werden.
             int ordered=V.OrderedSeed(plan.Crop);  // ↳ Prüft die offene Lieferung genau dieser Kultur.
             T($"Gemerkte Pflanzung   ·   {spacing}",Left,269,Span,17,Ink);  // ↳ Zeigt das bisherige Muster ohne fiktiven Flächenbedarf.
@@ -87,7 +92,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(mix!=""){  // ↳ Führt den Zweig aus, wenn mix!=""
             T($"{mix}   ·   {Euro.Show(d.Price)}",Left,414,Span,17,Green);  // ↳ Ruft T auf
             T(d.LoosePrice is decimal only?$"Ohne neue Großpackung   ·   {Euro.Show(only)}":"Zu wenige Einzelportionen am Regal.",Left,441,Span,15,Fade);  // ↳ Ruft T auf
-        }else T(d.Free>=d.Required?"Vorrat reicht aus.":d.Ordered>0?"Bezahlte Saat erst entladen.":d.Preordered>0?"Lieferplan vor dem Kauf prüfen.":"Noch keine passende Packung.",Left,418,Span,16,Green);  // ↳ Ende von Bedingung mix!=""
+        }else T(d.Free>=d.Required?"Vorrat reicht aus.":d.Ordered>0?"Bezahlte Saat erst entladen.":d.Preordered>0?"Vorbestellungen prüfen.":"Noch keine passende Packung.",Left,418,Span,16,Green);  // ↳ Unterscheidet verfügbare, bezahlte und vorbestellte Saat.
         string detail=d.Uncovered>0?$"{d.Uncovered} Portionen bleiben offen. {V.RestockNote(key)}".TrimEnd():  // ↳ Initialisiert detail mit je nach d.Uncovered>0 entweder $"{d.Uncovered}… oder d.Beds>d…
             d.Beds>d.OpenBeds?$"Für diesen Plan fehlen noch {d.Beds-d.OpenBeds} freie Beete. Du kannst im Voraus einkaufen.":  // ↳ Verknüpft die Teilausdrücke mit >
             d.Price>F.Money?$"Dir fehlen {Euro.Show(d.Price-F.Money)} allein für diese Sorte. Du kannst die Liste trotzdem planen.":  // ↳ Verknüpft die Teilausdrücke mit >
@@ -100,7 +105,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             else App.Tell("Der Saatbedarf hat sich geändert. Bitte erneut prüfen.");  // ↳ Ersetzt keine Einkaufsliste mit einem überholten Bedarf.
         },true,control:"Saatliste prüfen",advice:"Öffnet einen Entwurf. Die gespeicherte Liste ändert sich erst beim Speichern.");  // ↳ Ende von anonyme Funktion
         else if(d.Basket>0)Button(Left,540,Span,42,"Wagen an der Kasse prüfen",()=>Launch("checkout"),true);  // ↳ Sonst gilt die Bedingung d.Basket>0
-        else if(d.Free<d.Required&&(d.Preordered>0||d.Uncovered>0))Button(Left,540,Span,42,"Lieferplan prüfen",()=>{OpenStore();supplyBoard=true;},true);  // ↳ Die Vorbestellung bleibt bis zur Zahlung eine Zusage.
+        else if(d.Free<d.Required&&(d.Preordered>0||d.Uncovered>0))Button(Left,540,Span,42,d.Preordered>0?"Vorbestellungen prüfen":"Lieferplan prüfen",()=>SeedSupply(key),true);  // ↳ Öffnet den angekündigten Fachmarktreiter für die ausgewählte Kultur.
         else if(d.OpenBeds==0)Button(Left,540,Span,42,"Beet planen",()=>App.SwitchTool("hoe"),true);  // ↳ Sonst gilt die Bedingung d.OpenBeds==0
         else Button(Left,540,Span,42,"Zur Aussaat",()=>planningSeed=false,true);  // ↳ Führt den Alternativzweig aus
         Button(Left,593,168,39,"Handel öffnen",()=>{  // ↳ Bietet „Handel öffnen“ als Aktion an
