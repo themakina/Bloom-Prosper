@@ -518,7 +518,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int rotted=j.Tool=="harvest"?WetLoss(b):0;  // ↳ Initialisiert rotted mit je nach j.Tool=="harvest" entweder WetLoss(b) oder 0
         int frozen=j.Tool=="harvest"?FrostLoss(b):0;  // ↳ Initialisiert frozen mit je nach j.Tool=="harvest" entweder FrostLoss(b) oder 0
         int quality=j.Tool=="harvest"&&crop!=""?Game.Grade(b):0;  // ↳ Initialisiert quality mit je nach j.Tool=="harvest"&&crop!… entweder Game.Grade(b) oder 0
-        var claim=j.Tool=="harvest"?ClaimFor(b):null;  // ↳ Initialisiert claim mit je nach j.Tool=="harvest" entweder ClaimFor(b) oder null
+        var claim=j.Tool=="harvest"&&harvested==Game.HarvestUnits(b)?ClaimFor(b):null;  // ↳ Ermittelt den Anspruch für die gesamte Runde erst beim letzten Gang, vor dem Leeren des Beets.
         // The stand keeps its line while it regrows. The cleared bed forgets it.
         var strain=j.Tool=="harvest"?Bred(b):null;  // ↳ Initialisiert strain mit je nach j.Tool=="harvest" entweder Bred(b) oder null
         bool pollinated=j.Tool=="harvest"&&PollenOf(b)!=null;  // ↳ Initialisiert pollinated mit j.Tool=="harvest"&&PollenOf(b)!=null

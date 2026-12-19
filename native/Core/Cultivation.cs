@@ -33,9 +33,9 @@ public sealed partial class Game  // ↳ Definiert die Klasse Game
 
     // Gleiche Pflanzdichte, Nährstoffgrenze und Mindesternte auch für den
     // Vergleich mit einem anderen Standortverlust. Keine Bestandsänderung.
-    public int ProjectedYield(Tile t,int local){  // ↳ Definiert ProjectedYield mit Rückgabetyp int
-        if(t.Crop=="")return 0;  // ↳ Liefert 0, falls t.Crop==""
-        if(t.RemainingCrop>0)return t.RemainingCrop;  // ↳ Verhindert, dass eine angefangene Ernte beim nächsten Gang erneut in voller Höhe entsteht.
+    public int ProjectedYield(Tile t,int local)=>t.RemainingCrop>0?t.RemainingCrop:CycleYield(t,local);  // ↳ Auf dem Beet ist nur der noch nicht geerntete Rest verfügbar.
+    internal int CycleYield(Tile t,int local){  // ↳ Vergleicht Standortverluste über dieselbe ganze Kulturrunde, auch nach der ersten Ladung.
+        if(t.Crop=="")return 0;  // ↳ Auf einem freien Beet steht keine Ernte.
         var pattern=Planting.For(t);  // ↳ Initialisiert pattern mit Planting.For(t)
         if(t.Density<=0||!S.Options.Nutrients)return Math.Max(1,pattern.Yield-local);  // ↳ Liefert den größeren Wert aus (1,pattern.Yield-local), falls t.Density<=0||!S.Options.Nutrients
         var s=t.Soil;  // ↳ Initialisiert s mit t.Soil
