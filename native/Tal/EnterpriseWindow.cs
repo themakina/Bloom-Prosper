@@ -7,6 +7,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public partial class Hud  // ↳ Definiert die Klasse Hud
 {  // ↳ Beginn von Hud
     int enterpriseTab,enterpriseSpan=7,productPage,assetPage,enterpriseShown,enterpriseReasons;  // ↳ Legt enterpriseTab, enterpriseSpan, productPage, assetPage, enterpriseShown, enterpriseReasons vom Typ int an
+    internal string EnterpriseSpoilage {get;private set;}="";  // ↳ Hält den sichtbaren Anteil für die Bedienprobe bereit.
     string productChoice="";  // ↳ Initialisiert productChoice mit ""
     // Read by the client probe. Rows are the listed products or assets, Reasons the sentences shown for the chosen product.
     internal (int Tab,int Span,string Product,int Rows,int Reasons) EnterpriseView=>  // ↳ EnterpriseView liefert (enterpriseTab,enterpriseSpan…
@@ -87,6 +88,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     void ProductBoard(){  // ↳ Definiert die Aktion ProductBoard
         var rows=V.ProductResults(enterpriseSpan).Where(r=>r.Active||r.Stored>0).ToList();  // ↳ Initialisiert rows mit eine Liste aus V.ProductResults(enterpriseSpan).Where(r…
+        EnterpriseSpoilage="";  // ↳ Bei leerer Liste bleibt kein Wert der vorigen Auswahl stehen.
         enterpriseShown=rows.Count;enterpriseReasons=0;  // ↳ Setzt enterpriseShown auf rows.Count
         PageBar("Deckungsbeitrag je Produkt",546,192,440,rows.Count,productPage,5,n=>productPage=n);  // ↳ Ruft PageBar auf
         SpanButtons();  // ↳ Ruft SpanButtons auf
@@ -125,14 +127,19 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             line=Paragraph(sentence,566,line,540,sentence.Contains("bringt Verlust")?Rust:sentence.Contains("bringt Gewinn")?Green:Ink,15,20)+3;  // ↳ Setzt line auf Paragraph(sentence,566,line,540,sentence…
             enterpriseReasons++;  // ↳ Erhöht enterpriseReasons um eins
         }  // ↳ Ende von Schleife über V.ExplainProduct(pick.K…
-        T("LETZTE VERKÄUFE",1136,528,290,14,Green);  // ↳ Zeichnet den Text „LETZTE VERKÄUFE“
-        var notes=V.SaleNotes(pick.K).Take(4).ToArray();  // ↳ Initialisiert notes mit ein Array aus V.SaleNotes(pick.K).Take(4)
-        if(notes.Length==0)T("Noch kein Verkauf gebucht.",1136,560,290,15,Fade);  // ↳ Zeichnet den Text „Noch kein Verkauf gebucht.“, falls notes.Length==0
-        int ny=560;  // ↳ Initialisiert ny mit 560
+        T("VERKAUF + VERDERB · "+SpanName(enterpriseSpan).ToUpperInvariant(),1136,528,290,14,Green);  // ↳ Benennt die Bezugsmenge und den ausgewählten Zeitraum.
+        EnterpriseSpoilage=pick.SpoilagePercent is {} share?  // ↳ Nur protokollierte Stückzahlen der gewählten Ware verwenden.
+            $"Verdorben {pick.Lost} von {pick.SoldOrSpoiled} · {share.ToString("0.#",System.Globalization.CultureInfo.GetCultureInfo("de-DE"))} %":  // ↳ Macht die Berechnung direkt nachprüfbar.
+            "Verderb nicht berechenbar";  // ↳ Fehlende Abgänge nicht als null Prozent darstellen.
+        T(EnterpriseSpoilage,1136,551,290,15,Ink);  // ↳ Zeigt die Rechnung unabhängig von der Länge der Produkterklärung.
+        T("LETZTE VERKÄUFE",1136,582,290,14,Green);  // ↳ Die letzten vier Belege bleiben unterhalb der Quote sichtbar.
+        var notes=V.SaleNotes(pick.K).Take(4).ToArray();  // ↳ Der Belegauszug bildet keine eigene Grundlage für die Quote.
+        if(notes.Length==0)T("Noch kein Verkauf gebucht.",1136,606,290,15,Fade);  // ↳ Auch bei ausschließlichem Verderb bleibt die Verkaufsliste leer.
+        int ny=606;  // ↳ Reserviert in der rechten Spalte Platz für vier Belege.
         foreach(var note in notes){  // ↳ Verarbeitet jedes note aus notes
             T($"Tag {note.Day}   ·   {(note.Via==""?"Verkauf":note.Via)}   ·   {note.Units} Stück",1136,ny,290,15,Ink);  // ↳ Ruft T auf
             T($"Erlös {Euro.Show(note.Value)}   ·   Kosten {Euro.Show(note.Cost)}",1136,ny+20,290,14,Fade);  // ↳ Ruft T auf
-            ny+=52;  // ↳ Ergänzt ny um 52
+            ny+=44;  // ↳ Belässt unter der letzten Kostenzeile Abstand zum Kartenrand.
         }  // ↳ Ende von Schleife über notes
     }  // ↳ Ende von ProductBoard
 

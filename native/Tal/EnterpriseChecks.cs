@@ -157,6 +157,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         var reaped=V.Balance();  // ↳ Initialisiert reaped mit V.Balance()
         Must(lots.Length==3&&reaped.Growing==0&&reaped.Goods==growing&&lots.Sum(V.CostOf)==growing&&V.CostOf(lots[0])==seed+basket.Cost&&  // ↳ Prüft „Ernte trägt Saat und Kompost als Herstellkosten“
             V.ProductResultOf("radish") is {Sold:0,Stored:>0} stored&&stored.StoredCost==growing,"Ernte trägt Saat und Kompost als Herstellkosten");  // ↳ Ruft V.ProductResultOf mit "radish" auf
+        Open("ledger");yield return 0;Hit("Betrieb");yield return 0;  // ↳ Ruft die Produktauswertung vor dem ersten Verkauf auf.
+        Must(Ui.EnterpriseSpoilage=="Verderb nicht berechenbar","Lagerware ohne Abgang");  // ↳ Reiner Lagerbestand liefert keine Quote.
+        Open("");yield return 0;  // ↳ Kehrt ohne Buchung zur Ernte zurück.
         int harvestDay=V.F.Day;  // ↳ Initialisiert harvestDay mit V.F.Day
 
         // Sale by hand. Two lots go to the market on the day of the harvest, the fed one stays in the store.
@@ -173,6 +176,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Open("ledger");yield return 0;Hit("Betrieb");yield return 0;  // ↳ Ruft Open mit "ledger" auf
         Must(Ui.EnterpriseView is {Tab:0,Span:7,Rows:1,Product:"radish"}&&Ui.HasAction("Warum Radieschen")&&  // ↳ Prüft „Produktseite nennt jeden Grund“
             Ui.EnterpriseView.Reasons==V.ExplainProduct("radish",7).Count,"Produktseite nennt jeden Grund");  // ↳ Verknüpft die Teilausdrücke mit ==
+        Must(Ui.EnterpriseSpoilage==$"Verdorben 0 von {ownUnits} · 0 %","Rest im Lager zählt nicht als Verkauf");  // ↳ Nur die zwei verkauften Chargen zählen zur Bezugsmenge.
         Ui.AuditPremium();Shot("betrieb-gewinn");  // ↳ Ruft Ui.AuditPremium auf
         Open("");yield return 0;  // ↳ Ruft Open mit "" auf
 
@@ -205,6 +209,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Betrieb 7 Tage");yield return 0;  // ↳ Löst „Betrieb 7 Tage“ im Test aus
         Must(Ui.EnterpriseView is {Span:7,Rows:1}&&Ui.EnterpriseView.Reasons==V.ExplainProduct("radish",7).Count,"Woche");  // ↳ Prüft „Woche“
         Hit("Warum Radieschen");yield return 0;  // ↳ Löst „Warum Radieschen“ im Test aus
+        Must(Ui.EnterpriseSpoilage==$"Verdorben 0 von {lots.Sum(l=>l.N)} · 0 %","Wochenquote mit beiden Verkaufstagen");  // ↳ Die Auswahl wechselt zurück zum längeren Zeitraum.
         Must(Ui.EnterpriseView.Product=="radish","Warum bleibt beim Produkt");  // ↳ Prüft „Warum bleibt beim Produkt“
         Page("Ergebnis",1);yield return 0;Ui.AuditPremium();Shot("betrieb-ergebnis");  // ↳ Ruft Page auf
         Page("Bilanz",2);yield return 0;Ui.AuditPremium();Shot("betrieb-bilanz");  // ↳ Ruft Page auf
