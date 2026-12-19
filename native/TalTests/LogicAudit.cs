@@ -678,6 +678,9 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         v.F.Money = 300;  // ↳ Fahrzeug und zwei Stunden Lohn finanzieren.
         foreach (var t in v.F.Tiles) { t.Age = t.Definition.Days; t.Soil.Moisture = 100; }  // ↳ Ein weiteres reifes Beet bleibt als Gegenangebot offen.
         int bed = v.F.Tiles[0].Id, other = v.F.Tiles[1].Id;  // ↳ Die Ziele nach dem Laden über ihre Kennung prüfen.
+        Accept(v.Checkout(v.QuoteBasket([new("werk.ernte", 1)])));  // ↳ Enno plant mit einer tatsächlich im Handel gekauften Ernteschere.
+        Accept(v.CollectGoods());  // ↳ Erst mit der Abholung ist das Werkzeug verfügbar.
+        for (int i = 0; i < 180 && v.Busy; i++) v.Advance(1 / Valley.ClockRate);  // ↳ Vor der Schicht die Ware ins Haus bringen.
         Accept(v.BuyBarrow());  // ↳ Ein Fahrzeug für den Hof.
         Accept(v.Engage("enno", Contract.Aushilfe));  // ↳ Enno darf die Karre einsetzen.
         Accept(v.SetDuties("enno", 0, false));  // ↳ Nur die manuell vergebene Ernte ausführen.
@@ -702,6 +705,14 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
             run.Note("P0 Verspätete Ernte bindet Gerät", "Rückweg passt nicht mehr");  // ↳ Nur die zu späte Vergabe muss scheitern.
         v.Advance(early / Valley.ClockRate);  // ↳ Auf dem echten Hof rechtzeitig anweisen.
         Accept(v.AssignStaff("enno", "harvest", bed));  // ↳ Den Rückweg aus der Arbeit selbst entstehen lassen.
+        var punctual = ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Gleiche Zusage ohne konkurrierenden eigenen Auftrag ausführen.
+        punctual.Advance((end - punctual.F.Minutes) / Valley.ClockRate);  // ↳ Exakt bis zum Ende der geplanten Schicht.
+        if (punctual.S.Lots is not [var timely] || punctual.FreeForSale(timely) != 1 || punctual.Employee("enno")!.Load != null || punctual.StaffTotals.Tasks != 1)  // ↳ Ohne weitere Belegung muss die kalkulierte Arbeitszeit reichen.
+            run.Note("P0 Rückweg dauert länger als geplant", "Freie Ernteschere");  // ↳ Keine zusätzliche Bildzeit für den Abschluss gewähren.
+        for (int i = 0; i < 600 && v.Employee("enno")!.Body.Work == 0; i++) v.Advance(.05 / Valley.ClockRate);  // ↳ Enno beginnt mit dem eingeplanten Werkzeug zu ernten.
+        Accept(v.Order("harvest", v.By(other)!.At));  // ↳ Die eigene Ernte hat Vorrang an der Schere und verzögert die restliche Handarbeit.
+        for (int i = 0; i < 100 && v.S.Lots.Count == 0; i++) v.Advance(.05 / Valley.ClockRate);  // ↳ Bis Enno seine einzige Charge aufgeladen hat.
+        v.Cancel();  // ↳ Den eigenen Auftrag vor der zweiten Ernte aufgeben.
         v.Advance((end + .0001 - v.F.Minutes) / Valley.ClockRate);  // ↳ Die Schichtgrenze mit der laufenden Einlagerung überschreiten.
         v.Advance(.001 / Valley.ClockRate);  // ↳ Der Schichtabschluss hat die laufende Übergabe bereits geprüft.
         var unloading = ValleyStore.Encode(v);  // ↳ Unmittelbar vor der Freigabe sichern.
