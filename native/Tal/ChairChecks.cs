@@ -46,9 +46,19 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
             KeyPress(Key.F1);yield return 0;Must(Ui.Explaining&&Ui.GuideTopic=="stuhl","Stuhlhilfe");KeyPress(Key.Escape);yield return 0;  // ↳ Die Hilfe bezieht sich auf das gewählte Teil.
             Hit("Lasur abbrechen");yield return 0;Must(Seat().Chairs==null&&V.F.Money==cash&&World.ChairMesh(id)==original,"Abbruch des übertragenen Entwurfs");  // ↳ Verwirft beide vorläufigen Sitzfarben.
             Hit("Stühle gestalten");yield return 0;Must(!Ui.HasAction("Lasur übertragen"),"Pipette nach Abbruch leer");  // ↳ Ein neuer Auftrag beginnt ohne frühere Übernahme.
+            Must(Ui.HasAction("Lasur zuletzt"),"Verlauf auch vor der ersten Zahlung erreichbar");  // ↳ Öffnet die Erklärung für eine noch leere Farbliste.
+            Hit("Lasur zuletzt");yield return 0;targets+=Ui.AuditFaces();  // ↳ Prüft die noch leere Auswahl mit großer Schrift.
+            Must(!Ui.HasAction("Farbton #346DAA"),"Abgebrochene Mischung fehlt im Verlauf");  // ↳ Das Übertragen allein zählt nicht als Zahlung.
+            Hit("Lasur Farbfelder");yield return 0;  // ↳ Der normale Weg zu den festen Farben bleibt offen.
             Hit("Lasur Fjord");yield return 0;Hit("Stuhl beauftragen");yield return 0;yield return 0;  // ↳ Bezahlt nur die Sitzfläche von Stuhl eins.
             var paid=World.ChairMesh(id);CheckChairMesh(original,paid,1,true);var after=World.RefreshModels(V);  // ↳ Vergleicht die reale Instanz nach dem Auftrag.
             Must(after[id]!=nodes[id]&&after[id+3]==nodes[id+3]&&Seat().Chairs==new ChairFinish(SeatOne:0x3c7183)&&V.F.Money==cash-.73m,"Nur die ausgewählte Terrasse erneuert");  // ↳ Prüft den Modellwechsel mit dem neuen Zustandsvergleich.
+            Hit("Stühle gestalten");yield return 0;Hit("Lasur zuletzt");yield return 0;Hit("Farbton #3C7183");yield return 0;  // ↳ Am bereits gestrichenen Sitz gibt es keinen zweiten Auftrag.
+            Must(!Ui.HasAction("Stuhl beauftragen")&&Paused,"Keine Doppelzahlung im Farbverlauf");  // ↳ Die Pause bleibt bestehen.
+            Hit("Stuhl Gestell");yield return 0;Must(!Ui.HasAction("Farbton #3C7183"),"Keine Sitzfarben am Gestell");  // ↳ Metall hat eine getrennte Liste.
+            Hit("Stuhl 2");yield return 0;Hit("Stuhl Sitzfläche");yield return 0;Hit("Farbton #3C7183");yield return 0;yield return 0;  // ↳ Nur der gewählte Nachbarsitz erhält eine neue Vorschau.
+            CheckChairMesh(paid,World.ChairMesh(id),2,true);targets+=Ui.AuditFaces();  // ↳ Kontrolliert die geänderten Sitzlatten und die Trefferflächen.
+            Hit("Lasur abbrechen");yield return 0;Must(V.F.Money==cash-.73m&&World.ChairMesh(id+3)==original&&Seat().Chairs==new ChairFinish(SeatOne:0x3c7183),"Sitzvorschau kostenlos verworfen");  // ↳ Der erste Sitz bleibt bezahlt, die zweite Terrasse unverändert.
             Hit("Stühle gestalten");yield return 0;Hit("Lasur aufnehmen");yield return 0;Hit("Stuhl 2");yield return 0;Hit("Lasur übertragen");yield return 0;  // ↳ Übernimmt die bezahlte Farbe ohne Beleuchtung.
             CheckChairMesh(paid,World.ChairMesh(id),2,true);Hit("Stuhl beauftragen");yield return 0;yield return 0;  // ↳ Die zweite Freigabe betrifft nur Stuhl zwei.
             var pair=World.ChairMesh(id);Hit("Stühle gestalten");yield return 0;Must(!Ui.HasAction("Stuhl beauftragen"),"Gleicher Ton bleibt gesperrt");  // ↳ Keine Doppelzahlung.
@@ -60,6 +70,18 @@ public partial class Main{  // ↳ Prüft das Gestaltungswerkzeug direkt am gedr
             Must(Seat().Degrees==22&&Seat().Chairs==new ChairFinish(SeatOne:0x3c7183,SeatTwo:0x3c7183,FrameTwo:0xe6dac4)&&V.F.Money==cash-2.17m&&World.ChairMesh(id+3)==original,"Drei Aufträge und unangetastete Nachbarn nach Laden");  // ↳ Der dritte und vierte Stuhl blieben unverändert.
             CheckChairMesh(pair,World.ChairMesh(id),2,false);Inspect(id,false);yield return 0;Hit("Stühle gestalten");yield return 0;Visible(1);  // ↳ Prüft die Instanz in der schrägen Aufstellung.
             Hit("Lasur Honig");yield return 0;KeyPress(Key.Escape);yield return 0;CheckChairMesh(pair,World.ChairMesh(id),2,false);  // ↳ Esc verwirft auch nach Laden ausschließlich den Entwurf.
+            foreach(string tone in new[]{"Honig","Salbei","Fjord","Kreide","Honig","Nuss"}){  // ↳ Vier Plätze mit Wiederholung und einer fünften Farbe belegen.
+                Hit("Stühle gestalten");yield return 0;Hit("Lasur "+tone);yield return 0;Hit("Stuhl beauftragen");yield return 0;yield return 0;  // ↳ Jeder Eintrag kommt aus einem ausdrücklich bezahlten Auftrag.
+            }  // ↳ Salbei ist nun die älteste verdrängte Farbe.
+            Hit("Stühle gestalten");yield return 0;Hit("Lasur zuletzt");yield return 0;targets+=Ui.AuditFaces();  // ↳ Die gefüllte Auswahl muss bei 120 Prozent Text erreichbar bleiben.
+            var colours=Ui.Faces.Where(face=>face.Id.StartsWith("Farbton #")).Select(face=>face.Id);  // ↳ Liest die tatsächliche Reihenfolge der Schaltflächen.
+            Must(colours.SequenceEqual(new[]{"Farbton #684736","Farbton #C48639","Farbton #E6DAC4","Farbton #3C7183"}),"Vier jüngste verschiedene Sitzfarben · "+string.Join(", ",colours));  // ↳ Die Wiederholung zählt einmal, der älteste Ton entfällt.
+            Hit("Stuhl 2");yield return 0;Hit("Farbton #C48639");yield return 0;Hit("Stuhl beauftragen");yield return 0;yield return 0;  // ↳ Übernimmt Honig am zweiten Sitz mit eigener Zahlung.
+            Must(Seat().Chairs==new ChairFinish(SeatOne:0x684736,SeatTwo:0xc48639,FrameTwo:0xe6dac4)&&V.F.Money==cash-2.17m-7*.73m&&Paused,"Einzelpreis und Ziel beim Wiederverwenden");  // ↳ Gleicher Preis und unverändertes Gestell.
+            Inspect(V.Home.Id,false);yield return 0;Hit("Haus gestalten");yield return 0;Hit("Lasur zuletzt");yield return 0;  // ↳ Wechselt vom Sitz zur eigenen Holzfassade.
+            Must(!Ui.HasAction("Farbton #C48639")&&V.S.Finish==null,"Keine Sitzfarben im Wandverlauf");  // ↳ Auch Holz und Holz bleiben getrennt.
+            Hit("Lasur abbrechen");yield return 0;  // ↳ Gibt die Ansicht an den Inspektor zurück.
+            GD.Print("OK FARBVERLAUF STUHL · vier Töne, Reihenfolge, Wiederwahl, Materialgrenze, Pause und Einzelpreis");  // ↳ Meldet die abgeschlossene Bedienprobe.
             var found=Ui.FaceIssues.Except(issues).ToArray();Must(found.Length==0,string.Join(" / ",found));  // ↳ Untersucht Beschriftungen und Bedienflächen.
             GD.Print($"OK STUHLFARBEN 3D · {GetWindow().Size} · {targets} Ziele · zwei Tische, getrennte Teile, Pipette, Abbruch, 2,17 €, Modellwechsel und 22° nach Laden");  // ↳ Kennzeichnet den erfolgreich geprüften Ablauf.
         }finally{Desk=saved;Paused=false;}  // ↳ Gibt die Anzeige und die Simulation an den nächsten Lauf zurück.

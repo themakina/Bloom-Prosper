@@ -236,15 +236,44 @@ def published_proof(current):  # ↳ Definiert die Funktion published_proof
     if git("tag", "--list", "release-" + version):  # ↳ Eine bereits veröffentlichte Ausgabe darf nicht als kommende Version gelten.
         raise ValueError("Kennzeichnung als Entwicklungsstand und Quell-Tags widersprechen sich")  # ↳ Bricht mit ValueError("Kennzeichnung als Entwicklungsstand… ab.
     release = rev("refs/tags/release-" + published)  # ↳ Setzt release auf rev("refs/tags/release-" +…
-    if git("merge-base", release, rev(current["base"])).decode().strip() != release:  # ↳ Prüft die Bedingung git("merge-base", release…
-        raise ValueError("Veröffentlichung fehlt im Ausgangsstand")  # ↳ Bricht mit ValueError("Veröffentlichung fehlt im… ab.
+    return release_proof(current, release, published)  # ↳ Prüft die ältere Windows-Ausgabe und die Herkunft ihrer Protokolle.
+
+
+def release_proof(current, release, published):
+    """Prüft bei beiden Versionsfolgen denselben Quell-Tag, die Kette und das Windows-Paket."""
+    from bestand import git, rev  # ↳ Die Nachweise stammen aus dem unveränderten Freigabe-Commit.
+
     proof = json.loads(git("show", release + ":docs/Hofgarten/Pruefstand.json"))  # ↳ Setzt proof auf json.loads(git("show", release +…
     if proof["version"] != published or proof.get("published", published) != published:  # ↳ Prüft die Bedingung proof["version"] != published or…
         raise ValueError("Prüfstand im Quell-Tag stimmt nicht mit der Veröffentlichung überein")  # ↳ Bricht mit ValueError("Prüfstand im Quell-Tag stimmt nicht… ab.
+    base = rev(current["base"])  # ↳ Die Methodenbasis kann älter als die letzte Windows-Ausgabe sein.
+    common = git("merge-base", release, base).decode().strip()  # ↳ Ermittelt die Reihenfolge der beiden belegten Stände.
+    if published != current["version"] and common == release:
+        # Eine neue Prüfkette beginnt wie bisher frühestens bei der Freigabe.
+        first = current.get("baseline", current)["code"]  # ↳ Auch der erste dokumentierte Lauf muss zur neuen Basis gehören.
+        if git("merge-base", base, first).decode().strip() != base:
+            raise ValueError("Erster Prüflauf liegt vor der neuen Basis")
+    else:
+        if common != base or git("merge-base", release, current["code"]).decode().strip() != release:
+            raise ValueError("Weiterentwicklung baut nicht auf der Veröffentlichung auf")
+        check_history(current, proof)  # ↳ Der bisherige Vergleich bleibt nur bei lückenloser Fortführung gültig.
     archive = archive_path(proof)  # ↳ Vergleicht den zur veröffentlichten Version gehörenden Nachweis mit dem Quell-Tag.
     if git("show", release + ":" + archive).decode("utf-8") != (ROOT / archive).read_text(encoding="utf-8"):  # ↳ Prüft die Bedingung git("show", release + ":" +…
         raise ValueError("Paketnachweis seit der Veröffentlichung geändert")  # ↳ Bricht mit ValueError("Paketnachweis seit der… ab.
     return proof  # ↳ Liefert proof
+
+
+def check_history(current, proof):
+    """Die unveränderte Folge bis einschließlich Freigabe muss am Anfang des Archivs stehen."""
+    if any(current.get(key) != proof.get(key) for key in ("base", "baseline", "report")):
+        raise ValueError("Ausgangspunkt der fortgeführten Prüfung geändert")
+    run = {key: proof[key] for key in ("platform", "code", "results", "supplement")}  # ↳ Entspricht dem Eintrag von pruefstand_eintragen.py.
+    if "parallel" in proof:
+        run["parallel"] = proof["parallel"]  # ↳ Übernommene Protokolle behalten den tatsächlichen Code- und Ergebnisstand.
+    expected = [*proof.get("archives", []), run]  # ↳ Schützt frühere Läufe, ihre Reihenfolge und die Freigabe selbst.
+    kept = current.get("archives", [])
+    if kept[:len(expected)] != expected or kept.count(run) != 1:
+        raise ValueError("Freigabelauf oder frühere Nachweise im fortgeführten Prüfstand verändert")
 
 
 def continued_proof(current):  # ↳ Definiert die Funktion continued_proof
@@ -261,21 +290,8 @@ def continued_proof(current):  # ↳ Definiert die Funktion continued_proof
     release = rev("refs/tags/release-" + version)  # ↳ Setzt release auf rev("refs/tags/release-" +…
     if git("merge-base", current["results"], release).decode().strip() == current["results"]:  # ↳ Prüft die Bedingung git("merge-base", current["results"]…
         return current  # ↳ Liefert current
-    if git("merge-base", release, current["code"]).decode().strip() != release:  # ↳ Prüft die Bedingung git("merge-base", release…
-        raise ValueError("Weiterentwicklung baut nicht auf der Veröffentlichung auf")  # ↳ Bricht mit ValueError("Weiterentwicklung baut nicht auf… ab.
-    proof = json.loads(git("show", release + ":docs/Hofgarten/Pruefstand.json"))  # ↳ Setzt proof auf json.loads(git("show", release +…
-    if proof["version"] != version or proof.get("published", version) != version:  # ↳ Prüft die Bedingung proof["version"] != version or…
-        raise ValueError("Prüfstand im Quell-Tag stimmt nicht mit der Veröffentlichung überein")  # ↳ Bricht mit ValueError("Prüfstand im Quell-Tag stimmt nicht… ab.
-    keys = ("platform", "code", "results", "supplement")  # ↳ Setzt keys auf ("platform", "code", "results"…
-    run = {key: proof[key] for key in keys}  # ↳ Setzt run auf {key: proof[key] for key in keys}
-    if (proof["base"] != current["base"] or proof.get("baseline") != current.get("baseline")  # ↳ Prüft die Bedingung (proof["base"] != current["base"] or…
-            or run not in [{key: kept.get(key) for key in keys} for kept in current.get("archives", [])]):  # ↳ Ergänzt continued_proof um or run not in [{key: kept.get(key)…
-        raise ValueError("Freigabelauf fehlt im fortgeführten Prüfstand")  # ↳ Bricht mit ValueError("Freigabelauf fehlt im fortgeführten… ab.
     check_development(version)  # ↳ Auch ohne Versionssprung muss die Weiterentwicklung erkennbar bleiben.
-    archive = archive_path(proof)  # ↳ Vergleicht den zur veröffentlichten Version gehörenden Nachweis mit dem Quell-Tag.
-    if git("show", release + ":" + archive).decode("utf-8") != (ROOT / archive).read_text(encoding="utf-8"):  # ↳ Prüft die Bedingung git("show", release + ":" +…
-        raise ValueError("Paketnachweis seit der Veröffentlichung geändert")  # ↳ Bricht mit ValueError("Paketnachweis seit der… ab.
-    return proof  # ↳ Liefert proof
+    return release_proof(current, release, version)  # ↳ Herkunft und Paket bleiben unabhängig von der Versionsnummer geschützt.
 
 
 def check_download():  # ↳ Definiert die Funktion check_download

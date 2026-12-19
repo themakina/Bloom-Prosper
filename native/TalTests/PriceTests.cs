@@ -294,6 +294,35 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
             rows.SelectMany(r=>r).Count(p=>p.Label.StartsWith("Menge dieser Fahrt"))==1&&rows.Sum(r=>r.Sum(p=>p.Amount))==sale.Price,"Lieferung und eigene Menge am Dorfmarkt");  // ↳ Nur das zweite Stück erhält den zusätzlichen Mengenabschlag.
         Console.WriteLine("OK REGIONALANGEBOT · Regen und Hagel ohne Ausfall, Trockenheit, Dauerregen, Spätfrost, Markt aus, Nachbarlieferung nach Eröffnung, Vorschau ohne Buchung");  // ↳ Meldet die geprüften Preiswege.
     }  // ↳ Ende der regionalen Preisprobe.
+    static void ChangedSale(){  // ↳ Zwei übereinstimmende, nachträglich ersetzte Preisbelege sind keine neue Zusage.
+        const string k="lettuce";  // ↳ Am Regentag unterscheiden sich alte und aktuelle Preisrechnung.
+        foreach(string change in new[]{"Regen","Stückpreis","Festpreis"})foreach(bool loaded in new[]{false,true}){  // ↳ Versand und Wiedereinstieg bilden jeweils den verbindlichen Ausgangspunkt.
+            var v=Valley.Create(263);v.F.Money=200;v.F.Forecast="rain";  // ↳ Der Stand ist bezahlbar, der Regen erzeugt keine Versorgungslücke.
+            Check(v.Finish().Ok&&v.Build("stand",new Cell(0,5)).Ok,"Verkauf am Regentag vorbereiten");  // ↳ Beide Wege sind auf demselben Hof verfügbar.
+            Stock(v,k,1);  // ↳ Die Ware bleibt über Nacht frisch.
+            int stand=v.S.Sites.Single(b=>b.Kind=="stand").Id;  // ↳ Ermittelt den gebauten Verkaufsort.
+            var offer=change=="Stückpreis"?v.StandOffer(stand,k,1,1,false,1m)!:v.Offer(v.Market.Id,k,1,1)!;  // ↳ Auch der niedrigere Ersatzpreis wäre als neues Gebot zulässig.
+            if(change=="Festpreis")v.F.Minutes=1439;  // ↳ Verschiebt die Übergabe bis nach dem Tageswechsel.
+            Check(v.Ship(offer).Ok,"Verkaufszusage");  // ↳ Startet den tatsächlichen Transport.
+            if(change=="Festpreis")v.Advance(1/Valley.ClockRate);  // ↳ Lässt die Simulation den Vortagespreis festschreiben.
+            if(loaded)v=CheckedReload(v,Check);  // ↳ Lädt nur den echten Auftrag vor der Veränderung.
+            var buyer=v.S.People[offer.Buyer];var jobs=v.Player.Jobs;  // ↳ Verkäufer und Haushalt führen getrennte Belege.
+            decimal cash=v.F.Money,wallet=buyer.Wallet;  // ↳ Beide Konten nach einem eventuellen Tageswechsel sichern.
+            TaskOrder Alter(TaskOrder j)=>change switch{  // ↳ Ersetzt dieselbe Preisangabe auf beiden Seiten.
+                "Regen"=>j with{RegionalPrice=false},  // ↳ Würde den historischen Zuschlag auslösen.
+                "Stückpreis"=>j with{UnitPrice=.99m},  // ↳ Bleibt innerhalb der Gebotsgrenze.
+                _=>j with{Agreed=j.Agreed+.01m}};  // ↳ Würde die echte Mitternachtszusage um einen Cent erhöhen.
+            if(change=="Festpreis")Check(jobs[^1].Agreed==offer.Price,"Unveränderter Vortagespreis");  // ↳ Belegt den regulären Übergang von der Zusage zum Festpreis.
+            jobs[^1]=Alter(jobs[^1]);buyer.Jobs[0]=Alter(buyer.Jobs[0]);  // ↳ Die Belege widersprechen einander nicht.
+            bool rejected=false;  // ↳ Prüft Speichern und Übergabe unabhängig voneinander.
+            try{ValleyStore.Encode(v);}catch(InvalidDataException){rejected=true;}  // ↳ Ein veränderter Auftrag darf nicht als Altstand ausgegeben werden.
+            for(int n=0;n<1000&&v.Busy;n++)v.Advance(1/Valley.ClockRate);  // ↳ Lässt die Ware nach der abgewiesenen Übergabe zurückkehren.
+            Check(!v.Busy&&v.Stock==1&&v.AvailableStock(k,1)==1&&v.F.Money==cash&&buyer.Wallet==wallet&&v.F.Market[k].Supply==0,  // ↳ Keine Abgabe, Gegenbuchung, dauerhafte Sperre oder Marktänderung.
+                $"Veränderte Zusage ausgeführt · {change} · geladen {loaded} · gebucht {v.F.Money-cash}");  // ↳ Nennt im Fehlerfall den tatsächlich verbuchten Betrag.
+            Check(rejected&&CheckedReload(v,Check).Stock==1,"Veränderte Zusage gespeichert oder Rückkehr nicht ladbar");  // ↳ Der bereinigte Hof ist wieder speicherbar.
+        }  // ↳ Alle sechs Kombinationen sind unabhängig.
+        Console.WriteLine("OK VERKAUFSBINDUNG · Preisart, Stückpreis und Festpreis beidseitig geändert, vor und nach Laden ohne Buchung, Ware wieder frei");  // ↳ Kennzeichnet die gesonderte Prüfung im Preiswegelauf.
+    }  // ↳ Ende der Gegenproben zur laufenden Zusage.
     static void RainCommitments(){  // ↳ Trennt alte Wetterzusagen von neuen Marktpreisen beim Speichern und Auszahlen.
         foreach(bool old in new[]{false,true}){  // ↳ Verwendet denselben Regenhof für beide Preisgenerationen.
             var v=Valley.Create(263);v.F.Forecast="rain";Check(v.Finish().Ok,"Regentag mit Verkaufsweg");  // ↳ Erzeugt die Bedingungen der alten Zusage.
@@ -302,6 +331,15 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
             var offer=v.Offer(v.Market.Id,k,1,1)!;  // ↳ Holt den aktuellen Preis des Dorfs.
             Check(offer.Price==16.17m&&v.Ship(offer).Ok,"Kopfsalat versenden");  // ↳ Beginnt den tatsächlichen Transport.
             var seller=v.Player.Jobs;var buyer=v.S.People[offer.Buyer].Jobs;  // ↳ Prüft beide Seiten der Übergabe.
+            if(!old){  // ↳ Prüft eine gemeinsame Änderung im gespeicherten Hof vor dem ersten Laden.
+                var raw=ValleyStore.Encode(v);  // ↳ Tag zwei mit erst heute geernteter Ware.
+                string Json(TaskOrder job)=>System.Text.Json.JsonSerializer.Serialize(job,Data.Json);  // ↳ Ersetzt gezielt nur die beiden Aufträge.
+                foreach(var job in new[]{seller[^1],buyer[0]})  // ↳ Trägt auf beiden Seiten den gleichen höheren Festpreis ein.
+                    raw=MigrationTests.Edit(raw,Json(job),Json(job with{Agreed=offer.Price+1}),"BPTAL02\n");  // ↳ Die übrigen Daten bleiben gültig.
+                bool rejected=false;  // ↳ Ein heutiger Salat kann gestern noch nicht unterwegs gewesen sein.
+                try{ValleyStore.Decode(raw);}catch(InvalidDataException e)when(e.Message.Contains("Liefercharge")){rejected=true;}  // ↳ Verlangt den Widerspruch zur Liefercharge.
+                Check(rejected,"Erfundener Vortagespreis für heutige Ware geladen");  // ↳ Der unveränderte Spielstand bleibt anschließend nutzbar.
+            }  // ↳ Ende der Probe am gespeicherten Hof.
             Check(seller[^1].RegionalPrice&&buyer[0].RegionalPrice,"Preisart fehlt");  // ↳ Verlangt die neue Preisrechnung bei neuen Aufträgen.
             if(old){  // ↳ Stellt die gespeicherte Auftragsform vor der Umstellung wieder her.
                 seller[^1]=seller[^1] with{RegionalPrice=false};  // ↳ Ändert zunächst nur die Verkaufsseite.
@@ -309,6 +347,7 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
                 try{ValleyStore.Encode(v);}catch(InvalidDataException){rejected=true;}  // ↳ Prüft die echte Speichergrenze.
                 Check(rejected,"Widersprüchliche Preisarten gespeichert");  // ↳ Schließt eine einseitige Umschaltung aus.
                 buyer[0]=buyer[0] with{RegionalPrice=false};  // ↳ Bei Altständen fehlt die Preisart auch auf Käuferseite.
+                v=new Valley(v.S,false);  // ↳ Simuliert eine bereits vor dem Laden bestehende Zusage aus dem alten Preisverfahren.
             }  // ↳ Ende der Altstandsvorbereitung.
             decimal cash=v.F.Money,wallet=v.S.People[offer.Buyer].Wallet,due=old?18.11m:16.17m;  // ↳ Vergleicht die beiden tatsächlich vereinbarten Stückpreise.
             v=CheckedReload(v,Check);  // ↳ Fordert bytegleichen Speicherstand vor der Übergabe.
@@ -331,6 +370,7 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         var seller=v.Player.Jobs;var buyer=v.S.People[customer].Jobs;  // ↳ Bezieht die Verkaufsperson und den Haushalt ein.
         seller[^1]=seller[^1] with{RegionalPrice=false,UnitPrice=agreed};  // ↳ Stellt die gespeicherte Direktzusage des Verkäufers wieder her.
         buyer[0]=buyer[0] with{RegionalPrice=false,UnitPrice=agreed};  // ↳ Stellt die zugehörige Kaufzusage des Haushalts wieder her.
+        v=new Valley(v.S,false);  // ↳ Übernimmt die historischen Belege als eigene Sitzung ohne erneute Wetterwirkung.
         decimal cash=v.F.Money,wallet=v.S.People[customer].Wallet;  // ↳ Hält die Kontostände vor der Übergabe fest.
         v=CheckedReload(v,Check);  // ↳ Die niedrigere heutige Grenze darf den alten Spielstand nicht sperren.
         for(int n=0;n<1000&&v.Busy;n++)v.Advance(1/Valley.ClockRate);  // ↳ Schließt den Weg bis zum Stand ab.
@@ -574,7 +614,7 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
             }  // ↳ Ende von Bedingung v.DealQuote(k) is {Buyer:not ""}…
         }  // ↳ Ende von Schleife über goods
         Check(graded==0&&bundled==0,"Stückpreis bei Güte oder Menge abweichend");  // ↳ Jeder Unterschied zur Stückrechnung ist ein Fehler.
-        Archive();RegionalSupply();RainCommitments();  // ↳ Prüft das Angebot und die Abwärtskompatibilität vor den Festpreisen.
+        Archive();RegionalSupply();ChangedSale();RainCommitments();  // ↳ Prüft das Angebot und die Abwärtskompatibilität vor den Festpreisen.
         StandCosts();  // ↳ Prüft die Unterdeckung am Hofstand mit echten Einkäufen und Ernten.
         BasketPrices();  // ↳ Prüft alle Preisanteile vor dem Fachmarktkauf.
         MarketPrices();  // ↳ Deckt den direkten Verkauf an den Dorfmarkt ab.

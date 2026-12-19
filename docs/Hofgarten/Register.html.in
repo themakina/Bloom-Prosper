@@ -107,7 +107,7 @@ function change(name,q=""){
  const hints={groups:"Gleicher Wortlaut kann unterschiedliche Sachverhalte betreffen. Alle Original-IDs bleiben erhalten.",
  parts:"Ein Nachweis gilt nur für die angezeigte Teilprobe. Ungeprüfte Aspekte bleiben offen.",
  tasks:"Priorisierte Prüf- und Entwicklungsarbeiten. Der Rang ergänzt die Priorität des Hauptthemas.",
- change:D.stand.previous+" → "+D.version+" · Änderungen am C#-Code. Ein Namenswechsel belegt keinen Funktionsverlust."};
+ change:D.metrics.baseVersion+" → "+D.version+" · Änderungen am C#-Code. Ein Namenswechsel belegt keinen Funktionsverlust."};
  if(hints[mode])el("hint").textContent=hints[mode];
  show();
 }
@@ -132,7 +132,7 @@ function custom(r){
   for(const key of [...r.targets,...r.refs])links.append(jump(key))
  }else if(r.action){
   block("Prüfauftrag",r.action);block("Mögliche Zuordnung",r.hint);
-  if(r.before)body.append(gitLink(r.oldFile,r.before,D.stand.base),make("p",D.stand.previous));
+  if(r.before)body.append(gitLink(r.oldFile,r.before,D.stand.base),make("p",D.metrics.baseVersion));
   if(r.file)body.append(gitLink(r.file,r.after,D.stand.code,r.line),make("p",D.version));
   for(const key of r.refs)links.append(jump(key))
  }else{
@@ -171,7 +171,7 @@ function card(r){
   block("Bloom Intelligence",r.mind);block("Umfang und Ziel",r.scope);block("Abnahme und offene Arbeit",r.accept);
   block("Migration",r.migration+" · "+r.issue);block("Frühere Grundlage",r.earlier+" · "+r.prior);
   block("Heutige Quellstelle",r.current);block("Themenprüfung",r.case);
-  body.append(grid(r));block("Versionsvergleich",D.stand.previous+" · "+r.was+" → "+D.version+" · "+r.state+" · "+r.summary);
+  body.append(grid(r));block("Versionsvergleich",D.metrics.baseVersion+" · "+r.was+" → "+D.version+" · "+r.state+" · "+r.summary);
   block("Frühere Bediennotiz",r.earlierUx);block("Systemauftrag",r.system,"code");block("UI-Aufträge",r.ui,"code");
   block("Nächster Schritt",r.improve!==r.issue?r.improve:"");
   block("Teilnachweis",[r.src,r.check,r.log,r.line].filter(Boolean).join("\n"),"code");
