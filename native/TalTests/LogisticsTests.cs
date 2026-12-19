@@ -284,7 +284,34 @@ public static partial class LogisticsTests  // ↳ Definiert die Klasse Logistic
         Check(fish.Ledger is {Used:1,Discarded:2}&&fish.Pantry(4)==0,"Keine doppelte Verwertung");  // ↳ Prüft „Keine doppelte Verwertung“
         Console.WriteLine($"OK Kunden · Erstes Gebot {first.Limit:F2} EUR, eigener Preis {target:F2} EUR über bisheriger Grenze, persönliches Budget, Nachfrage, Verbrauch und zwei verdorbene Einkäufe");  // ↳ Gibt $"OK Kunden · Erstes Gebot… aus
     }  // ↳ Ende von PremiumAndPantry
+    static void DealWaste(){  // ↳ Vertrag und Komposter konkurrieren am letzten haltbaren Abend um dieselben Tomaten.
+        const string key="tomato";  // ↳ Für diese Kultur gibt es einen Dorfvertrag und eine begrenzte Lagerdauer.
+        var start=Valley.Create(263);start.F.Money=500;Yes(start.InstallBin());  // ↳ Die Kasse kann eine echte Vertragsstrafe begleichen.
+        int days=Valley.ShelfLife(key);  // ↳ Die Charge unabhängig vom Abstand bis zur ersten Abholung altern lassen.
+        int signed=1+Math.Max(0,days-1-Valley.DealLead),due=signed+Valley.DealLead;  // ↳ Beide Vorläufe am selben Abend enden lassen.
+        int units=start.DealQuote(key).Units;  // ↳ Die vereinbarte Stückzahl bestimmt beide Grenzfälle.
+        foreach(int extra in new[]{0,1,-1}){  // ↳ Vollständige Abholung, ein Überschuss und eine Fehlmenge unterscheiden.
+            var v=Reload(start);  // ↳ Jeder Vergleich beginnt mit leerem Komposter.
+            while(v.F.Day<=due){  // ↳ Nur der letzte Abend entscheidet über den Ausgang der ersten Lieferung.
+                if(v.F.Day==due-days+1)FarmFixtures.Stock(v,key,units+extra);  // ↳ Alle Stücke stammen vom selben Tag.
+                if(v.F.Day==signed)Yes(v.SignDeal(v.DealQuote(key)));  // ↳ Die normalen Lieferbedingungen aus der Vorschau verwenden.
+                if(v.F.Day==due)break;  // ↳ Den letzten Abend separat mit Laden prüfen.
+                Yes(v.Finish());  // ↳ Die Ware bis zur Abholung unverändert lagern.
+            }  // ↳ Ende des Vorlaufs.
+            v=Reload(v);  // ↳ Reservierungen und Abholung müssen auch nach dem Laden zusammenpassen.
+            Check(v.S.Lots.Count==units+extra&&v.S.Lots.All(l=>l.Until==due),"Letzter haltbarer Abend");  // ↳ Kein vorzeitiger Verderb in der Kontrollgruppe.
+            int delivered=extra<0?0:units,lost=units+extra-delivered;  // ↳ Bei Fehlmenge erfolgt keine Teilabholung.
+            var left=v.S.Lots.Skip(delivered).Select(l=>l.Origin).ToArray();  // ↳ Nur die nach der Auslagerung verbliebenen Chargen dürfen im Komposter ankommen.
+            if(extra==1){v.F.Minutes=1439.95;v.Advance(.05/Valley.ClockRate);}else Yes(v.Finish());  // ↳ Auch die automatisch fortlaufende Nacht mit Überschuss prüfen.
+            Check(v.Stock==0&&v.Deal!.Pickups!.Single().Units==delivered&&v.Ledger.Sales==delivered,"Vertragsmenge am Verfallstag");  // ↳ Die bezahlte Ware verlässt den Hof genau einmal.
+            Check(v.S.Spoiled==lost&&v.Ledger.Lost==lost&&v.Bin!.Waiting==lost&&v.Bin.Queue.Select(x=>x.Origin).SequenceEqual(left),"Verkaufte Tomaten im Komposter");  // ↳ Auch bei Platz im Behälter zählt nur tatsächlich verdorbene Ware.
+            Reload(v);  // ↳ Ein zweiter Zugriff auf verkaufte Ware würde die Reststoffbilanz ungültig machen.
+        }  // ↳ Ende der drei Vertragsmengen.
+        Console.WriteLine($"OK VERTRAGSKOMPOST · {units} Tomaten am letzten haltbaren Abend, kein Doppelverbrauch, ein Rest bei Überschuss, keine Teilabholung bei Fehlmenge, geladen");  // ↳ Die geprüfte Menge aus dem Vertrag ausgeben.
+    }  // ↳ Ende der gemeinsamen Abendabrechnung.
+
     static void WasteCycle(){  // ↳ Definiert die Aktion WasteCycle
+        DealWaste();  // ↳ Vor der normalen Kompostprobe die Abholung am Verfallstag prüfen.
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         Check(v.Bin==null&&!v.BinWork().Ok,"Kein kostenloser Start");  // ↳ Prüft „Kein kostenloser Start“
         Yes(v.InstallBin());  // ↳ Ruft Yes mit v.InstallBin() auf
