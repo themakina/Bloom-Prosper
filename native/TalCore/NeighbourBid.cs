@@ -61,7 +61,7 @@ public sealed class NeighbourBid : IBloomAdapter  // ↳ Definiert die Klasse Ne
             decimal held=Math.Max(i.Previous,price.Offer);  // ↳ In weiteren Runden bleibt mindestens das bisherige Gebot bestehen, soweit zulässig.
             if(held>price.Offer)parts.Add(new("Bisheriges Gebot",held-price.Offer));  // ↳ Zeigt die Anhebung gegenüber dem neuen Gebot.
             if(unit<held)parts.Add(new(limit<max?"Wunschpreis":"Höchstgebot",unit-held));  // ↳ Zeigt die wirksame Obergrenze.
-            if(i.Count>1)parts.Add(new($"Weitere {i.Count-1} Stück",unit*(i.Count-1)));  // ↳ Ergänzt die restliche Menge zum vereinbarten Stückpreis.
+            if(i.Count>1)parts.Add(new(i.Count==2?"Ein weiteres Stück":$"Weitere {i.Count-1} Stück",unit*(i.Count-1)));  // ↳ Ergänzt die restliche Menge zum vereinbarten Stückpreis.
         }  // ↳ Ende der Gebotsvariante.
         var middle=Price(0);  // ↳ Verwendet dieselbe Rechnung für die direkte Einigung und den mittleren Vorschlag.
         if(i.Ask>0&&i.Ask<=middle.Unit)Offer("match",middle);  // ↳ Der akzeptierte Wunschpreis ist bereits als Obergrenze enthalten.
@@ -93,6 +93,11 @@ public sealed class NeighbourBid : IBloomAdapter  // ↳ Definiert die Klasse Ne
 }  // ↳ Ende von NeighbourBid
 public sealed partial class BloomHub  // ↳ Definiert die Klasse BloomHub
 {  // ↳ Beginn von BloomHub
+    public IReadOnlyList<PricePart> CounterParts(BloomTicket ticket){  // ↳ Erklärt nur die aktuell ausgewählte Antwort dieses Hofs.
+        if(ticket.Spec.Id!=NeighbourBid.Key||catalog.Find(ticket.Spec.Id) is not NeighbourBid adapter||  // ↳ Verwendet den registrierten Adapter der laufenden Verhandlung.
+           !Validate(ticket,ticket.Selected,false).Ok)return [];  // ↳ Verwirft abgelaufene Runden oder Änderungen an Etat, Menge und Lieferweg ohne Bestellung.
+        return adapter.Parts(world,ticket.Ask,ticket.Selected);  // ↳ Die ursprüngliche Preisrechnung liefert Stückanteile und gegebenenfalls die weitere Menge.
+    }  // ↳ Ende der Gebotsprüfung für die Ansicht.
     public BloomTicket? Counter(BloomTicket previous,decimal unit){  // ↳ Definiert Counter mit Rückgabetyp BloomTicket?
         if(previous.Spec.Id!=NeighbourBid.Key||previous.Ask.Round>=2||unit<=0||!Euro.Valid(unit)||  // ↳ Liefert null, falls previous.Spec.Id!=NeighbourBid…
            !Validate(previous,previous.Selected,false).Ok)return null;  // ↳ Ergänzt die Bedingung previous.Spec.Id!=NeighbourBid…

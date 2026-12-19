@@ -73,21 +73,33 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         var parts=adapter.Parts(v,pair,"match");  // ↳ Schlüsselt die direkte Einigung auf.
         Check(parts.Sum(x=>x.Amount)==.02m&&parts.Any(x=>x.Label=="Wunschpreis"),"Wunschpreis für zwei Äpfel");  // ↳ Prüft die Begrenzung vor der Mengenrechnung.
         Check(adapter.Parts(v,ask,"fremd").Count==0&&adapter.Parts(v,ask with{Count=4},"middle").Count==0,"Kein Scheinangebot");  // ↳ Verwirft unbekannte Optionen und fehlende Ware.
+        var small=v.Brain.Prepare(pair)!;  // ↳ Öffnet die echte Einigung über zwei Äpfel zum Mindestpreis.
+        Check(v.Brain.CounterParts(small).SequenceEqual(parts)&&parts[^1].Amount==.01m&&parts.Count(p=>p.Label=="Wunschpreis")==1,"Ein Wunschpreis für beide Äpfel");  // ↳ Nur die weitere Menge darf den Stückpreis erneut in die Summe einbringen.
+        Check(Reload(v).Brain.CounterParts(small).Count==0,"Fremde Zusage nach Laden");  // ↳ Selbst bei identischem Bestand ist das Gespräch an seine ursprüngliche Sitzung gebunden.
+        var buyer=v.S.People[ask.Actor];decimal starting=buyer.Wallet;buyer.Wallet-=.01m;  // ↳ Ändert den Etat um einen Cent, ohne den niedrigen Wunschpreis unerschwinglich zu machen.
+        Check(v.Brain.CounterParts(small).Count==0&&!v.Brain.Commit(small,small.Selected).Ok,"Geänderter Etat bei identischem Preis");  // ↳ Verhindert sowohl eine veraltete Erklärung als auch die verbindliche Annahme.
+        buyer.Wallet=starting;  // ↳ Stellt auch die ursprüngliche Zahl der Nachkommastellen des gespeicherten Etats wieder her.
         var ticket=v.Brain.Prepare(ask)!;  // ↳ Öffnet das Gespräch ohne Zusage.
         for(int round=0;round<3;round++){  // ↳ Vergleicht jede Variante in allen drei Runden.
             foreach(var option in ticket.State.Options){  // ↳ Bezieht auch vorsichtige und hohe Gebote ein.
                 var rows=adapter.Parts(v,ticket.Ask,option.Id);  // ↳ Liest die aktuellen Preiszeilen der Variante.
                 Check(rows.Sum(x=>x.Amount)==option.Total&&rows.All(x=>Euro.Round(x.Amount)==x.Amount),"Verhandlung auf den Cent");  // ↳ Verlangt Centbeträge und eine exakte Summe.
             }  // ↳ Ende des Variantenvergleichs.
-            if(round<2)ticket=v.Brain.Counter(ticket,ask.Ask)!;  // ↳ Fordert bei unverändert hohem Wunschpreis die nächste Runde an.
+            Check(v.Brain.CounterParts(ticket).Sum(p=>p.Amount)==ticket.Pick!.Total,"Gebot der aktuellen Runde");  // ↳ Vergleicht die angezeigte Auswahl mit der vollständigen Zusage.
+            if(round<2){  // ↳ Wechselt höchstens zweimal die Verhandlungsrunde.
+                var old=ticket;ticket=v.Brain.Counter(ticket,ask.Ask)!;  // ↳ Fordert bei unverändert hohem Wunschpreis die nächste Runde an.
+                Check(v.Brain.CounterParts(old).Count==0,"Überholte Gesprächsrunde");  // ↳ Alte Preiszeilen dürfen auch bei gleicher Ware nicht zurückkehren.
+            }  // ↳ Ende des Rundenwechsels.
         }  // ↳ Ende der Verhandlung.
         Check(ValleyStore.Encode(v).SequenceEqual(before),"Preisgespräch ohne Buchung");  // ↳ Erfasst auch versteckte Änderungen an Bestand und Reservierungen.
         var amount=adapter.Parts(v,ticket.Ask,ticket.Selected).Sum(x=>x.Amount);  // ↳ Bildet den Sollbetrag ausschließlich aus den Preiszeilen.
         decimal cash=v.F.Money,wallet=v.S.People[ask.Actor].Wallet;  // ↳ Merkt sich beide Konten vor dem Versand.
         Check(v.Brain.Commit(ticket,ticket.Selected).Ok&&!v.Brain.Commit(ticket,ticket.Selected).Ok,"Einmalige Zusage");  // ↳ Schließt eine doppelte Annahme aus.
+        Check(v.Brain.CounterParts(ticket).Count==0,"Bereits zugesagtes Gebot");  // ↳ Eine bestätigte Lieferung ist kein offenes Preisangebot mehr.
         v=Reload(v);  // ↳ Lädt den Hof mit laufender Lieferung.
         for(int n=0;n<7000&&v.Busy;n++)v.Advance(1/Valley.ClockRate);  // ↳ Wartet in Spielminuten bis zur Übergabe.
         Check(!v.Busy&&v.Stock==2&&v.F.Money==cash+amount&&v.S.People[ask.Actor].Wallet==wallet-amount,"Auszahlung nach Laden");  // ↳ Vergleicht Menge, Erlös und Gegenbuchung.
+        Console.WriteLine("OK GESPRÄCHSPREIS · 2 × 0,01 €, drei Runden · geänderter Etat, ältere Runde, fremde Sitzung und abgeschlossene Zusage ohne Preiszeilen");  // ↳ Meldet die unabhängigen Gegenproben zur aktuellen Auswahl.
     }  // ↳ Ende der Prüfung für Nachbargebote.
     static void ChangedRequest(Valley source){  // ↳ Vergleicht die Bedingungen vor dem Versand und während einer geladenen Lieferung.
         foreach(bool travelling in new[]{false,true}){  // ↳ Prüft eine Ablehnung vor der Reservierung sowie den Rückweg nach der Abholung.
