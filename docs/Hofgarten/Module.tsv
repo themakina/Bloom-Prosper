@@ -149,6 +149,8 @@ native/Tal/Interaction.cs	Client	BP-133 BP-134	15	–
 native/Tal/InteractionChecks.cs	Clienttest	BP-105 BP-134	5	–
 native/Tal/Joinery.cs	Client	BP-021	11	–
 native/Tal/Journey.cs	Client	BP-137 BP-136	8	–
+native/Tal/KitchenPlanChecks.cs	Clienttest	BP-070 BP-034	3	–
+native/Tal/KitchenPlanWindow.cs	Client	BP-070	3	–
 native/Tal/KitchenWindow.cs	Client	BP-070	3	–
 native/Tal/Knowledge.cs	Client	BP-136 BP-138	9	–
 native/Tal/Landscape.cs	Client	BP-101 BP-011	51	–
@@ -381,6 +383,7 @@ native/TalCore/Inhalte/ware.json	Katalog	BP-114 BP-123	0	–
 native/TalCore/Inhalte/werk.json	Katalog	BP-114 BP-123	0	–
 native/TalCore/Inhalte/wild.json	Katalog	BP-114 BP-123	0	–
 native/TalCore/Irrigation.cs	Kern	BP-042	54	–
+native/TalCore/KitchenPlan.cs	Kern	BP-070	5	–
 native/TalCore/Klang/Foley.cs	Kern	BP-104	18	–
 native/TalCore/Klang/Songbook.cs	Kern	BP-104	71	–
 native/TalCore/Klang/Synth.cs	Kern	BP-104	31	–

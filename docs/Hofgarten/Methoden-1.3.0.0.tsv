@@ -326,21 +326,21 @@ geändert	native/Tal/ContentWindow.cs	Tal.Hud.Detail(ContentCard)	native/Tal/Con
 geändert	native/Tal/Controls.cs	Tal.Hud.FieldAt(Vector2)	native/Tal/Controls.cs	Tal.Hud.FieldAt(Vector2)	20	–	BP-130 BP-105	Fachvergleich offen
 neu	–	–	native/Tal/Controls.cs	Tal.Hud.ProfileField(LineEdit)	17	–	BP-130 BP-105	Fachvergleich offen
 geändert	native/Tal/Controls.cs	Tal.Hud.OnMenuChanged()	native/Tal/Controls.cs	Tal.Hud.OnMenuChanged()	24	–	BP-130 BP-105	Fachvergleich offen
-geändert	native/Tal/Controls.cs	Tal.Hud.MakeTheme()	native/Tal/Controls.cs	Tal.Hud.MakeTheme()	32	–	BP-130 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/Controls.cs	Tal.Hud.ToggleSize	26	–	BP-130 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/Controls.cs	Tal.Hud.MakeTheme().Halo()	41	–	BP-130 BP-105	Fachvergleich offen
-geändert	native/Tal/Controls.cs	Tal.Hud.Field<C>(string,Rect2,string,Func < C >)	native/Tal/Controls.cs	Tal.Hud.Field<C>(string,Rect2,string,Func < C >)	180	–	BP-130 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/Controls.cs	Tal.Hud.MakeTheme().Rocker(FaceMode,float)	57	–	BP-130 BP-105	Fachvergleich offen
-geändert	native/Tal/Controls.cs	Tal.Hud.RangeField(string,string,float,float,float,int,int,int,Action < int >,string,int,bool,string ?)	native/Tal/Controls.cs	Tal.Hud.RangeField(string,string,float,float,float,int,int,int,Action < int >,string,int,bool,string ?)	201	–	BP-130 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/Controls.cs	Tal.Hud.MakeTheme().Step(FaceMode,float,bool)	103	–	BP-130 BP-105	Fachvergleich offen
-geändert	native/Tal/Controls.cs	Tal.Hud.Toggle(string,float,float,float,string,bool,Action < bool >,string)	native/Tal/Controls.cs	Tal.Hud.Toggle(string,float,float,float,string,bool,Action < bool >,string)	249	–	BP-130 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/Controls.cs	Tal.Hud.Chevron(bool)	129	–	BP-130 BP-105	Fachvergleich offen
-geändert	native/Tal/Controls.cs	Tal.Hud.MeasureField(string,float,float,float,decimal,decimal,decimal,Unit,Action < decimal >,string,decimal ?)	native/Tal/Controls.cs	Tal.Hud.MeasureField(string,float,float,float,decimal,decimal,decimal,Unit,Action < decimal >,string,decimal ?)	273	–	BP-130 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/Controls.cs	Tal.Hud.Chevron(bool).Segment(Vector2,Vector2,Vector2)	137	–	BP-130 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/Controls.cs	Tal.Hud.Slider(Color,Color,Color,bool)	154	–	BP-130 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/Controls.cs	Tal.Hud.Slider(Color,Color,Color,bool).Cover(float)	158	–	BP-130 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/Controls.cs	Tal.Hud.Slider(Color,Color,Color,bool).Over(Color,Color)	159	–	BP-130 BP-105	Fachvergleich offen
-neu	–	–	native/Tal/Controls.cs	Tal.Hud.MeasureField(string,float,float,float,decimal,decimal,decimal,Unit,Action < decimal >,string,decimal ?).Increment()	279	–	BP-130 BP-105	Fachvergleich offen
+geändert	native/Tal/Controls.cs	Tal.Hud.MakeTheme()	native/Tal/Controls.cs	Tal.Hud.MakeTheme()	35	–	BP-130 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/Controls.cs	Tal.Hud.ToggleSize	29	–	BP-130 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/Controls.cs	Tal.Hud.MakeTheme().Halo()	44	–	BP-130 BP-105	Fachvergleich offen
+geändert	native/Tal/Controls.cs	Tal.Hud.Field<C>(string,Rect2,string,Func < C >)	native/Tal/Controls.cs	Tal.Hud.Field<C>(string,Rect2,string,Func < C >)	183	–	BP-130 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/Controls.cs	Tal.Hud.MakeTheme().Rocker(FaceMode,float)	60	–	BP-130 BP-105	Fachvergleich offen
+geändert	native/Tal/Controls.cs	Tal.Hud.RangeField(string,string,float,float,float,int,int,int,Action < int >,string,int,bool,string ?)	native/Tal/Controls.cs	Tal.Hud.RangeField(string,string,float,float,float,int,int,int,Action < int >,string,int,bool,string ?)	204	–	BP-130 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/Controls.cs	Tal.Hud.MakeTheme().Step(FaceMode,float,bool)	106	–	BP-130 BP-105	Fachvergleich offen
+geändert	native/Tal/Controls.cs	Tal.Hud.Toggle(string,float,float,float,string,bool,Action < bool >,string)	native/Tal/Controls.cs	Tal.Hud.Toggle(string,float,float,float,string,bool,Action < bool >,string)	252	–	BP-130 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/Controls.cs	Tal.Hud.Chevron(bool)	132	–	BP-130 BP-105	Fachvergleich offen
+geändert	native/Tal/Controls.cs	Tal.Hud.MeasureField(string,float,float,float,decimal,decimal,decimal,Unit,Action < decimal >,string,decimal ?)	native/Tal/Controls.cs	Tal.Hud.MeasureField(string,float,float,float,decimal,decimal,decimal,Unit,Action < decimal >,string,decimal ?)	276	–	BP-130 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/Controls.cs	Tal.Hud.Chevron(bool).Segment(Vector2,Vector2,Vector2)	140	–	BP-130 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/Controls.cs	Tal.Hud.Slider(Color,Color,Color,bool)	157	–	BP-130 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/Controls.cs	Tal.Hud.Slider(Color,Color,Color,bool).Cover(float)	161	–	BP-130 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/Controls.cs	Tal.Hud.Slider(Color,Color,Color,bool).Over(Color,Color)	162	–	BP-130 BP-105	Fachvergleich offen
+neu	–	–	native/Tal/Controls.cs	Tal.Hud.MeasureField(string,float,float,float,decimal,decimal,decimal,Unit,Action < decimal >,string,decimal ?).Increment()	282	–	BP-130 BP-105	Fachvergleich offen
 geändert	native/Tal/CoolingComparison.cs	Tal.Hud.CoolingComparison()	native/Tal/CoolingComparison.cs	Tal.Hud.CoolingComparison()	14	–	BP-068	Fachvergleich offen
 neu	–	–	native/Tal/Courtyard.cs	Tal.Architecture.CoopPerch(float)	7	–	BP-101 BP-046 BP-103	Fachvergleich offen
 neu	–	–	native/Tal/Courtyard.cs	Tal.Architecture.Builder.PatioFlags()	16	–	BP-101 BP-046 BP-103	Fachvergleich offen
@@ -381,6 +381,7 @@ geändert	native/Tal/DecisionGuide.cs	Tal.Hud.Projection(string)	native/Tal/Deci
 neu	–	–	native/Tal/DecisionGuide.cs	Tal.Hud.ChainCosts()	62	–	BP-136 BP-138	Fachvergleich offen
 geändert	native/Tal/DecisionGuide.cs	Tal.Hud.AdviceBoard(GuidanceOptions)	native/Tal/DecisionGuide.cs	Tal.Hud.AdviceBoard(GuidanceOptions)	133	–	BP-136 BP-138	Fachvergleich offen
 geändert	native/Tal/DetailReturn.cs	Tal.Hud.ReturnButton(int,int)	native/Tal/DetailReturn.cs	Tal.Hud.ReturnButton(int,int)	8	–	BP-136 BP-138	Fachvergleich offen
+geändert	native/Tal/DetailReturn.cs	Tal.Hud.FromRecipe(Action)	native/Tal/DetailReturn.cs	Tal.Hud.FromRecipe(Action)	12	–	BP-136 BP-138	Fachvergleich offen
 geändert	native/Tal/DeviceWindow.cs	Tal.Hud.DeviceWindow()	native/Tal/DeviceWindow.cs	Tal.Hud.DeviceWindow()	7	–	BP-081 BP-132	Fachvergleich offen
 geändert	native/Tal/DeviceWindow.cs	Tal.Hud.MemoryWindow()	native/Tal/DeviceWindow.cs	Tal.Hud.MemoryWindow()	69	–	BP-081 BP-132	Fachvergleich offen
 neu	–	–	native/Tal/DeviceWindow.cs	Tal.Hud.ForgetAmends()	42	–	BP-081 BP-132	Fachvergleich offen
@@ -752,6 +753,12 @@ geändert	native/Tal/Joinery.cs	Tal.Architecture.Builder.Terrace(int)	native/Tal
 geändert	native/Tal/Journey.cs	Tal.Hud.OpenNote(Bulletin)	native/Tal/Journey.cs	Tal.Hud.OpenNote(Bulletin)	31	–	BP-137 BP-136	Fachvergleich offen
 geändert	native/Tal/Journey.cs	Tal.Hud.Launch(string)	native/Tal/Journey.cs	Tal.Hud.Launch(string)	37	–	BP-137 BP-136	Fachvergleich offen
 geändert	native/Tal/Journey.cs	Tal.Hud.JourneyWindow()	native/Tal/Journey.cs	Tal.Hud.JourneyWindow()	118	–	BP-137 BP-136	Fachvergleich offen
+neu	–	–	native/Tal/KitchenPlanChecks.cs	Tal.Main.KitchenPlanChecks()	5	–	BP-070 BP-034	Fachvergleich offen
+neu	–	–	native/Tal/KitchenPlanChecks.cs	Tal.Main.KitchenPlanChecks().Apples(int,int,int)	12	–	BP-070 BP-034	Fachvergleich offen
+neu	–	–	native/Tal/KitchenPlanChecks.cs	Tal.Main.PlumKitchenChecks()	59	–	BP-070 BP-034	Fachvergleich offen
+neu	–	–	native/Tal/KitchenPlanWindow.cs	Tal.Hud.KitchenDraft(int)	8	–	BP-070	Fachvergleich offen
+neu	–	–	native/Tal/KitchenPlanWindow.cs	Tal.Hud.PlanCooking()	9	–	BP-070	Fachvergleich offen
+neu	–	–	native/Tal/KitchenPlanWindow.cs	Tal.Hud.KitchenPlanWindow(Site)	14	–	BP-070	Fachvergleich offen
 geändert	native/Tal/KitchenWindow.cs	Tal.Hud.KitchenWindow(Site)	native/Tal/KitchenWindow.cs	Tal.Hud.KitchenWindow(Site)	39	–	BP-070	Fachvergleich offen
 geändert	native/Tal/Knowledge.cs	Tal.Hud.Readings()	native/Tal/Knowledge.cs	Tal.Hud.Readings()	24	–	BP-136 BP-138	Fachvergleich offen
 geändert	native/Tal/Knowledge.cs	Tal.Hud.ShowProduct(SupplyItem)	native/Tal/Knowledge.cs	Tal.Hud.ShowProduct(SupplyItem)	74	–	BP-136 BP-138	Fachvergleich offen
@@ -1001,7 +1008,7 @@ geändert	native/Tal/PlantSignals.cs	Tal.PlantSignals.Sample(Valley,Tile,Site)	n
 neu	–	–	native/Tal/PlantSignals.cs	Tal.PlantSignals.Lodged(Site)	63	–	BP-103	Fachvergleich offen
 geändert	native/Tal/Playthrough.cs	Tal.Main.BundledRuntime()	native/Tal/Playthrough.cs	Tal.Main.BundledRuntime()	43	–	BP-003 BP-117	Fachvergleich offen
 geändert	native/Tal/Playthrough.cs	Tal.Main.Play()	native/Tal/Playthrough.cs	Tal.Main.Play()	88	–	BP-003 BP-117	Fachvergleich offen
-geändert	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	369	–	BP-003 BP-117	Fachvergleich offen
+geändert	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	native/Tal/Playthrough.cs	Tal.Main.ProfileGame()	376	–	BP-003 BP-117	Fachvergleich offen
 neu	–	–	native/Tal/PremiumChecks.cs	Tal.Hud.AuditPremium()	6	–	BP-103 BP-105 BP-106 BP-142	Fachvergleich offen
 neu	–	–	native/Tal/PremiumChecks.cs	Tal.WorldView.Lodged(Site)	26	–	BP-103 BP-105 BP-106 BP-142	Fachvergleich offen
 neu	–	–	native/Tal/PremiumChecks.cs	Tal.Main.PremiumChecks()	31	–	BP-103 BP-105 BP-106 BP-142	Fachvergleich offen
@@ -1024,7 +1031,7 @@ neu	–	–	native/Tal/QualityChecks.cs	Tal.Main.WellDeliveryChecks()	98	–	BP-
 geändert	native/Tal/QualityChecks.cs	Tal.Main.JourneyChecks()	native/Tal/QualityChecks.cs	Tal.Main.JourneyChecks()	183	–	BP-043 BP-072 BP-039 BP-007	Fachvergleich offen
 geändert	native/Tal/RecipeWindow.cs	Tal.Hud.ShowIngredient(string,int)	native/Tal/RecipeWindow.cs	Tal.Hud.ShowIngredient(string,int)	9	–	BP-070	Fachvergleich offen
 geändert	native/Tal/RecipeWindow.cs	Tal.Hud.RecipeWindow(Site)	native/Tal/RecipeWindow.cs	Tal.Hud.RecipeWindow(Site)	22	–	BP-070	Fachvergleich offen
-geändert	native/Tal/RecipeWindow.cs	Tal.Hud.RecipeWindow(Site).Row(int,bool,string,string,string,Action)	native/Tal/RecipeWindow.cs	Tal.Hud.RecipeWindow(Site).Row(int,bool,string,string,string,Action)	60	–	BP-070	Fachvergleich offen
+geändert	native/Tal/RecipeWindow.cs	Tal.Hud.RecipeWindow(Site).Row(int,bool,string,string,string,Action)	native/Tal/RecipeWindow.cs	Tal.Hud.RecipeWindow(Site).Row(int,bool,string,string,string,Action)	61	–	BP-070	Fachvergleich offen
 geändert	native/Tal/ReferenceFarm.cs	Tal.Main.Example()	native/Tal/ReferenceFarm.cs	Tal.Main.Example()	6	–	BP-006 BP-030	Fachvergleich offen
 geändert	native/Tal/ReferenceFarm.cs	Tal.WorldView.MorningView(Valley)	native/Tal/ReferenceFarm.cs	Tal.WorldView.MorningView(Valley)	44	–	BP-006 BP-030	Fachvergleich offen
 geändert	native/Tal/RestWindow.cs	Tal.Hud.RestWindow()	native/Tal/RestWindow.cs	Tal.Hud.RestWindow()	63	–	BP-056	Fachvergleich offen
@@ -2664,6 +2671,11 @@ geändert	native/TalCore/Irrigation.cs	Tal.WaterPreview.Runoff	native/TalCore/Ir
 neu	–	–	native/TalCore/Irrigation.cs	Tal.WaterPreview.SquareMetres.get	231	–	BP-042	Fachvergleich offen
 neu	–	–	native/TalCore/Irrigation.cs	Tal.WaterPreview.SquareMetres.init	231	–	BP-042	Fachvergleich offen
 geändert	native/TalCore/Irrigation.cs	Tal.Valley.NewMorning()	native/TalCore/Irrigation.cs	Tal.Valley.NewMorning()	259	–	BP-042	Fachvergleich offen
+neu	–	–	native/TalCore/KitchenPlan.cs	Tal.BatchWish.ctor(string,int)	4	–	BP-070	Fachvergleich offen
+neu	–	–	native/TalCore/KitchenPlan.cs	Tal.BatchPreview.ctor(BatchWish,IReadOnlyList < int >,int,string ?,bool,int)	5	–	BP-070	Fachvergleich offen
+neu	–	–	native/TalCore/KitchenPlan.cs	Tal.KitchenPreview.ctor(IReadOnlyList < BatchPreview >,int,decimal,decimal,decimal,decimal,bool)	6	–	BP-070	Fachvergleich offen
+neu	–	–	native/TalCore/KitchenPlan.cs	Tal.KitchenPreview.Enough	8	–	BP-070	Fachvergleich offen
+neu	–	–	native/TalCore/KitchenPlan.cs	Tal.Valley.CompareBatches(int,IReadOnlyList < BatchWish >)	15	–	BP-070	Fachvergleich offen
 neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Clip.ctor(string,float [  ],float [  ] ?,bool)	6	–	BP-104	Fachvergleich offen
 neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Clip.Seconds	8	–	BP-104	Fachvergleich offen
 neu	–	–	native/TalCore/Klang/Foley.cs	Tal.Foley.Keys	27	–	BP-104	Fachvergleich offen
@@ -4148,7 +4160,7 @@ Verschiebung	native/Tal/WorldView.cs	Tal.WorldView.Pick(Valley,Vector2).Consider
 Überarbeitet	native/TalCore/LocalReasoning.cs	Tal.LoopbackChat.Instruction(string)	native/TalCore/LocalReasoning.cs	Tal.LoopbackChat.Instruction(string,string)	77	–	BP-081 BP-084	Die lokale Anweisung erhält die begrenzte Fachaufgabe zusammen mit der Aktionskennung und verlangt eine einzeilige Antwort.
 Überarbeitet	native/Core/Trading.cs	Bloom.Game.BookMoney(string,decimal)	native/Core/Trading.cs	Bloom.Game.BookMoney(string,decimal,string,int)	32	–	BP-065 BP-050	Die eine Buchungsstelle nimmt Kostenträger und Menge als optionale Angaben mit und meldet jede Buchung an den Beobachter der Betriebsrechnung. Konto, Betrag und Kasse werden wie bisher gebucht.
 Überarbeitet	native/TalCore/Valley.cs	Tal.Valley.Pay(string,decimal)	native/TalCore/Enterprise.cs	Tal.Valley.Pay(string,decimal,string,int,int)	335	–	BP-071 BP-069 BP-122 BP-072	Die Hülle der Buchungsstelle liegt bei der Betriebsrechnung und reicht Kostenträger, Menge und Ort weiter. Prüfung der Zahlung und Buchung bleiben unverändert.
-Überarbeitet	native/Tal/Controls.cs	Tal.Hud.MakeTheme().Surface(Color,int,int)	native/Tal/Controls.cs	Tal.Hud.MakeTheme().Well(Color,Color,int)	35	–	BP-130 BP-105	Die Flächen der Eingabefelder erhalten Füllung und Kontur aus dem gemeinsamen Farbsatz der Schaltflächen statt eigener heller Farben.
+Überarbeitet	native/Tal/Controls.cs	Tal.Hud.MakeTheme().Surface(Color,int,int)	native/Tal/Controls.cs	Tal.Hud.MakeTheme().Well(Color,Color,int)	38	–	BP-130 BP-105	Die Flächen der Eingabefelder erhalten Füllung und Kontur aus dem gemeinsamen Farbsatz der Schaltflächen statt eigener heller Farben.
 Überarbeitet	native/Tal/Hud.cs	Tal.Hud.Click(Vector2)	native/Tal/Hud.cs	Tal.Hud.Click(Vector2,bool)	38	–	BP-105 BP-132	Der zweite Druck eines Doppelklicks wird mitgegeben. Buchende und umschaltende Schaltflächen lösen dadurch nur einmal aus, Mengentasten weiter zweimal.
 Überarbeitet	native/TalCore/Provision.cs	Tal.Valley.BasketValid(List < BasketLine >)	native/TalCore/Provision.cs	Tal.Valley.BasketValid(List < BasketLine >,bool)	150	–	BP-065 BP-062	Die Prüfung nimmt als optionale Angabe mit, ob die Zeilen von einem Beleg stammen. Ein Beleg aus Vorbestellungen darf je Artikel bis zur Höchstmenge der Vorbestellung tragen, für Einkaufsliste und Warenkorb gilt die Regalmenge wie bisher.
 Überarbeitet	native/Tal/FarmWindow.cs	Tal.Hud.MissingCare	native/Tal/FarmWindow.cs	Tal.Hud.MissingCare.get	47	–	BP-056	Zählt Ställe ohne Versorgung wie bisher, als Schleife ohne Zuweisungen je Bild.
