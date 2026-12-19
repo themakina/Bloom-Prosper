@@ -114,6 +114,29 @@ internal sealed class LivingAir  // ↳ Definiert die Klasse LivingAir
     internal void Configure(int density)=>quality=density;  // ↳ Configure liefert quality=density
     bool wasFlying;  // ↳ Ergänzt Configure um bool wasFlying;
     ClimateGrid? habitat;  // ↳ Legt habitat vom Typ ClimateGrid? an
+    // Ein ausgewachsener Falter reicht auch bei größter Darstellung knapp zehn
+    // Zentimeter über seine Mitte hinaus. Drei weitere Zentimeter bleiben frei.
+    internal const float WingSpace=.13f;  // ↳ Hält Flügel und Körper des größten Insekts vor der Baukante.
+    internal static bool FlightBarrier(Site site)=>site.Solid&&site.Kind is not ("wood" or "apple" or "border" or "pot" or "pond" or "lake");  // ↳ Trennt Baukörper und Zäune von Blüten, offenem Wasser und Wegflächen.
+    internal static float FlightRadius(V at,IReadOnlyList<Site> barriers){  // ↳ Begrenzt den Flug an der nächsten tatsächlichen Baukante.
+        double free=1;  // ↳ Ein Meter reicht für den weitesten Ausschlag über der offenen Wiese.
+        for(int i=0;i<barriers.Count;i++){  // ↳ Prüft die Hindernisse beim Platzieren statt in jedem Bild.
+            var site=barriers[i];  // ↳ Liest den vollständigen Grundriss mit Ausrichtung und Modulzahl.
+            if(Math.Abs(site.X-at.X)+Math.Abs(site.Z-at.Z)>site.Width+site.Depth+2)continue;  // ↳ Überspringt weit entfernte Gebäude auch bei schräger Lage.
+            var local=site.Shape.Local(at.X,at.Z);  // ↳ Überträgt die Blüte in das gedrehte Koordinatensystem des Bauwerks.
+            double side=Math.Max(0,Math.Abs(local.Across)-site.Width*.5);  // ↳ Misst den seitlichen Abstand zum nächsten Rand.
+            double end=Math.Max(0,Math.Abs(local.Forward)-site.Depth*.5);  // ↳ Misst den Abstand vor oder hinter dem Gebäude.
+            free=Math.Min(free,Math.Sqrt(side*side+end*end)-WingSpace);  // ↳ Verwendet an einer Gebäudeecke den kürzesten diagonalen Abstand.
+            if(free<=0)return 0;  // ↳ Unterdrückt einen Flug ohne Platz für beide Flügel.
+        }  // ↳ Ende der Abstandsprüfung.
+        return (float)free;  // ↳ Liefert den verfügbaren Radius in Metern an die Darstellung.
+    }  // ↳ Ende der Flugraumberechnung.
+    internal static V BloomCentre(Site site){  // ↳ Hält die Flugmitte bei hohlen und gebogenen Beeten auf bepflanzter Fläche.
+        var centre=WorldView.Locate(site);  // ↳ Behält für regelmäßige Beete die gewohnte Mitte bei.
+        if(site.Form==null||site.Has(Valley.CentreOf(site)))return centre;  // ↳ Lässt Mittelpunkte innerhalb der gemalten Form unverändert.
+        return WorldView.Grid(site.Form.Anchor);  // ↳ Nutzt bei einer Aussparung die bereits geprüfte Ankerzelle der Beetform.
+    }  // ↳ Ende von FlightRadius
+
     public void Place(Valley v)  // ↳ Definiert die Aktion Place
     {  // ↳ Beginn von Place
         if(habitat==v.Climate&&wasFlying==v.FlyingDay)return;  // ↳ Prüft die Bedingung (habitat==v.Climate&&wasFlying==v.FlyingDay)retu…
@@ -122,13 +145,16 @@ internal sealed class LivingAir  // ↳ Definiert die Klasse LivingAir
         habitat=v.Climate;  // ↳ Setzt habitat auf v.Climate
         seed=v.S.Seed;  // ↳ Setzt seed auf v.S.Seed
         Array.Clear(totals,0,BlownLeaves);  // ↳ Setzt die Gruppen von Bäumen und Blühflächen zurück. Die Bodenplätze bleiben erhalten.
+        var barriers=v.S.Sites.Where(FlightBarrier).ToArray();  // ↳ Aktualisiert die Hindernisse beim Wechsel von Tageskarte oder Bebauung.
         void Add(int kind,V at,int key)  // ↳ Definiert die lokale Funktion Add
         {  // ↳ Beginn von Add
             var data=nodes[kind].Multimesh;  // ↳ Initialisiert data mit nodes[kind].Multimesh
             if(totals[kind]>=data.InstanceCount)return;  // ↳ Beendet den Aufruf, falls totals[kind]>=data.InstanceCount
+            float reach=kind is Bees or Butterflies?FlightRadius(at,barriers):kind>=BlownLeaves?0:1;  // ↳ Nutzt nur bei Bienen und Faltern den freien Flugradius als vierten Darstellungswert.
+            if(kind is Bees or Butterflies&&reach<=.02f)return;  // ↳ Überspringt eine vollständig eingeengte Blüte ohne einen Anzeigeplatz zu verbrauchen.
             int i=totals[kind]++;  // ↳ Initialisiert i mit totals[kind]++
             float noise=Wind.Noise(v.S.Seed,key,i);  // ↳ Initialisiert noise mit Wind.Noise(v.S.Seed,key,i)
-            var roll=new Color(noise,Wind.Noise(v.S.Seed,i,149),Wind.Noise(v.S.Seed,i,key),kind>=BlownLeaves?0:1);  // ↳ Bodenpartikel bleiben bis zur Zuweisung eines Feldes unsichtbar.
+            var roll=new Color(noise,Wind.Noise(v.S.Seed,i,149),Wind.Noise(v.S.Seed,i,key),reach);  // ↳ Gibt Flügeltakt, Größe und verfügbaren Radius an denselben Flug weiter.
             data.SetInstanceTransform(i,new(new Basis(V.Up,noise*Mathf.Tau),at));  // ↳ Ruft data.SetInstanceTransform auf
             data.SetInstanceCustomData(i,roll);  // ↳ Ruft data.SetInstanceCustomData auf
             if(dice[kind] is {} rolled)rolled[i]=roll;  // ↳ Setzt rolled[i] auf roll, falls dice[kind] is {} rolled
@@ -144,7 +170,7 @@ internal sealed class LivingAir  // ↳ Definiert die Klasse LivingAir
             Add(Bees,at,(visit.Nest.X+36)*72+visit.Nest.Z+36);  // ↳ Hält die Bewegungsvariante je Nistplatz stabil.
         }
         foreach(var site in v.S.Sites){  // ↳ Verarbeitet jedes site aus v.S.Sites
-            var at=WorldView.Locate(site);  // ↳ Initialisiert at mit WorldView.Locate(site)
+            var at=BloomCentre(site);  // ↳ Vermeidet Flugzentren über einer ausgesparten Stelle im Pinselbeet.
             at.Y=(float)v.Elevation(at.X,at.Z);  // ↳ Setzt at.Y auf (float)v.Elevation(at.X,at.Z)
             bool tree=site.Kind is "wood" or "apple";  // ↳ Initialisiert tree mit site.Kind is "wood" or "apple"
             if(tree){  // ↳ Führt den Zweig aus, wenn tree
@@ -249,6 +275,7 @@ internal sealed class LivingAir  // ↳ Definiert die Klasse LivingAir
         }  // ↳ Ende von Zählschleife
     }  // ↳ Ende von Show
 
+    // Im Insektenflug begrenzt der vierte Instanzwert die weite Schleife und den engen Bogen an der Blüte.
     const string Motion="""
         shader_type spatial;
         render_mode cull_disabled;
@@ -302,7 +329,9 @@ internal sealed class LivingAir  // ↳ Definiert die Klasse LivingAir
             }else{
                 float theta=1.71*t+sin(t*.96);
                 float approach=smoothstep(-.89,.2,sin(t*.89+a));
-                float radius=.117+approach*(.33+dice.y*.45);
+                float far_radius=min(.447+.45*dice.y,INSTANCE_CUSTOM.w);
+                float near_radius=min(.117,.44*far_radius);
+                float radius=mix(near_radius,far_radius,approach);
                 start.xz+=vec2(sin(theta),cos(theta))*radius;
                 start.y+=.118+approach*(.28+.21*cos(t*4.7))+.042*sin(t*6.);
                 float flap=.41+.89*sin(t*(type_id==2?78.:32.));
