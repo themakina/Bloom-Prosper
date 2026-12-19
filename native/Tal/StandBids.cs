@@ -9,6 +9,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     Trade? marketQuote,localQuote;  // ↳ Legt marketQuote, localQuote vom Typ Trade? an
     IReadOnlyList<StandBid> standBids=[];  // ↳ Initialisiert standBids mit []
     readonly Dictionary<int,Trade?> personal=[];  // ↳ Initialisiert personal mit []
+    internal StandEstimate? StandAccount {get;private set;}  // ↳ Die Ansicht benutzt dieselbe geprüfte Menge wie die Gebote.
+    internal decimal StandLoss {get;private set;}  // ↳ Nur die Unterdeckung des selbst gesetzten Preises wird hervorgehoben.
+    bool showingAccount;  // ↳ Ersetzt die Zusagen während des Blicks auf die Belege.
+    long accountSerial;  // ↳ Eine echte Gesprächsabsage ändert das Gedächtnis auch ohne Warenbewegung.
     int explainedBid;  // ↳ Merkt den Haushalt, dessen Stückgebot im Vergleich geöffnet ist.
     IReadOnlyList<PricePart>? bidRows;  // ↳ Nutzt die Preiszeilen nur für die unveränderte Auswahl im pausierten Handel.
     internal (int Person,int Units,decimal Unit,decimal? Total) BidView=>  // ↳ Macht die tatsächlich angezeigte Rechnung der Bedienprobe zugänglich.
@@ -89,7 +93,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     // Ship always validates again, including the buyer, amount and route.
     void QuoteMarket(Site? stall,bool valid,decimal unit){  // ↳ Definiert die Aktion QuoteMarket
         var signature=(V,V.Revision,stall?.Id??0,chosen,grade,App.Amount,App.Staff,valid,unit,compareAt!=0);  // ↳ Initialisiert signature mit (V,V.Revision,stall?.Id??0,chosen,grade…
-        if(signature==stallSignature)return;  // ↳ Beendet den Aufruf, falls signature==stallSignature
+        long serial=S.Intelligence?.Serial??0;  // ↳ Erkennt eine Absage nach der Rückkehr aus dem Gespräch.
+        if(signature==stallSignature&&accountSerial==serial)return;  // ↳ Keine erneute Chargenrechnung im unveränderten Fenster.
+        accountSerial=serial;  // ↳ Bezieht die Belegansicht auf die aktuellen Gespräche.
+        if(stallSignature==null||compareAt==0)showingAccount=false;  // ↳ Beim erneuten Öffnen mit der Gebotsliste beginnen.
+        StandAccount=stall==null?null:V.StandCosts(chosen,grade,App.Amount);  // ↳ Prüft die freien Chargen vor der Preiszusage.
+        StandLoss=valid&&StandAccount!=null?StandAccount.LossAt(unit):0;  // ↳ Leere und fehlerhafte Eingaben lösen keinen Verlust aus.
         if(stallSignature==null||compareAt==0)explainedBid=0;  // ↳ Beginnt jeden neuen Vergleich in der Übersicht.
         bidRows=null;  // ↳ Verwirft überholte Preiszeilen nach Änderungen an Hof, Ware, Menge oder Vorgabe.
         stallSignature=signature;  // ↳ Setzt stallSignature auf signature
@@ -105,6 +114,37 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             foreach(var (buyer,deal) in sheet.Deals)personal.Add(buyer,deal);  // ↳ Setzt QuoteMarket fort
         }else localQuote=unit==0?V.Offer(stall.Id,chosen,grade,App.Amount,App.Staff):sheet.Preferred;  // ↳ Ende von Bedingung compareAt!=0
     }  // ↳ Ende von QuoteMarket
+    void StandAccountView(StandEstimate review,decimal unit){  // ↳ Trennt die Kosten der aktuellen Auswahl vom Absatz früherer Lieferungen.
+        T("Kosten und Absatz",620,205,526,23,Ink,false,true);  // ↳ Benennt die zusätzliche Ansicht im Preisvergleich.
+        LinkButton(1200,186,225,42,"Alle Gebote",()=>showingAccount=false);  // ↳ Behält Menge und Preis bei der Rückkehr.
+        T($"{Product(chosen)}   ·   Güte {Valley.Content.Quality[grade]}   ·   {review.Units} Stück",620,248,796,18,Fade);  // ↳ Bezieht die Warnung auf die angebotenen freien Chargen.
+        void Amount(int y,string label,decimal value,Color color){  // ↳ Trennt die Beträge mit Platz für große Summen ab.
+            T(label,622,y,527,17,Ink);T(Euro.Show(value),1153,y,264,18,color,false,true,true);  // ↳ Verwendet die gewohnte Euroanzeige.
+        }  // ↳ Ende der Betragszeile.
+        Amount(289,"Gebuchte Herstellkosten dieser Auswahl",review.Cost,Ink);  // ↳ Ohne fiktiven Preis für geschenkte Saat oder Eigenarbeit.
+        if(unit>0){  // ↳ Ein leerer Wunschpreis ist keine Zusage über null Euro.
+            Amount(325,$"Dein Preis   ·   {review.Units} × {Euro.Show(unit)}",review.Units*unit,Ink);  // ↳ Bewertet die gesamte Menge auch vor der Haushaltswahl.
+            decimal difference=review.Units*unit-review.Cost;  // ↳ Zusätzlicher Verkaufslohn ist erst nach der Arbeit bekannt.
+            Amount(361,difference<0?"Verlust vor Verkaufslohn":"Rest nach Herstellkosten, vor Verkaufslohn",Math.Abs(difference),difference<0?Rust:Green);  // ↳ Eine Unterdeckung bleibt ausdrücklich erlaubt.
+        }else T("Für den Vergleich links einen gültigen Stückpreis eingeben.",622,340,792,17,Fade);  // ↳ Bei ungültiger Eingabe nur die Kosten ausweisen.
+        DrawLine(new(620,395),new(1420,395),Line,2);  // ↳ Die folgenden Belege beziehen sich auf abgeschlossene Verkäufe.
+        T("Bisherige Verkäufe dieser Ware",620,428,790,21,Ink,false,true);  // ↳ Die gespeicherten Posten kennen keine einzelne Güte oder Standnummer.
+        T("Alle Hofstände und Güten   ·   aus den letzten 40 Verkaufsposten des Betriebs",620,466,803,16,Fade);  // ↳ Nennt die begrenzte Reichweite der Belege.
+        if(review.Sales.FirstOrDefault() is {} last){  // ↳ Nur tatsächliche Verkäufe erscheinen im Rückblick.
+            decimal revenue=review.Sales.Sum(s=>s.Value),cost=review.Sales.Sum(s=>s.Cost);  // ↳ Fasst nur die markierten Standumsätze der ausgewählten Ware zusammen.
+            Amount(502,$"Erlös für {review.Sales.Sum(s=>s.Units)} Stück",revenue,Green);  // ↳ Der Standaufschlag ist bereits im Beleg enthalten.
+            Amount(536,"Herstellkosten der verkauften Stücke",cost,Ink);  // ↳ Historische Kosten stammen aus dem damaligen Abgang.
+            Amount(570,"Ergebnis vor Verkaufslohn",revenue-cost,revenue<cost?Rust:Green);  // ↳ Zeigt die Wirkung eines Unterkostenverkaufs ohne weitere Buchung.
+            T($"Zuletzt an Tag {last.Day}   ·   {last.Units} Stück   ·   Erlös {Euro.Show(last.Value)}   ·   Kosten {Euro.Show(last.Cost)}",620,610,802,16,Fade);  // ↳ Liefert einen konkreten Beleg zum Vergleich.
+        }else T("Kein passender Hofstandverkauf in den Belegen.",620,520,790,17,Fade);  // ↳ Eine fehlende Historie ist keine Aussage über frühere Spieljahre.
+        DrawLine(new(620,640),new(1420,640),Line,1);  // ↳ Absagen gehören nicht zu den abgerechneten Mengen.
+        T("Von dir abgelehnte Gebote für diese Ware",620,678,796,20,Ink,false,true);  // ↳ Eine Absage des Hofs ist keine Ablehnung durch den Haushalt.
+        if(review.Declined is {Count:>0} refusals){  // ↳ Kein Zugriff auf Gespräche bei abgeschalteter Erinnerung.
+            var latest=refusals[0];  // ↳ Die jüngste ausdrückliche Absage steht zuerst.
+            T($"{refusals.Count} gemerkt   ·   zuletzt Tag {latest.Day}   ·   {S.People[latest.Actor].Name} bot {Euro.Show(latest.Unit)} je Stück",620,716,801,17,Ink);  // ↳ Keine abgebrochene Fahrt und keine Preisprüfung zählen mit.
+        }else T(review.Declined==null?"Gesprächserinnerung ist aus.":"Keine passende Absage in der Erinnerung.",620,716,800,17,Fade);  // ↳ Unterscheidet fehlende Leserechte von fehlenden Belegen.
+        T("Je Haushalt zählen nur die letzten 12 gemerkten Gespräche. Preisabfragen zählen nicht.",620,756,801,16,Fade);  // ↳ Macht die begrenzte Gesprächshistorie transparent.
+    }  // ↳ Ende des Rückblicks.
     void CompareOffers(Site stall){  // ↳ Definiert die Aktion CompareOffers
         Modal(139,65,1322,745,$"{S.Village}   /   Tag {F.Day}   /   Hofstand #{stall.Id}   /   {Euro.Show(F.Money)}","Kundengebote");  // ↳ Ruft Modal auf
         LinkButton(1088,109,259,43,"Zurück zum Handel",()=>compareAt=0);  // ↳ Ruft LinkButton auf
@@ -133,7 +173,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T("Verkaufsvergleich",171,539,399,23,Ink,false,true);  // ↳ Zeichnet den Text „Verkaufsvergleich“
         T("Dorfmarkt",171,588,212,18,Fade);  // ↳ Zeichnet den Text „Dorfmarkt“
         T(marketQuote==null?"Kein Angebot":Euro.Show(marketQuote.Price),372,588,205,21,Green,false,true,true);  // ↳ Ruft T auf
-        T($"Transport durch {(App.Staff?"Mira":S.Name)}",171,631,403,17,Green);  // ↳ Ruft T auf
+        if(StandLoss>0)T($"Verlust vor Verkaufslohn   ·   {Euro.Show(StandLoss)}",171,631,410,17,Rust,false,true);  // ↳ Warnt vor einer Unterdeckung und lässt die Zusage weiterhin zu.
+        else T($"Transport durch {(App.Staff?"Mira":S.Name)}",171,631,403,17,Green);  // ↳ Ruft T auf
         if(personal.Values.OfType<Trade>().OrderByDescending(p=>p.Price).ThenBy(p=>p.Minutes).FirstOrDefault() is {} best){  // ↳ Führt den Zweig aus, wenn personal.Values.OfType<Trade>()…
             T($"Bestes Angebot   ·   {S.People[best.Buyer].Name}",171,680,418,21,Green,false,true);  // ↳ Ruft T auf
             T($"{Euro.Show(best.Price)} für {best.Units} Stück   ·   ca. {Math.Ceiling(best.Minutes)} Min.",171,719,418,18,Ink);  // ↳ Ruft T auf
@@ -142,6 +183,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 T($"Differenz zum Markt   {Cash(diff)}",171,757,418,18,diff<0?Rust:Green);  // ↳ Ruft T auf
             }  // ↳ Ende von Bedingung marketQuote!=null
         }else Hint("Frische, Bedarf, Vorrat, Vorlieben und Weg beeinflussen den Preis. Versuche eine kleinere Menge oder einen anderen Absatzweg.",171,680,403,Fade,17,23);  // ↳ Ende von Bedingung personal.Values.OfType<Trade>()…
+        if(StandAccount is {} review){  // ↳ Bietet die Auswertung nur für eine verfügbare Menge an.
+            if(showingAccount){StandAccountView(review,valid?unit:0);return;}  // ↳ Während der Auswertung gibt es keine Verkaufsaktionen.
+            LinkButton(807,109,263,43,"Kosten und Absatz",()=>{showingAccount=true;explainedBid=0;});  // ↳ Öffnet die Kostenwarnung mit belegtem Absatz und gemerkten Absagen.
+        }  // ↳ Ende der Belegauswahl.
         if(explainedBid!=0&&standBids.FirstOrDefault(b=>b.Person==explainedBid) is {} detail){  // ↳ Öffnet nur ein weiterhin vorhandenes Gebot.
             ShowBidPrice(stall,detail);return;  // ↳ Blendet während der Erklärung alle Zusagen aus.
         }  // ↳ Ende der Einzelansicht.

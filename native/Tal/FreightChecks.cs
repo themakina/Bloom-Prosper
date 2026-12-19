@@ -1,8 +1,60 @@
 using Godot;  // ↳ Importiert Godot
 namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
+public partial class Hud  // ↳ Verwendet dieselbe Trefferfläche wie beim Spielen.
+{  // ↳ Der Prüfpunkt liegt in der aktiven Schaltfläche.
+    internal Vector2 StandAccountPoint=>hits.Single(h=>h.label=="Kosten und Absatz").rect.GetCenter();  // ↳ Unabhängig von Fensterrand und Skalierung.
+}  // ↳ Der Klick selbst folgt über die Spieleingabe.
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
+    IEnumerable<int> StandPriceChecks(){  // ↳ Verfolgt echten Saatkauf, Anbau, Absage und Verkauf bis zum Beleg im Spiel.
+        LoadWorld(Valley.Create(263));yield return 0;V.F.Money=200;  // ↳ Finanziert den Prüfstand und die erste Saat.
+        const string k="lettuce";  // ↳ Im Startpaket ist kein Salatsaatgut.
+        void Do(Bloom.Result r){Must(r.Ok,r.Message);Drain();}  // ↳ Wartet jeden Arbeitsschritt bis zum Abschluss ab.
+        Do(V.Build("stand",new(0,5)));Do(V.Area("hoe",new(-4,0),new(0,0)));  // ↳ Legt drei Beete vor dem Stand an.
+        Do(V.Checkout(V.QuoteBasket([new(k,3)])));Do(V.CollectGoods());  // ↳ Die Kosten entstehen an der echten Kasse.
+        foreach(var b in V.F.Tiles)Do(V.Order("sow",V.By(b.Id)!.At,k));  // ↳ Bestellt jedes Beet mit einer gekauften Portion.
+        for(int i=0;i<8&&V.F.Tiles.Any(b=>!b.Ready);i++){  // ↳ Pflegt die Pflanzen bis zur Reife.
+            foreach(var b in V.F.Tiles.Where(b=>!b.Ready)){  // ↳ Reife Ware benötigt keine weitere Pflege.
+                var at=V.By(b.Id)!.At;  // ↳ Die Arbeit findet am jeweiligen Beet statt.
+                if(b.Weed)Do(V.Order("weed",at));  // ↳ Entfernt aufkommendes Unkraut.
+                if(!V.Game.Wet(b))Do(V.Order("water",at));  // ↳ Bewässert bei Bedarf.
+            }  // ↳ Alle Beete sind versorgt.
+            Do(V.Finish());  // ↳ Wachstum folgt der Tagesabrechnung.
+        }  // ↳ Zu lange Reife lässt die folgende Ernte scheitern.
+        foreach(var b in V.F.Tiles)Do(V.Order("harvest",V.By(b.Id)!.At));  // ↳ Übernimmt die bezahlte Saat in die Erntekosten.
+        int q=V.S.Lots.GroupBy(l=>l.Q).MaxBy(g=>g.Sum(l=>l.N))!.Key;  // ↳ Vergleicht Stücke derselben Güte.
+        int stall=V.S.Sites.Single(s=>s.Kind=="stand").Id;  // ↳ Verwendet den gebauten Stand.
+        decimal cost=V.ListPrice(k,1),cash=V.F.Money;  // ↳ Hält den unabhängigen Saatpreis und den Kassenstand fest.
+        Open("shop");yield return 0;Hit("Charge "+k+" "+q);yield return 0;yield return 0;  // ↳ Wählt die frisch geerntete Ware.
+        Ui.Widget<HSlider>("quantity").Value=1;yield return 0;yield return 0;  // ↳ Beginnt mit einem Kopf.
+        void Price(string key,string text){var field=Ui.Widget<LineEdit>(key);field.Text=text;field.EmitSignal(LineEdit.SignalName.TextChanged,text);}  // ↳ Nutzt das Eingabesignal des sichtbaren Preisfeldes.
+        var pristine=ValleyStore.Encode(V);  // ↳ Ein Blick in die Kalkulation darf keine Buchung auslösen.
+        Price("stand-price","0,01");yield return 0;yield return 0;  // ↳ Gibt absichtlich einen Preis unter den Kosten ein.
+        Must(Ui.StandLoss==cost-.01m&&Ui.HasAction("Vor Ort verkaufen"),"Verlustwarnung ohne Verbot");  // ↳ Der eigene Preis bleibt möglich.
+        Hit("Kundengebote");yield return 0;yield return 0;  // ↳ Übernimmt den eigenen Preis in den Vergleich.
+        int controls=Ui.AuditPremium();var point=Ui.StandAccountPoint;  // ↳ Prüft die neue Fläche in der Gebotsliste.
+        MouseAt(point);MouseAt(point,false);yield return 0;yield return 0;  // ↳ Öffnet die Kosten per Mausklick.
+        Must(Ui.HasAction("Alle Gebote")&&Ui.StandAccount is {Sales.Count:0,Declined.Count:0},"Leere Absatzliste");  // ↳ Die Auskunft zählt nicht als Geschäft.
+        controls+=Ui.AuditPremium();  // ↳ Prüft die geöffnete Ansicht auf Überlagerungen.
+        Ui.Widget<HSlider>("bids.amount").Value=2;yield return 0;yield return 0;  // ↳ Ändert die Menge in der Rechnung.
+        Must(Ui.StandLoss==2*(cost-.01m),"Zwei Köpfe unter Kosten");  // ↳ Verwendet die neue Menge.
+        Price("bids.price","3,555");yield return 0;yield return 0;  // ↳ Ein Preis mit drei Nachkommastellen ist ungültig.
+        Must(Ui.StandLoss==0,"Alte Warnung verworfen");  // ↳ Die ungültige Eingabe gilt nicht als Nullangebot.
+        Ui.Widget<HSlider>("bids.amount").Value=1;Price("bids.price","0,01");yield return 0;yield return 0;  // ↳ Wählt erneut einen Kopf.
+        Hit("Alle Gebote");yield return 0;yield return 0;  // ↳ Kehrt zu den eigentlichen Angeboten zurück.
+        int buyer=V.Bids(stall,k,q,1,.01m).First(b=>b.Accepts).Person;  // ↳ Verhandelt mit einem kaufbereiten Haushalt.
+        Must(pristine.SequenceEqual(ValleyStore.Encode(V)),"Absatzvorschau ohne Wirkung");  // ↳ Auch die Erinnerung bleibt unangetastet.
+        Hit("Verhandeln "+buyer);yield return 0;Hit("Absagen");yield return 0;yield return 0;  // ↳ Erst die ausdrückliche Ablehnung zählt.
+        Must(Ui.StandAccount is {Sales.Count:0,Declined.Count:1}&&V.F.Money==cash,"Gemerkte Absage ohne Verkauf");  // ↳ Zeigt die neue Erinnerung sofort an.
+        Hit("Zusage "+buyer);yield return 0;  // ↳ Liefert anschließend zum selbst gesetzten Preis.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();  // ↳ Vollendet die Übergabe nach dem Laden.
+        Open("shop");yield return 0;Hit("Charge "+k+" "+q);yield return 0;yield return 0;  // ↳ Ruft die Belege bei der verbleibenden Ware auf.
+        Hit("Kundengebote");yield return 0;Hit("Kosten und Absatz");yield return 0;yield return 0;  // ↳ Öffnet den aktualisierten Verlauf.
+        Must(Ui.StandAccount is {Sales.Count:1,Declined.Count:1} view&&view.Sales[0].Cost==cost&&view.Sales[0].Value==.01m&&V.F.Money==cash+.01m,"Absage und abgerechneter Verkauf getrennt");  // ↳ Gleicht Erlös und Herstellkosten mit dem tatsächlichen Geschäft ab.
+        controls+=Ui.AuditPremium();Open("");  // ↳ Prüft auch die gefüllte Ansicht.
+        GD.Print("OK STANDKOSTEN 3D · Salat, Mausklick, Mengenwechsel, ungültiger Preis, eine Absage, 0,01 € Erlös nach Laden, ",controls," Bedienflächen ohne Überlagerung");  // ↳ Kennzeichnet die vollständige Spielprobe.
+    }  // ↳ Der nächste Fall beginnt mit einem neuen Hof.
     IEnumerable<int> MarketPriceChecks(){  // ↳ Bedient den Dorfmarkt in der Handelskarte.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Startet ohne frühere Marktlieferung.
         foreach(int q in new[]{0,2}){  // ↳ Hält zwei klar unterscheidbare Güten derselben Ware vor.
@@ -67,6 +119,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
     IEnumerable<int> FreightChecks(){  // ↳ Definiert FreightChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
         phase="Lieferungen";  // ↳ Setzt phase auf "Lieferungen"
+        foreach(int frame in StandPriceChecks())yield return frame;  // ↳ Prüft die Kosten vor dem Vergleich mit dem Dorfmarkt.
         foreach(int frame in MarketPriceChecks())yield return frame;  // ↳ Prüft die direkte Marktlieferung vor der Dorfrunde.
         foreach(int frame in SlipPriceChecks())yield return frame;  // ↳ Prüft die geplante Preisrechnung vor dem bisherigen Ablauf.
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf

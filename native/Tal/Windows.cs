@@ -205,7 +205,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             SearchField("stand-price",1098,687,146,asking,t=>asking=t,"Automatisch");  // ↳ Ruft SearchField auf
             Button(1251,687,116,39,"Auto",()=>asking="",  // ↳ Bietet „Auto“ als Aktion an
                 blocked:(custom)?null:"Der automatische Preis ist bereits aktiv.",dark:true,size:16);  // ↳ Übergibt (custom)?null:"Der automatische Preis ist…
-            T(!custom?"Auto   ·   Regionalabnahme mit 10 % Aufschlag":bid==null?"Persönliches Angebot an einen Haushalt":$"{S.People[bid.Person].Name}   ·   {bid.Units} Bedarf   ·   {bid.Fresh} % Frische   ·   {Euro.Show(bid.Limit)}/St.",954,745,413,16,Sub);  // ↳ Ruft T auf
+            if(custom&&StandLoss>0)T($"Verlust vor Verkaufslohn   ·   {Euro.Show(StandLoss)}",954,745,413,17,Ochre,false,true);  // ↳ Warnt auch auf der direkten Handelskarte vor dem Verkauf unter den gebuchten Herstellkosten.
+            else T(!custom?"Auto   ·   Regionalabnahme mit 10 % Aufschlag":bid==null?"Persönliches Angebot an einen Haushalt":$"{S.People[bid.Person].Name}   ·   {bid.Units} Bedarf   ·   {bid.Fresh} % Frische   ·   {Euro.Show(bid.Limit)}/St.",954,745,413,16,Sub);  // ↳ Ruft T auf
         }else{  // ↳ Ende von Bedingung stall!=null
             T(App.Staff?"Miras Zeit umfasst auch den Weg vom Dorf zum Haus.":"Zeiten bis zur Zahlung inkl. Abholung am Haus.",954,715,409,16,Sub);  // ↳ Ruft T auf
             T("Zuerst gehen freie Stücke mit kürzester Frist.",954,740,409,16,Sub);  // ↳ Die Reihenfolge folgt der Haltbarkeit, bei Gleichstand der Chargennummer.
