@@ -1231,12 +1231,20 @@
       "supplement": [
         "Frostregel-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "ec5bf038eed7f96dfe7b6483aadd63514c440ce3cc0034f00811ff23169c4d35",
+      "results": "c6ca4936ee2d5c99ebe43d09583503dd17b03e548bb6496e95cfaa141df72f71",
+      "supplement": [
+        "Hofausbau-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "ec5bf038eed7f96dfe7b6483aadd63514c440ce3cc0034f00811ff23169c4d35",
-  "results": "c6ca4936ee2d5c99ebe43d09583503dd17b03e548bb6496e95cfaa141df72f71",
+  "code": "5e4a5491fef956c3a07effd5075ee3e84d522872f2133c384e80e9a3fbbe14e7",
+  "results": "2e373d7a31fe655bcbf19fd4de3dca4b32e416668dfba6f5cbbf5ec598cd47a6",
   "supplement": [
-    "Hofausbau-Linux.txt"
+    "Vertragsbeleg-Linux.txt"
   ]
 }

@@ -15,7 +15,7 @@
 
 Die drei Gartenhilfen teilen sich den [lokalen Modellzugang](../../native/TalCore/ModelAdvice.cs). Der Kern stellt die auswählbaren Aktionen zusammen, bevor die Anfrage im Hintergrund startet. [Bloom Intelligence](../../native/TalCore/LocalReasoning.cs) bekommt nur die für diese Wahl relevanten Fachdaten. Treffen inzwischen geänderte Mengen oder Ziele ein, wird die frühere Auswahl verworfen. Während der Anfrage bleibt die Handbedienung verfügbar.
 
-Die drei neuen Befehle geben Empfehlungen. Die [Bedienung](../../native/Tal/PlantCounsel.cs) wartet auf keine Antwort. Nach 1,4 Sekunden verwirft sie eine ausstehende Wahl. Änderungen von Hand und das Schließen des Fensters brechen die Anfrage ab. Vor jeder Buchung prüft der zugehörige Spielbefehl den Entwurf erneut.
+Die drei neuen Befehle geben Empfehlungen. Die [Bedienung](../../native/Tal/PlantCounsel.cs) wartet auf keine Antwort. Sie verwirft eine ausstehende Wahl im Standardprofil nach 1,4 Sekunden, im ausdrücklich gewählten längeren Profil nach 3 Sekunden. [Geräteprofil und Vergleich](KI-Pruefungen.md#wie-viel-zeit-hat-die-gartenhilfe) verwenden dieselbe Grenze. Änderungen von Hand und das Schließen des Fensters brechen die Anfrage ab. Vor jeder Buchung prüft der zugehörige Spielbefehl den Entwurf erneut.
 
 Bei Erweiterungen zuerst die zulässigen Aktionen im [gemeinsamen Rahmen](../../native/TalCore/BloomFramework.cs) prüfen. Die [Modellanbindung](../../native/TalCore/ModelAdvice.cs) verarbeitet begrenzte Antworten. Die Fachbefehle prüfen die Ausführung erneut. [Gesprächsverlauf](../../native/TalCore/BloomMemory.cs) und Geräteeinstellungen bleiben getrennt.
 

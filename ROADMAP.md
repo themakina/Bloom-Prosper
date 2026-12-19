@@ -4,6 +4,28 @@
 
 Wer eine Aufgabe übernimmt, findet im [Einstieg für die Entwicklung](docs/Entwicklung/Einstieg.md) die zuständigen Dateien und Prüfwege. Die [technischen Risiken](TECHNICAL_DEBT.md) halten offene Abnahmen und Grenzen der automatischen Prüfungen fest.
 
+## Was kann ich schon spielen?
+
+Die Tabelle beschreibt den Entwicklungsstand. Der [Änderungsverlauf](CHANGELOG.md) trennt ihn von der [Windows-Version zum Herunterladen](https://github.com/themakina/Bloom-Prosper/releases/latest). Die [Prüfberichte](docs/Hofgarten/Pruefbericht.md) nennen die jeweils verwendete Plattform.
+
+| Thema | Im Spiel ausprobierbar | Nächster offener Schritt |
+|---|---|---|
+| Aufträge und Geld · BP-115.03, BP-066.07 | Gießarbeit abgeben, Abholbeleg und festen Vertragspreis nach dem Laden prüfen | Gutschrift an der Kassengrenze und weitere gleichzeitige Aufträge absichern |
+| Verträge und Ernte · BP-066.06, BP-066.10, BP-106.02 | Vor der Zusage die erste gefährdete Woche erkennen. Im Kalender Platzbedarf, Wassermangel und Frost prüfen | Laufzeit und Abstand wählen, mehrere Verträge zusammen planen |
+| Verkauf und Bilanz · BP-066.05, BP-071.09 | Standgebot und Gegenangebot nachrechnen, kleinere Mengen liefern, Eigenkapitalquote und Verderb prüfen | Weitere Preiswege erklären, Ergebnisse je Arbeitsstunde und Fläche vergleichen |
+| Personal und Regeln · BP-024, BP-025, BP-079 | Mit knapper Wassermenge eine Teilrunde freigeben, Frostschutz bis zum Tagesbudget wählen | Zuständigkeiten und Gebiete mit Fristen verknüpfen, Rückwege bei Dienstende prüfen |
+| Bedienung und Hilfe · BP-131 bis BP-142 | Nach dem Saatkauf zur Fläche zurückkehren, Pflege im Mischbeet über drei Zugänge auslösen | Rückwege und große Schrift in weiteren Fenstern prüfen, persönliche Bedienproben durchführen |
+| Saatgut und Fachmarkt · BP-035, BP-065 | Saatgutnamen im Hofatlas suchen, zur Grundkultur wechseln und sieben zusätzliche Werkzeuge einsetzen | Weitere Sorten und Baustoffe erst mit eigener Funktion und messbarem Nutzen freischalten |
+| Pflanzen und Umwelt · BP-032, BP-040 bis BP-047, BP-103 | Bodenfeuchte, Bodentemperatur und Regen prüfen, Trockenheit und Staunässe unterscheiden | Wasserschichten, Schadbilder und Wetterschutz am gleichen Standort vergleichen |
+| Bloom Intelligence · BP-081 bis BP-084 | Geräteprofil mit sechs Fragen prüfen, Zeit für drei Gartenhilfen wählen und den Hof offline führen | [Modell im Windows-Paket](docs/Entwicklung/KI-Pruefungen.md) mit CPU und GPU messen, Empfehlung und tatsächlichen Nutzen vergleichen |
+| Preise und Dorfleben · BP-066.08, BP-066.09, BP-086 | Haushalte mit unterschiedlichen Budgets kaufen am Stand. Nachbarhöfe treffen eigene Entscheidungen | Einnahmen und Ausgaben länger verfolgen, Preisstrategie vor wirksamer Modellwahl prüfen |
+| Bauen und Freizeit · BP-018, BP-021, BP-047 | Fertige Gebäude und Gartenobjekte platzieren und versetzen | Farben je Oberfläche, einzelne Terrassenmöbel und Probesitzen. Danach eigene Wände, Räume und Badebecken mit Wasserbilanz |
+| [Hofleben](docs/Entwicklung/Hofleben.md) · BP-055 bis BP-059, BP-090 | Hunger, Durst und Müdigkeit im Hofalltag berücksichtigen | Freiwillige Wünsche und Stimmungen, Einladungen, Beziehungen, Familien und Hofübergabe ausarbeiten |
+| Berufswahl · BP-035.04, BP-073, BP-074 | Eigene Ernte am Hofstand verkaufen | Die 18 Berufsprofile sind geplant. Erster Schritt ist ein Strauß aus eigener Ernte |
+| Leistung und Langzeitspiel · BP-117, BP-141 | Grafikeinstellungen wählen und vorhandene Höfe weiterführen | Große Höfe im direkten Vergleich messen, den Langzeitlauf mit aktiven Betrieben und die höchsten Grafikstufen auf geeigneter Hardware prüfen |
+
+Die [Teilfunktionen mit Abnahmekriterien](docs/Hofgarten/Funktionen.psv) bleiben maßgeblich. Karten im Katalog, vorbereitete Modellzugänge und Berufsprofile allein schalten keine Aktion frei.
+
 ## Welche Arbeiten hängen voneinander ab?
 
 Die [Teilfunktionen](docs/Hofgarten/Funktionen.psv) enthalten die offenen Abnahmen. Die [zehn priorisierten Spielproben](docs/Hofgarten/Prioritaeten.psv) und die Fachprioritäten bleiben bestehen. Die folgenden Abhängigkeiten gelten auch für Vorschläge von Bloom Intelligence.
@@ -11,7 +33,7 @@ Die [Teilfunktionen](docs/Hofgarten/Funktionen.psv) enthalten die offenen Abnahm
 | Bereich | Voraussetzung und nächste Entscheidung |
 |---|---|
 | P0 · Preise und Belegung | Nach [Szenario I](ARCHITECTURE.md#wie-bleiben-preis-und-bestand-konsistent) bleiben für BP-115.03 und BP-066.07 weitere Belegungskonflikte sowie historische Preisgrundlagen zu prüfen. Erst nach abgeglichener Versorgung und geschützten Preiszusagen folgen Anbieterstrategien in BP-066.08 und danach eine begrenzte Modellwahl in BP-081.04. |
-| Lieferungen und Hofplanung | BP-066.06 und BP-106.02 zeigen vier Fristen, die erste offene Lücke und das heutige Gießrisiko je Woche. Vor den Vertragsoptionen von BP-066.10 noch Wetterrisiko, Arbeitszeit und Transport je Termin berücksichtigen. Ernteplan, Lager, Arbeitskarte und Kasse verwenden dieselben freien Mengen. BP-106.02, BP-091.07 und BP-071.09 trennen Erwartung, Zusage und Buchung. |
+| Lieferungen und Hofplanung | BP-066.06 und BP-106.02 zeigen vier Fristen, die erste offene Lücke und das heutige Gießrisiko je Woche. Der Abholtag vergleicht Ernte, Weg und Entladen mit der verfügbaren Zeit. Der kommende Nachtfrost wird geprüft. Für BP-066.10 bleiben späteres Wetter, die künftige Arbeitszeit und abweichende Intervalle zu beurteilen. Ernteplan, Lager, Arbeitskarte und Kasse verwenden dieselben freien Mengen. BP-106.02, BP-091.07 und BP-071.09 trennen Erwartung, Zusage und Buchung. |
 | Personal und Regeln | BP-024.08, BP-025.13 und BP-079.02 berücksichtigen dieselben Fristen, Wege, Qualifikationen und Reservierungen. Die Freigabe prüft den Hof erneut. Ein abgelehnter Vorschlag blockiert keine Mittel. |
 | Hilfe und Garten | Den ersten Verkauf, teilweise gesperrte Pinselstriche und die Rückkehr zum ausgewählten Beet mit BP-136.07, BP-136.08 und BP-134.01 prüfen. Beratung in BP-032.13 und BP-091.04–05 braucht belastbare Messwerte und ausführbare Maßnahmen. |
 | Lokale KI | Nach dem [Gerätebenchmark](docs/Entwicklung/KI-Pruefungen.md#benchmark-im-gerätefenster) unter Windows mit CPU und GPU [Modellantworten je Gartenhilfe messen](docs/Entwicklung/KI-Pruefungen.md#wie-oft-erreicht-ein-modellvorschlag-das-spiel-rechtzeitig). BP-082.03 schützt Budgets und Einmalfreigaben. BP-080.04 und BP-091.08 vergleichen erwartete und tatsächliche Wirkung. Jede Fachfunktion bleibt ohne Modell spielbar. |
@@ -141,7 +163,7 @@ Der Master-Auftrag (34 Abschnitte, 17.12. abends) ergänzt den Entwicklungsauftr
 
 | Priorität | Registerpunkt | Abschnitt | Zuständiger Bereich |
 |---|---|---|---|
-| P0 | 115.03 Integritätsregeln in der Logikprüfung, in Entwicklung: Verträge, Betriebsregeln und Versicherung im fünften Zufallshof, nach jedem Schritt Ware an genau einem Ort und Angestellte ohne unvereinbare Aufgaben. Personal, Gießkanne, Schubkarre und Arbeitsziele mit neun Gegenproben geprüft. Manuelle Zuteilung unabhängig von automatischer Zuständigkeit geprüft. Vorzeitiges Dienstende und Konkurrenz um eine Karre geprüft. Planmäßiges Schichtende, Einkauf und Dorfrunden geprüft. Szenario I prüft auch Rabatte, Reservierungen und Rückkäufe. Weitere Flächenbindungen offen | 27, 28 I | Systemintegration (Master-Auftrag) |
+| P0 | 115.03 Integritätsregeln in der Logikprüfung, in Entwicklung: Verträge, Betriebsregeln und Versicherung im fünften Zufallshof, nach jedem Schritt Ware an genau einem Ort und Angestellte ohne unvereinbare Aufgaben. Personal, Gießkanne, Schubkarre und Arbeitsziele mit neun Gegenproben geprüft. Manuelle Zuteilung unabhängig von automatischer Zuständigkeit geprüft. Vorzeitiges Dienstende und Konkurrenz um eine Karre geprüft. Planmäßiges Schichtende, Einkauf und Dorfrunden geprüft. Szenario I prüft auch Rabatte, Reservierungen und Rückkäufe. Gießübergabe und gemeinsam beanspruchter Kompost geprüft. Weitere Arbeitsketten und Teilübergaben prüfen | 27, 28 I | Systemintegration (Master-Auftrag) |
 | P0 | 066.07 Eine Preisrechnung für alle Absatzwege, in Entwicklung: Aufschlüsselung in gemeinsamer Form für Markt, Haustür, Dorfrunde mit mehreren Stücken, Hofstand, Nachbarverhandlung, Aufträge und Lieferverträge. Neue Anfragen und Verträge runden je Stück. Regionaler Angebotsfaktor eingeführt. Überlagerte Ausfälle mit Überangebot geprüft. Dorfanfragen prüfen die mögliche Preisgrundlage vor dem Laden. Fehlende historische Daten begrenzen den Nachweis | 4, 20.1 | Wirtschaft (Bloom Economy), Messprobe aus dem Master-Auftrag |
 | P1 | 066.08 Preisstrategien und Preisversuche | 5.1 bis 5.3, 5.5 | Wirtschaft, danach lokale KI |
 | P1 | 081.04 Preiswahl des lokalen Modells | 3.2, 5.4 | Lokale KI |

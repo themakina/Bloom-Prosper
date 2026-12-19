@@ -613,3 +613,27 @@ wasser121|Tal/MorningPanel.cs|Tal/MorningChecks.cs|Hofausbauspiel|OK MORGEN Teil
 markt121|Tal/Windows.cs|Tal/ShopChecks.cs|Hofausbauspiel|OK TEILMENGE 3D ·|SmallerMarketChecks
 rund121|TalCore/PriceRoutes.cs|TalTests/PriceTests.cs|Hofausbaukern|OK GEBOTSRUNDUNG ·|StandRounding
 gebot121|Tal/StandBids.cs|Tal/FreightChecks.cs|Hofausbauspiel|OK GEBOTSFENSTER ·|FreightChecks
+weiter122|TalCore/CrewWork.cs|TalTests/LogicAudit.cs|Vertragsbelegkern|OK GIESSÜBERGABE ·|TransferCases
+flaeche122|TalCore/SnapshotRules.cs|TalTests/LogicAudit.cs|Vertragsbelegkern|OK TEILFLÄCHE ·|CompostCases
+abholung122|TalCore/Deals.cs|TalTests/DealTests.cs|Vertragsbelegkern|OK ABHOLBELEGE ·|PickupProof
+wiese122|Tal/StartGuide.cs|Tal/StartChecks.cs|Vertragsbelegspiel|OK EIGENE WIESE 3D ·|BrushGuideChecks
+fokus122|Tal/Interaction.cs|Tal/StartChecks.cs|Vertragsbelegspiel|OK BEETFOKUS 3D ·|MeadowFocusChecks
+frist122|TalCore/DeviceBenchmark.cs|TalTests/DeviceBenchmarkTests.cs|Vertragsbelegkern|OK GARTENFRIST ·|Run
+auswahl122|Tal/DeviceWindow.cs|Tal/MindDeskChecks.cs|Vertragsbelegspiel|OK FRISTWAHL ·|MindDeskChecks
+bindung122|TalCore/Deals.cs|TalTests/PriceTests.cs|Vertragsbelegkern|OK VERTRAGSKURS ·|SignedAmounts
+wochen122|TalCore/Deals.cs|TalTests/DealTests.cs|Vertragsbelegkern|OK LIEFERVERTRAG ·|Deadlines
+wochenui122|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Vertragsbelegspiel|OK LIEFERVERTRAG IM SPIEL ·|EnterpriseChecks
+kalender122|Tal/HarvestCalendarWindow.cs|Tal/HarvestCalendarChecks.cs|Vertragsbelegspiel|OK ERNTEPLAN ·|HarvestCalendarChecks
+fahrt122|Tal/CentrePanel.cs|Tal/HallChecks.cs|Vertragsbelegspiel|OK MISCHRAMPE 3D ·|MixedDockChecks
+gespraech122|TalCore/NeighbourBid.cs|TalTests/PriceTests.cs|Vertragsbelegkern|OK GESPRÄCHSPREIS ·|Negotiation
+gespraechui122|Tal/TalkWindow.cs|Tal/MindChecks.cs|Vertragsbelegspiel|OK GESPRÄCHSPREIS 3D ·|MindChecks
+schein122|TalCore/PriceRoutes.cs|TalTests/PriceTests.cs|Vertragsbelegkern|OK LADESCHEINPREIS ·|FreightPrices
+scheinui122|Tal/FreightWindow.cs|Tal/FreightChecks.cs|Vertragsbelegspiel|OK LADESCHEINPREIS 3D ·|SlipPriceChecks
+verderb122|TalCore/Statements.cs|TalTests/EnterpriseTests.cs|Vertragsbelegkern|OK VERDERBSQUOTE ·|Cycle
+kapital122|TalCore/Statements.cs|TalTests/EnterpriseTests.cs|Vertragsbelegkern|OK EIGENKAPITALQUOTE ·|Cycle
+bilanz122|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Vertragsbelegspiel|OK KOSTENRECHNUNG FENSTER ·|EnterpriseChecks
+duengen122|TalCore/WorldActions.cs|Tal/WorldChecks.cs|Vertragsbelegspiel|OK KOMPOST · Werkzeug|CompostChecks
+pinzette122|TalCore/GroundCare.cs|Tal/WorldChecks.cs|Vertragsbelegspiel|OK MISCHPFLEGE ·|NursingChecks
+abbruch122|TalCore/LocalReasoning.cs|TalTests/ReasoningTests.cs|Vertragsbelegkern|OK BERATUNGSABBRUCH ·|PendingCancellation
+widerruf122|TalCore/LocalReasoning.cs|TalTests/GardenAdviceTests.cs|Vertragsbelegkern|OK LOKALAUSFALL ·|Rain
+widerrufui122|Tal/PlantCounsel.cs|Tal/MindDeskChecks.cs|Vertragsbelegspiel|OK HOFABBRUCH ·|MindDeskChecks

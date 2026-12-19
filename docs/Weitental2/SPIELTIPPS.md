@@ -34,6 +34,22 @@ Wähle beim Verkauf eine Ware und die gewünschte Menge. Kann niemand die ganze 
 
 Am Hofstand öffnet ein Klick auf das Gebot je Stück die Preisrechnung. Ändere zum Vergleich die Menge. Über **Alle Gebote** gelangst du zurück zur Auswahl.
 
+## Vor der letzten Abholung
+
+Öffne im Hofbuch den **Ernteplan**. Ein Tag zeigt, wie viel Platz die erwartete Ernte vor einer abendlichen Abholung zusätzlich benötigt. Sieh in den Vorräten nach, was bereits im Haus liegt. Der Rückweg führt zum gewählten Tag.
+
+Unter **Dorfhandel → Liefervertrag** siehst du, welche Stücke vor der jeweiligen Abholung ablaufen. Hält die Ware genau bis zum Termin, kann sie noch abgeholt werden. Am Abholtag vergleicht der Hof eine mögliche Ernterunde samt Rückweg und Entladen mit der Zeit bis Mitternacht. Fehlt für die Schätzung eine verlässliche Route, prüfe die offenen Arbeiten. Die Vorschau schickt niemanden los.
+
+## Verhandeln und Preise nachrechnen
+
+Öffne bei einem Kundengebot **Verhandeln → Preis erklären**. Über **Zum Gespräch** kehrst du zu deiner Eingabe zurück. Auf der Dorfrunde führt der Betrag im **Ladeschein** zur Rechnung des gewählten Postens. Auch wenn die nächste Kiste eine andere Güte hat, zählen die davor verkauften Stücke derselben Ware für den Mengenabschlag.
+
+## Was dir die Quoten sagen
+
+Unter **Hofbuch → Betrieb → Produkte → Warum?** siehst du, welcher Anteil der verkauften und verdorbenen Stücke im ausgewählten Zeitraum verdarb. Bei einem Verkauf und zwei verdorbenen Stück sind es 66,7 Prozent. Ware, die noch auf Lager liegt oder die du selbst verbrauchst, zählt hier nicht mit.
+
+In der **Bilanz** zeigt die Eigenkapitalquote, welcher Anteil des Vermögens nach Abzug der Schulden bleibt. Sie kann negativ sein. Fehlt die Bezugsgröße, steht anstelle einer Prozentzahl ein Hinweis.
+
 ## Vom Saatplan zum Verkauf
 
 Wähle am leeren Beet **Saatgut wählen** und lege Kultur, Teilfläche und Abstand fest. Über **Bedarf & Einkauf** prüfst du die Einkaufsliste. Gehe nach Kasse und Abholung unter **Saatgut** auf **Zum Saatplan**. Das Spiel merkt sich eine Fläche. Prüfe vor **Aussaat freigeben**, ob sie noch frei ist und die abgeholten Portionen reichen. Die Rückkehr allein löst keinen Auftrag aus.
