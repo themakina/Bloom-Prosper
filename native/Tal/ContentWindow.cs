@@ -12,6 +12,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     static string HarvestWindow(OrchardSpec? a)=>a?.Season switch{1=>"Sommer",2=>"Herbst",_=>"Sommer und Herbst"};  // ↳ HarvestWindow liefert den passenden Fall für a?.Season
     string productId="",atlasQuery="",lastLookup="";  // ↳ Legt productId, atlasQuery, lastLookup vom Typ string an
     int groupIndex,pageIndex,linkPage,fromStove,packs=1,energyCents=175;  // ↳ Legt groupIndex, pageIndex, linkPage, fromStove, packs, energyCents vom Typ int an
+    int atlasBed;  // ↳ Merkt sich beim Kartenwechsel die Kennung des gewählten eigenen Freilandbeets.
     bool availableOnly;  // ↳ Legt availableOnly vom Typ bool an
     string[] links=[];  // ↳ Initialisiert links mit []
     ContentCard[] results=[];  // ↳ Initialisiert results mit []
@@ -19,14 +20,25 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     const int PageSize=7;  // ↳ Initialisiert PageSize mit 7
     internal void ResetCatalog(){  // ↳ Definiert die Aktion ResetCatalog
         pinnedItem="";atlasOrder=plantOrder=storeOrder=0;  // ↳ Setzt pinnedItem auf ""
+        atlasBed=0;  // ↳ Beginnt nach einem Hofwechsel wieder am eigenen Standort.
         materialSite=0;checkedRecipe="";justPhase=false;showPart="";  // ↳ Setzt materialSite auf 0
         atlasQuery=productId=lastLookup="";groupIndex=pageIndex=linkPage=fromStove=recipePage=0;  // ↳ Setzt atlasQuery auf productId=lastLookup=""
         availableOnly=false;applePage=-1;packs=1;atlasTrail.Clear();  // ↳ Setzt availableOnly auf false
     }  // ↳ Ende von ResetCatalog
+    bool atlasDraft;  // ↳ Merkt den direkten Rückweg vom Fachmarkt über den Handel zum Hofatlas.
     void OpenCatalog(string id,int stove=0){  // ↳ Definiert die Aktion OpenCatalog
+        bool keep=App.Panel=="shop"&&(shopping||atlasDraft)&&deliverySite==0&&V.PendingPurchase==null;  // ↳ Übernimmt nur persönliche Einkaufsentwürfe aus dem laufenden Besuch.
         atlasTrail.Clear();fromStove=stove;  // ↳ Leert atlasTrail
         FocusProduct(id);App.Open("catalog");  // ↳ Ruft FocusProduct mit id auf
+        atlasDraft=keep;  // ↳ Erhält die Herkunft des Entwurfs ausschließlich für diesen Atlasbesuch.
     }  // ↳ Ende von OpenCatalog
+    void ShowBaseSeed(SupplyItem seed){  // ↳ Führt zur Grundkultur im Fachmarkt, ohne eine Menge in die Einkaufsliste einzutragen.
+        if(atlasDraft){  // ↳ Der direkte Rückweg soll auch noch ungespeicherte Mengen erhalten.
+            App.Open("shop");shopping=true;supplyBoard=false;  // ↳ Kehrt in die Artikelansicht des laufenden Einkaufs zurück.
+            RefreshCart();  // ↳ Berechnet das Angebot für den unveränderten Entwurf erneut.
+        }  // ↳ Ohne laufenden Entwurf lädt die Produktsuche die gespeicherte Liste.
+        ShowProduct(seed);  // ↳ Verwendet die bestehende Auswahl mit der bisherigen Stückzahl und allen Kaufsperren.
+    }  // ↳ Ende des Rückwegs zur Grundkultur.
     void FocusProduct(string id,bool remember=false){  // ↳ Definiert die Aktion FocusProduct
         if(remember&&productId!=id&&productId!="")atlasTrail.Push(productId);  // ↳ Legt productId auf atlasTrail, falls remember&&productId!=id&&productId!=""
         atlasOrder=0;atlasQuery="";groupIndex=Array.IndexOf(categories,Db.Cards[id].Category);availableOnly=false;  // ↳ Setzt atlasOrder auf 0
@@ -108,7 +120,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         else Sign(CategoryIcon(card),697,268,54,Mint);  // ↳ Führt den Alternativzweig aus
         SheetLink(new(657,232,78,76),"atlas/"+card.Id);  // ↳ Ruft SheetLink auf
         T(card.Name,744,255,620,27,Ink,false,true);  // ↳ Ruft T auf
-        T(card.Playable?"Im Spiel   ·   "+card.Section:"Katalog   ·   zur Planung, noch ohne Spielaktion",745,287,625,17,card.Playable?Green:Rust);  // ↳ Ruft T auf
+        T(HasSiteReading(card.Id)?"Katalog   ·   Standortwerte im Spiel einsehen":card.Playable?"Im Spiel   ·   "+card.Section:"Katalog   ·   zur Planung, noch ohne Spielaktion",745,287,625,17,card.Playable?Green:Rust);  // ↳ Ruft T auf
         Paragraph(card.Description,663,324,731,Ink,4,17,22);  // ↳ Hält längere Sortenbeschreibungen oberhalb der Detailzeilen.
         DrawLine(new(662,407),new(1402,407),Line,1);  // ↳ Ruft DrawLine auf
         Detail(card);  // ↳ Ruft Detail mit card auf
@@ -127,8 +139,41 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Zählschleife
     }  // ↳ Ende von CatalogWindow
     static string Metric(double n)=>n.ToString("0.0#",System.Globalization.CultureInfo.GetCultureInfo("de-DE"));  // ↳ Metric liefert n.ToString("0.0#",System.Globalization…
+    static bool HasSiteReading(string id)=>id is "werk.messer" or "werk.regen" or "werk.thermometer";  // ↳ Begrenzt die Standortansicht auf bereits im Spiel verfügbare Modellwerte.
+    internal string AtlasReading {get;private set;}="";  // ↳ Hält die zuletzt angezeigte Standortzeile für die Bedienprobe bereit.
+    string SiteReading(string id,Cell at){  // ↳ Liest dieselben Standortwerte wie die Vegetationskarte ohne eine Geräteaktion auszulösen.
+        if(V.GroundMoisture(at) is not int wet)return "Kein offener Boden";  // ↳ Vermeidet scheinbare Freilandwerte unter Dächern und auf Wasser.
+        if(id=="werk.messer")return $"Bodenfeuchte   {wet} %";  // ↳ Nutzt bei Beeten den eigenen Wasserhaushalt.
+        var climate=V.Climate.At(at,V.At(at)?.Id??0);  // ↳ Berechnet das Freilandklima am ausgewählten Feld ohne Eigenbeschattung.
+        return id=="werk.regen"?$"Regen heute   {climate.Rain:0.0} mm":$"Boden   {climate.GroundTemperature:0.0} °C";  // ↳ Zeigt die Regenmenge oder die Bodentemperatur aus dem Tagesmodell.
+    }  // ↳ Ende der Standortanzeige.
+    void SiteReadingDetail(string id){  // ↳ Verbindet die Gerätebeschreibung mit der frei zugänglichen Standortkarte.
+        var beds=S.Sites.Where(s=>s.Owner==0&&s.Kind=="bed").OrderBy(s=>s.Id).ToArray();  // ↳ Bietet nur eigene Freilandbeete als direkte Sprungziele an.
+        int index=Array.FindIndex(beds,b=>b.Id==atlasBed)+1;  // ↳ Fällt bei einem zurückgebauten Beet auf die aktuelle Position zurück.
+        Cell here=V.Player.At.Inside?V.Player.At:default;  // ↳ Verwendet dieselbe Ausgangsposition wie die Vegetationskarte.
+        Cell at=index==0?here:beds[index-1].At;  // ↳ Der Beetanker liegt auch bei einer U-Form auf dem Beet und entspricht der angezeigten Koordinate.
+        string[] places=[$"Standort   {here.X} / {here.Z}",..beds.Select(b=>$"Beet {b.Id}   ·   {b.At.X} / {b.At.Z}")];  // ↳ Unterscheidet die Beete über ihre Lage.
+        Choice("atlas.bed",663,425,330,places,index,n=>atlasBed=n==0?0:beds[n-1].Id,"Eigenen Standort oder ein Freilandbeet auswählen.");  // ↳ Ändert ausschließlich die Ansicht.
+        AtlasReading=SiteReading(id,at);  // ↳ Liest den Wert für den aktuell gewählten Ort bei jeder Anzeige neu.
+        T(AtlasReading,1010,444,389,20,Green,false,true);  // ↳ Zeigt den aktuellen Modellwert direkt an der Auswahl.
+        string guide=id switch{  // ↳ Erklärt den Unterschied zwischen Modellwert und dem beschriebenen Messgerät.
+            "werk.regen"=>"Die Tagesmenge gilt im ganzen Freiland. Unter Glas hält das Dach den Regen ab.",  // ↳ Beschreibt die räumliche Grenze des Niederschlagsmodells.
+            "werk.thermometer"=>"Die Karte färbt die Lufttemperatur ein. Den Bodenwert findest du unter „Luft“.",  // ↳ Trennt die Farbe der Karte vom Zahlenwert für den Boden.
+            _=>"Die Karte zeigt die Feuchte des offenen Bodens. Beete haben einen eigenen Wasserhaushalt."  // ↳ Beschreibt die Feuchtekarte.
+        };  // ↳ Ende der Anzeigehinweise.
+        Paragraph(guide,663,487,732,Ink,2,17,22);  // ↳ Erläutert die passende Stelle im Standortfenster.
+        Button(663,550,340,48,"Auf Standortkarte ansehen",()=>{  // ↳ Öffnet die bestehende Auswahl für weitere Flächen.
+            OpenNature(at);  // ↳ Springt genau zum gewählten Feld.
+            climateLayer=id switch{"werk.messer"=>5,"werk.thermometer"=>2,_=>0};  // ↳ Wählt Feuchte, Wärme oder die Standardansicht mit Regenmenge.
+        },true,control:"Atlas Standortkarte");  // ↳ Kennzeichnet die Aktion für die Bedienprobe.
+        T("Modellwerte   ·   kein Gerätekauf",1021,574,376,17,Fade);  // ↳ Trennt die Beobachtung ausdrücklich vom Erwerb des Geräts.
+    }  // ↳ Ende der Auswahl eines Messorts.
     void Detail(ContentCard card){  // ↳ Definiert die Aktion Detail
-        if(card.Orchard is {} a){  // ↳ Führt den Zweig aus, wenn card.Orchard is {} a
+        if(HasSiteReading(card.Id)){  // ↳ Verweist für drei Kataloggeräte auf bestehende Beobachtungen.
+            SiteReadingDetail(card.Id);  // ↳ Zeigt die Freilandwerte ohne zusätzliche Freischaltung.
+        }else if(card.Id=="werk.bodentest"){  // ↳ Hält den Boden-pH-Test von der vorhandenen Wasseranalyse getrennt.
+            Hint("Für den Boden liegt kein pH-Wert vor. Die Wasseranalyse zeigt den pH-Wert des Gießwassers.",663,484,704,Fade);  // ↳ Vermeidet einen Rückschluss vom Gießwasser auf den Boden.
+        }else if(card.Orchard is {} a){  // ↳ Führt den Zweig aus, wenn card.Orchard is {} a
             T($"{HarvestWindow(a)}   ·   ab {a.First} Wachstumstagen   ·   frühestens alle {a.Interval} Tage",664,434,729,19,Green,false,true);  // ↳ Ruft T auf
             T($"{a.Alone} Früchte   ·   +{a.Bonus} bei Fremdbestäubung   ·   {a.Keep} Tage haltbar",664,469,724,18,Ink);  // ↳ Ruft T auf
             T(a.Donor?"Spendet Pollen für andere passende Sorten im Umkreis von 8 m.":"Braucht eine andere Sorte für den Bonus. Kein Pollenspender.",664,504,723,17,Fade);  // ↳ Ruft T auf
@@ -138,8 +183,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Button(1047,539,353,49,"Alle Obstrezepte",()=>{atlasQuery="Obstverarbeitung";availableOnly=true;groupIndex=Array.IndexOf(categories,"rezept");});  // ↳ Bietet „Alle Obstrezepte“ als Aktion an
         }else if(card.Category=="sort"&&card.Links.FirstOrDefault(Flora.Names.ContainsKey) is {} plant){  // ↳ Zeigt Sorten ohne eigenes Anbauprofil als reine Katalogeinträge.
             T("Pflanze   ·   "+Flora.Names[plant].Name,663,439,722,20,Green,false,true);  // ↳ Trennt den Pflanzennamen von der Sortenbezeichnung.
-            Hint("Diese Sorte lässt sich noch nicht kaufen oder anbauen. Im Pflanzenbuch findest du die zugehörige Pflanze.",663,484,704,Fade);  // ↳ Ein Anbauprofil der Art schaltet die Sorte nicht frei.
-            Button(663,548,397,49,"Pflanze im Buch ansehen",()=>OpenPlant(plant));  // ↳ Wechselt ohne Saatkauf oder Bauauftrag zur Art.
+            if(card.Links.Count(Flora.Names.ContainsKey)==1&&Flora.ByName.TryGetValue(plant,out var profile)&&Valley.Content.Crop(profile.Key)){  // ↳ Verlangt genau einen direkten Pflanzenverweis mit eigenem Saatprofil.
+                var seed=Valley.RangeGoods[profile.Key];  // ↳ Wählt nur das Saatgut der exakt verknüpften Grundkultur aus.
+                Hint($"Im Fachmarkt findest du Saatgut für die Grundkultur {seed.Name}. Diese Sorte lässt sich noch nicht kaufen oder anbauen.",663,484,704,Fade);  // ↳ Trennt die angebotene Grundkultur von der Sorte im Katalog.
+                Button(1044,548,355,49,"Saatgut der Grundkultur",()=>ShowBaseSeed(seed),true,size:17,control:"Grundkultur im Fachmarkt",  // ↳ Öffnet den passenden Artikel ohne automatische Bestellung.
+                    advice:"Zeigt die Grundkultur im Fachmarkt. Die Einkaufsliste und dein Geld bleiben unverändert.");  // ↳ Beschreibt die Wirkung vor dem Wechsel.
+            }else Hint("Diese Sorte lässt sich noch nicht kaufen oder anbauen. Im Pflanzenbuch findest du die zugehörige Pflanze.",663,484,704,Fade);  // ↳ Vermeidet bei verwandten Arten oder Kulturformen einen falschen Kaufweg.
+            Button(663,548,364,49,"Pflanze im Buch ansehen",()=>OpenPlant(plant));  // ↳ Wechselt ohne Saatkauf oder Bauauftrag zur Art.
         }else if(card.Container is {} p){  // ↳ Ende von Bedingung card.Orchard is {} a
             T($"{p.Ml} ml   ·   {Euro.Show(p.Price)} / Stück   ·   {V.Packs.Left(card.Id)} vorrätig   ·   Regal {V.Packs.Stored} / {Valley.Rack}",663,438,732,19,Green,false,true);  // ↳ Ruft T auf
             RangeField("pack.count","Stück",663,466,402,packs,1,Valley.Rack,n=>packs=n,hint:"Ab 6 Stück desselben Typs gilt 10 % Mengenrabatt.");  // ↳ Ruft RangeField auf

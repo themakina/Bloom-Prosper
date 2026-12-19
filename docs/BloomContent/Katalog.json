@@ -18846,16 +18846,27 @@
             "FL-096"
           ],
           "source": "handelwerkgabel",
-          "description": "Zinken lockern die Erde zwischen den Knollen. Anders als ein Spaten hebt die Gabel keinen geschlossenen Erdblock ab.",
+          "description": "Zinken lockern die Erde zwischen den Knollen. Anders als ein Spaten hebt die Gabel keinen geschlossenen Erdblock ab. Beim Räumen des Beets löst du die Wurzeln schneller, erhältst aber weder Ernte noch Saat.",
+          "implement": {
+            "action": "uproot",
+            "percent": 22,
+            "price": 18.5,
+            "grams": 1600,
+            "millilitres": 4400
+          },
           "category": "werk",
-          "visual": "",
+          "visual": "Werkzeugregal · Pflanzen entfernen",
           "dependencies": [],
           "status": [
-            "Katalogisiert"
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
           ],
           "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
           "evidence": "",
-          "playable": false,
+          "playable": true,
           "key": "gabel"
         },
         {
@@ -19200,6 +19211,131 @@
           "evidence": "",
           "playable": false,
           "key": "thermometer"
+        },
+        {
+          "id": "werk.sichel",
+          "name": "Rundsichel",
+          "section": "Wiesenpflege",
+          "links": [
+            "werk.schere"
+          ],
+          "source": "obisichel",
+          "description": "Mit der gebogenen Schneide mähst du kleine Grasflächen schneller. Welche Flächen du schneiden darfst, hängt weiterhin von Bewuchs und Besitz ab.",
+          "implement": {
+            "action": "mow",
+            "percent": 19,
+            "price": 12.5,
+            "grams": 420,
+            "millilitres": 950
+          },
+          "category": "werk",
+          "visual": "Werkzeugregal · Mähen",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "sichel"
+        },
+        {
+          "id": "werk.pinsel",
+          "name": "Bestäubungspinsel",
+          "section": "Saatgutgewinnung",
+          "links": [
+            "FL-047"
+          ],
+          "source": "obipinsel",
+          "description": "Mit einem feinen, sauberen Malpinsel überträgst du Pollen beim Kreuzen schneller. Blütezeit und die Wahl einer geeigneten Vaterpflanze bleiben entscheidend.",
+          "implement": {
+            "action": "cross",
+            "percent": 17,
+            "price": 3.75,
+            "grams": 12,
+            "millilitres": 35
+          },
+          "category": "werk",
+          "visual": "Werkzeugregal · Blüten kreuzen",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "pinsel"
+        },
+        {
+          "id": "werk.hippe",
+          "name": "Gärtnermesser",
+          "section": "Saatgutgewinnung",
+          "links": [
+            "FL-047",
+            "werk.pinsel"
+          ],
+          "source": "obihippe",
+          "description": "Das Messer hilft dir, trockene Hülsen für die Saatgutgewinnung zügig abzutrennen. Lasse Erbsen und Buschbohnen dafür nach der Reife zwei Nächte stehen.",
+          "implement": {
+            "action": "save_seed",
+            "percent": 18,
+            "price": 14.25,
+            "grams": 85,
+            "millilitres": 155
+          },
+          "category": "werk",
+          "visual": "Werkzeugregal · Saatgut gewinnen",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "hippe"
+        },
+        {
+          "id": "werk.pinzette",
+          "name": "Pflegepinzette",
+          "section": "Pflanzenpflege",
+          "links": [
+            "werk.schere"
+          ],
+          "source": "obipinzette",
+          "description": "Mit der Pinzette liest du Schädlinge auch zwischen dicht stehenden Blättern schneller ab. Die Pflege beseitigt keine alten Blattschäden.",
+          "implement": {
+            "action": "nurse",
+            "percent": 15,
+            "price": 4.5,
+            "grams": 36,
+            "millilitres": 65
+          },
+          "category": "werk",
+          "visual": "Werkzeugregal · Pflanzen pflegen",
+          "dependencies": [],
+          "status": [
+            "Katalogisiert",
+            "Datenstruktur vollständig",
+            "Simulationslogik integriert",
+            "Grafisch umgesetzt",
+            "Spielerisch nutzbar"
+          ],
+          "licence": "Bloom & Prosper · eigene Spieltexte und Parameter. Quellen als Nachweis, keine fremden Medien.",
+          "evidence": "",
+          "playable": true,
+          "key": "pinzette"
         }
       ]
     },
@@ -19537,6 +19673,10 @@
     "sortfroschkoenig": "https://www.bauhaus.info/kraeutersamen/sperli-kraeutersamen-brunnenkresse-sperlis-froschkoenig/p/25664728",
     "sortboladeneve": "https://www.hornbach.de/p/blumenkohl-bola-de-neve-sperli-gemuesesamen/10609752/",
     "sortvertus2": "https://www.hornbach.de/p/wirsing-vertus-2-floraself-samenfestes-saatgut-gemuesesamen/12011126/",
+    "obisichel": "https://www.obi.de/p/9236423/lux-tools-rundsichel-geschmiedet",
+    "obipinsel": "https://www.obi.de/p/5796420/daler-rowney-graduate-aquarellmalpinsel-synthetik-2",
+    "obihippe": "https://www.obi.de/p/1769009/fiskars-gartenhippe-k62-gaertnermesser",
+    "obipinzette": "https://www.obi.de/p/5525258/lux-tools-pinzettenset-profi-2-teilig",
     "flora:aeth": "https://www.vetpharm.uzh.ch/GIFTDB/PFLANZEN/0002_bot.htm",
     "flora:apple": "https://plants.ces.ncsu.edu/plants/malus-domestica-golden-delicious/",
     "flora:auftrag": "Pflanzenauftrag vom 14.12.2026 §1",

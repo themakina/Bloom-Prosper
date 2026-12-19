@@ -27,6 +27,8 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
             Check(old.Bay("sort.granatapfel").Shelf==old.World(48,-51)&&old.Free(old.World(49,-51))&&old.Free(old.World(50,-51)),  // ↳ Prüft den letzten alten Regalplatz und zwei zuvor begehbare Stellen.
                 "Alter Laufweg am Granatapfel");  // ↳ Erkennt eine nachträgliche Blockade gespeicherter Wege.
             Check(old.Bays.Skip(187).All(b=>old.Local(b.Shelf).Z< -53),"Neue Regale außerhalb der alten Halle");  // ↳ Schützt alle alten Standorte vor nachträglich eingebauten Regalen.
+            Check(old.Bay("werk.brause").Shelf==old.World(46,-54)&&old.Bay("werk.baumsaege").Shelf==old.World(47,-54)&&  // ↳ Bewahrt beide Werkzeuge des ersten Anbaus.
+                old.Free(old.World(48,-54))&&old.Bays.Skip(189).All(b=>old.Local(b.Shelf).Z< -56),"Laufweg bei der Baumsäge");  // ↳ Kein neues Regal blockiert einen Weg aus dem alten Stand.
             var next=new MarketHall(turn,more.Concat(Valley.RangeGoods.Values.Reverse()));  // ↳ Initialisiert next mit ein neues Objekt vom Typ MarketHall
             Check(old.Bays.All(b=>next.Bay(b.Product)==b),"bestehende Regale verschoben");  // ↳ Prüft „bestehende Regale verschoben“
             Check(next.Bays.Count==372+old.Bays.Count&&next.LimitZ<old.LimitZ,"Anbau fehlt");  // ↳ Prüft „Anbau fehlt“
@@ -66,7 +68,49 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Check(!v.Checkout(v.QuoteBasket([new("werk.brause",1)])).Ok&&!v.Checkout(v.QuoteBasket([new("werk.baumsaege",1)])).Ok,"Doppelkauf");  // ↳ Prüft beide Kaufsperren nach der Nachlieferung.
         Console.WriteLine("OK GARTENGERÄTE · 24,25 € · Gießbrause +16 % bei einem Liter, Baumsäge +24 %, Schnittpause, Laden und Doppelkauf");  // ↳ Belegt die geprüften Wirkungen im Kernprotokoll.
     }  // ↳ Ende der Werkzeugprobe.
+    static void FieldTools(){  // ↳ Prüft die fünf Handgeräte für Saatgut, Wiese und Beet.
+        var v=Valley.Create(61);v.F.Money=200m;  // ↳ Bietet ausreichend Guthaben für einen gemeinsamen Einkauf.
+        (string Key,string Action,int Percent)[] tools=[("werk.gabel","uproot",22),("werk.sichel","mow",19),  // ↳ Räumen und Mähen sind getrennte Arbeitsschritte.
+            ("werk.pinsel","cross",17),("werk.hippe","save_seed",18),("werk.pinzette","nurse",15)];  // ↳ Unterscheidet Bestäubung, Saatgewinnung und Pflege.
+        var basket=tools.Select(t=>new BasketLine(t.Key,1)).ToArray();  // ↳ Stellt die neuen Artikel zusammen.
+        Accept(v.Checkout(v.QuoteBasket(basket)));v=Reload(v);  // ↳ Speichert die bezahlte Bestellung vor der Abholung.
+        var at=new Cell(0,0);  // ↳ Wählt eine freie Beetstelle.
+        Check(tools.All(t=>v.WorkTool(new(t.Action,at))==null),"Werkzeug vor der Abholung");  // ↳ Die Bestellung allein verändert kein Tempo.
+        Accept(v.CollectGoods());Drain(v);v=Reload(v);  // ↳ Holt alle Teile ab und lädt ihren Lagerbestand neu.
+        foreach(var t in tools){  // ↳ Kontrolliert die Arbeitsrate je Handgriff.
+            var job=new TaskOrder(t.Action,at);  // ↳ Benutzt die tatsächliche Zuordnung im Arbeitsablauf.
+            Check(v.WorkTool(job)?.Id==t.Key&&Math.Abs(v.Rate(v.Player,job)/Valley.WorkSpeed(job,v.S.Body)-1-t.Percent*.01)<1e-8,t.Key);  // ↳ Isoliert den Bonus von der körperlichen Verfassung.
+        }  // ↳ Ende der Tempoprüfung.
+        var lawn=new Cell(3,3);Accept(v.Order("mow",lawn));Drain(v);  // ↳ Mäht einmal mit der Sichel.
+        Check(v.FloraAt(lawn).Height==23&&!v.Order("mow",v.Market.At).Ok,"Schnitthöhe und Eigentum");  // ↳ Das Gerät erlaubt keine fremden Wiesen.
+        Accept(v.Order("hoe",at));Drain(v);Accept(v.Order("sow",at,"radish"));Drain(v);  // ↳ Bereitet eine ungeeignete Kultur für die Zuchtprobe vor.
+        var bed=v.F.Find(v.At(at)!.Id)!;  // ↳ Bezieht die folgenden Aufträge auf dieselbe Pflanze.
+        Check(!v.Order("save_seed",at).Ok&&!v.Cross(at,bed.Id).Ok,"Zucht trotz ungeeigneter Kultur");  // ↳ Messer und Pinsel schalten keine Kultur frei.
+        var history=v.History(bed)!;history.Insects=70;  // ↳ Setzt einen definierten Befall.
+        Accept(v.Order("nurse",at));Drain(v);  // ↳ Führt die Pflege mit der Pinzette durch.
+        Check(history.Insects==7,"Pinzette verändert die Pflegemenge");  // ↳ Der Zeitgewinn verstärkt die Behandlung nicht.
+        Accept(v.Order("uproot",at));Drain(v);  // ↳ Räumt das Beet mit der Grabegabel.
+        Check(bed.Crop.Length==0&&!v.Order("uproot",at).Ok,"Leeres Beet nach dem Räumen");  // ↳ Ein freies Beet lässt sich nicht erneut räumen.
+        void Grow(){  // ↳ Hält die Wasserversorgung der beiden Erbsenbeete vergleichbar.
+            foreach(var t in v.F.Tiles.Where(t=>t.Crop=="pea")){t.Weed=false;t.Care=0;t.Soil.Moisture=100;}  // ↳ Vermeidet Trockenstress in der Probe.
+            Accept(v.Finish());  // ↳ Lässt die Simulation den Blühzeitpunkt und die Reife bestimmen.
+        }  // ↳ Ende des Wachstumstags.
+        Accept(v.Buy("pea",2));Accept(v.Order("sow",at,"pea"));Drain(v);  // ↳ Reserviert die zweite Handelssaat für die spätere Kreuzung.
+        for(int i=0;i<14&&!v.SeedReady(bed);i++)Grow();  // ↳ Wartet auch nach der Erntereife auf die Samenreife.
+        int seeds=v.Game.HarvestUnits(bed);  // ↳ Ermittelt die Erntemenge ohne Gerätebonus.
+        Accept(v.Order("save_seed",at));Drain(v);  // ↳ Trennt die Hülsen mit dem Gärtnermesser ab.
+        var line=v.SeedLines("pea").Single();Check(line.Seeds==seeds,"Saatmenge mit Messer");  // ↳ Die gewonnene Saat entspricht dem berechneten Ertrag.
+        var father=new Cell(3,0);Accept(v.Order("hoe",father));Drain(v);  // ↳ Schafft Platz für eine zweite Linie.
+        Accept(v.ChooseSeed("pea",line.Id));Accept(v.Order("sow",father,"pea"));Drain(v);  // ↳ Die eigene Nachzucht soll den Pollen spenden.
+        Accept(v.ChooseSeed("pea",0));Accept(v.Order("sow",at,"pea"));Drain(v);  // ↳ Die Mutterpflanze stammt aus dem Handel.
+        int donor=v.At(father)!.Id;Check(!v.Cross(at,donor).Ok,"Bestäubung vor der Blüte");  // ↳ Der Pinsel verschiebt das Blühfenster nicht.
+        for(int i=0;i<8&&!v.CanCross(bed,donor).Ok;i++)Grow();  // ↳ Wartet auf zwei gleichzeitig blühende Pflanzen.
+        Accept(v.Cross(at,donor));Drain(v);  // ↳ Überträgt den Pollen mit dem Pinsel.
+        Check(v.PollenOf(bed)?.Id==line.Id&&!v.Cross(at,donor).Ok,"Vaterlinie und einmalige Bestäubung");  // ↳ Prüft die Herkunft und die Sperre gegen doppelte Bestäubung.
+        Console.WriteLine("OK FELDWERKZEUGE · fünf Arbeitsraten, Abholung, Laden, Mahd, Zuchtgrenzen, Pflege und Räumen");  // ↳ Meldet die geprüften Grenzen.
+    }  // ↳ Ende der Geräteprobe.
     public static void Run(){  // ↳ Definiert die Aktion Run
+        FieldTools();  // ↳ Prüft Werkzeuge für Feld und Wiese.
         GardenTools();  // ↳ Prüft den Kauf und Einsatz von Gießbrause und Baumsäge vor den übrigen Fachmarktproben.
         Extend();  // ↳ Ruft Extend auf
         MaterialChecks();  // ↳ Ruft MaterialChecks auf

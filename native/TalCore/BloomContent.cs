@@ -157,7 +157,8 @@ public sealed class BloomContent  // ↳ Definiert die Klasse BloomContent
         Check(new object?[]{e.Orchard,e.Container,e.Cooking,e.Machine,e.Attachment,e.Cooling,e.Recycling,e.Component,e.Implement}.Count(p=>p!=null)<=1,e.Id);  // ↳ Prüft new object?[]{e.Orchard,e…
         if(e.Implement is {} tool){  // ↳ Führt den Zweig aus, wenn e.Implement is {} tool
             Check(g.Id=="werk"&&Price(tool.Price)&&tool.Grams is >0 and <7000&&tool.Millilitres is >0 and <10000&&  // ↳ Prüft g.Id=="werk"&&Price(tool.Price…
-                tool.Percent is >0 and <=75&&tool.Action is "hoe" or "pick" or "sow" or "weed" or "harvest" or "feed" or "plant" or "mount" or "water" or "prune",e.Id);  // ↳ Erlaubt auch Beetgießen und Kronenschnitt mit eigenem Werkzeug.
+                tool.Percent is >0 and <=75&&tool.Action is "hoe" or "pick" or "sow" or "weed" or "harvest" or "feed" or "plant" or "mount" or "water" or "prune"  // ↳ Bisherige Handgriffe.
+                    or "uproot" or "mow" or "cross" or "save_seed" or "nurse",e.Id);  // ↳ Nimmt Beetpflege, Mahd und Saatgutgewinnung hinzu.
             Live(e,"Werkzeugregal · "+Valley.Label(tool.Action));  // ↳ Ruft Live auf
         }  // ↳ Ende von Bedingung e.Implement is {} tool
         if(e.Component is {} part){  // ↳ Führt den Zweig aus, wenn e.Component is {} part

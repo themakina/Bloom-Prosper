@@ -3,13 +3,78 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Hud  // ↳ Macht die tatsächliche Auswahl für die Bedienprobe lesbar.
 {  // ↳ Beginn des Lesezugriffs.
+    internal bool SeedOfferMatches(string key,params BasketLine[] lines)=>shopping&&product==key&&shoppingList.SequenceEqual(lines);  // ↳ Prüft die tatsächliche Artikelauswahl und jede offene Listenposition.
+    internal string MeasuredLayer=>layers[climateLayer];  // ↳ Meldet die tatsächlich angezeigte Ebene der Standortkarte.
     internal string SelectedPlantEntry=>activeEntry;  // ↳ Liefert die gewählte Karte unabhängig von den anderen sichtbaren Treffern.
 }  // ↳ Ende des Lesezugriffs.
 
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
+    IEnumerable<int> ReadingChecks(){  // ↳ Geht vom Hofatlas über echte Beete zur Standortkarte.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Verwendet einen eigenen Testhof.
+        foreach(int x in new[]{0,2}){  // ↳ Bereitet zwei wählbare Standorte vor.
+            Must(V.Order("hoe",new(x,0)).Ok,"Beet für Standortvergleich");Drain();  // ↳ Legt beide Beete über die normale Auftragsfolge an.
+        }  // ↳ Ende der Vorbereitung.
+        V.F.Weather="rain";  // ↳ Prüft die Regenmenge an einem Tag mit Niederschlag.
+        var bed=V.At(new(2,0))!;  // ↳ Verwendet das zweite Beet statt der voreingestellten Position.
+        var climate=V.ClimateAt(bed);  // ↳ Liest den Referenzwert aus dem Spielkern.
+        Open("shop");yield return 0;  // ↳ Hält die Simulation für den Bestandsvergleich an.
+        var save=ValleyStore.Encode(V);  // ↳ Schützt Geld, Ausrüstung, Boden und Zeit vor Änderungen.
+        foreach(var (id,layer,expected) in new[]{  // ↳ Vergleicht die Anzeigen mit den tatsächlichen Werten des Beets.
+            ("werk.messer","Feuchte",$"Bodenfeuchte   {V.Game.Moisture(V.F.Find(bed.Id)!)} %"),  // ↳ Prüft den Wasserhaushalt des Beets.
+            ("werk.thermometer","Wärme",$"Boden   {climate.GroundTemperature:0.0} °C"),  // ↳ Verlangt die Bodentemperatur statt der Lufttemperatur.
+            ("werk.regen","Sonne",$"Regen heute   {climate.Rain:0.0} mm"),  // ↳ Prüft den Regen in der normalen Standortansicht.
+            ("werk.bodentest","","")}){  // ↳ Prüft, dass der Wasserwert keinen Bodenwert vortäuscht.
+            Open("shop");yield return 0;Hit("Hofatlas");yield return 0;yield return 0;  // ↳ Öffnet den Katalog wie im Handel.
+            Hit("Alle Kataloge");yield return 0;  // ↳ Entfernt den vorherigen Gruppenfilter.
+            var search=Ui.Widget<LineEdit>("atlas.query");  // ↳ Verwendet das sichtbare Suchfeld.
+            search.Text=id;search.EmitSignal(LineEdit.SignalName.TextChanged,id);yield return 0;  // ↳ Sucht nach dem Messgerät.
+            Hit("Eintrag "+id);yield return 0;  // ↳ Öffnet die gefundene Karte.
+            Must(!Valley.Library.Cards[id].Playable,"Kein Gerät durch die Vorschau freigeschaltet");  // ↳ Schützt die Trennung von Kataloggerät und Standortwert.
+            if(layer==""){  // ↳ Für Boden-pH fehlt ein eigener Modellwert.
+                Must(!Ui.HasAction("Atlas Standortkarte"),"Keine Boden-pH-Messung mit Wasserwerten");continue;  // ↳ Erwartet ausschließlich den erklärenden Hinweis.
+            }  // ↳ Ende der Gegenprobe.
+            Must(Ui.Widget<OptionButton>("atlas.bed").ItemCount==3,"Standort und zwei Beetflächen");  // ↳ Prüft den Umfang der Auswahl.
+            Choose("atlas.bed",2);yield return 0;yield return 0;  // ↳ Wählt das zweite Freilandbeet.
+            Must(Ui.AtlasReading==expected,"Beetwert "+id+" · "+Ui.AtlasReading);  // ↳ Vergleicht die tatsächlich ausgegebene Zeile.
+            if(id=="werk.thermometer")Shot("atlas-bodentemperatur");  // ↳ Ermöglicht die Bildkontrolle der Standortauswahl.
+            Hit("Atlas Standortkarte");yield return 0;yield return 0;  // ↳ Öffnet das vorhandene Standortfenster.
+            Must(Panel=="nature"&&Ui.MeasuredSite==bed.Id&&Ui.MeasuredLayer==layer,"Standort und Kartenebene "+id);  // ↳ Prüft das Ziel der Verknüpfung.
+            Hit("Nächste Fläche");yield return 0;  // ↳ Prüft auch die freie Wahl auf der Karte.
+            Must(Ui.MeasuredSite!=bed.Id,"Fläche gewechselt");  // ↳ Schließt eine fest verdrahtete Anzeige aus.
+        }  // ↳ Ende der vier Katalogproben.
+        Must(save.SequenceEqual(ValleyStore.Encode(V)),"Standortansicht ändert den Hof");  // ↳ Verlangt einen unveränderten Spielstand.
+        GD.Print("OK MESSHILFEN · zwei Beete, Bodenfeuchte, Bodentemperatur, Regen, Standortwechsel, kein Boden-pH aus Gießwasser, Spielstand unverändert");  // ↳ Meldet die überprüften Bedienwege.
+    }  // ↳ Ende der Standortprobe.
+    IEnumerable<int> BaseSeedChecks(){  // ↳ Prüft den Weg von zwei Sortenkarten in den Fachmarkt und die Abgrenzung zur reinen Katalogsorte.
+        LoadWorld(Valley.Create(263));yield return 0;  // ↳ Isoliert die Einkaufsprobe vom übrigen Hofatlas.
+        Must(V.SaveBasket([new("tomato",3),new("radish",2)]).Ok,"Gespeicherte Einkaufsliste");  // ↳ Bereitet die Zielkultur und einen weiteren Artikel mit abweichenden Mengen vor.
+        Open("shop");yield return 0;  // ↳ Pausiert den Hof vor dem Vergleich.
+        byte[] before=ValleyStore.Encode(V);  // ↳ Schützt unter anderem Geld, Saatvorrat und gespeicherte Liste.
+        foreach(int count in new[]{3,5}){  // ↳ Prüft die gespeicherte und anschließend eine noch ungespeicherte Menge.
+            Hit("Hofatlas");yield return 0;yield return 0;  // ↳ Öffnet die Sorten aus dem Handel.
+            var search=Ui.Widget<LineEdit>("atlas.query");  // ↳ Verwendet die echte Sortensuche.
+            search.Text="sort.delikett";search.EmitSignal(LineEdit.SignalName.TextChanged,search.Text);yield return 0;  // ↳ Sucht eine Zuckererbse ohne eigenes Anbauprofil.
+            Hit("Eintrag sort.delikett");yield return 0;  // ↳ Wählt die Sorte ausdrücklich aus.
+            Must(!Ui.Shows("Grundkultur im Fachmarkt")&&Ui.HasAction("Pflanze im Buch ansehen"),"Delikett ohne Erbsenersatz");  // ↳ Verhindert den Verkauf verwandter Erbsen.
+            search.Text="sort.harzfeuerf1";search.EmitSignal(LineEdit.SignalName.TextChanged,search.Text);yield return 0;  // ↳ Sucht die Tomatensorte über ihre Kennung.
+            Hit("Eintrag sort.harzfeuerf1");yield return 0;yield return 0;  // ↳ Öffnet den Sorteneintrag.
+            Must(!Ui.Shows("Sorte planen")&&Ui.HasAction("Pflanze im Buch ansehen"),"Keine Sortenfreigabe");  // ↳ Verlangt den bisherigen Weg zum Pflanzenbuch.
+            if(count==3)Shot("atlas-grundkultur");  // ↳ Ermöglicht die Sichtprüfung beider Schaltflächen.
+            Hit("Grundkultur im Fachmarkt");yield return 0;yield return 0;  // ↳ Öffnet den Artikel ohne Kauf oder Mengenänderung.
+            Must(Panel=="shop"&&Ui.HasAction("Nutzung tomato")&&Ui.SeedOfferMatches("tomato",new("tomato",count),new("radish",2))&&  // ↳ Prüft die aktive Tomatensaat und beide Listenpositionen.
+                Ui.Widget<HSlider>("retail.count").Value==count&&before.SequenceEqual(ValleyStore.Encode(V)),"Grundkultur mit unveränderter Einkaufsliste und Kasse");  // ↳ Prüft die übernommene Stückzahl und den gesamten Spielstand.
+            if(count==3){  // ↳ Erzeugt beim ersten Besuch eine Änderung, ohne die Liste zu speichern.
+                Ui.Widget<HSlider>("retail.count").Value=5;yield return 0;Hit("Auf die Liste");yield return 0;  // ↳ Ändert nur den Einkaufsentwurf.
+                Hit("Handel & Vorräte");yield return 0;  // ↳ Geht vom Fachmarkt direkt zurück zum Handel.
+            }  // ↳ Ende der Vorbereitung des zweiten Durchgangs.
+        }  // ↳ Ende beider Einkaufsproben.
+        GD.Print("OK GRUNDKULTUR 3D · Harzfeuer F1 öffnet Tomatensaat, Delikett ohne Erbsenersatz, Liste, Entwurf und Geld unverändert");  // ↳ Bestätigt die geprüften Einkaufswege.
+    }  // ↳ Ende der Sortenprobe.
     IEnumerable<int> ContentChecks(){  // ↳ Definiert ContentChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
+        foreach(var frame in BaseSeedChecks())yield return frame;  // ↳ Prüft den Fachmarktweg für Sortenkarten.
+        foreach(var frame in ReadingChecks())yield return frame;  // ↳ Prüft die Standortverknüpfungen vor dem Obst- und Küchenablauf.
         phase="Hofatlas";  // ↳ Setzt phase auf "Hofatlas"
         LoadWorld(Valley.Create(263));yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
         var before=ValleyStore.Encode(V);  // ↳ Initialisiert before mit ValleyStore.Encode(V)

@@ -39,7 +39,7 @@ werk.schere · Schnitt · Katalogisiert
 
 Gezielte Pflege junger Triebe. Aufwand nach der Zahl der Schnitte vergleichen.
 
-**Siehe auch** [Edelreis](saat.md#saat.reis) · [Obstgärtner](beruf.md#beruf.obst) · [Schärfstein](werk.md#werk.schleifstein)
+**Siehe auch** [Edelreis](saat.md#saat.reis) · [Obstgärtner](beruf.md#beruf.obst) · [Schärfstein](werk.md#werk.schleifstein) · [Rundsichel](werk.md#werk.sichel) · [Pflegepinzette](werk.md#werk.pinzette)
 
 **Belege** [spiel](Quellen.md#spiel)
 
@@ -194,13 +194,15 @@ action = prune · percent = 24 · price = 18.5 · grams = 410 · millilitres = 9
 <a id="werk.gabel"></a>
 ## Grabegabel
 
-werk.gabel · Bodenarbeit · Katalogisiert
+werk.gabel · Bodenarbeit · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
 
-Zinken lockern die Erde zwischen den Knollen. Anders als ein Spaten hebt die Gabel keinen geschlossenen Erdblock ab.
+Zinken lockern die Erde zwischen den Knollen. Anders als ein Spaten hebt die Gabel keinen geschlossenen Erdblock ab. Beim Räumen des Beets löst du die Wurzeln schneller, erhältst aber weder Ernte noch Saat.
+
+action = uproot · percent = 22 · price = 18.5 · grams = 1600 · millilitres = 4400
 
 **Siehe auch** [Grabespaten](werk.md#werk.spaten) · [Kartoffel](flora.md#fl-096) · [Sauzahn](werk.md#werk.sauzahn)
 
-**Belege** [handelwerkgabel](Quellen.md#handelwerkgabel)
+**Belege** [handelwerkgabel](Quellen.md#handelwerkgabel) · Werkzeugregal · Pflanzen entfernen
 
 <a id="werk.sauzahn"></a>
 ## Sauzahn
@@ -388,3 +390,55 @@ Temperatur in Saattiefe messen. Messzeit und Tiefe für vergleichbare Beobachtun
 **Siehe auch** [Wasserspeicher im Beet](labor.md#labor.boden)
 
 **Belege** [handelwerkthermometer](Quellen.md#handelwerkthermometer)
+
+<a id="werk.sichel"></a>
+## Rundsichel
+
+werk.sichel · Wiesenpflege · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Mit der gebogenen Schneide mähst du kleine Grasflächen schneller. Welche Flächen du schneiden darfst, hängt weiterhin von Bewuchs und Besitz ab.
+
+action = mow · percent = 19 · price = 12.5 · grams = 420 · millilitres = 950
+
+**Siehe auch** [Bypass-Schere](werk.md#werk.schere)
+
+**Belege** [obisichel](Quellen.md#obisichel) · Werkzeugregal · Mähen
+
+<a id="werk.pinsel"></a>
+## Bestäubungspinsel
+
+werk.pinsel · Saatgutgewinnung · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Mit einem feinen, sauberen Malpinsel überträgst du Pollen beim Kreuzen schneller. Blütezeit und die Wahl einer geeigneten Vaterpflanze bleiben entscheidend.
+
+action = cross · percent = 17 · price = 3.75 · grams = 12 · millilitres = 35
+
+**Siehe auch** [Erbse](flora.md#fl-047) · [Gärtnermesser](werk.md#werk.hippe)
+
+**Belege** [obipinsel](Quellen.md#obipinsel) · Werkzeugregal · Blüten kreuzen
+
+<a id="werk.hippe"></a>
+## Gärtnermesser
+
+werk.hippe · Saatgutgewinnung · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Das Messer hilft dir, trockene Hülsen für die Saatgutgewinnung zügig abzutrennen. Lasse Erbsen und Buschbohnen dafür nach der Reife zwei Nächte stehen.
+
+action = save_seed · percent = 18 · price = 14.25 · grams = 85 · millilitres = 155
+
+**Siehe auch** [Erbse](flora.md#fl-047) · [Bestäubungspinsel](werk.md#werk.pinsel)
+
+**Belege** [obihippe](Quellen.md#obihippe) · Werkzeugregal · Saatgut gewinnen
+
+<a id="werk.pinzette"></a>
+## Pflegepinzette
+
+werk.pinzette · Pflanzenpflege · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+Mit der Pinzette liest du Schädlinge auch zwischen dicht stehenden Blättern schneller ab. Die Pflege beseitigt keine alten Blattschäden.
+
+action = nurse · percent = 15 · price = 4.5 · grams = 36 · millilitres = 65
+
+**Siehe auch** [Bypass-Schere](werk.md#werk.schere)
+
+**Belege** [obipinzette](Quellen.md#obipinzette) · Werkzeugregal · Pflanzen pflegen
