@@ -414,7 +414,8 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
         foreach (var seeds in v.Player.Jobs.Where(j => j.Tool == "sow").GroupBy(j => j.K))  // ↳ Verarbeitet jedes seeds aus v.Player.Jobs.Where(j => j.Tool == "sow")…
             Require(v.F.Seeds[seeds.Key] >= seeds.Sum(j=>j.SeedCost), "Saatvormerkung");  // ↳ Prüft „Saatvormerkung“
         Require(v.ValidSeedOrders(),"Saatposten");  // ↳ Prüft „Saatposten“
-        Require(v.Player.Jobs.Count(j => j.Tool == "feed") <= v.F.Items["compost"], "Kompostvormerkung");  // ↳ Prüft „Kompostvormerkung“
+        int compost = v.Player.Jobs.Count(j => j.Tool == "feed") + v.Crew.Sum(w => w.Body.Jobs.Count(j => j.Tool == "feed"));  // ↳ Hof und eingeteilte Kräfte teilen denselben Vorrat.
+        Require(compost <= v.F.Items["compost"], "Kompostvormerkung");  // ↳ Beim Speichern und Laden darf kein Sack doppelt verplant sein.
         var waiting = v.Buyers.Where(b => b.Jobs.FirstOrDefault()?.Tool == "meet").ToArray();  // ↳ Initialisiert waiting mit ein Array aus v.Buyers.Where(b => b.Jobs.FirstOrDefault(…
         if(v.Trip!=null){Require(sale==null,"Verkauf und Dorfrunde gleichzeitig");return;}  // ↳ Führt den Zweig aus, wenn v.Trip!=null
         if (sale == null)  // ↳ Führt den Zweig aus, wenn sale == null

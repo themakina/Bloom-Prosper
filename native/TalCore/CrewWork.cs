@@ -426,23 +426,28 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         // The watering can changes hands for all watering or not at all.
         var watering=single.Where(j=>CanJob(j.Tool)).ToList();  // ↳ Initialisiert watering mit eine Liste aus single.Where(j=>CanJob(j.Tool))
         if(watering.Count<offered.Count(j=>CanJob(j.Tool)))watering.Clear();  // ↳ Leert watering, falls watering.Count<offered.Count(j=>CanJob(j…
-        foreach(var job in watering){  // ↳ Verarbeitet jedes job aus watering
-            var q=QuoteStaff(w,job);  // ↳ Initialisiert q mit QuoteStaff(w,job)
-            if(q.Ok){Enlist(w,job);taken.Add(job);continue;}  // ↳ Führt den Zweig aus, wenn q.Ok
-            Refuse(q.Reason);  // ↳ Ruft Refuse mit q.Reason auf
-            w.Body.Jobs.RemoveAll(taken.Contains);taken.Clear();  // ↳ Ruft w.Body.Jobs.RemoveAll mit taken.Contains auf
-            break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
-        }  // ↳ Ende von Schleife über watering
+        int kept=w.Body.Jobs.Count;  // ↳ Bereits vergebene Arbeit bleibt vor der versuchsweise geplanten Gießfolge stehen.
+        foreach(var job in watering){  // ↳ Jede weitere Zusage hängt auch vom Weg der vorherigen ab.
+            var q=QuoteStaff(w,job);  // ↳ Noch keinen Arbeitsbeginn oder Wechsel der Kanne buchen.
+            if(!q.Ok){Refuse(q.Reason);break;}  // ↳ Ein einziger Konflikt lässt die ganze Gießfolge beim Spieler.
+            w.Body.Jobs.Add(job);  // ↳ Nur die Zeit- und Wegeplanung der nächsten Anfrage braucht den vorigen Schritt.
+        }  // ↳ Ende der Probeplanung.
+        int planned=w.Body.Jobs.Count-kept;  // ↳ Die schon vorher gebuchten Arbeiten nicht mitzählen.
+        w.Body.Jobs.RemoveRange(kept,planned);  // ↳ Den ursprünglichen Personalplan auch bei Ablehnung vollständig bewahren.
+        if(planned==watering.Count)foreach(var job in watering){Enlist(w,job);taken.Add(job);}  // ↳ Erst die vollständige Folge setzt den Arbeitsbeginn und belegt die Kanne.
         foreach(var job in single.Where(j=>!CanJob(j.Tool))){  // ↳ Verarbeitet jedes job aus single.Where(j=>!CanJob(j.Tool))
             var q=QuoteStaff(w,job);  // ↳ Initialisiert q mit QuoteStaff(w,job)
             if(q.Ok){Enlist(w,job);taken.Add(job);}else Refuse(q.Reason);  // ↳ Führt den Zweig aus, wenn q.Ok
         }  // ↳ Ende von Schleife über single.Where(j=>!CanJob(j…
+        if(taken.Count==0){  // ↳ Eine abgelehnte Übergabe darf weder Weg noch Ladung oder Änderungsstand anfassen.
+            mine.Clear();mine.AddRange(original);  // ↳ Auch vorgemerkte Füllwege und Materialaufträge an derselben Stelle wiederherstellen.
+            return No(why);  // ↳ Ohne tatsächlichen Wechsel bleibt der alte Plan gültig.
+        }  // ↳ Ende der vollständigen Ablehnung.
         var rest=original.Where(j=>!taken.Contains(j)).ToList();  // ↳ Initialisiert rest mit eine Liste aus original.Where(j=>!taken.Contains(j))
         if(taken.Any(j=>CanJob(j.Tool)))rest.RemoveAll(Spare);  // ↳ Ruft rest.RemoveAll mit Spare auf, falls taken.Any(j=>CanJob(j.Tool))
         mine.Clear();mine.AddRange(rest);  // ↳ Leert mine
         if(head!=mine.FirstOrDefault()){Player.Road.Clear();Player.Work=0;}  // ↳ Führt den Zweig aus, wenn head!=mine.FirstOrDefault()
         SecureLoad();Settle(w);Revision++;  // ↳ Ruft SecureLoad auf
-        if(taken.Count==0)return No(why);  // ↳ Ruft No mit why auf, falls taken.Count==0
         int left=offered.Count-taken.Count;  // ↳ Initialisiert left mit offered.Count-taken.Count
         return Yes($"{taken.Count} {(taken.Count==1?"Auftrag":"Aufträge")} an {w.Name} übergeben"+  // ↳ Ruft Yes auf
             (left>0?$"   ·   {left} {(left==1?"bleibt":"bleiben")} bei dir: {why}":""));  // ↳ Ergänzt die Argumente von Yes
