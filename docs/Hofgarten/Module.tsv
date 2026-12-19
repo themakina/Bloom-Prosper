@@ -93,7 +93,7 @@ native/Tal/Controls.cs	Client	BP-130 BP-105	29	–
 native/Tal/CoolingComparison.cs	Client	BP-068	2	–
 native/Tal/Courtyard.cs	Client	BP-101 BP-046 BP-103	5	–
 native/Tal/CrewView.cs	Client	BP-025 BP-024 BP-057 BP-137	5	–
-native/Tal/Crops.cs	Client	BP-032 BP-031 BP-035 BP-101	49	–
+native/Tal/Crops.cs	Client	BP-032 BP-031 BP-035 BP-101	50	–
 native/Tal/DayPlanner.cs	Client	BP-085 BP-065 BP-080	9	–
 native/Tal/Daylight.cs	Client	BP-103	9	–
 native/Tal/DecisionGuide.cs	Client	BP-136 BP-138	11	–
@@ -121,7 +121,7 @@ native/Tal/FishingChecks.cs	Clienttest	BP-047	2	–
 native/Tal/FishingWindow.cs	Client	BP-047	6	–
 native/Tal/FlockWindow.cs	Client	BP-050 BP-051	9	–
 native/Tal/ForecastPage.cs	Client	BP-071 BP-069	5	–
-native/Tal/FreeBeds.cs	Client	BP-030 BP-031 BP-101 BP-035	11	–
+native/Tal/FreeBeds.cs	Client	BP-030 BP-031 BP-101 BP-035	12	–
 native/Tal/FreightChecks.cs	Clienttest	BP-064 BP-068	1	–
 native/Tal/FreightWindow.cs	Client	BP-064	13	–
 native/Tal/FrostChecks.cs	Clienttest	BP-091 BP-103 BP-042 BP-066	4	–
@@ -193,6 +193,8 @@ native/Tal/PlantBook.cs	Client	BP-037	13	–
 native/Tal/PlantCounsel.cs	Client	BP-032 BP-042 BP-080 BP-134	13	–
 native/Tal/PlantDisplay.cs	Client	BP-035 BP-032 BP-101	9	–
 native/Tal/PlantForms.cs	Client	BP-032 BP-031 BP-035 BP-101	24	–
+native/Tal/PlantPlaceChecks.cs	Clienttest	BP-031 BP-032	7	–
+native/Tal/PlantPlaceWindow.cs	Client	BP-031	5	–
 native/Tal/PlantSignals.cs	Client	BP-103	17	–
 native/Tal/Playthrough.cs	Clienttest	BP-003 BP-117	13	–
 native/Tal/PremiumChecks.cs	Clienttest	BP-103 BP-105 BP-106 BP-142	4	–
@@ -226,7 +228,7 @@ native/Tal/Sod.cs	Client	BP-101 BP-046 BP-103	4	–
 native/Tal/SolarCycle.cs	Client	BP-103 BP-101	5	–
 native/Tal/SoundChecks.cs	Clienttest	BP-104	6	–
 native/Tal/SoundWindow.cs	Client	BP-104	3	–
-native/Tal/SpecimenPage.cs	Client	BP-106	1	–
+native/Tal/SpecimenPage.cs	Client	BP-106	2	–
 native/Tal/SquareBatch.cs	Client	BP-120	5	–
 native/Tal/StaffChecks.cs	Clienttest	BP-025 BP-024 BP-136	3	–
 native/Tal/StaffWindow.cs	Client	BP-025 BP-024 BP-057 BP-137	26	–
@@ -409,6 +411,7 @@ native/TalCore/PlantAtlas.cs	Katalog	BP-036 BP-035	16	–
 native/TalCore/PlantConsult.cs	Kern	BP-032 BP-042 BP-080 BP-134	29	–
 native/TalCore/PlantGuidance.cs	Kern	BP-032	6	–
 native/TalCore/PlantMechanics.cs	Kern	BP-032 BP-046 BP-103	19	–
+native/TalCore/PlantPlaces.cs	Kern	BP-031	16	–
 native/TalCore/PlantResponse.cs	Kern	BP-032	13	–
 native/TalCore/PlantTriage.cs	Kern	BP-091 BP-032	8	–
 native/TalCore/PlotContour.cs	Kern	BP-030	6	–

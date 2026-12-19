@@ -276,6 +276,10 @@ LOG.update(Kochspiel='Kochplan-Linux')  # ↳ Bindet die Küchenproben an den ge
 PROBE_TYPES.update(Kochspiel='Spiel')  # ↳ Verweist auf die im Client ausgeführten Arbeitsschritte.
 EVIDENCE.update(Kochspiel='Gemeinsame Zutaten und eigene Obsternte im Linux-Spiel')  # ↳ Beschreibt die beiden neuen Abläufe am Herd.
 
+LOG.update(Pflanzspiel='Pflanzplatz-Linux')  # ↳ Bindet die Bedienprobe an den geprüften Hof.
+PROBE_TYPES.update(Pflanzspiel='Spiel')  # ↳ Kennzeichnet den Weg über die Beetkarte im Client.
+EVIDENCE.update(Pflanzspiel='Pflanzplätze und zwei Ernten im Linux-Spiel')  # ↳ Beschreibt die Probe zum freien Pflanzplatz.
+
 def proof_map(root, text, strict=False):  # ↳ Definiert die Funktion proof_map
     result={}  # ↳ Setzt result auf {}
     for code,src,test,kind,marker,method in rows(text):  # ↳ Steuert die Schleife mit code,src,test,kind,marker,method in rows(text)
