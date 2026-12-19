@@ -4,7 +4,8 @@ namespace Tal;  // ↳ Der Profiltest gehört zum Spielkern und benötigt keine 
 public sealed class DeviceBenchmark(ModelEndpoint device,MindService service,Func<long>? clock=null)  // ↳ Verwendet das gewählte Geräteprofil, den gemeinsamen Dienst und optional eine Prüfuhr in Millisekunden.
 {  // ↳ Beginn der freiwilligen Messung.
     public const int DeadlineMs=1400;  // ↳ Standardgrenze für alle Geräte ohne ausdrückliche Änderung
-    public static int GardenLimit(ModelEndpoint profile)=>profile.LongerGardenAdvice?3000:DeadlineMs;  // ↳ Verwendet dieselbe gewählte Abholfrist in Geräteprobe und Gartenfenstern
+    const int LongerDeadlineMs=3000;  // ↳ Dieselbe Grenze für die gewählte Wartezeit und den beobachteten Vergleich
+    public static int GardenLimit(ModelEndpoint profile)=>profile.LongerGardenAdvice?LongerDeadlineMs:DeadlineMs;  // ↳ Verwendet dieselbe gewählte Abholfrist in Geräteprobe und Gartenfenstern
     public static string GardenTime(ModelEndpoint profile)=>profile.LongerGardenAdvice?"3 s":"1,4 s";  // ↳ Beschriftet die aktive Grenze unabhängig von der Sprache des Betriebssystems
     // Feste Beispiele aus den Testhöfen. Weder der aktuelle Hof noch eingegebene Texte werden gelesen.
     static readonly string[] Examples=[  // ↳ Verwendet je Aufgabe dasselbe Nachrichtenformat wie der Pflanzenrat.
@@ -15,7 +16,7 @@ public sealed class DeviceBenchmark(ModelEndpoint device,MindService service,Fun
     static int Total=>Examples.Length*2;  // ↳ Wiederholt alle Aufgaben einmal in derselben Reihenfolge.
     readonly Guid session=Guid.NewGuid();  // ↳ Trennt die Probe von jeder Spielsitzung.
     Task<MindAnswer>? pending;  // ↳ Hält höchstens eine noch abzuholende Antwort.
-    int finished,timely,invalid;  // ↳ Zählt abgeschlossene Versuche und davon rechtzeitig gültige lokale Antworten.
+    int finished,timely,invalid,underThree;  // ↳ Zählt abgeschlossene Versuche und davon rechtzeitig gültige lokale Antworten.
     long slowest;  // ↳ Merkt sich die längste Antwortzeit einschließlich der Wartezeit bis zur Anzeige.
     long started;  // ↳ Erfasst den Zeitpunkt unmittelbar vor der Einreihung.
     long Now=>clock?.Invoke()??Environment.TickCount64;  // ↳ Misst verstrichene Echtzeit unabhängig vom Spieltempo.
@@ -40,14 +41,19 @@ public sealed class DeviceBenchmark(ModelEndpoint device,MindService service,Fun
             if(kind==ReplyKind.Cancelled){End("Abgebrochen");return;}  // ↳ Zählt eine vor dem Versand zurückgezogene Frage nicht als abgeschlossenen Modellversuch
             if(kind==ReplyKind.Busy){End("Warteschlange voll · später erneut prüfen");return;}  // ↳ Unterscheidet fehlende Warteplätze vom Abbruch
             finished++;  // ↳ Erfasst auch ungültige Antworten, Ausfälle und Zeitüberschreitungen.
-            if(kind==ReplyKind.TimedOut){End("Zeitlimit · kleineres Modell testen");return;}  // ↳ Unterscheidet das Dienstlimit von einer verspäteten gültigen Antwort.
+            if(kind==ReplyKind.TimedOut){End("Zeitlimit des Dienstes · kleineres Modell testen");return;}  // ↳ Unterscheidet das Dienstlimit von einer verspäteten gültigen Antwort.
             if(kind is not (ReplyKind.Local or ReplyKind.Invalid)){End("Dienst nicht erreichbar · Start und Port prüfen");return;}  // ↳ Bewertet ohne lokale Antwort keine Modellgeschwindigkeit.
             slowest=Math.Max(slowest,elapsed);  // ↳ Misst die Wartezeit auch bei einer unzulässigen Antwort.
             if(kind==ReplyKind.Invalid)invalid++;  // ↳ Trennt unbrauchbare Antworten von gültigen, aber zu späten Entscheidungen.
-            else if(elapsed>=0&&elapsed<GardenLimit(device))timely++;  // ↳ Auf der gewählten Grenze ist das Ergebnis bereits zu spät
+            else if(elapsed>=0){  // ↳ Vergleicht ausschließlich vollständige, gültige Antworten dieser Probe
+                if(elapsed<GardenLimit(device))timely++;  // ↳ Für die Bilanz zählt nur die gespeicherte Frist
+                if(elapsed<LongerDeadlineMs)underThree++;  // ↳ Auch bei der längeren Frist ist eine Antwort genau auf der Grenze zu spät
+            }  // ↳ Ende der getrennten Zählung
             if(finished==Total){  // ↳ Bewertet ausschließlich vollständig beantwortete Messreihen.
                 string advice=timely==Total?"Im Test schnell genug · im Spiel kann es länger dauern":"Kleineres Modell oder klassische Auswahl empfohlen";  // ↳ Beschränkt ein positives Ergebnis auf die gemessenen Testfragen.
                 if(invalid>0)advice=$"{invalid} ungültig · klassisch spielen";  // ↳ Eine ungültige Auswahl lässt keinen Schluss auf die nötige Hardware zu.
+                else if(!device.LongerGardenAdvice&&device.Seconds*1000>=LongerDeadlineMs&&underThree>timely)  // ↳ Nur eine tatsächlich beobachtete Verbesserung bei ausreichendem Dienstlimit rechtfertigt den Hinweis
+                    advice=$"{underThree} von {Total} unter 3 s · 3 s wählen, speichern und neu testen";  // ↳ Ändert weder die Einstellung noch den laufenden Test
                 End($"max. {slowest} ms · {advice}");  // ↳ Nennt die langsamste Antwort und einen passenden nächsten Schritt.
             }  // ↳ Ende der Empfehlung.
             return;  // ↳ Beginnt die nächste Messung frühestens im nächsten Bild.
