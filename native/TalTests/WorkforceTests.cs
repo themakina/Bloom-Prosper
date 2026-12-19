@@ -1382,7 +1382,53 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         }  // ↳ Ende der beiden Bildraten.
         Console.WriteLine($"OK SCHICHTZEIT · drei Beete mit Brunnenweg und Laden · gleiche Aufträge, Wege und Lohnanteile bei 1/15 s und 1/60 s · einmal {Euro.Show(wage)}");  // ↳ Belegt das Zusammenspiel aus Arbeitszeit und Betriebsrechnung.
     }  // ↳ Ende der Zeitprobe für Angestellte.
+    static void RejectStaff(Valley v,string detail){  // ↳ Akzeptiert nur einen Fehler in der Personalprüfung.
+        try{ValleyStore.Encode(v);Check(false,detail);}  // ↳ Ein fehlerhafter Auftrag darf nicht gespeichert werden.
+        catch(InvalidDataException e) when(e.Message.Contains("Personal, Schicht oder Lohnzettel")){}  // ↳ Andere Fehler bleiben sichtbar.
+    }  // ↳ Schließt die Gegenprobe ab.
+    static void ManyWaits(){  // ↳ Der erste Fünfminutenschritt nach Schichtbeginn darf keine offenen Aufgaben verlieren.
+        var v=Valley.Create(263);v.F.Money=50000;  // ↳ Finanziert den Platzbedarf eines großen Prüfhofs.
+        while(v.S.Land.FirstOrDefault(p=>p.Owner==-1&&v.Adjacent(p)) is {} land)Accept(v.BuyLand(land.Key));  // ↳ Nur eigene Parzellen nutzen.
+        const int beds=257;  // ↳ Gießen und Jäten ergeben bei einem unkrautfreien Beet genau 513 Aufgaben.
+        for(int x=-Cell.Half;x<Cell.Half&&v.F.Tiles.Count<beds;x+=2)for(int z=-Cell.Half;z<Cell.Half&&v.F.Tiles.Count<beds;z+=2){  // ↳ Verteilt reguläre Vierquadratmeterbeete.
+            var site=new Site(v.F.Next,"bed",new(x,z),0,0);  // ↳ Bereitet die Ausgangslage vor dem ersten Speichern vor.
+            if(site.Cells().Any(c=>v.Land(c)?.Owner!=0)||v.S.Sites.Any(site.Intersects))continue;  // ↳ Keine doppelte Belegung.
+            v.S.Sites.Add(site);v.F.Next++;  // ↳ Ordnet jedem Beet eine eigene Kennung zu.
+            v.F.Tiles.Add(new(){Id=site.Id,Pos=new(x,z),Crop="radish",Weed=v.F.Tiles.Count>0});  // ↳ Nur am ersten Beet fehlt der Jätauftrag.
+        }  // ↳ Die Vorbereitung endet vor Schichtbeginn.
+        Accept(v.Engage("enno",Contract.Aushilfe));Accept(v.SetDuties("enno",0,false));  // ↳ Kein automatisches Abräumen der Warteliste.
+        Accept(v.BookShift("enno",v.F.Day,425,240));Accept(v.SetAreaRank("water",6));Accept(v.SetAreaRank("care",6));  // ↳ Die offene Arbeit wartet während des Dienstes.
+        v=Reload(v);Clock(v,430);  // ↳ Lässt die Simulation selbst sämtliche Wartezeiten anlegen.
+        var waits=v.S.Staff!.Waits!;Check(waits.Count==513&&waits.Values.All(n=>n==5),"513 Aufgaben seit Schichtbeginn");  // ↳ Erfasst auch den Eintrag oberhalb der früheren Grenze.
+        var key=waits.Keys.First();waits[key]=100000;  // ↳ Ein älterer Hof kann die obere Minutengrenze bereits erreicht haben.
+        v=Reload(v);Clock(v,435);v=Reload(v);  // ↳ Auch der nächste Fünfminutenschritt muss einen speicherbaren Hof hinterlassen.
+        var after=v.S.Staff!.Waits!;  // ↳ Vergleicht jede Aufgabe nach dem zweiten Laden.
+        Check(after.Count==513&&waits.Keys.All(k=>after[k]==(k==key?100000:10)),"Aufgaben, Zeiten und Obergrenze bleiben erhalten");  // ↳ Keine Verdrängung durch die Anzahl.
+        after[key]=100001;RejectStaff(v,"Zu lange Wartezeit akzeptiert");  // ↳ Die Obergrenze gilt weiterhin für eingelesene Daten.
+        after[key]=10;after["water "+v.F.Next]=5;RejectStaff(v,"Wartezeit für unvergebene Kennung akzeptiert");  // ↳ Eine erfundene Aufgabe erhält keinen Vorsprung.
+        Console.WriteLine("OK PERSONAL Wartezeiten · 513 Aufgaben, 100000 Minuten, zwei Schichtschritte mit Laden und ungültige Einträge abgelehnt");  // ↳ Macht beide Grenzprüfungen einzeln auffindbar.
+    }  // ↳ Schließt den großen Prüfhof ab.
+    static void CutHandover(){  // ↳ Die letzte Ernte eines Schnittkrauts muss nach der Übergabe wieder austreiben können.
+        var v=Valley.Create(263);var cell=new Cell(0,0);const string crop="chive";  // ↳ Baut ein echtes Schnittlauchbeet auf.
+        Accept(v.Order("hoe",cell));Drain(v);if(v.F.Seeds[crop]==0)Accept(v.Buy(crop));  // ↳ Bereitet den Boden und die Saat vor.
+        Accept(v.Order("sow",cell,crop));Drain(v);var bed=v.F.Tiles.Single();  // ↳ Die Zuordnung entsteht durch den gewöhnlichen Saatauftrag.
+        bed.Round=bed.Definition.Cycles-1;bed.Age=bed.Definition.Days;v.F.Money=100;  // ↳ Auf dieser Stufe würde eine gewöhnliche Ernte die Pflanze entfernen.
+        int units=v.Game.HarvestUnits(bed),seeds=v.F.Seeds[crop];  // ↳ Die Schicht darf keine zweite Ernte oder Neusaat auslösen.
+        Accept(v.Engage("tomke",Contract.Aushilfe));Accept(v.SetDuties("tomke",0,false));Accept(v.BookShift("tomke",v.F.Day,300,240));  // ↳ Die Arbeit wird nur durch Übergabe ausgelöst.
+        Until(v,()=>v.Crew.Single().OnDuty,"Schicht für Rückschnitt");Accept(v.Order("cutback",cell));v=Reload(v);  // ↳ Prüft zuerst den eigenen Schnittauftrag.
+        var job=v.Player.Jobs.Single();Accept(v.HandOver("tomke"));v=Reload(v);  // ↳ Lädt genau den übergebenen Auftrag.
+        Check(job.CutBack&&v.Player.Jobs.Count==0&&v.Crew.Single().Body.Jobs.Single()==job&&!v.Order("harvest",cell).Ok,"Rückschnitt bleibt exklusiv");  // ↳ Die Kultur und das Werkzeug bleiben gebunden.
+        foreach(var wrong in new[]{job with{K="mint"},job with{Tool="weed"},job with{Units=1}}){  // ↳ Verhindert den Austausch von Kultur, Tätigkeit und Menge.
+            var test=Reload(v);test.Crew.Single().Body.Jobs[0]=wrong;RejectStaff(test,"Verfälschter Rückschnitt angenommen");  // ↳ Der echte Auftrag bleibt unverändert.
+        }  // ↳ Die Gegenprobe endet vor dem Schnitt.
+        Until(v,()=>v.Crew.Single().Body.Work>0,"Rückschnitt begonnen");v=Reload(v);  // ↳ Übersteht auch das Speichern mitten im Schnitt.
+        Until(v,()=>v.Crew.Single().Body.Jobs.Count==0&&v.Crew.Single().Load==null,"Schnittgut eingelagert");v=Reload(v);  // ↳ Die Ernte erreicht das Haus.
+        var cut=v.F.Tiles.Single();Check(cut.Crop==crop&&!cut.Ready&&cut.Round==bed.Round&&v.F.Seeds[crop]==seeds&&v.S.Lots.Where(l=>l.K==crop).Sum(l=>l.N)==units,"Kraut treibt nach einmaliger Ernte wieder aus");  // ↳ Eine gewöhnliche letzte Ernte würde dieses Ergebnis verfehlen.
+        Console.WriteLine("OK PERSONAL Rückschnitt · Schnittlauch auf letzter Stufe, Übergabe, Laden im Auftrag und bei der Arbeit, einmalige Ernte mit Wurzeln");  // ↳ Belegt den realen Übergabeweg.
+    }  // ↳ Schließt die Rückschnittprobe ab.
     public static void Run(){  // ↳ Definiert die Aktion Run
+        CutHandover();  // ↳ Prüft die Übernahme eines Rückschnitts.
+        ManyWaits();  // ↳ Prüft einen großen Hof bei laufender Schicht.
         WaterDeadline();  // ↳ Prüft zuerst den Wechsel zwischen Gießdienst und Ernte.
         LastSlot();  // ↳ Prüft den Rückweg bei entfallenem Folgeauftrag.
         SharedFrame();  // ↳ Prüft zuerst den Umbau am geteilten Beet.

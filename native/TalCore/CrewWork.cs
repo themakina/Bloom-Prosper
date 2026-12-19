@@ -139,6 +139,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public static string AreaOf(string tool)=>CoopJob(tool)?"animals":tool switch{"harvest" or "pick"=>"harvest","water" or "roots"=>"water",_=>"care"};  // ↳ AreaOf liefert je nach CoopJob(tool) entweder "animals" oder tool switch{"harv…
     public static string AreaName(string area)=>area switch{"animals"=>"Tiere","harvest"=>"Ernte","water"=>"Gießen","care"=>"Jäten und Kompost",_=>area};  // ↳ AreaName liefert den passenden Fall für area
     static string TaskKey(string tool,int site)=>tool+" "+site;  // ↳ TaskKey liefert tool+" "+site
+    const int MaxWaitMinutes=100_000;  // ↳ Die bisherige Speichergrenze genügt auch für die höchste erreichbare Vorrangstufe.
+    bool ValidWait(string key,int minutes)=>minutes is >0 and <=MaxWaitMinutes&&key.Split(' ') is [var tool,var number]&&  // ↳ Nur tatsächlich vergebene Kennungen und Wartezeiten zulassen.
+        StaffOrder.Contains(tool)&&int.TryParse(number,out int id)&&id>0&&id<F.Next&&key==TaskKey(tool,id);  // ↳ Ein abgebautes Ziel kann bis zum nächsten Fünfminutenschritt noch eingetragen sein.
     static bool ValidTaskKey(string key)=>key.Split(' ') is [var tool,var id]&&StaffTools.Contains(tool)&&int.TryParse(id,out _);  // ↳ ValidTaskKey liefert key.Split(' ') is [var tool,var id…
     public int AreaRank(string area)=>S.Staff?.Ranks is {} ranks&&ranks.TryGetValue(area,out int rank)?rank:NormalRank;  // ↳ AreaRank liefert je nach S.Staff?.Ranks is {}… entweder rank oder NormalRank
     public int PinOf(string tool,int site)=>S.Staff?.Pins is {} pins&&pins.TryGetValue(TaskKey(tool,site),out int pin)?pin:0;  // ↳ PinOf liefert je nach S.Staff?.Pins is {}… entweder pin oder 0
@@ -218,7 +221,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(t.Holder!=""||!t.Wanted||t.Tool=="sow"||PinOf(t.Tool,t.Site)>0||!LowArea(AreaOf(t.Tool)))continue;  // ↳ Wechselt zum nächsten Durchlauf, falls t.Holder!=""||!t.Wanted||t.Tool=…
             string key=TaskKey(t.Tool,t.Site);  // ↳ Initialisiert key mit TaskKey(t.Tool,t.Site)
             int value=(book.Waits is {} old&&old.TryGetValue(key,out int w)?w:0)+(duty?5:0);  // ↳ Initialisiert value mit (book.Waits is {} old&&old.TryGetValue(key…
-            if(value>0)waits[key]=value;  // ↳ Setzt waits[key] auf value, falls value>0
+            if(value>0)waits[key]=Math.Min(value,MaxWaitMinutes);  // ↳ Auch bei monatelanger Wartezeit bleiben Aufgabe und erreichter Vorrang erhalten.
         }  // ↳ Ende von Schleife über open
         book.Waits=waits.Count>0?waits:null;  // ↳ Setzt book.Waits auf je nach waits.Count>0 entweder waits oder null
     }  // ↳ Ende von AgeTasks
@@ -752,7 +755,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(book.Crew.Any(w=>w?.Ranks is {} own&&own.Any(r=>!WorkAreas.Contains(r.Key)||r.Value is <1 or >6)))return false;  // ↳ Liefert false, falls book.Crew.Any(w=>w?.Ranks is {} own&&own…
         if(book.Crew.Any(w=>w!=null&&(w.Urged<0||w.Urged>F.Day)))return false;  // ↳ Verwirft ungültige Hinweistage beim Laden und Speichern.
         if(book.Pins is {} pinned&&(pinned.Count>PinLimit||pinned.Any(p=>!ValidTaskKey(p.Key)||p.Value is <1 or >6)))return false;  // ↳ Liefert false, falls book.Pins is {} pinned&&(pinned…
-        if(book.Waits is {} waiting&&(waiting.Count>512||waiting.Any(p=>!ValidTaskKey(p.Key)||p.Value is <=0 or >100000)))return false;  // ↳ Liefert false, falls book.Waits is {} waiting&&(waiting…
+        if(book.Waits is {} waiting&&(waiting.Count>Cell.Count*StaffOrder.Length||waiting.Any(p=>!ValidWait(p.Key,p.Value))))return false;  // ↳ Je Bauobjekt und Aufgabenart höchstens ein Eintrag, wie in OpenStaffTasks.
         HashSet<string> keys=[];HashSet<int> sites=[],carried=[];HashSet<(int,string)> stalls=[];  // ↳ Initialisiert keys mit []
         int wheels=0,cans=0;  // ↳ Legt wheels, cans vom Typ int an
         foreach(var w in book.Crew){  // ↳ Verarbeitet jedes w aus book.Crew
@@ -791,7 +794,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 if(j.Tool=="fill"){if(j!=new TaskOrder("fill",Well.Door,Well.Id))return false;continue;}  // ↳ Führt den Zweig aus, wenn j.Tool=="fill"
                 if(j.Tool=="deliver"){if(j!=HomeRun())return false;continue;}  // ↳ Führt den Zweig aus, wenn j.Tool=="deliver"
                 if(!StaffTools.Contains(j.Tool)||By(j.Id) is not {Owner:0} site||  // ↳ Liefert false, falls !StaffTools.Contains(j.Tool)||By(j.Id)…
-                   (j.Tool=="sow"?!Content.Crop(j.K)||!Planting.Valid(j.Density)||j.Line<0||  // ↳ Ergänzt die Bedingung !StaffTools.Contains(j.Tool)||By(j.Id) is…
+                   (j.CutBack?j.Tool!="harvest"||!Bloom.Game.PerennialHerb(j.K)||F.Find(j.Id)?.Crop!=j.K||  // ↳ Die übergebene Schnittkultur bleibt an dieses Beet gebunden.
+                       j!=new TaskOrder("harvest",site.Door,site.Id,j.K){CutBack=true}:  // ↳ Kein anderer Zusatz ist beim Rückschnitt erlaubt.
+                    j.Tool=="sow"?!Content.Crop(j.K)||!Planting.Valid(j.Density)||j.Line<0||  // ↳ Ergänzt die Bedingung !StaffTools.Contains(j.Tool)||By(j.Id) is…
                        j!=new TaskOrder("sow",site.Door,site.Id,j.K){Density=j.Density,Line=j.Line,SeedUnits=j.SeedUnits}:  // ↳ Verknüpft die Teilausdrücke mit !=
                        j with{WaterTarget=null,DoseLitres=null}!=new TaskOrder(j.Tool,site.Door,site.Id))||  // ↳ Verknüpft die Teilausdrücke mit !=
                    j.Tool!="water"&&(j.WaterTarget!=null||j.DoseLitres!=null)||j.WaterTarget is <0 or >=100||  // ↳ Verknüpft die Teilausdrücke mit &&
