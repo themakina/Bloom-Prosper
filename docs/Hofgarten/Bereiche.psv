@@ -75,7 +75,7 @@
 003 010 050 065|Clienttest|native/Tal|FarmPlaythrough
 003 117|Clienttest|native/Tal|Playthrough
 037|Clienttest|native/Tal|BotanyChecks
-014|Clienttest|native/Tal|BuildingChecks
+014|Clienttest|native/Tal|BuildingChecks FreeBuildChecks
 100|Clienttest|native/Tal|CameraChecks
 090 094|Clienttest|native/Tal|ChronicleChecks ShowChecks
 038 032|Clienttest|native/Tal|BreedingChecks
@@ -104,7 +104,7 @@
 090 094|Kern|native/TalCore|Chronicle Ehrungen.psv VillageShow FarmFocus
 068 044|Kern|native/TalCore|ColdChain
 138|Kern|native/TalCore|DiscoverySearch
-014|Kern|native/TalCore|Doorway Footprint
+014|Kern|native/TalCore|Doorway Footprint Placement
 087 091|Kern|native/TalCore|Edition
 071 005|Kern|native/TalCore|FarmReview
 047|Kern|native/TalCore|Fishing
@@ -147,7 +147,7 @@
 022|Kern|native/TalCore|WayMap
 070|Kern|native/TalCore|Workshop
 033|Kern|native/TalCore|Zone
-014|Kerntest|native/TalTests|BearingTests
+014|Kerntest|native/TalTests|BearingTests PlacementTests
 035 036|Kerntest|native/TalTests|BotanyTests
 090 094 111|Kerntest|native/TalTests|ChronicleTests ShowTests
 004|Kerntest|native/TalTests|ClockTests

@@ -31,7 +31,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
     internal int BendRadius=6;  // ↳ Ergänzt ConfirmStroke um internal int BendRadius=6;
     internal bool ReverseBend;  // ↳ Ergänzt ConfirmStroke um internal bool ReverseBend;
     internal CircularWalk? ArcPreview;  // ↳ Verbindet Preisangabe und sichtbare Vorschau mit einem einzigen Bogen.
-    CircularWalk? ArcFor(List<Cell> points)=>Radial?new(points[0],points[^1],BendRadius,PathWidth,ReverseBend):null;  // ↳ Ergänzt ConfirmStroke um CircularWalk? ArcFor(List<Cell>…
+    PathEnds? bendEnds;  // ↳ Der Entwurf behält beide Mauspunkte bis zum Bau oder Abbruch.
+    PathEnds? FineEnds=>bendEnds is {Start.X:50,Start.Z:50,End.X:50,End.Z:50}?null:bendEnds;  // ↳ Exakte Feldmitten nutzen das bestehende Speicherformat.
+    CircularWalk? ArcFor(List<Cell> points)=>Radial?new(points[0],points[^1],BendRadius,PathWidth,ReverseBend){Ends=FineEnds}:null;  // ↳ Liefert für Vorschau und Bestellung dieselben Wegenden.
     internal void FlipBend(){  // ↳ Definiert die Aktion FlipBend.
         ReverseBend=!ReverseBend;NoteTime=0;UpdateDraft();  // ↳ Setzt ReverseBend auf !ReverseBend;NoteTime=0;UpdateDraf…
     }  // ↳ Ende von FlipBend
@@ -82,7 +84,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
     {  // ↳ Beginn von ResetDrawing
         ClearPoints();ErasePhase=ShiftPhase=false;Draft=null;redo=null;Anchor=null;  // ↳ Ruft ClearPoints auf
         interrupted=eraseStroke=false;freshPaint.Clear();samples.Clear();Chord=null;Drag=null;pressWorld=false;  // ↳ Setzt interrupted auf eraseStroke=false;freshPaint.Clear…
-        ArcPreview=null;lastStroke=null;BedPreview=null;RoadPreview=[];Spared=[];RoadHint="";  // ↳ Setzt ArcPreview auf null;lastStroke=null;BedPreview=nu…
+        ArcPreview=null;bendEnds=null;lastStroke=null;BedPreview=null;RoadPreview=[];Spared=[];RoadHint="";  // ↳ Ein neuer Zug übernimmt keine Koordinaten seines Vorgängers.
     }  // ↳ Ende von ResetDrawing
     bool CancelDrawing()  // ↳ Definiert CancelDrawing mit Rückgabetyp bool
     {  // ↳ Beginn von CancelDrawing
@@ -91,7 +93,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(Anchor!=null){Anchor=null;World.Preview(null,false);return true;}  // ↳ Führt den Zweig aus, wenn Anchor!=null
         if(Selection!=null){Selection=null;UpdateEarth(null);return true;}  // ↳ Führt den Zweig aus, wenn Selection!=null
         if(!Drawing||Chord==null&&Drag==null&&Draft==null)return false;  // ↳ Liefert false, falls !Drawing||Chord==null&&Drag==null&&Draft…
-        if(Draft!=null){var keep=Draft;ResetDrawing();redo=keep;Tell("Entwurf zurückgenommen. Strg + Y stellt ihn wieder her.");return true;}  // ↳ Führt den Zweig aus, wenn Draft!=null
+        if(Draft!=null){var keep=Draft;var ends=bendEnds;ResetDrawing();redo=keep;bendEnds=ends;Tell("Entwurf zurückgenommen. Strg + Y stellt ihn wieder her.");return true;}  // ↳ Stellt beim Wiederholen auch die Zentimeter des Bogens her.
         ResetDrawing();Tell("Entwurf verworfen.");return true;  // ↳ Ruft ResetDrawing auf
     }  // ↳ Ende von CancelDrawing
     internal void UndoDrawing()  // ↳ Definiert die Aktion UndoDrawing
@@ -176,7 +178,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             ResetDrawing();Chord=(start,end);NoteTime=0;return;  // ↳ Ruft ResetDrawing auf
         }  // ↳ Ende von Bedingung LaneTool&&Trace==TraceMode…
         var path=Points(end);  // ↳ Initialisiert path mit Points(end)
-        ResetDrawing();Draft=path;NoteTime=0;UpdateDraft();  // ↳ Ruft ResetDrawing auf
+        var ends=bendEnds;ResetDrawing();bendEnds=Radial?ends:null;Draft=path;NoteTime=0;UpdateDraft();  // ↳ Überträgt die letzte Mausposition in den abgeschlossenen Entwurf.
     }  // ↳ Ende von DrawWork
     internal void PreviewStroke(Cell? cursor)  // ↳ Definiert die Aktion PreviewStroke
     {  // ↳ Beginn von PreviewStroke
@@ -225,7 +227,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(LaneTool&&Draft!=null){  // ↳ Prüft die Bedingung (LaneTool&&Draft!=null)
             if(Radial&&!ArcFor(Draft)!.Layout().Inside)return null;  // ↳ Prüft die Bedingung (Radial&&!ArcFor(Draft)!.Layout().Inside)return…
             return new(Plan,Draft.ToArray(),(int)Trace,PlanTurn,Plan=="path"?PathWidth:1,Plan=="path"&&Pavers){  // ↳ Liefert new(Plan,Draft.ToArray(),(int)Trace,PlanTurn,Pla…
-                Radius=Radial?BendRadius:0,ReverseBend=Radial&&ReverseBend  // ↳ Setzt Radius auf Radial?BendRadius:0,ReverseBend=Ra…
+                Radius=Radial?BendRadius:0,ReverseBend=Radial&&ReverseBend,Ends=Radial?FineEnds:null  // ↳ Speichert nur beim Kreisweg dessen genaue Enden.
             };  // ↳ Ende von PreviewStroke
         }  // ↳ Ende von PreviewStroke
         if(!Drawing&&Anchor is Cell at)return new(Plan,[at],Direction:PlanTurn,Modules:Plan is "shed" or "pond"?Bays:1){Cultivar=Plan=="apple"?Sapling:null,Skew=Site.Rotatable(Plan)?Fine:0,Pivot=FreeLocation?Pivot:null,ExtraRows=Plan=="shed"?DepthRows-1:0};  // ↳ Prüft die Bedingung (!Drawing&&Anchor is Cell at)return…
@@ -239,7 +241,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
     internal void Recall(Blueprint b,bool focus=true){  // ↳ Definiert die Aktion Recall
         if(!b.Valid)return;  // ↳ Beendet den Aufruf, falls !b.Valid
         SwitchTool(b.Beds?"hoe":"build");  // ↳ Ruft SwitchTool mit b.Beds?"hoe":"build" auf
-        ResetDrawing();PlanTurn=b.Direction;  // ↳ Ruft ResetDrawing auf
+        ResetDrawing();PlanTurn=b.Direction;bendEnds=b.Ends;  // ↳ Stellt beim Aufrufen auch gedrehte Endpunkte wieder her.
         if(b.Beds){Layout=(PlotStyle)b.Style;Aligned=b.Align;RowGap=b.RowGap;BedGap=b.BedGap;Across=b.Across;RaisedBeds=b.Raised;}  // ↳ Führt den Zweig aus, wenn b.Beds
         else{Plan=b.Kind;Sapling=b.Cultivar;Trace=(TraceMode)b.Style;BendRadius=b.Radius>0?b.Radius:6;ReverseBend=b.ReverseBend;Pavers=b.Paved;PathWidth=b.Width;Bays=b.Modules;Fine=b.Skew;Pivot=b.Pivot;DepthRows=1+b.ExtraRows;}  // ↳ Verarbeitet den übrigen Fall.
         if(b.Beds||b.Lane){  // ↳ Führt den Zweig aus, wenn b.Beds||b.Lane

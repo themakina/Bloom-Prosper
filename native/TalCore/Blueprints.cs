@@ -14,13 +14,14 @@ public sealed record Blueprint(string Kind,Cell[] Points,int Style=0,int Directi
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Cultivar {get;init;}  // ↳ Definiert die Eigenschaft Cultivar vom Typ string?
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Radius {get;init;}  // ↳ Ergänzt Blueprints um [JsonIgnore(Condition=JsonIgnoreCond…
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool ReverseBend {get;init;}  // ↳ Ergänzt Blueprints um [JsonIgnore(Condition=JsonIgnoreCond…
-    public const int CircleStyle=4;  // ↳ Ergänzt Blueprints um public const int CircleStyle=4;
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public PathEnds? Ends {get;init;}  // ↳ Behält die Feinlage beider Enden in gespeicherten Bauphasen.
+    public const int CircleStyle=4;  // ↳ Die bisherigen Stilnummern bleiben erhalten.
     public const int Limit=24;  // ↳ Initialisiert Limit mit 24
     public bool Beds=>Kind=="bed";  // ↳ Beds liefert Kind=="bed"
     public bool Lane=>Kind is "path" or "fence";  // ↳ Lane liefert Kind is "path" or "fence"
     public bool Valid=>(Cultivar==null||Kind=="apple"&&Valley.Library.Varieties.ContainsKey(Cultivar))&&Points is {Length:>0 and <=1024}&&Points.All(c=>c.Inside)  // ↳ Valid liefert (Cultivar==null||Kind=="apple"&&Valley…
         &&(Pivot==null||Pivot.Value.ValidFor(Kind))&&Site.FitsStyle(Kind,Skew,ExtraRows)&&(Beds||Spec.Buildable.Contains(Kind))&&(Lane||Beds||Points.Length==1)  // ↳ Ergänzt Blueprints um &&(Pivot==null||Pivot.Value.ValidFor…
-        &&(Kind=="path"&&Style==CircleStyle?Points.Length==2&&new CircularWalk(Points[0],Points[1],Radius,Width,ReverseBend).Layout().Inside:Radius==0&&!ReverseBend)  // ↳ Ergänzt Blueprints um &&(Kind=="path"&&Style==CircleStyle?…
+        &&(Kind=="path"&&Style==CircleStyle?Points.Length==2&&new CircularWalk(Points[0],Points[1],Radius,Width,ReverseBend){Ends=Ends}.Layout().Inside:Radius==0&&!ReverseBend&&Ends==null)  // ↳ Nur eine vollständige Wegkurve darf freie Enden enthalten.
         &&(Style is >=0 and <=3||Kind=="path"&&Style==CircleStyle||Beds&&(Style is (int)PlotStyle.Marks or (int)PlotStyle.Paint||BedOutline.Individual((PlotStyle)Style)&&new BedOutline((PlotStyle)Style,Points,Direction).Problem==""))  // ↳ Erhält ältere Formen und lässt auch mehrteilige Pinselvorlagen zu.
         &&(Style!=3||(Beds||Lane)&&PlotContour.Problem(Points,Beds)=="")  // ↳ Ergänzt die Deklaration von Valid
         &&Direction is >=0 and <4&&Width is >=1 and <=5  // ↳ Ergänzt die Deklaration von Valid
@@ -35,7 +36,14 @@ public sealed record Blueprint(string Kind,Cell[] Points,int Style=0,int Directi
             return anchor.Offset(x,z);  // ↳ Liefert anchor.Offset(x,z)
         }  // ↳ Ende von Convert
         var copy=this with{Points=Points.Select(Convert).ToArray(),Direction=(Direction+n)%4,Across=Across^(Beds&&n%2!=0)};  // ↳ Initialisiert copy mit eine Kopie von this mit angepassten Werten
-        return copy.Valid?copy:null;  // ↳ Liefert je nach copy.Valid entweder copy oder null
+        if(Ends is {} ends){  // ↳ Dreht die Zentimeteranteile zusammen mit der Sehne um den ersten Punkt.
+            int dx=ends.End.X-ends.Start.X,dz=ends.End.Z-ends.Start.Z;  // ↳ Ergänzt die schon gedrehte Differenz der Ankerzellen.
+            for(int i=0;i<n;i++)(dx,dz)=(-dz,dx);  // ↳ Teilt dieselbe Drehrichtung wie die übrigen Pläne.
+            var goal=FinePoint.Split(copy.Points[1].X*100+ends.Start.X+dx,copy.Points[1].Z*100+ends.Start.Z+dz);  // ↳ Trägt auch negative Versätze in die richtige Nachbarzelle über.
+            copy.Points[1]=goal.Cell;  // ↳ Verändert ausschließlich die kopierte Punktliste.
+            copy=copy with{Ends=new(ends.Start,goal.Point)};  // ↳ Die Lage des Ausgangspunkts bleibt fest.
+        }  // ↳ Alle Winkel und Zentimeter sind übertragen.
+        return copy.Valid?copy:null;  // ↳ Verwirft eine Drehung über den Kartenrand.
     }  // ↳ Ende von MoveTo
 }  // ↳ Ende von Blueprint
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley

@@ -63,19 +63,24 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
             Require(sites[t.Id].Kind=="apple"&&t.Days>=0&&t.Days<f.Day&&t.LastPick>=0&&t.LastPick<=t.Days&&t.Frost is >=0 and <=FrostLedger.Blossom&&  // ↳ Prüft „Baumzustand“
                 t.Moisture is >=0 and <=4&&(t.Fruit==0?t.RipeDay==0:Valley.ValidFruit(t,sites[t.Id])&&  // ↳ Ergänzt die Argumente von Require
                 t.RipeDay>0&&t.RipeDay<=f.Day&&t.RipeDay>f.Day-7),"Baumzustand");  // ↳ Verknüpft die Teilausdrücke mit >
-        var occupied = new HashSet<Cell>();  // ↳ Initialisiert occupied mit ein neues Objekt vom Typ HashSet<Cell>
+        Dictionary<Cell,List<Site>> occupied=[];  // ↳ Indexiert auch mehrere getrennte Konturen in einer Randzelle.
         foreach (var site in s.Sites)  // ↳ Verarbeitet jedes site aus s.Sites
         {  // ↳ Beginn von Schleife über s.Sites
             Require(site.BuiltDay>=0&&site.BuiltDay<=f.Day&&(site.BuiltDay==0||site.Owner==0)&&  // ↳ Prüft „Bauobjekt“
                 site.At.Inside && site.ValidBays && site.Id > 0 && site.Id < f.Next && site.Dir is >= 0 and <= 3 &&  // ↳ Ergänzt die Argumente von Require
                     (site.Id < original.F.Next || site==extra || site.Owner == 0 &&  // ↳ Ergänzt die Argumente von Require
                     (site.Kind is "bed" or "yard" or "pot" || Spec.Buildable.Contains(site.Kind))), "Bauobjekt");  // ↳ Ergänzt die Argumente von Require
-            if(site.Angled||site.Rows>1||site.Kind=="yard")  // ↳ Prüft „Eingang außerhalb des Hofs“, falls site.Angled||site.Rows>1||site.Kind=…
+            if(site.Entrance&&(site.Angled||site.Rows>1||site.Kind=="yard"))  // ↳ Lampen haben keine Tür.
                 Require(site.Door.Inside&&joined.Contains(Valley.Plot(site.Door)), "Eingang außerhalb des Hofs");  // ↳ Prüft „Eingang außerhalb des Hofs“
-            foreach (var c in site.Cells())  // ↳ Verarbeitet jedes c aus site.Cells()
-                Require(c.Inside && occupied.Add(c) &&  // ↳ Prüft „Baufläche“
-                        (site.Owner != 0 || joined.Contains(Valley.Plot(c))), "Baufläche");  // ↳ Ergänzt die Argumente von Require
-        }  // ↳ Ende von Schleife über s.Sites
+            foreach (var c in site.Cells()){  // ↳ Hält Grundstücksgrenzen unabhängig von der freien Position ein.
+                Require(c.Inside&&(site.Owner!=0||joined.Contains(Valley.Plot(c))),"Baufläche");  // ↳ Prüft jeden vom Umriss berührten Meter.
+                if(!occupied.TryGetValue(c,out var neighbours))occupied[c]=neighbours=[];  // ↳ Beschränkt den Vergleich auf mögliche Nachbarn.
+                foreach(var neighbour in neighbours)Require(!site.Intersects(neighbour),"Baufläche");  // ↳ Dieselbe Geometrie wie beim Platzieren verhindert Überlappungen in Spielständen.
+                neighbours.Add(site);  // ↳ Merkt sich diesen Grundriss für alle folgenden Objekte.
+            }  // ↳ Die vollständige Fläche ist geprüft.
+        }  // ↳ Erst danach stehen alle Türen für die Prüfung bereit.
+        foreach(var site in s.Sites.Where(s=>s.Pivot!=null))  // ↳ Bezieht frei gebaute Objekte in beide Prüfungsrichtungen ein.
+            Require(!s.Sites.Any(b=>b.Id!=site.Id&&(b.BlocksEntrance(site)||site.BlocksEntrance(b))),"Freier Zugang");  // ↳ Keine Wand darf den Abschnitt zur Tür schneiden.
         Require(s.Sites.Count(x => x.Outline == "pump") <= 1 &&  // ↳ Prüft „Regenstation“
                 (s.Water.Reserve == 0 && s.Water.Program==null || s.Sites.Any(x => x.Kind == "pump")), "Regenstation");  // ↳ Ergänzt die Argumente von Require
         Require(s.Plans==null||s.Plans.Count is >0 and <=Blueprint.Limit&&s.Plans.All(item=>item is {Valid:true}),"Bauphasen");  // ↳ Prüft „Bauphasen“

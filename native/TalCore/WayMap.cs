@@ -33,7 +33,25 @@ public sealed class WayMap  // ↳ Definiert die Klasse WayMap
         foreach (var p in blocked) if (p.Inside) surface[p.Index] = Solid;  // ↳ Verarbeitet jedes p aus blocked
     }  // ↳ Ende von WayMap
 
-    internal MarketHall? Extension {get;init;}  // ↳ Definiert die Eigenschaft Extension vom Typ MarketHall?
+    internal MarketHall? Extension {get;init;}  // ↳ Die Markthalle behält ihr eigenes Wegenetz.
+    byte[]? blockedEdges;  // ↳ Ein Bit je Laufrichtung speichert gesperrte Abschnitte an freien Wänden.
+    internal WayMap GuardCorners(IEnumerable<Site> sites){  // ↳ Berechnet die Sperren beim Aufbau der Karte statt bei jeder Wegsuche.
+        foreach(var site in sites.Where(b=>b.Solid&&b.Pivot!=null)){  // ↳ Bei herkömmlichen Bauten ist das ganze Feld schon gesperrt.
+            var shape=site.Shape;  // ↳ Dreht die Prüflinien in die Ebene des Gebäudes.
+            foreach(var p in site.Cells()){  // ↳ Prüft die Randzellen aller freien Grundrisse.
+                if(!p.Inside||!Free(p))continue;  // ↳ Gesperrte Mittelpunkte kann keine Route nutzen.
+                for(int n=0;n<Steps.Length;n++){  // ↳ Berücksichtigt auch die diagonalen Schritte.
+                    var (dx,dz)=Steps[n];var q=p.Offset(dx,dz);  // ↳ Bestimmt das Ziel des Schritts.
+                    if(!q.Inside||!Free(q)||!shape.Crosses(p.X+.5,p.Z+.5,q.X+.5,q.Z+.5,Site.Passage))continue;  // ↳ Beide Füße müssen an der Ecke vorbeipassen.
+                    blockedEdges??=new byte[Cell.Count];  // ↳ Ohne geschnittene Wege bleibt der Speicher frei.
+                    blockedEdges[p.Index]|=(byte)(1<<n);  // ↳ Sperrt den Hinweg.
+                    blockedEdges[q.Index]|=(byte)(1<<((n&4)|((n+2)&3)));  // ↳ Gegenrichtungen liegen in jeder Vierergruppe um zwei Plätze versetzt.
+                }  // ↳ Alle Nachbarschritte dieser Zelle sind erfasst.
+            }  // ↳ Schließt den Rand des Bauwerks ab.
+        }  // ↳ Alle gesperrten Abschnitte bleiben bis zum nächsten Umbau gültig.
+        return this;  // ↳ Gibt die vollständig geprüfte Karte zurück.
+    }  // ↳ Ende der geometrischen Wegprüfung.
+    bool Blocked(Cell p,int direction)=>blockedEdges!=null&&p.Inside&&(blockedEdges[p.Index]&(1<<direction))!=0;  // ↳ Nutzt für Reichweite und tatsächliche Route dieselbe Sperre.
     int Size=>Cell.Count+(Extension?.Count??0);  // ↳ Size liefert Cell.Count+(Extension?.Count??0)
     int Slot(Cell c)=>c.Inside?c.Index:Cell.Count+Extension!.Index(c);  // ↳ Slot liefert je nach c.Inside entweder c.Index oder Cell.Count…
     Cell Point(int i)=>i<Cell.Count?Cell.At(i):Extension!.At(i-Cell.Count);  // ↳ Point liefert je nach i<Cell.Count entweder Cell.At(i) oder Extension!.At…
@@ -51,7 +69,8 @@ public sealed class WayMap  // ↳ Definiert die Klasse WayMap
     {  // ↳ Beginn von Edge
         if (!Free(from) || !Free(to) || from == to) return false;  // ↳ Liefert false, falls !Free(from) || !Free(to) || from == to
         int dx = to.X - from.X, dz = to.Z - from.Z;  // ↳ Legt dx, dz vom Typ int an
-        if (Math.Abs(dx) > 1 || Math.Abs(dz) > 1) return false;  // ↳ Liefert false, falls Math.Abs(dx) > 1 || Math.Abs(dz) > 1
+        if (Math.Abs(dx) > 1 || Math.Abs(dz) > 1) return false;  // ↳ Nur die acht direkten Nachbarn kommen infrage.
+        if(blockedEdges!=null&&Blocked(from,Array.IndexOf(Steps,(dx,dz))))return false;  // ↳ Auch zwischen zwei freien Mittelpunkten kann eine Ecke liegen.
         // A diagonal needs both shoulders clear, even with just one wall nearby.
         return dx == 0 || dz == 0 || (Free(from.Offset(dx, 0)) && Free(from.Offset(0, dz)));  // ↳ Liefert dx == 0 || dz == 0 || (Free(from.Offset(dx…
     }  // ↳ Ende von Edge
@@ -167,7 +186,7 @@ public sealed class WayMap  // ↳ Definiert die Klasse WayMap
             {  // ↳ Beginn von Zählschleife
                 var (dx, dz) = Steps[n];  // ↳ Setzt var (dx, dz) auf Steps[n]
                 var next = p.Offset(dx, dz);  // ↳ Initialisiert next mit p.Offset(dx, dz)
-                if (!Free(next) || seen[Slot(next)] != 0) continue;  // ↳ Wechselt zum nächsten Durchlauf, falls !Free(next) || seen[Slot(next)] != 0
+                if (!Free(next) || seen[Slot(next)] != 0 || Blocked(p,n)) continue;  // ↳ Reichweite darf keine gesperrte Hauskante überspringen.
                 seen[Slot(next)] = 1;  // ↳ Setzt seen[Slot(next)] auf 1
                 queue[tail++] = Slot(next);  // ↳ Setzt queue[tail++] auf Slot(next)
             }  // ↳ Ende von Zählschleife
