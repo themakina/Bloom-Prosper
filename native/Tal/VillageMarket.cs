@@ -15,6 +15,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal IReadOnlyList<DealWeek> DealRows {get;private set;}=[];  // ↳ Hält die angezeigten Wochen bei pausiertem Spiel für Anzeige und Bedienprobe bereit.
     internal string DealHarvestNote {get;private set;}="";  // ↳ Erklärt den bedingten Erntewert der angezeigten Wochen.
     internal string DealRiskLine {get;private set;}="";  // ↳ Hält die zuletzt im Vertragsfenster gezeigte Frist für die Bedienprobe bereit.
+    DealTrip? dealTrip;  // ↳ Behält die Wegschätzung nur für den pausierten Blick in den Vertrag.
+    internal string DealTimeLine {get;private set;}="";  // ↳ Hält den sichtbaren Zeitvergleich für die Bedienprobe bereit.
     internal bool DealView=>dealView;  // ↳ DealView liefert dealView
     internal string ChartProduct=>products[chartIndex];  // ↳ Die Marktauswahl bleibt für einen freiwilligen Preisvergleich veränderbar.
     internal void ChartGood(string k){chartIndex=Math.Max(0,Array.IndexOf(products,k));dealStamp=null;}  // ↳ Definiert die Aktion ChartGood
@@ -22,6 +24,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal void BrowseMarket(){  // ↳ Definiert die Aktion BrowseMarket
         var key=dealView&&V.Deal is {} contract?contract.K:V.F.World.Open?.K??chosen;  // ↳ Initialisiert key mit V.F.World.Open?.K oder ersatzweise chosen
         chartIndex=Math.Max(0,Array.IndexOf(products,key));  // ↳ Setzt chartIndex auf den größeren Wert aus (0,Array.IndexOf(products,key))
+        dealStamp=null;  // ↳ Auch ohne Bestandsänderung können Uhrzeit, Standort und Restweg seit dem letzten Blick abweichen.
         quoteStamp=null;  // ↳ Setzt quoteStamp auf null
     }  // ↳ Ende von BrowseMarket
     void VillageMarket(){  // ↳ Definiert die Aktion VillageMarket
@@ -70,12 +73,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
     // BP-066.06 · Liefervertrag: Bedingungen und Machbarkeit vor der Annahme, danach Stand der Lieferungen.
     void DealCard(){  // ↳ Definiert die Aktion DealCard
+        DealTimeLine="";  // ↳ Entfernt den alten Zeithinweis auch nach einer Abholung.
         DealHarvestNote="";  // ↳ Entfernt den Hinweis beim Wechsel auf eine Ware ohne Angebot.
         DealRiskLine="";  // ↳ Verwirft die vorige Warnung beim Wechsel von Ware oder Vertrag.
         Box(235,270,533,419,Pine,18);  // ↳ Ruft Box auf
         if(V.Deal is {} d){  // ↳ Verwendet die vereinbarten Bedingungen unabhängig von der Warenauswahl rechts.
             var active=(V,V.Revision,F.Day,-1);  // ↳ Trennt den laufenden Vertrag von allen Angebotsindizes.
-            if(dealStamp!=active){DealRows=V.RemainingDealWeeks();dealStamp=active;}  // ↳ Prüft nach Laden, Tageswechsel und Bestandsänderungen die verbleibenden Wochen neu.
+            if(dealStamp!=active){DealRows=V.RemainingDealWeeks();dealTrip=V.TodayDealTrip();dealStamp=active;}  // ↳ Prüft nach Laden, Tageswechsel und Bestandsänderungen die verbleibenden Wochen neu.
             string name=Valley.Content.Buyers[d.Buyer].Name;  // ↳ Nennt den Abnehmer des laufenden Vertrags.
             Icon(d.K,292,334,70);  // ↳ Zeigt die vereinbarte Ware.
             T($"{name}   ·   {d.Units} × {Valley.Content.Goods[d.K].Name}",350,313,395,22,Milk,false,true);  // ↳ Bewahrt die wöchentliche Liefermenge.
@@ -85,6 +89,15 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"Strafe je Ausfall {Euro.Show(d.Penalty)}   ·   {bonus}",263,405,475,17,Milk);  // ↳ Nennt die festen Beträge unabhängig von der Schätzung.
             DealTable($"Woche {d.Done+d.Missed+1} von {Valley.DealWeeks}");  // ↳ Zeigt nur die offenen Termine und die erste Lücke im verbleibenden Plan.
             T($"Heute im Haus frei   ·   {V.DealStock(d.K,d.Grade)} Stück",263,618,475,16,Milk);  // ↳ Unterscheidet den heutigen freien Vorrat vom haltbaren Anteil am Abholtag.
+            if(dealTrip is {} trip){  // ↳ Nur heute fällige, noch einzulagernde Ware benötigt eine persönliche Zeitschätzung.
+                string rest=trip.Remaining<1?"unter 1":$"{trip.Remaining:0.#}";  // ↳ Zeigt kurz vor Mitternacht keine irreführende Null.
+                T($"Heute noch {trip.Needed} Stück holen   ·   bis Mitternacht {rest} Min.",263,642,475,16,Milk);  // ↳ Vergleicht die offene Menge mit der maximal verbleibenden Zeit.
+                DealTimeLine=trip.Minutes is {} minutes  // ↳ Ein unklarer Weg bekommt keinen Zeitwert.
+                    ?$"{(trip.Tight?"Zeit knapp":"Eigene Runde")}   ·   Ernte und Rückweg ca. {minutes:0.#} Min."  // ↳ Die Dauer der möglichen Runde ist keine harte Sperre.
+                    :trip.Reason;  // ↳ Verweist bei belegter Arbeit oder fehlendem Platz auf die offene Planung.
+                T(DealTimeLine,263,666,475,16,trip.Tight||trip.Minutes==null?Ochre:Sub);  // ↳ Warnt bei drohendem Tageswechsel und nicht messbarer Dauer.
+                return;  // ↳ Die allgemeinen Hinweise bleiben bei anderen Vertragsfristen erhalten.
+            }  // ↳ Ende der Zeitangabe am Abholtag.
             T($"{name} holt abends am Hof ab und zahlt sofort.",263,642,475,16,Sub);  // ↳ Bewahrt den Hinweis auf Abholung und Zahlung.
             T("Bei Ausfall zahlst du, soweit die Kasse reicht.",263,666,475,16,Sub);  // ↳ Erklärt die Begrenzung der Strafe auf das verfügbare Geld.
             return;  // ↳ Ein weiterer Vertrag kann hier nicht abgeschlossen werden.

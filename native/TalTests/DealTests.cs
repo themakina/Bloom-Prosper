@@ -128,6 +128,37 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         Check(v.RemainingDealWeeks().Count==0,"Nach Vertragsende keine alten Fristen");  // ↳ Eine beendete Vereinbarung hinterlässt keine Vorschau.
     }  // ↳ Ende der Probe zur laufenden Vertragsübersicht.
 
+    static void HarvestTime(){  // ↳ Prüft die heutige Ernte bis zum tatsächlichen Eintreffen im Haus.
+        const string k="tomato";var v=Valley.Create(263);  // ↳ Der erste Termin bleibt drei Tage entfernt.
+        var q=v.DealQuote(k);Good(v.SignDeal(q));  // ↳ Erst ein unterschriebener Vertrag verlangt die Ernte.
+        Check(v.TodayDealTrip()==null,"Kein erfundener Arbeitsweg für spätere Termine");  // ↳ Der Standort an einem späteren Tag ist unbekannt.
+        Until(ref v,q.First);v.F.Seeds[k]++;  // ↳ Bereitet die eine fehlende Tomate am Abholtag vor.
+        void Work(Result r){  // ↳ Führt Gartenschritte mit der echten Hofuhr aus.
+            Good(r);for(int i=0;i<2000&&v.Busy;i++)v.Advance(.05);  // ↳ Begrenzt die Wartezeit bei einem fehlerhaften Weg.
+            Check(!v.Busy,"Arbeit am Vertragsbeet blockiert");  // ↳ Erst nach vollständig ausgeführter Arbeit weiterprüfen.
+        }  // ↳ Ende der Auftragshilfe.
+        Work(v.Order("hoe",new(0,0)));Work(v.Order("sow",new(0,0),k));  // ↳ Erzeugt ein Beet mit realem Weg zum Haus.
+        var bed=v.F.Tiles.Single();bed.Age=bed.Definition.Days;  // ↳ Nur die Reife wird für die Uhrzeitprobe vorgegeben.
+        Supply(v,k,q.Units-1,1);var before=ValleyStore.Encode(v);  // ↳ Genau ein Stück fehlt im Haus.
+        var trip=v.TodayDealTrip();  // ↳ Berechnet eine persönliche Runde ab dem heutigen Standort.
+        Check(trip is {Needed:1,Tight:false,Minutes:>0}&&before.SequenceEqual(ValleyStore.Encode(v)),"Ernte und Heimweg ohne Buchung");  // ↳ Keine reservierte Ware und kein tatsächlicher Auftrag.
+        double start=v.F.Minutes;Good(v.Order("harvest",new(0,0)));  // ↳ Startet den zuvor nur vorgeschlagenen Weg.
+        Check(v.TodayDealTrip()==trip&&GardenRun.Begin(v) is {} plan&&plan.Minutes==trip!.Minutes&&plan.Stops.Single().Unloaded>0,"Zeit wie im vollständigen Arbeitsplan");  // ↳ Das Entladen gehört zum Vorschlag.
+        for(int i=0;i<2000&&v.InHand==0&&v.Busy;i++)v.Advance(.05);  // ↳ Hält unmittelbar nach der Ernte vor dem Rückweg an.
+        Check(v.InHand>0&&v.TodayDealTrip() is {Minutes:>0} returning&&returning.Minutes<trip!.Minutes,"Im Korb bleibt nur der Rückweg offen");  // ↳ Gepflückte Ware ist noch kein freier Hausbestand.
+        for(int i=0;i<2000&&v.Busy;i++)v.Advance(.05);  // ↳ Legt den verbleibenden Weg wirklich zurück.
+        Check(!v.Busy&&v.TodayDealTrip()==null&&Math.Abs(v.F.Minutes-start-trip!.Minutes!.Value)<.22,"Nach Ablieferung entfällt der Hinweis innerhalb der Zeittoleranz");  // ↳ Gleiche Toleranz wie bei einem Halt in der Gartenroute.
+        Good(v.Finish());Check(v.Deal is {Done:1}&&v.TodayDealTrip()==null,"Echte Abholung nach Rückkehr");  // ↳ Die Folgefrist hat noch keinen Zeitvergleich.
+        v=ValleyStore.Decode(before);Good(v.Order("walk",v.Home.Door));  // ↳ Ein anderer Auftrag lässt die Erntezeit offen.
+        Check(v.TodayDealTrip() is {Minutes:null,Tight:false,Reason.Length:>0},"Bei belegter Arbeit keine erfundene Dauer");  // ↳ Keine Zeitsperre aus einer Schätzung ableiten.
+        v=ValleyStore.Decode(before);v.F.Minutes=1439.95;  // ↳ Eine echte Zeitscheibe bleibt vor dem Tageswechsel.
+        Check(v.TodayDealTrip() is {Tight:true},"Offene Ernte kurz vor der Abholung");  // ↳ Die persönliche Runde reicht nicht mehr aus.
+        var extra=ValleyStore.Decode(ValleyStore.Encode(v));Supply(extra,k,1,1);  // ↳ Passende Ware ersetzt die letzte Ernte.
+        Check(extra.TodayDealTrip()==null,"Zusätzlicher Vorrat hebt die Zeitwarnung auf");  // ↳ Kein unnötiger Arbeitsweg bei ausreichender Hausware.
+        Good(v.Order("harvest",new(0,0)));v.Advance(.05);  // ↳ Die Warnung verhindert keinen Auftrag und erzwingt keine Vertragsstrafe.
+        Check(v.Deal is {Missed:1}&&v.TodayDealTrip()==null,"Tatsächlicher Ausfall am Abend und kein alter Zeithinweis in der Folgewoche");  // ↳ Die Abholung beurteilt den realen Bestand.
+    }  // ↳ Ende der Zeitprobe.
+
     static void MidnightPickup(){  // ↳ BP-066.06 prüft die tatsächliche Abholung bei einem laufenden Imbiss am Tageswechsel.
         const string k="tomato";  // ↳ Tomaten eignen sich für den Eigenverbrauch und den Liefervertrag.
         var v=Valley.Create(263);  // ↳ Verwendet einen eigenen Hof für die konkurrierenden Aufträge.
@@ -162,6 +193,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
 
     public static void Run(){  // ↳ Definiert die Aktion Run
         Expiry();  // ↳ Prüft die Haltbarkeit vor der nächsten Abholung.
+        HarvestTime();  // ↳ Prüft Hinweg, Arbeit und Rücktransport am Abholtag.
         MidnightPickup();  // ↳ Vergleicht den freien Bestand mit der tatsächlich ausgelieferten Güte am Tageswechsel.
         Remaining();  // ↳ Verfolgt offene Wochen vom Abschluss bis zum letzten Abholabend.
         Deadlines();  // ↳ Prüft die unverbindliche Vorschau vor den echten Zahlungen und Abholungen.
@@ -228,7 +260,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         }  // ↳ Ende von Zählschleife
         Check(v.Deal==null&&Booked(v,"Vertragsbonus",true)==again.Bonus&&Booked(v,"Lieferungen",true)==again.Price&&  // ↳ Prüft „Bonus nach vier Lieferungen“
             v.F.World.Memory[^1].Contains("erfüllt"),"Bonus nach vier Lieferungen");  // ↳ Sucht "erfüllt" in v.F.World.Memory[^1]
-        Console.WriteLine($"OK LIEFERVERTRAG · {again.Units} × Tomate je Woche für {Euro.Show(q.Price)} · Machbarkeit aus Lager und Beeten · Wasserbedarf am Stichtag trotz Morgenregen · zwei Reststücke vor Woche zwei verdorben · Fristen 0, −10, −20, 0 · erste Lücke Woche 2 · überholte Deckung ohne Buchung abgewiesen · Güte, Verderb und konkurrierende Reservierungen · Mitternacht mit Imbiss, Ersatz und Abbruch · "+  // ↳ Bestätigt die Fristenprobe und den Schutz des Eigenverbrauchs am Abholabend.
+        Console.WriteLine($"OK LIEFERVERTRAG · {again.Units} × Tomate je Woche für {Euro.Show(q.Price)} · Machbarkeit aus Lager und Beeten · Wasserbedarf am Stichtag trotz Morgenregen · zwei Reststücke vor Woche zwei verdorben · Ernte und Rückweg vor Mitternacht · Fristen 0, −10, −20, 0 · erste Lücke Woche 2 · überholte Deckung ohne Buchung abgewiesen · Güte, Verderb und konkurrierende Reservierungen · Mitternacht mit Imbiss, Ersatz und Abbruch · "+  // ↳ Bestätigt die Fristenprobe und den Schutz des Eigenverbrauchs am Abholabend.
             $"Abholung in niedrigster passender Güte · Strafe {Euro.Show(q.Penalty)} bei fehlender Lieferung · Bonus nach vier Lieferungen · "+  // ↳ Ergänzt die Argumente von Console.WriteLine
             "Speichern, Laden und fünf gefälschte Stände · Restplan nach Lieferung und Ausfall nur für Woche 3 und 4");  // ↳ Bestätigt die offenen Fristen auch nach dem Laden.
     }  // ↳ Ende von Run
