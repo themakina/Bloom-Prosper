@@ -66,6 +66,67 @@ public static class ShapeTests  // ↳ Definiert die Klasse ShapeTests
         Check(g.PrepareBeds([new(0,0),new(0,2),new(6,4)],PlotStyle.Marks).Ok&&g.Player.Jobs.Count==3,"Pinsel ohne Verbindung");  // ↳ Prüft „Pinsel ohne Verbindung“
         Console.WriteLine("OK FREIBEETE · Kreis, Dreieck und konkaves L, je ein Beet, Saat, zwei Erntewege am Kreis, Weg in der Aussparung, Umbau, Bauphase, Speichern, fremdes Land und Kreuzung");  // ↳ Gibt "OK FREIBEETE · Kreis, Dreieck… aus
     }  // ↳ Ende von FreeBeds
+    static void PourAcrossMidnight(Valley start,int id){  // ↳ Den zwölf Quadratmeter großen Mischkulturbereich unabhängig von der normalen Morgenrunde gießen.
+        static Valley Read(Valley v)=>FarmFixtures.CheckedReload(v,Check);  // ↳ Aufträge und Wasserstände müssen die Rückkehr aus dem Speicher unverändert überstehen.
+        static void Until(Valley v,Func<bool> done){  // ↳ Echte Wege und Kannenwechsel mit begrenzter Wartezeit ausführen.
+            for(int i=0;i<6000&&!done();i++)v.Advance(.05/Valley.ClockRate);  // ↳ Jede Spielminute in zwanzig Schritten prüfen.
+            Check(done(),"Gießarbeit unvollständig · "+v.Message);  // ↳ Eine steckengebliebene Kanne als Fehler melden.
+        }  // ↳ Ende des begrenzten Vorlaufs.
+        var night=Read(start);  // ↳ Die erste Kanne auf trockenem Boden vor dem Tageswechsel ausbringen.
+        Check(night.Order("water",night.By(id)!.At).Ok,"Auftrag für drei Kannen");  // ↳ Auf dem gesamten Bereich sind dreißig Liter nötig.
+        Until(night,()=>night.S.Water.Total>0);  // ↳ Unmittelbar nach der ersten Gabe unterbrechen.
+        night=Read(night);  // ↳ Den noch unveränderten Stand des Vortags prüfen.
+        Check(night.S.Water.Total==12&&night.F.Find(id)!.Soil.ExactMoisture==40&&night.Player.Jobs[^1].PourLeft==18,"Gießrest vor der Nacht");  // ↳ Die erste Kanne deckt vierzig Prozent Bodenfeuchte.
+        night.F.Minutes=1439.95;night.Advance(.05/Valley.ClockRate);  // ↳ Der letzte Zeitschritt des Tages läuft mit offenem Folgeweg.
+        var morning=Read(night);  // ↳ Nach dem tatsächlichen Nachtverbrauch muss sich der Hof speichern und laden lassen.
+        var water=morning.S.Water;  // ↳ Die Auffüllung des Brunnens gehört zum neuen Tag.
+        decimal supply=water.Well+water.Can;  // ↳ Aus dem Brunnen entnommenes Restwasser bleibt in der Kanne.
+        var bed=morning.F.Find(id)!;  // ↳ Bodenfeuchte am Morgen als Ausgangspunkt für die beiden Folgegaben verwenden.
+        decimal goal=Irrigation.After(bed,18);  // ↳ Allein die verbliebenen achtzehn Liter stehen noch zur Verfügung.
+        Check(morning.F.Day==start.F.Day+1&&goal<100&&morning.Player.Jobs[^1] is {PourLeft:18} rest&&rest.PourGoal==goal,"Trockener Morgen ohne altes Füllziel");  // ↳ Die Nacht hat dem Beet Feuchte entzogen.
+        Until(morning,()=>!morning.Busy);Until(night,()=>!night.Busy);  // ↳ Beide Fortsetzungen mit denselben Zeitschritten ausführen.
+        Check(water.Daily==18&&water.Total==30&&water.Well+water.Can==supply-18&&bed.Soil.ExactMoisture==goal,"Wasserbilanz nach der Nacht");  // ↳ Kein Wasser nachbuchen und keinen nächtlichen Verlust kostenlos ausgleichen.
+        Check(ValleyStore.Encode(night).SequenceEqual(ValleyStore.Encode(morning)),"Identische Fortsetzung der Gießfolge");  // ↳ Der Kontrolllauf ohne Laden muss denselben Hof ergeben.
+
+        var shift=Read(start);shift.F.Money=100;  // ↳ Tomke beginnt eine bezahlte Arbeitsschicht ohne automatische Beeteinteilung.
+        Check(shift.Engage("tomke",Contract.Aushilfe).Ok&&shift.SetDuties("tomke",0,false).Ok&&shift.BookShift("tomke",shift.F.Day,300,240).Ok,"Gießschicht");  // ↳ Für die Übergabe muss Tomke verfügbar sein.
+        Until(shift,()=>shift.Crew.Single().OnDuty);  // ↳ Dienstbeginn samt Lohnbuchung abwarten.
+        foreach(decimal litres in new[]{11m,12m,12.01m}){  // ↳ Eine exakte Kanne und die benachbarten Mengen unterscheiden.
+            var v=Read(shift);  // ↳ Jeder Versuch beginnt mit demselben freien Beet.
+            Check(v.ConfirmPour(v.ConsultBed(id,litres)!).Ok,"Dosierte Gabe aus dem Pflanzenrat");  // ↳ Auch die größere Menge ist für die Hofperson zulässig.
+            var original=ValleyStore.Encode(v);  // ↳ Eine abgewiesene Übergabe darf am eigenen Auftrag nichts ändern.
+            if(litres>v.S.Water.LitresPerCan){  // ↳ Für die zweite Kanne bleibt die Hofperson zuständig.
+                Check(!v.HandOver("tomke").Ok&&original.SequenceEqual(ValleyStore.Encode(v)),"Keine unvollständige Übergabe");  // ↳ Weder Menge noch Füllweg verlieren.
+                Until(v,()=>v.S.Water.Total>0);  // ↳ Auch den Rest von einem Hundertstelliter nicht doppelt vergeben.
+                original=ValleyStore.Encode(v);  // ↳ Den teilweise ausgeführten Auftrag separat sichern.
+                Check(v.Player.Jobs[^1].PourLeft==.01m&&!v.HandOver("tomke").Ok&&original.SequenceEqual(ValleyStore.Encode(v)),"Angefangene Kanne bleibt bei dir");  // ↳ Der bereits ausgeführte erste Teil bindet auch die Restgabe.
+                v=Read(v);Until(v,()=>!v.Busy);  // ↳ Den letzten Hundertstelliter im eigenen Auftrag ausbringen.
+            }else{  // ↳ Die vollständige Einmalgabe darf den Besitzer wechseln.
+                Check(v.HandOver("tomke").Ok&&v.CanHolder?.Key=="tomke"&&!v.Busy,"Kanne an Tomke");  // ↳ Ausschließlich Tomke darf den Auftrag ausführen.
+                var wrong=Read(v);var queue=wrong.Employee("tomke")!.Body.Jobs;  // ↳ Eine veränderte Kopie darf den echten Auftrag nicht beeinflussen.
+                queue[^1]=queue[^1] with{DoseLitres=12.01m};  // ↳ Die größere Menge wäre auf der Fläche möglich, passt aber nicht in eine Personalkanne.
+                Check(!wrong.ValidStaff(),"Mehrere Kannen im Personalstand");  // ↳ Auch im gespeicherten Personalplan gilt die Kapazitätsgrenze.
+                v=Read(v);Until(v,()=>v.CanHolder==null);  // ↳ Den Auftrag nach dem Laden ausführen und die Kanne wieder freigeben.
+            }  // ↳ Ende der Übergabeprobe.
+            Check(v.S.Water.Total==litres&&v.S.Water.Well+v.S.Water.Can==shift.S.Water.Well-v.S.Water.Daily,"Genau eine dosierte Gabe");  // ↳ Sowohl Verbrauch als auch Vorrat aus der tatsächlichen Wassermenge berechnen.
+            Read(v);  // ↳ Auch den abgeschlossenen Auftrag auf Ladbarkeit prüfen.
+        }  // ↳ Ende der drei Dosierungen.
+        var large=Valley.Create(263);large.F.Seeds["radish"]=8;  // ↳ Auf 32 m² erhöht eine Kanne die Feuchte nur um fünfzehn Prozentpunkte.
+        Check(large.PrepareBeds([new(0,0),new(8,0),new(8,4),new(0,4)],PlotStyle.Polygon).Ok,"Großes Beet");  // ↳ Einen zusammenhängenden Bereich auf der freien Wiese anlegen.
+        Until(large,()=>!large.Busy);  // ↳ Erst auf der fertigen Fläche säen.
+        var plot=large.S.Sites.Single(x=>x.Kind=="bed");  // ↳ Die tatsächliche Beetnummer für den Pflanzenrat verwenden.
+        Check(large.Order("sow",plot.At,"radish").Ok,"Großes Beet aussäen");  // ↳ Dieselbe Kultur wie im geteilten Beet säen.
+        Until(large,()=>!large.Busy);  // ↳ Die Wurzelzone ist vor dem ersten Guss trocken.
+        Check(large.ConfirmPour(large.ConsultBed(plot.Id,12.01m)!).Ok,"Kleinster Kannenrest");  // ↳ Ein Hundertstelliter erfordert einen zweiten Weg.
+        Until(large,()=>large.S.Water.Total>0);  // ↳ Erst nach der ersten Kanne den Tag beenden.
+        large.F.Minutes=1439.95;large.Advance(.05/Valley.ClockRate);  // ↳ Der nächtliche Verbrauch trocknet das Beet vollständig aus.
+        large=Read(large);  // ↳ Der winzige Rest erhöht die messbare Feuchte der großen Fläche noch nicht.
+        Check(large.Player.Jobs[^1] is {PourLeft:.01m,PourGoal:0},"Rest unterhalb der Feuchteauflösung");  // ↳ Trotz offenem Auftrag ist null das einzige fachlich passende Ziel.
+        Until(large,()=>!large.Busy);  // ↳ Die Hofperson beendet den Auftrag mit einem zweiten Kannenweg.
+        Check(large.S.Water.Daily==.01m&&large.S.Water.Total==12.01m&&large.F.Find(plot.Id)!.Soil.ExactMoisture==0,"Kein Feuchtegewinn durch Aufrunden");  // ↳ Wasser verbrauchen, den Bodenwert aber nicht künstlich anheben.
+        Console.WriteLine($"OK GIESSREST · 12 m², vor Mitternacht 12 l, danach 18 l, Boden {goal} %, identisch mit und ohne Laden, Tomke übernimmt 11 und 12 l, 12,01 l und Rest bleiben bei dir");  // ↳ Die gemessene Endfeuchte neben den übergebenen Mengen ausgeben.
+    }  // ↳ Ende der Gießprobe.
+
     static void MixedPlanting(){  // ↳ Definiert die Aktion MixedPlanting
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         void Do(Bloom.Result r){  // ↳ Definiert die lokale Funktion Do
@@ -86,6 +147,7 @@ public static class ShapeTests  // ↳ Definiert die Klasse ShapeTests
         v=ValleyStore.Decode(ValleyStore.Encode(v));  // ↳ Setzt v auf ValleyStore.Decode(ValleyStore.Encode(v))
         var t=v.F.Find(left.Id)!;  // ↳ Initialisiert t mit v.F.Find(left.Id)!
         Check(v.By(left.Id)?.Raised==false&&v.By(right.Id)?.Raised==false&&v.F.Find(right.Id)?.Crop=="chive","Rahmen und Kulturen");  // ↳ Prüft „Rahmen und Kulturen“
+        PourAcrossMidnight(v,left.Id);  // ↳ Diesen Bereich vor der normalen Morgenrunde auch mit Tageswechsel und Übergabe prüfen.
         var morning=v.PlanMorning(new(CareWater.Auffüllen),[left.Id]);  // ↳ Initialisiert morning mit v.PlanMorning(new(CareWater.Auffüllen),…
         Check(morning.Block==""&&morning.Water==30&&morning.Refill==3,"Drei Kannen in Morgenrunde "+morning.Block);  // ↳ Prüft morning.Block==""&&morning.Water…
         Check(v.StartMorning(morning).Ok,"Runde starten");  // ↳ Prüft „Runde starten“

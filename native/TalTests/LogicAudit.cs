@@ -24,7 +24,7 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         public int Variant;  // ↳ Legt Variant vom Typ int an
         public string Last = "";  // ↳ Initialisiert Last mit ""
         // Own tally of the integrity rules (BP-115.03), independent of the bounded histories of the game.
-        public (int Signed, (string, string, int, int, decimal, decimal, decimal) Terms, int Settled)? Deal;  // ↳ Legt Deal vom Typ (int Signed, (string, string, int, int,… an
+        public (int Signed, (string, string, int, int, decimal, decimal, decimal, DealCycle, DealRate?) Terms, int Settled)? Deal;  // ↳ Hält auch Terminfolge und Preisbeleg bis zum Ende der Zusage fest.
         public readonly HashSet<(int, int, string, string, int, string?, decimal)> RuleSeen = [];  // ↳ Initialisiert RuleSeen mit []
         public readonly Dictionary<(int Day, string Rule), (int Count, decimal Spent)> RuleDay = [];  // ↳ Initialisiert RuleDay mit []
         public readonly Dictionary<(int Day, string Rule), (int Daily, int Budget)> RuleLimit = [];  // ↳ Initialisiert RuleLimit mit []
@@ -386,7 +386,8 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
             case 0:  // ↳ Behandelt den Wert 0
             {  // ↳ Beginn von Fallunterscheidung für run.R.Next(6)
                 string k = Pick(run, Crops);  // ↳ Initialisiert k mit Pick(run, Crops)
-                var terms = Quote(run, "Vertragsangebot", () => v.DealQuote(k));  // ↳ Initialisiert terms mit Quote(run, "Vertragsangebot", () => v…
+                var cycle = (run.Done % 4) switch { 0 => new DealCycle(1,7), 1 => new DealCycle(4,1), 2 => new DealCycle(3,2), _ => DealCycle.Standard };  // ↳ Variiert die Terminfolge ohne weiteren Zufallszug.
+                var terms = Quote(run, "Vertragsangebot", () => v.DealQuote(k,cycle));  // ↳ Prüft den gewählten Entwurf ohne Nebenwirkung.
                 // Terms may go stale before signing. Signing has to check them again and refuse without side effects.
                 if (run.R.Next(4) == 0) { run.Last = "Zeit vor Vertrag"; v.Advance(run.R.Next(60, 1500)); }  // ↳ Führt den Zweig aus, wenn run.R.Next(4) == 0
                 Try(run, "Liefervertrag", () => v.SignDeal(terms));  // ↳ Ruft Try auf
@@ -525,6 +526,8 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
     {  // ↳ Beginn der unabhängigen Zählung.
         var v = run.V;  // ↳ Liest den aktuellen Hof einschließlich der zuletzt geladenen Aufträge.
         if (v.S.Staff is not { } book) return;  // ↳ Ohne Personal gibt es keine konkurrierende Personalbelegung.
+        int compost = book.Crew.SelectMany(w => w.Body.Jobs).Concat(v.Player.Jobs).Count(j => j.Tool == "feed");  // ↳ Aufträge von allen Beeten unabhängig von der Vergabe zusammenzählen.
+        if (compost > v.F.Items["compost"]) run.Note("P0 Kompost doppelt verplant", $"{compost} Aufträge bei {v.F.Items["compost"]} Säcken");  // ↳ Gleich nach jedem Schritt prüfen, bevor jemand einen Sack verbraucht.
         var holders = new Dictionary<(int Site, string Work), string>();  // ↳ Pro Beet oder Baum gilt eine Sperre, im Stall je Tätigkeit.
         var staff = new HashSet<string>();  // ↳ Zählt jede beschäftigte Person nur einmal.
         int hand = v.F.Up["bag"] == 0 ? Valley.HandLimit : Valley.BasketLimit;  // ↳ Ohne Karre zählt nur der eigene Korb oder die Hand.
@@ -734,6 +737,87 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         return run.Findings;  // ↳ Die vorhandene Logikprüfung wertet alle Abweichungen aus.
     }  // ↳ Ende der planmäßigen Schicht.
 
+    static List<string> TransferCases(byte[] initial)  // ↳ Eine zusammenhängende Gießfolge und einen getrennten Materialauftrag übergeben.
+    {  // ↳ Kurz vor dem regulären Dienstende reicht die Zeit nur noch für das erste Beet.
+        var notes = new List<string>();  // ↳ Jeder Zeitfall beginnt mit demselben Dienstplan.
+        foreach (int remaining in new[] { 13, 30 })  // ↳ Die späte Ablehnung mit der rechtzeitigen Teilübergabe vergleichen.
+        {  // ↳ Enno kann gießen, hat aber noch nicht die Stufe für Kompost.
+            var v = ValleyStore.Decode(initial);  // ↳ Aus der Belegungsprobe sind zwei trockene Beete vorhanden.
+            var w = v.Employee("enno")!;  // ↳ Enno ist bereits im Dienst.
+            var third = v.F.Tiles[2];  // ↳ Das dritte Beet bekommt ausschließlich Kompost.
+            third.Age = third.Ripening = 0;  // ↳ Die Erbse ist in diesem Versuch noch nicht erntereif.
+            v.F.Items["compost"] = 1;  // ↳ Ein einziger Sack steht für den Hof bereit.
+            v.Advance((w.Until - remaining - v.F.Minutes) / Valley.ClockRate);  // ↳ Die Restzeit ohne Änderung am Dienstplan erreichen.
+            var trial = FarmFixtures.Reload(v);  // ↳ Den Zeitbedarf unabhängig von der Übergabe durch Einzelaufträge belegen.
+            if (!trial.AssignStaff("enno", "water", v.F.Tiles[0].Id).Ok || trial.AssignStaff("enno", "water", v.F.Tiles[1].Id).Ok != (remaining == 30))  // ↳ Das erste Beet passt immer, das zweite nur früh genug.
+                throw new InvalidOperationException("Gießübergabe · Zeitgrenze nicht erreicht");  // ↳ Die Gegenprobe darf nicht bereits am ersten Beet scheitern.
+            if (!v.Area("water", new(1, 1), new(2, 1)).Ok || !v.Order("feed", v.By(third.Id)!.At).Ok || v.Player.Jobs.Count != 3)  // ↳ Je eine Randzelle der beiden Nachbarbeete wählen und einen Sack vormerken.
+                throw new InvalidOperationException("Gießübergabe · Auftragskette fehlt");  // ↳ Die gemischte Folge ist Voraussetzung.
+            var jobs = v.Player.Jobs.ToArray();  // ↳ Wasserziel, Reihenfolge und Materialauftrag als Original sichern.
+            if (remaining == 13)  // ↳ Eine unvollständige Gießfolge darf auch beim zweiten Versuch nichts verändern.
+            {  // ↳ Neben dem gespeicherten Arbeitsbeginn auch die laufende Revision prüfen.
+                var before = ValleyStore.Encode(v); int revision = v.Revision;  // ↳ Der Stand enthält unter anderem Wasser, Lohn und Kompost.
+                for (int attempt = 1; attempt <= 2; attempt++)  // ↳ Denselben Übergabebefehl zweimal aufrufen.
+                    if (v.HandOver("enno").Ok || !v.Player.Jobs.SequenceEqual(jobs) || w.Body.Jobs.Count != 0 || v.CanHolder != null ||  // ↳ Alle drei Aufträge müssen bei der Hofperson verbleiben.
+                        v.F.Items["compost"] != 1 || v.Revision != revision || !ValleyStore.Encode(v).SequenceEqual(before))  // ↳ Auch keine unsichtbare Änderung durch die erste vorläufige Zusage.
+                        notes.Add($"P0 Abgelehnte Übergabe verändert den Hof · Versuch {attempt}");  // ↳ Die Wiederholung getrennt ausweisen.
+            }  // ↳ Ende der Ablehnung.
+            else if (!v.HandOver("enno").Ok || !w.Body.Jobs.SequenceEqual(jobs.Take(2)) || v.CanHolder != w ||  // ↳ Die ganze Gießfolge wechselt in eine Hand.
+                !v.Player.Jobs.SequenceEqual(jobs.Skip(2)) || v.F.Items["compost"] != 1) notes.Add("P0 Teilübergabe verliert Materialauftrag");  // ↳ Den nicht übertragbaren Sack noch nicht verbrauchen.
+            v = FarmFixtures.Reload(v); v.Advance(45 / Valley.ClockRate);  // ↳ Die jeweils verbliebene Arbeit nach dem Laden ausführen.
+            if (v.Busy || v.F.Items["compost"] != 0 || !v.F.Find(third.Id)!.Feed || !v.F.Tiles.Take(2).All(t => v.Game.Wet(t)) ||  // ↳ Zwei nasse Beete und genau ein Sack am dritten Beet.
+                v.StaffTotals.Tasks != (remaining == 13 ? 0 : 2)) notes.Add($"P0 Arbeitskette nach Übergabe unvollständig · {remaining} Minuten");  // ↳ Die Zuständigkeit nach dem Laden nicht wechseln.
+        }  // ↳ Ende des Zeitvergleichs.
+        if (notes.Count == 0) Console.WriteLine("OK GIESSÜBERGABE · zwei Randzellen, gemischter Auftrag, zweimal folgenlos abgelehnt, rechtzeitig beide Gießaufträge übertragen, ein Sack am dritten Beet");  // ↳ Beide Zeitfälle getrennt vom Materialkonflikt belegen.
+        return notes;  // ↳ Den gemeinsamen Prüflauf über das Ergebnis entscheiden lassen.
+    }  // ↳ Ende der Übergabeprobe.
+
+    static List<string> CompostCases(byte[] initial)  // ↳ Kompost zwischen manueller Teilfläche und Personal aufteilen.
+    {  // ↳ Zwei Aufträge auf getrennten Beeten brauchen zwei Säcke.
+        var run = new Trial(263, 0) { Day = 1, Last = "Teilfläche", V = ValleyStore.Decode(initial) };  // ↳ Die beiden Kräfte haben noch keine Aufträge.
+        var v = run.V;  // ↳ Tomke übernimmt das zweite Beet, die Hofperson das erste.
+        var a = v.F.Tiles[0]; var b = v.F.Tiles[1];  // ↳ Die beiden Nachbarflächen getrennt beobachten.
+        b.Weed = true; v.F.Items["compost"] = 2;  // ↳ Neben dem Düngen könnte eine zweite Kraft jäten.
+        var third = v.F.Tiles[2];  // ↳ Ein freies Kontrollbeet trennt den Materialmangel von einer belegten Fläche.
+        third.Age = third.Ripening = 0;  // ↳ Vor der Reife wäre dort Düngen möglich.
+        int weed = 1 << Array.IndexOf(Valley.StaffTools, "weed");  // ↳ Nur diese Aufgabe automatisch wählen lassen.
+        if (!v.SetDuties("enno", weed, true).Ok || !v.AssignStaff("tomke", "feed", b.Id).Ok ||  // ↳ Tomke reserviert einen Sack am zweiten Ziel.
+            !v.Area("feed", new(1, 1), new(2, 1)).Ok || v.Player.Jobs is not [{Tool:"feed"} own] || own.Id != a.Id)  // ↳ Die überlappende Auswahl darf nur das freie Beet aufnehmen.
+            throw new InvalidOperationException("Teilfläche · Kompostaufträge nicht getrennt");  // ↳ Die echte Teilannahme ist Voraussetzung.
+        Reservations(run);  // ↳ Zwei Säcke für zwei Beteiligte sind zulässig.
+        var before = ValleyStore.Encode(v);  // ↳ Beide Ziele und der gemeinsame Vorrat müssen sich speichern lassen.
+        if (v.Area("feed", new(2, 1), new(1, 1)).Ok || !before.SequenceEqual(ValleyStore.Encode(v))) run.Note("P0 Teilfläche doppelt geplant", "Umgekehrte Auswahl");  // ↳ Beim zweiten Ziehen bleibt alles belegt.
+        if (v.Order("feed", v.By(third.Id)!.At).Ok || v.QuoteStaff("tomke", "feed", third.Id).Code != "compost" || !before.SequenceEqual(ValleyStore.Encode(v)))  // ↳ Keiner darf einen dritten Sack auf dem freien Beet einsetzen.
+            run.Note("P0 Kompost doppelt zugesagt", "Freies Kontrollbeet");  // ↳ Eine Ablehnung wegen belegter Fläche reicht hier nicht.
+        var damaged = new Trial(263, 0) { V = ValleyStore.Decode(before) };  // ↳ Für die Gegenprobe ausschließlich die Kopie ändern.
+        damaged.V.F.Items["compost"] = 1;  // ↳ Bei einzeln gültigen Aufträgen fehlt in Summe genau ein Sack.
+        Reservations(damaged);  // ↳ Der laufende Prüfer muss den Konflikt vor einer Speicherung erkennen.
+        if (!damaged.Findings.Any(f => f.StartsWith("P0 Kompost doppelt verplant ·"))) run.Note("P0 Materialprüfung übersieht Fehler", "Kompost");  // ↳ Nicht auf eine andere Warnung verlassen.
+        foreach (bool loading in new[] { false, true })  // ↳ Schreib- und Leseregel jeweils mit einer frischen Kopie prüfen.
+        {  // ↳ Kein fremdes Speicherformat bauen.
+            var copy = ValleyStore.Decode(before); copy.F.Items["compost"] = 1;  // ↳ Nur die Menge ändern.
+            try  // ↳ Die erwartete Ablehnung muss den Materialgrund nennen.
+            {  // ↳ Zum Lesen direkt die gemeinsame Prüfung der entpackten Daten ansteuern.
+                if (loading) SnapshotRules.Validate(copy.S, loading: true); else ValleyStore.Encode(copy);  // ↳ Der echte Schreiber und der Leser prüfen dieselbe Reservierung.
+                run.Note("P0 Kompostüberbuchung akzeptiert", loading ? "Laden" : "Speichern");  // ↳ Den fehlerhaften Pfad melden.
+            }  // ↳ Ende des angegriffenen Stands.
+            catch (InvalidDataException e) when (e.Message.Contains("Kompostvormerkung")) { }  // ↳ Nur der konkrete Schutz zählt.
+        }  // ↳ Ende der Gegenproben.
+        run.V = v = ValleyStore.Decode(before);  // ↳ Die echte Arbeit am unveränderten Stand fortsetzen.
+        void NextChoice() => v.Advance((5.1 - v.F.Minutes % 5) / Valley.ClockRate);  // ↳ Die nächste automatische Auswahl erreichen.
+        NextChoice();  // ↳ Beide Teilflächen sind noch in Arbeit.
+        if (v.Employee("enno")!.Body.Jobs.Count != 0 || v.F.Items["compost"] + (v.F.Find(a.Id)!.Feed ? 1 : 0) != 2) run.Note("P0 Personal greift auf belegte Teilfläche zu", "Vor Freigabe");  // ↳ Nur der eigene Auftrag darf schon einen Sack verbraucht haben.
+        if (!v.StopStaff("tomke").Ok) throw new InvalidOperationException("Teilfläche · Abbruch fehlt");  // ↳ Den zweiten Sack und das zweite Ziel gemeinsam freigeben.
+        if (!v.QuoteStaff("tomke", "feed", third.Id).Ok) run.Note("P0 Sack bleibt nach Abbruch belegt", "Freies Kontrollbeet");  // ↳ Nach dem Abbruch ist der letzte Sack sofort wieder verfügbar.
+        NextChoice(); Reservations(run);  // ↳ Jetzt kann Enno genau dieses Beet wählen.
+        if (v.StaffHolder("weed", b.Id)?.Key != "enno" || v.Order("feed", v.By(b.Id)!.At).Ok) run.Note("P0 Neuvergabe missachtet Teilfläche", "Enno statt Tomke");  // ↳ Derselbe Platz ist wieder gebunden.
+        v.Advance(45 / Valley.ClockRate);  // ↳ Beide verbliebenen Arbeiten abschließen.
+        if (!v.F.Find(a.Id)!.Feed || v.F.Find(b.Id)!.Feed || v.F.Find(b.Id)!.Weed || v.F.Items["compost"] != 1)  // ↳ Nur der eigene Auftrag verbraucht Kompost, Enno jätet das zweite Beet.
+            run.Note("P0 Teilfläche falsch abgerechnet", "Abbruch verbraucht Kompost");  // ↳ Der zweite Sack darf nicht verschwinden.
+        if (run.Findings.Count == 0) Console.WriteLine("OK TEILFLÄCHE · zwei Säcke geteilt, Wiederholung, Überbelegung im laufenden Hof und in beiden Speicherprüfungen erkannt, Abbruch und automatische Neuvergabe");  // ↳ Eigener Marker für das Material.
+        return run.Findings;  // ↳ Das Prüfergebnis zusammentragen.
+    }  // ↳ Ende der Materialprobe.
+
     static List<string> ReservationCases()  // ↳ Prüft konkurrierende Aufträge mit echten Befehlen und gezielt beschädigten Kopien.
     {  // ↳ Beginn der Gegenprobe.
         var run = new Trial(263, 0) { Day = 1, Last = "Vergabe" };  // ↳ Verwendet einen eigenen Hof für zwei Aushilfen.
@@ -773,6 +857,8 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         var start = v;  // ↳ Bewahrt den Hof vor der ersten Reservierung für die bisherigen Gegenproben auf.
         var initial = ValleyStore.Encode(start);  // ↳ Dienstbeginn vor der ersten Vergabe sichern.
         run.V = v = ValleyStore.Decode(initial);  // ↳ Ändert die Zuständigkeit nur auf einer Kopie.
+        run.Findings.AddRange(TransferCases(initial));  // ↳ Die Übergabe vor und nach der Grenze für den ganzen Gießweg prüfen.
+        run.Findings.AddRange(CompostCases(initial));  // ↳ Verteilte Flächen und gemeinsamen Materialbestand prüfen.
         run.Findings.AddRange(PlannedReturn());  // ↳ Das planmäßige Schichtende separat vom Heimschicken testen.
         run.Findings.AddRange(ReturnCases(initial));  // ↳ Zwei getrennte Abläufe starten mit denselben drei Beeten und zwei bezahlten Schichten.
         int watering = 1 << Array.IndexOf(Valley.StaffTools, "water");  // ↳ Beschränkt die automatische Auswahl auf die beiden trockenen Beete.
@@ -853,14 +939,14 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
         Reservations(run);  // ↳ Zählt alle wirksamen Belegungen nach diesem Schritt.
         if (v.S.Deal is { } d)  // ↳ Führt den Zweig aus, wenn v.S.Deal is { } d
         {  // ↳ Beginn von Bedingung v.S.Deal is { } d
-            var terms = (d.Buyer, d.K, d.Units, d.Grade, d.Price, d.Penalty, d.Bonus);  // ↳ Initialisiert terms mit (d.Buyer, d.K, d.Units, d.Grade, d.Price,…
+            var terms = (d.Buyer, d.K, d.Units, d.Grade, d.Price, d.Penalty, d.Bonus, d.Schedule, d.Rate);  // ↳ Vergleicht Laufzeit und Preisgrundlage über alle Prüfungsschritte hinweg.
             int settled = d.Done + d.Missed;  // ↳ Initialisiert settled mit d.Done + d.Missed
             if (run.Deal is { } seen && seen.Signed == d.Signed)  // ↳ Führt den Zweig aus, wenn run.Deal is { } seen && seen.Signed == d…
             {  // ↳ Beginn von Bedingung run.Deal is { } seen && seen…
                 if (seen.Terms != terms) run.Note("P0 Vertragsbedingungen verändert", $"{seen.Terms} → {terms}");  // ↳ Ruft run.Note auf, falls seen.Terms != terms
                 if (settled < seen.Settled) run.Note("P0 Vertragslieferung zurückgesetzt", $"{seen.Settled} → {settled}");  // ↳ Ruft run.Note auf, falls settled < seen.Settled
             }  // ↳ Ende von Bedingung run.Deal is { } seen && seen…
-            if (d.Next != d.Signed + Valley.DealLead + settled * Valley.DealEvery)  // ↳ Ruft run.Note auf, falls d.Next != d.Signed + Valley.DealLead +…
+            if (!d.Schedule.Valid || settled >= d.Schedule.Count || d.Next != d.Signed + Valley.DealLead + settled * d.Schedule.Every)  // ↳ Bei laufender Zusage muss der nächste Termin aus der vereinbarten Folge hervorgehen.
                 run.Note("P0 Liefertermin nicht genau einmal abgerechnet", $"Termin Tag {d.Next} nach {settled} Abrechnungen seit Tag {d.Signed}");  // ↳ Ruft run.Note auf
             run.Deal = (d.Signed, terms, settled);  // ↳ Setzt run.Deal auf (d.Signed, terms, settled)
         }  // ↳ Ende von Bedingung v.S.Deal is { } d
@@ -1560,6 +1646,7 @@ static class LogicAudit  // ↳ Definiert die Klasse LogicAudit
             string twice = Raw(Play(seed, 500, variant).V);  // ↳ Initialisiert twice mit Raw(Play(seed, 500, variant).V)
             if (before != twice && Diff(before, twice) is var replay && replay != "gleich") findings.Add($"P1 Gleicher Startwert, anderer Verlauf · Variante {variant} · {replay}");  // ↳ Ergänzt $"P1 Gleicher Startwert, anderer… in findings, falls before != twice && Diff(before, twice)…
         }  // ↳ Ende von Check
+        VillageTests.VisitFrames();  // ↳ Verlangt identische Ruhezeiten und Wege schon während des Besuchs und nach dem Laden.
         var pace = Pace(41, 600, 300);  // ↳ Initialisiert pace mit Pace(41, 600, 300)
         findings.AddRange(pace);  // ↳ Ruft findings.AddRange mit pace auf
         findings.AddRange(Cases());  // ↳ Ruft findings.AddRange mit Cases() auf

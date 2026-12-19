@@ -200,31 +200,27 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     ActionBrief? SowBrief(){  // ↳ Definiert SowBrief mit Rückgabetyp ActionBrief?
         if(!Valley.Content.Crop(App.Crop)||!Planting.Valid(App.Density))return null;  // ↳ Liefert null, falls !Valley.Content.Crop(App.Crop…
         var crop=Valley.Content.Goods[App.Crop];  // ↳ Initialisiert crop mit Valley.Content.Goods[App.Crop]
-        int open=0,ripe=0;  // ↳ Legt open, ripe vom Typ int an
-        foreach(var t in F.Tiles){  // ↳ Verarbeitet jedes t aus F.Tiles
-            if(t.Crop==""&&!Queued(t.Id,"sow"))open++;  // ↳ Erhöht open um eins, falls t.Crop==""&&!Queued(t.Id,"sow")
-            else if(t.Ready)ripe++;  // ↳ Sonst gilt die Bedingung t.Ready
-        }  // ↳ Ende von Schleife über F.Tiles
-        int each=Planting.For(crop,App.Density).Portions;  // ↳ Initialisiert each mit Planting.For(crop,App.Density).Portions
-        var d=V.PlanSeed(App.Crop,App.Density,Math.Clamp(open,1,Valley.SeedPlanBeds));  // ↳ Initialisiert d mit V.PlanSeed(App.Crop,App.Density,Math.Clamp…
-        int fits=Math.Min(open,Math.Max(0,d.Free)/each);  // ↳ Initialisiert fits mit den kleineren Wert aus (open,Math.Max(0,d.Free)/each)
-        string? way=null;  // ↳ Initialisiert way mit null
-        if(open==0)way="Mit „Beete“ ein Beet anlegen"+(ripe>0?" oder ein reifes Beet ernten.":".");  // ↳ Setzt way auf "Mit „Beete“ ein Beet anlegen"+(ripe>0?"…, falls open==0
-        else if(fits<open){  // ↳ Sonst gilt die Bedingung fits<open
-            // Der Preis gilt für alles, was danach im Wagen liegt, auch schon Eingepacktes.
-            int buy=d.Missing-d.Uncovered;  // ↳ Initialisiert buy mit d.Missing-d.Uncovered
-            way=App.Crop=="radish"&&!F.DailySeed&&d.Missing<=2?"Im „Handel“ heute 2 Radieschensamen gratis abholen.":  // ↳ Setzt way auf je nach App.Crop=="radish"&&!F… entweder "Im „Handel“… oder d.Missing==0?d…
-                d.Missing==0?d.Ordered>0?"Die bezahlte Saat abholen. Erst am Hof ist sie nutzbar.":"Die Saat im Wagen am Fachmarkt bezahlen.":  // ↳ Verknüpft die Teilausdrücke mit ==
+        var d=V.PlanOpenSeed(App.Crop,App.Density);  // ↳ Rechnet alle freien Bereiche einschließlich Teilflächen und Aufträgen des Personals.
+        int open=d.OpenBeds, fits=d.Fits;  // ↳ Zählt nur lückenlos in Bereichsfolge gedeckte Flächen.
+        bool smaller=open>0&&fits==0&&d.Free>=d.Minimum;  // ↳ Eine kleinere Fläche bleibt von Hand wählbar.
+        string? way=null;  // ↳ Nennt nur einen tatsächlich passenden nächsten Schritt.
+        if(open==0)way="Mit „Beete“ ein Beet anlegen"+(F.Tiles.Any(t=>t.Ready)?" oder ein reifes Beet ernten.":".");  // ↳ Eine belegte Fläche erzeugt keinen Einkaufsvorschlag.
+        else if(fits<open){  // ↳ Trennt den freien Bestand vom fehlenden Einkauf.
+            int buy=d.Missing-d.Uncovered;  // ↳ Zählt nur zusätzlich erhältliche Portionen.
+            way=d.Missing==0?d.Ordered>0?"Die bezahlte Saat abholen. Erst am Hof ist sie nutzbar.":  // ↳ Offene Fracht muss zuerst zum Hof.
+                d.Basket>0?"Die Saat im Wagen am Fachmarkt bezahlen.":"Vorbestellte Saat im Lieferplan prüfen.":  // ↳ Vorbestellte Saat ist noch nicht bezahlt.
+                App.Crop=="radish"&&!F.DailySeed&&d.Missing<=2?"Im „Handel“ heute 2 Radieschensamen gratis abholen.":  // ↳ Bei vollständiger Deckung ist keine weitere Saat nötig.
                 buy>0?$"„Handel“ → Fachmarkt: {Many(d.Basket+buy,"Portion","Portionen")} für {Euro.Show(d.Price)}"+  // ↳ Verknüpft die Teilausdrücke mit >
                     (F.Money<d.Price?$" · es fehlen {Euro.Show(d.Price-F.Money)}":d.Uncovered>0?$" · {d.Uncovered} nicht im Regal":"")+".":  // ↳ Vervollständigt die Zuweisung an way
                 "Diese Saat ist im Fachmarkt ausverkauft. Eine andere Kultur wählen.";  // ↳ Vervollständigt die Zuweisung an way
         }  // ↳ Ende von Bedingung fits<open
         return new(  // ↳ Liefert eine neue Instanz mit ( For:open==0?"Freie Beete · keins…
             For:open==0?"Freie Beete · keins frei":$"Freie Beete · {open} frei",  // ↳ Übergibt open==0?"Freie Beete · keins frei":$"Freie…
-            Cost:$"{Many(each,"Portion","Portionen")} {crop.Name} und {Minutes("sow")} je Beet",  // ↳ Übergibt $"{Many(each,"Portion","Portionen")} {crop…
-            Effect:open==0||fits==0?null:fits<open?$"Teilgabe · Die Saat reicht für {fits} von {open} Beeten.":"Erst der Arbeitsgang verbraucht die Saat.",  // ↳ Übergibt open==0||fits==0?null:fits<open?$"Teilgabe…
-            Needs:$"{crop.Name} · {Many(d.Free,"Portion","Portionen")} frei"+(d.Ordered>0?$" · {d.Ordered} bezahlt":"")+(d.Basket>0?$" · {d.Basket} im Wagen":""),  // ↳ Übergibt $"{crop.Name} · {Many(d.Free,"Portion"…
-            Block:open==0?"Kein freies Beet.":fits==0?$"Zu wenig Saatgut für ein Beet: {Many(each,"Portion","Portionen")} nötig.":null,  // ↳ Übergibt open==0?"Kein freies Beet.":fits==0?$"Zu…
+            Cost:open==0?null:$"{Many(d.Required,"Portion","Portionen")} insgesamt · {Minutes("sow")} Grundzeit je Beet",  // ↳ Zeigt den gerundeten Gesamtbedarf statt einer pauschalen Beetgröße.
+            Effect:smaller?$"Kleineres Beet mit {Many(d.Minimum,"Portion","Portionen")} einzeln wählen.":  // ↳ Ändert die Reihenfolge der Aussaat nicht.
+                fits==0?null:fits<open?$"Teilgabe · {fits} von {open} in Beetfolge, danach {d.NextNeed} nötig.":"Erst der Arbeitsgang verbraucht die Saat.",  // ↳ Der nächste Bereich benötigt die angezeigte Gesamtmenge.
+            Needs:$"{crop.Name} · {d.Free} frei"+(d.Ordered>0?$" · {d.Ordered} bezahlt":"")+(d.Basket>0?$" · {d.Basket} im Wagen":"")+(d.Preordered>0?$" · {d.Preordered} vorbestellt":""),  // ↳ Trennt die vier Bestände.
+            Block:open==0?"Kein freies Beet.":fits==0&&!smaller?$"Zu wenig Saatgut. Mindestens {Many(d.Minimum,"Portion","Portionen")} nötig.":null,  // ↳ Sperrt nur, wenn selbst der kleinste Bereich nicht gedeckt ist.
             Way:way);  // ↳ Übergibt way
     }  // ↳ Ende von SowBrief
     // Gießen nimmt die eingestellte Menge oder das Feuchteziel des Werkzeugs.
@@ -262,15 +258,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     ActionBrief FeedBrief(){  // ↳ Definiert FeedBrief mit Rückgabetyp ActionBrief
         int open=0,planned=0;  // ↳ Legt open, planned vom Typ int an
         foreach(var j in V.Player.Jobs)if(j.Tool=="feed")planned++;  // ↳ Verarbeitet jedes j aus V.Player.Jobs
-        foreach(var t in F.Tiles)if(!t.Feed&&!t.Ready&&!Queued(t.Id,"feed"))open++;  // ↳ Verarbeitet jedes t aus F.Tiles
-        int free=Math.Max(0,F.Items.GetValueOrDefault("compost")-planned),fits=Math.Min(open,free);  // ↳ Legt free, fits vom Typ int an
+        foreach(var worker in V.Crew)planned+=worker.Body.Jobs.Count(j=>j.Tool=="feed");  // ↳ Auch Kompost für das Personal ist bereits verplant.
+        foreach(var t in F.Tiles)if(!t.Feed&&!t.Ready&&!Queued(t.Id,"feed")&&V.StaffHolder("feed",t.Id)==null)open++;  // ↳ Vom Personal belegte Beete sind keine freien Ziele.
+        int stock=F.Items.GetValueOrDefault("compost"),free=Math.Max(0,stock-planned),fits=Math.Min(open,free);  // ↳ Trennt den Vorrat am Hof von den verfügbaren Portionen.
         decimal price=V.Game.PurchasePrice("compost",1);  // ↳ Initialisiert price mit V.Game.PurchasePrice("compost",1)
         return new(  // ↳ Liefert eine neue Instanz mit ( For:open==0?"Beete ohne Kompostgabe ·…
             For:open==0?"Beete ohne Kompostgabe · keins":$"Beete ohne Kompostgabe · {open}",  // ↳ Übergibt open==0?"Beete ohne Kompostgabe ·…
             Cost:"1 Portion Kompost und "+Minutes("feed")+" je Beet",  // ↳ Übergibt "1 Portion Kompost und "+Minutes("feed")+"…
             Effect:open==0||fits==0?null:fits<open?$"Teilgabe · Der Kompost reicht für {fits} von {open} Beeten.":"Gibt der Kultur Nährstoffe. Reife Beete brauchen keinen Kompost.",  // ↳ Übergibt open==0||fits==0?null:fits<open?$"Teilgabe…
             Needs:$"Kompost am Hof · {Many(free,"Portion","Portionen")} frei",  // ↳ Übergibt $"Kompost am Hof · {Many(free,"Portion"…
-            Block:open>0&&free==0?"Kein Kompost am Hof.":null,  // ↳ Übergibt open>0&&free==0?"Kein Kompost am Hof…
+            Block:open>0&&free==0?stock>0?"Kompost bereits eingeplant.":"Kein Kompost am Hof.":null,  // ↳ Unterscheidet eingeplante Portionen vom leeren Vorrat.
             Way:fits<open?$"Im „Handel“ nachkaufen · {Euro.Show(price)} je Portion"+(F.Money<price?$" · es fehlen {Euro.Show(price-F.Money)}":"")+".":null);  // ↳ Übergibt fits<open?$"Im „Handel“ nachkaufen · {Euro…
     }  // ↳ Ende von FeedBrief
     // Eine Ernte kommt ganz oder gar nicht ins Lager. Gezählt wird, wie viele Beete

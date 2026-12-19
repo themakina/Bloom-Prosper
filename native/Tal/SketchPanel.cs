@@ -129,15 +129,17 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         T(App.PaintBed?$"{plan?.Area??0:0.##} m² · {nBeds} bereit · {plan?.Skipped.Count??0} gesperrt":plan?.Form is {} form?$"{form.Width} × {form.Depth} m · {form.Area:0.##} m² · 1 Beet":  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
             $"{nBeds*4} m² · {nBeds} Saatportionen · {plan?.Skipped.Count??0} ausgelassen",Left+12,580,323,15,Milk);  // ↳ Ergänzt die Argumente von T
         T(BedTradeoff(App.RaisedBeds),Left+12,605,323,15,Sub);  // ↳ Ruft T auf
-        bool stop=App.PaintBed&&plan?.Hint.Length>0;  // ↳ Setzt stop auf App.PaintBed&&plan?.Hint.Length>0;
+        bool stop=plan is {Hint.Length:>0}&&(App.PaintBed||nBeds==0);  // ↳ Auch ein ganz gesperrtes Rechteck nennt den tatsächlichen Grund an der Schaltfläche.
         Hint(App.PaintBed?(stop?plan!.Hint:App.Draft==null?"Strg + Mausrad ändert die Größe. Umschalt entfernt.":"Enter legt die Beete an. Strg + Z nimmt einen Strich zurück."):App.SingleBed?(App.ShapeError!=""?App.ShapeError:plan?.Hint is {Length:>0} reason?reason:"Grün passt. Rot markiert eine gesperrte Fläche."):  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
             App.Brush?"Ziehen ergänzt. Klick auf Markierung oder Umschalt + Ziehen entfernt. Strg + Z macht rückgängig.":  // ↳ Ergänzt die Argumente von Hint
             App.Nodes?"Nur ganze Beete passen in den Umriss. Entf löscht die gewählte Ecke.":  // ↳ Ergänzt die Argumente von Hint
             App.Draft!=null?"Abstände bis zur Bestätigung anpassen. Aussaat separat unter Saatgut.":  // ↳ Verknüpft die Teilausdrücke mit !=
             App.Layout==PlotStyle.Outline?"Eine freie Kontur zeichnen. Beim Loslassen schließt sich der Umriss.":  // ↳ Verknüpft die Teilausdrücke mit ==
             "Eine Fläche aufziehen. Jedes Beet misst 2 × 2 m.",Left,642,Span,Fade,16,20);  // ↳ Ergänzt die Argumente von Hint
-        Button(Left,689,101,43,"Lösen",App.ResetDrawing,  // ↳ Bietet „Lösen“ als Aktion an
-            blocked:(App.Draft!=null)?null:"Zeichne zuerst den Verlauf.",size:16);  // ↳ Übergibt (App.Draft!=null)?null:"Zeichne zuerst den…
+        if(MeadowReturn()!=null)Button(Left,689,101,43,"Zur Wiese",ShowOwnMeadow,size:16,  // ↳ Ein ausdrücklicher Klick ersetzt das Lösen auf vollständig fremdem Grund.
+            advice:"Auswahl lösen und einen freien Platz auf deiner Wiese zeigen. Es wird kein Beet angelegt.");  // ↳ Erklärt die Kamerafahrt und die unverbindliche Auswahl.
+        else Button(Left,689,101,43,"Lösen",App.ResetDrawing,  // ↳ Bei nutzbaren eigenen Punkten bleiben die vorhandenen Korrekturmöglichkeiten bestehen.
+            blocked:App.Draft!=null?null:"Zeichne zuerst den Verlauf.",size:16);  // ↳ Eine leere Auswahl kann nicht gelöst werden.
         Button(Left+111,689,236,43,"Beete anlegen",App.ConfirmStroke,  // ↳ Bietet „Beete anlegen“ als Aktion an
             blocked:stop?plan!.Hint:(App.Draft!=null&&nBeds>0)?null:"Markiere einen freien Platz auf deiner Wiese.",primary:true);  // ↳ Legt den Eintrag blocked fest.
     }  // ↳ Ende von GardenPanel

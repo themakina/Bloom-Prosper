@@ -28,7 +28,8 @@ public sealed record Decision(int Day,int Minute,string Action,string Native,str
     // A line names only identifiers and a bounded label, never an amount that loading could apply.
     internal static bool Valid(List<Decision> log,int day)=>log is {Count:>0 and <=Kept}&&log.All(d=>d!=null&&  // ↳ Valid liefert log is {Count:>0 and <=Kept}&&log.All(d…
         d.Day>=1&&d.Day<=day&&d.Minute is >=0 and <1440&&BloomDirectory.Key(d.Action)&&BloomDirectory.Key(d.Native)&&  // ↳ Verknüpft die Teilausdrücke mit >=
-        BloomDirectory.Key(d.Choice)&&d.Label is {Length:>0 and <=LabelLength}&&!d.Label.Any(char.IsControl)&&Enum.IsDefined(d.Source));  // ↳ Ruft BloomDirectory.Key mit d.Choice auf
+        BloomDirectory.Key(d.Choice)&&d.Label is {Length:>0 and <=LabelLength}&&!d.Label.Any(char.IsControl)&&  // ↳ Begrenzt gespeicherte Kennungen und sichtbare Bezeichnungen
+        Enum.IsDefined(d.Source)&&d.Source!=ReplyKind.Cancelled);  // ↳ Ein Widerruf ist kein Ursprung einer ausgeführten Entscheidung
     // The shown text of an alternative, made fit for the save: one line, never empty, never longer than the limit.
     internal static string Fit(string label,string id){  // ↳ Definiert Fit mit Rückgabetyp string
         string text=string.Concat(label.Select(c=>char.IsControl(c)?' ':c)).Trim();  // ↳ Initialisiert text mit string.Concat(label.Select(c=>char…

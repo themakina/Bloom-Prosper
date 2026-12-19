@@ -279,7 +279,7 @@ internal static class RealModelTests  // ↳ Definiert die Klasse RealModelTests
         var timer=Stopwatch.StartNew();  // ↳ Initialisiert timer mit Stopwatch.StartNew()
         Require(await Probe(device with{Seconds=1},Free)==ReplyKind.TimedOut&&timer.Elapsed.TotalSeconds<6,"Zeitlimit eine Sekunde");  // ↳ Prüft „Zeitlimit eine Sekunde“
         timer.Restart();  // ↳ Ruft timer.Restart auf
-        Require(await Probe(device,Free,300)==ReplyKind.TimedOut&&timer.Elapsed.TotalSeconds<6,"Abbruch durch das Spiel");  // ↳ Prüft „Abbruch durch das Spiel“
+        Require(await Probe(device,Free,300)==ReplyKind.Cancelled&&timer.Elapsed.TotalSeconds<6,"Abbruch durch das Spiel");  // ↳ Nur der bewusst abgebrochene Modellversuch erhält diesen Ausgang
         // After an aborted request the server answers the next one. Three farms ask at once, one request runs at a time.
         var farms=Enumerable.Range(0,3).Select(_=>Fresh()).ToArray();  // ↳ Initialisiert farms mit ein Array aus Enumerable.Range(0,3).Select(_=>Fresh())
         var tickets=farms.Select(v=>v.Brain.Prepare(new(DispatchPlanner.Key,0))!).ToArray();  // ↳ Initialisiert tickets mit ein Array aus farms.Select(v=>v.Brain.Prepare(new…

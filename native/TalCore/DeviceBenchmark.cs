@@ -3,7 +3,9 @@ namespace Tal;  // ↳ Der Profiltest gehört zum Spielkern und benötigt keine 
 
 public sealed class DeviceBenchmark(ModelEndpoint device,MindService service,Func<long>? clock=null)  // ↳ Verwendet das gewählte Geräteprofil, den gemeinsamen Dienst und optional eine Prüfuhr in Millisekunden.
 {  // ↳ Beginn der freiwilligen Messung.
-    public const int DeadlineMs=1400;  // ↳ Die Gartenhilfe verwirft Antworten ab dieser Grenze.
+    public const int DeadlineMs=1400;  // ↳ Standardgrenze für alle Geräte ohne ausdrückliche Änderung
+    public static int GardenLimit(ModelEndpoint profile)=>profile.LongerGardenAdvice?3000:DeadlineMs;  // ↳ Verwendet dieselbe gewählte Abholfrist in Geräteprobe und Gartenfenstern
+    public static string GardenTime(ModelEndpoint profile)=>profile.LongerGardenAdvice?"3 s":"1,4 s";  // ↳ Beschriftet die aktive Grenze unabhängig von der Sprache des Betriebssystems
     // Feste Beispiele aus den Testhöfen. Weder der aktuelle Hof noch eingegebene Texte werden gelesen.
     static readonly string[] Examples=[  // ↳ Verwendet je Aufgabe dasselbe Nachrichtenformat wie der Pflanzenrat.
         """{"action":"botany.bed","facts":"Mögliche Ursache · Tomate · Unter Glas · Regen erreicht das Beet nicht · Sonnig · 35 °C\nBodenfeuchte 25 % · Bedarf ab 60 % · Wiese 75 % · Gießkanne · 6 l · vor 2 Tagen · Trockenstress ist wahrscheinlich. Auch nach Regen bleibt das Beet unter Glas auf seine eigene Wasserreserve angewiesen. · Bedarf 3,5 l · Vorrat 76 l","choices":{"water":"Wurzeln gießen · 3,5 l","history":"Verlauf und letzte Pflege prüfen","site":"Licht, Temperatur und Boden prüfen"}}""",  // ↳ Tomate unter Glas mit trockenem Boden und drei Pflegeoptionen.
@@ -24,7 +26,7 @@ public sealed class DeviceBenchmark(ModelEndpoint device,MindService service,Fun
         Done=true;  // ↳ Auch spätere Antworten ändern das Ergebnis nicht mehr.
         pending=null;  // ↳ Gibt die Referenz auf eine laufende oder abgeschlossene Anfrage frei.
         string counts=finished==0?"Keine abgeschlossene Probe":$"{timely} von {finished} rechtzeitig";  // ↳ Zählt vorab gesperrte Anfragen nicht mit.
-        Summary=$"{counts} · {note}";  // ↳ Ergänzt die Messung um einen konkreten Hinweis.
+        Summary=$"Unter {GardenTime(device)} · {counts} · {note}";  // ↳ Bindet jedes Ergebnis sichtbar an die geprüfte Zeitgrenze
     }  // ↳ Ende der Auswertung.
     public void Poll(MachineLoad load,CancellationToken token){  // ↳ Holt pro Bild eine Antwort ab oder beginnt einen Auftrag.
         if(Done)return;  // ↳ Belässt ein fertiges Ergebnis unverändert.
@@ -35,13 +37,14 @@ public sealed class DeviceBenchmark(ModelEndpoint device,MindService service,Fun
             pending=null;  // ↳ Holt jede Antwort höchstens einmal ab.
             if(!job.IsCompletedSuccessfully){End("Dienstfehler · Verbindung prüfen");return;}  // ↳ Greift bei Fehlern nicht auf das Ergebnis zu.
             var kind=job.Result.Kind;  // ↳ Liest ausschließlich die Kennung der bereits abgeschlossenen, geprüften Antwort.
-            if(kind==ReplyKind.Busy){End("Warteschlange voll · später erneut prüfen");return;}  // ↳ Eine volle Warteschlange hat keinen Modellauftrag angenommen.
+            if(kind==ReplyKind.Cancelled){End("Abgebrochen");return;}  // ↳ Zählt eine vor dem Versand zurückgezogene Frage nicht als abgeschlossenen Modellversuch
+            if(kind==ReplyKind.Busy){End("Warteschlange voll · später erneut prüfen");return;}  // ↳ Unterscheidet fehlende Warteplätze vom Abbruch
             finished++;  // ↳ Erfasst auch ungültige Antworten, Ausfälle und Zeitüberschreitungen.
             if(kind==ReplyKind.TimedOut){End("Zeitlimit · kleineres Modell testen");return;}  // ↳ Unterscheidet das Dienstlimit von einer verspäteten gültigen Antwort.
             if(kind is not (ReplyKind.Local or ReplyKind.Invalid)){End("Dienst nicht erreichbar · Start und Port prüfen");return;}  // ↳ Bewertet ohne lokale Antwort keine Modellgeschwindigkeit.
             slowest=Math.Max(slowest,elapsed);  // ↳ Misst die Wartezeit auch bei einer unzulässigen Antwort.
             if(kind==ReplyKind.Invalid)invalid++;  // ↳ Trennt unbrauchbare Antworten von gültigen, aber zu späten Entscheidungen.
-            else if(elapsed>=0&&elapsed<DeadlineMs)timely++;  // ↳ Nur frische Antworten vor Ablauf der Bedienfrist zählen.
+            else if(elapsed>=0&&elapsed<GardenLimit(device))timely++;  // ↳ Auf der gewählten Grenze ist das Ergebnis bereits zu spät
             if(finished==Total){  // ↳ Bewertet ausschließlich vollständig beantwortete Messreihen.
                 string advice=timely==Total?"Profil für Gartenhilfen geeignet":"Kleineres Modell oder klassische Auswahl empfohlen";  // ↳ Empfiehlt das Profil nur bei sechs rechtzeitigen Antworten.
                 if(invalid>0)advice=$"{invalid} ungültig · klassisch spielen";  // ↳ Eine ungültige Auswahl lässt keinen Schluss auf die nötige Hardware zu.
@@ -58,7 +61,7 @@ public sealed class DeviceBenchmark(ModelEndpoint device,MindService service,Fun
         var ids=sample.RootElement.GetProperty("choices").EnumerateObject().Select(x=>x.Name).ToArray();  // ↳ Beschränkt den Dienst auf die drei angebotenen Alternativen.
         var query=new ModelQuery(context,ids,budget,0,device with{Seconds=Math.Min(device.Seconds,6)}){Action=action};  // ↳ Gibt Spielanfragen Vorrang und begrenzt die Wartezeit einschließlich Warteschlange.
         var fallback=new MindAnswer(finished+1,ids[0],"direct",ReplyKind.Native);  // ↳ Verwendet die erste Beispielwahl ausschließlich als Rückfall ohne Spielbefehl.
-        Summary=$"Probe {finished+1} von {Total}";  // ↳ Meldet den laufenden Versuch.
+        Summary=$"Unter {GardenTime(device)} · Probe {finished+1} von {Total}";  // ↳ Zeigt die bereits gespeicherte Frist auch während der Messung
         started=Now;  // ↳ Beginn der Frist wie bei einer Anfrage aus der Oberfläche.
         pending=service.Enqueue(query,session,0,fallback,token,benchmark:true);  // ↳ Umgeht den Antwortspeicher für jeden Versuch und übernimmt den Abbruch des Fensters.
     }  // ↳ Ende der Verarbeitung für dieses Bild.

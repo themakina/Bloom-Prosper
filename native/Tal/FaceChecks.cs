@@ -486,6 +486,16 @@ public partial class Main  // ↳ Definiert die Klasse Main
         return brief;  // ↳ Liefert brief
     }  // ↳ Ende von Told
     IEnumerable<int> ToolBriefChecks(){  // ↳ Definiert ToolBriefChecks mit Rückgabetyp IEnumerable<int>
+        LoadWorld(Valley.Create(263));World.MorningView(V);yield return 0;  // ↳ Beginnt die Gegenprobe mit einem eigenen Hof.
+        Must(V.PrepareBeds([new(0,0),new(4,0),new(4,4),new(0,4)],PlotStyle.Polygon).Ok,"Beet für Saatreichweite");Drain();  // ↳ Legt 16 m² an.
+        int left=V.At(new(0,0))!.Id;Crop="pea";Density=1;V.F.Seeds[Crop]=4;  // ↳ Vier Portionen decken bei dichter Aussaat nur die kleinere Fläche.
+        Must(V.SplitBed(left,false,1).Ok,"Beet für Saatreichweite teilen");  // ↳ Prüft erst die kleine, dann die große Fläche.
+        Must(Told("Saatgut") is {Cost:{} amount,Effect:{} reach,Way:{} route}&&amount.Contains("8 Portionen")&&reach.Contains("1 von 2")&&route.Contains("4 Portionen"),"Saatreichweite nach Teilung");  // ↳ Prüft Einkauf und Teilgabe am echten Werkzeughinweis.
+        Must(V.JoinBed(left).Ok&&V.SplitBed(left,false,3).Ok,"Großen Bereich zuerst wählen");  // ↳ Kehrt die Reihenfolge der beiden Flächengrößen um.
+        Must(Told("Saatgut") is {Block:null,Effect:{} choice}&&choice.Contains("Kleineres Beet"),"Kleinere Fläche zur Wahl stellen");  // ↳ Der Hinweis darf keine Fläche selbst auswählen.
+        Must(V.PlacePreorder(V.QuotePreorder("bulk.pea",V.OnDisplay("bulk.pea")+1)).Ok,"Saat vorbestellen");  // ↳ Bestellt beim Lieferanten, ohne zu bezahlen.
+        Must(Told("Saatgut") is {Needs:{} held,Way:{} aheadWay}&&held.Contains("vorbestellt")&&aheadWay.Contains("Lieferplan"),"Lieferplan statt Doppelkauf");  // ↳ Prüft auch die maximale Schriftgröße.
+        GD.Print("OK SAATREICHWEITE 3D · Teilflächen, manuelle Wahl, Lieferplan");Crop="radish";Density=0;  // ↳ Stellt die ursprüngliche Saatwahl für die folgenden Prüfungen wieder her.
         LoadWorld(Valley.Create(263));World.MorningView(V);yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
         foreach(int x in new[]{0,2,4})Must(V.Order("hoe",new(x,0)).Ok,"Beet "+x);  // ↳ Verarbeitet jedes x aus new[]{0,2,4}
         Drain();yield return 0;  // ↳ Ruft Drain auf

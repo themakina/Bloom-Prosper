@@ -41,7 +41,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         wanted=wanted.Where(InSeason).ToArray();  // ↳ Setzt wanted auf ein Array aus wanted.Where(InSeason)
         if(wanted.Length==0||!Affords(a,wanted.Min(key=>ShelfPrice(key,1)))||a.Shopping!=null||a.Jobs.Any(j=>j.Tool!="visit"))return;  // ↳ Beendet den Aufruf, falls wanted.Length==0||!Affords(a,wanted.Min…
         (shop.Guests??=[]).Add(new(){Who=who,Slot=slot,Wanted=wanted});  // ↳ Ergänzt new(){Who=who,Slot=slot,Wanted… in (shop.Guests??=[])
-        a.Jobs.Clear();a.Road.Clear();a.Rest=0;Revision++;  // ↳ Leert a.Jobs
+        a.Jobs.Clear();a.Road.Clear();a.Rest=0;Revision++;  // ↳ Ersetzt den bisherigen Besuch durch den Einkauf.
+        if(a.Next==null)PlanVisit(a,F.Minutes);  // ↳ Zeigt den Aufbruch sofort an, auch wenn der Bildschritt genau hier endet.
     }  // ↳ Ende von VillageShopping
     // A queued pick reserves nothing: packs are reserved at the rack. When a household gets there first,
     // drop the pick at once. The check on arrival would refuse it, and a stored queue has to match the rack.
@@ -60,8 +61,15 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             (ended?"Der Regalweg endet hier.":jobs.Count>0?"Der Rundgang geht ohne diesen Artikel weiter.":"Deine übrige Ware bleibt im Wagen."));  // ↳ Ergänzt die Argumente von Say
         return true;  // ↳ Liefert true
     }  // ↳ Ende von ReleasePicks
+    double BeforeVillageShopping(double dt){  // ↳ BP-024.06 · Der Abmarsch liegt auf der geplanten Minute, auch bei ungleichmäßigen Bildern.
+        foreach(int minute in VillageShoppingTimes){  // ↳ Nutzt die bestehenden Besuchszeiten des Dorfes.
+            double until=minute-F.Minutes;  // ↳ Die Uhr bleibt unverändert, nur der nächste Rechenschritt kann kürzer sein.
+            if(until>1e-8)return Math.Min(dt,until/ClockRate);  // ↳ Die noch offene Bildzeit läuft anschließend mit dem neuen Ziel weiter.
+        }  // ↳ Ende der heutigen Abmarschzeiten.
+        return dt;  // ↳ Nach dem letzten Einkauf ist keine Teilung nötig.
+    }  // ↳ Ende der zeitlichen Aufteilung.
     void VillageShoppingBetween(double before,double after){  // ↳ Definiert die Aktion VillageShoppingBetween
         for(int slot=0;slot<VillageShoppingTimes.Length;slot++)  // ↳ Wiederholt den Schritt, solange slot<VillageShoppingTimes.Length
-            if(before<VillageShoppingTimes[slot]&&after>=VillageShoppingTimes[slot])VillageShopping(slot);  // ↳ Ruft VillageShopping mit slot auf, falls before<VillageShoppingTimes[slot…
+            if(before+1e-8<VillageShoppingTimes[slot]&&after+1e-8>=VillageShoppingTimes[slot])VillageShopping(slot);  // ↳ Rundungsreste an der vollen Minute dürfen den Aufbruch weder verschieben noch verdoppeln.
     }  // ↳ Ende von VillageShoppingBetween
 }  // ↳ Ende von Valley

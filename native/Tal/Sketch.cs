@@ -73,6 +73,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
     internal (Cell a,Cell b)? Chord;  // ↳ Legt Chord vom Typ (Cell a,Cell b)? an
     readonly List<Cell> samples=[];  // ↳ Initialisiert samples mit []
     bool interrupted;  // ↳ Legt interrupted vom Typ bool an
+    internal bool ForeignBed {get;private set;}  // ↳ Merkt, ob die letzte abgelehnte Beetzeichnung vollständig auf fremdem Grund angesetzt wurde.
     internal BedDraft? BedPreview;  // ↳ Legt BedPreview vom Typ BedDraft? an
     internal List<Cell> RoadPreview=[];  // ↳ Initialisiert RoadPreview mit []
     internal bool RoadOK;  // ↳ Legt RoadOK vom Typ bool an
@@ -89,6 +90,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
 
     internal void ResetDrawing()  // ↳ Definiert die Aktion ResetDrawing
     {  // ↳ Beginn von ResetDrawing
+        ForeignBed=false;  // ↳ Beim Lösen entfällt auch der Rückweg aus der fremden Zeichnung.
         ClearPoints();ErasePhase=ShiftPhase=false;Draft=null;redo=null;Anchor=null;  // ↳ Ruft ClearPoints auf
         interrupted=eraseStroke=false;freshPaint.Clear();samples.Clear();Chord=null;Drag=null;pressWorld=false;  // ↳ Setzt interrupted auf eraseStroke=false;freshPaint.Clear…
         ArcPreview=null;bendEnds=null;lastStroke=null;BedPreview=null;RoadPreview=[];Spared=[];RoadHint="";  // ↳ Ein neuer Zug übernimmt keine Koordinaten seines Vorgängers.
@@ -213,6 +215,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             var path=Brush?Painted(here):Points(here);  // ↳ Initialisiert path mit je nach Brush entweder Painted(here) oder Points(here)
             BedPreview=PaintBed?V.InspectPaint(path):SingleBed?V.InspectForm(new BedOutline(Layout,path.ToArray(),PlanTurn)):  // ↳ Setzt BedPreview auf PaintBed?V.InspectPaint(path):Sing…
                 V.InspectBeds(Shapes.Beds(path,Layout,Aligned,RowGap,BedGap,Across));  // ↳ Ruft V.InspectBeds auf
+            ForeignBed=(PaintBed||Layout==PlotStyle.Rectangle)&&BedPreview is {Ready.Count:0,Skipped.Count:>0}&&path.Count>0&&path.TrueForAll(p=>V.Land(p)?.Owner!=0);  // ↳ Prüft die Eingabe nur bei geänderter Vorschau. Schon ein eigener Pinselpunkt bleibt korrigierbar.
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung Tool=="hoe"
         ArcPreview=ArcFor(Points(here));  // ↳ Setzt ArcPreview auf Radial?ArcFor(Points(here)):null;

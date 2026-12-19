@@ -1,5 +1,13 @@
 ## Befunde und Grenzen
 
+- [Kompost herstellen und ausbringen](https://github.com/themakina/Bloom-Prosper/blob/96f3e39878cc63702d54adf01b659bc86aae6d6f841d7c6888e395869b0a371e/docs/Weitental2/Tests31/Kompostwege-Linux.txt) · BP-134.01 und BP-134.03 trennen die Kompostherstellung von der Düngung. Dieselbe Auswertung der Meldungen schützt Linux-Lauf und Windows-Paket.
+
+- [Abholtermine und Betriebsplanung](https://github.com/themakina/Bloom-Prosper/blob/f116c35f5d32893e812862a1cd3914955e283e79ebc253122ceb88df3649da70/docs/Weitental2/Tests31/Betriebsplanung-Linux.txt) · BP-115.03 und BP-066.07 sichern Restwasser und die Geldgrenze. BP-066.10 deckt 22 Terminfolgen eines Vertrags ab. Bei BP-024.06 sind Dorfwege und Regalzeiten reproduzierbar, Personalzeiten unter Last bleiben offen.
+
+- [Regale nach dem Hofwechsel](https://github.com/themakina/Bloom-Prosper/blob/c1c683a1e2bff7577bfcece416a8471fcb3216614f763fec7504a8c2bfcbf244/docs/Weitental2/Tests31/Regalgruppen-Linux.txt) · BP-065.05 prüft 194 Regalgruppen vor und nach dem Laden. Ein erfolgreicher Linux-Lauf belegt keine Fehlerfreiheit des Windows-Pakets.
+
+- [Vertragspreise und Erntewege](https://github.com/themakina/Bloom-Prosper/blob/2e373d7a31fe655bcbf19fd4de3dca4b32e416668dfba6f5cbbf5ec598cd47a6/docs/Weitental2/Tests31/Vertragsbeleg-Linux.txt) · BP-115.03 erkennt gemeinsame Preisänderungen, behält abgewiesene Aufträge und schützt Kompostvorräte. BP-066.06 prüft den letzten nutzbaren Tag und die Rückkehr vor der Abholung. BP-134.03 vergleicht die Pflege bei zwei Bodenfeuchten.
+
 - **Planungsabgleich für Berufe und Personal.** BP-035.54, BP-058.12, BP-067.03, BP-067.04, BP-073.02 und BP-074.01 bis BP-074.18 ergänzen 23 geplante Teilfunktionen. Die [gemeinsamen Gegenproben](https://github.com/themakina/Bloom-Prosper/blob/main/docs/Entwicklung/Hofleben.md#selbstständig-arbeiten-und-aufgaben-teilen) sind Abnahmekriterien. Es gibt dazu noch keine Laufzeitabnahme und keine neue Modellaktion.
 
 - [Verkaufsmenge und Gießreserve](https://github.com/themakina/Bloom-Prosper/blob/c6ca4936ee2d5c99ebe43d09583503dd17b03e548bb6496e95cfaa141df72f71/docs/Weitental2/Tests31/Hofausbau-Linux.txt) · BP-115.03 prüft die Preiswege auf drei Höfen. BP-042.02 und BP-066.03 bieten wählbare Teilmengen. BP-106.02 trennt gefährdete Ernte und fehlende Lieferung. BP-081.03 prüft die Freigabe der Warteplätze. Die Ausbauprobe zu BP-094.08 ist ein gesonderter Vergleich.

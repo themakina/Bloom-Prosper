@@ -13,7 +13,8 @@ public enum InferenceProfile { Cpu, Hybrid, Gpu }  // ↳ Definiert die Aufzähl
 public sealed record ModelEndpoint(bool Enabled=false,int Port=8080,string Name="qwen4-35b-a3b",  // ↳ Definiert den Datensatz ModelEndpoint
     InferenceProfile Profile=InferenceProfile.Cpu,int Seconds=60,int ReserveMb=512,int VideoLimitMb=4096)  // ↳ Übernimmt Profile vom Typ InferenceProfile
 {  // ↳ Beginn von ModelEndpoint
-    public bool Valid()=>Port is >=1024 and <=65535&&Name is {Length:>0 and <=96}&&  // ↳ Valid liefert Port is >=1024 and <=65535&&Name is…
+    public bool LongerGardenAdvice {get;init;}  // ↳ Ohne ausdrückliche Wahl behalten auch ältere Geräteprofile die kurze Wartezeit
+    public bool Valid()=>Port is >=1024 and <=65535&&Name is {Length:>0 and <=96}&&  // ↳ Prüft den Dienst unabhängig von der Wartezeit im Gartenfenster
         Name.All(c=>char.IsAsciiLetterOrDigit(c)||c is '-' or '.' or '_' or '/' or ':')&&!Name.Contains("..")&&  // ↳ Ruft Name.All auf
         Seconds is >=1 and <=60&&Enum.IsDefined(Profile)&&ReserveMb is >=128 and <=16384&&VideoLimitMb is >=128 and <=65536;  // ↳ Ergänzt die Deklaration von Valid
 }  // ↳ Ende von ModelEndpoint
@@ -27,12 +28,14 @@ public readonly record struct MachineLoad(double Cpu,long SpareMb,long? VideoMb=
         return new(cpu,Math.Max(0,available>>20),video,graphics);  // ↳ Liefert eine neue Instanz mit (cpu,Math.Max(0,available>>20),video…
     }  // ↳ Ende von Local
     // Why this load admits no local request right now, in the player's words. Empty if it does.
-    public string Limit(ModelEndpoint ep)=>!ep.Valid()||!double.IsFinite(Cpu)?"Geräteprofil ungültig":  // ↳ Limit liefert je nach !ep.Valid()||!double… entweder "Geräteprofil… oder SpareMb<ep…
-        SpareMb<ep.ReserveMb?$"Arbeitsspeicher knapp · {SpareMb} MiB frei, Reserve {ep.ReserveMb} MiB":  // ↳ Verknüpft die Teilausdrücke mit <
-        Cpu>=.96?"Prozessor ausgelastet":  // ↳ Verknüpft die Teilausdrücke mit >=
-        ep.Profile==InferenceProfile.Cpu?"":  // ↳ Verknüpft die Teilausdrücke mit ==
-        VideoMb>=ep.VideoLimitMb?$"Grafikspeicher des Spiels über {ep.VideoLimitMb} MiB":  // ↳ Verknüpft die Teilausdrücke mit >=
-        Graphics>=.93?"Grafikkarte ausgelastet":"";  // ↳ Verknüpft die Teilausdrücke mit >=
+    public string Limit(ModelEndpoint ep)=>Restriction(ep).Message;  // ↳ Behält für das Gerät die Meldung mit konkreten Messwerten
+    internal (string Resource,string Message) Restriction(ModelEndpoint ep)=>  // ↳ Die isolierte Probe verwendet nur den festen Namen der Grenze
+        !ep.Valid()||!double.IsFinite(Cpu)?("Geräteprofil","Geräteprofil ungültig"):  // ↳ Prüft die Eingaben vor der Last
+        SpareMb<ep.ReserveMb?("Arbeitsspeicher",$"Arbeitsspeicher knapp · {SpareMb} MiB frei, Reserve {ep.ReserveMb} MiB"):  // ↳ Bewahrt die eingestellte Reserve
+        Cpu>=.96?("Prozessor","Prozessor ausgelastet"):  // ↳ Erkennt die Auslastung des Spielprozesses
+        ep.Profile==InferenceProfile.Cpu?("",""):  // ↳ Das reine Prozessorprofil erfordert keinen Grafikspeicher
+        VideoMb>=ep.VideoLimitMb?("Grafikspeicher",$"Grafikspeicher des Spiels über {ep.VideoLimitMb} MiB"):  // ↳ Vergleicht den erfassten Verbrauch mit der Obergrenze
+        Graphics>=.93?("Grafikkarte","Grafikkarte ausgelastet"):("","");  // ↳ Ohne bekannte Überschreitung bleibt die Anfrage möglich
     public int Budget(ModelEndpoint ep,ModelTier level){  // ↳ Definiert Budget mit Rückgabetyp int
         if(Limit(ep)!="")return 0;  // ↳ Liefert 0, falls Limit(ep)!=""
         int tokens=level switch{ModelTier.Small=>320,ModelTier.Balanced=>512,_=>768};  // ↳ Initialisiert tokens mit den passenden Fall für level
@@ -40,14 +43,15 @@ public readonly record struct MachineLoad(double Cpu,long SpareMb,long? VideoMb=
         return tokens;  // ↳ Liefert tokens
     }  // ↳ Ende von Budget
 }  // ↳ Ende von MachineLoad
-public enum ReplyKind { Native, Local, Cached, Inactive, Budget, Busy, TimedOut, Error, Invalid, Stale }  // ↳ Definiert die Aufzählung ReplyKind
+public enum ReplyKind { Native, Local, Cached, Inactive, Budget, Busy, TimedOut, Error, Invalid, Stale, Cancelled }  // ↳ Unterscheidet den Widerruf von einer Frist und erhält alle bisherigen Zahlenwerte
 public sealed record MindAnswer(long Ticket,string Choice,string Tone,ReplyKind Kind)  // ↳ Definiert den Datensatz MindAnswer
 {  // ↳ Beginn von MindAnswer
     public bool FromModel=>Kind is ReplyKind.Local or ReplyKind.Cached;  // ↳ FromModel liefert Kind is ReplyKind.Local or ReplyKind…
     public string Status=>Kind switch{  // ↳ Status liefert den passenden Fall für Kind
         ReplyKind.Local=>"Lokales Modell · geprüft",ReplyKind.Cached=>"Geprüfte lokale Antwort erneut verwendet",  // ↳ Für ReplyKind.Local gilt "Lokales Modell · geprüft"
         ReplyKind.Budget=>(Reason==""?"Rechenbudget erreicht":Reason)+" · klassische Auswertung",  // ↳ Für ReplyKind.Budget gilt (Reason==""?"Rechenbudget erreicht":Reason…
-        ReplyKind.TimedOut=>"Zeitlimit · klassische Auswertung",ReplyKind.Busy=>"Warteschlange voll · klassische Auswertung",  // ↳ Für ReplyKind.TimedOut gilt "Zeitlimit · klassische Auswertung"
+        ReplyKind.Cancelled=>"Anfrage abgebrochen",ReplyKind.TimedOut=>"Zeitlimit · klassische Auswertung",  // ↳ Nennt den tatsächlichen Ausgang der Anfrage
+        ReplyKind.Busy=>"Warteschlange voll · klassische Auswertung",  // ↳ Meldet die fehlende Kapazität getrennt
         ReplyKind.Error=>"Lokaler Dienst nicht erreichbar · klassische Auswertung",  // ↳ Für ReplyKind.Error gilt "Lokaler Dienst nicht erreichbar ·…
         ReplyKind.Invalid=>"Antwort unzulässig · klassische Auswertung",ReplyKind.Stale=>"Angebot abgelaufen · bitte neu anfragen",  // ↳ Für ReplyKind.Invalid gilt "Antwort unzulässig · klassische…
         ReplyKind.Inactive=>"Modell aus · klassische Auswertung",_=>"Klassische Auswertung"};  // ↳ Für ReplyKind.Inactive gilt "Modell aus · klassische Auswertung"
@@ -141,6 +145,29 @@ public sealed class LoopbackChat : ILocalInference  // ↳ Definiert die Klasse 
     }  // ↳ Ende von Complete
 }  // ↳ Ende von LoopbackChat
 
+public readonly record struct ModelTimes(bool Sent,double? WaitMs,double? ServiceMs);  // ↳ Fehlende Messpunkte bleiben von gemessenen null Millisekunden unterscheidbar
+public sealed class ModelTiming  // ↳ Beobachtet genau eine Anfrage ohne Kennungen, Auftragsdaten oder Antwort
+{  // ↳ Beginn der flüchtigen Messung
+    readonly object gate=new();  // ↳ Hält zusammengehörige Zeitpunkte bei zeitgleichem Widerruf konsistent
+    public string? Resource {get;internal set;}  // ↳ Enthält höchstens die vor der Einreihung blockierende Ressource
+    long? queued,sent,ended;  // ↳ Verwendet dieselbe monotone Uhr wie die Dienstfrist
+    internal void Queue(long start){lock(gate)queued=start;}  // ↳ Erst ein tatsächlich belegter Warteplatz erhält eine Startzeit
+    internal void Send(CancellationToken token){  // ↳ Markiert die Übergabe an den Anbieter nach Freigabe des Vorgängers
+        lock(gate){  // ↳ Eine schon zurückgezogene Anfrage darf nach der Ablesung keinen Versand mehr erhalten
+            token.ThrowIfCancellationRequested();  // ↳ Prüft die Rücknahme noch einmal nach Betreten der Sperre
+            sent=Stopwatch.GetTimestamp();  // ↳ Die vorbereitende Wartezeit endet unmittelbar vor dem Dienstaufruf
+        }  // ↳ Ende der Übergabe
+    }  // ↳ Ende der Versandmessung
+    internal void End(){lock(gate)ended=Stopwatch.GetTimestamp();}  // ↳ Beendet die Wartezeit vor Versand oder den beobachteten Dienstaufruf
+    public ModelTimes Read(){  // ↳ Liefert eine unveränderliche Momentaufnahme für die Oberfläche
+        lock(gate){  // ↳ Die Darstellung wartet nie auf das Modell
+            double? wait=queued is long start?Stopwatch.GetElapsedTime(start,sent??ended??Stopwatch.GetTimestamp()).TotalMilliseconds:null;  // ↳ Laufende Wartezeit reicht bis zur Ablesung
+            double? service=sent is long begin&&ended is long stop?Stopwatch.GetElapsedTime(begin,stop).TotalMilliseconds:null;  // ↳ Ein noch ausstehendes Dienstende darf keine Dauer vortäuschen
+            return new(sent.HasValue,wait,service);  // ↳ Vorabsperren und Treffer haben weder Versand noch Zeiten
+        }  // ↳ Ende der Ablesung
+    }  // ↳ Ende der Momentaufnahme
+}  // ↳ Ende der Zeitmessung
+
 // Only bounded immutable data enters the service. The queue, shared client and one worker
 // outlive a menu. The cache key includes a non-persisted world nonce and the actor.
 public sealed class MindService  // ↳ Definiert die Klasse MindService
@@ -156,7 +183,7 @@ public sealed class MindService  // ↳ Definiert die Klasse MindService
     public static MindService Shared {get;}=new(new LoopbackChat());  // ↳ Definiert die Eigenschaft Shared vom Typ MindService
     public MindService(ILocalInference client)=>provider=client;  // ↳ Initialisiert eine Instanz von MindService
     sealed record Work(ModelQuery Request,string Key,MindAnswer Native,CancellationToken Cancellation,  // ↳ Definiert den Datensatz Work
-        TaskCompletionSource<MindAnswer> Completion,long Started)  // ↳ Behält Ankunftszeit und Abschluss auch bei Abbruch vor dem Versand
+        TaskCompletionSource<MindAnswer> Completion,long Started,ModelTiming? Timing)  // ↳ Behält Ankunftszeit und Abschluss auch bei Abbruch vor dem Versand
     {  // ↳ Beginn des wartenden Auftrags
         internal CancellationTokenRegistration Watch;  // ↳ Beobachtet einen Abbruch ausschließlich bis zur Entnahme
     }  // ↳ Ende des wartenden Auftrags
@@ -164,20 +191,22 @@ public sealed class MindService  // ↳ Definiert die Klasse MindService
         lock(gate){  // ↳ Entscheidet gemeinsam mit Serve, wer für diese Anfrage zuständig ist
             if(!pending.Remove(work,out _,out _))return;  // ↳ Bereits entnommene Aufträge beendet nur der Dienst selbst
         }  // ↳ Lässt neue Anfragen unabhängig von der Rückmeldung zu
-        work.Completion.TrySetResult(work.Native with{Kind=ReplyKind.TimedOut});  // ↳ Verwendet dieselbe klassische Ersatzwahl wie ein Abbruch im laufenden Dienst
+        work.Timing?.End();  // ↳ Ein abgemeldeter Warteplatz endet ohne Versand
+        work.Completion.TrySetResult(work.Native with{Kind=ReplyKind.Cancelled});  // ↳ Eine zurückgezogene Frage ist keine verstrichene Dienstfrist
     }  // ↳ Ende der Freigabe ohne Modellaufruf
     static MindAnswer Local(MindAnswer fallback,string id,string tone,ReplyKind kind)=>fallback with{  // ↳ Local liefert eine Kopie von fallback mit angepassten Werten
         Choice=id,Tone=tone,Kind=kind,Canonical=id+"/"+tone};  // ↳ Setzt Choice auf id
-    internal Task<MindAnswer> Enqueue(ModelQuery q,Guid session,int actor,MindAnswer native,CancellationToken token,bool benchmark=false){  // ↳ Reiht Messungen ohne Zugriff auf den Antwortspeicher ein.
+    internal Task<MindAnswer> Enqueue(ModelQuery q,Guid session,int actor,MindAnswer native,CancellationToken token,bool benchmark=false,ModelTiming? timing=null){  // ↳ Reiht Messungen ohne Zugriff auf den Antwortspeicher ein.
         var raw=Encoding.UTF8.GetBytes($"{session}/{actor}/{native.State}/{q.Device}/{q.Tokens}/{q.Context}");  // ↳ Initialisiert raw mit Encoding.UTF8.GetBytes…
         string key=Convert.ToHexString(SHA256.HashData(raw));  // ↳ Initialisiert key mit Convert.ToHexString(SHA256.HashData(raw))
         lock(gate){  // ↳ Schützt den Zugriff über gate
-            if(token.IsCancellationRequested)return Task.FromResult(native with{Kind=ReplyKind.TimedOut});  // ↳ Eine bereits verworfene Frage darf auch keinen gespeicherten Vorschlag übernehmen
+            if(token.IsCancellationRequested)return Task.FromResult(native with{Kind=ReplyKind.Cancelled});  // ↳ Eine bereits verworfene Frage darf auch keinen gespeicherten Vorschlag übernehmen
             if(!benchmark&&cache.TryGetValue(key,out var hit)&&Stopwatch.GetElapsedTime(hit.At).TotalSeconds<40&&q.Ids.Contains(hit.Choice))  // ↳ Prüft die Wiederverwendung erst für weiterhin gewünschte Antworten
                 return Task.FromResult(Local(native,hit.Choice,hit.Tone,ReplyKind.Cached));  // ↳ Liefert Task.FromResult(Local(native,hit.Choice…
             if(pending.Count>=Capacity)return Task.FromResult(native with{Kind=ReplyKind.Busy});  // ↳ Liefert Task.FromResult(native with{Kind=ReplyKind…, falls pending.Count>=Capacity
             TaskCompletionSource<MindAnswer> completion=new(TaskCreationOptions.RunContinuationsAsynchronously);  // ↳ Initialisiert completion mit eine neue Instanz mit (TaskCreationOptions.RunContinuationsAsync…
-            Work work=new(q,benchmark?"":key,native,token,completion,Stopwatch.GetTimestamp());  // ↳ Verknüpft Rücknahme und Antwort mit genau diesem Auftrag
+            Work work=new(q,benchmark?"":key,native,token,completion,Stopwatch.GetTimestamp(),timing);  // ↳ Verknüpft Rücknahme und Antwort mit genau diesem Auftrag
+            timing?.Queue(work.Started);  // ↳ Beginnt nach der Prüfung von Kapazität und Zwischenspeicher
             pending.Enqueue(work,(-q.Priority,sequence++));  // ↳ Behält die bisherige Reihenfolge innerhalb der Prioritäten bei
             if(token.CanBeCanceled)work.Watch=token.Register(()=>CancelWaiting(work));  // ↳ Entfernt auch eine während der Einreihung widerrufene Beratung
             if(!running){running=true;_ = Task.Run(Serve);}  // ↳ Führt den Zweig aus, wenn !running
@@ -196,6 +225,7 @@ public sealed class MindService  // ↳ Definiert die Klasse MindService
                 work=pending.Dequeue();  // ↳ Übernimmt genau die nächste offene Anfrage
                 work.Watch.Unregister();  // ↳ Wartet unter der Sperre nie auf einen bereits laufenden Abbruch
             }  // ↳ Ende von gesperrter Abschnitt
+            bool sent=false;  // ↳ Unterscheidet Fehler vor der Übergabe von Rückfällen beim Anbieter
             var result=work.Native;  // ↳ Initialisiert result mit work.Native
             try{  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
                 var remaining=TimeSpan.FromSeconds(work.Request.Device.Seconds)-Stopwatch.GetElapsedTime(work.Started);  // ↳ Initialisiert remaining mit TimeSpan.FromSeconds(work.Request.Device…
@@ -204,9 +234,16 @@ public sealed class MindService  // ↳ Definiert die Klasse MindService
                 limit.CancelAfter(remaining);  // ↳ Ruft limit.CancelAfter mit remaining auf
                 await previousCall.WaitAsync(limit.Token).ConfigureAwait(false);  // ↳ Wartet innerhalb der eigenen Frist auf die Freigabe des Dienstes.
                 limit.Token.ThrowIfCancellationRequested();  // ↳ Beginnt keinen abgebrochenen Auftrag nach dem Warten.
-                var call=provider.Complete(work.Request,limit.Token);  // ↳ Startet genau einen Modellaufruf.
-                previousCall=Released(call);  // ↳ Hält den Platz unabhängig vom Zeitlimit des Aufrufers.
-                var text=await call.WaitAsync(limit.Token).ConfigureAwait(false);  // ↳ Gibt bei Abbruch sofort die klassische Wahl zurück.
+                work.Timing?.Send(limit.Token);  // ↳ Zählt den Aufruf erst nach der Wartezeit auf den vorherigen Dienstplatz
+                sent=true;  // ↳ Der Anbieter wird genau einmal aufgerufen
+                string text;  // ↳ Erst die vollständige Rückgabe erreicht die Prüfung der Auswahl
+                try{  // ↳ Trennt die Zeit des Anbieters von der anschließenden Auswertung im Kern
+                    var call=provider.Complete(work.Request,limit.Token);  // ↳ Startet genau einen Modellaufruf
+                    previousCall=Released(call);  // ↳ Hält den Platz unabhängig vom Zeitlimit des Aufrufers
+                    text=await call.WaitAsync(limit.Token).ConfigureAwait(false);  // ↳ Gibt bei Abbruch sofort die klassische Wahl zurück
+                }finally{  // ↳ Erfasst auch einen vom Anbieter gemeldeten Fehler
+                    if(!limit.IsCancellationRequested)work.Timing?.End();  // ↳ Das Ende der eigenen Wartefrist belegt kein Ende im Dienst
+                }  // ↳ Ende des beobachteten Aufrufs
                 limit.Token.ThrowIfCancellationRequested();  // ↳ Ruft limit.Token.ThrowIfCancellationRequested auf
                 if(TryDecode(text,work.Request.Ids,out var id,out var tone)){  // ↳ Führt den Zweig aus, wenn TryDecode(text,work.Request.Ids,out var…
                     result=Local(result,id,tone,ReplyKind.Local);  // ↳ Setzt result auf Local(result,id,tone,ReplyKind.Local)
@@ -215,10 +252,13 @@ public sealed class MindService  // ↳ Definiert die Klasse MindService
                         cache[work.Key]=(Stopwatch.GetTimestamp(),id,tone);  // ↳ Setzt cache[work.Key] auf (Stopwatch.GetTimestamp(),id,tone)
                     }  // ↳ Ende von gesperrter Abschnitt
                 }else result=result with{Kind=ReplyKind.Invalid};  // ↳ Ende von Bedingung TryDecode(text,work.Request.Ids…
-            }catch(OperationCanceledException){result=result with{Kind=ReplyKind.TimedOut};}  // ↳ Ende von geschützter Abschnitt
+            }catch(OperationCanceledException){  // ↳ Trennt den vom Spiel ausgelösten Abbruch vom dienstinternen Zeitlimit
+                result=result with{Kind=work.Cancellation.IsCancellationRequested?ReplyKind.Cancelled:ReplyKind.TimedOut};  // ↳ Nur der ursprüngliche Auftrag kennt den Widerruf durch den Aufrufer
+            }  // ↳ Ende der Unterscheidung
             catch(Exception e) when(e is not OutOfMemoryException){  // ↳ Behandelt Exception
                 result=result with{Kind=e is JsonException or InvalidDataException or KeyNotFoundException?ReplyKind.Invalid:ReplyKind.Error};  // ↳ Setzt result auf eine Kopie von result mit angepassten Werten
             }  // ↳ Ende von Fehlerbehandlung
+            if(!sent)work.Timing?.End();  // ↳ Die Dienstfrist kann schon beim Warten auf die vorige Anfrage verstreichen
             work.Completion.TrySetResult(result);  // ↳ Ruft work.Completion.TrySetResult mit result auf
         }  // ↳ Ende von while-Schleife
     }  // ↳ Ende von Serve

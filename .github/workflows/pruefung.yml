@@ -120,6 +120,9 @@ jobs:
             args=(--tal-check); [ "$probe" = --tal-hilfeziele ] && args+=(--tal-hilfeziele)
             BLOOM_TAL_QA=$(mktemp -d) timeout 900 "$GODOT" --headless --path native/Tal --fixed-fps 60 -- "${args[@]}" | tee "$RUNNER_TEMP/spiel.txt"
             if grep -E '^(ERROR|FEHLER|Unhandled exception|SCRIPT ERROR)' "$RUNNER_TEMP/spiel.txt"; then exit 1; fi
+            if [ "$probe" = --tal-check ]; then
+              pwsh -NoProfile -File native/TalTests/Test-Weitental.ps1 -Spielprotokoll "$RUNNER_TEMP/spiel.txt"
+            fi
             echo "$(grep -c '^OK ' "$RUNNER_TEMP/spiel.txt") OK-Zeilen mit ${args[*]}"
           done
       - name: Neuere Versionen an den offiziellen Quellen (nur Bericht)

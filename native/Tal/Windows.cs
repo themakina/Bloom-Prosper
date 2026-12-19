@@ -45,6 +45,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(talk!=null){TalkWindow();return;}  // ↳ Führt den Zweig aus, wenn talk!=null
         if(materialSite>0&&V.By(materialSite) is {Kind:"yard"} yard){MaterialWindow(yard);return;}  // ↳ Führt den Zweig aus, wenn materialSite>0&&V.By(materialSite) is…
         if(shopping){StoreWindow();return;}  // ↳ Führt den Zweig aus, wenn shopping
+        if(MarketPriceWindow())return;  // ↳ Zeigt die Einzelpreise anstelle der Verkaufsaktionen.
         if(compareAt!=0&&V.By(compareAt) is {Kind:"stand",Owner:0} focus&&V.FreeForSale(chosen,grade)>0){  // ↳ Nur eine verkaufbare Gruppe für den Gebotsvergleich übernehmen.
             CompareOffers(focus);return;  // ↳ Ruft CompareOffers mit focus auf
         }  // ↳ Ende von Bedingung compareAt!=0&&V.By(compareAt) is…
@@ -53,6 +54,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             App.Amount=V.TransportLimit(staff);  // ↳ Setzt App.Amount auf V.TransportLimit(staff)
         }  // ↳ Ende von SelectSeller
         Modal(176,100,1248,697,$"{S.Village}     /     Tag {F.Day}     /     {Euro.Show(F.Money)}","Handel & Vorräte");  // ↳ Ruft Modal auf
+        ReturnButton(1081,102);  // ↳ Führt vom Vorrat zum zuvor gewählten Erntetag zurück.
         NoticeLink(1021,141,289,41,F.World.Open==null?"Dorfhandel   ·   Preise":"Dorfhandel   ·   Anfrage",()=>App.Open("village"),F.World.Open!=null,control:"Dorfhandel");  // ↳ Ruft NoticeLink auf
         Button(211,214,78,36,"‹",()=>shopSeedPage--,  // ↳ Bietet „‹“ als Aktion an
             blocked:(shopSeedPage>0)?null:"Du bist am Anfang der Liste.",size:21,control:"Sortiment zurück");  // ↳ Übergibt (shopSeedPage>0)?null:"Du bist am Anfang…
@@ -201,6 +203,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             }  // ↳ Ende von Bedingung !village&&b!=null
             var offer=village?marketQuote:localQuote;  // ↳ Initialisiert offer mit je nach village entweder marketQuote oder localQuote
             if(offer!=null){  // ↳ Führt den Zweig aus, wenn offer!=null
+                if(village)LinkButton(1082,y,119,30,"Details",()=>ExplainMarket(offer),size:16,control:"Marktpreis erklären",advice:"Zeigt die Preisänderungen für jedes Stück dieser Fahrt.");  // ↳ Erklärt nur ein tatsächlich vorliegendes Angebot.
                 T($"{Euro.Show(offer.Price)}",1204,y+14,161,23,Ochre,false,true,true);  // ↳ Ruft T auf
                 T($"{S.People[offer.Buyer].Name}   ·   {Measures.Show(Decimals.From(offer.Metres),Unit.Metre)}   ·   ca. {Math.Ceiling(offer.Minutes)} Min.",954,y+48,410,17,Sub);  // ↳ Ruft T auf
                 Button(953,y+68,415,42,village?"Zum Markt bringen":"Vor Ort verkaufen",()=>{  // ↳ Ruft Button auf
@@ -223,7 +226,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             SearchField("stand-price",1098,687,146,asking,t=>asking=t,"Automatisch");  // ↳ Ruft SearchField auf
             Button(1251,687,116,39,"Auto",()=>asking="",  // ↳ Bietet „Auto“ als Aktion an
                 blocked:(custom)?null:"Der automatische Preis ist bereits aktiv.",dark:true,size:16);  // ↳ Übergibt (custom)?null:"Der automatische Preis ist…
-            T(!custom?"Auto   ·   Regionalabnahme mit 10 % Aufschlag":bid==null?"Persönliches Angebot an einen Haushalt":$"{S.People[bid.Person].Name}   ·   {bid.Units} Bedarf   ·   {bid.Fresh} % Frische   ·   {Euro.Show(bid.Limit)}/St.",954,745,413,16,Sub);  // ↳ Ruft T auf
+            if(custom&&StandLoss>0)T($"Verlust vor Verkaufslohn   ·   {Euro.Show(StandLoss)}",954,745,413,17,Ochre,false,true);  // ↳ Warnt auch auf der direkten Handelskarte vor dem Verkauf unter den gebuchten Herstellkosten.
+            else T(!custom?"Auto   ·   Regionalabnahme mit 10 % Aufschlag":bid==null?"Persönliches Angebot an einen Haushalt":$"{S.People[bid.Person].Name}   ·   {bid.Units} Bedarf   ·   {bid.Fresh} % Frische   ·   {Euro.Show(bid.Limit)}/St.",954,745,413,16,Sub);  // ↳ Ruft T auf
         }else{  // ↳ Ende von Bedingung stall!=null
             T(App.Staff?"Miras Zeit umfasst auch den Weg vom Dorf zum Haus.":"Zeiten bis zur Zahlung inkl. Abholung am Haus.",954,715,409,16,Sub);  // ↳ Ruft T auf
             T("Zuerst gehen freie Stücke mit kürzester Frist.",954,740,409,16,Sub);  // ↳ Die Reihenfolge folgt der Haltbarkeit, bei Gleichstand der Chargennummer.

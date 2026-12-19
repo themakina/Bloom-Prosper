@@ -2,6 +2,14 @@
 
 [Projektstand](../../PROJECT_STATUS.md) · [Dateiverzeichnis](Dateien.tsv) · [Architektur](../../ARCHITECTURE.md) · [Testablauf](../../TESTING.md) · [Dokumentation](../README.md)
 
+## Zu einer Aufgabe springen
+
+Mit `python3 -B native/Tools/arbeitsplan.py --fokus BP-066.05` siehst du den Spielweg, den offenen Abnahmeschritt und die zugeordneten Dateien mit Methoden und Proben. Für eine geplante Funktion wie BP-035.54 bleibt der Bereich mit Spielcode leer. Die Angaben kommen aus den [Teilfunktionen](../Hofgarten/Funktionen.psv) und [Nachweisen](../Hofgarten/Nachweise.psv).
+
+- Für den ganzen Bereich einschließlich verwandter Themen dient weiterhin `python3 -B native/Tools/arbeitsplan.py 066 --json`.
+- Die [fünf historischen Tabellen](../../native/Tools/Methoden/Referenzen) gehören zum Methodenvergleich. Neue Zuordnungen stehen weiterhin in [Signaturen.psv](../Hofgarten/Signaturen.psv).
+- Mit [einem Aufruf](../../TESTING.md#register-pflegen) kannst du Register, HTML, Links, Dateiverzeichnis, Betriebsvergleich und Projektstand prüfen.
+
 ## Den ersten Arbeitstag beginnen
 
 1. Im Git-Klon `git fetch origin --tags` und `git status -sb` ausführen. Für eine neue Aufgabe von `origin/main` ausgehen. Für einen offenen Pull Request dessen genauen Commit prüfen. Eigene Änderungen vorher sichern.

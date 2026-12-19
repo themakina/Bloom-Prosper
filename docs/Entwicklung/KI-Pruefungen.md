@@ -82,7 +82,7 @@ Unter paralleler Last erreichte eine Rückfrage das Zeitlimit. Nach dem Laden ka
 
 **In Entwicklung** · In **Esc → Bloom Intelligence → Lokales Modell** den laufenden lokalen Dienst einstellen, Anfragen erlauben, **Geräteprofil speichern** und **Benchmark starten**. Die Option **Test abbrechen** beendet die Probe. Beim Profilwechsel, Tabwechsel oder Schließen verfällt das Ergebnis. Weder Modell noch Spielregeln werden automatisch gewechselt.
 
-Zweimal laufen Pflanzenrat, Sitzplatz und Morgenrunde mit festen Beispielen. Das Spiel überträgt keine Daten aus dem geöffneten Hof. Es prüft die Last vor jeder Anfrage und verwendet die gemeinsame Warteschlange ohne den Antwortspeicher des Spiels. Ein serverseitiger Zwischenspeicher ist möglich. Gemessen wird bis zum Abholen im Spielbild. Für sechs gültige Antworten unter jeweils 1.400 ms empfiehlt das Spiel das getestete Profil. Sonst zeigt es eine Alternative oder den konkreten Sperrgrund. Ungültige Antworten werden getrennt gezählt. Pro Versuch gelten höchstens sechs Sekunden, bei kleinerem Profilwert dessen Frist. Die Messung im Menü ersetzt weder den Vergleich aller installierten Modelle noch einen Dauertest bei laufender Simulation.
+Zweimal laufen Pflanzenrat, Sitzplatz und Morgenrunde mit festen Beispielen. Das Spiel überträgt keine Daten aus dem geöffneten Hof. Es prüft die Last vor jeder Anfrage und verwendet die gemeinsame Warteschlange ohne den Antwortspeicher des Spiels. Ein serverseitiger Zwischenspeicher ist möglich. Gemessen wird bis zum Abholen im Spielbild. Für sechs gültige Antworten unter der jeweiligen Grenze von 1.400 oder 3.000 ms empfiehlt das Spiel das getestete Profil. Sonst zeigt es eine Alternative oder den konkreten Sperrgrund. Ungültige Antworten werden getrennt gezählt. Pro Versuch gelten höchstens sechs Sekunden, bei kleinerem Profilwert dessen Frist. Die Messung im Menü ersetzt weder den Vergleich aller installierten Modelle noch einen Dauertest bei laufender Simulation.
 
 Der Test mit `--geraeteprobe` prüft 1.399, 1.400 und 1.401 ms. Für die echte Fensterprobe zusätzlich zu `--tal-check --tal-modell=8091:gemma-4-e2b-it` den Schalter `--tal-geraeteprobe` angeben. Die [Ergebnisse](../Weitental2/Tests31/Geraeteprofil-Linux.txt) trennen den kontrollierten Test von der CPU-Messung mit dem unten beschriebenen Server unter Linux. Werte unter paralleler Testlast sind keine Prognose für einen anderen Rechner.
 
@@ -109,6 +109,87 @@ Auf [18b15020](https://github.com/themakina/Bloom-Prosper/commit/18b15020cef4832
 - Acht von acht Anfragen aus den Spielfenstern beantwortet, alle wie die Kernregel. Kein Rückfall. Vergleiche und Gespräch im Median 1,6 s, maximal 1,9 s. Verkaufstour nach Laden 46,66 €. Kasse, Lager und Protokoll geprüft.
 - Die eigene Geräteprobe für zeitkritische Aktionen erreichte bei keiner von sechs Antworten die Frist von 1.400 ms. Maximum 3.508 ms. Empfehlung für diese Konfiguration bleibt ein kleineres Modell oder die klassische Wahl. Keine Windows-, GPU- oder Kaltstartmessung. Das Ergebnis belegt keinen spielerischen Vorteil gegenüber der Kernregel.
 
+### Wie liest man eine Gartenanfrage?
+
+**In Entwicklung.** Die isolierte Fensterprobe mit `--tal-gartenmodell` schreibt für jede der drei Aktionen genau eine Zeile `GARTENMODELL`. Sie nutzt lokale Prüfhöfe und technische Kennungen. Weder Eingaben, Kontext und Modelltext noch eigene Spielstände gehen in die Messung ein. Im normalen Spiel läuft diese Protokollierung nicht.
+
+- **Versand ja** bedeutet, dass die Warteschlange den Auftrag an `ILocalInference.Complete` übergeben hat. Das zählt den Aufruf des lokalen Clients, auch wenn der Dienst nicht erreichbar ist. Eine Empfangsbestätigung des Servers lässt sich daraus nicht ableiten.
+- **Wartezeit** reicht von der Einreihung bis zur Übergabe. Sie umfasst auch das Warten auf die Freigabe durch den vorigen Aufruf. Endet die Frage vorher, erscheint die bis dahin beobachtete Wartezeit mit **Versand nein**. Sperren und Treffer im Antwortspeicher belegen keinen Warteplatz.
+- **Dienstzeit** reicht von der Übergabe bis zur beobachteten Rückgabe oder zum gemeldeten Fehler des Anbieters. Sie umfasst beim lokalen HTTP-Client den Aufbau der Anfrage und das Lesen der Antwort. Bei Abbruch oder Zeitablauf ohne beobachtetes Ende bleibt sie offen. Ein Strich bezeichnet einen fehlenden Messpunkt. Auch ein sehr schneller Aufruf mit gerundet null Millisekunden ist ein Messwert.
+- **Abholung** bleibt die Zeit vom Start der Fensteranfrage vor der Lastprüfung bis zum Abholen in der Oberfläche. Sie kann die Auswertung im Kern und das Warten auf das nächste Spielbild einschließen. Die erneute Prüfung im Fenster und das Zeichnen folgen nach dem Ablesen. Ein Zeitlimit zählt einmal. Verspätete Ergebnisse lösen keinen neuen Abschluss aus.
+- **Kernwahl gleich/abweichend** vergleicht den geprüften Vorschlag mit der klassischen Vorauswahl. Ohne geprüften Vorschlag bleibt der Vergleich offen. Vorschau, eigene Übernahme und Ausführung sind getrennt zu bewerten. Die Fensterprobe bestätigt keinen Auftrag.
+
+Die [Kernprobe](../../native/TalTests/ReasoningTests.cs) mit `--mind` hält einen Anbieter nach dem Widerruf weiter belegt. Für die Folgeanfrage läuft die Dienstfrist noch vor der Übergabe ab. Erst die dritte Anfrage erreicht den Anbieter erneut. Die [Bedienprobe](../../native/Tal/MindDeskChecks.cs) mit `--tal-check --tal-mind` prüft eine Arbeitsspeichersperre, einen tatsächlich aufgerufenen Prüfanbieter, einen Treffer ohne neuen Aufruf und einen Widerruf durch Laden im Pflanzenfenster.
+
+**Kontrollierte Gegenprobe ohne Sprachmodell am 19.12.2026** auf [7b7c1364](https://github.com/themakina/Bloom-Prosper/commit/7b7c13646cfbfa8f3ffe044a2516d3d7cb27623c7c45ff32f66070d6e491cfc1). Nach sechs festen Geräteaufträgen je Profil erhielt der temporäre lokale HTTP-Prüfdienst genau einen Auftrag pro Gartenfenster. Er lieferte eine unzulässige Pflanzenoption, einen erlaubten abweichenden Sitzentwurf und eine um zwei Sekunden verzögerte Morgenempfehlung. Jede Zeile benennt einen Versand. Pro Messpunkt gibt es höchstens einen Wert. Daraus lässt sich keine Verteilung ableiten.
+
+| Aktion | Frist | Wartezeit in ms | Dienstzeit in ms | Abholung in ms | Ausgang |
+| --- | --- | --- | --- | --- | --- |
+| `botany.bed` | 1,4 s | 0,330 | 4,622 | 28 | ungültig |
+| `creative.seat` | 1,4 s | 0,081 | 2,536 | 44 | abweichender Vorschlag |
+| `priority.morning` | 1,4 s | 5,459 | – | 1400 | Zeitlimit |
+| `botany.bed` | 3 s | 0,312 | 5,838 | 56 | ungültig |
+| `creative.seat` | 3 s | 0,092 | 6,118 | 64 | abweichender Vorschlag |
+| `priority.morning` | 3 s | 0,090 | 2002,585 | 2032 | Vorschlag wie Kernwahl |
+
+Die Ergebnisse prüfen die Messpunkte und die Auswahlgrenzen. Für die früheren Läufe mit echtem Modell bleiben die damals nicht gemessenen Teilzeiten offen. Die Abholung verwendet die bestehende Fristuhr in ganzen Millisekunden. Warteschlange und Dienst verwenden eine eigene monotone Stoppuhr.
+
+**Echte Inferenz am 19.12.2026 auf [7b7c1364](https://github.com/themakina/Bloom-Prosper/commit/7b7c13646cfbfa8f3ffe044a2516d3d7cb27623c7c45ff32f66070d6e491cfc1).** Der bereits laufende CPU-Dienst mit Gemma 4 E2B IT UD-Q4_K_XL bearbeitete die Prüfaufträge von sechs frischen Godot-Prozessen ohne Bildausgabe. Vor dem Start um 19:50:36 MEZ beanspruchten die übrigen Prozesse in 24 Fünfsekundenabschnitten durchschnittlich 0,059 und höchstens 0,235 von vier verfügbaren Kernen. Der Spielprozess lief je Durchgang in einem eigenen Prüfverzeichnis.
+
+**Erste zwei Paare in der Reihenfolge kurz/lang und lang/kurz.** Unter 1,4 Sekunden kamen 0 von 6 gültigen Vorschlägen rechtzeitig an, unter 3 Sekunden 6 von 6. Alle sechs entsprachen der Kernwahl. Die Tabelle nennt je Zeitspalte die Zahl der Messwerte und den Median in Millisekunden. Für ein belastbares 95. Perzentil ist die Stichprobe zu klein.
+
+| Aktion | Frist | Versand | Wartezeit | Dienstzeit | Abholung | Abschlüsse |
+| --- | --- | --- | --- | --- | --- | --- |
+| `botany.bed` | 1,4 s | 2 von 2 | 2 / 3,1075 | 0 / – | 2 / 1416 | 2 TimedOut |
+| `creative.seat` | 1,4 s | 2 von 2 | 2 / 0,153 | 0 / – | 2 / 1420 | 2 TimedOut |
+| `priority.morning` | 1,4 s | 2 von 2 | 2 / 0,3075 | 0 / – | 2 / 1420 | 2 TimedOut |
+| `botany.bed` | 3 s | 2 von 2 | 2 / 2,3835 | 2 / 2509,111 | 2 / 2530 | 2 Local |
+| `creative.seat` | 3 s | 2 von 2 | 2 / 0,155 | 2 / 2330,144 | 2 / 2362 | 2 Local |
+| `priority.morning` | 3 s | 2 von 2 | 2 / 0,7495 | 2 / 2136,6 | 2 / 2146 | 2 Local |
+
+**Drittes Paar mit unterschiedlicher Last.** Beim Standardlauf bis 19:51:57 MEZ endeten alle drei Aufrufe am Zeitlimit. Im anschließenden langen Lauf von 19:51:57 bis 19:52:14 MEZ startete gegen 19:52:00,6 ein anderer Build. Weitere Builds und ab etwa 19:52:05,2 eine Logikprüfung liefen parallel. Die drei Serveraufträge begannen laut zeitlich abgeglichenem Serverprotokoll ungefähr um 19:52:02,7, 19:52:07,2 und 19:52:10,8. Die Fenster meldeten nach 3012, 3008 und 3020 ms jeweils das Zeitlimit. Die Überschneidung ist belegt. Welchen Anteil die parallele Arbeit an den Zeitüberschreitungen hatte, lässt sich daraus nicht bestimmen.
+
+**Bilanz aller drei Paare.** 18 mögliche Anfragen, 18 Versände, 0 Sperren, 0 Treffer im Antwortspeicher, 0 vor Versand beendete Wartevorgänge. Beim Standard 0 von 9 rechtzeitig, mit 3 Sekunden 6 von 9. Genau ein Abschluss je Anfrage, insgesamt 6 geprüfte Vorschläge, 12 Zeitlimits, keine ungültige oder veraltete Auswahl, kein Dienstfehler und kein bewusster Abbruch. Die drei Fenster blieben manuell bedienbar und bestätigten keine Buchung. Die feste Geräteprobe vor dem ersten Paar erreichte getrennt 0 von 6 und 6 von 6. Aus dem früheren Lauf auf `24ed7f63` mit 9 von 9 rechtzeitigen Vorschlägen unter drei Sekunden folgt keine Garantie.
+
+Über die sechs Prozesslaufzeiten einschließlich Spielstart lagen die Mittelwerte des Spiels zwischen 0,409 und 0,689 CPU-Kernen, die des Dienstes zwischen 2,024 und 2,865 Kernen. Beim Spiel betrug der höchste gemeldete residente Speicher 723 024 KiB. Beim Dienst lag die größte Stichprobe im Abstand von etwa 250 ms bei 1 839 028 KiB. Kaltstart des Modells, Grafiklast, Windows, GPU und Hybridbetrieb bleiben offen.
+
+### Bleibt das Preisgespräch beim Prüfdienst?
+
+**In Entwicklung.** In [550fbd10](https://github.com/themakina/Bloom-Prosper/commit/550fbd101322de1bb254e0d2554624149b65cc7292ed274cf7e5ef333404b396) übergeben Preisgespräch, Tagesplanung, Gartenberatung, Aussprache und Tagesrückfrage ihre Aufträge über [AskForWindow](../../native/Tal/IntelligenceWindow.cs) an den Spielkern. Zuvor wiederholten fünf Fenster die Auswahl von Gerät, Lastprüfung und Dienst. Das Preisgespräch überging dabei eine ausdrücklich eingerichtete Testlast und den zugehörigen Prüfdienst. Die eigenen Freigaben, Fristen, Abbruchsignale und Bestätigungen der Fenster bleiben erhalten.
+
+Die [Gesprächsprobe](../../native/Tal/MindChecks.cs) mit `--tal-check --tal-mind` öffnet dasselbe Angebot bei 0 MiB und danach bei 4096 MiB simuliertem freiem Arbeitsspeicher. Ein abgeschirmter lokaler HTTP-Empfänger zählte vor der Korrektur bei der Sperre einen unerwarteten Aufruf. Nach der Korrektur zählte er während der gesamten Probe keinen. Erst mit freiem Speicher erhielt der eingerichtete Prüfdienst genau einen Auftrag. Nach der Rückkehr zur Angebotsliste war der Hof bytegleich. Zwei weitere Durchläufe mit unverändertem Prüfprofil bestätigten den Befund. Diese Gegenprobe verwendete kein Sprachmodell.
+
+### Wie viel Zeit hat die Gartenhilfe?
+
+**In Entwicklung.** Unter **Esc → Bloom Intelligence → Lokales Modell** kannst du für die Gartenhilfe **1,4 s (Standard)** oder **3 s** wählen. Klicke anschließend auf **Geräteprofil speichern**. Die gespeicherte Wartezeit steht unter dem Auswahlfeld. Ältere Geräteprofile bleiben bei 1,4 Sekunden. Für die Rückkehr zum Standard wähle wieder **1,4 s** und speichere. Die Wahl gehört nur zu diesem Gerät.
+
+Die Einstellung gilt für den Pflanzenrat, die Sitzplatzsuche und die Empfehlung für Schritt 1 der Morgenrunde. Das **Dienstlimit** begrenzt den einzelnen Modellaufruf einschließlich der Wartezeit. Ist es kürzer als die Wartezeit der Gartenhilfe, kann der Aufruf schon vorher enden. Du kannst weiterhin sofort selbst wählen. Ein Themenwechsel, das Schließen oder Laden verwirft die offene Beratung. Die Modellfreigabe, die Lastgrenzen und die Bestätigung von Aufträgen bleiben davon unabhängig.
+
+**Benchmark starten** prüft sechs feste Beispiele ohne Daten des aktuellen Hofs. Der Bericht nennt die geprüfte Zeitgrenze. Nur eine zulässige, vor der Grenze abgeholte Antwort zählt als rechtzeitig. Beim Wechsel der Wartezeit verschwindet das bisherige Ergebnis. Die neue Messung beginnt erst auf Wunsch nach dem Speichern. Der Benchmark ändert keine Einstellung.
+
+Die [Kernprobe](../../native/TalTests/DeviceBenchmarkTests.cs) mit `--geraeteprobe` prüft das Altprofil, die gespeicherte Wahl, die Grenzen bei 1.399/1.400/1.401 sowie 2.999/3.000/3.001 ms und ein kürzeres Dienstlimit. Die [Bedienprobe](../../native/Tal/MindDeskChecks.cs) mit `--tal-check --tal-mind` prüft den Wechsel, die Anzeige, das Rücksetzen und den Widerruf. Für den getrennten echten Fenstervergleich im isolierten Prüfverzeichnis die beiden Aufrufe mit demselben lokalen Dienst verwenden.
+
+```sh
+BLOOM_TAL_QA="$(mktemp -d)" "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-modell=8091:gemma-4-e2b-it --tal-gartenmodell
+BLOOM_TAL_QA="$(mktemp -d)" "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-modell=8091:gemma-4-e2b-it --tal-gartenmodell --tal-gartenlang
+```
+
+Der Zusatz `--tal-gartenlang` wählt die längere Frist über das sichtbare Profilfeld im [Testlauf](../../native/Tal/MindLiveChecks.cs). Nur die Kombination mit `--tal-gartenmodell` und dem bereits freigegebenen Modelltest verwendet diese Option. Der freiwillige Zusatz `--tal-geraeteprobe` stellt den sechs festen Beispielen dieselbe Frist ein. Die Ergebnisse von Geräteprobe und tatsächlichen Fensterabfragen getrennt auswerten.
+
+**Kontrollierte Gegenprobe ohne Sprachmodell.** Auf [24ed7f63](https://github.com/themakina/Bloom-Prosper/commit/24ed7f63a62ae5d75319f543dbf22386dbf797738c47cb73ae4158e553287492) lieferte ein lokaler HTTP-Prüfdienst die Morgenwahl nach zwei Sekunden. Beim Standard meldete das Fenster nach 1.412 ms das Zeitlimit. Nach dem Wechsel auf drei Sekunden übernahm es nach 2.020 ms die zulässige Auswahl. Beide Profile verwarfen eine nicht angebotene Pflanzenoption und übernahmen einen zulässigen alternativen Sitzentwurf. Die Spielstände blieben unverändert. Die zusätzliche Geräteprobe mit Xvfb und Softwaregrafik prüfte bei 1.280 × 720 Pixeln das Auswahlfeld, die getrennten Ergebnisse und das Zurücksetzen. Der Softwaretreiber meldete, dass er die V-Sync-Einstellung nicht umschalten kann.
+
+**Vergleich mit echter lokaler Inferenz am 19.12.2026.** Auf demselben Commit `24ed7f63` liefen sechs getrennte Godot-Prozesse ohne Bildausgabe mit je einem eigenen Prüfprofil. Die Reihenfolge der Fristen war kurz/lang, lang/kurz und kurz/lang. Der lokale Dienst lief durchgehend auf der CPU mit Gemma 4 E2B IT UD-Q4_K_XL. Vor dem Start lag die CPU-Nutzung außerhalb des Dienstes in 24 aufeinanderfolgenden Fünfsekundenabschnitten bei höchstens 0,034 von vier verfügbaren Kernen. Während des Vergleichs beanspruchten Spiel und übrige Prozesse zusammen im Mittel 0,56 Kerne.
+
+| Gartenhilfe | 1,4 s · dreimal Zeitlimit, Abholung in ms | 3 s · dreimal rechtzeitig, Abholung in ms | Vorschlag bei 3 s |
+| --- | --- | --- | --- |
+| Pflanzenrat `botany.bed` | 1400 / 1408 / 1404 | 1960 / 1868 / 2212 | `water` |
+| Sitzplatz `creative.seat` | 1412 / 1408 / 1412 | 2184 / 2136 / 2548 | `light` |
+| Morgenrunde `priority.morning` | 1412 / 1436 / 1400 | 1892 / 2332 / 2020 | `bed407` |
+
+Jede Anfrage endete genau einmal. Bei 1,4 Sekunden verwarf das Fenster alle neun Anfragen wegen Zeitablaufs. Diese Zeiten messen, wann die Oberfläche das Zeitlimit feststellte. Bei drei Sekunden übernahm sie neun zulässige Vorschläge aus je drei Optionen. Die manuelle Wahl blieb erreichbar und der Hof unverändert. Es gab je Hilfe und Frist null bewusste Abbrüche, ungültige Abschlüsse, Cachetreffer oder Dienstfehler. Die Freigabe wurde jeweils erst nach Abschluss zurückgenommen. Ein Widerruf während einer laufenden Anfrage gehört zur getrennten kontrollierten Probe.
+
+Die zusätzliche Geräteprobe lief jeweils vor den drei Beratungen des ersten Paars. Bei 1,4 Sekunden lagen 0 von 6 festen Beispielen unter der Grenze, der langsamste Abschluss dauerte 3068 ms. Bei drei Sekunden lagen 6 von 6 darunter, der langsamste Abschluss dauerte 2340 ms. Die Geräteprobe wartet für die Zeitmessung auch über die gewählte Gartenfrist hinaus. Die kleine Stichprobe gilt nur für diese Linux-CPU-Konfiguration. Windows, GPU und Hybridbetrieb brauchen eigene Messungen. Der Standard bleibt bei 1,4 Sekunden.
+
 ### Wie lange wartet das Spiel auf die drei Gartenhilfen?
 
 Der optionale [Fensterlauf](../../native/Tal/MindLiveChecks.cs) misst im laufenden Spiel vom Setzen der Frist unmittelbar vor `AskLocal` bis zum Abholen in [PollOpinion](../../native/Tal/PlantCounsel.cs). Er verwendet das im Testfenster gespeicherte Geräteprofil, den normalen lokalen Dienst und die Lastprüfung des Spiels. Den Server vorher selbst auf demselben Rechner starten. Das Beispiel setzt ein gebautes Spiel und den bereits laufenden Dienst für Gemma 4 E2B voraus.
@@ -119,7 +200,7 @@ BLOOM_TAL_QA="$(mktemp -d)" "$GODOT" --headless --path native/Tal --fixed-fps 60
 
 Der [Pflanzenrat](../../native/Tal/PlantCounsel.cs) öffnet ein trockenes Beet. Die [Sitzplatzsuche](../../native/Tal/SeatPanel.cs) vergleicht mehrere bezahlbare Entwürfe für den Abend. Ein ausdrücklich verlangtes Bauteil kann die Wahl auf einen einzigen Entwurf beschränken und damit die Anfrage entfallen lassen. Die [Morgenrunde](../../native/Tal/TodayPanel.cs) vergleicht mehrere Schritte des gespeicherten Hofprofils. Alle drei Fälle laufen im Modus **Analyse** mit der Berechtigung für Vorschläge. Jeder Versuch prüft die manuelle Wahl, einen unveränderten Spielstand und das Ausbleiben eines Auftrags. Zum Schluss widerruft der Test die Gerätefreigabe.
 
-Jede Zeile `GARTENMODELL` nennt die Aktion, die Zahl der geprüften Optionen, den Ausgang, die Abholzeit in Millisekunden und die Kennung einer übernommenen Auswahl. `Local` belegt eine gültige Antwort des Dienstes, `Cached` eine wiederverwendete Wahl. Die Oberfläche übernimmt nur eine weiterhin freigegebene Option vor 1.400 ms. Ab dieser Grenze gilt `TimedOut`. Daraus lässt sich die Gültigkeit einer späteren Ausgabe nicht ableiten. `Invalid` bezeichnet eine unzulässige Antwort. `Budget` meldet eine Sperre vor dem Versand. Der Marker `OK GARTENFENSTER` bestätigt den Bedienweg einschließlich möglicher Rückfälle. Er zählt keine ausgeführten Behandlungen, Bauarbeiten oder Morgenaufträge.
+Jede Zeile `GARTENMODELL` nennt die Aktion, die Zahl der geprüften Optionen, den Ausgang, die Abholzeit in Millisekunden und die Kennung einer übernommenen Auswahl. `Local` belegt eine gültige Antwort des Dienstes, `Cached` eine wiederverwendete Wahl. Im Standardprofil übernimmt die Oberfläche nur eine weiterhin freigegebene Option vor 1.400 ms. Ab dieser Grenze gilt `TimedOut`. Daraus lässt sich die Gültigkeit einer späteren Ausgabe nicht ableiten. `Invalid` bezeichnet eine unzulässige Antwort. `Budget` meldet eine Sperre vor dem Versand. Der Marker `OK GARTENFENSTER` bestätigt den Bedienweg einschließlich möglicher Rückfälle. Er zählt keine ausgeführten Behandlungen, Bauarbeiten oder Morgenaufträge.
 
 Mit `--tal-geraeteprobe` zusätzlich zum obigen Aufruf läuft zuerst der Gerätevergleich mit sechs festen Beispielen. Seine Sammelmeldung `OK GERÄTEFENSTER` getrennt auswerten. Für wiederholte Messungen je Aufruf ein neues Prüfverzeichnis und einen eigenen Spielprozess verwenden. Der externe Server kann frühere Aufträge zwischenspeichern. Die Abholzeit umfasst Lastprüfung, Warteschlange, Modell und Spielbilder. Sie trennt diese Anteile noch nicht. Linux ohne Bildausgabe belegt weder Windows noch Grafiklast oder persönliche Spielabnahme.
 
@@ -128,6 +209,37 @@ Mit `--tal-geraeteprobe` zusätzlich zum obigen Aufruf läuft zuerst der Geräte
 **Linux unter paralleler Last.** Der [erste Fensterlauf mit a71a50e4](https://github.com/themakina/Bloom-Prosper/commit/a71a50e4f6ebb2fe59dc5ac075d7bf92cc553bc031a9b87867819f4de45e8a6e) entstand vor der getrennten Erfassung bewusster Abbrüche. Beim Start der Probe neben weiteren Kernprüfungen betrug die Last im Minutenmittel 12,93 bei einem CPU-Kontingent von vier Kernen. Gemma 4 E2B auf Port 8091 erreichte schon bei der ersten festen Geräteaufgabe das Dienstzeitlimit der Geräteprobe. Von den sechs vorgesehenen Geräteaufgaben wurde deshalb nur eine abgeschlossen. Die drei Fenster boten jeweils drei Optionen an. Der Pflanzenrat verwarf die Auswahl nach 1.424 ms, der Sitzplatz und die Morgenrunde nach jeweils 1.408 ms. Die Zuordnung bleibt auch mit den [getrennten Ausgängen ab 1b4d5110](https://github.com/themakina/Bloom-Prosper/commit/1b4d5110864f48d85bc5f95b526686b56df5b09f477c09fee897488642b2188e) eindeutig. Die drei Fenster warteten jeweils bis über die Abholfrist hinaus. Damit zählen drei Zeitüberschreitungen, kein bewusster Abbruch und keine nachgewiesene ungültige Antwort. Nachträgliche Dienstabbrüche zählen nicht erneut. Die Dienstlaufzeiten einzelner Ausgaben wurden in diesem Fensterlauf nicht gemessen. Kein Vorschlag wurde übernommen, alle drei manuellen Wege blieben verfügbar. Diese Einzelprobe begründet keine Friständerung.
 
 **Getrennte Gegenprobe ohne Modell.** Ein vorübergehender HTTP-Prüfdienst auf der Loopback-Adresse beantwortete alle sechs festen Aufträge rechtzeitig. Im folgenden Fensterlauf wies der Pflanzenrat eine nicht angebotene Kennung als `Invalid` zurück. Die Sitzplatzsuche übernahm eine erlaubte Alternative als Vorschau. Die Morgenrunde übernahm nach dem Fristende keine Wahl. Die drei Proben lösten keine Aufträge aus. Diese kontrollierte Gegenprobe belegt die Einhaltung der Auswahlgrenzen, nicht die Qualität oder Geschwindigkeit eines Sprachmodells.
+
+### Vergleich bei geringer Hintergrundlast
+
+[Spielcode 1b4d5110](https://github.com/themakina/Bloom-Prosper/commit/1b4d5110864f48d85bc5f95b526686b56df5b09f477c09fee897488642b2188e) · 19.12.2026 · gleicher Rechner, gleiches laufendes Modell. Vor Beginn lagen 24 aufeinanderfolgende Fünfsekundenabschnitte ohne den Modellprozess im Mittel bei 0,033 und höchstens bei 0,063 belegten Kernen. Dazu wurde die Prozesszeit von `llama-server` vom CPU-Verbrauch der gesamten Kontrollgruppe abgezogen. Während der Fensterläufe nutzte der Dienst im Mittel 2,404 Kerne, alle übrigen Prozesse einschließlich des Spiels zusammen 0,595. Während der folgenden Kernprobe waren es 3,604 und 0,239 Kerne. Der Server blieb durchgehend geladen. Ein Kaltstart wurde nicht gemessen.
+
+Drei getrennte Spielstarts führten je eine Abfrage pro Gartenhilfe aus. Beim ersten Start lief zusätzlich die feste Geräteprobe. Von deren sechs Aufgaben war eine rechtzeitig, die langsamste dauerte 3.524 ms. Für die Spielfenster zählt der Zeitpunkt, zu dem die Antwort abgeholt oder das Zeitlimit erkannt wird.
+
+| Gartenhilfe | Abholung im Fenster in ms | Rechtzeitig übernommen | Getrennte Kernprobe gültig | Median im Kern | Kernwahl und Modellwahl |
+|---|---|---|---|---:|---|
+| `botany.bed` | 1.412 / 1.404 / 1.408 | 0/3 | 3/3 | 1.894 ms | `water` |
+| `creative.seat` | 1.400 / 1.404 / 1.416 | 0/3 | 3/3 | 1.623 ms | `light` |
+| `priority.morning` | 1.404 / 1.428 / 1.412 | 0/3 | 3/3 | 1.908 ms | `bed407` |
+
+Alle neun Fenster meldeten genau einmal `TimedOut`. Auch die Abholung bei genau 1.400 ms lag außerhalb der Frist. Die manuelle Wahl blieb möglich. Keine Abfrage veränderte den Hof. Keiner dieser Zeitwerte ist eine vollständige Dienstlaufzeit.
+
+Eine getrennte, temporäre C#-Probe fragte danach auf demselben Spielkern dreimal abwechselnd jede Hilfe mit `AskLocal` ab. Pro Versuch wurden ein geprüfter Ausgangshof und ein frischer `MindService` verwendet. Nur die Lastfreigabe war simuliert (11 % CPU, 4.096 MiB frei, 512 MiB Grafikspeicher und 10 % Grafiklast). Die Dienstfrist betrug 60 Sekunden. Jede Antwort kam aus einem eigenen Aufruf, bestand die Auswahlprüfung und entsprach im jeweiligen Fall der Kernwahl. Alle neun Aufrufe dauerten länger als 1.400 ms. Die Spielstände blieben bytegleich.
+
+Der frühere Formatfehler beim Abendplatz trat in diesen drei Kernversuchen nicht auf. Seit [4639688f](https://github.com/themakina/Bloom-Prosper/commit/4639688f1c21aad52972d1f5f8f69dbf8326a2e1896959ce5777b67096316698) benennt der Sitzplatzauftrag den Bezug zwischen Abendlicht und Leuchte. Die drei gültigen Antworten für diese Vorliebe belegen keine allgemeine Rangfolge aller Sitzwünsche. Aus den Messreihen folgt keine neue Zeitgrenze.
+
+### Was zählt als Abbruch oder Zeitlimit?
+
+Ist ein laufender Gartenrat beim Wechsel der Frage, bei eigener Wahl, Schließen oder Laden noch offen, zählt die [Oberflächenprobe](../../native/Tal/PlantCounsel.cs) einen Widerruf als `Cancelled`. Ein [regulär abgeholtes Ergebnis](../../native/Tal/MindLiveChecks.cs) zählt einmal. Ab 1.400 ms gilt dabei `TimedOut`. Das anschließende Abmelden des Dienstes erzeugt keinen zweiten Ausgang. Die Zählung bleibt im Testprozess. Sie schreibt weder Freitext noch weitere Felder in den Spielstand.
+
+Auf Dienstebene gibt eine [zurückgezogene Anfrage](../../native/TalCore/LocalReasoning.cs) ihren Warteplatz unmittelbar frei. Eine bereits gestartete Berechnung behält den einzigen Dienstplatz bis zur tatsächlichen Freigabe. Ein Abbruch vor dem Versand zählt weder als Budgetgrenze noch als Cachetreffer. Eine abgelaufene Dienstfrist bleibt ein Zeitlimit. Einen expliziten Widerruf darf der [Spielkern](../../native/TalCore/ModelAdvice.cs) weder als Modellwahl noch als abschließende Tagesentscheidung behandeln. Die bestehende Auswahl bleibt erhalten.
+
+Die beiden Ebenen getrennt auswerten. Ein Beetrat kann im Fenster sein Zeitlimit erreichen und deshalb beim Dienst einen Widerruf auslösen. In der Statistik des Fensters zählt dafür nur das Zeitlimit. Vor dem Versand entfernte Warteaufträge sind keine Inferenzversuche. Die Probe erfasst noch keine vollständige Statistik aller Spielaktionen.
+
+- `Tal.Tests.dll --mind` prüft mit `OK BERATUNGSABBRUCH` alle 16 belegten Warteplätze bei gehaltenem Dienst. Nach dem Widerruf sind alle 16 Fragen beendet. Eine neue Anfrage kann sofort warten. Insgesamt erreichen nur zwei Aufträge den Testdienst, jeweils einzeln.
+- `Tal.Tests.dll --regen` prüft mit `OK LOKALAUSFALL` einen bewussten Abbruch während eines HTTP-Aufrufs auf der Loopback-Adresse. Die separate Auswertung mit einer Sekunde Dienstfrist muss weiterhin `TimedOut` ergeben.
+- `Tal.Tests.dll --geraeteprobe` prüft unter anderem die Grenzen bei 1.399, 1.400 und 1.401 ms sowie die Weitergabe eines Abbruchs.
+- `--tal-check --tal-mind` prüft mit `OK HOFABBRUCH` das Laden während einer offenen Pflanzenberatung. Die späte Prüfantwort gelangt nicht in den geladenen Hof. Der Fensterzähler steigt um genau eins.
 
 ### Wie wird fachliche Richtigkeit geprüft?
 
@@ -168,7 +280,7 @@ Vor der Messung unter **Esc → Bloom Intelligence → Bereiche** für Bloom Bot
 | BP-021.08 · Sitzplatz | `creative.seat` | Bei der [Sitzplatzsuche](../../native/Tal/SeatPanel.cs) müssen mindestens zwei passende, freie Entwürfe zur Wahl stehen. |
 | BP-024.05 · Morgenrunde | `priority.morning` | Im [gespeicherten Hofprofil](../../native/Tal/TodayPanel.cs) mit mehr als einem Schritt, ohne Gebietseinschränkung oder ausgeschlossene Beete, **Lokale Empfehlung für Schritt 1** wählen. |
 
-[RequestOpinion und PollOpinion](../../native/Tal/PlantCounsel.cs) setzen vor dem Aufruf von `AskLocal` eine Frist von **1.400 ms Echtzeit**. Beim Abholen ab dieser Grenze verwirft die Oberfläche die Antwort, selbst wenn der Dienst schon fertig ist. Daher auch die Zeit bis zum Abholen messen. Das [Geräteprofil](../../native/TalCore/LocalReasoning.cs) erlaubt 1 bis 60 Sekunden, standardmäßig 60. Diese Frist läuft ab Einreihung einschließlich Wartezeit. Eine Anfrage läuft, bis zu 16 warten. Bis zu 128 Ergebnisse bleiben für weniger als 40 Sekunden wiederverwendbar. Ein Treffer im Zwischenspeicher ist keine neue Dienstanfrage.
+[RequestOpinion und PollOpinion](../../native/Tal/PlantCounsel.cs) setzen vor dem Aufruf von `AskLocal` die gespeicherte Frist von **1.400 oder 3.000 ms Echtzeit**. Beim Abholen ab dieser Grenze verwirft die Oberfläche die Antwort, selbst wenn der Dienst schon fertig ist. Daher auch die Zeit bis zum Abholen messen. Das [Geräteprofil](../../native/TalCore/LocalReasoning.cs) erlaubt 1 bis 60 Sekunden, standardmäßig 60. Diese Frist läuft ab Einreihung einschließlich Wartezeit. Eine Anfrage läuft, bis zu 16 warten. Bis zu 128 Ergebnisse bleiben für weniger als 40 Sekunden wiederverwendbar. Ein Treffer im Zwischenspeicher ist keine neue Dienstanfrage.
 
 ### Welche Prüfung belegt was?
 

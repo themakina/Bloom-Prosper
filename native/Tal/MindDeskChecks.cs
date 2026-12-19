@@ -12,10 +12,21 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         ForgetOpinion();ForgetAmends();ClearPlanner();  // ↳ Ruft ForgetOpinion auf
         probeService=null;probeLoad=null;device=null;dailyWorld=null;  // ↳ Setzt probeService auf null
     }  // ↳ Ende von EndProbe
-    internal bool PlanPending=>suggestion!=null;  // ↳ PlanPending liefert suggestion!=null
+    internal bool SuggestionPending=>suggestion!=null;  // ↳ Prüft die gemeinsame Warteanzeige für Preisgespräch und Tagesplanung
     internal bool AmendsPending=>amendsJob!=null;  // ↳ AmendsPending liefert amendsJob!=null
     internal BloomTicket? Proposal=>dayProposal;  // ↳ Proposal liefert dayProposal
+    internal string TalkNote=>reply;  // ↳ Zeigt der Bedienprobe den Status der aktuellen Verhandlung
     internal string PlanNote=>planInfo;  // ↳ PlanNote liefert planInfo
+    internal int StoredGardenLimit=>DeviceBenchmark.GardenLimit(ReadDevice());  // ↳ Kontrolliert die gespeicherte Wahl getrennt vom Entwurf
+    internal Rect2 GardenSlot;  // ↳ Behält die reservierte Fläche einschließlich des tatsächlichen Fensterversatzes für die Probe
+    internal bool GardenFieldFits{  // ↳ Prüft Beschriftung und reservierten Platz im sichtbaren Gerätefenster
+        get{  // ↳ Verwendet die Geometrie nach Skalierung
+            var selector=Widget<OptionButton>("model.garden");  // ↳ Greift auf die sichtbare Auswahl der Wartezeit zu
+            var area=new Rect2(selector.Position,selector.Size*selector.Scale);  // ↳ Berücksichtigt die Skalierung des Gerätefensters
+            return selector.Visible&&GardenSlot.Encloses(area)&&  // ↳ Vermeidet Überschneidungen mit Anleitung und Ergebnis
+                selector.GetThemeFont("font").GetStringSize(selector.Text,fontSize:selector.GetThemeFontSize("font_size")).X<selector.Size.X-64;  // ↳ Lässt Platz für Ausklapppfeil und Ränder
+        }  // ↳ Ende der Platzprüfung
+    }  // ↳ Ende der Prüfeigenschaft
     internal ModelEndpoint Endpoint=>Device;  // ↳ Endpoint liefert Device
     internal string GateText=>GateNote(true);  // ↳ GateText liefert GateNote(true)
     internal void UseLoad(MachineLoad load)=>probeLoad=load;  // ↳ UseLoad liefert probeLoad=load
@@ -84,6 +95,22 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Ui.UseLoad(new(0,0));  // ↳ Unterschreitet die Speicherreserve.
         Hit("Benchmark starten");yield return 0;  // ↳ Versucht eine zweite Messung mit gesperrtem Speicher.
         Must(sample.Calls==6&&Ui.BenchmarkNote.Contains("Arbeitsspeicher"),"Keine Testfrage bei RAM-Sperre");  // ↳ Die Sperre verhindert schon die erste Anfrage.
+        Ui.UseLoad(new(.1,4096,512,.1));  // ↳ Gibt die Testreserve vor der längeren Probe erneut frei
+        var field=Ui.Widget<OptionButton>("model.garden");  // ↳ Prüft die neue Profilwahl am echten Bedienelement
+        Must(field.Selected==0&&Ui.GardenFieldFits&&Ui.BenchmarkNote.Contains("Unter 1,4 s"),$"Standardfrist und Platz im Gerätefenster · {field.Selected} · {Ui.GardenSlot} · {field.Position} · {field.Size} · {field.Scale} · {Ui.BenchmarkNote}");  // ↳ Sichert die kurze Vorgabe einschließlich der Benchmarkanzeige
+        Choose("model.garden",1);yield return 0;  // ↳ Ändert zunächst nur die noch ungespeicherte Auswahl
+        Must(!Ui.Endpoint.LongerGardenAdvice&&!Ui.HasAction("Benchmark starten")&&Ui.BenchmarkNote==""&&Ui.GardenFieldFits,"Entwurf ohne alten Messwert");  // ↳ Ein früheres Ergebnis darf nicht für das neue Profil erscheinen
+        Hit("Geräteprofil speichern");yield return 0;  // ↳ Bestätigt die Wartezeit über den vorgesehenen Bedienweg
+        Must(Ui.Endpoint.LongerGardenAdvice&&Ui.StoredGardenLimit==3000&&Ui.HasAction("Benchmark starten"),"3 Sekunden nach Speichern");  // ↳ Liest das gespeicherte Prüfprofil erneut ein
+        Hit("Benchmark starten");yield return 0;  // ↳ Prüft denselben Testdienst mit der neuen Grenze
+        for(int frame=0;frame<900&&Ui.HasAction("Test abbrechen");frame++)yield return 0;  // ↳ Wartet über Spielbilder ohne den Dienst zu blockieren
+        Must(sample.Calls==12&&Ui.BenchmarkNote.Contains("Unter 3 s")&&untouched.SequenceEqual(ValleyStore.Encode(V)),"Getrennte Messung für 3 Sekunden");  // ↳ Prüft sechs frische Fragen und einen unveränderten Hof
+        Choose("model.garden",0);yield return 0;  // ↳ Stellt die ursprüngliche Wartezeit im Entwurf wieder her
+        Must(Ui.Endpoint.LongerGardenAdvice&&Ui.BenchmarkNote==""&&!Ui.HasAction("Benchmark starten"),"Rücksetzen erst nach Bestätigung");  // ↳ Der vorige Bericht verschwindet auch beim Rückwechsel
+        Ui.Widget<CheckButton>("model.enabled").ButtonPressed=false;yield return 0;  // ↳ Nimmt die Testfreigabe zusammen mit der längeren Frist zurück
+        Hit("Geräteprofil speichern");yield return 0;  // ↳ Speichert das deaktivierte Profil in der isolierten Prüfablage
+        Must(!Ui.Endpoint.Enabled&&Ui.StoredGardenLimit==1400&&!Ui.HasAction("Benchmark starten"),"Standard ohne Modellzugriff");  // ↳ Verhindert einen nachträglichen Versand
+        GD.Print($"OK FRISTWAHL · {GetWindow().Size.X} × {GetWindow().Size.Y} · 1,4 s und 3 s, erst nach Speichern, getrennte Ergebnisse, Rücksetzen und Widerruf");  // ↳ Nennt die tatsächlich geprüfte Fenstergröße
         Ui.UseProbe(mind,new MachineLoad(.1,4096,512,.1));  // ↳ Stellt den ursprünglichen Anbieter wieder her.
         GD.Print("OK PROFILPROBE · sechs Antworten · Hof unverändert · RAM-Sperre ohne Anfrage");  // ↳ Kennzeichnet die kontrollierte Fensterprobe.
         Hit("Bereiche");yield return 0;  // ↳ Löst „Bereiche“ im Test aus
@@ -128,7 +155,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Open("options");yield return 0;Hit("Bloom Intelligence");yield return 0;Hit("Tagesplanung");yield return 0;  // ↳ Ruft Open mit "options" auf
         IEnumerable<int> Plan(string label){  // ↳ Definiert die lokale Funktion Plan
             Hit(label);yield return 0;  // ↳ Ruft Hit mit label auf
-            for(int i=0;i<600&&Ui.PlanPending;i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<600&&Ui.PlanPending
+            for(int i=0;i<600&&Ui.SuggestionPending;i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<600&&Ui.SuggestionPending
             yield return 0;  // ↳ Gibt 0 als nächsten Wert aus
             Must(Ui.Proposal is {Available:true},label+" · "+Ui.Proposal?.State.Block);  // ↳ Prüft Ui.Proposal is {Available:true}
         }  // ↳ Ende von Plan
@@ -244,6 +271,34 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(hungry.Feed&&hungry.Soil.N==40&&V.F.Items["compost"]==0&&!dryPlot.Feed,"Nur das gewählte Beet gedüngt");  // ↳ Belegt Verbrauch und Wirkung im Spiel
         LoadWorld(recorded);yield return 0;  // ↳ Kehrt zum unveränderten Prüfhof zurück
         GD.Print("OK KOMPOSTWAHL · Beetwechsel, Sperrgrund, eine Portion und bestätigte Düngung am gewählten Beet");  // ↳ Kennzeichnet den Bediennachweis
+        LoadWorld(Example());World.MorningView(V);  // ↳ Stellt ein Beet mit gültigen Alternativen bereit
+        Must(V.ConfigureMind("botany",new(Assistance.Analysis,Permission:Authority.Propose)).Ok,"Analyse für Abbruchprobe");yield return 0;  // ↳ Erlaubt nur eine Empfehlung
+        Hit("Feuchte am Beet");yield return 0;  // ↳ Öffnet den direkten Pflanzenrat
+        var answer=new ScriptedMind(_=>"water");  // ↳ Die feste Testantwort kennt weder Spielstand noch private Eingaben
+        Ui.UseProbe(answer,new MachineLoad(0,0));  // ↳ Die erste Anfrage scheitert noch vor der Warteschlange
+        int before=Ui.GardenFinished;  // ↳ Die drei folgenden Anfragen dürfen zusammen nur einen Aufruf auslösen
+        Hit("Lokalen Rat fragen");yield return 0;  // ↳ Fragt im echten Pflanzenfenster ohne Speicherreserve
+        Must(Ui.GardenResult is {Kind:ReplyKind.Budget,Route:"Arbeitsspeicher"} blocked&&blocked.Times==default&&answer.Calls==0,"Lastsperre ohne Dienstzeiten");  // ↳ Ohne Übergabe darf keine Nullmessung entstehen
+        Ui.UseLoad(new(.1,4096,512,.1));  // ↳ Gibt die Testreserve frei
+        Hit("Lokalen Rat fragen");yield return 0;  // ↳ Fordert eine gültige Empfehlung an
+        for(int i=0;i<120&&Ui.WaitingForOpinion;i++)yield return 0;  // ↳ Hält die Eingabeschleife während der Rückfrage frei
+        Must(Ui.GardenResult is {Kind:ReplyKind.Local,Times:{Sent:true,WaitMs:>=0,ServiceMs:>=0}}&&answer.Calls==1,"Dienstzeit im Pflanzenfenster");  // ↳ Beide Messpunkte gehören genau einem Versand
+        for(int i=0;i<2&&!Ui.HasAction("Lokalen Rat fragen");i++)yield return 0;  // ↳ Wartet bis zur Freigabe nach der Belegtanzeige aus dem letzten Bild
+        Hit("Lokalen Rat fragen");yield return 0;  // ↳ Wiederholt dieselbe Frage ohne Hofänderung
+        Must(Ui.GardenFinished==before+3&&Ui.GardenResult is {Kind:ReplyKind.Cached,Route:"Zwischenspeicher"} hit&&hit.Times==default&&answer.Calls==1,"Treffer ohne neuen Versand");  // ↳ Derselbe Dienst darf kein zweites Mal gezählt werden
+        GD.Print("OK GARTENZEIT · Pflanzenrat, Lastsperre, ein Versand mit Warte- und Dienstzeit, ein Treffer ohne Versand");  // ↳ Kennzeichnet die Messung mit kontrollierter Antwort
+        var openAnswer=new AnswerProbe(System.Environment.CurrentManagedThreadId);  // ↳ Hält eine echte Fensteranfrage mit kontrolliertem Prüfdienst offen
+        Ui.UseProbe(openAnswer,new MachineLoad(.1,4096,512,.1));  // ↳ Verwendet keinen externen Dienst und kein persönliches Geräteprofil
+        int finished=Ui.GardenFinished;  // ↳ Vergleicht die Anzahl der Endzustände vor und nach dem Laden
+        Hit("Lokalen Rat fragen");yield return 0;  // ↳ Setzt einen Beratungsvorgang in Gang
+        for(int i=0;i<120&&!openAnswer.Started;i++)yield return 0;  // ↳ Wartet gezielt auf die Übergabe an den kontrollierten Anbieter
+        Must(openAnswer.Started&&Ui.WaitingForOpinion,"Anfrage vor dem Hofwechsel");  // ↳ Verhindert einen Erfolg ohne laufende Anfrage
+        LoadWorld(recorded);yield return 0;  // ↳ Das Laden nimmt die alte Anfrage zurück
+        openAnswer.Choose("history");yield return 0;yield return 0;  // ↳ Eine verspätete Antwort darf im anderen Hof nicht erscheinen
+        Must(!Ui.WaitingForOpinion&&Ui.GardenFinished==finished+1&&Ui.GardenResult is {Kind:ReplyKind.Cancelled,Pick:"",Times:{Sent:true,WaitMs:>=0,ServiceMs:null}}&&!V.Busy,  // ↳ Die alte Anfrage endet genau einmal und ohne Auswahl
+            "Abbruch beim Laden nur einmal zählen");  // ↳ Nennt die relevante Grenze beim Scheitern
+        Ui.EndProbe();  // ↳ Trennt den synthetischen Dienst wieder vom Spiel
+        GD.Print("OK HOFABBRUCH · geladener Hof ohne späte Wahl, ein Widerruf und keine zusätzliche Zeitüberschreitung");  // ↳ Belegt den Abbruch im laufenden Spiel
         GD.Print("OK PFLANZENAKTE · Pflanzenverlauf mit und ohne gespeicherte Werte, keine erfundenen Messungen");  // ↳ Meldet die erfolgreiche Fensterprüfung
         GD.Print($"OK KI-MODULE 3D · Einstellungen für Economy, World, Social und Advisor, Lastprüfung im Gerätefenster mit Sperrgrund, Kernentscheid am Morgen, {mind.Calls} Modellantworten, Tagesnachfrage zurückgenommen, Pflanzensprechstunde, Beetprognose, Verkaufstour {Euro.Show(quoted)} nach Laden, Protokoll nach dem Laden erhalten, Hofrat, Aussprache vertagt, Gewohnheit vergessen");  // ↳ Gibt $"OK KI-MODULE 3D ·… aus
     }  // ↳ Ende von MindDeskChecks

@@ -24,7 +24,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(!mindOpen||mindTab!=1||draftDevice!=Device){StopBenchmark();return;}  // ↳ Ein Profilwechsel entwertet den Befund.
         if(run.Done||benchmarkStop==null)return;  // ↳ Die Empfehlung bleibt bis zum Wechsel sichtbar.
         string prior=run.Summary;  // ↳ Zeichnet Fortschritt nur bei einer Änderung neu.
-        run.Poll(run.NeedsLoad?probeLoad??LocalLoad():default,benchmarkStop.Token);  // ↳ Schließt die Wartezeit bis zu diesem Bild ein.
+        run.Poll(run.NeedsLoad?LocalLoad():default,benchmarkStop.Token);  // ↳ Schließt die Wartezeit bis zu diesem Bild ein.
         if(run.Summary!=prior)QueueRedraw();  // ↳ Aktualisiert den Hinweis und die Schaltfläche.
     }  // ↳ Ende von PollBenchmark
 
@@ -44,14 +44,20 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         SearchField("model.name",158,440,534,e.Name,s=>draftDevice=draftDevice with{Name=s},"Modellname des lokalen Servers");  // ↳ Ruft SearchField auf
         RangeField("model.port","Port",158,503,534,e.Port,1024,65535,n=>draftDevice=draftDevice with{Port=n});  // ↳ Ruft RangeField auf
         Choice("model.hardware",158,563,534,["CPU","Hybrid","GPU"],(int)e.Profile,i=>draftDevice=draftDevice with{Profile=(InferenceProfile)i},"Passend zum Start des Modelldienstes einstellen. Hier wird nur die Lastgrenze angewendet.");  // ↳ Ruft Choice auf
-        RangeField("model.deadline","Zeitlimit",158,624,534,e.Seconds,1,60,n=>draftDevice=draftDevice with{Seconds=n},"s");  // ↳ Ruft RangeField auf
+        RangeField("model.deadline","Dienstlimit",158,624,534,e.Seconds,1,60,n=>draftDevice=draftDevice with{Seconds=n},"s");  // ↳ Trennt die maximale Dienstlaufzeit von der kürzeren Wartezeit im Fenster
         RangeField("model.ram","RAM frei",158,683,534,e.ReserveMb,128,16384,n=>draftDevice=draftDevice with{ReserveMb=n},"MiB",128);  // ↳ Ruft RangeField auf
         if(e.Profile!=InferenceProfile.Cpu)RangeField("model.video","Spiel-VRAM",158,742,534,e.VideoLimitMb,128,65536,n=>draftDevice=draftDevice with{VideoLimitMb=n},"MiB",128);  // ↳ Ruft RangeField auf, falls e.Profile!=InferenceProfile.Cpu
         Box(741,261,699,543,Pine,19);  // ↳ Ruft Box auf
         T("Lokales Sprachmodell",773,306,612,26,Milk,false,true);  // ↳ Zeichnet den Text „Lokales Sprachmodell“
-        Hint("1. Starte den lokalen Dienst über Start-Modell.ps1 im Windows-Paket. Gewichte separat beziehen. Das Spiel lädt kein Modell herunter.",773,369,614,Sub,18,25);  // ↳ Ruft Hint auf
-        Hint("2. Namen und Port abgleichen, Anfragen erlauben und speichern. Unter Bereiche den Modus Entscheidung und die gewünschte Freigabe wählen.",773,471,614,Sub,18,25);  // ↳ Ruft Hint auf
-        Hint(benchmark==null||e!=Device?"Benchmark für Gartenhilfen · sechs lokale Testfragen ohne Hofdaten. Ziel je Antwort unter 1,4 Sekunden. Einstellungen bleiben erhalten.":BenchmarkNote,773,573,614,Sub,17,24);  // ↳ Ruft Hint auf
+        Hint("1. Starte Start-Modell.ps1 aus dem Windows-Paket. Die Gewichte beziehst du separat.",773,355,614,Sub,18,24);  // ↳ Lässt Platz für die zusätzliche Wahl ohne die getrennte Modellbeschaffung zu verbergen
+        Hint("2. Prüfe Name und Port, erlaube Anfragen und speichere. Wähle unter Bereiche die Freigabe und den Modus.",773,422,614,Sub,18,24);  // ↳ Erklärt den separaten Schritt für die Freigabe
+        Choice("model.garden",773,487,614,["Gartenhilfe · 1,4 s (Standard)","Gartenhilfe · 3 s"],e.LongerGardenAdvice?1:0,i=>{  // ↳ Bietet ausschließlich die zwei festgelegten Wartezeiten an
+            StopBenchmark();draftDevice=draftDevice with{LongerGardenAdvice=i==1};  // ↳ Verwirft den alten Bericht und ändert vor dem Speichern nur den Entwurf
+        },"Für Pflanzenrat, Sitzplatz und Morgenrunde. Ein kürzeres Dienstlimit gilt weiter. Du kannst sofort selbst wählen.");  // ↳ Gilt weder für automatische Entscheidungen noch als neue Freigabe
+        if(App.Testing)GardenSlot=ScreenRect(new(765,475,632,61));  // ↳ Misst den verfügbaren Platz vor dem Ende der Fensterzeichnung
+        string active="Gespeicherte Wartezeit für Gartenhilfe · "+DeviceBenchmark.GardenTime(Device);  // ↳ Zeigt auch während einer Änderung die weiterhin gültige Wartezeit
+        T(active,773,552,614,17,Mint);  // ↳ Trennt das gespeicherte Profil von der Auswahl im Feld darüber
+        Hint(benchmark==null||e!=Device?"Benchmark mit sechs Testfragen ohne Hofdaten. Ein kürzeres Dienstlimit gilt weiter. Du kannst sofort selbst wählen.":BenchmarkNote,773,586,614,Sub,17,22);  // ↳ Zeigt eine Messung ausschließlich unter dem dazugehörigen Profil
         // With a released model the window says whether a request would leave now, and which limit holds it back.
         if(Device.Enabled&&e==Device&&GateNote() is var gate)T(gate,773,655,611,16,gate.StartsWith("Jetzt gesperrt",StringComparison.Ordinal)?Ochre:Mint);  // ↳ Ruft T auf, falls Device.Enabled&&e==Device&&GateNote() is…
         T(!e.Valid()?"Bitte gültigen Modellnamen und Port eingeben.":e!=Device?"Änderungen noch nicht gespeichert":deviceStatus,773,686,611,17,Ochre);  // ↳ Ruft T auf
@@ -77,7 +83,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         amends=ticket;  // ↳ Setzt amends auf ticket
         if(V.Policy("relations").Mode<Assistance.Decision){SettleAmends();return;}  // ↳ Führt den Zweig aus, wenn V.Policy("relations").Mode<Assistance…
         amendsStop=new();  // ↳ Setzt amendsStop auf eine neue Instanz mit ()
-        amendsJob=V.Brain.AskLocal(ticket,Device,probeLoad??LocalLoad(),amendsStop.Token,probeService);  // ↳ Setzt amendsJob auf V.Brain.AskLocal(ticket,Device…
+        amendsJob=AskForWindow(ticket,amendsStop.Token);  // ↳ Begrenzt die Entscheidung auf die freigegebene Aussprache
         PollAmends();  // ↳ Ruft PollAmends auf
     }  // ↳ Ende von AskAmends
     void PollAmends(){  // ↳ Definiert die Aktion PollAmends

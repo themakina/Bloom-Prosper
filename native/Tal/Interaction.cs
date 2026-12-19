@@ -58,7 +58,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         "Info 0"=>"history","Info 1" or "Schnell supply"=>"inventory","Info 2" or "Info 3" or "Gießen"=>"water",  // ↳ Für "Info 0" gilt "history"
         "Markthalle" or "Gang 0" or "Gang 1"=>"shopping_walk","Gang 2"=>"checkout","Gang 3"=>"pickup",  // ↳ Für "Markthalle" or "Gang 0"… gilt "shopping_walk"
         "Schnell jobs"=>"work","Schnell inbox"=>"post","Schnell find" or "Wissen suchen"=>"search",  // ↳ Für "Schnell jobs" gilt "work"
-        "Beete"=>"garden","Saatgut"=>"sow","Düngen"=>"feed","Jäten"=>"weed","Ernten"=>"harvest",  // ↳ Für "Beete" gilt "garden"
+        "Beete"=>"garden","Saatgut"=>"sow","Düngen" or "Beet düngen"=>"feed","Jäten"=>"weed","Ernten"=>"harvest",  // ↳ Die Sperre der Kompostgabe führt auch im durstigen Beet zum Dünger.
+        "Pflanzen pflegen" or "Naturarbeit nurse"=>"nature",  // ↳ Beide Pflegezugänge öffnen die Erklärung zum Pflanzenzustand.
         "Bauen" or "Eigenbau"=>"construction","Ausruhen"=>"rest","Handel"=>"sale","Spielstände"=>"saving",  // ↳ Für "Bauen" or "Eigenbau" gilt "construction"
         "Schubkarre kaufen"=>"basket",  // ↳ Für "Schubkarre kaufen" gilt "basket"
         _ when label.StartsWith("Großer Korb",StringComparison.Ordinal)=>"basket",_ when label.StartsWith("Mira buchen",StringComparison.Ordinal)=>"staff",  // ↳ Für _ gilt "basket"
@@ -233,6 +234,24 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     string keyboardMenu="";  // ↳ Initialisiert keyboardMenu mit ""
     internal bool HasCursor=>cursor>=0&&App.Panel==keyboardMenu;  // ↳ HasCursor liefert cursor>=0&&App.Panel==keyboardMenu
     internal void ClearCursor(){cursor=reasonIndex=-1;visibleTip=null;}  // ↳ Definiert die Aktion ClearCursor
+    FaceInfo? FocusedCareControl(){  // ↳ Merkt vor dem Neuzeichnen die tatsächliche Wahl statt nur ihrer Position in der Liste.
+        if(!HasCursor||App.Panel is not ("info" or "context" or "garden" or "nature"))return null;  // ↳ Nur die Garten- und Pflegeansichten können hier ihr Angebot wechseln.
+        foreach(var face in faces)if(face.Hit==cursor)return face;  // ↳ Rolle und Kennung unterscheiden Werkzeugleiste und gleichnamigen Handgriff.
+        return null;  // ↳ Andere Ziele behalten ihre bisherige Tastaturführung.
+    }  // ↳ Ende der Ermittlung des gewählten Handgriffs.
+    void RestoreCareFocus(FaceInfo? previous){  // ↳ Nach einer Vorratsänderung darf Eingabe keine nachgerückte Aktion auslösen.
+        if(previous is not {} old||!HasCursor||cursor!=old.Hit)return;  // ↳ Eine bewusst gewechselte Auswahl hat Vorrang.
+        foreach(var face in faces)if(face.Id==old.Id&&face.Role==old.Role){  // ↳ Die ursprüngliche Aktion kann in der neuen Liste an anderer Stelle stehen.
+            if(face.Hit>=0){cursor=face.Hit;return;}  // ↳ Behält die weiterhin verfügbare Schaltfläche im Fokus.
+            ClearCursor();int index=0;  // ↳ Ein inzwischen gesperrtes Ziel wechselt in dieselbe Erklärung wie über F8.
+            foreach(var hint in hints)if(!hint.allowed){  // ↳ Zählt nur die tatsächlich gesperrten Hinweise.
+                if(hint.label==face.Id&&hint.bounds==face.Bounds){reasonIndex=index;return;}  // ↳ Das Rechteck unterscheidet gleichnamige Ziele.
+                index++;  // ↳ Rückt zum nächsten Sperrgrund vor.
+            }  // ↳ Ende der Sperrsuche.
+            return;  // ↳ Ohne passenden Hinweis bleibt der Fokus gelöst.
+        }  // ↳ Ende der Suche nach dem gewählten Handgriff.
+        ClearCursor();  // ↳ Ein verschwundener Handgriff darf seinen Fokus nicht an den Nachbarn abgeben.
+    }  // ↳ Ende der Wiederherstellung.
     internal bool KeyboardAction(InputEventKey key){  // ↳ Definiert KeyboardAction mit Rückgabetyp bool
         if(!HasCursor&&key.Keycode!=Key.F6)return false;  // ↳ Liefert false, falls !HasCursor&&key.Keycode!=Key.F6
         reasonIndex=-1;  // ↳ Setzt reasonIndex auf -1

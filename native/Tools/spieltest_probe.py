@@ -1,100 +1,143 @@
-"""Prüft das unveränderte PowerShell-Skript unter Linux. Keine Windows-Abnahme."""  # ↳ Ergänzt den aktuellen Ausdruck um """Prüft das unveränderte…
-import argparse  # ↳ Bindet argparse ein.
-import os  # ↳ Bindet os ein.
-from pathlib import Path  # ↳ Bindet pathlib import Path ein.
-import shutil  # ↳ Bindet shutil ein.
-import subprocess  # ↳ Bindet subprocess ein.
-import sys  # ↳ Bindet sys ein.
-import tempfile  # ↳ Bindet tempfile ein.
+"""Prüft die gemeinsamen Spielproben unter Linux. Der Windows-Paketlauf bleibt separat."""
+import argparse  # ↳ Vorhandenes Protokoll oder echten Linux-Client wählen.
+import os  # ↳ Nur dem Testprozess ein eigenes Hofverzeichnis geben.
+from pathlib import Path  # ↳ Pfade unabhängig vom Aufrufort bestimmen.
+import shutil  # ↳ Den Paketprüfer für echte Abbruchproben isoliert kopieren.
+import subprocess  # ↳ Prozesse mit Zeitgrenze starten.
+import sys  # ↳ Die Linux-Vorprüfung klar vom Paketlauf abgrenzen.
+import tempfile  # ↳ Probedaten nach dem Lauf entfernen.
 
-ROOT = Path(__file__).resolve().parents[2]  # ↳ Setzt ROOT auf Path(__file__).resolve().parents[2…
-CLIENT = ROOT / "native/Tal"  # ↳ Setzt CLIENT auf ROOT / "native/Tal"
-RUNNER = ROOT / "native/TalTests/Test-Weitental.ps1"  # ↳ Setzt RUNNER auf ROOT /…
-
-# The child is either the real Linux Godot process or a controlled emitter.
-# Only recorded messages are replayed. Malformed messages must be rejected.
-ADAPTER = r'''#!/usr/bin/env python3
-from pathlib import Path
-import sys, os, time
-args=sys.argv[1:]
-log=Path(args[args.index('--log-file')+1])
-mode=os.environ['PROBE_CASE']
-resume='--resume' in args
-assert log.parent==Path(os.environ['BLOOM_TAL_QA'])
-assert '--headless' in args and '--tal-check' in args and '--fixed-fps' in args
-if mode=='client':
-    os.execl(os.environ['PROBE_GAME'],os.environ['PROBE_GAME'],'--path',os.environ['PROBE_PROJECT'],*args)
-elif mode=='timeout':
-    Path('child.pid').write_text(str(os.getpid()))
-    time.sleep(45)
-    sys.exit(2)
-elif not resume:
-    save=log.parent/'isolated/Tal-3.bloomtal'
-    save.parent.mkdir()
-    if mode!='missing':save.write_bytes(b'fixture')
-    markers=Path('start.log').read_text()
-    if mode=='skip':markers=markers.replace('OK ABSATZWEGE · ','AUSGELASSEN · ')
-    log.write_text(markers)
-else:
-    marker=Path('finish.log').read_text().replace('43,26','43.26')
-    assert '43.26 €' in marker
-    if mode=='comma':marker=marker.replace('43.26','43,26')
-    if mode=='wrong':marker=marker.replace('43.26','43.25')
-    if mode=='old':marker=marker.replace('43.26','43')
-    if mode=='error':print('ERROR: Testfall',file=sys.stderr)
-    if mode=='twice':marker+=marker
-    log.write_text(marker)
-'''  # ↳ Ergänzt den aktuellen Ausdruck um '''
+ROOT = Path(__file__).resolve().parents[2]  # ↳ Projektwurzel dieses Arbeitsbaums.
+RUNNER = ROOT / 'native/TalTests/Test-Weitental.ps1'  # ↳ Die verbindlichen Spielproben stehen ausschließlich hier.
 
 
-def check(ok, message):  # ↳ Definiert die Funktion check
-    if not ok:  # ↳ Prüft die Bedingung not ok
-        raise RuntimeError(message)  # ↳ Bricht mit RuntimeError(message) ab.
+def check(ok, message):  # ↳ Auch mit optimiertem Python müssen Fehlfälle abbrechen.
+    if not ok:  # ↳ Bei widersprüchlichem Ergebnis die betreffende Probe melden.
+        raise RuntimeError(message)  # ↳ Kein falscher Erfolg bei Prozess- oder Protokollfehlern.
 
 
-def verify(engine):  # ↳ Definiert die Funktion verify
-    if not sys.platform.startswith('linux'):  # ↳ Prüft die Bedingung not sys.platform.startswith('linux')
-        raise RuntimeError('Für die Linux-Probe ist Linux erforderlich. Unter Windows Spieltest.ps1 neben der EXE ausführen.')  # ↳ Bricht mit RuntimeError('Für die Linux-Probe ist Linux… ab.
-    with tempfile.TemporaryDirectory(prefix='Hof Probe ') as temp:  # ↳ Begrenzt die Lebensdauer von tempfile.TemporaryDirectory(prefix='Hof Probe…
-        folder=Path(temp)  # ↳ Setzt folder auf Path(temp)
-        tool=folder/'Spieltest.ps1'  # ↳ Setzt tool auf folder/'Spieltest.ps1'
-        shutil.copyfile(RUNNER,tool)  # ↳ Ruft shutil.copyfile auf.
-        adapter=folder/'BloomAndProsper.exe'  # ↳ Setzt adapter auf folder/'BloomAndProsper.exe'
-        adapter.write_text(ADAPTER, encoding='utf-8')  # ↳ Ruft adapter.write_text auf.
-        adapter.chmod(0o700)  # ↳ Ruft adapter.chmod auf.
-        def case(name, should_work=False, expected=''):  # ↳ Definiert die Funktion case
-            seconds=2 if name=='timeout' else 180  # ↳ Setzt seconds auf 2 if name=='timeout' else 180
-            env=dict(os.environ,PROBE_CASE=name,PROBE_GAME=str(engine),PROBE_PROJECT=str(CLIENT),  # ↳ Setzt env auf dict(os.environ,PROBE_CASE=name,PR…
-                     TMPDIR=temp,NO_COLOR='1',PYTHONUTF8='1')  # ↳ Setzt TMPDIR auf temp,NO_COLOR='1',PYTHONUTF8='1')
-            p=subprocess.run(['pwsh','-NoLogo','-NoProfile','-File',str(tool),'-TimeoutSeconds',str(seconds)],  # ↳ Setzt p auf subprocess.run(['pwsh','-NoLogo','…
-                             env=env,cwd=folder,timeout=seconds*2+30,capture_output=True,  # ↳ Setzt env auf env,cwd=folder,timeout=seconds*2+3…
-                             encoding='utf-8',errors='replace')  # ↳ Setzt encoding auf 'utf-8',errors='replace')
-            msg=p.stdout+p.stderr  # ↳ Setzt msg auf p.stdout+p.stderr
-            check((p.returncode==0)==should_work and expected in msg, name+' · '+msg[-1500:])  # ↳ Prüft die Voraussetzung (p.returncode==0)==should_work and expected in…
-            return msg  # ↳ Liefert msg
-        msg=case('client',True,'Beide Funktionstests erfolgreich.')  # ↳ Setzt msg auf case('client',True,'Beide…
-        markers=[x for x in msg.splitlines() if x.startswith('OK WEITENTAL')]  # ↳ Setzt markers auf [x for x in msg.splitlines() if…
-        check(len(markers)==2 and 'NEUSTART' in markers[1], 'Abschlussmeldungen')  # ↳ Prüft die Voraussetzung len(markers)==2 and 'NEUSTART' in markers[1]…
-        first,=folder.rglob('Spielbeginn.log')  # ↳ Ergänzt case um first,=folder.rglob('Spielbeginn.log…
-        (folder/'start.log').write_bytes(first.read_bytes())  # ↳ Ergänzt case um (folder/'start.log').write_bytes(fir…
-        (folder/'finish.log').write_text(markers[1]+'\n',encoding='utf-8')  # ↳ Ergänzt case um (folder/'finish.log').write_text(mar…
-        check('Sechs Liefer- und Lagertests erfolgreich.' in msg, 'Liefer- und Lagertests')  # ↳ Prüft die Voraussetzung 'Sechs Liefer- und Lagertests erfolgreich.' in…
-        print('OK Linux · PowerShell startet den echten Godot-.NET-Client zweimal · '+markers[1])  # ↳ Gibt 'OK Linux · PowerShell startet den echten… aus.
-        case('comma',True,'43,26 €')  # ↳ Ruft case auf.
-        for name in ('wrong','old'):  # ↳ Steuert die Schleife mit name in ('wrong','old')
-            case(name,False,'Unerwartete Abschlussmeldung')  # ↳ Ruft case auf.
-        case('skip',False,'Spielprobe ABSATZWEGE fehlt')  # ↳ Ruft case auf.
-        case('twice',False,'Genau eine passende Abschlussmeldung')  # ↳ Ruft case auf.
-        case('error',False,'Fehler im Protokoll')  # ↳ Ruft case auf.
-        case('missing',False,'Der Spielstand unterwegs fehlt')  # ↳ Ruft case auf.
-        print('OK Protokollwiedergabe · Komma akzeptiert, falscher Cent, 43 €, übersprungener Absatzvergleich, Doppelmeldung, Fehlerstrom und fehlender Spielstand abgelehnt')  # ↳ Gibt 'OK Protokollwiedergabe · Komma akzeptiert… aus.
-        case('timeout',False,'abgebrochen')  # ↳ Ruft case auf.
-        pid=int((folder/'child.pid').read_text())  # ↳ Setzt pid auf int((folder/'child.pid').read_text…
-        check(not Path(f'/proc/{pid}').exists(),'Kindprozess nach Zeitüberschreitung noch vorhanden')  # ↳ Prüft die Voraussetzung not Path(f'/proc/{pid}').exists(),'Kindprozess…
-        print('OK Zeitgrenze · hängenden Prüfprozess nach zwei Sekunden beendet · Windows-Lauf offen')  # ↳ Gibt 'OK Zeitgrenze · hängenden Prüfprozess nach… aus.
+def run(path, option='-Spielprotokoll'):  # ↳ Denselben Einstieg wie im vollständigen Linux-Nachweis verwenden.
+    return subprocess.run(['pwsh', '-NoLogo', '-NoProfile', '-File', str(RUNNER), option, str(path)],  # ↳ Keine Paketlaufzeit vortäuschen.
+                          env=dict(os.environ, NO_COLOR='1'), timeout=30, capture_output=True, encoding='utf-8')  # ↳ Fehler und Erfolg getrennt aufzeichnen.
 
 
-if __name__=='__main__':  # ↳ Prüft die Bedingung __name__=='__main__'
-    parser=argparse.ArgumentParser()  # ↳ Setzt parser auf argparse.ArgumentParser()
-    parser.add_argument('godot',type=Path)  # ↳ Ruft parser.add_argument auf.
-    verify(parser.parse_args().godot.resolve(strict=True))  # ↳ Ruft verify auf.
+def verify(log, folder):  # ↳ Ein vorhandenes Protokoll nur lesen und Änderungen in separaten Kopien prüfen.
+    result = run(log)  # ↳ Das echte Protokoll muss zuerst unverändert bestehen.
+    check(result.returncode == 0, result.stderr)  # ↳ Fehlende Pflichtmarker sofort melden.
+    count, sep, names = result.stdout.strip().partition(' Spielproben bestätigt · ')  # ↳ Die vom PowerShell-Skript tatsächlich geprüften Namen übernehmen.
+    required = names.split(', ')  # ↳ Keine zweite Liste und keine feste Anzahl pflegen.
+    check(sep and count.isdecimal() and int(count) == len(set(required)) == len(required) and all(required), 'Unklare Bestätigung der Spielproben')  # ↳ Doppelte Vorgaben im Skript ebenfalls erkennen.
+    lines = log.read_text(encoding='utf-8-sig').splitlines()  # ↳ Ausschließlich echte Meldungen als Grundlage verwenden.
+    copy = folder / 'Gegenprobe mit Leerzeichen.log'  # ↳ Den Originalnachweis niemals überschreiben.
+
+    def reject(changed, reason):  # ↳ Auch ein Abbruch aus falschem Grund ist ein fehlgeschlagener Test.
+        copy.write_text('\n'.join(changed) + '\n', encoding='utf-8')  # ↳ Jede Mutation geht vom unveränderten Lauf aus.
+        p = run(copy)  # ↳ Keine Marker selbst für gültig erklären.
+        check(p.returncode != 0 and reason in p.stderr and not p.stdout.strip(), reason + ' unerwartet · ' + p.stdout + p.stderr)  # ↳ Bei Ablehnung darf keine Erfolgsmeldung erscheinen.
+
+    for name in required:  # ↳ Jede Pflichtprobe einmal auslassen und einmal verdoppeln.
+        index, = (i for i, line in enumerate(lines) if line.startswith(f'OK {name} · '))  # ↳ Ähnliche Präfixe bewusst stehen lassen.
+        reason = f'Spielprobe {name} fehlt oder ist doppelt. Treffer '  # ↳ Die korrekte Meldung und Trefferzahl verlangen.
+        reject(lines[:index] + lines[index + 1:], reason + '0')  # ↳ Die übrigen Marker müssen allein unzureichend sein.
+        reject(lines + [lines[index]], reason + '2')  # ↳ Auch eine zusätzliche Meldung nach dem Abschluss ist ein Fehler.
+    end, = (line for line in lines if line.startswith('OK WEITENTAL'))  # ↳ Nur den tatsächlichen Abschluss wiederverwenden.
+    reject([line for line in lines if line != end], 'Genau eine passende Abschlussmeldung')  # ↳ Einen abgebrochenen Lauf erkennen.
+    reject(lines + [end], 'Genau eine passende Abschlussmeldung')  # ↳ Doppelte Schlusszeile erkennen.
+    reject(lines + ['   SCRIPT ERROR: Gegenprobe'], 'Fehler im Protokoll')  # ↳ Auch nach dem Abschluss aufgetretene Fehler erkennen.
+    return result.stdout.strip(), len(required) * 2, end  # ↳ Erfolg erst nach sämtlichen Prüfungen des gewählten Modus melden.
+
+
+def require_save(path):  # ↳ Nur eine wirklich gespeicherte Datei darf für die Wiederaufnahme zählen.
+    check(path.is_file() and not path.is_symlink() and path.stat().st_size > 0, 'Der Spielstand unterwegs fehlt')  # ↳ Keine künstliche Ersatzdatei anlegen.
+
+
+def negative_cases(folder, closing):  # ↳ Fehlende Spielstände und echte Fehlerwege des unveränderten Paketprüfers abdecken.
+    missing = folder / 'fehlend.bloomtal'  # ↳ Die tatsächliche Ladedatei bleibt unangetastet.
+    for empty in (False, True):  # ↳ Sowohl fehlende als auch leere Dateien zurückweisen.
+        if empty:  # ↳ Erst im zweiten Durchgang eine leere Datei vorlegen.
+            missing.touch()  # ↳ Kein gültiger Spielstand und keine Kopie eines Spielers.
+        try:  # ↳ Dieselbe Prüfung wie beim echten Neustart verwenden.
+            require_save(missing)  # ↳ Beide Fälle müssen scheitern.
+        except RuntimeError as error:  # ↳ Nur die erwartete Ablehnung zählt.
+            check(str(error) == 'Der Spielstand unterwegs fehlt', str(error))  # ↳ Unerwartete Ablehnungen weitergeben.
+        else:  # ↳ Ein akzeptierter leerer oder fehlender Spielstand ist ein Fehler.
+            raise RuntimeError('Ungültiger Spielstand angenommen')  # ↳ Keine Erfolgsmeldung ausgeben.
+
+    tool = folder / 'Spieltest.ps1'  # ↳ Das echte Skript außerhalb des Projektbaums testen.
+    shutil.copyfile(RUNNER, tool)  # ↳ Keine Paketprüfung abschalten oder verändern.
+    adapter = folder / 'BloomAndProsper.exe'  # ↳ Dieser Prozess dient ausschließlich negativen Fällen.
+    adapter.write_text(ADAPTER, encoding='utf-8')  # ↳ Ohne simulierte Laufzeitbestätigung.
+    adapter.chmod(0o700)  # ↳ Nur für die aktuelle Person ausführen.
+    for mode, expected in [('runtime', 'Paketlaufzeit nicht bestätigt'), ('error', 'Fehler im Protokoll'), ('timeout', 'abgebrochen')]:  # ↳ Jede Ablehnung muss den richtigen Grund haben.
+        env = dict(os.environ, PROBE_CASE=mode, PROBE_END=closing, TMPDIR=str(folder), NO_COLOR='1')  # ↳ Nur der Testprozess erhält diese Umgebung.
+        p = subprocess.run(['pwsh', '-NoLogo', '-NoProfile', '-File', str(tool), '-TimeoutSeconds', '2'],  # ↳ Den echten Prozesswächter mit kurzer Wartezeit aufrufen.
+                           env=env, cwd=folder, timeout=30, capture_output=True, encoding='utf-8')  # ↳ Keine unbeschränkte Wartezeit.
+        check(p.returncode != 0 and expected in p.stderr, mode + ' · ' + p.stdout + p.stderr)  # ↳ Versehentliche Paketfreigabe verhindern.
+    pid = int((folder / 'child.pid').read_text())  # ↳ Die Prozessnummer des tatsächlich gestarteten Kindes lesen.
+    check(not Path(f'/proc/{pid}').exists(), 'Kindprozess nach Zeitüberschreitung noch vorhanden')  # ↳ Ein Abbruch allein ist unzureichend.
+
+
+ADAPTER = r"""#!/bin/sh
+set -eu
+if [ "$PROBE_CASE" = timeout ]; then
+    echo "$$" > child.pid
+    exec /bin/sleep 45
+fi
+test "$1" = --log-file
+printf '%s\n' "$PROBE_END" > "$2"
+if [ "$PROBE_CASE" = error ]; then
+    echo 'ERROR: Gegenprobe' >&2
+fi
+"""
+
+
+def check_restart(restart):  # ↳ Nur echte oder aufgezeichnete Neustartmeldungen als Grundlage verwenden.
+    result = run(restart, '-Neustartprotokoll')  # ↳ Betrag und Fehlerausgabe nach den Paketregeln prüfen.
+    check(result.returncode == 0, result.stderr)  # ↳ Keine eigene Liste zulässiger Abschlussmeldungen führen.
+    closing = result.stdout.strip().replace('43,26', '43.26')  # ↳ Den tatsächlichen Neustart als Grundlage der Gegenproben verwenden.
+    for amount in ('43,26', '43.25', '43'):  # ↳ Komma zulassen, falschen Cent und alte Ganzzahl ablehnen.
+        restart.write_text(closing.replace('43.26', amount) + '\n', encoding='utf-8')  # ↳ Nur den Betrag in der temporären Kopie verändern.
+        p = run(restart, '-Neustartprotokoll')  # ↳ Die gemeinsame Prüfung auch für abweichende Beträge anwenden.
+        check(p.returncode == 0 if amount == '43,26' else p.returncode != 0 and 'Unerwartete Abschlussmeldung' in p.stderr, 'Neustart mit ' + amount)  # ↳ Falsche Ablehnungsgründe nicht als Erfolg werten.
+    for changed, reason in [(closing + '\n' + closing, 'Genau eine passende Abschlussmeldung'), (closing + '\nERROR: Gegenprobe', 'Fehler im Protokoll')]:  # ↳ Keine Doppelübergabe und keine nachträgliche Fehlermeldung zulassen.
+        restart.write_text(changed + '\n', encoding='utf-8')  # ↳ Nur die temporäre Aufzeichnung ändern.
+        p = run(restart, '-Neustartprotokoll')  # ↳ Dieselben Prüfungen wie beim realen Neustart verlangen.
+        check(p.returncode != 0 and reason in p.stderr, reason)  # ↳ Ablehnungsgrund belegen.
+    return closing  # ↳ Bestätigte Neustartmeldung zurückgeben.
+
+
+def play(engine, folder):  # ↳ Den echten Linux-Client ohne Paketargumente zweimal starten.
+    def stage(*args):  # ↳ Beide Prozesse teilen ausschließlich das temporäre Testverzeichnis.
+        p = subprocess.run([str(engine), '--headless', '--path', str(ROOT / 'native/Tal'), '--fixed-fps', '60', '--', '--tal-check', *args],  # ↳ Reguläre Clientprobe oder Wiederaufnahme.
+                           env=dict(os.environ, BLOOM_TAL_QA=str(folder)), timeout=900, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding='utf-8')  # ↳ Fehlerstrom im Protokoll behalten.
+        check(p.returncode == 0, p.stdout[-1500:])  # ↳ Fehlercode auch bei vollständigen Markern beachten.
+        return p.stdout  # ↳ Den vollständigen Text ohne Filter prüfen.
+
+    first = folder / 'Spielbeginn.log'  # ↳ Das reguläre Protokoll getrennt vom Neustart halten.
+    first.write_text(stage(), encoding='utf-8')  # ↳ Den echten Spielbeginn protokollieren.
+    save = folder / 'isolated/Tal-3.bloomtal'  # ↳ Exakt den vom ersten Start erzeugten Speicherplatz verlangen.
+    require_save(save)  # ↳ Ohne diese Datei keine Wiederaufnahme und keine Erfolgsmeldung.
+    summary = verify(first, folder)  # ↳ Die Pflichtmarker und alle Gegenproben durchführen.
+    restart = folder / 'Neustart.log'  # ↳ Den zweiten Prozess getrennt aufzeichnen.
+    restart.write_text(stage('--resume'), encoding='utf-8')  # ↳ Den echten Spielstand fortsetzen.
+    return summary, check_restart(restart)  # ↳ Beide echten Läufe müssen bestehen.
+
+
+if __name__ == '__main__':  # ↳ Bestehende Logdatei oder echten Godot-Lauf wählen.
+    parser = argparse.ArgumentParser(description=__doc__)  # ↳ Den Unterschied zur Paketprüfung erklären.
+    source = parser.add_mutually_exclusive_group(required=True)  # ↳ Genau eine Datenquelle zulassen.
+    source.add_argument('godot', type=Path, nargs='?')  # ↳ Bisherigen Aufruf mit dem Linux-Programm erhalten.
+    source.add_argument('--protokoll', type=Path)  # ↳ Bereits aufgezeichnete Spielproben ohne Neubau prüfen.
+    args = parser.parse_args()  # ↳ Nur gültige Aufrufvarianten ausführen.
+    check(sys.platform.startswith('linux'), 'Unter Windows Spieltest.ps1 neben der EXE ausführen.')  # ↳ Die echte Paketprüfung bleibt verbindlich.
+    with tempfile.TemporaryDirectory(prefix='Hof Probe ') as temp:  # ↳ Keine gespeicherten Höfe des Spielers verwenden.
+        if args.protokoll:  # ↳ Gegenproben auf Basis vorhandener Nachweise.
+            summary = verify(args.protokoll.resolve(strict=True), Path(temp))  # ↳ Nur die abgeleiteten Kopien verändern.
+            mode = 'Nur Protokoll, kein Spielstart oder Laden'  # ↳ Dies ist kein Nachweis einer tatsächlichen Wiederaufnahme.
+        else:  # ↳ Eine echte Doppelprobe mit dem installierten Linux-Client.
+            summary, mode = play(args.godot.resolve(strict=True), Path(temp))  # ↳ Der Neustart muss auf den gespeicherten Hof zugreifen.
+        names, count, end = summary  # ↳ Den Umfang aus dem Prüfergebnis ableiten.
+        negative_cases(Path(temp), end)  # ↳ Den Paketprüfer ausschließlich mit zwingend abzulehnenden Eingaben starten.
+        print(names)  # ↳ Erst jetzt alle Pflichtmarker bestätigen.
+        print(f'OK Linux · {count} fehlende oder doppelte Pflichtmarker, zwei Abschlussfehler und eine Fehlerzeile abgewiesen')  # ↳ Die tatsächlich geprüfte Zahl ausgeben.
+        print(f'OK Linux · fehlende und leere Datei, fehlende Paketlaufzeit, Fehlerstrom und Zeitgrenze mit beendetem Kindprozess · {mode} · Windows-Paketlauf separat')  # ↳ Den Nachweis auf die gewählte Prüfung begrenzen.

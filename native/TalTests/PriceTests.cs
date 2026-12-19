@@ -73,21 +73,33 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         var parts=adapter.Parts(v,pair,"match");  // ↳ Schlüsselt die direkte Einigung auf.
         Check(parts.Sum(x=>x.Amount)==.02m&&parts.Any(x=>x.Label=="Wunschpreis"),"Wunschpreis für zwei Äpfel");  // ↳ Prüft die Begrenzung vor der Mengenrechnung.
         Check(adapter.Parts(v,ask,"fremd").Count==0&&adapter.Parts(v,ask with{Count=4},"middle").Count==0,"Kein Scheinangebot");  // ↳ Verwirft unbekannte Optionen und fehlende Ware.
+        var small=v.Brain.Prepare(pair)!;  // ↳ Öffnet die echte Einigung über zwei Äpfel zum Mindestpreis.
+        Check(v.Brain.CounterParts(small).SequenceEqual(parts)&&parts[^1].Amount==.01m&&parts.Count(p=>p.Label=="Wunschpreis")==1,"Ein Wunschpreis für beide Äpfel");  // ↳ Nur die weitere Menge darf den Stückpreis erneut in die Summe einbringen.
+        Check(Reload(v).Brain.CounterParts(small).Count==0,"Fremde Zusage nach Laden");  // ↳ Selbst bei identischem Bestand ist das Gespräch an seine ursprüngliche Sitzung gebunden.
+        var buyer=v.S.People[ask.Actor];decimal starting=buyer.Wallet;buyer.Wallet-=.01m;  // ↳ Ändert den Etat um einen Cent, ohne den niedrigen Wunschpreis unerschwinglich zu machen.
+        Check(v.Brain.CounterParts(small).Count==0&&!v.Brain.Commit(small,small.Selected).Ok,"Geänderter Etat bei identischem Preis");  // ↳ Verhindert sowohl eine veraltete Erklärung als auch die verbindliche Annahme.
+        buyer.Wallet=starting;  // ↳ Stellt auch die ursprüngliche Zahl der Nachkommastellen des gespeicherten Etats wieder her.
         var ticket=v.Brain.Prepare(ask)!;  // ↳ Öffnet das Gespräch ohne Zusage.
         for(int round=0;round<3;round++){  // ↳ Vergleicht jede Variante in allen drei Runden.
             foreach(var option in ticket.State.Options){  // ↳ Bezieht auch vorsichtige und hohe Gebote ein.
                 var rows=adapter.Parts(v,ticket.Ask,option.Id);  // ↳ Liest die aktuellen Preiszeilen der Variante.
                 Check(rows.Sum(x=>x.Amount)==option.Total&&rows.All(x=>Euro.Round(x.Amount)==x.Amount),"Verhandlung auf den Cent");  // ↳ Verlangt Centbeträge und eine exakte Summe.
             }  // ↳ Ende des Variantenvergleichs.
-            if(round<2)ticket=v.Brain.Counter(ticket,ask.Ask)!;  // ↳ Fordert bei unverändert hohem Wunschpreis die nächste Runde an.
+            Check(v.Brain.CounterParts(ticket).Sum(p=>p.Amount)==ticket.Pick!.Total,"Gebot der aktuellen Runde");  // ↳ Vergleicht die angezeigte Auswahl mit der vollständigen Zusage.
+            if(round<2){  // ↳ Wechselt höchstens zweimal die Verhandlungsrunde.
+                var old=ticket;ticket=v.Brain.Counter(ticket,ask.Ask)!;  // ↳ Fordert bei unverändert hohem Wunschpreis die nächste Runde an.
+                Check(v.Brain.CounterParts(old).Count==0,"Überholte Gesprächsrunde");  // ↳ Alte Preiszeilen dürfen auch bei gleicher Ware nicht zurückkehren.
+            }  // ↳ Ende des Rundenwechsels.
         }  // ↳ Ende der Verhandlung.
         Check(ValleyStore.Encode(v).SequenceEqual(before),"Preisgespräch ohne Buchung");  // ↳ Erfasst auch versteckte Änderungen an Bestand und Reservierungen.
         var amount=adapter.Parts(v,ticket.Ask,ticket.Selected).Sum(x=>x.Amount);  // ↳ Bildet den Sollbetrag ausschließlich aus den Preiszeilen.
         decimal cash=v.F.Money,wallet=v.S.People[ask.Actor].Wallet;  // ↳ Merkt sich beide Konten vor dem Versand.
         Check(v.Brain.Commit(ticket,ticket.Selected).Ok&&!v.Brain.Commit(ticket,ticket.Selected).Ok,"Einmalige Zusage");  // ↳ Schließt eine doppelte Annahme aus.
+        Check(v.Brain.CounterParts(ticket).Count==0,"Bereits zugesagtes Gebot");  // ↳ Eine bestätigte Lieferung ist kein offenes Preisangebot mehr.
         v=Reload(v);  // ↳ Lädt den Hof mit laufender Lieferung.
         for(int n=0;n<7000&&v.Busy;n++)v.Advance(1/Valley.ClockRate);  // ↳ Wartet in Spielminuten bis zur Übergabe.
         Check(!v.Busy&&v.Stock==2&&v.F.Money==cash+amount&&v.S.People[ask.Actor].Wallet==wallet-amount,"Auszahlung nach Laden");  // ↳ Vergleicht Menge, Erlös und Gegenbuchung.
+        Console.WriteLine("OK GESPRÄCHSPREIS · 2 × 0,01 €, drei Runden · geänderter Etat, ältere Runde, fremde Sitzung und abgeschlossene Zusage ohne Preiszeilen");  // ↳ Meldet die unabhängigen Gegenproben zur aktuellen Auswahl.
     }  // ↳ Ende der Prüfung für Nachbargebote.
     static void ChangedRequest(Valley source){  // ↳ Vergleicht die Bedingungen vor dem Versand und während einer geladenen Lieferung.
         foreach(bool travelling in new[]{false,true}){  // ↳ Prüft eine Ablehnung vor der Reservierung sowie den Rückweg nach der Abholung.
@@ -143,6 +155,29 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         Check(old.Finish().Ok&&CheckedReload(old,Check).F.World.Open!.Reward==22.28m,"Alter Regenkurs nach Tageswechsel");  // ↳ Die neue Nachfrage ändert den alten Preis nicht.
         Console.WriteLine("OK ANFRAGEKURS · 13,2549 und 66,00 € vor Laden an allen drei Tagen abgewiesen, 65,97 € und beide Konten erhalten, Regenaltpreis 22,28 €");  // ↳ Meldet die Gegenprobe am gespeicherten Geschäft.
     }  // ↳ Ende der Prüfung gespeicherter Anfragen.
+    static void SignedAmounts(Valley v){  // ↳ Ändert alle drei Geldbeträge am selben Vertrag und prüft unabhängig vom Menü.
+        var raw=ValleyStore.Encode(v);  // ↳ Sichert den unveränderten Stand für die Gegenprobe.
+        var wrong=ValleyStore.Decode(raw);  // ↳ Lädt die Zusage, bevor die Werte gemeinsam verändert werden.
+        var d=wrong.Deal!;  // ↳ Verwendet acht Radieschen zu je 15,15 €.
+        d.Price=122m;d.Penalty=30.50m;d.Bonus=48.80m;  // ↳ 15,25 € je Stück ergeben ebenfalls eine schlüssige Strafe und einen schlüssigen Bonus.
+        bool rejected=false;  // ↳ Die Quersummen allein genügen hier nicht.
+        try{ValleyStore.Encode(wrong);}catch(InvalidDataException){rejected=true;}  // ↳ Verlangt Ablehnung beim Speichern.
+        Check(rejected,"Preis, Strafe und Bonus zusammen verändert");  // ↳ Erfasst das bisher nicht geprüfte gemeinsame Abweichen.
+        string Contract(SupplyDeal contract)=>System.Text.Json.JsonSerializer.Serialize(contract,Data.Json);  // ↳ Schreibt genau den Vertrag mit den echten Spielstandoptionen.
+        void Saved(){  // ↳ Prüft die fachliche Ablehnung beim Laden unabhängig von der Bindung im Arbeitsspeicher.
+            var changed=MigrationTests.Edit(raw,Contract(v.Deal!),Contract(d),"BPTAL02\n");  // ↳ Ändert nur den Vertrag der unabhängigen Kopie.
+            try{ValleyStore.Decode(changed);}catch(InvalidDataException e)when(e.Message.Contains("(Liefervertrag)")){return;}  // ↳ Ein anderer Ladefehler würde die Probe nicht belegen.
+            throw new Exception("Abweichende Vertragsgrundlage vor Laden angenommen");  // ↳ Hält den Prüflauf bei einem akzeptierten Vertrag an.
+        }  // ↳ Ende der Ladeprobe.
+        Saved();  // ↳ Preis, Bonus und Strafe greifen bei unverändertem Beleg ineinander.
+        d.Rate=d.Rate! with{Unit=15.25m};Saved();  // ↳ Prüft den ebenfalls geänderten Stückpreis gegen seine ursprüngliche Grundlage.
+        d.Rate=d.Rate with{Basis=499m};Saved();  // ↳ Ein außerhalb des Markts liegender Kurs darf nicht durch gleichartige Daten gültig werden.
+        d.Price=ValleyDirector.RewardFor(499m,d.Units,Valley.Content.Buyers[d.Buyer],d.Rate.Relations);  // ↳ Stellt alle Felder einschließlich des Belegs auf denselben unmöglichen Marktpreis.
+        d.Penalty=Euro.Round(d.Price*Valley.DealPenaltyShare);d.Bonus=Euro.Round(d.Price*Valley.DealWeeks*Valley.DealBonusShare);  // ↳ Behält die richtigen Vertragsanteile bei.
+        d.Rate=d.Rate with{Unit=d.Price/d.Units};Saved();  // ↳ Erst der unabhängige Marktvergleich kann diesen Fall abweisen.
+        Check(raw.SequenceEqual(ValleyStore.Encode(v)),"Gültige Zusage nach Ladeversuchen");  // ↳ Die vier Fehlversuche dürfen den laufenden Hof nicht berühren.
+        Console.WriteLine("OK VERTRAGSKURS · Preis, Strafe und Bonus gemeinsam, Stückpreis und vollständiger Beleg · vier Ladegegenproben");  // ↳ Belegt die Vertragsprüfung unabhängig von den Anfragen.
+    }  // ↳ Ende der Festpreisprobe.
     static void LockedPrices(){  // ↳ Vergleicht dieselbe Anfrage nach alter und neuer Rundung am Hof mit Startwert 263.
         var v=Valley.Create(263);v.F.Money=200;  // ↳ Stellt den Hof vor der ersten Lieferung bereit.
         const string k="radish";  // ↳ Die früheren Vertrags- und Anfragebeträge stammen vom Hof vor der Umstellung.
@@ -161,12 +196,14 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         Reject(x=>x.F.World.Open!.Reward=66m);  // ↳ Der frühere Gesamtpreis darf keine neue Anfrage ersetzen.
         Reject(x=>x.F.Reports[^1].RequestBasis+=.01m);  // ↳ Der ungerundete Kurs muss zur Tagesänderung passen.
         Reject(x=>x.F.Reports[^1].RequestBasis=null);  // ↳ Die alte Rechnung darf den neuen Preis nicht bestätigen.
+        SignedAmounts(v);  // ↳ Prüft die gemeinsame Änderung des Vertragspreises und seiner Folgebeträge.
         SavedRequest(v);  // ↳ Prüft die gemeinsame Änderung vor dem Laden.
         ChangedRequest(v);  // ↳ Prüft eine gleichzeitig veränderte Grundlage und Forderung unabhängig von der Einzelprüfung.
         var old=Reload(v);  // ↳ Bildet den vor der Änderung gespeicherten Hof mit denselben Waren nach.
         old.F.Reports[^1].RequestBasis=null;  // ↳ Frühere Abschlüsse enthalten nur den gerundeten Normalpreis.
         old.F.World.Open!.Reward=66m;  // ↳ Bewahrt den ursprünglichen Gesamtpreis der drei Radieschen.
         var deal=old.Deal!;  // ↳ Setzt auch die laufende Lieferung auf die früheren Festbeträge.
+        deal.Rate=null;  // ↳ Stellt den Altvertrag ohne Festpreisbeleg aus der früheren Fassung her.
         deal.Price=121.23m;deal.Penalty=30.31m;deal.Bonus=48.49m;  // ↳ Übernimmt die drei Werte vor der Rundungsänderung.
         var bytes=ValleyStore.Encode(new Valley(old.S));  // ↳ Erstellt eine eigene Sitzung für die historischen Ausgangsdaten ohne neues Zusatzfeld.
         old=ValleyStore.Decode(bytes);  // ↳ Liest die gebundenen Beträge zurück.
@@ -190,6 +227,13 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
                 next.S.Lots.Add(new(next.F.Next++,k,1,1,next.F.Day,next.F.Day+Valley.ShelfLife(k)-1));  // ↳ Führt jede Einheit als frische Charge.
             }  // ↳ Ende der Liefermenge.
             next=Reload(next);  // ↳ Lädt den gebundenen Vertrag unmittelbar vor der Abrechnung erneut.
+            var changed=Reload(next);var contract=changed.Deal!;  // ↳ Prüft beide Arten von Zusage am tatsächlichen Abholtag.
+            var original=ValleyStore.Encode(changed);  // ↳ Vergleicht auch alle unabhängigen Buchungen und Warenbestände.
+            var terms=(contract.Price,contract.Penalty,contract.Bonus,contract.Rate);  // ↳ Merkt den gültigen Vertrag zur Gegenprobe.
+            contract.Price=122m;contract.Penalty=30.50m;contract.Bonus=48.80m;contract.Rate=null;  // ↳ Auch das Entfernen eines geladenen Belegs kann die Bindung nicht umgehen.
+            Check(!changed.Finish().Ok,"Geänderte Abholung hat den Hof abgeschlossen");  // ↳ Der Tagesabschluss muss vor jeder Buchung anhalten.
+            (contract.Price,contract.Penalty,contract.Bonus,contract.Rate)=terms;  // ↳ Nur die manipulierten Felder zurückstellen.
+            Check(original.SequenceEqual(ValleyStore.Encode(changed)),"Ablehnung hat Geld, Zeit, Ware oder Buchungen verändert");  // ↳ Belegt den unveränderten Gesamtzustand beim Alt- und Neuvertrag.
             Check(next.Finish().Ok&&next.F.Reports[^1].Log.Income.GetValueOrDefault("Lieferungen")==fixedPrice,"Vertrag zum Festpreis bezahlt");  // ↳ Verlangt den jeweils zugesagten Preis in der Tagesbilanz.
         }  // ↳ Ende beider Zahlungswege.
         Console.WriteLine("OK Preisbindung · 66,00 € und 65,97 € nach Tagwechsel und Laden bezahlt, Altvertrag 121,23 €, Neuvertrag 121,20 €, drei Gegenproben");  // ↳ Dokumentiert alte und neue Festpreise.
@@ -243,6 +287,11 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         decimal opening=quote.History[^1]+neighbour.F.Reports[^1].Delta[farm.Last];  // ↳ Liest den vor der Lieferung festgeschriebenen Eröffnungspreis.
         Check(quote.Supply==farm.Units&&farm.Units>0&&neighbour.Game.Price(farm.Last)<opening,"Nachbarlieferung nach der Eröffnung");  // ↳ Verlangt die echte Menge und eine Wirkung auf den Tageskurs.
         CheckSupply(neighbour,farm.Last);  // ↳ Verhindert einen zweiten Abschlag für dieselbe Lieferung.
+        Stock(neighbour,farm.Last,2);  // ↳ Bietet genau dieselbe Ware nach der Nachbarlieferung an.
+        var sale=neighbour.Offer(neighbour.Market.Id,farm.Last,1,2)!;  // ↳ Verwendet die reguläre Abnahme beider Stücke.
+        var rows=neighbour.MarketParts(sale);  // ↳ Die Nachbarlieferung steckt bereits im regionalen Angebot.
+        Check(rows.Count==2&&rows.All(r=>r.Count(p=>p.Label.StartsWith("Regionales Angebot"))==1)&&  // ↳ Der regionale Einfluss zählt einmal pro Stück.
+            rows.SelectMany(r=>r).Count(p=>p.Label.StartsWith("Menge dieser Fahrt"))==1&&rows.Sum(r=>r.Sum(p=>p.Amount))==sale.Price,"Lieferung und eigene Menge am Dorfmarkt");  // ↳ Nur das zweite Stück erhält den zusätzlichen Mengenabschlag.
         Console.WriteLine("OK REGIONALANGEBOT · Regen und Hagel ohne Ausfall, Trockenheit, Dauerregen, Spätfrost, Markt aus, Nachbarlieferung nach Eröffnung, Vorschau ohne Buchung");  // ↳ Meldet die geprüften Preiswege.
     }  // ↳ Ende der regionalen Preisprobe.
     static void RainCommitments(){  // ↳ Trennt alte Wetterzusagen von neuen Marktpreisen beim Speichern und Auszahlen.
@@ -354,6 +403,139 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         }  // ↳ Ende der beiden Angebotslagen.
         Console.WriteLine("OK GEBOTSRUNDUNG · 3,23 € Etat, 1,08 € im Schnitt, ein Cent Abrundung, 3 × 1,07 € · kein weiterer Mengenabschlag an der Untergrenze");  // ↳ Nennt die unabhängig geprüften Centbeträge.
     }  // ↳ Ende der Rundungsprobe.
+    static void StandCosts(){  // ↳ Finanziert den Hofstand ab dem normalen Spielstart aus tatsächlich verkauften Radieschen.
+        var v=Valley.Create(263);const string k="radish";  // ↳ Startet ohne Vorgabe von Guthaben, Kosten oder Ernte.
+        void Do(Result r){Check(r.Ok,r.Message);Wait();}  // ↳ Führt ausschließlich die üblichen Hofbefehle aus.
+        void Wait(){  // ↳ Wartet auch nach einem Ladevorgang auf die noch laufende Arbeit.
+            for(int i=0;i<40000&&v.Busy;i++)v.Advance(.05);  // ↳ Wartet auch die Abholung am Markt ab.
+            Check(!v.Busy,"Auftrag am Hofstand offen");  // ↳ Verhindert eine zweite Arbeit während einer Übergabe.
+        }  // ↳ Ende der Befehlsausführung.
+        void Garden(int count,int buy){  // ↳ Ergänzt die freie Saat durch bezahlte Portionen aus dem Fachmarkt.
+            Do(v.Checkout(v.QuoteBasket([new(k,buy)])));Do(v.CollectGoods());  // ↳ Jede gekaufte Portion kostet vier Euro.
+            var beds=v.F.Tiles.Take(count).ToArray();  // ↳ Die zweite Ernte nutzt nur die ersten drei Beete.
+            void Tend(bool sow){  // ↳ Pflegt die Pflanzen nach ihrem wirklichen Zustand.
+                foreach(var bed in beds.Where(b=>!b.Ready)){  // ↳ Reife Ware braucht keine weitere Pflege.
+                    var at=v.By(bed.Id)!.At;  // ↳ Übernimmt den Standort des Beets.
+                    if(bed.Weed)Do(v.Order("weed",at));  // ↳ Räumt vorhandenes Unkraut.
+                    if(sow)Do(v.Order("sow",at,k));  // ↳ Nutzt den vorhandenen Saatvorrat.
+                    if(!v.Game.Wet(bed))Do(v.Order("water",at));  // ↳ Keine künstlich eingestellte Feuchtigkeit.
+                }  // ↳ Ende der Beetrunde.
+            }  // ↳ Ende der Pflege.
+            Tend(true);  // ↳ Erst nach der Abholung aussäen.
+            for(int i=0;i<7&&!beds.All(b=>b.Ready);i++){Do(v.Finish());Tend(false);}  // ↳ Übernachtet bis zur Ernte.
+            foreach(var bed in beds)Do(v.Order("harvest",v.By(bed.Id)!.At));  // ↳ Übergibt die Ernte ans tatsächliche Chargenlager.
+        }  // ↳ Ende des Anbauabschnitts.
+        Do(v.Area("hoe",new(-8,0),new(2,0)));Garden(6,2);  // ↳ Vier Startportionen und zwei gekaufte reichen für sechs Beete.
+        Do(v.Ship(v.Offer(v.Market.Id,k,1,6)!));  // ↳ Der Dorfmarkt zahlt den ersten Erlös.
+        Check(v.F.Money==89.64m&&v.Stock==0,"Erste eigene Ernte am Markt");  // ↳ 32 Euro abzüglich acht Euro Saat plus 65,64 Euro Erlös.
+        Do(v.Build("stand",new(0,5)));Garden(3,3);  // ↳ Bezahlt Stand und drei weitere Portionen aus der Kasse.
+        int site=v.S.Sites.Single(b=>b.Kind=="stand").Id;  // ↳ Der tatsächliche Stand begrenzt die Angebote.
+        v=CheckedReload(v,Check);var snapshot=ValleyStore.Encode(v);  // ↳ Beide Testverkäufe beginnen an genau derselben Stelle.
+        Check(v.F.Day==5&&v.F.Money==9.64m&&v.Stock==3&&v.StandCosts(k,1,1) is {Cost:4m,Sales.Count:0}&&v.StandCosts(k,1,3)?.Cost==12m,"Kosten ohne den fremden Marktweg");  // ↳ Kein Vermischen alter Marktumsätze mit der zweiten Ernte.
+        Check(v.StandCosts(k,1,4)==null&&v.StandCosts(k,0,1)==null&&v.StandCosts(k,1,0)==null&&v.StandCosts(k,1,1)!.LossAt(4)==0,"Keine falsche Verlustwarnung");  // ↳ Falsche Mengen, Güte und die exakte Kostengrenze unterscheiden.
+        var no=v.CompareStand(site,k,1,1,false,15.35m);  // ↳ Ein Cent über dem besten Haushaltsgebot.
+        Check(no.Deals.Count==0&&no.Bids.Single(b=>b.Person==3).Reason=="Preis zu hoch"&&snapshot.SequenceEqual(ValleyStore.Encode(v)),"Preisprüfung zählt nicht als Absage");  // ↳ Keine Buchung oder Erinnerung für eine bloße Vorschau.
+        foreach(decimal unit in new[]{15.34m,.01m}){  // ↳ Kundenlimit und Verlustverkauf als Alternativen desselben Hofs.
+            v=ValleyStore.Decode(snapshot);var view=v.StandCosts(k,1,1)!;  // ↳ Neu laden, bevor eine Zusage erteilt wird.
+            Check(view.LossAt(unit)==(unit==.01m?3.99m:0m),"Herstellkostenwarnung");  // ↳ Auch der bewusst niedrige Preis bleibt erlaubt.
+            var offer=v.PersonalOffer(site,k,1,1,false,unit,3)!;  // ↳ Die Auswahl betrifft Jonas und ein Stück derselben Güte.
+            Check(v.Ship(offer).Ok&&!v.Ship(offer).Ok&&v.StandCosts(k,1,3)==null&&v.F.Money==9.64m,"Reservierung ohne Doppelversand");  // ↳ Nur zwei Stück bleiben frei.
+            v=CheckedReload(v,Check);Wait();v=CheckedReload(v,Check);  // ↳ Die echte Übergabe liegt zwischen zwei Speicherprüfungen.
+            var sold=v.StandCosts(k,1,1)!.Sales.Single();  // ↳ Nur die abgerechnete Übergabe am Hofstand erscheint.
+            Check(sold is {Units:1,Cost:4m,Buyer:3}&&sold.Value==unit&&v.Stock==2&&v.F.Money==9.64m+unit&&v.S.People[3].Wallet==200m-unit&&v.Pantry(3)==1,"Stückkosten und beide Konten");  // ↳ Der Erlös schließt einen etwaigen Standaufschlag ein.
+            Do(v.Finish());Check(v.F.Market[k].History[^1]==11.08m,"Schlusskurs und individueller Erlös getrennt");  // ↳ Der gleiche Warenabgang hat bei beiden Preisen denselben Markteinfluss.
+        }  // ↳ Ende der alternativen Verkäufe.
+        v=ValleyStore.Decode(snapshot);var intent=new Intention(NeighbourBid.Key,3,site,k,1,1,15.34m);  // ↳ Eine ausdrückliche Gesprächsabsage ist kein Verkauf.
+        var ticket=v.Brain.Prepare(intent)!;  // ↳ Wählt ein zulässiges Gebot am vorhandenen Stand.
+        Check(v.Brain.Decline(ticket).Ok&&!v.Brain.Decline(ticket).Ok,"Absage genau einmal");  // ↳ Ein bereits verbrauchtes Gespräch kann nicht erneut zählen.
+        v=CheckedReload(v,Check);  // ↳ Auswertung nur aus den gespeicherten Gesprächsbelegen.
+        Check(v.StandCosts(k,1,1) is {Declined.Count:1,Sales.Count:0}&&v.Stock==3&&v.F.Money==9.64m,"Gemerkte Absage ohne Verkauf");  // ↳ Ein abgelehntes Angebot ändert keine Kasse.
+        Check(v.ConfigureMind("memory",new(Assistance.Off)).Ok&&v.StandCosts(k,1,1)!.Declined==null,"Kein Zugriff auf abgeschaltete Erinnerung");  // ↳ Ohne Leserecht keinen vermeintlichen Rückblick zeigen.
+        Console.WriteLine("OK STANDKOSTEN · 32,00 € Start, Tag 5, 4,00 € Kosten, 15,34 € oder 0,01 € Erlös, 3,99 € Verlust, 11,08 € Schlusskurs, eine gemerkte Absage");  // ↳ Belegt die tatsächlichen Alternativen mit demselben Bestand.
+    }  // ↳ Ende der Probe zur Kostenwarnung.
+    static void BasketPrices(){  // ↳ Vergleicht Einzelportion, Großpackung und Tagesangebot unabhängig von der Anzeige.
+        var v=Valley.Create(263);v.F.Money=500;  // ↳ Auch zwei Sechserpackungen passen ins Budget.
+        var mixed=v.QuoteBasket([new("carrot",5),new("bulk.carrot",2),new("lamp",1)]);  // ↳ Die gleiche Saat kommt in zwei getrennten Preisstaffeln vor.
+        var before=ValleyStore.Encode(v);var parts=v.BasketParts(mixed);  // ↳ Hält den Zustand vor der reinen Vorschau fest.
+        Check(parts.Count==3&&parts[0].Select(p=>p.Amount).SequenceEqual([35m,-1.75m])&&  // ↳ Fünf einzelne Saatportionen kosten zusammen 33,25 Euro.
+            parts[1].Select(p=>p.Amount).SequenceEqual([84m,-4.20m])&&parts[2].Single().Amount==11.20m&&  // ↳ Zweimal sechs Portionen lösen keinen weiteren Zehnerrabatt aus.
+            parts.Select(r=>r.Sum(p=>p.Amount)).SequenceEqual(mixed.Lines.Select(l=>l.Price))&&mixed.Cost==124.25m,"Getrennte Preisstaffeln im Warenkorb");  // ↳ Die Leuchte hat keinen Mengenabschlag.
+        var changed=mixed with{Lines=[..mixed.Lines]};  // ↳ Verschiebt einen Cent zwischen zwei Positionen bei gleicher Gesamtsumme.
+        changed.Lines[0]=changed.Lines[0] with{Price=33.24m};changed.Lines[1]=changed.Lines[1] with{Price=79.81m};  // ↳ Der Kontrollfall erkennt eine bloße Summenprüfung.
+        Check(v.BasketParts(null).Count==0&&v.BasketParts(v.QuoteBasket([])).Count==0&&v.BasketParts(mixed with{Lines=[]}).Count==0&&  // ↳ Ohne gültige Position gibt es keine Zeilen.
+            v.BasketParts(mixed with{Lines=[new("fehlt",1,1)]}).Count==0&&v.BasketParts(mixed with{InHall=true}).Count==0&&  // ↳ Fremde Wege und Artikel bleiben ausgeschlossen.
+            v.BasketParts(changed).Count==0&&!v.Checkout(changed).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Warenkorb ohne Buchung und ohne falsche Preisanteile");  // ↳ Auch die Kasse verwirft den veränderten Beleg.
+        for(int i=0;i<80&&v.Off("carrot")==0;i++)Check(v.Finish().Ok,"Angebotstag des Saatguthauses");  // ↳ Prüft einen echten Wechsel im Preiskalender.
+        int off=v.Off("carrot");  // ↳ Übernimmt nur den ausgewiesenen Prozentsatz.
+        Check(off>0&&v.BasketParts(mixed).Count==0&&!v.Checkout(mixed).Ok,"Veralteter Listenpreis am Angebotstag");  // ↳ Ein neuer Angebotstag erfordert eine neue Vorschau.
+        var quote=v.QuoteBasket([new("carrot",5)]);  // ↳ Die zweite Preisstufe bezieht sich auf den bereits auf Cent gerundeten Listenpreis.
+        decimal due=Math.Round(33.25m*(100-off)/100,2,MidpointRounding.AwayFromZero);  // ↳ Berechnet den Aktionspreis ohne die Fachmarktfunktionen.
+        var rows=v.BasketParts(quote).Single();  // ↳ Nur die aktuelle Aktion darf als weiterer Abzug erscheinen.
+        Check(rows.Select(p=>p.Amount).SequenceEqual([35m,-1.75m,due-33.25m])&&quote.Cost==due&&rows[^1].Label.Contains(off+" %"),"Tagesangebot nach der Staffel");  // ↳ Beide Abzüge ergeben gemeinsam den Zahlbetrag.
+        decimal cash=v.F.Money;int stock=v.F.Seeds["carrot"];  // ↳ Die fünf Portionen kommen erst bei der Entladung zum Vorrat.
+        Check(v.Checkout(quote).Ok&&v.BasketParts(quote).Count==0&&v.CollectGoods().Ok,"Bezahlten Warenkorb nicht nochmals anbieten");  // ↳ Die offene Lieferung blockiert einen zweiten Kauf.
+        v=CheckedReload(v,Check);v.Advance(100);  // ↳ Holt die bezahlte Ware nach dem Laden ab.
+        decimal rest=Math.Round(28m*(100-off)/100,2,MidpointRounding.AwayFromZero);  // ↳ Die vier behaltenen Portionen verlieren die Fünferstaffel, der Tagesrabatt bleibt.
+        var back=v.QuoteReturn([new("carrot",1)]);  // ↳ Prüft die Gutschrift auf Grundlage der belegten Zahlung.
+        Check(v.F.Money==cash-due&&v.F.Seeds["carrot"]==stock+5&&v.BasketParts(back).Count==0&&back.Cost==due-rest&&v.StartReturn(back).Ok,"Rückgabe ohne neuen Tagespreis");  // ↳ Die Gutschrift ist keine neue Verkaufsposition.
+        v.Advance(100);v=CheckedReload(v,Check);  // ↳ Vergleicht nach tatsächlicher Abgabe beide Seiten des Restbelegs.
+        Check(v.F.Money==cash-rest&&v.F.Seeds["carrot"]==stock+4&&v.S.Retail!.Shelves["carrot"].Income==rest&&v.S.Retail.Recent!.Single().Price==rest,"Restpreis auf beiden Konten");  // ↳ Nur die verbliebenen Portionen sind bezahlt.
+        Console.WriteLine($"OK WARENKORBPREIS · 124,25 € gemischt, 35,00 € auf 33,25 €, Angebot {off} % auf {Euro.Show(due)}, nach Rückgabe {Euro.Show(rest)} für vier Portionen");  // ↳ Belegt Staffel, Aktionspreis und Teilgutschrift.
+    }  // ↳ Ende der Preisprüfung im Fachmarkt.
+    static void MarketPrices(){  // ↳ Prüft die ausgewählte Güte am Dorfmarkt vor und nach einer Teilsperre.
+        var v=Valley.Create(263);Stock(v,"apple",3,2);  // ↳ Sechs Euro Grundpreis mit fünfunddreißig Prozent Gütezuschlag.
+        var offer=v.Offer(v.Market.Id,"apple",2,3)!;  // ↳ Fordert zunächst den ganzen Vorrat an.
+        var before=ValleyStore.Encode(v);  // ↳ Die Preisprüfung darf keine Ware binden.
+        var rows=v.MarketParts(offer);  // ↳ Vergleicht alle Stücke mit unabhängig berechneten Centwerten.
+        Check(offer.Price==23.52m&&rows.Select(r=>r.Sum(p=>p.Amount)).SequenceEqual([8.10m,7.84m,7.58m]),"Einzelpreise der drei Äpfel");  // ↳ 1000, 968 und 936 Tausendstel des Gütepreises.
+        Check(rows.All(r=>r.Count(p=>p.Label.StartsWith("Güte "))==1)&&rows.SelectMany(r=>r).Count(p=>p.Label.StartsWith("Menge dieser Fahrt"))==2,"Güte und Menge je Stück");  // ↳ Kein doppelter Zuschlag und kein Mengenabschlag beim ersten Stück.
+        var altered=offer with{Price=offer.Price+.01m};  // ↳ Ein Cent Abweichung reicht für eine neue Auswahl.
+        Check(v.MarketParts(altered).Count==0&&!v.Ship(altered).Ok&&before.SequenceEqual(ValleyStore.Encode(v)),"Preisvorschau ohne Buchung");  // ↳ Verwirft das falsche Angebot ohne Zahlung oder Auftrag.
+        v.F.Options.Market=false;  // ↳ Ändert den Preis bei gleicher Ware, Güte und Menge.
+        var fixedOffer=v.Offer(v.Market.Id,"apple",2,3)!;  // ↳ Ohne Marktbewegungen gilt dreimal derselbe Preis.
+        Check(v.MarketParts(offer).Count==0&&!v.Ship(offer).Ok&&fixedOffer.Price==24.30m&&v.MarketParts(fixedOffer).Select(r=>r.Sum(p=>p.Amount)).SequenceEqual([8.10m,8.10m,8.10m]),"Festpreis statt Mengenabschlag");  // ↳ Das vorige Angebot gilt nicht weiter.
+        v.F.Options.Market=true;  // ↳ Aktiviert wieder die gestaffelten Einzelpreise.
+        Check(v.CommitReview(v.PlanReview(v.S.Lots.First().Id,1)).Ok&&v.MarketParts(offer).Count==0&&!v.Ship(offer).Ok,"Teilsperre entwertet den alten Vorschlag");  // ↳ Ein Stück der gewählten Güte ist nicht mehr frei.
+        var part=v.Offer(v.Market.Id,"apple",2,3)!;  // ↳ Die Anfrage über drei Stück erhält nur zwei freie Stücke.
+        Check(part.Units==2&&part.Price==15.94m&&v.MarketParts(part).Select(r=>r.Sum(p=>p.Amount)).SequenceEqual([8.10m,7.84m]),"Nur freie Stücke erklärt");  // ↳ Kein Preis für das gesperrte dritte Stück.
+        decimal cash=v.F.Money,wallet=v.S.People[part.Buyer].Wallet;  // ↳ Merkt sich beide Konten unmittelbar vor der Zusage.
+        Check(v.Ship(part).Ok&&v.MarketParts(part).Count==0&&v.FreeForSale("apple",2)==0&&v.F.Money==cash,"Reservierung ohne Vorabzahlung");  // ↳ Dieselbe Ladung nicht zweimal erklären oder verkaufen.
+        v=CheckedReload(v,Check);  // ↳ Lädt mit aktiver Reservierung.
+        for(int i=0;i<1000&&v.Selling;i++)v.Advance(1/Valley.ClockRate);  // ↳ Hält direkt nach der Übergabe an.
+        Check(!v.Selling&&v.Stock==1&&v.FreeForSale("apple",2)==0&&v.F.Money==cash+15.94m&&v.S.People[part.Buyer].Wallet==wallet-15.94m,"Abrechnung mit Teilsperre");  // ↳ Gesperrte Ware bleibt unberührt, beide Konten stimmen.
+        Console.WriteLine("OK DORFMARKTPREIS · 8,10 + 7,84 + 7,58 €, Festpreis 24,30 €, nach Teilsperre 15,94 € nach Laden beidseitig gebucht");  // ↳ Kennzeichnet die Gegenprobe im Prüflauf.
+    }  // ↳ Ende der Dorfmarktprobe.
+    static void FreightPrices(){  // ↳ Vergleicht zwei unterschiedlich gute Apfelchargen auf derselben Dorfrunde.
+        var v=Valley.Create(263);  // ↳ Beginnt vor allen Verkäufen und ohne saisonalen Apfelaufschlag.
+        foreach(int q in new[]{2,0}){  // ↳ Erzeugt zwei Chargen zu je drei Stück mit verschiedenen Güten.
+            v.F.Bag["apple"][q]=3;  // ↳ Legt die Stücke in die Tasche.
+            v.S.Lots.Add(new(v.F.Next++,"apple",q,3,v.F.Day,v.F.Day+Valley.ShelfLife("apple")-1));  // ↳ Bindet jedes Stück an genau eine Charge.
+        }  // ↳ Ende der Testlieferung.
+        var before=ValleyStore.Encode(v);  // ↳ Belegt, dass die Erklärung keine Zuteilung speichert.
+        var plan=v.PlanFreight(new(0,Valley.Village,6));  // ↳ Nutzt die vom Spiel bestimmte Reihenfolge der Haushalte.
+        Check(plan.CanStart&&plan.Count==6&&plan.Lines.Select(x=>x.Person).Distinct().Count()>1,"Zwei Haushalte auf der Apfeltour");  // ↳ Verlangt eine Folge von mehreren Halten.
+        decimal total=0,cash=v.F.Money;int sold=0;  // ↳ Führt die unabhängige Centrechnung über alle Halte.
+        var wallets=v.Buyers.ToDictionary(b=>b.Id,b=>b.Wallet);  // ↳ Merkt die Gegenkonten vor der ersten Übergabe.
+        for(int i=0;i<plan.Lines.Count;i++){  // ↳ Prüft jeden Posten in Lieferreihenfolge.
+            var line=plan.Lines[i];var lot=v.FindLot(line.Lot)!;  // ↳ Liest die tatsächlich gewählte Güte der Charge.
+            var rows=v.FreightPriceParts(plan,i);  // ↳ Holt die sichtbaren Zeilen des Ladescheins.
+            decimal due=0;  // ↳ Sammelt die einzeln gerundeten Stückbeträge des Postens.
+            for(int j=0;j<line.N;j++,sold++){  // ↳ Die Stücknummer zählt über den Wechsel der Charge hinweg.
+                decimal market=Math.Round(6m*(lot.Q==2?1.35m:.8m)*(1000-32*sold)/1000,2,MidpointRounding.AwayFromZero);  // ↳ Rechnet vom Apfelgrundpreis aus ohne Preisfunktion des Spiels.
+                due+=Math.Round(market*(line.Person==4?1.18m:1.04m),2,MidpointRounding.AwayFromZero);  // ↳ Einzig der Haushalt des Cafés bevorzugt auf diesem Starthof Äpfel.
+            }  // ↳ Ende der Stückrechnung.
+            Check(rows.Sum(p=>p.Amount)==due&&line.Value==due&&rows.All(p=>Euro.Valid(Math.Abs(p.Amount))),"Ladeschein auf den Cent");  // ↳ Verlangt dieselbe Summe in Vorschau und Auftrag.
+            Check(rows.Count(p=>p.Label.StartsWith("Mengenabschlag auf Stück"))==line.N-(i==0?1:0),"Jeder Mengenabschlag genau einmal");  // ↳ Nur der allererste Apfel hat noch keinen Mengenabschlag.
+            wallets[line.Person]-=due;total+=due;  // ↳ Rechnet mit dem unabhängigen Betrag weiter.
+        }  // ↳ Ende der Preisprüfung.
+        var altered=plan with{Lines=[..plan.Lines]};altered.Lines[^1]=altered.Lines[^1] with{Value=altered.Lines[^1].Value+.01m};  // ↳ Verändert nur den letzten Centbetrag der Vorschau.
+        Check(v.FreightPriceParts(altered,0).Count==0&&!v.Send(altered).Ok&&v.FreightPriceParts(plan,-1).Count==0&&before.SequenceEqual(ValleyStore.Encode(v)),"Geänderte Runde ohne Wirkung");  // ↳ Eine überholte Tour darf auch keine einzelne Zeile mehr bestätigen.
+        Check(v.Send(plan).Ok&&v.FreightPriceParts(plan,0).Count==0,"Reservierte Ware nicht erneut anbieten");  // ↳ Startet nur die ursprüngliche Tour.
+        v=CheckedReload(v,Check);  // ↳ Lädt mit den reservierten Chargen und unveränderter Summe.
+        for(int i=0;i<1000&&v.Trip!=null;i++)v.Advance(1/Valley.ClockRate);  // ↳ Wartet die tatsächlichen Übergaben in Spielminuten ab.
+        Check(v.Trip==null&&v.Stock==0&&v.F.Money==cash+total&&v.Buyers.All(b=>wallets[b.Id]==b.Wallet),"Abrechnung je Haushalt");  // ↳ Gleicht Hofkasse, alle Gegenkonten und Bestand ab.
+        Console.WriteLine($"OK LADESCHEINPREIS · 6 Äpfel in zwei Güten, fünf Mengenabschläge, {Euro.Show(total)} · geänderte Runde abgewiesen, nach Laden bezahlt");  // ↳ Meldet die unabhängig ermittelte Summe.
+    }  // ↳ Ende der Probe zur Dorfrunde.
     internal static void Routes(){  // ↳ Definiert die Aktion Routes
         var v=Valley.Create(263);  // ↳ Initialisiert v mit Valley.Create(263)
         Check(v.S.Lots.Count==0,"Frischer Hof ohne Chargen");  // ↳ Prüft „Frischer Hof ohne Chargen“
@@ -393,6 +575,10 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
         }  // ↳ Ende von Schleife über goods
         Check(graded==0&&bundled==0,"Stückpreis bei Güte oder Menge abweichend");  // ↳ Jeder Unterschied zur Stückrechnung ist ein Fehler.
         Archive();RegionalSupply();RainCommitments();  // ↳ Prüft das Angebot und die Abwärtskompatibilität vor den Festpreisen.
+        StandCosts();  // ↳ Prüft die Unterdeckung am Hofstand mit echten Einkäufen und Ernten.
+        BasketPrices();  // ↳ Prüft alle Preisanteile vor dem Fachmarktkauf.
+        MarketPrices();  // ↳ Deckt den direkten Verkauf an den Dorfmarkt ab.
+        FreightPrices();  // ↳ Vergleicht die Aufschlüsselung mit dem tatsächlich gebuchten Ladeschein.
         StandRounding();  // ↳ Prüft die Centanzeige des Haushaltsgebots.
         OverlappingSupply();  // ↳ Verbindet die Angebotsrechnung mit der Prüfung unveränderter Kassen und Bestände.
         LockedPrices();  // ↳ Prüft die Preisbindung bei einem Wechsel der Rundung.
@@ -420,7 +606,7 @@ static class PriceTests  // ↳ Definiert die Klasse PriceTests
                     var parts=fx.DoorRoundParts(share.Household,k,share.Units,offset);  // ↳ Initialisiert parts mit fx.DoorRoundParts(share.Household,k,share…
                     Check(parts.Count>0&&parts.Sum(x=>x.Amount)==share.Value,$"Aufschlüsselung der Dorfrunde {k} {share.Household} {share.Units}+{offset}");  // ↳ Prüft parts.Count>0&&parts.Sum(x=>x…
                     stops++;if(share.Units>1||offset>0)many++;  // ↳ Erhöht stops um eins
-                    if(parts[^1].Label.StartsWith("Fallender Grenzpreis"))falling++;  // ↳ Erhöht falling um eins, falls parts[^1].Label.StartsWith("Fallender…
+                    if(parts[^1].Label.StartsWith("Mengenabschlag auf Stück"))falling++;  // ↳ Erhöht falling um eins, falls parts[^1].Label.StartsWith("Fallender…
                 }  // ↳ Ende von Bedingung share.Units>0
                 offset+=share.Units;  // ↳ Ergänzt offset um share.Units
             }  // ↳ Ende von Schleife über fx.DoorShares(k)

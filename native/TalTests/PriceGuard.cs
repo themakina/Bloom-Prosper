@@ -114,6 +114,8 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             ("Dorfrunde", x => x.PlanFreight(new(0, Valley.Village, 6))),  // ↳ Fragt die Vorschau ab für „Dorfrunde“.
             ("Verkaufsvergleich", x => x.CompareSales(new(0, Valley.Village, 6))),  // ↳ Fragt die Vorschau ab für „Verkaufsvergleich“.
             ("Haustürpreise", x => x.DoorShares("apple", 1)),  // ↳ Fragt die Vorschau ab für „Haustürpreise“.
+            ("Einmalige Abholung", x => x.DealQuote("carrot",new(1,7))),  // ↳ Auch die einmalige Zusage darf beim Ansehen keine Ware oder Zahlung auslösen.
+            ("Drei Abholungen", x => x.DealQuoteParts("carrot",new(3,2))),  // ↳ Die Terminfolge verändert den angebotenen Stückpreis nicht.
             ("Liefervertrag", x => x.DealQuote("carrot")),  // ↳ Fragt die Vorschau ab für „Liefervertrag“.
             ("Aufschlüsselung Auftrag", x => x.RewardParts("carrot", 3, 1, "inn", 0)),  // ↳ Fragt die Vorschau ab für „Aufschlüsselung Auftrag“.
             ("Aufschlüsselung Vertrag", x => x.DealQuoteParts("carrot")),  // ↳ Fragt die Vorschau ab für „Aufschlüsselung Vertrag“.
@@ -180,6 +182,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             ("Dorfrunde", x => x.Send(x.PlanFreight(new(0, Valley.Village, 6)))),  // ↳ Prüft die Entscheidung für „Dorfrunde“.
             ("Verkaufsweg", x => x.CompareSales(new(0, Valley.Village, 6)) is { Options.Count: > 0 } s ? x.TakeSale(s.Options[0]) : Result.No("Kein Weg.")),  // ↳ Prüft die Entscheidung für „Verkaufsweg“.
             ("Fachmarkt", x => x.Checkout(x.QuoteBasket([new("carrot", 3), new("lamp", 1)]))),  // ↳ Prüft die Entscheidung für „Fachmarkt“.
+            ("Tägliche Abholung", x => x.SignDeal(x.DealQuote("carrot",new(4,1)))),  // ↳ Die kurze Frist muss nach dem Laden dieselbe Entscheidung erlauben.
             ("Liefervertrag", x => x.SignDeal(x.DealQuote("carrot"))),  // ↳ Prüft die Entscheidung für „Liefervertrag“.
             ("Rückkauf", x => x.SellParts(x.Buyback(stand))),  // ↳ Prüft die Entscheidung für „Rückkauf“.
             ("Wasserlieferung", x => x.ConfirmWaterDelivery(x.WaterOffer(100))),  // ↳ Prüft die Entscheidung für „Wasserlieferung“.
@@ -594,6 +597,7 @@ static class PriceGuard  // ↳ Bündelt die zehn Prüfungen des Preisschutzes.
             ("Fachmarkt", x => x.QuoteBasket([new("carrot", 3), new("lamp", 1)]), (x, q) => x.Checkout((SupplyOffer)q!)),  // ↳ Prüft die Bestätigung nach Tageswechsel für „Fachmarkt“.
             ("Hofstand", x => x.Offer(stand, "apple", 1, 3), (x, q) => Ship(x, q as Trade)),  // ↳ Prüft die Bestätigung nach Tageswechsel für „Hofstand“.
             ("Dorfrunde", x => x.PlanFreight(new(0, Valley.Village, 6)), (x, q) => x.Send((Manifest)q!)),  // ↳ Prüft die Bestätigung nach Tageswechsel für „Dorfrunde“.
+            ("Abholung alle zwei Tage", x => x.DealQuote("carrot",new(3,2)), (x, q) => x.SignDeal((DealTerms)q!)),  // ↳ Auch ein geänderter erster Termin macht das gestrige Angebot ungültig.
             ("Liefervertrag", x => x.DealQuote("carrot"), (x, q) => x.SignDeal((DealTerms)q!)),  // ↳ Prüft die Bestätigung nach Tageswechsel für „Liefervertrag“.
             ("Rückkauf", x => x.Buyback(stand), (x, q) => x.SellParts((SalvageOffer)q!)),  // ↳ Prüft die Bestätigung nach Tageswechsel für „Rückkauf“.
             ("Wasserlieferung", x => x.WaterOffer(100), (x, q) => x.ConfirmWaterDelivery((WaterDelivery)q!)),  // ↳ Prüft die Bestätigung nach Tageswechsel für „Wasserlieferung“.

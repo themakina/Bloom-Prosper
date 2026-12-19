@@ -34,6 +34,22 @@ Wähle beim Verkauf eine Ware und die gewünschte Menge. Kann niemand die ganze 
 
 Am Hofstand öffnet ein Klick auf das Gebot je Stück die Preisrechnung. Ändere zum Vergleich die Menge. Über **Alle Gebote** gelangst du zurück zur Auswahl.
 
+## Vor der letzten Abholung
+
+Öffne im Hofbuch den **Ernteplan**. Ein Tag zeigt, wie viel Platz die erwartete Ernte vor einer abendlichen Abholung zusätzlich benötigt. Sieh in den Vorräten nach, was bereits im Haus liegt. Der Rückweg führt zum gewählten Tag.
+
+Unter **Dorfhandel → Liefervertrag** siehst du, welche Stücke vor der jeweiligen Abholung ablaufen. Hält die Ware genau bis zum Termin, kann sie noch abgeholt werden. Am Abholtag vergleicht der Hof eine mögliche Ernterunde samt Rückweg und Entladen mit der Zeit bis Mitternacht. Fehlt für die Schätzung eine verlässliche Route, prüfe die offenen Arbeiten. Die Vorschau schickt niemanden los.
+
+## Verhandeln und Preise nachrechnen
+
+Öffne bei einem Kundengebot **Verhandeln → Preis erklären**. Über **Zum Gespräch** kehrst du zu deiner Eingabe zurück. Auf der Dorfrunde führt der Betrag im **Ladeschein** zur Rechnung des gewählten Postens. Auch wenn die nächste Kiste eine andere Güte hat, zählen die davor verkauften Stücke derselben Ware für den Mengenabschlag.
+
+## Was dir die Quoten sagen
+
+Unter **Hofbuch → Betrieb → Produkte → Warum?** siehst du, welcher Anteil der verkauften und verdorbenen Stücke im ausgewählten Zeitraum verdarb. Bei einem Verkauf und zwei verdorbenen Stück sind es 66,7 Prozent. Ware, die noch auf Lager liegt oder die du selbst verbrauchst, zählt hier nicht mit.
+
+In der **Bilanz** zeigt die Eigenkapitalquote, welcher Anteil des Vermögens nach Abzug der Schulden bleibt. Sie kann negativ sein. Fehlt die Bezugsgröße, steht anstelle einer Prozentzahl ein Hinweis.
+
 ## Vom Saatplan zum Verkauf
 
 Wähle am leeren Beet **Saatgut wählen** und lege Kultur, Teilfläche und Abstand fest. Über **Bedarf & Einkauf** prüfst du die Einkaufsliste. Gehe nach Kasse und Abholung unter **Saatgut** auf **Zum Saatplan**. Das Spiel merkt sich eine Fläche. Prüfe vor **Aussaat freigeben**, ob sie noch frei ist und die abgeholten Portionen reichen. Die Rückkehr allein löst keinen Auftrag aus.
@@ -673,6 +689,8 @@ Vereinbarst du in diesem Moment eine Übergabe am Stand oder an der Haustür, ve
 
 Ist nur noch eine Packung da, bekommt sie, wer zuerst am Regal ist. Warst du gerade auf dem Weg dorthin, meldet das Spiel, wer schneller war, und dein Rundgang geht ohne diesen Artikel weiter. Was schon in deinem Wagen liegt, nimmt dir niemand weg. Die Haushalte bezahlen an der Kasse aus ihrem Einkaufsetat und behalten 80 € für Lebensmittel zurück. Ein Verkauf an deinem Hof geht vor. In der Nacht bestellt der Händler nach. Wie lange das dauert, hängt vom Lieferanten ab. *(Seit 1.0.0.0.)*
 
+**Wann ist mein Artikel wieder da?** Wähle im Fachmarkt einen Artikel und öffne **Lieferplan → Regal & Nachschub**. Vergleiche den freien Bestand mit den bereits auf dem Weg befindlichen Mengen. Eine angekündigte Lieferung liegt erst nach der Ankunft im Regal.
+
 **Wann kommt Nachschub?** · Sieben Lieferanten beliefern den Fachmarkt. Jede Nacht bestellt der Händler nach, was in den Regalen fehlt. Saatgut, Großpackungen, Garten- und Tierbedarf sind am nächsten Morgen wieder da. Küchenbedarf wie Gläser, Bauteile, Kräuter, Blütenstauden und Kübelpflanzen brauchen zwei Tage. Obstbäume, Gehölze, Sträucher und Werkzeuge brauchen drei. Im Katalog des Fachmarkts öffnet **Lieferplan** die Übersicht. Dort siehst du für jeden Lieferanten die Lieferzeit, einen Engpass und was gerade unterwegs ist. Ein Klick auf einen Lieferanten zeigt seine Abteilung. Fehlt Ware im Regal, nennen Artikel und Regal den nächsten Nachschub, zum Beispiel „Nachschub übermorgen · 1 Stück“.
 
 Zwei Dinge halten Lieferungen auf. Bei Schnee kommen die Lieferwagen einen Tag später ins Tal. Außerdem hat ab der zweiten Jahreszeit in jeder Jahreszeit ein Lieferant einen Engpass. Er dauert je nach Länge der Jahreszeit zwei bis vier Tage und trifft den Lieferanten, dessen Ware gerade besonders gefragt ist: im Frühling das Saatguthaus oder die Staudengärtnerei, im Sommer den Baustoffhandel, im Herbst die Glashütte oder die Baumschule, im Winter den Landhandel. Das Marktpostfach kündigt den Engpass zwei Tage vorher an. Was im Regal steht, kannst du weiter kaufen. Für ein Bauvorhaben oder eine große Aussaat kaufst du am besten vor dem Engpass ein. *(Seit 1.0.0.0.)*
@@ -814,7 +832,15 @@ In einem neuen Spielstand ist der Dorfplatz gepflastert und bepflanzt. Ältere S
 
 **Wie viel bekomme ich für mehrere Stücke?** In der Entwicklungsversion gilt bei neuen Anfragen und Lieferverträgen der auf Cent gerundete Stückpreis einschließlich Güte und Aufschlägen. Drei Stück zu je 21,99 € bringen 65,97 €. Hast du früher 66,00 € vereinbart, bekommst du weiterhin 66,00 €.
 
-**Liefervertrag** · Seit 1.1.0.0. Unter **J → Dorfhandel → Liefervertrag** wählst du rechts eine Ware. Sucht ein Betrieb sie, nennt er seine Bedingungen: vier Lieferungen im Abstand einer Woche, die doppelte Menge einer Anfrage in Güte A oder besser, ein fester Preis nach dem heutigen Anfragepreis, eine Strafe von einem Viertel des Lieferpreises für jede fehlende Lieferung und ein Bonus von 10 % des Vertragswerts, wenn alle vier ankommen. Darunter steht die **Machbarkeit**: Sie zählt freie Ware im Haus und was auf den Beeten bis zur letzten Lieferung reift. **Realistisch** heißt, beides reicht für den ganzen Vertrag und die erste Lieferung. Am Abend des Liefertags holt der Betrieb die Ware am Hof ab, die niedrigste passende Güte zuerst, und zahlt sofort. Fehlt Ware, zahlt der Hof die Strafe, soweit die Kasse reicht. Es läuft immer nur ein Vertrag. Anfragen bleiben davon unberührt.
+**Liefervertrag** · Seit 1.1.0.0, jetzt mit wählbaren Terminen.
+
+**Wann soll das Dorf meine Ware abholen?** Öffne **J → Dorfhandel → Liefervertrag** und wähle rechts die Ware. Sucht ein Betrieb diese Ware, kannst du neben dem Reiter **Liefervertrag** zwischen einem und vier Terminen wählen. Bei mehreren Abholungen stellst du den Abstand auf einen bis sieben Tage ein. Voreingestellt sind vier Abholungen im Wochenabstand. Bei **1 Termin** entfällt die Abstandswahl. Erst **Vertrag schließen** bindet dich.
+
+Die erste Abholung ist drei Tage nach deiner Zusage. Schließt du an Tag 10 für drei Termine alle zwei Tage ab, kommt der Betrieb abends an Tag 13, 15 und 17. Fehlende Ware an Tag 15 verschiebt den letzten Termin nicht. Nach dem Laden siehst du die verbleibenden Termine mit ihren ursprünglichen Nummern. Bei Gefahr führt **Hofbuch → Übersicht → Lieferungen** zum Vertrag.
+
+**Welchen Abstand kann ich einhalten?** Vergleiche vor dem Abschluss die Spalten **Lager**, **Ernte**, **Soll**, **Saldo** und **Verfall**. Der Saldo vergleicht den Bedarf bis zum jeweiligen Abend mit den bis dahin nutzbaren Mengen. Der Verfall zeigt den ungenutzten Rest, der seit dem vorherigen Termin seine Haltbarkeit verliert. Im Saldo ist er schon berücksichtigt. Ein späterer Überschuss schließt eine frühere Lücke nicht. Ein längerer Abstand gibt dir mehr Zeit für Pflege und Einlagerung. Früh geerntete Ware kann in der Zwischenzeit verderben. Bei kurzen Abständen muss der nächste Vorrat schneller bereitliegen.
+
+**Was verdiene ich?** Pro Abholung vereinbarst du die doppelte Anfragemenge in Güte A oder Premium zum heutigen festen Anfragepreis. Der Betrieb holt die Ware abends am Hof ab und zahlt sofort. Bei vollständiger Erfüllung bekommst du am letzten Abend zusätzlich 10 % des Vertragswerts. Bei einem Einzeltermin kannst du den Bonus schon an diesem Abend verdienen. Reicht die Menge nicht, bleibt die Ware am Hof. Die Strafe beträgt ein Viertel des Lieferpreises, soweit die Kasse reicht. Kann der Hof bei vollständiger Ware den Betrag einschließlich eines fälligen Bonus wegen einer Buchungsgrenze nicht verbuchen, entfällt diese Abholung ohne Warenabgang und ohne Strafe. Der Bonus für vollständige Erfüllung entfällt in beiden Fällen. Es kann immer nur ein Vertrag laufen. Kaufanfragen bleiben unabhängig.
 
 Unter **Handel → Lieferungen → Prüfen** kannst du verdächtige Ware zurückhalten. [Am eigenen Hofstand verhandeln](../../WEITENTAL.md#am-eigenen-hofstand-verhandeln)
 

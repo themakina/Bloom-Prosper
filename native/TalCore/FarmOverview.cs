@@ -11,8 +11,10 @@ public sealed record OverviewLine(string Key,string Title,string Value,int Level
     public string Person {get;init;}="";  // ↳ Definiert die Eigenschaft Person vom Typ string
 }  // ↳ Ende von OverviewLine
 
-public sealed record HarvestSlot(BedCauses Crop,bool Thirsty,bool Partial);  // ↳ Verbindet die tatsächliche Ertragsprognose mit Wasserbedarf und Teilernte.
-public sealed record HarvestDay(int Day,int Units,IReadOnlyList<HarvestSlot> Beds);  // ↳ Fasst die frühestens am gleichen Spieltag erntereifen Beete zusammen.
+public sealed record HarvestSlot(BedCauses Crop,bool Thirsty,bool Partial,bool ForStorage);  // ↳ Verbindet die tatsächliche Ertragsprognose mit Wasserbedarf und Teilernte.
+public sealed record HarvestDay(int Day,int Units,IReadOnlyList<HarvestSlot> Beds,int FreeBefore,int StorageUnits,int ContractDue){  // ↳ Bedarf am frühesten Erntetag vor einer möglichen Abholung am Abend.
+    public int MissingSpace=>Math.Max(0,StorageUnits-FreeBefore);  // ↳ Zählt nur den neuen Platzbedarf dieses Tages ohne früheren Fehlbestand.
+}  // ↳ Fasst die frühestens am gleichen Spieltag erntereifen Beete zusammen.
 
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
@@ -27,11 +29,17 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     public Tile? FirstRipening()=>F.Tiles.Where(t=>t.Crop!=""&&!t.Ready).OrderBy(NightsToRipe).ThenBy(t=>t.Id).FirstOrDefault();  // ↳ FirstRipening liefert den ersten Treffer oder den Standardwert aus F.Tiles.Where(t=>t.Crop!…
 
     public IReadOnlyList<HarvestDay> HarvestCalendar(){  // ↳ Plant für jedes bepflanzte Beet nur seine nächste Ernte.
+        int free=Capacity-Stock;  // ↳ Wie beim Pflücken zählen auch getragene Stücke bereits zum Bestand.
+        var excluded=Player.Jobs.Where(j=>j.Tool is "save_seed" or "uproot").Select(j=>j.Id).ToHashSet();  // ↳ Saatgewinnung und Rodung erzeugen keine Erntecharge.
+        var dates=RemainingDealWeeks();  // ↳ Verwendet dieselben offenen Abende wie der Dorfhandel.
         var harvests=new List<HarvestDay>();  // ↳ Hält die Tagesgruppen in aufsteigender Reihenfolge bereit.
         foreach(var group in F.Tiles.Where(t=>t.Crop!="").GroupBy(NightsToRipe).OrderBy(g=>g.Key)){  // ↳ Verwendet dieselbe früheste Reife wie die Betriebsübersicht.
             var beds=group.OrderBy(t=>t.Id).Select(t=>new HarvestSlot(CausesOf(t.Id)!,  // ↳ Ordnet gleichzeitige Ernten nach Beetnummer und nutzt den Ertrag aus der Ursachenansicht.
-                !t.Ready&&S.Water.Need(t)>0,t.RemainingCrop>0)).ToList();  // ↳ Zeigt aktuellen Gießbedarf nur während des Wachstums und kennzeichnet Restmengen.
-            harvests.Add(new(F.Day+group.Key,beds.Sum(b=>b.Crop.Units),beds.AsReadOnly()));  // ↳ Zählt bei Teilernte nur die tatsächlich verbleibenden Stücke.
+                !t.Ready&&S.Water.Need(t)>0,t.RemainingCrop>0,!excluded.Contains(t.Id))).ToList();  // ↳ Zeigt aktuellen Gießbedarf nur während des Wachstums und kennzeichnet Restmengen.
+            int day=F.Day+group.Key,needed=beds.Where(b=>b.ForStorage).Sum(b=>b.Crop.Units);  // ↳ Nach einer Teilernte zählt nur der noch stehende Rest.
+            int due=dates.Any(w=>w.Day==day)?Deal!.Units:0;  // ↳ Nur die einzelne Lieferung ist fällig, keine kumulierte Sollmenge.
+            harvests.Add(new(day,beds.Sum(b=>b.Crop.Units),beds.AsReadOnly(),free,needed,due));  // ↳ Die Zusage erzeugt keine weitere Ware und schafft vor der Abholung keinen Platz.
+            free=Math.Max(0,free-needed);  // ↳ Trägt nur freie Plätze weiter und zählt keine frühere Lücke doppelt.
         }  // ↳ Ende der Tagesgruppen.
         return harvests.AsReadOnly();  // ↳ Überträgt die Prognose ohne Reservierungen oder neue Termine im Spielstand.
     }  // ↳ Ende der Ernteplanung.
@@ -79,7 +87,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 running>0?"Alle offenen Aufträge sind in Arbeit.":"Nichts wartet auf eine Hand.",  // ↳ Verknüpft die Teilausdrücke mit >
             "tasks"){Site=(stuck??open.FirstOrDefault(t=>t.Holder==""))?.Site??0});  // ↳ Übergibt "tasks"
 
-        // BP-106.02 · Die Wochenansicht des Vertrags entscheidet auch hier über Vorrat, Ernte und erste Lücke.
+        // BP-106.02 · Die Terminfolge des Vertrags entscheidet auch hier über Vorrat, Ernte und erste Lücke.
         var road=OnTheRoad;  // ↳ Behält eingehende Bestellungen auch bei einem laufenden Liefervertrag im Blick.
         var gap=ShortageOn(F.Day);  // ↳ Meldet den Engpass des Lieferanten zusätzlich zum Vertragsrisiko.
         string transit=road.Count==0?"keine unterwegs":$"{road.Count} unterwegs, nächste an Tag {road.Min(x=>x.Due)}";  // ↳ Trennt den Eintrefftag einer Bestellung vom Abholabend des Vertrags.
@@ -88,20 +96,22 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(S.Deal is {} contract&&risk!=null){  // ↳ Zeigt den ersten betroffenen Termin auch bei vollständiger Deckung der nächsten Lieferung.
             string good=Content.Goods[contract.K].Name;  // ↳ Nennt die im Vertrag vereinbarte Ware.
             int level=risk.Balance<0&&risk.Day-F.Day<=DealLead?2:1;  // ↳ Eine nahe Lücke ist wichtig, ein ferner Engpass oder Erntebedarf ist zu beachten.
-            string value=$"{transit} · {good} · Woche {risk.Week}, Tag {risk.Day}"+(gap!=null?" · Lieferengpass":"");  // ↳ Trennt den gefährdeten Abholtag von den eingehenden Lieferungen.
+            string value=$"{transit} · {good} · {contract.Schedule.Label(risk.Week)}, Tag {risk.Day}"+(gap!=null?" · Lieferengpass":"");  // ↳ Trennt den gefährdeten Abholtag von den eingehenden Lieferungen.
             string cause=risk.Balance<0  // ↳ Der Saldo enthält die erwartete Ernte bereits, deshalb zählt sie nicht nochmals zur Deckung.
                 ?$"Lager {risk.Stock}, Ernte {risk.Growing} erwartet, {-risk.Balance} von {risk.Required} fehlen. Bei Ausfall bis {Euro.Show(contract.Penalty)}."  // ↳ Eine mögliche Strafe ist weder sicher noch bereits gebucht.
                 :$"Nur {risk.Stock} von {risk.Required} im Lager. Noch {risk.Required-risk.Stock} der {risk.Growing} erwarteten Stück rechtzeitig einlagern.";  // ↳ Weist den Anteil aus, der noch geerntet und zum Hof gebracht werden muss.
-            if(weeks.FirstOrDefault(w=>w.WaterRisk>0) is {} dry){  // ↳ Schon vor einer späteren Lücke kann heute Wasser für die Ernte fehlen.
-                string water=$"Woche {dry.Week} braucht heute Wasser für {dry.WaterRisk} Stück.";  // ↳ Bezieht die gefährdete Teilmenge auf ihre eigene Frist.
+            if(weeks.FirstOrDefault(w=>w.NightRisk>0) is {} night){  // ↳ Schon vor einer späteren Lücke kann die heutige Nacht eine Ernte gefährden.
+                string forecastRisk=night.WarnFrost  // ↳ Stellt die Gefährdung der heutigen Nacht getrennt von bereits fehlender Ware dar.
+                    ?$"Heute {(night.WarnWater?"Frost und Durst":"Frost")} · {night.NightRisk} Stück für {contract.Schedule.Label(night.Week)} gefährdet."  // ↳ Zählt auch bei zwei Ursachen jedes gefährdete Stück nur einmal.
+                    :$"{contract.Schedule.Label(night.Week)} braucht heute Wasser für {night.NightRisk} Stück.";  // ↳ Bezieht die gefährdete Teilmenge auf ihre eigene Frist.
                 cause=risk.Balance<0  // ↳ Die rechnerische Fehlmenge enthält keinen nur möglichen Wasserausfall.
-                    ?$"Lager {risk.Stock}, Ernte {risk.Growing} erwartet, {-risk.Balance} von {risk.Required} fehlen. {water}"  // ↳ Das Vertragsfenster zeigt die genaue Strafe.
-                    :$"Lager {risk.Stock}/{risk.Required}. Noch {risk.Required-risk.Stock} der {risk.Growing} einlagern. {water}";  // ↳ Rechtzeitig gießen und die benötigte Menge einlagern.
+                    ?$"Lager {risk.Stock}, Ernte {risk.Growing} erwartet, {-risk.Balance} von {risk.Required} fehlen. {forecastRisk}"  // ↳ Das Vertragsfenster zeigt die genaue Strafe.
+                    :$"Lager {risk.Stock}/{risk.Required}. Noch {risk.Required-risk.Stock} der {risk.Growing} einlagern. {forecastRisk}";  // ↳ Rechtzeitig gießen und die benötigte Menge einlagern.
             }  // ↳ Ende des Hinweises auf die heutige Pflege.
-            lines.Add(new("freight","Lieferungen",value,level,cause,"deal"));  // ↳ Öffnet den laufenden Vertrag mit allen noch offenen Wochen.
+            lines.Add(new("freight","Lieferungen",value,level,cause,"deal"));  // ↳ Öffnet den laufenden Vertrag mit allen noch offenen Terminen.
         }else{  // ↳ Bei vollständig lagergedecktem oder fehlendem Vertrag führt die Zeile weiter zum Lieferplan.
             string cause=gap!=null?"Ein Lieferant liefert heute wegen eines Engpasses nicht.":road.Count>0?"Die Ware kommt zum genannten Morgen.":  // ↳ Gibt bei freier Vertragsdeckung der Fachmarktlieferung Vorrang.
-                S.Deal==null?"Keine Bestellung ist offen.":"Das freie Lager deckt alle offenen Vertragswochen.";  // ↳ Verlangt haltbaren Vorrat über sämtliche offenen Fristen.
+                S.Deal==null?"Keine Bestellung ist offen.":"Das freie Lager deckt alle offenen Abholungen.";  // ↳ Verlangt haltbaren Vorrat über sämtliche offenen Fristen.
             lines.Add(new("freight","Lieferungen",transit+(S.Deal is {} active?$", Vertragslieferung an Tag {active.Next}":""),gap!=null?1:0,cause,"freight"));  // ↳ Behält die nächste unkritische Lieferung und den gewohnten Sprung zum Fachmarkt bei.
         }  // ↳ Ende der Lieferübersicht.
 

@@ -78,7 +78,7 @@ static class OverviewTests  // ↳ Definiert die Klasse OverviewTests
         var risk=weeks.FirstOrDefault(w=>w.Stock+w.Growing<w.Required)??weeks.FirstOrDefault(w=>w.Stock<w.Required);  // ↳ Ermittelt die erste gefährdete Zeile unabhängig vom ausgegebenen Saldo.
         if(risk==null)return line.Target=="freight"&&line.Level==(v.ShortageOn(v.F.Day)!=null?1:0)&&  // ↳ Ohne Warnung bleibt der bisherige Lieferplan erreichbar.
             line.Value==transit+(v.Deal!=null?$", Vertragslieferung an Tag {v.Deal.Next}":"")&&line.Cause.EndsWith('.');  // ↳ Bezieht die nächste gedeckte Vertragslieferung ein.
-        return line.Value.StartsWith(transit,StringComparison.Ordinal)&&line.Value.Contains($"Woche {risk.Week}, Tag {risk.Day}")&&line.Target=="deal"&&  // ↳ Prüft die Zuordnung zum richtigen Abholabend.
+        return line.Value.StartsWith(transit,StringComparison.Ordinal)&&line.Value.Contains($"{(v.Deal!.Schedule.Weekly?"Woche":"Termin")} {risk.Week}, Tag {risk.Day}")&&line.Target=="deal"&&  // ↳ Prüft die Zuordnung zum richtigen Abholabend.
             line.Level==(risk.Balance<0&&risk.Day<=v.F.Day+Valley.DealLead?2:1)&&line.Cause.Contains($"{risk.Required}")&&  // ↳ Nur eine bald fällige ungedeckte Menge ist wichtig.
             (risk.Balance<0?line.Cause.Contains($"{-risk.Balance} von {risk.Required} fehlen"):line.Cause.Contains("einlagern"));  // ↳ Meldet die fehlende Menge oder die nötige Ernte.
     }  // ↳ Ende der Lieferzeile.
@@ -133,7 +133,7 @@ static class OverviewTests  // ↳ Definiert die Klasse OverviewTests
         FarmFixtures.Stock(pantry,"jam",jam.Need);  // ↳ Deckt sämtliche Abholabende aus dem Haus.
         Check(pantry.SignDeal(pantry.DealQuote("jam")).Ok,"Vertrag mit haltbarem Lager");  // ↳ Verwendet die aktuelle Vorschau nach dem Einlagern.
         var safe=pantry.Overview().Single(l=>l.Key=="freight");  // ↳ Bei voller Abdeckung hat der Lieferplan wieder Vorrang.
-        Check(safe.Target=="freight"&&safe.Level==0&&safe.Cause.Contains("alle offenen Vertragswochen"),"Vertrag vollständig gedeckt");  // ↳ Vermeidet eine Warnung ohne Lücke.
+        Check(safe.Target=="freight"&&safe.Level==0&&safe.Cause.Contains("alle offenen Abholungen"),"Vertrag vollständig gedeckt");  // ↳ Vermeidet eine Warnung ohne Lücke.
         Same(pantry,"mit vollständiger Deckung");  // ↳ Auch die ruhige Ansicht bleibt beim Laden erhalten.
         var last=Valley.Create(263);  // ↳ Verwendet einen eigenen Vertrag, dessen letzte Woche auf die Ernte angewiesen ist.
         last.F.Money=200;  // ↳ Hält den Hof nach den ersten drei Ausfällen zahlungsfähig.
@@ -151,9 +151,14 @@ static class OverviewTests  // ↳ Definiert die Klasse OverviewTests
         var harvest=last.Overview().Single(l=>l.Key=="freight");  // ↳ Eine Ernte bleibt bis zur Einlagerung ein Risiko.
         Check(harvest.Level==1&&harvest.Target=="deal"&&harvest.Cause.Contains($"Noch {need} der")&&harvest.Cause.Contains("einlagern"),"Ernte ist kein Lagerbestand · "+harvest.Cause);  // ↳ Erwartete Reife alleine garantiert keine Lieferung.
         Check(harvest.Cause.Contains($"Woche 4 braucht heute Wasser für {need} Stück"),"Nur die ungesicherte Erntemenge melden");  // ↳ Verwendet dieselbe Restmenge wie die Vertragsansicht.
+        var full=ValleyStore.Decode(ValleyStore.Encode(last));  // ↳ Prüft die Kollision separat auf einem geladenen Hof.
+        FarmFixtures.Stock(full,k,full.Capacity-full.Stock);  // ↳ Auch Ware für den Abend belegt bis zur Abholung Platz.
+        var due=full.HarvestCalendar().Single();  // ↳ Der erste mögliche Erntetag ist der letzte Vertragstermin.
+        Check(due.Day==offer.Last&&due.ContractDue==offer.Units&&due.FreeBefore==0&&due.MissingSpace==due.Units,"Vertragsabholung schafft vor dem Abend keinen Platz");  // ↳ Weder die fällige Menge noch früherer Ausfall verändert den Lagerbedarf.
         plant.Age--;  // ↳ Verzögert die früheste Reife um eine Wachstumsnacht.
         var late=last.Overview().Single(l=>l.Key=="freight");  // ↳ Der Abholtermin selbst bleibt fest.
         Check(late.Level==2&&late.Target=="deal"&&late.Cause.Contains($"{need} von {offer.Units} fehlen"),"Verspätete Ernte erhöht die Warnstufe · "+late.Cause);  // ↳ Prüft die konkrete Lücke nach der Wachstumspause.
+        Check(last.HarvestCalendar().Single().ContractDue==0,"Spätere Reife fällt nicht mehr auf den Lieferabend");  // ↳ Vermeidet die Zuordnung einer überholten Abholung.
         Same(last,"mit verspäteter letzter Ernte");  // ↳ Das Lesen der Warnung löst keine weitere Vertragsstrafe aus.
         return "Vertrag mit echter Fehlmenge in Woche 2 trotz gedeckter erster Lieferung, bei vollständigem Vorrat ruhig";  // ↳ Bestätigt die Gegenprobe zur ersten sicheren Lieferung.
     }  // ↳ Ende der Vertragsprobe.
@@ -295,8 +300,20 @@ static class OverviewTests  // ↳ Definiert die Klasse OverviewTests
         var lines=v.Overview();  // ↳ Initialisiert lines mit v.Overview()
         var team=Team();looks+=team.looks;  // ↳ Initialisiert team mit Team()
         var ripe=Ripening();looks+=ripe.looks;  // ↳ Initialisiert ripe mit Ripening()
+        var shortDeal=Valley.Create(263);var terms=shortDeal.DealQuote("tomato",new(3,2));  // ↳ Drei kurze Abstände dürfen nicht als Wochen erscheinen.
+        FarmFixtures.Stock(shortDeal,"tomato",terms.Units);Check(shortDeal.SignDeal(shortDeal.DealQuote("tomato",terms.Schedule)).Ok,"Kurzer Vertrag");  // ↳ Nur die erste Lieferung ist gedeckt.
+        var freight=shortDeal.Overview().Single(l=>l.Key=="freight");  // ↳ Der nächste Engpass gehört zum zweiten Abholtermin.
+        Check(freight.Value.Contains($"Termin 2, Tag {terms.First+2}")&&FreightLine(shortDeal,freight),"Lieferabstand in der Übersicht");  // ↳ Gleiche Ware darf nicht zweimal zur Deckung beitragen.
+        Same(shortDeal,"mit kurzem Lieferabstand");  // ↳ Das Hofbuch bleibt nach dem Laden konsistent.
         string deal=SupplyContract();  // ↳ Initialisiert deal mit SupplyContract()
+        var garden=FarmFixtures.RadishGarden(g=>Work(g,Result.Yes("Beetauftrag angenommen")));  // ↳ Drei echte Beete teilen sich denselben Platz.
+        int offset=0;foreach(var bed in garden.F.Tiles)bed.Age=bed.Definition.Days-offset++;  // ↳ Eine Ernte je Tag.
+        int room=garden.HarvestCalendar()[0].Units+1;  // ↳ Für die zweite Ernte bleibt genau ein Platz.
+        FarmFixtures.Stock(garden,"radish",garden.Capacity-room);  // ↳ Belegt Korb und Haus gemeinsam.
+        var saved=ValleyStore.Encode(garden);var plan=garden.HarvestCalendar();  // ↳ Die Vorschau darf keine Charge erzeugen.
+        Check(plan.Count==3&&plan[0].FreeBefore==room&&plan[0].MissingSpace==0&&plan[1].FreeBefore==1&&plan[1].MissingSpace==plan[1].Units-1&&  // ↳ Nur die erste Ernte passt vollständig.
+            plan[2].FreeBefore==0&&plan[2].MissingSpace==plan[2].Units&&saved.SequenceEqual(ValleyStore.Encode(garden)),"Platz ohne Doppelzählung und ohne Buchung");  // ↳ Am dritten Tag zählt nur dessen eigener Mehrbedarf.
         int spoiled=Spoilage();  // ↳ Initialisiert spoiled mit Spoilage()
-        Console.WriteLine($"OK BETRIEBSÜBERSICHT · {lines.Count} Zeilen von Kasse bis Wetter · {looks} Blicke über {v.F.Day} Tage · Werte aus Kassenprognose, Wasserbilanz, Lager, Aufträgen, Lieferungen und Wirkungsketten · Aufträge in Arbeit, wartend und blockiert mit Beet und Grund · Auslastung des Personals · Nächte bis zur ersten Reife, {ripe.nights} heruntergezählt und eine trockene Nacht ohne Wachstum · {deal} · Verderb von {spoiled} Stück am letzten Tag angekündigt und genau so gebucht · ohne Änderung am Spielstand · nach dem Laden gleich");  // ↳ Gibt $"OK BETRIEBSÜBERSICHT · {lines… aus
+        Console.WriteLine($"OK BETRIEBSÜBERSICHT · {lines.Count} Zeilen von Kasse bis Wetter · {looks} Blicke über {v.F.Day} Tage · Werte aus Kassenprognose, Wasserbilanz, Lager, Aufträgen, Lieferungen und Wirkungsketten · Aufträge in Arbeit, wartend und blockiert mit Beet und Grund · Auslastung des Personals · Nächte bis zur ersten Reife, {ripe.nights} heruntergezählt und eine trockene Nacht ohne Wachstum · {deal} · Lagerbedarf an drei Erntetagen und vor Vertragsabholung · Verderb von {spoiled} Stück am letzten Tag angekündigt und genau so gebucht · ohne Änderung am Spielstand · nach dem Laden gleich");  // ↳ Gibt $"OK BETRIEBSÜBERSICHT · {lines… aus
     }  // ↳ Ende von Run
 }  // ↳ Ende von OverviewTests

@@ -8,6 +8,33 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // die Dorfrunde mit mehreren Stücken DoorRoundParts.
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
+    public IReadOnlyList<IReadOnlyList<PricePart>> BasketParts(SupplyOffer? expected){  // ↳ Erklärt eine noch gültige Direktbestellung im Fachmarkt.
+        if(expected is not {InHall:false,Block:"",Lines.Length:>0,Leg:CargoLeg.Shopping or CargoLeg.Direct}||  // ↳ Vorbestellung, Rückgabe und Transport sind keine Bestellung zum heutigen Regalpreis.
+            expected.Lines.Length>RangeGoods.Count||expected.Lines.Any(l=>l==null))return [];  // ↳ Ungültige Belegzeilen dürfen keine Preisangaben erzeugen.
+        var request=expected.Lines.Select(l=>new BasketLine(l.Key,l.Units));  // ↳ Übernimmt nur Artikel und Anzahl in der angezeigten Reihenfolge.
+        var current=expected.Leg==CargoLeg.Direct?QuoteForSite(expected.Yard,request,expected.Reserve):QuoteBasket(request);  // ↳ Prüft dieselben Mengen, Verfügbarkeiten und Rücklagen wie beim Bezahlen.
+        if(!SameManifest(current,expected))return [];  // ↳ Auch eine Abweichung um einen Cent oder eine vertauschte Preiszuordnung verwirft die ganze Erklärung.
+        var result=new List<IReadOnlyList<PricePart>>(current.Lines.Length);  // ↳ Jeder Posten behält seine eigenen Rundungsgrenzen.
+        foreach(var line in current.Lines){  // ↳ Erläutert nur die tatsächlich im Warenkorb enthaltenen Mengen.
+            bool bulk=RangeGoods[line.Key].Kind==SupplyKind.Großpackungen;  // ↳ Die Sechserpackung enthält bereits den Rabatt für sechs Portionen.
+            int units=bulk?6*line.Units:line.Units;  // ↳ Für den Ausgangswert zählen die einzelnen Portionen.
+            decimal unit=ListPrice(SeedOf(line.Key),1),list=ListPrice(line.Key,line.Units);  // ↳ Nutzt sowohl den regulären Einzelpreis als auch die bestehende Staffel je Position.
+            List<(string Label,decimal Price)> steps=[($"{units} × {Euro.Show(unit)}"+(bulk?" einzeln":""),unit*units),  // ↳ Beginnt vor jedem Abzug.
+                (bulk?"Mengenrabatt je Sechserpack":"Mengenrabatt",list)];  // ↳ Der Rabatt für zwei Packungen wird aus zweimal sechs Portionen berechnet.
+            if(BargainFor(line.Key) is {} b)steps.Add(($"{(b.Clearance?"Saisonschluss":"Angebot")} −{b.Percent} %",line.Price));  // ↳ Nur die wirksame Aktion mindert den bereits gestaffelten Preis.
+            result.Add(RouteParts(steps));  // ↳ Zeigt Differenzen in Cent und lässt wirkungslose Schritte weg.
+        }  // ↳ Ende der Warenkorbpositionen.
+        return result;  // ↳ Ändert weder Regal, Einkaufsliste noch Kasse.
+    }  // ↳ Ende der Fachmarktaufschlüsselung.
+
+    public IReadOnlyList<IReadOnlyList<PricePart>> MarketParts(Trade expected){  // ↳ Erklärt jede Einheit einer noch möglichen Dorfmarktfahrt.
+        if(expected.Stall!=Market.Id||expected.Request!=0||expected.K==null||  // ↳ Festpreisaufträge und Hofstand folgen eigenen Preiswegen.
+            Offer(Market.Id,expected.K,expected.Q,expected.Units,expected.Staff)!=expected)return [];  // ↳ Prüft freie Ware, Käufer, Weg und Betrag wie vor dem Versand.
+        var pieces=new List<IReadOnlyList<PricePart>>(expected.Units);  // ↳ Das geprüfte Angebot begrenzt die Liste auf eine Ladung.
+        for(int i=0;i<expected.Units;i++)pieces.Add(RouteParts(Game.PriceSteps(expected.K,expected.Q,i).ToList()));  // ↳ Die früheren Stücke dieser Fahrt zählen wie in Game.Value.
+        return pieces;  // ↳ Lässt die Ware und beide Konten unberührt.
+    }  // ↳ Ende der Marktaufschlüsselung.
+
     // Bei Anfragen, Aufträgen und Lieferverträgen rechnet ValleyDirector.RewardFor
     // den Aufschlag des Abnehmers und die Beziehung auf den Marktpreis der Güte. Erst der gerundete Stückpreis wird vervielfacht.
     public IReadOnlyList<PricePart> RewardParts(string k,int n,int grade,string buyer,int relations){  // ↳ Definiert RewardParts mit Rückgabetyp IReadOnlyList<PricePart>
@@ -28,8 +55,9 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 
     // Der angebotene Liefervertrag (DealQuote) zum heutigen Tag. Ein laufender Vertrag behält seinen Preis
     // aus dem Tag der Unterschrift und wird hier nicht neu gerechnet.
-    public IReadOnlyList<PricePart> DealQuoteParts(string k){  // ↳ Definiert DealQuoteParts mit Rückgabetyp IReadOnlyList<PricePart>
-        var terms=DealQuote(k);  // ↳ Initialisiert terms mit DealQuote(k)
+    public IReadOnlyList<PricePart> DealQuoteParts(string k)=>DealQuoteParts(k,DealCycle.Standard);  // ↳ Behält den bisherigen Preisvergleich für die Standardfolge.
+    public IReadOnlyList<PricePart> DealQuoteParts(string k,DealCycle schedule){  // ↳ Definiert DealQuoteParts mit Rückgabetyp IReadOnlyList<PricePart>
+        var terms=DealQuote(k,schedule);  // ↳ Zerlegt dieselbe Preisrechnung wie bei der gewählten Terminfolge.
         return terms.Buyer==""?[]:RewardParts(k,terms.Units,terms.Grade,terms.Buyer,F.World.Relations.GetValueOrDefault(terms.Buyer));  // ↳ Liefert je nach terms.Buyer=="" entweder [] oder RewardParts(k…
     }  // ↳ Ende von DealQuoteParts
 
@@ -57,20 +85,28 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return RouteParts(steps);  // ↳ Liefert RouteParts(steps)
     }  // ↳ Ende von StandBidParts
 
-    // Die Dorfrunde verkauft einem Haushalt oft mehrere Stücke, der Preis kann bis zur Mengenuntergrenze fallen
-    // (PriceAtDoor ab den schon verkauften Stücken, offset). Erst die Zeilen eines Stücks aus DoorPriceParts, dann die
-    // übrigen Stücke zum Preis des ersten, zuletzt der fallende Grenzpreis. Die Summe ist der Betrag dieses Halts,
-    // wie ihn DoorShares für die Dorfrunde vorhersagt (dieselbe Charge, dieselbe Rundung je Stück).
-    public IReadOnlyList<PricePart> DoorRoundParts(int id,string k,int n,int offset){  // ↳ Definiert DoorRoundParts mit Rückgabetyp IReadOnlyList<PricePart>
-        var one=DoorPriceParts(id,k);  // ↳ Initialisiert one mit DoorPriceParts(id,k)
-        if(one.Count==0||n<1||offset<0)return [];  // ↳ Liefert [], falls one.Count==0||n<1||offset<0
-        var lot=DoorLot(k,1);  // ↳ Initialisiert lot mit DoorLot(k,1)
-        decimal unit=PriceAtDoor(lot,id,0,1),total=PriceAtDoor(lot,id,offset,n);  // ↳ Legt unit, total vom Typ decimal an
-        var parts=one.ToList();  // ↳ Initialisiert parts mit eine Liste aus one
-        if(n>1)parts.Add(new($"{n} Stück",unit*(n-1)));  // ↳ Ergänzt new($"{n} Stück",unit*(n-1)) in parts, falls n>1
-        if(total!=unit*n)parts.Add(new(offset>0?$"Fallender Grenzpreis nach {offset} Stück der Runde":"Fallender Grenzpreis",total-unit*n));  // ↳ Ergänzt new(offset>0?$"Fallender… in parts, falls total!=unit*n
-        return parts;  // ↳ Liefert parts
-    }  // ↳ Ende von DoorRoundParts
+    public IReadOnlyList<PricePart> DoorRoundParts(int id,string k,int n,int offset){  // ↳ Verwendet für die heutige Nachfrage dieselbe Referenzcharge wie DoorShares.
+        if(id is <2 or >5||!Produce(k)||n<1||offset<0)return [];  // ↳ Erklärt nur positive Mengen eines bekannten Haushalts und einer bekannten Ware.
+        return RoundLotParts(id,DoorLot(k,1),n,offset);  // ↳ Bezieht die bereits angebotene Menge dieser Ware ein.
+    }  // ↳ Ende der Beispielrechnung für eine Dorfrunde.
+    public IReadOnlyList<PricePart> FreightPriceParts(Manifest expected,int index){  // ↳ Liest genau einen Posten der tatsächlich geplanten Dorfrunde.
+        if(!expected.CanStart||expected.Options.Target!=Village||index<0||index>=expected.Lines.Count)return [];  // ↳ Schließt Umlagerungen und ungültige Zeilennummern aus.
+        var plan=PlanFreight(expected.Options);  // ↳ Prüft die Ladung beim Öffnen erneut, ohne sie zu reservieren.
+        if(!plan.CanStart||!plan.Lines.SequenceEqual(expected.Lines))return [];  // ↳ Verwirft veraltete Zuteilungen, geänderte Preise und andere Reihenfolgen.
+        var line=plan.Lines[index];var lot=FindLot(line.Lot)!;  // ↳ Übernimmt Güte und Sortengeschmack aus der tatsächlichen Charge.
+        int offset=plan.Lines.Take(index).Where(x=>FindLot(x.Lot)!.K==lot.K).Sum(x=>x.N);  // ↳ Zählt frühere Stücke dieser Ware über Chargen und Haushalte hinweg.
+        return RoundLotParts(line.Person,lot,line.N,offset);  // ↳ Die Reihenfolge stammt aus der gewählten Route.
+    }  // ↳ Ende der Prüfung des Ladescheins.
+    IReadOnlyList<PricePart> RoundLotParts(int id,Lot lot,int n,int offset){  // ↳ Erklärt den Ausgangspreis und jeden tatsächlich wirksamen Mengenabschlag.
+        var parts=DoorLotParts(id,lot).ToList();  // ↳ Enthält die Markt- und Haushaltsanteile genau einmal für ein Stück.
+        decimal unit=PriceAtDoor(lot,id,0,1);  // ↳ Nimmt denselben Ausgangspreis wie die Lieferung.
+        if(n>1)parts.Add(new(n==2?"Ein weiteres Stück zum Ausgangspreis":$"Weitere {n-1} Stück zum Ausgangspreis",unit*(n-1)));  // ↳ Ergänzt nur die noch fehlenden Stücke.
+        for(int i=0;i<n;i++){  // ↳ Jedes Stück kann einen anderen Preis als das erste Stück erzielen.
+            decimal change=PriceAtDoor(lot,id,offset+i,1)-unit;  // ↳ Vergleicht die abgerechneten Centbeträge nach Güte und Haushaltsaufschlag.
+            if(change!=0)parts.Add(new($"Mengenabschlag auf Stück {offset+i+1} der Ware",change));  // ↳ Nennt die laufende Nummer innerhalb dieser Ware und lässt Nullzeilen aus.
+        }  // ↳ Ende der Einzelabschläge.
+        return parts;  // ↳ Die Summe entspricht dem vollständigen Posten.
+    }  // ↳ Ende der Preisrechnung für mehrere Stücke.
     static List<PricePart> RouteParts(List<(string Label,decimal Price)> steps){  // ↳ Definiert RouteParts mit Rückgabetyp List<PricePart>
         var parts=new List<PricePart>();  // ↳ Initialisiert parts mit ein neues Objekt vom Typ List<PricePart>
         decimal before=0;  // ↳ Initialisiert before mit 0

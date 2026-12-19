@@ -84,15 +84,19 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         fade=StylePrefs.Still?1:Math.Min(1,fade+dt/Botanical.EnterTime);  // ↳ Setzt fade auf je nach StylePrefs.Still entweder 1 oder Math.Min(1,fade…
         AdvanceInk(dt);UpdateHover(dt);LessonTick();  // ↳ Ruft AdvanceInk mit dt auf
     }  // ↳ Ende von TickUi
+    void PositionPanel(int height){  // ↳ Richtet Anzeige und Trefferflächen an der tatsächlichen Fensterhöhe aus.
+        var s=StylePrefs;  // ↳ Initialisiert s mit StylePrefs
+        float bottom=App.Panel=="garden"&&StartGuided?154:130;  // ↳ Im Lernweg muss unter dem Beetfenster auch der goldene Wegweiser über der Leiste bleiben.
+        panelScale=Math.Min(s.Size*.01f,(ScreenSize.Y-102-bottom)/height);  // ↳ Die Kopfzeile belegt weitere 102 Pixel.
+        float x=s.Dock==1?ScreenSize.X-26-388*panelScale:s.Dock==-1?24:s.X;  // ↳ Initialisiert x mit je nach s.Dock==1 entweder ScreenSize… oder s.Dock==-1?24:s.X
+        float y=s.Dock!=0?116:s.Y;  // ↳ Initialisiert y mit je nach s.Dock!=0 entweder 116 oder s.Y
+        panelOrigin=new(Math.Clamp(x,10,ScreenSize.X-10-388*panelScale),Math.Clamp(y,102,Math.Max(102,ScreenSize.Y-bottom-height*panelScale)));  // ↳ Hält den Platz für die Leiste auch bei frei verschobenem Fenster ein.
+        DrawSetTransform(panelOrigin-new Vector2(Right,116)*panelScale,0,Vector2.One*panelScale);  // ↳ Ruft DrawSetTransform auf
+    }  // ↳ Ende der Platzierung des Seitenfensters.
     bool StartPanel(){  // ↳ Definiert StartPanel mit Rückgabetyp bool
         if(!InPanel)return false;  // ↳ Liefert false, falls !InPanel
         side=true;hitStart=hits.Count;deadStart=dead.Count;  // ↳ Setzt side auf true
-        var s=StylePrefs;  // ↳ Initialisiert s mit StylePrefs
-        panelScale=s.Size*.01f;  // ↳ Setzt panelScale auf s.Size*.01f
-        float x=s.Dock==1?ScreenSize.X-26-388*panelScale:s.Dock==-1?24:s.X;  // ↳ Initialisiert x mit je nach s.Dock==1 entweder ScreenSize… oder s.Dock==-1?24:s.X
-        float y=s.Dock!=0?116:s.Y;  // ↳ Initialisiert y mit je nach s.Dock!=0 entweder 116 oder s.Y
-        panelOrigin=new(Math.Clamp(x,10,ScreenSize.X-10-388*panelScale),Math.Clamp(y,102,ScreenSize.Y-130-590*panelScale));  // ↳ Setzt panelOrigin auf eine neue Instanz mit (Math.Clamp(x,10,ScreenSize…
-        DrawSetTransform(panelOrigin-new Vector2(Right,116)*panelScale,0,Vector2.One*panelScale);  // ↳ Ruft DrawSetTransform auf
+        PositionPanel(590);  // ↳ Die Standardhöhe hält den bisherigen Rand zur Werkzeugleiste frei.
         if(folded){  // ↳ Führt den Zweig aus, wenn folded
             Card(Right,116,388,67,Pine);  // ↳ Ruft Card auf
             T(PanelTitle(),Left,150,190,20,Milk);  // ↳ Ruft T auf

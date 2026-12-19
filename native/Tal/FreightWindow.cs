@@ -9,9 +9,23 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     Shipment draft=new(0,Valley.Village,6);  // ↳ Initialisiert draft mit eine neue Instanz mit (0,Valley.Village,6)
     Manifest? cachedTour;  // ↳ Legt cachedTour vom Typ Manifest? an
     (Valley valley,int revision,Shipment ask)? quoted;  // ↳ Legt quoted vom Typ (Valley valley,int revision,Shipment ask)? an
+    int slipIndex;  // ↳ Behält die tatsächliche Position des gewählten Postens einschließlich der vorherigen Seiten.
+    IReadOnlyList<PricePart> slipRows=[];  // ↳ Zeigt Preisanteile nur für die unveränderte Tour.
+    internal IReadOnlyList<PricePart> SlipPriceView=>slipRows;  // ↳ Stellt der Bedienprobe die sichtbare Rechnung zur Verfügung.
+    void ShowSlipPrice(Manifest plan){  // ↳ Erklärt eine tatsächliche Teilmenge in der geplanten Reihenfolge.
+        var line=plan.Lines[slipIndex];var item=V.FindLot(line.Lot)!;  // ↳ Verwendet die angeklickte Charge des Ladescheins.
+        T($"Posten {slipIndex+1}   ·   {S.People[line.Person].Name}",635,211,510,23,Ink,false,true);  // ↳ Verknüpft den Preis mit dem empfangenden Haushalt.
+        LinkButton(1157,190,258,44,"Zum Ladeschein",()=>slipRows=[]);  // ↳ Erhält Seite und Auswahl, ohne die Runde zu starten.
+        T($"{line.N} × {Product(item.K)}   ·   Charge #{item.Id}   ·   Güte {Valley.Content.Quality[item.Q]}",635,251,785,18,Fade);  // ↳ Zeigt Menge, Ware und Herkunft der Preisbasis.
+        int y=DrawPriceRows(slipRows,635,288,785,22);  // ↳ Nutzt die Preiszeilen von Stand und Gespräch auch für die Lieferung.
+        T("Bei Übergabe für diesen Posten",641,y+7,545,19,Ink,false,true);  // ↳ Unterscheidet den Teilbetrag vom gesamten Tourerlös.
+        T(Euro.Show(line.Value),1220,y+7,194,19,Green,false,true,true);  // ↳ Übernimmt genau die ausgewählte Zeile des Ladescheins.
+        Hint("Für den Mengenabschlag zählt jedes Stück derselben Ware in der Reihenfolge der Tour, auch aus anderen Chargen oder für andere Haushalte.",641,y+45,765,Fade,16,21);  // ↳ Erklärt die Zählung über mehrere Halte hinweg.
+    }  // ↳ Ende der Preisansicht für den Ladeschein.
     static string Product(string key)=>Valley.Content.Goods[key].Name;  // ↳ Product liefert Valley.Content.Goods[key].Name
     // Loading slip, second column: number and shelf life of a lot, or the taste share of an own line on the door round.
     readonly string[] slipNotes=["","","",""];  // ↳ Initialisiert slipNotes mit ["","","",""]
+    internal string TourLimitNote {get;private set;}="";  // ↳ Die Bedienprobe prüft die tatsächliche Begründung am Ladeschein.
     internal IReadOnlyList<string> SlipNotes=>slipNotes;  // ↳ SlipNotes liefert slipNotes
     internal bool SlipNotesFit=>slipNotes.All(n=>Body.GetStringSize(n,fontSize:16).X<=178);  // ↳ SlipNotesFit liefert slipNotes.All(n=>Body.GetStringSize(n…
     string SlipNote(Lot item,bool sale)=>sale&&V.TastePercent(item) is not 0 and var share?  // ↳ SlipNote liefert je nach sale&&V.TastePercent(item… entweder $"Geschmack {… oder $"#{item.Id} ·…
@@ -22,6 +36,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         cachedTour=null;quoted=null;originalLoad=null;FreightTab(panel);App.Open("freight");  // ↳ Setzt cachedTour auf null
     }  // ↳ Ende von OpenFreight
     void FreightTab(int panel){  // ↳ Definiert die Aktion FreightTab
+        slipRows=[];  // ↳ Kehrt beim Reiterwechsel zur Tourübersicht zurück.
         detailReturn=null;  // ↳ Setzt detailReturn auf null
         if(panel is 3 or 4 or 6 or 7 or 8 or 11)originalLoad=null;  // ↳ Setzt originalLoad auf null, falls panel is 3 or 4 or 6 or 7 or 8 or 11
         if(panel==6){  // ↳ Führt den Zweig aus, wenn panel==6
@@ -65,6 +80,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     string StoreText(int id)=>id==Valley.Village?"Dorfrunde   ·   Haushalte":  // ↳ StoreText liefert je nach id==Valley.Village entweder "Dorfrunde ·… oder V.DepotName(id)+"…
         V.DepotName(id)+"   ·   "+V.Stored(id)+(id==0?" Stück":$" / {V.RackCapacity(id)}");  // ↳ Verknüpft die Teilausdrücke mit +
     void Tour(){  // ↳ Definiert die Aktion Tour
+        TourLimitNote="";  // ↳ Keine alte Begründung bei leerer, gesperrter oder bereits laufender Tour übernehmen.
         int[] stores=[0,..S.Sites.Where(b=>b.Owner==0&&b.Kind=="shed"&&V.Cold(b.Id)!=null).Select(x=>x.Id).Order()];  // ↳ Initialisiert stores mit [0,..S.Sites.Where(b=>b.Owner==0&&b.Kind=…
         if(!stores.Contains(draft.Source))draft=draft with{Source=0,Lot=0};  // ↳ Setzt draft auf eine Kopie von draft mit angepassten Werten, falls !stores.Contains(draft.Source)
         int[] dest=[Valley.Village,..stores.Where(x=>x!=draft.Source)];  // ↳ Initialisiert dest mit [Valley.Village,..stores.Where(x=>x!=draft…
@@ -106,8 +122,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             else Button(170,727,424,43,"Kühlung einstellen",()=>{fridge=draft.Target>0?draft.Target:draft.Source;FreightTab(1);});  // ↳ Führt den Alternativzweig aus
         }  // ↳ Ende von Alternativzweig
         var key=(V,V.Revision,draft);  // ↳ Initialisiert key mit (V,V.Revision,draft)
-        if(quoted!=key){cachedTour=V.PlanFreight(draft);quoted=key;runPage=0;}  // ↳ Führt den Zweig aus, wenn quoted!=key
+        if(quoted!=key){cachedTour=V.PlanFreight(draft);quoted=key;runPage=0;slipRows=[];}  // ↳ Verwirft bei einer neuen Ladung oder Reihenfolge die vorherige Erklärung.
         var p=cachedTour!;  // ↳ Initialisiert p mit cachedTour!
+        if(slipRows.Count>0){ShowSlipPrice(p);return;}  // ↳ Blendet während der Erklärung Karte und Versandknopf aus.
         Box(626,189,805,289,Pine,18);  // ↳ Ruft Box auf
         if(V.Trip is {} busy){  // ↳ Führt den Zweig aus, wenn V.Trip is {} busy
             var actor=S.People[busy.Actor];  // ↳ Initialisiert actor mit S.People[busy.Actor]
@@ -127,6 +144,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         int row=0;  // ↳ Initialisiert row mit 0
         Array.Fill(slipNotes,"");  // ↳ Ruft Array.Fill auf
         foreach(var line in p.Lines.Skip(runPage*4).Take(4)){  // ↳ Verarbeitet jedes line aus p.Lines.Skip(runPage*4).Take(4)
+            int index=runPage*4+row;  // ↳ Merkt den vollständigen Zeilenindex vor dem Wechsel zur nächsten Ware.
             int y=537+41*row;  // ↳ Initialisiert y mit 537+41*row
             var item=V.FindLot(line.Lot)!;  // ↳ Initialisiert item mit V.FindLot(line.Lot)!
             Box(634,y,787,37,new("e6eee6"),9);  // ↳ Ruft Box auf
@@ -134,13 +152,27 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"{line.N} × {Product(item.K)}",679,y+18,218,17,Ink);  // ↳ Ruft T auf
             T(slipNotes[row++]=SlipNote(item,sale),901,y+18,178,16,Green);  // ↳ Ruft T auf
             T(sale?S.People[line.Person].Name:V.DepotName(draft.Target),1081,y+18,190,17,Ink);  // ↳ Ruft T auf
-            T(sale?Euro.Show(line.Value):"Umlagern",1277,y+18,126,17,Green,false,false,true);  // ↳ Ruft T auf
+            if(sale&&p.CanStart)LinkButton(1274,y+1,144,35,Euro.Show(line.Value)+" ›",()=>{  // ↳ Öffnet nur für eine tatsächlich mögliche Lieferung die Rechnung.
+                slipIndex=index;slipRows=V.FreightPriceParts(p,index);  // ↳ Prüft vor der Anzeige den aktuellen Plan und die echte Reihenfolge.
+                if(slipRows.Count==0)quoted=null;  // ↳ Verlangt bei einer überholten Auswahl eine neue Tourvorschau.
+            },size:16,control:"Ladescheinpreis "+(index+1),advice:"Zeigt die Preisanteile und den Mengenabschlag für diesen Posten.");  // ↳ Ordnet jedem Posten eine eindeutige Bedienfläche zu.
+            else T(sale?Euro.Show(line.Value):"Umlagern",1277,y+18,126,17,Green,false,false,true);  // ↳ Lässt gesperrte Lieferungen und Umlagerungen unverändert.
         }  // ↳ Ende von Schleife über p.Lines.Skip(runPage*4).Take…
         if(!p.CanStart){  // ↳ Führt den Zweig aus, wenn !p.CanStart
             Hint(p.Reason,636,725,448,Rust,17,21);  // ↳ Ruft Hint auf
             Button(1104,720,318,54,"Alternativen prüfen",CompareLoads);return;  // ↳ Bietet „Alternativen prüfen“ als Aktion an
         }  // ↳ Ende von Bedingung !p.CanStart
-        T(sale?"Abrechnung erst bei der Übergabe":"Lagerwechsel erst nach Ankunft",636,749,420,17,Fade);  // ↳ Ruft T auf
+        int noteWidth=420;  // ↳ Der ursprüngliche Zahlungshinweis bleibt auch bei einer Teilladung sichtbar.
+        if(p.Remainder is {} rest){  // ↳ Nur unvollständige, tatsächlich startbare Dorfrunden erläutern.
+            TourLimitNote=(rest.Cause==FreightBlock.Demand?"Bedarf gedeckt":"Kaufkraft begrenzt")+$" · {rest.Units} Stück übrig";  // ↳ Nennt den Engpass ohne private Haushaltsbeträge.
+            if(draft.Mask!=15){  // ↳ Die Auswahl lässt sich vor der Freigabe auf das ganze Dorf erweitern.
+                noteWidth=283;  // ↳ Hält rechts neben der Erklärung eine eigene Bedienfläche frei.
+                Button(931,720,160,54,"Alle einbeziehen",()=>draft=draft with{Mask=15},size:16,control:"Alle Haushalte prüfen",  // ↳ Ändert nur den Entwurf und lässt die Vorschau neu rechnen.
+                    advice:"Alle vier Haushalte für diese Vorschau wählen. Die Lieferung startet erst nach deiner Bestätigung.");  // ↳ Kündigt keine zusätzliche Abnahme an.
+            }  // ↳ Ende der optionalen Erweiterung.
+            T(TourLimitNote,636,726,noteWidth,15,Rust,false,true);  // ↳ Zeigt den freien Rest nach der geplanten Übergabe.
+        }  // ↳ Ende der Erläuterung.
+        T(sale?"Abrechnung erst bei der Übergabe":"Lagerwechsel erst nach Ankunft",636,p.Remainder==null?749:754,noteWidth,p.Remainder==null?17:15,Fade);  // ↳ Die Buchung bleibt von der Vorschau getrennt.
         Button(1104,720,318,54,sale?"Dorfrunde starten":"Umlagern",()=>{  // ↳ Ruft Button auf
             if(App.Act(repeat==null?V.Send(p):V.SendPlan(repeat.Id,p))){App.Open("");View.Track(p.Options.Staff?V.Helper:V.Player);}  // ↳ Führt den Zweig aus, wenn App.Act(repeat==null?V.Send(p):V…
             else quoted=null;  // ↳ Führt den Alternativzweig aus

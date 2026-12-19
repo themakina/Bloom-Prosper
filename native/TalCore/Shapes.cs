@@ -126,7 +126,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             var footprint=new Site(0,"bed",p,0,0);  // ↳ Initialisiert footprint mit ein neues Objekt vom Typ Site
             if(other)why="Erst den aktuellen Besuch abschließen.";  // ↳ Setzt why auf "Erst den aktuellen Besuch abschließen.", falls other
             else if(Player.Jobs.Count+ready.Count>=WorkLimit)why="Die Auftragsliste ist voll.";  // ↳ Sonst gilt die Bedingung Player.Jobs.Count+ready.Count>=WorkLimit
-            else if(!p.Inside||footprint.Cells().Any(c=>!c.Inside||!owned.Contains(Plot(c))))why="Außerhalb deines Hofs.";  // ↳ Sonst gilt die Bedingung !p.Inside||footprint.Cells().Any(c=>!c…
+            else if(!p.Inside||footprint.Cells().Any(c=>!c.Inside||!owned.Contains(Plot(c))))why="Außerhalb deines Hofs. Wähle die Wiese am Haus.";  // ↳ Auch im Raster bekommt eine abgelehnte Fläche einen nächsten Schritt.
             else if(!Level(footprint))why="Hier zuerst eine ebene Fläche schaffen.";  // ↳ Sonst gilt die Bedingung !Level(footprint)
             else if(footprint.Cells().Any(blocked.Contains))why="Belegt oder vor einem Eingang.";  // ↳ Sonst gilt die Bedingung footprint.Cells().Any(blocked.Contains)
             else if(!Map.Connected(origin,[p]))why="Kein Zugang zu dieser Fläche.";  // ↳ Sonst gilt die Bedingung !Map.Connected(origin,[p])

@@ -46,6 +46,38 @@ internal static class ReasoningTests  // ↳ Definiert die Klasse ReasoningTests
         Console.WriteLine($"OK LOKALES MODELL · {model} · {t.Selected} · {answer.Tone} · {elapsed:0.00} s · {t.Pick!.Total:0.00} EUR nach Wiederaufnahme und tatsächlicher Übergabe");  // ↳ Gibt $"OK LOKALES MODELL · {model} ·… aus
         await WorldMindTests.Model(ep);  // ↳ Setzt External fort
     }  // ↳ Ende von External
+    sealed class HeldService:ILocalInference  // ↳ Simuliert einen Dienst, der erst nach der Rücknahme aufräumt
+    {  // ↳ Beginn des kontrollierten Anbieters
+        internal int Calls;  // ↳ Vergleicht die Messung mit den tatsächlichen Aufrufen
+        internal readonly TaskCompletionSource Started=new(TaskCreationOptions.RunContinuationsAsynchronously);  // ↳ Wartet gezielt auf die erste Übergabe
+        internal readonly TaskCompletionSource<string> Release=new(TaskCreationOptions.RunContinuationsAsynchronously);  // ↳ Hält den Dienstplatz unabhängig vom Abbruchsignal belegt
+        public Task<string> Complete(ModelQuery request,CancellationToken token){  // ↳ Der Testdienst ignoriert den Abbruch absichtlich
+            Interlocked.Increment(ref Calls);Started.TrySetResult();  // ↳ Ein weiterer Aufruf vor der Freigabe wäre ein Fehler
+            return Release.Task;  // ↳ Keine echte Modellverbindung
+        }  // ↳ Ende des simulierten Aufrufs
+    }  // ↳ Ende des Anbieters
+    static async Task ServiceTiming(){  // ↳ Prüft die Messung einschließlich der Wartezeit nach einem Abbruch
+        var held=new HeldService();var service=new MindService(held);  // ↳ Verwendet die reguläre Warteschlange
+        var session=Guid.NewGuid();  // ↳ Alle Anfragen gehören demselben isolierten Testhof
+        Task<MindAnswer> Ask(int id,ModelTiming timing,int seconds=10,CancellationToken token=default)=>  // ↳ Verwendet eine eigene Messung pro Frage
+            service.Enqueue(new("{}",["water","site"],512,1,new(true,Seconds:seconds)){Action="botany.bed"},session,0,  // ↳ Zwei erlaubte Vorschläge ohne Hofdaten
+                new(id,"water","direct",ReplyKind.Native),token,timing:timing);  // ↳ Die Prüfung umgeht den Antwortspeicher ausdrücklich nicht
+        using var stop=new CancellationTokenSource();  // ↳ Widerruft nur den ersten Auftrag
+        var first=new ModelTiming();var active=Ask(1,first,token:stop.Token);  // ↳ Besetzt den Dienst
+        await held.Started.Task.WaitAsync(TimeSpan.FromSeconds(5));  // ↳ Trennt eine Rücknahme vor Versand von der Rücknahme beim Anbieter
+        stop.Cancel();  // ↳ Der Anbieter hält den Dienstplatz weiter besetzt
+        Require((await active.WaitAsync(TimeSpan.FromSeconds(5))).Kind==ReplyKind.Cancelled&&first.Read() is {Sent:true,WaitMs:>=0,ServiceMs:null},"Dienstende nach Abbruch offenlassen");  // ↳ Eine Rücknahme liefert keine erfundene Dauer
+        var next=new ModelTiming();  // ↳ Diese Anfrage muss vollständig in der Wartezeit enden
+        var expired=await Ask(2,next,1).WaitAsync(TimeSpan.FromSeconds(5));  // ↳ Der blockierte Vorgänger bleibt bis nach der echten Dienstfrist aktiv
+        var waiting=next.Read();  // ↳ Bewahrt den Befund vor der späteren Freigabe
+        Require(expired.Kind==ReplyKind.TimedOut&&waiting is {Sent:false,WaitMs:>0,ServiceMs:null}&&held.Calls==1,"Kein Versand beim Warten auf den Vorgänger");  // ↳ Kein zweiter Anbieteraufruf
+        var final=new ModelTiming();var fresh=Ask(3,final);  // ↳ Sobald der Dienst frei wird, darf eine frische Auswahl folgen
+        held.Release.SetResult("""{"choice":"site","tone":"direct"}""");  // ↳ Der alte Auftrag endet verspätet
+        Require((await fresh.WaitAsync(TimeSpan.FromSeconds(5))).Kind==ReplyKind.Local&&final.Read() is {Sent:true,WaitMs:>=0,ServiceMs:>=0},"Dienst nach Freigabe");  // ↳ Ein sofortiger Aufruf darf auch null Millisekunden dauern
+        var cache=new ModelTiming();  // ↳ Die bestätigte Auswahl darf nun ohne erneuten Aufruf dienen
+        Require((await Ask(4,cache)).Kind==ReplyKind.Cached&&cache.Read()==default&&held.Calls==2&&next.Read()==waiting&&first.Read().ServiceMs==null,"Keine zweite Messung nach verspäteter Freigabe");  // ↳ Späte Antworten und Treffer dürfen die Bilanz nicht verändern
+        Console.WriteLine("OK DIENSTZEIT · Widerruf nach Versand, Folgefrist vor Versand, neue Auswahl mit Warte- und Dienstzeit, Treffer ohne Aufruf");  // ↳ Nennt die getrennt geprüften Pfade
+    }  // ↳ Ende der Zeitprobe
     static async Task PendingCancellation(){  // ↳ Prüft die Rücknahme vor dem Versand unabhängig von einem echten Modell
         var echo=new Echo{Hold=new(TaskCreationOptions.RunContinuationsAsynchronously),Started=new(TaskCreationOptions.RunContinuationsAsynchronously)};  // ↳ Hält den ersten Dienstaufruf bis nach der Prüfung offen
         var service=new MindService(echo);  // ↳ Teilt die echte Warteschlange unter allen Beratungen
@@ -59,17 +91,18 @@ internal static class ReasoningTests  // ↳ Definiert die Klasse ReasoningTests
         var queued=Enumerable.Range(2,MindService.Capacity).Select(id=>Ask(id,stop.Token)).ToArray();  // ↳ Füllt alle 16 Warteplätze
         Require(service.Waiting==MindService.Capacity&&(await Ask(18)).Kind==ReplyKind.Busy,"Alle Warteplätze belegt");  // ↳ Sichert die bisherige Kapazitätsgrenze
         stop.Cancel();  // ↳ Bricht nur die wartenden Fragen ab
-        Require(service.Waiting==0&&queued.All(t=>t.IsCompletedSuccessfully&&t.Result is {Kind:ReplyKind.TimedOut,Choice:"water"}),  // ↳ Jeder abgebrochene Auftrag liefert umgehend die unveränderte Kernwahl
+        Require(service.Waiting==0&&queued.All(t=>t.IsCompletedSuccessfully&&t.Result is {Kind:ReplyKind.Cancelled,Choice:"water"}),  // ↳ Jeder abgebrochene Auftrag liefert umgehend genau einen Widerruf mit der ursprünglichen Kernwahl
             "Geschlossene Beratungen belegen Warteplätze");  // ↳ Benennt den früheren Fehler bei blockiertem Dienst
         var fresh=Ask(19);  // ↳ Fragt nach einer neuen manuellen Wahl erneut an
         Require(!active.IsCompleted&&!fresh.IsCompleted&&service.Waiting==1&&echo.Runs==1,"Neue Frage wartet allein");  // ↳ Die bisherige Dienstverbindung bleibt exklusiv
         echo.Hold.SetResult();  // ↳ Erst jetzt darf der erste Aufruf fertig werden
         var replies=await Task.WhenAll(active,fresh).WaitAsync(TimeSpan.FromSeconds(5));  // ↳ Prüft beide offenen Antworten ohne feste Schlafzeit
         Require(replies.All(r=>r.Kind==ReplyKind.Local)&&echo.Runs==2&&echo.Peak==1&&service.Waiting==0,"Nur zwei echte Aufrufe");  // ↳ Verhindert nachträglichen Versand der abgebrochenen Fragen
-        Require((await Ask(20,stop.Token)).Kind==ReplyKind.TimedOut&&(await Ask(21)).Kind==ReplyKind.Cached,"Kein Cachetreffer nach Abbruch");  // ↳ Ein Widerruf hat Vorrang vor der gespeicherten Wahl
+        Require((await Ask(20,stop.Token)).Kind==ReplyKind.Cancelled&&(await Ask(21)).Kind==ReplyKind.Cached,"Kein Cachetreffer nach Abbruch");  // ↳ Ein Widerruf hat Vorrang vor der gespeicherten Wahl
         Console.WriteLine("OK BERATUNGSABBRUCH · 16 wartende Fragen entfernt, neue Auswahl erreichbar, kein nachträglicher Versand, ein aktiver Dienst");  // ↳ Markiert die belegte Freigabe in der KI-Probe
     }  // ↳ Ende der Abbruchprobe
     public static async Task Run(){  // ↳ Definiert Run mit Rückgabetyp Task
+        await ServiceTiming();  // ↳ Prüft die belegte Übergangszeit auch nach dem Abbruch einer laufenden Anfrage
         await PendingCancellation();  // ↳ Prüft die Freigabe bei Abbruch vor dem übrigen Modelllauf
         var (v,a)=Context();  // ↳ Setzt var (v,a) auf Context()
         var client=new Echo();  // ↳ Initialisiert client mit ein neues Objekt vom Typ Echo
@@ -84,7 +117,10 @@ internal static class ReasoningTests  // ↳ Definiert die Klasse ReasoningTests
         Require(!job.IsCompleted&&!v.Busy,"asynchron");  // ↳ Prüft „asynchron“
         reply=await job;  // ↳ Setzt reply auf await job
         Require(reply.Kind==ReplyKind.Local&&v.Brain.ApplyAnswer(t,reply).Ok&&t.Selected==t.State.Options.Last().Id,"gültiger Modellvorschlag");  // ↳ Prüft „gültiger Modellvorschlag“
-        Require(!v.Brain.ApplyAnswer(t,reply with{Choice="match"}).Ok,"Manipulation");  // ↳ Prüft „Manipulation“
+        var withdrawn=await v.Brain.AskLocal(t,ep,Free,new CancellationToken(true),service);  // ↳ Zieht eine erneute Frage vor dem Versand zurück
+        Require(withdrawn.Kind==ReplyKind.Cancelled&&v.Brain.ApplyAnswer(t,withdrawn).Ok&&t.Selected==reply.Choice&&t.Source==ReplyKind.Local,  // ↳ Der Abbruch darf eine bereits getroffene Wahl nicht überschreiben
+            "Abbruch vor dem Versand ändert Auswahl oder Herkunft");  // ↳ Trennt den Widerruf vom Rechenbudget
+        Require(!v.Brain.ApplyAnswer(t,reply with{Choice="match"}).Ok,"Manipulation");  // ↳ Prüft weiterhin die Bindung an die unveränderte Antwort
         Require(!client.Last.Contains("Wallet")&&!client.Last.Contains(v.S.People[3].Name)&&!client.Last.Contains("Journal")&&client.Last.Length<800,"Kontext");  // ↳ Prüft „Kontext“
         Require((await v.Brain.AskLocal(t,ep,Free,service:service)).Kind==ReplyKind.Cached&&client.Runs==1,"Cache");  // ↳ Prüft „Cache“
         var other=ValleyStore.Decode(ValleyStore.Encode(v));var clone=other.Brain.Prepare(a)!;  // ↳ Initialisiert other mit ValleyStore.Decode(ValleyStore.Encode(v))
