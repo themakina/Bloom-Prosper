@@ -55,6 +55,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Ui.AuditStorePane("Vorbestellungen");  // ↳ Auch mit großer Schrift bleiben Zahlungs- und Stornotasten getrennt.
         Hit("Vorbestellung bezahlen");yield return 0;  // ↳ Bucht den bestätigten Preis.
         Must(Ui.HasAction("Abholung starten")&&!Ui.Shows("Vorbestellungen"),"Nach Zahlung erscheint die Abholung");  // ↳ Der leere Auftragsreiter darf nicht stehen bleiben.
+        Must(Ui.RoleOf("Abholung starten")==FaceRole.Primary&&Ui.RoleOf("Vorbestellen")==FaceRole.Secondary,  // ↳ Der verbliebene Mengenentwurf darf die bezahlte Abholung nicht verdrängen.
+            "Abholung vor erneuter Vorbestellung");  // ↳ Die Bestellung über Regalgröße bleibt als Nebenhandlung verfügbar.
         Hit("Regal & Nachschub");yield return 0;  // ↳ Prüft die bereits bezahlte Menge erneut im Regalvergleich.
         Must(Ui.CheckShelfOption().State.Contains("Bezahlt · 20 Stück")&&V.F.Money==money-request.Price&&V.Preorders.Count==0,"Zahlung einmalig");  // ↳ Eine bezahlte Bestellung ist keine Anfrage.
         Hit("Marktkorb");yield return 0;  // ↳ Kehrt zum belegten Transport zurück.

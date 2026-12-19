@@ -243,7 +243,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Button(dx+654,656,346,32,booked.Ready?"Vorbestellung abholbereit":"Vorbestellt   ·   Lieferung "+V.DayName(booked.Due),()=>SelectStorePane(StorePane.Preorders),  // ↳ Wechselt von der Artikelkarte zum offenen Auftrag.
                 false,true,true,15,"Vorbestellung ansehen",V.PreorderLine(booked)+". Bezahlen oder streichen unter „Vorbestellungen“.");  // ↳ Erklärt den richtigen Reiter für Zahlung und Storno.
         else if(wish!=null)  // ↳ Sonst gilt die Bedingung wish!=null
-            FaceButton(storePane!=StorePane.Preorders&&beyond&&wish.Block==""?FaceRole.Primary:FaceRole.Secondary,new(dx+654,656,346,32),  // ↳ Hält eine weitere Anfrage neben der Abholzahlung zurückhaltend.
+            FaceButton(!paid&&storePane!=StorePane.Preorders&&beyond&&wish.Block==""?FaceRole.Primary:FaceRole.Secondary,new(dx+654,656,346,32),  // ↳ Hält eine weitere Anfrage neben der Abholzahlung zurückhaltend.
                 wish.Block==""?"Vorbestellen   ·   Lieferung "+V.DayName(wish.Day):"Vorbestellen",()=>App.Act(V.PlacePreorder(wish),true),  // ↳ Übergibt wish.Block==""?"Vorbestellen · Lieferung "…
                 false,wish.Block=="",15,"Vorbestellen",wish.Block!=""?wish.Block:  // ↳ Übergibt false
                 $"{Valley.SupplierOf(product).The} bringt {wish.Units} Stück {V.DayName(wish.Day)} an die Ausgabe. Du zahlst {Euro.Show(wish.Price)} erst bei der Abholung.");  // ↳ Ergänzt die Argumente von FaceButton
