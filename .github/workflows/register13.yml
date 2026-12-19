@@ -1,9 +1,9 @@
-name: Register, Hilfe und Bestand für das freie Bauen unabhängig prüfen
+name: Abgenommenes Register für das freie Bauen auf dem Arbeitszweig sichern
 on:
   push:
     branches: [codex/register-13]
 permissions:
-  contents: read
+  contents: write
 jobs:
   register:
     if: github.repository == 'themakina/Bloom-Prosper'
@@ -15,6 +15,7 @@ jobs:
     env:
       STAND: '4f40b6013a240b639a279ac0b6a67dc3568e1ab0043befb5dcfb808840b3cae4'
       EINGABE: '9fe1030472588771d07f157f8b8f567012a91bcd9d5c1aa8f8e7cba11a3e7608'
+      SOLL: 'c842b5f8929bd02f07bd718810fc27a5d6d3bb9f738e0824f05181411f0ef71c'
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
     steps:
       - name: Geprüften Spielstand mit vollständiger Historie holen
@@ -61,17 +62,25 @@ jobs:
           python3 -B native/Tools/Betriebsvergleich/bericht.py --check
           git diff --exit-code
           test "$(git write-tree)" = "$(cat ../baum.txt)"
-      - name: Aktuellen Spielcode mit dem Ausgangsstand abgleichen
+      - name: Bestätigtes Register auf dem Prüfzweig sichern
         working-directory: src
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          python3 -B native/Tools/bestand.py --base 05552c8461b9f0340756eab5782062c79507791a73da6a3934a3c20242b72237 --head 293e3f250b6e6aca1a7361a4bd668973ed3d226ae80dc1e4a8cbbb3e85880b99 --out "$RUNNER_TEMP/Bestand"
-          git diff --binary --full-index "$EINGABE" "$(git write-tree)" > ../register-ausgaben.diff
+          test "$(git write-tree)" = "$SOLL"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Freies Bauen und Wegenden mit Spielhilfe und Prüfstand belegen"
+          test "$(git rev-parse HEAD^{tree})" = "$SOLL"
+          git log -1 --format='%H %T %P %ct'
+          test "$(git rev-parse HEAD^)" = "$STAND"
+          git bundle create ../Register.bundle HEAD "^$STAND"
+          git bundle verify ../Register.bundle
+          gh auth setup-git
+          git push origin HEAD:refs/heads/codex/freies-bauen
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         with:
-          name: Ausgaben
-          path: |
-            register-ausgaben.diff
-            baum.txt
+          name: Register
+          path: Register.bundle
           if-no-files-found: error
           retention-days: 1
