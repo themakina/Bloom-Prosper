@@ -1,5 +1,7 @@
 ## Befunde und Grenzen
 
+- BP-081.02 und BP-084.01 · [Zwischenstand](https://github.com/themakina/Bloom-Prosper/blob/e3c0b6f39b68ab8f4fc9a9b78bafd3f0038865140df4acac7a709030878840b1/docs/Weitental2/Tests31/Modellreserve-Linux.txt) und [Pflanzenrat](https://github.com/themakina/Bloom-Prosper/blob/06bd3fa090f988eeff1de0d917a9ba09a546c459259b5bdede4230a0f1e1edac/docs/Weitental2/Tests31/Modellfreigabe-Linux.txt) · Sperrgrund und Eingaben mit kontrollierten Antworten unter Linux. Windows und echte Modellantworten separat prüfen.
+
 - BP-066.07 und BP-115.03 · [Preisbindung und Dienst](https://github.com/themakina/Bloom-Prosper/blob/82109a763b3d09f85bf3082917265a8d342dff3d967fc127cc73e20c595b3b5f/docs/Weitental2/Tests31/Preisbindung-Dienst-Linux.txt) · Neue Stückpreise, Altzusagen und neun Gegenproben zu Belegungen. Regionale Versorgung und Szenario I bleiben offen.
 
 - BP-066.07 · [Nachbargebote](https://github.com/themakina/Bloom-Prosper/blob/3bef10f23a04f790873a53f9e3c71384b16578e6d6aca58acb2c8c7a0fec49a9/docs/Weitental2/Tests31/Nachbarpreis-Linux.txt) · Vorschau ohne Buchung, Gegenkonto nach Laden und einmalige Auszahlung geprüft. Preiszeilen in der Oberfläche und einheitliche Rundung offen.

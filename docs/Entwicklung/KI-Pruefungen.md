@@ -20,10 +20,17 @@ Wie stark die Tagesentscheidungen der Welt die Wirtschaft verschieben, misst die
 
 Der [Prüflauf mit echtem Modell](../../native/TalTests/RealModelTests.cs) braucht einen gestarteten `llama-server` und gehört deshalb nicht zum Standardlauf. Die Kennung hinter `--alias` muss der Kennung im Geräteprofil entsprechen.
 
+Setze `MODELLDATEI` auf den Pfad zur vorhandenen GGUF-Datei. Starte den Dienst in einem eigenen Terminal.
+
 ```sh
-llama-server --host 127.0.0.1 --port 8091 --alias gemma-4-12b-it --model <Datei.gguf> --ctx-size 4096 --parallel 1 --no-repack --poll 0 --n-gpu-layers 0 --no-webui --jinja --reasoning off --cache-ram 0
+llama-server --host 127.0.0.1 --port 8091 --alias gemma-4-12b-it --model "$MODELLDATEI" --ctx-size 4096 --parallel 1 --no-repack --poll 0 --n-gpu-layers 0 --no-webui --jinja --reasoning off --cache-ram 0
+```
+
+Sobald der Dienst bereit ist, in einem zweiten Terminal im Projektordner mit gesetztem `GODOT` ausführen.
+
+```sh
 dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --real-model gemma-4-12b-it 8091 5
-BLOOM_TAL_QA=$(mktemp -d) godot --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-modell=8091:gemma-4-12b-it
+BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-modell=8091:gemma-4-12b-it
 ```
 
 - **Kern.** 14 Szenarien für die sieben neuen Aktionen, jedes zweimal. Die Antwort muss eine erlaubte Alternative sein. Sie wird gebucht, gespeichert und geladen. Danach folgen die Rückfälle bei abgeschaltetem Dienst, an der CPU- und RAM-Grenze, ohne Dienst am Port, am Zeitlimit und bei Abbruch, jeweils mit bytegleichem Spielstand. Drei Höfe fragen gleichzeitig denselben Dienst. Zum Schluss laufen mehrere autonome Tage mit Speichern und Laden an jedem Abend. Die letzte Zahl im Aufruf ist die Zahl dieser Tage.
@@ -61,9 +68,17 @@ BLOOM_TAL_QA=$(mktemp -d) godot --headless --path native/Tal --fixed-fps 60 -- -
 
 Vor jedem Dienststart den Dateicache älterer Modelldateien leeren, sonst zählt er als belegter Arbeitsspeicher. Den Standardlauf mit vorgegebenen Antworten nach jeder Änderung wiederholen, den Lauf mit echtem Modell nach Eingriffen in Aufträge, Alternativen oder Lastprüfung.
 
+## Wie reagiert der Pflanzenrat auf eine gesperrte Anfrage?
+
+[Spielcode 875a4478](https://github.com/themakina/Bloom-Prosper/commit/875a447884797b33ee078672e5097aee292192271b830d07eacf957963c66540) · [Linux-Protokoll](../Weitental2/Tests31/Modellfreigabe-Linux.txt) · Godot 4.8, OpenGL über Mesa llvmpipe, 640 × 360, niedrige Grafikstufe. Bei 0 MiB freiem Speicher zeigt der Pflanzenrat die Reserve von 512 MiB und startet keine Anfrage. Manuelles Gießen bleibt möglich. Die nächste Anfrage darf erst starten, wenn die Schaltfläche wieder freigegeben ist. Der Test lässt der Anzeige dafür höchstens ein zusätzliches Bild.
+
+Die Probe spielt zehn Klicks mit einem kontrollierten Dienst durch. Nach einer ungültigen oder verspäteten Antwort entsteht kein Auftrag. Eine gültige Wahl markiert nur einen Vorschlag. Bei ausbleibender Antwort zeichnet das Spiel fünf Bilder während der Zeitgrenze. Danach lässt sich die Wassermenge manuell ändern und das Fenster ohne Buchung schließen. Die beobachteten Bildzeiten gelten ausschließlich für diese Softwaregrafik. Ein echtes Modell wurde dabei nicht geladen.
+
 ## Wie oft erreicht ein Modellvorschlag das Spiel rechtzeitig?
 
 **Offene Messung für BP-081.02, BP-081.03, BP-084.01 und BP-117.07.** Die bisherigen Linux-Protokolle betreffen andere Aufgaben. Für jede der drei Gartenhilfen ist eine eigene Messreihe mit echtem Modell im laufenden Spiel nötig.
+
+Vor der Messung unter **Esc → Bloom Intelligence → Bereiche** für Bloom Botany, Bloom Creative und Arbeitsplanung **Analyse** einstellen. Bei Bloom Botany mindestens Vorschläge erlauben. Im Modus **Klassisch** entscheidet der Spielkern ohne Versand.
 
 | Teilfunktion | Kennung | Wann kann eine Anfrage entstehen? |
 |---|---|---|
