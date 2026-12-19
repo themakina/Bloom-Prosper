@@ -1,6 +1,6 @@
 # Registerprüfung · 1.3.0.0 · 2026-12-18
 
-[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...3f1399e5b5f9f6b42c038721e3c3131a708af4533df57c3c84932aa83e996aa0) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/82109a763b3d09f85bf3082917265a8d342dff3d967fc127cc73e20c595b3b5f) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.3.0.0.tsv)
+[Git-Vergleich](https://github.com/themakina/Bloom-Prosper/compare/85a8ffdbf5a8e33bbfcbb666e90a4848a44196f455fa96bf5cf42749a095493c...875a447884797b33ee078672e5097aee292192271b830d07eacf957963c66540) · [Prüfstand](https://github.com/themakina/Bloom-Prosper/commit/06bd3fa090f988eeff1de0d917a9ba09a546c459259b5bdede4230a0f1e1edac) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-1.3.0.0.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst 475 C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
@@ -11,7 +11,7 @@ Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spie
 | Themen mit eigener Untergliederung | 59 | 73 |
 | Mehrdimensionale Prüfwerte je Unterfunktion | 13 | 13 |
 
-**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 637, neu 3529, nicht zugeordnet 3, verschoben und geändert 11, Überarbeitet 50. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
+**Änderungen an C#-Symbolen** · 2D-Archiv 92, Verschiebung 11, Zusammengeführt 16, geändert 639, neu 3529, nicht zugeordnet 3, verschoben und geändert 11, Überarbeitet 50. Eine Namensänderung bleibt bis zur fachlichen Zuordnung ein Prüfauftrag.
 
 **Wortlautvergleich** · 187 normalisierte Gruppen. 89 mit gemeinsamer Zuständigkeit, 94 mit mehreren fachlichen Bezügen, 4 mit Nachfolgeregel. Davon 47 mit unterschiedlichen Altstatus. [Abgrenzung](docs/Hofgarten/Textgruppen.psv) und [Konfliktentscheidungen](docs/Hofgarten/Konflikte.psv) bewahren die Originale. Semantische Ähnlichkeit über verschiedene Formulierungen hinweg bleibt eine Fachprüfung.
 
@@ -39,6 +39,8 @@ Gezählt werden Methodendeklarationen im aktiven Kern, Client, Szenario und Mess
 10. **BP-121 · Dauerhafter Mechanik-Audit** · Die weiteren Themen fachlich teilen, ältere Belege neu bewerten und die noch offenen Bedienwege einzeln durchspielen.
 
 ## Befunde und Grenzen
+
+- BP-081.02 und BP-084.01 · [Zwischenstand](https://github.com/themakina/Bloom-Prosper/blob/e3c0b6f39b68ab8f4fc9a9b78bafd3f0038865140df4acac7a709030878840b1/docs/Weitental2/Tests31/Modellreserve-Linux.txt) und [Pflanzenrat](https://github.com/themakina/Bloom-Prosper/blob/06bd3fa090f988eeff1de0d917a9ba09a546c459259b5bdede4230a0f1e1edac/docs/Weitental2/Tests31/Modellfreigabe-Linux.txt) · Sperrgrund und Eingaben mit kontrollierten Antworten unter Linux. Windows und echte Modellantworten separat prüfen.
 
 - BP-066.07 und BP-115.03 · [Preisbindung und Dienst](https://github.com/themakina/Bloom-Prosper/blob/82109a763b3d09f85bf3082917265a8d342dff3d967fc127cc73e20c595b3b5f/docs/Weitental2/Tests31/Preisbindung-Dienst-Linux.txt) · Neue Stückpreise, Altzusagen und neun Gegenproben zu Belegungen. Regionale Versorgung und Szenario I bleiben offen.
 
