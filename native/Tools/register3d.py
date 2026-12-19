@@ -329,6 +329,9 @@ EVIDENCE.update(Feldkern="Beetrahmen, Erntefahrt, Gießsperre, Hofrat, Kassenbel
 LOG.update(Farbkern="Farbwahl-Linux",Farbspiel="Farbwahl-Linux")  # ↳ Bindet neue Nachweise an diesen Lauf.
 PROBE_TYPES.update(Farbkern="Kern",Farbspiel="Spiel")  # ↳ Trennt Fachregeln und Bedienung.
 EVIDENCE.update(Farbkern="Erntefrist nach Bewässerung, Schichtende, Verkaufsbelege und Vortagespreis",Farbspiel="Bezahlte Farben an Wand und Stuhl sowie erneute Sitzplatzprüfung")  # ↳ Beschreibt die belegten Fälle.
+LOG.update(Bedarfkern="Hofbedarf-Linux",Bedarfspiel="Hofbedarf-Linux")  # ↳ Bindet neue Nachweise an diesen Lauf.
+PROBE_TYPES.update(Bedarfkern="Kern",Bedarfspiel="Spiel")  # ↳ Trennt Fachregeln und Bedienung.
+EVIDENCE.update(Bedarfkern="Hoffläche, Vorrat zum nächsten Abholabend, Dienstfrist und Median.",Bedarfspiel="Ergebnisfenster, Verkaufsmenge, Rückweg zur Saat und F1 zur Geräteprobe.")  # ↳ Beschreibt die belegten Fälle.
 LOG.update(Schutzkern="Hofschutz-Linux",Schutzspiel="Hofschutz-Linux")  # ↳ Bindet die ergänzenden Gegenproben an den vollständigen Lauf.
 PROBE_TYPES.update(Schutzkern="Kern",Schutzspiel="Spiel")  # ↳ Trennt Berechnung und Anzeige.
 EVIDENCE.update(Schutzkern="Dienstende, Überangebot, Lieferware, Saatplan und Hofrat",Schutzspiel="Pflanzenakte ohne Messwerte")  # ↳ Benennt die geprüften Abläufe.

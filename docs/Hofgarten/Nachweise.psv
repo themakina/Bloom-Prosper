@@ -715,3 +715,11 @@ dienst132|TalCore/CrewWork.cs|TalTests/LogicAudit.cs|Farbkern|OK DIENSTENDE ·|R
 verkauf132|TalCore/Activity.cs|TalTests/PriceTests.cs|Farbkern|OK VERKAUFSBINDUNG ·|ChangedSale
 charge132|TalCore/Hauling.cs|TalTests/PriceTests.cs|Farbkern|OK REGENZUSAGE ·|RainCommitments
 sitzlage132|Tal/SeatPanel.cs|Tal/MindDeskChecks.cs|Farbspiel|OK SITZWIEDERHOLUNG ·|SeatRetry
+flaeche133|TalCore/Statements.cs|TalTests/EnterpriseTests.cs|Bedarfkern|OK HOFFERGEBNIS ·|AreaResults
+flaecheui133|Tal/EnterpriseWindow.cs|Tal/EnterpriseChecks.cs|Bedarfspiel|OK HOFFLÄCHE IM SPIEL ·|EnterpriseChecks
+vorrat133|TalCore/Deals.cs|TalTests/DealTests.cs|Bedarfkern|OK VERTRAGSVORRAT ·|SaleCoverage
+vorratui133|Tal/Windows.cs|Tal/EnterpriseChecks.cs|Bedarfspiel|OK VERTRAGSVORRAT IM SPIEL ·|EnterpriseChecks
+frist133|TalCore/DeviceBenchmark.cs|TalTests/DeviceBenchmarkTests.cs|Bedarfkern|OK TEILPROBE ·|Run
+fristui133|Tal/DeviceWindow.cs|Tal/MindDeskChecks.cs|Bedarfspiel|OK DIENSTFRIST ·|MindDeskChecks
+median133|Core/Measures.cs|TalTests/DeviceBenchmarkTests.cs|Bedarfkern|OK MESSMEDIAN ·|Run
+saat133|Tal/SeedShopping.cs|Tal/ShopChecks.cs|Bedarfspiel|OK SAATUMWEG 3D ·|OccupiedSeedChecks

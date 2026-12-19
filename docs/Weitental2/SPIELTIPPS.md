@@ -1102,6 +1102,8 @@ Wähle am leeren Beet **Saatgut wählen** und lege Kultur, Teilfläche und Absta
 
 Vom Beet aus findest du im Handel die freie Ernte der passenden Kultur und Güte im gesamten Hauslager. Auch Ware anderer Beete kann dazugehören. Bei einem Liefervertrag zählt jede Woche für sich. Fehlen in Woche zwei zehn Stück, hilft eine große Ernte in Woche vier für diesen Termin nicht mehr.
 
+**Das geplante Beet ist inzwischen belegt.** Im Saatplan siehst du den Grund, den gemerkten Abstand und wie viel Saat frei oder noch abzuholen ist. Über **Transport und Ausgabe** erreichst du die bezahlte Restmenge auch bei belegtem Ziel. Fordere die nächste Fahrt an. Mit **Anderes Beet wählen** kannst du einen freien Bereich doppelt anklicken. Öffne **Saatgut wählen → Bedarf & Einkauf** und prüfe die Menge für die neue Fläche. Erst deine Freigabe startet die Aussaat.
+
 ### Wenn das Dorf weniger kaufen kann
 
 Wähle beim Verkauf eine Ware und die gewünschte Menge. Kann niemand die ganze Menge bezahlen, kannst du am Dorfmarkt eine kleinere Menge für den angezeigten Betrag auswählen. Prüfe den freien Rest und bestätige erst dann mit **Zum Markt bringen**.
@@ -1109,6 +1111,10 @@ Wähle beim Verkauf eine Ware und die gewünschte Menge. Kann niemand die ganze 
 Am Hofstand öffnet ein Klick auf das Gebot je Stück die Preisrechnung. Ändere zum Vergleich die Menge. Über **Alle Gebote** gelangst du zurück zur Auswahl.
 
 **Was gilt auf dem Verkaufsweg?** Wenn du unterwegs speicherst und später weiterspielst, bleibt der vereinbarte Preis bis zur Übergabe gültig. Auch ein Tageswechsel ändert ihn bei einer weiterhin gültigen Zusage nicht. Nach einem Abbruch prüfst du vor dem nächsten Verkauf ein neues Angebot.
+
+**Reicht es nach dem Verkauf noch für den Vertrag?** Wähle in **Handel & Vorräte** eine Charge und die Menge. Für den nächsten Abholabend zählt nur freie Hausware, die dann noch hält und die Mindestgüte erreicht. Mit **Auf … kürzen** kannst du eine kleinere Menge übernehmen, die den Bedarf gedeckt lässt oder eine bestehende Lücke nicht vergrößert. Die Taste erscheint nur, wenn du noch etwas verkaufen kannst.
+
+Beispiel für sechs Tomaten ab Güte A morgen Abend. Zwei laufen heute ab und sieben weitere reichen bis morgen. Verkaufst du vier passende Tomaten, gehen die zwei kurz haltbaren zuerst. Es bleiben fünf. Kürze auf drei, damit sechs bleiben. **Vertrag prüfen** zeigt unter **Je Abend** den aktuellen Vorrat vor dem Verkauf und die weiteren Termine. **Zum Handel** bringt dich zur gekürzten Auswahl zurück. Erst der Verkaufsauftrag reserviert Ware.
 
 ### Verhandeln und Preise nachrechnen
 
@@ -1160,6 +1166,8 @@ Unter **Hofbuch → Betrieb → Produkte → Warum?** siehst du, welcher Anteil 
 
 In der **Bilanz** zeigt die Eigenkapitalquote, welcher Anteil des Vermögens nach Abzug der Schulden bleibt. Sie kann negativ sein. Fehlt die Bezugsgröße, steht anstelle einer Prozentzahl ein Hinweis.
 
+**Was erwirtschaftet der Hof je Quadratmeter?** Unter **Hofbuch → Betrieb → Ergebnis** teilt das Spiel das Ergebnis deines Zeitraums durch die gesamte eigene Hoffläche einschließlich Haus und Wegen. Bei 15,38 € auf 576 m² zeigt das Spiel 0,026701 € je m². Ein Grundstückskauf im Zeitraum verändert die Fläche. Wähle dann einen Zeitraum ab dem Folgetag. Bei lückenhaften Aufzeichnungen kann der Wert ebenfalls fehlen. Wie viel eine einzelne Kultur einbringt, lässt sich an diesem Hofwert allein nicht ablesen.
+
 ### Was passiert, wenn ich eine Rate verpasse?
 
 Öffne **J → Hofkasse → Normal**. Ohne Kredit siehst du ein Beispiel für zwei Wochen. Schalte **Stundung und Verlängerung** und **Insolvenz mit Sanierung** einzeln um. Die Vorschau zeigt die erste Rate und die Folgen einer versäumten Zahlung. Erst **Regeln speichern** übernimmt deine Wahl. Geld leihst du in einem eigenen Schritt.
@@ -1175,7 +1183,9 @@ Bei einem laufenden Kredit siehst du die Beträge und Termine deines eigenen Ver
 
 ### Das lokale Modell testen
 
-Starte den lokalen Dienst. Öffne **Esc → Bloom Intelligence → Lokales Modell**. Erlaube lokale Anfragen, speichere das Geräteprofil und wähle **Benchmark starten**. Sechs Testfragen prüfen, ob dein aktuelles Modell rechtzeitig eine erlaubte Antwort liefert. Zeigt die Probe bei sechs gültigen Antworten einen Vorteil der längeren Frist, kannst du **Gartenhilfe · 3 s** wählen, speichern und den Benchmark erneut starten. Die Wahl betrifft Pflanzenrat, Sitzplatz und Morgenrunde. Mit **F1** siehst du die gespeicherten Grenzen. Du kannst jederzeit selbst wählen. **Test abbrechen** beendet die Probe. Dein Hof und die Einstellungen bleiben unverändert.
+Starte den lokalen Dienst. Öffne **Esc → Bloom Intelligence → Lokales Modell**. Erlaube lokale Anfragen, speichere das Geräteprofil und wähle **Benchmark starten**. Sechs Testfragen prüfen, ob dein aktuelles Modell rechtzeitig eine erlaubte Antwort liefert. Treffen bei sechs gültigen Antworten mit der längeren Frist mehr Antworten rechtzeitig ein und reicht das Dienstlimit aus, kannst du **Gartenhilfe · 3 s** wählen. Klicke auf **Geräteprofil speichern**, bevor du erneut testest. Die Wahl betrifft Pflanzenrat, Sitzplatz und Morgenrunde. Mit **F1** siehst du die gespeicherten Grenzen. Du kannst jederzeit selbst wählen. **Test abbrechen** beendet die Probe. Dein Hof und die Einstellungen bleiben unverändert.
+
+**F1 zum Ergebnis** erklärt die letzte Probe, solange du im selben Tab und Profil bleibst. Jede Frage hat einschließlich Wartezeit höchstens sechs Sekunden. Ein kürzeres Dienstlimit gilt auch im Test. Ist diese Zeit abgelaufen, endet die Reihe. Versuche es bei geringerer Last erneut oder wähle unter **Bereiche** für das gewünschte Modul **Klassisch**. Eine gültige Antwort kann schon für die Gartenhilfe zu spät sein, obwohl der Test noch läuft. Fehlt die Verbindung, prüfe Dienst, Modellnamen und Port. Bei einer unzulässigen Auswahl prüfe das Modell.
 
 Wenn du den Dienst selbst startest, begrenzt `--cache-ram 0` den zusätzlichen Speicherbedarf beim Verarbeiten von Anfragen.
 
