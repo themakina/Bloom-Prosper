@@ -109,7 +109,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(quotedMoney!=F.Money||paid!=(checkout==null))RefreshCart();  // ↳ Aktualisiert den Entwurf bei Kassenwechsel und beim Ende einer Abholung.
         if(basketRows.Count>0&&basketRevision!=V.Revision)RefreshCart();  // ↳ Eine Änderung von Bestand oder Auftrag schließt die alte Rechnung.
         if(basketRows.Count>0&&checkout!=null){BasketPrices(checkout);return;}  // ↳ Während der Vorschau sind Bezahlen und Mengenänderungen ausgeblendet.
-        bool preorders=!paid&&deliverySite==0&&V.Preorders.Count>0;  // ↳ Baustellen und laufende Transporte behalten ihre bisherige Ausgaberegel.
+        bool preorders=deliverySite==0&&V.Preorders.Count>0;  // ↳ Während einer Abholung bleiben andere Vorbestellungen stornierbar. Die Kasse prüft die Zahlung getrennt.
         if(storePane==StorePane.Preorders&&!preorders)SelectStorePane(paid?StorePane.Basket:StorePane.Articles);  // ↳ Verlässt eine bezahlte, gestrichene oder abgelaufene Vorbestellung.
         StoreHeader(order,preorders);  // ↳ Baut die Navigation einmal für alle Fachmarktansichten auf.
         if(storePane==StorePane.Supply){SupplyBoardView();return;}  // ↳ Lieferanten und Nachschub brauchen keine zweite Kassenspalte.
@@ -238,7 +238,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var wish=deliverySite==0&&booked==null&&Valley.PreorderLimit(item)>0&&storeQty>V.OnDisplay(product)?V.QuotePreorder(product,storeQty):null;  // ↳ Initialisiert wish mit je nach deliverySite==0&&booked=… entweder V.QuotePreorder… oder null
         // Out of season the row only appears when the supplier can deliver into the coming season.
         if(wish is {Block:not ""}&&!V.InSeason(product))wish=null;  // ↳ Setzt wish auf null, falls wish is {Block:not ""}&&!V.InSeason…
-        if(booked!=null&&(paid||storePane==StorePane.Preorders))T($"Vorbestellt · {booked.Units} Stück · {Euro.Show(booked.Price)}",dx+649,677,356,15,Sub);  // ↳ Nennt den gebundenen Betrag ohne erneute Bestellung oder Link zum aktiven Reiter.
+        if(booked!=null&&storePane==StorePane.Preorders)T($"Vorbestellt · {booked.Units} Stück · {Euro.Show(booked.Price)}",dx+649,677,356,15,Sub);  // ↳ Nennt den gebundenen Betrag ohne erneute Bestellung oder Link zum aktiven Reiter.
         else if(booked!=null)  // ↳ Zeigt eine vorhandene Zusage ohne erneute Bestellung.
             Button(dx+654,656,346,32,booked.Ready?"Vorbestellung abholbereit":"Vorbestellt   ·   Lieferung "+V.DayName(booked.Due),()=>SelectStorePane(StorePane.Preorders),  // ↳ Wechselt von der Artikelkarte zum offenen Auftrag.
                 false,true,true,15,"Vorbestellung ansehen",V.PreorderLine(booked)+". Bezahlen oder streichen unter „Vorbestellungen“.");  // ↳ Erklärt den richtigen Reiter für Zahlung und Storno.
