@@ -43,7 +43,7 @@ Schau im Hofbuch unter „Betrieb → Anlagen“ nach, was beispielsweise ein Ge
 
 Merke dir im Pflanzenbuch eine Kultur, öffne eine zweite und wähle Kosten und Erlös. Du vergleichst die erste volle Ernte zum heutigen Dorfpreis abzüglich der Saatkosten. Wege, Dünger und weitere Ernten kommen in dieser Rechnung noch nicht vor.
 
-**[Anfangen oder weiterspielen](native/TalTests/SPIELSTART.txt)** · Spielstart
+**[Anfangen oder weiterspielen](WEITENTAL.md#deinen-hof-starten)** · Spielstart
 
 Entpacke den ganzen Windows-Ordner und starte BloomAndProsper.exe neben der PCK-Datei und dem Datenordner. Beim ersten Start ohne vorhandenen Spielstand bekommst du einen neuen Hof. Später öffnet das Spiel den zuletzt gewählten Platz, sofern er noch belegt ist.
 
@@ -171,7 +171,7 @@ Ziehe unter Rund / Oval die Breite und Höhe eines Einzelbeets auf oder drehe ei
 
 Wähle im Hofbuch zwei noch wachsende Beete derselben Kultur und vergleiche etwa Bewässerung, Abstand oder Standort. Du kannst bis zur Ernte verfolgen, wie viel du eingesetzt und geerntet hast. Beendest du die Beobachtung früher, bleiben die bisherigen Werte im Versuchsarchiv.
 
-**[Begriffe nachschlagen](native/TalTests/SPIELSTART.txt)** · Spielhilfen
+**[Begriffe nachschlagen](WEITENTAL.md#hilfe-und-tastenkürzel)** · Spielhilfen
 
 Öffne mit F1 die Hilfe und wähle Begriffe. Suche nach einem Fachwort und folge den Querverweisen oder springe zum passenden Menü. Die Suche erkennt auch ähnliche Schreibweisen.
 
@@ -375,7 +375,7 @@ Am Dorfsee darfst du insgesamt zwei Fische pro Tag mitnehmen, wobei zwei ausgewa
 
 Ziehe ein Seitenfenster am Titel und docke es links oder rechts an. An der unteren rechten Ecke änderst du die Größe. Halten fixiert die Position und das Minuszeichen klappt das Fenster ein.
 
-**[Figur anpassen](native/TalTests/SPIELSTART.txt)** · Spielstart
+**[Figur anpassen](WEITENTAL.md#deinen-hof-starten)** · Spielstart
 
 Wähle F2 → Figur anpassen, ändere den Namen und wähle Bäuerin oder Bauer. Mit Übernehmen speicherst du die Änderung am bestehenden Hof und spielst mit deiner bisherigen Welt weiter.
 
@@ -483,7 +483,7 @@ Wähle beim Gießen Nach Bedarf, Voll gießen oder Exakt bis Bedarf für eine au
 
 Benenne deine Hofsorte spätestens am Schautag. Erntest du passende Saisonware an diesem Tag, reichen 40 Punkte für Güte A, 30 für Frische, 10 für Saison und 5 für die Sorte zusammen für Gold. Das eingereichte Stück bleibt bei der Schau.
 
-**[Grafikprofile](native/TalTests/SPIELSTART.txt)** · Einstellungen
+**[Grafikprofile](WEITENTAL.md#kamera-und-grafik-einstellen)** · Einstellungen
 
 Mit F11 wechselst du zwischen Fenster und Vollbild, mit Esc → Grafik und Leistung wählst du eines von sechs Profilen von Niedrig bis Ultra+. Passe zum Beispiel die Pflanzendetails an und setze einzelne Abweichungen mit Standard zurück. Über Profil zurücksetzen stellst du alle Werte des gewählten Profils wieder her.
 
@@ -539,7 +539,7 @@ Drücke G und kaufe eine angrenzende Fläche von 576 m². Nach dem ersten Zukauf
 
 Öffne F2 und wähle auf einem freien Platz Hier weiterspielen. Damit kopierst du den laufenden Hof und spielst direkt auf dem neuen Platz weiter. Der bisherige Speicherplatz bleibt erhalten.
 
-**[Hof wechseln, neu laden oder löschen](native/TalTests/SPIELSTART.txt)** · Spielstart
+**[Hof wechseln, neu laden oder löschen](WEITENTAL.md#den-hof-später-weiterspielen)** · Spielstart
 
 Wähle unter F2 einen anderen belegten Platz und Laden, um nach dem Speichern des bisherigen Hofs zu wechseln. Mit F9 lädst du den aktiven Stand nach Rückfrage neu und verwirfst Änderungen seit dem letzten Speichern. Mit Löschen und Dauerhaft löschen entfernst du den gewählten Spielstand samt Sicherung.
 
@@ -551,7 +551,7 @@ Suche nach besonderen Ereignissen und filtere nach Hofjahr. Bei einer benannten 
 
 Plane die Leuchte für 14 € im Direktbau oder spare über „Bausatz planen“ und Selbstabholung 2,80 €. Am aufgestellten Licht kannst du den Leuchtenschalter und die Lichtautomatik bedienen. Bei Tageslicht bleibt die Leuchte dunkel.
 
-**[Hofrat](native/TalTests/SPIELSTART.txt)** · Spielhilfen
+**[Hofrat](WEITENTAL.md#hilfe-und-tastenkürzel)** · Spielhilfen
 
 Öffne den Hofrat und prüfe den Grund und die Dringlichkeit eines Hinweises. Springe von der Empfehlung zum betroffenen Ziel. Du kannst Kategorien auswählen und ausgeblendete Hinweise wieder einblenden.
 
@@ -623,11 +623,11 @@ Ab 50 % Wasserqualität wachsen junge Karpfen, Schleien schon ab 38 %. Mit Zufut
 
 ## K
 
-**[Kamera bewegen](native/TalTests/SPIELSTART.txt)** · Bedienung
+**[Kamera bewegen](WEITENTAL.md#kamera-und-grafik-einstellen)** · Bedienung
 
 Verschiebe die Ansicht mit W, A, S und D, drehe sie mit Q und E und neige sie mit den Pfeiltasten nach oben oder unten. Mit dem Mausrad zoomst du zum Zeiger, mit gedrücktem Mausrad drehst und neigst du die Kamera. Ein Doppelklick zentriert ein Objekt.
 
-**[Kamera einstellen](native/TalTests/SPIELSTART.txt)** · Einstellungen
+**[Kamera einstellen](WEITENTAL.md#kamera-und-grafik-einstellen)** · Einstellungen
 
 Öffne mit C die Kamera und wähle Bodennah, Schräg oder Draufsicht. Unter Steuerung & Touchpad passt du Tempo und Zoomrichtung an, im Spielmenü schaltest du mit Kamera direkt die weiche Fahrt ab. Im Standardprofil folgst du deiner Figur mit F, kehrst mit H zum Hof zurück und rufst in der freien Ansicht mit Tab die Übersicht auf.
 
@@ -739,9 +739,9 @@ Lies die Ankündigung im Marktpostfach und prüfe im Lieferplan, welcher Anbiete
 
 Du kannst den Stundenlohn in Schritten von 0,20 € erhöhen oder eine Prämie geben. Der Hof zahlt den Schichtlohn zu Beginn einmal, auch wenn nur wenig Arbeit anfällt.
 
-**[Lokalen Modelldienst starten](native/TalTests/SPIELSTART.txt)** · Einstellungen
+**[Lokalen Modelldienst starten](docs/Weitental2/SPIELTIPPS.md#lokales-sprachmodell-einrichten)** · Einstellungen
 
-Öffne PowerShell im entpackten Spielordner und starte für das kleine CPU-Profil .\Start-Modell.ps1 -Profil Klein -Herunterladen. Bei späteren Starts verwendest du .\Start-Modell.ps1 -Profil Klein auch ohne Netz und lässt das Fenster offen. Mit Strg + C beendest du den Dienst.
+Öffne PowerShell im entpackten Spielordner und starte für das kleine CPU-Profil `.\Start-Modell.ps1 -Profil Klein -Herunterladen`. Bei späteren Starts verwendest du `.\Start-Modell.ps1 -Profil Klein` auch ohne Netz und lässt das Fenster offen. Mit Strg + C beendest du den Dienst.
 
 **[Lokales Modell verbinden](docs/Weitental2/SPIELTIPPS.md#lokales-sprachmodell-einrichten)** · Einstellungen
 
@@ -799,7 +799,7 @@ Aktiviere unter Bloom Intelligence → Bereiche für Bloom World den Modus Tägl
 
 Öffne vor dem Ausruhen die Nachtvorschau und prüfe, welche Stücke voraussichtlich verderben. Verkaufe gefährdete Ware oder lagere sie rechtzeitig um. Kontrolliere auch noch nicht abgeholte Eier und fertige Produkte in den Gebäuden.
 
-**[Neues Spiel](native/TalTests/SPIELSTART.txt)** · Spielstart
+**[Neues Spiel](WEITENTAL.md#deinen-hof-starten)** · Spielstart
 
 Öffne mit F2 die drei Speicherplätze und wähle auf einem freien Platz Neues Spiel. Gib deiner Figur einen Namen und wähle einen numerischen Welt-Seed oder Neue Zufallswelt. Du beginnst mit 32 €, Brunnen, Werkzeug, vier Radieschen- und zwei Möhrensamen.
 
@@ -1189,7 +1189,7 @@ Drücke Strg + K und suche nach Produkten, Objekten, Funktionen oder Tasten. Ver
 
 **[Wurzelraum prüfen](WEITENTAL.md#hängende-blätter-untersuchen)** · Pflege
 
-Wähle unter Vegetation den Standort eines dicht bepflanzten Beets und vergleiche ihn mit einem luftigeren Bestand. Du erkennst, wie Wurzeltiefe, Abstand und nahe Kulturen die Konkurrenz beeinflussen. Plane für die nächste Aussaat bei Bedarf mehr Platz ein.
+Vergleiche unter Vegetation → Standort die Werte für Wurzelnachbarn und Dichte zweier Beete. Du erkennst, wie Wurzeltiefe, Abstand und nahe Kulturen die Konkurrenz beeinflussen. Plane für die nächste Aussaat bei Bedarf mehr Platz ein.
 
 [Zur Buchstabenwahl](#stichwörter)
 

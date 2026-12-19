@@ -248,6 +248,26 @@ Eine getrennte, temporäre C#-Probe fragte danach auf demselben Spielkern dreima
 
 Der frühere Formatfehler beim Abendplatz trat in diesen drei Kernversuchen nicht auf. Seit [4639688f](https://github.com/themakina/Bloom-Prosper/commit/4639688f1c21aad52972d1f5f8f69dbf8326a2e1896959ce5777b67096316698) benennt der Sitzplatzauftrag den Bezug zwischen Abendlicht und Leuchte. Die drei gültigen Antworten für diese Vorliebe belegen keine allgemeine Rangfolge aller Sitzwünsche. Aus den Messreihen folgt keine neue Zeitgrenze.
 
+### Wie wirkt parallele CPU-Last auf die Gartenhilfe?
+
+Am [Spielcode f3c41db48eee](https://github.com/themakina/Bloom-Prosper/commit/f3c41db48eee9654d4a14ef30160e9c73fd95c07810258856aa7cfbe9d3a1860) teilen sich Spiel und Dienst zwei logische Prozessoren unter Last. Die Linux-Probe vom 19.12.2026 nutzt Debian x64, Godot 4.8 .NET ohne Bildausgabe, SDK 11.0.101, Debug, llama.cpp b13368 und Gemma 4 E2B IT in UD-Q4_K_XL. Ein eigener Prozess je Start verwendet einen Prüfhof und temporäre Benutzerdaten. Modell und Spiel laufen lokal ohne GPU-Beschleunigung.
+
+```sh
+llama-server --host 127.0.0.1 --port 18091 --alias gemma-4-e2b-it --model klein.gguf --ctx-size 4096 --parallel 1 --no-repack --poll 0 --n-gpu-layers 0 --no-ui --offline --cors-origins localhost --jinja --reasoning off --cache-ram 0 -t 2 -tb 2 --threads-http 1 --log-disable --load-mode mmap --lazy-mode on
+```
+
+Starte das Spiel je Versuch mit eigenem `BLOOM_TAL_QA` und `"$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-modell=18091:gemma-4-e2b-it`. Für die erste Spalte ergänze `--tal-gartenmodell`, für die zweite außerdem `--tal-gartenlang`. Die Wiederholung nutzt einen neu gestarteten Dienst und den Godot-Schalter `--verbose` vor `--`. Die Werte zeigen die Zeit in der Warteschlange und die Zeit bis zur Abholung in Millisekunden. Jede Zelle steht für eine abgesendete Anfrage.
+
+| Gartenhilfe | 1,4 s | 3 s | 3 s wiederholt |
+|---|---:|---:|---:|
+| Pflanzenrat · `botany.bed` | 6,336 / 1412 | 5,121 / 3000 | 9,181 / 3016 |
+| Sitzplatz · `creative.seat` | 0,295 / 1404 | 2,592 / 3008 | 5,296 / 3008 |
+| Morgenrunde · `priority.morning` | 0,179 / 1404 | 18,841 / 3000 | 1,745 / 3017 |
+
+Alle neun Anfragen erreichten die Zeitgrenze. Das Spiel blieb manuell bedienbar, buchte nichts und beachtete den Widerruf. Beim Schließen des ersten Drei-Sekunden-Laufs meldete Godot sechs offene ObjectDB-Instanzen, drei Ressourcen und drei Texturzuweisungen. Die Wiederholung blieb ohne diese Meldungen. Die Ursache ist offen. Die Stichprobe erlaubt weder ein belastbares 95. Perzentil noch eine pauschale Empfehlung für andere Rechner.
+
+**Längere Entscheidungen.** Ohne die Gartenzusätze antwortete das Modell auf alle acht Anfragen. Alle acht Wahlen stimmten mit der klassischen Entscheidung überein. Kein Rückfall. Die beiden Tagesentscheidungen brauchten zusammen 8,9 s. Bei sechs weiteren Messwerten lagen der vierte sortierte Wert bei 5,4 s und das Maximum bei 11,2 s. Die damalige Ausgabe bezeichnete den vierten Wert als Median. Für den Median werden bei sechs Messwerten der dritte und der vierte gemittelt. Die Verkaufstour brachte nach dem Laden die angekündigten 46,66 €. Das belegt die Übernahme im Spiel. Ein Vorteil gegenüber der klassischen Wahl und die Leistung im Windows-Paket sind damit noch offen.
+
 ### Was zählt als Abbruch oder Zeitlimit?
 
 Ist ein laufender Gartenrat beim Wechsel der Frage, bei eigener Wahl, Schließen oder Laden noch offen, zählt die [Oberflächenprobe](../../native/Tal/PlantCounsel.cs) einen Widerruf als `Cancelled`. Ein [regulär abgeholtes Ergebnis](../../native/Tal/MindLiveChecks.cs) zählt einmal. Ab 1.400 ms gilt dabei `TimedOut`. Das anschließende Abmelden des Dienstes erzeugt keinen zweiten Ausgang. Die Zählung bleibt im Testprozess. Sie schreibt weder Freitext noch weitere Felder in den Spielstand.

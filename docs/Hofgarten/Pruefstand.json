@@ -1320,12 +1320,42 @@
           "results": "ea2725fbf6223a7cb600fb9a2c697b183b115fe861855d68d973808e74bb9a1a"
         }
       }
+    },
+    {
+      "platform": "Linux",
+      "code": "e6eb8229e64b53e204827878f523e6b866a892e4a1d06a12a83dd99ef90d466c",
+      "results": "d63d8f78f3cfbc9ffcc3bb54d11b0befd3c8db7141d146171aa23899b16c8d32",
+      "supplement": [
+        "Hilfewege-Linux.txt"
+      ]
+    },
+    {
+      "platform": "Linux",
+      "code": "58610145979fa343e9da86e785a465e092be0273ca87f2527336b06199c5a983",
+      "results": "84c96bd567805fa2a9618d3d65312546af2adeca37dfc1137c67bb769e183678",
+      "supplement": [
+        "Feldpflege-Linux.txt"
+      ],
+      "parallel": {
+        "Feldpflege-Linux.txt": {
+          "platform": "Linux",
+          "code": "6f7f3ff99bc30b672398385d91080ef6bce885a0ed4e6c2406e89501ce96ffc4",
+          "results": "3aed868bef577fe665395029de1adc259bafefdc0a3f753e32f9c78d43fae134"
+        }
+      }
     }
   ],
   "platform": "Linux",
-  "code": "e6eb8229e64b53e204827878f523e6b866a892e4a1d06a12a83dd99ef90d466c",
-  "results": "d63d8f78f3cfbc9ffcc3bb54d11b0befd3c8db7141d146171aa23899b16c8d32",
+  "code": "767fb2af8b044488bb7cec2ac870b69f05efb5bb2d6056306e52626d077d2324",
+  "results": "36d25b4787cc28d36705fb99d08fc49ec223b52191f8f6e84e3dea25a5316dac",
   "supplement": [
-    "Hilfewege-Linux.txt"
-  ]
+    "Farbwahl-Linux.txt"
+  ],
+  "parallel": {
+    "Farbwahl-Linux.txt": {
+      "platform": "Linux",
+      "code": "5cd9480d7178e1ee4a679cf603b244d2b136107f6402e0fa367037dae3a8b7a8",
+      "results": "895f4ef2aa2527c24b96eb7e299b24e20fed55dea635fb47c5505936ec84f473"
+    }
+  }
 }

@@ -697,3 +697,21 @@ teil126|TalCore/Deals.cs|TalTests/DealTests.cs|Stuhlkern|OK TEILABHOLUNG ·|Part
 teilui126|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Stuhlspiel|OK TEILABHOLUNG IM SPIEL ·|DealCycleChecks
 frist126|TalCore/FarmRules.cs|TalTests/RuleTests.cs|Stuhlkern|OK VERTRAGSFRISCHE ·|ContractFreshness
 fristui126|Tal/RulesWindow.cs|Tal/RulesChecks.cs|Stuhlspiel|OK VERTRAGSFRISCHE IM SPIEL ·|RulesChecks
+rueck130|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Feldkern|OK ERNTERÜCKWEG ·|LastSlot
+karre130|TalCore/CrewWork.cs|TalTests/LogicAudit.cs|Feldkern|OK LOGIKPRÜFUNG ·|ReturnCases
+hofrat130|TalCore/Counsel.cs|TalTests/GardenAdviceTests.cs|Feldkern|OK HOFRAT GIESSEN ·|AssignedWater
+ernte130|TalCore/Deals.cs|TalTests/DealTests.cs|Feldkern|OK TEILERNTE ·|PartialHarvestTime
+ernteui130|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Feldspiel|OK TEILERNTE IM SPIEL ·|EnterpriseChecks
+rahmen130|TalCore/Shapes.cs|TalTests/WorkforceTests.cs|Feldkern|OK BEETRAHMEN ·|SharedFrame
+giessrat130|TalCore/PlantConsult.cs|TalTests/GardenAdviceTests.cs|Feldkern|OK GIESSRAT ·|AssignedWater
+blatt130|TalCore/PlantConsult.cs|TalTests/GardenAdviceTests.cs|Feldkern|OK BEETARBEIT ·|Rain
+beleg130|TalCore/Provision.cs|TalTests/HallTests.cs|Feldkern|OK BELEGPREISE ·|ReceiptPrices
+guete130|TalCore/Deals.cs|TalTests/DealTests.cs|Feldkern|OK MINDESTGÜTE ·|MinimumGrade
+gueteui130|Tal/VillageMarket.cs|Tal/EnterpriseChecks.cs|Feldspiel|OK MINDESTGÜTE IM SPIEL ·|DealCycleChecks
+sitzfarbe132|Tal/ChairFinishView.cs|Tal/ChairChecks.cs|Farbspiel|OK FARBVERLAUF STUHL ·|ChairChecks
+wandfarbe132|Tal/HouseFinish.cs|Tal/HouseFinishChecks.cs|Farbspiel|OK FARBVERLAUF WAND ·|PipetteChecks
+giessfrist132|TalCore/CrewWork.cs|TalTests/WorkforceTests.cs|Farbkern|OK GIESSFRIST ·|WaterDeadline
+dienst132|TalCore/CrewWork.cs|TalTests/LogicAudit.cs|Farbkern|OK DIENSTENDE ·|ReturnCases
+verkauf132|TalCore/Activity.cs|TalTests/PriceTests.cs|Farbkern|OK VERKAUFSBINDUNG ·|ChangedSale
+charge132|TalCore/Hauling.cs|TalTests/PriceTests.cs|Farbkern|OK REGENZUSAGE ·|RainCommitments
+sitzlage132|Tal/SeatPanel.cs|Tal/MindDeskChecks.cs|Farbspiel|OK SITZWIEDERHOLUNG ·|SeatRetry
