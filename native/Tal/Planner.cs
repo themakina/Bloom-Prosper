@@ -391,11 +391,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Alternativzweig
         string extra=b.Kind=="pond"?$"  ·  {(V.PoolAt(App.Moving)?.Reeds==true?6:8)*b.Modules} Fische":b.Kind=="shed"?$"  ·  {40*b.Modules} Plätze":"";  // ↳ Initialisiert extra mit je nach b.Kind=="pond" entweder $" · {(V.PoolAt… oder b.Kind=="shed"?$"…
         string route=placed&&status.Ok&&App.Approach!=null?$"  ·  Weg {Measures.Show(Decimals.From(App.ApproachLength()),Unit.Metre)}":"";  // ↳ Initialisiert route mit je nach placed&&status.Ok&&App… entweder $" · Weg… oder ""
-        if(App.Moving==0&&Valley.HasAssembly(b.Kind)){  // ↳ Bietet den Vergleich nur für Neubauten mit eigener Montage an.
-            T($"{b.Width} × {b.Depth} m{extra}",Left,route==""?578:569,195,16,Ink);  // ↳ Zeigt den Hinweis zur aktuellen Auswahl.
-            if(route!="")T(route.Trim(),Left,588,195,15,Green);  // ↳ Zeigt die Weglänge weiterhin direkt neben dem Vergleich.
-            Button(Left+201,561,146,36,"Bauvergleich",()=>ShowBuildReview(b),size:16,control:"Bauvergleich",advice:"Vergleiche Auftrag und Eigenbau. Prüfe Zeit, Teile und Geld vor dem Abstecken.");  // ↳ Zeigt „Bauvergleich“ mit der zugehörigen Bedienaktion.
-        }else T($"{b.Width} × {b.Depth} m{extra}{route}",Left,578,Span,17,Ink,true);  // ↳ Behält für Versetzen und Direktbau die volle Breite.
+        T($"{b.Width} × {b.Depth} m{extra}{route}",Left,578,Span,17,Ink,true);  // ↳ Ruft T auf
         string why=V.Busy?"Laufende Arbeiten zuerst abschließen.":placed&&!status.Ok?status.Message:  // ↳ Initialisiert why mit je nach V.Busy entweder "Laufende… oder placed&&!status…
             F.Money<cost?$"Es fehlen {Euro.Show(cost-F.Money)}. Planen ist kostenlos.":  // ↳ Verknüpft die Teilausdrücke mit <
             !placed?b.Kind=="apple"?"Standort anklicken. Baum bleibt am Pflanzort.":"Standort anklicken. R dreht die Vorschau.":b.Kind=="shed"&&App.Moving>0&&cost>0?$"+{40*(b.Modules-V.By(App.Moving)!.Modules)} Plätze. Bestand angerechnet.":  // ↳ Ergänzt den Wert für why

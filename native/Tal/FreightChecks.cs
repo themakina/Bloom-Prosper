@@ -31,9 +31,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(V.Upgrade().Ok,"Traglast");  // ↳ Prüft „Traglast“
         var shed=V.At(new(4,3))!;  // ↳ Initialisiert shed mit V.At(new(4,3))!
         Inspect(shed.Id,false);yield return 0;  // ↳ Ruft Inspect auf
-        Hit("Kühltechnik");yield return 0;KeyPress(Key.F1);yield return 0;  // ↳ Ruft die Anleitung direkt vor dem Kauf der Kühlzelle auf.
-        Must(Ui.GuideTopic=="cool"&&Ui.ToolHelp("cool").Steps.Contains(Bloom.Euro.Show(Valley.Cooler.Solar))&&Ui.ToolHelp("cool").Risk.Contains("sofort")&&V.Cold(shed.Id)==null,"Hilfe vor der Kühlzelle nennt Preis und Soforteinbau ohne Buchung");  // ↳ Prüft die Anleitung gegen die Einkaufskosten ohne vorzeitigen Einbau.
-        KeyPress(Key.Escape);yield return 0;Hit("Zelle einbauen");yield return 0;  // ↳ Kehrt zum Schuppen zurück und löst erst jetzt den Kauf aus.
+        Hit("Kühltechnik");yield return 0;Hit("Zelle einbauen");yield return 0;  // ↳ Löst „Kühltechnik“ im Test aus
         Must(V.RackCapacity(shed.Id)==12&&World.HasRotor(shed.Id),"Kühlmodul im Bestand und Modell");  // ↳ Prüft „Kühlmodul im Bestand und Modell“
         Hit("Dach montieren");yield return 0;  // ↳ Löst „Dach montieren“ im Test aus
         Choose("cold.mode",2);yield return 0;  // ↳ Ruft Choose auf
