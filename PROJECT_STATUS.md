@@ -12,6 +12,8 @@
 
 ## Wo weiterarbeiten?
 
+**Morgenrunde** · [Spielcode f5b858a7](https://github.com/themakina/Bloom-Prosper/commit/f5b858a7e34ce1ea3e9cd8e668858b3027b0d68febb8c0cdc3d8fb9c288f162b) · [Linux-Lauf](docs/Weitental2/Tests31/Morgenvertrag-Linux.txt). Die Probe vergleicht zwei eigenständige Vertragsfristen. Der Schutz laufender Vereinbarungen bleibt aktiv. Auch die Zusatzprobe `--regen` besteht.
+
 **Benchmark und Auftragsprüfung** · [Spielcode 34282903](https://github.com/themakina/Bloom-Prosper/commit/342829034db5595043a787fcff2ba8d692409669aeefaf43b9cfc188c8d6886c) · [Linux-Lauf](docs/Weitental2/Tests31/Geraeteprofil-Linux.txt). [Modellprofil im Spiel testen](docs/Entwicklung/KI-Pruefungen.md#benchmark-im-gerätefenster). Nächster Vergleich unter Windows mit CPU, GPU und Mischbetrieb. Bei BP-115.03 bleiben Fahrzeuge und Flächen sowie vor dem Laden gemeinsam umgeschriebene Anfragen offen. Bei BP-066.07 folgen Angebot und Wetter.
 
 **Werkzeuge und lokales Modell** · [Spielcode eed01407](https://github.com/themakina/Bloom-Prosper/commit/eed014074b663e6c04dc347748d713838b690dabd841e815227fefc92478e5eb) und [Linux-Lauf](docs/Weitental2/Tests31/Werkzeugstand-Linux.txt) mit SDK 11.0.101. Für Blender 5.3.1 und llama.cpp 1.2.0 gelten die [separaten Prüfungen](docs/Hofgarten/ABHAENGIGKEITEN.md). Bei der [CPU-Probe](docs/Entwicklung/KI-Pruefungen.md#gemma-4-e2b-unter-linux) erreichte keine der neun Gartenanfragen die Frist. Sitzplatzantworten untersuchen und das Abholen im Spiel unter Windows mit CPU und GPU messen.
