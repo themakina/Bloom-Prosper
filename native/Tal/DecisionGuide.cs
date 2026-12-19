@@ -39,6 +39,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         return null;  // ↳ Liefert null
     }  // ↳ Ende von Investment
     string CurrentCosts(string key){  // ↳ Definiert CurrentCosts mit Rückgabetyp string
+        if(key=="lasur")return stain is {} wall?$"Hausseite {wall.Side} · {Euro.Show(V.QuoteStain(V.Home.Id,wall.Side,wall.Tone).Price)} für Lasur und Arbeit. Die Vorschau ist kostenlos.":  // ↳ Zeigt den tatsächlichen Betrag der gegenwärtigen Auswahl.
+            "Je Quadratmeter 0,85 € für die Arbeit. Ein Liter Lasur kostet 4,00 € und reicht für 8 m². Die Menge wird auf Zehntelliter aufgerundet.";  // ↳ Erklärt den Ansatz auch außerhalb der Vorschau.
         if(key==ContextTopic()&&Investment() is {} cost)return V.Spending(cost);  // ↳ Liefert V.Spending(cost), falls key==ContextTopic()&&Investment() is {}…
         if(Spec.Buildable.Contains(key))return $"Direktbau ab {Euro.Show(Spec.All[key].Price)}. "+Spec.All[key].Benefit;  // ↳ Liefert $"Direktbau ab {Euro.Show(Spec.All[key]…, falls Spec.Buildable.Contains(key)
         return key switch{  // ↳ Liefert den passenden Fall für key
@@ -67,6 +69,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             (V.DrainOffer(1).Room>0?$" Eine Drainage kostet einmalig {Euro.Show(WetLedger.Fee)} je Beet.":"");  // ↳ Vervollständigt den Rückgabewert von ChainCosts
     }  // ↳ Ende von ChainCosts
     string Projection(string key){  // ↳ Definiert Projection mit Rückgabetyp string
+        if(key=="lasur")return "Die Lasur ändert sofort nur die gewählte Wand einschließlich ihres Giebels. Fenster, Rahmen, Nachbarhäuser und Vorräte bleiben unverändert.";  // ↳ Erklärt die Reichweite vor der unwiderruflichen Zahlung.
         if(key==ContextTopic()&&App.Panel is "info" or "context"&&App.Target is {} obj)return ObjectState(obj);  // ↳ Liefert ObjectState(obj), falls key==ContextTopic()&&App.Panel is "info"…
         if(key is "stock" or "cool" or "sale" or "night" or "rest" or "history" or "bank" or "inventory" or "dispatch"){  // ↳ Führt den Zweig aus, wenn key is "stock" or "cool" or "sale" or…
             var n=V.ForecastNight();  // ↳ Initialisiert n mit V.ForecastNight()

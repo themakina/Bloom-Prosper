@@ -183,6 +183,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
             for(int i=0;i<4;i++)yield return 0;  // ↳ Wiederholt den Schritt, solange i<4
             Must(GetWindow().Size==format,"Fenster "+GetWindow().Size+" statt "+format);  // ↳ Prüft GetWindow().Size==format
         }  // ↳ Ende von Bedingung OS.GetCmdlineUserArgs()…
+        foreach(int moment in StainChecks())yield return moment;  // ↳ Prüft die Holzlasur am echten Landhaus vor den weiteren Weltaktionen.
+        if(OS.GetCmdlineUserArgs().Contains("--tal-lasur"))yield break;  // ↳ Ermöglicht die einzelne Formatprobe mit der vorhandenen Fensterwahl.
         var desk=Desk;  // ↳ Initialisiert desk mit Desk
         Desk=new();  // ↳ Setzt Desk auf eine neue Instanz mit ()
         LoadWorld(Example());Open("");  // ↳ Ruft LoadWorld mit Example() auf

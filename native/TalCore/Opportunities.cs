@@ -158,6 +158,9 @@ internal static class GuideCatalog  // ↳ Definiert die Klasse GuideCatalog
             "Hofleuchten helfen bei der Orientierung in der Dämmerung.","","Leuchte planen",Destination.Build,Plan:"lamp");  // ↳ Übergibt "Hofleuchten helfen bei der Orientierung…
         yield return new("pots",projects,"Pflanzkübel aufstellen","Kübel aus dem Fachmarkt",  // ↳ Gibt new("pots",projects,"Pflanzkübel… als nächsten Wert aus
             "Gestalte deinen Hof mit beweglichen Pflanzen.","","Fachmarkt öffnen",Destination.ShowPots);  // ↳ Übergibt "Gestalte deinen Hof mit beweglichen…
+        yield return new("lasur",projects,"Haus gestalten","Eigenes Landhaus",  // ↳ Führt zur vorhandenen Hausinstanz des aktuellen Hofs.
+            "Drehe die Ansicht zur gewählten Hausseite und vergleiche die Holzfarben. Ein Seitenwechsel verwirft den Entwurf.",  // ↳ Die Anleitung trennt Vorschau und Kauf.
+            "","Landhaus ansehen",Destination.Inspect,v.Home.Id);  // ↳ Der Wegweiser beauftragt selbst keine Arbeit.
     }  // ↳ Ende von Entries
 
     // Nur lesen: Die Beschreibung legt kein Hauptbuch an und ändert keinen Spielstand.
