@@ -54,7 +54,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         return q.Cell.Inside?q:null;  // ↳ Liefert q.Cell.Inside?q:null
     }  // ↳ Ende von FineKey
     Cell? BuildingHover(Vector2 position){  // ↳ Folgt dem Mauszeiger bis zum Festlegen des Drehpunkts.
-        if(Radial&&pressWorld&&!Ui.Covered(position)&&FineGround(position) is {} target)return BendTo(target);  // ↳ Aktualisiert die Kurve auch bei Bewegung innerhalb desselben Meters.
+        if(PrecisePath&&pressWorld&&!Ui.Covered(position)&&FineGround(position) is {} target)return BendTo(target);  // ↳ Aktualisiert die Kurve auch bei Bewegung innerhalb desselben Meters.
         if(!FreeLocation||Anchor!=null||Ui.Covered(position))return ToCell(position);  // ↳ Bestehende Werkzeugauswahl für Raster und feste Anker.
         if(FineGround(position) is not {} q)return null;  // ↳ Prüft die Bedingung (FineGround(position) is not {} q)return null;
         Pivot=q.Point;  // ↳ Setzt Pivot auf q.Point;
@@ -65,7 +65,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         return target.Cell;  // ↳ Liefert die zugehörige Zelle für den gespeicherten Entwurf.
     }  // ↳ Ende der Aktualisierung des Bogenendes.
     void ChooseLocation(Vector2 position,Cell start,Cell end,bool ctrl){  // ↳ Bestätigt die genaue Position beim Loslassen.
-        if(Radial&&FineGround(position) is {} target)end=BendTo(target);  // ↳ Erfasst das Ende auch ohne vorangegangene Mausbewegung.
+        if(PrecisePath&&FineGround(position) is {} target)end=BendTo(target);  // ↳ Erfasst das Ende auch ohne vorangegangene Mausbewegung.
         if(Tool=="build"&&Site.FreePosition(Plan)&&(FreeLocation||ctrl)){  // ↳ Der angeklickte Bodenpunkt gilt auch beim Versetzen.
             if(FineGround(position) is not {} q)return;  // ↳ Prüft die Bedingung (FineGround(position) is not {} q)return;
             Pivot=q.Point;end=q.Cell;  // ↳ Setzt Pivot auf q.Point;end=q.Cell;

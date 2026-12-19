@@ -39,7 +39,15 @@ static class PlacementTests  // ↳ Hält die Grenzfälle von Kollision, Zugang 
         var plan=new Blueprint("path",[new(-4,1),new(4,1)],Blueprint.CircleStyle){Radius=6,Ends=ends};  // ↳ Erzeugt eine frei gezeichnete Kurve über die Nullachse.
         var rotated=plan.MoveTo(new(-4,1),1);  // ↳ Dreht um den Anfang des Wegs.
         Check(rotated?.Points[1]==new Cell(-4,10)&&rotated.Ends==new PathEnds(new(17,89),new(95,64)),"Zentimeterübertrag beim Drehen");  // ↳ Die Sehne dreht sich von (875,-78) nach (78,875).
-        Check(!((plan with{Ends=new(new(100,0),new(0,0))}).Valid)&&!(plan with{Style=0,Radius=0}).Valid,"Ungültige Wegenden");  // ↳ Verhindert fehlerhafte Versätze und Fremdtypen.
+        Check(!(plan with{Ends=new(new(100,0),new(0,0))}).Valid&&!(plan with{Style=1,Radius=0}).Valid,"Ungültige Wegenden");  // ↳ Verhindert fehlerhafte Versätze und Fremdtypen.
+        var line=new CircularWalk(new(0,0),new(3,4),0,1,false){Ends=new(new(18,33),new(18,33))};  // ↳ Ein rechtwinkliges Dreieck mit den Seiten drei und vier ergibt fünf Meter.
+        Check(line.Layout().Inside&&line.Layout().Length==5&&line.Layout().Tiles.Keys.Sum(p=>line.Layout().Price(p,true))==15,"Schräge Gerade mit Pflaster");  // ↳ Berechnet fünf Quadratmeter unabhängig von den berührten Feldern.
+        var strip=line with{Start=new(-3,1),End=new(3,1),Ends=new(new(2,80),new(98,80))};  // ↳ Zeichnet neben einer waagerechten Hauskante.
+        foreach(int gap in new[]{-1,0,1}){  // ↳ Der sichtbare Belag endet 2,2 cm vor dem Rand des Wegprofils.
+            var neighbour=Stand(20,328+gap);  // ↳ Vergleicht eine echte Überschneidung mit einem sehr kleinen Abstand.
+            var tiles=strip.Layout().Tiles.Keys.Select(p=>new Site(0,"path",p,0,0){Arc=strip}).ToArray();  // ↳ Die Randstücke teilen Felder mit dem Haus.
+            Check(tiles.Any(t=>t.Intersects(neighbour))==(gap<0)&&tiles.Any(neighbour.Intersects)==(gap<0),"Gerader Weg neben der Wand");  // ↳ Prüft beide Baureihenfolgen mit den sichtbaren Kanten.
+        }  // ↳ Ende der Wegkantenprobe.
         var arc=new CircularWalk(new(-4,1),new(4,1),4,1,false){Ends=new(new(17,89),new(17,89))};  // ↳ Prüft einen exakt acht Meter langen Durchmesser.
         Check(arc.Minimum==4&&(arc with{Ends=new(new(17,89),new(18,89))}).Minimum==5,"Grenze des Mindestradius");  // ↳ Schon ein Zentimeter mehr verlangt einen größeren Radius.
         Console.WriteLine("OK BAUKANTEN · −1 cm gesperrt, 0 bis 50 cm frei, gedrehte Wände, Türen, Ladeprüfung und Kurvenenden");  // ↳ Kennzeichnet ausschließlich die bestandenen Kernprüfungen.
