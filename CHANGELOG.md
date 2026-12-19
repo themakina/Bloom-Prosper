@@ -8,6 +8,8 @@
 
 **In Entwicklung auf main** · Die veröffentlichte Windows-Version 1.3.0.0 bleibt unverändert.
 
+- **Pflanzen einzeln versetzen.** Wähle im [Bestand](docs/Weitental2/SPIELTIPPS.md#wie-kann-ich-eine-einzelne-pflanze-versetzen) eine Pflanze aus und klicke in die Beetkarte. Die Vorschau sagt dir, wie viel Platz bis zur nächsten Pflanze bleibt. Mit F1 erreichst du Hilfe zur Karte und zum Kochplan. Bei Erbsen und Buschbohnen siehst du, welche Ernte ansteht.
+
 - **Reichen die Äpfel für Mus und Saft?** Vergleiche bis zu drei Rezepte im [Kochplan](docs/Weitental2/SPIELTIPPS.md#reichen-die-äpfel-für-mus-und-saft). Mit einem Klick änderst du, welches Gericht die knappen Zutaten zuerst bekommt.
 
 - **Nistplätze erhalten.** Sieh vor dem Mähen, wo Wildbienen bleiben können. Im [Standortfenster](docs/Weitental2/SPIELTIPPS.md#wie-helfe-ich-den-wildbienen) siehst du die Besuche am Beet.

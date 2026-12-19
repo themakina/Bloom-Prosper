@@ -156,6 +156,19 @@ Die Fläche innerhalb der Kontur bestimmt den Bedarf. Pflanzen und Ertrag werden
 
 Eine trockene Fläche speichert 2,5 l je m². Ein bereits feuchter Boden braucht entsprechend weniger. Die nötige Feuchte in Prozent hängt von Kultur, Wachstum und Abstand ab. Die Figur füllt die Kanne für große Gaben mehrfach nach, solange der Brunnen Wasser hat. Eine große Ernte gelangt in mehreren Ladungen ins Lager. Fehlt Lagerplatz, bleibt der Rest auf dem Beet.
 
+### Wie kann ich eine einzelne Pflanze versetzen?
+
+**In Entwicklung auf main** · Du kannst die Reihen an einer Kurve auflockern oder einen freien Fleck in einem L-förmigen Beet nutzen. Säe mit dem gewünschten Abstand aus und warte, bis die Figur fertig ist.
+
+1. Öffne **Vegetation** und klicke links auf dein bepflanztes Freilandbeet. Wähle **Bestand**, die Nummer der Pflanze und **Versetzen**.
+2. Klicke in der Beetkarte auf den neuen Platz. Ein Kreis markiert den bisherigen Standort, ein Kreuz das Ziel. Norden ist oben. Du kannst beide Werte auch in Zentimetern eingeben. Für 30 cm nach rechts und 15 cm nach oben ab Beetmitte gib bei **Ost** 30 und bei **Süd** −15 ein.
+3. Bleib mindestens 4 cm vom Rand entfernt. Bei einer Nachbarpflanze zeigt das Fenster, wie viel Abstand du brauchst. **Zum bisherigen Platz** setzt nur die Vorschau zurück.
+4. Wähle **Platz übernehmen**. Mit **Zurück zum Bestand** verwirfst du einen unbestätigten Entwurf. Mit **F1** kannst du die Bedienung nachlesen.
+
+Das freie Gestalten kostet keine zusätzliche Saat. Die Pflanze behält ihr Alter und ihre bisherigen Schäden. Wechselt sie in ein anderes Meterfeld, wirken dort Licht, Wind und Boden auf ihr weiteres Wachstum. Ihre Position bleibt bis zum Ende dieser Aussaat gespeichert. Erntereife und abgestorbene Pflanzen sowie Pflanzen im Gewächshaus lassen sich hier nicht versetzen.
+
+**Wann kommen die nächsten Hülsen?** Bei Erbsen und Buschbohnen zeigt **Bestand** die Wachstumsphase und die nächste Ernte. Nach dem ersten Pflücken verschwinden die reifen Hülsen. Lass die Pflanzen stehen und gieße bei Bedarf. Der neue Austrieb bleibt am gewählten Platz. Nach der zweiten Ernte ist das Beet wieder frei.
+
 ### Wie helfe ich den Wildbienen?
 
 **In Entwicklung auf main** · Du möchtest am Beet mähen und später mehr Früchte ernten? Male mit **Rasen mähen** eine Spur über die Wiese. Bei **Nistplätze im Schnitt** ändere die Spur oder schalte **Blühsaum** ein. Der goldene Rand lässt einen Meter Wiese um deine Beete stehen. Liegt ein Nest weiter weg, spare die Stelle mit dem Radierer aus.

@@ -1,5 +1,15 @@
 # 1.3.0.0 · Freie Beete, Mischkultur und Rückgaben
 
+## Einzelne Pflanzen versetzen auf main
+
+**In Entwicklung** · [Spielcode 65c1a49e](https://github.com/themakina/Bloom-Prosper/commit/65c1a49e69f045ffcbf4f4a4fc2f1539d52a6724cc8e61c74652f16546682e12) · [Linux-Protokoll](Tests31/Pflanzplatz-Linux.txt). Mit `--tal-check --tal-pflanzplatz` eine Pflanze in jedem der vier Saatmuster versetzen. Die Probe vergleicht die Nachbarpositionen, verwirft den ersten Entwurf und prüft nach Bestätigung das Klimafeld, die Erneuerung des Modells und die Lage am nächsten Tag. Ein beschädigter Speicherstand mit einer Wurzel außerhalb des Beets muss abgewiesen werden.
+
+Ein L-förmiges Pinselbeet prüft die Innenkante. Die freie Wiese ist gesperrt, der gegenüberliegende Schenkel nimmt die Pflanze auf. Mit `--tal-check --tal-schalter` auch Einzelpflanzen und Kochplan bei drei Auflösungen und jeweils drei Skalierungen prüfen.
+
+Mit `--tal-check --tal-huelsen` über zwei Ernten die Blüten und Hülsen der tatsächlich erzeugten 3D-Modelle zählen. Beim ersten Durchlauf ließ sich eine versetzte Erbse nach dem Pflücken nicht wieder laden. Die Prüfung griff zu früh auf den kleineren Katalog des leeren Beets zu. Sie benutzt jetzt bereits vor dem Zuordnen der Pflanzen den vollständigen Hofkatalog. Nach dem Laden bleiben die Wurzeln erhalten. Erst die zweite Ernte räumt das Beet wieder frei.
+
+Die [OpenGL-Probe](https://github.com/themakina/Bloom-Prosper/actions/runs/50415190933) prüft beide Abläufe unter Mesa llvmpipe bei 1280 × 720 Bildpunkten. Die optische Beurteilung im Garten bleibt offen.
+
 ## Kochplan und Obsternte auf main
 
 **In Entwicklung** · [Spielcode 7ddcefce](https://github.com/themakina/Bloom-Prosper/commit/7ddcefce67417e5ec4242ec6d6147bdd529de4fd3956a724b0d21f665ddd581a) · [Linux-Protokoll](Tests31/Kochplan-Linux.txt). Mit `--tal-check --tal-kochplan` die Tests wiederholen. Vier Äpfel einer Güte aus zwei Ernten lassen sich nur einmal verteilen. Die früher verderbliche Charge kommt zuerst an die Reihe. Die beiden Äpfel einer anderen Güte bleiben getrennt. Ein zusätzliches Glas, ein belegter Platz, ein fehlender Cent und ein fehlender Liter werden einzeln berücksichtigt.
