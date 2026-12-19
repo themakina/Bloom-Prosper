@@ -316,3 +316,6 @@
 091 106|Client|native/Tal|CausesWindow
 091|Clienttest|native/Tal|CausesChecks
 015 017 140|Kern|native/TalCore|CircularWalk
+017 021 131 134|Kern|native/TalCore|BuildReview
+017 021 131 134|Client|native/Tal|BuildReviewWindow
+017 021 131 134|Clienttest|native/Tal|BuildReviewChecks

@@ -336,6 +336,7 @@ docs/Weitental2/Tests31/Personal-Linux.txt	Referenz	Prüfprotokoll und Messdaten
 docs/Weitental2/Tests31/Personalordnung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Personalplanung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Pflanzenwind-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
+docs/Weitental2/Tests31/Pflanzplatz-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Preisaufschluesselung-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Pruefhelfer-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
 docs/Weitental2/Tests31/Quellzeilen-Linux.txt	Referenz	Prüfprotokoll und Messdaten	–	–	UTF-8	–
@@ -842,6 +843,8 @@ native/Tal/PlantDisplay.cs	Quelle	Godot-Client	Client	BP-035 BP-032 BP-101	Quell
 native/Tal/PlantDisplay.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/PlantForms.cs	Quelle	Godot-Client	Client	BP-032 BP-031 BP-035 BP-101	Quelltext	–
 native/Tal/PlantForms.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
+native/Tal/PlantPlaceChecks.cs	Quelle	Godot-Client	Clienttest	BP-031 BP-032	Quelltext	–
+native/Tal/PlantPlaceWindow.cs	Quelle	Godot-Client	Client	BP-031	Quelltext	–
 native/Tal/PlantSignals.cs	Quelle	Godot-Client	Client	BP-103	Quelltext	–
 native/Tal/PlantSignals.cs.uid	Erzeugt	Godot-Client	–	–	Godot-ID	–
 native/Tal/Playthrough.cs	Quelle	Godot-Client	Clienttest	BP-003 BP-117	Quelltext	–
@@ -1389,6 +1392,7 @@ native/TalCore/PlantAtlas.cs	Quelle	Hofsimulation	Katalog	BP-036 BP-035	Quelltex
 native/TalCore/PlantConsult.cs	Quelle	Hofsimulation	Kern	BP-032 BP-042 BP-080 BP-134	Quelltext	–
 native/TalCore/PlantGuidance.cs	Quelle	Hofsimulation	Kern	BP-032	Quelltext	–
 native/TalCore/PlantMechanics.cs	Quelle	Hofsimulation	Kern	BP-032 BP-046 BP-103	Quelltext	–
+native/TalCore/PlantPlaces.cs	Quelle	Hofsimulation	Kern	BP-031	Quelltext	–
 native/TalCore/PlantResponse.cs	Quelle	Hofsimulation	Kern	BP-032	Quelltext	–
 native/TalCore/PlantTriage.cs	Quelle	Hofsimulation	Kern	BP-091 BP-032	Quelltext	–
 native/TalCore/PlotContour.cs	Quelle	Hofsimulation	Kern	BP-030	Quelltext	–

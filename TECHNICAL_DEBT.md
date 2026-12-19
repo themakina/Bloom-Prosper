@@ -4,6 +4,8 @@
 
 ## Welche Übergaben sind noch offen?
 
+- BP-031.01 und BP-031.03 · Freie Pflanzplätze im Beet sind auf Zentimeter einstellbar. Lokales Klima und Boden nutzen weiter Meterfelder. Bei sehr großen Beeten die Lesbarkeit der einzelnen Punkte und die Leistung der Karte beurteilen.
+
 - BP-070.01 und BP-034.04 · Der Kochplan vergleicht freie Vorräte für einen Küchenbesuch. Verständlichkeit bei sehr vielen kleinen Ernten derselben Güte und bei belegtem Herd prüfen.
 
 - BP-046.02 und BP-103.05 · Die Bestäubung hängt vom Hofzustand ab. Auf großen Grundstücken die Verteilung von Nistplätzen und Flugzielen über mehrere Jahre beobachten. Die Flugbahn an Mauern und unter Dachüberständen im Spiel prüfen.
