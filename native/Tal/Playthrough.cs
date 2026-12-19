@@ -193,6 +193,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(OS.GetCmdlineUserArgs().Contains("--tal-schau")){foreach(var frame in ShowChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-zucht")){foreach(var frame in BreedingChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
         if(OS.GetCmdlineUserArgs().Contains("--tal-betrieb")){foreach(var frame in EnterpriseChecks())yield return frame;yield break;}  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
+        if(OS.GetCmdlineUserArgs().Contains("--tal-huelsen")){foreach(var frame in PodStageChecks())yield return frame;yield break;}  // ↳ Verfolgt beide Ernten von Erbsen und Buschbohnen einzeln.
+        if(OS.GetCmdlineUserArgs().Contains("--tal-pflanzplatz")){foreach(var frame in PlantPlaceChecks())yield return frame;yield break;}  // ↳ Startet nur die gezielte Prüfung der freien Pflanzplätze.
         if(OS.GetCmdlineUserArgs().Contains("--tal-flora")){  // ↳ Führt den Zweig aus, wenn OS.GetCmdlineUserArgs().Contains…
             foreach(var frame in BotanyChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus BotanyChecks()
             yield break;  // ↳ Beendet die Folge
@@ -323,6 +325,8 @@ public partial class Main  // ↳ Definiert die Klasse Main
         foreach(var frame in BotanyChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus BotanyChecks()
         foreach(var frame in BreedingChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus BreedingChecks()
         foreach(var frame in QualityChecks())yield return frame;  // ↳ Verarbeitet jedes frame aus QualityChecks()
+        foreach(var frame in PodStageChecks())yield return frame;  // ↳ Verfolgt den Wechsel vom ersten zum zweiten Fruchtansatz im vollständigen Ablauf.
+        foreach(var frame in PlantPlaceChecks())yield return frame;  // ↳ Prüft die freien Plätze auch im vollständigen Ablauf.
         foreach(var frame in ContentChecks())yield return frame;  // ↳ Prüft den Weg vom Hofatlas zur Küche.
         foreach(var frame in KitchenPlanChecks())yield return frame;  // ↳ Prüft mehrere Rezepte am selben Herd.
         foreach(var frame in PlumKitchenChecks())yield return frame;  // ↳ Prüft die Verarbeitung der Zwetschgen auch im vollständigen Ablauf.
