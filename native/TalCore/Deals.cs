@@ -80,6 +80,7 @@ public sealed record DealTerms(string Buyer,string K,int Units,int Grade,decimal
 
 // BP-066.06 · Nur für den heutigen Abholabend, mit dem persönlichen Weg ab jetzt.
 public sealed record DealTrip(int Needed,double Remaining,double? Minutes,string Reason){  // ↳ Ohne belastbaren Weg steht die Dauer ausdrücklich offen.
+    public int MissingAfter {get;init;}  // ↳ So viele Stück fehlen selbst nach rechtzeitiger Rückkehr mit der Teilernte.
     public bool Tight=>Minutes is {} time&&time>=Remaining;  // ↳ Wie im Arbeitsplan ist eine Ankunft zur Tagesgrenze nicht sicher rechtzeitig.
 }  // ↳ Ende der unverbindlichen Zeitschätzung.
 
@@ -139,10 +140,14 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         int need=d.Units-DealStock(d.K,d.Grade);  // ↳ Die im Haus verfügbaren Stücke müssen nicht erneut geholt werden.
         if(need<=0)return null;  // ↳ Ohne Erntebedarf entfällt auch der Zeitvergleich.
         double left=1440-F.Minutes;  // ↳ Die automatische Abholung geschieht beim Abschluss des Tages.
-        DealTrip Open(string reason)=>new(need,left,null,reason);  // ↳ Eine unklare Route ist kein feststehender Ausfall.
+
         int carried=S.Lots.Where(l=>Carried(l.Id)&&l.K==d.K&&l.Q>=d.Grade).Sum(l=>l.N);  // ↳ Berücksichtigt den bereits gepflückten Teil auf dem Rückweg genau einmal.
         var beds=DealBeds(d.K).Where(t=>t.Ready&&Game.Grade(t)>=d.Grade).OrderBy(t=>t.Id).ToArray();  // ↳ Heute zählen nur freie, reife Beete in passender Güte.
-        if(carried+beds.Sum(t=>Game.HarvestUnits(t))<need)return null;  // ↳ Eine echte Mengenlücke erklärt bereits der Fristenplan.
+        int available=carried+beds.Sum(t=>Game.HarvestUnits(t));  // ↳ Nur die heute erreichbare Güte aus Korb und reifen Beeten ist ein möglicher Zusatzerlös.
+        int missing=Math.Max(0,need-available);  // ↳ Auch eine vollständige Runde kann eine Restlücke lassen.
+        if(available==0||missing>0&&!d.AllowPartial)return null;  // ↳ Bei Vollregel bringt eine zu kleine Resternte heute keinen Vertragsumsatz.
+        need-=missing;  // ↳ Für eine Teilabholung zählt der Weg bis zur zusätzlich verkaufbaren Menge.
+        DealTrip Open(string reason)=>new(need,left,null,reason){MissingAfter=missing};  // ↳ Bei belegter Arbeit bleibt die Dauer unbekannt.
         IReadOnlyList<GardenStop>? stops;  // ↳ Nutzt dieselbe Berechnung wie Arbeitskarte und Morgenrunde.
         if(Player.Jobs.Count>0){  // ↳ Für eine laufende Ernte gilt deren Reihenfolge und der verbleibende Weg.
             if(InHand!=carried||Player.Jobs.Any(j=>j.Tool!="deliver"&&(j.Tool!="harvest"||!beds.Any(t=>t.Id==j.Id))))  // ↳ Mischladungen und andere Aufträge erlauben keine eindeutige Zuordnung.
@@ -163,7 +168,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(stops!=null)foreach(var stop in stops){  // ↳ Spätere Aufträge nach ausreichender Einlagerung sind unerheblich.
             if(stop.Drops>1||stop.LeftStanding>0)break;  // ↳ Bei mehreren Teilfahrten fehlt die Zeit der einzelnen Entladung.
             minutes+=stop.Minutes;home+=stop.Unloaded;  // ↳ Verwendet die Restdauer einschließlich Rückweg und Abladen.
-            if(home>=need)return new(need,left,minutes,"");  // ↳ Die Schätzung ändert weder Vertrag noch Auftragsliste.
+            if(home>=need)return new(need,left,minutes,""){MissingAfter=missing};  // ↳ Erst mit Entladung ist die vollständige oder anteilige Menge im Haus.
         }  // ↳ Ende der bekannten Entladungen.
         return Open("Zeit offen. Ernte und Rückweg prüfen.");  // ↳ Der Plan belegt keine vollständige Einlagerung bis zum Termin.
     }  // ↳ Ende der Zeitprüfung am Abholtag.

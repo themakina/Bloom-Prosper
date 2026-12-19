@@ -24,6 +24,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal string DealHarvestNote {get;private set;}="";  // ↳ Erklärt den bedingten Erntewert der angezeigten Termine.
     internal string DealRiskLine {get;private set;}="";  // ↳ Hält die zuletzt im Vertragsfenster gezeigte Frist für die Bedienprobe bereit.
     DealTrip? dealTrip;  // ↳ Behält die Wegschätzung nur für den pausierten Blick in den Vertrag.
+    internal string DealTripLine {get;private set;}="";  // ↳ Die Bedienprobe prüft Teilernte und verbleibende Fehlmenge in der angezeigten Zeile.
     internal string DealTimeLine {get;private set;}="";  // ↳ Hält den sichtbaren Zeitvergleich für die Bedienprobe bereit.
     internal bool DealByEvening {get;private set;}  // ↳ Der Wechsel der Tabellensicht ändert nur die Darstellung.
     internal bool DealView=>dealView;  // ↳ DealView liefert dealView
@@ -125,6 +126,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             "Abstand zwischen zwei Abholabenden in Spieltagen.");  // ↳ Kalender und Vertragsrhythmus bleiben unabhängig.
     }  // ↳ Ende der beiden Angebotsfelder.
     void DealCard(){  // ↳ Definiert die Aktion DealCard
+        DealTripLine="";  // ↳ Keine veraltete Teilmenge beim Wechsel des Vertrags oder nach Entladung.
         DealTimeLine="";  // ↳ Entfernt den alten Zeithinweis auch nach einer Abholung.
         DealHarvestNote="";  // ↳ Entfernt den Hinweis beim Wechsel auf eine Ware ohne Angebot.
         DealRiskLine="";  // ↳ Verwirft die vorige Warnung beim Wechsel von Ware oder Vertrag.
@@ -146,7 +148,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             T($"Heute im Haus frei   ·   {V.DealStock(d.K,d.Grade)} Stück",263,618,475,16,Milk);  // ↳ Unterscheidet den heutigen freien Vorrat vom haltbaren Anteil am Abholtag.
             if(dealTrip is {} trip){  // ↳ Nur heute fällige, noch einzulagernde Ware benötigt eine persönliche Zeitschätzung.
                 string rest=trip.Remaining<1?"unter 1":$"{trip.Remaining:0.#}";  // ↳ Zeigt kurz vor Mitternacht keine irreführende Null.
-                T($"Heute noch {trip.Needed} Stück holen   ·   bis Mitternacht {rest} Min.",263,642,475,16,Milk);  // ↳ Vergleicht die offene Menge mit der maximal verbleibenden Zeit.
+                DealTripLine=trip.MissingAfter==0?$"Heute noch {trip.Needed} Stück holen   ·   bis Mitternacht {rest} Min.":  // ↳ Eine volle Runde kann den Abend noch decken.
+                    trip.Minutes==null?$"Teilernte offen · bis Mitternacht {rest} Min.":  // ↳ Bei ungeklärtem Weg keine präzise Teilabholung versprechen.
+                    $"Teilernte +{trip.Needed} · danach fehlen {trip.MissingAfter} · noch {rest} Min.";  // ↳ Der zusätzliche Erlös hebt die Fehlmenge nicht auf.
+                T(DealTripLine,263,642,475,16,trip.MissingAfter>0?Ochre:Milk);  // ↳ Restlücke und Zeit stehen getrennt vom vorhandenen Hausbestand.
                 DealTimeLine=trip.Minutes is {} minutes  // ↳ Ein unklarer Weg bekommt keinen Zeitwert.
                     ?$"{(trip.Tight?"Zeit knapp":"Eigene Runde")}   ·   Ernte und Rückweg ca. {minutes:0.#} Min."  // ↳ Die Dauer der möglichen Runde ist keine harte Sperre.
                     :trip.Reason;  // ↳ Verweist bei belegter Arbeit oder fehlendem Platz auf die offene Planung.

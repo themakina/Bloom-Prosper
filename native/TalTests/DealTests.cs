@@ -199,6 +199,40 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         Check(live.RemainingDealWeeks()[0].Balance==-need&&safe.RemainingDealWeeks()[0].Balance>=0&&live.RemainingDealWeeks()[0].NightRisk==0,"Einmaliger Güteausfall nach der Frostnacht");  // ↳ Der jetzt verbuchte Schaden ist kein weiteres künftiges Risiko.
     }  // ↳ Ende der Frostprobe.
 
+    static void PartialHarvestTime(){  // ↳ Ein zu kleiner Bestand lässt bei Teilabholung noch eine bezahlte Ernte zu.
+        const string k="tomato";  // ↳ Sechs Stück je Abholung, am Beet wachsen zwei.
+        foreach(bool partial in new[]{false,true}){  // ↳ Auf zwei gleichen Höfen unterscheidet sich nur die Abholregel.
+            var v=Valley.Create(263);v.F.Money=200;  // ↳ Die Kasse kann den vollen Fehlbetrag tragen.
+            var q=v.DealQuote(k,new(2,1),partial);Good(v.SignDeal(q));Until(ref v,q.First);  // ↳ Erst der Abholtag braucht eine Wegschätzung.
+            v.F.Seeds[k]++;  // ↳ Eine Aussaat am freien Hausbeet.
+            void Work(Result r){  // ↳ Die Figur arbeitet den Auftrag wirklich ab.
+                Good(r);for(int i=0;i<2000&&v.Busy;i++)v.Advance(.05);  // ↳ Der Tageswechsel bleibt außerhalb des Arbeitswegs.
+                Check(!v.Busy,"Auftrag für die Teilernte beendet");  // ↳ Keine ungeprüfte Restarbeit.
+            }  // ↳ Ende des Arbeitswegs.
+            Work(v.Order("hoe",new(0,0)));Work(v.Order("sow",new(0,0),k));  // ↳ Echtes Beet und passende Kultur.
+            var bed=v.F.Tiles.Single();bed.Age=bed.Definition.Days;  // ↳ Das Beet ist am Abholtag erntereif.
+            Supply(v,k,1,1);var state=ValleyStore.Encode(v);  // ↳ Ein Stück liegt frei im Haus.
+            Check(v.RemainingDealWeeks()[0].Evening is {Stock:1,Growing:2,Missing:3},"Drei Stück fehlen auch nach der Ernte");  // ↳ Der Fehltermin ist nicht mehr vollständig zu decken.
+            if(!partial){Check(v.TodayDealTrip()==null,"Vollregel braucht keine nutzlose Teilfahrt");continue;}  // ↳ Kein Erlös aus einer Teilmenge bei Vollregel.
+            var trip=v.TodayDealTrip();  // ↳ Zeitbedarf vor dem Vergleich erfassen.
+            var later=ValleyStore.Decode(state);later.F.Minutes=1439.95;  // ↳ Kurz vor Mitternacht reicht die Zeit nicht.
+            Check(later.TodayDealTrip() is {Tight:true,Needed:2,MissingAfter:3},"Teilernte kurz vor Mitternacht gefährdet");  // ↳ Ein bezahlter Teil bleibt möglich, die Zeit reicht hier nicht.
+            var occupied=ValleyStore.Decode(state);Good(occupied.Order("walk",occupied.Home.Door));  // ↳ Eine andere Tätigkeit blockiert den geschätzten Weg.
+            Check(occupied.TodayDealTrip() is {Minutes:null,MissingAfter:3},"Keine minutengenaue Aussage bei anderer Arbeit");  // ↳ Fehlmenge und Arbeitszeit bleiben getrennt.
+            var other=ValleyStore.Decode(state);Good(other.Order("uproot",new(0,0)));  // ↳ Ein zur Räumung vorgesehenes Beet trägt nichts zur Teilernte bei.
+            Check(other.TodayDealTrip()==null&&state.SequenceEqual(ValleyStore.Encode(v)),"Gebundene Ware ausgeschlossen, Vorschau ohne Buchung");  // ↳ Die Vorschau verändert den Hof nicht.
+            Good(later.Finish());later=Reload(later);  // ↳ Ohne rechtzeitige Ernte geht nur ein Stück an den Abnehmer.
+            Check(later.Deal!.Pickups is [{Units:1}]&&Booked(later,"Vertragsstrafe",false)==q.Penalty,"Ein Stück ohne Ernterunde");  // ↳ Tatsächliche Teilbuchung.
+            double start=v.F.Minutes;Work(v.Order("harvest",new(0,0)));  // ↳ Der andere Hof bringt zwei zusätzliche Stücke ins Haus.
+            double elapsed=v.F.Minutes-start;  // ↳ Reale Dauer einschließlich Entladung.
+            Check(v.TodayDealTrip()==null,"Kein weiterer Weg nach der Entladung");  // ↳ Die Strafe bleibt möglich, eine nächste Runde nicht.
+            Good(v.Finish());v=Reload(v);  // ↳ Drei Stück trotz verbleibender Fehlmenge.
+            Check(v.Deal!.Pickups is [{Units:3}]&&v.F.Money-later.F.Money==2*q.Price/q.Units&&Booked(v,"Vertragsstrafe",false)==q.Penalty,"Teilernte erhöht Erlös bei gleicher einmaliger Strafe");  // ↳ Beide Abholungen unterscheiden sich nur im Erlös.
+            Check(trip is {Needed:2,Minutes:>0,Tight:false,MissingAfter:3}&&Math.Abs(trip.Minutes.Value-elapsed)<.22,"Fehlende Wegschätzung für zwei zusätzlich verkaufbare Stücke");  // ↳ Auch eine unvollständige Menge hat einen echten Arbeitsweg.
+        }  // ↳ Beide Abholregeln.
+        Console.WriteLine("OK TEILERNTE · ein Stück im Haus, zwei zusätzlich abholbar, drei fehlen · Ernte und Rückweg, Zeitnot, Räumung, gleiche Strafe");  // ↳ Vergleich vor und nach der tatsächlichen Übergabe.
+    }  // ↳ Ende der Teilernteprobe.
+
     static void HarvestTime(){  // ↳ Prüft die heutige Ernte bis zum tatsächlichen Eintreffen im Haus.
         const string k="tomato";var v=Valley.Create(263);  // ↳ Der erste Termin bleibt drei Tage entfernt.
         var q=v.DealQuote(k);Good(v.SignDeal(q));  // ↳ Erst ein unterschriebener Vertrag verlangt die Ernte.
@@ -570,6 +604,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         Expiry();  // ↳ Prüft die Haltbarkeit vor der nächsten Abholung.
         FrostNight();  // ↳ Prüft die heutige Frostgefahr gegen einen Hof ohne Frostwirkung.
         Evenings();  // ↳ Die Abrechnung eines Abends folgt seinem eigenen Soll.
+        PartialHarvestTime();  // ↳ Gegenprobe bei nicht vollständig deckbarer Menge.
         HarvestTime();  // ↳ Prüft Hinweg, Arbeit und Rücktransport am Abholtag.
         MidnightPickup();  // ↳ Vergleicht den freien Bestand mit der tatsächlich ausgelieferten Güte am Tageswechsel.
         Remaining();  // ↳ Verfolgt offene Wochen vom Abschluss bis zum letzten Abholabend.
