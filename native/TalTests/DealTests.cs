@@ -79,7 +79,39 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         Check(early.Stock==0&&early.Growing>0&&early.Growing==v.Game.HarvestUnits(bed),"Pünktliche Ernte bleibt eine Schätzung");  // ↳ Die Reifeschätzung verändert den Hausbestand nicht.
     }  // ↳ Ende der vier Wochenproben.
 
+    static void MidnightPickup(){  // ↳ BP-066.06 prüft die tatsächliche Abholung bei einem laufenden Imbiss am Tageswechsel.
+        const string k="tomato";  // ↳ Tomaten eignen sich für den Eigenverbrauch und den Liefervertrag.
+        var v=Valley.Create(263);  // ↳ Verwendet einen eigenen Hof für die konkurrierenden Aufträge.
+        v.F.Money=200;  // ↳ Die Kasse kann die volle Strafe einer fehlenden Lieferung tragen.
+        var terms=v.DealQuote(k);  // ↳ Bezieht den Abholtag und alle Beträge aus dem unveränderten Angebot.
+        Good(v.SignDeal(terms));  // ↳ Schließt den Vertrag vor der Beschaffung der Ware.
+        Until(ref v,terms.First);  // ↳ Geht zum ersten fälligen Abend.
+        Supply(v,k,1,1);  // ↳ Dieses einzelne Stück der niedrigsten zulässigen Güte wird für den Imbiss gebraucht.
+        Supply(v,k,terms.Units-1,2);  // ↳ Ohne den Imbiss wäre die Wochenmenge gerade vollständig.
+        v.Advance(200/Valley.ClockRate);  // ↳ Lässt ausreichend Hunger für einen Imbiss entstehen.
+        v.F.Minutes=1439.95;  // ↳ Startet den Auftrag kurz vor dem echten Tageswechsel.
+        Good(v.Refresh("snack"));  // ↳ Plant den Eigenverbrauch ein, ohne das Stück bereits zu entnehmen.
+        Check(v.IngredientHeld(k,1)&&v.DealQuote(k).Stock==terms.Units-1,"Imbiss belegt das letzte Stück der Wochenmenge");  // ↳ Verlangt die Sperre bereits vor der Abholung.
+        var saved=ValleyStore.Encode(v);  // ↳ Alle drei Varianten starten mit derselben Vormerkung.
+        foreach(var mode in new[]{"fehlt","Ersatz","Abbruch"}){  // ↳ Vergleicht fehlende Ware, höhere freie Güte und rechtzeitige Freigabe.
+            v=ValleyStore.Decode(saved);  // ↳ Eine reservierte Portion bleibt auch nach dem Laden geschützt.
+            if(mode=="Ersatz")Supply(v,k,1,2);  // ↳ Erlaubt eine volle Lieferung ausschließlich aus besserer Güte.
+            if(mode=="Abbruch")v.Cancel();  // ↳ Gibt die Portion vor dem vereinbarten Abholabend wieder frei.
+            bool missed=mode=="fehlt",snack=mode!="Abbruch";  // ↳ Nur die erste Variante unterschreitet die Wochenmenge.
+            int free=v.DealStock(k,1);  // ↳ Merkt den im laufenden Vertrag angezeigten Hausvorrat vor der Abholung.
+            v.Advance(.05/Valley.ClockRate);  // ↳ Löst die reguläre Abholung vor der Prüfung fortlaufender Aufträge aus.
+            v=Reload(v);  // ↳ Prüft die dauerhafte Entnahme oder Freigabe der Ware.
+            Check(v.Deal is {} d&&d.Done==(missed?0:1)&&d.Missed==(missed?1:0)&&d.Next==terms.First+Valley.DealEvery&&  // ↳ Nur eine vollständige Lieferung zählt als Erfolg.
+                Booked(v,"Lieferungen",true)==(missed?0:terms.Price)&&Booked(v,"Vertragsstrafe",false)==(missed?terms.Penalty:0),"Abholung und Buchung bei Imbiss · "+mode);  // ↳ Kontrolliert Erlös und Strafe am tatsächlichen Termin.
+            Check(free==terms.Units-(missed?1:0)&&v.AvailableStock(k,1)==(snack?1:0)&&v.AvailableStock(k,2)==(missed?terms.Units-1:0)&&  // ↳ Eine ausgelassene Lieferung entnimmt auch keine Teilmenge.
+                v.IngredientHeld(k,1)==snack,"Freier Vertragsbestand und Eigenverbrauch nach Abholung · "+mode);  // ↳ Der Imbiss bleibt bis zur Ausführung als Auftrag bestehen.
+            v.Advance(60/Valley.ClockRate);  // ↳ Lässt die Person den Imbiss nach dem Tageswechsel abschließen.
+            Check(!v.Busy&&v.AvailableStock(k,1)==0&&v.Stock==(missed?terms.Units-1:0),"Keine doppelte Entnahme beim Essen · "+mode);  // ↳ Verlangt die genau einmalige Nutzung aller verfügbaren Stücke.
+        }  // ↳ Ende der drei Varianten.
+    }  // ↳ Ende der Abholprobe.
+
     public static void Run(){  // ↳ Definiert die Aktion Run
+        MidnightPickup();  // ↳ Vergleicht den freien Bestand mit der tatsächlich ausgelieferten Güte am Tageswechsel.
         Deadlines();  // ↳ Prüft die unverbindliche Vorschau vor den echten Zahlungen und Abholungen.
         const string k="tomato";  // ↳ Initialisiert k mit "tomato"
         var v=Valley.Create(263);v.F.Money=200;  // ↳ Initialisiert v mit Valley.Create(263)
@@ -144,7 +176,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         }  // ↳ Ende von Zählschleife
         Check(v.Deal==null&&Booked(v,"Vertragsbonus",true)==again.Bonus&&Booked(v,"Lieferungen",true)==again.Price&&  // ↳ Prüft „Bonus nach vier Lieferungen“
             v.F.World.Memory[^1].Contains("erfüllt"),"Bonus nach vier Lieferungen");  // ↳ Sucht "erfüllt" in v.F.World.Memory[^1]
-        Console.WriteLine($"OK LIEFERVERTRAG · {again.Units} × Tomate je Woche für {Euro.Show(q.Price)} · Machbarkeit aus Lager und Beeten · Fristen 0, −10, −20, 0 · erste Lücke Woche 2 · überholte Deckung ohne Buchung abgewiesen · Güte, Verderb und konkurrierende Reservierungen · "+  // ↳ Bestätigt die Fristenprobe und die tatsächlich abgerechneten Lieferungen getrennt.
+        Console.WriteLine($"OK LIEFERVERTRAG · {again.Units} × Tomate je Woche für {Euro.Show(q.Price)} · Machbarkeit aus Lager und Beeten · Fristen 0, −10, −20, 0 · erste Lücke Woche 2 · überholte Deckung ohne Buchung abgewiesen · Güte, Verderb und konkurrierende Reservierungen · Mitternacht mit Imbiss, Ersatz und Abbruch · "+  // ↳ Bestätigt die Fristenprobe und den Schutz des Eigenverbrauchs am Abholabend.
             $"Abholung in niedrigster passender Güte · Strafe {Euro.Show(q.Penalty)} bei fehlender Lieferung · Bonus nach vier Lieferungen · "+  // ↳ Ergänzt die Argumente von Console.WriteLine
             "Speichern, Laden und fünf gefälschte Stände");  // ↳ Ergänzt die Argumente von Console.WriteLine
     }  // ↳ Ende von Run
