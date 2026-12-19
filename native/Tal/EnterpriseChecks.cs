@@ -667,6 +667,20 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Ui.AuditPremium();AddTomato();Open("village");yield return 0;  // ↳ Eine weitere freie Charge ersetzt den Weg.
         Must(Ui.DealTimeLine==""&&V.Deal is {Done:0,Missed:0},"Ausreichender Vorrat entfernt den Zeithinweis vor der Abholung");  // ↳ Der Termin bleibt offen.
         LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Bereitet die Frostprobe mit einer eigenen Farm vor.
+        var picking=V.DealQuote("tomato",new(2,1),true);Must(V.SignDeal(picking).Ok,"Teilmenge für die heutige Ernte");  // ↳ Zwei beteiligte Abende halten die Zusage nach der ersten Abholung offen.
+        while(V.F.Day<picking.First)Must(V.Finish().Ok,"Tag vor der Teilernte");  // ↳ Heute muss die Ernte zurück ins Haus.
+        V.F.Seeds["tomato"]++;Must(Act(V.Order("hoe",new(0,0))),"Beet für zwei weitere Stücke");Drain();  // ↳ Kurzer Weg am Haus.
+        Must(Act(V.Order("sow",new(0,0),"tomato")),"Saat für die Teilernte");Drain();  // ↳ Die Ernte nutzt die tatsächliche Kultur.
+        var little=V.F.Tiles.Single();little.Age=little.Definition.Days;AddTomato();  // ↳ Zwei Stück reif, ein Stück im Haus, sechs fällig.
+        var harvestSave=ValleyStore.Encode(V);LoadWorld(ValleyStore.Decode(harvestSave));yield return 0;  // ↳ Der Hinweis entsteht aus dem geladenen Hof.
+        Open("village");yield return 0;if(!Ui.DealView){Hit("Liefervertrag");yield return 0;}  // ↳ Der Zeitvergleich steht unter dem Abholplan.
+        Hit("Vertrag je Abend");yield return 0;Ui.AuditPremium();  // ↳ Die einzelne Abholung zeigt die tatsächlich erreichbare Menge.
+        Must(Ui.DealTripLine.Contains("Teilernte +2")&&Ui.DealTripLine.Contains("danach fehlen 3")&&Ui.DealTimeLine.Contains("Ernte und Rückweg")&&  // ↳ Menge und Weg müssen gemeinsam sichtbar sein.
+            Ui.DealRows[0].Evening.ExpectedPickup==3&&harvestSave.SequenceEqual(ValleyStore.Encode(V)),"Teilernte und fehlende Stücke ohne Buchung");  // ↳ Die Vorschau gibt keinen Auftrag.
+        V.F.Minutes=1439.95;Open("village");yield return 0;Ui.AuditPremium();  // ↳ Zeit bis Tagesende verkürzen, ohne die Menge zu ändern.
+        Must(Ui.DealTripLine.Contains("Teilernte +2")&&Ui.DealTimeLine.Contains("Zeit knapp")&&!V.Busy,"Auch vor einer späten Teilernte warnen");  // ↳ Keine automatische Fahrt.
+        LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Die nachfolgende Frostprobe hat wieder einen eigenen Hof.
+        GD.Print("OK TEILERNTE IM SPIEL · Termin heute mit zwei zusätzlichen Stück und drei fehlenden · Wegschätzung und Zeitwarnung nach Laden");  // ↳ Sichtbarer Nachweis der Teilernte.
         Must(V.SetChainRules(0,0,1).Ok,"Frostregel für den Vertragsvergleich");  // ↳ Trennt die heutige Frostwirkung von weiteren Wetterfolgen.
         for(int i=1;i<=56;i++){V.F.Forecast=i==56?"sun":i%3==0?"rain":"cloud";Must(V.Finish().Ok,"Zweiter Frühling im Dorfhandel");}  // ↳ Lässt die Schonzeit regulär enden.
         V.F.Money=400;V.F.Seeds["tomato"]++;  // ↳ Die Bedingungen entsprechen der Gegenprobe im Kern.
