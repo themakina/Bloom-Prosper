@@ -149,6 +149,52 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         .GroupBy(p=>(p.Day,p.Who)).All(g=>g.Count()==1);  // ↳ Ergänzt die Argumente von v.Payroll.Where(p=>p.Kind is…
 
     // The crate decides when goods go home. The barrow is one vehicle for the whole farm.
+    static void WaterDeadline(){  // ↳ Prüft die Frist der nächsten Ernte hinter einer noch nicht gefüllten Kanne.
+        var shift=Farm(2);  // ↳ Zwei Beete trennen die bisherige Aufgabe von der Folgearbeit.
+        shift.F.Tiles[1].Age=shift.F.Tiles[1].Definition.Days;  // ↳ Nur das zweite Beet ist erntereif.
+        shift.F.Tiles[1].Soil.Moisture=100;  // ↳ Hält den Ertrag unabhängig vom Gießdienst.
+        shift.S.Barrow=true;  // ↳ Die Karre soll erst durch einen passenden Ernteauftrag belegt werden.
+        Accept(shift.Engage("enno",Contract.Aushilfe));  // ↳ Die Kraft darf gießen und mit der Karre ernten.
+        Accept(shift.SetDuties("enno",0,false));  // ↳ Wartet zunächst auf manuelle Zuteilung.
+        Accept(shift.BookShift("enno",shift.F.Day,300,120));  // ↳ Bucht eine reguläre Schicht.
+        Until(shift,()=>shift.Crew.Single().OnDuty,"Schicht für die Gießfrist");  // ↳ Nutzt den tatsächlichen Schichtbeginn.
+        foreach(int minutes in new[]{20,21}){  // ↳ Die Rückfahrt passt erst im zweiten Fall in die Schicht.
+            var v=CheckedReload(shift,Check);  // ↳ Beginnt beide Fälle mit derselben Ausrüstung.
+            v.Advance((v.Crew.Single().Until-minutes-v.F.Minutes)/Valley.ClockRate);  // ↳ Wartet bis zur gewünschten Restzeit.
+            int dry=v.F.Tiles[0].Id,ripe=v.F.Tiles[1].Id;  // ↳ Die Aufträge konkurrieren nur um die Arbeitszeit.
+            var water=v.QuoteStaff("enno","water",dry);  // ↳ Der zugesagte Abschluss enthält den Weg zum Brunnen.
+            Accept(v.AssignStaff("enno","water",dry));  // ↳ Bindet die leere Kanne vor dem ersten Schritt.
+            Accept(v.SetDuties("enno",1<<Array.IndexOf(Valley.StaffTools,"harvest"),true));  // ↳ Künftig ist nur die automatische Ernte erlaubt.
+            v=CheckedReload(v,Check);  // ↳ Die manuelle Zusage gilt nach dem Wechsel weiterhin.
+            var before=ValleyStore.Encode(v);  // ↳ Die Vorschau darf weder Brunnen noch Geräte verändern.
+            var harvest=v.QuoteStaff("enno","harvest",ripe);  // ↳ Prüft vor dem Einfügen des Füllauftrags.
+            var moving=Reload(v);  // ↳ Lässt die Ausführung den Brunnenweg selbst bestimmen.
+            moving.Advance(.05/Valley.ClockRate);  // ↳ Beginnt den Weg mit einer leeren Kanne.
+            Check(moving.Crew.Single().Body.Jobs[0].Tool=="fill","Füllweg beim Arbeitsbeginn");  // ↳ Belegt den tatsächlich erforderlichen Umweg.
+            var underway=moving.QuoteStaff("enno","harvest",ripe);  // ↳ Enthält den bereits eingereihten Brunnenweg genau einmal.
+            Check(v.CanHolder==v.Crew.Single()&&v.WheelHolder==null&&before.SequenceEqual(ValleyStore.Encode(v)),"Vorschau verändert keine Reservierung");  // ↳ Nur die Kanne war vorgemerkt.
+            if(minutes==20){  // ↳ Ernte samt Rückfahrt ist zu spät.
+                Check(underway.Code=="time"&&!v.AssignStaff("enno","harvest",ripe).Ok&&harvest.Code=="time"&&  // ↳ Die Vergabe darf nicht vom ersten Zeitschritt abhängen.
+                    before.SequenceEqual(ValleyStore.Encode(v)),"Zu späte Folgeernte bindet die Schubkarre vor dem Brunnenweg");  // ↳ Schützt die vorhandene Bewässerung.
+            }else{  // ↳ Eine Minute mehr erlaubt die Ernte.
+                Check(harvest.Ok&&underway.Ok&&Math.Abs(harvest.Start-water.End)<1e-6&&Math.Abs(harvest.End-underway.End)<1e-6,  // ↳ Vergleicht Angebot und bereits begonnenen Weg.
+                    "Erntebeginn folgt direkt auf das zugesagte Gießende");  // ↳ Kein fehlender oder doppelt gerechneter Umweg.
+                Accept(v.AssignStaff("enno","harvest",ripe));  // ↳ Übernimmt die gerade noch passende Ernte.
+                Check(v.WheelHolder==v.CanHolder&&v.WheelHolder!=null,"Kanne und Karre einmal vorgemerkt");  // ↳ Die Geräte bleiben derselben Kraft zugeteilt.
+            }  // ↳ Ende des Fristvergleichs.
+            v=CheckedReload(v,Check);  // ↳ Setzt die bestätigten Reservierungen nach dem Laden fort.
+            v.Advance((minutes+2)/Valley.ClockRate);  // ↳ Deckt das Ende der Schicht und die Abmeldung ab.
+            moving.Advance((minutes+2-.05)/Valley.ClockRate);  // ↳ Im Vergleichshof entscheidet allein die automatische Ernteeinteilung nach dem Gießen.
+            foreach(var farm in new[]{v,moving}){  // ↳ Vergleicht manuelle und automatische Folgevergabe am selben Schichtende.
+                Check(!farm.Crew.Single().OnDuty&&farm.CanHolder==null&&farm.WheelHolder==null&&farm.Game.Wet(farm.F.Find(dry)!)&&  // ↳ Die ursprüngliche Gießarbeit ist in beiden Fällen abgeschlossen.
+                    Free(farm,"radish")==minutes-20&&farm.F.Find(ripe)!.Ready==(minutes==20),"Ernte, Kanne und Karre nach der Schicht");  // ↳ Nur der pünktliche Auftrag brachte die Ernte ans Haus.
+                Check(farm.S.Water.Total==moving.S.Water.Total&&farm.S.Water.Well+farm.S.Water.Can+farm.S.Water.Total==  // ↳ Beide Wege verwenden dieselbe Menge ohne Verluste.
+                    shift.S.Water.Well+shift.S.Water.Can+shift.S.Water.Total,"Wasserbilanz bei Zuständigkeitswechsel");  // ↳ Schließt Wasserverbrauch durch die Auskunft aus.
+            }  // ↳ Ende des Vergleichs.
+        }  // ↳ Ende der beiden Restzeiten.
+        Console.WriteLine("OK GIESSFRIST · manuell gießen, danach automatisch ernten, Brunnenweg vor und nach Laden einmal berücksichtigt, Ernte mit Rückfahrt bei 20 Minuten gesperrt und bei 21 möglich");  // ↳ Zeigt die geprüfte Zeitgrenze.
+    }  // ↳ Ende der Fristprobe.
+
     static void LastSlot(){  // ↳ Zwei Ernteaufträge konkurrieren um den letzten Lagerplatz.
         var v=Farm(2,false);  // ↳ Beginnt mit zwei selbst angelegten Beeten.
         Ripen(v);  // ↳ Jedes Beet liefert ein Radieschen.
@@ -1337,6 +1383,7 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         Console.WriteLine($"OK SCHICHTZEIT · drei Beete mit Brunnenweg und Laden · gleiche Aufträge, Wege und Lohnanteile bei 1/15 s und 1/60 s · einmal {Euro.Show(wage)}");  // ↳ Belegt das Zusammenspiel aus Arbeitszeit und Betriebsrechnung.
     }  // ↳ Ende der Zeitprobe für Angestellte.
     public static void Run(){  // ↳ Definiert die Aktion Run
+        WaterDeadline();  // ↳ Prüft zuerst den Wechsel zwischen Gießdienst und Ernte.
         LastSlot();  // ↳ Prüft den Rückweg bei entfallenem Folgeauftrag.
         SharedFrame();  // ↳ Prüft zuerst den Umbau am geteilten Beet.
         WorkFrames();  // ↳ Prüft die Bildraten vor den übrigen Schichtfällen.
