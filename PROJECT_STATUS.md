@@ -12,6 +12,8 @@
 
 ## Wo weiterarbeiten?
 
+**Küche auf main** · [Kochplan](docs/Weitental2/SPIELTIPPS.md#reichen-die-äpfel-für-mus-und-saft) und Zwetschgenernte bis zum Glas im [Linux-Lauf](docs/Weitental2/Tests31/Kochplan-Linux.txt) geprüft. Die veröffentlichte ZIP bleibt bei 1.3.0.0.
+
 **Wildbienen und Hofkasse auf main** · [Nistplätze beim Mähen](docs/Weitental2/SPIELTIPPS.md#wie-helfe-ich-den-wildbienen) und [Regeln bei Zahlungsrückstand](docs/Weitental2/SPIELTIPPS.md#was-passiert-wenn-ich-eine-rate-verpasse) sind im [Linux-Lauf](docs/Weitental2/Tests31/Gartenleben-Linux.txt) geprüft. Die Windows-Version 1.3.0.0 bleibt unverändert.
 
 **Bauen auf main** · [Radius und freie Mitte](docs/Weitental2/SPIELTIPPS.md#wie-zeichne-ich-einen-kreisweg) · [Linux-Lauf](docs/Weitental2/Tests31/Bauplanung-Linux.txt). Öffne im aktiven Werkzeug F1. Die Hilfe kehrt zum Entwurf zurück. Das Windows-Paket bleibt bei 1.3.0.0.

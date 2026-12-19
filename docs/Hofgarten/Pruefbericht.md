@@ -1,5 +1,7 @@
 ## Befunde und Grenzen
 
+- BP-070.01 und BP-034.04 · [Kochplan](https://github.com/themakina/Bloom-Prosper/blob/f951b6b043071ed1c5efcd886622475d6eec497c3cd375213c0aad62136f5192/docs/Weitental2/Tests31/Kochplan-Linux.txt) mit 7ddcefce. Reihenfolge, Menge, Güte, Gebinde, gemeinsame Mittel, Rückweg und genau eine Buchung geprüft. Zwetschgen am Baum gepflückt, verarbeitet, geladen und abgeholt. Weitere Obstrezepte offen.
+
 - BP-007.02 und BP-046.02 · [Gartenleben](https://github.com/themakina/Bloom-Prosper/blob/b4c9c0aa01f350bcd0d556854ddcc24aa8995a591cae0453e75b1cbd09e27763/docs/Weitental2/Tests31/Gartenleben-Linux.txt) mit 40089406. Nistplätze, Bestäubung, Nachwuchs, Schnitt und Winter sowie zwei gleiche Kredite bis zum nächsten möglichen Antrag geprüft. Persönliche Spielabnahme offen.
 
 - BP-015.01, BP-017.01, BP-021.02 · [Bauplanung](https://github.com/themakina/Bloom-Prosper/blob/8efcb8544771cb109208a0c35268d6cc382ce64e929f2c0d166eeb715d5c750b/docs/Weitental2/Tests31/Bauplanung-Linux.txt) mit fc340c42. Mauseingabe, Radius und Kosten, genaue Mitte, Drehung, Wiedervorlage und Kontexthilfe im Spiel geprüft. Sichtprüfung offen.

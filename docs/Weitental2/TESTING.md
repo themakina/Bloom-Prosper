@@ -1,5 +1,13 @@
 # 1.3.0.0 · Freie Beete, Mischkultur und Rückgaben
 
+## Kochplan und Obsternte auf main
+
+**In Entwicklung** · [Spielcode 7ddcefce](https://github.com/themakina/Bloom-Prosper/commit/7ddcefce67417e5ec4242ec6d6147bdd529de4fd3956a724b0d21f665ddd581a) · [Linux-Protokoll](Tests31/Kochplan-Linux.txt). Mit `--tal-check --tal-kochplan` die Tests wiederholen. Vier Äpfel einer Güte aus zwei Ernten lassen sich nur einmal verteilen. Die früher verderbliche Charge kommt zuerst an die Reihe. Die beiden Äpfel einer anderen Güte bleiben getrennt. Ein zusätzliches Glas, ein belegter Platz, ein fehlender Cent und ein fehlender Liter werden einzeln berücksichtigt.
+
+Im zweiten Durchgang einen Zwetschgenbaum pflanzen, gießen und ernten. Die eigene Ernte über **Obsternte** einplanen, einen Ansatz bestätigen und zwischen beiden Kochnächten laden. Am vorausgesagten Abholtag Sorte, Güte und Haltbarkeit des Glases prüfen.
+
+Die [OpenGL-Probe](https://github.com/themakina/Bloom-Prosper/actions/runs/50413083502) lief unter Mesa llvmpipe bei 1280 × 720 Bildpunkten. Die persönliche Spielabnahme steht aus.
+
 ## Wildbienen und Kreditregeln auf main
 
 **In Entwicklung** · [Spielcode 40089406](https://github.com/themakina/Bloom-Prosper/commit/400894066feb778337b262fee5ae17f666008c7b51350497efba3f0c9b6bc1cf) · [Linux-Protokoll](Tests31/Gartenleben-Linux.txt). Bei `--tal-check --tal-wildbienen` dieselben Blühstellen ungemäht, mit Saum und vollständig gemäht vergleichen. Der Lauf prüft auch den Besuch am Beet, Regen, Wiederbesiedlung, Winterruhe und das Laden. Doppelte Nistplätze werden abgewiesen.

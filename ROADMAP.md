@@ -6,6 +6,8 @@ Wer eine Aufgabe übernimmt, findet im [Einstieg für die Entwicklung](docs/Entw
 
 ## Vom trockenen Beet bis zur Abrechnung
 
+Mit dem [Kochplan](docs/Weitental2/SPIELTIPPS.md#reichen-die-äpfel-für-mus-und-saft) auf main lassen sich drei Rezepte vor dem Verbrauch vergleichen. Als Nächstes Zutaten aus mehreren kleinen Ernten, Abholtermine und Verkaufspreise über ein Hofjahr beobachten.
+
 Seit 1.0.0.0 kannst du [Personal einstellen](docs/Weitental2/SPIELTIPPS.md#personal-einstellen-und-einplanen), das im Dienst gießt, jätet und erntet. **Seit 1.1.0.0** versorgen Angestellte mit Tierpflege auch die [Hühnerställe](docs/Weitental2/SPIELTIPPS.md#stallarbeit-abgeben) und übernehmen deine [geplante Aussaat](docs/Weitental2/SPIELTIPPS.md#aussaat-übergeben). Wer die [Tagesplanung](docs/Weitental2/SPIELTIPPS.md#tagesplanung-abgeben) führt, verteilt deine geplanten Aufträge zu Schichtbeginn. Mira bucht der Hof auf Wunsch an [festen Tagen](docs/Weitental2/SPIELTIPPS.md#mira-an-festen-tagen). Fällt jemand aus, schlägt das Fenster Personal eine [Vertretung](docs/Weitental2/SPIELTIPPS.md#vertretung-bei-ausfall) vor. Unter **Vorrang** legst du fest, welche [Arbeit zuerst](docs/Weitental2/SPIELTIPPS.md#vorrang-der-arbeit) dran ist. Als Nächstes sollen sie Verkauf und Lieferfahrten übernehmen. Mira soll dann einen Vertrag wie alle anderen bekommen. [Offene Übergaben](TECHNICAL_DEBT.md#welche-übergaben-sind-noch-offen)
 
 ## Nächste Ziele für Grafik und Spielgefühl
