@@ -60,15 +60,18 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             yield return new(day,day+ShelfLife(k)-1,Game.Grade(bed),Game.HarvestUnits(bed),true);  // ↳ Ab dem Erntetag gilt die gewöhnliche Haltbarkeit ohne erhoffte Kühlgewinne.
         }  // ↳ Ende der Ernteschätzung.
     }  // ↳ Ende der verfügbaren Quellen.
-    internal static DealWeek[] DealSchedule(int first,int units,int grade,IEnumerable<DealSupply> sources){  // ↳ Prüft alle vier Abholabende in zeitlicher Reihenfolge.
+    public IReadOnlyList<DealWeek> RemainingDealWeeks()=>S.Deal is {} d  // ↳ Leitet die offenen Fristen aus dem gespeicherten Vertrag und dem aktuellen Hof ab.
+        ?DealSchedule(d.Next,d.Units,d.Grade,DealSources(d.K),d.Done+d.Missed):[];  // ↳ Beginnt am nächsten Abholabend, ohne erledigte oder verpasste Lieferungen nachzufordern.
+
+    internal static DealWeek[] DealSchedule(int first,int units,int grade,IEnumerable<DealSupply> sources,int closed=0){  // ↳ Angebot und laufender Vertrag verwenden dieselbe zeitliche Zuteilung.
         var lots=sources.Where(l=>l.Grade>=grade).OrderBy(l=>l.Grade).ThenBy(l=>l.Until).ToArray();  // ↳ Entspricht der Abholung nach niedrigster passender Güte und kürzester Haltbarkeit.
-        var weeks=new DealWeek[DealWeeks];  // ↳ Die Vorschau verändert weder Lager noch Vertrag.
+        var weeks=new DealWeek[DealWeeks-closed];  // ↳ Erzeugt genau eine Zeile je offenem Abholabend.
         int stored=0,harvested=0;  // ↳ Hält bereits zugeteilte Mengen getrennt nach ihrer Herkunft fest.
         for(int i=0;i<weeks.Length;i++){  // ↳ Bezieht den Abholabend selbst in die Haltbarkeit ein.
-            int day=first+i*DealEvery;  // ↳ Der erste Termin hat nur den vereinbarten Vorlauf.
+            int day=first+i*DealEvery;  // ↳ Zählt vom ersten noch offenen Termin in vereinbarten Wochenabständen weiter.
             var ready=lots.Where(l=>l.From<=day&&day<=l.Until);  // ↳ Spätere Ernten und ungenutzte verdorbene Reste zählen nicht.
             int stock=ready.Where(l=>!l.Harvest).Sum(l=>l.Units),growing=ready.Where(l=>l.Harvest).Sum(l=>l.Units);  // ↳ Ermittelt die noch nicht zugeteilten Stücke.
-            weeks[i]=new(i+1,day,stored+stock,harvested+growing,(i+1)*units);  // ↳ Vergleicht die bis dahin nutzbare Menge mit dem vollständigen kumulierten Soll.
+            weeks[i]=new(closed+i+1,day,stored+stock,harvested+growing,(i+1)*units);  // ↳ Behält die Vertragswoche bei, summiert aber nur den noch offenen Bedarf.
             if(stock+growing<units)continue;  // ↳ Wie bei der echten Abholung wird eine unvollständige Lieferung nicht entnommen.
             int left=units;  // ↳ Ordnet nur den Bedarf dieser Woche zu.
             for(int j=0;j<lots.Length&&left>0;j++){  // ↳ Teilt auch größere Chargen über mehrere Abende auf.
