@@ -148,6 +148,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         Ui.ProfileField(box);return box;  // ↳ Ruft Ui.ProfileField mit box auf
     }  // ↳ Ende von InputBox
     internal void LoadWorld(Valley v){  // ↳ Definiert die Aktion LoadWorld
+        if(World!=null)Ui.CloseStain();  // ↳ Ein unbestätigter Anstrich wechselt nie in den nächsten Spielstand.
         Meter.Clear();  // ↳ Leert Meter
         if(World!=null){Ui.OnMenuChanged();Ui.ResetToday();RemoveChild(World);World.QueueFree();}  // ↳ Führt den Zweig aus, wenn World!=null
         Ui.ResetGuide();Crop="radish";Ui.ResetBook();Selection=null;shownEarth=null;EarthQuote=null;EarthStep=2;EarthRadius=TargetLevel=0;EarthMode="raise";  // ↳ Ruft Ui.ResetGuide auf
@@ -182,6 +183,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         Open("");  // ↳ Ruft Open mit "" auf
     }  // ↳ Ende von ConfirmPerson
     internal void Open(string which){  // ↳ Definiert die Aktion Open
+        Ui.CloseStain();  // ↳ Auch bei direktem Wechsel zu einem anderen Inspektor verwirft der Hof die Vorschau.
         GardenPreview=false;BackupPreview=null;  // ↳ Setzt GardenPreview auf false
         if(which=="profiles") RefreshSlots();  // ↳ Ruft RefreshSlots auf, falls which=="profiles"
         if(which!="")WakeTime=0;  // ↳ Setzt WakeTime auf 0, falls which!=""
@@ -525,6 +527,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(Panel is "nature" or "retreat" or "morning" or "route"&&k.Keycode is Key.Space or Key.Key1 or Key.Key2 or Key.Key3)return;  // ↳ Beendet den Aufruf, falls Panel is "nature" or "retreat" or…
         if(k.Keycode==Key.Escape){  // ↳ Führt den Zweig aus, wenn k.Keycode==Key.Escape
             if(Ui.BackFromMind())return;  // ↳ Beendet den Aufruf, falls Ui.BackFromMind()
+            if(Ui.CloseStain())return;  // ↳ Esc führt von der Lasur zur unveränderten Hausauswahl zurück.
             if(Field.Visible||RemovePrompt||ReloadPrompt||GardenPreview||BackupPreview!=null){Open("profiles");return;}  // ↳ Führt den Zweig aus, wenn Field.Visible||RemovePrompt||ReloadPromp…
             if(MustChoose||CancelDrawing())return;  // ↳ Beendet den Aufruf, falls MustChoose||CancelDrawing()
             if(Panel!=""||Tool!="look")Open("");else Open("options");  // ↳ Ruft Open mit "" auf, falls Panel!=""||Tool!="look"

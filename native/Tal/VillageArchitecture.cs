@@ -71,7 +71,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
     sealed partial class Builder  // ↳ Definiert die Klasse Builder
     {  // ↳ Beginn von Builder
         // Houses keep their old footprint, foundation centre and door. +Z is the street.
-        public void VillageHouse(HouseForm form,int k){  // ↳ Definiert die Aktion VillageHouse
+        public void VillageHouse(HouseForm form,int k,HouseFinish? finish=null){  // ↳ Ohne eigenen Anstrich bleibt das bisherige Dorfmodell erhalten.
             bool inn=form==HouseForm.Inn,small=form==HouseForm.Smallholding;  // ↳ Legt inn, small vom Typ bool an
             bool brick=form==HouseForm.BrickGable,solar=form==HouseForm.Retrofit;  // ↳ Legt brick, solar vom Typ bool an
             float w=inn?7.04f:small?5.03f:brick?4.92f:5.12f;  // ↳ Initialisiert w mit je nach inn entweder 7.04f oder small?5.03f:brick…
@@ -88,13 +88,14 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             Box(0,.343f,0,w+.108f,.041f,d+.1f,new("c0baac"),Coat.Mineral);  // ↳ Ruft Box auf
             var coat=brick?Coat.Brick:small?Coat.Siding:Coat.Lime;  // ↳ Initialisiert coat mit je nach brick entweder Coat.Brick oder small?Coat…
             if(small){  // ↳ Führt den Zweig aus, wenn small
-                wall=new(new[]{"963f2e","823327","9c4434","923a2c","873a31"}[k]);  // ↳ Setzt wall auf eine neue Instanz mit (new[]{"963f2e","823327","9c4434","923a2c"…
+                wall=BoardTone(k,WoodTone.Original);  // ↳ Das bestehende Rot erscheint auch im Farbfeld des Hauses.
                 clay=new("615f55");  // ↳ Setzt clay auf eine neue Instanz mit ("615f55")
                 accent=new("e8dfc9");  // ↳ Setzt accent auf eine neue Instanz mit ("e8dfc9")
             }  // ↳ Ende von Bedingung small
             if(brick)wall=new(new[]{"fff0e4","eaebb8","e1d5cc","ffdbb3","e2e0db"}[k]);  // ↳ Setzt wall auf eine neue Instanz mit (new[]{"fff0e4","eaebb8","e1d5cc","ffdbb3"…, falls brick
             for(int i=0;i<4;i++){  // ↳ Wiederholt den Schritt, solange i<4
                 bool wide=i%2==0,gable=wide==brick,front=i==0;  // ↳ Legt wide, gable, front vom Typ bool an
+                var boards=small&&finish!=null?BoardTone(k,finish.At((HouseSide)i)):wall;  // ↳ Färbt nur die Schalung der gewählten Wand einschließlich des Giebels.
                 float a=wide?ex:ez;  // ↳ Initialisiert a mit je nach wide entweder ex oder ez
                 Face(wide?0:i==1?ex:-ex,wide?front?ez:-ez:0,i);  // ↳ Ruft Face auf
                 float y=eave+(gable?rise*(1-a/(small?2.2275f:2.734f))-.023f:.35f);  // ↳ Initialisiert y mit eave+(gable?rise*(1-a/(small?2.2275f:2…
@@ -103,7 +104,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                     float h=(y-.31f)/rows;  // ↳ Initialisiert h mit (y-.31f)/rows
                     for(int row=0;row<rows;row++){  // ↳ Wiederholt den Schritt, solange row<rows
                         float baseY=.31f+row*h;  // ↳ Initialisiert baseY mit .31f+row*h
-                        var timber=Tone(wall,.892f+.085f*MathF.Sin(row*2.813f+i));  // ↳ Initialisiert timber mit Tone(wall,.892f+.085f*MathF.Sin(row*2.813f…
+                        var timber=Tone(boards,.892f+.085f*MathF.Sin(row*2.813f+i));  // ↳ Bewahrt die Helligkeitsunterschiede zwischen den Brettern.
                         Panel(coat,timber,Z,new(-a,baseY,.027f),new(a,baseY,.027f),  // ↳ Ruft Panel auf
                             new(a,baseY+h,0),new(-a,baseY+h,0),.97f);  // ↳ Übergibt new(a,baseY+h,0)
                         Panel(coat,Tone(timber,.46f),-Y,new(-a,baseY,0),new(a,baseY,0),  // ↳ Ruft Panel auf
@@ -111,7 +112,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                     }  // ↳ Ende von Zählschleife
                 }else Panel(coat,wall,Z,new(-a,.31f,0),new(a,.31f,0),new(a,y,0),new(-a,y,0),.82f);  // ↳ Ende von Bedingung small
                 if(gable){  // ↳ Führt den Zweig aus, wenn gable
-                    Panel(coat,wall,Z,new(-a,y,0),new(a,y,0),new(0,eave+rise-.02f,0));  // ↳ Ruft Panel auf
+                    Panel(coat,boards,Z,new(-a,y,0),new(a,y,0),new(0,eave+rise-.02f,0));  // ↳ Der Giebel trägt denselben Ton wie die darunterliegende Schalung.
                     if(brick){  // ↳ Führt den Zweig aus, wenn brick
                         foreach(int j in new[]{-1,1})Glazing(j*.635f,eave-.27f,.765f,1.226f,2);  // ↳ Verarbeitet jedes j aus new[]{-1,1}
                         Box(0,2.88f,.032f,2*a+.047f,.128f,.131f,new("ded6c9"),Coat.Mineral);  // ↳ Ruft Box auf

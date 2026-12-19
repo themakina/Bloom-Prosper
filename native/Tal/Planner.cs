@@ -114,7 +114,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(App.Panel=="zones")foreach(var id in App.GroupIds){  // ↳ Führt den Zweig aus, wenn App.Panel=="zones"
             if(V.By(id) is {} marked)Outline(marked,Ochre,.26f,3.8f);  // ↳ Ruft Outline auf, falls V.By(id) is {} marked
         }  // ↳ Ende von Schleife über App.GroupIds
-        if(App.Target is {} s){  // ↳ Führt den Zweig aus, wenn App.Target is {} s
+        if(stain==null&&App.Target is {} s){  // ↳ Die Grundrissmarkierung würde bei der Nahansicht quer durch die Holzschalung laufen.
             if(s.Solid&&Site.Rotatable(s.Kind))Boundary(s.Door.X,s.Door.Z,1,1,Ochre,.22f,2);  // ↳ Ruft Boundary auf, falls s.Solid&&Site.Rotatable(s.Kind)
             else Outline(s,Ochre,.06f,2);  // ↳ Führt den Alternativzweig aus
         }  // ↳ Ende von Bedingung App.Target is {} s
@@ -467,6 +467,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void Info(){  // ↳ Definiert die Aktion Info
         var b=App.Target;if(b==null)return;  // ↳ Initialisiert b mit App.Target
         if(b.Kind=="yard"){ConstructionPanel(b);return;}  // ↳ Führt den Zweig aus, wenn b.Kind=="yard"
+        if(b.Kind=="hut"&&stain!=null){StainPanel(b);return;}  // ↳ Die Gestaltungsansicht ersetzt nur den Inhalt des eigenen Hausfensters.
         var tile=F.Find(b.Id);  // ↳ Initialisiert tile mit F.Find(b.Id)
         bool bredBed=b.Owner==0&&b.Grows&&tile is {Crop.Length:>0}&&Valley.SeedCrop(tile.Crop);  // ↳ Initialisiert bredBed mit b.Owner==0&&b.Grows&&tile is {Crop…
         bool outdoor=b.Kind=="bed"&&b.Owner==0;  // ↳ Initialisiert outdoor mit b.Kind=="bed"&&b.Owner==0
@@ -613,6 +614,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Button(Left,341,Span,46,"Figur und Spielstände",()=>App.Open("profiles"),false);  // ↳ Bietet „Figur und Spielstände“ als Aktion an
             Button(Left,459,Span,43,V.Returning?"Rückgabe an den Markt":V.PendingPurchase!=null?"Einkauf und Abholung":"Hauslager   ·   Marktwaren",()=>{OpenStore();storedOnly=V.PendingPurchase==null;},false,control:"Marktlager");  // ↳ Bietet „Marktlager“ als Aktion an
             Button(Left,399,Span,46,V.Bin==null?"Komposter planen":V.Bin.Ready?"Kompost sieben":"Komposter am Haus",()=>OpenFreight(5),control:"Komposter am Haus");  // ↳ Bietet „Komposter am Haus“ als Aktion an
+            Button(Left,509,Span,37,"Gestalten",()=>{ClearCursor();SelectWall(HouseSide.Eingang);},size:16,control:"Haus gestalten",advice:"Probiere eine Holzlasur an einer Hausseite. Erst der Auftrag kostet Geld.");  // ↳ Öffnet die unverbindliche Vorschau am echten Haus.
         }  // ↳ Ende von Bedingung b.Kind=="hut"
         else if(b.Kind=="lamp"){  // ↳ Sonst gilt die Bedingung b.Kind=="lamp"
             var control=Valley.ControlFor(b)!;  // ↳ Initialisiert control mit Valley.ControlFor(b)!
