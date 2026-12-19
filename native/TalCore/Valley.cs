@@ -161,7 +161,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         S.Journal.Insert(0,$"Tag {F.Day}  ·  {Message}");  // ↳ Ruft S.Journal.Insert auf
         if(S.Journal.Count>60)S.Journal.RemoveAt(60);  // ↳ Ruft S.Journal.RemoveAt mit 60 auf, falls S.Journal.Count>60
     }  // ↳ Ende von Say
-    public static Cell Plot(Cell c)=>new((c.X+36)/24-1,(c.Z+36)/24-1);  // ↳ Plot liefert eine neue Instanz mit ((c.X+36)/24-1,(c.Z+36)/24-1)
+    const int ParcelSide=24,ParcelArea=ParcelSide*ParcelSide;  // ↳ Grundstücksgrenzen, Kauf und Betriebsrechnung nutzen dieselben Metermaße.
+    public static Cell Plot(Cell c)=>new((c.X+36)/ParcelSide-1,(c.Z+36)/ParcelSide-1);  // ↳ Ordnet jede Meterzelle ihrer Parzelle zu.
     public Parcel? Land(Cell c)=>c.Inside?S.Land.Find(p=>p.Key==Plot(c)):null;  // ↳ Land liefert je nach c.Inside entweder S.Land.Find(p=>p… oder null
     public Site? At(Cell c)=>S.Sites.Find(x=>x.At==c&&x.Kind!="path")??S.Sites.Find(x=>x.Has(c));  // ↳ Ein angeklickter Objektanker hat Vorrang vor fremden Randstücken.
     public Site? By(int id)=>S.Sites.Find(x=>x.Id==id);  // ↳ By liefert S.Sites.Find(x=>x.Id==id)
@@ -274,12 +275,12 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         if(p==null||p.Owner!=-1)return No("Diese Parzelle steht nicht zum Verkauf.");  // ↳ Meldet die Ablehnung „Diese Parzelle steht nicht zum Verkauf.“, falls p==null||p.Owner!=-1
         if(!Adjacent(p))return No("Erst ein angrenzendes Grundstück erwerben.");  // ↳ Meldet die Ablehnung „Erst ein angrenzendes Grundstück erwerben.“, falls !Adjacent(p)
         decimal price=LandPrice(p);  // ↳ Initialisiert price mit LandPrice(p)
-        if(F.Money<price)return No($"Für 576 m² fehlen {Euro.Show(price-F.Money)}.");  // ↳ Ruft No auf, falls F.Money<price
+        if(F.Money<price)return No($"Für {ParcelArea} m² fehlen {Euro.Show(price-F.Money)}.");  // ↳ Ruft No auf, falls F.Money<price
         Pay("Grundstücke",price);  // ↳ Ruft Pay auf
         S.Land[S.Land.IndexOf(p)]=p with{Owner=0,Price=0};  // ↳ Setzt S.Land[S.Land.IndexOf(p)] auf eine Kopie von p mit angepassten Werten
         for(int i=0;i<S.Sites.Count;i++)if(S.Sites[i] is {Kind:"wood"} b&&Plot(b.At)==p.Key)S.Sites[i]=b with{Owner=0};  // ↳ Wiederholt den Schritt, solange i<S.Sites.Count
         Revision++;  // ↳ Erhöht Revision um eins
-        return Yes($"576 m² hinzugekauft   ·   −{Euro.Show(price)}");  // ↳ Ruft Yes auf
+        return Yes($"{ParcelArea} m² hinzugekauft   ·   −{Euro.Show(price)}");  // ↳ Ruft Yes auf
     }  // ↳ Ende von BuyLand
     public Result CheckSite(Site proposed,int moving=0,bool occupied=true)=>  // ↳ CheckSite liefert Survey(proposed,moving,occupied,false,out…
         Survey(proposed,moving,occupied,false,out _);  // ↳ Ruft Survey auf
