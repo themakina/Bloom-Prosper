@@ -3,6 +3,7 @@ from collections import Counter, defaultdict  # ↳ Bindet collections import Co
 import re  # ↳ Bindet re ein.
 import csv  # ↳ Bindet csv ein.
 import io  # ↳ Bindet io ein.
+import json  # ↳ Liest die Versionsangabe aus dem tatsächlichen Git-Vergleichsstand.
 import bestand  # ↳ Bindet bestand ein.
 
 from arbeitsplan import DIR, STAND, inspect_sources  # ↳ Bindet arbeitsplan import DIR, STAND, inspect_sources ein.
@@ -199,13 +200,14 @@ def summary(data):  # ↳ Definiert die Funktion summary
     word=Counter(v['state'] for v in g)  # ↳ Setzt word auf Counter(v['state'] for v in g)
     delta=Counter(e['kind'] for e in m['change'])  # ↳ Setzt delta auf Counter(e['kind'] for e in…
     s=STAND  # ↳ Setzt s auf STAND
+    base_version=json.loads(bestand.git('show',s['base']+':docs/Hofgarten/Pruefstand.json'))['version']  # ↳ previous bezeichnet den Vorgänger der Ausgabe, base den Ursprung der Messwerte.
     report=f"""# Registerprüfung · {s['version']} · {s['day']}
 
 [Git-Vergleich]({s['repo']}/compare/{s['base']}...{s['code']}) · [Prüfstand]({s['repo']}/commit/{s['results']}) · [Register](FEATURE_REGISTRY.md) · [Teilfunktionen](docs/Hofgarten/Teilfunktionen.tsv) · [Dateizuordnung](docs/Hofgarten/Module.tsv) · [Methodendelta](docs/Hofgarten/Methoden-{s['version']}.tsv)
 
 Interner Arbeitsstand. Die Zuordnung einer Datei belegt weder vollständige Spiellogik noch Bedienqualität. Die technische Zuordnung erfasst {m['codeCount']} C#-Dateien einschließlich Altbestand, Vorschau, Prüfern und Labor. Roslyn zählt auch Konstruktoren, lokale Funktionen und Zugriffsmethoden.
 
-| Merkmal | {s['previous']} | {s['version']} |
+| Merkmal | {base_version} | {s['version']} |
 |---|---:|---:|
 | Roslyn-Einträge | {m['symbolsBefore']} | {m['symbolsNow']} |
 | Eigene Unterfunktions-IDs | {m['previousParts']} | {data['parts']} |
