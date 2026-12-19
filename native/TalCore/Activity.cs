@@ -272,8 +272,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var outbound=a.Jobs.FirstOrDefault();  // ↳ Initialisiert outbound mit den ersten Treffer oder den Standardwert aus a.Jobs
         string letdown="";  // ↳ Initialisiert letdown mit ""
         foreach(var job in a.Jobs.Where(j=>j.Tool=="sell")){  // ↳ Verarbeitet jedes job aus a.Jobs.Where(j=>j.Tool=="sell")
-            confirmedSale=default;  // ↳ Ein Abbruch hebt die Zusage auf, auch wenn die Ware noch zurückgetragen wird.
-            ResolveTalk(a,job,false);  // ↳ Ruft ResolveTalk auf
+            EndSale(a,job,false);  // ↳ Gibt bei Abbruch auch die ursprüngliche Gesprächszusage frei.
             var b=S.People[job.Buyer];b.Jobs.Clear();b.Road.Clear();b.Rest=0;  // ↳ Initialisiert b mit S.People[job.Buyer]
             // The household was already called to the counter. A request is a business matter.
             if(chosen&&job.Request==0&&S.Chronicle?.Letdown(job.Buyer)==true)letdown=$" {b.Name} merkt sich die Absage.";  // ↳ Setzt letdown auf $" {b.Name} merkt sich die Absage.", falls chosen&&job.Request==0&&S.Chronicle?…
@@ -381,6 +380,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         return sale is {Buyer:>=2 and <=5}?(sale,S.People[sale.Buyer].Jobs.FirstOrDefault()):default;  // ↳ Eine Dorfrunde hat eigene Belege und keine Verkaufsaufgabe.
     }  // ↳ Ende der Belegsuche.
     internal bool SaleIntact=>confirmedSale==CurrentSale();  // ↳ Erkennt auch Änderungen, die Verkäufer und Haushalt gemeinsam betreffen.
+    void EndSale(Agent seller,TaskOrder job,bool delivered){  // ↳ Beendet die einmalige Preisbindung bei Übergabe, Rückgabe und Abbruch.
+        var original=confirmedSale.Sale??job;  // ↳ Ein abgewiesener Ersatzpreis gehört nicht zum vereinbarten Gespräch.
+        confirmedSale=default;  // ↳ Die Zusage gilt nur für die abgeschlossene Fahrt.
+        ResolveTalk(seller,original,delivered);  // ↳ Ordnet auch den Abbruch wieder dem ursprünglich angenommenen Gebot zu.
+    }  // ↳ Ende der Verkaufsbindung.
     Result StartSale(Trade t,List<int> dispatch){
         var seller=t.Staff?Helper:Player;
         seller.Dispatch=dispatch;  // ↳ Setzt seller.Dispatch auf dispatch
@@ -673,7 +677,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         var result=CostedStep(a,j);a.Jobs.RemoveAt(0);a.Work=0;a.Road.Clear();Revision++;  // ↳ Initialisiert result mit CostedStep(a,j)
         if(result.Ok)ReviewHonours();  // ↳ Ruft ReviewHonours auf, falls result.Ok
         if(result.Ok)a.Stain(j,F.Find(j.Id)?.Soil.Moisture??S.Water.OpenGround);  // ↳ Ruft a.Stain auf, falls result.Ok
-        if(j.Tool=="sell"){confirmedSale=default;ResolveTalk(a,j,result.Ok);}  // ↳ Beendet die Preisbindung und das Gespräch auch bei gescheiterter Übergabe.
+        if(j.Tool=="sell")EndSale(a,j,result.Ok);  // ↳ Eine gescheiterte Übergabe beendet das Gespräch ohne Erlös.
         if(result.Ok&&a==Player)RecordStep(j.Tool=="handout"?"sell":j.Tool);  // ↳ Ruft RecordStep auf, falls result.Ok&&a==Player
         if(!result.Ok&&(WaterWork(j.Tool)||ShelfJob(j.Tool)))a.Jobs.Clear();  // ↳ Leert a.Jobs, falls !result.Ok&&(WaterWork(j.Tool)||ShelfJob…
         if(j.Tool=="sell"&&!result.Ok&&a.Dispatch!=null)  // ↳ Ruft a.Jobs.Insert auf, falls j.Tool=="sell"&&!result.Ok&&a.Dispatch!…
