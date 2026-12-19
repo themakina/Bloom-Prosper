@@ -20,11 +20,13 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal string DealRiskLine {get;private set;}="";  // ↳ Hält die zuletzt im Vertragsfenster gezeigte Frist für die Bedienprobe bereit.
     DealTrip? dealTrip;  // ↳ Behält die Wegschätzung nur für den pausierten Blick in den Vertrag.
     internal string DealTimeLine {get;private set;}="";  // ↳ Hält den sichtbaren Zeitvergleich für die Bedienprobe bereit.
+    internal bool DealByEvening {get;private set;}  // ↳ Der Wechsel der Tabellensicht ändert nur die Darstellung.
     internal bool DealView=>dealView;  // ↳ DealView liefert dealView
     internal string ChartProduct=>products[chartIndex];  // ↳ Die Marktauswahl bleibt für einen freiwilligen Preisvergleich veränderbar.
     internal void ChartGood(string k){chartIndex=Math.Max(0,Array.IndexOf(products,k));dealStamp=null;}  // ↳ Definiert die Aktion ChartGood
 
     internal void BrowseMarket(){  // ↳ Definiert die Aktion BrowseMarket
+        DealByEvening=false;  // ↳ Jeder Besuch beginnt mit dem Gesamtplan und seinen kumulierten Salden.
         draftCycle=DealCycle.Standard;  // ↳ Ein neuer Besuch beginnt mit der bisherigen Voreinstellung.
         var key=dealView&&V.Deal is {} contract?contract.K:V.F.World.Open?.K??chosen;  // ↳ Initialisiert key mit V.F.World.Open?.K oder ersatzweise chosen
         chartIndex=Math.Max(0,Array.IndexOf(products,key));  // ↳ Setzt chartIndex auf den größeren Wert aus (0,Array.IndexOf(products,key))
@@ -63,7 +65,12 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 "Aktiviere „Neue Anfragen“, damit die Betriebe ab morgen Angebote für deine Vorräte machen können.",263,518,475,Milk,18,24);  // ↳ Ergänzt die Argumente von Hint
             Hint("Wähle rechts eine andere Ware. Du kannst jederzeit selbst verkaufen. Für verstrichene Fristen gibt es keine Strafe.",263,610,478,Sub,17,23);  // ↳ Ruft Hint auf
         }  // ↳ Ende von Alternativzweig
-        T($"Erledigte Kaufanfragen   ·   {region.Deliveries}",236,724,312,18,Green);  // ↳ Ruft T auf
+        if(dealView&&DealRows.Count>0){  // ↳ Nur bei vorhandenen Fristen sind beide Ansichten sinnvoll.
+            ChoiceButton(235,703,159,43,"Gesamtplan",()=>DealByEvening=false,!DealByEvening,control:"Vertrag Gesamtplan",  // ↳ Die Summen bis zum Termin zeigen Planabweichungen.
+                advice:"Saldo aller offenen Termine bis zum jeweiligen Tag. Frühere Lücken bleiben sichtbar.");  // ↳ Die Abweichung berechnet keine Vertragsstrafe.
+            ChoiceButton(402,703,140,43,"Je Abend",()=>DealByEvening=true,DealByEvening,control:"Vertrag je Abend",  // ↳ Zeigt die Mengen des einzelnen Abholabends.
+                advice:"Was ist an diesem Abend noch frei? Nur eine vollständige Lieferung wird eingeplant.");  // ↳ Erklärt den Unterschied zwischen freier und abholbarer Menge.
+        }else if(!dealView)T($"Erledigte Kaufanfragen   ·   {region.Deliveries}",236,724,312,18,Green);  // ↳ Der Zähler gehört zu den Kaufanfragen.
         Button(555,703,213,43,"Der Talbote",()=>App.Open("paper"));  // ↳ Bietet „Der Talbote“ als Aktion an
         PriceHistory(ChartProduct);  // ↳ Ruft PriceHistory mit products[chartIndex] auf
         T("Aus dem Dorf",841,590,440,23,Ink,false,true);  // ↳ Zeichnet den Text „Aus dem Dorf“
@@ -146,29 +153,34 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var night=DealRows.FirstOrDefault(w=>w.NightRisk>0);  // ↳ Eine rechnerische Deckung ist bei gefährdeter Ernte weiterhin bedingt.
         if(gap==null&&night!=null)DealRiskLine=$"Ernte gefährdet   ·   {cycle.Label(night.Week)}   ·   Tag {night.Day}";  // ↳ Nennt die erste betroffene Frist, ohne eine sichere Lücke zu behaupten.
         T(DealRiskLine,263,434,475,18,gap==null&&night==null?Milk:Ochre);  // ↳ Kennzeichnet das Risiko zusätzlich zur Farbe in Worten.
-        void Row(int y,string day,string stock,string harvest,string wanted,string balance,string expiring,Color ink){  // ↳ Verwendet dieselben Spaltengrenzen für Kopfzeile und bis zu vier Termine.
+        void Row(int y,string day,string stock,string harvest,string wanted,string difference,string last,Color ink){  // ↳ Verwendet dieselben Spaltengrenzen für Kopfzeile und bis zu vier Termine.
             T(day,263,y,60,16,ink);  // ↳ Hält den Abholtag in der ersten Spalte.
             T(stock,327,y,68,16,ink,right:true);  // ↳ Zählt nur nutzbare Stücke aus dem Haus.
             T(harvest,399,y,98,16,ink,right:true);  // ↳ Weist den Anteil aus erwarteter Ernte getrennt aus.
-            T(wanted,501,y,58,16,ink,right:true);  // ↳ Zeigt die geforderte Gesamtmenge bis zum Abholtag.
-            T(balance,563,y,76,16,ink,right:true);  // ↳ Der Saldo enthält nur noch verwendbare Mengen.
-            T(expiring,643,y,95,16,ink,right:true);  // ↳ Zeigt nur die vor diesem Termin neu ablaufenden Stücke.
+            T(wanted,501,y,58,16,ink,right:true);  // ↳ Je nach Ansicht gilt das Soll für alle bisherigen Abende oder einen einzelnen.
+            T(difference,563,y,76,16,ink,right:true);  // ↳ Zeigt den Saldo oder die tatsächliche Lücke des einzelnen Abends.
+            T(last,643,y,95,16,ink,right:true);  // ↳ Nennt den Verfall im Zeitraum oder die voraussichtliche Abholmenge.
         }  // ↳ Ende der Tabellenzeile.
-        Row(464,"Bis Tag","Lager","Ernte*","Soll","Saldo","Verfall",Sub);  // ↳ Der Verfall bezieht sich auf das einzelne Intervall, der Saldo auf alle offenen Termine bis zu diesem Tag.
+        if(DealByEvening)Row(464,"Tag","Lager","Ernte*","Soll","Fehlt","Abholung",Sub);  // ↳ Am Einzeltermin zählt nur der noch nutzbare Rest.
+        else Row(464,"Bis Tag","Lager","Ernte*","Soll","Saldo","Verfall",Sub);  // ↳ Der Verfall bezieht sich auf das einzelne Intervall, der Saldo auf alle offenen Termine bis zu diesem Tag.
         int y=464;  // ↳ Beginnt auch bei späteren Terminen direkt unter der Kopfzeile.
         bool frost=DealRows.Any(w=>w.WarnFrost),mixed=frost&&DealRows.Any(w=>w.WarnWater);  // ↳ Bei verschiedenen Ursachen kennzeichnet jede Zeile ihr eigenes Risiko.
         string Harvest(DealWeek week){  // ↳ Die Klammer nennt eine einzige gemeinsame Risikomenge.
-            if(week.NightRisk==0)return $"{week.Growing}";  // ↳ Ohne zusätzlichen Ausfall entfällt die Kennzeichnung.
+            int growing=DealByEvening?week.Evening.Growing:week.Growing;  // ↳ Bereits verwendete Ernten gehören nur in den Gesamtplan.
+            if(week.NightRisk==0)return $"{growing}";  // ↳ Ohne zusätzlichen Ausfall entfällt die Kennzeichnung.
             string mark=mixed?(week.WarnFrost?"F":"")+(week.WarnWater?"W":""):"";  // ↳ Nur die in dieser Zeile wirksamen Ursachen erhalten ein Kürzel.
-            return $"{week.Growing} (−{week.NightRisk}{mark})";  // ↳ Frost und Wasser können dieselben Stücke betreffen.
+            return $"{growing} (−{week.NightRisk}{mark})";  // ↳ Frost und Wasser können dieselben Stücke betreffen.
         }  // ↳ Ende der Ernteangabe.
         foreach(var week in DealRows)  // ↳ Führt bereits abgerechnete Termine nicht wieder auf.
-            Row(y+=23,$"{week.Day}",$"{week.Stock}",Harvest(week),$"{week.Required}",$"{week.Balance:+0;-0;0}",$"{week.Expiring}",week.Balance<0?Ochre:Milk);  // ↳ Die letzte Zeile endet oberhalb des Erntehinweises.
+            if(DealByEvening){  // ↳ Die einzelne Lieferfähigkeit bleibt unabhängig von früheren Ausfällen erkennbar.
+                var e=week.Evening;  // ↳ Die gleiche Zuordnung wie im Gesamtplan, unmittelbar vor der jeweiligen Entnahme.
+                Row(y+=23,$"{week.Day}",$"{e.Stock}",Harvest(week),$"{e.Required}",$"{e.Missing}",$"{e.ExpectedPickup}",e.Missing>0?Ochre:Milk);  // ↳ Eine Fehlmenge verhindert die gesamte Abholung.
+            }else Row(y+=23,$"{week.Day}",$"{week.Stock}",Harvest(week),$"{week.Required}",$"{week.Balance:+0;-0;0}",$"{week.Expiring}",week.Balance<0?Ochre:Milk);  // ↳ Die letzte Zeile endet oberhalb des Erntehinweises.
         bool exposed=night!=null;  // ↳ Nur gefährdete Termine tragen einen Klammerwert.
         DealHarvestNote=mixed?"* Risiko heute Nacht · F Frost, W Wassermangel.":frost?"* Schätzung · Klammer zeigt Frostrisiko heute Nacht.":  // ↳ Spätere Nächte werden nicht vorausgesagt.
             exposed?"* Schätzung · Klammer zeigt Risiko ohne Wasser heute.":"* Ernte geschätzt · Zeit für Einlagerung bleibt offen.";  // ↳ Ohne heutige Bewässerung fehlt mindestens eine Wachstumsnacht.
         T(DealHarvestNote,263,581,475,16,exposed?Ochre:Sub);  // ↳ Die Ernte bleibt eine Prognose.
-        T("Verfall je Zeitraum vor Abholung ohne weitere Kühlung.",263,601,475,16,Sub);  // ↳ Verspricht weder Ertrag noch verfügbare Arbeitszeit.
+        T(DealByEvening?"Nur volle Mengen. Bei einer Lücke bleibt die Ware.":"Verfall je Zeitraum vor Abholung ohne weitere Kühlung.",263,601,475,16,Sub);  // ↳ Verspricht weder Ertrag noch verfügbare Arbeitszeit.
     }  // ↳ Ende der gemeinsamen Fristenanzeige.
 
     void RequestCard(Offer o){  // ↳ Definiert die Aktion RequestCard

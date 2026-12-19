@@ -6,7 +6,7 @@
 #
 # Aufruf: GODOT=/pfad/zu/Godot_v4.8-stable_mono_linux.x86_64 \
 #         bash native/Tools/einzelnachweis.sh . <Name-Linux.txt> "<eine Zeile: was der Lauf zeigt und was offen ist>"
-#         (sauberer Arbeitsbaum, .NET 11 SDK, Godot 4.8 .NET mit importiertem Projekt native/Tal)
+#         (sauberer Arbeitsbaum, .NET 11 SDK, Godot 4.8 .NET mit importiertem Projekt native/Tal, PowerShell 7)
 #
 # Danach in dieser Reihenfolge:
 #   1. Nur das neue Protokoll committen. Dieser Commit ist "results", der geprüfte Commit ist "code".
@@ -19,6 +19,7 @@ set -euo pipefail  # ↳ Legt die Fehlerbehandlung der Shell fest.
 REPO="$1"; NAME="$2"; NOTE="$3"; cd "$REPO"  # ↳ Setzt REPO auf "$1"; NAME="$2"; NOTE="$3"; cd…
 GODOT="${GODOT:-}"  # ↳ Setzt GODOT auf "${GODOT:-}"
 test -n "$GODOT" && test -x "$GODOT" || { echo "GODOT auf die ausführbare Datei von Godot 4.8 .NET setzen (jetzt: '${GODOT}')"; exit 1; }  # ↳ Ergänzt den aktuellen Ausdruck um test -n "$GODOT" && test -x…
+command -v pwsh >/dev/null || { echo "PowerShell 7 für die Spielproben fehlt"; exit 1; }  # ↳ Vor den langen Prüfläufen auf die benötigte PowerShell hinweisen.
 test -z "$(git status --porcelain)" || { echo "Arbeitsbaum nicht sauber"; exit 1; }  # ↳ Ergänzt den aktuellen Ausdruck um test -z "$(git status --porcelain)"…
 OUT=docs/Weitental2/Tests31  # ↳ Setzt OUT auf docs/Weitental2/Tests31
 case "$NAME" in *-Linux.txt) ;; *) echo "Name muss auf -Linux.txt enden"; exit 1;; esac  # ↳ Ergänzt den aktuellen Ausdruck um case "$NAME" in *-Linux.txt) ;; *)…
@@ -41,6 +42,7 @@ rm -rf native/TalTests/bin native/TalTests/obj native/TalCore/bin native/TalCore
   echo 'dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll'  # ↳ Gibt 'dotnet… aus.
   echo 'dotnet build native/Tal -m:1 -v:q'  # ↳ Gibt 'dotnet build native/Tal -m:1 -v:q' aus.
   echo 'BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check'  # ↳ Gibt 'BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless… aus.
+  echo 'pwsh -NoProfile -File native/TalTests/Test-Weitental.ps1 -Spielprotokoll "$W/spiel.txt"'  # ↳ Die Vorprüfung des vollständigen Spielprotokolls dokumentieren.
   echo 'BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check --tal-hilfeziele'  # ↳ Gibt 'BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless… aus.
   echo "$NOTE"  # ↳ Gibt "$NOTE" aus.
   # Dependency register, pinned versions, target framework and NuGet lock files, about 1 s (docs/Hofgarten/ABHAENGIGKEITEN.md).
@@ -49,6 +51,7 @@ rm -rf native/TalTests/bin native/TalTests/obj native/TalCore/bin native/TalCore
   kern  # ↳ Ergänzt den aktuellen Ausdruck um kern
   build native/Tal -m:1 -v:q  # ↳ Ergänzt den aktuellen Ausdruck um build native/Tal -m:1 -v:q
   spiel --tal-check  # ↳ Ergänzt den aktuellen Ausdruck um spiel --tal-check
+  pwsh -NoProfile -File native/TalTests/Test-Weitental.ps1 -Spielprotokoll "$W/spiel.txt" || fail "Pflichtproben beim Spielbeginn"  # ↳ Vor dem Überschreiben des Protokolls die gemeinsamen Paketmarker prüfen.
   # Third run since PR 10 (Zucht-Linux.txt): all help targets, one OK line, about 15 s.
   spiel --tal-check --tal-hilfeziele  # ↳ Ergänzt den aktuellen Ausdruck um spiel --tal-check --tal-hilfeziele
 } > "$W/$NAME"  # ↳ Ergänzt den aktuellen Ausdruck um } > "$W/$NAME"

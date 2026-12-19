@@ -17,7 +17,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         if(OperatingSystem.IsBrowser()||!Device.Enabled||!Device.Valid()||draftDevice!=Device)return;  // ↳ Verlangt lokale Freigabe und unveränderte Einstellungen.
         StopBenchmark();  // ↳ Entfernt den alten Befund vor einer Wiederholung.
         benchmarkStop=new();  // ↳ Erzeugt ein unabhängiges Abbruchsignal.
-        benchmark=new(Device,probeService??MindService.Shared);  // ↳ Verwendet die gemeinsame Warteschlange ohne Hofdaten.
+        benchmark=new(Device,probeService??MindService.Shared,App.Testing&&probeService!=null?benchmarkClock:null);  // ↳ Verwendet die gemeinsame Warteschlange ohne Hofdaten.
         PollBenchmark();  // ↳ Prüft die Last vor der ersten Anfrage.
     }  // ↳ Ende von StartBenchmark
     void PollBenchmark(){  // ↳ Prüft die Rückgabe ohne auf den Dienst zu warten.

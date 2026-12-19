@@ -62,11 +62,49 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
 
 public partial class WorldView  // ↳ Prüft den echten Tisch im aktuellen Szenenbaum.
 {  // ↳ Der alte Tisch kann noch auf seine Freigabe am Bildende warten.
+    internal Material? SoilMaterial(int id)=>topsoils[id].node.MaterialOverride;  // ↳ Liest das tatsächlich aufgetragene Bodenmaterial.
+    internal Dictionary<int,ulong> RefreshModels(Valley v){  // ↳ Prüft auch bei unveränderter Revision den vollständigen Modellvergleich.
+        Refresh(v);  // ↳ Aktualisiert dieselben Modelle wie die normale Weltansicht.
+        return view.ToDictionary(p=>p.Key,p=>p.Value.model.GetInstanceId());  // ↳ Vergleicht die tatsächlichen Knoten statt der internen Zustandswerte.
+    }  // ↳ Die Prüfung hält keine alten Modelle im Speicher.
     internal MeshInstance3D? VaseAt(int id)=>view[id].model.GetNodeOrNull<MeshInstance3D>("Vase");  // ↳ Liest ausschließlich das Kind des aktiven Modells.
 }  // ↳ Das Prüffenster legt keine eigenen Vasen an.
 
 public partial class Main  // ↳ Verbindet die Weltprüfung mit den sichtbaren Bedienelementen.
 {  // ↳ Die folgenden Schritte laufen im normalen Bildwechsel.
+    void ModelChecks(){  // ↳ Vergleicht geänderte und unveränderte Objekte in zwei echten Höfen.
+        phase="Weltmodelle";  // ↳ Ordnet einen Fehler dem Modellwechsel zu.
+        LoadWorld(Valley.Create(263));Paused=true;V.F.Money=500;  // ↳ Stellt Platz und Budget für zwei Wege und einen Stand bereit.
+        Must(V.Build("path",new(0,0)).Ok,"Erster Weg");  // ↳ Der erste Meter besitzt noch keine Verbindung.
+        int path=V.At(new(0,0))!.Id;  // ↳ Behält die Kennung vor dem Anschluss.
+        var previous=World.RefreshModels(V);  // ↳ Erfasst den Ausgangszustand mit dem einzelnen Wegstück.
+        void Check(string title,params int[] expected){  // ↳ Benutzt keine Kenntnis der verglichenen Felder.
+            var current=World.RefreshModels(V);  // ↳ Erneuert sichtbare Knoten wie nach einer Spielhandlung.
+            var changed=current.Keys.Union(previous.Keys).Where(id=>current.GetValueOrDefault(id)!=previous.GetValueOrDefault(id)).ToHashSet();  // ↳ Zählt auch neue und entfernte Modelle.
+            Must(changed.SetEquals(expected),title+" · ausgetauscht "+string.Join(",",changed));  // ↳ Erlaubt ausschließlich die erwarteten Änderungen.
+            previous=current;  // ↳ Die folgende Probe beginnt mit den gerade sichtbaren Knoten.
+        }  // ↳ Jeder Vergleich berücksichtigt auch die unveränderten Nachbarn.
+        Must(previous.Keys.ToHashSet().SetEquals(V.S.Sites.Where(b=>World.IndividualSquare||b.Owner!=1||b.Kind is not ("path" or "border")).Select(b=>b.Id)),"Filter am Dorfplatz");  // ↳ Gebündelte Wege und Beete bleiben aus der Einzelansicht heraus.
+        Check("Unveränderter Hof");  // ↳ Kein Modell darf ohne Anlass neu aufgebaut werden.
+        Must(V.BuildLine("path",[new(1,0)],pavers:true).Ok,"Pflaster neben Kies");  // ↳ Ergänzt einen Meter mit anderem Belag.
+        int beside=V.At(new(1,0))!.Id;Check("Anschluss",path,beside);  // ↳ Auch die Kante des alten Wegs ändert sich.
+        Must(V.Dismantle(beside).Ok,"Pflaster entfernen");Check("Weg wieder frei",path,beside);  // ↳ Der verbleibende Weg verliert den Anschluss.
+        var stand=new Site(V.F.Next,"stand",new(0,5),0,0){Pivot=new(20,35)};  // ↳ Beginnt mit einer freien Zentimeterposition.
+        Must(V.BuildSite(stand).Ok,"Stand aufstellen");Check("Stand",stand.Id);  // ↳ Kein vorhandenes Modell darf dabei erneuert werden.
+        stand=stand with{Skew=29};Must(V.BuildSite(stand,stand.Id).Ok,"Stand drehen");Check("Drehung",stand.Id);  // ↳ Dreht den Stand innerhalb derselben Zelle.
+        stand=stand with{Pivot=new(21,35)};Must(V.BuildSite(stand,stand.Id).Ok,"Stand versetzen");Check("Ein Zentimeter",stand.Id);  // ↳ Auch kleinste Versatzwerte bleiben sichtbar.
+        LoadWorld(Example());Paused=true;previous=World.RefreshModels(V);  // ↳ Wechselt zum bepflanzten Schaugarten.
+        var crop=V.F.Tiles.First(t=>t.Ready&&V.By(t.Id)!.Kind=="bed");  // ↳ Wählt eine erntereife Pflanze auf einer offenen Fläche.
+        var surface=World.SoilMaterial(crop.Id);crop.Water=false;crop.Soil.Moisture=12;  // ↳ Simuliert trockene Erde ohne Änderung der Wuchsform.
+        Check("Feuchtigkeit ohne Modellwechsel");  // ↳ Das bestehende Beet muss erhalten bleiben.
+        Must(World.SoilMaterial(crop.Id)!=surface&&World.SoilMaterial(crop.Id)==Crops.FieldSkin(12),"Trockene Krume auf demselben Beet");  // ↳ Prüft die sichtbare Oberfläche statt allein den Wasserwert.
+        crop.Age=1;Check("Wachstumswechsel",crop.Id);  // ↳ Der geänderte Wert derselben Pflanzeninstanz muss erkannt werden.
+        crop.Weed=!crop.Weed;Check("Wildkraut",crop.Id);  // ↳ Der Wechsel bleibt unabhängig von der Wachstumsphase.
+        var save=ValleyStore.Encode(V);Check("Schaugarten unverändert");  // ↳ Auch komplexe Modelle bleiben beim nächsten Vergleich erhalten.
+        Must(save.SequenceEqual(ValleyStore.Encode(V)),"Modellvergleich ohne Buchung");  // ↳ Die Prüfung selbst ändert keine wirtschaftlichen Daten.
+        GD.Print("OK MODELLWECHSEL · unveränderte Knoten, Bodenmaterial, Platzfilter, Weganschluss und Abbau, Drehung, Zentimeter, Wachstum und Wildkraut");  // ↳ Belegt den Vergleich der sichtbaren Instanzen.
+    }  // ↳ Die weitere Weltprobe lädt einen frischen Schaugarten.
+
     IEnumerable<int> VaseMenu(int id,string key){  // ↳ Bedient die Tischkarte per Mausklick.
         var before=ValleyStore.Encode(V);  // ↳ Die Vorschau darf keinen Transport auslösen.
         var entries=V.ActionsAt(id,Crop,Density);  // ↳ Ermittelt die aktuell verfügbaren Handlungen.
@@ -177,7 +215,7 @@ public partial class Main  // ↳ Verbindet die Weltprüfung mit den sichtbaren 
         Must(V.StopStaff("tomke").Ok,"Kompost wieder freigeben");yield return 0;  // ↳ Gibt Ziel und Vorrat zusammen frei.
         Must(Ui.DeedReady("Beet düngen")==true&&V.F.Items["compost"]==1,"Abbruch ohne Verbrauch");  // ↳ Die Karte muss ohne erneutes Öffnen reagieren.
         Paused=false;Open("");yield return 0;  // ↳ Übergibt die Steuerung ohne offene Karte.
-        GD.Print("OK KOMPOST · Werkzeug, Rechtsklick und Inspektor · Mischbeet, Sperrgrund, Einzelgabe, Weg und Dauer");  // ↳ Meldet die vollständig geprüften Zugänge.
+        GD.Print("OK KOMPOSTWEGE · Werkzeug, Rechtsklick und Inspektor · Mischbeet, Sperrgrund, Einzelgabe, Weg und Dauer");  // ↳ Meldet die vollständig geprüften Zugänge.
     }  // ↳ Ende der Kompostprobe.
     IEnumerable<int> NursingChecks(){  // ↳ Derselbe Befall wird einmal bei Trockenheit und einmal bei Staunässe behandelt.
         phase="Pflege im Mischbeet";  // ↳ Kennzeichnet die Probe im Fehlerprotokoll.
@@ -247,6 +285,7 @@ public partial class Main  // ↳ Verbindet die Weltprüfung mit den sichtbaren 
         }  // ↳ Ende von Bedingung OS.GetCmdlineUserArgs()…
         foreach(int moment in StainChecks())yield return moment;  // ↳ Prüft die Holzlasur am echten Landhaus vor den weiteren Weltaktionen.
         if(OS.GetCmdlineUserArgs().Contains("--tal-lasur"))yield break;  // ↳ Ermöglicht die einzelne Formatprobe mit der vorhandenen Fensterwahl.
+        ModelChecks();phase="Welt";  // ↳ Prüft die Wiederverwendung vor den Bedienwegen des Schaugartens.
         var desk=Desk;  // ↳ Initialisiert desk mit Desk
         Desk=new();  // ↳ Setzt Desk auf eine neue Instanz mit ()
         LoadWorld(Example());Open("");  // ↳ Ruft LoadWorld mit Example() auf

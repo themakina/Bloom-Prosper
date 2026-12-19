@@ -72,10 +72,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // so neither the rack nor the season is asked. The price is the one agreed on the day of the order.
     public SupplyOffer QuoteReady(IEnumerable<string> keys){  // ↳ Definiert QuoteReady mit Rückgabetyp SupplyOffer
         SupplyOffer Refuse(string why)=>new([],0,0,0,why){InHall=true};  // ↳ Definiert die lokale Funktion Refuse
-        List<ReceiptLine> lines=[];  // ↳ Initialisiert lines mit []
+        List<ReceiptLine> lines=[];List<Preorder> reservations=[];  // ↳ Initialisiert lines mit []
         foreach(string key in (keys??[]).Take(MaxPreorders+1)){  // ↳ Verarbeitet jedes key aus (keys??[]).Take(MaxPreorders+1)
             if(key==null||PreorderOf(key) is not {Ready:true} p||lines.Exists(l=>l.Key==key))return Refuse("Vorbestellung prüfen.");  // ↳ Liefert Refuse("Vorbestellung prüfen."), falls key==null||PreorderOf(key) is not…
-            lines.Add(new(p.Key,p.Units,p.Price));  // ↳ Ergänzt new(p.Key,p.Units,p.Price) in lines
+            reservations.Add(p);lines.Add(new(p.Key,p.Units,p.Price));  // ↳ Ergänzt new(p.Key,p.Units,p.Price) in lines
         }  // ↳ Ende von Schleife über (keys??[]).Take(MaxPreorders…
         if(lines.Count==0)return Refuse("Keine Vorbestellung liegt zur Abholung bereit.");  // ↳ Liefert Refuse("Keine Vorbestellung liegt zur…, falls lines.Count==0
         decimal cost=lines.Sum(l=>l.Price),jarCost=0;  // ↳ Legt cost, jarCost vom Typ decimal an
@@ -95,7 +95,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             reason??="Buchungsgrenze erreicht.";  // ↳ Setzt reason nur dann auf "Buchungsgrenze erreicht.", wenn der Wert fehlt
         if(F.Money<cost)reason??=$"Dir fehlen {Euro.Show(cost-F.Money)}.";  // ↳ Setzt reason nur dann auf $"Dir fehlen {Euro.Show(cost-F…, wenn der Wert fehlt, falls F.Money<cost
         return new([..lines],cost,lines.Sum(l=>RangeGoods[l.Key].Grams*l.Units),  // ↳ Liefert eine neue Instanz mit ([..lines],cost,lines.Sum(l=>RangeGoods[l…
-            lines.Sum(l=>RangeGoods[l.Key].Millilitres*l.Units),reason??""){InHall=true};  // ↳ Übergibt lines.Sum(l=>RangeGoods[l.Key]…
+            lines.Sum(l=>RangeGoods[l.Key].Millilitres*l.Units),reason??""){InHall=true,Reservations=reservations};  // ↳ Übergibt lines.Sum(l=>RangeGoods[l.Key]…
     }  // ↳ Ende von QuoteReady
     public SupplyOffer QuoteReady()=>QuoteReady(Preorders.Where(p=>p.Ready).Select(p=>p.Key));  // ↳ QuoteReady liefert QuoteReady(Preorders.Where(p=>p.Ready)…
     // Paying turns the pre-orders into one paid order at the dispatch counter. From here on the usual pickup applies.

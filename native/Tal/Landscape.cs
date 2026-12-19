@@ -905,7 +905,7 @@ static Vector3 Radial(float angle)=>new(Cos(angle),0,Sin(angle));  // ↳ Radial
     Relief? shown;  // ↳ Legt shown vom Typ Relief? an
     internal readonly GroundContact Contacts=new();  // ↳ Initialisiert Contacts mit eine neue Instanz mit ()
     ShaderMaterial groundFinish=null!;  // ↳ Initialisiert groundFinish mit null!
-    internal void GroundShadows(Dictionary<int,(Node3D model,string state)> view)=>Contacts.Update(view,groundFinish);  // ↳ GroundShadows liefert Contacts.Update(view,groundFinish)
+    internal void GroundShadows<TState>(Dictionary<int,(Node3D model,TState state)> view)=>Contacts.Update(view,groundFinish);  // ↳ Reicht das Modellregister ohne Kopie an die Schattenberechnung weiter.
 
     // Matching edge positions, texture coordinates and triangle winding keep the
     // permanent surroundings joined to the independently replaceable inner mesh.

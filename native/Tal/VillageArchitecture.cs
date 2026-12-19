@@ -88,14 +88,14 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             Box(0,.343f,0,w+.108f,.041f,d+.1f,new("c0baac"),Coat.Mineral);  // ↳ Ruft Box auf
             var coat=brick?Coat.Brick:small?Coat.Siding:Coat.Lime;  // ↳ Initialisiert coat mit je nach brick entweder Coat.Brick oder small?Coat…
             if(small){  // ↳ Führt den Zweig aus, wenn small
-                wall=BoardTone(k,WoodTone.Original);  // ↳ Das bestehende Rot erscheint auch im Farbfeld des Hauses.
+                wall=BoardTone(HouseFinish.Pigment(k,WoodTone.Original));  // ↳ Das bestehende Rot erscheint auch im Farbfeld des Hauses.
                 clay=new("615f55");  // ↳ Setzt clay auf eine neue Instanz mit ("615f55")
                 accent=new("e8dfc9");  // ↳ Setzt accent auf eine neue Instanz mit ("e8dfc9")
             }  // ↳ Ende von Bedingung small
             if(brick)wall=new(new[]{"fff0e4","eaebb8","e1d5cc","ffdbb3","e2e0db"}[k]);  // ↳ Setzt wall auf eine neue Instanz mit (new[]{"fff0e4","eaebb8","e1d5cc","ffdbb3"…, falls brick
             for(int i=0;i<4;i++){  // ↳ Wiederholt den Schritt, solange i<4
                 bool wide=i%2==0,gable=wide==brick,front=i==0;  // ↳ Legt wide, gable, front vom Typ bool an
-                var boards=small&&finish!=null?BoardTone(k,finish.At((HouseSide)i)):wall;  // ↳ Färbt nur die Schalung der gewählten Wand einschließlich des Giebels.
+                var boards=small&&finish!=null?BoardTone(finish.Sample((HouseSide)i,k)):wall;  // ↳ Färbt nur die Schalung der gewählten Wand einschließlich des Giebels.
                 float a=wide?ex:ez;  // ↳ Initialisiert a mit je nach wide entweder ex oder ez
                 Face(wide?0:i==1?ex:-ex,wide?front?ez:-ez:0,i);  // ↳ Ruft Face auf
                 float y=eave+(gable?rise*(1-a/(small?2.2275f:2.734f))-.023f:.35f);  // ↳ Initialisiert y mit eave+(gable?rise*(1-a/(small?2.2275f:2…

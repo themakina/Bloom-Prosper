@@ -39,7 +39,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         return null;  // ↳ Liefert null
     }  // ↳ Ende von Investment
     string CurrentCosts(string key){  // ↳ Definiert CurrentCosts mit Rückgabetyp string
-        if(key=="lasur")return stain is {} wall?$"Hausseite {wall.Side} · {Euro.Show(V.QuoteStain(V.Home.Id,wall.Side,wall.Tone).Price)} für Lasur und Arbeit. Die Vorschau ist kostenlos.":  // ↳ Zeigt den tatsächlichen Betrag der gegenwärtigen Auswahl.
+        if(key=="lasur")return stain is {} wall?$"Hausseite {wall.Side} · {Euro.Show(V.QuoteStain(V.Home.Id,wall.Side,wall.Tone,wall.Rgb).Price)} für Lasur und Arbeit. Die Vorschau ist kostenlos.":  // ↳ Zeigt den tatsächlichen Betrag der gegenwärtigen Auswahl.
             "Je Quadratmeter 0,85 € für die Arbeit. Ein Liter Lasur kostet 4,00 € und reicht für 8 m². Die Menge wird auf Zehntelliter aufgerundet.";  // ↳ Erklärt den Ansatz auch außerhalb der Vorschau.
         if(key==ContextTopic()&&Investment() is {} cost)return V.Spending(cost);  // ↳ Liefert V.Spending(cost), falls key==ContextTopic()&&Investment() is {}…
         if(Spec.Buildable.Contains(key))return $"Direktbau ab {Euro.Show(Spec.All[key].Price)}. "+Spec.All[key].Benefit;  // ↳ Liefert $"Direktbau ab {Euro.Show(Spec.All[key]…, falls Spec.Buildable.Contains(key)
