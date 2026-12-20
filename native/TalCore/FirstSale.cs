@@ -16,6 +16,7 @@ public sealed record StartStep(StartStage Stage,string Tool,string Title,string 
     public string SowCrop {get;init;}="";  // ↳ Nennt die geeignete Kultur unabhängig vom Einkaufsartikel und löst keinen Kauf aus.
 }  // ↳ Ende von StartStep
 
+public readonly record struct BedSigns(bool Ready,bool Cross,bool Dry,bool Soggy);  // ↳ Reife und laufende Kreuzung können am selben Beet zusammentreffen.
 public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
     public bool HasSold=>F.Stats.GetValueOrDefault("revenue")>0||F.Stats.GetValueOrDefault("sold")>0;  // ↳ HasSold liefert F.Stats.GetValueOrDefault("revenue")>0||F…
@@ -23,6 +24,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Ein vorgemerktes Beet braucht keinen zweiten Klick. So lassen sich mehrere Beete nacheinander vormerken.
     bool Planned(Tile t,string tool)=>Player.Jobs.Concat(Helper.Jobs).Any(j=>j.Id==t.Id&&j.Tool==tool);  // ↳ Planned liefert ob es einen Treffer in Player.Jobs.Concat(Helper… gibt
     bool Thirsty(Tile t)=>t.Crop!=""&&!t.Ready&&!Game.Wet(t)&&S.Water.Need(t)>0;  // ↳ Thirsty liefert t.Crop!=""&&!t.Ready&&!Game.Wet(t)&&S…
+    public BedSigns Signs(Tile t){  // ↳ Karte und Inspektor lesen nur die gegenwärtige Kultur und ihre Bodenwerte.
+        if(t.Crop=="")return default;  // ↳ Ein geräumtes Beet übernimmt keine Signale der letzten Kultur.
+        bool wet=Waterlogged(t);  // ↳ Hohe Feuchte allein beweist keine Staunässe.
+        return new(t.Ready,CrossProtected(t),!wet&&Thirsty(t),wet);  // ↳ Dieselbe Mutter wie beim Ernteschutz und derselbe Wasserbedarf wie im Hofrat.
+    }  // ↳ Ende der aktuellen Beetzeichen.
     // Beete, die Angestellte übernommen haben, bietet die Führung nicht noch einmal an.
     bool AwaitingHarvest(Tile t)=>t.Ready&&!Planned(t,"harvest")&&!Planned(t,"save_seed")&&!Planned(t,"uproot")&&AssignedWorker(t.Id)==null;  // ↳ Eine vorgemerkte Arbeit hat Vorrang vor einem neuen Vorschlag.
     bool Pickable(Tile t)=>AwaitingHarvest(t)&&!CrossProtected(t);  // ↳ Empfiehlt nur Frischware ohne Verlust einer Kreuzung.

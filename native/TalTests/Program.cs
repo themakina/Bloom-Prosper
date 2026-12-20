@@ -21,6 +21,10 @@ if(args is ["--preisschutz"]){PriceGuard.Report();HouseFinishTests.Run();Florist
 if(args is ["--logik-kurz"]){LogicAudit.Check();return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik-kurz"]
 if(args is ["--logik",..var logikRest]){LogicAudit.Run(logikRest.Length>0?int.Parse(logikRest[0]):6,logikRest.Length>1?int.Parse(logikRest[1]):600,logikRest.Length>2?uint.Parse(logikRest[2]):1);return;}  // ↳ Führt den Zweig aus, wenn args is ["--logik",..var logikRest]
 if(args.Contains("--habitat")){HabitatTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--habitat")
+if(args is ["--habitat-replay",..var periods]){  // ↳ Nur die ausdrücklich gewählte vertiefte Bewuchsprobe starten.
+    if(periods.Length!=1||!int.TryParse(periods[0],out int replayYears))throw new ArgumentException("--habitat-replay 1…120");  // ↳ Eine fehlende Jahreszahl darf keinen Standardlauf auslösen.
+    HabitatTests.ReplayYears(replayYears);return;  // ↳ Anzahl und Grenzen im Versuch selbst prüfen.
+}  // ↳ Der bestehende Bewuchslauf behält seinen eigenen Schalter.
 if(args is ["--habitat-years",var horizon]){HabitatTests.Years(int.Parse(horizon));return;}  // ↳ Führt den Zweig aus, wenn args is ["--habitat-years",var horizon]
 if(args is ["--save-bench"]){SaveTrial.Run();return;}  // ↳ Führt den Zweig aus, wenn args is ["--save-bench"]
 if(args is ["--integrity"]){IntegrityTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args is ["--integrity"]

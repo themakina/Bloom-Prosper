@@ -236,7 +236,14 @@ public partial class Main  // ↳ Verbindet die Weltprüfung mit den sichtbaren 
             var plant=V.History(tile)!;var other=V.History(V.F.Find(right.Id)!)!;  // ↳ Beobachtet beide Hälften getrennt.
             var money=V.F.Money;var water=V.S.Water.Total;double start=Clock,metres=V.Player.Metres;  // ↳ Die Pflege darf weder Wasser noch Geld verbrauchen.
             World.Follow=false;World.Focus(WorldView.Locate(left),16);World.Pitch=.9f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Macht den linken Pflanzplatz per Mausklick erreichbar.
-            var entries=V.ActionsAt(left.Id,Crop,Density);var action=entries.Single(a=>a.Key=="nurse");  // ↳ Liest die verbindliche Prognose aus der Auftragsprüfung.
+            if(mode=="Pinzette"){  // ↳ Nutzt die beiden echten Messzustände desselben bepflanzten Teilbeets.
+                var snapshot=ValleyStore.Encode(V);Ui.DrawnBedSigns=new();  // ↳ Der Hof ruht bereits, damit auch die Spielzeit vergleichbar bleibt.
+                Hit("Karte");yield return 0;Hit("Wasser");yield return 0;  // ↳ Schaltet die Bodenfeuchte wie im normalen Hofbild ein.
+                Must(Overlay=="water"&&Ui.DrawnBedSigns.TryGetValue(left.Id,out var shown)&&shown==new BedSigns(false,false,moisture==15,moisture==96),"Feuchtezeichen am Teilbeet · "+moisture);  // ↳ Kein Gießhinweis bei Staunässe.
+                Hit("Karte");yield return 0;Hit("Wasser");yield return 0;  // ↳ Schaltet dieselbe Anzeige wieder aus.
+                Must(Overlay==""&&Ui.DrawnBedSigns.Count==0&&snapshot.SequenceEqual(ValleyStore.Encode(V)),"Feuchtekarte ohne Eingriff");Ui.DrawnBedSigns=null;  // ↳ Kein Wasserverbrauch, keine Reservierung und kein Zurückbleiben eines Zeichens.
+            }  // ↳ Ende der Kartenprobe am betroffenen Bereich.
+            var entries=V.ActionsAt(left.Id,Crop,Density);var action=entries.Single(a=>a.Key=="nurse");  // ↳ Prüft anschließend unverändert die Pflegeprognose.
             Must(action.Ready&&action.Effect.Contains("#"+left.Id)&&action.Effect.Contains("Nachbarn")&&action.Effect.Contains("70 → 7")&&action.Effect.Contains(moisture==15?"Trockenheit":"Staunässe, nicht gießen"),"Befund und Reichweite · "+action.Effect);  // ↳ Gleiche Schädlinge dürfen die unterschiedliche Wasserversorgung nicht verdecken.
             var healthy=V.ActionsAt(right.Id).Single(a=>a.Key=="nurse");  // ↳ Die gesunde Nachbarkultur bietet den Handgriff mit Begründung an.
             Must(!healthy.Ready&&healthy.Reason.Contains("Keine Belastung")&&V.Perform(right.Id,"nurse").Message==healthy.Reason&&!V.Busy,"Gesunde Nachbarn bleiben gesperrt");  // ↳ Die Ablehnung darf weder Zeit noch einen Auftrag kosten.
@@ -268,6 +275,7 @@ public partial class Main  // ↳ Verbindet die Weltprüfung mit den sichtbaren 
         Must(Ui.DeedReady("Naturarbeit nurse")==false&&Ui.TipFor("Naturarbeit nurse")==reason&&!V.Perform(left.Id,"nurse").Ok&&!V.Player.Jobs.Any(),"Personalbelegung im Pflanzenverlauf");  // ↳ Kein Bedienweg umgeht die Zuständigkeit.
         Paused=false;Open("");yield return 0;  // ↳ Schließt das Fenster für den folgenden Hof.
         GD.Print("OK MISCHPFLEGE · Pinzette, Rechtsklick und Inspektor · Trockenheit, Staunässe, Nachbarn, Personal und Laufzeit");  // ↳ Bestätigt die sechs Durchläufe und die Sperrprobe.
+        GD.Print("OK FEUCHTEZEICHEN · Bodenfeuchte auf der Karte · Trockenheit bei 15 % und Staunässe bei 96 % am geteilten Beet · ein und aus ohne Buchung");  // ↳ Dokumentiert beide Messwerte dieses Testhofs.
     }  // ↳ Ende der Pflanzenpflegeprobe.
     // Direct work on world objects with real pointer input: menu rows from the catalogue,
     // locked rows with their reason, markers, people and the break on the terrace.

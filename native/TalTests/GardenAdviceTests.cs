@@ -231,10 +231,12 @@ static class GardenAdviceTests  // ↳ Definiert die Klasse GardenAdviceTests
         var ask=new Intention("botany.bed",0,bed.Id);  // ↳ Prüft zusätzlich die erlaubten Angebote für den lokalen Rat
         bed.Soil.SetMoisture(15);  // ↳ Setzt einen trockenen Messwert am selben Standort
         var dry=Read();  // ↳ Merkt sich die alte Vorschau für den späteren Zustandswechsel
+        Check(v.Signs(bed)==new BedSigns(false,false,true,false),"Wasserbedarf bei 15 Prozent Feuchte");  // ↳ Der Tropfen folgt dem Bodenwert.
         Check(dry.CanPour&&dry.Cause.Contains("zu wenig Wasser")&&v.PlantCases().Single().Tool=="water"&&  // ↳ Nur die trockene Pflanze braucht eine Gabe
             v.Brain.Prepare(ask)!.State.Options.Any(x=>x.Id=="water"),"Trockenheit in beiden Beratungen");  // ↳ Auch die Auswahl enthält Wasser
         bed.Soil.SetMoisture(96);  // ↳ Simuliert ein gesättigtes Beet ohne vorherige Tagesmessung der neuen Kultur
         Check(v.Waterlogged(bed)&&!v.InspectPlant(bed).Causes.HasFlag(Injury.WetRoots),"Staunässe vor dem ersten Tagesbefund");  // ↳ Trennt die aktuelle Witterung vom historischen Wurzelbefund
+        Check(v.Signs(bed)==new BedSigns(false,false,false,true),"Wasserstau bei 96 Prozent und bestätigter Nässe");  // ↳ Dasselbe Blattbild zeigt jetzt Wellen.
         var before=ValleyStore.Encode(v);  // ↳ Sichert die Werte vor der reinen Auskunft
         var wet=Read();  // ↳ Dieselbe Frage braucht jetzt eine andere Antwort
         Check(!wet.CanPour&&wet.Cause.Contains("Staunässe")&&wet.Next.Contains("Nicht gießen")&&!v.ConfirmPour(dry).Ok,"Staunässe statt Gießen · "+wet.Cause);  // ↳ Verwirft auch den überholten Gießvorschlag
@@ -267,6 +269,7 @@ static class GardenAdviceTests  // ↳ Definiert die Klasse GardenAdviceTests
             !v.PlantCases().Any(c=>c.Causes.HasFlag(Injury.WetRoots)),"Keine Staunässe unter der Schwelle");  // ↳ Lässt andere belegte Befunde zu
         bed.Soil.SetMoisture(93);  // ↳ Erreicht genau die Schwelle für die Staunässeprüfung
         Check(Read().Cause.Contains("Staunässe")&&v.SetWetRule(0).Ok&&!Read().Cause.Contains("Staunässe"),"Nässe nur mit passender Regel");  // ↳ Hohe Feuchte allein belegt bei der jungen Kultur noch keinen Wurzelschaden
+        Check(v.Signs(bed)==default(BedSigns),"Feuchter Boden allein ist kein Beleg für Wasserstau");  // ↳ Die abgeschaltete Regel wirkt auch auf die Zeichen.
         Console.WriteLine("OK BLATTBEFUND · gleiches Blattbild, Trockenheit, Staunässe, fehlender Verlauf, unbekannter Stress, Sprechstunde und Laden");  // ↳ Kennzeichnet die abgeschlossene Probe
     }  // ↳ Ende des Blattvergleichs
 

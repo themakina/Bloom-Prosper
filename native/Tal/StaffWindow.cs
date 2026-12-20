@@ -22,8 +22,26 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     (Valley? farm,int revision,int day,int minute,int page,int crew,int mine) taskStamp;  // ↳ Legt taskStamp vom Typ (Valley? farm,int revision,int day,int… an
     readonly List<(StaffTask Task,StaffQuote[] Quotes)> taskRows=[];  // ↳ Initialisiert taskRows mit []
 
-    void ResetStaff(){dismissing=false;rosterFor="";taskStamp=default;taskRows.Clear();teamPart=0;}  // ↳ Definiert die Aktion ResetStaff
+    sealed record ShiftChoice(int Since,int Start,int Minutes);  // ↳ Merkt die bestätigten Reglerwerte nur im laufenden Hof.
+    readonly System.Runtime.CompilerServices.ConditionalWeakTable<Worker,ShiftChoice> shiftChoices=new();  // ↳ Neue und geladene Höfe besitzen eigene Personen, alte werden nicht festgehalten.
+    Worker? shiftPerson;  // ↳ Behält noch nicht bestätigte Eingaben bis zum Wechsel der Person oder des Fensters.
+    void SelectShift(Worker worker){  // ↳ Setzt die Regler nur beim Wechsel und niemals bei jedem Bild zurück.
+        if(shiftPerson==worker)return;  // ↳ Die laufende Bearbeitung bleibt erhalten.
+        shiftPerson=worker;shiftStart=480;shiftLength=240;  // ↳ Der erste Vorschlag beginnt um acht Uhr und dauert vier Stunden.
+        if(!shiftChoices.TryGetValue(worker,out var choice)||choice.Since!=worker.Since)return;  // ↳ Eine Wiedereinstellung übernimmt keine früheren Vorschläge.
+        shiftStart=choice.Start;shiftLength=choice.Minutes;  // ↳ Eine Vormerkung entsteht erst über die Schaltfläche.
+    }  // ↳ Ende der Vorauswahl.
+    void ConfirmShift(Worker worker,int day){  // ↳ Heute und morgen nutzen dieselben Prüfungen und Preise wie bisher.
+        if(!App.Act(V.BookShift(worker.Key,day,shiftStart,shiftLength),true))return;  // ↳ Eine Ablehnung ersetzt keine bestätigte Wahl.
+        shiftChoices.Remove(worker);  // ↳ Pro Person genügt ein Paar aus Beginn und Dauer.
+        shiftChoices.Add(worker,new(worker.Since,shiftStart,shiftLength));  // ↳ Merkt den gewählten Beginn, nicht die aktuelle Minute bei spätem Dienstantritt.
+    }  // ↳ Ende der ausdrücklich bestätigten Buchung.
+    void ResetStaff(){shiftPerson=null;dismissing=false;rosterFor="";taskStamp=default;taskRows.Clear();teamPart=0;}  // ↳ Definiert die Aktion ResetStaff
+    WeakReference<Valley>? staffFarm;  // ↳ Die Auswahl des letzten Hofs darf nicht auf die neue Bewerberliste übergehen.
     internal void OpenStaff(int tab=-1,string person=""){  // ↳ Definiert die Aktion OpenStaff
+        if(staffFarm==null||!staffFarm.TryGetTarget(out var lastFarm)||lastFarm!=V){  // ↳ Erkennt auch einen neu geladenen Hof mit demselben Startwert.
+            staffFarm=new(V);hireKey=staffKey="";applicantPage=0;  // ↳ Öffnet die erste passende Bewerbung und respektiert danach ein ausdrücklich gewähltes Teammitglied.
+        }  // ↳ Innerhalb desselben Hofs bleibt die aktuelle Person gewählt.
         App.Open("staff");  // ↳ Ruft App.Open mit "staff" auf
         staffTab=tab>=0?tab:V.Crew.Any()?0:2;  // ↳ Setzt staffTab auf je nach tab>=0 entweder tab oder V.Crew.Any()?0:2
         if(person!="")staffKey=person;  // ↳ Setzt staffKey auf person, falls person!=""
@@ -179,6 +197,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var w=crew.First(x=>x.Key==staffKey);  // ↳ Initialisiert w mit crew.First(x=>x.Key==staffKey)
         var card=w.Card;  // ↳ Initialisiert card mit w.Card
         string key=w.Key;  // ↳ Initialisiert key mit w.Key
+        SelectShift(w);  // ↳ Trennt persönliche Schichtwünsche beim Wechsel im Team.
         bool temp=w.Kind==Contract.Aushilfe;  // ↳ Initialisiert temp mit w.Kind==Contract.Aushilfe
         // Who it is and how things stand.
         T(w.Name,546,244,330,27,Ink,false,true);  // ↳ Ruft T auf
@@ -262,9 +281,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 T("Lohn der Schicht",1290,346,155,14,Fade,false,false,true);  // ↳ Zeichnet den Text „Lohn der Schicht“
                 int begin=Math.Max(shiftStart,(int)Math.Ceiling(F.Minutes));  // ↳ Initialisiert begin mit den größeren Wert aus (shiftStart,(int)Math.Ceiling(F.Minutes))
                 string today=V.BookingBlock(key,F.Day,shiftStart,shiftLength),tomorrow=V.BookingBlock(key,F.Day+1,shiftStart,shiftLength);  // ↳ Legt today, tomorrow vom Typ string an
-                Button(1000,376,218,42,$"Heute   ·   {Valley.Clock(begin)}–{Valley.Clock(begin+shiftLength)}",()=>App.Act(V.BookShift(key,F.Day,shiftStart,shiftLength),true),  // ↳ Bietet „Schicht heute buchen“ als Aktion an
+                Button(1000,376,218,42,$"Heute   ·   {Valley.Clock(begin)}–{Valley.Clock(begin+shiftLength)}",()=>ConfirmShift(w,F.Day),  // ↳ Bietet „Schicht heute buchen“ als Aktion an
                     blocked:today==""?null:today,primary:w.Wish<=0,size:15,control:"Schicht heute buchen",advice:"Der Lohn wird erst beim Schichtbeginn gebucht.");  // ↳ Übergibt today==""?null:today
-                Button(1227,376,218,42,$"Morgen   ·   {Valley.Clock(shiftStart)}–{Valley.Clock(shiftStart+shiftLength)}",()=>App.Act(V.BookShift(key,F.Day+1,shiftStart,shiftLength),true),  // ↳ Bietet „Schicht morgen buchen“ als Aktion an
+                Button(1227,376,218,42,$"Morgen   ·   {Valley.Clock(shiftStart)}–{Valley.Clock(shiftStart+shiftLength)}",()=>ConfirmShift(w,F.Day+1),  // ↳ Bietet „Schicht morgen buchen“ als Aktion an
                     blocked:tomorrow==""?null:tomorrow,size:15,control:"Schicht morgen buchen",advice:"Der Lohn wird erst beim Schichtbeginn gebucht.");  // ↳ Übergibt tomorrow==""?null:tomorrow
             }  // ↳ Ende von Alternativzweig
         }else{  // ↳ Ende von Bedingung temp

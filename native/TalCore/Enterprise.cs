@@ -470,6 +470,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     partial void LabourDone(int site,decimal amount)=>LabourAt(site,amount);  // ↳ LabourDone liefert LabourAt(site,amount)
 
     // Every finished task passes through here. Costs follow what the task really used and produced.
+    public (int Fresh,int Seed,int Sale) WorkReceipts{get;private set;}  // ↳ Nur für die laufende Ansicht zählen, beim Laden ohne alte Bestätigungen beginnen.
     Result CostedStep(Agent actor,TaskOrder j){  // ↳ Definiert CostedStep mit Rückgabetyp Result
         var book=Books;  // ↳ Initialisiert book mit Books
         heldCost.Clear();  // ↳ Leert heldCost
@@ -570,6 +571,13 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             case "sell" or "handout":FlushSales();break;  // ↳ Ergänzt die Deklaration von Fallunterscheidung für j.Tool
         }  // ↳ Ende von Fallunterscheidung für j.Tool
         ReleaseHeld();  // ↳ Ruft ReleaseHeld auf
+        if(result.Ok){  // ↳ Erst der abgeschlossene Handgriff zählt, auch bei Aushilfe und Dorfrunde.
+            var receipts=WorkReceipts;  // ↳ Mehrere Abschlüsse im selben Zeitschritt bleiben unterscheidbar.
+            if(j.Tool=="harvest"&&fresh.Length>0)receipts.Fresh++;  // ↳ Die frische Charge ist tatsächlich angelegt.
+            else if(j.Tool=="save_seed")receipts.Seed++;  // ↳ Die Saat ist in der Saatgutbank gebucht.
+            else if(j.Tool is "sell" or "handout")receipts.Sale++;  // ↳ Die Übergabe ist bezahlt, Abholung und Rückweg bleiben stumm.
+            WorkReceipts=receipts;  // ↳ Die Zähler gehören weder zur Kasse noch zum Spielstand.
+        }  // ↳ Ende der Ausführungsbestätigung.
         return result;  // ↳ Liefert result
     }  // ↳ Ende von CostedStep
     List<(int Origin,int Units,int Of)> Withdrawn(Dictionary<int,int>? before){  // ↳ Definiert Withdrawn mit Rückgabetyp List<(int Origin,int Units,int Of)>

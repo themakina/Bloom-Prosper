@@ -38,7 +38,127 @@ public partial class Main  // ↳ Definiert die Klasse Main
         GD.Print("OK MORGENRUNDE 3D · Arbeitsplan, F1, Eingabefehler, 1,5 l Rücklage, Profil, Auswahl und Restarbeit");  // ↳ Gibt "OK MORGENRUNDE 3D · Arbeitsplan… aus
         foreach(var frame in DrySelectionChecks())yield return frame;  // ↳ Prüft die knappe Teilmenge auch über den Weg aus der Beetgruppe.
         foreach(var frame in CarePointChecks())yield return frame;  // ↳ Prüft die freie Auswahl ohne gespeicherte Zone.
+        foreach(var frame in CareComparisonChecks())yield return frame;  // ↳ Vergleicht denselben Pflegebedarf auf drei echten Bedienwegen.
     }  // ↳ Ende von MorningChecks
+
+    IEnumerable<int> NextShiftChecks(){  // ↳ Setzt den unveränderten Vergleich vor dessen Ladeprobe in einem eigenen Zweig fort.
+        phase="Pflegevergleich · Folgeschichten";  // ↳ Trennt die Planung von der ersten Einstellung und der Pflege.
+        V.Advance((721-V.F.Minutes)/Valley.ClockRate);  // ↳ Wartet im Test bis eine Minute nach der längeren Schicht.
+        Must(V.F.Day==1&&V.StaffTotals.Tasks==6&&V.S.Water.Total==19&&V.Crew.All(w=>!w.OnDuty&&w.Auto&&w.Booked==null),"Erster Dienst vollständig beendet");  // ↳ Der Folgetag ist noch nicht beauftragt.
+        int clicks=0,speed=Speed;bool paused=Paused;double minute=V.F.Minutes;decimal cash=V.F.Money;  // ↳ Die Bedienung verändert weder Uhr noch Geld.
+        IEnumerable<int> Press(string label){  // ↳ Zählt nur sichtbare und bedienbare Schaltflächen.
+            phase="Folgeschicht · "+label;Must(Ui.HasAction(label),"Bedienfläche fehlt");  // ↳ Bei einer Sperre bleibt deren Ursache sichtbar.
+            foreach(var frame in BrushClick(label))yield return frame;  // ↳ Mausdruck und Loslassen ergeben eine Geste.
+            clicks++;  // ↳ Auch Öffnen, Personenwechsel und Schließen kosten je eine Geste.
+        }  // ↳ Ende der Eingabe.
+        foreach(string label in new[]{"Mehr","Personal"})foreach(var frame in Press(label))yield return frame;  // ↳ Keinen direkten Fenstersprung in den Vergleich aufnehmen.
+        Must(Ui.StaffView.Person=="enno"&&!Ui.HasAction("Dauer früher")&&V.Crew.All(w=>w.Booked==null),"Zwei Stunden ausgewählt, nichts gebucht");  // ↳ Die zuletzt gewählte Person bleibt im selben Hof ausgewählt.
+        foreach(string label in new[]{"Schicht morgen buchen","Person tomke"})foreach(var frame in Press(label))yield return frame;  // ↳ Bestätigt nur die erste Folgeschicht.
+        Must(V.Employee("enno")?.Booked is {Day:2,Start:480,Minutes:120}&&V.Employee("tomke")?.Booked==null,"Erste Vormerkung bleibt getrennt");  // ↳ Die zweite Person erhält keine stille Buchung.
+        if(!Ui.HasAction("Dauer früher"))for(int i=0;i<4;i++)foreach(var frame in Press("Dauer später"))yield return frame;  // ↳ Zählt auch alle nötigen Korrekturen von zwei auf vier Stunden.
+        foreach(string label in new[]{"Schicht morgen buchen","×"})foreach(var frame in Press(label))yield return frame;  // ↳ Bestätigt die zweite Schicht und schließt das Fenster.
+        Must(clicks==6&&Panel==""&&V.F.Day==1&&V.F.Minutes==minute&&Speed==speed&&Paused==paused,"Vollständige Organisation ohne Zeitwechsel");  // ↳ Prüft die Zahl der tatsächlich benötigten Eingaben.
+        bool Planned()=>V.Employee("tomke") is {Auto:true,Booked:{Day:2,Start:480,Minutes:240}}&&V.Employee("enno") is {Auto:true,Booked:{Day:2,Start:480,Minutes:120}};  // ↳ Hält Beginn und beide Dauern exakt fest.
+        Must(Planned()&&V.Payroll.Count==2&&V.F.Money==cash&&cash==77.68m,"Morgen vorgemerkt, heute kein weiterer Lohn");  // ↳ Die zwei ersten Löhne bleiben unverändert.
+        byte[] booked=ValleyStore.Encode(V);  // ↳ Sichert nur die beiden ausdrücklich bestätigten Folgeschichten.
+        Ui.OpenStaff(0,"enno");yield return 0;  // ↳ Prüft außerhalb der Messung auch einen abweichenden Wunschbeginn.
+        foreach(string label in new[]{"Buchung absagen","Beginn später","Schicht morgen buchen","×"})foreach(var frame in BrushClick(label))yield return frame;  // ↳ Eine geänderte Wahl muss ausdrücklich bestätigt werden.
+        Must(V.Employee("enno")?.Booked is {Day:2,Start:510,Minutes:120},"Geänderter Beginn ohne Übernahme fremder Dauer");  // ↳ Nur diese Person erhält die Änderung.
+        Ui.OpenStaff(0,"enno");yield return 0;  // ↳ Öffnet denselben Hof ohne Wechsel der gespeicherten Welt.
+        foreach(string label in new[]{"Buchung absagen","Schicht morgen buchen","×"})foreach(var frame in BrushClick(label))yield return frame;  // ↳ Nimmt die bestehende Auswahl nochmals ausdrücklich an.
+        Must(V.Employee("enno")?.Booked is {Start:510,Minutes:120}&&V.F.Money==cash,"Persönliche Uhrzeit und Dauer wieder angeboten");  // ↳ Keine Abbuchung bei Absage oder Wiederholung.
+        LoadWorld(ValleyStore.Decode(booked));yield return 0;  // ↳ Kein Übertrag der späteren Auswahl in eine frühere Speicherung.
+        Must(Planned(),"Nur die gespeicherte Buchung gilt");Ui.OpenStaff(0,"enno");yield return 0;  // ↳ Erst nach Absage erscheint die freie Auswahl.
+        foreach(string label in new[]{"Buchung absagen","Schicht morgen buchen","×"})foreach(var frame in BrushClick(label))yield return frame;  // ↳ Wählt die Ausgangswerte im geladenen Hof.
+        Must(V.Employee("enno")?.Booked is {Start:480,Minutes:240}&&V.F.Money==cash,"Nach Laden wieder vier Stunden ab acht Uhr");  // ↳ Der Speicher kennt keine versteckte Vorbelegung.
+        Ui.OpenStaff(0,"enno");yield return 0;  // ↳ Ändert den Regler vor dem echten Hofwechsel.
+        foreach(string label in new[]{"Buchung absagen","Dauer früher","Schicht morgen buchen","×"})foreach(var frame in BrushClick(label))yield return frame;  // ↳ Merkt im Ausgangshof dreieinhalb Stunden.
+        Must(V.Employee("enno")?.Booked is {Minutes:210},"Abweichende Dauer vor dem Hofwechsel");  // ↳ Verhindert eine triviale Gegenprobe mit unveränderten Werten.
+        LoadWorld(Valley.Create(264));yield return 0;  // ↳ Dieselbe Bewerbung in einem anderen Hof.
+        Must(V.Engage("enno",Contract.Aushilfe).Ok,"Neue Aushilfe auf anderem Hof");Ui.OpenStaff(0,"enno");yield return 0;  // ↳ Weder Dauer noch Buchung dürfen mitwandern.
+        Must(V.Employee("enno")?.Booked==null,"Fremder Hof ohne Vormerkung");  // ↳ Die neue Person ist lediglich eingestellt.
+        foreach(string label in new[]{"Schicht morgen buchen","×"})foreach(var frame in BrushClick(label))yield return frame;  // ↳ Bestätigt die angezeigte Standardwahl.
+        Must(V.Employee("enno")?.Booked is {Start:480,Minutes:240}&&V.Payroll.Count==0,"Anderer Hof startet mit Standardwerten");  // ↳ Prüft den sicheren Rückfall ohne Vorauszahlung.
+        LoadWorld(ValleyStore.Decode(booked));yield return 0;  // ↳ Geprüfte Buchungen überstehen den Wechsel der Weltinstanz.
+        Must(Planned()&&V.Finish().Ok&&V.F.Day==2&&V.F.Minutes<=480&&Planned(),"Beide Schichten am nächsten Morgen vorgemerkt");  // ↳ Erst die Probe selbst beendet den Tag.
+        decimal dawn=V.F.Money;V.Advance((480-V.F.Minutes)/Valley.ClockRate);  // ↳ Trennt andere Tageskosten von der Lohnzahlung.
+        Must(V.WagesToday==0&&V.Payroll.Count==2&&V.F.Money==dawn,"Keine Vorauszahlung am zweiten Morgen");  // ↳ Noch hat die nächste Schicht nicht begonnen.
+        V.Advance(.05/Valley.ClockRate);  // ↳ Der erste Zeitschritt ab acht Uhr startet beide Einsätze.
+        Must(V.StaffTotals.Shifts==4&&V.Crew.All(w=>w.OnDuty&&w.Booked==null)&&V.Payroll.Count==4&&V.WagesToday==22.32m&&V.F.Money==dawn-22.32m,"Am zweiten Tag genau zwei neue Löhne");  // ↳ Prüft die Folgekosten ohne neue Einstellungen.
+        GD.Print($"OK FOLGESCHICHT 3D · {clicks} Organisationsgesten am Vortag · 2 Bestätigungen · 0 weitere Gesten zum Dienstbeginn · 4 und 2 Stunden ab 08 Uhr · 22,32 €");  // ↳ Vergleicht die Planung, keine zweite identische Pflegerunde.
+    }  // ↳ Ende der Folgeprobe.
+    IEnumerable<int> CareComparisonChecks(){  // ↳ Zählt vollständige simulierte Gesten, keine menschliche Bedienzeit.
+        phase="Pflegevergleich";  // ↳ Trennt den gemeinsamen Versuchsaufbau von der vorigen Punktpflege.
+        LoadWorld(Valley.Create(263));V.F.Seeds["radish"]=6;  // ↳ Legt einen eigenen Testhof mit Platz für beide Schichtlöhne an.
+        Must(V.Area("hoe",new(0,0),new(4,2)).Ok,"Sechs Beete");Drain();  // ↳ Drei nebeneinander und zwei Reihen.
+        Must(V.Area("sow",new(0,0),new(4,2),"radish").Ok,"Sechs Radieschenbeete");Drain();  // ↳ Erst alle Kulturen anlegen.
+        int[] ids=V.F.Tiles.Select(t=>t.Id).Order().ToArray(),moisture=[15,15,5,0,0,45];  // ↳ Die letzte Fläche braucht nur Jäten.
+        V.F.Money=100;Must(ids.Length==6&&V.F.Day==1&&V.F.Minutes<480&&V.SaveMorningSettings(new(Keep:52)).Ok,"Pflegeprofil vor acht Uhr");  // ↳ Bei 72 Litern bleiben 20 frei.
+        for(int i=0;i<ids.Length;i++){  // ↳ Dieselben fünf Mindestgaben und eine getrennte Pflegeaufgabe für alle Wege.
+            var t=V.F.Find(ids[i])!;t.Soil.SetMoisture(moisture[i]);t.Weed=i==5;  // ↳ Richtet den gemeinsamen Ausgangszustand genau einmal ein.
+        }  // ↳ Ende der Versuchsvorbereitung.
+        var start=ValleyStore.Encode(V);  // ↳ Drei unabhängige Kopien, ohne fremde Speicherplätze zu verwenden.
+        List<string> rows=[];  // ↳ Nur vollständig geprüfte Durchläufe zusammen ausgeben.
+        int gestures=0;  // ↳ Ein Klick besteht aus Drücken und Loslassen.
+        IEnumerable<int> Press(string label){  // ↳ Keine direkte Ausführung der hinterlegten Aktion.
+            phase="Pflegevergleich · "+label;Must(Ui.HasAction(label),"Bedienfläche fehlt");  // ↳ Nur erreichbare Schaltflächen wählen.
+            foreach(var frame in BrushClick(label))yield return frame;  // ↳ Den gesamten Eingabeweg des Ansichtsfensters benutzen.
+            gestures++;  // ↳ Zwischenbilder zählen nicht als weitere Eingriffe.
+        }  // ↳ Ende der gezählten Schaltfläche.
+        foreach(string path in new[]{"Einzelpflege","Morgenrunde","Team"}){  // ↳ Die Sammelaktion bleibt als eigener Vergleich sichtbar.
+            bool team=path=="Team";gestures=0;  // ↳ Zählt die Schichtorganisation zunächst getrennt.
+            LoadWorld(ValleyStore.Decode(start));  // ↳ Auch die erste Variante beginnt nach dem Laden.
+            World.Focus(new(3,0,2),20);World.Pitch=1.1f;World.Yaw=0;World.Camera(V,0,true);yield return 0;  // ↳ Alle sechs Beetanker sind im Blick.
+            if(team){  // ↳ Die erste Organisation umfasst Einstellung, Schichtwahl und Schließen des Fensters.
+                foreach(string label in new[]{"Mehr","Personal","Einstellen Aushilfe auf Abruf","Schicht heute buchen","Personal Bewerbungen","Bewerbung enno","Einstellen Aushilfe auf Abruf",  // ↳ Die erste Bewerbung ist bereits ausgewählt.
+                    "Dauer früher","Dauer früher","Dauer früher","Dauer früher","Schicht heute buchen","×"})  // ↳ Die zweite Kraft erhält zwei statt vier Stunden.
+                    foreach(var frame in Press(label))yield return frame;  // ↳ Auch die vier halbstündigen Änderungen einzeln zählen.
+                Must(Panel==""&&V.Employee("tomke") is {Auto:true,Booked:{Start:480,Minutes:240}}&&V.Employee("enno") is {Auto:true,Booked:{Start:480,Minutes:120}},"Zwei selbstständige Kräfte ab acht Uhr");  // ↳ Keine nachträgliche Umstellung im Kern.
+            }  // ↳ Ende der Schichtorganisation.
+            int setup=gestures;gestures=0;  // ↳ Die Vorbereitung wird im Gesamtaufwand mitgeführt.
+            V.Advance((480-V.F.Minutes)/Valley.ClockRate);  // ↳ Am Beginn der ersten Schicht noch vor deren erstem Arbeitsschritt vergleichen.
+            var plan=V.PlanMorning(V.MorningSettings);  // ↳ Prüft die gleiche Aufgabe unabhängig vom späteren Bedienweg.
+            Must(Math.Abs(V.F.Minutes-480)<.00001&&V.F.Money==100&&V.Payroll.Count==0&&V.S.Water.Total==0&&V.S.Water.Can+V.S.Water.Well==72,"Gleicher Beginn ohne Vorabbuchung");  // ↳ Erst nach Erreichen des Schichtbeginns darf Lohn fließen.
+            Must(plan.Water==19&&plan.Beds.Count(b=>b.Litres>0)==5&&plan.Beds.Single(b=>b.Id==ids[5]).Weed,"Fünf Wasserziele und ein Jätauftrag");  // ↳ Die Vorschau muss denselben Bedarf treffen.
+            if(path=="Einzelpflege"){  // ↳ Bewusst die Einzelklicks und keine Flächengeste verwenden.
+                foreach(string label in new[]{"Gießen","Exakt bis Bedarf"})foreach(var frame in Press(label))yield return frame;  // ↳ Die gerundete Handgabe würde mehr Wasser benötigen.
+                for(int i=0;i<ids.Length;i++){  // ↳ Fünfmal gießen und nur am sechsten Standort jäten.
+                    if(i==5)foreach(var frame in Press("Jäten"))yield return frame;  // ↳ Der Werkzeugwechsel zählt ebenfalls.
+                    var c=V.By(ids[i])!.At;var point=BrushPoint(c.X,c.Z);  // ↳ Die projizierte Weltposition muss frei von Bedienelementen sein.
+                    BrushEvent(point,true);yield return 0;BrushEvent(point,false);yield return 0;gestures++;  // ↳ Je Beet genau eine abgeschlossene Mausgeste.
+                }  // ↳ Ende der manuellen Auftragsfolge.
+            }else if(!team){  // ↳ Die Morgenrunde vermeidet wiederholte Beetklicks ebenfalls ohne Personal.
+                foreach(string label in new[]{"Schnell jobs","Morgenrunde","Runde starten"})foreach(var frame in Press(label))yield return frame;  // ↳ Die vorbereitete Rücklage unverändert verwenden.
+            }  // ↳ Personal beginnt allein durch den zuvor gebuchten Dienst.
+            phase="Pflegevergleich · "+path;  // ↳ Bei abweichender Ausführung den betroffenen Weg ausgeben.
+            Must(V.S.Water.Total==0&&V.F.Minutes<480.00001,"Noch keine Pflege vor Ausführung");  // ↳ Eingabebilder selbst rücken die Prüfuhr nicht vor.
+            if(team){  // ↳ Die Belegung im laufenden Dienst prüfen, ohne eine zweite Pflege anzufordern.
+                V.Advance(.05/Valley.ClockRate);  // ↳ Beide Schichten beginnen im ersten Arbeitsschritt.
+                var can=V.Employee("tomke")!;var weed=V.Employee("enno")!;  // ↳ Ermittelt die tatsächlich gewählten Tätigkeiten.
+                int busy=can.Body.Jobs.Single(j=>j.Tool=="water").Id;  // ↳ Ein Gießauftrag kann mehrere Füllwege umfassen.
+                Must(V.CanHolder==can&&weed.Body.Jobs.Single() is {Tool:"weed"} weeding&&weeding.Id==ids[5]&&!V.ActionsAt(ids.First(id=>id!=busy)).Single(a=>a.Key=="water").Ready,"Kanne reserviert und Jäten eindeutig vergeben");  // ↳ Die andere freie Wasserstelle bleibt für die eigene Hand gesperrt.
+                Must(V.Payroll.Count==2&&V.WagesToday==22.32m,"Lohn bei Schichtbeginn");  // ↳ Kein Betrag pro Handgriff.
+            }else{  // ↳ Beide Wege ohne Personal sollen genau dieselben Zielkennungen gebunden haben.
+                var jobs=V.Player.Jobs.Where(j=>j.Tool=="water").ToArray();  // ↳ Nachfüllen ist kein zusätzlicher Eingriff.
+                Must(jobs.Length==5&&jobs.All(j=>j.DoseLitres==0)&&jobs.Select(j=>j.Id).ToHashSet().SetEquals(ids.Take(5))&&V.Player.Jobs.Single(j=>j.Tool=="weed").Id==ids[5],"Exakte Gaben und ein Jätauftrag");  // ↳ Verhindert Doppelzählungen bei gleicher Gesamtmenge.
+            }  // ↳ Ende der Belegungsprobe.
+            var pending=ValleyStore.Encode(V);var reloaded=ValleyStore.Decode(pending);  // ↳ Alle offenen Ziele nach dem Speichern neu auflösen.
+            if(team)foreach(var frame in NextShiftChecks())yield return frame;  // ↳ Der gespeicherte Ausgangszustand bleibt für die Ersttagsprobe unverändert.
+            Must(pending.SequenceEqual(ValleyStore.Encode(reloaded)),"Laufende Aufträge nach Laden");LoadWorld(reloaded);yield return 0;  // ↳ Der Prüfstand darf weder Auftrag noch Lohn verlieren.
+            bool Done()=>!V.Busy&&(!team||V.StaffTotals.Tasks>=6)&&ids.All(id=>V.F.Find(id) is {Weed:false} t&&V.Game.Wet(t));  // ↳ Ende beim tatsächlichen Abschluss der sechsten Pflege.
+            for(int i=0;i<2400&&!Done();i++)V.Advance(.05/Valley.ClockRate);  // ↳ Eine gemeinsame Auflösung von 0,05 Spielminuten, höchstens bis zum ersten Schichtende.
+            double elapsed=V.F.Minutes-480;  // ↳ Dienstbeginn bis zum Ergebnis ohne Leerlauf nach der Pflege.
+            Must(Done()&&elapsed>0&&ids.All(id=>V.F.Find(id)!.Soil.ExactMoisture==45),"Gleiche Feuchte an allen sechs Beeten");  // ↳ Die Summe allein würde ungleiche Gaben verdecken.
+            if(team){  // ↳ Auch der Rest beider Schichten darf keine zweite Pflege auslösen.
+                V.Advance((721-V.F.Minutes)/Valley.ClockRate);  // ↳ Bis nach dem späteren Schichtende um zwölf Uhr.
+                Must(V.Crew.All(w=>!w.OnDuty)&&V.CanHolder==null&&V.StaffTotals.Tasks==6&&V.Payroll.Count==2,"Schichtende ohne zweite Abrechnung");  // ↳ Fünf Wasseraufträge und einmal Jäten.
+            }  // ↳ Ende der Schichtkontrolle.
+            decimal wage=team?22.32m:0;  // ↳ Die gebuchten Stunden zählen vollständig, auch bei früherem Pflegeende.
+            Must(V.F.Money==100-wage&&V.WagesToday==wage&&V.S.Water.Total==19&&V.S.Water.Well+V.S.Water.Can==53,"Ein Liter frei neben 52 Litern Rücklage");  // ↳ Verbrauch und Kosten getrennt vergleichen.
+            rows.Add($"{path} · Pflege {gestures}, Organisation {setup}, zusammen {gestures+setup} Gesten · {elapsed:F2} Spielminuten · {wage:F2} € Lohn");  // ↳ Nur tatsächlich durchlaufene Gesten ausgeben.
+        }  // ↳ Ende der drei Bedienwege.
+        GD.Print("OK PFLEGEVERGLEICH 3D · Tag 1 ab 08 Uhr · fünfmal Gießen mit 19 l und einmal Jäten · ",string.Join(" / ",rows)," · simulierte Eingaben, persönliche Bedienzeit und 25-Prozent-Ziel offen");  // ↳ Kein Ersatz für eine persönliche Spielprobe.
+    }  // ↳ Ende des Bedienvergleichs.
 
     IEnumerable<int> CarePointChecks(){  // ↳ Zwei äußere Beete erhalten Arbeit, die passende Fläche dazwischen bleibt unberührt.
         void FocusBeds(){  // ↳ Nach einem Wechsel aus dem Arbeitsplan wieder auf dieselbe Wiese blicken.

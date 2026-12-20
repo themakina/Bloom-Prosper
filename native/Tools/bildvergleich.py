@@ -148,15 +148,73 @@ def read_rows(path):  # ↳ Definiert die Funktion read_rows
     return [json.loads(line) for line in path.read_text(encoding='utf-8').splitlines()]  # ↳ Liefert [json.loads(line) for line in…
 
 
+RIDES = [(f, v, n) for f in ('Klein', 'Last') for v in VIEWS for n in range(4)]  # ↳ Jede Strecke erhält zuerst eine volle Aufwärmfahrt.
+RIG = 'method renderer width height profile options platform sync limit brief version'.split()  # ↳ Verhindert den Vergleich unterschiedlicher Messumgebungen.
+TRACK = 'reference start end trace pos turn finish time weather distance pitch yaw'.split()  # ↳ Hält Hof, Wetter, Uhr und Augenbewegung zusammen.
+
+def read_rides(folder):  # ↳ Liest ausschließlich den eigenen Ordner einer Fahrserie.
+    media_free(folder)  # ↳ Bild- und Filmdateien gehören nicht zur Messung.
+    names = [f'{farm}-{scene}-{n}.json' for farm, scene, n in RIDES]  # ↳ Die Rundennummer gehört zum Dateinamen.
+    require({p.name for p in folder.glob('*.json')} == set(names), 'Fehlende oder fremde Fahrt')  # ↳ Verhindert gemischte oder unvollständige Messordner.
+    rows = [json.loads((folder / name).read_bytes()) for name in names]  # ↳ Hält die Reihenfolge der beiden Höfe fest.
+    for farm in ('Klein', 'Last'):  # ↳ Vergleicht den tatsächlichen Ausgangshof mit den eingetragenen Prüfsummen.
+        digest = sha256((folder / (farm + '.bloomtal')).read_bytes()).hexdigest().upper()  # ↳ Prüft die gespeicherten Originaldaten unabhängig.
+        require(all(r['reference'] == digest for r in rows if r['farm'] == farm), 'Falscher Referenzhof')  # ↳ Erkennt vertauschte Referenzen.
+    return rows  # ↳ Die Prüfung der Einzelwerte erfolgt auch beim Lesen einer bestehenden Zahlenreihe.
+
+def check_rides(rows):  # ↳ Rechnet alle 48 Fahrten einschließlich des Aufwärmens nach.
+    require([(r['farm'], r['name'], r['round']) for r in rows] == RIDES, 'Unvollständige Fahrfolge')  # ↳ Lässt weder eine fehlende Wiederholung noch eine doppelte Runde zu.
+    base = rows[0]  # ↳ Prüft dieselbe Konfiguration auch beim Wechsel des Hofs.
+    require(base['version'] == 1 and type(base['brief']) is bool and all(base[k] for k in RIG[:-3]), 'Ungültiges Fahrprofil')  # ↳ Verlangt Plattform, Adapter und vollständige Profile.
+    require(rows[0]['reference'] != rows[24]['reference'], 'Identische Prüfhöfe')  # ↳ Beide Größen müssen durch unterschiedliche Referenzen belegt sein.
+    for i, r in enumerate(rows):  # ↳ Bezieht auch die Aufwärmstrecke in die Prüfung des Kameraverlaufs ein.
+        verify_times(r, (4,) if base['brief'] else (600,))  # ↳ Nutzt die gleiche Formel für Mittel und langsamstes Prozent wie die festen Ansichten.
+        require(r['worstMs'] == max(r['durations']), 'Längste Bildzeit')  # ↳ Hält einzelne Hänger sichtbar.
+        require(all(base[k] == r[k] for k in [*RIG, 'declared']), 'Verändertes Geräteprofil')  # ↳ Erlaubt innerhalb der Reihe keinen Wechsel von Gerät oder Einstellungen.
+        require(all(rows[i - i % 4][k] == r[k] for k in TRACK), 'Geänderte Fahrstrecke oder Spielstand')  # ↳ Vergleicht alle Runden mit der Aufwärmfahrt am gleichen Ort.
+        require(r['reference'] == rows[i - i % 24]['reference'] and all(re.fullmatch('[0-9A-F]{64}', r[k]) for k in ('reference','trace')), 'Ungültige Fahrtprüfsumme')  # ↳ Jeder Ort nutzt denselben Ausgangshof.
+        require(all(len(r[k]) == 6 and all(map(math.isfinite, r[k])) for k in ('turn', 'finish')), 'Kamerawerte')  # ↳ Prüft die zusätzlichen Posen außerhalb der Startposition.
+        require(r['turn'] != r['pos'] and all(math.isclose(a,b,rel_tol=1e-5,abs_tol=1e-5) for a,b in zip(r['pos'],r['finish'])), 'Wende oder Rückkehr fehlt')  # ↳ Schließt unveränderte Einzelansichten aus.
+    print('OK Fahrfolge · 2 Höfe · 6 Orte · 12 Aufwärmfahrten · 36 Wiederholungsfahrten')  # ↳ Bestätigt ausschließlich die technisch vollständige Serie.
+    if base['brief']:  # ↳ Vier Bilder erlauben keine Aussage über Leistung.
+        print('Kurzlauf ohne Leistungsnachweis oder 1 % Low')  # ↳ Zeigt bei Softwaretests keine irreführende Zielrate.
+        return  # ↳ Verzichtet auch auf einen Kurzlaufmedian.
+    print(base['platform'], base['renderer'], base['method'], base['profile'], base['width'], base['height'], '· manuelle Angaben', base['declared'])  # ↳ Trennt die erfasste Umgebung von freiwilligen Zusatzangaben.
+    for i in range(0,len(rows),4):  # ↳ Fasst nur die drei Messfahrten desselben Hofs und Orts zusammen.
+        group = rows[i+1:i+4]  # ↳ Fahrt null bleibt aus sämtlichen Leistungsangaben heraus.
+        middle = sorted(r['fps'] for r in group)[1]  # ↳ Nimmt den mittleren der drei unabhängig berechneten Durchschnittswerte.
+        print(rows[i]['farm'], rows[i]['name'], f'· Median {middle:.2f} FPS')  # ↳ Eine Zeile pro Strecke ohne automatische Gerätefreigabe.
+        for r in group:  # ↳ Hält abweichende Einzelwerte überprüfbar.
+            print(f"  {r['round']} · {r['fps']:.2f} FPS · 1 % Low {r['low']:.2f} FPS · Mittel {r['frameMs']:.2f} ms · längstes Bild {r['worstMs']:.2f} ms · {r['rss']/2**20:.1f} MiB RSS")  # ↳ Meldet Zeiten und Prozessspeicher ohne erfundene GPU-Werte.
+
+def pair_rides(before, after):  # ↳ Erlaubt den direkten Vergleich nur nach dem Nachweis gleicher Rahmenbedingungen.
+    for x,y in zip(before,after):  # ↳ Beide Reihen sind bereits vollständig und gleich geordnet.
+        require(all(x[k] == y[k] for k in RIG + TRACK), 'Abweichende Umgebung oder Strecke')  # ↳ Trennt auch Kurz- und Messläufe.
+        for k in ('machine', 'driver'):  # ↳ Der dokumentierte Stand darf wechseln, Gerät und Treiber müssen bekannt und gleich sein.
+            require((x['brief'] or str(x['declared'][k] or '').strip()) and x['declared'][k] == y['declared'][k], 'Gerät oder Treiber offen oder ungleich')  # ↳ Kennzeichnet fehlende manuelle Angaben bei vollständigen Vergleichen.
+    print('OK Paarvergleich · gleiche Prüfhöfe, Kamerafahrten und Messumgebung')  # ↳ Belegt die Vergleichbarkeit ohne Leistungsversprechen.
 def main():  # ↳ Definiert die Funktion main
     parser = ArgumentParser()  # ↳ Setzt parser auf ArgumentParser()
     parser.add_argument('file', type=Path)  # ↳ Ruft parser.add_argument auf.
     parser.add_argument('--raw', type=Path)  # ↳ Ruft parser.add_argument auf.
     mode = parser.add_mutually_exclusive_group()  # ↳ Setzt mode auf parser.add_mutually_exclusive_grou…
+    mode.add_argument('--fahrten', action='store_true', help='Zwei Höfe mit sechs bewegten Ansichten und drei Wiederholungen')  # ↳ Wählt den separaten Fahrvergleich.
     mode.add_argument('--wechsel', action='store_true')  # ↳ Ruft mode.add_argument auf.
     mode.add_argument('--einzeln', action='store_true', help='Sechs Orte mit demselben Profil')  # ↳ Ruft mode.add_argument auf.
     parser.add_argument('--gegen', type=Path, help='JSONL der vorherigen Fassung mit identischer Messanordnung')  # ↳ Ruft parser.add_argument auf.
     args = parser.parse_args()  # ↳ Setzt args auf parser.parse_args()
+    if args.fahrten:  # ↳ Hält das neue Format aus den bisherigen Referenzprüfungen heraus.
+        rows = read_rides(args.raw) if args.raw else read_rows(args.file)  # ↳ Prüft Rohordner und weitergegebene Zahlen mit derselben Logik.
+        if args.gegen:  # ↳ Meldet erst die frühere und dann die aktuelle Reihe.
+            require(args.gegen.resolve() != args.file.resolve(), 'Identische Vergleichsdatei')  # ↳ Verhindert den Vergleich einer Datei mit sich selbst.
+            before = read_rows(args.gegen)  # ↳ Liest den separat geprüften Vorgänger.
+            check_rides(before)  # ↳ Kontrolliert dessen Vollständigkeit und Zeiten erneut.
+        check_rides(rows)  # ↳ Prüft die aktuelle Messung vor dem Schreiben.
+        if args.gegen:  # ↳ Erlaubt einen Paarvergleich nur für passende Daten.
+            pair_rides(before, rows)  # ↳ Verlangt dieselben Referenzen und Betriebsbedingungen.
+        if args.raw:  # ↳ Speichert nur die technischen Zahlen ohne den Spielstand.
+            args.file.write_text(''.join(json.dumps(r,ensure_ascii=False,allow_nan=False)+'\n' for r in rows),encoding='utf-8')  # ↳ Erzeugt eine geprüfte Zeile pro Fahrt.
+        return  # ↳ Fahrtserien werden nicht als Einzelansichten interpretiert.
     if args.raw and args.einzeln:  # ↳ Prüft die Bedingung args.raw and args.einzeln
         media_free(args.raw)  # ↳ Ruft media_free auf.
         rows = [read_measurement(args.raw, view) for view in VIEWS]  # ↳ Setzt rows auf [read_measurement(args.raw, view)…

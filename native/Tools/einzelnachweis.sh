@@ -34,7 +34,7 @@ shift 3
 declare -A requested=()
 for probe in "$@"; do
   case "$probe" in
-    --regen|--mind|--geraeteprobe|--enterprise|--preiswege|--preisschutz|--logik-personal|--regeln|--tal-regen|--tal-mind|--tal-kauf|--tal-betrieb|--tal-regeln|--tal-rueckwege|--balance-bilanz|--balance-wirkung|--wege) ;;
+    --regen|--mind|--geraeteprobe|--enterprise|--preiswege|--preisschutz|--habitat-replay|--logik-personal|--regeln|--tal-regen|--tal-mind|--tal-kauf|--tal-betrieb|--tal-regeln|--tal-rueckwege|--balance-bilanz|--balance-wirkung|--wege) ;;
     *) echo "Unbekannte Zusatzprobe $probe"; exit 1 ;;
   esac
   [[ ! -v requested[$probe] ]] || { echo "Doppelte Zusatzprobe $probe"; exit 1; }
@@ -53,6 +53,11 @@ spiel(){ BLOOM_TAL_QA=$(mktemp -d "$W/hof.XXXXXX") timeout 900 "$GODOT" --headle
 extra(){
   local task="$1"
   case "$task" in
+    --habitat-replay)  # ↳ Die Mahd und den freien Bewuchs nach jeder Saison mit einem durchgängigen Hof vergleichen.
+      echo 'dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --habitat-replay 120'  # ↳ Dieselbe Höchstdauer wie im gesonderten Bewuchslauf verwenden.
+      kern "$task" 120  # ↳ Die erste Abweichung von der ununterbrochenen Simulation beendet den Versuch.
+      [[ "$(grep -c '^BEWUCHS · .* · Mahden 120 · ' "$W/kern.txt")" == 9 ]] || fail "Fehlender Schlussstand im Bewuchsvergleich"  # ↳ Alle drei Kalender mit je drei Höfen verlangen.
+      grep '^BEWUCHS · .* · Mahden 120 · ' "$W/kern.txt" ;;  # ↳ Die acht Bewuchsschichten und die Größe je Hof am Ende festhalten.
     --logik-personal)  # ↳ Zehn Höfe in derselben Personalvariante mit Zwischenständen und Fortsetzungen prüfen.
       echo 'dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --logik-personal 10 2500 263'  # ↳ Die Zufallsfolge muss unabhängig vom Protokoll wiederholbar bleiben.
       kern "$task" 10 2500 263  # ↳ Die regulären Gegenproben und Fehler des Kerns ebenfalls erfassen.

@@ -519,6 +519,42 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
     }  // ↳ Ende von Training
 
     // The owner's own list is the order book. Suitable orders change hands as they were placed.
+    static void StudyReservations(){  // ↳ Ein neuer Versuch darf bereits zugesagte Aufträge nicht still verdrängen.
+        var v=Farm(4);v.F.Tiles[0].Weed=true;v.F.Items["compost"]=1;  // ↳ Vier gleiche, noch wachsende Radieschenbeete vorbereiten.
+        int a=v.F.Tiles[0].Id,b=v.F.Tiles[1].Id,c=v.F.Tiles[2].Id,d=v.F.Tiles[3].Id;  // ↳ Dieselben Beetnummern nach dem Laden verwenden.
+        var removal=Reload(v);Accept(removal.Order("uproot",At(removal,0)));  // ↳ Eine zweite Kopie vor dem Räumen des ersten Beets anhalten.
+        Accept(v.Engage("tomke",Contract.Aushilfe));Accept(v.SetDuties("tomke",0,false));  // ↳ Keine automatische Ersatzarbeit nach der Übergabe.
+        Accept(v.BookShift("tomke",v.F.Day,300,240));Until(v,()=>v.Employee("tomke")!.OnDuty,"Dienst für den Beetvergleich");  // ↳ Auf das echte Eintreffen warten.
+        Accept(v.Order("weed",At(v,0)));Accept(v.Order("water",At(v,2)));Accept(v.Order("feed",At(v,2)));  // ↳ Das doppelt geplante dritte Beet bleibt in eigener Hand.
+        Accept(v.HandOver("tomke"));  // ↳ Nur das Jäten auf dem ersten Beet übergeben.
+        Check(v.Player.Jobs.Count==2&&v.Player.Jobs.All(j=>j.Id==c)&&v.StaffHolder("weed",a)?.Key=="tomke","Teilübergabe vor dem Vergleich");  // ↳ Beide Zuständigkeiten nachweisen.
+        List<string> errors=[];  // ↳ Bei einer Regression beide Reihenfolgen und beide Ursachen melden.
+        void Blocked(Valley source,int left,int right,string reason){  // ↳ Jede Ablehnung gegen denselben Ausgangsstand prüfen.
+            var saved=ValleyStore.Encode(source);var copy=ValleyStore.Decode(saved);  // ↳ Die Übergabe oder Entfernung vor dem Versuch erneut laden.
+            string hint=copy.StudyBlock(left,right,TrialQuestion.Site);  // ↳ Die Vorschau muss denselben Grund wie die Bestätigung liefern.
+            var result=copy.BeginTrial(left,right,TrialQuestion.Site);  // ↳ Den echten Start auch bei gesperrter Vorschau anfordern.
+            if(result.Ok){  // ↳ Im Fehlerfall die tatsächlichen Folgen des Vergleichs abwarten.
+                Until(copy,()=>!copy.Busy&&copy.StaffHolder("weed",a)==null,"Ende der Vergleichsaufträge");  // ↳ Ein verworfener Auftrag zählt nicht als Ausführung.
+                errors.Add($"{reason} bei {left}/{right} übergangen · Unkraut {copy.F.Find(a)!.Weed} · Kultur {copy.F.Find(a)!.Crop} · Personalaufgaben {copy.StaffTotals.Tasks}");  // ↳ Den fehlenden Arbeitsabschluss benennen.
+            }else Check(hint.Contains(reason)&&result.Message==hint&&saved.SequenceEqual(ValleyStore.Encode(copy)),"Vergleichssperre ohne Änderung · "+reason);  // ↳ Weder Versuch noch Verbrauch oder Umplanung zulassen.
+        }  // ↳ Ende der einzelnen Gegenprobe.
+        foreach(var (left,right) in new[]{(a,b),(b,a)}){  // ↳ Dasselbe belegte Beet als Referenz und als Variante prüfen.
+            Blocked(v,left,right,"Tomke");Blocked(removal,left,right,"entfernen");  // ↳ Vor dem Weg und ohne erste Arbeitssekunde testen.
+        }  // ↳ Ende der beiden Anordnungen.
+        Check(errors.Count==0,string.Join(" · ",errors));  // ↳ Keine unbeabsichtigte Aufgabe aus der Warteliste verlieren.
+        var started=Reload(v);  // ↳ Eine bereits begonnene Handbewegung kommt regulär zum Abschluss.
+        Until(started,()=>started.Employee("tomke")!.Body.Work>0,"Jäten begonnen");  // ↳ Den Unterschied zwischen Anfahrt und laufender Pflege absichern.
+        Accept(started.BeginTrial(a,b,TrialQuestion.Site));started=Reload(started);  // ↳ Einen zulässigen Versuch mit laufender Arbeit laden.
+        Until(started,()=>started.StaffHolder("weed",a)==null,"Jäten im Beetvergleich");  // ↳ Den Auftrag unter Beobachtung zu Ende führen.
+        Check(!started.F.Find(a)!.Weed&&started.StaffTotals.Tasks==1,"Begonnene Arbeit einmal erledigt");  // ↳ Keine zweite Beauftragung erforderlich.
+        Accept(v.BeginTrial(c,d,TrialQuestion.Irrigation));v=Reload(v);  // ↳ Eigene geplante Pflege bleibt möglich, die fremde Belegung liegt außerhalb.
+        Until(v,()=>!v.Busy&&v.StaffHolder("weed",a)==null,"Eigene und übergebene Pflege");  // ↳ Beide Gruppen abarbeiten lassen.
+        Check(!v.F.Find(a)!.Weed&&v.StaffTotals.Tasks==1&&v.Game.Wet(v.F.Find(c)!)&&v.F.Find(c)!.Feed&&v.F.Items["compost"]==0,"Jäten, Gießen und ein Kompost");  // ↳ Die bestätigten Arbeiten vollständig bilanzieren.
+        Accept(v.BeginTrial(a,b,TrialQuestion.Site));Reload(v);  // ↳ Nach dem Jäten sind auch diese beiden Beete frei.
+        Accept(removal.BeginTrial(b,c,TrialQuestion.Site));removal=Reload(removal);  // ↳ Die Entfernung sperrt andere Beete nicht.
+        Drain(removal);Check(removal.F.Find(a)!.Crop=="","Vorgemerkte Entfernung ausgeführt");  // ↳ Die reservierte Räumung bleibt wirksam.
+        Console.WriteLine("OK VERSUCHSSCHUTZ · Teilübergabe und Entfernung auf beiden Seiten geschützt · eigene und begonnene Pflege, Laden, Freigabe");  // ↳ Die fachlichen Grenzen des Versuchs ausgeben.
+    }  // ↳ Ende der Belegungsprobe.
     static void Handover(){  // ↳ Definiert die Aktion Handover
         var v=Farm(6);  // ↳ Initialisiert v mit Farm(6)
         v.F.Tiles[0].Weed=v.F.Tiles[1].Weed=true;  // ↳ Setzt v.F.Tiles[0].Weed auf v.F.Tiles[1].Weed=true
@@ -1441,7 +1477,71 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         var cut=v.F.Tiles.Single();Check(cut.Crop==crop&&!cut.Ready&&cut.Round==bed.Round&&v.F.Seeds[crop]==seeds&&v.S.Lots.Where(l=>l.K==crop).Sum(l=>l.N)==units,"Kraut treibt nach einmaliger Ernte wieder aus");  // ↳ Eine gewöhnliche letzte Ernte würde dieses Ergebnis verfehlen.
         Console.WriteLine("OK PERSONAL Rückschnitt · Schnittlauch auf letzter Stufe, Übergabe, Laden im Auftrag und bei der Arbeit, einmalige Ernte mit Wurzeln");  // ↳ Belegt den realen Übergabeweg.
     }  // ↳ Schließt die Rückschnittprobe ab.
+    static void CareComparison(){  // ↳ Vergleicht die Pflegewirkung, ohne Eingaben oder menschliche Bedienzeiten aus Kernaufrufen abzuleiten.
+        var farm=Valley.Create(263);farm.F.Seeds["radish"]=6;  // ↳ Bereitet einen gemeinsamen Hof statt drei nur ähnlicher Starts vor.
+        Accept(farm.Area("hoe",new(0,0),new(4,2)));Drain(farm);  // ↳ Legt sechs benachbarte Vierquadratmeterbeete an.
+        Accept(farm.Area("sow",new(0,0),new(4,2),"radish"));Drain(farm);  // ↳ Auf jeder Fläche wächst dieselbe Handelssaat.
+        var beds=farm.F.Tiles.OrderBy(t=>t.Id).ToArray();  // ↳ Die Kennungen bleiben auch auf den geladenen Höfen gleich.
+        int[] moisture=[15,15,5,0,0,45];decimal[] need=[3,3,4,4.5m,4.5m,0];  // ↳ Ausgehend von 45 Prozent Bedarf entsprechen zehn Punkte genau einem Liter.
+        Check(beds.Length==6&&farm.F.Day==1&&farm.F.Minutes<480,"Sechs Beete vor acht Uhr");  // ↳ Die Schichten beginnen erst nach der Vorbereitung.
+        for(int i=0;i<beds.Length;i++){  // ↳ Hält die fünf trockenen Beete vom einzigen Unkrautauftrag getrennt.
+            beds[i].Soil.SetMoisture(moisture[i]);beds[i].Weed=i==5;  // ↳ Das sechste Beet braucht kein Wasser.
+            Check(farm.S.Water.Required(beds[i],null,0)==need[i],"Mindestgabe am Beet "+beds[i].Id);  // ↳ Prüft auch die beiden halben Liter unabhängig von der späteren Summe.
+        }  // ↳ Ende der Messwerte.
+        farm.F.Money=100;Accept(farm.SaveMorningSettings(new(Keep:52)));  // ↳ Von 72 Litern sind genau 20 zur Pflege frei.
+        var original=ValleyStore.Encode(farm);int sixth=beds[5].Id;  // ↳ Der einzige Startpunkt aller drei Durchläufe.
+        double RunCare(bool staff,bool morning){  // ↳ Spielminuten enden bei der fertigen Pflege, nicht beim späteren Schichtende.
+            var v=ValleyStore.Decode(original);  // ↳ Trennt die Aufträge und Buchungen jeder Variante.
+            if(staff){  // ↳ Beide qualifizierten Aushilfen arbeiten mit ihrer normalen automatischen Zuständigkeit.
+                Accept(v.Engage("tomke",Contract.Aushilfe));Accept(v.Engage("enno",Contract.Aushilfe));  // ↳ Die Reihenfolge bestimmt die erste Kannenvergabe.
+                Accept(v.BookShift("tomke",1,480,240));Accept(v.BookShift("enno",1,480,120));  // ↳ Gleicher Dienstbeginn, getrennte Dienstenden.
+                Check(v.Crew.All(w=>w.Auto&&Valley.Level(w,"care")>=1)&&v.Payroll.Count==0&&v.F.Money==100,"Buchung ohne vorgezogenen Lohn");  // ↳ Prüft die Qualifikation vor Dienstbeginn.
+            }  // ↳ Ende der Schichtvorbereitung.
+            v=CheckedReload(v,Check);v.Advance((480-v.F.Minutes)/Valley.ClockRate);double start=v.F.Minutes;  // ↳ Derselbe Arbeitsbeginn gilt auch ohne Beschäftigte.
+            Check(Math.Abs(start-480)<.00001&&v.F.Money==100&&v.Payroll.Count==0&&v.S.Water.Total==0&&v.S.Water.Well+v.S.Water.Can==72&&v.MorningSettings.Keep==52,"Vorrat vor der Pflege");  // ↳ Noch keine Gabe.
+            if(staff){  // ↳ Die freie Kanne und der freie Jätauftrag sollen zwei Personen beschäftigen.
+                Until(v,()=>v.Crew.All(w=>w.OnDuty),"Zwei aktive Schichten");  // ↳ Wartet nur bis zum tatsächlichen Dienstantritt.
+                var tomke=v.Employee("tomke")!;var enno=v.Employee("enno")!;  // ↳ Holt die Personen aus dem geladenen Spiel.
+                var first=tomke.Body.Jobs.Single(j=>j.Tool=="water");  // ↳ Ein vorgelagerter Füllweg ist erlaubt.
+                Check(v.CanHolder==tomke&&first.DoseLitres==0&&enno.Body.Jobs.Single() is {Tool:"weed"} job&&job.Id==sixth,"Kanne bei Tomke, Jäten bei Enno");  // ↳ Die letzte Fläche ist schon belegt.
+                int other=beds.Take(5).First(b=>b.Id!=first.Id).Id;var before=ValleyStore.Encode(v);  // ↳ Eine konkurrierende Gabe betrifft bewusst ein anderes Beet.
+                Check(v.QuoteStaff("enno","water",other) is {Ok:false} refused&&refused.Reason.Contains("Gießkanne")&&!v.AssignStaff("enno","water",other).Ok&&!v.Irrigate(v.By(other)!.At,v.By(other)!.At,0).Ok,"Kanne doppelt vergeben");  // ↳ Personal und Spieler teilen eine Kanne.
+                Check(!v.Order("weed",v.By(sixth)!.At).Ok&&!v.AssignStaff("tomke","weed",sixth).Ok&&v.PlanMorning(v.MorningSettings).Stops.Count==0,"Doppelter Pflegeauftrag");  // ↳ Auch eine Sammelrunde darf kein belegtes Ziel übernehmen.
+                Check(before.SequenceEqual(ValleyStore.Encode(v)),"Konkurrenz verändert den Hof");  // ↳ Keine Reservierung und kein Aufwand bei Ablehnung.
+                Until(v,()=>tomke.Body.Work>0&&tomke.Body.Jobs[0].Tool=="water","Erste Gabe begonnen");  // ↳ Sichert mitten in einer tatsächlichen Handlung.
+                v=CheckedReload(v,Check);Check(v.CanHolder?.Key=="tomke"&&v.Payroll.Count==2,"Kanne und Lohn beim Laden");  // ↳ Kein zweiter Dienstbeginn.
+                Until(v,()=>v.StaffTotals.Tasks>=6,"Fünf Gaben und einmal Jäten");  // ↳ Füllwege sind keine zusätzlichen Pflegeaufträge.
+            }else{  // ↳ Die Hofperson erhält dieselben Mindestgaben auf zwei regulären Wegen.
+                if(morning){  // ↳ Prüft auch die bereits verfügbare schnelle Sammelpflege.
+                    var plan=v.PlanMorning(v.MorningSettings);  // ↳ Der Vergleich nutzt die gespeicherte Rücklage.
+                    Check(plan.Water==19&&plan.Stops.Count==6&&plan.Beds.Single(b=>b.Weed).Id==sixth,"Morgenrunde aus fünf Gaben und einmal Jäten");  // ↳ Keine zusätzliche Gabe am feuchten Beet.
+                    Accept(v.StartMorning(plan));Check(!v.StartMorning(plan).Ok,"Morgenrunde doppelt gestartet");  // ↳ Eine zweite Freigabe darf die Liste nicht verdoppeln.
+                }else{  // ↳ Entspricht fünf Einzelklicks mit der Einstellung Exakt bis Bedarf und einmal Jäten.
+                    foreach(var b in beds.Take(5)){var at=v.By(b.Id)!.At;Accept(v.Irrigate(at,at,0));}  // ↳ Die ältere Ganzlitergabe würde zwei halbe Liter aufrunden.
+                    Accept(v.Order("weed",v.By(sixth)!.At));  // ↳ Dieselbe zusätzliche Pflege wie beim Personal.
+                }  // ↳ Ende der Auftragswahl.
+                Until(v,()=>v.Player.Work>0&&v.Player.Jobs.FirstOrDefault()?.Tool=="water","Eigene Gabe begonnen");  // ↳ Auch den Spielauftrag mitten im Gießen sichern.
+                v=CheckedReload(v,Check);Drain(v);  // ↳ Beendet die ursprünglichen Aufträge ohne erneutes Anweisen.
+            }  // ↳ Ende der Pflege.
+            double minutes=v.F.Minutes-start;  // ↳ Persönliche Bedienzeit ist eine getrennte Größe der Spielprobe.
+            void Balance(){  // ↳ Prüft den Zielzustand nach der Arbeit und nach beiden Dienstenden.
+                Check(v.S.Water.Total==19&&v.S.Water.Well+v.S.Water.Can==53&&v.S.Water.Can+v.S.Water.Well-v.MorningSettings.Keep==1,"19 von 20 freien Litern");  // ↳ Das Umfüllen am Brunnen ist kein zweiter Verbrauch.
+                Check(beds.All(b=>v.F.Find(b.Id) is {Crop:"radish",Weed:false} plant&&plant.Soil.ExactMoisture==45)&&!v.Busy&&v.CanHolder==null,"Gleiche Pflege aller sechs Beete");  // ↳ Die Belegung muss nach der letzten Gabe enden.
+                decimal pay=staff?22.32m:0;  // ↳ Vier Stunden zu 3,91 Euro und zwei zu 3,34 Euro.
+                Check(v.Payroll.Count==(staff?2:0)&&v.StaffTotals.Tasks==(staff?6:0)&&Wages(v)==pay&&v.F.Money==100-pay,"Aufgaben, Lohnbuch und Kasse");  // ↳ Personalkostenanteile nicht noch einmal abbuchen.
+                if(staff)Check(v.Payroll.Contains(new WageSlip(1,"tomke",240,15.64m,"Schicht"))&&v.Payroll.Contains(new WageSlip(1,"enno",120,6.68m,"Schicht")),"Zwei korrekte Lohnbelege");  // ↳ Prüft die Aufteilung centgenau.
+            }  // ↳ Ende des Bilanzvergleichs.
+            Balance();Clock(v,601);  // ↳ Erster Schichtwechsel um zehn Uhr.
+            if(staff)Check(v.Employee("tomke")!.OnDuty&&!v.Employee("enno")!.OnDuty,"Nur Tomke bis zwölf Uhr");  // ↳ Der zweite Dienst läuft weiter.
+            Clock(v,721);v=CheckedReload(v,Check);Balance();  // ↳ Nach dem letzten Schichtende darf nichts erneut ausgeführt werden.
+            Check(!v.Crew.Any(w=>w.OnDuty)&&v.F.Day==1,"Schichtende nach Laden");return minutes;  // ↳ Der Vergleich bleibt innerhalb desselben Spieltages.
+        }  // ↳ Ende eines Durchlaufs.
+        double hand=RunCare(false,false),round=RunCare(false,true),team=RunCare(true,false);  // ↳ Drei unabhängige Auftragswege auf demselben Hof.
+        Console.WriteLine($"OK PFLEGEVERGLEICH · Welt 263 · Tag 1 · 5 Gaben, 19 von 20 l, 1 Beet gejätet · Spielminuten ab 08 Uhr einzeln {hand:F2}, Morgenrunde {round:F2}, Personal {team:F2} · Lohn 0 / 0 / 22,32 € · Kanne, Laden und beide Schichtenden");  // ↳ Berichtet Messwerte ohne Schluss auf den Bedienaufwand.
+    }  // ↳ Ende des Pflegevergleichs.
     public static void Run(){  // ↳ Definiert die Aktion Run
+        StudyReservations();  // ↳ Prüft die Teilübergabe vor dem Start eines Beetvergleichs.
+        CareComparison();  // ↳ Vergleicht denselben Saatbestand von Hand, in der Morgenrunde und mit zwei Aushilfen.
         CutHandover();  // ↳ Prüft die Übernahme eines Rückschnitts.
         ManyWaits();  // ↳ Prüft einen großen Hof bei laufender Schicht.
         WaterDeadline();  // ↳ Prüft zuerst den Wechsel zwischen Gießdienst und Ernte.

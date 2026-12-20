@@ -222,6 +222,7 @@ static class BreedingTests  // ↳ Definiert die Klasse BreedingTests
         Cell mother=new(0,0),third=new(4,0);  // ↳ Die Ziele bleiben auch nach dem Laden dieselben.
         void Verify(Valley farm){  // ↳ Dieselben Abnahmen gelten vor und nach dem Laden sowie nach einem abgebrochenen Auftrag.
             var dam=Bed(farm,mother);var info=farm.HarvestInfo(dam);  // ↳ Die Mutter trägt zwei Stück, aber auch die noch unreife Kreuzung.
+            Check(farm.Signs(dam)==new BedSigns(true,true,false,false)&&farm.Signs(Bed(farm,new(2,0)))==new BedSigns(true,false,false,false),"Erntekorb und Kreuzung nur gemeinsam auf der Mutter");  // ↳ Der Pollenspender bleibt als freie Ernte gekennzeichnet.
             Check(info is {Crossed:true,Units:2,Nights:2}&&info.Reason.Contains(dam.Id.ToString()),"Beetnummer und zwei Nächte für die Kreuzung");  // ↳ Eine allgemeine Warnung würde die betroffene Kreuzung nicht erkennen lassen.
             var next=farm.NextStep();  // ↳ Der laufende Betrieb muss zuerst zu einem der freien Beete führen.
             Check(next.Stage==StartStage.Ripe&&next.Site!=dam.Id&&farm.F.Find(next.Site) is {Ready:true}&&next.Title.Contains("2 Beete"),"Heute am Hof zählt nur die zwei freien Beete · "+next.Title);  // ↳ Prüft Anzahl und Ziel unabhängig voneinander.
@@ -236,16 +237,24 @@ static class BreedingTests  // ↳ Definiert die Klasse BreedingTests
         int donor=v.PollenOf(Bed(v,mother))!.Id;  // ↳ Der Pollenspender muss bis zur tatsächlichen Ernte erhalten bleiben.
         Ok(v.Order("harvest",mother));v=Reload(v);v.Cancel();Done(v);  // ↳ Bricht den gezielten Ernteauftrag noch vor der Ausführung ab.
         Check(v.Stock==0&&v.PollenOf(Bed(v,mother))?.Id==donor,"Abbruch lässt die Kreuzung stehen");Verify(v);  // ↳ Die danach neu erstellte Vorschau muss wieder die Ausgangslage zeigen.
+        Check(v.WorkReceipts==(0,0,0),"Abbruch meldet keine Frischernte");  // ↳ Eine Bestätigung gehört nie zum Auftrag allein.
         Work(v,v.Area("harvest",mother,third));v=Reload(v);  // ↳ Auch das Ziehen über alle drei Beete ist nur eine Sammelernte.
         Check(v.Stock==4&&v.F.Tiles.Count(t=>t.Ready)==1&&v.PollenOf(Bed(v,mother))?.Id==donor,"Vier Stück gesammelt und die Kreuzung erhalten");  // ↳ Die geschützte Mutter bleibt als einzige reife Pflanze stehen.
         var alone=v.NextStep();  // ↳ Nur die geschützte Mutter ist nach der Sammelernte noch reif.
         Check(alone.Stage==StartStage.Grow&&alone.Tool==""&&alone.Site==Bed(v,mother).Id&&alone.Detail.Contains("Saatreife"),"Saatreife am verbleibenden Beet statt Erntewerkzeug");  // ↳ Auch die Tageshilfe darf die Kreuzung nicht zur Ernte vorauswählen.
         var choice=HintFarm(true);  // ↳ Zwei echte Bestäubungen machen ein ungewolltes Löschen benachbarter Kreuzungen sichtbar.
-        Work(choice,choice.Order("harvest",mother));choice=Reload(choice);  // ↳ Nur der bewusst erteilte Einzelauftrag verwirft die erste Bestäubung.
+        Work(choice,choice.Order("harvest",mother));  // ↳ Die freie Entscheidung führt zur wirklichen Ernte.
+        Check(choice.WorkReceipts==(1,0,0)&&choice.Signs(Bed(choice,mother))==default(BedSigns),"Genau eine Ernte und keine alten Beetzeichen");  // ↳ Erst der neue Posten räumt die Anzeige.
+        choice=Reload(choice);  // ↳ Buchungen bleiben erhalten, die kurze Bestätigung verfällt.
+        Check(choice.WorkReceipts==(0,0,0),"Keine wiederholte Erntebestätigung beim Laden");  // ↳ Das neue Spielbild beginnt ohne alte Meldung.
         Check(choice.Stock==2&&choice.PollenOf(Bed(choice,mother))==null&&choice.PollenOf(Bed(choice,third))?.Id==donor,"Zweite Kreuzung bleibt nach Einzelernte und Laden erhalten");  // ↳ Vergleicht den tatsächlichen Pollenspender und den Ertrag.
         var seed=HintFarm();Bed(seed,mother).Ripening=2;  // ↳ Gegenprobe unmittelbar vor der Saatgewinnung nach beiden Reifenächten.
         Ok(seed.Order("save_seed",mother));seed=Reload(seed);  // ↳ Ein vorgemerkter Saatauftrag bindet die Ernte auch nach dem Laden.
         Check(seed.DealQuote("pea",DealCycle.Standard,grade:0) is {Growing:4,Crossed:0},"Saatauftrag nicht zusätzlich als bedingte Ernte anbieten");  // ↳ Die bereits vergebene Mutter darf kein zweites Mal erscheinen.
+        Check(seed.WorkReceipts==(0,0,0),"Keine Saatbestätigung beim Vormerken");  // ↳ Der gespeicherte Auftrag hat noch nichts eingebracht.
+        Done(seed);  // ↳ Die Mutter bis zur tatsächlichen Saatgewinnung begleiten.
+        Check(seed.WorkReceipts==(0,1,0)&&seed.Stock==0&&Bed(seed,mother).Crop=="","Saatgewinn ohne Frischware");  // ↳ Nur die gewählte Verwendung bestätigen.
+        Console.WriteLine("OK BEETZEICHEN · reife Kreuzung, Pollenspender, Abbruch, Frischernte, Saatgewinn und Laden");  // ↳ Belegt die getrennten Zustände am echten Erbsenbeet.
         Console.WriteLine("OK ZUCHTHINWEIS · vier freie und zwei bedingte Stück, Auftrag, Laden, Abbruch, Sammelernte, zweite Kreuzung und Saatgewinnung");  // ↳ Protokolliert ausschließlich bestandene Gegenproben.
     }  // ↳ Ende der Prüfung für Hilfe und Vertragsplanung.
 
