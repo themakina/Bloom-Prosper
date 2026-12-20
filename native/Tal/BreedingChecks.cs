@@ -170,6 +170,39 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Must(!Bed(0).Ready&&V.PollenOf(Bed(0))==null&&V.S.Lots.Where(l=>l.Line==mother.Id).Sum(l=>l.N)==current.Units,"Bestätigte Ernte ohne Doppelbuchung");  // ↳ Nur die richtige Sorte landet im Lager.
         foreach(int step in CheckReife(false,false))yield return step;  // ↳ Die bestätigte Ernte lässt weder Korb noch Verzweigung zurück.
         GD.Print("OK REIFEZEICHEN · Karte und Inspektor · Mutter und Spender · reife Kreuzung nach Laden · Zeichen nach Ernte entfernt · 120 % Schrift und ruhige Ansicht");  // ↳ Meldet die drei voneinander getrennten Kartenproben.
+        IEnumerable<int> SeedHintKeys(){  // ↳ Folgt dem Saatreifehinweis auf einer getrennten Kopie der echten Kreuzung.
+            int text=Desk.Text;Desk.Text=120;  // ↳ Prüft die Zeile mit großer Schrift.
+            try{  // ↳ Die anschließende Saatgewinnung behält ihre ursprüngliche Testumgebung.
+                LoadWorld(ValleyStore.Decode(readyCross));Paused=true;  // ↳ Verwendet die bereits bis zur Saatreife gepflegte Mutter.
+                Work(V.Order("harvest",V.By(Bed(1).Id)!.At));  // ↳ Holt die freie Ernte des Spenders vor der geschützten Kreuzung ein.
+                V.StudyCourse("");NoteTime=0;yield return 0;yield return 0;  // ↳ Prüft zunächst den normalen Hofhinweis ohne Lernweg.
+                void FocusHint(){  // ↳ Verwendet den Tastaturweg aus der Fokusprobe für die Wiese.
+                    Ui.ClearCursor();KeyPress(Key.F6);  // ↳ Springt in die sichtbare Bedienleiste.
+                    for(int i=0;i<Ui.Faces.Count&&Ui.FocusName!="Nächster Schritt";i++)KeyPress(Key.Tab);  // ↳ Sucht den eigentlichen Einstieg in der Tabfolge.
+                    Must(Ui.FocusName=="Nächster Schritt","Saatreifehinweis über Tab erreichbar");  // ↳ Verhindert eine Bestätigung am falschen Ziel.
+                }  // ↳ Ende der Fokuswahl.
+                string title=$"Saatreife auf Beet {crossedBed}";  // ↳ Prüft die konkrete Nummer des Mutterbeets.
+                Must(!Ui.StartGuided&&Ui.StartLine==title&&Ui.TipFor("Nächster Schritt").Contains("Jetzt Saat gewinnen."),  // ↳ Liest die tatsächlich gezeichnete Zeile samt Kurzinfo.
+                    "Hinweis auf die Saatreife nach Spenderernte · "+Ui.StartLine);  // ↳ Bei einem Fehler bleibt das tatsächliche Ziel erkennbar.
+                FocusHint();int seedCount=V.F.Seeds["pea"];V.F.Seeds["pea"]=100_000_000;  // ↳ Das Saatlager füllt sich nach dem Zeichnen und vor der Eingabe.
+                KeyPress(Key.Enter);  // ↳ Fordert die erneute Prüfung über die noch sichtbare Schaltfläche.
+                Must(Panel==""&&!V.Busy&&Note.Contains("Saatwahl hat sich geändert"),"Überholter Hinweis öffnet keinen Inspektor");  // ↳ Kein Auftrag aus einer abgelaufenen Auswahl.
+                V.StudyCourse("start",true);NoteTime=0;yield return 0;yield return 0;  // ↳ Der geführte Einstieg muss die gesperrte Saatwahl erkennen.
+                Must(Ui.FirstSaleGuided&&Ui.Pointer.Kind==Hud.AimKind.None&&!Ui.HasAction("Nächster Schritt")&&  // ↳ Weder Nachtruhe noch Säen bieten Abhilfe bei vollem Lager.
+                    Ui.StartLine==$"Saatgewinnung auf Beet {crossedBed} gesperrt","Gesperrte Saat ohne Schlafpfeil · "+Ui.StartLine);  // ↳ Zeigt die Sperre am betroffenen Beet.
+                V.F.Seeds["pea"]=seedCount;yield return 0;yield return 0;  // ↳ Gibt dieselbe echte Kreuzung für die Wahl frei.
+                Must(Ui.FirstSaleGuided&&Ui.StartLine==title&&Ui.Pointer.Kind==Hud.AimKind.None&&Ui.HasAction("Nächster Schritt"),  // ↳ Eine reife Kreuzung erhält keinen Pfeil zum Ausruhen.
+                    "Geführte Beetwahl nach Freigabe · "+Ui.StartLine);  // ↳ Bestätigt den sichtbaren Wiedereinstieg.
+                int stock=V.Stock;decimal cash=V.F.Money;double time=V.F.Minutes;  // ↳ Hält die unabhängigen Spielwerte vor der Auswahl fest.
+                Ui.InspectorSigns=default;FocusHint();KeyPress(Key.Enter);yield return 0;yield return 0;  // ↳ Öffnet die Beetkarte ausschließlich mit der Tastatur.
+                Must(Panel=="info"&&Target?.Id==crossedBed&&Ui.InspectorSigns.Id==crossedBed&&Ui.HasAction("Saat gewinnen"),  // ↳ Prüft das tatsächlich gezeichnete Ziel und den verfügbaren Auftrag.
+                    "Saatreife führt zum Inspektor der Mutter · "+Panel);  // ↳ Verwechselt das Spenderbeet nicht mit der Kreuzung.
+                Must(Paused&&!V.Busy&&V.F.Minutes==time&&V.F.Money==cash&&V.Stock==stock&&V.F.Seeds["pea"]==seedCount&&  // ↳ Die Zeile trifft keine Entscheidung für den Spieler.
+                    V.PollenOf(Bed(0))?.Id==father.Id&&Bed(0).Ripening==2,"Weder Frischernte noch automatische Saatgewinnung");  // ↳ Beide Verwendungen bleiben offen.
+                GD.Print("OK SAATREIFE 3D · Hofhinweis, überholte Wahl, Lagersperre ohne Schlafpfeil, F6 und Tab, Eingabe öffnet das Mutterbeet ohne Auftrag bei 120 % Schrift");  // ↳ Bestätigt die geprüfte Tastaturfolge.
+            }finally{Desk.Text=text;Ui.ClearCursor();}  // ↳ Entfernt den Fokus vor dem Laden der nächsten Szene.
+        }  // ↳ Ende des zusätzlichen Bedienwegs.
+        foreach(int frame in SeedHintKeys())yield return frame;  // ↳ Der ursprüngliche Kreuzungsversuch läuft anschließend von seiner eigenen Sicherung weiter.
         LoadWorld(ValleyStore.Decode(readyCross));yield return 0;  // ↳ Für die Saatgewinnung erneut dieselbe Ausgangslage herstellen.
         mother=V.Line(mother.Id)!;father=V.Line(father.Id)!;  // ↳ Folgende Vergleiche nutzen die Linien der geladenen Welt.
         GD.Print("OK KREUZUNGSSCHUTZ · Werkzeug, Beet, Abbruch, Laden, erneute Freigabe und einmalige Ernte");  // ↳ Getrennter Nachweis für die bewusste Frischernte.

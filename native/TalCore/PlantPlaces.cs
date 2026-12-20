@@ -43,7 +43,69 @@ public sealed partial class Valley  // ↳ Verbindet freie Pflanzplätze mit Wuc
         for(int i=0;i<points.Length;i++)points[i]=Relative(site,pattern,i,S.Seed,moved);  // ↳ Liefert die Mittelpunkte in derselben Reihenfolge wie die Einzelpflanzen.
         return points;  // ↳ Liefert points
     }  // ↳ Ende von PlantPlaces
-    static int Clearance(Planting pattern)=>Math.Clamp(Math.Min(pattern.PitchCm,pattern.RowCm)/3,5,20);  // ↳ Verlangt ein Drittel des kleineren Regelabstands, mindestens fünf und höchstens zwanzig Zentimeter.
+    const int MaxClearance=20;  // ↳ Begrenzung und räumliche Suche verwenden dieselbe Obergrenze in Zentimetern.
+    static int Clearance(Planting pattern)=>Math.Clamp(Math.Min(pattern.PitchCm,pattern.RowCm)/3,5,MaxClearance);  // ↳ Leitet den Mindestabstand aus der engeren Richtung ab.
+    sealed class SeedNeighbours(BedSlice? target=null){  // ↳ Indiziert konkrete Pflanzpunkte eines gemeinsamen Beetrahmens in Weltzentimetern.
+        readonly Dictionary<(int,int),List<(double X,double Z,int Gap)>> cells=[];  // ↳ Eine Zelle ist so breit wie der größtmögliche Pflanzabstand.
+        static int CellOf(double cm)=>(int)Math.Floor(cm/MaxClearance);  // ↳ Behandelt beide Seiten des Weltursprungs gleich.
+        void Put(double x,double z,int gap){  // ↳ Alle Quellen verwenden dieselbe Einheit und dieselbe räumliche Suche.
+            if(target!=null&&(x<target.Left*100-MaxClearance||x>target.Right*100+MaxClearance||  // ↳ Nimmt nur Punkte im möglichen Abstand zum gewählten Teil auf.
+                z<target.Top*100-MaxClearance||z>target.Bottom*100+MaxClearance))return;  // ↳ Bei gemeinsamer Mischsaat ohne Zielfilter bleiben alle Punkte erhalten.
+            var cell=(CellOf(x),CellOf(z));  // ↳ Ordnet die Wurzel ihrem Suchbereich zu.
+            if(!cells.TryGetValue(cell,out var list))cells[cell]=list=[];  // ↳ Legt nur tatsächlich belegte Zellen an.
+            list.Add((x,z,gap));  // ↳ Der größere der beiden Pflanzabstände ist maßgeblich.
+        }  // ↳ Ende der Punktaufnahme.
+        public void Add(Site site,IEnumerable<PlantOffset> points,int gap){  // ↳ Verwendet bei jeder Teilfläche deren eigene Mitte.
+            foreach(var p in points)Put(site.X*100+p.East,site.Z*100+p.South,gap);  // ↳ Behält auch Bruchteile eines Zentimeters aus freien Umrissen bei.
+        }  // ↳ Ende der Flächenaufnahme.
+        public void Rows(BedOutline shape,Planting layout,Dictionary<int,PlantOffset>? moved){  // ↳ Die Teilfläche bestimmt die Reihen bereits beim Vormerken eindeutig.
+            int gap=Clearance(layout);  // ↳ Der Pflanzabstand hängt von der tatsächlich gewählten Dichte ab.
+            var roots=shape.Roots(layout.Plants);  // ↳ Verwendet die gespeicherte Verteilung der Kontur ohne ein zweites Pflanzenfeld.
+            for(int i=0;i<roots.Count;i++){  // ↳ Auch in einer teilweise geänderten Reihe zählen alle übrigen Pflanzplätze.
+                if(moved!=null&&moved.TryGetValue(i,out var p))Put(shape.Centre.X*100d+p.East,shape.Centre.Y*100d+p.South,gap);  // ↳ Der neue Ort ersetzt den alten vollständig.
+                else Put(roots[i].X*100d,roots[i].Y*100d,gap);  // ↳ Ungerundete Weltkoordinaten vermeiden künstlich knappe Abstände.
+            }  // ↳ Ende der einzelnen Reihenplätze.
+        }  // ↳ Ende der Reihenerfassung.
+        public int Conflict(Site site,PlantOffset p,int gap){  // ↳ Gibt bei zu kleinem Abstand die nötigen Zentimeter zurück.
+            double x=site.X*100+p.East,z=site.Z*100+p.South;  // ↳ Misst vom neuen Weltpunkt aus.
+            int col=CellOf(x),row=CellOf(z);  // ↳ Beschränkt den Vergleich auf den unmittelbaren Umkreis.
+            for(int j=row-1;j<=row+1;j++)for(int i=col-1;i<=col+1;i++){  // ↳ Erfasst auch diagonal benachbarte Wurzeln.
+                if(!cells.TryGetValue((i,j),out var plants))continue;  // ↳ Freie Zellen benötigen keinen Abstandstest.
+                foreach(var q in plants){  // ↳ Vergleicht die Punkte ohne Rundung auf volle Zentimeter.
+                    int required=Math.Max(gap,q.Gap);  // ↳ Berücksichtigt die Platzansprüche beider Kulturen.
+                    if((x-q.X)*(x-q.X)+(z-q.Z)*(z-q.Z)+.001<required*required)return required;  // ↳ Erlaubt die exakte Grenze wie bei gemeinsamer Mischsaat.
+                }  // ↳ Ende des Vergleichs in einer Zelle.
+            }  // ↳ Ende der Nachbarsuche.
+            return 0;  // ↳ Der neue Punkt wahrt alle Abstände.
+        }  // ↳ Ende der Einzelprüfung.
+    }  // ↳ Ende der räumlichen Suche.
+    SeedNeighbours? AdjacentSeeds(Site site){  // ↳ Alte Belegungen bleiben ladbar, nur neue Vorhaben fragen den aktuellen Bestand ab.
+        if(site.Form?.Slice is not {} target)return null;  // ↳ Ungeteilte Beete haben keine Geschwisterflächen.
+        SeedNeighbours? nearby=null;  // ↳ Baut die Suche nur für tatsächlich gesetzte oder reservierte Pflanzen auf.
+        foreach(var other in S.Sites){  // ↳ Zwei getrennte Beete behalten ihre voneinander unabhängige Bewirtschaftung.
+            if(other.Id==site.Id||other.BedNumber!=site.BedNumber||other.Form is not {Slice:{} bounds} shape)continue;  // ↳ Vergleicht nur andere Teile desselben Rahmens.
+            if(bounds.Right<target.Left||bounds.Left>target.Right||bounds.Bottom<target.Top||bounds.Top>target.Bottom)continue;  // ↳ Ein ganzer Meter dazwischen übersteigt jeden geforderten Abstand.
+            if(F.Find(other.Id) is {Crop.Length:>0} tile){  // ↳ Der gewachsene Bestand hat Vorrang vor geplanten Aufträgen.
+                var layout=Planting.For(tile);var positions=History(tile)?.Positions;  // ↳ Nutzt die tatsächlich ausgesäte Anzahl und Dichte.
+                nearby??=new(target);  // ↳ Speichert nur die Wurzeln im Grenzbereich.
+                if(tile.SpotCount>0&&positions!=null)nearby.Add(other,positions.Values,Clearance(layout));  // ↳ Bei Punktsaat ist die gespeicherte Platzliste vollständig.
+                else nearby.Rows(shape,layout,positions);  // ↳ Bei Reihen sind nur die von Hand versetzten Pflanzen gespeichert.
+            }else if(PlannedSowing(other.Id) is {} job){  // ↳ Eigene und übergebene Aufträge reservieren dieselben vorgesehenen Plätze.
+                var layout=Planting.For(Content.Goods[job.K],job.Density).On(other.Area);  // ↳ Die bekannte Fläche legt die Zahl der Reihenpflanzen fest.
+                nearby??=new(target);  // ↳ Reservierungen verwenden denselben Grenzbereich wie der Bestand.
+                if(job.SeedPoints is {} pending)nearby.Add(other,pending,Clearance(layout));  // ↳ Persönliche Punktsaat gibt feste Positionen vor.
+                else nearby.Rows(shape,layout,null);  // ↳ Ein Reihenauftrag bleibt auch nach Übergabe und Laden räumlich wirksam.
+            }  // ↳ Ohne Pflanze oder Auftrag bleibt die Teilfläche frei.
+        }  // ↳ Ende der gemeinsamen Beetfläche.
+        return nearby;  // ↳ Ohne konkrete Nachbarpunkte bleibt die bisherige Prüfung unverändert.
+    }  // ↳ Ende der Bestandsaufnahme.
+    string? NeighbourSpacing(Site site,string crop,IReadOnlyList<PlantOffset> points,int density=0){  // ↳ Verwendet denselben Sperrgrund für Vorschau, Bestätigung und Versetzen.
+        if(AdjacentSeeds(site) is not {} nearby)return null;  // ↳ Ohne Nachbarpunkte gibt es keine zusätzliche Einschränkung.
+        int gap=Clearance(Planting.For(Content.Goods[crop],density));  // ↳ Der Reihenabstand hängt von der Kultur und Dichte ab.
+        foreach(var p in points)if(nearby.Conflict(site,p,gap) is >0 and var cm)  // ↳ Meldet den ersten Konflikt mit einem anderen Teilbereich.
+            return $"Lass mindestens {cm} cm Abstand zur Pflanze im Nachbarbereich.";  // ↳ Benennt die erforderliche Korrektur direkt beim Setzen.
+        return null;  // ↳ Alle neuen Punkte können an der Teilungsgrenze stehen.
+    }  // ↳ Ende der Abstandsprüfung.
     static bool InsidePlot(Site site,Vector2 point){  // ↳ Prüft neben der Fläche auch den Abstand zum Rand.
         if(site.Form is not {} shape){  // ↳ Rechteckige Beete erhalten die Prüfung in ihren eigenen Achsen.
             double angle=site.Degrees*Math.PI/180;  // ↳ Setzpunkte sind relativ zur Beetmitte in Weltachsen gespeichert.
@@ -70,10 +132,11 @@ public sealed partial class Valley  // ↳ Verbindet freie Pflanzplätze mit Wuc
         var layout=Planting.For(Content.Goods[crop]).On(tile.SquareMetres);  // ↳ Verwendet die normale Dichte auf der tatsächlichen Fläche.
         if(count<1||count>layout.Plants)return No($"Wähle eine Anzahl von 1 bis {layout.Plants}.");  // ↳ Prüft die gewünschte Zahl vor dem Anlegen des Musters.
         var draft=new PlantOffset[count];  // ↳ Übernimmt erst nach vollständiger Prüfung alle Plätze.
+        var nearby=AdjacentSeeds(site);  // ↳ Ermittelt die belegten Nachbarpunkte einmal für alle Verteilungsversuche.
         if(site.Form is {} shape){  // ↳ Die Reihen der freien Form berücksichtigen alle einzelnen Abschnitte einer Zeile.
             var roots=shape.Roots(count);  // ↳ Verteilt die gewünschte Zahl nach der Breite der bepflanzbaren Bodenabschnitte.
             for(int i=0;i<count;i++)draft[i]=PlantOffset.At(roots[i]-shape.Centre);  // ↳ Rundet vor der Randprüfung auf die gespeicherten Zentimeter.
-            RepairSeedRows(site,shape,layout,draft);  // ↳ Sucht bei zu knappen Rand- und Nachbarabständen innerhalb derselben Form Ersatz.
+            RepairSeedRows(site,shape,layout,draft,nearby);  // ↳ Sucht bei zu knappen Rand- und Nachbarabständen innerhalb derselben Form Ersatz.
         }else{  // ↳ Teilt ein rechteckiges Beet in möglichst gleich große Pflanzplätze.
             int rows=Math.Clamp((int)Math.Round(Math.Sqrt(count*(double)site.Depth/site.Width)),1,count);  // ↳ Berücksichtigt das Seitenverhältnis vor der Drehung.
             var rotation=Matrix3x2.CreateRotation(site.Degrees*MathF.PI/180);  // ↳ Dreht das örtliche Muster um die Beetmitte.
@@ -90,14 +153,17 @@ public sealed partial class Valley  // ↳ Verbindet freie Pflanzplätze mit Wuc
         }  // ↳ Ende der Formauswahl
         string problem=ValidSeedPoints(site,draft,layout);  // ↳ Für Vorschau und tatsächlichen Auftrag gelten dieselben Regeln.
         if(problem!="")return No($"Keine sichere Verteilung für {count} gefunden. {problem}");  // ↳ Nennt den Konflikt und behält die gewünschte Zahl bei.
+        if(nearby!=null&&draft.Any(p=>nearby.Conflict(site,p,Clearance(layout))>0))  // ↳ Die begrenzte Ersatzsuche kann ohne geeignete freie Plätze enden.
+            return No($"Für {count} Punkte fehlt der Abstand zum Nachbarbereich. Wähle weniger Punkte oder setze sie einzeln.");  // ↳ Verkürzt die gewünschte Anzahl niemals stillschweigend.
         points=draft;  // ↳ Übergibt nur ein vollständiges Muster.
         return Yes(count==1?"Ein Setzpunkt im Beet.":$"{count} Setzpunkte im Beet verteilt.");  // ↳ Erst die spätere Bestätigung löst die Aussaat aus.
     }  // ↳ Ende von DistributeSeeds
-    static void RepairSeedRows(Site site,BedOutline shape,Planting layout,PlantOffset[] draft){  // ↳ Behält gültige Punkte und ersetzt nur problematische Randlagen.
+    static void RepairSeedRows(Site site,BedOutline shape,Planting layout,PlantOffset[] draft,SeedNeighbours? nearby){  // ↳ Behält gültige Punkte und ersetzt nur problematische Randlagen.
         int cm=Clearance(layout);  // ↳ Nutzt dieselbe Nachbarschaft wie die manuelle Platzierung.
         Dictionary<(int,int),Vector2> occupied=[];  // ↳ Unterteilt die Fläche so, dass pro Gruppe höchstens eine Wurzel Platz hat.
         int step=Math.Max(1,cm/2);  // ↳ Ein halber Mindestabstand begrenzt die Diagonale jeder Gruppe.
         bool Accept(PlantOffset spot){  // ↳ Prüft jeden Kandidaten gegen die bereits übernommenen Punkte.
+            if(nearby?.Conflict(site,spot,cm)>0)return false;  // ↳ Sucht für zu enge Randpunkte einen freien Ersatz in derselben Teilfläche.
             var p=spot.Metres;  // ↳ Rechnet erst nach der Rundung in Meter um.
             var (x,z)=Bucket(p,step);  // ↳ Findet die unmittelbare Umgebung.
             for(int j=z-3;j<=z+3;j++)for(int k=x-3;k<=x+3;k++)  // ↳ Drei Gruppen reichen auch bei ungeradem Mindestabstand.
@@ -168,6 +234,7 @@ public sealed partial class Valley  // ↳ Verbindet freie Pflanzplätze mit Wuc
         if(Busy)return Stop("Lass die laufenden Arbeiten zuerst abschließen.");  // ↳ Wartet mit dem Verschieben auf den Abschluss laufender Arbeiten.
         var goal=target.Metres;  // ↳ Rechnet das Eingabeziel in Meter um.
         if(!InsidePlot(site,goal))return Stop("Bleib im Beet und halte 4 cm Abstand zum Rand.");  // ↳ Benennt die notwendige Korrektur am Rand.
+        if(NeighbourSpacing(site,tile.Crop,[target],tile.Density) is {} conflict)return Stop(conflict);  // ↳ Prüft nur den neuen Zielpunkt, damit sich Altbestände schrittweise korrigieren lassen.
         int near=-1,min=Clearance(pattern);  // ↳ Beginnt ohne Nachbarn mit dem vorgesehenen Mindestabstand.
         float distance=float.MaxValue;  // ↳ Hält zunächst jede andere Pflanze für näher.
         var moves=History(tile)?.Positions;  // ↳ Bezieht vorhandene freie Positionen in die Suche ein.

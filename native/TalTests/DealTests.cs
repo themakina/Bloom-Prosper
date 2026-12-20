@@ -364,6 +364,47 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         Check(v.Deal is {Missed:1}&&v.TodayDealTrip()==null,"Tatsächlicher Ausfall am Abend und kein alter Zeithinweis in der Folgewoche");  // ↳ Die Abholung beurteilt den realen Bestand.
     }  // ↳ Ende der Zeitprobe.
 
+    static void EveningPrice(){  // ↳ Prüft den zugesagten Preis bei gleichzeitiger Vertragsabholung derselben Ware.
+        const string k="tomato";  // ↳ Tomaten halten vom Abend bis zur Ankunft am Folgetag.
+        var start=Valley.Create(263);start.F.Money=500;  // ↳ Ein gemeinsamer Ausgangshof für beide Wege und beide Personen.
+        Good(start.Build("stand",new(0,5)));  // ↳ Eröffnet den persönlichen Verkauf neben dem Dorfmarkt.
+        int stand=start.S.Sites.Single(s=>s.Kind=="stand").Id;  // ↳ Alle persönlichen Gebote beziehen sich auf dieselbe Theke.
+        var terms=start.DealQuote(k);Good(start.SignDeal(terms));Until(ref start,terms.First);  // ↳ Plant die erste echte Vertragsabholung.
+        Supply(start,k,1,1);int id=start.S.Lots.Single(l=>l.K==k).Id;  // ↳ Das zuerst eingelagerte Einzelstück geht an den wartenden Käufer.
+        Supply(start,k,terms.Units,1);start.F.Minutes=1439.95;  // ↳ Genau die Vertragsmenge bleibt nach dieser Zusage frei.
+        Check(start.F.Options.Market&&start.F.Market[k].Supply<14,"Wirksamer Mengenabschlag am Abend");  // ↳ Ein Festpreis würde die Reihenfolge der Buchungen verdecken.
+        List<string> failures=[];  // ↳ Vergleicht alle vier Zusagen auch im fehlerhaften Ausgangsstand.
+        foreach(bool helper in new[]{false,true})foreach(bool direct in new[]{false,true}){  // ↳ Prüft Spielperson und Mira an Markt und Hofstand.
+            var v=Reload(start);if(helper)Good(v.Hire());  // ↳ Bucht die Schicht genau für die beiden Transporte durch Mira.
+            Agent Seller()=>helper?v.Helper:v.Player;  // ↳ Verweist nach jedem Laden auf die Person im aktuellen Hof.
+            string path=(helper?"Mira":"Spielperson")+(direct?" am Hofstand":" am Markt");  // ↳ Ordnet jede Abweichung ihrem konkreten Weg zu.
+            var market=v.Offer(v.Market.Id,k,1,1,helper)??throw new Exception(path+" · Marktangebot fehlt");  // ↳ Erfasst die unabhängige Preisgrundlage vor Vertragsabholung.
+            var sale=direct?v.CompareStand(stand,k,1,1,helper,0).Deals.Values.First():market;  // ↳ Nutzt beim Haushalt dessen vollständiges Einzelgebot.
+            Good(v.Ship(sale));v=Reload(v);  // ↳ Sichert die erteilte Zusage noch vor Mitternacht.
+            Check(Seller().Dispatch!.Single()==id&&v.DealStock(k,1)==terms.Units,path+" · Reservierung und Rest");  // ↳ Trennt beide Entnahmen derselben Güte.
+            v.Advance(.1/Valley.ClockRate);  // ↳ Der Auftrag läuft über den wirklichen Tagesabschluss.
+            var job=Seller().Jobs.Single(j=>j.Tool=="sell");  // ↳ Liest die verbindliche Grundlage vor einer möglichen Ladeablehnung.
+            var meeting=v.S.People[sale.Buyer].Jobs.First();  // ↳ Auch der empfangende Haushalt muss die alte Grundlage behalten.
+            if(job.Agreed!=market.Price||meeting.Agreed!=market.Price){  // ↳ Vergleicht den Tagespreis unabhängig vom persönlichen Aufschlag.
+                failures.Add($"{path} · zugesagt {sale.Price} · Basis {market.Price} · nach Abholung {job.Agreed} / {meeting.Agreed}");  // ↳ Belegt die Abweichung beider Auftragsseiten.
+                continue;  // ↳ Prüft ohne weitere Buchungen den nächsten Ausgangshof.
+            }  // ↳ Ende der Preisgegenprobe.
+            v=Reload(v);  // ↳ Erfordert einen gültigen Auftrag auch nach Ende der Schicht.
+            Check(v.F.Day==terms.First+1&&v.Deal is {Done:1,Missed:0}&&Booked(v,"Lieferungen",true)==terms.Price&&  // ↳ Der Vertrag wurde am alten Tag einmal bezahlt.
+                Seller().Dispatch!.Single()==id&&v.FindLot(id)?.N==1&&v.FreeForSale(k,1)==0&&v.Ledger.Sales==terms.Units,  // ↳ Das reservierte Stück bleibt unterwegs und unverkäuflich.
+                path+" · Hausabholung und laufende Lieferung");  // ↳ Trennt Lagerabgang und Tageswechsel.
+            decimal cash=v.F.Money,wallet=v.S.People[sale.Buyer].Wallet;  // ↳ Misst nach regulärem Tageslohn und vor Zahlung der zweiten Lieferung.
+            for(int i=0;i<4000&&v.Busy;i++)v.Advance(.05);  // ↳ Wartet auf die echte Übergabe am vereinbarten Ort.
+            v=Reload(v);var receipt=v.Ledger.Receipts.First();  // ↳ Prüft den gebuchten Beleg auch nach erneutem Laden.
+            Check(!v.Busy&&Seller().Dispatch==null&&v.FindLot(id)==null&&v.Ledger.Sales==terms.Units+1&&  // ↳ Das letzte Stück ist genau einmal ausgebucht.
+                receipt.Day==v.F.Day&&receipt.Place==sale.Stall&&receipt.Staff==Seller().Id&&receipt.Buyer==sale.Buyer&&  // ↳ Käufer, Lieferperson und Ziel stammen aus derselben Zusage.
+                receipt.Goods.Single().Lot==id&&receipt.Value==sale.Price&&v.Ledger.Turnover==terms.Price+sale.Price&&  // ↳ Der Warenbeleg stimmt mit der Summe beider Erlöse überein.
+                v.F.Money==cash+sale.Price&&v.S.People[sale.Buyer].Wallet==wallet-sale.Price,path+" · beide Kassen und Lieferbeleg");  // ↳ Verlangt den vollen zugesagten Betrag auf beiden Seiten.
+        }  // ↳ Ende der vier Wege.
+        Check(failures.Count==0,string.Join(" | ",failures));  // ↳ Keine der beiden Preisgrundlagen darf nachträglich sinken.
+        Console.WriteLine("OK ABENDPREIS · Markt und persönliches Haushaltsgebot mit Spielperson und Mira, gleichzeitige Hausabholung, Laden, Ware und beide Kassen");  // ↳ Meldet nur vollständig abgerechnete Fälle.
+    }  // ↳ Ende der Gegenprobe zu Preiszusagen über Nacht.
+
     static void MidnightPickup(){  // ↳ BP-066.06 prüft die tatsächliche Abholung bei einem laufenden Imbiss am Tageswechsel.
         const string k="tomato";  // ↳ Tomaten eignen sich für den Eigenverbrauch und den Liefervertrag.
         var v=Valley.Create(263);  // ↳ Verwendet einen eigenen Hof für die konkurrierenden Aufträge.
@@ -766,6 +807,7 @@ static class DealTests  // ↳ Definiert die Klasse DealTests
         Evenings();  // ↳ Die Abrechnung eines Abends folgt seinem eigenen Soll.
         PartialHarvestTime();  // ↳ Gegenprobe bei nicht vollständig deckbarer Menge.
         HarvestTime();  // ↳ Prüft Hinweg, Arbeit und Rücktransport am Abholtag.
+        EveningPrice();  // ↳ Prüft Zusagen vor der abendlichen Vertragsabholung.
         MidnightPickup();  // ↳ Vergleicht den freien Bestand mit der tatsächlich ausgelieferten Güte am Tageswechsel.
         Remaining();  // ↳ Verfolgt offene Wochen vom Abschluss bis zum letzten Abholabend.
         Deadlines();  // ↳ Prüft die unverbindliche Vorschau vor den echten Zahlungen und Abholungen.

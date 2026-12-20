@@ -4,7 +4,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
 {  // ↳ Beginn von Valley
     // At midnight the same unit can be in a basket, in the store or travelling to market.
     // Release expired reservations before the single stock write-off in CloseDate.
-    void PrepareMidnight(){  // ↳ Definiert die Aktion PrepareMidnight
+    void PrepareMidnight(decimal? eveningPrice){  // ↳ Der beim Tageswechsel einzige offene Verkauf behält seinen Preis vor der Hausabholung.
         var expired=S.Lots.Where(l=>l.Until<=F.Day).Select(l=>l.Id).ToHashSet();  // ↳ Initialisiert expired mit S.Lots.Where(l=>l.Until<=F.Day).Select(l…
         foreach(var carrier in S.People.Take(2)){  // ↳ Beide Rückwege vor der Prüfung einer parallelen Zusage bereinigen.
             if(Cargo(carrier) is not {} saved||SameCargo(carrier))continue;  // ↳ Unveränderte Ladungen bleiben unangetastet.
@@ -17,9 +17,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
             if(sale!=null){  // ↳ Führt den Zweig aus, wenn sale!=null
                 if(!SaleIntact||reserved.Any(expired.Contains)||sale.Request!=0&&F.World.Open?.Until<=F.Day){  // ↳ Bricht geänderte Zusagen, verdorbene Lieferungen und abgelaufene Anfragen vor dem Tageswechsel ab.
                     Halt(seller==Helper,false);  // ↳ Ruft Halt auf
-                }else if(sale.Request==0&&sale.Agreed==0){  // ↳ Ende von Bedingung reserved.Any(expired.Contains…
-                    // A change in the spot price must not rewrite a buyer's accepted quote.
-                    decimal value=BasePrice(sale);  // ↳ Initialisiert value mit BasePrice(sale)
+                }else if(sale.Request==0&&sale.Agreed==0&&eveningPrice is decimal value){  // ↳ Nur die unveränderte Zusage erhält auf beiden Seiten den gesicherten Grundbetrag.
                     seller.Jobs[seller.Jobs.IndexOf(sale)]=sale with{Agreed=value};  // ↳ Setzt seller.Jobs[seller.Jobs… auf eine Kopie von sale mit angepassten Werten
                     var buyer=S.People[sale.Buyer];  // ↳ Initialisiert buyer mit S.People[sale.Buyer]
                     buyer.Jobs[0]=buyer.Jobs[0] with{Agreed=value};  // ↳ Setzt buyer.Jobs[0] auf eine Kopie von buyer.Jobs[0] mit angepassten Werten

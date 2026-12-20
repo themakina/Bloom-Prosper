@@ -50,21 +50,48 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             askFor=offerKey;asking=price;  // ↳ Bei gewechselter Ware oder anderem Stand löscht der Handel den alten Wunschpreis.
         });  // ↳ Die Auswahl löst keinen Verkauf aus.
     }  // ↳ Ende des Sprungs zum Liefervertrag.
-    void ShopDeal(SupplyDeal d,int units){  // ↳ Vergleicht nur den ausgewählten Verkauf mit dem nächsten Vertragsabend.
-        var (stock,after,reduced)=V.DealSale(chosen,grade,units);  // ↳ Nutzt die echten freien Chargen in der Reihenfolge des Versands.
-        string when=d.Next==F.Day?"Heute Abend":$"Tag {d.Next} abends";  // ↳ Auch bei Teilabholung bleibt das vereinbarte Soll sichtbar.
-        T($"{when}   ·   {d.Units} × {Product(d.K)}",212,155,417,18,Ink,false,true);  // ↳ Zeigt Menge und Ware unabhängig von der aktuellen Auswahl.
-        T(DealMinimum(d.Grade)+"   ·   ohne künftige Ernte",212,182,417,16,Fade);  // ↳ Die Ernteprognose steht nur im Vertragsplan.
-        ShopDealStock=$"Bis dahin haltbar im Haus   ·   {stock} frei";  // ↳ Enthält weder fremde Reservierungen noch vorzeitig verderbende Ware.
-        T(ShopDealStock,640,155,353,16,Ink);  // ↳ Der freie Bestand ist keine automatische Sperre.
-        int gap=Math.Max(0,d.Units-after);  // ↳ Fehlmenge ohne weitere Einlagerungen.
-        string outlook=after<stock?$"Nach Verkauf {after}":"Für diesen Abend";  // ↳ Eine andere Kultur oder zu geringe Güte verändert die Deckung nicht.
+    Trade? checkedTrade;  // ↳ Die Angebotsberechnung erzeugt nach jeder Änderung von Hof, Auswahl oder Revision ein neues Angebot.
+    (int Stock,int After,string Warning,int Reduced) tradeRisk;  // ↳ Der Terminvergleich muss bei unverändertem Angebot nicht in jedem Bild laufen.
+    void RetrySaleNotice(){  // ↳ Der nächste Klick soll sich auf den neu berechneten Stand beziehen.
+        stallSignature=null;checkedTrade=null;  // ↳ Verwirft beide Angebote und die bisherige Vertragsauskunft.
+        App.Tell("Die Deckung hat sich geändert. Prüfe Menge und Vertrag erneut.");  // ↳ Die Auswahl bleibt ohne Auftrag stehen.
+    }  // ↳ Ende des Hinweises zur erneuten Prüfung.
+    (int Next,int Gap,bool Partial,string Warning)? SaleImpact(Trade offer,bool refresh){  // ↳ Vergleicht nur die tatsächliche Verschlechterung durch diesen Verkauf.
+        if(V.Deal is not {} deal||deal.K!=offer.K||offer.Q<deal.Grade)return null;  // ↳ Eine unbeteiligte Ware löst keine Rückfrage aus.
+        var risk=refresh?V.TradeDealRisk(offer,false):tradeRisk;  // ↳ Auch bei identischer Ladung können andere Chargen inzwischen fehlen.
+        if(risk.Warning=="")return null;  // ↳ Ein weiter sicherer Verkauf bleibt direkt möglich.
+        return (deal.Next,Math.Max(0,deal.Units-risk.After),deal.AllowPartial,risk.Warning);  // ↳ Frist, angezeigte Fehlmenge und Abholregel gehören zur Entscheidung.
+    }  // ↳ Ende des Vergleichs für den Bestätigungsklick.
+    void ShortenOffer(int amount){  // ↳ Prüft vor der Übernahme auch die neu zugeteilten Chargen der kleineren Menge.
+        var cut=V.Offer(V.Market.Id,chosen,grade,amount,App.Staff);  // ↳ Der Markt greift auf dieselbe Entnahmereihenfolge wie der Stand zu.
+        if(cut==null&&localQuote is {} stand)cut=stand.UnitPrice>0  // ↳ Nur am Stand mögliche Verkäufe behalten ihren gewählten Stückpreis.
+            ?V.StandOffer(stand.Stall,chosen,grade,amount,App.Staff,stand.UnitPrice)  // ↳ Fragt die Haushalte für die kleinere Ladung erneut an.
+            :V.Offer(stand.Stall,chosen,grade,amount,App.Staff);  // ↳ Prüft die regionale Abnahme samt Hofzuschlag.
+        if(cut==null||cut.Units!=amount||V.TradeDealRisk(cut,false).Warning!=""){RetrySaleNotice();return;}  // ↳ Kein unsicherer Vorschlag und kein stiller Wechsel der Menge.
+        App.Amount=amount;  // ↳ Ändert allein die Auswahl, ohne einen Verkauf zu bestätigen.
+    }  // ↳ Ende der Mengenprüfung.
+    void ShopDeal(SupplyDeal d,Trade? offer){  // ↳ Markt und Hofstand verwenden für dieselbe Auswahl dieselben Chargen.
+        if(offer==null){  // ↳ Ohne ausführbares Angebot zeigt die Übersicht nur den freien Hausbestand.
+            int free=V.DealSale(chosen,grade,0).Stock;  // ↳ Kein Stück ist für einen neuen Verkauf ausgewählt.
+            tradeRisk=(free,free,"",0);  // ↳ Entfernt Warnung und Kürzung der vorherigen Auswahl.
+        }else if(!ReferenceEquals(checkedTrade,offer))tradeRisk=V.TradeDealRisk(offer);  // ↳ Wertet die tatsächliche Ladung des neuen Angebots aus.
+        checkedTrade=offer;  // ↳ Auch ein fehlendes Angebot beendet die vorherige Vorschau.
+        var (stock,after,warning,reduced)=tradeRisk;  // ↳ Ein gemeinsamer Vergleich liefert Anzeige und Mengenempfehlung.
+        string when=d.Next==F.Day?"Heute Abend":$"Tag {d.Next} abends";  // ↳ Der nächste Termin bleibt auch bei einer späteren Warnung sichtbar.
+        T($"{when}   ·   {d.Units} × {Product(d.K)}",212,155,417,18,Ink,false,true);  // ↳ Zeigt die vereinbarte Menge.
+        T(DealMinimum(d.Grade)+"   ·   ohne künftige Ernte",212,182,417,16,Fade);  // ↳ Schließt ungesicherte Ernten ausdrücklich aus.
+        int gap=Math.Max(0,d.Units-after);  // ↳ Zeigt die gesamte Lücke am nächsten Abend.
+        bool later=gap==0&&warning!="";  // ↳ Der nächste Abend ist gedeckt, ein späterer verliert Ware.
+        ShopDealStock=offer==null?"Kein Angebot für diese Auswahl":later?warning:$"Bis dahin haltbar im Haus   ·   {stock} frei";  // ↳ Unterscheidet eine nicht verfügbare Menge vom ausführbaren Verkauf.
+        T(ShopDealStock,640,155,353,16,later?Rust:Ink);  // ↳ Der Warntext bleibt auch ohne Farbunterscheidung eindeutig.
+        string outlook=after<stock?$"Nach Verkauf {after}":"Für diesen Abend";  // ↳ Unbeteiligte Ware ändert den Vorrat nicht.
         string state=gap==0?"reicht aus":gap==1?"1 fehlt":$"{gap} fehlen";  // ↳ Nennt die noch fehlende Menge in Stück.
-        T($"{outlook}   ·   {state}",640,182,353,16,gap>0?Rust:Green);  // ↳ Der Hinweis löst keine Strafe aus.
-        if(reduced>0)Button(1001,147,178,43,$"Auf {reduced} kürzen",()=>App.Amount=reduced,size:16,control:"Verkaufsmenge kürzen",  // ↳ Ändert nur die Auswahl für Markt und Stand.
-            advice:"So bleibt die Deckung für diesen Abend erhalten. Prüfe spätere Termine im Vertrag.");  // ↳ Die Kürzung schützt keine späteren Zusagen.
-        NoticeLink(1189,147,201,43,"Vertrag prüfen",ReviewShopDeal,gap>0,size:16,  // ↳ Öffnet die laufende Zusage direkt in der Ansicht je Abend.
-            control:"Vorrat zum Vertrag",advice:"Prüfe alle Termine mit der erwarteten Ernte vor dem Verkauf.");  // ↳ Der Vertrag zeigt den aktuellen Stand ohne den unverbindlichen Verkauf.
+        string detail=offer==null?$"{stock} frei · "+(gap>0?state:"ohne Verkauf"):later?$"Nach Verkauf {after} bis Tag {d.Next}":$"{outlook}   ·   {state}";  // ↳ Ohne Angebot wird nur der derzeitige Vorrat ausgewiesen.
+        T(detail,640,182,353,16,gap>0?Rust:later||offer==null?Ink:Green);  // ↳ Eine Entwarnung gehört ausschließlich zur geprüften Ladung.
+        if(reduced>0)Button(1001,147,178,43,$"Auf {reduced} kürzen",()=>ShortenOffer(reduced),size:16,control:"Verkaufsmenge kürzen",  // ↳ Der Vorschlag gilt erst nach erneuter Prüfung beim Klick.
+            advice:"So fehlt an keinem offenen Abend mehr Lagerware als vor dem Verkauf.");  // ↳ Bereits vorhandene Lücken bleiben möglich.
+        NoticeLink(1189,147,201,43,"Vertrag prüfen",ReviewShopDeal,gap>0||later,size:16,  // ↳ Auch bei einer Folgefrist zur Abendansicht führen.
+            control:"Vorrat zum Vertrag",advice:"Prüfe alle Termine mit der erwarteten Ernte vor dem Verkauf.");  // ↳ Der Vertrag zeigt den Stand ohne die unverbindliche Auswahl.
     }  // ↳ Ende der Vorratsanzeige.
     void Shop(){  // ↳ Definiert die Aktion Shop
         if(flowers!=null){FlowerWindow();return;}
@@ -121,10 +148,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var groups=SaleGroups();  // ↳ Die Vorauswahl und die Liste benutzen dieselbe Reihenfolge.
         if(grade>=0&&groups.All(g=>g.Key!=(chosen,grade))&&groups.Count>0){chosen=groups[0].Key.K;grade=groups[0].Key.Q;}  // ↳ Bei fehlender Beetkultur keine andere Ware anbieten.
         ShopDealStock="";  // ↳ Nach Vertragsende bleibt kein Hinweis des vorherigen Besuchs stehen.
-        if(V.Deal is {} contract){  // ↳ Zeigt den Bedarf auch bei leerem Lager und einer fremden Auswahl.
-            int availableHere=grade>=0&&chosen==contract.K?Math.Min(V.FreeForSale(chosen,grade),V.TransportLimit(App.Staff)):0;  // ↳ Nur die heute auswählbare Menge prüfen.
-            ShopDeal(contract,availableHere>0?Math.Clamp(App.Amount,1,availableHere):0);  // ↳ Der Regler darunter verwendet dieselben Grenzen.
-        }  // ↳ Ohne Zusage bleibt die bisherige Darstellung erhalten.
+        int available=groups.Count>0&&grade>=0?V.FreeForSale(chosen,grade):0,limit=Math.Min(available,V.TransportLimit(App.Staff));  // ↳ Prüft die Menge vor den Rückwegen für leere und gebundene Ware.
+        if(limit==0&&V.Deal is {} inactive)ShopDeal(inactive,null);  // ↳ Ohne Angebot bleibt die Vertragsübersicht erreichbar.
         lotPage=Math.Clamp(lotPage,0,Math.Max(0,(groups.Count-1)/5));  // ↳ Setzt lotPage auf den begrenzten Wert aus (lotPage,0,Math.Max(0,(groups.Count-1)/5))
         i=0;  // ↳ Setzt i auf 0
         foreach(var group in groups.Skip(lotPage*5).Take(5)){  // ↳ Verarbeitet jedes group aus groups.Skip(lotPage*5).Take(5)
@@ -195,7 +220,6 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             Hint("Noch kein Vorrat dieser Kultur. Wähle eine andere Ware aus der Liste oder bringe die Ernte ins Haus.",976,488,368,Sub,18,26);  // ↳ Die Ernte auf dem Beet zählt nicht zum Lager.
             return;  // ↳ Ohne Ware kein Gebot.
         }  // ↳ Ende der leeren Auswahl.
-        int available=V.FreeForSale(chosen,grade),limit=Math.Min(available,V.TransportLimit(App.Staff));  // ↳ Dieselbe Sperre beachten wie beim tatsächlichen Angebot.
         T($"{Product(chosen)} · {Valley.Content.Quality[grade]} · {available} frei im ganzen Hauslager",953,409,415,16,Sub);  // ↳ Den Umfang bei jeder Menge sichtbar halten, ohne ein bestimmtes Beet zu versprechen.
         if(limit<=0){  // ↳ Führt den Zweig aus, wenn limit<=0
             App.Amount=0;  // ↳ Setzt App.Amount auf 0
@@ -232,6 +256,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         bool custom=stall!=null&&asking.Trim()!="";  // ↳ Initialisiert custom mit stall!=null&&asking.Trim()!=""
         bool valid=!custom||Euro.TryUnit(asking,out unit);  // ↳ Initialisiert valid mit !custom||Euro.TryUnit(asking,out unit)
         QuoteMarket(stall,valid,unit);  // ↳ Ruft QuoteMarket auf
+        if(V.Deal is {} contract)ShopDeal(contract,marketQuote??localQuote);  // ↳ Nutzt die freigabefähige Ladung auch bei einem reinen Hofstandsangebot.
         var bid=standBids.FirstOrDefault();  // ↳ Initialisiert bid mit den ersten Treffer oder den Standardwert aus standBids
         // Zwei Verkaufswege, eine Haupthandlung: das höhere Angebot führt, bei Gleichstand der Dorfmarkt.
         bool marketLeads=localQuote==null||marketQuote!=null&&marketQuote.Price>=localQuote.Price;  // ↳ Initialisiert marketLeads mit localQuote==null||marketQuote!…
@@ -254,7 +279,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 if(village)LinkButton(1082,y,119,30,"Details",()=>ExplainMarket(offer),size:16,control:"Marktpreis erklären",advice:"Zeigt die Preisänderungen für jedes Stück dieser Fahrt.");  // ↳ Erklärt nur ein tatsächlich vorliegendes Angebot.
                 T($"{Euro.Show(offer.Price)}",1204,y+14,161,23,Ochre,false,true,true);  // ↳ Ruft T auf
                 T($"{S.People[offer.Buyer].Name}   ·   {Measures.Show(Decimals.From(offer.Metres),Unit.Metre)}   ·   ca. {Math.Ceiling(offer.Minutes)} Min.",954,y+48,410,17,Sub);  // ↳ Ruft T auf
+                var shownImpact=SaleImpact(offer,false);  // ↳ Behält die im Fenster gezeigte Wirkung für genau diese Freigabe.
                 Button(953,y+68,415,42,village?"Zum Markt bringen":"Vor Ort verkaufen",()=>{  // ↳ Ruft Button auf
+                    if(shownImpact!=SaleImpact(offer,true)){RetrySaleNotice();return;}  // ↳ Ein anderer Lagerverlust muss vor dem Versand sichtbar sein.
                     AcceptSale(offer);  // ↳ Bei anderer Ware den Hofstand erneut prüfen lassen.
                 },village==marketLeads,true,true);  // ↳ Ende von anonyme Funktion
             }else if(village&&App.Amount>1&&SmallerMarketQuote() is {} part){  // ↳ Eine kleinere Marktabnahme nur für frei verfügbare Ware anbieten.

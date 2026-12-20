@@ -195,6 +195,41 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         Console.WriteLine("OK GIESSFRIST · manuell gießen, danach automatisch ernten, Brunnenweg vor und nach Laden einmal berücksichtigt, Ernte mit Rückfahrt bei 20 Minuten gesperrt und bei 21 möglich");  // ↳ Zeigt die geprüfte Zeitgrenze.
     }  // ↳ Ende der Fristprobe.
 
+    static void StaffReturn(){  // ↳ Ein einziger Heimweg gehört zur wirklich getragenen Ernte.
+        var v=Farm(2,false);Ripen(v);  // ↳ Zwei reife Beete ermöglichen eine Folgearbeit während des Heimwegs.
+        v.F.Money+=Valley.BarrowPrice;Accept(v.BuyBarrow());  // ↳ Die Karre bleibt bis zur Einlagerung belegt.
+        Accept(v.Engage("enno",Contract.Aushilfe));Accept(v.SetDuties("enno",0,false));  // ↳ Keine unbestellte zweite Ernte.
+        Accept(v.BookShift("enno",v.F.Day,300,180));  // ↳ Der Lohn fällt nur einmal an.
+        Worker Enno()=>v.Employee("enno")!;  // ↳ Nach jedem Laden den aktuellen Träger abfragen.
+        Until(v,()=>Enno().OnDuty,"Dienst für die Heimwegprobe");  // ↳ Enno ist am Haus und hat noch keine Ware.
+        int practice=Enno().Practice["trade"];  // ↳ Nur das Abladen einer echten Ernte darf Handelspraxis bringen.
+        var idle=CheckedReload(v,Check);  // ↳ Den leeren Ausgangszustand für die Gegenprobe sichern.
+        Accept(v.AssignStaff("enno","harvest",v.F.Tiles[0].Id));  // ↳ Das erste Beet einzeln abernten lassen.
+        Until(v,()=>Enno().Body.Jobs is [{Tool:"deliver"}]&&Enno().Body.Next!=null,"Heimfahrt mit Ernte");  // ↳ Tatsächlichen Transport zwischen zwei Schritten beobachten.
+        v=CheckedReload(v,Check);  // ↳ Während der Fahrt bleibt dieselbe Charge vorgemerkt.
+        var route=Enno().Body.Jobs.Single();  // ↳ Der Auftrag stammt vom regulären Rücktransport.
+        Check(v.LoadUnits(Enno())==1&&Free(v,"radish")==0&&v.WheelHolder==Enno()&&Enno().Practice["trade"]==practice,"Verfügbarkeit auf dem Heimweg");  // ↳ Unterwegs gibt es noch keine Praxis.
+        Accept(v.AssignStaff("enno","harvest",v.F.Tiles[1].Id));  // ↳ Eine neue Ernte darf hinter dem laufenden Heimweg stehen.
+        v=CheckedReload(v,Check);  // ↳ Die neue Arbeit darf die erste Einlagerung nicht verdrängen.
+        Check(Enno().Body.Jobs is [{Tool:"deliver"},{Tool:"harvest"}],"Zweite Ernte erst nach Einlagerung");  // ↳ Die Reihenfolge muss erhalten bleiben.
+        var extra=Reload(v);extra.Crew.Single().Body.Jobs.Add(route);  // ↳ Ein zweiter Heimweg hinter der neuen Ernte wäre eine vorweggenommene Fahrt.
+        var misplaced=Reload(v);misplaced.Crew.Single().Body.Jobs.Reverse();misplaced.Crew.Single().Way.Clear();  // ↳ Nur die Aufgabenfolge prüfen, ohne eine veraltete Route als Sperrgrund.
+        Accept(v.StopStaff("enno"));v=CheckedReload(v,Check);  // ↳ Beim Abbruch darf die bereits erarbeitete Ladung nicht verloren gehen.
+        Check(Enno().Body.Jobs is [{Tool:"deliver"}]&&v.WheelHolder==Enno(),"Abbruch muss den Heimweg erhalten");  // ↳ Nur die zweite Ernte entfällt.
+        Accept(v.SendHome("enno"));v=CheckedReload(v,Check);  // ↳ Die Schicht endet vor dem Abladen.
+        Until(v,()=>Enno().Body.Work>0,"Abladen nach Dienstende");v=CheckedReload(v,Check);  // ↳ Auch der begonnene Arbeitsschritt am Haus muss ladbar bleiben.
+        Until(v,()=>!Enno().OnDuty,"Abschluss des Heimwegs");v=CheckedReload(v,Check);  // ↳ Die Rückkehr vollständig abrechnen.
+        Check(v.WheelHolder==null&&Enno().Load==null&&Free(v,"radish")==1&&v.F.Tiles.Count(t=>t.Ready)==1&&  // ↳ Die zweite Ernte bleibt stehen.
+            Enno().Practice["trade"]==practice+1&&v.Payroll.Count==1,"Ein Heimweg, eine Praxis, ein Lohn");  // ↳ Kein doppelter Ertrag aus Abbruch und Schichtende.
+        idle.Crew.Single().Body.Jobs.Add(route);  // ↳ Derselbe Hausauftrag ohne jede Ladung muss beim Speichern scheitern.
+        try{  // ↳ Im Fehlerfall zeigen, ob die leere Fahrt sogar Praxis einbringt.
+            var empty=Reload(idle);empty.Advance(2);  // ↳ Am Haus reicht die Zeit für das vollständige Abladen.
+            Check(false,$"Leerer Heimweg angenommen, Handelspraxis {practice} auf {empty.Crew.Single().Practice["trade"]}");  // ↳ Auch ohne Praxisgewinn wäre die leere Fahrt unzulässig.
+        }catch(InvalidDataException e) when(e.Message.Contains("Personal, Schicht oder Lohnzettel")){}  // ↳ Nur die erwartete Ablehnung der Personalprüfung zählt.
+        RejectStaff(extra,"Doppelter Heimweg mit derselben Ladung angenommen");  // ↳ Auch eine echte Charge deckt keine zweite Fahrt.
+        RejectStaff(misplaced,"Heimweg erst hinter einer anderen Arbeit angenommen");  // ↳ Der Rückweg wird erst bei Bedarf an erster Stelle erzeugt.
+        Console.WriteLine("OK PERSONALHEIMWEG · eine Ernte, ein Praxispunkt, Laden bei Fahrt und Abladen, Abbruch und Schichtende, leere, doppelte und nachgestellte Heimwege abgewiesen");  // ↳ Dieser Beleg ist von der Prüfung des letzten Lagerplatzes getrennt.
+    }  // ↳ Ende der Heimwegprobe.
     static void LastSlot(){  // ↳ Zwei Ernteaufträge konkurrieren um den letzten Lagerplatz.
         var v=Farm(2,false);  // ↳ Beginnt mit zwei selbst angelegten Beeten.
         Ripen(v);  // ↳ Jedes Beet liefert ein Radieschen.
@@ -1522,6 +1557,52 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         try{ValleyStore.Encode(v);Check(false,detail);}  // ↳ Ein fehlerhafter Auftrag darf nicht gespeichert werden.
         catch(InvalidDataException e) when(e.Message.Contains("Personal, Schicht oder Lohnzettel")){}  // ↳ Andere Fehler bleiben sichtbar.
     }  // ↳ Schließt die Gegenprobe ab.
+    static void ShiftLimit(){  // ↳ Dieselbe Grenze gilt für einzelne Aufgaben, Übergaben und laufende Hilfswege.
+        var v=Valley.Create(263);v.F.Money=50000;  // ↳ Ermöglicht wie bei der Warteprobe den Kauf weiterer Parzellen.
+        Accept(v.Engage("tomke",Contract.Vollzeit));Accept(v.SetDuties("tomke",0,false));  // ↳ Eine bezahlte Achtstundenschicht nur für die übergebenen Arbeiten.
+        v=Night(v);  // ↳ Der feste Vertrag beginnt am nächsten Arbeitstag.
+        while(v.S.Land.FirstOrDefault(p=>p.Owner==-1&&v.Adjacent(p)) is {} land)Accept(v.BuyLand(land.Key));  // ↳ Alle Ziele liegen auf eigenen Parzellen.
+        for(int x=-Cell.Half;x<Cell.Half&&v.F.Tiles.Count<129;x+=2)for(int z=-Cell.Half;z<Cell.Half&&v.F.Tiles.Count<129;z+=2){  // ↳ Ein freies Ziel über der Grenze vorsehen.
+            var site=new Site(v.F.Next,"bed",new(x,z),0,0);  // ↳ Vier Quadratmeter entsprechen der regulären Beetgröße.
+            if(site.Cells().Any(c=>v.Land(c)?.Owner!=0)||v.S.Sites.Any(site.Intersects))continue;  // ↳ Keine Fremdflächen oder Überschneidungen.
+            v.S.Sites.Add(site);v.F.Next++;  // ↳ Die Kennung eindeutig vergeben.
+            v.F.Tiles.Add(new(){Id=site.Id,Pos=new(x,z),Crop="radish",Weed=true});  // ↳ Jedes Beet lässt sich unabhängig jäten.
+        }  // ↳ Der weitere Ablauf nutzt reguläre Spielbefehle.
+        var beds=v.F.Tiles.OrderBy(t=>t.Pos.X).ThenBy(t=>((int)t.Pos.X&2)==0?t.Pos.Y:-t.Pos.Y).ToArray();  // ↳ Kurze Wege in Schlangenlinien halten die Arbeit innerhalb der echten Schicht.
+        Check(beds.Length==129&&Valley.WorkLimit==128,"Grenzhof mit einem zusätzlichen Ziel");  // ↳ Die Erwartungen sollen bei einer Änderung der Grenze auffallen.
+        beds[0].Soil.SetMoisture(10);  // ↳ Das erste Beet braucht Wasser und die Kanne ist leer.
+        Worker Person()=>v.Employee("tomke")!;  // ↳ Nach jedem Laden die aktuelle Person verwenden.
+        v=Reload(v);Clock(v,481);  // ↳ Erst nach dem echten Schichtbeginn Aufträge einreihen.
+        Check(Person().OnDuty&&Person().Until==960&&v.S.Water.Can==0&&v.Payroll.Count==1,"Schicht und leere Kanne");  // ↳ Keine künstliche Verlängerung der Schicht.
+        var late=Reload(v);Clock(late,959);  // ↳ Eine freie Liste allein reicht kurz vor Feierabend nicht aus.
+        Check(late.QuoteStaff("tomke","weed",beds[0].Id) is {Ok:false,Code:"time"},"Weg überschreitet Dienstzeit");  // ↳ Das entfernte Beet ist vor Schichtende nicht erreichbar.
+        Accept(v.Order("water",v.By(beds[0].Id)!.At));  // ↳ Der Brunnenweg entsteht erst im laufenden Auftrag.
+        foreach(var bed in beds[1..128])Accept(v.Order("weed",v.By(bed.Id)!.At));  // ↳ Weitere 127 Aufträge auf anderen Beeten.
+        Check(!v.Order("weed",v.By(beds[128].Id)!.At).Ok&&v.Player.Jobs.Count==128,"Spielerliste bei 128 begrenzt");  // ↳ Der 129. Handauftrag muss beim Spieler scheitern.
+        Accept(v.HandOver("tomke"));  // ↳ Alle 128 Aufgaben passen in die ausstehende Arbeitszeit.
+        Check(!v.Busy&&Person().Body.Jobs.Count==128&&v.CanHolder==Person(),"Übergabe aller Aufgaben mit Kanne");  // ↳ Keine Reste oder still ausgelassenen Beete.
+        v=CheckedReload(v,Check);  // ↳ Die volle Liste ist vor dem ersten Schritt gültig.
+        var full=Reload(v);  // ↳ Weitere Vergaben unabhängig vom Brunnenweg prüfen.
+        v.Advance(.05);  // ↳ Das Personal stellt den notwendigen Füllweg vor die Bewässerung.
+        Check(Person().Body.Jobs is [{Tool:"fill"},{Tool:"water"},..]&&Person().Body.Jobs.Count==129,"Automatischer Brunnenweg fehlt");  // ↳ Der zusätzliche Eintrag ist kein weiterer Fachauftrag.
+        v=CheckedReload(v,Check);  // ↳ Der Hof muss auch unterwegs speicherbar bleiben.
+        Check(v.CanHolder==Person()&&!v.Order("water",v.By(beds[0].Id)!.At).Ok&&v.Payroll.Count==1,"Kanne, Beet und einmaliger Lohn nach Laden");  // ↳ Der Weg darf keine zweite Vergabe ermöglichen.
+        var bad=Reload(v);bad.Crew.Single().Body.Jobs[1]=bad.Crew.Single().Body.Jobs[0];  // ↳ Einen zweiten Brunnenweg statt des Gießauftrags einsetzen.
+        RejectStaff(bad,"Doppelter Hilfsweg akzeptiert");  // ↳ Die Ausnahme gilt nur für einen begründeten Weg.
+        bad=Reload(v);bad.Crew.Single().Body.Jobs.Add(bad.Crew.Single().Body.Jobs[0]);  // ↳ Auch mit Füllweg sind 130 Einträge zu viel.
+        RejectStaff(bad,"Zu lange Liste mit Hilfsweg akzeptiert");  // ↳ Kein zusätzlicher Platz nach dem Hilfsweg.
+        int last=beds[128].Id;  // ↳ Das letzte noch unbesetzte Beet bleibt frei erreichbar.
+        Check(full.QuoteStaff("tomke","weed",last) is {Ok:false,Code:"queue"}&&!full.AssignStaff("tomke","weed",last).Ok,"Direkte Zuteilung über 128");  // ↳ Vorschau und Ausführung melden dieselbe Grenze.
+        Accept(full.Order("weed",v.By(beds[128].Id)!.At));  // ↳ Der Spieler kann das freie Beet weiterhin selbst bearbeiten.
+        var before=ValleyStore.Encode(full);  // ↳ Die abgewiesene Übergabe muss beide Listen unverändert lassen.
+        Check(!full.HandOver("tomke").Ok&&before.SequenceEqual(ValleyStore.Encode(full)),"Übergabe über 128 oder Auftrag verloren");  // ↳ Keine heimliche Buchung oder Umordnung.
+        var wrong=Reload(full);wrong.Crew.Single().Body.Jobs.Add(wrong.Player.Jobs.Single());wrong.Player.Jobs.Clear();  // ↳ Ein eindeutiges weiteres Ziel ohne Doppelbelegung einschleusen.
+        RejectStaff(wrong,"129 reguläre Aufträge akzeptiert");  // ↳ Die fachliche Grenze gilt auch beim Einlesen.
+        Until(v,()=>Person().Body.Jobs.Count==127,"Erster Gießauftrag nicht abgeschlossen");  // ↳ Nach einer echten Arbeit ist wieder ein Platz frei.
+        Accept(v.AssignStaff("tomke","weed",last));v=CheckedReload(v,Check);  // ↳ Die zuvor gesperrte Arbeit passt noch in die Schicht.
+        Check(Person().Body.Jobs.Count==128&&v.CanHolder==null&&v.S.Water.Total>0&&v.Payroll.Count==1,"Platz nach Gießen, Kanne und Lohn");  // ↳ Die Gießkanne ist nach der einzigen Wassergabe frei.
+        Console.WriteLine("OK SCHICHTGRENZE · 128 Handaufträge und 128 Personalaufträge, Brunnenweg mit Laden, 129. Arbeit gesperrt, Platz nach der ersten Gabe, Dienstzeit eingehalten");  // ↳ Die getrennten Grenzen im Protokoll ausweisen.
+    }  // ↳ Ende der Schichtgrenze.
     static void ManyWaits(){  // ↳ Der erste Fünfminutenschritt nach Schichtbeginn darf keine offenen Aufgaben verlieren.
         var v=Valley.Create(263);v.F.Money=50000;  // ↳ Finanziert den Platzbedarf eines großen Prüfhofs.
         while(v.S.Land.FirstOrDefault(p=>p.Owner==-1&&v.Adjacent(p)) is {} land)Accept(v.BuyLand(land.Key));  // ↳ Nur eigene Parzellen nutzen.
@@ -1628,8 +1709,10 @@ static class WorkforceTests  // ↳ Definiert die Klasse WorkforceTests
         StudyReservations();  // ↳ Prüft die Teilübergabe vor dem Start eines Beetvergleichs.
         CareComparison();  // ↳ Vergleicht denselben Saatbestand von Hand, in der Morgenrunde und mit zwei Aushilfen.
         CutHandover();  // ↳ Prüft die Übernahme eines Rückschnitts.
+        ShiftLimit();  // ↳ Volle Aufgabenlisten vor und während des Brunnenwegs prüfen.
         ManyWaits();  // ↳ Prüft einen großen Hof bei laufender Schicht.
         WaterDeadline();  // ↳ Prüft zuerst den Wechsel zwischen Gießdienst und Ernte.
+        StaffReturn();  // ↳ Abbruch und Schichtende mit genau einer belegten Heimfahrt prüfen.
         LastSlot();  // ↳ Prüft den Rückweg bei entfallenem Folgeauftrag.
         SharedFrame();  // ↳ Prüft zuerst den Umbau am geteilten Beet.
         WorkFrames();  // ↳ Prüft die Bildraten vor den übrigen Schichtfällen.

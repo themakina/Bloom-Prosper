@@ -355,6 +355,7 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }else if(Player.Jobs.Any(j=>SameWork(j,tool,siteId)))return Refuse(CoopJob(tool)?"Diese Stallarbeit hast du selbst eingeplant.":"Dieses Ziel hast du selbst eingeplant.","taken");  // ↳ Ende von Bedingung tool=="sow"&&Player.Jobs…
         if(StaffReservation(tool,siteId,employedOnly:true) is {} hold)  // ↳ Die Kanne wird im Angebot separat mit Rückgabezeit und Eigengebrauch geprüft.
             return Refuse(hold.Who==w?"Bereits vorgemerkt.":$"{hold.Who.Name} ist hier bereits eingeteilt.","taken");  // ↳ Eigene Vormerkung und fremde Belegung unterscheiden.
+        if(w.Body.Jobs.Count>=WorkLimit)return Refuse($"Die Auftragsliste von {first} ist voll. Warte, bis wieder ein Platz frei ist.","queue");  // ↳ Einzelzuteilung und Übergabe teilen dieselbe Grenze vor der Wegeplanung.
         var (at,start,carried,can,well)=Projection(w);  // ↳ Nutzt für die zusätzliche Aufgabe den verbleibenden Vorrat.
         if(atMinute is {} earliest)start=Math.Max(start,earliest);  // ↳ Eine gerade beendete Tätigkeit gibt die Person erst jetzt frei.
         string kit="von Hand";  // ↳ Initialisiert kit mit "von Hand"
@@ -740,6 +741,16 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         }  // ↳ Ende von Schleife über book.Crew
     }  // ↳ Ende von StaffRerouted
 
+    static bool ValidShiftSize(Worker w){  // ↳ Nur automatisch vorangestellte Wege dürfen über die volle Arbeitsliste hinausgehen.
+        var jobs=w.Body.Jobs;  // ↳ Beim Prüfen des Spielstands ist die Liste bereits auf Vorhandensein geprüft.
+        if(jobs.Count<=WorkLimit)return true;  // ↳ Bisher zulässige Arbeitslisten bleiben unverändert.
+        if(jobs.Count!=WorkLimit+1||jobs.Skip(1).Any(j=>j==null||!StaffTools.Contains(j.Tool)))return false;  // ↳ Hinter dem ersten Weg sind ausschließlich reguläre Aufträge erlaubt.
+        return jobs[0]?.Tool switch{  // ↳ Abfolge wie bei der Ausführung prüfen, ohne veränderliche Tageswerte vorauszusetzen.
+            "fill"=>w.Load==null&&jobs[1].Tool is "water" or "roots" or "hen_water",  // ↳ Der Gang zum Brunnen gehört zum unmittelbar folgenden Wasserauftrag.
+            "deliver"=>w.Load!=null&&!LoadJob(jobs[1].Tool),  // ↳ Vor einem Wechsel der Arbeit zuerst echte Ladung am Haus abgeben.
+            _=>false  // ↳ Eine weitere selbständige Arbeit darf keinen Hilfsweg ersetzen.
+        };  // ↳ Ziel und Inhalt des einzelnen Weges prüft anschließend die gewöhnliche Auftragsprüfung.
+    }  // ↳ Ende der Größenprüfung.
     // Structure only. A condition that the day may change is checked when the work begins, never here.
     internal bool ValidStaff(){  // ↳ Definiert ValidStaff mit Rückgabetyp bool
         if(S.Staff is not {} book)return true;  // ↳ Liefert true, falls S.Staff is not {} book
@@ -790,12 +801,17 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                 if(w.From!=0||a.Jobs.Count!=0||w.Load!=null||w.Wheel||w.Way.Count!=0||a.Next!=null||a.Alpha!=0||a.Work!=0)return false;  // ↳ Liefert false, falls w.From!=0||a.Jobs.Count!=0||w.Load!…
                 continue;  // ↳ Wechselt zum nächsten Durchlauf
             }  // ↳ Ende von Bedingung !w.OnDuty
-            if(w.Paid!=F.Day||w.Seen!=F.Day||a.Jobs.Count>WorkLimit)return false;  // ↳ Liefert false, falls w.Paid!=F.Day||w.Seen!=F.Day||a.Jobs…
+            if(w.Paid!=F.Day||w.Seen!=F.Day||!ValidShiftSize(w))return false;  // ↳ Die bezahlte Schicht darf höchstens einen zwingenden Hilfsweg vor der vollen Liste haben.
             if(a.Next is Cell p?!Map.Edge(a.At,p)||a.Alpha is <0 or >=1:a.Alpha!=0)return false;  // ↳ Liefert false, falls a.Next is Cell p?!Map.Edge(a.At,p)||a…
             if(a.Work!=0&&(a.Next!=null||a.Jobs.Count==0||a.Jobs[0].Goal!=a.At||a.Work>=Length(a.Jobs[0])))return false;  // ↳ Liefert false, falls a.Work!=0&&(a.Next!=null||a.Jobs.Count=…
-            foreach(var j in a.Jobs){  // ↳ Verarbeitet jedes j aus a.Jobs
+            for(int index=0;index<a.Jobs.Count;index++){  // ↳ Nur die erste Position kann einen echten laufenden Heimweg enthalten.
+                var j=a.Jobs[index];  // ↳ Auch zwei inhaltlich gleiche Rückwege anhand ihrer Position unterscheiden.
+                if(j==null)return false;  // ↳ Fehlende Aufträge vor der Werkzeugprüfung zurückweisen.
                 if(j.Tool=="fill"){if(j!=new TaskOrder("fill",Well.Door,Well.Id))return false;continue;}  // ↳ Führt den Zweig aus, wenn j.Tool=="fill"
-                if(j.Tool=="deliver"){if(j!=HomeRun())return false;continue;}  // ↳ Führt den Zweig aus, wenn j.Tool=="deliver"
+                if(j.Tool=="deliver"){  // ↳ Die Ladung selbst wird weiter unten anhand ihrer einzelnen Chargen geprüft.
+                    if(index!=0||w.Load is not {Count:>0}||j!=HomeRun())return false;  // ↳ Leere und vorweggenommene Rückfahrten dürfen keine Handelspraxis bringen.
+                    continue;  // ↳ Ein nachfolgender Arbeitsauftrag bleibt auch während der Rückfahrt möglich.
+                }  // ↳ Die Wiederaufnahme einer Altladung ohne bereits eingereihten Heimweg bleibt unverändert.
                 if(!StaffTools.Contains(j.Tool)||By(j.Id) is not {Owner:0} site||  // ↳ Liefert false, falls !StaffTools.Contains(j.Tool)||By(j.Id)…
                    (j.CutBack?j.Tool!="harvest"||!Bloom.Game.PerennialHerb(j.K)||F.Find(j.Id)?.Crop!=j.K||  // ↳ Die übergebene Schnittkultur bleibt an dieses Beet gebunden.
                        j!=new TaskOrder("harvest",site.Door,site.Id,j.K){CutBack=true}:  // ↳ Kein anderer Zusatz ist beim Rückschnitt erlaubt.

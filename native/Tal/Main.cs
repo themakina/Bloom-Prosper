@@ -174,6 +174,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
     }  // ↳ Ende von InputBox
     internal void LoadWorld(Valley v){  // ↳ Definiert die Aktion LoadWorld
         if(World!=null)Ui.DropSetupChoice();  // ↳ Ein anderer oder erneut geladener Hof übernimmt keine ausstehende Profilfreigabe.
+        waitingPoints=null;  // ↳ Entwürfe im Fachmarkt dürfen nie in einen geladenen oder neuen Hof gelangen.
         ClearPointSeeds();  // ↳ Übernimmt keine unbestätigten Saatpunkte in die nächste Ansicht.
         Ui.ResetGardenLimits();  // ↳ Auch beim erneuten Laden desselben Hofs beginnt der Vergleich im Spiel neu.
         Ui.ResetFreight();  // ↳ Beim Laden Rücksprünge, Angebote und Touren des alten Hofs freigeben.
@@ -629,6 +630,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         if(k.Keycode==Key.Escape){  // ↳ Führt den Zweig aus, wenn k.Keycode==Key.Escape
             if(FreshChoice is {} choice){DecideFresh(choice,false);return;}  // ↳ Escape schließt zuerst die Erntefrage und bewahrt die Kreuzung.
             if(Ui.CloseDensity()||Ui.BackFromFlowers()||Ui.BackFromMind())return;  // ↳ Beendet den Aufruf, falls Ui.BackFromMind()
+            if(PointSeedsActive&&PointSupplyOpen){PointSupplyOpen=false;return;}  // ↳ Erst aus der Saatübersicht zum unveränderten Entwurf zurückkehren.
             if(Ui.BackFromSeedDemand())return;  // ↳ Erst ein weiterer Abbruch verlässt die Saatwahl.
             if(Ui.CloseStain())return;  // ↳ Esc führt von der Lasur zur unveränderten Hausauswahl zurück.
             if(Field.Visible||RemovePrompt||ReloadPrompt||GardenPreview||BackupPreview!=null){Open("profiles");return;}  // ↳ Führt den Zweig aus, wenn Field.Visible||RemovePrompt||ReloadPromp…

@@ -13,6 +13,30 @@ public partial class Main  // ↳ Hält den flüchtigen Entwurf getrennt von ber
     internal bool MixedSeeds=>MixedPreview!=null||MixedBlock!=null;  // ↳ Ein gemischter Entwurf bleibt auch ohne gültige Trennlinie gesperrt.
     internal string? CountBlock=>MixedSeeds?"Für zwei Kulturen setzt du die Punkte einzeln.":  // ↳ Anzahl darf keine der beiden Kulturen überschreiben.
         seedCultures.Count>0&&PointSeedCrop!=seedCultures[0]?"Wähle für Anzahl wieder die bereits gesetzte Kultur.":null;  // ↳ Schützt das erste Saatgut beim vorbereiteten Wechsel.
+    sealed record SavedPoints(Site Target,string Next,bool Count,string[] Crops,PlantOffset[] Points);  // ↳ Beim Marktbesuch nur die gesetzten Punkte dieser Spielsitzung halten.
+    SavedPoints? waitingPoints;  // ↳ Ein vorgemerkter Entwurf bindet weder Boden noch Saat.
+    internal bool HasWaitingPoints=>waitingPoints!=null;  // ↳ Der Rückweg wird nur bei einem gemerkten Entwurf eingeblendet.
+    internal bool RememberPoints(){  // ↳ Vor dem Fensterwechsel eine eigene Kopie der Listen anlegen.
+        if(!PointSeedsActive||!PointSupplyOpen||seedPoints.Count==0||V.By(PointSeedBed) is not {} site)return false;  // ↳ Der Verweis muss noch zum aktuellen Entwurf gehören.
+        waitingPoints=new(site,PointSeedCrop,SeedByCount,[..seedCultures],[..seedPoints]);return true;  // ↳ Kein Spielbefehl und keine Änderung am Speicherformat.
+    }  // ↳ Ende der Übergabe an den Fachmarkt.
+    internal void ResumePoints(){  // ↳ Den Entwurf nur auf derselben, weiterhin gültigen Fläche öffnen.
+        if(waitingPoints is not {} draft||Panel!="seeds")return;  // ↳ Nie einen zweiten Hof oder eine andere Ansicht überschreiben.
+        int id=draft.Target.Id;  // ↳ Die frühere Fläche anhand ihrer festen Kennung prüfen.
+        if(V.By(id)!=draft.Target||V.F.Find(id) is not {Crop:""}){  // ↳ Kein stiller Wechsel des Ortes bei Umbau, Teilung oder Belegung.
+            waitingPoints=null;Tell("Das Beet ist verändert oder belegt. Wähle eine neue Fläche.");return;  // ↳ Eine veraltete Auswahl nachvollziehbar aufheben.
+        }  // ↳ Die Geometrie stimmt weiterhin mit den Punkten überein.
+        MixedPointPlan? plan=null;  // ↳ Eine frühere Übersichtszeichnung ersetzt nicht die aktuelle Prüfung.
+        var check=draft.Crops.Any(k=>k!=draft.Crops[0])?V.PlanMixedPoints(id,draft.Crops,draft.Points,out plan):  // ↳ Beide Zugänge und die aktuelle Belegung kontrollieren.
+            V.SketchSowPoints(id,draft.Crops[0],draft.Points);  // ↳ Laufende Arbeiten und Nachbarpunkte erneut prüfen.
+        if(!check.Ok){Tell(check.Message);return;}  // ↳ Bei einer vorläufigen Sperre einen weiteren Versuch erlauben.
+        BeginPointSeeds(id,draft.Count);PointSeedCrop=draft.Next;  // ↳ Werkzeug und nächste Art wie vor dem Einkauf herstellen.
+        seedCultures.AddRange(draft.Crops);seedPoints.AddRange(draft.Points);  // ↳ Reihenfolge und manuelle Positionen unverändert übernehmen.
+        SeedCountText=seedPoints.Count.ToString();SeedDistributed=draft.Count;MixedPreview=plan;  // ↳ Bei einer Anzahl die angezeigte Verteilung beibehalten.
+        waitingPoints=null;UpdateSeedSpacing();Focus(draft.Target);  // ↳ Den Spieler zum richtigen Beet führen. Die Anzeige liest nun den aktuellen Vorrat.
+    }  // ↳ Ende der Rückkehr zur Punktsaat.
+
+    internal bool PointSupplyOpen;  // ↳ Die Saatübersicht gehört zum laufenden Entwurf.
     internal bool SeedByCount {get;private set;}  // ↳ Im Zahlenmodus wählt ein Weltklick nur das Ziel.
     internal string SeedCountText {get;private set;}="1";  // ↳ Hält auch eine ungültige Eingabe bis zur Korrektur sichtbar.
     internal bool SeedDistributed {get;private set;}  // ↳ Nur eine zur aktuellen Zahl passende Verteilung ist bestätigungsfähig.
@@ -34,6 +58,7 @@ public partial class Main  // ↳ Hält den flüchtigen Entwurf getrennt von ber
     }  // ↳ Ende der Aktualisierung ohne Auftrag oder Speicherung.
 
     void ClearSeedPositions(){  // ↳ Verwirft nur Positionen und lässt das ausgewählte Beet bestehen.
+        PointSupplyOpen=false;  // ↳ Eine neue Fläche beginnt in der Punktansicht.
         seedCultures.Clear();MixedPreview=null;MixedBlock=null;  // ↳ Vergisst die Aufteilung zusammen mit den Positionen.
         seedPoints.Clear();SeedDistributed=false;SeedSpacingA=SeedSpacingB=null;PointSeedIssue="";  // ↳ Eine alte Menge darf nicht mehr gebucht werden.
     }  // ↳ Ende von ClearSeedPositions.
@@ -73,7 +98,7 @@ public partial class Main  // ↳ Hält den flüchtigen Entwurf getrennt von ber
         int max=Planting.For(Valley.Content.Goods[PointSeedCrop],0).On(bed.SquareMetres).Plants;  // ↳ Dieselbe Kapazität begrenzt manuelle Klicks.
         if(!SeedCountValid(max,out int count))return;  // ↳ Ungültige Eingaben bleiben zur Korrektur im Feld.
         var result=V.DistributeSeeds(PointSeedBed,PointSeedCrop,count,out var points);  // ↳ Die Geometrie gehört dem Kern.
-        if(result.Ok)result=V.CheckSowPoints(PointSeedBed,PointSeedCrop,points);  // ↳ Prüft die Saatquelle und Vorräte ohne Vorabbuchung.
+        if(result.Ok)result=V.SketchSowPoints(PointSeedBed,PointSeedCrop,points);  // ↳ Prüft die Saatquelle und Vorräte ohne Vorabbuchung.
         if(!result.Ok){PointSeedIssue=result.Message;return;}  // ↳ Erklärt eine fehlende Verteilung auf der Karte.
         ClearSeedPositions();seedCultures.AddRange(Enumerable.Repeat(PointSeedCrop,points.Length));  // ↳ Auch die verteilten Pflanzen behalten ihre Art beim anschließenden Wechsel zu Einzeln.
         seedPoints.AddRange(points);SeedDistributed=true;UpdateSeedSpacing();  // ↳ Ersetzt die bisherigen Punkte durch die genaue Vorschau.
@@ -83,7 +108,7 @@ public partial class Main  // ↳ Hält den flüchtigen Entwurf getrennt von ber
         seedPoints.RemoveAt(index);PointSeedIssue="";SeedDistributed=false;  // ↳ Erhält alle übrigen Pflanzen in ihrer Reihenfolge.
         seedCultures.RemoveAt(index);MixedPreview=null;MixedBlock=null;  // ↳ Entfernt die zugehörige Art und verwirft den veralteten Schnitt.
         if(seedCultures.Count>1&&seedCultures.Any(c=>c!=seedCultures[0])){  // ↳ Nur zwei tatsächlich verbliebene Arten erfordern eine neue Trennung.
-            var result=V.CheckMixedPoints(PointSeedBed,seedCultures,seedPoints,out var plan);  // ↳ Beim Entfernen darf sich die passende Metergrenze ändern.
+            var result=V.PlanMixedPoints(PointSeedBed,seedCultures,seedPoints,out var plan);  // ↳ Beim Entfernen darf sich die passende Metergrenze ändern.
             MixedPreview=plan;MixedBlock=result.Ok?null:result.Message;  // ↳ Behält die übrigen Positionen auch bei fehlender Saat zur Korrektur.
         }  // ↳ Ende der neuen Flächenprüfung.
         UpdateSeedSpacing();  // ↳ Erst nach der erneuten Prüfung der verbleibenden Teilflächen vergleichen.
@@ -91,7 +116,7 @@ public partial class Main  // ↳ Hält den flüchtigen Entwurf getrennt von ber
     }  // ↳ Ende von RemoveSeed.
 
     internal void UndoPointSeed(){  // ↳ Nimmt nur den letzten gültigen Punkt zurück.
-        if(!SeedByCount&&seedPoints.Count>0)RemoveSeed(seedPoints.Count-1);  // ↳ Im Zahlenmodus bleiben Menge und Verteilung zusammen.
+        if(!PointSupplyOpen&&!SeedByCount&&seedPoints.Count>0)RemoveSeed(seedPoints.Count-1);  // ↳ Im Zahlenmodus bleiben Menge und Verteilung zusammen.
     }  // ↳ Ende von UndoPointSeed.
 
     internal Vector2? SeedScreen(Site site,PlantOffset seed){  // ↳ Teilt die Position zwischen Anzeige und Auswahl einzelner Nummern.
@@ -103,6 +128,7 @@ public partial class Main  // ↳ Hält den flüchtigen Entwurf getrennt von ber
     internal float SeedRadius(int index)=>(index<99?12:17)+(MixedPreview==null?0:4);  // ↳ Hält Beschriftung und Trefferfläche auch bei einer Bereichskennung deckungsgleich.
 
     void PointSeedClick(Vector2 screen,bool remove){  // ↳ Wertet pro Loslassen genau einen Ort auf der sichtbaren Beetfläche aus.
+        if(PointSupplyOpen)return;  // ↳ Klicks neben der Auskunft dürfen die Standorte nicht verändern.
         if(remove&&!SeedByCount&&PointSeedBed!=0&&V.By(PointSeedBed) is {} target){  // ↳ Umschalt wählt die nächste sichtbare Nummer zum Entfernen.
             int index=-1;float best=float.PositiveInfinity;  // ↳ Ein Klick zwischen den Nummern darf keinen Punkt löschen.
             for(int i=0;i<seedPoints.Count;i++)if(SeedScreen(target,seedPoints[i]) is {} at){  // ↳ Berücksichtigt Zoom und Kameradrehung.
@@ -127,8 +153,8 @@ public partial class Main  // ↳ Hält den flüchtigen Entwurf getrennt von ber
         bool mixed=MixedSeeds||seedCultures.Count>0&&PointSeedCrop!=seedCultures[0];  // ↳ Der erste abweichende Punkt eröffnet die Mischkultur.
         seedPoints.Add(next);seedCultures.Add(PointSeedCrop);  // ↳ Position und Art werden stets gemeinsam geprüft.
         MixedPointPlan? plan=null;  // ↳ Eine fehlgeschlagene Probe darf die gültige Vorschau nicht ersetzen.
-        var check=mixed?V.CheckMixedPoints(site.Id,seedCultures,seedPoints,out plan,MixedPreview):  // ↳ Bei Ablehnung gelten die Kennungen der weiterhin sichtbaren Teilbeete.
-            V.CheckSowPoints(site.Id,PointSeedCrop,seedPoints);  // ↳ Für eine Kultur bleibt der bisherige Auftrag unverändert.
+        var check=mixed?V.PlanMixedPoints(site.Id,seedCultures,seedPoints,out plan,MixedPreview):  // ↳ Bei Ablehnung gelten die Kennungen der weiterhin sichtbaren Teilbeete.
+            V.SketchSowPoints(site.Id,PointSeedCrop,seedPoints);  // ↳ Für eine Kultur bleibt der bisherige Auftrag unverändert.
         if(!check.Ok){  // ↳ Ein untrennbarer oder nicht gedeckter Punkt ändert den bisherigen Entwurf nicht.
             seedPoints.RemoveAt(seedPoints.Count-1);seedCultures.RemoveAt(seedCultures.Count-1);  // ↳ Entfernt nur den gerade versuchten Zusatz.
             PointSeedIssue=check.Message;return;  // ↳ Gibt den Grund am geöffneten Saatfenster aus.
@@ -138,7 +164,7 @@ public partial class Main  // ↳ Hält den flüchtigen Entwurf getrennt von ber
     }  // ↳ Ende von PointSeedClick.
 
     internal void ConfirmPointSeeds(){  // ↳ Der einzige Einstieg in den echten Saatauftrag.
-        if(!PointSeedsActive||seedPoints.Count==0)return;  // ↳ Verhindert einen zweiten Auftrag aus einem früheren Fenster.
+        if(!PointSeedsActive||PointSupplyOpen||seedPoints.Count==0)return;  // ↳ Verhindert einen zweiten Auftrag aus einem früheren Fenster.
         if(SeedByCount&&(!SeedDistributed||!SeedCountValid(seedPoints.Count,out int count)||count!=seedPoints.Count))return;  // ↳ Selbst bei noch sichtbarem altem Knopf nur die neue Verteilung zulassen.
         if(MixedBlock!=null)return;  // ↳ Verhindert bei einer gesperrten Aufteilung den Rückfall auf eine einzelne Kultur.
         var result=MixedPreview!=null?V.SowMixedPoints(PointSeedBed,seedCultures,seedPoints):  // ↳ Die beiden Pflegebereiche erhalten eine gemeinsame verbindliche Freigabe.
@@ -190,6 +216,51 @@ public partial class Hud  // ↳ Zeichnet den Entwurf auf der Welt und seine Aus
     }  // ↳ Ende von SeedCountField.
 
     string[]? pointCropNames;  // ↳ Behält die Namen in derselben Reihenfolge wie die Saatliste.
+    static string? SeedBlock(string name,PointStock stock){  // ↳ Die gleiche kurze Rückmeldung für einzelne und gemischte Saatpunkte verwenden.
+        if(stock.Ready)return null;  // ↳ Ein freier Posten deckt den Bedarf vollständig.
+        if(stock.Lot.Line!=0)return $"{name} · Die gewählte Linie reicht nicht. Prüfe den Saatbedarf.";  // ↳ Eine fest gewählte Zuchtlinie niemals durch Handelssaat ersetzen.
+        if(stock.Missing==0)return $"{name} · Die Saat liegt in mehreren Posten. Prüfe den Saatbedarf.";  // ↳ Ein Auftrag verwendet immer nur einen Posten.
+        return name+(stock.Missing==1?" · 1 Portion fehlt.":$" · {stock.Missing} Portionen fehlen.")+" Siehe Saatbedarf.";  // ↳ Die fehlende Menge schon vor dem Öffnen nennen.
+    }  // ↳ Ende der Auskunft zur Freigabe.
+
+    void PointSupply(int count,Tile bed){  // ↳ Verwende die tatsächlich zugeordneten Punkte und die Fläche jedes Abschnitts.
+        string? shortage=null;  // ↳ Für die Suche zuerst die tatsächlich fehlende Art verwenden.
+        void Row(string label,string crop,double area,int n,int y,Color color){  // ↳ Vorrat und Posten in Saatportionen nebeneinander erklären.
+            var good=Valley.Content.Goods[crop];  // ↳ Name und natürliche Pflanzdichte der jeweiligen Art.
+            int need=Planting.For(good).On(area).WithSpots(n).Portions;  // ↳ Dieselbe Rundung wie bei der verbindlichen Aussaat.
+            var stock=V.PointSeedStock(crop,need);  // ↳ Eine inzwischen vorgemerkte Arbeit oder Lieferung sofort berücksichtigen.
+            Icon(crop,Left+13,y,26);T($"{label}{n} × {good.Name}",Left+34,y,Span-34,18,Ink,false,true);  // ↳ Abschnitt und Pflanzenzahl auch ohne Farberkennung zeigen.
+            DrawLine(new(Left,y+19),new(Left+Span,y+19),color,2);  // ↳ Die Kennfarbe der Punkte im Beet aufnehmen.
+            T($"Bedarf {need}   ·   Frei {stock.Free}   ·   Belegt {stock.Reserved}",Left,y+39,Span,16,Ink);  // ↳ Reservierte Portionen zählen nicht zum freien Bestand.
+            var lot=stock.Lot;  // ↳ Die Saatgutbank bestimmt den verwendbaren Posten.
+            T(lot.Name,Left,y+65,Span-97,16,Fade);  // ↳ Die gewählte Linie bleibt auch bei zu geringem Vorrat erkennbar.
+            T($"{lot.Free} frei",Left+Span-94,y+65,94,16,lot.Ok?Green:Rust,right:true);  // ↳ Diese Teilmenge darf nicht zusätzlich zum freien Lager gezählt werden.
+            int arriving=V.OrderedSeed(crop);  // ↳ Bezahlte, noch nicht abgeladene Portionen getrennt ausweisen.
+            if(!stock.Ready&&lot.Line==0&&arriving<need-lot.Free)shortage??=crop;  // ↳ Bezahlte Ware und eigene Zuchtlinien nicht nochmals zum Kauf vorschlagen.
+            T($"Noch abzuholen   ·   {arriving}",Left,y+90,Span,15,Fade);  // ↳ Abholung ist keine Freigabe.
+            int missing=Math.Max(0,need-lot.Free);  // ↳ Zum Säen muss ein einzelner Posten die ganze Fläche decken.
+            string gap=missing==1?"1 Portion fehlt":$"{missing} Portionen fehlen";  // ↳ Die konkrete Lücke des angezeigten Postens nennen.
+            string help=stock.Ready?"Dieser Posten reicht aus.":lot.Line!=0?$"{gap}. Linie in der Saatgutbank prüfen.":  // ↳ Für gebundene Zuchtlinien hilft ein Kauf von Handelssaat allein nicht.
+                arriving>=missing?$"{gap}. Bezahlte Saat abholen.":$"{gap}. Weniger Punkte setzen oder Saat im Fachmarkt besorgen.";  // ↳ Eine bezahlte Lieferung vor einem weiteren Kauf berücksichtigen.
+            Hint(help,Left,y+116,Span,stock.Ready?Green:Rust,15,19);  // ↳ Auskunft ohne Bestellung und ohne Auftrag.
+        }  // ↳ Ende eines Abschnitts.
+        T("Alle Mengen in Saatportionen",Left,237,Span,16,Fade);  // ↳ Pflanzenzahl und Portionen auseinanderhalten.
+        if(App.MixedPreview is {} split){  // ↳ A und B folgen der Vorschau, auch bei vertauschter Zeichenfolge.
+            Row("A · ",split.FirstCrop,split.First.Area,split.FirstPoints.Length,273,Mint);  // ↳ Der erste Abschnitt bleibt unabhängig vom zweiten.
+            Row("B · ",split.SecondCrop,split.Second.Area,split.SecondPoints.Length,451,Ochre);  // ↳ Jede Kultur muss für sich vollständig gedeckt sein.
+        }else Row("",App.SeedCultures[0],bed.SquareMetres,count,273,Mint);  // ↳ Einzeln und automatisch verteilte Punkte haben dieselbe Berechnung.
+        T("Rückweg in dieser Sitzung über Saatgut",Left,619,Span,15,Fade);  // ↳ Der Merkzettel gilt für diesen geöffneten Hof.
+        Button(Left,645,169,40,App.HasWaitingPoints?"Plan ersetzen":"Zum Fachmarkt",()=>{  // ↳ Einen bestehenden Merkzettel nur mit ausgewiesener Ersetzung überschreiben.
+            if(!App.RememberPoints())return;  // ↳ Vor dem Schließen des Fensters die Standorte sichern.
+            OpenStore(pane:V.PendingPurchase==null?StorePane.Articles:StorePane.Basket);  // ↳ Einen offenen Einkauf zeigen, ohne die Einkaufsliste anzufassen.
+            if(shortage!=null&&V.PendingPurchase==null){  // ↳ Die erste fehlende Handelssaat nur als Suchbegriff einsetzen.
+                product=shortage;storeSearch=Valley.RangeGoods[shortage].Name;  // ↳ Keine Ware ungefragt in den Warenkorb legen.
+                storeQty=shoppingList.Find(r=>r.Key==product)?.Units??1;  // ↳ Eine schon geplante Menge unverändert lassen.
+            }  // ↳ Ohne Mangel bleibt der gesamte Katalog zugänglich.
+        },size:16,advice:"Punkte für diese Sitzung merken und Fachmarkt öffnen. Zurück über Saatgut und Zum Entwurf.");  // ↳ Zurückkommen bleibt eine ausdrückliche Wahl.
+        Button(Left+177,645,170,40,"Zum Entwurf",()=>App.PointSupplyOpen=false,primary:true,size:16,advice:"Punkte behalten und weiterplanen.");  // ↳ Die Liste selbst kann niemals eine Aussaat auslösen.
+    }  // ↳ Ende des Vorratsvergleichs.
+
     string? MixedSeedSummary(MixedPointPlan plan){  // ↳ Verwendet die tatsächlich belegte Teilfläche jeder Kultur.
         string? blocked=App.MixedBlock;  // ↳ Die letzte Prüfung umfasst auch die beiden Saatquellen.
         void Portion(string label,string crop,Site area,int count,int y,Color color){  // ↳ Ordnet Anzahl, Aufwand und Ertrag dem jeweiligen Bereich zu.
@@ -198,10 +269,10 @@ public partial class Hud  // ↳ Zeichnet den Entwurf auf der Welt und seine Aus
             DrawCircle(new(Left+12,y),11,color);T(label,Left,y,24,15,Pine,true);  // ↳ Die Kennung entspricht den nummerierten Marken im Beet.
             Icon(crop,Left+43,y,25);T($"{count} × {good.Name}",Left+60,y,167,16,Ink);  // ↳ Trennt Pflanzenzahl von Portionen.
             string units=used.Portions==1?"1 Portion":$"{used.Portions} Portionen";  // ↳ Einzelne Pflanzen können eine Portion gemeinsam nutzen.
-            bool missing=V.FreeSeed(crop)<used.Portions;  // ↳ Erkennt eine zwischenzeitliche Reservierung ohne neue Teilungssuche.
-            T(units,Left+229,y,118,16,missing?Rust:Green,right:true);  // ↳ Weist den Bedarf beider Kulturen getrennt aus.
+            var stock=V.PointSeedStock(crop,used.Portions);  // ↳ Erkennt eine zwischenzeitliche Reservierung ohne neue Teilungssuche.
+            T(units,Left+229,y,118,16,stock.Ready?Green:Rust,right:true);  // ↳ Weist den Bedarf beider Kulturen getrennt aus.
             T($"{area.Area:0.##} m² · Keimziel {Planting.StartWater(good,0)} % · Ertrag bis {used.Yield}",Left+29,y+23,Span-29,15,Fade);  // ↳ Zeigt die Pflegeziele für beide Bereiche.
-            if(missing)blocked??=$"Zu wenig freie Saat für {good.Name}.";  // ↳ Kein Teilauftrag bei fehlenden Portionen.
+            blocked??=SeedBlock(good.Name,stock);  // ↳ Kein Teilauftrag bei fehlenden Portionen.
         }  // ↳ Ende der Kulturzeile.
         T($"Säen teilt Beet {plan.First.BedNumber} in A und B.",Left,375,Span,17,Ink);  // ↳ Beide Teilflächen vor der Bestätigung ankündigen.
         Portion("A",plan.FirstCrop,plan.First,plan.FirstPoints.Length,404,Mint);  // ↳ Die Lage im Beet bestimmt die Reihenfolge.
@@ -223,11 +294,14 @@ public partial class Hud  // ↳ Zeichnet den Entwurf auf der Welt und seine Aus
         T(effect,Left,563,Span,15,Ink);  // ↳ Mit einem Punkt weniger lässt sich der Vergleich unmittelbar wiederholen.
     }  // ↳ Ende der Wurzelvorschau.
     void PointSeedPanel(){  // ↳ Zeigt stets nur den Bedarf der wirklich markierten Pflanzen.
-        Side("Saatgut   /   Freiland","Punktsaat",590);  // ↳ Lässt die Beetfläche für Weltklicks frei.
+        Side("Saatgut   /   Freiland",App.PointSupplyOpen?"Saatbedarf":"Punktsaat",590);  // ↳ Lässt die Beetfläche für Weltklicks frei.
         var crop=App.PointSeedCrop;var good=Valley.Content.Goods[crop];  // ↳ Nutzt die beim Start gewählte Kultur.
         int n=App.SeedPoints.Count,id=App.PointSeedBed;  // ↳ Liest die aktuelle Punktzahl einmal.
         bool auto=App.SeedByCount;  // ↳ Der Zahlenmodus plant erst auf ausdrückliche Anforderung.
         var bed=id>0?F.Find(id):null;  // ↳ Die Fläche stammt aus dem tatsächlichen Beet oder Teilbeet.
+        bool overview=n>0&&bed is {Crop:""}&&App.MixedBlock==null;  // ↳ Bei ungültiger Teilung keine scheinbar genaue Vorratsrechnung anbieten.
+        if(App.PointSupplyOpen&&overview){PointSupply(n,bed!);return;}  // ↳ Die gesetzten Punkte bleiben in der Welt sichtbar.
+        App.PointSupplyOpen=false;  // ↳ Nach einer externen Änderung den Sperrgrund im Entwurf anzeigen.
         Icon(crop,Left+15,234,28);  // ↳ Zeigt das Saatgut für den nächsten Klick.
         if(auto)T(good.Name,Left+36,234,187,19,Ink,false,true);  // ↳ Eine Verteilung bezieht sich auf genau eine Kultur.
         else{  // ↳ Nur die Einzelwahl erlaubt einen Wechsel innerhalb der Zeichnung.
@@ -266,7 +340,7 @@ public partial class Hud  // ↳ Zeichnet den Entwurf auf der Welt und seine Aus
                     string units=used.Portions==1?"1 Portion":$"{used.Portions} Portionen";  // ↳ Beschriftet auch einzelne Portionen verständlich.
                     T($"Keimziel {Planting.StartWater(current,0)} % · Ertrag bis {used.Yield} · {units}",Left,456,Span,15,Green);  // ↳ Zeigt die Feuchteschwelle der ersten Wachstumsphase.
                     if(App.SeedSpacingA is {} spacing)SeedDistance(spacing,"",483);  // ↳ Die Berechnung wird bei der Eingabe aktualisiert und beim Zeichnen nur gelesen.
-                    if(V.FreeSeed(planted)<used.Portions)blocked="Für die markierten Punkte fehlt freie Saat.";  // ↳ Hält die Anzeige bei geändertem Vorrat aktuell.
+                    blocked=SeedBlock(current.Name,V.PointSeedStock(planted,used.Portions));  // ↳ Hält die Anzeige bei geändertem Vorrat aktuell.
                 }  // ↳ Ende der Berechnung für belegte Plätze.
             }  // ↳ Ende des unveränderten Einzelmusters.
         }else distribution=blocked=id==0?"Wähle ein eigenes leeres Freilandbeet.":"Das Beet ist nicht mehr frei. Brich die Punktsaat ab.";  // ↳ Eine bereits belegte Fläche bleibt geschützt.
@@ -278,6 +352,7 @@ public partial class Hud  // ↳ Zeichnet den Entwurf auf der Welt und seine Aus
         if(auto)Button(Left,596,169,38,"Verteilen",App.DistributePointSeeds,blocked:App.SeedDistributed?"Punkte sind verteilt.":distribution,size:16);  // ↳ Erzeugt nur die Vorschau.
         else Button(Left,596,169,38,"Punkt zurück",App.UndoPointSeed,blocked:n==0?"Noch kein Punkt gesetzt.":null,size:16);  // ↳ Ermöglicht die Korrektur ohne Neuanfang.
         Button(Left+177,596,170,38,"Abbrechen",()=>App.Open(""),size:16);  // ↳ Verwirft den gesamten Entwurf ohne Auftrag.
-        Button(Left,645,Span,40,"Punkte säen",App.ConfirmPointSeeds,blocked:blocked,primary:true,size:18,advice:ready);  // ↳ Die Abstands- und Wurzelvorschau gibt selbst keine Arbeit frei.
+        Button(Left,645,169,40,"Saatbedarf",()=>App.PointSupplyOpen=true,blocked:overview?null:"Setze zuerst gültige Punkte.",size:16,advice:"Vorrat, Saatposten und ausstehende Abholung prüfen.");  // ↳ Bedarf auch bei leerem Lager anzeigen.
+        Button(Left+177,645,170,40,"Punkte säen",App.ConfirmPointSeeds,blocked:blocked,primary:true,size:16,advice:ready);  // ↳ Die Abstands- und Wurzelvorschau gibt selbst keine Arbeit frei.
     }  // ↳ Ende von PointSeedPanel.
 }  // ↳ Ende der Anzeige.

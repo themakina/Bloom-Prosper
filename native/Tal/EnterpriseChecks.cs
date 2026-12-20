@@ -7,6 +7,84 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 // of the ledger must show what the statements of the core say. Looking never changes the farm.
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
+    IEnumerable<int> SaleDeadlineChecks(){  // ↳ Vergleicht zwei Verkaufsmengen bei aufeinanderfolgenden Vertragsabenden.
+        phase="Verkaufsfrist";LoadWorld(Valley.Create(263));yield return 0;  // ↳ Beginnt auf einem eigenen Hof ohne fremde Aufträge.
+        V.F.Money=500;Must(V.Build("stand",new(0,5)).Ok,"Hofstand für den zweiten Verkaufsweg");  // ↳ Beide Angebote entnehmen dieselben freien Chargen.
+        var terms=V.DealQuote("radish",new(2,1));  // ↳ Vereinbart zwei vollständige Abholungen mit einem Tag Abstand.
+        Must(terms is {Units:8,First:4,Last:5}&&V.SignDeal(terms).Ok,"Je acht Radieschen an Tag vier und fünf");  // ↳ Hält Menge und Termine der Gegenprobe fest.
+        while(V.F.Day<terms.First)Must(V.Finish().Ok,"Bis zur ersten Abholung");  // ↳ Die Ware kommt frisch am Abholtag ins Haus.
+        for(int i=0;i<17;i++){  // ↳ Genau ein Stück bleibt über beide Abholungen hinaus frei.
+            V.F.Bag[terms.K][terms.Grade]++;  // ↳ Zählt eine verfügbare Einheit in Vertragsgüte.
+            V.S.Lots.Add(new(V.F.Next++,terms.K,terms.Grade,1,V.F.Day,V.F.Day+Valley.ShelfLife(terms.K)-1));  // ↳ Gibt jedem Stück einen eigenen haltbaren Warenbeleg.
+        }  // ↳ Ende der Vorratsvorbereitung.
+        var before=ValleyStore.Encode(V);LoadWorld(ValleyStore.Decode(before));  // ↳ Die Vorschau beginnt mit einem gültigen gespeicherten Hof.
+        Open("shop");yield return 0;Hit("Charge radish 1");yield return 0;  // ↳ Wählt die echte Handelszeile.
+        Ui.Widget<HSlider>("quantity").Value=2;yield return 0;yield return 0;  // ↳ Der erste Abend bleibt gedeckt, am zweiten fehlt ein Stück.
+        const string warning="Vertrag Tag 5 · Lager −1";  // ↳ Erwartet ausschließlich den ersten schlechter gedeckten Abend.
+        Must(Amount==2&&Ui.ShopDealStock==warning,"Folgefrist vor Verkauf sichtbar · "+Ui.ShopDealStock);  // ↳ Der erste Abend allein wäre irreführend.
+        Must(Ui.HasAction("Zum Markt bringen")&&Ui.HasAction("Vor Ort verkaufen")&&Ui.HasAction("Verkaufsmenge kürzen"),"Beide Wege bleiben wählbar");  // ↳ Die Warnung erzwingt keine Kürzung.
+        Ui.AuditPremium();Hit("Verkaufsmenge kürzen");yield return 0;yield return 0;  // ↳ Ändert die Auswahl nur auf ausdrücklichen Wunsch.
+        Must(Amount==1&&Ui.ShopDealStock.Contains("17 frei")&&!Ui.HasAction("Verkaufsmenge kürzen"),"Ein Stück bleibt ohne spätere Lücke verkäuflich");  // ↳ Der Hinweis verschwindet bei ausreichendem Vorrat.
+        Ui.Widget<HSlider>("quantity").Value=2;yield return 0;yield return 0;  // ↳ Wählt die größere Menge erneut.
+        Must(Ui.ShopDealStock==warning&&before.SequenceEqual(ValleyStore.Encode(V)),"Mengenvergleich ohne Auftrag, Zahlung oder Reservierung");  // ↳ Der Warnhinweis berührt die Hofdaten nicht.
+        decimal cash=V.F.Money,price=V.Offer(V.Market.Id,terms.K,terms.Grade,2)!.Price;  // ↳ Hält den tatsächlichen Preis des Marktangebots fest.
+        Hit("Zum Markt bringen");yield return 0;  // ↳ Gibt die größere Ladung trotz Hinweis bewusst frei.
+        Must(V.Selling&&V.F.Money==cash&&V.DealStock(terms.K,terms.Grade)==15,"Reservierung vor der Zahlung");  // ↳ Nur die zwei ausgewählten Stücke sind unterwegs.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();  // ↳ Setzt den Marktweg nach Laden bis zur Übergabe fort.
+        Must(V.F.Money==cash+price&&V.Stock==15&&V.RemainingDealWeeks()[1].Evening.Missing==1,"Ein Verkauf und ein fehlendes Stück am zweiten Abend");  // ↳ Vergleicht den Hinweis mit dem verbleibenden Vertrag.
+        Must(V.Finish().Ok&&V.Deal is {Done:1,Missed:0,Next:5}&&V.Stock==7,"Erster Abend vollständig beliefert");  // ↳ Die frühere Lieferung kostet acht Stück.
+        Must(V.Finish().Ok&&V.Deal==null&&V.Stock==7&&V.F.Reports[^1].Log.Expense.GetValueOrDefault("Vertragsstrafe")==terms.Penalty,"Zweite Vollabholung fällt tatsächlich aus");  // ↳ Die sieben verbliebenen Stücke bleiben im Haus.
+        GD.Print("OK VERKAUFSFRIST 3D · Tag 5 bei zwei Stück gefährdet · ein Stück ohne Lücke · Marktverkauf nach Laden und beide Abende geprüft");  // ↳ Meldet den vollständigen Bedienweg.
+    }  // ↳ Ende der Fristprobe.
+    IEnumerable<int> StandDeadlineChecks(){  // ↳ Unterscheidet die bestehende Lücke von der Entnahme am eigenen Stand.
+        LoadWorld(Valley.Create(263));yield return 0;V.F.Money=500;  // ↳ Beginnt unabhängig von der Marktprobe.
+        Must(V.Build("stand",new(0,5)).Ok,"Hofstand für Teilabholung");  // ↳ Nutzt die reguläre regionale Abnahme.
+        var q=V.DealQuote("radish",new(2,1),true);Must(V.SignDeal(q).Ok,"Teilabholung zulassen");  // ↳ Die Mühle nimmt auch einen Rest mit.
+        while(V.F.Day<q.First)Must(V.Finish().Ok,"Erster Teilabholtag");  // ↳ Beide Fristen liegen in der Haltbarkeit.
+        for(int i=0;i<16;i++){  // ↳ Nur fünfzehn der sechzehn Stücke erfüllen die Mindestgüte.
+            int grade=i==0?0:1;V.F.Bag[q.K][grade]++;  // ↳ Die einzelne niedrigere Güte bleibt frei verkäuflich.
+            V.S.Lots.Add(new(V.F.Next++,q.K,grade,1,V.F.Day,V.F.Day+Valley.ShelfLife(q.K)-1));  // ↳ Hält beide Güten getrennt.
+        }  // ↳ Ende der Vorratsvorbereitung.
+        var saved=ValleyStore.Encode(V);Open("shop");yield return 0;Hit("Charge radish 0");yield return 0;  // ↳ Wählt zunächst die ungeeignete Charge.
+        Must(V.RemainingDealWeeks()[1].Evening.Missing==1&&Ui.ShopDealStock.Contains("15 frei")&&!Ui.HasAction("Verkaufsmenge kürzen"),"Mindergüte verändert die Lücke nicht");  // ↳ Keine Warnung für die bereits fehlende Einheit.
+        Hit("Charge radish 1");yield return 0;Ui.Widget<HSlider>("quantity").Value=2;yield return 0;yield return 0;  // ↳ Wählt zwei tatsächlich benötigte Stücke.
+        Must(Ui.ShopDealStock=="Vertrag Tag 5 · Lager −2"&&!Ui.HasAction("Verkaufsmenge kürzen")&&saved.SequenceEqual(ValleyStore.Encode(V)),"Nur die zwei zusätzlichen Fehlstücke anzeigen");  // ↳ Selbst ein Stück würde die Lücke vergrößern.
+        var stand=V.S.Sites.Single(b=>b.Kind=="stand"&&b.Owner==0);decimal price=V.Offer(stand.Id,q.K,1,2)!.Price,cash=V.F.Money;  // ↳ Prüft den Hofstandspreis einschließlich Zuschlag.
+        Hit("Vor Ort verkaufen");yield return 0;Must(V.Selling&&V.F.Money==cash,"Hofverkauf erst bei Übergabe buchen");  // ↳ Der Hinweis sperrt die bestätigte Fahrt nicht.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();  // ↳ Schließt genau diese Übergabe nach dem Laden ab.
+        Must(V.F.Money==cash+price&&V.RemainingDealWeeks()[1].Evening is {Missing:3,ExpectedPickup:5},"Eine bestehende und zwei weitere fehlende Einheiten");  // ↳ Der zweite Abend darf fünf Stück erwarten.
+        Must(V.Finish().Ok&&V.Deal is {Done:1,Missed:0}&&V.Finish().Ok&&V.Deal==null,"Beide Abende abgerechnet");  // ↳ Lässt zuerst die acht und dann die fünf Stück abholen.
+        var log=V.F.Reports[^1].Log;  // ↳ Vergleicht die Abrechnung des zweiten Abends mit der Prognose.
+        Must(log.Sales.GetValueOrDefault(q.K)==5&&log.Income.GetValueOrDefault("Lieferungen")==5*q.Price/q.Units&&log.Expense.GetValueOrDefault("Vertragsstrafe")==q.Penalty&&  // ↳ Fünf vereinbarte Stückpreise und eine einzige Ausfallstrafe.
+            V.Stock==1&&V.FreeForSale(q.K,0)==1,"Teilzahlung und unberührte Mindergüte");  // ↳ Die ungeeignete Charge blieb bei beiden Abholungen im Haus.
+        GD.Print("OK TEILFRIST 3D · Hofstand meldet zwei zusätzlich fehlende Stücke · fünf bezahlt, einmal Strafe, Mindergüte bleibt");  // ↳ Bestätigt den zweiten Verkaufsweg.
+    }  // ↳ Ende des Vergleichs mit vorhandener Fehlmenge.
+    IEnumerable<int> LiveOfferChecks(){  // ↳ Prüft die letzte Freigabe bei knapper Kaufkraft und veränderter Ersatzware.
+        LoadWorld(Valley.Create(263));yield return 0;V.F.Money=500;V.F.Options.Market=false;  // ↳ Der feste Listenpreis trennt Bestandsänderungen von Preisschwankungen.
+        Must(V.BuyBarrow().Ok,"Schubkarre für die volle Ladung");  // ↳ Der Spieler kann alle 24 Stück transportieren.
+        var q=V.DealQuote("radish",new(2,1));Must(V.SignDeal(q).Ok,"Zwei Abholungen für den Angebotswechsel");  // ↳ Die Fristen an Tag vier und fünf benötigen zusammen sechzehn Stück.
+        for(int i=0;i<24;i++){  // ↳ Alle Chargen halten bis zum zweiten Vertragsabend.
+            V.F.Bag[q.K][1]++;  // ↳ Legt jeweils eine Einheit in Vertragsgüte bereit.
+            V.S.Lots.Add(new(V.F.Next++,q.K,1,1,V.F.Day,V.F.Day+Valley.ShelfLife(q.K)-1));  // ↳ Die letzten Chargen lassen sich unabhängig von der Verkaufsladung sperren.
+        }  // ↳ Ende des Vorratsaufbaus.
+        var start=ValleyStore.Encode(V);Open("shop");yield return 0;Hit("Charge radish 1");yield return 0;yield return 0;  // ↳ Die Maximalmenge übersteigt das Geld jedes Haushalts.
+        Must(Amount==24&&!Ui.HasAction("Zum Markt bringen")&&!Ui.HasAction("Verkaufsmenge kürzen")&&Ui.ShopDealStock.Contains("Kein Angebot")&&  // ↳ Ohne Käufer darf keine angebotene Ladung vorgetäuscht werden.
+            start.SequenceEqual(ValleyStore.Encode(V)),"Kein Angebot für die volle Schubkarre · "+Ui.ShopDealStock);  // ↳ Die unbestätigte Auswahl ist buchungsfrei.
+        Ui.Widget<HSlider>("quantity").Value=9;yield return 0;yield return 0;  // ↳ Bei neun verkauften Stücken fehlt eines am zweiten Abend.
+        Must(Ui.ShopDealStock=="Vertrag Tag 5 · Lager −1"&&Ui.HasAction("Verkaufsmenge kürzen"),"Acht Stück noch ohne Lücke");  // ↳ Das alte Kürzungsziel liegt bei acht.
+        void HoldLast()=>Must(V.CommitReview(V.PlanReview(V.S.Lots.Last(l=>l.HeldSince==0).Id,1)).Ok,"Andere Charge sperren");  // ↳ Ändert nur die freie Reserve unmittelbar vor dem Klick.
+        HoldLast();var held=ValleyStore.Encode(V);Hit("Verkaufsmenge kürzen");yield return 0;yield return 0;  // ↳ Wählt den nun überholten Vorschlag.
+        Must(Amount==9&&Ui.ShopDealStock=="Vertrag Tag 5 · Lager −2"&&held.SequenceEqual(ValleyStore.Encode(V)),"Unsichere Kürzung verworfen");  // ↳ Die acht Stück dürfen nicht ungefragt übernommen werden.
+        Hit("Verkaufsmenge kürzen");yield return 0;yield return 0;  // ↳ Die neue Empfehlung muss separat gewählt werden.
+        Must(Amount==7&&!Ui.HasAction("Verkaufsmenge kürzen"),"Sieben Stück decken beide Abende");  // ↳ Nach dem Verkauf blieben genau sechzehn frei.
+        var offer=V.Offer(V.Market.Id,q.K,1,7)!;HoldLast();var again=ValleyStore.Encode(V);  // ↳ Preis und Verkaufschargen bleiben gleich, nur ein weiteres Ersatzstück entfällt.
+        Must(offer==V.Offer(V.Market.Id,q.K,1,7),"Gleicher Käufer, Preis und gleiche Ladung");  // ↳ Schließt die gewöhnliche Sperre bei einer geänderten Ladung aus.
+        Hit("Zum Markt bringen");yield return 0;yield return 0;  // ↳ Versucht den inzwischen riskanten Verkauf über den bisherigen Knopf.
+        Must(!V.Selling&&Ui.ShopDealStock=="Vertrag Tag 5 · Lager −1"&&again.SequenceEqual(ValleyStore.Encode(V)),"Neue Lücke vor Freigabe zeigen");  // ↳ Der erste Klick auf den alten Stand bucht nichts.
+        decimal cash=V.F.Money;Hit("Zum Markt bringen");yield return 0;Drain();  // ↳ Nach erneuter Prüfung bleibt die Entscheidung beim Spieler.
+        Must(V.F.Money==cash+offer.Price&&V.DealStock(q.K,1)==15,"Bestätigte Ladung genau einmal bezahlt");  // ↳ Die beiden gesperrten Stücke bleiben außerhalb der Deckung.
+        GD.Print("OK ANGEBOTSWECHSEL 3D · volle Karre ohne Käufer · alte Kürzung verworfen · neue Vertragslücke vor erneuter Marktfreigabe");  // ↳ Meldet nur den vollständig geprüften Bedienweg.
+    }  // ↳ Ende der Prüfung am Verkaufsfenster.
     IEnumerable<int> DealCycleChecks(){  // ↳ Wählt die Laufzeit im Dorf und verfolgt die echte Abholung bis ins Buch.
         static bool Fits(OptionButton field){  // ↳ Kontrolliert jede Auswahl auch bei 120 Prozent Schriftgröße.
             int size=(int)Math.Round(Botanical.BodySize*1.2);  // ↳ Entspricht der Größenberechnung im Dorfhandel.
@@ -744,6 +822,9 @@ public partial class Main  // ↳ Definiert die Klasse Main
         AddTomato();Open("village");yield return 0;  // ↳ Die letzte freie Lagereinheit ersetzt die Ernte.
         Must(Ui.DealRows.All(w=>w.NightRisk==0)&&Ui.DealHarvestNote.Contains("Einlagerung"),"Passende Ersatzware hebt die Warnung auf");  // ↳ Der tatsächliche Frost auf dem Beet löst keine pauschale Warnung aus.
         foreach(int frame in DealCycleChecks())yield return frame;  // ↳ Prüft zusätzlich die Wahl und die laufenden Termine nach dem Laden.
+        foreach(int frame in SaleDeadlineChecks())yield return frame;  // ↳ Prüft die Folgefrist am echten Marktangebot.
+        foreach(int frame in StandDeadlineChecks())yield return frame;  // ↳ Prüft den Hofstand und die bestehende Fehlmenge bei Teilabholung.
+        foreach(int frame in LiveOfferChecks())yield return frame;  // ↳ Prüft Änderungen bis zum letzten Klick.
         GD.Print("OK LIEFERVERTRAG IM SPIEL · Frost und Wasser für dasselbe Stück, Entwarnung durch Ersatzware · Zeit knapp vor Mitternacht, Entwarnung durch Lagerware · Ein Reststück verfällt vor Woche zwei · Wasserrisiko vor und nach Zusage, nach Gießen behoben · Bedingungen und Machbarkeit im Dorfhandel, erste Lücke von Woche 1 auf 2 verschoben, Vertrag einmal geschlossen, Regelprüfung der Bedienflächen, Speichern und Laden · offene Wochen 3 und 4, erste Lücke in Woche 3");  // ↳ Bestätigt den verbleibenden Wochenplan im geladenen Dorfhandel.
         LoadWorld(Valley.Create(263));Open("");yield return 0;  // ↳ Ruft LoadWorld mit Valley.Create(263) auf
     }  // ↳ Ende von EnterpriseChecks

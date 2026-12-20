@@ -125,20 +125,37 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     }  // ↳ Ende von QuoteRoutes
     public string FreightDealNote(Manifest plan)=>plan.CanStart&&plan.Options.Source==0?  // ↳ Nur ein möglicher Abgang aus dem Haus berührt die Abholung.
         StockDealNote(plan.Lines.SelectMany(l=>Enumerable.Repeat(l.Lot,l.N))):"";  // ↳ Für jede Einheit der Fahrt zählt die tatsächlich zugeordnete Charge.
-    public string StockDealNote(IEnumerable<int> units){  // ↳ Lieferung, Einlagerung und Küche nutzen dieselben Termine und Restmengen.
-        if(Deal is not {} d||!DealIntact)return "";  // ↳ Ohne laufenden Vertrag ist keine Projektion nötig.
-        var cargo=units.GroupBy(id=>id).ToDictionary(g=>g.Key,g=>g.Count());  // ↳ Auch mehrere Zutaten oder Übergaben aus derselben Charge zählen stückweise.
-        var stock=S.Lots.Where(l=>l.K==d.K&&l.Q>=d.Grade&&l.Until>=d.Next&&FreeForSale(l)>0).OrderBy(l=>l.Id).ToArray();  // ↳ Sperren, Reservierungen und Termine verwenden dieselbe Grundlage wie die Abholung.
-        if(!stock.Any(l=>cargo.ContainsKey(l.Id)))return "";  // ↳ Andere Ladungen ändern die Deckung nicht.
-        DealWeek[] Projection(bool after)=>DealSchedule(d.Next,d.Units,d.Grade,stock.Select(l=>new DealSupply(F.Day,l.Until,l.Q,  // ↳ Der bestehende Fristenplan teilt dieselbe Ware nicht doppelt zu.
-            Math.Max(0,FreeForSale(l)-(after?cargo.GetValueOrDefault(l.Id):0)))),d.Schedule,d.Done+d.Missed,d.AllowPartial);  // ↳ Entnimmt ausschließlich die im Ladeschein genannten Stücke.
-        var before=Projection(false);var reduced=Projection(true);  // ↳ Keine weitere Preisregel und keine künstliche Reservierung.
-        for(int i=0;i<before.Length;i++){  // ↳ Zeigt den ersten betroffenen Abholabend.
-            int lost=reduced[i].Evening.Missing-before[i].Evening.Missing;  // ↳ Bereits bestehende Fehlmengen nicht der Tour zuschreiben.
-            if(lost>0)return $"Vertrag Tag {before[i].Day} · Lager −{lost}";  // ↳ Warnung ohne automatische Strafe oder Sperre.
-        }  // ↳ Ende des Vergleichs aller offenen Termine.
-        return "";  // ↳ Andere Ware deckt die Abholung.
-    }  // ↳ Ende der Warnung im Ladeschein.
+    public string StockDealNote(IEnumerable<int> units)=>StockDealRisk(units,false).Warning;  // ↳ Küche und Dorfrunde benötigen nur den ersten schlechter gedeckten Abend.
+    public (int Stock,int After,string Warning,int Reduced) TradeDealRisk(Trade offer,bool shorten=true)=>  // ↳ Nur für die erste Anzeige wird zusätzlich die größte sichere Teilmenge gesucht.
+        StockDealRisk(offer.Load?.Copy()??[],shorten);  // ↳ Bei der Freigabe genügt die erneute Prüfung der tatsächlichen Ladung.
+    (int Stock,int After,string Warning,int Reduced) StockDealRisk(IEnumerable<int> units,bool shorten){  // ↳ Verwendet für alle Absatzwege dieselben Abholfristen.
+        if(Deal is not {} d||!DealIntact)return (0,0,"",0);  // ↳ Nur eine gültige laufende Zusage kann betroffen sein.
+        var cargo=units.ToArray();  // ↳ Die Reihenfolge bestimmt die Entnahme bei kleinerer Menge.
+        var lots=S.Lots.Where(l=>l.K==d.K&&l.Q>=d.Grade&&l.Until>=d.Next).OrderBy(l=>l.Id)  // ↳ Vorzeitig verderbende Ware trägt zu keinem offenen Abend bei.
+            .Select(l=>(l.Id,l.Until,l.Q,Free:FreeForSale(l))).Where(l=>l.Free>0).ToArray();  // ↳ Erfasst freie Hausware nur einmal für alle verglichenen Mengen.
+        int stock=lots.Sum(l=>l.Free);  // ↳ Hält den ursprünglichen Bestand vor dem nächsten Termin fest.
+        DealWeek[] Projection(int count){  // ↳ Vergleicht nur die ersten ausgewählten Stücke ohne künftige Ernten.
+            var taken=cargo.Take(count).GroupBy(id=>id).ToDictionary(g=>g.Key,g=>g.Count());  // ↳ Mehrere Stücke derselben Charge werden gemeinsam abgezogen.
+            return DealSchedule(d.Next,d.Units,d.Grade,lots.Select(l=>new DealSupply(F.Day,l.Until,l.Q,  // ↳ Die tatsächliche Frischefrist bestimmt die verfügbaren Abende.
+                Math.Max(0,l.Free-taken.GetValueOrDefault(l.Id)))),d.Schedule,d.Done+d.Missed,d.AllowPartial);  // ↳ Auch eine Teilabholung entnimmt Ware nur einmal.
+        }  // ↳ Ende des Vergleichs einer Ladung.
+        if(!lots.Any(l=>cargo.Contains(l.Id)))return (stock,stock,"",0);  // ↳ Die gewählte Ladung lässt alle Vertragschargen im Haus.
+        var before=Projection(0);var after=Projection(cargo.Length);  // ↳ Vergleicht den freien Bestand mit der angezeigten Ladung.
+        if(after.Length==0)return (stock,stock,"",0);  // ↳ Ohne offenen Termin gibt es keine zusätzliche Lücke.
+        int remaining=after[0].Evening.Stock;  // ↳ Zeigt auch bei späteren Lücken die tatsächlich bis zum ersten Abend verfügbare Menge.
+        for(int i=0;i<before.Length;i++){  // ↳ Prüft alle noch offenen Abende in ihrer Reihenfolge.
+            int lost=after[i].Evening.Missing-before[i].Evening.Missing;  // ↳ Nur die zusätzliche Fehlmenge gehört zum Verkauf.
+            if(lost<=0)continue;  // ↳ Eine bestehende Lücke ist kein neuer Verlust.
+            int safe=0;  // ↳ Ohne passende Teilmenge entfällt die Schaltfläche.
+            if(shorten)for(int n=cargo.Length-1;n>0;n--){  // ↳ Sucht absteigend die größte kleinere Menge auf derselben Entnahmereihenfolge.
+                var trial=Projection(n);  // ↳ Rechnet jeden Versuch aus dem unberührten Vorrat.
+                if(trial.Where((w,j)=>w.Evening.Missing>before[j].Evening.Missing).Any())continue;  // ↳ Die Kürzung darf keinen anderen Abend verschlechtern.
+                safe=n;break;  // ↳ Das Ergebnis ist nur ein Vorschlag.
+            }  // ↳ Ende der Teilmengensuche.
+            return (stock,remaining,$"Vertrag Tag {before[i].Day} · Lager −{lost}",safe);  // ↳ Nennt den ersten betroffenen Abend und den zusätzlichen Fehlbetrag in Stück.
+        }  // ↳ Ende der Fristprüfung.
+        return (stock,remaining,"",0);  // ↳ Kein Abend verliert Deckung durch die ausgewählten Stücke.
+    }  // ↳ Ende der unverbindlichen Vorratsprüfung.
     public Manifest PlanFreight(Shipment options)=>QuoteFreight(options,null);  // ↳ PlanFreight liefert QuoteFreight(options,null)
     Manifest QuoteFreight(Shipment options,QuoteRoutes? shared){  // ↳ Definiert QuoteFreight mit Rückgabetyp Manifest
         Manifest Fail(string why)=>Blocked(why,FreightBlock.Selection);  // ↳ Definiert die lokale Funktion Fail

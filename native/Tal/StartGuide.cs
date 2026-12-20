@@ -63,7 +63,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 App.Panel==""&&App.Tool=="look"&&!V.Busy&&App.WakeTime<=0&&!V.HasSold;  // ↳ Verknüpft die Teilausdrücke mit ==
         }  // ↳ Ende von get
     }  // ↳ Ende von WelcomeDue
-    static string ToolName(string tool)=>tool switch{"rest"=>"Ausruhen","coop"=>"Stall","bank"=>"Hofkasse","chain"=>"Vlies legen",_=>Captions[Math.Max(0,Array.IndexOf(Tools,tool))]};  // ↳ ToolName liefert den passenden Fall für tool
+    static string ToolName(string tool)=>tool switch{"inspect"=>"Zum Beet","rest"=>"Ausruhen","coop"=>"Stall","bank"=>"Hofkasse","chain"=>"Vlies legen",_=>Captions[Math.Max(0,Array.IndexOf(Tools,tool))]};  // ↳ ToolName liefert den passenden Fall für tool
     float Wave=>StylePrefs.Still?1:.5f+.5f*Mathf.Sin(aimPulse*5.2f);  // ↳ Wave liefert je nach StylePrefs.Still entweder 1 oder .5f+.5f*Mathf.Sin…
     StartStep CurrentStep()=>V.NextStep(App.Crop,App.Density,seedArea,App.Desk.SeedDensity);  // ↳ Der Lernweg prüft auch den beim Kulturwechsel wirksamen Abstand.
     static Aim Press(string label,string caption,bool below=false,bool inside=false)=>new(AimKind.Control,label,caption,Below:below,Inside:inside);  // ↳ Press liefert eine neue Instanz mit (AimKind.Control,label,caption,Below:below…
@@ -154,6 +154,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             case StartStage.Weed:  // ↳ Behandelt den Wert StartStage.Weed
                 if(tool!="weed")return Press("Jäten","Klicke auf „Jäten“");  // ↳ Liefert Press("Jäten","Klicke auf „Jäten“"), falls tool!="weed"
                 return new(AimKind.Bed,Caption:"Klicke auf das Beet",Site:step.Site);  // ↳ Liefert eine neue Instanz mit (AimKind.Bed,Caption:"Klicke auf das Beet"…
+            case StartStage.Grow when step.Tool!="rest"&&V.F.Find(step.Site) is {Ripening:2}:return default;  // ↳ Eine reife Kreuzung braucht eine Entscheidung oder Platz, keine Nachtruhe.
             case StartStage.DryWell:case StartStage.Grow:case StartStage.Tomorrow:  // ↳ Behandelt den Wert StartStage.DryWell
                 if(panel!="day")return Press("Ausruhen","Klicke auf „Ausruhen“");  // ↳ Liefert Press("Ausruhen","Klicke auf „Ausruhen“"), falls panel!="day"
                 if(!App.Tomorrow)return Press("Morgen","Wähle „Morgen“",inside:true);  // ↳ Liefert Press("Morgen","Wähle „Morgen“"…, falls !App.Tomorrow
@@ -218,6 +219,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
                 NextLine(step,aim.Kind==AimKind.Meadow?"Wiese zeigen":"Beet zeigen",()=>View.Focus(AimPoint,20),"Ziel zeigen");  // ↳ Ruft NextLine auf
                 return true;  // ↳ Liefert true
             }  // ↳ Ende von Bedingung aimHidden
+            if(step.Tool=="inspect"&&idle){NextLine(step);return true;}  // ↳ Auch im Lernweg öffnet die Hinweiszeile nur das Mutterbeet.
             if(step.Waiting){WaitLine(step);return true;}  // ↳ Führt den Zweig aus, wenn step.Waiting
             // Stall, Hofkasse und Futterkauf liegen nicht an der Leiste. Dorthin führt die Schaltfläche der Zeile.
             if(aim.Kind==AimKind.None&&idle&&step.Stage is StartStage.Coop or StartStage.Eggs or StartStage.Bank or StartStage.Fodder or StartStage.Stock){NextLine(step);return true;}  // ↳ Bietet bei Kühlware den direkten Einstieg über die Hinweiszeile an.
@@ -267,6 +269,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von HideCoach
     // Der direkte Einstieg wählt nur das Werkzeug oder öffnet das Fenster. Im Fachmarkt liegt die Saat dann als Entwurf auf der Liste.
     internal void EnterStep(StartStep step){  // ↳ Definiert die Aktion EnterStep
+        if(step.Tool=="inspect"){  // ↳ Die Tageshilfe kann noch den vorigen Hofzustand anzeigen.
+            var now=CurrentStep();  // ↳ Kreuzung, Saatreife, Aufträge und Lagerplatz bei der Auswahl erneut prüfen.
+            if(now.Tool!="inspect"||now.Site!=step.Site){App.Tell("Die Saatwahl hat sich geändert. Prüfe den aktuellen Hofhinweis.");return;}  // ↳ Kein anderes Beet ungefragt öffnen.
+            App.Inspect(step.Site,true);return;  // ↳ Erst die eigene Auswahl im Inspektor kann Saat oder Frischernte beauftragen.
+        }  // ↳ Ende der Rückkehr zur Mutterpflanze.
         if(step.Stage==StartStage.Pickup){OpenStore();return;}  // ↳ Führt den Zweig aus, wenn step.Stage==StartStage.Pickup
         // Die Frostnacht führt in die Kette Spätfrost zum Glied Vlies. Dort wählt der Vorschlag die gefährdeten Beete.
         if(step.Tool=="chain"){OpenChain("fleece","frost");return;}  // ↳ Führt den Zweig aus, wenn step.Tool=="chain"

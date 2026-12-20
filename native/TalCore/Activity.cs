@@ -155,7 +155,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     // Einzelaufträge erlauben weder weitere Werkzeugaktionen noch nachträglich angehängte Beetflächen.
     bool ExclusiveVisit(List<TaskOrder> jobs)=>Trip?.Actor==0||jobs.Any(j=>GardenWork(j.Tool)||j.Tool=="switch_site"||ShelfJob(j.Tool)||AssemblyJob(j.Tool)||SupplyJob(j.Tool)||WaterWork(j.Tool)||VaseJob(j.Tool)||j.Tool is "tie" or "rest" or "drink" or "meal" or "snack" or "sit" or "cook" or "jar" or "plant" or "earth" or "blend" or "sift"||j.Tool.StartsWith("fish_",StringComparison.Ordinal)||j.Tool.StartsWith("hen_",StringComparison.Ordinal));
     Result StageTask(List<TaskOrder> jobs,string tool,Cell at,string key,int density,int target,decimal? dose,int mate=0,  // ↳ Prüft einen einzelnen Arbeitsauftrag vor der Aufnahme in die Arbeitsliste.
-        IReadOnlyList<PlantOffset>? points=null,(Site Site,Tile Tile)? section=null){  // ↳ Für eine geplante Mischsaat können Ziel und Fläche schon vor der Teilung geprüft werden.
+        IReadOnlyList<PlantOffset>? points=null,(Site Site,Tile Tile)? section=null,bool sketch=false){  // ↳ Für eine geplante Mischsaat können Ziel und Fläche schon vor der Teilung geprüft werden.
+        if(sketch&&(tool!="sow"||points==null||ReferenceEquals(jobs,Player.Jobs)))return No("Punkte zuerst als Entwurf prüfen.");  // ↳ Ein Entwurf ohne Saatprüfung darf niemals in die Arbeitsliste gelangen.
         if(section.HasValue&&(tool!="sow"||points==null||ReferenceEquals(jobs,Player.Jobs)))return No("Erst die Mischkultur gemeinsam bestätigen.");  // ↳ Vorläufige Teilflächen gelten ausschließlich in einer getrennten Prüfliste für Punktsaat.
         if(ExclusiveVisit(jobs))
             return No("Erst den aktuellen Besuch abschließen.");  // ↳ Meldet die Ablehnung „Erst den aktuellen Besuch abschließen.“
@@ -224,8 +225,10 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
                             if(issue!="")return No(issue);  // ↳ Ein einzelner falscher Ort verhindert den gesamten Auftrag.
                             layout=layout.WithSpots(points.Count);  // ↳ Berechnet die benötigte Saat aus den tatsächlich gewählten Punkten.
                         }  // ↳ Die Reihensaat behält das gesamte Muster.
-                        int free=FreeSeed(key,jobs),portions=layout.Portions;  // ↳ Bereits vorgemerkte Saat der eigenen und fremden Hände ist nicht frei.
+                        int portions=layout.Portions;  // ↳ Bereits vorgemerkte Saat der eigenen und fremden Hände ist nicht frei.
                         if(points!=null||bed.SquareMetres!=4)seedUnits=portions;  // ↳ Punktsaat weist die Menge auch auf einem Vierquadratmeterbeet ausdrücklich aus.
+                        if(sketch)break;  // ↳ Im Entwurf gelten weiter alle Platz- und Wegregeln. Erst die Freigabe erfordert einen verfügbaren Saatposten.
+                        int free=FreeSeed(key,jobs);  // ↳ Den verfügbaren Vorrat erst für eine verbindliche Vorschau oder Bestellung ermitteln.
                         if(free<portions)return No($"Zu wenig Saatgut. Für {bed.SquareMetres:0.##} m² brauchst du {portions} Portionen, {free} frei.");  // ↳ Ruft No auf, falls free<portions
                         var seed=Source(key,portions,jobs);  // ↳ Initialisiert seed mit Source(key,portions,jobs)
                         if(!seed.Ok)return No(seed.Reason);  // ↳ Ruft No mit seed.Reason auf, falls !seed.Ok
@@ -776,10 +779,11 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
         ReviewHonours();  // ↳ Ruft ReviewHonours auf
         var annals=Annals;  // ↳ Initialisiert annals mit Annals
         CoolAtDusk();  // ↳ Ruft CoolAtDusk auf
+        decimal? eveningPrice=midnight&&confirmedSale.Sale is {Request:0,Agreed:0} sale?BasePrice(sale):null;  // ↳ Die Vertragsabholung erhöht das Marktangebot erst nach der bereits erteilten Zusage.
         DealsAtDusk();  // ↳ Ruft DealsAtDusk auf
         var wasteAtHome=GatherWaste();  // ↳ Bereits abgeholte Ware ausschließen, auslaufende Transportreservierungen aber noch beachten.
         WiltBouquet();
-        if(midnight){FreightMidnight();PrepareMidnight();}  // ↳ Führt den Zweig aus, wenn midnight
+        if(midnight){FreightMidnight();PrepareMidnight(eveningPrice);}  // ↳ Prüft Ladungen und Fristen nach der Abholung mit der Preisgrundlage vom Abend.
         decimal irrigation=0;  // ↳ Initialisiert irrigation mit 0
         if(Pump is {} pump)  // ↳ Setzt irrigation auf WaterAtDusk(pump), falls Pump is {} pump
             irrigation=WaterAtDusk(pump);  // ↳ Setzt irrigation auf WaterAtDusk(pump)

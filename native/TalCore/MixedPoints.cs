@@ -67,6 +67,9 @@ public sealed partial class Valley  // ↳ Plant zwei echte Kulturen mit gemeins
             if(issue=="")issue=Group(second,q,Planting.For(Content.Goods[right]).On(second.Area),right);  // ↳ Prüft die andere Gruppe mit ihrer eigenen Pflanzenfolge.
             if(issue!=""){reason=issue;continue;}  // ↳ Eine andere Linie kann die benötigte Fläche bereitstellen.
             if(!MixedSpacing(first,p,second,q,gap)){reason=nearby;continue;}  // ↳ Auch nach dem Runden gilt der kulturübergreifende Abstand.
+            if(site.Form?.Slice!=null&&(NeighbourSpacing(first,left,p)??NeighbourSpacing(second,right,q)) is {} conflict){  // ↳ Prüft auch eine weitere Mischsaat innerhalb eines bereits geteilten Beetes.
+                reason=conflict;continue;  // ↳ Andere zulässige Schnittlinien bleiben als Alternative möglich.
+            }  // ↳ Ende des Abgleichs mit bestehenden Teilflächen.
             if(!Map.Connected(Home.Door,[first.At,second.At])){reason="Beide Teilbeete müssen erreichbar sein.";continue;}  // ↳ Beide Aufträge brauchen einen gangbaren Weg vom Haus.
             plan=new(cut.Horizontal,cut.Offset,first,second,left,right,p,q);  // ↳ Gibt erst nach allen Prüfungen zwei vollständige Gruppen aus.
             return Yes($"Zwei Bereiche mit {p.Length} und {q.Length} Setzpunkten.");  // ↳ Lässt die Bestätigung von Saatgut und Arbeit beim normalen Auftragsweg.
@@ -80,21 +83,8 @@ public sealed partial class Valley  // ↳ Plant zwei echte Kulturen mit gemeins
     }  // ↳ Ende der Umrechnung
 
     static bool MixedSpacing(Site first,IReadOnlyList<PlantOffset> a,Site second,IReadOnlyList<PlantOffset> b,int gap){  // ↳ Prüft nur die Nachbarn verschiedener Arten in gemeinsamen Weltkoordinaten.
-        Dictionary<(int,int),List<PlantOffset>> cells=[];  // ↳ Vermeidet einen paarweisen Vergleich aller Pflanzen beider Flächen.
-        foreach(var p in a){  // ↳ Ordnet die erste Kultur nach ihrem Abstandsraster.
-            var key=((int)Math.Floor((double)p.East/gap),(int)Math.Floor((double)p.South/gap));  // ↳ Berechnet die Gruppe direkt in Zentimetern, auch westlich der Mitte.
-            if(!cells.TryGetValue(key,out var list))cells[key]=list=[];  // ↳ Legt nur besetzte Gruppen an.
-            list.Add(p);  // ↳ Behält die genauen Zentimeterwerte für den Vergleich.
-        }  // ↳ Ende der Gruppierung
-        double dx=(second.X-first.X)*100,dz=(second.Z-first.Z)*100;  // ↳ Berücksichtigt auch nicht ganzzahlige Mittelpunkte der Teilbeete.
-        foreach(var q in b){  // ↳ Rechnet alle Punkte in das Bezugssystem des ersten Beets um.
-            double x=dx+q.East,z=dz+q.South;  // ↳ Verschiebt ohne eine weitere Rundung.
-            int col=(int)Math.Floor(x/gap),row=(int)Math.Floor(z/gap);  // ↳ Identifiziert die Vergleichsgruppe.
-            for(int j=row-1;j<=row+1;j++)for(int k=col-1;k<=col+1;k++){  // ↳ Alle kritischen Nachbarn liegen höchstens eine Gruppe entfernt.
-                if(!cells.TryGetValue((k,j),out var neighbours))continue;  // ↳ Überspringt freie Bereiche.
-                foreach(var p in neighbours)if((x-p.East)*(x-p.East)+(z-p.South)*(z-p.South)+.001<gap*gap)return false;  // ↳ Weist auch zwei Kulturen auf demselben Punkt ab.
-            }  // ↳ Ende der Nachbarsuche
-        }  // ↳ Ende der zweiten Kultur
-        return true;  // ↳ Beide Kulturen halten den geforderten Abstand.
+        var nearby=new SeedNeighbours();  // ↳ Verwendet dieselbe Suche wie die einzelne Punktsaat auf benachbarten Teilflächen.
+        nearby.Add(first,a,gap);  // ↳ Der größere Abstand beider Kulturen wurde bereits im Mischplan bestimmt.
+        return b.All(p=>nearby.Conflict(second,p,gap)==0);  // ↳ Auch nach dem Umrechnen der Beetmitten gilt derselbe Grenzwert.
     }  // ↳ Ende von MixedSpacing
 }  // ↳ Ende der Mischsaat
