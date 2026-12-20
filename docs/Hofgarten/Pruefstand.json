@@ -1750,12 +1750,20 @@
       "supplement": [
         "Kuerbissaat-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "090a51fe94ba5d72a069ecfd98c3b16b6b1f42c81595a4bd71016f0354f3b545",
+      "results": "e31baeaa3e89cf48f5b95a2c46f04e6007e508f1f5836410c00744d47a01721e",
+      "supplement": [
+        "Freigabe-1.5-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "090a51fe94ba5d72a069ecfd98c3b16b6b1f42c81595a4bd71016f0354f3b545",
-  "results": "e31baeaa3e89cf48f5b95a2c46f04e6007e508f1f5836410c00744d47a01721e",
+  "code": "610a7354496464e62fa4bfe80cc18e6a50c60d73f64b2e8cce83bf38634ac712",
+  "results": "bb5056cf40e1ac8a22e4475aba9b8411e7b9a1fe2cda587181e148cfc7e2f2cd",
   "supplement": [
-    "Freigabe-1.5-Linux.txt"
+    "Capsicum-Linux.txt"
   ]
 }
