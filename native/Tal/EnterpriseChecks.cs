@@ -208,7 +208,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Vorrat zum Vertrag");yield return 0;yield return 0;Must(Ui.DealRows.Single().Day==3,"Abholplan der Mühle");  // ↳ Tatsächliche Verpflichtung zur Kontrolle öffnen.
         Hit("Zum Handel");yield return 0;yield return 0;Hit("Kundengebote");yield return 0;yield return 0;  // ↳ Über den vorgesehenen Rückweg zum Gebot für dieselbe Ladung.
         var field=Ui.Widget<LineEdit>("bids.price");field.Text="0,01";field.EmitSignal(LineEdit.SignalName.TextChanged,field.Text);  // ↳ Eine günstige, centgenaue Zusage schaffen.
-        yield return 0;yield return 0;int buyer=V.CompareStand(OfferId,k,1,1,false,.01m).Deals.Keys.First();  // ↳ Wirklich interessierten Käufer bestimmen.
+        yield return 0;yield return 0;int buyer=V.CompareStand(V.At(new(0,5))!.Id,k,1,1,false,.01m).Deals.Keys.First();  // ↳ Wirklich interessierten Käufer bestimmen.
         string bid="Zusage "+buyer;Hit(bid);yield return 0;yield return 0;  // ↳ Die erste Zusage öffnet nur die Gegenüberstellung.
         Must(Ui.PendingLoss is {Day:3,Contract.Buyer:"mill",Additional:1}&&!V.Selling&&before.SequenceEqual(ValleyStore.Encode(V)),"Nur die Mühle verliert ihren Kürbis");  // ↳ Kein Reservieren während der Entscheidungsphase.
         KeyPress(Key.Escape);yield return 0;yield return 0;Must(Amount==1&&Ui.HasAction(bid)&&Ui.PendingLoss==null,"Zurück zum selben Gebot");  // ↳ Die Tastatur verwirft nur die zusätzliche Freigabe.

@@ -61,6 +61,24 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Hit("Zum Spielmenü");yield return 0;Open("");  // ↳ Keine Spiegelung in den folgenden Prüfhof.
         GD.Print("OK ABHOLRÜCKBLICK · Vertrag mit Teilmenge, Abholung, Suche, Betriebswechsel, Vergessen und Laden · ",controls," Bedienflächen");  // ↳ Die Wirkung ohne Modell belegen.
     }  // ↳ Ende der Bedienprobe.
+    IEnumerable<int> ContractBidChecks(){  // ↳ Beim Einzelgebot und beim Mitbieten die letzte Vertragsware absichern.
+        Open("");LoadWorld(Valley.Create(263));yield return 0;V.F.Money=200;  // ↳ Unabhängiger Hof mit einer fälligen Abholung.
+        Must(V.Build("stand",new(0,5)).Ok,"Eigener Hofstand");Stock("radish",1);  // ↳ Genau ein vorhandenes Stück der vereinbarten Güte.
+        Must(V.SignDeal(V.DealQuote("radish",new(1,7){Start=1},quantity:1,buyer:"mill")).Ok,"Radieschen zur Abholung");  // ↳ Die ganze Menge wird morgen gebraucht.
+        int stand=V.S.Sites.Single(s=>s.Kind=="stand").Id;int who=V.Bids(stand,"radish",1,1,0).First(b=>b.Accepts).Person;  // ↳ Erreichbares Einzelgebot.
+        Open("shop");yield return 0;Hit("Kundengebote");yield return 0;Hit("Verhandeln "+who);yield return 0;  // ↳ Ohne Modell zur regulären Zusage.
+        var before=ValleyStore.Encode(V);Hit("Lieferung zusagen");yield return 0;  // ↳ Die vorgesehene Fahrt würde eine Lücke öffnen.
+        Must(Ui.HasAction("Ware behalten")&&Ui.HasAction("Trotz Lücke verkaufen")&&!V.Busy,"Vertragswarnung im Gespräch");  // ↳ Noch kein Auftrag.
+        Hit("Ware behalten");yield return 0;Must(before.SequenceEqual(ValleyStore.Encode(V)),"Zurück ohne Reservierung");  // ↳ Erstangebot bleibt verfügbar.
+        Hit("Andere Gebote");yield return 0;var rival=Ui.OtherOffers!.First();Hit("Mitbieten "+rival.Actor);yield return 0;  // ↳ Derselbe Artikel für einen zweiten Käufer.
+        var price=Ui.Widget<LineEdit>("pair.price");price.Text="199";price.EmitSignal(LineEdit.SignalName.TextChanged,price.Text);yield return 0;  // ↳ Alle tatsächlichen Haushaltsgrenzen gelten weiter.
+        Hit("Beide fragen");yield return 0;var expected=Ui.BidPair!.Rival.Price.Total;Hit("Gespräch wählen "+rival.Actor);yield return 0;  // ↳ Eine Wahl allein reserviert keine Ware.
+        Hit("Lieferung zusagen");yield return 0;Must(Ui.HasAction("Trotz Lücke verkaufen")&&before.SequenceEqual(ValleyStore.Encode(V)),"Auch Mitgebot vor Vertragslücke gesperrt");  // ↳ Kein zweiter Weg ohne Bestätigung.
+        decimal cash=V.F.Money;Hit("Trotz Lücke verkaufen");yield return 0;Must(V.Busy&&V.S.Intelligence!.Pending?.Actor==rival.Actor,"Mitgebot bewusst angenommen");  // ↳ Auftrag gilt nur für den gewählten Haushalt.
+        LoadWorld(ValleyStore.Decode(ValleyStore.Encode(V)));yield return 0;Drain();  // ↳ Unterwegs neu laden.
+        Must(V.F.Money==cash+expected&&V.Stock==0&&V.Experience(who)==null&&V.Experience(rival.Actor)?.Paid==expected,"Mitgebot nur einmal bezahlt");  // ↳ Keine Übergabe an den ursprünglichen Käufer.
+        GD.Print("OK VERTRAGSGEBOT · erst zurück, dann Mitgebot trotz Lücke bestätigt, eine Zahlung nach Laden");  // ↳ Ohne Namen oder Modelltexte.
+    }  // ↳ Der Abholvertrag selbst bleibt bestehen.
     IEnumerable<int> PriceAdviceChecks(){  // ↳ Einen unverbindlichen, nachgerechneten Preis über die echte Bedienung prüfen.
         Open("");LoadWorld(Valley.Create(263));yield return 0;V.F.Money=200;  // ↳ Hof mit genügend Startkapital und eigener Lagerware.
         Must(V.Build("stand",new(0,5)).Ok,"Stand für die Preisberatung");Stock("apple",3);  // ↳ Drei freie Äpfel erlauben ein Gegenangebot mit Restbestand.
@@ -101,6 +119,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
     IEnumerable<int> MindChecks(){  // ↳ Definiert MindChecks mit Rückgabetyp IEnumerable<int>
         if(!Testing)throw new InvalidOperationException("Nur im Testhof.");  // ↳ Lehnt die Eingabe mit InvalidOperationException ab, falls !Testing
         if(RequestedFormat() is {} requested)foreach(int frame in UseFormat(requested))yield return frame;  // ↳ Prüft die Gebotsansicht auf Wunsch auch in der kleinsten vorgesehenen Fenstergröße.
+        foreach(var step in ContractBidChecks())yield return step;  // ↳ Vor dem nächsten unabhängigen Marktgespräch den Abholbedarf prüfen.
         foreach(var step in SetupConsentChecks())yield return step;  // ↳ Beginnt vor der ersten Freigabe im eigenen Prüfverzeichnis.
         foreach(var step in ContractMemoryChecks())yield return step;  // ↳ Getrennter Betrieb ohne Modellzugriff.
         foreach(var step in PriceAdviceChecks())yield return step;  // ↳ Den Empfehlungsweg von der anschließenden verbindlichen Zusage trennen.

@@ -206,9 +206,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Bedingung a.Round<2||floor
         Hint(block??(proposal!=""&&!valid?"Bitte einen positiven Betrag mit höchstens zwei Nachkommastellen eingeben.":q.Next),647,652,744,block!=null||proposal!=""&&!valid?Rust:Green,17,23);  // ↳ Ruft Hint auf
         void Agree(bool minimum){  // ↳ Definiert die lokale Funktion Agree
-            if(App.Act(minimum?V.Brain.Approve(ticket,unit):V.Brain.Commit(ticket,ticket.Selected))){  // ↳ Führt den Zweig aus, wenn App.Act(minimum?V.Brain.Approve(ticket…
-                App.Open("");View.Track(a.Helper?V.Helper:V.Player);  // ↳ Ruft App.Open mit "" auf
-            }  // ↳ Ende von Bedingung App.Act(minimum?V.Brain.Approve…
+            if(talk!=ticket||ticket.Pick!=bid||!V.Brain.Validate(ticket,ticket.Selected,true).Ok||  // ↳ Auch ein Mitgebot muss jetzt noch gelten.
+                V.PersonalOffer(a.Site,a.Item,a.Grade,a.Count,a.Helper,bid.Unit,a.Actor) is not {} order||order.Price!=bid.Total){  // ↳ Den wirklichen Käufer und seine Ladung prüfen.
+                staleOffer=true;reply="Gebot abgelaufen. Bitte erneut anfragen.";return;  // ↳ Kein alter Verkauf nach einem Hofwechsel.
+            }  // ↳ Erst jetzt kann der zusätzliche Abholbedarf geprüft werden.
+            OfferAfterCheck(order,()=>{  // ↳ Vor einer drohenden Vertragslücke die ausdrückliche Zustimmung einholen.
+                if(talk!=ticket||ticket.Pick!=bid||minimum&&(!Euro.TryUnit(proposal,out var latest)||latest!=unit))return;  // ↳ Keinen ersetzten Preis oder Entwurf zusagen.
+                if(App.Act(minimum?V.Brain.Approve(ticket,unit):V.Brain.Commit(ticket,ticket.Selected))){  // ↳ Die bisherige Freigabe kontrolliert erneut Rechte, Wert und Ausführung.
+                    App.Open("");View.Track(a.Helper?V.Helper:V.Player);  // ↳ Erst nach Erfolg die bestätigte Fahrt zeigen.
+                }  // ↳ Bei Ablehnung im Gespräch bleiben.
+            });  // ↳ Keine Reservierung durch das Öffnen der Warnung.
         }  // ↳ Ende von Agree
         if(advice&&suggestedPrice is {} suggested&&!staleOffer&&a.Round<2){  // ↳ Nur ein weiteres Gegenangebot kann den vorgeschlagenen Preis aufnehmen.
             Button(647,711,375,53,"Preis einsetzen",()=>{  // ↳ Lediglich das Eingabefeld ausfüllen.
