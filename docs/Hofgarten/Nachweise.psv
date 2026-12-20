@@ -976,3 +976,5 @@ faltschatten|TalCore/Microclimate.cs|TalTests/HabitatTests.cs|Faltschatten|OK FA
 mastboee|TalCore/Airflow.cs|TalTests/HabitatTests.cs|Mastboee|OK MASTWIND ·|MastByCorner
 boeenmoment|TalCore/ChairFinish.cs|TalTests/ChairFinishTests.cs|Boeenmoment|OK SCHIRMLAST ·|WindPressure
 schirmgriff|Tal/Planner.cs|Tal/ChairChecks.cs|Schirmgriff|OK KLAPPSCHIRM 3D ·|GardenParasolChecks
+kohlpause|Core/CropRotation.cs|TalTests/RotationTests.cs|Kohlpausekern|OK KOHLPAUSE ·|Run
+kohlpausespiel|TalCore/BedCauses.cs|Tal/RotationChecks.cs|Kohlpausespiel|OK KOHLPAUSE IM SPIEL ·|RotationChecks

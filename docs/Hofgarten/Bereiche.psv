@@ -370,10 +370,13 @@
 071 068|Kerntest|native/TalTests|UpkeepTests
 066 071 106 115|Kern|native/TalCore|Deals
 066 106 115 071 079 031|Kerntest|native/TalTests|DealTests
-091|Kern|native/TalCore|BedCauses
+091 040|Kern|native/TalCore|BedCauses
 091|Kerntest|native/TalTests|CauseTests
 091 106|Client|native/Tal|CausesWindow
 091|Clienttest|native/Tal|CausesChecks
+040 035 091|Kern|native/Core|CropRotation
+040 035 036 091|Kerntest|native/TalTests|RotationTests
+040 091|Clienttest|native/Tal|RotationChecks
 015 016 017 140|Kern|native/TalCore|CircularWalk FreeTrace
 015 016|Kern|native/TalCore|FenceTrace
 015 016 017 140|Client|native/Tal|FreeLanes

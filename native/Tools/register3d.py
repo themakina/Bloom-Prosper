@@ -933,3 +933,8 @@ Jede Probe gilt für den angegebenen Spielcode und die jeweilige Plattform. [Pr�
     payload=json.dumps(dict(main=main,old=old,version=VERSION,**archive,**extra),ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')  # ↳ Setzt payload auf json.dumps(dict(main=main,old=old…
     write('Anforderungsregister.html',template.replace('@@DATA@@',payload))  # ↳ Ruft write auf.
     print(len(main),'Themen,',linked,'Quellverknüpfungen,',len(conflicts),'Statusabweichungen,',points,'lokale Restpunkte',dict(stats))  # ↳ Gibt len(main),'Themen,',linked,'Quellverknüpfungen,'… aus.
+
+# BP-040.04 und BP-040.05: Kohlpause mit Romanesco, Ölrettich und Phacelia. Kern und Spiel stammen aus demselben Linux-Lauf.
+LOG.update(Kohlpausekern="Kohlpause-Linux", Kohlpausespiel="Kohlpause-Linux")  # ↳ Beide Belege gehören zum Lauf der Kohlpause.
+PROBE_TYPES.update(Kohlpausekern="Kern", Kohlpausespiel="Spiel")  # ↳ Trennt Regeln, Güte und Speicherstand von der Bedienprobe.
+EVIDENCE.update(Kohlpausekern="Romanesco und Brokkoli, Ölrettich und Phacelia, Radieschen, Pausenende, Laden und Gegenproben im Linux-Kern", Kohlpausespiel="Beetfenster mit Hinweis und Ausweichbeet, Zwischenfrüchte, Ursachen-Seite, Textbreiten und Laden im Linux-Client ohne Bildausgabe")  # ↳ Nennt den Umfang beider Prüfarten.

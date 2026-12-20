@@ -967,6 +967,109 @@
       "height": 300,
       "root": 3,
       "guidance": "Im Baumenü pflanzen. Wärmeliebend und frostempfindlich, trägt erst im Herbst. Geschützten, sonnigen Platz wählen."
+    },
+    {
+      "ref": "FL-284",
+      "key": "romanesco",
+      "use": "Blütenstand",
+      "climate": "kühl",
+      "shade": false,
+      "height": 58,
+      "root": 2,
+      "guidance": "Die spiraligen Röschen bilden einen einzigen Kopf, danach ist das Beet frei. Als Kohl braucht Romanesco ein Jahr Abstand zum letzten Kreuzblütler auf demselben Beet.",
+      "model": "kale",
+      "keep": 4,
+      "buyer": "inn",
+      "emergence": 35,
+      "peak": 62,
+      "good": {
+        "family": "Kreuzblütler",
+        "across": 3,
+        "rows": 2,
+        "seed": 13.9,
+        "base": 17.6,
+        "days": 5,
+        "water": 55,
+        "n": 12,
+        "p": 6,
+        "k": 10,
+        "regrow": 0,
+        "cycles": 1,
+        "season": [
+          1,
+          2
+        ],
+        "yield": 1
+      }
+    },
+    {
+      "ref": "FL-341",
+      "key": "oilradish",
+      "use": "Gründüngung",
+      "climate": "mild",
+      "shade": true,
+      "height": 90,
+      "root": 3,
+      "guidance": "Zwischenfrucht zur Gründüngung. Die Pfahlwurzel lockert den Boden. Als Kreuzblütler beginnt die Kohlpause nach seiner Räumung neu, vor Kohl besser Phacelia säen. Junge Blätter schmecken scharf.",
+      "model": "spinach",
+      "keep": 3,
+      "buyer": "inn",
+      "emergence": 28,
+      "peak": 58,
+      "good": {
+        "family": "Kreuzblütler",
+        "across": 4,
+        "rows": 4,
+        "seed": 4.45,
+        "base": 6.8,
+        "days": 4,
+        "water": 45,
+        "n": 6,
+        "p": 4,
+        "k": 6,
+        "regrow": 0,
+        "cycles": 1,
+        "season": [
+          1,
+          2
+        ],
+        "yield": 1
+      }
+    },
+    {
+      "ref": "FL-311",
+      "key": "phacelia",
+      "use": "Gründüngung",
+      "climate": "mild",
+      "shade": false,
+      "height": 70,
+      "root": 2,
+      "guidance": "Zwischenfrucht zur Gründüngung und Bienenweide. Mit keiner Gemüsefamilie verwandt, eine laufende Kohlpause läuft weiter. Die blauen Blütenwickel gehen in Sträuße.",
+      "model": "basil",
+      "keep": 3,
+      "buyer": "market",
+      "emergence": 26,
+      "peak": 55,
+      "good": {
+        "family": "Raublattgewächse",
+        "across": 4,
+        "rows": 4,
+        "seed": 4.25,
+        "base": 6.4,
+        "days": 4,
+        "water": 42,
+        "n": 5,
+        "p": 4,
+        "k": 6,
+        "regrow": 0,
+        "cycles": 1,
+        "season": [
+          0,
+          1,
+          2
+        ],
+        "yield": 1
+      }
     }
   ]
 }

@@ -81,6 +81,7 @@ if(args.Contains("--frost")){FrostTests.Run();return;}  // ↳ Führt den Zweig 
 if(args.Contains("--heat")){HeatTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--heat")
 if(args.Contains("--downpour")){DownpourTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--downpour")
 if(args.Contains("--wetterstation")){StationTests.Run();return;}  // ↳ Prüft nur Talprognose, Kauf, Umstellen und Rückschau der Wetterstation.
+if(args.Contains("--kohlpause")){RotationTests.Run();return;}  // ↳ Prüft nur die Kohlpause mit Romanesco, Ölrettich und Phacelia (BP-040.04, 040.05).
 if(args.Contains("--start")){StartTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--start")
 if(args.Contains("--handgriffe")){WorldActionTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--handgriffe")
 if(args.Contains("--sound")){SoundTests.Run();return;}  // ↳ Führt den Zweig aus, wenn args.Contains("--sound")
@@ -159,6 +160,7 @@ SoundTests.Run();  // ↳ Ruft SoundTests.Run auf
 OverviewTests.Run();  // ↳ Ruft OverviewTests.Run auf
 RuleTests.Run();  // ↳ Ruft RuleTests.Run auf
 CauseTests.Run();  // ↳ Ruft CauseTests.Run auf
+RotationTests.Run();  // ↳ Prüft die Kohlpause nach den Ursachen, weil sie dort als eigener Einfluss erscheint.
 LogicAudit.Check();  // ↳ Prüft
 FloristryTests.Run();
 VaseTests.Run();

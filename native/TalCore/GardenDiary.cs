@@ -189,7 +189,8 @@ public sealed partial class Valley  // ↳ Definiert die Klasse Valley
     internal bool SeedReady(Tile t)=>t.RemainingCrop==0&&SeedCrop(t.Crop)&&t.Ready&&t.Ripening==2&&F.Seeds[t.Crop]<100_000_000;  // ↳ SeedReady liefert t.RemainingCrop==0&&SeedCrop(t.Crop)&&t…
     // The seed carrier gives as many portions as it would have borne units.
     // Each run is one family: a new line, or more seed of a line that breeds true.
-    static void ClearPlant(Tile t){  // ↳ Definiert die Aktion ClearPlant
+    void ClearPlant(Tile t){  // ↳ Räumt das Beet beim Umbruch und bei der Saatguternte.
+        Game.Vacate(t);  // ↳ Ein geräumter Kreuzblütler mit langer Standzeit beginnt die Kohlpause neu (BP-040.05).
         t.SpotCount=0;  // ↳ Räumt beim Umbruch und bei der Saatguternte auch die frühere Punktanzahl ab.
         t.Last=t.Crop;t.Crop="";t.RemainingCrop=t.PickedCrop=0;t.Round=t.Age=t.Density=t.Ripening=t.Exposure=t.Care=0;  // ↳ Setzt t.Last auf t.Crop
         t.Water=t.Feed=t.Weed=t.Soil.Deficit=false;  // ↳ Setzt t.Water auf t.Feed=t.Weed=t.Soil.Deficit=false

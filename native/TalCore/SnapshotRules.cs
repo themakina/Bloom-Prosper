@@ -188,6 +188,7 @@ internal static class SnapshotRules  // ↳ Definiert die Klasse SnapshotRules
                 t.RemainingCrop>0&&t.PickedCrop>0&&(long)t.RemainingCrop+t.PickedCrop<=  // ↳ Bereits geerntete und noch stehende Mengen teilen sich dieselbe Obergrenze.
                 Planting.For(book.Goods[t.Crop],t.SpotCount>0?0:1).On(t.SquareMetres).WithSpots(t.SpotCount).Yield+Valley.YieldRoom(t.Crop),"Teilernten");  // ↳ Bei Punktsaat begrenzen die tatsächlich gesetzten Pflanzen die Teilernte.
             Require(t.Exposure is >=0 and <=2&&(t.Crop!=""||t.Exposure==0),"Standortbelastung");  // ↳ Prüft „Standortbelastung“
+            Require(Game.ValidRotation(t,book,f.Day),"Kohlpause");  // ↳ Räumungstag und Kohlpause im gültigen Bereich (BP-040.04).
             Require(Planting.Valid(t.Density) && (t.Crop!=""||t.Density==0),"Pflanzabstand");  // ↳ Prüft „Pflanzabstand“
             Require(t.Crop == "" ? t.Age == 0 && t.Round == 0 : book.Crop(t.Crop) &&  // ↳ Prüft „Kultur“
                     t.Age >= 0 && t.Age <= book.Goods[t.Crop].Days && t.Round >= 0 &&  // ↳ Verknüpft die Teilausdrücke mit >=

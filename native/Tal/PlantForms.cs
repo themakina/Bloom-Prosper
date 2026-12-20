@@ -481,6 +481,34 @@ public static partial class Crops  // ↳ Definiert die Klasse Crops
                         Stalk(at,at-Up*(.06f*g)+Dir(angle+i*2.1f)*(.012f*g),.008f*g,.006f*g,new("5f8a3a"),false,2);  // ↳ Ruft Stalk auf
                     }  // ↳ Ende von Zählschleife
                     break;  // ↳ Verlässt den aktuellen Fall oder die Schleife
+                case "romanesco":  // ↳ Romanesco: ein hellgrüner Mittelkegel mit sieben kleinen Kegeln in einer Spirale
+                    Bulb(p+Up*(.28f*g*size),Up,.017f*g,.032f*g,new("9cc04f"),6,4,-.55f);  // ↳ Mittelkegel, die negative Verjüngung macht die Spitze
+                    for(int i=0;i<7;i++){  // ↳ Sieben Röschen im Abstand des goldenen Winkels
+                        var side=Dir(angle+i*2.39f);  // ↳ Richtung des Röschens
+                        float r=.022f*g*(1-i*.07f);  // ↳ Weiter oben werden die Röschen kleiner
+                        Bulb(p+Up*((.235f+i*.006f)*g*size)+side*(.03f*g*(1-i*.08f)),(Up+side*.45f).Normalized(),r*.6f,r,new("9cc04f"),6,3,-.5f);  // ↳ Spitzes Röschen, leicht nach außen geneigt
+                    }  // ↳ Ende von Zählschleife
+                    break;  // ↳ Verlässt den aktuellen Fall
+                case "oilradish":  // ↳ Ölrettich: vier hohe Blütentriebe mit kleinen weißlila Kreuzblüten über der Blattrosette
+                    for(int i=0;i<4;i++){  // ↳ Ein Trieb je Viertel
+                        var side=Dir(angle+i*1.57f);  // ↳ Richtung des Triebs
+                        var top=p+side*(.06f*g)+Up*(Rand(.36f,.44f)*g*size);  // ↳ Höhe der Blütentraube
+                        Stalk(p+side*(.02f*g),top,.006f*g,.004f*g,new("6f8f3f"));  // ↳ Blütentrieb
+                        Flower(top,Up,.02f*g,4,new("efe6f5"),new("d8c26a"));  // ↳ Kreuzblüte mit vier Blütenblättern
+                        Flower(top-Up*(.05f*g)+Dir(angle+i*1.57f+.8f)*(.015f*g),Up,.017f*g,4,new("e3d3ef"),new("d8c26a"));  // ↳ Zweite Blüte tiefer am Trieb
+                    }  // ↳ Ende von Zählschleife
+                    break;  // ↳ Verlässt den aktuellen Fall
+                case "phacelia":  // ↳ Phacelia: drei Triebe mit eingerollten blauvioletten Blütenwickeln
+                    for(int i=0;i<3;i++){  // ↳ Drei Triebe im gleichen Abstand
+                        var side=Dir(angle+i*2.1f);  // ↳ Richtung des Triebs
+                        var top=p+side*(.035f*g)+Up*(Rand(.30f,.36f)*g*size);  // ↳ Ansatz des Blütenwickels
+                        Stalk(p+side*(.015f*g),top,.007f*g,.005f*g,new("6d8a45"));  // ↳ Trieb
+                        for(int k=0;k<5;k++){  // ↳ Fünf Knospen entlang der Windung
+                            float turn=k*.55f;  // ↳ Fortschritt auf der Windung
+                            Bulb(top+side*(Sin(turn)*.03f*g)+Up*((1-Cos(turn))*.025f*g),Up,.009f*g*(1-k*.1f),.008f*g,new("6f72c4"),6,3);  // ↳ Knospe, zur Spitze hin kleiner
+                        }  // ↳ Ende von Zählschleife
+                    }  // ↳ Ende von Zählschleife
+                    break;  // ↳ Verlässt den aktuellen Fall
             }  // ↳ Ende von Fallunterscheidung für key
         }  // ↳ Ende von CatalogueForm
     }  // ↳ Ende von Geometry

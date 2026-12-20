@@ -677,6 +677,39 @@ ware.mintsyrup · Küchenware · Katalogisiert · Datenstruktur vollständig · 
 
 **Belege** [spiel](Quellen.md#spiel) · Waren · mintsyrup
 
+<a id="ware.romanesco"></a>
+## Romanesco
+
+ware.romanesco · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+17,60 € Grundpreis. Die spiraligen Röschen bilden einen einzigen Kopf, danach ist das Beet frei. Als Kohl braucht Romanesco ein Jahr Abstand zum letzten Kreuzblütler auf demselben Beet.
+
+**Siehe auch** [Romanesco](flora.md#fl-284) · [Emil](firma.md#firma.inn) · [Romanesco · Saatgut](saat.md#saat.romanesco)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · romanesco
+
+<a id="ware.oilradish"></a>
+## Ölrettich
+
+ware.oilradish · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+6,80 € Grundpreis. Zwischenfrucht zur Gründüngung. Die Pfahlwurzel lockert den Boden. Als Kreuzblütler beginnt die Kohlpause nach seiner Räumung neu, vor Kohl besser Phacelia säen. Junge Blätter schmecken scharf.
+
+**Siehe auch** [Ölrettich](flora.md#fl-341) · [Emil](firma.md#firma.inn) · [Ölrettich · Saatgut](saat.md#saat.oilradish)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · oilradish
+
+<a id="ware.phacelia"></a>
+## Rainfarn-Phacelia
+
+ware.phacelia · Frischware · Katalogisiert · Datenstruktur vollständig · Simulationslogik integriert · Grafisch umgesetzt · Spielerisch nutzbar
+
+6,40 € Grundpreis. Zwischenfrucht zur Gründüngung und Bienenweide. Mit keiner Gemüsefamilie verwandt, eine laufende Kohlpause läuft weiter. Die blauen Blütenwickel gehen in Sträuße.
+
+**Siehe auch** [Rainfarn-Phacelia](flora.md#fl-311) · [Lotte](firma.md#firma.market) · [Rainfarn-Phacelia · Saatgut](saat.md#saat.phacelia)
+
+**Belege** [spiel](Quellen.md#spiel) · Waren · phacelia
+
 <a id="ware.apfelmus"></a>
 ## Apfelmus
 

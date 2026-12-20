@@ -453,7 +453,11 @@ public partial class Main  // ↳ Definiert die Klasse Main
         }  // ↳ Ende von HallChecks
         {  // ↳ Beginn von HallChecks
             // A household buys one of the two packs this round was planned for. The round drops that rack and goes on.
-            var spring=Valley.Create(263);spring.F.Money=1000;  // ↳ Initialisiert spring mit Valley.Create(263)
+            // Der Wunsch des ersten Haushalts hängt am ganzen Sortiment. Neue Kulturen verschieben ihn, deshalb sucht die Probe
+            // wie die Kernprobe ab Tal 263 das erste Tal, in dem er genau ein Kraut aus der Staudengärtnerei wünscht.
+            uint herbs=Enumerable.Range(263,200).Select(n=>(uint)n).First(seed=>  // ↳ Erstes Tal ab 263 mit genau einem Kräuterwunsch
+                Valley.Create(seed).VillageVisit(0) is (>=2,[var k])&&Valley.RangeGoods[k].Kind==SupplyKind.Kräuter);  // ↳ Haushalt ab Nummer 2, ein einziger Wunsch aus den Kräutern
+            var spring=Valley.Create(herbs);spring.F.Money=1000;  // ↳ Hof mit diesem Wunsch und genug Geld
             string key=spring.VillageVisit(0).Wanted[0];  // ↳ Initialisiert key mit spring.VillageVisit(0).Wanted[0]
             Must(spring.SaveBasket([new(key,2),new("pea",1)]).Ok,"Liste für zwei Regale");  // ↳ Prüft „Liste für zwei Regale“
             LoadWorld(spring);Open("");yield return 0;  // ↳ Ruft LoadWorld mit spring auf

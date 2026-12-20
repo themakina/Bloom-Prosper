@@ -105,6 +105,9 @@ public sealed class Tile : Target  // ↳ Definiert die Klasse Tile mit Target
     [JsonIgnore] public Good Definition=>(LocalBook??Data.Book).Goods[Crop];  // ↳ Definition liefert (LocalBook??Data.Book).Goods[Crop]
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Exposure;  // ↳ Legt Exposure vom Typ int an
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int Ripening;  // ↳ Legt Ripening vom Typ int an
+    // Kohlpause (BP-040.04, 040.05, Regeln in CropRotation.cs). Ältere Spielstände ohne diese Felder kennen keine Pause.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int CruciferDay;  // ↳ Spieltag, an dem zuletzt ein Kreuzblütler mit langer Standzeit dieses Beet geräumt hat. Null steht für keinen bekannten.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int CabbagePause;  // ↳ Offene Tage der Kohlpause bei der Aussaat der wachsenden Kohlkultur. Null außerhalb der Pause.
     public bool Ready => Crop!="" && Age>=Definition.Days;  // ↳ Ready liefert Crop!="" && Age>=Definition.Days
     public Tile At(Point p) { var copy=(Tile)MemberwiseClone(); copy.Pos=p; return copy; }  // ↳ Definiert At mit Rückgabetyp Tile
 }  // ↳ Ende von Tile

@@ -1277,7 +1277,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
             if(crop=="apple"){Apple();return;}  // ↳ Führt den Zweig aus, wenn crop=="apple"
             if(crop=="egg"){Egg();return;}  // ↳ Führt den Zweig aus, wenn crop=="egg"
             if(Valley.Content.Recipe(crop)){Preserve(crop is "jam" or "aspic" or "beetjar");return;}  // ↳ Führt den Zweig aus, wenn Valley.Content.Recipe(crop)
-            if(crop is "sunflower" or "lavender"){  // ↳ Führt den Zweig aus, wenn crop is "sunflower" or "lavender"
+            if(crop is "sunflower" or "lavender" or "phacelia"){  // ↳ Führt den Zweig aus, wenn crop is "sunflower", "lavender" or "phacelia"
                 int count=crop=="sunflower"?1:7;  // ↳ Initialisiert count mit je nach crop=="sunflower" entweder 1 oder 7
                 for(int i=0;i<count;i++){  // ↳ Wiederholt den Schritt, solange i<count
                     var blossom=new Vector3(count==1?0:(i-3)*.028f,Rand(.061f,.134f),Rand(.021f,.081f));  // ↳ Initialisiert blossom mit ein neues Objekt vom Typ Vector3
@@ -1287,7 +1287,7 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                         for(int k=0;k<15;k++)  // ↳ Wiederholt den Schritt, solange k<15
                             Leaf(blossom,blossom+new Vector3(Mathf.Cos(k*Mathf.Tau/15),Mathf.Sin(k*Mathf.Tau/15),0)*.136f,.026f,new Color("f5b136"));  // ↳ Ruft Leaf auf
                     }else{  // ↳ Ende von Bedingung count==1
-                        Round(blossom,.019f,.05f,Vary(new Color("875ca8")));  // ↳ Ruft Round auf
+                        Round(blossom,.019f,.05f,Vary(new Color(crop=="phacelia"?"6f72c4":"875ca8")));  // ↳ Zeichnet die Blütenähre, bei Phacelia blauviolett
                     }  // ↳ Ende von Alternativzweig
                 }  // ↳ Ende von Zählschleife
             }else if(crop is "kohlrabi" or "beet"){  // ↳ Ende von Bedingung crop is "sunflower" or…
@@ -1310,12 +1310,12 @@ public static partial class Architecture  // ↳ Definiert die Klasse Architectu
                     Turn(m,end,r,r*.49f,col,Coat.Lime,9);  // ↳ Ruft Turn auf
                     Turn(end,end-Y*.014f-X*.022f,r*.5f,.008f,green,Coat.Lime,6);  // ↳ Ruft Turn auf
                 }  // ↳ Ende von Zählschleife
-            }else if(crop is "kale" or "chard" or "spinach" or "basil" or "chive" or "lambslettuce" or "parsley" or "mint" or "broccoli"){  // ↳ Ende von Bedingung crop is "bean" or "pea" or…
+            }else if(crop is "kale" or "chard" or "spinach" or "basil" or "chive" or "lambslettuce" or "parsley" or "mint" or "broccoli" or "romanesco" or "oilradish"){  // ↳ Ende von Bedingung crop is "bean" or "pea" or…
                 bool thin=crop=="chive";  // ↳ Initialisiert thin mit crop=="chive"
                 for(int j=0;j<(thin?27:13);j++){  // ↳ Wiederholt den Schritt, solange j<(thin?27:13)
                     var stem=new Vector3(Rand(-.045f,.045f),.012f,Rand(-.025f,.033f));  // ↳ Initialisiert stem mit ein neues Objekt vom Typ Vector3
                     var tip=new Vector3(Rand(-.114f,.114f),Rand(.108f,.172f),Rand(-.093f,.093f));  // ↳ Initialisiert tip mit ein neues Objekt vom Typ Vector3
-                    var col=Vary(crop is "kale" or "broccoli"?new Color("346346"):green);  // ↳ Initialisiert col mit Vary(crop is "kale" or "broccoli"?new…
+                    var col=Vary(crop is "kale" or "broccoli"?new Color("346346"):crop=="romanesco"?new Color("8fb446"):green);  // ↳ Romanesco liegt hellgrün in der Kiste, Kohl und Brokkoli dunkel
                     Turn(-Y*.111f+stem*.48f,stem,thin?.004f:.009f,.005f,crop=="chard"?new Color("d76246"):light,Coat.Lime,5);  // ↳ Ruft Turn auf
                     if(thin)Turn(stem,tip,.004f,.002f,col,Coat.Lime,5);else Leaf(stem,tip,crop=="basil"?.023f:.044f,col);  // ↳ Ruft Turn auf, falls thin
                 }  // ↳ Ende von Zählschleife
