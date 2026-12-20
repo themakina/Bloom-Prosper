@@ -13,9 +13,113 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     static readonly string[] groupNames=["Alle Bereiche","Garten","Handel","Hofausbau","Betrieb"];  // ↳ Initialisiert groupNames mit ["Alle Bereiche","Garten","Handel"…
     static readonly string[] noticeNames=["Hof und Aufträge","Fehlermeldungen","Entdeckungen","Erntereife","Versorgung","Handel und Fristen","Auszeichnungen und Chronik"];  // ↳ Initialisiert noticeNames mit ["Hof und Aufträge","Fehlermeldungen"…
 
-    void ResetJourney(){journey=noticeSettings=false;reading=null;choices=[];}  // ↳ Definiert die Aktion ResetJourney
+    bool choosingGoal;  // ↳ Dieser Reiter gehört zu den Möglichkeiten des Hofs und hat keine eigene Spielzeit.
+    internal void GoalMenu(){  // ↳ Derselbe Weg steht nach dem Aufbau und im normalen Spiel offen.
+        OpenJourney();choosingGoal=true;  // ↳ Öffnet die Auswahl auch bei einem ausgeblendeten Vorhaben.
+    }  // ↳ Ende des Zugangs über das Hilfeangebot.
+    static string GoalTitle(string key)=>key switch{  // ↳ Bezeichnet die drei freiwilligen Wege in gleicher Form auf Karte und Hinweis.
+        "trial"=>"Meine Sorte","dispatch"=>"Das Dorf versorgen","balance"=>"Weniger Gießgänge",_=>"Frei spielen"  // ↳ Freies Spiel benötigt keine hinterlegte Kennung.
+    };  // ↳ Ende der Namen.
+    void PickGoal(string key){  // ↳ Nur die Wahl überlebt eine Rückkehr, kein alter Auftrag.
+        settled=false;  // ↳ Nimmt die einmalige Aufbaukarte zurück.
+        Prefs(V.HelpState with{Goal=key,GoalHidden=false});  // ↳ Behält Lernweg und Hilfeartikel.
+        ContinueGoal(key);  // ↳ Sucht erst jetzt nach einem gültigen Ansatzpunkt.
+    }  // ↳ Ende der Wahl.
+    void GoalChoices(){  // ↳ Ein Vorhaben und die Möglichkeit, einfach weiterzuspielen.
+        var h=V.HelpState;  // ↳ Alle drei Felder lesen dieselbe aktuelle Wahl.
+        T("Was möchtest du als Nächstes tun?",185,221,1200,26,Ink,false,true);  // ↳ Die Entscheidung bleibt ausdrücklich beim Spieler.
+        T("Wähle ein Vorhaben aus. Du kannst es wechseln oder ausblenden. Der Hof arbeitet wie bisher weiter.",185,257,1190,18,Fade);  // ↳ Eine Wahl ist kein Auftrag.
+        void ShowGoal(string key,int x,string text){  // ↳ Liefert für jeden Weg eine Beschreibung und den konkreten nächsten Schritt.
+            bool chosen=h.Goal==key;  // ↳ Betont nur den gespeicherten Weg.
+            Card(x,293,396,297,chosen?Pine:Milk,18);  // ↳ Aktive Wahl und Alternativen haben gleich viel Platz.
+            T(chosen?h.GoalHidden?"AUSGEBLENDET":"ANGEHEFTET":"VORHABEN",x+22,327,350,14,chosen?Ochre:Green);  // ↳ Auch ohne Farbe eindeutig.
+            T(GoalTitle(key),x+22,369,352,23,chosen?Milk:Ink,false,true);  // ↳ Der Name entspricht der Wahl beim Hofaufbau.
+            Hint(text,x+22,407,350,chosen?Sub:Fade,17,23);  // ↳ Das fachliche Ziel steht vor dem Bedienweg.
+            Hint(GoalTip(key),x+22,469,350,chosen?Milk:Ink,16,20);  // ↳ Beschreibt die nächste Möglichkeit ohne Buchung oder Marktanfrage.
+            Button(x+22,518,352,50,chosen?h.GoalHidden?"Wieder anheften":"Weiter zum Ziel":"Anheften und öffnen",()=>PickGoal(key),chosen,true,chosen,17,"Ziel wählen "+key);  // ↳ Öffnet den Fachbereich ohne eine Arbeit freizugeben.
+        }  // ↳ Ende der Zielkarte.
+        ShowGoal("trial",185,"Vergleiche zwei Erbsenlinien und finde heraus, welche zu deinem Hof passt.");  // ↳ Eine eigene Sorte ist freiwillig.
+        ShowGoal("dispatch",602,"Prüfe, welche Haushalte du mit deiner Ernte beliefern kannst.");  // ↳ Die Vorschau berücksichtigt den wirklichen Vorrat.
+        ShowGoal("balance",1019,"Miss über mehrere Tage, wie viel Wasser deine Beete brauchen.");  // ↳ Eine Wasserbilanz ist kein Auftrag zum Gießen.
+        if(h.Goal!=null){  // ↳ Die Auswahl lässt sich unabhängig von allen anderen Hinweisen lösen.
+            Button(185,643,302,50,h.GoalHidden?"Hinweis anzeigen":"Hinweis ausblenden",()=>Prefs(V.HelpState with{GoalHidden=!h.GoalHidden}),size:17,control:"Zielhinweis wechseln");  // ↳ Der Zugriff bleibt im Menü erhalten.
+            Button(503,643,292,50,"Vorhaben abwählen",()=>Prefs(V.HelpState with{Goal=null,GoalHidden=false}),size:17,control:"Ziel lösen");  // ↳ Lässt Betrieb und Anbau unberührt.
+        }  // ↳ Ende der freiwilligen Auswahl.
+        Button(1103,643,312,50,"Zurück zum Hof",()=>App.Open(""),size:17,control:"Ziele schließen");  // ↳ Freies Spielen bleibt ohne Entscheidung möglich.
+    }  // ↳ Ende der Vorhabenauswahl.
+    void ResetJourney(){choosingGoal=journey=noticeSettings=false;reading=null;choices=[];}  // ↳ Definiert die Aktion ResetJourney
+    internal string GoalTip(string key)=>key switch{  // ↳ Die Hinweiszeile berechnet weder Lieferwege noch Versuchslisten.
+        "trial" when V.Diary.Trials?.Runs.Any(IsPeaStudy)==true=>"Erbsen beobachten",  // ↳ Führt zum bereits laufenden Vergleich zurück.
+        "trial" when V.FreeSeed("pea")==0&&!F.Tiles.Any(t=>t.Crop=="pea")=>"Erbsensaat beschaffen",  // ↳ Zeigt bei fehlendem Vorrat keine vermeintlich mögliche Aussaat an.
+        "trial"=>"Erbsenlinien vergleichen",  // ↳ Die konkreten Beete werden beim Öffnen neu ermittelt.
+        "dispatch" when S.Lots.Count==0=>"Ernte einlagern",  // ↳ Vermeidet eine Zusage ohne Ware.
+        "dispatch"=>"Absatz prüfen",  // ↳ Die Auswahl eines Abnehmers bleibt freiwillig.
+        "balance"=>S.Water.Quality==null?"Wasserbilanz ansehen":"Wasserbilanz prüfen",  // ↳ Startet das Wasserbuch niemals im Hintergrund.
+        _=>""  // ↳ Freies Spielen braucht keinen Ersatzhinweis.
+    };  // ↳ Ende der kurzen Zieltexte.
+    internal void ContinueGoal(string key){  // ↳ Ermittelt beim Öffnen den nächsten erreichbaren Schritt erneut.
+        switch(key){  // ↳ Ändert nur das angezeigte Werkzeug oder Fenster.
+            case "trial":ContinuePeas();break;  // ↳ Die Bestätigung erfolgt erst im Beetvergleich.
+            case "dispatch":ContinueDelivery();break;  // ↳ Der Absatzvergleich vergibt noch keinen Auftrag.
+            case "balance":OpenWater(3);break;  // ↳ Verwendet auch vor der ersten Messung den vorhandenen Einstieg.
+        }  // ↳ Unbekannte Ziele lösen keine Aktion aus.
+    }  // ↳ Ende der Zielwahl.
+    static bool IsPeaStudy(FieldTrial run)=>run.Running&&run.Crop=="pea"&&run.Question==TrialQuestion.Variety;  // ↳ Andere Kulturen und Fragen bleiben eigenständige Versuche.
+    void ContinuePeas(){  // ↳ Prüft die Erbsen unabhängig von der zuletzt geöffneten Kultur.
+        const string crop="pea";  // ↳ Die eigene Erbsenlinie lässt sich mit Handelssaat oder einer zweiten Linie vergleichen.
+        if(V.Diary.Trials?.Runs.Any(IsPeaStudy)==true){  // ↳ Bevorzugt den bereits gestarteten Sortenvergleich.
+            OpenStudies();activeStudy=Array.FindIndex(studies,IsPeaStudy);return;  // ↳ Verknüpft keine veralteten Beetnummern mit einem neuen Versuch.
+        }  // ↳ Ende der Wiederaufnahme.
+        var peas=V.StudyBeds().Where(t=>t.Crop==crop&&V.By(t.Id)?.Owner==0).OrderBy(V.LineOf).ThenBy(t=>t.Id).ToArray();  // ↳ Nur eigene wachsende Beete außerhalb anderer Versuche sind verwendbar.
+        var first=peas.FirstOrDefault();  // ↳ Die Handelssaat steht als Referenz an erster Stelle.
+        if(first!=null&&peas.FirstOrDefault(t=>V.LineOf(t)!=V.LineOf(first)) is {} other){  // ↳ Zwei Beete derselben Linie sind kein Sortenvergleich.
+            OpenStudies(true);question=(int)TrialQuestion.Variety;  // ↳ Der vorhandene Dialog prüft die Freigabe mit StudyBlock und später noch einmal mit BeginTrial.
+            SelectReference(Array.FindIndex(references,t=>t.Id==first.Id));  // ↳ Wählt Erbsen auch bei anderen geeigneten Kulturen im selben Hof.
+            studyB=Array.FindIndex(variants,t=>t.Id==other.Id);return;  // ↳ Zeigt beide Linien ohne den Versuch anzulegen.
+        }  // ↳ Ende der Vergleichsauswahl.
+        bool needsLine=(first==null||V.LineOf(first)==0)&&!V.SeedLines(crop).Any(l=>V.FreeOf(crop,l.Id)>0);  // ↳ Ohne eigene Linie kommt vor einem weiteren Kauf die vorhandene Saatreife infrage.
+        if(needsLine&&F.Tiles.FirstOrDefault(t=>t.Crop==crop&&t.Ready&&V.By(t.Id)?.Owner==0&&V.Diary.Trials?.OpenAt(t.Id)==null&&  // ↳ Reife Hülsen fehlen in StudyBeds, laufende Versuche bleiben geschützt.
+                !V.Player.Jobs.Any(j=>j.Id==t.Id)&&S.Staff?.Crew.Any(w=>w.Body.Jobs.Any(j=>j.Id==t.Id))!=true&&V.CanSaveSeed(t).Ok) is {} mother){  // ↳ Prüft die echte Saatfreigabe und lässt verplante Beete aus.
+            App.Inspect(mother.Id,true);return;  // ↳ Die Beetkarte bietet Saatgewinnung und Frischernte zur bewussten Entscheidung an.
+        }  // ↳ Ende der Rückkehr zur samenreifen Pflanze.
+        if(first!=null&&needsLine){  // ↳ Weitere Handelssaat ersetzt keine eigene Linie.
+            App.Focus(V.By(first.Id)!);OpenSeedBank(crop,bed:first.Id);return;  // ↳ Zeigt das tatsächliche Mutterbeet und bei Blüte die Kreuzungsmöglichkeit.
+        }  // ↳ Ende der Abhilfe für die eigene Linie.
+        if(App.Crop!=crop)App.Density=App.Desk.SeedDensity(crop);  // ↳ Behält die für Erbsen gewählte Dichte bei.
+        App.Crop=crop;  // ↳ Öffnet die richtige Saatseite, ohne einen vorhandenen Saatplan zu überschreiben.
+        void Demand(){App.SwitchTool("sow");planningSeed=true;desiredBeds=1;}  // ↳ Der bestehende Einkauf unterscheidet Lieferung, Vorbestellung und Fehlmenge.
+        if(V.FreeSeed(crop)<=0){Demand();return;}  // ↳ Bietet bei fehlender Saat zuerst den passenden Beschaffungsweg an.
+        var empty=F.Tiles.Where(t=>t.Crop==""&&V.By(t.Id)?.Owner==0&&!V.Player.Jobs.Any(j=>j.Id==t.Id&&j.Tool=="sow")&&  // ↳ Schließt bereits verplante Flächen aus.
+            S.Staff?.Crew.Any(w=>w.Body.Jobs.Any(j=>j.Id==t.Id))!=true).MinBy(t=>t.SquareMetres);  // ↳ Die kleinste freie Fläche braucht am wenigsten Saat.
+        if(empty==null){App.SwitchTool("hoe");return;}  // ↳ Lässt bei fehlender Fläche ein neues Beet zeichnen.
+        var site=V.By(empty.Id)!;App.Focus(site);  // ↳ Springt nach einem Abriss nur zu einem noch vorhandenen Beet.
+        int need=Planting.For(Valley.Content.Goods[crop],App.Density).On(site.Area).Portions;  // ↳ Rechnet auch kleine und geteilte Bereiche mit ihrer wirklichen Fläche.
+        if(V.FreeSeed(crop)<need){Demand();return;}  // ↳ Zu wenig Saat öffnet dieselbe Einkaufsprüfung wie ein leerer Vorrat.
+        var source=V.SeedPlan(crop,App.Density,site.Area);  // ↳ Prüft die derzeit ausgewählte Saat ohne eine gespeicherte Wahl zu ändern.
+        if(!source.Ok||first!=null&&source.Line==V.LineOf(first)){  // ↳ Zeigt eine andere Linie nur als Vorschlag.
+            var own=V.SeedLines(crop).FirstOrDefault(l=>(first==null||l.Id!=V.LineOf(first))&&V.FreeOf(crop,l.Id)>=need);  // ↳ Verplant keine bereits reservierten Portionen.
+            if(own==null&&first!=null&&V.LineOf(first)!=0&&V.FreeOf(crop,0)<need){SeedSupply(crop);return;}  // ↳ Ergänzt die eigene Linie bei Bedarf durch Handelssaat.
+            OpenSeedBank(crop,line:own?.Id??0);return;  // ↳ Erst die ausdrückliche Auswahl wechselt den Saatposten.
+        }  // ↳ Ende der Saatprüfung.
+        ChooseSeedsAt(site);  // ↳ Zeigt das Saatwerkzeug am passenden Beet, ohne zu säen.
+    }  // ↳ Ende des Wegs zum Sortenvergleich.
+    void ContinueDelivery(){  // ↳ Prüft die aktuelle Dorfversorgung erst beim Aufruf.
+        var stores=S.Lots.Where(l=>V.Uncommitted(l)>0&&!V.IngredientHeld(l.K,l.Q)).Select(l=>l.Store).Distinct().Order().ToArray();  // ↳ Beachtet die Kühlung, die Küche und bereits geladene Ware.
+        if(stores.Length==0){OpenFreight(2);return;}  // ↳ Zeigt bei leerem oder gebundenem Bestand die Chargen.
+        OpenFreight(0);  // ↳ Setzt alte Filter und die frühere Auswahl zurück.
+        bool households=false;  // ↳ Trennt fehlende Abnahme von fehlender Zeit und laufender Arbeit.
+        foreach(int store in stores){  // ↳ Prüft das Haus zuerst und jede weitere Quelle höchstens einmal.
+            var plan=V.PlanFreight(draft with{Source=store});  // ↳ Prüft die tatsächliche Zuladung, das Budget und die Frist.
+            if(plan.Block is FreightBlock.Budget or FreightBlock.Demand)households=true;  // ↳ Verspricht weder Geld noch eine künftige Bestellung.
+            if(!plan.CanStart)continue;  // ↳ Eine andere Kühlzelle kann eine geeignete Ladung haben.
+            draft=plan.Options;FreightTab(7);  // ↳ Öffnet den vorhandenen Vergleich mit genau dieser Quelle.
+            int index=Array.FindIndex(availablePaths,p=>p.Delivery is {CanStart:true});  // ↳ Bevorzugt eine mögliche Dorfzustellung vor dem bloßen Marktpreis.
+            if(index>=0){selectedPath=index;pathPage=index/PathsPerPage;return;}  // ↳ Zeigt die Auswahl auch dann, wenn sie auf einer Folgeseite steht.
+        }  // ↳ Ende der geprüften Lagerorte.
+        draft=draft with{Source=stores[0]};FreightTab(households?4:7);  // ↳ Zeigt Bedarf und Geldbeutel oder den tatsächlichen Sperrgrund im Absatzvergleich.
+    }  // ↳ Ende der unverbindlichen Absatzprüfung.
     void OpenJourney(string key="",bool settings=false){  // ↳ Definiert die Aktion OpenJourney
-        App.Open("help");journey=true;noticeSettings=settings;reading=null;  // ↳ Ruft App.Open mit "help" auf
+        App.Open("help");waterBook=choosingGoal=false;journey=true;noticeSettings=settings;reading=null;  // ↳ Ruft App.Open mit "help" auf
         journeyGroup=journeyFilter=0;journeyQuery="";  // ↳ Setzt journeyGroup auf journeyFilter=0
         choices=V.Possibilities().ToArray();  // ↳ Setzt choices auf ein Array aus V.Possibilities()
         journeyKey=key;  // ↳ Setzt journeyKey auf key
@@ -117,7 +221,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von Launch
     void JourneyWindow(){  // ↳ Definiert die Aktion JourneyWindow
         Modal(139,65,1322,745,$"Hofrat    /    Tag {F.Day}    /    {Euro.Show(F.Money)}",  // ↳ Ruft Modal auf
-            reading!=null?"Meldung":noticeSettings?"Hinweise anpassen":"Möglichkeiten am Hof");  // ↳ Übergibt reading!=null?"Meldung":noticeSettings?"Hi…
+            reading!=null?"Meldung":choosingGoal?"Eigene Vorhaben":noticeSettings?"Hinweise anpassen":"Möglichkeiten am Hof");  // ↳ Übergibt reading!=null?"Meldung":choosingGoal?"Eigene Vorhaben":noticeSettings?"Hi…
         if(reading is {} note){  // ↳ Führt den Zweig aus, wenn reading is {} note
             T($"Tag {note.Day}   ·   {note.Minutes/60:00}:{note.Minutes%60:00}   ·   {noticeNames[(int)note.Kind]}   ·   {note.Count}×",208,229,1140,20,Green);  // ↳ Ruft T auf
             Hint(note.Text,208,295,1100,Ink,22,32);  // ↳ Ruft Hint auf
@@ -127,8 +231,10 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             else if(note.Path!="")Button(810,674,300,54,"Möglichkeit ansehen",()=>OpenJourney(note.Path),true);  // ↳ Sonst gilt die Bedingung note.Path!=""
             return;  // ↳ Beendet den Aufruf
         }  // ↳ Ende von Bedingung reading is {} note
+        LinkButton(730,103,202,45,choosingGoal?"Möglichkeiten":"Eigene Vorhaben",()=>{choosingGoal=!choosingGoal;noticeSettings=false;},size:17,control:"Vorhaben wechseln");  // ↳ Die bisherige Übersicht behält ihre Auswahl beim Reiterwechsel.
         LinkButton(946,103,198,45,"Post   ·   "+App.News.Count(n=>!n.Read)+" neu",()=>App.Open("inbox"));  // ↳ Ruft LinkButton auf
-        LinkButton(1158,103,201,45,noticeSettings?"Zur Übersicht":"Hinweise anpassen",()=>noticeSettings=!noticeSettings,size:17);  // ↳ Ruft LinkButton auf
+        LinkButton(1158,103,201,45,noticeSettings?"Zur Übersicht":"Hinweise anpassen",()=>{choosingGoal=false;noticeSettings=!noticeSettings;},size:17);  // ↳ Ruft LinkButton auf
+        if(choosingGoal){GoalChoices();return;}  // ↳ Kein Eingabeziel der darunterliegenden Liste bleibt aktiv.
         if(noticeSettings){  // ↳ Führt den Zweig aus, wenn noticeSettings
             T("Was soll in die Hofpost?",206,221,998,25,Ink,false,true);  // ↳ Zeichnet den Text „Was soll in die Hofpost?“
             Hint("Deine Auswahl gilt für diesen Spielstand. Die direkte Rückmeldung am Werkzeug bleibt aktiv. Bisherige Einträge bleiben erhalten.",206,269,1090,Fade,18,24);  // ↳ Ruft Hint auf

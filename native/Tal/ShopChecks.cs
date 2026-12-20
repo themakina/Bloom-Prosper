@@ -3,6 +3,7 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 
 public partial class Hud  // ↳ Kontrolliert die Angebotszeilen mit der geladenen Spielschrift.
 {  // ↳ Beginn der Regalprüfung.
+    internal int ViewedSeedPage=>seedPage;  // ↳ Liest für die Rückwegprobe die Listenposition unabhängig von der gewählten Kultur.
     internal int AuditStorePane(string tab){  // ↳ Misst den echten Fensterrahmen und die sichtbaren Reiter.
         if(WindowCard() is not {} card||card.Size.X>980||card.Position.X-CentreOffset.X<540)throw new InvalidOperationException("Fachmarkt verdeckt zu viel Karte · "+tab);  // ↳ Links bleibt mindestens ein Drittel des Grundlayouts frei.
         if(clipped.Count!=0)throw new InvalidOperationException("Gekürzte Fachmarktziele · "+string.Join(", ",clipped));  // ↳ Große Schrift muss auch auf dynamischen Reiterbeschriftungen passen.
@@ -272,7 +273,64 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Desk.Text=previous;Open("");yield return 0;  // ↳ Übergibt die alte Schriftgröße an die Folgeproben.
         GD.Print($"OK FACHMARKTREITER 3D · 970 Breite, {targets} Ziele, Seite, Suche, Mengenentwurf, Wissen und Warenkorb ohne Kauf");  // ↳ Meldet die geprüften Wege.
     }  // ↳ Schließt den unabhängigen Reiterwechsel ab.
+    IEnumerable<int> SeedBasketBackChecks(){  // ↳ Prüft den unbezahlten Einkaufsentwurf unabhängig von den Abholungsproben.
+        phase="Rückweg vom Saatkauf";int previous=Desk.Text;Desk.Text=120;  // ↳ Beide Eingabearten verwenden die große Spielschrift.
+        if(RequestedFormat() is {} format)foreach(int frame in UseFormat(format))yield return frame;  // ↳ Nutzt auf Wunsch die echte Fenstergröße des jeweiligen Prüflaufs.
+        var issues=new List<string>();int controls=0;  // ↳ Sammelt Abweichungen beider Wege, ohne eine fehlende Bedienfläche zu übergehen.
+        try{  // ↳ Stellt die Schriftgröße auch bei einer Abweichung wieder her.
+            foreach(bool keyboard in new[]{false,true}){  // ↳ Jede Eingabeart beginnt auf einem neuen, identischen Hof.
+                string input=keyboard?"Tastatur":"Maus";  // ↳ Nennt im Prüfprotokoll den tatsächlich benutzten Weg.
+                LoadWorld(Valley.Create(263));V.F.Money=500;yield return 0;  // ↳ Der Preis ist bezahlbar, es wird aber nichts gekauft.
+                Must(V.PrepareBeds([new(0,0),new(4,0),new(4,4),new(0,4)],PlotStyle.Polygon).Ok,"Beet für den Saatrückweg");Drain();  // ↳ Erzeugt ein echtes teilbares Beet.
+                int left=V.At(new(0,0))!.Id;Must(V.SplitBed(left,false,1).Ok,"Saatrückweg · Teilung");  // ↳ Links verbleibt die kleinere Vergleichsfläche.
+                int right=V.At(new(3,0))!.Id;Crop="pea";Density=1;Inspect(right,true);yield return 0;  // ↳ Nur der rechte Bereich braucht sechs Portionen der dichten Erbsensaat.
+                IEnumerable<int> Activate(string label){  // ↳ Bedient sichtbare Eingabeziele ohne direkten Aufruf ihrer Aktionen.
+                    if(keyboard){  // ↳ Die Tastatur erreicht ihre Ziele über die reguläre Fokusreihenfolge.
+                        if(!Ui.HasCursor)KeyPress(Key.F6);  // ↳ Behält eine bereits vorhandene Rückkehrmarkierung bei.
+                        for(int i=0;i<=Ui.Faces.Count&&Ui.FocusName!=label;i++)KeyPress(Key.Tab);  // ↳ Prüft, dass jede aufgerufene Fläche per Tab erreichbar ist.
+                        yield return 0;Must(Ui.FocusName==label,"Tastaturziel fehlt · "+label);KeyPress(Key.Enter);  // ↳ Aktiviert erst nach dem Zeichnen der Markierung.
+                    }else{  // ↳ Die Maus nutzt die wirkliche Position bei großer Schrift.
+                        var at=Ui.Spot(label)??throw new InvalidOperationException("Mausziel fehlt · "+label);  // ↳ Kein Ersatzklick außerhalb der sichtbaren Fläche.
+                        MouseAt(at);MouseAt(at,false);  // ↳ Sendet getrenntes Drücken und Loslassen an das Spielfenster.
+                    }  // ↳ Ende der Bedienung für genau ein Ziel.
+                    yield return 0;yield return 0;  // ↳ Wartet auch auf die erneute Anordnung der Eingabefelder.
+                }  // ↳ Ende des normalen Bedienwegs.
+                foreach(int f in Activate("Saatgut wählen"))yield return f;  // ↳ Übernimmt die rechte Teilfläche aus dem Beetfenster.
+                int ownPage=Ui.ViewedSeedPage;  // ↳ Die Seite der Erbse muss von der zuletzt besuchten Seite unterscheidbar sein.
+                foreach(int f in Activate(Ui.HasAction("Saat weiter")?"Saat weiter":"Saat zurück"))yield return f;  // ↳ Blättert zur Orientierung, ohne die Kultur zu wechseln.
+                int page=Ui.ViewedSeedPage;Must(page!=ownPage&&Crop=="pea"&&Density==1,"Saatseite vor Einkauf");  // ↳ Belegt die vom Standard abweichende Listenposition.
+                World.Focus(new(1.75f,0,2.4f),13);World.Pitch=1.07f;World.Yaw=.26f;World.Camera(V,0,true);  // ↳ Beide Bereiche bleiben im selbst gewählten Blick, statt das rechte Beet neu zu zentrieren.
+                foreach(int f in Activate("Saatgut nachkaufen"))yield return f;  // ↳ Erst dieser Schritt merkt die Wahl im Gartenbuch.
+                Must(Ui.PlanningSeed&&V.Diary.Sowing is {Crop:"pea",Density:1} plan&&plan.Site==right&&V.ReviewSowing().Demand?.Required==6,"Erbsensaat am richtigen Ziel");  // ↳ Der Weg beginnt mit genau einem geplanten Sechserpack.
+                controls+=Ui.AuditPremium();var camera=World.Target;var before=ValleyStore.Encode(V);  // ↳ Vergleicht den vollständigen Hof einschließlich Kosten, Saat und Arbeitsliste.
+                foreach(int f in Activate("Saatliste prüfen"))yield return f;  // ↳ Öffnet den noch unbezahlten Korb aus dem Saatplan.
+                Must(Ui.HasAction("Nutzung bulk.pea")&&Ui.HasAction("Fachmarkt bezahlen"),"Rückweg am Erbsenartikel");  // ↳ Die Gegenprobe ist nur mit tatsächlich bestellbarer Ware aussagekräftig.
+                controls+=Ui.AuditStorePane("Marktkorb");  // ↳ Prüft den Kassenreiter und seine Beschriftungen bei großer Schrift.
+                foreach(int f in Activate("Marktartikel"))yield return f;  // ↳ Prüft die Katalogposition auch über den Fensterwechsel hinweg.
+                var search=Ui.Widget<LineEdit>("retail.search");search.Text="e";search.EmitSignal(LineEdit.SignalName.TextChanged,search.Text);yield return 0;yield return 0;  // ↳ Setzt einen realen Suchfilter mit mehr als einer Ergebnisseite.
+                foreach(int f in Activate("Weiter"))yield return f;  // ↳ Wechselt von der ersten zur zweiten Trefferseite.
+                string[] Articles()=>Ui.Faces.Where(x=>x.Hit>=0&&x.Id.StartsWith("Artikel ",StringComparison.Ordinal)).Select(x=>x.Id).ToArray();  // ↳ Vergleicht sichtbare Artikel statt einer angenommenen Seitennummer.
+                var rows=Articles();Must(rows.Length>1&&Ui.HasAction("Zurück"),"Gefilterte zweite Katalogseite");  // ↳ Ein leerer Katalog ist keine aussagekräftige Gegenprobe.
+                foreach(int f in Activate("Marktkorb"))yield return f;  // ↳ Das Blättern verändert weder die gewählte Position noch die Menge.
+                foreach(int f in Activate("Nutzung bulk.pea"))yield return f;  // ↳ Nutzt den bestehenden Rückweg am angezeigten Sechserpack.
+                Must(Ui.PlanningSeed&&Selected==right&&Crop=="pea"&&Density==1&&Ui.HasAction("Saatliste prüfen"),input+" · falscher Saatplan");  // ↳ Eine zufällige andere freie Fläche ist kein Ersatz.
+                if(!World.Target.IsEqualApprox(camera))issues.Add(input+" · Kamera springt von "+camera+" auf "+World.Target);  // ↳ Die Rückkehr ist kein neuer Zentrierungsauftrag.
+                if(Ui.ViewedSeedPage!=page)issues.Add(input+" · Saatseite "+(page+1)+" wird "+(Ui.ViewedSeedPage+1));  // ↳ Nach dem Rückweg muss die durchblätterte Seite erhalten bleiben.
+                if(keyboard&&Ui.FocusName!="Saatliste prüfen")issues.Add(input+" · Rückkehrfokus fehlt am Ausgangsknopf");  // ↳ Die Tastatur soll direkt am auslösenden Handgriff weiterarbeiten können.
+                foreach(int f in Activate("Saatliste prüfen"))yield return f;  // ↳ Öffnet denselben unveränderten Einkaufsentwurf erneut.
+                foreach(int f in Activate("Marktartikel"))yield return f;  // ↳ Der Wechsel zur Artikelliste ist keine neue Suche.
+                if(Ui.Widget<LineEdit>("retail.search").Text!="e"||!rows.SequenceEqual(Articles()))issues.Add(input+" · Filter oder zweite Artikelseite verloren");  // ↳ Eine leere Suche und die erste Seite wären eine andere Ansicht.
+                foreach(int f in Activate("Marktkorb"))yield return f;  // ↳ Gibt keine Zahlung frei.
+                foreach(int f in Activate("Nutzung bulk.pea"))yield return f;  // ↳ Auch die zweite Rückkehr bleibt am selben Beet.
+                Must(!V.Busy&&V.PendingPurchase==null&&V.FreeSeed("pea")==0&&before.SequenceEqual(ValleyStore.Encode(V)),input+" · Vorschau verändert den Hof");  // ↳ Keine Doppelbuchung, Vormerkung oder stille Änderung der Einkaufsliste.
+                controls+=Ui.AuditPremium();  // ↳ Verifiziert die zurückgekehrten Bedienflächen am unveränderten Plan.
+            }  // ↳ Ende der getrennten Maus- und Tastaturfolgen.
+            Must(issues.Count==0,"Saatrückweg · "+string.Join(" | ",issues));  // ↳ Meldet alle verlorenen Zustände beider Eingabearten gemeinsam.
+            GD.Print($"OK SAATRÜCKWEG · {GetWindow().Size} · 120 % Schrift · Maus und Tastatur · Teilfläche, Dichte, Saatseite, Suche, Artikelseite, Kamera und Fokus · {controls} Bedienflächen ohne Buchung");  // ↳ Protokolliert ausschließlich die wirklich verwendete Fenstergröße.
+        }finally{Desk.Text=previous;}  // ↳ Beeinflusst die nachfolgenden Verkaufsproben nicht.
+    }  // ↳ Ende der Gegenprobe zum unbezahlten Saatentwurf.
     IEnumerable<int> ShopChecks(){  // ↳ Definiert ShopChecks mit Rückgabetyp IEnumerable<int>
+        foreach(int frame in SeedBasketBackChecks())yield return frame;  // ↳ Prüft den Rückweg vor den bestehenden Warenkorb- und Abholungsproben.
         foreach(int frame in StoreTabChecks())yield return frame;  // ↳ Prüft die Navigation vor den fachlichen Einkaufswegen.
         foreach(var frame in FlowerChecks())yield return frame;
         foreach(var frame in RemainderChecks())yield return frame;  // ↳ Prüft die alternative Abnahme über die Dorfrunde.

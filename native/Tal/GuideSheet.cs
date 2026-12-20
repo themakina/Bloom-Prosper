@@ -194,6 +194,11 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         }  // ↳ Ende von Bedingung pinText!=""
         // Auf dem leeren Hof geht die Begrüßung jedem anderen Hinweis vor.
         if(WelcomeDue){WelcomeCard();return;}  // ↳ Führt den Zweig aus, wenn WelcomeDue
+        if(h.Goal is {} goal&&!h.GoalHidden&&App.Panel==""&&App.Tool=="look"&&!App.Drawing&&h.Pinned==""&&  // ↳ Das Vorhaben erscheint nur auf dem freien Hof ohne angehefteten Hilfeartikel.
+           (h.Course==""||V.Lesson==null)&&V.CreditWarning()==null&&V.PendingPurchase==null&&V.Stock<V.Capacity-3&&DueToday==0){  // ↳ Lernschritt, fällige Lieferung und akute Warnungen haben Vorrang. Die Tageszeile bleibt immer getrennt.
+            Button(577,118,499,45,GoalTitle(goal)+"   ›   "+GoalTip(goal),()=>ContinueGoal(goal),false,true,true,16,"Zum Vorhaben",GoalTip(goal));  // ↳ Ermittelt beim Öffnen neu, wo der Hof fortsetzen kann.
+            Button(1083,118,48,45,"×",()=>Prefs(V.HelpState with{GoalHidden=true}),false,true,true,19,"Vorhaben ausblenden","Über Möglichkeiten und Eigene Vorhaben wieder anzeigen.");return;  // ↳ Das Ausblenden beendet weder den Lernweg noch das gewählte Ziel.
+        }  // ↳ Ende des freiwilligen Hinweises.
         string caption,key;  // ↳ Legt caption, key vom Typ string an
         if(h.Course!=""){  // ↳ Führt den Zweig aus, wenn h.Course!=""
             var c=Valley.Courses[h.Course];int n=h.Steps[h.Course];  // ↳ Initialisiert c mit Valley.Courses[h.Course]

@@ -21,6 +21,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     internal ShelfPlan? ShownShelf {get;private set;}  // ↳ Hält den sichtbaren Artikelvergleich für die Bedienprobe bereit.
     int deliverySite,quoteDay;  // ↳ Legt deliverySite, quoteDay vom Typ int an
     void OpenStore(string key="",int quantity=1,StorePane? pane=null){  // ↳ Öffnet die Suche oder übernimmt einen vorbereiteten Einkauf.
+        seedOrigin=null;  // ↳ Auch ein neuer Marktaufruf im selben Fenster beginnt mit einer eigenen Suche.
         SelectStorePane(pane??(key!=""||V.PendingPurchase!=null?StorePane.Basket:StorePane.Articles));  // ↳ Zeigt fertige Entwürfe und offene Transporte direkt beim Beleg.
         materialSite=0;orderReserve=0;deliverySite=0;storedOnly=false;  // ↳ Setzt Bauziel, Rücklage und Lagerfilter bei einem neuen Aufruf zurück.
         App.Open("shop");shopping=true;staffPickup=oneLoad=listedOnly=starsOnly=false;  // ↳ Ruft App.Open mit "shop" auf
@@ -33,6 +34,7 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     }  // ↳ Ende von OpenStore
     decimal quotedMoney=-1;  // ↳ Initialisiert quotedMoney mit -1
     void RefreshCart(){  // ↳ Definiert die Aktion RefreshCart
+        if(V.PendingPurchase!=null)seedOrigin=null;  // ↳ Nach Zahlung gilt der bisherige Rückweg über die Abholung.
         basketRows=[];  // ↳ Eine neue Warenkorbberechnung verwirft alle früheren Preisanteile.
         quoteDay=F.Day;  // ↳ Setzt quoteDay auf F.Day
         quotedMoney=F.Money;  // ↳ Setzt quotedMoney auf F.Money

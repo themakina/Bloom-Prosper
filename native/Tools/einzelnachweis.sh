@@ -34,7 +34,7 @@ shift 3
 declare -A requested=()
 for probe in "$@"; do
   case "$probe" in
-    --regen|--mind|--geraeteprobe|--enterprise|--preiswege|--preisschutz|--regeln|--tal-regen|--tal-mind|--tal-kauf|--tal-betrieb|--tal-regeln|--wege) ;;
+    --regen|--mind|--geraeteprobe|--enterprise|--preiswege|--preisschutz|--regeln|--tal-regen|--tal-mind|--tal-kauf|--tal-betrieb|--tal-regeln|--tal-rueckwege|--balance-bilanz|--wege) ;;
     *) echo "Unbekannte Zusatzprobe $probe"; exit 1 ;;
   esac
   [[ ! -v requested[$probe] ]] || { echo "Doppelte Zusatzprobe $probe"; exit 1; }
@@ -53,11 +53,19 @@ spiel(){ BLOOM_TAL_QA=$(mktemp -d "$W/hof.XXXXXX") timeout 900 "$GODOT" --headle
 extra(){
   local task="$1"
   case "$task" in
+    --balance-bilanz)  # ↳ Dieselbe Bilanz bei zwölf Ausgangshöfen über jeweils 168 Spieltage wiederholen.
+      echo 'dotnet native/TalTests/bin/Release/net11.0/Tal.Tests.dll --balance-bilanz 12 168'  # ↳ Die Größe der Messung gehört in den Nachweis.
+      kern "$task" 12 168  # ↳ Wachstum und Ausbau je zweimal aus denselben Startkopien prüfen.
+      grep -E '^(ARTIKEL|MENGEN|KASSE) ' "$W/kern.txt" ;;  # ↳ Die Rohdaten der gebuchten Posten für die Gegenrechnung behalten.
     --wege)
       echo 'dotnet run --project native/Tools/Wegprobe -c Release'
       dotnet run --project native/Tools/Wegprobe -c Release > "$W/wege.txt" 2>&1 || { tail -20 "$W/wege.txt"; fail "Wegprobe"; }
       clean "$W/wege.txt"
       grep '^OK Wegprobe ' "$W/wege.txt" ;;
+    --tal-rueckwege)  # ↳ In einem frischen Hof pro Format die tatsächliche Fenstergröße prüfen.
+      echo 'BLOOM_TAL_QA=$(mktemp -d) "$GODOT" --headless --path native/Tal --fixed-fps 60 -- --tal-check' "$task" "--tal-format=$2"  # ↳ Den vollständigen Startbefehl festhalten.
+      spiel --tal-check "$task" "--tal-format=$2"  # ↳ Den gewählten Rückweg bis zur Freigabe durchspielen.
+      grep -q '^OK RÜCKWEGE ' "$W/spiel.txt" || fail "Rückwege bei $2 nicht vollständig" ;;  # ↳ Erst die Meldung am Ende bestätigt alle Teilschritte.
     --tal-*)
       local mode=--tal-check
       if [[ "$task" == --tal-regen ]]; then mode=--tal-bench; fi
@@ -92,9 +100,17 @@ rm -rf native/TalTests/bin native/TalTests/obj native/TalCore/bin native/TalCore
   spiel --tal-check --tal-hilfeziele  # ↳ Ergänzt den aktuellen Ausdruck um spiel --tal-check --tal-hilfeziele
   [[ "$(grep -c '^OK HILFEZIELE · ' "$W/spiel.txt")" == 1 ]] || fail "Hilfeziele fehlen oder sind doppelt"  # ↳ Die Startzeile der Engine allein belegt keinen Durchlauf.
 } > "$W/$NAME"  # ↳ Ergänzt den aktuellen Ausdruck um } > "$W/$NAME"
+append_probe(){  # ↳ Bereits bestätigte Teilschritte je einzelnem Lauf als Wiederholung kennzeichnen.
+  extra "$@" > "$W/zusatz.txt"  # ↳ Ein Zusatzlauf je Datei verhindert mehrdeutige Erfolgsmeldungen.
+  python3 -B native/Tools/spieltest_probe.py --zusatzlauf "$W/$NAME" "$W/zusatz.txt" >> "$W/$NAME"  # ↳ Erst nach der Auswertung an das Hauptprotokoll anhängen.
+}  # ↳ Das Vollprotokoll bleibt dabei erhalten.
 for probe in "$@"; do
-  extra "$probe" > "$W/zusatz.txt"
-  python3 -B native/Tools/spieltest_probe.py --zusatzlauf "$W/$NAME" "$W/zusatz.txt" >> "$W/$NAME"
+  if [[ "$probe" == --tal-rueckwege ]]; then  # ↳ Je Fenstergröße einen eigenen Prozess und eine eigene Auswertung verwenden.
+    append_probe "$probe" 1280x720  # ↳ Das kleinste unterstützte Format.
+    append_probe "$probe" 1920x1080  # ↳ Die gleiche Probe in Full HD.
+  else  # ↳ Alle anderen Zusatzläufe behalten ihren einzelnen Aufruf.
+    append_probe "$probe"  # ↳ Den ursprünglich gewählten Test verwenden.
+  fi  # ↳ Erst nach beiden Größen zur nächsten Prüfung gehen.
 done
 unveraendert || fail "Git-Stand geändert oder nicht prüfbar"  # ↳ Veröffentlicht nur einen Nachweis zum geprüften Commit.
 # Niemals einen anderen, inzwischen beendeten Lauf überschreiben.

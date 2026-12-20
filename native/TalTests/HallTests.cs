@@ -1621,10 +1621,23 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
         Accept(v.FetchItem("pea",1));Drain(v);  // ↳ Die Saat liegt auf dem Beleg hinter dem dritten Sack.
         Walk(v,v.Hall.Checkout);Accept(v.Hire());  // ↳ Miras Schicht vor dem Kassenvergleich bezahlen.
         int bags=v.InStore("compost"),seeds=v.InStore("pea");  // ↳ Nur die tatsächlichen Zugänge zählen.
+        var quote=v.TillQuote();double paidAt=v.F.Played;decimal startMoney=v.F.Money;  // ↳ Vor dem Bezahlen den Kassenstand mit bereits gebuchter Schicht sichern.
+        v=Reload(v);  // ↳ Die Vorschau nach dem Laden aus dem noch unbezahlten Wagen ermitteln.
         var receipt=v.TillQuote();decimal cash=v.F.Money-receipt.Cost;  // ↳ Einmal den gesamten Einkauf bezahlen.
+        Check(receipt.Lines.SequenceEqual(quote.Lines)&&receipt.Cost==quote.Cost&&v.F.Money==startMoney&&v.F.Played==paidAt,"Wagen nach Laden verändert");  // ↳ Ein Blick auf die Kasse ist noch keine Zahlung.
         Accept(v.PayAtTill(receipt));  // ↳ Der Schalter verwaltet jetzt beide Artikel.
+        var paidState=ValleyStore.Encode(v);  // ↳ Ein Doppelklick darf weder den Bon noch die Restliste verändern.
+        Check(!v.PayAtTill(receipt).Ok&&paidState.SequenceEqual(ValleyStore.Encode(v))&&v.F.Played==paidAt&&v.F.Money==cash,"Kassenwiederholung");  // ↳ Die Zahlung verbraucht keine weitere Wegzeit.
+        v=Reload(v);  // ↳ Zwischen Kasse und erstem Auftrag gibt es keinen Träger.
+        var route=v.EstimateHaul(null,false);  // ↳ Den neuen Bedarf erst am wiederhergestellten Hof prüfen.
+        Check(route.Block==""&&route.Minutes>0&&route.Loads.Select(x=>x.Units).SequenceEqual([2,2])&&  // ↳ Zwei Säcke auf dem ersten Weg, der Rest auf dem zweiten.
+            v.PendingPurchase is {Delivered:0,OnBoard:0,Carrier:-1} open&&open.Lines.SequenceEqual(receipt.Lines)&&  // ↳ Die bezahlten Positionen gehören noch vollständig zur Ausgabe.
+            v.F.Money==cash&&v.F.Played==paidAt&&v.InStore("compost")==bags&&v.InStore("pea")==seeds,"Kasse bis Rampe");  // ↳ Kein Zugriff vor der ersten Entladung.
         var first=v.PendingPurchase!;  // ↳ Der erste Abruf gilt für die ganze Bestellung.
         Accept(v.AssignPickup(first,0,false,false));  // ↳ Von Hand nur eine Fahrt übernehmen.
+        var hand=ValleyStore.Encode(v);  // ↳ Eigene Fahrt vor dem ersten Schritt sichern.
+        Check(!v.AssignPickup(first,0,false,false).Ok&&hand.SequenceEqual(ValleyStore.Encode(v))&&  // ↳ Dieselbe Person darf die Fahrt nicht doppelt beginnen.
+            first.Carrier==0&&v.F.Played==paidAt&&v.F.Money==cash,"Doppelter Handtransport");  // ↳ Die erste Belegung bleibt erhalten.
         Wait(v,()=>first.OnBoard>0);  // ↳ Die beiden Säcke sind noch unterwegs.
         Check(first.OnBoard==2&&first.Delivered==0&&v.InStore("compost")==bags&&v.InStore("pea")==seeds&&  // ↳ Auf dem Hinweg noch keinen Lagerzugang buchen.
             !v.AssignPickup(first,0,true,true).Ok&&v.S.Trips==0,"Erste Handladung bleibt eindeutig");  // ↳ Kein paralleler Zugriff auf die bezahlte Ware.
@@ -1634,12 +1647,36 @@ static class HallTests  // ↳ Definiert die Klasse HallTests
             v.InStore("compost")==bags+2&&v.InStore("pea")==seeds&&v.F.Money==cash,"Restmenge nach Einzelweg");  // ↳ Erst zwei Säcke stehen am Hof.
         Check(!v.AssignPickup(first,2,true,true).Ok&&!v.AssignPickup(rest,0,true,true).Ok&&!v.PayAtTill(receipt).Ok&&  // ↳ Weder alte Referenz noch frühere Menge oder Kassenzettel gelten erneut.
             v.S.Trips==0&&v.F.Money==cash&&rest.Carrier<0,"Veraltete Abholung bleibt ohne Buchung");  // ↳ Kein Weg und kein Geld wurden verbraucht.
+        double arrived=v.F.Played;  // ↳ Erst nach Rückweg und Entladung ist die erste Teilmenge nutzbar.
+        Check(arrived>paidAt&&v.S.Retail!.Shelves["compost"].Received==2&&v.S.Retail.Shelves["pea"].Received==0,"Erste Fahrt ohne richtigen Wareneingang");  // ↳ Der Bon ist für beide Wege derselbe.
+        var paused=Reload(v);var claim=paused.PendingPurchase!;  // ↳ Eigener Abbruchversuch mit unverändertem Rest, ohne den regulären Bedienweg zu ersetzen.
+        Accept(paused.AssignPickup(claim,2,true,true));  // ↳ Die Schichtfahrt wird sofort gebunden.
+        var held=ValleyStore.Encode(paused);  // ↳ Doppelte Vergabe und konkurrierende Selbstabholung ablehnen.
+        Check(!paused.AssignPickup(claim,2,true,true).Ok&&!paused.AssignPickup(claim,2,false,false).Ok&&  // ↳ Beide Abweisungen erfolgen vor einem weiteren Schritt.
+            held.SequenceEqual(ValleyStore.Encode(paused))&&paused.S.Trips==1&&paused.F.Played==arrived,"Doppelte Rampenbindung");  // ↳ Die gebuchte Schichtfahrt bleibt einmalig.
+        Wait(paused,()=>paused.Helper.At==paused.Hall.Dock&&paused.Helper.Work>.1);  // ↳ Erst nach echtem Hinweg, aber vor dem Verladen abbrechen.
+        double atDock=paused.F.Played;  // ↳ Der Hinweg bleibt auch nach dem Abbruch verbraucht.
+        paused=Reload(paused);var live=paused.PendingPurchase!;  // ↳ Ein alter Abbruch darf keine neue Belegung lösen.
+        Check(!paused.PausePickup(claim,2,1,0).Ok&&paused.S.Trips==1&&live is {Carrier:1,OnBoard:0,Delivered:2},"Veralteter Schichtabbruch");  // ↳ Die aktive Trägerin hat noch nichts verladen.
+        Accept(paused.PausePickup(live,2,1,0));  // ↳ Ausschließlich die unverladene Schichtfahrt freigeben.
+        Check(!paused.PausePickup(live,2,1,0).Ok&&atDock>arrived&&paused.F.Played==atDock&&paused.F.Money==cash&&  // ↳ Der zweite Abbruch erstattet weder Wegzeit noch Kaufpreis.
+            paused.S.Trips==0&&paused.Shift&&paused.Helper.Jobs.Count==0&&live is {Carrier:-1,OnBoard:0,Delivered:2}&&  // ↳ Mira behält ihre bezahlte Schicht, die Fahrt wird wieder frei.
+            live.Lines.SequenceEqual(receipt.Lines)&&paused.InStore("compost")==bags+2&&paused.InStore("pea")==seeds,"Abbruch der Mischabholung");  // ↳ Der erste Wareneingang bleibt bestehen.
+        paused=Reload(paused);var fresh=paused.EstimateHaul(null,true);  // ↳ Nach dem Abbruch vom jetzigen Standort aus planen.
+        Check(fresh.Block==""&&fresh.Minutes>0&&fresh.Loads.Single().Units==2&&paused.F.Played==atDock,"Restfahrt nach Abbruch");  // ↳ Der gebuchte Bon braucht nur noch eine Fahrt.
+        Accept(paused.AssignPickup(paused.PendingPurchase!,2,true,true));Drain(paused);paused=Reload(paused);  // ↳ Tatsächliche Einlagerung ohne zweiten Kauf.
+        Check(paused.PendingPurchase==null&&paused.S.Trips==1&&paused.F.Money==cash&&paused.F.Played>atDock&&  // ↳ Nur die ausgeführte Fahrt belastet das Schichtkontingent.
+            paused.InStore("compost")==bags+3&&paused.InStore("pea")==seeds+1,"Mischabholung nach Umplanung");  // ↳ Eine Erbsensaat und genau ein weiterer Sack sind eingetroffen.
+        var direct=Reload(v);Accept(direct.AssignPickup(direct.PendingPurchase!,2,true,true));Drain(direct);  // ↳ Ununterbrochener Referenzweg für die reguläre zweite Fahrt.
         Accept(v.AssignPickup(rest,2,true,true));Wait(v,()=>rest.OnBoard>0);  // ↳ Mira lädt den letzten Sack und die Saat gemeinsam.
         Check(rest is {Carrier:1,OnBoard:2,Delivered:2}&&!v.AssignPickup(rest,2,false,false).Ok&&  // ↳ Unterwegs ist ein Wechsel ausgeschlossen.
             v.InStore("compost")==bags+2&&v.InStore("pea")==seeds,"Zugriff auf Miras Mischladung");  // ↳ Auch die Saat ist noch nicht verfügbar.
         v=Reload(v);Drain(v);v=Reload(v);  // ↳ Die Restlieferung über einen weiteren Neustart abschließen.
         Check(v.PendingPurchase==null&&v.InStore("compost")==bags+3&&v.InStore("pea")==seeds+1&&v.F.Money==cash&&v.S.Trips==1&&  // ↳ Genau eine Schichtfahrt und ein bezahlter Einkauf.
             v.S.Retail!.LastSlip!.Lines.SequenceEqual(receipt.Lines),"Mischladung und Kaufbeleg stimmen nicht überein");  // ↳ Die Teilwege dürfen den ursprünglichen Beleg nicht ersetzen.
+        Check(v.F.Played>arrived&&v.F.Played==direct.F.Played&&v.F.Minutes==direct.F.Minutes&&v.F.Money==direct.F.Money&&  // ↳ Das Laden mitten im Transport wiederholt weder Laufzeit noch Schichtkosten.
+            v.S.Retail!.Shelves["compost"].Received==3&&v.S.Retail.Shelves["pea"].Received==1&&v.Helper.Jobs.Count==0,"Zeit und Eingang nach Laden");  // ↳ Beide Artikel sind vollständig und nur einmal am Hof verbucht.
+        Console.WriteLine("OK RAMPENBILANZ · Kasse, zwei Fahrten, Abbruch am Schalter und erneute Schichtfahrt · Zeit, Besitz und Rest geprüft");  // ↳ Der gesonderte Abbruchzweig bleibt vom normalen Durchlauf unterscheidbar.
         Console.WriteLine("OK MISCHABHOLUNG · zwei Säcke selbst, ein Sack und Erbsensaat mit Mira · Laden, ein Einkauf und eine Schichtfahrt");  // ↳ Den geteilten Transport separat ausweisen.
     }  // ↳ Ende der gemischten Abholung.
 

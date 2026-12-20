@@ -64,7 +64,43 @@ static class TrialTests  // ↳ Definiert die Klasse TrialTests
         Reject(v,r=>r.A.Harvest=r.A.Harvest! with{Units=r.B.Layout(crop).Yield});  // ↳ Einträge einer vollen Ernte auf der teilbelegten Fläche sind unzulässig.
         Console.WriteLine("OK PUNKTVERSUCH · 8 m² je Beet · 3 und 32 Radieschen · 1 und 2 Saatportionen · Laden, Ernte und Archiv");  // ↳ Meldet ausschließlich den abgeschlossenen Vergleich.
     }  // ↳ Ende der Probe zur Punktsaat im Beetvergleich.
+    static void PeaComparison(bool water){  // ↳ Begleitet beide vorbereiteten Gärten bis zur letzten echten Marktübergabe.
+        var v=Valley.PeaGarden(water);  // ↳ Nutzt denselben Einstieg wie der freie Schaugarten.
+        void Reload(){v=ValleyStore.Decode(ValleyStore.Encode(v));}  // ↳ Liest nach jedem wichtigen Übergang alle Verknüpfungen erneut ein.
+        Reload();var start=Current(v);  // ↳ Prüft die tatsächlich speicherbare Ausgangslage.
+        Check(!v.Busy&&v.Stock==0&&start.Running&&start.Crop=="pea"&&start.SameStart&&start.A.Fed==start.B.Fed&&  // ↳ Schließt mitgebrachte Ernte und unterschiedliche Düngung aus.
+            start.Question==(water?TrialQuestion.Irrigation:TrialQuestion.Variety)&&start.SameSeed==water&&start.A.Line==0,"Erbsen mit passender Kontrollgruppe");  // ↳ Der Unterschied der Linie gehört allein zum Sortenversuch.
+        Check(start.A.Water==10&&start.B.Water==10&&start.A.Salt==11m&&start.B.Salt==(water?1.1m:11m)&&  // ↳ Kontrolliert die Herkunft beider Kannen am festen Brunnen.
+            start.A.Treatment==0&&start.B.Treatment==(water?1.45m:0)&&start.A.SeedReplacement==start.B.SeedReplacement,"Salzfracht und Aufbereitungskosten");  // ↳ Der Saatersatzwert ist keine zweite Zahlung.
+        for(int day=0;day<12&&v.F.Tiles.Any(t=>!t.Ready);day++){  // ↳ Wartet nur bis zur tatsächlichen Reife beider Kulturen.
+            foreach(var at in new[]{West,East}){  // ↳ Pflegt beide Flächen nach denselben Regeln.
+                var t=v.F.Find(v.At(at)!.Id)!;  // ↳ Holt den aktuellen Zustand der gewählten Seite.
+                if(t.Weed)Work(v,v.Order("weed",at));  // ↳ Entfernt aufkommendes Unkraut über den Spielerauftrag.
+                if(!t.Ready&&!v.Game.Wet(t)&&v.S.Water.Need(t)>0)Work(v,v.Order("water",at));  // ↳ Behebt einen tatsächlichen Wassermangel ohne Eingriff in die Messwerte.
+            }  // ↳ Ende der beidseitigen Pflege.
+            Night(v,"rain");  // ↳ Hält das Wetter der Gegenprobe über beide Beete hinweg vergleichbar.
+        }  // ↳ Ende der begrenzten Wachstumsphase.
+        Check(v.F.Tiles.All(t=>t.Ready),"Beide Erbsenbeete reif");  // ↳ Überspringt bei ausbleibender Reife keine Ernte.
+        decimal cash=v.F.Money;Work(v,v.Order("harvest",West));Reload();  // ↳ Unterbricht nach der ersten Ernteeinlagerung.
+        Check(Current(v) is {Running:true,A.Harvest:not null,B.Harvest:null}&&v.F.Money==cash,"Erste Erbsenernte ohne Gutschrift");  // ↳ Eine halbe Beobachtung löst keinen Verkauf aus.
+        Work(v,v.Order("harvest",East));Reload();var trial=Current(v);  // ↳ Beide Ergebnisse werden nach erneutem Laden beurteilt.
+        Check(trial.Completed&&v.F.Money==cash&&trial.A.Salt>=trial.B.Salt&&  // ↳ Schätzwerte dürfen nicht als Umsatz erscheinen.
+            (water?trial.B.Treatment>trial.A.Treatment:trial.B.Ripe<trial.A.Ripe),"Abgeschlossener Erbsenvergleich mit messbarem Unterschied");  // ↳ Fordert bei Erbsen keine erfundene Gütewirkung von Salzen.
+        foreach(var row in new[]{trial.A,trial.B}){  // ↳ Folgt bei gleicher Güte der Reihenfolge der beiden Chargen.
+            var harvest=row.Harvest!;var lot=v.FindLot(harvest.Lot);  // ↳ Ordnet Güte und Stückzahl der tatsächlichen Ernte zu.
+            Check(lot!=null&&lot.K=="pea"&&lot.Q==harvest.Grade&&lot.N==harvest.Units&&lot.Line==row.Line,"Erbsencharge stimmt mit Beobachtung überein");  // ↳ Schließt vertauschte Linien aus.
+            var offer=v.Offer(v.Market.Id,"pea",harvest.Grade,harvest.Units)??throw new InvalidOperationException("Erbsenangebot fehlt");  // ↳ Ermittelt den jetzt bezahlbaren Preis ohne Mustererlös.
+            decimal wallet=v.S.People[offer.Buyer].Wallet;  // ↳ Sichert die Gegenbuchung beim tatsächlichen Käufer.
+            Work(v,v.Ship(offer));cash+=offer.Price;Reload();  // ↳ Führt den echten Marktweg aus und lädt anschließend erneut.
+            Check(v.F.Money==cash&&v.S.People[offer.Buyer].Wallet==wallet-offer.Price&&v.FindLot(harvest.Lot)==null,"Erbsenverkauf mit Geld und Gegenbuchung");  // ↳ Die verkaufte Charge darf nicht zurückkehren.
+            Console.WriteLine($"Erbsenbeet {row.Id} · {harvest.Units} Stück · Güte {Valley.Content.Quality[harvest.Grade]} · {row.Water} l · Saatersatz und Aufbereitung {Euro.Show(row.Inputs)} · Verkauf {Euro.Show(offer.Price)}");  // ↳ Trennt die variablen Teilkosten vom realen Erlös.
+        }  // ↳ Ende der beiden Verkaufswege.
+        Check(v.Stock==0&&Current(v).Completed&&Current(v).A.Harvest==trial.A.Harvest&&Current(v).B.Harvest==trial.B.Harvest,"Erbsenbericht nach Abverkauf");  // ↳ Die Beobachtungen bleiben unabhängig vom leeren Lager erhalten.
+    }  // ↳ Ende der frei spielbaren Vergleichsprobe.
+
     public static void Run(){  // ↳ Definiert die Aktion Run
+        PeaComparison(false);PeaComparison(true);  // ↳ Prüft die Linie und die unabhängige Wassergegenprobe vor den weiteren Feldversuchen.
+        Console.WriteLine("OK ERBSENGARTEN · Sorte und gleiche Saat mit zwei Wasserprofilen · Kosten, Güte, Laden und vier echte Marktübergaben");  // ↳ Meldet beide Versuche erst nach vier vollständigen Buchungen.
         PointTrial();  // ↳ Prüft die Punktwahl auch im gezielten Qualitätslauf.
         var v=Pair();  // ↳ Initialisiert v mit Pair()
         var a=v.At(West)!.Id;var b=v.At(East)!.Id;  // ↳ Initialisiert a mit v.At(West)!.Id

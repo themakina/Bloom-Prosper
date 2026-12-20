@@ -174,6 +174,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
     }  // ↳ Ende von InputBox
     internal void LoadWorld(Valley v){  // ↳ Definiert die Aktion LoadWorld
         ClearPointSeeds();  // ↳ Übernimmt keine unbestätigten Saatpunkte in die nächste Ansicht.
+        Ui.ResetFreight();  // ↳ Beim Laden Rücksprünge, Angebote und Touren des alten Hofs freigeben.
         Ui.ResetNameTries();  // ↳ Auch zwei Höfe mit derselben Ausgangswelt haben getrennte Namensfolgen.
         Ui.ForgetPaint();  // ↳ Beim Laden eines Hofs beginnt die Liste bezahlter Farben leer.
         if(World!=null)Ui.CloseStain();  // ↳ Ein unbestätigter Anstrich wechselt nie in den nächsten Spielstand.
@@ -426,6 +427,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             var pointer=GetViewport().GetMousePosition();  // ↳ Die Vorschau folgt der aktuellen Kamera.
             if(PointSeedsActive)Hover=TargetCell(pointer,"look",out SeedHoverSite);  // ↳ Behält neben der Zelle den tatsächlichen Beetrand unter dem Zeiger.
             else Hover=BuildingHover(pointer);  // ↳ Die übrigen Werkzeuge behalten ihre bisherige Vorschau.
+            if(Tool=="sow"&&!PointSeedsActive&&Drag==null&&Hover is {} meter)Hover=DirectPlot(pointer,meter);  // ↳ Zeigt die Saatvorschau am getroffenen Beet, nie an dessen Nachbarobjekt.
         }  // ↳ Prüft die Bedingung (!orbit&&!padDrag&&!pan)Hover=BuildingHover(GetV…
         ShowPlan();NoteTime-=dt;if(!Frozen)WakeTime=Math.Max(0,WakeTime-dt);  // ↳ Ruft ShowPlan auf
         if(V.Signals!=previousSignal){previousSignal=V.Signals;Tell(V.Message);Report(V.Message,false,0);ObserveHof();}  // ↳ Führt den Zweig aus, wenn V.Signals!=previousSignal
@@ -462,7 +464,14 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
         possible=!V.Busy&&(V.F.Money>=V.BuildCost(b,Moving)||Moving==0&&Valley.HasAssembly(b.Kind))&&SiteCheck(b).Ok;  // ↳ Setzt possible auf !V.Busy&&(V.F.Money>=V.BuildCost(b,Moving…
         World.Preview(b,possible);  // ↳ Ruft World.Preview auf
     }  // ↳ Ende von ShowPlan
-    internal Cell? ToCell(Vector2 p)=>ToCell(p,out _);  // ↳ Werkzeuge und Flächenauswahl behalten die bisherige Zielzelle.
+    Cell? pressedPlot;  // ↳ Hält den genauen Einzelgriff getrennt vom unveränderten Anfang der Flächenauswahl.
+    bool PlotTool=>Tool is "sow" or "weed" or "water" or "feed" or "harvest";  // ↳ Nur direkte Beetwerkzeuge unterscheiden einen Einzelgriff von einer gezogenen Fläche.
+    Cell? DirectPlot(Vector2 position,Cell cell){  // ↳ Ein freies Objekt kann einen Meter mit einem angeschnittenen Beet teilen.
+        if(V.At(cell) is not {Grows:false} site||!site.Angled&&site.Fence==null&&site.Arc==null)return cell;  // ↳ Eindeutige Bodenmeter behalten ihre bisherigen Werkzeugkoordinaten.
+        if(!V.S.Sites.Any(b=>b.Form!=null&&b.Has(cell)))return cell;  // ↳ Außerhalb einer tatsächlich geteilten Beetzelle ist keine zweite Sichtprüfung nötig.
+        return PointTarget(position) is {Form:not null} bed&&bed.Has(cell)?bed.At:null;  // ↳ Nutzt den Sichttreffer von Inspektor und Pflegepunkten, ohne die freie Lücke zu belegen.
+    }  // ↳ Ende der genauen Einzelauswahl.
+    internal Cell? ToCell(Vector2 p)=>ToCell(p,out _);  // ↳ Die Flächenauswahl behält die unter dem Zeiger liegende Zelle.
     Cell? ToCell(Vector2 p,out Site? picked)=>TargetCell(p,Tool,out picked);  // ↳ Flächenwerkzeuge bleiben an ihre eigene Zielart gebunden.
     internal Site? PointTarget(Vector2 p){  // ↳ Einzelne Pflege- und Saatpunkte verwenden die Sichtprüfung des Inspektors.
         TargetCell(p,"look",out var site);return site;  // ↳ Kein Rückschluss von einer angeschnittenen Meterzelle auf das getroffene Objekt.
@@ -665,6 +674,10 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             }  // ↳ Ende des einzelnen Saatklicks.
             Site? released=null;  // ↳ Merkt sich den Körper unter der Maustaste genau beim Loslassen.
             if(pressWorld&&Drag is Cell from&&!Ui.Covered(m.Position)&&(FineBed||InkBed||PrecisePath?BuildingHover(m.Position):ToCell(m.Position,out released)) is Cell to){  // ↳ Auch eine Bewegung zwischen der letzten Meldung und dem Loslassen berücksichtigen.
+                if(from==to&&PlotTool){  // ↳ Bei echten Flächen bleiben beide ursprünglichen Eckpunkte erhalten.
+                    if(DirectPlot(m.Position,to) is not {} spot||spot!=pressedPlot){pressWorld=false;Drag=null;return;}  // ↳ Druck und Loslassen müssen auf derselben nutzbaren Fläche liegen.
+                    from=to=spot;  // ↳ Übergibt nur beim Einzelgriff den sicheren Beetanker an die vorhandene Werkzeuglogik.
+                }  // ↳ Ende der eindeutigen Zielprüfung.
                 if(RoundBrush||PrecisePath||Tool=="terrain")Sample(to,false);  // ↳ Ausschließlich echte Eingaben erzeugen neue Punkte.
                 if(Tool=="terrain"&&interrupted)Tell("Strich unterbrochen. Ziehe auf freiem Gelände außerhalb der Fenster.");  // ↳ Verdeckte Meter dürfen die Höhe nicht verändern.
                 else if(Tool=="look"){if(!Greet(m.Position,to))ObserveAt(to,released);}  // ↳ Ein Gespräch hat weiterhin Vorrang vor der Objektwahl.
@@ -712,6 +725,7 @@ public partial class Main:Node3D  // ↳ Definiert die Klasse Main mit Node3D
             ErasePhase=false;  // ↳ Setzt ErasePhase auf false
             if(Nodes){BeginPoint(m.Position);return;}  // ↳ Führt den Zweig aus, wenn Nodes
             Drag=FineBed||InkBed||PrecisePath?BuildingHover(m.Position):ToCell(m.Position);pressWorld=Drag!=null;  // ↳ Bewahrt die Position innerhalb einer Meterzelle.
+            pressedPlot=PlotTool&&Drag is {} meter?DirectPlot(m.Position,meter):null;  // ↳ Merkt das Einzelziel auch dann getrennt, wenn später über mehrere Meter gezogen wird.
             if(LaneTool)BeginLane(m.Position);  // ↳ Beginnt die freie Weg- oder Zaunspur am genauen Druckpunkt.
             if(pressWorld&&Tool=="terrain"){  // ↳ Eine neue Erdspur ist von der letzten Auswahl unabhängig.
                 interrupted=false;earthTrail=null;samples.Clear();Sample(Drag,false);  // ↳ Der erste Punkt zählt auch bei einem einzelnen Klick.

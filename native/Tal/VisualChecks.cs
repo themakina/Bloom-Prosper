@@ -19,7 +19,64 @@ public partial class Main  // ↳ Definiert die Klasse Main
         Check("occlusion","ao",soil.Occlusion,extra);  // ↳ Prüft die Abschattung.
         Check("relief","disp",soil.Height,extra);  // ↳ Prüft das Höhenprofil.
     }  // ↳ Ende von CheckSoilSet
-    IEnumerable<int> GraphicsChecks()  // ↳ Definiert GraphicsChecks mit Rückgabetyp IEnumerable<int>
+    IEnumerable<int> PeaGardenChecks(){  // ↳ Startet beide Angebote in einem ausschließlich für diese Probe erzeugten Verzeichnis.
+        if(!Testing)throw new InvalidOperationException("Nur im isolierten Testhof.");  // ↳ Kein Zugriff auf reguläre Spielstände.
+        var primary=Store;int previousSlot=Slot;var previousWorld=V;  // ↳ Kehrt nach der Gegenprobe zum bisherigen Grafiktest zurück.
+        Store=new(System.IO.Path.Combine(QaDir,"erbsenversuch",Guid.NewGuid().ToString("N")));  // ↳ Schützt frühere Proben und deren Sicherungen.
+        try{  // ↳ Alle erzeugten Plätze gehören nur zur aktuellen Prüfung.
+            Slot=1;LoadWorld(Valley.Create(263));yield return 0;  // ↳ Der normale Anfangshof hat weder einen Versuch noch Erbsenernten.
+            Must(Save(false),"Ursprung des Erbsenvergleichs");  // ↳ Verwendet die reguläre Speicherung mit Generationserkennung.
+            var original=ValleyStore.Encode(Store.Load(1));  // ↳ Dieser Hof darf später weder Geld noch Ernte des Beispiels erhalten.
+            Open("ledger");yield return 0;Hit("Beetvergleich");yield return 0;Hit("Erbsen im Schaugarten");yield return 0;  // ↳ Der Weg aus dem Hofbuch erfordert keine eigenen Versuchsflächen.
+            Must(GardenPreview&&GardenTrial==TrialQuestion.Variety&&!Ui.HasAction("Schaugarten 1")&&Ui.HasAction("Schaugarten 2"),"Freie Plätze aus dem Hofbuch");  // ↳ Die Auswahl bietet keinen belegten Platz an.
+            Hit("Garten Wasser");yield return 0;Hit("Szenario abbrechen");yield return 0;  // ↳ Änderungen in der Vorschau sind unverbindlich.
+            Must(Slot==1&&!Store.Exists(2)&&!Store.Exists(3)&&original.SequenceEqual(ValleyStore.Encode(V)),"Abbruch ohne neuen Hof oder Buchung");  // ↳ Die Vorschau hat den Anfangshof nicht verändert.
+            UpdateGuidance(()=>V.ConfigureGuide(V.HelpState with{Goal="balance",GoalHidden=true}));  // ↳ Die letzte Zieländerung vor dem Wechsel absichtlich nicht von Hand speichern.
+            original=ValleyStore.Encode(V);  // ↳ Der Schaugarten muss den laufenden Hof vor dem Wechsel selbst sichern.
+            Must(!original.SequenceEqual(ValleyStore.Encode(Store.Load(1))),"Ungespeicherte Zielwahl vor dem Wechsel");  // ↳ Ein bereits gespeichertes Ziel wäre kein Nachweis.
+            foreach(bool water in new[]{false,true}){  // ↳ Die unabhängigen Gegenproben belegen die beiden freien Plätze.
+                int target=water?3:2;  // ↳ Der erste Platz bleibt immer dem Anfangshof vorbehalten.
+                Open("profiles");yield return 0;Hit("Schaugarten");yield return 0;  // ↳ Prüft die vollständige Spielstandwahl bei beiden Varianten.
+                Must(GardenPreview&&GardenTrial==null,"Landhaus bleibt der normale Einstieg");  // ↳ Der letzte Versuch wird nie automatisch erneut gewählt.
+                Hit(water?"Garten Wasser":"Garten Sorte");yield return 0;  // ↳ Allein die Auswahl erzeugt noch keinen Spielstand.
+                Must(!Store.Exists(target)&&!Ui.HasAction("Schaugarten 1"),"Kein Anlegen vor der Platzwahl");  // ↳ Prüft auch die Trennung von belegten Plätzen.
+                Hit("Schaugarten "+target);yield return 0;  // ↳ Erst hier darf der vorbereitete Versuch gespeichert werden.
+                var trial=V.Diary.Trials!.Runs.Single();  // ↳ Liest den tatsächlichen Versuch aus dem neuen Hof.
+                Must(Slot==target&&Panel=="ledger"&&Frozen&&trial.Running&&trial.Crop=="pea"&&trial.Question==(water?TrialQuestion.Irrigation:TrialQuestion.Variety)&&Ui.HasAction("Beide auf Karte"),"Erbsenvergleich offen");  // ↳ Die Tafel bleibt bis zur eigenen Entscheidung stehen.
+                Must(water?trial.SameSeed&&trial.A.Water==10&&trial.B.Water==10&&trial.A.Salt>trial.B.Salt&&trial.B.Treatment>trial.A.Treatment:trial.A.Line==0&&trial.B.Line>0&&trial.SameStart,"Getrennte Ausgangsbedingungen");  // ↳ Vergleicht reale Salzfrachten und Aufbereitungskosten statt unterstellter Güte.
+                Must(Ui.HasAction(water?"Wasserbuch":"Zuchtbuch")&&Store.Load(target).Diary.Trials!.Runs.Single().Question==trial.Question,"Passendes Buch und gespeicherter Versuch");  // ↳ Der neue Stand lässt sich bereits vor der Pflege laden.
+                Hit("Beide auf Karte");yield return 0;World.Display(V,0,true);  // ↳ Übernimmt die bestehende Doppelansicht der beiden Beete.
+                Must(Overlay=="trial"&&World.HasMarker(trial.A.Id,'A')&&World.HasMarker(trial.B.Id,'B'),"Zwei Versuchsmarken im Erbsengarten");  // ↳ Die Beete sind in der Spielwelt eindeutig erkennbar.
+                Hit("Zum Vergleich");yield return 0;Open("");  // ↳ Die Rückkehr zur Messung verändert keine Ernte.
+                void Work(Bloom.Result result){Must(result.Ok,result.Message);Drain();}  // ↳ Wartet echte Aufträge einschließlich ihrer Wege ab.
+                for(int day=0;day<Valley.Content.Goods["pea"].Days+6&&V.F.Tiles.Any(t=>!t.Ready);day++)GrowTestDay(Work);  // ↳ Pflegt beide Varianten nach dem bestehenden Verfahren bis zur Reife.
+                Must(V.F.Tiles.Count==2&&V.F.Tiles.All(t=>t.Ready),"Zwei reife Erbsenbeete");  // ↳ Keine künstlich gesetzte Reife und keine vorgetäuschte Ernte.
+                Work(V.Order("harvest",V.By(trial.A.Id)!.At));Work(V.Order("harvest",V.By(trial.B.Id)!.At));  // ↳ Führt beide Ernten über die regulären Werkzeuge aus.
+                Must(Save(false),"Erbsenpaar speichern");Load(target);yield return 0;  // ↳ Prüft den gespeicherten Stand nach der tatsächlichen Ernte.
+                var ended=V.Diary.Trials!.Runs.Single();  // ↳ Liest alle Ergebnisse nach dem erneuten Laden.
+                Must(ended.Completed&&ended.A.Harvest is {Units:>0}&&ended.B.Harvest is {Units:>0}&&ended.Question==trial.Question,"Messwerte der Ernten");  // ↳ Der Vergleich ist nur nach beiden vollständigen Ernten abgeschlossen.
+                Open("ledger");yield return 0;Hit("Beetvergleich");yield return 0;  // ↳ Der normale Hofbuchweg zeigt das gemessene Ergebnis erneut.
+                var resultBefore=ValleyStore.Encode(V);Hit("Kosten vergleichen");yield return 0;  // ↳ Der Wertvergleich ist noch kein Verkauf.
+                Must(Ui.HasAction("Zum Ergebnis")&&resultBefore.SequenceEqual(ValleyStore.Encode(V))&&original.SequenceEqual(ValleyStore.Encode(Store.Load(1))),"Teilkosten ohne Buchung und ohne Übertrag auf Platz 1");  // ↳ Prüft den unveränderten Anfangshof nach beiden Erntepaaren.
+                Hit("Zum Ergebnis");yield return 0;  // ↳ Die Anzeige kehrt ohne neue Auswertung zum Erntepaar zurück.
+            }  // ↳ Ende der beiden Erbsenvergleiche.
+            Open("profiles");yield return 0;Hit("Schaugarten");yield return 0;Hit("Garten Sorte");yield return 0;  // ↳ Fordert eine weitere Vorschau mit drei vorhandenen Welten an.
+            Must(!Enumerable.Range(1,3).Any(n=>Ui.HasAction("Schaugarten "+n))&&Ui.HasAction("Szenario abbrechen"),"Volle Plätze bleiben geschützt");  // ↳ Eine volle Auswahl hat nur den Rückweg und keine Startfreigabe.
+            Hit("Szenario abbrechen");yield return 0;Load(1,true);yield return 0;  // ↳ Wechselt wie im Spiel zum ersten Hof zurück.
+            Must(Slot==1&&original.SequenceEqual(ValleyStore.Encode(V))&&Store.Load(2).Diary.Trials!.Runs.Single().Completed&&Store.Load(3).Diary.Trials!.Runs.Single().Completed,"Drei getrennte Höfe nach Rückkehr");  // ↳ Keine Versuchsernte wird dem Ursprung zugerechnet.
+            var path=System.IO.Path.Combine(QaDir,"erbsenwechsel",Guid.NewGuid().ToString("N"));  // ↳ Zum Schluss zwei Fenster mit demselben ausschließlich dafür erzeugten Testverzeichnis simulieren.
+            Store=new(path);Store.Create(1,V);Load(1);yield return 0;  // ↳ Der erste Zugriff kennt den aktuellen Stand auf Platz eins.
+            Open("profiles");yield return 0;Hit("Schaugarten");yield return 0;Hit("Garten Sorte");yield return 0;  // ↳ Platz zwei ist beim Öffnen noch frei.
+            var other=new ValleyStore(path);var occupied=Valley.Create(273);other.Create(2,occupied);  // ↳ Der zweite Zugriff belegt ihn während der Auswahl.
+            Hit("Schaugarten 2");yield return 0;  // ↳ Auch die veraltete Schaltfläche darf keine fremde Datei ersetzen.
+            Must(Slot==1&&GardenPreview&&Note.Contains("inzwischen belegt")&&ValleyStore.Encode(occupied).SequenceEqual(ValleyStore.Encode(other.Load(2))),"Zwischenzeitlich belegter Platz");  // ↳ Weder Hofwechsel noch Überschreiben zulassen.
+            var changed=other.Load(1);changed.ConfigureGuide(changed.HelpState with{Goal="dispatch"});other.Save(1,changed);  // ↳ Gleichzeitig wechselt das andere Fenster das Ziel des Ausgangshofs.
+            Hit("Schaugarten 3");yield return 0;  // ↳ Auf dem freien Platz würde der Start eine Sicherung des alten Hofs benötigen.
+            Must(Slot==1&&!Store.Exists(3)&&Note.Contains("Speichern fehlgeschlagen")&&V.HelpState.Goal=="balance"&&other.Load(1).HelpState.Goal=="dispatch","Konflikt schützt beide Höfe");  // ↳ Lokale und fremde Wahl bleiben getrennt erhalten.
+            GD.Print("OK ERBSENGARTEN 3D · Hofbuch und Spielstände, Abbruch, Sorte und Wasser auf freien Plätzen, A/B bis Ernte und Teilkosten, Laden, voller Speicher und unveränderter Ursprung");  // ↳ Meldet nur bei erfolgreichen Prüfungen beide vollständigen Wege.
+        }finally{Store=primary;Slot=previousSlot;LoadWorld(previousWorld);}  // ↳ Stellt den vorherigen Grafiktest einschließlich des zugehörigen Verzeichnisses wieder her.
+    }  // ↳ Ende der Erbsenprobe.
+    IEnumerable<int> GraphicsChecks()  // ↳ Prüft weiterhin zuerst die reguläre Darstellung und den bisherigen Schaugarten.
     {  // ↳ Beginn von GraphicsChecks
         SolarChecks();  // ↳ Ruft SolarChecks auf
         SurfaceChecks();CropVariantChecks();SpecimenChecks();  // ↳ Ruft SurfaceChecks auf
@@ -190,6 +247,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             GD.Print("OK SCHAUGARTEN · über Menü gestartet, erster Tageswechsel, gespeichert, ursprünglicher Hof intakt");  // ↳ Gibt "OK SCHAUGARTEN · über Menü… aus
             foreach(var step in WeatherChecks())yield return step;  // ↳ Verarbeitet jedes step aus WeatherChecks()
             foreach(var step in GoldenLightChecks())yield return step;  // ↳ Verarbeitet jedes step aus GoldenLightChecks()
+            foreach(var step in PeaGardenChecks())yield return step;  // ↳ Prüft den freiwilligen Einstieg nach der unveränderten Landhausprobe.
         }  // ↳ Ende von Bedingung OS.GetCmdlineUserArgs().Contains…
         GD.Print($"OK GRAFIK · {VisualSettings.Names.Length} Profile · {VisualSettings.Choices.Length} Einzelwerte · Datei und Rücknahme · Hof unverändert · 600er Fenster · JSON");  // ↳ Gibt $"OK GRAFIK · {VisualSettings… aus
     }  // ↳ Ende von GraphicsChecks

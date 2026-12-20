@@ -3,6 +3,10 @@ namespace Tal;  // ↳ Ordnet die Typen dem Namensraum Tal zu
 public partial class Main  // ↳ Definiert die Klasse Main
 {  // ↳ Beginn von Main
     internal bool GardenPreview;  // ↳ Legt GardenPreview vom Typ bool an
+    internal TrialQuestion? GardenTrial;  // ↳ Die Auswahl gehört nur zur offenen Vorschau und wird nicht auf dem Hof gespeichert.
+    internal void PreviewGarden(bool peas=false){  // ↳ Der Weg aus dem Hofbuch öffnet dieselbe Freiplatzwahl wie die Spielstände.
+        Open("profiles");GardenPreview=true;GardenTrial=peas?TrialQuestion.Variety:null;  // ↳ Aktualisiert die Platzliste und wählt ohne Kauf oder Auftrag die passende Vorschau.
+    }  // ↳ Ende der unverbindlichen Auswahl.
     static Valley Example()  // ↳ Definiert Example mit Rückgabetyp Valley
     {  // ↳ Beginn von Example
         using var data=typeof(Main).Assembly.GetManifestResourceStream("Tal.Schaugarten")  // ↳ Initialisiert data mit typeof(Main)… oder ersatzweise throw new InvalidDat…
@@ -21,14 +25,20 @@ public partial class Main  // ↳ Definiert die Klasse Main
         if(!GardenPreview||Panel!="profiles"||target is <1 or >3||UsedSlots[target])return;  // ↳ Beendet den Aufruf, falls !GardenPreview||Panel!…
         try  // ↳ Beginnt den Abschnitt mit Fehlerbehandlung
         {  // ↳ Beginn von geschützter Abschnitt
-            var garden=Example();  // ↳ Initialisiert garden mit Example()
+            if(Store.Exists(target)){RefreshSlots();Tell("Der Platz ist inzwischen belegt. Wähle einen freien Platz.");return;}  // ↳ Schützt fremde Hauptdateien und Sicherungen auch nach einer veralteten Anzeige.
+            var trial=GardenTrial;  // ↳ Merkt die gewählte Variante nur während des Platzwechsels.
+            var garden=trial==null?Example():Valley.PeaGarden(trial==TrialQuestion.Irrigation);  // ↳ Erst die bestätigte Platzwahl erzeugt den unabhängigen Hof.
             if(loaded&&!Save(false))return;  // ↳ Beendet den Aufruf, falls loaded&&!Save(false)
             Store.Create(target,garden);  // ↳ Ruft Store.Create auf
             Slot=target;  // ↳ Setzt Slot auf target
             GardenPreview=false;  // ↳ Setzt GardenPreview auf false
             LoadWorld(garden);  // ↳ Ruft LoadWorld mit garden auf
             Preferences();  // ↳ Ruft Preferences auf
-            World.MorningView(garden);  // ↳ Ruft World.MorningView mit garden auf
+            if(trial!=null){  // ↳ Die vorbereiteten Erbsen zeigen sofort den tatsächlichen Versuchsstand.
+                Ui.OpenStudies();  // ↳ Die bestehende Vergleichstafel pausiert den neuen Hof bis zur ersten eigenen Handlung.
+                Tell($"Erbsenversuch auf Platz {target}. Mit „Beide auf Karte“ findest du A und B.");return;  // ↳ Ein freier Platz bleibt ein eigener Spielstand.
+            }  // ↳ Ende des Einstiegs in den Feldversuch.
+            World.MorningView(garden);  // ↳ Der bisherige Schaugarten behält seinen Blick auf die Terrasse.
             Tell("Schaugarten auf Platz "+target+". Du kannst hier frei weiterspielen.");  // ↳ Ruft Tell auf
         }  // ↳ Ende von geschützter Abschnitt
         catch(Exception e) when(e is IOException or InvalidDataException or UnauthorizedAccessException)  // ↳ Behandelt Exception

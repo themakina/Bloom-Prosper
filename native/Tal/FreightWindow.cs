@@ -31,11 +31,77 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     string SlipNote(Lot item,bool sale)=>sale&&V.TastePercent(item) is not 0 and var share?  // ↳ SlipNote liefert je nach sale&&V.TastePercent(item… entweder $"Geschmack {… oder $"#{item.Id} ·…
         $"Geschmack {(share>0?"+":"−")}{Math.Abs(share)} %":$"#{item.Id}   ·   bis Tag {item.Until}";  // ↳ Ergänzt die Deklaration von SlipNote
     static string Kwh(decimal n)=>Measures.Show(n,Unit.KilowattHour);  // ↳ Kwh liefert Measures.Show(n,Unit.KilowattHour)
+    sealed record LotOrigin(Valley Farm,int Id,int Store,int Free,int Part,int Filter,int Units,(Valley Farm,string Label,Action Back)? Parent);  // ↳ Merkt die Charge und einen vorhandenen Rückweg nur für das aktuelle Lieferfenster.
+    sealed record SaleChoice(Shipment Ask,PathPriority Order,int Time,int Units,SalePath? Same,SalePath? Row,int Index,int Page,int Box);  // ↳ Bewahrt die Auswahl, erteilt aber keinen alten Auftrag.
+    LotOrigin? lotOrigin;  // ↳ Ein Filter ab null bezeichnet den Einstieg aus dem Prüfplan.
+    SaleChoice? saleChoice;  // ↳ Ein erneuter Vergleich berechnet die Angebote aus dem aktuellen Hof.
+    Shipment? comparedLoad;  // ↳ Trennt die geprüfte Auswahl von einer erst danach geänderten Tour.
+    string? lotFocus;  // ↳ Stellt den Tastaturfokus erst nach dem Zeichnen der neuen Liste her.
+    void CaptureLot(int panel){  // ↳ Sichert die aktuelle Auswahl vor dem regulären Reiterwechsel.
+        if(routePage==7&&comparedLoad is {Lot:>0} ask){  // ↳ Nur eine konkrete Charge kann zu einer bestimmten Zeile zurückführen.
+            saleChoice=new(ask,priority,timeLimit,minimumUnits,sameGoods,availablePaths.ElementAtOrDefault(selectedPath),selectedPath,pathPage,boxPage);  // ↳ Merkt auch eine leere Trefferliste und die gesetzten Grenzen.
+        }  // ↳ Die Vorschau wird beim nächsten Aufruf erneut geprüft.
+        if(panel!=7||draft.Lot<=0)return;  // ↳ Mischladungen behalten ihren bisherigen Weg.
+        if(lotOrigin is {} prior&&prior.Farm==V&&prior.Id==draft.Lot&&prior.Store==draft.Source)return;  // ↳ Zwischen Vergleich und Tour bleibt die ursprüngliche Herkunft erhalten.
+        int free=V.FindLot(draft.Lot) is {} source?V.Uncommitted(source):0;  // ↳ Die freie Gesamtmenge auch bei einem Vergleich nur weniger Stücke merken.
+        lotOrigin=new(V,draft.Lot,draft.Source,free,routePage==2?partPage:0,routePage==8?filterLot:-1,  // ↳ Speichert die Identität unabhängig von der momentanen Reihenfolge.
+            routePage==8?reviewCount:draft.Limit,routePage==2?detailReturn:null);  // ↳ Behält eine gewählte Prüfmenge sowie den Rückweg zur vorherigen Ansicht.
+    }  // ↳ Die Auswahl gehört ausschließlich zu diesem Fenster.
+    void ResumeComparison(){  // ↳ Prüft die Angebote neu und wendet passende Filter wieder an.
+        PrepareSales();comparedLoad=draft;  // ↳ Beträge und verfügbare Wege kommen ausschließlich aus der neuen Vorschau.
+        if(saleChoice is not {} saved||saved.Ask!=draft||dayOffers!.Options.Count==0)return;  // ↳ Bei geänderter Ladung oder fehlendem Angebot gelten die normalen Vorgaben.
+        priority=saved.Order;minimumUnits=saved.Units;timeLimit=Math.Min(saved.Time,longest);sameGoods=saved.Same;  // ↳ Stellt nur die Anzeigeeinstellungen wieder her.
+        FilterPaths();  // ↳ Wendet alle vier Filter auf das neue Ergebnis an.
+        if(saved.Row is not {} row)return;  // ↳ Ein Vergleich ohne Treffer hatte kein ausgewähltes Ziel.
+        if(availablePaths.ElementAtOrDefault(saved.Index) is {} next&&next.Stock.SequenceEqual(row.Stock)&&  // ↳ Eine bloß gleiche Zeilennummer reicht nicht zur Übernahme.
+            next.Buyers.SequenceEqual(row.Buyers)&&next.CounterSale?.Stall==row.CounterSale?.Stall){  // ↳ Prüft bei gleicher Ladung die Reihenfolge der Übergaben.
+            selectedPath=saved.Index;pathPage=saved.Page;boxPage=saved.Box;  // ↳ Behält das Angebot und die aufgeblätterte Ladung bei.
+        }else App.Tell("Die Auswahl hat sich geändert. Prüfe die aktuellen Angebote und Filter.");  // ↳ Ein anderes Angebot muss erneut beurteilt werden.
+    }  // ↳ Jede Bestätigung läuft weiter über die reguläre Verkaufsprüfung.
+    void RestoreLot(LotOrigin origin,bool review){  // ↳ Sucht die ursprüngliche Kennung in der jetzt gültigen Sortierung.
+        var lots=S.Lots.OrderBy(l=>l.Until).ThenBy(l=>l.Id).ToArray();  // ↳ Gleiche Ordnung wie in Chargenlager und Prüfplan.
+        int index=Array.FindIndex(lots,l=>l.Id==origin.Id);  // ↳ Die alte Seite kann nach einer Änderung falsch sein.
+        if(index<0){App.Tell("Die Charge ist nicht mehr vorhanden. Wähle im Bestand eine andere Charge.");return;}  // ↳ Erklärt den Rückfall zur Übersicht.
+        var lot=lots[index];  // ↳ Nutzt nur die aktuell vorhandene Partie.
+        if(!review){  // ↳ Das Chargenlager zeigt sieben Zeilen je Seite.
+            detail=index;detailPage=index/7;partPage=origin.Part;detailReturn=origin.Parent;  // ↳ Stellt auch Herkunft und einen übergeordneten Rückweg wieder her.
+            return;  // ↳ Der Prüfplan besitzt eine eigene Seitenaufteilung.
+        }  // ↳ Ende des Rückwegs zur Bestandsliste.
+        reviewLot=lot.Id;reviewCount=Math.Min(lot.N,origin.Units);filterLot=origin.Filter;  // ↳ Setzt die Menge höchstens auf den vorhandenen Bestand.
+        var filtered=lots.Select(l=>V.InspectLot(l,policy)).Where(a=>MatchesReview(a,filterLot)).ToArray();  // ↳ Zählt nur die aktuell sichtbaren Prüflose.
+        int place=Array.FindIndex(filtered,a=>a.Lot.Id==lot.Id);  // ↳ Bezieht den Filter in die Zielseite ein.
+        if(place<0){filterLot=0;place=index;App.Tell("Die Charge passt nicht mehr zum Filter. Unter Alle kannst du sie erneut prüfen.");}  // ↳ Zeigt dieselbe Charge auch nach einer Umstufung.
+        lotOffset=place/5;  // ↳ Der Prüfplan zeigt fünf Lose je Seite.
+    }  // ↳ Ende der Wiederherstellung.
+    void ReturnToLot(bool review,bool keyboard){  // ↳ Der sichtbare Rückweg kehrt ohne Eingriff in die Welt zur ursprünglichen Zeile zurück.
+        FreightTab(review?8:2);  // ↳ Der Reiterwechsel und der Rückknopf nutzen denselben Wiederaufbau.
+        if(keyboard)lotFocus=review?"Prüflos "+reviewLot:"Bestand "+detail;  // ↳ Nach einer Tastaturaktion erhält die gewählte Ware den Fokus.
+    }  // ↳ Mausklicks erzwingen keinen Tastaturmodus.
+    void CheckLotOrigin(){  // ↳ Verwirft bei einer Bestandsänderung die alte Vorschau vor der Darstellung der Ladung.
+        if(lotOrigin is not {} origin)return;  // ↳ Der normale Tourplan ohne einzelne Charge ist unverändert.
+        if(origin.Farm!=V||origin.Id!=draft.Lot||origin.Store!=draft.Source){lotOrigin=null;saleChoice=null;return;}  // ↳ Die manuell geänderte Auswahl ist ein eigener Entwurf.
+        var lot=V.FindLot(origin.Id);  // ↳ Prüft den Lagerort anhand der Kennung.
+        string reason=lot==null?"Die Charge fehlt. Wähle eine andere Charge.":lot.Store!=origin.Store?"Der Lagerort hat sich geändert. Prüfe die Charge erneut.":  // ↳ Ein anderer Lagerort braucht eine neue Planung.
+            lot.HeldSince>0?"Die Charge ist gesperrt. Prüfe sie vor einer Freigabe.":lot.Until<V.F.Day?"Die Charge ist abgelaufen. Prüfe den Bestand.":  // ↳ Trennt Qualitätssperre und Haltbarkeit.
+            V.Uncommitted(lot)<=0||V.IngredientHeld(lot.K,lot.Q)?"Diese Charge ist gebunden. Prüfe die laufenden Aufträge.":  // ↳ Eine Sperre hat Vorrang vor einer bloßen Mengenänderung.
+            V.Uncommitted(lot)!=origin.Free?"Die freie Menge hat sich geändert. Bitte vergleiche die Charge erneut.":"";  // ↳ Eine neue Bindung darf kein altes Angebot offen lassen.
+        if(reason=="")return;  // ↳ Gültige Angebote verursachen hier keine erneute Routenberechnung.
+        FreightTab(2);saleChoice=null;comparedLoad=null;draft=new(0,Valley.Village,V.LoadLimit);  // ↳ Wechselt zurück zur Charge und verwirft den veralteten Auftrag.
+        App.Tell(reason);  // ↳ Erklärt den Grund auch dann, wenn inzwischen eine andere Ware verfügbar wäre.
+    }  // ↳ Es wird kein Ersatzauftrag angelegt.
+    internal void ResetFreight(){  // ↳ Löst den Bezug zum bisherigen Hof und zu seinem Preisvergleich.
+        lotOrigin=null;saleChoice=null;comparedLoad=null;lotFocus=null;routePage=-1;  // ↳ Keine Charge oder Rückkehr eines anderen Hofs behalten.
+        cachedTour=null;quoted=null;originalLoad=null;slipRows=[];  // ↳ Ein alter Ladeschein ist auch bei gleichen Kennungen ungültig.
+        dayOffers=null;sameGoods=null;availablePaths=[];fitting=null;  // ↳ Bei der nächsten Auswahl Lager, Käufer und Preis neu prüfen.
+    }  // ↳ Ende der hofgebundenen Auswahl.
     void OpenFreight(int panel=0,int focus=0){  // ↳ Definiert die Aktion OpenFreight
+        ResetFreight();  // ↳ Ein neuer Einstieg übernimmt keine alte Tour.
         repeatDays=routeListPage=confirmRoute=0;fridge=focus;draft=new(0,Valley.Village,V.TransportLimit(false));  // ↳ Setzt repeatDays auf routeListPage=confirmRoute=0
-        cachedTour=null;quoted=null;originalLoad=null;FreightTab(panel);App.Open("freight");  // ↳ Setzt cachedTour auf null
+        FreightTab(panel);App.Open("freight");  // ↳ Setzt cachedTour auf null
     }  // ↳ Ende von OpenFreight
     void FreightTab(int panel){  // ↳ Definiert die Aktion FreightTab
+        CaptureLot(panel);var origin=lotOrigin;lotFocus=null;  // ↳ Merkt die Herkunft vor dem Zurücksetzen der Seiten.
+        if(panel is not (0 or 7))lotOrigin=null;  // ↳ Eine neue Fachansicht beendet den bisherigen Rückweg.
         slipRows=[];  // ↳ Kehrt beim Reiterwechsel zur Tourübersicht zurück.
         detailReturn=null;  // ↳ Setzt detailReturn auf null
         if(panel is 3 or 4 or 6 or 7 or 8 or 11)originalLoad=null;  // ↳ Setzt originalLoad auf null, falls panel is 3 or 4 or 6 or 7 or 8 or 11
@@ -43,14 +109,20 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             repeatDays=V.FindRoute(draft)?.Interval??0;  // ↳ Setzt repeatDays auf V.FindRoute(draft)?… oder ersatzweise 0
             confirmRoute=0;  // ↳ Setzt confirmRoute auf 0
         }  // ↳ Ende von Bedingung panel==6
-        if(panel==7)PrepareSales();  // ↳ Ruft PrepareSales auf, falls panel==7
+        if(panel==7)ResumeComparison();  // ↳ Vergleicht die aktuelle Ladung und übernimmt nur passende Einstellungen.
         if(panel==8)StartReview();  // ↳ Ruft StartReview auf, falls panel==8
         routePage=panel;partPage=detail=detailPage=runPage=0;removeCell=false;  // ↳ Setzt routePage auf panel
+        if(origin!=null&&origin.Farm==V&&(panel==2||panel==8&&origin.Filter>=0))RestoreLot(origin,panel==8);  // ↳ Springt sowohl über den Reiter als auch über den Link zur passenden Zeile.
     }  // ↳ Ende von FreightTab
     static readonly string[] freightTabs=["Tour planen","Kühltechnik","Chargen","Belege","Haushalte","Kompost","Pläne","Absatz","Prüfen"];  // ↳ Initialisiert freightTabs mit ["Tour planen","Kühltechnik","Chargen"…
     void FreightWindow(){  // ↳ Definiert die Aktion FreightWindow
+        CheckLotOrigin();  // ↳ Zeigt bei ungültig gewordener Ladung zuerst die betroffene Charge.
         Modal(139,65,1322,745,$"{S.Village}     /     Tag {F.Day}     /     {Euro.Show(F.Money)}     /     {V.Stock} Stück im Bestand","Frische & Wege");  // ↳ Ruft Modal auf
         if(routePage==2)ReturnButton(1081,74);  // ↳ Ruft ReturnButton auf, falls routePage==2
+        else if(lotOrigin is {} origin){  // ↳ Nutzt den freien Platz über den Reitern für den Rückweg.
+            bool review=origin.Filter>=0,keyboard=HasCursor;  // ↳ Der Prüfplan besitzt einen eigenen Rückweg und eine andere Seitengröße.
+            LinkButton(1081,74,250,32,review?"Zur Prüfung":"Zur Charge",()=>ReturnToLot(review,keyboard),size:16);  // ↳ Führt zur gewählten Ware ohne einen Transport auszulösen.
+        }  // ↳ Der Schließknopf bleibt unabhängig davon erreichbar.
         TabStrip(434,111,841,42,freightTabs,routePage==11?4:routePage,FreightTab);  // ↳ Ruft TabStrip auf
         LinkButton(1283,111,96,42,"Handel",()=>App.Open("shop"),size:16,control:"Zum Handel");  // ↳ Ruft LinkButton auf
         switch(routePage){  // ↳ Wählt den Fall für routePage
@@ -65,6 +137,9 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
             case 9:CoolingComparison();break;  // ↳ Behandelt den Wert 9
             case 10:LoadComparison();break;  // ↳ Behandelt den Wert 10
             case 11:BudgetBook();break;  // ↳ Behandelt den Wert 11
+        }  // ↳ Nach dem Zeichnen sind die aktuellen Treffer der gewählten Seite bekannt.
+        if(lotFocus is {} label){  // ↳ Bezieht den Tastaturfokus auf die neu aufgebaute Seite.
+            cursor=hits.FindLastIndex(h=>h.label==label);keyboardMenu=App.Panel;lotFocus=null;  // ↳ Fehlt die Zeile, bleibt keine fremde Aktion fokussiert.
         }  // ↳ Ende von Fallunterscheidung für routePage
     }  // ↳ Ende von FreightWindow
     void PageBar(string title,int x,int y,int width,int total,int selected,int count,Action<int> change){  // ↳ Definiert die Aktion PageBar
@@ -82,12 +157,16 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
     void Tour(){  // ↳ Definiert die Aktion Tour
         TourLimitNote="";  // ↳ Keine alte Begründung bei leerer, gesperrter oder bereits laufender Tour übernehmen.
         int[] stores=[0,..S.Sites.Where(b=>b.Owner==0&&b.Kind=="shed"&&V.Cold(b.Id)!=null).Select(x=>x.Id).Order()];  // ↳ Initialisiert stores mit [0,..S.Sites.Where(b=>b.Owner==0&&b.Kind=…
-        if(!stores.Contains(draft.Source))draft=draft with{Source=0,Lot=0};  // ↳ Setzt draft auf eine Kopie von draft mit angepassten Werten, falls !stores.Contains(draft.Source)
+        if(!stores.Contains(draft.Source)){  // ↳ Ein entfernter Schuppen darf keine stillschweigende Ersatzfahrt erzeugen.
+            draft=new(0,Valley.Village,V.LoadLimit);FreightTab(2);App.Tell("Das Startlager fehlt. Prüfe die verfügbaren Chargen.");return;  // ↳ Weicht zur Bestandsliste aus.
+        }  // ↳ Ende der Lagerprüfung.
         int[] dest=[Valley.Village,..stores.Where(x=>x!=draft.Source)];  // ↳ Initialisiert dest mit [Valley.Village,..stores.Where(x=>x!=draft…
-        if(!dest.Contains(draft.Target))draft=draft with{Target=Valley.Village};  // ↳ Setzt draft auf eine Kopie von draft mit angepassten Werten, falls !dest.Contains(draft.Target)
+        if(!dest.Contains(draft.Target)){draft=draft with{Target=Valley.Village};App.Tell("Das Ziel ist nicht mehr möglich. Prüfe die Dorfrunde oder wähle ein anderes Lager.");}  // ↳ Erklärt das Ausweichen bei einem fehlenden Ziel.
         var goods=S.Lots.Where(l=>l.Store==draft.Source).OrderBy(l=>l.Until).ThenBy(l=>l.Id).ToArray();  // ↳ Initialisiert goods mit ein Array aus S.Lots.Where(l=>l.Store==draft.Source)…
         int lot=Array.FindIndex(goods,l=>l.Id==draft.Lot)+1;  // ↳ Initialisiert lot mit Array.FindIndex(goods,l=>l.Id==draft.Lot)…
-        if(lot==0)draft=draft with{Lot=0};  // ↳ Setzt draft auf eine Kopie von draft mit angepassten Werten, falls lot==0
+        if(lot==0&&draft.Lot!=0){  // ↳ Eine fehlende Einzelcharge wird nicht durch eine Mischladung ersetzt.
+            draft=draft with{Lot=0};FreightTab(2);App.Tell("Die Charge fehlt im Startlager. Bitte wähle sie erneut aus.");return;  // ↳ Verlangt eine neue Auswahl im Bestand.
+        }  // ↳ Automatisches Mischen bleibt nur als eigene Auswahl erhalten.
         int capacity=V.TransportLimit(draft.Staff);  // ↳ Initialisiert capacity mit V.TransportLimit(draft.Staff)
         draft=draft with{Limit=Math.Min(capacity,draft.Limit)};  // ↳ Setzt draft auf eine Kopie von draft mit angepassten Werten
         bool sale=draft.Target==Valley.Village;  // ↳ Initialisiert sale mit draft.Target==Valley.Village
@@ -95,7 +174,8 @@ public partial class Hud  // ↳ Definiert die Klasse Hud
         var repeat=V.FindRoute(draft);  // ↳ Initialisiert repeat mit V.FindRoute(draft)
         Button(391,182,205,34,repeat!=null?$"Plan #{repeat.Id}":V.DueRoutes>0?$"{V.DueRoutes} Pläne fällig":"Plan speichern",()=>FreightTab(6),size:16,control:"Zum Planbuch");  // ↳ Bietet „Zum Planbuch“ als Aktion an
         Choice("tour.start",170,226,427,stores.Select(StoreText).ToArray(),Array.IndexOf(stores,draft.Source),n=>{  // ↳ Ruft Choice auf
-            draft=draft with{Source=stores[n],Lot=0};},"Startlager für die Abholung.");  // ↳ Setzt draft auf eine Kopie von draft mit angepassten Werten
+            if(stores[n]==draft.Source)return;  // ↳ Die Bestätigung derselben Quelle behält die konkrete Charge.
+            draft=draft with{Source=stores[n],Lot=0,Target=stores[n]==draft.Target?Valley.Village:draft.Target};},"Startlager für die Abholung. Wechsel hebt die Chargenauswahl auf.");  // ↳ Hebt die Wahl nur bei einem anderen Startlager auf und verhindert die Fahrt zum selben Lager.
         Choice("tour.end",170,273,427,dest.Select(StoreText).ToArray(),Array.IndexOf(dest,draft.Target),n=>draft=draft with{Target=dest[n]},"Verkaufen oder in ein anderes Lager bringen.");  // ↳ Ruft Choice auf
         Choice("tour.lot",170,321,427,["Automatisch mischen",..goods.Select(l=>$"#{l.Id}   {Product(l.K)}   ·   {V.Uncommitted(l)} frei   ·   bis Tag {l.Until}")],lot,  // ↳ Ruft Choice auf
             n=>draft=draft with{Lot=n==0?0:goods[n-1].Id},"Einzelne Charge festlegen oder automatisch zusammenstellen.");  // ↳ Übergibt n=>draft=draft with{Lot=n==0?0:goods[n-1]…
