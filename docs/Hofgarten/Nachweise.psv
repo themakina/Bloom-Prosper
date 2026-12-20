@@ -948,3 +948,15 @@ kuehlwechsel|Tal/ColdWindow.cs|Tal/FreightChecks.cs|Kuehlwechselschutz|OK KÜHLW
 kuehlreiter|Tal/ColdWindow.cs|Tal/FreightChecks.cs|Kuehlreiterfenster|OK KÜHLREITER 3D ·|ColdTabChecks
 anfragerueckweg|Tal/Windows.cs|Tal/EnterpriseChecks.cs|Anfragerueckkehr|OK ANFRAGERÜCKWEG 3D ·|ShopMarketReturn
 leereernte|Tal/Windows.cs|Tal/EnterpriseChecks.cs|Leererntefenster|OK LEERE ERNTE 3D ·|ShopMarketReturn
+einzelkarte|Tal/WorldView.cs|Tal/ChairChecks.cs|Einzelstuhl|OK EINZELSTÜCK 3D ·|ChairChecks
+sitzhier|TalCore/WorldActions.cs|TalTests/ChairFinishTests.cs|Direktsitz|OK HIER SITZEN ·|PauseHere
+sitzhier3d|Tal/Planner.cs|Tal/ChairChecks.cs|Sitzklick|OK HIER SITZEN 3D ·|PauseChairChecks
+stellplaetze|TalCore/Valley.cs|TalTests/LinearBuildTests.cs|Platzvergleich|OK STELLPLÄTZE ·|ExactPlacementChecks
+fokusgriff|Tal/Main.cs|Tal/FreeBuildChecks.cs|Fokusgriff|OK FOKUSGRIFF 3D ·|ShedGripChecks
+terrassenziel|Tal/SeatPanel.cs|Tal/FreeBuildChecks.cs|Terrassenziel|OK TERRASSENRÜCKWEG 3D ·|TerraceReturnChecks
+kuehlfenster|Tal/GuideSheet.cs|Tal/FreightChecks.cs|Kuehlhinweis|OK KÜHLHINWEIS 3D ·|ColdTabChecks
+freiziehen|Tal/Bearings.cs|Tal/FreeBuildChecks.cs|FreierGriff|OK FREIZIEHEN 3D ·|StandDragChecks
+zugrand|Tal/Bearings.cs|Tal/FreeBuildChecks.cs|Leuchtengriff|OK ZUGRAND 3D ·|RaisedDragChecks
+abbruchgriff|Tal/Planner.cs|Tal/FreeBuildChecks.cs|Abbruchgriff|OK ABBRUCHGRIFF 3D ·|StandDragChecks
+schuppengriff|Tal/ColdWindow.cs|Tal/FreeBuildChecks.cs|Schuppengriff|OK SCHUPPENGRIFF 3D ·|ShedGripChecks
+zaunform|TalCore/LinearBuild.cs|TalTests/LinearBuildTests.cs|Zaunformkern|OK ZAUNFORM ·|FenceMoveChecks

@@ -141,6 +141,12 @@ Der Kaufpreis dient der Entscheidung. „Nur Vergleich“ deaktiviert Auftragsä
 
 Bei der Abnahme eine Mischkultur mit Handkorb, großem Korb und Karre ansehen, die Kasse vor und nach dem Vergleich abgleichen und die nachfolgende Lieferung auf dem Weg speichern. Nahansicht am Beet und am Hauseingang prüfen. Weitere Abnahme bei angedocktem Fenster links, großem Text, kontrastreicher Darstellung und dichtem Bewuchs vorsehen.
 
+## Eigene Karte für jedes Objekt
+
+Jeder Gegenstand und jedes einzeln nutzbare Teil erhält eine eigene wählbare Karte (BP-014.05 und BP-134.05). Ein Klick auf das Stück im Hof öffnet seine Karte. Die Auswahl innerhalb einer Gruppe erfolgt ohne Nummernreiter. Fachliche Reiter für Eigenschaften wie Stoff und Muster bleiben möglich. Auch ohne Namen müssen Lage, Kennung und Zuordnung zum Eigentümer zwei gleiche Stücke unterscheidbar machen. Bei fehlendem Zugang die Ursache erklären. Eine Sperre darf die Auswahl nie auf ein anderes Ziel umlenken.
+
+Im Entwicklungsstand zeigen die Karten der Stühle und des Schirms **Gestalten**, **Kennzeichen** und **Zur Terrasse**. Die Stuhlkarte bietet **Stuhl stellen**, **Hier sitzen** für die aktuelle Pause und **Als Pausenplatz** für die dauerhafte Wahl. Die Belegung muss dem tatsächlich genutzten Stuhl folgen. Bei weiteren Karten mit Maus und Tastatur dieselbe Auswahl, gesperrte Handlungen mit Grund, Abbruch und Rückkehr zur Gruppe prüfen. Ein Klick auf der Karte darf kein anderes Stück im Hof auswählen.
+
 ## Baukörper ausrichten
 
 Standort mit Linksklick setzen. Den Winkel auf volle Grad ziehen oder eingeben. Die Zahl ist auch ohne Maus erreichbar. R addiert 90° zum aktuellen Winkel. Der goldene Griff verändert die Ausrichtung um die Ankerzelle. Esc oder Rechtsklick während der Drehung verwirft nur diese Bewegung. Beim Loslassen über der Oberfläche gilt wieder der Winkel vor dem Ziehen. Der Zugang ist ein markiertes Quadrat. Bei ungültigem Grundriss gibt es eine Textbegründung und keine Abbuchung.

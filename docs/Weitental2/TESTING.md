@@ -1,10 +1,26 @@
 # 1.4.0.0 · Prüfungen für Hof, Handel und Bedienung
 
+## Möbel auswählen und Bauvorschau ziehen
+
+[Spielcode c3997cff78e1](https://github.com/themakina/Bloom-Prosper/commit/c3997cff78e122d5d4c162e7bac92870726b9b15a72d7262b2a3988f9017a131) · [Prüfstand 8f27bc26750d](https://github.com/themakina/Bloom-Prosper/commit/8f27bc26750d72b939be2f2293d0000651e5189855c24cc7b91c66110ebb9134) · [Vollständiger Prüflauf unter Linux](Tests31/Greifpunkt-Linux.txt)
+
+```bash
+bash native/Tools/einzelnachweis.sh . Greifpunkt-Linux.txt 'Griff beim freien Versetzen, eigene Möbelkarten und Sitzwahl unter Linux. Persönliche Abnahme offen.' --wege --preisschutz --tal-rueckwege --tal-betrieb --logik-personal
+```
+
+**Einzelstück.** Die Sitzfläche oder Lehne jedes Stuhls sowie Mast und Rand des Schirms direkt treffen. Die Karte muss zum getroffenen Möbel passen. Bei 120 % Schrift beide Stühle gleich benennen und nacheinander über die Hofsuche aufrufen. Bei geöffneter Gestaltung eine Sitzfarbe mit der Pipette aufnehmen, „Ziel wählen“ drücken und den anderen Stuhl anklicken. Zum Übertragen dasselbe Teil wählen. Abbrechen, den vorherigen Stoff und die Lasur prüfen und zum Terrassenboden zurückkehren. Die Karte, das bezahlte Material und die Vorschau getrennt prüfen.
+
+**Sitzen.** Einen Pausenplatz vorgeben. Die andere Sitzfläche anklicken und „Hier sitzen“ wählen. Vor und nach Regen, bei voller Erholung, Doppelklick und Abbruch die tatsächlich belegte Sitzfläche und den Weg prüfen. Unterwegs und im Sitzen speichern, laden und die Körperhaltung kontrollieren. Die nächste reguläre Pause verwendet wieder die Vorgabe. Ein alter Sitzauftrag ohne Einzelwahl muss dieselbe Bedeutung behalten.
+
+**Ziehen.** Elf frei stellbare Objektarten an je sechs Positionen, neun Strecken aus Kies, Pflaster und Holzzaun, Hausgrenze und Hofleuchte prüfen. Eine genau berührte Kante und 1 cm Überschneidung unterscheiden. Die Leuchte auf 40 cm erhöhtem Boden aus zwei Kamerawinkeln greifen. Zugriff über die Kühltechnik und den Aufbau des gedrehten Schuppens mit 40 Plätzen prüfen. Fensterwechsel im Test simulieren, bei einem laufenden Zug sowie vor der Freigabe. Die Tastatur darf nach dem Abbruch keinen unsichtbaren Auftrag bestätigen. Auch der Rückweg aus der Sitzplatzgestaltung erhält den Entwurf bei 17 Grad. Beim freien Zaun bleibt ein einzelnes Teilstück gegen Umwandlung in einen Meterzaun gesperrt. Das Verschieben einer vollständigen Freihandlinie bleibt offen.
+
+Diese Proben verwenden die Spielbefehle und die Godot-Oberfläche mit synthetischen Eingaben. Persönliche Prüfung mit Maus, Touchpad und echtem Fensterwechsel bleibt offen.
+
 ## Standort und Auswahl
 
 [Spielcode 3cd6b3e214a2](https://github.com/themakina/Bloom-Prosper/commit/3cd6b3e214a231cd274229b771824744da38b5a751d90e71432b5f83742e3942) · [Prüfstand ff1f68208cbf](https://github.com/themakina/Bloom-Prosper/commit/ff1f68208cbfdf671bfe6a25514624c85f719466b0f60215c6e53067f451f3cd) · [Gemeinsamer Prüflauf mit Saat und Ernte](Tests31/SaatundErnte-Linux.txt) · [Startbefehl](#absatz-und-teilernte)
 
-**Schuppen wechseln.** Im [Kühlraum](../../native/Tal/ColdWindow.cs) zwei Schuppen wählen. Nur im zweiten ist eine Kühlzelle in Betrieb. Bei Stufe 2 und 87 Cent Tageslimit zum ersten wechseln und unmittelbar den vorigen Regler ändern. Auch ein Reiterwechsel, ein neu geladener Hof und der Wechsel vom Stufenvergleich dürfen keine Eingaben der alten Ansicht übernehmen. Mit ausreichend Geld einen verspäteten Dachkauf prüfen. Die [Bedienprobe](../../native/Tal/FreightChecks.cs) kontrolliert vor und nach dem Wechsel Kasse, Einbau, Grenzen und Zustand der Ware. Rückbau abbrechen, zur Hofkasse und zurück wechseln. Der Zugang zur Schuppenplanung bei fehlendem Standort ruft direkt am Knopf weiterhin `StartBuilding("shed")` und `RefreshSite()` auf. Die lokale Funktion `BuildShed()` ist dort aufgegangen.
+**Schuppen wechseln.** Im [Kühlraum](../../native/Tal/ColdWindow.cs) zwei Schuppen wählen. Nur im zweiten ist eine Kühlzelle in Betrieb. Bei Stufe 2 und 87 Cent Tageslimit zum ersten wechseln und unmittelbar den vorigen Regler ändern. Auch ein Reiterwechsel, ein neu geladener Hof und der Wechsel vom Stufenvergleich dürfen keine Eingaben der alten Ansicht übernehmen. Mit ausreichend Geld einen verspäteten Dachkauf prüfen. Die [Bedienprobe](../../native/Tal/FreightChecks.cs) kontrolliert vor und nach dem Wechsel Kasse, Einbau, Grenzen und Zustand der Ware. Rückbau abbrechen, zur Hofkasse und zurück wechseln. Bei fehlendem Standort führt `BuildShed()` zur freien Schuppenvorschau mit `StartBuilding("shed")` und `RefreshSite()`.
 
 **Handelsauswahl.** Im [Spiel](../../native/Tal/EnterpriseChecks.cs) vom zweiten Hofstand aus Preise und Anfrage prüfen. Der Entwurf für einen Apfel zu 3,50 € und die Auswahl von fünf Saatportionen bleiben erhalten. Acht Stück reduzieren sich mit Miras Korb auf sechs, nach Sperrung zweier Chargen auf drei. Über ein Erbsenbeet ohne freie Ware zu Preisen und Vertrag gehen. Nach dem Rückweg bleiben Menge null und der Erbsenhinweis sichtbar, bis der Spieler selbst Äpfel wählt. Die Vorschau bucht nichts. Persönliche Prüfung offen.
 

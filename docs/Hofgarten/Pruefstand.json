@@ -1662,12 +1662,20 @@
       "supplement": [
         "Terrassendetails-Linux.txt"
       ]
+    },
+    {
+      "platform": "Linux",
+      "code": "3cd6b3e214a231cd274229b771824744da38b5a751d90e71432b5f83742e3942",
+      "results": "ff1f68208cbfdf671bfe6a25514624c85f719466b0f60215c6e53067f451f3cd",
+      "supplement": [
+        "SaatundErnte-Linux.txt"
+      ]
     }
   ],
   "platform": "Linux",
-  "code": "3cd6b3e214a231cd274229b771824744da38b5a751d90e71432b5f83742e3942",
-  "results": "ff1f68208cbfdf671bfe6a25514624c85f719466b0f60215c6e53067f451f3cd",
+  "code": "c3997cff78e122d5d4c162e7bac92870726b9b15a72d7262b2a3988f9017a131",
+  "results": "8f27bc26750d72b939be2f2293d0000651e5189855c24cc7b91c66110ebb9134",
   "supplement": [
-    "SaatundErnte-Linux.txt"
+    "Greifpunkt-Linux.txt"
   ]
 }

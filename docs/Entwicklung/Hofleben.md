@@ -16,6 +16,12 @@
 | [Teiche und Fischbestand](../../native/TalCore/Fishing.cs) | Bestehende Fischteiche beim Laden unangetastet lassen. Ein Badebecken braucht eine eigene Wasserbilanz und einen sicheren Ausstieg. BP-043.05 ist als Leitungsnetz geplant. |
 | [Alltag](../../native/TalCore/Rest.cs), [Haushalte](../../native/TalCore/Households.cs), [Gedächtnis](../../native/TalCore/BloomMemory.cs) und [Laderegeln](../../native/TalCore/SnapshotRules.cs) | Hunger, Durst, Müdigkeit und Geschäftsvorgänge sind vorhanden. Eine Haushaltsänderung erfordert stabile Personenkennungen und die Übernahme der bisherigen festen Besetzung. Private Beziehungen dürfen keine Preiszusage ändern. |
 
+## Einzelne Stücke im Hof auswählen
+
+Im Entwicklungsstand öffnen die beiden Stühle und der Schirm auf einen Klick im Hof jeweils ihre eigene Karte. „Gestalten“ und „Kennzeichen“ beziehen sich auf das gewählte Stück. „Stuhl stellen“ ändert nach Bestätigung die Lage. „Hier sitzen“ führt die Figur über den Zugang der Terrasse zum angeklickten Stuhl. „Als Pausenplatz“ legt den bevorzugten Sitz für die Terrasse fest. „Zur Terrasse“ führt zur Gruppe. Jeder Stuhl bleibt an seine Tischseite gebunden.
+
+Als Nächstes für jedes weitere Objekt und jedes nutzbare Teil eine eigene Karte ohne Nummernreiter vorsehen (BP-014.05 und BP-134.05). Zwei gleich benannte Stücke nacheinander öffnen, an einem eine Änderung verwerfen und am anderen übernehmen. Nach dem Laden müssen Name, Lage, Kosten und Nutzung am richtigen Stück bleiben.
+
 ## Erste Abnahme im Garten
 
 1. **Einrichtung lösen** · BP-021.06, BP-021.09 und BP-111.01. Eine gedrehte Altterrasse mit aktiver Pause laden. Tisch, beide Stühle, Schirm und Kübel einzeln auswählen. Beim Umzug die Einrichtung auf Wunsch mitnehmen. Bereits vorhandene Stücke kosten nichts.

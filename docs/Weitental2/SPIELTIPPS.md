@@ -676,7 +676,7 @@ Entwürfe bleiben nach dem Loslassen bearbeitbar. Bei einem Menüwechsel lässt 
 
 Wähle **B → Gartenterrasse** und klicke auf eine freie Fläche von **4 × 3 m**. Halte den markierten Zugang frei. Mit **R** drehst du die Vorschau um 90°. Für eine genauere Ausrichtung ziehst du den goldenen Griff oder gibst den Winkel ein.
 
-Der Direktbau kostet **48 €**. Bestätige mit **Auftrag** oder nutze **Vormerken**, wenn du erst noch etwas verkaufen möchtest. Über **Versetzen** ziehst du später mit der ganzen Terrasse um. Sitzgruppe, Sonnenschirm und Stauden gehören zusammen. Einzelne Möbel lassen sich nicht verschieben.
+Der Direktbau kostet **48 €**. Bestätige mit **Auftrag** oder nutze **Vormerken**, wenn du erst noch etwas verkaufen möchtest. Über **Versetzen** ziehst du später mit der ganzen Terrasse um. Sitzgruppe, Sonnenschirm und Stauden gehören zusammen. In **Windows 1.4.0.0** haben die Möbel feste Plätze am Tisch.
 
 Klicke mit der rechten Maustaste auf die Terrasse und wähle **Pause machen**. Deine Figur geht zum Tisch, setzt sich für 30 Minuten und ist danach um bis zu 10 Prozentpunkte weniger müde. Bei Regen und Schnee und wenn die Figur ausgeruht ist, bleibt der Handgriff gesperrt. Ein anderer Auftrag beendet die Pause vorzeitig. [Weitere Handgriffe](#handgriffe-am-objekt)
 
@@ -723,33 +723,41 @@ Mit **Pipette** merkst du dir den aktuellen Ton. Das geht auch beim Ausprobieren
 
 Beispiel mit dem Mischton aus 52 Rot, 109 Grün und 170 Blau. Am Eingang kosten 9,11 m² mit 1,2 l Lasur 12,54 €. Am rechten Giebel kosten 10,27 m² mit 1,3 l zusätzlich 13,93 €. Für beide Aufträge zusammen sind das 26,47 €. Die Lasur ist bei diesem Direktauftrag im Preis enthalten. Es wird keine Ware aus dem Lager abgebucht.
 
+> **In Entwicklung · Stuhl oder Schirm auswählen**
+>
+> Klicke mit **Auswahl** im Hof auf die Sitzfläche oder Lehne eines Stuhls oder auf den Mast des Sonnenschirms. Auch ohne eigenen Namen hat jedes dieser Stücke eine Karte. Dort öffnest du **Gestalten** oder **Kennzeichen**. Zum Beispiel kannst du an einem Stuhl die Sitzfläche färben und den anderen unverändert lassen. **Zur Terrasse** bringt dich zurück zur Sitzgruppe.
+>
+> Mit **Hier sitzen** gehst du über den Zugang der Terrasse zum angeklickten Stuhl und ruhst dich dort für 30 Minuten aus. Dein bevorzugter Sitz bleibt erhalten. **Als Pausenplatz** merkt sich den Stuhl für spätere Pausen. Klicke mit der rechten Maustaste auf die Terrasse und wähle **Pause machen**, um den gemerkten Sitz zu nutzen.
+
 > **In Entwicklung · Eigene Namen vergeben**
 >
-> Öffne an einem eigenen Hofobjekt **Kennzeichen**. Auf der Terrasse kannst du zusätzlich den Schirm und jeden Stuhl einzeln wählen. Gib dem Platz einen Namen mit bis zu 24 Zeichen, etwa „Morgensonne“. Wähle Kreis, Raute oder Quadrat und eine von vier Farben. Mit **Übernehmen** speicherst du diese Kennzeichnung kostenlos. Mit **Zurück** verwirfst du die Vorschau.
+> Öffne an einem eigenen Hofobjekt **Kennzeichen**. Für einen Stuhl oder den Schirm öffnest du **Kennzeichen** auf seiner eigenen Karte. Gib dem Platz einen Namen mit bis zu 24 Zeichen, etwa „Morgensonne“. Wähle Kreis, Raute oder Quadrat und eine von vier Farben. Mit **Übernehmen** speicherst du diese Kennzeichnung kostenlos. Mit **Zurück** verwirfst du die Vorschau.
 >
-> Drücke **L** in der Standardbelegung und suche nach „Morgensonne“. Tragen beide Stühle denselben Namen, prüfe die Terrassennummer und den Sitzplatz. Auf der Objektkarte kannst du bei genügend Platz auch direkt auf das Kennzeichen klicken. **Kennzeichen entfernen** löscht die Bezeichnung und das Symbol am gewählten Teil. Der Stuhl bleibt stehen und behält seinen Anstrich.
+> Drücke **L** in der Standardbelegung und suche nach „Morgensonne“. Auch ohne Namen findest du **Gartenstuhl** und **Sonnenschirm**. Tragen beide Stühle denselben Namen, prüfe die Tischseite und den Standort. Klicke auf den Treffer, um die Karte zu öffnen. Auf der Objektkarte kannst du bei genügend Platz auch direkt auf das Kennzeichen klicken. **Kennzeichen entfernen** löscht die Bezeichnung und das Symbol am gewählten Teil. Der Stuhl bleibt stehen und behält seinen Anstrich.
+
+> **In Entwicklung · Farbe mitnehmen** · Öffne am Stuhl **Gestalten** und nimm mit der **Pipette** zum Beispiel die Farbe der Sitzfläche auf. Klicke auf **Ziel wählen** und dann auf den anderen Stuhl an derselben Terrasse. Wähle unter **Gestalten** wieder die Sitzfläche und dann **Übertragen**. Prüfe den Preis vor **Jetzt streichen**. Die Pipette leert sich beim Abbrechen oder beim Hofwechsel.
 
 > **In Entwicklung · Einen Stuhl versetzen**
 >
-> Öffne an der Terrasse **Stuhl stellen**. Wähle den Stuhl, klicke auf das Terrassenpflaster oder ziehe die Regler für **Quer**, **Tiefe** oder **Blickwinkel**. Für eine genaue Lage kannst du Millimeter und Grad eingeben. Die Vorschau zeigt beide Stühle am Tisch. Prüfe bei einer Warnung auch den Platz neben dem Stuhl. Dort tritt die Figur an, bevor sie sich setzt.
+> Klicke im Hof auf den Stuhl und öffne **Stuhl stellen**. Er bleibt auf seiner Seite des Tischs. Klicke auf das Terrassenpflaster oder ziehe die Regler für **Quer**, **Tiefe** oder **Blickwinkel**. Für eine genaue Lage kannst du Millimeter und Grad eingeben. Die Vorschau zeigt beide Stühle am Tisch. Prüfe bei einer Warnung auch den Platz neben dem Stuhl. Dort tritt die Figur an, bevor sie sich setzt.
 >
 > **Originalplatz zeigen** holt die Ausgangslage in die Vorschau. Erst **Übernehmen** stellt diesen Stuhl um. **Abbrechen** lässt alles stehen. Beides kostet nichts. Den Sitz für die nächste Pause bestimmst du weiterhin separat. Bis zum Ende der Pause kannst du den freien Nachbarstuhl auf seiner Tischseite umstellen.
 
-**Pausenplatz wählen** · Wähle an jeder Gartenterrasse **Stuhl 1** oder **Stuhl 2**. Die Auswahl bleibt beim Laden und Versetzen erhalten. Während der Pause bleibt der Platz belegt.
+**Windows 1.4.0.0 · Pausenplatz wählen** · Wähle an jeder Gartenterrasse **Stuhl 1** oder **Stuhl 2**. Die Auswahl bleibt beim Laden und Versetzen erhalten. Während der Pause bleibt der Platz belegt.
 
-**Stühle färben** · Wähle an deiner Gartenterrasse **Gestalten** und dann den gewünschten Stuhl. Für die **Sitzfläche** aus sieben Holzlatten zahlst du 0,73 €, für das **Gestell** 0,71 €. Arbeit und Material sind enthalten. Die Lehne bleibt unverändert. Wähle ein Farbfeld oder **Frei mischen**. Erst **Jetzt streichen** bezahlt das gewählte Teil.
+**Windows 1.4.0.0 · Stühle färben** · Wähle an deiner Gartenterrasse **Gestalten** und dann den gewünschten Stuhl. Für die **Sitzfläche** aus sieben Holzlatten zahlst du 0,73 €, für das **Gestell** 0,71 €. Arbeit und Material sind enthalten. Die Lehne bleibt unverändert. Wähle ein Farbfeld oder **Frei mischen**. Erst **Jetzt streichen** bezahlt das gewählte Teil.
 
-**Den Sonnenschirm färben** · Wähle an deiner Gartenterrasse **Gestalten → Schirm → Stoff**. Mit **Jetzt färben** bezahlst du 3,78 € für die fünf farbigen Bahnen und ihren herabhängenden Rand. Die hellen Bahnen, Nähte und Streben behalten ihre Farbe. Wähle **Mast** für den Blick unter den Schirm. **Jetzt streichen** lasiert den Holzschaft für 0,43 €. Der Preis enthält Arbeit und Material. Für 2,80 m² Stoff brauchst du 350 ml Textilfarbe, für 0,32 m² Holz 40 ml Lasur. Du brauchst dafür keinen eigenen Vorrat. Beide Anstriche bleiben beim Versetzen der Terrasse erhalten.
+**Windows 1.4.0.0 · Den Sonnenschirm färben** · Wähle an deiner Gartenterrasse **Gestalten → Schirm → Stoff**. Mit **Jetzt färben** bezahlst du 3,78 € für die fünf farbigen Bahnen und ihren herabhängenden Rand. Die hellen Bahnen, Nähte und Streben behalten ihre Farbe. Wähle **Mast** für den Blick unter den Schirm. **Jetzt streichen** lasiert den Holzschaft für 0,43 €. Der Preis enthält Arbeit und Material. Für 2,80 m² Stoff brauchst du 350 ml Textilfarbe, für 0,32 m² Holz 40 ml Lasur. Du brauchst dafür keinen eigenen Vorrat. Beide Anstriche bleiben beim Versetzen der Terrasse erhalten.
 
-> **In Entwicklung · Den Sonnenschirm gestalten** · Wähle an deiner Gartenterrasse **Gestalten → Schirm**. Wähle unter **Stoff** und **Kontrast** je eine Farbe. Unter **Muster** zeigt die Vorschau, wie sich die Farben über die zehn Bahnen und ihren herabhängenden Rand verteilen. Probiere **Wechsel**, **Paare** und **Hälften**. Um einen einfarbigen Schirm zu erhalten, gib für beide Farben dieselben Werte ein.
+> **In Entwicklung · Den Sonnenschirm gestalten** · Klicke im Hof auf den Sonnenschirm und öffne **Gestalten**. Wähle unter **Stoff** und **Kontrast** je eine Farbe. Unter **Muster** zeigt die Vorschau, wie sich die Farben über die zehn Bahnen und ihren herabhängenden Rand verteilen. Probiere **Wechsel**, **Paare** und **Hälften**. Um einen einfarbigen Schirm zu erhalten, gib für beide Farben dieselben Werte ein.
 >
 > **Was kostet das Färben?** Der Auftrag gilt nur für die Bahnen, deren Farbe sich ändert. Eine Bahn entspricht 0,56 m² und 70 ml Textilfarbe. Vier Bahnen kosten 3,02 €, fünf 3,78 € und alle zehn zusammen 7,56 €. Arbeit und Material sind enthalten. Erst **Jetzt färben** bezahlt den Entwurf. Die Nähte und Streben behalten ihre Farbe. Wähle **Mast** für den Blick unter den Schirm. **Jetzt streichen** lasiert den Holzschaft für 0,43 €.
 >
 > **Eine Hofvorlage verwenden** · Klicke unter **Muster** auf **Speichern** oder **Ersetzen**. Die beiden Farben und das Muster bleiben für diesen Hof erhalten, auch wenn du die Gestaltung abbrichst und später den Spielstand lädst. Am zweiten Schirm zeigt **Vorlage laden** den Entwurf kostenlos. Du kannst ihn vor der Freigabe abwandeln. Der erste Schirm behält sein Aussehen.
 
-**Denselben Ton übernehmen** · Mit der **Pipette** kannst du auch einen Entwurf aufnehmen. Wähle am anderen Stuhl dasselbe Teil und dann **Übertragen**. Prüfe den Preis und bestätige den zweiten Anstrich separat. **Abbrechen** oder Esc verwerfen den Entwurf und leeren die Pipette. Mit **Original** kannst du einen bezahlten Anstrich gegen die üblichen Kosten zurücksetzen.
+**Windows 1.4.0.0 · Denselben Ton übernehmen** · Mit der **Pipette** kannst du auch einen Entwurf aufnehmen. Wähle am anderen Stuhl dasselbe Teil und dann **Übertragen**. Prüfe den Preis und bestätige den zweiten Anstrich separat. **Abbrechen** oder Esc verwerfen den Entwurf und leeren die Pipette. Mit **Original** kannst du einen bezahlten Anstrich gegen die üblichen Kosten zurücksetzen.
 
-**Eine bezahlte Farbe wiederfinden** · Öffne **Gestalten** am Landhaus oder an der Gartenterrasse. Wähle eine Wand oder das gewünschte Teil am Stuhl oder Schirm. Unter **Zuletzt** findest du bis zu vier zuletzt bezahlte Farben getrennt für Hauswand, Sitzfläche, Gestell, Schirmstoff und Mast. Möchtest du einen einzelnen Farbton am zweiten Schirm verwenden, öffne **Gestalten** an seiner Terrasse und wähle den Ton unter **Zuletzt**. Oben links steht der jüngste Ton. Wähle ihn zum Ausprobieren. Erst **Jetzt färben**, **Jetzt streichen** oder **Jetzt lasieren** bezahlt die gewählte Fläche. Beim Laden beginnt die Liste leer. Du kannst mit der Pipette auch eine gespeicherte Farbe aufnehmen. Am Schirm lässt sich ein Entwurf auf dasselbe Teil zurückübertragen. Beim Wechsel der Terrasse schließt sich die Gestaltung.
+**Windows 1.4.0.0 · Eine bezahlte Farbe wiederfinden** · Öffne **Gestalten** am Landhaus oder an der Gartenterrasse. Wähle eine Wand oder das gewünschte Teil am Stuhl oder Schirm. Unter **Zuletzt** findest du bis zu vier zuletzt bezahlte Farben getrennt für Hauswand, Sitzfläche, Gestell, Schirmstoff und Mast. Möchtest du einen einzelnen Farbton am zweiten Schirm verwenden, öffne **Gestalten** an seiner Terrasse und wähle den Ton unter **Zuletzt**. Oben links steht der jüngste Ton. Wähle ihn zum Ausprobieren. Erst **Jetzt färben**, **Jetzt streichen** oder **Jetzt lasieren** bezahlt die gewählte Fläche. Beim Laden beginnt die Liste leer. Du kannst mit der Pipette auch eine gespeicherte Farbe aufnehmen. Am Schirm lässt sich ein Entwurf auf dasselbe Teil zurückübertragen. Beim Wechsel der Terrasse schließt sich die Gestaltung.
 
 **Eine andere Lage prüfen** · Öffne **B → Gartenterrasse → Sitzplatz gestalten** und wähle **Weitere Lage**. Probiere einen Pflasterzugang und prüfe denselben Wunsch erneut. Die gewählte Lage und die dort verfügbare Ausstattung bleiben in der Vorschau. Läuft die Zeit ab, kannst du **Wunsch prüfen** erneut wählen. Wählst du selbst eine Leuchte, endet die laufende Anfrage. Erst **Jetzt bauen** kostet Geld oder Material.
 
@@ -770,6 +778,41 @@ Mit „Bestellung prüfen“ öffnest du den Fachmarkt. Dort lassen sich die Men
 Unter **Bauen → Hofleuchte → Bausatz planen** kannst du mit Selbstabholung 2,80 € gegenüber dem direkten Aufbau sparen. Platziere die Leuchte nach der Rückkehr. Klicke die Leuchte an und betätige den **Leuchtenschalter**. Bei Tageslicht bleibt sie dunkel. Am Regenspeicher kannst du über **Regenzulauf** den Zufluss schließen und wieder öffnen.
 
 **Abholung wechseln** · Vor dem Verladen kannst du an der Rampe **Abholung freigeben** wählen. Hat Mira eine gebuchte Schicht und einen freien Weg, kann sie die Fahrt übernehmen. Eine schon geladene Lieferung wird zuerst entladen. Danach kannst du den Rest selbst holen.
+
+### Was kann ich einzeln platzieren?
+
+**Entwicklungsstand.** Die folgende Übersicht umfasst auch das Ziehen einer Bauvorschau. Für die veröffentlichte **Windows-Version 1.4.0.0** gilt der [Spielumfang von A bis Z](../../SPIELUMFANG.md).
+
+Wähle **Bauen** (**B**) und in **Frei** einen Standort. Ziehe die Grundfläche mit der linken Maustaste. **Esc**, Rechtsklick oder Loslassen an einer gesperrten Stelle verwirft den Zug. Erst **Auftrag**, **Eigenbau**, **Ausbauen** oder **Versetzen** bestätigt. Eigenbau steckt zunächst nur die Baustelle ab.
+
+- **Ost** und **Süd** messen ab Kartenmitte. **Strg + Pfeil** verschiebt um 1 cm, mit **Umschalt** um 10 cm. **Raster** nutzt Meterfelder.
+- Frei drehbar bedeutet **0 bis 359°** über Winkel oder goldenen Griff. **R** dreht um 90°. Bestehendes Objekt anklicken und **Versetzen** wählen.
+- Die Maße gelten vor der Drehung. Plane auf eigenem, geeignetem Boden und halte Türen und Wege frei. Personen und laufende Arbeiten können den Standort vorübergehend sperren.
+
+| Objekt | Grundfläche und Ausrichtung | Was begrenzt die Platzierung? |
+|---|---|---|
+| Hofstand | 3 × 2 m, frei drehbar | Halte den Zugang für die Übergabe an Käufer frei. |
+| Geräteschuppen | 1 bis 3 Module je Richtung, je 4 × 3 m, frei drehbar | **Lager ausbauen** erhält mindestens die bisherige Modulzahl. Jedes Modul hat 40 Plätze. Leere die Kühlzelle vor dem Versetzen oder Drehen. |
+| Gewächshaus | 5 × 4 m, frei drehbar | Gebäude und Pflanzfläche gehören zusammen. Einzelne Pflanzen lassen sich nur im Freiland versetzen. |
+| Einkochküche | 5 × 4 m, frei drehbar | Der Herd gehört zur Küche. Vor dem Abbau müssen die Gläser fertig und abgeholt sein. |
+| Hühnerstall | 6 × 5 m, frei drehbar | Der Auslauf gehört zur Grundfläche. Vor dem Abbau muss der Stall leer sein. |
+| Regenstation | 2 × 2 m, frei drehbar | Nur eine Station gleichzeitig, einschließlich Baustelle. Der Standort bestimmt, welche Beete sie erreicht. |
+| Fischteich | 5, 10 oder 15 m breit, 4 m tief, frei drehbar | Vor **Umbauen** Fische entnehmen. Der vorhandene Pflanzfilter passt nur zur bisherigen Größe. Verkleinern ist ausgeschlossen. |
+| Gartenterrasse | 4 × 3 m, frei drehbar | Tisch, Schirm und Pflanzung ziehen mit. Erst Pause beenden und einen abgestellten Strauß zurückholen. Der Zugang zu den Stühlen muss frei bleiben. |
+| Hofleuchte und Pflanzkübel | Je 1 × 1 m, Drehung in 90°-Schritten | Leuchte über **Bauen** wählen. Beim Kübel nach dem Abladen **Im Garten platzieren** wählen. **Einlagern** gibt ihn ins Lager zurück. |
+| Obstbaum | 1 × 1 m, keine Drehung | Wähle den Standort vor dem Pflanzen. Mindestens 4 m Abstand zu anderen Obst- und Laubbäumen, später kein Versetzen. |
+
+**Für Stühle, Beete und Strecken gelten eigene Werkzeuge.**
+
+| Auswahl | Bedienung und Maße | Grenze und Grund |
+|---|---|---|
+| Gartenstuhl anklicken → Stuhl stellen | Linke Tischseite von −1.100 bis −780 mm und 65 bis 115°. Rechte Tischseite von 780 bis 1.250 mm und −115 bis −65°. Tiefe jeweils −450 bis 600 mm ab Tischmitte. | Prüfe **Quer**, **Tiefe** und **Blickwinkel**, dann **Übernehmen**. Tisch, Kübel und Sitzweg verkleinern den nutzbaren Bereich. Der Pausenplatz ist schon auf dem Hinweg belegt. |
+| Beete → Einzelformen | **Pinsel → Frei** zeichnet zentimetergenau, Breite 10 bis 300 cm. Im 10-cm-Raster gibt es 10, 30 oder 50 cm, im Meterraster 1, 3, 5, 7 oder 9 m. Oval, Dreieck und Freiform nutzen Meterpunkte. | Freie und feine Pinselbeete brauchen je mindestens 0,50 m². Getrennte Beete dürfen sich keinen Bodenmeter teilen. Die Pflege wird je Fläche geführt. |
+| Beete → Beetgruppe | Je 2 × 2 m, metergenau oder im 2-m-Raster. Reihen- und Beetlücken jeweils 0 bis 4 m. | Die Gruppe nimmt nur ganze Beete auf. Angelegte Beete bleiben am Bodenort. |
+| Saatgut → Punktsaat oder Vegetation → Bestand → Versetzen | Setze die Pflanze in Zentimetern im eigenen Freilandbeet. | Mindestens 4 cm zum Rand und je nach Pflanzmuster 5 bis 20 cm zwischen Pflanzen. Nur lebende, noch wachsende Pflanzen lassen sich im selben Beet versetzen. |
+| Bauen → Kiesweg oder Holzzaun | **Gerade**, **Kurve**, **Freihand** oder **Punkte**. Frei in Zentimetern oder im Meterraster. Wege 1 bis 5 m breit, wahlweise Kies oder Pflaster. Nur Wege haben **Radius** von 1 bis 72 m. | Freihand und Punkte in **Frei** bis 512 Punkte. Zu enge Knicke können die Ränder überschneiden. Zäune dürfen den Zugang nicht versperren. **Strecke bauen** bestätigt die Vorschau. |
+
+**Feste Standorte.** Landhaus (6 × 5 m) und Brunnen (2 × 2 m) gehören zum Ausgangshof. Laubbäume (1 × 1 m) kannst du auf eigenem Land nur entfernen. Im Dorf sind Wohnhäuser (6 × 6 m), Gasthaus (8 × 6 m), Markt (5 × 3 m), Gemeindebeete und Straßenleuchten (je 1 × 1 m) vorgegeben. Auch der Dorfsee (je nach Platz 5 × 6, 4 × 4 oder 3 × 4 m) und der Fachmarkt haben keinen Stellauftrag.
 
 ### Wie platziere ich den Hofstand frei?
 
