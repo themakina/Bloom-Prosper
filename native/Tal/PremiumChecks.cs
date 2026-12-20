@@ -48,6 +48,7 @@ public partial class Main  // ↳ Definiert die Klasse Main
             Inspect(left.Id,false);yield return 0;Ui.AuditPremium();  // ↳ Das Blattbild muss neben den anderen Handgriffen Platz finden.
             foreach(int step in BrushClick("Blattbild"))yield return step;yield return 0;  // ↳ Betätigt die Schaltfläche über die wirklichen Bildschirmkoordinaten.
             Must(Panel=="nature"&&Ui.MeasuredSite==left.Id&&Ui.LeafReading is {Shape:"Welke",Now:Injury.Drought,Old:Injury.Drought},"Trockenheit und alte Spur am richtigen Teilbeet");  // ↳ Der linke Befund darf nicht vom gesunden Nachbarn stammen.
+            Must(Ui.LeafInk>.75f,"Helle Blattformen im dunklen Kontrastfenster");  // ↳ Dunkle Konturen auf der dunklen Karte gelten auch bei lesbarem Text als Fehler.
             Ui.AuditPremium();Shot("blattbild");var flags=V.BedFindings(tile).Causes;Injury all=0;  // ↳ Die sichtbaren Gruppen müssen alle Ursachen gemeinsam abdecken.
             foreach(var (name,mask) in new[]{("Welke",Injury.Drought),("Wurzelstau",Injury.WetRoots),("Blässe",Injury.Nutrition|Injury.Shade|Injury.Crowding),  // ↳ Wasser und Blattfarbe.
                 ("Flecken",Injury.Mildew),("Löcher",Injury.Insects),("Blattrand",Injury.Heat|Injury.Salt|Injury.Mineral),  // ↳ Befall und Ränder.
